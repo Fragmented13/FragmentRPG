@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Battle screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+.u{position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px}
+.pl{width:156px;box-sizing:border-box;padding:6px 8px;display:flex;flex-direction:column;gap:4px}
+.nm{font-size:13px;font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.tr{height:6px}
+.sm{font-size:12px}
+.sk{flex:1 1 0;min-width:0;box-sizing:border-box;padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;font:inherit}
+.ch{width:78px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px}
+.po{width:48px;height:48px;box-sizing:border-box}
+.bn{position:absolute;min-height:44px;box-sizing:border-box;padding:8px 14px;font:inherit;font-size:14px;font-weight:700}
+</style>
+</helmet>
+<div style="position: relative; width: 1280px; height: 720px; overflow: hidden; background: #24384A; color: #F2E9D8; font-family: 'Rubik', system-ui, sans-serif">
+
+<div aria-hidden="true" style="position: absolute; left: 0; top: 250px; width: 420px; height: 90px; background: #1D2E3D"></div>
+<div aria-hidden="true" style="position: absolute; left: 300px; top: 205px; width: 250px; height: 135px; background: #1D2E3D"></div>
+<div aria-hidden="true" style="position: absolute; left: 760px; top: 230px; width: 520px; height: 110px; background: #1D2E3D"></div>
+<div aria-hidden="true" style="position: absolute; left: 990px; top: 175px; width: 190px; height: 165px; background: #1D2E3D"></div>
+<div aria-hidden="true" style="position: absolute; left: 0; top: 330px; width: 1280px; height: 390px; background: #3F5A3A"></div>
+<div aria-hidden="true" style="position: absolute; left: 0; top: 470px; width: 1280px; height: 250px; background: #36502F"></div>
+<div aria-hidden="true" style="position: absolute; left: 622px; top: 250px; width: 28px; height: 96px; background: #4A3526"></div>
+<div aria-hidden="true" style="position: absolute; left: 588px; top: 166px; width: 96px; height: 96px; background: #2C4429"></div>
+
+<div class="u" style="left: 40px; bottom: 190px">
+<div class="pl" style="background: #101A24; border: 2px solid #3B4B5C">
+<div class="nm"><span>Bear</span><span style="color: #AEB9C4; font-weight: 500">Rank II</span></div>
+<div class="tr" style="background: #2A3440"><div style="width: 80%; height: 6px; background: #E8734A"></div></div>
+<span class="sm" style="color: #AEB9C4">64 / 80 · recruit</span>
+</div>
+<div aria-hidden="true" style="position: relative; width: 104px; height: 60px"><div style="position: absolute; left: 0; top: 10px; width: 84px; height: 50px; background: #8B5E3C"></div><div style="position: absolute; left: 70px; top: 0; width: 34px; height: 34px; background: #7A5133"></div></div>
+</div>
+
+<div class="u" style="left: 180px; bottom: 270px">
+<div class="pl" style="background: #101A24; border: 2px solid #3B4B5C">
+<div class="nm"><span>Kira</span><span style="color: #AEB9C4; font-weight: 500">Knight 11</span></div>
+<div class="tr" style="background: #2A3440"><div style="width: 79%; height: 6px; background: #E8734A"></div></div>
+<span class="sm" style="color: #AEB9C4">71 / 90 · player 2</span>
+</div>
+<div aria-hidden="true" style="display: flex; flex-direction: column; align-items: center"><div style="width: 30px; height: 30px; background: #C9CED6"></div><div style="width: 46px; height: 64px; background: #7C8794"></div></div>
+</div>
+
+<div class="u" style="left: 350px; bottom: 220px">
+<div class="pl" style="background: #101A24; border: 2px solid #F2B441">
+<div class="nm"><span style="color: #F2B441">You</span><span style="color: #AEB9C4; font-weight: 500">Mage 12</span></div>
+<div class="tr" style="background: #2A3440"><div style="width: 77%; height: 6px; background: #E8734A"></div></div>
+<span class="sm" style="color: #AEB9C4">46 / 60 · acting now</span>
+</div>
+<div aria-hidden="true" style="display: flex; flex-direction: column; align-items: center"><div style="width: 30px; height: 30px; background: #E9D9B8"></div><div style="width: 46px; height: 64px; background: #5AA9E6"></div></div>
+<div aria-hidden="true" style="width: 84px; height: 8px; background: #F2B441"></div>
+</div>
+
+<div class="u" style="left: 540px; bottom: 380px">
+<div class="pl" style="background: #101A24; border: 2px solid #3B4B5C">
+<div class="nm"><span>Owl</span><span style="color: #AEB9C4; font-weight: 500">Rank I</span></div>
+<div class="tr" style="background: #2A3440"><div style="width: 73%; height: 6px; background: #E8734A"></div></div>
+<span class="sm" style="color: #AEB9C4">22 / 30 · recruit</span>
+</div>
+<div aria-hidden="true" style="width: 34px; height: 38px; background: #D9C7A3"></div>
+</div>
+
+<div class="u" style="left: 770px; bottom: 220px">
+<div class="pl" style="background: #101A24; border: 2px solid #E8734A">
+<div class="nm"><span>Frenzied Wolf</span><span style="color: #E8734A">II</span></div>
+<div class="tr" style="background: #2A3440"><div style="width: 48%; height: 6px; background: #E8734A"></div></div>
+<span class="sm" style="color: #AEB9C4">31 / 65 · Burning 1</span>
+<span class="sm" style="color: #F2B441">Next: Bite on Bear</span>
+</div>
+<div aria-hidden="true" style="position: relative; width: 100px; height: 56px"><div style="position: absolute; left: 22px; top: 14px; width: 78px; height: 42px; background: #8A8F98"></div><div style="position: absolute; left: 0; top: 0; width: 32px; height: 32px; background: #767B84"></div></div>
+</div>
+
+<div class="u" style="left: 905px; bottom: 290px">
+<div class="pl" style="background: #101A24; border: 2px solid #E8734A">
+<div class="nm"><span>Goblin Lobber</span><span style="color: #E8734A">I</span></div>
+<div class="tr" style="background: #2A3440"><div style="width: 100%; height: 6px; background: #E8734A"></div></div>
+<span class="sm" style="color: #AEB9C4">40 / 40</span>
+<span class="sm" style="color: #F2B441">Next: Bomb on Kira</span>
+</div>
+<div aria-hidden="true" style="display: flex; flex-direction: column; align-items: center"><div style="width: 30px; height: 30px; background: #7FA35A"></div><div style="width: 40px; height: 46px; background: #5E7D43"></div></div>
+</div>
+
+<div class="u" style="left: 1050px; bottom: 200px">
+<div class="pl" style="background: #101A24; border: 2px solid #E8734A">
+<div class="nm"><span>Armored Boar</span><span style="color: #E8734A">II</span></div>
+<div class="tr" style="background: #2A3440"><div style="width: 100%; height: 6px; background: #E8734A"></div></div>
+<span class="sm" style="color: #AEB9C4">88 / 88</span>
+<span class="sm" style="color: #F2B441">Next: Guard</span>
+</div>
+<div aria-hidden="true" style="position: relative; width: 104px; height: 60px"><div style="position: absolute; left: 20px; top: 8px; width: 84px; height: 52px; background: #6B4A3A"></div><div style="position: absolute; left: 0; top: 20px; width: 34px; height: 34px; background: #5A3D30"></div></div>
+</div>
+
+<button type="button" class="bn" style="left: 514px; top: 384px;background: #101A24; border: 2px solid #F2E9D8; color: #F2E9D8">Guard <span style="font-weight: 500; color: #AEB9C4">· key 8</span></button>
+<button type="button" class="bn" style="left: 516px; top: 434px; background: #101A24; border: 2px solid #F2E9D8; color: #F2E9D8">Focus <span style="font-weight: 500; color: #AEB9C4">· key 9</span></button>
+<button type="button" class="bn" style="left: 498px; top: 484px; background: #101A24; border: 2px solid #F2E9D8; color: #F2E9D8">Items</button>
+
+<div style="position: absolute; left: 16px; top: 16px; right: 16px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px">
+<div style="padding: 10px 14px; background: #101A24; border: 2px solid #3B4B5C; display: flex; flex-direction: column; gap: 2px">
+<span class="sm" style="color: #AEB9C4">Goblin Mines</span>
+<span style="font-size: 16px; font-weight: 700">Stage 4 of 10</span>
+<span class="sm" style="color: #AEB9C4">Round 2</span>
+</div>
+<div style="display: flex; align-items: flex-start; gap: 6px; padding: 8px 10px; background: #101A24; border: 2px solid #3B4B5C">
+<div class="ch"><div class="po" style="background: #5AA9E6; border: 3px solid #F2B441"></div><span style="font-weight: 700; color: #F2B441">You</span></div>
+<div class="ch"><div class="po" style="background: #8A8F98; border: 2px solid #E8734A"></div><span>Wolf</span></div>
+<div class="ch"><div class="po" style="background: #7C8794; border: 2px solid #F2E9D8"></div><span>Kira</span></div>
+<div class="ch"><div class="po" style="background: #7FA35A; border: 2px solid #E8734A"></div><span>Lobber</span></div>
+<div class="ch"><div class="po" style="background: #8B5E3C; border: 2px solid #F2E9D8"></div><span>Bear</span></div>
+<div aria-hidden="true" style="align-self: stretch; width: 2px; background: #3B4B5C"></div>
+<div style="align-self: center; padding: 0 4px; font-size: 12px; color: #AEB9C4">Round 3</div>
+<div class="ch"><div class="po" style="background: #6B4A3A; border: 2px solid #E8734A"></div><span>Boar</span></div>
+<div class="ch"><div class="po" style="background: #D9C7A3; border: 2px solid #F2E9D8"></div><span>Owl</span></div>
+</div>
+<div style="padding: 10px 14px; background: #101A24; border: 2px solid #F2B441; display: flex; flex-direction: column; align-items: flex-end; gap: 2px">
+<span class="sm" style="color: #AEB9C4">Your turn ends in</span>
+<span style="font-size: 24px; font-weight: 700; color: #F2B441">0:18</span>
+</div>
+</div>
+
+<div style="position: absolute; left: 16px; right: 16px; bottom: 16px; height: 164px; display: flex; gap: 12px">
+<div style="width: 292px; box-sizing: border-box; padding: 12px; background: #101A24; border: 2px solid #3B4B5C; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 18px; font-weight: 700">You</span><span class="sm" style="color: #AEB9C4">Mage · Level 12</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><div class="sm" style="display: flex; justify-content: space-between"><span>Health</span><span>46 / 60</span></div><div style="height: 10px; background: #2A3440"><div style="width: 77%; height: 10px; background: #E8734A"></div></div></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><div class="sm" style="display: flex; justify-content: space-between"><span>Mana</span><span>28 / 72</span></div><div style="height: 10px; background: #2A3440"><div style="width: 39%; height: 10px; background: #5AA9E6"></div></div><span class="sm" style="color: #AEB9C4">+13 at the start of your next turn</span></div>
+</div>
+<div style="flex: 1 1 0; min-width: 0; display: flex; gap: 8px">
+<button type="button" class="sk" style="background: #101A24; border: 2px solid #3B4B5C; color: #F2E9D8"><span class="sm" style="color: #AEB9C4">Key 1</span><span style="font-size: 14px; font-weight: 700">Strike</span><span class="sm" style="color: #5AA9E6">Free</span></button>
+<button type="button" class="sk" style="background: #101A24; border: 2px solid #3B4B5C; color: #F2E9D8"><span class="sm" style="color: #AEB9C4">Key 2</span><span style="font-size: 14px; font-weight: 700">Ember</span><span class="sm" style="color: #5AA9E6">15 mana</span></button>
+<button type="button" class="sk" style="background: #101A24; border: 2px solid #3B4B5C; color: #F2E9D8"><span class="sm" style="color: #AEB9C4">Key 3</span><span style="font-size: 14px; font-weight: 700">Kindle</span><span class="sm" style="color: #5AA9E6">15 mana</span></button>
+<button type="button" class="sk" style="background: #101A24; border: 2px solid #3B4B5C; color: #F2E9D8"><span class="sm" style="color: #AEB9C4">Key 4</span><span style="font-size: 14px; font-weight: 700">Cinder Wall</span><span class="sm" style="color: #5AA9E6">20 mana</span></button>
+<button type="button" class="sk" style="background: #101A24; border: 3px solid #F2B441; color: #F2E9D8"><span class="sm" style="color: #F2B441">Key 5 · chosen</span><span style="font-size: 14px; font-weight: 700">Flame Wave</span><span class="sm" style="color: #5AA9E6">25 mana</span></button>
+<button type="button" aria-disabled="true" class="sk" style="background: #16222E; border: 2px solid #3B4B5C; color: #AEB9C4"><span class="sm">Key 6</span><span style="font-size: 14px; font-weight: 700">Inferno</span><span class="sm">Needs 40 mana</span></button>
+</div>
+<div style="width: 300px; box-sizing: border-box; padding: 12px; background: #101A24; border: 2px solid #F2B441; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 16px; font-weight: 700">Flame Wave</span><span class="sm" style="color: #5AA9E6">25 mana</span></div>
+<span class="sm" style="color: #AEB9C4">Fire skill · ready again in 2 turns</span>
+<span style="font-size: 13px; line-height: 1.4">Hits every enemy for 6 fire damage and applies <b style="color: #F2B441">Burning</b> for 2 turns.</span>
+<span class="sm" style="line-height: 1.4; color: #AEB9C4">Grows with Magic. Kira's Shield Bash hits Burning targets harder.</span>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

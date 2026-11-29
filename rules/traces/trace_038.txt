@@ -1,0 +1,95 @@
+Tank               L5 hp 114 power 10.0 magic  6.0 speed  5 guard 10.5 ward  4.5 mana  48 flow  6.0
+Warrior            L5 hp  78 power 15.0 magic  5.0 speed  8 guard  6.0 ward  2.2 mana  24 flow  4.5
+Mage               L5 hp  60 power  5.0 magic 15.0 speed  7 guard  3.8 ward  6.8 mana  72 flow  7.5
+Healer             L5 hp  66 power  6.0 magic 13.0 speed  7 guard  4.5 ward  8.2 mana  88 flow  8.5
+Trork Chieftain    L5 hp 408 power 33.1 magic  8.3 speed  7 guard  8.2 ward  0.8 mana   8 flow  3.5
+Trork Doctor Witch L5 hp  62 power  8.1 magic 30.2 speed  7 guard  4.5 ward  5.2 mana  56 flow  6.5
+Zombie             L5 hp  96 power 26.2 magic  8.1 speed  5 guard  9.0 ward  2.2 mana  24 flow  4.5
+round 1
+  Warrior Heavy Blow Trork Doctor Witch for 25 (37 left)
+  Mage Explosion Trork Chieftain for 13 (395 left)
+  Mage Explosion Trork Doctor Witch for 7 (30 left)
+  Mage Explosion Zombie for 12 (84 left)
+    Zombie: burn
+  Healer Strike Trork Chieftain for 8 (387 left)
+  Trork Chieftain Crush Tank for 49 (65 left)
+  Trork Doctor Witch Hex Healer for 26 (40 left)
+    Healer: chill
+  Tank Bulwark
+  Zombie burns (77 left)
+  Zombie Bite Mage for 20 (40 left)
+round 2
+  Warrior misses Trork Doctor Witch
+  Mage guards
+  Trork Chieftain Sweep Tank for 16 (65 left)
+  Trork Chieftain Sweep Warrior for 20 (58 left)
+  Trork Chieftain Sweep Mage for 12 (28 left)
+  Trork Chieftain Sweep Healer for 25 (15 left)
+  Trork Doctor Witch Dark Mend on Trork Doctor Witch (62)
+  Tank Taunt
+  Zombie burns (70 left)
+  Zombie Bite Tank for 15 (65 left)
+  Healer drinks a potion (41)
+  Healer Mend (16 each)
+round 3
+  Warrior Heavy Blow Trork Doctor Witch for 23 (39 left)
+  Mage Explosion Trork Chieftain for 13 (374 left)
+    Trork Chieftain: burn
+  Mage Explosion Trork Doctor Witch for 12 crit (27 left)
+  Mage Explosion Zombie for 12 (58 left)
+  Trork Chieftain burns (367 left)
+  Trork Chieftain Crush Tank for 52 (44 left)
+  Trork Doctor Witch Hex Tank for 44 crit (0 left)
+  Zombie Bite Mage for 22 (6 left)
+  Healer guards
+round 4
+  Warrior Heavy Blow Trork Doctor Witch for 24 (3 left)
+  Mage Explosion Trork Chieftain for 14 (353 left)
+    Trork Chieftain: burn
+  Mage Explosion Trork Doctor Witch for 7 (0 left)
+  Mage Explosion Zombie for 11 (47 left)
+    Zombie: burn
+  Healer guards
+  Trork Chieftain burns (346 left)
+  Trork Chieftain Sweep Warrior for 20 (38 left)
+  Trork Chieftain Sweep Mage for 25 (0 left)
+  Trork Chieftain Sweep Healer for 12 (29 left)
+  Zombie burns (40 left)
+  Zombie Bite Healer for 10 (19 left)
+round 5
+  Warrior Strike Trork Chieftain for 8 (338 left)
+  Healer Revival (21 each)
+  Trork Chieftain burns (331 left)
+  Trork Chieftain Crush Tank for 53 (2 left)
+  Zombie burns (33 left)
+  Zombie Bite Tank for 16 (0 left)
+round 6
+  Warrior Execute Zombie for 41 (0 left)
+  Mage Inferno Trork Chieftain for 28 (303 left)
+    Trork Chieftain: burn
+  Healer Smite Trork Chieftain for 21 (282 left)
+  Trork Chieftain burns (275 left)
+  Trork Chieftain misses Warrior
+round 7
+  Warrior Heavy Blow Trork Chieftain for 22 (253 left)
+  Mage Frost Bolt Trork Chieftain for 25 (228 left)
+  Healer Smite Trork Chieftain for 24 (204 left)
+  Trork Chieftain burns (197 left)
+  Trork Chieftain Crush Warrior for 54 (5 left)
+round 8
+  Warrior Heavy Blow Trork Chieftain for 23 (174 left)
+  Mage Frost Bolt Trork Chieftain for 23 (151 left)
+    Trork Chieftain: chill
+  Healer Mend (16 each)
+  Trork Chieftain Howl
+  Trork Chieftain Sweep Warrior for 24 (0 left)
+  Trork Chieftain Sweep Mage for 23 (16 left)
+  Trork Chieftain Sweep Healer for 26 (14 left)
+round 9
+  Mage Frost Bolt Trork Chieftain for 22 (129 left)
+    Trork Chieftain: chill
+  Healer Mend (16 each)
+  Trork Chieftain Sweep Mage for 27 (5 left)
+  Trork Chieftain Sweep Healer for 24 (0 left)
+  Trork Chieftain Sweep Mage for 26 (0 left)
+{'win': False, 'rounds': 9, 'pa': 27, 'ra': 0, 'ea': 19, 'downs': 6, 'rep': 9}

@@ -1,0 +1,99 @@
+Tank               L5 hp 114 power 10.0 magic  6.0 speed  5 guard 10.5 ward  4.5 mana  48 flow  6.0
+Warrior            L5 hp  78 power 15.0 magic  5.0 speed  8 guard  6.0 ward  2.2 mana  24 flow  4.5
+Mage               L5 hp  60 power  5.0 magic 15.0 speed  7 guard  3.8 ward  6.8 mana  72 flow  7.5
+Healer             L5 hp  66 power  6.0 magic 13.0 speed  7 guard  4.5 ward  8.2 mana  88 flow  8.5
+Trork Chieftain    L5 hp 408 power 33.1 magic  8.3 speed  7 guard  8.2 ward  0.8 mana   8 flow  3.5
+Trork Warrior      L5 hp  85 power 30.2 magic  8.1 speed  7 guard  7.5 ward  0.8 mana   8 flow  3.5
+Ghoul              L5 hp  62 power 26.2 magic  8.1 speed 13 guard  4.5 ward  0.8 mana   8 flow  3.5
+round 1
+  Ghoul Bite Mage for 19 (41 left)
+  Warrior misses Ghoul
+  Mage guards
+  Healer misses Trork Chieftain
+  Trork Chieftain Sweep Tank for 17 (97 left)
+  Trork Chieftain Sweep Warrior for 22 (56 left)
+  Trork Chieftain misses Mage
+  Trork Chieftain Sweep Healer for 23 (43 left)
+  Trork Warrior Bite Mage for 12 (29 left)
+  Tank Bulwark
+round 2
+  Ghoul Bite Warrior for 20 (36 left)
+  Warrior Heavy Blow Ghoul for 27 (35 left)
+  Mage Explosion Trork Chieftain for 13 (395 left)
+    Trork Chieftain: burn
+  Mage Explosion Trork Warrior for 13 (72 left)
+    Trork Warrior: burn
+  Mage Explosion Ghoul for 12 (23 left)
+    Ghoul: burn
+  Healer Circle (8 each)
+  Trork Chieftain burns (388 left)
+  Trork Chieftain Crush Tank for 53 (98 left)
+  Trork Warrior burns (65 left)
+  Trork Warrior Bite Tank for 19 (79 left)
+  Tank Taunt
+round 3
+  Ghoul burns (16 left)
+  Ghoul Rend Tank for 24 (55 left)
+  Warrior Strike Ghoul for 13 (3 left)
+  Mage Explosion Trork Chieftain for 13 (375 left)
+  Mage Explosion Trork Warrior for 13 (52 left)
+  Mage Explosion Ghoul for 12 (0 left)
+  Healer Mend (16 each)
+  Trork Chieftain burns (368 left)
+  Trork Chieftain Crush Tank for 51 (20 left)
+  Trork Warrior burns (45 left)
+  Trork Warrior Bite Tank for 20 (0 left)
+round 4
+  Warrior guards
+  Mage Explosion Trork Chieftain for 13 (355 left)
+    Trork Chieftain: burn
+  Mage Explosion Trork Warrior for 11 (34 left)
+    Trork Warrior: burn
+  Healer Smite Trork Chieftain for 25 (330 left)
+  Trork Chieftain burns (323 left)
+  Trork Chieftain Sweep Warrior for 10 (34 left)
+  Trork Chieftain Sweep Mage for 22 (15 left)
+  Trork Chieftain Sweep Healer for 21 (30 left)
+  Trork Warrior burns (27 left)
+  Trork Warrior Heavy Swing Warrior for 19 (15 left)
+round 5
+  Warrior drinks a potion (46)
+  Warrior guards
+  Mage Frost Bolt Trork Warrior for 24 (3 left)
+    Trork Warrior: chill
+  Healer Strike Trork Warrior for 7 (0 left)
+  Trork Chieftain burns (316 left)
+  Trork Chieftain Crush Warrior for 27 (19 left)
+round 6
+  Warrior Strike Trork Chieftain for 7 (309 left)
+  Mage Inferno Trork Chieftain for 25 (284 left)
+    Trork Chieftain: burn
+  Healer Revival (21 each)
+  Trork Chieftain burns (277 left)
+  Trork Chieftain Heavy Swing Tank for 36 (19 left)
+round 7
+  Warrior Execute Trork Chieftain for 45 (232 left)
+  Mage Frost Bolt Trork Chieftain for 21 (211 left)
+  Healer Smite Trork Chieftain for 24 (187 left)
+  Trork Chieftain burns (180 left)
+  Trork Chieftain Sweep Tank for 19 (0 left)
+  Trork Chieftain misses Warrior
+  Trork Chieftain Sweep Mage for 24 (12 left)
+  Trork Chieftain Sweep Healer for 21 (30 left)
+round 8
+  Warrior guards
+  Mage Frost Bolt Trork Chieftain for 24 (156 left)
+  Healer Mend (16 each)
+  Trork Chieftain Heavy Swing Warrior for 22 (18 left)
+  Trork Chieftain Sweep Warrior for 11 (7 left)
+  Trork Chieftain Sweep Mage for 24 (4 left)
+  Trork Chieftain Sweep Healer for 25 (5 left)
+round 9
+  Warrior Heavy Blow Trork Chieftain for 22 (134 left)
+  Mage guards
+  Healer Strike Trork Chieftain for 7 (127 left)
+  Trork Chieftain misses Warrior
+  Trork Chieftain Sweep Mage for 11 (0 left)
+  Trork Chieftain Sweep Healer for 25 (0 left)
+  Trork Chieftain Sweep Warrior for 23 (0 left)
+{'win': False, 'rounds': 9, 'pa': 29, 'ra': 0, 'ea': 18, 'downs': 5, 'rep': 4}

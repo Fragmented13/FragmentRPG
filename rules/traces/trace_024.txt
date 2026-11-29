@@ -1,0 +1,107 @@
+Tank               L5 hp 114 power 10.0 magic  6.0 speed  5 guard 10.5 ward  4.5 mana  48 flow  6.0
+Warrior            L5 hp  78 power 15.0 magic  5.0 speed  8 guard  6.0 ward  2.2 mana  24 flow  4.5
+Mage               L5 hp  60 power  5.0 magic 15.0 speed  7 guard  3.8 ward  6.8 mana  72 flow  7.5
+Healer             L5 hp  66 power  6.0 magic 13.0 speed  7 guard  4.5 ward  8.2 mana  88 flow  8.5
+Trork Chieftain    L5 hp 408 power 33.1 magic  8.3 speed  7 guard  8.2 ward  0.8 mana   8 flow  3.5
+Trork Warrior      L5 hp  85 power 30.2 magic  8.1 speed  7 guard  7.5 ward  0.8 mana   8 flow  3.5
+Skeleton Archer    L5 hp  62 power 30.2 magic  8.1 speed 10 guard  4.5 ward  0.8 mana   8 flow  3.5
+round 1
+  Skeleton Archer Shot Tank for 24 (90 left)
+  Warrior guards
+  Mage Explosion Trork Chieftain for 13 (395 left)
+    Trork Chieftain: burn
+  Mage Explosion Trork Warrior for 12 (73 left)
+  Mage Explosion Skeleton Archer for 12 (50 left)
+  Healer Smite Trork Chieftain for 23 (372 left)
+  Trork Chieftain burns (365 left)
+  Trork Chieftain Crush Warrior for 25 (53 left)
+  Trork Warrior Heavy Swing Warrior for 18 (35 left)
+  Tank Bulwark
+round 2
+  Skeleton Archer Shot Tank for 22 (90 left)
+  Warrior Shatter Skeleton Archer for 17 (33 left)
+  Mage Explosion Trork Chieftain for 13 (352 left)
+  Mage Explosion Trork Warrior for 13 (60 left)
+    Trork Warrior: burn
+  Mage Explosion Skeleton Archer for 13 (20 left)
+    Skeleton Archer: burn
+  Healer Smite Skeleton Archer for 22 (0 left)
+  Trork Chieftain burns (345 left)
+  Trork Chieftain Crush Warrior for 53 (0 left)
+  Trork Warrior burns (53 left)
+  Trork Warrior Heavy Swing Tank for 32 (82 left)
+  Tank Strike Trork Chieftain for 2 (343 left)
+round 3
+  Mage Strike Trork Chieftain for 9 (334 left)
+  Healer Smite Trork Warrior for 21 (32 left)
+  Trork Chieftain Howl
+  Trork Warrior burns (25 left)
+  Trork Warrior misses Mage
+  Tank Bulwark
+round 4
+  Mage Explosion Trork Chieftain for 12 (322 left)
+    Trork Chieftain: burn
+  Mage Explosion Trork Warrior for 13 (12 left)
+    Trork Warrior: burn
+  Healer Smite Trork Warrior for 24 (0 left)
+  Trork Chieftain burns (315 left)
+  Trork Chieftain Sweep Tank for 25 (82 left)
+  Trork Chieftain Sweep Mage for 32 (28 left)
+  Trork Chieftain Sweep Healer for 27 (39 left)
+  Tank Taunt
+round 5
+  Mage Frost Bolt Trork Chieftain for 24 (291 left)
+    Trork Chieftain: chill
+  Healer Smite Trork Chieftain for 25 (266 left)
+  Trork Chieftain burns (259 left)
+  Trork Chieftain Crush Tank for 44 (59 left)
+  Tank Bastion
+round 6
+  Mage Inferno Trork Chieftain for 25 (234 left)
+    Trork Chieftain: burn
+  Healer Revival (21 each)
+  Tank Bulwark
+  Trork Chieftain burns (227 left)
+  Trork Chieftain Sweep Tank for 16 (80 left)
+  Trork Chieftain Sweep Warrior for 22 (22 left)
+  Trork Chieftain Sweep Mage for 26 (23 left)
+  Trork Chieftain Sweep Healer for 24 (36 left)
+round 7
+  Warrior drinks a potion (53)
+  Warrior Heavy Blow Trork Chieftain for 23 (204 left)
+  Mage Frost Bolt Trork Chieftain for 22 (182 left)
+    Trork Chieftain: chill
+  Healer Smite Trork Chieftain for 24 (158 left)
+  Trork Chieftain burns (151 left)
+  Trork Chieftain Crush Tank for 42 (68 left)
+  Tank Taunt
+round 8
+  Warrior Heavy Blow Trork Chieftain for 21 (130 left)
+  Mage Frost Bolt Trork Chieftain for 22 (108 left)
+    Trork Chieftain: chill
+  Healer Circle (8 each)
+  Tank Bulwark
+  Trork Chieftain Heavy Swing Tank for 30 (76 left)
+  Trork Chieftain Sweep Tank for 14 (76 left)
+  Trork Chieftain Sweep Warrior for 19 (42 left)
+  Trork Chieftain Sweep Mage for 20 (11 left)
+  Trork Chieftain Sweep Healer for 19 (25 left)
+round 9
+  Warrior Strike Trork Chieftain for 8 (100 left)
+  Mage Strike Trork Chieftain for 9 (91 left)
+  Healer Circle (8 each)
+  Tank Strike Trork Chieftain for 2 (89 left)
+  Trork Chieftain Heavy Swing Tank for 41 (45 left)
+  Trork Chieftain Crush Tank for 49 (0 left)
+round 10
+  Warrior Execute Trork Chieftain for 47 (42 left)
+  Mage Frost Bolt Trork Chieftain for 21 (21 left)
+    Trork Chieftain: chill
+  Healer Mend (16 each)
+  Trork Chieftain Crush Warrior for 43 (7 left)
+  Trork Chieftain Sweep Warrior for 20 (0 left)
+  Trork Chieftain Sweep Mage for 20 (15 left)
+  Trork Chieftain Sweep Healer for 20 (13 left)
+round 11
+  Mage Frost Bolt Trork Chieftain for 23 (0 left)
+{'win': True, 'rounds': 11, 'pa': 36, 'ra': 0, 'ea': 18, 'downs': 3, 'rep': 6}

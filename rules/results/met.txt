@@ -1,0 +1,22 @@
+coop: 1000 runs with two fails allowed, 11.0% of party actions repeat the last order
+  stage   act  fights  won%  rounds   min  health in  health left  potions in  drunk  downs
+  normal    1    7977  99.4     4.6   2.9        92%          73%         2.8    0.7   0.18
+  mini      1    1007  99.0     8.3   5.2       100%          63%         4.1    2.5   0.25
+  boss      1    1282  70.7    10.6   6.5       100%          41%         4.9    4.5   1.97
+  normal    2    6926  98.3     4.7   3.2        93%          73%         3.5    1.3   0.32
+  mini      2     879  100.0     7.3   4.8       100%          74%         3.6    1.6   0.07
+  boss      2    1026  73.7    10.8   7.1       100%          42%         4.5    4.1   1.69
+  normal    3    5514  99.2     4.2   2.9        93%          73%         3.7    1.2   0.21
+  mini      3     736  100.0     7.1   4.7       100%          74%         4.0    1.2   0.06
+  boss      3     813  81.2    10.1   6.7       100%          45%         4.7    4.1   1.41
+solo: 1000 runs with two fails allowed, 12.0% of party actions repeat the last order
+  stage   act  fights  won%  rounds   min  health in  health left  potions in  drunk  downs
+  normal    1    7666  99.8     4.1   2.7        93%          76%         3.0    0.4   0.08
+  mini      1    1002  99.8     7.6   4.8       100%          58%         4.5    2.2   0.09
+  boss      1    1209  79.0    11.9   7.3       100%          48%         5.0    4.3   1.25
+  normal    2    7439  98.3     4.3   3.0        91%          68%         3.7    1.2   0.23
+  mini      2     942  99.6     6.6   4.3       100%          67%         4.0    2.0   0.16
+  boss      2    1107  74.1    10.2   6.2       100%          44%         4.6    4.2   1.51
+  normal    3    5976  97.5     4.2   2.8        91%          68%         3.7    1.1   0.30
+  mini      3     769  99.3     6.1   3.9       100%          67%         4.1    1.7   0.19
+  boss      3     840  79.6     9.5   5.7       100%          48%         4.6    3.9   1.30

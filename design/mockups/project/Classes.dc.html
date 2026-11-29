@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hero menu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+.ab{position:absolute}
+.sm{font-size:12px}
+.co{position:absolute;width:210px;box-sizing:border-box;padding:8px 12px;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit}
+.tk{position:absolute;width:26px;height:2px;background:#F2E9D8}
+.tb{flex:1 1 0;min-height:44px;box-sizing:border-box;font:inherit;font-size:13px;font-weight:700}
+.at{box-sizing:border-box;min-height:62px;padding:8px;display:flex;flex-direction:column;gap:2px}
+.gp{padding:10px;display:flex;flex-direction:column;gap:3px}
+.rw{display:flex;justify-content:space-between;gap:8px;font-size:13px;line-height:1.35}
+.cl{display:flex;flex-direction:column;gap:8px}
+</style>
+</helmet>
+<div style="position: relative; width: 1280px; height: 720px; overflow: hidden; background: #24384A; color: #F2E9D8; font-family: 'Rubik', system-ui, sans-serif">
+<img src="/_blob/1acc0fa58a23f7dc14138586ee554318" alt="A blocky mage in a blue robe and pointed hat stands by a campfire at dusk, holding a staff, lit warm by the fire. A trader's stall and a tent are behind." style="position: absolute; left: 0; top: 0; width: 1280px; height: 720px">
+
+<div aria-hidden="true" class="tk" style="left: 226px; top: 182px"></div>
+<div aria-hidden="true" class="tk" style="left: 226px; top: 332px"></div>
+<div aria-hidden="true" class="tk" style="left: 226px; top: 482px"></div>
+<div aria-hidden="true" class="tk" style="left: 474px; top: 182px"></div>
+<div aria-hidden="true" class="tk" style="left: 474px; top: 332px"></div>
+<div aria-hidden="true" class="tk" style="left: 474px; top: 482px"></div>
+
+<button type="button" class="co" style="left: 16px; top: 150px; background: rgba(16,26,36,0.94); border: 2px solid #3B4B5C; color: #F2E9D8"><span class="sm" style="color: #AEB9C4">Weapon</span><span style="font-size: 14px; font-weight: 700">Ashwood Staff</span><span class="sm" style="color: #AEB9C4">Item level 18 · +3 Magic</span></button>
+<button type="button" class="co" style="left: 16px; top: 300px; background: rgba(16,26,36,0.94); border: 2px dashed #AEB9C4; color: #F2E9D8"><span class="sm" style="color: #AEB9C4">Shield</span><span style="font-size: 14px; font-weight: 700; color: #AEB9C4">Empty</span><span class="sm" style="color: #AEB9C4">Nothing found yet this run</span></button>
+<button type="button" class="co" style="left: 16px; top: 450px; background: rgba(16,26,36,0.94); border: 2px solid #3B4B5C; color: #F2E9D8"><span class="sm" style="color: #AEB9C4">Hands</span><span style="font-size: 14px; font-weight: 700">Cinder Wraps</span><span class="sm" style="color: #AEB9C4">Item level 15 · +4% Crit Chance</span></button>
+<button type="button" class="co" style="left: 500px; top: 150px; background: rgba(16,26,36,0.94); border: 2px solid #3B4B5C; color: #F2E9D8"><span class="sm" style="color: #AEB9C4">Head</span><span style="font-size: 14px; font-weight: 700">Scholar's Hood</span><span class="sm" style="color: #AEB9C4">Item level 16 · +6 Mana</span></button>
+<button type="button" class="co" style="left: 500px; top: 300px; background: rgba(16,26,36,0.94); border: 2px solid #3B4B5C; color: #F2E9D8"><span class="sm" style="color: #AEB9C4">Chest</span><span style="font-size: 14px; font-weight: 700">Traveler's Robe</span><span class="sm" style="color: #AEB9C4">Item level 14 · +10 Health, +2 Ward</span></button>
+<button type="button" class="co" style="left: 500px; top: 450px; background: rgba(16,26,36,0.94); border: 2px solid #3B4B5C; color: #F2E9D8"><span class="sm" style="color: #AEB9C4">Legs</span><span style="font-size: 14px; font-weight: 700">Trail Greaves</span><span class="sm" style="color: #AEB9C4">Item level 17 · +1 Speed</span></button>
+
+<div class="ab" style="left: 16px; top: 16px; padding: 8px 12px; background: rgba(16,26,36,0.94); border: 2px solid #3B4B5C; font-size: 12px; color: #AEB9C4">Hero menu · look at a slot and press F to swap · Tab closes it</div>
+<div class="ab" style="left: 16px; top: 640px; width: 520px; box-sizing: border-box; padding: 8px 12px; background: rgba(16,26,36,0.94); border: 2px solid #F2B441; font-size: 12px; line-height: 1.4">Speed is 9 of 10. One more in this run and Ninja opens for every run after.</div>
+
+<div class="ab" style="right: 16px; top: 16px; bottom: 16px; width: 472px; box-sizing: border-box; padding: 20px; background: #101A24; border: 2px solid #3B4B5C; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h1 style="margin: 0; font-size: 22px">You</h1><span style="font-size: 13px; color: #AEB9C4">Mage · Level 12 this run · Mastery 3</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 8px; background: #2A3440"><div style="width: 69%; height: 8px; background: #F2B441"></div></div><span class="sm" style="color: #AEB9C4">1,240 / 1,800 experience</span></div>
+<div style="display: flex; gap: 6px">
+<button type="button" class="tb" style="background: #F2B441; border: 2px solid #F2B441; color: #101A24">Stats</button>
+<button type="button" class="tb" style="background: #16222E; border: 2px solid #3B4B5C; color: #F2E9D8">Skills</button>
+<button type="button" class="tb" style="background: #16222E; border: 2px solid #3B4B5C; color: #F2E9D8">Party</button>
+<button type="button" class="tb" style="background: #16222E; border: 2px solid #3B4B5C; color: #F2E9D8">Bag</button>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 13px"><b>Attributes</b><span style="color: #F2B441">2 points to spend</span></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<div class="at" style="background: #16222E"><div class="rw"><b>Might</b><b>2</b></div><span class="sm" style="color: #AEB9C4">Power, Crit Power</span></div>
+<div class="at" style="background: #16222E"><div class="rw"><b>Mind</b><b>14</b></div><span class="sm" style="color: #AEB9C4">Magic, Potency</span></div>
+<div class="at" style="background: #16222E"><div class="rw"><b>Agility</b><b>6</b></div><span class="sm" style="color: #AEB9C4">Speed, Evasion</span></div>
+<div class="at" style="background: #16222E"><div class="rw"><b>Vitality</b><b>6</b></div><span class="sm" style="color: #AEB9C4">Health, Guard</span></div>
+<div class="at" style="background: #16222E"><div class="rw"><b>Spirit</b><b>12</b></div><span class="sm" style="color: #AEB9C4">Mana, Ward</span></div>
+<div class="at" style="background: #16222E"><div class="rw"><b>Luck</b><b>4</b></div><span class="sm" style="color: #AEB9C4">Crit Chance, loot</span></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start">
+<div class="cl">
+<div class="gp" style="background: #16222E"><span class="sm" style="color: #F2B441; font-weight: 700">Offense</span>
+<div class="rw"><span style="color: #AEB9C4">Power</span><b>6</b></div>
+<div class="rw"><span style="color: #AEB9C4">Magic</span><b>21</b></div>
+<div class="rw"><span style="color: #AEB9C4">Accuracy</span><b>100%</b></div>
+<div class="rw"><span style="color: #AEB9C4">Crit Chance</span><b>11%</b></div>
+<div class="rw"><span style="color: #AEB9C4">Crit Power</span><b>154%</b></div>
+<div class="rw"><span style="color: #AEB9C4">Pierce</span><b>0</b></div>
+</div>
+<div class="gp" style="background: #16222E"><span class="sm" style="color: #F2B441; font-weight: 700">Tempo</span>
+<div class="rw"><span style="color: #AEB9C4">Speed</span><b>9</b></div>
+<div class="rw"><span style="color: #AEB9C4">Initiative</span><b>0</b></div>
+<div class="rw"><span style="color: #AEB9C4">Mana</span><b>102</b></div>
+<div class="rw"><span style="color: #AEB9C4">Flow, mana a turn</span><b>9</b></div>
+<div class="rw"><span style="color: #AEB9C4">Signature, an action</span><b>20%</b></div>
+</div>
+</div>
+<div class="cl">
+<div class="gp" style="background: #16222E"><span class="sm" style="color: #F2B441; font-weight: 700">Defense</span>
+<div class="rw"><span style="color: #AEB9C4">Health</span><b>76</b></div>
+<div class="rw"><span style="color: #AEB9C4">Guard</span><b>5</b></div>
+<div class="rw"><span style="color: #AEB9C4">Ward</span><b>11</b></div>
+<div class="rw"><span style="color: #AEB9C4">Evasion</span><b>6%</b></div>
+<div class="rw"><span style="color: #AEB9C4">Resolve</span><b>2</b></div>
+</div>
+<div class="gp" style="background: #16222E"><span class="sm" style="color: #F2B441; font-weight: 700">Support</span>
+<div class="rw"><span style="color: #AEB9C4">Potency</span><b>14</b></div>
+<div class="rw"><span style="color: #AEB9C4">Mending</span><b>0</b></div>
+<div class="rw"><span style="color: #AEB9C4">Threat</span><b>Low</b></div>
+<div class="rw"><span style="color: #AEB9C4">Fire damage</span><b>+12%</b></div>
+</div>
+</div>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

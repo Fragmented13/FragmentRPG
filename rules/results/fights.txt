@@ -1,0 +1,21 @@
+party  stage                   win% rounds    min hp left  downs
+coop   act 1 normal, level 1  100.0    5.7    3.5     74%   0.06
+coop   act 1 normal, level 2  100.0    5.4    3.3     75%   0.07
+coop   act 1 mini, level 3     95.2    9.4    5.9     55%   0.67
+coop   act 1 boss, level 5     66.8   10.7    6.5     39%   2.19
+coop   act 2 normal, level 7   98.4    5.3    3.6     66%   0.37
+coop   act 2 mini, level 8     99.3    8.1    5.4     75%   0.19
+coop   act 2 boss, level 10    77.8   10.9    7.2     43%   1.56
+coop   act 3 normal, level 12  99.5    4.8    3.4     68%   0.16
+coop   act 3 mini, level 13    99.9    7.4    5.0     78%   0.11
+coop   act 3 boss, level 15    76.6   10.3    6.8     43%   1.62
+solo   act 1 normal, level 1  100.0    4.4    2.9     78%   0.03
+solo   act 1 normal, level 2  100.0    4.3    2.8     79%   0.02
+solo   act 1 mini, level 3     99.7    8.2    5.2     56%   0.10
+solo   act 1 boss, level 5     80.0   11.6    7.1     50%   1.15
+solo   act 2 normal, level 7   99.0    4.7    3.3     68%   0.20
+solo   act 2 mini, level 8     99.4    7.1    4.6     66%   0.19
+solo   act 2 boss, level 10    76.0   10.2    6.3     46%   1.39
+solo   act 3 normal, level 12  98.2    4.4    3.1     69%   0.24
+solo   act 3 mini, level 13    99.6    6.6    4.2     66%   0.23
+solo   act 3 boss, level 15    79.6    9.8    5.9     47%   1.33

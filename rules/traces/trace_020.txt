@@ -1,0 +1,104 @@
+Tank               L5 hp 114 power 10.0 magic  6.0 speed  5 guard 10.5 ward  4.5 mana  48 flow  6.0
+Warrior            L5 hp  78 power 15.0 magic  5.0 speed  8 guard  6.0 ward  2.2 mana  24 flow  4.5
+Mage               L5 hp  60 power  5.0 magic 15.0 speed  7 guard  3.8 ward  6.8 mana  72 flow  7.5
+Healer             L5 hp  66 power  6.0 magic 13.0 speed  7 guard  4.5 ward  8.2 mana  88 flow  8.5
+Trork Chieftain    L5 hp 408 power 33.1 magic  8.3 speed  7 guard  8.2 ward  0.8 mana   8 flow  3.5
+Ghoul              L5 hp  62 power 26.2 magic  8.1 speed 13 guard  4.5 ward  0.8 mana   8 flow  3.5
+Zombie             L5 hp  96 power 26.2 magic  8.1 speed  5 guard  9.0 ward  2.2 mana  24 flow  4.5
+round 1
+  Ghoul Bite Tank for 14 (100 left)
+  Warrior Shatter Ghoul for 30 crit (32 left)
+  Mage Explosion Trork Chieftain for 11 (397 left)
+  Mage Explosion Ghoul for 14 (18 left)
+  Mage Explosion Zombie for 11 (85 left)
+    Zombie: burn
+  Healer Smite Zombie for 20 (65 left)
+  Trork Chieftain Crush Tank for 52 (48 left)
+  Tank Bulwark
+  Zombie burns (58 left)
+  Zombie Bite Tank for 16 (48 left)
+round 2
+  Ghoul Rend Tank for 24 (48 left)
+  Warrior Heavy Blow Ghoul for 24 (0 left)
+  Mage Frost Bolt Trork Chieftain for 24 (373 left)
+    Trork Chieftain: chill
+  Healer Smite Zombie for 19 (39 left)
+  Trork Chieftain Crush Warrior for 46 (32 left)
+  Tank Taunt
+  Zombie burns (32 left)
+  Zombie Bite Tank for 15 (39 left)
+round 3
+  Warrior misses Trork Chieftain
+  Mage Frost Bolt Zombie for 22 (10 left)
+    Zombie: chill
+  Healer Strike Trork Chieftain for 8 (365 left)
+  Tank drinks a potion (85)
+  Tank Bulwark
+  Zombie Bite Tank for 11 (85 left)
+  Trork Chieftain Crush Tank for 47 (73 left)
+round 4
+  Warrior Shatter Zombie for 13 (0 left)
+  Mage Strike Trork Chieftain for 10 (355 left)
+  Healer Mend (16 each)
+  Trork Chieftain Sweep Tank for 17 (56 left)
+  Trork Chieftain Sweep Warrior for 20 (28 left)
+  Trork Chieftain Sweep Mage for 24 (36 left)
+  Trork Chieftain Sweep Healer for 24 (42 left)
+  Tank Bulwark
+round 5
+  Warrior Heavy Blow Trork Chieftain for 20 (335 left)
+  Mage Frost Bolt Trork Chieftain for 25 (310 left)
+  Healer Circle (8 each)
+  Trork Chieftain Crush Tank for 54 (56 left)
+  Tank Bastion
+round 6
+  Warrior Execute Trork Chieftain for 45 (265 left)
+  Mage Inferno Trork Chieftain for 28 (237 left)
+    Trork Chieftain: burn
+  Healer Revival (21 each)
+  Trork Chieftain burns (230 left)
+  Trork Chieftain Sweep Tank for 8 (69 left)
+  Trork Chieftain Sweep Warrior for 20 (37 left)
+  Trork Chieftain Sweep Mage for 22 (38 left)
+  Trork Chieftain Sweep Healer for 23 (43 left)
+  Tank Shield Bash Trork Chieftain for 3 crit (227 left)
+round 7
+  Warrior Heavy Blow Trork Chieftain for 37 crit (190 left)
+  Mage Strike Trork Chieftain for 9 (181 left)
+  Healer Smite Trork Chieftain for 24 (157 left)
+  Trork Chieftain burns (150 left)
+  Trork Chieftain Howl
+  Tank Bulwark
+round 8
+  Warrior Strike Trork Chieftain for 7 (143 left)
+  Mage guards
+  Healer guards
+  Trork Chieftain Sweep Tank for 25 (69 left)
+  Trork Chieftain Sweep Warrior for 29 (8 left)
+  Trork Chieftain Sweep Mage for 15 (23 left)
+  Trork Chieftain Sweep Healer for 15 (28 left)
+  Tank guards
+  Trork Chieftain Sweep Tank for 12 (69 left)
+  Trork Chieftain Sweep Warrior for 25 (0 left)
+  Trork Chieftain Sweep Mage for 15 (8 left)
+  Trork Chieftain Sweep Healer for 14 (14 left)
+round 9
+  Mage Frost Bolt Trork Chieftain for 22 (121 left)
+    Trork Chieftain: chill
+  Healer Circle (8 each)
+  Trork Chieftain Heavy Swing Tank for 18 (68 left)
+  Tank Taunt
+  Trork Chieftain Heavy Swing Tank for 31 (37 left)
+round 10
+  Mage guards
+  Healer Mend (16 each)
+  Tank Bulwark
+  Trork Chieftain Crush Tank for 50 (49 left)
+  Trork Chieftain Sweep Tank for 18 (31 left)
+  Trork Chieftain misses Mage
+  Trork Chieftain Sweep Healer for 22 (0 left)
+round 11
+  Mage Strike Trork Chieftain for 9 (112 left)
+  Trork Chieftain Heavy Swing Tank for 42 (0 left)
+  Trork Chieftain Crush Mage for 61 (0 left)
+{'win': False, 'rounds': 11, 'pa': 39, 'ra': 0, 'ea': 20, 'downs': 4, 'rep': 2}

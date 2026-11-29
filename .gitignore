@@ -1,0 +1,13 @@
+target/
+*.jar
+*.class
+__pycache__/
+*.pyc
+node_modules/
+frames/
+design/render/out/
+design/mockups/assets/*.png
+# Hytale's own files, and anything downloaded
+Assets*.zip
+HytaleServer*.jar
+refs/

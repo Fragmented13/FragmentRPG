@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Battle in motion: one turn</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+.ab{position:absolute}
+.i-stage{background:url(/_blob/af1f7fc19446a99d6a61db671b6824b0) 0 0/1280px 720px no-repeat}
+.i-lit{background:url(/_blob/77f2fe9778328399cf69fa1781c7417b) 0 0/1280px 720px no-repeat}
+.i-wave{background-image:url(/_blob/b4bc04b9a1facef232fc3c327c135303);background-repeat:no-repeat}
+.sp{position:absolute;background-image:url(/_blob/419851daa6e715e135dc037b641848c9);background-repeat:no-repeat}
+.u-you{background-position:-90px -0px}
+.u-goblin{background-position:-548px -0px}
+.u-bear{background-position:-278px -0px}
+.u-kira{background-position:-180px -0px}
+.u-boar{background-position:-174px -263px}
+.u-wolf{background-position:-684px -0px}
+.u-owl{background-position:-586px -263px}
+.u-youcast{background-position:-0px -0px}
+.l-boar{background-position:-380px -263px}
+.l-wolf{background-position:-0px -263px}
+.l-goblin{background-position:-616px -0px}
+.s-you{background-position:-403px -616px}
+.s-goblin{background-position:-896px -616px}
+.s-bear{background-position:-0px -534px}
+.s-kira{background-position:-0px -616px}
+.s-boar{background-position:-163px -616px}
+.s-wolf{background-position:-519px -534px}
+.s-owl{background-position:-322px -534px}
+.m-ringboar{background-position:-0px -431px}
+.m-ringyou{background-position:-563px -616px}
+.m-ringbear{background-position:-614px -431px}
+.m-markkira{background-position:-751px -534px}
+.m-markboar{background-position:-307px -431px}
+.m-markwolf{background-position:-672px -263px}
+.m-markgoblin{background-position:-720px -616px}
+.l-you,.l-youcast,.l-kira,.l-bear,.l-owl{background-image:none}
+.glow{position:absolute;border-radius:50%;mix-blend-mode:screen;background:radial-gradient(circle,rgba(255,236,170,.95) 0,rgba(255,170,60,.55) 34%,rgba(255,120,30,0) 70%)}
+.pl{position:absolute;box-sizing:border-box;padding:6px 8px;display:flex;flex-direction:column;gap:4px;background:rgba(16,26,36,.92);border:2px solid #3B4B5C}
+.nm{font-size:13px;font-weight:700;display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
+.tr{position:relative;height:6px;background:#2A3440}
+.tr div{position:absolute;left:0;top:0;height:6px}
+.trp{background:repeating-linear-gradient(135deg,#F2E9D8 0 3px,#101A24 3px 6px)}
+.sm{font-size:12px}
+.pl .sm{white-space:nowrap}
+.num{position:absolute;font-weight:700;white-space:nowrap;text-shadow:2px 2px 0 #101A24,-1px -1px 0 #101A24,1px -1px 0 #101A24,-1px 1px 0 #101A24}
+.pn{box-sizing:border-box;background:rgba(16,26,36,.94);border:2px solid #3B4B5C}
+.sk{flex:1 1 0;min-width:0;box-sizing:border-box;padding:8px 8px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;font:inherit;color:#F2E9D8}
+.ch{position:absolute;top:8px;width:78px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px}
+.po{width:48px;height:48px;box-sizing:border-box}
+.st{display:flex;flex-direction:column;gap:3px}
+.lb{display:flex;justify-content:space-between;font-size:12px}
+.bar{position:relative;height:8px;background:#2A3440}
+.bar div{position:absolute;left:0;top:0;height:8px}
+.bn{position:absolute;min-height:44px;box-sizing:border-box;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;background:rgba(16,26,36,.92)}
+.ct{min-height:44px;box-sizing:border-box;padding:8px 16px;font:inherit;font-size:14px;font-weight:700;background:#16222E;border:2px solid #3B4B5C;color:#F2E9D8;cursor:pointer}
+.sg{position:absolute;top:0;height:22px;box-sizing:border-box;border-left:2px solid #0F1A24;font-size:12px;line-height:22px;padding-left:8px;white-space:nowrap;overflow:hidden}
+</style>
+</helmet>
+<div class="bm-root" style="position: relative; width: 1280px; height: 828px; background: #0F1A24; color: #F2E9D8; font-family: 'Rubik', system-ui, sans-serif">
+
+<div style="position: absolute; left: 0; top: 0; width: 1280px; height: 720px; overflow: hidden; background: #24384A">
+
+<div role="img" aria-label="A blocky forest clearing seen from the side. On the left a bear, a mage, a knight and an owl. On the right an armored boar, a goblin with a bomb and a wolf. The boar charges the knight, then the mage raises her staff and a wave of lava rolls over the three enemies." style="position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: {{camOx}}px {{camOy}}px; transform: translate({{camX}}px, {{camY}}px) rotate({{camR}}deg) scale({{camS}})">
+<div class="ab i-stage" style="left: 0; top: 0; width: 1280px; height: 720px"></div>
+<div class="ab i-lit" style="left: 0; top: 0; width: 1280px; height: 720px; opacity: {{litO}}"></div>
+<sc-for list="{{units}}" as="u" hint-placeholder-count="0">
+<div class="sp s-{{u.id}}" style="left: {{u.shx}}px; top: {{u.shy}}px; width: {{u.shw}}px; height: {{u.shh}}px; opacity: {{u.sho}}"></div>
+</sc-for>
+<sc-for list="{{rings}}" as="r" hint-placeholder-count="0">
+<div class="sp {{r.cls}}" style="left: {{r.x}}px; top: {{r.y}}px; width: {{r.w}}px; height: {{r.h}}px; opacity: {{r.o}}; transform: scale({{r.s}})"></div>
+</sc-for>
+<sc-for list="{{units}}" as="u" hint-placeholder-count="0">
+<div class="sp u-{{u.art}}" style="left: {{u.x}}px; top: {{u.y}}px; width: {{u.w}}px; height: {{u.h}}px; transform-origin: 50% 100%; transform: scale({{u.sx}}, {{u.sy}}); filter: {{u.filter}}"></div>
+<div class="sp l-{{u.art}}" style="left: {{u.x}}px; top: {{u.y}}px; width: {{u.w}}px; height: {{u.h}}px; transform-origin: 50% 100%; transform: scale({{u.sx}}, {{u.sy}}); opacity: {{u.lit}}"></div>
+</sc-for>
+<div class="ab i-wave" style="left: {{waveX}}px; top: {{waveY}}px; width: {{waveW}}px; height: {{waveH}}px; background-position: {{waveBX}}px {{waveBY}}px; opacity: {{waveO}}"></div>
+<div class="glow" style="left: {{glowX}}px; top: {{glowY}}px; width: {{glowD}}px; height: {{glowD}}px; opacity: {{glowO}}"></div>
+<sc-for list="{{parts}}" as="p" hint-placeholder-count="0">
+<div class="ab" style="left: {{p.x}}px; top: {{p.y}}px; width: {{p.s}}px; height: {{p.s}}px; background: {{p.c}}; opacity: {{p.o}}"></div>
+</sc-for>
+<sc-for list="{{plates}}" as="p" hint-placeholder-count="0">
+<div class="pl" style="left: {{p.x}}px; top: {{p.y}}px; width: {{p.w}}px; opacity: {{p.o}}; border-color: {{p.edge}}">
+<div class="nm"><span style="color: {{p.nameC}}">{{p.name}}</span><span style="color: {{p.tagC}}; font-weight: 500">{{p.tag}}</span></div>
+<div class="tr"><div style="width: {{p.ghost}}%; background: #F2E9D8"></div><div style="width: {{p.fill}}%; background: #E8734A"></div><div class="trp" style="left: {{p.prevL}}%; width: {{p.prevW}}%"></div></div>
+<span class="sm" style="color: {{p.lineC}}">{{p.line}}</span>
+<sc-if value="{{p.hasIntent}}" hint-placeholder-val="{{false}}"><span class="sm" style="color: {{p.intentC}}">{{p.intent}}</span></sc-if>
+</div>
+</sc-for>
+<sc-for list="{{nums}}" as="n" hint-placeholder-count="0">
+<div class="num" style="left: {{n.x}}px; top: {{n.y}}px; font-size: {{n.fs}}px; color: {{n.c}}; opacity: {{n.o}}; transform: translate(-50%, -50%) scale({{n.s}})">{{n.t}}</div>
+</sc-for>
+<sc-for list="{{floats}}" as="f" hint-placeholder-count="0">
+<button type="button" class="bn" style="left: {{f.x}}px; top: {{f.y}}px; border: 2px solid {{f.edge}}; color: {{f.c}}; opacity: {{f.o}}">{{f.name}} <span style="font-weight: 500; color: #AEB9C4">{{f.note}}</span></button>
+</sc-for>
+</div>
+
+<div class="pn" style="position: absolute; left: 16px; top: 16px; padding: 10px 14px; display: flex; flex-direction: column; gap: 2px">
+<span class="sm" style="color: #AEB9C4">Act 3</span>
+<span style="font-size: 16px; font-weight: 700">Stage 4 of 9</span>
+<span class="sm" style="color: #AEB9C4">Round 2</span>
+</div>
+
+<div class="pn" style="position: absolute; left: 308px; top: 16px; width: 664px; height: 92px; overflow: hidden">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="0">
+<div class="ch" style="left: {{c.x}}px; opacity: {{c.o}}"><div class="po" style="background: {{c.bg}}; border: {{c.bw}}px solid {{c.edge}}"></div><span style="color: {{c.tc}}; font-weight: {{c.fw}}">{{c.name}}</span></div>
+</sc-for>
+<div style="position: absolute; left: {{divX}}px; top: 8px; width: 78px; height: 72px; display: flex; align-items: center; justify-content: center; border-left: 2px solid #3B4B5C; font-size: 12px; color: #AEB9C4; opacity: {{divO}}">Round 3</div>
+</div>
+
+<div class="pn" style="position: absolute; right: 16px; top: {{timerY}}px; width: 190px; padding: 10px 14px; border-color: {{timerEdge}}; display: flex; flex-direction: column; align-items: flex-end; gap: 2px">
+<span class="sm" style="color: #AEB9C4">{{timerLabel}}</span>
+<span style="font-size: 24px; font-weight: 700; color: {{timerC}}">{{timerText}}</span>
+</div>
+
+<div class="pn" style="position: absolute; left: 536px; top: {{bannerY}}px; width: 208px; padding: 8px 14px; border-color: #E8734A; display: flex; flex-direction: column; align-items: center; gap: 2px; opacity: {{bannerO}}">
+<span style="font-size: 20px; font-weight: 700; color: #FFB03B">{{bannerName}}</span>
+<span class="sm" style="color: #AEB9C4">{{bannerNote}}</span>
+</div>
+
+<div class="pn" style="position: absolute; left: 16px; bottom: 12px; width: 292px; height: 150px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 18px; font-weight: 700">You</span><span class="sm" style="color: #AEB9C4">Mage · Level 12</span></div>
+<div class="st"><div class="lb"><span>Health</span><span>60 / 76</span></div><div class="bar"><div style="width: 79%; background: #E8734A"></div></div></div>
+<div class="st"><div class="lb"><span>Mana <span style="color: {{manaNoteC}}">{{manaNote}}</span></span><span>{{manaNow}} / 102</span></div><div class="bar"><div style="width: {{manaGhost}}%; background: #F2E9D8"></div><div style="width: {{manaFill}}%; background: #5AA9E6"></div><div class="trp" style="height: 8px; left: {{manaPrevL}}%; width: {{manaPrevW}}%"></div></div></div>
+<div class="st"><div class="lb"><span>Signature <span style="color: {{sigNoteC}}">{{sigNote}}</span></span><span>{{sigNow}}%</span></div><div class="bar"><div style="width: {{sigGhost}}%; background: #FFF3C4"></div><div style="width: {{sigFill}}%; background: #F2B441"></div></div></div>
+</div>
+
+<div style="position: absolute; left: 320px; right: 16px; bottom: {{barB}}px; height: 150px; display: flex; gap: 12px">
+<div style="flex: 1 1 0; min-width: 0; display: flex; gap: 8px">
+<sc-for list="{{slots}}" as="s" hint-placeholder-count="6">
+<button type="button" class="sk" style="background: {{s.bg}}; border: {{s.bw}}px solid {{s.edge}}; transform: translate(0, {{s.dy}}px)"><span class="sm" style="color: {{s.keyC}}">{{s.key}}</span><span style="font-size: 14px; font-weight: 700; color: {{s.nameC}}">{{s.name}}</span><span class="sm" style="color: {{s.costC}}">{{s.cost}}</span></button>
+</sc-for>
+</div>
+<div class="pn" style="width: 300px; padding: 10px 12px; border-color: {{cardEdge}}; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 16px; font-weight: 700">{{cardTitle}}</span><span class="sm" style="color: #5AA9E6">{{cardCost}}</span></div>
+<span class="sm" style="color: #AEB9C4; white-space: normal">{{cardKind}}</span>
+<span style="font-size: 13px; line-height: 1.4">{{cardText}}</span>
+<span class="sm" style="color: #AEB9C4; white-space: normal">{{cardFoot}}</span>
+</div>
+</div>
+
+<div class="pn" style="position: absolute; left: 440px; bottom: {{repB}}px; width: 520px; height: 96px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span class="sm" style="color: #AEB9C4">Bear's turn · your ally</span>
+<span style="font-size: 16px; font-weight: 700">Maul on Armored Boar again?</span>
+<span class="sm" style="color: #AEB9C4">About 19. Keys 1 to 4 pick another order.</span>
+</div>
+<button type="button" style="min-height: 44px; box-sizing: border-box; padding: 8px 18px; font: inherit; font-size: 14px; font-weight: 700; background: #F2B441; border: 2px solid #F2B441; color: #101A24">Repeat · right-click</button>
+</div>
+
+</div>
+
+<div style="position: absolute; left: 0; top: 720px; width: 1280px; height: 108px; box-sizing: border-box; padding: 10px 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 12px">
+<button type="button" class="ct" onClick="{{toggle}}" aria-label="Play or pause the turn">{{playLabel}}</button>
+<button type="button" class="ct" onClick="{{restart}}">Restart</button>
+<button type="button" class="ct" onClick="{{slow}}" aria-pressed="{{slowOn}}" style="border-color: {{slowEdge}}">Half speed</button>
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 14px; font-weight: 700">{{beatTitle}}</span>
+<span class="sm" style="color: #AEB9C4; white-space: normal">{{beatHow}}</span>
+</div>
+</div>
+<div style="position: relative; height: 22px; background: #16222E">
+<sc-for list="{{segs}}" as="g" hint-placeholder-count="4">
+<div class="sg" style="left: {{g.x}}px; width: {{g.w}}px; background: {{g.bg}}; color: {{g.c}}">{{g.name}}</div>
+</sc-for>
+<div style="position: absolute; left: {{headX}}px; top: -3px; width: 3px; height: 28px; background: #F2E9D8"></div>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":828}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tick: 0 };
+    this.clock = 0;
+    this.playing = true;
+    this.rate = 1;
+  }
+  componentDidMount() {
+    const LOOP = 9600;
+    this.last = performance.now();
+    const tick = (now) => {
+      const dt = Math.min(50, now - this.last);
+      this.last = now;
+      if (this.playing) {
+        this.clock = (this.clock + dt * this.rate) % LOOP;
+        this.setState({ tick: this.clock });
+      }
+      this.frame = requestAnimationFrame(tick);
+    };
+    this.frame = requestAnimationFrame(tick);
+  }
+  componentWillUnmount() {
+    if (this.frame) cancelAnimationFrame(this.frame);
+  }
+  renderVals() {
+    const ORDER = ["you", "goblin", "bear", "kira", "boar", "wolf", "owl"], BOX = {"you": [320, 202, 88, 231], "kira": [420, 261, 96, 223], "bear": [61, 290, 268, 174], "owl": [54, 397, 84, 152], "boar": [737, 333, 204, 162], "wolf": [1033, 365, 172, 166], "goblin": [930, 257, 66, 169], "youcast": [320, 166, 88, 261]}, SH = {"you": [331, 378, 158, 61], "goblin": [909, 387, 97, 45], "bear": [70, 393, 320, 80], "kira": [426, 420, 161, 72], "boar": [723, 438, 238, 67], "wolf": [992, 466, 230, 78], "owl": [27, 482, 195, 79]}, MARK = {"ringboar": [710, 426, 305, 101], "ringyou": [298, 393, 155, 51], "ringbear": [48, 399, 256, 89], "markkira": [376, 435, 201, 76], "markboar": [710, 426, 305, 101], "markwolf": [973, 458, 307, 108], "markgoblin": [870, 394, 174, 48]}, WAVE = {"box": [637, 241, 643, 308], "cols": 5, "n": 20}, ORB = [384, 181];
+    if (!this.h) {
+      this.h = {
+        toggle: () => { this.playing = !this.playing; this.setState({ tick: this.clock + 0.5 }); },
+        restart: () => { this.clock = 0; this.playing = true; this.setState({ tick: 0 }); },
+        slow: () => { this.rate = this.rate === 1 ? 0.5 : 1; this.setState({ tick: this.clock + 0.25 }); }
+      };
+    }
+    const playing = this.playing !== false;
+    const rate = this.rate || 1;
+    // T: milliseconds into the loop. The turn runs 0 to 9000, then the picture holds before it starts again.
+    const T = Math.min(this.clock || 0, 9000);
+    const cl = (x, a, b) => Math.max(a, Math.min(b, x));
+    const sg = (a, b) => cl((T - a) / (b - a), 0, 1);
+    const eo = (p) => 1 - Math.pow(1 - p, 3);
+    const ei = (p) => p * p;
+    const io = (p) => p * p * (3 - 2 * p);
+    // a value the server moves reaches the screen in steps: five steps over about a quarter second
+    const st = (p) => Math.round(p * 5) / 5;
+    const hud = (a) => st(sg(a, a + 225));
+    const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+    const r1 = (x) => Math.round(x * 10) / 10;
+    const r3 = (x) => Math.round(x * 1000) / 1000;
+
+    // ---- the moments (ms)
+    const HIT_K = 960, STOP_K = 100;                  // the boar reaches Kira; the hold on the hit
+    const B0 = 2500, PICK = 3500, OK = 4500, C0 = 4700, REL = 5100, D0 = 7400;
+    const H1 = 200, H1D = 80, H2 = 450, H2D = 60;      // holds in the wave's own time: the first hit and the last
+    const warp = (x) => { if (x < H1) return x; if (x < H1 + H1D) return H1; x -= H1D; if (x < H2) return x; if (x < H2 + H2D) return H2; return x - H2D; };
+    const wv = T >= REL ? warp(T - REL) : -1;
+    const HIT = { boar: REL + 200, goblin: REL + 325 + H1D, wolf: REL + 450 + H1D };
+    const DMG = { boar: 18, goblin: 17, wolf: 19 };
+
+    // ---- camera: glides (an eased move) and jolts (a jump, then back a tick later)
+    const keys = [[0, 1, 640, 360], [300, 1.05, 690, 430], [1500, 1.05, 690, 430], [2100, 1, 640, 360], [C0, 1, 640, 360],
+                  [REL, 1.07, 400, 320], [5650, 1.09, 930, 420], [6300, 1.09, 930, 420], [7000, 1, 640, 360], [9000, 1, 640, 360]];
+    let ck = keys[0];
+    for (let i = 0; i < keys.length - 1; i++) {
+      if (T >= keys[i][0]) {
+        const a = keys[i], b = keys[i + 1], p = eo(cl((T - a[0]) / (b[0] - a[0]), 0, 1));
+        ck = [T, a[1] + (b[1] - a[1]) * p, a[2] + (b[2] - a[2]) * p, a[3] + (b[3] - a[3]) * p];
+      }
+    }
+    const camS = ck[1], fx = ck[2], fy = ck[3];
+    let camX = cl(0.3 * (640 - fx), 1280 - (fx + (1280 - fx) * camS), fx * (camS - 1));
+    let camY = cl(0.3 * (360 - fy), 720 - (fy + (720 - fy) * camS), fy * (camS - 1));
+    let camR = 0;
+    const jolt = (t0, ax, ay, ar) => {
+      const d = T - t0;
+      const k = d < 0 ? 0 : d < 34 ? 1 : d < 67 ? -0.45 : d < 100 ? 0.2 : 0;
+      camX += ax * k; camY += ay * k; camR += ar * k;
+    };
+    jolt(HIT_K, -9, 4, 0.6);
+    jolt(HIT.boar, 8, -3, -0.5);
+    jolt(HIT.goblin, 4, -2, -0.2);
+    jolt(HIT.wolf, 7, -3, -0.4);
+
+    // ---- units
+    const kick = (t0, amp, dur) => { const d = T - t0; if (d < 0 || d > dur) return 0; const p = d / dur; return amp * (p < 0.12 ? p / 0.12 : Math.pow(1 - (p - 0.12) / 0.88, 2)); };
+    const flash = (t0) => T >= t0 && T < t0 + 67;
+    const st8 = {};
+    for (const id of ORDER) st8[id] = { dx: 0, dy: 0, sx: 1, sy: 1, filter: 'none', lit: 0, art: id };
+    // the boar: wind-up, dash, the hold on the hit, the hop home
+    {
+      const b = st8.boar, reach = -221;
+      if (T < 300) { }
+      else if (T < 800) { const p = eo(sg(300, 800)); b.dx = 16 * p; b.sx = 1 - 0.06 * p; b.sy = 1 + 0.05 * p; }
+      else if (T < HIT_K) { const p = ei(sg(800, HIT_K)); b.dx = 16 + (reach - 16) * p; b.sx = 1.1; b.sy = 0.95; }
+      else if (T < HIT_K + STOP_K) { b.dx = reach; b.sx = 0.9; b.sy = 1.07; }
+      else if (T < 1520) { const p = sg(HIT_K + STOP_K, 1520); b.dx = reach * (1 - eo(p)); b.dy = -18 * Math.sin(Math.PI * p); }
+    }
+    {
+      const k = st8.kira;
+      if (flash(HIT_K)) k.filter = 'brightness(0) invert(1)';
+      if (T >= HIT_K + STOP_K) k.dx = -kick(HIT_K + STOP_K, 18, 320);
+      else if (T >= HIT_K) { k.dx = -5; k.sx = 0.96; }
+    }
+    {
+      const y = st8.you;
+      if (T >= C0 && T < 6050) {
+        y.art = 'youcast';
+        const p = sg(C0, REL);
+        y.sy = 1 + 0.035 * Math.sin(Math.PI * p);
+        if (T >= REL) { y.dx = kick(REL, 9, 300); y.sx = 1 + 0.05 * (kick(REL, 1, 200)); }
+      }
+    }
+    for (const id of ['boar', 'goblin', 'wolf']) {
+      const u = st8[id], t0 = HIT[id];
+      if (T >= t0 - 120) u.lit = 0.5 * sg(t0 - 120, t0);
+      if (T >= t0) {
+        if (flash(t0)) u.filter = 'brightness(0) invert(1)';
+        u.dx += kick(t0 + 67, 14, 340);
+        u.lit = Math.max(0.36 + 0.1 * Math.sin(T / 85 + t0), 0.8 * (1 - sg(t0, t0 + 400)));
+      }
+    }
+    const units = ORDER.map((id) => {
+      const s = st8[id], b = BOX[s.art], sh = SH[id];
+      return { id: id, art: s.art, x: r1(b[0] + s.dx), y: r1(b[1] + s.dy), w: b[2], h: b[3], sx: r3(s.sx), sy: r3(s.sy), filter: s.filter, lit: r3(s.lit),
+               shx: r1(sh[0] + s.dx), shy: sh[1], shw: sh[2], shh: sh[3], sho: r3(1 - 0.5 * cl(-s.dy / 18, 0, 1)) };
+    });
+
+    // ---- rings under the unit acting, marks under what it aims at
+    const rings = [];
+    const ring = (cls, o, s) => { if (o > 0.01) { const m = MARK[cls]; rings.push({ cls: 'm-' + cls, x: m[0], y: m[1], w: m[2], h: m[3], o: r3(o), s: r3(s === undefined ? 1 : s) }); } };
+    ring('ringboar', hud(0) - hud(1500));
+    ring('markkira', hud(100) - hud(1300), 1.25 - 0.25 * eo(sg(100, 260)));
+    ring('ringyou', hud(2100) - hud(7000), 1.2 - 0.2 * eo(sg(2100, 2300)));
+    ['boar', 'goblin', 'wolf'].forEach((id, i) => {
+      const a = PICK + 60 * i;
+      ring('mark' + id, T >= a && T < HIT[id] ? 1 : 0, 1.3 - 0.3 * eo(sg(a, a + 140)));
+    });
+    ring('ringbear', hud(7200), 1.2 - 0.2 * eo(sg(7200, 7400)));
+    ring('markboar', hud(7700) * (T >= 7700 ? 1 : 0), 1.3 - 0.3 * eo(sg(7700, 7840)));
+
+    // ---- the wave, its light, the glow on the staff
+    const wf = wv < 0 ? 0 : Math.min(WAVE.n - 1, Math.floor(wv / 50));
+    const waveO = wv < 0 ? 0 : 1 - sg(6600, 7900);
+    const litO = wv < 0 ? 0 : cl(wv / 450, 0, 1) * (1 - 0.75 * sg(5950, 6500)) * (1 - sg(6500, 7400));
+    const wind = sg(C0, REL), rel = T - REL;
+    let glowD = 0, glowO = 0;
+    if (T >= C0 && T < REL) { glowD = 36 + 90 * eo(wind); glowO = 0.35 + 0.6 * wind; }
+    else if (rel >= 0 && rel < 180) { glowD = 126 + 220 * (rel / 180); glowO = 1 - rel / 180; }
+    else if (T >= REL && T < 6050) { glowD = 50; glowO = 0.5 * (1 - sg(5700, 6050)); }
+
+    // ---- particles: squares, a few colours each
+    const parts = [];
+    const put = (x, y, s, c, o) => { if (o > 0.02) parts.push({ x: r1(x - s / 2), y: r1(y - s / 2), s: r1(s), c: c, o: r3(cl(o, 0, 1)) }); };
+    const DUST = ['#C9AE84', '#A88A5E', '#8A6E48'], STEEL = ['#FFFFFF', '#FFE9A8', '#C9D3E0'], FIRE = ['#FFF0B0', '#FFC24A', '#FF8A2A', '#E8552A'];
+    for (let i = 0; i < 7; i++) {                          // the boar paws the ground
+      const t0 = 320 + i * 62, d = T - t0;
+      if (d >= 0 && d < 520) { const p = d / 520; put(948 + 16 * rnd(i) + 22 * p, 486 - 26 * eo(p) - 8 * rnd(i + 9), 10 - 5 * p, DUST[i % 3], 0.9 * (1 - p)); }
+    }
+    for (let i = 0; i < 10; i++) {                         // dust along its run
+      const t0 = 800 + i * 16, d = T - t0;
+      if (d >= 0 && d < 460) { const p = d / 460; put(905 - 24 * i + 10 * rnd(i + 20), 490 - 22 * eo(p) - 6 * rnd(i + 30), 11 - 6 * p, DUST[i % 3], 0.85 * (1 - p)); }
+    }
+    {                                                      // sparks off the shield: they wait out the hold, then fly
+      const d = T - HIT_K;
+      if (d >= 0 && d < 620) {
+        const run = Math.max(0, d - STOP_K) + Math.min(d, 30);
+        for (let i = 0; i < 16; i++) {
+          const a = -1.25 + 1.5 * rnd(i + 40), v = 0.16 + 0.26 * rnd(i + 60), life = 300 + 220 * rnd(i + 80);
+          if (run < life) { const p = run / life; put(520 + Math.cos(a) * v * run, 372 + Math.sin(a) * v * run + 0.0007 * run * run, 8 - 4 * p, STEEL[i % 3], 1 - p * p); }
+        }
+      }
+    }
+    if (T >= C0 && T < REL) {                              // embers drawn in to the staff
+      for (let i = 0; i < 18; i++) {
+        const t0 = C0 + 18 * i, d = T - t0;
+        if (d >= 0 && d < 300) { const p = ei(d / 300), a = 6.283 * rnd(i + 100), rr = (70 + 50 * rnd(i + 120)) * (1 - p); put(ORB[0] + Math.cos(a) * rr, ORB[1] + Math.sin(a) * rr, 7 - 3 * p, FIRE[1 + i % 2], 0.3 + 0.7 * p); }
+      }
+    }
+    const AT = { boar: [826, 420], goblin: [962, 345], wolf: [1110, 452] };
+    const TOP = { boar: [846, 352], goblin: [964, 268], wolf: [1122, 392] };
+    ['boar', 'goblin', 'wolf'].forEach((id, j) => {
+      const t0 = HIT[id], d = T - t0;
+      if (d >= 0 && d < 700) {                             // the burst where the wave lands
+        const hold = id === 'boar' ? H1D : id === 'wolf' ? H2D : 0;
+        const run = Math.max(0, d - hold) + Math.min(d, 24);
+        for (let i = 0; i < 18; i++) {
+          const k = i + 200 + 50 * j, a = -2.6 + 2.3 * rnd(k), v = 0.14 + 0.3 * rnd(k + 7), life = 340 + 300 * rnd(k + 13);
+          if (run < life) { const p = run / life; put(AT[id][0] + Math.cos(a) * v * run, AT[id][1] + Math.sin(a) * v * run + 0.00075 * run * run, 10 - 6 * p, FIRE[i % 4], 1 - p * p); }
+        }
+      }
+      if (d >= 150) {                                      // Burning: small flames that keep rising off it
+        for (let i = 0; i < 9; i++) {
+          const ph = ((T + i * 97 + j * 61) % 640) / 640;
+          const w = id === 'goblin' ? 34 : 110;
+          put(TOP[id][0] + (rnd(i + 300 + j * 9) - 0.5) * w, TOP[id][1] + 14 * rnd(i + 330) - 34 * ph, 12 - 7 * ph, FIRE[Math.min(3, Math.floor(ph * 4))], 0.95 * (1 - ph) * sg(t0 + 150, t0 + 300));
+        }
+      }
+    });
+    if (T >= 5900 && T < 7900) {                           // embers drifting up off the scorched ground
+      for (let i = 0; i < 12; i++) {
+        const ph = ((T + i * 211) % 1100) / 1100;
+        put(700 + 420 * rnd(i + 400), 500 - 60 * rnd(i + 420) - 46 * ph, 6 - 3 * ph, FIRE[1 + i % 3], 0.8 * (1 - ph) * (1 - sg(7000, 7900)));
+      }
+    }
+
+    // ---- plates over the units
+    const HP = { you: [60, 60, 76], kira: [162, 126, 162], bear: [141, 141, 174], owl: [57, 57, 78], boar: [229, 211, 229], goblin: [85, 68, 85], wolf: [36, 17, 74] };
+    const WHEN = { kira: HIT_K, boar: HIT.boar, goblin: HIT.goblin, wolf: HIT.wolf };
+    const outA = hud(150) - hud(1500), outC = hud(OK) - hud(6300);
+    const BUSY_A = { boar: 1, kira: 1 }, BUSY_C = { you: 1, boar: 1, goblin: 1, wolf: 1 };
+    const plate = (id, x, y, w, name, tag, enemy) => {
+      const hp = HP[id], t0 = WHEN[id], hit = t0 !== undefined && T >= t0;
+      const now = hit ? hp[1] : hp[0], fill = 100 * now / hp[2];
+      const ghost = hit ? 100 * (hp[1] + (hp[0] - hp[1]) * (1 - st(sg(t0 + 160, t0 + 560)))) / hp[2] : 0;
+      const aim = enemy && T >= PICK && !hit;
+      const shake = t0 !== undefined && T >= t0 && T < t0 + 240 ? [5, -4, 3, -2, 1, 0][Math.floor((T - t0) / 40)] : 0;
+      const p = { x: x + shake, y: y, w: w, name: name, tag: tag, nameC: '#F2E9D8', tagC: enemy ? '#E8734A' : '#AEB9C4', edge: enemy ? '#E8734A' : '#3B4B5C',
+                  fill: r1(fill), ghost: r1(ghost), prevL: aim ? r1(100 * (now - DMG[id]) / hp[2]) : 0, prevW: aim ? r1(100 * DMG[id] / hp[2]) : 0,
+                  line: now + ' / ' + hp[2], lineC: '#AEB9C4', hasIntent: false, intent: '', intentC: '#F2B441',
+                  o: 1 - (BUSY_A[id] ? 0 : outA) - (BUSY_C[id] ? 0 : outC) - (id === 'you' ? hud(REL) - hud(6300) : 0) };
+      return p;
+    };
+    const P = {
+      you: plate('you', 289, 113, 150, 'You', 'Mage 12', false),
+      kira: plate('kira', 412, 190, 150, 'Kira', 'Tank 12', false),
+      bear: plate('bear', 89, 220, 150, 'Bear', 'Level 12', false),
+      owl: plate('owl', 146, 470, 112, 'Owl', 'Level 12', false),
+      boar: plate('boar', 764, 249, 150, 'Armored Boar', 'II', true),
+      goblin: plate('goblin', 905, 172, 150, 'Goblin Lobber', 'I', true),
+      wolf: plate('wolf', 1064, 287, 150, 'Frenzied Wolf', 'II', true)
+    };
+    P.you.nameC = '#F2B441';
+    P.you.line = '60 / 76' + (T >= 2100 && T < 7000 ? ' · acting now' : '');
+    if (T >= 2100 && T < 7000) P.you.edge = '#F2B441';
+    P.kira.line += ' · player 2';
+    if (T >= 100 && T < 1500) P.kira.edge = '#E8734A';
+    P.bear.line += ' · ally';
+    if (T >= 7200) { P.bear.edge = '#F2B441'; P.bear.nameC = '#F2B441'; P.bear.line = '141 / 174 · acting now'; }
+    const burn = (id, before) => (T >= HIT[id] ? ' · Burning 3' : before);
+    P.boar.line += T >= HIT.boar ? ' · Burning 3' : ' · Armoured';
+    P.goblin.line += burn('goblin', '');
+    P.wolf.line += burn('wolf', ' · Burning 1');
+    for (const id of ['boar', 'goblin', 'wolf']) {
+      const t0 = HIT[id];
+      if (T >= PICK && T < t0) { P[id].line = (HP[id][0]) + ' / ' + HP[id][2] + ' · about ' + DMG[id]; P[id].lineC = '#F2E9D8'; P[id].edge = '#F2B441'; }
+      if (T >= t0 && T < t0 + 500) P[id].lineC = '#FFB03B';
+      P[id].hasIntent = true;
+    }
+    P.goblin.intent = 'Next: Bomb on Kira';
+    P.wolf.intent = 'Next: Bite on Bear';
+    if (T < 1560) { P.boar.intent = 'Now: Charge on Kira'; P.boar.intentC = T < 960 ? '#FFB03B' : '#AEB9C4'; }
+    else { P.boar.intent = 'Next: Charge on you'; P.boar.intentC = T < 1900 ? '#FFF3C4' : '#F2B441'; }
+    const plates = ['bear', 'you', 'kira', 'owl', 'goblin', 'boar', 'wolf'].map((id) => { const p = P[id]; p.o = r3(p.o); return p; }).filter((p) => p.o > 0.01);
+
+    // ---- numbers that jump off a hit
+    const nums = [];
+    const num = (t0, text, x, y, c, big) => {
+      const d = T - t0;
+      if (d < 0 || d > 950) return;
+      const p = d / 950;
+      nums.push({ t: text, x: x, y: r1(y - 46 * eo(p)), c: c, fs: big ? 34 : 28, s: r3(p < 0.12 ? 1.7 - 0.7 * (p / 0.12) : 1), o: r3(p > 0.75 ? (1 - p) / 0.25 : 1) });
+    };
+    num(HIT_K, '36', 498, 318, '#EEF2F7', true);
+    num(HIT.boar, '18', 838, 372, '#FFB03B', false);
+    num(HIT.goblin, '17', 1008, 300, '#FFB03B', false);
+    num(HIT.wolf, '19', 1116, 408, '#FFB03B', false);
+
+    // ---- the three buttons that float beside the party while you choose
+    const fo = hud(2250) - hud(OK);
+    const floats = fo > 0.01 ? [
+      { name: 'Guard', note: '· key 7', x: 540, y: 268, edge: '#F2E9D8', c: '#F2E9D8', o: fo },
+      { name: 'Signature', note: '· key 8 · 60%', x: 540, y: 320, edge: '#3B4B5C', c: '#AEB9C4', o: fo },
+      { name: 'Potion', note: '· key 9 · 2 left', x: 540, y: 372, edge: '#F2E9D8', c: '#F2E9D8', o: fo }
+    ] : [];
+
+    // ---- the turn strip: it moves one place when a turn ends
+    const shift = hud(1700) + hud(7000);
+    const ROW = [['Boar', '#5E4236', 1], ['You', '#3D70CC', 0], ['Bear', '#75492B', 0], ['Kira', '#B3BAC7', 0], null, ['Wolf', '#8F949E', 1], ['Lobber', '#70A14D', 1], ['Owl', '#C7AD80', 0], ['Boar', '#5E4236', 1], ['You', '#3D70CC', 0]];
+    const cur = Math.floor(shift + 0.001);
+    const chips = [];
+    let divX = 0, divO = 1;
+    ROW.forEach((c, i) => {
+      const x = 8 + 82 * (i - shift);
+      if (!c) { divX = r1(x); divO = x < -40 ? 0 : 1; return; }
+      const now = i === cur && shift === cur;
+      chips.push({ name: c[0], bg: c[1], x: r1(x), o: x < -30 ? 0 : 1, edge: now ? '#F2B441' : c[2] ? '#E8734A' : '#F2E9D8', bw: now ? 3 : 2, tc: now ? '#F2B441' : '#F2E9D8', fw: now ? 700 : 400 });
+    });
+
+    // ---- the corner panel: whose turn, and the time left when it is yours
+    let timerLabel = 'Enemy turn', timerText = 'Boar', timerC = '#E8734A', timerEdge = '#3B4B5C', timerY = 16;
+    if (T >= 1700 && T < OK) { timerLabel = 'Your turn ends in'; timerText = '0:' + (20 - Math.max(0, Math.floor((T - 2300) / 1000))); timerC = '#F2B441'; timerEdge = '#F2B441'; }
+    else if (T >= OK && T < 7000) { timerLabel = 'Your turn · order given'; timerText = '0:18'; timerC = '#AEB9C4'; }
+    else if (T >= 7000) { timerLabel = "Bear's turn ends in"; timerText = '0:' + (20 - Math.max(0, Math.floor((T - 7400) / 1000))); timerC = '#F2B441'; timerEdge = '#F2B441'; }
+
+    // ---- the skill's name while it plays
+    const bo = hud(C0) - hud(6300);
+    const bannerY = 116 - 16 * (1 - bo);
+
+    // ---- your panel: mana flows in, is spent, and the signature fills
+    const manaIn = st(sg(B0, B0 + 360)), manaOut = st(sg(C0, C0 + 315));
+    const manaNow = Math.round(19 + 9 * manaIn - 22 * manaOut);
+    const manaGhost = T >= C0 ? 100 * (28 - 22 * st(sg(C0 + 180, C0 + 540))) / 102 : 0;
+    const picked = T >= PICK && T < C0;
+    const sigUp = st(sg(6400, 6760));
+    const sigNow = Math.round(60 + 20 * sigUp);
+    const sigGhost = T >= 6400 && T < 7100 ? 80 : 0;
+
+    // ---- the skill bar: up for your turn, away while the skill plays
+    const up = hud(2200) - hud(OK);
+    const pulse = T >= OK && T < OK + 67;
+    const SK = [['Strike', 'Gives 9 mana'], ['Frost Bolt', '12 mana'], ['Explosion', '16 mana'], ['Lava Wave', '22 mana'], ['Earth Armor', '14 mana'], ['Black Hole', 'Needs 30']];
+    const slots = SK.map((s, i) => {
+      const sel = i === 3 && T >= PICK, off = i === 5;
+      return { key: 'Key ' + (i + 1), name: s[0], cost: s[1], dy: sel ? -6 * eo(sg(PICK, PICK + 90)) : 0,
+               bg: sel && pulse ? '#F2E9D8' : off ? 'rgba(22,34,46,0.94)' : 'rgba(16,26,36,0.94)', edge: sel ? '#F2B441' : '#3B4B5C', bw: sel ? 3 : 2,
+               keyC: sel ? '#F2B441' : '#AEB9C4', nameC: sel && pulse ? '#101A24' : off ? '#AEB9C4' : '#F2E9D8', costC: off ? '#AEB9C4' : '#5AA9E6' };
+    });
+    const card = T >= PICK
+      ? { cardTitle: 'Lava Wave', cardCost: '22 mana', cardKind: 'Fire skill · hits every enemy', cardText: 'About 18 to each enemy, and they are Burning for 3 turns.', cardFoot: 'Click any enemy to cast.', cardEdge: '#F2B441' }
+      : { cardTitle: 'Your turn', cardCost: '', cardKind: 'Keys 1 to 6 pick a skill', cardText: 'Pick a skill to see what it will do before you commit.', cardFoot: 'Keys 7, 8, 9: Guard, Signature, Potion.', cardEdge: '#3B4B5C' };
+    const rep = hud(7500);
+
+    // ---- the strip under the picture: where the turn is, and how that beat is built in Hytale
+    const BEATS = [
+      [0, 'The shown move fires', 'The mark shown a turn ago lights up, the target is marked, and the camera glides to both units.'],
+      [300, 'Wind-up · 0.5 s', 'The warning is the first half of the attack clip, the way Hytale builds its own boss attacks.'],
+      [800, 'Dash · 0.16 s', 'The plugin moves the unit while its clip plays, as your lane engine does for its enemies.'],
+      [960, 'Hold on the hit · 0.1 s', 'A hold inside the clip, like the forge hammer. The jolt is two camera updates a tick apart.'],
+      [1060, 'Recoil and number', 'Hurt clip, sparks and the damage number. The health bar drops, then its white part drains in steps.'],
+      [1520, 'Hand-off', 'The camera returns, the next shown move slides in, and the turn strip moves one place.'],
+      [B0, 'Your turn: mana flows in', 'A value the server moves changes in steps, so panels slide and fill in five steps over a quarter second.'],
+      [2900, 'Choosing', 'Nothing moves but the timer. The camera holds still so every click lands where you see it.'],
+      [PICK, 'Skill picked', 'Every target is marked and each bar shows the damage as a striped part before you commit.'],
+      [OK, 'Confirm', 'The bar and the unused plates leave, so nothing covers the caster or the targets.'],
+      [C0, 'Wind-up · 0.4 s', 'Cast clip, a light on the staff and embers drawn in. Mana drains on your panel.'],
+      [REL, 'Release and travel', 'The wave is one model playing its own clip, with sparks as particles and a light on the model, so it runs smooth.'],
+      [HIT.boar, 'Hits, one after another', 'Each target is tinted for an instant, knocked back and shows its number. Short holds on the first hit and the last.'],
+      [5760, 'Linger: Burning', 'Flames stay on each target and the ground stays scorched. The keyword shows on the unit, not only on its plate.'],
+      [6300, 'Settle', 'The camera returns and the Signature fills by 20%.'],
+      [D0, 'Next unit: Repeat', 'An ally turn offers its last order first. One right-click, and the turn is played.']
+    ];
+    let beat = BEATS[0];
+    for (const b of BEATS) if (T >= b[0]) beat = b;
+    const SEG = [[0, B0, 'Enemy action · 2.5 s', '#3A2A26', '#FFB9A0'], [B0, C0, 'Your turn · choosing', '#2B3542', '#C9D3E0'], [C0, D0, 'Your action · 2.7 s', '#3D3320', '#FFE08A'], [D0, 9000, 'Next unit · Repeat', '#2B3542', '#C9D3E0']];
+    const segs = SEG.map((g) => ({ x: r1(1248 * g[0] / 9000), w: r1(1248 * (g[1] - g[0]) / 9000), name: g[2], bg: g[3], c: g[4] }));
+
+    return Object.assign({
+      camS: r3(camS), camX: r1(camX), camY: r1(camY), camR: r3(camR), camOx: r1(fx), camOy: r1(fy),
+      litO: r3(litO), units: units, rings: rings,
+      waveX: WAVE.box[0], waveY: WAVE.box[1], waveW: WAVE.box[2], waveH: WAVE.box[3], waveBX: -(wf % WAVE.cols) * WAVE.box[2], waveBY: -Math.floor(wf / WAVE.cols) * WAVE.box[3], waveO: r3(waveO),
+      glowX: r1(ORB[0] - glowD / 2), glowY: r1(ORB[1] - glowD / 2), glowD: r1(glowD), glowO: r3(glowO),
+      parts: parts, plates: plates, nums: nums, floats: floats, chips: chips, divX: divX, divO: divO,
+      timerLabel: timerLabel, timerText: timerText, timerC: timerC, timerEdge: timerEdge, timerY: timerY,
+      bannerY: r1(bannerY), bannerO: r3(bo), bannerName: 'Lava Wave', bannerNote: 'Fire · every enemy',
+      manaNow: manaNow, manaFill: r1(100 * manaNow / 102), manaGhost: r1(manaGhost),
+      manaNote: T >= B0 && T < B0 + 900 ? '· +9 this turn' : picked ? '· 6 left after' : '· +9 next turn', manaNoteC: T >= B0 && T < B0 + 900 ? '#5AA9E6' : picked ? '#F2E9D8' : '#AEB9C4',
+      manaPrevL: picked ? r1(100 * 6 / 102) : 0, manaPrevW: picked ? r1(100 * 22 / 102) : 0,
+      sigNow: sigNow, sigFill: r1(sigNow), sigGhost: sigGhost, sigNote: T >= 6400 && T < 7300 ? '· +20%' : '· Inferno', sigNoteC: T >= 6400 && T < 7300 ? '#F2B441' : '#AEB9C4',
+      barB: r1(12 - 180 * (1 - up)), slots: slots, repB: r1(12 - 130 * (1 - rep)),
+      beatTitle: beat[1], beatHow: beat[2], segs: segs, headX: r1(1248 * T / 9000),
+      playLabel: playing ? 'Pause' : 'Play', slowOn: rate !== 1 ? 'true' : 'false', slowEdge: rate !== 1 ? '#F2B441' : '#3B4B5C',
+      toggle: this.h.toggle, restart: this.h.restart, slow: this.h.slow
+    }, card);
+  }
+}
+</script>
+</body>
+</html>

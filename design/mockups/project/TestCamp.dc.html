@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Test: camp in a block world</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+.ab{position:absolute}
+.cp{position:absolute;box-sizing:border-box;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.cd{position:absolute;box-sizing:border-box;padding:12px;display:flex;flex-direction:column;gap:6px}
+.sm{font-size:12px}
+.bt{min-height:44px;box-sizing:border-box;padding:8px 14px;font:inherit;font-size:14px;font-weight:700}
+.sq{width:20px;height:20px;box-sizing:border-box}
+</style>
+</helmet>
+<div style="position: relative; width: 1280px; height: 720px; overflow: hidden; background: #24384A; color: #F2E9D8; font-family: 'Rubik', system-ui, sans-serif">
+<img src="/_blob/4678f299f3d325ca5888745d0f5d4a91" alt="A blocky camp at dusk, the campfire's light warm on the ground and the party. A trader's stall with wares on the left, a campfire with the party in the middle, three class banners and a stone gate with a hooded keeper on the right." style="position: absolute; left: 0; top: 0; width: 1280px; height: 720px">
+
+<div class="ab" style="left: 40px; top: 214px; padding: 6px 10px; background: rgba(16,26,36,0.92); border: 2px solid #F2B441; font-size: 13px; font-weight: 700; color: #F2B441">Trader</div>
+<div class="cp" style="left: 148px; top: 289px; width: 56px; background: rgba(16,26,36,0.92); border: 2px solid #F2B441; color: #F2B441">120 g</div>
+<div class="cp" style="left: 218px; top: 313px; width: 56px; background: rgba(16,26,36,0.92); border: 2px solid #3B4B5C">90 g</div>
+<div class="cp" style="left: 279px; top: 327px; width: 56px; background: rgba(16,26,36,0.92); border: 2px solid #3B4B5C">25 g</div>
+<div class="cp" style="left: 337px; top: 334px; width: 56px; background: rgba(16,26,36,0.92); border: 2px solid #3B4B5C; color: #E8734A">150 g</div>
+<div class="cd" style="left: 196px; top: 100px; width: 250px; background: rgba(16,26,36,0.94); border: 2px solid #F2B441">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><span style="font-size: 16px; font-weight: 700">Emberglass Wand</span><span class="sm" style="color: #F2B441; font-weight: 700">120 gold</span></div>
+<span class="sm" style="color: #AEB9C4">Weapon · item level 20</span>
+<span style="font-size: 13px">+4 Magic · +6% Crit Chance</span>
+<span class="sm" style="line-height: 1.4; color: #AEB9C4">Against your Ashwood Staff: +1 Magic, +6% Crit Chance.</span>
+<button type="button" class="bt" style="margin-top: 4px; background: #F2B441; border: 2px solid #F2B441; color: #101A24">Buy · press F</button>
+</div>
+
+<div class="ab" style="left: 458px; top: 257px; width: 96px; box-sizing: border-box; padding: 4px 8px; background: rgba(16,26,36,0.92); border: 2px solid #3B4B5C; font-size: 13px; font-weight: 700; text-align: center">You</div>
+
+<div class="cd" style="left: 560px; top: 482px; width: 200px; background: rgba(16,26,36,0.94); border: 2px solid #3B4B5C">
+<span style="font-size: 13px; font-weight: 700">Campfire</span>
+<span class="sm" style="color: #AEB9C4">Rest once: everyone is healed in full.</span>
+<button type="button" class="bt" style="background: #16222E; border: 2px solid #F2E9D8; color: #F2E9D8">Rest · press F</button>
+</div>
+
+<div class="cp" style="left: 743px; top: 178px; width: 58px; background: rgba(16,26,36,0.92); border: 2px solid #F2E9D8">Mage</div>
+<div class="cp" style="left: 812px; top: 178px; width: 58px; background: rgba(16,26,36,0.92); border: 2px solid #3B4B5C; color: #AEB9C4">Flame</div>
+<div class="cp" style="left: 876px; top: 178px; width: 58px; background: rgba(16,26,36,0.92); border: 2px solid #F2B441; color: #F2B441">Ninja</div>
+<div aria-hidden="true" class="ab" style="left: 904px; top: 166px; width: 2px; height: 12px; background: #F2B441"></div>
+<div class="cd" style="left: 800px; top: 40px; width: 236px; background: rgba(16,26,36,0.94); border: 2px solid #F2B441">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 16px; font-weight: 700">Ninja</span><span class="sm" style="color: #E8734A; font-weight: 700">Locked</span></div>
+<span class="sm" style="color: #AEB9C4">Branch of Scout</span>
+<span style="font-size: 13px">Reach 10 Speed to unlock.</span>
+<div style="height: 8px; background: #2A3440"><div style="width: 70%; height: 8px; background: #F2B441"></div></div>
+<span class="sm" style="color: #AEB9C4">Your Speed: 7 of 10</span>
+</div>
+
+<div class="ab" style="left: 1050px; top: 124px; width: 184px; box-sizing: border-box; padding: 5px 8px; background: rgba(16,26,36,0.92); border: 2px solid #E8734A; font-size: 12px; font-weight: 700; text-align: center">To stage 5: mini-boss</div>
+<div class="cd" style="left: 950px; top: 446px; width: 228px; background: rgba(16,26,36,0.94); border: 2px solid #3B4B5C">
+<span class="sm" style="color: #AEB9C4; font-weight: 700">Gatekeeper</span>
+<span style="font-size: 13px">"The Brute waits past this gate. Buy your potions first."</span>
+<button type="button" class="bt" style="background: #16222E; border: 2px solid #F2E9D8; color: #F2E9D8">Leave camp · press F</button>
+</div>
+
+<div class="ab" style="left: 16px; top: 16px; padding: 8px 12px; background: rgba(16,26,36,0.92); border: 2px solid #3B4B5C; display: flex; flex-direction: column; gap: 6px">
+<span class="sm" style="color: #AEB9C4">Act 1 · camp after stage 4 of 9</span>
+<div aria-hidden="true" style="display: flex; gap: 4px">
+<div class="sq" style="background: #3B4B5C"></div><div class="sq" style="background: #3B4B5C"></div><div class="sq" style="background: #3B4B5C"></div><div class="sq" style="background: #3B4B5C"></div><div class="sq" style="background: #F2B441; border: 2px solid #E8734A"></div><div class="sq" style="background: #16222E; border: 2px solid #3B4B5C"></div><div class="sq" style="background: #16222E; border: 2px solid #3B4B5C"></div><div class="sq" style="background: #16222E; border: 2px solid #3B4B5C"></div><div class="sq" style="background: #16222E; border: 2px solid #E8734A"></div>
+</div>
+</div>
+<div class="ab" style="right: 16px; top: 16px; display: flex; gap: 8px">
+<div style="padding: 8px 14px; background: rgba(16,26,36,0.92); border: 2px solid #3B4B5C; font-size: 14px"><span style="color: #AEB9C4">Gold</span> <b>140</b></div>
+<div style="padding: 8px 14px; background: rgba(16,26,36,0.92); border: 2px solid #3B4B5C; font-size: 14px"><span style="color: #AEB9C4">Potions</span> <b>2</b> <span style="color: #AEB9C4">of 5</span></div>
+</div>
+<div class="ab" style="left: 16px; bottom: 16px; padding: 8px 12px; background: rgba(16,26,36,0.92); border: 2px solid #3B4B5C; font-size: 12px; color: #AEB9C4">Walk up to anything and press F</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

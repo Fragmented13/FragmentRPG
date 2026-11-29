@@ -1,0 +1,95 @@
+# Prompts for the code steps
+
+Copied from the design doc on 2026-11-29. Run them in order. P1 needs no game. P2 needs P1 merged and the game on the PC.
+The fixtures P1 asks for are already here: `rules/traces/trace_001.txt` to `trace_050.txt`, written by `python3 rules_v0.py trace N`.
+
+## P1
+
+```
+P1: the turn rules (milestone 0)
+
+New plugin FragmentRPG (dev.fragment.rpg), Java 25 and Maven, in its own repository, apart
+from the lane engine, the forge and the fishing plugin. This step has no Hytale in it.
+
+1. Port rules_v0.py as it stands (rules v0.3, the file's defaults; leave its v0, v01 and
+   v02 presets out) to plain Java under dev.fragment.rpg.rules: Rng (SplitMix64), Stats
+   (the formulas), Unit, Skill, Fight (order, upkeep, actions, the quick potion, attack,
+   keywords), Intent (enemy moves and targets), Run (27 stages, camps and events, bought
+   potions, checkpoints, two fails, difficulty tiers). Keep every constant of K in one
+   Rules class, with a rules.json default, so a number changes without a new jar.
+2. No class under rules imports com.hypixel. Skills, classes and creatures are data files
+   (skills.json, classes.json, creatures.json), read the way the lane engine's PackData
+   reads plants.json.
+3. Port the simulated player (choose_action, its slips, and the drinking between fights)
+   as a test helper, not as game code. Its slip draws come from the fight's own Rng, in
+   the order the rules tab gives.
+4. JUnit:
+   a. the formulas, against the tables in the design doc's Rules v0 tab;
+   b. for seeds 1 to 50, the Java fight's log equals `python3 rules_v0.py trace N` line
+      for line (commit the Python logs as fixtures);
+   c. 1,000 runs for each of the four test parties land within 3 points of the tab's
+      clear rates.
+5. A RulesSim main that prints the tab's two tables and its tier table.
+
+Do not tune numbers in this step. If the port and the model disagree, the model is right
+until the design doc says otherwise. Same order of floating-point operations as the model;
+round with floor(x + 0.5).
+```
+
+## P2
+
+```
+P2: one fight in the world, and the eight checks (milestone 1)
+
+Needs P1 merged and the game on the PC. The 16 creatures are Hytale's own models, the ones
+the Horde pack names (packs/HytalePvZ_Horde/PvZ/zombies.json in the modding repo). No new
+art in this step: it proves the routes the design doc's Motion tab depends on.
+
+1. The battle stage (dev.fragment.rpg.stage): a flat arena set up in front of the player,
+   as the forge sets up its bench. Seats in two rows a side, four blocks between the sides
+   (stage.json: seat offsets, camera spots). Units are NPCs that are never saved, held and
+   moved by the plugin: copy the lane engine's AbilityRunner (hold, move, play a clip on
+   the Action slot) and its Model key, not its lane logic.
+2. One battle camera for the whole fight: copy the forge's ForgeCamera (set spot, glide
+   speeds, cursor shown, mouse motion sent, the launch in front of the eyes) and its
+   ForgeHands. Shots as data: overview, push, follow, return, and the jolt as two updates
+   a tick apart.
+3. Input: Hytale's hotbar holds one item per skill (slots 1 to 6) and Guard, Signature
+   and Potion (7 to 9). Copy the lane engine's hotbar swap and PlayerGuard, so the
+   player's own items come back, also after a crash. A left-click on a unit aims and
+   confirms, a right-click repeats the last order; read press and release as the forge
+   does.
+4. The fight is P1's Fight, untouched: the stage only plays what it decided. One
+   StagePlayer class turns each result (who acted, with what, on whom, damage, keyword)
+   into a list of timed cues (clip, move, particle, sound, camera, panel) read from
+   actions.json. Its first three entries are the Motion tab's timings for Strike, Charge
+   and Lava Wave. Cues use Hytale's own effects and sounds for now.
+5. Panels: one custom HUD of flat-colour boxes, no textures yet: turn strip, corner panel,
+   hero panel, skill bar and card, moved and filled in five steps as the fishing plugin's
+   CatchCard is. Hytale's own HUD is hidden for the fight and put back after, also on quit.
+6. The Motion tab's eight checks as commands. Each writes its result to the server log as
+   one line starting [FragmentRPG check N]:
+   /rpg check 1  list the animation sets of those 16 models, then play
+                 Attack, Hurt and Death in turn on a held creature in front of the player
+   /rpg check 2  kill a held creature three ways: held, let go a tick earlier, with a
+                 clip of our own
+   /rpg check 3  move a held creature 4 blocks in 5 ticks: straight, in an arc, by knockback
+   /rpg check 4  unit plates two ways on the seven seats: nameplate text, and HUD boxes
+                 placed from the camera's spot (log a click's screen point to fit the scale)
+   /rpg check 5  a tint for 2, 4 and 8 ticks through an entity effect of our own
+   /rpg check 6  list the item-animation sets a player can play, then play a named one
+   /rpg check 7  log the time from a hotbar key to the server knowing the slot
+   /rpg check 8  update seven plates, the bar and the strip every tick for 30 s and log
+                 the tick times (run it with two players)
+7. A fight that can be won and lost: /rpg fight starts a mage and a bear against a wolf,
+   a skeleton archer and a trork warrior at level 3 from P1's data, with Strike, Fireball,
+   Frost Bolt, Guard and the potion. /rpg stop ends it and puts everything back.
+8. From the first day: the fishing plugin's tools/check runner, Quiet and Compat, and
+   JUnit for StagePlayer's cue lists (the three actions' timings). Never guess an API
+   name: javap on the server jar first, and note each verified name in docs/tech-notes.md
+   with the version it was read from.
+
+Ends with the validation boot and a play session. The owner runs the eight checks, and
+their log lines go into the Motion tab's table before P3 (the same fight, finished) is
+written.
+```

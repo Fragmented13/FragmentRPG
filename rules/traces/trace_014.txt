@@ -1,0 +1,107 @@
+Tank               L5 hp 114 power 10.0 magic  6.0 speed  5 guard 10.5 ward  4.5 mana  48 flow  6.0
+Warrior            L5 hp  78 power 15.0 magic  5.0 speed  8 guard  6.0 ward  2.2 mana  24 flow  4.5
+Mage               L5 hp  60 power  5.0 magic 15.0 speed  7 guard  3.8 ward  6.8 mana  72 flow  7.5
+Healer             L5 hp  66 power  6.0 magic 13.0 speed  7 guard  4.5 ward  8.2 mana  88 flow  8.5
+Trork Chieftain    L5 hp 408 power 33.1 magic  8.3 speed  7 guard  8.2 ward  0.8 mana   8 flow  3.5
+Wolf               L5 hp  51 power 30.2 magic  8.1 speed 13 guard  3.0 ward  0.8 mana   8 flow  3.5
+Zombie             L5 hp  96 power 26.2 magic  8.1 speed  5 guard  9.0 ward  2.2 mana  24 flow  4.5
+round 1
+  Wolf Howl
+  Warrior Shatter Wolf for 19 (32 left)
+  Mage Explosion Trork Chieftain for 14 (394 left)
+  Mage Explosion Wolf for 13 (19 left)
+    Wolf: burn
+  Mage Explosion Zombie for 10 (86 left)
+    Zombie: burn
+  Healer misses Wolf
+  Trork Chieftain misses Warrior
+  Tank Bulwark
+  Zombie burns (79 left)
+  Zombie Bite Tank for 17 (114 left)
+round 2
+  Wolf burns (12 left)
+  Wolf Bite Healer for 31 (35 left)
+  Warrior Strike Wolf for 12 (0 left)
+  Mage Frost Bolt Trork Chieftain for 34 crit (360 left)
+    Trork Chieftain: chill
+  Healer Smite Zombie for 18 (61 left)
+  Trork Chieftain Sweep Tank for 15 (114 left)
+  Trork Chieftain Sweep Warrior for 19 (59 left)
+  Trork Chieftain Sweep Mage for 34 crit (26 left)
+  Trork Chieftain Sweep Healer for 20 (15 left)
+  Tank Shield Bash Zombie for 2 (59 left)
+    Zombie: stagger
+  Zombie burns (52 left)
+  Zombie is staggered and loses the action
+round 3
+  Warrior misses Trork Chieftain
+  Mage Strike Zombie for 7 (45 left)
+  Healer drinks a potion (41)
+  Healer Strike Zombie for 7 (38 left)
+  Tank Bulwark
+  Zombie Bite Warrior for 20 (39 left)
+  Trork Chieftain Heavy Swing Tank for 37 (114 left)
+round 4
+  Warrior Heavy Blow Trork Chieftain for 20 (340 left)
+  Mage Explosion Trork Chieftain for 13 (327 left)
+    Trork Chieftain: burn
+  Mage Explosion Zombie for 12 (26 left)
+    Zombie: burn
+  Healer guards
+  Trork Chieftain burns (320 left)
+  Trork Chieftain Crush Healer for 30 (11 left)
+  Tank guards
+  Zombie burns (19 left)
+  Zombie Bite Tank for 7 (114 left)
+round 5
+  Warrior Heavy Blow Zombie for 18 (1 left)
+  Mage Explosion Trork Chieftain for 13 (307 left)
+  Mage misses Zombie
+  Healer Circle (8 each)
+  Trork Chieftain burns (300 left)
+  Trork Chieftain Crush Tank for 23 (93 left)
+  Tank Bastion
+  Zombie burns (0 left)
+round 6
+  Warrior Execute Trork Chieftain for 44 (256 left)
+  Mage Inferno Trork Chieftain for 28 (228 left)
+    Trork Chieftain: burn
+  Healer Strike Trork Chieftain for 8 (220 left)
+  Trork Chieftain burns (213 left)
+  Trork Chieftain Heavy Swing Tank for 21 (72 left)
+  Tank Bulwark
+round 7
+  Warrior Heavy Blow Trork Chieftain for 19 (194 left)
+  Mage Frost Bolt Trork Chieftain for 22 (172 left)
+    Trork Chieftain: chill
+  Healer Revival (21 each)
+  Trork Chieftain burns (165 left)
+  Trork Chieftain Crush Tank for 47 (92 left)
+  Tank Taunt
+round 8
+  Warrior Heavy Blow Trork Chieftain for 23 (142 left)
+  Mage Frost Bolt Trork Chieftain for 21 (121 left)
+    Trork Chieftain: chill
+  Healer Smite Trork Chieftain for 17 (104 left)
+  Tank Bulwark
+  Trork Chieftain Crush Tank for 44 (92 left)
+  Trork Chieftain Crush Tank for 47 (47 left)
+round 9
+  Warrior Heavy Blow Trork Chieftain for 20 (84 left)
+  Mage Strike Trork Chieftain for 15 crit (69 left)
+  Healer Circle (8 each)
+  Tank Strike Trork Chieftain for 2 (67 left)
+  Trork Chieftain Crush Tank for 56 (0 left)
+  Trork Chieftain Howl
+round 10
+  Warrior Heavy Blow Trork Chieftain for 22 (45 left)
+  Mage Frost Bolt Trork Chieftain for 22 (23 left)
+  Healer guards
+  Trork Chieftain Crush Healer for 31 (17 left)
+  Trork Chieftain Sweep Warrior for 29 (47 left)
+  Trork Chieftain Sweep Mage for 31 (29 left)
+  Trork Chieftain Sweep Healer for 13 (4 left)
+round 11
+  Warrior guards
+  Mage Frost Bolt Trork Chieftain for 32 crit (0 left)
+{'win': True, 'rounds': 11, 'pa': 41, 'ra': 0, 'ea': 18, 'downs': 1, 'rep': 7}

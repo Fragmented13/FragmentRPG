@@ -1,0 +1,99 @@
+Tank               L5 hp 114 power 10.0 magic  6.0 speed  5 guard 10.5 ward  4.5 mana  48 flow  6.0
+Warrior            L5 hp  78 power 15.0 magic  5.0 speed  8 guard  6.0 ward  2.2 mana  24 flow  4.5
+Mage               L5 hp  60 power  5.0 magic 15.0 speed  7 guard  3.8 ward  6.8 mana  72 flow  7.5
+Healer             L5 hp  66 power  6.0 magic 13.0 speed  7 guard  4.5 ward  8.2 mana  88 flow  8.5
+Trork Chieftain    L5 hp 408 power 33.1 magic  8.3 speed  7 guard  8.2 ward  0.8 mana   8 flow  3.5
+Skeleton Archer    L5 hp  62 power 30.2 magic  8.1 speed 10 guard  4.5 ward  0.8 mana   8 flow  3.5
+Trork Warrior      L5 hp  85 power 30.2 magic  8.1 speed  7 guard  7.5 ward  0.8 mana   8 flow  3.5
+round 1
+  Skeleton Archer Shot Tank for 25 (89 left)
+  Warrior Shatter Skeleton Archer for 28 crit (34 left)
+    Skeleton Archer: stagger
+  Mage Strike Trork Chieftain for 14 crit (394 left)
+  Healer Smite Trork Chieftain for 20 (374 left)
+  Trork Chieftain Heavy Swing Warrior for 45 (33 left)
+  Trork Warrior Bite Tank for 20 (69 left)
+  Tank Taunt
+round 2
+  Skeleton Archer is staggered and loses the action
+  Warrior Heavy Blow Skeleton Archer for 46 crit (0 left)
+  Mage Explosion Trork Chieftain for 13 (361 left)
+    Trork Chieftain: burn
+  Mage Explosion Trork Warrior for 12 (73 left)
+  Healer Mend (16 each)
+  Trork Chieftain burns (354 left)
+  Trork Chieftain Crush Tank for 47 (38 left)
+  Trork Warrior Heavy Swing Tank for 37 (1 left)
+  Tank drinks a potion (47)
+  Tank Bulwark
+round 3
+  Warrior Strike Trork Warrior for 9 (64 left)
+  Mage Explosion Trork Chieftain for 14 (340 left)
+  Mage Explosion Trork Warrior for 13 (51 left)
+    Trork Warrior: burn
+  Healer Smite Trork Chieftain for 23 (317 left)
+  Trork Chieftain burns (310 left)
+  Trork Chieftain Howl
+  Trork Warrior burns (44 left)
+  Trork Warrior misses Tank
+  Tank guards
+round 4
+  Warrior Shatter Trork Warrior for 15 (29 left)
+    Trork Warrior: stagger
+  Mage Frost Bolt Trork Warrior for 23 (6 left)
+  Healer Strike Trork Chieftain for 7 (303 left)
+  Trork Chieftain Crush Tank for 33 (47 left)
+  Trork Warrior burns (0 left)
+  Tank Taunt
+round 5
+  Warrior Heavy Blow Trork Chieftain for 22 (281 left)
+  Mage Frost Bolt Trork Chieftain for 23 (258 left)
+  Healer Mend (16 each)
+  Trork Chieftain Crush Tank for 53 (10 left)
+  Tank Bastion
+round 6
+  Warrior Execute Trork Chieftain for 41 (217 left)
+  Mage Inferno Trork Chieftain for 27 (190 left)
+    Trork Chieftain: burn
+  Healer Strike Trork Chieftain for 8 (182 left)
+  Trork Chieftain burns (175 left)
+  Trork Chieftain Sweep Tank for 10 (0 left)
+  Trork Chieftain Sweep Warrior for 21 (12 left)
+  Trork Chieftain Sweep Mage for 26 (34 left)
+  Trork Chieftain Sweep Healer for 25 (41 left)
+round 7
+  Warrior Heavy Blow Trork Chieftain for 21 (154 left)
+  Mage Frost Bolt Trork Chieftain for 24 (130 left)
+    Trork Chieftain: chill
+  Healer Revival (21 each)
+  Trork Chieftain burns (123 left)
+  Trork Chieftain Crush Tank for 24 (31 left)
+  Trork Chieftain Crush Tank for 20 (11 left)
+round 8
+  Warrior Heavy Blow Trork Chieftain for 22 (101 left)
+  Mage Frost Bolt Trork Chieftain for 23 (78 left)
+  Healer Mend (16 each)
+  Tank Bulwark
+  Trork Chieftain Heavy Swing Tank for 38 (27 left)
+  Trork Chieftain Sweep Tank for 19 (16 left)
+  Trork Chieftain Sweep Warrior for 23 (10 left)
+  Trork Chieftain Sweep Mage for 24 (31 left)
+  Trork Chieftain Sweep Healer for 22 (40 left)
+round 9
+  Warrior Heavy Blow Trork Chieftain for 21 (57 left)
+  Mage guards
+  Healer Mend (16 each)
+  Trork Chieftain misses Tank
+  Tank Bulwark
+  Trork Chieftain Crush Mage for 30 (1 left)
+round 10
+  Warrior Heavy Blow Trork Chieftain for 22 (35 left)
+  Mage Frost Bolt Trork Chieftain for 21 (14 left)
+    Trork Chieftain: chill
+  Healer Strike Trork Chieftain for 7 (7 left)
+  Trork Chieftain Heavy Swing Tank for 34 (32 left)
+  Tank Taunt
+  Trork Chieftain Crush Tank for 48 (0 left)
+round 11
+  Warrior Shatter Trork Chieftain for 12 (0 left)
+{'win': True, 'rounds': 11, 'pa': 39, 'ra': 0, 'ea': 18, 'downs': 2, 'rep': 7}

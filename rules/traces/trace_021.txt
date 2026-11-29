@@ -1,0 +1,120 @@
+Tank               L5 hp 114 power 10.0 magic  6.0 speed  5 guard 10.5 ward  4.5 mana  48 flow  6.0
+Warrior            L5 hp  78 power 15.0 magic  5.0 speed  8 guard  6.0 ward  2.2 mana  24 flow  4.5
+Mage               L5 hp  60 power  5.0 magic 15.0 speed  7 guard  3.8 ward  6.8 mana  72 flow  7.5
+Healer             L5 hp  66 power  6.0 magic 13.0 speed  7 guard  4.5 ward  8.2 mana  88 flow  8.5
+Trork Chieftain    L5 hp 408 power 33.1 magic  8.3 speed  7 guard  8.2 ward  0.8 mana   8 flow  3.5
+Zombie             L5 hp  96 power 26.2 magic  8.1 speed  5 guard  9.0 ward  2.2 mana  24 flow  4.5
+Trork Doctor Witch L5 hp  62 power  8.1 magic 30.2 speed  7 guard  4.5 ward  5.2 mana  56 flow  6.5
+round 1
+  Warrior Strike Zombie for 7 (89 left)
+  Mage Explosion Trork Chieftain for 12 (396 left)
+    Trork Chieftain: burn
+  Mage Explosion Zombie for 12 (77 left)
+    Zombie: burn
+  Mage Explosion Trork Doctor Witch for 7 (55 left)
+    Trork Doctor Witch: burn
+  Healer Strike Zombie for 6 (71 left)
+  Trork Chieftain burns (389 left)
+  Trork Chieftain Sweep Tank for 17 (97 left)
+  Trork Chieftain Sweep Warrior for 20 (58 left)
+  Trork Chieftain misses Mage
+  Trork Chieftain Sweep Healer for 24 (42 left)
+  Trork Doctor Witch burns (48 left)
+  Trork Doctor Witch Hex Mage for 28 (32 left)
+  Tank Taunt
+  Zombie burns (64 left)
+  Zombie Bite Tank for 13 (84 left)
+round 2
+  Warrior Heavy Blow Trork Doctor Witch for 26 (22 left)
+  Mage Explosion Trork Chieftain for 13 (376 left)
+    Trork Chieftain: burn
+  Mage Explosion Zombie for 12 (52 left)
+    Zombie: burn
+  Mage Explosion Trork Doctor Witch for 8 (14 left)
+    Trork Doctor Witch: burn
+  Healer Mend (16 each)
+  Trork Chieftain burns (369 left)
+  Trork Chieftain Crush Tank for 50 (50 left)
+  Trork Doctor Witch burns (7 left)
+  Trork Doctor Witch Hex Tank for 29 (21 left)
+  Tank drinks a potion (67)
+  Tank Bulwark
+  Zombie burns (45 left)
+  Zombie misses Tank
+round 3
+  Warrior Cleave Trork Chieftain for 5 (364 left)
+  Warrior Cleave Zombie for 6 (39 left)
+  Warrior Cleave Trork Doctor Witch for 10 (0 left)
+  Mage Strike Trork Chieftain for 9 (355 left)
+  Healer Smite Trork Chieftain for 22 (333 left)
+  Trork Chieftain burns (326 left)
+  Trork Chieftain Howl
+  Tank guards
+  Zombie burns (32 left)
+  Zombie Bite Tank for 10 (67 left)
+round 4
+  Warrior Shatter Zombie for 12 (20 left)
+  Mage Frost Bolt Zombie for 22 (0 left)
+  Healer misses Trork Chieftain
+  Trork Chieftain Crush Tank for 29 (67 left)
+  Tank Bulwark
+round 5
+  Warrior Strike Trork Chieftain for 13 crit (313 left)
+  Mage Strike Trork Chieftain for 10 (303 left)
+  Healer Smite Trork Chieftain for 18 (285 left)
+  Trork Chieftain Sweep Tank for 16 (67 left)
+  Trork Chieftain misses Warrior
+  Trork Chieftain Sweep Mage for 24 (8 left)
+  Trork Chieftain Sweep Healer for 22 (20 left)
+  Tank Bastion
+round 6
+  Warrior Execute Trork Chieftain for 47 (238 left)
+  Mage Inferno Trork Chieftain for 25 (213 left)
+    Trork Chieftain: burn
+  Healer Revival (21 each)
+  Trork Chieftain burns (206 left)
+  Trork Chieftain Sweep Tank for 8 (88 left)
+  Trork Chieftain Sweep Warrior for 24 (54 left)
+  Trork Chieftain Sweep Mage for 22 (7 left)
+  Trork Chieftain misses Healer
+  Tank Bulwark
+round 7
+  Warrior Heavy Blow Trork Chieftain for 19 (187 left)
+  Mage Frost Bolt Trork Chieftain for 22 (165 left)
+    Trork Chieftain: chill
+  Healer Mend (16 each)
+  Trork Chieftain burns (158 left)
+  Trork Chieftain Sweep Tank for 16 (88 left)
+  Trork Chieftain Sweep Warrior for 20 (34 left)
+  Trork Chieftain Sweep Mage for 20 (3 left)
+  Trork Chieftain Sweep Healer for 32 crit (9 left)
+  Tank Taunt
+round 8
+  Warrior Heavy Blow Trork Chieftain for 22 (136 left)
+  Mage Frost Bolt Trork Chieftain for 24 (112 left)
+    Trork Chieftain: chill
+  Healer Circle (8 each)
+  Tank Bulwark
+  Trork Chieftain Crush Tank for 39 (96 left)
+  Trork Chieftain Heavy Swing Tank for 33 (70 left)
+round 9
+  Warrior Heavy Blow Trork Chieftain for 20 (92 left)
+  Mage Frost Bolt Trork Chieftain for 22 (70 left)
+    Trork Chieftain: chill
+  Healer Circle (8 each)
+  Tank Bulwark
+  Trork Chieftain Crush Tank for 47 (77 left)
+  Trork Chieftain Heavy Swing Tank for 33 (44 left)
+round 10
+  Warrior Heavy Blow Trork Chieftain for 21 (49 left)
+  Mage Frost Bolt Trork Chieftain for 25 (24 left)
+    Trork Chieftain: chill
+  Healer Circle (8 each)
+  Tank Bastion
+  Trork Chieftain Crush Tank for 20 (32 left)
+  Trork Chieftain Crush Tank for 20 (12 left)
+round 11
+  Warrior Heavy Blow Trork Chieftain for 20 (4 left)
+  Mage guards
+  Healer Strike Trork Chieftain for 8 (0 left)
+{'win': True, 'rounds': 11, 'pa': 43, 'ra': 0, 'ea': 18, 'downs': 0, 'rep': 13}

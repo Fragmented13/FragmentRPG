@@ -1,0 +1,101 @@
+Tank               L5 hp 114 power 10.0 magic  6.0 speed  5 guard 10.5 ward  4.5 mana  48 flow  6.0
+Warrior            L5 hp  78 power 15.0 magic  5.0 speed  8 guard  6.0 ward  2.2 mana  24 flow  4.5
+Mage               L5 hp  60 power  5.0 magic 15.0 speed  7 guard  3.8 ward  6.8 mana  72 flow  7.5
+Healer             L5 hp  66 power  6.0 magic 13.0 speed  7 guard  4.5 ward  8.2 mana  88 flow  8.5
+Trork Chieftain    L5 hp 408 power 33.1 magic  8.3 speed  7 guard  8.2 ward  0.8 mana   8 flow  3.5
+Zombie             L5 hp  96 power 26.2 magic  8.1 speed  5 guard  9.0 ward  2.2 mana  24 flow  4.5
+Wolf               L5 hp  51 power 30.2 magic  8.1 speed 13 guard  3.0 ward  0.8 mana   8 flow  3.5
+round 1
+  Wolf Howl
+  Warrior Shatter Wolf for 19 (32 left)
+    Wolf: stagger
+  Mage Explosion Trork Chieftain for 14 (394 left)
+    Trork Chieftain: burn
+  Mage Explosion Zombie for 12 (84 left)
+    Zombie: burn
+  Mage Explosion Wolf for 13 (19 left)
+    Wolf: burn
+  Healer Smite Wolf for 22 (0 left)
+  Trork Chieftain burns (387 left)
+  Trork Chieftain Howl
+  Tank Taunt
+  Zombie burns (77 left)
+  Zombie Bite Tank for 20 (94 left)
+round 2
+  Warrior Heavy Blow Trork Chieftain for 21 (366 left)
+  Mage Frost Bolt Trork Chieftain for 22 (344 left)
+    Trork Chieftain: chill
+  Healer Smite Trork Chieftain for 24 (320 left)
+  Trork Chieftain burns (313 left)
+  Trork Chieftain Crush Tank for 54 (40 left)
+  Tank drinks a potion (86)
+  Tank Strike Trork Chieftain for 2 (311 left)
+  Zombie burns (70 left)
+  Zombie Bite Tank for 15 (71 left)
+round 3
+  Warrior Strike Trork Chieftain for 7 (304 left)
+  Mage Frost Bolt Zombie for 20 (50 left)
+    Zombie: chill
+  Healer Smite Trork Chieftain for 18 (286 left)
+  Tank Bulwark
+  Zombie Bite Tank for 12 (71 left)
+  Trork Chieftain Crush Tank for 56 (49 left)
+round 4
+  Warrior Shatter Zombie for 11 (39 left)
+    Zombie: stagger
+  Mage Strike Trork Chieftain for 10 (276 left)
+  Healer Mend (16 each)
+  Trork Chieftain Sweep Tank for 17 (48 left)
+  Trork Chieftain Sweep Warrior for 22 (56 left)
+  Trork Chieftain Sweep Mage for 25 (35 left)
+  Trork Chieftain Sweep Healer for 21 (45 left)
+  Tank Taunt
+  Zombie is staggered and loses the action
+round 5
+  Warrior Heavy Blow Trork Chieftain for 21 (255 left)
+  Mage Explosion Trork Chieftain for 14 (241 left)
+  Mage Explosion Zombie for 11 (28 left)
+    Zombie: burn
+  Healer Mend (16 each)
+  Trork Chieftain Crush Tank for 46 (18 left)
+  Tank Bulwark
+  Zombie burns (21 left)
+  Zombie Bite Tank for 26 crit (18 left)
+round 6
+  Warrior Execute Trork Chieftain for 41 (200 left)
+  Mage Inferno Trork Chieftain for 27 (173 left)
+    Trork Chieftain: burn
+  Mage Inferno Zombie for 22 (0 left)
+  Healer Revival (21 each)
+  Trork Chieftain burns (166 left)
+  Trork Chieftain Crush Tank for 51 (8 left)
+  Tank Bastion
+round 7
+  Warrior Heavy Blow Trork Chieftain for 21 (145 left)
+  Mage Strike Trork Chieftain for 10 (135 left)
+  Healer Mend (16 each)
+  Trork Chieftain burns (128 left)
+  Trork Chieftain Sweep Tank for 8 (16 left)
+  Trork Chieftain Sweep Warrior for 21 (56 left)
+  Trork Chieftain Sweep Mage for 25 (31 left)
+  Trork Chieftain Sweep Healer for 23 (43 left)
+  Tank Strike Trork Chieftain for 2 (126 left)
+  Trork Chieftain Heavy Swing Tank for 39 (0 left)
+round 8
+  Warrior guards
+  Mage Frost Bolt Trork Chieftain for 23 (103 left)
+    Trork Chieftain: chill
+  Healer Strike Trork Chieftain for 8 (95 left)
+  Trork Chieftain Sweep Warrior for 10 (46 left)
+  Trork Chieftain Sweep Mage for 22 (9 left)
+  Trork Chieftain Sweep Healer for 35 crit (8 left)
+  Trork Chieftain Heavy Swing Warrior for 20 (26 left)
+round 9
+  Warrior Heavy Blow Trork Chieftain for 21 (74 left)
+  Mage Frost Bolt Trork Chieftain for 25 (49 left)
+    Trork Chieftain: chill
+  Healer Strike Trork Chieftain for 8 (41 left)
+  Trork Chieftain Crush Warrior for 46 (0 left)
+  Trork Chieftain Sweep Mage for 20 (0 left)
+  Trork Chieftain Sweep Healer for 18 (0 left)
+{'win': False, 'rounds': 9, 'pa': 34, 'ra': 0, 'ea': 17, 'downs': 4, 'rep': 4}

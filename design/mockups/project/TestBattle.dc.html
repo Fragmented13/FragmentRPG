@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Battle: your turn, a skill picked</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+.ab{position:absolute}
+.i-stage{background:url(/_blob/af1f7fc19446a99d6a61db671b6824b0) 0 0/1280px 720px no-repeat}
+.i-lit{background:url(/_blob/77f2fe9778328399cf69fa1781c7417b) 0 0/1280px 720px no-repeat}
+.i-wave{background-image:url(/_blob/b4bc04b9a1facef232fc3c327c135303);background-repeat:no-repeat}
+.sp{position:absolute;background-image:url(/_blob/419851daa6e715e135dc037b641848c9);background-repeat:no-repeat}
+.u-you{background-position:-90px -0px}
+.u-goblin{background-position:-548px -0px}
+.u-bear{background-position:-278px -0px}
+.u-kira{background-position:-180px -0px}
+.u-boar{background-position:-174px -263px}
+.u-wolf{background-position:-684px -0px}
+.u-owl{background-position:-586px -263px}
+.u-youcast{background-position:-0px -0px}
+.l-boar{background-position:-380px -263px}
+.l-wolf{background-position:-0px -263px}
+.l-goblin{background-position:-616px -0px}
+.s-you{background-position:-403px -616px}
+.s-goblin{background-position:-896px -616px}
+.s-bear{background-position:-0px -534px}
+.s-kira{background-position:-0px -616px}
+.s-boar{background-position:-163px -616px}
+.s-wolf{background-position:-519px -534px}
+.s-owl{background-position:-322px -534px}
+.m-ringboar{background-position:-0px -431px}
+.m-ringyou{background-position:-563px -616px}
+.m-ringbear{background-position:-614px -431px}
+.m-markkira{background-position:-751px -534px}
+.m-markboar{background-position:-307px -431px}
+.m-markwolf{background-position:-672px -263px}
+.m-markgoblin{background-position:-720px -616px}
+.l-you,.l-youcast,.l-kira,.l-bear,.l-owl{background-image:none}
+.glow{position:absolute;border-radius:50%;mix-blend-mode:screen;background:radial-gradient(circle,rgba(255,236,170,.95) 0,rgba(255,170,60,.55) 34%,rgba(255,120,30,0) 70%)}
+.pl{position:absolute;box-sizing:border-box;padding:6px 8px;display:flex;flex-direction:column;gap:4px;background:rgba(16,26,36,.92);border:2px solid #3B4B5C}
+.nm{font-size:13px;font-weight:700;display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
+.tr{position:relative;height:6px;background:#2A3440}
+.tr div{position:absolute;left:0;top:0;height:6px}
+.trp{background:repeating-linear-gradient(135deg,#F2E9D8 0 3px,#101A24 3px 6px)}
+.sm{font-size:12px}
+.pl .sm{white-space:nowrap}
+.num{position:absolute;font-weight:700;white-space:nowrap;text-shadow:2px 2px 0 #101A24,-1px -1px 0 #101A24,1px -1px 0 #101A24,-1px 1px 0 #101A24}
+.pn{box-sizing:border-box;background:rgba(16,26,36,.94);border:2px solid #3B4B5C}
+.sk{flex:1 1 0;min-width:0;box-sizing:border-box;padding:8px 8px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;font:inherit;color:#F2E9D8}
+.ch{position:absolute;top:8px;width:78px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px}
+.po{width:48px;height:48px;box-sizing:border-box}
+.st{display:flex;flex-direction:column;gap:3px}
+.lb{display:flex;justify-content:space-between;font-size:12px}
+.bar{position:relative;height:8px;background:#2A3440}
+.bar div{position:absolute;left:0;top:0;height:8px}
+.bn{position:absolute;min-height:44px;box-sizing:border-box;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;background:rgba(16,26,36,.92)}
+.ct{min-height:44px;box-sizing:border-box;padding:8px 16px;font:inherit;font-size:14px;font-weight:700;background:#16222E;border:2px solid #3B4B5C;color:#F2E9D8;cursor:pointer}
+.sg{position:absolute;top:0;height:22px;box-sizing:border-box;border-left:2px solid #0F1A24;font-size:12px;line-height:22px;padding-left:8px;white-space:nowrap;overflow:hidden}
+</style>
+</helmet>
+<div style="position: relative; width: 1280px; height: 720px; background: #0F1A24; color: #F2E9D8; font-family: 'Rubik', system-ui, sans-serif">
+
+<div style="position: absolute; left: 0; top: 0; width: 1280px; height: 720px; overflow: hidden; background: #24384A">
+
+<div role="img" aria-label="A blocky forest clearing seen from the side. On the left a bear, a mage, a knight and an owl. On the right an armored boar, a goblin with a bomb and a wolf, each marked as a target." style="position: absolute; left: 0; top: 0; width: 1280px; height: 720px;">
+<div class="ab i-stage" style="left: 0; top: 0; width: 1280px; height: 720px"></div>
+
+<div class="sp s-you" style="left: 331px; top: 378px; width: 158px; height: 61px; opacity: 1"></div>
+
+<div class="sp s-goblin" style="left: 909px; top: 387px; width: 97px; height: 45px; opacity: 1"></div>
+
+<div class="sp s-bear" style="left: 70px; top: 393px; width: 320px; height: 80px; opacity: 1"></div>
+
+<div class="sp s-kira" style="left: 426px; top: 420px; width: 161px; height: 72px; opacity: 1"></div>
+
+<div class="sp s-boar" style="left: 723px; top: 438px; width: 238px; height: 67px; opacity: 1"></div>
+
+<div class="sp s-wolf" style="left: 992px; top: 466px; width: 230px; height: 78px; opacity: 1"></div>
+
+<div class="sp s-owl" style="left: 27px; top: 482px; width: 195px; height: 79px; opacity: 1"></div>
+
+
+<div class="sp m-ringyou" style="left: 298px; top: 393px; width: 155px; height: 51px; opacity: 1"></div>
+
+<div class="sp m-markboar" style="left: 710px; top: 426px; width: 305px; height: 101px; opacity: 1"></div>
+
+<div class="sp m-markgoblin" style="left: 870px; top: 394px; width: 174px; height: 48px; opacity: 1"></div>
+
+<div class="sp m-markwolf" style="left: 973px; top: 458px; width: 307px; height: 108px; opacity: 1"></div>
+
+
+<div class="sp u-you" style="left: 320px; top: 202px; width: 88px; height: 231px; transform-origin: 50% 100%"></div>
+
+<div class="sp u-goblin" style="left: 930px; top: 257px; width: 66px; height: 169px; transform-origin: 50% 100%"></div>
+
+<div class="sp u-bear" style="left: 61px; top: 290px; width: 268px; height: 174px; transform-origin: 50% 100%"></div>
+
+<div class="sp u-kira" style="left: 420px; top: 261px; width: 96px; height: 223px; transform-origin: 50% 100%"></div>
+
+<div class="sp u-boar" style="left: 737px; top: 333px; width: 204px; height: 162px; transform-origin: 50% 100%"></div>
+
+<div class="sp u-wolf" style="left: 1033px; top: 365px; width: 172px; height: 166px; transform-origin: 50% 100%"></div>
+
+<div class="sp u-owl" style="left: 54px; top: 397px; width: 84px; height: 152px; transform-origin: 50% 100%"></div>
+
+
+
+<div class="pl" style="left: 89px; top: 220px; width: 150px; opacity: 1; border-color: #3B4B5C">
+<div class="nm"><span style="color: #F2E9D8">Bear</span><span style="color: #AEB9C4; font-weight: 500">Level 12</span></div>
+<div class="tr"><div style="width: 0%; background: #F2E9D8"></div><div style="width: 81%; background: #E8734A"></div><div class="trp" style="left: 0%; width: 0%"></div></div>
+<span class="sm" style="color: #AEB9C4">141 / 174 · ally</span>
+
+</div>
+
+<div class="pl" style="left: 289px; top: 113px; width: 150px; opacity: 1; border-color: #F2B441">
+<div class="nm"><span style="color: #F2B441">You</span><span style="color: #AEB9C4; font-weight: 500">Mage 12</span></div>
+<div class="tr"><div style="width: 0%; background: #F2E9D8"></div><div style="width: 78.9%; background: #E8734A"></div><div class="trp" style="left: 0%; width: 0%"></div></div>
+<span class="sm" style="color: #AEB9C4">60 / 76 · acting now</span>
+
+</div>
+
+<div class="pl" style="left: 412px; top: 190px; width: 150px; opacity: 1; border-color: #3B4B5C">
+<div class="nm"><span style="color: #F2E9D8">Kira</span><span style="color: #AEB9C4; font-weight: 500">Tank 12</span></div>
+<div class="tr"><div style="width: 77.8%; background: #F2E9D8"></div><div style="width: 77.8%; background: #E8734A"></div><div class="trp" style="left: 0%; width: 0%"></div></div>
+<span class="sm" style="color: #AEB9C4">126 / 162 · player 2</span>
+
+</div>
+
+<div class="pl" style="left: 146px; top: 470px; width: 112px; opacity: 1; border-color: #3B4B5C">
+<div class="nm"><span style="color: #F2E9D8">Owl</span><span style="color: #AEB9C4; font-weight: 500">Level 12</span></div>
+<div class="tr"><div style="width: 0%; background: #F2E9D8"></div><div style="width: 73.1%; background: #E8734A"></div><div class="trp" style="left: 0%; width: 0%"></div></div>
+<span class="sm" style="color: #AEB9C4">57 / 78</span>
+
+</div>
+
+<div class="pl" style="left: 905px; top: 172px; width: 150px; opacity: 1; border-color: #F2B441">
+<div class="nm"><span style="color: #F2E9D8">Goblin Lobber</span><span style="color: #E8734A; font-weight: 500">I</span></div>
+<div class="tr"><div style="width: 0%; background: #F2E9D8"></div><div style="width: 100%; background: #E8734A"></div><div class="trp" style="left: 80%; width: 20%"></div></div>
+<span class="sm" style="color: #F2E9D8">85 / 85 · about 17</span>
+<span class="sm" style="color: #F2B441">Next: Bomb on Kira</span>
+</div>
+
+<div class="pl" style="left: 764px; top: 249px; width: 150px; opacity: 1; border-color: #F2B441">
+<div class="nm"><span style="color: #F2E9D8">Armored Boar</span><span style="color: #E8734A; font-weight: 500">II</span></div>
+<div class="tr"><div style="width: 0%; background: #F2E9D8"></div><div style="width: 100%; background: #E8734A"></div><div class="trp" style="left: 92.1%; width: 7.9%"></div></div>
+<span class="sm" style="color: #F2E9D8">229 / 229 · about 18</span>
+<span class="sm" style="color: #F2B441">Next: Charge on you</span>
+</div>
+
+<div class="pl" style="left: 1064px; top: 287px; width: 150px; opacity: 1; border-color: #F2B441">
+<div class="nm"><span style="color: #F2E9D8">Frenzied Wolf</span><span style="color: #E8734A; font-weight: 500">II</span></div>
+<div class="tr"><div style="width: 0%; background: #F2E9D8"></div><div style="width: 48.6%; background: #E8734A"></div><div class="trp" style="left: 23%; width: 25.7%"></div></div>
+<span class="sm" style="color: #F2E9D8">36 / 74 · about 19</span>
+<span class="sm" style="color: #F2B441">Next: Bite on Bear</span>
+</div>
+
+
+
+<button type="button" class="bn" style="left: 540px; top: 268px; border: 2px solid #F2E9D8; color: #F2E9D8; opacity: 1">Guard <span style="font-weight: 500; color: #AEB9C4">· key 7</span></button>
+
+<button type="button" class="bn" style="left: 540px; top: 320px; border: 2px solid #3B4B5C; color: #AEB9C4; opacity: 1">Signature <span style="font-weight: 500; color: #AEB9C4">· key 8 · 60%</span></button>
+
+<button type="button" class="bn" style="left: 540px; top: 372px; border: 2px solid #F2E9D8; color: #F2E9D8; opacity: 1">Potion <span style="font-weight: 500; color: #AEB9C4">· key 9 · 2 left</span></button>
+
+</div>
+
+<div class="pn" style="position: absolute; left: 16px; top: 16px; padding: 10px 14px; display: flex; flex-direction: column; gap: 2px">
+<span class="sm" style="color: #AEB9C4">Act 3</span>
+<span style="font-size: 16px; font-weight: 700">Stage 4 of 9</span>
+<span class="sm" style="color: #AEB9C4">Round 2</span>
+</div>
+
+<div class="pn" style="position: absolute; left: 308px; top: 16px; width: 664px; height: 92px; overflow: hidden">
+
+<div class="ch" style="left: -74px; opacity: 0"><div class="po" style="background: #5E4236; border: 2px solid #E8734A"></div><span style="color: #F2E9D8; font-weight: 400">Boar</span></div>
+
+<div class="ch" style="left: 8px; opacity: 1"><div class="po" style="background: #3D70CC; border: 3px solid #F2B441"></div><span style="color: #F2B441; font-weight: 700">You</span></div>
+
+<div class="ch" style="left: 90px; opacity: 1"><div class="po" style="background: #75492B; border: 2px solid #F2E9D8"></div><span style="color: #F2E9D8; font-weight: 400">Bear</span></div>
+
+<div class="ch" style="left: 172px; opacity: 1"><div class="po" style="background: #B3BAC7; border: 2px solid #F2E9D8"></div><span style="color: #F2E9D8; font-weight: 400">Kira</span></div>
+
+<div class="ch" style="left: 336px; opacity: 1"><div class="po" style="background: #8F949E; border: 2px solid #E8734A"></div><span style="color: #F2E9D8; font-weight: 400">Wolf</span></div>
+
+<div class="ch" style="left: 418px; opacity: 1"><div class="po" style="background: #70A14D; border: 2px solid #E8734A"></div><span style="color: #F2E9D8; font-weight: 400">Lobber</span></div>
+
+<div class="ch" style="left: 500px; opacity: 1"><div class="po" style="background: #C7AD80; border: 2px solid #F2E9D8"></div><span style="color: #F2E9D8; font-weight: 400">Owl</span></div>
+
+<div class="ch" style="left: 582px; opacity: 1"><div class="po" style="background: #5E4236; border: 2px solid #E8734A"></div><span style="color: #F2E9D8; font-weight: 400">Boar</span></div>
+
+<div class="ch" style="left: 664px; opacity: 1"><div class="po" style="background: #3D70CC; border: 2px solid #F2E9D8"></div><span style="color: #F2E9D8; font-weight: 400">You</span></div>
+
+<div style="position: absolute; left: 254px; top: 8px; width: 78px; height: 72px; display: flex; align-items: center; justify-content: center; border-left: 2px solid #3B4B5C; font-size: 12px; color: #AEB9C4; opacity: 1">Round 3</div>
+</div>
+
+<div class="pn" style="position: absolute; right: 16px; top: 16px; width: 190px; padding: 10px 14px; border-color: #F2B441; display: flex; flex-direction: column; align-items: flex-end; gap: 2px">
+<span class="sm" style="color: #AEB9C4">Your turn ends in</span>
+<span style="font-size: 24px; font-weight: 700; color: #F2B441">0:19</span>
+</div>
+
+
+<div class="pn" style="position: absolute; left: 16px; bottom: 12px; width: 292px; height: 150px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 18px; font-weight: 700">You</span><span class="sm" style="color: #AEB9C4">Mage · Level 12</span></div>
+<div class="st"><div class="lb"><span>Health</span><span>60 / 76</span></div><div class="bar"><div style="width: 79%; background: #E8734A"></div></div></div>
+<div class="st"><div class="lb"><span>Mana <span style="color: #F2E9D8">· 6 left after</span></span><span>28 / 102</span></div><div class="bar"><div style="width: 0%; background: #F2E9D8"></div><div style="width: 27.5%; background: #5AA9E6"></div><div class="trp" style="height: 8px; left: 5.9%; width: 21.6%"></div></div></div>
+<div class="st"><div class="lb"><span>Signature <span style="color: #AEB9C4">· Inferno</span></span><span>60%</span></div><div class="bar"><div style="width: 0%; background: #FFF3C4"></div><div style="width: 60%; background: #F2B441"></div></div></div>
+</div>
+
+<div style="position: absolute; left: 320px; right: 16px; bottom: 12px; height: 150px; display: flex; gap: 12px">
+<div style="flex: 1 1 0; min-width: 0; display: flex; gap: 8px">
+
+<button type="button" class="sk" style="background: rgba(16,26,36,0.94); border: 2px solid #3B4B5C; transform: translate(0, 0px)"><span class="sm" style="color: #AEB9C4">Key 1</span><span style="font-size: 14px; font-weight: 700; color: #F2E9D8">Strike</span><span class="sm" style="color: #5AA9E6">Gives 9 mana</span></button>
+
+<button type="button" class="sk" style="background: rgba(16,26,36,0.94); border: 2px solid #3B4B5C; transform: translate(0, 0px)"><span class="sm" style="color: #AEB9C4">Key 2</span><span style="font-size: 14px; font-weight: 700; color: #F2E9D8">Frost Bolt</span><span class="sm" style="color: #5AA9E6">12 mana</span></button>
+
+<button type="button" class="sk" style="background: rgba(16,26,36,0.94); border: 2px solid #3B4B5C; transform: translate(0, 0px)"><span class="sm" style="color: #AEB9C4">Key 3</span><span style="font-size: 14px; font-weight: 700; color: #F2E9D8">Explosion</span><span class="sm" style="color: #5AA9E6">16 mana</span></button>
+
+<button type="button" class="sk" style="background: rgba(16,26,36,0.94); border: 3px solid #F2B441; transform: translate(0, -6px)"><span class="sm" style="color: #F2B441">Key 4</span><span style="font-size: 14px; font-weight: 700; color: #F2E9D8">Lava Wave</span><span class="sm" style="color: #5AA9E6">22 mana</span></button>
+
+<button type="button" class="sk" style="background: rgba(16,26,36,0.94); border: 2px solid #3B4B5C; transform: translate(0, 0px)"><span class="sm" style="color: #AEB9C4">Key 5</span><span style="font-size: 14px; font-weight: 700; color: #F2E9D8">Earth Armor</span><span class="sm" style="color: #5AA9E6">14 mana</span></button>
+
+<button type="button" class="sk" style="background: rgba(22,34,46,0.94); border: 2px solid #3B4B5C; transform: translate(0, 0px)"><span class="sm" style="color: #AEB9C4">Key 6</span><span style="font-size: 14px; font-weight: 700; color: #AEB9C4">Black Hole</span><span class="sm" style="color: #AEB9C4">Needs 30</span></button>
+
+</div>
+<div class="pn" style="width: 300px; padding: 10px 12px; border-color: #F2B441; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 16px; font-weight: 700">Lava Wave</span><span class="sm" style="color: #5AA9E6">22 mana</span></div>
+<span class="sm" style="color: #AEB9C4; white-space: normal">Fire skill · hits every enemy</span>
+<span style="font-size: 13px; line-height: 1.4">About 18 to each enemy, and they are Burning for 3 turns.</span>
+<span class="sm" style="color: #AEB9C4; white-space: normal">Click any enemy to cast.</span>
+</div>
+</div>
+
+
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

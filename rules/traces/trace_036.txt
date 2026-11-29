@@ -1,0 +1,98 @@
+Tank               L5 hp 114 power 10.0 magic  6.0 speed  5 guard 10.5 ward  4.5 mana  48 flow  6.0
+Warrior            L5 hp  78 power 15.0 magic  5.0 speed  8 guard  6.0 ward  2.2 mana  24 flow  4.5
+Mage               L5 hp  60 power  5.0 magic 15.0 speed  7 guard  3.8 ward  6.8 mana  72 flow  7.5
+Healer             L5 hp  66 power  6.0 magic 13.0 speed  7 guard  4.5 ward  8.2 mana  88 flow  8.5
+Trork Chieftain    L5 hp 408 power 33.1 magic  8.3 speed  7 guard  8.2 ward  0.8 mana   8 flow  3.5
+Trork Doctor Witch L5 hp  62 power  8.1 magic 30.2 speed  7 guard  4.5 ward  5.2 mana  56 flow  6.5
+Wolf               L5 hp  51 power 30.2 magic  8.1 speed 13 guard  3.0 ward  0.8 mana   8 flow  3.5
+round 1
+  Wolf Howl
+  Warrior Shatter Wolf for 17 (34 left)
+    Wolf: stagger
+  Mage Explosion Trork Chieftain for 12 (396 left)
+    Trork Chieftain: burn
+  Mage Explosion Trork Doctor Witch for 8 (54 left)
+    Trork Doctor Witch: burn
+  Mage Explosion Wolf for 12 (22 left)
+  Healer Smite Trork Chieftain for 21 (375 left)
+  Trork Chieftain burns (368 left)
+  Trork Chieftain Crush Tank for 68 (46 left)
+  Trork Doctor Witch burns (47 left)
+  Trork Doctor Witch Hex Warrior for 42 (36 left)
+  Tank Bulwark
+round 2
+  Wolf is staggered and loses the action
+  Warrior Heavy Blow Wolf for 24 (0 left)
+  Mage Frost Bolt Trork Doctor Witch for 17 (30 left)
+    Trork Doctor Witch: chill
+  Healer Smite Trork Chieftain for 32 crit (336 left)
+  Trork Chieftain burns (329 left)
+  Trork Chieftain Heavy Swing Tank for 39 (46 left)
+  Trork Doctor Witch burns (23 left)
+  Trork Doctor Witch Dark Mend on Trork Doctor Witch (62)
+  Tank guards
+round 3
+  Warrior Strike Trork Doctor Witch for 12 (50 left)
+  Mage Frost Bolt Trork Chieftain for 20 (309 left)
+    Trork Chieftain: chill
+  Healer Mend (16 each)
+  Trork Chieftain Crush Tank for 21 (48 left)
+  Tank Strike Trork Doctor Witch for 6 (44 left)
+  Trork Doctor Witch Hex Tank for 29 (19 left)
+round 4
+  Warrior Heavy Blow Trork Doctor Witch for 23 (21 left)
+  Mage Strike Trork Chieftain for 10 (299 left)
+  Healer Mend (16 each)
+  Trork Doctor Witch misses Tank
+  Tank drinks a potion (81)
+  Tank Bulwark
+  Trork Chieftain Crush Tank for 47 (80 left)
+round 5
+  Warrior Heavy Blow Trork Doctor Witch for 27 (0 left)
+  Mage Frost Bolt Trork Chieftain for 22 (277 left)
+    Trork Chieftain: chill
+  Healer Strike Trork Chieftain for 8 (269 left)
+  Trork Chieftain Sweep Tank for 14 (66 left)
+  Trork Chieftain Sweep Warrior for 20 (16 left)
+  Trork Chieftain Sweep Mage for 21 (39 left)
+  Trork Chieftain Sweep Healer for 20 (46 left)
+  Tank Taunt
+round 6
+  Warrior Execute Trork Chieftain for 48 (221 left)
+  Mage Inferno Trork Chieftain for 24 (197 left)
+    Trork Chieftain: burn
+  Healer Revival (21 each)
+  Tank Bulwark
+  Trork Chieftain burns (190 left)
+  Trork Chieftain Crush Tank for 47 (86 left)
+round 7
+  Warrior Heavy Blow Trork Chieftain for 22 (168 left)
+  Mage Frost Bolt Trork Chieftain for 22 (146 left)
+  Healer Smite Trork Chieftain for 25 (121 left)
+  Trork Chieftain burns (114 left)
+  Trork Chieftain Sweep Tank for 16 (70 left)
+  Trork Chieftain Sweep Warrior for 22 (15 left)
+  Trork Chieftain Sweep Mage for 26 (34 left)
+  Trork Chieftain Sweep Healer for 36 crit (30 left)
+  Tank Strike Trork Chieftain for 2 (112 left)
+  Trork Chieftain Heavy Swing Tank for 38 (32 left)
+round 8
+  Warrior Heavy Blow Trork Chieftain for 22 (90 left)
+  Mage Frost Bolt Trork Chieftain for 22 (68 left)
+    Trork Chieftain: chill
+  Healer Circle (8 each)
+  Trork Chieftain Crush Tank for 44 (0 left)
+  Trork Chieftain Crush Warrior for 51 (0 left)
+round 9
+  Mage guards
+  Healer guards
+  Trork Chieftain Crush Healer for 29 (9 left)
+  Trork Chieftain Crush Mage for 26 (16 left)
+round 10
+  Mage Frost Bolt Trork Chieftain for 23 (45 left)
+    Trork Chieftain: chill
+  Healer Mend (16 each)
+  Trork Chieftain Sweep Mage for 19 (13 left)
+  Trork Chieftain Sweep Healer for 18 (0 left)
+  Trork Chieftain Crush Mage for 51 (0 left)
+{'win': False, 'rounds': 10, 'pa': 35, 'ra': 0, 'ea': 19, 'downs': 4, 'rep': 5}

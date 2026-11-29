@@ -1,0 +1,102 @@
+Tank               L5 hp 114 power 10.0 magic  6.0 speed  5 guard 10.5 ward  4.5 mana  48 flow  6.0
+Warrior            L5 hp  78 power 15.0 magic  5.0 speed  8 guard  6.0 ward  2.2 mana  24 flow  4.5
+Mage               L5 hp  60 power  5.0 magic 15.0 speed  7 guard  3.8 ward  6.8 mana  72 flow  7.5
+Healer             L5 hp  66 power  6.0 magic 13.0 speed  7 guard  4.5 ward  8.2 mana  88 flow  8.5
+Trork Chieftain    L5 hp 408 power 33.1 magic  8.3 speed  7 guard  8.2 ward  0.8 mana   8 flow  3.5
+Wolf               L5 hp  51 power 30.2 magic  8.1 speed 13 guard  3.0 ward  0.8 mana   8 flow  3.5
+Trork Doctor Witch L5 hp  62 power  8.1 magic 30.2 speed  7 guard  4.5 ward  5.2 mana  56 flow  6.5
+round 1
+  Wolf Bite Tank for 17 (97 left)
+  Warrior Shatter Wolf for 19 (32 left)
+  Mage Explosion Trork Chieftain for 13 (395 left)
+    Trork Chieftain: burn
+  Mage Explosion Wolf for 13 (19 left)
+    Wolf: burn
+  Mage Explosion Trork Doctor Witch for 8 (54 left)
+    Trork Doctor Witch: burn
+  Healer misses Wolf
+  Trork Chieftain burns (388 left)
+  Trork Chieftain Howl
+  Trork Doctor Witch burns (47 left)
+  Trork Doctor Witch Hex Healer for 35 (31 left)
+    Healer: chill
+  Tank Bulwark
+round 2
+  Wolf burns (12 left)
+  Wolf Howl
+  Warrior Strike Wolf for 13 (0 left)
+  Mage misses Trork Doctor Witch
+  Trork Chieftain burns (381 left)
+  Trork Chieftain Crush Tank for 69 (74 left)
+  Trork Doctor Witch burns (40 left)
+  Trork Doctor Witch Dark Mend on Trork Doctor Witch (62)
+  Tank Bulwark
+  Healer Mend (16 each)
+round 3
+  Warrior Heavy Blow Trork Doctor Witch for 26 (36 left)
+  Mage Frost Bolt Trork Doctor Witch for 17 (19 left)
+    Trork Doctor Witch: chill
+  Trork Chieftain Sweep Tank for 17 (74 left)
+  Trork Chieftain Sweep Warrior for 23 (55 left)
+  Trork Chieftain Sweep Mage for 22 (38 left)
+  Trork Chieftain Sweep Healer for 36 crit (11 left)
+  Trork Doctor Witch Hex Warrior for 29 (26 left)
+    Warrior: chill
+  Tank Taunt
+  Healer drinks a potion (37)
+  Healer Circle (8 each)
+round 4
+  Mage Strike Trork Doctor Witch for 4 (15 left)
+  Healer Circle (8 each)
+  Trork Chieftain Crush Tank for 47 (72 left)
+  Warrior Heavy Blow Trork Doctor Witch for 22 (0 left)
+  Tank Strike Trork Chieftain for 2 (379 left)
+round 5
+  Mage Frost Bolt Trork Chieftain for 24 (355 left)
+  Healer Smite Trork Chieftain for 17 (338 left)
+  Trork Chieftain Sweep Tank for 16 (56 left)
+  Trork Chieftain Sweep Warrior for 23 (19 left)
+  Trork Chieftain Sweep Mage for 26 (28 left)
+  Trork Chieftain Sweep Healer for 22 (31 left)
+  Warrior Heavy Blow Trork Chieftain for 20 (318 left)
+  Tank Bulwark
+round 6
+  Warrior Execute Trork Chieftain for 47 (271 left)
+  Mage Inferno Trork Chieftain for 28 (243 left)
+    Trork Chieftain: burn
+  Healer Revival (21 each)
+  Trork Chieftain burns (236 left)
+  Trork Chieftain Crush Tank for 51 (72 left)
+  Tank Bulwark
+round 7
+  Warrior Heavy Blow Trork Chieftain for 35 crit (201 left)
+  Mage Frost Bolt Trork Chieftain for 22 (179 left)
+  Healer Smite Trork Chieftain for 24 (155 left)
+  Trork Chieftain burns (148 left)
+  Trork Chieftain Crush Tank for 54 (64 left)
+  Tank Taunt
+round 8
+  Warrior Strike Trork Chieftain for 7 (141 left)
+  Mage Strike Trork Chieftain for 10 (131 left)
+  Healer Mend (16 each)
+  Trork Chieftain Crush Tank for 56 (24 left)
+  Tank Bastion
+  Trork Chieftain Crush Tank for 24 (0 left)
+round 9
+  Warrior Heavy Blow Trork Chieftain for 22 (109 left)
+  Mage Frost Bolt Trork Chieftain for 22 (87 left)
+    Trork Chieftain: chill
+  Healer guards
+  Trork Chieftain Sweep Warrior for 17 (23 left)
+  Trork Chieftain Sweep Mage for 37 crit (12 left)
+  Trork Chieftain Sweep Healer for 11 (41 left)
+  Trork Chieftain Heavy Swing Healer for 19 (22 left)
+round 10
+  Warrior Heavy Blow Trork Chieftain for 23 (64 left)
+  Mage guards
+  Healer Strike Trork Chieftain for 8 (56 left)
+  Trork Chieftain Sweep Warrior for 22 (1 left)
+  Trork Chieftain Sweep Mage for 12 (0 left)
+  Trork Chieftain Sweep Healer for 23 (0 left)
+  Trork Chieftain Crush Warrior for 60 (0 left)
+{'win': False, 'rounds': 10, 'pa': 38, 'ra': 0, 'ea': 18, 'downs': 4, 'rep': 6}

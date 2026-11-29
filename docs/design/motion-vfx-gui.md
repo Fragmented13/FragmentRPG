@@ -1,0 +1,321 @@
+# Motion, VFX and GUI
+
+2026-11-29 · @Fragment
+
+How a turn looks and moves, and how each piece is built in Hytale. The board [Battle in motion](https://claude.ai/artifact/LTePTHeQssoDujg7nDznRP#artboard-BattleMotion) on the mockups canvas plays the timings below. None of it is in the game yet. Where a row says Proven, your forge, lane engine or fishing plugin already does it in the real game.
+
+## Where it stands
+
+The interface is the furthest along. Animation and effects were the thinnest part of the design until this tab, and they are still only on paper.
+
+| Part | In place | Missing |
+| --- | --- | --- |
+| Interface | Six boards on the canvas: five stills and one turn in motion. Rules for panels, for colour and for what may cover what | Camp, level-up and events in motion. Unit plates tried in the game |
+| Animation | One turn timed beat by beat, with the camera's moves and a formation that keeps the lanes clear | The clip list checked against each creature's own clips. Hero clips |
+| Effects | The recipe, the building blocks your plugins already use, the four keywords and the mage's kit on paper | Every effect as a built asset. The other classes |
+| Sound | Named beat by beat in the tables below | The sounds themselves |
+
+The first thing to build is one fight finished to the bar below. The last section changes the build order to say so.
+
+## The bar
+
+A strike, a skill or an enemy move counts as built when it has all six.
+
+1. A wind-up you can read. For at least 0.3 s the unit and its effect show what is coming.
+2. A hit that lands in one instant: the hold, the tint, the knock-back, the number, the sound and the camera's jolt together.
+3. Something left behind. The keyword shows on the unit and on the ground, not only on a plate.
+4. A length inside its budget.
+5. Nothing over the unit acting or its targets while it plays.
+6. A calm version. With motion reduced the jolt and the tint go, and the holds stay.
+
+| Action | Length | Note |
+| --- | --- | --- |
+| Strike | 1.4 s |  |
+| Skill on one target | 2.0 to 2.4 s |  |
+| Skill on every enemy | 2.7 s | The board's Lava Wave |
+| Enemy move | 2.5 s | The board's Charge. The rules test assumed 3.5 s. At 2.5 s a run is about 5 minutes shorter, as the main tab's pace table says |
+| Signature | Up to 5.5 s the first time in a fight, 3 s after | Hold the left mouse button to cut it short |
+
+Fast mode halves the wind-up and the settle. It never shortens the hit.
+
+## One turn, timed
+
+The board plays this on a loop. Times are seconds from the start of each action.
+
+**Enemy move: the boar's Charge on Kira, 2.5 s**
+
+| Beat | From | Lasts | On screen | Sound | Built with |
+| --- | --- | --- | --- | --- | --- |
+| The shown move fires | 0.00 | 0.30 | The move shown a turn ago lights up, the target is marked on the ground, the camera glides to both | A low horn | Ground mark, camera glide |
+| Wind-up | 0.30 | 0.50 | The boar draws back and paws the ground | Snort, hooves scraping | The first half of its attack clip, dust particles |
+| Dash | 0.80 | 0.16 | It crosses the gap along its lane | Hoofbeats rising | The plugin moves it while the clip plays |
+| Hold on the hit | 0.96 | 0.10 | Both freeze. Kira is tinted, sparks start, the camera jolts, the number appears | One heavy thud on metal | A hold in both clips, a short tint, one camera jump and back |
+| Recoil | 1.06 | 0.44 | Kira is knocked back and returns. Her bar drops and its white part drains. The boar hops home | Armour rattle | Hurt clip, the bar in five steps |
+| Hand-off | 1.50 | 1.00 | Camera back, the boar's next move slides in, the turn strip moves one place, your ring appears | A soft chime for your turn | Panels moved in steps |
+
+**Your turn, while you choose**
+
+- Mana flows in: the number counts from 19 to 28 in steps.
+- Picking a skill lifts its slot and marks every target on the ground. Each target's health bar shows the damage as a striped part, and your mana bar shows the cost the same way.
+- Confirming sends away the skill bar and the plates of units that are not involved.
+- The camera holds still for as long as you choose.
+
+**Your action: Lava Wave, 2.7 s**
+
+| Beat | From | Lasts | On screen | Sound | Built with |
+| --- | --- | --- | --- | --- | --- |
+| Wind-up | 0.00 | 0.40 | Staff raised, a light grows on it, embers are drawn in, the camera pushes toward you, mana drains from 28 to 6 | A rising hum | Cast clip, a light on the staff, particles |
+| Release and travel | 0.40 | 0.20 | A burst on the staff. The ground opens at the front line and the wave rises | A crack, then a roar | A one-shot burst. The wave is one model with its own clip |
+| Hits | 0.60 | 0.40 | Boar at 0.60, Lobber at 0.81, Wolf at 0.93. Each is tinted and knocked back and shows its number. Its bar drops and drains | A thump for each, a note higher each time | Holds of 0.08 s on the first hit and 0.06 s on the last |
+| Linger | 1.00 | 0.60 | The wave sinks, the ground stays scorched, flames stay on all three | Crackle | An effect of our own on each unit, with the look of Hytale's Burn and none of its damage. Ground particles |
+| Settle | 1.60 | 1.10 | Camera back, plates return, Signature fills from 60 to 80% in steps, the strip moves one place | A tick for the Signature | Panels moved in steps |
+
+**Next unit.** An ally's turn opens with its last order: Maul on Armored Boar again? A right-click repeats it.
+
+The server acts 30 times a second. Anything finer than that (a hold, a tint, the wave's roll) is played by a clip or a particle system on the player's own machine, and the server only starts it.
+
+Every number on the board comes from rules v0.3. The round's order is by Speed: Wolf 20, Lobber 15, Owl 13, Boar 10, you 9, Bear 8, Kira 7. Charge is 37 against Kira before the damage roll (33 to 41 after it), and the board shows 36. Lava Wave is 18 with your Magic of 21 (16 to 20), and the board shows 18, 17 and 19. Crits are left out. The Bear's Maul on the boar is 19. Mana goes 19, plus 9, less 22. Signature gains 20.
+
+## Camera
+
+| Shot | When | Move | Built with |
+| --- | --- | --- | --- |
+| Overview | While anyone chooses | Still | The forge's server camera at a set spot, with the cursor shown |
+| Push | Wind-up | Glides 5 to 7% closer to the unit acting | The same packet's glide speeds |
+| Follow | Travel | Glides to the targets | The same |
+| Jolt | A hit | Jumps a few pixels and rolls under a degree, then back a tick later. Larger on a crit or a kill | Two camera updates a tick apart, as the forge's hammer blow |
+| Return | Settle | Glides back to the overview | The same |
+
+- One move at a time, and none while a player chooses: a click has to land where the player sees it.
+- Every jolt is a camera move. Your forge notes found that Hytale's own camera-shake assets move only the first-person layer, so under a server camera the scene stays still.
+- A cut is kept for a Signature and for a boss's second phase. The main tab's "cut to the target" on every hit becomes a glide.
+
+**Formation.** Two rows a side, with about four blocks between the sides. A melee unit stands across from what it hits most, so its run crosses nobody. A skill that hits a whole side starts at the front line, never behind your own party. The still Battle board is redrawn in this formation, from the same picture as the motion board.
+
+## Clips
+
+Six clips a unit: Idle, Attack (with its wind-up and its hold), Cast, Hurt, Guard and Down.
+
+| Unit | Clips come from | Known from your notes | Still to check |
+| --- | --- | --- | --- |
+| Hytale's creatures | Their own models | The lane engine plays a clip by name on a creature and skips one that lacks it. Your boss research found the Gobliterator's Idle, Walk, Run, Hurt and Death on its model, and its attack clips in a separate item-animation set | Which of the six each of the 16 Horde creatures has, and whether ordinary creatures split their clips the same way (check 1) |
+| Heroes, who are the players | Hytale's item-animation sets, played on the player by the plugin | The fishing plugin plays a spear throw on the player this way | Which sets suit Strike, Cast and Guard, and whether a pack can add its own (check 6) |
+| Our own models: effect props, later creatures | fishlab's generators | 138 species and 41 plants are built this way | Nothing new |
+
+**What the game's files say.** Read on Nov 29 from the installed game's `Assets.zip`. The clip names are Hytale's own.
+
+| Creature | On its model | Attack clips, in its own set | Useful extras on the model |
+| --- | --- | --- | --- |
+| Grizzly bear | Idle, Hurt, Death | Stomp, SwipeLeft, SwipeRight | Roar |
+| Black wolf | Idle, Hurt, Death | Bite | Howl, Threaten |
+| Zombie | Idle, Hurt, Death | Bite, SwingLeft, SwingRight, SwingDouble | HurtBurn, four Dash clips, Spawn, Despawn |
+| The seven Trorks | Idle, Hurt, Death | By weapon. Sword and battleaxe: SwingDown, SwingLeft, SwingRight. Axe: three downward swings. The club, mace and spear sets list none of their own | Roar, Taunt, Growl, Enraged, Rally, Cheer, HurtBurn, four Dash clips, Knockedout with its wake-up |
+| Skeleton archer and fighter | Idle, Hurt, Death | None in their own sets, so probably the players' weapon sets | HurtBurn, four Dash clips, Spawn, Despawn |
+| Ghoul and the three Aberrants | Idle, Hurt, Death | None found under their own names | Spawn, Despawn. The small Aberrant also has HurtBurn and the Dash clips |
+
+For heroes, the Staff set has SwingLeft and SwingRight for a Strike, and CastSummonCharging then CastSummonCharged for a cast. The Spellbook has CastHurlCharging and CastHurlCharged. Shield, Sword and bare hands each have Guard, and the Shield also has GuardHurt and GuardBash.
+
+- All 16 have Idle, Hurt and Death on the model, so a recoil and a fall come free.
+- Attacks are named clips in a separate set for each creature or weapon, as your boss research found. The bear, the wolf, the zombie and the trorks have theirs. The skeletons, the ghoul and the aberrants need a second look.
+- Wind-ups are there already: a bear's Roar, a wolf's Howl and Threaten, a trork's Taunt and Enraged.
+- A cast is two clips, charging and charged, so its wind-up can last as long as the timing says.
+- Eleven of the 16 have HurtBurn, a reaction made for Burning. The trorks have Knockedout with a wake-up, which suits a fallen unit that gets back up.
+- The roles carry Hytale's own numbers: a black wolf has 70 health, a grizzly 100, and a trork warrior has 61 and hits for 23. The unit generator can start from these.
+- Still unproven: playing these clips by name on a held creature. That is the in-game half of check 1.
+
+- **The hold on a hit** is drawn into the clip, and the plugin waits the same time. A mod cannot slow the player's game.
+- **Moving a unit** is the lane engine's method: the plugin holds the creature and moves it tick by tick while its clip plays. Its notes say to watch for two things: a held creature that dies without its death clip, and stutter while it is moved (checks 2 and 3).
+- **Squash and stretch** work on our own models only. A clip can stretch a part of a model we built, and Hytale's creatures keep their shape.
+
+## Effects
+
+Every skill has four layers: **Gather** (the wind-up), **Travel**, **Land** and **Stay**. Each layer names what moves, its light, its sound and what the camera does.
+
+**Building blocks.** Your plugins already use every one of these in the real game.
+
+| Block | Used for | Proven in |
+| --- | --- | --- |
+| A particle system built from our own spawners | Sparks, embers, dust, smoke, shards, heat haze | The forge's blows, quench and element hits, and the fishing plugin |
+| Particles that lie on the ground | Rings, target marks, scorch, warnings | The fishing plugin's boss warnings and tells |
+| A prop model with its own clip | The wave, a wall of stone, an ice spike | Every prop of the forge, and the 3D seed book |
+| A light on a model | The staff's glow, fire on the ground | The forge's hot steel |
+| An entity effect with a tint | The keyword on the unit | The forge's element hits, the lane engine's elites |
+| A damage number in the element's colour | Numbers | The forge's fire, ice, earth and wind hits |
+| A sound event, pitched each time it plays | Every beat, and rising notes on a run of hits | The forge and the fishing plugin |
+| A big centred title | A Signature's name, a boss's second phase | All three plugins |
+
+Lessons your notes already paid for:
+
+- By day, additive embers over grass turn green. Blend them normally.
+- A particle that starts fully transparent is never drawn.
+- A spawner alone draws nothing. Every effect is a system.
+- A loop started by the server cannot be stopped. Loops ride on a model's idle clip.
+- Your model check allows 255 nodes a model and textures up to 512 px, and the forge found that texture sides must be multiples of 32. The wave on the board is nearly 700 boxes at its peak, so in the game it becomes about 40 columns that rise and sink, with its sparks as particles.
+
+**Keywords.** One colour, one shape and one sound each. All four start from element looks the forge already has in the game.
+
+| Keyword | Colour | On the unit | On the ground | Starts from |
+| --- | --- | --- | --- | --- |
+| Burn | Orange and yellow | Flames rising | Scorch and embers | The forge's fire hits |
+| Chill | Pale blue | A blue tint, snowflakes falling | A patch of frost | The forge's ice hits: shards, frost mist, snowflakes |
+| Stagger | Amber and brown | Stars and a puff of dust | Stone chips that lie a moment | The forge's earth stagger |
+| Buffet | White and pale teal, proposed | A swirl that blows apart | Curved streaks | The forge's wind gust |
+
+**The mage's kit.**
+
+| Skill | Gather | Travel | Land | Stay | Length |
+| --- | --- | --- | --- | --- | --- |
+| Strike | A spark on the staff | A small bolt | A puff and the number | Nothing | 1.4 s |
+| Fireball | Embers drawn in | A ball of fire in a low arc | A burst and a small scorch | Burning | 2.0 s |
+| Explosion, Fireball evolved | The same, longer, and the staff shakes | The ball drops among the enemies | A ring of fire outward, every enemy knocked back | Burning | 2.4 s |
+| Frost Bolt | Frost mist on the staff | One shard, straight and fast | It shatters and the target turns blue | Chilled: snow falls on it | 2.0 s |
+| Lava Wave | Embers and a growing light | The ground opens at the front line and the wave rolls | Hits one after another | Scorched ground, Burning | 2.7 s |
+| Earth Armor | Stones lift around an ally | They close in | They lock on with a thud | Plates of stone on the ally for 3 turns | 1.8 s |
+| Black Hole | The light on the staff dims | A dark ball grows over the enemies | Everything is pulled toward it, then let go. Flames on Burning enemies are sucked in, which is the extra damage | Buffeted | 3.0 s |
+| Inferno, the Signature | Its name as a title, the camera pulls back | Three waves, each larger | A pillar of fire on every enemy | Burning | 5.5 s, then 3 s |
+
+An evolution looks like its parent grown. Explosion keeps Fireball's gather and colour and changes what lands, so a pick at the campfire shows in the next fight. Black Hole's pull can use the distortion particles the forge uses for heat haze.
+
+## Interface
+
+The world speaks first. What belongs to a unit is drawn at the unit, and panels repeat only what you need at a glance.
+
+| Element | Where | How it moves | Built with | Proven |
+| --- | --- | --- | --- | --- |
+| Ring under the unit acting, mark under a target | In the world | The ring scales in. Marks drop in, one target after another | Ground particles or a flat prop | Yes: the fishing plugin's ground marks |
+| Unit plate: name, health, keyword, shown move | Over the unit | Shakes on a hit. Hides while its unit is not part of the action | Not settled | No: check 4 |
+| Health bar | On the plate | Drops at once, then a white part drains in five steps. A striped part shows a hit before you commit | A bar value and two flat boxes | As a panel, yes: the forge's ledger |
+| Damage number | Over the unit | Pops and rises | Hytale's own number, in the element's colour | Yes: the forge's element hits |
+| Skill slot | Skill bar | Lifts 6 px when picked and flashes on confirm. A slot you cannot afford is dimmed and says what it needs | Hytale's hotbar takes the keys and stays hidden. Our own panel draws the bar | Keys and click, yes: the lane engine's seed packets. The lift before the click: check 7 |
+| Skill bar and its card | Bottom | Up on your turn, away while a skill plays, in five steps over a quarter second | The panel's place, sent by the server | Yes: the fishing catch card |
+| Guard, Signature, Potion | Beside the party | Shown while you choose, folded away on confirm | Keys 7 to 9 at first, clickable props later | Props, yes: the forge |
+| Hero panel | Bottom left | Mana and Signature count in steps, with a light part for what just changed | Bar values | Yes |
+| Turn strip | Top | Moves one place when a turn ends | Places sent by the server | Yes: the forge's step tracker |
+| Corner panel | Top right | Whose turn it is. Your timer stops when you confirm | Text | Yes |
+| Skill name | Top centre | Slides in for the length of the skill | A panel, and a title for a Signature | Yes |
+| Repeat card | Bottom | Slides up on an ally's turn. A right-click takes it | A panel | Yes |
+| Tip card: what a click will do | By the panels | Changes in place as the cursor moves | The server camera's mouse-motion events | Yes: the forge's tip card |
+| Flares, glints, stamps | On panels | Play once | A sprite sheet the player's game plays | Yes: the forge's seal and tracker |
+
+**Costs and limits**
+
+- Flat panels are free. A flat-colour box needs no texture, so the panel rule (flat, dark, hard edge) keeps the RPG almost out of the shared interface atlas. The forge's ledger and tracker use about 1.1 megapixels together. I propose 3 for the whole RPG.
+- A panel the server moves changes 15 to 20 times a second. Panels step, and the board steps them the same way. Anything that must be smooth is a sprite.
+- A one-shot sprite vanishes when it ends, so a still of its last frame goes on top.
+- Live text has two fonts. Skill names stay live text, and only a few display words are baked into pictures.
+- Hytale's new interface is in the 0.7.7 files and switched off, and Update 8 calls today's pages legacy. So this tab fixes timings and states, which carry over, and nothing that depends on one markup.
+
+**Settings**
+
+- Motion: full or reduced. Reduced drops the jolt and the tint.
+- Speed: 1, 1.5 or 2 times.
+- Hold the left mouse button to cut a Signature short after its first play in a fight.
+- Colour is never the only sign: every keyword also has a shape, and a picked slot also lifts.
+
+**Inputs.** Under a battle camera your plugins have read three things: the two mouse buttons with press and release, where the cursor is, and the hotbar keys through the slot they select. The battle uses only those. Keys 1 to 9 pick, a left-click aims and confirms, and holding the left button skips. For Repeat I propose the right-click, since its key was still open.
+
+## Checks to run first
+
+Eight short tests in the real game. They decide how the pieces above are built, so they come before any of it is built wide. Check 4 goes first: it decides how the battle screen is put together.
+
+| # | Check | Decides | If it fails |
+| --- | --- | --- | --- |
+| 1 | The clips are listed (see Clips). Still to do: play each creature's attack, Hurt and Death by name on a held creature | How much animation comes free | Start with the creatures that have all three |
+| 2 | Kill a held creature | Whether its death clip plays | Let it go a tick before it dies, or play a Down clip of our own |
+| 3 | Move a creature 4 blocks in 0.16 s | Whether a dash reads at 30 ticks a second | A leap in an arc, or a shorter dash under dust |
+| 4 | Unit plates two ways: nameplate text, and panel boxes placed from the camera's known position | The largest interface risk | Names as nameplate text, and health bars in a target panel |
+| 5 | A very short tint through an entity effect | The flash on a hit | A particle flash at the unit |
+| 6 | Hero clips: the sets are listed (see Clips). Still to do: play the Staff's cast and the Shield's Guard on a player from the plugin, and see whether a pack can add a set | How heroes move | Hytale's weapon moves only |
+| 7 | Press a hotbar key and time how soon the server knows the slot | Whether a slot can lift and targets can light before the click | The first click shows the skill, the second confirms it |
+| 8 | Seven plates, the bar and the strip updating in a two-player fight | Whether panels stay smooth in co-op | Send only what changed |
+
+## Build order
+
+Milestone 1 of the main tab splits in two. Nothing after it starts until you have played the second half.
+
+| # | Milestone | You can play | Done when |
+| --- | --- | --- | --- |
+| 1 | One fight | Your hero and an ally against three creatures, plain | It can be won and lost |
+| 1b | The same fight, finished | A mage and a bear against three creatures, with Strike, Fireball, Frost Bolt, Lava Wave and Guard, each at the bar above: clips, effects, sounds, camera, and panels in motion | You have played it in the game, and it looks and feels right to you |
+
+- The eight checks run during milestone 1, because they need a fight on screen.
+- From 1b on, a skill counts as built only with its four layers and its sounds. Content never runs ahead of its look.
+- The assets for 1b (effects, sounds, the wave's model, panel sprites) come from the generators you already have, fishlab's and the forge's, copied into the new repository.
+- The prompt for 1b is written once the checks are in, because they decide how plates and dashes are built.
+
+**Getting into the game.** Five steps, in this order. Nothing here is built yet.
+
+| Step | Who | What |
+| --- | --- | --- |
+| 1 | You | Create the new private repository and tell me its name. I attach it to this session |
+| 2 | Opus | P1 from the Rules v0 tab: the turn rules in Java. It needs no game |
+| 3 | You | In the Claude desktop app on your PC, open this chat and add the folder `AppData\Roaming\Hytale`. I could not ask for it from here |
+| 4 | Opus, then you | P2 below: one plain fight in the world, with the eight checks as commands. You run them in the game |
+| 5 | Me, then Opus | The results go into this tab, the prompt for 1b is written from them, and the first effect assets are made |
+
+**Prompt for Opus**
+
+```
+P2: one fight in the world, and the eight checks (milestone 1)
+
+Needs P1 merged and the game on the PC. The 16 creatures are Hytale's own models, the ones
+the Horde pack names (packs/HytalePvZ_Horde/PvZ/zombies.json in the modding repo). No new
+art in this step: it proves the routes the design doc's Motion tab depends on.
+
+1. The battle stage (dev.fragment.rpg.stage): a flat arena set up in front of the player,
+   as the forge sets up its bench. Seats in two rows a side, four blocks between the sides
+   (stage.json: seat offsets, camera spots). Units are NPCs that are never saved, held and
+   moved by the plugin: copy the lane engine's AbilityRunner (hold, move, play a clip on
+   the Action slot) and its Model key, not its lane logic.
+2. One battle camera for the whole fight: copy the forge's ForgeCamera (set spot, glide
+   speeds, cursor shown, mouse motion sent, the launch in front of the eyes) and its
+   ForgeHands. Shots as data: overview, push, follow, return, and the jolt as two updates
+   a tick apart.
+3. Input: Hytale's hotbar holds one item per skill (slots 1 to 6) and Guard, Signature
+   and Potion (7 to 9). Copy the lane engine's hotbar swap and PlayerGuard, so the
+   player's own items come back, also after a crash. A left-click on a unit aims and
+   confirms, a right-click repeats the last order; read press and release as the forge
+   does.
+4. The fight is P1's Fight, untouched: the stage only plays what it decided. One
+   StagePlayer class turns each result (who acted, with what, on whom, damage, keyword)
+   into a list of timed cues (clip, move, particle, sound, camera, panel) read from
+   actions.json. Its first three entries are the Motion tab's timings for Strike, Charge
+   and Lava Wave. Cues use Hytale's own effects and sounds for now.
+5. Panels: one custom HUD of flat-colour boxes, no textures yet: turn strip, corner panel,
+   hero panel, skill bar and card, moved and filled in five steps as the fishing plugin's
+   CatchCard is. Hytale's own HUD is hidden for the fight and put back after, also on quit.
+6. The Motion tab's eight checks as commands. Each writes its result to the server log as
+   one line starting [FragmentRPG check N]:
+   /rpg check 1  list the animation sets of those 16 models, then play
+                 Attack, Hurt and Death in turn on a held creature in front of the player
+   /rpg check 2  kill a held creature three ways: held, let go a tick earlier, with a
+                 clip of our own
+   /rpg check 3  move a held creature 4 blocks in 5 ticks: straight, in an arc, by knockback
+   /rpg check 4  unit plates two ways on the seven seats: nameplate text, and HUD boxes
+                 placed from the camera's spot (log a click's screen point to fit the scale)
+   /rpg check 5  a tint for 2, 4 and 8 ticks through an entity effect of our own
+   /rpg check 6  list the item-animation sets a player can play, then play a named one
+   /rpg check 7  log the time from a hotbar key to the server knowing the slot
+   /rpg check 8  update seven plates, the bar and the strip every tick for 30 s and log
+                 the tick times (run it with two players)
+7. A fight that can be won and lost: /rpg fight starts a mage and a bear against a wolf,
+   a skeleton archer and a trork warrior at level 3 from P1's data, with Strike, Fireball,
+   Frost Bolt, Guard and the potion. /rpg stop ends it and puts everything back.
+8. From the first day: the fishing plugin's tools/check runner, Quiet and Compat, and
+   JUnit for StagePlayer's cue lists (the three actions' timings). Never guess an API
+   name: javap on the server jar first, and note each verified name in docs/tech-notes.md
+   with the version it was read from.
+
+Ends with the validation boot and a play session. The owner runs the eight checks, and
+their log lines go into the Motion tab's table before P3 (the same fight, finished) is
+written.
+```
+
+## Sources
+
+Every engine fact in this tab is from your own notes. The clip names in the Clips section are the exception: I read them from the installed game's files on Nov 29. The server jar was not opened, so no API name here is newly verified.
+
+- Forge and lane engine: `docs/design-session.md`, rounds 4 to 11 (camera glides and jolts, particles, panels, sprites, clicks), and `lane-engine/README.md` (enemy abilities, "Hytale details that mattered", what to watch for).
+- Fishing: `fishing-tech-plan.md` sections 3b (effects and sounds), 3e (pages, panels, sprites, the 30 ticks), 3f and 3g (models, lights, panel slides), `boss-research-gobliterator.md` section 10 (clips), and the build log's entry of Nov 7 (interface, effects and game-feel research).
+- Numbers: `rules_v0.py` v0.3.
+- Boards: [the mockups canvas](https://claude.ai/artifact/LTePTHeQssoDujg7nDznRP). Its pictures are drawn outside the game with stand-in creatures, as a timing mock to hold beside the game later.
