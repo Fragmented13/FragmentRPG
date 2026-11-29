@@ -26,6 +26,8 @@ import java.util.function.Consumer;
  *   tiers [n=500]       runs cleared at each difficulty tier, by how often the player slips
  *   tune [n=200]        whole runs with two fails allowed, for trying a number
  *   trace [seed=1]      the first boss fight for four heroes, every action printed
+ *   cues [seed=1]       the same fight as the stage will play it: every cue at its time (no twin in the model)
+ *   pace [n=200]        how long whole runs take to play by those cue lists, beside the model's estimate
  * </pre>
  *
  * Party names choose the parties (coop solo coop-nh solo-nh). A trailing KEY=value, or KIND.key=value as in BOSS.dmg=1.6,
@@ -55,6 +57,8 @@ public final class RulesSim {
             case "runs" -> runs(k, data, arg > 0 ? arg : 2000, new int[]{1, 2, 3}, two, out);
             case "met" -> met(k, data, arg > 0 ? arg : 1000, two, out);
             case "tiers" -> tiers(k, data, arg > 0 ? arg : 500, kinds.isEmpty() ? List.of("coop", "coop-nh") : kinds, out);
+            case "cues" -> cues(k, data, arg > 0 ? arg : 1, out);
+            case "pace" -> pace(k, data, arg > 0 ? arg : 200, two, out);
             default -> trace(k, data, arg > 0 ? arg : 1, out);
         }
     }
@@ -228,6 +232,106 @@ public final class RulesSim {
         Fight.Result r = f.play(new SimPlayer(k, data));
         out.accept("{'win': " + (r.win ? "True" : "False") + ", 'rounds': " + r.rounds + ", 'pa': " + r.partyActions + ", 'ra': " + r.allyActions
                 + ", 'ea': " + r.enemyActions + ", 'downs': " + r.downs + ", 'rep': " + r.repeats + "}");
+    }
+
+    /**
+     * The same boss fight as "trace", as the stage will play it: every segment between two orders, with its beats and
+     * each beat's cues at their times. For reading a fight's presentation without the game.
+     */
+    public static void cues(Rules k, RulesData data, long seed, Consumer<String> out) {
+        Stage st = Run.plan(k).get(8);
+        Rng rng = new Rng(seed);
+        List<UnitDef> heroes = Parties.heroes(data, "coop"), allies = Parties.allies(data, "coop");
+        List<Unit> party = Run.party(k, heroes, allies, st.level);
+        List<Unit> foes = Run.encounter(k, data, st, rng, heroes.size());
+        dev.fragment.rpg.stage.StagePlayer stage = new dev.fragment.rpg.stage.StagePlayer(k, dev.fragment.rpg.stage.Actions.defaults(), null);
+        Fight f = new Fight(k, party, foes, rng, new Supplies(1), stage);
+        stage.watch(f.party, f.foes);
+        SimPlayer player = new SimPlayer(k, data);
+        int total = 0, n = 0;
+        while (true) {
+            Unit u = f.advance();
+            dev.fragment.rpg.stage.Segment seg = stage.take();
+            out.accept("segment " + (++n) + ": " + seg.length + " ms" + (u == null ? ", the fight is over" : ", then " + u.name + " chooses"));
+            for (dev.fragment.rpg.stage.Beat b : seg.beats) out.accept("  beat " + b.name + " " + b.start + ".." + b.end());
+            for (String line : seg.lines()) out.accept("    " + line);
+            total += seg.length;
+            if (u == null) break;
+            if (player.sip(f, u)) f.sip();
+            f.act(player.order(f, u));
+        }
+        out.accept("played in " + Fmt.f(total / 1000.0, 0, 1) + " s over " + f.result.rounds + " rounds, not counting the time spent choosing");
+    }
+
+    /**
+     * How long whole runs take to play, by the stage player's own cue lists: the time on screen without the time spent
+     * choosing, beside the model's estimate (10 s for a party action with its choosing, 3.5 s for an enemy's).
+     */
+    public static void pace(Rules k, RulesData data, int n, List<String> kinds, Consumer<String> out) {
+        SimPlayer player = new SimPlayer(k, data);
+        dev.fragment.rpg.stage.Actions actions = dev.fragment.rpg.stage.Actions.defaults();
+        int total = Run.plan(k).size();
+        for (String kind : kinds) {
+            List<UnitDef> heroes = Parties.heroes(data, kind), allies = Parties.allies(data, kind);
+            Rng rng = new Rng(77);
+            long partyMs = 0, enemyMs = 0, otherMs = 0, playedMs = 0, fullMs = 0, partyActs = 0, enemyActs = 0;
+            long[] kindMs = new long[3], kindFights = new long[3];
+            double fullModel = 0.0;
+            long fullPartyActs = 0;
+            int full = 0;
+            for (int i = 0; i < n; i++) {
+                Run run = new Run(k, data, heroes, allies, rng, 2);
+                long runMs = 0, runPartyActs = 0;
+                while (!run.over()) {
+                    Stage st = run.stage();
+                    dev.fragment.rpg.stage.StagePlayer stage = new dev.fragment.rpg.stage.StagePlayer(k, actions, null);
+                    Fight f = run.next(stage);
+                    stage.watch(f.party, f.foes);
+                    f.play(player);
+                    dev.fragment.rpg.stage.Segment seg = stage.take();      // the whole fight as one stretch
+                    long acts = 0;
+                    for (dev.fragment.rpg.stage.Beat b : seg.beats) {
+                        if (!b.action) continue;
+                        acts += b.length;
+                        if (b.unit.side == Unit.PARTY) partyMs += b.length;
+                        else enemyMs += b.length;
+                    }
+                    otherMs += seg.length - acts;
+                    runMs += seg.length;
+                    kindMs[st.kind.ordinal()] += seg.length;
+                    kindFights[st.kind.ordinal()]++;
+                    partyActs += f.result.partyActions;
+                    runPartyActs += f.result.partyActions;
+                    enemyActs += f.result.enemyActions;
+                    run.done(f, player);
+                }
+                playedMs += runMs;
+                if (run.cleared() == total) {
+                    full++;
+                    fullMs += runMs;
+                    fullModel += run.minutes();
+                    fullPartyActs += runPartyActs;
+                }
+            }
+            double actsAll = partyActs + enemyActs;
+            out.accept(kind + ": " + n + " runs with two fails allowed, as the stage player times them (no choosing counted)");
+            out.accept("  a fight plays in " + Fmt.f(kindMs[0] / 1000.0 / Math.max(1, kindFights[0]), 0, 0) + " s (normal), "
+                    + Fmt.f(kindMs[1] / 1000.0 / Math.max(1, kindFights[1]), 0, 0) + " s (mini-boss), "
+                    + Fmt.f(kindMs[2] / 1000.0 / Math.max(1, kindFights[2]), 0, 0) + " s (boss)");
+            out.accept("  a party action plays in " + Fmt.f(partyMs / 1000.0 / partyActs, 0, 2) + " s and an enemy's in " + Fmt.f(enemyMs / 1000.0 / enemyActs, 0, 2)
+                    + " s; rounds, turn openings, Burn ticks and potions add " + Fmt.f(otherMs / 1000.0 / actsAll, 0, 2) + " s an action");
+            if (full > 0) {
+                List<Stage> plan = Run.plan(k);
+                double played = fullMs / 60000.0 / full, model = fullModel / full;
+                double stops = 0.0;
+                for (Stage st : plan) stops += st.camp ? k.MIN_CAMP : k.MIN_EVENT;
+                double levels = k.MIN_LEVELUP * (plan.get(plan.size() - 1).level - plan.get(0).level);
+                double choosing = model - played - stops - levels;
+                out.accept("  a full run: " + Fmt.f(played, 0, 1) + " min of fights on screen; the model's " + Fmt.f(model, 0, 1) + " min also count "
+                        + Fmt.f(stops, 0, 1) + " min of camps and events, " + Fmt.f(levels, 0, 1) + " of level-ups and " + Fmt.f(choosing, 0, 1)
+                        + " of choosing, which is " + Fmt.f(choosing * 60.0 * full / fullPartyActs, 0, 1) + " s for each party action (" + full + " full runs)");
+            }
+        }
     }
 
     /** The party's health as one share: all health left over all health. */

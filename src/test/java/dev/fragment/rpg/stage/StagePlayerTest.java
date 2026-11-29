@@ -1,0 +1,305 @@
+package dev.fragment.rpg.stage;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import dev.fragment.rpg.rules.Fight;
+import dev.fragment.rpg.rules.Order;
+import dev.fragment.rpg.rules.Player;
+import dev.fragment.rpg.rules.Rng;
+import dev.fragment.rpg.rules.Rules;
+import dev.fragment.rpg.rules.RulesData;
+import dev.fragment.rpg.rules.Supplies;
+import dev.fragment.rpg.rules.Unit;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The three actions the design doc's Motion tab times beat by beat ("One turn, timed"), as the cue lists the stage
+ * player writes for them: an enemy's move (the tab's Charge), Lava Wave and a Strike. The times in the expected lists
+ * are typed from the tab. Damage and health are left out of the lines, so a retuned rule does not change them.
+ */
+class StagePlayerTest {
+    private static final Rules K = Rules.defaults();
+    private static final RulesData D = RulesData.defaults();
+    private static final Actions A = Actions.defaults();
+
+    static final Player GUARDS = new Player() {
+        @Override
+        public boolean sip(Fight fight, Unit member) {
+            return false;
+        }
+
+        @Override
+        public Order order(Fight fight, Unit member) {
+            return Order.guard();
+        }
+    };
+
+    /** A cue's line without the fight's own numbers: what was hit for how much, and how hard the camera jolts. */
+    static String mask(String line) {
+        return line.replaceAll("NUMBER (damage|crit) (.+?) \\d+ \"", "NUMBER hit $2 \"")
+                .replaceAll("(PLATE hp .+?) -?\\d+\\.\\.-?\\d+$", "$1")
+                .replaceAll("(CAMERA jolt .+?) [0-9.]+$", "$1")
+                .trim();
+    }
+
+    private static List<String> sheet(Segment seg, String beat) {
+        Beat b = seg.beat(beat);
+        assertNotNull(b, "no beat \"" + beat + "\" among " + seg.beats);
+        List<String> out = new ArrayList<>();
+        for (String line : seg.lines(b)) out.add(mask(line));
+        return out;
+    }
+
+    private static void same(List<String> want, List<String> got) {
+        for (int i = 0; i < Math.min(want.size(), got.size()); i++) assertEquals(want.get(i), got.get(i), "cue " + (i + 1));
+        assertEquals(want.size(), got.size(), "number of cues; the list was:\n" + String.join("\n", got));
+    }
+
+    private static Unit sturdy(Unit u) {
+        u.hp = 100000;          // nobody falls in these fights, so every hit plays its recoil
+        return u;
+    }
+
+    /**
+     * "Enemy move: the boar's Charge on Kira, 2.5 s". The shown move fires at 0.00, the wind-up starts at 0.30, the
+     * dash at 0.80, the hold on the hit at 0.96 for 0.10, the recoil at 1.06, the hand-off at 1.50, and the next
+     * unit's ring and chime come inside the hand-off.
+     */
+    @Test
+    void anEnemysMoveIsTheTabsCharge() {
+        Unit tank = sturdy(Unit.hero(K, D.hero("Tank"), 1));
+        Unit zombie = Unit.enemy(K, D.enemy("Zombie"), 5, K.NORMAL, 1, 1);      // faster than the Tank, and it only Bites
+        zombie.accuracy = 9;
+        StagePlayer stage = new StagePlayer(K, A, null);
+        Fight f = new Fight(K, List.of(tank), List.of(zombie), new Rng(1), new Supplies(), stage);
+        stage.watch(f.party, f.foes);
+        assertEquals(tank, f.advance());
+        Segment seg = stage.take();
+
+        assertEquals(List.of("round", "turn Zombie", "Bite: Zombie", "turn Tank"), names(seg));
+        Beat bite = seg.beat("Bite: Zombie");
+        assertEquals(2500, bite.length);
+        assertEquals(bite.start + 1500, bite.settleAt);
+        assertEquals(bite.start + 2000, seg.beat("turn Tank").start, "the ring appears inside the hand-off");
+        assertEquals(bite.end(), seg.length, "and the player may act when the hand-off ends");
+        same(List.of(
+                "0 PANEL skill-name Zombie 2500ms \"Bite\"",
+                "0 PLATE intent-fire Zombie 300ms \"Bite\"",        // the move shown a turn ago lights up
+                "0 MARK target Tank",                               // the target is marked on the ground
+                "0 CAMERA follow Zombie > Tank 300ms",              // the camera glides to both
+                "0 SOUND announce",
+                "300 CLIP windup Zombie 500ms",                     // it draws back
+                "300 EFFECT gather Zombie 500ms \"plain\"",
+                "300 SOUND windup",
+                "800 MOVE dash Zombie > Tank 160ms",                // it crosses the gap
+                "800 CLIP attack Zombie",
+                "800 SOUND travel",
+                "960 HOLD hit Zombie > Tank 100ms",                 // both freeze
+                "960 TINT plain Tank 100ms",
+                "960 CAMERA jolt Tank",
+                "960 EFFECT land Tank \"plain\"",
+                "960 NUMBER hit Tank \"plain\"",
+                "960 SOUND hit",
+                "960 PLATE hp Tank",                                // the bar drops at once
+                "960 PANEL signature Tank 0..5 225ms",              // a hit charges the Signature by 5
+                "1060 PLATE drain Tank 225ms",                      // and its white part drains in five steps
+                "1060 CLIP hurt Tank",
+                "1060 MOVE knockback Tank 440ms",                   // knocked back, and returns
+                "1060 MOVE home Zombie 440ms",                      // the enemy hops home
+                "1060 SOUND recoil",
+                "1500 PLATE intent Zombie \"Bite > Tank\"",         // its next move slides in
+                "1500 CAMERA return 400ms",
+                "1500 PANEL strip \"next\"",                        // the turn strip moves one place
+                "1500 SOUND settle",
+                "2000 MARK ring Tank",                              // your ring appears
+                "2000 PANEL corner Tank \"Tank\"",
+                "2000 SOUND turn",                                  // a soft chime for your turn
+                "2000 PANEL skillbar-up Tank 225ms",
+                "2000 PANEL mana Tank 8..13 225ms"                  // mana flows in: 32 x 0.25, plus a Flow of 5
+        ), sheet(seg, "Bite: Zombie"));
+    }
+
+    /**
+     * "Your action: Lava Wave, 2.7 s". Wind-up at 0.00 with mana draining from 28 to 6, release at 0.40, hits at 0.60,
+     * 0.81 and 0.93 with holds of 0.08 s on the first and 0.06 s on the last, linger at 1.00, settle at 1.60 with the
+     * Signature filling from 60 to 80.
+     */
+    @Test
+    void lavaWaveIsTheTabsWave() {
+        Unit mage = sturdy(Unit.hero(K, D.hero("Mage"), 7)), tank = sturdy(Unit.hero(K, D.hero("Tank"), 7));
+        List<Unit> foes = new ArrayList<>();
+        for (String name : new String[]{"Zombie", "Ghoul", "Trork Warrior"}) foes.add(sturdy(Unit.enemy(K, D.enemy(name), 1, K.NORMAL, 1, 1)));
+        StagePlayer stage = new StagePlayer(K, A, null);
+        Fight f = new Fight(K, List.of(mage, tank), foes, new Rng(5), new Supplies(), stage);
+        stage.watch(f.party, f.foes);
+        Unit u = f.advance();
+        while (u != mage) {
+            stage.take();
+            f.act(Order.guard());
+            u = f.advance();
+        }
+        mage.mana = 28.4;       // the tab's numbers: 28 mana in hand and a Signature at 60
+        mage.sigc = 60;
+        mage.accuracy = 9;
+        stage.take();
+        f.act(Order.skill(D.skill("Lava Wave"), null));
+        f.advance();
+        Segment seg = stage.take();
+
+        Beat wave = seg.beat("Lava Wave: Mage");
+        assertNotNull(wave);
+        assertEquals(0, wave.start);
+        assertEquals(2700, wave.length);
+        assertEquals(1600, wave.settleAt);
+        List<String> got = sheet(seg, "Lava Wave: Mage");
+        assertEquals(2200, seg.beat("turn Tank").start, "the next turn opens half a second before the action ends");
+        got.removeIf(line -> line.startsWith("2200 "));         // those cues are the next turn's
+        same(List.of(
+                "0 PANEL skill-name Mage 2700ms \"Lava Wave\"",
+                "0 PANEL skillbar-away Mage 225ms",                 // confirming sends away the skill bar
+                "0 PLATE hide Tank",                                // and the plates of units that are not involved
+                "0 CLIP cast Mage 400ms",                           // staff raised
+                "0 EFFECT gather Mage 400ms \"fire\"",              // a light grows, embers are drawn in
+                "0 CAMERA push Mage 400ms",                         // the camera pushes toward you
+                "0 SOUND windup",
+                "0 PANEL mana Mage 28..6 400ms",                    // mana drains from 28 to 6
+                "400 CLIP release Mage",
+                "400 EFFECT travel Mage 600ms \"fire\"",            // the wave rises at the front line and rolls through the hits
+                "400 CAMERA follow Mage 200ms \"all\"",
+                "400 SOUND travel",
+                "600 HOLD hit Mage > Zombie 80ms",                  // the first hit holds 0.08 s
+                "600 TINT fire Zombie 80ms",
+                "600 CAMERA jolt Zombie",
+                "600 EFFECT land Zombie \"fire\"",
+                "600 NUMBER hit Zombie \"fire\"",
+                "600 SOUND hit",
+                "600 PLATE hp Zombie",
+                "680 PLATE drain Zombie 225ms",
+                "680 CLIP hurt Zombie",
+                "680 MOVE knockback Zombie 300ms",
+                "810 TINT fire Ghoul 66ms",                         // the one between does not hold
+                "810 CAMERA jolt Ghoul",
+                "810 EFFECT land Ghoul \"fire\"",
+                "810 NUMBER hit Ghoul \"fire\"",
+                "810 SOUND hit 1",                                  // a note higher each time
+                "810 PLATE hp Ghoul",
+                "810 PLATE drain Ghoul 225ms",
+                "810 CLIP hurt Ghoul",
+                "810 MOVE knockback Ghoul 300ms",
+                "930 HOLD hit Mage > Trork Warrior 60ms",           // the last holds 0.06 s
+                "930 TINT fire Trork Warrior 66ms",
+                "930 CAMERA jolt Trork Warrior",
+                "930 EFFECT land Trork Warrior \"fire\"",
+                "930 NUMBER hit Trork Warrior \"fire\"",
+                "930 SOUND hit 2",
+                "930 PLATE hp Trork Warrior",
+                "990 PLATE drain Trork Warrior 225ms",
+                "990 CLIP hurt Trork Warrior",
+                "990 MOVE knockback Trork Warrior 300ms",
+                "1000 EFFECT stay-unit Zombie \"burn\"",            // flames stay on all three
+                "1000 EFFECT stay-ground Zombie \"burn\"",          // and the ground stays scorched
+                "1000 PLATE keyword-on Zombie \"burn\"",
+                "1000 SOUND keyword",
+                "1000 EFFECT stay-unit Ghoul \"burn\"",
+                "1000 EFFECT stay-ground Ghoul \"burn\"",
+                "1000 PLATE keyword-on Ghoul \"burn\"",
+                "1000 EFFECT stay-unit Trork Warrior \"burn\"",
+                "1000 EFFECT stay-ground Trork Warrior \"burn\"",
+                "1000 PLATE keyword-on Trork Warrior \"burn\"",
+                "1000 SOUND linger",
+                "1600 CAMERA return 400ms",                         // camera back
+                "1600 PLATE show Tank",                             // plates return
+                "1600 PANEL signature Mage 60..80 225ms",           // the Signature fills from 60 to 80 in steps
+                "1600 PANEL strip \"next\"",                        // the strip moves one place
+                "1600 SOUND settle"
+        ), got);
+    }
+
+    /** "Strike, 1.4 s": a caster's bolt and a fighter's blow, both inside the same length. */
+    @Test
+    void aStrikeTakesOnePointFourSeconds() {
+        Unit mage = sturdy(Unit.hero(K, D.hero("Mage"), 1)), warrior = sturdy(Unit.hero(K, D.hero("Warrior"), 1));
+        Unit zombie = sturdy(Unit.enemy(K, D.enemy("Zombie"), 1, K.NORMAL, 1, 1));
+        mage.accuracy = 9;
+        warrior.accuracy = 9;
+        StagePlayer stage = new StagePlayer(K, A, null);
+        Fight f = new Fight(K, List.of(mage, warrior), List.of(zombie), new Rng(2), new Supplies(), stage);
+        stage.watch(f.party, f.foes);
+        assertEquals(warrior, f.advance());         // Speed 6 against the Mage's 5 and the Zombie's 4
+        stage.take();
+        f.act(Order.skill(D.strike(), zombie));
+        assertEquals(mage, f.advance());
+        Segment blow = stage.take();
+        f.act(Order.skill(D.strike(), zombie));
+        f.advance();
+        Segment bolt = stage.take();
+
+        assertEquals(1400, blow.beat("Strike: Warrior").length);
+        List<String> got = sheet(blow, "Strike: Warrior");
+        assertEquals(900, blow.beat("turn Mage").start);
+        got.removeIf(line -> line.startsWith("900 "));          // the Mage's turn opens inside the settle
+        same(List.of(
+                "0 PANEL skill-name Warrior 1400ms \"Strike\"",
+                "0 PANEL skillbar-away Warrior 225ms",
+                "0 PLATE hide Mage",
+                "0 CLIP windup Warrior 300ms",                      // a wind-up you can read: at least 0.3 s
+                "0 EFFECT gather Warrior 300ms \"plain\"",
+                "0 CAMERA push Warrior 300ms",
+                "0 SOUND windup",
+                "300 MOVE dash Warrior > Zombie 120ms",
+                "300 CLIP attack Warrior",
+                "300 CAMERA follow Warrior > Zombie 120ms",
+                "300 SOUND travel",
+                "420 HOLD hit Warrior > Zombie 80ms",
+                "420 TINT plain Zombie 80ms",
+                "420 CAMERA jolt Zombie",
+                "420 EFFECT land Zombie \"plain\"",
+                "420 NUMBER hit Zombie \"plain\"",
+                "420 SOUND hit",
+                "420 PLATE hp Zombie",
+                "500 PLATE drain Zombie 225ms",
+                "500 CLIP hurt Zombie",
+                "500 MOVE knockback Zombie 300ms",
+                "500 MOVE home Warrior 300ms",
+                "500 SOUND recoil",
+                "800 CAMERA return 400ms",
+                "800 PLATE show Mage",
+                "800 PANEL mana Warrior 8..12 225ms",               // a Strike brings one more Flow: 4 + 4 + 4
+                "800 PANEL signature Warrior 0..20 225ms",
+                "800 PANEL strip \"next\"",
+                "800 SOUND settle"
+        ), got);
+
+        assertEquals(1400, bolt.beat("Strike: Mage").length);
+        got = sheet(bolt, "Strike: Mage");
+        same(List.of(
+                "0 PANEL skill-name Mage 1400ms \"Strike\"",
+                "0 PANEL skillbar-away Mage 225ms",
+                "0 PLATE hide Warrior",
+                "0 CLIP cast Mage 300ms",                           // a spark on the staff
+                "0 EFFECT gather Mage 300ms \"arcane\"",
+                "0 CAMERA push Mage 300ms",
+                "0 SOUND windup",
+                "300 CLIP release Mage",
+                "300 EFFECT travel Mage > Zombie 120ms \"arcane\"", // a small bolt
+                "300 CAMERA follow Mage > Zombie 120ms",
+                "300 SOUND travel"
+        ), got.subList(0, 11));
+        assertTrue(got.contains("420 HOLD hit Mage > Zombie 80ms"));
+        assertTrue(got.contains("420 NUMBER hit Zombie \"arcane\""));       // a puff and the number
+        assertFalse(got.toString().contains("MOVE dash"), "a caster does not run in");
+        assertFalse(got.toString().contains("stay-"), "a Strike leaves nothing behind");
+    }
+
+    static List<String> names(Segment seg) {
+        List<String> out = new ArrayList<>();
+        for (Beat b : seg.beats) out.add(b.name);
+        return out;
+    }
+}

@@ -1,0 +1,81 @@
+package dev.fragment.rpg.stage;
+
+import dev.fragment.rpg.rules.Unit;
+
+/**
+ * One thing the stage does at one moment of a fight's playback: a camera move, a clip, an effect, a number, a panel
+ * change. A cue names roles ("windup", "land", "hurt"), not Hytale's files: the world side knows which clip, particle
+ * system or sound plays a role for a unit, and what is not in the game yet falls back to a plain default.
+ *
+ * <p>What each kind says in {@link #what}:
+ * <ul>
+ * <li>CAMERA: overview, push, pull, follow, return, jolt (strength in {@link #to}).
+ * <li>CLIP: windup, attack, cast, release, hurt, hurt-burn, guard, drink, dazed, down, up.
+ * <li>MOVE: dash (to {@link #other}), home, knockback, sidestep.
+ * <li>EFFECT: gather, travel, land, shield, stay-unit and stay-ground (the keyword in {@link #text}).
+ * <li>TINT: the element, on a hit. SOUND: the beat it belongs to (pitch step in {@link #to}).
+ * <li>NUMBER: damage, crit, burn, heal, miss, steady (the amount in {@link #to}).
+ * <li>HOLD: hit. Everyone involved freezes for {@link #lasts}; the clips have the same hold drawn in.
+ * <li>MARK: ring (under the unit whose turn it is), target, clear.
+ * <li>PLATE: show, hide, hp (from, to), drain, shield, intent-fire, intent, keyword-on, keyword-again, keyword-off.
+ * <li>PANEL: skillbar-up, skillbar-away, skill-name, title, strip, corner, mana, signature, potions, result.
+ * </ul>
+ */
+public final class Cue {
+    public enum Kind { CAMERA, CLIP, MOVE, EFFECT, TINT, SOUND, NUMBER, HOLD, MARK, PLATE, PANEL }
+
+    /** Milliseconds from the start of the segment. */
+    public final int at;
+    public final Kind kind;
+    public final String what;
+    /** Whom it is about; null for the whole stage. */
+    public final Unit unit;
+    /** A second unit: where a dash or a projectile goes, what the camera follows to. */
+    public final Unit other;
+    /** How long it takes, in milliseconds; 0 for an instant. */
+    public final int lasts;
+    /** A value that changes (a bar, a count) goes from one to the other; a single amount is in {@code to}. NaN: none. */
+    public final double from, to;
+    /** A label to show, or the keyword an effect belongs to. */
+    public final String text;
+    /** The asset actions.json names for this cue; null for the world's default for the role. */
+    public final String asset;
+
+    Cue(int at, Kind kind, String what, Unit unit, Unit other, int lasts, double from, double to, String text, String asset) {
+        this.at = at;
+        this.kind = kind;
+        this.what = what;
+        this.unit = unit;
+        this.other = other;
+        this.lasts = lasts;
+        this.from = from;
+        this.to = to;
+        this.text = text;
+        this.asset = asset;
+    }
+
+    /**
+     * True for the two cues a player with motion reduced does not get: the tint and the camera's jolt. A fight plays
+     * once for everyone in it, so the world side can leave these out for one player and keep them for the others.
+     */
+    public boolean motion() {
+        return kind == Kind.TINT || kind == Kind.CAMERA && what.equals("jolt");
+    }
+
+    /** "  960 NUMBER damage Tank 24": the time, the kind, the role, then only what the cue has. */
+    @Override
+    public String toString() {
+        StringBuilder b = new StringBuilder(String.format("%5d %s %s", at, kind, what));
+        if (unit != null) b.append(' ').append(unit.name);
+        if (other != null) b.append(" > ").append(other.name);
+        if (!Double.isNaN(from)) b.append(' ').append(num(from)).append("..").append(num(to));
+        else if (!Double.isNaN(to)) b.append(' ').append(num(to));
+        if (lasts > 0) b.append(' ').append(lasts).append("ms");
+        if (text != null) b.append(" \"").append(text).append('"');
+        return b.toString();
+    }
+
+    private static String num(double v) {
+        return v == Math.rint(v) ? Long.toString((long) v) : Double.toString(v);
+    }
+}

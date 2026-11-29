@@ -1,9 +1,10 @@
 # FragmentRPG: notes for Claude
 
 A turn-based dungeon RPG played inside Hytale with Hytale's own creatures: a server plugin (Java 25, Maven) that will
-carry its own asset pack. The owner is Angel ("Aos" in game). The turn rules are built (milestone 0, Nov 29): plain
-Java under `dev.fragment.rpg.rules`, equal to the model on every saved log and table. Nothing of the world side exists
-yet; the next code step is P2 (`docs/prompts.md`).
+carry its own asset pack. The owner is Angel ("Aos" in game). Two plain-Java parts are built (Nov 29), neither with
+any Hytale in it: the turn rules (`dev.fragment.rpg.rules`, equal to the model on every saved log and table) and the
+stage player (`dev.fragment.rpg.stage`, which turns a fight into timed cues by the Motion tab's timings). Nothing of
+the world side exists yet and nothing has run in the game; the next code step is P2 (`docs/prompts.md`).
 
 - Design doc (three tabs): https://claude.ai/artifact/HT4z6yHfVeFph3org1xaAr
 - Mockups canvas: https://claude.ai/artifact/LTePTHeQssoDujg7nDznRP
@@ -18,6 +19,7 @@ yet; the next code step is P2 (`docs/prompts.md`).
 | The turn rules, their numbers, what the simulator found | `docs/design/rules-v0.md`, then `rules/rules_v0.py` |
 | How a turn looks and moves: the bar for a skill, timings, camera, clips, effects, interface, the eight in-game checks | `docs/design/motion-vfx-gui.md` |
 | The rules in Java: what each class is for, how the world side drives a fight, what keeps the port exact | `docs/tech-notes.md`, "The rules in Java"; then the package's own comments |
+| The stage player: cues, segments, the timings file, which timings are the tab's and which are proposals | `docs/tech-notes.md`, "The stage player"; `src/main/resources/rpg/actions.json` |
 | The next code steps | `docs/prompts.md` |
 | Engine facts read from the game's files or the server jar | `docs/tech-notes.md` |
 
@@ -26,7 +28,10 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
 
 ## Rules
 - The rules live in plain classes with no Hytale in them: nothing under `dev.fragment.rpg.rules` imports `com.hypixel`.
-  World classes only play out what the rules decided, so a new skill cannot break the camera.
+  World classes only play out what the rules decided, so a new skill cannot break the camera. The same holds for
+  `dev.fragment.rpg.stage`. Classes that touch Hytale go under `dev.fragment.rpg.world`.
+- A timing changes in the Motion tab first, then in `actions.json`. `BarTest` is the tab's bar for a skill: a skill
+  whose cue list fails it is not built, however it looks.
 - `rules/rules_v0.py` is the reference model. If a port and the model disagree, the model is right until the design
   doc says otherwise. A mock or a doc that names a number takes it from the model, never from memory.
 - A rule or a number changes in this order: the design doc, `rules_v0.py`, `python3 rules/tools/export_data.py` (it
@@ -47,12 +52,15 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
 ## Build and check
 - JDK 25 and Maven. In the cloud workspace: `export JAVA_HOME=/opt/jdk25dl/jdk-25.0.5+8 PATH=$JAVA_HOME/bin:/opt/maven/bin:$PATH`
   (if the JDK is gone, Temurin 25 unpacks there; the system Java is 21 and cannot build this).
-- `mvn -q test`: 110 tests in about 16 s. They hold the Java rules to the model: 50 fight logs line for line
+- `mvn -q test`: 123 tests in about 19 s. They hold the Java rules to the model: 50 fight logs line for line
   (`rules/traces`), six tables character for character (`rules/results`), 1,200 runs one by one, and the formulas
-  against the rules tab. A failure there means the port and the model disagree; do not "fix" the fixture.
+  against the rules tab. A failure there means the port and the model disagree; do not "fix" the fixture. They also
+  hold every action's cue list to the Motion tab (`StagePlayerTest`, `BarTest`).
 - The simulator has the model's commands and prints the model's output:
   `mvn -q test-compile exec:java -Dexec.args="runs 1000"` (also `met`, `fights`, `tiers`, `tune`, `trace N`; party
   names and `KEY=value` or `BOSS.dmg=1.6` as in the model). 6,000 runs take about 3 s; the model needs 75 s.
+  Two more commands have no twin in the model: `cues N` prints a fight as the stage will play it, cue by cue, and
+  `pace n` adds up how long whole runs take to play.
 - The model's fixtures need Python 3.12 or later: its `sum()` carries the rounding error along, and the Java rules add
   up the same way (`Stats.sum`). With a plain sum a choice between two options equal to the last digit can go the
   other way: rare (one cell of the tier table changes), but every run after it in that stream then differs.

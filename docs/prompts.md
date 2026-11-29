@@ -42,32 +42,46 @@ round with floor(x + 0.5).
 
 ## P2
 
+Changed on Nov 29, later: the plain half of point 4 and its tests are built (`dev.fragment.rpg.stage`, build log), so
+the world side moved to `dev.fragment.rpg.world` and point 4 is now the mapping from cues to the engine.
+
 ```
 P2: one fight in the world, and the eight checks (milestone 1)
 
-Needs P1 merged and the game on the PC. The 16 creatures are Hytale's own models, the ones
-the Horde pack names (packs/HytalePvZ_Horde/PvZ/zombies.json in the modding repo). No new
-art in this step: it proves the routes the design doc's Motion tab depends on.
+Needs the game on the PC. The 16 creatures are Hytale's own models, the ones the Horde pack
+names (packs/HytalePvZ_Horde/PvZ/zombies.json in the modding repo). No new art in this step:
+it proves the routes the design doc's Motion tab depends on.
 
-1. The battle stage (dev.fragment.rpg.stage): a flat arena set up in front of the player,
-   as the forge sets up its bench. Seats in two rows a side, four blocks between the sides
-   (stage.json: seat offsets, camera spots). Units are NPCs that are never saved, held and
-   moved by the plugin: copy the lane engine's AbilityRunner (hold, move, play a clip on
-   the Action slot) and its Model key, not its lane logic.
+Built already, and not to be changed here: dev.fragment.rpg.rules (the fight, driven by
+advance(), sip() and act(Order)) and dev.fragment.rpg.stage (StagePlayer listens to the
+fight and writes a Segment of timed Cues for each stretch between two orders, from
+rpg/actions.json). Neither imports com.hypixel, and a test keeps it so. docs/tech-notes.md
+has both. `mvn -q test-compile exec:java -Dexec.args="cues 1"` prints a whole fight as cues.
+
+1. The battle stage's world side (dev.fragment.rpg.world): a flat arena set up in front of
+   the player, as the forge sets up its bench. Seats in two rows a side, four blocks between
+   the sides (stage.json: seat offsets, camera spots). Units are NPCs that are never saved,
+   held and moved by the plugin: copy the lane engine's AbilityRunner (hold, move, play a
+   clip on the Action slot) and its Model key, not its lane logic.
 2. One battle camera for the whole fight: copy the forge's ForgeCamera (set spot, glide
    speeds, cursor shown, mouse motion sent, the launch in front of the eyes) and its
-   ForgeHands. Shots as data: overview, push, follow, return, and the jolt as two updates
-   a tick apart.
+   ForgeHands. Shots as data: overview, push, pull, follow, return, and the jolt as two
+   updates a tick apart.
 3. Input: Hytale's hotbar holds one item per skill (slots 1 to 6) and Guard, Signature
    and Potion (7 to 9). Copy the lane engine's hotbar swap and PlayerGuard, so the
    player's own items come back, also after a crash. A left-click on a unit aims and
-   confirms, a right-click repeats the last order; read press and release as the forge
-   does.
-4. The fight is P1's Fight, untouched: the stage only plays what it decided. One
-   StagePlayer class turns each result (who acted, with what, on whom, damage, keyword)
-   into a list of timed cues (clip, move, particle, sound, camera, panel) read from
-   actions.json. Its first three entries are the Motion tab's timings for Strike, Charge
-   and Lava Wave. Cues use Hytale's own effects and sounds for now.
+   confirms, a right-click repeats the last order (Fight.lastOrder, if Fight.problem says
+   it is still allowed); read press and release as the forge does.
+4. Playing a Segment: a scheduler that runs its cues tick by tick (30 a second), and one
+   small class for each kind of cue that does it in the engine: CAMERA, CLIP, MOVE, EFFECT,
+   TINT, SOUND, NUMBER, HOLD, MARK, PLATE, PANEL (Cue's comment lists what each can say).
+   A cue names a role, never a file. clips.json maps a role (windup, attack, cast, release,
+   hurt, hurt-burn, guard, down, up, drink, dazed) to a clip for each creature and for the
+   heroes' weapon sets; docs/tech-notes.md has the clip names read from the game. Effects
+   and sounds use Hytale's own for now, by role and element, with the asset a cue names
+   taking their place when actions.json gives one. After advance() returns, take() the
+   segment, play it, and only then open the waiting member's input. A player with motion
+   reduced does not get the cues for which Cue.motion() is true.
 5. Panels: one custom HUD of flat-colour boxes, no textures yet: turn strip, corner panel,
    hero panel, skill bar and card, moved and filled in five steps as the fishing plugin's
    CatchCard is. Hytale's own HUD is hidden for the fight and put back after, also on quit.
@@ -86,10 +100,12 @@ art in this step: it proves the routes the design doc's Motion tab depends on.
    /rpg check 8  update seven plates, the bar and the strip every tick for 30 s and log
                  the tick times (run it with two players)
 7. A fight that can be won and lost: /rpg fight starts a mage and a bear against a wolf,
-   a skeleton archer and a trork warrior at level 3 from P1's data, with Strike, Fireball,
-   Frost Bolt, Guard and the potion. /rpg stop ends it and puts everything back.
-8. From the first day: the fishing plugin's tools/check runner, Quiet and Compat, and
-   JUnit for StagePlayer's cue lists (the three actions' timings). Never guess an API
+   a skeleton archer and a trork warrior at level 3 from the rules' data, with Strike,
+   Fireball, Frost Bolt, Guard and the potion. /rpg stop ends it and puts everything back.
+8. From the first day: the fishing plugin's tools/check runner, Quiet and Compat. The
+   rules' and the stage player's tests stay green (mvn -q test): they hold the Java rules
+   to the model and every action's cue list to the Motion tab's bar. Add JUnit for the
+   scheduler (a segment's cues fire on the right ticks, in order). Never guess an API
    name: javap on the server jar first, and note each verified name in docs/tech-notes.md
    with the version it was read from.
 

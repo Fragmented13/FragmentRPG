@@ -1,0 +1,215 @@
+package dev.fragment.rpg.stage;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import dev.fragment.rpg.rules.Json;
+import dev.fragment.rpg.rules.Rules;
+import dev.fragment.rpg.rules.Skill;
+import dev.fragment.rpg.rules.Unit;
+
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * How each action plays, from {@code rpg/actions.json}: templates of timings (the Motion tab's strike, charge and wave,
+ * and proposals for the other shapes), which template a skill of a given shape takes, and what single skills change.
+ * All times are milliseconds.
+ */
+public final class Actions {
+    public static final String FILE = "rpg/actions.json";
+
+    /** The timings of one use of one skill, after the skill's own changes, a Signature's shorter replay and the speed. */
+    public static final class Plan {
+        public final String template;
+        /** How it reaches its targets: dash, shot, ground, drop or none. */
+        public final String reach;
+        public final String element;
+        /** A Signature: its name is shown as a title and the camera pulls back. */
+        public final boolean title;
+        /** An enemy's shown move lights up; 0 for the party. */
+        public final int announce;
+        public final int windup, travel;
+        /** From the first hit to the end of the last hit's hold. */
+        public final int hits;
+        public final int recoil, linger, settle;
+        private final int[] hold, spread;
+        private final JsonObject effects, sounds;
+
+        private Plan(String template, JsonObject o, String reach, String element, int minWindup, double speed) {
+            this.template = template;
+            this.reach = reach;
+            this.element = element;
+            title = Json.flag(o, "title", false);
+            announce = scaled(Json.whole(o, "announce", 0), speed);
+            int w = Json.whole(o, "windup", 0);
+            windup = w >= minWindup ? Math.max(minWindup, scaled(w, speed)) : w;     // fast mode never hides what is coming
+            travel = Json.whole(o, "travel", 0);
+            hits = Json.whole(o, "hits", 0);
+            recoil = Json.whole(o, "recoil", 0);
+            linger = scaled(Json.whole(o, "linger", 0), speed);
+            settle = scaled(Json.whole(o, "settle", 0), speed);
+            hold = Json.has(o, "hold") ? Json.wholes(o.get("hold"), "hold") : new int[]{0, 0};
+            spread = Json.has(o, "spread") ? Json.wholes(o.get("spread"), "spread") : new int[]{0};
+            effects = Json.has(o, "effects") ? o.getAsJsonObject("effects") : null;
+            sounds = Json.has(o, "sounds") ? o.getAsJsonObject("sounds") : null;
+        }
+
+        public int length() {
+            return announce + windup + travel + hits + recoil + linger + settle;
+        }
+
+        /** When hit number i lands, counted from the first. Past the list's end a hit lands with the last one. */
+        public int spread(int i) {
+            return spread[Math.min(i, spread.length - 1)];
+        }
+
+        /** The hold of the first hit that lands, and of the last. The hits between them do not hold. */
+        public int holdFirst() {
+            return hold[0];
+        }
+
+        public int holdLast() {
+            return hold[hold.length - 1];
+        }
+
+        /** The asset this skill names for an effect role (gather, travel, land, stay), or null. */
+        public String effect(String role) {
+            return effects == null ? null : Json.str(effects, role, null);
+        }
+
+        public String sound(String role) {
+            return sounds == null ? null : Json.str(sounds, role, null);
+        }
+    }
+
+    /** A value shown in steps changes this many times, this far apart: what a panel moved by the server can do. */
+    public final int steps, stepMs;
+    public final int minWindup, turnLead, cameraReturn, sidestep, knockback;
+    public final double joltHit, joltCrit, joltKill;
+    private final JsonObject small, templates, shapes, skills;
+
+    private Actions(JsonObject o) {
+        steps = Json.whole(o, "steps", 5);
+        stepMs = Json.whole(o, "stepMs", 45);
+        minWindup = Json.whole(o, "minWindup", 300);
+        turnLead = Json.whole(o, "turnLead", 500);
+        cameraReturn = Json.whole(o, "cameraReturn", 400);
+        sidestep = Json.whole(o, "sidestep", 200);
+        knockback = Json.whole(o, "knockback", 300);
+        JsonObject jolt = Json.has(o, "jolt") ? o.getAsJsonObject("jolt") : new JsonObject();
+        joltHit = Json.num(jolt, "hit", 1.0);
+        joltCrit = Json.num(jolt, "crit", 1.5);
+        joltKill = Json.num(jolt, "kill", 2.0);
+        small = need(o, "small");
+        templates = need(o, "templates");
+        shapes = need(o, "shapes");
+        skills = Json.has(o, "skills") ? o.getAsJsonObject("skills") : new JsonObject();
+        for (Map.Entry<String, JsonElement> e : shapes.entrySet()) template(e.getValue().getAsString());
+        for (Map.Entry<String, JsonElement> e : skills.entrySet()) {
+            JsonObject s = e.getValue().getAsJsonObject();
+            if (Json.has(s, "template")) template(Json.str(s, "template", null));
+        }
+    }
+
+    private static JsonObject need(JsonObject o, String key) {
+        if (!Json.has(o, key) || !o.get(key).isJsonObject()) throw new IllegalArgumentException("actions.json has no \"" + key + "\"");
+        return o.getAsJsonObject(key);
+    }
+
+    private JsonObject template(String name) {
+        if (name == null || !Json.has(templates, name)) throw new IllegalArgumentException("actions.json has no template \"" + name + "\"");
+        return templates.getAsJsonObject(name);
+    }
+
+    public static Actions defaults() {
+        try (InputStream in = Actions.class.getClassLoader().getResourceAsStream(FILE)) {
+            if (in == null) throw new IllegalStateException(FILE + " is not in the jar");
+            return read(new InputStreamReader(in, StandardCharsets.UTF_8));
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("cannot read " + FILE, e);
+        }
+    }
+
+    public static Actions read(Reader r) {
+        JsonElement root = JsonParser.parseReader(r);
+        if (root == null || !root.isJsonObject()) throw new IllegalArgumentException("actions.json must be one object");
+        return new Actions(root.getAsJsonObject());
+    }
+
+    /** A short beat's length (round, turn, burn, stagger, sip, guard, fall, end), or the gap between shown moves (intent). */
+    public int small(String name, double speed) {
+        int ms = Json.whole(small, name, 0);
+        return name.equals("burn") || name.equals("fall") || name.equals("intent") ? ms : scaled(ms, speed);
+    }
+
+    /** The names of the skills that have an entry of their own. */
+    public java.util.Set<String> named() {
+        return skills.keySet();
+    }
+
+    /**
+     * The timings for this unit using this skill. Again: a Signature already played in this fight, which plays shorter.
+     * Speed 1, 1.5 or 2 shortens the announce, the wind-up, the linger and the settle, never the travel or the hits.
+     */
+    public Plan plan(Rules k, Unit actor, Skill s, boolean again, double speed) {
+        JsonObject entry = Json.has(skills, s.name) ? skills.getAsJsonObject(s.name) : null;
+        String name = entry != null && Json.has(entry, "template") ? Json.str(entry, "template", null) : shape(actor, s);
+        Map<String, JsonElement> merged = new LinkedHashMap<>();
+        for (Map.Entry<String, JsonElement> e : template(name).entrySet()) merged.put(e.getKey(), e.getValue());
+        boolean ownReach = false;
+        if (entry != null) {
+            for (Map.Entry<String, JsonElement> e : entry.entrySet()) {
+                if (e.getKey().equals("again") || e.getKey().equals("template")) continue;
+                merged.put(e.getKey(), e.getValue());
+                ownReach |= e.getKey().equals("reach");
+            }
+            if (again && Json.has(entry, "again")) {
+                for (Map.Entry<String, JsonElement> e : entry.getAsJsonObject("again").entrySet()) merged.put(e.getKey(), e.getValue());
+            }
+        }
+        JsonObject o = new JsonObject();
+        for (Map.Entry<String, JsonElement> e : merged.entrySet()) o.add(e.getKey(), e.getValue());
+        String reach = Json.str(o, "reach", "none");
+        boolean bolt = s.magic || s.strike && k.STRIKE_MAGIC * actor.magic > actor.power;       // a caster's Strike is a bolt
+        if (reach.equals("auto")) reach = bolt ? "shot" : "dash";
+        else if (reach.equals("dash") && !ownReach && s.magic) reach = "shot";
+        String element = Json.str(o, "element", null);
+        if (element == null) {
+            element = s.kw == null ? (bolt ? "arcane" : "plain") : switch (s.kw) {
+                case BURN -> "fire";
+                case CHILL -> "ice";
+                case STAGGER -> "earth";
+                case BUFFET -> "wind";
+            };
+        }
+        return new Plan(name, o, reach, element, minWindup, speed);
+    }
+
+    private String shape(Unit actor, Skill s) {
+        boolean party = actor.side == Unit.PARTY;
+        String key;
+        if (party && s.strike) {
+            key = "party.strike";
+        } else {
+            String side = party ? "party" : "enemy";
+            key = switch (s.target) {
+                case ONE -> party ? side + ".one." + (s.magic ? "magic" : "power") : side + ".one";
+                case ALL -> party ? side + ".all." + (s.magic ? "magic" : "power") : side + ".all";
+                case ALLY -> side + ".ally";
+                case ALLIES -> side + ".allies";
+                case SELF -> party ? side + ".self" : side + ".allies";
+            };
+        }
+        if (!Json.has(shapes, key)) throw new IllegalArgumentException("actions.json has no shape \"" + key + "\"");
+        return Json.str(shapes, key, null);
+    }
+
+    private static int scaled(int ms, double speed) {
+        return speed <= 1.0 ? ms : (int) Math.round(ms / speed);
+    }
+}

@@ -124,6 +124,72 @@ The model's module-level numbers that are not in K were given names in `rules.js
 BOSS_AT, ACT_LEVELS, LEVEL_EVERY, NORMAL_COUNT, ESCORTS, REVIVE_HP, HURT_BELOW, EVENT_AFTER). The switches only the
 older presets read (RHYTHM, SMART, FOCUS, POTION_QUICK and their numbers) are left out, as P1 says.
 
+## The stage player (2026-11-29)
+
+No Hytale in this part either. `dev.fragment.rpg.stage` turns what a fight reports into what the stage plays: for
+every action a list of timed cues. It decides nothing about the fight, and a test checks that attaching it changes
+no outcome.
+
+### How the world side will use it
+
+```java
+StagePlayer stage = new StagePlayer(k, Actions.defaults(), options);    // options: speed 1, 1.5 or 2; reduced motion
+Fight f = new Fight(k, party, foes, rng, supplies, stage);              // the stage player is the fight's listener
+stage.watch(f.party, f.foes);
+Unit u = f.advance();
+Segment seg = stage.take();     // play seg.cues from 0 to seg.length ms; then open u's input, or end if u is null
+```
+
+- A `Segment` is everything between two moments at which the fight waits for a player: the enemy turns in between,
+  each unit's turn opening, Burn ticks, and at its end the ring and the skill bar of the member who must choose.
+- A `Cue` has a time in milliseconds, a kind, a role (`what`), up to two units, a length, a value or a from-to pair, a
+  label, and the asset `actions.json` names for it, if any. It names roles, never files. `Cue`'s own comment lists
+  every role.
+- A `Beat` names a stretch of a segment (an action, a turn's opening, a Burn tick). The next turn opens 0.5 s before
+  an action ends, inside its settle, which is how the Motion tab's hand-off has "your ring appears" in it.
+- The stage player keeps its own picture of what is on screen, so a bar always moves from the number last shown. A test
+  holds that picture to the rules' state at every point where a player is asked to choose.
+- One fight plays once for everyone in it. Speed is one setting for the fight. Reduced motion can differ by player:
+  `Cue.motion()` is true for the two cues such a player does not get (the tint and the jolt).
+
+| Kind | It says | The route the Motion tab names |
+|---|---|---|
+| CAMERA | overview, push, pull, follow, return, jolt | The forge's server camera: a spot and glide speeds; a jolt is two updates a tick apart |
+| CLIP | windup, attack, cast, release, hurt, hurt-burn, guard, drink, dazed, down, up | A clip on the Action slot, by name (the lane engine); for heroes an item-animation set |
+| MOVE | dash, home, knockback, sidestep | The plugin moves the held unit tick by tick (check 3) |
+| EFFECT | gather, travel, land, shield, stay-unit, stay-ground | Our own particle systems; ground ones with soft particles off |
+| TINT | the element | An entity effect with a tint (check 5) |
+| SOUND | the beat it belongs to, and a pitch step on a run of hits | A sound event, pitched each time |
+| NUMBER | damage, crit, burn, heal, miss, steady | Hytale's damage number in the element's colour |
+| HOLD | hit | Drawn into the clips; the plugin waits the same time |
+| MARK | ring, target, clear | Ground particles or a flat prop |
+| PLATE | show, hide, hp, drain, shield, intent, intent-fire, keyword-on, keyword-again, keyword-off | Not settled: check 4 |
+| PANEL | skillbar-up, skillbar-away, skill-name, title, strip, corner, mana, signature, potions, result | HUD boxes moved in five steps 45 ms apart |
+
+### What is the Motion tab's, and what is a proposal
+
+`src/main/resources/rpg/actions.json` holds the timings. From the tab, to the millisecond: an enemy's single-target
+move (the tab's Charge, template `charge`), Lava Wave (`wave`), and every length the tab gives (Strike 1.4 s, the
+mage's kit, the Signature's 5.5 s and then 3 s). `StagePlayerTest` types those two beat tables out as cue lists.
+
+Proposals of mine, inside the tab's lengths, for Angel to see in the game before they count:
+- the beats inside a Strike (0.30 wind-up, 0.12 travel, 0.08 hold, 0.30 recoil, 0.60 settle);
+- the templates for the other shapes: `bolt`, `melee`, `cleave`, `sweep`, `ward`, `self`, `rite`, and the Signatures;
+- an attack lingers only if a keyword landed, so a Fireball that does not Burn is 0.26 s shorter;
+- the first and the last hit that land hold, and a hold ends before the next hit lands;
+- fast mode never cuts a wind-up under 0.3 s (the tab says both "halves the wind-up" and "at least 0.3 s");
+- hits past the third of a wave land with the back row (0.34 s after the first).
+
+### Tools
+
+- `mvn -q test-compile exec:java -Dexec.args="cues 1"` prints the model's boss fight (seed 1) as the stage will play
+  it: every segment, its beats, each cue at its time.
+- `... -Dexec.args="pace 1000"` plays whole runs with the stage player listening and adds up the time on screen. With
+  rules v0.3 and these timings (1,000 runs each): a party action plays in 2.0 s (1.8 s with allies), an enemy's in
+  2.5 s; a normal fight plays in about a minute, a boss in a little over two; a full run is 32 to 36 minutes of fights
+  on screen. The model's 135 to 143 minutes also count 31.5 minutes of camps and events and about 70 of choosing,
+  which is 7.6 to 7.8 s for each party action.
+
 ## Not verified yet
 
 - No Hytale API name has been checked with `javap` for this plugin. The names in the design docs come from the

@@ -87,10 +87,18 @@ class DataTest {
         assertThrows(IllegalArgumentException.class, () -> RulesData.defaults().skill("Nope"));
     }
 
-    /** CLAUDE.md: nothing under dev.fragment.rpg.rules imports com.hypixel, so the rules run with no game around them. */
+    /**
+     * CLAUDE.md: nothing under dev.fragment.rpg.rules imports com.hypixel, so the rules run with no game around them. The
+     * same holds for the stage player's package, and the rules do not know the stage.
+     */
     @Test
-    void theRulesImportNothingOfTheGame() throws IOException {
-        Path dir = dev.fragment.rpg.sim.Fixtures.root().resolve(Path.of("src", "main", "java", "dev", "fragment", "rpg", "rules"));
+    void theRulesAndTheStagePlayerImportNothingOfTheGame() throws IOException {
+        assertTrue(plain("rules", "java.", "com.google.gson.", "dev.fragment.rpg.rules.") >= 17);
+        assertTrue(plain("stage", "java.", "com.google.gson.", "dev.fragment.rpg.rules.", "dev.fragment.rpg.stage.") >= 5);
+    }
+
+    private static int plain(String pkg, String... allowed) throws IOException {
+        Path dir = dev.fragment.rpg.sim.Fixtures.root().resolve(Path.of("src", "main", "java", "dev", "fragment", "rpg", pkg));
         int files = 0;
         try (Stream<Path> walk = Files.walk(dir)) {
             for (Path p : (Iterable<Path>) walk.filter(f -> f.toString().endsWith(".java"))::iterator) {
@@ -99,14 +107,14 @@ class DataTest {
                     String code = line.trim();
                     if (code.startsWith("*") || code.startsWith("/*") || code.startsWith("//")) continue;       // a comment may name the rule
                     assertTrue(!code.contains("com.hypixel"), p.getFileName() + " names com.hypixel: " + code);
-                    if (line.startsWith("import ")) {
-                        String what = line.substring(7).replace("static ", "");
-                        assertTrue(what.startsWith("java.") || what.startsWith("com.google.gson.") || what.startsWith("dev.fragment.rpg.rules."),
-                                p.getFileName() + " imports " + what);
-                    }
+                    if (!line.startsWith("import ")) continue;
+                    String what = line.substring(7).replace("static ", "");
+                    boolean ok = false;
+                    for (String a : allowed) ok |= what.startsWith(a);
+                    assertTrue(ok, p.getFileName() + " imports " + what);
                 }
             }
         }
-        assertTrue(files >= 15, "found only " + files + " source files under " + dir);
+        return files;
     }
 }
