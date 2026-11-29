@@ -391,7 +391,7 @@ Nine milestones, each one playable, with the new work kept to a few pieces a ste
 
 | # | Milestone | You can play | Reuses | New |
 | --- | --- | --- | --- | --- |
-| 0 | Rules on paper | A simulator plays thousands of fights and whole runs. Done as a reference model, in the Rules v0 tab. The Java port is next | The check and simulator setup | Turn engine, intent rules |
+| 0 | Rules on paper | A simulator plays thousands of fights and whole runs. Done as a reference model, in the Rules v0 tab. The Java rules are built and play the same fights, draw for draw (Nov 29) | The check and simulator setup | Turn engine, intent rules |
 | 1 | One fight | Your hero and an ally against three creatures, in the world | Units on command, the `Model` key, camera and clicks, hotbar skills, HUD panels | Battle stage, the clip map for those creatures |
 | 1b | The same fight, finished | A mage and a bear against three creatures, with Strike, Fireball, Frost Bolt, Lava Wave and Guard, each with its clips, effects, sounds, camera and panels in motion. You play it before anything wider is built | The forge's camera, particles and panels, the fishing plugin's ground marks, the asset generators | The eight checks of the Motion tab, the first effect and sound assets, unit plates |
 | 2 | An act | Nine stages with a mini-boss and a boss, rewards, elites, and a run that saves after every stage | Ladder and unlocks, the budget, affixes, saves | Encounter tables, the dungeon space, run save |

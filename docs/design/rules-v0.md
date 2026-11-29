@@ -250,7 +250,16 @@ The other classes' skills, the three allies (Bear, Wolf, Owl) and the eight enem
 
 ## For the Java build
 
-The reference model is `rules_v0.py`: 949 lines of plain Python with no game in it. I sent the v0.3 file in our chat on Nov 29. Add the word v0, v01 or v02 to any command to play an earlier version. Where this tab is silent, the file decides.
+**The Java rules are built** (Nov 29). They are in the FragmentRPG repository under `dev.fragment.rpg.rules`, with no Hytale in them, and they play the model's fights draw for draw. 110 tests hold them to it.
+
+| What the model saved | The Java rules give |
+| --- | --- |
+| 50 logs of the first boss fight, 5,157 lines | The same, line for line |
+| Six tables: runs with and without a healer, fights as met, fights from full health, two tier tables. About 29,000 runs and 20,000 single fights | The same, character for character |
+| Its first 300 runs for each of the four parties | The same one by one: stages cleared, where it lost, potions bought, minutes to the last digit |
+| Full runs cleared with two fails, 1,000 runs | 66.0%, 66.9%, 30.8% and 61.1%, as in the table above |
+
+The reference model is `rules_v0.py`: 949 lines of plain Python with no game in it. It is in the FragmentRPG repository, at rules/rules_v0.py. Add the word v0, v01 or v02 to any command to play an earlier version. Where this tab is silent, the file decides.
 
 | Command | What it prints |
 | --- | --- |
@@ -264,7 +273,18 @@ The reference model is `rules_v0.py`: 949 lines of plain Python with no game in 
 
 **The cross-check is exact.** Every random draw comes from SplitMix64, and a draw is the top 53 bits as a number from 0 up to 1. A port that makes the same draws in the same order plays the same fight, so the test is: same seed, same log, line for line.
 
-**Prompt for Opus**
+**Two more things had to match.** The model adds lists up with Python's `sum()`, which carries its rounding error along since Python 3.12, and the simulated player compares such sums. With a plain sum one cell of the tier table comes out as 73.4% in place of 72.4%: one choice between two options that are equal to the last digit goes the other way, and every run after it differs. Python also prints a half to the even digit, where Java prints it up. The Java rules do both as the model does. Run the model on Python 3.12 or later.
+
+**The simulator has a Java twin** with the same commands and the same output: `mvn -q test-compile exec:java -Dexec.args="runs 1000"`. It plays 6,000 runs in about 3 seconds, where the model needs 75.
+
+**Found while porting**, and left as the model has them:
+
+- A Burn's damage is kept after the Burn has run out. A later, weaker Burn on the same target in the same fight would tick at the earlier number. No test party has two units that Burn, so it has not happened. To settle before one does.
+- A creature has one flag for its once-a-fight move. Two such moves on one creature would share it.
+- A potion can be drunk at full health. The interface should not offer it.
+- The numbers the model kept in its code now have names in the Java rules' data file, so they change without a new build: the run's shape, the enemies in a fight, the Revival's 30% and the 70% under which an enemy heals.
+
+**The prompt, as given. Done on Nov 29**
 
 ```
 P1: the turn rules (milestone 0)

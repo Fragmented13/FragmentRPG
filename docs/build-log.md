@@ -79,7 +79,6 @@ Angel: "Go ahead, and work on whatever you think is best", with no PC for a few 
 - P2, one fight in the world with the eight checks. It needs the game on the PC.
 - For Angel, unchanged: the Presentation row (milestone 1b), Repeat on the right mouse button, the run's size, and
   what gear and picks allies get.
-- `docs/design/rules-v0.md` is the copy of Nov 29 morning; the doc's "For the Java build" section was updated after it.
 
 ## 2026-11-29, later still: the stage player, P2's game-free half (Fable 5.2)
 
@@ -100,6 +99,10 @@ next: the class that turns each action into timed cues.
   adds up how long whole runs take to play.
 - `docs/prompts.md`: P2 rewritten for what now exists. Its world side goes to `dev.fragment.rpg.world`; point 4 is
   the scheduler and one small class per kind of cue.
+- The design doc says all of this now: the Rules v0 tab's "For the Java build" (what matches, what the port found),
+  and the Motion tab (the bar as a test, a Strike's beats, the stage player with its numbers and its proposals, the
+  steps into the game, the new P2). The copies in `docs/design` were taken again: the main tab at rev 322, Rules v0
+  at rev 44, Motion at rev 28.
 
 **The Motion tab's bar as tests** (`BarTest`): 168 whole fights (four parties, seven stages, six seeds) are played
 with the stage player listening, and every action's cue list must have: a wind-up of at least 0.3 s with its effect,

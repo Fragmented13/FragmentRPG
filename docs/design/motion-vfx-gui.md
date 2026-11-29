@@ -11,7 +11,7 @@ The interface is the furthest along. Animation and effects were the thinnest par
 | Part | In place | Missing |
 | --- | --- | --- |
 | Interface | Six boards on the canvas: five stills and one turn in motion. Rules for panels, for colour and for what may cover what | Camp, level-up and events in motion. Unit plates tried in the game |
-| Animation | One turn timed beat by beat, with the camera's moves and a formation that keeps the lanes clear | The clip list checked against each creature's own clips. Hero clips |
+| Animation | One turn timed beat by beat, with the camera's moves and a formation that keeps the lanes clear. The timings are a data file now, and tests hold every action to the bar | The clip list checked against each creature's own clips. Hero clips |
 | Effects | The recipe, the building blocks your plugins already use, the four keywords and the mage's kit on paper | Every effect as a built asset. The other classes |
 | Sound | Named beat by beat in the tables below | The sounds themselves |
 
@@ -37,6 +37,10 @@ A strike, a skill or an enemy move counts as built when it has all six.
 | Signature | Up to 5.5 s the first time in a fight, 3 s after | Hold the left mouse button to cut it short |
 
 Fast mode halves the wind-up and the settle. It never shortens the hit.
+
+**The bar is a test now.** The stage player (under Build order) writes each action's list of timed cues, and 168 simulated fights check every list against the six points: a wind-up of at least 0.3 s with its effect; each hit with its tint, jolt, sound, effect and bar drop in the same instant, then a knock-back or a fall; a keyword on the unit and on the ground; a length inside the table above; the plates of the uninvolved hidden and returned; and with motion reduced no jolt and no tint, with the same holds. A skill whose timings break the bar fails before anyone has to look at it.
+
+Two readings I made where this section says two things. Fast mode halves a wind-up, but never under 0.3 s. The hold goes to the first and the last hit that land, and it ends before the next hit.
 
 ## One turn, timed
 
@@ -69,6 +73,16 @@ The board plays this on a loop. Times are seconds from the start of each action.
 | Hits | 0.60 | 0.40 | Boar at 0.60, Lobber at 0.81, Wolf at 0.93. Each is tinted and knocked back and shows its number. Its bar drops and drains | A thump for each, a note higher each time | Holds of 0.08 s on the first hit and 0.06 s on the last |
 | Linger | 1.00 | 0.60 | The wave sinks, the ground stays scorched, flames stay on all three | Crackle | An effect of our own on each unit, with the look of Hytale's Burn and none of its damage. Ground particles |
 | Settle | 1.60 | 1.10 | Camera back, plates return, Signature fills from 60 to 80% in steps, the strip moves one place | A tick for the Signature | Panels moved in steps |
+
+**A Strike, 1.4 s.** Proposed: the bar gives only its length.
+
+| Beat | From | Lasts | On screen |
+| --- | --- | --- | --- |
+| Wind-up | 0.00 | 0.30 | A fighter draws back, or a spark grows on the staff. The camera pushes in |
+| Travel | 0.30 | 0.12 | A fighter steps in. A caster's bolt flies |
+| Hold on the hit | 0.42 | 0.08 | Tint, number, jolt and sound together |
+| Recoil | 0.50 | 0.30 | The target is knocked back and returns, its bar drains, a fighter steps home |
+| Settle | 0.80 | 0.60 | Camera back, plates return, mana and Signature count up, the strip moves. The next unit's ring comes at 0.90 |
 
 **Next unit.** An ally's turn opens with its last order: Maul on Armored Boar again? A right-click repeats it.
 
@@ -243,14 +257,34 @@ Milestone 1 of the main tab splits in two. Nothing after it starts until you hav
 - The assets for 1b (effects, sounds, the wave's model, panel sprites) come from the generators you already have, fishlab's and the forge's, copied into the new repository.
 - The prompt for 1b is written once the checks are in, because they decide how plates and dashes are built.
 
-**Getting into the game.** Five steps, in this order. Nothing here is built yet.
+**The stage player** is built (Nov 29), since it needs no game. It listens to a fight and writes, for each stretch between two orders, every camera move, clip, move, effect, tint, sound, number, hold, ground mark, plate change and panel change at its millisecond. The timings are a data file: the two tables under "One turn, timed" to the millisecond, every length this tab gives, and proposals for the rest. It names roles such as wind-up, land and hurt, never Hytale's files, so it runs and is tested without the game. P2's world side maps each cue to the engine.
+
+| By its cue lists, 1,000 runs for each party | Four heroes | One hero, three allies |
+| --- | --- | --- |
+| A party action plays in | 2.0 s | 1.8 s |
+| An enemy action plays in | 2.5 s | 2.5 s |
+| A normal fight, a mini-boss, a boss | 64 s, 96 s, 132 s | 57 s, 82 s, 126 s |
+| A full run, fights on screen | 36 minutes | 32 minutes |
+| What the rules test's run length leaves for choosing | 7.6 s a party action | 7.8 s |
+
+The rules test's 135 to 143 minutes for a full run are 32 to 36 minutes of fights on screen, 31.5 of camps and events, 4.6 of level-ups and about 70 of choosing. A run's length hangs mostly on how fast people choose, which only play can tell.
+
+Proposals in it, for you to judge in the game and not on paper:
+
+- The beats inside a Strike (the table under "One turn, timed").
+- Timings for the shapes this tab does not time: a single-target skill, a melee area skill, an enemy's area move, a heal or shield, a self skill, and the three other Signatures.
+- An attack lingers only if its keyword landed. A Fireball that does not Burn is 0.26 s shorter.
+- With four or five enemies, the wave's later hits land with the back row.
+- In co-op a fight plays once for everyone, so its speed is one setting. Whose is open. Reduced motion can differ by player.
+
+**Getting into the game.** Five steps, in this order. Steps 1 to 3 are done, and so is the half of step 4 that needs no game.
 
 | Step | Who | What |
 | --- | --- | --- |
-| 1 | You | Create the new private repository and tell me its name. I attach it to this session |
-| 2 | Opus | P1 from the Rules v0 tab: the turn rules in Java. It needs no game |
-| 3 | You | In the Claude desktop app on your PC, open this chat and add the folder `AppData\Roaming\Hytale`. I could not ask for it from here |
-| 4 | Opus, then you | P2 below: one plain fight in the world, with the eight checks as commands. You run them in the game |
+| 1 | You | Done: the repository is FragmentRPG, and it is attached |
+| 2 | Opus | Done on Nov 29, by me and not by Opus: the turn rules in Java, equal to the model (Rules v0 tab) |
+| 3 | You | In the Claude desktop app on your PC, open this chat and add the folder `AppData\Roaming\Hytale`. Done on Nov 29 |
+| 4 | Opus, then you | P2 below: one plain fight in the world, with the eight checks as commands. You run them in the game. Its plain half, the stage player above, is built |
 | 5 | Me, then Opus | The results go into this tab, the prompt for 1b is written from them, and the first effect assets are made |
 
 **Prompt for Opus**
@@ -258,29 +292,40 @@ Milestone 1 of the main tab splits in two. Nothing after it starts until you hav
 ```
 P2: one fight in the world, and the eight checks (milestone 1)
 
-Needs P1 merged and the game on the PC. The 16 creatures are Hytale's own models, the ones
-the Horde pack names (packs/HytalePvZ_Horde/PvZ/zombies.json in the modding repo). No new
-art in this step: it proves the routes the design doc's Motion tab depends on.
+Needs the game on the PC. The 16 creatures are Hytale's own models, the ones the Horde pack
+names (packs/HytalePvZ_Horde/PvZ/zombies.json in the modding repo). No new art in this step:
+it proves the routes the design doc's Motion tab depends on.
 
-1. The battle stage (dev.fragment.rpg.stage): a flat arena set up in front of the player,
-   as the forge sets up its bench. Seats in two rows a side, four blocks between the sides
-   (stage.json: seat offsets, camera spots). Units are NPCs that are never saved, held and
-   moved by the plugin: copy the lane engine's AbilityRunner (hold, move, play a clip on
-   the Action slot) and its Model key, not its lane logic.
+Built already, and not to be changed here: dev.fragment.rpg.rules (the fight, driven by
+advance(), sip() and act(Order)) and dev.fragment.rpg.stage (StagePlayer listens to the
+fight and writes a Segment of timed Cues for each stretch between two orders, from
+rpg/actions.json). Neither imports com.hypixel, and a test keeps it so. docs/tech-notes.md
+has both. `mvn -q test-compile exec:java -Dexec.args="cues 1"` prints a whole fight as cues.
+
+1. The battle stage's world side (dev.fragment.rpg.world): a flat arena set up in front of
+   the player, as the forge sets up its bench. Seats in two rows a side, four blocks between
+   the sides (stage.json: seat offsets, camera spots). Units are NPCs that are never saved,
+   held and moved by the plugin: copy the lane engine's AbilityRunner (hold, move, play a
+   clip on the Action slot) and its Model key, not its lane logic.
 2. One battle camera for the whole fight: copy the forge's ForgeCamera (set spot, glide
    speeds, cursor shown, mouse motion sent, the launch in front of the eyes) and its
-   ForgeHands. Shots as data: overview, push, follow, return, and the jolt as two updates
-   a tick apart.
+   ForgeHands. Shots as data: overview, push, pull, follow, return, and the jolt as two
+   updates a tick apart.
 3. Input: Hytale's hotbar holds one item per skill (slots 1 to 6) and Guard, Signature
    and Potion (7 to 9). Copy the lane engine's hotbar swap and PlayerGuard, so the
    player's own items come back, also after a crash. A left-click on a unit aims and
-   confirms, a right-click repeats the last order; read press and release as the forge
-   does.
-4. The fight is P1's Fight, untouched: the stage only plays what it decided. One
-   StagePlayer class turns each result (who acted, with what, on whom, damage, keyword)
-   into a list of timed cues (clip, move, particle, sound, camera, panel) read from
-   actions.json. Its first three entries are the Motion tab's timings for Strike, Charge
-   and Lava Wave. Cues use Hytale's own effects and sounds for now.
+   confirms, a right-click repeats the last order (Fight.lastOrder, if Fight.problem says
+   it is still allowed); read press and release as the forge does.
+4. Playing a Segment: a scheduler that runs its cues tick by tick (30 a second), and one
+   small class for each kind of cue that does it in the engine: CAMERA, CLIP, MOVE, EFFECT,
+   TINT, SOUND, NUMBER, HOLD, MARK, PLATE, PANEL (Cue's comment lists what each can say).
+   A cue names a role, never a file. clips.json maps a role (windup, attack, cast, release,
+   hurt, hurt-burn, guard, down, up, drink, dazed) to a clip for each creature and for the
+   heroes' weapon sets; docs/tech-notes.md has the clip names read from the game. Effects
+   and sounds use Hytale's own for now, by role and element, with the asset a cue names
+   taking their place when actions.json gives one. After advance() returns, take() the
+   segment, play it, and only then open the waiting member's input. A player with motion
+   reduced does not get the cues for which Cue.motion() is true.
 5. Panels: one custom HUD of flat-colour boxes, no textures yet: turn strip, corner panel,
    hero panel, skill bar and card, moved and filled in five steps as the fishing plugin's
    CatchCard is. Hytale's own HUD is hidden for the fight and put back after, also on quit.
@@ -299,10 +344,12 @@ art in this step: it proves the routes the design doc's Motion tab depends on.
    /rpg check 8  update seven plates, the bar and the strip every tick for 30 s and log
                  the tick times (run it with two players)
 7. A fight that can be won and lost: /rpg fight starts a mage and a bear against a wolf,
-   a skeleton archer and a trork warrior at level 3 from P1's data, with Strike, Fireball,
-   Frost Bolt, Guard and the potion. /rpg stop ends it and puts everything back.
-8. From the first day: the fishing plugin's tools/check runner, Quiet and Compat, and
-   JUnit for StagePlayer's cue lists (the three actions' timings). Never guess an API
+   a skeleton archer and a trork warrior at level 3 from the rules' data, with Strike,
+   Fireball, Frost Bolt, Guard and the potion. /rpg stop ends it and puts everything back.
+8. From the first day: the fishing plugin's tools/check runner, Quiet and Compat. The
+   rules' and the stage player's tests stay green (mvn -q test): they hold the Java rules
+   to the model and every action's cue list to the Motion tab's bar. Add JUnit for the
+   scheduler (a segment's cues fire on the right ticks, in order). Never guess an API
    name: javap on the server jar first, and note each verified name in docs/tech-notes.md
    with the version it was read from.
 
