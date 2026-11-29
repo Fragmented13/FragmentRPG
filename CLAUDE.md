@@ -1,8 +1,9 @@
 # FragmentRPG: notes for Claude
 
 A turn-based dungeon RPG played inside Hytale with Hytale's own creatures: a server plugin (Java 25, Maven) that will
-carry its own asset pack. The owner is Angel ("Aos" in game). No code exists yet. The design is far enough to start,
-and the first code step is the rules port (`docs/prompts.md`, P1).
+carry its own asset pack. The owner is Angel ("Aos" in game). The turn rules are built (milestone 0, Nov 29): plain
+Java under `dev.fragment.rpg.rules`, equal to the model on every saved log and table. Nothing of the world side exists
+yet; the next code step is P2 (`docs/prompts.md`).
 
 - Design doc (three tabs): https://claude.ai/artifact/HT4z6yHfVeFph3org1xaAr
 - Mockups canvas: https://claude.ai/artifact/LTePTHeQssoDujg7nDznRP
@@ -16,6 +17,7 @@ and the first code step is the rules port (`docs/prompts.md`, P1).
 | The game: pillars, Angel's decisions, a run, combat, units, progression, camp, reuse map, engine limits, build order | `docs/design/main.md` |
 | The turn rules, their numbers, what the simulator found | `docs/design/rules-v0.md`, then `rules/rules_v0.py` |
 | How a turn looks and moves: the bar for a skill, timings, camera, clips, effects, interface, the eight in-game checks | `docs/design/motion-vfx-gui.md` |
+| The rules in Java: what each class is for, how the world side drives a fight, what keeps the port exact | `docs/tech-notes.md`, "The rules in Java"; then the package's own comments |
 | The next code steps | `docs/prompts.md` |
 | Engine facts read from the game's files or the server jar | `docs/tech-notes.md` |
 
@@ -27,6 +29,10 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   World classes only play out what the rules decided, so a new skill cannot break the camera.
 - `rules/rules_v0.py` is the reference model. If a port and the model disagree, the model is right until the design
   doc says otherwise. A mock or a doc that names a number takes it from the model, never from memory.
+- A rule or a number changes in this order: the design doc, `rules_v0.py`, `python3 rules/tools/export_data.py` (it
+  writes `src/main/resources/rpg/*.json`), the Java rules if the change is more than a number, then the fixtures made
+  again (`rules/results/README.md` has each command) and `mvn -q test`. The Java data files are never edited by hand.
+- The simulated player (`src/test/.../sim/SimPlayer.java`) is a test helper. Game code never calls it.
 - Never guess a Hytale API name. Check it with `javap` on the server jar and note it in `docs/tech-notes.md` with the
   version it was read from.
 - Never commit Hytale's own files (anything out of Assets.zip, the server jar), downloaded reference pictures, jars or
@@ -37,6 +43,21 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
 - Ask Angel before installing a build into his game unless he said to go ahead. Every staged build gets a new file name.
 - Log every session in `docs/build-log.md`: what changed, the numbers, what is open.
 - Angel's calls are the "Decisions so far" table in `docs/design/main.md`. A row marked Proposed is not decided.
+
+## Build and check
+- JDK 25 and Maven. In the cloud workspace: `export JAVA_HOME=/opt/jdk25dl/jdk-25.0.5+8 PATH=$JAVA_HOME/bin:/opt/maven/bin:$PATH`
+  (if the JDK is gone, Temurin 25 unpacks there; the system Java is 21 and cannot build this).
+- `mvn -q test`: 110 tests in about 16 s. They hold the Java rules to the model: 50 fight logs line for line
+  (`rules/traces`), six tables character for character (`rules/results`), 1,200 runs one by one, and the formulas
+  against the rules tab. A failure there means the port and the model disagree; do not "fix" the fixture.
+- The simulator has the model's commands and prints the model's output:
+  `mvn -q test-compile exec:java -Dexec.args="runs 1000"` (also `met`, `fights`, `tiers`, `tune`, `trace N`; party
+  names and `KEY=value` or `BOSS.dmg=1.6` as in the model). 6,000 runs take about 3 s; the model needs 75 s.
+- The model's fixtures need Python 3.12 or later: its `sum()` carries the rounding error along, and the Java rules add
+  up the same way (`Stats.sum`). With a plain sum a choice between two options equal to the last digit can go the
+  other way: rare (one cell of the tier table changes), but every run after it in that stream then differs.
+- `mvn -q -DskipTests package` builds `target/FragmentRPG-<version>.jar`. It is not a Hytale plugin yet (no manifest,
+  no world classes): do not stage or install it.
 
 ## Angel's PC, when it is linked
 - Hytale is at `C:\Users\angel\AppData\Roaming\Hytale`, which `device_bash` sees as `~/mnt/Hytale`.
@@ -56,3 +77,4 @@ board from its template, and `design/mockups/preview/` plays a board outside the
 
 ## The working split so far
 As on the fishing project: Fable designs and polishes, Opus implements. Prompts for Opus are in `docs/prompts.md`.
+P1 was written by Fable on Nov 29, at Angel's word, because it needed no game.

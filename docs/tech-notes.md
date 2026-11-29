@@ -81,10 +81,53 @@ No set was found under the names Ghoul or Aberrant.
 | Default, the empty hand | Guard SwingLeft SwingRight SwingUpLeft |
 | Block | Build HeavyThrow SwingDown SwingLeft SwingRight |
 
+## The rules in Java (2026-11-29)
+
+No Hytale in this part. `dev.fragment.rpg.rules` is the model `rules/rules_v0.py` (v0.3) in plain Java.
+
+### What the world side calls
+
+```java
+Rules k = Rules.defaults();                 // rpg/rules.json; a pack's own file changes single numbers: k.read(reader)
+RulesData data = RulesData.defaults();      // or RulesData.source().skills(r).creatures(r).build() with packs laid over
+Fight f = new Fight(k, party, foes, new Rng(seed), supplies, listener);
+for (Unit u = f.advance(); u != null; u = f.advance()) {    // null: the fight is over, f.result says how
+    // u must act. f.sip() is its quick potion. f.problem(order) is null if the order is allowed
+    f.act(Order.skill(skill, target));      // or Order.guard()
+}
+```
+
+- `advance()` plays the enemies' turns, upkeep and Stagger on its own and returns at each party member's action. The
+  listener (`FightLog`) is called during it, at the moment of each event. A stage that plays things later copies what
+  it needs during the call (health left, the shown move).
+- `Unit.hero(k, data.hero("Mage"), level)`, `Unit.ally(...)`, `Unit.enemy(k, def, level, k.NORMAL, act, heroes)`.
+  An enemy's shown moves are `unit.intents`, the next one first.
+- `Stats.expect`, `hitChance`, `baseDamage`, `kwChance` are plain functions for the number a skill's card shows.
+- `Run` strings the fights together: `next(listener)` gives the stage's fight (after a level-up if one is due),
+  `done(fight, player)` does the camp or the event, the checkpoint, or the way back after a loss.
+- One fight belongs to one thread. `Rules` has public fields that anyone can change: copy it (`copy()`) before
+  changing a number for one run, as a difficulty tier does.
+
+### What keeps the port equal to the model
+
+| Trap | Python | Java | What the port does |
+|---|---|---|---|
+| Adding a list of numbers | `sum()` carries the rounding error (3.12 and later) | a loop adds plainly | `Stats.sum`, Neumaier's sum, checked against Python on 200,000 random lists |
+| Printing a half | to the even digit: 2.25 prints 2.2 | up: 2.3 | `Fmt.f` rounds the exact value half-even (test helper) |
+| `int(x + 0.5)` | cuts toward 0 | `(int)` does too | `Stats.round` is floor(x + 0.5); the same for every value the rules round, which are never negative |
+| `max()` and `min()` with a key | the first of equals | n/a | loops that only replace on strictly better, in the model's order |
+| Sorting the round | stable, key (speed, side, slot) | stable | the same key; the slot makes every key different |
+| Order of the draws | hit, spread, crit, keyword; a slip's two draws first | n/a | the same calls in the same order; `a * (b + c * draw)` evaluates left to right in both |
+| A product's order | left to right | left to right | every product written in the model's order, since (a * b) * c is not a * (b * c) in the last digit |
+
+The model's module-level numbers that are not in K were given names in `rules.json` (ACTS, ACT_STAGES, MINI_AT,
+BOSS_AT, ACT_LEVELS, LEVEL_EVERY, NORMAL_COUNT, ESCORTS, REVIVE_HP, HURT_BELOW, EVENT_AFTER). The switches only the
+older presets read (RHYTHM, SMART, FOCUS, POTION_QUICK and their numbers) are left out, as P1 says.
+
 ## Not verified yet
 
-- No API name has been checked with `javap` for this plugin. The names in the design docs come from the other
-  repositories' notes.
+- No Hytale API name has been checked with `javap` for this plugin. The names in the design docs come from the
+  other repositories' notes. (The rules need none.)
 - Playing any clip above by name on a held creature or on a player. That is the in-game half of checks 1 and 6 in the
   Motion tab.
 - Which set each of the 16 creatures plays its attacks from, for the ones with no set under their own name.

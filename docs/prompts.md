@@ -1,9 +1,13 @@
 # Prompts for the code steps
 
-Copied from the design doc on 2026-11-29. Run them in order. P1 needs no game. P2 needs P1 merged and the game on the PC.
-The fixtures P1 asks for are already here: `rules/traces/trace_001.txt` to `trace_050.txt`, written by `python3 rules_v0.py trace N`.
+Copied from the design doc on 2026-11-29. Run them in order. P1 is done (build log, Nov 29 later). P2 needs the game on
+the PC.
 
-## P1
+## P1 (done)
+
+As built, for whoever writes P2: the fight is `dev.fragment.rpg.rules.Fight`, driven by `advance()`, `sip()` and
+`act(Order)`, and it tells a `FightLog` everything in order (`docs/tech-notes.md`, "The rules in Java"). P2's StagePlayer
+is a `FightLog`. The simulated player and the simulator are under `src/test`. The prompt, as it was given:
 
 ```
 P1: the turn rules (milestone 0)
