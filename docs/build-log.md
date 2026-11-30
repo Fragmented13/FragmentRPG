@@ -266,7 +266,8 @@ a lot better". The log is `Saves/RPGTEST/logs/2026-11-29_20-14-39_server.log`; h
   and `BarTest` follow the tab (the Charge, Lava Wave's tints, the Warrior's Strike). The rules tests are untouched.
 - Check 1 lists the creatures' sets once a server run; a check's facing is logged between -180 and 180 degrees.
 - 128 tests; a validation boot (exit 124, no FAIL) and a full boot on a copy of RPGTEST (exit 0). Staged as
-  `UserData/FragmentDev/FragmentRPG-0.1.2-a.jar` (sha256 `95374fa3...e2448806`); not installed yet.
+  `UserData/FragmentDev/FragmentRPG-0.1.2-a.jar` (sha256 `95374fa3...e2448806`). Installed at Angel's word (20:52 his
+  time) as `UserData/Mods/FragmentRPG-0.1.2.jar`, the world closed; 0.1.1 moved to `UserData/FragmentDev/old_versions/`.
 
 **Open**
 - A fight with 0.1.2: the slower dashes, an enemy's real death, the bear lying down if it falls.
