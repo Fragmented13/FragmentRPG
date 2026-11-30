@@ -23,7 +23,7 @@ import java.util.concurrent.TimeUnit;
  * staged by the stage player (dev.fragment.rpg.stage), and the Motion tab's eight engine checks. /rpg fight, /rpg check.
  */
 public final class RpgPlugin extends JavaPlugin {
-    public static final String VERSION = "0.1.0";
+    public static final String VERSION = "0.1.1";
     /** About 30 a second, the server's own tick rate. */
     static final long TICK_MS = 33;
 

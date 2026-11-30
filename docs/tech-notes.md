@@ -213,11 +213,14 @@ against it on the first try.
 | Sounds | `SoundEvent.getAssetMap().getIndex(id)`, `SoundUtil.playSoundEvent2dToPlayer(PlayerRef, index, SoundCategory.SFX, volume, pitch)` |
 | A nameplate | `store.ensureAndGetComponent(ref, Nameplate.getComponentType()).setText(...)` |
 | The HUD | `CustomUIHud(PlayerRef, key)` with `build(UICommandBuilder)`, `update(false, cmd)`; `cmd.append(path)`, `set("#Id.Text", s)`, `set("#Id.Visible", b)`, `setObject("#Id.Anchor", Anchor)` with `Anchor.setLeft/Top/Bottom/Width/Height(Value.of(int))`; `HudManager.addCustomHud`, `removeCustomHud`, `getVisibleHudComponents`, `hideHudComponents`, `setVisibleHudComponents`; `HudComponent` has Hotbar, Health, Mana, Stamina, Reticle, Compass, StatusIcons, UtilitySlotSelector, AmmoIndicator, Oxygen and more |
-| The hotbar | the component `InventoryComponent.Hotbar` (0.7.7 has no `Player.getInventory()`): `getInventory()` (an `ItemContainer`), `getActiveSlot()`, `setActiveSlot(byte, ref, acc)`; `SetActiveSlot(-1, slot)` tells the client |
+| The hotbar | the component `InventoryComponent.Hotbar`: `getInventory()` (an `ItemContainer`), `getActiveSlot()`, `setActiveSlot(byte, ref, acc)`; `SetActiveSlot(-1, slot)` tells the client. Also `Player` inherits `LivingEntity.getInventory()` (an `Inventory`, `getActiveHotbarSlot()`), which the lane engine reads; an earlier note here said 0.7.7 had no `Player.getInventory()`, wrongly (`javap` lists only a class's own methods). A number key reaches the server as `ChangeActiveSlotInteraction`, which sets the Hotbar component; `SetActiveSlot` from the client for the hotbar disconnects ("hotbarChangeWithoutInteraction") |
 | The camera | `SetServerCamera(ClientCameraView.Custom, true, ServerCameraSettings)`, as the forge's camera; `false, null` gives Hytale's back |
 | Clicks | `PlayerMouseButtonEvent`: `getMouseButton()` (type, state), `getTargetEntityRef()`, `getScreenPoint()` (a `Vector2fc`), `getClientUseTime()`, `setCancelled` |
 | Commands | `AbstractCommandCollection` with `addSubCommand`; `AbstractPlayerCommand(name, description)`, `requireNoPermission()`, `addUsageVariant(new AbstractPlayerCommand(description))` with `withRequiredArg(name, description, ArgTypes.STRING)` for positional words |
 | Later, on the world's thread | `World.execute(Runnable)`, `World.scheduleAfter(Runnable, long, TimeUnit)` (gone in 0.8's pre-releases: `Compat`) |
+| A held unit's legs (0.1.1) | `MovementStatesComponent.getComponentType()`, `getMovementStates()`, `setMovementStates(MovementStates)`; `MovementStates` has public booleans (`idle`, `horizontalIdle`, `onGround`, `walking`, `running`, `falling` and more). See "What the first play session showed" |
+| Clips the player sees on himself (0.1.1) | `AnimationUtils.playAnimation(ref, slot, itemAnimationsId or null, animationId, true, acc)` and `stopAnimation(ref, slot, true, acc)`: every shorter form passes false for its "send to self", which leaves the entity's own client out |
+| Damage numbers (0.1.1) | `new Damage(new Damage.EntitySource(playerRef), cause, amount)`: `DamageSystems.EntityUIEvents` queues a `CombatTextUpdate` only for the source's viewer, and only when the source is an entity that is a player; its colour is `DamageCause.resolveDamageTextColor()` |
 | Ground | `WorldUtil.getPackedMaterialAndFluidAtPosition(chunkStore, x, y, z)`, `MathUtil.unpackLeft(...) == BlockMaterial.Solid.ordinal()` |
 
 The game's own names the data files use were checked against the 0.7.7 `Assets.zip` list: all 32 particle systems,
@@ -245,9 +248,29 @@ on only if `getDefaultModsEnabled()` is true, which is the config's `DefaultMods
 that entry), while a boot from the server jar, as above, is not singleplayer and turns every unnamed mod on: it cannot
 show that a world will skip the mod. On Nov 29 RPGTEST named none at first; Angel ticked FragmentRPG in its settings.
 
+### What the first play session showed (2026-11-29, 0.1.0)
+
+Angel ran every check and one fight (won in 5 rounds, 91 s) in RPGTEST; the log is
+`Saves/RPGTEST/logs/2026-11-29_19-26-43_server.log`. What it showed, and what 0.1.1 does about it:
+
+| Check | What happened | Why (read in the 0.7.7 jar) | 0.1.1 |
+|---|---|---|---|
+| Idle creatures | Held creatures ran on the spot, all the time | An NPC's movement state is worked out each tick by `npc.systems.MovementStatesSystem`, a `SteppableTickingSystem`, which skips Frozen NPCs (and all NPCs when `WorldConfig.isAllNPCFrozen()`) unless they have a `StepComponent`. A held unit keeps the state it had when frozen. `MotionControllerBase.updateMovementState` calls a unit idle only when its steering translation is zero, and fast (running) from the distance it moved since the last tick | `Battle.pose`: stand (idle, on the ground) when held, run while slid. `MovementStatesSystems.TickingSystem`, which sends a changed state to the viewers, does include Frozen units |
+| 1, 6 | Clips: creatures' played; the hero's (Staff:CastSummon) did not show on Angel's own character | The short forms of `AnimationUtils.playAnimation` leave the player's own client out | The long forms, with true |
+| 2 | Wolves floated in the air; no word yet on how each death looked | Check creatures stood at the player's height, not on the ground under them | `Arena.grounded` for check creatures |
+| 3 | Moves read as jumps ("flashed forward 5 blocks"); the physics knock-back threw the wolf 71 to 148 blocks in a second (14 meant) and the return was a teleport by design | `TransformComponent.setPosition` and `teleportPosition` both only set the position: the client decides how to draw a move. A dash is 160 ms in the Motion tab (about 4.6 blocks in 5 ticks). `KnockbackComponent` with duration 0 and timer 0 on a let-go NPC keeps pushing | Check 3 shows one run at 5, 10 and 15 ticks side by side, running and turning as a fight does; no physics knock-back anywhere (the fight never used it). The fight's dash time is the Motion tab's to change |
+| 4 | Nameplates followed the units; the projected HUD boxes sat well off them; a click on a unit flashed it red for an instant | The server knows neither the client's field of view nor its window size. The event is cancelled, so no damage is dealt; the flash is the client's own guess | Plates stay nameplates (as the fight already does) |
+| 5 | Damage numbers did not show | Hytale shows a number only to the player who dealt the damage, and the build gave hits no source | Every hit's source is the player; tints tried at 4, 8 and 16 ticks |
+| 7 | Not one slot change was logged though keys were pressed (Angel felt the slot's lag spikes now and then) | Not found: the interaction sets the same Hotbar component the check read | Check 7 logs the slot through `Player.getInventory()` (as the lane engine reads it) and through the component; the fight reads the former |
+| 8 | Ticks 33 ms apart on average, 66 ms at worst; the plugin's own work 0.07 to 0.16 ms a tick | | |
+| Steps | After /rpg stop, check 5's later hits struck a wolf that was gone: eight "Failed to run task" errors | Its steps were on the world's scheduler, which outlives the check | Every check step runs from the check's own clock (`Run.after`) |
+
+The startup's "Reallocate" SEVERE lines are the game's own: they appear in sessions without the plugin.
+
 ## Not verified yet
 
-- What the client does with any of it: nothing of the world side has run with a player in the game yet.
-- Playing any clip above by name on a held creature or on a player. That is the in-game half of checks 1 and 6 in the
-  Motion tab.
+- That `Battle.pose` makes held units stand idle and run while they slide (0.1.1, untried in the game).
+- That clips played with "send to self" show on the player's own character, and that hits with the player as their
+  source show their numbers (0.1.1, untried).
+- How the client draws a move made a tick at a time, at any speed: check 3 in 0.1.1 shows three.
 - Which set each of the 16 creatures plays its attacks from, for the ones with no set under their own name.

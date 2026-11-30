@@ -3,6 +3,7 @@ package dev.fragment.rpg.world;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.protocol.packets.inventory.SetActiveSlot;
+import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.inventory.InventoryComponent;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
@@ -35,6 +36,26 @@ final class Hotbars {
 
     static InventoryComponent.Hotbar hotbar(Store<EntityStore> store, Ref<EntityStore> ref) {
         return ref == null || !ref.isValid() ? null : store.getComponent(ref, InventoryComponent.Hotbar.getComponentType());
+    }
+
+    /**
+     * The hotbar slot the player has selected (0 to 8), or -1. Read through the player's Inventory, as the lane engine
+     * reads its seed picker in the same game (Player inherits LivingEntity.getInventory() in 0.7.7); the Hotbar
+     * component is the fallback. In the first play session the component's slot never changed in check 7 while the
+     * keys were pressed; check 7 now logs both, to learn which one moves.
+     */
+    static int activeSlot(Store<EntityStore> store, Ref<EntityStore> ref) {
+        if (ref == null || !ref.isValid()) return -1;
+        Player p = store.getComponent(ref, Player.getComponentType());
+        if (p != null && p.getInventory() != null) return p.getInventory().getActiveHotbarSlot();
+        InventoryComponent.Hotbar hb = hotbar(store, ref);
+        return hb == null ? -1 : hb.getActiveSlot();
+    }
+
+    /** The slot as the Hotbar component has it, or -1 (check 7 compares the two). */
+    static int componentSlot(Store<EntityStore> store, Ref<EntityStore> ref) {
+        InventoryComponent.Hotbar hb = hotbar(store, ref);
+        return hb == null ? -1 : hb.getActiveSlot();
     }
 
     /**

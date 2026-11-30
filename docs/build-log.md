@@ -188,3 +188,48 @@ in what they decide)
 - The client parses the HUD's markup; the server cannot. If joining or starting a fight fails, the markup is the first
   suspect (`UiMarkupTest` holds every rule known so far).
 - The hero's numbers show on the party panel, not over the character: the player never takes real damage.
+
+## 2026-11-29, night: the first play session, and 0.1.1 (Opus 5.5)
+
+Angel said to install 0.1.0 (19:23 his time). He had already ticked FragmentRPG in RPGTEST's mod list himself: a world
+the game opens loads only the mods ticked there, while the boot from the server jar turns every mod on (tech notes).
+The jar went into `UserData/Mods/FragmentRPG-0.1.0.jar` (sha256 `7e093689...8b3c37`), and he ran every check, most of
+them several times, and `/rpg fight` once: won in 5 rounds, 10 segments, 91 s. The mod logged no error of its own,
+apart from eight from check 5's hits after a stop (below).
+
+**What he saw** (his words in quotes; the log and three screenshots for the rest)
+- "Everything worked a bit, but it needs a lot of improvement."
+- Held creatures "are always running when idle".
+- Check 3: "running in place", and a move "flashed forward or backwards like 5 blocks"; the third (physics knock-back)
+  "flashed backwards like 30 blocks" (the log: 71, 148 and 84 blocks in a second, for 14 meant).
+- Check 4: a click on a unit "only flashed red for like a half frame, nothing else happens". The screenshot: nameplates
+  over every unit; the projected HUD boxes in a row well above and beside them.
+- Check 6: "I don't see anything".
+- Check 7: "lag spikes every once in a while, not bad though". The log has not one slot change.
+- Check 8: the panels and the plates updated (screenshot); ticks 33.0 ms apart on average, 66 at worst; the plugin's
+  work 0.07 to 0.16 ms a tick.
+- Check 2's screenshot: the three wolves floating a block up, legs out.
+
+**Why, and 0.1.1** (the tech notes have the classes each was read from)
+- Idle running: Hytale skips Frozen NPCs when it works out movement states, so a held unit keeps the state it was
+  frozen with. `Battle.pose` now sets it: standing when held, running while slid. A dash turns to its target; the walk
+  home turns to the seat, then back to the enemy.
+- The hero's clips: AnimationUtils' short forms leave the player's own client out. The long forms are used, with "send
+  to self".
+- Damage numbers: shown only to the player who dealt the damage. Every hit now has the player as its source.
+- Check creatures stand on the ground under them; every check step runs from the check's own clock, so /rpg stop drops
+  it (the eight errors); each check's instructions and questions also go to chat (the first build only logged them).
+- Check 3 shows one run at 5, 10 and 15 ticks side by side; no physics knock-back. Check 5 tries tints of 4, 8 and 16
+  ticks. Check 6 plays each of the hero's clips in turn. Check 7 logs the slot through `Player.getInventory()` (the lane
+  engine's way, which works in the same game) and through the Hotbar component; the fight's input reads the former.
+- 128 tests; a validation boot (exit 124, no FAIL) and a full boot on a copy of RPGTEST (exit 0, no error). Staged as
+  `UserData/FragmentDev/FragmentRPG-0.1.1-a.jar` (sha256 `4d73359c...32144e1`); not installed yet.
+
+**Open**
+- The dash: 160 ms in the Motion tab is about 4.6 blocks in 5 ticks, which reads as a blink. Angel picks a speed from
+  check 3; the Motion tab changes first, then `actions.json`, `BarTest` and the stage fixtures.
+- Plates: nameplates follow the units; HUD boxes cannot, since the server knows neither the client's field of view nor
+  its window. A proposal to settle in the Motion tab (its "plate method" check).
+- Still to hear: how each death in check 2 looked, which clips played in check 1, the tints' and numbers' colours in
+  check 5, and how the fight looked as a whole.
+- The eight checks' lines go into the Motion tab's table once 0.1.1 has run.

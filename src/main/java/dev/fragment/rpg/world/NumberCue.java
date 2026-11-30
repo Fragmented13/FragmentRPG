@@ -1,15 +1,21 @@
 package dev.fragment.rpg.world;
 
+import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageSystems;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.fragment.rpg.stage.Cue;
 
 /**
  * NUMBER cues. On an NPC a hit's number is Hytale's own damage number, in the colour of the element's damage cause: the
  * NPC takes the damage for real, and its health is set far too high for the fight's numbers to matter (Battle.hold). The
  * player's character never takes real damage, so its numbers show on its row of the party panel.
+ *
+ * Hytale shows a damage number only to the player who caused the damage (0.7.7: DamageSystems.EntityUIEvents queues the
+ * number for the source's viewer, and only when the source is an entity that is a player). So every hit is dealt with
+ * the player as its source, whoever struck in the fight; with no source, as in the first build, nobody saw a number.
  */
 final class NumberCue {
     private NumberCue() { }
@@ -41,11 +47,16 @@ final class NumberCue {
         try {
             DamageCause cause = DamageCause.getAssetMap().getAsset(b.look.cause(element));
             if (cause == null) cause = DamageCause.PHYSICAL;
-            DamageSystems.executeDamage(u.ref, b.store(), new Damage(Damage.NULL_SOURCE, cause, amount));
+            DamageSystems.executeDamage(u.ref, b.store(), new Damage(source(b.player.getReference()), cause, amount));
         } catch (RuntimeException e) {
             Quiet.once("a damage number", e);
         }
         if (c.what.equals("crit")) EffectCue.particle(b, b.look.effect("crit", null), EffectCue.chest(u), 0f);
+    }
+
+    /** The damage's source: the player, so that he sees the number; no source if he is gone. */
+    static Damage.Source source(Ref<EntityStore> player) {
+        return player != null && player.isValid() ? new Damage.EntitySource(player) : Damage.NULL_SOURCE;
     }
 
     /** A number on a party member's row, gone again a moment later. */

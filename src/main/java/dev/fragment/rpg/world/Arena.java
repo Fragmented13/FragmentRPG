@@ -28,6 +28,8 @@ final class Arena {
     final List<Vector3d> partySeats = new ArrayList<>(), enemySeats = new ArrayList<>();
     /** Why the spot was refused; null if it is fine. */
     final String problem;
+    private final ChunkStore chunks;
+    private final double slack;
 
     private Arena(Vector3d feet, double yaw, Look look, World world) {
         fx = -Math.sin(yaw);
@@ -39,9 +41,9 @@ final class Arena {
         JsonArray party = look.stage.getAsJsonArray("partySeats"), enemies = look.stage.getAsJsonArray("enemySeats");
         double[] you = Look.pair(party.get(0));
         middle = new Vector3d(feet.x - fx * you[0] - rx * you[1], feet.y, feet.z - fz * you[0] - rz * you[1]);
-        double slack = look.num("groundSlack", 1.6);
+        slack = look.num("groundSlack", 1.6);
         String why = null;
-        ChunkStore chunks = world.getChunkStore();
+        chunks = world.getChunkStore();
         for (int i = 0; i < party.size(); i++) {
             Vector3d s = i == 0 ? new Vector3d(feet) : seat(Look.pair(party.get(i)));
             if (i > 0) why = why != null ? why : ground(chunks, s, feet.y, slack, "a party seat");
@@ -70,6 +72,13 @@ final class Arena {
 
     Vector3d at(JsonObject fru) {
         return at(fru.get("f").getAsDouble(), fru.get("r").getAsDouble(), fru.get("u").getAsDouble());
+    }
+
+    /** The point on the solid ground under it (or just above, within the slack); as it was if there is none. */
+    Vector3d grounded(Vector3d p) {
+        Vector3d s = new Vector3d(p);
+        ground(chunks, s, p.y, slack, "a point");
+        return s;
     }
 
     /** Puts the seat on the solid ground under it; the reason it cannot stand there, or null. */

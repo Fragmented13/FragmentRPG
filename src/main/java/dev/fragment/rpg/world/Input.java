@@ -2,7 +2,6 @@ package dev.fragment.rpg.world;
 
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
-import com.hypixel.hytale.server.core.inventory.InventoryComponent;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.fragment.rpg.rules.Order;
@@ -23,11 +22,8 @@ final class Input {
 
     /** Every tick while choosing: the hotbar slot, and the card for it when it changes. */
     static void poll(Battle b, Store<EntityStore> store) {
-        Ref<EntityStore> me = b.player.getReference();
-        InventoryComponent.Hotbar hb = Hotbars.hotbar(store, me);
-        if (hb == null) return;
-        int s = hb.getActiveSlot();
-        if (s == b.slot) return;
+        int s = Hotbars.activeSlot(store, b.player.getReference());
+        if (s < 0 || s == b.slot) return;
         b.slot = s;
         Unit w = b.fight.waiting();
         BattleUnit m = b.of(w);
@@ -118,8 +114,7 @@ final class Input {
             Order last = b.fight.lastOrder(w);
             problem = last == null ? "Nothing to repeat yet." : b.order(last);
         } else {
-            InventoryComponent.Hotbar hb = Hotbars.hotbar(store, b.player.getReference());
-            int s = hb == null ? 0 : hb.getActiveSlot();
+            int s = Math.max(0, Hotbars.activeSlot(store, b.player.getReference()));
             BattleUnit clicked = b.at(target);
             if (s == POTION) {
                 problem = b.sip();

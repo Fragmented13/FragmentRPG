@@ -1,7 +1,7 @@
 {
   "Group": "Fragment",
   "Name": "RPG",
-  "Version": "0.1.0",
+  "Version": "0.1.1",
   "Description": "A turn-based dungeon RPG with Hytale's own creatures. Milestone 1: /rpg fight plays one fight in the world (a mage and a bear against a wolf, a skeleton archer and a trork warrior), and /rpg check 1 to 8 try the engine routes the design depends on.",
   "Authors": [
     {

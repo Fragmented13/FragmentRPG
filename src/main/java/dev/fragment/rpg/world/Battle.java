@@ -6,10 +6,12 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.RemoveReason;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.math.vector.Rotation3f;
+import com.hypixel.hytale.protocol.MovementStates;
 import com.hypixel.hytale.protocol.packets.interface_.HudComponent;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.entity.Frozen;
 import com.hypixel.hytale.server.core.entity.entities.Player;
+import com.hypixel.hytale.server.core.entity.movement.MovementStatesComponent;
 import com.hypixel.hytale.server.core.entity.entities.player.hud.HudManager;
 import com.hypixel.hytale.server.core.entity.nameplate.Nameplate;
 import com.hypixel.hytale.server.core.inventory.InventoryComponent;
@@ -344,6 +346,7 @@ final class Battle {
      */
     static void hold(Store<EntityStore> store, Ref<EntityStore> ref) {
         store.putComponent(ref, Frozen.getComponentType(), Frozen.get());
+        pose(store, ref, false);
         store.putComponent(ref, ProjectilePassthrough.getComponentType(), ProjectilePassthrough.INSTANCE);
         store.putComponent(ref, EntityStore.REGISTRY.getNonSerializedComponentType(), NonSerialized.get());
         EntityStatMap stats = store.getComponent(ref, EntityStatMap.getComponentType());
@@ -356,13 +359,43 @@ final class Battle {
         stats.maximizeStatValue(idx);
     }
 
+    /**
+     * What a held unit's legs do: stand (idle, on the ground) or run while it is slid somewhere. Hytale works out an
+     * NPC's movement state from its AI every tick, but its system skips Frozen NPCs (0.7.7: MovementStatesSystem is a
+     * SteppableTickingSystem), so a held unit keeps the state it had when it was frozen: a wolf that meant to chase the
+     * player ran on the spot for ever in the first play session. So the state is set here, and nothing overwrites it;
+     * the system that sends a changed state to the viewers does include Frozen units (MovementStatesSystems.TickingSystem).
+     */
+    static void pose(Store<EntityStore> store, Ref<EntityStore> ref, boolean running) {
+        if (ref == null || !ref.isValid()) return;
+        MovementStatesComponent m = store.getComponent(ref, MovementStatesComponent.getComponentType());
+        if (m == null) return;
+        MovementStates s = new MovementStates();
+        s.onGround = true;
+        s.idle = !running;
+        s.horizontalIdle = !running;
+        s.running = running;
+        m.setMovementStates(s);
+    }
+
     static void face(Store<EntityStore> store, BattleUnit u) {
         if (!u.live() || u.player) return;
-        Rotation3f r = new Rotation3f(0f, u.yaw, 0f);
-        TransformComponent tc = store.getComponent(u.ref, TransformComponent.getComponentType());
+        turn(store, u.ref, u.yaw);
+    }
+
+    /** Turns an NPC, body and head, to a yaw. */
+    static void turn(Store<EntityStore> store, Ref<EntityStore> ref, float yaw) {
+        if (ref == null || !ref.isValid()) return;
+        Rotation3f r = new Rotation3f(0f, yaw, 0f);
+        TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
         if (tc != null) tc.setRotation(r);
-        HeadRotation head = store.getComponent(u.ref, HeadRotation.getComponentType());
+        HeadRotation head = store.getComponent(ref, HeadRotation.getComponentType());
         if (head != null) head.setRotation(r);
+    }
+
+    /** The yaw that faces from one point toward another (forward is -sin yaw, -cos yaw). */
+    static float yawToward(Vector3d from, Vector3d to) {
+        return (float) Math.atan2(-(to.x - from.x), -(to.z - from.z));
     }
 
     // ================================================================================= playing

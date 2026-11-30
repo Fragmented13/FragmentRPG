@@ -4,8 +4,9 @@ A turn-based dungeon RPG played inside Hytale with Hytale's own creatures: a ser
 carry its own asset pack. The owner is Angel ("Aos" in game). Built (Nov 29): the turn rules (`dev.fragment.rpg.rules`,
 equal to the model on every saved log and table), the stage player (`dev.fragment.rpg.stage`, a fight as timed cues by
 the Motion tab's timings), both with no Hytale in them, and P2's world side (`dev.fragment.rpg.world`: `/rpg fight`,
-`/rpg check 1-8`). The plugin boots cleanly on the real 0.7.7 server; nothing of it has yet run with a player in the
-game. Next: Angel runs the eight checks and a fight (P2's play session), then P3.
+`/rpg check 1-8`). Angel ran the eight checks and a fight on Nov 29 (build log): it played through, and 0.1.1 fixes what
+they showed (creatures running on the spot, no damage numbers, the hero's clips unseen by the player). Next: the checks
+again with 0.1.1, Angel's pick of the dash speed (check 3), then P3.
 
 - Design doc (three tabs): https://claude.ai/artifact/HT4z6yHfVeFph3org1xaAr
 - Mockups canvas: https://claude.ai/artifact/LTePTHeQssoDujg7nDznRP

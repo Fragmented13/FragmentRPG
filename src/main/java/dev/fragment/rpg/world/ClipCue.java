@@ -41,12 +41,17 @@ final class ClipCue {
         }
     }
 
-    /** Plays a clip on an entity's Action slot from its start. False if the clip's set is not loaded. */
+    /**
+     * Plays a clip on an entity's Action slot from its start. False if the clip's set is not loaded. Every short form of
+     * AnimationUtils.playAnimation leaves the entity's own client out (0.7.7: they pass false for "send to self"), so a
+     * clip played on the player reached everyone but the player himself (check 6 in the first play session). The long
+     * forms are used, with true; for an NPC it changes nothing.
+     */
     static boolean play(Store<EntityStore> store, Ref<EntityStore> ref, Look.Clip clip) {
         try {
-            AnimationUtils.stopAnimation(ref, AnimationSlot.Action, store);
+            AnimationUtils.stopAnimation(ref, AnimationSlot.Action, true, store);
             if (clip.set() == null) {
-                AnimationUtils.playAnimation(ref, AnimationSlot.Action, clip.name(), store);
+                AnimationUtils.playAnimation(ref, AnimationSlot.Action, null, clip.name(), true, store);
                 return true;
             }
             ItemPlayerAnimations set = set(clip.set());
@@ -54,7 +59,7 @@ final class ClipCue {
                 Quiet.note("no item-animation set named " + clip.set());
                 return false;
             }
-            AnimationUtils.playAnimation(ref, AnimationSlot.Action, set, clip.name(), store);
+            AnimationUtils.playAnimation(ref, AnimationSlot.Action, set.getId(), clip.name(), true, store);
             return true;
         } catch (RuntimeException e) {
             Quiet.once("clip " + clip, e);
