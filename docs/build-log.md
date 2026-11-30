@@ -392,3 +392,27 @@ and sheets in `UserData/FragmentDev/p3study` (31 MB in all).
 - P3.0 to build (prompt written; fault 1's guard and the arrow, fault 2 confirmed twice).
 - To try by hand: whether the first number key after the chat closes takes.
 
+## 2026-11-29, 23:00 his time: Angel picks look A, and its second pass (Fable 5.2)
+
+Angel on the proofs laid over his game: "Think A is better still could use some work but it works".
+
+**What was done**
+- The main tab's Decisions has a new row, Interface look: A, Hewn, Decided (rev 329; its opening line now counts 28
+  calls and two proposals; the copy follows). The P3 tab's open choices say so (rev 5).
+- A second pass on A, sent to him on the same two frames: each skill's icon is a 24 by 24 pixel picture
+  (`hud3.sprite`: sword, fireball, ice shard, shield, flame, flask, roar, claws, axe, arrow, lock) in a dark iron cell
+  lit by its element; a pixel head for each kind of creature (wolf, bear, hooded skull, trork, mage) in the turn order
+  and on the plates; gold brackets on the frames' corners, rivets and a keystone on the big panels; the cost on a tag
+  under its cell; a waiting Signature keeps its colour, darker; nothing under 12 px.
+- `design/render/kit3.py` cuts the look into the game's textures (110 pieces, `kit.json`); tried into `/tmp`, not yet
+  in `assets/`.
+- `docs/prompts.md`: P3.1 (the lens, seats by footprint, a server-side measure of who covers whom with
+  `/rpg stage` to tune by, an attacker beside its target) and P3.2 (the kit in the game, piece by piece at 1080p,
+  both ways of placing enemy plates behind a switch). P3.2's bar for text is now 12 px at least, 14 for names and
+  health: the 18 px first written was stricter than the mock Angel picked.
+
+**Open**
+- What in A still needs work, in Angel's words.
+- P3.0, P3.1 and P3.2 are written and wait to be built (by the split, Opus; or Fable at his word).
+- The 16 px marks on the skill card's lines are not in the kit; the other 28 moves have no icon yet.
+

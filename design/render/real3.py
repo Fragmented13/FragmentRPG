@@ -46,7 +46,7 @@ CAST_SPOTS = [(1022, 394, 1086, 442), (985, 536, 1008, 566)]          # the game
 UNITS = ["bear", "mage", "wolf", "trork", "archer"]
 KINDS = {"mage": "mage", "bear": "bear", "wolf": "wolf", "trork": "trork", "archer": "skull"}
 ORDER = [("wolf", 1), ("archer", 1), ("mage", 0), ("trork", 1), ("bear", 0)]
-FOES = {"wolf": ("Wolf", 43, 43, "claw", "mage"), "trork": ("Trork Warrior", 62, 62, "strike", "bear"),
+FOES = {"wolf": ("Wolf", 43, 43, "claw", "mage"), "trork": ("Trork Warrior", 62, 62, "axe", "bear"),
         "archer": ("Skeleton Archer", 48, 48, "arrow", "mage")}
 NAMES = {"native": "D  Hytale's own style", "hewn": "A  iron and gold", "forged": "B  forged", "carved": "C  carved"}
 PARTY_TURN = [("mage", "Mage", "Hero", 37, 54, 23, 64, 0.05), ("bear", "Bear", "Ally", 93, 102, 6, 24, None)]

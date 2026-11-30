@@ -126,8 +126,8 @@ step with a mock and the assets; the code is built from the step's prompt here.
 | Step | In short | Prompt |
 |---|---|---|
 | P3.0 | Six faults (0.1.3) | Below |
-| P3.1 | Stage and lens | After the stage mock |
-| P3.2 | Interface kit | After Angel picks a look |
+| P3.1 | Stage and lens (0.1.4) | Below |
+| P3.2 | Interface kit, look A (0.1.5) | Below |
 | P3.3 | Hit feel | After P3.1 |
 | P3.4 | The party's moves | After P3.3 |
 | P3.5 | The enemies' moves | After P3.4 |
@@ -164,5 +164,111 @@ Hytale name: javap first, and note what you read in docs/tech-notes.md.
 
 Then: a validation boot and a full boot on a copy of RPGTEST, the jar staged under a new name. Ask Angel before
 installing. Log the session in docs/build-log.md with what each fault's cause turned out to be.
+```
+
+### P3.1: the stage and the lens (0.1.4)
+
+```
+Read docs/design/p3-plan.md (the gap's first row, "Measured", rule 6, P3.1's "done when") and docs/tech-notes.md
+("Engine levers for P3", "A third fight"). design/render/stage3.py is the mock: seats in two arcs, 6.5 blocks between
+the fronts, a camera across the lane. No rule changes, and no timing changes: a timing changes in the Motion tab
+first. Never guess a Hytale name: javap, and note it.
+
+1. The lens. BattleCamera sets ServerCameraSettings.baseFov (a Float; untried) from a new stage.json camera.fov.
+   First value 58: the client's own 96 with the middle half of the picture kept, which is the proof Angel picked his
+   look on. Find out what the number means before trusting it: /rpg check 10 stands two markers 4 blocks apart,
+   10 blocks from the camera, at 96, 58 and 44 in turn, and logs where the server expects each on a 1920 by 1080
+   screen for a vertical and for a horizontal reading; a screenshot says which is true. Note the answer.
+2. Seats by footprint. Each creature in clips.json gets "long" and "tall" in blocks, read from its model's box in
+   the game (the bear is about 3 long; do not guess). Battle works the seats out for the units that are there: the
+   front unit of each side stands with its nose 3.25 from the middle; each next one stands behind the one before
+   with 0.6 clear between footprints along the lane, on the other side of the lane's middle line (depths +0.9,
+   -1.4, +2.1, -2.5, in that order; right is toward the camera). The party's order is by threat (classes.json),
+   highest in front; the enemies' is the encounter's. The arena's middle is worked out from the hero's seat,
+   wherever it falls, so the player still does not move. stage.json keeps every number.
+3. Nobody covers anybody. From the camera, the lens and each unit's box the server can say how much of each unit
+   another covers: Stage.covered(), plain maths with no Hytale in it. /rpg stage [party] [enemies] stands a fight's
+   units at their seats under the battle camera without a fight and prints each unit's share shown and its height
+   on a 1080p screen; /rpg stage set <key> <value> changes any number of stage.json at once; /rpg stage save prints
+   the JSON to paste. Tune the camera's eye and target and the depths until, for the test fight (Mage, Bear against
+   Wolf, Trork Warrior, Skeleton Archer) and for a full one (four against five), every unit is 90% shown or more
+   and a unit at an enemy seat stands at least four fifths as tall as at the ally seat across from it. Start from
+   the mock's camera: eye {f -1.5, r 12.6, u 3.5}, at {f -0.3, r 0.3, u 0.35}. If a low camera cannot do it for
+   four against five, raise the eye before spreading the seats: say what you chose and why.
+4. An attacker stops beside its target, never in front of it: a dash ends on the target's far side from the
+   camera (0.7 block deeper), short of it by half of each one's length plus 0.3, and the attacker faces the target.
+5. A cast's push and a hit's jolt keep the Motion tab's numbers at the client's lens and scale with ours (by
+   tan(fov / 2) against tan(48 degrees)), so a push is the same share of the picture.
+6. Tests: seats for one to four against one to five units of mixed sizes never overlap along the lane;
+   Stage.covered() against three hand-worked cases; StagePlayerTest and BarTest unchanged.
+
+Then the boots, a staged jar under a new name, and screenshots of /rpg stage for both fights at the chosen numbers.
+Ask Angel before installing. Log what baseFov turned out to mean and every number chosen.
+```
+
+### P3.2: the interface kit, look A (0.1.5)
+
+```
+Angel picked look A (Hewn: dark iron and gold cut in block steps) on Nov 29, on frames of his own game. The mock is
+the spec: design/render/screen3.py (your turn, a hit) and hud3.py (every piece); design/render/real3.py shows it on
+the real fight's units. Read the Decisions row "Interface look" and docs/design/p3-plan.md (rules 5, 6 and 8).
+Before any markup, read how the fishing plugin's kit does each thing you need (fragment-fishing:
+fishlab/docs/fishing-tech-plan.md, the rows on 9-patch backgrounds, textures set from Java, @2x files, Sprite and
+fonts; fishlab/uikit3.py): copy a construct it proved, never invent one. No rule and no timing changes.
+
+0. python3 design/render/kit3.py writes the kit into assets/Common/UI/Custom/Hud/FragmentRPG/Kit: 110 textures at
+   1x and @2x, and kit.json with each piece's size and 9-slice border. Commit it: it is the pack's own art.
+   tools/hud_ui.py reads kit.json, so no size is typed twice.
+1. Try each construct before building on it. /rpg check 11 shows a throwaway HUD with one 9-slice frame at three
+   sizes, one texture swapped from Java, one @2x piece and one baked word. A .ui the client cannot parse refuses a
+   join: the lint, then the boots, then that check in the game, then the rest.
+2. The pieces, at 1920 by 1080. Anchor each to its own edge of the screen so other 16:9 sizes hold.
+   - Turn rail, top centre. A Frame 118 by 62 at top 22 with ROUND (live, 12 px) and the number from Digit_n. To
+     its right the pennants hang from a Rail (top 20, 10 high): Pennant_Ally or Pennant_Foe, 70 by 90, top 28,
+     12 apart, each with Head_<Kind> (48 px) centred two fifths of the way down; the acting unit's is
+     Pennant_NowAlly or Pennant_NowFoe, 92 by 118, with HeadBig_<Kind> (72 px) and a TagGold 96 by 26 under it
+     reading YOUR TURN or ACTING; a unit that has acted wears Pennant_Done. Up to nine. The row is centred.
+   - Party plates, bottom left. One a member, 392 by 62, 70 apart, the lowest 8 above the screen's bottom, 24 from
+     the left (the acting one 40, in FrameGold; the others Frame). In each: the head (48 px in a 52 px box at 5, 5);
+     the name (17 px bold at 66, 6) and its role in capitals (12 px) after it; TrackHp with FillHp, 214 by 15 at
+     66, 28, and FillLost draining behind it as today; TrackMp with FillMp, 214 by 8 at 63, 45; health as "35"
+     (15 px bold, red at a fifth or less) and "/54" (12 px) at 286, 25; mana "20/64" (12 px, blue) at 286, 41; for a
+     unit with a Signature, TrackSig with FillSig, 52 by 6 at 332, 47, and its charge ("30%", 12 px, gold) ending at
+     366, 13; a Badge (26 px) on the top left corner with the level; one TagAlly (64 by 20 at 196, 4) for a status.
+   - Skill bar, bottom centre. A FrameBig 860 by 134 with its top at 938 and a Keystone on its top edge. Nine
+     cells of 72, 92 apart, 16 more before the seventh, tops at 956; the chosen one stands 12 higher inside SlotOn
+     (84 px). A cell: Skill_<Key> (Skill_Lock below its level), Key_n or KeyOff_n (26 px) on its top left corner, a
+     Tag under it (34 or 44 by 20, over the cell's bottom edge by 9) with the cost live in 12 px (mana in blue, FREE,
+     +7, a Signature's charge in gold, x2 for potions), the name live in 13 px centred 23 under the cell, a dark
+     veil when it cannot be used, and TrackSig with FillSig (60 by 6) at the top of a Signature that is charging.
+   - Skill card, bottom right. A FrameBig 452 by 262 at 1444, 804 with a Keystone. Skill_<Key> at 14, 12;
+     Word_<Skill> at 100, 8; "SKILL . FIRE" (its kind and element, 12 px capitals) at 102, 54; a rule at 92; up to
+     four lines from 102, 25 apart: a label (15 px, dim) at 46, a mark at 120, the value (15 px bold, in the
+     element's or mana's colour) at 140; a rule at 208; what to do ("Click an enemy", 15 px bold gold) at 20, 220
+     and "Right-click repeats" (12 px) ending at 432. The lines come from the skill's own data: damage (mult and
+     stat), cost, target, a keyword with its chance and turns, a payoff. The small marks at 20 are not in the kit
+     yet: leave their place empty.
+   - Ribbon. A move's name while it plays, in place of the white text: a Ribbon 420 by 54, centred, top 178, with
+     Caps_<Move> centred in it. Victory and Defeat the same.
+3. look.json gets a "kit" map: creature to head kind, move to skill key. A move with no picture yet shows
+   Skill_Strike and its name live in the game's font, in the card and the ribbon, so nothing is ever blank. Java
+   sets textures by path under Hud/FragmentRPG/Kit (relative to Common/UI/Custom, as the fishing notes found), the
+   fills' widths, texts and what shows.
+4. Enemy plates. PlateFoe 204 by 46 (8 wider a letter past eight): the name (14 px) at 26, 5; TrackFoeHp with
+   FillFoeHp at 24, 27; BadgeFoe (28 px) on the left edge with the level; what it will do as Skill_<Key> drawn 26 px
+   at the right; the head of the unit it will hit (24 px) on its top right corner. The one aimed at or acting:
+   PlateAim 252 by 60 with the health in numbers and TrackAimHp. Two ways to place them, by look.json "plates":
+   "dock" (the default) is a column at the right edge from top 220, 54 apart, in turn order, the aimed one drawn
+   16 px out, and each unit keeps a short nameplate (its name) so the eye can match them; "over" puts each plate
+   over its unit from the camera, the lens (P3.1) and a 16:9 screen, and under its unit when it would cover
+   another. /rpg check 12 shows both; Angel picks.
+5. During a fight hide the game's own Hotbar, Health, Mana, Stamina, InputBindings, Compass, StatusIcons and
+   Reticle, and give back exactly what was showing before. Chat stays.
+6. No text under 12 px at 1080p; names and health 14 px or more.
+7. UiMarkupTest: every texture a .ui or the Java names is in kit.json; every id the Java sets is in the markup;
+   ids are letters and digits; the files are ASCII.
+
+Then the boots, a staged jar under a new name, and screenshots of a turn and of a hit beside the mock's. Ask Angel
+before installing. Log what each construct's check showed.
 ```
 

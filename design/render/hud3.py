@@ -38,7 +38,7 @@ CARVED = dict(
     ally=(34, 128, 150), enemy=(190, 66, 44),
     hp=((226, 84, 62), (150, 40, 30)), mp=((70, 150, 210), (30, 86, 150)), sig=((240, 176, 60), (176, 104, 22)),
     track=(92, 84, 68), chip=(206, 192, 158), num=(60, 40, 20))
-HEWN = dict(FORGED, key="hewn", corner="step", badge="square", slant=0,
+HEWN = dict(FORGED, key="hewn", corner="step", badge="square", slant=0, sprites=True, studs=True,
             rim_hi=(124, 126, 138), rim_lo=(46, 48, 60), fill_hi=(34, 36, 50), fill_lo=(14, 15, 22))
 NATIVE = dict(
     key="native", corner="round", badge="key", slant=0, grain=0.0, etch=True, tip=True, sans=True, thin=True,
@@ -126,9 +126,10 @@ def edges(d, pts, light, dark, width):
         d.line([(ax, ay), (bx, by)], fill=light if (ny < 0 or (ny == 0 and nx < 0)) else dark, width=width)
 
 
-def panel(w, h, st, c=10, rim=5, tone=None, glow=None, seed=1, plain=False):
+def panel(w, h, st, c=10, rim=5, tone=None, glow=None, seed=1, plain=False, ornate=None):
     """A framed panel w by h: a rim with a bevel, a hairline inside it, a quiet field. tone tints the rim (a side's
-    colour, or gold for the piece in use); glow lays light around it."""
+    colour, or gold for the piece in use); glow lays light around it. ornate: None leaves a look's ornament to the
+    panel's size; True forces the corner brackets, "big" the rivets too (for a 9-slice source, which is small)."""
     pad = 14
     W2, H2 = (w + 2 * pad) * S, (h + 2 * pad) * S
     o = pad * S
@@ -172,6 +173,28 @@ def panel(w, h, st, c=10, rim=5, tone=None, glow=None, seed=1, plain=False):
                 q = (6 + i * 5) * S
                 d.line([(kx + sx * (q + n * S), ky + sy * q), (kx + sx * q, ky + sy * q), (kx + sx * q, ky + sy * (q + n * S))],
                        fill=st["line"] + (70,), width=S)
+    if st.get("studs") and (ornate or (ornate is None and w >= 120 and h >= 56)):
+        gold = tone or st["line"]
+        x0, y0, x1, y1 = box[0] + r + 2 * S, box[1] + r + 2 * S, box[2] - r - 2 * S, box[3] - r - 2 * S
+        cc, n = max(0, c * S - r), 12 * S
+        for (kx, ky, sx, sy) in [(x0, y0, 1, 1), (x1, y0, -1, 1), (x0, y1, 1, -1), (x1, y1, -1, -1)]:
+            d.line([(kx + sx * cc, ky), (kx + sx * (cc + n), ky)], fill=gold + (255,), width=2 * S)
+            d.line([(kx, ky + sy * cc), (kx, ky + sy * (cc + n))], fill=gold + (255,), width=2 * S)
+
+        def block(bx0, by0, bx1, by1):                       # a small bevelled block of gold
+            d.rectangle([bx0, by0, bx1, by1], fill=st["line"] + (255,), outline=st["rim_edge"] + (255,), width=S)
+            d.line([(bx0 + S, by0 + S), (bx1 - S, by0 + S)], fill=st["line_hi"] + (255,), width=S)
+            d.line([(bx0 + S, by1 - S), (bx1 - S, by1 - S)], fill=st["line_lo"] + (255,), width=S)
+
+        if ornate == "big" or (ornate is None and w >= 200 and h >= 90):
+            q = 2 * S
+            for rx in (box[0] + (c + 7) * S, box[2] - (c + 7) * S):
+                for ry in (box[1] + r // 2, box[3] - r // 2):
+                    block(rx - q, ry - q, rx + q, ry + q)
+        if ornate is None and w >= 300 and h >= 100:
+            mx = (box[0] + box[2]) // 2
+            block(mx - 20 * S, box[1] - S, mx + 20 * S, box[1] + r + S)
+            block(mx - 9 * S, box[1] + r, mx + 9 * S, box[1] + r + 4 * S)
     if st["corner"] == "cut" and c >= 8:                                     # studs in the cut corners
         for (sx, sy) in [(box[0] + r * 0.9, box[1] + r * 0.9), (box[2] - r * 0.9, box[1] + r * 0.9),
                          (box[0] + r * 0.9, box[3] - r * 0.9), (box[2] - r * 0.9, box[3] - r * 0.9)]:
@@ -363,6 +386,335 @@ def glyph_mask(name, n=256):
     return m
 
 
+# ---------------------------------------------------------------- sprites: each skill's own picture, drawn pixel by pixel
+# A sprite is 24 by 24 texels, three screen pixels to a texel on a 72 px cell: the grain of the world's own textures.
+# Each is laid on from a few flat tones of one or two materials, lit from the top left, and edged in near-black.
+MAT = {
+    "steel": [(92, 100, 122), (150, 160, 182), (208, 216, 232), (255, 255, 255)],
+    "gold": [(150, 96, 24), (214, 160, 56), (248, 208, 104), (255, 244, 190)],
+    "fire": [(170, 40, 16), (240, 110, 24), (255, 190, 60), (255, 250, 210)],
+    "ice": [(40, 100, 190), (90, 170, 240), (170, 226, 255), (255, 255, 255)],
+    "leaf": [(30, 110, 84), (60, 170, 120), (140, 226, 170), (236, 255, 236)],
+    "blood": [(120, 20, 40), (200, 44, 70), (250, 110, 130), (255, 226, 232)],
+    "wood": [(84, 52, 26), (132, 86, 44), (180, 128, 72), (222, 180, 120)],
+    "bone": [(150, 140, 120), (206, 198, 178), (240, 236, 222), (255, 255, 255)],
+    "glass": [(96, 128, 156), (150, 186, 210), (200, 226, 240), (255, 255, 255)],
+    "fur": [(84, 54, 30), (128, 86, 50), (170, 124, 80), (214, 176, 130)],
+    "pelt": [(44, 46, 60), (76, 80, 100), (116, 122, 144), (176, 184, 204)],
+    "hide": [(52, 78, 64), (86, 120, 92), (126, 160, 120), (184, 212, 168)],
+    "moss": [(54, 70, 34), (88, 108, 50), (124, 146, 72), (176, 194, 116)],
+    "cloth": [(26, 44, 110), (44, 76, 170), (84, 124, 220), (170, 200, 255)],
+    "skin": [(150, 100, 70), (206, 150, 110), (240, 190, 150), (255, 226, 200)],
+    "eye": [(120, 90, 0), (230, 180, 20), (255, 226, 90), (255, 250, 200)],
+}
+HEADS = ("wolf", "bear", "skull", "trork", "mage")     # kinds of creature with a head sprite ("h_" + kind)
+SPRITE_EDGE = (18, 16, 24)
+
+
+class Sprite:
+    """A 24 by 24 canvas of hard texels with a few drawing helpers; tone 0 is a material's darkest, 3 its lightest."""
+    N = 24
+
+    def __init__(self):
+        self.im = Image.new("RGBA", (self.N, self.N), (0, 0, 0, 0))
+        self.d = ImageDraw.Draw(self.im)
+
+    def c(self, mat, tone):
+        return MAT[mat][tone] + (255,)
+
+    def rect(self, x0, y0, x1, y1, mat, tone):
+        self.d.rectangle([x0, y0, x1, y1], fill=self.c(mat, tone))
+
+    def poly(self, pts, mat, tone):
+        self.d.polygon(pts, fill=self.c(mat, tone))
+
+    def line(self, pts, mat, tone, width=1):
+        self.d.line(pts, fill=self.c(mat, tone), width=width)
+
+    def dot(self, pts, mat, tone):
+        for p in pts:
+            self.im.putpixel(p, self.c(mat, tone))
+
+    def disc(self, cx, cy, r, mat, tone):
+        for y in range(self.N):
+            for x in range(self.N):
+                if (x - cx) ** 2 + (y - cy) ** 2 <= r * r:
+                    self.im.putpixel((x, y), self.c(mat, tone))
+
+    def done(self):
+        """The edge: every empty texel that touches a filled one turns near-black."""
+        a = np.asarray(self.im)[..., 3] > 0
+        near = np.zeros_like(a)
+        near[1:] |= a[:-1]
+        near[:-1] |= a[1:]
+        near[:, 1:] |= a[:, :-1]
+        near[:, :-1] |= a[:, 1:]
+        out = np.asarray(self.im).copy()
+        out[near & ~a] = SPRITE_EDGE + (255,)
+        return Image.fromarray(out, "RGBA")
+
+
+def sprite(name):
+    s = Sprite()
+    if name == "strike":                                   # a sword, hilt low left, point high right
+        for i in range(13):
+            x, y = 8 + i, 15 - i
+            s.dot([(x, y)], "steel", 2)
+            s.dot([(x, y - 1)], "steel", 3 if i % 4 == 1 else 2)
+            s.dot([(x + 1, y)], "steel", 1)
+            s.dot([(x + 1, y + 1)], "steel", 0)
+        s.dot([(21, 2), (21, 3), (20, 2)], "steel", 3)
+        s.line([(4, 13), (10, 19)], "gold", 1, 2)          # the guard, across the blade
+        s.dot([(4, 12), (5, 13), (6, 14)], "gold", 3)
+        s.dot([(9, 19), (10, 20), (10, 19)], "gold", 0)
+        s.line([(3, 20), (6, 17)], "wood", 1, 2)           # the grip
+        s.dot([(4, 18), (5, 17)], "wood", 2)
+        s.rect(1, 20, 3, 22, "gold", 1)                    # the pommel
+        s.dot([(1, 20)], "gold", 3)
+        s.dot([(3, 22)], "gold", 0)
+    elif name == "fireball":                               # a ball of fire low right, its tail thrown back up left
+        s.poly([(11, 9), (2, 1), (13, 6)], "fire", 0)
+        s.poly([(9, 12), (1, 7), (10, 8)], "fire", 0)
+        s.poly([(12, 9), (5, 2), (14, 7)], "fire", 1)
+        s.poly([(9, 12), (3, 8), (10, 9)], "fire", 1)
+        s.poly([(13, 10), (8, 5), (14, 8)], "fire", 2)
+        s.disc(14.5, 14.5, 6.6, "fire", 0)
+        s.disc(14.2, 14.2, 5.6, "fire", 1)
+        s.disc(13.6, 13.6, 4.0, "fire", 2)
+        s.disc(13.0, 13.0, 2.0, "fire", 3)
+        s.dot([(5, 13), (3, 4), (7, 2), (20, 8), (19, 20)], "fire", 2)
+        s.dot([(6, 14), (21, 9)], "fire", 1)
+    elif name == "frost":                                  # a shard of ice, point high right, with two sparkles
+        s.poly([(4, 20), (8, 9), (20, 3), (14, 15)], "ice", 1)
+        s.poly([(8, 9), (20, 3), (12, 12)], "ice", 2)
+        s.poly([(4, 20), (14, 15), (12, 12), (9, 13)], "ice", 0)
+        s.line([(8, 9), (20, 3)], "ice", 3)
+        s.line([(8, 10), (5, 18)], "ice", 2)
+        s.dot([(12, 12), (11, 13), (10, 14)], "ice", 3)
+        for cx, cy in ((4, 5), (19, 17)):
+            s.dot([(cx, cy)], "ice", 3)
+            s.dot([(cx - 1, cy), (cx + 1, cy), (cx, cy - 1), (cx, cy + 1)], "ice", 2)
+        s.dot([(15, 20), (20, 11)], "ice", 2)
+    elif name == "guard":                                  # a shield: steel, a gold rim and boss, lit on its left half
+        s.poly([(4, 3), (19, 3), (19, 12), (12, 21), (11, 21), (4, 12)], "gold", 1)
+        s.poly([(6, 5), (17, 5), (17, 12), (12, 18), (11, 18), (6, 12)], "steel", 1)
+        s.poly([(6, 5), (11, 5), (11, 18), (6, 12)], "steel", 2)
+        s.line([(4, 3), (19, 3)], "gold", 2)
+        s.line([(4, 3), (4, 12)], "gold", 2)
+        s.dot([(4, 3), (5, 3)], "gold", 3)
+        s.line([(19, 5), (19, 12), (13, 20)], "gold", 0)
+        s.rect(10, 8, 13, 13, "gold", 1)
+        s.rect(8, 10, 15, 11, "gold", 1)
+        s.dot([(10, 8), (8, 10)], "gold", 3)
+        s.dot([(13, 13), (15, 11)], "gold", 0)
+        s.dot([(7, 6), (8, 6), (7, 7)], "steel", 3)
+    elif name == "inferno":                                # a tall flame with its own heart, embers round it
+        s.poly([(12, 0), (16, 6), (20, 13), (18, 19), (13, 23), (10, 23), (5, 19), (3, 13), (7, 8), (9, 4)], "fire", 0)
+        s.poly([(12, 4), (15, 9), (17, 14), (15, 19), (12, 21), (9, 20), (6, 15), (8, 10), (10, 8)], "fire", 1)
+        s.poly([(12, 9), (14, 13), (15, 16), (13, 19), (10, 19), (8, 16), (10, 12)], "fire", 2)
+        s.poly([(12, 13), (13, 16), (12, 18), (10, 17), (10, 15)], "fire", 3)
+        s.poly([(4, 6), (6, 9), (4, 11)], "fire", 1)
+        s.poly([(20, 5), (21, 9), (18, 9)], "fire", 1)
+        s.dot([(2, 3), (22, 14), (1, 17), (21, 20)], "fire", 2)
+        s.dot([(5, 2), (19, 1)], "fire", 1)
+    elif name == "potion":                                 # a round flask of red, corked
+        s.rect(10, 1, 13, 2, "wood", 1)
+        s.dot([(10, 1)], "wood", 3)
+        s.rect(10, 3, 13, 8, "glass", 1)
+        s.rect(10, 3, 10, 8, "glass", 3)
+        s.rect(9, 6, 14, 6, "glass", 2)
+        s.disc(11.5, 15.0, 7.0, "glass", 1)
+        s.disc(11.5, 15.0, 6.0, "blood", 1)
+        for y in range(8, 13):                             # the empty top of the flask
+            for x in range(24):
+                if (x - 11.5) ** 2 + (y - 15.0) ** 2 <= 36:
+                    s.im.putpixel((x, y), s.c("glass", 2 if y < 12 else 3))
+        s.rect(7, 12, 16, 12, "blood", 2)
+        s.disc(13.5, 17.0, 3.2, "blood", 0)
+        s.disc(10.5, 15.5, 3.4, "blood", 1)
+        s.dot([(7, 14), (7, 15), (8, 13)], "blood", 3)
+        s.dot([(8, 10), (8, 9), (9, 9)], "glass", 3)
+        s.dot([(13, 16), (15, 14)], "blood", 2)
+    elif name == "lock":
+        s.rect(7, 4, 16, 5, "steel", 1)
+        s.rect(6, 5, 7, 11, "steel", 1)
+        s.rect(16, 5, 17, 11, "steel", 0)
+        s.dot([(7, 4), (6, 5), (6, 6)], "steel", 2)
+        s.rect(4, 11, 19, 21, "steel", 1)
+        s.rect(4, 11, 19, 11, "steel", 2)
+        s.rect(4, 11, 4, 21, "steel", 2)
+        s.rect(5, 21, 19, 21, "steel", 0)
+        s.rect(19, 12, 19, 21, "steel", 0)
+        s.rect(11, 14, 12, 15, "steel", 0)
+        s.rect(11, 16, 12, 18, "steel", 0)
+        s.dot([(10, 14), (13, 14)], "steel", 0)
+    elif name == "claw":                                   # three cuts, bone-white, wet at their ends
+        for x0 in (4, 10, 16):
+            for i in range(17):
+                x, y = x0 + i * 4 // 16, 3 + i
+                tone = 3 if i < 5 else 2 if i < 12 else 1
+                s.dot([(x, y), (x + 1, y)], "bone", tone)
+                s.dot([(x + 2, y)], "bone" if i < 12 else "blood", 0 if i < 12 else 1)
+            s.dot([(x0 + 4, 20), (x0 + 5, 20), (x0 + 5, 21)], "blood", 1)
+    elif name == "arrow":                                  # shaft low left to head high right, red feathers
+        s.line([(4, 19), (17, 6)], "wood", 2)
+        s.line([(5, 19), (18, 6)], "wood", 0)
+        s.poly([(15, 3), (21, 2), (20, 8)], "steel", 1)
+        s.poly([(16, 4), (21, 2), (18, 5)], "steel", 3)
+        s.dot([(20, 7), (19, 7)], "steel", 0)
+        s.poly([(2, 17), (5, 17), (3, 21)], "blood", 1)
+        s.poly([(4, 21), (7, 21), (7, 18)], "blood", 0)
+        s.dot([(2, 17), (3, 17)], "blood", 2)
+    elif name == "axe":                                    # a bearded axe, haft low left
+        s.line([(5, 21), (15, 6)], "wood", 1, 2)
+        s.dot([(6, 19), (8, 16), (10, 13), (12, 10)], "wood", 2)
+        s.poly([(12, 3), (18, 2), (22, 7), (21, 13), (16, 12), (15, 8), (11, 7)], "steel", 1)
+        s.poly([(18, 2), (22, 7), (21, 13), (19, 11), (19, 6)], "steel", 2)
+        s.line([(18, 2), (22, 7), (21, 13)], "steel", 3)
+        s.poly([(12, 4), (15, 4), (14, 7), (11, 7)], "steel", 0)
+        s.rect(3, 20, 5, 22, "gold", 1)
+    elif name == "roar":                                   # a bear's head, and the sound leaving it
+        s.rect(2, 4, 5, 7, "fur", 1)
+        s.rect(11, 4, 14, 7, "fur", 0)
+        s.rect(2, 6, 14, 19, "fur", 1)
+        s.rect(2, 6, 14, 7, "fur", 2)
+        s.rect(2, 6, 3, 19, "fur", 2)
+        s.rect(13, 8, 14, 19, "fur", 0)
+        s.rect(4, 10, 5, 11, "steel", 3)
+        s.rect(10, 10, 11, 11, "steel", 3)
+        s.dot([(5, 11), (11, 11)], "wood", 0)
+        s.rect(5, 13, 11, 19, "fur", 3)
+        s.rect(6, 15, 10, 18, "blood", 0)
+        s.dot([(6, 15), (10, 15), (6, 18), (10, 18)], "bone", 3)
+        s.rect(7, 13, 9, 13, "wood", 0)
+        for x, y0, y1 in ((17, 9, 15), (19, 7, 17), (21, 5, 19)):
+            s.line([(x, y0 + 1), (x, y1 - 1)], "gold", 2)
+            s.dot([(x - 1, y0), (x - 1, y1)], "gold", 2)
+    elif name == "h_wolf":                                 # heads, from the front, lit from the left
+        s.poly([(3, 1), (8, 7), (3, 9)], "pelt", 2)
+        s.poly([(20, 1), (15, 7), (20, 9)], "pelt", 0)
+        s.poly([(2, 8), (21, 8), (21, 13), (17, 18), (15, 22), (8, 22), (6, 18), (2, 13)], "pelt", 1)
+        s.poly([(2, 8), (11, 8), (11, 22), (8, 22), (6, 18), (2, 13)], "pelt", 2)
+        s.poly([(8, 13), (15, 13), (14, 21), (9, 21)], "pelt", 3)
+        s.rect(10, 17, 13, 18, "pelt", 0)
+        s.rect(11, 19, 12, 20, "pelt", 0)
+        s.rect(5, 10, 7, 11, "eye", 2)
+        s.rect(16, 10, 18, 11, "eye", 1)
+        s.dot([(5, 10), (18, 10)], "pelt", 1)
+        s.dot([(7, 11), (16, 11)], "pelt", 0)
+        s.dot([(4, 4), (4, 5)], "pelt", 3)
+    elif name == "h_bear":
+        s.rect(2, 2, 6, 6, "fur", 2)
+        s.rect(3, 3, 5, 5, "fur", 3)
+        s.rect(17, 2, 21, 6, "fur", 0)
+        s.rect(18, 3, 20, 5, "fur", 1)
+        s.rect(3, 5, 20, 21, "fur", 1)
+        s.rect(3, 5, 11, 21, "fur", 2)
+        s.rect(3, 5, 20, 5, "fur", 3)
+        s.rect(19, 6, 20, 21, "fur", 0)
+        s.rect(7, 12, 16, 21, "fur", 3)
+        s.rect(10, 13, 13, 14, "wood", 0)
+        s.rect(11, 15, 12, 17, "wood", 0)
+        s.rect(9, 18, 14, 18, "wood", 0)
+        for x in (6, 16):
+            s.rect(x, 9, x + 1, 10, "wood", 0)
+            s.dot([(x, 9)], "steel", 3)
+    elif name == "h_skull":                                # a skull in a mossy hood
+        s.poly([(5, 1), (18, 1), (22, 6), (22, 20), (19, 22), (4, 22), (1, 20), (1, 6)], "moss", 1)
+        s.poly([(5, 1), (11, 1), (11, 4), (5, 6), (4, 22), (1, 20), (1, 6)], "moss", 2)
+        s.poly([(18, 1), (22, 6), (22, 20), (19, 22), (19, 6)], "moss", 0)
+        s.rect(6, 5, 17, 15, "bone", 2)
+        s.rect(6, 5, 17, 5, "bone", 3)
+        s.rect(6, 5, 6, 15, "bone", 3)
+        s.rect(17, 6, 17, 15, "bone", 1)
+        s.rect(8, 15, 15, 19, "bone", 1)
+        s.rect(7, 8, 10, 11, "wood", 0)
+        s.rect(13, 8, 16, 11, "wood", 0)
+        s.dot([(9, 10), (14, 10)], "ice", 2)
+        s.rect(11, 12, 12, 13, "wood", 0)
+        s.rect(8, 16, 15, 16, "bone", 3)
+        s.rect(8, 17, 15, 17, "wood", 0)
+        s.rect(8, 18, 15, 18, "bone", 2)
+        s.dot([(x, y) for x in (10, 12, 14) for y in (16, 18)], "wood", 0)
+    elif name == "h_trork":                                # a tusked brute with paint across its brow
+        s.poly([(0, 8), (4, 7), (4, 13)], "hide", 2)
+        s.poly([(23, 8), (19, 7), (19, 13)], "hide", 0)
+        s.rect(4, 3, 19, 17, "hide", 1)
+        s.rect(4, 3, 11, 17, "hide", 2)
+        s.rect(4, 3, 19, 3, "hide", 3)
+        s.rect(18, 4, 19, 17, "hide", 0)
+        s.rect(5, 17, 18, 21, "hide", 1)
+        s.rect(5, 17, 11, 21, "hide", 2)
+        s.rect(4, 5, 19, 6, "ice", 0)
+        s.rect(4, 5, 11, 5, "ice", 1)
+        s.rect(4, 8, 19, 9, "hide", 0)
+        s.rect(7, 10, 8, 11, "blood", 2)
+        s.rect(15, 10, 16, 11, "blood", 2)
+        s.dot([(8, 11), (15, 11)], "wood", 0)
+        s.rect(11, 12, 12, 14, "hide", 0)
+        s.rect(8, 19, 15, 19, "wood", 0)
+        for x in (7, 15):
+            s.rect(x, 15, x + 1, 19, "bone", 2)
+            s.dot([(x, 14), (x, 15)], "bone", 3)
+            s.dot([(x + 1, 19)], "bone", 1)
+    elif name == "h_mage":                                 # a pointed hat over a face
+        s.poly([(14, 0), (18, 9), (6, 9), (10, 3)], "cloth", 1)
+        s.poly([(10, 3), (12, 3), (9, 9), (6, 9)], "cloth", 2)
+        s.dot([(15, 0), (16, 1)], "cloth", 0)
+        s.rect(6, 8, 18, 9, "gold", 1)
+        s.dot([(11, 8), (12, 8)], "gold", 3)
+        s.rect(2, 10, 21, 11, "cloth", 1)
+        s.rect(2, 10, 12, 10, "cloth", 2)
+        s.rect(13, 11, 21, 11, "cloth", 0)
+        s.rect(5, 12, 6, 20, "steel", 2)
+        s.rect(17, 12, 18, 20, "steel", 1)
+        s.rect(7, 12, 16, 20, "skin", 2)
+        s.rect(7, 12, 16, 12, "skin", 1)
+        s.rect(15, 13, 16, 20, "skin", 1)
+        s.rect(9, 15, 9, 16, "wood", 0)
+        s.rect(14, 15, 14, 16, "wood", 0)
+        s.rect(11, 18, 12, 18, "skin", 0)
+        s.rect(6, 21, 17, 22, "cloth", 1)
+        s.rect(6, 21, 11, 21, "cloth", 2)
+    return s.done()
+
+
+def sprite_cell(name, px, st, element="plain", dim=False):
+    """A skill's cell in the picked look: a dark iron slot, its element's light low in it, the sprite on top."""
+    n = px * S
+    glow = ELEMENT[element][0]
+    yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
+    r = np.sqrt((xx - n * 0.5) ** 2 + (yy - n * 0.62) ** 2) / (n * 0.62)
+    t = (np.clip(1 - r, 0, 1) ** 1.6)[..., None] * (0.30 if dim == "low" else 0.20 if dim else 0.50)
+    field = vgrad(n, n, (34, 37, 52), (15, 16, 24)) * (1 - t) + np.array(glow, np.float32) * t + grain(n, n, 9, 2.4, 1)
+    pts = shape((0, 0, n - 1, n - 1), n * 0.14, st["corner"])
+    m = mask_of((n, n), pts)
+    out = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    out.paste(Image.fromarray(np.clip(field, 0, 255).astype(np.uint8)).convert("RGBA"), (0, 0), m)
+    sp = sprite(name)
+    if dim:
+        a = np.asarray(sp).astype(np.float32)
+        g = a[..., :3].mean(axis=2, keepdims=True)
+        a[..., :3] = a[..., :3] * 0.62 if dim == "low" else (a[..., :3] * 0.25 + g * 0.75) * 0.62
+        sp = Image.fromarray(a.astype(np.uint8), "RGBA")
+    k = (px * S) // 24                                       # whole screen pixels to a texel
+    sp = sp.resize((24 * k, 24 * k), Image.NEAREST)
+    off = (n - sp.width) // 2
+    sh = Image.new("RGBA", sp.size, (0, 0, 0, 0))
+    sh.paste((0, 0, 0, 110), (0, 0), sp.split()[3])
+    out.alpha_composite(sh, (off + S, off + 2 * S))
+    out.alpha_composite(sp, (off, off))
+    keep = out.split()[3]
+    out.putalpha(ImageChops.multiply(keep, m))
+    d = ImageDraw.Draw(out)
+    rim = tuple(int(v * (0.5 if dim else 0.8)) for v in glow)
+    inner = shape((2 * S, 2 * S, n - 1 - 2 * S, n - 1 - 2 * S), n * 0.14 - 2 * S, st["corner"])
+    d.line(inner + [inner[0]], fill=rim + (255,), width=S)
+    edges(d, pts, tuple(min(255, v + 40) for v in st["rim_hi"]) + (255,), st["rim_edge"] + (255,), 2 * S)
+    d.line(pts + [pts[0]], fill=st["rim_edge"] + (255,), width=S)
+    return out
+
+
 def glyph(name, px, top=(255, 255, 255), bot=(214, 220, 236), edge=(10, 10, 16)):
     """An icon's shape alone, shaded and edged, px across (drawn at S)."""
     n = px * S * 2
@@ -375,8 +727,14 @@ def glyph(name, px, top=(255, 255, 255), bot=(214, 220, 236), edge=(10, 10, 16))
     return out.resize((px * S, px * S), Image.LANCZOS)
 
 
+SPRITES = ("strike", "fireball", "frost", "guard", "inferno", "potion", "lock", "claw", "arrow", "axe", "roar")
+
+
 def icon(name, px, st, element="plain", dim=False):
-    """A skill's tile: its element's colour lit from the middle, the glyph on it, a rim in the look's own corner."""
+    """A skill's tile. In a look with sprites: sprite_cell. Otherwise its element's colour lit from the middle, a white
+    glyph on it, a rim in the look's own corner."""
+    if st.get("sprites") and name in SPRITES and px >= 24:
+        return sprite_cell(name, px, st, element, dim)
     n = px * S
     hi, lo = ELEMENT[element]
     yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
@@ -439,16 +797,23 @@ def token(name, w, h, st, side, number=None, now=False, done=False, kind=None):
     """A unit's place in the turn order: its head in a pennant, its side's colour on the rim."""
     W2, H2 = w * S, h * S
     kind = kind or KINDS.get(name)
+    bare = kind == "none"                                   # the pennant alone, for a head laid over it in the game
+    kind = None if bare else kind
     tone = st["accent"] if now else (st["ally"] if side == 0 else st["enemy"])
     pts = [(0, 0), (W2 - 1, 0), (W2 - 1, H2 * 0.74), (W2 / 2, H2 - 1), (0, H2 * 0.74)]
     m = mask_of((W2, H2), pts)
     out = Image.new("RGBA", (W2, H2), (0, 0, 0, 0))
-    back = vgrad(W2, H2, tuple(int(v * 0.62) for v in tone), tuple(int(v * 0.22) for v in tone))
+    lift = (0.86, 0.34) if ((kind or bare) and st.get("sprites")) else (0.62, 0.22)
+    back = vgrad(W2, H2, tuple(int(v * lift[0]) for v in tone), tuple(int(v * lift[1]) for v in tone))
     out.paste(Image.fromarray(np.clip(back, 0, 255).astype(np.uint8)), (0, 0), m)
-    if kind:
+    if kind and st.get("sprites") and kind in HEADS and W2 >= 96:
+        k = 2 * max(1, int(round(W2 * 0.84 / 48)))           # an even count of drawn pixels to a texel: whole pixels on screen
+        sp = sprite("h_" + kind).resize((24 * k, 24 * k), Image.NEAREST)
+        out.alpha_composite(sp, ((W2 - sp.width) // 2, int(H2 * 0.40) - sp.height // 2))
+    elif kind:
         g = glyph(kind, int(w * 0.66), top=(240, 244, 255), bot=(196, 206, 240))
         out.alpha_composite(g, ((W2 - g.width) // 2, int(H2 * 0.36) - g.height // 2))
-    else:
+    elif not bare:
         head = Image.open(OUT + "p_" + name + ".png").convert("RGBA").resize((W2, W2), Image.LANCZOS)
         hm = ImageChops.multiply(head.split()[3], m.crop((0, 0, W2, W2)))
         out.paste(head, (0, int(H2 * 0.02)), hm)
@@ -496,7 +861,24 @@ def kit_sheet(st):
     return sheet
 
 
+def sprite_sheet():
+    names = list(SPRITES) + ["h_" + k for k in HEADS]
+    sheet = Image.new("RGBA", (len(names) * 208 + 16, 2 * 208 + 16), (30, 32, 44, 255))
+    els = {"strike": "plain", "fireball": "fire", "frost": "ice", "guard": "guard", "inferno": "sig", "potion": "item",
+           "lock": "lock", "claw": "earth", "arrow": "plain", "axe": "plain", "roar": "earth"}
+    for i, n in enumerate(names):
+        sheet.alpha_composite(sprite(n).resize((192, 192), Image.NEAREST), (16 + i * 208, 16))
+        if n.startswith("h_"):
+            t = fin(token(n, 92, 118, HEWN, 0 if n in ("h_bear", "h_mage") else 1, kind=n[2:]))
+            sheet.alpha_composite(t.resize((138, 177), Image.NEAREST), (43 + i * 208, 224))
+            continue
+        c = fin(sprite_cell(n, 72, HEWN, els[n], dim=(n == "lock")))
+        sheet.alpha_composite(c.resize((144, 144), Image.NEAREST), (40 + i * 208, 240))
+    return sheet
+
+
 if __name__ == "__main__":
+    sprite_sheet().convert("RGB").save(OUT + "sprites.png")
     for key, st in LOOKS.items():
         title_font(st)
         kit_sheet(st).convert("RGB").save(OUT + "kit_%s.png" % key)

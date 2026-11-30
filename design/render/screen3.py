@@ -78,7 +78,7 @@ def rail(canvas, st, now="you", round_no=2, label="YOUR TURN", centre=False):
     p, pad = panel(118, 62, st, c=10, rim=5)
     d = ImageDraw.Draw(p)
     o = pad * S
-    text(d, (o + 59 * S, o + 13 * S), "ROUND", font("Bold", 11), st["dim"], anchor="mm", spacing=3 * S)
+    text(d, (o + 59 * S, o + 13 * S), "ROUND", font("Bold", 12), st["dim"], anchor="mm", spacing=3 * S)
     text(d, (o + 59 * S, o + 39 * S), str(round_no), font("display", 34), st["num"], anchor="mm")
     put(canvas, p, x - 140, 22, pad)
     strip, pad = panel(total + (20 if centre else 176), 10, st, c=3, rim=3)
@@ -96,7 +96,7 @@ def rail(canvas, st, now="you", round_no=2, label="YOUR TURN", centre=False):
         if is_now:
             lab, lp = panel(96, 26, st, c=6, rim=3, tone=st["accent"])
             d = ImageDraw.Draw(lab)
-            text(d, (lp * S + 48 * S, lp * S + 13 * S), label, font("ExtraBold", 11), st["ink"], anchor="mm", spacing=S)
+            text(d, (lp * S + 48 * S, lp * S + 13 * S), label, font("ExtraBold", 12), st["ink"], anchor="mm", spacing=S)
             put(canvas, lab, x - 2, 28 + h + 2, lp)
         x += w + 12
 
@@ -116,7 +116,10 @@ def party(canvas, st, now="you", dim=False):
         hm = hud3.mask_of((52 * S, 52 * S), hud3.shape((0, 0, 52 * S - 1, 52 * S - 1), 7 * S, st["corner"]))
         back = Image.fromarray(np.clip(hud3.vgrad(52 * S, 52 * S, tuple(int(v * 0.6) for v in st["ally"]), tuple(int(v * 0.2) for v in st["ally"])), 0, 255).astype(np.uint8))
         p.paste(back, (o + 5 * S, o + 5 * S), hm)
-        if key in hud3.KINDS:
+        if key in hud3.KINDS and st.get("sprites") and hud3.KINDS[key] in hud3.HEADS:
+            sp = hud3.sprite("h_" + hud3.KINDS[key]).resize((48 * S, 48 * S), Image.NEAREST)
+            p.alpha_composite(sp, (o + 7 * S, o + 7 * S))
+        elif key in hud3.KINDS:
             g = glyph(hud3.KINDS[key], 40, top=(240, 244, 255), bot=(196, 206, 240))
             p.alpha_composite(g, (o + 11 * S, o + 11 * S))
         else:
@@ -126,22 +129,22 @@ def party(canvas, st, now="you", dim=False):
                fill=st["rim_edge"] + (255,), width=S)
         text(d, (o + 66 * S, o + 6 * S), name, font("Bold", 17), st["ink"], shade=(0, 0, 0, 120) if st["key"] in DARK else None)
         nx = o + 66 * S + d.textlength(name, font=font("Bold", 17)) + 8 * S
-        text(d, (nx, o + 10 * S), role.upper(), font("SemiBold", 10), st["dim"], shade=None, spacing=S)
+        text(d, (nx, o + 9 * S), role.upper(), font("SemiBold", 12), st["dim"], shade=None, spacing=S)
         bx = o + 66 * S
         p.alpha_composite(bar(214, 15, st, hp / hpmax, st["hp"]), (bx, o + 28 * S))
         p.alpha_composite(bar(214, 8, st, mp / mpmax, st["mp"]), (bx - 3 * S, o + 45 * S))
-        text(d, (o + 286 * S, o + 27 * S), "%d" % hp, font("ExtraBold", 15), st["hp"][0] if hp <= 0.2 * hpmax else st["ink"], shade=None)
+        text(d, (o + 286 * S, o + 25 * S), "%d" % hp, font("ExtraBold", 15), st["hp"][0] if hp <= 0.2 * hpmax else st["ink"], shade=None)
         hx = o + 286 * S + d.textlength("%d" % hp, font=font("ExtraBold", 15))
-        text(d, (hx, o + 30 * S), "/%d" % hpmax, font("SemiBold", 11), st["dim"], shade=None)
-        text(d, (o + 286 * S, o + 43 * S), "%d/%d" % (mp, mpmax), font("SemiBold", 10), st["mp"][0], shade=None)
+        text(d, (hx, o + 28 * S), "/%d" % hpmax, font("SemiBold", 12), st["dim"], shade=None)
+        text(d, (o + 286 * S, o + 41 * S), "%d/%d" % (mp, mpmax), font("SemiBold", 12), st["mp"][0], shade=None)
         if sig is not None:
             p.alpha_composite(bar(52, 6, st, sig, st["sig"], slant=2), (o + 332 * S, o + 47 * S))
             p.alpha_composite(glyph(SIG_GLYPH.get(key, "taunt"), 13), (o + 371 * S, o + 6 * S))
-            text(d, (o + 366 * S, o + 13 * S), "%d%%" % round(sig * 100), font("Bold", 10), st["sig"][0] if st["key"] in DARK else st["sig"][1], anchor="rm", shade=None)
+            text(d, (o + 366 * S, o + 13 * S), "%d%%" % round(sig * 100), font("Bold", 12), st["sig"][0] if st["key"] in DARK else st["sig"][1], anchor="rm", shade=None)
         if key == "kira":
             chip, cp = panel(64, 20, st, c=5, rim=2, tone=st["ally"])
             cd = ImageDraw.Draw(chip)
-            text(cd, (cp * S + 32 * S, cp * S + 10 * S), "TAUNT 1", font("ExtraBold", 10), st["ink"], anchor="mm", shade=None)
+            text(cd, (cp * S + 32 * S, cp * S + 10 * S), "TAUNT 1", font("ExtraBold", 12), st["ink"], anchor="mm", shade=None)
             p.alpha_composite(chip, (o + 196 * S - cp * S, o + 4 * S - cp * S))
         piece = fin(p)
         if dim:
@@ -155,8 +158,8 @@ def party(canvas, st, now="you", dim=False):
 def skillbar(canvas, st, chosen=1, dim=False):
     """Nine cells: the key on the corner, the cost in the icon's own corner, the name under it."""
     lay = Image.new("RGBA", (FW, FH), (0, 0, 0, 0))
-    base, pad = panel(860, 126, st, c=12, rim=6)
-    put(lay, base, 530, 940, pad)
+    base, pad = panel(860, 134, st, c=12, rim=6)
+    put(lay, base, 530, 938, pad)
     d1 = ImageDraw.Draw(lay)
     x = 530 + (860 - (9 * 72 + 8 * 20 + 16)) // 2
     for i, (g, el, name, cost) in enumerate(SKILLS):
@@ -169,7 +172,7 @@ def skillbar(canvas, st, chosen=1, dim=False):
         if i == chosen:
             fr, fp = panel(84, 84, st, c=11, rim=5, tone=st["accent"], glow=st["accent"])
             put(lay, fr, x - 6, y - 6, fp)
-        put(lay, icon(g, 72, st, el, dim=locked or waiting), x, y)
+        put(lay, icon(g, 72, st, el, dim=True if locked else "low" if waiting else False), x, y)
         put(lay, badge(str(i + 1), 26, st, tone=None if not locked else (120, 122, 130)), x - 10, y - 10)
         mana = cost.replace("+", "").isdigit()
         if not locked:
@@ -178,14 +181,14 @@ def skillbar(canvas, st, chosen=1, dim=False):
             cd = ImageDraw.Draw(chip)
             dark = st["key"] in DARK
             colour = (st["mp"][0] if dark else st["mp"][1]) if mana else (st["sig"][0] if dark else st["sig"][1]) if "%" in cost else st["ink"]
-            text(cd, (cp * S + cw * S / 2, cp * S + 10 * S), cost, font("ExtraBold", 11), colour, anchor="mm", shade=None)
-            put(lay, chip, x + 72 - cw + 5, y + 72 - 15, cp)
+            text(cd, (cp * S + cw * S / 2, cp * S + 10 * S), cost, font("ExtraBold", 12), colour, anchor="mm", shade=None)
+            put(lay, chip, x + (72 - cw) // 2, y + 72 - 9, cp)
         if waiting:
             put(lay, bar(60, 6, st, float(cost.strip("%")) / 100.0, st["sig"], slant=2), x + 6, y + 6)
         label = name if not locked else cost
         if st["key"] in DARK:
-            d1.text((x + 36 + 1, 956 + 72 + 16 + 1), label, font=ImageFont.truetype(hud3.INTER % "SemiBold", 13), fill=(0, 0, 0, 255), anchor="mm")
-        d1.text((x + 36, 956 + 72 + 16), label, font=ImageFont.truetype(hud3.INTER % ("Bold" if i == chosen else "SemiBold"), 13),
+            d1.text((x + 36 + 1, 956 + 72 + 23 + 1), label, font=ImageFont.truetype(hud3.INTER % "SemiBold", 13), fill=(0, 0, 0, 255), anchor="mm")
+        d1.text((x + 36, 956 + 72 + 23), label, font=ImageFont.truetype(hud3.INTER % ("Bold" if i == chosen else "SemiBold"), 13),
                 fill=(st["dim"] if locked else st["accent"] if i == chosen and st["key"] in DARK else st["ink"]) + (255,), anchor="mm")
         x += 92
     if dim:
@@ -199,9 +202,9 @@ def card(canvas, st):
     p, pad = panel(452, 262, st, c=12, rim=6)
     d = ImageDraw.Draw(p)
     o = pad * S
-    p.alpha_composite(icon("fireball", 64, st, "fire"), (o + 18 * S, o + 16 * S))
-    text(d, (o + 96 * S, o + 8 * S), "Fireball", font("display", 32), st["num"] if dark else st["ink"], shade=(0, 0, 0, 120) if dark else None)
-    text(d, (o + 98 * S, o + 54 * S), "SKILL  ·  FIRE", font("SemiBold", 11), st["dim"], shade=None, spacing=S)
+    p.alpha_composite(icon("fireball", 72, st, "fire"), (o + 14 * S, o + 12 * S))
+    text(d, (o + 100 * S, o + 8 * S), "Fireball", font("display", 32), st["num"] if dark else st["ink"], shade=(0, 0, 0, 120) if dark else None)
+    text(d, (o + 102 * S, o + 54 * S), "SKILL  ·  FIRE", font("SemiBold", 12), st["dim"], shade=None, spacing=S)
     d.line([(o + 18 * S, o + 92 * S), (o + 434 * S, o + 92 * S)], fill=st["line"] + (150,), width=S)
     fire = (255, 150, 70) if dark else (190, 70, 24)
     blue = st["mp"][0] if dark else st["mp"][1]
@@ -244,7 +247,7 @@ def foe_plate(canvas, st, meta, key, aimed=False, hp=None, ghost=None, status=No
     p.alpha_composite(bar(bw, 12 if aimed else 9, st, cur / top, st["hp"], ghost=ghost), (o + 24 * S, o + (33 if aimed else 27) * S))
     if aimed:
         text(d, (o + (w - 54) * S, o + 9 * S), "%d" % cur, font("ExtraBold", 16), st["ink"], anchor="ra", shade=None)
-        text(d, (o + (w - 54) * S, o + 13 * S), "/%d" % top, font("SemiBold", 11), st["dim"], shade=None)
+        text(d, (o + (w - 54) * S, o + 13 * S), "/%d" % top, font("SemiBold", 12), st["dim"], shade=None)
     p.alpha_composite(icon(intent, 30 if aimed else 26, st, "plain"), (o + (w - 40 if aimed else w - 36) * S, o + (22 if aimed else 12) * S))
     put(canvas, p, x, y, pad)
     put(canvas, badge(LEVEL, 28, st, tone=st["enemy"]), x - 8, y + h / 2 - 14)
@@ -254,7 +257,7 @@ def foe_plate(canvas, st, meta, key, aimed=False, hp=None, ghost=None, status=No
         chip, cp = panel(72, 22, st, c=5, rim=2, tone=(255, 150, 70))
         cd = ImageDraw.Draw(chip)
         chip.alpha_composite(glyph("flame", 13, top=(255, 200, 90), bot=(240, 110, 40)), (cp * S + 6 * S, cp * S + 4 * S))
-        text(cd, (cp * S + 23 * S, cp * S + 11 * S), status, font("ExtraBold", 11), st["ink"], anchor="lm", shade=None)
+        text(cd, (cp * S + 23 * S, cp * S + 11 * S), status, font("ExtraBold", 12), st["ink"], anchor="lm", shade=None)
         put(canvas, chip, x + 24, y + h + 4, cp)
     return x, y, w, h
 

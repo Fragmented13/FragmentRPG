@@ -362,6 +362,18 @@ What they have in common, and what look D in the mock takes from them: navy fiel
 corners, a stepped knot in a panel's corners, gold only for what is selected, pale blue-white marks, and an item slot
 raked from one corner with its quality's colour.
 
+### Look A as textures (2026-11-29)
+
+`design/render/kit3.py` cuts look A (Hewn) out of `hud3.py`'s drawings into the pieces a HUD is built from, at 1x and
+@2x, with `kit.json` (each piece's size and 9-slice border): frames (`Frame`, `FrameGold`, `FrameBig`, `PlateFoe`,
+`PlateAim`, `Ribbon`, `Tag*`, `Rail`, `SlotOn`, `Keystone`), a cell for each of the test fight's moves (`Skill_<Key>`:
+a 24 by 24 sprite at three screen pixels a texel in a 72 px cell), key caps with their digit baked (`Key_n`,
+`KeyOff_n`), blank level badges, bar tracks and fills by height, pennants and a head for each kind of creature at 48
+and 72 px, and the words that need the title face baked (`Word_<Move>`, `Caps_<MOVE>`, `Digit_n`; the face is Cardo,
+which the workspace has installed: only pictures made with it go into the pack). 110 pieces, 1.6 MB with both sizes.
+Nothing of it is in `assets/` yet: P3.2 runs it and commits what it writes with the markup that uses it. A sprite is
+drawn for a whole count of screen pixels to a texel (2 or 3), or its edges go soft.
+
 ## Engine levers for P3 (read 2026-11-29 in the 0.7.7 jar)
 
 Read with `javap` (`-p` for fields); none is used yet, so each needs its first try in the game.
