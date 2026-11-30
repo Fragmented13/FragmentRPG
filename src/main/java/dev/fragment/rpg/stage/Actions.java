@@ -90,6 +90,11 @@ public final class Actions {
     /** A value shown in steps changes this many times, this far apart: what a panel moved by the server can do. */
     public final int steps, stepMs;
     public final int minWindup, turnLead, cameraReturn, sidestep, knockback;
+    /**
+     * The least time a unit takes to run to its target (Angel's pick in check 3, Nov 29: 15 ticks for about 4 blocks;
+     * 0.16 s read as a jump), and how long a hit's tint lasts (his pick in check 5: 8 ticks). 0 keeps a template's own.
+     */
+    public final int dash, tint;
     public final double joltHit, joltCrit, joltKill;
     private final JsonObject small, templates, shapes, skills;
 
@@ -101,6 +106,8 @@ public final class Actions {
         cameraReturn = Json.whole(o, "cameraReturn", 400);
         sidestep = Json.whole(o, "sidestep", 200);
         knockback = Json.whole(o, "knockback", 300);
+        dash = Json.whole(o, "dash", 0);
+        tint = Json.whole(o, "tint", 0);
         JsonObject jolt = Json.has(o, "jolt") ? o.getAsJsonObject("jolt") : new JsonObject();
         joltHit = Json.num(jolt, "hit", 1.0);
         joltCrit = Json.num(jolt, "crit", 1.5);
@@ -178,6 +185,7 @@ public final class Actions {
         boolean bolt = s.magic || s.strike && k.STRIKE_MAGIC * actor.magic > actor.power;       // a caster's Strike is a bolt
         if (reach.equals("auto")) reach = bolt ? "shot" : "dash";
         else if (reach.equals("dash") && !ownReach && s.magic) reach = "shot";
+        if (reach.equals("dash") && Json.whole(o, "travel", 0) < dash) o.addProperty("travel", dash);   // a run is never a blink
         String element = Json.str(o, "element", null);
         if (element == null) {
             element = s.kw == null ? (bolt ? "arcane" : "plain") : switch (s.kw) {

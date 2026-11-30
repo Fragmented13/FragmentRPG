@@ -267,6 +267,24 @@ Angel ran every check and one fight (won in 5 rounds, 91 s) in RPGTEST; the log 
 
 The startup's "Reallocate" SEVERE lines are the game's own: they appear in sessions without the plugin.
 
+### The second play session (2026-11-29, 0.1.1)
+
+Angel answered in the game's chat, which the server log keeps (`[Hytale] Aos: ...`). Held units stood idle and ran
+only while slid (both screenshots); clips played; the hero's seven clips all played on his own character; the numbers
+showed, a colour for each damage cause; the server saw all 9 keys pressed through both `Player.getInventory()` and the
+Hotbar component (so check 7 in the first session saw no presses at all, not a wrong source). His picks: a dash of 15
+ticks for 4 blocks (then 10), a tint of 8 ticks; for deaths he leaned to letting the unit go a tick before it dies.
+
+What 0.1.2 does with it, from the 0.7.7 jar and the game's files:
+
+| What | Read from | 0.1.2 |
+|---|---|---|
+| A real death dropped loot | `NPCDamageSystems.DropDeathItems` drops an NPC's items only when `DeathComponent.getItemsLossMode()` is `DeathConfig.ItemsLossMode.ALL`, which the component's constructor sets; `DeathComponent.tryAddComponent(Store, ...)` adds it at once (`Store.addComponent`), and only `DeathSystems.PlayerDropItemsConfig` (players) sets the mode later | An enemy dies for real: let go, killed a tick later, its mode set to `NONE` (`Battle.die`, `Battle.kill`); its plate is cleared; the fight takes the body away after 4 s if the game has not |
+| Our Death clip stood up again | A clip on the Action slot ends and gives the unit back its standing pose | An ally (Bear, Wolf, Owl: the allies in `classes.json`) plays Death, then lies in Sleep until it is revived (Revival, the Healer's Signature, is the only revive) |
+| How long Death lasts, whether Sleep loops | The models in `Assets.zip` (read in place): Death is 40 frames for the wolf, 120 for the bear, 30 for the owl, at 60 fps; Sleep's Looping is unset, as Idle's is (looping); the lane engine keeps its frozen plants lying down with Sleep on the Action slot | `clips.json`: `lie` and `downMs` for the three allies |
+| A dash of 0.16 s read as a jump | Check 3 | `actions.json` `dash` 500: the least time any run takes (`Actions.plan` raises a dash's travel to it, a fighter's Strike included); the enemy templates' settle 660 keeps a move at 2.5 s (proposed in the tab) |
+| Tints | Check 5 | `actions.json` `tint` 267: every hit's and Burn's tint |
+
 ## Not verified yet
 
 - That `Battle.pose` makes held units stand idle and run while they slide (0.1.1, untried in the game).

@@ -22,7 +22,7 @@ It is not creature collecting, not grid tactics, and not a real-time overhaul of
 
 ## Decisions so far
 
-Twenty-three are your calls, and Difficulty you left to me. The last row is your priority of Nov 29, with my proposal for acting on it. The Status column is a dropdown, so change it as you decide.
+Twenty-six are your calls, and Difficulty you left to me. Presentation is your priority of Nov 29, with my proposal for acting on it; the rows after it come from your first play sessions in the game, the same day. The Status column is a dropdown, so change it as you decide.
 
 | Topic | Decision | Status |
 | --- | --- | --- |
@@ -51,6 +51,11 @@ Twenty-three are your calls, and Difficulty you left to me. The last row is your
 | What resets | A new run resets almost everything. Each character you use banks experience at the end of the run and keeps it as mastery: higher starting attributes, an added passive, a new starting skill, an evolution unlocked, a piece of starting gear. Unlocked classes and units also stay | Decided |
 | Difficulty | The base game is set for a player who makes mistakes: one who slips on one turn in ten clears about two runs in three. Harder tiers sit above it. Going without a healer is not tuned to a number: it costs about as much as that slip | Decided |
 | Presentation | Animation, effects and the interface carry top importance. Proposed from that: one fight is finished to the bar of the Motion tab, and you play it, before the game grows wider | Proposed |
+| Dash | A unit that runs at its target takes 0.50 s for about 4 blocks (15 ticks): your pick in the game on Nov 29, after 5, 10 and 15 ticks side by side | Decided |
+| Hit tint | A unit that is hit is tinted for 0.27 s (8 ticks): your pick in the game on Nov 29 | Decided |
+| Enemy deaths | An enemy dies Hytale's own death, let go a tick before it dies: your lean in the game on Nov 29. It drops none of Hytale's loot; a fight's rewards come from the run | Decided |
+| Plates | A unit's plate is nameplate text over it: boxes placed from the camera cannot follow the units, since the server knows neither the client's field of view nor its window (check 4) | Proposed |
+| Hand-off | An enemy's hand-off shortens from 1.00 to 0.66 s, so its move stays 2.5 s with the slower dash | Proposed |
 
 ## A run, start to finish
 

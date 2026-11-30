@@ -234,3 +234,42 @@ apart from eight from check 5's hits after a stop (below).
 - Still to hear: how each death in check 2 looked, which clips played in check 1, the tints' and numbers' colours in
   check 5, and how the fight looked as a whole.
 - The eight checks' lines go into the Motion tab's table once 0.1.1 has run.
+
+## 2026-11-29, late: the second play session, and 0.1.2 (Opus 5.5)
+
+Angel ran the checks again with 0.1.1 (20:14 to 20:27 his time) and answered each in the game's chat: "everything worked
+a lot better". The log is `Saves/RPGTEST/logs/2026-11-29_20-14-39_server.log`; he ran no fight this time.
+
+**What he saw**
+- Check 1: the wolf stood still, every clip played; "death animation but stood back up then disappeared".
+- Check 2: "loot drop on 1 and 2"; 3 (our Death clip) "got back up and then disappeared after 8 sec"; "think I liked
+  number 2 more but kinda hard to tell the difference from 1".
+- Check 3: "15 tick was best then 10, yes they ran and stood still between".
+- Check 5: "the colors worked ... 8 tick burned was the best, every hit was a different number and color".
+- Check 6: "all of them played" (the hero's seven clips, on his own character).
+- Check 7: the second run saw all 9 keys pressed, both ways of reading the slot agreeing; the first run saw none.
+- Checks 4 and 8 (screenshots): units standing idle; plates and panels updating; ticks as before.
+
+**0.1.2**
+- Deaths: an enemy dies Hytale's own death, let go a tick first (his lean), with its loot off and its plate cleared;
+  an ally plays Death, then lies in Sleep until a Revival stands it up, and is never taken away while down (0.1.1 took
+  any fallen NPC away after 1.4 s, so a revived ally had no body). Check 2 now shows both.
+- His picks went into the design doc first: the Motion tab's Charge has the dash at 0.50 s and the tint at 0.27 s,
+  the hand-off at 0.66 s (proposed, so an enemy move stays 2.5 s), the bar a runner's Strike at 1.78 s (proposed; a
+  caster's stays 1.4 s), the checks table a column of what each check showed, the pace table the new figures (a party
+  action 2.2 s and 1.9 s, an enemy's 2.5 s, fights 66/98/135 s and 59/86/129 s, a run's fights 37 and 33 minutes); the
+  main tab's Decisions three rows Decided (Dash, Hit tint, Enemy deaths) and two Proposed (Plates, Hand-off). Motion
+  tab rev 34, main tab rev 325; the copies here follow (the main tab's by hand: `xml2md.py` loses ticked boxes and
+  pictures in that tab).
+- Then the data: `actions.json` `dash` 500 (the least time any run takes; `Actions.plan` applies it, Strikes and
+  Execute included) and `tint` 267; the dash templates' travel 500; the enemy templates' settle 660. `StagePlayerTest`
+  and `BarTest` follow the tab (the Charge, Lava Wave's tints, the Warrior's Strike). The rules tests are untouched.
+- Check 1 lists the creatures' sets once a server run; a check's facing is logged between -180 and 180 degrees.
+- 128 tests; a validation boot (exit 124, no FAIL) and a full boot on a copy of RPGTEST (exit 0). Staged as
+  `UserData/FragmentDev/FragmentRPG-0.1.2-a.jar` (sha256 `95374fa3...e2448806`); not installed yet.
+
+**Open**
+- A fight with 0.1.2: the slower dashes, an enemy's real death, the bear lying down if it falls.
+- Proposed, for Angel: a runner's Strike at 1.78 s (a fight with many Strikes grows), the enemy hand-off at 0.66 s,
+  plates as nameplates.
+- Check 8 with two players; whether a pack can add an item-animation set (check 6's other half).

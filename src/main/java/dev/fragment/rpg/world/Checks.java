@@ -6,6 +6,8 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.math.vector.Rotation3f;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.asset.type.itemanimation.config.ItemPlayerAnimations;
+import com.hypixel.hytale.protocol.AnimationSlot;
+import com.hypixel.hytale.server.core.entity.AnimationUtils;
 import com.hypixel.hytale.server.core.entity.Frozen;
 import com.hypixel.hytale.server.core.entity.nameplate.Nameplate;
 import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent;
@@ -13,7 +15,6 @@ import com.hypixel.hytale.server.core.modules.entity.component.TransformComponen
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageSystems;
-import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
@@ -121,7 +122,8 @@ final class Checks {
             return why;
         }
         RUNNING.put(player.getUuid(), r);
-        log(n, "started by %s at %.1f %.1f %.1f facing %.0f deg", player.getUsername(), feet.x, feet.y, feet.z, Math.toDegrees(yaw));
+        log(n, "started by %s at %.1f %.1f %.1f facing %.0f deg", player.getUsername(), feet.x, feet.y, feet.z,
+                Math.toDegrees(Math.atan2(Math.sin(yaw), Math.cos(yaw))));
         return null;
     }
 
@@ -215,9 +217,12 @@ final class Checks {
 
     // ---- 1. the clips of the 16 creatures, then Attack, Hurt and Death on a held one
 
+    private static boolean creaturesListed;
+
     private static String one(Run r) {
         Look look = RpgPlugin.get().look();
-        List<String> roles = look.check1;
+        List<String> roles = creaturesListed ? List.of() : look.check1;
+        creaturesListed = true;
         for (int i = 0; i < roles.size(); i++) {
             String role = roles.get(i);
             r.at(i * 250L, () -> {
@@ -244,28 +249,35 @@ final class Checks {
         return null;
     }
 
-    // ---- 2. three ways to kill a held creature
+    // ---- 2. how a unit falls: an enemy dies, an ally lies down and is revived
 
     private static String two(Run r) {
         r.at(0, () -> {
-            Ref<EntityStore> a = spawn(r, "Wolf_Black", front(r, 4, -2.5), r.arena.enemyYaw, "1: killed while held");
-            Ref<EntityStore> b = spawn(r, "Wolf_Black", front(r, 4, 0), r.arena.enemyYaw, "2: let go, killed a tick later");
-            Ref<EntityStore> c = spawn(r, "Wolf_Black", front(r, 4, 2.5), r.arena.enemyYaw, "3: our own Death clip");
-            ask(r, "three held wolves, left to right; each dies in 2 s");
+            Ref<EntityStore> a = spawn(r, "Wolf_Black", front(r, 4, -1.5), r.arena.enemyYaw, "1: an enemy dies");
+            Ref<EntityStore> b = spawn(r, "Wolf_Black", front(r, 4, 1.5), r.arena.enemyYaw, "2: an ally falls, revived at 6 s");
+            ask(r, "two wolves: 1 dies as an enemy does in a fight, 2 falls as an ally does and gets up again");
             r.after(2000, () -> {
-                if (a != null && a.isValid()) DeathComponent.tryAddComponent(r.store(), a, new Damage(Damage.NULL_SOURCE, DamageCause.COMMAND, 1e7f));
-                log(2, "1: a death given while still Frozen");
-                if (b != null && b.isValid()) r.store().tryRemoveComponent(b, Frozen.getComponentType());
-                log(2, "2: let go");
-                play(r, c, "Death", "3: the Death clip, still held");
+                if (a != null && a.isValid()) {
+                    r.store().tryRemoveComponent(a, Frozen.getComponentType());
+                    Nameplate n = r.store().getComponent(a, Nameplate.getComponentType());
+                    if (n != null) n.setText("");
+                }
+                play(r, b, "Death", "2: the ally's Death clip");
             });
             r.after(2050, () -> {
-                if (b != null && b.isValid()) DeathComponent.tryAddComponent(r.store(), b, new Damage(Damage.NULL_SOURCE, DamageCause.COMMAND, 1e7f));
-                log(2, "2: a death given a tick after letting go");
+                if (a != null && a.isValid()) Battle.kill(r.store(), a);
+                log(2, "1: killed a tick after it was let go, with no loot");
             });
-            r.after(6000, () -> ask(r, "Which fell cleanly? Did any drop loot, slide, or stand back up? Wolf 3 is removed at 8 s."));
+            r.after(2000 + 667, () -> play(r, b, "Sleep", "2: lies down (Sleep)"));
+            r.after(6000, () -> {
+                if (b == null || !b.isValid()) return;
+                AnimationUtils.stopAnimation(b, AnimationSlot.Action, true, r.store());
+                Battle.pose(r.store(), b, false);
+                log(2, "2: revived: stands again");
+            });
+            r.after(8000, () -> ask(r, "Did 1 drop any loot? Did 2 stay down after its fall, and stand at 6 s?"));
         });
-        r.until = 8000;
+        r.until = 9000;
         return null;
     }
 

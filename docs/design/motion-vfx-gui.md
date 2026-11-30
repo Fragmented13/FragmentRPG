@@ -30,7 +30,7 @@ A strike, a skill or an enemy move counts as built when it has all six.
 
 | Action | Length | Note |
 | --- | --- | --- |
-| Strike | 1.4 s |  |
+| Strike | 1.4 s; 1.78 s when the striker runs in | A caster's bolt keeps 1.4 s. A fighter runs in at the dash of One turn, timed (0.50 s, Angel's pick), which makes its Strike 1.78 s: proposed, Nov 29 |
 | Skill on one target | 2.0 to 2.4 s |  |
 | Skill on every enemy | 2.7 s | The board's Lava Wave |
 | Enemy move | 2.5 s | The board's Charge. The rules test assumed 3.5 s. At 2.5 s a run is about 5 minutes shorter, as the main tab's pace table says |
@@ -52,10 +52,10 @@ The board plays this on a loop. Times are seconds from the start of each action.
 | --- | --- | --- | --- | --- | --- |
 | The shown move fires | 0.00 | 0.30 | The move shown a turn ago lights up, the target is marked on the ground, the camera glides to both | A low horn | Ground mark, camera glide |
 | Wind-up | 0.30 | 0.50 | The boar draws back and paws the ground | Snort, hooves scraping | The first half of its attack clip, dust particles |
-| Dash | 0.80 | 0.16 | It crosses the gap along its lane | Hoofbeats rising | The plugin moves it while the clip plays |
-| Hold on the hit | 0.96 | 0.10 | Both freeze. Kira is tinted, sparks start, the camera jolts, the number appears | One heavy thud on metal | A hold in both clips, a short tint, one camera jump and back |
-| Recoil | 1.06 | 0.44 | Kira is knocked back and returns. Her bar drops and its white part drains. The boar hops home | Armour rattle | Hurt clip, the bar in five steps |
-| Hand-off | 1.50 | 1.00 | Camera back, the boar's next move slides in, the turn strip moves one place, your ring appears | A soft chime for your turn | Panels moved in steps |
+| Dash | 0.80 | 0.50 | It crosses the gap along its lane | Hoofbeats rising | The plugin moves it a tick at a time while it runs. 0.50 s is Angel's pick in check 3 (Nov 29): 15 ticks over 4 blocks read best, then 10; 0.16 s read as a jump |
+| Hold on the hit | 1.30 | 0.10 | Both freeze. Kira is tinted, sparks start, the camera jolts, the number appears | One heavy thud on metal | A hold in both clips, a tint of 0.27 s (8 ticks, Angel's pick in check 5), one camera jump and back |
+| Recoil | 1.40 | 0.44 | Kira is knocked back and returns. Her bar drops and its white part drains. The boar hops home | Armour rattle | Hurt clip, the bar in five steps |
+| Hand-off | 1.84 | 0.66 | Camera back, the boar's next move slides in, the turn strip moves one place, your ring appears | A soft chime for your turn | Panels moved in steps. Proposed: 0.66 s, down from 1.00, so the move stays 2.5 s with the slower dash |
 
 **Your turn, while you choose**
 
@@ -74,7 +74,7 @@ The board plays this on a loop. Times are seconds from the start of each action.
 | Linger | 1.00 | 0.60 | The wave sinks, the ground stays scorched, flames stay on all three | Crackle | An effect of our own on each unit, with the look of Hytale's Burn and none of its damage. Ground particles |
 | Settle | 1.60 | 1.10 | Camera back, plates return, Signature fills from 60 to 80% in steps, the strip moves one place | A tick for the Signature | Panels moved in steps |
 
-**A Strike, 1.4 s.** Proposed: the bar gives only its length.
+**A Strike, 1.4 s.** Proposed: the bar gives only its length. A fighter who runs in takes the Charge's dash, 0.50 s, for its Travel, so its Strike lasts 1.78 s (proposed, Nov 29).
 
 | Beat | From | Lasts | On screen |
 | --- | --- | --- | --- |
@@ -232,16 +232,16 @@ The world speaks first. What belongs to a unit is drawn at the unit, and panels 
 
 Eight short tests in the real game. They decide how the pieces above are built, so they come before any of it is built wide. Check 4 goes first: it decides how the battle screen is put together.
 
-| # | Check | Decides | If it fails |
-| --- | --- | --- | --- |
-| 1 | The clips are listed (see Clips). Still to do: play each creature's attack, Hurt and Death by name on a held creature | How much animation comes free | Start with the creatures that have all three |
-| 2 | Kill a held creature | Whether its death clip plays | Let it go a tick before it dies, or play a Down clip of our own |
-| 3 | Move a creature 4 blocks in 0.16 s | Whether a dash reads at 30 ticks a second | A leap in an arc, or a shorter dash under dust |
-| 4 | Unit plates two ways: nameplate text, and panel boxes placed from the camera's known position | The largest interface risk | Names as nameplate text, and health bars in a target panel |
-| 5 | A very short tint through an entity effect | The flash on a hit | A particle flash at the unit |
-| 6 | Hero clips: the sets are listed (see Clips). Still to do: play the Staff's cast and the Shield's Guard on a player from the plugin, and see whether a pack can add a set | How heroes move | Hytale's weapon moves only |
-| 7 | Press a hotbar key and time how soon the server knows the slot | Whether a slot can lift and targets can light before the click | The first click shows the skill, the second confirms it |
-| 8 | Seven plates, the bar and the strip updating in a two-player fight | Whether panels stay smooth in co-op | Send only what changed |
+| # | Check | Decides | If it fails | In the game (Nov 29) |
+| --- | --- | --- | --- | --- |
+| 1 | Play each creature's attack, Hurt and Death by name on a held creature (the clips are listed in Clips) | How much animation comes free | Start with the creatures that have all three | Every clip played by name on a held wolf. A held creature ran on the spot until 0.1.1 set its legs: Hytale skips frozen creatures when it works out how they move |
+| 2 | Kill a held creature | Whether its death clip plays | Let it go a tick before it dies, or play a Down clip of our own | A real death plays Hytale's fall; Angel liked letting it go a tick first a little better. It dropped loot, so 0.1.2 turns loot off. Our Death clip stood up again, so a fallen ally lies in Sleep after it |
+| 3 | Move a creature 4 blocks in 0.16 s | Whether a dash reads at 30 ticks a second | A leap in an arc, or a shorter dash under dust | 0.16 s read as a jump. Side by side, 15 ticks (0.50 s) read best, then 10: Angel's pick, now the Dash in One turn, timed |
+| 4 | Unit plates two ways: nameplate text, and panel boxes placed from the camera's known position | The largest interface risk | Names as nameplate text, and health bars in a target panel | Nameplates follow the units. Boxes placed from the camera landed well off them: the server knows neither the client's field of view nor its window size. Plates stay nameplates |
+| 5 | A very short tint through an entity effect | The flash on a hit | A particle flash at the unit | Tints of 4, 8 and 16 ticks all showed; 8 ticks (0.27 s) looked best, Angel's pick. Damage numbers show in each element's colour once the player is the hit's source |
+| 6 | Play the hero's clips (Default, Staff and Shield sets) on a player from the plugin, and see whether a pack can add a set | How heroes move | Hytale's weapon moves only | All seven of the hero's clips played on Angel's own character, once they were sent to him too. Whether a pack can add a set is still open |
+| 7 | Press a hotbar key and time how soon the server knows the slot | Whether a slot can lift and targets can light before the click | The first click shows the skill, the second confirms it | The server saw all 9 keys pressed. Angel felt a lag spike now and then |
+| 8 | Seven plates, the bar and the strip updating in a two-player fight | Whether panels stay smooth in co-op | Send only what changed | With one player: ticks 33 ms apart on average and 66 at worst, the plugin's work about 0.1 ms a tick, no stutter seen. Two players not tried yet |
 
 ## Build order
 
@@ -261,13 +261,13 @@ Milestone 1 of the main tab splits in two. Nothing after it starts until you hav
 
 | By its cue lists, 1,000 runs for each party | Four heroes | One hero, three allies |
 | --- | --- | --- |
-| A party action plays in | 2.0 s | 1.8 s |
+| A party action plays in | 2.2 s | 1.9 s |
 | An enemy action plays in | 2.5 s | 2.5 s |
-| A normal fight, a mini-boss, a boss | 64 s, 96 s, 132 s | 57 s, 82 s, 126 s |
-| A full run, fights on screen | 36 minutes | 32 minutes |
-| What the rules test's run length leaves for choosing | 7.6 s a party action | 7.8 s |
+| A normal fight, a mini-boss, a boss | 66 s, 98 s, 135 s | 59 s, 86 s, 129 s |
+| A full run, fights on screen | 37 minutes | 33 minutes |
+| What the rules test's run length leaves for choosing | 7.5 s a party action | 7.7 s |
 
-The rules test's 135 to 143 minutes for a full run are 32 to 36 minutes of fights on screen, 31.5 of camps and events, 4.6 of level-ups and about 70 of choosing. A run's length hangs mostly on how fast people choose, which only play can tell.
+The rules test's 135 to 143 minutes for a full run are 33 to 37 minutes of fights on screen, 31.5 of camps and events, 4.6 of level-ups and about 66 to 70 of choosing. A run's length hangs mostly on how fast people choose, which only play can tell.
 
 Proposals in it, for you to judge in the game and not on paper:
 

@@ -1,5 +1,5 @@
 {
- "about": "How each action plays: times in milliseconds from the action's start. The numbers for strike, charge and wave are the design doc's Motion tab (One turn, timed); the rest are proposals inside the tab's lengths. A skill entry names a template and may change any of its numbers.",
+ "about": "How each action plays: times in milliseconds from the action's start. The numbers for strike, charge and wave are the design doc's Motion tab (One turn, timed); the rest are proposals inside the tab's lengths. A skill entry names a template and may change any of its numbers. dash is the least time a unit takes to run to its target and tint how long a hit's tint lasts: Angel's picks in the game on Nov 29 (checks 3 and 5), now in the tab; the enemy templates' settle of 660 keeps a move at 2.5 s with the slower run (a proposal in the tab).",
 
  "steps": 5,
  "stepMs": 45,
@@ -8,17 +8,19 @@
  "cameraReturn": 400,
  "sidestep": 200,
  "knockback": 300,
+ "dash": 500,
+ "tint": 267,
  "jolt": {"hit": 1.0, "crit": 1.5, "kill": 2.0},
  "small": {"round": 300, "intent": 60, "turn": 300, "burn": 500, "stagger": 700, "sip": 600, "guard": 900, "fall": 600, "end": 1200},
 
  "templates": {
   "strike": {"reach": "auto", "windup": 300, "travel": 120, "hits": 80, "hold": [80, 80], "spread": [0], "recoil": 300, "linger": 0, "settle": 600},
   "bolt": {"reach": "shot", "windup": 400, "travel": 200, "hits": 100, "hold": [100, 100], "spread": [0], "recoil": 440, "linger": 260, "settle": 600},
-  "melee": {"reach": "dash", "windup": 400, "travel": 160, "hits": 100, "hold": [100, 100], "spread": [0], "recoil": 440, "linger": 300, "settle": 600},
+  "melee": {"reach": "dash", "windup": 400, "travel": 500, "hits": 100, "hold": [100, 100], "spread": [0], "recoil": 440, "linger": 300, "settle": 600},
   "wave": {"reach": "ground", "windup": 400, "travel": 200, "hits": 400, "hold": [80, 60], "spread": [0, 210, 330, 340, 340], "recoil": 0, "linger": 600, "settle": 1100},
-  "cleave": {"reach": "dash", "windup": 400, "travel": 160, "hits": 300, "hold": [80, 60], "spread": [0, 120, 200, 240, 240], "recoil": 240, "linger": 300, "settle": 800},
-  "charge": {"reach": "dash", "announce": 300, "windup": 500, "travel": 160, "hits": 100, "hold": [100, 100], "spread": [0], "recoil": 440, "linger": 0, "settle": 1000},
-  "sweep": {"reach": "dash", "announce": 300, "windup": 500, "travel": 160, "hits": 300, "hold": [80, 60], "spread": [0, 120, 200, 240, 240], "recoil": 240, "linger": 0, "settle": 1000},
+  "cleave": {"reach": "dash", "windup": 400, "travel": 500, "hits": 300, "hold": [80, 60], "spread": [0, 120, 200, 240, 240], "recoil": 240, "linger": 300, "settle": 800},
+  "charge": {"reach": "dash", "announce": 300, "windup": 500, "travel": 500, "hits": 100, "hold": [100, 100], "spread": [0], "recoil": 440, "linger": 0, "settle": 660},
+  "sweep": {"reach": "dash", "announce": 300, "windup": 500, "travel": 500, "hits": 300, "hold": [80, 60], "spread": [0, 120, 200, 240, 240], "recoil": 240, "linger": 0, "settle": 660},
   "ward": {"reach": "shot", "windup": 400, "travel": 300, "hits": 80, "hold": [80, 80], "spread": [0], "recoil": 0, "linger": 300, "settle": 720},
   "self": {"reach": "none", "windup": 400, "travel": 0, "hits": 80, "hold": [0, 0], "spread": [0], "recoil": 0, "linger": 400, "settle": 720},
   "rite": {"reach": "none", "announce": 300, "windup": 500, "travel": 0, "hits": 80, "hold": [0, 0], "spread": [0], "recoil": 0, "linger": 500, "settle": 1000}
@@ -48,7 +50,7 @@
   "Black Hole": {"template": "wave", "element": "wind", "reach": "drop", "windup": 500, "travel": 400, "hits": 500, "spread": [0, 0, 0, 0, 0, 0], "hold": [120, 120], "recoil": 0, "linger": 600, "settle": 1000},
   "Inferno": {"template": "wave", "element": "fire", "title": true, "windup": 1400, "travel": 600, "hits": 1200, "spread": [0, 300, 600, 800, 1000], "hold": [100, 120], "recoil": 0, "linger": 900, "settle": 1400,
               "again": {"windup": 500, "travel": 300, "hits": 600, "spread": [0, 150, 300, 400, 480], "linger": 600, "settle": 1000}},
-  "Execute": {"template": "melee", "title": true, "windup": 900, "travel": 200, "hits": 160, "hold": [160, 160], "recoil": 600, "linger": 400, "settle": 1000,
+  "Execute": {"template": "melee", "title": true, "windup": 900, "travel": 500, "hits": 160, "hold": [160, 160], "recoil": 600, "linger": 400, "settle": 1000,
               "again": {"windup": 500, "settle": 800}},
   "Revival": {"template": "self", "title": true, "windup": 1200, "hits": 200, "linger": 1400, "settle": 1200, "again": {"windup": 600, "linger": 700, "settle": 800}},
   "Bastion": {"template": "self", "element": "earth", "title": true, "windup": 1000, "hits": 200, "linger": 1000, "settle": 1000, "again": {"windup": 500, "linger": 600, "settle": 800}},

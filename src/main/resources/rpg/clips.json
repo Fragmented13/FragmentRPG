@@ -1,10 +1,10 @@
 {
- "about": "Which clip plays a cue's role for each unit. A plain name is one of the model's animation sets (Idle, Hurt, Death, Alerted ...); 'Set:Clip' is a clip of an item-animation set, the way creatures attack (docs/tech-notes.md lists the names read from the game). A role a unit has no clip for plays nothing. Sounds are the creature's own, played with its hurt and down clips.",
+ "about": "Which clip plays a cue's role for each unit. A plain name is one of the model's animation sets (Idle, Hurt, Death, Alerted ...); 'Set:Clip' is a clip of an item-animation set, the way creatures attack (docs/tech-notes.md lists the names read from the game). A role a unit has no clip for plays nothing. Sounds are the creature's own, played with its hurt and down clips. An enemy that falls dies Hytale's own death (no clip of ours, no loot). An ally that falls plays its down clip, then lies in its 'lie' clip until it is revived; downMs is how long its down clip lasts (its Death animation's frames at 60 fps, read from the game's model files on Nov 29).",
 
  "units": {
-  "Wolf":              {"role": "Wolf_Black", "clips": {"windup": "Alerted", "attack": "Wolf_Black_Default:Bite", "cast": "Howl", "hurt": "Hurt", "dazed": "Hurt", "down": "Death", "guard": "Alerted"},
+  "Wolf":              {"role": "Wolf_Black", "clips": {"windup": "Alerted", "attack": "Wolf_Black_Default:Bite", "cast": "Howl", "hurt": "Hurt", "dazed": "Hurt", "down": "Death", "guard": "Alerted", "lie": "Sleep"}, "downMs": 667,
                         "sounds": {"windup": "SFX_Wolf_Alerted", "hurt": "SFX_Wolf_Hurt", "down": "SFX_Wolf_Death"}},
-  "Bear":              {"role": "Bear_Grizzly", "clips": {"windup": "Alerted", "attack": "Bear_Grizzly_Default:SwipeLeft", "cast": "Bear_Grizzly_Default:Stomp", "hurt": "Hurt", "dazed": "Hurt", "down": "Death", "guard": "Alerted"},
+  "Bear":              {"role": "Bear_Grizzly", "clips": {"windup": "Alerted", "attack": "Bear_Grizzly_Default:SwipeLeft", "cast": "Bear_Grizzly_Default:Stomp", "hurt": "Hurt", "dazed": "Hurt", "down": "Death", "guard": "Alerted", "lie": "Sleep"}, "downMs": 2000,
                         "sounds": {"windup": "SFX_Bear_Grizzly_Alerted", "attack": "SFX_Bear_Grizzly_Attack", "hurt": "SFX_Bear_Grizzly_Hurt", "down": "SFX_Bear_Grizzly_Death"}},
   "Skeleton Archer":   {"role": "Skeleton_Archer", "clips": {"windup": "Alerted", "attack": "Alerted", "cast": "Alerted", "hurt": "Hurt", "dazed": "Hurt", "down": "Death", "guard": "Alerted"},
                         "sounds": {"windup": "SFX_Skeleton_Alerted", "hurt": "SFX_Skeleton_Hurt", "down": "SFX_Skeleton_Death_1"}},
@@ -17,7 +17,7 @@
   "Aberrant Brute":    {"role": "Zombie_Aberrant_Big", "clips": {"windup": "Alerted", "attack": "Alerted", "hurt": "Hurt", "down": "Death"}},
   "Trork Chieftain":   {"role": "Trork_Chieftain", "clips": {"windup": "Alerted", "attack": "Trork_Battleaxe:SwingDown", "cast": "Alerted", "hurt": "Hurt", "hurt-burn": "HurtBurn", "down": "Death"},
                         "sounds": {"windup": "SFX_Trork_Chieftain_Alerted", "hurt": "SFX_Trork_Chieftain_Hurt", "down": "SFX_Trork_Chieftain_Death"}},
-  "Owl":               {"role": "Owl_Brown", "clips": {"hurt": "Hurt", "down": "Death"}}
+  "Owl":               {"role": "Owl_Brown", "clips": {"hurt": "Hurt", "down": "Death", "lie": "Sleep"}, "downMs": 500}
  },
 
  "player": {"clips": {"windup": "Default:SwingLeft", "attack": "Default:SwingRight", "cast": "Staff:CastSummonCharging", "release": "Staff:CastSummon",

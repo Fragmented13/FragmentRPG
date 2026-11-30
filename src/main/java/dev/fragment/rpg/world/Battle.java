@@ -9,6 +9,7 @@ import com.hypixel.hytale.math.vector.Rotation3f;
 import com.hypixel.hytale.protocol.MovementStates;
 import com.hypixel.hytale.protocol.packets.interface_.HudComponent;
 import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.asset.type.gameplay.DeathConfig;
 import com.hypixel.hytale.server.core.entity.Frozen;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.entity.movement.MovementStatesComponent;
@@ -18,6 +19,9 @@ import com.hypixel.hytale.server.core.inventory.InventoryComponent;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
 import com.hypixel.hytale.server.core.modules.entity.component.HeadRotation;
+import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
+import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
+import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.ProjectilePassthrough;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
@@ -67,6 +71,8 @@ final class Battle {
 
     /** A seat's health in the rules says nothing about the NPC's own: it is set this high so that the numbers shown never kill it. */
     static final float NPC_HEALTH = 1_000_000f;
+    /** How long a dead enemy's body may lie before the fight takes it away, if the game has not by then. */
+    static final long BODY_MS = 4000;
     private static final String HEALTH_MOD = "FragmentRPG_Battle";
     /** Hytale's own HUD parts hidden during a fight (and shown again after). */
     private static final HudComponent[] HIDDEN = {HudComponent.Hotbar, HudComponent.Health, HudComponent.Mana, HudComponent.Stamina,
@@ -381,6 +387,36 @@ final class Battle {
     static void face(Store<EntityStore> store, BattleUnit u) {
         if (!u.live() || u.player) return;
         turn(store, u.ref, u.yaw);
+    }
+
+    /**
+     * An enemy dies Hytale's own death: let go, then killed a tick later (Angel's pick in check 2, Nov 29), so the game
+     * plays its fall and takes the body away. Its loot stays where it is: NPCDamageSystems.DropDeathItems drops an NPC's
+     * items only when its death's items-loss mode is ALL, the mode a DeathComponent starts with (0.7.7), and this one is
+     * set to NONE as soon as it is added (Store.addComponent adds it at once; only player deaths change the mode later).
+     * Its plate goes with it. If the body still lies there after BODY_MS, the fight takes it away.
+     */
+    static void die(Battle b, BattleUnit u, long now) {
+        if (u.player || !u.live()) return;
+        Store<EntityStore> store = b.store();
+        Ref<EntityStore> ref = u.ref;
+        store.tryRemoveComponent(ref, Frozen.getComponentType());
+        Nameplate plate = store.getComponent(ref, Nameplate.getComponentType());
+        if (plate != null) plate.setText("");
+        long at = now + RpgPlugin.TICK_MS;
+        b.runners.add(t -> {
+            if (t < at) return true;
+            if (ref.isValid()) kill(store, ref);
+            return false;
+        });
+        u.removeAt = now + BODY_MS;
+    }
+
+    /** A death with no loot (see die). */
+    static void kill(Store<EntityStore> store, Ref<EntityStore> ref) {
+        DeathComponent.tryAddComponent(store, ref, new Damage(Damage.NULL_SOURCE, DamageCause.COMMAND, 1e7f));
+        DeathComponent d = store.getComponent(ref, DeathComponent.getComponentType());
+        if (d != null) d.setItemsLossMode(DeathConfig.ItemsLossMode.NONE);
     }
 
     /** Turns an NPC, body and head, to a yaw. */

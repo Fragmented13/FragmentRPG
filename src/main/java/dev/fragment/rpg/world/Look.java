@@ -32,8 +32,8 @@ final class Look {
         }
     }
 
-    /** One unit's look: its NPC role, its clips and its own sounds by cue role. */
-    record UnitLook(String role, Map<String, Clip> clips, Map<String, String> sounds) { }
+    /** One unit's look: its NPC role, its clips and its own sounds by cue role, and how long its Death clip lasts. */
+    record UnitLook(String role, Map<String, Clip> clips, Map<String, String> sounds, int downMs) { }
 
     final JsonObject stage, clips, look;
     private final Map<String, UnitLook> units = new HashMap<>();
@@ -56,7 +56,7 @@ final class Look {
         Map<String, String> s = new HashMap<>();
         if (o.has("clips")) for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("clips").entrySet()) c.put(e.getKey(), Clip.parse(e.getValue().getAsString()));
         if (o.has("sounds")) for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("sounds").entrySet()) s.put(e.getKey(), e.getValue().getAsString());
-        return new UnitLook(o.has("role") ? o.get("role").getAsString() : null, c, s);
+        return new UnitLook(o.has("role") ? o.get("role").getAsString() : null, c, s, o.has("downMs") ? o.get("downMs").getAsInt() : 1000);
     }
 
     static Look load() {

@@ -150,7 +150,7 @@ public final class StagePlayer implements FightLog {
         closeTurn();
         int at = begin(0);
         put(at, Cue.Kind.NUMBER, "burn", unit, null, 0, NONE, damage, null);
-        if (!opt.reduced) put(at, Cue.Kind.TINT, "fire", unit, null, 100, NONE, NONE, null);
+        if (!opt.reduced) put(at, Cue.Kind.TINT, "fire", unit, null, actions.tint > 0 ? actions.tint : 100, NONE, NONE, null);
         if (unit.hp > 0) put(at, Cue.Kind.CLIP, "hurt-burn", unit, null, 0, NONE, NONE, null);
         sound(at, "burn", 0, null);
         put(at, Cue.Kind.PLATE, "hp", unit, null, 0, from, unit.hp, null);
@@ -477,7 +477,7 @@ public final class StagePlayer implements FightLog {
         }
         // the hold, the tint, the knock-back, the number, the sound and the camera's jolt together
         if (!opt.reduced) {
-            put(at, Cue.Kind.TINT, p.element, tgt, null, Math.max(hold, 66), NONE, NONE, null);
+            put(at, Cue.Kind.TINT, p.element, tgt, null, actions.tint > 0 ? actions.tint : Math.max(hold, 66), NONE, NONE, null);
             put(at, Cue.Kind.CAMERA, "jolt", tgt, null, 0, NONE, h.fell ? actions.joltKill : h.crit ? actions.joltCrit : actions.joltHit, null);
         }
         effect(at, "land", tgt, null, 0, p, null);

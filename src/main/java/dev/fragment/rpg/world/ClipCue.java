@@ -20,25 +20,54 @@ import java.util.concurrent.ConcurrentHashMap;
 final class ClipCue {
     private ClipCue() { }
 
-    /** How long a fallen unit lies before it goes (its Death clip, roughly). */
-    static final long DOWN_MS = 1400;
     private static final Map<String, ItemPlayerAnimations> SETS = new ConcurrentHashMap<>();
 
     static void play(Battle b, Cue c, long now) {
         BattleUnit u = b.of(c.unit);
         if (u == null || !u.live()) return;
+        String sound = u.look.sounds().get(c.what.equals("hurt-burn") ? "hurt" : c.what);
+        if (sound != null) SoundCue.sound(b, sound, 1f);
+        if (c.what.equals("down") && !u.player) {
+            u.down = true;
+            if (u.unit.side != 0) {
+                Battle.die(b, u, now);      // an enemy: Hytale's own death, without loot
+                return;
+            }
+            lieDown(b, u, now);             // an ally: down until it is revived
+            return;
+        }
+        if (c.what.equals("up")) {
+            u.down = false;
+            u.removeAt = -1;
+            if (!u.player) {
+                AnimationUtils.stopAnimation(u.ref, AnimationSlot.Action, true, b.store());
+                Battle.pose(b.store(), u.ref, false);
+            }
+        }
         Look.Clip clip = u.look.clips().get(c.what);
         if (clip == null && c.what.equals("hurt-burn")) clip = u.look.clips().get("hurt");
         if (clip != null) play(b.store(), u.ref, clip);
-        String sound = u.look.sounds().get(c.what.equals("hurt-burn") ? "hurt" : c.what);
-        if (sound != null) SoundCue.sound(b, sound, 1f);
-        if (c.what.equals("down")) {
-            u.down = true;
-            if (!u.player) u.removeAt = now + DOWN_MS;
-        } else if (c.what.equals("up")) {
-            u.down = false;
-            u.removeAt = -1;
-        }
+        if (c.what.equals("down")) u.down = true;
+    }
+
+    /**
+     * An ally that falls plays its Death clip, then lies in its Sleep clip until a Revival stands it up ("up"). A
+     * clip played on the Action slot ends and gives the unit back its standing pose, so the Death clip alone fell and
+     * stood again (check 1, Nov 29). Sleep loops (its Looping is unset in the models, as Idle's is), and the lane engine
+     * keeps its frozen plants lying down with it in the same game. The fight never takes an ally away while it is down.
+     */
+    private static void lieDown(Battle b, BattleUnit u, long now) {
+        u.removeAt = -1;
+        Look.Clip death = u.look.clips().get("down");
+        if (death != null) play(b.store(), u.ref, death);
+        Look.Clip lie = u.look.clips().get("lie");
+        if (lie == null) return;
+        long at = now + Math.max(0, u.look.downMs() - 60);
+        b.runners.add(t -> {
+            if (t < at) return true;
+            if (u.down && u.live()) play(b.store(), u.ref, lie);
+            return false;
+        });
     }
 
     /**

@@ -68,8 +68,9 @@ class StagePlayerTest {
 
     /**
      * "Enemy move: the boar's Charge on Kira, 2.5 s". The shown move fires at 0.00, the wind-up starts at 0.30, the
-     * dash at 0.80, the hold on the hit at 0.96 for 0.10, the recoil at 1.06, the hand-off at 1.50, and the next
-     * unit's ring and chime come inside the hand-off.
+     * dash at 0.80 for 0.50 (Angel's pick, Nov 29), the hold on the hit at 1.30 for 0.10 with a tint of 0.27 s (his
+     * pick), the recoil at 1.40, the hand-off at 1.84 for 0.66 (proposed), and the next unit's ring and chime come
+     * inside the hand-off.
      */
     @Test
     void anEnemysMoveIsTheTabsCharge() {
@@ -85,8 +86,8 @@ class StagePlayerTest {
         assertEquals(List.of("round", "turn Zombie", "Bite: Zombie", "turn Tank"), names(seg));
         Beat bite = seg.beat("Bite: Zombie");
         assertEquals(2500, bite.length);
-        assertEquals(bite.start + 1500, bite.settleAt);
-        assertEquals(bite.start + 2000, seg.beat("turn Tank").start, "the ring appears inside the hand-off");
+        assertEquals(bite.start + 1840, bite.settleAt);
+        assertEquals(bite.start + 2000, seg.beat("turn Tank").start, "the ring appears inside the hand-off, 0.5 s before its end");
         assertEquals(bite.end(), seg.length, "and the player may act when the hand-off ends");
         same(List.of(
                 "0 PANEL skill-name Zombie 2500ms \"Bite\"",
@@ -97,31 +98,31 @@ class StagePlayerTest {
                 "300 CLIP windup Zombie 500ms",                     // it draws back
                 "300 EFFECT gather Zombie 500ms \"plain\"",
                 "300 SOUND windup \"plain\"",
-                "800 MOVE dash Zombie > Tank 160ms",                // it crosses the gap
+                "800 MOVE dash Zombie > Tank 500ms",                // it crosses the gap
                 "800 CLIP attack Zombie",
                 "800 SOUND travel \"plain\"",
-                "960 HOLD hit Zombie > Tank 100ms",                 // both freeze
-                "960 TINT plain Tank 100ms",
-                "960 CAMERA jolt Tank",
-                "960 EFFECT land Tank \"plain\"",
-                "960 NUMBER hit Tank \"plain\"",
-                "960 SOUND hit \"plain\"",
-                "960 PLATE hp Tank",                                // the bar drops at once
-                "960 PANEL signature Tank 0..5 225ms",              // a hit charges the Signature by 5
-                "1060 PLATE drain Tank 225ms",                      // and its white part drains in five steps
-                "1060 CLIP hurt Tank",
-                "1060 MOVE knockback Tank 440ms",                   // knocked back, and returns
-                "1060 MOVE home Zombie 440ms",                      // the enemy hops home
-                "1060 SOUND recoil \"plain\"",
-                "1500 PLATE intent Zombie \"Bite > Tank\"",         // its next move slides in
-                "1500 CAMERA return 400ms",
-                "1500 PANEL strip \"next\"",                        // the turn strip moves one place
-                "1500 SOUND settle \"plain\"",
+                "1300 HOLD hit Zombie > Tank 100ms",                // both freeze
+                "1300 TINT plain Tank 267ms",
+                "1300 CAMERA jolt Tank",
+                "1300 EFFECT land Tank \"plain\"",
+                "1300 NUMBER hit Tank \"plain\"",
+                "1300 SOUND hit \"plain\"",
+                "1300 PLATE hp Tank",                               // the bar drops at once
+                "1300 PANEL signature Tank 0..5 225ms",             // a hit charges the Signature by 5
+                "1400 PLATE drain Tank 225ms",                     // and its white part drains in five steps
+                "1400 CLIP hurt Tank",
+                "1400 MOVE knockback Tank 440ms",                  // knocked back, and returns
+                "1400 MOVE home Zombie 440ms",                     // the enemy hops home
+                "1400 SOUND recoil \"plain\"",
+                "1840 PLATE intent Zombie \"Bite > Tank\"",        // its next move slides in
+                "1840 CAMERA return 400ms",
+                "1840 PANEL strip \"next\"",                       // the turn strip moves one place
+                "1840 SOUND settle \"plain\"",
                 "2000 MARK ring Tank",                              // your ring appears
                 "2000 PANEL corner Tank \"Tank\"",
                 "2000 SOUND turn",                                  // a soft chime for your turn
                 "2000 PANEL skillbar-up Tank 225ms",
-                "2000 PANEL mana Tank 8..13 225ms"                  // mana flows in: 32 x 0.25, plus a Flow of 5
+                "2000 PANEL mana Tank 8..13 225ms"                 // mana flows in: 32 x 0.25, plus a Flow of 5
         ), sheet(seg, "Bite: Zombie"));
     }
 
@@ -174,7 +175,7 @@ class StagePlayerTest {
                 "400 CAMERA follow Mage 200ms \"all\"",
                 "400 SOUND travel \"fire\"",
                 "600 HOLD hit Mage > Zombie 80ms",                  // the first hit holds 0.08 s
-                "600 TINT fire Zombie 80ms",
+                "600 TINT fire Zombie 267ms",
                 "600 CAMERA jolt Zombie",
                 "600 EFFECT land Zombie \"fire\"",
                 "600 NUMBER hit Zombie \"fire\"",
@@ -183,7 +184,7 @@ class StagePlayerTest {
                 "680 PLATE drain Zombie 225ms",
                 "680 CLIP hurt Zombie",
                 "680 MOVE knockback Zombie 300ms",
-                "810 TINT fire Ghoul 66ms",                         // the one between does not hold
+                "810 TINT fire Ghoul 267ms",                        // the one between does not hold
                 "810 CAMERA jolt Ghoul",
                 "810 EFFECT land Ghoul \"fire\"",
                 "810 NUMBER hit Ghoul \"fire\"",
@@ -193,7 +194,7 @@ class StagePlayerTest {
                 "810 CLIP hurt Ghoul",
                 "810 MOVE knockback Ghoul 300ms",
                 "930 HOLD hit Mage > Trork Warrior 60ms",           // the last holds 0.06 s
-                "930 TINT fire Trork Warrior 66ms",
+                "930 TINT fire Trork Warrior 267ms",
                 "930 CAMERA jolt Trork Warrior",
                 "930 EFFECT land Trork Warrior \"fire\"",
                 "930 NUMBER hit Trork Warrior \"fire\"",
@@ -240,40 +241,40 @@ class StagePlayerTest {
         f.advance();
         Segment bolt = stage.take();
 
-        assertEquals(1400, blow.beat("Strike: Warrior").length);
+        assertEquals(1780, blow.beat("Strike: Warrior").length);    // he runs in at the tab's dash: 0.38 s longer
         List<String> got = sheet(blow, "Strike: Warrior");
-        assertEquals(900, blow.beat("turn Mage").start);
-        got.removeIf(line -> line.startsWith("900 "));          // the Mage's turn opens inside the settle
+        assertEquals(1280, blow.beat("turn Mage").start);
+        got.removeIf(line -> line.startsWith("1280 "));         // the Mage's turn opens inside the settle
         same(List.of(
-                "0 PANEL skill-name Warrior 1400ms \"Strike\"",
+                "0 PANEL skill-name Warrior 1780ms \"Strike\"",
                 "0 PANEL skillbar-away Warrior 225ms",
                 "0 PLATE hide Mage",
                 "0 CLIP windup Warrior 300ms",                      // a wind-up you can read: at least 0.3 s
                 "0 EFFECT gather Warrior 300ms \"plain\"",
                 "0 CAMERA push Warrior 300ms",
                 "0 SOUND windup \"plain\"",
-                "300 MOVE dash Warrior > Zombie 120ms",
+                "300 MOVE dash Warrior > Zombie 500ms",
                 "300 CLIP attack Warrior",
-                "300 CAMERA follow Warrior > Zombie 120ms",
+                "300 CAMERA follow Warrior > Zombie 500ms",
                 "300 SOUND travel \"plain\"",
-                "420 HOLD hit Warrior > Zombie 80ms",
-                "420 TINT plain Zombie 80ms",
-                "420 CAMERA jolt Zombie",
-                "420 EFFECT land Zombie \"plain\"",
-                "420 NUMBER hit Zombie \"plain\"",
-                "420 SOUND hit \"plain\"",
-                "420 PLATE hp Zombie",
-                "500 PLATE drain Zombie 225ms",
-                "500 CLIP hurt Zombie",
-                "500 MOVE knockback Zombie 300ms",
-                "500 MOVE home Warrior 300ms",
-                "500 SOUND recoil \"plain\"",
-                "800 CAMERA return 400ms",
-                "800 PLATE show Mage",
-                "800 PANEL mana Warrior 8..12 225ms",               // a Strike brings one more Flow: 4 + 4 + 4
-                "800 PANEL signature Warrior 0..20 225ms",
-                "800 PANEL strip \"next\"",
-                "800 SOUND settle \"plain\""
+                "800 HOLD hit Warrior > Zombie 80ms",
+                "800 TINT plain Zombie 267ms",
+                "800 CAMERA jolt Zombie",
+                "800 EFFECT land Zombie \"plain\"",
+                "800 NUMBER hit Zombie \"plain\"",
+                "800 SOUND hit \"plain\"",
+                "800 PLATE hp Zombie",
+                "880 PLATE drain Zombie 225ms",
+                "880 CLIP hurt Zombie",
+                "880 MOVE knockback Zombie 300ms",
+                "880 MOVE home Warrior 300ms",
+                "880 SOUND recoil \"plain\"",
+                "1180 CAMERA return 400ms",
+                "1180 PLATE show Mage",
+                "1180 PANEL mana Warrior 8..12 225ms",              // a Strike brings one more Flow: 4 + 4 + 4
+                "1180 PANEL signature Warrior 0..20 225ms",
+                "1180 PANEL strip \"next\"",
+                "1180 SOUND settle \"plain\""
         ), got);
 
         assertEquals(1400, bolt.beat("Strike: Mage").length);
