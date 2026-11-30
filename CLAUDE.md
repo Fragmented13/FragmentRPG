@@ -21,6 +21,10 @@ fields, and effects as painted sprites and flipbooks in the manner of its partic
 P3 tab). He found it "a lot better" and said "maybe shadows": the fourth pass (Nov 30; waits on his word) puts one
 light on every piece (hard shadows, plates with a thickness, sunk fields and faces, cloth in flat tones), and
 proposes lighting the fight itself with a low sun, which the game can set for one player (untried; P3.1's check 14).
+The fifth pass (Nov 30; waits on his word) answers his next note, that the mage's emblem and the skill icons miss
+a lot beside the game's own creature pictures: a hero's face is now a render of a textured bust of our own
+(`bust3.py`, on `blocky.py` copied from fragment-fishing), and a cell shows the game's own picture wherever it has
+one (an item's, or one of its eight ability icons); our own move icons still need a repaint to that level.
 He also asked for more animation than the creatures have (an acid breath, a boss's Last Rend): four ways that touch
 none of Hytale's files are in the tech notes and the P3 tab (Proposed; check 13 before any move is built on one).
 Next: build P3.0 (six faults), P3.1 (lens, seats and light) and P3.2 (the kit in the game); all three prompts are
@@ -119,7 +123,8 @@ The P3 mock (Nov 29): `design/render/stage3.py all` (the new stage, its masks an
 `hud3.py` (the interface kit in four looks, drawn from shapes; A, Hewn, is the one picked; its 24 px sprites are
 superseded), `paint3.py` (look A's skill icons, painted at 512 px and kept at 128; `python3 paint3.py` draws them
 all), `vfx3.py` (effect sprites in the manner of the game's particle art: a blast as a flipbook, flame, smoke, a ring
-and a scorch; `python3 vfx3.py` draws the sheet) and `screen3.py all` (the screens: today's interface, your turn in
+and a scorch; `python3 vfx3.py` draws the sheet), `bust3.py` (a hero's face: a bust in Hytale's model format, built
+and rendered with `blocky.py`; `python3 bust3.py` draws it and its sheet) and `screen3.py all` (the screens: today's interface, your turn in
 each look, a hit, the looks side by side), all into `/home/claude/render/out/p3/`. `kit3.py` cuts look A into the
 game's textures and `kit.json` (default: into `assets/.../Hud/FragmentRPG/Kit`, which is the pack's own art and is
 committed; `kit3.py sheet` to look it over; `kit3.py proof <folder>` puts a part of the interface together from the
@@ -127,7 +132,8 @@ written files alone, as the markup will). Whole panels carry their shadow (`pad`
 piece laid over it (tech notes, "Look A as textures").
 `design/render/real3.py <folder>` lays the same kit over frames of Angel's own game (prep, turn, hit; `sun` after the
 look fakes a low sun's long shadows and says so on the picture): a proof for his eyes in the chat, at his word that
-stand-ins are hard to judge. Its frames and its pictures show Hytale's own art, so
+stand-ins are hard to judge. `real3.GAME` names the game's own picture for a move where it has one; the pictures
+lie in `<folder>/icons`, as its creature portraits lie in `<folder>/portraits`. Its frames and its pictures show Hytale's own art, so
 they live in a folder outside the repository (the script refuses one inside) and never go on the canvas.
 
 ## The working split so far

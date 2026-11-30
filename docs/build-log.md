@@ -509,9 +509,37 @@ bit better though mmm maybe shadows".
   follows.
 
 **Numbers**
-- No Java changed. P3 tab rev 11.
+- No Java changed. P3 tab rev 11 (13 after the fifth pass, below).
 
 **Open**
 - His word on the fourth pass, and which shadows he meant: on the interface, in the icons, or in the world.
 - Checks 13 (clips) and 14 (light) in the game.
 - Nothing of P3.0, P3.1 or P3.2 is built.
+
+## 2026-11-30, 15:10 Central: a hero's face as a render, the game's own pictures in the cells (Fable 5.2)
+
+Angel, on the fourth pass: "seems better maybe. Another thing would be the art still like looking up top for who goes
+next ... just looking at mage portrait compared to the hytale mobs ones it does seem like a lot is missing, also all
+the other spells/actions/potion".
+
+**Why** A creature's picture in the game is a render of its textured model. The mage's emblem and the skill icons
+were flat paintings of a few shapes. Looked at again beside the game's own (a sheet from Nov 29): its rune icons are
+larger in the frame, built on one diagonal, in six or seven tones; ours are centred, even, five tones.
+
+**What was done**
+- `design/render/blocky.py`, copied from fragment-fishing (its model and clip toolkit and its renderer; one change,
+  a cut-out render). `bust3.py`: an original mage's bust in Hytale's model format (30 boxes, a 256 px texture),
+  rendered three quarters on. It is the hero's face in the turn order and on its plate; the kit ships `Face_Mage`.
+- A cell can show a picture given to it (`hud3.GAME_ICONS`), and is cut in layers for that (`cell_back`, `cell_lip`;
+  kit: `CellBack_<Hue>` in six hues, `CellLip`). The proofs on his frames show the game's own pictures where it has
+  one (`real3.GAME`): the crystal staff, `Rune_Fireball`, the ice and fire essences, the iron shield, `Potion_Health`,
+  the battleaxe, `Rune_ChargedShot`. The wolf's claw and the locks are still ours.
+- Kit: 128 pieces, 4.2 MB. The P3.2 prompt follows (a cell's picture is the game's where `look.json` names one).
+- Sent: your turn, the hit, the bust from three sides with its texture.
+
+**Open**
+- His word. Whether a class's bust or the player's own avatar should stand for a hero (nothing known shows an
+  avatar in a HUD; to look for with the PC).
+- The repaint of our own move icons to the rune icons' level: not started.
+- `ItemIcon` in our HUD and `AssetImage` in a HUD: P3.2's check 11.
+

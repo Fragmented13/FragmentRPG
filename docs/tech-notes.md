@@ -460,6 +460,33 @@ rod's shadow along its top. For the kit this means: every 9-slice source keeps i
 the `pad`, then the corner), and three kinds of piece are a shadow alone, laid before what throws it:
 `PennantShadow_S` and `_L`, `CellShadow` and `CellShadowUp` (the chosen cell stands higher). 121 pieces, 4.0 MB.
 
+The fifth pass (Nov 30, Angel: beside the game's own creature pictures the mage's emblem and the skill icons miss
+a lot). Why: a creature's picture is a render of its textured model, and the emblem and the icons were flat
+paintings of a few shapes. Two answers.
+
+- A hero's face is a render too. `design/render/bust3.py` builds an original mage's bust in Hytale's own model
+  format (30 boxes, a 256 px texture at 64 texels a block: a face with eyes and brows, white hair in strands, a
+  patched hat with a band and stars, a robe with trim, a crystal staff) with `blocky.py`, copied from
+  fragment-fishing, and renders it three quarters on, as the game renders a creature. The kit ships it as
+  `Face_Mage`, 128 px as the game's pictures are; `Emblem_Mage` is gone. It is a class's portrait: a player's own
+  avatar would be better and nothing is known that shows one (to look for when the PC is linked: a preview element
+  in the client).
+- A cell shows the game's own picture where the game has one. Its item pictures (`Icons/ItemsGenerated/<Item>.png`,
+  64 px: `Potion_Health`, `Weapon_Staff_Crystal_*`, `Weapon_Shield_Iron`, `Weapon_Battleaxe_Iron`,
+  `Ingredient_Fire_Essence`, `Ingredient_Ice_Essence`, `Weapon_Spellbook_Fire` and `_Frost`, 4,537 in all) and its
+  eight ability icons (`Icons/Abilities/Rune_*.png`, 128 px) are on every client. An `ItemIcon` shows an item's
+  picture by its id (proven in the fishing plugin's HUD); an `AssetImage` shows any picture by its path (the game's
+  Memories page; in a HUD untried). For these a cell is three layers: `CellBack_<Hue>` (a rayed ground of ours: Fire,
+  Ice, Blood, Steel, Teal, Earth), the game's picture, then `CellLip` (the lip and its shade). The proof's map is
+  `real3.GAME`: Strike the crystal staff, Fireball `Rune_Fireball`, Frost Bolt the ice essence, Guard the iron
+  shield, Inferno the fire essence, Potion `Potion_Health`, a Trork's swing the battleaxe, an archer's shot
+  `Rune_ChargedShot`. For the proof the pictures were cut from a sheet made on his PC on Nov 29 (outside the repo).
+- What is left for us to paint is every move the game has no picture for: most spells of a full game, and creatures'
+  moves (a bite, a maul, a roar). `paint3.py`'s thirteen are not at the level of the game's rune icons yet: those
+  are larger in the frame and cut by it, built on one diagonal, in six or seven tones, on streaks that follow the
+  move rather than even rays. That repaint is the next art job, judged beside `Rune_Fireball` in the same bar.
+128 pieces, 4.2 MB.
+
 ## Engine levers for P3 (read 2026-11-29 in the 0.7.7 jar)
 
 Read with `javap` (`-p` for fields); none is used yet, so each needs its first try in the game.

@@ -63,6 +63,8 @@ DARK = ("forged", "hewn", "native")
 
 KINDS = {}                              # unit key -> glyph name: a unit shown by a mark of its kind instead of a head
 PORTRAITS = {}                          # unit key -> a square picture of its head (a proof on the real game sets these)
+GAME_ICONS = {}                         # glyph name -> a square picture that stands in a cell in place of our painting
+                                        # (a proof on the real game: the game's own picture of a potion, a staff, a spell)
 SANS_TITLES = [False]                   # a look can ask for its titles in the game's own sans (set by title_font)
 
 
@@ -884,31 +886,56 @@ def glyph(name, px, top=(255, 255, 255), bot=(214, 220, 236), edge=(10, 10, 16))
 SPRITES = ("strike", "fireball", "frost", "guard", "inferno", "potion", "lock", "claw", "arrow", "axe", "roar")
 
 
-def painted_cell(name, px, st, dim=False):
-    """A skill's cell with its painted icon (paint3.py): the painting to the cell's own edge, an iron lip round it."""
+BACKS = {"Fire": ((44, 10, 4), (146, 46, 10)), "Ice": ((6, 20, 56), (24, 72, 152)), "Blood": ((46, 8, 20), (124, 24, 46)),
+         "Steel": ((10, 18, 44), (36, 66, 126)), "Teal": ((6, 34, 40), (22, 100, 108)), "Earth": ((30, 16, 10), (98, 58, 30))}
+                                        # a cell's rayed ground, by hue: what one of the game's own pictures is laid on
+
+
+def cell_shape(px, st):
     n = px * S
-    pic = paint3.painted(name, n)
-    if dim:
-        a = np.asarray(pic).astype(np.float32)
-        g = a[..., :3].mean(axis=2, keepdims=True)
-        a[..., :3] = a[..., :3] * 0.58 if dim == "low" else (a[..., :3] * 0.2 + g * 0.8) * 0.6
-        pic = Image.fromarray(a.astype(np.uint8), "RGBA")
     pts = shape((0, 0, n - 1, n - 1), n * 0.14, st["corner"])
-    m = mask_of((n, n), pts)
+    return n, pts, mask_of((n, n), pts)
+
+
+def cell_lip(px, st):
+    """What lies over a cell's picture: the shade of its iron lip along the picture's upper and left sides (a deep
+    look), and the lip itself. Transparent where the picture shows."""
+    n, pts, m = cell_shape(px, st)
     out = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-    out.paste(pic, (0, 0), m)
-    if st.get("deep"):                                      # the painting lies under the lip: shade along its upper and left sides
+    if st.get("deep"):
         yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
         k = np.maximum(np.clip(1 - yy / (0.17 * n), 0, 1) ** 1.7 * 0.60, np.clip(1 - xx / (0.11 * n), 0, 1) ** 1.7 * 0.40)
-        a = np.asarray(out).astype(np.float32)
-        a[..., :3] *= (1 - k)[..., None]
-        out = Image.fromarray(a.astype(np.uint8), "RGBA")
+        out.putalpha(ImageChops.multiply(Image.fromarray((k * 255).astype(np.uint8)), m))
     d = ImageDraw.Draw(out)
     lip = max(S, int(round(n * 0.03)))
     inner = shape((lip, lip, n - 1 - lip, n - 1 - lip), n * 0.14 - lip, st["corner"])
     d.line(inner + [inner[0]], fill=(0, 0, 0, 150), width=S)
     edges(d, pts, tuple(min(255, v + 44) for v in st["rim_hi"]) + (255,), st["rim_edge"] + (255,), lip)
     d.line(pts + [pts[0]], fill=st["rim_edge"] + (255,), width=S)
+    return out
+
+
+def cell_back(hue, px, st):
+    """A cell's rayed ground alone, cut to the cell: one of the game's own pictures is laid on it, then the lip."""
+    n, _pts, m = cell_shape(px, st)
+    out = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    out.paste(paint3.backdrop(BACKS[hue][0], BACKS[hue][1], seed=3 + sorted(BACKS).index(hue)).resize((n, n), Image.LANCZOS), (0, 0), m)
+    return out
+
+
+def painted_cell(name, px, st, dim=False):
+    """A skill's cell: its picture to the cell's own edge (our painting, paint3.py, or a picture a proof gave), and
+    the iron lip over it."""
+    n, _pts, m = cell_shape(px, st)
+    pic = GAME_ICONS[name].resize((n, n), Image.LANCZOS) if name in GAME_ICONS else paint3.painted(name, n)
+    if dim:
+        a = np.asarray(pic).astype(np.float32)
+        g = a[..., :3].mean(axis=2, keepdims=True)
+        a[..., :3] = a[..., :3] * 0.58 if dim == "low" else (a[..., :3] * 0.2 + g * 0.8) * 0.6
+        pic = Image.fromarray(a.astype(np.uint8), "RGBA")
+    out = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    out.paste(pic, (0, 0), m)
+    out.alpha_composite(cell_lip(px, st))
     return out
 
 

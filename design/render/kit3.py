@@ -34,7 +34,7 @@ PACK = os.path.join(HERE, "..", "..", "assets", "Common", "UI", "Custom", "Hud",
 SKILLS = {"Strike": "strike", "Fireball": "fireball", "FrostBolt": "frost", "Guard": "guard", "Inferno": "inferno",
           "Potion": "potion", "Maul": "claw", "Roar": "roar", "Bite": "bite", "Shot": "arrow", "HeavySwing": "axe",
           "Chop": "axe", "Lock": "lock"}
-EMBLEMS = {"Mage": "mage"}                  # a hero has no portrait in the game's files: its class's emblem stands for it
+FACES = {"Mage": "face"}                    # a hero has no picture in the game's files: a bust of our own stands for it (bust3.py)
 WORDS = ["Strike", "Fireball", "Frost Bolt", "Guard", "Inferno", "Potion", "Maul", "Roar", "Bite", "Shot",
          "Heavy Swing", "Chop", "Victory", "Defeat"]
 
@@ -114,8 +114,12 @@ def pieces():
     out["Keystone"] = (key, 0)
     for name, pic in SKILLS.items():
         out["Skill_" + name] = (icon(pic, 72, ST, dim=(pic == "lock")), 0)
-    for name, pic in EMBLEMS.items():
-        out["Emblem_" + name] = (paint3.painted(pic, 72 * S), 0)
+    import bust3
+    for name in FACES:                                                         # 128 px, as the game's own creature pictures are
+        out["Face_" + name] = (bust3.face(128 * S), 0)
+    for hue in hud3.BACKS:                                                     # a cell in three layers, for one of the game's own
+        out["CellBack_" + hue] = (hud3.cell_back(hue, 72, ST), 0)              # pictures: this ground, the picture, then CellLip
+    out["CellLip"] = (hud3.cell_lip(72, ST), 0)
     for n in range(1, 10):
         out["Key_%d" % n] = (badge(str(n), 26, ST), 0)
         out["KeyOff_%d" % n] = (badge(str(n), 26, ST, tone=(120, 122, 130)), 0)
@@ -204,7 +208,7 @@ def proof(folder):
         pad = kit[name].get("pad", 0)
         im.alpha_composite(pic.resize((n, n), Image.LANCZOS), (x - pad + fx, y - pad + fy))
 
-    faces = [hud3.face(k) or paint3.painted("mage", 128) for k in ("wolf", "goblin", "you", "boar", "bear")]
+    faces = [get("Face_Mage") if k == "you" else hud3.face(k) for k in ("wolf", "goblin", "you", "boar", "bear")]
     lay("PanelRound", 30, 22)
     lay("Digit_2", 30 + 59 - kit["Digit_2"]["w"] // 2, 22 + 24)
     x = 170

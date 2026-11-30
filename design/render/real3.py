@@ -48,7 +48,7 @@ KINDS = {"mage": "mage", "bear": "bear", "wolf": "wolf", "trork": "trork", "arch
 ORDER = [("wolf", 1), ("archer", 1), ("mage", 0), ("trork", 1), ("bear", 0)]
 FOES = {"wolf": ("Wolf", 43, 43, "claw", "mage"), "trork": ("Trork Warrior", 62, 62, "axe", "bear"),
         "archer": ("Skeleton Archer", 48, 48, "arrow", "mage")}
-NAMES = {"native": "D  Hytale's own style", "hewn": "A  iron and gold, fourth pass: shadows", "forged": "B  forged", "carved": "C  carved"}
+NAMES = {"native": "D  Hytale's own style", "hewn": "A  iron and gold, fifth pass", "forged": "B  forged", "carved": "C  carved"}
 # The game's own picture of each creature (Common/Icons/ModelsGenerated/<Role>.png, 128 px; written out of the zip into
 # <folder>/portraits for this proof only) and the square of it that holds the head.
 ROLES = {"wolf": ("Wolf_Black", (0, 34, 62, 96)), "bear": ("Bear_Grizzly", (6, 22, 70, 86)),
@@ -220,6 +220,39 @@ def load(tag):
     return plate, meta, masks
 
 
+# A cell's picture, where the game has one of its own (names read from its files; the pictures stay in the folder):
+# glyph -> (file under <folder>/icons, the hue of the ground (hud3.BACKS) a picture cut out on nothing is laid on;
+# None for a whole picture). Rune_* are the game's ability icons (Icons/Abilities), the rest its item pictures
+# (Icons/ItemsGenerated).
+GAME = {"fireball": ("Rune_Fireball", None),
+        "potion": ("Potion_Health", "Blood"),
+        "strike": ("Weapon_Staff_Crystal_Blue", "Steel"),
+        "guard": ("Weapon_Shield_Iron", "Teal"),
+        "frost": ("Ingredient_Ice_Essence", "Ice"),
+        "inferno": ("Ingredient_Fire_Essence", "Fire"),
+        "axe": ("Weapon_Battleaxe_Iron", "Earth"),
+        "arrow": ("Rune_ChargedShot", None)}
+BUST = {"mage": ("/home/claude/render/out/p3/face_mage.png", (0, 0, 512, 512))}       # a hero's face: our own bust (bust3.py)
+
+
+def game_icon(path, back, seed):
+    """One of the game's own pictures as a cell's picture: whole, or cut out and laid on a backdrop of ours."""
+    import paint3
+    pic = Image.open(path).convert("RGBA")
+    if back is None:
+        return pic
+    n = paint3.N
+    back = hud3.BACKS[back]
+    im = paint3.backdrop(back[0], back[1], seed=seed)
+    k = int(n * 0.80)
+    layer = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    layer.alpha_composite(pic.resize((k, k), Image.BICUBIC), ((n - k) // 2, (n - k) // 2))
+    im = paint3.cast(im, layer)
+    im = paint3.glow(im, layer, tuple(min(255, int(v * 1.9)) for v in back[1]), 34, 0.55)
+    im.alpha_composite(layer)
+    return im
+
+
 def setup(st, party, charge):
     """The stand-in mock's pieces, told about the real fight: who is in it, and a mark for each kind of creature."""
     hud3.title_font(st)
@@ -230,6 +263,14 @@ def setup(st, party, charge):
         path = SRC + "portraits/" + role + ".png"
         if os.path.exists(path):
             hud3.PORTRAITS[key] = Image.open(path).convert("RGBA").crop(box)
+    for key, (path, box) in BUST.items():
+        if os.path.exists(path):
+            hud3.PORTRAITS[key] = Image.open(path).convert("RGBA").crop(box)
+    hud3.GAME_ICONS.clear()
+    for i, (glyph, (name, back)) in enumerate(GAME.items()):
+        path = SRC + "icons/" + name + ".png"
+        if os.path.exists(path):
+            hud3.GAME_ICONS[glyph] = game_icon(path, back, seed=i + 2)
     s3.PARTY, s3.FOES, s3.ORDER = party, FOES, ORDER
     s3.SKILLS = [k if k[0] != "inferno" else ("inferno", "sig", "Inferno", "%d%%" % charge) for k in s3.SKILLS]
 
@@ -303,8 +344,7 @@ def cmd_turn(key):
     s3.skillbar(canvas, st)
     s3.card(canvas, st)
     s3.cursor(canvas, wolf["box"][0] + 96, wolf["box"][1] + 70)
-    note(canvas, NAMES[key], "Your game: a frame of the fight, zoomed 2x. Interface and rims drawn over it."
-         + (" The long shadows are faked: a lower sun." if SUN[0] else ""))
+    note(canvas, NAMES[key], "Your game, zoomed 2x; interface drawn over it." + (" Long shadows faked: a lower sun." if SUN[0] else ""))
     canvas.convert("RGB").save(DST + "real_turn_%s%s.jpg" % (key, "_sun" if SUN[0] else ""), quality=92, subsampling=0)
     print("turn", key)
 
@@ -324,8 +364,7 @@ def cmd_hit(key):
                        number_at=(wolf["box"][0] - 250, wolf["box"][1] - 235), hp=1, ghost=22 / 43.0, status=None,
                        back=("trork", "archer"), spots=spots, now="mage", round_no=2,
                        size=0.72, caster_lift=0.3, origin_glow=30, undo_tint=1.0, shade=0.62)
-    note(canvas, NAMES[key], "Your game: the frame the Fireball landed in, zoomed 2x. Effect and interface drawn over it."
-         + (" The long shadows are faked: a lower sun." if SUN[0] else ""))
+    note(canvas, NAMES[key], "Your game, zoomed 2x; effect and interface drawn over it." + (" Long shadows faked: a lower sun." if SUN[0] else ""))
     canvas.convert("RGB").save(DST + "real_hit_%s%s.jpg" % (key, "_sun" if SUN[0] else ""), quality=92, subsampling=0)
     print("hit", key)
 
