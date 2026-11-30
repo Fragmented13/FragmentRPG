@@ -414,5 +414,6 @@ Angel on the proofs laid over his game: "Think A is better still could use some 
 **Open**
 - What in A still needs work, in Angel's words.
 - P3.0, P3.1 and P3.2 are written and wait to be built (by the split, Opus; or Fable at his word).
-- The 16 px marks on the skill card's lines are not in the kit; the other 28 moves have no icon yet.
+- The 16 px marks on the skill card's lines are not in the kit. Of the 39 moves in `skills.json` nine have an icon (the
+  test fight's, with Guard and the potion beside them); the other 30 get theirs before they enter a fight.
 
