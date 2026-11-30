@@ -238,6 +238,13 @@ The VM's home is new for each Claude session, so these are made again when neede
 Fragment:RPG`, the plugin's own start line, `Enabled plugin Fragment:RPG`, then `Shut down plugin Fragment:RPG` and
 `Shutdown completed!` (exit 0). Each boot leaves `zipfstmp*.tmp` files in `~/game`.
 
+Which mods a world loads (read from `PluginManager.canLoadOnBoot` and `HytaleServerConfig` in 0.7.7): a mod named in
+the world's `config.json` under `"Mods": {"Fragment:RPG": {"Enabled": true}}` follows that entry; a mod not named is
+on only if `getDefaultModsEnabled()` is true, which is the config's `DefaultModsEnabled` when set and otherwise
+`!Constants.SINGLEPLAYER`. So a world the game itself opens loads only the mods ticked in its mod list (which writes
+that entry), while a boot from the server jar, as above, is not singleplayer and turns every unnamed mod on: it cannot
+show that a world will skip the mod. On Nov 29 RPGTEST named none at first; Angel ticked FragmentRPG in its settings.
+
 ## Not verified yet
 
 - What the client does with any of it: nothing of the world side has run with a player in the game yet.

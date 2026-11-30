@@ -74,7 +74,9 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   cannot parse can refuse a join, and the server never reads them.
 - Before staging a build: a validation boot and a full boot on a copy of a world in the PC's VM
   (`docs/tech-notes.md` has both). Stage under a new name each time in `UserData/FragmentDev/`; install (into
-  `UserData/Mods/`, with the game closed) only when Angel says so.
+  `UserData/Mods/`, with the game closed) only when Angel says so. A world the game opens loads only the mods ticked in its mod list
+  (its `config.json` `Mods`); the boot from the server jar turns every mod on, so it cannot catch a world that skips
+  the mod (`docs/tech-notes.md`).
 
 ## Angel's PC, when it is linked
 - Hytale is at `C:\Users\angel\AppData\Roaming\Hytale`, which `device_bash` sees as `~/mnt/Hytale`.
