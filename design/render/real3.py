@@ -48,7 +48,11 @@ KINDS = {"mage": "mage", "bear": "bear", "wolf": "wolf", "trork": "trork", "arch
 ORDER = [("wolf", 1), ("archer", 1), ("mage", 0), ("trork", 1), ("bear", 0)]
 FOES = {"wolf": ("Wolf", 43, 43, "claw", "mage"), "trork": ("Trork Warrior", 62, 62, "axe", "bear"),
         "archer": ("Skeleton Archer", 48, 48, "arrow", "mage")}
-NAMES = {"native": "D  Hytale's own style", "hewn": "A  iron and gold", "forged": "B  forged", "carved": "C  carved"}
+NAMES = {"native": "D  Hytale's own style", "hewn": "A  iron and gold, third pass", "forged": "B  forged", "carved": "C  carved"}
+# The game's own picture of each creature (Common/Icons/ModelsGenerated/<Role>.png, 128 px; written out of the zip into
+# <folder>/portraits for this proof only) and the square of it that holds the head.
+ROLES = {"wolf": ("Wolf_Black", (0, 34, 62, 96)), "bear": ("Bear_Grizzly", (6, 22, 70, 86)),
+         "archer": ("Skeleton_Archer", (36, 16, 90, 70)), "trork": ("Trork_Warrior", (30, 6, 96, 72))}
 PARTY_TURN = [("mage", "Mage", "Hero", 37, 54, 23, 64, 0.05), ("bear", "Bear", "Ally", 93, 102, 6, 24, None)]
 PARTY_HIT = [("mage", "Mage", "Hero", 3, 54, 20, 64, 0.12), ("bear", "Bear", "Ally", 73, 102, 8, 24, None)]
 
@@ -221,6 +225,11 @@ def setup(st, party, charge):
     hud3.title_font(st)
     hud3.KINDS.clear()
     hud3.KINDS.update(KINDS)
+    hud3.PORTRAITS.clear()
+    for key, (role, box) in ROLES.items():
+        path = SRC + "portraits/" + role + ".png"
+        if os.path.exists(path):
+            hud3.PORTRAITS[key] = Image.open(path).convert("RGBA").crop(box)
     s3.PARTY, s3.FOES, s3.ORDER = party, FOES, ORDER
     s3.SKILLS = [k if k[0] != "inferno" else ("inferno", "sig", "Inferno", "%d%%" % charge) for k in s3.SKILLS]
 
@@ -284,9 +293,9 @@ def cmd_hit(key):
     spots = {"wolf": ((wolf["box"][0] + wolf["box"][2]) / 2 + 10, wolf["box"][3] + 30),
              "archer": (meta["archer"]["box"][0] + 110, meta["archer"]["box"][1] - 66)}
     canvas = s3.hit_on(plate, meta, masks, st, caster="mage", target="wolf", origin=hand, land=land, number="21",
-                       number_at=(wolf["box"][0] - 310, wolf["box"][1] - 150), hp=1, ghost=22 / 43.0, status=None,
+                       number_at=(wolf["box"][0] - 250, wolf["box"][1] - 235), hp=1, ghost=22 / 43.0, status=None,
                        back=("trork", "archer"), spots=spots, now="mage", round_no=2,
-                       size=0.72, caster_lift=0.3, origin_glow=30)
+                       size=0.72, caster_lift=0.3, origin_glow=30, undo_tint=1.0, shade=0.62)
     note(canvas, NAMES[key], "Your game: the frame the Fireball landed in, zoomed 2x. Effect and interface drawn over it.")
     canvas.convert("RGB").save(DST + "real_hit_%s.jpg" % key, quality=92, subsampling=0)
     print("hit", key)

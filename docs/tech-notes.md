@@ -362,6 +362,70 @@ What they have in common, and what look D in the mock takes from them: navy fiel
 corners, a stepped knot in a panel's corners, gold only for what is selected, pale blue-white marks, and an item slot
 raked from one corner with its quality's colour.
 
+### The game's own icons, and its densities (read in place 2026-11-29, 0.7.7 Assets.zip)
+
+Angel, on the second pass of look A: too simple, and "like 8-16bit", when Hytale draws characters, faces, cosmetics,
+tools and weapons at 64 px a unit and blocks at 32. The modding docs say the same
+([hytalemodding.dev, art assets](https://hytalemodding.dev/en/docs/established-information/server/content-categories/art-assets):
+blocks 32, player models and equipment 64). What the game's own files hold, by name and size (5,070 PNGs under
+`Common/Icons`; never copied):
+
+| Folder | What | Size |
+|---|---|---|
+| `Icons/Abilities` | Eight ability icons: `Rune_Fireball`, `Rune_ChargedShot`, `Rune_ChainHook`, `Rune_Enrage`, `Rune_GroundSlam`, `Rune_PoisonImbue`, `Rune_WindStrike`, `Debug_Rune_Tornado` | 128 by 128 |
+| `Icons/ModelsGenerated` | A picture of each creature's model, three quarters on: 267, among them `Wolf_Black`, `Bear_Grizzly`, `Skeleton_Archer`, `Trork_Warrior`, `Zombie`, `Ghoul`, `Trork_Doctor_Witch`, `Trork_Chieftain`, `Owl_Brown`. `Zombie_Aberrant` is there; `Zombie_Aberrant_Big`, the Aberrant Brute's role, is not | 128 by 128 |
+| `Icons/ItemsGenerated` | A picture of each item's model: 4,537 (potions, staffs, spellbooks, essences, swords, shields) | 64 by 64 |
+| `UI/StatusEffects` | Flat marks: `Burn`, `Poison`, `HealthRegen`, `Health_Potion`, `Stamina`, and sized sets | 512 by 512 |
+
+How the ability icons are made, which is the bar for ours: a dark field in the element's own hue with hard rays, one
+bold subject in four or five flat tones from deep to white-hot with hard edges between the tones, a dark outline, a
+glow. They are paintings, not pixel sprites. `design/render/paint3.py` paints ours in that language (13 so far, none a
+copy of the game's). The creature pictures are the portraits the turn order needs, and the game's own Memories page
+shows them from the server (next section).
+
+### What the game's own markup does (read in place 2026-11-30, 0.7.7 Assets.zip and server jar)
+
+The game ships 166 `.ui` files under `Common/UI/Custom` (131 pages, 30 HUD pieces, `Common.ui`): the same markup a
+plugin writes. What they use, which is what a plugin can count on the client to parse:
+
+| What | How the game writes it | Where |
+|---|---|---|
+| A picture from anywhere in the game's assets | `AssetImage #Icon { Anchor: (Width: 128, Height: 128); FallbackTexturePath: "UI/Custom/Pages/Memories/MissingIcon.png"; }`, and from Java `UICommandBuilder.set("#MemoryIcon.AssetPath", path)` (or `setNull`) | `Pages/Memories/Memory.ui`, `MemoriesPanel.ui`, `MemoriesCategory.ui`; `builtin.adventure.memories.page.MemoriesPage` |
+| A creature's portrait | `NPCMemory.getIconPath()` returns `"Icons/ModelsGenerated/" + npcRole + ".png"` (the constant is in the class's bootstrap methods: `javap -p -v`) | `builtin.adventure.memories.memories.npc.NPCMemory` |
+| A texture of the pack's own | `TexturePath` relative to the `.ui` file's own folder (`"../../Common/InputBinding.png"` from `Hud/ToolsLegends/`); 54 of the game's 186 `TexturePath` values climb with `../`, none names a picture under `Icons/` | everywhere |
+| A sheet that plays itself | `Sprite { TexturePath: "Common/Spinner.png"; Frame: (Width: 32, Height: 32, PerRow: 8, Count: 72); FramesPerSecond: 30; }` | `Pages/UIGallery/Categories/ProgressContent.ui` |
+| A bar | `ProgressBar { Background: "..."; BarTexturePath: "..."; EffectTexturePath: "..."; EffectWidth: 102; EffectHeight: 58; EffectOffset: 74; Value: 0.75; }` | `Common.ui`, `@ProgressBar` |
+| A round bar | `CircularProgressBar { Anchor: (Width: 48, Height: 48); Value: 0.66; Background: #1a2030; Color: #4a7caa; MaskTexturePath: "Common/CircularProgressBarMask.png"; }` | `Common.ui` |
+| A mask | `MaskTexturePath` on a `Label` (gradient text) and on the round bar; `ContentMaskTexturePath` in a tab's style. Not seen on a picture or a `Group` | `Common.ui`, `Pages/RespawnPage.ui` |
+| Text | A label's style takes `FontName` (`"Default"`, `"Secondary"`), `FontSize`, `LetterSpacing`, `RenderBold`, `RenderUppercase`, `TextColor`, `OutlineColor`, `HorizontalAlignment`, `VerticalAlignment`, `Wrap`, `ShrinkTextToFit`; a label takes `TextSpans` from Java | `Common.ui` |
+| A countdown the client runs | `TimerLabel #TimeLabel { Seconds: 15 * 60; }` | `Hud/TimeLeft.ui` |
+
+28 kinds of element in all: `Group` (718 uses), `Label` (365), buttons, `Sprite`, `ProgressBar`, `ItemSlot`, `ItemIcon`,
+`AssetImage`, `SceneBlur`, `TimerLabel`, `PrefabPreviewComponent` and input fields. `Pages/UIGallery` is a gallery of
+constructs, each with its own markup printed beside it: the first place to look before trying a construct.
+
+What this settles and what it leaves. Settled: a server page can show `Icons/ModelsGenerated/<Role>.png`, so no
+creature art need ship in our pack. Left for P3.2's check 11: the same `AssetImage` in a HUD (the game uses it in pages
+only), and whether a picture can be cut to its head (no crop was seen; a mask was seen on text and on a bar only).
+The kit does not wait on either: what cuts a face to its place is a piece laid over it (below).
+
+### The game's own effect pictures (read in place 2026-11-30, 0.7.7 Assets.zip)
+
+`Common/Particles/Textures`: 417 pictures in folders `Rnd` (85), `Shapes` (84), `Basic` (51), `Circles` (33), `Fire`
+(25), `Smoke` (23), `Impacts` (20), `Splash` (18), `UVMotion` (15), `Weather` (14), `Indicators` (13), `Nature` (10),
+`Explosion` (8), `Ice` (8). Sizes: 128 by 128 (107 of them), 64 by 64 (92), 32 by 32 (52), 256 by 256 (42), and
+strips. Many are flipbooks: `Fire/Fireball_Big` is eight frames of 64 px, `Fire/Fire_Impact` eight of 32,
+`Fire/Fire_Staff_Impact` four of 64, `Explosion/Explosion_Medium` a four by four sheet of 128 px frames (nine used),
+`Rnd/FlameFlipbook` six. Others are single shapes: rings with spikes, a ground crack, shards of ice, a circle of
+runes, puffs of smoke. Greys are tinted by the particle's colour.
+
+How they are painted, which is the bar for ours: small, cel-shaded, three to five flat tones with hard edges (a
+blast is lumps with a white-hot heart, yellow, orange and a red rim, then swirls that thin into dark smoke). Painted
+sprites, not squares of one colour and not smooth glows. `design/render/vfx3.py` paints ours in that manner (a blast
+as a flipbook, tongues of flame, puffs, a spiked ring, a scorch) and `screen3.hit_on` lays them. Our pack's effects
+(P3.3 to P3.5) are pictures like these at the same sizes; a particle system of ours may also name one of the game's
+own pictures, which every client has.
+
 ### Look A as textures (2026-11-29)
 
 `design/render/kit3.py` cuts look A (Hewn) out of `hud3.py`'s drawings into the pieces a HUD is built from, at 1x and
@@ -370,9 +434,22 @@ raked from one corner with its quality's colour.
 a 24 by 24 sprite at three screen pixels a texel in a 72 px cell), key caps with their digit baked (`Key_n`,
 `KeyOff_n`), blank level badges, bar tracks and fills by height, pennants and a head for each kind of creature at 48
 and 72 px, and the words that need the title face baked (`Word_<Move>`, `Caps_<MOVE>`, `Digit_n`; the face is Cardo,
-which the workspace has installed: only pictures made with it go into the pack). 110 pieces, 1.6 MB with both sizes.
-Nothing of it is in `assets/` yet: P3.2 runs it and commits what it writes with the markup that uses it. A sprite is
-drawn for a whole count of screen pixels to a texel (2 or 3), or its edges go soft.
+which the workspace has installed: only pictures made with it go into the pack). Nothing of it is in `assets/` yet:
+P3.2 runs it and commits what it writes with the markup that uses it. Since the third pass (the same night) a cell
+holds a painting (`paint3.py`, drawn at 512 px, kept at 128) instead of a sprite, the words are in gold leaf, and the
+kit ships no heads: 117 pieces, 3.9 MB with both sizes. The 24 by 24 sprites stay in `hud3.py` (`sprite`,
+`sprite_cell`) unused: Angel read them as 8 or 16 bit.
+
+Two things the third pass's kit does that the second's did not. A panel the layout always uses at one size (the
+round box, a party plate, the skill bar, the card, the ribbon, the chosen slot) is written whole, as `Panel...`, with
+its shadow and glow round it (`pad` in `kit.json`, 14 px): a 9-slice would stretch the field's lattice into smears,
+so only what changes size (an enemy's plate, a tag, the rail) stays a 9-slice source, with a plain field. And a face
+is cut to its place by a piece laid over it, since markup lays a picture as a square: a pennant is `PennantBack_*`
+(the light behind the face), the face, then `Pennant_*` (the cloth with a hole and the gold ring); a party plate is
+its panel, the face, then `FaceEdge` (the box's stepped corners, taken from the plate itself, and its gold edge).
+`kit.json` gives each one's `face` (x, y, side). `python3 kit3.py proof <folder>` puts the turn order, two party
+plates and the skill bar together from the written files alone (`out/p3/kit_proof.png`): the mock's own party plates
+are laid the same way (`hud3.party_plate`).
 
 ## Engine levers for P3 (read 2026-11-29 in the 0.7.7 jar)
 

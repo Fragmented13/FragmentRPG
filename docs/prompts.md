@@ -210,47 +210,65 @@ Ask Angel before installing. Log what baseFov turned out to mean and every numbe
 
 ```
 Angel picked look A (Hewn: dark iron and gold cut in block steps) on Nov 29, on frames of his own game. The mock is
-the spec: design/render/screen3.py (your turn, a hit) and hud3.py (every piece); design/render/real3.py shows it on
-the real fight's units. Read the Decisions row "Interface look" and docs/design/p3-plan.md (rules 5, 6 and 8).
+the spec: design/render/screen3.py (your turn, a hit), hud3.py (every piece) and paint3.py (the skill icons, painted
+at 128 px); design/render/real3.py shows it on the real fight's units with the game's own portraits. Read the Decisions row "Interface look" and docs/design/p3-plan.md (rules 5, 6 and 8).
 Before any markup, read how the fishing plugin's kit does each thing you need (fragment-fishing:
 fishlab/docs/fishing-tech-plan.md, the rows on 9-patch backgrounds, textures set from Java, @2x files, Sprite and
 fonts; fishlab/uikit3.py): copy a construct it proved, never invent one. No rule and no timing changes.
 
-0. python3 design/render/kit3.py writes the kit into assets/Common/UI/Custom/Hud/FragmentRPG/Kit: 110 textures at
-   1x and @2x, and kit.json with each piece's size and 9-slice border. Commit it: it is the pack's own art.
-   tools/hud_ui.py reads kit.json, so no size is typed twice.
-1. Try each construct before building on it. /rpg check 11 shows a throwaway HUD with one 9-slice frame at three
-   sizes, one texture swapped from Java, one @2x piece and one baked word. A .ui the client cannot parse refuses a
-   join: the lint, then the boots, then that check in the game, then the rest.
+0. python3 design/render/kit3.py writes the kit into assets/Common/UI/Custom/Hud/FragmentRPG/Kit: 117 textures at
+   1x and @2x, and kit.json with each piece's size, its 9-slice border, its "pad" and its "face". Commit it: it is
+   the pack's own art. tools/hud_ui.py reads kit.json, so no size is typed twice. Two kinds of panel: a piece named
+   Panel... (and SlotOn) is a whole panel at the size the layout uses, with its shadow and glow round it: lay it
+   "pad" pixels up and left of its place, never stretched. The others (PlateFoe, PlateAim, Tag..., Rail, Frame...)
+   are 9-slice sources for what changes size. python3 design/render/kit3.py proof <folder> puts the turn order,
+   two party plates and the skill bar together from the written files alone: your markup should match it.
+1. Try each construct before building on it. docs/tech-notes.md, "What the game's own markup does", lists what
+   the game's own .ui files use (read in its Assets.zip: among them a gallery page with a code sample for each
+   construct). /rpg check 11 shows a throwaway HUD with one 9-slice frame at three sizes, one whole panel with its
+   pad, one texture swapped from Java, one @2x piece, one baked word, and a creature's face: an AssetImage whose
+   AssetPath the plugin sets to "Icons/ModelsGenerated/Wolf_Black.png" (128 px, a picture of each of 267
+   creatures, on every client), with a FallbackTexturePath, exactly as the game's Memories page does it
+   (builtin.adventure.memories.page.MemoriesPage and NPCMemory.getIconPath in the 0.7.7 jar). That page is a page:
+   the check is whether a HUD shows it too. Try also showing only the head: an AssetImage larger than a Group that
+   holds it (if a Group cuts what sticks out of it), then a MaskTexturePath on it. If neither cuts, the whole
+   picture goes in the medallion. A .ui the client cannot parse refuses a join: the lint, then the boots, then
+   that check in the game, then the rest.
 2. The pieces, at 1920 by 1080. Anchor each to its own edge of the screen so other 16:9 sizes hold.
-   - Turn rail, top centre. A Frame 118 by 62 at top 22 with ROUND (live, 12 px) and the number from Digit_n. To
-     its right the pennants hang from a Rail (top 20, 10 high): Pennant_Ally or Pennant_Foe, 70 by 90, top 28,
-     12 apart, each with Head_<Kind> (48 px) centred two fifths of the way down; the acting unit's is
-     Pennant_NowAlly or Pennant_NowFoe, 92 by 118, with HeadBig_<Kind> (72 px) and a TagGold 96 by 26 under it
-     reading YOUR TURN or ACTING; a unit that has acted wears Pennant_Done. Up to nine. The row is centred.
+   - Turn rail, top centre. PanelRound (118 by 62) at top 22 with ROUND (live, 12 px) and the number from
+     Digit_n. To its right the pennants hang from a Rail (top 20, 10 high), 70 by 90, top 28, 12 apart; the acting
+     unit's is 92 by 118, with a TagGold 96 by 26 under it reading YOUR TURN or ACTING. Up to nine. The row is
+     centred. A pennant is three layers, in this order: PennantBack_<Ally|Foe|NowAlly|NowFoe> (the light behind
+     the face), the face as a square at the piece's "face" in kit.json (x, y, side), then Pennant_<same> (the
+     cloth, with a hole where the face shows, and the gold ring). The cloth lies OVER the face: that is what cuts
+     a square picture to the round. A unit that has acted wears Pennant_Done over all three. A face is the game's
+     own picture of the creature (check 11), the head's square of it if the check found a way (real3.ROLES has
+     four); else Mark_<Kind>. A hero's is Emblem_<Class>.
    - Party plates, bottom left. One a member, 392 by 62, 70 apart, the lowest 8 above the screen's bottom, 24 from
-     the left (the acting one 40, in FrameGold; the others Frame). In each: the head (48 px in a 52 px box at 5, 5);
+     the left (the acting one 40, PanelPartyNow; the others PanelParty). In each: the unit's face, a 52 px square
+     at 5, 5, and FaceEdge (FaceEdgeNow on the acting one) laid over it at the same place;
      the name (17 px bold at 66, 6) and its role in capitals (12 px) after it; TrackHp with FillHp, 214 by 15 at
      66, 28, and FillLost draining behind it as today; TrackMp with FillMp, 214 by 8 at 63, 45; health as "35"
      (15 px bold, red at a fifth or less) and "/54" (12 px) at 286, 25; mana "20/64" (12 px, blue) at 286, 41; for a
      unit with a Signature, TrackSig with FillSig, 52 by 6 at 332, 47, and its charge ("30%", 12 px, gold) ending at
      366, 13; a Badge (26 px) on the top left corner with the level; one TagAlly (64 by 20 at 196, 4) for a status.
-   - Skill bar, bottom centre. A FrameBig 860 by 134 with its top at 938 and a Keystone on its top edge. Nine
+   - Skill bar, bottom centre. PanelSkills (860 by 134) with its top at 938. Nine
      cells of 72, 92 apart, 16 more before the seventh, tops at 956; the chosen one stands 12 higher inside SlotOn
      (84 px). A cell: Skill_<Key> (Skill_Lock below its level), Key_n or KeyOff_n (26 px) on its top left corner, a
      Tag under it (34 or 44 by 20, over the cell's bottom edge by 9) with the cost live in 12 px (mana in blue, FREE,
      +7, a Signature's charge in gold, x2 for potions), the name live in 13 px centred 23 under the cell, a dark
      veil when it cannot be used, and TrackSig with FillSig (60 by 6) at the top of a Signature that is charging.
-   - Skill card, bottom right. A FrameBig 452 by 262 at 1444, 804 with a Keystone. Skill_<Key> at 14, 12;
+   - Skill card, bottom right. PanelCard (452 by 262) at 1444, 804. Skill_<Key> at 14, 12;
      Word_<Skill> at 100, 8; "SKILL . FIRE" (its kind and element, 12 px capitals) at 102, 54; a rule at 92; up to
      four lines from 102, 25 apart: a label (15 px, dim) at 46, a mark at 120, the value (15 px bold, in the
      element's or mana's colour) at 140; a rule at 208; what to do ("Click an enemy", 15 px bold gold) at 20, 220
      and "Right-click repeats" (12 px) ending at 432. The lines come from the skill's own data: damage (mult and
      stat), cost, target, a keyword with its chance and turns, a payoff. The small marks at 20 are not in the kit
      yet: leave their place empty.
-   - Ribbon. A move's name while it plays, in place of the white text: a Ribbon 420 by 54, centred, top 178, with
-     Caps_<Move> centred in it. Victory and Defeat the same.
-3. look.json gets a "kit" map: creature to head kind, move to skill key. A move with no picture yet shows
+   - Ribbon. A move's name while it plays, in place of the white text: PanelRibbon (420 by 54), centred, top 178,
+     with Caps_<Move> centred in it. Victory and Defeat the same.
+3. look.json gets a "kit" map: creature to its portrait (the role's picture and the head's square in it) and its
+   mark, class to emblem, move to skill key. A move with no picture yet shows
    Skill_Strike and its name live in the game's font, in the card and the ribbon, so nothing is ever blank. Java
    sets textures by path under Hud/FragmentRPG/Kit (relative to Common/UI/Custom, as the fishing notes found), the
    fills' widths, texts and what shows.

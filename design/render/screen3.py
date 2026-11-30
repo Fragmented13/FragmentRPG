@@ -2,7 +2,7 @@
 
   now     today's interface (0.1.2), drawn at the sizes measured in the recording, on the new stage
   turn    your turn: Fireball chosen, the wolf aimed at (one picture for each look)
-  hit     the Fireball landing: the answers a hit should give, layered, the effect itself cut in blocks (Hewn)
+  hit     the Fireball landing: the answers a hit should give, layered, the effect in painted sprites (Hewn)
 
   looks   the three looks' lower thirds, for choosing
 
@@ -16,6 +16,7 @@ import sys
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 import hud3
+import vfx3
 from hud3 import S, LOOKS, DARK, OUT, panel, put, bar, text, icon, glyph, badge, token, font, fin
 
 FW, FH = 1920, 1080
@@ -79,7 +80,10 @@ def rail(canvas, st, now="you", round_no=2, label="YOUR TURN", centre=False):
     d = ImageDraw.Draw(p)
     o = pad * S
     text(d, (o + 59 * S, o + 13 * S), "ROUND", font("Bold", 12), st["dim"], anchor="mm", spacing=3 * S)
-    text(d, (o + 59 * S, o + 39 * S), str(round_no), font("display", 34), st["num"], anchor="mm")
+    if st.get("rich"):
+        hud3.gilt(p, (o + 59 * S, o + 39 * S), str(round_no), font("display", 34), anchor="mm")
+    else:
+        text(d, (o + 59 * S, o + 39 * S), str(round_no), font("display", 34), st["num"], anchor="mm")
     put(canvas, p, x - 140, 22, pad)
     strip, pad = panel(total + (20 if centre else 176), 10, st, c=3, rim=3)
     put(canvas, strip, x - 10, 20, pad)
@@ -110,23 +114,25 @@ def party(canvas, st, now="you", dim=False):
     for key, name, role, hp, hpmax, mp, mpmax, sig in PARTY:
         is_now = key == now
         x = 40 if is_now else 24
-        p, pad = panel(392, 62, st, c=10, rim=5, tone=st["accent"] if is_now else None, glow=st["accent"] if is_now else None, seed=sum(map(ord, key)) % 97)
+        p, pad, edge = hud3.party_plate(st, is_now, seed=sum(map(ord, key)) % 97)
         d = ImageDraw.Draw(p)
         o = pad * S
-        hm = hud3.mask_of((52 * S, 52 * S), hud3.shape((0, 0, 52 * S - 1, 52 * S - 1), 7 * S, st["corner"]))
-        back = Image.fromarray(np.clip(hud3.vgrad(52 * S, 52 * S, tuple(int(v * 0.6) for v in st["ally"]), tuple(int(v * 0.2) for v in st["ally"])), 0, 255).astype(np.uint8))
-        p.paste(back, (o + 5 * S, o + 5 * S), hm)
-        if key in hud3.KINDS and st.get("sprites") and hud3.KINDS[key] in hud3.HEADS:
+        bx_, by_, bn = hud3.FACE_BOX                                            # the face: a square picture, the box's edge over it
+        spot = (o + bx_ * S, o + by_ * S)
+        pic = hud3.face(key) if st.get("rich") else None
+        if pic is not None:
+            pic = pic.resize((bn * S, bn * S), Image.LANCZOS)
+            p.paste(pic, spot, pic.split()[3])
+        elif key in hud3.KINDS and st.get("sprites") and hud3.KINDS[key] in hud3.HEADS:
             sp = hud3.sprite("h_" + hud3.KINDS[key]).resize((48 * S, 48 * S), Image.NEAREST)
-            p.alpha_composite(sp, (o + 7 * S, o + 7 * S))
+            p.alpha_composite(sp, (spot[0] + 2 * S, spot[1] + 2 * S))
         elif key in hud3.KINDS:
             g = glyph(hud3.KINDS[key], 40, top=(240, 244, 255), bot=(196, 206, 240))
-            p.alpha_composite(g, (o + 11 * S, o + 11 * S))
+            p.alpha_composite(g, (spot[0] + 6 * S, spot[1] + 6 * S))
         else:
-            head = Image.open(OUT + "p_" + key + ".png").convert("RGBA").resize((52 * S, 52 * S), Image.LANCZOS)
-            p.paste(head, (o + 5 * S, o + 5 * S), ImageChops.multiply(head.split()[3], hm))
-        d.line([(o + 5 * S + px, o + 5 * S + py) for px, py in hud3.shape((0, 0, 52 * S - 1, 52 * S - 1), 7 * S, st["corner"])] + [(o + 5 * S + 7 * S, o + 5 * S)],
-               fill=st["rim_edge"] + (255,), width=S)
+            head = Image.open(OUT + "p_" + key + ".png").convert("RGBA").resize((bn * S, bn * S), Image.LANCZOS)
+            p.paste(head, spot, head.split()[3])
+        p.alpha_composite(edge, spot)
         text(d, (o + 66 * S, o + 6 * S), name, font("Bold", 17), st["ink"], shade=(0, 0, 0, 120) if st["key"] in DARK else None)
         nx = o + 66 * S + d.textlength(name, font=font("Bold", 17)) + 8 * S
         text(d, (nx, o + 9 * S), role.upper(), font("SemiBold", 12), st["dim"], shade=None, spacing=S)
@@ -203,7 +209,10 @@ def card(canvas, st):
     d = ImageDraw.Draw(p)
     o = pad * S
     p.alpha_composite(icon("fireball", 72, st, "fire"), (o + 14 * S, o + 12 * S))
-    text(d, (o + 100 * S, o + 8 * S), "Fireball", font("display", 32), st["num"] if dark else st["ink"], shade=(0, 0, 0, 120) if dark else None)
+    if st.get("rich"):
+        hud3.gilt(p, (o + 100 * S, o + 8 * S), "Fireball", font("display", 32))
+    else:
+        text(d, (o + 100 * S, o + 8 * S), "Fireball", font("display", 32), st["num"] if dark else st["ink"], shade=(0, 0, 0, 120) if dark else None)
     text(d, (o + 102 * S, o + 54 * S), "SKILL  ·  FIRE", font("SemiBold", 12), st["dim"], shade=None, spacing=S)
     d.line([(o + 18 * S, o + 92 * S), (o + 434 * S, o + 92 * S)], fill=st["line"] + (150,), width=S)
     fire = (255, 150, 70) if dark else (190, 70, 24)
@@ -239,15 +248,15 @@ def foe_plate(canvas, st, meta, key, aimed=False, hp=None, ghost=None, status=No
     x, y = cx - w / 2, u["box"][1] - h - (34 if aimed else 20)
     if spot:
         x, y = spot[0] - w / 2, spot[1]
-    p, pad = panel(w, h, st, c=8, rim=4, tone=st["accent"] if aimed else st["enemy"], glow=st["accent"] if aimed else None, seed=len(key))
+    p, pad = panel(w, h, st, c=8, rim=4, tone=st["accent"] if aimed else st["enemy"], glow=st["accent"] if aimed else None, seed=len(key), hue="foe")
     d = ImageDraw.Draw(p)
     o = pad * S
     text(d, (o + 26 * S, o + (7 if aimed else 5) * S), name, font("Bold", 16 if aimed else 14), st["ink"], shade=(0, 0, 0, 120) if st["key"] in DARK else None)
     bw = w - 84 if aimed else w - 70
     p.alpha_composite(bar(bw, 12 if aimed else 9, st, cur / top, st["hp"], ghost=ghost), (o + 24 * S, o + (33 if aimed else 27) * S))
     if aimed:
-        text(d, (o + (w - 54) * S, o + 9 * S), "%d" % cur, font("ExtraBold", 16), st["ink"], anchor="ra", shade=None)
-        text(d, (o + (w - 54) * S, o + 13 * S), "/%d" % top, font("SemiBold", 12), st["dim"], shade=None)
+        text(d, (o + (w - 70) * S, o + 9 * S), "%d" % cur, font("ExtraBold", 16), st["ink"], anchor="ra", shade=None)
+        text(d, (o + (w - 70) * S, o + 13 * S), "/%d" % top, font("SemiBold", 12), st["dim"], shade=None)
     p.alpha_composite(icon(intent, 30 if aimed else 26, st, "plain"), (o + (w - 40 if aimed else w - 36) * S, o + (22 if aimed else 12) * S))
     put(canvas, p, x, y, pad)
     put(canvas, badge(LEVEL, 28, st, tone=st["enemy"]), x - 8, y + h / 2 - 14)
@@ -281,8 +290,11 @@ def cursor(canvas, x, y):
 def ribbon(canvas, st, words, y=170, w=420):
     p, pad = panel(w, 54, st, c=14, rim=5, tone=st["accent"], glow=st["accent"])
     d = ImageDraw.Draw(p)
-    text(d, (pad * S + w * S / 2, pad * S + 25 * S), words, font("display", 30), st["num"] if st["key"] in DARK else st["ink"], anchor="mm",
-         shade=(0, 0, 0, 140) if st["key"] in DARK else None, spacing=5 * S)
+    if st.get("rich"):
+        hud3.gilt(p, (pad * S + w * S / 2, pad * S + 25 * S), words, font("display", 30), anchor="mm", spacing=5 * S)
+    else:
+        text(d, (pad * S + w * S / 2, pad * S + 25 * S), words, font("display", 30), st["num"] if st["key"] in DARK else st["ink"], anchor="mm",
+             shade=(0, 0, 0, 140) if st["key"] in DARK else None, spacing=5 * S)
     put(canvas, p, (FW - w) / 2, y, pad)
 
 
@@ -390,47 +402,20 @@ def blob(cx, cy, rx, ry, colour, power=1.0, fall=2.0):
     return a[..., None] * (np.array(colour, np.float32) / 255.0)[None, None, :]
 
 
-def poly_light(pts, colour, blur=0, power=1.0):
-    m = Image.new("L", (FW, FH), 0)
-    ImageDraw.Draw(m).polygon(pts, fill=255)
-    if blur:
-        m = m.filter(ImageFilter.GaussianBlur(blur))
-    a = np.asarray(m, np.float32) / 255.0 * power
-    return a[..., None] * (np.array(colour, np.float32) / 255.0)[None, None, :]
-
-
-FIRE = [(0.10, (150, 36, 14), 0.55), (0.24, (226, 84, 22), 0.86), (0.45, (255, 150, 40), 0.96), (0.70, (255, 214, 96), 1.0),
-        (0.92, (255, 250, 220), 1.0)]
-CELL = 6                                   # an effect's "pixel": about one texel of the world at this distance
-
-
-def blocky(fx, ramp, cell=CELL):
-    """Light turned into squares of flat colour, a few steps from dark to white-hot: an effect in the world's own
-    grain, as Hytale's sprites are, not a smooth glow."""
-    h, w = FH // cell, FW // cell
-    small = fx.reshape(h, cell, w, cell, 3).mean(axis=(1, 3)).max(axis=2)
-    idx = np.digitize(small, [t for t, _c, _a in ramp])
-    cols = np.array([(0, 0, 0)] + [c for _t, c, _a in ramp], np.float32) / 255.0
-    alph = np.array([0.0] + [a for _t, _c, a in ramp], np.float32)
-    up = lambda a: np.repeat(np.repeat(a, cell, 0), cell, 1)
-    return up(cols[idx]), up(alph[idx])[..., None]
-
-
-def squares(buf, pts, colour, size=CELL, alpha=1.0):
-    c = np.array(colour, np.float32) / 255.0
-    for px, py in pts:
-        x0, y0 = int(px // CELL * CELL), int(py // CELL * CELL)
-        if 0 <= x0 < FW - size and 0 <= y0 < FH - size:
-            buf[y0:y0 + size, x0:x0 + size] = buf[y0:y0 + size, x0:x0 + size] * (1 - alpha) + c * alpha
+CELL = 3                                   # an effect's texel on this screen. The game's own effect sprites are 32, 64
+                                           # and 128 px a frame; at this lens a block is about 180 px wide, so a sprite
+                                           # drawn 64 texels to the block shows 3 px a texel (and one at 32, 6).
 
 
 def hit_on(stage, meta, masks, st, caster="you", target="wolf", origin=None, land=None, number="20", number_at=None,
            hp=23, ghost=1.0, status="BURN 2", back=("boar", "goblin"), spots=None, now="you", round_no=2, seed=5,
-           size=1.0, caster_lift=1.0, origin_glow=60):
+           size=1.0, caster_lift=1.0, origin_glow=60, undo_tint=0.0, shade=0.74):
     """A Fireball landing, layered over any stage: the stage dims, light falls on the floor and on the target, a rim
-    flashes, the bolt's tail and the burst are cut in blocks, clods and sparks fly, the number comes last. origin is
+    flashes, the burst stands behind the target in painted sprites (vfx3.py), flame, sparks and clods fly, a scorch
+    and a ring lie on the floor, the number comes last. origin is
     where the bolt left from, land where it struck; spots are named places for plates that cannot sit over their unit;
-    size fits the burst to its target."""
+    size fits the burst to its target; undo_tint (0 to 1) takes a colour the frame itself laid on the target back
+    out of it, for a frame of the game that carries today's flat tint; shade is how dark the target stands."""
     spots = spots or {}
     rng = np.random.default_rng(seed)
     tgt, you = meta[target], meta[caster]
@@ -448,75 +433,91 @@ def hit_on(stage, meta, masks, st, caster="you", target="wolf", origin=None, lan
     scorch = blob(fx_ - 30 * k, fy_ + 4, 150 * k, 40 * k, (255, 255, 255), 0.55, 1.2)[..., :1] * (1 - bodies)
     buf *= 1 - scorch * 0.75
     add(buf, blob(fx_ - 30 * k, fy_ + 6, 330 * k, 92 * k, (255, 150, 50), 0.70, 1.6) * (1 - bodies))   # light thrown on the floor
-    buf[:] = buf * (1 - wm) + np.clip(buf * np.array([1.25, 0.95, 0.75]) + np.array([0.30, 0.13, 0.02]), 0, 1) * wm   # the target lit by it
+    own = buf                                                                        # the target: still itself and a shade darker,
+    if undo_tint > 0:                                                               # for it stands against its own burst
+        grey = (buf * np.array([0.30, 0.59, 0.11])).sum(axis=2, keepdims=True)       # (a flat tint taken out: what is left of the
+        inside = grey[wm[..., 0] > 0.5]                                              # coat's own light and dark, spread again)
+        lo, hi = np.percentile(inside, 4), np.percentile(inside, 97)
+        coat = np.clip((grey - lo) / max(1e-3, hi - lo), 0, 1) ** 1.25 * np.array([0.60, 0.62, 0.68]) + 0.04
+        own = buf * (1 - undo_tint) + coat * undo_tint
+    buf[:] = buf * (1 - wm) + np.clip(own * np.array([1.0, 0.92, 0.89]) * shade + np.array([0.035, 0.012, 0.0]), 0, 1) * wm
     ym = np.asarray(masks[caster], np.float32)[..., None] / 255.0
     buf[:] = buf * (1 - ym) + np.clip(buf * (1 + 0.08 * caster_lift) + np.array([0.10, 0.06, 0.0]) * caster_lift, 0, 1) * ym
     canvas = Image.fromarray((np.clip(buf, 0, 1) * 255).astype(np.uint8)).convert("RGBA")
     outline(canvas, masks[target], (255, 255, 255), width=4, soft=9, strength=1.0)        # the rim flash
     outline(canvas, masks[target], (255, 170, 60), width=9, soft=12, strength=0.45)
     buf = np.asarray(canvas.convert("RGB"), np.float32) / 255.0
-    fx = np.zeros((FH, FW, 3), np.float32)
-    n = 30                                                                           # the bolt's path: a tail that thins toward the caster
-    arc = min(120.0, 0.26 * math.hypot(hx - ox, hy - oy))
+    arc = 0.07 * math.hypot(hx - ox, hy - oy)                                        # a bolt flies nearly straight
     path = lambda t: (ox + (hx - ox) * t, oy + (hy - oy) * t - arc * math.sin(math.pi * t))
-    for i in range(n):
-        t = i / (n - 1)
-        px, py = path(t)
-        w = (4 + 26 * t ** 1.5) * k
-        fx += blob(px, py, w * 3.0, w * 1.5, (255, 255, 255), 0.30 * t + 0.10, 1.4)
-        fx += blob(px, py, w * 1.3, w * 0.8, (255, 255, 255), 0.75 * t ** 1.2, 1.2)
-    fx += blob(ox, oy, origin_glow, origin_glow, (255, 255, 255), 0.8, 1.6)         # the caster's hand or staff still lit
-    for i in range(16):                                                              # the burst: hard rays, a core
-        a = i * 2 * math.pi / 16 + rng.uniform(-0.12, 0.12)
-        L = rng.uniform(120, 260) * (0.6 + 0.4 * abs(math.cos(a))) * k
-        w = rng.uniform(0.10, 0.18)
-        tip = (hx + L * math.cos(a), hy + L * math.sin(a) * 0.8)
-        l = (hx + 40 * k * math.cos(a - w * 4), hy + 40 * k * math.sin(a - w * 4))
-        r = (hx + 40 * k * math.cos(a + w * 4), hy + 40 * k * math.sin(a + w * 4))
-        fx += poly_light([l, tip, r], (255, 255, 255), blur=4, power=0.52)
-        mid = (hx + L * 0.55 * math.cos(a), hy + L * 0.55 * math.sin(a) * 0.8)
-        fx += poly_light([l, mid, r], (255, 255, 255), blur=2, power=0.45)
-    fx += blob(hx, hy, 170 * k, 140 * k, (255, 255, 255), 0.6, 1.5)
-    fx += blob(hx, hy, 84 * k, 72 * k, (255, 255, 255), 1.0, 1.0)
-    ring = Image.new("L", (FW, FH), 0)
-    ImageDraw.Draw(ring).ellipse([hx - 204 * k, hy - 142 * k, hx + 204 * k, hy + 142 * k], outline=255, width=max(8, int(13 * k)))
-    fx += (np.asarray(ring, np.float32) / 255.0 * 0.34)[..., None]
-    glow = np.asarray(Image.fromarray((np.clip(fx, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(22)), np.float32) / 255.0
-    add(buf, glow * np.array([1.0, 0.55, 0.18]) * 0.55)                               # a soft bloom under the hard squares
-    colour, alpha = blocky(np.clip(fx, 0, 1.2), FIRE)
-    alpha = alpha * (1 - 0.80 * wm)                                                 # the target stays readable inside its own burst
-    buf[:] = buf * (1 - alpha) + colour * alpha
-    sparks = []
-    for i in range(54):                                                             # sparks: single squares, each with a tail of one
-        a = rng.uniform(0, 2 * math.pi)
-        L = rng.uniform(90, 360) * k
-        px, py = hx + L * math.cos(a), hy + L * math.sin(a) * 0.78 - rng.uniform(0, 50)
-        sparks.append((px, py))
-        squares(buf, [(px - 9 * math.cos(a), py - 9 * math.sin(a) * 0.78)], (255, 150, 40), alpha=0.9)
-    squares(buf, sparks, (255, 240, 170))
-    for i in range(12):                                                             # embers along the bolt's path
-        t = rng.uniform(0.2, 0.95)
-        px, py = path(t)
-        squares(buf, [(px + rng.normal(0, 12), py + rng.normal(0, 18))], (255, 200, 90))
+    add(buf, blob(hx, hy - 20 * k, 330 * k, 270 * k, (255, 136, 40), 0.42, 1.7))         # the air round the burst glows
+    add(buf, blob(ox, oy, origin_glow * 1.5, origin_glow * 1.5, (255, 170, 70), 0.55, 1.6))   # the caster's hand or staff still lit
+    for i in range(10):                                                              # and the air the bolt came through
+        px, py = path(0.15 + 0.085 * i)
+        add(buf, blob(px, py, (30 + 9 * i) * k, (22 + 6 * i) * k, (255, 130, 40), 0.20 + 0.02 * i, 1.5))
     canvas = Image.fromarray((np.clip(buf, 0, 1) * 255).astype(np.uint8)).convert("RGBA")
+    lit = canvas.copy()
+    body_l = all_bodies(masks)
+    C = CELL
+    # the effect itself: painted sprites, cel-shaded in a few flat tones, as the game's own are (vfx3.py)
+    vfx3.stamp(canvas, vfx3.scorch(int(156 * k)), fx_ - 16 * k, fy_ + 4, cell=C, hide=body_l, keep=0.0)      # on the floor
+    vfx3.stamp(canvas, vfx3.ring(int(176 * k), seed=seed), fx_ - 16 * k, fy_ + 2, cell=C, hide=body_l, keep=0.0)
+    for i in range(3):                                                              # behind the target: the first smoke,
+        n_ = int(rng.integers(22, 32) * k)
+        vfx3.stamp(canvas, vfx3.puff(n_, seed + 40 + i, tones=((70, 54, 50), (104, 86, 78), (140, 122, 110)), alpha=190),
+                   hx + rng.uniform(-120, 130) * k, hy - rng.uniform(150, 215) * k, cell=C)
+    (ax, ay), (bx, by) = path(0.985), path(1.0)                                    # the bolt's tail, lying the way it came in,
+    th = math.degrees(math.atan2(-(ax - bx), -(ay - by)))
+    n_ = int(min(120, 0.62 * math.hypot(hx - ox, hy - oy) / C))
+    tail = vfx3.turn(vfx3.tongue(n_, seed + 7, sway=0.45, fat=min(0.5, 20.0 / max(1, n_ // 2))), th)   # long, never fat
+    ux, uy = (ax - bx) / math.hypot(ax - bx, ay - by), (ay - by) / math.hypot(ax - bx, ay - by)
+    vfx3.stamp(canvas, tail, hx + ux * n_ * C * 0.5, hy + uy * n_ * C * 0.5, cell=C)
+    R = 168 * k
+    for i in range(9):                                                              # flame thrown out of it,
+        th = math.radians(-112 + 224 * i / 8 + rng.uniform(-11, 11))                # (an angle from straight up)
+        n_ = int(rng.uniform(20, 54) * k * (1.0 - 0.25 * abs(math.sin(th))))
+        dx, dy = -math.sin(th), -math.cos(th)
+        dist = R * rng.uniform(0.52, 0.74) + n_ * C / 2
+        vfx3.stamp(canvas, vfx3.turn(vfx3.tongue(n_, seed + 60 + i, sway=1.3), math.degrees(th)), hx + dx * dist, hy + dy * dist * 0.88, cell=C)
+    vfx3.stamp(canvas, vfx3.blast(int(122 * k) // 2 * 2, 0.30, seed=seed), hx, hy, cell=C)                 # and the blast
+    canvas.paste(lit, (0, 0), masks[target])                                        # the target stands in front of its own burst
+    for i in range(6):                                                              # in front: wisps where the bolt flew,
+        px, py = path(0.16 + 0.085 * i)
+        vfx3.stamp(canvas, vfx3.puff(int(7 + 1.6 * i), seed + 80 + i, tones=((88, 64, 56), (128, 100, 88), (168, 142, 124)), alpha=120 + 12 * i),
+                   px + rng.uniform(-8, 8), py + rng.uniform(-8, 8), cell=C)
+    for i, n_ in enumerate((13, 17)):                                               # a flame still in the caster's hand,
+        vfx3.stamp(canvas, vfx3.tongue(n_, seed + 95 + i), ox - 7 + 12 * i, oy + 6, cell=C, anchor="mb")
+    for i in range(5):                                                              # small fires at the target's feet
+        vfx3.stamp(canvas, vfx3.tongue(int(rng.integers(12, 22) * k), seed + 100 + i), fx_ + rng.uniform(-150, 120) * k, fy_ + rng.uniform(4, 26) * k,
+                   cell=C, anchor="mb")
     d = ImageDraw.Draw(canvas)
-    for i in range(16):                                                             # clods thrown up from the floor
-        a = rng.uniform(math.pi * 1.05, math.pi * 1.95)
-        L = rng.uniform(110, 270) * k
+
+    def texel(px, py, colour, n_=1):
+        x0, y0 = int(px // C * C), int(py // C * C)
+        d.rectangle([x0, y0, x0 + n_ * C - 1, y0 + n_ * C - 1], fill=colour + (255,))
+
+    for i in range(52):                                                             # sparks: a bright head, a tail cooling behind it
+        a = rng.uniform(0, 2 * math.pi)
+        L = rng.uniform(1.0, 2.25) * R
+        px, py = hx + L * math.cos(a), hy + L * math.sin(a) * 0.80 - rng.uniform(0, 46)
+        big = 2 if i % 5 == 0 else 1
+        for j, col in ((3, (150, 30, 14)), (2, (226, 84, 20)), (1, (255, 170, 50))):
+            texel(px - j * C * big * math.cos(a), py - j * C * big * math.sin(a) * 0.80, col, big)
+        texel(px, py, (255, 246, 196), big)
+    for i in range(16):                                                             # embers along the bolt's path
+        px, py = path(rng.uniform(0.18, 0.95))
+        px, py = px + rng.normal(0, 14), py + rng.normal(0, 20)
+        texel(px, py + C, (226, 84, 20))
+        texel(px, py, (255, 206, 96))
+    for i in range(6):                                                              # clods of the floor thrown clear, low and wide
+        a = rng.choice((rng.uniform(math.pi * 1.02, math.pi * 1.22), rng.uniform(math.pi * 1.78, math.pi * 1.98)))
+        L = rng.uniform(190, 330) * k
         px, py = hx + L * math.cos(a) * 1.15, fy_ - 6 + L * math.sin(a) * 0.62
-        s_ = int(rng.integers(1, 3)) * CELL
-        px, py = px // CELL * CELL, py // CELL * CELL
+        s_ = int(rng.integers(1, 3)) * C
+        px, py = px // C * C, py // C * C
         col = [(112, 78, 50), (84, 58, 38), (140, 100, 62)][i % 3]
         d.rectangle([px, py, px + s_ * 2 - 1, py + s_ * 2 - 1], fill=col + (255,), outline=(40, 26, 18, 255))
-        d.rectangle([px, py, px + s_ * 2 - 1, py + s_ // 2], fill=tuple(min(255, v + 34) for v in col) + (255,))
-    smoke = Image.new("RGBA", canvas.size, (0, 0, 0, 0))                           # smoke: grey squares going up
-    sd = ImageDraw.Draw(smoke)
-    for i in range(7):
-        px, py = hx + rng.uniform(-110, 120) * k, hy - rng.uniform(150, 250) * k
-        s_ = int(rng.integers(3, 6)) * CELL
-        px, py = px // CELL * CELL, py // CELL * CELL
-        sd.rectangle([px, py, px + s_, py + s_], fill=(96, 84, 78, 86))
-    canvas.alpha_composite(smoke)
+        d.rectangle([px + 1, py + 1, px + s_ * 2 - 2, py + s_ // 2], fill=tuple(min(255, v + 34) for v in col) + (255,))
+        d.rectangle([px + s_ * 2 - C, py + s_ // 2 + 1, px + s_ * 2 - 2, py + s_ * 2 - 2], fill=tuple(int(v * 0.7) for v in col) + (255,))
     outline(canvas, masks[target], (255, 255, 255), width=3, soft=5, strength=0.9)       # the rim again, over the burst
     for k in back:
         foe_plate(canvas, st, meta, k, back=True, spot=spots.get(k))

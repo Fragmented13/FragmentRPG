@@ -3,46 +3,73 @@ drawings, at 1x and @2x, with a manifest (kit.json: each piece's size and 9-slic
 
 python3 kit3.py [folder]     default: assets/Common/UI/Custom/Hud/FragmentRPG/Kit (the plugin's own pack)
 python3 kit3.py sheet        every piece on one sheet, to look the kit over (out/p3/kit_export.png)
+python3 kit3.py proof <folder>   the turn order, two party plates and the skill bar put together from the written
+                             textures alone, as the game's markup will lay them (out/p3/kit_proof.png)
 
-Frames are 9-slice sources: small squares whose corners hold the whole stepped corner and its ornament; the game
-stretches the middle. Words in the title face are baked, because the client draws only its own two fonts.
+Two kinds of panel. A piece named Panel... is a whole panel at the size the layout uses it, with its shadow and glow
+round it ("pad" in kit.json: lay it that many pixels up and left of its place): what the mock shows is the texture.
+The others are 9-slice sources for panels whose size changes (a plate that grows with a name, a tag): small squares
+whose corners hold the whole stepped corner; the game stretches the middle, so their fields carry no lattice.
+A face is a square picture, and the game's markup lays pictures as squares, so what cuts a face to its place lies
+OVER it: a pennant is PennantBack (the light behind the face), the face, then Pennant (the cloth, with a hole where
+the face shows, and the gold ring); a party plate is its panel, the face, then FaceEdge (the box's corners and edge).
+kit.json's "face" gives the square the face fills in each. A creature's face is the game's own picture of it
+(Icons/ModelsGenerated/<Role>.png, 128 px, shown by an AssetImage as the game's Memories page shows it): the kit ships
+none, only a hero's class emblem and plain marks to fall back on. Words in the title face are baked, because the
+client draws only its own fonts. Skill icons are paintings (paint3.py).
 """
 import json
 import os
 import sys
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 import hud3
-from hud3 import S, HEWN, OUT, panel, bar, badge, token, sprite, sprite_cell, font, fin, HEADS
+import paint3
+from hud3 import S, HEWN, OUT, panel, bar, badge, token, icon, font, fin
 
 ST = HEWN
 HERE = os.path.dirname(os.path.abspath(__file__))
 PACK = os.path.join(HERE, "..", "..", "assets", "Common", "UI", "Custom", "Hud", "FragmentRPG", "Kit")
-# key: (sprite, element)          the test fight's moves; a move with no picture yet shows Skill_Strike
-SKILLS = {"Strike": ("strike", "plain"), "Fireball": ("fireball", "fire"), "FrostBolt": ("frost", "ice"),
-          "Guard": ("guard", "guard"), "Inferno": ("inferno", "sig"), "Potion": ("potion", "item"),
-          "Maul": ("claw", "earth"), "Roar": ("roar", "earth"), "Bite": ("claw", "plain"), "Shot": ("arrow", "plain"),
-          "HeavySwing": ("axe", "plain"), "Chop": ("axe", "plain"), "Lock": ("lock", "lock")}
+# key: the painting (paint3.py)     the test fight's moves; a move with no picture yet shows Skill_Strike
+SKILLS = {"Strike": "strike", "Fireball": "fireball", "FrostBolt": "frost", "Guard": "guard", "Inferno": "inferno",
+          "Potion": "potion", "Maul": "claw", "Roar": "roar", "Bite": "bite", "Shot": "arrow", "HeavySwing": "axe",
+          "Chop": "axe", "Lock": "lock"}
+EMBLEMS = {"Mage": "mage"}                  # a hero has no portrait in the game's files: its class's emblem stands for it
 WORDS = ["Strike", "Fireball", "Frost Bolt", "Guard", "Inferno", "Potion", "Maul", "Roar", "Bite", "Shot",
          "Heavy Swing", "Chop", "Victory", "Defeat"]
 
 
+PAD = 14                                    # the shadow's room round a whole panel (hud3.panel's own)
+FACE = {}                                   # piece: the square a face fills in it (x, y, side), filled in by pieces()
+
+
 def frame(w, h, **o):
-    """A panel without the soft shadow round it: what a 9-slice source needs."""
-    p, pad = panel(w, h, ST, **o)
+    """A panel without the soft shadow round it and with a plain field: what a 9-slice source needs."""
+    p, pad = panel(w, h, ST, weave=False, **o)
     return p.crop((pad * S, pad * S, (pad + w) * S, (pad + h) * S))
 
 
-def word(text, px, colour, caps=False, shade=(0, 0, 0, 150)):
+def whole(w, h, **o):
+    """A panel as the layout uses it, shadow and glow and all."""
+    p, pad = panel(w, h, ST, **o)
+    assert pad == PAD
+    return p
+
+
+def word(text, px, colour=None, caps=False):
+    """A word in the title face, in gold leaf with its dark edge and shadow, on nothing."""
     f = font("display", px)
     gap = 5 * S if caps else 0
     text = text.upper() if caps else text
     d0 = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
-    w = int(sum(d0.textlength(ch, font=f) for ch in text) + gap * (len(text) - 1)) + 6 * S
-    h = int(px * S * 1.36)
+    w = int(sum(d0.textlength(ch, font=f) for ch in text) + gap * (len(text) - 1)) + 12 * S
+    h = int(px * S * 1.9)
     im = Image.new("RGBA", (w + (w % 2), h + (h % 2)), (0, 0, 0, 0))
-    hud3.text(ImageDraw.Draw(im), (2 * S, int(px * S * 0.12)), text, f, colour, shade=shade, spacing=gap)
-    return im
+    hud3.gilt(im, (5 * S, int(px * S * 0.22)), text, f, spacing=gap)
+    box = im.getbbox()                                      # cut to the letters, a pixel of air round them, even sides
+    x0, y0 = max(0, box[0] - S) // 2 * 2, max(0, box[1] - S) // 2 * 2
+    x1, y1 = min(im.width, box[2] + S + 1) // 2 * 2, min(im.height, box[3] + S + 1) // 2 * 2
+    return im.crop((x0, y0, x1, y1))
 
 
 def pieces():
@@ -52,15 +79,24 @@ def pieces():
     out["Frame"] = (frame(80, 80, c=10, rim=5, ornate=True), 26)
     out["FrameGold"] = (frame(80, 80, c=10, rim=5, tone=gold, ornate=True), 26)
     out["FrameBig"] = (frame(96, 96, c=12, rim=6, ornate="big"), 30)
-    out["PlateFoe"] = (frame(48, 46, c=8, rim=4, tone=foe, ornate=False), 14)
-    out["PlateAim"] = (frame(64, 60, c=8, rim=4, tone=gold, ornate=True), 24)
+    out["PlateFoe"] = (frame(48, 46, c=8, rim=4, tone=foe, ornate=False, hue="foe"), 14)
+    out["PlateAim"] = (frame(64, 60, c=8, rim=4, tone=gold, ornate=True, hue="foe"), 24)
     out["Ribbon"] = (frame(60, 54, c=14, rim=5, tone=gold, ornate=False), 18)
+    out["PanelRound"] = (whole(118, 62, c=10, rim=5), "pad")                  # the sizes and cuts screen3.py lays them in
+    out["PanelSkills"] = (whole(860, 134, c=12, rim=6), "pad")
+    out["PanelCard"] = (whole(452, 262, c=12, rim=6), "pad")
+    out["PanelRibbon"] = (whole(420, 54, c=14, rim=5, tone=gold, glow=gold), "pad")
+    for name, now in (("PanelParty", False), ("PanelPartyNow", True)):
+        p, _pad, edge = hud3.party_plate(ST, now, seed=7)
+        out[name] = (p, "pad")
+        out["FaceEdge" + ("Now" if now else "")] = (edge, 0)
+        FACE[name] = (PAD + hud3.FACE_BOX[0], PAD + hud3.FACE_BOX[1], hud3.FACE_BOX[2])
     out["Tag"] = (frame(24, 20, c=4, rim=2, ornate=False), 7)
     out["TagGold"] = (frame(40, 26, c=6, rim=3, tone=gold, ornate=False), 10)
     out["TagAlly"] = (frame(24, 20, c=5, rim=2, tone=ST["ally"], ornate=False), 7)
     out["TagFire"] = (frame(24, 22, c=5, rim=2, tone=(255, 150, 70), ornate=False), 7)
     out["Rail"] = (frame(16, 10, c=3, rim=3, ornate=False), 4)
-    out["SlotOn"] = (frame(84, 84, c=11, rim=5, tone=gold, ornate=False), 0)
+    out["SlotOn"] = (whole(84, 84, c=11, rim=5, tone=gold, glow=gold), "pad")
     key = Image.new("RGBA", (40 * S, 11 * S), (0, 0, 0, 0))   # the keystone that sits on a big panel's top edge
     kd = ImageDraw.Draw(key)
     for (x0, y0, x1, y1) in ((0, 0, 40 * S - 1, 7 * S), (11 * S, 6 * S, 29 * S - 1, 11 * S - 1)):
@@ -68,8 +104,10 @@ def pieces():
         kd.line([(x0 + S, y0 + S), (x1 - S, y0 + S)], fill=ST["line_hi"] + (255,), width=S)
         kd.line([(x0 + S, y1 - S), (x1 - S, y1 - S)], fill=ST["line_lo"] + (255,), width=S)
     out["Keystone"] = (key, 0)
-    for name, (sp, el) in SKILLS.items():
-        out["Skill_" + name] = (sprite_cell(sp, 72, ST, el, dim=(sp == "lock")), 0)
+    for name, pic in SKILLS.items():
+        out["Skill_" + name] = (icon(pic, 72, ST, dim=(pic == "lock")), 0)
+    for name, pic in EMBLEMS.items():
+        out["Emblem_" + name] = (paint3.painted(pic, 72 * S), 0)
     for n in range(1, 10):
         out["Key_%d" % n] = (badge(str(n), 26, ST), 0)
         out["KeyOff_%d" % n] = (badge(str(n), 26, ST, tone=(120, 122, 130)), 0)
@@ -80,14 +118,16 @@ def pieces():
         out["Fill" + name] = (bar(24, h, ST, 1.0, colours).crop((S, S, 23 * S, (h - 1) * S)), 2)
     out["FillLost"] = (bar(24, 15, ST, 0.0, ST["hp"], ghost=1.0).crop((S, S, 23 * S, 14 * S)), 2)
     for name, side, now, w, h in (("Ally", 0, False, 70, 90), ("Foe", 1, False, 70, 90), ("NowAlly", 0, True, 92, 118), ("NowFoe", 1, True, 92, 118)):
-        out["Pennant_" + name] = (token("x", w, h, ST, side, now=now, kind="none"), 0)
+        out["Pennant_" + name] = (token("x", w, h, ST, side, now=now, kind="none", part="cloth"), 0)
+        out["PennantBack_" + name] = (token("x", w, h, ST, side, now=now, kind="none", part="well"), 0)
+        n = int(round(2.16 * w * 0.37))                                        # the face's square round the medallion (hud3.token)
+        FACE["Pennant_" + name] = (int(round(w / 2 - n / 2)), int(round(h * 0.41 - n / 2)), n)
     veil = token("x", 70, 90, ST, 0, kind="none")
     dark = Image.new("RGBA", veil.size, (10, 10, 16, 0))
     dark.putalpha(veil.split()[3].point(lambda v: v * 96 // 255))
     out["Pennant_Done"] = (dark, 0)
-    for k in HEADS:
-        out["Head_" + k.capitalize()] = (sprite("h_" + k).resize((48 * S, 48 * S), Image.NEAREST), 0)
-        out["HeadBig_" + k.capitalize()] = (sprite("h_" + k).resize((72 * S, 72 * S), Image.NEAREST), 0)
+    for k in ("wolf", "bear", "skull", "trork"):          # a plain mark for a kind, if the game's own portrait cannot be shown
+        out["Mark_" + k.capitalize()] = (hud3.glyph(k, 44, top=(240, 244, 255), bot=(196, 206, 240)), 0)
     for w in WORDS:
         out["Word_" + w.replace(" ", "")] = (word(w, 32, ST["num"]), 0)
         out["Caps_" + w.replace(" ", "")] = (word(w, 30, ST["num"], caps=True), 0)
@@ -103,7 +143,11 @@ def export(folder):
         im.save(os.path.join(folder, name + "@2x.png"))
         small = fin(im)
         small.save(os.path.join(folder, name + ".png"))
-        manifest[name] = {"w": small.width, "h": small.height, "border": border}
+        manifest[name] = {"w": small.width, "h": small.height, "border": 0 if border == "pad" else border}
+        if border == "pad":
+            manifest[name]["pad"] = PAD
+        if name in FACE:
+            manifest[name]["face"] = list(FACE[name])
     json.dump(manifest, open(os.path.join(folder, "kit.json"), "w"), indent=1, sort_keys=True)
     print(len(manifest), "pieces in", os.path.normpath(folder))
 
@@ -117,6 +161,8 @@ def sheet():
     rowh = 0
     for name, (p, border) in ps.items():
         q = fin(p)
+        if q.width > 500:                                    # the big panels: half size on the sheet
+            q = q.resize((q.width // 2, q.height // 2), Image.LANCZOS)
         if x + q.width + 10 > W:
             x, y, rowh = 10, y + rowh + 20, 0
         im.alpha_composite(q, (x, y))
@@ -127,9 +173,68 @@ def sheet():
     print("sheet", len(ps))
 
 
+def proof(folder):
+    """The pieces put together from the written files alone, in the order and at the places the markup will use:
+    nothing here is drawn but live text (in Inter, standing in for the game's font) and the faces."""
+    kit = json.load(open(os.path.join(folder, "kit.json")))
+    get = lambda n: Image.open(os.path.join(folder, n + ".png")).convert("RGBA")
+    im = Image.new("RGBA", (1000, 470), (74, 122, 62, 255))
+    d = ImageDraw.Draw(im)
+
+    def lay(name, x, y):
+        pad = kit[name].get("pad", 0)
+        im.alpha_composite(get(name), (x - pad, y - pad))
+
+    def face(pic, name, x, y):
+        fx, fy, n = kit[name]["face"]
+        pad = kit[name].get("pad", 0)
+        im.alpha_composite(pic.resize((n, n), Image.LANCZOS), (x - pad + fx, y - pad + fy))
+
+    faces = [hud3.face(k) or paint3.painted("mage", 128) for k in ("wolf", "goblin", "you", "boar", "bear")]
+    lay("PanelRound", 30, 22)
+    lay("Digit_2", 30 + 59 - kit["Digit_2"]["w"] // 2, 22 + 24)
+    x = 170
+    for i, (pic, piece) in enumerate(zip(faces, ("Foe", "Foe", "NowAlly", "Foe", "Ally"))):
+        lay("PennantBack_" + piece, x, 28)
+        face(pic, "Pennant_" + piece, x, 28)
+        lay("Pennant_" + piece, x, 28)
+        if i == 0:
+            lay("Pennant_Done", x, 28)
+        x += kit["Pennant_" + piece]["w"] + 12
+    for i, (pic, piece) in enumerate(((faces[2], "PanelPartyNow"), (faces[4], "PanelParty"))):
+        x, y = 46 - 16 * i, 190 + 70 * i
+        lay(piece, x, y)
+        face(pic, piece, x, y)
+        lay("FaceEdge" + ("Now" if i == 0 else ""), x + hud3.FACE_BOX[0], y + hud3.FACE_BOX[1])
+        im.alpha_composite(get("TrackHp").resize((214, kit["TrackHp"]["h"])), (x + 66, y + 28))
+        im.alpha_composite(get("FillHp").resize((int(212 * (0.65 - 0.2 * i)), kit["FillHp"]["h"])), (x + 67, y + 29))
+        d.text((x + 66, y + 5), ("Mage", "Bear")[i], font=ImageFont.truetype(hud3.INTER % "Bold", 17), fill=(244, 240, 228, 255))
+        lay("Badge", x - 8, y - 8)
+    lay("PanelSkills", 110, 330)
+    x = 110 + (860 - (9 * 72 + 8 * 20 + 16)) // 2
+    for i, name in enumerate(("Strike", "Fireball", "FrostBolt", "Lock", "Lock", "Lock", "Guard", "Inferno", "Potion")):
+        x += 16 if i == 6 else 0
+        y = 348 - (12 if i == 1 else 0)
+        if i == 1:
+            lay("SlotOn", x - 6, y - 6)
+        lay("Skill_" + name, x, y)
+        lay(("KeyOff_%d" if name == "Lock" else "Key_%d") % (i + 1), x - 10, y - 10)
+        x += 92
+    lay("Word_Fireball", 470, 210)
+    lay("Caps_Fireball", 470, 262)
+    for i, ch in enumerate("21"):
+        lay("Digit_" + ch, 700 + i * 24, 206)
+    im.convert("RGB").save(OUT + "kit_proof.png")
+    print("proof from", os.path.normpath(folder))
+
+
 if __name__ == "__main__":
     arg = sys.argv[1] if len(sys.argv) > 1 else PACK
     if arg == "sheet":
         sheet()
+    elif arg == "proof":
+        if len(sys.argv) < 3:
+            sys.exit("python3 kit3.py proof <the folder the kit was written to>")
+        proof(sys.argv[2])
     else:
         export(arg)

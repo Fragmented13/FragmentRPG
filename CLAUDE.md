@@ -13,9 +13,14 @@ fight, finished) is planned: Claude played and recorded two fights on Nov 29 and
 cut in blocks) went to Angel on Nov 29: he liked the screens and none of the three looks, and found stand-ins hard to
 judge ("it isn't hytale"). A fourth look, D Native (Hytale's own interface language), and look A then went to him laid
 over frames of a third fight played on his flat space, and he picked A (Hewn: dark iron and gold in block steps;
-Decided). Its second pass has pixel-art skill icons and creature heads. Next: build P3.0 (six faults), P3.1 (lens and
-seats) and P3.2 (the kit in the game); all three prompts are written. His condition for all of it: keep the Hytale
-style, blocks.
+Decided). Its second pass (24 px pixel-art icons and heads) he found too simple and "like 8-16bit": Hytale draws
+characters at 64 px a block and blocks at 32. The third pass (Nov 30; waits on his word) answers from the game's own
+files: skill icons painted at 128 px as its ability icons are, its own portrait of each creature in the turn order
+(`Icons/ModelsGenerated/<Role>.png`, shown by an `AssetImage` as its Memories page shows them), richer iron, gold and
+fields, and effects as painted sprites and flipbooks in the manner of its particle art, never squares (rule 8 of the
+P3 tab). Next: build P3.0 (six faults), P3.1 (lens and seats) and P3.2 (the kit in the game); all three prompts are
+written. His condition for all of it: keep the Hytale style, which is blocks in the world and paintings at the
+game's own densities on the screen.
 
 - Design doc (four tabs): https://claude.ai/artifact/HT4z6yHfVeFph3org1xaAr
 - Mockups canvas: https://claude.ai/artifact/LTePTHeQssoDujg7nDznRP
@@ -106,10 +111,15 @@ The scripts under `design/` use absolute paths. Link them into place before runn
 `design/render/motion.py all` renders the battle stage in layers, `design/mockups/build_board.py` builds the motion
 board from its template, and `design/mockups/preview/` plays a board outside the canvas with a local Chrome.
 The P3 mock (Nov 29): `design/render/stage3.py all` (the new stage, its masks and portraits, the bar's two measures),
-`hud3.py` (the interface kit in four looks, drawn from shapes; A, Hewn, is the one picked, with its pixel sprites) and
-`screen3.py all` (the screens: today's interface, your turn in each look, a hit, the looks side by side), all into
-`/home/claude/render/out/p3/`. `kit3.py` cuts look A into the game's textures and `kit.json` (default: into
-`assets/.../Hud/FragmentRPG/Kit`, which is the pack's own art and is committed; `kit3.py sheet` to look it over).
+`hud3.py` (the interface kit in four looks, drawn from shapes; A, Hewn, is the one picked; its 24 px sprites are
+superseded), `paint3.py` (look A's skill icons, painted at 512 px and kept at 128; `python3 paint3.py` draws them
+all), `vfx3.py` (effect sprites in the manner of the game's particle art: a blast as a flipbook, flame, smoke, a ring
+and a scorch; `python3 vfx3.py` draws the sheet) and `screen3.py all` (the screens: today's interface, your turn in
+each look, a hit, the looks side by side), all into `/home/claude/render/out/p3/`. `kit3.py` cuts look A into the
+game's textures and `kit.json` (default: into `assets/.../Hud/FragmentRPG/Kit`, which is the pack's own art and is
+committed; `kit3.py sheet` to look it over; `kit3.py proof <folder>` puts a part of the interface together from the
+written files alone, as the markup will). Whole panels carry their shadow (`pad`); a face is cut to its place by a
+piece laid over it (tech notes, "Look A as textures").
 `design/render/real3.py <folder>` lays the same kit over frames of Angel's own game (prep, turn, hit): a proof for his
 eyes in the chat, at his word that stand-ins are hard to judge. Its frames and its pictures show Hytale's own art, so
 they live in a folder outside the repository (the script refuses one inside) and never go on the canvas.

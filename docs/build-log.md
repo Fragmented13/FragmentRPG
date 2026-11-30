@@ -417,3 +417,57 @@ Angel on the proofs laid over his game: "Think A is better still could use some 
 - The 16 px marks on the skill card's lines are not in the kit. Of the 39 moves in `skills.json` nine have an icon (the
   test fight's, with Guard and the potion beside them); the other 30 get theirs before they enter a fight.
 
+## 2026-11-30, 01:10 his time: "too simple ... like 8-16bit", and look A's third pass (Fable 5.2)
+
+Angel on the second pass: "the problem is still to simple art and colors and textures and also its like 8-16bit when
+hytale ... uses 64px per unit ... for player avatars, faces, cosmetics, tools, and weapons, and 32px per unit ... for
+standard world blocks and furniture."
+
+**What was found** (tech notes: "The game's own icons", "What the game's own markup does", "The game's own effect
+pictures"; all read in place, nothing copied)
+- He is right about the densities (hytalemodding.dev's art page: blocks 32, player models and equipment 64), and the
+  24 by 24 sprites were a misreading of "blocks" as chunky pixels.
+- The game's own icons are paintings: eight ability icons at 128 px, a 128 px picture of each of 267 creatures,
+  4,537 item pictures at 64 px.
+- The game's own Memories page shows those creature pictures from the server: an `AssetImage` whose `AssetPath` is
+  set to `Icons/ModelsGenerated/<Role>.png` (`MemoriesPage`, `NPCMemory.getIconPath`, 0.7.7 jar). So the portraits
+  need none of Hytale's art in our pack. Untried: the same element in a HUD, and cutting a picture to its head.
+- The game's 166 `.ui` files are a reference for what the client parses (a sheet that plays itself, a round bar,
+  a bar with an effect texture, masks on text, two fonts, a gallery page with code beside each construct).
+- The game's effects are painted sprites: 417 particle pictures, most 32, 64 or 128 px a frame, many flipbooks of
+  four to nine frames, cel-shaded in three to five flat tones. Not squares.
+
+**What was done**
+- `design/render/paint3.py`: thirteen icons painted in the language of the game's ability icons (a dark rayed field,
+  a bold subject in flat tones with hard edges, an outline, a glow): Strike, Fireball, Frost Bolt, Guard, Inferno,
+  Potion, Maul, Roar, Bite, Shot, Heavy Swing, the lock, and a mage's emblem for the hero. Drawn at 512, kept at 128.
+- `design/render/vfx3.py`: effect sprites painted in the game's manner: a blast as a flipbook (lumps with a white-hot
+  heart that swell, cool from the outside in, open into crescents and leave as smoke), tongues of flame, puffs of
+  smoke, a spiked ring and a scorch for the floor. `screen3.hit_on` lays them: the burst stands behind the target,
+  which keeps its own colours and a white rim, so nothing covers it; the squares are gone (`blocky`, `squares`).
+- `hud3.py`, look A: hammered iron, an embossed gold inlay with heavier brackets, a latticed field darker at its
+  edges and tinted by whose plate it is, bars cut into segments, titles in gold leaf (`gilt`), a cloth pennant with an
+  embroidered hem and a gold medallion that holds the unit's face (`face`: a given portrait, a class's emblem, or a
+  stand-in's rendered head).
+- The proofs on his frames (`real3.py`) show the game's own portraits of the wolf, the bear, the trork and the
+  skeleton archer in the medallions and on the bear's plate (read from his Assets.zip into `/tmp/real/portraits`:
+  outside the repo, as the frames are). The hit's frame carries today's flat orange tint on the wolf: the proof takes
+  it out again (`undo_tint`), or the wolf is one orange shape in an orange blast. Sent: your turn, the icons, the
+  hit with the painted effect, the effect's sprites.
+- `kit3.py`: 117 pieces. Panels the layout uses at one size are written whole with their shadow (`Panel...`, `pad`);
+  only what changes size is a 9-slice source. A face is cut to its place by a piece laid over it (`Pennant_*` over
+  `PennantBack_*` and the face; `FaceEdge` over a party plate's face). `kit3.py proof <folder>` puts a part of the
+  interface together from the written files alone. The P3.2 prompt follows all of it.
+- Rule 8 of the P3 tab, rewritten twice (tab rev 8): Hytale's own densities, never 8 or 16 bit; an effect is painted
+  sprites; an icon is a painting at 128 px; a portrait is the game's own picture. Open choices: Portraits and An
+  effect's art rewritten.
+
+**Numbers**
+- No Java changed; `mvn -q -o test` passes as before (128).
+- Kit: 117 textures, 3.9 MB with both sizes (was 110 and 1.6 MB). Blast: nine frames of 96 px.
+
+**Open**
+- His word on the third pass, and on painted sprites as the direction for every effect.
+- In the game (P3.2, check 11): an `AssetImage` in a HUD; a picture cut to its head.
+- The Aberrant Brute's role (`Zombie_Aberrant_Big`) has no picture of its own (`Zombie_Aberrant` has).
+- Nothing of P3.0, P3.1 or P3.2 is built.

@@ -2,7 +2,10 @@
 tokens, plates. Every piece is drawn at twice its size and brought down, so edges are clean at 1080p.
 
 Forged: dark iron with a gold hairline, cut corners, diamonds for keys and levels (in the spirit of Angel's pictures).
-Hewn:   the same iron and gold cut in block steps: stepped corners, square badges, square-ended bars.
+Hewn:   the same iron and gold cut in block steps: stepped corners, square badges, square-ended bars. The look Angel
+        picked (A). Its third pass, after his word that the art was too simple and read as 8 or 16 bit: hammered
+        iron, an embossed gold inlay, patterned fields tinted by whose plate it is, cloth pennants with a medallion,
+        gilt titles, and skill icons painted at 128 px (paint3.py) as the game's own ability icons are.
 Carved: pale stone and parchment with stepped corners and square badges.
 Native: built the way Hytale builds its own menus (navy fields, a thin double border, small round corners, gold only
         for what is chosen, pale glyphs), so the fight's interface sits beside the game's without a seam.
@@ -14,6 +17,7 @@ import os
 import sys
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+import paint3
 
 OUT = "/home/claude/render/out/p3/"
 S = 2
@@ -38,8 +42,9 @@ CARVED = dict(
     ally=(34, 128, 150), enemy=(190, 66, 44),
     hp=((226, 84, 62), (150, 40, 30)), mp=((70, 150, 210), (30, 86, 150)), sig=((240, 176, 60), (176, 104, 22)),
     track=(92, 84, 68), chip=(206, 192, 158), num=(60, 40, 20))
-HEWN = dict(FORGED, key="hewn", corner="step", badge="square", slant=0, sprites=True, studs=True,
-            rim_hi=(124, 126, 138), rim_lo=(46, 48, 60), fill_hi=(34, 36, 50), fill_lo=(14, 15, 22))
+HEWN = dict(FORGED, key="hewn", corner="step", badge="square", slant=0, studs=True, rich=True, painted=True, tip=True,
+            rim_hi=(132, 134, 150), rim_lo=(44, 46, 60), fill_hi=(42, 38, 68), fill_lo=(15, 13, 28))
+FIELDS = {"ally": ((26, 46, 68), (9, 17, 30)), "foe": ((66, 26, 36), (26, 9, 15))}     # a rich panel's field, by whose it is
 NATIVE = dict(
     key="native", corner="round", badge="key", slant=0, grain=0.0, etch=True, tip=True, sans=True, thin=True,
     rim_hi=(84, 104, 150), rim_lo=(48, 62, 100), rim_edge=(8, 12, 24),
@@ -57,6 +62,7 @@ DARK = ("forged", "hewn", "native")
 
 
 KINDS = {}                              # unit key -> glyph name: a unit shown by a mark of its kind instead of a head
+PORTRAITS = {}                          # unit key -> a square picture of its head (a proof on the real game sets these)
 SANS_TITLES = [False]                   # a look can ask for its titles in the game's own sans (set by title_font)
 
 
@@ -111,6 +117,54 @@ def grain(w, h, seed, amp=7.0, streak=1):
     return n[..., None] * amp
 
 
+def cloud(w, h, seed, cell, amp):
+    """Soft blotches: what a hammer leaves on iron, or wear on a painted field."""
+    rng = np.random.default_rng(seed)
+    small = Image.fromarray(rng.normal(0, 1, (h // cell + 2, w // cell + 2)).astype(np.float32))
+    return np.asarray(small.resize((w, h), Image.BICUBIC))[..., None] * amp
+
+
+def face(name, kind=None):
+    """The picture that stands for a unit: its portrait if one was given, its class's painted emblem, or a stand-in's
+    rendered head. None if there is none."""
+    if name in PORTRAITS:
+        return PORTRAITS[name]
+    kind = kind or KINDS.get(name)
+    if kind in paint3.ICONS:
+        return paint3.painted(kind, 256)
+    if os.path.exists(OUT + "p_" + name + ".png"):
+        return Image.open(OUT + "p_" + name + ".png").convert("RGBA")
+    return None
+
+
+def gilt(im, xy, s, f, anchor="la", spacing=0, top=(255, 247, 210), bot=(230, 166, 62), edge=(24, 15, 6)):
+    """Words in gold leaf: pale at the top of the letters, deep at their feet, a dark edge, a shadow under them."""
+    d = ImageDraw.Draw(im)
+    x, y = xy
+    if spacing and anchor[0] == "m":
+        x -= (sum(d.textlength(ch, font=f) for ch in s) + spacing * (len(s) - 1)) / 2
+        anchor = "l" + anchor[1]
+    mask, fat = Image.new("L", im.size, 0), Image.new("L", im.size, 0)
+    md, fd = ImageDraw.Draw(mask), ImageDraw.Draw(fat)
+    for ch in (list(s) if spacing else [s]):
+        fd.text((x, y), ch, font=f, fill=255, anchor=anchor, stroke_width=2 * S)
+        md.text((x, y), ch, font=f, fill=255, anchor=anchor)
+        x += d.textlength(ch, font=f) + spacing
+    bb = mask.getbbox()
+    if not bb:
+        return x
+    shadow = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    shadow.paste((0, 0, 0, 150), (0, 0), fat)
+    im.alpha_composite(ImageChops.offset(shadow, S, 2 * S))
+    im.paste(edge + (255,), (0, 0), fat)
+    t = np.clip((np.arange(im.size[1], dtype=np.float32) - bb[1]) / max(1, bb[3] - bb[1]), 0, 1)[:, None, None]
+    g = np.array(top, np.float32) * (1 - t) + np.array(bot, np.float32) * t
+    g = np.repeat(g, im.size[0], axis=1)
+    g[: bb[1] + (bb[3] - bb[1]) * 2 // 5] += 0                    # (the leaf's upper part stays pale)
+    im.paste(Image.fromarray(np.clip(g, 0, 255).astype(np.uint8)), (0, 0), mask)
+    return x
+
+
 def mask_of(size, pts):
     m = Image.new("L", size, 0)
     ImageDraw.Draw(m).polygon(pts, fill=255)
@@ -126,10 +180,12 @@ def edges(d, pts, light, dark, width):
         d.line([(ax, ay), (bx, by)], fill=light if (ny < 0 or (ny == 0 and nx < 0)) else dark, width=width)
 
 
-def panel(w, h, st, c=10, rim=5, tone=None, glow=None, seed=1, plain=False, ornate=None):
+def panel(w, h, st, c=10, rim=5, tone=None, glow=None, seed=1, plain=False, ornate=None, hue=None, weave=True):
     """A framed panel w by h: a rim with a bevel, a hairline inside it, a quiet field. tone tints the rim (a side's
     colour, or gold for the piece in use); glow lays light around it. ornate: None leaves a look's ornament to the
-    panel's size; True forces the corner brackets, "big" the rivets too (for a 9-slice source, which is small)."""
+    panel's size; True forces the corner brackets, "big" the rivets too (for a 9-slice source, which is small).
+    hue ("ally", "foe") tints a rich look's field by whose plate it is; weave=False leaves the field's lattice out
+    (a 9-slice source: the game stretches its middle, and a stretched lattice smears)."""
     pad = 14
     W2, H2 = (w + 2 * pad) * S, (h + 2 * pad) * S
     o = pad * S
@@ -153,11 +209,22 @@ def panel(w, h, st, c=10, rim=5, tone=None, glow=None, seed=1, plain=False, orna
     if tone:
         hi = tuple(int(0.45 * a + 0.55 * b) for a, b in zip(hi, tone))
         lo = tuple(int(0.55 * a + 0.45 * b * 0.55) for a, b in zip(lo, tone))
-    metal = np.clip(vgrad(W2, H2, hi, lo) + grain(W2, H2, seed, st.get("grain", 6.0), 6 * S), 0, 255).astype(np.uint8)
-    out.paste(Image.fromarray(metal), (0, 0), mo)
+    rich = st.get("rich")
+    metal = vgrad(W2, H2, hi, lo) + grain(W2, H2, seed, st.get("grain", 6.0), 6 * S)
+    if rich:                                                # hammered: soft dents, and a fine pitting over them
+        metal = metal + cloud(W2, H2, seed + 3, 5 * S, 11.0) + grain(W2, H2, seed + 4, 4.0, 1)
+    out.paste(Image.fromarray(np.clip(metal, 0, 255).astype(np.uint8)), (0, 0), mo)
     fa = st["fill_a"] if not plain else 255
-    field = np.clip(vgrad(W2, H2, st["fill_hi"], st["fill_lo"]) + grain(W2, H2, seed + 7, 2.2, 1), 0, 255).astype(np.uint8)
-    fl = Image.fromarray(field).convert("RGBA")
+    fh, fl_ = FIELDS[hue] if (rich and hue in FIELDS) else (st["fill_hi"], st["fill_lo"])
+    field = vgrad(W2, H2, fh, fl_) + grain(W2, H2, seed + 7, 2.2, 1)
+    if rich:                                                # a faint lattice, worn in patches, darker toward its edges
+        yy, xx = np.mgrid[0:H2, 0:W2].astype(np.float32)
+        pitch = 11 * S
+        lattice = (((xx + yy) % pitch) < S) | (((xx - yy) % pitch) < S)
+        field = field + lattice[..., None] * (9.0 if weave else 0.0) + cloud(W2, H2, seed + 5, 9 * S, 4.0)
+        near = np.minimum(np.minimum(xx - box[0], box[2] - xx), np.minimum(yy - box[1], box[3] - yy)) / (15.0 * S)
+        field = field * (0.66 + 0.34 * np.clip(near, 0, 1))[..., None]
+    fl = Image.fromarray(np.clip(field, 0, 255).astype(np.uint8)).convert("RGBA")
     fl.putalpha(mi.point(lambda v: v * fa // 255))
     out = Image.alpha_composite(out, fl)
     d = ImageDraw.Draw(out)
@@ -165,7 +232,14 @@ def panel(w, h, st, c=10, rim=5, tone=None, glow=None, seed=1, plain=False, orna
     d.line(outer + [outer[0]], fill=st["rim_edge"] + (255,), width=S)
     edges(d, inner, st["rim_edge"] + (230,), tuple(min(255, v + 30) for v in lo) + (200,), S)
     hair = shape((box[0] + r + 2 * S, box[1] + r + 2 * S, box[2] - r - 2 * S, box[3] - r - 2 * S), max(0, c * S - r), st["corner"])
-    d.line(hair + [hair[0]], fill=(tone or st["line"]) + (235,), width=max(1, S // 2 + 1))
+    if rich and w >= 40 and h >= 30:                        # the inlay: a strip of gold, lit on its upper edge
+        gold = tone or st["line"]
+        loop = hair + [hair[0]]
+        d.line([(x + S, y + S) for x, y in loop], fill=tuple(int(v * 0.42) for v in gold) + (255,), width=3 * S, joint="curve")
+        d.line(loop, fill=gold + (255,), width=3 * S, joint="curve")
+        d.line([(x - S // 2, y - S // 2) for x, y in loop], fill=tuple(min(255, int(v * 1.2 + 34)) for v in gold) + (255,), width=S)
+    else:
+        d.line(hair + [hair[0]], fill=(tone or st["line"]) + (235,), width=max(1, S // 2 + 1))
     if st.get("etch") and w >= 150 and h >= 90:                               # a stepped knot cut faintly into each corner
         for (kx, ky, sx, sy) in [(box[0] + r, box[1] + r, 1, 1), (box[2] - r, box[1] + r, -1, 1),
                                  (box[0] + r, box[3] - r, 1, -1), (box[2] - r, box[3] - r, -1, -1)]:
@@ -178,8 +252,13 @@ def panel(w, h, st, c=10, rim=5, tone=None, glow=None, seed=1, plain=False, orna
         x0, y0, x1, y1 = box[0] + r + 2 * S, box[1] + r + 2 * S, box[2] - r - 2 * S, box[3] - r - 2 * S
         cc, n = max(0, c * S - r), 12 * S
         for (kx, ky, sx, sy) in [(x0, y0, 1, 1), (x1, y0, -1, 1), (x0, y1, 1, -1), (x1, y1, -1, -1)]:
-            d.line([(kx + sx * cc, ky), (kx + sx * (cc + n), ky)], fill=gold + (255,), width=2 * S)
-            d.line([(kx, ky + sy * cc), (kx, ky + sy * (cc + n))], fill=gold + (255,), width=2 * S)
+            bw = (5 if rich else 2) * S
+            d.line([(kx + sx * cc, ky), (kx + sx * (cc + n), ky)], fill=gold + (255,), width=bw)
+            d.line([(kx, ky + sy * cc), (kx, ky + sy * (cc + n))], fill=gold + (255,), width=bw)
+            if rich:
+                lit = tuple(min(255, int(v * 1.2 + 34)) for v in gold) + (255,)
+                d.line([(kx + sx * cc, ky - 2 * S), (kx + sx * (cc + n), ky - 2 * S)], fill=lit, width=S)
+                d.line([(kx - 2 * S, ky + sy * cc), (kx - 2 * S, ky + sy * (cc + n))], fill=lit, width=S)
 
         def block(bx0, by0, bx1, by1):                       # a small bevelled block of gold
             d.rectangle([bx0, by0, bx1, by1], fill=st["line"] + (255,), outline=st["rim_edge"] + (255,), width=S)
@@ -202,6 +281,27 @@ def panel(w, h, st, c=10, rim=5, tone=None, glow=None, seed=1, plain=False, orna
             d.polygon([(sx, sy - q), (sx + q, sy), (sx, sy + q), (sx - q, sy)], fill=st["line"] + (255,), outline=st["line_lo"] + (255,))
             d.point((sx - q * 0.3, sy - q * 0.3), fill=st["line_hi"] + (255,))
     return out, pad
+
+
+FACE_BOX = (5, 5, 52)                       # a party plate's face box: left, top, side
+
+
+def party_plate(st, now=False, seed=1, w=392, h=62):
+    """A party member's plate with the box its face sits in, and that box's edge as a piece of its own. The edge is
+    laid OVER the face: it carries the plate's own corners outside the box's stepped shape, so a square picture ends
+    at the steps (the game's markup lays pictures as squares)."""
+    p, pad = panel(w, h, st, c=10, rim=5, tone=st["accent"] if now else None, glow=st["accent"] if now else None, seed=seed, hue="ally")
+    o = pad * S
+    x, y, n = FACE_BOX
+    pts = shape((0, 0, n * S - 1, n * S - 1), 7 * S, st["corner"])
+    hm = mask_of((n * S, n * S), pts)
+    spot = (o + x * S, o + y * S)
+    edge = Image.new("RGBA", (n * S, n * S), (0, 0, 0, 0))
+    edge.paste(p.crop((spot[0], spot[1], spot[0] + n * S, spot[1] + n * S)), (0, 0), ImageChops.invert(hm))
+    back = Image.fromarray(np.clip(vgrad(n * S, n * S, tuple(int(v * 0.6) for v in st["ally"]), tuple(int(v * 0.2) for v in st["ally"])), 0, 255).astype(np.uint8))
+    p.paste(back, spot, hm)
+    ImageDraw.Draw(edge).line(pts + [pts[0]], fill=(st["line"] if st.get("rich") else st["rim_edge"]) + (255,), width=(2 * S if st.get("rich") else S))
+    return p, pad, edge
 
 
 def put(canvas, piece, x, y, pad=0):
@@ -232,6 +332,10 @@ def bar(w, h, st, frac, colours, ghost=None, slant=None, ticks=0):
     if st.get("tip") and 0.02 < frac < 0.98:
         xt = sl + (W2 - sl) * frac
         d.rectangle([xt - 2 * S, S, xt - S, H2 - S], fill=(255, 255, 255, 190))
+    if st.get("rich") and not ticks and w >= 50 and h >= 8:   # cut into segments, as a row of set stones would be
+        ticks = max(2, w // 20)
+    if st.get("rich") and h >= 8:                           # the track's own shade under its upper lip
+        d.line([(sl + S, S), (W2 - S, S)], fill=(0, 0, 0, 90), width=S)
     for i in range(1, ticks):
         x = sl + (W2 - sl) * i / ticks
         d.line([(x, S), (x - sl, H2 - S)], fill=st["track"] + (150,), width=S)
@@ -730,9 +834,33 @@ def glyph(name, px, top=(255, 255, 255), bot=(214, 220, 236), edge=(10, 10, 16))
 SPRITES = ("strike", "fireball", "frost", "guard", "inferno", "potion", "lock", "claw", "arrow", "axe", "roar")
 
 
+def painted_cell(name, px, st, dim=False):
+    """A skill's cell with its painted icon (paint3.py): the painting to the cell's own edge, an iron lip round it."""
+    n = px * S
+    pic = paint3.painted(name, n)
+    if dim:
+        a = np.asarray(pic).astype(np.float32)
+        g = a[..., :3].mean(axis=2, keepdims=True)
+        a[..., :3] = a[..., :3] * 0.58 if dim == "low" else (a[..., :3] * 0.2 + g * 0.8) * 0.6
+        pic = Image.fromarray(a.astype(np.uint8), "RGBA")
+    pts = shape((0, 0, n - 1, n - 1), n * 0.14, st["corner"])
+    m = mask_of((n, n), pts)
+    out = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    out.paste(pic, (0, 0), m)
+    d = ImageDraw.Draw(out)
+    lip = max(S, int(round(n * 0.03)))
+    inner = shape((lip, lip, n - 1 - lip, n - 1 - lip), n * 0.14 - lip, st["corner"])
+    d.line(inner + [inner[0]], fill=(0, 0, 0, 150), width=S)
+    edges(d, pts, tuple(min(255, v + 44) for v in st["rim_hi"]) + (255,), st["rim_edge"] + (255,), lip)
+    d.line(pts + [pts[0]], fill=st["rim_edge"] + (255,), width=S)
+    return out
+
+
 def icon(name, px, st, element="plain", dim=False):
     """A skill's tile. In a look with sprites: sprite_cell. Otherwise its element's colour lit from the middle, a white
     glyph on it, a rim in the look's own corner."""
+    if st.get("painted") and name in paint3.ICONS:
+        return painted_cell(name, px, st, dim)
     if st.get("sprites") and name in SPRITES and px >= 24:
         return sprite_cell(name, px, st, element, dim)
     n = px * S
@@ -793,8 +921,11 @@ def badge(label, px, st, tone=None, f=None):
     return out
 
 
-def token(name, w, h, st, side, number=None, now=False, done=False, kind=None):
-    """A unit's place in the turn order: its head in a pennant, its side's colour on the rim."""
+def token(name, w, h, st, side, number=None, now=False, done=False, kind=None, part=None):
+    """A unit's place in the turn order: its head in a pennant, its side's colour on the rim. part cuts a rich
+    look's pennant in the two layers the game lays it in: "well", the light behind the face, and "cloth", the pennant
+    with a hole where the face shows and the gold ring round it. The face goes between them, so a square picture
+    ends at the ring."""
     W2, H2 = w * S, h * S
     kind = kind or KINDS.get(name)
     bare = kind == "none"                                   # the pennant alone, for a head laid over it in the game
@@ -803,6 +934,57 @@ def token(name, w, h, st, side, number=None, now=False, done=False, kind=None):
     pts = [(0, 0), (W2 - 1, 0), (W2 - 1, H2 * 0.74), (W2 / 2, H2 - 1), (0, H2 * 0.74)]
     m = mask_of((W2, H2), pts)
     out = Image.new("RGBA", (W2, H2), (0, 0, 0, 0))
+    if st.get("rich") and W2 >= 96:
+        yy, xx = np.mgrid[0:H2, 0:W2].astype(np.float32)
+        cloth = vgrad(W2, H2, tuple(v * 0.92 for v in tone), tuple(v * 0.40 for v in tone))
+        folds = 1.0 + 0.11 * np.sin(xx / W2 * 2 * np.pi * 2.5 + 0.7) * (0.35 + 0.65 * yy / H2)
+        weave = ((xx.astype(np.int32) // S + yy.astype(np.int32) // S) % 2) * 6.0
+        out.paste(Image.fromarray(np.clip(cloth * folds[..., None] + weave[..., None], 0, 255).astype(np.uint8)), (0, 0), m)
+        d = ImageDraw.Draw(out)
+        q = 5 * S
+        hem = [(q, q), (W2 - 1 - q, q), (W2 - 1 - q, H2 * 0.74 - q * 0.45), (W2 / 2, H2 - 1 - q * 1.5), (q, H2 * 0.74 - q * 0.45)]
+        d.line(hem + [hem[0]], fill=tuple(int(v * 0.5) for v in st["line"]) + (255,), width=3 * S, joint="curve")
+        d.line(hem + [hem[0]], fill=st["line"] + (255,), width=2 * S, joint="curve")
+        cx, cy, r = W2 / 2, H2 * 0.41, W2 * 0.37
+        rr = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2) / r
+        w_hi, w_lo = ((112, 136, 180), (26, 34, 62)) if side == 0 else ((184, 124, 110), (56, 22, 26))    # light behind the face
+        fall = np.clip(rr, 0, 1)[..., None] ** 1.6
+        well = np.array(w_hi, np.float32) * (1 - fall) + np.array(w_lo, np.float32) * fall
+        disc_m = Image.new("L", (W2, H2), 0)
+        ImageDraw.Draw(disc_m).ellipse([cx - r, cy - r, cx + r, cy + r], fill=255)
+        if part == "well":
+            alone = Image.new("RGBA", (W2, H2), (0, 0, 0, 0))
+            alone.paste(Image.fromarray(well.astype(np.uint8)), (0, 0), disc_m)
+            return alone
+        if part == "cloth":
+            hole = Image.new("L", (W2, H2), 0)
+            ImageDraw.Draw(hole).ellipse([cx - r + S, cy - r + S, cx + r - S, cy + r - S], fill=255)
+            out.putalpha(ImageChops.subtract(out.split()[3], hole))
+        else:
+            out.paste(Image.fromarray(well.astype(np.uint8)), (0, 0), disc_m)
+        pic = None if (bare or part) else face(name, kind)
+        if pic is not None:
+            side_px = int(2.16 * r)
+            pic = pic.resize((side_px, side_px), Image.LANCZOS)
+            lay = Image.new("RGBA", (W2, H2), (0, 0, 0, 0))
+            lay.paste(pic, (int(cx - side_px / 2), int(cy - side_px / 2)), pic)
+            lay.putalpha(ImageChops.multiply(lay.split()[3], disc_m))
+            out.alpha_composite(lay)
+        elif kind and not bare:
+            g = glyph(kind, int(w * 0.5), top=(240, 244, 255), bot=(196, 206, 240))
+            out.alpha_composite(g, (int(cx - g.width / 2), int(cy - g.height / 2)))
+        if done:
+            out.paste(Image.new("RGBA", (W2, H2), (10, 10, 16, 255)), (0, 0), m.point(lambda v: v * 110 // 255))
+        d = ImageDraw.Draw(out)
+        gold = st["line_hi"] if now else st["line"]
+        d.ellipse([cx - r - 2 * S, cy - r - 2 * S, cx + r + 2 * S, cy + r + 2 * S], outline=tuple(int(v * 0.45) for v in st["line"]) + (255,), width=4 * S)
+        d.ellipse([cx - r - S, cy - r - S, cx + r + S, cy + r + S], outline=gold + (255,), width=3 * S)
+        d.arc([cx - r - S, cy - r - S, cx + r + S, cy + r + S], 200, 300, fill=(255, 250, 220, 255), width=S)
+        d.rectangle([0, 0, W2 - 1, 3 * S], fill=st["line"] + (255,))
+        d.line([(0, S), (W2 - 1, S)], fill=st["line_hi"] + (255,), width=S)
+        d.line(pts + [pts[0]], fill=tuple(int(v * 0.45) for v in tone) + (255,), width=2 * S, joint="curve")
+        d.line(pts + [pts[0]], fill=st["rim_edge"] + (255,), width=S)
+        return out
     lift = (0.86, 0.34) if ((kind or bare) and st.get("sprites")) else (0.62, 0.22)
     back = vgrad(W2, H2, tuple(int(v * lift[0]) for v in tone), tuple(int(v * lift[1]) for v in tone))
     out.paste(Image.fromarray(np.clip(back, 0, 255).astype(np.uint8)), (0, 0), m)
