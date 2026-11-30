@@ -543,3 +543,28 @@ larger in the frame, built on one diagonal, in six or seven tones; ours are cent
 - The repaint of our own move icons to the rune icons' level: not started.
 - `ItemIcon` in our HUD and `AssetImage` in a HUD: P3.2's check 11.
 
+## 2026-11-30, 16:00 Central: the bust again, with the fishing project's craft (Fable 5.2)
+
+Angel on the fifth pass: "I dont like it, still feels missing texture, in the fragment fishing there should help no?
+When we modeled the fish/creatures some are really good? So your saying your not at that level? Research, practice,
+you can be better no?"
+
+**Research** (tech notes, "Look A as textures", the sixth pass): Hytale's art director's own guide (bake light,
+shadow and occlusion into the texture; no noise, no grain, no flat surfaces; purple in shadows), the game's creature
+pictures texel by texel (clusters of strokes, ragged edges), and the fishing bible's section 0.1, which says the same
+and has the tools. The first bust broke all three: flat fills with grain.
+
+**Practice**
+- Copied unchanged from fragment-fishing: `sculpt.py`, `paint.py`, and `paint3.py` as `mat3.py`.
+- `bust3.py` rebuilt on them: 35 boxes, hue-shifted ramps, light baked from 3D, hair in locks with ragged ends,
+  folds, soft patches, the brim's shadow on the brow, the crystal's light on the hair. Before and after sent, and
+  your turn with it in the turn order.
+- `props3.py`: a move's picture as a small model of the thing itself, started with a Frost Bolt's shards. Three
+  tries; it reads as blue rods more than shards. Kept as work in progress, not shown.
+
+**Open**
+- His word on the bust.
+- Our own move icons: by the same craft (models rendered, as the game's item pictures are) or painted like its
+  rune icons; neither is good enough yet.
+- The interface's own surfaces (plates, pennants) have not had this treatment.
+

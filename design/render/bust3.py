@@ -1,307 +1,367 @@
 """A hero's portrait made the way the game makes a creature's: a model in Hytale's own format (boxes with painted
-faces, 64 texels to a block), rendered three quarters on. The game's creature pictures are renders of its models,
-which is why a flat painted emblem looked thin beside them (Angel, Nov 30: "a lot is missing"). This bust is our
-own: an original mage, white-haired under a patched hat, a crystal staff at the shoulder. It is the pack's own art
-and may ship as the Mage's face.
+faces, 64 texels to a block), rendered three quarters on.
+
+Second try (Nov 30). The first was flat fills with grain on them, which is what Hytale's own art guide says to
+avoid ("avoid noise, excessive grain and perfectly flat surfaces"; "paint or bake shadows, ambient occlusion and
+highlights into the texture"; "a hint of purple in shadows"), and what the fishing project's creatures stopped
+doing in October. This one is painted with that project's craft (sculpt.py, mat3.py, copied here): every texel's
+colour comes from light worked out in 3D (a smooth form light, a light from above, a shadow where parts meet) and is
+picked from a ramp that turns cool and violet in shadow and warm in light; hair is locks, cloth is folds, and
+nothing is flat. The mage is our own: white-haired under a patched hat, a crystal staff at the shoulder.
 
 python3 bust3.py            out/p3/bust_mage.png (512 px, cut out), face_mage.png (closer, for the turn order's medallion)
                             and bust_mage_sheet.png (three views, the texture)
 """
 import math
 import os
-from functools import partial
 
 import numpy as np
 from PIL import Image
 
 import blocky as B
-from blocky import Node, Shape, q_axis, q_mul
+import mat3 as M3
+import sculpt as S
+from blocky import Node, q_axis, q_mul
 
 OUT = "/home/claude/render/out/p3/"
 
-
-def hexc(h):
-    return np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], np.float32)
-
-
-P = {k: hexc(v) for k, v in dict(
-    skin_hi="f6cfa6", skin="e8b48c", skin_sh="c98e68", skin_dk="a36c4e", blush="e59a84", lip="d48b76", mouth="7a3c30",
-    white="f6f6f1", iris="3aa0dc", iris_dk="255e9e", pupil="141c2e", lash="2a2226", brow="7e8794",
-    hair_hi="f4f6fa", hair="d6dce6", hair_sh="a9b2c2", hair_dk="7b8799", hair_line="5c677a",
-    felt_hi="5a63c4", felt="3d43a0", felt_sh="2a2d72", felt_dk="1b1c4a", stitch="8f96e0", star="f3d98a",
-    patch="7a4fa8", patch_dk="52327a",
-    gold_hi="ffe9a6", gold="e6ab3e", gold_sh="b07a22", gold_dk="6e4a12",
-    robe_hi="4a4260", robe="342c44", robe_sh="231d30", robe_dk="15111e", trim="e27a2c", trim_hi="ffb05e", trim_dk="9a4a14",
-    lining="7a2236", lining_dk="4e1422", wood="6e4c2c", wood_dk="46301a", wood_hi="8e683e",
-    gem_hi="e9fbff", gem="7fd4ff", gem_sh="3f8fe6", gem_dk="2456a8",
-).items()}
-
-
-def rgba(rgb, alpha=None):
-    h, w = rgb.shape[:2]
-    a = np.full((h, w, 1), 255, np.float32) if alpha is None else alpha[..., None].astype(np.float32) * 255
-    return np.clip(np.concatenate([rgb, a], axis=2), 0, 255).astype(np.uint8)
-
-
-def noise(h, w, seed, amp=4.0):
-    return np.random.default_rng(seed).uniform(-amp, amp, (h, w, 1)).astype(np.float32)
+P = S.pal(
+    sk0="5c3246", sk1="93564a", sk2="cc8662", sk3="eab28a", sk4="f8d4ac", sk5="fff0d8",          # skin: plum shadow to warm light
+    h0="3a4268", h1="66739a", h2="9eabc6", h3="d0d9e8", h4="eef2f8", h5="fdfeff",              # hair: violet-blue shadow to white
+    f0="0f0c30", f1="1a1a56", f2="292c86", f3="3b44b0", f4="5466cc", f5="7e94e8",              # the hat's felt
+    g0="4a260a", g1="875312", g2="cb8c24", g3="f0be46", g4="ffe288", g5="fffad6",              # gold
+    r0="0a0714", r1="17112c", r2="282042", r3="3d335c", r4="594d7e", r5="8276a4",              # the robe
+    t0="4e160c", t1="8e3412", t2="d0621e", t3="f09238", t4="ffc66c",                           # its trim
+    l0="220818", l1="441024", l2="701c32", l3="9a3244", l4="c05860",                           # the collar's lining
+    w0="22140e", w1="3e2818", w2="664426", w3="8e6838", w4="ba9458",                           # wood
+    c0="123a78", c1="2672c4", c2="58b4f0", c3="a6e2ff", c4="e8faff",                           # crystal
+    white="f2f2ec", iris0="1a4682", iris1="3896d6", iris2="8ad2f4", pupil="0e1628", lash="241a22", brow="5e6a82",
+    lip="c87868", mouth="652a28", blush="e88e7a", star="f6dc8c", patch0="45266c", patch1="6e44a0", patch2="9668c6",
+    thread="d6dae6", glint="ffffff",
+)
+SKIN = ("sk0", "sk1", "sk2", "sk3", "sk4", "sk5")
+HAIR = ("h0", "h1", "h2", "h3", "h4", "h5")
+FELT = ("f0", "f1", "f2", "f3", "f4", "f5")
+GOLD = ("g0", "g1", "g2", "g3", "g4", "g5")
+ROBE = ("r0", "r1", "r2", "r3", "r4", "r5")
+LINING = ("l0", "l1", "l2", "l3", "l4")
+WOOD = ("w0", "w1", "w2", "w3", "w4")
+GEM = ("c0", "c1", "c2", "c3", "c4")
+FACE_N = {"front": 0, "back": 1, "left": 2, "right": 3, "top": 4, "bottom": 5}
 
 
-def vgrad(h, w, top, bottom):
-    t = np.linspace(0, 1, h, dtype=np.float32)[:, None, None]
-    return np.broadcast_to(top * (1 - t) + bottom * t, (h, w, 3)).copy()
+def cell_rand(k, seed):
+    n = (np.asarray(k).astype(np.int64) * 73856093) ^ np.int64(seed * 19349663 + 83492791)
+    n = (n ^ (n >> 13)) * np.int64(1274126177)
+    n = n ^ (n >> 16)
+    return ((n & 0xFFFF) / 65535.0).astype(np.float32)
 
 
-def flat(col, face, w, h, seed=0, amp=3.0, edge=None):
-    rgb = np.broadcast_to(P[col], (h, w, 3)).copy() + noise(h, w, seed, amp)
-    if edge:
-        rgb[-1:, :] = P[edge]
-    return rgba(rgb)
+# ---------------------------------------------------------------- value passes: what makes a surface a material
+def locks(width=3.0, depth=0.17, seed=0, wave=0.7):
+    """Hair as locks, worked out in 3D so they run round a block: each lock its own value, a dark parting on one
+    side of it and a lit edge on the other, a slow wave down its length. Clusters, never one-texel stripes."""
+    def f(ctx, v):
+        pl = ctx.mass.local(ctx.P)
+        u = (pl[..., 0] + pl[..., 2] * 0.74 + wave * np.sin(pl[..., 1] * 0.30 + seed * 1.7)) / width
+        k = np.floor(u)
+        fr = u - k
+        v = v + (cell_rand(k, seed) - 0.5) * 2 * depth
+        v = np.where(fr < 0.24, v - depth * 1.5, v)
+        v = np.where(fr > 0.70, v + depth * 0.55, v)
+        return v
+    return f
 
 
-# ---------------------------------------------------------------- hair: strands in four tones, a sheen, ragged ends
-def strands(h, w, seed, ragged=0, sheen=0.30):
-    rng = np.random.default_rng(seed)
-    rgb = np.zeros((h, w, 3), np.float32)
-    alpha = np.ones((h, w), np.float32)
-    tone = 1
-    tones = [P["hair_hi"], P["hair"], P["hair_sh"], P["hair_dk"]]
-    for x in range(w):
-        tone = int(np.clip(tone + rng.choice((-1, 0, 0, 1)), 0, 2))
-        rgb[:, x] = tones[tone]
-        if rng.random() < 0.22:                                   # a parting between two locks
-            rgb[:, x] = P["hair_line"]
-        if ragged:
-            cut = int(rng.integers(0, ragged + 1))
-            if cut:
-                alpha[h - cut:, x] = 0
-                rgb[max(0, h - cut - 2):h - cut, x] = P["hair_dk"]  # each lock ends darker
-    t = np.linspace(0, 1, h, dtype=np.float32)[:, None, None]
-    rgb = rgb * (1.0 - 0.20 * t)                                  # darker toward the ends
-    s0 = int(h * sheen)
-    rgb[s0:s0 + max(1, h // 9)] = np.minimum(255, rgb[s0:s0 + max(1, h // 9)] * 1.0 + 14)   # the band of light
-    return rgb + noise(h, w, seed + 1, 2.5), alpha
+def sheen(at=0.25, width=0.16, amt=0.13):
+    """The band of light that lies across combed hair."""
+    def f(ctx, v):
+        return v + amt * np.clip(1 - np.abs(ctx.l[..., 1] - at) / width, 0, 1)
+    return f
 
 
-def hair_painter(face, w, h, seed=0, ragged=0):
-    rgb, a = strands(h, w, seed + hash(face) % 7, ragged=ragged if face in ("front", "back", "left", "right") else 0)
-    if face in ("top", "bottom"):
-        rgb = np.broadcast_to(P["hair_sh"] if face == "bottom" else P["hair"], (h, w, 3)).copy() + noise(h, w, seed, 4)
-        a = np.ones((h, w), np.float32)
-    return rgba(rgb, a)
+def folds(width=5.5, depth=0.15, seed=0):
+    """Cloth: soft folds that run downward."""
+    nz = S.Noise3(seed, width)
+
+    def f(ctx, v):
+        pl = ctx.mass.local(ctx.P)
+        return v + nz(np.stack([pl[..., 0], pl[..., 1] * 0.16, pl[..., 2]], -1)) * depth
+    return f
 
 
-# ---------------------------------------------------------------- the head: a face with a look in it
-def head_painter(face, w, h):
-    if face in ("top", "back"):
-        return hair_painter(face, w, h, seed=3)
-    skin = vgrad(h, w, P["skin"], P["skin_sh"] * 0.5 + P["skin"] * 0.5) + noise(h, w, 5, 2.5)
-    if face == "bottom":
-        return rgba(np.broadcast_to(P["skin_dk"], (h, w, 3)).copy())
-    if face in ("left", "right"):                                # hair over most of it, the jaw and an ear showing
-        rgb, _a = strands(h, w, 9 if face == "left" else 10)
-        fx = slice(w - 9, w) if face == "left" else slice(0, 9)   # the part toward the face
-        rgb[10:, fx] = skin[10:, fx]
-        rgb[10:12, fx] = P["hair_dk"]
-        rgb[h - 4:, :] = rgb[h - 4:, :] * 0.86
-        return rgba(rgb)
-    rgb = skin.copy()
-    yy, xx = np.mgrid[0:h, 0:w]
-    rgb[(xx < 2) | (xx >= w - 2)] *= 0.90                         # the cheeks turn away
-    brim = np.clip(1 - yy / 9.0, 0, 1)[..., None]                 # the hat's shadow over the brow
-    rgb = rgb * (1 - 0.34 * brim)
+def mottle(size=6.0, depth=0.08, seed=0):
+    """Felt and skin are never flat: broad, soft patches of value (no grain)."""
+    nz = S.Noise3(seed, size)
+
+    def f(ctx, v):
+        return v + nz(ctx.mass.local(ctx.P)) * depth
+    return f
+
+
+def grain(width=1.6, depth=0.12, seed=0):
+    """Wood: grain along its length."""
+    def f(ctx, v):
+        pl = ctx.mass.local(ctx.P)
+        k = np.floor((pl[..., 0] + pl[..., 2] * 0.6) / width)
+        return v + (cell_rand(k, seed) - 0.5) * 2 * depth
+    return f
+
+
+def ragged(mat, depth=5, seed=0, width=(2, 4)):
+    """A material whose side faces end in points along their lower edge: locks of hair, each longest in its middle."""
+    def m2(ctx):
+        res = mat(ctx)
+        alpha = np.ones((ctx.h, ctx.w), np.float32)
+        if ctx.face in ("front", "back", "left", "right"):
+            rng = np.random.default_rng(seed * 7 + FACE_N[ctx.face])
+            x = 0
+            while x < ctx.w:
+                n = int(rng.integers(width[0], width[1] + 1))
+                d = int(rng.integers(1, depth + 1))
+                base = int(rng.integers(0, 2))
+                for j in range(n):
+                    if x + j >= ctx.w:
+                        break
+                    cut = base + int(round(d * abs(j - (n - 1) / 2) / max(1.0, n / 2)))
+                    if cut:
+                        alpha[ctx.h - cut:, x + j] = 0
+                x += n
+        return (res[0], alpha)
+    m2.lit = True
+    return m2
+
+
+def shade_of(ctx):
+    """How lit a texel is, for art laid over a painted surface: it keeps the surface's own light and shadow."""
+    return np.clip(0.50 + 0.85 * ctx.lum, 0.55, 1.12)[..., None]
+
+
+# ---------------------------------------------------------------- art laid over a surface
+def face_art(ctx, rgb):
+    """The face: brows, eyes with a lit iris and two glints, the nose's shadow, a wry mouth, a blush."""
+    if ctx.face != "front":
+        return rgb
+    h, w = ctx.h, ctx.w
+    s = shade_of(ctx)
+    out = rgb.copy()
+
+    def put(i0, i1, j0, j1, key, k=1.0):
+        out[i0:i1, j0:j1] = P[key] * k * s[i0:i1, j0:j1]
+
     cx = w // 2
-    for sx in (-1, 1):                                            # eyes: lash, white, iris, pupil, a glint; brows over them
-        ex = cx + sx * 7 - 2                                      # left column of a 5 px eye
-        rgb[12, ex - (1 if sx < 0 else 0):ex + 5 + (1 if sx > 0 else 0)] = P["lash"]
-        rgb[13:18, ex:ex + 5] = P["white"]
-        rgb[17, ex:ex + 5] = P["white"] * 0.86
-        ix = ex + (1 if sx < 0 else 1)
-        rgb[13:18, ix:ix + 3] = P["iris"]
-        rgb[16:18, ix:ix + 3] = P["iris_dk"]
-        rgb[14:17, ix + 1] = P["pupil"]
-        rgb[13, ix] = P["white"]
-        rgb[18, ex:ex + 5] = P["skin_sh"]
-        bx = ex - 1 if sx < 0 else ex
-        rgb[9, bx + (0 if sx > 0 else 1):bx + 5 + (0 if sx > 0 else 1)] = P["brow"]
-        rgb[10, bx:bx + 6] = P["brow"] * 0.82
-        rgb[9 if sx < 0 else 9, bx + (5 if sx < 0 else 0)] = P["brow"] * 0.82
-    rgb[15:20, cx - 1] = P["skin_hi"]                             # the nose: a lit bridge, a shadow under it
-    rgb[19:21, cx] = P["skin_sh"]
-    rgb[20, cx - 1:cx + 1] = P["skin_sh"]
-    rgb[23, cx - 3:cx + 3] = P["mouth"]                           # the mouth, a little wry
-    rgb[22, cx + 3] = P["mouth"]
-    rgb[24, cx - 2:cx + 2] = P["lip"]
     for sx in (-1, 1):
-        bx = cx + sx * 9 - 1
-        rgb[19:21, bx:bx + 3] = rgb[19:21, bx:bx + 3] * 0.5 + P["blush"] * 0.5
-    rgb[h - 3:] *= 0.88                                           # the chin's own shade
-    return rgba(rgb)
+        e0 = cx - 9 if sx < 0 else cx + 3                        # a 6 px eye's left column
+        put(12, 13, e0, e0 + 6, "lash")                           # the lash, a wing at the outer corner
+        put(13, 14, e0 - 1 if sx < 0 else e0 + 6, (e0 if sx < 0 else e0 + 7), "lash")
+        put(13, 18, e0, e0 + 6, "white")
+        put(13, 14, e0, e0 + 6, "white", 0.80)                    # the lid's shade on it
+        i0 = e0 + 1                                               # the iris, four wide, lit from below
+        put(13, 15, i0, i0 + 4, "iris0")
+        put(15, 17, i0, i0 + 4, "iris1")
+        put(17, 18, i0, i0 + 4, "iris2")
+        put(14, 17, i0 + 1, i0 + 3, "pupil")
+        out[14, i0:i0 + 2] = P["glint"]                           # glints make their own light
+        out[16, i0 + 3] = P["iris2"]
+        put(18, 19, e0, e0 + 6, "sk2")                            # the lower lid
+        b0 = e0 - 1 if sx < 0 else e0                             # the brow: thick, its inner end lower
+        for j in range(7):
+            col = b0 + j
+            drop = 1 if (j >= 4 if sx < 0 else j <= 2) else 0
+            put(9 + drop, 11 + drop, col, col + 1, "brow", 1.0 if j % 3 else 0.86)
+    put(18, 20, cx - 1, cx + 1, "sk1")                            # under the nose
+    put(23, 24, cx - 3, cx + 3, "mouth")
+    put(22, 23, cx + 3, cx + 4, "mouth")                          # one corner up
+    put(24, 25, cx - 2, cx + 2, "sk4")                            # the lower lip catches light
+    yy, xx = np.mgrid[0:h, 0:w]
+    for sx in (-1, 1):                                            # a blush, dithered
+        b = (yy >= 19) & (yy <= 21) & (xx >= cx + sx * 10 - 2) & (xx <= cx + sx * 10 + 1) & ((xx + yy) % 2 == 0)
+        out[b] = (out[b] * 0.45 + P["blush"] * 0.55)
+    return out
 
 
-# ---------------------------------------------------------------- the hat: felt with seams, stars and a patch
-def felt(face, w, h, seed=0, stars=0, patch=False, ring=False):
-    rgb = vgrad(h, w, P["felt_hi"] * 0.55 + P["felt"] * 0.45, P["felt_sh"]) + noise(h, w, seed, 4)
-    rng = np.random.default_rng(seed + 3)
-    if face == "bottom":
-        return rgba(np.broadcast_to(P["felt_dk"], (h, w, 3)).copy() + noise(h, w, seed, 3))
-    if face == "top":
-        rgb = np.broadcast_to(P["felt"], (h, w, 3)).copy() + noise(h, w, seed, 4)
-        if ring:                                                  # a line of stitches round the brim
-            for i in range(3, w - 3, 2):
-                rgb[3, i] = rgb[h - 4, i] = P["stitch"]
-            for j in range(3, h - 3, 2):
-                rgb[j, 3] = rgb[j, w - 4] = P["stitch"]
-        return rgba(rgb)
-    rgb[:, 0] = P["felt_dk"]                                      # a seam down each corner
-    rgb[:, w - 1] = P["felt_dk"]
-    if h >= 6:
-        rgb[h - 1] = P["felt_dk"]
-        for i in range(1, w - 1, 2):
-            rgb[h - 3, i] = P["stitch"] * 0.8
-    for _ in range(stars):                                        # small stars sewn on
-        x, y = int(rng.integers(2, max(3, w - 3))), int(rng.integers(2, max(3, h - 4)))
-        rgb[y, x - 1:x + 2] = P["star"]
-        rgb[y - 1:y + 2, x] = P["star"]
-        rgb[y, x] = P["gold_hi"]
-    if patch and face == "front" and w >= 14:                     # a patch, stitched on
-        x0, y0 = w - 9, 2
-        rgb[y0:y0 + 6, x0:x0 + 6] = P["patch"]
-        rgb[y0 + 3:y0 + 6, x0:x0 + 6] = P["patch_dk"]
-        for i in range(x0, x0 + 6, 2):
-            rgb[y0 - 1, i] = rgb[y0 + 6, i] = P["hair"]
-        for j in range(y0, y0 + 6, 2):
-            rgb[j, x0 - 1] = rgb[j, x0 + 6] = P["hair"]
-    return rgba(rgb)
+def stars(count=2, seed=0):
+    """Small stars sewn on the felt: a cross of pale gold, its middle bright."""
+    def dec(ctx, rgb):
+        if ctx.face in ("top", "bottom") or ctx.w < 9 or ctx.h < 9:
+            return rgb
+        rng = np.random.default_rng(seed * 11 + FACE_N[ctx.face])
+        s = shade_of(ctx)
+        for _ in range(count):
+            x, y = int(rng.integers(2, ctx.w - 2)), int(rng.integers(2, ctx.h - 3))
+            rgb[y, x - 1:x + 2] = P["star"] * s[y, x - 1:x + 2]
+            rgb[y - 1:y + 2, x] = P["star"] * s[y - 1:y + 2, x]
+            rgb[y, x] = P["g5"]
+        return rgb
+    return dec
 
 
-def band(face, w, h):
-    rgb = vgrad(h, w, P["gold_hi"], P["gold_sh"]) + noise(h, w, 2, 3)
-    rgb[0] = P["gold_hi"]
-    rgb[h - 1] = P["gold_dk"]
-    if face == "front":                                           # the buckle
-        cx = w // 2
-        rgb[0:h, cx - 4:cx + 4] = P["gold_dk"]
-        rgb[1:h - 1, cx - 3:cx + 3] = P["gold_hi"]
-        rgb[2:h - 2, cx - 2:cx + 2] = P["felt_dk"]
-        rgb[2:h - 2, cx] = P["gold"]
-    return rgba(rgb)
+def patch(ctx, rgb):
+    """A patch on the hat's front, darker toward its foot, a thread round it."""
+    if ctx.face != "front" or ctx.w < 16:
+        return rgb
+    s = shade_of(ctx)
+    x0, y0, n = ctx.w - 11, 2, 7
+    for k, key in enumerate(("patch2", "patch1", "patch1", "patch1", "patch0", "patch0", "patch0")):
+        rgb[y0 + k, x0:x0 + n] = P[key] * s[y0 + k, x0:x0 + n]
+    rgb[y0 + 1, x0 + 1] = P["patch2"] * 1.1
+    for i in range(0, n, 2):
+        rgb[y0 - 1, x0 + i] = rgb[y0 + n, x0 + i] = P["thread"] * s[y0, x0 + i]
+        rgb[y0 + i, x0 - 1] = rgb[y0 + i, x0 + n] = P["thread"] * s[y0 + i, x0]
+    return rgb
 
 
-# ---------------------------------------------------------------- the robe, its collar, the staff
-def robe(face, w, h, seed=0, front=False, hem=False):
-    rgb = vgrad(h, w, P["robe_hi"] * 0.5 + P["robe"] * 0.5, P["robe_sh"]) + noise(h, w, seed, 3)
-    rng = np.random.default_rng(seed + 5)
-    if face == "top":
-        return rgba(np.broadcast_to(P["robe"], (h, w, 3)).copy() + noise(h, w, seed, 3))
-    if face == "bottom":
-        return rgba(np.broadcast_to(P["robe_dk"], (h, w, 3)).copy())
-    for x in range(2, w - 2):                                     # folds
-        if rng.random() < 0.16:
-            rgb[2:, x] = rgb[2:, x] * 0.80
-            if x + 1 < w:
-                rgb[2:, x + 1] = np.minimum(255, rgb[2:, x + 1] * 1.10)
-    if hem:
-        rgb[h - 3:h - 1] = P["trim"]
-        rgb[h - 3] = P["trim_hi"]
-        rgb[h - 1] = P["trim_dk"]
-    if front and face == "front":                                 # the opening: two bands of trim, a clasp
-        cx = w // 2
-        rgb[:, cx - 4:cx - 1] = P["trim"]
-        rgb[:, cx + 1:cx + 4] = P["trim"]
-        rgb[:, cx - 4] = P["trim_hi"]
-        rgb[:, cx + 3] = P["trim_dk"]
-        rgb[:, cx - 1:cx + 1] = P["robe_dk"]
-        rgb[3:8, cx - 3:cx + 3] = P["gold"]
-        rgb[3, cx - 3:cx + 3] = P["gold_hi"]
-        rgb[7, cx - 3:cx + 3] = P["gold_dk"]
-        rgb[4:7, cx - 1:cx + 1] = P["gem"]
-        rgb[4, cx - 1] = P["gem_hi"]
-        rgb[6, cx] = P["gem_dk"]
-    return rgba(rgb)
+def hem_stitch(ctx, rgb):
+    """A line of stitches near the lower edge of a piece of felt, and round a brim's top."""
+    s = shade_of(ctx)
+    if ctx.face == "top" and ctx.w > 40:
+        for i in range(3, ctx.w - 3, 2):
+            rgb[3, i] = P["f5"] * s[3, i]
+            rgb[ctx.h - 4, i] = P["f5"] * s[ctx.h - 4, i]
+        for j in range(3, ctx.h - 3, 2):
+            rgb[j, 3] = P["f5"] * s[j, 3]
+            rgb[j, ctx.w - 4] = P["f5"] * s[j, ctx.w - 4]
+    elif ctx.face in ("front", "back", "left", "right") and ctx.h >= 9:
+        for i in range(1, ctx.w - 1, 2):
+            rgb[ctx.h - 3, i] = P["f4"] * s[ctx.h - 3, i]
+    return rgb
 
 
-def collar(face, w, h, seed=0):
-    if face == "front":                                           # its lining shows toward the face
-        rgb = vgrad(h, w, P["lining"], P["lining_dk"]) + noise(h, w, seed, 3)
-    else:
-        rgb = vgrad(h, w, P["robe_hi"], P["robe"]) + noise(h, w, seed, 3)
-    rgb[0] = P["trim_hi"]
-    rgb[1] = P["trim"]
-    return rgba(rgb)
+def buckle(ctx, rgb):
+    """The band's buckle: a dark frame, a bright plate, the hole and the tongue."""
+    if ctx.face != "front":
+        return rgb
+    s = shade_of(ctx)
+    cx, h = ctx.w // 2, ctx.h
+    rgb[0:h, cx - 5:cx + 5] = P["g0"] * s[0:h, cx - 5:cx + 5]
+    rgb[1:h - 1, cx - 4:cx + 4] = P["g4"] * s[1:h - 1, cx - 4:cx + 4]
+    rgb[1, cx - 4:cx + 4] = P["g5"]
+    rgb[2:h - 2, cx - 2:cx + 2] = P["f0"]
+    rgb[2:h - 2, cx - 1] = P["g3"]
+    return rgb
 
 
-def wood(face, w, h, seed=0):
-    rgb = np.broadcast_to(P["wood"], (h, w, 3)).copy() + noise(h, w, seed, 5)
-    rgb[:, 0] = P["wood_hi"]
-    rgb[:, w - 1] = P["wood_dk"]
-    for y in range(4, h, 9):
-        rgb[y] = P["wood_dk"]
-    return rgba(rgb)
+def trim_front(ctx, rgb):
+    """The robe's opening: two bands of trim with a gold stud on every fourth row, a clasp with a stone."""
+    if ctx.face != "front":
+        return rgb
+    s = shade_of(ctx)
+    cx, h = ctx.w // 2, ctx.h
+    for j0 in (cx - 5, cx + 1):
+        for k, key in enumerate(("t3", "t2", "t2", "t1")):
+            rgb[:, j0 + k] = P[key] * s[:, j0 + k]
+    rgb[:, cx - 1:cx + 1] = P["r0"] * s[:, cx - 1:cx + 1]
+    for y in range(9, h, 4):
+        rgb[y, cx - 4] = rgb[y, cx + 3] = P["g4"]
+    rgb[2:8, cx - 4:cx + 4] = P["g2"] * s[2:8, cx - 4:cx + 4]
+    rgb[2, cx - 4:cx + 4] = P["g4"] * s[2, cx - 4:cx + 4]
+    rgb[7, cx - 4:cx + 4] = P["g0"] * s[7, cx - 4:cx + 4]
+    rgb[3:7, cx - 2:cx + 2] = P["c1"]
+    rgb[3, cx - 2:cx + 1] = P["c3"]
+    rgb[4, cx - 2] = P["c4"]
+    rgb[6, cx - 1:cx + 2] = P["c0"]
+    return rgb
 
 
-def gem(face, w, h, seed=0):
-    rgb = vgrad(h, w, P["gem_hi"] * 0.5 + P["gem"] * 0.5, P["gem_dk"]) + noise(h, w, seed, 2)
-    rgb[:, 0] = P["gem_hi"]
-    rgb[:, w - 1] = P["gem_dk"]
-    if w >= 4 and h >= 6:
-        rgb[1:h // 2, 1] = P["gem_hi"]
-        rgb[h - 3:h - 1, w - 2] = P["gem_sh"]
-    return rgba(rgb)
+def hem(ctx, rgb):
+    """A band of trim along a piece's lower edge, lit along its top, a gold stud on every third texel."""
+    if ctx.face in ("top", "bottom"):
+        return rgb
+    s = shade_of(ctx)
+    h = ctx.h
+    rgb[h - 4] = P["t4"] * s[h - 4]
+    rgb[h - 3] = P["t2"] * s[h - 3]
+    rgb[h - 2] = P["t2"] * s[h - 2]
+    rgb[h - 1] = P["t0"] * s[h - 1]
+    for i in range(1, ctx.w, 3):
+        rgb[h - 3, i] = P["g4"] * s[h - 3, i]
+    return rgb
+
+
+def collar_edge(ctx, rgb):
+    if ctx.face in ("top", "bottom"):
+        return rgb
+    s = shade_of(ctx)
+    rgb[0] = P["g4"] * s[0]
+    rgb[1] = P["g2"] * s[1]
+    return rgb
 
 
 # ---------------------------------------------------------------- the model
-def box(name, pivot, size, offset=(0, 0, 0), painter=None, rot=B.QI, shading="flat"):
-    return Node(name, pivot=pivot, rot=rot, shape=Shape("box", size, offset=offset, painter=painter, shading=shading))
-
-
 def mage():
+    sc = S.Sculpt(noise_seed=7, noise_amp=0.0, spot=0.14, ao=0.50, ao_range=3.4)
+    skin = M3.painted(P, SKIN, contrast=1.15, bias=0.04, values=[mottle(7.0, 0.05, 2)])
+    hair = M3.painted(P, HAIR, contrast=1.3, bias=-0.02, values=[locks(3.0, 0.20, 3), sheen()])
+    felt = M3.painted(P, FELT, contrast=1.4, bias=-0.13, values=[mottle(5.0, 0.10, 4)], decorate=[hem_stitch])
+    gold = M3.painted(P, GOLD, contrast=1.35, gloss="g5", gloss_size=(0.10, 0.22))
+    wood = M3.painted(P, WOOD, contrast=1.15, values=[grain(1.6, 0.12, 6)])
+
+    def piece(parent, name, pivot, size, material, offset=(0, 0, 0), rot=B.QI, p=2.8, cast=True, shading="flat"):
+        n = sc.rounded(parent, name, pivot, size, bevel=0, offset=offset, rot=rot, p=p, material=material)
+        n.mass.cast_ao = cast
+        n.shape.shading = shading
+        return n
+
     root = Node("Root")
-    chest = root.add(box("Chest", (0, 0, 0), (40, 18, 20), offset=(0, 9, 0), painter=partial(robe, seed=1, front=True)))
+    chest = piece(root, "Chest", (0, 0, 0), (40, 18, 20),
+                  M3.painted(P, ROBE, contrast=1.35, bias=-0.12, values=[folds(5.5, 0.16, 5)], decorate=[trim_front]), offset=(0, 9, 0), p=3.2)
+    robe_hem = M3.painted(P, ROBE, contrast=1.35, bias=-0.12, values=[folds(4.5, 0.16, 8)], decorate=[hem])
     for side, sx in (("L", 1), ("R", -1)):
-        chest.add(box("Shoulder" + side, (sx * 21, 17, 0), (14, 9, 22), offset=(sx * 2, -3, 0), rot=q_axis("z", sx * -10),
-                      painter=partial(robe, seed=4 + sx, hem=True)))
-        chest.add(box("Lapel" + side, (sx * 8, 18, 9), (11, 10, 2), offset=(sx * 1, 4, 0),
-                      rot=q_mul(q_axis("y", sx * 24), q_axis("x", 12)), painter=partial(collar, seed=7 + sx)))
-    chest.add(box("CollarBack", (0, 18, -8), (30, 13, 3), offset=(0, 6, 0), rot=q_axis("x", -6), painter=partial(collar, seed=9)))
-    chest.add(box("Neck", (0, 18, 0), (12, 6, 11), offset=(0, 3, 0), painter=partial(flat, "skin_sh", amp=2)))
-    head = chest.add(box("Head", (0, 23, 0), (30, 30, 28), offset=(0, 15, 1), painter=head_painter))
-    head.add(box("Nose", (0, 12, 15), (2, 4, 2), offset=(0, 0, 0.6), painter=partial(flat, "skin", amp=2, edge="skin_sh")))
-    head.add(box("HairBack", (0, 30, -13.5), (34, 42, 5), offset=(0, -21, 0), rot=q_axis("x", 4), painter=partial(hair_painter, seed=20, ragged=6)))
+        piece(chest, "Shoulder" + side, (sx * 20, 16, 0), (15, 10, 22), robe_hem, offset=(sx * 2, -3, 0), rot=q_axis("z", sx * -10), p=2.6)
+        piece(chest, "Lapel" + side, (sx * 8, 18, 9), (11, 11, 2), M3.painted(P, ROBE, contrast=1.3, bias=-0.06, decorate=[collar_edge]),
+              offset=(sx * 1, 4.5, 0), rot=q_mul(q_axis("y", sx * 24), q_axis("x", 12)), p=6.0, cast=False)
+    piece(chest, "CollarBack", (0, 18, -8), (30, 14, 3), M3.painted(P, LINING, contrast=1.2, decorate=[collar_edge]),
+          offset=(0, 7, 0), rot=q_axis("x", -6), p=6.0, cast=False)
+    piece(chest, "Neck", (0, 18, 0), (12, 6, 11), skin, offset=(0, 3, 0), p=3.0)
+    head = piece(chest, "Head", (0, 23, 0), (30, 30, 28),
+                 M3.painted(P, SKIN, contrast=1.25, bias=0.0, values=[mottle(7.0, 0.05, 2)], decorate=[face_art]), offset=(0, 15, 1), p=3.4)
+    piece(head, "Nose", (0, 12.5, 15), (3, 5, 3), skin, offset=(0, 0, 1), p=2.4)
+    piece(head, "HairBack", (0, 30, -13), (34, 42, 5), ragged(hair, depth=6, seed=2), offset=(0, -21, 0), rot=q_axis("x", 4), p=5.0)
     for side, sx in (("L", 1), ("R", -1)):
-        head.add(box("Lock" + side, (sx * 16.5, 27, 4), (5, 30, 13), offset=(0, -15, 0), rot=q_axis("z", sx * 3),
-                     painter=partial(hair_painter, seed=24 + sx, ragged=5)))
-        head.add(box("Ear" + side, (sx * 15.5, 13, 0), (2, 6, 4), offset=(0, 0, 0), painter=partial(flat, "skin_sh", amp=2)))
-    head.add(box("Fringe", (0, 30, 15), (31, 9, 3), offset=(0, -4.5, 0.4), painter=partial(hair_painter, seed=30, ragged=5)))
-    brim = head.add(box("HatBrim", (0, 26, 0), (52, 3, 52), offset=(0, 1.5, 0), rot=q_mul(q_axis("x", -7), q_axis("z", 3)),
-                        painter=partial(felt, seed=40, ring=True)))
-    brim.add(box("HatBand", (0, 3, 0), (31, 6, 31), offset=(0, 3, 0), painter=band))
-    c1 = brim.add(box("Crown1", (0, 9, 0), (28, 13, 28), offset=(0, 6.5, 0), rot=q_axis("x", -5), painter=partial(felt, seed=41, stars=2, patch=True)))
-    c2 = c1.add(box("Crown2", (0, 13, 0), (20, 12, 20), offset=(0, 6, 0), rot=q_mul(q_axis("x", -13), q_axis("z", 7)), painter=partial(felt, seed=42, stars=1)))
-    c3 = c2.add(box("Crown3", (0, 12, 0), (13, 11, 13), offset=(0, 5.5, 0), rot=q_mul(q_axis("x", -22), q_axis("z", 12)), painter=partial(felt, seed=43, stars=1)))
-    tip = c3.add(box("HatTip", (0, 11, 0), (7, 9, 7), offset=(0, 4.5, 0), rot=q_mul(q_axis("x", -34), q_axis("z", 16)), painter=partial(felt, seed=44)))
-    tip.add(box("HatStar", (0, 9, 0), (4, 4, 4), offset=(0, 2, 0), rot=q_axis("z", 45), painter=partial(flat, "gold_hi", amp=2, edge="gold"), shading="fullbright"))
-    staff = root.add(box("Staff", (-30, 0, 7), (3, 46, 3), offset=(0, 23, 0), rot=q_axis("z", -4), painter=wood))
-    claw = staff.add(box("StaffClaw", (0, 46, 0), (8, 4, 8), offset=(0, 2, 0), painter=partial(flat, "gold", amp=3, edge="gold_dk")))
+        piece(head, "Ear" + side, (sx * 15.5, 13, 1), (2, 6, 4), skin, p=2.6, cast=False)
+        piece(head, "HairSide" + side, (sx * 15.5, 30, -3), (3, 21, 22), ragged(hair, depth=4, seed=3 + sx), offset=(0, -10.5, 0), p=5.0)
+        piece(head, "Lock" + side, (sx * 16.5, 28, 7), (5, 31, 9), ragged(hair, depth=6, seed=6 + sx), offset=(0, -15.5, 0), rot=q_axis("z", sx * 3), p=3.0)
+        piece(head, "Strand" + side, (sx * 12.5, 28, 15.2), (4, 21, 3), ragged(hair, depth=5, seed=9 + sx, width=(2, 2)), offset=(0, -10.5, 0),
+              rot=q_axis("z", sx * 6), p=3.0)
+    piece(head, "Fringe", (0, 30, 15), (30, 8, 3), ragged(hair, depth=5, seed=1), offset=(0, -4, 0.6), p=5.0)
+    piece(head, "Tuft", (7, 27, 16), (5, 8, 3), ragged(hair, depth=4, seed=14, width=(2, 3)), offset=(0, -4, 0), rot=q_axis("z", 22), p=3.0)
+    brim = piece(head, "HatBrim", (0, 26, 0), (54, 3, 54), felt, offset=(0, 1.5, 0), rot=q_mul(q_axis("x", -7), q_axis("z", 3)), p=8.0)
+    piece(brim, "HatBand", (0, 3, 0), (31, 6, 31), M3.painted(P, GOLD, contrast=1.35, decorate=[buckle]), offset=(0, 3, 0), p=6.0)
+    c1 = piece(brim, "Crown1", (0, 9, 0), (28, 13, 28),
+               M3.painted(P, FELT, contrast=1.4, bias=-0.13, values=[mottle(5.0, 0.10, 4)], decorate=[hem_stitch, stars(2, 1), patch]), offset=(0, 6.5, 0), rot=q_axis("x", -5), p=3.2)
+    c2 = piece(c1, "Crown2", (0, 13, 0), (21, 12, 21),
+               M3.painted(P, FELT, contrast=1.4, bias=-0.13, values=[mottle(5.0, 0.10, 9)], decorate=[hem_stitch, stars(1, 2)]), offset=(0, 6, 0),
+               rot=q_mul(q_axis("x", -13), q_axis("z", 7)), p=3.0)
+    c3 = piece(c2, "Crown3", (0, 12, 0), (14, 11, 14), M3.painted(P, FELT, contrast=1.4, bias=-0.13, values=[mottle(4.0, 0.10, 12)], decorate=[stars(1, 3)]),
+               offset=(0, 5.5, 0), rot=q_mul(q_axis("x", -22), q_axis("z", 12)), p=2.8)
+    tip = piece(c3, "HatTip", (0, 11, 0), (8, 9, 8), felt, offset=(0, 4.5, 0), rot=q_mul(q_axis("x", -34), q_axis("z", 16)), p=2.6)
+    piece(tip, "HatStar", (0, 9, 0), (4, 4, 4), M3.painted(P, ("g2", "g3", "g4", "g5")), offset=(0, 2, 0), rot=q_axis("z", 45), p=2.4,
+          cast=False, shading="fullbright")
+    staff = piece(root, "Staff", (-31, 0, 7), (3, 48, 3), wood, offset=(0, 24, 0), rot=q_axis("z", -4), p=3.0, cast=False)
+    claw = piece(staff, "StaffClaw", (0, 48, 0), (9, 4, 9), gold, offset=(0, 2, 0), p=3.0)
     for k, (dx, dz) in enumerate(((3.5, 3.5), (-3.5, 3.5), (3.5, -3.5), (-3.5, -3.5))):
-        claw.add(box("Prong%d" % k, (dx, 4, dz), (2, 7, 2), offset=(0, 3.5, 0), painter=partial(flat, "gold", amp=3, edge="gold_sh")))
-    claw.add(box("Crystal", (0, 5, 0), (6, 13, 6), offset=(0, 6.5, 0), rot=q_axis("y", 45), painter=gem, shading="fullbright"))
+        piece(claw, "Prong%d" % k, (dx, 4, dz), (2, 8, 2), gold, offset=(0, 4, 0), rot=q_mul(q_axis("z", -dx * 2.5), q_axis("x", dz * 2.5)),
+              p=3.0, cast=False)
+    crystal = piece(claw, "Crystal", (0, 5, 0), (6, 14, 6), M3.painted(P, GEM, contrast=1.6, bias=-0.10, gloss="c4", gloss_size=(0.14, 0.30)),
+                    offset=(0, 7, 0), rot=q_axis("y", 45), p=2.2, cast=False, shading="fullbright")
+    sc.glow(crystal, (0, 7, 0), P["c3"], 15.0, 0.42)              # its light on the hair and the brim beside it
+    sc.finalize([root])
     return root
 
 
 def build():
     root = mage()
-    atlas, aw, ah = B.pack_atlas([root], width=256)
+    atlas, _aw, _ah = B.pack_atlas([root], width=256)
     return B.to_json([root]), atlas, B.count_nodes([root])
 
 
 def shot(model, atlas, az=-28.0, el=10.0, look=(0, 47, 2), span=74.0, size=512, fov=20.0, cut=True):
-    """The bust from az degrees round it and el above, the picture span units tall at what it looks at."""
+    """The bust from az degrees round it and el above, the picture span units tall at what it looks at. Lit flat:
+    the texture carries the light, as in the game."""
     dist = span / 2 / math.tan(math.radians(fov) / 2)
     a, e = math.radians(az), math.radians(el)
     eye = (look[0] + dist * math.sin(a) * math.cos(e), look[1] + dist * math.sin(e), look[2] + dist * math.cos(a) * math.cos(e))
-    return B.render(B.flatten(model), [atlas], eye, look, size=(size, size), fov=fov, ssaa=3, ambient=0.72, diffuse=0.34,
-                    light_dir=(-0.5, 0.8, 0.6), bloom=0.25, alpha=cut)
+    return B.render(B.flatten(model), [atlas], eye, look, size=(size, size), fov=fov, ssaa=3, flat_light=0.97, bloom=0.25, alpha=cut)
 
 
 def face(size=512):
@@ -314,7 +374,7 @@ if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     model, atlas, n = build()
     shot(model, atlas).save(OUT + "bust_mage.png")
-    face().save(OUT + "face_mage.png")
+    shot(model, atlas, az=-24, el=8, look=(1, 43, 12), span=64).save(OUT + "face_mage.png")
     sheet = Image.new("RGBA", (3 * 420 + 300, 440), (44, 56, 66, 255))
     for i, (az, el, span) in enumerate(((-28, 10, 74), (0, 4, 110), (38, 16, 110))):
         sheet.alpha_composite(shot(model, atlas, az=az, el=el, span=span, size=420, look=(0, 47, 2) if i == 0 else (-4, 40, 0)), (i * 420, 10))

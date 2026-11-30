@@ -487,6 +487,30 @@ paintings of a few shapes. Two answers.
   move rather than even rays. That repaint is the next art job, judged beside `Rune_Fireball` in the same bar.
 128 pieces, 4.2 MB.
 
+The sixth pass (Nov 30, Angel on the bust: "still feels missing texture ... in the fragment fishing there should
+help no? ... Research, practice, you can be better"). He was right twice: the first bust was flat fills with grain,
+and the fishing project already knew better. What the research says, and it is one rule from three places:
+
+- Hytale's art director ([An Introduction to Making Models for Hytale](https://live-template.vercel.app/blog/an-introduction-to-making-models-for-hytale)):
+  treat each texture as an illustration; paint or bake shadows, ambient occlusion and highlights into it; avoid
+  noise, grain and perfectly flat surfaces; no pure white or black; a hint of purple in shadows; 64 px a unit for
+  characters and what they hold, 32 for blocks; a node's stretch between 0.7 and 1.3.
+- The game's own creature pictures, looked at texel by texel: fur and cloth are clusters of strokes in five or six
+  tones (tufts, strands, blotches), edges are ragged cut-outs, eyes are small and lit.
+- The fishing project's creature bible, section 0.1 (Oct 26): light picks the colour (ramps of five to seven stops
+  from a cool violet shadow to a warm light), light is painted from 3D (a smooth form light, a light from above, a
+  shadow where parts meet), detail is made in 3D so it wraps round a block, no outlines.
+
+So `sculpt.py`, `mat3.py` (fishing's `paint3.py`; this repo's `paint3.py` is the icon painter) and `paint.py` are
+copied here unchanged beside `blocky.py`, and `bust3.py` is rebuilt on them: 35 boxes, every material a ramp
+(skin from plum to warm light, hair from violet-blue to white, felt, gold, robe, trim, lining, wood, crystal), hair
+as locks with a parting and a lit edge and ragged ends, cloth as folds, felt and skin in broad soft patches, the
+hat's brim shading the brow, the crystal's light on the hair beside it; the face's art keeps the light under it.
+Rendered flat-lit (0.97), as the game shows flat-shaded models: the texture carries the light.
+`props3.py` starts the same for a move's own picture (the thing itself as a small model, rendered as the game
+renders its items): one prop so far, a Frost Bolt's shards, not good enough to stand beside the game's yet and not
+shown. A move's projectile can be the same model.
+
 ## Engine levers for P3 (read 2026-11-29 in the 0.7.7 jar)
 
 Read with `javap` (`-p` for fields); none is used yet, so each needs its first try in the game.

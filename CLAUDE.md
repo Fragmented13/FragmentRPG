@@ -25,6 +25,10 @@ The fifth pass (Nov 30; waits on his word) answers his next note, that the mage'
 a lot beside the game's own creature pictures: a hero's face is now a render of a textured bust of our own
 (`bust3.py`, on `blocky.py` copied from fragment-fishing), and a cell shows the game's own picture wherever it has
 one (an item's, or one of its eight ability icons); our own move icons still need a repaint to that level.
+The bust he found still "missing texture", and pointed at the fishing project's creatures: the sixth pass rebuilds
+it with that project's craft, copied here (`sculpt.py`, `mat3.py`, `paint.py`: light baked from 3D into hue-shifted
+ramps; never flat fills, never grain). Any model or texture made here starts from those tools and the fishing
+bible's section 0.1.
 He also asked for more animation than the creatures have (an acid breath, a boss's Last Rend): four ways that touch
 none of Hytale's files are in the tech notes and the P3 tab (Proposed; check 13 before any move is built on one).
 Next: build P3.0 (six faults), P3.1 (lens, seats and light) and P3.2 (the kit in the game); all three prompts are
@@ -124,7 +128,8 @@ The P3 mock (Nov 29): `design/render/stage3.py all` (the new stage, its masks an
 superseded), `paint3.py` (look A's skill icons, painted at 512 px and kept at 128; `python3 paint3.py` draws them
 all), `vfx3.py` (effect sprites in the manner of the game's particle art: a blast as a flipbook, flame, smoke, a ring
 and a scorch; `python3 vfx3.py` draws the sheet), `bust3.py` (a hero's face: a bust in Hytale's model format, built
-and rendered with `blocky.py`; `python3 bust3.py` draws it and its sheet) and `screen3.py all` (the screens: today's interface, your turn in
+with `blocky.py`, painted with `sculpt.py` and `mat3.py`; `python3 bust3.py` draws it and its sheet), `props3.py`
+(a move's picture as a small model of the thing itself; work in progress) and `screen3.py all` (the screens: today's interface, your turn in
 each look, a hit, the looks side by side), all into `/home/claude/render/out/p3/`. `kit3.py` cuts look A into the
 game's textures and `kit.json` (default: into `assets/.../Hud/FragmentRPG/Kit`, which is the pack's own art and is
 committed; `kit3.py sheet` to look it over; `kit3.py proof <folder>` puts a part of the interface together from the
