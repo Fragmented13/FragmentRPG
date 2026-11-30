@@ -424,7 +424,8 @@ hytale ... uses 64px per unit ... for player avatars, faces, cosmetics, tools, a
 standard world blocks and furniture."
 
 **What was found** (tech notes: "The game's own icons", "What the game's own markup does", "The game's own effect
-pictures"; all read in place, nothing copied)
+pictures"; all read in place on his PC and nothing of it in the repo: two contact sheets of the particle pictures
+were made there, in `UserData/FragmentDev/p3study/vfx`, to look at)
 - He is right about the densities (hytalemodding.dev's art page: blocks 32, player models and equipment 64), and the
   24 by 24 sprites were a misreading of "blocks" as chunky pixels.
 - The game's own icons are paintings: eight ability icons at 128 px, a 128 px picture of each of 267 creatures,
