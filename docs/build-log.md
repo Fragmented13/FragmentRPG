@@ -223,7 +223,8 @@ apart from eight from check 5's hits after a stop (below).
   ticks. Check 6 plays each of the hero's clips in turn. Check 7 logs the slot through `Player.getInventory()` (the lane
   engine's way, which works in the same game) and through the Hotbar component; the fight's input reads the former.
 - 128 tests; a validation boot (exit 124, no FAIL) and a full boot on a copy of RPGTEST (exit 0, no error). Staged as
-  `UserData/FragmentDev/FragmentRPG-0.1.1-a.jar` (sha256 `4d73359c...32144e1`); not installed yet.
+  `UserData/FragmentDev/FragmentRPG-0.1.1-a.jar` (sha256 `4d73359c...32144e1`). Installed at Angel's word (20:09 his
+  time) as `UserData/Mods/FragmentRPG-0.1.1.jar`, the world closed; 0.1.0 moved to `UserData/FragmentDev/old_versions/`.
 
 **Open**
 - The dash: 160 ms in the Motion tab is about 4.6 blocks in 5 ticks, which reads as a blink. Angel picks a speed from
