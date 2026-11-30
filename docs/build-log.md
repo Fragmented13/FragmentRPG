@@ -274,3 +274,17 @@ a lot better". The log is `Saves/RPGTEST/logs/2026-11-29_20-14-39_server.log`; h
 - Proposed, for Angel: a runner's Strike at 1.78 s (a fight with many Strikes grows), the enemy hand-off at 0.66 s,
   plates as nameplates.
 - Check 8 with two players; whether a pack can add an item-animation set (check 6's other half).
+
+## 2026-11-29, end of the evening: a fight with 0.1.2, and P2 closed (Opus 5.5)
+
+Angel installed 0.1.2 (20:52 his time) and played two fights: lost in 4 rounds (7 segments, 71 s), then won in 6 (13
+segments, 91 s). P2 asked for a fight that can be won and lost. Check 2 again: "no yes yes" (the enemy dropped no loot;
+the ally stayed down after its fall; it stood at 6 s). No error of the plugin's in the log
+(`Saves/RPGTEST/logs/2026-11-29_20-53-27_server.log`).
+
+P2 is done: built, booted, and played in three sessions. The Motion tab's "Getting into the game" says so (steps 1 to
+4 done, step 5's results in the tab; rev 37, copied here). Step 5 is next: the prompt for 1b (P3, the same fight
+finished) is written from the results and the first effect assets are made, by the working split a design step.
+
+Open, for Angel: the proposals in the Decisions table (a runner's Strike at 1.78 s, the enemy hand-off at 0.66 s,
+plates as nameplates); check 8 with two players; whether a pack can add an item-animation set.

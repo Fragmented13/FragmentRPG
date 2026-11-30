@@ -277,15 +277,15 @@ Proposals in it, for you to judge in the game and not on paper:
 - With four or five enemies, the wave's later hits land with the back row.
 - In co-op a fight plays once for everyone, so its speed is one setting. Whose is open. Reduced motion can differ by player.
 
-**Getting into the game.** Five steps, in this order. Steps 1 to 3 are done, and so is the half of step 4 that needs no game.
+**Getting into the game.** Five steps, in this order. Steps 1 to 4 are done, and step 5's results are in this tab.
 
 | Step | Who | What |
 | --- | --- | --- |
 | 1 | You | Done: the repository is FragmentRPG, and it is attached |
 | 2 | Opus | Done on Nov 29, by me and not by Opus: the turn rules in Java, equal to the model (Rules v0 tab) |
 | 3 | You | In the Claude desktop app on your PC, open this chat and add the folder `AppData\Roaming\Hytale`. Done on Nov 29 |
-| 4 | Opus, then you | P2 below: one plain fight in the world, with the eight checks as commands. You run them in the game. Its plain half, the stage player above, is built |
-| 5 | Me, then Opus | The results go into this tab, the prompt for 1b is written from them, and the first effect assets are made |
+| 4 | Opus, then you | P2 below: one plain fight in the world, with the eight checks as commands. You run them in the game. Its plain half, the stage player above, is built. Done on Nov 29: built by Opus and played in three sessions (0.1.0 to 0.1.2), the eight checks and three fights, one lost and two won |
+| 5 | Me, then Opus | The results go into this tab, the prompt for 1b is written from them, and the first effect assets are made. The results are in: Checks to run, and Angel's picks in One turn, timed |
 
 **Prompt for Opus**
 

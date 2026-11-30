@@ -40,11 +40,12 @@ until the design doc says otherwise. Same order of floating-point operations as 
 round with floor(x + 0.5).
 ```
 
-## P2 (built; its play session is next)
+## P2 (done: built and played, Nov 29)
 
-Built on Nov 29 by Opus, points 1 to 8 (build log, "P2's world side"), and booted cleanly on the real server. What is
-left is the end of the prompt: Angel's play session, the eight checks' lines into the Motion tab, and fixing what the
-game shows. Changed on Nov 29 before that: the plain half of point 4 and its tests were built first
+Built on Nov 29 by Opus, points 1 to 8 (build log, "P2's world side"), booted cleanly on the real server, and played
+the same evening in three sessions (0.1.0 to 0.1.2): the eight checks, then three fights. The checks' results are in the
+Motion tab ("Checks to run"), and Angel's picks from them in its timings. P3 (the same fight, finished) is written from
+them next. Changed on Nov 29 before that: the plain half of point 4 and its tests were built first
 (`dev.fragment.rpg.stage`), so the world side moved to `dev.fragment.rpg.world` and point 4 became the mapping from
 cues to the engine. The prompt as given:
 

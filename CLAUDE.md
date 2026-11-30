@@ -6,7 +6,8 @@ equal to the model on every saved log and table), the stage player (`dev.fragmen
 the Motion tab's timings), both with no Hytale in them, and P2's world side (`dev.fragment.rpg.world`: `/rpg fight`,
 `/rpg check 1-8`). Angel ran the eight checks and a fight on Nov 29, and the checks again with 0.1.1 (build log): held
 units stand and run, clips, numbers and the hero's clips work. His picks (a 0.50 s dash, a 0.27 s tint, enemies dying
-Hytale's own death) are in the design doc and in 0.1.2. Next: a fight with 0.1.2, then P3.
+Hytale's own death) are in the design doc and in 0.1.2, which played two fights cleanly. P2 is done. Next: P3 (the same
+fight, finished), written from the results with the first effect assets: by the working split a design step.
 
 - Design doc (three tabs): https://claude.ai/artifact/HT4z6yHfVeFph3org1xaAr
 - Mockups canvas: https://claude.ai/artifact/LTePTHeQssoDujg7nDznRP
