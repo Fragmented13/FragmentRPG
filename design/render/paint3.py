@@ -9,7 +9,7 @@ python3 paint3.py          (out/p3/painted.png: every icon at 128 px and at the 
 import math
 import os
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 N = 512                                   # drawn at this size, kept at 128
 OUT = "/home/claude/render/out/p3/"
@@ -126,6 +126,23 @@ def outlined(layer, colour, px=8):
     return out
 
 
+CAST = True                                 # a subject throws a shadow on what is behind it (the fourth pass)
+
+
+def cast(base, layer, dx=0.032, dy=0.046, soft=4.0, dark=0.60):
+    """A layer's shadow on the picture under it: down and to the right, flat, its edge firm."""
+    if not CAST:
+        return base
+    ox, oy = int(dx * N), int(dy * N)
+    a = ImageChops.offset(layer.split()[3].filter(ImageFilter.GaussianBlur(soft)), ox, oy)
+    a.paste(0, (0, 0, ox, N))
+    a.paste(0, (0, 0, N, oy))
+    k = np.asarray(a, np.float32) / 255.0 * dark
+    b = np.asarray(base).astype(np.float32)
+    b[..., :3] *= (1 - k[..., None])
+    return Image.fromarray(b.astype(np.uint8), "RGBA")
+
+
 def glow(base, layer, colour, radius=30, strength=0.9):
     """Light from a layer laid on the picture under it: never past white."""
     a = np.asarray(layer.split()[3].filter(ImageFilter.GaussianBlur(radius)), np.float32) / 255.0 * strength
@@ -165,6 +182,7 @@ def strike():
     poly(sw, crescent(0.66, 0.74, 0.52, 180, 288, 0.10, p=0.8, skew=0.8), ICE[3])
     poly(sw, crescent(0.66, 0.74, 0.54, 190, 282, 0.035, p=0.8, skew=0.8), ICE[4])
     im = glow(im, sw, ICE[2], 26, 0.8)
+    im = cast(im, sw)
     im.alpha_composite(outlined(sw, (10, 22, 60), 7))
     a, b = (0.17, 0.85), (0.83, 0.17)
     o = L()
@@ -178,6 +196,7 @@ def strike():
     cx, cy = at(a, b, 0.03)
     disc(o, cx, cy, 0.05, GOLD[2])
     disc(o, cx - 0.012, cy - 0.012, 0.022, GOLD[4])
+    im = cast(im, o)
     im.alpha_composite(outlined(o, (10, 12, 26), 8))
     sparks(im, [(0.80, 0.20, 0.085), (0.30, 0.30, 0.04), (0.62, 0.80, 0.03)])
     return im
@@ -197,6 +216,7 @@ def fireball():
     disc(f, cx + 0.01, cy + 0.01, 0.145, FIRE[3])
     disc(f, cx + 0.03, cy + 0.03, 0.085, FIRE[4])
     im = glow(im, f, FIRE[2], 34, 1.0)
+    im = cast(im, f)
     im.alpha_composite(outlined(f, (48, 4, 4), 7))
     sparks(im, [(0.20, 0.50, 0.035), (0.44, 0.14, 0.03), (0.84, 0.30, 0.045), (0.30, 0.84, 0.03)], FIRE[4], rot=0.6)
     return im
@@ -217,6 +237,7 @@ def frost():
         poly(s, [p0, at(p0, p1, 0.35, -w), p1, at(p0, p1, 0.35, w)], ICE[3])
         poly(s, [p0, at(p0, p1, 0.35, 0.0), p1, at(p0, p1, 0.35, w)], ICE[1])
     im = glow(im, s, ICE[2], 30, 0.9)
+    im = cast(im, s)
     im.alpha_composite(outlined(s, (4, 14, 56), 8))
     sparks(im, [(0.24, 0.26, 0.07), (0.80, 0.74, 0.055), (0.56, 0.86, 0.03), (0.86, 0.40, 0.03)], ICE[4])
     return im
@@ -242,6 +263,7 @@ def guard():
     disc(o, 0.5, 0.43, 0.065, GOLD[3])
     disc(o, 0.485, 0.415, 0.026, GOLD[4])
     poly(o, [(0.30, 0.25), (0.36, 0.235), (0.33, 0.52), (0.30, 0.52)], STEEL[4])
+    im = cast(im, o)
     im.alpha_composite(outlined(o, (6, 22, 30), 8))
     sparks(im, [(0.78, 0.18, 0.06), (0.20, 0.74, 0.035)], TEAL[4])
     return im
@@ -253,6 +275,7 @@ def inferno():
     ring(base, 0.5, 0.80, 0.40, FIRE[3], 0.035, ry=0.11)
     ring(base, 0.5, 0.80, 0.29, FIRE[4], 0.016, ry=0.07)
     im = glow(im, base, FIRE[3], 18, 0.9)
+    im = cast(im, base)
     im.alpha_composite(outlined(base, (60, 8, 2), 5))
     f = L()
     tongues = [(0.50, 0.84, 0.40, 0.76, 0.0, 0.05), (0.27, 0.84, 0.24, 0.50, -0.05, -0.05), (0.73, 0.84, 0.24, 0.54, 0.05, 0.05)]
@@ -260,6 +283,7 @@ def inferno():
         for (x, y, w, h, lean, curl) in tongues:
             poly(f, drop(x, y - 0.02 * (1 - k), w * k, h * k, lean=lean * k, curl=curl * k), c)
     im = glow(im, f, FIRE[2], 30, 1.0)
+    im = cast(im, f)
     im.alpha_composite(outlined(f, (50, 4, 2), 7))
     sparks(im, [(0.14, 0.22, 0.06), (0.86, 0.16, 0.075), (0.50, 0.07, 0.04), (0.10, 0.60, 0.03), (0.90, 0.56, 0.03)], GOLD[4])
     return im
@@ -293,6 +317,7 @@ def potion():
     disc(o, 0.60, 0.76, 0.022, BLOOD[4])
     disc(o, 0.52, 0.72, 0.014, BLOOD[4])
     im = glow(im, o, BLOOD[2], 30, 0.7)
+    im = cast(im, o)
     im.alpha_composite(outlined(o, (40, 6, 30), 8))
     sparks(im, [(0.80, 0.22, 0.07), (0.20, 0.40, 0.035)])
     return im
@@ -309,6 +334,7 @@ def maul():
         poly(c2, crescent(1.22, -0.06, r, 110, 166, 0.20, p=0.7), BLOOD[2])
         poly(c2, crescent(1.22, -0.06, r + 0.01, 113, 163, 0.13, p=0.7), BONE[2])
         poly(c2, crescent(1.22, -0.06, r + 0.03, 118, 158, 0.055, p=0.7), BONE[4])
+    im = cast(im, c2)
     im.alpha_composite(outlined(c2, (44, 6, 6), 8))
     sparks(im, [(0.16, 0.20, 0.05), (0.84, 0.82, 0.06), (0.74, 0.18, 0.03)], BONE[3], rot=0.5)
     return im
@@ -334,6 +360,7 @@ def jaws(im, cx, cy, rx, ry, fur, inner=BLOOD[0]):
         w = rx * 0.30
         bot = cy + ry * math.sqrt(max(0.0, 1 - sx * sx)) - 0.01
         poly(o, [(x - w / 2, bot), (x + w / 2, bot), (x, bot - h)], BONE[2])
+    im = cast(im, o)
     im.alpha_composite(outlined(o, (30, 10, 4), 8))
     return im
 
@@ -345,6 +372,7 @@ def roar():
         poly(waves, crescent(0.30, 0.5, r, -40, 40, w, p=0.6), c)
         poly(waves, crescent(0.30, 0.5, r + 0.012, -30, 30, w * 0.36, p=0.6), AMBER[4])
     im = glow(im, waves, AMBER[3], 22, 0.9)
+    im = cast(im, waves)
     im.alpha_composite(outlined(waves, (56, 26, 4), 7))
     return jaws(im, 0.30, 0.5, 0.155, 0.25, WOOD)
 
@@ -365,6 +393,7 @@ def shot():
     poly(bow, crescent(0.20, 0.80, 0.535, -84, -6, 0.03, p=0.5), WOOD[4])
     ImageDraw.Draw(bow).line(P([(0.20 + 0.52 * math.cos(math.radians(-92)), 0.80 + 0.52 * math.sin(math.radians(-92))),
                                (0.20 + 0.52, 0.80)]), fill=(236, 232, 214, 255), width=int(0.012 * N))
+    im = cast(im, bow)
     im.alpha_composite(outlined(bow, (20, 16, 6), 7))
     a, b = (0.14, 0.86), (0.90, 0.10)
     o = L()
@@ -377,6 +406,7 @@ def shot():
     for side, c in ((-1, BLOOD[3]), (1, BLOOD[1])):
         poly(o, [at(a, b, 0.02, side * 0.085), at(a, b, 0.16, side * 0.085), at(a, b, 0.24, side * 0.012), at(a, b, 0.10, side * 0.012)], c)
     im = glow(im, o, (220, 255, 180), 20, 0.5)
+    im = cast(im, o)
     im.alpha_composite(outlined(o, (14, 20, 8), 8))
     sparks(im, [(0.90, 0.10, 0.07), (0.70, 0.74, 0.03)])
     return im
@@ -388,6 +418,7 @@ def swing():
     poly(arc, crescent(0.40, 0.66, 0.50, 196, 338, 0.17, p=0.8, skew=1.3), (236, 200, 150))
     poly(arc, crescent(0.40, 0.66, 0.53, 214, 332, 0.06, p=0.8, skew=1.3), (255, 244, 220))
     im = glow(im, arc, FIRE[3], 24, 0.7)
+    im = cast(im, arc)
     im.alpha_composite(outlined(arc, (40, 22, 10), 7))
     a, b = (0.20, 0.90), (0.66, 0.20)
     o = L()
@@ -403,6 +434,7 @@ def swing():
     poly(o, [at(a, b, 0.70, -0.02), at(a, b, 0.74, 0.20), at(a, b, 0.80, 0.18), at(a, b, 0.80, -0.02)], STEEL[1])
     poly(o, [at(a, b, 0.76, -0.02), at(a, b, 0.86, -0.13), at(a, b, 0.96, -0.02)], STEEL[1])
     poly(o, [at(a, b, 0.70, -0.035), at(a, b, 1.0, -0.035), at(a, b, 1.0, 0.035), at(a, b, 0.70, 0.035)], GOLD[2])
+    im = cast(im, o)
     im.alpha_composite(outlined(o, (14, 12, 22), 8))
     sparks(im, [(0.88, 0.30, 0.06), (0.16, 0.28, 0.035), (0.80, 0.80, 0.03)], FIRE[4], rot=0.4)
     return im
@@ -420,6 +452,7 @@ def lock():
     poly(o, [(0.24, 0.80), (0.76, 0.80), (0.76, 0.86), (0.24, 0.86)], STEEL[0])
     disc(o, 0.5, 0.62, 0.05, (16, 17, 24))
     poly(o, [(0.48, 0.64), (0.52, 0.64), (0.535, 0.76), (0.465, 0.76)], (16, 17, 24))
+    im = cast(im, o)
     im.alpha_composite(outlined(o, (8, 9, 14), 8))
     return im
 
@@ -439,6 +472,7 @@ def mage():
     disc(o, 0.48, 0.665, 0.37, CLOTH[2], 0.06)
     poly(o, star(0.50, 0.575, 0.05, 0.022, k=4), GOLD[4])
     im = glow(im, o, CLOTH[3], 30, 0.6)
+    im = cast(im, o)
     im.alpha_composite(outlined(o, (8, 8, 40), 8))
     sparks(im, [(0.20, 0.22, 0.07), (0.84, 0.36, 0.05), (0.78, 0.86, 0.035), (0.16, 0.84, 0.03)], GOLD[4])
     return im

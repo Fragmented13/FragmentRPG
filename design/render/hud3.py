@@ -42,7 +42,7 @@ CARVED = dict(
     ally=(34, 128, 150), enemy=(190, 66, 44),
     hp=((226, 84, 62), (150, 40, 30)), mp=((70, 150, 210), (30, 86, 150)), sig=((240, 176, 60), (176, 104, 22)),
     track=(92, 84, 68), chip=(206, 192, 158), num=(60, 40, 20))
-HEWN = dict(FORGED, key="hewn", corner="step", badge="square", slant=0, studs=True, rich=True, painted=True, tip=True,
+HEWN = dict(FORGED, key="hewn", corner="step", badge="square", slant=0, studs=True, rich=True, painted=True, tip=True, deep=True,
             rim_hi=(132, 134, 150), rim_lo=(44, 46, 60), fill_hi=(42, 38, 68), fill_lo=(15, 13, 28))
 FIELDS = {"ally": ((26, 46, 68), (9, 17, 30)), "foe": ((66, 26, 36), (26, 9, 15))}     # a rich panel's field, by whose it is
 NATIVE = dict(
@@ -199,7 +199,13 @@ def panel(w, h, st, c=10, rim=5, tone=None, glow=None, seed=1, plain=False, orna
     out = Image.new("RGBA", (W2, H2), (0, 0, 0, 0))
     sh = Image.new("L", (W2, H2), 0)
     ImageDraw.Draw(sh).polygon([(x, y + 4 * S) for x, y in outer], fill=150)
-    out.paste((0, 0, 0, 255), (0, 0), sh.filter(ImageFilter.GaussianBlur(5 * S)))
+    deep = st.get("deep")
+    out.paste((0, 0, 0, 255), (0, 0), sh.filter(ImageFilter.GaussianBlur(5 * S)).point(lambda v: min(255, int(v * (1.3 if deep else 1.0)))))
+    thick = (3 if h >= 40 else 2) * S if deep else 0        # a deep look's plate has a thickness: its side shows under it
+    if deep:                                                # and it throws a hard shadow down and to the right, as a block
+        k = 4.0 if h >= 40 else 2.5                         # does: flat, firm-edged, the same way on every piece
+        hard = mask_of((W2, H2), [(x + k * S, y + thick + (k + 1) * S) for x, y in outer])
+        out.paste((3, 3, 10, 255), (0, 0), hard.point(lambda v: int(v * 0.58)))
     if glow:
         g = mo.filter(ImageFilter.MaxFilter(2 * (3 * S) + 1)).filter(ImageFilter.GaussianBlur(5 * S))
         lay = Image.new("RGBA", (W2, H2), glow + (0,))
@@ -213,6 +219,10 @@ def panel(w, h, st, c=10, rim=5, tone=None, glow=None, seed=1, plain=False, orna
     metal = vgrad(W2, H2, hi, lo) + grain(W2, H2, seed, st.get("grain", 6.0), 6 * S)
     if rich:                                                # hammered: soft dents, and a fine pitting over them
         metal = metal + cloud(W2, H2, seed + 3, 5 * S, 11.0) + grain(W2, H2, seed + 4, 4.0, 1)
+    if deep:
+        under = [(x, y + thick) for x, y in outer]
+        out.paste(tuple(int(v * 0.40) for v in lo) + (255,), (0, 0), mask_of((W2, H2), under))
+        ImageDraw.Draw(out).line(under + [under[0]], fill=st["rim_edge"] + (255,), width=S)
     out.paste(Image.fromarray(np.clip(metal, 0, 255).astype(np.uint8)), (0, 0), mo)
     fa = st["fill_a"] if not plain else 255
     fh, fl_ = FIELDS[hue] if (rich and hue in FIELDS) else (st["fill_hi"], st["fill_lo"])
@@ -227,6 +237,13 @@ def panel(w, h, st, c=10, rim=5, tone=None, glow=None, seed=1, plain=False, orna
     fl = Image.fromarray(np.clip(field, 0, 255).astype(np.uint8)).convert("RGBA")
     fl.putalpha(mi.point(lambda v: v * fa // 255))
     out = Image.alpha_composite(out, fl)
+    if deep:                                                # the rim stands over the field: its shadow lies along the
+        sx, sy = int(min(4.0, w * 0.05) * S), int(min(7.0, h * 0.14) * S)      # field's upper and left sides
+        band = ImageChops.subtract(mi, ImageChops.offset(mi, sx, sy))
+        band = ImageChops.multiply(band.filter(ImageFilter.GaussianBlur(max(1.0, sy * 0.45))), mi)
+        dark = Image.new("RGBA", (W2, H2), (0, 0, 0, 0))
+        dark.putalpha(band.point(lambda v: int(v * 0.66)))
+        out = Image.alpha_composite(out, dark)
     d = ImageDraw.Draw(out)
     edges(d, outer, tuple(min(255, v + 46) for v in hi) + (255,), st["rim_edge"] + (255,), max(2, S))
     d.line(outer + [outer[0]], fill=st["rim_edge"] + (255,), width=S)
@@ -300,8 +317,38 @@ def party_plate(st, now=False, seed=1, w=392, h=62):
     edge.paste(p.crop((spot[0], spot[1], spot[0] + n * S, spot[1] + n * S)), (0, 0), ImageChops.invert(hm))
     back = Image.fromarray(np.clip(vgrad(n * S, n * S, tuple(int(v * 0.6) for v in st["ally"]), tuple(int(v * 0.2) for v in st["ally"])), 0, 255).astype(np.uint8))
     p.paste(back, spot, hm)
+    if st.get("deep"):                                      # the box is sunk: its edge shades the face's upper and left sides
+        band = ImageChops.subtract(hm, ImageChops.offset(hm, 4 * S, 7 * S))
+        band = ImageChops.multiply(band.filter(ImageFilter.GaussianBlur(3 * S)), hm)
+        dark = Image.new("RGBA", (n * S, n * S), (0, 0, 0, 0))
+        dark.putalpha(band.point(lambda v: int(v * 0.62)))
+        edge = Image.alpha_composite(edge, dark)
     ImageDraw.Draw(edge).line(pts + [pts[0]], fill=(st["line"] if st.get("rich") else st["rim_edge"]) + (255,), width=(2 * S if st.get("rich") else S))
     return p, pad, edge
+
+
+PENNANT_SHADOW = dict(blur=0, alpha=0.42, room=18, dx=5, dy=7, soft=(6.0, 0.40, 8))      # the mock and the kit cut the same
+CELL_SHADOW = dict(blur=0, alpha=0.66, room=12, dx=3, dy=4)
+CELL_SHADOW_UP = dict(blur=0, alpha=0.50, room=12, dx=5, dy=9, soft=(5.0, 0.45, 10))        # the chosen cell stands higher
+
+
+def shadow_of(piece, blur=0.0, alpha=0.55, room=12, dx=0, dy=0, soft=None):
+    """A piece's own shadow, to lay under it: dark, firm-edged unless blur is given, moved dx, dy, with room px of
+    margin all round (lay it room px up and left of the piece). soft=(blur, alpha, dy) adds a wide faint one under it."""
+    r = room * S
+    sh = Image.new("L", (piece.width + 2 * r, piece.height + 2 * r), 0)
+    sh.paste(piece.split()[3].point(lambda v: 255 if v > 96 else 0), (r + int(dx * S), r + int(dy * S)))
+    if blur:
+        sh = sh.filter(ImageFilter.GaussianBlur(blur * S))
+    out = Image.new("RGBA", sh.size, (3, 3, 10, 0))
+    out.putalpha(sh.point(lambda v: int(v * alpha)))
+    if soft:
+        wide = Image.new("L", sh.size, 0)
+        wide.paste(piece.split()[3], (r, r + int(soft[2] * S)))
+        under = Image.new("RGBA", sh.size, (0, 0, 0, 0))
+        under.putalpha(wide.filter(ImageFilter.GaussianBlur(soft[0] * S)).point(lambda v: int(v * soft[1])))
+        out = Image.alpha_composite(under, out)
+    return out
 
 
 def put(canvas, piece, x, y, pad=0):
@@ -336,6 +383,9 @@ def bar(w, h, st, frac, colours, ghost=None, slant=None, ticks=0):
         ticks = max(2, w // 20)
     if st.get("rich") and h >= 8:                           # the track's own shade under its upper lip
         d.line([(sl + S, S), (W2 - S, S)], fill=(0, 0, 0, 90), width=S)
+        if st.get("deep") and h >= 12:                      # and, deeper, a second line of it and a dark foot to the fill
+            d.line([(sl + S, 2 * S), (W2 - S, 2 * S)], fill=(0, 0, 0, 56), width=S)
+            d.line([(sl + S, H2 - 2 * S), (W2 - S, H2 - 2 * S)], fill=(0, 0, 0, 70), width=S)
     for i in range(1, ticks):
         x = sl + (W2 - sl) * i / ticks
         d.line([(x, S), (x - sl, H2 - S)], fill=st["track"] + (150,), width=S)
@@ -847,6 +897,12 @@ def painted_cell(name, px, st, dim=False):
     m = mask_of((n, n), pts)
     out = Image.new("RGBA", (n, n), (0, 0, 0, 0))
     out.paste(pic, (0, 0), m)
+    if st.get("deep"):                                      # the painting lies under the lip: shade along its upper and left sides
+        yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
+        k = np.maximum(np.clip(1 - yy / (0.17 * n), 0, 1) ** 1.7 * 0.60, np.clip(1 - xx / (0.11 * n), 0, 1) ** 1.7 * 0.40)
+        a = np.asarray(out).astype(np.float32)
+        a[..., :3] *= (1 - k)[..., None]
+        out = Image.fromarray(a.astype(np.uint8), "RGBA")
     d = ImageDraw.Draw(out)
     lip = max(S, int(round(n * 0.03)))
     inner = shape((lip, lip, n - 1 - lip, n - 1 - lip), n * 0.14 - lip, st["corner"])
@@ -938,6 +994,14 @@ def token(name, w, h, st, side, number=None, now=False, done=False, kind=None, p
         yy, xx = np.mgrid[0:H2, 0:W2].astype(np.float32)
         cloth = vgrad(W2, H2, tuple(v * 0.92 for v in tone), tuple(v * 0.40 for v in tone))
         folds = 1.0 + 0.11 * np.sin(xx / W2 * 2 * np.pi * 2.5 + 0.7) * (0.35 + 0.65 * yy / H2)
+        if st.get("deep"):                                  # deeper folds, the rod's shadow along the top, sides that turn away
+            th = xx / W2 * 2 * np.pi * 2.5 + 0.7
+            wave = np.sin(th) + 0.33 * np.sin(3 * th + 0.5)  # painted as the icons are: flat tones with firm edges
+            step = np.where(wave > 0.66, 1.22, np.where(wave > -0.28, 1.0, np.where(wave > -0.86, 0.78, 0.60)))
+            folds = 1.0 + (step - 1.0) * (0.50 + 0.50 * yy / H2)
+            sag = 2.2 * S * np.sin(th + 0.6)                 # the rod's shadow follows the folds
+            folds = folds * np.where(yy < 9 * S + sag, 0.56, np.where(yy < 15 * S + sag, 0.80, 1.0))
+            folds = folds * (1.0 - 0.20 * np.clip((yy - H2 * 0.62) / (H2 * 0.38), 0, 1))
         weave = ((xx.astype(np.int32) // S + yy.astype(np.int32) // S) % 2) * 6.0
         out.paste(Image.fromarray(np.clip(cloth * folds[..., None] + weave[..., None], 0, 255).astype(np.uint8)), (0, 0), m)
         d = ImageDraw.Draw(out)
@@ -948,6 +1012,8 @@ def token(name, w, h, st, side, number=None, now=False, done=False, kind=None, p
         cx, cy, r = W2 / 2, H2 * 0.41, W2 * 0.37
         rr = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2) / r
         w_hi, w_lo = ((112, 136, 180), (26, 34, 62)) if side == 0 else ((184, 124, 110), (56, 22, 26))    # light behind the face
+        if st.get("deep") and side == 1:
+            w_hi, w_lo = (222, 170, 146), (74, 30, 32)      # (brighter behind a foe: many of them are dark, and the ring shades them)
         fall = np.clip(rr, 0, 1)[..., None] ** 1.6
         well = np.array(w_hi, np.float32) * (1 - fall) + np.array(w_lo, np.float32) * fall
         disc_m = Image.new("L", (W2, H2), 0)
@@ -973,6 +1039,19 @@ def token(name, w, h, st, side, number=None, now=False, done=False, kind=None, p
         elif kind and not bare:
             g = glyph(kind, int(w * 0.5), top=(240, 244, 255), bot=(196, 206, 240))
             out.alpha_composite(g, (int(cx - g.width / 2), int(cy - g.height / 2)))
+        if st.get("deep"):
+            ringm = Image.new("L", (W2, H2), 0)             # the ring stands off the cloth: its shadow falls on the cloth,
+            ImageDraw.Draw(ringm).ellipse([cx - r - 3 * S + 2 * S, cy - r - 3 * S + 5 * S, cx + r + 3 * S + 2 * S, cy + r + 3 * S + 5 * S], fill=255)
+            ringm = ImageChops.multiply(ImageChops.subtract(ringm, disc_m).filter(ImageFilter.GaussianBlur(2.2 * S)), ImageChops.subtract(m, disc_m))
+            dark = Image.new("RGBA", (W2, H2), (0, 0, 0, 0))
+            dark.putalpha(ringm.point(lambda v: int(v * 0.60)))
+            out = Image.alpha_composite(out, dark)
+            inside = Image.new("L", (W2, H2), 0)            # and the face sits in it: shade along its upper and left sides
+            ImageDraw.Draw(inside).ellipse([cx - r + 4 * S, cy - r + 7 * S, cx + r + 4 * S, cy + r + 7 * S], fill=255)
+            inside = ImageChops.multiply(ImageChops.subtract(disc_m, inside).filter(ImageFilter.GaussianBlur(3 * S)), disc_m)
+            dark = Image.new("RGBA", (W2, H2), (0, 0, 0, 0))
+            dark.putalpha(inside.point(lambda v: int(v * 0.50)))
+            out = Image.alpha_composite(out, dark)
         if done:
             out.paste(Image.new("RGBA", (W2, H2), (10, 10, 16, 255)), (0, 0), m.point(lambda v: v * 110 // 255))
         d = ImageDraw.Draw(out)
@@ -980,6 +1059,8 @@ def token(name, w, h, st, side, number=None, now=False, done=False, kind=None, p
         d.ellipse([cx - r - 2 * S, cy - r - 2 * S, cx + r + 2 * S, cy + r + 2 * S], outline=tuple(int(v * 0.45) for v in st["line"]) + (255,), width=4 * S)
         d.ellipse([cx - r - S, cy - r - S, cx + r + S, cy + r + S], outline=gold + (255,), width=3 * S)
         d.arc([cx - r - S, cy - r - S, cx + r + S, cy + r + S], 200, 300, fill=(255, 250, 220, 255), width=S)
+        if st.get("deep"):                                  # the ring's own dark side
+            d.arc([cx - r - S, cy - r - S, cx + r + S, cy + r + S], 20, 150, fill=tuple(int(v * 0.55) for v in st["line"]) + (255,), width=S + S // 2)
         d.rectangle([0, 0, W2 - 1, 3 * S], fill=st["line"] + (255,))
         d.line([(0, S), (W2 - 1, S)], fill=st["line_hi"] + (255,), width=S)
         d.line(pts + [pts[0]], fill=tuple(int(v * 0.45) for v in tone) + (255,), width=2 * S, joint="curve")

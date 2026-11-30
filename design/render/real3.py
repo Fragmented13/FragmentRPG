@@ -48,7 +48,7 @@ KINDS = {"mage": "mage", "bear": "bear", "wolf": "wolf", "trork": "trork", "arch
 ORDER = [("wolf", 1), ("archer", 1), ("mage", 0), ("trork", 1), ("bear", 0)]
 FOES = {"wolf": ("Wolf", 43, 43, "claw", "mage"), "trork": ("Trork Warrior", 62, 62, "axe", "bear"),
         "archer": ("Skeleton Archer", 48, 48, "arrow", "mage")}
-NAMES = {"native": "D  Hytale's own style", "hewn": "A  iron and gold, third pass", "forged": "B  forged", "carved": "C  carved"}
+NAMES = {"native": "D  Hytale's own style", "hewn": "A  iron and gold, fourth pass: shadows", "forged": "B  forged", "carved": "C  carved"}
 # The game's own picture of each creature (Common/Icons/ModelsGenerated/<Role>.png, 128 px; written out of the zip into
 # <folder>/portraits for this proof only) and the square of it that holds the head.
 ROLES = {"wolf": ("Wolf_Black", (0, 34, 62, 96)), "bear": ("Bear_Grizzly", (6, 22, 70, 86)),
@@ -234,6 +234,29 @@ def setup(st, party, charge):
     s3.SKILLS = [k if k[0] != "inferno" else ("inferno", "sig", "Inferno", "%d%%" % charge) for k in s3.SKILLS]
 
 
+SUN = [False]                               # "sun" on the command line: the proof shows a low sun's shadows
+
+
+def low_sun(plate, meta, masks, lean=0.62, length=0.36, dark=0.46):
+    """What the game's own sun would do at a low hour, faked for a proof. The fights so far were played at noon, with
+    every shadow under its unit and the floor evenly lit. Here each unit's shape is laid on the floor from its feet,
+    toward the camera and to the right, and the light is a little warmer. The game draws real shadows itself (and
+    its sun can be set for one player: tech notes, "Light, shadow and time"); this only shows the look."""
+    rgb = np.asarray(plate.convert("RGB"), np.float32)
+    bodies = np.zeros((FH, FW), np.float32)
+    shade = np.zeros((FH, FW), np.float32)
+    for k, m in masks.items():
+        a = np.asarray(m, np.uint8)
+        bodies = np.maximum(bodies, a / 255.0)
+        fy = meta[k]["box"][3] - 5.0                         # its feet: the lowest of it
+        M = np.float32([[1, -lean, lean * fy], [0, -length, (1 + length) * fy]])
+        shade = np.maximum(shade, cv2.warpAffine(a, M, (FW, FH), flags=cv2.INTER_LINEAR) / 255.0)
+    shade = cv2.GaussianBlur(shade, (0, 0), 2.0) * (1 - cv2.GaussianBlur(bodies, (0, 0), 1.0))
+    lit = rgb * np.array([1.05, 1.0, 0.91])
+    out = lit * (1 - shade[..., None] * dark) + np.array([8.0, 14.0, 44.0]) * (shade[..., None] * dark * 0.4)
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).convert("RGBA")
+
+
 def edges_shade(canvas):
     """The sky and the near floor a little darker, so the pieces along the top and the bottom read."""
     g = np.zeros((FH, FW), np.float32)
@@ -261,6 +284,8 @@ def cmd_turn(key):
     st = LOOKS[key]
     setup(st, PARTY_TURN, 5)
     canvas, meta, masks = load("turn")
+    if SUN[0]:
+        canvas = low_sun(canvas, meta, masks)
     bodies = s3.all_bodies(masks)
     gold = st["accent"] if key in DARK else (255, 214, 110)
     s3.ground_ring(canvas, meta["mage"]["feet"], 84, gold, bodies)
@@ -278,8 +303,9 @@ def cmd_turn(key):
     s3.skillbar(canvas, st)
     s3.card(canvas, st)
     s3.cursor(canvas, wolf["box"][0] + 96, wolf["box"][1] + 70)
-    note(canvas, NAMES[key], "Your game: a frame of tonight's fight, zoomed 2x. Interface and rims drawn over it.")
-    canvas.convert("RGB").save(DST + "real_turn_%s.jpg" % key, quality=92, subsampling=0)
+    note(canvas, NAMES[key], "Your game: a frame of the fight, zoomed 2x. Interface and rims drawn over it."
+         + (" The long shadows are faked: a lower sun." if SUN[0] else ""))
+    canvas.convert("RGB").save(DST + "real_turn_%s%s.jpg" % (key, "_sun" if SUN[0] else ""), quality=92, subsampling=0)
     print("turn", key)
 
 
@@ -287,6 +313,8 @@ def cmd_hit(key):
     st = LOOKS[key]
     setup(st, PARTY_HIT, 12)
     plate, meta, masks = load("hit")
+    if SUN[0]:
+        plate = low_sun(plate, meta, masks)
     wolf, mage = meta["wolf"], meta["mage"]
     hand = (mage["box"][2] - 8, mage["box"][1] + 136)                 # the outstretched hand in the cast pose
     land = (wolf["box"][0] + 70, (wolf["box"][1] + wolf["box"][3]) / 2)
@@ -296,14 +324,16 @@ def cmd_hit(key):
                        number_at=(wolf["box"][0] - 250, wolf["box"][1] - 235), hp=1, ghost=22 / 43.0, status=None,
                        back=("trork", "archer"), spots=spots, now="mage", round_no=2,
                        size=0.72, caster_lift=0.3, origin_glow=30, undo_tint=1.0, shade=0.62)
-    note(canvas, NAMES[key], "Your game: the frame the Fireball landed in, zoomed 2x. Effect and interface drawn over it.")
-    canvas.convert("RGB").save(DST + "real_hit_%s.jpg" % key, quality=92, subsampling=0)
+    note(canvas, NAMES[key], "Your game: the frame the Fireball landed in, zoomed 2x. Effect and interface drawn over it."
+         + (" The long shadows are faked: a lower sun." if SUN[0] else ""))
+    canvas.convert("RGB").save(DST + "real_hit_%s%s.jpg" % (key, "_sun" if SUN[0] else ""), quality=92, subsampling=0)
     print("hit", key)
 
 
 if __name__ == "__main__":
     what = sys.argv[2] if len(sys.argv) > 2 else "prep"
-    looks = sys.argv[3:] or ["native", "hewn"]
+    looks = [a for a in sys.argv[3:] if a != "sun"] or ["native", "hewn"]
+    SUN[0] = "sun" in sys.argv[3:]
     if what == "prep":
         cmd_prep()
     if what == "turn":

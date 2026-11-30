@@ -17,6 +17,7 @@ OUT = "/home/claude/render/out/p3/"
 FIRE = [(98, 14, 12), (204, 38, 16), (250, 112, 24), (255, 198, 58), (255, 249, 210)]      # rim, body, bright, hot, white-hot
 SMOKE = [(40, 32, 34), (74, 62, 60), (112, 98, 92)]
 LIGHT = (-0.55, -0.70)                                   # where the light sits: up and to the left
+DEEP = True                                              # the fourth pass: a wider dark side on every lump
 
 
 def mix(a, b, u):
@@ -102,12 +103,14 @@ def blast(n, t, seed=3):
     rng = np.random.default_rng(seed + 11)                                             # what is left of a lump is a crescent
     holes = [(cx + r * 0.42 * (1 - 0.5 * open_) + rng.uniform(-0.02, 0.02), cy + r * 0.38 * (1 - 0.5 * open_) + rng.uniform(-0.02, 0.02),
               r * (0.30 + 0.72 * open_) * rng.uniform(0.85, 1.05)) for cx, cy, r, _h in parts] if open_ > 0 else ()
-    return cloud(n, parts, tones, shrink, [0, 0.10, 0.20, 0.30, 0.38], holes, alpha=int(255 * key(t, [(0, 1), (0.7, 1), (1.0, 0.45)])))
+    lean = [0, 0.17, 0.25, 0.33, 0.40] if DEEP else [0, 0.10, 0.20, 0.30, 0.38]      # deeper: each lump's dark side is wider
+    return cloud(n, parts, tones, shrink, lean, holes, alpha=int(255 * key(t, [(0, 1), (0.7, 1), (1.0, 0.45)])))
 
 
 def puff(n, seed, tones=SMOKE, alpha=215):
     """A puff of smoke, n texels across: five lumps in three tones."""
-    return cloud(n, lumps(seed, count=8, spread=0.20, size=(0.15, 0.24), middle=0.25), tones, [1, 0.76, 0.50], [0, 0.18, 0.36], alpha=alpha)
+    return cloud(n, lumps(seed, count=8, spread=0.20, size=(0.15, 0.24), middle=0.25), tones, [1, 0.76, 0.50],
+                 [0, 0.26, 0.42] if DEEP else [0, 0.18, 0.36], alpha=alpha)
 
 
 def shaded(mask, tones, steps, toward=(0.0, 0.0)):

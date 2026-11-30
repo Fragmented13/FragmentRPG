@@ -199,11 +199,43 @@ first. Never guess a Hytale name: javap, and note it.
    camera (0.7 block deeper), short of it by half of each one's length plus 0.3, and the attacker faces the target.
 5. A cast's push and a hit's jolt keep the Motion tab's numbers at the client's lens and scale with ours (by
    tan(fov / 2) against tan(48 degrees)), so a push is the same share of the picture.
-6. Tests: seats for one to four against one to five units of mixed sizes never overlap along the lane;
+6. The fight's light (Angel, Nov 30: "maybe shadows"; docs/tech-notes.md, "Light, shadow and time"). At noon every
+   shadow lies under its unit. /rpg check 14 <hour> gives the player alone an hour of the day, held still, the way
+   the game's own trigger volumes do it (builtin.triggervolumes.effect.builtin.TimeEffect, its player-only mode:
+   an UpdateEditorTimeOverride with paused true; read its bytecode for how the InstantData is made), and
+   /rpg check 14 off clears it (ClearEditorTimeOverride). Try 7, 9, 16 and 17.5 on the stage with /rpg stage: which
+   hour lays the units' shadows long across the floor toward the camera's side without putting their faces in the
+   dark. Then, if the hour alone does not do it, the sun itself (ClientEffectWorldSettings.createSunSettingsPacket
+   sent to that player: find out what heightPercentage and angleRadians mean, and whether the client honours them
+   outside the editor). stage.json gets "light": {"hour": ..., "paused": true}; a fight sets it at its start and
+   clears it at its end, and a player who was already under an override gets theirs back. Angel picks the hour from
+   screenshots. Bloom (createPostFxSettingsPacket) is P3.3's, with the hit.
+7. Tests: seats for one to four against one to five units of mixed sizes never overlap along the lane;
    Stage.covered() against three hand-worked cases; StagePlayerTest and BarTest unchanged.
 
-Then the boots, a staged jar under a new name, and screenshots of /rpg stage for both fights at the chosen numbers.
-Ask Angel before installing. Log what baseFov turned out to mean and every number chosen.
+Then the boots, a staged jar under a new name, and screenshots of /rpg stage for both fights at the chosen numbers
+and hours. Ask Angel before installing. Log what baseFov turned out to mean and every number chosen.
+```
+
+### Check 13, before any move is built on a new clip (a stub: with P3.4)
+
+```
+Angel asked on Nov 30 for more animation than the creatures have (an acid breath, a boss's Last Rend).
+docs/tech-notes.md, "More clips and parts for Hytale's own creatures", has the four ways and what each still needs
+shown. One check shows it: /rpg check 13 <a|b|c|d> on a held Wolf_Black and a held Skeleton_Fighter.
+a. A set of ours, Server/Item/Animations/NPC/FragmentRPG/FragmentRPG_Wolf.json, whose "HowlSlow" names Hytale's
+   own Howl clip file (the path in the wolf's model asset, read in place) with Speed 0.5: played with
+   AnimationUtils.playAnimation(ref, AnimationSlot.Action, "FragmentRPG_Wolf", "HowlSlow", true, acc).
+b. A clip of ours in the same set: a nod, half a second, written from the wolf's own part names (read its
+   .blockymodel in place; Fable writes the .blockyanim with the fishing tools and gives you the file; it sits under
+   Common/NPC/FragmentRPG/).
+c. A relative's clip: the Skeleton Elite's DownstrikeCharging (its file path, read in place) in a set of ours, on
+   the Skeleton_Fighter.
+d. A particle system tied to the wolf's head part for two seconds: an entity effect of ours whose
+   ApplicationEffects.particles has one ModelParticle with targetNodeName (javap both first), with any of the
+   game's small fire systems.
+Log for each what showed. Nothing of Hytale's is copied into the pack: a path is a name. A .ui or an asset the
+client cannot read can refuse a join: the boots first.
 ```
 
 ### P3.2: the interface kit, look A (0.1.5)
@@ -216,13 +248,17 @@ Before any markup, read how the fishing plugin's kit does each thing you need (f
 fishlab/docs/fishing-tech-plan.md, the rows on 9-patch backgrounds, textures set from Java, @2x files, Sprite and
 fonts; fishlab/uikit3.py): copy a construct it proved, never invent one. No rule and no timing changes.
 
-0. python3 design/render/kit3.py writes the kit into assets/Common/UI/Custom/Hud/FragmentRPG/Kit: 117 textures at
+0. python3 design/render/kit3.py writes the kit into assets/Common/UI/Custom/Hud/FragmentRPG/Kit: 121 textures at
    1x and @2x, and kit.json with each piece's size, its 9-slice border, its "pad" and its "face". Commit it: it is
-   the pack's own art. tools/hud_ui.py reads kit.json, so no size is typed twice. Two kinds of panel: a piece named
-   Panel... (and SlotOn) is a whole panel at the size the layout uses, with its shadow and glow round it: lay it
-   "pad" pixels up and left of its place, never stretched. The others (PlateFoe, PlateAim, Tag..., Rail, Frame...)
-   are 9-slice sources for what changes size. python3 design/render/kit3.py proof <folder> puts the turn order,
-   two party plates and the skill bar together from the written files alone: your markup should match it.
+   the pack's own art. tools/hud_ui.py reads kit.json, so no size is typed twice. Every panel carries its own
+   shadows round it (a soft one, and a hard one down and to the right: the fourth pass), so a piece with a "pad" is
+   laid that many pixels up and left of its place and is that much larger on every side. Two kinds of panel: a
+   piece named Panel... (and SlotOn) is a whole panel at the size the layout uses, never stretched. The others
+   (PlateFoe, PlateAim, Tag..., Rail, Frame...) are 9-slice sources for what changes size: their "border" already
+   counts the pad. Three kinds of piece are a shadow alone, laid before what throws it: PennantShadow_S under a
+   70 by 90 pennant and PennantShadow_L under the acting one, CellShadow under a skill's cell and CellShadowUp
+   under the chosen one. python3 design/render/kit3.py proof <folder> puts the turn order, two party plates and
+   the skill bar together from the written files alone: your markup should match it.
 1. Try each construct before building on it. docs/tech-notes.md, "What the game's own markup does", lists what
    the game's own .ui files use (read in its Assets.zip: among them a gallery page with a code sample for each
    construct). /rpg check 11 shows a throwaway HUD with one 9-slice frame at three sizes, one whole panel with its
@@ -238,10 +274,10 @@ fonts; fishlab/uikit3.py): copy a construct it proved, never invent one. No rule
    - Turn rail, top centre. PanelRound (118 by 62) at top 22 with ROUND (live, 12 px) and the number from
      Digit_n. To its right the pennants hang from a Rail (top 20, 10 high), 70 by 90, top 28, 12 apart; the acting
      unit's is 92 by 118, with a TagGold 96 by 26 under it reading YOUR TURN or ACTING. Up to nine. The row is
-     centred. A pennant is three layers, in this order: PennantBack_<Ally|Foe|NowAlly|NowFoe> (the light behind
-     the face), the face as a square at the piece's "face" in kit.json (x, y, side), then Pennant_<same> (the
-     cloth, with a hole where the face shows, and the gold ring). The cloth lies OVER the face: that is what cuts
-     a square picture to the round. A unit that has acted wears Pennant_Done over all three. A face is the game's
+     centred. A pennant is four layers, in this order: its shadow (PennantShadow_S or _L),
+     PennantBack_<Ally|Foe|NowAlly|NowFoe> (the light behind the face), the face as a square at the piece's "face"
+     in kit.json (x, y, side), then Pennant_<same> (the cloth, with a hole where the face shows, the gold ring and
+     the ring's shade on the face). The cloth lies OVER the face: that is what cuts a square picture to the round. A unit that has acted wears Pennant_Done over all three. A face is the game's
      own picture of the creature (check 11), the head's square of it if the check found a way (real3.ROLES has
      four); else Mark_<Kind>. A hero's is Emblem_<Class>.
    - Party plates, bottom left. One a member, 392 by 62, 70 apart, the lowest 8 above the screen's bottom, 24 from

@@ -451,6 +451,15 @@ its panel, the face, then `FaceEdge` (the box's stepped corners, taken from the 
 plates and the skill bar together from the written files alone (`out/p3/kit_proof.png`): the mock's own party plates
 are laid the same way (`hud3.party_plate`).
 
+The fourth pass (Nov 30, Angel: "maybe shadows"; `deep` in the look): one light, up and to the left, on every piece.
+A plate has a thickness (its dark side shows 3 px under it) and throws a hard, flat shadow down and to the right,
+over the soft one it had; the rim's shadow lies along the field's upper and left sides; a face sits in a sunk box
+or ring, shaded the same way; a skill's painting lies under its cell's lip; an icon's subject throws a shadow on its
+own backdrop (`paint3.cast`); a pennant is cloth painted in flat tones with firm edges, as the icons are, with the
+rod's shadow along its top. For the kit this means: every 9-slice source keeps its shadows too (its `border` counts
+the `pad`, then the corner), and three kinds of piece are a shadow alone, laid before what throws it:
+`PennantShadow_S` and `_L`, `CellShadow` and `CellShadowUp` (the chosen cell stands higher). 121 pieces, 4.0 MB.
+
 ## Engine levers for P3 (read 2026-11-29 in the 0.7.7 jar)
 
 Read with `javap` (`-p` for fields); none is used yet, so each needs its first try in the game.
@@ -472,6 +481,66 @@ From the fishing plugin, proven in the game (its tech plan has each): beams betw
 (`Background: (TexturePath: ..., Border: n)`), textures set from Java (paths relative to `Common/UI/Custom/`),
 `ProgressBar.Value`, sprite sheets that run by themselves in a HUD (`Sprite { TexturePath; Frame; FramesPerSecond }`,
 from frame 0 when the HUD is built), and the two fonts.
+
+## More clips and parts for Hytale's own creatures (read 2026-11-30 in the 0.7.7 jar; untried in the game)
+
+Angel, Nov 30: can a creature be given more animation than it has (an acid breath, a boss's Last Rend), and can we
+add to Hytale's models? What the notes above already hold, and what the jar adds:
+
+- A creature's attack clips are not in its model. They are in an item-animation set, an asset of its own
+  (`Server/Item/Animations/...json`: a clip name to a `.blockyanim` path), and a clip of any set is played on any
+  entity by naming the set: `AnimationUtils.playAnimation(ref, AnimationSlot, String itemAnimationsId, String
+  animationId, boolean sendToSelf, accessor)`. P2 plays Hytale's sets this way (`Wolf_Black_Default:Bite`).
+- One clip's entry (`protocol.ItemAnimation`) carries `thirdPerson`, `thirdPersonMoving`, `thirdPersonFace`,
+  `firstPerson`, `firstPersonOverride`, `keepPreviousFirstPersonAnimation`, `speed`, `blendingDuration`, `looping`,
+  `clipsGeometry`. A set (`protocol.ItemPlayerAnimations`): `id`, `animations`, `wiggleWeights`, `camera`,
+  `pullbackConfig`, `useFirstPersonOverride`.
+- A model asset (`asset.type.model.config.ModelAsset`) carries `model`, `texture`, `gradientSet`, `gradientId`,
+  `animationSetMap`, `particles` (`ModelParticle[]`), `trails`, `light` (`ColorLight`), `defaultAttachments`
+  (`ModelAttachment[]`: `model`, `texture`, `gradientSet`, `gradientId`, `weight`), `randomAttachmentSets`, `minScale`,
+  `maxScale`, `icon`. An NPC action can change an attachment (`npc.corecomponents.audiovisual.ActionModelAttachment`).
+- A particle system can be tied to a named part of a model: `protocol.ModelParticle` has `systemId`, `scale`, `color`,
+  `targetEntityPart`, `targetNodeName`, `positionOffset`, `rotationOffset`, `detachedFromModel`.
+
+So four ways to more animation, cheapest first, none of which ships or changes a file of Hytale's:
+
+| Way | How | What is proven | What is not |
+|---|---|---|---|
+| Use what a creature has and a fight never shows | Play the model's own set by name: the wolf's Howl, Threaten and SniffAir, the bear's Roar, the Trorks' Enraged, Taunt, Rally, Kneel and four dashes ("The 16 creatures' models") | P2 does it (`clips.json`) | - |
+| Re-time or borrow | A set of ours whose entries name Hytale's own clip files, with our `speed` and `blendingDuration`: a Roar held twice as long as a wind-up; a relative's clip on the same skeleton (the Skeleton Elite's DownstrikeCharging, DownstrikeLeap and FlowingSlashes for a skeleton boss) | Hytale's sets played on creatures (P2); a set of ours on a model of ours (the fishing bosses) | A set of ours on a creature of Hytale's; whether a relative's clip fits (the parts must share names) |
+| Write a clip | A `.blockyanim` of ours keyed to the creature's own part names (read from its model in place), in a set of ours. The file must sit under `NPC/` or `Characters/` (the fishing notes). The fishing tools write and audit clips (`blocky.Anim`, `AbsAnim`, `anim_audit.py`: a rotation key is a change from the rest pose) | Our clips on our models (two boss fights) | Our clip on Hytale's skeleton; how well a clip of ours holds up beside Hypixel's own |
+| Add parts | A model asset of ours that names Hytale's model and texture by path and adds `defaultAttachments` of our own art (a boss's blades, a crown, sacs that glow), a `light`, a scale; a role of ours as a variant of Hytale's with that appearance | Our own model assets and roles (fishing) | An attachment of ours on Hytale's skeleton |
+
+What cannot be done without shipping a changed copy of Hytale's file, which the rules forbid: new bones in a model
+of theirs. A clip moves only the parts a creature has.
+
+A spell is more than its clip. An acid breath is a wind-up (the head back: a clip the creature has, re-timed, or one
+of ours), a cone of particles tied to the head's part so it follows the head (`targetNodeName`), a tint and a sound,
+the camera, and each target's own reaction. The clip is the smallest share of it.
+
+One check settles the unknowns before any move is built on them (a prompt's stub is in `docs/prompts.md`, "check
+13"): on a wolf, a set of ours with (a) Hytale's Howl at half speed, (b) one clip of ours, a short nod written
+from the wolf's part names, and on a skeleton (c) the Skeleton Elite's DownstrikeCharging; then a particle system
+tied to the wolf's head part.
+
+## Light, shadow and time (read 2026-11-30 in the 0.7.7 jar; untried in the game)
+
+Angel, Nov 30, on the third pass: better, "maybe shadows". The three fights so far were played at noon (the world's
+time was set to it for the recordings): every shadow lies under its unit and the floor is evenly lit. The jar has:
+
+| Lever | 0.7.7's name |
+|---|---|
+| One player's own time of day | The packets `protocol.packets.world.UpdateEditorTimeOverride(InstantData gameTime, boolean paused)` and `ClearEditorTimeOverride`. The game's own trigger volumes send them to one player: `builtin.triggervolumes.effect.builtin.TimeEffect` has `targetHour`, `durationSeconds`, `pauseOnComplete`, `playerOnly` and a private `applyPlayerOnly(...)` |
+| The sun | `server.core.universe.world.ClientEffectWorldSettings`: `setSunHeightPercent`, `setSunAngleRadians`, `setSunIntensity`, `createSunSettingsPacket()` (an `UpdateSunSettings(heightPercentage, angleRadians)`) |
+| Bloom and sun shafts | The same class: `setBloomIntensity`, `setBloomPower`, `setSunshaftIntensity`, `setSunshaftScaleFactor`, `createPostFxSettingsPacket()` (an `UpdatePostFxSettings(globalIntensity, power, sunshaftScale, sunIntensity, sunshaftIntensity)`). `World` uses the class |
+| Slow motion | `World.setTimeDilation(float, ComponentAccessor<EntityStore>)` (static); the packet `protocol.packets.setup.SetTimeDilation(float timeDilation)` |
+| Weather | `UpdateWeather(int weatherIndex, float transitionSeconds)`, `UpdateEditorWeatherOverride(int weatherIndex)` |
+
+So a fight can be lit: the player in it sees an hour of our choosing, held still, with a low sun that lays every
+unit's shadow long across the floor, and the world's clock is untouched. These are the game's own shadows; nothing is
+drawn. `design/render/real3.py <folder> turn hewn sun` fakes the look on a frame for a proof (each unit's shape laid
+on the floor from its feet). Not known: what the sun's two numbers mean, whether the client honours them outside
+the editor, and what bloom does to our effects. P3.1's prompt has the check (14).
 
 ## Not verified yet
 

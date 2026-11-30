@@ -96,6 +96,8 @@ def rail(canvas, st, now="you", round_no=2, label="YOUR TURN", centre=False):
             glow.paste(st["accent"] + (255,), (20 * S, 20 * S), t.split()[3])
             glow = glow.filter(ImageFilter.GaussianBlur(9 * S))
             put(canvas, glow, x - 20, 28 - 20)
+        if st.get("deep"):                                   # a pennant hangs clear of what is behind it
+            put(canvas, hud3.shadow_of(t, **hud3.PENNANT_SHADOW), x - 18, 28 - 18)
         put(canvas, t, x, 28)
         if is_now:
             lab, lp = panel(96, 26, st, c=6, rim=3, tone=st["accent"])
@@ -178,7 +180,10 @@ def skillbar(canvas, st, chosen=1, dim=False):
         if i == chosen:
             fr, fp = panel(84, 84, st, c=11, rim=5, tone=st["accent"], glow=st["accent"])
             put(lay, fr, x - 6, y - 6, fp)
-        put(lay, icon(g, 72, st, el, dim=True if locked else "low" if waiting else False), x, y)
+        cell = icon(g, 72, st, el, dim=True if locked else "low" if waiting else False)
+        if st.get("deep"):                                   # a cell stands on the bar; the chosen one stands higher
+            put(lay, hud3.shadow_of(cell, **(hud3.CELL_SHADOW_UP if up else hud3.CELL_SHADOW)), x - 12, y - 12)
+        put(lay, cell, x, y)
         put(lay, badge(str(i + 1), 26, st, tone=None if not locked else (120, 122, 130)), x - 10, y - 10)
         mana = cost.replace("+", "").isdigit()
         if not locked:

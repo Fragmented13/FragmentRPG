@@ -472,3 +472,46 @@ were made there, in `UserData/FragmentDev/p3study/vfx`, to look at)
 - In the game (P3.2, check 11): an `AssetImage` in a HUD; a picture cut to its head.
 - The Aberrant Brute's role (`Zombie_Aberrant_Big`) has no picture of its own (`Zombie_Aberrant` has).
 - Nothing of P3.0, P3.1 or P3.2 is built.
+
+## 2026-11-30, 14:50 Central: more clips for creatures, and a shadow pass (Fable 5.2)
+
+Angel, away from his PC: "what do you think of giving the creatures more animation? ... some creatures only have a
+limited amount ... and none that are 'spells' like what if we wanted to give a creature acid breath, or a boss last
+rend ... can we add to the hytale models?" And on the third pass: "the art is a lot better, still think it could be a
+bit better though mmm maybe shadows".
+
+(Earlier headings here say "his time" by the workspace's clock, which runs an hour ahead of his.)
+
+**More animation** (tech notes, "More clips and parts for Hytale's own creatures"; nothing built)
+- Read in the 0.7.7 jar: a clip is played by naming its set (`AnimationUtils.playAnimation(ref, slot, setId, clip,
+  true, acc)`); a set's entry has its own `speed` and `blendingDuration`; a model asset takes `defaultAttachments`,
+  `particles`, a `light`; a particle system can be tied to a named part (`targetNodeName`).
+- So four ways, none of which ships or changes a file of Hytale's: use the clips a creature has and a fight never
+  shows; re-time one or borrow a relative's through a set of ours; write a clip for a creature's own parts; add
+  parts of our own art as attachments. New bones in their models: no.
+- Proven so far: Hytale's sets on creatures (P2), our sets and clips on our own models (the fishing bosses). Not
+  proven: a set of ours on a creature of Hytale's. `docs/prompts.md` has check 13 as a stub; the P3 tab has the row,
+  Proposed.
+
+**Shadows** (tech notes, "Light, shadow and time" and "Look A as textures")
+- The fourth pass of look A (`deep` in `hud3.HEWN`): one light, up and to the left. A plate has a thickness and
+  throws a hard shadow down and to the right; the rim shades the field, a ring or a box shades the face in it, a
+  cell's lip shades its painting; an icon's subject throws a shadow on its backdrop (`paint3.cast`, 17 places); the
+  pennants are cloth in flat tones with firm edges; the blast's lumps have a wider dark side.
+- The fight's light. The three fights were recorded at noon, with every shadow under its unit. Read in the jar: one
+  player can be given an hour of his own, held still (`UpdateEditorTimeOverride`, as the game's trigger volumes
+  send it), a sun (`ClientEffectWorldSettings`), bloom, and the world slow motion (`World.setTimeDilation`). All
+  untried. P3.1's prompt has check 14; the P3 tab has the row, Proposed.
+- `real3.py <folder> turn|hit hewn sun` fakes a low sun on his frames (each unit's shape laid on the floor from its
+  feet, the light a little warmer), and says so on the picture. Sent: a before and after, your turn, the hit.
+- `kit3.py`: 121 pieces, 4.0 MB. Every 9-slice source keeps its shadows (its border counts the pad); four pieces
+  are a shadow alone (`PennantShadow_S`, `_L`, `CellShadow`, `CellShadowUp`); the proof lays them. The P3.2 prompt
+  follows.
+
+**Numbers**
+- No Java changed. P3 tab rev 9.
+
+**Open**
+- His word on the fourth pass, and which shadows he meant: on the interface, in the icons, or in the world.
+- Checks 13 (clips) and 14 (light) in the game.
+- Nothing of P3.0, P3.1 or P3.2 is built.

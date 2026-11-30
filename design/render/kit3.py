@@ -44,16 +44,24 @@ FACE = {}                                   # piece: the square a face fills in 
 
 
 def frame(w, h, **o):
-    """A panel without the soft shadow round it and with a plain field: what a 9-slice source needs."""
+    """A 9-slice source: a small panel with a plain field, its shadows round it (its border in kit.json counts
+    them: the pad, then the corner)."""
     p, pad = panel(w, h, ST, weave=False, **o)
-    return p.crop((pad * S, pad * S, (pad + w) * S, (pad + h) * S))
+    p.info["pad"] = pad
+    return p
 
 
 def whole(w, h, **o):
     """A panel as the layout uses it, shadow and glow and all."""
     p, pad = panel(w, h, ST, **o)
     assert pad == PAD
+    p.info["pad"] = pad
     return p
+
+
+def padded(im, pad):
+    im.info["pad"] = pad
+    return im
 
 
 def word(text, px, colour=None, caps=False):
@@ -82,13 +90,13 @@ def pieces():
     out["PlateFoe"] = (frame(48, 46, c=8, rim=4, tone=foe, ornate=False, hue="foe"), 14)
     out["PlateAim"] = (frame(64, 60, c=8, rim=4, tone=gold, ornate=True, hue="foe"), 24)
     out["Ribbon"] = (frame(60, 54, c=14, rim=5, tone=gold, ornate=False), 18)
-    out["PanelRound"] = (whole(118, 62, c=10, rim=5), "pad")                  # the sizes and cuts screen3.py lays them in
-    out["PanelSkills"] = (whole(860, 134, c=12, rim=6), "pad")
-    out["PanelCard"] = (whole(452, 262, c=12, rim=6), "pad")
-    out["PanelRibbon"] = (whole(420, 54, c=14, rim=5, tone=gold, glow=gold), "pad")
+    out["PanelRound"] = (whole(118, 62, c=10, rim=5), 0)                  # the sizes and cuts screen3.py lays them in
+    out["PanelSkills"] = (whole(860, 134, c=12, rim=6), 0)
+    out["PanelCard"] = (whole(452, 262, c=12, rim=6), 0)
+    out["PanelRibbon"] = (whole(420, 54, c=14, rim=5, tone=gold, glow=gold), 0)
     for name, now in (("PanelParty", False), ("PanelPartyNow", True)):
         p, _pad, edge = hud3.party_plate(ST, now, seed=7)
-        out[name] = (p, "pad")
+        out[name] = (padded(p, PAD), 0)
         out["FaceEdge" + ("Now" if now else "")] = (edge, 0)
         FACE[name] = (PAD + hud3.FACE_BOX[0], PAD + hud3.FACE_BOX[1], hud3.FACE_BOX[2])
     out["Tag"] = (frame(24, 20, c=4, rim=2, ornate=False), 7)
@@ -96,7 +104,7 @@ def pieces():
     out["TagAlly"] = (frame(24, 20, c=5, rim=2, tone=ST["ally"], ornate=False), 7)
     out["TagFire"] = (frame(24, 22, c=5, rim=2, tone=(255, 150, 70), ornate=False), 7)
     out["Rail"] = (frame(16, 10, c=3, rim=3, ornate=False), 4)
-    out["SlotOn"] = (whole(84, 84, c=11, rim=5, tone=gold, glow=gold), "pad")
+    out["SlotOn"] = (whole(84, 84, c=11, rim=5, tone=gold, glow=gold), 0)
     key = Image.new("RGBA", (40 * S, 11 * S), (0, 0, 0, 0))   # the keystone that sits on a big panel's top edge
     kd = ImageDraw.Draw(key)
     for (x0, y0, x1, y1) in ((0, 0, 40 * S - 1, 7 * S), (11 * S, 6 * S, 29 * S - 1, 11 * S - 1)):
@@ -122,6 +130,11 @@ def pieces():
         out["PennantBack_" + name] = (token("x", w, h, ST, side, now=now, kind="none", part="well"), 0)
         n = int(round(2.16 * w * 0.37))                                        # the face's square round the medallion (hud3.token)
         FACE["Pennant_" + name] = (int(round(w / 2 - n / 2)), int(round(h * 0.41 - n / 2)), n)
+    for name, w, h, now in (("S", 70, 90, False), ("L", 92, 118, True)):       # what each throws on what is behind it: laid first
+        out["PennantShadow_" + name] = (padded(hud3.shadow_of(token("x", w, h, ST, 0, now=now, kind="none"), **hud3.PENNANT_SHADOW),
+                                               hud3.PENNANT_SHADOW["room"]), 0)
+    for name, cut in (("CellShadow", hud3.CELL_SHADOW), ("CellShadowUp", hud3.CELL_SHADOW_UP)):
+        out[name] = (padded(hud3.shadow_of(icon("strike", 72, ST), **cut), cut["room"]), 0)
     veil = token("x", 70, 90, ST, 0, kind="none")
     dark = Image.new("RGBA", veil.size, (10, 10, 16, 0))
     dark.putalpha(veil.split()[3].point(lambda v: v * 96 // 255))
@@ -143,9 +156,10 @@ def export(folder):
         im.save(os.path.join(folder, name + "@2x.png"))
         small = fin(im)
         small.save(os.path.join(folder, name + ".png"))
-        manifest[name] = {"w": small.width, "h": small.height, "border": 0 if border == "pad" else border}
-        if border == "pad":
-            manifest[name]["pad"] = PAD
+        pad = im.info.get("pad", 0)
+        manifest[name] = {"w": small.width, "h": small.height, "border": border + pad if border else 0}
+        if pad:
+            manifest[name]["pad"] = pad
         if name in FACE:
             manifest[name]["face"] = list(FACE[name])
     json.dump(manifest, open(os.path.join(folder, "kit.json"), "w"), indent=1, sort_keys=True)
@@ -195,6 +209,7 @@ def proof(folder):
     lay("Digit_2", 30 + 59 - kit["Digit_2"]["w"] // 2, 22 + 24)
     x = 170
     for i, (pic, piece) in enumerate(zip(faces, ("Foe", "Foe", "NowAlly", "Foe", "Ally"))):
+        lay("PennantShadow_" + ("L" if piece.startswith("Now") else "S"), x, 28)
         lay("PennantBack_" + piece, x, 28)
         face(pic, "Pennant_" + piece, x, 28)
         lay("Pennant_" + piece, x, 28)
@@ -217,6 +232,7 @@ def proof(folder):
         y = 348 - (12 if i == 1 else 0)
         if i == 1:
             lay("SlotOn", x - 6, y - 6)
+        lay("CellShadowUp" if i == 1 else "CellShadow", x, y)
         lay("Skill_" + name, x, y)
         lay(("KeyOff_%d" if name == "Lock" else "Key_%d") % (i + 1), x - 10, y - 10)
         x += 92

@@ -18,7 +18,12 @@ characters at 64 px a block and blocks at 32. The third pass (Nov 30; waits on h
 files: skill icons painted at 128 px as its ability icons are, its own portrait of each creature in the turn order
 (`Icons/ModelsGenerated/<Role>.png`, shown by an `AssetImage` as its Memories page shows them), richer iron, gold and
 fields, and effects as painted sprites and flipbooks in the manner of its particle art, never squares (rule 8 of the
-P3 tab). Next: build P3.0 (six faults), P3.1 (lens and seats) and P3.2 (the kit in the game); all three prompts are
+P3 tab). He found it "a lot better" and said "maybe shadows": the fourth pass (Nov 30; waits on his word) puts one
+light on every piece (hard shadows, plates with a thickness, sunk fields and faces, cloth in flat tones), and
+proposes lighting the fight itself with a low sun, which the game can set for one player (untried; P3.1's check 14).
+He also asked for more animation than the creatures have (an acid breath, a boss's Last Rend): four ways that touch
+none of Hytale's files are in the tech notes and the P3 tab (Proposed; check 13 before any move is built on one).
+Next: build P3.0 (six faults), P3.1 (lens, seats and light) and P3.2 (the kit in the game); all three prompts are
 written. His condition for all of it: keep the Hytale style, which is blocks in the world and paintings at the
 game's own densities on the screen.
 
@@ -120,8 +125,9 @@ game's textures and `kit.json` (default: into `assets/.../Hud/FragmentRPG/Kit`, 
 committed; `kit3.py sheet` to look it over; `kit3.py proof <folder>` puts a part of the interface together from the
 written files alone, as the markup will). Whole panels carry their shadow (`pad`); a face is cut to its place by a
 piece laid over it (tech notes, "Look A as textures").
-`design/render/real3.py <folder>` lays the same kit over frames of Angel's own game (prep, turn, hit): a proof for his
-eyes in the chat, at his word that stand-ins are hard to judge. Its frames and its pictures show Hytale's own art, so
+`design/render/real3.py <folder>` lays the same kit over frames of Angel's own game (prep, turn, hit; `sun` after the
+look fakes a low sun's long shadows and says so on the picture): a proof for his eyes in the chat, at his word that
+stand-ins are hard to judge. Its frames and its pictures show Hytale's own art, so
 they live in a folder outside the repository (the script refuses one inside) and never go on the canvas.
 
 ## The working split so far
