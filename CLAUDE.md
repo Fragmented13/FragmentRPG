@@ -6,10 +6,13 @@ equal to the model on every saved log and table), the stage player (`dev.fragmen
 the Motion tab's timings), both with no Hytale in them, and P2's world side (`dev.fragment.rpg.world`: `/rpg fight`,
 `/rpg check 1-8`). Angel ran the eight checks and a fight on Nov 29, and the checks again with 0.1.1 (build log): held
 units stand and run, clips, numbers and the hero's clips work. His picks (a 0.50 s dash, a 0.27 s tint, enemies dying
-Hytale's own death) are in the design doc and in 0.1.2, which played two fights cleanly. P2 is done. Next: P3 (the same
-fight, finished), written from the results with the first effect assets: by the working split a design step.
+Hytale's own death) are in the design doc and in 0.1.2, which played two fights cleanly. P2 is done. P3 (the same
+fight, finished) is planned: Claude played and recorded two fights on Nov 29 and measured them against Angel's bar
+(his Grimwilds pictures and the best-presented turn-based games); the gap, the engine's levers and eight steps
+(P3.0 to P3.7) are in the doc's fourth tab. Next: P3.0 (six faults, the prompt is written), then the stage mock and two
+looks for the interface, which Angel picks from before any markup is written.
 
-- Design doc (three tabs): https://claude.ai/artifact/HT4z6yHfVeFph3org1xaAr
+- Design doc (four tabs): https://claude.ai/artifact/HT4z6yHfVeFph3org1xaAr
 - Mockups canvas: https://claude.ai/artifact/LTePTHeQssoDujg7nDznRP
 
 ## Start of every session
@@ -24,6 +27,8 @@ fight, finished), written from the results with the first effect assets: by the 
 | The rules in Java: what each class is for, how the world side drives a fight, what keeps the port exact | `docs/tech-notes.md`, "The rules in Java"; then the package's own comments |
 | The stage player: cues, segments, the timings file, which timings are the tab's and which are proposals | `docs/tech-notes.md`, "The stage player"; `src/main/resources/rpg/actions.json` |
 | The world side: every Hytale name it uses (verified), the data files (`stage.json`, `clips.json`, `look.json`), the HUD markup, the boots on the PC | `docs/tech-notes.md`, "The world side, as built for P2"; `tools/hud_ui.py` |
+| P3: how far the fight is from the bar, the faults found, what the engine lets us do, the eight steps and each one's "done when" | `docs/design/p3-plan.md` |
+| Looking at a recorded fight (timeline, contact sheets, sound levels) | `tools/study/fight_video.py`; `docs/tech-notes.md`, "The third session" |
 | The next code steps | `docs/prompts.md` |
 | Engine facts read from the game's files or the server jar | `docs/tech-notes.md` |
 

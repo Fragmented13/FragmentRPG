@@ -1,7 +1,7 @@
 # Prompts for the code steps
 
-Copied from the design doc on 2026-11-29. Run them in order. P1 is done (build log, Nov 29 later). P2 needs the game on
-the PC.
+Copied from the design doc on 2026-11-29. Run them in order. P1 and P2 are done. P3 is eight steps (the doc's P3 tab,
+`docs/design/p3-plan.md`); a step's prompt is written when the step before it has been played.
 
 ## P1 (done)
 
@@ -117,3 +117,50 @@ Ends with the validation boot and a play session. The owner runs the eight check
 their log lines go into the Motion tab's table before P3 (the same fight, finished) is
 written.
 ```
+
+## P3 (the same fight, finished): eight steps
+
+The gap, the engine's levers, the rules of the bar and each step's "done when": `docs/design/p3-plan.md`. Fable leads a
+step with a mock and the assets; the code is built from the step's prompt here.
+
+| Step | In short | Prompt |
+|---|---|---|
+| P3.0 | Six faults (0.1.3) | Below |
+| P3.1 | Stage and lens | After the stage mock |
+| P3.2 | Interface kit | After Angel picks a look |
+| P3.3 | Hit feel | After P3.1 |
+| P3.4 | The party's moves | After P3.3 |
+| P3.5 | The enemies' moves | After P3.4 |
+| P3.6 | Sound and music | Alongside P3.4 and P3.5 |
+| P3.7 | Flow | Last |
+
+### P3.0: six faults (0.1.3)
+
+```
+Read docs/design/p3-plan.md ("Faults found") and docs/tech-notes.md ("The third session", "Engine levers for P3").
+Fix faults 1, 2, 4, 5, 6 and 7. No rule and no timing changes; mvn -q test stays green (128 or more). Never guess a
+Hytale name: javap first, and note what you read in docs/tech-notes.md.
+
+1. The Skeleton Archer sits half in the ground for the whole fight and plays no clip. Find out why first: its role
+   in Server/NPC/Roles of Assets.zip (read in place on the PC), its start state, what brings it up, and what a held
+   (Frozen) unit skips. Then make it stand before it is held: let it finish rising, set its state, or give it a role
+   of our own that starts standing. Check every creature in clips.json the same way (check 1 can print each unit's
+   state). Its Shot must show: the windup and attack clips on the standing skeleton, and an arrow that flies
+   (look.json has no travel effect for the plain element; pick a stand-in from the game's own files).
+2. The hero stays upright at 0 health. It must fall and stay down until it is revived or the fight ends, as the bear
+   does (ClipCue.lieDown): find which of the player's sets holds a lying pose and why the present clips do not hold.
+4. A shown name for a move by unit: a "names" map in look.json (unit, move, shown name), used by the banner, the
+   plate's intent and the chat lines. The rules keep their names. Trork Warrior: Bite shows as Chop.
+5. The strip's line is cleared when the fight ends, and never names a turn that is over.
+6. No chat line at the start (the seed goes to the log; the card already tells the keys). The game's key hints are
+   hidden for the length of the fight and given back after it, with whatever else the fight hides
+   (HudComponent.InputBindings). Chat stays, for /rpg stop.
+7. Frost Bolt: stand-ins that read as ice (white and pale blue, not green) for gather, travel and land, and a travel
+   effect that moves from the caster to the target instead of a row that stands. Look at each candidate in the game
+   before choosing: add /rpg check 9 <system> [scale], which plays a named particle system at the check's wolf, so
+   P3.4 can use it too.
+
+Then: a validation boot and a full boot on a copy of RPGTEST, the jar staged under a new name. Ask Angel before
+installing. Log the session in docs/build-log.md with what each fault's cause turned out to be.
+```
+

@@ -50,7 +50,7 @@ Twenty-six are your calls, and Difficulty you left to me. Presentation is your p
 | Code | A new plugin in its own repository, kept apart from the others | Decided |
 | What resets | A new run resets almost everything. Each character you use banks experience at the end of the run and keeps it as mastery: higher starting attributes, an added passive, a new starting skill, an evolution unlocked, a piece of starting gear. Unlocked classes and units also stay | Decided |
 | Difficulty | The base game is set for a player who makes mistakes: one who slips on one turn in ten clears about two runs in three. Harder tiers sit above it. Going without a healer is not tuned to a number: it costs about as much as that slip | Decided |
-| Presentation | Animation, effects and the interface carry top importance. Proposed from that: one fight is finished to the bar of the Motion tab, and you play it, before the game grows wider | Proposed |
+| Presentation | Animation, effects and the interface carry top importance. One fight is finished before the game grows wider (P3), to the bar of your reference pictures and of the turn-based games praised most for their look and sound. You said on Nov 29 that P3 may take longer than a normal step. The gap and the plan are in the P3 tab | Decided |
 | Dash | A unit that runs at its target takes 0.50 s for about 4 blocks (15 ticks): your pick in the game on Nov 29, after 5, 10 and 15 ticks side by side | Decided |
 | Hit tint | A unit that is hit is tinted for 0.27 s (8 ticks): your pick in the game on Nov 29 | Decided |
 | Enemy deaths | An enemy dies Hytale's own death, let go a tick before it dies: your lean in the game on Nov 29. It drops none of Hytale's loot; a fight's rewards come from the run | Decided |

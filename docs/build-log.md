@@ -288,3 +288,44 @@ finished) is written from the results and the first effect assets are made, by t
 
 Open, for Angel: the proposals in the Decisions table (a runner's Strike at 1.78 s, the enemy hand-off at 0.66 s,
 plates as nameplates); check 8 with two players; whether a pack can add an item-animation set.
+
+## 2026-11-29, night: the fight seen first-hand, and the P3 plan (Fable 5.2)
+
+Angel's word: take control and really see it; the bar is his Grimwilds pictures and the turn-based games praised most
+for their interface and effects; P3 may take longer than a normal step; mind the effects, sound, interface, frames,
+art and texture amount, animation, the stage's size, and the abilities of both sides.
+
+**What was done**
+- Two fights played in his game by computer use on 0.1.2 and recorded (won in 7 rounds, 15 segments, 310 s, most of
+  it time taken to look; lost in 4 rounds, 5 segments, 82 s). No error of the plugin's in
+  `Saves/RPGTEST/logs/2026-11-29_21-19-43_server.log`.
+- The 495 s clip studied in the PC's VM: a timeline of every move from the banner's words, 27 contact sheets, the
+  sound's level around each move. The tool is `tools/study/fight_video.py`; the method is in the tech notes.
+- The design doc has a fourth tab, "P3: the gap and the plan" (copy: `docs/design/p3-plan.md`): the gap in seven
+  areas, the numbers measured, nine faults, the engine's levers, seven rules of the bar, P3 in eight steps with a
+  "done when" each, and four open choices for Angel. The main tab's Presentation row is Decided (rev 326).
+- Engine levers read with javap in the 0.7.7 jar and written into the tech notes: the camera's field of view and
+  depth of field, real camera shake, ModelVFX (outline, glow, fade) and model particles and a screen overlay through
+  an entity effect, every HudComponent, event titles.
+- `docs/prompts.md`: the P3 step table and the prompt for P3.0 (six faults, 0.1.3).
+
+**The numbers**
+- On screen: Fireball 1.4 s, Frost Bolt 1.6 s, Maul 1.8 s, Roar 1.4 s, Guard 0.6 s, an enemy's move 2.2 s, Inferno
+  5.2 s (1.4 s before anything shows, 2 s of nothing at the end), Victory and Defeat 2.4 s.
+- A hit: the whole model flat white for 0.27 s and a number; no impact effect on any melee hit.
+- Seats: 3.9 blocks between the fronts, 11 deep, 4.7 wide.
+- Interface at 1080p: strip boxes about 90 by 30 px, party panel 300 px wide, skill text about 12 px.
+- Sound: no music; -60 dB or less between moves; a cast's release about 14 dB over its move; melee flat.
+
+**In his game after the session**: the world's time was set to noon (`/time set noon`); the clip (646 MB) is in
+`Videos\Captures`; the sheets and a copy of the tool are in `UserData/FragmentDev/p3study/` (about 10 MB). While the
+captures were stale (the game in exclusive full screen) a few inputs went in blind: the world was opened, the pause
+menu and the Game Bar overlay were opened and closed, and one click may have landed in the world.
+
+**Open**
+- P3.0 to build (prompt written). The stage mock (P3.1) and two looks for the interface (P3.2) come next from Fable.
+- For Angel: the four choices at the end of the P3 tab; the older proposals (a runner's Strike at 1.78 s, the enemy
+  hand-off at 0.66 s); check 8 with two players.
+- Grimwilds itself was not found by search (the results are a tabletop game of a near name): the bar there is his
+  five pictures, which stay out of the repo.
+

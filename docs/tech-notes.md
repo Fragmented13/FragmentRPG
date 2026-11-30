@@ -285,6 +285,58 @@ What 0.1.2 does with it, from the 0.7.7 jar and the game's files:
 | A dash of 0.16 s read as a jump | Check 3 | `actions.json` `dash` 500: the least time any run takes (`Actions.plan` raises a dash's travel to it, a fighter's Strike included); the enemy templates' settle 660 keeps a move at 2.5 s (proposed in the tab) |
 | Tints | Check 5 | `actions.json` `tint` 267: every hit's and Burn's tint |
 
+### The third session: two fights seen first-hand (2026-11-29, 0.1.2)
+
+Claude played two fights in Angel's game by computer use (seeds 2365234116, won in 7 rounds; 2420966252, lost in 4)
+and recorded them with the Game Bar (Win+Alt+R; `Videos\Captures\Hytale 2026-11-29 21-26-54.mp4`, 1920x1080, 495 s,
+with sound). What they showed is the P3 tab (`docs/design/p3-plan.md`): the gap by area, the numbers, nine faults.
+
+How it was looked at, for every later step's bar (`tools/study/fight_video.py`, run in the PC's VM where the clip is):
+
+- `timeline`: the banner's words read with tesseract five times a second give each move's start and length to 0.2 s.
+- `sheet`: contact sheets, 9 frames at 10 or 15 a second around a hit, cropped to the units; 24-frame strips of a
+  whole move. Looked at here, never kept: they show Hytale's own art.
+- `sound`: the level in 0.1 s steps around a move. A cast's release stands about 14 dB over the move's own level; a
+  melee move holds one level (-33 to -38 dB) from start to end, with nothing at the hit; between moves -60 dB or less.
+
+Two things about driving the game by computer use: with the game in exclusive full screen the captures are stale
+while the keys still reach the game (Angel switched to a 1920x1080 window); and a number key, then one click on the
+unit, is a whole order, so a fight can be played from zoomed captures of the window.
+
+What the frames say about our own code, beyond the plan's list:
+
+- The Skeleton Archer never leaves the pose it spawns in: head and shoulders out of the ground. Not read yet: what in
+  its role brings it up, and whether a held (Frozen) unit can get there.
+- The hero is the player's own character. At 0 health it stays upright; the bear, on the same cue, falls and lies in
+  Sleep as 0.1.2 meant.
+- A dash stops 1.3 blocks short of its target on the line from the runner's seat (`dashStop`), which from the
+  overview camera puts the runner between the lens and the target.
+- The travel effect is one system spawned at several points along the line at once: a row of flames that stand, not
+  a thing that flies.
+- `[RPG|P] the player's character is not moved: knockback` is logged once a fight: the hero takes no shove, by design.
+
+## Engine levers for P3 (read 2026-11-29 in the 0.7.7 jar)
+
+Read with `javap` (`-p` for fields); none is used yet, so each needs its first try in the game.
+
+| Lever | 0.7.7's name |
+|---|---|
+| The lens | `ServerCameraSettings.baseFov` (a `Float`) and `depthOfField` (`DepthOfFieldSettings`: `nearBlurry`, `nearSharp`, `farSharp`, `farBlurry`, `nearBlurMax`, `farBlurMax`) |
+| Camera shake | the packet `protocol.packets.camera.CameraShakeEffect(int cameraShakeId, float intensity, AccumulationMode mode)`; shakes are assets (`UpdateCameraShake`); the classes `Damage.CameraEffect` and `asset.type.camera.CameraEffect` exist (not read yet) |
+| What an entity effect can do | `asset.type.entityeffect.config.ApplicationEffects` fields: `entityBottomTint`, `entityTopTint`, `entityAnimationId`, `particles` and `firstPersonParticles` (`ModelParticle[]`), `screenEffect` (a String), `soundEventIdLocal`, `soundEventIdWorld`, `modelVFXId`, `movementEffects`, `abilityEffects`, `horizontalSpeedMultiplier`, `knockbackMultiplier` |
+| A particle system on a model | `asset.type.model.config.ModelParticle` fields: `systemId`, `targetEntityPart`, `targetNodeName`, `color`, `scale`, `rotationOffset`, `detachedFromModel`, `clearParticlesOnRemove` (so one system can be tinted and sized for each use, and tied to a node) |
+| An outline or a fade on a model | `asset.type.modelvfx.config.ModelVFX` fields: `switchTo`, `effectDirection`, `animationDuration`, `loopOption`, `curveType`, `highlightColor`, `highlightThickness`, `useBloomOnHighlight`, `useProgressiveHighlight`, `postColor`, `postColorOpacity`, `opacity` |
+| The game's interface parts | `HudComponent`: Hotbar, StatusIcons, Reticle, Chat, Requests, Notifications, KillFeed, InputBindings, PlayerList, EventTitle, Compass, ObjectivePanel, PortalPanel, BuilderToolsLegend, Speedometer, UtilitySlotSelector, BlockVariantSelector, BuilderToolsMaterialSlotSelector, Stamina, AmmoIndicator, Health, Mana, Oxygen, Sleep, Abilities, BossBar |
+| Big titles, a boss bar | `server.core.util.EventTitleUtil.showEventTitleToWorld(Message, Message, EventTitleStyle or boolean, String, float, float, float, World)`, `showEventTitleToUniverse(...)`, `EventTitleConfig`; packets `ShowEventTitle`, `HideEventTitle`, `UpdateBossBar` (the rest not read yet) |
+| Sounds | `SoundUtil.playSoundEvent2dToPlayer(PlayerRef, int, SoundCategory, float volume, float pitch)`, `playSoundEvent3d(...)`, `playSoundEventEntity(...)` |
+| Music | `AmbienceFX` assets with `AmbienceFXMusic`; the fishing notes name `ForcedMusicTracker.setCurrentContainerIndex(int)` and `MusicContainer` (untried there too) |
+
+From the fishing plugin, proven in the game (its tech plan has each): beams between entities (`BeamComponent`,
+`AttachedBeam.toEntity`), our own particle systems and sounds, 9-slice backgrounds in markup
+(`Background: (TexturePath: ..., Border: n)`), textures set from Java (paths relative to `Common/UI/Custom/`),
+`ProgressBar.Value`, sprite sheets that run by themselves in a HUD (`Sprite { TexturePath; Frame; FramesPerSecond }`,
+from frame 0 when the HUD is built), and the two fonts.
+
 ## Not verified yet
 
 - That `Battle.pose` makes held units stand idle and run while they slide (0.1.1, untried in the game).
