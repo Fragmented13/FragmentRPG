@@ -190,10 +190,57 @@ Proposals of mine, inside the tab's lengths, for Angel to see in the game before
   on screen. The model's 135 to 143 minutes also count 31.5 minutes of camps and events and about 70 of choosing,
   which is 7.6 to 7.8 s for each party action.
 
+## The world side, as built for P2 (2026-11-29)
+
+Every Hytale name below was read with `javap -public` on `com.hypixel.hytale:Server:0.7.7` from maven.hytale.com, whose
+jar is byte for byte the installed game's `Server/HytaleServer.jar` (sha256 `6f87420b...932d4d`), or copied from a
+class of the lane engine, the forge or the fishing plugin that already runs on 0.7.7. `dev.fragment.rpg.world` compiled
+against it on the first try.
+
+| What | 0.7.7's name |
+|---|---|
+| Spawn an NPC | `NPCPlugin.get().spawnNPC(store, role, null, Vector3dc, Rotation3fc)` returns `Pair<Ref, INonPlayerCharacter>` |
+| Hold it | `Frozen.get()`, `ProjectilePassthrough.INSTANCE`, `EntityStore.REGISTRY.getNonSerializedComponentType()` with `NonSerialized.get()`. Not `Intangible`: the cursor never lands on an intangible entity (the lane engine's note), and units are clicked |
+| Its health | `EntityStatMap.putModifier(DefaultEntityStatTypes.getHealth(), key, new StaticModifier(ModifierTarget.MAX, CalculationType.ADDITIVE, d))`, `maximizeStatValue` |
+| Move and face it | `TransformComponent.setPosition(Vector3dc)`, `setRotation(Rotation3f)`, `HeadRotation.setRotation`; `Rotation3f(pitch, yaw, roll)`, `yaw()`; forward is (-sin yaw, -cos yaw) for NPCs as for players |
+| A clip | `AnimationUtils.playAnimation(ref, AnimationSlot.Action, name, acc)` for a model's set; `playAnimation(ref, slot, ItemPlayerAnimations, clip, acc)` for an item-animation set (the asset from `ItemPlayerAnimations.getAssetMap()`); `stopAnimation(ref, slot, acc)` |
+| A model's sets | `ModelComponent.getModel().getAnimationSetMap()` |
+| A tint | `EffectControllerComponent.addEffect(ref, EntityEffect, seconds, OverlapBehavior.OVERWRITE, acc)`; our effects are `Server/Entity/Effects/FragmentRPG/FragmentRPG_Tint_<Element>.json`, written like vanilla's `Damage/Red_Flash.json` (EntityTopTint, EntityBottomTint, RemovalBehavior Duration) |
+| A damage number | `DamageSystems.executeDamage(ref, acc, new Damage(Damage.NULL_SOURCE, DamageCause, amount))`; causes from `DamageCause.getAssetMap()`: vanilla has Physical, Fire, Ice, Earth, Wind, Lightning, Poison, Elemental, Bludgeoning, Slashing and more (`Server/Entity/Damage/`) |
+| A death | `DeathComponent.tryAddComponent(store, ref, Damage)` |
+| A shove | `KnockbackComponent`: `setVelocity`, `setVelocityType(ChangeVelocityType.Set)`, `setVelocityConfig(null)`, `setDuration(0)`, `setTimer(0)` (the fishing boss fight) |
+| Particles | `ParticleUtil.spawnParticleEffect(id, pos, yaw, pitch, roll, scale, maxDuration, acc)` |
+| Sounds | `SoundEvent.getAssetMap().getIndex(id)`, `SoundUtil.playSoundEvent2dToPlayer(PlayerRef, index, SoundCategory.SFX, volume, pitch)` |
+| A nameplate | `store.ensureAndGetComponent(ref, Nameplate.getComponentType()).setText(...)` |
+| The HUD | `CustomUIHud(PlayerRef, key)` with `build(UICommandBuilder)`, `update(false, cmd)`; `cmd.append(path)`, `set("#Id.Text", s)`, `set("#Id.Visible", b)`, `setObject("#Id.Anchor", Anchor)` with `Anchor.setLeft/Top/Bottom/Width/Height(Value.of(int))`; `HudManager.addCustomHud`, `removeCustomHud`, `getVisibleHudComponents`, `hideHudComponents`, `setVisibleHudComponents`; `HudComponent` has Hotbar, Health, Mana, Stamina, Reticle, Compass, StatusIcons, UtilitySlotSelector, AmmoIndicator, Oxygen and more |
+| The hotbar | the component `InventoryComponent.Hotbar` (0.7.7 has no `Player.getInventory()`): `getInventory()` (an `ItemContainer`), `getActiveSlot()`, `setActiveSlot(byte, ref, acc)`; `SetActiveSlot(-1, slot)` tells the client |
+| The camera | `SetServerCamera(ClientCameraView.Custom, true, ServerCameraSettings)`, as the forge's camera; `false, null` gives Hytale's back |
+| Clicks | `PlayerMouseButtonEvent`: `getMouseButton()` (type, state), `getTargetEntityRef()`, `getScreenPoint()` (a `Vector2fc`), `getClientUseTime()`, `setCancelled` |
+| Commands | `AbstractCommandCollection` with `addSubCommand`; `AbstractPlayerCommand(name, description)`, `requireNoPermission()`, `addUsageVariant(new AbstractPlayerCommand(description))` with `withRequiredArg(name, description, ArgTypes.STRING)` for positional words |
+| Later, on the world's thread | `World.execute(Runnable)`, `World.scheduleAfter(Runnable, long, TimeUnit)` (gone in 0.8's pre-releases: `Compat`) |
+| Ground | `WorldUtil.getPackedMaterialAndFluidAtPosition(chunkStore, x, y, z)`, `MathUtil.unpackLeft(...) == BlockMaterial.Solid.ordinal()` |
+
+The game's own names the data files use were checked against the 0.7.7 `Assets.zip` list: all 32 particle systems,
+43 sounds, 17 NPC roles, 7 item-animation sets and 6 damage causes are there, and every model clip named for the four
+fight creatures is in their models' sets.
+
+The HUD's markup keeps to what the fishing plugin learned from a refused join (ids of letters and digits only, ASCII
+files): `UiMarkupTest` checks that, the brackets, and that every id the Java sets is in the markup. The server never
+reads a .ui file, so only the client can say more.
+
+### On the PC (this session's VM home)
+
+The VM's home is new for each Claude session, so these are made again when needed: a JDK 25
+(`~/jdk/jdk-25.0.5.1+2`, Temurin from api.adoptium.net), `~/game/HytaleServer.jar` (a copy) and `~/game/Assets.zip`
+(a link to the install's), `~/val/ext` for the jar under test. A validation boot (`--bare ... --validate-assets
+--shutdown-after-validate`) ends by the timeout (exit 124) with no FAIL; a full boot on a copy of `Saves/RPGTEST`
+(`--auth-mode offline --bind localhost:5599 --boot-command stop`) logs `Fragment:RPG from path`, `Loaded pack:
+Fragment:RPG`, the plugin's own start line, `Enabled plugin Fragment:RPG`, then `Shut down plugin Fragment:RPG` and
+`Shutdown completed!` (exit 0). Each boot leaves `zipfstmp*.tmp` files in `~/game`.
+
 ## Not verified yet
 
-- No Hytale API name has been checked with `javap` for this plugin. The names in the design docs come from the
-  other repositories' notes. (The rules need none.)
+- What the client does with any of it: nothing of the world side has run with a player in the game yet.
 - Playing any clip above by name on a held creature or on a player. That is the in-game half of checks 1 and 6 in the
   Motion tab.
 - Which set each of the 16 creatures plays its attacks from, for the ones with no set under their own name.

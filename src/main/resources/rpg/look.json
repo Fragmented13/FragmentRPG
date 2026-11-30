@@ -1,0 +1,37 @@
+{
+ "about": "Hytale's own particle systems and sounds that stand in for ours until they are made (P3), by cue role and by element or keyword. Every name was read from the 0.7.7 Assets.zip. A role or element missing here plays nothing. 'scale' and 'seconds' cap how big and how long a system plays (0: as authored).",
+
+ "effects": {
+  "gather":      {"fire": "Fireball_Cast_Charge", "ice": "Ice_Staff_Charging", "arcane": "Sword_Charge", "plain": "Sword_Charge2", "earth": "Ability_GroundSlam_Spike", "wind": "Buff_Windstrikes", "light": "Aura_Heal"},
+  "travel":      {"fire": "Fire_Charge1", "ice": "IceBall", "arcane": "Flying_Orb", "wind": "Ability_Windstrikes", "light": "GreenOrbTrail", "earth": "Ability_GroundSlam_Line"},
+  "ground":      {"fire": "Fire_AoE_Spawn", "ice": "Ability_Ice_Explosion", "wind": "Ability_Windstrikes", "arcane": "Magic_Hit", "earth": "Ability_GroundSlam_Line2"},
+  "land":        {"fire": "Impact_Fire", "ice": "Impact_Ice", "arcane": "Magic_Hit", "plain": "Impact_Mace_Basic", "earth": "Impact_Battleaxe_Bash", "wind": "Ability_Windstrikes", "light": "Effect_Heal", "heal": "Effect_Heal"},
+  "crit":        "Impact_Critical",
+  "shield":      "Void_Shield",
+  "heal":        "Effect_Heal",
+  "stay-unit":   {"burn": "Effect_Fire", "chill": "Effect_Snow", "buffet": "Buff_Windstrikes", "stagger": "Hazard_Electric_Stun"},
+  "stay-ground": {"burn": "Fire_AoE", "chill": "Rings_Rings_Ice", "buffet": "Ability_Windstrikes", "stagger": "Ability_GroundSlam_Line"},
+  "down":        "Effect_Death",
+  "ring":        "Rings_Rings",
+  "target":      "Indicator_Arrow"
+ },
+ "seconds": {"gather": 0.6, "travel": 0.5, "ground": 1.0, "stay-unit": 1.4, "stay-ground": 1.6, "ring": 1.2, "target": 0.6, "shield": 0.8},
+
+ "sounds": {
+  "windup":   {"fire": "SFX_Staff_Flame_Consume_Charge_1", "ice": "SFX_Ice_Item_Swing", "plain": "SFX_Battleaxe_T1_Raise", "arcane": "SFX_Skeleton_Mage_Spellbook_Charge", "earth": "SFX_Bear_Voidtaken_Cone_Slam_Windup", "wind": "SFX_Ability_Wind_Strike_Imbue", "light": "SFX_Deployable_Totem_Heal_Spawn"},
+  "travel":   {"fire": "SFX_Staff_Flame_Fireball_Launch", "ice": "SFX_Ice_Item_Swing", "plain": "SFX_Goblin_Feastmaster_Whoosh_Quick", "arcane": "SFX_Goblin_Feastmaster_Whoosh_Quick", "wind": "SFX_Ability_Wind_Strike_Slash", "earth": "SFX_Goblin_Feastmaster_Slam_Whoosh"},
+  "hit":      {"fire": "SFX_Staff_Flame_Fireball_Impact", "ice": "SFX_Ice_Hit", "plain": "SFX_Mace_T1_Impact", "arcane": "SFX_Skeleton_Mage_Spellbook_Impact", "earth": "SFX_Battleaxe_T1_Impact", "wind": "SFX_Ability_Wind_Strike_Slash", "light": "SFX_Deployable_Totem_Heal_Spawn"},
+  "miss":     "SFX_Fireball_Miss",
+  "keyword":  {"burn": "SFX_Flame_Ignite", "chill": "SFX_Ice_Build", "buffet": "SFX_Ability_Wind_Strike_Slash", "stagger": "SFX_Mace_T2_Signature_Impact"},
+  "burn":     "SFX_Flame_Ignite",
+  "guard":    "SFX_Mace_T1_Block_Impact",
+  "sip":      "SFX_Health_Potion_High_Drink",
+  "turn":     "SFX_Discovery_Z1_Short",
+  "won":      "SFX_Discovery_Z2_Medium",
+  "lost":     "SFX_Skeleton_Despawn_1",
+  "announce": "SFX_Trork_Exertion",
+  "stagger":  "SFX_Mace_T2_Signature_Impact"
+ },
+
+ "causes": {"plain": "Physical", "fire": "Fire", "ice": "Ice", "arcane": "Elemental", "earth": "Earth", "wind": "Wind", "light": "Elemental", "burn": "Fire"}
+}

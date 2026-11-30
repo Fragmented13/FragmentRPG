@@ -1,0 +1,576 @@
+package dev.fragment.rpg.world;
+
+import com.hypixel.hytale.component.Holder;
+import com.hypixel.hytale.component.NonSerialized;
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.RemoveReason;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.math.vector.Rotation3f;
+import com.hypixel.hytale.protocol.packets.interface_.HudComponent;
+import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.entity.Frozen;
+import com.hypixel.hytale.server.core.entity.entities.Player;
+import com.hypixel.hytale.server.core.entity.entities.player.hud.HudManager;
+import com.hypixel.hytale.server.core.entity.nameplate.Nameplate;
+import com.hypixel.hytale.server.core.inventory.InventoryComponent;
+import com.hypixel.hytale.server.core.inventory.ItemStack;
+import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
+import com.hypixel.hytale.server.core.modules.entity.component.HeadRotation;
+import com.hypixel.hytale.server.core.modules.entity.component.ProjectilePassthrough;
+import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
+import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
+import com.hypixel.hytale.server.core.modules.entitystats.asset.DefaultEntityStatTypes;
+import com.hypixel.hytale.server.core.modules.entitystats.modifier.Modifier;
+import com.hypixel.hytale.server.core.modules.entitystats.modifier.StaticModifier;
+import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.hypixel.hytale.server.npc.NPCPlugin;
+import dev.fragment.rpg.rules.Fight;
+import dev.fragment.rpg.rules.FightLog;
+import dev.fragment.rpg.rules.Intent;
+import dev.fragment.rpg.rules.Order;
+import dev.fragment.rpg.rules.Rng;
+import dev.fragment.rpg.rules.Rules;
+import dev.fragment.rpg.rules.RulesData;
+import dev.fragment.rpg.rules.Skill;
+import dev.fragment.rpg.rules.Supplies;
+import dev.fragment.rpg.rules.Unit;
+import dev.fragment.rpg.stage.Actions;
+import dev.fragment.rpg.stage.Cue;
+import dev.fragment.rpg.stage.CueSchedule;
+import dev.fragment.rpg.stage.Segment;
+import dev.fragment.rpg.stage.StagePlayer;
+import it.unimi.dsi.fastutil.Pair;
+import org.joml.Vector3d;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * One fight in the world for one player (prompt P2, point 7): the rules decide, the stage player turns what they
+ * decided into timed cues, and this class plays the cues tick by tick on the world thread, then waits for the player's
+ * order. The player stands in the first party seat as the hero; everyone else is an NPC the fight spawns, holds still
+ * ({@link Frozen}), never saves and removes again. When it ends, or the player stops it, leaves or the server stops,
+ * everything is put back: the camera, the hotbar, Hytale's own HUD.
+ */
+final class Battle {
+    enum State { PLAYING, CHOOSING, ENDING, DONE }
+
+    /** A seat's health in the rules says nothing about the NPC's own: it is set this high so that the numbers shown never kill it. */
+    static final float NPC_HEALTH = 1_000_000f;
+    private static final String HEALTH_MOD = "FragmentRPG_Battle";
+    /** Hytale's own HUD parts hidden during a fight (and shown again after). */
+    private static final HudComponent[] HIDDEN = {HudComponent.Hotbar, HudComponent.Health, HudComponent.Mana, HudComponent.Stamina,
+            HudComponent.Reticle, HudComponent.Compass, HudComponent.StatusIcons, HudComponent.UtilitySlotSelector, HudComponent.AmmoIndicator,
+            HudComponent.Oxygen};
+
+    final RpgPlugin plugin;
+    final World world;
+    final PlayerRef player;
+    final UUID id;
+    final Rules k;
+    final RulesData data;
+    final Actions actions;
+    final Look look;
+    final Arena arena;
+    final long seed;
+    final List<BattleUnit> party = new ArrayList<>(), foes = new ArrayList<>();
+    private final Map<Unit, BattleUnit> byUnit = new IdentityHashMap<>();
+    final Supplies supplies;
+    final BattleCamera camera;
+    final StagePlayer.Options options = new StagePlayer.Options();
+    Fight fight;
+    StagePlayer stage;
+    BattleHud hud;
+    private Set<HudComponent> savedHud;
+    final List<Runner> runners = new ArrayList<>();
+    private CueSchedule schedule;
+    private long segmentStart;
+    State state = State.PLAYING;
+    private long endAt = -1;
+    private boolean hotbarTaken;
+    /** The hotbar slot last seen while the player chooses; -1 before the first look. */
+    int slot = -1;
+    /** The order of the round being played, as the rules set it when the round began, and the strip's place in it. */
+    List<Unit> roundOrder = List.of();
+    int stripAt = -1;
+    String note;
+    /** The banner's latest show, so an older one's timer does not hide a newer one; the skill bar's latest slide. */
+    long bannerUntil, barMove;
+    long startedAt;
+    int segments;
+
+    private Battle(RpgPlugin plugin, World world, PlayerRef player, Arena arena, Look look, long seed) {
+        this.plugin = plugin;
+        this.world = world;
+        this.player = player;
+        this.id = player.getUuid();
+        this.k = Rules.defaults();
+        this.data = RulesData.defaults();
+        this.actions = Actions.defaults();
+        this.look = look;
+        this.arena = arena;
+        this.seed = seed;
+        this.supplies = new Supplies(2);
+        this.camera = new BattleCamera(player);
+        this.options.speed = plugin.speed;
+        this.options.reduced = plugin.calm;
+    }
+
+    // ================================================================================= starting
+
+    /**
+     * Sets up the P2 fight in front of the player: a mage (the player) and a bear against a wolf, a skeleton archer and a
+     * trork warrior, all at level 3. Returns why it could not start, or null.
+     */
+    static String start(RpgPlugin plugin, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, long seed) {
+        if (Battles.get(player.getUuid()) != null) return "You are in a fight already (/rpg stop ends it).";
+        TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
+        if (tc == null) return "Could not find where you stand.";
+        Look look = plugin.look();
+        Vector3d feet = new Vector3d(tc.getPosition());
+        double yaw = tc.getRotation().yaw();
+        HeadRotation head = store.getComponent(ref, HeadRotation.getComponentType());
+        if (head != null) yaw = head.getRotation().yaw();
+        yaw = Math.round(yaw / (Math.PI / 4)) * (Math.PI / 4);          // square to the world's eight directions
+        Arena arena = Arena.around(feet, yaw, look, world);
+        if (arena.problem != null) return "This spot will not hold a fight: " + arena.problem + ". Try open, flat ground.";
+        Battle b = new Battle(plugin, world, player, arena, look, seed);
+        String why = b.setUp(store, ref);
+        if (why != null) {
+            b.tearDown(store);
+            return why;
+        }
+        Battles.put(b);
+        return null;
+    }
+
+    private String setUp(Store<EntityStore> store, Ref<EntityStore> ref) {
+        startedAt = System.currentTimeMillis();
+        Unit mage = Unit.hero(k, data.hero("Mage"), 3);
+        Unit bear = Unit.ally(k, data.ally("Bear"), 3);
+        List<Unit> heroes = List.of(mage, bear);
+        List<Unit> enemies = new ArrayList<>();
+        for (String name : new String[]{"Wolf", "Skeleton Archer", "Trork Warrior"}) {
+            enemies.add(Unit.enemy(k, data.enemy(name), 3, k.NORMAL, 1, 1));
+        }
+        for (int i = 0; i < heroes.size(); i++) {
+            Unit u = heroes.get(i);
+            boolean me = i == 0;
+            Look.UnitLook l = me ? look.player : look.unit(u.name);
+            if (l == null) return "clips.json has no look for " + u.name + ".";
+            BattleUnit bu = new BattleUnit(u, me, l, arena.partySeats.get(i), arena.partyYaw);
+            if (me) bu.ref = ref;
+            party.add(bu);
+            byUnit.put(u, bu);
+        }
+        for (int i = 0; i < enemies.size(); i++) {
+            Unit u = enemies.get(i);
+            Look.UnitLook l = look.unit(u.name);
+            if (l == null) return "clips.json has no look for " + u.name + ".";
+            BattleUnit bu = new BattleUnit(u, false, l, arena.enemySeats.get(i), arena.enemyYaw);
+            foes.add(bu);
+            byUnit.put(u, bu);
+        }
+        for (BattleUnit u : all()) {
+            if (u.player) continue;
+            if (!spawn(store, u)) return "Could not bring in " + u.unit.name + " (its role " + u.look.role() + " did not spawn).";
+        }
+        Player p = store.getComponent(ref, Player.getComponentType());
+        if (p == null) return "Could not find you as a player.";
+        hotbarTaken = Hotbars.take(store, ref, player);
+        if (!hotbarTaken) return "Could not keep your hotbar safe, so the fight did not start.";
+        HudManager hm = p.getHudManager();
+        savedHud = EnumSet.noneOf(HudComponent.class);
+        savedHud.addAll(hm.getVisibleHudComponents());
+        hm.hideHudComponents(player, HIDDEN);
+        hud = new BattleHud(player);
+        hm.addCustomHud(player, hud);
+        UICommandBuilder cmd = new UICommandBuilder();
+        for (int i = 0; i < BattleHud.PARTY_ROWS; i++) {
+            BattleUnit u = i < party.size() ? party.get(i) : null;
+            BattleHud.partyRow(cmd, i, u == null ? null : u.unit.name, u != null);
+            if (u != null) partyBars(cmd, i, u);
+        }
+        for (int i = 0; i < BattleHud.STRIP_CELLS; i++) BattleHud.stripCell(cmd, i, null, false, false);
+        BattleHud.barShown(cmd, false);
+        BattleHud.potions(cmd, supplies.potions);
+        BattleHud.turn(cmd, "The fight begins");
+        hud.send(cmd);
+        // the camera starts in front of the eyes and glides out to the battle
+        camera.launch(new Vector3d(arena.partySeats.get(0)).add(0, 1.6, 0), arena.partyYaw);
+        Compat.after(world, () -> {
+            if (state != State.DONE) CameraCue.overview(this, look.camera().get("glide").getAsFloat());
+        }, 120);
+        List<Unit> rulesParty = new ArrayList<>(), rulesFoes = new ArrayList<>();
+        for (BattleUnit u : party) rulesParty.add(u.unit);
+        for (BattleUnit u : foes) rulesFoes.add(u.unit);
+        stage = new StagePlayer(k, actions, options);
+        fight = new Fight(k, rulesParty, rulesFoes, new Rng(seed), supplies, new Tee());
+        stage.watch(fight.party, fight.foes);
+        plugin.info("fight %s for %s: seed %d", Long.toHexString(startedAt), player.getUsername(), seed);
+        fight.advance();
+        play(stage.take(), System.currentTimeMillis() + 500);
+        return null;
+    }
+
+    /** The fight's listener: the stage player, and the round's order kept for the turn strip. */
+    private final class Tee implements FightLog {
+        @Override
+        public void round(int number) {
+            stage.round(number);
+            orders.put(number, fight.order());
+        }
+
+        @Override
+        public void shows(Unit enemy, Intent intent) {
+            stage.shows(enemy, intent);
+        }
+
+        @Override
+        public void turn(Unit unit, boolean first) {
+            stage.turn(unit, first);
+        }
+
+        @Override
+        public void burn(Unit unit, int damage) {
+            stage.burn(unit, damage);
+        }
+
+        @Override
+        public void staggered(Unit unit) {
+            stage.staggered(unit);
+        }
+
+        @Override
+        public void potion(Unit member) {
+            stage.potion(member);
+        }
+
+        @Override
+        public void guard(Unit member) {
+            stage.guard(member);
+        }
+
+        @Override
+        public void action(Unit actor, Skill skill, Unit target) {
+            stage.action(actor, skill, target);
+        }
+
+        @Override
+        public void miss(Unit attacker, Skill skill, Unit target) {
+            stage.miss(attacker, skill, target);
+        }
+
+        @Override
+        public void hit(Unit attacker, Skill skill, Unit target, int damage, double soaked, boolean crit) {
+            stage.hit(attacker, skill, target, damage, soaked, crit);
+        }
+
+        @Override
+        public void keyword(Unit target, Skill.Keyword keyword, boolean applied) {
+            stage.keyword(target, keyword, applied);
+        }
+
+        @Override
+        public void fell(Unit unit) {
+            stage.fell(unit);
+        }
+
+        @Override
+        public void stoodUp(Unit member) {
+            stage.stoodUp(member);
+        }
+
+        @Override
+        public void heal(Unit member, Skill skill, int amount) {
+            stage.heal(member, skill, amount);
+        }
+
+        @Override
+        public void shield(Unit member, Skill skill, Unit target) {
+            stage.shield(member, skill, target);
+        }
+
+        @Override
+        public void used(Unit unit, Skill skill) {
+            stage.used(unit, skill);
+        }
+
+        @Override
+        public void enemyHeal(Unit enemy, Skill skill, Unit target) {
+            stage.enemyHeal(enemy, skill, target);
+        }
+
+        @Override
+        public void ended(boolean win) {
+            stage.ended(win);
+        }
+    }
+
+    /** Each round's order as the rules set it when it began; the strip takes it when that round's cue plays. */
+    final Map<Integer, List<Unit>> orders = new java.util.HashMap<>();
+
+    /** Spawns a unit's NPC at its seat and holds it: no AI, no saving, and health the shown numbers cannot use up. */
+    private boolean spawn(Store<EntityStore> store, BattleUnit u) {
+        Pair<Ref<EntityStore>, ?> res;
+        try {
+            res = NPCPlugin.get().spawnNPC(store, u.look.role(), null, new Vector3d(u.seat), new Rotation3f(0f, u.yaw, 0f));
+        } catch (RuntimeException e) {
+            Quiet.once("spawning " + u.look.role(), e);
+            return false;
+        }
+        if (res == null || res.first() == null) return false;
+        Ref<EntityStore> ref = res.first();
+        u.ref = ref;
+        hold(store, ref);
+        face(store, u);
+        Nameplate plate = store.ensureAndGetComponent(ref, Nameplate.getComponentType());
+        plate.setText(u.plate());
+        return true;
+    }
+
+    /**
+     * Holds an NPC for the fight: Frozen (no AI and no motion of its own: the fight moves it), shots fly through it, it is
+     * never written to the world save, and its health is too high for a shown number to use up. Not Intangible: Hytale's
+     * cursor never lands on intangible entities (the lane engine's note), and the player clicks units to aim.
+     */
+    static void hold(Store<EntityStore> store, Ref<EntityStore> ref) {
+        store.putComponent(ref, Frozen.getComponentType(), Frozen.get());
+        store.putComponent(ref, ProjectilePassthrough.getComponentType(), ProjectilePassthrough.INSTANCE);
+        store.putComponent(ref, EntityStore.REGISTRY.getNonSerializedComponentType(), NonSerialized.get());
+        EntityStatMap stats = store.getComponent(ref, EntityStatMap.getComponentType());
+        if (stats == null) return;
+        int idx = DefaultEntityStatTypes.getHealth();
+        if (stats.get(idx) == null) return;
+        stats.removeModifier(idx, HEALTH_MOD);
+        float base = stats.get(idx).getMax();
+        stats.putModifier(idx, HEALTH_MOD, new StaticModifier(Modifier.ModifierTarget.MAX, StaticModifier.CalculationType.ADDITIVE, NPC_HEALTH - base));
+        stats.maximizeStatValue(idx);
+    }
+
+    static void face(Store<EntityStore> store, BattleUnit u) {
+        if (!u.live() || u.player) return;
+        Rotation3f r = new Rotation3f(0f, u.yaw, 0f);
+        TransformComponent tc = store.getComponent(u.ref, TransformComponent.getComponentType());
+        if (tc != null) tc.setRotation(r);
+        HeadRotation head = store.getComponent(u.ref, HeadRotation.getComponentType());
+        if (head != null) head.setRotation(r);
+    }
+
+    // ================================================================================= playing
+
+    List<BattleUnit> all() {
+        List<BattleUnit> out = new ArrayList<>(party);
+        out.addAll(foes);
+        return out;
+    }
+
+    BattleUnit of(Unit u) {
+        return u == null ? null : byUnit.get(u);
+    }
+
+    BattleUnit at(Ref<EntityStore> ref) {
+        if (ref == null) return null;
+        for (BattleUnit u : all()) if (ref.equals(u.ref)) return u;
+        return null;
+    }
+
+    int partyIndex(BattleUnit u) {
+        return party.indexOf(u);
+    }
+
+    Store<EntityStore> store() {
+        return world.getEntityStore().getStore();
+    }
+
+    /** Starts playing a segment at the given time (now, or a little later for the opening). */
+    void play(Segment seg, long at) {
+        schedule = new CueSchedule(seg);
+        segmentStart = at;
+        segments++;
+        state = State.PLAYING;
+    }
+
+    /** Every tick, on the world thread. */
+    void tick() {
+        if (state == State.DONE) return;
+        Store<EntityStore> store = store();
+        Ref<EntityStore> me = player.getReference();
+        if (me == null || !me.isValid()) {
+            stop(store, null);
+            return;
+        }
+        long now = System.currentTimeMillis();
+        camera.tick(now);
+        for (int i = runners.size() - 1; i >= 0; i--) {
+            boolean more;
+            try {
+                more = runners.get(i).run(now);
+            } catch (RuntimeException e) {
+                Quiet.once("a running cue", e);
+                more = false;
+            }
+            if (!more) runners.remove(i);
+        }
+        for (BattleUnit u : foes) removeIfDue(store, u, now);
+        for (BattleUnit u : party) removeIfDue(store, u, now);
+        switch (state) {
+            case PLAYING -> {
+                if (now < segmentStart) return;
+                for (Cue c : schedule.due(now - segmentStart)) {
+                    try {
+                        CuePlayer.play(this, c, now);
+                    } catch (RuntimeException e) {
+                        Quiet.once("cue " + c.kind + " " + c.what, e);
+                    }
+                }
+                if (schedule.done(now - segmentStart)) afterSegment(now);
+            }
+            case CHOOSING -> Input.poll(this, store);
+            case ENDING -> {
+                if (now >= endAt) stop(store, null);
+            }
+            default -> { }
+        }
+    }
+
+    private void removeIfDue(Store<EntityStore> store, BattleUnit u, long now) {
+        if (u.removeAt < 0 || now < u.removeAt) return;
+        u.removeAt = -1;
+        if (u.player || !u.live()) return;
+        EffectCue.particle(this, look.effect("down", null), new Vector3d(u.pos).add(0, 0.8, 0), 0f);
+        store.removeEntity(u.ref, RemoveReason.REMOVE);
+        u.ref = null;
+    }
+
+    private void afterSegment(long now) {
+        Unit w = fight.waiting();
+        if (w != null) {
+            state = State.CHOOSING;
+            slot = -1;
+            Input.poll(this, store());
+            return;
+        }
+        if (fight.over()) {
+            state = State.ENDING;
+            endAt = now + 2600;
+            boolean won = fight.result.win;
+            player.sendMessage(Message.raw(won ? "The fight is won." : "The fight is lost.").color(won ? "#9fe39a" : "#ff8a7a"));
+            plugin.info("fight %s for %s: %s in %d rounds, %d segments, %d s", Long.toHexString(startedAt), player.getUsername(),
+                    won ? "won" : "lost", fight.result.rounds, segments, (now - startedAt) / 1000);
+            return;
+        }
+        // not waiting and not over can only mean the rules have more to tell: play on
+        fight.advance();
+        play(stage.take(), now);
+    }
+
+    /** The waiting member's order, from the player's input. Null if it was carried out, or the reason it was not. */
+    String order(Order o) {
+        if (state != State.CHOOSING) return "Wait for your turn.";
+        String problem = fight.problem(o);
+        if (problem != null) return problem;
+        fight.act(o);
+        fight.advance();
+        play(stage.take(), System.currentTimeMillis());
+        return null;
+    }
+
+    /** A quick potion for the waiting member: it plays, and then the member still chooses its action. */
+    String sip() {
+        if (state != State.CHOOSING) return "Wait for your turn.";
+        if (!fight.sip()) return supplies.potions <= 0 ? "No potions left." : "One potion a turn.";
+        play(stage.take(), System.currentTimeMillis());
+        return null;
+    }
+
+    // ================================================================================= ending
+
+    /** Ends the fight now and puts everything back. reason: told to the player, or null. */
+    void stop(Store<EntityStore> store, String reason) {
+        if (state == State.DONE) return;
+        state = State.DONE;
+        tearDown(store);
+        Battles.remove(this);
+        if (reason != null) player.sendMessage(Message.raw(reason).color("#ffcf7a"));
+    }
+
+    private void tearDown(Store<EntityStore> store) {
+        state = State.DONE;
+        runners.clear();
+        for (BattleUnit u : all()) {
+            if (u.player || !u.live()) continue;
+            try {
+                store.removeEntity(u.ref, RemoveReason.REMOVE);
+            } catch (RuntimeException e) {
+                Quiet.once("removing a unit", e);
+            }
+            u.ref = null;
+        }
+        Ref<EntityStore> me = player.getReference();
+        if (me == null || !me.isValid()) return;
+        try {
+            camera.reset();
+        } catch (RuntimeException e) {
+            Quiet.once("resetting the camera", e);
+        }
+        Player p = store.getComponent(me, Player.getComponentType());
+        if (p != null) {
+            HudManager hm = p.getHudManager();
+            try {
+                if (hud != null) hm.removeCustomHud(player, BattleHud.KEY);
+                if (savedHud != null) hm.setVisibleHudComponents(player, savedHud);
+            } catch (RuntimeException e) {
+                Quiet.once("putting Hytale's HUD back", e);
+            }
+        }
+        if (hotbarTaken) {
+            Hotbars.giveBack(store, me, id);
+            hotbarTaken = false;
+        }
+    }
+
+    /**
+     * The player's entity is leaving the world mid-fight (quitting, a crash on their side, another world): their own
+     * hotbar goes back onto the entity before Hytale saves it, and the fight's NPCs go a moment later.
+     */
+    void leftWorld(Holder<EntityStore> holder) {
+        if (state == State.DONE) return;
+        state = State.DONE;
+        Battles.remove(this);
+        InventoryComponent.Hotbar hb = holder.getComponent(InventoryComponent.Hotbar.getComponentType());
+        ItemStack[] saved = Hotbars.load(id);
+        if (hb != null && saved != null) {
+            ItemContainer inv = hb.getInventory();
+            inv.clear();
+            for (short i = 0; i < saved.length && i < inv.getCapacity(); i++) {
+                if (saved[i] != null && !saved[i].isEmpty()) inv.setItemStackForSlot(i, saved[i]);
+            }
+            Hotbars.delete(id);
+        }
+        world.execute(() -> {
+            Store<EntityStore> store = store();
+            for (BattleUnit u : all()) {
+                if (!u.player && u.live()) store.removeEntity(u.ref, RemoveReason.REMOVE);
+                u.ref = null;
+            }
+        });
+    }
+
+    void partyBars(UICommandBuilder cmd, int i, BattleUnit u) {
+        Unit r = u.unit;
+        BattleHud.partyText(cmd, i, u.shownHp + "/" + r.maxHp);
+        BattleHud.fill(cmd, i, "HpLoss", u.shownHp, r.maxHp, 10);
+        BattleHud.fill(cmd, i, "Hp", u.shownHp, r.maxHp, 10);
+        BattleHud.fill(cmd, i, "Mp", r.mana, r.maxMana, 6);
+        BattleHud.fill(cmd, i, "Sig", Math.max(0, r.sigc), 100, 5);
+    }
+}

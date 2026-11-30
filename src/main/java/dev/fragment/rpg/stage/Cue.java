@@ -13,7 +13,8 @@ import dev.fragment.rpg.rules.Unit;
  * <li>CLIP: windup, attack, cast, release, hurt, hurt-burn, guard, drink, dazed, down, up.
  * <li>MOVE: dash (to {@link #other}), home, knockback, sidestep.
  * <li>EFFECT: gather, travel, land, shield, stay-unit and stay-ground (the keyword in {@link #text}).
- * <li>TINT: the element, on a hit. SOUND: the beat it belongs to (pitch step in {@link #to}).
+ * <li>TINT: the element, on a hit. SOUND: the beat it belongs to (pitch step in {@link #to}; the action's element,
+ * or the keyword for a keyword's sound, in {@link #text}).
  * <li>NUMBER: damage, crit, burn, heal, miss, steady (the amount in {@link #to}).
  * <li>HOLD: hit. Everyone involved freezes for {@link #lasts}; the clips have the same hold drawn in.
  * <li>MARK: ring (under the unit whose turn it is), target, clear.

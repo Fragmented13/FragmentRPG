@@ -1,0 +1,29 @@
+package dev.fragment.rpg.world;
+
+import java.util.Collection;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/** The fights running now, one a player. */
+final class Battles {
+    private Battles() { }
+
+    private static final Map<UUID, Battle> ACTIVE = new ConcurrentHashMap<>();
+
+    static Battle get(UUID player) {
+        return player == null ? null : ACTIVE.get(player);
+    }
+
+    static void put(Battle b) {
+        ACTIVE.put(b.id, b);
+    }
+
+    static void remove(Battle b) {
+        ACTIVE.remove(b.id, b);
+    }
+
+    static Collection<Battle> all() {
+        return ACTIVE.values();
+    }
+}

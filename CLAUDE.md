@@ -1,10 +1,11 @@
 # FragmentRPG: notes for Claude
 
 A turn-based dungeon RPG played inside Hytale with Hytale's own creatures: a server plugin (Java 25, Maven) that will
-carry its own asset pack. The owner is Angel ("Aos" in game). Two plain-Java parts are built (Nov 29), neither with
-any Hytale in it: the turn rules (`dev.fragment.rpg.rules`, equal to the model on every saved log and table) and the
-stage player (`dev.fragment.rpg.stage`, which turns a fight into timed cues by the Motion tab's timings). Nothing of
-the world side exists yet and nothing has run in the game; the next code step is P2 (`docs/prompts.md`).
+carry its own asset pack. The owner is Angel ("Aos" in game). Built (Nov 29): the turn rules (`dev.fragment.rpg.rules`,
+equal to the model on every saved log and table), the stage player (`dev.fragment.rpg.stage`, a fight as timed cues by
+the Motion tab's timings), both with no Hytale in them, and P2's world side (`dev.fragment.rpg.world`: `/rpg fight`,
+`/rpg check 1-8`). The plugin boots cleanly on the real 0.7.7 server; nothing of it has yet run with a player in the
+game. Next: Angel runs the eight checks and a fight (P2's play session), then P3.
 
 - Design doc (three tabs): https://claude.ai/artifact/HT4z6yHfVeFph3org1xaAr
 - Mockups canvas: https://claude.ai/artifact/LTePTHeQssoDujg7nDznRP
@@ -20,6 +21,7 @@ the world side exists yet and nothing has run in the game; the next code step is
 | How a turn looks and moves: the bar for a skill, timings, camera, clips, effects, interface, the eight in-game checks | `docs/design/motion-vfx-gui.md` |
 | The rules in Java: what each class is for, how the world side drives a fight, what keeps the port exact | `docs/tech-notes.md`, "The rules in Java"; then the package's own comments |
 | The stage player: cues, segments, the timings file, which timings are the tab's and which are proposals | `docs/tech-notes.md`, "The stage player"; `src/main/resources/rpg/actions.json` |
+| The world side: every Hytale name it uses (verified), the data files (`stage.json`, `clips.json`, `look.json`), the HUD markup, the boots on the PC | `docs/tech-notes.md`, "The world side, as built for P2"; `tools/hud_ui.py` |
 | The next code steps | `docs/prompts.md` |
 | Engine facts read from the game's files or the server jar | `docs/tech-notes.md` |
 
@@ -52,10 +54,11 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
 ## Build and check
 - JDK 25 and Maven. In the cloud workspace: `export JAVA_HOME=/opt/jdk25dl/jdk-25.0.5+8 PATH=$JAVA_HOME/bin:/opt/maven/bin:$PATH`
   (if the JDK is gone, Temurin 25 unpacks there; the system Java is 21 and cannot build this).
-- `mvn -q test`: 123 tests in about 19 s. They hold the Java rules to the model: 50 fight logs line for line
+- `mvn -q test`: 128 tests in about 20 s. They hold the Java rules to the model: 50 fight logs line for line
   (`rules/traces`), six tables character for character (`rules/results`), 1,200 runs one by one, and the formulas
   against the rules tab. A failure there means the port and the model disagree; do not "fix" the fixture. They also
-  hold every action's cue list to the Motion tab (`StagePlayerTest`, `BarTest`).
+  hold every action's cue list to the Motion tab (`StagePlayerTest`, `BarTest`), the scheduler (`CueScheduleTest`) and
+  the HUD markup to the client's rules (`UiMarkupTest`).
 - The simulator has the model's commands and prints the model's output:
   `mvn -q test-compile exec:java -Dexec.args="runs 1000"` (also `met`, `fights`, `tiers`, `tune`, `trace N`; party
   names and `KEY=value` or `BOSS.dmg=1.6` as in the model). 6,000 runs take about 3 s; the model needs 75 s.
@@ -64,8 +67,14 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
 - The model's fixtures need Python 3.12 or later: its `sum()` carries the rounding error along, and the Java rules add
   up the same way (`Stats.sum`). With a plain sum a choice between two options equal to the last digit can go the
   other way: rare (one cell of the tier table changes), but every run after it in that stream then differs.
-- `mvn -q -DskipTests package` builds `target/FragmentRPG-<version>.jar`. It is not a Hytale plugin yet (no manifest,
-  no world classes): do not stage or install it.
+- `mvn -q -DskipTests package` builds the plugin, `target/FragmentRPG-<version>.jar`, against the server artifact from
+  maven.hytale.com (the same bytes as the installed `HytaleServer.jar`). Bump the version in `pom.xml`,
+  `src/main/resources/manifest.json` and `RpgPlugin.VERSION` together.
+- The HUD markup is generated: edit `tools/hud_ui.py`, run it, and let `UiMarkupTest` check it. A .ui file the client
+  cannot parse can refuse a join, and the server never reads them.
+- Before staging a build: a validation boot and a full boot on a copy of a world in the PC's VM
+  (`docs/tech-notes.md` has both). Stage under a new name each time in `UserData/FragmentDev/`; install (into
+  `UserData/Mods/`, with the game closed) only when Angel says so.
 
 ## Angel's PC, when it is linked
 - Hytale is at `C:\Users\angel\AppData\Roaming\Hytale`, which `device_bash` sees as `~/mnt/Hytale`.
@@ -85,4 +94,5 @@ board from its template, and `design/mockups/preview/` plays a board outside the
 
 ## The working split so far
 As on the fishing project: Fable designs and polishes, Opus implements. Prompts for Opus are in `docs/prompts.md`.
-P1 was written by Fable on Nov 29, at Angel's word, because it needed no game.
+P1 and the stage player were written by Fable on Nov 29, at Angel's word, because they needed no game; P2's world side
+by Opus the same evening.

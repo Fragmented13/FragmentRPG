@@ -137,3 +137,54 @@ screen, a keyword without its ground effect): each fails at least two tests.
 - For Angel, unchanged: the Presentation row (milestone 1b), Repeat on the right mouse button, the run's size, and
   what gear and picks allies get.
 - In co-op one fight plays once for everyone, so its speed is one setting. Whose is not decided.
+
+## 2026-11-29, evening: P2's world side, built and booted on the real server (Opus 5.5)
+
+Angel: "alright lets continue", with the PC linked again. The working split gives the code to Opus, so P2 went ahead.
+
+**What was built** (`dev.fragment.rpg.world`, 28 classes, about 3,100 lines; the rules and the stage player unchanged
+in what they decide)
+- The plugin: `RpgPlugin` (manifest `Fragment:RPG` 0.1.0, an asset pack), a 33 ms ticker that runs every fight and
+  check on its world's thread, `/rpg fight [seed]`, `stop`, `check 1-8`, `speed 1|1.5|2`, `calm on|off`, `quiet`.
+- A fight in the world (`Battle`): laid out from where the player stands and faces (`Arena`, seats and camera spots in
+  `rpg/stage.json`); refused, with the reason, on ground too uneven or crowded. The player is the mage in the first
+  seat; the bear and the three enemies are NPCs spawned for the fight, held still, never saved and removed after. The
+  hotbar is emptied for the fight and kept on disk (`Hotbars`), Hytale's own HUD is hidden, and both come back at the
+  end, on /rpg stop, when the player leaves (`PlayerGuard`), when the server stops, and at the next login after a
+  crash.
+- The cues played (`CuePlayer` and one small class a kind): the camera's shots (`BattleCamera`, the forge's camera
+  aimed from a point at a point; a jolt is two updates a tick apart), clips by role (`rpg/clips.json`: a model's sets,
+  or an item-animation set's clips for attacks), moves done a little every tick, Hytale's own particle systems and
+  sounds by role and element (`rpg/look.json`), tints through our own entity effects (eight, one an element), damage
+  numbers as real damage on NPCs whose health is set far too high to matter, nameplates as plates, and the panels.
+- The panels (`BattleHud`): flat boxes from markup that `tools/hud_ui.py` writes: the turn strip, the corner panel, a
+  banner, the party panel (health with a draining lost part, mana, Signature) and the skill bar with its card. Bars
+  fill and the bar slides in five steps.
+- Input (`Input`): keys 1-6 the member's skills, 7 Guard, 8 the Signature, 9 a potion; a left-click on a unit aims and
+  confirms; a right-click repeats the last order. The player commands the bear too.
+- The eight checks (`Checks`), each logging lines starting `[FragmentRPG check N]`, as P2 lists them. Check 4 also
+  places HUD boxes where the camera should show the seats and logs each click's screen point, to fit the scale.
+- Two things in the plain parts: sound cues now carry the action's element (or the keyword), so the world picks a
+  fitting sound; and `CueSchedule`, the scheduler's plain core, which hands over a segment's due cues once a tick.
+
+**The checks run here**
+- 128 tests. New: `CueScheduleTest` (every cue of whole fights fires once, in order, on the first tick at or after its
+  time, at 33 and 50 ms ticks and with a clock that stutters) and `UiMarkupTest` (the markup's rules, and every id the
+  Java sets is in it). `StagePlayerTest`'s sound lines gained their element.
+- Every game name in the data files is in the 0.7.7 `Assets.zip` list (32 particle systems, 43 sounds, 17 roles, 7
+  item-animation sets, 6 damage causes, the four creatures' clips).
+- On the PC: a validation boot with the jar (exit 124 by the timeout, no FAIL) and a full boot on a copy of the
+  RPGTEST world: the plugin is found, its pack loaded, it sets up, is enabled and shuts down cleanly (exit 0), with no
+  warning of ours. The copy's universe was removed after.
+- The jar is staged as `UserData/FragmentDev/FragmentRPG-0.1.0-a.jar` (sha256 `7e093689...8b3c37`). Not installed:
+  that waits for Angel's word.
+
+**Open**
+- Everything a player sees: nothing of this has run with the game open. The eight checks are what to run first; their
+  log lines go into the Motion tab's table.
+- Proposals to try in the game: the seats and the camera spots (`stage.json`), the stand-in effects and sounds
+  (`look.json`), which clip plays each role (`clips.json`; the skeleton archer has no attack clip of its own yet), the
+  glide speed, and holding the player still during a fight.
+- The client parses the HUD's markup; the server cannot. If joining or starting a fight fails, the markup is the first
+  suspect (`UiMarkupTest` holds every rule known so far).
+- The hero's numbers show on the party panel, not over the character: the player never takes real damage.

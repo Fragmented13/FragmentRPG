@@ -1,0 +1,145 @@
+package dev.fragment.rpg.world;
+
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.protocol.MouseButtonEvent;
+import com.hypixel.hytale.protocol.MouseButtonState;
+import com.hypixel.hytale.protocol.MouseButtonType;
+import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
+import com.hypixel.hytale.server.core.event.events.player.PlayerMouseButtonEvent;
+import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
+import com.hypixel.hytale.server.core.plugin.JavaPlugin;
+import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * FragmentRPG, milestone 1 (prompt P2): one fight in the world, played by the rules (dev.fragment.rpg.rules) and
+ * staged by the stage player (dev.fragment.rpg.stage), and the Motion tab's eight engine checks. /rpg fight, /rpg check.
+ */
+public final class RpgPlugin extends JavaPlugin {
+    public static final String VERSION = "0.1.0";
+    /** About 30 a second, the server's own tick rate. */
+    static final long TICK_MS = 33;
+
+    private static volatile RpgPlugin instance;
+    private ScheduledExecutorService ticker;
+    private Look look;
+    /** The speed and reduced motion the next fight starts with (/rpg speed, /rpg calm). */
+    volatile double speed = 1;
+    volatile boolean calm;
+
+    public RpgPlugin(JavaPluginInit init) {
+        super(init);
+        instance = this;
+    }
+
+    static RpgPlugin get() {
+        return instance;
+    }
+
+    Look look() {
+        return look;
+    }
+
+    void info(String fmt, Object... args) {
+        getLogger().atInfo().log("%s", String.format(fmt, args));
+    }
+
+    @Override
+    protected void setup() {
+        Quiet.init(s -> getLogger().atWarning().log("FragmentRPG: %s", s));
+        Compat.init(this);
+        Hotbars.dir = getDataDirectory();
+        look = Look.load();
+        getCommandRegistry().registerCommand(new RpgCommand(this));
+        getEventRegistry().register(PlayerMouseButtonEvent.class, this::onMouseButton);
+        getEventRegistry().registerGlobal(PlayerDisconnectEvent.class, this::onDisconnect);
+        getEventRegistry().registerGlobal(PlayerReadyEvent.class, this::onPlayerReady);
+        // a player who leaves mid-fight is saved with their own hotbar
+        getEntityStoreRegistry().registerSystem(new PlayerGuard());
+        getLogger().atInfo().log("FragmentRPG %s: /rpg fight starts a fight, /rpg check 1 to 8 try the engine", VERSION);
+    }
+
+    @Override
+    protected void start() {
+        ticker = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "FragmentRPG");
+            t.setDaemon(true);
+            return t;
+        });
+        ticker.scheduleAtFixedRate(this::tickAll, TICK_MS, TICK_MS, TimeUnit.MILLISECONDS);
+    }
+
+    @Override
+    protected void shutdown() {
+        if (ticker != null) ticker.shutdownNow();
+        for (Battle b : Battles.all()) {
+            if (b.world.isAlive()) b.world.execute(() -> b.stop(b.store(), "The server is stopping: the fight ends."));
+        }
+    }
+
+    private void tickAll() {
+        for (Battle b : Battles.all()) {
+            try {
+                if (b.world.isAlive()) b.world.execute(b::tick);
+            } catch (RuntimeException e) {
+                Quiet.once("a fight's tick", e);
+            }
+        }
+        try {
+            Checks.tickAll();
+        } catch (RuntimeException e) {
+            Quiet.once("a check's tick", e);
+        }
+    }
+
+    /** Clicks while a fight waits for an order (or a check listens): the fight owns the mouse, so nobody punches a bear. */
+    private void onMouseButton(PlayerMouseButtonEvent event) {
+        MouseButtonEvent mb = event.getMouseButton();
+        PlayerRef pref = event.getPlayerRefComponent();
+        if (mb == null || pref == null) return;
+        boolean left = mb.mouseButtonType == MouseButtonType.Left;
+        if (!left && mb.mouseButtonType != MouseButtonType.Right) return;
+        boolean pressed = mb.state == MouseButtonState.Pressed;
+        Ref<EntityStore> target = event.getTargetEntityRef();
+        if (pressed && Checks.click(pref.getUuid(), left, target, event.getScreenPoint(), event.getClientUseTime())) {
+            event.setCancelled(true);
+            return;
+        }
+        Battle b = Battles.get(pref.getUuid());
+        if (b == null) return;
+        event.setCancelled(true);
+        if (!pressed) return;
+        b.world.execute(() -> Input.click(b, left, target, b.store()));
+    }
+
+    private void onDisconnect(PlayerDisconnectEvent event) {
+        PlayerRef pref = event.getPlayerRef();
+        if (pref == null) return;
+        Checks.stop(pref.getUuid());
+        Battle b = Battles.get(pref.getUuid());
+        if (b != null && b.world.isAlive()) b.world.execute(() -> b.stop(b.store(), null));
+    }
+
+    /** A hotbar still on disk at login means a fight never ended (a crash): it goes back. */
+    private void onPlayerReady(PlayerReadyEvent event) {
+        Ref<EntityStore> ref = event.getPlayerRef();
+        if (ref == null || !ref.isValid()) return;
+        World world = ref.getStore().getExternalData().getWorld();
+        world.execute(() -> {
+            if (!ref.isValid()) return;
+            PlayerRef pref = ref.getStore().getComponent(ref, PlayerRef.getComponentType());
+            if (pref == null || Battles.get(pref.getUuid()) != null) return;
+            if (Hotbars.giveBack(ref.getStore(), ref, pref.getUuid())) {
+                pref.sendMessage(Message.raw("FragmentRPG: your hotbar from a fight that never ended is back.").color("#ffcf7a"));
+                info("gave %s back the hotbar from a fight that never ended", pref.getUsername());
+            }
+        });
+    }
+}

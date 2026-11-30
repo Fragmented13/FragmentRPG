@@ -40,10 +40,13 @@ until the design doc says otherwise. Same order of floating-point operations as 
 round with floor(x + 0.5).
 ```
 
-## P2
+## P2 (built; its play session is next)
 
-Changed on Nov 29, later: the plain half of point 4 and its tests are built (`dev.fragment.rpg.stage`, build log), so
-the world side moved to `dev.fragment.rpg.world` and point 4 is now the mapping from cues to the engine.
+Built on Nov 29 by Opus, points 1 to 8 (build log, "P2's world side"), and booted cleanly on the real server. What is
+left is the end of the prompt: Angel's play session, the eight checks' lines into the Motion tab, and fixing what the
+game shows. Changed on Nov 29 before that: the plain half of point 4 and its tests were built first
+(`dev.fragment.rpg.stage`), so the world side moved to `dev.fragment.rpg.world` and point 4 became the mapping from
+cues to the engine. The prompt as given:
 
 ```
 P2: one fight in the world, and the eight checks (milestone 1)

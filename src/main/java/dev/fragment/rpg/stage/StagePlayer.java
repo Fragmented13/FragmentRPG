@@ -515,7 +515,7 @@ public final class StagePlayer implements FightLog {
         effect(stay, "stay-unit", tgt, null, 0, p, h.kw.word);
         effect(stay, "stay-ground", tgt, null, 0, p, h.kw.word);
         put(stay, Cue.Kind.PLATE, had ? "keyword-again" : "keyword-on", tgt, null, 0, NONE, NONE, h.kw.word);     // applied again, it never stacks
-        sound(stay, "keyword", 0, p);
+        sound(stay, "keyword", 0, p, h.kw.word);
         switch (h.kw) {
             case BURN -> sh.burn = true;
             case CHILL -> sh.chill = true;
@@ -639,12 +639,19 @@ public final class StagePlayer implements FightLog {
         cues.add(new Cue(at, Cue.Kind.EFFECT, role, unit, other, lasts, NONE, NONE, keyword != null ? keyword : p.element, p.effect(role)));
     }
 
-    /** A sound for a beat of the action. The step raises the pitch on a run of hits. */
+    /**
+     * A sound for a beat of the action, with the action's element in its text so the world side can pick the sound
+     * that fits (a fire hit, a plain blow). The step raises the pitch on a run of hits.
+     */
     private void sound(int at, String role, int step, Actions.Plan p) {
+        sound(at, role, step, p, p == null ? null : p.element);
+    }
+
+    private void sound(int at, String role, int step, Actions.Plan p, String text) {
         for (int i = cues.size() - 1; i >= 0 && i >= cues.size() - 40; i--) {      // one of a kind at one moment
             Cue c = cues.get(i);
             if (c.kind == Cue.Kind.SOUND && c.at == at && c.what.equals(role)) return;
         }
-        cues.add(new Cue(at, Cue.Kind.SOUND, role, null, null, 0, NONE, step > 0 ? step : NONE, null, p == null ? null : p.sound(role)));
+        cues.add(new Cue(at, Cue.Kind.SOUND, role, null, null, 0, NONE, step > 0 ? step : NONE, text, p == null ? null : p.sound(role)));
     }
 }

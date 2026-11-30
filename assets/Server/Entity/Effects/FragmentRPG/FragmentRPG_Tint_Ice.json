@@ -1,0 +1,9 @@
+{
+  "ApplicationEffects": {
+    "EntityTopTint": "#9fe6ff",
+    "EntityBottomTint": "#4cc8ff"
+  },
+  "Duration": 0.2,
+  "RemovalBehavior": "Duration",
+  "OverlapBehavior": "Overwrite"
+}
