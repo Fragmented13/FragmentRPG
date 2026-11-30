@@ -61,7 +61,8 @@ LOOKS = {"forged": FORGED, "hewn": HEWN, "carved": CARVED, "native": NATIVE}
 DARK = ("forged", "hewn", "native")
 
 
-KINDS = {}                              # unit key -> glyph name: a unit shown by a mark of its kind instead of a head
+KINDS = {"you": "mage"}                 # unit key -> glyph name: a unit shown by a mark of its kind instead of a head
+                                        # (the hero by its class's cap: Angel, Nov 30, "just the mage cap ... no face")
 PORTRAITS = {}                          # unit key -> a square picture of its head (a proof on the real game sets these)
 GAME_ICONS = {}                         # glyph name -> a square picture that stands in a cell in place of our painting
                                         # (a proof on the real game: the game's own picture of a potion, a staff, a spell)

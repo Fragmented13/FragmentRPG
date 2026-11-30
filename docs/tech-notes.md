@@ -507,9 +507,69 @@ copied here unchanged beside `blocky.py`, and `bust3.py` is rebuilt on them: 35 
 as locks with a parting and a lit edge and ragged ends, cloth as folds, felt and skin in broad soft patches, the
 hat's brim shading the brow, the crystal's light on the hair beside it; the face's art keeps the light under it.
 Rendered flat-lit (0.97), as the game shows flat-shaded models: the texture carries the light.
-`props3.py` starts the same for a move's own picture (the thing itself as a small model, rendered as the game
-renders its items): one prop so far, a Frost Bolt's shards, not good enough to stand beside the game's yet and not
-shown. A move's projectile can be the same model.
+A try at a move's own picture the same way (`props3.py`: the thing itself as a small model, rendered as the game
+renders its items) read as blue rods, not shards, and was dropped in the seventh pass: the game's ability icons are
+paintings, and ours are painted.
+
+The seventh pass (Nov 30, Angel on the bust: "Tbh I liked just the mage cap better, no face, although it could use
+some work. And also try some more on the action/Spell icons"). Two things.
+
+*The move icons.* The game's seven ability icons were looked at again, three times their size. The first set of ours
+(Nov 29) was an icon font's drawing: clean shapes, flat tones, a thin line. The game's are not flat. Each is a few
+big angular shapes cut by hand that fill the frame and often leave it; a soft gradient inside every shape, from a
+deep shadow in a neighbouring hue to a warm or white light; a hard band along the edge that faces the light and a
+darker one along the edge that does not; a thick, uneven dark edge round the whole subject in the ground's own hue,
+never black; light that spills (a glow behind, bloom off the brightest parts); and a dark ground in the same hue,
+cracked into large facets. `design/render/brush3.py` is a brush that paints that way, by the fishing bible's own
+rule that light picks the colour off a ramp and is worked out from form, never filled flat:
+
+- shapes: `cut` (a polygon's edges wander as a hand's do, corners kept), `mask`, `blob` (a round thing in straight
+  cuts), `arc` (a band along an arc, its ends tapered), `leaf` (a flame's tongue, a claw), `star`, `along`;
+- form: `relief(mask, "pillow" | "chisel" | "soft", r)` makes a surface from a shape's own distance field and `lit`
+  lights it from the upper left, as every piece of look A is; `edges` gives the rim's light and dark bands; `ramp`
+  maps value to a seven-stop ramp, `band` steps it, `sweep` washes a flat face;
+- `slab(dark, mid, ...)`: the ground, a slab of hewn stone in the picture's hue with a few grooves that catch the
+  light on one wall (`kind="burst"` cracks out from the focus; `streak` a wake; `rays`);
+- `Paint`: pieces laid in order (`form` a rounded or chiselled piece, `facet` a flat face, `fire` a piece that
+  burns from a core, `glowing` one lit along its middle, `light` and `shade` for shapes drawn by hand, `under` the
+  shadow a piece throws on the ones beneath, `seam` the dark line where it lies on them, `behind` for a wake),
+  then `finish`: the uneven dark edge (heavier on the side away from the light), the shadow on the ground, the glow,
+  bloom off what is hot, a few stars.
+
+`paint3.py` paints the twelve moves with it (Strike, Fireball, Frost Bolt, Guard, Inferno, Potion, Maul, Roar, Bite,
+Shot, Cleave, the lock), each in about a second and a half at 512 px. Rules learned: a cell's key badge covers its
+upper left corner and its cost tag the middle of its foot, so a picture keeps its point clear of both (Strike was
+turned round for it); bloom comes only off pieces marked hot, or a fire washes out; a height made from a distance
+field has creases along its middle, so a round thing's is blurred (`soften`) and a hewn thing's is left.
+
+*The Mage's mark.* The face is gone. Take A, in use: the cap he liked painted again with the brush (`paint3.cap`:
+felt that turns from the light, folds where the point crooks over, a brim with a thickness and a row of stitches, a
+band with studs and a star clasp in gold, a patch and stars sewn on, a charm at the tip) on a plum ground that sets
+the blue and the gold off (amber and navy were tried). Take B, a second look for him to weigh: the hat as a model in
+Hytale's format (`bust3.hat`: 14 boxes, a 256 px texture, a cone in eight pieces that leans and crooks, a brim cut
+in steps like a block circle), rendered as the game renders a creature's picture (`paint3.hat3d`). One thing
+learned building B: the bust's flatness was partly its light, which sat between the two faces the camera saw; the
+hat's light comes from the upper left of the view it is drawn from, so the face toward us is lit and the one beside
+it falls into violet shadow. A hero's picture carries its own ground (it is a square that covers the light behind
+it), so the kit needs no new piece: `Face_Mage` is `paint3.painted("mage")`. The bust (`bust3.mage`) stays in the
+file, unused.
+
+Angel took it the same evening ("a lot better, works for now ... I really like the A and B models I think they can
+serve different purposes, so save both. New icons look better. Should be good for now to implant in hytale"). So:
+
+- Both takes are in the kit. A is `Face_Mage`, the mark in the fight's interface. B is `Hat_Mage` (on A's ground) and
+  `Hat_Mage_Cut` (on nothing, as the game's own pictures of creatures and items are), shown nowhere yet; and
+  `python3 bust3.py export <folder>` writes B as the game's own files (`MageHat.blockymodel`, `MageHat.png`) for the
+  day the hat stands in the world: worn, an item, a prop. Where each goes is his to say.
+- The kit is committed: `python3 kit3.py` wrote 130 textures (1x and @2x, 5.0 MB) into
+  `assets/Common/UI/Custom/Hud/FragmentRPG/Kit`, and its manifest into `src/main/resources/rpg/kit.json`. The
+  manifest is kept out of the pack on purpose: everything under `Common` goes to every client, and nothing has shown
+  what a client or the server's asset check makes of a stray `.json` there. `kit3.py` clears the folder's old
+  textures before it writes, so a piece dropped from the kit leaves no file behind. The jar carries the textures from
+  now on (the pom packs `assets`), though no markup names one until P3.2.
+- A cell shows our painting, always. The game's own picture in a cell (the fifth pass) is no longer the plan;
+  `CellBack_<Hue>` and `CellLip` stay in the kit for the day one should. The game's own picture of a creature in the
+  turn order is still the plan (P3.2's check 11).
 
 ## Engine levers for P3 (read 2026-11-29 in the 0.7.7 jar)
 

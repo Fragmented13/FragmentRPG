@@ -9,6 +9,8 @@ stage3.py and screen3.py, is the one that may).
   python3 real3.py <folder> prep           plates and unit masks from the frames (out/masks.jpg to check them)
   python3 real3.py <folder> turn [look..]  your turn, in each look named (native and hewn if none is)
   python3 real3.py <folder> hit [look]     the Fireball landing
+  (after the looks: "sun" fakes a low sun's long shadows; "game" shows the game's own picture in a cell where it has
+  one, in place of our painting)
 
 The folder holds idle.png (a "Your turn" frame), nowolf.png (the same shot after the wolf died: its difference from
 idle is the wolf, and it gives back what the wolf's nameplate covered) and cast.png (the frame the Fireball lands in).
@@ -48,7 +50,7 @@ KINDS = {"mage": "mage", "bear": "bear", "wolf": "wolf", "trork": "trork", "arch
 ORDER = [("wolf", 1), ("archer", 1), ("mage", 0), ("trork", 1), ("bear", 0)]
 FOES = {"wolf": ("Wolf", 43, 43, "claw", "mage"), "trork": ("Trork Warrior", 62, 62, "axe", "bear"),
         "archer": ("Skeleton Archer", 48, 48, "arrow", "mage")}
-NAMES = {"native": "D  Hytale's own style", "hewn": "A  iron and gold, fifth pass", "forged": "B  forged", "carved": "C  carved"}
+NAMES = {"native": "D  Hytale's own style", "hewn": "A  iron and gold, seventh pass", "forged": "B  forged", "carved": "C  carved"}
 # The game's own picture of each creature (Common/Icons/ModelsGenerated/<Role>.png, 128 px; written out of the zip into
 # <folder>/portraits for this proof only) and the square of it that holds the head.
 ROLES = {"wolf": ("Wolf_Black", (0, 34, 62, 96)), "bear": ("Bear_Grizzly", (6, 22, 70, 86)),
@@ -232,7 +234,8 @@ GAME = {"fireball": ("Rune_Fireball", None),
         "inferno": ("Ingredient_Fire_Essence", "Fire"),
         "axe": ("Weapon_Battleaxe_Iron", "Earth"),
         "arrow": ("Rune_ChargedShot", None)}
-BUST = {"mage": ("/home/claude/render/out/p3/face_mage.png", (0, 0, 512, 512))}       # a hero's face: our own bust (bust3.py)
+BUST = {"mage": ("/home/claude/render/out/p3/emblem_mage.png", (0, 0, 512, 512))}     # the hero's mark: the Mage's hat on its ground (paint3.mage)
+GAME_ON = [False]                           # "game" on the command line: cells show the game's own pictures where it has one
 
 
 def game_icon(path, back, seed):
@@ -267,7 +270,7 @@ def setup(st, party, charge):
         if os.path.exists(path):
             hud3.PORTRAITS[key] = Image.open(path).convert("RGBA").crop(box)
     hud3.GAME_ICONS.clear()
-    for i, (glyph, (name, back)) in enumerate(GAME.items()):
+    for i, (glyph, (name, back)) in enumerate(GAME.items() if GAME_ON[0] else ()):
         path = SRC + "icons/" + name + ".png"
         if os.path.exists(path):
             hud3.GAME_ICONS[glyph] = game_icon(path, back, seed=i + 2)
@@ -371,8 +374,9 @@ def cmd_hit(key):
 
 if __name__ == "__main__":
     what = sys.argv[2] if len(sys.argv) > 2 else "prep"
-    looks = [a for a in sys.argv[3:] if a != "sun"] or ["native", "hewn"]
+    looks = [a for a in sys.argv[3:] if a not in ("sun", "game")] or ["native", "hewn"]
     SUN[0] = "sun" in sys.argv[3:]
+    GAME_ON[0] = "game" in sys.argv[3:]
     if what == "prep":
         cmd_prep()
     if what == "turn":

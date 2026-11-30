@@ -1,10 +1,13 @@
 """Look A (Hewn) as the game's own textures: every piece the fight's interface is built from, cut out of hud3.py's
-drawings, at 1x and @2x, with a manifest (kit.json: each piece's size and 9-slice border) for tools/hud_ui.py.
+drawings, at 1x and @2x, with a manifest (kit.json: each piece's size, 9-slice border, pad and face) for
+tools/hud_ui.py, the Java and UiMarkupTest.
 
-python3 kit3.py [folder]     default: assets/Common/UI/Custom/Hud/FragmentRPG/Kit (the plugin's own pack)
+python3 kit3.py [folder]     default: assets/Common/UI/Custom/Hud/FragmentRPG/Kit (the plugin's own pack; its manifest
+                             goes to src/main/resources/rpg/kit.json, a scratch folder's into the folder)
 python3 kit3.py sheet        every piece on one sheet, to look the kit over (out/p3/kit_export.png)
-python3 kit3.py proof <folder>   the turn order, two party plates and the skill bar put together from the written
-                             textures alone, as the game's markup will lay them (out/p3/kit_proof.png)
+python3 kit3.py proof [folder]   the turn order, two party plates and the skill bar put together from the written
+                             textures alone, as the game's markup will lay them (out/p3/kit_proof.png); the pack's
+                             own if no folder is named
 
 Two kinds of panel. A piece named Panel... is a whole panel at the size the layout uses it, with its shadow and glow
 round it ("pad" in kit.json: lay it that many pixels up and left of its place): what the mock shows is the texture.
@@ -15,8 +18,9 @@ OVER it: a pennant is PennantBack (the light behind the face), the face, then Pe
 the face shows, and the gold ring); a party plate is its panel, the face, then FaceEdge (the box's corners and edge).
 kit.json's "face" gives the square the face fills in each. A creature's face is the game's own picture of it
 (Icons/ModelsGenerated/<Role>.png, 128 px, shown by an AssetImage as the game's Memories page shows it): the kit ships
-none, only a hero's class emblem and plain marks to fall back on. Words in the title face are baked, because the
-client draws only its own fonts. Skill icons are paintings (paint3.py).
+none, only a hero's class mark (Face_<Class>: the Mage's painted cap; Hat_<Class> and Hat_<Class>_Cut are its second
+take, a block model's picture, kept for other uses) and plain marks to fall back on. Words in the title face are
+baked, because the client draws only its own fonts. Skill icons are paintings (paint3.py, with brush3.py).
 """
 import json
 import os
@@ -30,11 +34,18 @@ from hud3 import S, HEWN, OUT, panel, bar, badge, token, icon, font, fin
 ST = HEWN
 HERE = os.path.dirname(os.path.abspath(__file__))
 PACK = os.path.join(HERE, "..", "..", "assets", "Common", "UI", "Custom", "Hud", "FragmentRPG", "Kit")
+MANIFEST = os.path.join(HERE, "..", "..", "src", "main", "resources", "rpg", "kit.json")
+# The pack's folder holds textures only: everything under Common goes to every client, and nothing has shown what a
+# client or the server's asset check makes of a stray .json there. The manifest lies with the plugin's other data.
 # key: the painting (paint3.py)     the test fight's moves; a move with no picture yet shows Skill_Strike
 SKILLS = {"Strike": "strike", "Fireball": "fireball", "FrostBolt": "frost", "Guard": "guard", "Inferno": "inferno",
           "Potion": "potion", "Maul": "claw", "Roar": "roar", "Bite": "bite", "Shot": "arrow", "HeavySwing": "axe",
           "Chop": "axe", "Lock": "lock"}
-FACES = {"Mage": "face"}                    # a hero has no picture in the game's files: a bust of our own stands for it (bust3.py)
+FACES = {"Mage": "mage"}                    # a hero has no picture in the game's files: its class's mark stands for it:
+                                            # take A, the painted cap (paint3.cap), on a ground of its own
+HATS = {"Mage": "hat3d"}                    # take B, the hat as a block model (bust3.hat): kept beside A (Angel, Nov 30: "they
+                                            # can serve different purposes, so save both"). Hat_<Class> on A's ground, and
+                                            # Hat_<Class>_Cut on nothing, as the game's own pictures of creatures and items are
 WORDS = ["Strike", "Fireball", "Frost Bolt", "Guard", "Inferno", "Potion", "Maul", "Roar", "Bite", "Shot",
          "Heavy Swing", "Chop", "Victory", "Defeat"]
 
@@ -114,9 +125,12 @@ def pieces():
     out["Keystone"] = (key, 0)
     for name, pic in SKILLS.items():
         out["Skill_" + name] = (icon(pic, 72, ST, dim=(pic == "lock")), 0)
+    for name, pic in FACES.items():                                            # 128 px, as the game's own creature pictures are
+        out["Face_" + name] = (paint3.painted(pic, 128 * S), 0)
     import bust3
-    for name in FACES:                                                         # 128 px, as the game's own creature pictures are
-        out["Face_" + name] = (bust3.face(128 * S), 0)
+    for name, pic in HATS.items():
+        out["Hat_" + name] = (paint3.painted(pic, 128 * S), 0)
+        out["Hat_" + name + "_Cut"] = (bust3.emblem(128 * S), 0)
     for hue in hud3.BACKS:                                                     # a cell in three layers, for one of the game's own
         out["CellBack_" + hue] = (hud3.cell_back(hue, 72, ST), 0)              # pictures: this ground, the picture, then CellLip
     out["CellLip"] = (hud3.cell_lip(72, ST), 0)
@@ -153,8 +167,16 @@ def pieces():
     return out
 
 
+def manifest_of(folder):
+    """Where a kit's manifest lies: beside the plugin's data for the pack's own folder, in the folder for any other."""
+    return MANIFEST if os.path.normpath(folder) == os.path.normpath(PACK) else os.path.join(folder, "kit.json")
+
+
 def export(folder):
     os.makedirs(folder, exist_ok=True)
+    for old in os.listdir(folder):                              # a piece dropped from the kit leaves no file behind
+        if old.endswith(".png") or old == "kit.json":
+            os.remove(os.path.join(folder, old))
     manifest = {}
     for name, (im, border) in pieces().items():
         im.save(os.path.join(folder, name + "@2x.png"))
@@ -166,14 +188,14 @@ def export(folder):
             manifest[name]["pad"] = pad
         if name in FACE:
             manifest[name]["face"] = list(FACE[name])
-    json.dump(manifest, open(os.path.join(folder, "kit.json"), "w"), indent=1, sort_keys=True)
-    print(len(manifest), "pieces in", os.path.normpath(folder))
+    json.dump(manifest, open(manifest_of(folder), "w"), indent=1, sort_keys=True)
+    print(len(manifest), "pieces in", os.path.normpath(folder), "; manifest", os.path.normpath(manifest_of(folder)))
 
 
 def sheet():
     ps = pieces()
     W = 1900
-    im = Image.new("RGBA", (W, 900), (58, 92, 60, 255))
+    im = Image.new("RGBA", (W, 1600), (58, 92, 60, 255))
     d = ImageDraw.Draw(im)
     x = y = 10
     rowh = 0
@@ -194,7 +216,7 @@ def sheet():
 def proof(folder):
     """The pieces put together from the written files alone, in the order and at the places the markup will use:
     nothing here is drawn but live text (in Inter, standing in for the game's font) and the faces."""
-    kit = json.load(open(os.path.join(folder, "kit.json")))
+    kit = json.load(open(manifest_of(folder)))
     get = lambda n: Image.open(os.path.join(folder, n + ".png")).convert("RGBA")
     im = Image.new("RGBA", (1000, 470), (74, 122, 62, 255))
     d = ImageDraw.Draw(im)
@@ -253,8 +275,6 @@ if __name__ == "__main__":
     if arg == "sheet":
         sheet()
     elif arg == "proof":
-        if len(sys.argv) < 3:
-            sys.exit("python3 kit3.py proof <the folder the kit was written to>")
-        proof(sys.argv[2])
+        proof(sys.argv[2] if len(sys.argv) > 2 else PACK)
     else:
         export(arg)

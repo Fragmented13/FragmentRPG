@@ -568,3 +568,71 @@ and has the tools. The first bust broke all three: flat fills with grain.
   rune icons; neither is good enough yet.
 - The interface's own surfaces (plates, pennants) have not had this treatment.
 
+
+## 2026-11-30, 17:50 Central: the cap alone, and every move icon painted again (Fable 5.2)
+
+Angel on the sixth pass: "Tbh I liked just the mage cap better, no face, although it could use some work. And also
+try some more on the action/Spell icons".
+
+**Research.** The game's seven ability icons, three times their size (tech notes, "Look A as textures", the seventh
+pass). The first set of ours was an icon font's drawing: clean shapes, flat tones, a thin line. Theirs are big cut
+shapes that leave the frame, each with a wash of light inside it, hard light and dark bands along its edges, a thick
+uneven dark edge in the ground's hue, a glow and bloom, on a dark cracked ground.
+
+**Practice**
+- `brush3.py` (new, 470 lines): a brush that paints that way. Shapes cut as a hand cuts them; a relief made from a
+  shape's own distance field and lit from the upper left; rim bands; seven-stop ramps from a deep neighbouring hue to
+  a warm light; a hewn slab for a ground; pieces laid in order with the shadows and seams between them; an uneven
+  dark edge heavier on the side away from the light; glow, bloom, a few stars.
+- `paint3.py` rewritten on it: Strike, Fireball, Frost Bolt, Guard, Inferno, Potion, Maul, Roar, Bite, Shot, Cleave
+  and the lock, each about a second and a half at 512 px. Strike was turned round: a cell's key badge covers its
+  upper left corner (and its cost the middle of its foot), and the first version's flash sat under the badge.
+- The Mage's mark, two takes. A, in use: the cap he liked, painted again with the brush (`paint3.cap`), on a plum
+  ground (amber and navy were tried in place; plum sets the blue and the gold off). B: the hat as a block model
+  (`bust3.hat`, 14 boxes, a 256 px texture; `paint3.hat3d`). The bust with a face stays in `bust3.py`, unused.
+  Learned on B: light a model for the view its picture is drawn from (upper left of that view), or its two visible
+  faces come out alike and it looks flat, as the bust did.
+- `props3.py` (move icons as rendered models) removed: the game's ability icons are paintings, and so are ours now.
+- A hero's picture carries its own ground, so the kit takes it as it is: `Face_Mage` is `paint3.painted("mage")`.
+  The stand-in mock's hero shows the cap too (`hud3.KINDS`). The proofs on his frames show our paintings in every
+  cell; `real3.py <folder> turn hewn sun game` brings the game's own pictures back.
+- Kit: 128 pieces, 4.8 MB (was 4.2), built to a scratch folder and put together again from the files alone. Still
+  nothing in `assets/`. No Java touched; `mvn -q -o test` passes as before.
+- The design doc: the P3 tab's row for the interface's look and the main tab's Interface look row say the seventh
+  pass (revs 15 and 331); `docs/design/p3-plan.md` and `main.md` copied to match.
+- Sent: `2_mage_cap.png` (the flat cap, A, B, and both in the turn order and on the plate over his game),
+  `1_move_icons_before_after.png` (twelve pairs, and the game's seven to compare), `3_your_turn_v7.jpg`.
+
+**Open**
+- His word: A or B for the Mage's mark, and whether the move icons are there. Beside the game's own they are close
+  in richness and not the same in manner: its icons are bolder and looser, ours more worked objects.
+- The interface's own surfaces (plates, pennants, the cells' rims) have not been painted with the brush, and the
+  hit's effect sprites (`vfx3.py`) are still the third pass's.
+- The game's own pictures in a cell (`ItemIcon`, `AssetImage` in a HUD) are still untried: P3.2's check 11.
+- Nothing of P3.0, P3.1 or P3.2 is built.
+
+### The same session, 18:00 Central: his answer, and the kit goes into the pack
+
+Angel, 17:48: "Okay a lot better, works for now, I really like the A and B models I think they can serve different
+purposes, so save both. New icons look better. Should be good for now to implant in hytale".
+
+- Both takes saved. A: `Face_Mage`. B: `Hat_Mage` (on A's ground) and `Hat_Mage_Cut` (on nothing) in the kit, and
+  `python3 bust3.py export <folder>` writes it as the game's own files (`MageHat.blockymodel`, 13 KB, and its 256 px
+  texture) for the day the hat stands in the world. Where each goes is his to say.
+- The kit is committed: `python3 design/render/kit3.py` wrote 130 textures at 1x and @2x (260 files, 5.0 MB, the
+  largest 0.7 MB) into `assets/Common/UI/Custom/Hud/FragmentRPG/Kit`. Its manifest goes to
+  `src/main/resources/rpg/kit.json` (8 KB), out of the pack on purpose: everything under `Common` goes to every
+  client, and what a client or the asset check makes of a stray `.json` there is not known. `kit3.py proof` put the
+  turn order, the plates and the bar together again from the committed files.
+- P3.2's prompt follows: the kit is there to use (not to make); a cell always shows our painting; the step may be
+  built before P3.1 with its plates docked. The Decisions row, the P3 tab's row (revs 332 and 16) and their copies
+  say he took the look.
+- `mvn -q -o test`: 128 pass with the manifest among the data files. No Java touched; the plugin is still 0.1.2 and
+  nothing is staged or installed. A jar built from here carries the kit's textures, though no markup names one yet.
+
+**Open**
+- The build itself: P3.2 (0.1.5 by the plan, or the next free number if it goes first), then P3.0 and P3.1. By the
+  working split that is Opus's, from `docs/prompts.md`; it needs the PC linked for the boots and for check 11.
+- Which purposes he has in mind for A and for B.
+- Still unpainted with the brush: plates, pennants, cell rims, the hit's effect sprites. Parked until the interface
+  stands in the game, at his "works for now".

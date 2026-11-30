@@ -248,16 +248,19 @@ Before any markup, read how the fishing plugin's kit does each thing you need (f
 fishlab/docs/fishing-tech-plan.md, the rows on 9-patch backgrounds, textures set from Java, @2x files, Sprite and
 fonts; fishlab/uikit3.py): copy a construct it proved, never invent one. No rule and no timing changes.
 
-0. python3 design/render/kit3.py writes the kit into assets/Common/UI/Custom/Hud/FragmentRPG/Kit: 128 textures at
-   1x and @2x, and kit.json with each piece's size, its 9-slice border, its "pad" and its "face". Commit it: it is
-   the pack's own art. tools/hud_ui.py reads kit.json, so no size is typed twice. Every panel carries its own
+0. The kit is in the repository (Angel took the look on Nov 30: "a lot better, works for now ... good for now to
+   implant in hytale"): assets/Common/UI/Custom/Hud/FragmentRPG/Kit holds 130 textures at 1x and @2x, and
+   src/main/resources/rpg/kit.json each piece's size, its 9-slice border, its "pad" and its "face" (the manifest is
+   kept out of the pack on purpose: everything under Common goes to every client). python3 design/render/kit3.py
+   writes both again from the mock, and is the only thing that does: never edit either by hand. tools/hud_ui.py, the
+   Java and UiMarkupTest read kit.json, so no size is typed twice. Every panel carries its own
    shadows round it (a soft one, and a hard one down and to the right: the fourth pass), so a piece with a "pad" is
    laid that many pixels up and left of its place and is that much larger on every side. Two kinds of panel: a
    piece named Panel... (and SlotOn) is a whole panel at the size the layout uses, never stretched. The others
    (PlateFoe, PlateAim, Tag..., Rail, Frame...) are 9-slice sources for what changes size: their "border" already
    counts the pad. Three kinds of piece are a shadow alone, laid before what throws it: PennantShadow_S under a
    70 by 90 pennant and PennantShadow_L under the acting one, CellShadow under a skill's cell and CellShadowUp
-   under the chosen one. python3 design/render/kit3.py proof <folder> puts the turn order, two party plates and
+   under the chosen one. python3 design/render/kit3.py proof puts the turn order, two party plates and
    the skill bar together from the written files alone: your markup should match it.
 1. Try each construct before building on it. docs/tech-notes.md, "What the game's own markup does", lists what
    the game's own .ui files use (read in its Assets.zip: among them a gallery page with a code sample for each
@@ -279,7 +282,9 @@ fonts; fishlab/uikit3.py): copy a construct it proved, never invent one. No rule
      in kit.json (x, y, side), then Pennant_<same> (the cloth, with a hole where the face shows, the gold ring and
      the ring's shade on the face). The cloth lies OVER the face: that is what cuts a square picture to the round. A unit that has acted wears Pennant_Done over all three. A face is the game's
      own picture of the creature (check 11), the head's square of it if the check found a way (real3.ROLES has
-     four); else Mark_<Kind>. A hero's is Face_<Class> (128 px: a render of a bust of our own, bust3.py).
+     four); else Mark_<Kind>. A hero's is Face_<Class> (128 px: its class's mark on a ground of its own, so it covers the
+     light behind it: the Mage's is the painted cap). Hat_Mage and Hat_Mage_Cut are that mark's second take, kept
+     for other uses: this step shows them nowhere.
    - Party plates, bottom left. One a member, 392 by 62, 70 apart, the lowest 8 above the screen's bottom, 24 from
      the left (the acting one 40, PanelPartyNow; the others PanelParty). In each: the unit's face, a 52 px square
      at 5, 5, and FaceEdge (FaceEdgeNow on the acting one) laid over it at the same place;
@@ -291,11 +296,9 @@ fonts; fishlab/uikit3.py): copy a construct it proved, never invent one. No rule
    - Skill bar, bottom centre. PanelSkills (860 by 134) with its top at 938. Nine
      cells of 72, 92 apart, 16 more before the seventh, tops at 956; the chosen one stands 12 higher inside SlotOn
      (84 px). A cell: CellShadow (CellShadowUp for the chosen one), then its picture, then Key_n or KeyOff_n
-     (26 px) on its top left corner. The picture is the game's own where look.json's kit map names one for the
-     move: an item's (an ItemIcon by its id, as the fishing HUD shows items: Potion_Health for a potion, the staff
-     in the hero's hand for Strike) or one of its eight ability icons (an AssetImage, "Icons/Abilities/
-     Rune_Fireball.png", if check 11 showed it in a HUD), laid as CellBack_<Hue>, the picture inset 7 px, then
-     CellLip. Else it is ours, Skill_<Key> (Skill_Lock below its level), which has its lip already. Then a
+     (26 px) on its top left corner. The picture is ours, Skill_<Key> (Skill_Lock below its level), which has its
+     lip already: Angel took our paintings on Nov 30, so no cell shows one of the game's own pictures (CellBack_<Hue>
+     and CellLip stay in the kit, unused, for the day one should). Then a
      Tag under it (34 or 44 by 20, over the cell's bottom edge by 9) with the cost live in 12 px (mana in blue, FREE,
      +7, a Signature's charge in gold, x2 for potions), the name live in 13 px centred 23 under the cell, a dark
      veil when it cannot be used, and TrackSig with FillSig (60 by 6) at the top of a Signature that is charging.
@@ -326,6 +329,9 @@ fonts; fishlab/uikit3.py): copy a construct it proved, never invent one. No rule
 6. No text under 12 px at 1080p; names and health 14 px or more.
 7. UiMarkupTest: every texture a .ui or the Java names is in kit.json; every id the Java sets is in the markup;
    ids are letters and digits; the files are ASCII.
+
+This step may be built before P3.1: then build "dock" alone, leave "over" and check 12's second half for after the
+lens, and take the next free version number.
 
 Then the boots, a staged jar under a new name, and screenshots of a turn and of a hit beside the mock's. Ask Angel
 before installing. Log what each construct's check showed.

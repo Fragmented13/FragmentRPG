@@ -29,10 +29,20 @@ The bust he found still "missing texture", and pointed at the fishing project's 
 it with that project's craft, copied here (`sculpt.py`, `mat3.py`, `paint.py`: light baked from 3D into hue-shifted
 ramps; never flat fills, never grain). Any model or texture made here starts from those tools and the fishing
 bible's section 0.1.
+The face he turned down ("I liked just the mage cap better, no face, although it could use some work") and asked
+for more on the move icons: the seventh pass (Nov 30) makes the hero's mark the cap alone (take A, painted; take B,
+a block model) and paints every move icon again with a brush of our own (`brush3.py`) that works as the game's
+ability icons do. A cell's picture is painted with that brush, never drawn in flat shapes, and keeps its point
+clear of the cell's upper left corner (the key) and the middle of its foot (the cost).
+**He took it the same evening**: "a lot better, works for now ... I really like the A and B models I think they can
+serve different purposes, so save both. New icons look better. Should be good for now to implant in hytale." So the
+look is settled for now and the kit is committed (130 textures in `assets/.../Hud/FragmentRPG/Kit`, its manifest in
+`src/main/resources/rpg/kit.json`): A is `Face_Mage`, the mark in the fight's interface; B is `Hat_Mage` and
+`Hat_Mage_Cut`, kept for uses he has not named yet. No more art passes on the interface until it stands in the game.
 He also asked for more animation than the creatures have (an acid breath, a boss's Last Rend): four ways that touch
 none of Hytale's files are in the tech notes and the P3 tab (Proposed; check 13 before any move is built on one).
-Next: build P3.0 (six faults), P3.1 (lens, seats and light) and P3.2 (the kit in the game); all three prompts are
-written. His condition for all of it: keep the Hytale style, which is blocks in the world and paintings at the
+Next: build P3.2 (the kit in the game: what he asked for; it may go before P3.1 with its plates docked), P3.0 (six
+faults) and P3.1 (lens, seats and light); all three prompts are written. His condition for all of it: keep the Hytale style, which is blocks in the world and paintings at the
 game's own densities on the screen.
 
 - Design doc (four tabs): https://claude.ai/artifact/HT4z6yHfVeFph3org1xaAr
@@ -120,24 +130,32 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
 
 ## The mockup tools
 The scripts under `design/` use absolute paths. Link them into place before running one:
-`ln -sfn "$PWD/design/render" /home/claude/render && ln -sfn "$PWD/design/mockups" /home/claude/rpg-mockups`.
+`ln -sfn "$PWD/design/render" /home/claude/render && ln -sfn "$PWD/design/mockups" /home/claude/rpg-mockups`
+(only where those two do not exist yet: over a real folder `ln` makes a stray link inside it; a workspace that
+already has `/home/claude/render/out` needs neither, run the scripts from `design/render`).
 `design/render/motion.py all` renders the battle stage in layers, `design/mockups/build_board.py` builds the motion
 board from its template, and `design/mockups/preview/` plays a board outside the canvas with a local Chrome.
 The P3 mock (Nov 29): `design/render/stage3.py all` (the new stage, its masks and portraits, the bar's two measures),
 `hud3.py` (the interface kit in four looks, drawn from shapes; A, Hewn, is the one picked; its 24 px sprites are
-superseded), `paint3.py` (look A's skill icons, painted at 512 px and kept at 128; `python3 paint3.py` draws them
-all), `vfx3.py` (effect sprites in the manner of the game's particle art: a blast as a flipbook, flame, smoke, a ring
-and a scorch; `python3 vfx3.py` draws the sheet), `bust3.py` (a hero's face: a bust in Hytale's model format, built
-with `blocky.py`, painted with `sculpt.py` and `mat3.py`; `python3 bust3.py` draws it and its sheet), `props3.py`
-(a move's picture as a small model of the thing itself; work in progress) and `screen3.py all` (the screens: today's interface, your turn in
-each look, a hit, the looks side by side), all into `/home/claude/render/out/p3/`. `kit3.py` cuts look A into the
-game's textures and `kit.json` (default: into `assets/.../Hud/FragmentRPG/Kit`, which is the pack's own art and is
-committed; `kit3.py sheet` to look it over; `kit3.py proof <folder>` puts a part of the interface together from the
-written files alone, as the markup will). Whole panels carry their shadow (`pad`); a face is cut to its place by a
+superseded), `brush3.py` (the brush a cell's picture is painted with: cut shapes, a relief lit from the upper left,
+rim bands, seven-stop ramps, a hewn slab for a ground, an uneven dark edge, glow and bloom; tech notes, the seventh
+pass), `paint3.py` (look A's move icons and the Mage's cap, painted with it at 512 px and kept at 128;
+`python3 paint3.py [name ...]` draws a sheet, each at 256, 128 and 72 px, and `emblem_mage.png` for a proof),
+`vfx3.py` (effect sprites in the manner of the game's particle art: a blast as a flipbook, flame, smoke, a ring
+and a scorch; `python3 vfx3.py` draws the sheet), `bust3.py` (models in Hytale's format, built with `blocky.py` and
+painted with `sculpt.py` and `mat3.py`: the Mage's hat, take B of its mark, and the bust with a face that was
+turned down; `python3 bust3.py [bust]` draws one and its sheet) and `screen3.py all` (the screens: today's
+interface, your turn in each look, a hit, the looks side by side), all into `/home/claude/render/out/p3/`. `kit3.py` cuts look A into the
+game's textures and a manifest (default: the textures into `assets/.../Hud/FragmentRPG/Kit`, which is the pack's own
+art and is committed, and `kit.json` into `src/main/resources/rpg/`, out of the pack on purpose; a scratch folder
+gets both; `kit3.py sheet` to look it over; `kit3.py proof [folder]` puts a part of the interface together from the
+written files alone, as the markup will). Run it again whenever a piece's art changes, and commit what it writes:
+neither the textures nor `kit.json` is edited by hand. Whole panels carry their shadow (`pad`); a face is cut to its place by a
 piece laid over it (tech notes, "Look A as textures").
 `design/render/real3.py <folder>` lays the same kit over frames of Angel's own game (prep, turn, hit; `sun` after the
 look fakes a low sun's long shadows and says so on the picture): a proof for his eyes in the chat, at his word that
-stand-ins are hard to judge. `real3.GAME` names the game's own picture for a move where it has one; the pictures
+stand-ins are hard to judge. Cells show our own paintings; `game` after the look shows the game's own picture for a
+move where it has one (`real3.GAME` names them); the pictures
 lie in `<folder>/icons`, as its creature portraits lie in `<folder>/portraits`. Its frames and its pictures show Hytale's own art, so
 they live in a folder outside the repository (the script refuses one inside) and never go on the canvas.
 
