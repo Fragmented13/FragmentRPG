@@ -358,3 +358,37 @@ its effects. Learn from Path of Exile 1 and 2, Diablo and Minecraft servers, and
 - Angel's pick of a look (A, B or C, or parts) and of the effect's grain; then the kit as real textures and markup.
 - The mock on the Mockups canvas; the second set of pictures stays out of the repo, like the first.
 
+## 2026-11-29, past midnight UTC: a third fight on the flat space, and the proof on the real game (Fable 5.2)
+
+Angel on the first mock: screens 1 to 3 "look great better than before"; of the three looks side by side he liked
+none, and "its hard to say, because it isn't hytale". He offered another battle on his new flat space "to build off".
+
+**What was done**
+- A third fight played by computer use on his flat space (seed 3408501968; five orders, `/rpg stop` in round 3) and
+  recorded (228 s). The archer stands; no arrow; the hero stands at 0 health; the tech notes have the rest.
+- The game's own interface pictures read in place (306 PNGs under `Common/UI`): names and sizes in the tech notes, and
+  what they share. From that a fourth look for the kit, D Native (`hud3.NATIVE`): navy fields, a thin double border,
+  small round corners, gold only for the chosen thing, key caps, slots raked with their element's colour, titles in
+  the game's own sans. Marks for kinds of creature (wolf, bear, skull, trork, mage) stand in for portraits.
+- `design/render/real3.py`: the kit, the rims and a hit laid over frames of that fight, zoomed 2x. Three pictures went
+  to Angel in the chat: your turn in D, your turn in A, the Fireball landing in D. The frames and the pictures are in
+  `/tmp/real` and on his PC (`UserData/FragmentDev/p3study`), not in the repo and not on the canvas: they show
+  Hytale's own art. This is the one place a mock is not stand-in art, at his word that stand-ins are hard to judge.
+- `screen3.py`: `hit_on()` lays the hit over any stage (the stand-in picture is unchanged, 27 px apart); the rail,
+  the party plates and an enemy's plate take any fight's units; chosen things take a look's accent colour.
+- The P3 tab (rev 4) and its copy: the faults by fight, and the open choices (the look, portraits, the floor).
+
+**The numbers**
+- At the game's lens (96) the five units fill a box 820 by 300 px of 1920 by 1080, an eighth of the screen; the hero
+  about 160 px tall, the archer 105, the wolf 85 px long. Zoomed 2x (a 58 degree lens) the hero stands about 320 px.
+- The fight: Mage 54, 37, 3, 0; Bear 102, 93, 73, 52; wolf 43, 36, 22, 1, dead (Strike 7, Maul 14, Fireball 21,
+  Maul); a Fireball's banner 1.6 s, an enemy's move 2.2 s.
+
+**In his game after the session**: world time set to noon again; a second clip (298 MB) in `Videos\Captures`; frames
+and sheets in `UserData/FragmentDev/p3study` (31 MB in all).
+
+**Open**
+- Angel's word on the look (D, A, or what to change), the marks for portraits and the effect's grain.
+- P3.0 to build (prompt written; fault 1's guard and the arrow, fault 2 confirmed twice).
+- To try by hand: whether the first number key after the chat closes takes.
+

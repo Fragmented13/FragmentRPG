@@ -148,8 +148,9 @@ Hytale name: javap first, and note what you read in docs/tech-notes.md.
    Then the archer's Shot: check in the game that its windup and attack clips show now that it stands in sight, and
    give a Shot an arrow that flies (look.json has no travel effect for the plain element; pick a stand-in from the
    game's own files).
-2. The hero stays upright at 0 health. It must fall and stay down until it is revived or the fight ends, as the bear
-   does (ClipCue.lieDown): find which of the player's sets holds a lying pose and why the present clips do not hold.
+2. The hero stays upright at 0 health (seen in two fights). It must fall and stay down until it is revived or the
+   fight ends, as the bear does (ClipCue.lieDown): find which of the player's sets holds a lying pose and why the
+   present clips do not hold.
 4. A shown name for a move by unit: a "names" map in look.json (unit, move, shown name), used by the banner, the
    plate's intent and the chat lines. The rules keep their names. Trork Warrior: Bite shows as Chop.
 5. The strip's line is cleared when the fight ends, and never names a turn that is over.

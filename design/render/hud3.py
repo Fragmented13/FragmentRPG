@@ -4,6 +4,8 @@ tokens, plates. Every piece is drawn at twice its size and brought down, so edge
 Forged: dark iron with a gold hairline, cut corners, diamonds for keys and levels (in the spirit of Angel's pictures).
 Hewn:   the same iron and gold cut in block steps: stepped corners, square badges, square-ended bars.
 Carved: pale stone and parchment with stepped corners and square badges.
+Native: built the way Hytale builds its own menus (navy fields, a thin double border, small round corners, gold only
+        for what is chosen, pale glyphs), so the fight's interface sits beside the game's without a seam.
 
 python3 hud3.py kit        (out/p3/kit_forged.png, kit_carved.png: every piece on one sheet)
 """
@@ -38,14 +40,34 @@ CARVED = dict(
     track=(92, 84, 68), chip=(206, 192, 158), num=(60, 40, 20))
 HEWN = dict(FORGED, key="hewn", corner="step", badge="square", slant=0,
             rim_hi=(124, 126, 138), rim_lo=(46, 48, 60), fill_hi=(34, 36, 50), fill_lo=(14, 15, 22))
-FORGED["slant"] = 5
-CARVED["slant"] = 0
-LOOKS = {"forged": FORGED, "hewn": HEWN, "carved": CARVED}
-DARK = ("forged", "hewn")
+NATIVE = dict(
+    key="native", corner="round", badge="key", slant=0, grain=0.0, etch=True, tip=True, sans=True, thin=True,
+    rim_hi=(84, 104, 150), rim_lo=(48, 62, 100), rim_edge=(8, 12, 24),
+    line=(104, 126, 178), line_hi=(176, 196, 240), line_lo=(40, 52, 86), accent=(236, 188, 88),
+    fill_hi=(28, 38, 64), fill_lo=(16, 22, 40), fill_a=244,
+    ink=(234, 238, 252), dim=(140, 152, 188), dark=(12, 16, 28),
+    ally=(92, 156, 236), enemy=(220, 74, 88),
+    hp=((236, 88, 96), (150, 34, 54)), mp=((104, 166, 250), (44, 86, 192)), sig=((248, 204, 100), (198, 132, 40)),
+    track=(9, 13, 25), chip=(22, 30, 52), num=(255, 242, 206))
+FORGED.update(slant=5, accent=FORGED["line"])
+HEWN.update(accent=HEWN["line"])
+CARVED.update(slant=0, accent=CARVED["line"])
+LOOKS = {"forged": FORGED, "hewn": HEWN, "carved": CARVED, "native": NATIVE}
+DARK = ("forged", "hewn", "native")
+
+
+KINDS = {}                              # unit key -> glyph name: a unit shown by a mark of its kind instead of a head
+SANS_TITLES = [False]                   # a look can ask for its titles in the game's own sans (set by title_font)
 
 
 def font(kind, px):
+    if kind == "display" and SANS_TITLES[0]:
+        return ImageFont.truetype(INTER % "ExtraBold", int(round(px * S * 0.86)))
     return ImageFont.truetype(CARDO if kind == "display" else INTER % kind, int(round(px * S)))
+
+
+def title_font(st):
+    SANS_TITLES[0] = bool(st.get("sans"))
 
 
 def fin(im):
@@ -60,6 +82,14 @@ def shape(box, c, kind):
         return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
     if kind == "cut":
         return [(x0 + c, y0), (x1 - c, y0), (x1, y0 + c), (x1, y1 - c), (x1 - c, y1), (x0 + c, y1), (x0, y1 - c), (x0, y0 + c)]
+    if kind == "round":
+        r = min(c * 0.6, (x1 - x0) / 2, (y1 - y0) / 2)
+        pts = []
+        for cx, cy, a0 in ((x1 - r, y0 + r, -90), (x1 - r, y1 - r, 0), (x0 + r, y1 - r, 90), (x0 + r, y0 + r, 180)):
+            for i in range(6):
+                a = math.radians(a0 + i * 18)
+                pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+        return pts
     h = c / 2
     return [(x0 + c, y0), (x1 - c, y0), (x1 - c, y0 + h), (x1 - h, y0 + h), (x1 - h, y0 + c), (x1, y0 + c),
             (x1, y1 - c), (x1 - h, y1 - c), (x1 - h, y1 - h), (x1 - c, y1 - h), (x1 - c, y1), (x0 + c, y1),
@@ -103,6 +133,8 @@ def panel(w, h, st, c=10, rim=5, tone=None, glow=None, seed=1, plain=False):
     W2, H2 = (w + 2 * pad) * S, (h + 2 * pad) * S
     o = pad * S
     box = (o, o, o + w * S, o + h * S)
+    if st.get("thin"):
+        rim = max(2, int(round(rim * 0.6)))
     r = rim * S
     outer = shape(box, c * S, st["corner"])
     inner = shape((box[0] + r, box[1] + r, box[2] - r, box[3] - r), max(0, c * S - r * 0.6), st["corner"])
@@ -120,7 +152,7 @@ def panel(w, h, st, c=10, rim=5, tone=None, glow=None, seed=1, plain=False):
     if tone:
         hi = tuple(int(0.45 * a + 0.55 * b) for a, b in zip(hi, tone))
         lo = tuple(int(0.55 * a + 0.45 * b * 0.55) for a, b in zip(lo, tone))
-    metal = np.clip(vgrad(W2, H2, hi, lo) + grain(W2, H2, seed, 6.0, 6 * S), 0, 255).astype(np.uint8)
+    metal = np.clip(vgrad(W2, H2, hi, lo) + grain(W2, H2, seed, st.get("grain", 6.0), 6 * S), 0, 255).astype(np.uint8)
     out.paste(Image.fromarray(metal), (0, 0), mo)
     fa = st["fill_a"] if not plain else 255
     field = np.clip(vgrad(W2, H2, st["fill_hi"], st["fill_lo"]) + grain(W2, H2, seed + 7, 2.2, 1), 0, 255).astype(np.uint8)
@@ -133,6 +165,13 @@ def panel(w, h, st, c=10, rim=5, tone=None, glow=None, seed=1, plain=False):
     edges(d, inner, st["rim_edge"] + (230,), tuple(min(255, v + 30) for v in lo) + (200,), S)
     hair = shape((box[0] + r + 2 * S, box[1] + r + 2 * S, box[2] - r - 2 * S, box[3] - r - 2 * S), max(0, c * S - r), st["corner"])
     d.line(hair + [hair[0]], fill=(tone or st["line"]) + (235,), width=max(1, S // 2 + 1))
+    if st.get("etch") and w >= 150 and h >= 90:                               # a stepped knot cut faintly into each corner
+        for (kx, ky, sx, sy) in [(box[0] + r, box[1] + r, 1, 1), (box[2] - r, box[1] + r, -1, 1),
+                                 (box[0] + r, box[3] - r, 1, -1), (box[2] - r, box[3] - r, -1, -1)]:
+            for i, n in enumerate((26, 18, 10)):
+                q = (6 + i * 5) * S
+                d.line([(kx + sx * (q + n * S), ky + sy * q), (kx + sx * q, ky + sy * q), (kx + sx * q, ky + sy * (q + n * S))],
+                       fill=st["line"] + (70,), width=S)
     if st["corner"] == "cut" and c >= 8:                                     # studs in the cut corners
         for (sx, sy) in [(box[0] + r * 0.9, box[1] + r * 0.9), (box[2] - r * 0.9, box[1] + r * 0.9),
                          (box[0] + r * 0.9, box[3] - r * 0.9), (box[2] - r * 0.9, box[3] - r * 0.9)]:
@@ -167,6 +206,9 @@ def bar(w, h, st, frac, colours, ghost=None, slant=None, ticks=0):
     if ghost and ghost > frac:
         part(ghost, (250, 240, 214), (206, 190, 150))
     part(frac, colours[0], colours[1])
+    if st.get("tip") and 0.02 < frac < 0.98:
+        xt = sl + (W2 - sl) * frac
+        d.rectangle([xt - 2 * S, S, xt - S, H2 - S], fill=(255, 255, 255, 190))
     for i in range(1, ticks):
         x = sl + (W2 - sl) * i / ticks
         d.line([(x, S), (x - sl, H2 - S)], fill=st["track"] + (150,), width=S)
@@ -271,6 +313,51 @@ def glyph_mask(name, n=256):
             a = i * math.pi / 3
             d.line(P([(128 - 96 * math.cos(a), 128 - 96 * math.sin(a)), (128 + 96 * math.cos(a), 128 + 96 * math.sin(a))]), fill=255, width=int(18 * k))
         d.ellipse(P([(104, 104), (152, 152)]), fill=255)
+    elif name == "wolf":                                   # a head from the front: ears, a muzzle, slanted eyes
+        d.polygon(P([(52, 28), (104, 96), (52, 112)]), fill=255)
+        d.polygon(P([(204, 28), (152, 96), (204, 112)]), fill=255)
+        d.polygon(P([(44, 96), (212, 96), (212, 152), (172, 200), (152, 232), (104, 232), (84, 200), (44, 152)]), fill=255)
+        d.polygon(P([(72, 128), (112, 144), (112, 160), (80, 152)]), fill=0)
+        d.polygon(P([(184, 128), (144, 144), (144, 160), (176, 152)]), fill=0)
+        d.rectangle(P([(112, 200), (144, 216)]), fill=0)
+    elif name == "bear":                                   # a broad head, square ears, a pale muzzle
+        d.rectangle(P([(36, 36), (92, 92)]), fill=255)
+        d.rectangle(P([(164, 36), (220, 92)]), fill=255)
+        d.rectangle(P([(44, 64), (212, 212)]), fill=255)
+        d.rectangle(P([(68, 212), (188, 228)]), fill=255)
+        d.rectangle(P([(76, 112), (100, 136)]), fill=0)
+        d.rectangle(P([(156, 112), (180, 136)]), fill=0)
+        d.rectangle(P([(92, 156), (164, 208)]), fill=0)
+        d.rectangle(P([(104, 168), (152, 196)]), fill=255)
+        d.rectangle(P([(116, 168), (140, 180)]), fill=0)
+    elif name == "skull":
+        d.rectangle(P([(52, 32), (204, 152)]), fill=255)
+        d.rectangle(P([(68, 152), (188, 176)]), fill=255)
+        d.rectangle(P([(84, 176), (172, 224)]), fill=255)
+        d.rectangle(P([(76, 84), (112, 124)]), fill=0)
+        d.rectangle(P([(144, 84), (180, 124)]), fill=0)
+        d.polygon(P([(128, 132), (140, 156), (116, 156)]), fill=0)
+        for x in (104, 124, 144):
+            d.rectangle(P([(x, 188), (x + 6, 224)]), fill=0)
+    elif name == "trork":                                  # a heavy brow, ears out to the sides, two tusks up from the jaw
+        d.polygon(P([(12, 80), (56, 72), (56, 124)]), fill=255)
+        d.polygon(P([(244, 80), (200, 72), (200, 124)]), fill=255)
+        d.rectangle(P([(52, 44), (204, 180)]), fill=255)
+        d.rectangle(P([(68, 180), (188, 228)]), fill=255)
+        d.rectangle(P([(52, 92), (204, 108)]), fill=0)
+        d.rectangle(P([(80, 108), (108, 128)]), fill=0)
+        d.rectangle(P([(148, 108), (176, 128)]), fill=0)
+        d.rectangle(P([(96, 196), (160, 208)]), fill=0)
+        for x0 in (72, 160):
+            d.polygon(P([(x0 - 6, 204), (x0 + 30, 204), (x0 + 12, 140)]), fill=0)
+            d.polygon(P([(x0, 200), (x0 + 24, 200), (x0 + 12, 152)]), fill=255)
+    elif name == "mage":                                   # a pointed hat over a small face
+        d.polygon(P([(128, 16), (184, 148), (72, 148)]), fill=255)
+        d.rectangle(P([(32, 148), (224, 180)]), fill=255)
+        d.rectangle(P([(84, 124), (172, 136)]), fill=0)
+        d.rectangle(P([(88, 180), (168, 236)]), fill=255)
+        d.rectangle(P([(104, 196), (120, 212)]), fill=0)
+        d.rectangle(P([(136, 196), (152, 212)]), fill=0)
     elif name == "taunt":
         d.polygon(P([(128, 34), (150, 104), (224, 104), (164, 148), (188, 220), (128, 176), (68, 220), (92, 148), (32, 104), (106, 104)]), fill=255)
     return m
@@ -296,6 +383,10 @@ def icon(name, px, st, element="plain", dim=False):
     r = np.sqrt((xx - n * 0.42) ** 2 + (yy - n * 0.36) ** 2) / (n * 0.9)
     t = np.clip(r, 0, 1)[..., None]
     tile = np.array(hi, np.float32) * (1 - t) + np.array(lo, np.float32) * t + grain(n, n, 5, 3.0, 1)
+    if st["key"] == "native":
+        rake = np.clip((xx + yy) / (2.0 * n), 0, 1)[..., None] ** 1.6
+        band = (0.5 + 0.5 * np.sin((xx - yy) / (n * 0.11)))[..., None] * 0.16 * rake
+        tile = np.array(st["fill_hi"], np.float32) * (1 - rake * 0.86) + np.array(hi, np.float32) * (rake * 0.86) + band * 255
     if dim:
         tile = tile * 0.45 + 30
     tile_im = Image.fromarray(np.clip(tile, 0, 255).astype(np.uint8)).convert("RGBA")
@@ -310,7 +401,10 @@ def icon(name, px, st, element="plain", dim=False):
     out.alpha_composite(sh, (off + S, off + 2 * S))
     out.alpha_composite(g, (off, off))
     d = ImageDraw.Draw(out)
-    edges(d, pts, (255, 255, 255, 120), (0, 0, 0, 150), S)
+    if st["key"] == "native":
+        d.line(pts + [pts[0]], fill=tuple(int(v * (0.5 if dim else 0.9)) for v in hi) + (255,), width=2 * S)
+    else:
+        edges(d, pts, (255, 255, 255, 120), (0, 0, 0, 150), S)
     d.line(pts + [pts[0]], fill=st["rim_edge"] + (255,), width=S)
     return out
 
@@ -321,6 +415,14 @@ def badge(label, px, st, tone=None, f=None):
     out = Image.new("RGBA", (n, n), (0, 0, 0, 0))
     d = ImageDraw.Draw(out)
     c = n / 2
+    if st["badge"] == "key":                                # a key cap: navy, a pale rim, pale characters
+        pts = shape((2, 2, n - 3, n - 3), n * 0.26, "round")
+        base = tone or (52, 66, 106)
+        out.paste(Image.fromarray(np.clip(vgrad(n, n, tuple(min(255, v + 26) for v in base), tuple(int(v * 0.7) for v in base)), 0, 255).astype(np.uint8)),
+                  (0, 0), mask_of((n, n), pts))
+        d.line(pts + [pts[0]], fill=(tone and tuple(min(255, v + 60) for v in tone) or st["line_hi"]) + (255,), width=S)
+        d.text((c, c + S * 0.2), label, font=f or font("ExtraBold", px * 0.5), fill=(240, 244, 255, 255), anchor="mm")
+        return out
     pts = [(c, 1), (n - 2, c), (c, n - 2), (1, c)] if st["badge"] == "diamond" else shape((2, 2, n - 3, n - 3), n * 0.16, "step")
     base = tone or st["line"]
     m = mask_of((n, n), pts)
@@ -333,18 +435,23 @@ def badge(label, px, st, tone=None, f=None):
     return out
 
 
-def token(name, w, h, st, side, number=None, now=False, done=False):
+def token(name, w, h, st, side, number=None, now=False, done=False, kind=None):
     """A unit's place in the turn order: its head in a pennant, its side's colour on the rim."""
     W2, H2 = w * S, h * S
-    tone = st["line"] if now else (st["ally"] if side == 0 else st["enemy"])
+    kind = kind or KINDS.get(name)
+    tone = st["accent"] if now else (st["ally"] if side == 0 else st["enemy"])
     pts = [(0, 0), (W2 - 1, 0), (W2 - 1, H2 * 0.74), (W2 / 2, H2 - 1), (0, H2 * 0.74)]
     m = mask_of((W2, H2), pts)
     out = Image.new("RGBA", (W2, H2), (0, 0, 0, 0))
     back = vgrad(W2, H2, tuple(int(v * 0.62) for v in tone), tuple(int(v * 0.22) for v in tone))
     out.paste(Image.fromarray(np.clip(back, 0, 255).astype(np.uint8)), (0, 0), m)
-    head = Image.open(OUT + "p_" + name + ".png").convert("RGBA").resize((W2, W2), Image.LANCZOS)
-    hm = ImageChops.multiply(head.split()[3], m.crop((0, 0, W2, W2)))
-    out.paste(head, (0, int(H2 * 0.02)), hm)
+    if kind:
+        g = glyph(kind, int(w * 0.66), top=(240, 244, 255), bot=(196, 206, 240))
+        out.alpha_composite(g, ((W2 - g.width) // 2, int(H2 * 0.36) - g.height // 2))
+    else:
+        head = Image.open(OUT + "p_" + name + ".png").convert("RGBA").resize((W2, W2), Image.LANCZOS)
+        hm = ImageChops.multiply(head.split()[3], m.crop((0, 0, W2, W2)))
+        out.paste(head, (0, int(H2 * 0.02)), hm)
     if done:
         out = Image.eval(out, lambda v: v)                       # (kept: units that have acted stay in the rail)
         veil = Image.new("RGBA", (W2, H2), (10, 10, 16, 255))
@@ -361,7 +468,7 @@ def kit_sheet(st):
     sheet = Image.new("RGBA", (1500, 560), (88, 132, 84, 255))
     p, pad = panel(420, 150, st, c=12, rim=6)
     put(sheet, p, 30, 30, pad)
-    p, pad = panel(300, 70, st, c=10, rim=5, tone=st["line"], glow=st["line"])
+    p, pad = panel(300, 70, st, c=10, rim=5, tone=st["accent"], glow=st["accent"])
     put(sheet, p, 480, 30, pad)
     p, pad = panel(220, 50, st, c=8, rim=4, tone=st["enemy"])
     put(sheet, p, 480, 130, pad)
@@ -391,5 +498,6 @@ def kit_sheet(st):
 
 if __name__ == "__main__":
     for key, st in LOOKS.items():
+        title_font(st)
         kit_sheet(st).convert("RGB").save(OUT + "kit_%s.png" % key)
         print("kit", key)

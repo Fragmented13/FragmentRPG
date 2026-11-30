@@ -317,6 +317,51 @@ What the frames say about our own code, beyond the plan's list:
   a thing that flies.
 - `[RPG|P] the player's character is not moved: knockback` is logged once a fight: the hero takes no shove, by design.
 
+### A third fight, on Angel's flat space (2026-11-29, 0.1.2)
+
+Angel levelled a field (a chequer of grass and stone tiles) and Claude played a third fight on it (seed 3408501968,
+five orders, ended with `/rpg stop` in round 3; clip `Videos\Captures\Hytale 2026-11-29 22-29-18.mp4`, 228 s).
+
+- The Skeleton Archer stands on a floor: Angel's diagnosis, seen. Its Shot still shows no arrow in any frame looked at
+  (ten a second through the move), only the ring under it and the mark over its target.
+- The hero stood upright at 0 health for the rest of the fight (0/54 on its plate; still in the turn strip).
+- At the game's lens (the client's own, 96) the five units fill a box 820 by 300 px of the 1920 by 1080 frame: about an
+  eighth of the screen. The hero stands about 160 px tall, the archer 105, the trork 125 with its axe up; the wolf is
+  85 px long.
+- At rest the bear's head touches the hero's back, and the wolf stands in front of the trork (seats).
+- The first number key after the chat closed did not take, twice (a Strike went out where Fireball was meant; a potion
+  was not drunk). Not known whether that is the plugin or the way computer use sends keys: to try by hand.
+- The client's `Settings.json` has `HideHud` (with `HideHotbar`, `HideCompass`, `HideNotifications`, `HideChat`,
+  `HideHeldItem`): a clean plate for a proof could be had with it. Not tried: it is Angel's setting.
+- A cast pushes the camera for about 0.5 s: the frame the Fireball lands in (0.67 s after the banner) is not the
+  overview shot (the far trees sit 20 px off), so a hit's frame cannot be laid over an idle one.
+
+For proofs on frames of the game (`design/render/real3.py`; the frames and what is drawn on them stay outside the
+repository): a lens half as wide shows the middle half of the frame, so a crop brought up to 1920 by 1080 stands in for
+a 58 degree lens; the game's nameplates are taken out stroke by stroke (a top-hat filter finds thin pale strokes; the
+one that lies across another unit is put back from a frame in which its owner is dead); units are cut from the floor
+with GrabCut, the wolf by the difference from that same frame, and a struck unit by the game's own orange tint.
+
+### The game's own interface pictures (read in place 2026-11-29, 0.7.7 Assets.zip)
+
+306 PNGs under `Common/UI`: 130 in `Custom/Common`, 72 in `Custom/Pages`, 25 in `ItemQualities`. Names and sizes are
+facts and may be written down; the pictures are never copied. What a fight's interface could lean on, to try in P3.2
+(our markup already takes the game's own styles, as the fishing kit's scrollbar does with `$C.@DefaultScrollbarStyle`;
+whether a path to one of these pictures resolves from our pack is untried):
+
+| What | Names (each `@2x.png` unless said), size in px |
+|---|---|
+| Panels | `ContainerPatch` and `ContainerFullPatch` 132x132, `RunicContainer` 440x440, `ContainerPanelPatch` and `ContainerPanelLightPatch` 24x24, `TooltipDefaultBackground` 107x107, `ContainerHeader` 1428x76, `ContainerDecorationTop`/`Bottom` 472x22 |
+| Slots and tooltips by quality | `ItemQualities/Slots/Slot<Common, Uncommon, Rare, Epic, Legendary, Default, Junk, Tool, Developer>`, `ItemQualities/Tooltips/ItemTooltip<Quality>` and `...Arrow` |
+| Buttons, tabs | `Buttons/Primary`, `Secondary`, `Tertiary`, `Destructive`, `Disabled` 440x88 (with `_Hovered`, `_Pressed`), `Primary_Square` 88x88, `Tab` 166x124 with `TabSelectedOverlay`, `HeaderTabBackground` 98x68 |
+| Small parts | `InputBinding` 32x32 (a key cap), `ProgressBar` and `ProgressBarFill` 284x8, `ProgressBarEffect` 106x60, `RunicCheckChecked`/`Empty`/`Locked`/`Ready` 54x54, `RunicArrow` 48x48, `RunicGlow` 240x58, `IngredientSlot` 144x144 |
+| Marks for kinds of creature | `Pages/Memories/categories/<Abyssal, Avian, Critter, Elemental, Feran, Fiend, ...>` and `...Complete`: pale silhouettes, the game's own precedent for a mark in place of a portrait |
+| The HUD's hint panels | `Custom/Hud/ToolsLegends/HintContainerPanelPatch`, `LegendContainerPanelPatch` |
+
+What they have in common, and what look D in the mock takes from them: navy fields, a thin double border, small round
+corners, a stepped knot in a panel's corners, gold only for what is selected, pale blue-white marks, and an item slot
+raked from one corner with its quality's colour.
+
 ## Engine levers for P3 (read 2026-11-29 in the 0.7.7 jar)
 
 Read with `javap` (`-p` for fields); none is used yet, so each needs its first try in the game.

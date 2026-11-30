@@ -10,8 +10,10 @@ Hytale's own death) are in the design doc and in 0.1.2, which played two fights 
 fight, finished) is planned: Claude played and recorded two fights on Nov 29 and measured them against Angel's bar
 (his Grimwilds pictures and the best-presented turn-based games); the gap, the engine's levers and eight steps
 (P3.0 to P3.7) are in the doc's fourth tab. The first mock of the bar (a new stage, three looks for the interface, a hit
-cut in blocks) went to Angel on Nov 29. Next: P3.0 (six faults, the prompt is written) and Angel's pick of a look,
-before any markup is written. His condition for all of it: keep the Hytale style, blocks.
+cut in blocks) went to Angel on Nov 29: he liked the screens and none of the three looks, and found stand-ins hard to
+judge ("it isn't hytale"). A fourth look, D Native (Hytale's own interface language), and look A then went to him laid
+over frames of a third fight played on his flat space. Next: P3.0 (six faults, the prompt is written) and Angel's word
+on the look, before any markup is written. His condition for all of it: keep the Hytale style, blocks.
 
 - Design doc (four tabs): https://claude.ai/artifact/HT4z6yHfVeFph3org1xaAr
 - Mockups canvas: https://claude.ai/artifact/LTePTHeQssoDujg7nDznRP
@@ -104,6 +106,9 @@ board from its template, and `design/mockups/preview/` plays a board outside the
 The P3 mock (Nov 29): `design/render/stage3.py all` (the new stage, its masks and portraits, the bar's two measures),
 `hud3.py` (the interface kit in three looks, drawn from shapes) and `screen3.py all` (the screens: today's interface,
 your turn in each look, a hit, the looks side by side), all into `/home/claude/render/out/p3/`.
+`design/render/real3.py <folder>` lays the same kit over frames of Angel's own game (prep, turn, hit): a proof for his
+eyes in the chat, at his word that stand-ins are hard to judge. Its frames and its pictures show Hytale's own art, so
+they live in a folder outside the repository (the script refuses one inside) and never go on the canvas.
 
 ## The working split so far
 As on the fishing project: Fable designs and polishes, Opus implements. Prompts for Opus are in `docs/prompts.md`.

@@ -72,15 +72,16 @@ def all_bodies(masks):
 
 
 # ------------------------------------------------------------------------------------------------ the kit's pieces, placed
-def rail(canvas, st, now="you", round_no=2, label="YOUR TURN"):
-    x = 596
+def rail(canvas, st, now="you", round_no=2, label="YOUR TURN", centre=False):
+    total = sum(92 if n == now else 70 for n, _s in ORDER) + 12 * (len(ORDER) - 1)
+    x = int((FW - (total + 140)) / 2 + 140) if centre else 596
     p, pad = panel(118, 62, st, c=10, rim=5)
     d = ImageDraw.Draw(p)
     o = pad * S
     text(d, (o + 59 * S, o + 13 * S), "ROUND", font("Bold", 11), st["dim"], anchor="mm", spacing=3 * S)
     text(d, (o + 59 * S, o + 39 * S), str(round_no), font("display", 34), st["num"], anchor="mm")
     put(canvas, p, x - 140, 22, pad)
-    strip, pad = panel(760, 10, st, c=3, rim=3)
+    strip, pad = panel(total + (20 if centre else 176), 10, st, c=3, rim=3)
     put(canvas, strip, x - 10, 20, pad)
     for name, side in ORDER:
         is_now = name == now
@@ -88,31 +89,39 @@ def rail(canvas, st, now="you", round_no=2, label="YOUR TURN"):
         t = token(name, w, h, st, side, now=is_now, done=(ORDER.index((name, side)) < [n for n, _s in ORDER].index(now)))
         if is_now:
             glow = Image.new("RGBA", (t.width + 40 * S, t.height + 40 * S), (0, 0, 0, 0))
-            glow.paste(st["line"] + (255,), (20 * S, 20 * S), t.split()[3])
+            glow.paste(st["accent"] + (255,), (20 * S, 20 * S), t.split()[3])
             glow = glow.filter(ImageFilter.GaussianBlur(9 * S))
             put(canvas, glow, x - 20, 28 - 20)
         put(canvas, t, x, 28)
         if is_now:
-            lab, lp = panel(96, 26, st, c=6, rim=3, tone=st["line"])
+            lab, lp = panel(96, 26, st, c=6, rim=3, tone=st["accent"])
             d = ImageDraw.Draw(lab)
             text(d, (lp * S + 48 * S, lp * S + 13 * S), label, font("ExtraBold", 11), st["ink"], anchor="mm", spacing=S)
             put(canvas, lab, x - 2, 28 + h + 2, lp)
         x += w + 12
 
 
+SIG_GLYPH = {"you": "inferno", "mage": "inferno"}
+LEVEL = "3"
+
+
 def party(canvas, st, now="you", dim=False):
-    y = 792
+    y = 1072 - 70 * len(PARTY)
     for key, name, role, hp, hpmax, mp, mpmax, sig in PARTY:
         is_now = key == now
         x = 40 if is_now else 24
-        p, pad = panel(392, 62, st, c=10, rim=5, tone=st["line"] if is_now else None, glow=st["line"] if is_now else None, seed=hash(key) % 97)
+        p, pad = panel(392, 62, st, c=10, rim=5, tone=st["accent"] if is_now else None, glow=st["accent"] if is_now else None, seed=sum(map(ord, key)) % 97)
         d = ImageDraw.Draw(p)
         o = pad * S
-        head = Image.open(OUT + "p_" + key + ".png").convert("RGBA").resize((52 * S, 52 * S), Image.LANCZOS)
         hm = hud3.mask_of((52 * S, 52 * S), hud3.shape((0, 0, 52 * S - 1, 52 * S - 1), 7 * S, st["corner"]))
         back = Image.fromarray(np.clip(hud3.vgrad(52 * S, 52 * S, tuple(int(v * 0.6) for v in st["ally"]), tuple(int(v * 0.2) for v in st["ally"])), 0, 255).astype(np.uint8))
         p.paste(back, (o + 5 * S, o + 5 * S), hm)
-        p.paste(head, (o + 5 * S, o + 5 * S), ImageChops.multiply(head.split()[3], hm))
+        if key in hud3.KINDS:
+            g = glyph(hud3.KINDS[key], 40, top=(240, 244, 255), bot=(196, 206, 240))
+            p.alpha_composite(g, (o + 11 * S, o + 11 * S))
+        else:
+            head = Image.open(OUT + "p_" + key + ".png").convert("RGBA").resize((52 * S, 52 * S), Image.LANCZOS)
+            p.paste(head, (o + 5 * S, o + 5 * S), ImageChops.multiply(head.split()[3], hm))
         d.line([(o + 5 * S + px, o + 5 * S + py) for px, py in hud3.shape((0, 0, 52 * S - 1, 52 * S - 1), 7 * S, st["corner"])] + [(o + 5 * S + 7 * S, o + 5 * S)],
                fill=st["rim_edge"] + (255,), width=S)
         text(d, (o + 66 * S, o + 6 * S), name, font("Bold", 17), st["ink"], shade=(0, 0, 0, 120) if st["key"] in DARK else None)
@@ -121,13 +130,14 @@ def party(canvas, st, now="you", dim=False):
         bx = o + 66 * S
         p.alpha_composite(bar(214, 15, st, hp / hpmax, st["hp"]), (bx, o + 28 * S))
         p.alpha_composite(bar(214, 8, st, mp / mpmax, st["mp"]), (bx - 3 * S, o + 45 * S))
-        text(d, (o + 286 * S, o + 27 * S), "%d" % hp, font("ExtraBold", 15), st["ink"], shade=None)
+        text(d, (o + 286 * S, o + 27 * S), "%d" % hp, font("ExtraBold", 15), st["hp"][0] if hp <= 0.2 * hpmax else st["ink"], shade=None)
         hx = o + 286 * S + d.textlength("%d" % hp, font=font("ExtraBold", 15))
         text(d, (hx, o + 30 * S), "/%d" % hpmax, font("SemiBold", 11), st["dim"], shade=None)
         text(d, (o + 286 * S, o + 43 * S), "%d/%d" % (mp, mpmax), font("SemiBold", 10), st["mp"][0], shade=None)
-        p.alpha_composite(bar(52, 6, st, sig, st["sig"], slant=2), (o + 332 * S, o + 47 * S))
-        p.alpha_composite(glyph("inferno" if key == "you" else "taunt", 13), (o + 371 * S, o + 6 * S))
-        text(d, (o + 366 * S, o + 13 * S), "%d%%" % round(sig * 100), font("Bold", 10), st["sig"][0] if st["key"] in DARK else st["sig"][1], anchor="rm", shade=None)
+        if sig is not None:
+            p.alpha_composite(bar(52, 6, st, sig, st["sig"], slant=2), (o + 332 * S, o + 47 * S))
+            p.alpha_composite(glyph(SIG_GLYPH.get(key, "taunt"), 13), (o + 371 * S, o + 6 * S))
+            text(d, (o + 366 * S, o + 13 * S), "%d%%" % round(sig * 100), font("Bold", 10), st["sig"][0] if st["key"] in DARK else st["sig"][1], anchor="rm", shade=None)
         if key == "kira":
             chip, cp = panel(64, 20, st, c=5, rim=2, tone=st["ally"])
             cd = ImageDraw.Draw(chip)
@@ -137,7 +147,7 @@ def party(canvas, st, now="you", dim=False):
         if dim:
             piece.putalpha(piece.split()[3].point(lambda v: int(v * 0.8)))
         canvas.alpha_composite(piece, (x - pad, y - pad))
-        lv = badge("3", 26, st)
+        lv = badge(LEVEL, 26, st)
         put(canvas, lv, x - 8, y - 8)
         y += 70
 
@@ -157,7 +167,7 @@ def skillbar(canvas, st, chosen=1, dim=False):
         locked = g == "lock"
         waiting = g == "inferno"
         if i == chosen:
-            fr, fp = panel(84, 84, st, c=11, rim=5, tone=st["line"], glow=st["line"])
+            fr, fp = panel(84, 84, st, c=11, rim=5, tone=st["accent"], glow=st["accent"])
             put(lay, fr, x - 6, y - 6, fp)
         put(lay, icon(g, 72, st, el, dim=locked or waiting), x, y)
         put(lay, badge(str(i + 1), 26, st, tone=None if not locked else (120, 122, 130)), x - 10, y - 10)
@@ -171,12 +181,12 @@ def skillbar(canvas, st, chosen=1, dim=False):
             text(cd, (cp * S + cw * S / 2, cp * S + 10 * S), cost, font("ExtraBold", 11), colour, anchor="mm", shade=None)
             put(lay, chip, x + 72 - cw + 5, y + 72 - 15, cp)
         if waiting:
-            put(lay, bar(60, 6, st, 0.30, st["sig"], slant=2), x + 6, y + 6)
+            put(lay, bar(60, 6, st, float(cost.strip("%")) / 100.0, st["sig"], slant=2), x + 6, y + 6)
         label = name if not locked else cost
         if st["key"] in DARK:
             d1.text((x + 36 + 1, 956 + 72 + 16 + 1), label, font=ImageFont.truetype(hud3.INTER % "SemiBold", 13), fill=(0, 0, 0, 255), anchor="mm")
         d1.text((x + 36, 956 + 72 + 16), label, font=ImageFont.truetype(hud3.INTER % ("Bold" if i == chosen else "SemiBold"), 13),
-                fill=(st["dim"] if locked else st["line"] if i == chosen and st["key"] in DARK else st["ink"]) + (255,), anchor="mm")
+                fill=(st["dim"] if locked else st["accent"] if i == chosen and st["key"] in DARK else st["ink"]) + (255,), anchor="mm")
         x += 92
     if dim:
         lay.putalpha(lay.split()[3].point(lambda v: int(v * 0.42)))
@@ -204,15 +214,16 @@ def card(canvas, st):
         text(d, (o + 140 * S, y), value, font("Bold", 15), colour, shade=None)
         y += 25 * S
     d.line([(o + 18 * S, o + 208 * S), (o + 434 * S, o + 208 * S)], fill=st["line"] + (150,), width=S)
-    text(d, (o + 20 * S, o + 220 * S), "Click an enemy", font("Bold", 15), st["line"] if dark else st["line_lo"], shade=None)
+    text(d, (o + 20 * S, o + 220 * S), "Click an enemy", font("Bold", 15), st["accent"] if dark else st["line_lo"], shade=None)
     text(d, (o + 432 * S, o + 222 * S), "Right-click repeats", font("Medium", 12), st["dim"], anchor="ra", shade=None)
     put(canvas, p, 1444, 804, pad)
 
 
-def foe_plate(canvas, st, meta, key, aimed=False, hp=None, ghost=None, status=None, back=False):
+def foe_plate(canvas, st, meta, key, aimed=False, hp=None, ghost=None, status=None, back=False, spot=None):
+    """spot: the plate's top middle, when it cannot sit over its unit (another unit stands there)."""
     if back:
         lay = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-        foe_plate(lay, st, meta, key, aimed, hp, ghost, status)
+        foe_plate(lay, st, meta, key, aimed, hp, ghost, status, spot=spot)
         lay.putalpha(lay.split()[3].point(lambda v: int(v * 0.34)))
         canvas.alpha_composite(lay)
         return
@@ -221,8 +232,11 @@ def foe_plate(canvas, st, meta, key, aimed=False, hp=None, ghost=None, status=No
     u = meta[key]
     cx = (u["box"][0] + u["box"][2]) / 2
     w, h = (252, 60) if aimed else (204, 46)
+    w += max(0, len(name) - 8) * (9 if aimed else 8)
     x, y = cx - w / 2, u["box"][1] - h - (34 if aimed else 20)
-    p, pad = panel(w, h, st, c=8, rim=4, tone=st["line"] if aimed else st["enemy"], glow=st["line"] if aimed else None, seed=len(key))
+    if spot:
+        x, y = spot[0] - w / 2, spot[1]
+    p, pad = panel(w, h, st, c=8, rim=4, tone=st["accent"] if aimed else st["enemy"], glow=st["accent"] if aimed else None, seed=len(key))
     d = ImageDraw.Draw(p)
     o = pad * S
     text(d, (o + 26 * S, o + (7 if aimed else 5) * S), name, font("Bold", 16 if aimed else 14), st["ink"], shade=(0, 0, 0, 120) if st["key"] in DARK else None)
@@ -233,7 +247,7 @@ def foe_plate(canvas, st, meta, key, aimed=False, hp=None, ghost=None, status=No
         text(d, (o + (w - 54) * S, o + 13 * S), "/%d" % top, font("SemiBold", 11), st["dim"], shade=None)
     p.alpha_composite(icon(intent, 30 if aimed else 26, st, "plain"), (o + (w - 40 if aimed else w - 36) * S, o + (22 if aimed else 12) * S))
     put(canvas, p, x, y, pad)
-    put(canvas, badge("3", 28, st, tone=st["enemy"]), x - 8, y + h / 2 - 14)
+    put(canvas, badge(LEVEL, 28, st, tone=st["enemy"]), x - 8, y + h / 2 - 14)
     tk = fin(token(at, 22, 26, st, 0))
     canvas.alpha_composite(tk, (int(x + w - 18), int(y - 12)))
     if status:
@@ -262,7 +276,7 @@ def cursor(canvas, x, y):
 
 
 def ribbon(canvas, st, words, y=170, w=420):
-    p, pad = panel(w, 54, st, c=14, rim=5, tone=st["line"], glow=st["line"])
+    p, pad = panel(w, 54, st, c=14, rim=5, tone=st["accent"], glow=st["accent"])
     d = ImageDraw.Draw(p)
     text(d, (pad * S + w * S / 2, pad * S + 25 * S), words, font("display", 30), st["num"] if st["key"] in DARK else st["ink"], anchor="mm",
          shade=(0, 0, 0, 140) if st["key"] in DARK else None, spacing=5 * S)
@@ -272,10 +286,11 @@ def ribbon(canvas, st, words, y=170, w=420):
 # ------------------------------------------------------------------------------------------------ the screens
 def screen_turn(key):
     st = LOOKS[key]
+    hud3.title_font(st)
     canvas, meta, masks = load()
     bodies = all_bodies(masks)
     you, wolf = meta["you"], meta["wolf"]
-    ground_ring(canvas, you["feet"], 62, st["line"] if key in DARK else (255, 214, 110), bodies)
+    ground_ring(canvas, you["feet"], 62, st["accent"] if key in DARK else (255, 214, 110), bodies)
     ground_ring(canvas, wolf["feet"], 96, (236, 70, 64), bodies)
     outline(canvas, masks["you"], (255, 220, 120), width=3, soft=6)
     outline(canvas, masks["wolf"], (255, 84, 72), width=3, soft=6)
@@ -406,55 +421,62 @@ def squares(buf, pts, colour, size=CELL, alpha=1.0):
             buf[y0:y0 + size, x0:x0 + size] = buf[y0:y0 + size, x0:x0 + size] * (1 - alpha) + c * alpha
 
 
-def screen_hit(key="hewn"):
-    st = LOOKS[key]
-    stage, meta, masks = load("_cast")
-    rng = np.random.default_rng(5)
-    wolf, you = meta["wolf"], meta["you"]
-    hx, hy = wolf["box"][0] + 62, (wolf["box"][1] + wolf["box"][3]) / 2 + 2           # where it lands: the wolf's chest
-    ox, oy = you["box"][0] + 80, you["box"][1] + 16                                 # the staff's light
+def hit_on(stage, meta, masks, st, caster="you", target="wolf", origin=None, land=None, number="20", number_at=None,
+           hp=23, ghost=1.0, status="BURN 2", back=("boar", "goblin"), spots=None, now="you", round_no=2, seed=5,
+           size=1.0, caster_lift=1.0, origin_glow=60):
+    """A Fireball landing, layered over any stage: the stage dims, light falls on the floor and on the target, a rim
+    flashes, the bolt's tail and the burst are cut in blocks, clods and sparks fly, the number comes last. origin is
+    where the bolt left from, land where it struck; spots are named places for plates that cannot sit over their unit;
+    size fits the burst to its target."""
+    spots = spots or {}
+    rng = np.random.default_rng(seed)
+    tgt, you = meta[target], meta[caster]
+    hx, hy = land or (tgt["box"][0] + 62, (tgt["box"][1] + tgt["box"][3]) / 2 + 2)
+    ox, oy = origin or (you["box"][0] + 80, you["box"][1] + 16)
     buf = np.asarray(stage.convert("RGB"), np.float32) / 255.0
     yy, xx = np.mgrid[0:FH, 0:FW].astype(np.float32)
     far = np.minimum(np.sqrt(((xx - hx) / 1500) ** 2 + ((yy - hy) / 900) ** 2),
                      np.sqrt(((xx - ox) / 900) ** 2 + ((yy - oy - 120) / 700) ** 2) + 0.12)
     buf *= (0.50 + 0.50 * np.clip(1 - far, 0, 1) ** 1.5)[..., None]                 # the stage dims away from the caster and the hit
     bodies = np.asarray(all_bodies(masks), np.float32)[..., None] / 255.0
-    wm = np.asarray(masks["wolf"], np.float32)[..., None] / 255.0
-    fx_, fy_ = wolf["feet"]
-    scorch = blob(fx_ - 30, fy_ + 4, 150, 40, (255, 255, 255), 0.55, 1.2)[..., :1] * (1 - bodies)
+    wm = np.asarray(masks[target], np.float32)[..., None] / 255.0
+    fx_, fy_ = tgt["feet"]
+    k = size
+    scorch = blob(fx_ - 30 * k, fy_ + 4, 150 * k, 40 * k, (255, 255, 255), 0.55, 1.2)[..., :1] * (1 - bodies)
     buf *= 1 - scorch * 0.75
-    add(buf, blob(fx_ - 30, fy_ + 6, 330, 92, (255, 150, 50), 0.70, 1.6) * (1 - bodies))   # light thrown on the floor
-    buf[:] = buf * (1 - wm) + np.clip(buf * np.array([1.25, 0.95, 0.75]) + np.array([0.30, 0.13, 0.02]), 0, 1) * wm   # the wolf lit by it
-    ym = np.asarray(masks["you"], np.float32)[..., None] / 255.0
-    buf[:] = buf * (1 - ym) + np.clip(buf * 1.08 + np.array([0.10, 0.06, 0.0]), 0, 1) * ym
+    add(buf, blob(fx_ - 30 * k, fy_ + 6, 330 * k, 92 * k, (255, 150, 50), 0.70, 1.6) * (1 - bodies))   # light thrown on the floor
+    buf[:] = buf * (1 - wm) + np.clip(buf * np.array([1.25, 0.95, 0.75]) + np.array([0.30, 0.13, 0.02]), 0, 1) * wm   # the target lit by it
+    ym = np.asarray(masks[caster], np.float32)[..., None] / 255.0
+    buf[:] = buf * (1 - ym) + np.clip(buf * (1 + 0.08 * caster_lift) + np.array([0.10, 0.06, 0.0]) * caster_lift, 0, 1) * ym
     canvas = Image.fromarray((np.clip(buf, 0, 1) * 255).astype(np.uint8)).convert("RGBA")
-    outline(canvas, masks["wolf"], (255, 255, 255), width=4, soft=9, strength=1.0)        # the rim flash
-    outline(canvas, masks["wolf"], (255, 170, 60), width=9, soft=12, strength=0.45)
+    outline(canvas, masks[target], (255, 255, 255), width=4, soft=9, strength=1.0)        # the rim flash
+    outline(canvas, masks[target], (255, 170, 60), width=9, soft=12, strength=0.45)
     buf = np.asarray(canvas.convert("RGB"), np.float32) / 255.0
     fx = np.zeros((FH, FW, 3), np.float32)
     n = 30                                                                           # the bolt's path: a tail that thins toward the caster
-    path = lambda t: (ox + (hx - ox) * t, oy + (hy - oy) * t - 120 * math.sin(math.pi * t))
+    arc = min(120.0, 0.26 * math.hypot(hx - ox, hy - oy))
+    path = lambda t: (ox + (hx - ox) * t, oy + (hy - oy) * t - arc * math.sin(math.pi * t))
     for i in range(n):
         t = i / (n - 1)
         px, py = path(t)
-        w = 4 + 26 * t ** 1.5
+        w = (4 + 26 * t ** 1.5) * k
         fx += blob(px, py, w * 3.0, w * 1.5, (255, 255, 255), 0.30 * t + 0.10, 1.4)
         fx += blob(px, py, w * 1.3, w * 0.8, (255, 255, 255), 0.75 * t ** 1.2, 1.2)
-    fx += blob(ox, oy, 60, 60, (255, 255, 255), 0.8, 1.6)                           # the staff still lit
+    fx += blob(ox, oy, origin_glow, origin_glow, (255, 255, 255), 0.8, 1.6)         # the caster's hand or staff still lit
     for i in range(16):                                                              # the burst: hard rays, a core
         a = i * 2 * math.pi / 16 + rng.uniform(-0.12, 0.12)
-        L = rng.uniform(120, 260) * (0.6 + 0.4 * abs(math.cos(a)))
+        L = rng.uniform(120, 260) * (0.6 + 0.4 * abs(math.cos(a))) * k
         w = rng.uniform(0.10, 0.18)
         tip = (hx + L * math.cos(a), hy + L * math.sin(a) * 0.8)
-        l = (hx + 40 * math.cos(a - w * 4), hy + 40 * math.sin(a - w * 4))
-        r = (hx + 40 * math.cos(a + w * 4), hy + 40 * math.sin(a + w * 4))
+        l = (hx + 40 * k * math.cos(a - w * 4), hy + 40 * k * math.sin(a - w * 4))
+        r = (hx + 40 * k * math.cos(a + w * 4), hy + 40 * k * math.sin(a + w * 4))
         fx += poly_light([l, tip, r], (255, 255, 255), blur=4, power=0.52)
         mid = (hx + L * 0.55 * math.cos(a), hy + L * 0.55 * math.sin(a) * 0.8)
         fx += poly_light([l, mid, r], (255, 255, 255), blur=2, power=0.45)
-    fx += blob(hx, hy, 170, 140, (255, 255, 255), 0.6, 1.5)
-    fx += blob(hx, hy, 84, 72, (255, 255, 255), 1.0, 1.0)
+    fx += blob(hx, hy, 170 * k, 140 * k, (255, 255, 255), 0.6, 1.5)
+    fx += blob(hx, hy, 84 * k, 72 * k, (255, 255, 255), 1.0, 1.0)
     ring = Image.new("L", (FW, FH), 0)
-    ImageDraw.Draw(ring).ellipse([hx - 204, hy - 142, hx + 204, hy + 142], outline=255, width=13)
+    ImageDraw.Draw(ring).ellipse([hx - 204 * k, hy - 142 * k, hx + 204 * k, hy + 142 * k], outline=255, width=max(8, int(13 * k)))
     fx += (np.asarray(ring, np.float32) / 255.0 * 0.34)[..., None]
     glow = np.asarray(Image.fromarray((np.clip(fx, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(22)), np.float32) / 255.0
     add(buf, glow * np.array([1.0, 0.55, 0.18]) * 0.55)                               # a soft bloom under the hard squares
@@ -464,7 +486,7 @@ def screen_hit(key="hewn"):
     sparks = []
     for i in range(54):                                                             # sparks: single squares, each with a tail of one
         a = rng.uniform(0, 2 * math.pi)
-        L = rng.uniform(90, 360)
+        L = rng.uniform(90, 360) * k
         px, py = hx + L * math.cos(a), hy + L * math.sin(a) * 0.78 - rng.uniform(0, 50)
         sparks.append((px, py))
         squares(buf, [(px - 9 * math.cos(a), py - 9 * math.sin(a) * 0.78)], (255, 150, 40), alpha=0.9)
@@ -477,7 +499,7 @@ def screen_hit(key="hewn"):
     d = ImageDraw.Draw(canvas)
     for i in range(16):                                                             # clods thrown up from the floor
         a = rng.uniform(math.pi * 1.05, math.pi * 1.95)
-        L = rng.uniform(110, 270)
+        L = rng.uniform(110, 270) * k
         px, py = hx + L * math.cos(a) * 1.15, fy_ - 6 + L * math.sin(a) * 0.62
         s_ = int(rng.integers(1, 3)) * CELL
         px, py = px // CELL * CELL, py // CELL * CELL
@@ -487,31 +509,39 @@ def screen_hit(key="hewn"):
     smoke = Image.new("RGBA", canvas.size, (0, 0, 0, 0))                           # smoke: grey squares going up
     sd = ImageDraw.Draw(smoke)
     for i in range(7):
-        px, py = hx + rng.uniform(-110, 120), hy - rng.uniform(150, 250)
+        px, py = hx + rng.uniform(-110, 120) * k, hy - rng.uniform(150, 250) * k
         s_ = int(rng.integers(3, 6)) * CELL
         px, py = px // CELL * CELL, py // CELL * CELL
         sd.rectangle([px, py, px + s_, py + s_], fill=(96, 84, 78, 86))
     canvas.alpha_composite(smoke)
-    outline(canvas, masks["wolf"], (255, 255, 255), width=3, soft=5, strength=0.9)       # the rim again, over the burst
-    for k in ("boar", "goblin"):
-        foe_plate(canvas, st, meta, k, back=True)
-    foe_plate(canvas, st, meta, "wolf", aimed=True, hp=23, ghost=1.0, status="BURN 2")
-    rail(canvas, st, label="ACTING")
-    ribbon(canvas, st, "FIREBALL")
+    outline(canvas, masks[target], (255, 255, 255), width=3, soft=5, strength=0.9)       # the rim again, over the burst
+    for k in back:
+        foe_plate(canvas, st, meta, k, back=True, spot=spots.get(k))
+    foe_plate(canvas, st, meta, target, aimed=True, hp=hp, ghost=ghost, status=status, spot=spots.get(target))
+    rail(canvas, st, now=now, round_no=round_no, label="ACTING", centre=(now != "you"))
+    ribbon(canvas, st, "FIREBALL", y=170 if now == "you" else 178)
     num = Image.new("RGBA", (360 * S, 220 * S), (0, 0, 0, 0))                       # the number: big, in the element's colour, tilted
     nd = ImageDraw.Draw(num)
     f = font("display", 124)
     for dx in range(-6, 7, 2):
         for dy in range(-6, 7, 2):
-            nd.text((180 * S + dx * S, 104 * S + dy * S), "20", font=f, fill=(38, 12, 6, 255), anchor="mm")
+            nd.text((180 * S + dx * S, 104 * S + dy * S), number, font=f, fill=(38, 12, 6, 255), anchor="mm")
     face = Image.new("L", num.size, 0)
-    ImageDraw.Draw(face).text((180 * S, 104 * S), "20", font=f, fill=255, anchor="mm")
+    ImageDraw.Draw(face).text((180 * S, 104 * S), number, font=f, fill=255, anchor="mm")
     grad = Image.fromarray(np.clip(hud3.vgrad(num.width, num.height, (255, 250, 214), (255, 122, 30)), 0, 255).astype(np.uint8))
     num.paste(grad, (0, 0), face)
     num = fin(num).rotate(7, resample=Image.BICUBIC, expand=True)
-    canvas.alpha_composite(num, (int(wolf["box"][2] - 250), int(wolf["box"][1] - 300)))
-    party(canvas, st, dim=True)
+    canvas.alpha_composite(num, tuple(int(v) for v in (number_at or (tgt["box"][2] - 250, tgt["box"][1] - 300))))
+    party(canvas, st, now=now, dim=True)
     skillbar(canvas, st, dim=True)
+    return canvas
+
+
+def screen_hit(key="hewn"):
+    st = LOOKS[key]
+    hud3.title_font(st)
+    stage, meta, masks = load("_cast")
+    canvas = hit_on(stage, meta, masks, st)
     canvas.convert("RGB").save(OUT + "screen_hit.jpg", quality=92, subsampling=0)
     print("hit", key)
 

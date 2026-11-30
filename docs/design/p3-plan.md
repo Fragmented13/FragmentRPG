@@ -30,15 +30,15 @@ Written Nov 29 after two fights in RPGTEST on 0.1.2 that Claude played and recor
 
 | # | Fault | Seen in | Fixed in |
 |---|---|---|---|
-| 1 | The Skeleton Archer stood one block down: there was no block under its seat (Angel's finding; Claude first read it as a pose it was stuck in). Only its head and shoulders showed. A Shot also shows no arrow: a ring under the archer is all there is | Both fights | P3.0 (a seat over a hole is refused; the arrow), P3.1 (a level floor) |
-| 2 | The hero stays standing at 0 health (the bear lies down as it should) | Fight 2 | P3.0 |
-| 3 | A melee attacker covers its target from the camera: the bear stands over the wolf, the wolf bites from behind the hero | Both | P3.1 |
-| 4 | The Trork Warrior's plain attack is named Bite | Both | P3.0 |
+| 1 | The Skeleton Archer stood one block down: there was no block under its seat (Angel's finding; Claude first read it as a pose it was stuck in). On Angel's flat space (fight 3) it stands. A Shot still shows no arrow: a ring under the archer is all there is | Fights 1 and 2; the arrow in all three | P3.0 (a seat over a hole is refused; the arrow), P3.1 (a level floor) |
+| 2 | The hero stays standing at 0 health (the bear lies down as it should) | Fights 2 and 3 | P3.0 |
+| 3 | A melee attacker covers its target from the camera: the bear stands over the wolf, the wolf bites from behind the hero. At rest the bear's head touches the hero's back and the wolf stands in front of the trork | All three | P3.1 |
+| 4 | The Trork Warrior's plain attack is named Bite | All three | P3.0 |
 | 5 | The strip's line still says "Your turn: Mage" under Victory | Fight 1 | P3.0 |
-| 6 | The start message is a chat line across the left of the screen, and the game's key hints (Creative Tools, Inventory, Map) stay on | Both | P3.0 |
+| 6 | The start message is a chat line across the left of the screen, and the game's key hints (Creative Tools, Inventory, Map) stay on | All three | P3.0 |
 | 7 | Frost Bolt reads green, and its trail is a row of flames that stand still | Fight 1 | P3.0 (a stand-in that reads as ice), then P3.4 (its own look) |
-| 8 | Enemy plates overlap each other and the models | Both | P3.2 |
-| 9 | A fight takes the ground as it is: holes and bushes on the stage (fault 1 is one result) | Both | P3.1 |
+| 8 | Enemy plates overlap each other and the models | All three | P3.2 |
+| 9 | A fight takes the ground as it is: holes and bushes on the stage (fault 1 is one result) | Fights 1 and 2 | P3.1 |
 
 ## What the engine gives us
 
@@ -91,8 +91,9 @@ Each step ends in a build Angel plays. Fable leads a step with a mock and the as
 
 | What | Proposal |
 |---|---|
-| The interface's look | Three looks mocked on Nov 29 on one stage with stand-in creatures (sent in the chat; `design/render/screen3.py` draws them): A Hewn, iron and gold cut in block steps; B Forged, the same with cut corners and diamonds; C Carved, stone and parchment. Pick one, or parts of each, before any markup is written |
-| An effect's grain | The mock's Fireball is squares of flat colour over soft light (rule 8). Say if that is the grain you want before the first real effects are made |
-| Where a fight stands | P3.1 tries a levelled floor first; a built arena room waits on the instance test that milestone 2 needs anyway |
+| The interface's look | Nov 29, first mock (stand-in creatures): Angel liked the screens as wholes ("look great, better than before") and none of the three looks set side by side (A Hewn, B Forged, C Carved): "hard to say, because it isn't hytale". So a fourth, D Native, built the way Hytale builds its own menus (navy fields, a thin double border, small round corners, gold only for what is chosen, pale marks, key caps, slots raked with a colour as the game's own item slots are), and D and A were laid over frames of his own game from a third fight (sent in the chat; never on the canvas or in the repo). Waits on his word: D, A, or what to change |
+| Portraits | The turn order and the plates need a face for each unit, and we cannot ship Hytale's own art. The proofs use a pale mark for each kind of creature (wolf, bear, skull, trork, hat), as the game's own Memories page does for its creature families. Proposed: marks first; heads later if a 3D preview in the interface turns out to work |
+| An effect's grain | The mocks' Fireball is squares of flat colour over soft light (rule 8). Say if that is the grain you want before the first real effects are made |
+| Where a fight stands | Angel's flat space (a chequer of grass and stone tiles) works as a floor: nothing in the way, and the tiles give the eye depth. P3.1 builds on it: a fight lays or asks for a floor like it; a built arena room waits on the instance test that milestone 2 needs anyway |
 | The hit tint | The 8 ticks you picked stay as the length; its first 2 or 3 frames become a white rim, the rest the element's colour. Check 5 will show both |
-| Enemy plates | On the screen's edge with a marker over the unit, or over the unit itself (as mocked): the server does not know the window's size, so this needs a try in the game |
+| Enemy plates | Over the unit (as in the proofs; one goes under its unit when another unit stands over it), or on the screen's edge with a marker: the server does not know the window's size, so this needs a try in the game |
