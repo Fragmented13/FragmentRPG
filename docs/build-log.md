@@ -329,3 +329,32 @@ menu and the Game Bar overlay were opened and closed, and one click may have lan
 - Grimwilds itself was not found by search (the results are a tabletop game of a near name): the bar there is his
   five pictures, which stay out of the repo.
 
+## 2026-11-29, late night: Angel's second set of pictures, and the first mock of the bar (Fable 5.2)
+
+Angel, while the plan was being written: the archer "bug" was a missing block (it stood one block down; he made a flat
+space), and eleven more pictures: a Grimwilds boss fight, a results tally, a skill ring, a Minecraft server's tooltip and
+its effects. Learn from Path of Exile 1 and 2, Diablo and Minecraft servers, and keep the Hytale style: blocks.
+
+**What was done**
+- Fault 1 corrected everywhere (P3 tab rev 3 and its copy, the P3.0 prompt, the tech notes): a seat over a hole, not a
+  pose. P3.0 gets a guard (a fight does not start with a seat off the floor) and the Shot's arrow; the floor is P3.1.
+- The P3 tab gained rule 8 (everything is cut in blocks: an effect is squares of flat colour, a panel steps at its
+  corners), a results tally in P3.7 after his picture, and two open choices (the look, an effect's grain).
+- The first mock, 1920 by 1080, stand-in creatures, sent in the chat (not on the canvas yet):
+  `design/render/stage3.py` (P3.1's stage: seats in two arcs, 6.5 blocks between the fronts, a side-on 44 degree lens,
+  a dirt floor; it prints each unit's share shown and the size of a unit at an enemy seat against the mirrored ally
+  seat), `hud3.py` (the kit drawn from shapes in three looks: Hewn, Forged, Carved; frames, bars, icons, tokens,
+  badges) and `screen3.py` (today's interface at its measured sizes; your turn in each look; a Fireball landing with
+  the effect cut in blocks; the three looks' lower thirds).
+
+**The numbers**
+- The mock stage: every unit 98.5% shown or more; a unit at an enemy seat stands 89 to 94% as tall as at the mirrored
+  ally seat; humanoids about 250 px tall at 1080p (the recorded fight: enemies 60 to 110 px, the hero about 190).
+- The mock's party is the test fight's level 3 from `rules_v0.py` (Mage 54 health and 64 mana, Tank 96 and 40, Bear
+  102 and 24, Owl 54 and 64); the boar carries the Trork Warrior's 62, the goblin the Skeleton Archer's 48, the wolf
+  the Wolf's 43. Skill costs and Fireball's numbers are `skills.json`'s.
+
+**Open**
+- Angel's pick of a look (A, B or C, or parts) and of the effect's grain; then the kit as real textures and markup.
+- The mock on the Mockups canvas; the second set of pictures stays out of the repo, like the first.
+

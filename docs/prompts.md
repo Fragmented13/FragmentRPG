@@ -141,12 +141,13 @@ Read docs/design/p3-plan.md ("Faults found") and docs/tech-notes.md ("The third 
 Fix faults 1, 2, 4, 5, 6 and 7. No rule and no timing changes; mvn -q test stays green (128 or more). Never guess a
 Hytale name: javap first, and note what you read in docs/tech-notes.md.
 
-1. The Skeleton Archer sits half in the ground for the whole fight and plays no clip. Find out why first: its role
-   in Server/NPC/Roles of Assets.zip (read in place on the PC), its start state, what brings it up, and what a held
-   (Frozen) unit skips. Then make it stand before it is held: let it finish rising, set its state, or give it a role
-   of our own that starts standing. Check every creature in clips.json the same way (check 1 can print each unit's
-   state). Its Shot must show: the windup and attack clips on the standing skeleton, and an arrow that flies
-   (look.json has no travel effect for the plain element; pick a stand-in from the game's own files).
+1. A seat over a hole. The Skeleton Archer stood one block down for two whole fights, only its head and shoulders
+   showing: there was no block under its seat (Angel found it; Arena.grounded puts each unit on whatever ground is
+   under its seat). Every seat must stand at the floor the player stands on: if the block under a seat is missing or
+   a block stands in it, the fight does not start and says which seat (P3.1 will make a floor; this is the guard).
+   Then the archer's Shot: check in the game that its windup and attack clips show now that it stands in sight, and
+   give a Shot an arrow that flies (look.json has no travel effect for the plain element; pick a stand-in from the
+   game's own files).
 2. The hero stays upright at 0 health. It must fall and stay down until it is revived or the fight ends, as the bear
    does (ClipCue.lieDown): find which of the player's sets holds a lying pose and why the present clips do not hold.
 4. A shown name for a move by unit: a "names" map in look.json (unit, move, shown name), used by the banner, the

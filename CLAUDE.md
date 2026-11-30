@@ -9,8 +9,9 @@ units stand and run, clips, numbers and the hero's clips work. His picks (a 0.50
 Hytale's own death) are in the design doc and in 0.1.2, which played two fights cleanly. P2 is done. P3 (the same
 fight, finished) is planned: Claude played and recorded two fights on Nov 29 and measured them against Angel's bar
 (his Grimwilds pictures and the best-presented turn-based games); the gap, the engine's levers and eight steps
-(P3.0 to P3.7) are in the doc's fourth tab. Next: P3.0 (six faults, the prompt is written), then the stage mock and two
-looks for the interface, which Angel picks from before any markup is written.
+(P3.0 to P3.7) are in the doc's fourth tab. The first mock of the bar (a new stage, three looks for the interface, a hit
+cut in blocks) went to Angel on Nov 29. Next: P3.0 (six faults, the prompt is written) and Angel's pick of a look,
+before any markup is written. His condition for all of it: keep the Hytale style, blocks.
 
 - Design doc (four tabs): https://claude.ai/artifact/HT4z6yHfVeFph3org1xaAr
 - Mockups canvas: https://claude.ai/artifact/LTePTHeQssoDujg7nDznRP
@@ -100,6 +101,9 @@ The scripts under `design/` use absolute paths. Link them into place before runn
 `ln -sfn "$PWD/design/render" /home/claude/render && ln -sfn "$PWD/design/mockups" /home/claude/rpg-mockups`.
 `design/render/motion.py all` renders the battle stage in layers, `design/mockups/build_board.py` builds the motion
 board from its template, and `design/mockups/preview/` plays a board outside the canvas with a local Chrome.
+The P3 mock (Nov 29): `design/render/stage3.py all` (the new stage, its masks and portraits, the bar's two measures),
+`hud3.py` (the interface kit in three looks, drawn from shapes) and `screen3.py all` (the screens: today's interface,
+your turn in each look, a hit, the looks side by side), all into `/home/claude/render/out/p3/`.
 
 ## The working split so far
 As on the fishing project: Fable designs and polishes, Opus implements. Prompts for Opus are in `docs/prompts.md`.

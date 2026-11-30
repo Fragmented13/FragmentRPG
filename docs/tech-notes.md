@@ -305,8 +305,10 @@ unit, is a whole order, so a fight can be played from zoomed captures of the win
 
 What the frames say about our own code, beyond the plan's list:
 
-- The Skeleton Archer never leaves the pose it spawns in: head and shoulders out of the ground. Not read yet: what in
-  its role brings it up, and whether a held (Frozen) unit can get there.
+- The Skeleton Archer showed only its head and shoulders for two whole fights. Claude read that as a pose it was
+  stuck in; Angel found the cause the same night: there was no block under its seat, so `Arena.grounded` stood it
+  one block down, in a hole (the frames show such holes all over that field). Whether its clips play was therefore
+  never seen. A Shot still shows no arrow: `look.json` has no travel effect for the plain element.
 - The hero is the player's own character. At 0 health it stays upright; the bear, on the same cue, falls and lies in
   Sleep as 0.1.2 meant.
 - A dash stops 1.3 blocks short of its target on the line from the runner's seat (`dashStop`), which from the
