@@ -1,0 +1,704 @@
+{
+ "Badge": {
+  "border": 0,
+  "h": 26,
+  "w": 26
+ },
+ "BadgeFoe": {
+  "border": 0,
+  "h": 28,
+  "w": 28
+ },
+ "Caps_Bite": {
+  "border": 0,
+  "h": 30,
+  "w": 96
+ },
+ "Caps_Chop": {
+  "border": 0,
+  "h": 30,
+  "w": 116
+ },
+ "Caps_Defeat": {
+  "border": 0,
+  "h": 30,
+  "w": 158
+ },
+ "Caps_Fireball": {
+  "border": 0,
+  "h": 30,
+  "w": 194
+ },
+ "Caps_FrostBolt": {
+  "border": 0,
+  "h": 30,
+  "w": 253
+ },
+ "Caps_Guard": {
+  "border": 0,
+  "h": 30,
+  "w": 144
+ },
+ "Caps_HeavySwing": {
+  "border": 0,
+  "h": 30,
+  "w": 293
+ },
+ "Caps_Inferno": {
+  "border": 0,
+  "h": 30,
+  "w": 184
+ },
+ "Caps_Maul": {
+  "border": 0,
+  "h": 30,
+  "w": 117
+ },
+ "Caps_Potion": {
+  "border": 0,
+  "h": 30,
+  "w": 164
+ },
+ "Caps_Roar": {
+  "border": 0,
+  "h": 30,
+  "w": 116
+ },
+ "Caps_Shot": {
+  "border": 0,
+  "h": 30,
+  "w": 112
+ },
+ "Caps_Strike": {
+  "border": 0,
+  "h": 30,
+  "w": 146
+ },
+ "Caps_Victory": {
+  "border": 0,
+  "h": 30,
+  "w": 190
+ },
+ "CellBack_Blood": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "CellBack_Earth": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "CellBack_Fire": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "CellBack_Ice": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "CellBack_Steel": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "CellBack_Teal": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "CellLip": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "CellShadow": {
+  "border": 0,
+  "h": 96,
+  "pad": 12,
+  "w": 96
+ },
+ "CellShadowUp": {
+  "border": 0,
+  "h": 96,
+  "pad": 12,
+  "w": 96
+ },
+ "Digit_0": {
+  "border": 0,
+  "h": 32,
+  "w": 23
+ },
+ "Digit_1": {
+  "border": 0,
+  "h": 31,
+  "w": 19
+ },
+ "Digit_2": {
+  "border": 0,
+  "h": 31,
+  "w": 24
+ },
+ "Digit_3": {
+  "border": 0,
+  "h": 32,
+  "w": 23
+ },
+ "Digit_4": {
+  "border": 0,
+  "h": 31,
+  "w": 23
+ },
+ "Digit_5": {
+  "border": 0,
+  "h": 32,
+  "w": 22
+ },
+ "Digit_6": {
+  "border": 0,
+  "h": 32,
+  "w": 23
+ },
+ "Digit_7": {
+  "border": 0,
+  "h": 31,
+  "w": 23
+ },
+ "Digit_8": {
+  "border": 0,
+  "h": 32,
+  "w": 20
+ },
+ "Digit_9": {
+  "border": 0,
+  "h": 32,
+  "w": 23
+ },
+ "FaceEdge": {
+  "border": 0,
+  "h": 52,
+  "w": 52
+ },
+ "FaceEdgeNow": {
+  "border": 0,
+  "h": 52,
+  "w": 52
+ },
+ "Face_Mage": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "FillAimHp": {
+  "border": 2,
+  "h": 10,
+  "w": 22
+ },
+ "FillFoeHp": {
+  "border": 2,
+  "h": 7,
+  "w": 22
+ },
+ "FillHp": {
+  "border": 2,
+  "h": 13,
+  "w": 22
+ },
+ "FillLost": {
+  "border": 2,
+  "h": 13,
+  "w": 22
+ },
+ "FillMp": {
+  "border": 2,
+  "h": 6,
+  "w": 22
+ },
+ "FillSig": {
+  "border": 2,
+  "h": 4,
+  "w": 22
+ },
+ "Frame": {
+  "border": 40,
+  "h": 108,
+  "pad": 14,
+  "w": 108
+ },
+ "FrameBig": {
+  "border": 44,
+  "h": 124,
+  "pad": 14,
+  "w": 124
+ },
+ "FrameGold": {
+  "border": 40,
+  "h": 108,
+  "pad": 14,
+  "w": 108
+ },
+ "Hat_Mage": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Hat_Mage_Cut": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "KeyOff_1": {
+  "border": 0,
+  "h": 26,
+  "w": 26
+ },
+ "KeyOff_2": {
+  "border": 0,
+  "h": 26,
+  "w": 26
+ },
+ "KeyOff_3": {
+  "border": 0,
+  "h": 26,
+  "w": 26
+ },
+ "KeyOff_4": {
+  "border": 0,
+  "h": 26,
+  "w": 26
+ },
+ "KeyOff_5": {
+  "border": 0,
+  "h": 26,
+  "w": 26
+ },
+ "KeyOff_6": {
+  "border": 0,
+  "h": 26,
+  "w": 26
+ },
+ "KeyOff_7": {
+  "border": 0,
+  "h": 26,
+  "w": 26
+ },
+ "KeyOff_8": {
+  "border": 0,
+  "h": 26,
+  "w": 26
+ },
+ "KeyOff_9": {
+  "border": 0,
+  "h": 26,
+  "w": 26
+ },
+ "Key_1": {
+  "border": 0,
+  "h": 26,
+  "w": 26
+ },
+ "Key_2": {
+  "border": 0,
+  "h": 26,
+  "w": 26
+ },
+ "Key_3": {
+  "border": 0,
+  "h": 26,
+  "w": 26
+ },
+ "Key_4": {
+  "border": 0,
+  "h": 26,
+  "w": 26
+ },
+ "Key_5": {
+  "border": 0,
+  "h": 26,
+  "w": 26
+ },
+ "Key_6": {
+  "border": 0,
+  "h": 26,
+  "w": 26
+ },
+ "Key_7": {
+  "border": 0,
+  "h": 26,
+  "w": 26
+ },
+ "Key_8": {
+  "border": 0,
+  "h": 26,
+  "w": 26
+ },
+ "Key_9": {
+  "border": 0,
+  "h": 26,
+  "w": 26
+ },
+ "Keystone": {
+  "border": 0,
+  "h": 11,
+  "w": 40
+ },
+ "Mark_Bear": {
+  "border": 0,
+  "h": 44,
+  "w": 44
+ },
+ "Mark_Skull": {
+  "border": 0,
+  "h": 44,
+  "w": 44
+ },
+ "Mark_Trork": {
+  "border": 0,
+  "h": 44,
+  "w": 44
+ },
+ "Mark_Wolf": {
+  "border": 0,
+  "h": 44,
+  "w": 44
+ },
+ "PanelCard": {
+  "border": 0,
+  "h": 290,
+  "pad": 14,
+  "w": 480
+ },
+ "PanelParty": {
+  "border": 0,
+  "face": [
+   19,
+   19,
+   52
+  ],
+  "h": 90,
+  "pad": 14,
+  "w": 420
+ },
+ "PanelPartyNow": {
+  "border": 0,
+  "face": [
+   19,
+   19,
+   52
+  ],
+  "h": 90,
+  "pad": 14,
+  "w": 420
+ },
+ "PanelRibbon": {
+  "border": 0,
+  "h": 82,
+  "pad": 14,
+  "w": 448
+ },
+ "PanelRound": {
+  "border": 0,
+  "h": 90,
+  "pad": 14,
+  "w": 146
+ },
+ "PanelSkills": {
+  "border": 0,
+  "h": 162,
+  "pad": 14,
+  "w": 888
+ },
+ "PennantBack_Ally": {
+  "border": 0,
+  "h": 90,
+  "w": 70
+ },
+ "PennantBack_Foe": {
+  "border": 0,
+  "h": 90,
+  "w": 70
+ },
+ "PennantBack_NowAlly": {
+  "border": 0,
+  "h": 118,
+  "w": 92
+ },
+ "PennantBack_NowFoe": {
+  "border": 0,
+  "h": 118,
+  "w": 92
+ },
+ "PennantShadow_L": {
+  "border": 0,
+  "h": 154,
+  "pad": 18,
+  "w": 128
+ },
+ "PennantShadow_S": {
+  "border": 0,
+  "h": 126,
+  "pad": 18,
+  "w": 106
+ },
+ "Pennant_Ally": {
+  "border": 0,
+  "face": [
+   7,
+   9,
+   56
+  ],
+  "h": 90,
+  "w": 70
+ },
+ "Pennant_Done": {
+  "border": 0,
+  "h": 90,
+  "w": 70
+ },
+ "Pennant_Foe": {
+  "border": 0,
+  "face": [
+   7,
+   9,
+   56
+  ],
+  "h": 90,
+  "w": 70
+ },
+ "Pennant_NowAlly": {
+  "border": 0,
+  "face": [
+   9,
+   11,
+   74
+  ],
+  "h": 118,
+  "w": 92
+ },
+ "Pennant_NowFoe": {
+  "border": 0,
+  "face": [
+   9,
+   11,
+   74
+  ],
+  "h": 118,
+  "w": 92
+ },
+ "PlateAim": {
+  "border": 38,
+  "h": 88,
+  "pad": 14,
+  "w": 92
+ },
+ "PlateFoe": {
+  "border": 28,
+  "h": 74,
+  "pad": 14,
+  "w": 76
+ },
+ "Rail": {
+  "border": 18,
+  "h": 38,
+  "pad": 14,
+  "w": 44
+ },
+ "Ribbon": {
+  "border": 32,
+  "h": 82,
+  "pad": 14,
+  "w": 88
+ },
+ "Skill_Bite": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Chop": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Fireball": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_FrostBolt": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Guard": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_HeavySwing": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Inferno": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Lock": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Maul": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Potion": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Roar": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Shot": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Strike": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "SlotOn": {
+  "border": 0,
+  "h": 112,
+  "pad": 14,
+  "w": 112
+ },
+ "Tag": {
+  "border": 21,
+  "h": 48,
+  "pad": 14,
+  "w": 52
+ },
+ "TagAlly": {
+  "border": 21,
+  "h": 48,
+  "pad": 14,
+  "w": 52
+ },
+ "TagFire": {
+  "border": 21,
+  "h": 50,
+  "pad": 14,
+  "w": 52
+ },
+ "TagGold": {
+  "border": 24,
+  "h": 54,
+  "pad": 14,
+  "w": 68
+ },
+ "TrackAimHp": {
+  "border": 3,
+  "h": 12,
+  "w": 24
+ },
+ "TrackFoeHp": {
+  "border": 3,
+  "h": 9,
+  "w": 24
+ },
+ "TrackHp": {
+  "border": 3,
+  "h": 15,
+  "w": 24
+ },
+ "TrackMp": {
+  "border": 3,
+  "h": 8,
+  "w": 24
+ },
+ "TrackSig": {
+  "border": 3,
+  "h": 6,
+  "w": 24
+ },
+ "Word_Bite": {
+  "border": 0,
+  "h": 32,
+  "w": 66
+ },
+ "Word_Chop": {
+  "border": 0,
+  "h": 44,
+  "w": 85
+ },
+ "Word_Defeat": {
+  "border": 0,
+  "h": 36,
+  "w": 104
+ },
+ "Word_Fireball": {
+  "border": 0,
+  "h": 36,
+  "w": 113
+ },
+ "Word_FrostBolt": {
+  "border": 0,
+  "h": 36,
+  "w": 150
+ },
+ "Word_Guard": {
+  "border": 0,
+  "h": 36,
+  "w": 96
+ },
+ "Word_HeavySwing": {
+  "border": 0,
+  "h": 42,
+  "w": 202
+ },
+ "Word_Inferno": {
+  "border": 0,
+  "h": 36,
+  "w": 116
+ },
+ "Word_Maul": {
+  "border": 0,
+  "h": 36,
+  "w": 81
+ },
+ "Word_Potion": {
+  "border": 0,
+  "h": 32,
+  "w": 103
+ },
+ "Word_Roar": {
+  "border": 0,
+  "h": 32,
+  "w": 79
+ },
+ "Word_Shot": {
+  "border": 0,
+  "h": 35,
+  "w": 73
+ },
+ "Word_Strike": {
+  "border": 0,
+  "h": 36,
+  "w": 90
+ },
+ "Word_Victory": {
+  "border": 0,
+  "h": 41,
+  "w": 118
+ }
+}
