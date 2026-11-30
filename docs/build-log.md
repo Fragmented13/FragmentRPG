@@ -473,7 +473,7 @@ were made there, in `UserData/FragmentDev/p3study/vfx`, to look at)
 - The Aberrant Brute's role (`Zombie_Aberrant_Big`) has no picture of its own (`Zombie_Aberrant` has).
 - Nothing of P3.0, P3.1 or P3.2 is built.
 
-## 2026-11-30, 14:50 Central: more clips for creatures, and a shadow pass (Fable 5.2)
+## 2026-11-30, 14:40 Central: more clips for creatures, and a shadow pass (Fable 5.2)
 
 Angel, away from his PC: "what do you think of giving the creatures more animation? ... some creatures only have a
 limited amount ... and none that are 'spells' like what if we wanted to give a creature acid breath, or a boss last
