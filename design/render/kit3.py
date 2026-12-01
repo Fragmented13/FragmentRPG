@@ -134,14 +134,20 @@ def pieces():
     for hue in hud3.BACKS:                                                     # a cell in three layers, for one of the game's own
         out["CellBack_" + hue] = (hud3.cell_back(hue, 72, ST), 0)              # pictures: this ground, the picture, then CellLip
     out["CellLip"] = (hud3.cell_lip(72, ST), 0)
+    n_, _pts, cm = hud3.cell_shape(72, ST)                                     # a dark veil in a cell's own shape: laid over a
+    veil = Image.new("RGBA", (n_, n_), (6, 6, 12, 0))                          # move that cannot be used now
+    veil.putalpha(cm.point(lambda v: v * 150 // 255))
+    out["CellVeil"] = (veil, 0)
     for n in range(1, 10):
         out["Key_%d" % n] = (badge(str(n), 26, ST), 0)
         out["KeyOff_%d" % n] = (badge(str(n), 26, ST, tone=(120, 122, 130)), 0)
     out["Badge"] = (badge("", 26, ST), 0)
     out["BadgeFoe"] = (badge("", 28, ST, tone=foe), 0)
     for name, h, colours in (("Hp", 15, ST["hp"]), ("Mp", 8, ST["mp"]), ("Sig", 6, ST["sig"]), ("FoeHp", 9, ST["hp"]), ("AimHp", 12, ST["hp"])):
-        out["Track" + name] = (bar(24, h, ST, 0.0, colours), 3)
-        out["Fill" + name] = (bar(24, h, ST, 1.0, colours).crop((S, S, 23 * S, (h - 1) * S)), 2)
+        # a border never takes the whole height: the client's 9-slice keeps a middle band (the Signature's bar is 6 px
+        # high, its fill 4), and these bars' ends are a pixel's worth of art, so a smaller border cuts nothing
+        out["Track" + name] = (bar(24, h, ST, 0.0, colours), min(3, (h - 1) // 2))
+        out["Fill" + name] = (bar(24, h, ST, 1.0, colours).crop((S, S, 23 * S, (h - 1) * S)), min(2, (h - 3) // 2))
     out["FillLost"] = (bar(24, 15, ST, 0.0, ST["hp"], ghost=1.0).crop((S, S, 23 * S, 14 * S)), 2)
     for name, side, now, w, h in (("Ally", 0, False, 70, 90), ("Foe", 1, False, 70, 90), ("NowAlly", 0, True, 92, 118), ("NowFoe", 1, True, 92, 118)):
         out["Pennant_" + name] = (token("x", w, h, ST, side, now=now, kind="none", part="cloth"), 0)
@@ -172,6 +178,37 @@ def manifest_of(folder):
     return MANIFEST if os.path.normpath(folder) == os.path.normpath(PACK) else os.path.join(folder, "kit.json")
 
 
+def probe(two):
+    """Check 11's question, which file the client draws: the 1x picture says 1x on blue, the @2x one 2x on red."""
+    n = 2 if two else 1
+    im = Image.new("RGBA", (96 * n, 48 * n), (150, 30, 30, 255) if two else (30, 60, 150, 255))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, im.width - 1, im.height - 1], outline=(255, 255, 255, 255), width=2 * n)
+    d.text((im.width // 2, im.height // 2), "2x" if two else "1x", font=ImageFont.truetype(hud3.INTER % "ExtraBold", 30 * n),
+           fill=(255, 255, 255, 255), anchor="mm")
+    return im
+
+
+LOOK = os.path.join(os.path.dirname(os.path.dirname(HERE)), "src", "main", "resources", "rpg", "look.json")
+
+
+def head_masks():
+    """A mask for each head square in look.json (kit.heads: a creature's head in the game's own 128 px picture of it),
+    and one for the whole picture. White where the picture shows and nothing elsewhere: laid on a picture drawn larger
+    than its place, it leaves the head's square alone (tech notes, "Heads cut by a mask"). Ours: no pixel of the game's."""
+    heads = json.load(open(LOOK)).get("kit", {}).get("heads", {})
+    out = {"HeadMask_Full": Image.new("RGBA", (128 * S, 128 * S), (255, 255, 255, 255))}
+    for role, square in sorted(heads.items()):
+        if role == "about":
+            continue
+        x, y, side = square
+        assert 0 <= x and 0 <= y and x + side <= 128 and y + side <= 128 and side >= 16, (role, x, y, side)
+        im = Image.new("RGBA", (128 * S, 128 * S), (255, 255, 255, 0))
+        im.paste((255, 255, 255, 255), (x * S, y * S, (x + side) * S, (y + side) * S))
+        out["HeadMask_%d_%d_%d" % (x, y, side)] = im
+    return out
+
+
 def export(folder):
     os.makedirs(folder, exist_ok=True)
     for old in os.listdir(folder):                              # a piece dropped from the kit leaves no file behind
@@ -188,6 +225,13 @@ def export(folder):
             manifest[name]["pad"] = pad
         if name in FACE:
             manifest[name]["face"] = list(FACE[name])
+    probe(True).save(os.path.join(folder, "Probe@2x.png"))
+    probe(False).save(os.path.join(folder, "Probe.png"))
+    manifest["Probe"] = {"w": 96, "h": 48, "border": 0}
+    for name, im in head_masks().items():
+        im.save(os.path.join(folder, name + "@2x.png"))
+        im.resize((128, 128), Image.BOX).save(os.path.join(folder, name + ".png"))       # hard edges stay where they are
+        manifest[name] = {"w": 128, "h": 128, "border": 0}
     json.dump(manifest, open(manifest_of(folder), "w"), indent=1, sort_keys=True)
     print(len(manifest), "pieces in", os.path.normpath(folder), "; manifest", os.path.normpath(manifest_of(folder)))
 

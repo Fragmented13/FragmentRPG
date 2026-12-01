@@ -636,3 +636,64 @@ purposes, so save both. New icons look better. Should be good for now to implant
 - Which purposes he has in mind for A and for B.
 - Still unpainted with the brush: plates, pennants, cell rims, the hit's effect sprites. Parked until the interface
   stands in the game, at his "works for now".
+
+## 2026-11-30, 19:50 Central: the interface stands in the game (P3.2, 0.1.3 and 0.1.4)
+
+Angel, 18:36: "pc on hytale open go ahead". Built here by Fable at his word, before P3.0 and P3.1 (the prompt allows
+it: plates docked). He was told at the start and again when the game dropped to the world list.
+
+**Built**
+- `tools/hud_ui.py` rewritten on the kit's manifest: `Rail.ui`, `Party.ui`, `Bar.ui`, `Card.ui`, `Ribbon.ui`,
+  `Foes.ui`, `Check11.ui` (and check 4's `Plates.ui` kept); P2's `Strip.ui`, `Turn.ui` and `Banner.ui` are gone.
+- `world/Kit` (the manifest), `world/Deck` (what a cell and the card say, from the rules alone), `world/BattleHud`
+  rewritten, `PanelCue` and `PlateCue` for the new panels, `Input`, `Battle` (the rail, the docked plates, who is
+  acting and who is aimed at), `BattleUnit` (a nameplate is the name alone now), `Look` and `look.json` (the `kit`
+  map), `Checks` (check 8 on the new panels, check 11 new), `RpgCommand`, `RpgPlugin`.
+- The kit: `CellVeil`, `Probe` and five head masks added (137 pieces); the Signature's thin bar and its fill given a
+  border that leaves a middle band (2 and 1, were 3 and 2 of 6 and 4 px).
+- No rule, no number, no timing: the 50 fight logs, six tables and 1,200 runs are as they were.
+
+**Numbers**
+- `mvn -q -o test`: 132 pass (128, and four more in `UiMarkupTest`, which now runs about 30,000 of the interface's
+  own commands against the game's `UICommandBuilder`).
+- Jar 4.9 MB (was 0.22: the kit). 0.1.3-a `49026cc7...`, 0.1.4-a `028a85f5...`, both checked on the PC.
+- Boots on the PC's VM, each build: validation boot exit 124 with no FAIL (468 and 483 lines), full boot on a copy of
+  RPGTEST exit 0 with the plugin's line ("137 kit pieces, portraits the game's own, cut to the head").
+- Check 8 on the new panels: 912 ticks in 30 s, 33.0 ms between ticks, our work 0.28 to 0.35 ms a tick.
+- Two fights played by me in his game (0.1.3: seed 2729898972, lost in 5 rounds; 0.1.4: stopped in round 3). The
+  server's log: one old warning of ours. The client's log: nothing about the interface.
+
+**What check 11 showed** (tech notes, "The interface in the game", has the table): 9-slices, whole panels, a texture
+set from the code, baked words and the game's own picture of a creature in a HUD all work; the client drew the @2x
+files (his window is 2480 by 1440); a Group does not cut what sticks out of it; a mask on a picture works, set from
+the code too, and that is how a pennant shows a head alone since 0.1.4. `ContentMaskTexturePath` on a Group the
+client refuses, and its refusal dropped the game to the world list ("Failed to apply CustomUI HUD commands"): I ran
+that probe last and on purpose, and told him.
+
+**Found on the way**
+- The proof (`tools/hud_proof.py`, from `HudScenes`) before the game was opened: a locked cell took its level from
+  `def.kit` by the cell's number (wrong once a skill replaces another), and the rail slid 11 px whenever nobody was
+  acting.
+- In the game: the ribbon sat 4 px under the acting pennant's tag (now 10); "Rally +1" hid the Burn (an enemy's tag
+  names two now); a black wolf whole in a 56 px medallion was a smudge (heads).
+- The first 0.1.3 jar still carried the three deleted `.ui` files: Maven keeps removed resources in `target/classes`.
+- "Bite" on the Trork Warrior's ribbon is the model's own data (its moves are Bite and Heavy Swing), and "Rally" on
+  all three enemies was the Wolf's Howl: neither is the interface's.
+
+**In his game and on his PC**
+- Installed: `UserData/Mods/FragmentRPG-0.1.4.jar`. 0.1.2 and 0.1.3 are in `FragmentDev/old_versions`; the staged
+  copies are `FragmentDev/FragmentRPG-0.1.3-a.jar` and `-0.1.4-a.jar`.
+- RPGTEST: I set its time to 10:00 twice and paused its clock for the first fight (`/time pause` is saved with the
+  world); the clock runs again ("Time cycle resumed"). Its hour is not what it was. Nothing else was changed; both
+  fights and every check were ended with `/rpg stop` or ended themselves.
+- Two clips of mine are in `Videos\Captures` (19-22-56, 359 MB; 19-42-37, 156 MB) and frames cut from them in
+  `UserData/FragmentDev/p3study/p32`. His to delete; deleting is off for me.
+- Sent to him: `1_your_turn_in_game.jpg`, `2_fireball_hit_in_game.jpg`, `3_enemy_turn_in_game.jpg` (frames of his own
+  game from the second clip: Hytale's art, so they are in the chat only).
+
+**Open**
+- His eyes on it in the game.
+- P3.2's other half waits for the lens: plates over the units, check 12.
+- A head square for each creature beyond the four; 25 moves show the Strike's picture; the card's small marks.
+- P3.0 (six faults) and P3.1 (lens, seats, light) are not built; their prompts stand. P3.2's prompt is marked built.
+

@@ -19,17 +19,19 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 /**
- * FragmentRPG, milestone 1 (prompt P2): one fight in the world, played by the rules (dev.fragment.rpg.rules) and
- * staged by the stage player (dev.fragment.rpg.stage), and the Motion tab's eight engine checks. /rpg fight, /rpg check.
+ * FragmentRPG: one fight in the world, played by the rules (dev.fragment.rpg.rules) and staged by the stage player
+ * (dev.fragment.rpg.stage), with the interface of look A built from the kit's textures (prompt P3.2), and the engine
+ * checks (the Motion tab's eight, and 11: what that interface is built from). /rpg fight, /rpg check.
  */
 public final class RpgPlugin extends JavaPlugin {
-    public static final String VERSION = "0.1.2";
+    public static final String VERSION = "0.1.4";
     /** About 30 a second, the server's own tick rate. */
     static final long TICK_MS = 33;
 
     private static volatile RpgPlugin instance;
     private ScheduledExecutorService ticker;
     private Look look;
+    private Kit kit;
     /** The speed and reduced motion the next fight starts with (/rpg speed, /rpg calm). */
     volatile double speed = 1;
     volatile boolean calm;
@@ -47,6 +49,11 @@ public final class RpgPlugin extends JavaPlugin {
         return look;
     }
 
+    /** The interface kit's manifest (rpg/kit.json): every texture's size, border, pad and face. */
+    Kit kit() {
+        return kit;
+    }
+
     void info(String fmt, Object... args) {
         getLogger().atInfo().log("%s", String.format(fmt, args));
     }
@@ -57,13 +64,19 @@ public final class RpgPlugin extends JavaPlugin {
         Compat.init(this);
         Hotbars.dir = getDataDirectory();
         look = Look.load();
+        kit = Kit.load();
         getCommandRegistry().registerCommand(new RpgCommand(this));
         getEventRegistry().register(PlayerMouseButtonEvent.class, this::onMouseButton);
         getEventRegistry().registerGlobal(PlayerDisconnectEvent.class, this::onDisconnect);
         getEventRegistry().registerGlobal(PlayerReadyEvent.class, this::onPlayerReady);
         // a player who leaves mid-fight is saved with their own hotbar
         getEntityStoreRegistry().registerSystem(new PlayerGuard());
-        getLogger().atInfo().log("FragmentRPG %s: /rpg fight starts a fight, /rpg check 1 to 8 try the engine", VERSION);
+        getLogger().atInfo().log("FragmentRPG %s: /rpg fight starts a fight, /rpg check 1 to 8 and 11 try the engine; %d kit pieces, portraits %s",
+                VERSION, kit.size(), switch (look.pics()) {
+                    case NONE -> "our marks";
+                    case WHOLE -> "the game's own, whole";
+                    case HEADS -> "the game's own, cut to the head";
+                });
     }
 
     @Override

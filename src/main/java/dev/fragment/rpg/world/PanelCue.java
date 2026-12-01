@@ -4,12 +4,10 @@ import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.stage.Cue;
 
-import java.util.List;
-
 /**
- * PANEL cues: the turn strip, the corner panel, the banner across the top, the party panel's mana and Signature bars
- * and the skill bar. A bar fills, and the skill bar slides, in five steps 45 ms apart (the Motion tab's Interface:
- * a panel the server moves changes in steps).
+ * PANEL cues: the turn rail (the round's order, who acts, who has acted), the ribbon across the top, the party plates'
+ * mana and Signature bars and the skill bar with its card. A bar fills, and the skill bar slides, in five steps 45 ms
+ * apart (the Motion tab's Interface: a panel the server moves changes in steps).
  */
 final class PanelCue {
     private PanelCue() { }
@@ -26,52 +24,52 @@ final class PanelCue {
                 slide(b, now, Math.max(1, c.lasts), BattleHud.BAR_OUT, BattleHud.BAR_IN, true);
             }
             case "skillbar-away" -> slide(b, now, Math.max(1, c.lasts), BattleHud.BAR_IN, BattleHud.BAR_OUT, false);
-            case "skill-name", "title" -> {
-                String text = c.what.equals("title") ? c.text.toUpperCase(java.util.Locale.ROOT) : c.text;
-                banner(b, text, now, Math.max(600, c.lasts - 300));
-            }
+            case "skill-name", "title" -> ribbon(b, c.text, now, Math.max(600, c.lasts - 300));
             case "strip" -> {
                 UICommandBuilder cmd = new UICommandBuilder();
                 if (c.text != null && c.text.startsWith("round")) {
-                    List<Unit> order = b.orders.getOrDefault((int) Math.round(c.to), b.fight.order());
-                    b.roundOrder = order;
-                    b.stripAt = -1;
-                    for (int i = 0; i < BattleHud.STRIP_CELLS; i++) {
-                        Unit x = i < order.size() ? order.get(i) : null;
-                        BattleHud.stripCell(cmd, i, x == null ? null : x.name, x != null && x.side == Unit.ENEMIES, false);
-                    }
-                    BattleHud.turn(cmd, "Round " + Math.round(c.to));
-                } else if (b.stripAt >= 0 && b.stripAt < BattleHud.STRIP_CELLS) {
-                    cmd.set("#RpgS" + b.stripAt + "On.Visible", false);
+                    int n = (int) Math.round(c.to);
+                    b.roundOrder = b.orders.getOrDefault(n, b.fight.order());
+                    b.roundNo = n;
+                    b.done.clear();
+                    b.acting = null;
+                } else if (b.acting != null) {
+                    // "next": the acting unit's action has settled. Its pennant stays large until the next unit's turn
+                    // begins (a row with no large pennant for a moment would only flicker); it counts as done from now.
+                    b.done.add(b.acting);
                 }
+                b.aimed = null;
+                b.drawRail(cmd);
+                b.drawActing(cmd);
+                b.drawFoes(cmd);
                 b.hud.send(cmd);
             }
             case "corner" -> {
                 if (u == null) return;
+                b.acting = u.unit;
+                b.aimed = null;
                 UICommandBuilder cmd = new UICommandBuilder();
-                int i = b.roundOrder.indexOf(u.unit);
-                if (b.stripAt >= 0 && b.stripAt < BattleHud.STRIP_CELLS) cmd.set("#RpgS" + b.stripAt + "On.Visible", false);
-                b.stripAt = i;
-                if (i >= 0 && i < BattleHud.STRIP_CELLS) cmd.set("#RpgS" + i + "On.Visible", true);
-                BattleHud.turn(cmd, u.player ? "Your turn: " + u.unit.name : u.unit.side == Unit.PARTY ? u.unit.name + "'s turn (yours to command)" : u.unit.name + "'s turn");
-                for (int r = 0; r < b.party.size(); r++) BattleHud.partyOn(cmd, r, b.party.get(r) == u);
+                b.drawRail(cmd);
+                b.drawActing(cmd);
+                b.drawFoes(cmd);
                 b.hud.send(cmd);
             }
-            case "mana" -> bar(b, u, "Mp", c.from, c.to, u == null ? 1 : u.unit.maxMana, 6, now, Math.max(1, c.lasts));
-            case "signature" -> bar(b, u, "Sig", c.from, c.to, 100, 5, now, Math.max(1, c.lasts));
+            case "mana" -> bar(b, u, false, c.from, c.to, now, Math.max(1, c.lasts));
+            case "signature" -> bar(b, u, true, c.from, c.to, now, Math.max(1, c.lasts));
             case "potions" -> {
                 UICommandBuilder cmd = new UICommandBuilder();
-                BattleHud.potions(cmd, b.supplies.potions);
+                BattleHud.cellCost(cmd, b.kit, Input.POTION, "x" + b.supplies.potions, BattleHud.INK);
                 b.hud.send(cmd);
             }
-            case "result" -> banner(b, "won".equals(c.text) ? "Victory" : "Defeat", now, 2400);
+            case "result" -> ribbon(b, "won".equals(c.text) ? "Victory" : "Defeat", now, 2400);
             default -> Quiet.note("a panel cue with no panel: " + c.what);
         }
     }
 
-    static void banner(Battle b, String text, long now, long ms) {
+    /** A move's name on the ribbon for ms, then away (unless a newer one took its place). */
+    static void ribbon(Battle b, String text, long now, long ms) {
         UICommandBuilder cmd = new UICommandBuilder();
-        BattleHud.banner(cmd, text);
+        BattleHud.ribbon(cmd, b.kit, text);
         b.hud.send(cmd);
         long until = now + ms;
         b.bannerUntil = until;
@@ -79,18 +77,20 @@ final class PanelCue {
             if (t < until) return true;
             if (b.bannerUntil == until) {
                 UICommandBuilder off = new UICommandBuilder();
-                BattleHud.banner(off, null);
+                BattleHud.ribbon(off, b.kit, null);
                 b.hud.send(off);
             }
             return false;
         });
     }
 
-    /** A party member's bar from one value to another in five steps. */
-    private static void bar(Battle b, BattleUnit u, String which, double from, double to, double max, int height, long now, int ms) {
+    /** A party member's mana or Signature charge from one value to another in five steps. */
+    private static void bar(Battle b, BattleUnit u, boolean charge, double from, double to, long now, int ms) {
         int row = u == null ? -1 : b.partyIndex(u);
         if (row < 0 || Double.isNaN(to)) return;
+        if (charge && u.unit.sig == null) return;
         double start = Double.isNaN(from) ? to : from;
+        double max = u.unit.maxMana;
         b.runners.add(new Runner() {
             int done;
 
@@ -100,20 +100,23 @@ final class PanelCue {
                 if (want <= done) return true;
                 done = want;
                 UICommandBuilder cmd = new UICommandBuilder();
-                BattleHud.fill(cmd, row, which, start + (to - start) * done / STEPS, max, height);
+                double v = start + (to - start) * done / STEPS;
+                if (charge) BattleHud.partyCharge(cmd, b.kit, row, v);
+                else BattleHud.partyMana(cmd, b.kit, row, v, max);
                 b.hud.send(cmd);
                 return done < STEPS;
             }
         });
     }
 
-    /** The skill bar slides from one Bottom to another in five steps; shown before it comes, hidden once it has gone. */
+    /** The skill bar slides from one Bottom to another in five steps; shown before it comes, hidden once it has gone. Its card comes and goes with it. */
     private static void slide(Battle b, long now, int ms, int from, int to, boolean in) {
         long id = ++b.barMove;
         if (in) {
             UICommandBuilder cmd = new UICommandBuilder();
             BattleHud.barAt(cmd, from);
             BattleHud.barShown(cmd, true);
+            BattleHud.cardShown(cmd, true);
             b.hud.send(cmd);
         }
         b.runners.add(new Runner() {
@@ -127,6 +130,7 @@ final class PanelCue {
                 done = want;
                 UICommandBuilder cmd = new UICommandBuilder();
                 BattleHud.barAt(cmd, from + (to - from) * done / STEPS);
+                if (!in && done == 1) BattleHud.cardShown(cmd, false);
                 if (!in && done == STEPS) BattleHud.barShown(cmd, false);
                 b.hud.send(cmd);
                 return done < STEPS;

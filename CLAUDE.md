@@ -4,7 +4,7 @@ A turn-based dungeon RPG played inside Hytale with Hytale's own creatures: a ser
 carry its own asset pack. The owner is Angel ("Aos" in game). Built (Nov 29): the turn rules (`dev.fragment.rpg.rules`,
 equal to the model on every saved log and table), the stage player (`dev.fragment.rpg.stage`, a fight as timed cues by
 the Motion tab's timings), both with no Hytale in them, and P2's world side (`dev.fragment.rpg.world`: `/rpg fight`,
-`/rpg check 1-8`). Angel ran the eight checks and a fight on Nov 29, and the checks again with 0.1.1 (build log): held
+`/rpg check 1-8`, and 11 since P3.2). Angel ran the eight checks and a fight on Nov 29, and the checks again with 0.1.1 (build log): held
 units stand and run, clips, numbers and the hero's clips work. His picks (a 0.50 s dash, a 0.27 s tint, enemies dying
 Hytale's own death) are in the design doc and in 0.1.2, which played two fights cleanly. P2 is done. P3 (the same
 fight, finished) is planned: Claude played and recorded two fights on Nov 29 and measured them against Angel's bar
@@ -41,9 +41,17 @@ look is settled for now and the kit is committed (130 textures in `assets/.../Hu
 `Hat_Mage_Cut`, kept for uses he has not named yet. No more art passes on the interface until it stands in the game.
 He also asked for more animation than the creatures have (an acid breath, a boss's Last Rend): four ways that touch
 none of Hytale's files are in the tech notes and the P3 tab (Proposed; check 13 before any move is built on one).
-Next: build P3.2 (the kit in the game: what he asked for; it may go before P3.1 with its plates docked), P3.0 (six
-faults) and P3.1 (lens, seats and light); all three prompts are written. His condition for all of it: keep the Hytale style, which is blocks in the world and paintings at the
-game's own densities on the screen.
+**The interface stands in the game** (Nov 30, his "pc on hytale open go ahead"; built by Fable as 0.1.3 and 0.1.4,
+installed, two fights played on it): the turn rail, the party's plates, the enemies' plates docked down the right
+edge, the skill bar, its card and the ribbon, all from the kit (`world/BattleHud`, `Deck`, `Kit`; tech notes, "The
+interface in the game: P3.2 as built"). Check 11 showed what the client takes: 9-slices, whole panels, textures set
+from the code, the @2x files, and the game's own picture of a creature in a HUD, cut to its head by a mask of ours
+set from the code (`look.json` `kit.heads`). It also showed the price of a guess: a property the client will not
+take drops the player from the world ("Failed to apply CustomUI HUD commands"). So an untried construct goes in no
+`.ui` file and no fight; it is tried in check 11, by name, with Angel told first. It waits on his eyes.
+Next: P3.0 (six faults) and P3.1 (lens, seats and light), whose prompts are written; then P3.2's other half (plates
+over the units, check 12). His condition for all of it: keep the Hytale style, which is blocks in the world and
+paintings at the game's own densities on the screen.
 
 - Design doc (four tabs): https://claude.ai/artifact/HT4z6yHfVeFph3org1xaAr
 - Mockups canvas: https://claude.ai/artifact/LTePTHeQssoDujg7nDznRP
@@ -59,6 +67,7 @@ game's own densities on the screen.
 | How a turn looks and moves: the bar for a skill, timings, camera, clips, effects, interface, the eight in-game checks | `docs/design/motion-vfx-gui.md` |
 | The rules in Java: what each class is for, how the world side drives a fight, what keeps the port exact | `docs/tech-notes.md`, "The rules in Java"; then the package's own comments |
 | The stage player: cues, segments, the timings file, which timings are the tab's and which are proposals | `docs/tech-notes.md`, "The stage player"; `src/main/resources/rpg/actions.json` |
+| The fight's interface: its pieces, their ids, what the client takes and what it refuses (check 11), heads cut by a mask, the proof tools | `docs/tech-notes.md`, "The interface in the game: P3.2 as built"; `tools/hud_ui.py`, `tools/hud_proof.py` |
 | The world side: every Hytale name it uses (verified), the data files (`stage.json`, `clips.json`, `look.json`), the HUD markup, the boots on the PC | `docs/tech-notes.md`, "The world side, as built for P2"; `tools/hud_ui.py` |
 | P3: how far the fight is from the bar, the faults found, what the engine lets us do, the eight steps and each one's "done when" | `docs/design/p3-plan.md` |
 | Looking at a recorded fight (timeline, contact sheets, sound levels) | `tools/study/fight_video.py`; `docs/tech-notes.md`, "The third session" |
@@ -94,11 +103,14 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
 ## Build and check
 - JDK 25 and Maven. In the cloud workspace: `export JAVA_HOME=/opt/jdk25dl/jdk-25.0.5+8 PATH=$JAVA_HOME/bin:/opt/maven/bin:$PATH`
   (if the JDK is gone, Temurin 25 unpacks there; the system Java is 21 and cannot build this).
-- `mvn -q test`: 128 tests in about 20 s. They hold the Java rules to the model: 50 fight logs line for line
+- `mvn -q test`: 132 tests in about 25 s. They hold the Java rules to the model: 50 fight logs line for line
   (`rules/traces`), six tables character for character (`rules/results`), 1,200 runs one by one, and the formulas
   against the rules tab. A failure there means the port and the model disagree; do not "fix" the fixture. They also
   hold every action's cue list to the Motion tab (`StagePlayerTest`, `BarTest`), the scheduler (`CueScheduleTest`) and
-  the HUD markup to the client's rules (`UiMarkupTest`).
+  the interface to the client's rules (`UiMarkupTest`: it runs the interface's own code against the game's real
+  `UICommandBuilder`, some 30,000 commands, and looks up every element id in the markup and every texture in
+  `kit.json` and on disk; the pom's surefire `argLine` sets the game's log manager, without which those classes will
+  not load).
 - The simulator has the model's commands and prints the model's output:
   `mvn -q test-compile exec:java -Dexec.args="runs 1000"` (also `met`, `fights`, `tiers`, `tune`, `trace N`; party
   names and `KEY=value` or `BOSS.dmg=1.6` as in the model). 6,000 runs take about 3 s; the model needs 75 s.
@@ -111,7 +123,15 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   maven.hytale.com (the same bytes as the installed `HytaleServer.jar`). Bump the version in `pom.xml`,
   `src/main/resources/manifest.json` and `RpgPlugin.VERSION` together.
 - The HUD markup is generated: edit `tools/hud_ui.py`, run it, and let `UiMarkupTest` check it. A .ui file the client
-  cannot parse can refuse a join, and the server never reads them.
+  cannot parse can refuse a join, and the server never reads them. The code sets seven properties and no others
+  (`Anchor`, `Visible`, `Text`, `Background`, `Style.TextColor`, `AssetPath`, `MaskTexturePath`): each was seen to
+  work in the game.
+- Look before the game is opened: `src/test/.../world/HudScenes.java` writes moments of the fight as the commands a
+  client would be sent (the class's comment has the `java` line), and `python3 tools/hud_proof.py <scene.json>
+  <out.png> [backdrop] [--pics <folder outside the repo>]` lays them out from the markup and paints them. It proves our
+  arithmetic, never the client.
+- When a resource is deleted, move `target/classes` aside before `mvn package`: Maven keeps what was there (the first
+  0.1.3 jar carried three deleted `.ui` files).
 - Before staging a build: a validation boot and a full boot on a copy of a world in the PC's VM
   (`docs/tech-notes.md` has both). Stage under a new name each time in `UserData/FragmentDev/`; install (into
   `UserData/Mods/`, with the game closed) only when Angel says so. A world the game opens loads only the mods ticked in its mod list
@@ -149,7 +169,8 @@ interface, your turn in each look, a hit, the looks side by side), all into `/ho
 game's textures and a manifest (default: the textures into `assets/.../Hud/FragmentRPG/Kit`, which is the pack's own
 art and is committed, and `kit.json` into `src/main/resources/rpg/`, out of the pack on purpose; a scratch folder
 gets both; `kit3.py sheet` to look it over; `kit3.py proof [folder]` puts a part of the interface together from the
-written files alone, as the markup will). Run it again whenever a piece's art changes, and commit what it writes:
+written files alone, as the markup will). It also writes a mask for every head square in `look.json` (`kit.heads`:
+`HeadMask_x_y_side`, 137 pieces in all on Nov 30). Run it again whenever a piece's art or a head square changes, and commit what it writes:
 neither the textures nor `kit.json` is edited by hand. Whole panels carry their shadow (`pad`); a face is cut to its place by a
 piece laid over it (tech notes, "Look A as textures").
 `design/render/real3.py <folder>` lays the same kit over frames of Angel's own game (prep, turn, hit; `sun` after the

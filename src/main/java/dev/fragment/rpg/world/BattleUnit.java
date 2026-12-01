@@ -25,10 +25,16 @@ final class BattleUnit {
     int shownHp;
     /** The party panel's lost part of the health bar, which drains down to shownHp. */
     double lossShown;
+    /** What is drawn of that lost part right now, on its way down (an enemy's docked plate is redrawn whole). */
+    double lossNow;
     double shownShield;
-    String intent;
+    /** The move an enemy has shown and whom it is aimed at (their names in the rules; null for none), and whether it is firing. */
+    String intent, intentAt;
+    boolean firing;
     final Set<String> marks = new LinkedHashSet<>();
     boolean down;
+    /** An enemy that has fallen: its docked plate is gone for good. */
+    boolean fallen;
     long removeAt = -1;
 
     BattleUnit(Unit unit, boolean player, Look.UnitLook look, Vector3d seat, float yaw) {
@@ -40,19 +46,32 @@ final class BattleUnit {
         this.pos = new Vector3d(seat);
         this.shownHp = unit.hp;
         this.lossShown = unit.hp;
+        this.lossNow = unit.hp;
     }
 
     boolean live() {
         return ref != null && ref.isValid();
     }
 
-    /** The plate's one line: name, health, the shown move, what is on it. */
+    /**
+     * The nameplate over the unit: its name alone, so the eye can match it to its plate in the interface (P3.2: health,
+     * the shown move and what is on it are on the docked plate now).
+     */
     String plate() {
-        if (!plateShown || down) return "";
-        StringBuilder b = new StringBuilder(unit.name).append("  ").append(shownHp).append('/').append(unit.maxHp);
-        if (shownShield >= 1) b.append(" +").append(Math.round(shownShield));
-        if (intent != null) b.append("  [").append(intent).append(']');
-        for (String m : marks) b.append("  ").append(Character.toUpperCase(m.charAt(0))).append(m.substring(1));
-        return b.toString();
+        return !plateShown || down ? "" : unit.name;
+    }
+
+    /**
+     * What is on it, for its plate's tag, with up to names of them by name: (2) Burn; Rally, Burn; Rally, Burn +1.
+     * (1) Burn; Rally +1. A shield counts as one, with its size when it stands alone (Shield 8). Null for nothing.
+     */
+    String status(int names) {
+        java.util.List<String> all = new java.util.ArrayList<>();
+        for (String m : marks) all.add(Character.toUpperCase(m.charAt(0)) + m.substring(1));
+        if (shownShield >= 1) all.add(all.isEmpty() ? "Shield " + Math.round(shownShield) : "Shield");
+        if (all.isEmpty()) return null;
+        int shown = Math.min(Math.max(1, names), all.size());
+        String text = String.join(", ", all.subList(0, shown));
+        return all.size() > shown ? text + " +" + (all.size() - shown) : text;
     }
 }

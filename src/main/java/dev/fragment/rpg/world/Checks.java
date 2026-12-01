@@ -115,7 +115,8 @@ final class Checks {
             case 6 -> six(r, ref, arg);
             case 7 -> seven(r, store, ref);
             case 8 -> eight(r, store, ref);
-            default -> "The checks are 1 to 8.";
+            case 11 -> eleven(r, store, ref, arg);
+            default -> "The checks are 1 to 8 and 11.";
         };
         if (why != null) {
             clear(r);
@@ -459,7 +460,7 @@ final class Checks {
         return null;
     }
 
-    // ---- 8. seven plates, the bar and the strip updated every tick for 30 s
+    // ---- 8. seven nameplates, the turn rail, a party plate and the skill bar updated every tick for 30 s
 
     private static String eight(Run r, Store<EntityStore> store, Ref<EntityStore> ref) {
         if (r.arena.problem != null) return "This spot will not hold the seats: " + r.arena.problem + ".";
@@ -472,9 +473,13 @@ final class Checks {
             Ref<EntityStore> u = spawn(r, "Wolf_Black", seats.get(i), r.arena.enemyYaw, "unit " + (i + 1));
             if (u != null) units.add(u);
         }
-        BattleHud hud = new BattleHud(r.player);
+        Kit kit = RpgPlugin.get().kit();
+        BattleHud hud = new BattleHud(r.player, kit);
         p.getHudManager().addCustomHud(r.player, hud);
         r.hud = CheckHud.wrap(hud);
+        // the pennants the rail turns over every tick: the Mage's mark and seven plain marks (no AssetImage here, so a
+        // stutter is the panels' own and not a picture's loading)
+        String[] marks = {"Face_Mage", "Mark_Bear", "Mark_Wolf", "Mark_Skull", "Mark_Trork", "Mark_Wolf", "Mark_Skull", "Mark_Trork"};
         long[] stats = {0, Long.MAX_VALUE, 0, 0, 0};       // ticks, min gap, max gap, sum of gaps, sum of work ns
         long[] prev = {0};
         long[] lastReport = {0};
@@ -487,12 +492,23 @@ final class Checks {
                 if (u.isValid()) r.store().ensureAndGetComponent(u, Nameplate.getComponentType()).setText("unit " + (i + 1) + "  " + ((tick + i * 7) % 60) + "/60");
             }
             UICommandBuilder cmd = new UICommandBuilder();
-            for (int i = 0; i < BattleHud.STRIP_CELLS; i++) BattleHud.stripCell(cmd, i, "unit " + (i + 1), i >= 3, (tick / 10) % 8 == i);
-            BattleHud.partyRow(cmd, 0, "check 8", true);
-            BattleHud.fill(cmd, 0, "Hp", tick % 60, 60, 10);
-            BattleHud.barShown(cmd, true);
-            BattleHud.barAt(cmd, BattleHud.BAR_IN);
-            BattleHud.key(cmd, tick % BattleHud.KEYS, "tick " + tick, null, true, true);
+            List<BattleHud.Pennant> order = new ArrayList<>();
+            for (int i = 0; i < marks.length; i++) order.add(new BattleHud.Pennant(BattleHud.Face.piece(marks[i]), i >= 2, i < (tick / 10) % 8));
+            BattleHud.rail(cmd, kit, 1 + tick / 80, order, (tick / 10) % 8, "ACTING", BattleHud.Pics.NONE);
+            BattleHud.partyRow(cmd, kit, 0, 1, true, tick % 20 < 10, "check 8", "Hero", 3, BattleHud.Face.piece("Face_Mage"), true,
+                    BattleHud.Pics.NONE);
+            BattleHud.partyLoss(cmd, kit, 0, 60, 60);
+            BattleHud.partyHp(cmd, kit, 0, tick % 60, 60);
+            BattleHud.partyMana(cmd, kit, 0, (tick * 3) % 64, 64);
+            BattleHud.partyCharge(cmd, kit, 0, (tick * 2) % 100);
+            if (tick == 0) {
+                BattleHud.barAt(cmd, BattleHud.BAR_IN);
+                BattleHud.barShown(cmd, true);
+                for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, CHECK8[i], false);
+            }
+            int k = tick % BattleHud.KEYS, was = (tick + BattleHud.KEYS - 1) % BattleHud.KEYS;
+            if (tick > 0) BattleHud.cell(cmd, kit, was, CHECK8[was], false);
+            BattleHud.cell(cmd, kit, k, CHECK8[k], true);
             hud.send(cmd);
             long work = System.nanoTime() - t0;
             if (prev[0] > 0) {
@@ -512,20 +528,75 @@ final class Checks {
                         stats[3] / (double) n, stats[4] / 1e6 / Math.max(1, stats[0]));
             }
         };
-        ask(r, "for 30 s: seven nameplates, a bar and the strip change every tick; look for stutter");
+        ask(r, "for 30 s: seven nameplates, the turn rail, a party plate and the skill bar change every tick; look for stutter");
         r.until = 30000;
         return null;
     }
 
-    /** A HUD for checks 4 and 8: the battle HUD (8), or seven boxes placed where the camera should show the seats (4). */
+    /** Check 8's skill bar: nine cells as a Mage's turn would show them. */
+    private static final BattleHud.Cell[] CHECK8 = {
+            new BattleHud.Cell("Skill_Strike", true, "FREE", BattleHud.INK, "Strike", false, -1),
+            new BattleHud.Cell("Skill_Fireball", true, "12", BattleHud.BLUE, "Fireball", false, -1),
+            new BattleHud.Cell("Skill_FrostBolt", false, "10", BattleHud.BLUE, "Frost Bolt", true, -1),
+            new BattleHud.Cell("Skill_Lock", false, null, null, "Lv 5", false, -1),
+            new BattleHud.Cell("Skill_Lock", false, null, null, "Lv 7", false, -1),
+            new BattleHud.Cell("Skill_Lock", false, null, null, "Lv 9", false, -1),
+            new BattleHud.Cell("Skill_Guard", true, "+7", BattleHud.BLUE, "Guard", false, -1),
+            new BattleHud.Cell("Skill_Inferno", false, "30%", BattleHud.SIG, "Inferno", true, 30),
+            new BattleHud.Cell("Skill_Potion", true, "x2", BattleHud.INK, "Potion", false, -1)};
+
+    // ---- 11. what the interface of look A is built from, each construct tried once (prompt P3.2, step 1)
+
+    /** The pictures check 11 swaps one texture between, a second apart. */
+    private static final String[] SWAP = {"Skill_Strike", "Skill_Fireball", "Skill_FrostBolt", "Skill_Guard", "Skill_Inferno", "Skill_Potion"};
+
+    private static String eleven(Run r, Store<EntityStore> store, Ref<EntityStore> ref, String arg) {
+        com.hypixel.hytale.server.core.entity.entities.Player p = store.getComponent(ref, com.hypixel.hytale.server.core.entity.entities.Player.getComponentType());
+        if (p == null) return "Could not find you as a player.";
+        String role = "Wolf_Black";
+        String risky = null;
+        if (arg != null && !arg.isBlank()) {
+            if (arg.equalsIgnoreCase("mask") || arg.equalsIgnoreCase("head")) risky = arg.toLowerCase(java.util.Locale.ROOT);
+            else role = arg;                                    // any role's picture: /rpg check 11 Bear_Grizzly
+        }
+        int[] head = RpgPlugin.get().look().head(role);
+        ConstructHud hud = new ConstructHud(r.player, "Icons/ModelsGenerated/" + role + ".png", risky, head == null ? new int[]{0, 34, 62} : head);
+        p.getHudManager().addCustomHud(r.player, hud);
+        r.hud = CheckHud.wrap(hud);
+        int[] shown = {0};
+        r.everyTick = () -> {
+            int want = (int) ((System.currentTimeMillis() - r.start) / 1000);
+            if (want == shown[0]) return;
+            shown[0] = want;
+            UICommandBuilder cmd = new UICommandBuilder();
+            BattleHud.tex(cmd, "#RpgXSwap", SWAP[want % SWAP.length]);
+            BattleHud.text(cmd, "#RpgXLine", "second " + want + ": box 3 shows " + SWAP[want % SWAP.length]);
+            try {
+                hud.update(false, cmd);
+            } catch (RuntimeException e) {
+                Quiet.once("check 11's panel", e);
+            }
+        };
+        ask(r, "for 60 s: nine numbered boxes at the top left. Screenshot it. Its picture is " + role
+                + (risky == null ? "" : "; and one untried construct added from the code: " + risky));
+        log(11, "1 the 9-slice frame at three sizes; 2 a whole panel with its shadow; 3 a texture swapped a second; 4 which file the "
+                + "client draws, 1x or 2x; 5 baked words; 6 an AssetImage in a HUD (%s); 7 the same in a pennant; 8 whether a Group "
+                + "cuts what sticks out; 9 the Mage's two marks and a plain mark", "Icons/ModelsGenerated/" + role + ".png");
+        r.until = 60000;
+        return null;
+    }
+
+    /** A HUD for checks 4, 8 and 11: the battle HUD (8), the constructs (11), or seven boxes where the camera should show the seats (4). */
     static final class CheckHud {
         final int[] x = new int[7], y = new int[7];
-        BattleHud hud;
+        com.hypixel.hytale.server.core.entity.entities.player.hud.CustomUIHud hud;
+        String key;
         PlateHud plates;
 
-        static CheckHud wrap(BattleHud hud) {
+        static CheckHud wrap(com.hypixel.hytale.server.core.entity.entities.player.hud.CustomUIHud hud) {
             CheckHud c = new CheckHud();
             c.hud = hud;
+            c.key = hud instanceof ConstructHud ? ConstructHud.KEY : BattleHud.KEY;
             return c;
         }
 
@@ -550,7 +621,7 @@ final class Checks {
         }
 
         void remove(Store<EntityStore> store) {
-            String key = hud != null ? BattleHud.KEY : plates != null ? PlateHud.KEY : null;
+            String key = hud != null ? this.key : plates != null ? PlateHud.KEY : null;
             PlayerRef pr = hud != null ? hud.getPlayerRef() : plates != null ? plates.getPlayerRef() : null;
             if (key == null || pr == null) return;
             Ref<EntityStore> ref = pr.getReference();
@@ -590,11 +661,70 @@ final class Checks {
         }
     }
 
+    /**
+     * Check 11's panel: Check11.ui, with the three pictures given the game's own picture of a creature. A construct no
+     * file of the game's uses is never written into a .ui file (a file the client cannot read can refuse a join): it is
+     * added here from the code, and only when asked for by name, because the client answers one it will not take by
+     * dropping the player from the world ("Failed to apply CustomUI HUD commands": seen with ContentMaskTexturePath on a
+     * Group, 0.1.3).
+     *   mask: MaskTexturePath on an AssetImage, in markup added from the code (0.1.3: the client takes it, and draws the
+     *         picture times the mask).
+     *   head: the same mask set from the code on a picture that is in the file, and the picture drawn larger so that
+     *         its head's square fills its place: what the turn rail does when look.json names a head (kit.heads).
+     */
+    static final class ConstructHud extends com.hypixel.hytale.server.core.entity.entities.player.hud.CustomUIHud {
+        static final String KEY = "FragmentRPG:Constructs";
+        static final String FALLBACK = "UI/Custom/Hud/FragmentRPG/Kit/Mark_Skull.png";
+        private final String picture, risky;
+        private final int[] head;
+
+        ConstructHud(PlayerRef player, String picture, String risky, int[] head) {
+            super(player, KEY);
+            this.picture = picture;
+            this.risky = risky;
+            this.head = head;
+        }
+
+        @Override
+        protected void build(UICommandBuilder cmd) {
+            commands(cmd, picture, risky, head);
+        }
+
+        /** Everything the panel is made of, so the markup test can run it. */
+        static void commands(UICommandBuilder cmd, String picture, String risky, int[] head) {
+            cmd.append(BattleHud.DIR + "Check11.ui");
+            for (String id : new String[]{"#RpgXPic", "#RpgXPenPic", "#RpgXCutPic"}) cmd.set(id + ".AssetPath", picture);
+            BattleHud.text(cmd, "#RpgXLine", "the pictures are " + picture);
+            if (risky == null) return;
+            if (risky.equals("mask")) {
+                // (a path in markup added from the code has no file to be relative to: it is written from Common/UI/Custom,
+                // as a texture set from the code is)
+                cmd.appendInline("#RpgX", "AssetImage #RpgXTry { Anchor: (Left: 440, Top: 300, Width: 96, Height: 96); FallbackTexturePath: \""
+                        + FALLBACK + "\"; MaskTexturePath: \"" + Kit.path(BattleHud.headMask(head)) + "\"; }");
+                cmd.set("#RpgXTry.AssetPath", picture);
+                return;
+            }
+            // head: the pennant's picture (its face is a square of 74 at 9, 11) and the 64 px box's, each drawn larger and cut
+            String mask = Kit.path(BattleHud.headMask(head));
+            for (int[] at : new int[][]{{9, 11, 74}, {0, 0, 64}}) {
+                String id = at[2] == 74 ? "#RpgXPenPic" : "#RpgXCutPic";
+                double zoom = at[2] / (double) head[2];
+                int size = (int) Math.round(BattleHud.PICTURE * zoom);
+                BattleHud.place(cmd, id, at[0] - (int) Math.round(head[0] * zoom), at[1] - (int) Math.round(head[1] * zoom), size, size);
+                cmd.set(id + ".MaskTexturePath", mask);
+            }
+            BattleHud.text(cmd, "#RpgXLine", "boxes 7 and 8: the head's square " + head[0] + ", " + head[1] + ", " + head[2] + " of " + picture
+                    + ", cut by a mask set from the code");
+        }
+    }
+
     static String list() {
         return "1 a held creature stands, then Alerted, Attack, Hurt and Death; 2 three ways to kill a held creature; "
                 + "3 the same run at three speeds; 4 plates two ways and where clicks land; 5 tints of 4, 8 and 16 ticks and the "
                 + "damage numbers' colours; 6 the hero's clips played on you; 7 the hotbar slot as the server sees it; "
-                + "8 seven plates and the panels every tick for 30 s";
+                + "8 seven plates and the panels every tick for 30 s; 11 what the interface is built from: a 9-slice frame, a whole "
+                + "panel, a swapped texture, 1x or 2x, baked words, the game's own picture of a creature (11 <role> for another's; "
+                + "11 head: its head alone, cut by a mask)";
     }
 
     static void tell(PlayerRef p, String s) {

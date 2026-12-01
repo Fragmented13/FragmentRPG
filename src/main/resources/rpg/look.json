@@ -33,5 +33,18 @@
   "stagger":  "SFX_Mace_T2_Signature_Impact"
  },
 
- "causes": {"plain": "Physical", "fire": "Fire", "ice": "Ice", "arcane": "Elemental", "earth": "Earth", "wind": "Wind", "light": "Elemental", "burn": "Fire"}
+ "causes": {"plain": "Physical", "fire": "Fire", "ice": "Ice", "arcane": "Elemental", "earth": "Earth", "wind": "Wind", "light": "Elemental", "burn": "Fire"},
+
+ "kit": {
+  "about": "What the fight's interface shows for a unit, a class and a move (the kit's textures: design/render/kit3.py, rpg/kit.json). portraits: a creature's face in the turn order and on a plate is the game's own picture of it (Icons/ModelsGenerated/<its role>.png, shown by an AssetImage); false shows its plain mark instead. heads: see its own note. plates: 'dock' is the enemies' plates in a column down the right edge ('over', each over its unit, waits for the lens of P3.1). marks: the plain mark for a kind of creature, by the rules' name. faces: a class's mark. moves: a move's picture and baked words, by the rules' name; a move not named here shows Skill_Strike and its name in the game's own font.",
+  "portraits": true,
+  "heads": {"about": "A creature's head in the game's own 128 px picture of it, by its role: x, y and the side of a square. With one, a face shows that square alone, the picture drawn larger and cut by a mask (kit3.py makes the mask: HeadMask_x_y_side). A role not named here shows its whole picture. An empty table sends no mask at all.",
+            "Wolf_Black": [0, 34, 62], "Bear_Grizzly": [6, 22, 64], "Skeleton_Archer": [36, 16, 54], "Trork_Warrior": [30, 6, 66]},
+  "plates": "dock",
+  "marks": {"Wolf": "Wolf", "Bear": "Bear", "Owl": "Wolf", "Skeleton Archer": "Skull", "Zombie": "Skull", "Ghoul": "Skull", "Aberrant Brute": "Skull",
+            "Trork Warrior": "Trork", "Trork Doctor Witch": "Trork", "Trork Chieftain": "Trork"},
+  "faces": {"Mage": "Face_Mage"},
+  "moves": {"Strike": "Strike", "Fireball": "Fireball", "Frost Bolt": "FrostBolt", "Guard": "Guard", "Inferno": "Inferno", "Potion": "Potion",
+            "Maul": "Maul", "Roar": "Roar", "Bite": "Bite", "Shot": "Shot", "Heavy Swing": "HeavySwing", "Chop": "Chop"}
+ }
 }

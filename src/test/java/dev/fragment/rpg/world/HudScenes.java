@@ -1,0 +1,205 @@
+package dev.fragment.rpg.world;
+
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.hypixel.hytale.protocol.packets.interface_.CustomUICommand;
+import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
+import dev.fragment.rpg.rules.Rules;
+import dev.fragment.rpg.rules.RulesData;
+import dev.fragment.rpg.rules.Unit;
+import dev.fragment.rpg.stage.Actions;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Moments of the P2 fight as the interface's own code draws them, written out as the commands a client would be sent
+ * (one JSON file a moment), for tools/hud_proof.py to lay out and paint beside the mock. A proof of our arithmetic, not
+ * of the client: it shows what the markup and the code say, and only the game shows what the client makes of it.
+ *
+ *   java -Djava.util.logging.manager=com.hypixel.hytale.logger.backend.HytaleLogManager -cp target/classes:target/test-classes:
+ *        ~/.m2/repository/com/hypixel/hytale/Server/0.7.7/Server-0.7.7.jar dev.fragment.rpg.world.HudScenes <folder>
+ */
+public final class HudScenes {
+    private static final String WOLF = "Icons/ModelsGenerated/Wolf_Black.png", BEAR = "Icons/ModelsGenerated/Bear_Grizzly.png",
+            ARCHER = "Icons/ModelsGenerated/Skeleton_Archer.png", TRORK = "Icons/ModelsGenerated/Trork_Warrior.png";
+
+    private final Kit kit = Kit.load();
+    private final Rules k = Rules.defaults();
+    private final RulesData data = RulesData.defaults();
+    private final Deck deck = new Deck(k, Actions.defaults(), Look.load(), kit);
+    private final Unit mage = Unit.hero(k, data.hero("Mage"), 3), bear = Unit.ally(k, data.ally("Bear"), 3);
+    private final Path out;
+
+    private HudScenes(Path out) {
+        this.out = out;
+    }
+
+    public static void main(String[] args) throws IOException {
+        Path out = Path.of(args.length > 0 ? args[0] : "target/hud");
+        Files.createDirectories(out);
+        HudScenes s = new HudScenes(out);
+        s.write("turn", s.turn(true));
+        s.write("turn_marks", s.turn(false));
+        s.write("hit", s.hit());
+        s.write("aim", s.aim());
+        s.write("full", s.full());
+        s.write("check11", s.check11(false));
+        s.write("check11_head", s.check11(true));
+    }
+
+    private void write(String name, UICommandBuilder cmd) throws IOException {
+        JsonArray a = new JsonArray();
+        for (CustomUICommand c : cmd.getCommands()) {
+            JsonObject o = new JsonObject();
+            o.addProperty("type", c.type.name());
+            if (c.selector != null) o.addProperty("selector", c.selector);
+            if (c.data != null) o.addProperty("data", c.data);
+            if (c.text != null) o.addProperty("text", c.text);
+            a.add(o);
+        }
+        Files.writeString(out.resolve(name + ".json"), new GsonBuilder().create().toJson(a), StandardCharsets.UTF_8);
+        System.out.println(name + ": " + a.size() + " commands");
+    }
+
+    private UICommandBuilder start() {
+        UICommandBuilder cmd = new UICommandBuilder();
+        for (String f : BattleHud.FILES) cmd.append(BattleHud.DIR + f);
+        return cmd;
+    }
+
+    private final Look look = Look.load();
+
+    private BattleHud.Face face(String asset, String mark, boolean pics) {
+        String role = asset.substring(asset.lastIndexOf('/') + 1, asset.length() - 4);
+        return pics ? BattleHud.Face.asset(asset, look.head(role)) : BattleHud.Face.piece(mark);
+    }
+
+    private BattleHud.Pics how(boolean pics) {
+        return pics ? look.pics() : BattleHud.Pics.NONE;
+    }
+
+    /** The party as Battle.setUp draws it: the Mage (the player) and the Bear. */
+    private void party(UICommandBuilder cmd, boolean pics, int acting, int mageHp, double mageLoss, int bearHp) {
+        mage.mana = 16;
+        mage.sigc = 30;
+        BattleHud.partyRow(cmd, kit, 0, 2, true, acting == 0, "Mage", "Hero", 3, BattleHud.Face.piece("Face_Mage"), true, how(pics));
+        BattleHud.partyLoss(cmd, kit, 0, mageLoss, mage.maxHp);
+        BattleHud.partyHp(cmd, kit, 0, mageHp, mage.maxHp);
+        BattleHud.partyMana(cmd, kit, 0, mage.mana, mage.maxMana);
+        BattleHud.partyCharge(cmd, kit, 0, mage.sigc);
+        BattleHud.partyTag(cmd, kit, 0, null);
+        BattleHud.partyRow(cmd, kit, 1, 2, true, acting == 1, "Bear", "Ally", 3, face(BEAR, "Mark_Bear", pics), false, how(pics));
+        BattleHud.partyLoss(cmd, kit, 1, bearHp, bear.maxHp);
+        BattleHud.partyHp(cmd, kit, 1, bearHp, bear.maxHp);
+        BattleHud.partyMana(cmd, kit, 1, bear.mana, bear.maxMana);
+        BattleHud.partyTag(cmd, kit, 1, acting == 1 ? "TAUNT" : null);
+    }
+
+    private List<BattleHud.Pennant> order(boolean pics, int doneUpTo) {
+        List<BattleHud.Pennant> l = new ArrayList<>();
+        l.add(new BattleHud.Pennant(face(WOLF, "Mark_Wolf", pics), true, doneUpTo > 0));
+        l.add(new BattleHud.Pennant(BattleHud.Face.piece("Face_Mage"), false, doneUpTo > 1));
+        l.add(new BattleHud.Pennant(face(ARCHER, "Mark_Skull", pics), true, doneUpTo > 2));
+        l.add(new BattleHud.Pennant(face(BEAR, "Mark_Bear", pics), false, doneUpTo > 3));
+        l.add(new BattleHud.Pennant(face(TRORK, "Mark_Trork", pics), true, doneUpTo > 4));
+        return l;
+    }
+
+    private List<BattleHud.Foe> foes(int aimed, int wolfHp, double wolfLoss, String wolfStatus) {
+        List<BattleHud.Foe> l = new ArrayList<>();
+        l.add(new BattleHud.Foe("Wolf", 3, wolfHp, 31, wolfLoss, aimed == 0, "Skill_Bite", "Face_Mage", wolfStatus, true));
+        l.add(new BattleHud.Foe("Skeleton Archer", 3, 27, 27, 27, aimed == 1, "Skill_Shot", "Mark_Bear", null, true));
+        l.add(new BattleHud.Foe("Trork Warrior", 3, 40, 40, 40, aimed == 2, "Skill_HeavySwing", "Face_Mage", null, true));
+        return l;
+    }
+
+    /** The Mage must choose: the Fireball's key is down. */
+    private UICommandBuilder turn(boolean pics) {
+        UICommandBuilder cmd = start();
+        party(cmd, pics, 0, mage.maxHp, mage.maxHp, bear.maxHp);
+        BattleHud.rail(cmd, kit, 1, order(pics, 1), 1, "YOUR TURN", how(pics));
+        BattleHud.foes(cmd, kit, foes(-1, 31, 31, null));
+        BattleHud.ribbon(cmd, kit, null);
+        BattleHud.barAt(cmd, BattleHud.BAR_IN);
+        BattleHud.barShown(cmd, true);
+        BattleHud.cardShown(cmd, true);
+        for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, deck.cell(mage, i, 2), i == 1);
+        BattleHud.card(cmd, kit, deck.card(mage, true, 1, 2));
+        return cmd;
+    }
+
+    /** The Fireball lands on the Wolf: the ribbon, the aimed plate, a Burn, the bar away. */
+    private UICommandBuilder aim() {
+        UICommandBuilder cmd = start();
+        party(cmd, true, 0, mage.maxHp, mage.maxHp, bear.maxHp);
+        BattleHud.rail(cmd, kit, 1, order(true, 1), 1, "YOUR TURN", how(true));
+        BattleHud.foes(cmd, kit, foes(0, 12, 31, "Burn"));
+        BattleHud.ribbon(cmd, kit, "Fireball");
+        BattleHud.barShown(cmd, false);
+        BattleHud.cardShown(cmd, false);
+        return cmd;
+    }
+
+    /** The Trork's Heavy Swing lands on the Mage: an enemy acting, the Mage hurt and low, a number over its plate. */
+    private UICommandBuilder hit() {
+        UICommandBuilder cmd = start();
+        party(cmd, true, -1, 9, 24, bear.maxHp - 6);
+        BattleHud.partyPop(cmd, 0, "-15", BattleHud.RED);
+        BattleHud.rail(cmd, kit, 2, order(true, 4), 4, "ACTING", how(true));
+        BattleHud.foes(cmd, kit, foes(2, 12, 12, "Rally, Burn"));
+        BattleHud.ribbon(cmd, kit, "Heavy Swing");
+        BattleHud.barShown(cmd, false);
+        BattleHud.cardShown(cmd, false);
+        return cmd;
+    }
+
+    /** Everything at its fullest: nine pennants, four party plates, five enemies' plates, a move with no baked words, the Signature's card. */
+    private UICommandBuilder full() {
+        UICommandBuilder cmd = start();
+        String[] names = {"Mage", "Bear", "Wolf", "Owl"};
+        for (int i = 0; i < 4; i++) {
+            BattleHud.partyRow(cmd, kit, i, 4, true, i == 2, names[i], i == 0 ? "Hero" : "Ally", 9 + i, i == 0 ? BattleHud.Face.piece("Face_Mage")
+                    : face(i == 1 ? BEAR : WOLF, "Mark_Wolf", true), i == 0, how(true));
+            BattleHud.partyLoss(cmd, kit, i, 40, 54);
+            BattleHud.partyHp(cmd, kit, i, 10 + 12 * i, 54);
+            BattleHud.partyMana(cmd, kit, i, 64 - 20 * i, 64);
+            if (i == 0) BattleHud.partyCharge(cmd, kit, i, 100);
+            BattleHud.partyTag(cmd, kit, i, i % 2 == 0 ? "SHIELD 8 +1" : null);
+        }
+        List<BattleHud.Pennant> order = new ArrayList<>();
+        String[] assets = {WOLF, null, ARCHER, BEAR, TRORK, WOLF, WOLF, ARCHER, TRORK};
+        for (int i = 0; i < 9; i++) {
+            order.add(new BattleHud.Pennant(assets[i] == null ? BattleHud.Face.piece("Face_Mage") : face(assets[i], "Mark_Skull", true), i != 1 && i != 3 && i != 5, i < 5));
+        }
+        BattleHud.rail(cmd, kit, 12, order, 5, "YOUR TURN", how(true));
+        List<BattleHud.Foe> foes = new ArrayList<>();
+        String[] foe = {"Wolf", "Skeleton Archer", "Trork Doctor Witch", "Aberrant Brute", "Trork Chieftain"};
+        for (int j = 0; j < 5; j++) {
+            foes.add(new BattleHud.Foe(foe[j], 9 + j, 60 - 11 * j, 60, 60 - 8 * j, j == 2, j == 3 ? null : "Skill_HeavySwing", j % 2 == 0 ? "Face_Mage" : "Mark_Bear",
+                    j == 1 ? "Chill, Burn +1" : null, true));
+        }
+        BattleHud.foes(cmd, kit, foes);
+        BattleHud.ribbon(cmd, kit, "Lava Wave");
+        Unit high = Unit.hero(k, data.hero("Mage"), 9);
+        high.mana = 20;
+        high.sigc = 100;
+        BattleHud.barAt(cmd, BattleHud.BAR_IN);
+        BattleHud.barShown(cmd, true);
+        BattleHud.cardShown(cmd, true);
+        for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, deck.cell(high, i, 0), i == Deck.SIGNATURE);
+        BattleHud.card(cmd, kit, deck.card(high, true, Deck.SIGNATURE, 0));
+        return cmd;
+    }
+
+    private UICommandBuilder check11(boolean head) {
+        UICommandBuilder cmd = new UICommandBuilder();
+        Checks.ConstructHud.commands(cmd, WOLF, head ? "head" : null, look.head("Wolf_Black"));
+        return cmd;
+    }
+}

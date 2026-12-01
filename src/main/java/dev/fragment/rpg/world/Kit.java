@@ -1,0 +1,78 @@
+package dev.fragment.rpg.world;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * The interface kit's manifest ({@code rpg/kit.json}, written by design/render/kit3.py with the textures themselves):
+ * every piece's size, and for some its 9-slice border, the room it keeps round itself for its shadows (pad) and the
+ * square a face fills in it. The textures lie in the pack under Hud/FragmentRPG/Kit; the Java names one from
+ * Common/UI/Custom, as the fishing plugin found a texture set from Java must be.
+ */
+final class Kit {
+    static final String DIR = "Hud/FragmentRPG/Kit/";
+
+    /** One piece: w by h as drawn (pad included), its border if it is a 9-slice source, its pad, its face square (x, y, side). */
+    record Piece(int w, int h, int border, int pad, int[] face) { }
+
+    private final Map<String, Piece> pieces = new HashMap<>();
+
+    private Kit(JsonObject o) {
+        for (Map.Entry<String, JsonElement> e : o.entrySet()) {
+            JsonObject p = e.getValue().getAsJsonObject();
+            int[] face = null;
+            if (p.has("face")) {
+                JsonArray a = p.getAsJsonArray("face");
+                face = new int[]{a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt()};
+            }
+            pieces.put(e.getKey(), new Piece(p.get("w").getAsInt(), p.get("h").getAsInt(), p.has("border") ? p.get("border").getAsInt() : 0,
+                    p.has("pad") ? p.get("pad").getAsInt() : 0, face));
+        }
+    }
+
+    static Kit load() {
+        try (InputStream in = Kit.class.getClassLoader().getResourceAsStream("rpg/kit.json")) {
+            if (in == null) throw new IllegalStateException("rpg/kit.json is not in the jar");
+            return new Kit(JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject());
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("cannot read rpg/kit.json", e);
+        }
+    }
+
+    int size() {
+        return pieces.size();
+    }
+
+    java.util.Set<String> names() {
+        return java.util.Collections.unmodifiableSet(pieces.keySet());
+    }
+
+    boolean has(String name) {
+        return name != null && pieces.containsKey(name);
+    }
+
+    /** A piece by name. A name the kit does not have is a fault in the code that asks, so it fails loudly. */
+    Piece get(String name) {
+        Piece p = pieces.get(name);
+        if (p == null) throw new IllegalArgumentException("the kit has no piece " + name);
+        return p;
+    }
+
+    /** A piece's texture, as the Java names it. */
+    static String path(String name) {
+        return DIR + name + ".png";
+    }
+
+    /** A move's or a unit's name as the kit spells it in a file name: "Frost Bolt" is FrostBolt. */
+    static String key(String name) {
+        return name == null ? "" : name.replaceAll("[^A-Za-z0-9]", "");
+    }
+}

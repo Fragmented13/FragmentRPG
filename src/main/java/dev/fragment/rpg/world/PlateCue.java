@@ -5,9 +5,9 @@ import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import dev.fragment.rpg.stage.Cue;
 
 /**
- * PLATE cues. Until check 4 decides between them, a unit's plate is its nameplate's one line of text (name, health, the
- * move it has shown, what is on it); a party member's is also its row of the party panel, where the lost part of the
- * health bar drains in five steps.
+ * PLATE cues. A party member's plate is its row at the bottom left; an enemy's is its docked plate down the right
+ * edge (P3.2: look.json kit.plates "dock"), redrawn whole when anything on it changes. The lost part of a health bar
+ * drains in five steps. The nameplate over a unit carries its name alone, so the eye can match it to its plate.
  */
 final class PlateCue {
     private PlateCue() { }
@@ -17,11 +17,21 @@ final class PlateCue {
         if (u == null) return;
         switch (c.what) {
             case "show" -> u.plateShown = true;
-            case "hide" -> u.plateShown = false;
+            case "hide" -> {
+                u.plateShown = false;
+                if (u.shownHp <= 0) u.fallen = true;
+            }
             case "hp" -> u.shownHp = (int) Math.round(c.to);
             case "shield" -> u.shownShield = c.to;
-            case "intent" -> u.intent = c.text;
-            case "intent-fire" -> u.intent = "! " + c.text;
+            case "intent" -> {                      // "Bite > Mage": the move, and whom it is aimed at if it has one target
+                String t = c.text == null ? "" : c.text;
+                int cut = t.indexOf(" > ");
+                u.intent = cut < 0 ? t : t.substring(0, cut);
+                u.intentAt = cut < 0 ? null : t.substring(cut + 3);
+                if (u.intent.isEmpty()) u.intent = null;
+                u.firing = false;
+            }
+            case "intent-fire" -> u.firing = true;
             case "keyword-on", "keyword-again" -> u.marks.add(c.text);
             case "keyword-off" -> u.marks.remove(c.text);
             case "drain" -> {
@@ -34,13 +44,15 @@ final class PlateCue {
     }
 
     static void refresh(Battle b, BattleUnit u) {
-        int row = b.partyIndex(u);
-        if (row >= 0 && b.hud != null) {
+        if (b.hud != null) {
             UICommandBuilder cmd = new UICommandBuilder();
-            String text = u.shownHp + "/" + u.unit.maxHp;
-            if (!u.marks.isEmpty()) text += " " + String.join(" ", u.marks);
-            BattleHud.partyText(cmd, row, text);
-            BattleHud.fill(cmd, row, "Hp", u.shownHp, u.unit.maxHp, 10);
+            int row = b.partyIndex(u);
+            if (row >= 0) {
+                BattleHud.partyHp(cmd, b.kit, row, u.shownHp, u.unit.maxHp);
+                BattleHud.partyTag(cmd, b.kit, row, Battle.upper(u.status(1)));
+            } else {
+                b.drawFoes(cmd);
+            }
             b.hud.send(cmd);
         }
         if (u.player || !u.live()) return;
@@ -52,10 +64,10 @@ final class PlateCue {
         }
     }
 
-    /** The white, lost part of a party member's health bar shrinks to what is left, in five steps. */
+    /** The pale, lost part of a health bar shrinks to what is left, in five steps. */
     private static void drain(Battle b, BattleUnit u, long now, int ms) {
+        if (b.hud == null) return;
         int row = b.partyIndex(u);
-        if (row < 0 || b.hud == null) return;
         int steps = 5;
         double from = u.lossShown, to = u.shownHp;
         u.lossShown = to;
@@ -67,8 +79,10 @@ final class PlateCue {
                 int want = (int) Math.min(steps, 1 + (t - now) * steps / ms);
                 if (want <= done) return true;
                 done = want;
+                u.lossNow = from + (to - from) * done / steps;
                 UICommandBuilder cmd = new UICommandBuilder();
-                BattleHud.fill(cmd, row, "HpLoss", from + (to - from) * done / steps, u.unit.maxHp, 10);
+                if (row >= 0) BattleHud.partyLoss(cmd, b.kit, row, u.lossNow, u.unit.maxHp);
+                else b.drawFoes(cmd);
                 b.hud.send(cmd);
                 return done < steps;
             }

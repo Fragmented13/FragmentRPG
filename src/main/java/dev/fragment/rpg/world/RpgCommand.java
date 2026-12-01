@@ -48,16 +48,16 @@ final class RpgCommand extends AbstractCommandCollection {
             Checks.stop(player.getUuid());
             if (b == null && !check) ctx.sendMessage(Message.raw("You are not in a fight or a check.").color("#9fc4ff"));
         }));
-        addSubCommand(new Simple("check", "Run engine check 1 to 8 (each logs lines starting [FragmentRPG check N])", (ctx, store, ref, player, world, w) -> {
+        addSubCommand(new Simple("check", "Run engine check 1 to 8 or 11 (each logs lines starting [FragmentRPG check N])", (ctx, store, ref, player, world, w) -> {
             if (w.length == 0) {
-                ctx.sendMessage(Message.raw("/rpg check <1-8>: " + Checks.list()).color("#9fc4ff"));
+                ctx.sendMessage(Message.raw("/rpg check <1-8 or 11>: " + Checks.list()).color("#9fc4ff"));
                 return;
             }
             int n;
             try {
                 n = Integer.parseInt(w[0]);
             } catch (NumberFormatException e) {
-                ctx.sendMessage(Message.raw("The checks are numbered 1 to 8.").color("#ff8a7a"));
+                ctx.sendMessage(Message.raw("The checks are numbered 1 to 8, and 11.").color("#ff8a7a"));
                 return;
             }
             String why = Checks.start(n, store, ref, player, world, w.length > 1 ? w[1] : null);

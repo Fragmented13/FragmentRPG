@@ -126,6 +126,11 @@
   "pad": 12,
   "w": 96
  },
+ "CellVeil": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Digit_0": {
   "border": 0,
   "h": 32,
@@ -217,7 +222,7 @@
   "w": 22
  },
  "FillSig": {
-  "border": 2,
+  "border": 1,
   "h": 4,
   "w": 22
  },
@@ -245,6 +250,31 @@
   "w": 128
  },
  "Hat_Mage_Cut": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "HeadMask_0_34_62": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "HeadMask_30_6_66": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "HeadMask_36_16_54": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "HeadMask_6_22_64": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "HeadMask_Full": {
   "border": 0,
   "h": 128,
   "w": 128
@@ -499,6 +529,11 @@
   "pad": 14,
   "w": 76
  },
+ "Probe": {
+  "border": 0,
+  "h": 48,
+  "w": 96
+ },
  "Rail": {
   "border": 18,
   "h": 38,
@@ -627,7 +662,7 @@
   "w": 24
  },
  "TrackSig": {
-  "border": 3,
+  "border": 2,
   "h": 6,
   "w": 24
  },

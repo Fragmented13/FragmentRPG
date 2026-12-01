@@ -125,16 +125,16 @@ step with a mock and the assets; the code is built from the step's prompt here.
 
 | Step | In short | Prompt |
 |---|---|---|
-| P3.0 | Six faults (0.1.3) | Below |
-| P3.1 | Stage and lens (0.1.4) | Below |
-| P3.2 | Interface kit, look A (0.1.5) | Below |
+| P3.0 | Six faults (the next free build number: 0.1.3 and 0.1.4 went to P3.2) | Below |
+| P3.1 | Stage and lens (the build after) | Below |
+| P3.2 | Interface kit, look A: **built Nov 30 (0.1.3, 0.1.4), plates docked**; its "over" half and check 12 follow P3.1 | Below, with what was built |
 | P3.3 | Hit feel | After P3.1 |
 | P3.4 | The party's moves | After P3.3 |
 | P3.5 | The enemies' moves | After P3.4 |
 | P3.6 | Sound and music | Alongside P3.4 and P3.5 |
 | P3.7 | Flow | Last |
 
-### P3.0: six faults (0.1.3)
+### P3.0: six faults (the next free build number)
 
 ```
 Read docs/design/p3-plan.md ("Faults found") and docs/tech-notes.md ("The third session", "Engine levers for P3").
@@ -166,7 +166,7 @@ Then: a validation boot and a full boot on a copy of RPGTEST, the jar staged und
 installing. Log the session in docs/build-log.md with what each fault's cause turned out to be.
 ```
 
-### P3.1: the stage and the lens (0.1.4)
+### P3.1: the stage and the lens (the build after P3.0's)
 
 ```
 Read docs/design/p3-plan.md (the gap's first row, "Measured", rule 6, P3.1's "done when") and docs/tech-notes.md
@@ -238,7 +238,16 @@ Log for each what showed. Nothing of Hytale's is copied into the pack: a path is
 client cannot read can refuse a join: the boots first.
 ```
 
-### P3.2: the interface kit, look A (0.1.5)
+### P3.2: the interface kit, look A (built Nov 30 as 0.1.3 and 0.1.4, plates docked)
+
+Built by Fable on Nov 30 at Angel's word, before P3.0 and P3.1. What stands: steps 0 to 3, the docked half of step 4,
+and steps 5 to 7 (tech notes, "The interface in the game: P3.2 as built", has the pieces, what check 11 showed and the
+tools). What is left for whoever builds after P3.1: step 4's "over" (each plate over its unit, from the camera and the
+lens) behind look.json's `kit.plates`, and check 12, which shows both ways for Angel to pick. Two things the prompt
+below did not know: a Group does not cut what sticks out of it, and a mask set from the code on an AssetImage does
+(`kit.heads`, `HeadMask_x_y_side`): that is how a face shows a head. And one it must not be read to allow: an untried
+property is never sent on a hunch, in a file or from the code; the client's answer to one it will not take is to drop
+the player from the world. The prompt, as it was written:
 
 ```
 Angel picked look A (Hewn: dark iron and gold cut in block steps) on Nov 29, on frames of his own game. The mock is

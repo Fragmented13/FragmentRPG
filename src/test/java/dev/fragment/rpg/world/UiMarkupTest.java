@@ -2,102 +2,381 @@ package dev.fragment.rpg.world;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.hypixel.hytale.protocol.packets.interface_.CustomUICommand;
+import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
+import dev.fragment.rpg.rules.Rules;
+import dev.fragment.rpg.rules.RulesData;
+import dev.fragment.rpg.rules.Skill;
+import dev.fragment.rpg.rules.Unit;
+import dev.fragment.rpg.rules.UnitDef;
 import dev.fragment.rpg.sim.Fixtures;
+import dev.fragment.rpg.stage.Actions;
 
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.Map;
+import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 
 /**
- * The HUD's markup, checked the way the client will read it: the server never parses a .ui file, and the fishing plugin
- * saw one bad file refuse a whole join. So: ASCII only, an element id is letters and digits only (an underscore was the
- * fault it saw), braces and brackets balance, and every element the Java sets is in the markup.
+ * The interface's markup and the code that drives it, checked the way the client will meet them: the server never
+ * parses a .ui file, and the fishing plugin saw one bad file refuse a whole join and one command for an element that is
+ * not there drop a panel. So: ASCII only, an element id is letters and digits only, braces and brackets balance; every
+ * texture the markup or the code names is in the kit's manifest and on disk at both sizes; and every command the code
+ * can send (the code is run here, against the game's own command builder) names an element the markup has.
  */
 class UiMarkupTest {
     private static final Path UI = Fixtures.root().resolve(Path.of("assets", "Common", "UI", "Custom", "Hud", "FragmentRPG"));
+    private static final Path KIT = UI.resolve("Kit");
     private static final Path JAVA = Fixtures.root().resolve(Path.of("src", "main", "java", "dev", "fragment", "rpg", "world"));
-    /** The panels built of numbered parts, and how many of each the Java uses. */
-    private static final Map<String, Integer> FAMILIES = Map.of("RpgS", BattleHud.STRIP_CELLS, "RpgP", BattleHud.PARTY_ROWS,
-            "RpgK", BattleHud.KEYS, "RpgQ", 7);
+    /** What the code may set on an element: nothing else has been seen to work from the code. */
+    private static final Set<String> PROPERTIES = Set.of("Anchor", "Visible", "Text", "Background", "Style.TextColor", "AssetPath",
+            "MaskTexturePath");
+
+    private final Kit kit = Kit.load();
 
     private static String strip(String s) {
         return s.replaceAll("//[^\n]*", "");
     }
 
-    private static Set<String> ids() throws IOException {
+    private static List<Path> files() throws IOException {
+        try (Stream<Path> list = Files.list(UI)) {
+            return list.filter(f -> f.toString().endsWith(".ui")).sorted().toList();
+        }
+    }
+
+    /** Every element id in the files named (all of them if none is named). */
+    private static Set<String> ids(String... only) throws IOException {
+        Set<String> wanted = Set.of(only);
         Set<String> out = new HashSet<>();
-        try (Stream<Path> files = Files.list(UI)) {
-            for (Path p : (Iterable<Path>) files.filter(f -> f.toString().endsWith(".ui"))::iterator) {
-                Matcher m = Pattern.compile("#([A-Za-z0-9_]+)\\s*\\{").matcher(strip(Files.readString(p, StandardCharsets.UTF_8)));
-                while (m.find()) out.add(m.group(1));
-            }
+        for (Path p : files()) {
+            if (!wanted.isEmpty() && !wanted.contains(p.getFileName().toString())) continue;
+            Matcher m = Pattern.compile("#([A-Za-z0-9_]+)\\s*\\{").matcher(strip(Files.readString(p, StandardCharsets.UTF_8)));
+            while (m.find()) assertTrue(out.add(m.group(1)), p.getFileName() + ": the id " + m.group(1) + " is there twice");
         }
         return out;
     }
 
     @Test
     void theMarkupIsWhatTheClientReads() throws IOException {
-        int files = 0;
-        try (Stream<Path> list = Files.list(UI)) {
-            for (Path p : (Iterable<Path>) list.filter(f -> f.toString().endsWith(".ui"))::iterator) {
-                files++;
-                String raw = Files.readString(p, StandardCharsets.UTF_8);
-                for (char c : raw.toCharArray()) assertTrue(c < 128, p.getFileName() + " has a character that is not ASCII");
-                String s = strip(raw).replaceAll("\"[^\"]*\"", "\"\"");
-                assertEquals(count(s, '{'), count(s, '}'), p.getFileName() + ": braces");
-                assertEquals(count(s, '('), count(s, ')'), p.getFileName() + ": brackets");
-                Matcher bad = Pattern.compile("#[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]*").matcher(s);
-                assertFalse(bad.find(), p.getFileName() + ": an element id with an underscore");
-            }
+        Set<String> names = new TreeSet<>();
+        for (Path p : files()) {
+            names.add(p.getFileName().toString());
+            String raw = Files.readString(p, StandardCharsets.UTF_8);
+            for (char c : raw.toCharArray()) assertTrue(c < 128, p.getFileName() + " has a character that is not ASCII");
+            String s = strip(raw).replaceAll("\"[^\"]*\"", "\"\"");
+            assertEquals(count(s, '{'), count(s, '}'), p.getFileName() + ": braces");
+            assertEquals(count(s, '('), count(s, ')'), p.getFileName() + ": brackets");
+            Matcher bad = Pattern.compile("#[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]*").matcher(s);
+            assertFalse(bad.find(), p.getFileName() + ": an element id with an underscore");
+            // a mask is only ever set from the code (look.json kit.heads turns it on, and an empty table sends none):
+            // no file carries one, so that turning heads off leaves nothing of it behind
+            assertFalse(s.contains("MaskTexturePath"), p.getFileName() + ": a mask, which no file of ours carries");
         }
-        assertEquals(6, files);
-        for (String f : BattleHud.FILES) assertTrue(Files.exists(UI.resolve(f)), "BattleHud appends " + f + ", which is missing");
-        assertTrue(Files.exists(UI.resolve("Plates.ui")));
+        assertEquals(new TreeSet<>(Set.of("Bar.ui", "Card.ui", "Check11.ui", "Foes.ui", "Party.ui", "Plates.ui", "Rail.ui", "Ribbon.ui")), names);
+        for (String f : BattleHud.FILES) assertTrue(names.contains(f), "BattleHud appends " + f + ", which is missing");
+        ids();                                                  // no id twice, across every file
     }
 
     @Test
-    void everyElementTheJavaSetsIsInTheMarkup() throws IOException {
-        Set<String> ids = ids();
-        int checked = 0;
-        Pattern literal = Pattern.compile("\"#(Rpg[A-Za-z0-9]+)\\.");
-        Pattern family = Pattern.compile("\"#(Rpg[A-Z])\"\\s*\\+\\s*[\\w.()\\[\\]]+\\s*\\+\\s*\"([A-Za-z0-9]*)\\.");
-        try (Stream<Path> files = Files.list(JAVA)) {
-            for (Path p : (Iterable<Path>) files.filter(f -> f.toString().endsWith(".java"))::iterator) {
-                String s = Files.readString(p, StandardCharsets.UTF_8);
-                Matcher m = literal.matcher(s);
+    void everyTextureTheMarkupNamesIsInTheKit() throws IOException {
+        int seen = 0;
+        Pattern rel = Pattern.compile("\"Kit/([A-Za-z0-9_]+)\\.png\"");
+        Pattern fallback = Pattern.compile("FallbackTexturePath:\\s*\"UI/Custom/Hud/FragmentRPG/Kit/([A-Za-z0-9_]+)\\.png\"");
+        for (Path p : files()) {
+            String s = strip(Files.readString(p, StandardCharsets.UTF_8));
+            for (Pattern pat : List.of(rel, fallback)) {
+                Matcher m = pat.matcher(s);
                 while (m.find()) {
-                    assertTrue(ids.contains(m.group(1)), p.getFileName() + " sets #" + m.group(1) + ", which no markup has");
-                    checked++;
+                    piece(m.group(1), p.getFileName().toString());
+                    seen++;
                 }
-                m = family.matcher(s);
-                while (m.find()) {
-                    Integer n = FAMILIES.get(m.group(1));
-                    assertTrue(n != null, p.getFileName() + ": a numbered panel " + m.group(1) + " the test does not know");
-                    for (int i = 0; i < n; i++) {
-                        String id = m.group(1) + i + m.group(2);
-                        assertTrue(ids.contains(id), p.getFileName() + " sets #" + id + ", which no markup has");
-                        checked++;
+            }
+            Matcher any = Pattern.compile("\"([^\"]*\\.png)\"").matcher(s);
+            while (any.find()) {
+                String path = any.group(1);
+                assertTrue(path.startsWith("Kit/") || path.startsWith("UI/Custom/Hud/FragmentRPG/Kit/"), p.getFileName() + " names " + path
+                        + ", which is not one of the kit's textures");
+            }
+            // a 9-slice names the border its piece has in the manifest, never a number typed twice
+            Matcher nine = Pattern.compile("TexturePath:\\s*\"Kit/([A-Za-z0-9_]+)\\.png\",\\s*Border:\\s*(\\d+)").matcher(s);
+            while (nine.find()) {
+                assertEquals(kit.get(nine.group(1)).border(), Integer.parseInt(nine.group(2)), p.getFileName() + ": the border of " + nine.group(1));
+                assertTrue(kit.get(nine.group(1)).border() > 0, nine.group(1) + " is drawn as a 9-slice and has no border");
+            }
+        }
+        assertTrue(seen > 200, "only " + seen + " textures were named");
+    }
+
+    @Test
+    void theManifestAndTheTexturesAgree() throws IOException {
+        Set<String> onDisk = new TreeSet<>();
+        try (Stream<Path> list = Files.list(KIT)) {
+            for (Path p : (Iterable<Path>) list::iterator) {
+                String n = p.getFileName().toString();
+                assertTrue(n.endsWith(".png"), "the kit's folder holds " + n + ", which every client would be sent");
+                if (!n.contains("@2x")) onDisk.add(n.substring(0, n.length() - 4));
+            }
+        }
+        assertEquals(new TreeSet<>(kit.names()), onDisk, "rpg/kit.json and the kit's folder name different pieces (run design/render/kit3.py)");
+        for (String name : kit.names()) {
+            Kit.Piece piece = kit.get(name);
+            BufferedImage one = ImageIO.read(KIT.resolve(name + ".png").toFile()), two = ImageIO.read(KIT.resolve(name + "@2x.png").toFile());
+            assertNotNull(one, name + ".png");
+            assertNotNull(two, name + "@2x.png");
+            assertEquals(piece.w() + "x" + piece.h(), one.getWidth() + "x" + one.getHeight(), name + ".png");
+            assertEquals(2 * piece.w() + "x" + 2 * piece.h(), two.getWidth() + "x" + two.getHeight(), name + "@2x.png");
+            assertTrue(2 * piece.border() < Math.min(piece.w(), piece.h()) || piece.border() == 0, name + ": its border leaves no middle");
+            assertTrue(name.matches("[A-Za-z0-9_]+"), name);
+        }
+    }
+
+    // ---------------------------------------------------------------------------------- the code, run against the markup
+
+    /** Checks every command in the builder against the ids given, and the textures it names against the kit. Returns how many. */
+    private int check(UICommandBuilder cmd, Set<String> ids, String what) {
+        int n = 0;
+        for (CustomUICommand c : cmd.getCommands()) {
+            n++;
+            switch (c.type) {
+                case Append -> assertTrue(Files.exists(UI.resolve(c.text.substring(BattleHud.DIR.length()))), what + ": appends " + c.text);
+                case AppendInline -> assertTrue(ids.contains(c.selector.substring(1)), what + ": appends into " + c.selector);
+                case Set -> {
+                    assertTrue(c.selector.startsWith("#"), what + ": " + c.selector);
+                    int dot = c.selector.indexOf('.');
+                    String id = c.selector.substring(1, dot), property = c.selector.substring(dot + 1);
+                    assertTrue(ids.contains(id), what + " sets " + c.selector + ", and the markup has no #" + id);
+                    assertTrue(PROPERTIES.contains(property), what + " sets " + c.selector + ": a property never tried from the code");
+                    JsonElement v = JsonParser.parseString(c.data).getAsJsonObject().get("0");
+                    switch (property) {
+                        case "Background", "MaskTexturePath" -> {
+                            String path = v.getAsString();
+                            assertTrue(path.startsWith(Kit.DIR) && path.endsWith(".png"), what + ": " + c.selector + " = " + path);
+                            piece(path.substring(Kit.DIR.length(), path.length() - 4), what);
+                        }
+                        case "Anchor" -> {
+                            JsonObject a = v.getAsJsonObject();
+                            assertTrue(a.has("Width") && a.has("Height"), what + ": " + c.selector + " without a size: " + a);
+                            assertTrue(a.get("Width").getAsInt() > 0 && a.get("Height").getAsInt() > 0, what + ": " + c.selector + " is " + a);
+                        }
+                        case "Style.TextColor" -> assertTrue(v.getAsString().matches("#[0-9a-f]{6}"), what + ": " + c.selector + " = " + v);
+                        case "Visible" -> assertTrue(v.getAsJsonPrimitive().isBoolean(), what + ": " + c.selector);
+                        case "Text" -> {
+                            for (char ch : v.getAsString().toCharArray()) {
+                                assertTrue(ch < 128 || ch == '·' || ch == '»', what + ": " + c.selector + " has the character " + (int) ch);
+                            }
+                        }
+                        case "AssetPath" -> assertTrue(v.getAsString().matches("Icons/ModelsGenerated/[A-Za-z0-9_]+\\.png"), what + ": " + v);
+                        default -> { }
+                    }
+                }
+                default -> throw new AssertionError(what + ": a " + c.type + " command, which the interface never sends");
+            }
+        }
+        return n;
+    }
+
+    private void piece(String name, String where) {
+        assertTrue(kit.has(name), where + " names the texture " + name + ", which rpg/kit.json does not have");
+        assertTrue(Files.exists(KIT.resolve(name + ".png")) && Files.exists(KIT.resolve(name + "@2x.png")), name + " is not on disk at both sizes");
+    }
+
+    private static BattleHud.Pennant pennant(int i, BattleHud.Pics pics) {
+        Look look = Look.load();
+        BattleHud.Face f = i == 0 ? BattleHud.Face.piece("Face_Mage")
+                : pics != BattleHud.Pics.NONE && i % 2 == 1 ? BattleHud.Face.asset("Icons/ModelsGenerated/Wolf_Black.png", look.head("Wolf_Black"))
+                : pics != BattleHud.Pics.NONE && i % 4 == 2 ? BattleHud.Face.asset("Icons/ModelsGenerated/Owl_Snowy.png", null)       // no head named
+                : BattleHud.Face.piece(i % 3 == 0 ? "Mark_Trork" : "Mark_Skull");
+        return new BattleHud.Pennant(f, i >= 2, i % 4 == 3);
+    }
+
+    @Test
+    void everyCommandTheInterfaceSendsHitsTheMarkup() throws IOException {
+        Set<String> ids = ids(BattleHud.FILES);
+        int n = 0;
+        assertNotNull(Look.load().head("Wolf_Black"), "look.json names no head for the wolf");
+        for (BattleHud.Pics pics : BattleHud.Pics.values()) {
+            // the turn rail: from nobody to more units than it has places, every one of them acting in turn
+            for (int units = 0; units <= BattleHud.PENNANTS + 2; units++) {
+                List<BattleHud.Pennant> order = new ArrayList<>();
+                for (int i = 0; i < units; i++) order.add(pennant(i, pics));
+                for (int acting = -1; acting < units; acting++) {
+                    for (int round : new int[]{1, 9, 10, 47, 120}) {
+                        UICommandBuilder cmd = new UICommandBuilder();
+                        BattleHud.rail(cmd, kit, round, order, acting, acting < 0 ? null : acting % 2 == 0 ? "YOUR TURN" : "ACTING", pics);
+                        n += check(cmd, ids, "the rail with " + units + " units");
+                        for (CustomUICommand c : cmd.getCommands()) {
+                            if (c.selector == null) continue;
+                            assertFalse(pics == BattleHud.Pics.NONE && c.selector.contains("Pic."), "a picture with portraits off");
+                            assertFalse(pics != BattleHud.Pics.HEADS && c.selector.endsWith(".MaskTexturePath"), "a mask with heads off");
+                        }
                     }
                 }
             }
-        }
-        for (int i = 0; i < BattleHud.PARTY_ROWS; i++) {          // BattleHud.fill's bars, named by a variable
-            for (String bar : new String[]{"Hp", "HpLoss", "Mp", "Sig"}) {
-                assertTrue(ids.contains("RpgP" + i + bar), "#RpgP" + i + bar + " is missing");
-                checked++;
+            // the party's plates
+            for (int members = 1; members <= BattleHud.PARTY_ROWS + 1; members++) {
+                for (int i = 0; i < members; i++) {
+                    UICommandBuilder cmd = new UICommandBuilder();
+                    BattleHud.partyRow(cmd, kit, i, members, true, i == 1, "Skeleton Archer", "Ally", 12, pennant(i, pics).face(), i % 2 == 0, pics);
+                    BattleHud.partyRow(cmd, kit, i, members, false, false, null, null, 0, null, false, pics);
+                    BattleHud.partyActing(cmd, i, members, true);
+                    for (int hp : new int[]{0, 1, 10, 54}) {
+                        BattleHud.partyHp(cmd, kit, i, hp, 54);
+                        BattleHud.partyLoss(cmd, kit, i, hp + 0.4, 54);
+                        BattleHud.partyMana(cmd, kit, i, hp, 64);
+                        BattleHud.partyCharge(cmd, kit, i, hp * 2 - 10);
+                    }
+                    BattleHud.partyTag(cmd, kit, i, "TAUNT");
+                    BattleHud.partyTag(cmd, kit, i, "SHIELD 12 +2");
+                    BattleHud.partyTag(cmd, kit, i, null);
+                    BattleHud.partyPop(cmd, i, "-12", BattleHud.RED);
+                    BattleHud.partyPop(cmd, i, "", null);
+                    n += check(cmd, ids, "the party's plate " + i);
+                }
             }
         }
-        assertTrue(checked > 150, "only " + checked + " ids were checked");
+        // the skill bar: every kind of cell, chosen and not; and its slide
+        BattleHud.Cell[] cells = {
+                new BattleHud.Cell("Skill_Strike", true, "FREE", BattleHud.INK, "Strike", false, -1),
+                new BattleHud.Cell("Skill_Fireball", false, "12", BattleHud.BLUE, "Fireball", true, -1),
+                new BattleHud.Cell("Skill_Lock", false, null, null, "Lv 5", false, -1),
+                new BattleHud.Cell("Skill_Lock", false, "", null, "", false, -1),
+                new BattleHud.Cell("Skill_Inferno", false, "30%", BattleHud.SIG, "Inferno", true, 30),
+                new BattleHud.Cell("Skill_Inferno", true, "100%", BattleHud.SIG, "Inferno", false, -1),
+                new BattleHud.Cell("Skill_Potion", true, "x2", BattleHud.INK, "Potion", false, -1)};
+        for (int i = 0; i <= BattleHud.KEYS; i++) {
+            for (BattleHud.Cell c : cells) {
+                UICommandBuilder cmd = new UICommandBuilder();
+                BattleHud.cell(cmd, kit, i, c, false);
+                BattleHud.cell(cmd, kit, i, c, true);
+                BattleHud.cellCost(cmd, kit, i, "x0", BattleHud.INK);
+                n += check(cmd, ids, "the skill bar's cell " + i);
+            }
+        }
+        UICommandBuilder bar = new UICommandBuilder();
+        for (int step = 0; step <= PanelCue.STEPS; step++) BattleHud.barAt(bar, BattleHud.BAR_OUT + (BattleHud.BAR_IN - BattleHud.BAR_OUT) * step / PanelCue.STEPS);
+        BattleHud.barShown(bar, true);
+        BattleHud.cardShown(bar, false);
+        n += check(bar, ids, "the skill bar's slide");
+        // the ribbon: a move the kit has baked, one it has not, the two results, and away
+        for (String move : new String[]{"Fireball", "Frost Bolt", "Heavy Swing", "Lava Wave", "Victory", "Defeat", null}) {
+            UICommandBuilder cmd = new UICommandBuilder();
+            BattleHud.ribbon(cmd, kit, move);
+            n += check(cmd, ids, "the ribbon for " + move);
+        }
+        // the enemies' plates: more than there are places, long names, aimed, with and without what it will do, a status, fallen
+        for (int count = 0; count <= BattleHud.FOES + 1; count++) {
+            for (int aimed = -1; aimed < count; aimed++) {
+                List<BattleHud.Foe> foes = new ArrayList<>();
+                for (int j = 0; j < count; j++) {
+                    foes.add(new BattleHud.Foe(j % 2 == 0 ? "Wolf" : "Trork Doctor Witch", 3 + j, j * 9, 40, j * 9 + 3.5, j == aimed, j % 3 == 0 ? null : "Skill_Bite",
+                            j % 3 == 1 ? "Face_Mage" : null, j % 2 == 0 ? "Rally, Burn +1" : null, j != 4));
+                }
+                UICommandBuilder cmd = new UICommandBuilder();
+                BattleHud.foes(cmd, kit, foes);
+                n += check(cmd, ids, count + " enemies' plates");
+            }
+        }
+        // check 11's panel, as it is built and as it changes
+        Set<String> x = ids("Check11.ui");
+        UICommandBuilder c11 = new UICommandBuilder();
+        Checks.ConstructHud.commands(c11, "Icons/ModelsGenerated/Wolf_Black.png", null, new int[]{0, 34, 62});
+        BattleHud.tex(c11, "#RpgXSwap", "Skill_Guard");
+        BattleHud.text(c11, "#RpgXLine", "second 3");
+        n += check(c11, x, "check 11");
+        for (String risky : new String[]{"mask", "head"}) {
+            UICommandBuilder r = new UICommandBuilder();
+            Checks.ConstructHud.commands(r, "Icons/ModelsGenerated/Wolf_Black.png", risky, new int[]{0, 34, 62});
+            Set<String> with = new HashSet<>(x);
+            with.add("RpgXTry");                                // the element the code itself adds
+            n += check(r, with, "check 11 " + risky);
+        }
+        assertTrue(n > 20000, "only " + n + " commands were run");
+    }
+
+    /** Every class and every ally, level by level: its bar and its card are built from textures the kit has and fit their panel. */
+    @Test
+    void everyBarAndCardIsBuiltFromTheKit() throws IOException {
+        Rules k = Rules.defaults();
+        RulesData data = RulesData.defaults();
+        Deck deck = new Deck(k, Actions.defaults(), Look.load(), kit);
+        Set<String> ids = ids(BattleHud.FILES);
+        List<Unit> units = new ArrayList<>();
+        for (UnitDef d : data.heroes()) for (int level = 1; level <= 12; level++) units.add(Unit.hero(k, d, level));
+        for (UnitDef d : data.allies()) for (int level = 1; level <= 12; level++) units.add(Unit.ally(k, d, level));
+        assertTrue(units.size() >= 7 * 12, "only " + units.size() + " units");
+        int cards = 0;
+        Set<String> plain = new TreeSet<>();
+        for (Unit u : units) {
+            for (int state = 0; state < 3; state++) {           // no mana and no charge; some; everything
+                u.mana = state == 0 ? 0 : state == 1 ? u.maxMana / 2 : u.maxMana;
+                u.sigc = state == 0 ? 0 : state == 1 ? 55 : 100;
+                int potions = state;
+                UICommandBuilder cmd = new UICommandBuilder();
+                for (int slot = -1; slot < BattleHud.KEYS; slot++) {
+                    if (slot >= 0) {
+                        BattleHud.Cell c = deck.cell(u, slot, potions);
+                        assertTrue(kit.has(c.piece()), u + ": " + c.piece());
+                        assertTrue(c.name().length() <= 14, u + ": the name " + c.name() + " is wider than its cell's place");
+                        assertTrue(c.cost() == null || c.cost().length() <= 4, u + ": the cost " + c.cost() + " does not fit a tag");
+                        BattleHud.cell(cmd, kit, slot, c, slot == 1);
+                        Skill s = Deck.skillAt(u, slot);
+                        if (s != null && c.piece().equals("Skill_Strike") && !s.strike) plain.add(s.name);
+                    }
+                    BattleHud.Card card = deck.card(u, true, slot, potions);
+                    assertTrue(kit.has(card.piece()), u + ": " + card.piece());
+                    assertTrue(card.lines().size() <= BattleHud.CARD_LINES, u + ": " + card.title() + " has " + card.lines().size() + " lines");
+                    for (BattleHud.Line l : card.lines()) {
+                        assertTrue(l.name().length() <= 7, card.title() + ": the label " + l.name() + " runs into its value");
+                        assertTrue(l.value().length() <= 34, card.title() + ": the value \"" + l.value() + "\" runs off the card");
+                    }
+                    assertTrue(card.todo().length() <= 30 && card.note().length() <= 22, card.title() + ": " + card.todo() + " | " + card.note());
+                    BattleHud.card(cmd, kit, card);
+                    cards++;
+                }
+                check(cmd, ids, u + "'s bar and card");
+            }
+        }
+        assertTrue(cards > 2000, "only " + cards + " cards");
+        // the moves that show the Strike's picture for want of their own: known, so a new one is seen here
+        System.out.println("UiMarkupTest: moves with no picture of their own yet (they show the Strike's): " + plain);
+    }
+
+    /** A second net under the first: no "#Rpg..." written anywhere in the world's code is a name no markup starts an id with. */
+    @Test
+    void noSourceNamesAnElementTheMarkupLacks() throws IOException {
+        Set<String> ids = ids();
+        ids.add("RpgXTry");
+        ids.add("RpgXTryIn");
+        int seen = 0;
+        try (Stream<Path> files = Files.list(JAVA)) {
+            for (Path p : (Iterable<Path>) files.filter(f -> f.toString().endsWith(".java"))::iterator) {
+                Matcher m = Pattern.compile("\"#(Rpg[A-Za-z0-9]*)[.\"]").matcher(Files.readString(p, StandardCharsets.UTF_8));
+                while (m.find()) {
+                    String name = m.group(1);
+                    assertTrue(ids.contains(name) || ids.stream().anyMatch(id -> id.matches(Pattern.quote(name) + "\\d+.*")),
+                            p.getFileName() + " names #" + name + ", which no markup has or numbers");
+                    seen++;
+                }
+            }
+        }
+        assertTrue(seen > 25, "only " + seen + " names were read");
     }
 
     private static int count(String s, char c) {

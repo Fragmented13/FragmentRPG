@@ -111,6 +111,55 @@ final class Look {
         return element != null && c.has(element) ? c.get(element).getAsString() : "Physical";
     }
 
+    // ---- the interface kit (look.json "kit"): what the fight's interface shows for a unit, a class and a move
+
+    private JsonObject kit(String part) {
+        JsonObject k = look.has("kit") ? look.getAsJsonObject("kit") : null;
+        return k != null && k.has(part) && k.get(part).isJsonObject() ? k.getAsJsonObject(part) : new JsonObject();
+    }
+
+    /** True: a creature's face is the game's own picture of it. False: its plain mark. */
+    boolean portraits() {
+        JsonObject k = look.has("kit") ? look.getAsJsonObject("kit") : null;
+        return k == null || !k.has("portraits") || k.get("portraits").getAsBoolean();
+    }
+
+    /**
+     * A creature's head in the game's own 128 px picture of it, by its role: x, y and the side of a square. Null: its
+     * whole picture is shown.
+     */
+    int[] head(String role) {
+        JsonObject h = kit("heads");
+        if (role == null || !h.has(role) || !h.get(role).isJsonArray()) return null;
+        var a = h.getAsJsonArray(role);
+        return new int[]{a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt()};
+    }
+
+    /** How the game's own pictures are shown: not at all, whole, or cut to the head where look.json names one. */
+    BattleHud.Pics pics() {
+        if (!portraits()) return BattleHud.Pics.NONE;
+        for (String key : kit("heads").keySet()) if (!key.equals("about")) return BattleHud.Pics.HEADS;
+        return BattleHud.Pics.WHOLE;
+    }
+
+    /** The plain mark for a kind of creature, by the rules' name: one of the kit's Mark_ textures. */
+    String mark(String rulesName) {
+        JsonObject m = kit("marks");
+        return "Mark_" + (rulesName != null && m.has(rulesName) ? m.get(rulesName).getAsString() : "Skull");
+    }
+
+    /** A class's mark (Face_Mage), or null if look.json names none. */
+    String classFace(String className) {
+        JsonObject f = kit("faces");
+        return className != null && f.has(className) ? f.get(className).getAsString() : null;
+    }
+
+    /** A move's key in the kit (Frost Bolt is FrostBolt), or null for a move with no picture yet. */
+    String moveKey(String move) {
+        JsonObject m = kit("moves");
+        return move != null && m.has(move) ? m.get(move).getAsString() : null;
+    }
+
     double num(String key, double def) {
         return stage.has(key) ? stage.get(key).getAsDouble() : def;
     }

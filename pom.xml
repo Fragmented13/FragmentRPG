@@ -2,7 +2,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>dev.fragment</groupId>
   <artifactId>FragmentRPG</artifactId>
-  <version>0.1.2</version>
+  <version>0.1.4</version>
   <packaging>jar</packaging>
   <properties>
     <maven.compiler.release>25</maven.compiler.release>
@@ -36,7 +36,10 @@
         <configuration><compilerArgs><arg>-Xlint:unchecked</arg></compilerArgs></configuration></plugin>
       <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-jar-plugin</artifactId><version>3.4.2</version></plugin>
       <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-resources-plugin</artifactId><version>3.3.1</version></plugin>
-      <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId><version>3.5.2</version></plugin>
+      <!-- UiMarkupTest runs the interface's code against the game's own UICommandBuilder, whose classes will not load
+           unless the game's log manager is the JVM's (HytaleLogger says so itself); it must be set before anything logs -->
+      <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId><version>3.5.2</version>
+        <configuration><argLine>-Djava.util.logging.manager=com.hypixel.hytale.logger.backend.HytaleLogManager</argLine></configuration></plugin>
       <!-- the simulator: mvn -q test-compile exec:java -Dexec.args="runs 1000" -->
       <plugin><groupId>org.codehaus.mojo</groupId><artifactId>exec-maven-plugin</artifactId><version>3.5.0</version>
         <configuration><mainClass>dev.fragment.rpg.sim.RulesSim</mainClass><classpathScope>test</classpathScope></configuration></plugin>

@@ -11,7 +11,7 @@ import dev.fragment.rpg.stage.Cue;
 /**
  * NUMBER cues. On an NPC a hit's number is Hytale's own damage number, in the colour of the element's damage cause: the
  * NPC takes the damage for real, and its health is set far too high for the fight's numbers to matter (Battle.hold). The
- * player's character never takes real damage, so its numbers show on its row of the party panel.
+ * player's character never takes real damage, so its numbers show over its plate in the party's corner.
  *
  * Hytale shows a damage number only to the player who caused the damage (0.7.7: DamageSystems.EntityUIEvents queues the
  * number for the source's viewer, and only when the source is an entity that is a player). So every hit is dealt with
@@ -38,7 +38,7 @@ final class NumberCue {
         boolean hurt = c.what.equals("damage") || c.what.equals("crit") || c.what.equals("burn");
         if (u.player || !u.live() || !hurt) {
             int row = b.partyIndex(u);
-            if (row >= 0 && b.hud != null) pop(b, row, shown, now);
+            if (row >= 0 && b.hud != null) pop(b, row, shown, hurt ? BattleHud.RED : c.what.equals("heal") ? "#9fe39a" : BattleHud.INK, now);
             if (!u.player && u.live() && c.what.equals("heal")) EffectCue.particle(b, b.look.effect("heal", null), EffectCue.chest(u), 0.8f);
             return;
         }
@@ -60,15 +60,15 @@ final class NumberCue {
     }
 
     /** A number on a party member's row, gone again a moment later. */
-    static void pop(Battle b, int row, String text, long now) {
+    static void pop(Battle b, int row, String text, String hex, long now) {
         UICommandBuilder cmd = new UICommandBuilder();
-        BattleHud.partyPop(cmd, row, text);
+        BattleHud.partyPop(cmd, row, text, hex);
         b.hud.send(cmd);
         long until = now + POP_MS;
         b.runners.add(t -> {
             if (t < until) return true;
             UICommandBuilder off = new UICommandBuilder();
-            BattleHud.partyPop(off, row, "");
+            BattleHud.partyPop(off, row, "", null);
             b.hud.send(off);
             return false;
         });

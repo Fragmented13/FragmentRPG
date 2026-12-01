@@ -43,6 +43,7 @@ import dev.fragment.rpg.rules.RulesData;
 import dev.fragment.rpg.rules.Skill;
 import dev.fragment.rpg.rules.Supplies;
 import dev.fragment.rpg.rules.Unit;
+import dev.fragment.rpg.rules.UnitDef;
 import dev.fragment.rpg.stage.Actions;
 import dev.fragment.rpg.stage.Cue;
 import dev.fragment.rpg.stage.CueSchedule;
@@ -77,7 +78,7 @@ final class Battle {
     /** Hytale's own HUD parts hidden during a fight (and shown again after). */
     private static final HudComponent[] HIDDEN = {HudComponent.Hotbar, HudComponent.Health, HudComponent.Mana, HudComponent.Stamina,
             HudComponent.Reticle, HudComponent.Compass, HudComponent.StatusIcons, HudComponent.UtilitySlotSelector, HudComponent.AmmoIndicator,
-            HudComponent.Oxygen};
+            HudComponent.Oxygen, HudComponent.InputBindings};
 
     final RpgPlugin plugin;
     final World world;
@@ -87,6 +88,8 @@ final class Battle {
     final RulesData data;
     final Actions actions;
     final Look look;
+    final Kit kit;
+    final Deck deck;
     final Arena arena;
     final long seed;
     final List<BattleUnit> party = new ArrayList<>(), foes = new ArrayList<>();
@@ -106,9 +109,14 @@ final class Battle {
     private boolean hotbarTaken;
     /** The hotbar slot last seen while the player chooses; -1 before the first look. */
     int slot = -1;
-    /** The order of the round being played, as the rules set it when the round began, and the strip's place in it. */
+    /**
+     * What the turn rail shows: the round and its order as the rules set it when the round began, who is acting, who has
+     * acted. And the enemy a party member's order was aimed at, whose plate stands out while the order plays.
+     */
     List<Unit> roundOrder = List.of();
-    int stripAt = -1;
+    int roundNo;
+    Unit acting, aimed;
+    final Set<Unit> done = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
     String note;
     /** The banner's latest show, so an older one's timer does not hide a newer one; the skill bar's latest slide. */
     long bannerUntil, barMove;
@@ -124,6 +132,8 @@ final class Battle {
         this.data = RulesData.defaults();
         this.actions = Actions.defaults();
         this.look = look;
+        this.kit = plugin.kit();
+        this.deck = new Deck(k, actions, look, kit);
         this.arena = arena;
         this.seed = seed;
         this.supplies = new Supplies(2);
@@ -199,18 +209,24 @@ final class Battle {
         savedHud = EnumSet.noneOf(HudComponent.class);
         savedHud.addAll(hm.getVisibleHudComponents());
         hm.hideHudComponents(player, HIDDEN);
-        hud = new BattleHud(player);
+        hud = new BattleHud(player, kit);
         hm.addCustomHud(player, hud);
         UICommandBuilder cmd = new UICommandBuilder();
         for (int i = 0; i < BattleHud.PARTY_ROWS; i++) {
             BattleUnit u = i < party.size() ? party.get(i) : null;
-            BattleHud.partyRow(cmd, i, u == null ? null : u.unit.name, u != null);
-            if (u != null) partyBars(cmd, i, u);
+            if (u == null) {
+                BattleHud.partyRow(cmd, kit, i, party.size(), false, false, null, null, 0, null, false, look.pics());
+                continue;
+            }
+            BattleHud.partyRow(cmd, kit, i, party.size(), true, false, u.unit.name, u.unit.def.seat == UnitDef.Seat.HERO ? "Hero" : "Ally",
+                    u.unit.level, face(u), u.unit.sig != null, look.pics());
+            partyBars(cmd, i, u);
         }
-        for (int i = 0; i < BattleHud.STRIP_CELLS; i++) BattleHud.stripCell(cmd, i, null, false, false);
+        drawRail(cmd);                                              // nothing of it shows until the first round is called
+        drawFoes(cmd);
         BattleHud.barShown(cmd, false);
-        BattleHud.potions(cmd, supplies.potions);
-        BattleHud.turn(cmd, "The fight begins");
+        BattleHud.cardShown(cmd, false);
+        BattleHud.ribbon(cmd, kit, null);
         hud.send(cmd);
         // the camera starts in front of the eyes and glides out to the battle
         camera.launch(new Vector3d(arena.partySeats.get(0)).add(0, 1.6, 0), arena.partyYaw);
@@ -547,6 +563,12 @@ final class Battle {
         if (state != State.CHOOSING) return "Wait for your turn.";
         String problem = fight.problem(o);
         if (problem != null) return problem;
+        aimed = o.target != null && o.target.side == Unit.ENEMIES ? o.target : null;
+        if (aimed != null && hud != null) {
+            UICommandBuilder cmd = new UICommandBuilder();
+            drawFoes(cmd);
+            hud.send(cmd);
+        }
         fight.act(o);
         fight.advance();
         play(stage.take(), System.currentTimeMillis());
@@ -634,12 +656,78 @@ final class Battle {
         });
     }
 
+    // ================================================================================= what the interface shows
+
     void partyBars(UICommandBuilder cmd, int i, BattleUnit u) {
         Unit r = u.unit;
-        BattleHud.partyText(cmd, i, u.shownHp + "/" + r.maxHp);
-        BattleHud.fill(cmd, i, "HpLoss", u.shownHp, r.maxHp, 10);
-        BattleHud.fill(cmd, i, "Hp", u.shownHp, r.maxHp, 10);
-        BattleHud.fill(cmd, i, "Mp", r.mana, r.maxMana, 6);
-        BattleHud.fill(cmd, i, "Sig", Math.max(0, r.sigc), 100, 5);
+        BattleHud.partyLoss(cmd, kit, i, u.lossNow, r.maxHp);
+        BattleHud.partyHp(cmd, kit, i, u.shownHp, r.maxHp);
+        BattleHud.partyMana(cmd, kit, i, r.mana, r.maxMana);
+        if (r.sig != null) BattleHud.partyCharge(cmd, kit, i, Math.max(0, r.sigc));
+        BattleHud.partyTag(cmd, kit, i, upper(u.status(1)));
+    }
+
+    static String upper(String s) {
+        return s == null ? null : s.toUpperCase(java.util.Locale.ROOT);
+    }
+
+    /**
+     * A unit's picture in the turn order and on its plate. A hero's is its class's mark, one of the kit's textures; a
+     * creature's is the game's own picture of it, which every client has (look.json kit.portraits), or its plain mark.
+     */
+    BattleHud.Face face(BattleUnit u) {
+        if (u.unit.def.seat == UnitDef.Seat.HERO) return BattleHud.Face.piece(mark(u));
+        if (look.portraits() && u.look.role() != null) {
+            return BattleHud.Face.asset("Icons/ModelsGenerated/" + u.look.role() + ".png", look.head(u.look.role()));
+        }
+        return BattleHud.Face.piece(mark(u));
+    }
+
+    /** A unit as one of the kit's own textures, where a small picture of it is wanted: a hero's mark, a creature's plain mark. */
+    String mark(BattleUnit u) {
+        if (u.unit.def.seat == UnitDef.Seat.HERO) {
+            String f = look.classFace(u.unit.def.name);
+            return kit.has(f) ? f : "Face_Mage";
+        }
+        String m = look.mark(u.unit.name);
+        return kit.has(m) ? m : "Mark_Skull";
+    }
+
+    /** A move's picture in the kit (the Strike's for a move with none yet). */
+    String skillPiece(String move) {
+        return deck.skillPiece(move);
+    }
+
+    /** The turn rail as it stands: the round, the order, who is acting, who has acted or fallen. */
+    void drawRail(UICommandBuilder cmd) {
+        List<BattleHud.Pennant> list = new ArrayList<>();
+        int at = -1;
+        for (Unit x : roundOrder) {
+            BattleUnit u = of(x);
+            if (u == null) continue;
+            if (x == acting) at = list.size();
+            list.add(new BattleHud.Pennant(face(u), x.side == Unit.ENEMIES, done.contains(x) || u.shownHp <= 0));
+        }
+        String tag = acting == null ? null : acting.side == Unit.PARTY ? "YOUR TURN" : "ACTING";
+        BattleHud.rail(cmd, kit, roundNo, list, at, tag, look.pics());
+    }
+
+    /** The enemies' docked plates as they stand; the one acting, or the one an order was aimed at, stands out. */
+    void drawFoes(UICommandBuilder cmd) {
+        List<BattleHud.Foe> list = new ArrayList<>();
+        for (BattleUnit u : foes) {
+            String at = null;
+            if (u.intentAt != null) {
+                for (BattleUnit m : party) if (m.unit.name.equals(u.intentAt)) at = mark(m);
+            }
+            list.add(new BattleHud.Foe(u.unit.name, u.unit.level, u.shownHp, u.unit.maxHp, u.lossNow, u.unit == acting || u.unit == aimed,
+                    u.intent == null ? null : skillPiece(u.intent), at, u.status(2), !u.fallen));
+        }
+        BattleHud.foes(cmd, kit, list);
+    }
+
+    /** Which party member's plate stands out: the one acting. */
+    void drawActing(UICommandBuilder cmd) {
+        for (int r = 0; r < party.size(); r++) BattleHud.partyActing(cmd, r, party.size(), party.get(r).unit == acting);
     }
 }
