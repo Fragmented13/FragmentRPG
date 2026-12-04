@@ -837,10 +837,19 @@ these help? If you think so research them and do whatever with them they seem go
 - Computer control: granted again at 12:57 for a day (the game, its launcher, the Game Bar and its widgets, File
   Explorer for clicks); released at 13:18.
 
+**Angel on the trials (13:25, from the frames)**: "i kind of only like the ice impact and claw swipe, the ice spikes
+really dont match with 2dness with the 3dness, I do really like the effects though the particles are better more
+clear not dull ... only thing would be maybe changing it to 3D? What do you think". Claude's answer: his eye is
+right, and the rule it gives is by what a thing is, not 2D or 3D for all. Light and motion (an impact, a slash, a
+flash, sparks) stay flipbooks that face the camera; a thing with a body that stands on the ground (spikes, a pillar,
+a wall) is built in blocks as a model of ours that rises and breaks, with 2D shards over it; a mark on the ground
+lies flat on it. The game's own spikes pass because they are eight to ten small sprites set at different depths,
+not one card. Offered: the ice spikes again as a block model, beside the flat one in check 9. An animated model of
+ours as a prop is untried in this plugin (the bolt's carrier is a model that is only moved), so it is a check first.
+
 **Open**
-- **Angel's eyes on 0.1.9**, and his call on the effects: are P3's effects made as flipbooks of this kind (his own
-  look: `/rpg check 9 Rpg_Trial_FrostBurst`, `Rpg_Trial_IceSpikes feet`, `Rpg_Trial_Claw`)? If yes, P3.3 and P3.4
-  build each move's effect that way, ours in the drawing and pixelfx's method in the making.
+- **His word on the 3D spikes trial**, and then his call on the effects as a whole: flipbooks for light and motion
+  (he likes the impact and the claw), block models for what stands on the ground.
 - The hit shows one frame before the bolt is seen to arrive: closing that is a timing (P3.3, the Motion tab first).
 - Chill's lingering mark is faint; Strike's landing (`Magic_Hit`) reads green as ice did.
 - The hour: none chosen; long shadows are not to be had by the clock. Beast lines: one echelon, or two ranks.
