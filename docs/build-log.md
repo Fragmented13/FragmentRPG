@@ -855,3 +855,60 @@ ours as a prop is untried in this plugin (the bolt's carrier is a model that is 
 - The hour: none chosen; long shadows are not to be had by the clock. Beast lines: one echelon, or two ranks.
 - The Ghoul's look on the boss stage; idle poses wider than the boxes.
 - P3.2's other half (plates over the units, check 12).
+
+## 2026-12-04, 13:30 to 17:00 Central: the ice spikes in blocks (0.1.10, built; the look in the game is next)
+
+Angel's "Alright" (13:30, and again at 16:34) to the offer above. Built by Fable.
+
+**The prop** (`design/render/prop3.py`, on `blocky.py`, `sculpt.py` and `mat3.py`): a crown of twelve crystals round
+the target, five tall ones behind it (1.2 to 2.0 blocks, leaning outward), five short ones in front (0.4 to 0.8),
+one at each end; each a stepped spire of two to four blocks with a block stood on a corner for its point; 69 nodes,
+one 512 px texture. Three tries on the shape: a foot a fifth as wide as the crystal is tall read as a row of
+pencils, three wide steps as a wedding cake; three tenths and up to four steps is the one kept. Painted in two
+tones a crystal (faces toward the light pale cyan going white at the tip, faces away a full blue), planes inside the
+ice as bands of value, a lit rim; the ramp is the one the ice flipbooks were cut in. Its rest pose is under the
+ground, every crystal sunk by its own height, so a prop that has just been stood shows nothing.
+
+**Its one clip, Erupt** (126 frames, 2.1 s): the crystals punch up from the middle outward, each out in 4 frames
+and 12% too far, settled by the 8th; a twinkle runs along the tips at 0.5 s (a second, white frame of each box's
+texture, by UV keys); all white at 1.30 s; at 1.40 s it breaks: every block above a crystal's foot flies off on its
+own arc and tumbles (gravity a little under twice the world's), the feet sink, ten shards burst out of the middle,
+all of it shrinks away as it falls; the last key hides every box and the clip holds it.
+
+**In the pack** (written by `prop3.py export`, never by hand): `assets/Common/Items/FragmentRPG/Props/`
+(`Ice_Spikes.blockymodel`, `Ice_Spikes_Glow.blockymodel`: the same with every box fullbright, its texture, and
+`Animations/Ice_Spikes/Erupt.blockyanim`), two model assets in `assets/Server/Models` (`Rpg_Trial_Spikes`,
+`Rpg_Trial_Spikes_Glow`: that one with a light of its own), and `src/main/resources/rpg/props.json` (clip, 2100 ms,
+breaks at 1400 ms, 4.28 by 1.64 by 2.03 blocks, and each beat's dress). Two systems for its beats in
+`tools/fx_rpg.py`: `Rpg_Trial_SpikesErupt` (the frost burst flipbook over the target and the game's ring on the
+ground) and `Rpg_Trial_SpikesBreak` (the game's flash, sparks and fragments). The fishing project's `validate.py`
+and `anim_audit.py` pass it (a copy laid out as they expect).
+
+**The world side**: `world/Prop.java` (props.json read once; `stand` puts a bare display entity of the model on
+the floor, turned so its painted side looks at the camera's side of the lane, runs its clip, tells its two beats
+and takes it away 250 ms after the clip's end) and **check 16** (`/rpg check 16 [glow] [spawn] [full]`): two held
+wolves six blocks apart seen from the side at the fight's lens; under "blocks" the prop, at "flat" the trial
+flipbook `Rpg_Trial_IceSpikes` at the same moment; eight times, four seconds apart. `glow` the fullbright prop,
+`spawn` the clip put on the entity before it is added (an `ActiveAnimationComponent`), `full` the prop dressed with
+its beats' particles and sounds.
+
+**Read from the server jar (0.7.7, javap)**: `AnimationUtils.playAnimation` only sends a `PlayAnimation` packet to
+the players who can see the entity, so one sent in the tick an entity is added reaches nobody (hence 150 ms);
+`ActiveAnimationComponent` holds a clip name a slot, and `ModelSystems.AnimationEntityTrackerUpdate` sends it to
+every client the entity becomes visible to; the slots are Movement, Status, Action, Face, Emote, ServerAction (the
+fishing float is played on Status, and so is the prop); `Model.createScaledModel(asset, scale)` exists for a prop
+sized to its target later. Read from Assets.zip: 1,569 sound events, among them `SFX_Golem_Frost_Slam_Impact` and
+`SFX_Ice_Break` (the two beats' sounds), `SFX_Crystal_Break`, `SFX_Ice_Item_Impact`, `SFX_Golem_Frost_Stomp`.
+
+**Numbers**: 159 tests (four new in `PropAssetsTest`: every file a prop names is there and its numbers are its
+clip's; at rest no box reaches above the ground, half way to its break it stands as tall as props.json says, and
+the clip's end hides every box; 255 nodes, 512 px and whole-or-absent texels, every face and its flash frame on the
+texture; no data file of a fight names a trial). Validation boot exit 124 with no FAIL and no line of ours; full
+boot on a copy of RPGTEST exit 0 ("FragmentRPG 0.1.10"). Staged as `FragmentDev/FragmentRPG-0.1.10-a.jar`
+(sha256 c335ed3b...) and **installed** as `Mods/FragmentRPG-0.1.10.jar` at 16:46 with the world closed (its log
+ended "Shutdown completed!" at 14:05); 0.1.9 is in `old_versions`.
+
+**Not known until it is seen**: whether the client shows a model of ours as a prop at all, whether its clip plays
+from its first frame by either route, how a flat-shaded prop and a fullbright one look by day, and how the block
+spikes sit beside the flat ones. Computer control had lapsed (no grants at 16:47), so it is asked for again.
+

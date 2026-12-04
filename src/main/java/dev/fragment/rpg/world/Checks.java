@@ -144,8 +144,9 @@ final class Checks {
             case 10 -> ten(r, store, ref, arg);
             case 11 -> eleven(r, store, ref, arg);
             case 14 -> fourteen(r, store, arg);
+            case 16 -> sixteen(r, arg, more);
             case STAGE -> stage(r, store, ref, arg, more);
-            default -> "The checks are 1 to 11 (but 12 and 13 are not built) and 14.";
+            default -> "The checks are 1 to 11 (12 and 13 are not built), 14 and 16.";
         };
     }
 
@@ -656,6 +657,98 @@ final class Checks {
         return null;
     }
 
+    // ---- 16. a thing that stands on the ground, built in blocks, beside the same thing as a flat picture
+
+    /**
+     * /rpg check 16 [glow] [spawn] [full]. Two held wolves six blocks apart, seen from the side at the fight's lens.
+     * Under the near one (its plate says "blocks") the ice spikes come up as a prop: a model of ours with a clip
+     * (Prop). At the far one ("flat") the same moment plays as the trial flipbook, one picture that faces the camera.
+     * Eight times, four seconds apart. glow: the prop that makes its own light. spawn: the clip is put on the prop
+     * before it is added, not sent after it (does it start, and from its first frame?). full: the prop dressed as a
+     * move would dress it, with its two beats' particles and sounds (props.json).
+     */
+    private static String sixteen(Run r, String arg, String more) {
+        String words = ((arg == null ? "" : arg) + " " + (more == null ? "" : more)).toLowerCase(java.util.Locale.ROOT);
+        boolean glow = words.contains("glow"), atSpawn = words.contains("spawn"), full = words.contains("full");
+        Prop.Def def = Prop.def(glow ? "Rpg_Trial_Spikes_Glow" : "Rpg_Trial_Spikes");
+        if (def == null) return "props.json has no such prop.";
+        if (com.hypixel.hytale.server.core.asset.type.model.config.ModelAsset.getAssetMap().getAsset(def.id()) == null) {
+            return "The pack's model " + def.id() + " is not loaded (the server log says why).";
+        }
+        Arena a = r.arena;
+        Vector3d near = front(r, 5, 0), far = front(r, 11, 0);
+        if (spawn(r, "Wolf_Black", near, a.enemyYaw, "blocks") == null || spawn(r, "Wolf_Black", far, a.enemyYaw, "flat") == null) {
+            return "Could not bring in the wolves.";
+        }
+        Vector3d mid = new Vector3d(near).add(far).mul(0.5).add(0, 0.9, 0);
+        Vector3d eye = new Vector3d(mid).add(a.rx * 8.2, 1.3, a.rz * 8.2);
+        BattleCamera cam = new BattleCamera(r.player);
+        cam.lens((float) RpgPlugin.get().look().fov());
+        cam.shot(eye, mid, 1f);
+        r.eye = eye;
+        String flat = "Rpg_Trial_IceSpikes";
+        float yaw = Prop.yaw(a);
+        List<Prop.Standing> standing = new ArrayList<>();
+        int rounds = 8;
+        for (int i = 0; i < rounds; i++) {
+            int round = i + 1;
+            r.after(1500L + 4000L * i, () -> {
+                long now = System.currentTimeMillis();
+                Prop.Standing p = Prop.stand(r.store(), def, near, yaw, atSpawn, now);
+                if (p == null) {
+                    log(16, "%d: the prop %s could NOT be stood", round, def.id());
+                    return;
+                }
+                r.spawned.add(p.ref);
+                p.beats = beat -> {
+                    long t = System.currentTimeMillis() - now;
+                    Prop.Beat dress = beat.equals("erupt") ? def.erupt() : def.broke();
+                    if (beat.equals("erupt")) {
+                        // the flat picture starts with the prop's clip, so the two can be told apart frame by frame
+                        particle(r, flat, new Vector3d(far).add(0, 0.05, 0));
+                    }
+                    if (full) {
+                        if (dress.system() != null) particle(r, dress.system(), new Vector3d(near).add(0, 0.05, 0));
+                        if (dress.sound() != null) sound(r, dress.sound());
+                    }
+                    log(16, "%d: %s at %d ms%s", round, beat.equals("erupt") ? "the clip " + def.clip() + (atSpawn ? " was on the prop when it was added" : " was sent")
+                            + ", and " + flat + " plays at the other wolf" : "the prop breaks", t, full ? " (dressed: " + dress.system() + ", " + dress.sound() + ")" : "");
+                };
+                standing.add(p);
+            });
+        }
+        r.everyTick = () -> {
+            long now = System.currentTimeMillis();
+            standing.removeIf(p -> !p.run(now));
+        };
+        ask(r, "under the wolf called blocks the ice spikes come up as a model of ours (" + def.id() + (atSpawn ? ", its clip on it when it is added" : ", its clip sent "
+                + Prop.SEEN_AFTER + " ms after it") + (full ? ", dressed with its beats' particles and sounds" : "") + "); at the wolf called flat the same moment is one flat picture ("
+                + flat + "). " + rounds + " times, four seconds apart. Does the model show, does its clip play from its first frame, and which of the two stands in the world?");
+        r.until = 1500L + 4000L * rounds + 1500;
+        return null;
+    }
+
+    private static void particle(Run r, String system, Vector3d at) {
+        try {
+            com.hypixel.hytale.server.core.universe.world.ParticleUtil.spawnParticleEffect(system, at, 0f, 0f, 0f, 1f, 0f, r.store());
+        } catch (RuntimeException e) {
+            log(r.n, "the particle system %s could not be played: %s", system, e);
+        }
+    }
+
+    private static void sound(Run r, String id) {
+        try {
+            int idx = com.hypixel.hytale.server.core.asset.type.soundevent.config.SoundEvent.getAssetMap().getIndex(id);
+            if (idx == Integer.MIN_VALUE || idx == 0) {
+                log(r.n, "no sound named %s", id);
+                return;
+            }
+            com.hypixel.hytale.server.core.universe.world.SoundUtil.playSoundEvent2dToPlayer(r.player, idx, com.hypixel.hytale.protocol.SoundCategory.SFX, 1f, 1f);
+        } catch (RuntimeException e) {
+            log(r.n, "the sound %s could not be played: %s", id, e);
+        }
+    }
+
     // ---- 10. what the camera's baseFov measures (P3.1, step 1)
 
     /** The lenses check 10 tries in turn, 7 s each; 0 stands for none sent (the client's own). */
@@ -1059,7 +1152,9 @@ final class Checks {
                 + "scale) or a projectile model flown to it (number: milliseconds); 10 [degrees]: what the camera's lens number measures, on "
                 + "two markers; 14 <hour|off>: an hour of the day for you alone; 11 what the interface is built from: a 9-slice frame, a whole "
                 + "panel, a swapped texture, 1x or 2x, baked words, the game's own picture of a creature (11 <role> for another's; "
-                + "11 head: its head alone, cut by a mask)";
+                + "11 head: its head alone, cut by a mask); 16 [glow] [spawn] [full]: ice spikes as a model of ours in blocks beside the "
+                + "same as a flat picture (glow: it makes its own light; spawn: its clip is on it when it is added; full: with its "
+                + "beats' particles and sounds)";
     }
 
     static void tell(PlayerRef p, String s) {

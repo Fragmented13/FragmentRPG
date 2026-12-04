@@ -1,0 +1,37 @@
+{
+ "about": "Effect props: a model of ours stood under a target, with one clip that is its whole life. Written by design/render/prop3.py; never by hand. clip: the animation set to play; ms: its length; breakMs: when it breaks; wide, deep and tall: its size in blocks when it is out; erupt and break: the particle system of ours and the game's sound that play with each beat when the prop is dressed. A trial (Rpg_Trial_) is in no fight.",
+ "Rpg_Trial_Spikes": {
+  "what": "Ice spikes in blocks, lit as the world is lit.",
+  "clip": "Erupt",
+  "ms": 2100,
+  "breakMs": 1400,
+  "wide": 4.28,
+  "deep": 1.64,
+  "tall": 2.03,
+  "erupt": {
+   "system": "Rpg_Trial_SpikesErupt",
+   "sound": "SFX_Golem_Frost_Slam_Impact"
+  },
+  "break": {
+   "system": "Rpg_Trial_SpikesBreak",
+   "sound": "SFX_Ice_Break"
+  }
+ },
+ "Rpg_Trial_Spikes_Glow": {
+  "what": "The same spikes making their own light: as bright by night, and they light what stands near.",
+  "clip": "Erupt",
+  "ms": 2100,
+  "breakMs": 1400,
+  "wide": 4.28,
+  "deep": 1.64,
+  "tall": 2.03,
+  "erupt": {
+   "system": "Rpg_Trial_SpikesErupt",
+   "sound": "SFX_Golem_Frost_Slam_Impact"
+  },
+  "break": {
+   "system": "Rpg_Trial_SpikesBreak",
+   "sound": "SFX_Ice_Break"
+  }
+ }
+}

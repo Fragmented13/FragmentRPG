@@ -48,13 +48,28 @@ SYSTEMS = {
                   "without its white column.",
                   [("StatusSnow_Snow", 0.9, 0.0), ("Weapon_Frost_Specks", 0.3, 0.0)],
                   1.6),
+    # The two beats of the block ice spikes (design/render/prop3.py; props.json names them). Trials, as the prop is:
+    # light and motion are flat pictures and small sprites, what stands on the ground is the prop's own blocks.
+    "Rpg_Trial_SpikesErupt": ("The block spikes come out of the ground under a target: the frost burst over it (the trial "
+                              "flipbook) and a ring along the ground. Played at the target's feet.",
+                              [("Rpg_Trial_FrostBurst", 0.9, 0.0), ("Ability_Ice_Impact_Shockwave", 0.15, 0.0)],
+                              1.2),
+    "Rpg_Trial_SpikesBreak": ("The block spikes break: a flash, sparks and small fragments among the blocks that fly. "
+                              "Played at the target's feet.",
+                              [("StatusSnow_Flash", 0.9, 0.0), ("StatusSnow_Sparks", 0.9, 0.0), ("StatusSnow_Fragment", 0.5, 0.0)],
+                              1.2),
 }
+
+# a spawner of ours that a system above names is a flipbook: it faces the camera whatever way the system is turned
+FIXED = ("Rpg_",)
 
 
 def system(spawners, life):
     out = []
     for sid, up, delay in spawners:
         g = {"SpawnerId": sid}
+        if sid.startswith(FIXED):
+            g["FixedRotation"] = True
         if up:
             g["PositionOffset"] = {"Y": float(up)}
         if delay:

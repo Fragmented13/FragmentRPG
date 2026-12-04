@@ -1,0 +1,431 @@
+"""Effect props: what has a body and stands on the ground is built in blocks.
+
+Angel, Dec 4, on the three trial effects: the impact and the claw swipe are liked; the ice spikes, one flat picture
+that faces the camera, "really dont match with 2dness with the 3dness". So the rule is by what a thing is: light and
+motion stay flipbooks; a thing that stands on the ground is a model of ours in Hytale's format, a display entity the
+fight stands under its target, with one clip that is its whole life (tech notes, "Props").
+
+The first is the ice spikes (ice_spikes()): a crown of twelve crystals round the target, the tall ones behind it and
+the short ones in front (the prop is turned so its +Z looks at the camera), each a stepped spire of blocks with a
+corner-up block for a point, and ten loose shards. Its rest pose is under the ground: every crystal is sunk by its own
+height, so a prop that has just been stood shows nothing and needs no Idle clip to hide it. Its one clip, Erupt:
+
+    0.00 s  the crystals punch up from the middle outward, a little too far, and settle (each out in 4 frames)
+    0.50 s  a twinkle runs along the tips
+    1.30 s  everything goes white
+    1.40 s  it breaks: every block above a crystal's foot flies off on its own arc and tumbles, the feet sink,
+            the shards burst out of the middle; all of it shrinks away as it falls
+    2.10 s  nothing is left, and the last key holds that
+
+Painted with the craft the hat is painted with (sculpt.py, mat3.py): light worked out in 3D for the side the fight is
+seen from (upper left of a camera at +Z), a ramp from violet-blue shadow through clear cyan to white, planes inside
+the ice as bands of value, a lit rim; nothing flat, no grain. The ramp is the one the ice flipbooks were cut in
+(tools/fx_rpg.py), so a block crystal and a flat burst over it are one effect.
+
+python3 prop3.py            out/p3/prop_ice_spikes.png: the clip in nine moments from the fight's side and from three
+                            quarters, over a stand-in beast on a lawn, and its texture
+python3 prop3.py film       out/p3/prop_ice_spikes.gif: the clip from the fight's side
+python3 prop3.py export     the pack's files: assets/Common/Items/FragmentRPG/Props/Ice_Spikes[_Glow].blockymodel,
+                            its texture and Animations/Ice_Spikes/Erupt.blockyanim, assets/Server/Models/
+                            Rpg_Trial_Spikes[_Glow].json, and src/main/resources/rpg/props.json (what the plugin
+                            needs to know of each prop). None of them is edited by hand.
+"""
+import json
+import math
+import os
+import sys
+
+import numpy as np
+from PIL import Image
+
+import blocky as B
+import bust3
+import mat3 as M3
+import sculpt as S
+from blocky import Node, Shape, q_axis, q_mul
+
+OUT = "/home/claude/render/out/p3/"
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+PX = 64                                     # model units (texels) to a block, as the game draws a character
+
+P = S.pal(i0="121a52", i1="1a3a92", i2="2468cc", i3="38a2f0", i4="74cffc", i5="c6efff", i6="ffffff")
+ICE = ("i0", "i1", "i2", "i3", "i4", "i5", "i6")
+
+# ---------------------------------------------------------------- the clip's beats, in frames of a sixtieth
+RISE, OVER, SETTLE = 4, 1.12, 8             # a crystal is out in 4 frames, a little too far, and settles by the 8th
+TWINKLE = 30                                # the first tip lights at 0.50 s
+FLASH, BREAK, END = 78, 84, 126             # white at 1.30 s, broken at 1.40 s, gone at 2.10 s
+SUNK = 6                                    # how far under the ground a crystal's tip rests
+ROOT = 3                                    # how far a crystal's foot reaches into the ground when it is out
+GRAVITY = 0.34                              # texels a frame, each frame: a little under twice the world's, for snap
+
+# x (along the lane, toward the enemies), z (toward the camera), height, lean toward +x and toward the camera, turn.
+# A crown round the target: a fan of tall crystals behind it that lean outward, a low row in front so it stays seen.
+SPIKES = [
+    ("B1", -86, -28, 80, -15, -5, 38), ("B2", -44, -33, 112, -7, -7, 45), ("B3", 2, -36, 130, 0, -8, 32), ("B4", 46, -33, 104, 8, -7, 48),
+    ("B5", 88, -27, 74, 16, -5, 40),
+    ("F1", -64, 31, 40, -14, 9, 35), ("F2", -22, 36, 52, -5, 11, 50), ("F3", 22, 37, 44, 5, 11, 30), ("F4", 64, 31, 36, 13, 9, 42),
+    ("E1", -120, 0, 30, -23, 2, 30), ("E2", 122, -2, 28, 23, 0, 44),
+    ("F5", 100, 16, 24, 20, 6, 36),
+]
+
+
+def tipward(height, amt=0.20):
+    """A crystal is deep at its foot and light at its tip."""
+    def f(ctx, v):
+        return v + amt * (np.clip(ctx.P[..., 1] / max(1.0, height), 0, 1) - 0.42)
+    return f
+
+
+def planes(width=15.0, depth=0.10, seed=0):
+    """Planes inside the ice: broad bands of value that run aslant through the block, some with one lit edge."""
+    def f(ctx, v):
+        pl = ctx.mass.local(ctx.P)
+        u = (pl[..., 0] * 0.9 + pl[..., 1] * 0.5 + pl[..., 2] * 0.7 + seed * 3.7) / width
+        k = np.floor(u)
+        r = bust3.cell_rand(k, seed)
+        v = v + (r - 0.5) * 2 * depth
+        glint = (u - k > 0.86) & (r > 0.45)
+        return np.where(glint, v + depth * 1.3, v)
+    return f
+
+
+def ice(height, seed, bias=-0.06):
+    """Two tones to a crystal: the faces that look at the light are pale cyan going white at the tip, the ones that
+    look away a full blue, so a block's edge is where the two meet."""
+    return M3.painted(P, ICE, contrast=1.2, bias=bias, values=[tipward(height), planes(15.0, 0.09, seed)], rim="i6", rim_amt=0.6)
+
+
+def flashing(node):
+    """A second frame for a box's faces: the same paint driven to white, shown for a few frames before it breaks."""
+    paint = node.shape.painter
+
+    def two(face, w, h, frame=None):
+        img = paint(face, w, h)
+        if frame == 0:
+            rgb = img[..., :3].astype(np.float32)
+            img = img.copy()
+            img[..., :3] = np.clip(rgb * 0.14 + np.array([228, 247, 255], np.float32) * 0.86, 0, 255).astype(np.uint8)
+        return img
+    node.shape.frames = 2
+    node.shape.painter = two
+
+
+def profile(height):
+    """A crystal's blocks from foot to tip: (width, height) each. A foot three tenths as wide as the crystal is tall,
+    stepped in like a block spire (a fifth as wide was a row of pencils; three blocks to a tall one, a wedding cake)."""
+    w0 = int(max(9, min(38, round(height * 0.31))))
+    if height >= 90:
+        parts, widths = (0.34, 0.28, 0.22, 0.16), (1.0, 0.74, 0.5, 0.29)
+    elif height >= 44:
+        parts, widths = (0.42, 0.33, 0.25), (1.0, 0.68, 0.38)
+    else:
+        parts, widths = (0.56, 0.44), (1.0, 0.55)
+    out, left = [], height
+    for i, (p, k) in enumerate(zip(parts, widths)):
+        h = left if i == len(parts) - 1 else int(round(height * p))
+        left -= h
+        out.append((max(4, int(round(w0 * k))), h))
+    return out
+
+
+def ice_spikes():
+    """The prop as it stands when it is out (the pose its light is worked out in), and what the clip needs."""
+    sc = S.Sculpt(light=(-0.50, 0.72, 0.48), noise_seed=5, noise_amp=0.0, spot=0.08, ao=0.0)
+    root = Node("Root")
+    crystals, boxes = [], []
+    corner_up = q_mul(q_axis("x", 35.26), q_axis("z", 45))          # a block stood on a corner: a point from blocks
+    for i, (name, x, z, height, lean_x, lean_z, turn) in enumerate(SPIKES):
+        # leaning toward +x is a turn about z the other way; toward the camera (+z), a turn about x
+        q = q_mul(q_axis("z", -lean_x), q_mul(q_axis("x", lean_z), q_axis("y", turn)))
+        base = Node(name, pivot=(x, -ROOT, z), rot=q)
+        root.add(base)
+        y, parts = 0, []
+        for k, (w, h) in enumerate(profile(height)):
+            n = sc.rounded(base, "%s_%d" % (name, k + 1), (0, y + h / 2, 0), (w, h, w), bevel=0, p=10.0, material=ice(height, 7 + i * 5 + k))
+            boxes.append(n)
+            parts.append(dict(name=n.name, y=y + h / 2, half=max(w, h) / 2, w=w, h=h))
+            y += h
+        e = max(4, int(round(w * 0.62)))
+        n = sc.rounded(base, name + "_Tip", (0, y, 0), (e, e, e), bevel=0, rot=corner_up, p=10.0, material=ice(height, 3 + i * 7, bias=0.02))
+        boxes.append(n)
+        parts.append(dict(name=n.name, y=y, half=e * 0.7, w=e, h=e))
+        crystals.append(dict(name=name, x=x, z=z, height=height + ROOT, q=q, parts=parts))
+    shards = []
+    rng = np.random.default_rng(11)
+    for i in range(10):
+        c = crystals[(i * 5) % len(crystals)]
+        size = int(rng.integers(6, 12))
+        start = (c["x"] + float(rng.uniform(-4, 4)), c["height"] * float(rng.uniform(0.4, 0.8)), c["z"] + float(rng.uniform(-3, 3)))
+        n = sc.rounded(root, "Shard%d" % (i + 1), start, (size, size, size), bevel=0, p=10.0,
+                       rot=q_mul(q_axis("y", float(rng.uniform(0, 90))), q_axis("x", float(rng.uniform(0, 60)))), material=ice(start[1] * 1.3, 90 + i, bias=0.0))
+        boxes.append(n)
+        shards.append(dict(name=n.name, start=start, half=size * 0.6))
+    sc.finalize([root])
+    for n in boxes:
+        flashing(n)
+    return root, crystals, shards
+
+
+def flight(start, out, up, half, spin, frames):
+    """A broken piece's way from where it stood: (frame, world offset, turn in degrees) every third frame. It leaves
+    with a push outward and upward, falls, and lies where it lands."""
+    keys, pos, vel, turn = [], np.zeros(3), np.array([out[0], up, out[1]], float), 0.0
+    landed = False
+    for f in range(frames + 1):
+        if f % 3 == 0 or f == frames:
+            keys.append((f, tuple(pos), turn))
+        if landed:
+            continue
+        vel[1] -= GRAVITY
+        pos = pos + vel
+        turn += spin
+        if start + pos[1] <= half:
+            pos[1] = half - start
+            landed = True
+    return keys
+
+
+def erupt(crystals, shards, stride):
+    """The prop's one clip. Every key is a move from the rest pose, and the rest pose is under the ground."""
+    a = B.Anim(END, hold_last=True)
+    rng = np.random.default_rng(23)
+    order = sorted(crystals, key=lambda c: c["x"])
+    for c in crystals:
+        name, out = c["name"], c["height"] + SUNK
+        start = 1 + int(round(math.hypot(c["x"], c["z"]) / 13.0))                  # from the middle outward, 9 frames across
+        a.pos(name, 0, (0, 0, 0), smooth=False)
+        a.pos(name, start, (0, 0, 0), smooth=False)
+        a.pos(name, start + RISE, (0, out * OVER, 0), smooth=False)
+        a.pos(name, start + SETTLE, (0, out, 0))
+        a.pos(name, END - 1, (0, out, 0), smooth=False)
+        a.pos(name, END, (0, 0, 0), smooth=False)
+        to_local = B.q_to_mat((c["q"][0], -c["q"][1], -c["q"][2], -c["q"][3]))    # world offsets into the crystal's own frame
+        away = np.array([c["x"], c["z"] * 1.5 + 14.0])                            # outward, and a little toward the camera
+        away = away / (np.linalg.norm(away) or 1.0)
+        twinkle = TWINKLE + 3 * order.index(c)
+        for k, part in enumerate(c["parts"]):
+            box, t0 = part["name"], BREAK + int(rng.integers(0, 3))
+            a.uv(box, 0, 0, 0)
+            if k == len(c["parts"]) - 1 or (k == len(c["parts"]) - 2 and c["height"] >= 90):
+                a.uv(box, twinkle, 0, stride[box])
+                a.uv(box, twinkle + 3, 0, 0)
+            a.uv(box, FLASH, 0, stride[box])
+            a.uv(box, BREAK + 4, 0, 0)
+            a.visible(box, 0, True)
+            a.visible(box, END - 1, False)
+            a.pos(box, 0, (0, 0, 0), smooth=False)
+            if k == 0:                                                             # the foot sinks back where it came from
+                drop = part["h"] + ROOT + 4
+                for f, e in ((0, 0.0), (3, 0.12), (6, 0.45), (10, 1.0)):
+                    a.pos(box, t0 + f, (0, -drop * e, 0), smooth=False)
+                continue
+            side = rng.uniform(-0.6, 0.6)
+            push = (away + np.array([-away[1], away[0]]) * side) * rng.uniform(0.7, 1.7)
+            keys = flight(part["y"], push, rng.uniform(1.4, 2.8) + 0.45 * k, part["half"], rng.uniform(7, 15), END - 2 - t0)
+            ax, bx = rng.uniform(0.4, 1.0) * rng.choice((-1, 1)), rng.uniform(0.3, 1.0) * rng.choice((-1, 1))
+            a.rot(box, 0, B.QI, smooth=False)
+            for f, off, turn in keys:
+                a.pos(box, t0 + f, tuple(float(v) for v in to_local @ np.array(off)), smooth=False)
+                a.rot(box, t0 + f, q_mul(q_axis("x", turn * ax), q_axis("z", turn * bx)), smooth=False)
+            a.stretch(box, 0, (1, 1, 1), smooth=False)
+            a.stretch(box, END - 16, (1, 1, 1), smooth=False)
+            a.stretch(box, END - 3, (0.04, 0.04, 0.04))
+    for s in shards:
+        box, t0 = s["name"], BREAK + int(rng.integers(0, 3))
+        rest_y = -14.0                                                             # where it waits (build() puts it there)
+        ang = rng.uniform(0, 2 * math.pi)
+        push = np.array([math.cos(ang), math.sin(ang) * 0.8 + 0.5]) * rng.uniform(1.6, 3.4)
+        keys = flight(s["start"][1], push, rng.uniform(2.6, 5.2), s["half"], rng.uniform(12, 22), END - 2 - t0)
+        ax, bx = rng.uniform(0.4, 1.0) * rng.choice((-1, 1)), rng.uniform(0.3, 1.0) * rng.choice((-1, 1))
+        a.visible(box, 0, False)
+        a.visible(box, t0, True)
+        a.visible(box, END - 1, False)
+        a.pos(box, 0, (0, 0, 0), smooth=False)
+        a.pos(box, t0 - 1, (0, 0, 0), smooth=False)
+        a.rot(box, 0, B.QI, smooth=False)
+        for f, off, turn in keys:
+            a.pos(box, t0 + f, (float(off[0]), float(s["start"][1] - rest_y + off[1]), float(off[2])), smooth=False)
+            a.rot(box, t0 + f, q_mul(q_axis("x", turn * ax), q_axis("z", turn * bx)), smooth=False)
+        a.stretch(box, 0, (1, 1, 1), smooth=False)
+        a.stretch(box, END - 14, (1, 1, 1), smooth=False)
+        a.stretch(box, END - 3, (0.04, 0.04, 0.04))
+        a.uv(box, 0, 0, 0)
+    return a
+
+
+_BUILT = {}
+
+
+def build():
+    """(model, glowing model, atlas, clip, nodes): the model in its rest pose, sunk; the glowing one differs only in
+    its boxes' shading (fullbright: the game lights it by nothing, so it is as bright by night as by day)."""
+    if "b" in _BUILT:
+        return _BUILT["b"]
+    root, crystals, shards = ice_spikes()
+    atlas, w, h = B.pack_atlas([root], width=512)
+    if h > 512:
+        raise SystemExit("the texture is %d px tall: a model's texture is 512 at most" % h)
+    stride = {n.name: n.shape.frame_stride() for n in root.walk() if n.shape is not None and n.shape.frames > 1}
+    clip = erupt(crystals, shards, stride)
+    # the light is baked: now every piece goes to where it waits
+    by = {n.name: n for n in root.children}
+    for c in crystals:
+        by[c["name"]].pivot = (c["x"], -ROOT - (c["height"] + SUNK), c["z"])
+    for s in shards:
+        by[s["name"]].pivot = (s["start"][0], -14.0, s["start"][2])
+    model = B.to_json([root])
+    for n in root.walk():
+        if n.shape is not None:
+            n.shape.shading = "fullbright"
+    glow = B.to_json([root])
+    _BUILT["b"] = (model, glow, atlas, clip.to_json(), B.count_nodes([root]))
+    return _BUILT["b"]
+
+
+# ---------------------------------------------------------------- the look, before the game
+def lawn():
+    """A flat floor of grass and pale tiles, a block each: ours, in the manner of the flat space the fights stand on."""
+    def paint(face, w, h):
+        img = np.zeros((h, w, 4), np.uint8)
+        img[..., 3] = 255
+        ys, xs = np.mgrid[0:h, 0:w]
+        tile = ((xs // PX) + (ys // PX)) % 2 == 0
+        inner = (xs % PX > 5) & (xs % PX < PX - 5) & (ys % PX > 5) & (ys % PX < PX - 5)
+        img[..., :3] = (78, 150, 46)
+        img[tile & inner] = (170, 184, 176, 255)
+        return img
+    g = Node("Ground", shape=Shape("box", (448, 4, 448), offset=(0, -2, 0), painter=paint))
+    atlas, _w, _h = B.pack_atlas([g], width=512)
+    return B.to_json([g]), atlas
+
+
+def beast():
+    """A stand-in for whatever is hit: a dark four-legged block beast about a wolf's size. Not Hytale's art."""
+    def coat(top, low):
+        def paint(face, w, h):
+            img = np.zeros((h, w, 4), np.uint8)
+            img[..., 3] = 255
+            t = np.linspace(0, 1, h)[:, None]
+            base = np.array(top, np.float32) * (1 - t) + np.array(low, np.float32) * t
+            k = {"top": 1.18, "front": 1.0, "left": 0.9, "right": 0.74, "back": 0.7, "bottom": 0.5}[face]
+            img[..., :3] = np.clip(base * k, 0, 255)[:, None, :]
+            return img
+        return paint
+    root = Node("Beast")
+    fur = coat((58, 60, 78), (30, 31, 44))
+    root.add(Node("Body", pivot=(0, 40, 0), shape=Shape("box", (104, 36, 34), offset=(0, 14, 0), painter=fur)))
+    root.add(Node("Head", pivot=(-66, 60, 0), shape=Shape("box", (32, 30, 30), offset=(0, 0, 0), painter=fur)))
+    for i, (x, z) in enumerate(((-40, 11), (-40, -11), (40, 11), (40, -11))):
+        root.add(Node("Leg%d" % i, pivot=(x, 0, z), shape=Shape("box", (12, 36, 12), offset=(0, 18, 0), painter=coat((40, 42, 56), (20, 20, 30)))))
+    atlas, _w, _h = B.pack_atlas([root], width=256)
+    return B.to_json([root]), atlas
+
+
+def moment(model, atlas, clip, frame, az, el, size=(520, 380), span=250.0, look=(4, 50, 0), fov=20.0, bloom=0.0):
+    ground, g_atlas = lawn()
+    stand_in, b_atlas = beast()
+    faces = B.flatten(model, pose=B.sample_anim(clip, frame), texture_id=0)
+    faces += B.flatten(ground, texture_id=1) + B.flatten(stand_in, texture_id=2)
+    dist = span / 2 / math.tan(math.radians(fov) / 2)
+    a, e = math.radians(az), math.radians(el)
+    eye = (look[0] + dist * math.sin(a) * math.cos(e), look[1] + dist * math.sin(e), look[2] + dist * math.cos(a) * math.cos(e))
+    return B.render(faces, [atlas, g_atlas, b_atlas], eye, look, size=size, fov=fov, ssaa=2, flat_light=0.97, bloom=bloom,
+                    bg_top=(120, 176, 232), bg_bottom=(168, 206, 236))
+
+
+FRAMES = (3, 6, 12, 40, 80, 86, 92, 100, 112)
+
+
+def sheet(path, views=((-6, 14), (38, 26)), frames=FRAMES):
+    model, glow, atlas, clip, n = build()
+    w, h = 520, 380
+    board = Image.new("RGB", (w * 3 + 16, len(views) * (h * 3 + 40)), (16, 18, 24))
+    for row, (az, el) in enumerate(views):
+        for i, f in enumerate(frames):
+            img = moment(model, atlas, clip, f, az, el, size=(w, h))
+            board.paste(img.convert("RGB"), ((i % 3) * (w + 8), row * (h * 3 + 40) + (i // 3) * (h + 8)))
+    tex = Image.fromarray(atlas, "RGBA")
+    board.save(path)
+    tex.save(path.replace(".png", "_texture.png"))
+    print("%s: %d nodes, texture %s, clip %d frames" % (path, n, tex.size, clip["duration"]))
+
+
+def film(path, az=-6, el=14, step=2, size=(520, 380)):
+    """The clip as a GIF at thirty pictures a second, from the fight's side."""
+    model, glow, atlas, clip, n = build()
+    shots = [moment(model, atlas, clip, f, az, el, size=size).convert("RGB") for f in range(0, END + 1, step)]
+    shots += [shots[-1]] * 12
+    shots[0].save(path, save_all=True, append_images=shots[1:], duration=int(1000 * step / 60), loop=0)
+    print("%s: %d pictures" % (path, len(shots)))
+
+
+# ---------------------------------------------------------------- the pack
+# What plays with a prop's two beats when it is dressed: a particle system of ours (tools/fx_rpg.py) at its feet and one
+# of the game's sounds. The sounds' names were read from Assets.zip of 0.7.7 (Dec 4): a frost golem's slam for the
+# eruption, an ice block breaking for the break.
+BEATS = {"erupt": {"system": "Rpg_Trial_SpikesErupt", "sound": "SFX_Golem_Frost_Slam_Impact"},
+         "break": {"system": "Rpg_Trial_SpikesBreak", "sound": "SFX_Ice_Break"}}
+
+PROPS = {
+    # the model asset's id -> its model file, a light of its own, and what it is
+    "Rpg_Trial_Spikes": dict(model="Ice_Spikes", light=None,
+                             what="Ice spikes in blocks, lit as the world is lit."),
+    "Rpg_Trial_Spikes_Glow": dict(model="Ice_Spikes_Glow", light={"Color": "#28c", "Radius": 4},
+                                  what="The same spikes making their own light: as bright by night, and they light what stands near."),
+}
+
+
+def export():
+    model, glow, atlas, clip, n = build()
+    common = os.path.join(REPO, "assets", "Common", "Items", "FragmentRPG", "Props")
+    os.makedirs(os.path.join(common, "Animations", "Ice_Spikes"), exist_ok=True)
+    json.dump(model, open(os.path.join(common, "Ice_Spikes.blockymodel"), "w"))
+    json.dump(glow, open(os.path.join(common, "Ice_Spikes_Glow.blockymodel"), "w"))
+    # the game cuts a model's texture at half alpha: every texel is whole or absent
+    tex = atlas.copy()
+    tex[..., 3] = np.where(tex[..., 3] >= 128, 255, 0)
+    Image.fromarray(tex, "RGBA").save(os.path.join(common, "Ice_Spikes_Texture.png"))
+    json.dump(clip, open(os.path.join(common, "Animations", "Ice_Spikes", "Erupt.blockyanim"), "w"))
+    xs = [s[1] for s in SPIKES]
+    zs = [s[2] for s in SPIKES]
+    top = max(s[3] for s in SPIKES)
+    models = os.path.join(REPO, "assets", "Server", "Models")
+    os.makedirs(models, exist_ok=True)
+    props = {"about": "Effect props: a model of ours stood under a target, with one clip that is its whole life. Written by "
+                      "design/render/prop3.py; never by hand. clip: the animation set to play; ms: its length; breakMs: when it "
+                      "breaks; wide, deep and tall: its size in blocks when it is out; erupt and break: the particle system of "
+                      "ours and the game's sound that play with each beat when the prop is dressed. A trial (Rpg_Trial_) is in no fight."}
+    for name, p in PROPS.items():
+        asset = {
+            "Model": "Items/FragmentRPG/Props/%s.blockymodel" % p["model"],
+            "Texture": "Items/FragmentRPG/Props/Ice_Spikes_Texture.png",
+            "EyeHeight": 0.5,
+            "MinScale": 1.0,
+            "MaxScale": 1.0,
+            "HitBox": {"Min": {"X": round((min(xs) - 16) / PX, 2), "Y": 0.0, "Z": round((min(zs) - 16) / PX, 2)},
+                       "Max": {"X": round((max(xs) + 16) / PX, 2), "Y": round(top * OVER / PX, 2), "Z": round((max(zs) + 16) / PX, 2)}},
+        }
+        if p["light"]:
+            asset["Light"] = p["light"]
+        asset["AnimationSets"] = {"Erupt": {"Animations": [{"Animation": "Items/FragmentRPG/Props/Animations/Ice_Spikes/Erupt.blockyanim", "Looping": False}]}}
+        with open(os.path.join(models, name + ".json"), "w") as f:
+            json.dump(asset, f, indent=2)
+            f.write("\n")
+        props[name] = {"what": p["what"], "clip": "Erupt", "ms": int(round(END * 1000 / 60)), "breakMs": int(round(BREAK * 1000 / 60)),
+                       "wide": round((max(xs) - min(xs) + 32) / PX, 2), "deep": round((max(zs) - min(zs) + 32) / PX, 2), "tall": round(top / PX, 2),
+                       "erupt": BEATS["erupt"], "break": BEATS["break"]}
+    with open(os.path.join(REPO, "src", "main", "resources", "rpg", "props.json"), "w") as f:
+        json.dump(props, f, indent=1)
+        f.write("\n")
+    print("Ice_Spikes: %d nodes, texture %s, Erupt %d frames; %d model assets and props.json written" % (n, atlas.shape[1::-1], clip["duration"], len(PROPS)))
+
+
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    if "export" in sys.argv[1:]:
+        export()
+    elif "film" in sys.argv[1:]:
+        film(OUT + "prop_ice_spikes.gif")
+    else:
+        sheet(OUT + "prop_ice_spikes.png")

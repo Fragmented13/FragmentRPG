@@ -1,0 +1,26 @@
+{
+ "Spawners": [
+  {
+   "SpawnerId": "StatusSnow_Flash",
+   "PositionOffset": {
+    "Y": 0.9
+   }
+  },
+  {
+   "SpawnerId": "StatusSnow_Sparks",
+   "PositionOffset": {
+    "Y": 0.9
+   }
+  },
+  {
+   "SpawnerId": "StatusSnow_Fragment",
+   "PositionOffset": {
+    "Y": 0.5
+   }
+  }
+ ],
+ "LifeSpan": 1.2,
+ "CullDistance": 96,
+ "BoundingRadius": 4.0,
+ "IsImportant": false
+}

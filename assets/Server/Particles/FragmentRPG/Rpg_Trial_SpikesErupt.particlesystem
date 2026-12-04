@@ -1,0 +1,21 @@
+{
+ "Spawners": [
+  {
+   "SpawnerId": "Rpg_Trial_FrostBurst",
+   "FixedRotation": true,
+   "PositionOffset": {
+    "Y": 0.9
+   }
+  },
+  {
+   "SpawnerId": "Ability_Ice_Impact_Shockwave",
+   "PositionOffset": {
+    "Y": 0.15
+   }
+  }
+ ],
+ "LifeSpan": 1.2,
+ "CullDistance": 96,
+ "BoundingRadius": 4.0,
+ "IsImportant": false
+}

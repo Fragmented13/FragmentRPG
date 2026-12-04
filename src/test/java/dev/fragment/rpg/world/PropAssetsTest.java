@@ -1,0 +1,250 @@
+package dev.fragment.rpg.world;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import org.junit.jupiter.api.Test;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * The pack's effect props (design/render/prop3.py writes them; rpg/props.json says what the plugin needs to know):
+ * every file a prop names is there, its numbers are its clip's, it waits under the ground and ends with nothing
+ * showing, and its model keeps the limits the game sets a model. The server never draws a model and a client that
+ * cannot is a client that shows nothing, so what can be held here is held here.
+ */
+class PropAssetsTest {
+    static final Path MODELS = Path.of("assets", "Server", "Models");
+    static final Path COMMON = Path.of("assets", "Common");
+    static final Path DATA = Path.of("src", "main", "resources", "rpg");
+
+    /** The game's sounds a prop's beats name: each read from Assets.zip of 0.7.7 on Dec 4 (tech notes, "Props"). */
+    static final Set<String> THE_GAMES_SOUNDS = Set.of("SFX_Golem_Frost_Slam_Impact", "SFX_Ice_Break");
+
+    private static JsonObject read(Path p) throws IOException {
+        return JsonParser.parseString(Files.readString(p)).getAsJsonObject();
+    }
+
+    private static double[] vec(JsonObject o) {
+        return new double[]{o.get("x").getAsDouble(), o.get("y").getAsDouble(), o.get("z").getAsDouble()};
+    }
+
+    /** q is (x, y, z, w), as the model file writes it. */
+    private static double[] turn(double[] q, double[] v) {
+        double x = q[0], y = q[1], z = q[2], w = q[3];
+        double tx = 2 * (y * v[2] - z * v[1]), ty = 2 * (z * v[0] - x * v[2]), tz = 2 * (x * v[1] - y * v[0]);
+        return new double[]{v[0] + w * tx + (y * tz - z * ty), v[1] + w * ty + (z * tx - x * tz), v[2] + w * tz + (x * ty - y * tx)};
+    }
+
+    private static double[] times(double[] a, double[] b) {
+        return new double[]{
+                a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
+                a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+                a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
+                a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]};
+    }
+
+    /** One box of a posed model: its name, and how low and how high its corners reach. */
+    record Reach(String name, double low, double high) { }
+
+    /** The key of a track that holds at a frame: the last one at or before it (every track here is still by then). */
+    private static JsonElement held(JsonObject clip, String node, String track, int frame) {
+        if (clip == null || !clip.getAsJsonObject("nodeAnimations").has(node)) return null;
+        JsonObject tracks = clip.getAsJsonObject("nodeAnimations").getAsJsonObject(node);
+        if (!tracks.has(track)) return null;
+        JsonElement best = null;
+        for (JsonElement k : tracks.getAsJsonArray(track)) {
+            if (k.getAsJsonObject().get("time").getAsInt() <= frame) best = k.getAsJsonObject().get("delta");
+        }
+        return best;
+    }
+
+    /**
+     * Walks a model as the game poses it (the official Blockbench plugin's rules, as design/render/blocky.py has them:
+     * a node stands at its parent's shape offset plus its own position, turned by its orientation; a box is that,
+     * moved by its shape's offset and stretched). With a clip, each node takes the key that holds at the frame.
+     */
+    private static void walk(JsonObject node, double[] at, double[] q, double[] parentOffset, JsonObject clip, int frame, List<Reach> out) {
+        String name = node.get("name").getAsString();
+        double[] pos = vec(node.getAsJsonObject("position"));
+        JsonElement moved = held(clip, name, "position", frame);
+        if (moved != null) {
+            double[] d = vec(moved.getAsJsonObject());
+            pos = new double[]{pos[0] + d[0], pos[1] + d[1], pos[2] + d[2]};
+        }
+        double[] local = turn(q, new double[]{parentOffset[0] + pos[0], parentOffset[1] + pos[1], parentOffset[2] + pos[2]});
+        double[] here = {at[0] + local[0], at[1] + local[1], at[2] + local[2]};
+        JsonObject o = node.getAsJsonObject("orientation");
+        double[] rot = times(q, new double[]{o.get("x").getAsDouble(), o.get("y").getAsDouble(), o.get("z").getAsDouble(), o.get("w").getAsDouble()});
+        JsonObject shape = node.getAsJsonObject("shape");
+        double[] offset = vec(shape.getAsJsonObject("offset"));
+        if (shape.get("type").getAsString().equals("box")) {
+            JsonElement shown = held(clip, name, "shapeVisible", frame);
+            if (shown == null || shown.getAsBoolean()) {
+                double[] size = vec(shape.getAsJsonObject("settings").getAsJsonObject("size")), stretch = vec(shape.getAsJsonObject("stretch"));
+                double low = Double.MAX_VALUE, high = -Double.MAX_VALUE;
+                for (int c = 0; c < 8; c++) {
+                    double[] corner = turn(rot, new double[]{
+                            offset[0] + stretch[0] * size[0] / 2 * ((c & 1) == 0 ? -1 : 1),
+                            offset[1] + stretch[1] * size[1] / 2 * ((c & 2) == 0 ? -1 : 1),
+                            offset[2] + stretch[2] * size[2] / 2 * ((c & 4) == 0 ? -1 : 1)});
+                    low = Math.min(low, here[1] + corner[1]);
+                    high = Math.max(high, here[1] + corner[1]);
+                }
+                out.add(new Reach(name, low, high));
+            }
+        }
+        if (node.has("children")) {
+            for (JsonElement c : node.getAsJsonArray("children")) walk(c.getAsJsonObject(), here, rot, offset, clip, frame, out);
+        }
+    }
+
+    private static List<Reach> pose(JsonObject model, JsonObject clip, int frame) {
+        List<Reach> out = new ArrayList<>();
+        for (JsonElement n : model.getAsJsonArray("nodes")) {
+            walk(n.getAsJsonObject(), new double[3], new double[]{0, 0, 0, 1}, new double[3], clip, frame, out);
+        }
+        return out;
+    }
+
+    private static int count(JsonObject node) {
+        int n = 1;
+        if (node.has("children")) for (JsonElement c : node.getAsJsonArray("children")) n += count(c.getAsJsonObject());
+        return n;
+    }
+
+    @Test
+    void everyPropHasItsModelItsClipAndItsBeats() throws IOException {
+        Map<String, Prop.Def> props = Prop.all();
+        assertFalse(props.isEmpty(), "props.json names no prop");
+        for (Prop.Def d : props.values()) {
+            Path file = MODELS.resolve(d.id() + ".json");
+            assertTrue(Files.exists(file), d.id() + " has no model asset in the pack");
+            JsonObject asset = read(file);
+            assertTrue(Files.exists(COMMON.resolve(asset.get("Model").getAsString())), d.id() + ": no model file " + asset.get("Model"));
+            assertTrue(Files.exists(COMMON.resolve(asset.get("Texture").getAsString())), d.id() + ": no texture " + asset.get("Texture"));
+            JsonObject sets = asset.getAsJsonObject("AnimationSets");
+            assertTrue(sets.has(d.clip()), d.id() + " has no animation set named " + d.clip());
+            JsonObject entry = sets.getAsJsonObject(d.clip()).getAsJsonArray("Animations").get(0).getAsJsonObject();
+            assertFalse(entry.get("Looping").getAsBoolean(), d.id() + ": a prop's clip is its whole life, it does not loop");
+            Path clipFile = COMMON.resolve(entry.get("Animation").getAsString());
+            assertTrue(Files.exists(clipFile), d.id() + ": no clip " + clipFile);
+            JsonObject clip = read(clipFile);
+            assertEquals(Math.round(clip.get("duration").getAsInt() * 1000 / 60.0), d.ms(), d.id() + ": ms is the clip's length (60 frames a second)");
+            assertTrue(clip.get("holdLastKeyframe").getAsBoolean(), d.id() + ": the clip holds its end, which shows nothing");
+            assertTrue(d.breakMs() > 0 && d.breakMs() < d.ms(), d.id() + " breaks while its clip plays");
+            assertTrue(d.wide() > 0 && d.deep() > 0 && d.tall() > 0, d.id() + " has a size");
+            for (Prop.Beat b : List.of(d.erupt(), d.broke())) {
+                if (b.system() != null) {
+                    assertTrue(Files.exists(FxAssetsTest.SERVER.resolve(b.system() + ".particlesystem")), d.id() + " names a particle system the pack lacks: " + b.system());
+                }
+                if (b.sound() != null) {
+                    assertTrue(THE_GAMES_SOUNDS.contains(b.sound()), d.id() + " names a sound that is not on the list of the game's: " + b.sound());
+                }
+            }
+        }
+    }
+
+    @Test
+    void aPropWaitsUnderTheGroundComesOutAndEndsWithNothingShowing() throws IOException {
+        for (Prop.Def d : Prop.all().values()) {
+            JsonObject asset = read(MODELS.resolve(d.id() + ".json"));
+            JsonObject model = read(COMMON.resolve(asset.get("Model").getAsString()));
+            JsonObject clip = read(COMMON.resolve(asset.getAsJsonObject("AnimationSets").getAsJsonObject(d.clip()).getAsJsonArray("Animations")
+                    .get(0).getAsJsonObject().get("Animation").getAsString()));
+            // as it is stood, before its clip has reached the client: nothing above the floor
+            List<Reach> rest = pose(model, null, 0);
+            assertFalse(rest.isEmpty(), d.id() + " has no box");
+            for (Reach r : rest) assertTrue(r.high() <= 0.001, d.id() + ": " + r.name() + " shows above the ground at rest, by " + r.high() + " texels");
+            // half way to its break it stands as tall as props.json says (64 texels to a block)
+            int standing = (int) (d.breakMs() * 60 / 1000.0 / 2);
+            double top = pose(model, clip, standing).stream().mapToDouble(Reach::high).max().orElse(0) / 64.0;
+            assertEquals(d.tall(), top, 0.25, d.id() + ": how tall it stands at frame " + standing);
+            // and every box of it is hidden by the clip's last key, which the clip holds
+            int end = clip.get("duration").getAsInt();
+            assertTrue(pose(model, clip, end).isEmpty(), d.id() + ": something still shows when its clip has ended");
+            JsonObject tracks = clip.getAsJsonObject("nodeAnimations");
+            for (Reach r : rest) {
+                assertTrue(tracks.has(r.name()) && tracks.getAsJsonObject(r.name()).has("shapeVisible"), d.id() + ": " + r.name() + " is never hidden");
+            }
+        }
+    }
+
+    @Test
+    void aPropsModelKeepsTheLimitsTheGameSetsAModel() throws IOException {
+        for (Prop.Def d : Prop.all().values()) {
+            JsonObject asset = read(MODELS.resolve(d.id() + ".json"));
+            JsonObject model = read(COMMON.resolve(asset.get("Model").getAsString()));
+            assertEquals("character", model.get("format").getAsString(), d.id() + ": 64 texels to a block");
+            int nodes = 0;
+            for (JsonElement n : model.getAsJsonArray("nodes")) nodes += count(n.getAsJsonObject());
+            assertTrue(nodes <= 255, d.id() + " has " + nodes + " nodes: 255 at most");
+            BufferedImage tex = ImageIO.read(COMMON.resolve(asset.get("Texture").getAsString()).toFile());
+            assertNotNull(tex, d.id() + ": the texture does not read");
+            assertTrue(tex.getWidth() <= 512 && tex.getHeight() <= 512, d.id() + ": a model's texture is 512 px at most, this is " + tex.getWidth() + " by " + tex.getHeight());
+            for (int y = 0; y < tex.getHeight(); y++) {
+                for (int x = 0; x < tex.getWidth(); x++) {
+                    int alpha = tex.getRGB(x, y) >>> 24;
+                    assertTrue(alpha == 0 || alpha == 255, d.id() + ": a texel is whole or absent; " + x + ", " + y + " has alpha " + alpha);
+                }
+            }
+            // every face lies on the texture, and so does the frame its clip moves it to (the flash)
+            JsonObject clip = read(COMMON.resolve(asset.getAsJsonObject("AnimationSets").getAsJsonObject(d.clip()).getAsJsonArray("Animations")
+                    .get(0).getAsJsonObject().get("Animation").getAsString()));
+            for (JsonElement n : model.getAsJsonArray("nodes")) faces(n.getAsJsonObject(), tex, d.id(), clip.getAsJsonObject("nodeAnimations"));
+            JsonObject box = asset.getAsJsonObject("HitBox");
+            assertTrue(box.getAsJsonObject("Max").get("Y").getAsDouble() >= d.tall(), d.id() + ": its box holds it when it is out");
+        }
+    }
+
+    private static void faces(JsonObject node, BufferedImage tex, String id, JsonObject tracks) {
+        JsonObject shape = node.getAsJsonObject("shape");
+        String name = node.get("name").getAsString();
+        if (shape.get("type").getAsString().equals("box")) {
+            // a UV key moves every face's window: +y is up the texture, toward its top
+            int up = 0;
+            if (tracks.has(name) && tracks.getAsJsonObject(name).has("shapeUvOffset")) {
+                for (JsonElement k : tracks.getAsJsonObject(name).getAsJsonArray("shapeUvOffset")) {
+                    JsonObject delta = k.getAsJsonObject().getAsJsonObject("delta");
+                    assertEquals(0, delta.get("x").getAsInt(), id + ": " + name + "'s frames lie one above the other");
+                    assertTrue(delta.get("y").getAsInt() >= 0, id + ": " + name + "'s other frame lies above its own");
+                    up = Math.max(up, delta.get("y").getAsInt());
+                }
+            }
+            double[] size = vec(shape.getAsJsonObject("settings").getAsJsonObject("size"));
+            for (Map.Entry<String, JsonElement> f : shape.getAsJsonObject("textureLayout").entrySet()) {
+                JsonObject off = f.getValue().getAsJsonObject().getAsJsonObject("offset");
+                int x = off.get("x").getAsInt(), y = off.get("y").getAsInt();
+                boolean side = f.getKey().equals("left") || f.getKey().equals("right"), flat = f.getKey().equals("top") || f.getKey().equals("bottom");
+                double w = side ? size[2] : size[0], h = flat ? size[2] : size[1];
+                assertTrue(x >= 0 && y - up >= 0 && x + w <= tex.getWidth() && y + h <= tex.getHeight(),
+                        id + ": the " + f.getKey() + " face of " + name + " lies off the texture (at " + x + ", " + y + ", moved up by " + up + ")");
+            }
+        }
+        if (node.has("children")) for (JsonElement c : node.getAsJsonArray("children")) faces(c.getAsJsonObject(), tex, id, tracks);
+    }
+
+    @Test
+    void aTrialIsInNoFight() throws IOException {
+        try (Stream<Path> files = Files.list(DATA)) {
+            for (Path p : files.filter(f -> f.toString().endsWith(".json") && !f.getFileName().toString().equals("props.json")).toList()) {
+                assertFalse(Files.readString(p).contains("Rpg_Trial_"), p.getFileName() + " names a trial");
+            }
+        }
+    }
+}
