@@ -18,9 +18,10 @@ Two kinds, both written into the pack (assets/, committed like the kit):
                                                  this repository)
     python3 tools/fx_rpg.py sheet <out.png>      every flipbook's frames on one sheet, to look at
 
-What is known and what is not (tech notes, "Our own particles"): the keys are the game's own (read from its files,
-0.7.7) and the fishing plugin's generator writes the same ones; what a Scale of 1 is in blocks for a frame that is not
-32 px is NOT known, so Rpg_Trial_Scale1 plays a frame at Scale 1 to be measured against a floor of one-block tiles.
+What the game showed (Dec 4, 0.1.8; tech notes, "Our own particles"): the client plays a pack's flipbook; a Scale of 1
+draws a texture at 32 px a block whatever the frame's size (a frame of 178 px came out some 5.6 blocks wide), so a
+flipbook's Scale is 32 over the density it is meant for; OneToOne with X alone keeps the frame's shape; a negative
+CameraOffset draws it in front of the unit it plays on; and the scale given with a spawn works (check 9's number).
 """
 import json
 import os
@@ -65,7 +66,7 @@ def system(spawners, life):
 # ------------------------------------------------------------------------------------------- 2. flipbooks
 
 PPB = 64            # the game draws a character at 64 px a block; a flipbook's pixels are laid at the same density
-COLS = 4
+COLS = 4            # unless it names its own (ppb): the claw's marks are drawn small and are laid at 40
 
 # name -> the pixelfx effect, its options, the frames taken (of its 30 a second), where its middle is, and how it plays
 #   centre: "burst" = the middle of what the first frame shows (an impact: it plays at a chest)
@@ -79,7 +80,7 @@ FLIPBOOKS = {
                             take=[3, 6, 9, 12, 18, 30, 40, 42, 44, 46, 48, 51, 54, 60, 68, 78], centre="ground", camera=-0.3, wide=250,
                             what="Spikes punch up along the ground, flash white, shatter, and their rubble fades."),
     "Trial_Claw": dict(fx="melee/claw-swipe", opts={"light": 0.35},
-                       take=[1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 13, 15, 17, 19, 21, 23], centre="box", camera=-0.7,
+                       take=[1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 13, 15, 17, 19, 21, 23], centre="box", camera=-0.7, ppb=40,
                        what="Three claw marks rake down, white hot, cool to red and close."),
 }
 
@@ -144,7 +145,7 @@ def cut(name, spec, frames, total, pivot):
     return {"frame": [w, h], "frames": len(taken), "keys": keys, "seconds": round((total - 1) / 30, 3), "upPx": round(up, 1)}
 
 
-def flipbook(name, spec, cutting, scale=None):
+def flipbook(name, spec, cutting):
     """One particle that plays the sheet once: solid colour (BlendLinear), unlit, crisp, never faded where it meets a body."""
     w, h = cutting["frame"]
     anim = {}
@@ -155,7 +156,8 @@ def flipbook(name, spec, cutting, scale=None):
     if last < 96:
         anim["96"] = {"Opacity": 1.0}
     anim["100"] = {"Opacity": 0.0}
-    size = scale if scale is not None else w / PPB
+    # a Scale of 1 is 32 px of the texture to a block (seen Dec 4), so this lays the frame's pixels at its density
+    size = 32 / spec.get("ppb", PPB)
     return {
         "Shape": "Sphere",
         "TotalParticles": {"Min": 1, "Max": 1},
@@ -212,17 +214,10 @@ def main(argv):
         c = manifest[name]
         sid = "Rpg_" + name
         write(os.path.join(SERVER, sid + ".particlespawner"), flipbook(name, spec, c))
-        up = c["upPx"] / PPB
+        up = c["upPx"] / spec.get("ppb", PPB)
         write(os.path.join(SERVER, sid + ".particlesystem"),
               {"Spawners": [{"SpawnerId": sid, "FixedRotation": True, **({"PositionOffset": {"Y": round(up, 3)}} if up else {})}],
                "LifeSpan": c["seconds"] + 0.2, "CullDistance": 96, "BoundingRadius": 4.0, "IsImportant": False})
-    # the measure: the frost burst's frames at Scale 1, to be read against a floor of one-block tiles
-    if "Trial_FrostBurst" in manifest:
-        c = manifest["Trial_FrostBurst"]
-        write(os.path.join(SERVER, "Rpg_Trial_Scale1.particlespawner"), flipbook("Trial_FrostBurst", FLIPBOOKS["Trial_FrostBurst"], c, scale=1.0))
-        write(os.path.join(SERVER, "Rpg_Trial_Scale1.particlesystem"),
-              {"Spawners": [{"SpawnerId": "Rpg_Trial_Scale1", "FixedRotation": True}], "LifeSpan": c["seconds"] + 0.2,
-               "CullDistance": 96, "BoundingRadius": 4.0, "IsImportant": False})
     print("systems:", ", ".join(sorted(f[:-15] for f in os.listdir(SERVER) if f.endswith(".particlesystem"))))
 
 

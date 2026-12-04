@@ -58,21 +58,24 @@ game's Java 27 all work. Seats are worked out for the units that are there from 
 scale the game gave it): an echelon, the front unit deepest, each next one nearer the camera and further out, so
 nobody covers anybody; the shot is fitted to the formation at lens 44 (`baseFov` is the picture's vertical angle:
 check 10); an attacker stands beside its target and the target's line steps back for it. All of it is plain maths in
-`dev.fragment.rpg.stage.Stage`. The look found four faults, and **0.1.8 mends them and is NOT installed or seen
-yet** (staged as `FragmentDev/FragmentRPG-0.1.8-a.jar`; 0.1.7 is what his game has): a bolt takes a way round
-whoever stands between its caster and its target (`Stage.path`); the picture is centred on what shows; the overview
-is fitted again when one of the party falls; and ice lands as ice (`Rpg_Frost_Hit`, `Rpg_Chill`: systems of our own
-from the game's solid layers, because every ice effect of the game has one see-through white layer that turns lime
-over a lawn). The same day, at his word, **pixelfx** (MIT, pixel-art effects as code) was tried: the game's own
-effects are small sprites played as flipbooks, so three of its effects were cut to that layout as trials
-(`Rpg_Trial_*`; in no fight; `/rpg check 9 <name>` shows one; tech notes, "Our own particles"). Whether P3's effects
-are made that way is his call once he has seen them in the game.
+`dev.fragment.rpg.stage.Stage`. The look found four faults; **0.1.8 mends them, 0.1.9 mends two more that 0.1.8
+showed, and 0.1.9 is installed and was seen the same afternoon** (his "Take control"): a bolt takes a way round
+whoever stands between its caster and its target (`Stage.path`) and is kept until the client has shown it arrive;
+the picture is centred on what shows; the overview is fitted again when one of the party falls; ice lands as ice
+(`Rpg_Frost_Hit`, `Rpg_Chill`: systems of our own from the game's solid layers, because every ice effect of the game
+has one see-through white layer that turns lime over a lawn); and a fight no longer sets the player's hotbar slot
+(the client kept its own, so the key of the slot already in hand was dead): the bar raises the slot the client has.
+The same day, at his word, **pixelfx** (MIT, pixel-art effects as code) was tried: the game's own effects are small
+sprites played as flipbooks, so three of its effects were cut to that layout as trials (`Rpg_Trial_*`; in no fight;
+`/rpg check 9 <name> [feet]` shows one), and they play in his game at the game's own texel size, their colour
+holding on the lawn (tech notes, "Our own particles": a Scale of 1 is 32 px of texture to a block). **Whether P3's
+effects are made that way is his call**; he has the frames and can run the checks.
 A line with a bear and a wolf in it is long, so it is seen from further away and its units are small: one echelon as
 built, or two ranks under a higher eye, is Angel's call (P3 tab, "Open"). A player's own hour of the day works
 (check 14) and was tried on the stage: it changes the picture's colour and gives no long shadows; none is chosen.
-Next: install 0.1.8 with the world closed and look (a Frost Bolt, a fall, the trials); then P3.2's other half (plates
-over the units, check 12). His condition for all of it: keep the Hytale style, which is blocks in the world and
-paintings at the game's own densities on the screen.
+Next: his word on the effects; then P3.2's other half (plates over the units, check 12) and P3.3 (hit feel: among
+it, the hit now shows a frame before the bolt is seen to arrive). His condition for all of it: keep the Hytale
+style, which is blocks in the world and paintings at the game's own densities on the screen.
 
 - Design doc (four tabs): https://claude.ai/artifact/HT4z6yHfVeFph3org1xaAr
 - Mockups canvas: https://claude.ai/artifact/LTePTHeQssoDujg7nDznRP
@@ -187,8 +190,10 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   its head in the turn order, its square in `look.json` `kit.heads`.
 - The VM boots the server on its own Temurin 25 (`~/jdk/jdk-25.0.5.1+2`); the game itself runs on the launcher's
   runtime, 27.0.1.1 since Dec 4. Fetching anything into the VM needs Angel's word first.
-- Computer use: a grant lasts 24 hours and a new one waits for Angel. The game resolves as `hytaleclient.exe`. A Game
-  Bar widget in front refuses every click until it is granted too (tech notes, "The game's update of 2026-12-04").
+- Computer use: a grant lasts 24 hours and a new one waits for Angel; his Esc stops it and drops every grant. The
+  game resolves as `hytaleclient.exe`. A Game Bar widget in front refuses every click until it is granted too (tech
+  notes, "The game's update of 2026-12-04"). In a fight a number key only counts when it changes the slot in hand:
+  look at which cell is raised before a click.
   Staging a file under a name already used once sends the old bytes again: a new name every time, and check the hash.
 
 ## The other repositories

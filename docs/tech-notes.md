@@ -851,7 +851,7 @@ had spawned and says so, where before the exception left the units standing.
 the fight (the guard refuses instead). The hour (above). A check that nothing stands between the eye and the units
 (a tree 13 blocks to the party's right would hide the fight; the flat space has none).
 
-### P3.1 seen in the game (2026-12-04, 0.1.7), and what 0.1.8 changed for it
+### P3.1 seen in the game (2026-12-04, 0.1.7), and what 0.1.8 and 0.1.9 changed for it
 
 Claude ran Angel's open RPGTEST world by computer control at his word ("go ahead take control"). Two clips are in his
 `Videos\Captures` (`Hytale 2026-12-04 11-55-11.mp4`, 290 s: the stage at three hours, four formations, check 9 on four
@@ -892,6 +892,28 @@ touch on screen though no box covers another. And one thing that is the tooling'
 key after the chat closes is sometimes not taken when it is sent by computer control (a Strike went out where Frost
 Bolt was meant); zoom on the bar before the click.
 
+**0.1.8 and 0.1.9 in the game, the same afternoon** (his "Take control"; clips `Hytale 2026-12-04 12-59-12.mp4`, 343 s,
+and `...13-15-22.mp4`, 118 s; frames in `p3study/p33`). Each of the four mends was seen to work:
+
+- **Frost Bolt passes in front of the bear** and its trail bends round it; it lands as ice from the first frame to
+  the last (`Rpg_Frost_Hit`: a cyan ring, spikes on the wolf's back, shards), with nothing lime in it.
+- **The picture is centred**: a fourteenth of the width free on the left, a twelfth on the right.
+- **The overview is fitted again when the hero falls**: the body lies whole in the picture, a tenth of the width from
+  its left edge.
+- A Maul at the Trork Warrior shows what `Stage.makeWay` does: the wolf and the archer step back behind the bear, so
+  for the moment of the hit the bear covers them and stands clear in front of its target. As built.
+
+Two more faults came out of that look, both mended in 0.1.9 and seen mended:
+
+| Seen in 0.1.8 | Cause | 0.1.9 |
+|---|---|---|
+| **A number key did nothing** at a fight's start: with the third slot in hand before the fight, the bar showed Strike and key 3, pressed twice, changed nothing; a Strike went out. (The morning's "first key after the chat is not taken" was this, not the tooling.) | `Hotbars.take` made slot 1 the active one on the server and told the client so (`SetActiveSlot(-1, 0)`; -1 is `InventoryComponent.HOTBAR_SECTION_ID`), and the client kept its own slot. A client sends a slot only when it changes, so the key of the slot it was already on is dead | The server no longer sets or sends a slot: the bar raises the slot the client has (the fight opened on Frost Bolt, and a click cast it). Until a key has been pressed in the fight, a click on an inherited Guard, potion or Signature cell is refused with "Choose with a key first" (`Battle.keyed`, `Input.click`) |
+| **The bolt was taken away at half its way**, in front of a wolf that was already hit | The client shows a moving entity some 60 to 130 ms behind the server (read off a 15 frames a second strip of the 160 ms flight), and the carrier was removed the tick it arrived | `EffectCue.SHOWN_LATE`: an arrived bolt is kept 180 ms. It is now seen to reach the wolf, one frame (50 ms) after the hit's flash and number. Sending it off that much before the travel cue would close the gap; that is a timing, so it waits for P3.3 and the Motion tab |
+
+Still open from it: Chill's lingering mark (`Rpg_Chill`) is a few small flakes over the unit's back, hardly seen at the
+fight's distance and a little teal; a status wants an effect of its own. Strike's landing (`Magic_Hit`, the arcane
+stand-in) is the next effect that reads green on a lawn, for the same reason ice did.
+
 ### A bolt's way (0.1.8)
 
 `Stage.path(from, to, other, margin, reach, toSide)` gives a flight its way in lane coordinates, and `Stage.Path` is
@@ -914,8 +936,9 @@ first and last twentieth: a bolt leaves a hand and lands on a chest, and either 
 neighbour. A bolt is moved along its way **by length** (`Path.at`), so it flies at one speed although the curve's own
 parameter runs slow near the point it is drawn toward. The world side is `EffectCue.way` (lane to world through
 `Arena.at`) and `EffectCue.Flight`, which turns the carrier along the curve each tick
-(`TransformComponent.setRotation(Rotation3f)`, read with `javap` in 0.7.7; that a client shows a display entity's
-turn tick by tick is **not seen yet**).
+(`TransformComponent.setRotation(Rotation3f)`, read with `javap` in 0.7.7). In the game the bolt and its trail go
+round the bear; whether the model itself turns along the curve cannot be told from the frames (it is a glow a few
+pixels long).
 
 The numbers (`StageTest`, `StageDataTest`): in the six fights the rules can make, 156 ways from anyone at anyone on the
 other side: 127 straight (from the hand, a hand held out or to the near side), 29 swung, none over heads, none through;
@@ -967,24 +990,32 @@ that adds itself to whatever is behind it, and behind a fight is a lawn:
 `look.json` names them for `effects.land.ice` and `effects.stay-unit.chill`.
 
 **Trial flipbooks.** Three effects rendered with pixelfx (below) and cut to the game's layout: `Rpg_Trial_FrostBurst`
-(an impact in ice colours; frames of 178 by 108), `Rpg_Trial_IceSpikes` (spikes along the ground; 252 by 90; it
-stands 0.49 above its spawn point, so it is played at the feet) and `Rpg_Trial_Claw` (three claw marks; 60 by 54).
+(an impact in ice colours; frames of 178 by 108, laid at 64 px a block: a ring a block across), `Rpg_Trial_IceSpikes`
+(spikes along the ground; 252 by 90 at 64: four blocks long and nearly one tall; it stands 0.49 above its spawn point,
+so it is played at the feet) and `Rpg_Trial_Claw` (three claw marks; 60 by 54 at 40 px a block: a block and a half).
 Each is 16 frames on a sheet four across, played by one particle with these keys, every one read from the game's
 files or written by the fishing plugin's generator: `RenderMode` `BlendLinear`, `LightInfluence` 0, `LinearFiltering`
 false, `SoftParticles` `Disable`, `ParticleRotationInfluence` `Billboard`, `CameraOffset` negative, `TotalParticles` 1
 with `SpawnBurst`, `ScaleRatioConstraint` `OneToOne` with X alone, `FrameSize`, and one `FrameIndex` key a frame at
 the per cent of the effect's life the frame was drawn for (the frames are not evenly spaced: more where it moves
-fast). Its pixels are laid at 64 px a block, the density the game draws a character at. They are in no fight:
+fast). They are in no fight:
 `/rpg check 9 Rpg_Trial_FrostBurst`, `/rpg check 9 Rpg_Trial_IceSpikes feet`, `/rpg check 9 Rpg_Trial_Claw`.
 `python3 tools/fx_rpg.py` writes the JSON again; with `--pixelfx <checkout>` the textures too (`tools/fx_rpg.json`
 keeps each cut's frame size and keys); `sheet <out.png>` draws every frame on a dark and a lawn-green ground.
 `FxAssetsTest` holds what can be held without the game.
 
-**Not known until seen.** What a `Scale` of 1 is in blocks for a frame that is not 32 px (`Rpg_Trial_Scale1` plays the
-frost burst at 1, to be read against the one-block tiles of the flat space; the trials assume Scale is the frame's
-width in blocks). Whether a negative `CameraOffset` is toward the camera. Whether the client takes a pack's flipbook
-at all: the server does (the validation boot has no FAIL and no "Unused key(s)" line for any `Rpg_` file, and the
-boot on a copy of RPGTEST starts and stops 0.1.8 cleanly).
+**Seen in the game (Dec 4, 0.1.8 and 0.1.9).**
+- The client plays a pack's flipbook, frame by frame, crisp, and its colour holds on the lawn: nothing tints.
+- **A `Scale` of 1 draws a texture at 32 px a block**, whatever the frame's size: the frost burst's 178 px frame at
+  Scale 1 came out some five and a half blocks wide. So a flipbook's Scale is 32 over the density it is meant for
+  (0.5 for 64 px a block), and 0.1.8's trials, written as "the frame's width in blocks", were five times too big.
+  (The fishing project's 64 px marks are sized by the same number as "blocks tall"; by this they stand twice that.)
+- `OneToOne` with X alone keeps the frame's shape (a ring stays round in a frame of 178 by 108).
+- A negative `CameraOffset` draws the particle in front of the unit it plays on.
+- **The scale given with a spawn works** (`ParticleUtil.spawnParticleEffect`'s sixth number; check 9's number): one
+  system can be played at any size. The fishing notes had it as never seen working.
+- At 64 px a block the trials sit in the world at the wolf's own texel size and do not read as coarser than it.
+- `Rpg_Frost_Hit` reads as ice throughout. `Rpg_Chill` is faint (above).
 
 ### The tools Angel pointed at (2026-12-04)
 

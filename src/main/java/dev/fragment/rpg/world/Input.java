@@ -24,6 +24,7 @@ final class Input {
     static void poll(Battle b, Store<EntityStore> store) {
         int s = Hotbars.activeSlot(store, b.player.getReference());
         if (s < 0 || s == b.slot) return;
+        if (b.slot >= 0) b.keyed = true;
         b.slot = s;
         Unit w = b.fight.waiting();
         BattleUnit m = b.of(w);
@@ -59,6 +60,12 @@ final class Input {
         } else {
             int s = Math.max(0, Hotbars.activeSlot(store, b.player.getReference()));
             BattleUnit clicked = b.at(target);
+            if (!b.keyed && (s == POTION || s == GUARD || s == SIGNATURE)) {
+                // the cell is raised only because that slot was in the player's hand before the fight: a first click
+                // must not drink a potion or spend the turn on Guard
+                note(b, m, "Choose with a key first");
+                return;
+            }
             if (s == POTION) {
                 problem = b.sip();
             } else if (s == GUARD) {

@@ -119,6 +119,8 @@ final class Battle {
     private boolean hotbarTaken;
     /** The hotbar slot last seen while the player chooses; -1 before the first look. */
     int slot = -1;
+    /** A key has chosen a cell in this fight; until then the raised cell is the slot the player had in hand before it. */
+    boolean keyed;
     /**
      * What the turn rail shows: the round and its order as the rules set it when the round began, who is acting, who has
      * acted. And the enemy a party member's order was aimed at, whose plate stands out while the order plays.

@@ -767,7 +767,7 @@ waited 83 hours. On Dec 4 he wrote "also an update for hytale happened".
 - A boot on Java 27, if he allows the runtime to be fetched into the VM.
 - P3.2's other half (plates over the units, check 12) now has its lens.
 
-## 2026-12-04, 11:50 to 13:00 Central: 0.1.7 seen in the game, 0.1.8 built on what it showed, pixelfx (Fable 5.2)
+## 2026-12-04, 11:50 to 13:30 Central: 0.1.7 seen in the game, 0.1.8 and 0.1.9 built on what it showed and seen, pixelfx (Fable 5.2)
 
 Angel: "go ahead take control", "World already opened"; later, with a link and two screenshots of tool lists: "Would
 these help? If you think so research them and do whatever with them they seem good ... https://github.com/patch-gg/pixelfx".
@@ -795,6 +795,16 @@ these help? If you think so research them and do whatever with them they seem go
   written up in the tech notes, "The tools Angel pointed at"; none is needed now.
 - His stop: at 12:15 he pressed Esc by accident ("keep going, pressed esc on accident"), which stopped a test run and
   this chat's use of his computer; he closed the world at 12:24. So 0.1.8 was built and booted without the game open.
+- **At 12:57: "Take control".** 0.1.8 was installed and looked at: the client plays the pack's flipbooks; Frost Bolt
+  goes round the bear and lands as ice; the picture is centred; the overview makes room for the fallen hero. A Scale
+  of 1 turned out to be 32 px of texture to a block, and the scale given with a spawn works. Two more faults showed:
+  a number key was dead at a fight's start when that slot was already in hand (the server set slot 1 and the client
+  kept its own), and the bolt was taken away at half its way (the client shows an entity 60 to 130 ms late).
+- **0.1.9** mends both (`Hotbars.take` leaves the slot alone and the bar raises the client's; `Input` asks for a key
+  before a click on an inherited Guard, potion or Signature; `EffectCue.SHOWN_LATE` keeps an arrived bolt 180 ms) and
+  sizes the trial flipbooks by what was seen (Scale = 32 over the px a block; the measuring system is gone). Installed
+  and seen: the fight opened on Frost Bolt (slot 3 was in hand), a click cast it, and the bolt reached the wolf; the
+  three trials play at the right size (`/rpg check 9 Rpg_Trial_IceSpikes feet` stands on the ground).
 
 **Numbers**
 - `mvn -q test`: 155 tests (148 before). New: `StageTest` a bolt passes whoever stands between (2,328 ways in 150
@@ -808,25 +818,31 @@ these help? If you think so research them and do whatever with them they seem go
   1.00 (1.04), boss 1.30 (1.32), eight wolves 1.84 (1.98).
 - Boots of `FragmentRPG-0.1.8-a.jar` (sha256 5426e645...) in the PC's VM: validation exit 124, no FAIL, no "Unused
   key(s)" for any `Rpg_` file; full boot on a copy of RPGTEST exit 0, the plugin enabled and shut down cleanly.
+  The same two boots for `FragmentRPG-0.1.9-a.jar` (sha256 15bfb2d5...), with the same results. 0.1.9 has 155 tests
+  as well (the pack has five systems now, not six).
 - A mistake of mine on the way: the first centring stepped freely and, on the widest formation, threw the aim 784
   blocks off; the cover test then ran for five minutes on pictures a hundred thousand pixels wide. A step is now a
   block at the most.
 
 **In his game and on his PC**
-- Installed: still `UserData/Mods/FragmentRPG-0.1.7.jar`. **0.1.8 is staged** (`FragmentDev/FragmentRPG-0.1.8-a.jar`)
-  **and not installed**: the client has not shown a flipbook from a pack yet, and a build is not left in his game
-  that nobody has opened a world on.
-- RPGTEST: closed by him at 12:24. Its weather is still `Zone1_Sunny` (set Nov 30); `/weather reset` was not run.
-- Two clips of mine in `Videos\Captures` (2026-12-04 11-55-11, 641 MB; 12-03-38, 79 MB) besides the one of Nov 30,
-  and frames in `UserData/FragmentDev/p3study/p31`. His to delete. `FragmentDev` also has the 0.1.5 to 0.1.7 jars.
-- Computer control: his Esc dropped every grant; a new request waits for him.
+- Installed: **`UserData/Mods/FragmentRPG-0.1.9.jar`** (13:12, with the world closed and the game at its menu), and
+  a fight and the trials were played on it. 0.1.7 and 0.1.8 are in `FragmentDev/old_versions`.
+- RPGTEST: left open, nothing running. `/weather reset` was run at 13:17 ("Reset forced weather to default"), so the
+  sunny weather forced on Nov 30 is gone. For the look I held noon for myself with `/rpg check 14 12`; that ended
+  with the session it was set in.
+- Four clips of mine of today in `Videos\Captures` (2026-12-04 11-55-11, 641 MB; 12-03-38, 79 MB; 12-59-12, 666 MB;
+  13-15-22, 257 MB); with those of Nov 29 and 30 there are nine, 3.6 GB in all. Frames in
+  `UserData/FragmentDev/p3study/p31` and `p33` (two more in `p32`). All his to delete. `FragmentDev` also has the
+  0.1.5 to 0.1.9 jars.
+- Computer control: granted again at 12:57 for a day (the game, its launcher, the Game Bar and its widgets, File
+  Explorer for clicks); released at 13:18.
 
 **Open**
-- **0.1.8 in the game**: install with the world closed, then a Frost Bolt (does it pass in front of the bear, does
-  it turn along its way, does the landing read as ice, does Chill), a fall (does the picture make room), the stage
-  (does it stand in the middle), and whether the wolf and the archer step back for a Maul at the trork.
-- **The trials**: `/rpg check 9 Rpg_Trial_Scale1` first (how big is a Scale of 1), then the three. They decide whether
-  P3's effects are flipbooks of this kind, and at what size.
+- **Angel's eyes on 0.1.9**, and his call on the effects: are P3's effects made as flipbooks of this kind (his own
+  look: `/rpg check 9 Rpg_Trial_FrostBurst`, `Rpg_Trial_IceSpikes feet`, `Rpg_Trial_Claw`)? If yes, P3.3 and P3.4
+  build each move's effect that way, ours in the drawing and pixelfx's method in the making.
+- The hit shows one frame before the bolt is seen to arrive: closing that is a timing (P3.3, the Motion tab first).
+- Chill's lingering mark is faint; Strike's landing (`Magic_Hit`) reads green as ice did.
 - The hour: none chosen; long shadows are not to be had by the clock. Beast lines: one echelon, or two ranks.
 - The Ghoul's look on the boss stage; idle poses wider than the boxes.
 - P3.2's other half (plates over the units, check 12).

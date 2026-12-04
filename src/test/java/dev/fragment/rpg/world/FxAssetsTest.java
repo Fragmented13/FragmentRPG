@@ -54,7 +54,7 @@ class FxAssetsTest {
         Set<String> ours = new TreeSet<>();
         for (Path p : files(".particlespawner")) ours.add(id(p));
         List<Path> systems = files(".particlesystem");
-        assertTrue(systems.size() >= 6, "the pack has its systems: " + systems.size());
+        assertTrue(systems.size() >= 5, "the pack has its systems: " + systems.size());
         for (Path p : systems) {
             JsonObject o = read(p);
             assertTrue(o.getAsJsonArray("Spawners").size() > 0, id(p) + " has no spawner");

@@ -45,8 +45,8 @@
   "InitialAnimationFrame": {
    "Scale": {
     "X": {
-     "Min": 3.9375,
-     "Max": 3.9375
+     "Min": 0.5,
+     "Max": 0.5
     }
    },
    "Opacity": 1.0,

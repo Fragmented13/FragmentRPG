@@ -124,6 +124,11 @@ final class EffectCue {
 
     /** How near a bolt may pass a unit's box, in blocks. */
     static final double BOLT_CLEAR = 0.15;
+    /**
+     * How long a bolt that has arrived is still kept, ms: the client's picture of a moving entity runs some 60 to 130
+     * ms behind the server (read off a 15 frames a second strip of a 160 ms flight), so this lets it be seen to arrive.
+     */
+    static final long SHOWN_LATE = 180;
 
     static Stage.Path straight(Vector3d from, Vector3d to) {
         return new Stage.Path(new double[]{from.x, from.y, from.z}, null, new double[]{to.x, to.y, to.z});
@@ -166,13 +171,20 @@ final class EffectCue {
 
     /**
      * A projectile on its way (the world's x, y, z): moved a little every tick, at one speed, and turned along its
-     * way when that is a curve; taken away when it arrives.
+     * way when that is a curve. It is taken away a moment after it has arrived (SHOWN_LATE): the client shows an
+     * entity behind where the server has it, and a Frost Bolt of 160 ms was taken away while it still showed at half
+     * its way, in front of a wolf that was already hit (0.1.8, Dec 4).
      */
     record Flight(Store<EntityStore> store, Ref<EntityStore> ref, Stage.Path way, long start, int ms) implements Runner {
         @Override
         public boolean run(long now) {
             if (!ref.isValid()) return false;
             double p = Math.max(0, Math.min(1, (now - start) / (double) ms));
+            if (p >= 1 && now - start < ms + SHOWN_LATE) {
+                TransformComponent end = store.getComponent(ref, TransformComponent.getComponentType());
+                if (end != null) end.setPosition(point(way.at(1)));
+                return true;
+            }
             if (p >= 1) {
                 try {
                     store.removeEntity(ref, RemoveReason.REMOVE);

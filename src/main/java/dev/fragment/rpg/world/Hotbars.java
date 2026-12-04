@@ -2,7 +2,6 @@ package dev.fragment.rpg.world;
 
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
-import com.hypixel.hytale.protocol.packets.inventory.SetActiveSlot;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.inventory.InventoryComponent;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
@@ -59,8 +58,13 @@ final class Hotbars {
     }
 
     /**
-     * Keeps the player's hotbar on disk and empties it; the first slot becomes the active one. A hotbar still on disk
-     * means a fight never ended: the one in their hands is not theirs, and the one on disk is kept.
+     * Keeps the player's hotbar on disk and empties it. A hotbar still on disk means a fight never ended: the one in
+     * their hands is not theirs, and the one on disk is kept. The slot in the player's hand is left where it is: until
+     * 0.1.8 the first slot was made the active one here, by the component and by a SetActiveSlot packet, and the
+     * client kept its own all the same. With the third slot in hand before a fight the bar showed Strike and key 3 did
+     * nothing, twice over, until another key was pressed (Dec 4): the client sends a slot only when it changes. So the
+     * server no longer says anything about the slot, the bar raises the one the client has, and Input asks for a key
+     * before it takes a click on a cell that was only inherited.
      */
     static boolean take(Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player) {
         InventoryComponent.Hotbar hb = hotbar(store, ref);
@@ -72,8 +76,6 @@ final class Hotbars {
             if (!save(player.getUuid(), saved)) return false;     // never empty a hotbar that is not safe on disk
         }
         inv.clear();
-        hb.setActiveSlot((byte) 0, ref, store);
-        player.getPacketHandler().writeNoCache(new SetActiveSlot(-1, 0));
         return true;
     }
 
