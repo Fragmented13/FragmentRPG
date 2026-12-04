@@ -1,0 +1,235 @@
+package dev.fragment.rpg.stage;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import dev.fragment.rpg.stage.Stage.Lens;
+import dev.fragment.rpg.stage.Stage.Numbers;
+import dev.fragment.rpg.stage.Stage.Seat;
+import dev.fragment.rpg.stage.Stage.Seen;
+import dev.fragment.rpg.stage.Stage.Shot;
+import dev.fragment.rpg.stage.Stage.Size;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The stage's maths (P3.1): what the camera sees of a box against cases worked by hand, then the formation and its shot
+ * for every size of fight: nobody stands in anybody, nobody covers anybody, both sides stand as tall, and an attacker
+ * never stands in front of its target.
+ */
+class StageTest {
+    /** The numbers stage.json ships (StageDataTest holds the file to them being the ones in use). */
+    static final Numbers N = new Numbers(3.0, 0.3, -0.9, 0.7);
+    static final Lens L = new Lens(44, 0.0, 0.3, 0.35, -1.2, 12.3, 3.15, 0.04, 0.04, 2.2);
+
+    // sizes as the game's models give them (clips.json "box", at each role's middle scale)
+    static final Size HUMAN = new Size(0.23, 0.20, 0.39, 1.89);
+    static final Size ARCHER = new Size(0.41, 0.16, 0.40, 1.87);
+    static final Size WOLF = new Size(1.50, 1.69, 0.49, 1.76).scaled(0.85);
+    static final Size BEAR = new Size(1.52, 1.08, 0.84, 2.17).scaled(1.08);
+    static final Size BIG_BEAR = new Size(1.52, 1.08, 0.84, 2.17).scaled(1.25);
+    static final Size TRORK = new Size(0.84, 0.21, 0.85, 2.31).scaled(1.1);
+    static final Size BRUTE = new Size(0.98, 0.49, 1.05, 2.67).scaled(1.1);
+    static final Size OWL = new Size(0.27, 0.28, 0.48, 0.92);
+    static final Size[] POOL = {HUMAN, ARCHER, WOLF, BEAR, BIG_BEAR, TRORK, BRUTE, OWL};
+
+    // ---- what the camera sees, against cases worked by hand ------------------------------------------------------
+    // A camera at (f 0, r 10, u 1) looks level across the lane with a 90 degree lens into a picture 1000 by 1000, so a
+    // point d blocks from it and x blocks off its line stands 500 x / d px from the picture's middle.
+
+    private static final Shot LEVEL = new Shot(new double[]{0, 10, 1}, new double[]{0, 0, 1}, 1);
+
+    /** A box f from -1 to 1 and r from 4 to 5: its near face is 5 from the eye, so it is 200 px across (and 200 tall when 2 tall). */
+    private static Seat near(double tall) {
+        return new Seat(0, 4.5, new Size(1, 1, 0.5, tall), false);
+    }
+
+    /** A panel with no depth at r 0, 2 wide and 2 tall, its middle at f: 10 from the eye, so 100 px across and 100 tall. */
+    private static Seat panel(double f) {
+        return new Seat(f, 0, new Size(1, 1, 0, 2), false);
+    }
+
+    private static List<Seen> see(Seat... seats) {
+        return Stage.covered(List.of(seats), LEVEL, 90, 1000, 1000, 2);
+    }
+
+    @Test
+    void aUnitBehindAnotherIsNotSeen() {
+        List<Seen> s = see(near(2), panel(0));
+        assertEquals(1.0, s.get(0).shown(), 1e-9, "the near box hides behind nothing");
+        assertEquals(0.0, s.get(1).shown(), 1e-9, "the panel stands wholly inside the near box's outline");
+        assertEquals(200, s.get(0).x1() - s.get(0).x0(), 1e-6, "2 blocks across at 5 blocks is 200 px at this lens");
+        assertEquals(100, s.get(1).x1() - s.get(1).x0(), 1e-6);
+        assertEquals(100, s.get(1).tallPx(), 1e-6, "2 blocks tall at 10 blocks");
+    }
+
+    @Test
+    void aUnitHalfBehindAnotherIsHalfSeen() {
+        // the panel from f 1 to 3 bears 0.1 to 0.3; the near box covers out to 0.2 (its near corner: 1 block at 5)
+        List<Seen> s = see(near(2), panel(2));
+        assertEquals(0.5, s.get(1).shown(), 0.02);
+        assertEquals(1.0, s.get(0).shown(), 1e-9);
+        // a near box 1 block tall reaches from the floor to the eye's own height: it hides the panel's lower half
+        s = see(near(1), panel(0));
+        assertEquals(0.5, s.get(1).shown(), 0.02);
+    }
+
+    @Test
+    void whatThePictureDoesNotHoldIsNotSeenAndThePartyStandsOnTheLeft() {
+        // the picture's left edge is 10 blocks off the line at 10 blocks' distance: a panel from f -11 to -9 is cut in half
+        List<Seen> s = see(panel(-10));
+        assertEquals(0.5, s.get(0).shown(), 0.02);
+        assertTrue(s.get(0).x1() < 500, "a unit on the party's side (f below 0) stands left of the picture's middle");
+        assertTrue(see(panel(6)).get(0).x0() > 500, "and one on the enemies' side right of it");
+    }
+
+    // ---- the formation and its shot ---------------------------------------------------------------------------
+
+    /** A picture wide and tall enough to hold any formation from any eye: it asks who covers whom, not what a frame cuts. */
+    static final double WIDE_FOV = 60;
+    static final int WIDE_W = 12000, WIDE_H = 3000;
+
+    private static List<Seat> formation(List<Size> party, List<Size> enemies) {
+        return Stage.formation(party, enemies, N, L);
+    }
+
+    private static boolean standIn(Seat a, Seat b) {
+        return a.f0() < b.f1() && a.f1() > b.f0() && a.r0() < b.r1() && a.r1() > b.r0();
+    }
+
+    private static List<Size> pick(Random rng, int n) {
+        List<Size> out = new ArrayList<>();
+        for (int i = 0; i < n; i++) out.add(POOL[rng.nextInt(POOL.length)]);
+        return out;
+    }
+
+    @Test
+    void nobodyStandsInAnybodyAndNobodyCoversAnybody() {
+        Random rng = new Random(31);
+        int fights = 0;
+        double farthest = 1;
+        for (int p = 1; p <= 4; p++) {
+            for (int e = 1; e <= 5; e++) {
+                for (int k = 0; k < 12; k++) {
+                    List<Seat> seats = formation(pick(rng, p), pick(rng, e));
+                    for (int i = 0; i < seats.size(); i++) {
+                        for (int j = i + 1; j < seats.size(); j++) {
+                            assertFalse(standIn(seats.get(i), seats.get(j)), p + " against " + e + ": seats " + i + " and " + j + " stand in each other");
+                        }
+                    }
+                    assertEquals(N.front(), seats.get(0).inner(), 1e-9, "the party's front unit stands with its nose at the front line");
+                    assertEquals(N.front(), seats.get(p).inner(), 1e-9, "and the enemies'");
+                    Shot shot = Stage.fit(seats, L, 16.0 / 9);
+                    farthest = Math.max(farthest, shot.back());
+                    // from the shot the fight gets, and from the nearest and the farthest the eye may stand
+                    for (double back : new double[]{shot.back(), 1.0, L.maxBack()}) {
+                        Shot at = Stage.shot(seats, L, back);
+                        List<Seen> seen = Stage.covered(seats, at, WIDE_FOV, WIDE_W, WIDE_H, 16);
+                        for (int i = 0; i < seen.size(); i++) {
+                            assertTrue(seen.get(i).shown() >= 0.999, p + " against " + e + ", eye " + back + ": unit " + i + " is only " + seen.get(i).shown() + " shown");
+                        }
+                    }
+                    if (shot.back() < L.maxBack() - 0.03) {
+                        for (Seen s : Stage.covered(seats, shot, L.fov(), 1920, 1080, 8)) {
+                            assertTrue(s.shown() >= 0.999, "the fitted shot cuts a unit: " + s);
+                            assertTrue(s.x0() >= 1920 * L.left() - 1 && s.x1() <= 1920 * (1 - L.right()) + 1, "a unit stands in the picture's margin: " + s);
+                            assertTrue(s.y0() > 176 && s.y1() < 939, "a unit stands under the rail or the skill bar: " + s);
+                        }
+                    }
+                    fights++;
+                }
+            }
+        }
+        assertEquals(240, fights);
+        assertTrue(farthest > 1.2, "some of these fights are big enough to push the eye back");
+    }
+
+    @Test
+    void theTestFightStandsAsTheNotesSay() {
+        // a bear and a mage against a wolf, a skeleton archer and a trork warrior: the fight /rpg fight plays
+        List<Seat> seats = formation(List.of(BEAR, HUMAN), List.of(WOLF, ARCHER, TRORK));
+        Shot shot = Stage.fit(seats, L, 16.0 / 9);
+        assertEquals(1.0, shot.back(), 0.05, "the test fight is seen from the nearest the eye stands");
+        List<Seen> seen = Stage.covered(seats, shot, L.fov(), 1920, 1080, 4);
+        for (Seen s : seen) assertEquals(1.0, s.shown(), 1e-9);
+        assertTrue(seen.get(1).tallPx() > 185, "the hero stands " + seen.get(1).tallPx() + " px tall at 1080p (160 before P3.1)");
+        assertTrue(seen.get(3).tallPx() > 165, "the archer " + seen.get(3).tallPx() + " (105 before)");
+        // 6 blocks between the two fronts (3.9 before; the plan asks for 6 to 7)
+        assertEquals(6.0, seats.get(2).f0() - seats.get(0).f1(), 1e-9);
+    }
+
+    @Test
+    void bothSidesStandAsTall() {
+        // the same four on each side: a unit at an enemy seat stands at least four fifths as tall as at the ally seat across
+        for (Size s : POOL) {
+            List<Size> four = List.of(s, s, s, s);
+            List<Seat> seats = formation(four, four);
+            List<Seen> seen = Stage.covered(seats, Stage.fit(seats, L, 16.0 / 9), L.fov(), 1920, 1080, 8);
+            for (int i = 0; i < 4; i++) {
+                double ratio = seen.get(4 + i).tallPx() / seen.get(i).tallPx();
+                assertTrue(ratio >= 0.8 && ratio <= 1.0, "seat " + i + ": the enemy stands " + ratio + " as tall as the ally across");
+            }
+        }
+    }
+
+    @Test
+    void anAttackerStandsBesideItsTargetAndNeverInFrontOfIt() {
+        Random rng = new Random(7);
+        double leastTarget = 1, leastAttacker = 1, farthestReach = 0, reachSum = 0;
+        int stances = 0, madeWay = 0;
+        for (int k = 0; k < 150; k++) {
+            int p = 1 + rng.nextInt(4), e = 1 + rng.nextInt(5);
+            List<Seat> seats = formation(pick(rng, p), pick(rng, e));
+            Shot shot = Stage.fit(seats, L, 16.0 / 9);
+            for (int a = 0; a < seats.size(); a++) {
+                for (int t = 0; t < seats.size(); t++) {
+                    Seat att = seats.get(a), tar = seats.get(t);
+                    if (att.enemy() == tar.enemy()) continue;
+                    double[] st = Stage.stance(att, tar, shot.eye(), 0.3);
+                    Seat moved = att.at(st[0], st[1]);
+                    assertTrue(moved.r() <= tar.r() + 1e-12, "the attacker stands no nearer the camera than its target");
+                    // further in along the lane, at least 0.3 from its target's nose and seldom much more
+                    double between = tar.enemy() ? tar.f0() - moved.f1() : moved.f0() - tar.f1();
+                    assertTrue(between >= 0.3 - 1e-9, "an attacker stands " + between + " from its target's nose");
+                    double reach = Math.hypot(between, tar.r() - moved.r());
+                    farthestReach = Math.max(farthestReach, reach);
+                    reachSum += reach;
+                    List<Seat> then = new ArrayList<>(seats);
+                    then.set(a, moved);
+                    double[] way = Stage.makeWay(moved, tar, then, shot.eye());
+                    for (int j = 0; j < then.size(); j++) {
+                        if (Double.isNaN(way[j])) continue;
+                        assertTrue(way[j] < then.get(j).r(), "whoever makes way goes deeper, away from the camera");
+                        assertEquals(tar.enemy(), then.get(j).enemy(), "only the target's own side stands where an attacker comes");
+                        then.set(j, then.get(j).at(then.get(j).f(), way[j]));
+                        madeWay++;
+                    }
+                    for (int i = 0; i < then.size(); i++) {
+                        for (int j = i + 1; j < then.size(); j++) assertFalse(standIn(then.get(i), then.get(j)), "units " + i + " and " + j + " stand in each other");
+                    }
+                    List<Seen> seen = Stage.covered(then, shot, WIDE_FOV, WIDE_W, WIDE_H, 16);
+                    leastTarget = Math.min(leastTarget, seen.get(t).shown());
+                    leastAttacker = Math.min(leastAttacker, seen.get(a).shown());
+                    stances++;
+                }
+            }
+        }
+        assertTrue(stances > 1500 && madeWay > 300, stances + " stances, " + madeWay + " steps back");
+        System.out.printf("stances: %d, %d steps back; reach on average %.2f, at most %.2f; least shown: target %.3f, attacker %.3f%n",
+                stances, madeWay, reachSum / stances, farthestReach, leastTarget, leastAttacker);
+        assertTrue(farthestReach <= 2.0, "an attacker stands " + farthestReach + " blocks from its target");
+        assertTrue(leastTarget >= 0.9, "an attacker covered its target: only " + leastTarget + " of it showed");
+        assertTrue(leastAttacker >= 0.9, "an attacker was covered where it stood: only " + leastAttacker + " of it showed");
+    }
+
+    @Test
+    void aJoltScalesWithTheLens() {
+        assertEquals(1.0, Stage.angleScale(96, 96), 1e-12);
+        // at 44 degrees the picture is 0.36 as tall in angle as at 96: the same dip would look 2.7 times as hard
+        assertEquals(0.3638, Stage.angleScale(44, 96), 1e-3);
+    }
+}

@@ -4,7 +4,7 @@ A turn-based dungeon RPG played inside Hytale with Hytale's own creatures: a ser
 carry its own asset pack. The owner is Angel ("Aos" in game). Built (Nov 29): the turn rules (`dev.fragment.rpg.rules`,
 equal to the model on every saved log and table), the stage player (`dev.fragment.rpg.stage`, a fight as timed cues by
 the Motion tab's timings), both with no Hytale in them, and P2's world side (`dev.fragment.rpg.world`: `/rpg fight`,
-`/rpg check 1-8`, and 11 since P3.2). Angel ran the eight checks and a fight on Nov 29, and the checks again with 0.1.1 (build log): held
+`/rpg check 1-11` and 14, `/rpg stage` since P3.1). Angel ran the eight checks and a fight on Nov 29, and the checks again with 0.1.1 (build log): held
 units stand and run, clips, numbers and the hero's clips work. His picks (a 0.50 s dash, a 0.27 s tint, enemies dying
 Hytale's own death) are in the design doc and in 0.1.2, which played two fights cleanly. P2 is done. P3 (the same
 fight, finished) is planned: Claude played and recorded two fights on Nov 29 and measured them against Angel's bar
@@ -49,9 +49,24 @@ from the code, the @2x files, and the game's own picture of a creature in a HUD,
 set from the code (`look.json` `kit.heads`). It also showed the price of a guess: a property the client will not
 take drops the player from the world ("Failed to apply CustomUI HUD commands"). So an untried construct goes in no
 `.ui` file and no fight; it is tried in check 11, by name, with Angel told first. It waits on his eyes.
-Next: P3.0 (six faults) and P3.1 (lens, seats and light), whose prompts are written; then P3.2's other half (plates
-over the units, check 12). His condition for all of it: keep the Hytale style, which is blocks in the world and
-paintings at the game's own densities on the screen.
+**P3.0, the six faults, is built and was played** (Nov 30, 0.1.5, at his "Go ahead"; by Fable): a seat over a hole
+is refused and named (it found a pit on his own flat space), the Shot flies an arrow, the Trork's Bite shows as Chop,
+Defeat names no turn, no start line. The same fight showed the hero stand up from 0 health when a number key was
+pressed and Frost Bolt still reading lime; both are mended in 0.1.6 and not yet seen.
+**P3.1, the stage and the lens, is built and installed (0.1.6, then 0.1.7 on Dec 4) and has NOT been seen in the
+game**: computer access lasts a day and ran out first. It rests on 148 tests and the boots until someone looks:
+`/rpg stage`, then a fight. Seats are worked out for the units that are there from each one's box (its model's, at the
+scale the game gave it): an echelon, the front unit deepest, each next one nearer the camera and further out, so
+nobody covers anybody; the shot is fitted to the formation at lens 44 (`baseFov` is the picture's vertical angle:
+check 10); an attacker stands beside its target and the target's line steps back for it. All of it is plain maths in
+`dev.fragment.rpg.stage.Stage`. A line with a bear and a wolf in it is long, so it is seen from further away and
+its units are small: one echelon as built, or two ranks under a higher eye, is Angel's call (P3 tab, "Open").
+A player's own hour of the day works (check 14); none is chosen for the fight yet.
+On Dec 4 the launcher updated itself and the game's Java runtime to 27.0.1.1; the game is still 0.7.7, so nothing was
+rebuilt, and the plugin has not been booted on Java 27 (tech notes, "The game's update of 2026-12-04").
+Next: the look at 0.1.7 in the game and what it turns up; the hour; then P3.2's other half (plates over the units,
+check 12), which now has its lens. His condition for all of it: keep the Hytale style, which is blocks in the world
+and paintings at the game's own densities on the screen.
 
 - Design doc (four tabs): https://claude.ai/artifact/HT4z6yHfVeFph3org1xaAr
 - Mockups canvas: https://claude.ai/artifact/LTePTHeQssoDujg7nDznRP
@@ -71,6 +86,8 @@ paintings at the game's own densities on the screen.
 | The world side: every Hytale name it uses (verified), the data files (`stage.json`, `clips.json`, `look.json`), the HUD markup, the boots on the PC | `docs/tech-notes.md`, "The world side, as built for P2"; `tools/hud_ui.py` |
 | P3: how far the fight is from the bar, the faults found, what the engine lets us do, the eight steps and each one's "done when" | `docs/design/p3-plan.md` |
 | Looking at a recorded fight (timeline, contact sheets, sound levels) | `tools/study/fight_video.py`; `docs/tech-notes.md`, "The third session" |
+| Where a fight stands and how its camera sees it: a unit's box, the echelon, the fitted shot, an attacker's stance, `/rpg stage`, what checks 10 and 14 showed | `docs/tech-notes.md`, "The stage and the lens: P3.1 as built" and "Checks 10 and 14"; `dev.fragment.rpg.stage.Stage`; `src/main/resources/rpg/stage.json` |
+| What P3.0 changed and what its fight showed (a bolt that flies, the hero's fall, shown names, why ice read green) | `docs/tech-notes.md`, "The six faults: P3.0 as built and played" |
 | The next code steps | `docs/prompts.md` |
 | Engine facts read from the game's files or the server jar | `docs/tech-notes.md` |
 
@@ -85,6 +102,9 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   whose cue list fails it is not built, however it looks.
 - `rules/rules_v0.py` is the reference model. If a port and the model disagree, the model is right until the design
   doc says otherwise. A mock or a doc that names a number takes it from the model, never from memory.
+- A fight's seats, its shot and an attacker's stance are worked out in `dev.fragment.rpg.stage.Stage`, which has no
+  Hytale in it, and `Lineup` lays them in the world for a fight and for `/rpg stage` alike. Nothing in the world side
+  places a unit by a number of its own.
 - A rule or a number changes in this order: the design doc, `rules_v0.py`, `python3 rules/tools/export_data.py` (it
   writes `src/main/resources/rpg/*.json`), the Java rules if the change is more than a number, then the fixtures made
   again (`rules/results/README.md` has each command) and `mvn -q test`. The Java data files are never edited by hand.
@@ -103,7 +123,7 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
 ## Build and check
 - JDK 25 and Maven. In the cloud workspace: `export JAVA_HOME=/opt/jdk25dl/jdk-25.0.5+8 PATH=$JAVA_HOME/bin:/opt/maven/bin:$PATH`
   (if the JDK is gone, Temurin 25 unpacks there; the system Java is 21 and cannot build this).
-- `mvn -q test`: 132 tests in about 25 s. They hold the Java rules to the model: 50 fight logs line for line
+- `mvn -q test`: 148 tests in about 25 s. They hold the Java rules to the model: 50 fight logs line for line
   (`rules/traces`), six tables character for character (`rules/results`), 1,200 runs one by one, and the formulas
   against the rules tab. A failure there means the port and the model disagree; do not "fix" the fixture. They also
   hold every action's cue list to the Motion tab (`StagePlayerTest`, `BarTest`), the scheduler (`CueScheduleTest`) and
@@ -126,6 +146,12 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   cannot parse can refuse a join, and the server never reads them. The code sets seven properties and no others
   (`Anchor`, `Visible`, `Text`, `Background`, `Style.TextColor`, `AssetPath`, `MaskTexturePath`): each was seen to
   work in the game.
+- The stage's maths is held the same way (`StageTest`: cover against cases worked by hand, 240 formations in which
+  nobody stands in or covers anybody, 2,280 stances; `StageDataTest`: `stage.json` ships the numbers those tests
+  hold, every unit of the rules has a box, the fights the rules can make stand clear). A number of the stage changes
+  in `stage.json` and in those two tests' constants together. `StageTable` (a test-side main: `java -cp
+  target/classes:target/test-classes:<gson jar> dev.fragment.rpg.world.StageTable [camera.fov=50 ...]`) prints how
+  the named fights stand, away from the game; `/rpg stage` prints the same in it.
 - Look before the game is opened: `src/test/.../world/HudScenes.java` writes moments of the fight as the commands a
   client would be sent (the class's comment has the `java` line), and `python3 tools/hud_proof.py <scene.json>
   <out.png> [backdrop] [--pics <folder outside the repo>]` lays them out from the markup and paints them. It proves our
@@ -143,6 +169,13 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   The game's files: `install/release/package/game/latest/` (`Assets.zip`, `Server`, `Client`). Mods, saves and logs:
   `UserData`.
 - Read vanilla assets in place with Python's `zipfile`. Never copy them into this repository.
+- A new creature needs its box in `clips.json` (`~/bounds.py` in the VM reads a `.blockymodel`'s rest pose) and, for
+  its head in the turn order, its square in `look.json` `kit.heads`.
+- The VM boots the server on its own Temurin 25 (`~/jdk/jdk-25.0.5.1+2`); the game itself runs on the launcher's
+  runtime, 27.0.1.1 since Dec 4. Fetching anything into the VM needs Angel's word first.
+- Computer use: a grant lasts 24 hours and a new one waits for Angel. The game resolves as `hytaleclient.exe`. A Game
+  Bar widget in front refuses every click until it is granted too (tech notes, "The game's update of 2026-12-04").
+  Staging a file under a name already used once sends the old bytes again: a new name every time, and check the hash.
 
 ## The other repositories
 `FragmentHytaleModding` (the lane engine and the forge) and `fragment-fishing` hold the code this plugin starts from

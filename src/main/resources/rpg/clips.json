@@ -1,27 +1,32 @@
 {
  "about": "Which clip plays a cue's role for each unit. A plain name is one of the model's animation sets (Idle, Hurt, Death, Alerted ...); 'Set:Clip' is a clip of an item-animation set, the way creatures attack (docs/tech-notes.md lists the names read from the game). A role a unit has no clip for plays nothing. Sounds are the creature's own, played with its hurt and down clips. An enemy that falls dies Hytale's own death (no clip of ours, no loot). An ally that falls plays its down clip, then lies in its 'lie' clip until it is revived; downMs is how long its down clip lasts (its Death animation's frames at 60 fps, read from the game's model files on Nov 29).",
 
+ "boxes": "A unit's box is [nose, tail, half width, height] in blocks at scale 1: how far its model reaches ahead of its feet, behind them, to each side and up, read from its .blockymodel's rest pose in the 0.7.7 game (64 units a block; tech notes, 'Seats by footprint'). A fight multiplies it by the scale the game gave the creature it spawned (a bear is 0.9 to 1.25). The seats, the camera and an attacker's stance are worked out from it (dev.fragment.rpg.stage.Stage).",
+
  "units": {
-  "Wolf":              {"role": "Wolf_Black", "clips": {"windup": "Alerted", "attack": "Wolf_Black_Default:Bite", "cast": "Howl", "hurt": "Hurt", "dazed": "Hurt", "down": "Death", "guard": "Alerted", "lie": "Sleep"}, "downMs": 667,
+  "Wolf":              {"role": "Wolf_Black", "box": [1.5, 1.69, 0.49, 1.76], "clips": {"windup": "Alerted", "attack": "Wolf_Black_Default:Bite", "cast": "Howl", "hurt": "Hurt", "dazed": "Hurt", "down": "Death", "guard": "Alerted", "lie": "Sleep"}, "downMs": 667,
                         "sounds": {"windup": "SFX_Wolf_Alerted", "hurt": "SFX_Wolf_Hurt", "down": "SFX_Wolf_Death"}},
-  "Bear":              {"role": "Bear_Grizzly", "clips": {"windup": "Alerted", "attack": "Bear_Grizzly_Default:SwipeLeft", "cast": "Bear_Grizzly_Default:Stomp", "hurt": "Hurt", "dazed": "Hurt", "down": "Death", "guard": "Alerted", "lie": "Sleep"}, "downMs": 2000,
+  "Bear":              {"role": "Bear_Grizzly", "box": [1.52, 1.08, 0.84, 2.17], "clips": {"windup": "Alerted", "attack": "Bear_Grizzly_Default:SwipeLeft", "cast": "Bear_Grizzly_Default:Stomp", "hurt": "Hurt", "dazed": "Hurt", "down": "Death", "guard": "Alerted", "lie": "Sleep"}, "downMs": 2000,
                         "sounds": {"windup": "SFX_Bear_Grizzly_Alerted", "attack": "SFX_Bear_Grizzly_Attack", "hurt": "SFX_Bear_Grizzly_Hurt", "down": "SFX_Bear_Grizzly_Death"}},
-  "Skeleton Archer":   {"role": "Skeleton_Archer", "clips": {"windup": "Alerted", "attack": "Alerted", "cast": "Alerted", "hurt": "Hurt", "dazed": "Hurt", "down": "Death", "guard": "Alerted"},
+  "Skeleton Archer":   {"role": "Skeleton_Archer", "box": [0.41, 0.16, 0.4, 1.87], "clips": {"windup": "Alerted", "attack": "Alerted", "cast": "Alerted", "hurt": "Hurt", "dazed": "Hurt", "down": "Death", "guard": "Alerted"},
                         "sounds": {"windup": "SFX_Skeleton_Alerted", "hurt": "SFX_Skeleton_Hurt", "down": "SFX_Skeleton_Death_1"}},
-  "Trork Warrior":     {"role": "Trork_Warrior", "clips": {"windup": "Alerted", "attack": "Trork_Battleaxe:SwingDown", "cast": "Alerted", "hurt": "Hurt", "hurt-burn": "HurtBurn", "dazed": "Hurt", "down": "Death", "guard": "Alerted"},
+  "Trork Warrior":     {"role": "Trork_Warrior", "box": [0.84, 0.21, 0.85, 2.31], "clips": {"windup": "Alerted", "attack": "Trork_Battleaxe:SwingDown", "cast": "Alerted", "hurt": "Hurt", "hurt-burn": "HurtBurn", "dazed": "Hurt", "down": "Death", "guard": "Alerted"},
                         "sounds": {"windup": "SFX_Trork_Alerted", "attack": "SFX_Trork_Exertion", "hurt": "SFX_Trork_Hurt_01", "down": "SFX_Trork_Death"}},
-  "Zombie":            {"role": "Zombie", "clips": {"windup": "Alerted", "attack": "Zombie_Default:Bite", "hurt": "Hurt", "down": "Death"}},
-  "Ghoul":             {"role": "Ghoul", "clips": {"windup": "Alerted", "attack": "Alerted", "hurt": "Hurt", "down": "Death"}},
-  "Trork Doctor Witch": {"role": "Trork_Doctor_Witch", "clips": {"windup": "Alerted", "attack": "Alerted", "cast": "Alerted", "hurt": "Hurt", "hurt-burn": "HurtBurn", "down": "Death"},
+  "Zombie":            {"role": "Zombie", "box": [0.45, 0.14, 0.42, 1.81], "clips": {"windup": "Alerted", "attack": "Zombie_Default:Bite", "hurt": "Hurt", "down": "Death"}},
+  "Ghoul":             {"role": "Ghoul", "box": [0.75, 0.39, 0.59, 2.49], "clips": {"windup": "Alerted", "attack": "Alerted", "hurt": "Hurt", "down": "Death"}},
+  "Trork Doctor Witch": {"role": "Trork_Doctor_Witch", "box": [0.84, 0.21, 0.85, 2.31], "clips": {"windup": "Alerted", "attack": "Alerted", "cast": "Alerted", "hurt": "Hurt", "hurt-burn": "HurtBurn", "down": "Death"},
                         "sounds": {"hurt": "SFX_Trork_Hurt_02", "down": "SFX_Trork_Death"}},
-  "Aberrant Brute":    {"role": "Zombie_Aberrant_Big", "clips": {"windup": "Alerted", "attack": "Alerted", "hurt": "Hurt", "down": "Death"}},
-  "Trork Chieftain":   {"role": "Trork_Chieftain", "clips": {"windup": "Alerted", "attack": "Trork_Battleaxe:SwingDown", "cast": "Alerted", "hurt": "Hurt", "hurt-burn": "HurtBurn", "down": "Death"},
+  "Aberrant Brute":    {"role": "Zombie_Aberrant_Big", "box": [0.98, 0.49, 1.05, 2.67], "clips": {"windup": "Alerted", "attack": "Alerted", "hurt": "Hurt", "down": "Death"}},
+  "Trork Chieftain":   {"role": "Trork_Chieftain", "box": [0.84, 0.21, 0.85, 2.31], "clips": {"windup": "Alerted", "attack": "Trork_Battleaxe:SwingDown", "cast": "Alerted", "hurt": "Hurt", "hurt-burn": "HurtBurn", "down": "Death"},
                         "sounds": {"windup": "SFX_Trork_Chieftain_Alerted", "hurt": "SFX_Trork_Chieftain_Hurt", "down": "SFX_Trork_Chieftain_Death"}},
-  "Owl":               {"role": "Owl_Brown", "clips": {"hurt": "Hurt", "down": "Death", "lie": "Sleep"}, "downMs": 500}
+  "Owl":               {"role": "Owl_Brown", "box": [0.27, 0.28, 0.48, 0.92], "clips": {"hurt": "Hurt", "down": "Death", "lie": "Sleep"}, "downMs": 500}
  },
 
  "player": {"clips": {"windup": "Default:SwingLeft", "attack": "Default:SwingRight", "cast": "Staff:CastSummonCharging", "release": "Staff:CastSummon",
-                      "guard": "Default:Guard", "hurt": "Shield:GuardHurt", "dazed": "Shield:GuardHurt", "drink": "Default:Guard"}},
+                      "guard": "Default:Guard", "hurt": "Shield:GuardHurt", "dazed": "Shield:GuardHurt", "drink": "Default:Guard",
+                      "down": "Death", "lie": "Sleep"},
+            "downMs": 500, "box": [0.23, 0.20, 0.39, 1.89],
+            "about": "down and lie are the player model's own sets (Server/Models/Human/Player.json, read Nov 30): Death is one of two clips of 40 and 30 frames at 60 fps, Sleep loops. The hero falls and lies as an ally does, until it is revived or the fight ends."},
 
  "check1": ["Bear_Grizzly", "Wolf_Black", "Trork_Brawler", "Trork_Chieftain", "Trork_Doctor_Witch", "Trork_Guard", "Trork_Hunter", "Trork_Mauler",
             "Trork_Warrior", "Ghoul", "Skeleton_Archer", "Skeleton_Fighter", "Zombie", "Zombie_Aberrant", "Zombie_Aberrant_Big", "Zombie_Aberrant_Small"]

@@ -672,13 +672,208 @@ client's none about the interface.
 a card's lines (not in the kit). A head square for every creature beyond the four. 25 moves with no picture of their
 own. Whether a 1080 px client draws the 1x or the @2x files.
 
+### The six faults: P3.0 as built and played (2026-11-30, 0.1.5)
+
+Built by Fable at Angel's "Go ahead". One fight was played on it in RPGTEST (seed 984934160, lost in 5 rounds, 95 s;
+clip `Videos\Captures\Hytale 2026-11-30 20-49-40.mp4`, 220 s, the fight from 1:40; frames in
+`UserData/FragmentDev/p3study/p30`). No rule and no timing changed.
+
+| Fault | Its cause | What 0.1.5 does | In the game |
+|---|---|---|---|
+| 1 A seat over a hole | `Arena.ground` put each seat on whatever ground lay under it within a slack of 1.6 | `Arena.floor(seat)`: the block under a seat must be solid and the two above it free, at the height of the player's feet; `Battle.seated()` refuses the fight and names the unit | It refused Angel's own spot: "the seat of the Skeleton Archer has no block under it". His flat space has a one-block pit about 8 blocks ahead of where he stood; two steps back the fight started |
+| 1 No arrow | `look.json` had no travel effect for the plain element | A bolt at one target flies one of the game's own projectile models, by element (`look.json` `flight`; `EffectCue.fly`) | The Shot flies `Arrow_Crude` from the archer to its target in the travel's 500 ms. At the old lens it is a thin streak |
+| 2 The hero stands at 0 health | `clips.json` gave the player no `down` clip, and `ClipCue` passed the player by | The player model's own `Death`, then `Sleep` held (`ClipCue.lieDown`), let go when the fight ends (`ClipCue.release`) | It fell and lay for two rounds, **then stood up when a number key was pressed**: the client drops an Action-slot clip when the hand changes hotbar slot. 0.1.6 plays the pose again on a change of slot (`Battle.keepDown`); not yet seen |
+| 4 The Trork's "Bite" | The model's own data: its moves are Bite and Heavy Swing | `look.json` `names` (unit, the rules' name, the shown name); the ribbon, an enemy's shown move, the cells and the card use `Look.shown`; the rules keep their names | "CHOP" on the ribbon; the wolf's stays "BITE" |
+| 5 A turn named under Victory | The result cue left the acting unit set | The result cue clears who acts and who is aimed at and redraws the rail and the plates first | "DEFEAT" over a rail with no tag and no large pennant |
+| 6 The start line, the key hints | A chat line at the start; `HudComponent.InputBindings` left on (hidden since 0.1.3) | No line at the start: the seed goes to the log, a refusal still goes to the chat | Nothing in the chat; no hints during the fight |
+| 7 Frost Bolt reads green | See below | `Ice_Bolt` as the flying model; `Ability_ChargedShot_Projectile` to gather, `Ability_Ice_Impact` to land | It flies now, and still reads lime |
+
+**Why ice read green.** Not the systems' colours: the `Arrow` trail that `Ice_Bolt` and `Arrow_Crude` carry is white at
+a quarter strength with `RenderMode` `BlendAdd` (`Server/Entity/Trails/Weapons/Arrow/Arrow.json`), and `IceBall`'s two
+spawners are white smoke and snowflakes, also added. White added over Angel's bright green lawn comes out lime. What
+keeps its own colour on any floor is a spawner or a trail that is not additive (`Erosion` or `BlendLinear`). So 0.1.6
+flies `Ability_ChargedShot_Bolt` for ice: the game's own charged ice shot (parent `Ice_Ball`, the `Icicle` model; a
+snowflake trail and a blue-white core, both `Erosion`; two `Ability_ChargedShot_Ribbon` trails from pale cyan #a6f5ff
+to dusk violet #483d6a). Not yet seen. `Effect_Snow_Impact` (a flash, ice spikes, snowflakes and fragments, all
+`Erosion`) is the candidate if `Ability_Ice_Impact` (its fragments and mist are additive) still reads teal.
+
+**Names read with `javap` in the 0.7.7 jar for this step.** `server.core.universe.world.ParticleUtil.spawnParticleEffect(String,
+Vector3dc, float yaw, float pitch, float roll, float scale, float maxDuration, ComponentAccessor)`;
+`math.vector.Rotation3f(float pitch, float yaw, float roll)`; `server.core.modules.physics.util.PhysicsMath.headingFromDirection(double,
+double)` and `pitchFromDirection(double, double, double)` (what the game's own `StandardPhysicsProvider` turns a
+projectile by); `asset.type.model.config.ModelAsset.getAssetMap().getAsset(id)`, `Model.createUnitScaleModel(ModelAsset)`;
+`DespawnComponent.despawnInSeconds(TimeResource, float)`. A flying bolt is a bare display entity, as the fishing
+plugin's float label is: a `Holder` with `TransformComponent`, `NetworkId(store.getExternalData().takeNextNetworkId())`,
+`ModelComponent`, `UUIDComponent`, `Intangible`, the non-serialized marker and a despawn timer, added with
+`store.addEntity(holder, AddReason.SPAWN)` and moved by `TransformComponent.setPosition` every tick. The client shows
+the model asset's own trail on such an entity (the lime streak behind the ice bolt was `Ice_Bolt`'s); whether it shows
+its particles too could not be told apart in the frames.
+
+**Read in the game's files for it (0.7.7 Assets.zip, in place).** `Server/Models/Human/Player.json` has 92 animation
+sets; `Death` is two clips of 40 and 30 frames at 60 fps that hold their last key, `Sleep` and `Sleep2` are 90 frames
+and loop. Projectile model assets (the id is the file's name) under `Server/Models/Projectiles`: `Arrow_Crude`,
+`Arrow_Iron`, `Ice_Bolt`, `Ice_Ball`, `Fireball`, `Ability_Fireball`, `Ability_ChargedShot_Bolt`,
+`Invisible_Projectile` (an empty model, for a trail of our own), `Skeleton_Mage_Corruption_Orb`. 791 particle systems
+and 2,439 spawners.
+
+**New commands.** `/rpg check 9 <name> [number]`: a particle system played at a held wolf (number: its scale), or a
+projectile model flown to it from where you stand (number: the flight in ms), ten times, two seconds apart; since
+0.1.6 seen from the side at the fight's lens. `/rpg check 6 fall` (0.1.6): the hero's fall and lying pose on your own
+character, seen from in front. `/rpg look <key> <name>` (0.1.6): any name of `look.json` (`flight.ice`,
+`effects.land.ice`) changed until the server stops, to try a stand-in in a fight without a build.
+
+### Checks 10 and 14: the lens and the light (2026-11-30, 0.1.5)
+
+**Check 10: `ServerCameraSettings.baseFov` is the picture's vertical angle in degrees, and the client takes it at
+once.** Two markers 4 blocks apart, 10 blocks from a level camera: they must stand `0.2 / tan(fov / 2)` of the
+picture's height apart if the number is the vertical angle (or of its width if the horizontal). Measured in Angel's
+window (1389 by 810 in the screenshot):
+
+| Lens sent | Apart, px | Share of the height | Expected if vertical |
+|---|---|---|---|
+| none | 146 | 18.0% | (the client's own) |
+| 96 | 146 | 18.0% | 18.0% |
+| 58 | 293 | 36.2% | 36.1% |
+| 44 | 400 | 49.4% | 49.5% |
+
+No lens (a null `baseFov`) shows the client's own setting, which is 96 on Angel's PC (Settings, General, Field of
+View). When the server camera is reset the client's own comes back.
+
+**Check 14: a player's own hour works; what it does to shadows is not settled.** `/rpg check 14 <hour>` sends
+`protocol.packets.world.UpdateEditorTimeOverride(new InstantData(seconds, nanos), true)` with the instant
+`WorldTimeResource.dayProgressToInstant(hour / WorldTimeResource.HOURS_PER_DAY)` (the world's `WorldTimeResource` from
+`store.getResource(WorldTimeResource.getResourceType())`), as `builtin.triggervolumes.effect.builtin.TimeEffect` does
+in its player-only mode; `off` sends `ClearEditorTimeOverride`. A normal player's client honours it: at 0 the world
+went dark with stars while the server's clock ran on. Seen: 5.75 a pink dawn; 6.5, 7.5, 17.5 and 18 plain day; 18.5
+dusk; 19.5 night with the moon up. The world's day is long: there is no low golden sun at 17.5.
+
+Shadows: Angel's video settings are Shadow Quality High, Shading Medium, Bloom High, Sun Shafts on, and units do cast
+real shadows (the bear's lies a body's length to its left in the Defeat frame at 12 h). In check 10's pictures they
+look like a short blot at the feet at every hour, but that camera stands at eye height 11 blocks away and sees the
+floor at 8 degrees, which squashes any shadow. So the hour has to be judged from the fight's own camera: `/rpg stage`,
+then `/rpg stage set light.hour <hour>` (0.1.6). `stage.json` `light.hour` is 0 (the world's own) until Angel picks.
+A fight that lights itself gives the player back the hour they had asked for with check 14, or the world's (`Light`).
+
+Weather is the same kind of lever (`UpdateEditorWeatherOverride(int weatherIndex)`, unused). It rained during the
+session and rain hides effects; `/weather set Zone1_Sunny` cleared it for the pictures (106 weather ids under
+`Server/Weathers`; `/weather reset` gives the world's own back and **was not run**: RPGTEST's weather is still set).
+
+### The stage and the lens: P3.1 as built (2026-11-30 and 12-04, 0.1.6 and 0.1.7; NOT yet seen in the game)
+
+Built by Fable. 0.1.7 is installed; nobody has opened a world on it. Everything below is held by tests and by the two
+boots, and none of it by eyes: the first `/rpg stage` in the game is the real check.
+
+**The maths has no Hytale in it** (`dev.fragment.rpg.stage.Stage`; `StageTest`, `StageDataTest`). Lane coordinates in
+blocks: f along the lane from the party to the enemies with the lane's middle at 0, r toward the camera's side (the
+party's right hand), u up. That frame is left-handed, so every point becomes (f, -r, u) for the camera maths; without
+it the picture is mirrored (the first prototype had the party on the right).
+
+- **A unit's box** is `clips.json` `box`: [nose, tail, half width, height] at scale 1, read from its `.blockymodel`'s
+  rest pose (`~/bounds.py` in the PC's VM: 64 units a block for characters, a child hangs from its parent's shape
+  centre and turns with it; a model's forward is +Z). A fight multiplies it by the scale the game gave the creature it
+  spawned (`ModelComponent.getModel().getScale()`, 0.7.7), so units are spawned first, where the player stands, and
+  put in their seats the same tick.
+
+  | Unit | Role | Nose | Tail | Half width | Height | Scale (role's model asset) |
+  |---|---|---|---|---|---|---|
+  | (the player) | | 0.23 | 0.20 | 0.39 | 1.89 | 1 |
+  | Wolf | Wolf_Black | 1.50 | 1.69 | 0.49 | 1.76 | 0.8 to 0.9 |
+  | Bear | Bear_Grizzly | 1.52 | 1.08 | 0.84 | 2.17 | 0.9 to 1.25 |
+  | Skeleton Archer | Skeleton_Archer | 0.41 | 0.16 | 0.40 | 1.87 | none given |
+  | Trork Warrior, Doctor Witch, Chieftain | Trork_* | 0.84 | 0.21 | 0.85 | 2.31 | 1.1, 1.1, 1.15 |
+  | Zombie | Zombie | 0.45 | 0.14 | 0.42 | 1.81 | 1 |
+  | Ghoul | Ghoul | 0.75 | 0.39 | 0.59 | 2.49 | none given |
+  | Aberrant Brute | Zombie_Aberrant_Big | 0.98 | 0.49 | 1.05 | 2.67 | 1.1 |
+  | Owl | Owl_Brown | 0.27 | 0.28 | 0.48 | 0.92 | none given |
+
+  The boxes are the whole rest pose: a wolf's is 2.7 blocks long at its scale with its tail, and 1.5 high with it
+  raised. They err large on purpose.
+- **The formation is an echelon** (`Stage.formation`): each side's front unit stands deepest (r -0.9) with its nose
+  3.0 from the middle, so the fronts are 6 blocks apart (3.9 before); each next unit stands a step (0.7) nearer the
+  camera and as far out as it must for the eye to see it clear of everyone before it, 0.3 apart, from the nearest and
+  from the farthest the eye may stand. The party stands by threat, highest in front (`classes.json`); the enemies in
+  the encounter's order.
+- **Why an echelon and not the prompt's alternating depths.** The eye stands near the lane's middle and looks out at
+  the two sides at a slant. From there a unit that stands further out and deeper is hidden behind the one before it
+  (the first try, by the prompt's depths +0.9, -1.4, +2.1, -2.5, hid the mage wholly behind the bear), and a unit that
+  stands further out and nearer never is. So depth runs one way only: nearer the camera the further out.
+- **The shot** (`Stage.fit`, `Lineup`): lens 44, the mock's own (not 58: at the same size on screen a narrower lens
+  from further away keeps the two sides nearer one size and slants the ends of the line less). It looks at the
+  formation's middle on the lane's floor line (r 0.3, u 0.35) from an eye that stays near the lane's middle (f -1.2,
+  r 12.3 and u 3.15 from what it looks at, the mock's line), and backs off along that line, up to 2.2 times, until
+  every unit is inside the picture less 4% at each side. The picture is taken as 1.7 to 1: the client does not tell
+  the server its window's shape, and what fits 1.7 fits 16 to 9 (Angel's window is 1.72). The eye turns to a lopsided
+  formation, it does not slide along the lane: it must never stand further out than a unit, or the rule above turns
+  round.
+- **An attacker's stance** (`Stage.stance`, `MoveCue`): beside its target, never in front of it. Further in along the
+  lane, at least 0.3 from the target's nose, and no nearer the camera: of the ways that leave the eye a gap between
+  the two it takes the shortest (a wide attacker stands up to 2 blocks deeper instead of nose to nose; over 2,280
+  stances the reach is 0.55 blocks on average and 1.63 at most). Whoever of the target's side stands there makes way:
+  everyone further in than the target steps back by the same amount (`Stage.makeWay`) and comes home when the
+  attacker does. The attacker turns to face its target when it arrives. P2's rule (stop 1.3 short on the line between
+  them) put the attacker in front of whoever it hit.
+- **A jolt** is an angle, set in the Motion tab at the client's 96: at 44 it is scaled by tan 22 / tan 48 = 0.36 to
+  stay the same share of the picture (`Look.angleScale`). A push is a share of the way to the unit, so it needs none.
+- **The enemies' docked plates** moved from under the rail to the top right corner (`Foes.ui`, top 8): where they
+  were they lay over the head of whoever stands at the enemies' far end.
+
+**How the named fights stand** (`StageTable`, creatures at the middle of their scale; height in a 1920 by 1080 picture).
+Every unit is 100% shown in every one; before P3.1 the hero stood 160 px tall, the archer 105, the trork 125.
+
+| Fight | Eye back | The party, front first (px tall) | The enemies (px tall) |
+|---|---|---|---|
+| test (`/rpg fight`) | 1.06 | Bear 224, Mage 193 | Wolf 129, Skeleton Archer 166, Trork Warrior 234 |
+| coop | 1.04 | Tank 183, Warrior 194, Mage 206, Healer 220 | Zombie 160, Ghoul 229, Trork Warrior 238, Skeleton Archer 178 |
+| mini | 1.20 | Bear 189, Wolf 123, Mage 163, Owl 81 | Aberrant Brute 244, Zombie 155, Skeleton Archer 167 |
+| boss | 1.32 | Bear 174, Wolf 114, Mage 151, Owl 76 | Trork Chieftain 197, Trork Warrior 195, Ghoul 198 |
+| solo | 1.52 | Bear 154, Wolf 102, Mage 136, Owl 68 | Wolf 94, Ghoul 161, Trork Warrior 168, Skeleton Archer 126 |
+| wolves | 1.98 | Bear 119, Wolf 79, Wolf 82, Mage 109 | four Wolves, 73 to 75 |
+
+**What that table says, plainly.** People against people fill the picture as the mock did. A line with long beasts in
+it does not: a wolf and a bear are 2.7 and 2.8 blocks long, they face the enemy, and nobody may stand behind them, so
+a mage with a bear, a wolf and an owl against four is seen from half again as far and the mage is 136 px tall, less
+than before P3.1. The way out, if Angel wants it, is the one the prompt names: raise the eye to about 27 degrees and
+stand each side in two ranks 3 blocks apart, which halves the line's length and costs the sky. Not built; his call.
+
+**Data and commands.** `stage.json`: `seats` (front, gap, deep, step, clear), `camera` (fov, tabFov, overview: at,
+from, left, right, back), `light.hour`, `standIn`, and `checks` (P2's fixed seats and shot, which checks 1 to 9
+keep). `/rpg stage [test|solo|coop|boss|wolves|duel]` or `/rpg stage <party> <enemies>` (names joined by +, _ for a
+space; the first hero named is you, another hero is a `Skeleton_Fighter` stand-in) stands the units at their seats
+under the fight's camera without a fight and says where each stands, how much of it shows and how tall it is
+(`Stage.covered`, the maths the tests hold), and which seat a fight would refuse. `/rpg stage set <key> <number>`
+changes any number of `stage.json` until the server stops and stands the formation again; `/rpg stage save` prints
+the file to the log. A fight logs its formation and its eye in one line.
+
+**0.1.7** is 0.1.6 with one change: a fight, a check or the stage that throws while it starts takes away whatever it
+had spawned and says so, where before the exception left the units standing.
+
+**Not done of P3.1's prompt.** The picture from the game for both fights (waits on the game). A level floor laid by
+the fight (the guard refuses instead). The hour (above). A check that nothing stands between the eye and the units
+(a tree 13 blocks to the party's right would hide the fight; the flat space has none).
+
+### The game's update of 2026-12-04, and running Angel's game by hand
+
+- **The update**: the launcher went from 2026.11.23 to 2026.12.03-bbec887 and replaced the game's Java runtime with
+  `jre-27.0.1.1_4` (`install/release/package/jre/latest`; Temurin's 27.0.1.1+4 has the same name). The game is still
+  0.7.7 build 39 (`install/release/env.dat`, and the launcher's "starting game process" line): the server jar and
+  Assets.zip are the files of Nov 11. So the plugin was not rebuilt. Its classes are Java 25's and load on 27. The
+  boots in the VM still run on Temurin 25.0.5.1: fetching a Java 27 runtime into the VM was refused without Angel's
+  word, so **the plugin has not been booted on Java 27**; the first world he opens will show the plugin's start line
+  in the server log if it loads.
+- **Computer use**: a grant lasts 24 hours and a request for a new one waits for Angel (one waited 83 hours). The game
+  resolves by its process name, `hytaleclient.exe`. The Game Bar's widgets are windows of their own
+  (`Microsoft.GamingApp_8wekyb3d8bbwe!Microsoft.Xbox.WidgetsApp`, `Microsoft.Edge.GameAssist_8wekyb3d8bbwe!App`): when
+  one is in front, every click and key is refused until it is granted too or the game is opened again by name. After
+  Win+Alt+R the desktop shell had the focus: a click-only grant for File Explorer let a click on the game's window give
+  it back. "Quit to main menu" needs the pointer moved onto it before the click.
+
 ## Engine levers for P3 (read 2026-11-29 in the 0.7.7 jar)
 
 Read with `javap` (`-p` for fields); none is used yet, so each needs its first try in the game.
 
 | Lever | 0.7.7's name |
 |---|---|
-| The lens | `ServerCameraSettings.baseFov` (a `Float`) and `depthOfField` (`DepthOfFieldSettings`: `nearBlurry`, `nearSharp`, `farSharp`, `farBlurry`, `nearBlurMax`, `farBlurMax`) |
+| The lens | `ServerCameraSettings.baseFov` (a `Float`; tried Nov 30: the vertical angle in degrees, "Checks 10 and 14") and `depthOfField` (`DepthOfFieldSettings`: `nearBlurry`, `nearSharp`, `farSharp`, `farBlurry`, `nearBlurMax`, `farBlurMax`) |
 | Camera shake | the packet `protocol.packets.camera.CameraShakeEffect(int cameraShakeId, float intensity, AccumulationMode mode)`; shakes are assets (`UpdateCameraShake`); the classes `Damage.CameraEffect` and `asset.type.camera.CameraEffect` exist (not read yet) |
 | What an entity effect can do | `asset.type.entityeffect.config.ApplicationEffects` fields: `entityBottomTint`, `entityTopTint`, `entityAnimationId`, `particles` and `firstPersonParticles` (`ModelParticle[]`), `screenEffect` (a String), `soundEventIdLocal`, `soundEventIdWorld`, `modelVFXId`, `movementEffects`, `abilityEffects`, `horizontalSpeedMultiplier`, `knockbackMultiplier` |
 | A particle system on a model | `asset.type.model.config.ModelParticle` fields: `systemId`, `targetEntityPart`, `targetNodeName`, `color`, `scale`, `rotationOffset`, `detachedFromModel`, `clearParticlesOnRemove` (so one system can be tinted and sized for each use, and tied to a node) |
@@ -735,7 +930,7 @@ One check settles the unknowns before any move is built on them (a prompt's stub
 from the wolf's part names, and on a skeleton (c) the Skeleton Elite's DownstrikeCharging; then a particle system
 tied to the wolf's head part.
 
-## Light, shadow and time (read 2026-11-30 in the 0.7.7 jar; untried in the game)
+## Light, shadow and time (read 2026-11-30 in the 0.7.7 jar; the hour was tried the same night: "Checks 10 and 14")
 
 Angel, Nov 30, on the third pass: better, "maybe shadows". The three fights so far were played at noon (the world's
 time was set to it for the recordings): every shadow lies under its unit and the floor is evenly lit. The jar has:

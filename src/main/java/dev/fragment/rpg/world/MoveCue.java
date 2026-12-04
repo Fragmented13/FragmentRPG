@@ -2,12 +2,18 @@ package dev.fragment.rpg.world;
 
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import dev.fragment.rpg.stage.Cue;
+import dev.fragment.rpg.stage.Stage;
 import org.joml.Vector3d;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * MOVE cues: the fight moves its held NPCs itself, a little every tick, as the lane engine moves its zombies. A dash
- * crosses to a step before the target, home goes back to the seat, a knock-back and a sidestep go out and come back. The
- * player's own character is not moved (P2 leaves that to check 3).
+ * crosses to a stance beside the target (Stage.stance: further in along the lane and no nearer the camera, so the
+ * attacker never covers what it hits), and whoever of the target's side stands there steps back for it; home takes
+ * the attacker back to its seat and them to theirs; a knock-back and a sidestep go out and come back. The player's own
+ * character is not moved (P2 leaves that to check 3).
  */
 final class MoveCue {
     private MoveCue() { }
@@ -24,31 +30,48 @@ final class MoveCue {
         switch (c.what) {
             case "dash" -> {
                 BattleUnit t = b.of(c.other);
-                if (t == null) return;
-                Vector3d to = new Vector3d(t.pos);
-                Vector3d back = new Vector3d(from).sub(to);
-                back.y = 0;
-                double len = back.length();
-                if (len > 1e-6) to.add(back.mul(Math.min(len, b.look.num("dashStop", 1.3)) / len));
+                if (t == null || u.place == null || t.place == null) return;
+                double[] st = Stage.stance(u.place, t.place, b.eyeLane, b.look.clear());
+                Stage.Seat stand = u.place.at(st[0], st[1]);
+                Vector3d to = b.arena.at(st[0], st[1], 0);
+                List<BattleUnit> who = new ArrayList<>();
+                List<Stage.Seat> seats = new ArrayList<>();
+                for (BattleUnit o : b.all()) {
+                    if (o == u || !o.live() || o.down || o.unit.hp <= 0) continue;
+                    who.add(o);
+                    seats.add(o.place);
+                }
+                double[] way = Stage.makeWay(stand, t.place, seats, b.eyeLane);
+                for (int i = 0; i < who.size(); i++) {
+                    BattleUnit o = who.get(i);
+                    if (Double.isNaN(way[i]) || o.player) continue;
+                    o.madeWay = true;
+                    b.runners.add(new Slide(b, o, new Vector3d(o.pos), b.arena.at(o.place.f(), way[i], 0), now, ms, false, false, null));
+                }
                 Battle.turn(b.store(), u.ref, Battle.yawToward(from, to));
                 Battle.pose(b.store(), u.ref, true);
-                b.runners.add(new Slide(b, u, from, to, now, ms, false, false));
+                b.runners.add(new Slide(b, u, from, to, now, ms, false, false, new Vector3d(t.seat)));
             }
             case "home" -> {
                 if (from.distanceSquared(u.seat) > 0.04) Battle.turn(b.store(), u.ref, Battle.yawToward(from, u.seat));
                 Battle.pose(b.store(), u.ref, true);
-                b.runners.add(new Slide(b, u, from, new Vector3d(u.seat), now, ms, false, true));
+                b.runners.add(new Slide(b, u, from, new Vector3d(u.seat), now, ms, false, true, null));
+                for (BattleUnit o : b.all()) {
+                    if (!o.madeWay) continue;
+                    o.madeWay = false;
+                    if (o.live() && !o.player) b.runners.add(new Slide(b, o, new Vector3d(o.pos), new Vector3d(o.seat), now, ms, false, false, null));
+                }
             }
             case "knockback" -> {
                 double d = b.look.num("knockback", 0.55);
                 double s = u.unit.side == 0 ? -1 : 1;           // the party is knocked back toward its own side
                 Vector3d to = new Vector3d(u.seat).add(b.arena.fx * d * s, 0, b.arena.fz * d * s);
-                b.runners.add(new Slide(b, u, new Vector3d(u.seat), to, now, ms, true, false));
+                b.runners.add(new Slide(b, u, new Vector3d(u.seat), to, now, ms, true, false, null));
             }
             case "sidestep" -> {
                 double d = b.look.num("sidestep", 0.6);
                 Vector3d to = new Vector3d(u.seat).add(b.arena.rx * d, 0, b.arena.rz * d);
-                b.runners.add(new Slide(b, u, new Vector3d(u.seat), to, now, ms, true, false));
+                b.runners.add(new Slide(b, u, new Vector3d(u.seat), to, now, ms, true, false, null));
             }
             default -> Quiet.note("a move cue with no move: " + c.what);
         }
@@ -57,8 +80,9 @@ final class MoveCue {
     /**
      * Moves a unit from one point to another over a time, eased; out and back for a knock-back. A dash or a walk home
      * runs (Battle.pose) and stands again at the end; a knock-back or a sidestep keeps its legs still under its clip.
+     * When it arrives it turns to face then (its target, after a dash), if that is given.
      */
-    record Slide(Battle b, BattleUnit u, Vector3d from, Vector3d to, long start, int ms, boolean outAndBack, boolean home) implements Runner {
+    record Slide(Battle b, BattleUnit u, Vector3d from, Vector3d to, long start, int ms, boolean outAndBack, boolean home, Vector3d then) implements Runner {
         @Override
         public boolean run(long now) {
             if (!u.live()) return false;
@@ -70,6 +94,7 @@ final class MoveCue {
             if (tc != null) tc.setPosition(new Vector3d(u.pos));
             if (p >= 1 && !outAndBack) Battle.pose(b.store(), u.ref, false);
             if (p >= 1 && home) Battle.face(b.store(), u);
+            if (p >= 1 && then != null && then.distanceSquared(u.pos) > 0.01) Battle.turn(b.store(), u.ref, Battle.yawToward(u.pos, then));
             return p < 1;
         }
     }

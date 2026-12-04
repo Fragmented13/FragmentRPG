@@ -27,27 +27,42 @@ final class ClipCue {
         if (u == null || !u.live()) return;
         String sound = u.look.sounds().get(c.what.equals("hurt-burn") ? "hurt" : c.what);
         if (sound != null) SoundCue.sound(b, sound, 1f);
-        if (c.what.equals("down") && !u.player) {
+        if (c.what.equals("down")) {
             u.down = true;
-            if (u.unit.side != 0) {
+            if (!u.player && u.unit.side != 0) {
                 Battle.die(b, u, now);      // an enemy: Hytale's own death, without loot
                 return;
             }
-            lieDown(b, u, now);             // an ally: down until it is revived
+            // an ally or the hero: down until it is revived or the fight ends. The hero stood at 0 health for two
+            // whole fights (fault 2): clips.json gave the player no down clip, and this method passed the player by.
+            lieDown(b, u, now);
             return;
         }
         if (c.what.equals("up")) {
             u.down = false;
             u.removeAt = -1;
-            if (!u.player) {
-                AnimationUtils.stopAnimation(u.ref, AnimationSlot.Action, true, b.store());
-                Battle.pose(b.store(), u.ref, false);
-            }
+            AnimationUtils.stopAnimation(u.ref, AnimationSlot.Action, true, b.store());
+            if (!u.player) Battle.pose(b.store(), u.ref, false);
         }
         Look.Clip clip = u.look.clips().get(c.what);
         if (clip == null && c.what.equals("hurt-burn")) clip = u.look.clips().get("hurt");
+        if (u.down && !c.what.equals("up")) return;         // a unit that lies down plays nothing over its lying pose
         if (clip != null) play(b.store(), u.ref, clip);
-        if (c.what.equals("down")) u.down = true;
+    }
+
+    /** The hero stands up when the fight ends, whatever it was doing: whatever plays on its Action slot is stopped. */
+    static void release(Store<EntityStore> store, Ref<EntityStore> player) {
+        try {
+            AnimationUtils.stopAnimation(player, AnimationSlot.Action, true, store);
+        } catch (RuntimeException e) {
+            Quiet.once("letting the hero stand", e);
+        }
+    }
+
+    /** A unit that is down is put into its lying pose again (the hero's is lost when its hand changes slot: Battle.keepDown). */
+    static void lie(Battle b, BattleUnit u) {
+        Look.Clip lie = u.look.clips().get("lie");
+        if (lie != null && u.live()) play(b.store(), u.ref, lie);
     }
 
     /**

@@ -40,6 +40,11 @@ final class Deck {
         return key != null && kit.has("Skill_" + key) ? "Skill_" + key : "Skill_Strike";
     }
 
+    /** The name a unit's move is shown by (look.json names); the rules keep their own. */
+    String shown(Unit u, Skill s) {
+        return look.shown(u.name, s.name);
+    }
+
     static Skill skillAt(Unit u, int slot) {
         if (slot == SIGNATURE) return u.sig;
         if (slot < 0 || slot >= GUARD) return null;
@@ -53,14 +58,14 @@ final class Deck {
         if (i == SIGNATURE) {
             if (u.sig == null) return new BattleHud.Cell("Skill_Lock", false, null, null, "", false, -1);
             boolean ready = u.sigc >= 100;
-            return new BattleHud.Cell(skillPiece(u.sig.name), ready, Math.max(0, u.sigc) + "%", BattleHud.SIG, u.sig.name, !ready,
+            return new BattleHud.Cell(skillPiece(shown(u, u.sig)), ready, Math.max(0, u.sigc) + "%", BattleHud.SIG, shown(u, u.sig), !ready,
                     ready ? -1 : Math.max(0, u.sigc));
         }
         Skill s = skillAt(u, i);
         if (s != null) {
             boolean can = s.cost <= u.mana;
-            return new BattleHud.Cell(skillPiece(s.name), can, s.cost == 0 ? "FREE" : Integer.toString(s.cost), s.cost == 0 ? BattleHud.INK : BattleHud.BLUE,
-                    s.name, !can, -1);
+            return new BattleHud.Cell(skillPiece(shown(u, s)), can, s.cost == 0 ? "FREE" : Integer.toString(s.cost), s.cost == 0 ? BattleHud.INK : BattleHud.BLUE,
+                    shown(u, s), !can, -1);
         }
         // past the skills it has: the ones it will learn, in the order it learns them, each locked under its level
         // (never def.kit by the cell's number: a skill learned later can take an earlier one's place)
@@ -142,6 +147,6 @@ final class Deck {
         if (slot == SIGNATURE && u.sigc < 100) how = "Not charged yet (" + Math.max(0, u.sigc) + "%)";
         else if (s.cost > u.mana) how = "Not enough mana";
         String kind = (slot == SIGNATURE ? "Signature" : "Skill") + (element == null || element.equals("plain") ? "" : "  \u00b7  " + cap(element));
-        return new BattleHud.Card(skillPiece(s.name), s.name, kind, lines, how, note);
+        return new BattleHud.Card(skillPiece(shown(u, s)), shown(u, s), kind, lines, how, note);
     }
 }

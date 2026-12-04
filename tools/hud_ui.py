@@ -301,7 +301,9 @@ def foes():
                             sliced(f + "Tag", "TagFire", 24, 50, 72, 22,
                                    label(f + "TagText", at(full=PAD), 12, INK, "", "Center"), layout="Full", visible=False),
                             layout="Full", visible=False))
-    return group("RpgFoes", at(right=0, top=200, w=FOES_W, h=FOES_H), *plates, layout="Full")
+    # in the top right corner, beside the rail: under it (top 200, as built for P3.2) the column lay over the head of
+    # whoever stands at the enemies' far end, once P3.1's shot put the units across the middle of the picture
+    return group("RpgFoes", at(right=0, top=8, w=FOES_W, h=FOES_H), *plates, layout="Full")
 
 
 # ---------------------------------------------------------------------------------------- check 4 (kept from P2)

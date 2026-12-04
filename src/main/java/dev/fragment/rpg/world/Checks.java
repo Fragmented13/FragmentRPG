@@ -22,6 +22,9 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
 import it.unimi.dsi.fastutil.Pair;
 import org.joml.Vector2fc;
+import dev.fragment.rpg.stage.Stage;
+import dev.fragment.rpg.rules.RulesData;
+import dev.fragment.rpg.rules.UnitDef;
 import org.joml.Vector3d;
 
 import java.util.ArrayList;
@@ -54,6 +57,8 @@ final class Checks {
         Arena arena;
         CheckHud hud;
         Vector3d eye, at;
+        /** The run gave the player an hour of its own (the stage's light): the one they had before comes back with it. */
+        boolean lit;
 
         Run(int n, World world, PlayerRef player) {
             this.n = n;
@@ -97,7 +102,7 @@ final class Checks {
     }
 
     /** Starts check n for the player. Returns why it could not, or null. */
-    static String start(int n, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, String arg) {
+    static String start(int n, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, String arg, String more) {
         if (Battles.get(player.getUuid()) != null) return "Stop the fight first (/rpg stop).";
         if (RUNNING.containsKey(player.getUuid())) return "A check is running already (/rpg stop ends it).";
         TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
@@ -106,18 +111,15 @@ final class Checks {
         double yaw = Math.round(tc.getRotation().yaw() / (Math.PI / 4)) * (Math.PI / 4);
         Run r = new Run(n, world, player);
         r.arena = Arena.around(feet, yaw, RpgPlugin.get().look(), world);
-        String why = switch (n) {
-            case 1 -> one(r);
-            case 2 -> two(r);
-            case 3 -> three(r);
-            case 4 -> four(r, store, ref);
-            case 5 -> five(r);
-            case 6 -> six(r, ref, arg);
-            case 7 -> seven(r, store, ref);
-            case 8 -> eight(r, store, ref);
-            case 11 -> eleven(r, store, ref, arg);
-            default -> "The checks are 1 to 8 and 11.";
-        };
+        String why;
+        try {
+            why = begin(n, r, store, ref, arg, more);
+        } catch (RuntimeException e) {
+            // nothing a check or the stage spawned stays behind when it fails to start
+            log(n, "could not start: %s", e);
+            Quiet.once("starting check " + n, e);
+            why = "It could not start (" + e.getClass().getSimpleName() + "). The server log says more; nothing was left behind.";
+        }
         if (why != null) {
             clear(r);
             return why;
@@ -126,6 +128,25 @@ final class Checks {
         log(n, "started by %s at %.1f %.1f %.1f facing %.0f deg", player.getUsername(), feet.x, feet.y, feet.z,
                 Math.toDegrees(Math.atan2(Math.sin(yaw), Math.cos(yaw))));
         return null;
+    }
+
+    private static String begin(int n, Run r, Store<EntityStore> store, Ref<EntityStore> ref, String arg, String more) {
+        return switch (n) {
+            case 1 -> one(r);
+            case 2 -> two(r);
+            case 3 -> three(r);
+            case 4 -> four(r, store, ref);
+            case 5 -> five(r);
+            case 6 -> six(r, ref, arg);
+            case 7 -> seven(r, store, ref);
+            case 8 -> eight(r, store, ref);
+            case 9 -> nine(r, arg, more);
+            case 10 -> ten(r, store, ref, arg);
+            case 11 -> eleven(r, store, ref, arg);
+            case 14 -> fourteen(r, store, arg);
+            case STAGE -> stage(r, store, ref, arg, more);
+            default -> "The checks are 1 to 11 (but 12 and 13 are not built) and 14.";
+        };
     }
 
     static void stop(UUID player) {
@@ -187,6 +208,20 @@ final class Checks {
         r.spawned.clear();
         if (r.hud != null) r.hud.remove(store);
         if (r.eye != null) new BattleCamera(r.player).reset();
+        if (r.lit) {
+            r.lit = false;
+            try {
+                Light.restore(store, r.player);
+            } catch (RuntimeException e) {
+                Quiet.once("giving the light back", e);
+            }
+        }
+    }
+
+    /** Ends a player's check at once, on the world's thread the caller is on (the stage is stood again right after). */
+    static void stopNow(UUID player) {
+        Run r = RUNNING.remove(player);
+        if (r != null) clear(r);
     }
 
     /** A held NPC with a label over it. */
@@ -412,6 +447,32 @@ final class Checks {
                 if (!key.contains("/NPC/") && !key.startsWith("NPC/")) log(6, "%s: %s", key, names);
             }
         }
+        // seen from in front, at the fight's lens: the game's own view is first person, where your character does not show
+        TransformComponent tc = r.store().getComponent(ref, TransformComponent.getComponentType());
+        if (tc != null) {
+            Arena a = r.arena;
+            Vector3d feet = new Vector3d(tc.getPosition());
+            Vector3d eye = new Vector3d(feet).add(a.fx * 4.2 + a.rx * 2.2, 1.7, a.fz * 4.2 + a.rz * 2.2);
+            BattleCamera cam = new BattleCamera(r.player);
+            cam.lens((float) RpgPlugin.get().look().fov());
+            cam.shot(eye, new Vector3d(feet).add(0, 0.9, 0), 1f);
+            r.eye = eye;
+        }
+        if ("fall".equalsIgnoreCase(clip)) {
+            // the hero's fall as a fight plays it (ClipCue.lieDown): its down clip, then its lying pose, held; then it stands
+            Look.UnitLook me = RpgPlugin.get().look().player;
+            Look.Clip down = me.clips().get("down"), lie = me.clips().get("lie");
+            if (down == null || lie == null) return "clips.json gives the player no down or no lie clip.";
+            r.after(1000, () -> ask(r, "down: " + down + (ClipCue.play(r.store(), ref, down) ? "" : " (NOT sent)")));
+            r.after(1000L + Math.max(0, me.downMs() - 60), () -> ask(r, "lie: " + lie + (ClipCue.play(r.store(), ref, lie) ? "" : " (NOT sent)")));
+            r.after(4000, () -> ask(r, "press a number key now: does your character stay down? (a fight plays the pose again when the slot changes; this check does not)"));
+            r.after(9000, () -> {
+                ClipCue.release(r.store(), ref);
+                ask(r, "let go: your character stands up");
+            });
+            r.until = 10500;
+            return null;
+        }
         List<String[]> plays = new ArrayList<>();
         if (clip != null) {
             plays.add(new String[] {"your clip", clip});
@@ -530,6 +591,275 @@ final class Checks {
         };
         ask(r, "for 30 s: seven nameplates, the turn rail, a party plate and the skill bar change every tick; look for stutter");
         r.until = 30000;
+        return null;
+    }
+
+    // ---- 9. a named particle system at a held wolf, or one of the game's projectile models flown to it (P3.0)
+
+    /**
+     * /rpg check 9 <name> [number]. A name that is a model asset is flown from where you stand to the wolf, as a bolt
+     * flies in a fight (number: the flight in milliseconds, 400 if none); any other name is played as a particle system
+     * at the wolf's chest (number: its scale, 1 if none). Ten times, two seconds apart: what stands in for an effect is
+     * looked at here before look.json names it.
+     */
+    private static String nine(Run r, String name, String more) {
+        if (name == null || name.isBlank()) {
+            return "Name a particle system or a projectile model: /rpg check 9 Ability_Ice_Impact, or /rpg check 9 Ice_Bolt 400.";
+        }
+        if (r.arena.enemySeats.isEmpty() || r.arena.partySeats.isEmpty()) return "stage.json has no seats.";
+        Vector3d seat = r.arena.enemySeats.get(0);
+        if (spawn(r, "Wolf_Black", seat, r.arena.enemyYaw, "check 9") == null) return "Could not bring in the wolf.";
+        Vector3d chest = new Vector3d(seat).add(0, 0.9, 0);
+        Vector3d hand = new Vector3d(r.arena.partySeats.get(0)).add(0, 1.1, 0);
+        // seen from the side at the fight's lens, as a fight shows it (0.1.5 left the game's own first-person view,
+        // with the wolf at the picture's edge)
+        Arena a = r.arena;
+        Vector3d mid = new Vector3d(hand).add(chest).mul(0.5);
+        Vector3d eye = new Vector3d(mid).add(a.rx * 7.5 - a.fx * 0.8, 1.6, a.rz * 7.5 - a.fz * 0.8);
+        BattleCamera cam = new BattleCamera(r.player);
+        cam.lens((float) RpgPlugin.get().look().fov());
+        cam.shot(eye, mid, 1f);
+        r.eye = eye;
+        boolean model = com.hypixel.hytale.server.core.asset.type.model.config.ModelAsset.getAssetMap().getAsset(name) != null;
+        double number = RpgCommand.parse(more == null ? "" : more);
+        int ms = (int) (number > 0 ? number : 400);
+        float scale = (float) (number > 0 ? number : 1);
+        List<EffectCue.Flight> flying = new ArrayList<>();
+        for (int i = 0; i < 10; i++) {
+            int shot = i + 1;
+            r.after(1000L + 2000L * i, () -> {
+                long now = System.currentTimeMillis();
+                if (model) {
+                    Ref<EntityStore> bolt = EffectCue.carrier(r.store(), name, hand, chest, ms / 1000.0 + 1.5);
+                    if (bolt != null) flying.add(new EffectCue.Flight(r.store(), bolt, new Vector3d(hand), new Vector3d(chest), now, ms));
+                    log(9, "%d: the model %s flies %.1f blocks in %d ms%s", shot, name, hand.distance(chest), ms, bolt == null ? " (NOT made)" : "");
+                } else {
+                    try {
+                        com.hypixel.hytale.server.core.universe.world.ParticleUtil.spawnParticleEffect(name, chest, 0f, 0f, 0f, scale, 0f, r.store());
+                        log(9, "%d: the particle system %s at scale %.2f", shot, name, scale);
+                    } catch (RuntimeException e) {
+                        log(9, "%d: the particle system %s could not be played: %s", shot, name, e);
+                    }
+                }
+            });
+        }
+        r.everyTick = () -> {
+            long now = System.currentTimeMillis();
+            flying.removeIf(f -> !f.run(now));
+        };
+        ask(r, (model ? "the model " + name + " flies from you to the wolf in " + ms + " ms" : "the particle system " + name + " plays at the wolf, scale " + scale)
+                + ", ten times, two seconds apart");
+        r.until = 22000;
+        return null;
+    }
+
+    // ---- 10. what the camera's baseFov measures (P3.1, step 1)
+
+    /** The lenses check 10 tries in turn, 7 s each; 0 stands for none sent (the client's own). */
+    private static final float[] LENSES = {0, 96, 58, 44};
+
+    /**
+     * Two markers 4 blocks apart stand 10 blocks in front of a camera at the height of your eyes, looking level along
+     * the way you face. The camera is given no lens, then 96, 58 and 44 in turn. For each the log says how far apart
+     * the two markers should stand, as a share of the picture's height if the number is the vertical angle and of its
+     * width if the horizontal: a screenshot of each says which is true. /rpg check 10 <degrees> holds one lens instead.
+     */
+    private static String ten(Run r, Store<EntityStore> store, Ref<EntityStore> ref, String arg) {
+        TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
+        if (tc == null) return "Could not find where you stand.";
+        Vector3d feet = new Vector3d(tc.getPosition());
+        Arena a = r.arena;
+        // the camera stands a block in front of you, so that you are behind it and out of the picture
+        Vector3d eye = new Vector3d(feet).add(a.fx, 1.6, a.fz);
+        Vector3d at = new Vector3d(eye).add(a.fx * 10, 0, a.fz * 10);
+        for (int side = -1; side <= 1; side += 2) {
+            Vector3d p = new Vector3d(feet).add(a.fx * 11 + a.rx * 2 * side, 0, a.fz * 11 + a.rz * 2 * side);
+            if (spawn(r, "Skeleton_Archer", p, a.enemyYaw, side < 0 ? "left" : "right") == null) return "Could not bring in a marker.";
+        }
+        BattleCamera cam = new BattleCamera(r.player);
+        r.eye = eye;                                    // clear() gives the game's own camera back
+        float[] lenses = LENSES;
+        double one = RpgCommand.parse(arg == null ? "" : arg);
+        if (one > 0) lenses = new float[]{(float) one};
+        for (int i = 0; i < lenses.length; i++) {
+            float lens = lenses[i];
+            r.after(500L + 7000L * i, () -> {
+                cam.lens(lens > 0 ? lens : null);
+                cam.shot(eye, at, 1f);
+                if (lens <= 0) {
+                    ask(r, "no lens sent (your own field of view): the two markers stand 4 blocks apart, 10 blocks away");
+                    return;
+                }
+                // at distance 1 the markers are 0.4 apart, and the picture is 2 tan(angle / 2) across along the angle's own
+                // side: so one number serves both readings, as a share of the picture's height or of its width
+                double share = 100 * 0.4 / (2 * Math.tan(Math.toRadians(lens / 2.0)));
+                ask(r, String.format("lens %.0f: the markers stand %.1f%% of the picture's HEIGHT apart if the number is the vertical angle, "
+                        + "%.1f%% of its WIDTH if the horizontal", lens, share, share));
+            });
+        }
+        r.until = 500L + 7000L * lenses.length;
+        return null;
+    }
+
+    // ---- 14. an hour of the day for you alone, held still (P3.1, step 6)
+
+    /**
+     * /rpg check 14 <hour> shows you alone that hour of the day, held still, as the game's own trigger volumes do it
+     * (builtin.triggervolumes.effect.builtin.TimeEffect in its player-only mode, 0.7.7: an UpdateEditorTimeOverride of
+     * WorldTimeResource.dayProgressToInstant(hour / HOURS_PER_DAY), paused). The world's clock is not touched.
+     * /rpg check 14 off gives you the world's own time back (ClearEditorTimeOverride). It stays until then, so a fight
+     * can be started under it to look at the hour's light.
+     */
+    private static String fourteen(Run r, Store<EntityStore> store, String arg) {
+        if (arg == null) return "Say an hour (0 to 24), or off: /rpg check 14 17.5";
+        boolean off = arg.equalsIgnoreCase("off");
+        double hour = RpgCommand.parse(arg);
+        if (!off && (hour < 0 || hour > 24)) return "An hour is 0 to 24, or off.";
+        try {
+            if (off) {
+                Light.forget(r.player);
+                ask(r, "the world's own time of day is back");
+            } else {
+                Light.ask(store, r.player, hour);
+                ask(r, String.format("you alone see %.1f h, held still; /rpg check 14 off gives the world's time back", hour));
+            }
+        } catch (RuntimeException e) {
+            return "The hour could not be set: " + e;
+        }
+        r.until = 500;
+        return null;
+    }
+
+    // ---- /rpg stage: a formation stood without a fight (P3.1, step 3)
+
+    /** The stage is run as a check of its own number, so it is ended, ticked and cleared as the checks are. */
+    static final int STAGE = 15;
+    /** The formation each player last asked to see, to stand it again when a number of the stage changes. */
+    private static final Map<UUID, String[]> LAST_STAGE = new ConcurrentHashMap<>();
+    private static final Map<String, String[]> STAGES = Map.of(
+            "test", new String[]{"Mage+Bear", "Wolf+Skeleton_Archer+Trork_Warrior"},
+            "solo", new String[]{"Mage+Bear+Wolf+Owl", "Wolf+Ghoul+Trork_Warrior+Skeleton_Archer"},
+            "coop", new String[]{"Tank+Warrior+Mage+Healer", "Zombie+Ghoul+Trork_Warrior+Skeleton_Archer"},
+            "boss", new String[]{"Mage+Bear+Wolf+Owl", "Trork_Chieftain+Trork_Warrior+Ghoul"},
+            "wolves", new String[]{"Mage+Bear+Wolf+Wolf", "Wolf+Wolf+Wolf+Wolf"},
+            "duel", new String[]{"Mage", "Wolf"});
+
+    static String[] lastStage(UUID player) {
+        return LAST_STAGE.get(player);
+    }
+
+    static String stages() {
+        return String.join(", ", new java.util.TreeSet<>(STAGES.keySet()));
+    }
+
+    /**
+     * Stands a fight's units at their seats under the fight's camera, without a fight: the party (the first hero named
+     * is you; another hero is shown by a stand-in), then the enemies, names joined by + with _ for a space, or one of
+     * the named formations. It says for each unit where it stands, how much of it shows and how tall it is in a
+     * 1920 by 1080 picture (Stage.covered: the same maths the tests hold). It stays until /rpg stop.
+     */
+    private static String stage(Run r, Store<EntityStore> store, Ref<EntityStore> ref, String partySpec, String enemySpec) {
+        Look look = RpgPlugin.get().look();
+        if (partySpec == null) partySpec = "test";
+        String[] preset = STAGES.get(partySpec.toLowerCase());
+        if (preset != null) {
+            partySpec = preset[0];
+            enemySpec = preset[1];
+        }
+        if (enemySpec == null) return "Name the party and the enemies (Mage+Bear Wolf+Skeleton_Archer), or one of: " + stages() + ".";
+        RulesData data = RulesData.defaults();
+        TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
+        if (tc == null) return "Could not find where you stand.";
+        Vector3d feet = new Vector3d(tc.getPosition());
+        double yaw = r.arena.partyYaw;
+        List<String> names = new ArrayList<>();
+        List<Ref<EntityStore>> refs = new ArrayList<>();
+        List<Stage.Size> mine = new ArrayList<>(), theirs = new ArrayList<>();
+        List<Double> threat = new ArrayList<>();
+        int hero = -1;
+        Vector3d wait = new Vector3d(feet).add(r.arena.fx * 3, 0, r.arena.fz * 3);       // where a creature is spawned, to learn its size
+        for (String raw : partySpec.split("[+,]")) {
+            String name = raw.replace('_', ' ').trim();
+            if (name.isEmpty()) continue;
+            if (mine.size() == 4) return "A party is four at most.";
+            UnitDef def;
+            boolean isHero = true;
+            try {
+                def = data.hero(name);
+            } catch (IllegalArgumentException e) {
+                isHero = false;
+                try {
+                    def = data.ally(name);
+                } catch (IllegalArgumentException e2) {
+                    return "The rules have no class and no ally named " + name + ".";
+                }
+            }
+            Ref<EntityStore> npc = null;
+            Stage.Size box = Look.PERSON;
+            if (isHero && hero < 0) {
+                hero = mine.size();
+            } else {
+                Look.UnitLook l = isHero ? null : look.unit(name);
+                if (!isHero && l == null) return "clips.json has no look for " + name + ".";
+                npc = spawn(r, isHero ? look.standIn() : l.role(), wait, (float) yaw, name);
+                if (npc == null) return "Could not bring in " + name + ".";
+                box = (isHero ? Look.PERSON : l.box()).scaled(Lineup.scale(store, npc));
+            }
+            names.add(name);
+            refs.add(npc);
+            mine.add(box);
+            threat.add(def.threat);
+        }
+        if (hero < 0) return "The party needs a hero for you to stand as (Mage, Warrior, Healer or Tank).";
+        for (String raw : enemySpec.split("[+,]")) {
+            String name = raw.replace('_', ' ').trim();
+            if (name.isEmpty()) continue;
+            if (theirs.size() == 5) return "Five enemies at most.";
+            Look.UnitLook l = look.unit(name);
+            if (l == null) return "clips.json has no look for " + name + ".";
+            Ref<EntityStore> npc = spawn(r, l.role(), wait, (float) (yaw + Math.PI), name);
+            if (npc == null) return "Could not bring in " + name + ".";
+            names.add(name);
+            refs.add(npc);
+            theirs.add(l.box().scaled(Lineup.scale(store, npc)));
+        }
+        if (theirs.isEmpty()) return "Name at least one enemy.";
+        Lineup l = Lineup.lay(look, r.world, feet, yaw, mine, threat, hero, theirs);
+        List<Stage.Seat> seats = l.all();
+        List<Stage.Seen> seen = Stage.covered(seats, l.shot, look.fov(), 1920, 1080, 4);
+        StringBuilder floor = new StringBuilder();
+        ask(r, String.format("the stage: lens %.0f, eye %.1f along, %.1f out, %.1f up, %.2f times its nearest", look.fov(), l.shot.eye()[0], l.shot.eye()[1], l.shot.eye()[2], l.shot.back()));
+        for (int i = 0; i < seats.size(); i++) {
+            Stage.Seat s = seats.get(i);
+            Vector3d at = l.arena.at(s.f(), s.r(), 0);
+            if (refs.get(i) != null) {
+                TransformComponent t = store.getComponent(refs.get(i), TransformComponent.getComponentType());
+                if (t != null) t.setPosition(at);
+            }
+            String why = l.arena.floor(at);
+            if (why != null) floor.append(' ').append(names.get(i)).append("'s seat ").append(why).append(';');
+            Stage.Seen v = seen.get(i);
+            log(STAGE, "%-18s f %6.2f r %5.2f  %3.0f%% shown  %3.0f px tall  x %4.0f..%4.0f  y %4.0f..%4.0f", names.get(i), s.f(), s.r(), 100 * v.shown(), v.tallPx(), v.x0(), v.x1(), v.y0(), v.y1());
+        }
+        StringBuilder line = new StringBuilder();
+        for (int i = 0; i < seats.size(); i++) line.append(String.format("%s%s %.0f%% %.0f px", i == 0 ? "" : ", ", names.get(i), 100 * seen.get(i).shown(), seen.get(i).tallPx()));
+        ask(r, "shown and height at 1080p: " + line);
+        if (floor.length() > 0) ask(r, "a fight would not start here:" + floor);
+        BattleCamera cam = new BattleCamera(r.player);
+        cam.lens((float) look.fov());
+        cam.shot(l.eye, l.at, 1f);
+        r.eye = l.eye;
+        if (look.lightHour() > 0) {
+            try {
+                Light.hold(store, r.player, look.lightHour());
+                r.lit = true;
+                ask(r, String.format("lit by %.1f h (stage.json light.hour)", look.lightHour()));
+            } catch (RuntimeException e) {
+                Quiet.once("lighting the stage", e);
+            }
+        }
+        LAST_STAGE.put(r.player.getUuid(), new String[]{partySpec, enemySpec});
+        r.until = 20 * 60_000L;
         return null;
     }
 
@@ -722,7 +1052,9 @@ final class Checks {
         return "1 a held creature stands, then Alerted, Attack, Hurt and Death; 2 three ways to kill a held creature; "
                 + "3 the same run at three speeds; 4 plates two ways and where clicks land; 5 tints of 4, 8 and 16 ticks and the "
                 + "damage numbers' colours; 6 the hero's clips played on you; 7 the hotbar slot as the server sees it; "
-                + "8 seven plates and the panels every tick for 30 s; 11 what the interface is built from: a 9-slice frame, a whole "
+                + "8 seven plates and the panels every tick for 30 s; 9 <name> [number]: a particle system played at a wolf (number: "
+                + "scale) or a projectile model flown to it (number: milliseconds); 10 [degrees]: what the camera's lens number measures, on "
+                + "two markers; 14 <hour|off>: an hour of the day for you alone; 11 what the interface is built from: a 9-slice frame, a whole "
                 + "panel, a swapped texture, 1x or 2x, baked words, the game's own picture of a creature (11 <role> for another's; "
                 + "11 head: its head alone, cut by a mask)";
     }

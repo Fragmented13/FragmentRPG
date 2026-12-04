@@ -26,7 +26,7 @@ final class PlateCue {
             case "intent" -> {                      // "Bite > Mage": the move, and whom it is aimed at if it has one target
                 String t = c.text == null ? "" : c.text;
                 int cut = t.indexOf(" > ");
-                u.intent = cut < 0 ? t : t.substring(0, cut);
+                u.intent = cut < 0 ? t : t.substring(0, cut);          // the rules' name; what is shown is look.shown's
                 u.intentAt = cut < 0 ? null : t.substring(cut + 3);
                 if (u.intent.isEmpty()) u.intent = null;
                 u.firing = false;

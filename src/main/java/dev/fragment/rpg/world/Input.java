@@ -66,19 +66,19 @@ final class Input {
             } else {
                 Skill skill = skillAt(w, s);
                 if (skill == null) {
-                    problem = "Choose a skill with the keys 1 to 9 first.";
+                    problem = "Choose a skill with the keys 1 to 9 first";
                 } else {
                     Unit aim = null;
                     if (skill.target == Skill.Target.ONE) {
                         if (clicked == null || clicked.unit.side != Unit.ENEMIES || clicked.unit.hp <= 0) {
-                            note(b, m, "Click an enemy to use " + skill.name + ".");
+                            note(b, m, "Click an enemy to use " + b.deck.shown(w, skill));
                             return;
                         }
                         aim = clicked.unit;
                     } else if (skill.target == Skill.Target.ALLY) {
                         BattleUnit pick = clicked != null ? clicked : m;          // a click on nothing means yourself
                         if (pick.unit.side != Unit.PARTY || pick.unit.hp <= 0) {
-                            note(b, m, "Click a party member to use " + skill.name + ".");
+                            note(b, m, "Click a party member to use " + b.deck.shown(w, skill));
                             return;
                         }
                         aim = pick.unit;
@@ -91,7 +91,8 @@ final class Input {
     }
 
     private static void note(Battle b, BattleUnit m, String text) {
-        b.note = text;
+        // the rules' own reasons start small ("not enough mana for Fireball"): on the card they start a line
+        b.note = text == null || text.isEmpty() ? text : Character.toUpperCase(text.charAt(0)) + text.substring(1);
         showBar(b, m);
         SoundCue.sound(b, b.look.sound("miss", null), 0.8f);
     }

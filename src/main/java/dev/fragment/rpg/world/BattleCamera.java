@@ -26,9 +26,20 @@ final class BattleCamera {
     private Vector3d eye, at;
     private float lerp;
     private long settleAt = -1;
+    /** The lens: ServerCameraSettings.baseFov, in degrees; null leaves the client's own. What the number measures is check 10's question. */
+    private Float fov;
 
     BattleCamera(PlayerRef player) {
         this.player = player;
+    }
+
+    /** Sets the lens for every shot from now on (null: the client's own field of view). */
+    void lens(Float degrees) {
+        fov = degrees;
+    }
+
+    Float lens() {
+        return fov;
     }
 
     /** Glide to a shot: sit at eye, look at at. */
@@ -102,6 +113,7 @@ final class BattleCamera {
         c.movementForceRotation = new Direction((float) yaw, 0f, 0f);
         c.mouseInputType = MouseInputType.LookAtTarget;
         c.mouseInputTargetType = MouseInputTargetType.Any;
+        if (fov != null) c.baseFov = fov;
         // canMoveType is left at its default: a camera not attached to the player holds them still (ForgeCamera's note),
         // which is what a fight wants
         player.getPacketHandler().writeNoCache(new SetServerCamera(ClientCameraView.Custom, true, c));

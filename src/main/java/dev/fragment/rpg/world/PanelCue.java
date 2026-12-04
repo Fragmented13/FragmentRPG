@@ -24,7 +24,7 @@ final class PanelCue {
                 slide(b, now, Math.max(1, c.lasts), BattleHud.BAR_OUT, BattleHud.BAR_IN, true);
             }
             case "skillbar-away" -> slide(b, now, Math.max(1, c.lasts), BattleHud.BAR_IN, BattleHud.BAR_OUT, false);
-            case "skill-name", "title" -> ribbon(b, c.text, now, Math.max(600, c.lasts - 300));
+            case "skill-name", "title" -> ribbon(b, b.look.shown(c.unit == null ? null : c.unit.name, c.text), now, Math.max(600, c.lasts - 300));
             case "strip" -> {
                 UICommandBuilder cmd = new UICommandBuilder();
                 if (c.text != null && c.text.startsWith("round")) {
@@ -61,7 +61,17 @@ final class PanelCue {
                 BattleHud.cellCost(cmd, b.kit, Input.POTION, "x" + b.supplies.potions, BattleHud.INK);
                 b.hud.send(cmd);
             }
-            case "result" -> ribbon(b, "won".equals(c.text) ? "Victory" : "Defeat", now, 2400);
+            case "result" -> {
+                // the fight is over: no turn is named under Victory or Defeat (fault 5: "Your turn: Mage" stayed there)
+                b.acting = null;
+                b.aimed = null;
+                UICommandBuilder cmd = new UICommandBuilder();
+                b.drawRail(cmd);
+                b.drawActing(cmd);
+                b.drawFoes(cmd);
+                b.hud.send(cmd);
+                ribbon(b, "won".equals(c.text) ? "Victory" : "Defeat", now, 2400);
+            }
             default -> Quiet.note("a panel cue with no panel: " + c.what);
         }
     }

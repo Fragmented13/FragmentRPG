@@ -1,20 +1,39 @@
 {
- "about": "Where a fight stands in the world. A seat is [forward, right] in blocks from the arena's middle, forward pointing from the party to the enemies; the player stands in the first party seat, so the arena is laid out from where they stand and which way they face. Camera spots are {f, r, u}: forward, right, and up from the ground at the player's feet. The numbers follow the motion mock's formation (Motion tab, Camera); they are first guesses to try in the game.",
+ "about": "Where a fight stands in the world and how its camera sees it (P3.1). Lane coordinates, in blocks: f runs from the party to the enemies with the lane's middle at 0, r toward the camera's side (the party's right), u up from the floor. The seats are worked out for the units that are there (dev.fragment.rpg.stage.Stage; tech notes, 'The stage and the lens'): the player stands in the hero's seat wherever that falls, so the arena is laid out from where they stand and which way they face. /rpg stage shows a formation without a fight, /rpg stage set <key> <value> changes any number here until the server stops, and /rpg stage save prints this file as it then stands.",
 
- "partySeats": [[-2.8, 1.3], [-4.75, 0.4], [-1.2, -0.7], [-4.1, -2.2]],
- "enemySeats": [[2.7, -0.7], [4.4, 1.3], [4.9, -1.7], [6.3, 0.3], [2.9, 2.5]],
-
- "groundSlack": 1.6,
- "dashStop": 1.3,
- "knockback": 0.55,
- "sidestep": 0.6,
+ "seats": {
+  "about": "The echelon: each side's front unit stands deepest with its nose at front from the lane's middle; each next one a step nearer the camera and as far out as it must to be seen clear of the others, gap blocks apart as the camera sees them. clear is what an attacker leaves between its nose and its target's.",
+  "front": 3.0, "gap": 0.3, "deep": -0.9, "step": 0.7, "clear": 0.3
+ },
 
  "camera": {
-  "overview": {"eye": {"f": -3.0, "r": 7.8, "u": 3.0}, "at": {"f": 1.5, "r": -0.4, "u": 1.0}},
+  "about": "fov is the lens: ServerCameraSettings.baseFov, the picture's vertical angle in degrees (check 10; the client's own was 96 on Angel's PC). The overview looks at the formation's middle on the lane (at: f is added to that middle); its eye stands at f from along the lane and r, u from what it looks at, and backs off along that line, up to back times as far, until every unit is inside the picture's width less the left and right shares. tabFov is the lens the Motion tab's jolt was set at: a jolt's angle is scaled by tan(fov / 2) / tan(tabFov / 2) to stay the same share of the picture. glide, push, pull and followHeight are the Motion tab's.",
+  "fov": 44,
+  "tabFov": 96,
+  "overview": {"at": {"f": 0.0, "r": 0.3, "u": 0.35}, "from": {"f": -1.2, "r": 12.3, "u": 3.15}, "left": 0.04, "right": 0.04, "back": 2.2},
   "glide": 0.12,
   "jolt": 0.9,
   "push": 0.32,
   "pull": 1.22,
   "followHeight": 1.1
+ },
+
+ "light": {
+  "about": "The hour of the day the player in a fight sees, held still; the world's clock is not touched (check 14). 0: the world's own hour.",
+  "hour": 0
+ },
+
+ "standIn": "Skeleton_Fighter",
+
+ "groundSlack": 1.6,
+ "knockback": 0.55,
+ "sidestep": 0.6,
+
+ "checks": {
+  "about": "The engine checks (/rpg check 1 to 9) keep P2's fixed seats and shot: [forward, right] from an arena's middle with the player in the first party seat, and a camera at {f, r, u} from the ground at that middle.",
+  "partySeats": [[-2.8, 1.3], [-4.75, 0.4], [-1.2, -0.7], [-4.1, -2.2]],
+  "enemySeats": [[2.7, -0.7], [4.4, 1.3], [4.9, -1.7], [6.3, 0.3], [2.9, 2.5]],
+  "dashStop": 1.3,
+  "overview": {"eye": {"f": -3.0, "r": 7.8, "u": 3.0}, "at": {"f": 1.5, "r": -0.4, "u": 1.0}}
  }
 }

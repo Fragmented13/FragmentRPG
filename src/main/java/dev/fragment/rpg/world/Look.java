@@ -4,6 +4,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import dev.fragment.rpg.stage.Stage;
+
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -32,8 +34,14 @@ final class Look {
         }
     }
 
-    /** One unit's look: its NPC role, its clips and its own sounds by cue role, and how long its Death clip lasts. */
-    record UnitLook(String role, Map<String, Clip> clips, Map<String, String> sounds, int downMs) { }
+    /**
+     * One unit's look: its NPC role, its clips and its own sounds by cue role, how long its Death clip lasts, and its
+     * box at scale 1 (clips.json "boxes").
+     */
+    record UnitLook(String role, Map<String, Clip> clips, Map<String, String> sounds, int downMs, Stage.Size box) { }
+
+    /** A unit with no box in clips.json is taken for the size of a person. */
+    static final Stage.Size PERSON = new Stage.Size(0.23, 0.20, 0.39, 1.89);
 
     final JsonObject stage, clips, look;
     private final Map<String, UnitLook> units = new HashMap<>();
@@ -56,7 +64,12 @@ final class Look {
         Map<String, String> s = new HashMap<>();
         if (o.has("clips")) for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("clips").entrySet()) c.put(e.getKey(), Clip.parse(e.getValue().getAsString()));
         if (o.has("sounds")) for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("sounds").entrySet()) s.put(e.getKey(), e.getValue().getAsString());
-        return new UnitLook(o.has("role") ? o.get("role").getAsString() : null, c, s, o.has("downMs") ? o.get("downMs").getAsInt() : 1000);
+        Stage.Size box = PERSON;
+        if (o.has("box")) {
+            var b = o.getAsJsonArray("box");
+            box = new Stage.Size(b.get(0).getAsDouble(), b.get(1).getAsDouble(), b.get(2).getAsDouble(), b.get(3).getAsDouble());
+        }
+        return new UnitLook(o.has("role") ? o.get("role").getAsString() : null, c, s, o.has("downMs") ? o.get("downMs").getAsInt() : 1000, box);
     }
 
     static Look load() {
@@ -70,6 +83,94 @@ final class Look {
         } catch (java.io.IOException e) {
             throw new IllegalStateException("cannot read " + file, e);
         }
+    }
+
+    // ---- the stage (stage.json): the formation's numbers, the overview's lens, the light
+
+    /** The formation's numbers (stage.json "seats"). */
+    Stage.Numbers numbers() {
+        JsonObject s = stage.getAsJsonObject("seats");
+        return new Stage.Numbers(s.get("front").getAsDouble(), s.get("gap").getAsDouble(), s.get("deep").getAsDouble(), s.get("step").getAsDouble());
+    }
+
+    /** What an attacker leaves between its nose and its target's. */
+    double clear() {
+        JsonObject s = stage.getAsJsonObject("seats");
+        return s.has("clear") ? s.get("clear").getAsDouble() : 0.3;
+    }
+
+    /** The overview's lens and line (stage.json "camera"). */
+    Stage.Lens lens() {
+        JsonObject c = camera(), o = c.getAsJsonObject("overview"), at = o.getAsJsonObject("at"), from = o.getAsJsonObject("from");
+        return new Stage.Lens(fov(), at.get("f").getAsDouble(), at.get("r").getAsDouble(), at.get("u").getAsDouble(),
+                from.get("f").getAsDouble(), from.get("r").getAsDouble(), from.get("u").getAsDouble(),
+                o.get("left").getAsDouble(), o.get("right").getAsDouble(), Math.max(1, o.get("back").getAsDouble()));
+    }
+
+    /** The fight's lens: the picture's vertical angle in degrees (check 10). */
+    double fov() {
+        return camera().get("fov").getAsDouble();
+    }
+
+    /** By how much a jolt's angle is scaled to stay the same share of the picture as at the lens the Motion tab set it at. */
+    double angleScale() {
+        JsonObject c = camera();
+        return Stage.angleScale(fov(), c.has("tabFov") ? c.get("tabFov").getAsDouble() : 96);
+    }
+
+    /** The hour of the day a fight is lit by, held still for its player; 0 or less: the world's own. */
+    double lightHour() {
+        JsonObject l = stage.has("light") ? stage.getAsJsonObject("light") : null;
+        return l != null && l.has("hour") ? l.get("hour").getAsDouble() : 0;
+    }
+
+    /**
+     * Changes one number of stage.json until the server stops (/rpg stage set): a dotted path to a number that is
+     * there, as "camera.fov" or "camera.overview.from.u". Why it could not, or null.
+     */
+    String set(String path, double value) {
+        JsonObject o = stage;
+        String[] keys = path.split("\\.");
+        for (int i = 0; i < keys.length - 1; i++) {
+            if (!o.has(keys[i]) || !o.get(keys[i]).isJsonObject()) return "stage.json has no " + String.join(".", java.util.Arrays.copyOf(keys, i + 1)) + ".";
+            o = o.getAsJsonObject(keys[i]);
+        }
+        String last = keys[keys.length - 1];
+        if (!o.has(last) || !o.get(last).isJsonPrimitive() || !o.getAsJsonPrimitive(last).isNumber()) return "stage.json has no number at " + path + ".";
+        o.addProperty(last, value);
+        return null;
+    }
+
+    /**
+     * Changes one name of look.json until the server stops (/rpg look): a dotted path to a name that is there, as
+     * "flight.ice" or "effects.land.ice", so a stand-in can be tried in a fight without a build. Why it could not, or null.
+     */
+    String name(String path, String value) {
+        JsonObject o = look;
+        String[] keys = path.split("\\.");
+        for (int i = 0; i < keys.length - 1; i++) {
+            if (!o.has(keys[i]) || !o.get(keys[i]).isJsonObject()) return "look.json has no " + String.join(".", java.util.Arrays.copyOf(keys, i + 1)) + ".";
+            o = o.getAsJsonObject(keys[i]);
+        }
+        String last = keys[keys.length - 1];
+        if (!o.has(last) || !o.get(last).isJsonPrimitive() || !o.getAsJsonPrimitive(last).isString()) return "look.json has no name at " + path + ".";
+        o.addProperty(last, value);
+        return null;
+    }
+
+    /** stage.json as it stands now, to paste into the file (/rpg stage save). */
+    String stageJson() {
+        return new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(stage);
+    }
+
+    /** The NPC role that stands for another player's hero where a formation is only shown (/rpg stage). */
+    String standIn() {
+        return stage.has("standIn") ? stage.get("standIn").getAsString() : "Skeleton_Fighter";
+    }
+
+    /** The engine checks' fixed seats and shot (stage.json "checks"). */
+    JsonObject checks() {
+        return stage.getAsJsonObject("checks");
     }
 
     /** The look of a unit by its name in the rules (Wolf, Skeleton Archer ...); null if clips.json has none. */
@@ -86,6 +187,20 @@ final class Look {
         JsonObject by = e.getAsJsonObject();
         if (key != null && by.has(key)) return by.get(key).getAsString();
         return by.has("plain") ? by.get("plain").getAsString() : null;
+    }
+
+    /** The game's own projectile model that flies for an element (look.json flight); null: a particle trail instead. */
+    String flight(String element) {
+        JsonObject f = look.has("flight") ? look.getAsJsonObject("flight") : null;
+        return f != null && element != null && !element.equals("about") && f.has(element) ? f.get(element).getAsString() : null;
+    }
+
+    /** The name a unit's move is shown by (look.json names); the rules' own name where none is given. */
+    String shown(String unit, String move) {
+        JsonObject names = look.has("names") ? look.getAsJsonObject("names") : null;
+        if (names == null || unit == null || move == null || !names.has(unit) || !names.get(unit).isJsonObject()) return move;
+        JsonObject by = names.getAsJsonObject(unit);
+        return by.has(move) ? by.get(move).getAsString() : move;
     }
 
     /** How long an effect role's system may play, in seconds; 0 for as authored. */

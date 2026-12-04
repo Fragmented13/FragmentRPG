@@ -125,8 +125,8 @@ step with a mock and the assets; the code is built from the step's prompt here.
 
 | Step | In short | Prompt |
 |---|---|---|
-| P3.0 | Six faults (the next free build number: 0.1.3 and 0.1.4 went to P3.2) | Below |
-| P3.1 | Stage and lens (the build after) | Below |
+| P3.0 | Six faults: **built and played Nov 30 (0.1.5)**; the hero's pose on a key press and the ice bolt mended in 0.1.6, unseen | Below, with what was built |
+| P3.1 | Stage and lens: **built (0.1.6, 0.1.7), installed Dec 4, not yet seen in the game** | Below, with what was built |
 | P3.2 | Interface kit, look A: **built Nov 30 (0.1.3, 0.1.4), plates docked**; its "over" half and check 12 follow P3.1 | Below, with what was built |
 | P3.3 | Hit feel | After P3.1 |
 | P3.4 | The party's moves | After P3.3 |
@@ -134,7 +134,11 @@ step with a mock and the assets; the code is built from the step's prompt here.
 | P3.6 | Sound and music | Alongside P3.4 and P3.5 |
 | P3.7 | Flow | Last |
 
-### P3.0: six faults (the next free build number)
+### P3.0: six faults (built Nov 30 as 0.1.5 by Fable, and played)
+
+What was built and what the game showed: `docs/tech-notes.md`, "The six faults: P3.0 as built and played". Left for a
+look in the game: the hero staying down across a key press (0.1.6) and the ice bolt's colour (0.1.6). The prompt as it
+was written:
 
 ```
 Read docs/design/p3-plan.md ("Faults found") and docs/tech-notes.md ("The third session", "Engine levers for P3").
@@ -166,7 +170,15 @@ Then: a validation boot and a full boot on a copy of RPGTEST, the jar staged und
 installing. Log the session in docs/build-log.md with what each fault's cause turned out to be.
 ```
 
-### P3.1: the stage and the lens (the build after P3.0's)
+### P3.1: the stage and the lens (built as 0.1.6 and 0.1.7 by Fable; not yet seen in the game)
+
+What was built: `docs/tech-notes.md`, "The stage and the lens: P3.1 as built". It differs from this prompt in two
+places, each because the prompt's own rule failed when it was worked out: the seats' depths do not alternate (a unit
+further out and deeper is hidden behind the one before it; the formation is an echelon, the front unit deepest), and
+the lens is the mock's 44, not 58. An attacker stands at its target's depth or deeper by what the eye needs, not
+always 0.7, and the target's line steps back for it. Not done: the pictures from the game, a floor laid by the fight,
+the hour, a check of the eye's line of sight. The first thing to do is look: `/rpg stage`, `/rpg stage solo`, a
+fight; then the hour (`/rpg stage set light.hour <hour>`). The prompt as it was written:
 
 ```
 Read docs/design/p3-plan.md (the gap's first row, "Measured", rule 6, P3.1's "done when") and docs/tech-notes.md

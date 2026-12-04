@@ -1,6 +1,23 @@
 package dev.fragment.rpg.world;
 
+import com.hypixel.hytale.component.AddReason;
+import com.hypixel.hytale.component.Holder;
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.RemoveReason;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.math.vector.Rotation3f;
+import com.hypixel.hytale.server.core.asset.type.model.config.Model;
+import com.hypixel.hytale.server.core.asset.type.model.config.ModelAsset;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
+import com.hypixel.hytale.server.core.modules.entity.DespawnComponent;
+import com.hypixel.hytale.server.core.modules.entity.component.Intangible;
+import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent;
+import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
+import com.hypixel.hytale.server.core.modules.entity.tracker.NetworkId;
+import com.hypixel.hytale.server.core.modules.physics.util.PhysicsMath;
+import com.hypixel.hytale.server.core.modules.time.TimeResource;
 import com.hypixel.hytale.server.core.universe.world.ParticleUtil;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.fragment.rpg.stage.Cue;
 import org.joml.Vector3d;
 
@@ -23,9 +40,11 @@ final class EffectCue {
             case "travel" -> {
                 if (u == null) return;
                 BattleUnit to = b.of(c.other);
+                int ms = Math.max(1, c.lasts);
+                // a bolt at one target flies: the game's own projectile for the element, if look.json names one
+                if (to != null && c.asset == null && fly(b, b.look.flight(key), hand(b, u, to), chest(to), now, ms)) return;
                 String id = to != null ? pick(b, c, "travel", key) : pick(b, c, "ground", key);
                 if (id == null) return;
-                int ms = Math.max(1, c.lasts);
                 if (to != null) b.runners.add(new Trail(b, id, chest(u), chest(to), now, ms, 0));
                 else b.runners.add(new Wave(b, id, u.unit.side == 0, now, ms));
             }
@@ -52,6 +71,78 @@ final class EffectCue {
 
     static Vector3d chest(BattleUnit u) {
         return new Vector3d(u.pos).add(0, u.player ? 1.1 : 0.9, 0);
+    }
+
+    /** Where a bolt leaves its caster: chest high, half a block toward the target, so it does not start inside the model. */
+    static Vector3d hand(Battle b, BattleUnit u, BattleUnit to) {
+        Vector3d from = chest(u);
+        Vector3d d = new Vector3d(to.pos).sub(u.pos);
+        d.y = 0;
+        if (d.lengthSquared() > 1e-6) from.add(d.normalize().mul(0.5));
+        return from;
+    }
+
+    /**
+     * Flies one of the game's own projectile models from one point to another over ms, then takes it away: an arrow
+     * that flies (fault 1), an ice bolt that travels instead of a row of puffs that stands (fault 7). The model is a
+     * name, and it brings its own trail and particles (Server/Models/Projectiles: Arrow_Crude has its ribbons, Ice_Bolt
+     * the IceBall mist). The carrier is a bare display entity, as the fishing plugin's float label is: a transform, a
+     * network id, the model; intangible, never saved, with a despawn timer of its own should the fight forget it. It
+     * turns as the game turns its own projectiles (PhysicsMath.headingFromDirection and pitchFromDirection, 0.7.7).
+     * False if the model is not in the game (the caller falls back to a particle trail).
+     */
+    static boolean fly(Battle b, String model, Vector3d from, Vector3d to, long now, int ms) {
+        if (model == null) return false;
+        Ref<EntityStore> ref = carrier(b.store(), model, from, to, ms / 1000.0 + 1.5);
+        if (ref == null) return false;
+        b.runners.add(new Flight(b.store(), ref, new Vector3d(from), new Vector3d(to), now, ms));
+        return true;
+    }
+
+    /** The entity that carries a projectile's model, at from and turned toward to; null if the model is not loaded. */
+    static Ref<EntityStore> carrier(Store<EntityStore> store, String model, Vector3d from, Vector3d to, double seconds) {
+        try {
+            ModelAsset asset = ModelAsset.getAssetMap().getAsset(model);
+            if (asset == null) {
+                Quiet.note("no model named " + model + " to fly");
+                return null;
+            }
+            double dx = to.x - from.x, dy = to.y - from.y, dz = to.z - from.z;
+            Rotation3f turn = new Rotation3f(PhysicsMath.pitchFromDirection(dx, dy, dz), PhysicsMath.headingFromDirection(dx, dz), 0f);
+            Holder<EntityStore> h = EntityStore.REGISTRY.newHolder();
+            h.addComponent(TransformComponent.getComponentType(), new TransformComponent(new Vector3d(from), turn));
+            h.addComponent(NetworkId.getComponentType(), new NetworkId(store.getExternalData().takeNextNetworkId()));
+            h.addComponent(ModelComponent.getComponentType(), new ModelComponent(Model.createUnitScaleModel(asset)));
+            h.ensureComponent(UUIDComponent.getComponentType());
+            h.ensureComponent(Intangible.getComponentType());
+            h.ensureComponent(EntityStore.REGISTRY.getNonSerializedComponentType());
+            TimeResource time = store.getResource(TimeResource.getResourceType());
+            h.addComponent(DespawnComponent.getComponentType(), DespawnComponent.despawnInSeconds(time, (float) Math.max(0.5, seconds)));
+            return store.addEntity(h, AddReason.SPAWN);
+        } catch (RuntimeException e) {
+            Quiet.once("flying " + model, e);
+            return null;
+        }
+    }
+
+    /** A projectile on its way: moved a little every tick, taken away when it arrives. */
+    record Flight(Store<EntityStore> store, Ref<EntityStore> ref, Vector3d from, Vector3d to, long start, int ms) implements Runner {
+        @Override
+        public boolean run(long now) {
+            if (!ref.isValid()) return false;
+            double p = Math.max(0, Math.min(1, (now - start) / (double) ms));
+            if (p >= 1) {
+                try {
+                    store.removeEntity(ref, RemoveReason.REMOVE);
+                } catch (RuntimeException e) {
+                    Quiet.once("taking a bolt away", e);
+                }
+                return false;
+            }
+            TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
+            if (tc != null) tc.setPosition(new Vector3d(from).lerp(to, p));
+            return true;
+        }
     }
 
     /** One system at a point; seconds caps how long it plays (0: as authored). */

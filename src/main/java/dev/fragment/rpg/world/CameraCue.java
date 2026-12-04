@@ -44,18 +44,20 @@ final class CameraCue {
                 Vector3d eye = new Vector3d(o[0]).add(new Vector3d(at).sub(o[1]).mul(0.5));
                 b.camera.shot(eye, at, glide);
             }
-            case "jolt" -> b.camera.jolt(Double.isNaN(c.to) ? 1.0 : c.to, cam.get("jolt").getAsDouble());
+            // the Motion tab's jolt is an angle at the client's own lens: at ours it is scaled to the same share of the picture
+            case "jolt" -> b.camera.jolt(Double.isNaN(c.to) ? 1.0 : c.to, cam.get("jolt").getAsDouble() * b.look.angleScale());
             default -> Quiet.note("a camera cue with no shot: " + c.what);
         }
     }
 
+    /** The fight's overview: the shot its formation was given when it was laid out (Stage.fit). */
     static Vector3d[] overviewShot(Battle b) {
-        return overviewShot(b.arena, b.look);
+        return new Vector3d[]{new Vector3d(b.overEye), new Vector3d(b.overAt)};
     }
 
-    /** The overview's eye and what it looks at, for an arena. */
+    /** The engine checks' overview (P2's fixed shot, stage.json "checks"): its eye and what it looks at, for an arena. */
     static Vector3d[] overviewShot(Arena arena, Look look) {
-        JsonObject o = look.camera().getAsJsonObject("overview");
+        JsonObject o = look.checks().getAsJsonObject("overview");
         return new Vector3d[]{arena.at(o.getAsJsonObject("eye")), arena.at(o.getAsJsonObject("at"))};
     }
 

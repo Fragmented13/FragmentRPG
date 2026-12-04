@@ -697,3 +697,73 @@ that probe last and on purpose, and told him.
 - A head square for each creature beyond the four; 25 moves show the Strike's picture; the card's small marks.
 - P3.0 (six faults) and P3.1 (lens, seats, light) are not built; their prompts stand. P3.2's prompt is marked built.
 
+## 2026-11-30, 20:00 to 2026-12-04, 11:45 Central: the six faults played (0.1.5), the stage and the lens built (0.1.6, 0.1.7)
+
+Angel, Nov 30 19:58, to "the six faults and the new camera, or wait for your look first?": "Go ahead". Fable built
+both steps. P3.0 was played in his game the same night. P3.1 is built and installed and **has not been seen in the
+game**: computer access lasts a day and ran out before the world could be opened on it; the request for a new one
+waited 83 hours. On Dec 4 he wrote "also an update for hytale happened".
+
+**0.1.5: P3.0, the six faults** (tech notes, "The six faults: P3.0 as built and played")
+- A seat over a hole is refused and its unit named; a bolt at one target flies one of the game's own projectile
+  models (`look.json` `flight`); the hero falls with the player model's `Death` and lies in `Sleep`; a move's shown
+  name by unit (`look.json` `names`: the Trork Warrior's Bite shows as Chop); the result clears the acting tag; no
+  chat line at the start. `/rpg check 9 <name> [number]`.
+- Played: one fight (seed 984934160, lost in 5 rounds, 95 s). Seen: the guard refused Angel's own spot and named the
+  Skeleton Archer's seat (a one-block pit about 8 blocks ahead of where he stood); the arrow flies; "CHOP"; "DEFEAT"
+  with no turn named; no start line. Two things were still wrong: the hero lay for two rounds and **stood up when a
+  number key was pressed** (the client drops the lying pose when the hand changes slot), and Frost Bolt flew but
+  **still read lime** (white added over a green lawn: the `Arrow` trail and the `IceBall` smoke are additive).
+- Checks 10 and 14 went in with it (tech notes, "Checks 10 and 14"). **The lens number is the picture's vertical
+  angle**: the markers stood 18.0, 36.2 and 49.4% of the height apart at 96, 58 and 44 (18.0, 36.1, 49.5 expected);
+  the client's own is 96. **A player's own hour works** (midnight went dark for him alone); what it does to the
+  units' shadows could not be judged from check 10's low camera, and no hour is chosen.
+
+**0.1.6 and 0.1.7: P3.1, the stage and the lens** (tech notes, "The stage and the lens: P3.1 as built")
+- `dev.fragment.rpg.stage.Stage`, plain maths: a unit's box from its model (`clips.json` `box`, at the scale the game
+  gave the creature); the formation, an echelon with the front unit deepest; the overview fitted to it at lens 44;
+  how much of each unit shows; an attacker's stance beside its target, with the target's line stepping back for it.
+  `Lineup` lays a fight and `/rpg stage` by it. The fronts stand 6 blocks apart (3.9 before).
+- Two things differ from the prompt, each because its own rule failed when it was worked out: depths that alternate
+  hid the mage wholly behind the bear, so depth runs one way (nearer the camera the further out); and the lens is the
+  mock's 44, not 58.
+- In the test fight every unit is whole and the hero stands 193 px tall at 1080p (160 before), the archer 166 (105),
+  the trork 234 (125). **A line with long beasts in it is seen from further away**: a mage with a bear, a wolf and an
+  owl against four is 1.52 times as far and the mage is 136 px, less than before. Two ranks under a higher eye would
+  mend that at the cost of the sky; not built, Angel's call.
+- Also in 0.1.6: the fallen hero's pose is played again when the slot changes (`Battle.keepDown`); ice flies the
+  game's charged ice shot (`Ability_ChargedShot_Bolt`); `/rpg stage`, `/rpg stage set`, `/rpg stage save`,
+  `/rpg look <key> <name>`, `/rpg check 6 fall`; check 9 seen from the side at the fight's lens; the enemies' docked
+  plates moved to the top right corner; a jolt scaled to the lens (0.36 at 44).
+- 0.1.7: a fight, a check or the stage that throws while it starts leaves nothing behind.
+- Not done of the prompt: the pictures from the game; a floor laid by the fight (the guard refuses instead); the
+  hour; a check of the eye's line of sight.
+
+**Numbers**
+- `mvn -q test`: 148 tests (132 before): `LookTest` 4, `StageTest` 8 (three cases of cover worked by hand; 240
+  formations of one to four against one to five in which nobody stands in or covers anybody from the nearest, the
+  fitted and the farthest eye; 2,280 stances in which neither the target nor the attacker is covered), `StageDataTest`
+  4 (the file ships the tests' numbers; every unit of the rules has a box; six fights the rules can make stand clear).
+- Boots on the PC's VM, each a validation boot (exit 124, no FAIL) and a full boot on a copy of RPGTEST (exit 0):
+  0.1.5-b, 0.1.6-a, 0.1.7-a. `FragmentRPG-0.1.5-a.jar` is an earlier package that was sent again under the same name
+  by mistake of mine (a staged file overwritten in place goes out stale): not installed, his to delete.
+- The game's update: launcher 2026.12.03-bbec887 and Java runtime 27.0.1.1_4; the game is still 0.7.7 build 39, so
+  nothing was rebuilt. The boots ran on Java 25: fetching a Java 27 runtime into the VM was refused without his word.
+
+**In his game and on his PC**
+- Installed: `UserData/Mods/FragmentRPG-0.1.7.jar` (put in on Dec 4 with the world closed and the game at its menu).
+  0.1.4, 0.1.5 and 0.1.6 are in `FragmentDev/old_versions`; 0.1.5 is the last build seen working in the game.
+- RPGTEST: its weather was set to `Zone1_Sunny` on Nov 30 (it rained) and `/weather reset` was not run. His character
+  stands two blocks back from where it was. The hour he sees is the world's own again (`/rpg check 14 off`).
+- One clip of mine in `Videos\Captures` (2026-11-30 20-49-40, 476 MB) and frames in `UserData/FragmentDev/p3study/p30`.
+  His to delete.
+- His settings were looked at and not changed (Field of View 96; Shadow Quality High, Shading Medium, Bloom High).
+
+**Open**
+- **His eyes, or mine, on 0.1.7 in the game**: `/rpg stage`, then a fight. Everything of P3.1 rests on tests until then.
+- In that look: does the hero stay down when a key is pressed; does the new ice bolt read as ice; does a melee
+  attacker stand as the maths says and the line make way; the plates' new corner; a hero's fall by `/rpg check 6 fall`.
+- The hour for the fight, picked on the stage. Beast lines: one echelon as built, or two ranks under a higher eye.
+- A boot on Java 27, if he allows the runtime to be fetched into the VM.
+- P3.2's other half (plates over the units, check 12) now has its lens.
+

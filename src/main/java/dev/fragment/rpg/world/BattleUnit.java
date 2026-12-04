@@ -3,6 +3,7 @@ package dev.fragment.rpg.world;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.fragment.rpg.rules.Unit;
+import dev.fragment.rpg.stage.Stage;
 import org.joml.Vector3d;
 
 import java.util.LinkedHashSet;
@@ -19,6 +20,10 @@ final class BattleUnit {
     Ref<EntityStore> ref;
     /** Where it is drawn now: its seat, or on its way somewhere (a dash, a knock-back). */
     final Vector3d pos;
+    /** Its seat in the lane, with its box at the scale the game gave it: what the camera, a stance and a step back are worked out from. */
+    Stage.Seat place;
+    /** Standing back for an attacker: it goes home when the attacker does. */
+    boolean madeWay;
 
     // what its plate shows (PLATE cues keep it up to date)
     boolean plateShown = true;

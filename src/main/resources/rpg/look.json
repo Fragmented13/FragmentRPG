@@ -1,11 +1,21 @@
 {
  "about": "Hytale's own particle systems and sounds that stand in for ours until they are made (P3), by cue role and by element or keyword. Every name was read from the 0.7.7 Assets.zip. A role or element missing here plays nothing. 'scale' and 'seconds' cap how big and how long a system plays (0: as authored).",
 
+ "flight": {
+  "about": "A bolt that flies: the game's own model for a projectile, by element (Server/Models/Projectiles: each brings its own trail and particles). The fight flies it from the caster to the target for the travel's length and takes it away. An element not named here keeps the particle trail of effects.travel.",
+  "plain": "Arrow_Crude", "ice": "Ability_ChargedShot_Bolt", "fire": "Fireball"
+ },
+
+ "names": {
+  "about": "The name a move is shown by, for one unit: unit, then the rules' name, then the shown name. The ribbon, an enemy's shown move and the card use it; the rules keep their own names. (Fault 4 of the P3 plan: the Trork Warrior's plain attack is Bite in the model.)",
+  "Trork Warrior": {"Bite": "Chop"}
+ },
+
  "effects": {
-  "gather":      {"fire": "Fireball_Cast_Charge", "ice": "Ice_Staff_Charging", "arcane": "Sword_Charge", "plain": "Sword_Charge2", "earth": "Ability_GroundSlam_Spike", "wind": "Buff_Windstrikes", "light": "Aura_Heal"},
+  "gather":      {"fire": "Fireball_Cast_Charge", "ice": "Ability_ChargedShot_Projectile", "arcane": "Sword_Charge", "plain": "Sword_Charge2", "earth": "Ability_GroundSlam_Spike", "wind": "Buff_Windstrikes", "light": "Aura_Heal"},
   "travel":      {"fire": "Fire_Charge1", "ice": "IceBall", "arcane": "Flying_Orb", "wind": "Ability_Windstrikes", "light": "GreenOrbTrail", "earth": "Ability_GroundSlam_Line"},
   "ground":      {"fire": "Fire_AoE_Spawn", "ice": "Ability_Ice_Explosion", "wind": "Ability_Windstrikes", "arcane": "Magic_Hit", "earth": "Ability_GroundSlam_Line2"},
-  "land":        {"fire": "Impact_Fire", "ice": "Impact_Ice", "arcane": "Magic_Hit", "plain": "Impact_Mace_Basic", "earth": "Impact_Battleaxe_Bash", "wind": "Ability_Windstrikes", "light": "Effect_Heal", "heal": "Effect_Heal"},
+  "land":        {"fire": "Impact_Fire", "ice": "Ability_Ice_Impact", "arcane": "Magic_Hit", "plain": "Impact_Mace_Basic", "earth": "Impact_Battleaxe_Bash", "wind": "Ability_Windstrikes", "light": "Effect_Heal", "heal": "Effect_Heal"},
   "crit":        "Impact_Critical",
   "shield":      "Void_Shield",
   "heal":        "Effect_Heal",

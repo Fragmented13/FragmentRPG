@@ -46,6 +46,7 @@ import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.rules.UnitDef;
 import dev.fragment.rpg.stage.Actions;
 import dev.fragment.rpg.stage.Cue;
+import dev.fragment.rpg.stage.Stage;
 import dev.fragment.rpg.stage.CueSchedule;
 import dev.fragment.rpg.stage.Segment;
 import dev.fragment.rpg.stage.StagePlayer;
@@ -90,7 +91,14 @@ final class Battle {
     final Look look;
     final Kit kit;
     final Deck deck;
-    final Arena arena;
+    /** Where the fight stands: set when its units have been laid out (setUp); null before. */
+    Arena arena;
+    /** The overview: the shot the formation was given, in the world; and where its eye stands in the lane, {f, r}. */
+    Vector3d overEye, overAt;
+    double[] eyeLane;
+    private final Vector3d feet;
+    private final double facing;
+    private boolean lit;
     final long seed;
     final List<BattleUnit> party = new ArrayList<>(), foes = new ArrayList<>();
     private final Map<Unit, BattleUnit> byUnit = new IdentityHashMap<>();
@@ -123,7 +131,7 @@ final class Battle {
     long startedAt;
     int segments;
 
-    private Battle(RpgPlugin plugin, World world, PlayerRef player, Arena arena, Look look, long seed) {
+    private Battle(RpgPlugin plugin, World world, PlayerRef player, Vector3d feet, double facing, Look look, long seed) {
         this.plugin = plugin;
         this.world = world;
         this.player = player;
@@ -134,7 +142,8 @@ final class Battle {
         this.look = look;
         this.kit = plugin.kit();
         this.deck = new Deck(k, actions, look, kit);
-        this.arena = arena;
+        this.feet = new Vector3d(feet);
+        this.facing = facing;
         this.seed = seed;
         this.supplies = new Supplies(2);
         this.camera = new BattleCamera(player);
@@ -158,10 +167,17 @@ final class Battle {
         HeadRotation head = store.getComponent(ref, HeadRotation.getComponentType());
         if (head != null) yaw = head.getRotation().yaw();
         yaw = Math.round(yaw / (Math.PI / 4)) * (Math.PI / 4);          // square to the world's eight directions
-        Arena arena = Arena.around(feet, yaw, look, world);
-        if (arena.problem != null) return "This spot will not hold a fight: " + arena.problem + ". Try open, flat ground.";
-        Battle b = new Battle(plugin, world, player, arena, look, seed);
-        String why = b.setUp(store, ref);
+        Battle b = new Battle(plugin, world, player, feet, yaw, look, seed);
+        String why;
+        try {
+            why = b.setUp(store, ref);
+        } catch (RuntimeException e) {
+            // whatever went wrong, nothing of a fight that did not start stays behind: tearDown takes its units away
+            // and gives back the camera, the hotbar and the game's own interface
+            plugin.info("a fight for %s could not be set up: %s", player.getUsername(), e);
+            Quiet.once("setting a fight up", e);
+            why = "The fight could not start (" + e.getClass().getSimpleName() + "). The server log says more; nothing was left behind.";
+        }
         if (why != null) {
             b.tearDown(store);
             return why;
@@ -184,7 +200,9 @@ final class Battle {
             boolean me = i == 0;
             Look.UnitLook l = me ? look.player : look.unit(u.name);
             if (l == null) return "clips.json has no look for " + u.name + ".";
-            BattleUnit bu = new BattleUnit(u, me, l, arena.partySeats.get(i), arena.partyYaw);
+            // each stands where the player does until the formation is worked out (lay): a creature's size is known
+            // only once the game has spawned it
+            BattleUnit bu = new BattleUnit(u, me, l, feet, (float) facing);
             if (me) bu.ref = ref;
             party.add(bu);
             byUnit.put(u, bu);
@@ -193,13 +211,30 @@ final class Battle {
             Unit u = enemies.get(i);
             Look.UnitLook l = look.unit(u.name);
             if (l == null) return "clips.json has no look for " + u.name + ".";
-            BattleUnit bu = new BattleUnit(u, false, l, arena.enemySeats.get(i), arena.enemyYaw);
+            BattleUnit bu = new BattleUnit(u, false, l, feet, (float) (facing + Math.PI));
             foes.add(bu);
             byUnit.put(u, bu);
         }
         for (BattleUnit u : all()) {
             if (u.player) continue;
             if (!spawn(store, u)) return "Could not bring in " + u.unit.name + " (its role " + u.look.role() + " did not spawn).";
+        }
+        lay(store);
+        String seat = seated();
+        if (seat != null) return seat;
+        for (BattleUnit u : all()) {
+            if (u.player) continue;
+            TransformComponent tc = store.getComponent(u.ref, TransformComponent.getComponentType());
+            if (tc != null) tc.setPosition(new Vector3d(u.seat));
+        }
+        camera.lens((float) look.fov());
+        if (look.lightHour() > 0) {
+            try {
+                Light.hold(store, player, look.lightHour());
+                lit = true;
+            } catch (RuntimeException e) {
+                Quiet.once("lighting the fight", e);
+            }
         }
         Player p = store.getComponent(ref, Player.getComponentType());
         if (p == null) return "Could not find you as a player.";
@@ -229,7 +264,7 @@ final class Battle {
         BattleHud.ribbon(cmd, kit, null);
         hud.send(cmd);
         // the camera starts in front of the eyes and glides out to the battle
-        camera.launch(new Vector3d(arena.partySeats.get(0)).add(0, 1.6, 0), arena.partyYaw);
+        camera.launch(new Vector3d(feet).add(0, 1.6, 0), arena.partyYaw);
         Compat.after(world, () -> {
             if (state != State.DONE) CameraCue.overview(this, look.camera().get("glide").getAsFloat());
         }, 120);
@@ -336,6 +371,92 @@ final class Battle {
         @Override
         public void ended(boolean win) {
             stage.ended(win);
+        }
+    }
+
+    /**
+     * Works the formation out for the units that are there, each at the size the game gave it, and gives every unit
+     * its seat; the arena and the overview shot come with it (Lineup, Stage). The player is not moved.
+     */
+    private void lay(Store<EntityStore> store) {
+        List<Stage.Size> mine = new ArrayList<>(), theirs = new ArrayList<>();
+        List<Double> threat = new ArrayList<>();
+        int hero = 0;
+        for (int i = 0; i < party.size(); i++) {
+            BattleUnit u = party.get(i);
+            mine.add(u.look.box().scaled(u.player ? 1 : Lineup.scale(store, u.ref)));
+            threat.add(u.unit.def.threat);
+            if (u.player) hero = i;
+        }
+        for (BattleUnit u : foes) theirs.add(u.look.box().scaled(Lineup.scale(store, u.ref)));
+        Lineup l = Lineup.lay(look, world, feet, facing, mine, threat, hero, theirs);
+        arena = l.arena;
+        overEye = l.eye;
+        overAt = l.at;
+        eyeLane = new double[]{l.shot.eye()[0], l.shot.eye()[1]};
+        for (int i = 0; i < party.size(); i++) seat(party.get(i), l.party.get(i), arena.partySeats);
+        for (int i = 0; i < foes.size(); i++) seat(foes.get(i), l.enemies.get(i), arena.enemySeats);
+        StringBuilder line = new StringBuilder();
+        for (BattleUnit u : all()) line.append(String.format(" %s %.2f %.2f", u.unit.name, u.place.f(), u.place.r()));
+        plugin.info("formation (f r):%s; eye %.1f %.1f %.1f, %.2f times back, lens %.0f", line, l.shot.eye()[0], l.shot.eye()[1], l.shot.eye()[2], l.shot.back(), look.fov());
+    }
+
+    private void seat(BattleUnit u, Stage.Seat s, List<Vector3d> seats) {
+        u.place = s;
+        u.seat.set(arena.at(s.f(), s.r(), 0));
+        u.pos.set(u.seat);
+        seats.add(new Vector3d(u.seat));
+    }
+
+    /**
+     * Every unit's seat stands at the floor the player stands on: why the fight cannot stand here, or null. The seats
+     * are at that floor's height (P2's arena had put each on whatever ground lay under it, a hole included).
+     */
+    private String seated() {
+        for (BattleUnit u : all()) {
+            if (u.player) continue;
+            String why = arena.floor(u.seat);
+            if (why != null) {
+                double ahead = 0, mine = 0;
+                for (BattleUnit o : all()) {
+                    ahead = Math.max(ahead, o.place.f1());
+                    if (o.player) mine = o.place.f();
+                }
+                return "This spot will not hold the fight: the seat of the " + u.unit.name + " " + why
+                        + ". Stand where the ground is flat and clear for " + (int) Math.ceil(ahead - mine + 1) + " blocks ahead of you.";
+            }
+            u.seat.y = arena.middle.y;
+            u.pos.y = arena.middle.y;
+        }
+        return null;
+    }
+
+    /** The hotbar slot the player's hand was on at the last tick; -1 before the first. */
+    private int handSlot = -1;
+
+    /**
+     * A hero that has fallen stays down whatever key is pressed. Its lying pose is a clip on its Action slot, and the
+     * client drops that clip when the hand changes to another hotbar slot: in the first fight on 0.1.5 the hero lay at 0
+     * health for two rounds and stood up the moment 1 was pressed for the bear's Strike. So the pose is played again
+     * when the slot changes, and twice more shortly after, for the client's own change of stance to have passed.
+     */
+    private void keepDown(Store<EntityStore> store, Ref<EntityStore> me, long now) {
+        int s = Hotbars.activeSlot(store, me);
+        if (s == handSlot) return;
+        boolean first = handSlot < 0;
+        handSlot = s;
+        if (first) return;
+        for (BattleUnit u : party) {
+            if (!u.player || !u.down) continue;
+            ClipCue.lie(this, u);
+            for (long after : new long[]{250, 700}) {
+                long at = now + after;
+                runners.add(t -> {
+                    if (t < at) return true;
+                    if (u.down && u.live()) ClipCue.lie(this, u);
+                    return false;
+                });
+            }
         }
     }
 
@@ -495,6 +616,7 @@ final class Battle {
         }
         long now = System.currentTimeMillis();
         camera.tick(now);
+        keepDown(store, me, now);
         for (int i = runners.size() - 1; i >= 0; i--) {
             boolean more;
             try {
@@ -608,6 +730,15 @@ final class Battle {
         }
         Ref<EntityStore> me = player.getReference();
         if (me == null || !me.isValid()) return;
+        ClipCue.release(store, me);                 // a hero that fell stands up again
+        if (lit) {
+            lit = false;
+            try {
+                Light.restore(store, player);
+            } catch (RuntimeException e) {
+                Quiet.once("giving the light back", e);
+            }
+        }
         try {
             camera.reset();
         } catch (RuntimeException e) {
@@ -721,7 +852,7 @@ final class Battle {
                 for (BattleUnit m : party) if (m.unit.name.equals(u.intentAt)) at = mark(m);
             }
             list.add(new BattleHud.Foe(u.unit.name, u.unit.level, u.shownHp, u.unit.maxHp, u.lossNow, u.unit == acting || u.unit == aimed,
-                    u.intent == null ? null : skillPiece(u.intent), at, u.status(2), !u.fallen));
+                    u.intent == null ? null : skillPiece(look.shown(u.unit.name, u.intent)), at, u.status(2), !u.fallen));
         }
         BattleHud.foes(cmd, kit, list);
     }

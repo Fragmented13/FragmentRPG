@@ -13,10 +13,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Where a fight stands: laid out from the player's feet and the way they face, so that they stand in the first party
- * seat. Forward points from the party to the enemies. Seats come from stage.json as [forward, right] in blocks from the
- * arena's middle; each is put on the ground found under it. Nothing in the world is changed: a spot that is too uneven or
- * too crowded for the seats is refused.
+ * Where a fight stands: laid out from the player's feet and the way they face. Forward points from the party to the
+ * enemies; the arena's middle is the middle of the lane between the two fronts. A fight works its seats out for the
+ * units that are there (dev.fragment.rpg.stage.Stage) and the player stands in the hero's, wherever that falls: the
+ * middle is found from it ({@link #forSeat}). The engine checks keep P2's fixed seats from stage.json "checks", with the
+ * player in the first party seat ({@link #around}). Nothing in the world is changed.
  */
 final class Arena {
     /** Unit vectors on the ground: forward (party to enemies) and right. */
@@ -31,6 +32,25 @@ final class Arena {
     private final ChunkStore chunks;
     private final double slack;
 
+    /** An arena whose middle lies so that the player's feet are at [f, r] of it; its seat lists start empty. */
+    private Arena(Vector3d feet, double yaw, Look look, World world, double f, double r) {
+        fx = -Math.sin(yaw);
+        fz = -Math.cos(yaw);
+        rx = Math.cos(yaw);
+        rz = -Math.sin(yaw);
+        partyYaw = (float) yaw;
+        enemyYaw = (float) (yaw + Math.PI);
+        middle = new Vector3d(feet.x - fx * f - rx * r, feet.y, feet.z - fz * f - rz * r);
+        slack = look.num("groundSlack", 1.6);
+        chunks = world.getChunkStore();
+        problem = null;
+    }
+
+    /** A fight's arena: the player stands in the hero's seat, [f, r] from the lane's middle. The fight fills the seat lists. */
+    static Arena forSeat(Vector3d feet, double yaw, Look look, World world, double f, double r) {
+        return new Arena(feet, yaw, look, world, f, r);
+    }
+
     private Arena(Vector3d feet, double yaw, Look look, World world) {
         fx = -Math.sin(yaw);
         fz = -Math.cos(yaw);
@@ -38,7 +58,7 @@ final class Arena {
         rz = -Math.sin(yaw);
         partyYaw = (float) yaw;
         enemyYaw = (float) (yaw + Math.PI);
-        JsonArray party = look.stage.getAsJsonArray("partySeats"), enemies = look.stage.getAsJsonArray("enemySeats");
+        JsonArray party = look.checks().getAsJsonArray("partySeats"), enemies = look.checks().getAsJsonArray("enemySeats");
         double[] you = Look.pair(party.get(0));
         middle = new Vector3d(feet.x - fx * you[0] - rx * you[1], feet.y, feet.z - fz * you[0] - rz * you[1]);
         slack = look.num("groundSlack", 1.6);
@@ -61,6 +81,12 @@ final class Arena {
         return new Arena(feet, yaw, look, world);
     }
 
+    /** Where a point of the world lies in the lane: {f, r} from the middle. */
+    double[] lane(Vector3d p) {
+        double dx = p.x - middle.x, dz = p.z - middle.z;
+        return new double[]{dx * fx + dz * fz, dx * rx + dz * rz};
+    }
+
     /** A point [forward, right] from the middle, at the middle's height. */
     Vector3d seat(double[] fr) {
         return at(fr[0], fr[1], 0);
@@ -72,6 +98,18 @@ final class Arena {
 
     Vector3d at(JsonObject fru) {
         return at(fru.get("f").getAsDouble(), fru.get("r").getAsDouble(), fru.get("u").getAsDouble());
+    }
+
+    /**
+     * A fight's seat stands at the floor the player stands on (fault 1 of the P3 plan: the Skeleton Archer stood a
+     * block down for two fights, in a hole the slack let pass). What is wrong with the seat, or null: no block under it,
+     * or a block standing in it. P3.1 lays a floor; this is the guard.
+     */
+    String floor(Vector3d s) {
+        double y = middle.y;
+        if (!solid(chunks, s.x, y - 0.5, s.z)) return "has no block under it";
+        if (solid(chunks, s.x, y + 0.5, s.z) || solid(chunks, s.x, y + 1.5, s.z)) return "has a block standing in it";
+        return null;
     }
 
     /** The point on the solid ground under it (or just above, within the slack); as it was if there is none. */

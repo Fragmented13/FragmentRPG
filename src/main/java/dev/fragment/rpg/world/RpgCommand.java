@@ -16,7 +16,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * /rpg: the P2 commands. fight [seed], stop, check 1..8, speed 1|1.5|2, calm on|off, quiet. Each "[word]" is a usage
+ * /rpg: fight [seed], stop, check 1..11 and 14, stage (a formation without a fight; set, save), look (a stand-in by
+ * name), speed 1|1.5|2, calm on|off, quiet. Each "[word]" is a usage
  * variant with a positional word: Hytale's optional arguments are "--name=value", which nobody types (the fishing
  * plugin's finding). Everyone may use them: this is a test build for one world.
  */
@@ -37,9 +38,9 @@ final class RpgCommand extends AbstractCommandCollection {
                 ctx.sendMessage(Message.raw("A check is running: /rpg stop ends it first.").color("#ff8a7a"));
                 return;
             }
+            // no line in the chat when it starts (fault 6): the card tells the keys, and the seed is in the log
             String why = Battle.start(plugin, store, ref, player, world, seed);
-            ctx.sendMessage(why != null ? Message.raw(why).color("#ff8a7a")
-                    : Message.raw("Fight! Keys 1-9 choose, left-click a unit to confirm, right-click repeats. /rpg stop ends it. (seed " + seed + ")").color("#9fe39a"));
+            if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
         }, "seed"));
         addSubCommand(new Simple("stop", "End the fight or the check you are in, and put everything back", (ctx, store, ref, player, world, w) -> {
             Battle b = Battles.get(player.getUuid());
@@ -48,22 +49,61 @@ final class RpgCommand extends AbstractCommandCollection {
             Checks.stop(player.getUuid());
             if (b == null && !check) ctx.sendMessage(Message.raw("You are not in a fight or a check.").color("#9fc4ff"));
         }));
-        addSubCommand(new Simple("check", "Run engine check 1 to 8 or 11 (each logs lines starting [FragmentRPG check N])", (ctx, store, ref, player, world, w) -> {
+        addSubCommand(new Simple("check", "Run engine check 1 to 11 or 14 (each logs lines starting [FragmentRPG check N])", (ctx, store, ref, player, world, w) -> {
             if (w.length == 0) {
-                ctx.sendMessage(Message.raw("/rpg check <1-8 or 11>: " + Checks.list()).color("#9fc4ff"));
+                ctx.sendMessage(Message.raw("/rpg check <1-11 or 14>: " + Checks.list()).color("#9fc4ff"));
                 return;
             }
             int n;
             try {
                 n = Integer.parseInt(w[0]);
             } catch (NumberFormatException e) {
-                ctx.sendMessage(Message.raw("The checks are numbered 1 to 8, and 11.").color("#ff8a7a"));
+                ctx.sendMessage(Message.raw("The checks are numbered 1 to 11, and 14.").color("#ff8a7a"));
                 return;
             }
-            String why = Checks.start(n, store, ref, player, world, w.length > 1 ? w[1] : null);
+            String why = Checks.start(n, store, ref, player, world, w.length > 1 ? w[1] : null, w.length > 2 ? w[2] : null);
             ctx.sendMessage(why != null ? Message.raw(why).color("#ff8a7a")
                     : Message.raw("Check " + n + " is running; its lines go to the server log. /rpg stop ends it.").color("#9fe39a"));
-        }, "n", "clip"));
+        }, "n", "what", "more"));
+        addSubCommand(new Simple("stage", "Stand a formation without a fight: /rpg stage [test|solo|coop|boss|wolves|duel], or a party and enemies; set <key> <number>; save", (ctx, store, ref, player, world, w) -> {
+            Look look = plugin.look();
+            if (w.length > 0 && w[0].equalsIgnoreCase("save")) {
+                plugin.info("stage.json as it stands:%n%s", look.stageJson());
+                ctx.sendMessage(Message.raw("stage.json as it stands is in the server log.").color("#9fc4ff"));
+                return;
+            }
+            String[] show = w;
+            if (w.length > 0 && w[0].equalsIgnoreCase("set")) {
+                if (w.length < 3 || Double.isNaN(number(w[2]))) {
+                    ctx.sendMessage(Message.raw("/rpg stage set <key> <number>, as: /rpg stage set camera.fov 50, or light.hour 17.5 (0: the world's own).").color("#ff8a7a"));
+                    return;
+                }
+                String why = look.set(w[1], number(w[2]));
+                if (why != null) {
+                    ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
+                    return;
+                }
+                ctx.sendMessage(Message.raw("stage.json " + w[1] + " is " + w[2] + " until the server stops (/rpg stage save prints the file).").color("#9fe39a"));
+                show = Checks.lastStage(player.getUuid());
+                if (show == null || !Checks.running(player.getUuid())) return;       // no stage is standing: nothing to stand again
+            }
+            if (Battles.get(player.getUuid()) != null) {
+                ctx.sendMessage(Message.raw("Stop the fight first (/rpg stop).").color("#ff8a7a"));
+                return;
+            }
+            Checks.stopNow(player.getUuid());
+            String why = Checks.start(Checks.STAGE, store, ref, player, world, show.length > 0 ? show[0] : null, show.length > 1 ? show[1] : null);
+            if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
+        }, "what", "key", "value"));
+        addSubCommand(new Simple("look", "Try another of the game's effects or models for a stand-in: /rpg look <key> <name>, as flight.ice Ice_Ball", (ctx, store, ref, player, world, w) -> {
+            if (w.length < 2) {
+                ctx.sendMessage(Message.raw("/rpg look <key> <name>: a key of look.json, as flight.ice, effects.land.ice or effects.gather.fire. It holds until the server stops.").color("#9fc4ff"));
+                return;
+            }
+            String why = plugin.look().name(w[0], w[1]);
+            plugin.info("look.json %s set to %s by %s%s", w[0], w[1], player.getUsername(), why == null ? "" : " (refused: " + why + ")");
+            ctx.sendMessage(why != null ? Message.raw(why).color("#ff8a7a") : Message.raw("look.json " + w[0] + " is " + w[1] + " until the server stops.").color("#9fe39a"));
+        }, "key", "value"));
         addSubCommand(new Simple("speed", "How fast fights play: 1, 1.5 or 2 (hits never get shorter)", (ctx, store, ref, player, world, w) -> {
             double s = w.length == 0 ? 1 : parse(w[0]);
             if (s != 1 && s != 1.5 && s != 2) {
@@ -84,6 +124,15 @@ final class RpgCommand extends AbstractCommandCollection {
         }, "on"));
         addSubCommand(new Simple("quiet", "List what has failed quietly (a clip or a sound that is not in the game)", (ctx, store, ref, player, world, w) ->
                 ctx.sendMessage(Message.raw(Quiet.report()).color("#9fc4ff"))));
+    }
+
+    /** A number, negative ones too; NaN if it is none. */
+    static double number(String s) {
+        try {
+            return Double.parseDouble(s);
+        } catch (NumberFormatException e) {
+            return Double.NaN;
+        }
     }
 
     static double parse(String s) {
