@@ -19,7 +19,11 @@ import com.hypixel.hytale.server.core.modules.time.TimeResource;
 import com.hypixel.hytale.server.core.universe.world.ParticleUtil;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.fragment.rpg.stage.Cue;
+import dev.fragment.rpg.stage.Stage;
 import org.joml.Vector3d;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * EFFECT cues: Hytale's own particle systems for now (look.json), at the unit, along a bolt's path, or rolling along the
@@ -42,7 +46,7 @@ final class EffectCue {
                 BattleUnit to = b.of(c.other);
                 int ms = Math.max(1, c.lasts);
                 // a bolt at one target flies: the game's own projectile for the element, if look.json names one
-                if (to != null && c.asset == null && fly(b, b.look.flight(key), hand(b, u, to), chest(to), now, ms)) return;
+                if (to != null && c.asset == null && fly(b, b.look.flight(key), way(b, u, to), now, ms)) return;
                 String id = to != null ? pick(b, c, "travel", key) : pick(b, c, "ground", key);
                 if (id == null) return;
                 if (to != null) b.runners.add(new Trail(b, id, chest(u), chest(to), now, ms, 0));
@@ -91,12 +95,47 @@ final class EffectCue {
      * turns as the game turns its own projectiles (PhysicsMath.headingFromDirection and pitchFromDirection, 0.7.7).
      * False if the model is not in the game (the caller falls back to a particle trail).
      */
-    static boolean fly(Battle b, String model, Vector3d from, Vector3d to, long now, int ms) {
+    static boolean fly(Battle b, String model, Stage.Path way, long now, int ms) {
         if (model == null) return false;
-        Ref<EntityStore> ref = carrier(b.store(), model, from, to, ms / 1000.0 + 1.5);
+        Ref<EntityStore> ref = carrier(b.store(), model, point(way.from), point(way.from).add(point(way.heading(0))), ms / 1000.0 + 1.5);
         if (ref == null) return false;
-        b.runners.add(new Flight(b.store(), ref, new Vector3d(from), new Vector3d(to), now, ms));
+        b.runners.add(new Flight(b.store(), ref, way, now, ms));
         return true;
+    }
+
+    /**
+     * A bolt's way from u's hand to its target's chest, in the world. Stage.path finds it in the lane, past the units
+     * that stand between the two (a unit that is down lies low and is flown over); a unit with no seat (a check's)
+     * gets the straight line.
+     */
+    static Stage.Path way(Battle b, BattleUnit u, BattleUnit to) {
+        Vector3d h = hand(b, u, to), c = chest(to);
+        if (b.arena == null || u.place == null || to.place == null) return straight(h, c);
+        List<Stage.Seat> other = new ArrayList<>();
+        for (BattleUnit o : b.all()) {
+            if (o != u && o != to && o.live() && !o.down && o.place != null) other.add(o.place);
+        }
+        double[] hl = b.arena.lane(h), cl = b.arena.lane(c);
+        double ground = b.arena.middle.y;
+        Stage.Path lane = Stage.path(new double[]{hl[0], hl[1], h.y - ground}, new double[]{cl[0], cl[1], c.y - ground}, other, BOLT_CLEAR,
+                u.place.size().halfWide() + 0.1, to.place.size().halfWide() * 0.9);
+        return new Stage.Path(world(b, lane.from), lane.via == null ? null : world(b, lane.via), world(b, lane.to));
+    }
+
+    /** How near a bolt may pass a unit's box, in blocks. */
+    static final double BOLT_CLEAR = 0.15;
+
+    static Stage.Path straight(Vector3d from, Vector3d to) {
+        return new Stage.Path(new double[]{from.x, from.y, from.z}, null, new double[]{to.x, to.y, to.z});
+    }
+
+    private static double[] world(Battle b, double[] fru) {
+        Vector3d p = b.arena.at(fru[0], fru[1], fru[2]);
+        return new double[]{p.x, p.y, p.z};
+    }
+
+    private static Vector3d point(double[] p) {
+        return new Vector3d(p[0], p[1], p[2]);
     }
 
     /** The entity that carries a projectile's model, at from and turned toward to; null if the model is not loaded. */
@@ -125,8 +164,11 @@ final class EffectCue {
         }
     }
 
-    /** A projectile on its way: moved a little every tick, taken away when it arrives. */
-    record Flight(Store<EntityStore> store, Ref<EntityStore> ref, Vector3d from, Vector3d to, long start, int ms) implements Runner {
+    /**
+     * A projectile on its way (the world's x, y, z): moved a little every tick, at one speed, and turned along its
+     * way when that is a curve; taken away when it arrives.
+     */
+    record Flight(Store<EntityStore> store, Ref<EntityStore> ref, Stage.Path way, long start, int ms) implements Runner {
         @Override
         public boolean run(long now) {
             if (!ref.isValid()) return false;
@@ -140,7 +182,13 @@ final class EffectCue {
                 return false;
             }
             TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
-            if (tc != null) tc.setPosition(new Vector3d(from).lerp(to, p));
+            if (tc == null) return true;
+            tc.setPosition(point(way.at(p)));
+            if (!way.straight()) {
+                // along the curve's own direction, as the game turns its projectiles
+                double[] d = way.heading(p);
+                tc.setRotation(new Rotation3f(PhysicsMath.pitchFromDirection(d[0], d[1], d[2]), PhysicsMath.headingFromDirection(d[0], d[2]), 0f));
+            }
             return true;
         }
     }

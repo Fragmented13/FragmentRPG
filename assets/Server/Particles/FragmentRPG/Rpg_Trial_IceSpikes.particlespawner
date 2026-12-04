@@ -1,0 +1,172 @@
+{
+ "Shape": "Sphere",
+ "TotalParticles": {
+  "Min": 1,
+  "Max": 1
+ },
+ "MaxConcurrentParticles": 2,
+ "ParticleLifeSpan": {
+  "Min": 3.0,
+  "Max": 3.0
+ },
+ "SpawnRate": {
+  "Min": 1.0,
+  "Max": 1.0
+ },
+ "SpawnBurst": true,
+ "InitialVelocity": {
+  "Yaw": {
+   "Min": 0.0,
+   "Max": 0.0
+  },
+  "Pitch": {
+   "Min": 0.0,
+   "Max": 0.0
+  },
+  "Speed": {
+   "Min": 0.0,
+   "Max": 0.0
+  }
+ },
+ "ParticleRotationInfluence": "Billboard",
+ "RenderMode": "BlendLinear",
+ "LightInfluence": 0.0,
+ "LinearFiltering": false,
+ "CameraOffset": -0.3,
+ "Particle": {
+  "Texture": "Particles/FragmentRPG/Trial_IceSpikes.png",
+  "SoftParticles": "Disable",
+  "UVOption": "None",
+  "ScaleRatioConstraint": "OneToOne",
+  "FrameSize": {
+   "Width": 252,
+   "Height": 90
+  },
+  "InitialAnimationFrame": {
+   "Scale": {
+    "X": {
+     "Min": 3.9375,
+     "Max": 3.9375
+    }
+   },
+   "Opacity": 1.0,
+   "Color": "#ffffff",
+   "FrameIndex": {
+    "Min": 0,
+    "Max": 0
+   }
+  },
+  "Animation": {
+   "0": {
+    "FrameIndex": {
+     "Min": 0,
+     "Max": 0
+    },
+    "Opacity": 1.0,
+    "Color": "#ffffff",
+    "Scale": {
+     "X": {
+      "Min": 1.0,
+      "Max": 1.0
+     }
+    }
+   },
+   "7": {
+    "FrameIndex": {
+     "Min": 1,
+     "Max": 1
+    }
+   },
+   "10": {
+    "FrameIndex": {
+     "Min": 2,
+     "Max": 2
+    }
+   },
+   "13": {
+    "FrameIndex": {
+     "Min": 3,
+     "Max": 3
+    }
+   },
+   "20": {
+    "FrameIndex": {
+     "Min": 4,
+     "Max": 4
+    }
+   },
+   "33": {
+    "FrameIndex": {
+     "Min": 5,
+     "Max": 5
+    }
+   },
+   "44": {
+    "FrameIndex": {
+     "Min": 6,
+     "Max": 6
+    }
+   },
+   "47": {
+    "FrameIndex": {
+     "Min": 7,
+     "Max": 7
+    }
+   },
+   "49": {
+    "FrameIndex": {
+     "Min": 8,
+     "Max": 8
+    }
+   },
+   "51": {
+    "FrameIndex": {
+     "Min": 9,
+     "Max": 9
+    }
+   },
+   "53": {
+    "FrameIndex": {
+     "Min": 10,
+     "Max": 10
+    }
+   },
+   "57": {
+    "FrameIndex": {
+     "Min": 11,
+     "Max": 11
+    }
+   },
+   "60": {
+    "FrameIndex": {
+     "Min": 12,
+     "Max": 12
+    }
+   },
+   "67": {
+    "FrameIndex": {
+     "Min": 13,
+     "Max": 13
+    }
+   },
+   "76": {
+    "FrameIndex": {
+     "Min": 14,
+     "Max": 14
+    }
+   },
+   "87": {
+    "FrameIndex": {
+     "Min": 15,
+     "Max": 15
+    }
+   },
+   "96": {
+    "Opacity": 1.0
+   },
+   "100": {
+    "Opacity": 0.0
+   }
+  }
+ }
+}

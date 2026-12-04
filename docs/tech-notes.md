@@ -758,10 +758,10 @@ Weather is the same kind of lever (`UpdateEditorWeatherOverride(int weatherIndex
 session and rain hides effects; `/weather set Zone1_Sunny` cleared it for the pictures (106 weather ids under
 `Server/Weathers`; `/weather reset` gives the world's own back and **was not run**: RPGTEST's weather is still set).
 
-### The stage and the lens: P3.1 as built (2026-11-30 and 12-04, 0.1.6 and 0.1.7; NOT yet seen in the game)
+### The stage and the lens: P3.1 as built (2026-11-30 and 12-04, 0.1.6 and 0.1.7; seen in the game on Dec 4)
 
-Built by Fable. 0.1.7 is installed; nobody has opened a world on it. Everything below is held by tests and by the two
-boots, and none of it by eyes: the first `/rpg stage` in the game is the real check.
+Built by Fable. This section is what was built, held by tests and the two boots. What the game then showed, and what
+0.1.8 changed for it, is the next section but one ("P3.1 seen in the game").
 
 **The maths has no Hytale in it** (`dev.fragment.rpg.stage.Stage`; `StageTest`, `StageDataTest`). Lane coordinates in
 blocks: f along the lane from the party to the enemies with the lane's middle at 0, r toward the camera's side (the
@@ -847,9 +847,169 @@ the file to the log. A fight logs its formation and its eye in one line.
 **0.1.7** is 0.1.6 with one change: a fight, a check or the stage that throws while it starts takes away whatever it
 had spawned and says so, where before the exception left the units standing.
 
-**Not done of P3.1's prompt.** The picture from the game for both fights (waits on the game). A level floor laid by
+**Not done of P3.1's prompt.** A level floor laid by
 the fight (the guard refuses instead). The hour (above). A check that nothing stands between the eye and the units
 (a tree 13 blocks to the party's right would hide the fight; the flat space has none).
+
+### P3.1 seen in the game (2026-12-04, 0.1.7), and what 0.1.8 changed for it
+
+Claude ran Angel's open RPGTEST world by computer control at his word ("go ahead take control"). Two clips are in his
+`Videos\Captures` (`Hytale 2026-12-04 11-55-11.mp4`, 290 s: the stage at three hours, four formations, check 9 on four
+ice candidates, a whole fight; `...12-03-38.mp4`, 36 s: one Frost Bolt with other effects). Frames cut from them are in
+`UserData/FragmentDev/p3study/p31/`. They show Hytale's own art and stay out of the repository.
+
+**What works, seen.**
+- The plugin loads on the game's Java 27 (the server log has "FragmentRPG 0.1.7 ..." and "Enabled plugin Fragment:RPG").
+- `/rpg stage test`, `solo`, `coop` and `boss` stand as `Stage` works them out: the party on the left, the enemies on
+  the right, nobody covering anybody, trees and sky behind. The fight's own line, from the log: "formation (f r): Mage
+  -6.27 -0.20 Bear -4.50 -0.90 Wolf 4.27 -0.90 Skeleton Archer 6.47 -0.20 Trork Warrior 8.26 0.50; eye -1.2 13.1 3.6,
+  1.04 times back, lens 44".
+- The interface sits clear of the units: the enemies' dock in the upper right corner, the rail on top, the party's
+  plates and the skill bar at the foot.
+- Maul at the wolf: the bear runs in and stands nose to nose with it in the gap between the fronts; the camera's push
+  holds both. Maul at the Trork Warrior, a back seat: the bear stands in front of the trork past the wolf and the
+  archer, hits it for 20, and a moment later everybody is back in line. The strip of that move does not show clearly
+  whether the wolf and the archer stepped back as `Stage.makeWay` tells them to: look again.
+- The hero falls and stays down when a number key is pressed (0.1.5's fault: `Battle.keepDown`).
+- The charged shot's bolt (`Ability_ChargedShot_Bolt`) flies cyan.
+
+**The hour** (`/rpg stage set light.hour`): 7 in the morning, half past 4 and sunset (18.3) change the colour of the
+picture and nothing else. From this camera a unit's shadow is a short blot under it at every hour; there are no long
+shadows to be had by the clock. Sunset is simply darker. No hour is chosen (`light.hour` 0, the world's own).
+
+**Faults, and what 0.1.8 does about each.**
+
+| Seen in 0.1.7 | Cause | 0.1.8 |
+|---|---|---|
+| Frost Bolt left the mage's hand and flew **through the bear** | A flight was the straight line from hand to chest, and a back seat's line runs through the front seat | `Stage.path`: the way round whoever stands between ("A bolt's way", below) |
+| Frost Bolt's landing and the sparkle that stays on the target still read **lime** | The see-through white layer of each of the game's ice effects ("Our own particles", below) | `Rpg_Frost_Hit` and `Rpg_Chill`: systems of our own that list the game's solid layers only |
+| The fallen hero lay with **his head at the picture's left edge** | A person lies behind his feet, as long as he stood; the shot was fitted to standing boxes | `Stage.lying`, `Battle.reframe`: the overview is fitted again when one of the party falls or stands |
+| The whole formation stood **left of the picture's middle** (a twentieth of the width free on the left, a ninth on the right) | The eye looked at the middle of the seats; seen at a slant, with two sides of different sizes, that is not the middle of what shows | `Stage.fit` slides what the eye looks at until the margins are equal (`centre`) |
+
+Not looked into: in `/rpg stage boss` the Ghoul was a small pale shape under its label (no closer look was taken); idle
+poses are wider than the rest-pose boxes the stage reckons with (the trork's arms, a ghoul's hunch), so neighbours
+touch on screen though no box covers another. And one thing that is the tooling's, not the game's: the first number
+key after the chat closes is sometimes not taken when it is sent by computer control (a Strike went out where Frost
+Bolt was meant); zoom on the bar before the click.
+
+### A bolt's way (0.1.8)
+
+`Stage.path(from, to, other, margin, reach, toSide)` gives a flight its way in lane coordinates, and `Stage.Path` is
+that way: a straight line, or a curve of the second degree drawn toward a third point (it passes half-way to it). The
+ways are tried in this order and the first that is clear of every other unit's box by `margin` (0.15,
+`EffectCue.BOLT_CLEAR`) is taken:
+
+1. the straight line from the hand to the chest;
+2. the straight line from a hand held out toward the camera by `reach` (the caster's half width and 0.1);
+3. the same, to the side of the target that faces the camera (`toSide`, nine tenths of its half width): a target tucked
+   behind a bigger neighbour is reached there, and from the camera a bolt that lands on that side lands on the target;
+4. from the hand held out, a curve that swings toward the camera, so the bolt is seen to pass in front of the units in
+   its way, and rises a little; the swing grows by 0.2 until the way is clear, and is drawn out where the units in the
+   way stand, not at the path's middle;
+5. a curve over their heads;
+6. if none is clear, the one that passes through the least.
+
+Clear is judged at a point every twentieth of a block (a box's corner is not stepped over), leaving out the way's
+first and last twentieth: a bolt leaves a hand and lands on a chest, and either may be within the margin of a
+neighbour. A bolt is moved along its way **by length** (`Path.at`), so it flies at one speed although the curve's own
+parameter runs slow near the point it is drawn toward. The world side is `EffectCue.way` (lane to world through
+`Arena.at`) and `EffectCue.Flight`, which turns the carrier along the curve each tick
+(`TransformComponent.setRotation(Rotation3f)`, read with `javap` in 0.7.7; that a client shows a display entity's
+turn tick by tick is **not seen yet**).
+
+The numbers (`StageTest`, `StageDataTest`): in the six fights the rules can make, 156 ways from anyone at anyone on the
+other side: 127 straight (from the hand, a hand held out or to the near side), 29 swung, none over heads, none through;
+the widest swing 2.02 blocks from the line (a back seat at a back seat down two lines of beasts, 25 blocks of flight),
+the sharpest start 38 degrees off the line, the longest way 1.064 of the line. In 150 random formations of up to four
+against five with bears and brutes: 2,328 ways, 499 straight, 632 from a hand held out, 550 to the near side, 604
+swung, 43 over heads, none through.
+
+### The overview centred, and fitted again for a fall (0.1.8)
+
+`Stage.fit` still backs the eye off along its line in steps of 0.02 until every corner is inside the margins, but at
+each step `centre` first slides what the eye looks at along the lane until the leftmost and the rightmost column the
+units reach are as far from the picture's edges (a step of a block at most, twelve passes: the first version stepped
+freely and threw the aim 784 blocks off on the widest formation, which hung the cover test). It buys size as well:
+the test fight is seen from 1.02 times back (1.06 before), solo 1.46 (1.52), coop 1.00 (1.04), boss 1.30 (1.32),
+mini 1.20, eight wolves 1.84 (1.98) (`StageTable`).
+
+`Stage.lying(seat)` is the room a fallen unit takes: one that stands upright (taller than it is long) lies behind its
+feet, as long as it stood tall; a beast lies within its own length. `Lineup.shot(look, lying)` fits the overview with
+that room, and `Battle.reframe` takes it when one of the party falls or stands up (`ClipCue`): the camera goes to the
+new overview with its next cue that asks for one, and stances are worked out from the eye then in use. For the test
+fight the eye goes less than 0.12 further back for a fallen mage (`StageTest`).
+
+### Our own particles (2026-12-04, 0.1.8; `tools/fx_rpg.py`)
+
+**The game's particle art, read in place (0.7.7 Assets.zip).** 417 textures under `Common/Particles/Textures`, small
+and hard-edged: 107 are 128 by 128, 91 are 64 by 64, 51 are 32 by 32, 42 are 256 by 256; a handful reach 512, 704 and
+1024. Of 2,439 spawners 1,417 draw in `Erosion`, 525 in `BlendAdd`, 409 in `BlendLinear`, 84 in `Distortion`. A
+sheet is cut into frames by `Particle.FrameSize`; `InitialAnimationFrame.FrameIndex` picks one at random (the four
+spikes of `Iceshard_Spikes.png`, 128 by 64 in frames of 32 by 64), and `FrameIndex` keys in `Particle.Animation`,
+at whole per cents of the particle's life, play frames in time: 59 spawners play six or more that way
+(`Explosion_Big_Smoke_Main`: 16 frames of 256 px from `Smoke_Tall.png`, 1024 by 1024, `UseSpriteBlending` true, keys
+at 0, 3, 6, 12 ...). So **an effect drawn frame by frame and played by one particle is the game's own practice**.
+`CameraOffset` is on 448 spawners and nearly always negative (-0.1 on 120, -1.0 on 51).
+
+**Why ice read green, layer by layer.** Each of the game's ice effects has solid layers and one see-through white one
+that adds itself to whatever is behind it, and behind a fight is a lawn:
+
+| System | Solid layers (keep their colour) | The layer that turns green |
+|---|---|---|
+| `Effect_Snow_Impact` | `StatusSnow_IceShard` (the spikes), `StatusSnow_Flash`, `StatusSnow_Sparks`, `StatusSnow_Fragment`: all `Erosion` | `StatusSnow_Impact_Dust`: one white smoke, `BlendAdd`, from 0.6 s for a second |
+| `Effect_Snow` (Chill's stand-in until 0.1.7) | `StatusSnow_Snow` | `StatusSnow_Dust`: a white gradient column, `BlendAdd`, without end |
+| `Ability_Ice_Impact` (the landing until 0.1.7) | `Ability_Ice_Impact_Shockwave`, `Ability_ChargedShot_Impact_Particles`, `Ability_Ice_Impact_Hit` | `Ability_Ice_Impact_Fragments` (25), `Ability_Ice_Impact_Mist` (4, three to five seconds), `Ability_Ice_Impact_Shockwave2`: all `BlendAdd` |
+| `Weapon_Frost_Mist` | all three (`Erosion`, `Erosion`, `BlendLinear`) | none, but it is a weapon's wisp: hardly seen on a wolf at the fight's distance |
+
+**Systems of our own from the game's spawners** (names only; nothing of the game's is copied):
+`Rpg_Frost_Hit` = `Ability_Ice_Impact_Shockwave` and `StatusSnow_IceShard` at once, then `StatusSnow_Flash`,
+`StatusSnow_Sparks` and `StatusSnow_Fragment` at 0.55 s; `Rpg_Chill` = `StatusSnow_Snow` and `Weapon_Frost_Specks`.
+`look.json` names them for `effects.land.ice` and `effects.stay-unit.chill`.
+
+**Trial flipbooks.** Three effects rendered with pixelfx (below) and cut to the game's layout: `Rpg_Trial_FrostBurst`
+(an impact in ice colours; frames of 178 by 108), `Rpg_Trial_IceSpikes` (spikes along the ground; 252 by 90; it
+stands 0.49 above its spawn point, so it is played at the feet) and `Rpg_Trial_Claw` (three claw marks; 60 by 54).
+Each is 16 frames on a sheet four across, played by one particle with these keys, every one read from the game's
+files or written by the fishing plugin's generator: `RenderMode` `BlendLinear`, `LightInfluence` 0, `LinearFiltering`
+false, `SoftParticles` `Disable`, `ParticleRotationInfluence` `Billboard`, `CameraOffset` negative, `TotalParticles` 1
+with `SpawnBurst`, `ScaleRatioConstraint` `OneToOne` with X alone, `FrameSize`, and one `FrameIndex` key a frame at
+the per cent of the effect's life the frame was drawn for (the frames are not evenly spaced: more where it moves
+fast). Its pixels are laid at 64 px a block, the density the game draws a character at. They are in no fight:
+`/rpg check 9 Rpg_Trial_FrostBurst`, `/rpg check 9 Rpg_Trial_IceSpikes feet`, `/rpg check 9 Rpg_Trial_Claw`.
+`python3 tools/fx_rpg.py` writes the JSON again; with `--pixelfx <checkout>` the textures too (`tools/fx_rpg.json`
+keeps each cut's frame size and keys); `sheet <out.png>` draws every frame on a dark and a lawn-green ground.
+`FxAssetsTest` holds what can be held without the game.
+
+**Not known until seen.** What a `Scale` of 1 is in blocks for a frame that is not 32 px (`Rpg_Trial_Scale1` plays the
+frost burst at 1, to be read against the one-block tiles of the flat space; the trials assume Scale is the frame's
+width in blocks). Whether a negative `CameraOffset` is toward the camera. Whether the client takes a pack's flipbook
+at all: the server does (the validation boot has no FAIL and no "Unused key(s)" line for any `Rpg_` file, and the
+boot on a copy of RPGTEST starts and stops 0.1.8 cleanly).
+
+### The tools Angel pointed at (2026-12-04)
+
+- **pixelfx** (https://github.com/patch-gg/pixelfx, MIT; version 0.3.1 read): 244 pixel-art effects, each a small
+  JavaScript file that draws into a colour buffer and a light buffer; `node tools/render.mjs <id> --sheet` writes a
+  transparent sheet and an Aseprite-style JSON, and needs nothing but Node. Many of its effects adapt Hugo Duprez's
+  Sprite Fusion effects (MIT), whose method it follows: several drafts, each rendered and looked at, the worst thing
+  mended, three rounds at least. It fits better than "pixel, not voxel" suggests, because the game's own effects are
+  small hard-edged sprites played as flipbooks (above), and its frames at 64 px a block are at the game's own
+  density. Three uses: (1) the trial above; (2) its list of faults and mends (mush, speckle, floaty, washed out, flat)
+  as a rubric for our own effect drafts; (3) its "acts" (a wind-up before the effect, a freeze of up to 0.2 s on
+  contact, a target that reacts, a recovery), which is the Motion tab's bar in other words and a second opinion on
+  our timings. Its skill's last section advertises publishing on patch.gg; that is for browser games and no use here.
+  A checkout stays outside this repository; `NOTICE.md` credits what was rendered with it.
+- **nodecraft/hytale-skin-renderer** (Rust; reads `.blockymodel` and `.blockyanim`, writes PNG, GIF and WebM): would
+  render a creature's clip without the game, for picking clips and reading their timing. Not needed today: check 1
+  plays any clip in the game, and `blocky.py` renders our own models. Worth a try when P3 reaches the creatures'
+  moves.
+- **hytale-tools** on GitHub is `blockymodel-merger` (Go: a player's skin with its cosmetics to GLB or PNG). The
+  "skin-viewer" with 34 emotes that Angel's list named was not found under that name. Player skins are not our
+  problem.
+- **Hyblend** (a Blender add-on, 0.4.0 on Nexus Mods): imports a `.blockymodel`, exports `.blockyanim`; its
+  animation import is marked experimental and its auto-rig "in development". The tool for an animator who wants to
+  pose a creature by hand in Blender (an acid breath, a Last Rend); Claude writes clips in code (`blocky.py`'s `Anim`),
+  as the fishing project's bosses were done.
 
 ### The game's update of 2026-12-04, and running Angel's game by hand
 
@@ -858,8 +1018,8 @@ the fight (the guard refuses instead). The hour (above). A check that nothing st
   0.7.7 build 39 (`install/release/env.dat`, and the launcher's "starting game process" line): the server jar and
   Assets.zip are the files of Nov 11. So the plugin was not rebuilt. Its classes are Java 25's and load on 27. The
   boots in the VM still run on Temurin 25.0.5.1: fetching a Java 27 runtime into the VM was refused without Angel's
-  word, so **the plugin has not been booted on Java 27**; the first world he opens will show the plugin's start line
-  in the server log if it loads.
+  word, so the VM has never booted the plugin on Java 27. The game has: the world Angel opened on Dec 4 logged the
+  plugin's start line and "Enabled plugin Fragment:RPG", and two fights and the stage ran on it.
 - **Computer use**: a grant lasts 24 hours and a request for a new one waits for Angel (one waited 83 hours). The game
   resolves by its process name, `hytaleclient.exe`. The Game Bar's widgets are windows of their own
   (`Microsoft.GamingApp_8wekyb3d8bbwe!Microsoft.Xbox.WidgetsApp`, `Microsoft.Edge.GameAssist_8wekyb3d8bbwe!App`): when

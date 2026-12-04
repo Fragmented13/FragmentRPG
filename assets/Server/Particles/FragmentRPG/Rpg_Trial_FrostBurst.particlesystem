@@ -1,0 +1,12 @@
+{
+ "Spawners": [
+  {
+   "SpawnerId": "Rpg_Trial_FrostBurst",
+   "FixedRotation": true
+  }
+ ],
+ "LifeSpan": 1.1,
+ "CullDistance": 96,
+ "BoundingRadius": 4.0,
+ "IsImportant": false
+}

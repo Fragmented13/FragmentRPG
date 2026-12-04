@@ -767,3 +767,66 @@ waited 83 hours. On Dec 4 he wrote "also an update for hytale happened".
 - A boot on Java 27, if he allows the runtime to be fetched into the VM.
 - P3.2's other half (plates over the units, check 12) now has its lens.
 
+## 2026-12-04, 11:50 to 13:00 Central: 0.1.7 seen in the game, 0.1.8 built on what it showed, pixelfx (Fable 5.2)
+
+Angel: "go ahead take control", "World already opened"; later, with a link and two screenshots of tool lists: "Would
+these help? If you think so research them and do whatever with them they seem good ... https://github.com/patch-gg/pixelfx".
+
+**What happened**
+- **0.1.7 was looked at in his game** by computer control: the stage (`/rpg stage test`, `solo`, `coop`, `boss`), the
+  same stage at three hours, check 9 on four ice candidates, and a whole fight (seed 4159369784, lost in 4 rounds,
+  133 s), then one more Frost Bolt with other effects. Tech notes, "P3.1 seen in the game", has all of it. In short:
+  the side-on stage, the fitted camera, the interface's places, the melee stance and the hero staying down all work
+  as built; the plugin runs on the game's Java 27; the hour changes the picture's colour and gives no long shadows.
+- **Four faults found, all mended in 0.1.8**: a bolt flew through the bear; ice still landed lime; the fallen hero's
+  head lay at the picture's edge; the formation stood left of the picture's middle.
+- **0.1.8** (by Fable): `Stage.path` and `Stage.Path` (a bolt's way round whoever stands between, flown at one speed
+  and turned along its curve); `Stage.fit` centres what shows (`centre`); `Stage.lying`, `Lineup.shot`,
+  `Battle.reframe` (the overview fitted again when one of the party falls or stands); the pack's first particle
+  assets (`tools/fx_rpg.py`): `Rpg_Frost_Hit` and `Rpg_Chill`, systems of our own that list only the solid layers of
+  the game's ice effects, named by `look.json`; `/rpg check 9 <name> feet` plays an effect at the wolf's feet.
+- **Why ice read green is now known layer by layer** (tech notes, "Our own particles"): each of the game's ice
+  effects carries one see-through white layer (`BlendAdd`) that adds itself to the lawn behind it. The game's own
+  particle art was read too: small hard-edged sprites, most of them 64 to 128 px, and 59 spawners that play a sheet
+  frame by frame with one particle.
+- **pixelfx** (MIT) was read, run and tried: three of its effects were rendered and cut to the game's flipbook layout
+  as trials (`Rpg_Trial_FrostBurst`, `Rpg_Trial_IceSpikes`, `Rpg_Trial_Claw`; in no fight, check 9 shows them;
+  `NOTICE.md` credits them). The other tools on his list (a skin renderer, a skin merger, a Blender add-on) are
+  written up in the tech notes, "The tools Angel pointed at"; none is needed now.
+- His stop: at 12:15 he pressed Esc by accident ("keep going, pressed esc on accident"), which stopped a test run and
+  this chat's use of his computer; he closed the world at 12:24. So 0.1.8 was built and booted without the game open.
+
+**Numbers**
+- `mvn -q test`: 155 tests (148 before). New: `StageTest` a bolt passes whoever stands between (2,328 ways in 150
+  random formations, none through anybody), a bolt flies at one speed along a curve, the overview makes room for a
+  fallen hero, and the fitted shot stands the units in the picture's middle (240 formations, within 3 px);
+  `StageDataTest` in the six fights the rules can make every bolt has a clear way (156 ways: 127 straight, 29 swung,
+  widest 2.02 blocks, sharpest start 38 degrees, none over heads); `FxAssetsTest` 3 (systems name spawners that
+  exist, a flipbook plays its frames in order from a sheet that holds them, `look.json` names no system the pack
+  lacks and no trial).
+- The eye stands nearer now that the picture is centred: test fight 1.02 times back (1.06), solo 1.46 (1.52), coop
+  1.00 (1.04), boss 1.30 (1.32), eight wolves 1.84 (1.98).
+- Boots of `FragmentRPG-0.1.8-a.jar` (sha256 5426e645...) in the PC's VM: validation exit 124, no FAIL, no "Unused
+  key(s)" for any `Rpg_` file; full boot on a copy of RPGTEST exit 0, the plugin enabled and shut down cleanly.
+- A mistake of mine on the way: the first centring stepped freely and, on the widest formation, threw the aim 784
+  blocks off; the cover test then ran for five minutes on pictures a hundred thousand pixels wide. A step is now a
+  block at the most.
+
+**In his game and on his PC**
+- Installed: still `UserData/Mods/FragmentRPG-0.1.7.jar`. **0.1.8 is staged** (`FragmentDev/FragmentRPG-0.1.8-a.jar`)
+  **and not installed**: the client has not shown a flipbook from a pack yet, and a build is not left in his game
+  that nobody has opened a world on.
+- RPGTEST: closed by him at 12:24. Its weather is still `Zone1_Sunny` (set Nov 30); `/weather reset` was not run.
+- Two clips of mine in `Videos\Captures` (2026-12-04 11-55-11, 641 MB; 12-03-38, 79 MB) besides the one of Nov 30,
+  and frames in `UserData/FragmentDev/p3study/p31`. His to delete. `FragmentDev` also has the 0.1.5 to 0.1.7 jars.
+- Computer control: his Esc dropped every grant; a new request waits for him.
+
+**Open**
+- **0.1.8 in the game**: install with the world closed, then a Frost Bolt (does it pass in front of the bear, does
+  it turn along its way, does the landing read as ice, does Chill), a fall (does the picture make room), the stage
+  (does it stand in the middle), and whether the wolf and the archer step back for a Maul at the trork.
+- **The trials**: `/rpg check 9 Rpg_Trial_Scale1` first (how big is a Scale of 1), then the three. They decide whether
+  P3's effects are flipbooks of this kind, and at what size.
+- The hour: none chosen; long shadows are not to be had by the clock. Beast lines: one echelon, or two ranks.
+- The Ghoul's look on the boss stage; idle poses wider than the boxes.
+- P3.2's other half (plates over the units, check 12).

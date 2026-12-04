@@ -599,8 +599,9 @@ final class Checks {
     /**
      * /rpg check 9 <name> [number]. A name that is a model asset is flown from where you stand to the wolf, as a bolt
      * flies in a fight (number: the flight in milliseconds, 400 if none); any other name is played as a particle system
-     * at the wolf's chest (number: its scale, 1 if none). Ten times, two seconds apart: what stands in for an effect is
-     * looked at here before look.json names it.
+     * at the wolf's chest (number: its scale, 1 if none; the word feet instead: at its feet, for an effect that stands
+     * on the ground). Ten times, two seconds apart: what stands in for an effect is looked at here before look.json
+     * names it, and so is a particle system of our own (tools/fx_rpg.py) before any move plays it.
      */
     private static String nine(Run r, String name, String more) {
         if (name == null || name.isBlank()) {
@@ -621,7 +622,9 @@ final class Checks {
         cam.shot(eye, mid, 1f);
         r.eye = eye;
         boolean model = com.hypixel.hytale.server.core.asset.type.model.config.ModelAsset.getAssetMap().getAsset(name) != null;
-        double number = RpgCommand.parse(more == null ? "" : more);
+        boolean feet = more != null && more.trim().equalsIgnoreCase("feet");
+        Vector3d at = feet ? new Vector3d(seat).add(0, 0.05, 0) : chest;
+        double number = feet ? 0 : RpgCommand.parse(more == null ? "" : more);
         int ms = (int) (number > 0 ? number : 400);
         float scale = (float) (number > 0 ? number : 1);
         List<EffectCue.Flight> flying = new ArrayList<>();
@@ -631,12 +634,12 @@ final class Checks {
                 long now = System.currentTimeMillis();
                 if (model) {
                     Ref<EntityStore> bolt = EffectCue.carrier(r.store(), name, hand, chest, ms / 1000.0 + 1.5);
-                    if (bolt != null) flying.add(new EffectCue.Flight(r.store(), bolt, new Vector3d(hand), new Vector3d(chest), now, ms));
+                    if (bolt != null) flying.add(new EffectCue.Flight(r.store(), bolt, EffectCue.straight(hand, chest), now, ms));
                     log(9, "%d: the model %s flies %.1f blocks in %d ms%s", shot, name, hand.distance(chest), ms, bolt == null ? " (NOT made)" : "");
                 } else {
                     try {
-                        com.hypixel.hytale.server.core.universe.world.ParticleUtil.spawnParticleEffect(name, chest, 0f, 0f, 0f, scale, 0f, r.store());
-                        log(9, "%d: the particle system %s at scale %.2f", shot, name, scale);
+                        com.hypixel.hytale.server.core.universe.world.ParticleUtil.spawnParticleEffect(name, at, 0f, 0f, 0f, scale, 0f, r.store());
+                        log(9, "%d: the particle system %s at scale %.2f, at the wolf's %s", shot, name, scale, feet ? "feet" : "chest");
                     } catch (RuntimeException e) {
                         log(9, "%d: the particle system %s could not be played: %s", shot, name, e);
                     }
@@ -647,7 +650,7 @@ final class Checks {
             long now = System.currentTimeMillis();
             flying.removeIf(f -> !f.run(now));
         };
-        ask(r, (model ? "the model " + name + " flies from you to the wolf in " + ms + " ms" : "the particle system " + name + " plays at the wolf, scale " + scale)
+        ask(r, (model ? "the model " + name + " flies from you to the wolf in " + ms + " ms" : "the particle system " + name + " plays at the wolf's " + (feet ? "feet" : "chest") + ", scale " + scale)
                 + ", ten times, two seconds apart");
         r.until = 22000;
         return null;

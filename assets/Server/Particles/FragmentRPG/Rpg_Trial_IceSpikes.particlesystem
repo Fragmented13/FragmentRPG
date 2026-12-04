@@ -1,0 +1,15 @@
+{
+ "Spawners": [
+  {
+   "SpawnerId": "Rpg_Trial_IceSpikes",
+   "FixedRotation": true,
+   "PositionOffset": {
+    "Y": 0.492
+   }
+  }
+ ],
+ "LifeSpan": 3.2,
+ "CullDistance": 96,
+ "BoundingRadius": 4.0,
+ "IsImportant": false
+}

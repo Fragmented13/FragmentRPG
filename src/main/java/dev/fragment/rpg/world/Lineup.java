@@ -59,6 +59,20 @@ final class Lineup {
         return new Lineup(arena, List.of(mine), new ArrayList<>(seats.subList(party.size(), seats.size())), Stage.fit(seats, lens, ASPECT));
     }
 
+    /**
+     * The overview when some of the units lie on the ground: a person who has fallen lies behind its feet, its own
+     * height long (Stage.lying), and the first hero to fall on the new stage lay with its head at the picture's left
+     * edge. The shot is fitted again with that room in it (Battle.reframe). Nobody lying: the overview as laid.
+     */
+    Stage.Shot shot(Look look, List<Stage.Seat> lying) {
+        List<Stage.Seat> held = all();
+        for (Stage.Seat s : lying) {
+            int i = held.indexOf(s);
+            if (i >= 0) held.set(i, Stage.lying(s));
+        }
+        return Stage.fit(held, look.lens(), ASPECT);
+    }
+
     /** Every seat, the party's first. */
     List<Stage.Seat> all() {
         List<Stage.Seat> out = new ArrayList<>(party);

@@ -1,0 +1,20 @@
+{
+ "Spawners": [
+  {
+   "SpawnerId": "StatusSnow_Snow",
+   "PositionOffset": {
+    "Y": 0.9
+   }
+  },
+  {
+   "SpawnerId": "Weapon_Frost_Specks",
+   "PositionOffset": {
+    "Y": 0.3
+   }
+  }
+ ],
+ "LifeSpan": 1.6,
+ "CullDistance": 96,
+ "BoundingRadius": 4.0,
+ "IsImportant": false
+}

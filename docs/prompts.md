@@ -126,7 +126,7 @@ step with a mock and the assets; the code is built from the step's prompt here.
 | Step | In short | Prompt |
 |---|---|---|
 | P3.0 | Six faults: **built and played Nov 30 (0.1.5)**; the hero's pose on a key press and the ice bolt mended in 0.1.6, unseen | Below, with what was built |
-| P3.1 | Stage and lens: **built (0.1.6, 0.1.7), installed Dec 4, not yet seen in the game** | Below, with what was built |
+| P3.1 | Stage and lens: **built (0.1.6, 0.1.7), seen in the game Dec 4; 0.1.8 mends what the look found and is not installed yet** | Below, with what was built |
 | P3.2 | Interface kit, look A: **built Nov 30 (0.1.3, 0.1.4), plates docked**; its "over" half and check 12 follow P3.1 | Below, with what was built |
 | P3.3 | Hit feel | After P3.1 |
 | P3.4 | The party's moves | After P3.3 |
@@ -170,7 +170,7 @@ Then: a validation boot and a full boot on a copy of RPGTEST, the jar staged und
 installing. Log the session in docs/build-log.md with what each fault's cause turned out to be.
 ```
 
-### P3.1: the stage and the lens (built as 0.1.6 and 0.1.7 by Fable; not yet seen in the game)
+### P3.1: the stage and the lens (built as 0.1.6 and 0.1.7 by Fable; seen in the game Dec 4; 0.1.8 staged)
 
 What was built: `docs/tech-notes.md`, "The stage and the lens: P3.1 as built". It differs from this prompt in two
 places, each because the prompt's own rule failed when it was worked out: the seats' depths do not alternate (a unit

@@ -206,29 +206,247 @@ public final class Stage {
         return out;
     }
 
+    /**
+     * The room a unit takes when it has fallen. One that stands upright (taller than it is long) lies behind its feet,
+     * as long as it stood tall: the game's own Death and Sleep clips lay a person down backward. A beast is longer
+     * than it is tall and lies within its own length.
+     */
+    public static Seat lying(Seat s) {
+        Size z = s.size();
+        if (z.tall() <= z.nose() + z.tail()) return s;
+        return new Seat(s.f(), s.r(), new Size(z.nose(), Math.max(z.tail(), z.tall()), z.halfWide(), z.tall()), s.enemy());
+    }
+
+    // ---------------------------------------------------------------------------------------- a bolt's way
+
+    /**
+     * A bolt's way from a hand to a chest: a straight line, or a curve of the second degree drawn toward a third point
+     * (it passes half-way to it). Its points are plain triples, so the same class serves the lane's {f, r, u} and the
+     * world's {x, y, z}. A bolt is moved along it by length, so it flies at one speed however the curve is drawn.
+     */
+    public static final class Path {
+        private static final int PARTS = 48;
+        public final double[] from, via, to;
+        private final double[] sums = new double[PARTS + 1];
+
+        public Path(double[] from, double[] via, double[] to) {
+            this.from = from;
+            this.via = via;
+            this.to = to;
+            double[] last = from;
+            for (int i = 1; i <= PARTS; i++) {
+                double[] p = raw(i / (double) PARTS);
+                sums[i] = sums[i - 1] + Math.sqrt((p[0] - last[0]) * (p[0] - last[0]) + (p[1] - last[1]) * (p[1] - last[1]) + (p[2] - last[2]) * (p[2] - last[2]));
+                last = p;
+            }
+        }
+
+        public boolean straight() {
+            return via == null;
+        }
+
+        public double length() {
+            return sums[PARTS];
+        }
+
+        /** The point that has the share p of the way behind it, p from 0 to 1. */
+        public double[] at(double p) {
+            return raw(t(p));
+        }
+
+        /** The way a bolt points there (not of unit length). */
+        public double[] heading(double p) {
+            double t = t(p);
+            double[] d = new double[3];
+            for (int i = 0; i < 3; i++) {
+                d[i] = via == null ? to[i] - from[i] : 2 * (1 - t) * (via[i] - from[i]) + 2 * t * (to[i] - via[i]);
+            }
+            return d;
+        }
+
+        /** How far the way leaves the straight line between its ends, at most. */
+        public double swing() {
+            if (via == null) return 0;
+            double[] line = sub(to, from);
+            double len = Math.sqrt(dot(line, line)), most = 0;
+            if (len <= 0) return 0;
+            for (int i = 1; i < PARTS; i++) {
+                double[] d = sub(raw(i / (double) PARTS), from);
+                double along = dot(d, line) / len;
+                most = Math.max(most, Math.sqrt(Math.max(0, dot(d, d) - along * along)));
+            }
+            return most;
+        }
+
+        private double[] raw(double t) {
+            double[] p = new double[3];
+            for (int i = 0; i < 3; i++) {
+                p[i] = via == null ? from[i] + (to[i] - from[i]) * t : (1 - t) * (1 - t) * from[i] + 2 * t * (1 - t) * via[i] + t * t * to[i];
+            }
+            return p;
+        }
+
+        /** The curve's own parameter where the share p of its length lies behind. */
+        private double t(double p) {
+            p = Math.max(0, Math.min(1, p));
+            if (via == null || sums[PARTS] <= 0) return p;
+            double want = p * sums[PARTS];
+            int i = 1;
+            while (i < PARTS && sums[i] < want) i++;
+            double part = sums[i] - sums[i - 1];
+            return (i - 1 + (part <= 0 ? 0 : (want - sums[i - 1]) / part)) / PARTS;
+        }
+    }
+
+    /**
+     * The way a bolt takes from a caster's hand to its target's chest past the units that stand between the two
+     * (lane coordinates). A bolt from a back seat would otherwise fly through whoever stands in front of its caster:
+     * the first Frost Bolt on the new stage came out of the bear's mouth. The ways are tried in this order and the
+     * first that is clear is taken: the straight line; the straight line from a hand held out toward the camera by
+     * reach; the same to the side of the target that faces the camera (a target that stands tucked behind a bigger
+     * neighbour is reached there, and from the camera a bolt that lands on that side lands on the target); from the
+     * hand held out, a curve that swings toward the camera, so the bolt is seen to pass in front of the units in its
+     * way, rising a little, by as little as clears them; and a curve over their heads. If none is clear, the one that
+     * passes through the least. Clear means margin from every box of other.
+     *
+     * @param from   where it would start, {f, r, u}
+     * @param to     where it lands
+     * @param other  everyone but the caster and the target
+     * @param reach  how far to the side the caster can hold a bolt out (its half width and a little)
+     * @param toSide how far toward the camera from to the target's side is (a little less than its half width)
+     */
+    public static Path path(double[] from, double[] to, List<Seat> other, double margin, double reach, double toSide) {
+        Path best = new Path(from, null, to);
+        int least = struck(best, other, margin, null);
+        if (least == 0) return best;
+        double[] out = {from[0], from[1] + reach, from[2]};
+        double[] side = {to[0], to[1] + toSide, to[2]};
+        for (double[] end : new double[][]{to, side}) {
+            Path way = new Path(out, null, end);
+            int n = struck(way, other, margin, null);
+            if (n == 0) return way;
+            if (n < least) {
+                least = n;
+                best = way;
+            }
+        }
+        for (double[] end : new double[][]{to, side}) {
+            // the swing is drawn out where the units in the way stand, not at the middle
+            List<Seat> hit = new ArrayList<>();
+            struck(new Path(out, null, end), other, margin, hit);
+            double f0 = Double.MAX_VALUE, f1 = -Double.MAX_VALUE, near = -Double.MAX_VALUE;
+            for (Seat s : hit) {
+                f0 = Math.min(f0, s.f0());
+                f1 = Math.max(f1, s.f1());
+                near = Math.max(near, s.r1());
+            }
+            double span = end[0] - out[0];
+            double share = span == 0 ? 0.5 : Math.max(0.15, Math.min(0.85, ((f0 + f1) / 2 - out[0]) / span));
+            double f = out[0] + span * share, u = Math.max(out[2], end[2]) + 0.5;
+            for (double push = 0.2; push <= 4.0001; push += 0.2) {
+                Path way = new Path(out, new double[]{f, near + margin + push, u + 0.1 * push}, end);
+                int n = struck(way, other, margin, null);
+                if (n == 0) return way;
+                if (n < least) {
+                    least = n;
+                    best = way;
+                }
+            }
+        }
+        double tall = 0;
+        for (Seat s : other) tall = Math.max(tall, s.size().tall());
+        for (double up = tall + 0.5; up <= tall + 3.0001; up += 0.5) {
+            // a curve passes half-way to the point it is drawn toward
+            Path way = new Path(from, new double[]{(from[0] + to[0]) / 2, (from[1] + to[1]) / 2, 2 * up - (from[2] + to[2]) / 2}, to);
+            int n = struck(way, other, margin, null);
+            if (n == 0) return way;
+            if (n < least) {
+                least = n;
+                best = way;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * How much of a way passes through a unit or nearer to one than margin: the number of its points that do, of one
+     * every twentieth of a block or so (a box's corner is not stepped over). The units struck are added to hit, in the
+     * order given, if it is not null. The way's first and last twentieth are not looked at: a bolt leaves a hand and
+     * lands on a chest, and either may lie within margin of a neighbour.
+     */
+    public static int struck(Path way, List<Seat> other, double margin, List<Seat> hit) {
+        int n = Math.max(80, (int) Math.ceil(way.length() / 0.05)), count = 0;
+        boolean[] seen = new boolean[other.size()];
+        for (int i = n / 20; i <= n - n / 20; i++) {
+            double[] p = way.at(i / (double) n);
+            for (int j = 0; j < other.size(); j++) {
+                Seat s = other.get(j);
+                if (p[0] > s.f0() - margin && p[0] < s.f1() + margin && p[1] > s.r0() - margin && p[1] < s.r1() + margin
+                        && p[2] < s.size().tall() + margin) {
+                    count++;
+                    seen[j] = true;
+                    break;
+                }
+            }
+        }
+        if (hit != null) {
+            for (int j = 0; j < other.size(); j++) {
+                if (seen[j]) hit.add(other.get(j));
+            }
+        }
+        return count;
+    }
+
     // ---------------------------------------------------------------------------------------- the shot
 
     /**
-     * The overview for a formation: it looks at the formation's middle and stands back along its line until every unit
-     * is inside the picture's free width (or as far back as it may).
+     * The overview for a formation: it stands back along its line until every unit is inside the picture's free width
+     * (or as far back as it may), and at each step it looks at the point of the lane that puts the units in the
+     * picture's middle (centre).
      */
     public static Shot fit(List<Seat> seats, Lens lens, double aspect) {
-        double[] at = lookAt(seats, lens);
         int w = 1920, h = (int) Math.round(w / aspect);
         double back = 1;
         while (true) {
             double[] eye = eye(lens, back);
-            View v = new View(eye, at, lens.fov(), w, h);
-            boolean ok = true;
-            for (Seat s : seats) {
-                for (double[] c : corners(s)) {
-                    double[] p = v.project(c);
-                    if (p[2] <= 0 || p[0] < w * lens.left() || p[0] > w * (1 - lens.right())) ok = false;
-                }
-            }
+            double[] at = lookAt(seats, lens);
+            double[] span = centre(seats, eye, at, lens, w, h);
+            boolean ok = span[0] >= w * lens.left() - 1 && span[1] <= w * (1 - lens.right()) + 1;
             if (ok || back + 0.02 > lens.maxBack()) return new Shot(eye, at, back);
             back += 0.02;
         }
+    }
+
+    /**
+     * Slides what the eye looks at along the lane until the units stand as far from the picture's left margin as from
+     * its right, and returns the columns they then span, {leftmost, rightmost} px. The eye looks at the lane at a
+     * slant and the two sides differ in size, so the middle of the seats is not the middle of what is seen of them:
+     * the first fights on this stage stood a twentieth of the picture left of its middle. A step is never more than a
+     * block, so a formation far too wide for the eye where it stands cannot throw the aim away; one that reaches
+     * behind the eye spans more than the picture.
+     */
+    private static double[] centre(List<Seat> seats, double[] eye, double[] at, Lens lens, int w, int h) {
+        double want = (w * lens.left() + w * (1 - lens.right())) / 2;
+        double[] span = {0, w};
+        for (int pass = 0; pass < 12 && !seats.isEmpty(); pass++) {
+            View v = new View(eye, at, lens.fov(), w, h);
+            double lo = Double.MAX_VALUE, hi = -Double.MAX_VALUE;
+            for (Seat s : seats) {
+                for (double[] c : corners(s)) {
+                    double[] p = v.project(c);
+                    if (p[2] <= 0.5) return new double[]{-1, w + 1};
+                    lo = Math.min(lo, p[0]);
+                    hi = Math.max(hi, p[0]);
+                }
+            }
+            span = new double[]{lo, hi};
+            double off = (lo + hi) / 2 - want;
+            if (Math.abs(off) < 0.5) break;
+            // a pixel is this many blocks where the eye looks, near enough
+            double step = off * Math.hypot(eye[1] - at[1], eye[2] - at[2]) / v.focal;
+            at[0] += Math.max(-1, Math.min(1, step));
+        }
+        return span;
     }
 
     /** The shot of a formation from an eye back times as far as its nearest. */

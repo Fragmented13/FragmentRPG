@@ -96,6 +96,8 @@ final class Battle {
     /** The overview: the shot the formation was given, in the world; and where its eye stands in the lane, {f, r}. */
     Vector3d overEye, overAt;
     double[] eyeLane;
+    /** The formation as it was laid; null in a fight that has not been laid out yet. */
+    Lineup lineup;
     private final Vector3d feet;
     private final double facing;
     private boolean lit;
@@ -390,6 +392,7 @@ final class Battle {
         }
         for (BattleUnit u : foes) theirs.add(u.look.box().scaled(Lineup.scale(store, u.ref)));
         Lineup l = Lineup.lay(look, world, feet, facing, mine, threat, hero, theirs);
+        lineup = l;
         arena = l.arena;
         overEye = l.eye;
         overAt = l.at;
@@ -399,6 +402,24 @@ final class Battle {
         StringBuilder line = new StringBuilder();
         for (BattleUnit u : all()) line.append(String.format(" %s %.2f %.2f", u.unit.name, u.place.f(), u.place.r()));
         plugin.info("formation (f r):%s; eye %.1f %.1f %.1f, %.2f times back, lens %.0f", line, l.shot.eye()[0], l.shot.eye()[1], l.shot.eye()[2], l.shot.back(), look.fov());
+    }
+
+    /**
+     * Fits the overview again when one of the party falls or stands up: lying, a person is as long as it was tall,
+     * and the shot that held it standing does not hold it lying (Lineup.shot). The camera takes the new shot with its
+     * next cue that asks for the overview; stances are worked out from the eye that is then in use. Enemies that fall
+     * are taken away, so only the party counts.
+     */
+    void reframe() {
+        if (lineup == null || arena == null) return;
+        List<Stage.Seat> lying = new ArrayList<>();
+        for (BattleUnit u : party) {
+            if (u.down && u.live() && u.place != null) lying.add(u.place);
+        }
+        Stage.Shot s = lineup.shot(look, lying);
+        overEye = arena.at(s.eye()[0], s.eye()[1], s.eye()[2]);
+        overAt = arena.at(s.at()[0], s.at()[1], s.at()[2]);
+        eyeLane = new double[]{s.eye()[0], s.eye()[1]};
     }
 
     private void seat(BattleUnit u, Stage.Seat s, List<Vector3d> seats) {

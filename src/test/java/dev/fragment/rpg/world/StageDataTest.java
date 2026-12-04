@@ -101,16 +101,59 @@ class StageDataTest {
         };
     }
 
+    static final String[][][] FIGHTS = {
+            {{"Mage", "Bear"}, {"Wolf", "Skeleton Archer", "Trork Warrior"}},                  // /rpg fight
+            {{"Mage", "Bear", "Wolf", "Owl"}, {"Wolf", "Ghoul", "Trork Warrior", "Skeleton Archer"}},
+            {{"Mage", "Bear", "Wolf", "Wolf"}, {"Wolf", "Wolf", "Wolf", "Wolf"}},              // the longest line there is
+            {{"Tank", "Warrior", "Mage", "Healer"}, {"Zombie", "Ghoul", "Trork Warrior", "Skeleton Archer"}},
+            {{"Tank", "Warrior", "Mage", "Healer"}, {"Trork Chieftain", "Trork Warrior", "Ghoul"}},
+            {{"Mage", "Bear", "Wolf", "Owl"}, {"Aberrant Brute", "Zombie", "Skeleton Archer"}},
+    };
+
+    /**
+     * In the fights the rules can make, a bolt from anyone at anyone on the other side has a way that passes everybody
+     * else, and it is a quiet one: held out or swung a little toward the camera, never over heads, never through.
+     */
+    @Test
+    void inTheFightsTheRulesMakeABoltPassesEverybodyElse() {
+        int ways = 0, plain = 0, swung = 0;
+        double widest = 0, sharpest = 0, longest = 1;
+        for (int i = 0; i < FIGHTS.length; i++) {
+            List<Stage.Seat> seats = stand(FIGHTS[i][0], FIGHTS[i][1]);
+            for (Stage.Seat c : seats) {
+                for (Stage.Seat t : seats) {
+                    if (c.enemy() == t.enemy()) continue;
+                    List<Stage.Seat> other = new ArrayList<>(seats);
+                    other.remove(c);
+                    other.remove(t);
+                    double d = Math.hypot(t.f() - c.f(), t.r() - c.r());
+                    double[] from = {c.f() + 0.5 * (t.f() - c.f()) / d, c.r() + 0.5 * (t.r() - c.r()) / d, 1.0};
+                    double[] to = {t.f(), t.r(), 0.9};
+                    Stage.Path way = Stage.path(from, to, other, EffectCue.BOLT_CLEAR, c.size().halfWide() + 0.1, t.size().halfWide() * 0.9);
+                    assertEquals(0, Stage.struck(way, other, EffectCue.BOLT_CLEAR, null), "fight " + i + ": a bolt from " + c + " at " + t + " flies through somebody");
+                    if (way.straight()) plain++;
+                    else {
+                        swung++;
+                        assertTrue(way.via[1] > Math.max(way.from[1], way.to[1]), "fight " + i + ": a bolt goes over heads from " + c + " at " + t);
+                        double[] h = way.heading(0);
+                        sharpest = Math.max(sharpest, Math.toDegrees(Math.abs(Math.atan2(h[1], Math.abs(h[0])) - Math.atan2(way.to[1] - way.from[1], Math.abs(way.to[0] - way.from[0])))));
+                    }
+                    widest = Math.max(widest, way.swing());
+                    longest = Math.max(longest, way.length() / new Stage.Path(from, null, to).length());
+                    ways++;
+                }
+            }
+        }
+        System.out.printf("bolts in the rules' fights: %d ways, %d straight, %d swung; widest %.2f blocks, sharpest start %.0f degrees, longest %.3f of the line%n",
+                ways, plain, swung, widest, sharpest, longest);
+        // the widest is a back seat's bolt at a back seat down two lines of beasts, 25 blocks of flight
+        assertTrue(widest <= 2.2, "a bolt swings " + widest + " blocks from its line");
+        assertTrue(sharpest <= 45, "a bolt leaves its caster " + sharpest + " degrees off its line");
+    }
+
     @Test
     void theFightsTheRulesMakeStandClear() {
-        String[][][] fights = {
-                {{"Mage", "Bear"}, {"Wolf", "Skeleton Archer", "Trork Warrior"}},                  // /rpg fight
-                {{"Mage", "Bear", "Wolf", "Owl"}, {"Wolf", "Ghoul", "Trork Warrior", "Skeleton Archer"}},
-                {{"Mage", "Bear", "Wolf", "Wolf"}, {"Wolf", "Wolf", "Wolf", "Wolf"}},              // the longest line there is
-                {{"Tank", "Warrior", "Mage", "Healer"}, {"Zombie", "Ghoul", "Trork Warrior", "Skeleton Archer"}},
-                {{"Tank", "Warrior", "Mage", "Healer"}, {"Trork Chieftain", "Trork Warrior", "Ghoul"}},
-                {{"Mage", "Bear", "Wolf", "Owl"}, {"Aberrant Brute", "Zombie", "Skeleton Archer"}},
-        };
+        String[][][] fights = FIGHTS;
         double[] back = new double[fights.length];
         for (int i = 0; i < fights.length; i++) {
             List<Stage.Seat> seats = stand(fights[i][0], fights[i][1]);

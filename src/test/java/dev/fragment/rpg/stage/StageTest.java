@@ -134,11 +134,16 @@ class StageTest {
                         }
                     }
                     if (shot.back() < L.maxBack() - 0.03) {
+                        double left = 1920, right = 0;
                         for (Seen s : Stage.covered(seats, shot, L.fov(), 1920, 1080, 8)) {
                             assertTrue(s.shown() >= 0.999, "the fitted shot cuts a unit: " + s);
                             assertTrue(s.x0() >= 1920 * L.left() - 1 && s.x1() <= 1920 * (1 - L.right()) + 1, "a unit stands in the picture's margin: " + s);
                             assertTrue(s.y0() > 176 && s.y1() < 939, "a unit stands under the rail or the skill bar: " + s);
+                            left = Math.min(left, s.x0());
+                            right = Math.max(right, s.x1());
                         }
+                        // the formation stands in the picture's middle: as far from the left edge as from the right
+                        assertEquals(left, 1920 - right, 3, p + " against " + e + ": the units stand " + left + " px from the left edge and " + (1920 - right) + " from the right");
                     }
                     fights++;
                 }
@@ -224,6 +229,114 @@ class StageTest {
         assertTrue(farthestReach <= 2.0, "an attacker stands " + farthestReach + " blocks from its target");
         assertTrue(leastTarget >= 0.9, "an attacker covered its target: only " + leastTarget + " of it showed");
         assertTrue(leastAttacker >= 0.9, "an attacker was covered where it stood: only " + leastAttacker + " of it showed");
+    }
+
+    /** A point is inside a unit's box, grown by grow on every side and on top. */
+    private static boolean inside(double[] p, Seat s, double grow) {
+        return p[0] > s.f0() - grow && p[0] < s.f1() + grow && p[1] > s.r0() - grow && p[1] < s.r1() + grow && p[2] < s.size().tall() + grow;
+    }
+
+    private static boolean clear(Stage.Path way, List<Seat> other, double grow) {
+        for (int i = 18; i <= 282; i++) {
+            double[] p = way.at(i / 300.0);
+            for (Seat s : other) {
+                if (inside(p, s, grow)) return false;
+            }
+        }
+        return true;
+    }
+
+    @Test
+    void aBoltPassesWhoeverStandsBetweenItsCasterAndItsTarget() {
+        Random rng = new Random(11);
+        int ways = 0, straight = 0, heldOut = 0, toSide = 0, swung = 0, over = 0, through = 0;
+        double widest = 0, longest = 1, sharpest = 0;
+        for (int k = 0; k < 150; k++) {
+            int p = 1 + rng.nextInt(4), e = 1 + rng.nextInt(5);
+            List<Seat> seats = formation(pick(rng, p), pick(rng, e));
+            for (Seat c : seats) {
+                for (Seat t : seats) {
+                    if (c.enemy() == t.enemy()) continue;
+                    List<Seat> other = new ArrayList<>(seats);
+                    other.remove(c);
+                    other.remove(t);
+                    // a hand half a block toward the target, as the world side holds it; a chest
+                    double d = Math.hypot(t.f() - c.f(), t.r() - c.r());
+                    double[] from = {c.f() + 0.5 * (t.f() - c.f()) / d, c.r() + 0.5 * (t.r() - c.r()) / d, Math.min(1.1, 0.6 * c.size().tall())};
+                    double[] to = {t.f(), t.r(), Math.min(0.9, 0.6 * t.size().tall())};
+                    double reach = c.size().halfWide() + 0.1, side = t.size().halfWide() * 0.9;
+                    Stage.Path way = Stage.path(from, to, other, 0.15, reach, side);
+                    Stage.Path line = new Stage.Path(from, null, to);
+                    if (clear(line, other, 0.16)) assertTrue(way.straight() && way.from == from && way.to == to, "a clear line was left: fight " + k);
+                    assertTrue(way.from[0] == from[0] && way.from[2] == from[2] && way.from[1] - from[1] <= reach + 1e-9 && way.from[1] >= from[1],
+                            "a bolt starts where its caster cannot hold it");
+                    assertTrue(way.to[0] == to[0] && way.to[2] == to[2] && way.to[1] - to[1] <= side + 1e-9 && way.to[1] >= to[1], "a bolt lands off its target");
+                    // looked at more finely than the rule looks, and against boxes a little smaller than its margin
+                    if (!clear(way, other, 0.1)) through++;
+                    else if (way.straight() && way.from == from) straight++;
+                    else if (way.straight() && way.to == to) heldOut++;
+                    else if (way.straight()) toSide++;
+                    else if (way.via[1] <= Math.max(way.from[1], way.to[1]) + 1e-9) over++;
+                    else swung++;
+                    widest = Math.max(widest, way.swing());
+                    longest = Math.max(longest, way.length() / line.length());
+                    double[] h = way.heading(0);
+                    double turn = Math.toDegrees(Math.abs(Math.atan2(h[1], Math.abs(h[0])) - Math.atan2(to[1] - way.from[1], Math.abs(to[0] - way.from[0]))));
+                    sharpest = Math.max(sharpest, turn);
+                    ways++;
+                }
+            }
+        }
+        System.out.printf("bolts: %d ways; %d straight, %d from a hand held out, %d to the target's near side, %d swung past, %d over, %d through; widest swing %.2f, longest %.2f of the line, sharpest start %.0f degrees%n",
+                ways, straight, heldOut, toSide, swung, over, through, widest, longest, sharpest);
+        assertTrue(ways > 1500 && swung > 50, ways + " ways, " + swung + " swung");
+        assertEquals(0, through, "a bolt flew through a unit");
+        // these are the stage's hardest formations (four against five, bears and brutes among them): even there
+        assertTrue(widest <= 3.0, "a bolt swings " + widest + " blocks from its line");
+        assertTrue(longest <= 1.2, "a bolt's way is " + longest + " of the straight line");
+    }
+
+    @Test
+    void aBoltFliesAtOneSpeedAlongACurve() {
+        // drawn hard toward a point near its start, the curve's own parameter runs slow, then fast; the bolt must not
+        Stage.Path way = new Stage.Path(new double[]{-6, 0.2, 1.1}, new double[]{-4.3, 1.0, 1.7}, new double[]{4.3, -0.9, 0.9});
+        assertEquals(-6, way.at(0)[0], 1e-9);
+        assertEquals(4.3, way.at(1)[0], 1e-9);
+        double step = way.length() / 20, last = way.at(0)[0];
+        for (int i = 0; i < 20; i++) {
+            double[] a = way.at(i / 20.0), b = way.at((i + 1) / 20.0);
+            double d = Math.sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1]) + (b[2] - a[2]) * (b[2] - a[2]));
+            assertEquals(step, d, step * 0.03, "step " + i + " of the flight");
+            assertTrue(b[0] > last, "it never turns back along the lane");
+            last = b[0];
+        }
+        // it leaves toward the point it is drawn to and arrives from it
+        double[] h0 = way.heading(0), h1 = way.heading(1);
+        assertTrue(h0[1] > 0 && h0[2] > 0, "it starts toward the camera and upward");
+        assertTrue(h1[1] < 0 && h1[2] < 0, "and comes back in and down");
+        // a straight way is the line itself
+        Stage.Path line = new Stage.Path(new double[]{0, 0, 1}, null, new double[]{10, 0, 1});
+        assertEquals(2.5, line.at(0.25)[0], 1e-9);
+        assertEquals(10, line.length(), 1e-9);
+        assertEquals(0, line.swing(), 0);
+    }
+
+    @Test
+    void theOverviewMakesRoomForAHeroWhoHasFallen() {
+        List<Seat> seats = formation(List.of(BEAR, HUMAN), List.of(WOLF, ARCHER, TRORK));
+        Shot standing = Stage.fit(seats, L, 16.0 / 9);
+        List<Seat> fallen = new ArrayList<>(seats);
+        fallen.set(1, Stage.lying(seats.get(1)));
+        assertEquals(HUMAN.tall(), fallen.get(1).f() - fallen.get(1).f0(), 1e-9, "a person lies behind its feet, as long as it stood");
+        assertEquals(seats.get(0), Stage.lying(seats.get(0)), "a bear is longer than it is tall and lies within its own length");
+        // the standing shot cuts into the margin where the body lies; the shot fitted again holds it
+        Seen cut = Stage.covered(fallen, standing, L.fov(), 1920, 1080, 8).get(1);
+        assertTrue(cut.x0() < 1920 * L.left(), "the lying hero reaches " + cut.x0() + " px from the left edge in the standing shot");
+        Shot again = Stage.fit(fallen, L, 16.0 / 9);
+        for (Seen s : Stage.covered(fallen, again, L.fov(), 1920, 1080, 8)) {
+            assertTrue(s.shown() >= 0.999 && s.x0() >= 1920 * L.left() - 1 && s.x1() <= 1920 * (1 - L.right()) + 1, "the shot fitted again cuts a unit: " + s);
+        }
+        assertTrue(again.back() - standing.back() < 0.12, "the eye goes " + (again.back() - standing.back()) + " further back for it");
     }
 
     @Test

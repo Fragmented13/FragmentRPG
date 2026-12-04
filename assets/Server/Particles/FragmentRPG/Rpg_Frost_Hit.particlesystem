@@ -1,0 +1,41 @@
+{
+ "Spawners": [
+  {
+   "SpawnerId": "Ability_Ice_Impact_Shockwave",
+   "PositionOffset": {
+    "Y": 0.3
+   }
+  },
+  {
+   "SpawnerId": "StatusSnow_IceShard",
+   "PositionOffset": {
+    "Y": 0.3
+   }
+  },
+  {
+   "SpawnerId": "StatusSnow_Flash",
+   "PositionOffset": {
+    "Y": 0.5
+   },
+   "StartDelay": 0.55
+  },
+  {
+   "SpawnerId": "StatusSnow_Sparks",
+   "PositionOffset": {
+    "Y": 0.6
+   },
+   "StartDelay": 0.55
+  },
+  {
+   "SpawnerId": "StatusSnow_Fragment",
+   "PositionOffset": {
+    "Y": 0.2
+   },
+   "StartDelay": 0.55
+  }
+ ],
+ "LifeSpan": 1.8,
+ "CullDistance": 96,
+ "BoundingRadius": 4.0,
+ "IsImportant": false
+}
