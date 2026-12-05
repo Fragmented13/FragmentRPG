@@ -1270,3 +1270,53 @@ second later).
   and a bear; his pick between the two block spikes; the proposal's three rows and the book's name.
 - Next build, if the order stands: a "miss" for enemies; the weights of a hit (rim then colour, shake, hold,
   layered sound) on the ice impact and the claw swipe; the claws' own sound; the bolt and its hit in step.
+
+## 2026-12-05, 15:04 to 15:40 Central: his four calls, and 0.1.19 (one size, the chest, no lamp, "Miss", a bite as a trial), installed and seen
+
+Angel at 15:04, on the boards of 0.1.18 and the order proposed at 14:15: "alright go ahead, think sizes can be normal
+probably just for special enemies would it change. 2. what you think is best, 3. no lamp. think either claws or a
+bite would be better no?" By Fable. He was told how each was read before the build (one size, larger only on special
+enemies; the hit raised to the chest of upright creatures; no lamp by day or night; a bite for Bite, as a trial).
+
+**Decided** (design doc: main tab rev 342, Effects; P3 tab rev 44, rule 9 and four open rows; Motion tab rev 39; the
+copies in `docs/design` patched to match)
+- The order of work stands (the entry before this one).
+- A hit is one size on every ordinary creature; only special enemies change it.
+- A hit has no lamp. Rule 9 now reads "A hit glows, and what has a body stands in blocks".
+- A Bite shows a bite, claw moves the claws. The bite waits on his eyes as a trial.
+- Left to me: the hit's height. Set at the chest of a creature that stands upright, the flank of a beast.
+
+**0.1.19** (5,609,347 bytes, sha256 99997b0fcb2223db...)
+- Size: `Stage.scale` (least 0.5, most 1.0, special 1.4 in `stage.json`); special is the rules' role (MINI, BOSS).
+- Height: each flat prop has two higher copies, `_Mid` (1.20 blocks) and `_High` (1.55), with the prop's texture
+  and blocks that still fall to the floor; `Stage.level` takes the one nearest the unit's chest or flank
+  (`Prop.level`). Six new models and clips for the two hits; the two props of Dec 4 are the same bytes.
+- No lamp in `props.json` for a prop of a fight. The lamp code stays for trials and check 17's lamp word.
+- "Miss" over an enemy: its nameplate says the word for 0.9 s (`NumberCue.over`).
+- The bite: `tools/fx_rpg.py` draws its sixteen drawings itself (`bite_frames`; pixelfx has none);
+  `Rpg_Trial_Bite` and its two copies in `prop3.py`; `/rpg check 17 bite [creature]` plays it beside the claws.
+- 173 tests, none failing. Validation boot: exit 124, no `FAIL`, no line of ours. Full boot on a copy of RPGTEST:
+  exit 0, the pack loaded, "FragmentRPG 0.1.19", "Enabled plugin", "Shutdown completed!". Staged as
+  `FragmentRPG-0.1.19-a.jar`, hash compared, installed as `Mods/FragmentRPG-0.1.19.jar` with the world closed
+  (0.1.18 moved to `old_versions`). **His game has 0.1.19.**
+
+**Seen in his game** (one clip, 190.4 s; frames in `FragmentDev/p3study/p37`)
+- Check 17: "Rpg_Trial_Bite at a Wolf: scale 0.82, its middle 0.74 up" (the game spawned that wolf small);
+  "Rpg_Trial_Bite_Mid at a Bear: scale 1.00, its middle 1.20 up"; "Rpg_Prop_Claw_Swipe_High at a Trork Warrior:
+  scale 1.00, its middle 1.55 up". The bite reads as a bite; the claws sit on the Trork's chest.
+- `/rpg fight 2057603408` (the seed of the fight in which the Maul missed: it missed again, so a seed replays a
+  fight to the roll): "Miss" over the wolf; ice and the Maul on the Trork Warrior at one size on its chest; a
+  wolf's blows on the bear and across the hero's chest. By night an ice hit lights nothing.
+- Put back: `/rpg check 14 off`, the game at its main menu, the lock released. The system-key grant had lapsed and
+  was asked for again (granted at once).
+
+**Sent to Angel**: `hits_0_1_19_one_size_at_the_chest.jpg`, `bite_trial_beside_the_claws.jpg`,
+`night_hit_lamp_before_and_after.jpg`, and the jar as a file card.
+
+**Open**
+- His: the bite (take it for a wolf's Bite, change it, or keep the claws); whether the calm hit keeps its flash; the
+  pick between the two block spikes; the proposal's three rows and the book's name.
+- Next, the rest of step 1: the weights of a hit (a light hit, a heavy hit, a critical and a kill told apart: rim
+  then colour, shake, a hold, layered sound), the claws' own sound, a bolt and its hit in step. Then the four hits
+  with no drawing yet.
+- Still unseen in the game: `Runner.drop` for a fight stopped mid-hit.

@@ -86,7 +86,7 @@ server sets in steps so that it flares with the hit and dies (0.1.14 to 0.1.16, 
 night; **0.1.16 is installed**). `/rpg check 17 [slash]` plays the new one at one wolf and today's particles at
 another; he has the frames (`ice_impact_new_vs_old.jpg`, `claw_swipe_new_vs_old.jpg`). **He took them the same
 evening** ("Yes seems good", to: do these two pass, and should hit effects be made this way from here on): Decided
-(main tab, Effects; P3 tab, rule 9: a hit glows and lights, and what has a body stands in blocks). Which of the two
+(main tab, Effects; P3 tab, rule 9: a hit glows and lit, until his "no lamp" of Dec 5, and what has a body stands in blocks). Which of the two
 block spikes is still open. The two were trials until 0.1.17 (below).
 **Before that step he sent four more Grimwilds pictures** (Dec 4, 21:03: three class cards, each with a role, a
 weapon, attributes, a class level, six or seven skills with mana costs and passives that open at class levels; and
@@ -104,38 +104,52 @@ rules model has it (the proposal's last list). It was offered first.
 His word on the order (22:00): "What ever you think is best". So: **the fight's effects first** (his own priority:
 one fight finished before the game grows wider; that answer is also his go-ahead for the build in his game), **then
 the proposal** in the design doc, which needs no PC.
-**0.1.17 put the two hits into the real fight, and 0.1.18 is what his game has** (Dec 5, his "alright pc back on go
-ahead and continue": both builds booted, staged, installed and played by Claude; **0.1.18 is installed**). The props
+**0.1.17 put the two hits into the real fight, and 0.1.18 mended what it showed** (Dec 5, his "alright pc back on go
+ahead and continue": both builds booted, staged, installed and played by Claude; 0.1.19 has followed: below). The props
 have their own names (`Rpg_Prop_Ice_Impact`, `Rpg_Prop_Claw_Swipe`; the models of 0.1.16 byte for byte). Ice lands as
 the ice impact (`look.json` `effects.land.ice`); a wolf's Bite, Strike and Rend and a bear's Strike and Maul land as
 the claw swipe (`look.json` `lands`: unit, the rules' name of the move, what it lands as; the Trork's Bite, a chop on
 the screen, keeps the plain blow). A hit knows whose blow it is from the action it lies in (`Beat.move`,
 `Segment.action`); a prop is scaled to what it hits (the unit's height over the wolf's it was drawn for, between 0.5
-and 1.4: `stage.json` "hit"; a scaled model's clip is scaled with it, seen Dec 5); a fight that is stopped takes its
-props with it (`Runner.drop`; not yet seen in the game); with motion reduced a hit has no lamp (**Proposed**, P3 tab,
-Open; seen by night). **What the game showed and 0.1.18 mends: a hit faces the eye.** The overview sees the ends of
+and 1.4 until 0.1.19 made it one size: below; a scaled model's clip is scaled with it, seen Dec 5); a fight that is
+stopped takes its props with it (`Runner.drop`; not yet seen in the game); with motion reduced a hit had no lamp
+(no hit has one since 0.1.19). **What the game showed and 0.1.18 mends: a hit faces the eye.** The overview sees the ends of
 the line from up to 37 degrees to the side, so a drawing hung toward the lane's side was drawn beside its unit (the
 claws missed the Trork Warrior). Since 0.1.18 a hit is turned to the eye of the shot in use, stood on the line from
 the unit's feet to that eye by the box's reach that way (`Stage.hit` with an eye, `Stage.reach`, `Prop.place`), and
 shifted by its ink's lean (`props.json` `lean`, measured by `prop3.py`), and it lands on the unit by day and by
-night. Seen and not mended yet (tech notes, "Hits as props, seen in the game"): a miss on an enemy shows no word;
-the white tint takes the claws' contrast; on an upright unit the hit sits at the waist; an ice hit shows two frames
-before its bolt; a claw sounds like a mace. He has four boards of frames (`hits_in_the_fight_by_day.jpg`,
-`hits_by_night_lamp_vs_calm.jpg`, `hit_on_the_far_unit_before_after.jpg`, `hit_sizes_close_up.jpg`) and these calls:
-the size on big units, the hit's height on upright ones, whether a lamp should light the neighbours by night, the
-calm version, claws on every blow of a wolf and a bear.
-**He asked for the plan the same afternoon** ("lets go over the plans, and get an idea whats next and next"). The
-order given, which waits on his word: (1) finish one hit on the two we have (a light hit, a heavy hit, a critical and
-a kill told apart: rim then colour, shake, a hold, layered sound; with the small faults above); (2) the four hits
-with no drawing yet (a fire burst, a blade's slash, an arrow's hit, an arcane hit), each a trial first; (3) the
-party's moves, P3.4; (4) the enemies' moves, P3.5, with P3.2's other half (plates over the units, check 12); (5)
-sound and music, then flow, P3.6 and P3.7. After P3: two players in the one fight as a test, then milestone 2. A
-second lane that needs no PC: classes and picks in the rules model, once he answers the proposal's four questions.
+night. What that look left open (a miss on an enemy with no word, the hit at an upright unit's waist, its size on
+big units, its lamp lighting the whole line by night, claws on every blow) went to him on four boards
+(`hits_in_the_fight_by_day.jpg`, `hits_by_night_lamp_vs_calm.jpg`, `hit_on_the_far_unit_before_after.jpg`,
+`hit_sizes_close_up.jpg`), and 0.1.19 (below) is his answer built.
+**He asked for the plan the same afternoon** ("lets go over the plans, and get an idea whats next and next"), took
+the order given ("alright go ahead") and made four calls on the boards (15:04): "sizes can be normal probably just
+for special enemies would it change", the hit's height left to me, "no lamp", and "either claws or a bite would be
+better". The order: (1) finish one hit on the two we have (a light hit, a heavy hit, a critical and a kill told
+apart: rim then colour, shake, a hold, layered sound; with the small faults); (2) the four hits with no drawing yet
+(a fire burst, a blade's slash, an arrow's hit, an arcane hit), each a trial first; (3) the party's moves, P3.4; (4)
+the enemies' moves, P3.5, with P3.2's other half (plates over the units, check 12); (5) sound and music, then flow,
+P3.6 and P3.7. After P3: two players in the one fight as a test, then milestone 2. A second lane that needs no PC:
+classes and picks in the rules model, once he answers the proposal's four questions.
+**0.1.19 carries his four calls and is installed** (Dec 5, 15:40; booted, staged, installed and played by Claude):
+**a hit is one size** on every ordinary creature, the size drawn for a wolf (`Stage.scale`: smaller only on a unit
+shorter than a wolf; up to 1.4 on a special enemy, which is the rules' role MINI or BOSS); **it hangs at the chest of
+a creature that stands upright** and at a beast's flank, by a copy of the prop hung higher, never by a lift (each flat
+prop has `_Mid` at 1.20 blocks and `_High` at 1.55, with its texture and with blocks that still fall to the floor;
+`Stage.level`, `Prop.level`; `look.json` names the prop, never a copy); **a hit has no lamp** (rule 9 is now "A hit
+glows, and what has a body stands in blocks"; the lamp code stays for trials and check 17's lamp word); **a miss on
+an enemy stands over it as a word** (its nameplate says "Miss" for 0.9 s: `NumberCue.over`); and **a bite is drawn
+and is a trial** (`Rpg_Trial_Bite`; our own drawing, `tools/fx_rpg.py` `bite_frames`; `/rpg check 17 bite [creature]`
+plays it beside the claws; in no fight until he takes it, then `Rpg_Prop_Bite` and `look.json` `lands.Wolf.Bite`). He
+has three boards (`hits_0_1_19_one_size_at_the_chest.jpg`, `bite_trial_beside_the_claws.jpg`,
+`night_hit_lamp_before_and_after.jpg`). Still to mend from the Dec 5 fights: the white tint takes the claws'
+contrast; an ice hit shows two frames before its bolt; a claw sounds like a mace; `Runner.drop` is unseen.
 A line with a bear and a wolf in it is long, so it is seen from further away and its units are small: one echelon as
 built, or two ranks under a higher eye, is Angel's call (P3 tab, "Open"). A player's own hour of the day works
 (check 14) and was tried on the stage: it changes the picture's colour and gives no long shadows; none is chosen.
-Next: his word on the order above and on the boards, and his pick between the two block spikes; then the first step
-of that order. His condition for all of it: keep the Hytale
+Next: his word on the bite, and his pick between the two block spikes; the rest of step 1 (the weights of a hit,
+the claws' own sound, a bolt and its hit in step), then the four hits with no drawing yet. His condition for all of
+it: keep the Hytale
 style, which is blocks in the world and paintings at the game's own densities on the screen.
 
 - Design doc (four tabs): https://claude.ai/artifact/HT4z6yHfVeFph3org1xaAr
@@ -163,6 +177,7 @@ style, which is blocks in the world and paintings at the game's own densities on
 | Props: a model of ours with one clip (the ice spikes in blocks): what the game showed of models, clips, shading, a model's own light and bloom; how one is built, stood and dressed; check 16 | `docs/tech-notes.md`, "Props: a model of ours with one clip"; `design/render/prop3.py`; `world/Prop.java`; `src/main/resources/rpg/props.json` |
 | Hits as props in the fight (0.1.17): what lands as what (`look.json` `lands`), whose blow a hit is (`Beat.move`), the fit to a unit (`Stage.hit`, its table), what a stopped fight takes away, how to switch back for a session, what only the game can show | `docs/tech-notes.md`, "Hits as props in the fight"; `world/EffectCue.java` (`stand`); `LandingTest`; `python3 prop3.py fit` |
 | What the game showed of those hits on Dec 5 (a scaled clip, the hit drawn beside a far unit, the lamp and the calm version by night), how 0.1.18 places a hit for the eye (`Stage.hit` with an eye, `reach`, `lean`), and what is seen and not mended (a miss on an enemy, the tint, the waist, the bolt, the sound) | `docs/tech-notes.md`, "Hits as props, seen in the game; a hit faces the eye"; `StageTest`; `world/Prop.java` (`place`, `yaw`) |
+| 0.1.19, Angel's four calls of Dec 5: one size and who is special, the copies by height (`_Mid`, `_High`) and which unit takes which, no lamp, a word over an enemy (the nameplate), the bite as a trial and how it is drawn, a seed that replays a fight, what the game showed | `docs/tech-notes.md`, "One size, a copy by height, no lamp, a word over an enemy, and a bite as a trial"; `Stage.scale`, `Stage.level`; `world/Prop.java` (`level`, `copies`); `world/NumberCue.java` (`over`); `tools/fx_rpg.py` (`bite_frames`) |
 | Flats as props (the ice impact and the claw swipe as models): strips of drawings on quads, the flash behind, the lamp in steps (a DynamicLight), why an animation needs `BlendingDuration` 0, what a light's colour does on a lawn; check 17 and its lamp word | `docs/tech-notes.md`, "Flats as props"; `prop3.py` (`FLATS`); `world/Prop.java` (`Lamp`) |
 | The next code steps | `docs/prompts.md` |
 | Engine facts read from the game's files or the server jar | `docs/tech-notes.md` |
@@ -199,7 +214,7 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
 ## Build and check
 - JDK 25 and Maven. In the cloud workspace: `export JAVA_HOME=/opt/jdk25dl/jdk-25.0.5+8 PATH=$JAVA_HOME/bin:/opt/maven/bin:$PATH`
   (if the JDK is gone, Temurin 25 unpacks there; the system Java is 21 and cannot build this).
-- `mvn -q test`: 170 tests in about 30 s. They hold the Java rules to the model: 50 fight logs line for line
+- `mvn -q test`: 173 tests in about 30 s. They hold the Java rules to the model: 50 fight logs line for line
   (`rules/traces`), six tables character for character (`rules/results`), 1,200 runs one by one, and the formulas
   against the rules tab. A failure there means the port and the model disagree; do not "fix" the fixture. They also
   hold every action's cue list to the Motion tab (`StagePlayerTest`, `BarTest`), the scheduler (`CueScheduleTest`) and
@@ -245,18 +260,23 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   own lamp's) and painted no lighter than it should glow (near-white blooms to white). A prop is looked at with
   `/rpg check 16 [glow] [full] [packet]` before a move stands one.
   A flat prop (drawings on quads, hung at a chest's height: `FLATS`) has `"BlendingDuration": 0` on its animation (the
-  default blends it in from under the floor over 0.2 s), no `Light` in its model asset, and a lamp in `props.json`
-  that the server sets in steps and puts out before the drawing ends: little green in it (a lawn gives green back),
-  a radius of 3 or less, only dying down; the flash behind it is a little larger than the target, no more. It is
-  looked at with `/rpg check 17 [slash] [a creature: bear, archer, warrior ...] [dark | a lamp as one word:
-  0.39f.3_83.28c.3_417.off]` by day and by night. It says what it is fitted by (`fits`: the wolf's height, read
+  default blends it in from under the floor over 0.2 s), no `Light` in its model asset, and **no lamp** if it is a
+  prop of a fight (Angel, Dec 5; `PropAssetsTest`). A trial may carry one in `props.json`, set by the server in steps
+  and put out before the drawing ends: little green in it (a lawn gives green back), a radius of 3 or less, only
+  dying down. The flash behind it is a little larger than the target, no more. It has two higher copies, written
+  by `with_levels` (`_Mid`, `_High`: the same prop hung higher, lifted after it is painted so that it shows its
+  prop's texture; `props.json` `chest` and `of`): a hit is one size, and a taller unit takes a copy. It is
+  looked at with `/rpg check 17 [slash | bite] [a creature: bear, archer, warrior ...] [special] [dark | a lamp as
+  one word: 0.39f.3_83.28c.3_417.off]` by day and by night. It says what it is fitted by (`fits`: the wolf's height, read
   from `clips.json`; `front`: where its drawings hang), and its blocks' random numbers are seeds in `FLATS`, not
   drawn from its name: renaming one must leave its files the same bytes. A prop enters a fight by being named in
   `look.json` (`effects.land.<element>`, or `lands` for a unit's move); `LandingTest` and `LookTest` hold that
   every name there is a prop that is fitted and no trial. A new hit is a trial first (`Rpg_Trial_`, check 17,
   Angel's eyes), then renamed.
   A hit prop is placed for an eye, never for the lane: `Prop.place` asks `Stage.hit` with the eye of the shot in
-  use, and a check passes its own camera's. A new flat prop gets its `lean` from `prop3.py` (the ink's middle over
+  use, and a check passes its own camera's. Its size and its copy are Stage's too (`Stage.scale`, `Stage.level`,
+  `stage.json` "hit"): the world passes the unit's box and whether the rules call it special, and no number of its
+  own. A flipbook pixelfx does not have is drawn in `tools/fx_rpg.py` (`OWN`: the bite), never by hand in a file. A new flat prop gets its `lean` from `prop3.py` (the ink's middle over
   the clip); `PropAssetsTest` holds it. Look at a new hit at both ends of the line in a real fight, not only in
   check 17, whose camera looks square at its target.
 - Look before the game is opened: `src/test/.../world/HudScenes.java` writes moments of the fight as the commands a

@@ -1407,12 +1407,12 @@ on `/rpg calm on`, 100.6 s; check 17 on a bear and a Trork Warrior and two more 
    Evasion): it ran in and ran back, and no word showed. The stage's cues are right (`NUMBER miss`, the target's
    sidestep, the miss sound); `NumberCue` pops a word on a party member's row and has no place for an enemy's
    (`partyIndex` is -1), so it is dropped. A place for it: the enemy's docked plate now, over the unit when the
-   plates come (P3.2's other half).
+   plates come (P3.2's other half). **Mended in 0.1.19**: the word stands over the unit, where its name is.
 2. The white hit tint (0.27 s) takes the claws' contrast for those frames: a white unit under yellow-white claws.
    P3.3's rim-then-colour tint is the mend.
 3. On an upright unit the drawing's middle is at the waist (0.515 of its height): the hero's claws run from the
    shoulder to the feet. Raising it for upright units is a number per unit (or a share for boxes taller than they
-   are long); what the prop throws would then fall further. Angel's eyes first.
+   are long); what the prop throws would then fall further. Angel's eyes first. **Mended in 0.1.19** (the next section): a copy hung higher, not a lift.
 4. An ice hit still shows about two frames before the bolt's streak arrives (P3.3's first item). By night it is
    plainer, since the lamp flares first.
 5. A claw still sounds like a mace.
@@ -1425,6 +1425,112 @@ on `/rpg calm on`, 100.6 s; check 17 on a bear and a Trork Warrior and two more 
 Frames for Angel (his game's own art: outside the repository, never on the canvas): `hits_in_the_fight_by_day.jpg`,
 `hits_by_night_lamp_vs_calm.jpg`, `hit_on_the_far_unit_before_after.jpg`, `hit_sizes_close_up.jpg`; the clips and
 the cut frames are on his PC (`Videos\Captures`, `UserData\FragmentDev\p3study\p36`).
+
+### One size, a copy by height, no lamp, a word over an enemy, and a bite as a trial (2026-12-05, 0.1.19; installed and seen)
+
+Angel, Dec 5, 15:04, on the four boards of 0.1.18 and the order proposed: "alright go ahead, think sizes can be
+normal probably just for special enemies would it change. 2. what you think is best, 3. no lamp. think either
+claws or a bite would be better no?" Read as: the order stands; a hit is one size, and only special enemies change
+it; the hit's height is mine to set (the chest of an upright creature); a hit has no lamp at all; a Bite should show
+a bite and claw moves the claws. He was told that reading before the build.
+
+**Size** (`Stage.scale`; `stage.json` "hit": least 0.5, most 1.0, special 1.4)
+
+- The unit's height over the height the picture was drawn for (1.76, a wolf), no smaller than `least` and no larger
+  than `most`, which is 1: every ordinary unit as tall as a wolf or taller has the picture as it was drawn. A unit
+  shorter than a wolf still has it smaller (an owl 0.52; the game spawns creatures at sizes of their own, and a
+  wolf it spawned at 0.82 had its hit at 0.82), since a claw swipe larger than the owl it lands on is no size at all.
+- A special enemy has it up to `special`. Special is the rules' own word: `Unit.def.role` is MINI or BOSS (the
+  Aberrant Brute 1.40, the Trork Chieftain 1.31). The world passes that flag; nothing in it knows a name.
+
+**Height: a copy, not a lift** (`Stage.upright`, `Stage.want`, `Stage.level`; "hit": chest 0.62, flank 0.515;
+`Prop.copies`, `Prop.level`; `prop3.py` `LEVELS`)
+
+- With one size a taller unit is no longer reached by scaling, and lifting the prop would leave the blocks it
+  throws lying in the air. So each flat prop has two higher copies, `<id>_Mid` and `<id>_High`: the same drawings,
+  flash and blocks hung with their middle 77 and 99 texels up (1.20 and 1.55 blocks) in place of 58 (0.906), and
+  each block's flight worked out from where it now starts, so it still comes down to the floor.
+- The copy is built at the prop's own height and lifted when everything is painted (a block's baked light depends
+  on where it stands), so a copy's texture is its prop's, texel for texel, and it shows that file. The props Angel
+  took on Dec 4 are the same bytes as before.
+- Which copy: the picture's middle is wanted at `chest` of the height of a unit that stands upright (a box taller
+  than it is long) and at `flank` of a beast's; of the copies the one whose middle, at the unit's scale, is nearest
+  is stood; of two as near, the lower.
+
+| Unit (scale 1) | Size | Copy | Middle above the floor | Of its height |
+|---|---|---|---|---|
+| Wolf | 1.00 | the prop | 0.91 | 0.51 |
+| Bear | 1.00 | Mid | 1.20 | 0.55 |
+| The hero | 1.00 | Mid | 1.20 | 0.64 |
+| Skeleton Archer | 1.00 | Mid | 1.20 | 0.64 |
+| Zombie | 1.00 | Mid | 1.20 | 0.66 |
+| Trork Warrior | 1.00 | High | 1.55 | 0.67 |
+| Ghoul | 1.00 | High | 1.55 | 0.62 |
+| Trork Chieftain (special) | 1.31 | Mid | 1.58 | 0.68 |
+| Aberrant Brute (special) | 1.40 | Mid | 1.68 | 0.63 |
+| Owl | 0.52 | Mid | 0.63 | 0.68 |
+
+- `props.json` says `chest` for every flat prop and `of` for a copy. `look.json` names a prop, never a copy
+  (`LookTest`); a fight and check 17 take the copy through `Prop.level`.
+
+**No lamp.** No prop of a fight has a `lamp` in `props.json`; the drawing is fullbright, so it still glows by
+night, and it lights nothing. The steps, `Prop.Lamp` and check 17's lamp word stay for trials: the two lamps the
+hits had are `0.39f.3_83.28c.3_183.146.2_300.023.2_417.off` (ice) and
+`0.f83.3_133.c52.3_267.831.2_400.410.2_533.off` (claws). The calm setting's hit is now the plain one (a trial that
+carries a lamp still loses it with motion reduced).
+
+**A word over an enemy** (`NumberCue.over`, `BattleUnit.word`). The game shows a number only for damage, and an
+enemy has no row in the party's corner, so its "miss" was dropped. Now the unit's nameplate says the word for 0.9 s
+("Miss", "Steady", "+12" for a heal) and then its name again; the unit keeps the word itself, so anything else that
+sets the plate meanwhile sets the word. A nameplate that changes was tried every tick on seven units (check 8).
+
+**The bite** (`tools/fx_rpg.py` `bite_frames`, `OWN`; `prop3.py` `Rpg_Trial_Bite`)
+
+- pixelfx has no bite, so this flipbook is drawn by our own file, pixel by pixel, in the claw swipe's manner (hard
+  pixels in its hot ramp, 60 px square at 40 px a block, sixteen drawings): two jaws of fangs on bowed gums come
+  together, snap with a white line where they meet, hold, let go, and leave an oval of tooth marks that cools to
+  red and thins to dots. It needs no checkout: every run of `fx_rpg.py` writes it again, with a particle system of
+  its own (`Rpg_Trial_Bite`, for check 9).
+- As a prop it is the claw swipe's twin, with two things its own: the jaws are open with the hit's first frame and
+  shut on its fifth, so its flash (`flash.at` 3) and its sparks (`bits.at` 4) wait for the snap. It has its two
+  higher copies, since a wolf's Bite lands on the hero and on a bear.
+- It is a trial: in no fight. `/rpg check 17 bite [a creature]` plays it at the near one and the claw swipe at the
+  far one, each fitted as a fight fits it. When Angel takes it: `Rpg_Prop_Bite` (the same bytes: its seeds are in
+  `FLATS`), and `look.json` `lands.Wolf.Bite`.
+
+**Check 17** takes `bite`, and `special` (the size a mini-boss or a boss gets, on any creature), and logs the copy
+it stood: "Rpg_Prop_Claw_Swipe_High at a Trork Warrior: scale 1.00, its middle 1.55 up, stood 0.58 blocks from its
+feet, turned 20 degrees from square to the lane".
+
+**Tests** (173): `StageTest` (one size on every ordinary unit; a special enemy larger up to the most; an upright
+unit at the chest and a beast at the flank; the middle within a fifth of the unit's height of where it is wanted,
+for every box of the pool at three sizes, special or not); `PropAssetsTest` (no prop of a fight has a lamp, and
+what a lamp has to be is held on the two old ones; chest is where the flash is thrown out; a copy is its prop in
+everything but its height, shows its texture, has its shapes, and its blocks come down to the floor and never
+through it); `StageDataTest` (the new numbers; who is special in the rules, and that every other enemy has its hits
+at 1 or under); `LookTest` (look.json names no copy).
+
+**In the game** (one clip, 190.4 s: check 17 three times, a day fight of two rounds and a night fight)
+
+- Both boots pass; staged as `FragmentRPG-0.1.19-a.jar`, installed with the world closed.
+- Check 17: the bite on a wolf and on a bear beside the claws; the claw swipe's High copy on a Trork Warrior's
+  chest at scale 1. The bite reads as a bite at the fight's distance: jaws, then an oval of marks.
+- The day fight, `/rpg fight 2057603408`: a seed plays the same fight to the roll (the bear's Maul on the wolf
+  misses on its first turn), which is how to look at a miss. "Miss" stood over the wolf in place of its name and
+  the name came back. Ice and the Maul on the Trork Warrior at one size on its chest; a wolf's blows on the bear
+  (Mid) and on the hero, where the claws now lie across the chest and no longer run to the feet.
+- The night fight: an ice hit lights nothing, and its drawing reads; "Miss" reads by night too.
+- No error of ours in the server log; the known warning has a twin, "the player's character is not moved:
+  sidestep" (a miss on the hero: it does not step aside).
+
+**Driving the game, more**: the system-key grant (Win+Alt+R) had lapsed between 14:09 and 15:26 though the apps'
+grants held: ask again with the same apps (it came back at once). A first click on the menu may only give the
+window the focus; a click on WORLDS with the focus goes straight into the last world. A Game Bar clip is 30 frames
+a second: after a `select` by time use `setpts=N/30/TB`, and a time read off such a sheet is off by up to half a
+second when `-ss` stands before `-i`: cut three candidates a tenth apart and look.
+
+**Open**: Angel's eyes on the bite (and whether a bear's Strike stays claws); the weights of a hit; the claws' own
+sound; a bolt and its hit in step; `Runner.drop` in the game; whether the calm hit keeps its flash.
 
 ### The game's update of 2026-12-04, and running Angel's game by hand
 

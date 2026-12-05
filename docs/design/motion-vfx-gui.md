@@ -167,7 +167,7 @@ Lessons your notes already paid for:
 - A loop started by the server cannot be stopped. Loops ride on a model's idle clip.
 - Your model check allows 255 nodes a model and textures up to 512 px, and the forge found that texture sides must be multiples of 32. The wave on the board is nearly 700 boxes at its peak, so in the game it becomes about 40 columns that rise and sink, with its sparks as particles.
 - A particle can neither glow nor light anything: the game's particle format has no key for it. What must glow or light is a model.
-- A light written into a model's own file is on for as long as the model is there. A hit's light is the server's, set in steps so that it flares and dies. With much green in it a lawn turns daylight green, so a lamp's colour has little.
+- A light written into a model's own file is on for as long as the model is there. A hit's light is the server's, set in steps so that it flares and dies. With much green in it a lawn turns daylight green, so a lamp's colour has little. Since Dec 5 a hit has no light at all (Angel, on a night fight in which it lit the whole enemy line: "no lamp"); what is said here stands for any other effect that is given one.
 - A model's clip is blended in from its rest pose over a fifth of a second unless its file says otherwise. A prop that waits under the floor says 0, or it rises through the lawn.
 
 **Keywords.** One colour, one shape and one sound each. All four start from element looks the forge already has in the game.

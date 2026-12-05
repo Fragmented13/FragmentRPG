@@ -386,8 +386,11 @@ fight". 0.1.17 is built and tested and has not met the game.
    bear, the calm version. Log it; write what the game showed into the tech notes' "Not known" list.
 ```
 
-**The order given to Angel on Dec 5** (it waits on his word; the build log has it): first one hit finished, then
-the hits that have no drawing yet.
+**The order given to Angel on Dec 5, which he took** ("alright go ahead"; the build log has it): first one hit
+finished, then the hits that have no drawing yet. **0.1.19 did points 1 and 6 of the prompt below** (a miss says
+so, over the unit; the hit at an upright unit's chest, by a copy hung higher) and his calls of the same message
+(one size, no lamp, a bite as a trial): tech notes, "One size, a copy by height, no lamp, a word over an enemy, and
+a bite as a trial". Points 2 to 5 and 7 are what is left of step 1.
 
 ```
 One hit, finished (P3.3 on the ice impact and the claw swipe). Read the Motion tab's bar and the P3 tab's P3.3 row
@@ -405,6 +408,11 @@ first; a timing changes in the Motion tab, then in actions.json.
 6. On an upright unit the hit sits at the waist: raise it only if Angel says so (his eyes on the boards first).
 7. Seen at both ends of the line in a real fight by day and by night, and on calm. Boards to Angel by name.
 ```
+
+The bite is the first of the new drawings and waits on his eyes (`/rpg check 17 bite`; the board
+`bite_trial_beside_the_claws.jpg`). When he takes it: `FLATS` `Rpg_Trial_Bite` becomes `Rpg_Prop_Bite` (the same
+bytes), `look.json` `lands.Wolf.Bite` names it, `LandingTest`'s counts are made again, and a fight is looked at in
+which a wolf bites the hero and the bear.
 
 Then the hits that have no drawing yet, one at a time and each a trial first (`Rpg_Trial_`, check 17, his eyes),
 renamed when he takes it: a fire burst (Fireball, Explosion, Lava Wave, Inferno), a blade's slash (Chop, Heavy
