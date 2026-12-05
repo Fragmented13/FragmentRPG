@@ -1042,6 +1042,94 @@ keeps each cut's frame size and keys); `sheet <out.png>` draws every frame on a 
   pose a creature by hand in Blender (an acid breath, a Last Rend); Claude writes clips in code (`blocky.py`'s `Anim`),
   as the fishing project's bosses were done.
 
+### Props: a model of ours with one clip (2026-12-04, 0.1.10 to 0.1.13; seen in the game the same evening)
+
+Angel on the trial flipbooks: the flat ice spikes "really dont match with 2dness with the 3dness". So a thing with a
+body that stands on the ground is built in blocks: a **prop**, a model of ours in Hytale's format with one clip that
+is its whole life. The first is the ice spikes; `/rpg check 16` shows it under one wolf and the flat picture at
+another. It is a trial (`Rpg_Trial_Spikes`, `Rpg_Trial_Spikes_Glow`): in no fight until he has taken it.
+
+**What the game showed (Dec 4, four builds, each seen and recorded)**
+
+- A pack's model stands as a bare display entity (the bolt's carrier with a model asset of ours) and **its clip
+  plays**: position, orientation and stretch keys, stepped visibility, and UV keys that step a box to a second
+  frame of its texture. 70 nodes and a 168-frame clip with some 900 keys cost nothing that was seen.
+- **Both ways of starting the clip play it from its first frame.** (1) The clip put on the entity before it is
+  added: `ActiveAnimationComponent.setPlayingAnimation(AnimationSlot.Status, "Erupt")` on the holder. The server's
+  log had the clip at 0 to 3 ms after the stand and the eruption was in the first frames the recording shows. This
+  is the way a fight uses. (2) `AnimationUtils.playAnimation(ref, AnimationSlot.Status, null, "Erupt", true, store)`
+  sent 150 ms (five ticks) after the entity was added, as the fishing float is played: it works, and the prop's own
+  light is on for those 150 ms with nothing to show for it.
+- **The rest pose is the hiding place.** Every piece waits under the ground in the model's rest pose and the clip's
+  last key hides every shape; between rounds nothing showed, not for a frame.
+- **Shading**: a `flat` model takes the world's light and nothing else: by day it is its painting, by night it is
+  dark **even beside its own lamp** (the model asset's `Light` lights the blocks round a prop, not the prop: the
+  frost under the glowing spikes was a black patch on ground lit blue all round it, 0.1.12). A `fullbright` model
+  is its painting at any hour, and the client's bloom gives it a halo; near-white texels bloom to white (the flash
+  frame is a blaze by day; a pale fullbright quad on the ground was a white bar by night, 0.1.11). So a part that
+  must show by night is fullbright and painted no lighter than it should glow.
+- **A model asset's `Light`** (`{"Color": "#28c", "Radius": 4}`) lights the ground, the tiles and the creature in
+  the prop for as long as the entity is there, from the tick it is added to the tick it is taken away: by night it is
+  most of the effect, and the flat picture beside it lights nothing.
+- A quad turned flat (a quarter turn about x, its face up) lies on the floor 0.035 blocks above it without
+  flicker; cut alpha gives it a ragged edge.
+- The clip's own lead-in is the only delay there was: with the nearest crystals starting 4 frames into the clip
+  (0.1.10) the flat picture, sent in the same tick, showed 100 ms before the first block; started at frame 0
+  (0.1.11) the burst and the ice come together.
+- The two sounds are heard: the recording is at -44 to -38 dB without them and -21 to -18 dB at the eruption and at
+  the break (`SFX_Golem_Frost_Slam_Impact`, `SFX_Ice_Break`, both read from Assets.zip). Whether they are the right
+  sounds is for Angel's ears.
+
+**Read from the server jar (0.7.7, javap -c)**
+
+- `AnimationUtils.playAnimation(ref, slot, itemAnimationsId, animationId, sendToSelf, accessor)` only builds a
+  `PlayAnimation` packet and sends it to the players who can see the entity
+  (`PlayerUtil.forEachPlayerThatCanSeeEntity`); it writes no component. For a slot other than Action and Emote it
+  first looks the name up in the model's animation sets and logs "Missing animation" if it is not there.
+- `ActiveAnimationComponent` (`server.core.modules.entity.component`) holds one clip name a slot;
+  `ModelSystems.AnimationEntityTrackerUpdate` queues an `ActiveAnimationsUpdate` for every viewer when the component
+  is outdated and for every viewer the entity has just become visible to. That second half is what starts a prop's
+  clip with its first frame.
+- `AnimationSlot`: Movement, Status, Action, Face, Emote, ServerAction.
+- `Model.createUnitScaleModel(asset)` is what a prop is made with; `Model.createScaledModel(asset, float)` exists for
+  a prop sized to its target.
+- A model's +Z is the way its entity faces, +X the creature's left (the fishing pipeline's note); an entity faces
+  (-sin yaw, -cos yaw). A prop painted to be seen from +Z, with its +X along the lane toward the enemies, stands at
+  the arena's yaw less a quarter turn (`Prop.yaw`).
+
+**How a prop is made** (`design/render/prop3.py`; `python3 prop3.py` a sheet, `film` a GIF, `export` the pack's
+files and `rpg/props.json`; nothing it writes is edited by hand)
+
+- Built in the pose it stands in when it is out, with `sculpt.py` and `mat3.py` (light worked out in 3D for the
+  side the fight is seen from, two tones a crystal, planes inside the ice as bands of value, a lit rim), then every
+  piece is moved to where it waits and the model is written. The light is baked for one side: a prop is turned by
+  the plugin, never by the player.
+- The ice spikes: a crown of twelve crystals (five tall behind the target, leaning outward, five short in front,
+  one at each end), each a spire of two to four blocks stepped in, with a block stood on a corner for its point;
+  ten loose shards; a quad of frost on the ground at 32 texels a block. 70 nodes, one 512 px texture, of which the
+  boxes' second frame (white) and the frost's second painting take their share.
+- Its clip, Erupt, 168 frames: out from the middle outward in 4 frames a crystal and 12% too far, settled by the
+  8th; frost spreads under it; a twinkle along the tips at 0.5 s; white at 1.33 s; at 1.40 s every block above a
+  foot flies on an arc of its own and tumbles (gravity a little under twice the world's), the feet sink, the shards
+  burst; all shrink away by 2.10 s; the frost is what is left, and draws back by 2.80 s.
+- Two models from one texture and one clip: `Ice_Spikes` (flat: lit as the world is lit) and `Ice_Spikes_Glow`
+  (fullbright, with a lamp in its model asset, and the frost's deeper painting, one frame up the texture).
+- Shape, as tried: a foot a fifth as wide as the crystal is tall is a pencil, three wide steps a wedding cake; three
+  tenths and up to four steps reads as a spire of blocks.
+- A prop's beats are dressed from `props.json`: a particle system of ours at its feet and one of the game's sounds,
+  at the eruption (`Rpg_Trial_SpikesErupt`: the frost burst flipbook Angel liked, at chest height) and at the break
+  (`Rpg_Trial_SpikesBreak`: the game's flash, sparks and fragments). The game's ring along the ground was in the
+  first and was not seen under the crystals; the frost is the mark on the ground.
+- The fishing project's `validate.py` and `anim_audit.py` pass both models (a copy laid out as they expect).
+
+**The world side**: `world/Prop.java` (`def`, `yaw`, `stand`; a `Standing` is run every tick, tells "erupt" and
+"break" to whoever stood it, and takes the entity away 100 ms after the clip's end; a `DespawnComponent` is the
+backstop) and check 16 in `Checks.java` (`/rpg check 16 [glow] [full] [packet]`).
+
+**Not known yet**: a prop scaled to its target (`createScaledModel`; a crown 4.3 blocks wide fits a wolf and is two
+seats wide in a line of three); a prop inside a fight's cue list (a PROP cue, the Motion tab first); several props
+at once; how the client's bloom is set on other machines (the halo is its work, not ours).
+
 ### The game's update of 2026-12-04, and running Angel's game by hand
 
 - **The update**: the launcher went from 2026.11.23 to 2026.12.03-bbec887 and replaced the game's Java runtime with

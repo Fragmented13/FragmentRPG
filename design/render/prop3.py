@@ -10,12 +10,15 @@ the short ones in front (the prop is turned so its +Z looks at the camera), each
 corner-up block for a point, and ten loose shards. Its rest pose is under the ground: every crystal is sunk by its own
 height, so a prop that has just been stood shows nothing and needs no Idle clip to hide it. Its one clip, Erupt:
 
-    0.00 s  the crystals punch up from the middle outward, a little too far, and settle (each out in 4 frames)
+    0.00 s  the crystals punch up from the middle outward, a little too far, and settle (each out in 4 frames;
+            the nearest start with the clip, so a burst played with it lands on ice that is already coming);
+            frost spreads over the ground under them
     0.50 s  a twinkle runs along the tips
-    1.30 s  everything goes white
+    1.33 s  everything goes white
     1.40 s  it breaks: every block above a crystal's foot flies off on its own arc and tumbles, the feet sink,
             the shards burst out of the middle; all of it shrinks away as it falls
-    2.10 s  nothing is left, and the last key holds that
+    2.10 s  the blocks are gone; the frost on the ground is what is left behind
+    2.80 s  the frost has drawn back to nothing, and the last key holds that
 
 Painted with the craft the hat is painted with (sculpt.py, mat3.py): light worked out in 3D for the side the fight is
 seen from (upper left of a camera at +Z), a ramp from violet-blue shadow through clear cyan to white, planes inside
@@ -54,10 +57,17 @@ ICE = ("i0", "i1", "i2", "i3", "i4", "i5", "i6")
 # ---------------------------------------------------------------- the clip's beats, in frames of a sixtieth
 RISE, OVER, SETTLE = 4, 1.12, 8             # a crystal is out in 4 frames, a little too far, and settles by the 8th
 TWINKLE = 30                                # the first tip lights at 0.50 s
-FLASH, BREAK, END = 78, 84, 126             # white at 1.30 s, broken at 1.40 s, gone at 2.10 s
+FLASH, BREAK, GONE, END = 80, 84, 126, 168  # white at 1.33 s, broken at 1.40 s, the blocks gone at 2.10 s, the frost at 2.80 s
 SUNK = 6                                    # how far under the ground a crystal's tip rests
 ROOT = 3                                    # how far a crystal's foot reaches into the ground when it is out
 GRAVITY = 0.34                              # texels a frame, each frame: a little under twice the world's, for snap
+FROST = (150, 76, 2.0)                      # the frost on the ground: its texture, and how far that is stretched (32 texels
+                                            # to a block, the density the game paints its blocks at)
+# The frost of the prop that makes its own light is fullbright as its ice is, and painted deeper: where the paler
+# painting's values ran from 0.50 to 0.96 this one's run from 0.40 to 0.72. Seen in the game on Dec 4: fullbright and
+# pale it was a white bar on the ground by night (0.1.11); taking the world's light it was a black patch on ground
+# that the prop's own lamp lit all round it (0.1.12: a model is lit by the world, not by its own lamp).
+GLOW_FROST = (0.40, 0.70)
 
 # x (along the lane, toward the enemies), z (toward the camera), height, lean toward +x and toward the camera, turn.
 # A crown round the target: a fan of tall crystals behind it that lean outward, a low row in front so it stays seen.
@@ -94,6 +104,31 @@ def ice(height, seed, bias=-0.06):
     """Two tones to a crystal: the faces that look at the light are pale cyan going white at the tip, the ones that
     look away a full blue, so a block's edge is where the two meet."""
     return M3.painted(P, ICE, contrast=1.2, bias=bias, values=[tipward(height), planes(15.0, 0.09, seed)], rim="i6", rim_amt=0.6)
+
+
+def frost_patch(face, w, h, frame=None):
+    """The frost on the ground under the spikes, seen from above: a ragged star of rime, pale at its rim and deeper
+    toward the middle, with cracks running out from under the crystals. Whole or absent texels: its edge is ragged
+    because frost's is. Painted twice, one above the other: the lower one (the frame the model's layout points at)
+    for a prop the world lights, the upper one deeper, for the prop that makes its own light (GLOW_FROST)."""
+    ys, xs = np.mgrid[0:h, 0:w]
+    u, v = (xs + 0.5) / w * 2 - 1, (ys + 0.5) / h * 2 - 1
+    r, th = np.hypot(u, v), np.arctan2(v, u)
+    turn = th / (2 * np.pi)
+    rays = sum(amp * np.abs(((turn * n + ph) % 1.0) - 0.5) * 2 for n, ph, amp in ((9, 0.37, 0.13), (14, 0.11, 0.08), (23, 0.71, 0.05)))
+    ragged = (bust3.cell_rand(np.floor(xs / 2) * 131 + np.floor(ys / 2) * 17, 5) - 0.5) * 0.07
+    inside = (0.70 + rays + ragged) - r                                 # how far inside the outline, in radii
+    value = np.clip(0.96 - inside * 0.95, 0.50, 0.96)                   # rime at the rim, clearer ice toward the middle
+    cells = np.floor(u * 7 + v * 3.1) * 13 + np.floor(v * 5 - u * 2.3)  # plates of ice, each its own value
+    value = value + (bust3.cell_rand(cells, 9) - 0.5) * 0.12
+    crack = (np.abs(((turn * 11 + 0.23) % 1.0) - 0.5) < 0.010 / np.maximum(r, 0.15)) & (r > 0.16) & (inside > 0.05)
+    value = np.where(crack, value + 0.22, value)
+    if frame == 0:
+        value = GLOW_FROST[0] + (value - 0.5) * GLOW_FROST[1]
+    rgb = S.ramp(M3.stops(P, ICE), np.clip(value, 0, 1))
+    # the last tenth toward the edge thins out texel by texel: grass shows through the rime there
+    thin = bust3.cell_rand(xs * 71 + ys * 197, 3) < np.clip(inside / 0.10, 0, 1) * 0.75 + 0.25
+    return S.rgba(rgb, ((inside > 0) & thin).astype(np.float32))
 
 
 def flashing(node):
@@ -164,6 +199,10 @@ def ice_spikes():
     sc.finalize([root])
     for n in boxes:
         flashing(n)
+    # a quad's face looks along its +Z: turned a quarter about x it looks up, its texture's top away from the camera
+    w, d, stretch = FROST
+    root.add(Node("Frost", pivot=(2, FROST_UP, 0), rot=q_axis("x", -90),
+                  shape=Shape("quad", (w, d, 0), stretch=(stretch, stretch, 1), transparent=True, painter=frost_patch, frames=2)))
     return root, crystals, shards
 
 
@@ -193,13 +232,13 @@ def erupt(crystals, shards, stride):
     order = sorted(crystals, key=lambda c: c["x"])
     for c in crystals:
         name, out = c["name"], c["height"] + SUNK
-        start = 1 + int(round(math.hypot(c["x"], c["z"]) / 13.0))                  # from the middle outward, 9 frames across
+        start = max(0, int(round(math.hypot(c["x"], c["z"]) / 13.0)) - 3)          # from the middle outward, 6 frames across
         a.pos(name, 0, (0, 0, 0), smooth=False)
         a.pos(name, start, (0, 0, 0), smooth=False)
         a.pos(name, start + RISE, (0, out * OVER, 0), smooth=False)
         a.pos(name, start + SETTLE, (0, out, 0))
-        a.pos(name, END - 1, (0, out, 0), smooth=False)
-        a.pos(name, END, (0, 0, 0), smooth=False)
+        a.pos(name, GONE - 1, (0, out, 0), smooth=False)
+        a.pos(name, GONE, (0, 0, 0), smooth=False)
         to_local = B.q_to_mat((c["q"][0], -c["q"][1], -c["q"][2], -c["q"][3]))    # world offsets into the crystal's own frame
         away = np.array([c["x"], c["z"] * 1.5 + 14.0])                            # outward, and a little toward the camera
         away = away / (np.linalg.norm(away) or 1.0)
@@ -211,9 +250,9 @@ def erupt(crystals, shards, stride):
                 a.uv(box, twinkle, 0, stride[box])
                 a.uv(box, twinkle + 3, 0, 0)
             a.uv(box, FLASH, 0, stride[box])
-            a.uv(box, BREAK + 4, 0, 0)
+            a.uv(box, BREAK + 2, 0, 0)
             a.visible(box, 0, True)
-            a.visible(box, END - 1, False)
+            a.visible(box, GONE - 1, False)
             a.pos(box, 0, (0, 0, 0), smooth=False)
             if k == 0:                                                             # the foot sinks back where it came from
                 drop = part["h"] + ROOT + 4
@@ -222,25 +261,25 @@ def erupt(crystals, shards, stride):
                 continue
             side = rng.uniform(-0.6, 0.6)
             push = (away + np.array([-away[1], away[0]]) * side) * rng.uniform(0.7, 1.7)
-            keys = flight(part["y"], push, rng.uniform(1.4, 2.8) + 0.45 * k, part["half"], rng.uniform(7, 15), END - 2 - t0)
+            keys = flight(part["y"], push, rng.uniform(1.4, 2.8) + 0.45 * k, part["half"], rng.uniform(7, 15), GONE - 2 - t0)
             ax, bx = rng.uniform(0.4, 1.0) * rng.choice((-1, 1)), rng.uniform(0.3, 1.0) * rng.choice((-1, 1))
             a.rot(box, 0, B.QI, smooth=False)
             for f, off, turn in keys:
                 a.pos(box, t0 + f, tuple(float(v) for v in to_local @ np.array(off)), smooth=False)
                 a.rot(box, t0 + f, q_mul(q_axis("x", turn * ax), q_axis("z", turn * bx)), smooth=False)
             a.stretch(box, 0, (1, 1, 1), smooth=False)
-            a.stretch(box, END - 16, (1, 1, 1), smooth=False)
-            a.stretch(box, END - 3, (0.04, 0.04, 0.04))
+            a.stretch(box, GONE - 16, (1, 1, 1), smooth=False)
+            a.stretch(box, GONE - 3, (0.04, 0.04, 0.04))
     for s in shards:
         box, t0 = s["name"], BREAK + int(rng.integers(0, 3))
         rest_y = -14.0                                                             # where it waits (build() puts it there)
         ang = rng.uniform(0, 2 * math.pi)
         push = np.array([math.cos(ang), math.sin(ang) * 0.8 + 0.5]) * rng.uniform(1.6, 3.4)
-        keys = flight(s["start"][1], push, rng.uniform(2.6, 5.2), s["half"], rng.uniform(12, 22), END - 2 - t0)
+        keys = flight(s["start"][1], push, rng.uniform(2.6, 5.2), s["half"], rng.uniform(12, 22), GONE - 2 - t0)
         ax, bx = rng.uniform(0.4, 1.0) * rng.choice((-1, 1)), rng.uniform(0.3, 1.0) * rng.choice((-1, 1))
         a.visible(box, 0, False)
         a.visible(box, t0, True)
-        a.visible(box, END - 1, False)
+        a.visible(box, GONE - 1, False)
         a.pos(box, 0, (0, 0, 0), smooth=False)
         a.pos(box, t0 - 1, (0, 0, 0), smooth=False)
         a.rot(box, 0, B.QI, smooth=False)
@@ -248,18 +287,32 @@ def erupt(crystals, shards, stride):
             a.pos(box, t0 + f, (float(off[0]), float(s["start"][1] - rest_y + off[1]), float(off[2])), smooth=False)
             a.rot(box, t0 + f, q_mul(q_axis("x", turn * ax), q_axis("z", turn * bx)), smooth=False)
         a.stretch(box, 0, (1, 1, 1), smooth=False)
-        a.stretch(box, END - 14, (1, 1, 1), smooth=False)
-        a.stretch(box, END - 3, (0.04, 0.04, 0.04))
+        a.stretch(box, GONE - 14, (1, 1, 1), smooth=False)
+        a.stretch(box, GONE - 3, (0.04, 0.04, 0.04))
         a.uv(box, 0, 0, 0)
+    # the frost: out from the middle with the first crystals, a little too far, and back to nothing at the end
+    a.pos("Frost", 0, (0, FROST_UP - FROST_REST, 0), smooth=False)
+    a.pos("Frost", END, (0, FROST_UP - FROST_REST, 0), smooth=False)
+    a.stretch("Frost", 0, (0.04, 0.04, 1), smooth=False)
+    a.stretch("Frost", 6, (1.08, 1.08, 1), smooth=False)
+    a.stretch("Frost", 11, (1, 1, 1))
+    a.stretch("Frost", END - 22, (1, 1, 1), smooth=False)
+    a.stretch("Frost", END - 3, (0.04, 0.04, 1))
+    a.visible("Frost", 0, True)
+    a.visible("Frost", END - 1, False)
     return a
+
+
+FROST_UP, FROST_REST = 1.0, -6.0            # where the frost lies when it is out, and where it waits
 
 
 _BUILT = {}
 
 
 def build():
-    """(model, glowing model, atlas, clip, nodes): the model in its rest pose, sunk; the glowing one differs only in
-    its boxes' shading (fullbright: the game lights it by nothing, so it is as bright by night as by day)."""
+    """(model, glowing model, atlas, clip, nodes): the model in its rest pose, sunk; the glowing one differs in its
+    shapes' shading (fullbright: the game lights them by nothing, so they are as bright by night as by day, and its
+    bloom gives them a halo) and in which painting of the frost it shows."""
     if "b" in _BUILT:
         return _BUILT["b"]
     root, crystals, shards = ice_spikes()
@@ -274,10 +327,14 @@ def build():
         by[c["name"]].pivot = (c["x"], -ROOT - (c["height"] + SUNK), c["z"])
     for s in shards:
         by[s["name"]].pivot = (s["start"][0], -14.0, s["start"][2])
+    by["Frost"].pivot = (2, FROST_REST, 0)
     model = B.to_json([root])
+    # the prop that makes its own light: every shape fullbright, and its frost the deeper painting, one frame up
     for n in root.walk():
         if n.shape is not None:
             n.shape.shading = "fullbright"
+    frost = by["Frost"].shape
+    frost.layout = {f: (x, y - frost.frame_stride()) for f, (x, y) in frost.layout.items()}
     glow = B.to_json([root])
     _BUILT["b"] = (model, glow, atlas, clip.to_json(), B.count_nodes([root]))
     return _BUILT["b"]
@@ -334,7 +391,7 @@ def moment(model, atlas, clip, frame, az, el, size=(520, 380), span=250.0, look=
                     bg_top=(120, 176, 232), bg_bottom=(168, 206, 236))
 
 
-FRAMES = (3, 6, 12, 40, 80, 86, 92, 100, 112)
+FRAMES = (2, 5, 12, 40, 82, 88, 96, 110, 140)
 
 
 def sheet(path, views=((-6, 14), (38, 26)), frames=FRAMES):

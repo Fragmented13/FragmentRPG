@@ -51,8 +51,9 @@ SYSTEMS = {
     # The two beats of the block ice spikes (design/render/prop3.py; props.json names them). Trials, as the prop is:
     # light and motion are flat pictures and small sprites, what stands on the ground is the prop's own blocks.
     "Rpg_Trial_SpikesErupt": ("The block spikes come out of the ground under a target: the frost burst over it (the trial "
-                              "flipbook) and a ring along the ground. Played at the target's feet.",
-                              [("Rpg_Trial_FrostBurst", 0.9, 0.0), ("Ability_Ice_Impact_Shockwave", 0.15, 0.0)],
+                              "flipbook). Played at the target's feet. The game's ring along the ground was in it in "
+                              "0.1.10 and was not seen under the crystals; the prop's own frost is the mark on the ground.",
+                              [("Rpg_Trial_FrostBurst", 0.9, 0.0)],
                               1.2),
     "Rpg_Trial_SpikesBreak": ("The block spikes break: a flash, sparks and small fragments among the blocks that fly. "
                               "Played at the target's feet.",

@@ -856,11 +856,11 @@ ours as a prop is untried in this plugin (the bolt's carrier is a model that is 
 - The Ghoul's look on the boss stage; idle poses wider than the boxes.
 - P3.2's other half (plates over the units, check 12).
 
-## 2026-12-04, 13:30 to 17:00 Central: the ice spikes in blocks (0.1.10, built; the look in the game is next)
+## 2026-12-04, 13:30 to 18:15 Central: the ice spikes in blocks (0.1.10 to 0.1.13, each seen in the game)
 
 Angel's "Alright" (13:30, and again at 16:34) to the offer above. Built by Fable.
 
-**The prop** (`design/render/prop3.py`, on `blocky.py`, `sculpt.py` and `mat3.py`): a crown of twelve crystals round
+**The prop, as first built for 0.1.10** (`design/render/prop3.py`, on `blocky.py`, `sculpt.py` and `mat3.py`): a crown of twelve crystals round
 the target, five tall ones behind it (1.2 to 2.0 blocks, leaning outward), five short ones in front (0.4 to 0.8),
 one at each end; each a stepped spire of two to four blocks with a block stood on a corner for its point; 69 nodes,
 one 512 px texture. Three tries on the shape: a foot a fifth as wide as the crystal is tall read as a row of
@@ -869,7 +869,7 @@ tones a crystal (faces toward the light pale cyan going white at the tip, faces 
 ice as bands of value, a lit rim; the ramp is the one the ice flipbooks were cut in. Its rest pose is under the
 ground, every crystal sunk by its own height, so a prop that has just been stood shows nothing.
 
-**Its one clip, Erupt** (126 frames, 2.1 s): the crystals punch up from the middle outward, each out in 4 frames
+**Its one clip, Erupt** (126 frames, 2.1 s, in 0.1.10; the table below has what changed): the crystals punch up from the middle outward, each out in 4 frames
 and 12% too far, settled by the 8th; a twinkle runs along the tips at 0.5 s (a second, white frame of each box's
 texture, by UV keys); all white at 1.30 s; at 1.40 s it breaks: every block above a crystal's foot flies off on its
 own arc and tumbles (gravity a little under twice the world's), the feet sink, ten shards burst out of the middle,
@@ -900,7 +900,7 @@ fishing float is played on Status, and so is the prop); `Model.createScaledModel
 sized to its target later. Read from Assets.zip: 1,569 sound events, among them `SFX_Golem_Frost_Slam_Impact` and
 `SFX_Ice_Break` (the two beats' sounds), `SFX_Crystal_Break`, `SFX_Ice_Item_Impact`, `SFX_Golem_Frost_Stomp`.
 
-**Numbers**: 159 tests (four new in `PropAssetsTest`: every file a prop names is there and its numbers are its
+**Numbers, 0.1.10**: 159 tests (four new in `PropAssetsTest`: every file a prop names is there and its numbers are its
 clip's; at rest no box reaches above the ground, half way to its break it stands as tall as props.json says, and
 the clip's end hides every box; 255 nodes, 512 px and whole-or-absent texels, every face and its flash frame on the
 texture; no data file of a fight names a trial). Validation boot exit 124 with no FAIL and no line of ours; full
@@ -908,7 +908,46 @@ boot on a copy of RPGTEST exit 0 ("FragmentRPG 0.1.10"). Staged as `FragmentDev/
 (sha256 c335ed3b...) and **installed** as `Mods/FragmentRPG-0.1.10.jar` at 16:46 with the world closed (its log
 ended "Shutdown completed!" at 14:05); 0.1.9 is in `old_versions`.
 
-**Not known until it is seen**: whether the client shows a model of ours as a prop at all, whether its clip plays
-from its first frame by either route, how a flat-shaded prop and a fullbright one look by day, and how the block
-spikes sit beside the flat ones. Computer control had lapsed (no grants at 16:47), so it is asked for again.
+**Seen in the game the same evening** (control asked for again at 16:50 and given at 17:28; the game stood at
+its menu; four recordings, 2480 by 1440; tech notes, "Props"):
 
+| Build | What it changed | What the look showed |
+|---|---|---|
+| 0.1.10 | the prop as above | the model stands, its clip plays from its first frame by both routes, the break flies; the flat picture showed 100 ms before the first block (the clip's own lead-in); by night the prop's lamp lit the ground 150 ms before anything rose and 250 ms after everything was gone |
+| 0.1.11 | the nearest crystals start with the clip; the clip is on the prop when it is added (the default; `packet` for the other way); a shorter flash (1.33 s); taken away 100 ms after the clip; **frost on the ground** that stays 0.7 s after the blocks are gone (clip 168 frames, 2.8 s) | burst and ice come together; the frost grounds the crown and is what is left; fullbright and pale it is a white bar on the ground by night |
+| 0.1.12 | the frost flat-shaded in the glowing model; the game's ring dropped from the eruption (not seen under the crystals) | by night the frost is a black patch on ground the lamp lights all round it: a model takes the world's light, not its own lamp's |
+| 0.1.13 | two paintings of the frost: the pale one for the prop the world lights, a deeper one, fullbright, for the prop that makes its own light | by day and by night the frost glows softly under the glowing crown and after it; **this is the build installed** |
+
+What the look says for the question he asked: in blocks the spikes stand in the world (they are in front of and
+behind the wolf, they hide its legs and it hides them, and by night they light it and the ground), where the flat
+picture is a card at its feet that lights nothing. The glowing prop is the stronger of the two by night and the
+louder by day (the client's bloom gives it a halo; its white flash is a blaze); the plain one is the calmer by day
+and dark by night. Fable's pick for a spell: the glowing one. His to say.
+
+**Numbers, all four**: 159 tests at every build. Each build had its validation boot (exit 124, no FAIL, no line of ours) and
+its full boot on a copy of RPGTEST (exit 0) before it was installed. Installed: **`Mods/FragmentRPG-0.1.13.jar`**
+(sha256 54352f08...), 0.1.9 to 0.1.12 in `FragmentDev/old_versions`; staged jars `FragmentRPG-0.1.10-a` to
+`0.1.13-a` in `FragmentDev`.
+
+**His PC, as left**: the game at its menu with the world closed, as it was found (RPGTEST's log ends "Shutdown
+completed!" at 17:58). The world's weather was set to `Zone1_Sunny` for two recordings and reset each time ("Reset
+forced weather to default"); the hour was held for me alone and given back. Four clips of mine of this evening in
+`Videos\Captures` (17-26-35, 348 MB; 17-40-44, 168 MB; 17-46-57, 290 MB; 17-56-45, 171 MB): with the earlier ones,
+thirteen and 4.6 GB, his to delete. Frames in `FragmentDev/p3study/p34`. A OneDrive notice ("storage limit
+exceeded") stood on his desktop when control came back; it is his and was not touched (the clips are in his local
+Videos folder, not in OneDrive). Computer control released at 17:58.
+
+**Sent to Angel**: `ice_spikes_blocks_vs_flat.jpg` (the two side by side by day, and the block one's six beats) and
+`ice_spikes_own_light.jpg` (the glowing one by day and by night).
+
+**Open**
+- **His word on the block spikes**, and which of the two: lit as the world is lit, or making its own light.
+- Then his call on the effects as a whole: flipbooks for light and motion (he likes the impact and the claw), a
+  model in blocks for what stands on the ground, a mark that lies flat for the ground. If he takes it, it goes into
+  the P3 tab as a rule and the Motion tab gets a PROP cue; the P3 tab is not changed until then.
+- A prop sized to its target, and a prop in a fight's cue list (tech notes, "Props", not known yet).
+- The glowing prop's flash is a blaze by day: a softer second frame for it if he finds it too much.
+- The sounds of the two beats are picked by name, not by ear.
+- From before: the hit shows one frame before the bolt is seen to arrive (P3.3); Chill's lingering mark is faint and
+  Strike's landing reads green; the hour and the beast lines; the Ghoul's look; idle poses wider than the boxes;
+  P3.2's other half (plates over the units, check 12).

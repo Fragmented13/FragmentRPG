@@ -44,6 +44,12 @@ class PropAssetsTest {
         return new double[]{o.get("x").getAsDouble(), o.get("y").getAsDouble(), o.get("z").getAsDouble()};
     }
 
+    /** A box's size, or a quad's: a flat face that looks along its +Z, so it has no depth. */
+    private static double[] size(JsonObject shape) {
+        JsonObject s = shape.getAsJsonObject("settings").getAsJsonObject("size");
+        return new double[]{s.get("x").getAsDouble(), s.get("y").getAsDouble(), s.has("z") ? s.get("z").getAsDouble() : 0};
+    }
+
     /** q is (x, y, z, w), as the model file writes it. */
     private static double[] turn(double[] q, double[] v) {
         double x = q[0], y = q[1], z = q[2], w = q[3];
@@ -93,10 +99,10 @@ class PropAssetsTest {
         double[] rot = times(q, new double[]{o.get("x").getAsDouble(), o.get("y").getAsDouble(), o.get("z").getAsDouble(), o.get("w").getAsDouble()});
         JsonObject shape = node.getAsJsonObject("shape");
         double[] offset = vec(shape.getAsJsonObject("offset"));
-        if (shape.get("type").getAsString().equals("box")) {
+        if (!shape.get("type").getAsString().equals("none")) {
             JsonElement shown = held(clip, name, "shapeVisible", frame);
             if (shown == null || shown.getAsBoolean()) {
-                double[] size = vec(shape.getAsJsonObject("settings").getAsJsonObject("size")), stretch = vec(shape.getAsJsonObject("stretch"));
+                double[] size = size(shape), stretch = vec(shape.getAsJsonObject("stretch"));
                 double low = Double.MAX_VALUE, high = -Double.MAX_VALUE;
                 for (int c = 0; c < 8; c++) {
                     double[] corner = turn(rot, new double[]{
@@ -171,10 +177,13 @@ class PropAssetsTest {
             List<Reach> rest = pose(model, null, 0);
             assertFalse(rest.isEmpty(), d.id() + " has no box");
             for (Reach r : rest) assertTrue(r.high() <= 0.001, d.id() + ": " + r.name() + " shows above the ground at rest, by " + r.high() + " texels");
-            // half way to its break it stands as tall as props.json says (64 texels to a block)
+            // half way to its break it stands as tall as props.json says (64 texels to a block), and on the floor
             int standing = (int) (d.breakMs() * 60 / 1000.0 / 2);
-            double top = pose(model, clip, standing).stream().mapToDouble(Reach::high).max().orElse(0) / 64.0;
+            List<Reach> out = pose(model, clip, standing);
+            double top = out.stream().mapToDouble(Reach::high).max().orElse(0) / 64.0;
             assertEquals(d.tall(), top, 0.25, d.id() + ": how tall it stands at frame " + standing);
+            double foot = out.stream().mapToDouble(Reach::low).min().orElse(0) / 64.0;
+            assertTrue(foot <= 0.03 && foot > -0.6, d.id() + ": its lowest point when it is out is at " + foot + " blocks");
             // and every box of it is hidden by the clip's last key, which the clip holds
             int end = clip.get("duration").getAsInt();
             assertTrue(pose(model, clip, end).isEmpty(), d.id() + ": something still shows when its clip has ended");
@@ -215,7 +224,7 @@ class PropAssetsTest {
     private static void faces(JsonObject node, BufferedImage tex, String id, JsonObject tracks) {
         JsonObject shape = node.getAsJsonObject("shape");
         String name = node.get("name").getAsString();
-        if (shape.get("type").getAsString().equals("box")) {
+        if (!shape.get("type").getAsString().equals("none")) {
             // a UV key moves every face's window: +y is up the texture, toward its top
             int up = 0;
             if (tracks.has(name) && tracks.getAsJsonObject(name).has("shapeUvOffset")) {
@@ -226,7 +235,7 @@ class PropAssetsTest {
                     up = Math.max(up, delta.get("y").getAsInt());
                 }
             }
-            double[] size = vec(shape.getAsJsonObject("settings").getAsJsonObject("size"));
+            double[] size = size(shape);
             for (Map.Entry<String, JsonElement> f : shape.getAsJsonObject("textureLayout").entrySet()) {
                 JsonObject off = f.getValue().getAsJsonObject().getAsJsonObject("offset");
                 int x = off.get("x").getAsInt(), y = off.get("y").getAsInt();

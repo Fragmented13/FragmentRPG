@@ -6,12 +6,6 @@
    "PositionOffset": {
     "Y": 0.9
    }
-  },
-  {
-   "SpawnerId": "Ability_Ice_Impact_Shockwave",
-   "PositionOffset": {
-    "Y": 0.15
-   }
   }
  ],
  "LifeSpan": 1.2,

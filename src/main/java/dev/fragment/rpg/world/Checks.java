@@ -660,16 +660,16 @@ final class Checks {
     // ---- 16. a thing that stands on the ground, built in blocks, beside the same thing as a flat picture
 
     /**
-     * /rpg check 16 [glow] [spawn] [full]. Two held wolves six blocks apart, seen from the side at the fight's lens.
+     * /rpg check 16 [glow] [full] [packet]. Two held wolves six blocks apart, seen from the side at the fight's lens.
      * Under the near one (its plate says "blocks") the ice spikes come up as a prop: a model of ours with a clip
      * (Prop). At the far one ("flat") the same moment plays as the trial flipbook, one picture that faces the camera.
-     * Eight times, four seconds apart. glow: the prop that makes its own light. spawn: the clip is put on the prop
-     * before it is added, not sent after it (does it start, and from its first frame?). full: the prop dressed as a
-     * move would dress it, with its two beats' particles and sounds (props.json).
+     * Eight times, four seconds apart. glow: the prop that makes its own light. full: the prop dressed as a move
+     * would dress it, with its two beats' particles and sounds (props.json). packet: the clip is sent after the prop
+     * was added, not put on it before (0.1.10 showed both ways play it from its first frame; a fight uses the first).
      */
     private static String sixteen(Run r, String arg, String more) {
         String words = ((arg == null ? "" : arg) + " " + (more == null ? "" : more)).toLowerCase(java.util.Locale.ROOT);
-        boolean glow = words.contains("glow"), atSpawn = words.contains("spawn"), full = words.contains("full");
+        boolean glow = words.contains("glow"), atSpawn = !words.contains("packet"), full = words.contains("full");
         Prop.Def def = Prop.def(glow ? "Rpg_Trial_Spikes_Glow" : "Rpg_Trial_Spikes");
         if (def == null) return "props.json has no such prop.";
         if (com.hypixel.hytale.server.core.asset.type.model.config.ModelAsset.getAssetMap().getAsset(def.id()) == null) {
@@ -723,8 +723,8 @@ final class Checks {
         };
         ask(r, "under the wolf called blocks the ice spikes come up as a model of ours (" + def.id() + (atSpawn ? ", its clip on it when it is added" : ", its clip sent "
                 + Prop.SEEN_AFTER + " ms after it") + (full ? ", dressed with its beats' particles and sounds" : "") + "); at the wolf called flat the same moment is one flat picture ("
-                + flat + "). " + rounds + " times, four seconds apart. Does the model show, does its clip play from its first frame, and which of the two stands in the world?");
-        r.until = 1500L + 4000L * rounds + 1500;
+                + flat + "). " + rounds + " times, four seconds apart. Which of the two stands in the world, and what does the frost on the ground leave behind?");
+        r.until = 1500L + 4000L * (rounds - 1) + def.ms() + 700;
         return null;
     }
 
@@ -1152,9 +1152,9 @@ final class Checks {
                 + "scale) or a projectile model flown to it (number: milliseconds); 10 [degrees]: what the camera's lens number measures, on "
                 + "two markers; 14 <hour|off>: an hour of the day for you alone; 11 what the interface is built from: a 9-slice frame, a whole "
                 + "panel, a swapped texture, 1x or 2x, baked words, the game's own picture of a creature (11 <role> for another's; "
-                + "11 head: its head alone, cut by a mask); 16 [glow] [spawn] [full]: ice spikes as a model of ours in blocks beside the "
-                + "same as a flat picture (glow: it makes its own light; spawn: its clip is on it when it is added; full: with its "
-                + "beats' particles and sounds)";
+                + "11 head: its head alone, cut by a mask); 16 [glow] [full] [packet]: ice spikes as a model of ours in blocks beside the "
+                + "same as a flat picture (glow: it makes its own light; full: with its beats' particles and sounds; packet: its clip "
+                + "is sent after it, not put on it)";
     }
 
     static void tell(PlayerRef p, String s) {

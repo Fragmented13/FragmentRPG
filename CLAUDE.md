@@ -4,7 +4,7 @@ A turn-based dungeon RPG played inside Hytale with Hytale's own creatures: a ser
 carry its own asset pack. The owner is Angel ("Aos" in game). Built (Nov 29): the turn rules (`dev.fragment.rpg.rules`,
 equal to the model on every saved log and table), the stage player (`dev.fragment.rpg.stage`, a fight as timed cues by
 the Motion tab's timings), both with no Hytale in them, and P2's world side (`dev.fragment.rpg.world`: `/rpg fight`,
-`/rpg check 1-11` and 14, `/rpg stage` since P3.1). Angel ran the eight checks and a fight on Nov 29, and the checks again with 0.1.1 (build log): held
+`/rpg check 1-11`, 14 and 16, `/rpg stage` since P3.1). Angel ran the eight checks and a fight on Nov 29, and the checks again with 0.1.1 (build log): held
 units stand and run, clips, numbers and the hero's clips work. His picks (a 0.50 s dash, a 0.27 s tint, enemies dying
 Hytale's own death) are in the design doc and in 0.1.2, which played two fights cleanly. P2 is done. P3 (the same
 fight, finished) is planned: Claude played and recorded two fights on Nov 29 and measured them against Angel's bar
@@ -68,12 +68,20 @@ has one see-through white layer that turns lime over a lawn); and a fight no lon
 The same day, at his word, **pixelfx** (MIT, pixel-art effects as code) was tried: the game's own effects are small
 sprites played as flipbooks, so three of its effects were cut to that layout as trials (`Rpg_Trial_*`; in no fight;
 `/rpg check 9 <name> [feet]` shows one), and they play in his game at the game's own texel size, their colour
-holding on the lawn (tech notes, "Our own particles": a Scale of 1 is 32 px of texture to a block). **Whether P3's
-effects are made that way is his call**; he has the frames and can run the checks.
+holding on the lawn (tech notes, "Our own particles": a Scale of 1 is 32 px of texture to a block). He liked the
+impact and the claw swipe and found that the flat ice spikes "really dont match with 2dness with the 3dness". So the
+same evening the spikes were built again **in blocks, as a prop**: a model of ours with one clip that is its whole
+life (out of the ground, a flash, every block flying, frost left on the ground), stood by `world/Prop.java` and
+shown by `/rpg check 16` beside the flat picture (0.1.10 to 0.1.13, each seen in his game; **0.1.13 is installed**).
+It works by both ways of starting a clip, in two models: lit as the world is lit, or making its own light (which by
+night lights the ground and the creature in it). The rule it tries: light and motion are flipbooks, what stands on
+the ground is a model in blocks, a mark on the ground lies flat. **Whether P3's effects are made that way, and
+which of the two models, is his call**; he has the frames (`ice_spikes_blocks_vs_flat.jpg`,
+`ice_spikes_own_light.jpg`) and can run the checks. The props are trials: in no fight.
 A line with a bear and a wolf in it is long, so it is seen from further away and its units are small: one echelon as
 built, or two ranks under a higher eye, is Angel's call (P3 tab, "Open"). A player's own hour of the day works
 (check 14) and was tried on the stage: it changes the picture's colour and gives no long shadows; none is chosen.
-Next: his word on the effects; then P3.2's other half (plates over the units, check 12) and P3.3 (hit feel: among
+Next: his word on the block spikes and on the effects; then P3.2's other half (plates over the units, check 12) and P3.3 (hit feel: among
 it, the hit now shows a frame before the bolt is seen to arrive). His condition for all of it: keep the Hytale
 style, which is blocks in the world and paintings at the game's own densities on the screen.
 
@@ -99,6 +107,7 @@ style, which is blocks in the world and paintings at the game's own densities on
 | What P3.0 changed and what its fight showed (a bolt that flies, the hero's fall, shown names, why ice read green) | `docs/tech-notes.md`, "The six faults: P3.0 as built and played" |
 | What the game showed of P3.1 on Dec 4, a bolt's way round units, the centred overview and the room for a fall | `docs/tech-notes.md`, "P3.1 seen in the game", "A bolt's way", "The overview centred" |
 | Particles of our own: the game's particle art and its flipbooks, why ice read green layer by layer, our systems, the trial flipbooks, what is not known yet; pixelfx and the other tools Angel pointed at | `docs/tech-notes.md`, "Our own particles", "The tools Angel pointed at"; `tools/fx_rpg.py` |
+| Props: a model of ours with one clip (the ice spikes in blocks): what the game showed of models, clips, shading, a model's own light and bloom; how one is built, stood and dressed; check 16 | `docs/tech-notes.md`, "Props: a model of ours with one clip"; `design/render/prop3.py`; `world/Prop.java`; `src/main/resources/rpg/props.json` |
 | The next code steps | `docs/prompts.md` |
 | Engine facts read from the game's files or the server jar | `docs/tech-notes.md` |
 
@@ -134,7 +143,7 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
 ## Build and check
 - JDK 25 and Maven. In the cloud workspace: `export JAVA_HOME=/opt/jdk25dl/jdk-25.0.5+8 PATH=$JAVA_HOME/bin:/opt/maven/bin:$PATH`
   (if the JDK is gone, Temurin 25 unpacks there; the system Java is 21 and cannot build this).
-- `mvn -q test`: 155 tests in about 30 s. They hold the Java rules to the model: 50 fight logs line for line
+- `mvn -q test`: 159 tests in about 30 s. They hold the Java rules to the model: 50 fight logs line for line
   (`rules/traces`), six tables character for character (`rules/results`), 1,200 runs one by one, and the formulas
   against the rules tab. A failure there means the port and the model disagree; do not "fix" the fixture. They also
   hold every action's cue list to the Motion tab (`StagePlayerTest`, `BarTest`), the scheduler (`CueScheduleTest`) and
@@ -169,6 +178,16 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   spawner goes into a system only after it was read in Assets.zip, and onto `FxAssetsTest`'s list. An effect of our
   own is looked at with `/rpg check 9 <name> [feet]` before `look.json` or a move names it; a trial (`Rpg_Trial_`)
   is in no fight.
+- A prop (a model of ours that stands on the ground, with one clip) is generated too: `python3 design/render/prop3.py
+  export` (run from `design/render`) writes its models, texture and clip under
+  `assets/Common/Items/FragmentRPG/Props`, its model assets in `assets/Server/Models` and
+  `src/main/resources/rpg/props.json`; `PropAssetsTest` holds them (every file there, the numbers the clip's, at rest
+  nothing above the ground, the clip's end hides every shape, 255 nodes and 512 px at most, no fight's data names a
+  trial); none is edited by hand. A sound a prop's beat names is read in Assets.zip first and goes onto that test's
+  list. Its rest pose is under the ground and its last key hides everything: that is what keeps a prop from showing
+  before and after its clip. A part that must show by night is fullbright (a model takes the world's light, not its
+  own lamp's) and painted no lighter than it should glow (near-white blooms to white). A prop is looked at with
+  `/rpg check 16 [glow] [full] [packet]` before a move stands one.
 - Look before the game is opened: `src/test/.../world/HudScenes.java` writes moments of the fight as the commands a
   client would be sent (the class's comment has the `java` line), and `python3 tools/hud_proof.py <scene.json>
   <out.png> [backdrop] [--pics <folder outside the repo>]` lays them out from the markup and paints them. It proves our
@@ -214,7 +233,9 @@ rim bands, seven-stop ramps, a hewn slab for a ground, an uneven dark edge, glow
 pass), `paint3.py` (look A's move icons and the Mage's cap, painted with it at 512 px and kept at 128;
 `python3 paint3.py [name ...]` draws a sheet, each at 256, 128 and 72 px, and `emblem_mage.png` for a proof),
 `vfx3.py` (effect sprites in the manner of the game's particle art: a blast as a flipbook, flame, smoke, a ring
-and a scorch; `python3 vfx3.py` draws the sheet), `bust3.py` (models in Hytale's format, built with `blocky.py` and
+and a scorch; `python3 vfx3.py` draws the sheet), `prop3.py` (effect props: the ice spikes in blocks with their
+clip, built with `blocky.py`, `sculpt.py` and `mat3.py`; `python3 prop3.py` draws the clip in nine moments from two
+sides over a stand-in beast, `film` a GIF, `export` the pack's files), `bust3.py` (models in Hytale's format, built with `blocky.py` and
 painted with `sculpt.py` and `mat3.py`: the Mage's hat, take B of its mark, and the bust with a face that was
 turned down; `python3 bust3.py [bust]` draws one and its sheet) and `screen3.py all` (the screens: today's
 interface, your turn in each look, a hit, the looks side by side), all into `/home/claude/render/out/p3/`. `kit3.py` cuts look A into the

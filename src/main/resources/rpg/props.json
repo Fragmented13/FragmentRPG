@@ -3,7 +3,7 @@
  "Rpg_Trial_Spikes": {
   "what": "Ice spikes in blocks, lit as the world is lit.",
   "clip": "Erupt",
-  "ms": 2100,
+  "ms": 2800,
   "breakMs": 1400,
   "wide": 4.28,
   "deep": 1.64,
@@ -20,7 +20,7 @@
  "Rpg_Trial_Spikes_Glow": {
   "what": "The same spikes making their own light: as bright by night, and they light what stands near.",
   "clip": "Erupt",
-  "ms": 2100,
+  "ms": 2800,
   "breakMs": 1400,
   "wide": 4.28,
   "deep": 1.64,

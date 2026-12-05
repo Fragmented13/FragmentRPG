@@ -42,12 +42,14 @@ import java.util.function.Consumer;
  * model's +Z is the way its entity faces, which is (-sin yaw, -cos yaw), so a prop is stood at the arena's yaw less a
  * quarter turn ({@link #yaw}).
  *
- * <p>A clip reaches the client in one of two ways, and check 16 shows both. The proven one is the packet the fishing
- * plugin's float is played with: AnimationUtils.playAnimation, which goes to whoever can see the entity, so it is
- * sent a few ticks after the entity was added ({@link #SEEN_AFTER}). The other puts the clip on the entity before
- * it is added, as an ActiveAnimationComponent: the server sends an entity's active animations to every client the
- * entity becomes visible to (0.7.7: ModelSystems.AnimationEntityTrackerUpdate, read with javap), so the clip would
- * start with the prop's first frame and no wait.
+ * <p>A clip reaches the client in one of two ways, and both were seen to play it from its first frame (check 16,
+ * 0.1.10, Dec 4). The one a fight uses puts the clip on the entity before it is added, as an
+ * ActiveAnimationComponent: the server sends an entity's active animations to every client the entity becomes
+ * visible to (0.7.7: ModelSystems.AnimationEntityTrackerUpdate, read with javap), so the clip starts with the prop's
+ * first frame and no wait. The other is the packet the fishing plugin's float is played with,
+ * AnimationUtils.playAnimation, which goes to whoever can see the entity and so is sent a few ticks after the entity
+ * was added ({@link #SEEN_AFTER}): a prop with a light of its own lights the ground for those ticks before anything
+ * of it shows.
  */
 final class Prop {
     private Prop() { }
@@ -64,8 +66,12 @@ final class Prop {
 
     /** How long after an entity was added a packet for it is sure to find it at the client: five ticks. */
     static final long SEEN_AFTER = 150;
-    /** How long after its clip's end a prop is kept: the client shows it a little behind the server. */
-    static final long GONE_AFTER = 250;
+    /**
+     * How long after its clip's end a prop is kept. The client shows an entity a little behind the server, and a
+     * clip's last frames show nothing; but a prop with a light of its own lights the ground for as long as it is
+     * there, and 250 ms of that after everything was gone were seen by night (0.1.10, Dec 4).
+     */
+    static final long GONE_AFTER = 100;
     /** A prop stands this far above the floor it is given, so that it is lit as what stands on that floor is. */
     static final double LIFT = 0.02;
 
