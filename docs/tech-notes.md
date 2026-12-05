@@ -1082,12 +1082,15 @@ another. It is a trial (`Rpg_Trial_Spikes`, `Rpg_Trial_Spikes_Glow`): in no figh
   must show by night is fullbright and painted no lighter than it should glow.
 - **A model asset's `Light`** (`{"Color": "#28c", "Radius": 4}`) lights the ground, the tiles and the creature in
   the prop for as long as the entity is there, from the tick it is added to the tick it is taken away: by night it is
-  most of the effect, and the flat picture beside it lights nothing.
+  most of the effect, and the flat picture beside it lights nothing. (A light that changes while the clip plays is
+  a `DynamicLight`: "Flats as props", the lamp.)
 - A quad turned flat (a quarter turn about x, its face up) lies on the floor 0.035 blocks above it without
   flicker; cut alpha gives it a ragged edge.
-- The clip's own lead-in is the only delay there was: with the nearest crystals starting 4 frames into the clip
+- The clip's own lead-in was the delay that was seen: with the nearest crystals starting 4 frames into the clip
   (0.1.10) the flat picture, sent in the same tick, showed 100 ms before the first block; started at frame 0
-  (0.1.11) the burst and the ice come together.
+  (0.1.11) the burst and the ice come together. (Found later the same evening: the client also blends a clip in
+  from the rest pose over 0.2 s unless the model asset says otherwise, so the crystals' 4-frame rise is softened in
+  the game. "Flats as props" has it.)
 - The two sounds are heard: the recording is at -44 to -38 dB without them and -21 to -18 dB at the eruption and at
   the break (`SFX_Golem_Frost_Slam_Impact`, `SFX_Ice_Break`, both read from Assets.zip). Whether they are the right
   sounds is for Angel's ears.
@@ -1142,6 +1145,98 @@ backstop) and check 16 in `Checks.java` (`/rpg check 16 [glow] [full] [packet]`)
 seats wide in a line of three); a prop inside a fight's cue list (a PROP cue, the Motion tab first); several props
 at once; how the client's bloom is set on other machines (the halo is its work, not ours).
 
+### Flats as props (2026-12-04, 0.1.14 to 0.1.16; each seen in the game the same evening)
+
+Angel on the block spikes: "Its really good makes me think if we could improve the 'flats'". A flat effect played
+as particles can neither glow nor light anything (the paragraph "What a particle cannot do" above), so the two flats
+he likes are built again as props: the same drawings on quads in a model of ours. `/rpg check 17 [slash]` plays the
+new one at one wolf and the particle version at another, in the same tick. Both are trials (`Rpg_Trial_Impact`,
+`Rpg_Trial_Slash`): in no fight.
+
+**What a flat prop is** (`prop3.py`: `FLATS`, `flat_prop`, `flat_clip`, `export_flats`; `python3 prop3.py flats`
+draws a sheet)
+
+- The drawings are the pack's own flipbook frames (`Trial_FrostBurst`: its first eight; `Trial_Claw`: all sixteen),
+  cut at half alpha, since a model's texel is whole or absent: the faint haze round each drawing goes, and the
+  client's bloom is the model's haze. They lie on **strips**: one quad whose texture holds four frames (the
+  impact: 128 by 77 px each, cropped to what they use) or eight (the claw: 52 by 43) one above the other, played by
+  stepped `shapeUvOffset` keys. Two strips a prop; the second is shown when the first has played.
+- The strips stand 30 texels in front of the target's middle (the camera's side), and a **flash** stands 30 behind
+  it: a star of light painted with the effect's ramp, thrown out in two frames (0.30 to 1.15 of its size) and taken
+  back. The target stands between the two layers, which is the depth a particle has not.
+- Seven blocks of ice, or six sparks, fly out of the hit, fall, lie and shrink away (`flight`, as the spikes'
+  shards).
+- Every shape is fullbright. The prop hangs at a chest's height (58 texels, 0.9 blocks) above the floor it is stood
+  on; its rest pose is 184 texels under that, so nothing of it is above the floor before its clip.
+- A **lamp** in steps, the server's (below).
+- 11 and 10 nodes, one 512 px texture each, clips of 50 and 56 frames (833 and 933 ms).
+
+**What the game showed, build by build** (three recordings at 30 frames a second; both wolves are in every frame)
+
+| Build | What it was | What the look showed |
+|---|---|---|
+| 0.1.14 | the props as first built; a `Light` in each model asset (`#8cf` radius 4, `#fc8` radius 3); the flash at twice a texel | the strips play, frame after frame in order; fullbright drawings get the bloom's halo; the flash is behind the wolf and the drawings before it; the blocks fly and land. **Wrong**: each drawing rose out of the lawn for its first 0.2 s (its first frames were shown at the wolf's feet), and by night the light was a floodlight on for the whole second, before the drawing showed and long after it |
+| 0.1.15 | `"BlendingDuration": 0` on the flats' animations; no light in the asset: a `DynamicLight` on the entity, changed by the server in steps and taken off before the clip ends | every piece stands in its place from the first frame, in **the same video frame as the particle sent in the same tick**; the lamp is lit with that frame, dims step by step and is out by 0.42 s (the impact) and 0.53 s (the claw). **Wrong**: the flash, now seen where it belongs, was 3.4 and 2.6 blocks across (3.9 and 3.0 at its widest): a blaze that hid the drawing, and behind a claw swipe an explosion |
+| 0.1.16 | the flash at 1.3 and 1.25 of a texel (2.2 and 1.6 blocks across; 2.5 and 1.9 at its widest), the claw's held six frames, not eight | the flash is a little larger than the wolf and sets the drawing off; **this is the build installed** |
+
+**Why the drawings rose** (read from the server jar, 0.7.7, `javap -c`): `ModelAsset.Animation` is made with speed 1,
+**blendingDuration 0.2**, looping true and weight 1. An animation set that says nothing of blending is blended in
+from the rest pose over a fifth of a second at the client, and a flat prop's rest pose is 2.9 blocks under its
+place. 1,118 of the game's own animations say 0.1 and 141 say 0 (read in Assets.zip: 504 model assets, 5,969
+animations). The ice spikes are blended in the same way: their rise, 4 frames in the clip, is softened to 0.2 s in
+the game, which is what Angel saw and liked; their assets are left as they were.
+
+**The lamp** (`Prop.Lamp`, `props.json` `lamp`: steps of ms from the clip's start, a colour of three levels, a
+radius; a step with no colour puts it out)
+
+- A model asset's `Light` is on from the tick the entity is added to the tick it is taken away. A hit of half a
+  second needs a light that flares and dies, so the lamp is a `DynamicLight` component, the one a dropped torch
+  lights the ground with. Read from the jar: `new DynamicLight(ColorLight)` and `setColorLight` mark it outdated;
+  `EntitySystems.DynamicLightTracker` sends a `DynamicLightUpdate` to every viewer of an outdated one and to every
+  viewer the entity has just become visible to; `DynamicLightSystems.EntityTrackerRemove` sends the removal when the
+  component is removed. `DynamicLight.clone()` copies its colour light, so a null one is never set: the lamp is put
+  out by removing the component (`Store.removeComponentIfExists`). The game's own users are a dropped item's
+  `ItemSystems.EnsureRequiredComponents` and `ItemMergeSystem` (get the component and `setColorLight`, or put a new
+  one).
+- `ColorLight(byte radius, byte red, byte green, byte blue)`: `"#39f"` is three levels of 0 to 15
+  (`ColorParseUtil.hexStringToColorLightDirect`; six digits are each divided by 17), and a `Radius` that is not
+  given is 0. Of 384 lights in 5,030 of the game's model, item and projectile files most give a colour alone
+  (`Fireball` `#fb8`, `Spirit_Frost` `#6bb`, `Spirit_Ember` `#d73`, `Arrow_Fire` `#c84`); a radius is rare (0, 1,
+  2, 4, 6, 18, 20). The server's block light (`FloodLightCalculation`) reads the three levels and never the radius:
+  what a radius does to an entity's light is the client's, and not known. Ours are 3 and 2.
+- **Seen**: the first step is on the entity when it is added (as the clip is), so the ground is lit in the frame
+  the drawing first shows; each later step showed within a frame or two of its time (the last steps are faint, so
+  the frame the lamp goes out in could not be told apart). At radius 3 the light reached four to five blocks: the
+  other wolf, six blocks off, was tinted. Each
+  channel falls off by itself, so the rim of a blue light is deep blue and of an orange one red. **A lawn gives
+  back green**: with much green in the lamp (`#8cf`, `#fc8`) the grass is daylight green and the effect's colour
+  shows only on the stones. So the lamps have little green: the impact `#39f`, `#28c`, `#146`, `#023` at 0, 83,
+  183 and 300 ms and out at 417; the claw `#f83`, `#c52`, `#831`, `#410` at 0, 133, 267 and 400 ms and out at 533.
+- A lamp is tried without a build: `/rpg check 17 [slash] dark` has none, and one word gives another, its steps
+  joined by `_`, each `ms.rgb.radius` or `ms.off`: `/rpg check 17 slash 0.f83.3_133.c52.3_267.831.2_533.off`.
+- A hit in a dark fight is a flash of light on the whole stage. The Motion tab's bar asks a calm version of every
+  skill: for a prop that is the same prop with no lamp, or a dimmer one. Not built; it belongs to the PROP cue.
+
+**Other things seen**
+
+- An entity's first frame is sometimes drawn faint (one frame of a fade-in, the drawing grey over the wolf): the
+  client's, and too short to matter.
+- With no blending, a prop and a particle sent in the same tick show in the same frame of a 30-frame recording.
+  With the default blending the prop's first clear picture came about a tenth of a second after the particle's.
+- The bloom's halo of a pale cyan or yellow drawing reads lime where it lies over the lawn. It is the halo's edge
+  only; the drawings hold their colour.
+- The new drawings are larger than the old (a texel of the impact is 1.25 model texels, of the claw 2): the old
+  particle's size is its system's, not changed.
+
+**Also read, untried**: an animation of a model asset may name a sound (`"SoundEventId"`, 916 of the game's
+animations do): it would start a prop's sound at the client with the clip, in step with the picture, where a sound
+sent by the server is a tick or two early or late.
+
+**Not known yet**: Angel's word on both; whether the lamp's strength is right for his eyes (it is three numbers a
+step); what a `Radius` is to the client; a flat prop sized to a larger target (a bear's chest is not a wolf's); a
+flat prop in a fight's cue list, and several at once; whether the spikes should lose their blending too (a 4-frame
+eruption, as their clip was drawn).
+
 ### The game's update of 2026-12-04, and running Angel's game by hand
 
 - **The update**: the launcher went from 2026.11.23 to 2026.12.03-bbec887 and replaced the game's Java runtime with
@@ -1154,7 +1249,10 @@ at once; how the client's bloom is set on other machines (the halo is its work, 
 - **Computer use**: a grant lasts 24 hours and a request for a new one waits for Angel (one waited 83 hours). The game
   resolves by its process name, `hytaleclient.exe`. The Game Bar's widgets are windows of their own
   (`Microsoft.GamingApp_8wekyb3d8bbwe!Microsoft.Xbox.WidgetsApp`, `Microsoft.Edge.GameAssist_8wekyb3d8bbwe!App`): when
-  one is in front, every click and key is refused until it is granted too or the game is opened again by name. After
+  one is in front, every click and key is refused until it is granted too (ask for the one the refusal names). **Never
+  open the game by name** to bring it forward: `computer_open_application` starts a second copy of the client, which
+  stops at "Authentication credentials required. The game must be launched through the official launcher." (Dec 4;
+  its OK closes it and the running game is untouched). After
   Win+Alt+R the desktop shell had the focus: a click-only grant for File Explorer let a click on the game's window give
   it back. "Quit to main menu" needs the pointer moved onto it before the click.
 

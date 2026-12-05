@@ -962,3 +962,75 @@ lamp; in two layers, one in front of the target and one behind; with a few block
 land; and a mark left for half a second. Then both ways side by side in a check, as the spikes were. Not started:
 it needs a build in his game and control of it again, so it waits on his go-ahead.
 
+
+## 2026-12-04, 18:15 to 19:45 Central: the ice impact and the claw swipe as props (0.1.14 to 0.1.16, each seen in the game)
+
+Angel's "Yea go ahead" (18:14) to the offer above. Built by Fable.
+
+**What was built** (`design/render/prop3.py`, its second half; tech notes, "Flats as props"): the two flats he
+likes, again, as props. The same drawings (the pack's flipbook frames, cut at half alpha) on quads in a model of
+ours: two strips of frames in front of the target, a star of light behind it, seven blocks of ice or six sparks
+that fly and land, every shape fullbright, and a lamp. `Rpg_Trial_Impact` (11 nodes, a 50-frame clip, 833 ms) and
+`Rpg_Trial_Slash` (10 nodes, 56 frames, 933 ms), one 512 px texture each; both trials, in no fight. **Check 17**
+(`/rpg check 17 [slash] [packet | dark | a lamp]`): the two wolves of check 16; at "new" the prop, at "old" the
+same drawings as the trial particles (`Rpg_Trial_FrostBurst`, `Rpg_Trial_Claw`), started in the same tick; ten
+times, three seconds apart.
+
+**Three builds, each seen and recorded** (by day and by night; 2480 by 1440, 30 frames a second)
+
+| Build | What it changed | What the look showed |
+|---|---|---|
+| 0.1.14 | the two props as first built: a light in each model asset (`#8cf` radius 4, `#fc8` radius 3), the flash at twice a texel | the strips play in order, the drawings glow (the bloom's halo), the flash is behind the wolf, the blocks fly and land. Wrong: each drawing rose out of the lawn for its first 0.2 s, and by night the light was a floodlight on for the prop's whole second |
+| 0.1.15 | `"BlendingDuration": 0` on the flats' animations; the lamp the server's: a `DynamicLight` on the prop, set in steps (`props.json` `lamp`) and taken off before the clip ends; a lamp can be tried as one word of check 17 | every piece in its place from its first frame, in the same video frame as the particle beside it; the lamp flares with the hit and is out in under half a second. Wrong: the flash, now where it belongs, was 3.4 and 2.6 blocks across, a blaze |
+| 0.1.16 | the flash at 1.3 and 1.25 of a texel (2.2 and 1.6 blocks across); the claw's held six frames | the flash is a little larger than the wolf; **this is the build installed** |
+
+**Why** (read the same evening; tech notes have the classes): an animation of a model asset is blended in from the
+rest pose over 0.2 s unless it says otherwise (`ModelAsset.Animation`, 0.7.7), and a flat prop's rest pose is under
+the floor. A light in a model asset is on for as long as the entity is there; a `DynamicLight` (a dropped torch's
+component) is the server's to change every tick. A light's colour is three levels of 0 to 15; with much green in it
+a lawn is daylight green, so the lamps have little: the impact `#39f` to `#023` in four steps and out at 417 ms,
+the claw `#f83` to `#410` and out at 533 ms, radius 3 and 2. The ice spikes are blended the same way (their 4-frame
+rise is 0.2 s in the game); their assets are as Angel saw them.
+
+**What the look says**: beside today's particles the new versions are larger, glow, have a flash behind the target
+and the target between two layers, throw blocks that land, and by night light the wolf and the ground for the
+length of the hit, where the particles light nothing. The drawings' crispness is kept (they are the same frames).
+What is his to judge: whether the lamp is too strong (by night a hit lights the stage for a fifth of a second),
+the star behind a claw swipe, and whether the larger size is right.
+
+**Numbers**: 161 tests (two new in `PropAssetsTest`: a lamp is lit with the clip's first frame, only dies down,
+has little green, a radius of 1 to 6, is out before the drawing ends, and its prop has no light in its model asset;
+a flat prop's animation has no blending; a lamp reads from one word of a command). Each build had its validation
+boot (exit 124, no FAIL, no line of ours) and its full boot on a copy of RPGTEST (exit 0, "FragmentRPG 0.1.1x")
+before it was installed. The fishing project's `validate.py` and `anim_audit.py` pass both models. Installed:
+**`Mods/FragmentRPG-0.1.16.jar`** (sha256 a1ecc368b1be5170...); 0.1.13 to 0.1.15 in `FragmentDev/old_versions`
+(sixteen of ours there); staged `FragmentRPG-0.1.14-a` (d9ff54be...), `0.1.15-a` (a847921d...) and `0.1.16-a` in
+`FragmentDev`.
+
+**His PC, as left**: the game at its menu with the world closed (RPGTEST's log ends "Shutdown completed!" at
+19:23). The weather was set to `Zone1_Sunny` for each recording and reset each time, the hour held for me alone
+and given back. Three clips of this task in `Videos\Captures` (18-24-55, 255 MB; 19-13-47, 175 MB; 19-21-45,
+181 MB): with the earlier ones sixteen and 4.9 GB, his to delete. Frames in `FragmentDev/p3study/p34` (92 MB).
+Control had lapsed between the first look and the second: asked for again at 18:40, given at 19:06; a Game Bar
+widget then stood in front of the game and needed a grant of its own (19:12). **A mistake of mine in between**: to
+bring the game forward I opened it by name, which started a second copy of the client; it stopped at
+"Authentication credentials required. The game must be launched through the official launcher." I closed that
+message; the running game was untouched. Never again: tech notes and CLAUDE.md say so. Control released at 19:25.
+
+**Sent to Angel**: `ice_impact_new_vs_old.jpg` and `claw_swipe_new_vs_old.jpg` (each: both wolves in one frame at
+three moments by day and three by night, and the new one close by day and by night).
+
+**Open**
+- **His word on the two**, and with it the question from before: are P3's effects made this way (flats as props
+  where they should glow and light, particles where they should not; a model in blocks for what stands on the
+  ground; a mark that lies flat). If he takes it, the P3 tab gets the rule and the Motion tab a PROP cue; neither is
+  changed until then.
+- The lamp's strength and the calm version: a prop with no lamp (`dark`) or a dimmer one, part of the PROP cue.
+- A prop sized to its target: a hit on a bear needs a larger drawing than a hit on a wolf.
+- The spikes without blending (a 4-frame eruption, as their clip was drawn): a look in check 16 before it is changed.
+- A sound named in the model asset's animation (`SoundEventId`), so that it starts with the clip at the client: read,
+  untried.
+- What a light's `Radius` does at the client.
+- From before: which of the two spikes; the glowing spikes' flash by day; sounds picked by name; the hit one frame
+  before the bolt (P3.3); Chill's mark and Strike's green; the hour and the beast lines; the Ghoul's look; idle
+  poses wider than the boxes; P3.2's other half (plates over the units, check 12).
