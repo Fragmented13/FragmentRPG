@@ -128,7 +128,7 @@ step with a mock and the assets; the code is built from the step's prompt here.
 | P3.0 | Six faults: **built and played Nov 30 (0.1.5)**; the hero's pose on a key press and the ice bolt mended in 0.1.6, unseen | Below, with what was built |
 | P3.1 | Stage and lens: **built (0.1.6, 0.1.7), seen in the game Dec 4; 0.1.8 and 0.1.9 mend what the looks found; 0.1.9 is installed and seen** | Below, with what was built |
 | P3.2 | Interface kit, look A: **built Nov 30 (0.1.3, 0.1.4), plates docked**; its "over" half and check 12 follow P3.1 | Below, with what was built |
-| P3.3 | Hit feel | After P3.1 |
+| P3.3 | Hit feel. Its impact burst came first: **the ice impact and the claw swipe land in the fight as props since 0.1.17 (built Dec 4 by Fable; NOT yet booted or seen)** | Below: what is left of that build, then the hits with no drawing yet |
 | P3.4 | The party's moves | After P3.3 |
 | P3.5 | The enemies' moves | After P3.4 |
 | P3.6 | Sound and music | Alongside P3.4 and P3.5 |
@@ -358,3 +358,34 @@ Then the boots, a staged jar under a new name, and screenshots of a turn and of 
 before installing. Log what each construct's check showed.
 ```
 
+### Hits as props: 0.1.17 (built Dec 4 by Fable; to be booted, installed and seen), and the hits that follow
+
+What was built and what its tests hold: `docs/tech-notes.md`, "Hits as props in the fight". Angel's PC was not
+connected when it was built, so the first prompt is the look:
+
+```
+Read docs/build-log.md (the two entries of Dec 4, 22:05 and 22:30) and docs/tech-notes.md, "Hits as props in the
+fight". 0.1.17 is built and tested and has not met the game.
+
+1. The validation boot and the full boot on a copy of the world in the PC's VM, with the jar of the current tree
+   (build it again if the tree moved; compare its sha256 with the build log's). Stage it under a new name.
+2. With the game closed and Angel's go-ahead (his "What ever you think is best" of Dec 4 covered this build; ask
+   again if days have passed), install it. Never open the game by name.
+3. /rpg check 17 bear, then /rpg check 17 slash bear: a scaled prop is untried. Does its clip play at its scale
+   (drawings where they should hang, nothing under or over the floor), does its lamp behave? The log line names the
+   scale. Then archer and warrior, for a narrow unit and a wide one.
+4. /rpg fight by day and by night, with Frost Bolt, the bear's Maul and Strike and a wolf's Bite on the screen.
+   Record; cut frames at each hit; look for: the hit a frame before its bolt, the claw's marks on the hero, the
+   middle at an upright unit's waist, two hits at once, a prop left behind when /rpg stop ends a fight mid-hit.
+   /rpg look effects.land.ice Rpg_Frost_Hit puts the particles back for a side by side.
+5. /rpg calm on, one fight: a hit with no lamp. Put weather, hour and calm back; quit to the menu; release the lock.
+6. Boards to Angel by name, with what he has to judge: the size on a bear, claws on every blow of a wolf and a
+   bear, the calm version. Log it; write what the game showed into the tech notes' "Not known" list.
+```
+
+Then the hits that have no drawing yet, one at a time and each a trial first (`Rpg_Trial_`, check 17, his eyes),
+renamed when he takes it: a fire burst (Fireball, Explosion, Lava Wave, Inferno), a blade's slash (Chop, Heavy
+Swing, the Warrior's blows), an arrow's hit (Shot), an arcane hit (the Mage's Strike). pixelfx has the kinds (tech
+notes, "The tools Angel pointed at"); `prop3.py` `FLATS` is where one is added, with a seed of its own, and
+`look.json` (`effects.land.<element>` or `lands`) is where it enters the fight. A sound by unit and move wants the
+same table as `lands` and names read in Assets.zip first.

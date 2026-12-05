@@ -91,7 +91,11 @@ class LandingTest {
             if (e.getKey().contains("Rpg_Prop_Claw_Swipe")) claws += e.getValue();
             if (e.getKey().contains("Rpg_Prop_Ice_Impact")) ice += e.getValue();
         }
-        System.out.println("landings in the rules' fights: " + hits + " hits, " + props + " as props (" + claws + " claw swipes, " + ice + " ice impacts); by unit and move: " + seen);
+        StringBuilder byMove = new StringBuilder();
+        for (Map.Entry<String, Integer> e : seen.entrySet()) {
+            if (e.getKey().startsWith("prop ")) byMove.append(byMove.length() == 0 ? "" : ", ").append(e.getKey().substring(e.getKey().indexOf("<- ") + 3)).append(' ').append(e.getValue());
+        }
+        System.out.println("landings in the rules' fights: " + hits + " hits, " + props + " as props (" + claws + " claw swipes, " + ice + " ice impacts): " + byMove);
         assertTrue(claws > 50 && ice > 20, "wolves bite and ice lands in these fights: " + claws + " claws, " + ice + " ice");
     }
 }
