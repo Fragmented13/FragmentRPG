@@ -1073,3 +1073,37 @@ touched):
   `Radius` does; the spikes without blending; the glowing spikes' flash by day; sounds picked by name; the hit one
   frame before the bolt (P3.3); Chill's mark and Strike's green; the hour and the beast lines; the Ghoul's look;
   idle poses wider than the boxes; P3.2's other half (plates over the units, check 12).
+
+## 2026-12-04, 21:03 to 21:20 Central: four more Grimwilds pictures, and whether its classes and boons fit ours
+
+Angel, to the question whether to go ahead with the two props in the real fight: "Before that; Here's some more
+pictures from grimwilds, let me what you think and if I would be a nice system we can do like it that works with
+ours". So the go-ahead for that build is **not given yet**.
+
+**The pictures** (his, in the chat; never in the repository): three "Choose your class" cards (Mistwalker, Warrior,
+Soulwarden) and "The Reliquary". A class card shows a role, a weapon and one or two attributes; two lines that
+state how the class wins; a class level with an experience bar ("Next level: +1 skill tree point"); six or seven
+skills, numbered as keys, with a mana cost on each (the first free); passives, the first of them the class's own
+loop (a Mist built by dodging and spent each turn, Grit from damage taken, chains laid by bound dead), others opening
+at class level 1 and 3; the class as a figure on a pedestal in its own colour. The Reliquary is a book of cards:
+"Boons" and "Dread Relics", a filter by class (Rogue 17 of 25), 93 of 424 found, each card with a rarity, three
+ranks (+10, +20, +30%), a tag (Bleed), what it leads to (hidden until class level 20), what unlocks it, and a
+record (times taken, best rank). Three searches found nothing on the game itself: what is said of it is read from
+these screens.
+
+**What I told him** (the reply; nothing of it is in the design doc):
+- It lines up with what the main tab already decides: a run's level-up picks (skill, evolution, trait; three
+  offered, fourteen a run) are its boons, mastery is its class level, an evolution unlocked by mastery is its
+  "leads to". It is milestone 4 (your hero), and it would fill "Spending mastery" of Still to design.
+- To take: picks with ranks and tags (a pick that changes a number needs no new animation, so the pool can grow
+  without content running ahead of its look); one loop a class, said in a line and shown as a meter; the book
+  (the fishing project's Fishdex is the pattern); the class card as the mastery screen at the camp's banner.
+- Not to take: every skill from the start (ours grows from one skill to a kit in a run: his decision), 424 cards
+  (about 12 a class to begin, each through the simulator), a bonus for smaller parties (our four seats are always
+  filled), its names, numbers and line-art look.
+- Further than it: the party is his to command, so a pick can tie the hero to a creature, and creatures get pages.
+- Cautions: with three offers and fourteen picks a third rank is rare unless offers lean to the tags held (the
+  simulator's question); it is after the finished fight, though the paper side needs no game.
+
+**Open**: his word on which comes first, a proposal in the design doc or the fight's effects (which is also the
+go-ahead for that build). No code, no doc and no file of his PC changed. 161 tests; 0.1.16 installed.

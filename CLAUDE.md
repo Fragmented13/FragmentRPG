@@ -90,6 +90,15 @@ evening** ("Yes seems good", to: do these two pass, and should hit effects be ma
 block spikes is still open. The two are still trials, in no fight: putting them into the real fight (Frost Bolt's
 landing, the bear's Maul, the wolf's Bite; an EFFECT cue's "land" role played by a prop, sized to its target, no lamp
 in the calm version) is the next step, and it waits on his go-ahead for a build in his game.
+**Before that step he sent four more Grimwilds pictures** (Dec 4, 21:03: three class cards, each with a role, a
+weapon, attributes, a class level, six or seven skills with mana costs and passives that open at class levels; and
+"The Reliquary", a book of ranked, tagged boons with what each leads to, what unlocks it and a record) and asked
+whether a system like it would work with ours. Answered in the chat: yes in outline, since it is the finished form
+of what the main tab already decides (level-up picks are its boons, mastery its class level; it is milestone 4, and
+it fills "Spending mastery" and perhaps "Harder tiers" of Still to design). What to take: ranked and tagged picks,
+one engine a class, the book, the class card at the camp; what not: every skill from the start, its volume, its
+bonus for small parties, its names and look. **Nothing of it is in the design doc yet**: a proposal was offered,
+and which comes first, that or the fight's effects, is his word.
 A line with a bear and a wolf in it is long, so it is seen from further away and its units are small: one echelon as
 built, or two ranks under a higher eye, is Angel's call (P3 tab, "Open"). A player's own hour of the day works
 (check 14) and was tried on the stage: it changes the picture's colour and gives no long shadows; none is chosen.
