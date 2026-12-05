@@ -695,7 +695,7 @@ final class Checks {
             int round = i + 1;
             r.after(1500L + 4000L * i, () -> {
                 long now = System.currentTimeMillis();
-                Prop.Standing p = Prop.stand(r.store(), def, near, yaw, atSpawn, now);
+                Prop.Standing p = Prop.stand(r.store(), def, near, yaw, 1, atSpawn, now);
                 if (p == null) {
                     log(16, "%d: the prop %s could NOT be stood", round, def.id());
                     return;
@@ -732,20 +732,26 @@ final class Checks {
     // ---- 17. a flat effect as a prop (it glows, it lights, it has a back and a front) beside the same as particles
 
     /**
-     * /rpg check 17 [slash] [packet | dark | a lamp]. The two wolves of check 16. At the near one ("new") a flat
-     * effect plays as a prop: its drawings on quads in a model of ours, fullbright, with a lamp that flares and dies,
-     * a flash behind the wolf and blocks that fly. At the far one ("old") the same drawings play as the trial
-     * flipbook, a particle. The ice impact, or with slash the claw swipe. Ten times, three seconds apart. dark: no
-     * lamp. A lamp is tried without a new build as one word, its steps joined by "_", each ms.rgb.radius or ms.off:
-     * /rpg check 17 slash 0.f83.3_133.c52.3_267.831.2_533.off
+     * /rpg check 17 [slash] [a creature] [packet | dark | a lamp]. The two wolves of check 16. At the near one
+     * ("new") a flat effect plays as a prop: its drawings on quads in a model of ours, fullbright, with a lamp that
+     * flares and dies, a flash behind the wolf and blocks that fly. At the far one ("old") the same drawings play as
+     * the trial flipbook, a particle. The ice impact, or with slash the claw swipe. Ten times, three seconds apart.
+     * dark: no lamp. A lamp is tried without a new build as one word, its steps joined by "_", each ms.rgb.radius or
+     * ms.off: /rpg check 17 slash 0.f83.3_133.c52.3_267.831.2_533.off
+     *
+     * <p>With a creature's name (bear, archer, warrior, zombie, ghoul, brute, owl ...) the two are of that kind, and
+     * the prop is fitted to the near one as a fight fits it (Stage.hit: scaled to its height, stood clear of its near
+     * side); the log names the scale. The numbers it is fitted by are stage.json's "hit": /rpg stage set hit.most 1.2
+     * changes one until the server stops.
      */
     private static String seventeen(Run r, String arg, String more) {
         String words = ((arg == null ? "" : arg) + " " + (more == null ? "" : more)).toLowerCase(java.util.Locale.ROOT);
         boolean slash = words.contains("slash") || words.contains("claw"), atSpawn = !words.contains("packet");
-        Prop.Def own = Prop.def(slash ? "Rpg_Trial_Slash" : "Rpg_Trial_Impact");
+        Prop.Def own = Prop.def(slash ? "Rpg_Prop_Claw_Swipe" : "Rpg_Prop_Ice_Impact");
         String old = slash ? "Rpg_Trial_Claw" : "Rpg_Trial_FrostBurst";
         if (own == null) return "props.json has no such prop.";
-        List<Prop.Lamp> tried = Prop.lamp(arg) != null ? Prop.lamp(arg) : Prop.lamp(more);
+        List<Prop.Lamp> tried = null;
+        for (String w : words.trim().split("\\s+")) if (tried == null) tried = Prop.lamp(w);
         if (tried == null && words.matches(".*\\d\\..*")) {
             return "A lamp is one word, its steps joined by _, each ms.rgb.radius or ms.off, later and later: 0.39f.3_83.28c.3_417.off";
         }
@@ -754,24 +760,38 @@ final class Checks {
             return "The pack's model " + def.id() + " is not loaded (the server log says why).";
         }
         Arena a = r.arena;
-        Vector3d near = front(r, 5, 0), far = front(r, 11, 0);
-        if (spawn(r, "Wolf_Black", near, a.enemyYaw, "new") == null || spawn(r, "Wolf_Black", far, a.enemyYaw, "old") == null) {
-            return "Could not bring in the wolves.";
+        Look look = RpgPlugin.get().look();
+        // whom it lands on: a wolf, or the kind whose name's last word is among the words (bear, archer, warrior ...)
+        String kind = "Wolf";
+        for (String name : look.unitNames()) {
+            String last = name.substring(name.lastIndexOf(' ') + 1).toLowerCase(java.util.Locale.ROOT);
+            if ((" " + words + " ").contains(" " + last + " ")) kind = name;
         }
+        Look.UnitLook target = look.unit(kind);
+        if (target == null || target.role() == null) return "clips.json has no creature for " + kind + ".";
+        Vector3d near = front(r, 5, 0), far = front(r, 11, 0);
+        Ref<EntityStore> hit = spawn(r, target.role(), near, a.enemyYaw, "new");
+        if (hit == null || spawn(r, target.role(), far, a.enemyYaw, "old") == null) {
+            return "Could not bring in the two of " + target.role() + ".";
+        }
+        // fitted as a fight fits it: to the creature's box at the scale the game gave it
+        Stage.Hit fit = def.fit(target.box().scaled(Lineup.scale(r.store(), hit)), look.hit());
+        Vector3d floor = new Vector3d(near).add(a.rx * fit.out(), 0, a.rz * fit.out());
         Vector3d mid = new Vector3d(near).add(far).mul(0.5).add(0, 0.9, 0);
         Vector3d eye = new Vector3d(mid).add(a.rx * 8.2, 1.3, a.rz * 8.2);
         BattleCamera cam = new BattleCamera(r.player);
-        cam.lens((float) RpgPlugin.get().look().fov());
+        cam.lens((float) look.fov());
         cam.shot(eye, mid, 1f);
         r.eye = eye;
         float yaw = Prop.yaw(a);
         List<Prop.Standing> standing = new ArrayList<>();
         int rounds = 10;
+        log(17, "%s at a %s: scale %.2f, stood %.2f blocks toward the camera", def.id(), kind, fit.scale(), fit.out());
         for (int i = 0; i < rounds; i++) {
             int round = i + 1;
             r.after(1500L + 3000L * i, () -> {
                 long now = System.currentTimeMillis();
-                Prop.Standing p = Prop.stand(r.store(), def, near, yaw, atSpawn, now);
+                Prop.Standing p = Prop.stand(r.store(), def, floor, yaw, fit.scale(), atSpawn, now);
                 if (p == null) {
                     log(17, "%d: the prop %s could NOT be stood", round, def.id());
                     return;
@@ -790,10 +810,12 @@ final class Checks {
             long now = System.currentTimeMillis();
             standing.removeIf(p -> !p.run(now));
         };
-        ask(r, "at the wolf called new the " + (slash ? "claw swipe" : "ice impact") + " plays as a model of ours (" + def.id() + ": its drawings on quads, "
+        String it = kind.equals("Wolf") ? "wolf" : "one";
+        ask(r, "at the " + it + " called new the " + (slash ? "claw swipe" : "ice impact") + " plays as a model of ours (" + def.id() + ": its drawings on quads, "
                 + (def.lamp().isEmpty() ? "no lamp" : "a lamp that flares and dies" + (tried != null ? " (the one you gave)" : "")) + ", a flash "
-                + "behind the wolf, blocks that fly); at the wolf called old the same drawings play as particles (" + old + "). " + rounds
-                + " times, three seconds apart. Does the new one glow and light the wolf, and is the old one's crispness kept?");
+                + "behind it, blocks that fly" + (kind.equals("Wolf") ? "" : String.format("; fitted to a %s: scale %.2f", kind, fit.scale())) + "); at the " + it
+                + " called old the same drawings play as particles (" + old + "). " + rounds
+                + " times, three seconds apart. Does the new one glow and light what it hits, and does it sit on it as a hit should?");
         r.until = 1500L + 3000L * (rounds - 1) + def.ms() + 700;
         return null;
     }
@@ -1224,9 +1246,10 @@ final class Checks {
                 + "panel, a swapped texture, 1x or 2x, baked words, the game's own picture of a creature (11 <role> for another's; "
                 + "11 head: its head alone, cut by a mask); 16 [glow] [full] [packet]: ice spikes as a model of ours in blocks beside the "
                 + "same as a flat picture (glow: it makes its own light; full: with its beats' particles and sounds; packet: its clip "
-                + "is sent after it, not put on it); 17 [slash] [dark | a lamp]: a flat effect as a model of ours (it glows, has a lamp that "
-                + "flares and dies, a flash behind the wolf and blocks that fly) beside the same drawings as particles: the ice impact, or "
-                + "the claw swipe; dark: no lamp; a lamp to try is one word, as 0.39f.3_83.28c.3_417.off (ms.rgb.radius, joined by _)";
+                + "is sent after it, not put on it); 17 [slash] [a creature] [dark | a lamp]: a hit as a model of ours (it glows, has a lamp "
+                + "that flares and dies, a flash behind the wolf and blocks that fly) beside the same drawings as particles: the ice impact, "
+                + "or the claw swipe; a creature's name (bear, archer, warrior, zombie ...) fits it to that kind as a fight does; dark: no "
+                + "lamp; a lamp to try is one word, as 0.39f.3_83.28c.3_417.off (ms.rgb.radius, joined by _)";
     }
 
     static void tell(PlayerRef p, String s) {

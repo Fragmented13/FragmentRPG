@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * The pack's own particle assets (tools/fx_rpg.py writes them): a mistake in one is found by the server only when it
  * boots, and by the client only when it draws. What can be held without the game is held here: a system names spawners
  * that exist (ours on disk, or the game's by a list read from its files), a flipbook's sheet is as large as its frames
- * say, its frames are played in order, and look.json names no system of ours that is not in the pack.
+ * say, its frames are played in order, and look.json names nothing of ours that is not in the pack.
  */
 class FxAssetsTest {
     static final Path SERVER = Path.of("assets", "Server", "Particles", "FragmentRPG");
@@ -114,11 +114,16 @@ class FxAssetsTest {
         String look = Files.readString(Path.of("src", "main", "resources", "rpg", "look.json"));
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"(Rpg_[A-Za-z0-9_]+)\"").matcher(look);
         int named = 0;
+        int props = 0;
         while (m.find()) {
-            assertTrue(systems.contains(m.group(1)), "look.json names " + m.group(1) + ", which the pack does not have");
+            // a name of ours is a particle system of the pack, or a prop (a model of the pack: PropAssetsTest holds those)
+            boolean prop = Prop.def(m.group(1)) != null;
+            assertTrue(prop || systems.contains(m.group(1)), "look.json names " + m.group(1) + ", which the pack does not have");
+            if (prop) props++;
             named++;
         }
-        assertTrue(named >= 2, "the ice hit and the chill are our own systems");
+        assertTrue(named - props >= 1, "the chill is our own system");
+        assertTrue(props >= 2, "ice lands as a prop, and so do a wolf's and a bear's blows");
         // a trial is in no fight
         assertFalse(look.contains("Rpg_Trial_"), "look.json names a trial");
     }

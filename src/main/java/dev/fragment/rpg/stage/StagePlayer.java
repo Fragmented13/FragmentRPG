@@ -157,7 +157,7 @@ public final class StagePlayer implements FightLog {
         put(at, Cue.Kind.PLATE, "drain", unit, null, actions.steps * actions.stepMs, NONE, NONE, null);
         lastTick = unit;
         lastTickAt = at;
-        end("burn " + unit.name, unit, false, at, actions.small("burn", opt.speed), -1);
+        end("burn " + unit.name, unit, null, at, actions.small("burn", opt.speed), -1);
     }
 
     @Override
@@ -171,7 +171,7 @@ public final class StagePlayer implements FightLog {
         put(at + length / 2, Cue.Kind.PANEL, "strip", null, null, 0, NONE, NONE, "next");
         lastTick = unit;
         lastTickAt = at;
-        end("staggered " + unit.name, unit, false, at, length, -1);
+        end("staggered " + unit.name, unit, null, at, length, -1);
     }
 
     @Override
@@ -185,7 +185,7 @@ public final class StagePlayer implements FightLog {
         put(at + 300, Cue.Kind.PLATE, "hp", member, null, 0, sh.hp, member.hp, null);
         put(at + 300, Cue.Kind.PANEL, "potions", null, null, 0, NONE, NONE, null);
         sh.hp = member.hp;
-        end("sip " + member.name, member, false, at, actions.small("sip", opt.speed), -1);
+        end("sip " + member.name, member, null, at, actions.small("sip", opt.speed), -1);
     }
 
     @Override
@@ -259,7 +259,7 @@ public final class StagePlayer implements FightLog {
         put(at, Cue.Kind.PANEL, "skillbar-away", null, null, 0, NONE, NONE, null);
         put(at, Cue.Kind.PANEL, "result", null, null, 0, NONE, NONE, win ? "won" : "lost");
         sound(at, win ? "won" : "lost", 0, null);
-        end("end", null, false, at, actions.small("end", opt.speed), -1);
+        end("end", null, null, at, actions.small("end", opt.speed), -1);
     }
 
     // ---- building
@@ -274,7 +274,7 @@ public final class StagePlayer implements FightLog {
         }
         if (roundAt >= 0) {
             int length = Math.max(actions.small("round", opt.speed), roundShown * actions.small("intent", 1) + 200);
-            end("round", null, false, roundAt, length, -1);
+            end("round", null, null, roundAt, length, -1);
             roundAt = -1;
         }
     }
@@ -287,7 +287,7 @@ public final class StagePlayer implements FightLog {
         turnUnit = null;
         if (roundAt >= 0) {             // the round's banner and shown moves come first
             int length = Math.max(actions.small("round", opt.speed), roundShown * actions.small("intent", 1) + 200);
-            end("round", null, false, roundAt, length, -1);
+            end("round", null, null, roundAt, length, -1);
             roundAt = -1;
             at = Math.max(at, cursor);
         }
@@ -298,7 +298,7 @@ public final class StagePlayer implements FightLog {
             put(at, Cue.Kind.PANEL, "skillbar-up", u, null, actions.steps * actions.stepMs, NONE, NONE, null);
         }
         sync(u, at);
-        end("turn " + u.name, u, false, at, actions.small("turn", opt.speed), -1);
+        end("turn " + u.name, u, null, at, actions.small("turn", opt.speed), -1);
     }
 
     private void buildGuard(Act x) {
@@ -312,7 +312,7 @@ public final class StagePlayer implements FightLog {
         sync(u, at + length / 3);
         put(at + length / 2, Cue.Kind.PANEL, "strip", null, null, 0, NONE, NONE, "next");
         sound(at + length / 2, "settle", 0, null);
-        end("Guard: " + u.name, u, true, at, length, at + length / 2);
+        end("Guard: " + u.name, u, "Guard", at, length, at + length / 2);
     }
 
     private void build(Act x) {
@@ -462,7 +462,7 @@ public final class StagePlayer implements FightLog {
         charge(u, tSettle);
         put(tSettle, Cue.Kind.PANEL, "strip", null, null, 0, NONE, NONE, "next");
         sound(tSettle, "settle", 0, p);
-        end(s.name + ": " + u.name, u, true, t, length, tSettle);
+        end(s.name + ": " + u.name, u, s.name, t, length, tSettle);
     }
 
     /** One target of an attack: the hit in one instant, then what it leaves. The hold's own cue is the caller's. */
@@ -625,8 +625,9 @@ public final class StagePlayer implements FightLog {
         return lead > 0 && settleAt >= 0 ? Math.max(settleAt, cursor - lead) : cursor;
     }
 
-    private void end(String name, Unit unit, boolean action, int start, int length, int settle) {
-        beats.add(new Beat(name, unit, action, start, length, settle));
+    /** Closes a beat. move: the action's name in the rules, or null for a beat that is no action. */
+    private void end(String name, Unit unit, String move, int start, int length, int settle) {
+        beats.add(new Beat(name, unit, move, start, length, settle));
         cursor = Math.max(cursor, start + length);
         settleAt = settle;
     }

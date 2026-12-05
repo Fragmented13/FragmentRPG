@@ -35,11 +35,15 @@ the hit and land. The drawings are the pack's own flipbooks (tools/fx_rpg.py), f
 python3 prop3.py            out/p3/prop_ice_spikes.png: the clip in nine moments from the fight's side and from three
                             quarters, over a stand-in beast on a lawn, and its texture
 python3 prop3.py flats      out/p3/prop_flats.png: each flat prop's clip in six moments, and its texture
+python3 prop3.py fit        out/p3/prop_fit.png: each hit on block figures the size of a wolf, a bear, the hero and a
+                            Trork Warrior, scaled and stood as a fight fits it (Stage.hit, stage.json's numbers)
 python3 prop3.py film       out/p3/prop_ice_spikes.gif: the clip from the fight's side
 python3 prop3.py export     the pack's files: assets/Common/Items/FragmentRPG/Props/Ice_Spikes[_Glow].blockymodel,
                             its texture and Animations/Ice_Spikes/Erupt.blockyanim, assets/Server/Models/
-                            Rpg_Trial_Spikes[_Glow].json, and src/main/resources/rpg/props.json (what the plugin
-                            needs to know of each prop). None of them is edited by hand.
+                            Rpg_Trial_Spikes[_Glow].json; the flat props' Ice_Impact and Claw_Swipe the same way
+                            (Rpg_Prop_Ice_Impact, Rpg_Prop_Claw_Swipe: in the fight since 0.1.17); and
+                            src/main/resources/rpg/props.json (what the plugin needs to know of each prop). None of
+                            them is edited by hand.
 """
 import json
 import math
@@ -430,12 +434,18 @@ FX = os.path.join(REPO, "assets", "Common", "Particles", "FragmentRPG")
 HOT = S.pal(h0="6a1206", h1="b82c0a", h2="ee6410", h3="ffa826", h4="ffde72", h5="fff4d4")
 HOT_KEYS = ("h0", "h1", "h2", "h3", "h4", "h5")
 CHEST = 58                                  # a flat prop's middle above the floor: a wolf's chest (0.9 blocks)
+# The unit a flat prop is drawn for is a wolf, and how tall that is comes from the world's own table (clips.json: a
+# unit's box is nose, tail, half its width, its height). A fight scales the prop by its target's height over this,
+# which also puts its middle at the same share of a taller or a smaller unit (Stage.fit).
+FITS = json.load(open(os.path.join(REPO, "src", "main", "resources", "rpg", "clips.json")))["units"]["Wolf"]["box"][3]
 UNDER = 184                                 # how far under its place a flat prop's piece waits: more than the flash's
                                             # top stands above the floor (at 96 the test found a drawing's edge showing)
 
 # id -> the flipbook it shows, which of its frames each strip holds (a strip is one quad: 512 px of texture hold four
 # frames of the impact one above the other, eight of the claw), the frame of the clip each drawing comes at, when the
 # drawing ends, how far a texel is stretched, the flash behind, the blocks that fly, the lamp, the clip's length.
+# seed: what the blocks' sizes and flights are drawn from (the numbers the two had under their trial names, so the
+# props in the fight are the ones Angel took on Dec 4, block for block).
 #
 # The lamp is a light the server puts on the prop and changes while the clip plays (Prop.java; a DynamicLight, the
 # component a dropped torch lights the ground with): (frame, colour, radius in blocks) and at last the frame it goes
@@ -448,22 +458,22 @@ UNDER = 184                                 # how far under its place a flat pro
 # rays were four blocks across for the hit's first tenth of a second, a blaze that hid the drawing it was there to
 # set off, and behind a claw swipe it read as an explosion (0.1.15, Dec 4, once the drawing stood where it should).
 FLATS = {
-    "Rpg_Trial_Impact": dict(
-        model="Impact", book="Trial_FrostBurst", strips=[[0, 1, 2, 3], [4, 5, 6, 7]],
+    "Rpg_Prop_Ice_Impact": dict(
+        model="Ice_Impact", seed=(115, 181), book="Trial_FrostBurst", strips=[[0, 1, 2, 3], [4, 5, 6, 7]],
         times=[0, 3, 6, 9, 13, 17, 22, 28], ends=36, stretch=1.25, front=30, back=-30,
         flash=dict(size=108, stretch=1.3, ramp=(P, ICE), rays=12, frames=7),
         bits=dict(n=7, size=(6, 11), material="ice", speed=(1.5, 3.3), up=(1.4, 4.0), spin=(10, 20), fall=44),
         lamp=[(0, "#39f", 3), (5, "#28c", 3), (11, "#146", 2), (18, "#023", 2), (25, None, 0)], end=50,
-        what="The ice impact as a model: the flipbook's first eight drawings in front of the target, a flash behind it, "
+        what="What ice lands as: the ice burst's first eight drawings in front of the target, a flash behind it, "
              "seven blocks of ice that fly and land, and a lamp that flares with the hit and dies."),
-    "Rpg_Trial_Slash": dict(
-        model="Slash", book="Trial_Claw", strips=[[0, 1, 2, 3, 4, 5, 6, 7], [8, 9, 10, 11, 12, 13, 14, 15]],
+    "Rpg_Prop_Claw_Swipe": dict(
+        model="Claw_Swipe", seed=(108, 170), book="Trial_Claw", strips=[[0, 1, 2, 3, 4, 5, 6, 7], [8, 9, 10, 11, 12, 13, 14, 15]],
         times=[0, 4, 6, 8, 10, 12, 14, 16, 18, 22, 26, 30, 34, 38, 42, 46], ends=52, stretch=2.0, front=30, back=-30,
         flash=dict(size=84, stretch=1.25, ramp=(HOT, HOT_KEYS), rays=10, frames=6),
         bits=dict(n=6, size=(3, 6), material="hot", speed=(1.8, 3.6), up=(0.6, 2.6), spin=(14, 26), fall=30),
         lamp=[(0, "#f83", 3), (8, "#c52", 3), (16, "#831", 2), (24, "#410", 2), (32, None, 0)], end=56,
-        what="The claw swipe as a model: its sixteen drawings in front of the target, a warm flash behind it, six "
-             "sparks that fly and land, and a lamp that flares with the hit and dies."),
+        what="What a wolf's and a bear's blows land as: the claw swipe's sixteen drawings in front of the target, a "
+             "warm flash behind it, six sparks that fly and land, and a lamp that flares with the hit and dies."),
 }
 
 
@@ -511,7 +521,7 @@ def flat_prop(pid):
     spec = FLATS[pid]
     sc = S.Sculpt(light=(-0.50, 0.72, 0.48), noise_seed=5, noise_amp=0.0, spot=0.08, ao=0.0)
     root = Node("Root")
-    rng = np.random.default_rng(len(pid) * 7 + 3)
+    rng = np.random.default_rng(spec["seed"][0])
     bits = []
     b = spec["bits"]
     for i in range(b["n"]):
@@ -553,7 +563,7 @@ def flat_clip(pid, strips, bits, stride):
     spec = FLATS[pid]
     end = spec["end"]
     a = B.Anim(end, hold_last=True)
-    rng = np.random.default_rng(len(pid) * 11 + 5)
+    rng = np.random.default_rng(FLATS[pid]["seed"][1])
     # the drawings, strip after strip
     t, switch = 0, []
     for st in strips:
@@ -643,6 +653,92 @@ def flats_sheet(path, frames=(1, 4, 9, 15, 24, 40)):
     board.save(path)
 
 
+# ---------------------------------------------------------------- a hit fitted to what it lands on (a proof)
+def hit_fit(box, spec):
+    """Stage.hit, with stage.json's numbers: (scale, how far toward the camera) for a unit's box (nose, tail, half its
+    width, its height, in blocks)."""
+    n = json.load(open(os.path.join(REPO, "src", "main", "resources", "rpg", "stage.json")))["hit"]
+    scale = max(n["least"], min(n["most"], box[3] / FITS))
+    return scale, max(0.0, box[2] + n["clear"] - spec["front"] / PX * scale)
+
+
+def stand_in(box, upright):
+    """A block figure that fills a unit's box, facing -X as an enemy does: four legs and a head for a beast, two legs,
+    arms and a head for one that stands upright. Ours, and only as true as the box: it shows where a hit sits on a
+    unit of that size, not what the unit looks like."""
+    nose, tail, half, tall = (v * PX for v in box)
+    long, wide, mid = nose + tail, 2 * half, (tail - nose) / 2
+
+    def coat(top, low):
+        def paint(face, w, h):
+            img = np.zeros((h, w, 4), np.uint8)
+            img[..., 3] = 255
+            t = np.linspace(0, 1, h)[:, None]
+            base = np.array(top, np.float32) * (1 - t) + np.array(low, np.float32) * t
+            k = {"top": 1.18, "front": 1.0, "left": 0.9, "right": 0.74, "back": 0.7, "bottom": 0.5}[face]
+            img[..., :3] = np.clip(base * k, 0, 255)[:, None, :]
+            return img
+        return paint
+    fur, dark = coat((66, 68, 86), (34, 35, 48)), coat((44, 46, 60), (22, 22, 32))
+    root = Node("StandIn")
+
+    def box_at(name, x, y, z, sx, sy, sz, paint):
+        root.add(Node(name, pivot=(x, y, z), shape=Shape("box", (max(2, int(sx)), max(2, int(sy)), max(2, int(sz))), painter=paint)))
+    if upright:
+        deep = min(long, 0.34 * PX)
+        for i, z in enumerate((-0.16 * wide, 0.16 * wide)):
+            box_at("Leg%d" % i, mid, 0.225 * tall, z, deep * 0.7, 0.45 * tall, 0.2 * wide, dark)
+            box_at("Arm%d" % i, mid, 0.60 * tall, z * 2.6, deep * 0.6, 0.34 * tall, 0.16 * wide, dark)
+        box_at("Body", mid, 0.615 * tall, 0, deep, 0.33 * tall, 0.6 * wide, fur)
+        box_at("Head", mid - deep * 0.1, 0.89 * tall, 0, 0.2 * tall, 0.2 * tall, 0.2 * tall, fur)
+    else:
+        box_at("Body", mid + 0.04 * long, 0.55 * tall, 0, 0.62 * long, 0.38 * tall, 0.8 * wide, fur)
+        box_at("Head", -nose + 0.12 * long, 0.80 * tall, 0, 0.24 * long, 0.36 * tall, 0.62 * wide, fur)
+        for i, (x, z) in enumerate(((-0.24, 0.27), (-0.24, -0.27), (0.24, 0.27), (0.24, -0.27))):
+            box_at("Leg%d" % i, mid + 0.04 * long + x * long, 0.19 * tall, z * wide, 0.09 * long, 0.38 * tall, 0.2 * wide, dark)
+    atlas, _w, _h = B.pack_atlas([root], width=512)
+    return B.to_json([root]), atlas
+
+
+def fit_sheet(path):
+    """Each hit on a wolf, a bear, the hero and a Trork Warrior, fitted as a fight fits it: from the fight's side, and
+    the ice impact once more from three quarters, where the drawing in front and the flash behind can be told apart."""
+    clips = json.load(open(os.path.join(REPO, "src", "main", "resources", "rpg", "clips.json")))
+    who = [("Wolf", clips["units"]["Wolf"]["box"], False), ("Bear", clips["units"]["Bear"]["box"], False),
+           ("the hero", clips["player"]["box"], True), ("Trork Warrior", clips["units"]["Trork Warrior"]["box"], True)]
+    rows = [("Rpg_Prop_Ice_Impact", 8, (-6, 14)), ("Rpg_Prop_Claw_Swipe", 12, (-6, 14)), ("Rpg_Prop_Ice_Impact", 3, (52, 24))]
+    w, h = 430, 330
+    board = Image.new("RGB", (w * len(who) + 8 * (len(who) - 1), h * len(rows) + 8 * (len(rows) - 1)), (16, 18, 24))
+    ground, g_atlas = lawn()
+    from PIL import ImageDraw, ImageFont
+    pen, font = ImageDraw.Draw(board), ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-SemiBold.otf", 17)
+    names = {"Rpg_Prop_Ice_Impact": "ice impact", "Rpg_Prop_Claw_Swipe": "claw swipe"}
+    for r, (pid, frame, (az, el)) in enumerate(rows):
+        model, atlas, clip, _n = build_flat(pid)
+        for c, (name, box, upright) in enumerate(who):
+            scale, out = hit_fit(box, FLATS[pid])
+            figure, f_atlas = stand_in(box, upright)
+            faces = B.flatten(model, pose=B.sample_anim(clip, frame), texture_id=0)
+            for f in faces:
+                f["verts"] = np.asarray(f["verts"], np.float64) * scale + np.array((0.0, 0.0, out * PX))
+            faces += B.flatten(ground, texture_id=1) + B.flatten(figure, texture_id=2)
+            span, fov, look = 400.0, 20.0, (0, 70, 0)
+            dist = span / 2 / math.tan(math.radians(fov) / 2)
+            a, e = math.radians(az), math.radians(el)
+            eye = (look[0] + dist * math.sin(a) * math.cos(e), look[1] + dist * math.sin(e), look[2] + dist * math.cos(a) * math.cos(e))
+            img = B.render(faces, [atlas, g_atlas, f_atlas], eye, look, size=(w, h), fov=fov, ssaa=2, flat_light=0.97, bloom=0.35,
+                           bg_top=(120, 176, 232), bg_bottom=(168, 206, 236))
+            board.paste(img.convert("RGB"), (c * (w + 8), r * (h + 8)))
+            label = "%s, on %s: %s" % (names[pid], name if name.startswith("the") else ("a " + name),
+                                       "as built" if abs(scale - 1) < 0.005 else "%.2f times its size" % scale)
+            pen.text((c * (w + 8) + 9, r * (h + 8) + 7), label, font=font, fill=(18, 22, 34))
+            if r == 0:
+                print("%-14s box %s: scale %.2f, %.2f blocks toward the camera, its middle %.2f up (%.0f%% of its height)"
+                      % (name, box, scale, out, CHEST / PX * scale, 100 * CHEST / PX * scale / box[3]))
+    board.save(path)
+    print(path)
+
+
 def export_flats(props):
     common = os.path.join(REPO, "assets", "Common", "Items", "FragmentRPG", "Props")
     models = os.path.join(REPO, "assets", "Server", "Models")
@@ -677,7 +773,8 @@ def export_flats(props):
             f.write("\n")
         lamp = [dict(ms=int(round(f * 1000 / 60)), color=c, radius=r) if c else dict(ms=int(round(f * 1000 / 60))) for f, c, r in spec["lamp"]]
         props[pid] = {"what": spec["what"], "clip": "Play", "ms": int(round(spec["end"] * 1000 / 60)), "breakMs": int(round(spec["ends"] * 1000 / 60)),
-                      "wide": round(fw, 2), "deep": round((spec["front"] - spec["back"]) / PX, 2), "tall": round(high, 2), "ground": False, "lamp": lamp}
+                      "wide": round(fw, 2), "deep": round((spec["front"] - spec["back"]) / PX, 2), "tall": round(high, 2), "ground": False,
+                      "fits": FITS, "front": round(spec["front"] / PX, 3), "lamp": lamp}
         print("%s: %d nodes, texture %s, Play %d frames" % (pid, n, atlas.shape[1::-1], clip["duration"]))
 
 
@@ -716,11 +813,14 @@ def export():
     props = {"about": "Effect props: a model of ours stood under a target, with one clip that is its whole life. Written by "
                       "design/render/prop3.py; never by hand. clip: the animation set to play; ms: its length; breakMs: when it "
                       "breaks (a flat prop's: when its drawing ends); wide, deep and tall: its size in blocks when it is out; "
-                      "ground: it stands on the floor (a flat prop hangs at a chest's height); lamp: the light the server "
-                      "puts on the prop while its clip plays, in steps (ms from the clip's start, a colour of three levels "
-                      "0 to f, a radius in blocks; a step with no colour puts it out); erupt and break: the particle "
-                      "system of ours and the game's sound that play with each beat when the prop is dressed. A trial "
-                      "(Rpg_Trial_) is in no fight."}
+                      "ground: it stands on the floor (a flat prop hangs at a chest's height); fits and front, a flat "
+                      "prop's: the height of the unit it was drawn for (a fight scales it by its target's height over "
+                      "that) and how far in front of its place its drawing hangs, in blocks (a wider target has it stood "
+                      "that much nearer the camera); lamp: the light the server puts on the prop while its clip plays, "
+                      "in steps (ms from the clip's start, a colour of three levels 0 to f, a radius in blocks; a step "
+                      "with no colour puts it out); erupt and break: the particle system of ours and the game's sound "
+                      "that play with each beat when the prop is dressed. A trial (Rpg_Trial_) is in no fight; look.json "
+                      "names the others where a hit lands."}
     for name, p in PROPS.items():
         asset = {
             "Model": "Items/FragmentRPG/Props/%s.blockymodel" % p["model"],
@@ -753,6 +853,8 @@ if __name__ == "__main__":
         export()
     elif "flats" in sys.argv[1:]:
         flats_sheet(OUT + "prop_flats.png")
+    elif "fit" in sys.argv[1:]:
+        fit_sheet(OUT + "prop_fit.png")
     elif "film" in sys.argv[1:]:
         film(OUT + "prop_ice_spikes.gif")
     else:

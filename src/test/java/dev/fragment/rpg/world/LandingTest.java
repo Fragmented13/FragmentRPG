@@ -1,0 +1,97 @@
+package dev.fragment.rpg.world;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import dev.fragment.rpg.rules.Fight;
+import dev.fragment.rpg.rules.Rng;
+import dev.fragment.rpg.rules.Rules;
+import dev.fragment.rpg.rules.RulesData;
+import dev.fragment.rpg.rules.Run;
+import dev.fragment.rpg.rules.Stage;
+import dev.fragment.rpg.rules.Supplies;
+import dev.fragment.rpg.rules.Unit;
+import dev.fragment.rpg.rules.UnitDef;
+import dev.fragment.rpg.sim.Parties;
+import dev.fragment.rpg.sim.SimPlayer;
+import dev.fragment.rpg.stage.Actions;
+import dev.fragment.rpg.stage.Beat;
+import dev.fragment.rpg.stage.Cue;
+import dev.fragment.rpg.stage.Segment;
+import dev.fragment.rpg.stage.StagePlayer;
+
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Where every hit of the rules' fights lands, as the world side will pick it (0.1.17): whole fights are played by the
+ * simulator's player with the stage player listening, and each "land" cue is given to look.json as a fight gives it,
+ * with the action it belongs to. A hit always knows whose blow it is; a wolf's and a bear's land as the claw swipe,
+ * ice as the ice impact, a Trork's Bite as the plain blow it was; nothing lands as nothing or as a trial.
+ */
+class LandingTest {
+    private static final Rules K = Rules.defaults();
+    private static final RulesData D = RulesData.defaults();
+    private static final Actions A = Actions.defaults();
+    private static final int[] STAGES = {1, 5, 9, 14, 18, 23, 27};
+
+    @Test
+    void everyHitOfTheRulesFightsLandsAsItsUnitsOrItsElements() {
+        Look look = Look.load();
+        Map<String, Integer> seen = new TreeMap<>();
+        int hits = 0;
+        for (String kind : Parties.names()) {
+            for (int stageNo : STAGES) {
+                for (long seed = 1; seed <= 4; seed++) {
+                    Stage st = Run.plan(K).get(stageNo - 1);
+                    Rng rng = new Rng(seed);
+                    List<UnitDef> heroes = Parties.heroes(D, kind), allies = Parties.allies(D, kind);
+                    List<Unit> party = Run.party(K, heroes, allies, st.level);
+                    StagePlayer stage = new StagePlayer(K, A, null);
+                    Fight fight = new Fight(K, party, Run.encounter(K, D, st, rng, heroes.size()), rng, new Supplies(4), stage);
+                    stage.watch(fight.party, fight.foes);
+                    SimPlayer player = new SimPlayer(K, D);
+                    while (true) {
+                        Unit u = fight.advance();
+                        Segment seg = stage.take();
+                        for (Cue c : seg.cues) {
+                            if (c.kind != Cue.Kind.EFFECT || !c.what.equals("land")) continue;
+                            Beat act = seg.action(c.at);
+                            assertNotNull(act, "a hit that belongs to no action: " + c);
+                            assertNotNull(act.move, "an action with no move: " + act);
+                            String id = look.landing(c.asset, act, c.text);
+                            assertNotNull(id, act.unit.name + "'s " + act.move + " (" + c.text + ") lands as nothing");
+                            assertFalse(id.startsWith("Rpg_Trial_"), act + " lands as a trial");
+                            Prop.Def prop = Prop.def(id);
+                            boolean claws = (act.unit.name.equals("Wolf") || act.unit.name.equals("Bear")) && c.unit.side != act.unit.side;
+                            if (claws) {
+                                assertEquals("Rpg_Prop_Claw_Swipe", id, act.unit.name + "'s " + act.move);
+                            } else {
+                                assertFalse(id.equals("Rpg_Prop_Claw_Swipe"), act.unit.name + "'s " + act.move + " is no claw");
+                                if ("ice".equals(c.text)) assertEquals("Rpg_Prop_Ice_Impact", id, act.unit.name + "'s " + act.move);
+                            }
+                            if (act.unit.name.equals("Trork Warrior") && act.move.equals("Bite")) assertEquals(look.effect("land", "plain"), id);
+                            seen.merge((prop != null ? "prop " : "particles ") + id + " <- " + act.unit.name + ": " + act.move, 1, Integer::sum);
+                            hits++;
+                        }
+                        if (u == null) break;
+                        if (player.sip(fight, u)) fight.sip();
+                        fight.act(player.order(fight, u));
+                    }
+                }
+            }
+        }
+        int props = 0, claws = 0, ice = 0;
+        for (Map.Entry<String, Integer> e : seen.entrySet()) {
+            if (e.getKey().startsWith("prop ")) props += e.getValue();
+            if (e.getKey().contains("Rpg_Prop_Claw_Swipe")) claws += e.getValue();
+            if (e.getKey().contains("Rpg_Prop_Ice_Impact")) ice += e.getValue();
+        }
+        System.out.println("landings in the rules' fights: " + hits + " hits, " + props + " as props (" + claws + " claw swipes, " + ice + " ice impacts); by unit and move: " + seen);
+        assertTrue(claws > 50 && ice > 20, "wolves bite and ice lands in these fights: " + claws + " claws, " + ice + " ice");
+    }
+}

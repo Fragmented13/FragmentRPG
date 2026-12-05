@@ -1,6 +1,6 @@
 {
-  "Model": "Items/FragmentRPG/Props/Slash.blockymodel",
-  "Texture": "Items/FragmentRPG/Props/Slash_Texture.png",
+  "Model": "Items/FragmentRPG/Props/Claw_Swipe.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Claw_Swipe_Texture.png",
   "EyeHeight": 0.9,
   "MinScale": 1.0,
   "MaxScale": 1.0,
@@ -20,7 +20,7 @@
     "Play": {
       "Animations": [
         {
-          "Animation": "Items/FragmentRPG/Props/Animations/Slash/Play.blockyanim",
+          "Animation": "Items/FragmentRPG/Props/Animations/Claw_Swipe/Play.blockyanim",
           "Looping": false,
           "BlendingDuration": 0
         }

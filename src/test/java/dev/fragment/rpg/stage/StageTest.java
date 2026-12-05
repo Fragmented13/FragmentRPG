@@ -345,4 +345,50 @@ class StageTest {
         // at 44 degrees the picture is 0.36 as tall in angle as at 96: the same dip would look 2.7 times as hard
         assertEquals(0.3638, Stage.angleScale(44, 96), 1e-3);
     }
+
+    // ---- a hit's picture, fitted to the unit it lands on -----------------------------------------------------------
+    // The numbers stage.json ships. A picture drawn for a wolf 1.76 tall, its drawing 0.469 toward the camera.
+
+    static final Stage.HitNumbers H = new Stage.HitNumbers(0.5, 1.4, 0.05);
+    static final double FITS = 1.76, FRONT = 0.469;
+
+    @Test
+    void aHitIsScaledToTheUnitsHeightAndStoodClearOfItsNearSide() {
+        // the wolf it was drawn for, at the game's scale 1: as it was built. Its flank is 0.49 from its middle, the
+        // drawing hangs 0.469 from the prop's place: 0.49 + 0.05 - 0.469 nearer the camera
+        Stage.Hit wolf = Stage.hit(new Size(1.50, 1.69, 0.49, 1.76), FITS, FRONT, H);
+        assertEquals(1.0, wolf.scale(), 1e-12);
+        assertEquals(0.071, wolf.out(), 1e-9);
+        // a bear 2.17 tall: 2.17 / 1.76 as large; its flank at 0.84, the drawing at 0.469 * 1.233 = 0.578
+        Stage.Hit bear = Stage.hit(new Size(1.52, 1.08, 0.84, 2.17), FITS, FRONT, H);
+        assertEquals(2.17 / 1.76, bear.scale(), 1e-12);
+        assertEquals(0.84 + 0.05 - 0.469 * 2.17 / 1.76, bear.out(), 1e-12);
+        assertEquals(0.3117, bear.out(), 1e-4);
+        // the hero: a little larger, and narrow enough that the drawing already hangs clear of the shoulder
+        Stage.Hit hero = Stage.hit(HUMAN, FITS, FRONT, H);
+        assertEquals(1.89 / 1.76, hero.scale(), 1e-12);
+        assertEquals(0, hero.out(), 1e-12);
+        // an owl has it at half its size, and stood well toward the camera: it is as wide as a wolf and half as tall
+        assertEquals(0.92 / 1.76, Stage.hit(OWL, FITS, FRONT, H).scale(), 1e-12);
+        assertEquals(0.48 + 0.05 - 0.469 * 0.92 / 1.76, Stage.hit(OWL, FITS, FRONT, H).out(), 1e-12);
+        // nothing goes past the numbers: a brute would have it at 1.67 of its size, a unit 0.6 tall at a third
+        assertEquals(1.4, Stage.hit(BRUTE, FITS, FRONT, H).scale(), 1e-12);
+        assertEquals(0.5, Stage.hit(new Size(0.3, 0.3, 0.3, 0.6), FITS, FRONT, H).scale(), 1e-12);
+    }
+
+    @Test
+    void aHitsDrawingHangsInFrontOfEveryUnitAndItsMiddleInsideIt() {
+        // the picture's middle hangs 0.906 above its feet at scale 1 (58 texels of 64 to a block)
+        for (Size u : POOL) {
+            for (double s : new double[]{0.8, 1, 1.25}) {
+                Size box = u.scaled(s);
+                Stage.Hit h = Stage.hit(box, FITS, FRONT, H);
+                assertTrue(h.scale() >= H.least() && h.scale() <= H.most(), "scale " + h.scale());
+                assertTrue(h.out() >= 0);
+                assertTrue(FRONT * h.scale() + h.out() >= box.halfWide() + H.clear() - 1e-9, "the drawing would hang inside a unit " + 2 * box.halfWide() + " wide");
+                double middle = 0.906 * h.scale();
+                assertTrue(middle > 0.3 * box.tall() && middle < 0.8 * box.tall(), "the middle at " + middle + " of a unit " + box.tall() + " tall");
+            }
+        }
+    }
 }

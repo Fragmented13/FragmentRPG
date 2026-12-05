@@ -1,6 +1,7 @@
 package dev.fragment.rpg.stage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -89,6 +90,19 @@ class StagePlayerTest {
         assertEquals(bite.start + 1840, bite.settleAt);
         assertEquals(bite.start + 2000, seg.beat("turn Tank").start, "the ring appears inside the hand-off, 0.5 s before its end");
         assertEquals(bite.end(), seg.length, "and the player may act when the hand-off ends");
+        // whose blow a hit is: an action's beat names its unit and its move by the rules' names, and every moment of
+        // it finds that beat, the hand-off the next turn's ring comes into included (a wolf's Bite lands as claws)
+        assertTrue(bite.action);
+        assertEquals("Bite", bite.move);
+        assertEquals(zombie, bite.unit);
+        assertEquals(bite, seg.action(bite.start));
+        assertEquals(bite, seg.action(bite.start + 1300), "the hit");
+        assertEquals(bite, seg.action(bite.end() - 1));
+        assertNull(seg.action(bite.start - 1), "the Zombie's turn begins: no action yet");
+        assertNull(seg.action(bite.end()));
+        assertFalse(seg.beat("turn Tank").action);
+        assertNull(seg.beat("turn Tank").move);
+        assertNull(seg.beat("round").move);
         same(List.of(
                 "0 PANEL skill-name Zombie 2500ms \"Bite\"",
                 "0 PLATE intent-fire Zombie 300ms \"Bite\"",        // the move shown a turn ago lights up

@@ -87,9 +87,7 @@ night; **0.1.16 is installed**). `/rpg check 17 [slash]` plays the new one at on
 another; he has the frames (`ice_impact_new_vs_old.jpg`, `claw_swipe_new_vs_old.jpg`). **He took them the same
 evening** ("Yes seems good", to: do these two pass, and should hit effects be made this way from here on): Decided
 (main tab, Effects; P3 tab, rule 9: a hit glows and lights, and what has a body stands in blocks). Which of the two
-block spikes is still open. The two are still trials, in no fight: putting them into the real fight (Frost Bolt's
-landing, the bear's Maul, the wolf's Bite; an EFFECT cue's "land" role played by a prop, sized to its target, no lamp
-in the calm version) is the next step, and it waits on his go-ahead for a build in his game.
+block spikes is still open. The two were trials until 0.1.17 (below).
 **Before that step he sent four more Grimwilds pictures** (Dec 4, 21:03: three class cards, each with a role, a
 weapon, attributes, a class level, six or seven skills with mana costs and passives that open at class levels; and
 "The Reliquary", a book of ranked, tagged boons with what each leads to, what unlocks it and a record) and asked
@@ -101,11 +99,27 @@ bonus for small parties, its names and look. **Nothing of it is in the design do
 His word on the order (22:00): "What ever you think is best". So: **the fight's effects first** (his own priority:
 one fight finished before the game grows wider; that answer is also his go-ahead for the build in his game), **then
 the proposal** in the design doc, which needs no PC.
+**0.1.17 puts the two hits into the real fight; it is built and tested, and NOT yet booted, staged or seen in his
+game** (Dec 4, late: his PC was not connected; the jar is `target/FragmentRPG-0.1.17.jar` in this workspace, and
+`Mods/FragmentRPG-0.1.16.jar` is still what his game has). The props have their own names (`Rpg_Prop_Ice_Impact`,
+`Rpg_Prop_Claw_Swipe`; the same models byte for byte). Ice lands as the ice impact (`look.json` `effects.land.ice`);
+a wolf's Bite, Strike and Rend and a bear's Strike and Maul land as the claw swipe (`look.json` `lands`: unit, the
+rules' name of the move, what it lands as; the Trork's Bite, a chop on the screen, keeps the plain blow). A hit knows
+whose blow it is from the action it lies in (`Beat.move`, `Segment.action`); a prop is fitted to what it hits
+(`Stage.hit`, `stage.json` "hit": scaled by the unit's height over the wolf's it was drawn for, between 0.5 and 1.4,
+and stood nearer the camera where the unit is wider than the prop is deep); a fight that is stopped takes its props
+with it (`Runner.drop`); with motion reduced a hit has no lamp (**Proposed**, P3 tab, Open). To do when the PC is
+back, in this order: the validation boot and the full boot, stage under a new name, install with the game closed,
+`/rpg check 17 bear` (a scaled prop is untried), then a fight by day and by night with Frost Bolt, Maul and a
+wolf's Bite on screen, and frames to Angel. What only the game can show is listed in the tech notes ("Hits as props
+in the fight", its last list).
 A line with a bear and a wolf in it is long, so it is seen from further away and its units are small: one echelon as
 built, or two ranks under a higher eye, is Angel's call (P3 tab, "Open"). A player's own hour of the day works
 (check 14) and was tried on the stage: it changes the picture's colour and gives no long shadows; none is chosen.
-Next: the two props in the real fight (at his go-ahead), and his pick between the two block spikes; then P3.2's other half (plates over the units, check 12) and P3.3 (hit feel: among
-it, the hit now shows a frame before the bolt is seen to arrive). His condition for all of it: keep the Hytale
+Next: 0.1.17 booted, installed and seen in his game (above), and his pick between the two block spikes; then the
+hits that have no drawing yet (a fire burst, a blade's slash, an arrow's hit, an arcane hit), P3.2's other half
+(plates over the units, check 12) and P3.3 (hit feel: among it, the hit now shows a frame before the bolt is seen to
+arrive). His condition for all of it: keep the Hytale
 style, which is blocks in the world and paintings at the game's own densities on the screen.
 
 - Design doc (four tabs): https://claude.ai/artifact/HT4z6yHfVeFph3org1xaAr
@@ -131,6 +145,7 @@ style, which is blocks in the world and paintings at the game's own densities on
 | What the game showed of P3.1 on Dec 4, a bolt's way round units, the centred overview and the room for a fall | `docs/tech-notes.md`, "P3.1 seen in the game", "A bolt's way", "The overview centred" |
 | Particles of our own: the game's particle art and its flipbooks, why ice read green layer by layer, our systems, the trial flipbooks, what is not known yet; pixelfx and the other tools Angel pointed at | `docs/tech-notes.md`, "Our own particles", "The tools Angel pointed at"; `tools/fx_rpg.py` |
 | Props: a model of ours with one clip (the ice spikes in blocks): what the game showed of models, clips, shading, a model's own light and bloom; how one is built, stood and dressed; check 16 | `docs/tech-notes.md`, "Props: a model of ours with one clip"; `design/render/prop3.py`; `world/Prop.java`; `src/main/resources/rpg/props.json` |
+| Hits as props in the fight (0.1.17): what lands as what (`look.json` `lands`), whose blow a hit is (`Beat.move`), the fit to a unit (`Stage.hit`, its table), what a stopped fight takes away, how to switch back for a session, what only the game can show | `docs/tech-notes.md`, "Hits as props in the fight"; `world/EffectCue.java` (`stand`); `LandingTest`; `python3 prop3.py fit` |
 | Flats as props (the ice impact and the claw swipe as models): strips of drawings on quads, the flash behind, the lamp in steps (a DynamicLight), why an animation needs `BlendingDuration` 0, what a light's colour does on a lawn; check 17 and its lamp word | `docs/tech-notes.md`, "Flats as props"; `prop3.py` (`FLATS`); `world/Prop.java` (`Lamp`) |
 | The next code steps | `docs/prompts.md` |
 | Engine facts read from the game's files or the server jar | `docs/tech-notes.md` |
@@ -167,7 +182,7 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
 ## Build and check
 - JDK 25 and Maven. In the cloud workspace: `export JAVA_HOME=/opt/jdk25dl/jdk-25.0.5+8 PATH=$JAVA_HOME/bin:/opt/maven/bin:$PATH`
   (if the JDK is gone, Temurin 25 unpacks there; the system Java is 21 and cannot build this).
-- `mvn -q test`: 161 tests in about 30 s. They hold the Java rules to the model: 50 fight logs line for line
+- `mvn -q test`: 167 tests in about 30 s. They hold the Java rules to the model: 50 fight logs line for line
   (`rules/traces`), six tables character for character (`rules/results`), 1,200 runs one by one, and the formulas
   against the rules tab. A failure there means the port and the model disagree; do not "fix" the fixture. They also
   hold every action's cue list to the Motion tab (`StagePlayerTest`, `BarTest`), the scheduler (`CueScheduleTest`) and
@@ -216,7 +231,13 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   default blends it in from under the floor over 0.2 s), no `Light` in its model asset, and a lamp in `props.json`
   that the server sets in steps and puts out before the drawing ends: little green in it (a lawn gives green back),
   a radius of 3 or less, only dying down; the flash behind it is a little larger than the target, no more. It is
-  looked at with `/rpg check 17 [slash] [dark | a lamp as one word: 0.39f.3_83.28c.3_417.off]` by day and by night.
+  looked at with `/rpg check 17 [slash] [a creature: bear, archer, warrior ...] [dark | a lamp as one word:
+  0.39f.3_83.28c.3_417.off]` by day and by night. It says what it is fitted by (`fits`: the wolf's height, read
+  from `clips.json`; `front`: where its drawings hang), and its blocks' random numbers are seeds in `FLATS`, not
+  drawn from its name: renaming one must leave its files the same bytes. A prop enters a fight by being named in
+  `look.json` (`effects.land.<element>`, or `lands` for a unit's move); `LandingTest` and `LookTest` hold that
+  every name there is a prop that is fitted and no trial. A new hit is a trial first (`Rpg_Trial_`, check 17,
+  Angel's eyes), then renamed.
 - Look before the game is opened: `src/test/.../world/HudScenes.java` writes moments of the fight as the commands a
   client would be sent (the class's comment has the `java` line), and `python3 tools/hud_proof.py <scene.json>
   <out.png> [backdrop] [--pics <folder outside the repo>]` lays them out from the markup and paints them. It proves our
@@ -266,7 +287,8 @@ pass), `paint3.py` (look A's move icons and the Mage's cap, painted with it at 5
 `vfx3.py` (effect sprites in the manner of the game's particle art: a blast as a flipbook, flame, smoke, a ring
 and a scorch; `python3 vfx3.py` draws the sheet), `prop3.py` (effect props: the ice spikes in blocks with their
 clip, built with `blocky.py`, `sculpt.py` and `mat3.py`; `python3 prop3.py` draws the clip in nine moments from two
-sides over a stand-in beast, `flats` the flat props (the ice impact and the claw swipe: drawings on quads), `film` a
+sides over a stand-in beast, `flats` the flat props (the ice impact and the claw swipe: drawings on quads), `fit`
+each hit on block figures the size of a wolf, a bear, the hero and a Trork Warrior as a fight fits it, `film` a
 GIF, `export` the pack's files), `bust3.py` (models in Hytale's format, built with `blocky.py` and
 painted with `sculpt.py` and `mat3.py`: the Mage's hat, take B of its mark, and the bust with a face that was
 turned down; `python3 bust3.py [bust]` draws one and its sheet) and `screen3.py all` (the screens: today's

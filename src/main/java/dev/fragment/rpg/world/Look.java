@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import dev.fragment.rpg.stage.Beat;
 import dev.fragment.rpg.stage.Stage;
 
 import java.io.InputStream;
@@ -118,6 +119,12 @@ final class Look {
         return Stage.angleScale(fov(), c.has("tabFov") ? c.get("tabFov").getAsDouble() : 96);
     }
 
+    /** How a hit's picture is fitted to the unit it lands on (stage.json "hit"). */
+    Stage.HitNumbers hit() {
+        JsonObject h = stage.getAsJsonObject("hit");
+        return new Stage.HitNumbers(h.get("least").getAsDouble(), h.get("most").getAsDouble(), h.get("clear").getAsDouble());
+    }
+
     /** The hour of the day a fight is lit by, held still for its player; 0 or less: the world's own. */
     double lightHour() {
         JsonObject l = stage.has("light") ? stage.getAsJsonObject("light") : null;
@@ -178,6 +185,11 @@ final class Look {
         return units.get(rulesName);
     }
 
+    /** The rules' names of the units clips.json has a look for. */
+    java.util.Set<String> unitNames() {
+        return java.util.Collections.unmodifiableSet(units.keySet());
+    }
+
     /** A particle system for an effect role, by element or keyword (or the role's one system); null for none. */
     String effect(String role, String key) {
         JsonObject fx = look.getAsJsonObject("effects");
@@ -201,6 +213,27 @@ final class Look {
         if (names == null || unit == null || move == null || !names.has(unit) || !names.get(unit).isJsonObject()) return move;
         JsonObject by = names.getAsJsonObject(unit);
         return by.has(move) ? by.get(move).getAsString() : move;
+    }
+
+    /**
+     * What a unit's move lands as where that is not its element's (look.json lands): a wolf and a bear strike with
+     * claws whatever the move is called. Null: as effects.land has it for the move's element.
+     */
+    String lands(String unit, String move) {
+        JsonObject lands = look.has("lands") ? look.getAsJsonObject("lands") : null;
+        if (lands == null || unit == null || move == null || unit.equals("about") || !lands.has(unit) || !lands.get(unit).isJsonObject()) return null;
+        JsonObject by = lands.getAsJsonObject(unit);
+        return by.has(move) ? by.get(move).getAsString() : null;
+    }
+
+    /**
+     * What a hit lands as: the system or prop actions.json names for the skill (a cue's asset); else this file's for
+     * the unit that strikes and its move, which the action the cue belongs to names; else the element's.
+     */
+    String landing(String asset, Beat action, String element) {
+        if (asset != null) return asset;
+        String own = action == null || action.unit == null ? null : lands(action.unit.name, action.move);
+        return own != null ? own : effect("land", element);
     }
 
     /** How long an effect role's system may play, in seconds; 0 for as authored. */

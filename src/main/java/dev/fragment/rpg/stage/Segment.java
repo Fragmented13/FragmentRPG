@@ -25,6 +25,16 @@ public final class Segment {
         return null;
     }
 
+    /**
+     * The action a moment of the segment belongs to: the last one that has begun by then and is not over. Null between
+     * actions (a round's opening, a turn's start, a Burn's tick).
+     */
+    public Beat action(int at) {
+        Beat found = null;
+        for (Beat b : beats) if (b.action && b.start <= at && at < b.end()) found = b;
+        return found;
+    }
+
     /** The cues that start within a beat, in order, with their times counted from the beat's start. */
     public List<String> lines(Beat beat) {
         List<String> out = new ArrayList<>();

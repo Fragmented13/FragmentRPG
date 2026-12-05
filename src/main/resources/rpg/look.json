@@ -1,5 +1,5 @@
 {
- "about": "Hytale's own particle systems and sounds that stand in for ours until they are made (P3), by cue role and by element or keyword. Every name was read from the 0.7.7 Assets.zip. A role or element missing here plays nothing. 'scale' and 'seconds' cap how big and how long a system plays (0: as authored).",
+ "about": "Hytale's own particle systems and sounds that stand in for ours until they are made (P3), by cue role and by element or keyword. Every name of the game's was read from the 0.7.7 Assets.zip; a name that begins Rpg_ is the pack's own. Where a hit lands, a name that is a prop's (rpg/props.json) is stood as a model, fitted to the unit, instead of played as particles (P3 rule 9; since 0.1.17). A role or element missing here plays nothing. 'scale' and 'seconds' cap how big and how long a system plays (0: as authored).",
 
  "flight": {
   "about": "A bolt that flies: the game's own model for a projectile, by element (Server/Models/Projectiles: each brings its own trail and particles). The fight flies it from the caster to the target for the travel's length and takes it away. An element not named here keeps the particle trail of effects.travel.",
@@ -11,11 +11,17 @@
   "Trork Warrior": {"Bite": "Chop"}
  },
 
+ "lands": {
+  "about": "What a unit's move lands as where that is not its element's: unit, then the rules' name of the move, then the system or prop. A wolf and a bear strike with claws whatever the move is called; every other unit's blow lands as effects.land has it for the move's element (the Trork Warrior's Bite is a chop on the screen and keeps the plain blow).",
+  "Wolf": {"Bite": "Rpg_Prop_Claw_Swipe", "Strike": "Rpg_Prop_Claw_Swipe", "Rend": "Rpg_Prop_Claw_Swipe"},
+  "Bear": {"Strike": "Rpg_Prop_Claw_Swipe", "Maul": "Rpg_Prop_Claw_Swipe"}
+ },
+
  "effects": {
   "gather":      {"fire": "Fireball_Cast_Charge", "ice": "Ability_ChargedShot_Projectile", "arcane": "Sword_Charge", "plain": "Sword_Charge2", "earth": "Ability_GroundSlam_Spike", "wind": "Buff_Windstrikes", "light": "Aura_Heal"},
   "travel":      {"fire": "Fire_Charge1", "ice": "IceBall", "arcane": "Flying_Orb", "wind": "Ability_Windstrikes", "light": "GreenOrbTrail", "earth": "Ability_GroundSlam_Line"},
   "ground":      {"fire": "Fire_AoE_Spawn", "ice": "Ability_Ice_Explosion", "wind": "Ability_Windstrikes", "arcane": "Magic_Hit", "earth": "Ability_GroundSlam_Line2"},
-  "land":        {"fire": "Impact_Fire", "ice": "Rpg_Frost_Hit", "arcane": "Magic_Hit", "plain": "Impact_Mace_Basic", "earth": "Impact_Battleaxe_Bash", "wind": "Ability_Windstrikes", "light": "Effect_Heal", "heal": "Effect_Heal"},
+  "land":        {"fire": "Impact_Fire", "ice": "Rpg_Prop_Ice_Impact", "arcane": "Magic_Hit", "plain": "Impact_Mace_Basic", "earth": "Impact_Battleaxe_Bash", "wind": "Ability_Windstrikes", "light": "Effect_Heal", "heal": "Effect_Heal"},
   "crit":        "Impact_Critical",
   "shield":      "Void_Shield",
   "heal":        "Effect_Heal",

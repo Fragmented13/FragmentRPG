@@ -1150,8 +1150,9 @@ at once; how the client's bloom is set on other machines (the halo is its work, 
 Angel on the block spikes: "Its really good makes me think if we could improve the 'flats'". A flat effect played
 as particles can neither glow nor light anything (the paragraph "What a particle cannot do" above), so the two flats
 he likes are built again as props: the same drawings on quads in a model of ours. `/rpg check 17 [slash]` plays the
-new one at one wolf and the particle version at another, in the same tick. Both are trials (`Rpg_Trial_Impact`,
-`Rpg_Trial_Slash`): in no fight.
+new one at one wolf and the particle version at another, in the same tick. Both were trials (`Rpg_Trial_Impact`,
+`Rpg_Trial_Slash`) until 0.1.17 put them into the fight under their own names (`Rpg_Prop_Ice_Impact`,
+`Rpg_Prop_Claw_Swipe`: the next section).
 
 **What a flat prop is** (`prop3.py`: `FLATS`, `flat_prop`, `flat_clip`, `export_flats`; `python3 prop3.py flats`
 draws a sheet)
@@ -1237,9 +1238,103 @@ made this way from here on). The design doc has it as Decided (main tab, Effects
 building blocks and lessons). How they enter a fight needs no new cue: an EFFECT cue's "land" role names a system
 through `look.json` or `actions.json` (`EffectCue.pick`), and a name that is a prop's can be stood as one.
 
-**Not known yet**: what a `Radius` is to the client; a flat prop sized to a larger target (a bear's chest is not a wolf's); a
-flat prop in a fight's cue list, and several at once; whether the spikes should lose their blending too (a 4-frame
-eruption, as their clip was drawn).
+**Not known yet**: what a `Radius` is to the client; whether the spikes should lose their blending too (a 4-frame
+eruption, as their clip was drawn). (A flat prop sized to its target and in a fight's cue list: built in 0.1.17,
+the next section; not seen in the game yet.)
+
+### Hits as props in the fight (2026-12-04, 0.1.17; built and tested here, NOT yet booted or seen in the game)
+
+Angel left the order to me on Dec 4 ("What ever you think is best"), and the fight's effects came first. The PC
+was not connected that night, so everything below is what the code and its tests say; the boots, the staging and
+the look in the game are still to do, and nothing here counts as seen until they are.
+
+**What lands as what** (`look.json`)
+
+- `effects.land.ice` is `Rpg_Prop_Ice_Impact`: every ice hit (Frost Bolt, the Doctor Witch's Hex) lands as the ice
+  impact. `Rpg_Frost_Hit`, the particle system it replaces, stays in the pack and can be put back for one session
+  (below).
+- A new table, `lands`: unit, then the rules' name of the move, then what it lands as. A wolf's Bite, Strike and
+  Rend and a bear's Strike and Maul land as `Rpg_Prop_Claw_Swipe`. Angel was told "the bear's Maul and the wolf's
+  Bite"; the same creatures' other blows are in because a bear whose Maul is claws and whose Strike is a mace's
+  thud would be the first thing he sees. Whoever else has a move of the same name keeps its element's: the Trork
+  Warrior's Bite is a chop on the screen (`names`), the Zombie's and the Brute's are no claws.
+- Order (`Look.landing`): the asset `actions.json` names for the skill, else `lands` for the unit that strikes and
+  its move, else `effects.land` for the element. A name that is a prop's (`props.json`) is stood as a model, fitted
+  to the unit; any other name is a particle system played at its chest as before.
+
+**Whose blow a hit is.** A cue names a role and the unit it is about, not who struck. The stage already says it
+another way: every action is a `Beat`, and its cues lie inside it. So `Beat` now carries `move` (the action's name
+in the rules; null for a beat that is no action), `Segment.action(at)` finds the action a moment belongs to, and
+`Battle.action(cue)` asks the segment in play. No cue changed: `StagePlayerTest`'s lists are as they were.
+
+**The fit** (`Stage.hit`, plain maths; `stage.json` "hit": least 0.5, most 1.4, clear 0.05)
+
+- A flat prop was drawn for a wolf: `props.json` gives each `fits` (1.76, the wolf's height in `clips.json`, read by
+  `prop3.py` from that file) and `front` (0.469: how far toward the camera its drawings hang).
+- Scale: the unit's height over `fits`, kept between least and most. A model is scaled about its feet
+  (`Model.createScaledModel(asset, float)`, 0.7.7, read with javap: any scale above 0; the asset's `MinScale` and
+  `MaxScale` only bound `createRandomScaleModel`; it scales the box, the eye height and the rest by the same
+  number, as the game does for a creature it spawns larger), so the prop's middle hangs at the same share of every
+  unit's height (0.515) and what it throws still lands on the floor.
+- Out: a wide unit would swallow a drawing that hangs only `front` from its middle (a bear's flank is 0.84 out, a
+  Trork's shoulder 0.85), so the prop is stood nearer the camera by `halfWide + clear - front * scale`, never
+  less than 0. The flash behind comes forward with it; for a bear it ends a quarter block behind the middle.
+- The box is the unit's at the scale the game gave it (`BattleUnit.place`), and the place is where the unit is drawn
+  now (`pos`), not its seat: a target that stepped back for an attacker is hit where it stands.
+
+| Unit (scale 1) | Height | Scale | Toward the camera | Middle above the floor |
+|---|---|---|---|---|
+| Wolf | 1.76 | 1.00 | 0.07 | 0.91 |
+| Bear | 2.17 | 1.23 | 0.31 | 1.12 |
+| The hero | 1.89 | 1.07 | 0.00 | 0.97 |
+| Skeleton Archer | 1.87 | 1.06 | 0.00 | 0.96 |
+| Trork Warrior | 2.31 | 1.31 | 0.28 | 1.19 |
+| Aberrant Brute | 2.67 | 1.40 (most) | 0.44 | 1.27 |
+| Owl | 0.92 | 0.52 | 0.28 | 0.47 |
+
+`python3 prop3.py fit` draws both hits on block figures the size of a wolf, a bear, the hero and a Trork Warrior,
+scaled and stood by the same formula with `stage.json`'s numbers (`out/p3/prop_fit.png`). It proves the
+arithmetic, never the client.
+
+**In the world** (`EffectCue.stand`, `Prop.stand`)
+
+- The prop is stood with its clip on it (as check 17 stood it), turned as check 17 turned it (`Prop.yaw`), and
+  added to the fight's runners, which step its lamp and take it away when its clip is over.
+- `Runner.drop()` is new: a fight that is stopped calls it on whatever still runs, and a prop and a bolt on its way
+  take their entities out of the world. Before, a stopped fight forgot its runners, and a prop with its lamp lit
+  would have lit an empty lawn until the world's own timer took it (up to three seconds).
+- With motion reduced (`/rpg calm`) the prop has no lamp. That is a proposal (P3 tab, Open), not Angel's word.
+- Check 17 takes the new names, a creature's name as a word (`/rpg check 17 slash bear`: the two are bears, and
+  the prop is fitted to the near one as a fight fits it; the log names the scale), and up to three words.
+
+**Without a build**, for one session: `/rpg look effects.land.ice Rpg_Frost_Hit` puts the particles back for ice,
+`/rpg look lands.Wolf.Bite Impact_Mace_Basic` a wolf's old blow; `/rpg stage set hit.most 1.2` (or `hit.least`,
+`hit.clear`) changes the fit.
+
+**What the tests hold** (167): `LandingTest` plays 112 of the rules' fights with the stage listening and gives every
+"land" cue to `look.json` as a fight will: 6,212 hits, each inside an action that names its move; 715 claw swipes
+(a bear's Maul 172 and Strike 59; a wolf's Rend 293, Strike 131 and Bite 60), 281 ice impacts (Frost Bolt 244,
+Hex 37); a Trork's Bite the plain blow; none a trial. `StageTest` works the fit by hand for a wolf, a bear, the
+hero, an owl and the two ends; `StageDataTest` fits every unit of the rules at 0.8, 1 and 1.25 of its size (the
+drawing in front of its near side, the middle within its height, no hit wider than 3.3 blocks); `LookTest` holds
+`lands` to moves its units have and to props that are fitted and no trials; `PropAssetsTest` holds `fits` to the
+wolf's height and `front` to where the model's drawings hang. The models, textures and clips are the ones of
+0.1.16 byte for byte (sha256 compared): only their names changed, and the blocks' random numbers are now seeds in
+`FLATS`, since they were drawn from the length of the old names.
+
+**Not known until it is seen in the game**
+
+- That a scaled model's clip is scaled with it (position keys, the rest pose under the floor). Creatures the game
+  spawns larger animate, so it should; a prop at 1.23 on a bear is the first try (`/rpg check 17 bear`).
+- The claw's marks on a narrow unit. The drawing is 1.6 blocks wide and its marks run on from its middle; on a wolf
+  they lie on the body, on the hero or an archer some will lie beside it.
+- The middle at 51% of an upright unit's height is its waist, where today's particles play at the player's chest
+  (1.1 of 1.89). Hung higher, what the prop throws would land in the air.
+- A hit is drawn the frame the server says so, and a bolt is shown 60 to 130 ms late (P3.3's first item): a bright
+  model may make that easier to see than a faint particle did.
+- Several props at once (two wolves biting in one round), and the lamp of a larger prop.
+- A claw still sounds like a mace (`sounds.hit.plain`): sounds by unit and move want the same table, and names read
+  in Assets.zip first.
 
 ### The game's update of 2026-12-04, and running Angel's game by hand
 

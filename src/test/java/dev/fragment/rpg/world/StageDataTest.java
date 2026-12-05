@@ -27,6 +27,7 @@ class StageDataTest {
         assertEquals(new Stage.Numbers(3.0, 0.3, -0.9, 0.7), look.numbers());
         assertEquals(new Stage.Lens(44, 0.0, 0.3, 0.35, -1.2, 12.3, 3.15, 0.04, 0.04, 2.2), look.lens());
         assertEquals(0.3, look.clear(), 1e-12);
+        assertEquals(new Stage.HitNumbers(0.5, 1.4, 0.05), look.hit());
         assertEquals(44, look.fov(), 1e-12);
         // the Motion tab's jolt was set at the client's own 96 degrees: at 44 it is 0.36 of the angle
         assertEquals(Math.tan(Math.toRadians(22)) / Math.tan(Math.toRadians(48)), look.angleScale(), 1e-12);
@@ -69,6 +70,37 @@ class StageDataTest {
         // a wolf and a bear are long: their length is what sets how far apart a line of them stands
         assertTrue(look.unit("Wolf").box().nose() + look.unit("Wolf").box().tail() > 3.0);
         assertTrue(look.unit("Bear").box().nose() + look.unit("Bear").box().tail() > 2.5);
+    }
+
+    /**
+     * Every unit the rules have, hit by every prop a fight can stand on it, at the smallest and the largest the game
+     * makes a creature (0.8 to 1.25 covers the roles read so far): the drawing hangs in front of the unit's near
+     * side, and its middle within the unit's height.
+     */
+    @Test
+    void aHitFitsEveryUnitOfTheRules() {
+        List<Stage.Size> boxes = new ArrayList<>();
+        boxes.add(look.player.box());
+        for (UnitDef d : data.enemies()) boxes.add(look.unit(d.name).box());
+        for (UnitDef d : data.allies()) boxes.add(look.unit(d.name).box());
+        int fitted = 0;
+        for (Prop.Def def : Prop.all().values()) {
+            if (def.fits() <= 0) continue;
+            fitted++;
+            for (Stage.Size at1 : boxes) {
+                for (double s : new double[]{0.8, 1, 1.25}) {
+                    Stage.Size box = at1.scaled(s);
+                    Stage.Hit h = def.fit(box, look.hit());
+                    assertTrue(h.scale() >= look.hit().least() && h.scale() <= look.hit().most());
+                    assertTrue(def.front() * h.scale() + h.out() >= box.halfWide() + look.hit().clear() - 1e-9,
+                            def.id() + ": its drawing would hang inside a unit " + 2 * box.halfWide() + " wide");
+                    double middle = 58 / 64.0 * h.scale();
+                    assertTrue(middle > 0.3 * box.tall() && middle < 0.8 * box.tall(), def.id() + ": its middle at " + middle + " of a unit " + box.tall() + " tall");
+                    assertTrue(def.wide() * h.scale() < 3.3, def.id() + " would be " + def.wide() * h.scale() + " blocks across");
+                }
+            }
+        }
+        assertTrue(fitted >= 2);
     }
 
     /** The party the rules name, standing by threat as Lineup stands it; each creature at the middle of its scale. */

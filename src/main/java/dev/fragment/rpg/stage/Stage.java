@@ -583,6 +583,28 @@ public final class Stage {
         }
     }
 
+    // ---- a hit's picture, fitted to the unit it lands on
+
+    /** How far a hit's picture may be scaled down and up, and what its drawing keeps clear of the unit's near side (stage.json "hit"). */
+    public record HitNumbers(double least, double most, double clear) { }
+
+    /** How a hit's picture is stood for one unit: its scale, and how far toward the camera from the unit's feet. */
+    public record Hit(double scale, double out) { }
+
+    /**
+     * Fits a hit's picture to the unit it lands on. The picture was drawn for a unit {@code fits} tall: its middle
+     * hangs at that unit's chest, and its drawing {@code front} toward the camera from its place. A model is scaled
+     * about its feet, so scaled by the unit's height over fits its middle hangs at the same share of a taller or a
+     * smaller unit's height and what it throws still lands on the floor; the scale stays within the numbers' least and
+     * most (larger, its texels are coarser than anything else on the screen; smaller, it is too small to read). A wide unit (a bear's flank, a Trork's
+     * shoulder) would swallow a drawing that hangs only front from its middle, so the picture is stood nearer the
+     * camera by what is missing, and clear more.
+     */
+    public static Hit hit(Size unit, double fits, double front, HitNumbers n) {
+        double scale = Math.max(n.least(), Math.min(n.most(), unit.tall() / fits));
+        return new Hit(scale, Math.max(0, unit.halfWide() + n.clear() - front * scale));
+    }
+
     private static double[] rh(double[] lane) {
         return new double[]{lane[0], -lane[1], lane[2]};
     }

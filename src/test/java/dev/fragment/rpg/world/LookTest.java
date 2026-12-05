@@ -54,6 +54,64 @@ class LookTest {
         assertTrue(seen >= 1);
     }
 
+    /**
+     * Where a hit lands (0.1.17): ice lands as the ice impact, and a wolf's and a bear's blows as the claw swipe,
+     * named by unit and move; whoever else has a move of the same name keeps its element's (the Trork's Bite is a
+     * chop). Every name there is a move its unit has and a prop that is in the pack, fitted to a unit, and no trial.
+     */
+    @Test
+    void aWolfAndABearStrikeWithClawsAndIceLandsAsTheImpact() {
+        assertEquals("Rpg_Prop_Ice_Impact", look.effect("land", "ice"));
+        assertEquals("Rpg_Prop_Claw_Swipe", look.lands("Wolf", "Bite"));
+        assertEquals("Rpg_Prop_Claw_Swipe", look.lands("Wolf", "Rend"));
+        assertEquals("Rpg_Prop_Claw_Swipe", look.lands("Bear", "Maul"));
+        assertEquals("Rpg_Prop_Claw_Swipe", look.lands("Bear", "Strike"));
+        assertNull(look.lands("Trork Warrior", "Bite"), "a chop is no claw");
+        assertNull(look.lands("Zombie", "Bite"));
+        assertNull(look.lands("Wolf", "Howl"));
+        assertNull(look.lands("Bear", null));
+        assertNull(look.lands(null, "Bite"));
+        assertNull(look.lands("about", "Bite"));
+        int seen = 0;
+        JsonObject lands = look.look.getAsJsonObject("lands");
+        for (Map.Entry<String, JsonElement> unit : lands.entrySet()) {
+            if (unit.getKey().equals("about")) continue;
+            Set<String> moves = new HashSet<>();
+            int kinds = 0;
+            // one name can be an enemy and an ally (a wolf): a move of either
+            for (UnitDef d : defs(unit.getKey())) {
+                kinds++;
+                for (UnitDef.Move m : d.ai) moves.add(m.skill.name);
+                for (UnitDef.Learn l : d.kit) moves.add(l.skill.name);
+                if (d.sig != null) moves.add(d.sig.name);
+            }
+            assertTrue(kinds > 0, "look.json lands names a unit the rules do not have: " + unit.getKey());
+            for (Map.Entry<String, JsonElement> move : unit.getValue().getAsJsonObject().entrySet()) {
+                assertTrue(moves.contains(move.getKey()), unit.getKey() + " has no move named " + move.getKey());
+                hitProp(move.getValue().getAsString(), unit.getKey() + "'s " + move.getKey());
+                seen++;
+            }
+        }
+        assertTrue(seen >= 5, "a wolf's three blows and a bear's two");
+        hitProp(look.effect("land", "ice"), "ice");
+    }
+
+    /** A hit's prop: in the pack, hung at a chest's height, fitted to a unit, and no trial. */
+    private static void hitProp(String id, String whose) {
+        Prop.Def def = Prop.def(id);
+        assertNotNull(def, whose + " lands as " + id + ", which props.json does not have");
+        assertTrue(!def.trial(), whose + " lands as a trial: " + id);
+        assertTrue(!def.ground() && def.fits() > 0 && def.front() > 0, id + " is no hit: it stands on the ground or has no fit");
+    }
+
+    private java.util.List<UnitDef> defs(String name) {
+        java.util.List<UnitDef> out = new java.util.ArrayList<>();
+        for (UnitDef d : data.enemies()) if (d.name.equals(name)) out.add(d);
+        for (UnitDef d : data.allies()) if (d.name.equals(name)) out.add(d);
+        for (UnitDef d : data.heroes()) if (d.name.equals(name)) out.add(d);
+        return out;
+    }
+
     private UnitDef def(String name) {
         for (UnitDef d : data.enemies()) if (d.name.equals(name)) return d;
         for (UnitDef d : data.allies()) if (d.name.equals(name)) return d;

@@ -9,16 +9,22 @@ public final class Beat {
     public final Unit unit;
     /** True for an action: a skill, a move or a Guard. */
     public final boolean action;
+    /**
+     * The action's name in the rules (Bite, Frost Bolt, Guard); null for a beat that is no action. With the unit it
+     * says whose blow a hit is: the world side shows a wolf's Bite as claws and a Trork's as a chop.
+     */
+    public final String move;
     /** Milliseconds from the start of the segment. */
     public final int start;
     public final int length;
     /** When its settle begins: the next turn's ring may come from here on. -1 for a beat with no settle. */
     public final int settleAt;
 
-    Beat(String name, Unit unit, boolean action, int start, int length, int settleAt) {
+    Beat(String name, Unit unit, String move, int start, int length, int settleAt) {
         this.name = name;
         this.unit = unit;
-        this.action = action;
+        this.action = move != null;
+        this.move = move;
         this.start = start;
         this.length = length;
         this.settleAt = settleAt;

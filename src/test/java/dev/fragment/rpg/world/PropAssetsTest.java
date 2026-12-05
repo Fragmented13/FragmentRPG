@@ -287,6 +287,9 @@ class PropAssetsTest {
             }
         }
         assertTrue(lamps >= 2, "the ice impact and the claw swipe each have a lamp");
+        // the calm setting's hit has none (EffectCue.stand): the same prop, its lamp taken off
+        Prop.Def calm = Prop.def("Rpg_Prop_Ice_Impact").withLamp(List.of());
+        assertTrue(calm.lamp().isEmpty() && calm.fits() == Prop.def("Rpg_Prop_Ice_Impact").fits() && calm.front() == Prop.def("Rpg_Prop_Ice_Impact").front());
     }
 
     @Test
@@ -303,6 +306,39 @@ class PropAssetsTest {
         for (String no : new String[]{null, "", "slash", "packet", "dark", "0.39f", "0.39f.3_", "0.39f.3_0.28c.3", "0.zzz.3", "0.39f.3_50.28c.99", "39f.3"}) {
             assertNull(Prop.lamp(no), "not a lamp: " + no);
         }
+    }
+
+    /**
+     * A flat prop is fitted to what it hits (Stage.hit; 0.1.17): props.json says the height of the unit it was drawn
+     * for, which is the wolf's in clips.json, and how far toward the camera its drawings hang, which is where the
+     * model has them. A prop that stands on the ground is stood as it is.
+     */
+    @Test
+    void aFlatPropSaysWhatItIsFittedBy() throws IOException {
+        double wolf = read(DATA.resolve("clips.json")).getAsJsonObject("units").getAsJsonObject("Wolf").getAsJsonArray("box").get(3).getAsDouble();
+        int flats = 0;
+        for (Prop.Def d : Prop.all().values()) {
+            if (d.ground()) {
+                assertTrue(d.fits() == 0 && d.front() == 0, d.id() + " stands on the ground and is stood as it is");
+                assertEquals(new dev.fragment.rpg.stage.Stage.Hit(1, 0), d.fit(new dev.fragment.rpg.stage.Stage.Size(1.5, 1.1, 0.84, 2.17), new dev.fragment.rpg.stage.Stage.HitNumbers(0.5, 1.4, 0.05)));
+                continue;
+            }
+            flats++;
+            assertEquals(wolf, d.fits(), 1e-9, d.id() + " was drawn for a wolf");
+            JsonObject asset = read(MODELS.resolve(d.id() + ".json"));
+            JsonObject model = read(COMMON.resolve(asset.get("Model").getAsString()));
+            int drawings = 0;
+            for (JsonElement n : model.getAsJsonArray("nodes").get(0).getAsJsonObject().getAsJsonArray("children")) {
+                JsonObject node = n.getAsJsonObject();
+                if (!node.get("name").getAsString().startsWith("Draw")) continue;
+                drawings++;
+                assertEquals(d.front(), node.getAsJsonObject("position").get("z").getAsDouble() / 64.0, 0.002, d.id() + ": front is where " + node.get("name") + " hangs");
+            }
+            assertTrue(drawings >= 1, d.id() + " has no drawing");
+            assertEquals(1.0, d.fit(new dev.fragment.rpg.stage.Stage.Size(1.5, 1.69, 0.49, wolf), new dev.fragment.rpg.stage.Stage.HitNumbers(0.5, 1.4, 0.05)).scale(), 1e-9,
+                    d.id() + " at the wolf it was drawn for is as it was built");
+        }
+        assertTrue(flats >= 2, "the ice impact and the claw swipe");
     }
 
     @Test

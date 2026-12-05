@@ -23,6 +23,11 @@
   "hour": 0
  },
 
+ "hit": {
+  "about": "A hit's picture (a prop of props.json where look.json names one) is fitted to the unit it lands on (Stage.hit): scaled by the unit's height over the height it was drawn for, no further than least and most (above most its texels are coarser than anything else on the screen; below least it is too small to read), and stood nearer the camera where the unit is wider than the picture is deep, with clear blocks between the drawing and the unit's near side.",
+  "least": 0.5, "most": 1.4, "clear": 0.05
+ },
+
  "standIn": "Skeleton_Fighter",
 
  "groundSlack": 1.6,

@@ -24,6 +24,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.TransformComponen
 import com.hypixel.hytale.server.core.modules.entity.tracker.NetworkId;
 import com.hypixel.hytale.server.core.modules.time.TimeResource;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import dev.fragment.rpg.stage.Stage;
 import org.joml.Vector3d;
 
 import java.io.InputStream;
@@ -97,16 +98,24 @@ final class Prop {
     /**
      * One prop as props.json has it: its clip, how long that is, when it breaks (a flat prop's: when its drawing
      * ends), its size in blocks when it is out, whether it stands on the floor (a flat prop hangs at a chest's
-     * height above the floor it is stood on), and its lamp's steps (none: no lamp).
+     * height above the floor it is stood on), what it is fitted to a unit by (fits: the height of the unit it was
+     * drawn for; front: how far toward the camera its drawing hangs from its place; 0 and 0 for a prop that is stood
+     * as it is), and its lamp's steps (none: no lamp).
      */
-    record Def(String id, String clip, int ms, int breakMs, double wide, double deep, double tall, boolean ground, Beat erupt, Beat broke, List<Lamp> lamp) {
+    record Def(String id, String clip, int ms, int breakMs, double wide, double deep, double tall, boolean ground, double fits, double front,
+               Beat erupt, Beat broke, List<Lamp> lamp) {
         boolean trial() {
             return id.startsWith("Rpg_Trial_");
         }
 
-        /** The same prop with another lamp: a check tries lamps without a new build. */
+        /** The same prop with another lamp: a check tries lamps without a new build, and the calm setting has none. */
         Def withLamp(List<Lamp> other) {
-            return new Def(id, clip, ms, breakMs, wide, deep, tall, ground, erupt, broke, List.copyOf(other));
+            return new Def(id, clip, ms, breakMs, wide, deep, tall, ground, fits, front, erupt, broke, List.copyOf(other));
+        }
+
+        /** How this prop is stood for a unit with this box: scaled to it and clear of its near side (Stage.hit); as it is if it has no fit. */
+        Stage.Hit fit(Stage.Size box, Stage.HitNumbers n) {
+            return fits > 0 ? Stage.hit(box, fits, front, n) : new Stage.Hit(1, 0);
         }
     }
 
@@ -188,7 +197,8 @@ final class Prop {
                 JsonObject o = e.getValue().getAsJsonObject();
                 out.put(e.getKey(), new Def(e.getKey(), o.get("clip").getAsString(), o.get("ms").getAsInt(), o.get("breakMs").getAsInt(),
                         o.get("wide").getAsDouble(), o.get("deep").getAsDouble(), o.get("tall").getAsDouble(),
-                        !o.has("ground") || o.get("ground").getAsBoolean(), beat(o, "erupt"), beat(o, "break"), List.copyOf(lamp(o))));
+                        !o.has("ground") || o.get("ground").getAsBoolean(), o.has("fits") ? o.get("fits").getAsDouble() : 0,
+                        o.has("front") ? o.get("front").getAsDouble() : 0, beat(o, "erupt"), beat(o, "break"), List.copyOf(lamp(o))));
             }
         } catch (java.io.IOException e) {
             throw new IllegalStateException("cannot read rpg/props.json", e);
@@ -203,16 +213,19 @@ final class Prop {
 
     /**
      * Stands a prop on the floor at a point and starts its life. With atSpawn its clip is on the entity when it is
-     * added; without, the clip is sent once the client has the entity. Null if the pack's model is not loaded.
+     * added; without, the clip is sent once the client has the entity. scale: 1 for the prop as it was built; any
+     * other makes the model with Model.createScaledModel (0.7.7, read with javap: any scale above 0, with no regard
+     * to the asset's MinScale and MaxScale, which only bound a random scale; it scales the model about its feet, as
+     * the game scales a creature it spawns larger or smaller). Null if the pack's model is not loaded.
      */
-    static Standing stand(Store<EntityStore> store, Def def, Vector3d floor, float yaw, boolean atSpawn, long now) {
+    static Standing stand(Store<EntityStore> store, Def def, Vector3d floor, float yaw, double scale, boolean atSpawn, long now) {
         try {
             ModelAsset asset = ModelAsset.getAssetMap().getAsset(def.id());
             if (asset == null) {
                 Quiet.note("no model named " + def.id() + " to stand");
                 return null;
             }
-            Model model = Model.createUnitScaleModel(asset);
+            Model model = Math.abs(scale - 1) < 0.005 || !(scale > 0) ? Model.createUnitScaleModel(asset) : Model.createScaledModel(asset, (float) scale);
             if (!model.getAnimationSetMap().containsKey(def.clip())) {
                 Quiet.note("the model " + def.id() + " has no animation set named " + def.clip());
                 return null;
@@ -318,6 +331,12 @@ final class Prop {
         /** Takes the prop away at once (a run that is stopped). */
         void remove() {
             if (ref.isValid()) store.removeEntity(ref, RemoveReason.REMOVE);
+        }
+
+        /** A fight that is stopped takes its props with it: a lamp left lit would light an empty lawn until the world took the prop away. */
+        @Override
+        public void drop() {
+            remove();
         }
     }
 }

@@ -1126,3 +1126,46 @@ Angel: "What ever you think is best. Question for me is what do you think about 
   Offered: when the pick pool comes, a brief for such a workflow, tried on one class first for its cost.
 
 No code changed. 161 tests; 0.1.16 installed.
+
+## 2026-12-04, 22:05 to 22:30 Central: the two hits in the real fight (0.1.17: built and tested, not booted, not in the game)
+
+At his "What ever you think is best" the fight's effects came first. **His PC was not connected** (the bridge said
+so at 22:20), so this entry is code and tests only: no validation boot, no full boot, nothing staged, nothing
+installed, nothing seen. `Mods/FragmentRPG-0.1.16.jar` is still what his game has.
+
+**What changed**
+- The two flat props have their own names: `Rpg_Prop_Ice_Impact` (model `Ice_Impact`) and `Rpg_Prop_Claw_Swipe`
+  (`Claw_Swipe`). Their models, textures and clips are the bytes of 0.1.16 (sha256 compared, six files). The
+  blocks' random numbers had been drawn from the length of the old names; they are seeds in `FLATS` now.
+- `look.json`: `effects.land.ice` is the ice impact; a new table `lands` (unit, the rules' name of the move, what it
+  lands as) gives a wolf's Bite, Strike and Rend and a bear's Strike and Maul the claw swipe. He was told "the
+  bear's Maul and the wolf's Bite"; the same two creatures' other blows went in with them, and that is said to him.
+- A hit knows whose blow it is: `Beat.move` (the action's name in the rules), `Segment.action(at)`,
+  `Battle.action(cue)`, `Look.landing(asset, action, element)`. No cue changed.
+- A prop is fitted to what it hits: `Stage.hit` (scale: the unit's height over the 1.76 of the wolf the prop was
+  drawn for, between 0.5 and 1.4; out: nearer the camera by what a wide unit would swallow), `stage.json` "hit",
+  `props.json` `fits` and `front`, `Prop.stand(..., scale, ...)` with `Model.createScaledModel` (0.7.7, javap: any
+  scale above 0, no clamp to the asset's MinScale and MaxScale).
+- `Runner.drop()`: a stopped fight takes its props and a bolt on its way out of the world.
+- With motion reduced a hit's prop has no lamp (a proposal; P3 tab, Open).
+- Check 17: the new names, a creature's name as a word (`/rpg check 17 slash bear` fits the prop to a bear), up to
+  three words after the number.
+- `python3 prop3.py fit`: both hits on block figures the size of a wolf, a bear, the hero and a Trork Warrior, by
+  the same formula (`out/p3/prop_fit.png`): a proof of the arithmetic.
+
+**Numbers**
+- 167 tests (161 before): `LandingTest` (112 fights of the rules: 6,212 hits, every one inside an action that names
+  its move; 715 claw swipes: a bear's Maul 172 and Strike 59, a wolf's Rend 293, Strike 131 and Bite 60; 281 ice
+  impacts: Frost Bolt 244, Hex 37), two in `StageTest` (the fit by hand; every size of unit), one each in
+  `LookTest`, `PropAssetsTest` and `StageDataTest`; `StagePlayerTest` and `FxAssetsTest` hold more than before.
+- The fit at scale 1: wolf 1.00 (0.07 toward the camera), bear 1.23 (0.31), the hero 1.07 (0), archer 1.06 (0),
+  Trork Warrior 1.31 (0.28), brute 1.40 (0.44), owl 0.52 (0.28). The prop's middle is at 51% of each unit's height.
+- `target/FragmentRPG-0.1.17.jar`: 5,548,673 bytes, sha256 779abeb41b3594b2...; a copy waits as
+  `/mnt/user-data/outputs/build/FragmentRPG-0.1.17-a.jar` to be staged. A later build of 0.1.17 has another hash:
+  compare before staging, and stage under a new name.
+
+**Open**
+- Everything the game has to show: the boots; a scaled prop's clip (`/rpg check 17 bear` first); the claw's marks
+  on a narrow unit; the middle at an upright unit's waist; a bright hit a frame before its bolt; several props at
+  once; a claw that sounds like a mace. Tech notes, "Hits as props in the fight", has the list.
+- Angel's: the calm version (no lamp, proposed); whether a wolf's and a bear's every blow should be claws.

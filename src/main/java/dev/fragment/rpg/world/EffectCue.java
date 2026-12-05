@@ -28,7 +28,8 @@ import java.util.List;
 /**
  * EFFECT cues: Hytale's own particle systems for now (look.json), at the unit, along a bolt's path, or rolling along the
  * side an area skill hits. Our own systems (gather, travel, land, stay) are P3's work; the roles are already the ones
- * they will play.
+ * they will play. The first of ours are where a hit lands: a name that is a prop's (props.json) is stood as a model
+ * instead of played as particles (0.1.17: ice lands as the ice impact, a wolf's and a bear's blows as the claw swipe).
  */
 final class EffectCue {
     private EffectCue() { }
@@ -53,7 +54,12 @@ final class EffectCue {
                 else b.runners.add(new Wave(b, id, u.unit.side == 0, now, ms));
             }
             case "land" -> {
-                if (u != null) particle(b, pick(b, c, "land", key), chest(u), 0f);
+                if (u == null) return;
+                // the action in play says whose blow it is: a wolf's Bite and a bear's Maul are claws (look.json lands)
+                String id = b.look.landing(c.asset, b.action(c), key);
+                Prop.Def prop = Prop.def(id);
+                if (prop == null) particle(b, id, chest(u), 0f);
+                else stand(b, prop, u, now);
             }
             case "shield" -> {
                 if (u != null) particle(b, b.look.effect("shield", null), chest(u), b.look.seconds("shield"));
@@ -71,6 +77,25 @@ final class EffectCue {
     /** The system the cue names (actions.json's asset), or look.json's stand-in for its role and element. */
     private static String pick(Battle b, Cue c, String role, String key) {
         return c.asset != null ? c.asset : b.look.effect(role, key);
+    }
+
+    /**
+     * A hit that is a prop (P3 rule 9: a hit glows and lights): the model stood at the unit's feet, fitted to its box
+     * (Stage.hit: scaled to its height, its drawing on the camera's side of it), its painted side toward the camera,
+     * its clip on it from its first frame. The fight runs it, and a fight that is stopped takes it away. With motion
+     * reduced it has no lamp: the calm version of a hit lights nothing (proposed, Dec 4).
+     */
+    static void stand(Battle b, Prop.Def def, BattleUnit u, long now) {
+        Stage.Size box = u.place != null ? u.place.size() : u.look != null ? u.look.box() : Look.PERSON;
+        Stage.Hit fit = def.fit(box, b.look.hit());
+        Vector3d floor = new Vector3d(u.pos);
+        float yaw = 0f;
+        if (b.arena != null) {
+            floor.add(b.arena.rx * fit.out(), 0, b.arena.rz * fit.out());
+            yaw = Prop.yaw(b.arena);
+        }
+        Prop.Standing s = Prop.stand(b.store(), b.options.reduced ? def.withLamp(List.of()) : def, floor, yaw, fit.scale(), true, now);
+        if (s != null) b.runners.add(s);
     }
 
     static Vector3d chest(BattleUnit u) {
@@ -176,6 +201,11 @@ final class EffectCue {
      * its way, in front of a wolf that was already hit (0.1.8, Dec 4).
      */
     record Flight(Store<EntityStore> store, Ref<EntityStore> ref, Stage.Path way, long start, int ms) implements Runner {
+        @Override
+        public void drop() {
+            if (ref.isValid()) store.removeEntity(ref, RemoveReason.REMOVE);
+        }
+
         @Override
         public boolean run(long now) {
             if (!ref.isValid()) return false;

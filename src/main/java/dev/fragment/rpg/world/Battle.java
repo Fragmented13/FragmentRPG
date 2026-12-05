@@ -45,6 +45,7 @@ import dev.fragment.rpg.rules.Supplies;
 import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.rules.UnitDef;
 import dev.fragment.rpg.stage.Actions;
+import dev.fragment.rpg.stage.Beat;
 import dev.fragment.rpg.stage.Cue;
 import dev.fragment.rpg.stage.Stage;
 import dev.fragment.rpg.stage.CueSchedule;
@@ -113,6 +114,7 @@ final class Battle {
     private Set<HudComponent> savedHud;
     final List<Runner> runners = new ArrayList<>();
     private CueSchedule schedule;
+    private Segment playing;
     private long segmentStart;
     State state = State.PLAYING;
     private long endAt = -1;
@@ -622,6 +624,7 @@ final class Battle {
 
     /** Starts playing a segment at the given time (now, or a little later for the opening). */
     void play(Segment seg, long at) {
+        playing = seg;
         schedule = new CueSchedule(seg);
         segmentStart = at;
         segments++;
@@ -739,8 +742,23 @@ final class Battle {
         if (reason != null) player.sendMessage(Message.raw(reason).color("#ffcf7a"));
     }
 
+    /**
+     * The action a cue of the segment in play belongs to: whose blow a hit is, and with which move. Null between
+     * actions (a Burn's tick, a turn's start).
+     */
+    Beat action(Cue c) {
+        return playing == null ? null : playing.action(c.at);
+    }
+
     private void tearDown(Store<EntityStore> store) {
         state = State.DONE;
+        for (Runner r : runners) {                  // a prop with its lamp lit, a bolt on its way: gone with the fight
+            try {
+                r.drop();
+            } catch (RuntimeException e) {
+                Quiet.once("dropping a running cue", e);
+            }
+        }
         runners.clear();
         for (BattleUnit u : all()) {
             if (u.player || !u.live()) continue;
