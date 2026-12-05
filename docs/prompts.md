@@ -358,10 +358,13 @@ Then the boots, a staged jar under a new name, and screenshots of a turn and of 
 before installing. Log what each construct's check showed.
 ```
 
-### Hits as props: 0.1.17 (built Dec 4 by Fable; to be booted, installed and seen), and the hits that follow
+### Hits as props: 0.1.17 and 0.1.18 (built by Fable; seen in the game Dec 5, 0.1.18 installed), and the hits that follow
 
 What was built and what its tests hold: `docs/tech-notes.md`, "Hits as props in the fight". Angel's PC was not
-connected when it was built, so the first prompt is the look:
+connected when it was built, so the first prompt was the look. **It was run on Dec 5** (build log; tech notes, "Hits
+as props, seen in the game; a hit faces the eye"): steps 1 to 6 are done, 0.1.18 came out of step 4, and one thing
+of step 4 is still unseen (a prop left behind when `/rpg stop` ends a fight mid-hit). It is kept as the pattern for
+the look at any later hit:
 
 ```
 Read docs/build-log.md (the two entries of Dec 4, 22:05 and 22:30) and docs/tech-notes.md, "Hits as props in the
@@ -381,6 +384,26 @@ fight". 0.1.17 is built and tested and has not met the game.
 5. /rpg calm on, one fight: a hit with no lamp. Put weather, hour and calm back; quit to the menu; release the lock.
 6. Boards to Angel by name, with what he has to judge: the size on a bear, claws on every blow of a wolf and a
    bear, the calm version. Log it; write what the game showed into the tech notes' "Not known" list.
+```
+
+**The order given to Angel on Dec 5** (it waits on his word; the build log has it): first one hit finished, then
+the hits that have no drawing yet.
+
+```
+One hit, finished (P3.3 on the ice impact and the claw swipe). Read the Motion tab's bar and the P3 tab's P3.3 row
+first; a timing changes in the Motion tab, then in actions.json.
+
+1. A miss on an enemy says so. NumberCue pops a word on a party member's row and drops an enemy's: give the docked
+   enemy plates a place for it (tools/hud_ui.py; a label like the party's, nothing untried), and show "miss" there.
+2. The tint: its first two or three frames a white rim, the rest the element's colour (P3 tab, "The hit tint"), so
+   the claws are not drawn over a white unit.
+3. Three weights and a kill, told apart with the interface hidden: light, heavy, critical. Scale and length of the
+   prop, the hold, a real shake, the shove, and layered sound. A weight comes from the rules (the skill's power
+   and the crit flag), never from the world side.
+4. The claws' own sound: names read in Assets.zip first, by unit and move in a table beside `lands`.
+5. A bolt and its hit in step: the hit shows two frames before the streak arrives.
+6. On an upright unit the hit sits at the waist: raise it only if Angel says so (his eyes on the boards first).
+7. Seen at both ends of the line in a real fight by day and by night, and on calm. Boards to Angel by name.
 ```
 
 Then the hits that have no drawing yet, one at a time and each a trial first (`Rpg_Trial_`, check 17, his eyes),

@@ -104,27 +104,38 @@ rules model has it (the proposal's last list). It was offered first.
 His word on the order (22:00): "What ever you think is best". So: **the fight's effects first** (his own priority:
 one fight finished before the game grows wider; that answer is also his go-ahead for the build in his game), **then
 the proposal** in the design doc, which needs no PC.
-**0.1.17 puts the two hits into the real fight; it is built and tested, and NOT yet booted, staged or seen in his
-game** (Dec 4, late: his PC was not connected; the jar is `target/FragmentRPG-0.1.17.jar` in this workspace, and
-`Mods/FragmentRPG-0.1.16.jar` is still what his game has). The props have their own names (`Rpg_Prop_Ice_Impact`,
-`Rpg_Prop_Claw_Swipe`; the same models byte for byte). Ice lands as the ice impact (`look.json` `effects.land.ice`);
-a wolf's Bite, Strike and Rend and a bear's Strike and Maul land as the claw swipe (`look.json` `lands`: unit, the
-rules' name of the move, what it lands as; the Trork's Bite, a chop on the screen, keeps the plain blow). A hit knows
-whose blow it is from the action it lies in (`Beat.move`, `Segment.action`); a prop is fitted to what it hits
-(`Stage.hit`, `stage.json` "hit": scaled by the unit's height over the wolf's it was drawn for, between 0.5 and 1.4,
-and stood nearer the camera where the unit is wider than the prop is deep); a fight that is stopped takes its props
-with it (`Runner.drop`); with motion reduced a hit has no lamp (**Proposed**, P3 tab, Open). To do when the PC is
-back, in this order: the validation boot and the full boot, stage under a new name, install with the game closed,
-`/rpg check 17 bear` (a scaled prop is untried), then a fight by day and by night with Frost Bolt, Maul and a
-wolf's Bite on screen, and frames to Angel. What only the game can show is listed in the tech notes ("Hits as props
-in the fight", its last list).
+**0.1.17 put the two hits into the real fight, and 0.1.18 is what his game has** (Dec 5, his "alright pc back on go
+ahead and continue": both builds booted, staged, installed and played by Claude; **0.1.18 is installed**). The props
+have their own names (`Rpg_Prop_Ice_Impact`, `Rpg_Prop_Claw_Swipe`; the models of 0.1.16 byte for byte). Ice lands as
+the ice impact (`look.json` `effects.land.ice`); a wolf's Bite, Strike and Rend and a bear's Strike and Maul land as
+the claw swipe (`look.json` `lands`: unit, the rules' name of the move, what it lands as; the Trork's Bite, a chop on
+the screen, keeps the plain blow). A hit knows whose blow it is from the action it lies in (`Beat.move`,
+`Segment.action`); a prop is scaled to what it hits (the unit's height over the wolf's it was drawn for, between 0.5
+and 1.4: `stage.json` "hit"; a scaled model's clip is scaled with it, seen Dec 5); a fight that is stopped takes its
+props with it (`Runner.drop`; not yet seen in the game); with motion reduced a hit has no lamp (**Proposed**, P3 tab,
+Open; seen by night). **What the game showed and 0.1.18 mends: a hit faces the eye.** The overview sees the ends of
+the line from up to 37 degrees to the side, so a drawing hung toward the lane's side was drawn beside its unit (the
+claws missed the Trork Warrior). Since 0.1.18 a hit is turned to the eye of the shot in use, stood on the line from
+the unit's feet to that eye by the box's reach that way (`Stage.hit` with an eye, `Stage.reach`, `Prop.place`), and
+shifted by its ink's lean (`props.json` `lean`, measured by `prop3.py`), and it lands on the unit by day and by
+night. Seen and not mended yet (tech notes, "Hits as props, seen in the game"): a miss on an enemy shows no word;
+the white tint takes the claws' contrast; on an upright unit the hit sits at the waist; an ice hit shows two frames
+before its bolt; a claw sounds like a mace. He has four boards of frames (`hits_in_the_fight_by_day.jpg`,
+`hits_by_night_lamp_vs_calm.jpg`, `hit_on_the_far_unit_before_after.jpg`, `hit_sizes_close_up.jpg`) and these calls:
+the size on big units, the hit's height on upright ones, whether a lamp should light the neighbours by night, the
+calm version, claws on every blow of a wolf and a bear.
+**He asked for the plan the same afternoon** ("lets go over the plans, and get an idea whats next and next"). The
+order given, which waits on his word: (1) finish one hit on the two we have (a light hit, a heavy hit, a critical and
+a kill told apart: rim then colour, shake, a hold, layered sound; with the small faults above); (2) the four hits
+with no drawing yet (a fire burst, a blade's slash, an arrow's hit, an arcane hit), each a trial first; (3) the
+party's moves, P3.4; (4) the enemies' moves, P3.5, with P3.2's other half (plates over the units, check 12); (5)
+sound and music, then flow, P3.6 and P3.7. After P3: two players in the one fight as a test, then milestone 2. A
+second lane that needs no PC: classes and picks in the rules model, once he answers the proposal's four questions.
 A line with a bear and a wolf in it is long, so it is seen from further away and its units are small: one echelon as
 built, or two ranks under a higher eye, is Angel's call (P3 tab, "Open"). A player's own hour of the day works
 (check 14) and was tried on the stage: it changes the picture's colour and gives no long shadows; none is chosen.
-Next: 0.1.17 booted, installed and seen in his game (above), and his pick between the two block spikes; then the
-hits that have no drawing yet (a fire burst, a blade's slash, an arrow's hit, an arcane hit), P3.2's other half
-(plates over the units, check 12) and P3.3 (hit feel: among it, the hit now shows a frame before the bolt is seen to
-arrive). His condition for all of it: keep the Hytale
+Next: his word on the order above and on the boards, and his pick between the two block spikes; then the first step
+of that order. His condition for all of it: keep the Hytale
 style, which is blocks in the world and paintings at the game's own densities on the screen.
 
 - Design doc (four tabs): https://claude.ai/artifact/HT4z6yHfVeFph3org1xaAr
@@ -151,6 +162,7 @@ style, which is blocks in the world and paintings at the game's own densities on
 | Particles of our own: the game's particle art and its flipbooks, why ice read green layer by layer, our systems, the trial flipbooks, what is not known yet; pixelfx and the other tools Angel pointed at | `docs/tech-notes.md`, "Our own particles", "The tools Angel pointed at"; `tools/fx_rpg.py` |
 | Props: a model of ours with one clip (the ice spikes in blocks): what the game showed of models, clips, shading, a model's own light and bloom; how one is built, stood and dressed; check 16 | `docs/tech-notes.md`, "Props: a model of ours with one clip"; `design/render/prop3.py`; `world/Prop.java`; `src/main/resources/rpg/props.json` |
 | Hits as props in the fight (0.1.17): what lands as what (`look.json` `lands`), whose blow a hit is (`Beat.move`), the fit to a unit (`Stage.hit`, its table), what a stopped fight takes away, how to switch back for a session, what only the game can show | `docs/tech-notes.md`, "Hits as props in the fight"; `world/EffectCue.java` (`stand`); `LandingTest`; `python3 prop3.py fit` |
+| What the game showed of those hits on Dec 5 (a scaled clip, the hit drawn beside a far unit, the lamp and the calm version by night), how 0.1.18 places a hit for the eye (`Stage.hit` with an eye, `reach`, `lean`), and what is seen and not mended (a miss on an enemy, the tint, the waist, the bolt, the sound) | `docs/tech-notes.md`, "Hits as props, seen in the game; a hit faces the eye"; `StageTest`; `world/Prop.java` (`place`, `yaw`) |
 | Flats as props (the ice impact and the claw swipe as models): strips of drawings on quads, the flash behind, the lamp in steps (a DynamicLight), why an animation needs `BlendingDuration` 0, what a light's colour does on a lawn; check 17 and its lamp word | `docs/tech-notes.md`, "Flats as props"; `prop3.py` (`FLATS`); `world/Prop.java` (`Lamp`) |
 | The next code steps | `docs/prompts.md` |
 | Engine facts read from the game's files or the server jar | `docs/tech-notes.md` |
@@ -187,7 +199,7 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
 ## Build and check
 - JDK 25 and Maven. In the cloud workspace: `export JAVA_HOME=/opt/jdk25dl/jdk-25.0.5+8 PATH=$JAVA_HOME/bin:/opt/maven/bin:$PATH`
   (if the JDK is gone, Temurin 25 unpacks there; the system Java is 21 and cannot build this).
-- `mvn -q test`: 167 tests in about 30 s. They hold the Java rules to the model: 50 fight logs line for line
+- `mvn -q test`: 170 tests in about 30 s. They hold the Java rules to the model: 50 fight logs line for line
   (`rules/traces`), six tables character for character (`rules/results`), 1,200 runs one by one, and the formulas
   against the rules tab. A failure there means the port and the model disagree; do not "fix" the fixture. They also
   hold every action's cue list to the Motion tab (`StagePlayerTest`, `BarTest`), the scheduler (`CueScheduleTest`) and
@@ -243,6 +255,10 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   `look.json` (`effects.land.<element>`, or `lands` for a unit's move); `LandingTest` and `LookTest` hold that
   every name there is a prop that is fitted and no trial. A new hit is a trial first (`Rpg_Trial_`, check 17,
   Angel's eyes), then renamed.
+  A hit prop is placed for an eye, never for the lane: `Prop.place` asks `Stage.hit` with the eye of the shot in
+  use, and a check passes its own camera's. A new flat prop gets its `lean` from `prop3.py` (the ink's middle over
+  the clip); `PropAssetsTest` holds it. Look at a new hit at both ends of the line in a real fight, not only in
+  check 17, whose camera looks square at its target.
 - Look before the game is opened: `src/test/.../world/HudScenes.java` writes moments of the fight as the commands a
   client would be sent (the class's comment has the `java` line), and `python3 tools/hud_proof.py <scene.json>
   <out.png> [backdrop] [--pics <folder outside the repo>]` lays them out from the markup and paints them. It proves our
@@ -269,7 +285,9 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   every click until it is granted too (tech notes, "The game's update of 2026-12-04"). **Never open the game with
   `computer_open_application`**: it starts a second copy of the client, which stops at an authentication error
   (Dec 4). In a fight a number key only counts when it changes the slot in hand:
-  look at which cell is raised before a click.
+  look at which cell is raised before a click, and send the key with `hold_key` for 0.15 s (a plain key press is
+  often lost by the game; Dec 5). Win+Alt+R records with the Game Bar (clips: `~/mnt/Captures` in the VM); the tech
+  notes' "Driving a fight" has the rest.
   Staging a file under a name already used once sends the old bytes again: a new name every time, and check the hash.
 
 ## The other repositories

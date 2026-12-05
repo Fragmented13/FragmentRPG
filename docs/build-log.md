@@ -1248,6 +1248,12 @@ Game Bar recording (four clips in `Videos\Captures`; frames cut in the VM into `
 **Sent to Angel** (14:05): `hits_in_the_fight_by_day.jpg`, `hits_by_night_lamp_vs_calm.jpg`,
 `hit_on_the_far_unit_before_after.jpg`, `hit_sizes_close_up.jpg` (frames of his game: outside the repository).
 
+**In the design doc** (the original; `docs/design/p3-plan.md` is patched to match): P3 tab, rev 37. P3.3's row says
+the two hits were seen on Dec 5, that 0.1.18 turns a hit to the camera, and what is still to mend; the two open rows
+of Dec 4 (a hit on the calm setting, whose blows are claws) say what the game showed; two new open rows, both
+proposals: a hit's size and height (1.4 at most; raise it to the chest on upright units), and a hit's lamp by night
+(the full lamp for a heavy hit and a critical, a smaller one for a light hit).
+
 **His next message, 14:11**: "alight let go over the plans, and get an idea whats next and next". Answered in the
 chat with the P3 steps' state and an order: (1) finish one hit on the two we have: a light hit, a heavy hit, a
 critical and a kill told apart, with the small faults above; (2) the four hits with no drawing (fire burst, blade
