@@ -1232,8 +1232,12 @@ radius; a step with no colour puts it out)
 animations do): it would start a prop's sound at the client with the clip, in step with the picture, where a sound
 sent by the server is a tick or two early or late.
 
-**Not known yet**: Angel's word on both; whether the lamp's strength is right for his eyes (it is three numbers a
-step); what a `Radius` is to the client; a flat prop sized to a larger target (a bear's chest is not a wolf's); a
+**Angel took both the same evening** (19:34, "Yes seems good", to: do these two pass, and should hit effects be
+made this way from here on). The design doc has it as Decided (main tab, Effects; P3 tab, rule 9; the Motion tab's
+building blocks and lessons). How they enter a fight needs no new cue: an EFFECT cue's "land" role names a system
+through `look.json` or `actions.json` (`EffectCue.pick`), and a name that is a prop's can be stood as one.
+
+**Not known yet**: what a `Radius` is to the client; a flat prop sized to a larger target (a bear's chest is not a wolf's); a
 flat prop in a fight's cue list, and several at once; whether the spikes should lose their blending too (a 4-frame
 eruption, as their clip was drawn).
 

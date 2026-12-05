@@ -1034,3 +1034,42 @@ three moments by day and three by night, and the new one close by day and by nig
 - From before: which of the two spikes; the glowing spikes' flash by day; sounds picked by name; the hit one frame
   before the bolt (P3.3); Chill's mark and Strike's green; the hour and the beast lines; the Ghoul's look; idle
   poses wider than the boxes; P3.2's other half (plates over the units, check 12).
+
+## 2026-12-04, 19:34 to 19:55 Central: Angel takes the two flats as props; hit effects are made this way
+
+**His word** (19:34), to "Do these two pass, and should hit effects be made this way from here on?": "Yes seems
+good". With his "really good" on the block spikes (18:08) that settles the row the P3 tab kept open since Nov 30
+(an effect's art).
+
+**In the design doc** (the original; the three copies in `docs/design` patched to match, nothing else in them
+touched):
+- Main tab, Decisions (rev 336): a new row, **Effects, Decided**: what has a body and stands on the ground is built
+  in blocks, and a hit's effect is a model too (its drawings on quads so that they glow and light the target and
+  the ground, a flash behind the target, blocks that fly and land). The opening line counts 29 calls.
+- P3 tab (rev 31): **rule 9**, "A hit glows and lights, and what has a body stands in blocks"; the open row "An
+  effect's art" now says Decided, with what is still open (which of the two block spikes) and one proposal (the
+  calm version of a hit has no light).
+- Motion tab (rev 38): one more building block (drawings on quads in a prop, with a light the server sets in
+  steps) and three lessons (a particle neither glows nor lights; a light in a model's file is on for the model's
+  whole life; a clip is blended in over 0.2 s unless its file says 0).
+
+**No code changed.** 161 tests. `Mods/FragmentRPG-0.1.16.jar` is what his game has.
+
+**What follows from it** (not started; it needs a build in his game, so it waits on his go-ahead):
+- The two props leave their trial names and enter the real fight: Frost Bolt's landing is the ice impact, the
+  bear's Maul and the wolf's Bite land as the claw swipe. No new cue is needed: an EFFECT cue's "land" role already
+  names a system through `look.json` or `actions.json`, and `EffectCue` can stand a prop where that name is one.
+  The claw belongs to a creature's move, not to an element (the Trork's plain attack is Bite in the rules and Chop
+  on the screen), so it is named by unit and move, as `look.json` `names` is.
+- A prop sized to what it hits (`Model.createScaledModel`, untried; a unit's chest is 0.62 of its box, as the
+  0.9 and 1.1 blocks `EffectCue.chest` uses today), a prop taken away when a fight is stopped, and the calm
+  setting's prop with no lamp.
+- Then the hits that have no drawing yet: a fire burst (Fireball), a blade's slash (Chop), an arrow's hit (Shot), an
+  arcane hit (Strike). pixelfx has the kinds; each is drawn, cut and looked at in check 17 before a move names it.
+
+**Open**
+- His go-ahead for that build, and his pick between the two block spikes.
+- From before: the calm version (proposed: no light); a sound named in a model asset's animation; what a light's
+  `Radius` does; the spikes without blending; the glowing spikes' flash by day; sounds picked by name; the hit one
+  frame before the bolt (P3.3); Chill's mark and Strike's green; the hour and the beast lines; the Ghoul's look;
+  idle poses wider than the boxes; P3.2's other half (plates over the units, check 12).

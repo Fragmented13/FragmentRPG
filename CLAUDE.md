@@ -84,12 +84,16 @@ the flats he likes (the ice impact, the claw swipe) were built again **as props*
 drawings on quads in a model, in front of the target, a flash behind it, blocks that fly and land, and a lamp the
 server sets in steps so that it flares with the hit and dies (0.1.14 to 0.1.16, each seen in his game by day and by
 night; **0.1.16 is installed**). `/rpg check 17 [slash]` plays the new one at one wolf and today's particles at
-another; he has the frames (`ice_impact_new_vs_old.jpg`, `claw_swipe_new_vs_old.jpg`). Both are trials, in no fight.
-**It waits on his word**: on these two, and on whether P3's effects are made this way.
+another; he has the frames (`ice_impact_new_vs_old.jpg`, `claw_swipe_new_vs_old.jpg`). **He took them the same
+evening** ("Yes seems good", to: do these two pass, and should hit effects be made this way from here on): Decided
+(main tab, Effects; P3 tab, rule 9: a hit glows and lights, and what has a body stands in blocks). Which of the two
+block spikes is still open. The two are still trials, in no fight: putting them into the real fight (Frost Bolt's
+landing, the bear's Maul, the wolf's Bite; an EFFECT cue's "land" role played by a prop, sized to its target, no lamp
+in the calm version) is the next step, and it waits on his go-ahead for a build in his game.
 A line with a bear and a wolf in it is long, so it is seen from further away and its units are small: one echelon as
 built, or two ranks under a higher eye, is Angel's call (P3 tab, "Open"). A player's own hour of the day works
 (check 14) and was tried on the stage: it changes the picture's colour and gives no long shadows; none is chosen.
-Next: his word on the block spikes, the two flats as props and the effects as a whole; then P3.2's other half (plates over the units, check 12) and P3.3 (hit feel: among
+Next: the two props in the real fight (at his go-ahead), and his pick between the two block spikes; then P3.2's other half (plates over the units, check 12) and P3.3 (hit feel: among
 it, the hit now shows a frame before the bolt is seen to arrive). His condition for all of it: keep the Hytale
 style, which is blocks in the world and paintings at the game's own densities on the screen.
 

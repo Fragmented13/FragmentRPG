@@ -22,7 +22,7 @@ It is not creature collecting, not grid tactics, and not a real-time overhaul of
 
 ## Decisions so far
 
-Twenty-eight are your calls, and Difficulty you left to me. Presentation is your priority of Nov 29 and Interface look your pick of the same night; the rows after them come from your first play sessions in the game, the same day, and the last two are still proposals. The Status column is a dropdown, so change it as you decide.
+Twenty-nine are your calls, and Difficulty you left to me. Presentation is your priority of Nov 29 and Interface look your pick of the same night; the rows after them come from your first play sessions in the game, the same day, Effects is your call of Dec 4, and the last two are still proposals. The Status column is a dropdown, so change it as you decide.
 
 | Topic | Decision | Status |
 | --- | --- | --- |
@@ -55,6 +55,7 @@ Twenty-eight are your calls, and Difficulty you left to me. Presentation is your
 | Dash | A unit that runs at its target takes 0.50 s for about 4 blocks (15 ticks): your pick in the game on Nov 29, after 5, 10 and 15 ticks side by side | Decided |
 | Hit tint | A unit that is hit is tinted for 0.27 s (8 ticks): your pick in the game on Nov 29 | Decided |
 | Enemy deaths | An enemy dies Hytale's own death, let go a tick before it dies: your lean in the game on Nov 29. It drops none of Hytale's loot; a fight's rewards come from the run | Decided |
+| Effects | What has a body and stands on the ground is built in blocks, and a hit's effect is a model too, not a flat particle: its drawings lie on quads so that they glow and light the target and the ground for the length of the hit, with a flash behind the target and blocks that fly and land. Your calls in the game on Dec 4, each seen beside the flat version: the flat ice spikes "really dont match with 2dness with the 3dness", the block ones are "really good", and the ice impact and the claw swipe as models "seems good" for hit effects from here on. The drawings stay painted flipbooks at the game's own densities. Which of the two block spikes (lit as the world is lit, or making their own light) is still open. P3 tab, rule 9 | Decided |
 | Plates | A unit's plate is nameplate text over it: boxes placed from the camera cannot follow the units, since the server knows neither the client's field of view nor its window (check 4) | Proposed |
 | Hand-off | An enemy's hand-off shortens from 1.00 to 0.66 s, so its move stays 2.5 s with the slower dash | Proposed |
 

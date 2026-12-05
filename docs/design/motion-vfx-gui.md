@@ -153,6 +153,7 @@ Every skill has four layers: **Gather** (the wind-up), **Travel**, **Land** and 
 | Particles that lie on the ground | Rings, target marks, scorch, warnings | The fishing plugin's boss warnings and tells |
 | A prop model with its own clip | The wave, a wall of stone, an ice spike | Every prop of the forge, and the 3D seed book |
 | A light on a model | The staff's glow, fire on the ground | The forge's hot steel |
+| Drawings on quads in a prop, with a light the server sets in steps | A hit's burst (Land): it glows, lights the target and the ground for the length of the hit, has the target between two layers and throws blocks that land. Your call of Dec 4 for hit effects | This plugin: the ice impact and the claw swipe, seen in the game on Dec 4 beside their particle versions (check 17, build 0.1.16) |
 | An entity effect with a tint | The keyword on the unit | The forge's element hits, the lane engine's elites |
 | A damage number in the element's colour | Numbers | The forge's fire, ice, earth and wind hits |
 | A sound event, pitched each time it plays | Every beat, and rising notes on a run of hits | The forge and the fishing plugin |
@@ -165,6 +166,9 @@ Lessons your notes already paid for:
 - A spawner alone draws nothing. Every effect is a system.
 - A loop started by the server cannot be stopped. Loops ride on a model's idle clip.
 - Your model check allows 255 nodes a model and textures up to 512 px, and the forge found that texture sides must be multiples of 32. The wave on the board is nearly 700 boxes at its peak, so in the game it becomes about 40 columns that rise and sink, with its sparks as particles.
+- A particle can neither glow nor light anything: the game's particle format has no key for it. What must glow or light is a model.
+- A light written into a model's own file is on for as long as the model is there. A hit's light is the server's, set in steps so that it flares and dies. With much green in it a lawn turns daylight green, so a lamp's colour has little.
+- A model's clip is blended in from its rest pose over a fifth of a second unless its file says otherwise. A prop that waits under the floor says 0, or it rises through the lawn.
 
 **Keywords.** One colour, one shape and one sound each. All four start from element looks the forge already has in the game.
 
