@@ -38,6 +38,10 @@ import java.util.function.Consumer;
  * breaks it and ends with nothing showing, and then the entity is taken away. design/render/prop3.py writes the
  * model, the clip, the model asset and {@code rpg/props.json}, which says what this class needs to know of each.
  *
+ * <p>A flat effect can be a prop too (Angel, the same evening: "makes me think if we could improve the 'flats'"):
+ * its drawings on quads in a model, because a particle can neither glow nor light anything and a model can do both
+ * (tech notes, "What a particle cannot do", "Flats as props").
+ *
  * <p>The model's +Z is the side it is painted to be seen from, and its +X runs along the lane toward the enemies: a
  * model's +Z is the way its entity faces, which is (-sin yaw, -cos yaw), so a prop is stood at the arena's yaw less a
  * quarter turn ({@link #yaw}).
@@ -57,8 +61,12 @@ final class Prop {
     /** A beat's dress: a particle system of ours at the prop's feet and one of the game's sounds; either may be null. */
     record Beat(String system, String sound) { }
 
-    /** One prop as props.json has it: its clip, how long that is, when it breaks, its size in blocks when it is out. */
-    record Def(String id, String clip, int ms, int breakMs, double wide, double deep, double tall, Beat erupt, Beat broke) {
+    /**
+     * One prop as props.json has it: its clip, how long that is, when it breaks (a flat prop's: when its drawing
+     * ends), its size in blocks when it is out, and whether it stands on the floor (a flat prop hangs at a chest's
+     * height above the floor it is stood on).
+     */
+    record Def(String id, String clip, int ms, int breakMs, double wide, double deep, double tall, boolean ground, Beat erupt, Beat broke) {
         boolean trial() {
             return id.startsWith("Rpg_Trial_");
         }
@@ -101,7 +109,8 @@ final class Prop {
                 if (!e.getValue().isJsonObject()) continue;                 // "about"
                 JsonObject o = e.getValue().getAsJsonObject();
                 out.put(e.getKey(), new Def(e.getKey(), o.get("clip").getAsString(), o.get("ms").getAsInt(), o.get("breakMs").getAsInt(),
-                        o.get("wide").getAsDouble(), o.get("deep").getAsDouble(), o.get("tall").getAsDouble(), beat(o, "erupt"), beat(o, "break")));
+                        o.get("wide").getAsDouble(), o.get("deep").getAsDouble(), o.get("tall").getAsDouble(),
+                        !o.has("ground") || o.get("ground").getAsBoolean(), beat(o, "erupt"), beat(o, "break")));
             }
         } catch (java.io.IOException e) {
             throw new IllegalStateException("cannot read rpg/props.json", e);

@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * /rpg: fight [seed], stop, check 1..11, 14 and 16, stage (a formation without a fight; set, save), look (a stand-in by
+ * /rpg: fight [seed], stop, check 1..11, 14, 16 and 17, stage (a formation without a fight; set, save), look (a stand-in by
  * name), speed 1|1.5|2, calm on|off, quiet. Each "[word]" is a usage
  * variant with a positional word: Hytale's optional arguments are "--name=value", which nobody types (the fishing
  * plugin's finding). Everyone may use them: this is a test build for one world.
@@ -49,16 +49,16 @@ final class RpgCommand extends AbstractCommandCollection {
             Checks.stop(player.getUuid());
             if (b == null && !check) ctx.sendMessage(Message.raw("You are not in a fight or a check.").color("#9fc4ff"));
         }));
-        addSubCommand(new Simple("check", "Run engine check 1 to 11, 14 or 16 (each logs lines starting [FragmentRPG check N])", (ctx, store, ref, player, world, w) -> {
+        addSubCommand(new Simple("check", "Run engine check 1 to 11, 14, 16 or 17 (each logs lines starting [FragmentRPG check N])", (ctx, store, ref, player, world, w) -> {
             if (w.length == 0) {
-                ctx.sendMessage(Message.raw("/rpg check <1-11, 14 or 16>: " + Checks.list()).color("#9fc4ff"));
+                ctx.sendMessage(Message.raw("/rpg check <1-11, 14, 16 or 17>: " + Checks.list()).color("#9fc4ff"));
                 return;
             }
             int n;
             try {
                 n = Integer.parseInt(w[0]);
             } catch (NumberFormatException e) {
-                ctx.sendMessage(Message.raw("The checks are numbered 1 to 11, 14 and 16.").color("#ff8a7a"));
+                ctx.sendMessage(Message.raw("The checks are numbered 1 to 11, 14, 16 and 17.").color("#ff8a7a"));
                 return;
             }
             String why = Checks.start(n, store, ref, player, world, w.length > 1 ? w[1] : null, w.length > 2 ? w[2] : null);

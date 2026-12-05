@@ -25,8 +25,16 @@ seen from (upper left of a camera at +Z), a ramp from violet-blue shadow through
 the ice as bands of value, a lit rim; nothing flat, no grain. The ramp is the one the ice flipbooks were cut in
 (tools/fx_rpg.py), so a block crystal and a flat burst over it are one effect.
 
+The second kind is a flat effect as a prop (flat_prop(), FLATS): Angel on the spikes, "Its really good makes me
+think if we could improve the 'flats'". A flat effect played as particles cannot glow and cannot light anything (the
+game's particle format has no key for either), so the same drawings are laid on quads in a model: fullbright, so the
+client's bloom gives them the halo the ice has; with a lamp in the model asset, so a hit lights the creature and the
+ground; in two layers, the drawing in front of the target and a flash behind it; and with a few blocks that fly from
+the hit and land. The drawings are the pack's own flipbooks (tools/fx_rpg.py), frame for frame.
+
 python3 prop3.py            out/p3/prop_ice_spikes.png: the clip in nine moments from the fight's side and from three
                             quarters, over a stand-in beast on a lawn, and its texture
+python3 prop3.py flats      out/p3/prop_flats.png: each flat prop's clip in six moments, and its texture
 python3 prop3.py film       out/p3/prop_ice_spikes.gif: the clip from the fight's side
 python3 prop3.py export     the pack's files: assets/Common/Items/FragmentRPG/Props/Ice_Spikes[_Glow].blockymodel,
                             its texture and Animations/Ice_Spikes/Erupt.blockyanim, assets/Server/Models/
@@ -417,6 +425,246 @@ def film(path, az=-6, el=14, step=2, size=(520, 380)):
     print("%s: %d pictures" % (path, len(shots)))
 
 
+# ---------------------------------------------------------------- flats as props
+FX = os.path.join(REPO, "assets", "Common", "Particles", "FragmentRPG")
+HOT = S.pal(h0="6a1206", h1="b82c0a", h2="ee6410", h3="ffa826", h4="ffde72", h5="fff4d4")
+HOT_KEYS = ("h0", "h1", "h2", "h3", "h4", "h5")
+CHEST = 58                                  # a flat prop's middle above the floor: a wolf's chest (0.9 blocks)
+UNDER = 184                                 # how far under its place a flat prop's piece waits: more than the flash's
+                                            # top stands above the floor (at 96 the test found a drawing's edge showing)
+
+# id -> the flipbook it shows, which of its frames each strip holds (a strip is one quad: 512 px of texture hold four
+# frames of the impact one above the other, eight of the claw), the frame of the clip each drawing comes at, when the
+# drawing ends, how far a texel is stretched, the flash behind, the blocks that fly, the lamp, the clip's length
+FLATS = {
+    "Rpg_Trial_Impact": dict(
+        model="Impact", book="Trial_FrostBurst", strips=[[0, 1, 2, 3], [4, 5, 6, 7]],
+        times=[0, 3, 6, 9, 13, 17, 22, 28], ends=36, stretch=1.25, front=30, back=-30,
+        flash=dict(size=108, stretch=2.0, ramp=(P, ICE), rays=12, frames=7),
+        bits=dict(n=7, size=(6, 11), material="ice", speed=(1.5, 3.3), up=(1.4, 4.0), spin=(10, 20), fall=44),
+        light={"Color": "#8cf", "Radius": 4}, end=50,
+        what="The ice impact as a model: the flipbook's first eight drawings in front of the target, a flash behind it, "
+             "seven blocks of ice that fly and land, and a lamp while it lasts."),
+    "Rpg_Trial_Slash": dict(
+        model="Slash", book="Trial_Claw", strips=[[0, 1, 2, 3, 4, 5, 6, 7], [8, 9, 10, 11, 12, 13, 14, 15]],
+        times=[0, 4, 6, 8, 10, 12, 14, 16, 18, 22, 26, 30, 34, 38, 42, 46], ends=52, stretch=2.0, front=30, back=-30,
+        flash=dict(size=84, stretch=2.0, ramp=(HOT, HOT_KEYS), rays=10, frames=8),
+        bits=dict(n=6, size=(3, 6), material="hot", speed=(1.8, 3.6), up=(0.6, 2.6), spin=(14, 26), fall=30),
+        light={"Color": "#fc8", "Radius": 3}, end=56,
+        what="The claw swipe as a model: its sixteen drawings in front of the target, a warm flash behind it, six "
+             "sparks that fly and land, and a lamp while it lasts."),
+}
+
+
+def book(name, take):
+    """The pack's flipbook as a model can show it: the frames taken, cut at half alpha (a model's texel is whole or
+    absent, so the faint haze round each drawing goes: the client's bloom is the model's haze), cropped to what
+    they use. Returns (frames, (dx, dy)): how far the crop's middle lies from the frame's, in texels, y up."""
+    cuts = json.load(open(os.path.join(REPO, "tools", "fx_rpg.json")))[name]
+    sheet = np.array(Image.open(os.path.join(FX, name + ".png")).convert("RGBA"))
+    w, h = cuts["frame"]
+    frames = []
+    for i in take:
+        f = sheet[(i // 4) * h:(i // 4 + 1) * h, (i % 4) * w:(i % 4 + 1) * w].copy()
+        f[..., 3] = np.where(f[..., 3] >= 128, 255, 0)
+        f[f[..., 3] == 0] = 0
+        frames.append(f)
+    used = np.nonzero(np.max([f[..., 3] for f in frames], axis=0))
+    y0, y1, x0, x1 = used[0].min(), used[0].max() + 1, used[1].min(), used[1].max() + 1
+    x0, x1 = max(0, x0 - 1), min(w, x1 + 1)
+    y0, y1 = max(0, y0 - 1), min(h, y1 + 1)
+    return [f[y0:y1, x0:x1] for f in frames], ((x0 + x1) / 2 - w / 2, h / 2 - (y0 + y1) / 2)
+
+
+def flash_star(ramp, rays):
+    """The flash behind the target: a star of light, white at its heart, the effect's colour at its points, its rim
+    thinned texel by texel. One drawing: the clip throws it out and takes it back."""
+    pal, keys = ramp
+
+    def paint(face, w, h, frame=None):
+        ys, xs = np.mgrid[0:h, 0:w]
+        u, v = (xs + 0.5) / w * 2 - 1, (ys + 0.5) / h * 2 - 1
+        r, turn = np.hypot(u, v), np.arctan2(v, u) / (2 * np.pi)
+        spike = np.abs(((turn * rays + 0.13) % 1.0) - 0.5) * 2                # 0 on a ray, 1 between two
+        long_ray = (np.floor(turn * rays + 0.13) % 2 == 0)
+        reach = np.where(long_ray, 0.98, 0.62) * (1 - spike) ** 2.6 + 0.24     # the outline's radius: thin rays
+        inside = reach - r
+        value = np.clip(0.70 + (0.30 - r) * 1.3, 0.62, 1.0)
+        thin = bust3.cell_rand(xs * 71 + ys * 197, 7) < np.clip(inside / 0.07, 0, 1) * 0.8 + 0.2
+        return S.rgba(S.ramp(M3.stops(pal, keys), value), ((inside > 0) & thin).astype(np.float32))
+    return paint
+
+
+def flat_prop(pid):
+    """A flat effect as a prop, in the pose it has when it is out. Returns (root, parts for the clip)."""
+    spec = FLATS[pid]
+    sc = S.Sculpt(light=(-0.50, 0.72, 0.48), noise_seed=5, noise_amp=0.0, spot=0.08, ao=0.0)
+    root = Node("Root")
+    rng = np.random.default_rng(len(pid) * 7 + 3)
+    bits = []
+    b = spec["bits"]
+    for i in range(b["n"]):
+        size = int(rng.integers(b["size"][0], b["size"][1] + 1))
+        start = (float(rng.uniform(-10, 10)), CHEST + float(rng.uniform(-10, 12)), float(rng.uniform(-6, 12)))
+        material = ice(CHEST * 1.6, 40 + i, bias=0.02) if b["material"] == "ice" else \
+            M3.painted(HOT, HOT_KEYS, contrast=1.1, bias=0.12, rim="h5", rim_amt=0.5)
+        n = sc.rounded(root, "Bit%d" % (i + 1), start, (size, size, size), bevel=0, p=10.0,
+                       rot=q_mul(q_axis("y", float(rng.uniform(0, 90))), q_axis("x", float(rng.uniform(0, 60)))), material=material)
+        bits.append(dict(name=n.name, start=start, half=size * 0.6))
+    sc.finalize([root])
+    # the drawings: quads that look along +Z, at the camera's side of the lane
+    takes = [i for strip in spec["strips"] for i in strip]
+    frames, (dx, dy) = book(spec["book"], takes)
+    fh, fw = frames[0].shape[:2]
+    k = spec["stretch"]
+    strips, at = [], 0
+    for j, strip in enumerate(spec["strips"]):
+        mine = frames[at:at + len(strip)]
+        at += len(strip)
+        node = Node("Draw%d" % (j + 1), pivot=(dx * k, CHEST + dy * k, spec["front"]),
+                    shape=Shape("quad", (fw, fh, 0), stretch=(k, k, 1), transparent=True, shading="fullbright", frames=len(strip),
+                                painter=lambda face, w, h, frame=None, mine=mine: mine[frame if frame is not None else 0]))
+        root.add(node)
+        strips.append(dict(name=node.name, frames=len(strip)))
+    f = spec["flash"]
+    root.add(Node("Flash", pivot=(0, CHEST, spec["back"]),
+                  shape=Shape("quad", (f["size"], f["size"], 0), stretch=(f["stretch"], f["stretch"], 1), transparent=True,
+                              shading="fullbright", painter=flash_star(f["ramp"], f["rays"]))))
+    for n in root.walk():
+        if n.shape is not None:
+            n.shape.shading = "fullbright"
+    return root, strips, bits
+
+
+def flat_clip(pid, strips, bits, stride):
+    """A flat prop's one clip: every drawing at its frame, the flash thrown out behind and taken back, the blocks'
+    flights. Every piece waits UNDER its place and is lifted by the first key."""
+    spec = FLATS[pid]
+    end = spec["end"]
+    a = B.Anim(end, hold_last=True)
+    rng = np.random.default_rng(len(pid) * 11 + 5)
+    # the drawings, strip after strip
+    t, switch = 0, []
+    for st in strips:
+        switch.append(spec["times"][t])
+        t += st["frames"]
+    switch.append(spec["ends"])
+    t = 0
+    for j, st in enumerate(strips):
+        name, n = st["name"], st["frames"]
+        a.pos(name, 0, (0, UNDER, 0), smooth=False)
+        a.pos(name, end, (0, UNDER, 0), smooth=False)
+        a.visible(name, 0, j == 0)
+        if j:
+            a.visible(name, switch[j], True)
+        a.visible(name, switch[j + 1], False)
+        for i in range(n):
+            a.uv(name, spec["times"][t + i] if (t + i) else 0, 0, (n // 2 - i) * stride[name])
+        t += n
+    first = strips[0]["name"]                                   # the hit lands a little large and settles
+    a.stretch(first, 0, (0.72, 0.72, 1), smooth=False)
+    a.stretch(first, 2, (1.12, 1.12, 1), smooth=False)
+    a.stretch(first, 5, (1, 1, 1))
+    # the flash behind: out in two frames, a little too far, and gone
+    last = spec["flash"]["frames"]
+    a.pos("Flash", 0, (0, UNDER, 0), smooth=False)
+    a.pos("Flash", end, (0, UNDER, 0), smooth=False)
+    a.visible("Flash", 0, True)
+    a.visible("Flash", last, False)
+    a.stretch("Flash", 0, (0.30, 0.30, 1), smooth=False)
+    a.stretch("Flash", 2, (1.15, 1.15, 1), smooth=False)
+    a.stretch("Flash", 4, (1, 1, 1), smooth=False)
+    a.stretch("Flash", last, (0.35, 0.35, 1), smooth=False)
+    # the blocks: out of the hit, down to the floor, and away
+    b = spec["bits"]
+    for bit in bits:
+        box, t0 = bit["name"], 1 + int(rng.integers(0, 3))
+        ang = rng.uniform(0, 2 * math.pi)
+        push = np.array([math.cos(ang), math.sin(ang) * 0.7 + 0.45]) * rng.uniform(*b["speed"])
+        keys = flight(bit["start"][1], push, rng.uniform(*b["up"]), bit["half"], rng.uniform(*b["spin"]), b["fall"] - 2 - t0)
+        ax, bx = rng.uniform(0.4, 1.0) * rng.choice((-1, 1)), rng.uniform(0.3, 1.0) * rng.choice((-1, 1))
+        a.visible(box, 0, False)
+        a.visible(box, t0, True)
+        a.visible(box, b["fall"] - 1, False)
+        a.pos(box, 0, (0, 0, 0), smooth=False)
+        a.rot(box, 0, B.QI, smooth=False)
+        for f, off, turn in keys:
+            a.pos(box, t0 + f, (float(off[0]), float(UNDER + off[1]), float(off[2])), smooth=False)
+            a.rot(box, t0 + f, q_mul(q_axis("x", turn * ax), q_axis("z", turn * bx)), smooth=False)
+        a.stretch(box, 0, (1, 1, 1), smooth=False)
+        a.stretch(box, b["fall"] - 12, (1, 1, 1), smooth=False)
+        a.stretch(box, b["fall"] - 3, (0.04, 0.04, 0.04))
+    return a
+
+
+def build_flat(pid):
+    """(model, atlas, clip, nodes) of a flat prop, the model in its rest pose: every piece under the floor."""
+    if pid in _BUILT:
+        return _BUILT[pid]
+    root, strips, bits = flat_prop(pid)
+    atlas, w, h = B.pack_atlas([root], width=512)
+    if h > 512:
+        raise SystemExit("%s: the texture is %d px tall: a model's texture is 512 at most" % (pid, h))
+    stride = {n.name: n.shape.frame_stride() for n in root.walk() if n.shape is not None and n.shape.frames > 1}
+    clip = flat_clip(pid, strips, bits, stride)
+    for n in root.children:
+        n.pivot = (n.pivot[0], n.pivot[1] - UNDER, n.pivot[2])
+    _BUILT[pid] = (B.to_json([root]), atlas, clip.to_json(), B.count_nodes([root]))
+    return _BUILT[pid]
+
+
+def reach(model, clip, frame):
+    """How low and how high a posed model's shapes reach, in blocks."""
+    ys = [v[1] for f in B.flatten(model, pose=B.sample_anim(clip, frame)) for v in f["verts"]]
+    return (min(ys) / PX, max(ys) / PX) if ys else (0.0, 0.0)
+
+
+def flats_sheet(path, frames=(1, 4, 9, 15, 24, 40)):
+    w, h = 520, 380
+    board = Image.new("RGB", (w * 3 + 16, len(FLATS) * (h * 2 + 24)), (16, 18, 24))
+    for row, pid in enumerate(FLATS):
+        model, atlas, clip, n = build_flat(pid)
+        for i, f in enumerate(frames):
+            img = moment(model, atlas, clip, f, -6, 14, size=(w, h), bloom=0.35)
+            board.paste(img.convert("RGB"), ((i % 3) * (w + 8), row * (h * 2 + 24) + (i // 3) * (h + 8)))
+        Image.fromarray(atlas, "RGBA").save(path.replace(".png", "_%s_texture.png" % FLATS[pid]["model"].lower()))
+        print("%s: %d nodes, texture %s, clip %d frames, reach at frame 12 %s" % (pid, n, atlas.shape[1::-1], clip["duration"], reach(model, clip, 12)))
+    board.save(path)
+
+
+def export_flats(props):
+    common = os.path.join(REPO, "assets", "Common", "Items", "FragmentRPG", "Props")
+    models = os.path.join(REPO, "assets", "Server", "Models")
+    for pid, spec in FLATS.items():
+        model, atlas, clip, n = build_flat(pid)
+        name = spec["model"]
+        os.makedirs(os.path.join(common, "Animations", name), exist_ok=True)
+        json.dump(model, open(os.path.join(common, name + ".blockymodel"), "w"))
+        tex = atlas.copy()
+        tex[..., 3] = np.where(tex[..., 3] >= 128, 255, 0)
+        Image.fromarray(tex, "RGBA").save(os.path.join(common, name + "_Texture.png"))
+        json.dump(clip, open(os.path.join(common, "Animations", name, "Play.blockyanim"), "w"))
+        shown = spec["ends"] // 2
+        low, high = reach(model, clip, shown)
+        fw = FLATS[pid]["flash"]["size"] * FLATS[pid]["flash"]["stretch"] / PX
+        asset = {
+            "Model": "Items/FragmentRPG/Props/%s.blockymodel" % name,
+            "Texture": "Items/FragmentRPG/Props/%s_Texture.png" % name,
+            "EyeHeight": 0.9,
+            "MinScale": 1.0,
+            "MaxScale": 1.0,
+            "HitBox": {"Min": {"X": round(-fw / 2, 2), "Y": 0.0, "Z": -0.6}, "Max": {"X": round(fw / 2, 2), "Y": round(max(high, CHEST / PX + fw / 2) + 0.1, 2), "Z": 0.6}},
+            "Light": spec["light"],
+            "AnimationSets": {"Play": {"Animations": [{"Animation": "Items/FragmentRPG/Props/Animations/%s/Play.blockyanim" % name, "Looping": False}]}},
+        }
+        with open(os.path.join(models, pid + ".json"), "w") as f:
+            json.dump(asset, f, indent=2)
+            f.write("\n")
+        props[pid] = {"what": spec["what"], "clip": "Play", "ms": int(round(spec["end"] * 1000 / 60)), "breakMs": int(round(spec["ends"] * 1000 / 60)),
+                      "wide": round(fw, 2), "deep": round((spec["front"] - spec["back"]) / PX, 2), "tall": round(high, 2), "ground": False}
+        print("%s: %d nodes, texture %s, Play %d frames" % (pid, n, atlas.shape[1::-1], clip["duration"]))
+
+
 # ---------------------------------------------------------------- the pack
 # What plays with a prop's two beats when it is dressed: a particle system of ours (tools/fx_rpg.py) at its feet and one
 # of the game's sounds. The sounds' names were read from Assets.zip of 0.7.7 (Dec 4): a frost golem's slam for the
@@ -451,8 +699,10 @@ def export():
     os.makedirs(models, exist_ok=True)
     props = {"about": "Effect props: a model of ours stood under a target, with one clip that is its whole life. Written by "
                       "design/render/prop3.py; never by hand. clip: the animation set to play; ms: its length; breakMs: when it "
-                      "breaks; wide, deep and tall: its size in blocks when it is out; erupt and break: the particle system of "
-                      "ours and the game's sound that play with each beat when the prop is dressed. A trial (Rpg_Trial_) is in no fight."}
+                      "breaks (a flat prop's: when its drawing ends); wide, deep and tall: its size in blocks when it is out; "
+                      "ground: it stands on the floor (a flat prop hangs at a chest's height); erupt and break: the particle "
+                      "system of ours and the game's sound that play with each beat when the prop is dressed. A trial "
+                      "(Rpg_Trial_) is in no fight."}
     for name, p in PROPS.items():
         asset = {
             "Model": "Items/FragmentRPG/Props/%s.blockymodel" % p["model"],
@@ -471,7 +721,8 @@ def export():
             f.write("\n")
         props[name] = {"what": p["what"], "clip": "Erupt", "ms": int(round(END * 1000 / 60)), "breakMs": int(round(BREAK * 1000 / 60)),
                        "wide": round((max(xs) - min(xs) + 32) / PX, 2), "deep": round((max(zs) - min(zs) + 32) / PX, 2), "tall": round(top / PX, 2),
-                       "erupt": BEATS["erupt"], "break": BEATS["break"]}
+                       "ground": True, "erupt": BEATS["erupt"], "break": BEATS["break"]}
+    export_flats(props)
     with open(os.path.join(REPO, "src", "main", "resources", "rpg", "props.json"), "w") as f:
         json.dump(props, f, indent=1)
         f.write("\n")
@@ -482,6 +733,8 @@ if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     if "export" in sys.argv[1:]:
         export()
+    elif "flats" in sys.argv[1:]:
+        flats_sheet(OUT + "prop_flats.png")
     elif "film" in sys.argv[1:]:
         film(OUT + "prop_ice_spikes.gif")
     else:

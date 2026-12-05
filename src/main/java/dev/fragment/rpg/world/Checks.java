@@ -145,8 +145,9 @@ final class Checks {
             case 11 -> eleven(r, store, ref, arg);
             case 14 -> fourteen(r, store, arg);
             case 16 -> sixteen(r, arg, more);
+            case 17 -> seventeen(r, arg, more);
             case STAGE -> stage(r, store, ref, arg, more);
-            default -> "The checks are 1 to 11 (12 and 13 are not built), 14 and 16.";
+            default -> "The checks are 1 to 11 (12 and 13 are not built), 14, 16 and 17.";
         };
     }
 
@@ -728,6 +729,67 @@ final class Checks {
         return null;
     }
 
+    // ---- 17. a flat effect as a prop (it glows, it lights, it has a back and a front) beside the same as particles
+
+    /**
+     * /rpg check 17 [slash] [packet]. The two wolves of check 16. At the near one ("new") a flat effect plays as a
+     * prop: its drawings on quads in a model of ours, fullbright, with a lamp, a flash behind the wolf and blocks
+     * that fly. At the far one ("old") the same drawings play as the trial flipbook, a particle. The ice impact, or
+     * with slash the claw swipe. Ten times, three seconds apart.
+     */
+    private static String seventeen(Run r, String arg, String more) {
+        String words = ((arg == null ? "" : arg) + " " + (more == null ? "" : more)).toLowerCase(java.util.Locale.ROOT);
+        boolean slash = words.contains("slash") || words.contains("claw"), atSpawn = !words.contains("packet");
+        Prop.Def def = Prop.def(slash ? "Rpg_Trial_Slash" : "Rpg_Trial_Impact");
+        String old = slash ? "Rpg_Trial_Claw" : "Rpg_Trial_FrostBurst";
+        if (def == null) return "props.json has no such prop.";
+        if (com.hypixel.hytale.server.core.asset.type.model.config.ModelAsset.getAssetMap().getAsset(def.id()) == null) {
+            return "The pack's model " + def.id() + " is not loaded (the server log says why).";
+        }
+        Arena a = r.arena;
+        Vector3d near = front(r, 5, 0), far = front(r, 11, 0);
+        if (spawn(r, "Wolf_Black", near, a.enemyYaw, "new") == null || spawn(r, "Wolf_Black", far, a.enemyYaw, "old") == null) {
+            return "Could not bring in the wolves.";
+        }
+        Vector3d mid = new Vector3d(near).add(far).mul(0.5).add(0, 0.9, 0);
+        Vector3d eye = new Vector3d(mid).add(a.rx * 8.2, 1.3, a.rz * 8.2);
+        BattleCamera cam = new BattleCamera(r.player);
+        cam.lens((float) RpgPlugin.get().look().fov());
+        cam.shot(eye, mid, 1f);
+        r.eye = eye;
+        float yaw = Prop.yaw(a);
+        List<Prop.Standing> standing = new ArrayList<>();
+        int rounds = 10;
+        for (int i = 0; i < rounds; i++) {
+            int round = i + 1;
+            r.after(1500L + 3000L * i, () -> {
+                long now = System.currentTimeMillis();
+                Prop.Standing p = Prop.stand(r.store(), def, near, yaw, atSpawn, now);
+                if (p == null) {
+                    log(17, "%d: the prop %s could NOT be stood", round, def.id());
+                    return;
+                }
+                r.spawned.add(p.ref);
+                p.beats = beat -> {
+                    if (!beat.equals("erupt")) return;
+                    particle(r, old, new Vector3d(far).add(0, 0.9, 0));
+                    log(17, "%d: the prop %s (its clip %s) at the near wolf and the particle system %s at the far one, %d ms after the stand", round, def.id(),
+                            atSpawn ? "on it when it was added" : "sent", old, System.currentTimeMillis() - now);
+                };
+                standing.add(p);
+            });
+        }
+        r.everyTick = () -> {
+            long now = System.currentTimeMillis();
+            standing.removeIf(p -> !p.run(now));
+        };
+        ask(r, "at the wolf called new the " + (slash ? "claw swipe" : "ice impact") + " plays as a model of ours (" + def.id() + ": its drawings on quads, a lamp, a flash "
+                + "behind the wolf, blocks that fly); at the wolf called old the same drawings play as particles (" + old + "). " + rounds
+                + " times, three seconds apart. Does the new one glow and light the wolf, and is the old one's crispness kept?");
+        r.until = 1500L + 3000L * (rounds - 1) + def.ms() + 700;
+        return null;
+    }
+
     private static void particle(Run r, String system, Vector3d at) {
         try {
             com.hypixel.hytale.server.core.universe.world.ParticleUtil.spawnParticleEffect(system, at, 0f, 0f, 0f, 1f, 0f, r.store());
@@ -1154,7 +1216,8 @@ final class Checks {
                 + "panel, a swapped texture, 1x or 2x, baked words, the game's own picture of a creature (11 <role> for another's; "
                 + "11 head: its head alone, cut by a mask); 16 [glow] [full] [packet]: ice spikes as a model of ours in blocks beside the "
                 + "same as a flat picture (glow: it makes its own light; full: with its beats' particles and sounds; packet: its clip "
-                + "is sent after it, not put on it)";
+                + "is sent after it, not put on it); 17 [slash]: a flat effect as a model of ours (it glows, carries a lamp, has a "
+                + "flash behind the wolf and blocks that fly) beside the same drawings as particles: the ice impact, or the claw swipe";
     }
 
     static void tell(PlayerRef p, String s) {

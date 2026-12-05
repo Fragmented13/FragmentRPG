@@ -183,7 +183,12 @@ class PropAssetsTest {
             double top = out.stream().mapToDouble(Reach::high).max().orElse(0) / 64.0;
             assertEquals(d.tall(), top, 0.25, d.id() + ": how tall it stands at frame " + standing);
             double foot = out.stream().mapToDouble(Reach::low).min().orElse(0) / 64.0;
-            assertTrue(foot <= 0.03 && foot > -0.6, d.id() + ": its lowest point when it is out is at " + foot + " blocks");
+            if (d.ground()) {
+                assertTrue(foot <= 0.03 && foot > -0.6, d.id() + ": its lowest point when it is out is at " + foot + " blocks");
+            } else {
+                // its drawings hang at a chest's height; the blocks it throws land on the floor and lie there on a corner
+                assertTrue(foot > -0.1, d.id() + " hangs above the floor: its lowest point when it is out is at " + foot + " blocks");
+            }
             // and every box of it is hidden by the clip's last key, which the clip holds
             int end = clip.get("duration").getAsInt();
             assertTrue(pose(model, clip, end).isEmpty(), d.id() + ": something still shows when its clip has ended");
@@ -225,14 +230,15 @@ class PropAssetsTest {
         JsonObject shape = node.getAsJsonObject("shape");
         String name = node.get("name").getAsString();
         if (!shape.get("type").getAsString().equals("none")) {
-            // a UV key moves every face's window: +y is up the texture, toward its top
-            int up = 0;
+            // a UV key moves every face's window: +y is up the texture, toward its top. A box's second frame lies
+            // above its own; a strip of drawings lies above and below the one its layout points at
+            int up = 0, down = 0;
             if (tracks.has(name) && tracks.getAsJsonObject(name).has("shapeUvOffset")) {
                 for (JsonElement k : tracks.getAsJsonObject(name).getAsJsonArray("shapeUvOffset")) {
                     JsonObject delta = k.getAsJsonObject().getAsJsonObject("delta");
                     assertEquals(0, delta.get("x").getAsInt(), id + ": " + name + "'s frames lie one above the other");
-                    assertTrue(delta.get("y").getAsInt() >= 0, id + ": " + name + "'s other frame lies above its own");
                     up = Math.max(up, delta.get("y").getAsInt());
+                    down = Math.max(down, -delta.get("y").getAsInt());
                 }
             }
             double[] size = size(shape);
@@ -241,8 +247,8 @@ class PropAssetsTest {
                 int x = off.get("x").getAsInt(), y = off.get("y").getAsInt();
                 boolean side = f.getKey().equals("left") || f.getKey().equals("right"), flat = f.getKey().equals("top") || f.getKey().equals("bottom");
                 double w = side ? size[2] : size[0], h = flat ? size[2] : size[1];
-                assertTrue(x >= 0 && y - up >= 0 && x + w <= tex.getWidth() && y + h <= tex.getHeight(),
-                        id + ": the " + f.getKey() + " face of " + name + " lies off the texture (at " + x + ", " + y + ", moved up by " + up + ")");
+                assertTrue(x >= 0 && y - up >= 0 && x + w <= tex.getWidth() && y + down + h <= tex.getHeight(),
+                        id + ": the " + f.getKey() + " face of " + name + " lies off the texture (at " + x + ", " + y + ", moved up by " + up + " and down by " + down + ")");
             }
         }
         if (node.has("children")) for (JsonElement c : node.getAsJsonArray("children")) faces(c.getAsJsonObject(), tex, id, tracks);
