@@ -97,6 +97,18 @@ class StageDataTest {
                     double middle = 58 / 64.0 * h.scale();
                     assertTrue(middle > 0.3 * box.tall() && middle < 0.8 * box.tall(), def.id() + ": its middle at " + middle + " of a unit " + box.tall() + " tall");
                     assertTrue(def.wide() * h.scale() < 3.3, def.id() + " would be " + def.wide() * h.scale() + " blocks across");
+                    // and for the overview's eye, wherever along the line the unit stands and whichever side it is on
+                    // (0.1.18): the drawing in front of the box as that eye sees it, never further out than a unit's length
+                    for (double f = -9; f <= 9; f += 3) {
+                        for (boolean enemy : new boolean[]{true, false}) {
+                            double[] feet = {f, 0.3}, eye = {-1.2, 13.1};
+                            Stage.HitPlace p = def.place(box, enemy, feet, eye, look.hit());
+                            double along = (p.f() - f) * p.toF() + (p.r() - 0.3) * p.toR();
+                            double reach = Stage.reach(box, enemy ? -p.toF() : p.toF(), p.toR());
+                            assertTrue(along + def.front() * p.scale() >= reach + look.hit().clear() - 1e-9, def.id() + " would hang inside a unit at " + f);
+                            assertTrue(along < 1.6, def.id() + " would stand " + along + " from a unit's feet");
+                        }
+                    }
                 }
             }
         }

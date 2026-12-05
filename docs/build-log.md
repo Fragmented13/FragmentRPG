@@ -1204,3 +1204,63 @@ a wolf and a bear; a calm hit lights nothing), what only the game can show, and 
 four questions. One picture went with it, `hit_sizes_block_figures.jpg` (`prop3.py fit`: block figures, a proof of
 the sizes and not of the look). Next: his PC on with the game closed, then the prompt in `docs/prompts.md`, "Hits as
 props".
+
+## 2026-12-05, 13:30 to 14:20 Central: 0.1.17 in his game, a fault it showed, 0.1.18 installed and seen by day and by night
+
+Angel at 13:30: "alright pc back on go ahead and continue". By Fable, in his game under computer control, with the
+Game Bar recording (four clips in `Videos\Captures`; frames cut in the VM into `FragmentDev/p3study/p36`).
+
+**0.1.17** (the jar of Dec 4: 5,548,673 bytes, sha256 779abeb41b3594b2...)
+- Validation boot: exit 124, no `FAIL`, no line of ours. Full boot on a copy of RPGTEST: exit 0, the pack loaded,
+  the plugin's start line, "Enabled plugin", "Shutdown completed!". Staged as `FragmentRPG-0.1.17-a.jar`, hash
+  compared, installed with the world closed (0.1.16 moved to `old_versions`).
+- Check 17 on a bear, a Trork Warrior and a Skeleton Archer: a scaled prop's clip is scaled with it (1.18 and 1.15,
+  1.40, 1.06).
+- A day fight (218.8 s recorded): both hits land in the real fight, on enemies, on the bear and on the hero.
+- **The fault**: at the ends of the line a hit was drawn beside its unit. The overview's eye sees the Trork Warrior
+  from 37 degrees to the side; a drawing hung 0.90 blocks toward the lane's side then shows 0.54 beside it, and the
+  claws missed it altogether.
+
+**0.1.18** (5,552,334 bytes, sha256 9f184cbcbc3f7e0e...): a hit faces the eye
+- `Stage.hit(..., feet, eye, ..., lean, ...)`, `Stage.reach`, `Stage.HitPlace`; `Prop.place` and `Prop.yaw`;
+  `EffectCue.stand` takes the eye of the shot in use. The prop is turned to the eye, stood on the line from the
+  unit's feet to it by the box's reach that way, and shifted by its ink's lean (`props.json` `lean`: claw swipe
+  0.22, ice impact 0; `prop3.py ink_lean`). Check 17 fits by its own camera and logs scale, distance and turn.
+- 170 tests (three new in `StageTest`, more held in `PropAssetsTest` and `StageDataTest`), run again before the
+  commit: none failing.
+- Both boots pass. Staged as `FragmentRPG-0.1.18-a.jar`, hash compared, installed as `Mods/FragmentRPG-0.1.18.jar`
+  with the world closed (0.1.17 moved to `old_versions`). **His game has 0.1.18.**
+- Seen: Frost Bolt and the bear's Maul land on the Trork Warrior (day, 53.8 s). By night (`/rpg check 14 0`) the
+  lamp lights the lawn and every unit near the hit; on `/rpg calm on` there is no lamp and the drawing still
+  reads (100.6 s). Check 17 on 0.1.18: "at a Bear: scale 1.23, stood 0.63 blocks from its feet, turned 20 degrees";
+  "at a Trork Warrior: scale 1.40, stood 0.47 blocks, turned 20 degrees"; both on their targets (92.4 s, with two
+  more fights).
+- Put back after each session: `/rpg calm off`, `/rpg check 14 off`, `/weather reset`, the game at its main menu,
+  the lock released.
+
+**Seen and not mended** (tech notes, "Hits as props, seen in the game", has each)
+- A miss on an enemy shows no word (`NumberCue` has a place only for the party's rows).
+- The white tint takes the claws' contrast; on an upright unit the hit sits at the waist; an ice hit shows two
+  frames before its bolt; a claw sounds like a mace.
+- `Runner.drop` is still unseen (two tries: one stop too late, one Maul missed).
+- Driving the game: a number key must be held 0.15 s (`hold_key`); a plain press is often lost.
+
+**Sent to Angel** (14:05): `hits_in_the_fight_by_day.jpg`, `hits_by_night_lamp_vs_calm.jpg`,
+`hit_on_the_far_unit_before_after.jpg`, `hit_sizes_close_up.jpg` (frames of his game: outside the repository).
+
+**His next message, 14:11**: "alight let go over the plans, and get an idea whats next and next". Answered in the
+chat with the P3 steps' state and an order: (1) finish one hit on the two we have: a light hit, a heavy hit, a
+critical and a kill told apart, with the small faults above; (2) the four hits with no drawing (fire burst, blade
+slash, arrow hit, arcane hit), each a trial first; (3) the party's moves, P3.4; (4) the enemies' moves and plates
+over the units, P3.5 and P3.2's other half; (5) sound and music, then flow, P3.6 and P3.7. After that two players
+in the one fight as a test, then milestone 2. A second lane that needs no PC: classes and picks in the rules model,
+once he answers its four questions. One thing in that message was wrong and was taken back in the same turn: the
+bar's "Pick a key" on a first turn is the bar sliding up, not a fault (the clip shows the slot raised a quarter
+second later).
+
+**Open**
+- His: the order above; the size on big units (1.4 at most); the hit at an upright unit's waist; whether a hit's
+  lamp should light its neighbours by night; the calm version (no lamp, proposed); claws on every blow of a wolf
+  and a bear; his pick between the two block spikes; the proposal's three rows and the book's name.
+- Next build, if the order stands: a "miss" for enemies; the weights of a hit (rim then colour, shake, hold,
+  layered sound) on the ice impact and the claw swipe; the claws' own sound; the bolt and its hit in step.

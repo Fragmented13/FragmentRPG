@@ -24,7 +24,7 @@ import java.util.concurrent.TimeUnit;
  * checks (the Motion tab's eight, and 11: what that interface is built from). /rpg fight, /rpg check.
  */
 public final class RpgPlugin extends JavaPlugin {
-    public static final String VERSION = "0.1.17";
+    public static final String VERSION = "0.1.18";
     /** About 30 a second, the server's own tick rate. */
     static final long TICK_MS = 33;
 

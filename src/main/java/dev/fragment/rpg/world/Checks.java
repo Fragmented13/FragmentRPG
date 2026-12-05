@@ -774,19 +774,21 @@ final class Checks {
         if (hit == null || spawn(r, target.role(), far, a.enemyYaw, "old") == null) {
             return "Could not bring in the two of " + target.role() + ".";
         }
-        // fitted as a fight fits it: to the creature's box at the scale the game gave it
-        Stage.Hit fit = def.fit(target.box().scaled(Lineup.scale(r.store(), hit)), look.hit());
-        Vector3d floor = new Vector3d(near).add(a.rx * fit.out(), 0, a.rz * fit.out());
         Vector3d mid = new Vector3d(near).add(far).mul(0.5).add(0, 0.9, 0);
         Vector3d eye = new Vector3d(mid).add(a.rx * 8.2, 1.3, a.rz * 8.2);
+        // fitted as a fight fits it: to the creature's box at the scale the game gave it, and for the eye that sees
+        // it (this check's stands three blocks along the lane from the near one: 20 degrees off)
+        Prop.Placed fit = Prop.place(def, a, near, target.box().scaled(Lineup.scale(r.store(), hit)), true, eye, look.hit());
+        Vector3d floor = fit.floor();
         BattleCamera cam = new BattleCamera(r.player);
         cam.lens((float) look.fov());
         cam.shot(eye, mid, 1f);
         r.eye = eye;
-        float yaw = Prop.yaw(a);
+        float yaw = fit.yaw();
         List<Prop.Standing> standing = new ArrayList<>();
         int rounds = 10;
-        log(17, "%s at a %s: scale %.2f, stood %.2f blocks toward the camera", def.id(), kind, fit.scale(), fit.out());
+        log(17, "%s at a %s: scale %.2f, stood %.2f blocks from its feet, turned %.0f degrees from square to the lane", def.id(), kind, fit.scale(),
+                Math.hypot(floor.x - near.x, floor.z - near.z), Math.toDegrees(Math.atan2(Math.sin(yaw - Prop.yaw(a)), Math.cos(yaw - Prop.yaw(a)))));
         for (int i = 0; i < rounds; i++) {
             int round = i + 1;
             r.after(1500L + 3000L * i, () -> {

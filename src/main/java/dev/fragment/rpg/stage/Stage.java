@@ -588,8 +588,14 @@ public final class Stage {
     /** How far a hit's picture may be scaled down and up, and what its drawing keeps clear of the unit's near side (stage.json "hit"). */
     public record HitNumbers(double least, double most, double clear) { }
 
-    /** How a hit's picture is stood for one unit: its scale, and how far toward the camera from the unit's feet. */
+    /** How a hit's picture is stood for one unit seen side on: its scale, and how far toward the camera from the unit's feet. */
     public record Hit(double scale, double out) { }
+
+    /**
+     * How a hit's picture is stood for one unit and one eye: its scale; where it stands in the lane, {f, r}; and the
+     * way its painted side faces, a unit vector {toF, toR} toward the eye.
+     */
+    public record HitPlace(double scale, double f, double r, double toF, double toR) { }
 
     /**
      * Fits a hit's picture to the unit it lands on. The picture was drawn for a unit {@code fits} tall: its middle
@@ -603,6 +609,45 @@ public final class Stage {
     public static Hit hit(Size unit, double fits, double front, HitNumbers n) {
         double scale = Math.max(n.least(), Math.min(n.most(), unit.tall() / fits));
         return new Hit(scale, Math.max(0, unit.halfWide() + n.clear() - front * scale));
+    }
+
+    /**
+     * How far a unit's box reaches from its feet in one direction along the ground: ahead is the direction's share
+     * along the way the unit faces (1: straight ahead, -1: straight behind), aside its share across. A wolf seen side
+     * on reaches half its width toward the eye; seen from 36 degrees ahead of that, its nose is nearer the eye than
+     * its flank is.
+     */
+    public static double reach(Size unit, double ahead, double aside) {
+        return (ahead >= 0 ? unit.nose() * ahead : unit.tail() * -ahead) + unit.halfWide() * Math.abs(aside);
+    }
+
+    /**
+     * Fits a hit's picture to a unit as one eye sees it (0.1.18). The overview's eye stands near the middle of the
+     * lane and sees the units at its ends from up to 36 degrees off: a drawing hung toward the lane's side is then
+     * seen beside its unit, not on it (0.1.17 in the game: a bear's Maul lay a block behind a Trork Warrior). So the
+     * picture faces the eye and stands on the line from the unit's feet to the eye, as far along it as the unit's
+     * box reaches that way, and clear more, less what the drawing already hangs in front of its place.
+     *
+     * <p>lean: where the middle of the picture's ink lies from its place, to the eye's right, at scale 1 (a claw's
+     * three marks lean to one side of their drawing); the picture is stood that much to the other side, so that the
+     * ink's middle is on the unit. feet and eye are {f, r} in the lane; enemy: the unit faces the party (-f).
+     */
+    public static HitPlace hit(Size unit, boolean enemy, double[] feet, double[] eye, double fits, double front, double lean, HitNumbers n) {
+        double df = eye[0] - feet[0], dr = eye[1] - feet[1];
+        double far = Math.hypot(df, dr);
+        if (far < 1e-9) {                               // an eye over the unit: as from the camera's side of the lane
+            df = 0;
+            dr = 1;
+        } else {
+            df /= far;
+            dr /= far;
+        }
+        double scale = Math.max(n.least(), Math.min(n.most(), unit.tall() / fits));
+        double out = Math.max(0, reach(unit, enemy ? -df : df, dr) + n.clear() - front * scale);
+        // the eye's right, when it looks at the unit: toward +f for an eye on the +r side
+        double rightF = dr, rightR = -df;
+        double side = -lean * scale;
+        return new HitPlace(scale, feet[0] + df * out + rightF * side, feet[1] + dr * out + rightR * side, df, dr);
     }
 
     private static double[] rh(double[] lane) {

@@ -1242,11 +1242,12 @@ through `look.json` or `actions.json` (`EffectCue.pick`), and a name that is a p
 eruption, as their clip was drawn). (A flat prop sized to its target and in a fight's cue list: built in 0.1.17,
 the next section; not seen in the game yet.)
 
-### Hits as props in the fight (2026-12-04, 0.1.17; built and tested here, NOT yet booted or seen in the game)
+### Hits as props in the fight (2026-12-04, 0.1.17; seen in the game on Dec 5: the next section)
 
 Angel left the order to me on Dec 4 ("What ever you think is best"), and the fight's effects came first. The PC
-was not connected that night, so everything below is what the code and its tests say; the boots, the staging and
-the look in the game are still to do, and nothing here counts as seen until they are.
+was not connected that night, so everything below is what the code and its tests said then. The game answered on
+Dec 5 (the next section): the fit by scale holds, and the place did not (0.1.18 stands a hit toward the eye, not
+toward the lane's side; the "Out" rule below is 0.1.17's).
 
 **What lands as what** (`look.json`)
 
@@ -1322,7 +1323,7 @@ wolf's height and `front` to where the model's drawings hang. The models, textur
 0.1.16 byte for byte (sha256 compared): only their names changed, and the blocks' random numbers are now seeds in
 `FLATS`, since they were drawn from the length of the old names.
 
-**Not known until it is seen in the game**
+**Not known until it is seen in the game** (written Dec 4; the next section has what the game showed)
 
 - That a scaled model's clip is scaled with it (position keys, the rest pose under the floor). Creatures the game
   spawns larger animate, so it should; a prop at 1.23 on a bear is the first try (`/rpg check 17 bear`).
@@ -1338,6 +1339,92 @@ wolf's height and `front` to where the model's drawings hang. The models, textur
 - Several props at once (two wolves biting in one round), and the lamp of a larger prop.
 - A claw still sounds like a mace (`sounds.hit.plain`): sounds by unit and move want the same table, and names read
   in Assets.zip first.
+
+### Hits as props, seen in the game; a hit faces the eye (2026-12-05, 0.1.17 and 0.1.18)
+
+Angel's "alright pc back on go ahead and continue" (Dec 5, 13:30 Central). Both builds went the whole way: the
+validation boot and the full boot on a copy of RPGTEST in the VM, staged under a new name with the hash compared,
+installed with the game closed, played by Claude with the Game Bar recording. **0.1.18 is what his game has.**
+
+**What 0.1.17 showed**
+
+- **A scaled model's clip is scaled with it.** Check 17 on a bear (fitted at 1.18 and at 1.15 in two runs: the
+  game spawns each bear at a size of its own, and those two were a little under the model's), on a Trork Warrior
+  (1.40, the cap) and on a Skeleton Archer (1.06): the drawing,
+  the flash behind it and the blocks it throws play in place and to size, and nothing shows before or after the
+  clip. So a prop can be fitted by `Model.createScaledModel` alone.
+- **In the fight** (`/rpg fight`: the Mage and a Bear against a Wolf, a Skeleton Archer and a Trork Warrior; 218.8 s
+  recorded): ice lands as the ice impact on all three enemies; the bear's Maul and a wolf's Bite land as the claw
+  swipe, on a wolf, on the bear and on the hero. In the first round the faster enemies act before the first "Your
+  turn", so a wolf's Bite on the hero is in the first seconds of every recording.
+- **The fault: at the ends of the line a hit was drawn beside its unit.** The prop stood toward the lane's side
+  (+r), square to the lane, as check 17 had stood it under a camera that looks square at its target. The fight's
+  overview does not: its eye stood at lane (-1.2, 13.1, 3.6) and saw the Trork Warrior at f 8.3 from 37 degrees to
+  the side. A drawing 0.90 blocks toward +r of the unit's middle then shows 0.54 blocks beside it (the offset
+  times the sine), and the claws, whose ink leans another 0.29 at that scale, missed the unit altogether. The same
+  sum for the others that day: archer 0.25 (30 degrees), bear 0.22 (14), wolf 0.20 (22), hero 0.19 (22). An
+  action's closer shot has another eye again.
+
+**0.1.18: the hit faces the eye** (`Stage.hit(unit, enemy, feet, eye, fits, front, lean, numbers)`, `Stage.reach`,
+`Stage.HitPlace`; `Prop.place`, `Prop.yaw`; `EffectCue.stand`)
+
+- The eye is the one of the shot in use (`b.camera.eye()`; the overview's when no shot is on). The prop is turned
+  to it and stood on the line from the unit's feet to it, so from that eye the drawing is always in front of the
+  unit and never beside it.
+- Out along that line: `max(0, reach + clear - front * scale)`. `reach` is how far the unit's box reaches toward
+  the eye (`Stage.reach(unit, ahead, aside)`): its nose, or its tail, by the side it faces, times the share of
+  the line that runs along the lane, and its half width times the share that runs across. For today's line: wolf
+  0.59, bear 0.66, Trork Warrior 0.62, archer 0.10, hero 0.
+- `lean`: where the ink's middle lies along the drawing's own width, averaged over the clip (`props.json`, written
+  by `prop3.py` from `ink_lean`: claw swipe 0.22 blocks toward the enemies' side, ice impact 0.00). The prop is
+  shifted `-lean * scale` to the eye's right, so the ink's middle is on the unit: the claws no longer hang off a
+  narrow unit's side.
+- A prop that stands on the ground (`fits` 0: the block spikes) is placed at the feet as before.
+- Check 17 fits by its own camera's eye and logs the fit: "Rpg_Prop_Ice_Impact at a Bear: scale 1.23, stood 0.63
+  blocks from its feet, turned 20 degrees from square to the lane".
+- Tests (170 now): `StageTest` has three more (a box reaches further toward an eye that sees it from ahead; a hit
+  faces the eye and stands on the line to it; the ink lies on that line in front of the box whatever the angle),
+  `PropAssetsTest` holds `lean` (claw 0.22, impact 0, a ground prop 0 and unmoved), `StageDataTest` tries the
+  overview's eye against a unit at every f from -9 to 9 on both sides.
+
+**What 0.1.18 showed** (a day fight, 53.8 s; midnight held with `/rpg check 14 0`: a fight with the lamp and a fight
+on `/rpg calm on`, 100.6 s; check 17 on a bear and a Trork Warrior and two more fights, 92.4 s)
+
+- Frost Bolt and the bear's Maul land **on** the Trork Warrior, and check 17's turned prop is on its target.
+- **By night the lamp works in a fight.** Ice lights the lawn under the wolf (green: a lawn gives green back) and
+  the stone tiles blue, and the two units behind it. The claws' lamp turns the bear and the whole enemy line red
+  for its half second. The lamp's radius is 3, then 2 (`props.json`); the lit lawn in the frames is about six
+  blocks across, so a radius is not a count of blocks. Whether a hit should light its neighbours is Angel's call.
+- **Calm**: no lamp; the drawing, the flash and the blocks play, and the drawing reads in the dark because it is
+  fullbright.
+- No error of ours in the server logs of the day's sessions, and one warning a fight, the known one ("the player's
+  character is not moved: knockback"). `/rpg quiet` was run and its answer not read: it goes to the chat and had
+  scrolled away.
+
+**Seen and not mended yet**
+
+1. **A miss on an enemy shows nothing.** The bear's Maul missed the wolf (the rules: Accuracy less the target's
+   Evasion): it ran in and ran back, and no word showed. The stage's cues are right (`NUMBER miss`, the target's
+   sidestep, the miss sound); `NumberCue` pops a word on a party member's row and has no place for an enemy's
+   (`partyIndex` is -1), so it is dropped. A place for it: the enemy's docked plate now, over the unit when the
+   plates come (P3.2's other half).
+2. The white hit tint (0.27 s) takes the claws' contrast for those frames: a white unit under yellow-white claws.
+   P3.3's rim-then-colour tint is the mend.
+3. On an upright unit the drawing's middle is at the waist (0.515 of its height): the hero's claws run from the
+   shoulder to the feet. Raising it for upright units is a number per unit (or a share for boxes taller than they
+   are long); what the prop throws would then fall further. Angel's eyes first.
+4. An ice hit still shows about two frames before the bolt's streak arrives (P3.3's first item). By night it is
+   plainer, since the lamp flares first.
+5. A claw still sounds like a mace.
+6. `Runner.drop` has not been seen: of two tries to stop a fight mid-hit, one stop came after the effect had
+   ended and in the other the Maul missed. A stop mid-dash is clean (everything gone in one frame).
+7. A nit: on a fight's first turn the bar slides up with the "Your turn, pick a key" card and no cell raised, and
+   a quarter second later (when choosing begins) raises the slot in hand. `PanelCue`'s "skillbar-up" draws
+   `b.slot`, which is -1 until the first poll. Looked like a fault in a screenshot taken in between; it is not one.
+
+Frames for Angel (his game's own art: outside the repository, never on the canvas): `hits_in_the_fight_by_day.jpg`,
+`hits_by_night_lamp_vs_calm.jpg`, `hit_on_the_far_unit_before_after.jpg`, `hit_sizes_close_up.jpg`; the clips and
+the cut frames are on his PC (`Videos\Captures`, `UserData\FragmentDev\p3study\p36`).
 
 ### The game's update of 2026-12-04, and running Angel's game by hand
 
@@ -1357,6 +1444,16 @@ wolf's height and `front` to where the model's drawings hang. The models, textur
   its OK closes it and the running game is untouched). After
   Win+Alt+R the desktop shell had the focus: a click-only grant for File Explorer let a click on the game's window give
   it back. "Quit to main menu" needs the pointer moved onto it before the click.
+- **Driving a fight** (Dec 5): a number key sent as a plain key press is often lost by the game; held for 0.15 s
+  (`hold_key`) it took every time. That, not the chat, is why "the first number key did not take". A `zoom` inside a
+  batch is a fresh capture, so one batch can press a key, zoom on the bar and click. A batch's waits may add up to
+  50 s. When the game's name resolves to nothing, its full path does
+  (`...\install\release\package\game\latest\Client\HytaleClient.exe`); the Game Bar resolves as "Game Bar".
+  Win+Alt+R starts and stops a recording (the grant needs system key combos); clips land in
+  `C:\Users\angel\Videos\Captures` (2480 by 1440), which the VM sees as `~/mnt/Captures`, and frames are cut
+  there with ffmpeg (a scene filter finds the instants; a tile filter makes a sheet). A click on WORLDS once went
+  straight into the last world: look before double-clicking a tile. A screenshot taken while the bar slides up
+  shows the generic card: wait a second after "Your turn" before reading the bar.
 
 ## Engine levers for P3 (read 2026-11-29 in the 0.7.7 jar)
 

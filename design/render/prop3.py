@@ -655,8 +655,9 @@ def flats_sheet(path, frames=(1, 4, 9, 15, 24, 40)):
 
 # ---------------------------------------------------------------- a hit fitted to what it lands on (a proof)
 def hit_fit(box, spec):
-    """Stage.hit, with stage.json's numbers: (scale, how far toward the camera) for a unit's box (nose, tail, half its
-    width, its height, in blocks)."""
+    """Stage.hit for an eye square on to the lane, with stage.json's numbers: (scale, how far toward the camera) for a
+    unit's box (nose, tail, half its width, its height, in blocks). The game's eye sees most units from an angle, and
+    the picture is turned to it (Stage.hit's other form); this sheet looks square on."""
     n = json.load(open(os.path.join(REPO, "src", "main", "resources", "rpg", "stage.json")))["hit"]
     scale = max(n["least"], min(n["most"], box[3] / FITS))
     return scale, max(0.0, box[2] + n["clear"] - spec["front"] / PX * scale)
@@ -726,7 +727,7 @@ def fit_sheet(path):
         figure, f_atlas = stand_in(box, upright)
         faces = B.flatten(model, pose=B.sample_anim(clip, frame), texture_id=0)
         for f in faces:
-            f["verts"] = np.asarray(f["verts"], np.float64) * scale + np.array((0.0, 0.0, out * PX))
+            f["verts"] = np.asarray(f["verts"], np.float64) * scale + np.array((-ink_lean(pid) * scale * PX, 0.0, out * PX))
         faces += B.flatten(ground, texture_id=1) + B.flatten(figure, texture_id=2)
         span, fov, look = 400.0, 20.0, (0, 70, 0)
         dist = span / 2 / math.tan(math.radians(fov) / 2)
@@ -744,6 +745,26 @@ def fit_sheet(path):
                   % (name, box, scale, out, CHEST / PX * scale, 100 * CHEST / PX * scale / box[3]))
     board.save(path)
     print(path)
+
+
+def ink_lean(pid):
+    """Where the middle of a flat prop's ink lies from its place, along the model's +X, in blocks: every drawing's
+    texels, counted for as many frames as the drawing shows. The claw's three marks lean 0.22 to one side of their
+    drawing; a fight stands the prop that much to the other side (Stage.hit), so the marks are on what they hit."""
+    spec = FLATS[pid]
+    takes = [i for strip in spec["strips"] for i in strip]
+    frames, (dx, _dy) = book(spec["book"], takes)
+    times = list(spec["times"]) + [spec["ends"]]
+    fw = frames[0].shape[1]
+    total = moment = 0.0
+    for i, f in enumerate(frames):
+        xs = np.nonzero(f[..., 3] > 0)[1]
+        if len(xs) == 0:
+            continue
+        weight = len(xs) * (times[i + 1] - times[i])
+        total += weight
+        moment += weight * ((xs + 0.5).mean() - fw / 2 + dx) * spec["stretch"] / PX
+    return round(moment / total, 2) + 0.0
 
 
 def export_flats(props):
@@ -781,7 +802,7 @@ def export_flats(props):
         lamp = [dict(ms=int(round(f * 1000 / 60)), color=c, radius=r) if c else dict(ms=int(round(f * 1000 / 60))) for f, c, r in spec["lamp"]]
         props[pid] = {"what": spec["what"], "clip": "Play", "ms": int(round(spec["end"] * 1000 / 60)), "breakMs": int(round(spec["ends"] * 1000 / 60)),
                       "wide": round(fw, 2), "deep": round((spec["front"] - spec["back"]) / PX, 2), "tall": round(high, 2), "ground": False,
-                      "fits": FITS, "front": round(spec["front"] / PX, 3), "lamp": lamp}
+                      "fits": FITS, "front": round(spec["front"] / PX, 3), "lean": ink_lean(pid), "lamp": lamp}
         print("%s: %d nodes, texture %s, Play %d frames" % (pid, n, atlas.shape[1::-1], clip["duration"]))
 
 
@@ -820,10 +841,11 @@ def export():
     props = {"about": "Effect props: a model of ours stood under a target, with one clip that is its whole life. Written by "
                       "design/render/prop3.py; never by hand. clip: the animation set to play; ms: its length; breakMs: when it "
                       "breaks (a flat prop's: when its drawing ends); wide, deep and tall: its size in blocks when it is out; "
-                      "ground: it stands on the floor (a flat prop hangs at a chest's height); fits and front, a flat "
-                      "prop's: the height of the unit it was drawn for (a fight scales it by its target's height over "
-                      "that) and how far in front of its place its drawing hangs, in blocks (a wider target has it stood "
-                      "that much nearer the camera); lamp: the light the server puts on the prop while its clip plays, "
+                      "ground: it stands on the floor (a flat prop hangs at a chest's height); fits, front and lean, a "
+                      "flat prop's: the height of the unit it was drawn for (a fight scales it by its target's height "
+                      "over that), how far in front of its place its drawing hangs, in blocks (a wider target has it "
+                      "stood that much nearer the camera), and where the middle of its ink lies to one side of its "
+                      "place (it is stood that much to the other side); lamp: the light the server puts on the prop while its clip plays, "
                       "in steps (ms from the clip's start, a colour of three levels 0 to f, a radius in blocks; a step "
                       "with no colour puts it out); erupt and break: the particle system of ours and the game's sound "
                       "that play with each beat when the prop is dressed. A trial (Rpg_Trial_) is in no fight; look.json "

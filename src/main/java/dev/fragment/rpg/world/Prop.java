@@ -99,23 +99,33 @@ final class Prop {
      * One prop as props.json has it: its clip, how long that is, when it breaks (a flat prop's: when its drawing
      * ends), its size in blocks when it is out, whether it stands on the floor (a flat prop hangs at a chest's
      * height above the floor it is stood on), what it is fitted to a unit by (fits: the height of the unit it was
-     * drawn for; front: how far toward the camera its drawing hangs from its place; 0 and 0 for a prop that is stood
-     * as it is), and its lamp's steps (none: no lamp).
+     * drawn for; front: how far toward the camera its drawing hangs from its place; lean: where the middle of its
+     * ink lies to one side of its place; all 0 for a prop that is stood as it is), and its lamp's steps (none: no
+     * lamp).
      */
     record Def(String id, String clip, int ms, int breakMs, double wide, double deep, double tall, boolean ground, double fits, double front,
-               Beat erupt, Beat broke, List<Lamp> lamp) {
+               double lean, Beat erupt, Beat broke, List<Lamp> lamp) {
         boolean trial() {
             return id.startsWith("Rpg_Trial_");
         }
 
         /** The same prop with another lamp: a check tries lamps without a new build, and the calm setting has none. */
         Def withLamp(List<Lamp> other) {
-            return new Def(id, clip, ms, breakMs, wide, deep, tall, ground, fits, front, erupt, broke, List.copyOf(other));
+            return new Def(id, clip, ms, breakMs, wide, deep, tall, ground, fits, front, lean, erupt, broke, List.copyOf(other));
         }
 
-        /** How this prop is stood for a unit with this box: scaled to it and clear of its near side (Stage.hit); as it is if it has no fit. */
+        /** How this prop is stood for a unit with this box seen side on: scaled to it and clear of its near side (Stage.hit); as it is if it has no fit. */
         Stage.Hit fit(Stage.Size box, Stage.HitNumbers n) {
             return fits > 0 ? Stage.hit(box, fits, front, n) : new Stage.Hit(1, 0);
+        }
+
+        /**
+         * How this prop is stood for a unit as one eye sees it (Stage.hit's other form; 0.1.18): scaled to the unit,
+         * on the line from its feet to the eye and clear of its box that way, facing the eye, the middle of its ink
+         * on the unit. feet and eye are {f, r} in the lane. A prop with no fit stands at the feet, square to the lane.
+         */
+        Stage.HitPlace place(Stage.Size box, boolean enemy, double[] feet, double[] eye, Stage.HitNumbers n) {
+            return fits > 0 ? Stage.hit(box, enemy, feet, eye, fits, front, lean, n) : new Stage.HitPlace(1, feet[0], feet[1], 0, 1);
         }
     }
 
@@ -198,7 +208,8 @@ final class Prop {
                 out.put(e.getKey(), new Def(e.getKey(), o.get("clip").getAsString(), o.get("ms").getAsInt(), o.get("breakMs").getAsInt(),
                         o.get("wide").getAsDouble(), o.get("deep").getAsDouble(), o.get("tall").getAsDouble(),
                         !o.has("ground") || o.get("ground").getAsBoolean(), o.has("fits") ? o.get("fits").getAsDouble() : 0,
-                        o.has("front") ? o.get("front").getAsDouble() : 0, beat(o, "erupt"), beat(o, "break"), List.copyOf(lamp(o))));
+                        o.has("front") ? o.get("front").getAsDouble() : 0, o.has("lean") ? o.get("lean").getAsDouble() : 0,
+                        beat(o, "erupt"), beat(o, "break"), List.copyOf(lamp(o))));
             }
         } catch (java.io.IOException e) {
             throw new IllegalStateException("cannot read rpg/props.json", e);
@@ -209,6 +220,26 @@ final class Prop {
     /** The yaw a prop is stood with in an arena: its painted side toward the camera's side of the lane. */
     static float yaw(Arena a) {
         return (float) (a.partyYaw - Math.PI / 2);
+    }
+
+    /** The yaw that turns a prop's painted side along a direction of the lane, {toF, toR} (0, 1: the camera's side, as yaw(a)). */
+    static float yaw(Arena a, double toF, double toR) {
+        double x = a.fx * toF + a.rx * toR, z = a.fz * toF + a.rz * toR;
+        return (float) Math.atan2(-x, -z);
+    }
+
+    /**
+     * Where a hit's prop stands in the world for a unit and an eye, and how it is turned: the place Stage.hit gives
+     * in the lane, at the height of the unit's feet. eye: where the camera is, in the world; null stands the prop for
+     * an eye square on to the lane.
+     */
+    record Placed(Vector3d floor, float yaw, double scale) { }
+
+    static Placed place(Def def, Arena a, Vector3d feet, Stage.Size box, boolean enemy, Vector3d eye, Stage.HitNumbers n) {
+        double[] at = a.lane(feet);
+        Stage.HitPlace p = def.place(box, enemy, at, eye == null ? new double[]{at[0], at[1] + 1} : a.lane(eye), n);
+        Vector3d w = a.at(p.f(), p.r(), 0);
+        return new Placed(new Vector3d(w.x, feet.y, w.z), yaw(a, p.toF(), p.toR()), p.scale());
     }
 
     /**

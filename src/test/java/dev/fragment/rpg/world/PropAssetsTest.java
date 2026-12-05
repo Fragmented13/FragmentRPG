@@ -319,7 +319,9 @@ class PropAssetsTest {
         int flats = 0;
         for (Prop.Def d : Prop.all().values()) {
             if (d.ground()) {
-                assertTrue(d.fits() == 0 && d.front() == 0, d.id() + " stands on the ground and is stood as it is");
+                assertTrue(d.fits() == 0 && d.front() == 0 && d.lean() == 0, d.id() + " stands on the ground and is stood as it is");
+                assertEquals(new dev.fragment.rpg.stage.Stage.HitPlace(1, 3, -0.5, 0, 1),
+                        d.place(new dev.fragment.rpg.stage.Stage.Size(1.5, 1.1, 0.84, 2.17), true, new double[]{3, -0.5}, new double[]{-1, 13}, new dev.fragment.rpg.stage.Stage.HitNumbers(0.5, 1.4, 0.05)));
                 assertEquals(new dev.fragment.rpg.stage.Stage.Hit(1, 0), d.fit(new dev.fragment.rpg.stage.Stage.Size(1.5, 1.1, 0.84, 2.17), new dev.fragment.rpg.stage.Stage.HitNumbers(0.5, 1.4, 0.05)));
                 continue;
             }
@@ -335,10 +337,14 @@ class PropAssetsTest {
                 assertEquals(d.front(), node.getAsJsonObject("position").get("z").getAsDouble() / 64.0, 0.002, d.id() + ": front is where " + node.get("name") + " hangs");
             }
             assertTrue(drawings >= 1, d.id() + " has no drawing");
+            assertTrue(Math.abs(d.lean()) <= 0.4, d.id() + ": the middle of its ink is " + d.lean() + " from its place");
             assertEquals(1.0, d.fit(new dev.fragment.rpg.stage.Stage.Size(1.5, 1.69, 0.49, wolf), new dev.fragment.rpg.stage.Stage.HitNumbers(0.5, 1.4, 0.05)).scale(), 1e-9,
                     d.id() + " at the wolf it was drawn for is as it was built");
         }
         assertTrue(flats >= 2, "the ice impact and the claw swipe");
+        // measured by prop3.py from the drawings (0.1.18): the claw's three marks lean to one side, the ice burst does not
+        assertEquals(0.22, Prop.def("Rpg_Prop_Claw_Swipe").lean(), 0.03);
+        assertEquals(0.0, Prop.def("Rpg_Prop_Ice_Impact").lean(), 0.03);
     }
 
     @Test

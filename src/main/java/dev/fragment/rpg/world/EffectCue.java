@@ -18,6 +18,7 @@ import com.hypixel.hytale.server.core.modules.physics.util.PhysicsMath;
 import com.hypixel.hytale.server.core.modules.time.TimeResource;
 import com.hypixel.hytale.server.core.universe.world.ParticleUtil;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.stage.Cue;
 import dev.fragment.rpg.stage.Stage;
 import org.joml.Vector3d;
@@ -80,21 +81,25 @@ final class EffectCue {
     }
 
     /**
-     * A hit that is a prop (P3 rule 9: a hit glows and lights): the model stood at the unit's feet, fitted to its box
-     * (Stage.hit: scaled to its height, its drawing on the camera's side of it), its painted side toward the camera,
-     * its clip on it from its first frame. The fight runs it, and a fight that is stopped takes it away. With motion
-     * reduced it has no lamp: the calm version of a hit lights nothing (proposed, Dec 4).
+     * A hit that is a prop (P3 rule 9: a hit glows and lights): the model stood for the unit and for the eye that
+     * sees it (Stage.hit: scaled to the unit's height, on the line from its feet to the eye and clear of its box that
+     * way, its painted side turned to the eye, the middle of its ink on the unit), its clip on it from its first
+     * frame. The eye is the shot in use, else the overview's: the overview sees the units at the ends of the line
+     * from up to 36 degrees off, and a hit hung toward the lane's side lay a block beside a Trork Warrior (0.1.17 in
+     * the game). The fight runs the prop, and a fight that is stopped takes it away. With motion reduced it has no
+     * lamp: the calm version of a hit lights nothing (proposed, Dec 4).
      */
     static void stand(Battle b, Prop.Def def, BattleUnit u, long now) {
         Stage.Size box = u.place != null ? u.place.size() : u.look != null ? u.look.box() : Look.PERSON;
-        Stage.Hit fit = def.fit(box, b.look.hit());
-        Vector3d floor = new Vector3d(u.pos);
-        float yaw = 0f;
-        if (b.arena != null) {
-            floor.add(b.arena.rx * fit.out(), 0, b.arena.rz * fit.out());
-            yaw = Prop.yaw(b.arena);
+        Prop.Def lit = b.options.reduced ? def.withLamp(List.of()) : def;
+        Prop.Standing s;
+        if (b.arena == null) {
+            s = Prop.stand(b.store(), lit, new Vector3d(u.pos), 0f, def.fit(box, b.look.hit()).scale(), true, now);
+        } else {
+            Vector3d eye = b.camera.eye() != null ? b.camera.eye() : b.overEye;
+            Prop.Placed p = Prop.place(def, b.arena, u.pos, box, u.unit.side == Unit.ENEMIES, eye, b.look.hit());
+            s = Prop.stand(b.store(), lit, p.floor(), p.yaw(), p.scale(), true, now);
         }
-        Prop.Standing s = Prop.stand(b.store(), b.options.reduced ? def.withLamp(List.of()) : def, floor, yaw, fit.scale(), true, now);
         if (s != null) b.runners.add(s);
     }
 

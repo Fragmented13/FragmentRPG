@@ -1,5 +1,5 @@
 {
- "about": "Effect props: a model of ours stood under a target, with one clip that is its whole life. Written by design/render/prop3.py; never by hand. clip: the animation set to play; ms: its length; breakMs: when it breaks (a flat prop's: when its drawing ends); wide, deep and tall: its size in blocks when it is out; ground: it stands on the floor (a flat prop hangs at a chest's height); fits and front, a flat prop's: the height of the unit it was drawn for (a fight scales it by its target's height over that) and how far in front of its place its drawing hangs, in blocks (a wider target has it stood that much nearer the camera); lamp: the light the server puts on the prop while its clip plays, in steps (ms from the clip's start, a colour of three levels 0 to f, a radius in blocks; a step with no colour puts it out); erupt and break: the particle system of ours and the game's sound that play with each beat when the prop is dressed. A trial (Rpg_Trial_) is in no fight; look.json names the others where a hit lands.",
+ "about": "Effect props: a model of ours stood under a target, with one clip that is its whole life. Written by design/render/prop3.py; never by hand. clip: the animation set to play; ms: its length; breakMs: when it breaks (a flat prop's: when its drawing ends); wide, deep and tall: its size in blocks when it is out; ground: it stands on the floor (a flat prop hangs at a chest's height); fits, front and lean, a flat prop's: the height of the unit it was drawn for (a fight scales it by its target's height over that), how far in front of its place its drawing hangs, in blocks (a wider target has it stood that much nearer the camera), and where the middle of its ink lies to one side of its place (it is stood that much to the other side); lamp: the light the server puts on the prop while its clip plays, in steps (ms from the clip's start, a colour of three levels 0 to f, a radius in blocks; a step with no colour puts it out); erupt and break: the particle system of ours and the game's sound that play with each beat when the prop is dressed. A trial (Rpg_Trial_) is in no fight; look.json names the others where a hit lands.",
  "Rpg_Trial_Spikes": {
   "what": "Ice spikes in blocks, lit as the world is lit.",
   "clip": "Erupt",
@@ -47,6 +47,7 @@
   "ground": false,
   "fits": 1.76,
   "front": 0.469,
+  "lean": 0.0,
   "lamp": [
    {
     "ms": 0,
@@ -84,6 +85,7 @@
   "ground": false,
   "fits": 1.76,
   "front": 0.469,
+  "lean": 0.22,
   "lamp": [
    {
     "ms": 0,

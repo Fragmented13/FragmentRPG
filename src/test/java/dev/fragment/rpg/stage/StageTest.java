@@ -391,4 +391,82 @@ class StageTest {
             }
         }
     }
+
+    // ---- a hit's picture for the eye that sees it (0.1.18) ----------------------------------------------------------
+    // In the game the overview's eye stood 1.2 behind the lane's middle and 13.1 to its side, and saw a Trork Warrior
+    // 8.34 ahead from 37 degrees off: a claw hung toward the lane's side lay a block behind the Trork.
+
+    @Test
+    void aBoxReachesFurtherTowardAnEyeThatSeesItFromAhead() {
+        Size wolf = new Size(1.50, 1.69, 0.49, 1.76);
+        assertEquals(0.49, Stage.reach(wolf, 0, 1), 1e-12, "side on: half its width");
+        assertEquals(0.49, Stage.reach(wolf, 0, -1), 1e-12);
+        assertEquals(1.50, Stage.reach(wolf, 1, 0), 1e-12, "from straight ahead: its nose");
+        assertEquals(1.69, Stage.reach(wolf, -1, 0), 1e-12, "from straight behind: its tail");
+        assertEquals(1.50 * 0.6 + 0.49 * 0.8, Stage.reach(wolf, 0.6, 0.8), 1e-12);
+        assertEquals(1.69 * 0.6 + 0.49 * 0.8, Stage.reach(wolf, -0.6, 0.8), 1e-12);
+    }
+
+    @Test
+    void aHitFacesTheEyeAndStandsOnTheLineToIt() {
+        Size wolf = new Size(1.50, 1.69, 0.49, 1.76);
+        // an eye square on to the unit: the side-on fit, and the picture a lean to the left of the feet
+        Stage.HitPlace square = Stage.hit(wolf, true, new double[]{4, -0.9}, new double[]{4, 13.1}, FITS, FRONT, 0.22, H);
+        Stage.Hit side = Stage.hit(wolf, FITS, FRONT, H);
+        assertEquals(side.scale(), square.scale(), 1e-12);
+        assertEquals(4 - 0.22, square.f(), 1e-12);
+        assertEquals(-0.9 + side.out(), square.r(), 1e-12);
+        assertEquals(0, square.toF(), 1e-12);
+        assertEquals(1, square.toR(), 1e-12);
+
+        // the Trork Warrior of that fight, at the game's scale 1: seen from (-9.54, 12.6) away
+        Size trork = new Size(0.84, 0.21, 0.85, 2.31);
+        double far = Math.hypot(-9.54, 12.6), df = -9.54 / far, dr = 12.6 / far;
+        Stage.HitPlace p = Stage.hit(trork, true, new double[]{8.34, 0.5}, new double[]{-1.2, 13.1}, FITS, FRONT, 0.22, H);
+        assertEquals(df, p.toF(), 1e-12);
+        assertEquals(dr, p.toR(), 1e-12);
+        assertEquals(-0.6036, p.toF(), 1e-4);
+        double scale = 2.31 / 1.76;
+        assertEquals(scale, p.scale(), 1e-12);
+        // it faces the party, so the eye sees it from ahead: its nose (0.84) counts, not its tail
+        double reach = 0.84 * -df + 0.85 * dr;
+        assertEquals(1.1848, reach, 1e-4);
+        double out = reach + 0.05 - FRONT * scale;
+        assertEquals(8.34 + df * out - dr * 0.22 * scale, p.f(), 1e-12);
+        assertEquals(0.5 + dr * out + df * 0.22 * scale, p.r(), 1e-12);
+        // the same unit on the party's side faces the other way: from that eye it is seen from behind, and its tail counts
+        Stage.HitPlace ally = Stage.hit(trork, false, new double[]{8.34, 0.5}, new double[]{-1.2, 13.1}, FITS, FRONT, 0, H);
+        double outAlly = Math.max(0, 0.21 * -df + 0.85 * dr + 0.05 - FRONT * scale);
+        assertEquals(8.34 + df * outAlly, ally.f(), 1e-12);
+        // an eye straight over the feet: as from the camera's side
+        Stage.HitPlace over = Stage.hit(wolf, true, new double[]{2, 0}, new double[]{2, 0}, FITS, FRONT, 0, H);
+        assertEquals(0, over.toF(), 1e-12);
+        assertEquals(1, over.toR(), 1e-12);
+    }
+
+    @Test
+    void aHitsInkLiesOnTheLineToTheEyeInFrontOfTheBoxWhateverTheAngle() {
+        for (Size u : POOL) {
+            for (boolean enemy : new boolean[]{true, false}) {
+                for (double lean : new double[]{0, 0.22, -0.15}) {
+                    for (double ahead = -9; ahead <= 9; ahead += 1.5) {
+                        double[] feet = {ahead, 0.4}, eye = {-1.2, 13.1};
+                        Stage.HitPlace p = Stage.hit(u, enemy, feet, eye, FITS, FRONT, lean, H);
+                        assertEquals(1, Math.hypot(p.toF(), p.toR()), 1e-12);
+                        double far = Math.hypot(eye[0] - feet[0], eye[1] - feet[1]);
+                        assertEquals((eye[0] - feet[0]) / far, p.toF(), 1e-12, "it faces the eye");
+                        assertEquals((eye[1] - feet[1]) / far, p.toR(), 1e-12);
+                        // the eye's right, and the picture's place from the feet along the line to the eye and across it
+                        double rightF = p.toR(), rightR = -p.toF();
+                        double along = (p.f() - feet[0]) * p.toF() + (p.r() - feet[1]) * p.toR();
+                        double across = (p.f() - feet[0]) * rightF + (p.r() - feet[1]) * rightR;
+                        assertEquals(0, across + lean * p.scale(), 1e-9, "the middle of the ink is on the line from the feet to the eye");
+                        double reach = Stage.reach(u, enemy ? -p.toF() : p.toF(), p.toR());
+                        assertTrue(along + FRONT * p.scale() >= reach + H.clear() - 1e-9, "the drawing would hang inside the unit's box");
+                        assertTrue(along >= -1e-9, "it stands toward the eye, never behind the unit");
+                    }
+                }
+            }
+        }
+    }
 }
