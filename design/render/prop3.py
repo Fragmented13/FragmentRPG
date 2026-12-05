@@ -701,40 +701,47 @@ def stand_in(box, upright):
 
 
 def fit_sheet(path):
-    """Each hit on a wolf, a bear, the hero and a Trork Warrior, fitted as a fight fits it: from the fight's side, and
-    the ice impact once more from three quarters, where the drawing in front and the flash behind can be told apart."""
+    """Each hit on a wolf, a bear, the hero and a Trork Warrior, fitted as a fight fits it: a row a unit from the
+    fight's side (the ice impact, the claw swipe), and a last row from three quarters, where the drawing in front and
+    the flash behind can be told apart. Two columns, so that it reads on a phone."""
+    from PIL import ImageDraw, ImageFont
     clips = json.load(open(os.path.join(REPO, "src", "main", "resources", "rpg", "clips.json")))
     who = [("Wolf", clips["units"]["Wolf"]["box"], False), ("Bear", clips["units"]["Bear"]["box"], False),
            ("the hero", clips["player"]["box"], True), ("Trork Warrior", clips["units"]["Trork Warrior"]["box"], True)]
-    rows = [("Rpg_Prop_Ice_Impact", 8, (-6, 14)), ("Rpg_Prop_Claw_Swipe", 12, (-6, 14)), ("Rpg_Prop_Ice_Impact", 3, (52, 24))]
-    w, h = 430, 330
-    board = Image.new("RGB", (w * len(who) + 8 * (len(who) - 1), h * len(rows) + 8 * (len(rows) - 1)), (16, 18, 24))
-    ground, g_atlas = lawn()
-    from PIL import ImageDraw, ImageFont
+    side, around = (-6, 14), (52, 24)
+    cells = []
+    for unit in who:
+        cells += [("Rpg_Prop_Ice_Impact", 8, side, unit, None), ("Rpg_Prop_Claw_Swipe", 12, side, unit, None)]
+    cells += [("Rpg_Prop_Ice_Impact", 3, around, who[0], "from three quarters: the drawing in front"),
+              ("Rpg_Prop_Ice_Impact", 3, around, who[1], "and the flash behind, on a Bear")]
+    w, h, cols = 430, 330, 2
+    rows = (len(cells) + cols - 1) // cols
+    board = Image.new("RGB", (w * cols + 8 * (cols - 1), h * rows + 8 * (rows - 1)), (16, 18, 24))
     pen, font = ImageDraw.Draw(board), ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-SemiBold.otf", 17)
     names = {"Rpg_Prop_Ice_Impact": "ice impact", "Rpg_Prop_Claw_Swipe": "claw swipe"}
-    for r, (pid, frame, (az, el)) in enumerate(rows):
+    ground, g_atlas = lawn()
+    for i, (pid, frame, (az, el), (name, box, upright), words) in enumerate(cells):
         model, atlas, clip, _n = build_flat(pid)
-        for c, (name, box, upright) in enumerate(who):
-            scale, out = hit_fit(box, FLATS[pid])
-            figure, f_atlas = stand_in(box, upright)
-            faces = B.flatten(model, pose=B.sample_anim(clip, frame), texture_id=0)
-            for f in faces:
-                f["verts"] = np.asarray(f["verts"], np.float64) * scale + np.array((0.0, 0.0, out * PX))
-            faces += B.flatten(ground, texture_id=1) + B.flatten(figure, texture_id=2)
-            span, fov, look = 400.0, 20.0, (0, 70, 0)
-            dist = span / 2 / math.tan(math.radians(fov) / 2)
-            a, e = math.radians(az), math.radians(el)
-            eye = (look[0] + dist * math.sin(a) * math.cos(e), look[1] + dist * math.sin(e), look[2] + dist * math.cos(a) * math.cos(e))
-            img = B.render(faces, [atlas, g_atlas, f_atlas], eye, look, size=(w, h), fov=fov, ssaa=2, flat_light=0.97, bloom=0.35,
-                           bg_top=(120, 176, 232), bg_bottom=(168, 206, 236))
-            board.paste(img.convert("RGB"), (c * (w + 8), r * (h + 8)))
-            label = "%s, on %s: %s" % (names[pid], name if name.startswith("the") else ("a " + name),
-                                       "as built" if abs(scale - 1) < 0.005 else "%.2f times its size" % scale)
-            pen.text((c * (w + 8) + 9, r * (h + 8) + 7), label, font=font, fill=(18, 22, 34))
-            if r == 0:
-                print("%-14s box %s: scale %.2f, %.2f blocks toward the camera, its middle %.2f up (%.0f%% of its height)"
-                      % (name, box, scale, out, CHEST / PX * scale, 100 * CHEST / PX * scale / box[3]))
+        scale, out = hit_fit(box, FLATS[pid])
+        figure, f_atlas = stand_in(box, upright)
+        faces = B.flatten(model, pose=B.sample_anim(clip, frame), texture_id=0)
+        for f in faces:
+            f["verts"] = np.asarray(f["verts"], np.float64) * scale + np.array((0.0, 0.0, out * PX))
+        faces += B.flatten(ground, texture_id=1) + B.flatten(figure, texture_id=2)
+        span, fov, look = 400.0, 20.0, (0, 70, 0)
+        dist = span / 2 / math.tan(math.radians(fov) / 2)
+        a, e = math.radians(az), math.radians(el)
+        eye = (look[0] + dist * math.sin(a) * math.cos(e), look[1] + dist * math.sin(e), look[2] + dist * math.cos(a) * math.cos(e))
+        img = B.render(faces, [atlas, g_atlas, f_atlas], eye, look, size=(w, h), fov=fov, ssaa=2, flat_light=0.97, bloom=0.35,
+                       bg_top=(120, 176, 232), bg_bottom=(168, 206, 236))
+        x, y = (i % cols) * (w + 8), (i // cols) * (h + 8)
+        board.paste(img.convert("RGB"), (x, y))
+        label = words or "%s, on %s: %s" % (names[pid], name if name.startswith("the") else ("a " + name),
+                                            "as built" if abs(scale - 1) < 0.005 else "%.2f times its size" % scale)
+        pen.text((x + 9, y + 7), label, font=font, fill=(18, 22, 34))
+        if i % cols == 0 and words is None:
+            print("%-14s box %s: scale %.2f, %.2f blocks toward the camera, its middle %.2f up (%.0f%% of its height)"
+                  % (name, box, scale, out, CHEST / PX * scale, 100 * CHEST / PX * scale / box[3]))
     board.save(path)
     print(path)
 

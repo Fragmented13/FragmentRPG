@@ -1326,8 +1326,11 @@ wolf's height and `front` to where the model's drawings hang. The models, textur
 
 - That a scaled model's clip is scaled with it (position keys, the rest pose under the floor). Creatures the game
   spawns larger animate, so it should; a prop at 1.23 on a bear is the first try (`/rpg check 17 bear`).
-- The claw's marks on a narrow unit. The drawing is 1.6 blocks wide and its marks run on from its middle; on a wolf
-  they lie on the body, on the hero or an archer some will lie beside it.
+- The claw's marks on a narrow unit. The drawing is 1.6 blocks wide and its three marks lean toward the enemies'
+  side of its middle (measured Dec 4: the ink's centre over the clip is 0.22 blocks that way; the ice impact's is
+  0.00): on a wolf they lie on the body, on the hero or an archer one lies on it and two beside it (the block
+  figures of `prop3.py fit` show it). If it reads wrong in the game, the fix is a shift along the lane for a unit
+  shorter than the drawing, in `Stage.hit`, with the ink's centre written into `props.json` by `prop3.py`.
 - The middle at 51% of an upright unit's height is its waist, where today's particles play at the player's chest
   (1.1 of 1.89). Hung higher, what the prop throws would land in the air.
 - A hit is drawn the frame the server says so, and a bolt is shown 60 to 130 ms late (P3.3's first item): a bright
