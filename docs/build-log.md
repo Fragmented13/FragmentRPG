@@ -1197,3 +1197,10 @@ simulator; no new number is written down.
 model (`rules_v0.py`: the pool, ranks, tags, the offer rule, both meters, the simulated player's picks), its
 runs, then the Java port. That pool against the simulator is the work a Claude Code workflow would suit, one class
 first (the view given to him the same evening).
+
+**Told to him at 22:55** (he was away; the PC did not answer in six tries between 22:20 and 22:55): that 0.1.17 is
+built and has not met his game, what lands as what, the two calls that are his to overrule (claws on every blow of
+a wolf and a bear; a calm hit lights nothing), what only the game can show, and that the proposal is in the doc with
+four questions. One picture went with it, `hit_sizes_block_figures.jpg` (`prop3.py fit`: block figures, a proof of
+the sizes and not of the look). Next: his PC on with the game closed, then the prompt in `docs/prompts.md`, "Hits as
+props".
