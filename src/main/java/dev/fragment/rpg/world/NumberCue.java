@@ -1,6 +1,7 @@
 package dev.fragment.rpg.world;
 
 import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.server.core.entity.nameplate.Nameplate;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageSystems;
@@ -39,6 +40,9 @@ final class NumberCue {
         if (u.player || !u.live() || !hurt) {
             int row = b.partyIndex(u);
             if (row >= 0 && b.hud != null) pop(b, row, shown, hurt ? BattleHud.RED : c.what.equals("heal") ? "#9fe39a" : BattleHud.INK, now);
+            // an enemy has no row, and the game shows a number only for damage: its word stands over it (0.1.19; until
+            // then a miss on an enemy showed nothing: a bear ran in, ran back, and no word said why)
+            else if (row < 0 && u.live()) over(b, u, Character.toUpperCase(shown.charAt(0)) + shown.substring(1), now);
             if (!u.player && u.live() && c.what.equals("heal")) EffectCue.particle(b, b.look.effect("heal", null), EffectCue.chest(u), 0.8f);
             return;
         }
@@ -57,6 +61,37 @@ final class NumberCue {
     /** The damage's source: the player, so that he sees the number; no source if he is gone. */
     static Damage.Source source(Ref<EntityStore> player) {
         return player != null && player.isValid() ? new Damage.EntitySource(player) : Damage.NULL_SOURCE;
+    }
+
+    /**
+     * A word over a unit for a moment: its nameplate says it ("Miss", "Steady", "+12"), then says its name again. A
+     * nameplate whose text changes was tried every tick on seven units (check 8). The unit keeps the word itself
+     * (BattleUnit.plate), so whatever else sets the plate meanwhile sets the word; a later word takes the plate over,
+     * and the earlier one's end leaves it alone.
+     */
+    static void over(Battle b, BattleUnit u, String word, long now) {
+        if (u.down || !u.plateShown) return;
+        long until = now + POP_MS;
+        u.word = word;
+        u.wordUntil = until;
+        plate(b, u);
+        b.runners.add(t -> {
+            if (t < until) return true;
+            if (u.wordUntil == until) {
+                u.word = null;
+                plate(b, u);
+            }
+            return false;
+        });
+    }
+
+    private static void plate(Battle b, BattleUnit u) {
+        if (!u.live()) return;
+        try {
+            b.store().ensureAndGetComponent(u.ref, Nameplate.getComponentType()).setText(u.plate());
+        } catch (RuntimeException e) {
+            Quiet.once("a word over a unit", e);
+        }
     }
 
     /** A number on a party member's row, gone again a moment later. */

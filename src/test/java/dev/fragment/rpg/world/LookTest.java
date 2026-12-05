@@ -102,6 +102,7 @@ class LookTest {
         assertNotNull(def, whose + " lands as " + id + ", which props.json does not have");
         assertTrue(!def.trial(), whose + " lands as a trial: " + id);
         assertTrue(!def.ground() && def.fits() > 0 && def.front() > 0, id + " is no hit: it stands on the ground or has no fit");
+        assertTrue(def.of() == null, whose + " lands as " + id + ", a higher copy: look.json names the prop, and a fight takes the copy that fits the unit");
     }
 
     private java.util.List<UnitDef> defs(String name) {

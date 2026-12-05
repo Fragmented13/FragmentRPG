@@ -122,7 +122,8 @@ final class Look {
     /** How a hit's picture is fitted to the unit it lands on (stage.json "hit"). */
     Stage.HitNumbers hit() {
         JsonObject h = stage.getAsJsonObject("hit");
-        return new Stage.HitNumbers(h.get("least").getAsDouble(), h.get("most").getAsDouble(), h.get("clear").getAsDouble());
+        return new Stage.HitNumbers(h.get("least").getAsDouble(), h.get("most").getAsDouble(), h.get("special").getAsDouble(),
+                h.get("clear").getAsDouble(), h.get("chest").getAsDouble(), h.get("flank").getAsDouble());
     }
 
     /** The hour of the day a fight is lit by, held still for its player; 0 or less: the world's own. */

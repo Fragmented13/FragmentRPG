@@ -1,0 +1,12 @@
+{
+ "Spawners": [
+  {
+   "SpawnerId": "Rpg_Trial_Bite",
+   "FixedRotation": true
+  }
+ ],
+ "LifeSpan": 1.067,
+ "CullDistance": 96,
+ "BoundingRadius": 4.0,
+ "IsImportant": false
+}

@@ -116,6 +116,125 @@ def render(checkout, name, spec, scratch):
     return frames, px["fps"], px["frames"], px["pivot"]
 
 
+# ------------------------------------------------------------------------------------- 2b. flipbooks drawn here
+# pixelfx has no bite, and Angel asked for one (Dec 5: "either claws or a bite would be better"), so this one is drawn
+# by this file, pixel by pixel, in the claw swipe's manner: hard pixels, white hot at the hit, cooling to red, the
+# last frames thinned to dots. It needs no checkout: every run writes it again.
+
+HOT = ["#6a1206", "#b82c0a", "#ee6410", "#ffa826", "#ffde72", "#fff4d4", "#ffffff"]        # the claw's ramp, and white
+
+
+def _hash(x, y, salt):
+    """A number in 0..1 for a pixel: the same every run."""
+    n = (x * 374761393 + y * 668265263 + salt * 2147483647) & 0xffffffff
+    n = ((n ^ (n >> 13)) * 1274126177) & 0xffffffff
+    return ((n ^ (n >> 16)) & 0xffff) / 65535.0
+
+
+def bite_frames():
+    """Sixteen drawings of a bite, 60 px square at 40 px a block: two jaws of fangs come together, snap with a flash
+    along the line where they meet, hold, let go, and leave an oval of tooth marks that cools and thins."""
+    w = h = 60
+    cx, cy = 30, 30
+    upper = [(-16, 15, 3.6), (-6, 10, 3.0), (6, 10, 3.0), (16, 15, 3.6)]              # x from the middle, length, half its base
+    lower = [(-11, 13, 3.3), (0, 9, 2.8), (11, 13, 3.3)]
+    bow = 0.016                                                                    # the gums' curve: the sides nearer the bite line
+    shut_up, shut_low = cy - 17, cy + 13                                           # where each gum's middle is when the jaws are shut
+    #        how far open, the jaws' heat, how much of them is left, the marks' heat, how much of them is left
+    life = [(7, 5, 1.0, None, 0), (3, 6, 1.0, None, 0), (0, 6, 1.0, None, 0), (0, 5, 1.0, None, 0),
+            (0, 4, 1.0, None, 0), (2, 3, 1.0, 6, 1.0), (4, 2, 0.8, 5, 1.0), (5, 1, 0.45, 4, 1.0),
+            (0, None, 0, 4, 1.0), (0, None, 0, 3, 1.0), (0, None, 0, 3, 1.0), (0, None, 0, 2, 1.0),
+            (0, None, 0, 2, 0.85), (0, None, 0, 1, 0.65), (0, None, 0, 1, 0.42), (0, None, 0, 0, 0.24)]
+    sparks = []
+    for i in range(10):                                                            # thrown from the two ends of the bite line at the snap
+        side = -1 if i % 2 == 0 else 1
+        sparks.append((side, 1.6 + 2.2 * _hash(i, 3, 7), -1.8 + 3.0 * _hash(i, 5, 11), int(2 * _hash(i, 9, 13))))
+    frames = []
+    for f, (gap, heat, left, mark, mark_left) in enumerate(life):
+        px = {}
+
+        def put(x, y, level, salt=0, keep=1.0):
+            x, y = int(round(x)), int(round(y))
+            if 0 <= x < w and 0 <= y < h and (keep >= 1 or _hash(x, y, salt + f) < keep):
+                px[(x, y)] = max(px.get((x, y), -1), max(0, min(6, level)))
+
+        if mark is not None:                                                       # the marks: an oval of holes, a row from each jaw
+            for sign, teeth, row in ((1, upper, cy - 7), (-1, lower, cy + 6)):
+                for x0, length, half in teeth:
+                    top = row + sign * bow * x0 * x0 * 0.9
+                    deep = 8 if length > 12 else 5                                 # a canine's hole is longer, and wider at its mouth
+                    for d in range(deep):
+                        wide = (2 if length > 12 and d < 3 else 1) if d < deep - 2 else 0     # a wedge, its point toward the bite line
+                        for dx in range(-wide, wide + 1):
+                            put(cx + x0 + dx, top + sign * d, mark - (1 if abs(dx) == wide and wide else 0), 31, mark_left)
+                    if sign < 0 and 9 <= f <= 13:                                  # and what runs from the lower ones
+                        for d in range(1, f - 7):
+                            put(cx + x0, top + d, max(0, mark - 1), 41, mark_left * 0.9)
+        if heat is not None:
+            for sign, teeth, shut in ((1, upper, shut_up), (-1, lower, shut_low)):
+                gum = shut - sign * gap
+                for x in range(-21, 22):                                           # the gum: a bowed band three pixels thick
+                    y = gum + sign * bow * x * x
+                    for t in range(3):
+                        put(cx + x, y - sign * t, heat - 2 - (1 if t == 2 or abs(x) > 18 else 0), 17, left * (1.0 if abs(x) < 20 else 0.6))
+                for x0, length, half in teeth:                                     # the fangs: hot along the middle and at the tip
+                    base = gum + sign * bow * x0 * x0
+                    for d in range(length + 1):
+                        wide = half * (1 - d / (length + 0.6)) ** 0.8
+                        for dx in range(-4, 5):
+                            if abs(dx) <= wide:
+                                edge = abs(dx) > wide - 1.0 and wide > 1.2
+                                put(cx + x0 + dx, base + sign * d, heat - (1 if edge else 0) + (1 if d > length - 3 else 0), 23, left)
+                    if f == 1:                                                     # the streak a closing fang leaves behind it
+                        for d in range(2, 8 if length > 12 else 5):
+                            put(cx + x0, base - sign * (d + 2), 4 - d // 3, 29, 0.75)
+        if f in (2, 3):                                                            # the snap: a white line where the jaws meet
+            reach = 23 if f == 2 else 15
+            for x in range(-reach, reach + 1):
+                thick = (1.9 if f == 2 else 1.0) * (1 - (abs(x) / (reach + 1.0)) ** 1.6)
+                for dy in range(-2, 3):
+                    if abs(dy) <= thick:
+                        put(cx + x, cy + dy, 6 if abs(dy) < max(1, thick - 0.6) else 5, 43)
+        if 2 <= f <= 6:
+            t = f - 2
+            for side, vx, vy, size in sparks:
+                x, y = cx + side * (22 + vx * t), cy + vy * t + 0.35 * t * t
+                level = 6 - t - (0 if size else 1)
+                put(x, y, level, 47)
+                if size and t < 3:
+                    put(x - side, y, level - 1, 47)
+        img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        for (x, y), level in px.items():
+            c = HOT[level]
+            img.putpixel((x, y), (int(c[1:3], 16), int(c[3:5], 16), int(c[5:7], 16), 255))
+        frames.append(img)
+    return frames
+
+
+# name -> who draws it, the 30ths of a second each drawing comes at (and when the last one ends), and how it plays
+OWN = {
+    "Trial_Bite": dict(draw=bite_frames, take=[0, 1, 2, 4, 5, 7, 8, 10, 11, 13, 15, 17, 19, 21, 23, 25], total=27, centre="box", camera=-0.7, ppb=40,
+                       what="A bite: two jaws of fangs snap shut, white hot, let go, and leave an oval of tooth marks that cools to red."),
+}
+
+
+def cut_own(name, spec):
+    """A flipbook drawn here, laid out as the game reads one: its frames as they are, four to a row."""
+    frames = spec["draw"]()
+    w, h = frames[0].size
+    sheet = Image.new("RGBA", (w * COLS, h * ((len(frames) + COLS - 1) // COLS)), (0, 0, 0, 0))
+    for i, f in enumerate(frames):
+        sheet.paste(f, ((i % COLS) * w, (i // COLS) * h))
+    os.makedirs(COMMON, exist_ok=True)
+    sheet.save(os.path.join(COMMON, name + ".png"))
+    keys = []
+    for i in spec["take"]:
+        k = round(100 * i / (spec["total"] - 1))
+        keys.append(k if not keys or k > keys[-1] else keys[-1] + 1)
+    keys[0] = 0
+    return {"frame": [w, h], "frames": len(frames), "keys": keys, "seconds": round((spec["total"] - 1) / 30, 3), "upPx": 0}
+
+
 def cut(name, spec, frames, total, pivot):
     """The taken frames, cut to one box round the effect's middle, laid out as the game reads a flipbook."""
     taken = [frames[i] for i in spec["take"]]
@@ -221,9 +340,12 @@ def main(argv):
             manifest[name] = cut(name, spec, frames, total, pivot)
             print(f"{name}: {manifest[name]}")
         write(manifest_path, manifest)
+    for name, spec in OWN.items():
+        manifest[name] = cut_own(name, spec)
+    write(manifest_path, manifest)
     for sid, (what, spawners, life) in SYSTEMS.items():
         write(os.path.join(SERVER, sid + ".particlesystem"), system(spawners, life))
-    for name, spec in FLIPBOOKS.items():
+    for name, spec in {**FLIPBOOKS, **OWN}.items():
         if name not in manifest:
             print(f"{name}: no texture yet (run with --pixelfx <checkout>)")
             continue

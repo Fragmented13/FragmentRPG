@@ -585,8 +585,13 @@ public final class Stage {
 
     // ---- a hit's picture, fitted to the unit it lands on
 
-    /** How far a hit's picture may be scaled down and up, and what its drawing keeps clear of the unit's near side (stage.json "hit"). */
-    public record HitNumbers(double least, double most, double clear) { }
+    /**
+     * A hit's fit (stage.json "hit"). least: how small the picture gets on a unit shorter than the one it was drawn
+     * for; most: how large on an ordinary unit (1 since Dec 5: Angel, "sizes can be normal"); special: how large on a
+     * special enemy (a mini-boss, a boss); clear: what its drawing keeps clear of the unit's near side; chest and
+     * flank: the share of an upright unit's height, and of a beast's, at which the picture's middle is wanted.
+     */
+    public record HitNumbers(double least, double most, double special, double clear, double chest, double flank) { }
 
     /** How a hit's picture is stood for one unit seen side on: its scale, and how far toward the camera from the unit's feet. */
     public record Hit(double scale, double out) { }
@@ -598,16 +603,49 @@ public final class Stage {
     public record HitPlace(double scale, double f, double r, double toF, double toR) { }
 
     /**
-     * Fits a hit's picture to the unit it lands on. The picture was drawn for a unit {@code fits} tall: its middle
-     * hangs at that unit's chest, and its drawing {@code front} toward the camera from its place. A model is scaled
-     * about its feet, so scaled by the unit's height over fits its middle hangs at the same share of a taller or a
-     * smaller unit's height and what it throws still lands on the floor; the scale stays within the numbers' least and
-     * most (larger, its texels are coarser than anything else on the screen; smaller, it is too small to read). A wide unit (a bear's flank, a Trork's
-     * shoulder) would swallow a drawing that hangs only front from its middle, so the picture is stood nearer the
-     * camera by what is missing, and clear more.
+     * A hit's size on a unit. The picture was drawn for a unit {@code fits} tall, and every ordinary unit gets it at
+     * that size (Angel, Dec 5: sizes normal, and only special enemies change it): the unit's height over fits, no
+     * smaller than least and no larger than most, which is 1, so that only a unit shorter than the one it was drawn
+     * for gets it smaller. A special enemy gets it up to the numbers' special (larger, its texels are coarser than
+     * anything else on the screen).
      */
-    public static Hit hit(Size unit, double fits, double front, HitNumbers n) {
-        double scale = Math.max(n.least(), Math.min(n.most(), unit.tall() / fits));
+    public static double scale(Size unit, boolean special, double fits, HitNumbers n) {
+        return Math.max(n.least(), Math.min(special ? n.special() : n.most(), unit.tall() / fits));
+    }
+
+    /** A unit that stands upright: its box is taller than it is long. A wolf and a bear are beasts; a person, a Trork, an owl are upright. */
+    public static boolean upright(Size unit) {
+        return unit.tall() > unit.nose() + unit.tail();
+    }
+
+    /** How high above its feet the middle of a hit's picture is wanted on a unit: its chest if it stands upright, its flank if it is a beast. */
+    public static double want(Size unit, HitNumbers n) {
+        return (upright(unit) ? n.chest() : n.flank()) * unit.tall();
+    }
+
+    /**
+     * Which copy of a hit's picture is stood. A picture is one size on every ordinary unit, so a taller unit is not
+     * reached by scaling: the picture has copies hung at several heights (chests: each copy's middle above its feet
+     * at scale 1), whose blocks all fall to the floor, and the one whose middle, at the unit's scale, is nearest what
+     * is wanted is taken; of two as near, the lower.
+     */
+    public static int level(double[] chests, double scale, double want) {
+        int best = 0;
+        for (int i = 1; i < chests.length; i++) {
+            double d = Math.abs(chests[i] * scale - want), b = Math.abs(chests[best] * scale - want);
+            if (d < b - 1e-9 || (Math.abs(d - b) <= 1e-9 && chests[i] < chests[best])) best = i;
+        }
+        return best;
+    }
+
+    /**
+     * Fits a hit's picture to the unit it lands on, seen side on: its size (scale), and how far toward the camera. A
+     * model is scaled about its feet, so what it throws still lands on the floor. A wide unit (a bear's flank, a
+     * Trork's shoulder) would swallow a drawing that hangs only front from its middle, so the picture is stood nearer
+     * the camera by what is missing, and clear more.
+     */
+    public static Hit hit(Size unit, boolean special, double fits, double front, HitNumbers n) {
+        double scale = scale(unit, special, fits, n);
         return new Hit(scale, Math.max(0, unit.halfWide() + n.clear() - front * scale));
     }
 
@@ -630,9 +668,10 @@ public final class Stage {
      *
      * <p>lean: where the middle of the picture's ink lies from its place, to the eye's right, at scale 1 (a claw's
      * three marks lean to one side of their drawing); the picture is stood that much to the other side, so that the
-     * ink's middle is on the unit. feet and eye are {f, r} in the lane; enemy: the unit faces the party (-f).
+     * ink's middle is on the unit. feet and eye are {f, r} in the lane; enemy: the unit faces the party (-f);
+     * special: a mini-boss or a boss, whose hits may be larger (scale).
      */
-    public static HitPlace hit(Size unit, boolean enemy, double[] feet, double[] eye, double fits, double front, double lean, HitNumbers n) {
+    public static HitPlace hit(Size unit, boolean enemy, boolean special, double[] feet, double[] eye, double fits, double front, double lean, HitNumbers n) {
         double df = eye[0] - feet[0], dr = eye[1] - feet[1];
         double far = Math.hypot(df, dr);
         if (far < 1e-9) {                               // an eye over the unit: as from the camera's side of the lane
@@ -642,7 +681,7 @@ public final class Stage {
             df /= far;
             dr /= far;
         }
-        double scale = Math.max(n.least(), Math.min(n.most(), unit.tall() / fits));
+        double scale = scale(unit, special, fits, n);
         double out = Math.max(0, reach(unit, enemy ? -df : df, dr) + n.clear() - front * scale);
         // the eye's right, when it looks at the unit: toward +f for an eye on the +r side
         double rightF = dr, rightR = -df;

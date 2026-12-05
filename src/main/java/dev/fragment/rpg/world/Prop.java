@@ -100,32 +100,33 @@ final class Prop {
      * ends), its size in blocks when it is out, whether it stands on the floor (a flat prop hangs at a chest's
      * height above the floor it is stood on), what it is fitted to a unit by (fits: the height of the unit it was
      * drawn for; front: how far toward the camera its drawing hangs from its place; lean: where the middle of its
-     * ink lies to one side of its place; all 0 for a prop that is stood as it is), and its lamp's steps (none: no
-     * lamp).
+     * ink lies to one side of its place; all 0 for a prop that is stood as it is), how high its middle hangs (chest;
+     * 0 for a prop on the floor), the prop it is a higher copy of (of; null for a prop of its own), and its lamp's
+     * steps (none: no lamp, which is every prop of a fight since Dec 5).
      */
     record Def(String id, String clip, int ms, int breakMs, double wide, double deep, double tall, boolean ground, double fits, double front,
-               double lean, Beat erupt, Beat broke, List<Lamp> lamp) {
+               double lean, double chest, String of, Beat erupt, Beat broke, List<Lamp> lamp) {
         boolean trial() {
             return id.startsWith("Rpg_Trial_");
         }
 
         /** The same prop with another lamp: a check tries lamps without a new build, and the calm setting has none. */
         Def withLamp(List<Lamp> other) {
-            return new Def(id, clip, ms, breakMs, wide, deep, tall, ground, fits, front, lean, erupt, broke, List.copyOf(other));
+            return new Def(id, clip, ms, breakMs, wide, deep, tall, ground, fits, front, lean, chest, of, erupt, broke, List.copyOf(other));
         }
 
-        /** How this prop is stood for a unit with this box seen side on: scaled to it and clear of its near side (Stage.hit); as it is if it has no fit. */
-        Stage.Hit fit(Stage.Size box, Stage.HitNumbers n) {
-            return fits > 0 ? Stage.hit(box, fits, front, n) : new Stage.Hit(1, 0);
+        /** How this prop is stood for a unit with this box seen side on: its size for it and clear of its near side (Stage.hit); as it is if it has no fit. */
+        Stage.Hit fit(Stage.Size box, boolean special, Stage.HitNumbers n) {
+            return fits > 0 ? Stage.hit(box, special, fits, front, n) : new Stage.Hit(1, 0);
         }
 
         /**
-         * How this prop is stood for a unit as one eye sees it (Stage.hit's other form; 0.1.18): scaled to the unit,
-         * on the line from its feet to the eye and clear of its box that way, facing the eye, the middle of its ink
-         * on the unit. feet and eye are {f, r} in the lane. A prop with no fit stands at the feet, square to the lane.
+         * How this prop is stood for a unit as one eye sees it (Stage.hit's other form; 0.1.18): its size for the
+         * unit, on the line from its feet to the eye and clear of its box that way, facing the eye, the middle of its
+         * ink on the unit. feet and eye are {f, r} in the lane. A prop with no fit stands at the feet, square to the lane.
          */
-        Stage.HitPlace place(Stage.Size box, boolean enemy, double[] feet, double[] eye, Stage.HitNumbers n) {
-            return fits > 0 ? Stage.hit(box, enemy, feet, eye, fits, front, lean, n) : new Stage.HitPlace(1, feet[0], feet[1], 0, 1);
+        Stage.HitPlace place(Stage.Size box, boolean enemy, boolean special, double[] feet, double[] eye, Stage.HitNumbers n) {
+            return fits > 0 ? Stage.hit(box, enemy, special, feet, eye, fits, front, lean, n) : new Stage.HitPlace(1, feet[0], feet[1], 0, 1);
         }
     }
 
@@ -149,6 +150,30 @@ final class Prop {
 
     static Def def(String id) {
         return id == null ? null : all().get(id);
+    }
+
+    /** A prop and its higher copies, the lowest first: the prop alone if it has none. */
+    static List<Def> copies(Def def) {
+        String own = def.of() != null ? def.of() : def.id();
+        List<Def> out = new ArrayList<>();
+        for (Def d : all().values()) if (d.id().equals(own) || own.equals(d.of())) out.add(d);
+        out.sort(java.util.Comparator.comparingDouble(Def::chest));
+        return out;
+    }
+
+    /**
+     * The copy of a hit's prop that is stood for a unit (0.1.19): a hit is one size on every ordinary unit, so a
+     * taller unit is reached by a copy hung higher, not by scaling. Of the prop's copies the one whose middle, at the
+     * unit's scale, is nearest the unit's chest (an upright unit's) or flank (a beast's): Stage.level. A prop with no
+     * fit, or with no copies, is itself.
+     */
+    static Def level(Def def, Stage.Size box, boolean special, Stage.HitNumbers n) {
+        if (!(def.fits() > 0)) return def;
+        List<Def> all = copies(def);
+        if (all.size() < 2) return def;
+        double[] chests = new double[all.size()];
+        for (int i = 0; i < chests.length; i++) chests[i] = all.get(i).chest();
+        return all.get(Stage.level(chests, Stage.scale(box, special, def.fits(), n), Stage.want(box, n)));
     }
 
     private static Beat beat(JsonObject o, String key) {
@@ -209,6 +234,7 @@ final class Prop {
                         o.get("wide").getAsDouble(), o.get("deep").getAsDouble(), o.get("tall").getAsDouble(),
                         !o.has("ground") || o.get("ground").getAsBoolean(), o.has("fits") ? o.get("fits").getAsDouble() : 0,
                         o.has("front") ? o.get("front").getAsDouble() : 0, o.has("lean") ? o.get("lean").getAsDouble() : 0,
+                        o.has("chest") ? o.get("chest").getAsDouble() : 0, o.has("of") ? o.get("of").getAsString() : null,
                         beat(o, "erupt"), beat(o, "break"), List.copyOf(lamp(o))));
             }
         } catch (java.io.IOException e) {
@@ -235,9 +261,9 @@ final class Prop {
      */
     record Placed(Vector3d floor, float yaw, double scale) { }
 
-    static Placed place(Def def, Arena a, Vector3d feet, Stage.Size box, boolean enemy, Vector3d eye, Stage.HitNumbers n) {
+    static Placed place(Def def, Arena a, Vector3d feet, Stage.Size box, boolean enemy, boolean special, Vector3d eye, Stage.HitNumbers n) {
         double[] at = a.lane(feet);
-        Stage.HitPlace p = def.place(box, enemy, at, eye == null ? new double[]{at[0], at[1] + 1} : a.lane(eye), n);
+        Stage.HitPlace p = def.place(box, enemy, special, at, eye == null ? new double[]{at[0], at[1] + 1} : a.lane(eye), n);
         Vector3d w = a.at(p.f(), p.r(), 0);
         return new Placed(new Vector3d(w.x, feet.y, w.z), yaw(a, p.toF(), p.toR()), p.scale());
     }

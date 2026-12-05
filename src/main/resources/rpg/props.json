@@ -1,5 +1,5 @@
 {
- "about": "Effect props: a model of ours stood under a target, with one clip that is its whole life. Written by design/render/prop3.py; never by hand. clip: the animation set to play; ms: its length; breakMs: when it breaks (a flat prop's: when its drawing ends); wide, deep and tall: its size in blocks when it is out; ground: it stands on the floor (a flat prop hangs at a chest's height); fits, front and lean, a flat prop's: the height of the unit it was drawn for (a fight scales it by its target's height over that), how far in front of its place its drawing hangs, in blocks (a wider target has it stood that much nearer the camera), and where the middle of its ink lies to one side of its place (it is stood that much to the other side); lamp: the light the server puts on the prop while its clip plays, in steps (ms from the clip's start, a colour of three levels 0 to f, a radius in blocks; a step with no colour puts it out); erupt and break: the particle system of ours and the game's sound that play with each beat when the prop is dressed. A trial (Rpg_Trial_) is in no fight; look.json names the others where a hit lands.",
+ "about": "Effect props: a model of ours stood under a target, with one clip that is its whole life. Written by design/render/prop3.py; never by hand. clip: the animation set to play; ms: its length; breakMs: when it breaks (a flat prop's: when its drawing ends); wide, deep and tall: its size in blocks when it is out; ground: it stands on the floor (a flat prop hangs at a chest's height); fits, front and lean, a flat prop's: the height of the unit it was drawn for (a unit shorter than that gets it smaller and a special enemy larger; everyone else gets it as it is), how far in front of its place its drawing hangs, in blocks (a wider target has it stood that much nearer the camera), and where the middle of its ink lies to one side of its place (it is stood that much to the other side); chest: how high its middle hangs, in blocks, and of: the prop this one is a higher copy of (a fight takes the copy whose middle is nearest its target's chest; look.json names the prop, never a copy); lamp, which no prop of a fight has since Dec 5 and a trial may: the light the server puts on the prop while its clip plays, in steps (ms from the clip's start, a colour of three levels 0 to f, a radius in blocks; a step with no colour puts it out); erupt and break: the particle system of ours and the game's sound that play with each beat when the prop is dressed. A trial (Rpg_Trial_) is in no fight; look.json names the others where a hit lands.",
  "Rpg_Trial_Spikes": {
   "what": "Ice spikes in blocks, lit as the world is lit.",
   "clip": "Erupt",
@@ -37,7 +37,7 @@
   }
  },
  "Rpg_Prop_Ice_Impact": {
-  "what": "What ice lands as: the ice burst's first eight drawings in front of the target, a flash behind it, seven blocks of ice that fly and land, and a lamp that flares with the hit and dies.",
+  "what": "What ice lands as: the ice burst's first eight drawings in front of the target, a flash behind it and seven blocks of ice that fly and land.",
   "clip": "Play",
   "ms": 833,
   "breakMs": 600,
@@ -48,34 +48,10 @@
   "fits": 1.76,
   "front": 0.469,
   "lean": 0.0,
-  "lamp": [
-   {
-    "ms": 0,
-    "color": "#39f",
-    "radius": 3
-   },
-   {
-    "ms": 83,
-    "color": "#28c",
-    "radius": 3
-   },
-   {
-    "ms": 183,
-    "color": "#146",
-    "radius": 2
-   },
-   {
-    "ms": 300,
-    "color": "#023",
-    "radius": 2
-   },
-   {
-    "ms": 417
-   }
-  ]
+  "chest": 0.906
  },
  "Rpg_Prop_Claw_Swipe": {
-  "what": "What a wolf's and a bear's blows land as: the claw swipe's sixteen drawings in front of the target, a warm flash behind it, six sparks that fly and land, and a lamp that flares with the hit and dies.",
+  "what": "What a wolf's and a bear's claws land as: the claw swipe's sixteen drawings in front of the target, a warm flash behind it and six sparks that fly and land.",
   "clip": "Play",
   "ms": 933,
   "breakMs": 867,
@@ -86,30 +62,110 @@
   "fits": 1.76,
   "front": 0.469,
   "lean": 0.22,
-  "lamp": [
-   {
-    "ms": 0,
-    "color": "#f83",
-    "radius": 3
-   },
-   {
-    "ms": 133,
-    "color": "#c52",
-    "radius": 3
-   },
-   {
-    "ms": 267,
-    "color": "#831",
-    "radius": 2
-   },
-   {
-    "ms": 400,
-    "color": "#410",
-    "radius": 2
-   },
-   {
-    "ms": 533
-   }
-  ]
+  "chest": 0.906
+ },
+ "Rpg_Trial_Bite": {
+  "what": "A trial: what a Bite could land as. Two jaws of fangs snap shut in front of the target, a warm flash behind it at the snap, five sparks, and an oval of tooth marks left for a moment.",
+  "clip": "Play",
+  "ms": 933,
+  "breakMs": 867,
+  "wide": 1.64,
+  "deep": 0.94,
+  "tall": 1.75,
+  "ground": false,
+  "fits": 1.76,
+  "front": 0.469,
+  "lean": 0.02,
+  "chest": 0.906
+ },
+ "Rpg_Prop_Ice_Impact_Mid": {
+  "what": "What ice lands as: the ice burst's first eight drawings in front of the target, a flash behind it and seven blocks of ice that fly and land.",
+  "clip": "Play",
+  "ms": 833,
+  "breakMs": 600,
+  "wide": 2.19,
+  "deep": 0.94,
+  "tall": 2.08,
+  "ground": false,
+  "fits": 1.76,
+  "front": 0.469,
+  "lean": 0.0,
+  "chest": 1.203,
+  "of": "Rpg_Prop_Ice_Impact"
+ },
+ "Rpg_Prop_Ice_Impact_High": {
+  "what": "What ice lands as: the ice burst's first eight drawings in front of the target, a flash behind it and seven blocks of ice that fly and land.",
+  "clip": "Play",
+  "ms": 833,
+  "breakMs": 600,
+  "wide": 2.19,
+  "deep": 0.94,
+  "tall": 2.43,
+  "ground": false,
+  "fits": 1.76,
+  "front": 0.469,
+  "lean": 0.0,
+  "chest": 1.547,
+  "of": "Rpg_Prop_Ice_Impact"
+ },
+ "Rpg_Prop_Claw_Swipe_Mid": {
+  "what": "What a wolf's and a bear's claws land as: the claw swipe's sixteen drawings in front of the target, a warm flash behind it and six sparks that fly and land.",
+  "clip": "Play",
+  "ms": 933,
+  "breakMs": 867,
+  "wide": 1.64,
+  "deep": 0.94,
+  "tall": 1.83,
+  "ground": false,
+  "fits": 1.76,
+  "front": 0.469,
+  "lean": 0.22,
+  "chest": 1.203,
+  "of": "Rpg_Prop_Claw_Swipe"
+ },
+ "Rpg_Prop_Claw_Swipe_High": {
+  "what": "What a wolf's and a bear's claws land as: the claw swipe's sixteen drawings in front of the target, a warm flash behind it and six sparks that fly and land.",
+  "clip": "Play",
+  "ms": 933,
+  "breakMs": 867,
+  "wide": 1.64,
+  "deep": 0.94,
+  "tall": 2.17,
+  "ground": false,
+  "fits": 1.76,
+  "front": 0.469,
+  "lean": 0.22,
+  "chest": 1.547,
+  "of": "Rpg_Prop_Claw_Swipe"
+ },
+ "Rpg_Trial_Bite_Mid": {
+  "what": "A trial: what a Bite could land as. Two jaws of fangs snap shut in front of the target, a warm flash behind it at the snap, five sparks, and an oval of tooth marks left for a moment.",
+  "clip": "Play",
+  "ms": 933,
+  "breakMs": 867,
+  "wide": 1.64,
+  "deep": 0.94,
+  "tall": 2.05,
+  "ground": false,
+  "fits": 1.76,
+  "front": 0.469,
+  "lean": 0.02,
+  "chest": 1.203,
+  "of": "Rpg_Trial_Bite"
+ },
+ "Rpg_Trial_Bite_High": {
+  "what": "A trial: what a Bite could land as. Two jaws of fangs snap shut in front of the target, a warm flash behind it at the snap, five sparks, and an oval of tooth marks left for a moment.",
+  "clip": "Play",
+  "ms": 933,
+  "breakMs": 867,
+  "wide": 1.64,
+  "deep": 0.94,
+  "tall": 2.39,
+  "ground": false,
+  "fits": 1.76,
+  "front": 0.469,
+  "lean": 0.02,
+  "chest": 1.547,
+  "of": "Rpg_Trial_Bite"
  }
 }

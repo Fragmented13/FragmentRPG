@@ -63,8 +63,15 @@ final class BattleUnit {
      * the shown move and what is on it are on the docked plate now).
      */
     String plate() {
-        return !plateShown || down ? "" : unit.name;
+        return !plateShown || down ? "" : word != null ? word : unit.name;
     }
+
+    /**
+     * A word that stands in the nameplate's place for a moment (NumberCue.over: "Miss" over an enemy, which the game
+     * has no number for), and until when; null: its name.
+     */
+    String word;
+    long wordUntil;
 
     /**
      * What is on it, for its plate's tag, with up to names of them by name: (2) Burn; Rally, Burn; Rally, Burn +1.

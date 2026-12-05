@@ -349,45 +349,87 @@ class StageTest {
     // ---- a hit's picture, fitted to the unit it lands on -----------------------------------------------------------
     // The numbers stage.json ships. A picture drawn for a wolf 1.76 tall, its drawing 0.469 toward the camera.
 
-    static final Stage.HitNumbers H = new Stage.HitNumbers(0.5, 1.4, 0.05);
+    static final Stage.HitNumbers H = new Stage.HitNumbers(0.5, 1.0, 1.4, 0.05, 0.62, 0.515);
     static final double FITS = 1.76, FRONT = 0.469;
+    /** How high the middles of a prop and its two higher copies hang, at scale 1: 58, 77 and 99 texels of 64 to a block. */
+    static final double[] CHESTS = {58 / 64.0, 77 / 64.0, 99 / 64.0};
 
     @Test
-    void aHitIsScaledToTheUnitsHeightAndStoodClearOfItsNearSide() {
+    void aHitIsOneSizeOnEveryOrdinaryUnitAndStoodClearOfItsNearSide() {
         // the wolf it was drawn for, at the game's scale 1: as it was built. Its flank is 0.49 from its middle, the
         // drawing hangs 0.469 from the prop's place: 0.49 + 0.05 - 0.469 nearer the camera
-        Stage.Hit wolf = Stage.hit(new Size(1.50, 1.69, 0.49, 1.76), FITS, FRONT, H);
+        Stage.Hit wolf = Stage.hit(new Size(1.50, 1.69, 0.49, 1.76), false, FITS, FRONT, H);
         assertEquals(1.0, wolf.scale(), 1e-12);
         assertEquals(0.071, wolf.out(), 1e-9);
-        // a bear 2.17 tall: 2.17 / 1.76 as large; its flank at 0.84, the drawing at 0.469 * 1.233 = 0.578
-        Stage.Hit bear = Stage.hit(new Size(1.52, 1.08, 0.84, 2.17), FITS, FRONT, H);
-        assertEquals(2.17 / 1.76, bear.scale(), 1e-12);
-        assertEquals(0.84 + 0.05 - 0.469 * 2.17 / 1.76, bear.out(), 1e-12);
-        assertEquals(0.3117, bear.out(), 1e-4);
-        // the hero: a little larger, and narrow enough that the drawing already hangs clear of the shoulder
-        Stage.Hit hero = Stage.hit(HUMAN, FITS, FRONT, H);
-        assertEquals(1.89 / 1.76, hero.scale(), 1e-12);
+        // a bear 2.17 tall has it no larger (Angel, Dec 5: sizes normal); its flank at 0.84, the drawing at 0.469
+        Size bearBox = new Size(1.52, 1.08, 0.84, 2.17);
+        Stage.Hit bear = Stage.hit(bearBox, false, FITS, FRONT, H);
+        assertEquals(1.0, bear.scale(), 1e-12);
+        assertEquals(0.84 + 0.05 - 0.469, bear.out(), 1e-12);
+        // the hero and a Trork Warrior the same; the hero is narrow enough that the drawing already hangs clear
+        Stage.Hit hero = Stage.hit(HUMAN, false, FITS, FRONT, H);
+        assertEquals(1.0, hero.scale(), 1e-12);
         assertEquals(0, hero.out(), 1e-12);
-        // an owl has it at half its size, and stood well toward the camera: it is as wide as a wolf and half as tall
-        assertEquals(0.92 / 1.76, Stage.hit(OWL, FITS, FRONT, H).scale(), 1e-12);
-        assertEquals(0.48 + 0.05 - 0.469 * 0.92 / 1.76, Stage.hit(OWL, FITS, FRONT, H).out(), 1e-12);
-        // nothing goes past the numbers: a brute would have it at 1.67 of its size, a unit 0.6 tall at a third
-        assertEquals(1.4, Stage.hit(BRUTE, FITS, FRONT, H).scale(), 1e-12);
-        assertEquals(0.5, Stage.hit(new Size(0.3, 0.3, 0.3, 0.6), FITS, FRONT, H).scale(), 1e-12);
+        assertEquals(1.0, Stage.hit(new Size(0.84, 0.21, 0.85, 2.31), false, FITS, FRONT, H).scale(), 1e-12);
+        assertEquals(1.0, Stage.hit(BRUTE, false, FITS, FRONT, H).scale(), 1e-12);
+        // a unit shorter than a wolf still has it smaller: an owl at half its size, stood well toward the camera
+        // (it is as wide as a wolf and half as tall); a unit 0.6 tall would have it at a third, and gets a half
+        assertEquals(0.92 / 1.76, Stage.hit(OWL, false, FITS, FRONT, H).scale(), 1e-12);
+        assertEquals(0.48 + 0.05 - 0.469 * 0.92 / 1.76, Stage.hit(OWL, false, FITS, FRONT, H).out(), 1e-12);
+        assertEquals(0.5, Stage.hit(new Size(0.3, 0.3, 0.3, 0.6), false, FITS, FRONT, H).scale(), 1e-12);
     }
 
     @Test
-    void aHitsDrawingHangsInFrontOfEveryUnitAndItsMiddleInsideIt() {
-        // the picture's middle hangs 0.906 above its feet at scale 1 (58 texels of 64 to a block)
+    void aSpecialEnemyHasItLargerUpToTheMost() {
+        // a mini-boss or a boss: by its height, as every unit was fitted before Dec 5
+        Size chieftain = new Size(0.84, 0.21, 0.85, 2.31);
+        assertEquals(2.31 / 1.76, Stage.hit(chieftain, true, FITS, FRONT, H).scale(), 1e-12);
+        assertEquals(0.85 + 0.05 - 0.469 * 2.31 / 1.76, Stage.hit(chieftain, true, FITS, FRONT, H).out(), 1e-12);
+        // a brute would have it at 1.67 of its size: 1.4 is the most
+        assertEquals(1.4, Stage.hit(BRUTE, true, FITS, FRONT, H).scale(), 1e-12);
+        // being special makes nothing smaller, and a small special unit is still fitted by its height
+        assertEquals(1.0, Stage.hit(new Size(1.50, 1.69, 0.49, 1.76), true, FITS, FRONT, H).scale(), 1e-12);
+        assertEquals(0.92 / 1.76, Stage.hit(OWL, true, FITS, FRONT, H).scale(), 1e-12);
+    }
+
+    @Test
+    void aUnitThatStandsUprightIsHitAtTheChestAndABeastAtTheFlank() {
+        Size wolf = new Size(1.50, 1.69, 0.49, 1.76), bear = new Size(1.52, 1.08, 0.84, 2.17), trork = new Size(0.84, 0.21, 0.85, 2.31);
+        assertFalse(Stage.upright(wolf), "a wolf is longer than it is tall");
+        assertFalse(Stage.upright(bear));
+        assertTrue(Stage.upright(HUMAN));
+        assertTrue(Stage.upright(trork));
+        assertTrue(Stage.upright(OWL));
+        assertEquals(0.515 * 1.76, Stage.want(wolf, H), 1e-12);
+        assertEquals(0.62 * 1.89, Stage.want(HUMAN, H), 1e-12);
+        // the copy whose middle is nearest: a wolf the prop as it was drawn (0.906), the hero the one at 1.20,
+        // a Trork Warrior the one at 1.55; a bear's flank is nearer 1.20 than 0.906
+        assertEquals(0, Stage.level(CHESTS, 1, Stage.want(wolf, H)));
+        assertEquals(1, Stage.level(CHESTS, 1, Stage.want(HUMAN, H)));
+        assertEquals(1, Stage.level(CHESTS, 1, Stage.want(ARCHER, H)));
+        assertEquals(2, Stage.level(CHESTS, 1, Stage.want(trork, H)));
+        assertEquals(1, Stage.level(CHESTS, 1, Stage.want(bear, H)));
+        // a scaled prop's middle is scaled with it: a Chieftain at 1.31 is reached by the middle copy (1.58), not the high one (2.03)
+        assertEquals(1, Stage.level(CHESTS, 2.31 / 1.76, Stage.want(trork, H)));
+        // of two as near, the lower; one copy is itself
+        assertEquals(0, Stage.level(new double[]{1.0, 1.4}, 1, 1.2));
+        assertEquals(0, Stage.level(new double[]{0.9}, 1, 5));
+    }
+
+    @Test
+    void aHitsDrawingHangsInFrontOfEveryUnitAndItsMiddleNearItsChest() {
         for (Size u : POOL) {
             for (double s : new double[]{0.8, 1, 1.25}) {
-                Size box = u.scaled(s);
-                Stage.Hit h = Stage.hit(box, FITS, FRONT, H);
-                assertTrue(h.scale() >= H.least() && h.scale() <= H.most(), "scale " + h.scale());
-                assertTrue(h.out() >= 0);
-                assertTrue(FRONT * h.scale() + h.out() >= box.halfWide() + H.clear() - 1e-9, "the drawing would hang inside a unit " + 2 * box.halfWide() + " wide");
-                double middle = 0.906 * h.scale();
-                assertTrue(middle > 0.3 * box.tall() && middle < 0.8 * box.tall(), "the middle at " + middle + " of a unit " + box.tall() + " tall");
+                for (boolean special : new boolean[]{false, true}) {
+                    Size box = u.scaled(s);
+                    Stage.Hit h = Stage.hit(box, special, FITS, FRONT, H);
+                    assertTrue(h.scale() >= H.least() && h.scale() <= (special ? H.special() : H.most()), "scale " + h.scale());
+                    assertTrue(h.out() >= 0);
+                    assertTrue(FRONT * h.scale() + h.out() >= box.halfWide() + H.clear() - 1e-9, "the drawing would hang inside a unit " + 2 * box.halfWide() + " wide");
+                    double want = Stage.want(box, H), middle = CHESTS[Stage.level(CHESTS, h.scale(), want)] * h.scale();
+                    assertTrue(Math.abs(middle - want) <= 0.2 * box.tall(), "the middle at " + middle + " where " + want + " is wanted, of a unit " + box.tall() + " tall");
+                    assertTrue(middle > 0.4 * box.tall() && middle < 0.8 * box.tall(), "the middle at " + middle + " of a unit " + box.tall() + " tall");
+                }
             }
         }
     }
@@ -411,18 +453,19 @@ class StageTest {
     void aHitFacesTheEyeAndStandsOnTheLineToIt() {
         Size wolf = new Size(1.50, 1.69, 0.49, 1.76);
         // an eye square on to the unit: the side-on fit, and the picture a lean to the left of the feet
-        Stage.HitPlace square = Stage.hit(wolf, true, new double[]{4, -0.9}, new double[]{4, 13.1}, FITS, FRONT, 0.22, H);
-        Stage.Hit side = Stage.hit(wolf, FITS, FRONT, H);
+        Stage.HitPlace square = Stage.hit(wolf, true, false, new double[]{4, -0.9}, new double[]{4, 13.1}, FITS, FRONT, 0.22, H);
+        Stage.Hit side = Stage.hit(wolf, false, FITS, FRONT, H);
         assertEquals(side.scale(), square.scale(), 1e-12);
         assertEquals(4 - 0.22, square.f(), 1e-12);
         assertEquals(-0.9 + side.out(), square.r(), 1e-12);
         assertEquals(0, square.toF(), 1e-12);
         assertEquals(1, square.toR(), 1e-12);
 
-        // the Trork Warrior of that fight, at the game's scale 1: seen from (-9.54, 12.6) away
+        // the Trork Warrior of that fight, at the game's scale 1: seen from (-9.54, 12.6) away. As a special enemy it
+        // would have the picture at 2.31 / 1.76 of its size, which is what every unit had on the day of that fight
         Size trork = new Size(0.84, 0.21, 0.85, 2.31);
         double far = Math.hypot(-9.54, 12.6), df = -9.54 / far, dr = 12.6 / far;
-        Stage.HitPlace p = Stage.hit(trork, true, new double[]{8.34, 0.5}, new double[]{-1.2, 13.1}, FITS, FRONT, 0.22, H);
+        Stage.HitPlace p = Stage.hit(trork, true, true, new double[]{8.34, 0.5}, new double[]{-1.2, 13.1}, FITS, FRONT, 0.22, H);
         assertEquals(df, p.toF(), 1e-12);
         assertEquals(dr, p.toR(), 1e-12);
         assertEquals(-0.6036, p.toF(), 1e-4);
@@ -435,11 +478,17 @@ class StageTest {
         assertEquals(8.34 + df * out - dr * 0.22 * scale, p.f(), 1e-12);
         assertEquals(0.5 + dr * out + df * 0.22 * scale, p.r(), 1e-12);
         // the same unit on the party's side faces the other way: from that eye it is seen from behind, and its tail counts
-        Stage.HitPlace ally = Stage.hit(trork, false, new double[]{8.34, 0.5}, new double[]{-1.2, 13.1}, FITS, FRONT, 0, H);
+        Stage.HitPlace ally = Stage.hit(trork, false, true, new double[]{8.34, 0.5}, new double[]{-1.2, 13.1}, FITS, FRONT, 0, H);
         double outAlly = Math.max(0, 0.21 * -df + 0.85 * dr + 0.05 - FRONT * scale);
         assertEquals(8.34 + df * outAlly, ally.f(), 1e-12);
+        // an ordinary Trork Warrior has it at its own size, on the same line and further out (the drawing hangs less far in front)
+        Stage.HitPlace plain = Stage.hit(trork, true, false, new double[]{8.34, 0.5}, new double[]{-1.2, 13.1}, FITS, FRONT, 0.22, H);
+        assertEquals(1.0, plain.scale(), 1e-12);
+        double outPlain = reach + 0.05 - FRONT;
+        assertEquals(8.34 + df * outPlain - dr * 0.22, plain.f(), 1e-12);
+        assertEquals(0.5 + dr * outPlain + df * 0.22, plain.r(), 1e-12);
         // an eye straight over the feet: as from the camera's side
-        Stage.HitPlace over = Stage.hit(wolf, true, new double[]{2, 0}, new double[]{2, 0}, FITS, FRONT, 0, H);
+        Stage.HitPlace over = Stage.hit(wolf, true, false, new double[]{2, 0}, new double[]{2, 0}, FITS, FRONT, 0, H);
         assertEquals(0, over.toF(), 1e-12);
         assertEquals(1, over.toR(), 1e-12);
     }
@@ -451,7 +500,8 @@ class StageTest {
                 for (double lean : new double[]{0, 0.22, -0.15}) {
                     for (double ahead = -9; ahead <= 9; ahead += 1.5) {
                         double[] feet = {ahead, 0.4}, eye = {-1.2, 13.1};
-                        Stage.HitPlace p = Stage.hit(u, enemy, feet, eye, FITS, FRONT, lean, H);
+                        boolean special = lean < 0;                     // a third of the cases as a special enemy
+                        Stage.HitPlace p = Stage.hit(u, enemy, special, feet, eye, FITS, FRONT, lean, H);
                         assertEquals(1, Math.hypot(p.toF(), p.toR()), 1e-12);
                         double far = Math.hypot(eye[0] - feet[0], eye[1] - feet[1]);
                         assertEquals((eye[0] - feet[0]) / far, p.toF(), 1e-12, "it faces the eye");

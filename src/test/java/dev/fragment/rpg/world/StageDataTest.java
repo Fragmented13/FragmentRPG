@@ -27,7 +27,7 @@ class StageDataTest {
         assertEquals(new Stage.Numbers(3.0, 0.3, -0.9, 0.7), look.numbers());
         assertEquals(new Stage.Lens(44, 0.0, 0.3, 0.35, -1.2, 12.3, 3.15, 0.04, 0.04, 2.2), look.lens());
         assertEquals(0.3, look.clear(), 1e-12);
-        assertEquals(new Stage.HitNumbers(0.5, 1.4, 0.05), look.hit());
+        assertEquals(new Stage.HitNumbers(0.5, 1.0, 1.4, 0.05, 0.62, 0.515), look.hit());
         assertEquals(44, look.fov(), 1e-12);
         // the Motion tab's jolt was set at the client's own 96 degrees: at 44 it is 0.36 of the angle
         assertEquals(Math.tan(Math.toRadians(22)) / Math.tan(Math.toRadians(48)), look.angleScale(), 1e-12);
@@ -85,32 +85,46 @@ class StageDataTest {
         for (UnitDef d : data.allies()) boxes.add(look.unit(d.name).box());
         int fitted = 0;
         for (Prop.Def def : Prop.all().values()) {
-            if (def.fits() <= 0) continue;
+            if (def.fits() <= 0 || def.of() != null) continue;             // a copy is stood through its prop
             fitted++;
             for (Stage.Size at1 : boxes) {
                 for (double s : new double[]{0.8, 1, 1.25}) {
-                    Stage.Size box = at1.scaled(s);
-                    Stage.Hit h = def.fit(box, look.hit());
-                    assertTrue(h.scale() >= look.hit().least() && h.scale() <= look.hit().most());
-                    assertTrue(def.front() * h.scale() + h.out() >= box.halfWide() + look.hit().clear() - 1e-9,
-                            def.id() + ": its drawing would hang inside a unit " + 2 * box.halfWide() + " wide");
-                    double middle = 58 / 64.0 * h.scale();
-                    assertTrue(middle > 0.3 * box.tall() && middle < 0.8 * box.tall(), def.id() + ": its middle at " + middle + " of a unit " + box.tall() + " tall");
-                    assertTrue(def.wide() * h.scale() < 3.3, def.id() + " would be " + def.wide() * h.scale() + " blocks across");
-                    // and for the overview's eye, wherever along the line the unit stands and whichever side it is on
-                    // (0.1.18): the drawing in front of the box as that eye sees it, never further out than a unit's length
-                    for (double f = -9; f <= 9; f += 3) {
-                        for (boolean enemy : new boolean[]{true, false}) {
-                            double[] feet = {f, 0.3}, eye = {-1.2, 13.1};
-                            Stage.HitPlace p = def.place(box, enemy, feet, eye, look.hit());
-                            double along = (p.f() - f) * p.toF() + (p.r() - 0.3) * p.toR();
-                            double reach = Stage.reach(box, enemy ? -p.toF() : p.toF(), p.toR());
-                            assertTrue(along + def.front() * p.scale() >= reach + look.hit().clear() - 1e-9, def.id() + " would hang inside a unit at " + f);
-                            assertTrue(along < 1.6, def.id() + " would stand " + along + " from a unit's feet");
+                    for (boolean special : new boolean[]{false, true}) {
+                        Stage.Size box = at1.scaled(s);
+                        Prop.Def copy = Prop.level(def, box, special, look.hit());
+                        Stage.Hit h = copy.fit(box, special, look.hit());
+                        assertTrue(h.scale() >= look.hit().least() && h.scale() <= (special ? look.hit().special() : look.hit().most()));
+                        assertTrue(copy.front() * h.scale() + h.out() >= box.halfWide() + look.hit().clear() - 1e-9,
+                                copy.id() + ": its drawing would hang inside a unit " + 2 * box.halfWide() + " wide");
+                        double middle = copy.chest() * h.scale(), want = Stage.want(box, look.hit());
+                        assertTrue(middle > 0.4 * box.tall() && middle < 0.8 * box.tall(), copy.id() + ": its middle at " + middle + " of a unit " + box.tall() + " tall");
+                        assertTrue(Math.abs(middle - want) <= 0.2 * box.tall(), copy.id() + ": its middle at " + middle + ", wanted at " + want);
+                        assertTrue(copy.wide() * h.scale() < 3.3, copy.id() + " would be " + copy.wide() * h.scale() + " blocks across");
+                        // and for the overview's eye, wherever along the line the unit stands and whichever side it is on
+                        // (0.1.18): the drawing in front of the box as that eye sees it, never further out than a unit's length
+                        for (double f = -9; f <= 9; f += 3) {
+                            for (boolean enemy : new boolean[]{true, false}) {
+                                double[] feet = {f, 0.3}, eye = {-1.2, 13.1};
+                                Stage.HitPlace p = copy.place(box, enemy, special, feet, eye, look.hit());
+                                double along = (p.f() - f) * p.toF() + (p.r() - 0.3) * p.toR();
+                                double reach = Stage.reach(box, enemy ? -p.toF() : p.toF(), p.toR());
+                                assertTrue(along + copy.front() * p.scale() >= reach + look.hit().clear() - 1e-9, copy.id() + " would hang inside a unit at " + f);
+                                assertTrue(along < 1.6, copy.id() + " would stand " + along + " from a unit's feet");
+                            }
                         }
                     }
                 }
             }
+        }
+        // who is special: the rules' mini-boss and boss, and nobody else; every other unit of the rules has a hit at its own size or smaller
+        assertEquals("Aberrant Brute", data.lead(UnitDef.Role.MINI).name);
+        assertEquals("Trork Chieftain", data.lead(UnitDef.Role.BOSS).name);
+        Prop.Def claws = Prop.def("Rpg_Prop_Claw_Swipe");
+        for (UnitDef d : data.enemies()) {
+            boolean special = d.role != UnitDef.Role.NORMAL;
+            double scale = claws.fit(look.unit(d.name).box(), special, look.hit()).scale();
+            if (special) assertTrue(scale > 1.2, d.name + " is special and has its hits at " + scale);
+            else assertTrue(scale <= 1.0, d.name + " is an ordinary enemy and has its hits at " + scale);
         }
         assertTrue(fitted >= 2);
     }

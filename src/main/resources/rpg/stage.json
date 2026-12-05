@@ -24,8 +24,8 @@
  },
 
  "hit": {
-  "about": "A hit's picture (a prop of props.json where look.json names one) is fitted to the unit it lands on (Stage.hit): scaled by the unit's height over the height it was drawn for, no further than least and most (above most its texels are coarser than anything else on the screen; below least it is too small to read), and stood nearer the camera where the unit is wider than the picture is deep, with clear blocks between the drawing and the unit's near side.",
-  "least": 0.5, "most": 1.4, "clear": 0.05
+  "about": "A hit's picture (a prop of props.json where look.json names one) is fitted to the unit it lands on (Stage.hit). Its size is one for every ordinary unit (Angel, Dec 5: sizes normal): the unit's height over the height the picture was drawn for, no smaller than least and no larger than most, which is 1, so only a unit shorter than a wolf gets it smaller. A special enemy (a mini-boss, a boss) gets it up to special (above that its texels are coarser than anything else on the screen). Its height is a copy's: the picture's middle is wanted at chest of an upright unit's height and at flank of a beast's (a box longer than it is tall), and of the prop's copies the one hung nearest that is stood (Stage.level). It is stood nearer the camera where the unit is wider than the picture is deep, with clear blocks between the drawing and the unit's near side.",
+  "least": 0.5, "most": 1.0, "special": 1.4, "clear": 0.05, "chest": 0.62, "flank": 0.515
  },
 
  "standIn": "Skeleton_Fighter",

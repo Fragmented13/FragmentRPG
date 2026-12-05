@@ -19,6 +19,7 @@ import com.hypixel.hytale.server.core.modules.time.TimeResource;
 import com.hypixel.hytale.server.core.universe.world.ParticleUtil;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.fragment.rpg.rules.Unit;
+import dev.fragment.rpg.rules.UnitDef;
 import dev.fragment.rpg.stage.Cue;
 import dev.fragment.rpg.stage.Stage;
 import org.joml.Vector3d;
@@ -81,23 +82,29 @@ final class EffectCue {
     }
 
     /**
-     * A hit that is a prop (P3 rule 9: a hit glows and lights): the model stood for the unit and for the eye that
-     * sees it (Stage.hit: scaled to the unit's height, on the line from its feet to the eye and clear of its box that
-     * way, its painted side turned to the eye, the middle of its ink on the unit), its clip on it from its first
-     * frame. The eye is the shot in use, else the overview's: the overview sees the units at the ends of the line
-     * from up to 36 degrees off, and a hit hung toward the lane's side lay a block beside a Trork Warrior (0.1.17 in
-     * the game). The fight runs the prop, and a fight that is stopped takes it away. With motion reduced it has no
-     * lamp: the calm version of a hit lights nothing (proposed, Dec 4).
+     * A hit that is a prop (P3 rule 9): the model stood for the unit and for the eye that sees it (Stage.hit: on the
+     * line from its feet to the eye and clear of its box that way, its painted side turned to the eye, the middle of
+     * its ink on the unit), its clip on it from its first frame. The eye is the shot in use, else the overview's: the
+     * overview sees the units at the ends of the line from up to 37 degrees off, and a hit hung toward the lane's
+     * side lay beside a Trork Warrior (0.1.17 in the game). The fight runs the prop, and a fight that is stopped takes
+     * it away.
+     *
+     * <p>Since 0.1.19 (Angel, Dec 5) the picture is one size on every ordinary unit and larger only on a special
+     * enemy (a mini-boss, a boss: the rules' role); a taller unit gets a copy of the prop that hangs higher
+     * (Prop.level), so the hit sits on an upright unit's chest; and it has no lamp. A prop that still carries a lamp
+     * (a trial) loses it with motion reduced.
      */
     static void stand(Battle b, Prop.Def def, BattleUnit u, long now) {
         Stage.Size box = u.place != null ? u.place.size() : u.look != null ? u.look.box() : Look.PERSON;
-        Prop.Def lit = b.options.reduced ? def.withLamp(List.of()) : def;
+        boolean special = u.unit.def.role != UnitDef.Role.NORMAL;
+        Prop.Def copy = Prop.level(def, box, special, b.look.hit());
+        Prop.Def lit = b.options.reduced ? copy.withLamp(List.of()) : copy;
         Prop.Standing s;
         if (b.arena == null) {
-            s = Prop.stand(b.store(), lit, new Vector3d(u.pos), 0f, def.fit(box, b.look.hit()).scale(), true, now);
+            s = Prop.stand(b.store(), lit, new Vector3d(u.pos), 0f, copy.fit(box, special, b.look.hit()).scale(), true, now);
         } else {
             Vector3d eye = b.camera.eye() != null ? b.camera.eye() : b.overEye;
-            Prop.Placed p = Prop.place(def, b.arena, u.pos, box, u.unit.side == Unit.ENEMIES, eye, b.look.hit());
+            Prop.Placed p = Prop.place(copy, b.arena, u.pos, box, u.unit.side == Unit.ENEMIES, special, eye, b.look.hit());
             s = Prop.stand(b.store(), lit, p.floor(), p.yaw(), p.scale(), true, now);
         }
         if (s != null) b.runners.add(s);

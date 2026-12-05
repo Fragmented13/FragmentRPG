@@ -255,9 +255,13 @@ class PropAssetsTest {
         if (node.has("children")) for (JsonElement c : node.getAsJsonArray("children")) faces(c.getAsJsonObject(), tex, id, tracks);
     }
 
+    /**
+     * Since Dec 5 no prop of a fight has a lamp (Angel, on the frames of a night fight, where a Maul's lamp turned the
+     * whole enemy line red: "no lamp"): a hit glows because its drawing is fullbright, and lights nothing. A trial may
+     * still carry one, and check 17 takes one as a word; what a lamp has to be is still held here.
+     */
     @Test
-    void aPropsLampFlaresWithItAndDiesBeforeItsClipEnds() throws IOException {
-        int lamps = 0;
+    void aPropOfAFightHasNoLampAndALampOnlyDies() throws IOException {
         for (Prop.Def d : Prop.all().values()) {
             JsonObject asset = read(MODELS.resolve(d.id() + ".json"));
             JsonObject entry = asset.getAsJsonObject("AnimationSets").getAsJsonObject(d.clip()).getAsJsonArray("Animations").get(0).getAsJsonObject();
@@ -266,30 +270,44 @@ class PropAssetsTest {
                 // pose is under the floor: 0.1.14 showed its drawings rise through the lawn (Dec 4)
                 assertTrue(entry.has("BlendingDuration") && entry.get("BlendingDuration").getAsDouble() == 0, d.id() + ": its clip starts where its first key says, with no blending");
             }
-            if (d.lamp().isEmpty()) continue;
-            lamps++;
-            assertFalse(asset.has("Light"), d.id() + " has a lamp in steps and a light in its model asset: the asset's is on for as long as the prop is there");
-            Prop.Lamp first = d.lamp().get(0), last = d.lamp().get(d.lamp().size() - 1);
-            assertTrue(first.ms() == 0 && first.lit(), d.id() + ": the lamp is lit with the clip's first frame");
-            assertFalse(last.lit(), d.id() + ": the lamp's last step puts it out");
-            assertTrue(last.ms() < d.breakMs(), d.id() + ": the lamp is out before the drawing has ended (at " + last.ms() + " of " + d.breakMs() + " ms)");
-            int before = -1, bright = 99;
-            for (Prop.Lamp l : d.lamp()) {
-                assertTrue(l.ms() > before, d.id() + ": the lamp's steps come one after the other");
-                before = l.ms();
-                if (!l.lit()) continue;
-                for (int level : new int[]{l.red(), l.green(), l.blue()}) assertTrue(level >= 0 && level <= 15, d.id() + ": a light's level is 0 to 15, not " + level);
-                assertTrue(l.radius() >= 1 && l.radius() <= 6, d.id() + ": a hit lights what it hits, not the lawn: radius " + l.radius());
-                int most = Math.max(l.red(), Math.max(l.green(), l.blue()));
-                assertTrue(most > 0 && most <= bright, d.id() + ": the lamp only dies down (" + l + ")");
-                bright = most;
-                assertTrue(l.green() <= most - 4 || l.green() < 6, d.id() + ": little green in a lamp over a lawn (" + l + ")");
+            if (!d.trial()) {
+                assertTrue(d.lamp().isEmpty(), d.id() + " is a prop of a fight and has a lamp: a hit lights nothing (Angel, Dec 5)");
+                assertFalse(asset.has("Light"), d.id() + " is a prop of a fight and has a light in its model asset");
             }
+            if (d.lamp().isEmpty()) continue;
+            assertFalse(asset.has("Light"), d.id() + " has a lamp in steps and a light in its model asset: the asset's is on for as long as the prop is there");
+            lampDies(d.id(), d.lamp(), d.breakMs());
         }
-        assertTrue(lamps >= 2, "the ice impact and the claw swipe each have a lamp");
-        // the calm setting's hit has none (EffectCue.stand): the same prop, its lamp taken off
-        Prop.Def calm = Prop.def("Rpg_Prop_Ice_Impact").withLamp(List.of());
-        assertTrue(calm.lamp().isEmpty() && calm.fits() == Prop.def("Rpg_Prop_Ice_Impact").fits() && calm.front() == Prop.def("Rpg_Prop_Ice_Impact").front());
+        // the lamps the two hits had until Dec 5, as check 17 still takes them: each flares with the clip's first frame and only dies
+        Prop.Def ice = Prop.def("Rpg_Prop_Ice_Impact"), claws = Prop.def("Rpg_Prop_Claw_Swipe");
+        lampDies("the ice impact's old lamp", Prop.lamp("0.39f.3_83.28c.3_183.146.2_300.023.2_417.off"), ice.breakMs());
+        lampDies("the claw swipe's old lamp", Prop.lamp("0.f83.3_133.c52.3_267.831.2_400.410.2_533.off"), claws.breakMs());
+        // a prop with another lamp is the same prop in everything else
+        Prop.Def lit = ice.withLamp(Prop.lamp("0.39f.3_417.off"));
+        assertEquals(2, lit.lamp().size());
+        assertTrue(lit.fits() == ice.fits() && lit.front() == ice.front() && lit.lean() == ice.lean() && lit.chest() == ice.chest() && lit.id().equals(ice.id()));
+        Prop.Def mid = Prop.def("Rpg_Prop_Ice_Impact_Mid").withLamp(List.of());
+        assertTrue(mid.lamp().isEmpty() && "Rpg_Prop_Ice_Impact".equals(mid.of()) && mid.chest() == Prop.def("Rpg_Prop_Ice_Impact_Mid").chest());
+    }
+
+    private static void lampDies(String id, List<Prop.Lamp> lamp, int breakMs) {
+        assertNotNull(lamp, id + " is no lamp");
+        Prop.Lamp first = lamp.get(0), last = lamp.get(lamp.size() - 1);
+        assertTrue(first.ms() == 0 && first.lit(), id + ": the lamp is lit with the clip's first frame");
+        assertFalse(last.lit(), id + ": the lamp's last step puts it out");
+        assertTrue(last.ms() < breakMs, id + ": the lamp is out before the drawing has ended (at " + last.ms() + " of " + breakMs + " ms)");
+        int before = -1, bright = 99;
+        for (Prop.Lamp l : lamp) {
+            assertTrue(l.ms() > before, id + ": the lamp's steps come one after the other");
+            before = l.ms();
+            if (!l.lit()) continue;
+            for (int level : new int[]{l.red(), l.green(), l.blue()}) assertTrue(level >= 0 && level <= 15, id + ": a light's level is 0 to 15, not " + level);
+            assertTrue(l.radius() >= 1 && l.radius() <= 6, id + ": a hit lights what it hits, not the lawn: radius " + l.radius());
+            int most = Math.max(l.red(), Math.max(l.green(), l.blue()));
+            assertTrue(most > 0 && most <= bright, id + ": the lamp only dies down (" + l + ")");
+            bright = most;
+            assertTrue(l.green() <= most - 4 || l.green() < 6, id + ": little green in a lamp over a lawn (" + l + ")");
+        }
     }
 
     @Test
@@ -308,27 +326,33 @@ class PropAssetsTest {
         }
     }
 
+    static final dev.fragment.rpg.stage.Stage.HitNumbers HIT = new dev.fragment.rpg.stage.Stage.HitNumbers(0.5, 1.0, 1.4, 0.05, 0.62, 0.515);
+
     /**
      * A flat prop is fitted to what it hits (Stage.hit; 0.1.17): props.json says the height of the unit it was drawn
-     * for, which is the wolf's in clips.json, and how far toward the camera its drawings hang, which is where the
-     * model has them. A prop that stands on the ground is stood as it is.
+     * for, which is the wolf's in clips.json, how far toward the camera its drawings hang, which is where the model
+     * has them, and how high its middle hangs, which is where its flash is thrown out. A prop that stands on the
+     * ground is stood as it is.
      */
     @Test
     void aFlatPropSaysWhatItIsFittedBy() throws IOException {
         double wolf = read(DATA.resolve("clips.json")).getAsJsonObject("units").getAsJsonObject("Wolf").getAsJsonArray("box").get(3).getAsDouble();
+        dev.fragment.rpg.stage.Stage.Size bear = new dev.fragment.rpg.stage.Stage.Size(1.5, 1.1, 0.84, 2.17);
         int flats = 0;
         for (Prop.Def d : Prop.all().values()) {
             if (d.ground()) {
-                assertTrue(d.fits() == 0 && d.front() == 0 && d.lean() == 0, d.id() + " stands on the ground and is stood as it is");
-                assertEquals(new dev.fragment.rpg.stage.Stage.HitPlace(1, 3, -0.5, 0, 1),
-                        d.place(new dev.fragment.rpg.stage.Stage.Size(1.5, 1.1, 0.84, 2.17), true, new double[]{3, -0.5}, new double[]{-1, 13}, new dev.fragment.rpg.stage.Stage.HitNumbers(0.5, 1.4, 0.05)));
-                assertEquals(new dev.fragment.rpg.stage.Stage.Hit(1, 0), d.fit(new dev.fragment.rpg.stage.Stage.Size(1.5, 1.1, 0.84, 2.17), new dev.fragment.rpg.stage.Stage.HitNumbers(0.5, 1.4, 0.05)));
+                assertTrue(d.fits() == 0 && d.front() == 0 && d.lean() == 0 && d.chest() == 0 && d.of() == null, d.id() + " stands on the ground and is stood as it is");
+                assertEquals(new dev.fragment.rpg.stage.Stage.HitPlace(1, 3, -0.5, 0, 1), d.place(bear, true, false, new double[]{3, -0.5}, new double[]{-1, 13}, HIT));
+                assertEquals(new dev.fragment.rpg.stage.Stage.Hit(1, 0), d.fit(bear, true, HIT));
+                assertEquals(d, Prop.level(d, bear, false, HIT), d.id() + " has no copies");
                 continue;
             }
             flats++;
             assertEquals(wolf, d.fits(), 1e-9, d.id() + " was drawn for a wolf");
             JsonObject asset = read(MODELS.resolve(d.id() + ".json"));
             JsonObject model = read(COMMON.resolve(asset.get("Model").getAsString()));
+            JsonObject clip = read(COMMON.resolve(asset.getAsJsonObject("AnimationSets").getAsJsonObject(d.clip()).getAsJsonArray("Animations")
+                    .get(0).getAsJsonObject().get("Animation").getAsString()));
             int drawings = 0;
             for (JsonElement n : model.getAsJsonArray("nodes").get(0).getAsJsonObject().getAsJsonArray("children")) {
                 JsonObject node = n.getAsJsonObject();
@@ -338,13 +362,88 @@ class PropAssetsTest {
             }
             assertTrue(drawings >= 1, d.id() + " has no drawing");
             assertTrue(Math.abs(d.lean()) <= 0.4, d.id() + ": the middle of its ink is " + d.lean() + " from its place");
-            assertEquals(1.0, d.fit(new dev.fragment.rpg.stage.Stage.Size(1.5, 1.69, 0.49, wolf), new dev.fragment.rpg.stage.Stage.HitNumbers(0.5, 1.4, 0.05)).scale(), 1e-9,
+            assertEquals(1.0, d.fit(new dev.fragment.rpg.stage.Stage.Size(1.5, 1.69, 0.49, wolf), false, HIT).scale(), 1e-9,
                     d.id() + " at the wolf it was drawn for is as it was built");
+            // chest: the flash is a star thrown out about the prop's middle
+            Reach flash = pose(model, clip, 3).stream().filter(r -> r.name().equals("Flash")).findFirst().orElseThrow();
+            assertEquals(d.chest(), (flash.low() + flash.high()) / 2 / 64.0, 0.02, d.id() + ": chest is where its flash is thrown out");
         }
         assertTrue(flats >= 2, "the ice impact and the claw swipe");
         // measured by prop3.py from the drawings (0.1.18): the claw's three marks lean to one side, the ice burst does not
         assertEquals(0.22, Prop.def("Rpg_Prop_Claw_Swipe").lean(), 0.03);
         assertEquals(0.0, Prop.def("Rpg_Prop_Ice_Impact").lean(), 0.03);
+    }
+
+    /**
+     * A hit is one size on every ordinary unit (Angel, Dec 5), so a taller unit is reached by a copy of the prop that
+     * hangs higher (0.1.19): the same prop in everything but its height, with its prop's texture, and with blocks
+     * that still fall to the floor and never through it.
+     */
+    @Test
+    void aHigherCopyIsItsPropHungHigherAndItsBlocksStillFallToTheFloor() throws IOException {
+        int copies = 0, ofAFight = 0;
+        for (Prop.Def d : Prop.all().values()) {
+            if (d.ground()) continue;
+            JsonObject asset = read(MODELS.resolve(d.id() + ".json"));
+            JsonObject model = read(COMMON.resolve(asset.get("Model").getAsString()));
+            JsonObject clip = read(COMMON.resolve(asset.getAsJsonObject("AnimationSets").getAsJsonObject(d.clip()).getAsJsonArray("Animations")
+                    .get(0).getAsJsonObject().get("Animation").getAsString()));
+            // whatever the height: no block it throws is ever under the floor while it shows (it lies there on a corner).
+            // The flash is a quad whose empty corners dip under the lawn, which hides them.
+            for (int frame = 1; frame <= clip.get("duration").getAsInt(); frame++) {
+                for (Reach r : pose(model, clip, frame)) {
+                    if (!r.name().startsWith("Bit")) continue;
+                    assertTrue(r.low() / 64.0 > -0.1, d.id() + ": " + r.name() + " is " + r.low() / 64.0 + " blocks under the floor at frame " + frame);
+                }
+            }
+            if (d.of() == null) continue;
+            copies++;
+            if (!d.trial()) ofAFight++;
+            Prop.Def own = Prop.def(d.of());
+            assertNotNull(own, d.id() + " is a copy of " + d.of() + ", which props.json lacks");
+            assertTrue(own.of() == null, d.id() + " is a copy of a copy");
+            assertEquals(own.trial(), d.trial(), d.id() + " and its prop are both trials or neither");
+            assertTrue(d.chest() > own.chest() + 0.1, d.id() + " hangs higher than its prop: " + d.chest() + " over " + own.chest());
+            assertTrue(d.fits() == own.fits() && d.front() == own.front() && d.lean() == own.lean() && d.ms() == own.ms() && d.breakMs() == own.breakMs()
+                    && d.clip().equals(own.clip()) && d.wide() == own.wide() && d.deep() == own.deep() && d.lamp().equals(own.lamp()), d.id() + " differs from its prop in more than its height");
+            assertEquals(read(MODELS.resolve(own.id() + ".json")).get("Texture").getAsString(), asset.get("Texture").getAsString(), d.id() + " shows its prop's texture");
+            // the same shapes: every node of the prop, under the same name
+            assertEquals(names(read(COMMON.resolve(read(MODELS.resolve(own.id() + ".json")).get("Model").getAsString()))), names(model), d.id() + " has its prop's shapes");
+            // an ice block that has the time comes down to the floor: the lowest any block of the copy gets is the floor, not the height it was lifted by
+            double lowest = Double.MAX_VALUE;
+            for (int frame = 1; frame <= clip.get("duration").getAsInt(); frame++) {
+                for (Reach r : pose(model, clip, frame)) if (r.name().startsWith("Bit")) lowest = Math.min(lowest, r.low() / 64.0);
+            }
+            assertTrue(lowest < d.chest() - own.chest(), d.id() + ": its blocks come no lower than " + lowest + ", as if the floor were lifted with it");
+        }
+        assertEquals(4, ofAFight, "the ice impact and the claw swipe each have two higher copies");
+        assertTrue(copies >= ofAFight, "and a trial that is a hit has its own (the bite: it lands on the hero and on a bear)");
+        for (String id : new String[]{"Rpg_Prop_Ice_Impact", "Rpg_Prop_Claw_Swipe"}) {
+            List<Prop.Def> all = Prop.copies(Prop.def(id));
+            assertEquals(List.of(id, id + "_Mid", id + "_High"), all.stream().map(Prop.Def::id).toList(), "the lowest first");
+            assertEquals(all, Prop.copies(Prop.def(id + "_High")), "asked through a copy, the same three");
+            assertEquals(58 / 64.0, all.get(0).chest(), 0.001);
+            assertEquals(77 / 64.0, all.get(1).chest(), 0.001);
+            assertEquals(99 / 64.0, all.get(2).chest(), 0.001);
+            // a wolf has the prop as it was drawn, the hero the copy at a person's chest, a Trork Warrior the high one, a bear the middle one
+            assertEquals(id, Prop.level(Prop.def(id), new dev.fragment.rpg.stage.Stage.Size(1.5, 1.69, 0.49, 1.76), false, HIT).id());
+            assertEquals(id + "_Mid", Prop.level(Prop.def(id), new dev.fragment.rpg.stage.Stage.Size(0.23, 0.20, 0.39, 1.89), false, HIT).id());
+            assertEquals(id + "_High", Prop.level(Prop.def(id), new dev.fragment.rpg.stage.Stage.Size(0.84, 0.21, 0.85, 2.31), false, HIT).id());
+            assertEquals(id + "_Mid", Prop.level(Prop.def(id), new dev.fragment.rpg.stage.Stage.Size(1.52, 1.08, 0.84, 2.17), false, HIT).id());
+            // a Chieftain is special: larger (1.31), and the middle copy scaled reaches its chest
+            assertEquals(id + "_Mid", Prop.level(Prop.def(id), new dev.fragment.rpg.stage.Stage.Size(0.84, 0.21, 0.85, 2.31), true, HIT).id());
+        }
+    }
+
+    private static List<String> names(JsonObject model) {
+        List<String> out = new ArrayList<>();
+        for (JsonElement n : model.getAsJsonArray("nodes")) names(n.getAsJsonObject(), out);
+        return out;
+    }
+
+    private static void names(JsonObject node, List<String> out) {
+        out.add(node.get("name").getAsString());
+        if (node.has("children")) for (JsonElement c : node.getAsJsonArray("children")) names(c.getAsJsonObject(), out);
     }
 
     @Test
