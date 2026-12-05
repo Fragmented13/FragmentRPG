@@ -20,6 +20,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -252,6 +253,56 @@ class PropAssetsTest {
             }
         }
         if (node.has("children")) for (JsonElement c : node.getAsJsonArray("children")) faces(c.getAsJsonObject(), tex, id, tracks);
+    }
+
+    @Test
+    void aPropsLampFlaresWithItAndDiesBeforeItsClipEnds() throws IOException {
+        int lamps = 0;
+        for (Prop.Def d : Prop.all().values()) {
+            JsonObject asset = read(MODELS.resolve(d.id() + ".json"));
+            JsonObject entry = asset.getAsJsonObject("AnimationSets").getAsJsonObject(d.clip()).getAsJsonArray("Animations").get(0).getAsJsonObject();
+            if (!d.ground()) {
+                // an animation blends in from the rest pose over 0.2 s unless it says otherwise, and this prop's rest
+                // pose is under the floor: 0.1.14 showed its drawings rise through the lawn (Dec 4)
+                assertTrue(entry.has("BlendingDuration") && entry.get("BlendingDuration").getAsDouble() == 0, d.id() + ": its clip starts where its first key says, with no blending");
+            }
+            if (d.lamp().isEmpty()) continue;
+            lamps++;
+            assertFalse(asset.has("Light"), d.id() + " has a lamp in steps and a light in its model asset: the asset's is on for as long as the prop is there");
+            Prop.Lamp first = d.lamp().get(0), last = d.lamp().get(d.lamp().size() - 1);
+            assertTrue(first.ms() == 0 && first.lit(), d.id() + ": the lamp is lit with the clip's first frame");
+            assertFalse(last.lit(), d.id() + ": the lamp's last step puts it out");
+            assertTrue(last.ms() < d.breakMs(), d.id() + ": the lamp is out before the drawing has ended (at " + last.ms() + " of " + d.breakMs() + " ms)");
+            int before = -1, bright = 99;
+            for (Prop.Lamp l : d.lamp()) {
+                assertTrue(l.ms() > before, d.id() + ": the lamp's steps come one after the other");
+                before = l.ms();
+                if (!l.lit()) continue;
+                for (int level : new int[]{l.red(), l.green(), l.blue()}) assertTrue(level >= 0 && level <= 15, d.id() + ": a light's level is 0 to 15, not " + level);
+                assertTrue(l.radius() >= 1 && l.radius() <= 6, d.id() + ": a hit lights what it hits, not the lawn: radius " + l.radius());
+                int most = Math.max(l.red(), Math.max(l.green(), l.blue()));
+                assertTrue(most > 0 && most <= bright, d.id() + ": the lamp only dies down (" + l + ")");
+                bright = most;
+                assertTrue(l.green() <= most - 4 || l.green() < 6, d.id() + ": little green in a lamp over a lawn (" + l + ")");
+            }
+        }
+        assertTrue(lamps >= 2, "the ice impact and the claw swipe each have a lamp");
+    }
+
+    @Test
+    void aLampIsOneWordOfACommand() {
+        List<Prop.Lamp> l = Prop.lamp("0.39f.3_83.28C.3_417.off");
+        assertNotNull(l);
+        assertEquals(3, l.size());
+        assertEquals(new Prop.Lamp(0, 3, 9, 15, 3), l.get(0));
+        assertEquals(new Prop.Lamp(83, 2, 8, 12, 3), l.get(1));
+        assertFalse(l.get(2).lit());
+        assertEquals(417, l.get(2).ms());
+        assertEquals(3, l.get(0).light().radius);
+        assertEquals(15, l.get(0).light().blue);
+        for (String no : new String[]{null, "", "slash", "packet", "dark", "0.39f", "0.39f.3_", "0.39f.3_0.28c.3", "0.zzz.3", "0.39f.3_50.28c.99", "39f.3"}) {
+            assertNull(Prop.lamp(no), "not a lamp: " + no);
+        }
     }
 
     @Test

@@ -16,16 +16,13 @@
       "Z": 0.6
     }
   },
-  "Light": {
-    "Color": "#8cf",
-    "Radius": 4
-  },
   "AnimationSets": {
     "Play": {
       "Animations": [
         {
           "Animation": "Items/FragmentRPG/Props/Animations/Impact/Play.blockyanim",
-          "Looping": false
+          "Looping": false,
+          "BlendingDuration": 0
         }
       ]
     }

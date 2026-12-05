@@ -10,12 +10,14 @@ import com.hypixel.hytale.component.RemoveReason;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.math.vector.Rotation3f;
 import com.hypixel.hytale.protocol.AnimationSlot;
+import com.hypixel.hytale.protocol.ColorLight;
 import com.hypixel.hytale.server.core.asset.type.model.config.Model;
 import com.hypixel.hytale.server.core.asset.type.model.config.ModelAsset;
 import com.hypixel.hytale.server.core.entity.AnimationUtils;
 import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.modules.entity.DespawnComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.ActiveAnimationComponent;
+import com.hypixel.hytale.server.core.modules.entity.component.DynamicLight;
 import com.hypixel.hytale.server.core.modules.entity.component.Intangible;
 import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
@@ -27,7 +29,9 @@ import org.joml.Vector3d;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
@@ -41,6 +45,12 @@ import java.util.function.Consumer;
  * <p>A flat effect can be a prop too (Angel, the same evening: "makes me think if we could improve the 'flats'"):
  * its drawings on quads in a model, because a particle can neither glow nor light anything and a model can do both
  * (tech notes, "What a particle cannot do", "Flats as props").
+ *
+ * <p>A prop's lamp is the server's: a DynamicLight on the entity (the component a dropped torch lights the ground
+ * with; 0.7.7, read with javap: EntitySystems.DynamicLightTracker sends a changed light to whoever sees the entity),
+ * changed in the steps props.json gives while the clip plays, and taken off before the clip ends. A light in the
+ * model asset is on for as long as the entity is there, which for a hit of half a second read as a floodlight
+ * switched on and off (0.1.14, Dec 4).
  *
  * <p>The model's +Z is the side it is painted to be seen from, and its +X runs along the lane toward the enemies: a
  * model's +Z is the way its entity faces, which is (-sin yaw, -cos yaw), so a prop is stood at the arena's yaw less a
@@ -62,13 +72,41 @@ final class Prop {
     record Beat(String system, String sound) { }
 
     /**
-     * One prop as props.json has it: its clip, how long that is, when it breaks (a flat prop's: when its drawing
-     * ends), its size in blocks when it is out, and whether it stands on the floor (a flat prop hangs at a chest's
-     * height above the floor it is stood on).
+     * One step of a prop's lamp: from this long after the clip's start the prop gives this light (three levels of 0
+     * to 15 and a radius in blocks), or, with a radius under 0, none.
      */
-    record Def(String id, String clip, int ms, int breakMs, double wide, double deep, double tall, boolean ground, Beat erupt, Beat broke) {
+    record Lamp(int ms, int red, int green, int blue, int radius) {
+        static Lamp out(int ms) {
+            return new Lamp(ms, 0, 0, 0, -1);
+        }
+
+        boolean lit() {
+            return radius >= 0;
+        }
+
+        ColorLight light() {
+            return new ColorLight((byte) radius, (byte) red, (byte) green, (byte) blue);
+        }
+
+        @Override
+        public String toString() {
+            return ms + " ms " + (lit() ? "#" + Integer.toHexString(red) + Integer.toHexString(green) + Integer.toHexString(blue) + " radius " + radius : "out");
+        }
+    }
+
+    /**
+     * One prop as props.json has it: its clip, how long that is, when it breaks (a flat prop's: when its drawing
+     * ends), its size in blocks when it is out, whether it stands on the floor (a flat prop hangs at a chest's
+     * height above the floor it is stood on), and its lamp's steps (none: no lamp).
+     */
+    record Def(String id, String clip, int ms, int breakMs, double wide, double deep, double tall, boolean ground, Beat erupt, Beat broke, List<Lamp> lamp) {
         boolean trial() {
             return id.startsWith("Rpg_Trial_");
+        }
+
+        /** The same prop with another lamp: a check tries lamps without a new build. */
+        Def withLamp(List<Lamp> other) {
+            return new Def(id, clip, ms, breakMs, wide, deep, tall, ground, erupt, broke, List.copyOf(other));
         }
     }
 
@@ -100,6 +138,46 @@ final class Prop {
         return new Beat(b.has("system") ? b.get("system").getAsString() : null, b.has("sound") ? b.get("sound").getAsString() : null);
     }
 
+    private static final java.util.regex.Pattern LAMP_WORD =
+            java.util.regex.Pattern.compile("\\d+\\.(?:[0-9a-f]{3}\\.\\d+|off)(?:_\\d+\\.(?:[0-9a-f]{3}\\.\\d+|off))*");
+
+    /** A colour of three levels, "#39f", and a radius as one step of a lamp; null if it is not such a colour. */
+    static Lamp lamp(int ms, String color, int radius) {
+        String c = color == null ? "" : color.startsWith("#") ? color.substring(1) : color;
+        if (!c.matches("[0-9a-fA-F]{3}") || radius < 0 || radius > 30) return null;
+        return new Lamp(ms, Character.digit(c.charAt(0), 16), Character.digit(c.charAt(1), 16), Character.digit(c.charAt(2), 16), radius);
+    }
+
+    /**
+     * A lamp as one word of a command: steps joined by "_", each "ms.rgb.radius" or "ms.off", as
+     * "0.39f.3_83.28c.3_183.146.2_417.off". Null if the word is not a lamp.
+     */
+    static List<Lamp> lamp(String word) {
+        if (word == null || !LAMP_WORD.matcher(word.toLowerCase(java.util.Locale.ROOT)).matches()) return null;
+        List<Lamp> out = new ArrayList<>();
+        for (String step : word.toLowerCase(java.util.Locale.ROOT).split("_")) {
+            String[] w = step.split("\\.");
+            int ms = Integer.parseInt(w[0]);
+            Lamp l = w[1].equals("off") ? Lamp.out(ms) : lamp(ms, w[1], Integer.parseInt(w[2]));
+            if (l == null || (!out.isEmpty() && ms <= out.get(out.size() - 1).ms())) return null;
+            out.add(l);
+        }
+        return out;
+    }
+
+    private static List<Lamp> lamp(JsonObject o) {
+        List<Lamp> out = new ArrayList<>();
+        if (!o.has("lamp")) return out;
+        for (JsonElement e : o.getAsJsonArray("lamp")) {
+            JsonObject s = e.getAsJsonObject();
+            int ms = s.get("ms").getAsInt();
+            Lamp l = s.has("color") ? lamp(ms, s.get("color").getAsString(), s.get("radius").getAsInt()) : Lamp.out(ms);
+            if (l == null) throw new IllegalStateException("rpg/props.json: a lamp's step is no light: " + s);
+            out.add(l);
+        }
+        return out;
+    }
+
     private static Map<String, Def> read() {
         Map<String, Def> out = new LinkedHashMap<>();
         try (InputStream in = Prop.class.getClassLoader().getResourceAsStream("rpg/props.json")) {
@@ -110,7 +188,7 @@ final class Prop {
                 JsonObject o = e.getValue().getAsJsonObject();
                 out.put(e.getKey(), new Def(e.getKey(), o.get("clip").getAsString(), o.get("ms").getAsInt(), o.get("breakMs").getAsInt(),
                         o.get("wide").getAsDouble(), o.get("deep").getAsDouble(), o.get("tall").getAsDouble(),
-                        !o.has("ground") || o.get("ground").getAsBoolean(), beat(o, "erupt"), beat(o, "break")));
+                        !o.has("ground") || o.get("ground").getAsBoolean(), beat(o, "erupt"), beat(o, "break"), List.copyOf(lamp(o))));
             }
         } catch (java.io.IOException e) {
             throw new IllegalStateException("cannot read rpg/props.json", e);
@@ -143,11 +221,14 @@ final class Prop {
             h.addComponent(TransformComponent.getComponentType(), new TransformComponent(new Vector3d(floor).add(0, LIFT, 0), new Rotation3f(0f, yaw, 0f)));
             h.addComponent(NetworkId.getComponentType(), new NetworkId(store.getExternalData().takeNextNetworkId()));
             h.addComponent(ModelComponent.getComponentType(), new ModelComponent(model));
+            // a lamp that is lit from the clip's first frame is on the entity when it is added, as the clip is
+            boolean lit = atSpawn && !def.lamp().isEmpty() && def.lamp().get(0).ms() == 0 && def.lamp().get(0).lit();
             if (atSpawn) {
                 ActiveAnimationComponent playing = new ActiveAnimationComponent();
                 playing.setPlayingAnimation(AnimationSlot.Status, def.clip());
                 h.addComponent(ActiveAnimationComponent.getComponentType(), playing);
             }
+            if (lit) h.addComponent(DynamicLight.getComponentType(), new DynamicLight(def.lamp().get(0).light()));
             h.ensureComponent(UUIDComponent.getComponentType());
             h.ensureComponent(Intangible.getComponentType());
             h.ensureComponent(EntityStore.REGISTRY.getNonSerializedComponentType());
@@ -155,7 +236,7 @@ final class Prop {
             TimeResource time = store.getResource(TimeResource.getResourceType());
             h.addComponent(DespawnComponent.getComponentType(), DespawnComponent.despawnInSeconds(time, (def.ms() + SEEN_AFTER + GONE_AFTER) / 1000f + 2f));
             Ref<EntityStore> ref = store.addEntity(h, AddReason.SPAWN);
-            return ref == null ? null : new Standing(store, ref, def, new Vector3d(floor), atSpawn, now);
+            return ref == null ? null : new Standing(store, ref, def, new Vector3d(floor), atSpawn, now, lit ? 1 : 0);
         } catch (RuntimeException e) {
             Quiet.once("standing " + def.id(), e);
             return null;
@@ -174,14 +255,17 @@ final class Prop {
         Consumer<String> beats;
         private long clip = -1;
         private boolean broke;
+        /** The lamp's next step. */
+        private int step;
 
-        Standing(Store<EntityStore> store, Ref<EntityStore> ref, Def def, Vector3d floor, boolean atSpawn, long now) {
+        Standing(Store<EntityStore> store, Ref<EntityStore> ref, Def def, Vector3d floor, boolean atSpawn, long now, int step) {
             this.store = store;
             this.ref = ref;
             this.def = def;
             this.floor = floor;
             this.atSpawn = atSpawn;
             this.start = now;
+            this.step = step;
         }
 
         /** When the clip started at the server, or -1 while it has not. */
@@ -204,6 +288,7 @@ final class Prop {
                 }
                 if (beats != null) beats.accept("erupt");
             }
+            while (step < def.lamp().size() && now - clip >= def.lamp().get(step).ms()) lamp(def.lamp().get(step++));
             if (!broke && now - clip >= def.breakMs()) {
                 broke = true;
                 if (beats != null) beats.accept("break");
@@ -213,6 +298,21 @@ final class Prop {
                 return false;
             }
             return true;
+        }
+
+        /** Sets the prop's light to a step of its lamp: changed if it has one, added if not, taken off for "out". */
+        private void lamp(Lamp l) {
+            try {
+                if (!l.lit()) {
+                    store.removeComponentIfExists(ref, DynamicLight.getComponentType());
+                    return;
+                }
+                DynamicLight have = store.getComponent(ref, DynamicLight.getComponentType());
+                if (have != null) have.setColorLight(l.light());
+                else store.addComponent(ref, DynamicLight.getComponentType(), new DynamicLight(l.light()));
+            } catch (RuntimeException e) {
+                Quiet.once("the lamp of " + def.id(), e);
+            }
         }
 
         /** Takes the prop away at once (a run that is stopped). */

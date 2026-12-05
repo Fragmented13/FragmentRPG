@@ -732,17 +732,24 @@ final class Checks {
     // ---- 17. a flat effect as a prop (it glows, it lights, it has a back and a front) beside the same as particles
 
     /**
-     * /rpg check 17 [slash] [packet]. The two wolves of check 16. At the near one ("new") a flat effect plays as a
-     * prop: its drawings on quads in a model of ours, fullbright, with a lamp, a flash behind the wolf and blocks
-     * that fly. At the far one ("old") the same drawings play as the trial flipbook, a particle. The ice impact, or
-     * with slash the claw swipe. Ten times, three seconds apart.
+     * /rpg check 17 [slash] [packet | dark | a lamp]. The two wolves of check 16. At the near one ("new") a flat
+     * effect plays as a prop: its drawings on quads in a model of ours, fullbright, with a lamp that flares and dies,
+     * a flash behind the wolf and blocks that fly. At the far one ("old") the same drawings play as the trial
+     * flipbook, a particle. The ice impact, or with slash the claw swipe. Ten times, three seconds apart. dark: no
+     * lamp. A lamp is tried without a new build as one word, its steps joined by "_", each ms.rgb.radius or ms.off:
+     * /rpg check 17 slash 0.f83.3_133.c52.3_267.831.2_533.off
      */
     private static String seventeen(Run r, String arg, String more) {
         String words = ((arg == null ? "" : arg) + " " + (more == null ? "" : more)).toLowerCase(java.util.Locale.ROOT);
         boolean slash = words.contains("slash") || words.contains("claw"), atSpawn = !words.contains("packet");
-        Prop.Def def = Prop.def(slash ? "Rpg_Trial_Slash" : "Rpg_Trial_Impact");
+        Prop.Def own = Prop.def(slash ? "Rpg_Trial_Slash" : "Rpg_Trial_Impact");
         String old = slash ? "Rpg_Trial_Claw" : "Rpg_Trial_FrostBurst";
-        if (def == null) return "props.json has no such prop.";
+        if (own == null) return "props.json has no such prop.";
+        List<Prop.Lamp> tried = Prop.lamp(arg) != null ? Prop.lamp(arg) : Prop.lamp(more);
+        if (tried == null && words.matches(".*\\d\\..*")) {
+            return "A lamp is one word, its steps joined by _, each ms.rgb.radius or ms.off, later and later: 0.39f.3_83.28c.3_417.off";
+        }
+        Prop.Def def = tried != null ? own.withLamp(tried) : words.contains("dark") ? own.withLamp(List.of()) : own;
         if (com.hypixel.hytale.server.core.asset.type.model.config.ModelAsset.getAssetMap().getAsset(def.id()) == null) {
             return "The pack's model " + def.id() + " is not loaded (the server log says why).";
         }
@@ -773,8 +780,8 @@ final class Checks {
                 p.beats = beat -> {
                     if (!beat.equals("erupt")) return;
                     particle(r, old, new Vector3d(far).add(0, 0.9, 0));
-                    log(17, "%d: the prop %s (its clip %s) at the near wolf and the particle system %s at the far one, %d ms after the stand", round, def.id(),
-                            atSpawn ? "on it when it was added" : "sent", old, System.currentTimeMillis() - now);
+                    log(17, "%d: the prop %s (its clip %s; lamp %s) at the near wolf and the particle system %s at the far one, %d ms after the stand", round, def.id(),
+                            atSpawn ? "on it when it was added" : "sent", def.lamp().isEmpty() ? "none" : def.lamp(), old, System.currentTimeMillis() - now);
                 };
                 standing.add(p);
             });
@@ -783,7 +790,8 @@ final class Checks {
             long now = System.currentTimeMillis();
             standing.removeIf(p -> !p.run(now));
         };
-        ask(r, "at the wolf called new the " + (slash ? "claw swipe" : "ice impact") + " plays as a model of ours (" + def.id() + ": its drawings on quads, a lamp, a flash "
+        ask(r, "at the wolf called new the " + (slash ? "claw swipe" : "ice impact") + " plays as a model of ours (" + def.id() + ": its drawings on quads, "
+                + (def.lamp().isEmpty() ? "no lamp" : "a lamp that flares and dies" + (tried != null ? " (the one you gave)" : "")) + ", a flash "
                 + "behind the wolf, blocks that fly); at the wolf called old the same drawings play as particles (" + old + "). " + rounds
                 + " times, three seconds apart. Does the new one glow and light the wolf, and is the old one's crispness kept?");
         r.until = 1500L + 3000L * (rounds - 1) + def.ms() + 700;
@@ -1216,8 +1224,9 @@ final class Checks {
                 + "panel, a swapped texture, 1x or 2x, baked words, the game's own picture of a creature (11 <role> for another's; "
                 + "11 head: its head alone, cut by a mask); 16 [glow] [full] [packet]: ice spikes as a model of ours in blocks beside the "
                 + "same as a flat picture (glow: it makes its own light; full: with its beats' particles and sounds; packet: its clip "
-                + "is sent after it, not put on it); 17 [slash]: a flat effect as a model of ours (it glows, carries a lamp, has a "
-                + "flash behind the wolf and blocks that fly) beside the same drawings as particles: the ice impact, or the claw swipe";
+                + "is sent after it, not put on it); 17 [slash] [dark | a lamp]: a flat effect as a model of ours (it glows, has a lamp that "
+                + "flares and dies, a flash behind the wolf and blocks that fly) beside the same drawings as particles: the ice impact, or "
+                + "the claw swipe; dark: no lamp; a lamp to try is one word, as 0.39f.3_83.28c.3_417.off (ms.rgb.radius, joined by _)";
     }
 
     static void tell(PlayerRef p, String s) {

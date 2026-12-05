@@ -1,5 +1,5 @@
 {
- "about": "Effect props: a model of ours stood under a target, with one clip that is its whole life. Written by design/render/prop3.py; never by hand. clip: the animation set to play; ms: its length; breakMs: when it breaks (a flat prop's: when its drawing ends); wide, deep and tall: its size in blocks when it is out; ground: it stands on the floor (a flat prop hangs at a chest's height); erupt and break: the particle system of ours and the game's sound that play with each beat when the prop is dressed. A trial (Rpg_Trial_) is in no fight.",
+ "about": "Effect props: a model of ours stood under a target, with one clip that is its whole life. Written by design/render/prop3.py; never by hand. clip: the animation set to play; ms: its length; breakMs: when it breaks (a flat prop's: when its drawing ends); wide, deep and tall: its size in blocks when it is out; ground: it stands on the floor (a flat prop hangs at a chest's height); lamp: the light the server puts on the prop while its clip plays, in steps (ms from the clip's start, a colour of three levels 0 to f, a radius in blocks; a step with no colour puts it out); erupt and break: the particle system of ours and the game's sound that play with each beat when the prop is dressed. A trial (Rpg_Trial_) is in no fight.",
  "Rpg_Trial_Spikes": {
   "what": "Ice spikes in blocks, lit as the world is lit.",
   "clip": "Erupt",
@@ -37,23 +37,73 @@
   }
  },
  "Rpg_Trial_Impact": {
-  "what": "The ice impact as a model: the flipbook's first eight drawings in front of the target, a flash behind it, seven blocks of ice that fly and land, and a lamp while it lasts.",
+  "what": "The ice impact as a model: the flipbook's first eight drawings in front of the target, a flash behind it, seven blocks of ice that fly and land, and a lamp that flares with the hit and dies.",
   "clip": "Play",
   "ms": 833,
   "breakMs": 600,
   "wide": 3.38,
   "deep": 0.94,
   "tall": 1.79,
-  "ground": false
+  "ground": false,
+  "lamp": [
+   {
+    "ms": 0,
+    "color": "#39f",
+    "radius": 3
+   },
+   {
+    "ms": 83,
+    "color": "#28c",
+    "radius": 3
+   },
+   {
+    "ms": 183,
+    "color": "#146",
+    "radius": 2
+   },
+   {
+    "ms": 300,
+    "color": "#023",
+    "radius": 2
+   },
+   {
+    "ms": 417
+   }
+  ]
  },
  "Rpg_Trial_Slash": {
-  "what": "The claw swipe as a model: its sixteen drawings in front of the target, a warm flash behind it, six sparks that fly and land, and a lamp while it lasts.",
+  "what": "The claw swipe as a model: its sixteen drawings in front of the target, a warm flash behind it, six sparks that fly and land, and a lamp that flares with the hit and dies.",
   "clip": "Play",
   "ms": 933,
   "breakMs": 867,
   "wide": 2.62,
   "deep": 0.94,
   "tall": 1.53,
-  "ground": false
+  "ground": false,
+  "lamp": [
+   {
+    "ms": 0,
+    "color": "#f83",
+    "radius": 3
+   },
+   {
+    "ms": 133,
+    "color": "#c52",
+    "radius": 3
+   },
+   {
+    "ms": 267,
+    "color": "#831",
+    "radius": 2
+   },
+   {
+    "ms": 400,
+    "color": "#410",
+    "radius": 2
+   },
+   {
+    "ms": 533
+   }
+  ]
  }
 }

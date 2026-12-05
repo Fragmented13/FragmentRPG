@@ -435,24 +435,31 @@ UNDER = 184                                 # how far under its place a flat pro
 
 # id -> the flipbook it shows, which of its frames each strip holds (a strip is one quad: 512 px of texture hold four
 # frames of the impact one above the other, eight of the claw), the frame of the clip each drawing comes at, when the
-# drawing ends, how far a texel is stretched, the flash behind, the blocks that fly, the lamp, the clip's length
+# drawing ends, how far a texel is stretched, the flash behind, the blocks that fly, the lamp, the clip's length.
+#
+# The lamp is a light the server puts on the prop and changes while the clip plays (Prop.java; a DynamicLight, the
+# component a dropped torch lights the ground with): (frame, colour, radius in blocks) and at last the frame it goes
+# out. A light's colour is three levels of 0 to 15. 0.1.14 gave each model one light for its whole life, #8cf and
+# #fc8 at radius 4 and 3: by night that was a floodlight switched on for a second, the lawn daylight green before the
+# drawing showed and long after it had gone (Dec 4). So the lamp flares with the hit and dies in under half a second,
+# and its colour is the effect's own, with little green in it: green is what a lawn gives back.
 FLATS = {
     "Rpg_Trial_Impact": dict(
         model="Impact", book="Trial_FrostBurst", strips=[[0, 1, 2, 3], [4, 5, 6, 7]],
         times=[0, 3, 6, 9, 13, 17, 22, 28], ends=36, stretch=1.25, front=30, back=-30,
         flash=dict(size=108, stretch=2.0, ramp=(P, ICE), rays=12, frames=7),
         bits=dict(n=7, size=(6, 11), material="ice", speed=(1.5, 3.3), up=(1.4, 4.0), spin=(10, 20), fall=44),
-        light={"Color": "#8cf", "Radius": 4}, end=50,
+        lamp=[(0, "#39f", 3), (5, "#28c", 3), (11, "#146", 2), (18, "#023", 2), (25, None, 0)], end=50,
         what="The ice impact as a model: the flipbook's first eight drawings in front of the target, a flash behind it, "
-             "seven blocks of ice that fly and land, and a lamp while it lasts."),
+             "seven blocks of ice that fly and land, and a lamp that flares with the hit and dies."),
     "Rpg_Trial_Slash": dict(
         model="Slash", book="Trial_Claw", strips=[[0, 1, 2, 3, 4, 5, 6, 7], [8, 9, 10, 11, 12, 13, 14, 15]],
         times=[0, 4, 6, 8, 10, 12, 14, 16, 18, 22, 26, 30, 34, 38, 42, 46], ends=52, stretch=2.0, front=30, back=-30,
         flash=dict(size=84, stretch=2.0, ramp=(HOT, HOT_KEYS), rays=10, frames=8),
         bits=dict(n=6, size=(3, 6), material="hot", speed=(1.8, 3.6), up=(0.6, 2.6), spin=(14, 26), fall=30),
-        light={"Color": "#fc8", "Radius": 3}, end=56,
+        lamp=[(0, "#f83", 3), (8, "#c52", 3), (16, "#831", 2), (24, "#410", 2), (32, None, 0)], end=56,
         what="The claw swipe as a model: its sixteen drawings in front of the target, a warm flash behind it, six "
-             "sparks that fly and land, and a lamp while it lasts."),
+             "sparks that fly and land, and a lamp that flares with the hit and dies."),
 }
 
 
@@ -654,14 +661,19 @@ def export_flats(props):
             "MinScale": 1.0,
             "MaxScale": 1.0,
             "HitBox": {"Min": {"X": round(-fw / 2, 2), "Y": 0.0, "Z": -0.6}, "Max": {"X": round(fw / 2, 2), "Y": round(max(high, CHEST / PX + fw / 2) + 0.1, 2), "Z": 0.6}},
-            "Light": spec["light"],
-            "AnimationSets": {"Play": {"Animations": [{"Animation": "Items/FragmentRPG/Props/Animations/%s/Play.blockyanim" % name, "Looping": False}]}},
+            # no light of its own (the lamp is the server's, in steps), and no blending: an animation of a model asset
+            # blends in from the rest pose over 0.2 s unless it says otherwise (0.7.7: ModelAsset.Animation, read with
+            # javap), and a flat prop's rest pose is under the floor: 0.1.14 showed each drawing rise through the lawn
+            # for its first fifth of a second (Dec 4). 141 of the game's own animations say 0.
+            "AnimationSets": {"Play": {"Animations": [{"Animation": "Items/FragmentRPG/Props/Animations/%s/Play.blockyanim" % name,
+                                                        "Looping": False, "BlendingDuration": 0}]}},
         }
         with open(os.path.join(models, pid + ".json"), "w") as f:
             json.dump(asset, f, indent=2)
             f.write("\n")
+        lamp = [dict(ms=int(round(f * 1000 / 60)), color=c, radius=r) if c else dict(ms=int(round(f * 1000 / 60))) for f, c, r in spec["lamp"]]
         props[pid] = {"what": spec["what"], "clip": "Play", "ms": int(round(spec["end"] * 1000 / 60)), "breakMs": int(round(spec["ends"] * 1000 / 60)),
-                      "wide": round(fw, 2), "deep": round((spec["front"] - spec["back"]) / PX, 2), "tall": round(high, 2), "ground": False}
+                      "wide": round(fw, 2), "deep": round((spec["front"] - spec["back"]) / PX, 2), "tall": round(high, 2), "ground": False, "lamp": lamp}
         print("%s: %d nodes, texture %s, Play %d frames" % (pid, n, atlas.shape[1::-1], clip["duration"]))
 
 
@@ -700,7 +712,9 @@ def export():
     props = {"about": "Effect props: a model of ours stood under a target, with one clip that is its whole life. Written by "
                       "design/render/prop3.py; never by hand. clip: the animation set to play; ms: its length; breakMs: when it "
                       "breaks (a flat prop's: when its drawing ends); wide, deep and tall: its size in blocks when it is out; "
-                      "ground: it stands on the floor (a flat prop hangs at a chest's height); erupt and break: the particle "
+                      "ground: it stands on the floor (a flat prop hangs at a chest's height); lamp: the light the server "
+                      "puts on the prop while its clip plays, in steps (ms from the clip's start, a colour of three levels "
+                      "0 to f, a radius in blocks; a step with no colour puts it out); erupt and break: the particle "
                       "system of ours and the game's sound that play with each beat when the prop is dressed. A trial "
                       "(Rpg_Trial_) is in no fight."}
     for name, p in PROPS.items():
