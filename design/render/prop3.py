@@ -443,11 +443,15 @@ UNDER = 184                                 # how far under its place a flat pro
 # #fc8 at radius 4 and 3: by night that was a floodlight switched on for a second, the lawn daylight green before the
 # drawing showed and long after it had gone (Dec 4). So the lamp flares with the hit and dies in under half a second,
 # and its colour is the effect's own, with little green in it: green is what a lawn gives back.
+#
+# The flash behind is a star a little larger than the target, no more: at twice this stretch (0.1.14 and 0.1.15) its
+# rays were four blocks across for the hit's first tenth of a second, a blaze that hid the drawing it was there to
+# set off, and behind a claw swipe it read as an explosion (0.1.15, Dec 4, once the drawing stood where it should).
 FLATS = {
     "Rpg_Trial_Impact": dict(
         model="Impact", book="Trial_FrostBurst", strips=[[0, 1, 2, 3], [4, 5, 6, 7]],
         times=[0, 3, 6, 9, 13, 17, 22, 28], ends=36, stretch=1.25, front=30, back=-30,
-        flash=dict(size=108, stretch=2.0, ramp=(P, ICE), rays=12, frames=7),
+        flash=dict(size=108, stretch=1.3, ramp=(P, ICE), rays=12, frames=7),
         bits=dict(n=7, size=(6, 11), material="ice", speed=(1.5, 3.3), up=(1.4, 4.0), spin=(10, 20), fall=44),
         lamp=[(0, "#39f", 3), (5, "#28c", 3), (11, "#146", 2), (18, "#023", 2), (25, None, 0)], end=50,
         what="The ice impact as a model: the flipbook's first eight drawings in front of the target, a flash behind it, "
@@ -455,7 +459,7 @@ FLATS = {
     "Rpg_Trial_Slash": dict(
         model="Slash", book="Trial_Claw", strips=[[0, 1, 2, 3, 4, 5, 6, 7], [8, 9, 10, 11, 12, 13, 14, 15]],
         times=[0, 4, 6, 8, 10, 12, 14, 16, 18, 22, 26, 30, 34, 38, 42, 46], ends=52, stretch=2.0, front=30, back=-30,
-        flash=dict(size=84, stretch=2.0, ramp=(HOT, HOT_KEYS), rays=10, frames=8),
+        flash=dict(size=84, stretch=1.25, ramp=(HOT, HOT_KEYS), rays=10, frames=6),
         bits=dict(n=6, size=(3, 6), material="hot", speed=(1.8, 3.6), up=(0.6, 2.6), spin=(14, 26), fall=30),
         lamp=[(0, "#f83", 3), (8, "#c52", 3), (16, "#831", 2), (24, "#410", 2), (32, None, 0)], end=56,
         what="The claw swipe as a model: its sixteen drawings in front of the target, a warm flash behind it, six "
