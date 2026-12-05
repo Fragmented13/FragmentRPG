@@ -1035,7 +1035,7 @@ three moments by day and three by night, and the new one close by day and by nig
   before the bolt (P3.3); Chill's mark and Strike's green; the hour and the beast lines; the Ghoul's look; idle
   poses wider than the boxes; P3.2's other half (plates over the units, check 12).
 
-## 2026-12-04, 19:34 to 19:55 Central: Angel takes the two flats as props; hit effects are made this way
+## 2026-12-04, 19:34 to 19:45 Central: Angel takes the two flats as props; hit effects are made this way
 
 **His word** (19:34), to "Do these two pass, and should hit effects be made this way from here on?": "Yes seems
 good". With his "really good" on the block spikes (18:08) that settles the row the P3 tab kept open since Nov 30
