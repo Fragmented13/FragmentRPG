@@ -9,12 +9,14 @@ import dev.fragment.rpg.rules.Unit;
  *
  * <p>What each kind says in {@link #what}:
  * <ul>
- * <li>CAMERA: overview, push, pull, follow, return, jolt (strength in {@link #to}).
+ * <li>CAMERA: overview, push, pull, follow, return, jolt (how hard in {@link #to}, how long it swings in
+ * {@link #lasts}: a hit's weight).
  * <li>CLIP: windup, attack, cast, release, hurt, hurt-burn, guard, drink, dazed, down, up.
- * <li>MOVE: dash (to {@link #other}), home, knockback, sidestep.
+ * <li>MOVE: dash (to {@link #other}), home, knockback (its share of the full shove in {@link #to}), sidestep.
  * <li>EFFECT: gather, travel, land, shield, stay-unit and stay-ground (the keyword in {@link #text}).
- * <li>TINT: the element, on a hit. SOUND: the beat it belongs to (pitch step in {@link #to}; the action's element,
- * or the keyword for a keyword's sound, in {@link #text}).
+ * <li>TINT: the element, on a hit, for {@link #lasts}; how much of its start is a white flash in {@link #to}.
+ * SOUND: the beat it belongs to (pitch step in {@link #to}; the action's element, or the keyword for a keyword's
+ * sound, in {@link #text}); under a hit's own sound lie hit-heavy, hit-crit and hit-kill, by its weight.
  * <li>NUMBER: damage, crit, burn, heal, miss, steady (the amount in {@link #to}).
  * <li>HOLD: hit. Everyone involved freezes for {@link #lasts}; the clips have the same hold drawn in.
  * <li>MARK: ring (under the unit whose turn it is), target, clear.

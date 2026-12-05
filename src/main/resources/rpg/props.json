@@ -64,8 +64,8 @@
   "lean": 0.22,
   "chest": 0.906
  },
- "Rpg_Trial_Bite": {
-  "what": "A trial: what a Bite could land as. Two jaws of fangs snap shut in front of the target, a warm flash behind it at the snap, five sparks, and an oval of tooth marks left for a moment.",
+ "Rpg_Prop_Bite": {
+  "what": "What a wolf's Bite lands as: two jaws of fangs snap shut in front of the target, a warm flash behind it at the snap, five sparks, and an oval of tooth marks left for a moment.",
   "clip": "Play",
   "ms": 933,
   "breakMs": 867,
@@ -138,8 +138,8 @@
   "chest": 1.547,
   "of": "Rpg_Prop_Claw_Swipe"
  },
- "Rpg_Trial_Bite_Mid": {
-  "what": "A trial: what a Bite could land as. Two jaws of fangs snap shut in front of the target, a warm flash behind it at the snap, five sparks, and an oval of tooth marks left for a moment.",
+ "Rpg_Prop_Bite_Mid": {
+  "what": "What a wolf's Bite lands as: two jaws of fangs snap shut in front of the target, a warm flash behind it at the snap, five sparks, and an oval of tooth marks left for a moment.",
   "clip": "Play",
   "ms": 933,
   "breakMs": 867,
@@ -151,10 +151,10 @@
   "front": 0.469,
   "lean": 0.02,
   "chest": 1.203,
-  "of": "Rpg_Trial_Bite"
+  "of": "Rpg_Prop_Bite"
  },
- "Rpg_Trial_Bite_High": {
-  "what": "A trial: what a Bite could land as. Two jaws of fangs snap shut in front of the target, a warm flash behind it at the snap, five sparks, and an oval of tooth marks left for a moment.",
+ "Rpg_Prop_Bite_High": {
+  "what": "What a wolf's Bite lands as: two jaws of fangs snap shut in front of the target, a warm flash behind it at the snap, five sparks, and an oval of tooth marks left for a moment.",
   "clip": "Play",
   "ms": 933,
   "breakMs": 867,
@@ -166,6 +166,6 @@
   "front": 0.469,
   "lean": 0.02,
   "chest": 1.547,
-  "of": "Rpg_Trial_Bite"
+  "of": "Rpg_Prop_Bite"
  }
 }

@@ -390,7 +390,29 @@ fight". 0.1.17 is built and tested and has not met the game.
 finished, then the hits that have no drawing yet. **0.1.19 did points 1 and 6 of the prompt below** (a miss says
 so, over the unit; the hit at an upright unit's chest, by a copy hung higher) and his calls of the same message
 (one size, no lamp, a bite as a trial): tech notes, "One size, a copy by height, no lamp, a word over an enemy, and
-a bite as a trial". Points 2 to 5 and 7 are what is left of step 1.
+a bite as a trial". **0.1.20 to 0.1.23 did the rest the same day** (the bite taken at his word; points 2 to 5 and
+7: the flash then the colour, four weights from the rules, the claws' and the bite's own sounds, the bolt in step,
+seen at both ends of the line by day and by night): tech notes, "How a hit feels: the flash, four weights, a shake
+that rides a glide". What is left of step 1 waits on his eyes and ears, and is the next prompt:
+
+```
+Step 1's tail (after Angel has played 0.1.23 and said how the four weights feel and sound).
+
+1. His word first: turn the weights up or down in the Motion tab's table, then in actions.json (jolt, shake, shove,
+   late), and the layers' volumes or sounds in look.json. /rpg check 18 weights shows the four on one wolf; he can
+   try another layer for a session with /rpg look sounds.hit-crit <name>.
+2. The flash: the full white stays unless he takes the softer trial (FragmentRPG_Trial_Flash_Hot70); then it is
+   renamed, look.json names it, and the other goes.
+3. A true hit stop, as a trial in check 18: the packet SetTimeDilation for the one player (tech notes, "Light,
+   shadow and time") for the length of the hold, and back. Does it hold both units' clips, and what else does it
+   slow (the interface, particles, the camera's glide)? If it works, the HOLD cue plays it; if not, say so in the
+   Motion tab and leave the hold as it is.
+4. The hero's answer to a hit: it is not shoved (MoveCue passes the player by) and so a hit on it has no body
+   answer but its hurt clip. Check 3 left moving the player's character open: try a shove of a third of a block
+   on the player in check 18 before any fight does it.
+5. Runner.drop, seen: a check that stands a hit prop and stops itself a quarter second later, so that the stop
+   cannot come late again.
+```
 
 ```
 One hit, finished (P3.3 on the ice impact and the claw swipe). Read the Motion tab's bar and the P3 tab's P3.3 row

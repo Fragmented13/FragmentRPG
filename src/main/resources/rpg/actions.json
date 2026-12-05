@@ -1,5 +1,5 @@
 {
- "about": "How each action plays: times in milliseconds from the action's start. The numbers for strike, charge and wave are the design doc's Motion tab (One turn, timed); the rest are proposals inside the tab's lengths. A skill entry names a template and may change any of its numbers. dash is the least time a unit takes to run to its target and tint how long a hit's tint lasts: Angel's picks in the game on Nov 29 (checks 3 and 5), now in the tab; the enemy templates' settle of 660 keeps a move at 2.5 s with the slower run (a proposal in the tab).",
+ "about": "How each action plays: times in milliseconds from the action's start. The numbers for strike, charge and wave are the design doc's Motion tab (One turn, timed); the rest are proposals inside the tab's lengths. A skill entry names a template and may change any of its numbers. dash is the least time a unit takes to run to its target and tint how long a hit's tint lasts: Angel's picks in the game on Nov 29 (checks 3 and 5), now in the tab; flash is how much of the tint's start is a white flash instead of the element's colour (rule 2 of the P3 tab; seen in the game Dec 5, check 18); the enemy templates' settle of 660 keeps a move at 2.5 s with the slower run (a proposal in the tab).",
 
  "steps": 5,
  "stepMs": 45,
@@ -10,7 +10,15 @@
  "knockback": 300,
  "dash": 500,
  "tint": 267,
- "jolt": {"hit": 1.0, "crit": 1.5, "kill": 2.0},
+ "flash": 100,
+ "weights": {
+  "about": "A hit by weight (the Motion tab, A hit by weight; Dec 5). A move whose multiplier in the rules is at least heavyFrom lands heavy, any other light; a critical and a kill are the roll's and the outcome's, and each takes the other weights' place (a kill first). jolt: how hard the camera is thrown (1 was every hit until 0.1.21: 16 px on a 1440 px picture). shake: how long it swings, ms (66 a beat: one throw, then a throw back for each further beat, each smaller). shove: the knock-back's share of the stage's full one. late: how much longer than the hold the unit takes to answer (its hurt clip and its shove, or its fall), never past 200 ms after the hit nor past the next hit.",
+  "heavyFrom": 1.3,
+  "light": {"jolt": 0.6, "shake": 66, "shove": 0.6, "late": 0},
+  "heavy": {"jolt": 1.2, "shake": 133, "shove": 1.0, "late": 0},
+  "crit": {"jolt": 1.8, "shake": 200, "shove": 1.3, "late": 40},
+  "kill": {"jolt": 2.4, "shake": 266, "shove": 0.0, "late": 80}
+ },
  "small": {"round": 300, "intent": 60, "turn": 300, "burn": 500, "stagger": 700, "sip": 600, "guard": 900, "fall": 600, "end": 1200},
 
  "templates": {

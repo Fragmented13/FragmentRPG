@@ -11,6 +11,7 @@ import dev.fragment.rpg.rules.RulesData;
 import dev.fragment.rpg.rules.UnitDef;
 
 import java.util.HashSet;
+import org.joml.Vector3d;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -56,13 +57,15 @@ class LookTest {
 
     /**
      * Where a hit lands (0.1.17): ice lands as the ice impact, and a wolf's and a bear's blows as the claw swipe,
-     * named by unit and move; whoever else has a move of the same name keeps its element's (the Trork's Bite is a
-     * chop). Every name there is a move its unit has and a prop that is in the pack, fitted to a unit, and no trial.
+     * named by unit and move, but for a wolf's Bite, which is a bite (Angel, Dec 5: "either claws or a bite"; 0.1.20);
+     * whoever else has a move of the same name keeps its element's (the Trork's Bite is a chop). Every name there is
+     * a move its unit has and a prop that is in the pack, fitted to a unit, and no trial.
      */
     @Test
     void aWolfAndABearStrikeWithClawsAndIceLandsAsTheImpact() {
         assertEquals("Rpg_Prop_Ice_Impact", look.effect("land", "ice"));
-        assertEquals("Rpg_Prop_Claw_Swipe", look.lands("Wolf", "Bite"));
+        assertEquals("Rpg_Prop_Bite", look.lands("Wolf", "Bite"));
+        assertEquals("Rpg_Prop_Claw_Swipe", look.lands("Wolf", "Strike"));
         assertEquals("Rpg_Prop_Claw_Swipe", look.lands("Wolf", "Rend"));
         assertEquals("Rpg_Prop_Claw_Swipe", look.lands("Bear", "Maul"));
         assertEquals("Rpg_Prop_Claw_Swipe", look.lands("Bear", "Strike"));
@@ -141,6 +144,133 @@ class LookTest {
         assertNotNull(l.name("flight", "Ice_Ball"));
         assertNotNull(l.name("kit.heads.Wolf_Black", "x"), "what is not a name is refused");
         assertEquals("Ability_ChargedShot_Bolt", look.flight("ice"), "another copy of the file is untouched");
+    }
+
+    /** The sounds of the game named for a hit's weight and for a prop: each read in the 0.7.7 Assets.zip on Dec 5 and measured. */
+    static final Set<String> HIT_SOUNDS = Set.of("SFX_Daggers_T1_Slash_Impact", "SFX_Emberwulf_Attack_Bite", "SFX_T1_Impact_Blunt",
+            "SFX_Ability_Charged_Shot_Crack", "SFX_Ability_Ground_Slam_Impact");
+
+    /**
+     * A hit's tint starts with a white flash (P3 rule 2; 0.1.22): the pack's entity effect for it is there and names
+     * a ModelVFX that is there and white from its first frame; every element has its colour for the rest but a plain
+     * blow, which only flashes.
+     */
+    @Test
+    void aHitFlashesThenShowsItsElementsColourAndAPlainBlowOnlyFlashes() throws java.io.IOException {
+        assertEquals("FragmentRPG_Flash", look.flash());
+        java.nio.file.Path fx = java.nio.file.Path.of("assets/Server/Entity/Effects/FragmentRPG", look.flash() + ".json");
+        assertTrue(java.nio.file.Files.exists(fx), "the pack has no entity effect " + look.flash());
+        JsonObject effect = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(fx)).getAsJsonObject();
+        String vfx = effect.getAsJsonObject("ApplicationEffects").get("ModelVFXId").getAsString();
+        java.nio.file.Path model = java.nio.file.Path.of("assets/Server/Entity/ModelVFX/FragmentRPG", vfx + ".json");
+        assertTrue(java.nio.file.Files.exists(model), "the flash names a ModelVFX the pack does not have: " + vfx);
+        JsonObject m = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(model)).getAsJsonObject();
+        assertEquals("PostColor", m.get("SwitchTo").getAsString());
+        dev.fragment.rpg.stage.Actions actions = dev.fragment.rpg.stage.Actions.defaults();
+        JsonObject range = m.getAsJsonObject("AnimationRange");
+        assertTrue(range.get("X").getAsDouble() == 1.0 && range.get("Y").getAsDouble() == 1.0, "the flash is white from its first frame");
+        assertTrue(actions.flash >= 66 && actions.flash <= 133, "a flash is two to four ticks: " + actions.flash + " ms");
+        assertTrue(look.bare("plain"), "a plain blow has no colour of its own");
+        for (String element : new String[]{"fire", "ice", "arcane", "earth", "wind", "light"}) {
+            assertTrue(!look.bare(element), element + " has its colour after the flash");
+            String id = "FragmentRPG_Tint_" + Character.toUpperCase(element.charAt(0)) + element.substring(1);
+            assertTrue(java.nio.file.Files.exists(java.nio.file.Path.of("assets/Server/Entity/Effects/FragmentRPG", id + ".json")), "no tint for " + element);
+        }
+        assertTrue(!look.bare(null) && !look.bare("about"));
+        Look l = Look.load();
+        assertNull(l.name("flash.effect", "FragmentRPG_Trial_Flash_Hot70"), "another flash can be tried for a session (/rpg look)");
+        assertEquals("FragmentRPG_Trial_Flash_Hot70", l.flash());
+    }
+
+    /**
+     * A hit that lands as a prop sounds as the prop (claws slash, a bite snaps; ice keeps its element's sound), and
+     * each weight above light has its layer under the hit's own sound, quieter than it. Every name is a sound of the
+     * game's that was read there, and a prop that is in the pack and no trial.
+     */
+    @Test
+    void aHitThatLandsAsAPropSoundsAsThePropAndAWeightHasItsLayer() {
+        assertEquals("SFX_Daggers_T1_Slash_Impact", look.landSound("Rpg_Prop_Claw_Swipe"));
+        assertEquals("SFX_Emberwulf_Attack_Bite", look.landSound("Rpg_Prop_Bite"));
+        assertNull(look.landSound("Rpg_Prop_Ice_Impact"), "ice sounds as ice");
+        assertNull(look.landSound("Impact_Mace_Basic"));
+        assertNull(look.landSound("about"));
+        assertNull(look.landSound(null));
+        JsonObject by = look.look.getAsJsonObject("sounds").getAsJsonObject("lands");
+        int seen = 0;
+        for (Map.Entry<String, JsonElement> e : by.entrySet()) {
+            if (e.getKey().equals("about")) continue;
+            Prop.Def def = Prop.def(e.getKey());
+            assertNotNull(def, "sounds.lands names what is no prop: " + e.getKey());
+            assertTrue(!def.trial() && def.of() == null, e.getKey() + " is a trial or a copy");
+            assertTrue(HIT_SOUNDS.contains(e.getValue().getAsString()), "a sound not read in the game: " + e.getValue());
+            seen++;
+        }
+        assertEquals(2, seen);
+        for (String role : new String[]{"hit-heavy", "hit-crit", "hit-kill"}) {
+            assertTrue(HIT_SOUNDS.contains(look.sound(role, null)), role + " names a sound not read in the game: " + look.sound(role, null));
+            assertEquals(look.sound(role, null), look.sound(role, "fire"), "a layer is the same under every element");
+            assertTrue(look.volume(role) > 0.3f && look.volume(role) < 1f, role + " plays at " + look.volume(role));
+        }
+        assertEquals(1f, look.volume("hit"));
+        assertEquals(1f, look.volume(null));
+        assertNull(look.sound("lands", null), "the table of prop sounds is no role");
+        assertNull(look.sound("volume", null));
+        Look l = Look.load();
+        assertNull(l.name("sounds.hit-crit", "SFX_Ice_Break"), "a layer can be tried for a session (/rpg look)");
+        assertEquals("SFX_Ice_Break", l.sound("hit-crit", null));
+    }
+
+    /**
+     * A flying model leaves early enough to be seen arriving with its hit: the client shows it late (look.json
+     * flight.lead), and it never flies its way in under half the travel. A shake has a beat for every 66 ms.
+     */
+    @Test
+    void aBoltLeadsItsHitAndAShakeHasItsBeats() {
+        assertEquals(80, look.flightLead());
+        assertNull(look.flight("lead"), "the lead is no element");
+        assertEquals(80, EffectCue.flightMs(160, 80), "a Frost Bolt");
+        assertEquals(120, EffectCue.flightMs(200, 80), "a Fireball");
+        assertEquals(60, EffectCue.flightMs(120, 80), "never under half the travel");
+        assertEquals(420, EffectCue.flightMs(500, 80), "an arrow");
+        assertEquals(160, EffectCue.flightMs(160, 0));
+        assertEquals(1, EffectCue.flightMs(0, 80));
+        dev.fragment.rpg.stage.Actions a = dev.fragment.rpg.stage.Actions.defaults();
+        assertEquals(1, BattleCamera.beats(a.light.shake()));
+        assertEquals(2, BattleCamera.beats(a.heavy.shake()));
+        assertEquals(3, BattleCamera.beats(a.crit.shake()));
+        assertEquals(4, BattleCamera.beats(a.kill.shake()));
+        assertEquals(1, BattleCamera.beats(0), "an old cue with no length is one throw, as a jolt was");
+    }
+
+    /**
+     * The camera keeps where the client's picture is by the client's own law, so that a shake can ride on a glide:
+     * of the way left, a share of the lerp speed goes every sixtieth of a second (at 0.12, 0.77 of it is left after
+     * a thirtieth, as measured in a recording on Dec 5); a speed of 1 is there at once; the yaw goes the short way.
+     */
+    @Test
+    void aGlideIsTheClientsLaw() {
+        double[] shown = {0, 0, 0, 0, 0}, goal = {10, 2, -4, 0.5, -0.2};
+        BattleCamera.glide(shown, goal, 0.12f, 1000 / 30);
+        assertEquals(10 * (1 - Math.pow(0.88, 1.98)), shown[0], 1e-6);
+        assertEquals(0.2255, shown[0] / 10, 0.003, "a thirtieth of a second at 0.12 covers 22.5 percent of the way");
+        assertEquals(shown[0] / 10, shown[3] / 0.5, 1e-9, "every part of the pose goes the same share");
+        for (int i = 0; i < 29; i++) BattleCamera.glide(shown, goal, 0.12f, 1000 / 30);
+        assertEquals(10, shown[0], 0.01, "a glide at 0.12 is over within a second");
+        double[] at = {0, 0, 0, 0, 0};
+        BattleCamera.glide(at, goal, 1f, 1);
+        assertEquals(10, at[0], 1e-12, "a speed of 1 is there at once");
+        double[] still = {1, 1, 1, 1, 1};
+        BattleCamera.glide(still, goal, 0.12f, 0);
+        assertEquals(1, still[0], 1e-12, "no time, no way");
+        double[] turn = {0, 0, 0, 3.0, 0}, round = {0, 0, 0, -3.0, 0};
+        BattleCamera.glide(turn, round, 0.5f, 1000 / 60);
+        double turned = Math.atan2(Math.sin(turn[3] - 3.0), Math.cos(turn[3] - 3.0));
+        assertTrue(turned > 0 && turned < 0.29, "from 3.0 to -3.0 radians is a short way through pi, not the long way back through 0: turned " + turned);
+        Vector3d from = new Vector3d(0, 3, 0), to = new Vector3d(0, 0, -3);
+        double[] pose = new double[5];
+        BattleCamera.pose(from, to, pose);
+        assertEquals(0, pose[3], 1e-9, "looking along -z is yaw 0");
+        assertEquals(-Math.PI / 4, pose[4], 1e-9, "looking down at 45 degrees");
     }
 
     @Test

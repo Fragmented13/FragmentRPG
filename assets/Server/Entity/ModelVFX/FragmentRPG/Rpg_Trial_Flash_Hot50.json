@@ -1,0 +1,19 @@
+{
+  "SwitchTo": "PostColor",
+  "EffectDirection": "None",
+  "AnimationDuration": 0.05,
+  "AnimationRange": {
+    "X": 1.0,
+    "Y": 1.0
+  },
+  "LoopOption": "PlayOnce",
+  "PostColor": "#ffffff",
+  "PostColorOpacity": 0.5,
+  "HighlightThickness": 0.0,
+  "UseBloomOnHighlight": false,
+  "UseProgessiveHighlight": false,
+  "NoiseScale": {
+    "X": 0.2,
+    "Y": 0.2
+  }
+}

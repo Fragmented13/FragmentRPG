@@ -146,8 +146,9 @@ final class Checks {
             case 14 -> fourteen(r, store, arg);
             case 16 -> sixteen(r, arg, more);
             case 17 -> seventeen(r, arg, more);
+            case 18 -> eighteen(r, arg, more);
             case STAGE -> stage(r, store, ref, arg, more);
-            default -> "The checks are 1 to 11 (12 and 13 are not built), 14, 16 and 17.";
+            default -> "The checks are 1 to 11 (12 and 13 are not built), 14, 16, 17 and 18.";
         };
     }
 
@@ -747,19 +748,20 @@ final class Checks {
      * the log names the copy, the scale and the height. The numbers it is fitted by are stage.json's "hit":
      * /rpg stage set hit.chest 0.7 changes one until the server stops.
      *
-     * <p>bite: a trial. At the near one a Bite lands as a bite (Rpg_Trial_Bite), at the far one as the claw swipe a
-     * fight gives it today: Angel's eyes decide (Dec 5: "either claws or a bite would be better").
+     * <p>bite: what a wolf's Bite lands as since Angel took it (Dec 5: "either claws or a bite would be better", and
+     * of the trial beside the claws: "its good").
      */
     private static String seventeen(Run r, String arg, String more) {
         String words = ((arg == null ? "" : arg) + " " + (more == null ? "" : more)).toLowerCase(java.util.Locale.ROOT);
         boolean bite = words.contains("bite");
         boolean slash = !bite && (words.contains("slash") || words.contains("claw"));
         boolean atSpawn = !words.contains("packet"), special = words.contains("special");
-        Prop.Def own = Prop.def(bite ? "Rpg_Trial_Bite" : slash ? "Rpg_Prop_Claw_Swipe" : "Rpg_Prop_Ice_Impact");
-        // what plays at the far one: the same drawings as particles, or, for a trial that has none, the prop the fight uses today
-        String old = bite ? null : slash ? "Rpg_Trial_Claw" : "Rpg_Trial_FrostBurst";
-        Prop.Def beside = bite ? Prop.def("Rpg_Prop_Claw_Swipe") : null;
-        if (own == null || (bite && beside == null)) return "props.json has no such prop.";
+        Prop.Def own = Prop.def(bite ? "Rpg_Prop_Bite" : slash ? "Rpg_Prop_Claw_Swipe" : "Rpg_Prop_Ice_Impact");
+        // what plays at the far one: the same drawings as particles; or another prop, to hold a trial beside what a
+        // fight uses today (the bite stood beside the claws so on Dec 5, before Angel took it: beside names that prop)
+        String old = bite ? "Rpg_Trial_Bite" : slash ? "Rpg_Trial_Claw" : "Rpg_Trial_FrostBurst";
+        Prop.Def beside = null;
+        if (own == null) return "props.json has no such prop.";
         List<Prop.Lamp> tried = null;
         for (String w : words.trim().split("\\s+")) if (tried == null) tried = Prop.lamp(w);
         if (tried == null && words.matches(".*\\d\\..*")) {
@@ -846,17 +848,201 @@ final class Checks {
         };
         String it = kind.equals("Wolf") ? "wolf" : "one";
         String fitted = String.format("on a %s it is %s: scale %.2f, its middle %.2f up", kind, def.id(), fit.scale(), def.chest() * fit.scale());
-        if (bite) {
-            ask(r, "at the " + it + " called new a Bite lands as a bite (a trial, " + fitted + "); at the " + it + " called old it lands as the claw swipe, "
-                    + "as in a fight today. " + rounds + " times, three seconds apart. Does the new one read as a bite, and is it the better of the two for a Bite?");
+        if (second != null) {
+            ask(r, "at the " + it + " called new " + def.id() + " (" + fitted + "); at the " + it + " called old " + second.id() + ", as in a fight today. "
+                    + rounds + " times, three seconds apart. Which is the better of the two?");
         } else {
-            ask(r, "at the " + it + " called new the " + (slash ? "claw swipe" : "ice impact") + " plays as a model of ours (its drawings on quads, "
+            ask(r, "at the " + it + " called new the " + (bite ? "bite" : slash ? "claw swipe" : "ice impact") + " plays as a model of ours (its drawings on quads, "
                     + (def.lamp().isEmpty() ? "no lamp" : "a lamp that flares and dies" + (tried != null ? " (the one you gave)" : "")) + ", a flash "
                     + "behind it, blocks that fly; " + fitted + "); at the " + it + " called old the same drawings play as particles (" + old + "). " + rounds
                     + " times, three seconds apart. Does it sit on the creature as a hit should, at its size and at its height?");
         }
         r.until = 1500L + 3000L * (rounds - 1) + def.ms() + 700;
         return null;
+    }
+
+    // ---- 18. how a hit feels: the flash, the four weights, and a shake on a glide (P3.3)
+
+    /**
+     * /rpg check 18 [flash | weights | glide] [slash | bite | ice] [a creature]. One creature under a battle camera,
+     * what is tried named over it.
+     *
+     * <p>The flash, six ways, twice over. Until 0.1.21 a hit laid one flat colour over the whole model for 0.27 s
+     * (rule 2 of the P3 tab: a quarter second of flat colour hides the model). The trials of Dec 5 (0.1.21, 0.1.22)
+     * showed what a ModelVFX of the pack's can do as the flash: a wash that comes in through noise breaks up in
+     * speckles and a band reads as lightning; the whole model white at once is the flash of a fight now. Here: the
+     * colour alone as it was; the fight's flash with the colour; two trials that lay white over the model at seven
+     * tenths and at a half, so that its own shading shows through, each with the colour; then the fight's flash and
+     * the seven-tenths one alone, which is a plain blow.
+     *
+     * <p>The four weights, each a whole hit as a fight plays it (the stage's own numbers: actions.json weights; the
+     * world's own sounds and prop: look.json), twice over: light, heavy, critical and a kill (the creature falls and
+     * stands again here). Each has the hit's picture, the flash, the camera's throw and swing, the hit's sound with
+     * the weight's layers under it, then the creature's answer: its hurt clip and voice and its shove.
+     *
+     * <p>glide: the camera sets off on a glide along the lane, and a fifth of a second later a heavy hit's shake, then
+     * a kill's, comes while it is still on its way: as a bolt's hit does in a fight. Until 0.1.22 the shake snapped
+     * the rest of the glide in one frame; it should ride on it.
+     *
+     * <p>What the trials showed of the shake is in the tech notes: the game's own camera shakes, sent by packet at
+     * any strength, do not move a server camera's picture, and a throw of one tick is cancelled by the next.
+     */
+    private static String eighteen(Run r, String arg, String more) {
+        String words = " " + ((arg == null ? "" : arg) + " " + (more == null ? "" : more)).toLowerCase(java.util.Locale.ROOT) + " ";
+        boolean glide = words.contains(" glide ");
+        boolean flashes = !glide && !words.contains(" weights "), weights = !glide && !words.contains(" flash ");
+        boolean bite = words.contains(" bite "), ice = !bite && words.contains(" ice ");
+        Arena a = r.arena;
+        Look look = RpgPlugin.get().look();
+        dev.fragment.rpg.stage.Actions actions = dev.fragment.rpg.stage.Actions.defaults();
+        String kind = "Wolf";
+        for (String name : look.unitNames()) {
+            String last = name.substring(name.lastIndexOf(' ') + 1).toLowerCase(java.util.Locale.ROOT);
+            if (words.contains(" " + last + " ")) kind = name;
+        }
+        Look.UnitLook target = look.unit(kind);
+        if (target == null || target.role() == null) return "clips.json has no creature for " + kind + ".";
+        String flash = look.flash();
+        if (flash == null) return "look.json names no flash.";
+        Prop.Def own = Prop.def(bite ? "Rpg_Prop_Bite" : ice ? "Rpg_Prop_Ice_Impact" : "Rpg_Prop_Claw_Swipe");
+        if (own == null) return "props.json has no such prop.";
+        String element = ice ? "ice" : "plain";
+        Vector3d feet = front(r, 6, 0);
+        Ref<EntityStore> unit = spawn(r, target.role(), feet, a.enemyYaw, "check 18");
+        if (unit == null) return "Could not bring in a " + target.role() + ".";
+        Stage.Size box = target.box().scaled(Lineup.scale(r.store(), unit));
+        Vector3d mid = new Vector3d(feet).add(0, Math.min(1.2, box.tall() * 0.55), 0);
+        Vector3d eye = new Vector3d(mid).add(a.rx * 7.5, 1.2, a.rz * 7.5);
+        BattleCamera cam = new BattleCamera(r.player);
+        cam.lens((float) look.fov());
+        cam.shot(eye, mid, 1f);
+        r.eye = eye;
+        Prop.Def copy = Prop.level(own, box, false, look.hit()).withLamp(List.of());
+        Prop.Placed fit = Prop.place(copy, a, feet, box, true, false, eye, look.hit());
+        List<Prop.Standing> standing = new ArrayList<>();
+        // a shove: the creature out along the lane and back, as MoveCue's knock-back {from the start, ms, how far}
+        long[] shoveAt = {-1};
+        double[] shove = {0};
+        int shoveMs = Math.max(actions.knockback, 300);
+        r.everyTick = () -> {
+            long now = System.currentTimeMillis();
+            cam.tick(now);
+            standing.removeIf(p -> !p.run(now));
+            if (shoveAt[0] >= 0 && unit.isValid()) {
+                double p = Math.max(0, Math.min(1, (now - shoveAt[0]) / (double) shoveMs));
+                double w = p >= 1 ? 0 : Math.sin(Math.PI * p) * shove[0];
+                TransformComponent tc = r.store().getComponent(unit, TransformComponent.getComponentType());
+                if (tc != null) tc.setPosition(new Vector3d(feet).add(a.fx * w, 0, a.fz * w));
+                if (p >= 1) shoveAt[0] = -1;
+            }
+        };
+        double scale = look.camera().get("jolt").getAsDouble() * look.angleScale();
+        float flashS = actions.flash / 1000f, tintS = actions.tint / 1000f;
+        long t = 1500;
+        if (glide) {
+            float speed = look.camera().get("glide").getAsFloat();
+            Vector3d along = new Vector3d(a.fx, 0, a.fz).mul(3.0);
+            Vector3d eyeB = new Vector3d(eye).add(along), midB = new Vector3d(mid).add(new Vector3d(along).mul(0.4));
+            dev.fragment.rpg.stage.Actions.Weight[] ws = {actions.heavy, actions.kill, actions.heavy, actions.kill};
+            for (int i = 0; i < ws.length; i++) {
+                dev.fragment.rpg.stage.Actions.Weight w = ws[i];
+                boolean out = i % 2 == 0;
+                String label = "a glide, and " + (w == actions.kill ? "a kill's" : "a heavy hit's") + " shake a fifth of a second into it";
+                r.after(t, () -> {
+                    label(r, unit, label);
+                    cam.shot(out ? eyeB : eye, out ? midB : mid, speed);
+                });
+                r.after(t + 200, () -> {
+                    cam.shake(w.jolt(), scale, BattleCamera.beats(w.shake()));
+                    TintCue.effect(r.store(), unit, flash, flashS);
+                    log(18, "%s: thrown %.1f for %d ms, the glide at speed %.2f", label, w.jolt(), w.shake(), speed);
+                });
+                t += 2600;
+            }
+            ask(r, "the camera glides along the lane and back, four times, and a shake comes a fifth of a second into each glide. "
+                    + "Does the picture jump sideways when the shake comes, or does it only dip and swing while it glides on?");
+            r.until = t + 800;
+            return null;
+        }
+        if (flashes) {
+            String hot70 = "FragmentRPG_Trial_Flash_Hot70", hot50 = "FragmentRPG_Trial_Flash_Hot50";
+            String[] ways = {"0.1.20: the colour alone", "the fight's flash, with the colour", "white at seven tenths, with the colour", "white at a half, with the colour",
+                    "the fight's flash alone (a plain blow)", "white at seven tenths alone"};
+            String[] fx = {null, flash, hot70, hot50, flash, hot70};
+            boolean[] coloured = {true, true, true, true, false, false};
+            for (int round = 0; round < 2; round++) {
+                for (int i = 0; i < ways.length; i++) {
+                    int way = i;
+                    String label = ways[i];
+                    r.after(t, () -> {
+                        label(r, unit, label);
+                        boolean ok = fx[way] == null || TintCue.effect(r.store(), unit, fx[way], flashS);
+                        if (coloured[way]) ok &= TintCue.tint(r.store(), unit, "ice", tintS);
+                        log(18, "flash, %s: %s", label, ok ? "added" : "NOT added");
+                    });
+                    t += 1500;
+                }
+            }
+            t += 600;
+        }
+        if (weights) {
+            dev.fragment.rpg.stage.Actions.Weight[] ws = {actions.light, actions.heavy, actions.crit, actions.kill};
+            String[] names = {"a light hit", "a heavy hit", "a critical", "a kill"};
+            String base = look.landSound(own.id()) != null ? look.landSound(own.id()) : look.sound("hit", element);
+            Look.Clip hurt = target.clips().get("hurt"), down = target.clips().get("down");
+            String hurtVoice = target.sounds().get("hurt"), downVoice = target.sounds().get("down");
+            for (int round = 0; round < 2; round++) {
+                for (int i = 0; i < ws.length; i++) {
+                    dev.fragment.rpg.stage.Actions.Weight w = ws[i];
+                    String label = names[i];
+                    boolean crit = w == actions.crit, kill = w == actions.kill, light = w == actions.light;
+                    int answer = actions.answer(100, w, Integer.MAX_VALUE);
+                    r.after(t, () -> {
+                        long now = System.currentTimeMillis();
+                        label(r, unit, label);
+                        Prop.Standing p = Prop.stand(r.store(), copy, fit.floor(), fit.yaw(), fit.scale(), true, now);
+                        if (p != null) {
+                            r.spawned.add(p.ref);
+                            standing.add(p);
+                        }
+                        boolean ok = TintCue.effect(r.store(), unit, flash, flashS);
+                        if (!look.bare(element)) TintCue.tint(r.store(), unit, element, tintS);
+                        cam.shake(w.jolt(), scale, BattleCamera.beats(w.shake()));
+                        if (base != null) SoundCue.sound(r.player, base, look.volume("hit"), 1f);
+                        if (!light) layer(r, look, "hit-heavy");
+                        if (crit) layer(r, look, "hit-crit");
+                        if (kill) layer(r, look, "hit-kill");
+                        log(18, "%s: the camera thrown %.1f for %d ms, the answer %d ms after the hit, a shove of %.2f blocks; flash %s, picture %s",
+                                label, w.jolt(), w.shake(), answer, look.num("knockback", 0.55) * w.shove(), ok ? "added" : "NOT added", p != null ? copy.id() : "NOT stood");
+                    });
+                    r.after(t + answer, () -> {
+                        Look.Clip clip = kill && down != null ? down : hurt;
+                        if (clip != null) ClipCue.play(r.store(), unit, clip);
+                        String voice = kill && downVoice != null ? downVoice : hurtVoice;
+                        if (voice != null) SoundCue.sound(r.player, voice, 1f, 1f);
+                        if (!kill) {
+                            shove[0] = look.num("knockback", 0.55) * w.shove();
+                            shoveAt[0] = System.currentTimeMillis();
+                        }
+                    });
+                    t += 2300;
+                }
+            }
+        }
+        ask(r, "one " + kind + ", what is tried named over it. " + (flashes ? "The flash, six ways, twice over: which shows it struck and still shows the creature? " : "")
+                + (weights ? "Then a whole hit in four weights, twice over (light, heavy, critical, a kill): can you tell them apart with your eyes, and with your ears?" : ""));
+        r.until = t + 800;
+        return null;
+    }
+
+    /** One of the layers under a hit's sound, at its own volume. */
+    private static void layer(Run r, Look look, String role) {
+        String id = look.sound(role, null);
+        if (id != null) SoundCue.sound(r.player, id, look.volume(role), 1f);
+    }
+
+    private static void label(Run r, Ref<EntityStore> ref, String text) {
+        if (ref.isValid()) r.store().ensureAndGetComponent(ref, Nameplate.getComponentType()).setText(text);
     }
 
     private static void particle(Run r, String system, Vector3d at) {
@@ -1288,7 +1474,9 @@ final class Checks {
                 + "is sent after it, not put on it); 17 [slash] [a creature] [dark | a lamp]: a hit as a model of ours (it glows, has a lamp "
                 + "that flares and dies, a flash behind the wolf and blocks that fly) beside the same drawings as particles: the ice impact, "
                 + "or the claw swipe; a creature's name (bear, archer, warrior, zombie ...) fits it to that kind as a fight does; dark: no "
-                + "lamp; a lamp to try is one word, as 0.39f.3_83.28c.3_417.off (ms.rgb.radius, joined by _)";
+                + "lamp; a lamp to try is one word, as 0.39f.3_83.28c.3_417.off (ms.rgb.radius, joined by _); 18 [flash | weights | glide] [slash | bite | ice] [a "
+                + "creature]: how a hit feels: its flash six ways, then a whole hit in four weights (light, heavy, critical, a kill); glide: a shake "
+                + "that comes while the camera is on a glide";
     }
 
     static void tell(PlayerRef p, String s) {

@@ -30,8 +30,9 @@ import org.junit.jupiter.api.Test;
 /**
  * Where every hit of the rules' fights lands, as the world side will pick it (0.1.17): whole fights are played by the
  * simulator's player with the stage player listening, and each "land" cue is given to look.json as a fight gives it,
- * with the action it belongs to. A hit always knows whose blow it is; a wolf's and a bear's land as the claw swipe,
- * ice as the ice impact, a Trork's Bite as the plain blow it was; nothing lands as nothing or as a trial.
+ * with the action it belongs to. A hit always knows whose blow it is; a wolf's Bite lands as the bite, its other
+ * blows and a bear's as the claw swipe, ice as the ice impact, a Trork's Bite as the plain blow it was; nothing lands
+ * as nothing or as a trial.
  */
 class LandingTest {
     private static final Rules K = Rules.defaults();
@@ -68,7 +69,9 @@ class LandingTest {
                             assertFalse(id.startsWith("Rpg_Trial_"), act + " lands as a trial");
                             Prop.Def prop = Prop.def(id);
                             boolean claws = (act.unit.name.equals("Wolf") || act.unit.name.equals("Bear")) && c.unit.side != act.unit.side;
-                            if (claws) {
+                            if (claws && act.unit.name.equals("Wolf") && act.move.equals("Bite")) {
+                                assertEquals("Rpg_Prop_Bite", id, "a wolf's Bite is a bite (Angel, Dec 5)");
+                            } else if (claws) {
                                 assertEquals("Rpg_Prop_Claw_Swipe", id, act.unit.name + "'s " + act.move);
                             } else {
                                 assertFalse(id.equals("Rpg_Prop_Claw_Swipe"), act.unit.name + "'s " + act.move + " is no claw");
@@ -85,9 +88,10 @@ class LandingTest {
                 }
             }
         }
-        int props = 0, claws = 0, ice = 0;
+        int props = 0, claws = 0, ice = 0, bites = 0;
         for (Map.Entry<String, Integer> e : seen.entrySet()) {
             if (e.getKey().startsWith("prop ")) props += e.getValue();
+            if (e.getKey().contains("Rpg_Prop_Bite")) bites += e.getValue();
             if (e.getKey().contains("Rpg_Prop_Claw_Swipe")) claws += e.getValue();
             if (e.getKey().contains("Rpg_Prop_Ice_Impact")) ice += e.getValue();
         }
@@ -95,7 +99,7 @@ class LandingTest {
         for (Map.Entry<String, Integer> e : seen.entrySet()) {
             if (e.getKey().startsWith("prop ")) byMove.append(byMove.length() == 0 ? "" : ", ").append(e.getKey().substring(e.getKey().indexOf("<- ") + 3)).append(' ').append(e.getValue());
         }
-        System.out.println("landings in the rules' fights: " + hits + " hits, " + props + " as props (" + claws + " claw swipes, " + ice + " ice impacts): " + byMove);
-        assertTrue(claws > 50 && ice > 20, "wolves bite and ice lands in these fights: " + claws + " claws, " + ice + " ice");
+        System.out.println("landings in the rules' fights: " + hits + " hits, " + props + " as props (" + claws + " claw swipes, " + bites + " bites, " + ice + " ice impacts): " + byMove);
+        assertTrue(claws > 50 && ice > 20 && bites > 20, "wolves bite and claw and ice lands in these fights: " + claws + " claws, " + bites + " bites, " + ice + " ice");
     }
 }

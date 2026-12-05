@@ -2,8 +2,15 @@
  "about": "Hytale's own particle systems and sounds that stand in for ours until they are made (P3), by cue role and by element or keyword. Every name of the game's was read from the 0.7.7 Assets.zip; a name that begins Rpg_ is the pack's own. Where a hit lands, a name that is a prop's (rpg/props.json) is stood as a model, fitted to the unit, instead of played as particles (P3 rule 9; since 0.1.17). A role or element missing here plays nothing. 'scale' and 'seconds' cap how big and how long a system plays (0: as authored).",
 
  "flight": {
-  "about": "A bolt that flies: the game's own model for a projectile, by element (Server/Models/Projectiles: each brings its own trail and particles). The fight flies it from the caster to the target for the travel's length and takes it away. An element not named here keeps the particle trail of effects.travel.",
-  "plain": "Arrow_Crude", "ice": "Ability_ChargedShot_Bolt", "fire": "Fireball"
+  "about": "A bolt that flies: the game's own model for a projectile, by element (Server/Models/Projectiles: each brings its own trail and particles). The fight flies it from the caster to the target and takes it away. An element not named here keeps the particle trail of effects.travel. lead: the client shows a moving model about this many ms late, so a bolt flies its way that much sooner than the travel's length (never in under half of it) and is seen arriving as its hit lands (0.1.22; until then an ice hit showed two frames before its bolt).",
+  "plain": "Arrow_Crude", "ice": "Ability_ChargedShot_Bolt", "fire": "Fireball",
+  "lead": 80
+ },
+
+ "flash": {
+  "about": "The white flash a hit's tint starts with (P3 rule 2; the stage's timings give its length: actions.json flash). effect: the pack's entity effect that shows it, a ModelVFX (Server/Entity/ModelVFX/FragmentRPG/Rpg_Flash): the whole model white from its first frame, laid over the element's colour, which is added in the same instant and shows when the flash ends (seen in the game Dec 5, check 18: no frame between the two shows the unit as it was). bare: the elements with no colour of their own after the flash; a plain blow has the flash alone, and its picture is not laid over a unit painted white.",
+  "effect": "FragmentRPG_Flash",
+  "bare": ["plain"]
  },
 
  "names": {
@@ -12,8 +19,8 @@
  },
 
  "lands": {
-  "about": "What a unit's move lands as where that is not its element's: unit, then the rules' name of the move, then the system or prop. A wolf and a bear strike with claws whatever the move is called; every other unit's blow lands as effects.land has it for the move's element (the Trork Warrior's Bite is a chop on the screen and keeps the plain blow).",
-  "Wolf": {"Bite": "Rpg_Prop_Claw_Swipe", "Strike": "Rpg_Prop_Claw_Swipe", "Rend": "Rpg_Prop_Claw_Swipe"},
+  "about": "What a unit's move lands as where that is not its element's: unit, then the rules' name of the move, then the system or prop. A wolf's Bite is a bite, and its other blows and a bear's are claws (Angel, Dec 5: either claws or a bite); every other unit's blow lands as effects.land has it for the move's element (the Trork Warrior's Bite is a chop on the screen and keeps the plain blow).",
+  "Wolf": {"Bite": "Rpg_Prop_Bite", "Strike": "Rpg_Prop_Claw_Swipe", "Rend": "Rpg_Prop_Claw_Swipe"},
   "Bear": {"Strike": "Rpg_Prop_Claw_Swipe", "Maul": "Rpg_Prop_Claw_Swipe"}
  },
 
@@ -46,7 +53,14 @@
   "won":      "SFX_Discovery_Z2_Medium",
   "lost":     "SFX_Skeleton_Despawn_1",
   "announce": "SFX_Trork_Exertion",
-  "stagger":  "SFX_Mace_T2_Signature_Impact"
+  "stagger":  "SFX_Mace_T2_Signature_Impact",
+  "lands":    {"about": "The sound of a hit that lands as a prop, in place of its element's: claws slash and a bite snaps (until 0.1.21 both were the plain blow's mace). Each was read in Assets.zip on Dec 5 and measured: the slash is bright (its weight round 5 kHz), the bite a wolf's own snap of half a second.",
+               "Rpg_Prop_Claw_Swipe": "SFX_Daggers_T1_Slash_Impact", "Rpg_Prop_Bite": "SFX_Emberwulf_Attack_Bite"},
+  "hit-heavy": "SFX_T1_Impact_Blunt",
+  "hit-crit":  "SFX_Ability_Charged_Shot_Crack",
+  "hit-kill":  "SFX_Ability_Ground_Slam_Impact",
+  "volume":   {"about": "How loud a role's sound plays (1: as authored). The three layers under a hit's own sound, by its weight (actions.json weights): a low thud from a heavy hit up (four fifths of its energy under 200 Hz), a sharp crack on a critical (loudest in its first 20 ms), a deep boom on a kill.",
+               "hit-heavy": 0.7, "hit-crit": 0.85, "hit-kill": 0.6}
  },
 
  "causes": {"plain": "Physical", "fire": "Fire", "ice": "Ice", "arcane": "Elemental", "earth": "Earth", "wind": "Wind", "light": "Elemental", "burn": "Fire"},

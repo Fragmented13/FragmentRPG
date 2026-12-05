@@ -4,7 +4,7 @@ A turn-based dungeon RPG played inside Hytale with Hytale's own creatures: a ser
 carry its own asset pack. The owner is Angel ("Aos" in game). Built (Nov 29): the turn rules (`dev.fragment.rpg.rules`,
 equal to the model on every saved log and table), the stage player (`dev.fragment.rpg.stage`, a fight as timed cues by
 the Motion tab's timings), both with no Hytale in them, and P2's world side (`dev.fragment.rpg.world`: `/rpg fight`,
-`/rpg check 1-11`, 14, 16 and 17, `/rpg stage` since P3.1). Angel ran the eight checks and a fight on Nov 29, and the checks again with 0.1.1 (build log): held
+`/rpg check 1-11`, 14 and 16 to 18, `/rpg stage` since P3.1). Angel ran the eight checks and a fight on Nov 29, and the checks again with 0.1.1 (build log): held
 units stand and run, clips, numbers and the hero's clips work. His picks (a 0.50 s dash, a 0.27 s tint, enemies dying
 Hytale's own death) are in the design doc and in 0.1.2, which played two fights cleanly. P2 is done. P3 (the same
 fight, finished) is planned: Claude played and recorded two fights on Nov 29 and measured them against Angel's bar
@@ -142,14 +142,32 @@ an enemy stands over it as a word** (its nameplate says "Miss" for 0.9 s: `Numbe
 and is a trial** (`Rpg_Trial_Bite`; our own drawing, `tools/fx_rpg.py` `bite_frames`; `/rpg check 17 bite [creature]`
 plays it beside the claws; in no fight until he takes it, then `Rpg_Prop_Bite` and `look.json` `lands.Wolf.Bite`). He
 has three boards (`hits_0_1_19_one_size_at_the_chest.jpg`, `bite_trial_beside_the_claws.jpg`,
-`night_hit_lamp_before_and_after.jpg`). Still to mend from the Dec 5 fights: the white tint takes the claws'
-contrast; an ice hit shows two frames before its bolt; a claw sounds like a mace; `Runner.drop` is unseen.
+`night_hit_lamp_before_and_after.jpg`).
+**He took the bite the same afternoon** (15:40: "its good, think thats good enough for the art, lets work on the
+next thing"): it is `Rpg_Prop_Bite` and a wolf's Bite lands as it since 0.1.20, and **the art of a hit is settled
+for now**. The next thing was how a hit feels, and **0.1.23 has it and is installed** (0.1.21 to 0.1.23, each
+booted, installed and played by Claude; proposed in the Motion tab, "A hit by weight", and waiting on his eyes and
+ears): **a hit has one of four weights**, light or heavy by the move's multiplier in the rules (heavy from 1.3), a
+critical by the roll, a kill by the outcome (`actions.json` `weights`, `Actions.weight`, `StagePlayer.land`;
+`BarTest.everyHitHasItsWeight`). The weight sets how hard and how long the camera is thrown (10, 20, 30 and 42 px
+on a 1440 px picture, measured; one to four swings), which layer lies under the hit's sound (`hit-heavy`,
+`hit-crit`, `hit-kill`), how far the unit is shoved and how long it hangs before it answers. **The flash**: the
+whole model white for a tenth of a second (`Rpg_Flash`, a ModelVFX of the pack's carried by the entity effect
+`FragmentRPG_Flash`; `look.json` `flash`), then the element's colour, both added in the same instant; a plain blow
+has the flash alone. **A shake rides on a glide**: `BattleCamera` keeps where the client's picture is by the
+client's own law (it covers a share of what is left, the lerp speed, every sixtieth of a second) and throws the
+view from there every tick; until then a shake snapped the rest of a glide in one frame at every party bolt.
+Claws slash and a bite snaps (`sounds.lands`), and a bolt leaves early enough to be seen arriving with its hit
+(`flight.lead`). **The game's own camera shakes do not move a server camera's picture**, by packet at any strength
+(check 18). He has three boards (`a_hit_in_four_weights.jpg`, `hit_flash_before_and_after.jpg`,
+`frost_bolt_in_the_fight.jpg`); `/rpg check 18 weights` plays the four on one wolf. The sounds were chosen by name
+and by measuring their files: Claude cannot hear them. `Runner.drop` is still unseen.
 A line with a bear and a wolf in it is long, so it is seen from further away and its units are small: one echelon as
 built, or two ranks under a higher eye, is Angel's call (P3 tab, "Open"). A player's own hour of the day works
 (check 14) and was tried on the stage: it changes the picture's colour and gives no long shadows; none is chosen.
-Next: his word on the bite, and his pick between the two block spikes; the rest of step 1 (the weights of a hit,
-the claws' own sound, a bolt and its hit in step), then the four hits with no drawing yet. His condition for all of
-it: keep the Hytale
+Next: his word on how the four weights feel and sound, and on the flash (the full white, or the softer trial); his
+pick between the two block spikes; then a true hit stop to try and the hero's answer to a hit, and the four hits
+with no drawing yet. His condition for all of it: keep the Hytale
 style, which is blocks in the world and paintings at the game's own densities on the screen.
 
 - Design doc (four tabs): https://claude.ai/artifact/HT4z6yHfVeFph3org1xaAr
@@ -178,6 +196,7 @@ style, which is blocks in the world and paintings at the game's own densities on
 | Hits as props in the fight (0.1.17): what lands as what (`look.json` `lands`), whose blow a hit is (`Beat.move`), the fit to a unit (`Stage.hit`, its table), what a stopped fight takes away, how to switch back for a session, what only the game can show | `docs/tech-notes.md`, "Hits as props in the fight"; `world/EffectCue.java` (`stand`); `LandingTest`; `python3 prop3.py fit` |
 | What the game showed of those hits on Dec 5 (a scaled clip, the hit drawn beside a far unit, the lamp and the calm version by night), how 0.1.18 places a hit for the eye (`Stage.hit` with an eye, `reach`, `lean`), and what is seen and not mended (a miss on an enemy, the tint, the waist, the bolt, the sound) | `docs/tech-notes.md`, "Hits as props, seen in the game; a hit faces the eye"; `StageTest`; `world/Prop.java` (`place`, `yaw`) |
 | 0.1.19, Angel's four calls of Dec 5: one size and who is special, the copies by height (`_Mid`, `_High`) and which unit takes which, no lamp, a word over an enemy (the nameplate), the bite as a trial and how it is drawn, a seed that replays a fight, what the game showed | `docs/tech-notes.md`, "One size, a copy by height, no lamp, a word over an enemy, and a bite as a trial"; `Stage.scale`, `Stage.level`; `world/Prop.java` (`level`, `copies`); `world/NumberCue.java` (`over`); `tools/fx_rpg.py` (`bite_frames`) |
+| How a hit feels (0.1.20 to 0.1.23): the bite taken; what a ModelVFX is and which ways of a flash the game showed; the game's camera shakes under a server camera; the client's glide law and a shake that rides it; the four weights, their cues and their measured sizes; the sound layers and how they were chosen; the bolt's lead; check 18; how to measure a fight's camera | `docs/tech-notes.md`, "How a hit feels: the flash, four weights, a shake that rides a glide"; `world/BattleCamera.java`, `world/TintCue.java`; `stage/Actions.java` (`Weight`); `BarTest`; `tools/study/camera_motion.py` |
 | Flats as props (the ice impact and the claw swipe as models): strips of drawings on quads, the flash behind, the lamp in steps (a DynamicLight), why an animation needs `BlendingDuration` 0, what a light's colour does on a lawn; check 17 and its lamp word | `docs/tech-notes.md`, "Flats as props"; `prop3.py` (`FLATS`); `world/Prop.java` (`Lamp`) |
 | The next code steps | `docs/prompts.md` |
 | Engine facts read from the game's files or the server jar | `docs/tech-notes.md` |
@@ -214,7 +233,7 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
 ## Build and check
 - JDK 25 and Maven. In the cloud workspace: `export JAVA_HOME=/opt/jdk25dl/jdk-25.0.5+8 PATH=$JAVA_HOME/bin:/opt/maven/bin:$PATH`
   (if the JDK is gone, Temurin 25 unpacks there; the system Java is 21 and cannot build this).
-- `mvn -q test`: 173 tests in about 30 s. They hold the Java rules to the model: 50 fight logs line for line
+- `mvn -q test`: 178 tests in about 30 s. They hold the Java rules to the model: 50 fight logs line for line
   (`rules/traces`), six tables character for character (`rules/results`), 1,200 runs one by one, and the formulas
   against the rules tab. A failure there means the port and the model disagree; do not "fix" the fixture. They also
   hold every action's cue list to the Motion tab (`StagePlayerTest`, `BarTest`), the scheduler (`CueScheduleTest`) and
@@ -279,6 +298,14 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   own. A flipbook pixelfx does not have is drawn in `tools/fx_rpg.py` (`OWN`: the bite), never by hand in a file. A new flat prop gets its `lean` from `prop3.py` (the ink's middle over
   the clip); `PropAssetsTest` holds it. Look at a new hit at both ends of the line in a real fight, not only in
   check 17, whose camera looks square at its target.
+- A hit's feel is data and two rules. The timings and the weights are the stage's (`actions.json` `flash`,
+  `weights`; the Motion tab first), what plays them the world's (`look.json` `flash`, `sounds.lands`, `hit-heavy`,
+  `hit-crit`, `hit-kill`, `sounds.volume`, `flight.lead`; a sound's name is read in Assets.zip first and goes onto
+  `LookTest.HIT_SOUNDS`). Rule one: a camera move during a fight goes through `BattleCamera` (`shot`, `shake`),
+  which keeps where the client's picture is; a camera update sent past it at another speed snaps whatever glide is
+  on its way. Rule two: a ModelVFX that should be there at once has `AnimationRange` 1 to 1; one that comes in
+  through noise shows a frame of speckles. `/rpg check 18 [flash | weights | glide]` shows each, and
+  `tools/study/camera_motion.py` (run in the VM on a Game Bar clip) prints how the picture moved.
 - Look before the game is opened: `src/test/.../world/HudScenes.java` writes moments of the fight as the commands a
   client would be sent (the class's comment has the `java` line), and `python3 tools/hud_proof.py <scene.json>
   <out.png> [backdrop] [--pics <folder outside the repo>]` lays them out from the markup and paints them. It proves our

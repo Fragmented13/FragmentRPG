@@ -483,17 +483,18 @@ FLATS = {
         end=56,
         what="What a wolf's and a bear's claws land as: the claw swipe's sixteen drawings in front of the target, a "
              "warm flash behind it and six sparks that fly and land."),
-    # A trial (Dec 5): Angel, shown the claw swipe on every blow of a wolf and a bear: "either claws or a bite would
-    # be better". The drawing is ours (tools/fx_rpg.py, bite_frames; pixelfx has no bite): the jaws are open with the
-    # hit's first frame and shut on its fifth, so the flash behind and the sparks wait for the snap (at).
-    "Rpg_Trial_Bite": dict(
+    # Dec 5: Angel, shown the claw swipe on every blow of a wolf and a bear: "either claws or a bite would be better";
+    # and, shown this beside the claws the same afternoon: "its good". A trial for an hour (Rpg_Trial_Bite), now what
+    # a wolf's Bite lands as. The drawing is ours (tools/fx_rpg.py, bite_frames; pixelfx has no bite): the jaws are
+    # open with the hit's first frame and shut on its fifth, so the flash behind and the sparks wait for the snap (at).
+    "Rpg_Prop_Bite": dict(
         model="Bite", seed=(131, 197), book="Trial_Bite", strips=[[0, 1, 2, 3, 4, 5, 6, 7], [8, 9, 10, 11, 12, 13, 14, 15]],
         times=[0, 2, 4, 7, 10, 13, 16, 19, 22, 26, 30, 34, 38, 42, 46, 49], ends=52, stretch=2.0, front=30, back=-30,
         flash=dict(size=84, stretch=1.25, ramp=(HOT, HOT_KEYS), rays=10, frames=6, at=3),
         bits=dict(n=5, size=(3, 5), material="hot", speed=(1.6, 3.2), up=(0.8, 2.8), spin=(14, 26), fall=34, at=4),
         end=56,
-        what="A trial: what a Bite could land as. Two jaws of fangs snap shut in front of the target, a warm flash "
-             "behind it at the snap, five sparks, and an oval of tooth marks left for a moment."),
+        what="What a wolf's Bite lands as: two jaws of fangs snap shut in front of the target, a warm flash behind "
+             "it at the snap, five sparks, and an oval of tooth marks left for a moment."),
 }
 
 # The higher copies of every flat prop: a tail for the name, and how high the middle hangs. 77 texels is 1.20 blocks,

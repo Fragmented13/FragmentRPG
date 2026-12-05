@@ -9,8 +9,13 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.fragment.rpg.stage.Cue;
 
 /**
- * TINT cues: the hit unit flashes its element's colour for the hold, through one of our own entity effects
- * (Server/Entity/Effects/FragmentRPG, one an element) given the cue's length. Check 5 tries the shortest lengths.
+ * TINT cues: the hit unit flashes white, then shows its element's colour for the rest of the cue's length. The flash
+ * is a ModelVFX of the pack's carried by an entity effect (look.json flash; seen in the game Dec 5, check 18), the
+ * colour one of our own tint effects (Server/Entity/Effects/FragmentRPG, one an element). Both are added in the same
+ * instant: the flash lies over the colour while it lasts, so no frame between the two shows the unit as it was. A
+ * blow with no element of its own (look.json flash.bare: plain) has the flash alone, so its picture is not laid
+ * over a unit painted white for a quarter second. Without a flash (an old cue, or the effect not loaded) the colour
+ * has the whole length, as until 0.1.21.
  */
 final class TintCue {
     private TintCue() { }
@@ -18,7 +23,12 @@ final class TintCue {
     static void play(Battle b, Cue c) {
         BattleUnit u = b.of(c.unit);
         if (u == null || !u.live()) return;
-        tint(b, u, c.what, Math.max(1, c.lasts) / 1000f);
+        int ms = Math.max(1, c.lasts);
+        int flash = Double.isNaN(c.to) ? 0 : (int) Math.min(ms, Math.round(c.to));
+        String fx = b.look.flash();
+        boolean flashed = flash > 0 && fx != null && effect(b.store(), u.ref, fx, flash / 1000f);
+        if (flashed && b.look.bare(c.what)) return;
+        tint(b, u, c.what, ms / 1000f);
     }
 
     static boolean tint(Battle b, BattleUnit u, String element, float seconds) {
@@ -40,6 +50,23 @@ final class TintCue {
             return ec.addEffect(ref, fx, seconds, OverlapBehavior.OVERWRITE, store);
         } catch (RuntimeException e) {
             Quiet.once("tint " + id, e);
+            return false;
+        }
+    }
+
+    /** One of the pack's entity effects on an entity for a time, by its id. False if it is not loaded or the entity takes no effects. */
+    static boolean effect(Store<EntityStore> store, Ref<EntityStore> ref, String id, float seconds) {
+        try {
+            EntityEffect fx = EntityEffect.getAssetMap().getAsset(id);
+            if (fx == null) {
+                Quiet.note("no entity effect " + id);
+                return false;
+            }
+            EffectControllerComponent ec = store.getComponent(ref, EffectControllerComponent.getComponentType());
+            if (ec == null) return false;
+            return ec.addEffect(ref, fx, seconds, OverlapBehavior.OVERWRITE, store);
+        } catch (RuntimeException e) {
+            Quiet.once("effect " + id, e);
             return false;
         }
     }

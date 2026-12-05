@@ -419,13 +419,15 @@ public final class StagePlayer implements FightLog {
                     if (j == firstLanded) hold = Math.max(hold, p.holdFirst());
                     else if (j == lastLanded) hold = Math.max(hold, p.holdLast());
                 }
+                int room = Integer.MAX_VALUE;       // what is left before the next hit lands
                 for (int m = j; m < n; m++) {       // a hold ends before the next hit lands
                     if (x.hits.get(m).miss) continue;
-                    hold = Math.min(hold, tHit + p.spread(m) - at);
+                    room = tHit + p.spread(m) - at;
+                    hold = Math.min(hold, room);
                     break;
                 }
                 if (hold > 0) put(at, Cue.Kind.HOLD, "hit", u, j - i == 1 ? x.hits.get(i).target : null, hold, NONE, NONE, null);
-                for (int m = i; m < j; m++) land(x.hits.get(m), p, at, hold, m, stays ? tStay : 0);
+                for (int m = i; m < j; m++) land(x.hits.get(m), p, s.mult, at, hold, room, m, stays ? tStay : 0);
                 i = j;
             }
             if (p.reach.equals("dash")) put(tRecoil, Cue.Kind.MOVE, "home", u, null, Math.max(p.recoil, actions.knockback), NONE, NONE, null);
@@ -465,8 +467,13 @@ public final class StagePlayer implements FightLog {
         end(s.name + ": " + u.name, u, s.name, t, length, tSettle);
     }
 
-    /** One target of an attack: the hit in one instant, then what it leaves. The hold's own cue is the caller's. */
-    private void land(Hit h, Actions.Plan p, int at, int hold, int nth, int tStay) {
+    /**
+     * One target of an attack: the hit in one instant, then what it leaves. The hold's own cue is the caller's.
+     * A hit has a weight (light or heavy by the move's multiplier, a critical, a kill): the weight sets how hard and
+     * how long the camera shakes, which sounds lie under the hit's own, how far the unit is shoved and how long it
+     * takes to answer.
+     */
+    private void land(Hit h, Actions.Plan p, double mult, int at, int hold, int room, int nth, int tStay) {
         Unit tgt = h.target;
         Shown sh = see(tgt);
         if (h.miss) {
@@ -476,13 +483,18 @@ public final class StagePlayer implements FightLog {
             return;
         }
         // the hold, the tint, the knock-back, the number, the sound and the camera's jolt together
+        Actions.Weight w = actions.weight(mult, h.crit, h.fell);
         if (!opt.reduced) {
-            put(at, Cue.Kind.TINT, p.element, tgt, null, actions.tint > 0 ? actions.tint : Math.max(hold, 66), NONE, NONE, null);
-            put(at, Cue.Kind.CAMERA, "jolt", tgt, null, 0, NONE, h.fell ? actions.joltKill : h.crit ? actions.joltCrit : actions.joltHit, null);
+            int tint = actions.tint > 0 ? actions.tint : Math.max(hold, 66);
+            put(at, Cue.Kind.TINT, p.element, tgt, null, tint, NONE, actions.flash > 0 ? Math.min(actions.flash, tint) : NONE, null);
+            put(at, Cue.Kind.CAMERA, "jolt", tgt, null, w.shake(), NONE, w.jolt(), null);
         }
         effect(at, "land", tgt, null, 0, p, null);
         put(at, Cue.Kind.NUMBER, h.crit ? "crit" : "damage", tgt, null, 0, NONE, h.damage, p.element);
         sound(at, "hit", nth, p);
+        if (w != actions.light) sound(at, "hit-heavy", 0, p);       // the layers under a hit's own sound: a thud from heavy up,
+        if (h.crit) sound(at, "hit-crit", 0, p);                   // a crack on a critical,
+        if (h.fell) sound(at, "hit-kill", 0, p);                   // a boom on a kill
         if (h.soaked > 0 || sh.shield != h.shieldAfter) {
             effect(at, "shield", tgt, null, 0, p, null);
             put(at, Cue.Kind.PLATE, "shield", tgt, null, 0, Math.rint(sh.shield), Math.rint(h.shieldAfter), null);
@@ -493,14 +505,15 @@ public final class StagePlayer implements FightLog {
         charge(tgt, at);                // a hit charges the Signature of whoever takes it
         int after = at + hold;
         put(after, Cue.Kind.PLATE, "drain", tgt, null, actions.steps * actions.stepMs, NONE, NONE, null);
+        int answer = at + actions.answer(hold, w, room);            // a critical and a kill hang a moment longer
         if (h.fell) {
-            down(tgt, after);
+            down(tgt, answer);
             return;
         }
-        put(after, Cue.Kind.CLIP, "hurt", tgt, null, 0, NONE, NONE, null);
-        put(after, Cue.Kind.MOVE, "knockback", tgt, null, Math.max(p.recoil, actions.knockback), NONE, NONE, null);
+        put(answer, Cue.Kind.CLIP, "hurt", tgt, null, 0, NONE, NONE, null);
+        put(answer, Cue.Kind.MOVE, "knockback", tgt, null, Math.max(p.recoil, actions.knockback), NONE, w.shove(), null);
         if (h.kw == null) return;
-        int stay = Math.max(tStay, after);
+        int stay = Math.max(tStay, answer);
         if (!h.applied) {               // a Stagger on a steady target
             put(stay, Cue.Kind.NUMBER, "steady", tgt, null, 0, NONE, NONE, null);
             return;

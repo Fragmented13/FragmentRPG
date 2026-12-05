@@ -172,6 +172,82 @@ class BarTest {
         });
     }
 
+    // ---- A hit by weight (the Motion tab): light or heavy by the move, a critical by the roll, a kill by the outcome
+
+    /**
+     * Every hit of every fight has the camera thrown as hard and for as long as its weight says, the weight's layers
+     * under its sound, its unit shoved as far as the weight says or fallen, and its unit's answer no later than a
+     * fifth of a second after the hit and not past the next hit. All four weights turn up in the fights played.
+     */
+    @Test
+    void everyHitHasItsWeight() {
+        Map<String, Integer> seen = new HashMap<>();
+        everyFight(null, p -> {
+            for (Segment seg : p.segments) {
+                for (Beat b : seg.beats) {
+                    if (!isAction(b)) continue;
+                    Skill s = D.skill(b.move);
+                    assertNotNull(s, b + ": the rules have no move named " + b.move);
+                    List<Cue> cues = in(seg, b);
+                    for (Cue c : cues) {
+                        if (!isHit(c)) continue;
+                        String where = b + ", the hit on " + c.unit.name + " at " + c.at;
+                        Cue jolt = null, shove = null, down = null, hurt = null;
+                        int next = Integer.MAX_VALUE;
+                        for (Cue d : cues) {
+                            if (isHit(d) && d.at > c.at) next = Math.min(next, d.at);
+                            if (d.unit != c.unit || d.at < c.at || d.at > c.at + Actions.ANSWER_BY) continue;
+                            if (d.kind == Cue.Kind.CAMERA && d.what.equals("jolt") && d.at == c.at) jolt = d;
+                            if (d.kind == Cue.Kind.MOVE && d.what.equals("knockback") && shove == null) shove = d;
+                            if (d.kind == Cue.Kind.CLIP && d.what.equals("down") && down == null) down = d;
+                            if (d.kind == Cue.Kind.CLIP && d.what.equals("hurt") && hurt == null) hurt = d;
+                        }
+                        boolean fell = down != null, crit = c.what.equals("crit");
+                        Actions.Weight w = A.weight(s.mult, crit, fell);
+                        assertEquals(fell ? A.kill : crit ? A.crit : s.mult >= A.heavyFrom ? A.heavy : A.light, w);
+                        seen.merge(w.name(), 1, Integer::sum);
+                        assertNotNull(jolt, where + ": no jolt");
+                        assertEquals(w.jolt(), jolt.to, 1e-9, where + ": how hard the camera is thrown (" + w.name() + ")");
+                        assertEquals(w.shake(), jolt.lasts, where + ": how long it swings (" + w.name() + ")");
+                        // the layers are an instant's: hits that land together (an Explosion's) share them
+                        if (w != A.light) assertTrue(has(seg, c.at, Cue.Kind.SOUND, "hit-heavy", null), where + ": no thud under a " + w.name() + " hit");
+                        else if (alone(cues, c)) assertFalse(has(seg, c.at, Cue.Kind.SOUND, "hit-heavy", null), where + ": a thud under a light hit");
+                        if (crit) assertTrue(has(seg, c.at, Cue.Kind.SOUND, "hit-crit", null), where + ": a critical has no crack");
+                        if (fell) assertTrue(has(seg, c.at, Cue.Kind.SOUND, "hit-kill", null), where + ": a kill has no boom");
+                        Cue answer = fell ? down : shove;
+                        assertNotNull(answer, where + ": neither shoved nor down");
+                        if (!fell) {
+                            assertEquals(w.shove(), shove.to, 1e-9, where + ": how far it is shoved (" + w.name() + ")");
+                            assertNotNull(hurt, where + ": no hurt clip");
+                            assertEquals(shove.at, hurt.at, where + ": the hurt clip and the shove come together");
+                        }
+                        assertTrue(answer.at - c.at <= Actions.ANSWER_BY, where + ": answered " + (answer.at - c.at) + " ms after the hit");
+                        assertTrue(answer.at <= next, where + ": answered after the next hit landed");
+                    }
+                }
+            }
+        });
+        for (String name : new String[]{"light", "heavy", "crit", "kill"}) {
+            assertTrue(seen.getOrDefault(name, 0) > 20, "only " + seen.getOrDefault(name, 0) + " hits of weight " + name + " in the fights played: " + seen);
+        }
+        // the weights are told apart by size: each is thrown harder and swings longer than the one before
+        Actions.Weight[] order = {A.light, A.heavy, A.crit, A.kill};
+        for (int i = 1; i < order.length; i++) {
+            assertTrue(order[i].jolt() >= order[i - 1].jolt() * 1.3, order[i].name() + " is not thrown a third harder than " + order[i - 1].name());
+            assertTrue(order[i].shake() > order[i - 1].shake(), order[i].name() + " does not swing longer than " + order[i - 1].name());
+            assertTrue(order[i].late() >= order[i - 1].late());
+        }
+        assertTrue(A.light.shove() < A.heavy.shove() && A.heavy.shove() < A.crit.shove(), "a heavier hit shoves further");
+        assertTrue(A.flash > 0 && A.flash * 2 < A.tint, "the flash is the short part of the tint: " + A.flash + " of " + A.tint + " ms");
+        System.out.println("hits by weight in the fights played: " + seen);
+    }
+
+    /** True if no other hit lands in the same instant. */
+    private static boolean alone(List<Cue> cues, Cue hit) {
+        for (Cue d : cues) if (d != hit && isHit(d) && d.at == hit.at) return false;
+        return true;
+    }
+
     // ---- 3. Something left behind: the keyword shows on the unit and on the ground, not only on a plate
 
     @Test

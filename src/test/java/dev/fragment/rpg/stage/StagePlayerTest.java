@@ -41,11 +41,10 @@ class StagePlayerTest {
         }
     };
 
-    /** A cue's line without the fight's own numbers: what was hit for how much, and how hard the camera jolts. */
+    /** A cue's line without the fight's own numbers: what was hit for how much. */
     static String mask(String line) {
         return line.replaceAll("NUMBER (damage|crit) (.+?) \\d+ \"", "NUMBER hit $2 \"")
                 .replaceAll("(PLATE hp .+?) -?\\d+\\.\\.-?\\d+$", "$1")
-                .replaceAll("(CAMERA jolt .+?) [0-9.]+$", "$1")
                 .trim();
     }
 
@@ -116,8 +115,8 @@ class StagePlayerTest {
                 "800 CLIP attack Zombie",
                 "800 SOUND travel \"plain\"",
                 "1300 HOLD hit Zombie > Tank 100ms",                // both freeze
-                "1300 TINT plain Tank 267ms",
-                "1300 CAMERA jolt Tank",
+                "1300 TINT plain Tank 100 267ms",                    // a white flash for 0.10 s of its 0.27 s
+                "1300 CAMERA jolt Tank 0.6 66ms",                   // a Bite is a light hit: a small throw, one beat
                 "1300 EFFECT land Tank \"plain\"",
                 "1300 NUMBER hit Tank \"plain\"",
                 "1300 SOUND hit \"plain\"",
@@ -125,7 +124,7 @@ class StagePlayerTest {
                 "1300 PANEL signature Tank 0..5 225ms",             // a hit charges the Signature by 5
                 "1400 PLATE drain Tank 225ms",                     // and its white part drains in five steps
                 "1400 CLIP hurt Tank",
-                "1400 MOVE knockback Tank 440ms",                  // knocked back, and returns
+                "1400 MOVE knockback Tank 0.6 440ms",              // knocked back a little, and returns
                 "1400 MOVE home Zombie 440ms",                     // the enemy hops home
                 "1400 SOUND recoil \"plain\"",
                 "1840 PLATE intent Zombie \"Bite > Tank\"",        // its next move slides in
@@ -189,34 +188,34 @@ class StagePlayerTest {
                 "400 CAMERA follow Mage 200ms \"all\"",
                 "400 SOUND travel \"fire\"",
                 "600 HOLD hit Mage > Zombie 80ms",                  // the first hit holds 0.08 s
-                "600 TINT fire Zombie 267ms",
-                "600 CAMERA jolt Zombie",
+                "600 TINT fire Zombie 100 267ms",
+                "600 CAMERA jolt Zombie 0.6 66ms",                  // each hit of a wave is a light one
                 "600 EFFECT land Zombie \"fire\"",
                 "600 NUMBER hit Zombie \"fire\"",
                 "600 SOUND hit \"fire\"",
                 "600 PLATE hp Zombie",
                 "680 PLATE drain Zombie 225ms",
                 "680 CLIP hurt Zombie",
-                "680 MOVE knockback Zombie 300ms",
-                "810 TINT fire Ghoul 267ms",                        // the one between does not hold
-                "810 CAMERA jolt Ghoul",
+                "680 MOVE knockback Zombie 0.6 300ms",
+                "810 TINT fire Ghoul 100 267ms",                    // the one between does not hold
+                "810 CAMERA jolt Ghoul 0.6 66ms",
                 "810 EFFECT land Ghoul \"fire\"",
                 "810 NUMBER hit Ghoul \"fire\"",
                 "810 SOUND hit 1 \"fire\"",                                  // a note higher each time
                 "810 PLATE hp Ghoul",
                 "810 PLATE drain Ghoul 225ms",
                 "810 CLIP hurt Ghoul",
-                "810 MOVE knockback Ghoul 300ms",
+                "810 MOVE knockback Ghoul 0.6 300ms",
                 "930 HOLD hit Mage > Trork Warrior 60ms",           // the last holds 0.06 s
-                "930 TINT fire Trork Warrior 267ms",
-                "930 CAMERA jolt Trork Warrior",
+                "930 TINT fire Trork Warrior 100 267ms",
+                "930 CAMERA jolt Trork Warrior 0.6 66ms",
                 "930 EFFECT land Trork Warrior \"fire\"",
                 "930 NUMBER hit Trork Warrior \"fire\"",
                 "930 SOUND hit 2 \"fire\"",
                 "930 PLATE hp Trork Warrior",
                 "990 PLATE drain Trork Warrior 225ms",
                 "990 CLIP hurt Trork Warrior",
-                "990 MOVE knockback Trork Warrior 300ms",
+                "990 MOVE knockback Trork Warrior 0.6 300ms",
                 "1000 EFFECT stay-unit Zombie \"burn\"",            // flames stay on all three
                 "1000 EFFECT stay-ground Zombie \"burn\"",          // and the ground stays scorched
                 "1000 PLATE keyword-on Zombie \"burn\"",
@@ -272,15 +271,15 @@ class StagePlayerTest {
                 "300 CAMERA follow Warrior > Zombie 500ms",
                 "300 SOUND travel \"plain\"",
                 "800 HOLD hit Warrior > Zombie 80ms",
-                "800 TINT plain Zombie 267ms",
-                "800 CAMERA jolt Zombie",
+                "800 TINT plain Zombie 100 267ms",
+                "800 CAMERA jolt Zombie 0.6 66ms",
                 "800 EFFECT land Zombie \"plain\"",
                 "800 NUMBER hit Zombie \"plain\"",
                 "800 SOUND hit \"plain\"",
                 "800 PLATE hp Zombie",
                 "880 PLATE drain Zombie 225ms",
                 "880 CLIP hurt Zombie",
-                "880 MOVE knockback Zombie 300ms",
+                "880 MOVE knockback Zombie 0.6 300ms",
                 "880 MOVE home Warrior 300ms",
                 "880 SOUND recoil \"plain\"",
                 "1180 CAMERA return 400ms",

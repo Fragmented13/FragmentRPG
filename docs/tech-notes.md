@@ -1532,6 +1532,165 @@ second when `-ss` stands before `-i`: cut three candidates a tenth apart and loo
 **Open**: Angel's eyes on the bite (and whether a bear's Strike stays claws); the weights of a hit; the claws' own
 sound; a bolt and its hit in step; `Runner.drop` in the game; whether the calm hit keeps its flash.
 
+### How a hit feels: the flash, four weights, a shake that rides a glide (2026-12-05, 0.1.20 to 0.1.23; installed and seen)
+
+Angel, Dec 5, 15:40, on the three boards of 0.1.19: "its good, think thats good enough for the art, lets work on
+the next thing". So the bite is taken, the art of a hit is settled for now, and the next thing in the order he had
+agreed to is the rest of step 1: how a hit feels (P3.3's "done when": with the interface hidden a viewer tells a
+light hit, a heavy hit, a critical and a kill apart). Four builds the same afternoon, each booted, installed and
+played by Claude; **0.1.23 is installed**.
+
+**0.1.20: the bite is a prop of the fight.** `Rpg_Trial_Bite` is `Rpg_Prop_Bite` (its three model assets renamed by
+`git mv`; the ten files it shares with the trial's export are the same bytes), `look.json` `lands.Wolf.Bite` names
+it, and check 17's `bite` plays the fight's prop beside the particle trial. `LandingTest`: 6212 hits, 996 as props
+(655 claw swipes, 60 bites, 281 ice impacts).
+
+**What was read first (0.7.7; Assets.zip in place, and `javap` on the server jar).**
+
+| What | Where | What it is |
+|---|---|---|
+| A model effect | `Server/Entity/ModelVFX/<Id>.json`, 53 of the game's | `SwitchTo` (Disappear, PostColor, Distortion, Transparency, AlphaTransparency), `EffectDirection` (None, BottomUp, TopDown, ToCenter, FromCenter), `AnimationDuration`, `AnimationRange` {X, Y}, `LoopOption` (PlayOnce, Loop, LoopMirror), `CurveType` (Linear, QuartIn, QuartOut, QuartInOut), `PostColor`, `PostColorOpacity`, `HighlightColor`, `HighlightThickness`, `UseBloomOnHighlight`, `UseProgessiveHighlight` (the game's own spelling), `NoiseScale`, `NoiseScrollSpeed`, `Opacity` |
+| How a creature gets one | An entity effect's `"ApplicationEffects": {"ModelVFXId": "<Id>"}` (the game's Ability_Frost_Freeze, Ability_Hooked) | Added as our tints are: `EffectControllerComponent.addEffect(ref, effect, seconds, OverlapBehavior.OVERWRITE, store)` |
+| At once, with no way in | `AnimationRange` {X: 1, Y: 1}: the game's `PrototypeBlockPlaceFail` (a red wash at 0.6, there at once) and `PrototypePastePreview` | The range is the stretch of the effect's progress the animation runs through; 1 to 1 is its end, held |
+| A camera shake | `Server/Camera/CameraShake/...` (54): `FirstPerson` and `ThirdPerson`, each `Duration`, `EaseIn`, `EaseOut`, `Offset` {X, Y, Z} and `Rotation` {Pitch, Yaw, Roll} as lists of {Frequency, Amplitude, Type: Sin} | The game's Impact_Light, Impact, Impact_Strong and Damage roll the third-person view by 0.125 to 1 degree |
+| Sending one | `protocol.packets.camera.CameraShakeEffect(int cameraShakeId, float intensity, AccumulationMode mode)` (Set, Sum, Average); the id from `builtin.adventure.camera.asset.camerashake.CameraShake.getAssetMap().getIndex(name)` | Tried: see below |
+| The camera's own offsets | `ServerCameraSettings.positionOffset`, `rotationOffset` | No class of the server's sets `rotationOffset`; untried |
+| Camera sequences | `protocol.packets.camera.PlayCameraSequence`, `CameraSequenceKeyframes`; `server.core.modules.camera.CameraSequenceBuilder` | Keyframed camera paths the client plays: untried, a thought for P3.7 |
+
+**The trials (`/rpg check 18`, recorded with the Game Bar and measured frame by frame).**
+
+*The flash.* Until 0.1.21 a hit laid one flat colour over the model for 0.27 s (`FragmentRPG_Tint_<Element>`: an
+entity effect's `EntityTopTint` and `EntityBottomTint`). Tried as the flash, each a ModelVFX of the pack's carried
+by an entity effect of 0.1 s:
+
+| Way | Its ModelVFX | In the game |
+|---|---|---|
+| A wash through noise | PostColor white at 0.85, 0.05 s, the default noise | A frame of white speckles on the way to a flat white: breaks up |
+| A band from the middle, a band from the feet | FromCenter and BottomUp, a highlight 2 thick with bloom | One frame of bright squiggles on part of the body: reads as lightning |
+| A glow (the game's Death, quick) | PostColor white at 0.3, the progressive highlight 1 thick with bloom, noise 6, 0.1 s Linear | On its way the model is white-hot with its shading and a halo; at its end it is flat white |
+| The same in 0.05 s, QuartOut (0.1.22) | | Flat white for two frames after one frame on the way; by night that frame is bright squiggles on a dark model |
+| **The same held at its end: `AnimationRange` {1, 1} (0.1.23: `Rpg_Flash`)** | | **Flat white from its first frame, two to three frames of a 30 a second recording. The flash of a fight** |
+| White over the model at once, no highlight (`Rpg_Trial_Flash_Hot70`, `_Hot50`: PostColor white at 0.7 and 0.5, range {1, 1}, noise 0.2) | | The coat shows through; softer at 0.7 and weak at 0.5; by night dimmer than the flat white. Trials |
+
+What else they showed: a second ModelVFX added while another is still on (a wash of the element's colour after the
+flash) did not show at all; an entity tint added in the same instant as the flash does, under it, and shows when the
+flash ends, so flash and colour are added together (`TintCue.play`: no runner, and no frame between the two shows
+the unit as it was; added one after the other there was one such frame). The flash shows on the player's own model
+(the hero goes white as a creature does). By night the flash is a grey silhouette and the colour is nearly lost:
+both are lit as the world is. A plain blow has the flash alone (`look.json` `flash.bare`), which is what mends "the
+white tint takes the claws' contrast": the claws now lie on the wolf's own black.
+
+*The shake.* On one wolf under a static battle camera, the picture's shift read off the far trees by phase
+correlation:
+
+| Sent | The picture |
+|---|---|
+| The jolt every hit had (one camera update at lerp 0.7, one back 60 ms later), strength 1 and 2 | 16 px and 33 px on a 1440 px picture, three frames |
+| The game's `Impact_Strong` by `CameraShakeEffect`, intensity 1 and 4 (mode Set) | Nothing |
+| A shake of the pack's own (pitch 0.8, roll 1.2 degrees, an offset; first and third person alike) by the same packet, 1 and 3 | Nothing |
+| A shake in camera updates a tick apart (33 ms a beat, lerp 1) | 5 px, or one frame of 23: a throw of one tick is cancelled by the next |
+
+So the forge's note holds in 0.7.7 for packets too: the game's camera shakes do not move a server camera's picture.
+A shake is camera updates, and its beats are two ticks each (`BattleCamera.BEAT_MS` 66).
+
+**The client's glide law, and a shake that rides it.** A `SetServerCamera`'s lerp speed is the share of what is
+left of the way that the client covers every sixtieth of a second: at the fights' 0.12 the step from one recorded
+frame (a thirtieth) to the next shrinks to 0.77 of itself, which is 0.88 squared; at 0.7 nine tenths of a throw are
+done in one recorded frame. A packet's speed governs the move to its own target (the launch at speed 1 followed by
+the overview at 0.12 glides). 0.1.22's first fight showed what that does to a hit that lands while a glide is on
+its way: a party's bolt hits 0.16 to 0.2 s after the camera set off to follow it, the shake's first update named
+the glide's end plus the dip at lerp 0.7, and the rest of the glide was done in one frame (65 px sideways at a Frost
+Bolt, 58 at a Fireball), with most of the dip lost in it. Enemy moves and a party's melee were not touched: their
+glide is over by the hit.
+
+Since 0.1.23 the camera keeps where the client's picture is (`BattleCamera.shown`, brought up to date by
+`glide(shown, goal, speed, ms)`: what is left of the way times (1 - speed) to the power of the sixtieths gone by; x,
+y, z, yaw and pitch alike, the yaw the short way round), and a shake rides on it: every tick it sends where the glide
+has got to, with the beat's dip and roll, at lerp 0.7; after the last beat one beat level at the same speed; then
+the shot's own target at the shot's own speed, and the glide goes on by itself. A shot that comes during a shake
+only changes where the glide is going. `/rpg check 18 glide` shakes the camera a fifth of a second into a glide of
+three blocks: the sideways steps run on smoothly (75, 92, 60, 62, 42, 37, then 17, 19, 18, 15 px through a heavy
+shake) while the picture dips 26 px and swings back 40. In the fight the Frost Bolt's follow glide now runs through
+the hit (30, 42, 28, 23, 13, 15 px a frame, no 65) and the picture dips.
+
+**Measuring a fight's camera.** The first two tries read the wrong thing: a band across the top of the picture holds
+the turn rail and the ribbon with the move's name (they do not move, and they appear and go), and a band on the
+lawn repeats, so the peak jumps by a tile. What works: the far trees at the left, clear of the interface (at 992 by
+576: rows 40 to 176, columns 0 to 340), frame against the frame before: `tools/study/camera_motion.py <video>`
+(run in the VM, where the recordings and ffmpeg are; `at <t> ...` prints the steps round a time). Far trees show a
+camera's turning and almost nothing of its travel; near things show both. The band lies up and left of the
+picture's middle, so a shake's roll adds a few px to what it reads there: the table's throws below were read off a
+band across the middle of check 18's picture, which has no interface. And a strip cut with `-ss` before `-i` is up to a second off: cut by frame
+number (`select='between(n,a,b)'`), the number taken from the same decode that measured.
+
+**A hit by weight (the Motion tab; `actions.json` `weights`; 0.1.22).** `Actions.weight(mult, critical, fell)`: a
+kill if the target falls, else a critical, else heavy from a multiplier of 1.3 (Fireball, Frost Bolt, Maul, Rend,
+Heavy Swing, Crush, Execute), else light (a Strike, a Bite, a Shot, each hit of an area skill). In the 168 fights
+`BarTest` plays: 2945 light, 2423 heavy, 322 critical, 593 kills.
+
+| | Light | Heavy | Critical | Kill |
+|---|---|---|---|---|
+| `jolt`: the camera's throw | 0.6 | 1.2 | 1.8 | 2.4 |
+| `shake`: how long it swings, ms (beats) | 66 (1) | 133 (2) | 200 (3) | 266 (4) |
+| Measured on a 1440 px picture, static camera | 10 px | 20, back 4 to 10 | 27 to 32, back 13 to 16, 5 to 8 | 42, back 17 to 20, 8 to 12, 5 to 6 |
+| Sound under the hit's own (`look.json` `sounds`, volume) | none | `hit-heavy` 0.7 | `hit-heavy`, `hit-crit` 0.85 | `hit-heavy`, `hit-kill` 0.6 |
+| `shove`: share of the stage's 0.55 block | 0.6 | 1.0 | 1.3 | falls |
+| `late`: the answer after the hold, ms | 0 | 0 | 40 | 80 |
+
+The cues: `TINT <element>` for 267 ms with the flash's 100 in `to`; `CAMERA jolt` with the throw in `to` and the
+swing in `lasts`; `SOUND hit` and, by weight, `hit-heavy`, `hit-crit`, `hit-kill` (an instant's: hits that land
+together share them); `MOVE knockback` with the shove in `to`; the hurt clip and the shove, or the fall, at
+`Actions.answer(hold, weight, room)`: the hold plus `late`, never past 200 ms after the hit (`ANSWER_BY`) nor past
+the next hit. `BarTest.everyHitHasItsWeight` holds every hit of every fight to its weight; `StagePlayerTest`'s three
+lists show a light hit's numbers. With motion reduced the tint and the jolt go as before; the layers, the shove and
+the wait stay.
+
+**The sounds (read and measured in Assets.zip, Dec 5: the first quarter second of each file; unheard by Claude).**
+
+| Role | Sound | Measured |
+|---|---|---|
+| A claw swipe's hit (`sounds.lands.Rpg_Prop_Claw_Swipe`) | `SFX_Daggers_T1_Slash_Impact` | 0.56 s, its weight round 5 kHz, a quarter of its energy under 200 Hz. The plain blow's `SFX_Mace_T1_Impact` has 85 percent there: a thud |
+| A bite's hit (`sounds.lands.Rpg_Prop_Bite`) | `SFX_Emberwulf_Attack_Bite` | 0.5 to 0.7 s, loudest a tenth of a second in |
+| `hit-heavy` | `SFX_T1_Impact_Blunt` | 0.5 to 0.6 s, 80 to 90 percent under 200 Hz |
+| `hit-crit` | `SFX_Ability_Charged_Shot_Crack` | Loudest in its first 20 to 50 ms, round 6 kHz, a quiet tail of 1.5 s |
+| `hit-kill` | `SFX_Ability_Ground_Slam_Impact` | 1.7 to 2 s, four fifths under 200 Hz |
+
+In the recordings a kill carries the most under 200 Hz (2 dB over the band's level against -3 to -7 for the
+others) and a critical the most between 2 and 8 kHz; a light hit is 4 to 7 dB quieter than a heavy one. The game
+picks one of several files a sound each time, so two hits of a weight differ by a few dB. A hit that lands as a
+prop sounds as the prop (`SoundCue`: `Look.landSound(Look.landing(...))`); ice keeps its element's.
+
+**A bolt and its hit.** A flying model is shown late by the client (0.1.8: 60 to 130 ms), and 0.1.18's fight showed
+an ice hit two frames before its bolt. `look.json` `flight.lead` 80: a bolt flies its way in the travel less the
+lead, never in under half of it (`EffectCue.flightMs`: a Frost Bolt's 160 ms in 80, a Fireball's 200 in 120, an
+arrow's 500 in 420). Seen in 0.1.23's fight: the Frost Bolt is at the wolf one frame before the flash.
+
+**check 18** `[flash | weights | glide] [slash | bite | ice] [a creature]`: one creature under a battle camera,
+what is tried named over it. flash: the colour alone as it was, the fight's flash with the colour, the two trial
+whites with it, the fight's flash and the 0.7 one alone, twice over. weights: a whole hit as a fight plays it
+(prop, flash, colour, shake, the sound and its layers, then the hurt clip, its voice and the shove; a kill falls
+and stands again), light, heavy, critical, kill, twice over. glide: above. Its numbers are the stage's
+(`Actions.defaults()`) and the world's (`look.json`), so it shows what a fight shows. `/rpg look flash.effect
+FragmentRPG_Trial_Flash_Hot70` plays a fight with the softer flash until the server stops; `/rpg look
+sounds.hit-crit <name>` another layer.
+
+**Not seen, and not known.**
+- `Runner.drop` for a fight stopped in mid-hit is still unseen: a third try (a `/rpg stop` typed right after a
+  Frost Bolt's click) came after the prop's clip had ended. The lawn was clear afterwards.
+- The hero is not shoved (`MoveCue`: "the player's character is not moved"), so a hit on it has the flash, the
+  number over its plate and the shake, and no answer of its body beyond its hurt clip.
+- Whether the four weights feel right, and how the layers sound: Angel's. The volumes are guesses.
+- A true hit stop. The jar has `World.setTimeDilation` and the packet `SetTimeDilation` ("Light, shadow and time"):
+  whether a moment of slowed time for one player holds both units' clips on a hit is the next thing to try for the
+  hold.
+- The lerp law was measured on Angel's PC. If a client's frame rate changes it, a shake on a glide starts a little
+  off on that client (a slip of a few pixels at the first beat); a static camera is not touched.
+
+**Driving, Dec 5.** After a recording the Game Bar's "Game clip recorded" card can sit in front as another app
+(`Microsoft.GamingApp_8wekyb3d8bbwe!Microsoft.Xbox.WidgetsApp`): every click is refused until that app is granted
+too (it was, for 24 hours). A click on WORLDS sometimes opens the list of worlds instead of the last world: a
+double-click on the world's tile opens it. A batch may wait 50 s at most; check 18's whole run is 40 s.
+
 ### The game's update of 2026-12-04, and running Angel's game by hand
 
 - **The update**: the launcher went from 2026.11.23 to 2026.12.03-bbec887 and replaced the game's Java runtime with

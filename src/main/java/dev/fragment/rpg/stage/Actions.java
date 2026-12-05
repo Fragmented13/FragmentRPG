@@ -95,7 +95,21 @@ public final class Actions {
      * 0.16 s read as a jump), and how long a hit's tint lasts (his pick in check 5: 8 ticks). 0 keeps a template's own.
      */
     public final int dash, tint;
-    public final double joltHit, joltCrit, joltKill;
+    /** How much of a tint's start is a white flash, ms; the element's colour has the rest. 0: no flash. */
+    public final int flash;
+
+    /**
+     * How one weight of hit feels: how hard the camera is thrown and for how long it swings (ms), the knock-back's
+     * share of the full shove, and how much longer than the hold the unit takes to answer (ms).
+     */
+    public record Weight(String name, double jolt, int shake, double shove, int late) { }
+
+    /** The four weights of a hit (the Motion tab, A hit by weight). */
+    public final Weight light, heavy, crit, kill;
+    /** A move whose multiplier in the rules is at least this lands heavy. */
+    public final double heavyFrom;
+    /** A unit answers a hit (its hurt clip and shove, or its fall) no later than this after it, ms: the bar's one instant. */
+    public static final int ANSWER_BY = 200;
     private final JsonObject small, templates, shapes, skills;
 
     private Actions(JsonObject o) {
@@ -108,10 +122,13 @@ public final class Actions {
         knockback = Json.whole(o, "knockback", 300);
         dash = Json.whole(o, "dash", 0);
         tint = Json.whole(o, "tint", 0);
-        JsonObject jolt = Json.has(o, "jolt") ? o.getAsJsonObject("jolt") : new JsonObject();
-        joltHit = Json.num(jolt, "hit", 1.0);
-        joltCrit = Json.num(jolt, "crit", 1.5);
-        joltKill = Json.num(jolt, "kill", 2.0);
+        flash = Json.whole(o, "flash", 0);
+        JsonObject w = need(o, "weights");
+        heavyFrom = Json.num(w, "heavyFrom", 1.3);
+        light = weight(w, "light");
+        heavy = weight(w, "heavy");
+        crit = weight(w, "crit");
+        kill = weight(w, "kill");
         small = need(o, "small");
         templates = need(o, "templates");
         shapes = need(o, "shapes");
@@ -121,6 +138,24 @@ public final class Actions {
             JsonObject s = e.getValue().getAsJsonObject();
             if (Json.has(s, "template")) template(Json.str(s, "template", null));
         }
+    }
+
+    private static Weight weight(JsonObject weights, String name) {
+        JsonObject o = need(weights, name);
+        return new Weight(name, Json.num(o, "jolt", 1.0), Json.whole(o, "shake", 66), Json.num(o, "shove", 1.0), Json.whole(o, "late", 0));
+    }
+
+    /**
+     * The weight a hit lands with: a kill's if its target falls, else a critical's if the roll was one, else by the
+     * move, heavy from a multiplier of {@link #heavyFrom}. An area skill's hits are light each (0.6 to 0.9 a target).
+     */
+    public Weight weight(double mult, boolean critical, boolean fell) {
+        return fell ? kill : critical ? crit : mult >= heavyFrom ? heavy : light;
+    }
+
+    /** When a hit unit answers, counted from the hit: the hold and how late its weight answers, inside what is left before the next hit. */
+    public int answer(int hold, Weight w, int room) {
+        return Math.max(hold, Math.min(Math.min(hold + w.late(), room), ANSWER_BY));
     }
 
     private static JsonObject need(JsonObject o, String key) {

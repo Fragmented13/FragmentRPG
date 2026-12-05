@@ -372,6 +372,7 @@ class PropAssetsTest {
         // measured by prop3.py from the drawings (0.1.18): the claw's three marks lean to one side, the ice burst does not
         assertEquals(0.22, Prop.def("Rpg_Prop_Claw_Swipe").lean(), 0.03);
         assertEquals(0.0, Prop.def("Rpg_Prop_Ice_Impact").lean(), 0.03);
+        assertEquals(0.0, Prop.def("Rpg_Prop_Bite").lean(), 0.03, "a bite's jaws are even about its middle");
     }
 
     /**
@@ -416,9 +417,9 @@ class PropAssetsTest {
             }
             assertTrue(lowest < d.chest() - own.chest(), d.id() + ": its blocks come no lower than " + lowest + ", as if the floor were lifted with it");
         }
-        assertEquals(4, ofAFight, "the ice impact and the claw swipe each have two higher copies");
-        assertTrue(copies >= ofAFight, "and a trial that is a hit has its own (the bite: it lands on the hero and on a bear)");
-        for (String id : new String[]{"Rpg_Prop_Ice_Impact", "Rpg_Prop_Claw_Swipe"}) {
+        assertEquals(6, ofAFight, "the ice impact, the claw swipe and the bite each have two higher copies");
+        assertTrue(copies >= ofAFight, "and a trial that is a hit may have its own");
+        for (String id : new String[]{"Rpg_Prop_Ice_Impact", "Rpg_Prop_Claw_Swipe", "Rpg_Prop_Bite"}) {
             List<Prop.Def> all = Prop.copies(Prop.def(id));
             assertEquals(List.of(id, id + "_Mid", id + "_High"), all.stream().map(Prop.Def::id).toList(), "the lowest first");
             assertEquals(all, Prop.copies(Prop.def(id + "_High")), "asked through a copy, the same three");

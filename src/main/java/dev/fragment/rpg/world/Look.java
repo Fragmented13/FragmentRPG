@@ -205,7 +205,28 @@ final class Look {
     /** The game's own projectile model that flies for an element (look.json flight); null: a particle trail instead. */
     String flight(String element) {
         JsonObject f = look.has("flight") ? look.getAsJsonObject("flight") : null;
-        return f != null && element != null && !element.equals("about") && f.has(element) ? f.get(element).getAsString() : null;
+        if (f == null || element == null || element.equals("about") || !f.has(element) || !f.get(element).isJsonPrimitive()) return null;
+        return f.getAsJsonPrimitive(element).isString() ? f.get(element).getAsString() : null;
+    }
+
+    /** How late the client shows a flying model, ms (look.json flight.lead): a bolt flies its way that much sooner. */
+    int flightLead() {
+        JsonObject f = look.has("flight") ? look.getAsJsonObject("flight") : null;
+        return f != null && f.has("lead") ? f.get("lead").getAsInt() : 0;
+    }
+
+    /** The entity effect that shows a hit's white flash (look.json flash.effect); null: a hit has its colour only. */
+    String flash() {
+        JsonObject f = look.has("flash") ? look.getAsJsonObject("flash") : null;
+        return f != null && f.has("effect") ? f.get("effect").getAsString() : null;
+    }
+
+    /** True for an element with no colour of its own after the flash (look.json flash.bare: a plain blow). */
+    boolean bare(String element) {
+        JsonObject f = look.has("flash") ? look.getAsJsonObject("flash") : null;
+        if (f == null || element == null || !f.has("bare")) return false;
+        for (JsonElement e : f.getAsJsonArray("bare")) if (element.equals(e.getAsString())) return true;
+        return false;
     }
 
     /** The name a unit's move is shown by (look.json names); the rules' own name where none is given. */
@@ -243,10 +264,24 @@ final class Look {
         return s.has(role) ? s.get(role).getAsFloat() : 0f;
     }
 
+    /** The sound of a hit that lands as this system or prop (look.json sounds.lands); null: its element's. */
+    String landSound(String landing) {
+        JsonObject snd = look.getAsJsonObject("sounds");
+        JsonObject by = snd.has("lands") ? snd.getAsJsonObject("lands") : null;
+        return by != null && landing != null && !landing.equals("about") && by.has(landing) ? by.get(landing).getAsString() : null;
+    }
+
+    /** How loud a role's sound plays, 1 as authored (look.json sounds.volume). */
+    float volume(String role) {
+        JsonObject snd = look.getAsJsonObject("sounds");
+        JsonObject by = snd.has("volume") ? snd.getAsJsonObject("volume") : null;
+        return by != null && role != null && !role.equals("about") && by.has(role) ? by.get(role).getAsFloat() : 1f;
+    }
+
     /** A sound for a cue's role, by element or keyword; null for none. */
     String sound(String role, String key) {
         JsonObject snd = look.getAsJsonObject("sounds");
-        if (!snd.has(role)) return null;
+        if (role.equals("lands") || role.equals("volume") || !snd.has(role)) return null;
         JsonElement e = snd.get(role);
         if (e.isJsonPrimitive()) return e.getAsString();
         JsonObject by = e.getAsJsonObject();

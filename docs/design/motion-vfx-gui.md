@@ -42,6 +42,35 @@ Fast mode halves the wind-up and the settle. It never shortens the hit.
 
 Two readings I made where this section says two things. Fast mode halves a wind-up, but never under 0.3 s. The hold goes to the first and the last hit that land, and it ends before the next hit.
 
+### A hit by weight
+
+**Proposed and built, Dec 5 (P3.3): in Angel's game since 0.1.23, played and measured there. It waits on his eyes and ears.** Until now every hit that was not a critical felt the same. A hit now has one of four weights, and the weight sets how large its answers are. The hit's picture stays one size (Angel, Dec 5).
+
+- **Light or heavy** is the move's. A move whose multiplier in the rules is 1.3 or more lands heavy: Fireball, Frost Bolt, Maul, Rend, Heavy Swing, Crush, Execute. Any other lands light: a Strike, a Bite, a Shot, and each hit of a skill that strikes everyone.
+- **A critical** is the roll's and **a kill** is the outcome's. Each takes the place of the move's weight, a kill first.
+
+| Answer | Light | Heavy | Critical | Kill |
+| --- | --- | --- | --- | --- |
+| Flash | The whole creature white for 0.10 s, then the element's colour until 0.27 s. A plain blow has the flash alone | The same | The same | The same |
+| The camera's throw (1.0 was every hit until now). Measured in the game on a 1440 px tall picture: 10, 20, 30 and 42 px | 0.6 | 1.2 | 1.8 | 2.4 |
+| How long it swings | 0.07 s: one throw | 0.13 s: a throw and one back | 0.20 s: three beats | 0.27 s: four beats |
+| Sound under the hit's own | None | A low thud | The thud and a sharp crack | The thud and a deep boom |
+| Shove, as a share of the full 0.55 block | 0.6 | 1.0 | 1.3 | None: it falls |
+| The unit answers (its hurt clip and shove, or its fall) | As the hold ends | As the hold ends | 0.04 s later | 0.08 s later |
+
+The answer never comes later than 0.2 s after the hit, nor after the next hit has landed. With motion reduced the flash, the colour and the camera's throw go; the sounds, the shove and the wait stay, as the holds do.
+
+A hit that lands as a picture of our own sounds as that picture: claws slash and a bite snaps, where every plain blow was a mace's thud. A bolt that is a flying model leaves early enough to be seen arriving as its hit lands (the client shows a moving model about 0.08 s late).
+
+What the game showed (check 18 and two fights, 0.1.21 to 0.1.23, Dec 5, recorded and measured frame by frame):
+
+- **The flash.** The game's own model effects were tried as the flash. White that comes in through noise breaks up in speckles on its way, and a band from the middle or from the feet reads as lightning. The whole creature white from its first frame is clean and is the flash: two to three frames, by day and by night. White laid over the creature at seven tenths lets its coat show through and is softer; it is kept as a trial beside it. The flat tint alone painted the creature one pale colour for the whole 0.27 s.
+- **The colour** is added in the same instant as the flash, which lies over it while it lasts, so no frame between the two shows the creature as it was. By night the colour is nearly lost, as it always was; the flash still shows.
+- **The shake.** The game's own camera shakes, sent to the player at strength 1 and 4, and one of our own sent the same way, did not move the picture at all under the battle camera. So a shake stays a camera move. The jolt every hit had moved the picture 16 px for a tenth of a second (33 px on a kill): there, and small. A throw that lasts one tick is cancelled by the next, so a swing's beats are two ticks each.
+- **A shake on a glide.** A bolt's hit lands while the camera is still gliding to its target. The shake used to be thrown from the glide's end, which snapped the rest of the glide in one frame (65 px sideways at a Frost Bolt) and lost most of its dip. Now it rides on the glide: the camera keeps where the client's picture is (the client covers a share of what is left every sixtieth of a second: at the glide's 0.12, 0.77 of it is left after a thirtieth), throws the view from there every tick, and lets the glide go on when the shake is over. Seen in the fight: the glide runs smoothly through the hit and the picture only dips.
+- **A bolt and its hit.** A Frost Bolt now reaches the wolf one frame before the flash; it used to show two frames after the hit.
+- **The four weights** are told apart in the picture's motion (10, 20, 30 and 42 px, with one to four swings) and in the sound (a kill carries the most under 200 Hz, a critical the most between 2 and 8 kHz). Whether they feel right is Angel's to say: `/rpg check 18 weights` plays the four on one wolf.
+
 ## One turn, timed
 
 The board plays this on a loop. Times are seconds from the start of each action.
@@ -97,11 +126,11 @@ Every number on the board comes from rules v0.3. The round's order is by Speed: 
 | Overview | While anyone chooses | Still | The forge's server camera at a set spot, with the cursor shown |
 | Push | Wind-up | Glides 5 to 7% closer to the unit acting | The same packet's glide speeds |
 | Follow | Travel | Glides to the targets | The same |
-| Jolt | A hit | Jumps a few pixels and rolls under a degree, then back a tick later. Larger on a crit or a kill | Two camera updates a tick apart, as the forge's hammer blow |
+| Jolt | A hit | Thrown a few pixels with a roll under a degree, and back two ticks later. A heavier hit is thrown harder and swings back and forth before it settles (The bar, A hit by weight; proposed Dec 5) | Camera updates two ticks apart, as the forge's hammer blow |
 | Return | Settle | Glides back to the overview | The same |
 
 - One move at a time, and none while a player chooses: a click has to land where the player sees it.
-- Every jolt is a camera move. Your forge notes found that Hytale's own camera-shake assets move only the first-person layer, so under a server camera the scene stays still.
+- Every jolt is a camera move. Your forge notes found that Hytale's own camera-shake assets move only the first-person layer, so under a server camera the scene stays still. Seen again in the game on Dec 5 (check 18): its shakes sent to the player by packet, at strength 1 and 4, left the picture still.
 - A cut is kept for a Signature and for a boss's second phase. The main tab's "cut to the target" on every hit becomes a glide.
 
 **Formation.** Two rows a side, with about four blocks between the sides. A melee unit stands across from what it hits most, so its run crosses nobody. A skill that hits a whole side starts at the front line, never behind your own party. The still Battle board is redrawn in this formation, from the same picture as the motion board.

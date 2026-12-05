@@ -1320,3 +1320,60 @@ copies in `docs/design` patched to match)
   then colour, shake, a hold, layered sound), the claws' own sound, a bolt and its hit in step. Then the four hits
   with no drawing yet.
 - Still unseen in the game: `Runner.drop` for a fight stopped mid-hit.
+
+## 2026-12-05, 15:40 to 17:40 Central: the bite taken (0.1.20), and how a hit feels (0.1.21 to 0.1.23: the flash, four weights, a shake that rides a glide), installed and seen
+
+Angel at 15:40, on the boards of 0.1.19: "its good, think thats good enough for the art, lets work on  the next
+thing". By Fable. Read as: the bite is taken for a wolf's Bite; the art of a hit is settled for now; next in the
+agreed order is the rest of step 1, how a hit feels. His earlier "go ahead" covers the installs of the day.
+
+**Decided** (design doc: main tab rev 343, Effects; P3 tab rev 50, the P3.3 row, two levers and two open rows;
+Motion tab rev 47, a new section "A hit by weight" under The bar, the Camera table's jolt; the three copies in
+`docs/design` patched to match)
+- His: a wolf's Bite is a bite. The art of a hit is good enough for now.
+- Proposed and built, waiting on his eyes and ears: a hit in four weights (the Motion tab's table).
+
+**The four builds** (each: tests, a validation boot with exit 124 and no `FAIL`, a full boot on a copy of RPGTEST
+with exit 0, staged under a new name, the hash compared, installed with the world closed)
+
+| Build | What | Bytes, sha256 |
+|---|---|---|
+| 0.1.20 | `Rpg_Trial_Bite` is `Rpg_Prop_Bite`; `look.json` `lands.Wolf.Bite` | 5,609,330, bedcde19f8e7ebcc... |
+| 0.1.21 | Trials only: check 18 with four flashes (ModelVFX) and eight shakes (the old jolt, the game's and our own camera shake by packet, a shake in camera updates) | 5,616,382, 6d145b07e1d41c09... |
+| 0.1.22 | A hit by weight: `actions.json` `flash` and `weights`, `Actions.Weight`, `StagePlayer.land`; the flash then the colour; `BattleCamera.shake` in beats; `sounds.lands`, `hit-heavy`, `hit-crit`, `hit-kill`; the shove by weight; `flight.lead`; check 18 as the flash's ways and the four weights | 5,621,331, 40560605f810b86b... |
+| 0.1.23 | The flash white from its first frame (`AnimationRange` 1 to 1), added with the colour at once; two trial whites; **a shake rides on a glide** (`BattleCamera.shown`, `glide`); check 18 `glide` | 5,622,431, cdf9a902fce43c3d... |
+
+178 tests, none failing (173 before): `BarTest.everyHitHasItsWeight` (every hit of 168 fights: 2945 light, 2423
+heavy, 322 critical, 593 kills), `LookTest` (the flash's files, the sound layers, the bolt's lead and a shake's
+beats, the client's glide law). **His game has 0.1.23**; 0.1.19 to 0.1.22 are in `old_versions`.
+
+**Seen in his game** (five clips of 16:00 to 17:10; frames in `FragmentDev/p3study/p38`; the tech notes' new
+section has the tables)
+- The flash: the whole model white for two to three frames, then the colour with no frame of the creature as it
+  was between them; on the hero too; a grey silhouette by night. Noise ways break up; a second ModelVFX after the
+  first does not show.
+- The game's camera shakes by packet (its own at 1 and 4, ours at 1 and 3): the picture does not move.
+- The weights under a static camera: thrown 10, 20, 30 and 42 px on a 1440 px picture, with one to four swings.
+  The sounds are layered as written: a kill has the most under 200 Hz, a critical the most at 2 to 8 kHz.
+- 0.1.22's fight (`/rpg fight 2057603408`, won in 8 rounds): the bolt is at the wolf a frame before the flash; a
+  wolf's Bite on the bear is a bite; **and a fault**: at a party's bolt the shake snapped the rest of the camera's
+  follow glide in one frame (65 px sideways) and lost its dip. Found by measuring; the first two measurements read
+  the interface instead of the world and were wrong (tech notes, "Measuring a fight's camera").
+- 0.1.23: check 18 `glide` and the same fight: the glide runs on through the shake and the picture dips.
+- Put back each time: `/rpg check 14 off`, the game at its main menu, the lock released. A Game Bar card sat in
+  front as an app of its own and had to be granted (Angel approved it within five minutes).
+
+**New in the repository**: `tools/study/camera_motion.py` (the picture's steps frame by frame, off a band clear of
+the interface); `assets/Server/Entity/ModelVFX/FragmentRPG` (`Rpg_Flash`, two trials) and their entity effects.
+
+**Sent to Angel**: a progress note at 16:00; the four jars as file cards; `a_hit_in_four_weights.jpg`,
+`hit_flash_before_and_after.jpg`, `frost_bolt_in_the_fight.jpg`.
+
+**Open**
+- His: whether the four weights feel right (shake too much or too little; the sounds, which Claude cannot hear);
+  the full white or the softer one for the flash; whether the calm hit keeps its flash; the pick between the two
+  block spikes; the proposal's three rows and the book's name.
+- Next: his word on the feel; then a true hit stop to try (`SetTimeDilation` for one player), the hero's answer to
+  a hit (it is not shoved), and step 2, the four hits with no drawing yet (a fire burst, a blade's slash, an
+  arrow's hit, an arcane hit), each a trial first.
+- Still unseen in the game: `Runner.drop` for a fight stopped mid-hit (a third try came too late again).

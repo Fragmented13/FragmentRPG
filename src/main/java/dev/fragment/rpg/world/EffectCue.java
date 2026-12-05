@@ -48,8 +48,10 @@ final class EffectCue {
                 if (u == null) return;
                 BattleUnit to = b.of(c.other);
                 int ms = Math.max(1, c.lasts);
-                // a bolt at one target flies: the game's own projectile for the element, if look.json names one
-                if (to != null && c.asset == null && fly(b, b.look.flight(key), way(b, u, to), now, ms)) return;
+                // a bolt at one target flies: the game's own projectile for the element, if look.json names one. The
+                // client shows a moving model late (SHOWN_LATE), so it flies its way in less than the travel, to be
+                // seen arriving as its hit lands (0.1.18 in the game: an ice hit showed two frames before its bolt)
+                if (to != null && c.asset == null && fly(b, b.look.flight(key), way(b, u, to), now, flightMs(ms, b.look.flightLead()))) return;
                 String id = to != null ? pick(b, c, "travel", key) : pick(b, c, "ground", key);
                 if (id == null) return;
                 if (to != null) b.runners.add(new Trail(b, id, chest(u), chest(to), now, ms, 0));
@@ -157,6 +159,11 @@ final class EffectCue {
         Stage.Path lane = Stage.path(new double[]{hl[0], hl[1], h.y - ground}, new double[]{cl[0], cl[1], c.y - ground}, other, BOLT_CLEAR,
                 u.place.size().halfWide() + 0.1, to.place.size().halfWide() * 0.9);
         return new Stage.Path(world(b, lane.from), lane.via == null ? null : world(b, lane.via), world(b, lane.to));
+    }
+
+    /** How long a flying model takes for a travel of ms when the client shows it lead ms late: never under half the travel. */
+    static int flightMs(int ms, int lead) {
+        return Math.max(1, Math.max(ms / 2, ms - Math.max(0, lead)));
     }
 
     /** How near a bolt may pass a unit's box, in blocks. */

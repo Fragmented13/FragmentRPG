@@ -1,0 +1,8 @@
+{
+  "ApplicationEffects": {
+    "ModelVFXId": "Rpg_Trial_Flash_Hot50"
+  },
+  "Duration": 0.1,
+  "RemovalBehavior": "Duration",
+  "OverlapBehavior": "Overwrite"
+}
