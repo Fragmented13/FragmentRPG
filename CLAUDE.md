@@ -77,7 +77,12 @@ It works by both ways of starting a clip, in two models: lit as the world is lit
 night lights the ground and the creature in it). The rule it tries: light and motion are flipbooks, what stands on
 the ground is a model in blocks, a mark on the ground lies flat. **Whether P3's effects are made that way, and
 which of the two models, is his call**; he has the frames (`ice_spikes_blocks_vs_flat.jpg`,
-`ice_spikes_own_light.jpg`) and can run the checks. The props are trials: in no fight.
+`ice_spikes_own_light.jpg`) and can run the checks. The props are trials: in no fight. His word on them the same
+evening: "Its really good makes me think if we could improve the 'flats'". A flat effect played as particles cannot
+glow or light anything (the game's particle format has no key for it: tech notes, "What a particle cannot do"), so
+the proposal is the flats he likes (the ice impact, the claw swipe) laid on quads in a prop, in layers, with block
+shards and a mark left behind, shown beside today's in a check. It waits on his go-ahead (a build and control of
+his game).
 A line with a bear and a wolf in it is long, so it is seen from further away and its units are small: one echelon as
 built, or two ranks under a higher eye, is Angel's call (P3 tab, "Open"). A player's own hour of the day works
 (check 14) and was tried on the stage: it changes the picture's colour and gives no long shadows; none is chosen.

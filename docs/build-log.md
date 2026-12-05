@@ -951,3 +951,14 @@ Videos folder, not in OneDrive). Computer control released at 17:58.
 - From before: the hit shows one frame before the bolt is seen to arrive (P3.3); Chill's lingering mark is faint and
   Strike's landing reads green; the hour and the beast lines; the Ghoul's look; idle poses wider than the boxes;
   P3.2's other half (plates over the units, check 12).
+
+**Angel on the block spikes (18:08)**: "Its really good makes me think if we could improve the 'flats'". Fable's
+answer: yes, and the frames say where. The blocks beat the flat effects in four things: they glow, they light the
+ground and the creature, they stand in front of and behind it, and they leave something. A flat effect played as
+particles can have none of the first two (read the same evening in all 3,354 particle files of the game: a spawner
+has no key for light, glow or bloom; tech notes, "What a particle cannot do"). Proposed: the two flats he likes
+(the ice impact, the claw swipe) again with the same drawings laid on quads in a prop, so they get the halo and a
+lamp; in two layers, one in front of the target and one behind; with a few block shards and sparks that fly and
+land; and a mark left for half a second. Then both ways side by side in a check, as the spikes were. Not started:
+it needs a build in his game and control of it again, so it waits on his go-ahead.
+

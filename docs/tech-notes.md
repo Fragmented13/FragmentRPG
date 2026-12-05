@@ -1017,6 +1017,18 @@ keeps each cut's frame size and keys); `sheet <out.png>` draws every frame on a 
 - At 64 px a block the trials sit in the world at the wolf's own texel size and do not read as coarser than it.
 - `Rpg_Frost_Hit` reads as ice throughout. `Rpg_Chill` is faint (above).
 
+**What a particle cannot do (read 2026-12-04 in every particle file of Assets.zip, 0.7.7: 3,354 of them).** A
+particle system has five keys and a comment (`Spawners`, `LifeSpan`, `CullDistance`, `BoundingRadius`,
+`IsImportant`). A spawner has 26, and none of them makes light, a glow or a bloom: `LightInfluence` only says how
+much of the world's light a particle takes (0 on 1,343 spawners, 1 on 329). So a flat effect played as particles
+lights nothing and has no halo, which is what check 16 showed by night beside the block spikes; the halo and the
+lamp there are a fullbright model's and a model asset's `Light`. The same drawing gets both when it is laid on a
+quad in a prop. Spawner keys not tried yet that would give a flat effect weight: `VelocityStretchMultiplier`
+(sparks drawn out along their way), `ParticleCollision` (they land and bounce), `Attractors`,
+`TrailSpawnerPositionMultiplier` and `TrailSpawnerRotationMultiplier`, `UVMotion`, `WaveDelay`, `IsLowRes`, and
+`IntersectionHighlight` (`HighlightThreshold`, `HighlightColor`: a coloured line where a sprite cuts the ground or
+a body; 72 of the game's spawners use it, `Ability_GroundSlam_Crack` and `Dagger_Charging_Circles` among them).
+
 ### The tools Angel pointed at (2026-12-04)
 
 - **pixelfx** (https://github.com/patch-gg/pixelfx, MIT; version 0.3.1 read): 244 pixel-art effects, each a small
