@@ -95,7 +95,12 @@ whether a system like it would work with ours. Answered in the chat: yes in outl
 of what the main tab already decides (level-up picks are its boons, mastery its class level; it is milestone 4, and
 it fills "Spending mastery" and perhaps "Harder tiers" of Still to design). What to take: ranked and tagged picks,
 one engine a class, the book, the class card at the camp; what not: every skill from the start, its volume, its
-bonus for small parties, its names and look. **Nothing of it is in the design doc yet**: a proposal was offered.
+bonus for small parties, its names and look. **It is in the design doc as a proposal since Dec 4, late** (main tab,
+"Classes and picks: a proposal", with three Proposed rows in Decisions so far and four open questions): one small
+meter a class (first drafts: the mage's Weave, the warrior's Momentum), a trait in three ranks with a tag on every
+pick and offers that lean toward the tags held, a pick that leads to another, mastery counted in levels on a class
+card at the class's banner, and a book at the campfire. None of it is decided, and none of it is built before the
+rules model has it (the proposal's last list). It was offered first.
 His word on the order (22:00): "What ever you think is best". So: **the fight's effects first** (his own priority:
 one fight finished before the game grows wider; that answer is also his go-ahead for the build in his game), **then
 the proposal** in the design doc, which needs no PC.
@@ -131,7 +136,7 @@ style, which is blocks in the world and paintings at the game's own densities on
 
 | Task | Doc |
 |---|---|
-| The game: pillars, Angel's decisions, a run, combat, units, progression, camp, reuse map, engine limits, build order | `docs/design/main.md` |
+| The game: pillars, Angel's decisions, a run, combat, units, progression, the classes-and-picks proposal (Dec 4: meters, ranks and tags, mastery in levels, the book), camp, reuse map, engine limits, build order | `docs/design/main.md` |
 | The turn rules, their numbers, what the simulator found | `docs/design/rules-v0.md`, then `rules/rules_v0.py` |
 | How a turn looks and moves: the bar for a skill, timings, camera, clips, effects, interface, the eight in-game checks | `docs/design/motion-vfx-gui.md` |
 | The rules in Java: what each class is for, how the world side drives a fight, what keeps the port exact | `docs/tech-notes.md`, "The rules in Java"; then the package's own comments |

@@ -22,7 +22,7 @@ It is not creature collecting, not grid tactics, and not a real-time overhaul of
 
 ## Decisions so far
 
-Twenty-nine are your calls, and Difficulty you left to me. Presentation is your priority of Nov 29 and Interface look your pick of the same night; the rows after them come from your first play sessions in the game, the same day, Effects is your call of Dec 4, and the last two are still proposals. The Status column is a dropdown, so change it as you decide.
+Twenty-nine are your calls, and Difficulty you left to me. Presentation is your priority of Nov 29 and Interface look your pick of the same night; the rows after them come from your first play sessions in the game, the same day, Effects is your call of Dec 4, and the last five are still proposals: two from the first play sessions and three of Dec 4, on classes and picks. The Status column is a dropdown, so change it as you decide.
 
 | Topic | Decision | Status |
 | --- | --- | --- |
@@ -58,6 +58,9 @@ Twenty-nine are your calls, and Difficulty you left to me. Presentation is your 
 | Effects | What has a body and stands on the ground is built in blocks, and a hit's effect is a model too, not a flat particle: its drawings lie on quads so that they glow and light the target and the ground for the length of the hit, with a flash behind the target and blocks that fly and land. Your calls in the game on Dec 4, each seen beside the flat version: the flat ice spikes "really dont match with 2dness with the 3dness", the block ones are "really good", and the ice impact and the claw swipe as models "seems good" for hit effects from here on. The drawings stay painted flipbooks at the game's own densities. Which of the two block spikes (lit as the world is lit, or making their own light) is still open. P3 tab, rule 9 | Decided |
 | Plates | A unit's plate is nameplate text over it: boxes placed from the camera cannot follow the units, since the server knows neither the client's field of view nor its window (check 4) | Proposed |
 | Hand-off | An enemy's hand-off shortens from 1.00 to 0.66 s, so its move stays 2.5 s with the slower dash | Proposed |
+| Class mechanics | Each class has one small meter of its own on its plate, fed by its skills and bent by its traits. Mana stays the only resource. First drafts: the mage's Weave and the warrior's Momentum, to be tested in the rules model before anything is drawn. Classes and picks, part 1 | Proposed |
+| Pick ranks and tags | A trait can be taken up to three times in a run, each rank stronger. Every pick carries a tag, the picks offered lean toward the tags you hold, and a pick can lead to another that mastery or a feat opens. Classes and picks, part 2 | Proposed |
+| Class card and book | Mastery is counted in levels: a point a level to spend, and set levels that open new picks. A class card at the class's banner in the camp shows it, and a book at the campfire lists every pick you have found, with your record. Classes and picks, parts 3 and 4 | Proposed |
 
 ## A run, start to finish
 
@@ -226,6 +229,55 @@ Nine entries no attribute raises, such as Accuracy, Pierce, Flow and Resolve, co
 - Mastery: one track for every class and every creature you play.
 
 Two lessons from your fishing game shape this. Its review found a water's whole page filling in about an hour, so the pace gets a simulator before any content is written. Its rank never stores points and works them out from what you did, so a retune reaches every player at once. Use the same rule here.
+
+## Classes and picks: a proposal
+
+Proposed on Dec 4 and not decided: each class gets a mechanic of its own, a trait can be taken in three ranks and carries a tag, mastery is counted in levels on a class card, and a book at the campfire records every pick you find. You sent four more Grimwilds pictures that day (three class cards and its book of boons) and asked whether a system like it would work with ours. It does, because it is the finished form of what Progression above already decides: its boons are our level-up picks, and its class level is our mastery. It is milestone 4's work, after the one fight is finished (P3). Only the shape is taken: its names, numbers, words and look stay its own.
+
+| Their pictures show | We have | The proposal |
+| --- | --- | --- |
+| A class card: role, weapon, main attribute, one line on how the class wins | Classes opened by feats, six attributes, no card | A card for each class, at its banner in the camp |
+| A mechanic of the class's own that its skills and passives feed | Keywords and pay-offs that every class shares, and the Signature | One small meter a class, on its plate |
+| Every skill from the first fight | One skill at the start, the rest picked during the run | No change: a run that grows a hero is your call |
+| A class level that opens passives | Mastery: banked experience, spent on a list | Mastery counted in levels: a point a level, and set levels that open new picks |
+| Boons in three ranks, each with a tag | Traits, taken once | A trait in ranks I to III, and a tag on every pick |
+| A boon that leads to a stronger one at a class level | Evolutions for skills, and feats that add picks to a pool | The same for traits, opened by mastery or a feat |
+| A book of every boon: found, taken, best rank | Unlocks, feats and bests, with nowhere to read them | A book at the campfire |
+| A second kind of card that makes a run harder | Harder tiers: 3% more enemy damage a tier | Perhaps a tier made of burdens you choose. An idea, not drafted |
+
+**1. One mechanic a class.** Today a mage and a warrior differ by their skills and their numbers, and both play the same loop: lay a keyword, then pay it off. Each class would get one small meter of three pips on its plate, fed by its skills and bent by its traits. It is not a second resource to spend: mana stays the only one, and the Signature stays as it is. Two first drafts, under working names:
+
+| Class | Meter | Rises when | Gives | Falls when |
+| --- | --- | --- | --- | --- |
+| Mage | Weave | You cast a spell of another element than your last one | Potency for each thread, so keywords land more often | You cast the same element twice running |
+| Warrior | Momentum | A blow of yours lands | Power for each, and at three a Heavy Blow that cannot miss | A turn passes in which you do not attack |
+
+Weave asks a mage to use the whole bar, which is what a run builds for it. Momentum makes Guard a real price, and an enemy's shown move is what you weigh it against. This is the part most likely to be wrong, so it is drafted to be tested, not to be drawn.
+
+**2. Ranks, tags and what a pick leads to.**
+
+- A trait can be taken up to three times in a run, each rank a step stronger. A skill and an evolution are taken once, as now.
+- Every pick carries one or two tags from a short list: the four keywords, Shield, Mana, Crit, Signature, Guard and the class's meter. A build is read by its tags.
+- The three picks offered at a level-up lean toward the tags you hold. A run has fourteen picks and a full bar takes five of them, so nine are left for traits: three traits at their third rank, or nine at their first. Without the lean a third rank would be luck. How far the offers lean is a number for the simulator.
+- A pick can lead to another: a trait that changes a rule and not a number, added to the pool for good when your mastery of the class reaches a level or a feat is done. Until then the book shows it as a locked line under the pick it follows.
+
+**3. Mastery in levels, on a class card.** Mastery stays what you decided: every character banks experience when a run ends and keeps it. It would be counted in levels, worked out from what was banked, as the fishing rank is. Each level gives one point to spend on the list Progression has (starting attributes, a passive, a starting skill, an evolution, starting gear), and set levels open the picks that others lead to. The class card shows the class's role, weapon and main attribute, its meter in one line, its level and what the next one opens, and its skills and passives. It is the screen that Spending mastery, under Still to design, asks for, and it stands at the class's banner in the camp.
+
+**4. The book.** A place at the campfire, named by you ("the journal" until then). It lists every pick you have been offered, class by class: its ranks, its tags, what it leads to, what opens it, and your record with it (times taken, best rank). A count for each class says how much of its pool you have found.
+
+**Not taken**
+
+- Every skill from the first fight.
+- Its size: the book in your picture counts over four hundred boons. Quality before count is a pillar here, so the first pool for the mage and the warrior is as small as fourteen picks a run can keep interesting.
+- A bonus for a smaller party: our four seats are always filled.
+- Its names, numbers, words and look. Ours is Hewn.
+
+**Before any of it is built**
+
+1. The rules model gets the pool, the ranks, the tags, the offer rule and both meters, and its player picks by a stated rule.
+2. A pick that is never taken, or always taken, is changed or cut. A third rank has to be reachable by a player who builds toward it and rare for one who does not.
+3. A meter has to be read in one glance at the plate. If it slows a turn, it goes.
+4. Every pick needs its picture in the kit's manner before it ships: content does not run ahead of its look.
 
 ## Items, camp and events
 
@@ -420,9 +472,9 @@ Ten things this doc does not cover yet. None of them blocks milestones 0 to 2.
 - [ ] **A boss for each act.** The test fights one boss three times. Each act's boss needs its own shown moves and its own second phase.
 - [ ] **The first ten minutes.** One idea a fight: a shown move and Strike, then a skill and mana, then the first camp and pick, then Guard against a heavy hit.
 - [ ] **Sound.** A sound for each keyword, three weights of hit, a turn chime, a level-up sting, and music for camp, fight and a boss's second phase. Your fishlab's sound generator is the place to start.
-- [ ] **Spending mastery.** The screen where a character's banked experience is spent is not drawn.
+- [ ] **Spending mastery.** The screen where a character's banked experience is spent is not drawn. Proposed on Dec 4: the class card (Classes and picks, part 3).
 - [ ] **Co-op edges.** A player who leaves mid-run, one who is away, and joining a run in progress.
-- [ ] **Harder tiers.** Their first rule is in: each tier adds 3% to enemy damage. Still to decide: what opens a tier, and whether it changes more than damage.
+- [ ] **Harder tiers.** Their first rule is in: each tier adds 3% to enemy damage. Still to decide: what opens a tier, and whether it changes more than damage. One idea, not drafted: a tier made of burdens you choose (Classes and picks, the table's last row).
 - [ ] **A name.** The Opus prompt calls the plugin FragmentRPG as a placeholder.
 
 * [ ] **Gold.** The test has no gold in it yet. A party drinks about 45 potions a run, so a potion's price against a fight's reward decides how much healing a party can afford, and how much a healer is worth.
@@ -430,7 +482,7 @@ Ten things this doc does not cover yet. None of them blocks milestones 0 to 2.
 
 ## Open questions for you
 
-You answered twelve, and two are still open: the run's size, and what gear and picks allies get.
+You answered twelve, and six are still open: the run's size, what gear and picks allies get, and four on classes and picks.
 
 - [x] **Losing.** Retry the stage, restart at the mid-boss checkpoint, or lose the dungeon?   One mid boss check point fail twice run over
 - [x] **Recruit turns.** Does a recruit take its own turn in the order, or act on its owner's turn? Recruit? As in getting new unit? Then for that it u locks for future runs. Recruit as in your party member? That's you choosing what to do for them
@@ -452,6 +504,13 @@ From the quality pass and the healer test of Nov 29:
 - [x] **What v0.1 changed.** Answered: Focus stays off the bar and comes back as a pick, an event takes the camp's place after some stages, and battle length stays as it is.
 - [x] **Without a healer.** Four heroes without one clear 31% of runs against 66% with one. How hard should that be? Answered: hard to say, because it is a matter of knowledge and skill. The skill test agrees: going without a healer costs about as much as slipping on one turn in ten.
 - [x] **Who the base game is for.** Answered: you left it to me. Enemy damage came down 6 to 8%, so a player who slips on one turn in ten clears two runs in three and one who never slips about nine in ten. Harder tiers sit above.
+
+From the Grimwilds pictures of Dec 4 (Classes and picks):
+
+- [ ] **A mechanic for each class.** Should each class have one small meter of its own on its plate (first drafts: the mage's Weave, the warrior's Momentum), or do skills, keywords and the Signature say enough?
+- [ ] **Ranks.** May a trait be taken up to three times in a run, each rank stronger, with the picks offered leaning toward the tags you hold?
+- [ ] **Mastery in levels.** Should mastery be counted in levels, with a point a level to spend and set levels that open new picks, shown on a class card in the camp?
+- [ ] **The book.** A place at the campfire that lists every pick you have found, with your record: do you want it, and what is it called?
 
 ## Sources
 

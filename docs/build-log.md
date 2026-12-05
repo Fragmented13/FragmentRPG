@@ -1169,3 +1169,31 @@ installed, nothing seen. `Mods/FragmentRPG-0.1.16.jar` is still what his game ha
   on a narrow unit; the middle at an upright unit's waist; a bright hit a frame before its bolt; several props at
   once; a claw that sounds like a mace. Tech notes, "Hits as props in the fight", has the list.
 - Angel's: the calm version (no lamp, proposed); whether a wolf's and a bear's every blow should be claws.
+
+## 2026-12-04, 22:30 to 22:50 Central: the classes-and-picks proposal is in the design doc
+
+The second half of what he left to me at 22:00; it needs no PC. Nothing of it is decided and nothing is built.
+
+**In the design doc** (the original; `docs/design/main.md` and `p3-plan.md` are patched to match, copied Dec 4)
+- Main tab, a new section after Progression: "Classes and picks: a proposal". What his four Grimwilds pictures
+  show beside what we have and what would change (eight rows); one small meter a class (first drafts under working
+  names: the mage's Weave, the warrior's Momentum; mana stays the only resource); a trait in three ranks, a tag on
+  every pick, offers that lean toward the tags held, a pick that leads to another; mastery counted in levels, with
+  a point a level to spend and a class card at the class's banner; a book at the campfire with a record of each
+  pick; what is not taken (every skill from the start, its size, a bonus for a small party, its names, numbers,
+  words and look); and what has to be true before any of it is built (the rules model first; a pick never or
+  always taken is cut; a meter read in one glance; no pick without its picture).
+- Decisions so far: three rows marked Proposed (Class mechanics, Pick ranks and tags, Class card and book); the
+  intro counts five proposals now.
+- Still to design: Spending mastery and Harder tiers point at the proposal. Open questions: four new ones.
+- P3 tab: P3.3's row says the impact burst came first (0.1.17, not yet seen); Open, for Angel has two new rows: a
+  hit on the calm setting (no lamp, proposed) and whose blows are claws (every blow of a wolf and a bear).
+
+**Numbers the proposal uses**: fourteen picks a run and a bar of Strike and five skills (both the main tab's), so
+nine picks are left for traits: three at their third rank or nine at their first. Everything else is left to the
+simulator; no new number is written down.
+
+**Open**: his word on each of the three rows; the book's name. When he takes any of it, the order is the rules
+model (`rules_v0.py`: the pool, ranks, tags, the offer rule, both meters, the simulated player's picks), its
+runs, then the Java port. That pool against the simulator is the work a Claude Code workflow would suit, one class
+first (the view given to him the same evening).
