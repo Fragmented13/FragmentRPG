@@ -1107,3 +1107,22 @@ these screens.
 
 **Open**: his word on which comes first, a proposal in the design doc or the fight's effects (which is also the
 go-ahead for that build). No code, no doc and no file of his PC changed. 161 tests; 0.1.16 installed.
+
+## 2026-12-04, 22:00 Central: the order is mine, and what I think of a workflow
+
+Angel: "What ever you think is best. Question for me is what do you think about using a workflow?"
+
+- **The order**: the fight's effects first (the two props in the real fight; his "whatever you think is best"
+  answers a question that named it as a new build in his game, so it is his go-ahead for that build), then the
+  proposal for classes and picks in the design doc. Reason: his own decision that one fight is finished before the
+  game grows wider, and the proposal needs no PC, so it can be written while his PC is off.
+- **A workflow**: he means Claude Code's dynamic workflows (read that evening in its docs: a script, written by
+  Claude, that runs many subagents in the background; nothing can be asked of the user mid-run; a run uses much
+  more usage than a session; it is started in Claude Code's terminal, desktop app or an IDE, and a run that worked
+  can be saved as a command in `.claude/workflows/`). What I told him: not for P3's fight, which is one game, one
+  screen and a step at a time, each waiting on a look and on his word; yes for wide work that a machine can check:
+  the pick pool against the simulator (milestone 4), the creature catalog (milestone 5), research (its bundled
+  `/deep-research`); perhaps several independent drafts of a design with a critic. This chat has no workflow tool.
+  Offered: when the pick pool comes, a brief for such a workflow, tried on one class first for its cost.
+
+No code changed. 161 tests; 0.1.16 installed.

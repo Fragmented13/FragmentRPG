@@ -97,8 +97,10 @@ whether a system like it would work with ours. Answered in the chat: yes in outl
 of what the main tab already decides (level-up picks are its boons, mastery its class level; it is milestone 4, and
 it fills "Spending mastery" and perhaps "Harder tiers" of Still to design). What to take: ranked and tagged picks,
 one engine a class, the book, the class card at the camp; what not: every skill from the start, its volume, its
-bonus for small parties, its names and look. **Nothing of it is in the design doc yet**: a proposal was offered,
-and which comes first, that or the fight's effects, is his word.
+bonus for small parties, its names and look. **Nothing of it is in the design doc yet**: a proposal was offered.
+His word on the order (22:00): "What ever you think is best". So: **the fight's effects first** (his own priority:
+one fight finished before the game grows wider; that answer is also his go-ahead for the build in his game), **then
+the proposal** in the design doc, which needs no PC.
 A line with a bear and a wolf in it is long, so it is seen from further away and its units are small: one echelon as
 built, or two ranks under a higher eye, is Angel's call (P3 tab, "Open"). A player's own hour of the day works
 (check 14) and was tried on the stage: it changes the picture's colour and gives no long shadows; none is chosen.
@@ -285,5 +287,10 @@ they live in a folder outside the repository (the script refuses one inside) and
 
 ## The working split so far
 As on the fishing project: Fable designs and polishes, Opus implements. Prompts for Opus are in `docs/prompts.md`.
+Angel asked on Dec 4 what I think of "using a workflow" (Claude Code's dynamic workflows: a script Claude writes
+that runs many subagents in the background, with no question to the user mid-run, at more usage than a session).
+The view given: not for steps that wait on his game or his word (P3's fight); yes for wide work a machine can check
+(the pick pool by the simulator, the creature catalog, research), run in Claude Code on his PC, one small slice
+first to see what it costs. A chat session like this one has no workflow tool. None is set up.
 P1 and the stage player were written by Fable on Nov 29, at Angel's word, because they needed no game; P2's world side
 by Opus the same evening.
