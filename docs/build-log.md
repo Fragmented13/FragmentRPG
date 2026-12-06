@@ -1378,7 +1378,7 @@ the interface); `assets/Server/Entity/ModelVFX/FragmentRPG` (`Rpg_Flash`, two tr
   arrow's hit, an arcane hit), each a trial first.
 - Still unseen in the game: `Runner.drop` for a fight stopped mid-hit (a third try came too late again).
 
-## 2026-12-05, 22:03 to 2026-12-06, 00:30 Central: step 1's tail tried (0.1.24) and built (0.1.25): a real stop on a hit, the hero shoved, a fight stopped on a hit, installed and seen
+## 2026-12-05, 22:03 to 23:15 Central: step 1's tail tried (0.1.24) and built (0.1.25): a real stop on a hit, the hero shoved, a fight stopped on a hit, installed and seen
 
 Angel at 22:03, after the report on the four weights: "alright next". By Fable. Read as: the weights are taken for
 now, and next is what that report named next ("A real freeze-frame on the hit is untried; that is next, before the
@@ -1436,3 +1436,83 @@ hit, a kill and the hero's shove, each twice at full speed and once at a quarter
 - Not seen: a critical's stop in a fight (none fell); a second player in the world; a hero that runs to its target.
 - Next: step 2, the four hits with no drawing yet (a fire burst, a blade's slash, an arrow's hit, an arcane hit),
   each a trial first.
+
+(The heading above first gave its end as "2026-12-06, 00:30": that was the cloud workspace's clock, which runs an
+hour ahead of Central. The commit was made at 23:13 Central.)
+
+## 2026-12-05, 23:15 to 2026-12-06, 00:35 Central: step 2, the four hits with no drawing yet, as trials (0.1.26), installed and seen
+
+The same "alright next" of 22:03 (the order of Dec 5: step 2 after step 1's tail). By Fable. No new word from
+Angel in this stretch but one approval: the Game Bar's Edge piece held the foreground over the game, and a grant
+for it waited 14 minutes for him (23:34 to 23:48).
+
+**Decided**: nothing. Four trials wait on his eyes.
+
+**What was made** (tech notes, "Four hits with no drawing yet, as trials")
+
+| Trial | Prop | What it would replace | Hits of the rules' 6,212 |
+|---|---|---|---|
+| A fire burst | `Rpg_Trial_Fire_Burst` (drawn here) | `Impact_Fire`: a small flame | 477 |
+| A blade's slash | `Rpg_Trial_Blade_Slash` (pixelfx's sword slash, in steel) | `Impact_Mace_Basic` on the blows of units that hold a blade | up to 2,011 of its 3,508 |
+| An arrow's hit | `Rpg_Trial_Arrow_Hit` (drawn here) | `Impact_Mace_Basic` on the Shot | 107 |
+| An arcane hit | `Rpg_Trial_Arcane_Hit` (drawn here) | `Magic_Hit` on the three arcane Strikes | 230 |
+
+- `tools/fx_rpg.py`: `Levels` (a frame as ramp levels: put, disc, ring, ray), `fire_frames`, `arrow_frames`,
+  `arcane_frames`, the ramps `BONE` and `ARCANE`, `Trial_Slash` from pixelfx (steel palette, radius 28, warm
+  sparks), and a new key, `clip`. Four textures and eight particle files written; the flipbooks of Dec 4 and 5
+  came out the same bytes.
+- `design/render/prop3.py`: four `FLATS` entries, the ramps `STEEL`, `BONE`, `ARC`, and `PAINTS` (a prop's flying
+  blocks by a name). Twelve models with their clips, four textures, twelve model assets; `props.json` only gained
+  entries.
+- `world/Checks.java`: `TRIALS` (word, prop, element, name); check 17 and check 18 take `fire`, `blade`, `arrow`,
+  `arcane`; a trial's check 17 plays what a fight uses today at the far creature.
+- `LandingTest` prints what still lands as the game's, by system and move.
+  `PropAssetsTest.theTrialsOfTheFourHitsAreFlatPropsReadyToBeTaken` (new). 184 tests, none failing (183 before).
+- `tools/study/hit_times.py` (new; run in the VM as committed).
+
+**The build, twice** (each: tests, a validation boot with exit 124 and no `FAIL`, a full boot on a copy of RPGTEST
+with exit 0, staged under a new name, the hash compared, installed with the world closed)
+
+| File | What | Bytes, sha256 |
+|---|---|---|
+| `FragmentRPG-0.1.26-a.jar` | The four trials and their checks | 5,815,638, e3ce3d926a3f8613... |
+| `FragmentRPG-0.1.26-b.jar` | The slash again (below), "an arrow's hit" in the check's words | 5,800,546, 7e2d1d0fc2338873... |
+
+**His game has 0.1.26 (the b file)**; 0.1.25 and the a file are in `old_versions`.
+
+**Seen in his game** (five clips, `Hytale 2026-12-05 23-48-41.mp4` to `2026-12-06 00-14-42.mp4`; strips, frames,
+the boards' and the film's scripts in `FragmentDev/p3study/p40`)
+- Check 17 for each trial on a wolf by day, on a Trork Warrior, a Skeleton Archer, a bear or a zombie, and by
+  night; check 18 `weights` with each. 190 props stood, none refused; no warning of ours in the log.
+- All four read as what they are from the first frame, by day and by night, at a wolf's flank and at a Trork's
+  chest (the `_High` copy at 1.55, the `_Mid` at 1.20). Beside each, what a fight plays today is smaller,
+  shorter and says nothing of what struck.
+- **The slash was weak in the first build and was built again**: at pixelfx's own radius its crescent was a hair
+  across a wolf. At radius 28 the same 12 px of thickness make a fat moon, shown larger. The second build's
+  slash is as strong as the claws. On the way `PropAssetsTest` refused a prop that dipped 0.24 blocks under the
+  floor (its sparks made its frame too tall), which is what `clip` is for.
+- The fire burst hides the middle of a wolf for a quarter of a second: right for a Fireball, perhaps too much
+  for a light fire hit. His call.
+- Lost once: the night's arcane run, typed while the arrow's check still ran ("A check is running already").
+  Played again in the second session.
+- Put back each time: `/rpg check 14 off`, the game at its main menu, the world closed, the lock released.
+
+**Sent to Angel**: `four_new_hits_new_vs_today.jpg` (five moments of each by day, beside today's at its fullest),
+`four_new_hits_tall_creatures_and_night.jpg`, and the film `four_new_hits_0_1_26.mp4` (67 s: each beside today's,
+on a tall creature, by night, and the fire and the slash as whole hits in four weights).
+
+**Docs**: tech notes (the new section); CLAUDE.md (status, the doc table, build and check, computer use);
+`docs/prompts.md` (the P3.3 row, and the prompt for what follows his word); `NOTICE.md` (the slash is the fourth
+flipbook rendered with pixelfx; which textures a fight plays); the P3 tab (rev 53: the P3.3 row and an open row,
+"The four new hits") and its copy. The Motion tab is as it was: no timing changed.
+
+**Open**
+- His: whether each of the four is taken, and for the slash which units' blows are a blade's. Still his from
+  before: how the stop feels and its lengths, the full white or the softer flash, the calm hit's flash, the two
+  block spikes, the proposal's three rows and the book's name.
+- Not seen: a trial in a real fight at both ends of the line (it is in no fight); their own sounds.
+- Not drawn: earth, wind and light hits (621 of the 6,212), and the support moves, which land as a plain blow
+  does (1,079 on `Impact_Mace_Basic`, 380 on `Magic_Hit`).
+- Next, once he has answered: the taken ones renamed `Rpg_Prop_` and named in `look.json` (`effects.land.fire`,
+  `effects.land.arcane`, `lands` for the Shot and the blades), each seen at both ends of a real fight; then
+  P3.4, the party's moves.

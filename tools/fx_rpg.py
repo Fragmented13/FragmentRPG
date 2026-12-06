@@ -24,6 +24,7 @@ flipbook's Scale is 32 over the density it is meant for; OneToOne with X alone k
 CameraOffset draws it in front of the unit it plays on; and the scale given with a spawn works (check 9's number).
 """
 import json
+import math
 import os
 import subprocess
 import sys
@@ -88,6 +89,7 @@ COLS = 4            # unless it names its own (ppb): the claw's marks are drawn 
 #   centre: "burst" = the middle of what the first frame shows (an impact: it plays at a chest)
 #           "ground" = the effect's own origin (it stands on the ground: it plays at the feet)
 #           "box" = the middle of everything it ever shows
+#   clip: (x0, y0, x1, y1) in pixelfx's own frame: only that part is kept, before the box is measured
 FLIPBOOKS = {
     "Trial_FrostBurst": dict(fx="impacts/crit-hit", opts={"palette": ["#0c1430", "#162c5c", "#1f4f94", "#2f7fcc", "#58b4ec", "#9bdcff", "#d8f4ff", "#ffffff"], "light": 0.4},
                              take=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 19, 23], centre="burst", camera=-0.6,
@@ -98,6 +100,18 @@ FLIPBOOKS = {
     "Trial_Claw": dict(fx="melee/claw-swipe", opts={"light": 0.35},
                        take=[1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 13, 15, 17, 19, 21, 23], centre="box", camera=-0.7, ppb=40,
                        what="Three claw marks rake down, white hot, cool to red and close."),
+    # Dec 6, step 2 (the hits with no drawing yet): a blade's slash. pixelfx's sword slash in steel, not its own blue,
+    # which beside the ice impact would read as ice: a pale crescent, a glint at its tip, warm sparks off the edge.
+    # Its crescent is twelve pixels thick whatever its radius, so a smaller radius (28 for its own 42) gives a thicker
+    # moon for its size, which the prop then shows larger: at its own radius the cut was a hair across a wolf (seen
+    # in the game on Dec 6). Its sparks start warm: its own palest yellow reads lime over a lawn.
+    "Trial_Slash": dict(fx="melee/sword-slash", opts={"palette": ["#2b3046", "#4d5673", "#7f8aa8", "#b3bfd8", "#dbe3f0", "#f3f6fb", "#ffffff"], "light": 0.35,
+                                                      "radius": 28, "sparks": ["#fff0c0", "#ffc04a", "#ff8a2a", "#f2561d"]},
+                        take=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], centre="box", camera=-0.7, ppb=38,
+                        # even about the crescent's own middle (55, 59 in its frame), and no taller than a prop at a
+                        # wolf's chest can hang without dipping under the floor: the last sparks and motes fly out of it
+                        clip=(23, 27, 101, 91),
+                        what="A blade's slash: a pale steel crescent sweeps across, a glint at its tip, sparks off its edge, and its arc lingers as dots."),
 }
 
 
@@ -211,10 +225,372 @@ def bite_frames():
     return frames
 
 
+# ------------------------------------------------------------------------------------- 2c. three more, Dec 6
+# Step 2 of the order Angel took on Dec 5: the hits that still land as one of the game's particle systems. pixelfx has
+# a slash (above) and nothing that reads as a burst of fire on a body, an arrow's hit or an arcane hit at this size
+# (its explosion stands on a floor and is mostly smoke, its sparks are a spray along one way, its mana burst is cut
+# off flat where its floor was). So these three are drawn here, in the bite's manner: hard pixels, white at the hit,
+# cooling down a ramp of seven, the last frames thinned to dots. Each has a shape of its own, so that the four read
+# apart without their colour: a ball that bursts into licks, a star with splinters and a small wound, a star with a
+# ring of runes that pop one by one.
+
+BONE = ["#2e1c0e", "#5e3d1c", "#96682e", "#cfa456", "#f0d898", "#fff3d0", "#ffffff"]       # an arrow: wood, bone, white
+ARCANE = ["#1c0f3a", "#3b1d78", "#6a2fc0", "#a24bf0", "#d48cff", "#f1d6ff", "#ffffff"]     # violet to white
+
+
+class Levels:
+    """One drawing as levels of a ramp: a pixel keeps the hottest level put on it. keep under 1 thins by a dither
+    that is the same every run."""
+
+    def __init__(self, w, h, frame):
+        self.w, self.h, self.f, self.px = w, h, frame, {}
+
+    def put(self, x, y, level, ramp=0, salt=0, keep=1.0):
+        x, y = int(round(x)), int(round(y))
+        if not (0 <= x < self.w and 0 <= y < self.h) or level < 0:
+            return
+        if keep < 1 and _hash(x, y, salt) >= keep:
+            return
+        old = self.px.get((x, y))
+        if old is None or level >= old[1] or ramp != old[0]:
+            self.px[(x, y)] = (ramp, min(6, int(level)))
+
+    def disc(self, cx, cy, r, level, ramp=0, salt=0, keep=1.0, lit=True):
+        """A filled round, hottest a little up and left of its middle, a level cooler at its rim."""
+        for y in range(int(cy - r - 1), int(cy + r + 2)):
+            for x in range(int(cx - r - 1), int(cx + r + 2)):
+                d = math.hypot(x - cx, y - cy)
+                if d > r:
+                    continue
+                core = math.hypot(x - (cx - 0.22 * r), y - (cy - 0.22 * r)) if lit else d
+                step = 1 if core < 0.42 * r else 0 if d < 0.78 * r else -1
+                self.put(x, y, level + step, ramp, salt, keep)
+
+    def ring(self, cx, cy, r, level, ramp=0, salt=0, keep=1.0, arcs=0, gap=0.3, turn=0.0, thick=1):
+        """A ring a pixel or two thick; arcs: broken into so many, each gap this share of an arc."""
+        n = max(24, int(2 * math.pi * r * 1.6))
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            if arcs:
+                t = ((a - turn) / (2 * math.pi) * arcs) % 1.0
+                if t < gap:
+                    continue
+            for k in range(thick):
+                self.put(cx + (r - k) * math.cos(a), cy + (r - k) * math.sin(a), level, ramp, salt, keep)
+
+    def ray(self, cx, cy, angle, r0, r1, level, ramp=0, salt=0, keep=1.0, wide=0.0):
+        """A straight stroke from r0 to r1 out from a point; wide: half its width at r0, tapering to a pixel at r1."""
+        n = max(1, int((r1 - r0) * 2))
+        ca, sa = math.cos(angle), math.sin(angle)
+        for i in range(n + 1):
+            r = r0 + (r1 - r0) * i / n
+            half = wide * (1 - i / (n + 1.0))
+            steps = int(half * 2) + 1
+            for j in range(-steps, steps + 1):
+                o = j / 2.0
+                if abs(o) <= half + 0.01:
+                    self.put(cx + r * ca - o * sa, cy + r * sa + o * ca, level - (1 if abs(o) > max(0.4, half - 0.6) and half > 1 else 0), ramp, salt, keep)
+
+    def image(self, ramps):
+        img = Image.new("RGBA", (self.w, self.h), (0, 0, 0, 0))
+        for (x, y), (ramp, level) in self.px.items():
+            c = ramps[ramp][level]
+            img.putpixel((x, y), (int(c[1:3], 16), int(c[3:5], 16), int(c[5:7], 16), 255))
+        return img
+
+
+def _wave(turn, salt, lobes=(5, 9, 14)):
+    """A ragged number in -1..1 round a circle (turn in 0..1): a few waves of different counts, each with its own start."""
+    v = 0.0
+    for i, n in enumerate(lobes):
+        v += math.sin(2 * math.pi * (turn * n + _hash(n, i, salt))) / (1.0 + 0.6 * i)
+    return v / 1.9
+
+
+def _clumps(turn, depth, cells, salt):
+    """Value noise in 0..1 on a ring: turn (0..1) wraps after so many cells; depth is in cells."""
+    x, y = turn * cells, depth
+    xi, yi = math.floor(x), math.floor(y)
+    fx, fy = x - xi, y - yi
+    fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+
+    def at(i, j):
+        return _hash(int(i) % cells, int(j) + 64, salt)
+    top = at(xi, yi) * (1 - fx) + at(xi + 1, yi) * fx
+    low = at(xi, yi + 1) * (1 - fx) + at(xi + 1, yi + 1) * fx
+    return top * (1 - fy) + low * fy
+
+
+def fire_frames():
+    """Sixteen drawings of a burst of fire, 64 px square at 40 px a block: a white point, a sun with rays, a ball of
+    flame with a spiked rim, then a ragged fireball that swells, hollows into a ring of flame that leans upward,
+    tears into clumps and cools from yellow through orange to red cinders; sparks fly past it, and embers rise last."""
+    w = h = 64
+    cx, cy = 32.0, 34.0
+    sparks = [(2 * math.pi * _hash(i, 5, 11), 0.8 + 0.5 * _hash(i, 6, 13), int(3 * _hash(i, 7, 15))) for i in range(16)]
+    embers = [(-17 + 34 * _hash(i, 8, 17), -8 + 18 * _hash(i, 12, 29), 1.3 + 1.5 * _hash(i, 9, 19), 0.8 + 0.9 * _hash(i, 10, 21), int(4 * _hash(i, 11, 25)))
+              for i in range(11)]
+    #         outer radius, hollow, hottest level, how ragged its rim is, how much of it the tearing leaves
+    life = {4: (19.0, 0.0, 5, 2.5, 1.0), 5: (22.5, 4.0, 5, 3.4, 1.0), 6: (25.0, 9.5, 4, 4.0, 0.82), 7: (26.8, 13.5, 4, 4.4, 0.68),
+            8: (28.0, 16.5, 3, 4.6, 0.56), 9: (28.8, 18.5, 3, 4.6, 0.45), 10: (29.3, 20.0, 2, 4.6, 0.35), 11: (29.6, 21.0, 2, 4.4, 0.26),
+            12: (29.8, 21.8, 1, 4.2, 0.18), 13: (30.0, 22.4, 1, 4.0, 0.12), 14: (30.0, 22.8, 0, 3.8, 0.07), 15: (30.0, 23.0, 0, 3.6, 0.04)}
+    frames = []
+    for f in range(16):
+        d = Levels(w, h, f)
+        if f == 0:
+            d.disc(cx, cy, 5.5, 6, lit=False)
+        elif f == 1:
+            d.disc(cx, cy, 10.5, 5, lit=False)
+            d.disc(cx, cy, 6.5, 6, lit=False)
+            for k in range(10):
+                d.ray(cx, cy, 2 * math.pi * k / 10 + 0.2, 11, 15 + 3 * (k % 2), 5)
+        elif f <= 3:
+            # the ball: a rim of nine flame points, white at its heart
+            body, deep = (11.0, 3.5) if f == 2 else (11.5, 7.0)
+            for y in range(h):
+                for x in range(w):
+                    r = math.hypot(x - cx, y - cy)
+                    turn = math.atan2(y - cy, x - cx) / (2 * math.pi)
+                    spike = 1 - abs(((turn * 9 + 0.21) % 1.0) - 0.5) * 2            # 1 on a point, 0 between two
+                    edge = body + deep * spike ** 1.7
+                    if r <= edge:
+                        d.put(x, y, 6 if r < 5.5 - (f - 2) else 5 if r < 9.0 - (f - 2) * 0.5 else 4 if r < edge - 2.2 else 3)
+            d.ring(cx, cy, 19 if f == 2 else 24.5, 4 if f == 2 else 3, salt=3, keep=1 if f == 2 else 0.8, arcs=0 if f == 2 else 9, gap=0.3, turn=0.3)
+        else:
+            outer, hollow, top, ragged, left = life[f]
+            t = f - 4
+            lift = 0.9 * t                                                         # the whole of it rises as it cools
+            for y in range(h):
+                for x in range(w):
+                    dx, dy = x - cx, y - (cy - lift * 0.45)
+                    r = math.hypot(dx, dy)
+                    turn = (math.atan2(dy, dx) / (2 * math.pi)) % 1.0
+                    up = max(0.0, -dy / (r + 1e-6))                                # 1 straight up
+                    rim = outer + ragged * _wave(turn, 31 + f // 2) + up * up * (1.2 * t if t < 6 else 7.0) - (1 - up) * 0.25 * t
+                    inner = hollow * (1.0 + 0.22 * _wave(turn, 37, lobes=(4, 7, 11))) + (0 if hollow == 0 else (1 - up) * 1.5)
+                    if r > rim or r < inner:
+                        continue
+                    band = (r - inner) / max(1e-6, rim - inner)                    # 0 at the hollow, 1 at the rim
+                    if left < 1:                                                   # torn into clumps that move out with the ring
+                        ring_r = (outer + hollow) / 2
+                        cells = max(6, int(round(2 * math.pi * ring_r / 6.5)))
+                        if _clumps(turn, r / 6.0 - 0.33 * t, cells, 41) < 1 - left - 0.15 * (0.5 - abs(band - 0.5)):
+                            continue
+                    if hollow == 0:                                                # still a ball: hottest at its heart
+                        level = top + (1 if r < 4.5 else 0) - (0 if r < 10 else 1 if r < rim - 2.5 else 2)
+                    else:                                                          # a ring: hottest a third of the way out
+                        level = top - (0 if 0.16 < band < 0.58 else 1 if 0.05 < band < 0.84 else 2)
+                    d.put(x, y, level)
+            for a, speed, late in sparks:
+                k = t - late
+                if 0 <= k <= 6:
+                    r = (17 + 13 * (1 - 0.66 ** (k + 1)) / 0.34 * 0.36) * speed
+                    x, y = cx + r * math.cos(a), cy + r * math.sin(a) + 0.10 * k * k
+                    d.put(x, y, 6 - k)
+                    if k < 3:
+                        d.put(x - math.cos(a), y - math.sin(a), 5 - k)
+            for x0, y0, rise, wob, late in embers:
+                k = t - 4 - late
+                if k < 0:
+                    continue
+                y = cy + y0 - rise * k
+                x = cx + x0 + wob * math.sin(k * 1.3 + x0)
+                level = 4 - k // 2
+                if level >= 0:
+                    d.put(x, y, level)
+                    if k < 3:
+                        d.put(x, y + 1, level - 1)
+        frames.append(d.image([HOT]))
+    return frames
+
+
+def arrow_frames():
+    """Sixteen drawings of an arrow's hit, 60 px square at 40 px a block: a bold four-pointed star where the point
+    goes in, a ring that breaks at once, splinters of wood and bone thrown out in straight lines that drop, a piece
+    of the shaft that tumbles away, and a small red wound that stays a moment, runs, and thins to dots."""
+    w = h = 60
+    cx = cy = 30.0
+    splinters = [(2 * math.pi * (i + 0.6 * _hash(i, 1, 31)) / 9 + 0.35, 4.6 + 3.4 * _hash(i, 2, 33), 5 + int(4 * _hash(i, 3, 35)), i % 3 != 1)
+                 for i in range(9)]
+    flecks = [(-9 + 18 * _hash(i, 4, 37), 0.7 + 0.6 * _hash(i, 5, 39), _hash(i, 6, 41) < 0.5) for i in range(4)]
+    frames = []
+    for f in range(16):
+        d = Levels(w, h, f)
+        # the wound: two short strokes that cross, red, under everything else
+        if f >= 2:
+            level = [2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0][f - 2]
+            keep = [1, 1, 1, 1, 1, 1, 1, 1, 1, 0.85, 0.7, 0.55, 0.4, 0.25][f - 2]
+            for a, reach in ((math.radians(52), 3.8), (math.radians(128), 2.8)):
+                for sign in (1, -1):
+                    d.ray(cx, cy, a + (math.pi if sign < 0 else 0), 0, reach, level, ramp=1, salt=43, keep=keep, wide=0.9 if f < 9 else 0.5)
+            d.put(cx, cy, level + 1, ramp=1, salt=43, keep=keep)
+            if 6 <= f <= 12:                                                       # and what runs from it
+                for k in range(1, min(6, f - 4)):
+                    d.put(cx + 1, cy + 2 + k, max(0, level - 1), ramp=1, salt=45, keep=keep * 0.9)
+        # the ring: whole for one drawing, then five arcs that open, then dots
+        if 1 <= f <= 5:
+            d.ring(cx, cy, [8, 13, 17.5, 21, 23.5][f - 1], [5, 4, 4, 3, 2][f - 1], salt=47, keep=[1, 1, 0.85, 0.6, 0.35][f - 1],
+                   arcs=0 if f == 1 else 5, gap=[0, 0.3, 0.42, 0.52, 0.6][f - 1], turn=0.9, thick=2 if f == 1 else 1)
+        # the star: long up and down and across, short between; bold for two drawings, gone by the fourth
+        if f <= 2:
+            long, short, heat, wide = [(14, 7, 6, 2.4), (20, 9, 6, 1.9), (8, 4, 5, 1.2)][f]
+            for k in range(4):
+                d.ray(cx, cy, math.pi / 2 * k, 0, long, heat, wide=wide)
+                d.ray(cx, cy, math.pi / 2 * k + math.pi / 4, 0, short, heat - 1, wide=wide * 0.6)
+            d.disc(cx, cy, [4.2, 3.6, 2.4][f], 6, lit=False)
+        # the splinters: straight, flung out, then dropping; some bone, some wood; two pixels thick while they are near
+        if 2 <= f <= 11:
+            t = f - 2
+            for a, speed, length, bone in splinters:
+                r = 7 + speed * (1 - 0.72 ** (t + 1)) / 0.28 * 0.62
+                x, y = cx + r * math.cos(a), cy + r * math.sin(a) + 0.11 * t * t
+                tilt = a + 0.22 * t * (1 if math.cos(a) > 0 else -1)                # each turns a little as it flies
+                n = max(2, length - t // 2)
+                level = (5 if bone else 3) - t // 3
+                keep = 1.0 if t < 6 else [0.8, 0.6, 0.42, 0.25][t - 6]
+                for k in range(n):
+                    px, py = x + (k - n / 2) * math.cos(tilt), y + (k - n / 2) * math.sin(tilt)
+                    d.put(px, py, level - (1 if k == 0 else 0), salt=49, keep=keep)
+                    if t < 3 and 0 < k < n - 1:
+                        d.put(px - math.sin(tilt), py + math.cos(tilt), level - 1, salt=49, keep=keep)
+        # a piece of the shaft: wood with a pale end, thrown up and back, tumbling
+        if 2 <= f <= 10:
+            t = f - 2
+            x, y = cx - 6 - 2.3 * t, cy - 7 - 3.4 * t + 0.42 * t * t
+            tilt = -0.9 + 0.75 * t
+            level = 3 - t // 4
+            keep = 1.0 if t < 6 else 0.6
+            for k in range(-4, 5):
+                px, py = x + k * math.cos(tilt), y + k * math.sin(tilt)
+                d.put(px, py, 5 if k == 4 else level, salt=53, keep=keep)
+                if abs(k) < 4 and t < 5:
+                    d.put(px - math.sin(tilt), py + math.cos(tilt), level - 1, salt=53, keep=keep)
+        # the fletching: a few small flecks that drift down
+        if 3 <= f <= 14:
+            t = f - 3
+            for x0, fall, left in flecks:
+                x = cx + x0 + (1.6 if left else -1.6) * math.sin(t * 0.9 + x0)
+                y = cy - 7 + fall * t * 1.5
+                level = 5 - t // 3
+                keep = 1.0 if t < 8 else 0.55
+                d.put(x, y, level, salt=51, keep=keep)
+                d.put(x + (1 if left else -1), y - 1, level - 1, salt=51, keep=keep)
+                if t < 6:
+                    d.put(x + (2 if left else -2), y - 2, level - 2, salt=51, keep=keep)
+        frames.append(d.image([BONE, HOT]))
+    return frames
+
+
+RUNES = ["#.#.#/.###./..#../..#../..#..", "..#../.#.#./#...#/.#.#./..#..", "..#../.#.../#..../.#.../..#..",
+         "..#../.###./#.#.#/..#../..#..", "#...#/##..#/#.#.#/#..##/#...#", "#...#/.#.#./..#../.#.#./#...#"]
+
+
+def arcane_frames():
+    """Sixteen drawings of an arcane hit, 60 px square at 40 px a block: an eight-pointed star, then a filled star
+    of light that swells, a circle of two rings with marks between them that widens round it, six runes thrown out
+    to that circle, each on a dark tile of its own, which hang there and pop one after another into small stars;
+    a diamond is left in the middle for a moment, and motes drift off and thin."""
+    w = h = 60
+    cx = cy = 30.0
+    motes = [(2 * math.pi * _hash(i, 1, 61), 9 + 9 * _hash(i, 2, 63), 0.5 + 0.9 * _hash(i, 3, 65), int(3 * _hash(i, 4, 67))) for i in range(12)]
+    frames = []
+    for f in range(16):
+        d = Levels(w, h, f)
+        # the circle: two rings with twelve marks between them, whole, then opening, then dots
+        if 2 <= f <= 7:
+            r = [14, 18.5, 22, 24.5, 26, 27][f - 2]
+            level = [5, 4, 4, 3, 2, 1][f - 2]
+            keep = [1, 1, 0.9, 0.7, 0.45, 0.25][f - 2]
+            arcs, gap = (0, 0) if f < 4 else (8, [0.16, 0.3, 0.44, 0.56][f - 4])
+            d.ring(cx, cy, r, level, salt=69, keep=keep, arcs=arcs, gap=gap, turn=0.1 * f)
+            if f <= 5:
+                d.ring(cx, cy, r - 4, level - 1, salt=71, keep=keep, arcs=arcs, gap=gap, turn=0.1 * f + 0.4)
+                for k in range(12):
+                    d.ray(cx, cy, 2 * math.pi * k / 12 + 0.13 * f, r - 3, r - 1, level - 1, salt=71, keep=keep)
+        # the diamond left in the middle
+        if 4 <= f <= 10:
+            level = [4, 4, 3, 3, 2, 2, 1][f - 4]
+            keep = [1, 1, 1, 0.9, 0.75, 0.55, 0.35][f - 4]
+            for k in range(-5, 6):
+                reach = 5 - abs(k)
+                for x in (cx - reach, cx + reach):
+                    d.put(x, cy + k, level, salt=77, keep=keep)
+            d.put(cx, cy, level + 1, salt=77, keep=keep)
+        # the star, and for two drawings the filled star of light it becomes
+        if f <= 1:
+            long, short, heat, wide = [(14, 8, 6, 1.8), (20, 12, 6, 1.5)][f]
+            for k in range(4):
+                d.ray(cx, cy, math.pi / 2 * k, 0, long, heat, wide=wide)
+                d.ray(cx, cy, math.pi / 2 * k + math.pi / 4, 0, short, heat - 1, wide=wide * 0.7)
+            d.disc(cx, cy, [4.0, 4.6][f], 6, lit=False)
+        elif f <= 3:
+            body, deep = (5.0, 7.0) if f == 2 else (4.0, 5.0)
+            for y in range(h):
+                for x in range(w):
+                    r = math.hypot(x - cx, y - cy)
+                    turn = math.atan2(y - cy, x - cx) / (2 * math.pi)
+                    spike = 1 - abs(((turn * 8) % 1.0) - 0.5) * 2                   # 1 on a point, 0 between two
+                    spike = spike ** 2.2 * (1.0 if int(round(turn * 8)) % 2 == 0 else 0.6)
+                    edge = body + deep * spike
+                    if r <= edge:
+                        d.put(x, y, (6 if r < 3.2 else 5 if r < edge - 2.0 else 4) - (f - 2))
+        # the runes: out to their circle by the fourth drawing, each on its own dark tile, popping in its turn
+        for k, rows in enumerate(RUNES):
+            a = 2 * math.pi * k / 6 - math.pi / 2 + 0.26
+            pops = 6 + k * 1.3                                                     # the drawing it pops in: 6, 7.3, 8.6 ...
+            r = [0, 0, 11, 16, 19.5, 20.5][f] if f < 6 else 21.0
+            x, y = int(round(cx + r * math.cos(a))), int(round(cy + r * math.sin(a)))
+            if 2 <= f < int(pops):
+                level = 6 if f < 4 else 5 if f < 7 else 4
+                for j in range(-3, 4):                                             # the tile: seven by seven, its corners cut
+                    for i in range(-3, 4):
+                        if abs(i) + abs(j) < 6:
+                            d.put(x + i, y + j, 1 if abs(i) == 3 or abs(j) == 3 else 0)
+                for j, row in enumerate(rows.split("/")):
+                    for i, ch in enumerate(row):
+                        if ch == "#":
+                            d.put(x + i - 2, y + j - 2, level)
+            elif f == int(pops):                                                   # the pop: a star and a small ring, white
+                for q in range(4):
+                    d.ray(x, y, math.pi / 2 * q, 0, 7, 6, wide=0.8)
+                    d.ray(x, y, math.pi / 2 * q + math.pi / 4, 0, 3.5, 5)
+                d.disc(x, y, 2.2, 6, lit=False)
+            elif f == int(pops) + 1:                                               # what it leaves: a ring that opens, four dots
+                d.ring(x, y, 4.5, 4, arcs=4, gap=0.35, turn=0.4)
+                for q in range(4):
+                    d.put(x + 7 * math.cos(math.pi / 2 * q + 0.6), y + 7 * math.sin(math.pi / 2 * q + 0.6), 5)
+            elif f == int(pops) + 2:
+                d.ring(x, y, 6.5, 2, salt=73, keep=0.5, arcs=4, gap=0.5, turn=0.4)
+                for q in range(4):
+                    d.put(x + 9 * math.cos(math.pi / 2 * q + 0.6), y + 9 * math.sin(math.pi / 2 * q + 0.6), 3, salt=73, keep=0.8)
+        # the motes: thrown with the star, slowing, drifting up, thinning
+        if f >= 2:
+            t = f - 2
+            for a, far, rise, late in motes:
+                if t < late:
+                    continue
+                k = t - late
+                r = 5 + far * (1 - 0.7 ** (k + 1)) / 0.3 * 0.32
+                x, y = cx + r * math.cos(a), cy + r * math.sin(a) - rise * 0.35 * k
+                level = 5 - k // 2
+                keep = 1.0 if k < 7 else [0.7, 0.5, 0.35, 0.25, 0.18, 0.12, 0.1][min(6, k - 7)]
+                d.put(x, y, max(2, level), salt=75, keep=keep)
+                if k < 3 and late == 0:
+                    d.put(x + 1, y, max(2, level - 1), salt=75)
+        frames.append(d.image([ARCANE]))
+    return frames
+
+
 # name -> who draws it, the 30ths of a second each drawing comes at (and when the last one ends), and how it plays
 OWN = {
     "Trial_Bite": dict(draw=bite_frames, take=[0, 1, 2, 4, 5, 7, 8, 10, 11, 13, 15, 17, 19, 21, 23, 25], total=27, centre="box", camera=-0.7, ppb=40,
                        what="A bite: two jaws of fangs snap shut, white hot, let go, and leave an oval of tooth marks that cools to red."),
+    "Trial_FireBurst": dict(draw=fire_frames, take=[0, 1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26], total=28, centre="box", camera=-0.7, ppb=40,
+                            what="A burst of fire: a white ball bursts into a dozen licks of flame thrown out and up, which cool to red cinders; sparks, then embers."),
+    "Trial_ArrowHit": dict(draw=arrow_frames, take=[0, 1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26], total=28, centre="box", camera=-0.7, ppb=40,
+                           what="An arrow's hit: a thin star where the point goes in, a ring that breaks, splinters of wood and bone, and a small red wound that runs and thins."),
+    "Trial_ArcaneHit": dict(draw=arcane_frames, take=[0, 1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26], total=28, centre="box", camera=-0.7, ppb=40,
+                            what="An arcane hit: an eight-pointed star, a ring that widens, six runes thrown out to a circle that pop one after another, and motes."),
 }
 
 
@@ -238,6 +614,13 @@ def cut_own(name, spec):
 def cut(name, spec, frames, total, pivot):
     """The taken frames, cut to one box round the effect's middle, laid out as the game reads a flipbook."""
     taken = [frames[i] for i in spec["take"]]
+    if spec.get("clip"):                              # only this part of pixelfx's own frame is kept: what flies further is dropped
+        kept = []
+        for f in taken:
+            only = Image.new("RGBA", f.size, (0, 0, 0, 0))
+            only.paste(f.crop(spec["clip"]), spec["clip"][:2])
+            kept.append(only)
+        taken = kept
     boxes = [f.getchannel("A").point(lambda a: 255 if a > 10 else 0).getbbox() for f in taken]
     boxes = [b for b in boxes if b]
     x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)

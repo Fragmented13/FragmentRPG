@@ -128,7 +128,7 @@ step with a mock and the assets; the code is built from the step's prompt here.
 | P3.0 | Six faults: **built and played Nov 30 (0.1.5)**; the hero's pose on a key press and the ice bolt mended in 0.1.6, unseen | Below, with what was built |
 | P3.1 | Stage and lens: **built (0.1.6, 0.1.7), seen in the game Dec 4; 0.1.8 and 0.1.9 mend what the looks found; 0.1.9 is installed and seen** | Below, with what was built |
 | P3.2 | Interface kit, look A: **built Nov 30 (0.1.3, 0.1.4), plates docked**; its "over" half and check 12 follow P3.1 | Below, with what was built |
-| P3.3 | Hit feel. Its impact burst came first: **the ice impact and the claw swipe land in the fight as props since 0.1.17 (built Dec 4 by Fable; NOT yet booted or seen)** | Below: what is left of that build, then the hits with no drawing yet |
+| P3.3 | Hit feel. **The ice impact, the claw swipe and the bite land in the fight as props (0.1.17 to 0.1.20, seen); a hit has four weights, a flash and a real stop (0.1.21 to 0.1.25, installed and seen, waiting on Angel's eyes and ears); the four hits with no drawing yet are trials in 0.1.26 (installed and seen, waiting on him)** | Below: each build's prompt and what it did; last, what follows his word on the four trials |
 | P3.4 | The party's moves | After P3.3 |
 | P3.5 | The enemies' moves | After P3.4 |
 | P3.6 | Sound and music | Alongside P3.4 and P3.5 |
@@ -445,3 +445,29 @@ Swing, the Warrior's blows), an arrow's hit (Shot), an arcane hit (the Mage's St
 notes, "The tools Angel pointed at"); `prop3.py` `FLATS` is where one is added, with a seed of its own, and
 `look.json` (`effects.land.<element>` or `lands`) is where it enters the fight. A sound by unit and move wants the
 same table as `lands` and names read in Assets.zip first.
+
+**0.1.26 has the four as trials (Dec 6, by Fable; installed and seen by day, by night and on tall creatures; in
+no fight)**: tech notes, "Four hits with no drawing yet, as trials". They wait on Angel's eyes
+(`four_new_hits_new_vs_today.jpg`, `four_new_hits_tall_creatures_and_night.jpg`, the film
+`four_new_hits_0_1_26.mp4`; `/rpg check 17 fire | blade | arrow | arcane`). What follows his word:
+
+```
+The trials he takes enter the fight (after Angel has said which of the four he takes).
+
+1. For each one taken: FLATS Rpg_Trial_<Name> becomes Rpg_Prop_<Name> (prop3.py export must leave its files the
+   same bytes but for their names; its seed stays), and the flipbook keeps its Trial_ name as the bite's did.
+2. look.json: effects.land.fire and effects.land.arcane name the fire burst and the arcane hit. The Shot and the
+   blades go into `lands`, unit by unit and move by move: read what each unit holds before calling its blow a
+   blade's (the rules' unit, its clip in clips.json, the model in Assets.zip in place); a club's or a fist's blow
+   keeps the plain landing until it has a drawing of its own. A heal or a ward that shares the arcane landing
+   today must not burst into runes: give the support moves their own key first, or leave arcane's landing as it
+   is and name the three Strikes in `lands`.
+3. LandingTest's counts made again; LookTest and LandingTest hold every name.
+4. Their sounds: a slash and an arrow's hit want their own in sounds.lands (names read in Assets.zip first, onto
+   LookTest.HIT_SOUNDS). Claude cannot hear them: choose by name and by measuring, and say so.
+5. A fight for each at both ends of the line, by day and by night, recorded: a fire hit on the near and the far
+   enemy, the hero shot by the archer, the Mage's Strike, a Warrior's blow (the party needs a Warrior: /rpg fight
+   with a party named). The fire burst hides a wolf's middle for a quarter second: if it is too much on a light
+   hit, scale it by the weight in Stage (a number of the stage, never of the world).
+6. Boards to Angel by name. Then P3.4.
+```

@@ -100,6 +100,17 @@ class LandingTest {
             if (e.getKey().startsWith("prop ")) byMove.append(byMove.length() == 0 ? "" : ", ").append(e.getKey().substring(e.getKey().indexOf("<- ") + 3)).append(' ').append(e.getValue());
         }
         System.out.println("landings in the rules' fights: " + hits + " hits, " + props + " as props (" + claws + " claw swipes, " + bites + " bites, " + ice + " ice impacts): " + byMove);
+        // what still lands as one of the game's particle systems, most first: the hits with no drawing of ours yet
+        Map<String, Integer> bySystem = new TreeMap<>();
+        Map<String, StringBuilder> who = new TreeMap<>();
+        for (Map.Entry<String, Integer> e : seen.entrySet()) {
+            if (!e.getKey().startsWith("particles ")) continue;
+            String id = e.getKey().substring("particles ".length(), e.getKey().indexOf(" <- "));
+            bySystem.merge(id, e.getValue(), Integer::sum);
+            who.computeIfAbsent(id, k -> new StringBuilder()).append(who.get(id).length() == 0 ? "" : ", ").append(e.getKey().substring(e.getKey().indexOf("<- ") + 3)).append(' ').append(e.getValue());
+        }
+        bySystem.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue())
+                .forEach(e -> System.out.println("  still the game's " + e.getKey() + ": " + e.getValue() + " (" + who.get(e.getKey()) + ")"));
         assertTrue(claws > 50 && ice > 20 && bites > 20, "wolves bite and claw and ice lands in these fights: " + claws + " claws, " + bites + " bites, " + ice + " ice");
     }
 }

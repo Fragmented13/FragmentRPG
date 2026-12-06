@@ -447,6 +447,31 @@ class PropAssetsTest {
         if (node.has("children")) for (JsonElement c : node.getAsJsonArray("children")) names(c.getAsJsonObject(), out);
     }
 
+    /**
+     * The trials of 2026-12-06 (step 2 of the order of Dec 5): the four hits that still land as one of the game's
+     * particle systems, each drawn and stood as a flat prop of ours. A check plays one beside what a fight uses for
+     * that hit today, so the check's table must name props that are there, fitted as a hit is, with their higher
+     * copies and no lamp, and elements whose landing is still the game's.
+     */
+    @Test
+    void theTrialsOfTheFourHitsAreFlatPropsReadyToBeTaken() throws IOException {
+        JsonObject land = read(DATA.resolve("look.json")).getAsJsonObject("effects").getAsJsonObject("land");
+        assertEquals(List.of("fire", "blade", "arrow", "arcane"), java.util.Arrays.stream(Checks.TRIALS).map(t -> t[0]).toList());
+        for (String[] t : Checks.TRIALS) {
+            String id = t[1];
+            Prop.Def d = Prop.def(id);
+            assertTrue(d != null && d.trial() && d.of() == null, id + " is a trial in props.json");
+            assertTrue(d.fits() > 0 && d.front() > 0, id + " is fitted as a hit is: by the wolf's height, hung in front of its target");
+            assertTrue(d.lamp().isEmpty(), id + " has no lamp (Angel, Dec 5)");
+            assertEquals(List.of(id, id + "_Mid", id + "_High"), Prop.copies(d).stream().map(Prop.Def::id).toList(), id + " has its two higher copies");
+            assertTrue(d.ms() >= 700 && d.ms() <= 1100, id + " is over in about a second: " + d.ms());
+            assertTrue(Math.abs(d.lean()) <= 0.15, id + " is even about its middle, or nearly: " + d.lean());
+            // what a fight plays for that hit today is still the game's own system: the trial stands beside it
+            assertTrue(land.has(t[2]), "look.json has no landing for " + t[2]);
+            assertFalse(land.get(t[2]).getAsString().startsWith("Rpg_"), t[2] + " already lands as one of ours: " + land.get(t[2]).getAsString());
+        }
+    }
+
     @Test
     void aTrialIsInNoFight() throws IOException {
         try (Stream<Path> files = Files.list(DATA)) {

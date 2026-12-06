@@ -1826,6 +1826,110 @@ PC by `device_commit_files` with its path under `/mnt/user-data/outputs` as well
 checked on the device). A Game Bar clip's frame times are on a 60-a-second grid with gaps: read them, never count
 frames.
 
+### Four hits with no drawing yet, as trials (2026-12-06, 0.1.26; installed and seen)
+
+Step 2 of the order Angel took on Dec 5: the hits that still land as one of the game's own particle systems. Four
+were drawn and stood as flat props, as the bite was: **trials, in no fight**, until he has seen them. Built, booted,
+staged, installed and played by Claude; recorded with the Game Bar and read frame by frame in the VM.
+
+**What still lands as the game's.** `LandingTest` prints it from the rules' own fights (6,212 hits; 996 land as
+props of ours: 655 claw swipes, 60 bites, 281 ice impacts):
+
+| The game's system (`look.json` `effects.land`) | Hits | Which |
+|---|---|---|
+| `Impact_Mace_Basic` (plain) | 3,508 | Every plain blow: the Warrior's Strike, Heavy Blow and Execute and the Tank's Strike (453), the Trorks' and the Brute's Heavy Swing, Sweep and Crush (1,558), the Skeleton Archer's Shot (107), three Bites that are not a wolf's (311); and 1,079 that are no blow at all (Rally, Howl, Roar, Taunt, Bulwark, Hold the Line, Sanctuary: a support move lands on its target as a plain blow does) |
+| `Magic_Hit` (arcane) | 610 | The Mage's, the Healer's and the Owl's Strike (230); the other 380 are mends, wards, circles and a revival |
+| `Impact_Fire` | 477 | Fireball, Explosion, Inferno, Lava Wave |
+| `Impact_Battleaxe_Bash` (earth), `Ability_Windstrikes` (wind), `Effect_Heal` (light) | 342, 203, 76 | Shield Bash, Slam, Shatter, Bastion, Earth Armor; Black Hole, Gust, Sunder; Smite. Not drawn yet |
+
+In the game, at their fullest (check 17 plays one at the far creature): `Impact_Fire` is a small yellow flame at
+the belly; `Impact_Mace_Basic` a cream star with streaks under a pale green dome, over in four frames;
+`Magic_Hit` a yellow burst and dome above the head, then gold sparks. None says what struck.
+
+**The four trials.**
+
+| Trial prop | Its flipbook (`tools/fx_rpg.py`) | Drawn as | Clip, wide by tall on a wolf (blocks), lean |
+|---|---|---|---|
+| `Rpg_Trial_Fire_Burst` | `Trial_FireBurst`, ours, 64 px, ramp HOT | a white point, a sun with ten rays, a ball with nine flame points, a ragged fireball that hollows into a ring of flame leaning upward, torn clumps that cool to red, sparks and embers | 1,000 ms; 1.95 by 1.81; 0.00 |
+| `Rpg_Trial_Blade_Slash` | `Trial_Slash`, pixelfx's `melee/sword-slash` in steel at radius 28, 82 by 68 px | a pale crescent sweeps across, a glint at its tip, warm sparks, its arc left as dots | 867 ms; 1.64 by 1.76; 0.09 |
+| `Rpg_Trial_Arrow_Hit` | `Trial_ArrowHit`, ours, 60 px, ramps BONE and HOT | a bold four-pointed star, a ring that breaks into five arcs, nine splinters and a piece of the shaft thrown off, a small red wound that stays and runs | 1,000 ms; 1.20 by 1.54; -0.03 |
+| `Rpg_Trial_Arcane_Hit` | `Trial_ArcaneHit`, ours, 60 px, ramp ARCANE | an eight-pointed star, a filled star of light, a circle of two rings with twelve marks, six runes on dark tiles that hang on it and pop one after another, a diamond left in the middle, motes | 1,000 ms; 1.71 by 1.78; -0.06 |
+
+Each has its two higher copies (`_Mid`, `_High`), no lamp, a flash behind it in its own ramp and blocks that fly
+(`design/render/prop3.py` `FLATS`; new there: the ramps `STEEL`, `BONE`, `ARC` and `PAINTS`, which names what a
+prop's flying blocks are painted with; "ice" and "hot" are what they were, so the three props of a fight came out
+of the export the same bytes).
+
+**How the three of ours are drawn** (`fire_frames`, `arrow_frames`, `arcane_frames`). A small helper, `Levels`,
+holds a frame as a level 0 to 6 of a ramp for each pixel and has `put`, `disc`, `ring` (whole, or in arcs with a
+gap), `ray` and `image`; a `keep` under 1 thins a shape by a hash of the pixel, which is how the last frames go to
+dots. The fire's body is a radius that varies round the circle by three sines (`_wave`) and tears by value noise
+on a ring (`_clumps`): a radius by sines alone read as a flower with petals, and a cloud of noise alone as
+popcorn (both were drawn and thrown away). What made each read at this size: a silhouette that changes every
+frame, one idea a hit (a ring of flame; a moon; a star and a wound; runes on a circle), and no more than seven
+levels of one ramp.
+
+**The slash was built twice.** At pixelfx's own radius (42) its crescent is 12 px thick whatever the radius, so on
+a wolf it was a hair across the flank: right in shape, weak beside the claws (seen in the first build). At radius
+28 the same 12 px make a fat moon for its size, and the prop shows it larger (stretch 1.65). Two things followed.
+Its sparks fly far, so the box of everything it ever shows was 94 by 88 px, and hung at a wolf's chest the prop
+dipped 0.24 blocks under the floor: `PropAssetsTest` refused it ("hangs above the floor"). `fx_rpg.py` has a new
+key for that, `clip`: only that part of pixelfx's own frame is kept, before the box is measured (here 23, 27 to
+101, 91: as far above the crescent's middle line, y 59, as below it; the last sparks and motes fly out of it). And its palest spark colour read lime over the lawn, so its
+sparks start warm (`sparks` in its options). A flat prop's quad is as tall as its frame times its stretch over 64,
+and must stay under twice its `chest` (0.906 for a wolf's copy): a frame of 68 px allows a stretch of 1.7.
+
+**A model's texture is 512 px at the most**, and a strip is one quad with its frames stacked, so a 64 px drawing
+goes eight to a strip at the most (two strips of eight); the slash's sixteen frames of 82 by 68 px lie four to a
+strip. A
+flipbook's sheet must hold exactly the frames its spawner plays (`FxAssetsTest`): taking 15 of pixelfx's frames
+into a sheet of 16 cells failed it.
+
+**The checks.** `/rpg check 17 fire | blade | arrow | arcane [a creature] [special]` stands the trial at the near
+creature and plays what a fight uses for that hit today at the far one (the element's landing in `look.json`),
+ten times. `/rpg check 18 weights fire | blade | arrow | arcane` plays a whole hit in four weights with the
+trial as its picture: the flash, the element's colour, the camera, the sound. Both read one table,
+`Checks.TRIALS` (word, prop, element, what it is called); `PropAssetsTest.theTrialsOfTheFourHitsAreFlatProps...`
+holds that each is a trial with its copies and no lamp, fitted as a hit, about a second long, even about its
+middle, and that its element still lands as the game's. A check will not start while another runs ("A check is
+running already"): the command is in the server log and nothing else is, and the recording shows the old check's
+end (the night's arcane run was lost that way once: wait a check's 31 s out, or `/rpg stop`).
+
+**Seen in the game** (five clips, `Hytale 2026-12-05 23-48-41.mp4` to `2026-12-06 00-14-42.mp4`; strips and frames
+in `FragmentDev/p3study/p40`; every prop stood, no warning of ours in the log):
+
+| What | Seen |
+|---|---|
+| By day on a wolf (the prop at 0.80 to 0.89 of its size: the game gives each wolf its own scale) | Each reads as what it is from its first frame. The fire burst covers the wolf's middle for about seven frames (0.23 s) and leaves cinders on it for half a second; the slash is across in two frames and gone in eight; the arrow's star is two frames, its wound stays half a second; the arcane circle holds four frames and its runes pop over the next half second |
+| On a Trork Warrior, a bear, a zombie | The `_High` copy at a Trork's chest (1.55), the `_Mid` at a bear's flank and a zombie's (1.20). On the bear the arrow's hit is small and right; on the zombie the arcane circle is wider than the body, so its runes hang in the air round it |
+| By night | All four glow as the claws do. The fire is the strongest thing in the picture; the arcane circle reads best by night. No lamp, as he asked |
+| As a whole hit (check 18) | The flash, the tint and the throw sit with each: the wolf goes violet under the arcane circle, and a heavy fire burst rings its whole body |
+| Beside today's | Each is larger, longer, and says what struck. The fire burst is the one that could be too much for a light hit: it hides the middle of a wolf for a quarter of a second |
+
+**Not seen, and not known.**
+
+- Whether they are taken: Angel's eyes. He has `four_new_hits_new_vs_today.jpg`,
+  `four_new_hits_tall_creatures_and_night.jpg` and the film `four_new_hits_0_1_26.mp4`.
+- A trial in a real fight, at both ends of the line (the rule for a hit that enters a fight): a trial is in no
+  fight, and check 17's eye looks 20 degrees off square.
+- Which moves each would land on. Fire and arcane are their elements' landings; the Shot is one move; "a blade" is
+  the plain blows of the units that hold one, to be named unit by unit in `look.json` `lands` when it is taken.
+- Their sounds: a trial lands with its element's sound; a slash and an arrow want their own (`sounds.lands`).
+- Earth, wind and light, and the support moves, which land as a blow does today: P3.4 and P3.5.
+
+**Tools.** `tools/study/hit_times.py` finds the first frame of each hit in a clip of check 17 or 18 (the change
+inside a crop, by the file's own frame times). A single frame is then grabbed with `-ss` at the time less 12 ms:
+ffmpeg gives the first frame at or after the time asked, so asking for the time itself, or a little more, gives
+the frame after the one meant (the first board was a frame late in every cell). The boards and the film were cut
+by scratch scripts kept beside the frames (`FragmentDev/p3study/p40`: `grab.py`, `film.py`).
+
+**Driving the game, learned this session.** The trick of Dec 5 for the Game Bar's Edge piece holding the
+foreground did not work this time (the launcher did not come forward), and opening the Game Bar by name only
+showed that piece as a widget in the overlay, still refusing every click and key. What ended it was a grant for
+`Microsoft.Edge.GameAssist_8wekyb3d8bbwe!App` itself, which waited 14 minutes for Angel. It is on the list of
+grants to ask for at the start of a session with the game. A batch whose waits add up to more than 50 s is
+refused whole and nothing of it runs: the next batch must not assume it did.
+
 ### The game's update of 2026-12-04, and running Angel's game by hand
 
 - **The update**: the launcher went from 2026.11.23 to 2026.12.03-bbec887 and replaced the game's Java runtime with

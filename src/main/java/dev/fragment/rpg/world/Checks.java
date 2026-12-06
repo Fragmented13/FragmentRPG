@@ -775,15 +775,31 @@ final class Checks {
      * <p>bite: what a wolf's Bite lands as since Angel took it (Dec 5: "either claws or a bite would be better", and
      * of the trial beside the claws: "its good").
      */
+    /**
+     * The trials of Dec 6 (step 2 of the order of Dec 5: the hits that still land as one of the game's particle
+     * systems): the word a check takes, the trial's prop, the element whose landing a fight uses for that hit today
+     * (look.json effects.land), and what it is called. In no fight until Angel has seen them.
+     */
+    static final String[][] TRIALS = {{"fire", "Rpg_Trial_Fire_Burst", "fire", "a fire burst"}, {"blade", "Rpg_Trial_Blade_Slash", "plain", "a blade's slash"},
+            {"arrow", "Rpg_Trial_Arrow_Hit", "plain", "an arrow's hit"}, {"arcane", "Rpg_Trial_Arcane_Hit", "arcane", "an arcane hit"}};
+
+    /** The trial a check's words name (the words with a space at each end), or null. */
+    private static String[] trial(String words) {
+        for (String[] t : TRIALS) if (words.contains(" " + t[0] + " ")) return t;
+        return null;
+    }
+
     private static String seventeen(Run r, String arg, String more) {
         String words = ((arg == null ? "" : arg) + " " + (more == null ? "" : more)).toLowerCase(java.util.Locale.ROOT);
         boolean bite = words.contains("bite");
         boolean slash = !bite && (words.contains("slash") || words.contains("claw"));
         boolean atSpawn = !words.contains("packet"), special = words.contains("special");
-        Prop.Def own = Prop.def(bite ? "Rpg_Prop_Bite" : slash ? "Rpg_Prop_Claw_Swipe" : "Rpg_Prop_Ice_Impact");
+        // a trial of Dec 6 (TRIALS): at the far one plays what a fight uses for that hit today, its element's landing
+        String[] trial = trial(" " + words + " ");
+        Prop.Def own = Prop.def(trial != null ? trial[1] : bite ? "Rpg_Prop_Bite" : slash ? "Rpg_Prop_Claw_Swipe" : "Rpg_Prop_Ice_Impact");
         // what plays at the far one: the same drawings as particles; or another prop, to hold a trial beside what a
         // fight uses today (the bite stood beside the claws so on Dec 5, before Angel took it: beside names that prop)
-        String old = bite ? "Rpg_Trial_Bite" : slash ? "Rpg_Trial_Claw" : "Rpg_Trial_FrostBurst";
+        String old = trial != null ? RpgPlugin.get().look().effect("land", trial[2]) : bite ? "Rpg_Trial_Bite" : slash ? "Rpg_Trial_Claw" : "Rpg_Trial_FrostBurst";
         Prop.Def beside = null;
         if (own == null) return "props.json has no such prop.";
         List<Prop.Lamp> tried = null;
@@ -875,6 +891,10 @@ final class Checks {
         if (second != null) {
             ask(r, "at the " + it + " called new " + def.id() + " (" + fitted + "); at the " + it + " called old " + second.id() + ", as in a fight today. "
                     + rounds + " times, three seconds apart. Which is the better of the two?");
+        } else if (trial != null) {
+            ask(r, "a trial: at the " + it + " called new " + trial[3] + " as a model of ours (" + fitted + "); at the " + it + " called old what a fight "
+                    + "plays for that hit today (the game's " + old + "). " + rounds + " times, three seconds apart. Does the new one read as " + trial[3]
+                    + ", and is it the better of the two?");
         } else {
             ask(r, "at the " + it + " called new the " + (bite ? "bite" : slash ? "claw swipe" : "ice impact") + " plays as a model of ours (its drawings on quads, "
                     + (def.lamp().isEmpty() ? "no lamp" : "a lamp that flares and dies" + (tried != null ? " (the one you gave)" : "")) + ", a flash "
@@ -888,7 +908,8 @@ final class Checks {
     // ---- 18. how a hit feels: the flash, the four weights, and a shake on a glide (P3.3)
 
     /**
-     * /rpg check 18 [flash | weights | glide | stop | hero] [slash | bite | ice] [a creature]. One creature under a
+     * /rpg check 18 [flash | weights | glide | stop | hero] [slash | bite | ice | fire | blade | arrow | arcane] [a creature]
+     * (the last four are the trials of Dec 6: TRIALS). One creature under a
      * battle camera, what is tried named over it. stop and hero are trials of their own: {@link #stops}, {@link #hero}.
      *
      * <p>The flash, six ways, twice over. Until 0.1.21 a hit laid one flat colour over the whole model for 0.27 s
@@ -930,9 +951,10 @@ final class Checks {
         if (target == null || target.role() == null) return "clips.json has no creature for " + kind + ".";
         String flash = look.flash();
         if (flash == null) return "look.json names no flash.";
-        Prop.Def own = Prop.def(bite ? "Rpg_Prop_Bite" : ice ? "Rpg_Prop_Ice_Impact" : "Rpg_Prop_Claw_Swipe");
+        String[] trial = trial(words);
+        Prop.Def own = Prop.def(trial != null ? trial[1] : bite ? "Rpg_Prop_Bite" : ice ? "Rpg_Prop_Ice_Impact" : "Rpg_Prop_Claw_Swipe");
         if (own == null) return "props.json has no such prop.";
-        String element = ice ? "ice" : "plain";
+        String element = trial != null ? trial[2] : ice ? "ice" : "plain";
         Vector3d feet = front(r, 6, 0);
         Ref<EntityStore> unit = spawn(r, target.role(), feet, a.enemyYaw, "check 18");
         if (unit == null) return "Could not bring in a " + target.role() + ".";
@@ -1043,7 +1065,8 @@ final class Checks {
                 }
             }
         }
-        ask(r, "one " + kind + ", what is tried named over it. " + (flashes ? "The flash, six ways, twice over: which shows it struck and still shows the creature? " : "")
+        ask(r, "one " + kind + ", what is tried named over it" + (trial != null ? " (the hit's picture is a trial: " + trial[3] + ")" : "") + ". "
+                + (flashes ? "The flash, six ways, twice over: which shows it struck and still shows the creature? " : "")
                 + (weights ? "Then a whole hit in four weights, twice over (light, heavy, critical, a kill): can you tell them apart with your eyes, and with your ears?" : ""));
         r.until = t + 800;
         return null;
@@ -1063,9 +1086,10 @@ final class Checks {
             String why = target == null || target.role() == null ? "clips.json has no creature for " + kind + "." : null;
             String flash = look.flash();
             if (why == null && flash == null) why = "look.json names no flash.";
-            Prop.Def own = Prop.def(bite ? "Rpg_Prop_Bite" : ice ? "Rpg_Prop_Ice_Impact" : "Rpg_Prop_Claw_Swipe");
+            String[] trial = trial(words);
+            Prop.Def own = Prop.def(trial != null ? trial[1] : bite ? "Rpg_Prop_Bite" : ice ? "Rpg_Prop_Ice_Impact" : "Rpg_Prop_Claw_Swipe");
             if (why == null && own == null) why = "props.json has no such prop.";
-            return new Hit18(look, dev.fragment.rpg.stage.Actions.defaults(), kind, target, own, ice ? "ice" : "plain", flash, why);
+            return new Hit18(look, dev.fragment.rpg.stage.Actions.defaults(), kind, target, own, trial != null ? trial[2] : ice ? "ice" : "plain", flash, why);
         }
     }
 
@@ -1800,10 +1824,10 @@ final class Checks {
                 + "panel, a swapped texture, 1x or 2x, baked words, the game's own picture of a creature (11 <role> for another's; "
                 + "11 head: its head alone, cut by a mask); 16 [glow] [full] [packet]: ice spikes as a model of ours in blocks beside the "
                 + "same as a flat picture (glow: it makes its own light; full: with its beats' particles and sounds; packet: its clip "
-                + "is sent after it, not put on it); 17 [slash] [a creature] [dark | a lamp]: a hit as a model of ours (it glows, has a lamp "
+                + "is sent after it, not put on it); 17 [slash | bite | fire | blade | arrow | arcane] [a creature] [dark | a lamp]: a hit as a model of ours (it glows, has a lamp "
                 + "that flares and dies, a flash behind the wolf and blocks that fly) beside the same drawings as particles: the ice impact, "
-                + "or the claw swipe; a creature's name (bear, archer, warrior, zombie ...) fits it to that kind as a fight does; dark: no "
-                + "lamp; a lamp to try is one word, as 0.39f.3_83.28c.3_417.off (ms.rgb.radius, joined by _); 18 [flash | weights | glide | stop | hero] [slash | bite | ice] [a "
+                + "or the claw swipe or the bite; fire, blade, arrow and arcane are trials (a fire burst, a blade's slash, an arrow's hit, an arcane hit) beside what a fight plays today; a creature's name (bear, archer, warrior, zombie ...) fits it to that kind as a fight does; dark: no "
+                + "lamp; a lamp to try is one word, as 0.39f.3_83.28c.3_417.off (ms.rgb.radius, joined by _); 18 [flash | weights | glide | stop | hero] [slash | bite | ice | fire | blade | arrow | arcane] [a "
                 + "creature]: how a hit feels: its flash six ways, then a whole hit in four weights (light, heavy, critical, a kill); glide: a shake "
                 + "that comes while the camera is on a glide; stop [world] [still]: time stopped or slowed on a hit, seven ways (world: for the whole "
                 + "world, not you alone; still: no camera throw); hero: your own character's body answering a hit, six ways";

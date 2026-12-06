@@ -433,6 +433,15 @@ def film(path, az=-6, el=14, step=2, size=(520, 380)):
 FX = os.path.join(REPO, "assets", "Common", "Particles", "FragmentRPG")
 HOT = S.pal(h0="6a1206", h1="b82c0a", h2="ee6410", h3="ffa826", h4="ffde72", h5="fff4d4")
 HOT_KEYS = ("h0", "h1", "h2", "h3", "h4", "h5")
+# the ramps of the hits of Dec 6 (tools/fx_rpg.py has the same colours): a blade's steel, an arrow's wood and bone,
+# arcane violet. PAINTS: what a prop's flying blocks are painted with, by the name its bits give.
+STEEL = S.pal(s0="2b3046", s1="4d5673", s2="7f8aa8", s3="b3bfd8", s4="dbe3f0", s5="f3f6fb")
+STEEL_KEYS = ("s0", "s1", "s2", "s3", "s4", "s5")
+BONE = S.pal(b0="2e1c0e", b1="5e3d1c", b2="96682e", b3="cfa456", b4="f0d898", b5="fff3d0")
+BONE_KEYS = ("b0", "b1", "b2", "b3", "b4", "b5")
+ARC = S.pal(a0="1c0f3a", a1="3b1d78", a2="6a2fc0", a3="a24bf0", a4="d48cff", a5="f1d6ff")
+ARC_KEYS = ("a0", "a1", "a2", "a3", "a4", "a5")
+PAINTS = {"hot": (HOT, HOT_KEYS), "steel": (STEEL, STEEL_KEYS), "bone": (BONE, BONE_KEYS), "arc": (ARC, ARC_KEYS)}
 CHEST = 58                                  # a flat prop's middle above the floor: a wolf's chest (0.9 blocks)
 # The unit a flat prop is drawn for is a wolf, and how tall that is comes from the world's own table (clips.json: a
 # unit's box is nose, tail, half its width, its height). A fight scales the prop by its target's height over this,
@@ -495,6 +504,43 @@ FLATS = {
         end=56,
         what="What a wolf's Bite lands as: two jaws of fangs snap shut in front of the target, a warm flash behind "
              "it at the snap, five sparks, and an oval of tooth marks left for a moment."),
+    # Dec 6, step 2 of the order Angel took on Dec 5: the hits that still land as one of the game's particle systems
+    # (LandingTest prints them: fire 477 of the simulated fights' hits, plain blows some 2,000, arcane 230, a Shot
+    # 107). Four trials, each a shape of its own (tools/fx_rpg.py: three drawn there, the slash pixelfx's in steel):
+    # in no fight until Angel has seen them. /rpg check 17 fire | blade | arrow | arcane plays one beside what a
+    # fight uses today.
+    "Rpg_Trial_Fire_Burst": dict(
+        model="Trial_Fire_Burst", seed=(137, 211), book="Trial_FireBurst", strips=[[0, 1, 2, 3, 4, 5, 6, 7], [8, 9, 10, 11, 12, 13, 14, 15]],
+        times=[0, 2, 4, 6, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52], ends=56, stretch=1.8, front=30, back=-30,
+        flash=dict(size=96, stretch=1.3, ramp=(HOT, HOT_KEYS), rays=12, frames=7),
+        bits=dict(n=7, size=(3, 6), material="hot", speed=(2.0, 3.8), up=(1.2, 3.4), spin=(14, 26), fall=42, at=6),
+        end=60,
+        what="A trial of what fire lands as: a white point, a sun, a ball of flame that swells and hollows into a "
+             "ring of flame, torn into clumps that cool to red; a warm flash behind it and seven embers that fly."),
+    "Rpg_Trial_Blade_Slash": dict(
+        model="Trial_Blade_Slash", seed=(149, 223), book="Trial_Slash", strips=[[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11], [12, 13, 14, 15]],
+        times=[0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 22, 26, 30, 34, 38, 42], ends=46, stretch=1.65, front=30, back=-30,
+        flash=dict(size=84, stretch=1.25, ramp=(STEEL, STEEL_KEYS), rays=8, frames=5),
+        bits=dict(n=5, size=(2, 4), material="hot", speed=(1.8, 3.4), up=(0.6, 2.4), spin=(14, 26), fall=30, at=3),
+        end=52,
+        what="A trial of what a blade lands as: a pale steel crescent sweeps across the target, a glint at its "
+             "tip, its arc left as dots; a pale flash behind it and five sparks."),
+    "Rpg_Trial_Arrow_Hit": dict(
+        model="Trial_Arrow_Hit", seed=(157, 229), book="Trial_ArrowHit", strips=[[0, 1, 2, 3, 4, 5, 6, 7], [8, 9, 10, 11, 12, 13, 14, 15]],
+        times=[0, 2, 4, 6, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52], ends=56, stretch=1.7, front=30, back=-30,
+        flash=dict(size=64, stretch=1.2, ramp=(BONE, BONE_KEYS), rays=8, frames=5),
+        bits=dict(n=4, size=(2, 4), material="bone", speed=(1.6, 3.0), up=(0.8, 2.6), spin=(16, 28), fall=30, at=2),
+        end=60,
+        what="A trial of what an arrow lands as: a bold star where the point goes in, a ring that breaks, splinters "
+             "and a piece of the shaft thrown off, and a small red wound left for a moment."),
+    "Rpg_Trial_Arcane_Hit": dict(
+        model="Trial_Arcane_Hit", seed=(163, 233), book="Trial_ArcaneHit", strips=[[0, 1, 2, 3, 4, 5, 6, 7], [8, 9, 10, 11, 12, 13, 14, 15]],
+        times=[0, 2, 4, 6, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52], ends=56, stretch=2.0, front=30, back=-30,
+        flash=dict(size=84, stretch=1.3, ramp=(ARC, ARC_KEYS), rays=8, frames=6),
+        bits=dict(n=6, size=(3, 5), material="arc", speed=(1.6, 3.2), up=(1.0, 3.0), spin=(12, 22), fall=40, at=4),
+        end=60,
+        what="A trial of what an arcane blow lands as: an eight-pointed star, a circle of two rings that widens, "
+             "six runes that hang on it and pop one after another; a violet flash behind it and six motes."),
 }
 
 # The higher copies of every flat prop: a tail for the name, and how high the middle hangs. 77 texels is 1.20 blocks,
@@ -567,8 +613,11 @@ def flat_prop(pid):
     for i in range(b["n"]):
         size = int(rng.integers(b["size"][0], b["size"][1] + 1))
         start = (float(rng.uniform(-10, 10)), chest + float(rng.uniform(-10, 12)), float(rng.uniform(-6, 12)))
-        material = ice(CHEST * 1.6, 40 + i, bias=0.02) if b["material"] == "ice" else \
-            M3.painted(HOT, HOT_KEYS, contrast=1.1, bias=0.12, rim="h5", rim_amt=0.5)
+        if b["material"] == "ice":
+            material = ice(CHEST * 1.6, 40 + i, bias=0.02)
+        else:
+            pal, keys = PAINTS[b["material"]]
+            material = M3.painted(pal, keys, contrast=1.1, bias=0.12, rim=keys[-1], rim_amt=0.5)
         n = sc.rounded(root, "Bit%d" % (i + 1), start, (size, size, size), bevel=0, p=10.0,
                        rot=q_mul(q_axis("y", float(rng.uniform(0, 90))), q_axis("x", float(rng.uniform(0, 60)))), material=material)
         bits.append(dict(name=n.name, start=start, half=size * 0.6))

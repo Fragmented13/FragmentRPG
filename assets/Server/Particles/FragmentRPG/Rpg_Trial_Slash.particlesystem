@@ -1,0 +1,12 @@
+{
+ "Spawners": [
+  {
+   "SpawnerId": "Rpg_Trial_Slash",
+   "FixedRotation": true
+  }
+ ],
+ "LifeSpan": 0.9670000000000001,
+ "CullDistance": 96,
+ "BoundingRadius": 4.0,
+ "IsImportant": false
+}

@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Trial_Fire_Burst.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Trial_Fire_Burst_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -0.98,
+      "Y": 0.0,
+      "Z": -0.6
+    },
+    "Max": {
+      "X": 0.98,
+      "Y": 1.98,
+      "Z": 0.6
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Trial_Fire_Burst/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}
