@@ -109,7 +109,10 @@ final class EffectCue {
             Prop.Placed p = Prop.place(copy, b.arena, u.pos, box, u.unit.side == Unit.ENEMIES, special, eye, b.look.hit());
             s = Prop.stand(b.store(), lit, p.floor(), p.yaw(), p.scale(), true, now);
         }
-        if (s != null) b.runners.add(s);
+        if (s != null) {
+            b.runners.add(s);
+            b.hitStood(now);
+        }
     }
 
     static Vector3d chest(BattleUnit u) {

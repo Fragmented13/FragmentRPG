@@ -426,8 +426,13 @@ public final class StagePlayer implements FightLog {
                     hold = Math.min(hold, room);
                     break;
                 }
-                if (hold > 0) put(at, Cue.Kind.HOLD, "hit", u, j - i == 1 ? x.hits.get(i).target : null, hold, NONE, NONE, null);
-                for (int m = i; m < j; m++) land(x.hits.get(m), p, s.mult, at, hold, room, m, stays ? tStay : 0);
+                int stop = 0;                       // time stops for the heaviest hit of the instant
+                for (int m = i; m < j; m++) {
+                    Hit h = x.hits.get(m);
+                    if (!h.miss) stop = Math.max(stop, actions.stop(actions.weight(s.mult, h.crit, h.fell), room));
+                }
+                if (hold > 0 || stop > 0) put(at, Cue.Kind.HOLD, "hit", u, j - i == 1 ? x.hits.get(i).target : null, hold, NONE, stop > 0 ? stop : NONE, null);
+                for (int m = i; m < j; m++) land(x.hits.get(m), p, s.mult, at, hold, room, stop, m, stays ? tStay : 0);
                 i = j;
             }
             if (p.reach.equals("dash")) put(tRecoil, Cue.Kind.MOVE, "home", u, null, Math.max(p.recoil, actions.knockback), NONE, NONE, null);
@@ -471,9 +476,9 @@ public final class StagePlayer implements FightLog {
      * One target of an attack: the hit in one instant, then what it leaves. The hold's own cue is the caller's.
      * A hit has a weight (light or heavy by the move's multiplier, a critical, a kill): the weight sets how hard and
      * how long the camera shakes, which sounds lie under the hit's own, how far the unit is shoved and how long it
-     * takes to answer.
+     * takes to answer. stop: for how long time stops on this instant's heaviest hit (the hold's cue carries it).
      */
-    private void land(Hit h, Actions.Plan p, double mult, int at, int hold, int room, int nth, int tStay) {
+    private void land(Hit h, Actions.Plan p, double mult, int at, int hold, int room, int stop, int nth, int tStay) {
         Unit tgt = h.target;
         Shown sh = see(tgt);
         if (h.miss) {
@@ -485,8 +490,10 @@ public final class StagePlayer implements FightLog {
         // the hold, the tint, the knock-back, the number, the sound and the camera's jolt together
         Actions.Weight w = actions.weight(mult, h.crit, h.fell);
         if (!opt.reduced) {
+            // the server times the flash and the colour, and time stops on the player's machine: each lasts as much
+            // longer as the stop, so the creature is white through it
             int tint = actions.tint > 0 ? actions.tint : Math.max(hold, 66);
-            put(at, Cue.Kind.TINT, p.element, tgt, null, tint, NONE, actions.flash > 0 ? Math.min(actions.flash, tint) : NONE, null);
+            put(at, Cue.Kind.TINT, p.element, tgt, null, tint + stop, NONE, actions.flash > 0 ? Math.min(actions.flash, tint) + stop : NONE, null);
             put(at, Cue.Kind.CAMERA, "jolt", tgt, null, w.shake(), NONE, w.jolt(), null);
         }
         effect(at, "land", tgt, null, 0, p, null);

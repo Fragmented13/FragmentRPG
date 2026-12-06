@@ -12,8 +12,13 @@ import java.util.List;
  * MOVE cues: the fight moves its held NPCs itself, a little every tick, as the lane engine moves its zombies. A dash
  * crosses to a stance beside the target (Stage.stance: further in along the lane and no nearer the camera, so the
  * attacker never covers what it hits), and whoever of the target's side stands there steps back for it; home takes
- * the attacker back to its seat and them to theirs; a knock-back and a sidestep go out and come back. The player's own
- * character is not moved (P2 leaves that to check 3).
+ * the attacker back to its seat and them to theirs; a knock-back and a sidestep go out and come back.
+ *
+ * <p>The hero is the player's own character, and the server does not move a player as it moves an NPC. Since 0.1.25
+ * a knock-back and a sidestep move it too, a step a tick, each step a Teleport (Battle.place): check 18 hero showed
+ * it out and back in 0.3 s, exact, its hurt clip playing through (Dec 5). The game's own shove, a velocity, threw it
+ * six blocks where a third of one was meant, and is not used. A run to a target (a dash, its way home) is still not
+ * made with the player: a hero that fights hand to hand is P3.4's.
  */
 final class MoveCue {
     private MoveCue() { }
@@ -21,7 +26,7 @@ final class MoveCue {
     static void play(Battle b, Cue c, long now) {
         BattleUnit u = b.of(c.unit);
         if (u == null || !u.live()) return;
-        if (u.player) {
+        if (u.player && !c.what.equals("knockback") && !c.what.equals("sidestep")) {
             Quiet.note("the player's character is not moved: " + c.what);
             return;
         }
@@ -91,6 +96,10 @@ final class MoveCue {
             double w = outAndBack ? Math.sin(Math.PI * p) : 1 - (1 - p) * (1 - p);
             u.pos.set(from).lerp(to, w);
             if (outAndBack && p >= 1) u.pos.set(from);
+            if (u.player) {
+                Battle.place(b.store(), u.ref, u.pos);          // the player's own character: a teleport a tick
+                return p < 1;
+            }
             TransformComponent tc = b.store().getComponent(u.ref, TransformComponent.getComponentType());
             if (tc != null) tc.setPosition(new Vector3d(u.pos));
             if (p >= 1 && !outAndBack) Battle.pose(b.store(), u.ref, false);

@@ -242,6 +242,84 @@ class BarTest {
         System.out.println("hits by weight in the fights played: " + seen);
     }
 
+    // ---- 2c. The hold is a real stop (0.1.25): time stops for the heaviest hit of an instant, a tick after it, and
+    //          never into the next hit; the flash and the colour last as much longer
+
+    @Test
+    void timeStopsOnAHitWithWeightAndNeverIntoTheNextHit() {
+        Map<Integer, Integer> seen = new HashMap<>();
+        everyFight(null, p -> {
+            for (Segment seg : p.segments) {
+                for (Beat b : seg.beats) {
+                    if (!isAction(b)) continue;
+                    Skill s = D.skill(b.move);
+                    List<Cue> cues = in(seg, b);
+                    for (Cue c : cues) {
+                        if (!isHit(c)) continue;
+                        String where = b + ", the hit on " + c.unit.name + " at " + c.at;
+                        // the instant's heaviest stop, as the weights give it, and the next hit of the move
+                        int next = Integer.MAX_VALUE, most = 0;
+                        for (Cue d : cues) if (isHit(d) && d.at > c.at) next = Math.min(next, d.at);
+                        int room = next == Integer.MAX_VALUE ? next : next - c.at;
+                        for (Cue d : cues) {
+                            if (!isHit(d) || d.at != c.at) continue;
+                            boolean fell = false;
+                            for (Cue e : cues) {
+                                if (e.unit == d.unit && e.kind == Cue.Kind.CLIP && e.what.equals("down") && e.at >= d.at && e.at <= d.at + Actions.ANSWER_BY) fell = true;
+                            }
+                            most = Math.max(most, A.stop(A.weight(s.mult, d.what.equals("crit"), fell), room));
+                        }
+                        Cue hold = null, tint = null;
+                        for (Cue d : cues) {
+                            if (d.at != c.at) continue;
+                            if (d.kind == Cue.Kind.HOLD) hold = d;
+                            if (d.kind == Cue.Kind.TINT && d.unit == c.unit) tint = d;
+                        }
+                        int stop = hold == null || Double.isNaN(hold.to) ? 0 : (int) hold.to;
+                        assertEquals(most, stop, where + ": for how long time stops");
+                        seen.merge(stop, 1, Integer::sum);
+                        if (stop == 0) continue;
+                        assertTrue(stop >= 2 * Actions.TICK && stop <= 133, where + ": a stop of " + stop + " ms");
+                        assertTrue(c.at + A.stopAfter + stop + Actions.TICK <= next, where + ": time is still stopped a tick before the next hit at " + next);
+                        assertNotNull(tint, where + ": no flash");
+                        assertEquals(A.tint + stop, tint.lasts, where + ": the colour lasts as much longer as the stop");
+                        assertEquals(A.flash + stop, tint.to, 1e-9, where + ": the flash lasts as much longer as the stop");
+                    }
+                }
+            }
+        });
+        // the ladder: none on a light hit, then longer by weight, each a whole number of ticks or near it
+        assertEquals(0, A.light.stop(), "a light hit stops nothing");
+        assertTrue(A.heavy.stop() >= 2 * Actions.TICK && A.heavy.stop() < A.crit.stop() && A.crit.stop() < A.kill.stop(), "a heavier hit stops time longer");
+        assertTrue(A.kill.stop() <= 133, "no stop is longer than four ticks");
+        assertEquals(Actions.TICK, A.stopAfter, "a stop begins a tick after its hit");
+        // a hit with room: its own stop; one with the next hit close: cut to whole ticks, or dropped
+        assertEquals(66, A.stop(A.heavy, Integer.MAX_VALUE));
+        assertEquals(133, A.stop(A.kill, 200), "a kill 200 ms before the next hit keeps its stop (it ends at 166, a tick before)");
+        assertEquals(99, A.stop(A.kill, 180), "cut to three ticks");
+        assertEquals(66, A.stop(A.crit, 140));
+        assertEquals(0, A.stop(A.crit, 120), "under two ticks is no stop");
+        assertEquals(0, A.stop(A.light, Integer.MAX_VALUE));
+        for (int stop : new int[]{0, 66, 100, 133}) assertTrue(seen.getOrDefault(stop, 0) > 20, "only " + seen.getOrDefault(stop, 0) + " hits with a stop of " + stop + ": " + seen);
+        System.out.println("stops in the fights played, ms -> hits: " + new java.util.TreeMap<>(seen));
+    }
+
+    @Test
+    void withMotionReducedTheStopStays() {
+        StagePlayer.Options calm = new StagePlayer.Options();
+        calm.reduced = true;
+        int[] stops = new int[1];
+        everyFight(calm, p -> {
+            for (Segment seg : p.segments) {
+                for (Cue c : seg.cues) {
+                    assertFalse(c.kind == Cue.Kind.TINT, "a tint with motion reduced");
+                    if (c.kind == Cue.Kind.HOLD && !Double.isNaN(c.to) && c.to > 0) stops[0]++;
+                }
+            }
+        });
+        assertTrue(stops[0] > 100, "with motion reduced a hit with weight still stops time: " + stops[0]);
+    }
+
     /** True if no other hit lands in the same instant. */
     private static boolean alone(List<Cue> cues, Cue hit) {
         for (Cue d : cues) if (d != hit && isHit(d) && d.at == hit.at) return false;

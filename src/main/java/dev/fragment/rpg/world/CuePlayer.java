@@ -20,7 +20,7 @@ final class CuePlayer {
             case TINT -> TintCue.play(b, c);
             case SOUND -> SoundCue.play(b, c);
             case NUMBER -> NumberCue.play(b, c, now);
-            case HOLD -> HoldCue.play(b, c);
+            case HOLD -> HoldCue.play(b, c, now);
             case MARK -> MarkCue.play(b, c);
             case PLATE -> PlateCue.play(b, c, now);
             case PANEL -> PanelCue.play(b, c, now);

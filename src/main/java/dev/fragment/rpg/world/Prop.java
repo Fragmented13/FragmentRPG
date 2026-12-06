@@ -395,5 +395,15 @@ final class Prop {
         public void drop() {
             remove();
         }
+
+        /**
+         * The clip plays on the player's machine and stands still while time is stopped there: its beats (the
+         * break, a lamp's steps) and its end come as much later here, or the prop would be taken away before its
+         * clip had hidden it.
+         */
+        @Override
+        public void held(int ms) {
+            if (clip >= 0) clip += Math.max(0, ms);
+        }
     }
 }

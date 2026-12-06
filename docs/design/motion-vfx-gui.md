@@ -60,6 +60,23 @@ Two readings I made where this section says two things. Fast mode halves a wind-
 
 The answer never comes later than 0.2 s after the hit, nor after the next hit has landed. With motion reduced the flash, the colour and the camera's throw go; the sounds, the shove and the wait stay, as the holds do.
 
+**The hold is a real stop (proposed and built, Dec 5 late, 0.1.25; it waits on Angel's eyes).** Until now the hold was only a wait, because this tab said a mod cannot slow the player's game. It can. The server can send one player the packet the game's own time command sends a whole world, and that player's picture stops while the server and everyone else run on. Check 18 stop showed it in Angel's game with 0.1.24, measured frame by frame: both creatures and the hit's picture stood still for the 66, 133 and 200 ms asked for, and the struck one answered when time ran again. So a hit with weight now stops time for the player, one tick (0.03 s) after it lands, when its picture, its flash and the camera's throw have begun:
+
+| | Light | Heavy | Critical | Kill |
+| --- | --- | --- | --- | --- |
+| Time stops for | Not at all | 0.07 s | 0.10 s | 0.13 s |
+
+- The stop sits inside the wait the fight already had, so no action gets longer. The unit's answer is sent when it always was, and shows as time runs again.
+- It never runs into the next hit of the same move: it is cut to whole ticks that end a tick before that hit, and under two ticks it is dropped. When several hits land in one instant, the heaviest sets it.
+- The flash and the colour last as much longer as the stop, so the creature is white through it.
+- The camera's glide stops with time on the player's machine (measured: a camera thrown a tick before a stop stayed thrown until time ran again). So the camera's own clock waits the stop out, and a shake's swings come after it.
+- A hit's sound is not stopped.
+- With motion reduced the stop stays, as the holds did.
+
+Also tried and not built: time at a quarter speed for 0.4 s, and a kill that stops and then runs slow. Both work. A slow fall on the blow that wins a fight is a use for them (not proposed yet).
+
+**The hero is shoved too (built, 0.1.25).** A hit shoved every unit but the hero, because the server does not move a player's own character as it moves a creature. Check 18 hero tried two ways in the game. Moving it a small step every tick, each step a teleport, reads as a shove: out and back in 0.3 s, exact, with the hurt clip playing through. The game's own shove, a velocity, threw the hero about six blocks where a third of one was meant. So the hero's knock-back and its sidestep on a miss are steps a tick, by the same numbers as every unit's. A hero that runs to its target is P3.4's question.
+
 A hit that lands as a picture of our own sounds as that picture: claws slash and a bite snaps, where every plain blow was a mace's thud. A bolt that is a flying model leaves early enough to be seen arriving as its hit lands (the client shows a moving model about 0.08 s late).
 
 What the game showed (check 18 and two fights, 0.1.21 to 0.1.23, Dec 5, recorded and measured frame by frame):
@@ -166,7 +183,7 @@ For heroes, the Staff set has SwingLeft and SwingRight for a Strike, and CastSum
 - The roles carry Hytale's own numbers: a black wolf has 70 health, a grizzly 100, and a trork warrior has 61 and hits for 23. The unit generator can start from these.
 - Still unproven: playing these clips by name on a held creature. That is the in-game half of check 1.
 
-- **The hold on a hit** is drawn into the clip, and the plugin waits the same time. A mod cannot slow the player's game.
+- **The hold on a hit** is a real stop since 0.1.25. A mod can slow one player's game after all: the server sends that player the packet SetTimeDilation, which the game's own time command sends a whole world, and the player's picture stands still while the server runs on (check 18 stop, Dec 5). Hytale's clips need no hold drawn in.
 - **Moving a unit** is the lane engine's method: the plugin holds the creature and moves it tick by tick while its clip plays. Its notes say to watch for two things: a held creature that dies without its death clip, and stutter while it is moved (checks 2 and 3).
 - **Squash and stretch** work on our own models only. A clip can stretch a part of a model we built, and Hytale's creatures keep their shape.
 

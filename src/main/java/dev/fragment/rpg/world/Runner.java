@@ -10,4 +10,10 @@ interface Runner {
      * bolt on its way). Most runners only move what the fight takes away itself, and do nothing here.
      */
     default void drop() { }
+
+    /**
+     * Time stops for the player for ms from now (a hit's stop): what this runner started on the player's machine (a
+     * prop's clip) stands still that long, so whatever it still has to do in step with that comes as much later.
+     */
+    default void held(int ms) { }
 }

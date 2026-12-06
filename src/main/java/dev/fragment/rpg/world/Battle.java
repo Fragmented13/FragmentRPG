@@ -13,6 +13,7 @@ import com.hypixel.hytale.server.core.asset.type.gameplay.DeathConfig;
 import com.hypixel.hytale.server.core.entity.Frozen;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.entity.movement.MovementStatesComponent;
+import com.hypixel.hytale.server.core.modules.entity.teleport.Teleport;
 import com.hypixel.hytale.server.core.entity.entities.player.hud.HudManager;
 import com.hypixel.hytale.server.core.entity.nameplate.Nameplate;
 import com.hypixel.hytale.server.core.inventory.InventoryComponent;
@@ -118,6 +119,14 @@ final class Battle {
     private long segmentStart;
     State state = State.PLAYING;
     private long endAt = -1;
+    /**
+     * /rpg stop hit: the fight stops itself a quarter of a second after its next hit's picture is stood, while that
+     * picture, a bolt or a shove may still be running. It is how a stop in the middle of a hit is seen for sure: by
+     * hand the stop came too late three times (Dec 5). armed: waiting for that hit; stopAt: when to stop, or -1.
+     */
+    boolean stopOnHit;
+    private long stopAt = -1;
+    static final int STOP_AFTER_HIT_MS = 250;
     private boolean hotbarTaken;
     /** The hotbar slot last seen while the player chooses; -1 before the first look. */
     int slot = -1;
@@ -641,6 +650,12 @@ final class Battle {
             return;
         }
         long now = System.currentTimeMillis();
+        if (stopAt >= 0 && now >= stopAt) {
+            plugin.info("fight %s: stopped %d ms after a hit's picture was stood, as asked, with %d cues still running", Long.toHexString(startedAt),
+                    now - stopAt + STOP_AFTER_HIT_MS, runners.size());
+            stop(store, "The fight is stopped, a quarter of a second after a hit landed.");
+            return;
+        }
         camera.tick(now);
         keepDown(store, me, now);
         for (int i = runners.size() - 1; i >= 0; i--) {
@@ -743,6 +758,33 @@ final class Battle {
     }
 
     /**
+     * Puts a player's own character at a point, turned as it is: a Teleport (0.7.7), which
+     * TeleportSystems.PlayerMoveSystem carries out when the component is added or set and takes off again. The
+     * body's and the head's turn are sent as they stand, and the velocity is left alone. The client takes each at
+     * once: a step a tick reads as a move (check 18 hero, Dec 5).
+     */
+    static void place(Store<EntityStore> store, Ref<EntityStore> me, Vector3d to) {
+        try {
+            if (me == null || !me.isValid()) return;
+            TransformComponent tc = store.getComponent(me, TransformComponent.getComponentType());
+            if (tc == null) return;
+            HeadRotation head = store.getComponent(me, HeadRotation.getComponentType());
+            Rotation3f body = new Rotation3f(tc.getRotation());
+            Teleport tp = Teleport.createExact(new Vector3d(to), body, head != null ? new Rotation3f(head.getRotation()) : body).withoutVelocityReset();
+            store.putComponent(me, Teleport.getComponentType(), tp);
+        } catch (RuntimeException e) {
+            Quiet.once("moving the player's character", e);
+        }
+    }
+
+    /** A hit's picture has just been stood: if /rpg stop hit is waiting for one, the fight's stop is set. */
+    void hitStood(long now) {
+        if (!stopOnHit) return;
+        stopOnHit = false;
+        stopAt = now + STOP_AFTER_HIT_MS;
+    }
+
+    /**
      * The action a cue of the segment in play belongs to: whose blow a hit is, and with which move. Null between
      * actions (a Burn's tick, a turn's start).
      */
@@ -760,6 +802,7 @@ final class Battle {
             }
         }
         runners.clear();
+        Tempo.client(player, 1f);                   // whatever a stop was doing: the player's time runs
         for (BattleUnit u : all()) {
             if (u.player || !u.live()) continue;
             try {
@@ -771,6 +814,11 @@ final class Battle {
         }
         Ref<EntityStore> me = player.getReference();
         if (me == null || !me.isValid()) return;
+        for (BattleUnit u : party) {                // a hero in the middle of a shove stands where it stood
+            if (!u.player || u.pos.distanceSquared(u.seat) < 1e-4) continue;
+            u.pos.set(u.seat);
+            place(store, me, u.seat);
+        }
         ClipCue.release(store, me);                 // a hero that fell stands up again
         if (lit) {
             lit = false;
@@ -809,6 +857,7 @@ final class Battle {
         if (state == State.DONE) return;
         state = State.DONE;
         Battles.remove(this);
+        Tempo.client(player, 1f);                   // should they leave inside a hit's stop
         InventoryComponent.Hotbar hb = holder.getComponent(InventoryComponent.Hotbar.getComponentType());
         ItemStack[] saved = Hotbars.load(id);
         if (hb != null && saved != null) {

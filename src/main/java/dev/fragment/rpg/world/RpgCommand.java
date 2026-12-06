@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * /rpg: fight [seed], stop, check 1..11, 14 and 16..18, stage (a formation without a fight; set, save), look (a stand-in by
+ * /rpg: fight [seed], stop [hit], check 1..11, 14 and 16..18, stage (a formation without a fight; set, save), look (a stand-in by
  * name), speed 1|1.5|2, calm on|off, quiet. Each "[word]" is a usage
  * variant with a positional word: Hytale's optional arguments are "--name=value", which nobody types (the fishing
  * plugin's finding). Everyone may use them: this is a test build for one world.
@@ -42,23 +42,33 @@ final class RpgCommand extends AbstractCommandCollection {
             String why = Battle.start(plugin, store, ref, player, world, seed);
             if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
         }, "seed"));
-        addSubCommand(new Simple("stop", "End the fight or the check you are in, and put everything back", (ctx, store, ref, player, world, w) -> {
+        addSubCommand(new Simple("stop", "End the fight or the check you are in, and put everything back (stop hit: a quarter second after the fight's next hit)", (ctx, store, ref, player, world, w) -> {
             Battle b = Battles.get(player.getUuid());
+            if (w.length > 0 && w[0].equalsIgnoreCase("hit")) {
+                // a stop in the middle of a hit, for sure: the fight stops itself once its next hit's picture stands
+                if (b == null) {
+                    ctx.sendMessage(Message.raw("You are not in a fight: /rpg stop hit waits for a fight's next hit.").color("#ff8a7a"));
+                    return;
+                }
+                b.stopOnHit = true;
+                ctx.sendMessage(Message.raw("The fight will stop a quarter of a second after its next hit lands.").color("#9fc4ff"));
+                return;
+            }
             if (b != null) b.stop(store, "The fight is stopped.");
             boolean check = Checks.running(player.getUuid());
             Checks.stop(player.getUuid());
             if (b == null && !check) ctx.sendMessage(Message.raw("You are not in a fight or a check.").color("#9fc4ff"));
-        }));
+        }, "when"));
         addSubCommand(new Simple("check", "Run engine check 1 to 11, 14 or 16 to 18 (each logs lines starting [FragmentRPG check N])", (ctx, store, ref, player, world, w) -> {
             if (w.length == 0) {
-                ctx.sendMessage(Message.raw("/rpg check <1-11, 14, 16 or 17>: " + Checks.list()).color("#9fc4ff"));
+                ctx.sendMessage(Message.raw("/rpg check <1-11, 14, 16, 17 or 18>: " + Checks.list()).color("#9fc4ff"));
                 return;
             }
             int n;
             try {
                 n = Integer.parseInt(w[0]);
             } catch (NumberFormatException e) {
-                ctx.sendMessage(Message.raw("The checks are numbered 1 to 11, 14, 16 and 17.").color("#ff8a7a"));
+                ctx.sendMessage(Message.raw("The checks are numbered 1 to 11, 14 and 16 to 18.").color("#ff8a7a"));
                 return;
             }
             // a check's own words: the first, and whatever follows it as one string (check 17 takes up to three)

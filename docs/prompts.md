@@ -393,7 +393,10 @@ so, over the unit; the hit at an upright unit's chest, by a copy hung higher) an
 a bite as a trial". **0.1.20 to 0.1.23 did the rest the same day** (the bite taken at his word; points 2 to 5 and
 7: the flash then the colour, four weights from the rules, the claws' and the bite's own sounds, the bolt in step,
 seen at both ends of the line by day and by night): tech notes, "How a hit feels: the flash, four weights, a shake
-that rides a glide". What is left of step 1 waits on his eyes and ears, and is the next prompt:
+that rides a glide". **0.1.24 and 0.1.25 did points 3 to 5 of the prompt below that night** (his "alright next"):
+the stop is real and in the fight, the hero is shoved, and a fight stopped on a hit was seen: tech notes, "A hit's
+stop, the hero's shove, and a fight stopped on a hit". Points 1 and 2 still wait on his eyes and ears, with the
+stop's own lengths (`actions.json` `weights.<weight>.stop`; `/rpg check 18 stop` shows longer ones and a slow fall):
 
 ```
 Step 1's tail (after Angel has played 0.1.23 and said how the four weights feel and sound).

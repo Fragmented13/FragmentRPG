@@ -1691,6 +1691,141 @@ sounds.hit-crit <name>` another layer.
 too (it was, for 24 hours). A click on WORLDS sometimes opens the list of worlds instead of the last world: a
 double-click on the world's tile opens it. A batch may wait 50 s at most; check 18's whole run is 40 s.
 
+### A hit's stop, the hero's shove, and a fight stopped on a hit (2026-12-05 late, 0.1.24 and 0.1.25; installed and seen)
+
+Step 1's tail (docs/prompts.md): a true freeze on the hit, the hero's body answering a hit, and `Runner.drop` seen
+for sure. 0.1.24 tried each in the game; 0.1.25 put the first two into the fight. Both builds were booted, staged,
+installed and played by Claude, recorded with the Game Bar and measured frame by frame in the VM.
+
+**Read in the 0.7.7 server jar (javap) before anything was built:**
+
+| What | 0.7.7 |
+|---|---|
+| The world's time | `World.setTimeDilation(float, ComponentAccessor<EntityStore>)`, static. It refuses 0.01 and less and more than 4 (`IllegalArgumentException: TimeDilation is out of bounds`), sets `TimeResource.setTimeDilationModifier` on the world, and writes `protocol.packets.setup.SetTimeDilation(float timeDilation)` to every player of that world. The game's own command is `/time dilation <number>` (`TimeCommand$TimeDilationCommand`, admins) |
+| One player's time | The same packet, written to one player: `player.getPacketHandler().writeNoCache(new SetTimeDilation(f))`. Nothing on the server checks it |
+| Moving a player | `modules.entity.teleport.Teleport`, a component: `createExact(Vector3dc, Rotation3fc body, Rotation3fc head)`, `createForPlayer(pos, rot)` (the body gets the yaw alone, the head the whole turn), `withoutVelocityReset()`. `TeleportSystems.PlayerMoveSystem` is a RefChangeSystem on it: on add and on set it moves the entity (`TransformComponent.teleportPosition`, `teleportRotation`, `HeadRotation.teleportRotation`), keeps a `PendingTeleport` until the client answers, sends `packets.player.ClientTeleport(teleportId, ignoredTransformFields, relativeTransformFields, ModelTransform, resetVelocity)` and takes the component off again. A field that is not a finite number is flagged as ignored. `store.putComponent` sets one whether or not the last is still there |
+| The game's own shove | `entity.knockback.KnockbackComponent`: `setVelocity`, `setVelocityType(ChangeVelocityType.Set or Add)`, `setVelocityConfig`, `setDuration`, `setTimer`. For a player `KnockbackSystems.ApplyPlayerKnockback` adds a `Velocity` instruction (the packet `ChangeVelocity`) and, with a duration of 0, takes the component off in the same tick |
+| Not tried | `ServerCameraSettings.canMoveType` (AttachedToLocalPlayer, Always), `applyMovementType` (CharacterController, Position), `skipCharacterPhysics`, `movementMultiplier` |
+
+**The trials (0.1.24).** `/rpg check 18 stop [world] [still] [slash | bite | ice] [a creature]`: two of the creature
+nose to nose; one strikes, and half a second into its clip the hit lands on the other as a fight plays a heavy hit;
+then time is slowed seven ways, twice over. `/rpg check 18 hero`: a creature strikes the player's own character,
+which answers six ways, twice over. `/rpg stop hit`: the fight stops itself a quarter of a second after its next
+hit's picture is stood.
+
+What the game showed of a stop (a still camera; the mean change of each creature's part of the picture from one
+frame to the next, 0 to 255: a creature in its clip changes by 3 to 12, the flash going on or off by 80):
+
+| Asked | The frames after the hit, ms: striker / struck |
+|---|---|
+| No stop | 33: 6.8 / 4.5, 71: 9.6 / 75 (the flash ends), 104: 10.4 / 17.7, 138: 7.7 / 14.5 ... |
+| 66 ms, a tick after the hit | 34: 1.3 / 0.5, 71: 0.4 / 79 (the flash ends), 104: 11.3 / 14.0 ... two frames stand still |
+| 133 ms, a tick after | 37: 3.9 / 0.8, 71: 0.4 / 79, 104: 0.9 / 0.2, 137: 0.5 / 0.2, 171: 11.2 / 15.2 ... three to four frames |
+| 133 ms, 0.1 s after | 105: 7.2 / 2.5, 138: 0.9 / 0.6, 171: 0.4 / 0.1, 205: 0.5 / 0.2, 238: 5.8 / 12.8 ... |
+| 200 ms, a tick after | 66 to 200: the striker 0.6 on each of five frames, the struck 0.2 once its flash has gone (79 at 66), 233: 8.9 / 8.7 ... |
+| A quarter speed for 400 ms | 104 to 404: 2.8 to 5.6 / 4 to 18 a frame, then full speed |
+| A kill: 133 ms, then a quarter speed for 266 ms | 34 to 138: 0.4 / 0.2 (but for the flash's end), 171 to 383: 2.3 to 5.6 / 1.5 to 4.9, then full speed |
+
+- **The packet alone stops the one player's picture.** Both creatures' clips, the hit's picture (a prop's clip) and
+  the game's own damage number stand still for the time asked, to the frame. The server runs on: the struck one's
+  hurt clip and shove, sent during the stop, show as time runs again.
+- **What the server times is not stopped.** The flash, an entity effect of 0.1 s, went off 70 ms after the hit
+  inside every stop. With `world` (the game's own way, server and all) it went off as much later as the stop: 133
+  ms after the hit for a stop of 66, 200 for one of 133, 267 for one of 200.
+- **The camera's glide stops with it.** With the camera's throw on: a heavy hit's throw of 19 and 7 px and its
+  swing back of 29 and 10 with no stop; with a stop of 200 ms begun a tick after the throw, the picture stayed
+  dipped by 23 px for the whole stop and came back in one piece afterwards, and the throws the server sent
+  meanwhile were lost. Once the stop, sent a tick after the throw, caught it before the picture had moved at all
+  (the client took both in one frame), and that hit had no throw.
+- **Sound is not stopped.** The hit's sound has the same shape in the recording's sound with and without a stop.
+  Not known: whether a sound that starts inside a stop waits for its end (one trace suggests it does).
+- A stop is whole ticks at best: the plugin's tick is 33 ms, and a step lands on the first tick after its time. A
+  stop asked for 66 ms came out as 34 once, when the hit's own step had run a tick late. So a stop is timed from
+  when it began, not from the hit (`HoldCue.Stop`).
+
+What the game showed of the hero's body (the hero's dark coat in the picture, px of a 1240 px wide picture; a block
+is about 142 px there):
+
+| Asked | What moved |
+|---|---|
+| The hurt clip alone (until 0.1.24) | 7 px at most: the clip's own lean |
+| A step a tick, 0.33 blocks out and back in 0.3 s | -15, -34, -45, -50, -50, -43, -35, -25, -9: out and back, with the hurt clip playing through. Once two frames in a row showed the same place (a tick and a frame out of step) |
+| A step a tick, 0.72 blocks | -33, -62, -80, -86, -85, -75, -56, -33, -4 |
+| A velocity of 3 along the lane, then 3 back | -112, -338, -495, then out of the picture: the server saw it 5.78 blocks from its place, and 1.15 from it after the push back |
+| A velocity of 6, then 6 back | 11.97 blocks out, 1.88 at the end |
+| A velocity of 4 with 3 upward | 14.68 blocks out, 2.55 at the end |
+
+So a player's own character is moved by a Teleport a tick, exactly, and the game's shove is not a tool for a third
+of a block: whatever its number means, 3 is some 6 blocks in a sixth of a second. The log lines are the check's own.
+
+`/rpg stop hit`: "fight 1a2499aa9e4: stopped 268 ms after a hit's picture was stood, as asked, with 4 cues still
+running" (a Frost Bolt's ice impact, its bolt, two more). The frame before the stop shows the impact on the wolf;
+the next shows the player's own view of an empty lawn. `Runner.drop` is seen.
+
+**What 0.1.25 builds on it** (the Motion tab first: "The hold is a real stop", "The hero is shoved too").
+
+- The hold is a real stop. `actions.json` `weights.<weight>.stop`: light 0, heavy 66, critical 100, kill 133 ms,
+  and `weights.stopAfter` 33: it begins a tick after the hit. `Actions.stop(weight, room)` cuts it to whole ticks
+  that end a tick before the next hit of the same move, and drops one of under two ticks; the heaviest hit of an
+  instant sets it. The stage's HOLD cue carries it in `to` (its `lasts` is still the wait before the unit
+  answers), and the hit's TINT cue lasts as much longer, flash and colour, so the creature is white through the
+  stop. Nothing else in an action moves: the stop sits inside the wait that was there. In 168 simulated fights:
+  2,986 hits with no stop, 2,423 of 66 ms, 285 of 100, 589 of 133 (41 critical hits and kills are followed too
+  closely by the next hit and get none). `BarTest.timeStopsOnAHitWithWeightAndNeverIntoTheNextHit`,
+  `withMotionReducedTheStopStays`.
+- `world/Tempo.java` is the lever (`client`: one player; `world`: the game's own way, unused by a fight; nothing
+  goes under 0.02 or over 1). `world/HoldCue.Stop` is a runner: it stops time a tick after its cue, tells the
+  camera and every other runner, and gives time back when the stop has lasted, or at once when the fight ends
+  (`drop`). A fight's end and a player's leaving send time at 1 whatever happened.
+- The camera has a clock of its own that a stop stops (`BattleCamera.pause`, `resume`, `clock`): where the
+  picture is and which beat a shake is on are counted on it, so the swing comes after the stop.
+  `LookTest.theCamerasClockStandsStillThroughAStop`.
+- A prop's clip plays on the player's machine and stands still in a stop: `Runner.held(ms)` shifts a
+  `Prop.Standing`'s clock, so its break and its end come as much later.
+- The hero is shoved and steps aside. `MoveCue` moves the player's character on a knock-back and a sidestep with
+  `Battle.place` (a Teleport a tick, turned as it stands, velocity left alone); a fight that ends puts a hero that
+  was on its way back on its seat. A dash and its way home are still not made with the player.
+
+**What the game showed of 0.1.25** (one fight, seed 2057603408: Frost Bolt, Maul, Fireball, a Maul that kills the
+wolf, Fireball, a Maul that kills the archer; the hero shot twice and felled; no warning of ours in the log):
+
+| Hit | The whole picture's change, frame by frame | The camera, px up (-) and down (+) |
+|---|---|---|
+| Fireball on the wolf (heavy) | 20.6 at the hit, then 1.2, 0.6, then 10.4, 23.3 | -12, then 0, 0, then -2, +20, +2, -4 |
+| Frost Bolt on the wolf (heavy) | 20.5, then 1.4, 5.3, then 12.6, 23.0 | -12, 0, 0, -1, +20, +5, -5; the glide to the target goes on after it |
+| The Maul that kills the wolf | 23.7, 13.6, then 0.8, 0.8, 0.9, then 9.6, 25.6 | -32, -10, then 0, 0, 0, then -6, +40, +28, -15, -16, +8, +10, -2, -2 |
+
+A heavy hit holds two frames and a kill three to four, white through the stop, the bear held mid-swing; the camera
+is thrown, holds, and swings afterwards, all four beats of a kill's shake. On a heavy hit the stop sometimes
+catches the throw at 12 of its 20 px (a tick and a client frame out of step); the camera's clock was stopped
+with it, so the throw's beat has time left after the stop and the swing still comes whole. The
+archer's Shot shoved the hero a third of a block and it came back (a light hit: no stop).
+
+**Not seen, and not known.**
+
+- How the stop feels, and whether 66, 100 and 133 ms are the right lengths: Angel's eyes. He has the film
+  `hit_stop_and_hero_shove_0_1_25.mp4` (each moment twice at full speed, once at a quarter).
+- A critical hit's stop in a fight (none fell in the one played), and a stop cut short by a next hit (no such
+  hit exists in the simulated fights: a stop is whole or dropped).
+- A second player in the same world: by the packet's nature nobody else is slowed, and it was not tried.
+- Whether the client keeps a stop it was left in when it leaves the world inside one. The fight sends time at 1 on
+  every end; `/time dilation 1` is the game's own way back.
+- The hero as a unit that runs to its target: a Teleport a tick over 5 blocks in half a second is untried.
+- At another frame rate than Angel's the stop and the camera's law may read differently.
+
+**Tools.** `tools/study/still_frames.py` (which frames stand still: check 18's regions round every hit, or a
+fight's whole-picture series), `tools/study/frame_strip.py` (the frames round a moment as a sheet; it seeks with
+`-copyts`, so it is quick and true), and `camera_motion.py` now asks ffprobe for `best_effort_timestamp_time`
+(asked for `pts_time` alone, the ffprobe in the VM printed nothing for these clips).
+
+**Driving the game, learned this session.** After a recording stops, a Game Bar piece named
+`Microsoft.Edge.GameAssist_8wekyb3d8bbwe!App` can hold the foreground unseen, and every click is refused. Bringing
+the launcher forward (`computer_open_application "Hytale Launcher"`, which is safe: it is the game that must never
+be opened that way) and then clicking the game's window beside it gives the game the foreground. A jar goes to the
+PC by `device_commit_files` with its path under `/mnt/user-data/outputs` as well as by a file id (its hash was
+checked on the device). A Game Bar clip's frame times are on a 60-a-second grid with gaps: read them, never count
+frames.
+
 ### The game's update of 2026-12-04, and running Angel's game by hand
 
 - **The update**: the launcher went from 2026.11.23 to 2026.12.03-bbec887 and replaced the game's Java runtime with
@@ -1793,7 +1928,7 @@ time was set to it for the recordings): every shadow lies under its unit and the
 | One player's own time of day | The packets `protocol.packets.world.UpdateEditorTimeOverride(InstantData gameTime, boolean paused)` and `ClearEditorTimeOverride`. The game's own trigger volumes send them to one player: `builtin.triggervolumes.effect.builtin.TimeEffect` has `targetHour`, `durationSeconds`, `pauseOnComplete`, `playerOnly` and a private `applyPlayerOnly(...)` |
 | The sun | `server.core.universe.world.ClientEffectWorldSettings`: `setSunHeightPercent`, `setSunAngleRadians`, `setSunIntensity`, `createSunSettingsPacket()` (an `UpdateSunSettings(heightPercentage, angleRadians)`) |
 | Bloom and sun shafts | The same class: `setBloomIntensity`, `setBloomPower`, `setSunshaftIntensity`, `setSunshaftScaleFactor`, `createPostFxSettingsPacket()` (an `UpdatePostFxSettings(globalIntensity, power, sunshaftScale, sunIntensity, sunshaftIntensity)`). `World` uses the class |
-| Slow motion | `World.setTimeDilation(float, ComponentAccessor<EntityStore>)` (static); the packet `protocol.packets.setup.SetTimeDilation(float timeDilation)` |
+| Slow motion | `World.setTimeDilation(float, ComponentAccessor<EntityStore>)` (static); the packet `protocol.packets.setup.SetTimeDilation(float timeDilation)`. Tried Dec 5: the packet to one player stops that player's picture ("A hit's stop, the hero's shove") |
 | Weather | `UpdateWeather(int weatherIndex, float transitionSeconds)`, `UpdateEditorWeatherOverride(int weatherIndex)` |
 
 So a fight can be lit: the player in it sees an hour of our choosing, held still, with a low sun that lays every

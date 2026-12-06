@@ -1377,3 +1377,62 @@ the interface); `assets/Server/Entity/ModelVFX/FragmentRPG` (`Rpg_Flash`, two tr
   a hit (it is not shoved), and step 2, the four hits with no drawing yet (a fire burst, a blade's slash, an
   arrow's hit, an arcane hit), each a trial first.
 - Still unseen in the game: `Runner.drop` for a fight stopped mid-hit (a third try came too late again).
+
+## 2026-12-05, 22:03 to 2026-12-06, 00:30 Central: step 1's tail tried (0.1.24) and built (0.1.25): a real stop on a hit, the hero shoved, a fight stopped on a hit, installed and seen
+
+Angel at 22:03, after the report on the four weights: "alright next". By Fable. Read as: the weights are taken for
+now, and next is what that report named next ("A real freeze-frame on the hit is untried; that is next, before the
+four hits that have no drawing yet"): step 1's tail, then step 2. He was told that reading before anything was
+done, and approved the PC's screen again (the afternoon's grants had lapsed: the launcher and the Game Bar, then the
+game and the Game Bar's card).
+
+**Decided** (design doc: Motion tab rev 49, "The hold is a real stop" and "The hero is shoved too" under A hit by
+weight, and the engine note that said a mod cannot slow the player's game; P3 tab rev 52, the P3.3 row, the levers
+and a new open row, "The stop on a hit"; the two copies in `docs/design` patched to match)
+- Nothing of his. Proposed and built, waiting on his eyes: the stop's lengths (none, 0.07, 0.10 and 0.13 s by
+  weight), and the hero's shove.
+
+**The two builds** (each: tests, a validation boot with exit 124 and no `FAIL`, a full boot on a copy of RPGTEST
+with exit 0, staged under a new name, the hash compared, installed with the world closed)
+
+| Build | What | Bytes, sha256 |
+|---|---|---|
+| 0.1.24 | Trials only: `world/Tempo.java` (time for one player, or for the world); check 18 `stop [world] [still]` (seven ways of stopping or slowing time on a heavy hit, two creatures nose to nose) and `hero` (six ways the player's own character answers a hit); `/rpg stop hit` (the fight stops itself 250 ms after its next hit's picture is stood); a check gives back time and the player's place however it ends | 5,635,985, 79b64023876d1a9b... |
+| 0.1.25 | The hold is a real stop: `actions.json` `weights.<weight>.stop` (0, 66, 100, 133 ms) and `stopAfter` 33, `Actions.stop`, the HOLD cue carries it, the TINT lasts as much longer; `HoldCue.Stop`; `BattleCamera`'s own clock (`pause`, `resume`); `Runner.held` and a prop's clip; the hero's knock-back and sidestep by `Battle.place` (a Teleport a tick); a fight's end puts the hero home and time at 1 | 5,638,808, 10cc10938ab96351... |
+
+183 tests, none failing (178 before): `TempoTest`, `BarTest.timeStopsOnAHitWithWeightAndNeverIntoTheNextHit`
+(every hit of 168 fights: 2,986 with no stop, 2,423 of 66 ms, 285 of 100, 589 of 133) and
+`withMotionReducedTheStopStays`, `LookTest.theCamerasClockStandsStillThroughAStop` and `aStopBeginsATickAfterItsHit`.
+**His game has 0.1.25**; 0.1.23 and 0.1.24 are in `old_versions`.
+
+**Seen in his game** (two clips: `Hytale 2026-12-05 22-22-47.mp4`, the trials; `22-56-57.mp4`, a fight on 0.1.25;
+frames in `FragmentDev/p3study/p39`; the tech notes' new section has the tables)
+- A stop: the packet to the one player holds both creatures, the hit's picture and the camera's glide still for the
+  time asked, to the frame (66 ms: two frames; 133: four; 200: five to six); the struck one answers when time runs
+  again; the hit's sound plays through; what the server times (the flash) is not stopped. With `world` the server
+  stops too and the flash lasts as much longer.
+- The hero: a Teleport a tick moves it out and back exactly (0.33 and 0.70 blocks, the hurt clip playing through).
+  The game's shove threw it 5.8 to 14.7 blocks where a third of one was meant.
+- `/rpg stop hit`: stopped 268 ms after a Frost Bolt's impact was stood, with 4 cues running; the next frame is an
+  empty lawn. **`Runner.drop` is seen.**
+- 0.1.25's fight (`/rpg fight 2057603408`: Frost Bolt, Maul, Fireball, a Maul that kills the wolf, Fireball, a Maul
+  that kills the archer; the hero shot twice and felled): a heavy hit holds two frames, a kill three to four, the
+  creature white through it and the bear held mid-swing; the camera is thrown, holds, and swings after the stop
+  (a kill: -32, -10, three frames still, then -6, +40, +28, -15, -16, +8, +10); the archer's Shot shoves the hero
+  a third of a block and it comes back. No warning of ours in the log.
+- Put back each time: `/rpg check 14 off`, the game at its main menu, the lock released.
+
+**New in the repository**: `tools/study/still_frames.py` and `frame_strip.py`; `camera_motion.py` asks ffprobe for
+`best_effort_timestamp_time`. Each was run on the two clips in the VM as committed.
+
+**Sent to Angel**: the reading of "alright next" at 22:05; first results at 22:50; the 0.1.24 jar as a file card
+(0.1.25 went to the PC by its path, with no card); the film `hit_stop_and_hero_shove_0_1_25.mp4` (22 s: a heavy
+hit, a kill and the hero's shove, each twice at full speed and once at a quarter).
+
+**Open**
+- His: how the stop feels and whether its lengths are right; whether the blow that wins a fight should fall slowly
+  (a quarter speed works: tried); and, still, the full white or the softer flash, the calm hit's flash, the two
+  block spikes, the proposal's three rows and the book's name.
+- Not seen: a critical's stop in a fight (none fell); a second player in the world; a hero that runs to its target.
+- Next: step 2, the four hits with no drawing yet (a fire burst, a blade's slash, an arrow's hit, an arcane hit),
+  each a trial first.

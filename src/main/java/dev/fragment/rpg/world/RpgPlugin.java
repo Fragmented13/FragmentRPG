@@ -24,7 +24,7 @@ import java.util.concurrent.TimeUnit;
  * checks (the Motion tab's eight, and 11: what that interface is built from). /rpg fight, /rpg check.
  */
 public final class RpgPlugin extends JavaPlugin {
-    public static final String VERSION = "0.1.23";
+    public static final String VERSION = "0.1.25";
     /** About 30 a second, the server's own tick rate. */
     static final long TICK_MS = 33;
 
@@ -92,6 +92,7 @@ public final class RpgPlugin extends JavaPlugin {
     @Override
     protected void shutdown() {
         if (ticker != null) ticker.shutdownNow();
+        Checks.stopAll();
         for (Battle b : Battles.all()) {
             if (b.world.isAlive()) b.world.execute(() -> b.stop(b.store(), "The server is stopping: the fight ends."));
         }

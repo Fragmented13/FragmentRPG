@@ -112,7 +112,7 @@ the claw swipe (`look.json` `lands`: unit, the rules' name of the move, what it 
 the screen, keeps the plain blow). A hit knows whose blow it is from the action it lies in (`Beat.move`,
 `Segment.action`); a prop is scaled to what it hits (the unit's height over the wolf's it was drawn for, between 0.5
 and 1.4 until 0.1.19 made it one size: below; a scaled model's clip is scaled with it, seen Dec 5); a fight that is
-stopped takes its props with it (`Runner.drop`; not yet seen in the game); with motion reduced a hit had no lamp
+stopped takes its props with it (`Runner.drop`; seen Dec 5 late with `/rpg stop hit`); with motion reduced a hit had no lamp
 (no hit has one since 0.1.19). **What the game showed and 0.1.18 mends: a hit faces the eye.** The overview sees the ends of
 the line from up to 37 degrees to the side, so a drawing hung toward the lane's side was drawn beside its unit (the
 claws missed the Trork Warrior). Since 0.1.18 a hit is turned to the eye of the shot in use, stood on the line from
@@ -161,13 +161,29 @@ Claws slash and a bite snaps (`sounds.lands`), and a bolt leaves early enough to
 (`flight.lead`). **The game's own camera shakes do not move a server camera's picture**, by packet at any strength
 (check 18). He has three boards (`a_hit_in_four_weights.jpg`, `hit_flash_before_and_after.jpg`,
 `frost_bolt_in_the_fight.jpg`); `/rpg check 18 weights` plays the four on one wolf. The sounds were chosen by name
-and by measuring their files: Claude cannot hear them. `Runner.drop` is still unseen.
+and by measuring their files: Claude cannot hear them.
+**He said "alright next" that night (22:03), and 0.1.24 and 0.1.25 followed; 0.1.25 is installed** (each booted,
+staged, installed and played by Claude). 0.1.24 tried three things in the game: a real stop on a hit, the hero's
+body answering a hit, and a fight stopped in the middle of a hit. **The server can stop one player's time**: the
+packet the game's own `/time dilation` sends a whole world, sent to one player (`world/Tempo.java`), holds both
+creatures, the hit's picture and the camera's glide still on that player's machine, to the frame, while the
+server runs on and the hit's sound plays through (check 18 `stop`; the Motion tab had said a mod cannot do this).
+**A player's own character is moved by a Teleport a tick** (`Battle.place`): out and back exactly, the hurt clip
+playing through; the game's shove (a velocity) threw the hero six blocks where a third of one was meant (check 18
+`hero`). **`Runner.drop` is seen**: `/rpg stop hit` stops a fight 250 ms after its next hit's picture is stood, and
+the next frame is an empty lawn. 0.1.25 builds the first two into the fight (the Motion tab, "The hold is a real
+stop", "The hero is shoved too"; proposed and built, waiting on his eyes): time stops for the player a tick after a
+heavy hit (66 ms), a critical (100) or a kill (133), never into the next hit of the same move (`actions.json`
+`weights.<weight>.stop`, `stopAfter`; `Actions.stop`; the HOLD cue carries it; `HoldCue.Stop`); the flash and the
+colour last as much longer; the camera keeps a clock of its own that a stop stops, so its swing comes after
+(`BattleCamera.pause`, `resume`); a prop's clip is held with it (`Runner.held`); and the hero is shoved by a hit
+and steps aside on a miss as every unit does. He has the film `hit_stop_and_hero_shove_0_1_25.mp4`.
 A line with a bear and a wolf in it is long, so it is seen from further away and its units are small: one echelon as
 built, or two ranks under a higher eye, is Angel's call (P3 tab, "Open"). A player's own hour of the day works
 (check 14) and was tried on the stage: it changes the picture's colour and gives no long shadows; none is chosen.
-Next: his word on how the four weights feel and sound, and on the flash (the full white, or the softer trial); his
-pick between the two block spikes; then a true hit stop to try and the hero's answer to a hit, and the four hits
-with no drawing yet. His condition for all of it: keep the Hytale
+Next: his word on how the four weights and the stop feel and sound, and on the flash (the full white, or the
+softer trial); his pick between the two block spikes; and step 2, the four hits with no drawing yet (a fire burst,
+a blade's slash, an arrow's hit, an arcane hit), each a trial first. His condition for all of it: keep the Hytale
 style, which is blocks in the world and paintings at the game's own densities on the screen.
 
 - Design doc (four tabs): https://claude.ai/artifact/HT4z6yHfVeFph3org1xaAr
@@ -197,6 +213,7 @@ style, which is blocks in the world and paintings at the game's own densities on
 | What the game showed of those hits on Dec 5 (a scaled clip, the hit drawn beside a far unit, the lamp and the calm version by night), how 0.1.18 places a hit for the eye (`Stage.hit` with an eye, `reach`, `lean`), and what is seen and not mended (a miss on an enemy, the tint, the waist, the bolt, the sound) | `docs/tech-notes.md`, "Hits as props, seen in the game; a hit faces the eye"; `StageTest`; `world/Prop.java` (`place`, `yaw`) |
 | 0.1.19, Angel's four calls of Dec 5: one size and who is special, the copies by height (`_Mid`, `_High`) and which unit takes which, no lamp, a word over an enemy (the nameplate), the bite as a trial and how it is drawn, a seed that replays a fight, what the game showed | `docs/tech-notes.md`, "One size, a copy by height, no lamp, a word over an enemy, and a bite as a trial"; `Stage.scale`, `Stage.level`; `world/Prop.java` (`level`, `copies`); `world/NumberCue.java` (`over`); `tools/fx_rpg.py` (`bite_frames`) |
 | How a hit feels (0.1.20 to 0.1.23): the bite taken; what a ModelVFX is and which ways of a flash the game showed; the game's camera shakes under a server camera; the client's glide law and a shake that rides it; the four weights, their cues and their measured sizes; the sound layers and how they were chosen; the bolt's lead; check 18; how to measure a fight's camera | `docs/tech-notes.md`, "How a hit feels: the flash, four weights, a shake that rides a glide"; `world/BattleCamera.java`, `world/TintCue.java`; `stage/Actions.java` (`Weight`); `BarTest`; `tools/study/camera_motion.py` |
+| A hit's stop and the hero's shove (0.1.24, 0.1.25): how the server stops one player's time and what that holds still (clips, a prop, the camera's glide) and what it does not (what the server times, sound); how a player's own character is moved (a Teleport a tick) and why the game's shove is not used; the stop's ladder, its cue and its runner, the camera's own clock; `/rpg stop hit`; check 18 `stop` and `hero`; how a stop is measured in a recording | `docs/tech-notes.md`, "A hit's stop, the hero's shove, and a fight stopped on a hit"; `world/Tempo.java`, `world/HoldCue.java`, `world/BattleCamera.java` (`pause`, `clock`), `Battle.place`; `stage/Actions.java` (`stop`); `BarTest`; `tools/study/still_frames.py`, `frame_strip.py` |
 | Flats as props (the ice impact and the claw swipe as models): strips of drawings on quads, the flash behind, the lamp in steps (a DynamicLight), why an animation needs `BlendingDuration` 0, what a light's colour does on a lawn; check 17 and its lamp word | `docs/tech-notes.md`, "Flats as props"; `prop3.py` (`FLATS`); `world/Prop.java` (`Lamp`) |
 | The next code steps | `docs/prompts.md` |
 | Engine facts read from the game's files or the server jar | `docs/tech-notes.md` |
@@ -233,7 +250,7 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
 ## Build and check
 - JDK 25 and Maven. In the cloud workspace: `export JAVA_HOME=/opt/jdk25dl/jdk-25.0.5+8 PATH=$JAVA_HOME/bin:/opt/maven/bin:$PATH`
   (if the JDK is gone, Temurin 25 unpacks there; the system Java is 21 and cannot build this).
-- `mvn -q test`: 178 tests in about 30 s. They hold the Java rules to the model: 50 fight logs line for line
+- `mvn -q test`: 183 tests in about 30 s. They hold the Java rules to the model: 50 fight logs line for line
   (`rules/traces`), six tables character for character (`rules/results`), 1,200 runs one by one, and the formulas
   against the rules tab. A failure there means the port and the model disagree; do not "fix" the fixture. They also
   hold every action's cue list to the Motion tab (`StagePlayerTest`, `BarTest`), the scheduler (`CueScheduleTest`) and
@@ -306,6 +323,15 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   on its way. Rule two: a ModelVFX that should be there at once has `AnimationRange` 1 to 1; one that comes in
   through noise shows a frame of speckles. `/rpg check 18 [flash | weights | glide]` shows each, and
   `tools/study/camera_motion.py` (run in the VM on a Game Bar clip) prints how the picture moved.
+- A hit's stop is the stage's number and one lever. The lengths are `actions.json` `weights.<weight>.stop` and
+  `stopAfter` (the Motion tab first); `BarTest` holds that a stop never reaches the next hit of its move and that
+  the flash lasts as much longer. Whatever stops the player's time goes through `world/Tempo.java` and gives it
+  back on every way out (a fight's end, a player's leaving, a check's clear): a client left slow stays slow.
+  Whatever is in step with the player's machine waits a stop out: the camera by its own clock
+  (`BattleCamera.pause`), a prop's clip by `Runner.held`. What the server times (an entity effect's length) is not
+  stopped, so the stage adds the stop to it. `/rpg check 18 stop [world] [still]` shows seven stops on one hit, and
+  `tools/study/still_frames.py` reads a recording for the frames that stand still. The player's own character is
+  moved only by `Battle.place` (a Teleport a tick), never by a velocity: `/rpg check 18 hero` shows why.
 - Look before the game is opened: `src/test/.../world/HudScenes.java` writes moments of the fight as the commands a
   client would be sent (the class's comment has the `java` line), and `python3 tools/hud_proof.py <scene.json>
   <out.png> [backdrop] [--pics <folder outside the repo>]` lays them out from the markup and paints them. It proves our

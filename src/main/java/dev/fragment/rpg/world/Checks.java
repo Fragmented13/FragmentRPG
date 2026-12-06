@@ -59,6 +59,10 @@ final class Checks {
         Vector3d eye, at;
         /** The run gave the player an hour of its own (the stage's light): the one they had before comes back with it. */
         boolean lit;
+        /** The run slowed time (check 18 stop), for the player alone or for the world: it runs at 1 again when the run ends. */
+        boolean slowed, slowedWorld;
+        /** The run moved the player's own character (check 18 hero): where it stood, to be put back there. */
+        Vector3d home;
 
         Run(int n, World world, PlayerRef player) {
             this.n = n;
@@ -211,6 +215,18 @@ final class Checks {
         r.spawned.clear();
         if (r.hud != null) r.hud.remove(store);
         if (r.eye != null) new BattleCamera(r.player).reset();
+        if (r.slowed) {
+            r.slowed = false;
+            if (r.slowedWorld) Tempo.world(store, 1f);
+            Tempo.client(r.player, 1f);
+        }
+        if (r.home != null) {
+            Vector3d home = r.home;
+            r.home = null;
+            Ref<EntityStore> me = r.player.getReference();
+            TransformComponent tc = me != null && me.isValid() ? store.getComponent(me, TransformComponent.getComponentType()) : null;
+            if (tc != null && tc.getPosition().distanceSquared(home) > 1e-4) move(store, me, home);
+        }
         if (r.lit) {
             r.lit = false;
             try {
@@ -218,6 +234,14 @@ final class Checks {
             } catch (RuntimeException e) {
                 Quiet.once("giving the light back", e);
             }
+        }
+    }
+
+    /** The server is stopping: every check ends and gives back what it took (a world left slow would stay slow). */
+    static void stopAll() {
+        for (UUID id : new ArrayList<>(RUNNING.keySet())) {
+            Run r = RUNNING.remove(id);
+            if (r != null && r.world.isAlive()) r.world.execute(() -> clear(r));
         }
     }
 
@@ -864,8 +888,8 @@ final class Checks {
     // ---- 18. how a hit feels: the flash, the four weights, and a shake on a glide (P3.3)
 
     /**
-     * /rpg check 18 [flash | weights | glide] [slash | bite | ice] [a creature]. One creature under a battle camera,
-     * what is tried named over it.
+     * /rpg check 18 [flash | weights | glide | stop | hero] [slash | bite | ice] [a creature]. One creature under a
+     * battle camera, what is tried named over it. stop and hero are trials of their own: {@link #stops}, {@link #hero}.
      *
      * <p>The flash, six ways, twice over. Until 0.1.21 a hit laid one flat colour over the whole model for 0.27 s
      * (rule 2 of the P3 tab: a quarter second of flat colour hides the model). The trials of Dec 5 (0.1.21, 0.1.22)
@@ -889,6 +913,8 @@ final class Checks {
      */
     private static String eighteen(Run r, String arg, String more) {
         String words = " " + ((arg == null ? "" : arg) + " " + (more == null ? "" : more)).toLowerCase(java.util.Locale.ROOT) + " ";
+        if (words.contains(" stop ")) return stops(r, words);
+        if (words.contains(" hero ")) return hero(r, words);
         boolean glide = words.contains(" glide ");
         boolean flashes = !glide && !words.contains(" weights "), weights = !glide && !words.contains(" flash ");
         boolean bite = words.contains(" bite "), ice = !bite && words.contains(" ice ");
@@ -988,32 +1014,20 @@ final class Checks {
         if (weights) {
             dev.fragment.rpg.stage.Actions.Weight[] ws = {actions.light, actions.heavy, actions.crit, actions.kill};
             String[] names = {"a light hit", "a heavy hit", "a critical", "a kill"};
-            String base = look.landSound(own.id()) != null ? look.landSound(own.id()) : look.sound("hit", element);
+            Hit18 hit = new Hit18(look, actions, kind, target, own, element, flash, null);
             Look.Clip hurt = target.clips().get("hurt"), down = target.clips().get("down");
             String hurtVoice = target.sounds().get("hurt"), downVoice = target.sounds().get("down");
             for (int round = 0; round < 2; round++) {
                 for (int i = 0; i < ws.length; i++) {
                     dev.fragment.rpg.stage.Actions.Weight w = ws[i];
                     String label = names[i];
-                    boolean crit = w == actions.crit, kill = w == actions.kill, light = w == actions.light;
+                    boolean kill = w == actions.kill;
                     int answer = actions.answer(100, w, Integer.MAX_VALUE);
                     r.after(t, () -> {
-                        long now = System.currentTimeMillis();
                         label(r, unit, label);
-                        Prop.Standing p = Prop.stand(r.store(), copy, fit.floor(), fit.yaw(), fit.scale(), true, now);
-                        if (p != null) {
-                            r.spawned.add(p.ref);
-                            standing.add(p);
-                        }
-                        boolean ok = TintCue.effect(r.store(), unit, flash, flashS);
-                        if (!look.bare(element)) TintCue.tint(r.store(), unit, element, tintS);
-                        cam.shake(w.jolt(), scale, BattleCamera.beats(w.shake()));
-                        if (base != null) SoundCue.sound(r.player, base, look.volume("hit"), 1f);
-                        if (!light) layer(r, look, "hit-heavy");
-                        if (crit) layer(r, look, "hit-crit");
-                        if (kill) layer(r, look, "hit-kill");
-                        log(18, "%s: the camera thrown %.1f for %d ms, the answer %d ms after the hit, a shove of %.2f blocks; flash %s, picture %s",
-                                label, w.jolt(), w.shake(), answer, look.num("knockback", 0.55) * w.shove(), ok ? "added" : "NOT added", p != null ? copy.id() : "NOT stood");
+                        boolean ok = strike(r, hit, unit, copy, fit, cam, w, standing);
+                        log(18, "%s: the camera thrown %.1f for %d ms, the answer %d ms after the hit, a shove of %.2f blocks; the flash and the picture %s %s",
+                                label, w.jolt(), w.shake(), answer, look.num("knockback", 0.55) * w.shove(), copy.id(), ok ? "added" : "NOT both added");
                     });
                     r.after(t + answer, () -> {
                         Look.Clip clip = kill && down != null ? down : hurt;
@@ -1033,6 +1047,321 @@ final class Checks {
                 + (weights ? "Then a whole hit in four weights, twice over (light, heavy, critical, a kill): can you tell them apart with your eyes, and with your ears?" : ""));
         r.until = t + 800;
         return null;
+    }
+
+    /** What a trial of check 18 hits and with what, read from the check's words. why: the reason it cannot, or null. */
+    private record Hit18(Look look, dev.fragment.rpg.stage.Actions actions, String kind, Look.UnitLook target, Prop.Def own, String element, String flash, String why) {
+        static Hit18 of(String words) {
+            Look look = RpgPlugin.get().look();
+            boolean bite = words.contains(" bite "), ice = !bite && words.contains(" ice ");
+            String kind = "Wolf";
+            for (String name : look.unitNames()) {
+                String last = name.substring(name.lastIndexOf(' ') + 1).toLowerCase(java.util.Locale.ROOT);
+                if (words.contains(" " + last + " ")) kind = name;
+            }
+            Look.UnitLook target = look.unit(kind);
+            String why = target == null || target.role() == null ? "clips.json has no creature for " + kind + "." : null;
+            String flash = look.flash();
+            if (why == null && flash == null) why = "look.json names no flash.";
+            Prop.Def own = Prop.def(bite ? "Rpg_Prop_Bite" : ice ? "Rpg_Prop_Ice_Impact" : "Rpg_Prop_Claw_Swipe");
+            if (why == null && own == null) why = "props.json has no such prop.";
+            return new Hit18(look, dev.fragment.rpg.stage.Actions.defaults(), kind, target, own, ice ? "ice" : "plain", flash, why);
+        }
+    }
+
+    /**
+     * A whole hit as a fight plays it, short of the unit's answer: its picture, the flash and the element's colour,
+     * the camera's throw (cam null: the picture holds still), the hit's sound and the weight's layers under it.
+     * False if the picture or the flash could not be added.
+     */
+    private static boolean strike(Run r, Hit18 h, Ref<EntityStore> unit, Prop.Def copy, Prop.Placed fit, BattleCamera cam,
+                                  dev.fragment.rpg.stage.Actions.Weight w, List<Prop.Standing> standing) {
+        long now = System.currentTimeMillis();
+        Look look = h.look();
+        Prop.Standing p = Prop.stand(r.store(), copy, fit.floor(), fit.yaw(), fit.scale(), true, now);
+        if (p != null) {
+            r.spawned.add(p.ref);
+            standing.add(p);
+        }
+        boolean ok = TintCue.effect(r.store(), unit, h.flash(), h.actions().flash / 1000f);
+        if (!look.bare(h.element())) TintCue.tint(r.store(), unit, h.element(), h.actions().tint / 1000f);
+        if (cam != null) cam.shake(w.jolt(), look.camera().get("jolt").getAsDouble() * look.angleScale(), BattleCamera.beats(w.shake()));
+        String base = look.landSound(h.own().id()) != null ? look.landSound(h.own().id()) : look.sound("hit", h.element());
+        if (base != null) SoundCue.sound(r.player, base, look.volume("hit"), 1f);
+        if (w != h.actions().light) layer(r, look, "hit-heavy");
+        if (w == h.actions().crit) layer(r, look, "hit-crit");
+        if (w == h.actions().kill) layer(r, look, "hit-kill");
+        return ok && p != null;
+    }
+
+    /** How long after an attack clip starts its hit lands in these trials: an enemy's run to its target in a fight. */
+    private static final int STRIKE_LEAD = 500;
+
+    /** One way of stopping time on a hit: so long after it, at this speed for so long, then at another for so long. */
+    private record Stop(String label, boolean kill, int after, float speed, int hold, float then, int thenMs) { }
+
+    /**
+     * /rpg check 18 stop [world] [still] [slash | bite | ice] [a creature]: a hit stop, tried (P3.3, step 1's tail).
+     * Two of the creature stand nose to nose. One strikes, and half a second into its clip the hit lands on the other
+     * as a fight plays a heavy hit; then time is slowed for the player, seven ways, twice over: not at all; stopped
+     * for 66 ms, for 133 ms and for 200 ms a tick after the hit; stopped for 133 ms a tenth of a second after it (as
+     * the flash ends); a quarter speed for 400 ms; and a kill stopped for 133 ms that then runs at a quarter speed for
+     * 266 ms.
+     *
+     * <p>Time is slowed for the one player (Tempo.client: the packet alone, the server's world runs on); with the
+     * word world it is the game's own way, server and all (Tempo.world). still: no camera throw, so that a recording
+     * shows nothing moving but the units, and a stop can be measured frame by frame.
+     *
+     * <p>What to look at: do both creatures hold still for the stop, and the hit's picture with them; does the camera
+     * still throw; does the creature answer (its hurt clip, its shove) when time runs again, or was that lost; and is
+     * anything left wrong after it (a clip out of step, a picture that hangs).
+     */
+    private static String stops(Run r, String words) {
+        boolean world = words.contains(" world "), still = words.contains(" still ");
+        Hit18 h = Hit18.of(words);
+        if (h.why() != null) return h.why();
+        Arena a = r.arena;
+        Look look = h.look();
+        dev.fragment.rpg.stage.Actions actions = h.actions();
+        Look.UnitLook target = h.target();
+        Vector3d feet = front(r, 7, 0);
+        Ref<EntityStore> unit = spawn(r, target.role(), feet, a.enemyYaw, "check 18");
+        if (unit == null) return "Could not bring in a " + target.role() + ".";
+        Stage.Size box = target.box().scaled(Lineup.scale(r.store(), unit));
+        double gap = Math.min(4.5, 2 * box.nose() + 0.35);
+        Vector3d from = front(r, 7 - gap, 0);
+        Ref<EntityStore> striker = spawn(r, target.role(), from, a.partyYaw, null);
+        if (striker == null) return "Could not bring in a second " + target.role() + ".";
+        Vector3d mid = new Vector3d(feet).add(from).mul(0.5).add(0, Math.min(1.2, box.tall() * 0.55), 0);
+        double away = 7.5 + gap * 0.6;
+        Vector3d eye = new Vector3d(mid).add(a.rx * away, 1.2, a.rz * away);
+        BattleCamera cam = new BattleCamera(r.player);
+        cam.lens((float) look.fov());
+        cam.shot(eye, mid, 1f);
+        r.eye = eye;
+        Prop.Def copy = Prop.level(h.own(), box, false, look.hit()).withLamp(List.of());
+        Prop.Placed fit = Prop.place(copy, a, feet, box, true, false, eye, look.hit());
+        List<Prop.Standing> standing = new ArrayList<>();
+        long[] shoveAt = {-1};
+        double[] shove = {0};
+        int shoveMs = Math.max(actions.knockback, 300);
+        r.everyTick = () -> {
+            long now = System.currentTimeMillis();
+            cam.tick(now);
+            standing.removeIf(p -> !p.run(now));
+            if (shoveAt[0] >= 0 && unit.isValid()) {
+                double p = Math.max(0, Math.min(1, (now - shoveAt[0]) / (double) shoveMs));
+                double w = p >= 1 ? 0 : Math.sin(Math.PI * p) * shove[0];
+                TransformComponent tc = r.store().getComponent(unit, TransformComponent.getComponentType());
+                if (tc != null) tc.setPosition(new Vector3d(feet).add(a.fx * w, 0, a.fz * w));
+                if (p >= 1) shoveAt[0] = -1;
+            }
+        };
+        float stopped = Tempo.STOPPED;
+        Stop[] ways = {
+                new Stop("no stop: a heavy hit as a fight plays it today", false, 0, 1f, 0, 1f, 0),
+                new Stop("stopped for 66 ms, a tick after the hit", false, 33, stopped, 66, 1f, 0),
+                new Stop("stopped for 133 ms, a tick after the hit", false, 33, stopped, 133, 1f, 0),
+                new Stop("stopped for 133 ms, a tenth of a second after the hit", false, 100, stopped, 133, 1f, 0),
+                new Stop("stopped for 200 ms, a tick after the hit", false, 33, stopped, 200, 1f, 0),
+                new Stop("a quarter speed for 400 ms", false, 33, 0.25f, 400, 1f, 0),
+                new Stop("a kill: stopped for 133 ms, then a quarter speed for 266 ms", true, 33, stopped, 133, 0.25f, 266),
+        };
+        Look.Clip attack = target.clips().get("attack"), hurt = target.clips().get("hurt"), down = target.clips().get("down");
+        String hurtVoice = target.sounds().get("hurt"), downVoice = target.sounds().get("down");
+        long[] hitAt = {0};
+        long t = 1500;
+        for (int round = 0; round < 2; round++) {
+            for (Stop way : ways) {
+                dev.fragment.rpg.stage.Actions.Weight w = way.kill() ? actions.kill : actions.heavy;
+                int answer = actions.answer(100, w, Integer.MAX_VALUE);
+                long hit = t + STRIKE_LEAD;
+                r.after(t, () -> {
+                    label(r, unit, way.label());
+                    if (attack != null) ClipCue.play(r.store(), striker, attack);
+                });
+                r.after(hit, () -> {
+                    hitAt[0] = System.currentTimeMillis();
+                    boolean ok = strike(r, h, unit, copy, fit, still ? null : cam, w, standing);
+                    log(18, "stop, %s: the hit%s", way.label(), ok ? "" : " (its flash or its picture NOT added)");
+                });
+                if (way.hold() > 0) {
+                    r.after(hit + way.after(), () -> tempo(r, way.speed(), world, hitAt[0]));
+                    r.after(hit + way.after() + way.hold(), () -> tempo(r, way.thenMs() > 0 ? way.then() : 1f, world, hitAt[0]));
+                    if (way.thenMs() > 0) r.after(hit + way.after() + way.hold() + way.thenMs(), () -> tempo(r, 1f, world, hitAt[0]));
+                }
+                r.after(hit + answer, () -> {
+                    Look.Clip clip = way.kill() && down != null ? down : hurt;
+                    if (clip != null) ClipCue.play(r.store(), unit, clip);
+                    String voice = way.kill() && downVoice != null ? downVoice : hurtVoice;
+                    if (voice != null) SoundCue.sound(r.player, voice, 1f, 1f);
+                    if (!way.kill()) {
+                        shove[0] = look.num("knockback", 0.55) * w.shove();
+                        shoveAt[0] = System.currentTimeMillis();
+                    }
+                });
+                t += 3200;
+            }
+        }
+        ask(r, "two of the " + h.kind() + ", one strikes the other, and time is slowed on the hit " + (world ? "for the whole world" : "for you alone")
+                + ", seven ways, twice over; what is tried is named over the one that is hit" + (still ? " (the camera holds still)" : "")
+                + ". Do both hold still for the stop, and the hit's picture with them? Does the struck one still answer when time runs again?");
+        r.until = t + 800;
+        return null;
+    }
+
+    /** Sets how fast time runs for this run's player (or the world), and says in the log when, counted from the hit. */
+    private static void tempo(Run r, float speed, boolean world, long hitAt) {
+        r.slowed = true;
+        r.slowedWorld |= world;
+        boolean ok = world ? Tempo.world(r.store(), speed) : Tempo.client(r.player, speed);
+        log(18, "time at %.2f %s, %d ms after the hit%s", Tempo.clamp(speed), world ? "for the world" : "for the player", System.currentTimeMillis() - hitAt, ok ? "" : " (NOT set)");
+    }
+
+    /** One way the hero's body answers a hit: 0 the clip alone, 1 moved a step a tick, 2 pushed (a velocity) out and home. */
+    private record Shove(String label, int way, double far, double speed, double hop) { }
+
+    /**
+     * /rpg check 18 hero [slash | bite | ice] [a creature]: the hero's body answering a hit (P3.3, step 1's tail). In a
+     * fight an NPC that is hit is shoved along the lane and comes back (MoveCue), and the hero, the player's own
+     * character, is not: the server does not move a player as it moves an NPC. A creature stands before you and
+     * strikes; its hit lands on you as a fight plays a heavy hit, and your character answers six ways, twice over:
+     * its hurt clip alone (today); moved out and back a step a tick, a light hit's distance and a critical's (a
+     * Teleport every tick, 0.7.7: the client takes each at once); and pushed back and home again by a velocity, at 3
+     * and at 6 blocks a second and at 4 with a hop (a KnockbackComponent, as the game shoves a player: the client's own
+     * physics moves the body, and the log says how far the server then saw it go).
+     *
+     * <p>The run puts you back where you stood when it ends, however it ends.
+     */
+    private static String hero(Run r, String words) {
+        Hit18 h = Hit18.of(words);
+        if (h.why() != null) return h.why();
+        Arena a = r.arena;
+        Look look = h.look();
+        dev.fragment.rpg.stage.Actions actions = h.actions();
+        Store<EntityStore> store = r.store();
+        Ref<EntityStore> me = r.player.getReference();
+        if (me == null || !me.isValid()) return "Could not find you as a player.";
+        TransformComponent mine = store.getComponent(me, TransformComponent.getComponentType());
+        if (mine == null) return "Could not find where you stand.";
+        Vector3d home = new Vector3d(mine.getPosition());
+        Stage.Size hero = look.player.box();
+        Ref<EntityStore> striker = spawn(r, h.target().role(), front(r, 4, 0), a.enemyYaw, "check 18");
+        if (striker == null) return "Could not bring in a " + h.target().role() + ".";
+        Stage.Size box = h.target().box().scaled(Lineup.scale(store, striker));
+        double gap = Math.min(4.5, box.nose() + hero.nose() + 0.35);
+        Vector3d feet = front(r, gap, 0);
+        TransformComponent its = store.getComponent(striker, TransformComponent.getComponentType());
+        if (its != null) its.setPosition(new Vector3d(feet));
+        Vector3d mid = new Vector3d(home).add(a.fx * gap * 0.4, 1.0, a.fz * gap * 0.4);
+        double away = 7.0 + gap * 0.4;
+        Vector3d eye = new Vector3d(mid).add(a.rx * away, 1.2, a.rz * away);
+        BattleCamera cam = new BattleCamera(r.player);
+        cam.lens((float) look.fov());
+        cam.shot(eye, mid, 1f);
+        r.eye = eye;
+        r.home = home;
+        Prop.Def copy = Prop.level(h.own(), hero, false, look.hit()).withLamp(List.of());
+        Prop.Placed fit = Prop.place(copy, a, home, hero, false, false, eye, look.hit());
+        List<Prop.Standing> standing = new ArrayList<>();
+        double full = look.num("knockback", 0.55);
+        Shove[] ways = {
+                new Shove("today: the hurt clip alone, the body stays", 0, 0, 0, 0),
+                new Shove(String.format("moved %.2f blocks out and back, a step a tick (a light hit's shove)", full * actions.light.shove()), 1, full * actions.light.shove(), 0, 0),
+                new Shove(String.format("moved %.2f blocks out and back, a step a tick (a critical's shove)", full * actions.crit.shove()), 1, full * actions.crit.shove(), 0, 0),
+                new Shove("pushed back at 3 blocks a second, then pushed home", 2, 0, 3, 0),
+                new Shove("pushed back at 6 blocks a second, then pushed home", 2, 0, 6, 0),
+                new Shove("pushed back at 4 blocks a second with a hop of 3, then pushed home", 2, 0, 4, 3),
+        };
+        int shoveMs = Math.max(actions.knockback, 300);
+        long[] shoveAt = {-1};
+        Shove[] now1 = {null};
+        boolean[] back = {false};
+        double[] far = {0};
+        r.everyTick = () -> {
+            long now = System.currentTimeMillis();
+            cam.tick(now);
+            standing.removeIf(p -> !p.run(now));
+            if (!me.isValid()) return;
+            TransformComponent tc = store.getComponent(me, TransformComponent.getComponentType());
+            if (tc == null) return;
+            // how far behind its place the server has the body: the party is shoved against the lane's way
+            double off = -((tc.getPosition().x - home.x) * a.fx + (tc.getPosition().z - home.z) * a.fz);
+            far[0] = Math.max(far[0], Math.abs(off));
+            Shove s = now1[0];
+            if (shoveAt[0] < 0 || s == null) return;
+            long gone = now - shoveAt[0];
+            if (s.way() == 1) {
+                double p = Math.max(0, Math.min(1, gone / (double) shoveMs));
+                double w = p >= 1 ? 0 : Math.sin(Math.PI * p) * s.far();
+                move(store, me, new Vector3d(home).sub(a.fx * w, 0, a.fz * w));
+                if (p >= 1) {
+                    shoveAt[0] = -1;
+                    log(18, "hero, %s: the server set it %.2f blocks out at the furthest, %d teleports' worth over %d ms", s.label(), far[0], Math.max(1, shoveMs / (int) RpgPlugin.TICK_MS), shoveMs);
+                }
+            } else if (s.way() == 2) {
+                if (!back[0] && gone >= shoveMs / 2) {
+                    back[0] = true;
+                    push(store, me, a.fx * s.speed(), 0, a.fz * s.speed());
+                }
+                if (gone >= shoveMs + 400) {
+                    shoveAt[0] = -1;
+                    log(18, "hero, %s: the server saw it %.2f blocks from its place at the furthest, and %.2f from it at the end%s", s.label(), far[0], Math.abs(off),
+                            Math.abs(off) > 0.03 ? " (put back by a teleport)" : "");
+                    if (Math.abs(off) > 0.03) move(store, me, home);
+                }
+            } else {
+                shoveAt[0] = -1;
+            }
+        };
+        Look.Clip attack = h.target().clips().get("attack"), hurt = look.player.clips().get("hurt");
+        int answer = actions.answer(100, actions.heavy, Integer.MAX_VALUE);
+        long t = 1500;
+        for (int round = 0; round < 2; round++) {
+            for (Shove way : ways) {
+                long hit = t + STRIKE_LEAD;
+                r.after(t, () -> {
+                    label(r, striker, way.label());
+                    if (attack != null) ClipCue.play(store, striker, attack);
+                });
+                r.after(hit, () -> {
+                    boolean ok = strike(r, h, me, copy, fit, cam, actions.heavy, standing);
+                    log(18, "hero, %s: the hit%s", way.label(), ok ? "" : " (its flash or its picture NOT added)");
+                });
+                r.after(hit + answer, () -> {
+                    if (hurt != null) ClipCue.play(store, me, hurt);
+                    far[0] = 0;
+                    back[0] = false;
+                    now1[0] = way;
+                    shoveAt[0] = System.currentTimeMillis();
+                    if (way.way() == 2) push(store, me, -a.fx * way.speed(), way.hop(), -a.fz * way.speed());
+                });
+                t += 3000;
+            }
+        }
+        ask(r, "a " + h.kind() + " strikes you, and your character answers six ways, twice over; what is tried is named over the " + h.kind()
+                + ". Which of them reads as a body that was hit: does a step a tick glide or stutter, and does a push carry you too far or not at all?");
+        r.until = t + 800;
+        return null;
+    }
+
+    /** Puts a player's own character at a point, turned as it is (Battle.place: a Teleport). */
+    private static void move(Store<EntityStore> store, Ref<EntityStore> me, Vector3d to) {
+        Battle.place(store, me, to);
+    }
+
+    /** A velocity on a player's own character, as the game shoves one: a KnockbackComponent that sets it once (0.7.7, the server's /knockback apply). */
+    private static void push(Store<EntityStore> store, Ref<EntityStore> me, double vx, double vy, double vz) {
+        try {
+            com.hypixel.hytale.server.core.entity.knockback.KnockbackComponent k = store.ensureAndGetComponent(me, com.hypixel.hytale.server.core.entity.knockback.KnockbackComponent.getComponentType());
+            k.setVelocity(new Vector3d(vx, vy, vz));
+            k.setVelocityType(com.hypixel.hytale.protocol.ChangeVelocityType.Set);
+            k.setVelocityConfig(null);
+            k.setDuration(0);
+            k.setTimer(0);
+        } catch (RuntimeException e) {
+            Quiet.once("pushing the player's character", e);
+        }
     }
 
     /** One of the layers under a hit's sound, at its own volume. */
@@ -1474,9 +1803,10 @@ final class Checks {
                 + "is sent after it, not put on it); 17 [slash] [a creature] [dark | a lamp]: a hit as a model of ours (it glows, has a lamp "
                 + "that flares and dies, a flash behind the wolf and blocks that fly) beside the same drawings as particles: the ice impact, "
                 + "or the claw swipe; a creature's name (bear, archer, warrior, zombie ...) fits it to that kind as a fight does; dark: no "
-                + "lamp; a lamp to try is one word, as 0.39f.3_83.28c.3_417.off (ms.rgb.radius, joined by _); 18 [flash | weights | glide] [slash | bite | ice] [a "
+                + "lamp; a lamp to try is one word, as 0.39f.3_83.28c.3_417.off (ms.rgb.radius, joined by _); 18 [flash | weights | glide | stop | hero] [slash | bite | ice] [a "
                 + "creature]: how a hit feels: its flash six ways, then a whole hit in four weights (light, heavy, critical, a kill); glide: a shake "
-                + "that comes while the camera is on a glide";
+                + "that comes while the camera is on a glide; stop [world] [still]: time stopped or slowed on a hit, seven ways (world: for the whole "
+                + "world, not you alone; still: no camera throw); hero: your own character's body answering a hit, six ways";
     }
 
     static void tell(PlayerRef p, String s) {

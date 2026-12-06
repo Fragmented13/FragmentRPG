@@ -18,7 +18,8 @@ import dev.fragment.rpg.rules.Unit;
  * SOUND: the beat it belongs to (pitch step in {@link #to}; the action's element, or the keyword for a keyword's
  * sound, in {@link #text}); under a hit's own sound lie hit-heavy, hit-crit and hit-kill, by its weight.
  * <li>NUMBER: damage, crit, burn, heal, miss, steady (the amount in {@link #to}).
- * <li>HOLD: hit. Everyone involved freezes for {@link #lasts}; the clips have the same hold drawn in.
+ * <li>HOLD: hit. The fight waits {@link #lasts} on the hit before the unit answers; for the ms in {@link #to} of that
+ * wait, a tick after the hit, time stops for the player (the hit's weight: none on a light hit).
  * <li>MARK: ring (under the unit whose turn it is), target, clear.
  * <li>PLATE: show, hide, hp (from, to), drain, shield, intent-fire, intent, keyword-on, keyword-again, keyword-off.
  * <li>PANEL: skillbar-up, skillbar-away, skill-name, title, strip, corner, mana, signature, potions, result.

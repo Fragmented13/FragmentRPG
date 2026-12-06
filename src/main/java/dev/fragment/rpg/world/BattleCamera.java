@@ -29,6 +29,11 @@ import org.joml.Vector3d;
  * shake's own speed, and so snapped the rest of the glide in one frame (65 px of 2480 at a Frost Bolt) and lost most
  * of its dip in it. Now a shake rides on the glide: every tick it sends where the glide has got to, thrown by the
  * beat's dip and roll, and when it is over the glide goes on from there.
+ *
+ * <p>The glide stops when time stops for the player (a hit's stop: measured Dec 5, check 18 stop: a camera thrown a
+ * tick before a stop stayed where it was until time ran again, and the throws sent meanwhile were lost). So the
+ * camera keeps a clock of its own that stands still through a stop ({@link #pause}, {@link #resume}): where the
+ * picture is, and which beat a shake is on, are counted on it. A shake's swings then come after the stop, not in it.
  */
 final class BattleCamera {
     private final PlayerRef player;
@@ -39,6 +44,8 @@ final class BattleCamera {
     /** Where the shot's glide ends, and where the client's picture is by now: x, y, z, yaw, pitch. */
     private final double[] goal = new double[5], shown = new double[5];
     private long shownAt = -1;
+    /** When the stop in progress began (-1: time runs), and how long the stops that are over lasted, ms. */
+    private long pausedAt = -1, paused;
 
     BattleCamera(PlayerRef player) {
         this.player = player;
@@ -53,9 +60,26 @@ final class BattleCamera {
         return fov;
     }
 
+    /** Time stops for the player: the client's glide stands still, and so does this camera's clock. */
+    void pause(long now) {
+        if (pausedAt < 0) pausedAt = now;
+    }
+
+    /** Time runs again. */
+    void resume(long now) {
+        if (pausedAt < 0) return;
+        paused += Math.max(0, now - pausedAt);
+        pausedAt = -1;
+    }
+
+    /** The camera's own time: the world's, less the stops. */
+    long clock(long now) {
+        return (pausedAt >= 0 ? Math.min(now, pausedAt) : now) - paused;
+    }
+
     /** Glide to a shot: sit at eye, look at at. */
     void shot(Vector3d eye, Vector3d at, float lerp) {
-        long now = System.currentTimeMillis();
+        long now = clock(System.currentTimeMillis());
         advance(now);
         this.eye = new Vector3d(eye);
         this.at = new Vector3d(at);
@@ -128,8 +152,9 @@ final class BattleCamera {
         shakeK = Math.max(0, Math.min(3, strength)) * scale;
         shakeRoll = (Math.random() < 0.5 ? -1 : 1) * (0.35 + 0.35 * shakeK);
         shakeBeats = Math.max(1, Math.min(BEATS.length, beats));
-        shakeStart = System.currentTimeMillis();
-        tick(shakeStart);
+        long now = System.currentTimeMillis();
+        shakeStart = clock(now);
+        tick(now);
     }
 
     /** How many beats a shake of this length has. */
@@ -137,8 +162,9 @@ final class BattleCamera {
         return Math.max(1, Math.round(ms / (float) BEAT_MS));
     }
 
-    void tick(long now) {
+    void tick(long world) {
         if (shakeStart < 0 || eye == null) return;
+        long now = clock(world);
         advance(now);
         long gone = now - shakeStart;
         int beat = (int) (gone / BEAT_MS);
@@ -161,7 +187,7 @@ final class BattleCamera {
         Vector3d from = new Vector3d(eyes.x + fx * 0.7, eyes.y, eyes.z + fz * 0.7);
         pose(from, new Vector3d(from.x + fx, from.y, from.z + fz), goal);
         System.arraycopy(goal, 0, shown, 0, 5);
-        shownAt = System.currentTimeMillis();
+        shownAt = clock(System.currentTimeMillis());
         lerp = 1f;
         send(goal, 1f, 0, 0);
     }
@@ -172,6 +198,7 @@ final class BattleCamera {
         eye = null;
         shownAt = -1;
         shakeStart = -1;
+        pausedAt = -1;
     }
 
     /** A pose (x, y, z, yaw, pitch), with the view dipped and rolled by so many degrees, taken by the client at this lerp speed. */

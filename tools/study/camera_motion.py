@@ -16,7 +16,8 @@ and go; a lawn of tiles repeats, so the peak jumps by a tile. The default is the
 picture (as shares of the picture: x 0 to 0.34, y 0.07 to 0.31), which also suits check 18's. Give another as
 x0,y0,x1,y1 in shares of the picture. Far things show a camera's turning and almost nothing of its travel.
 
-Times are the frames' own (ffprobe's pts), and so are ffmpeg's when a cut is made by frame number
+Times are the frames' own (ffprobe's best_effort_timestamp_time: with the clips of Dec 5 late, asking for pts_time
+alone printed nothing), and so are ffmpeg's when a cut is made by frame number
 (select='between(n,a,b)'); a cut with -ss before -i is up to a second off, so the frame numbers are printed too.
 """
 import subprocess
@@ -31,7 +32,7 @@ BAND = (0.0, 0.07, 0.34, 0.31)
 def shifts(video, band):
     x0, y0, x1, y1 = band
     rows, cols = slice(int(y0 * H), int(y1 * H)), slice(int(x0 * W), int(x1 * W))
-    ts = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "frame=pts_time", "-of",
+    ts = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "frame=best_effort_timestamp_time", "-of",
                          "csv=p=0", video], capture_output=True, text=True).stdout.split()
     ts = [float(t) for t in ts if t.strip()]
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-i", video, "-vf", "scale=%d:%d,format=gray" % (W, H), "-f",

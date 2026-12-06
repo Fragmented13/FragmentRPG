@@ -100,9 +100,10 @@ public final class Actions {
 
     /**
      * How one weight of hit feels: how hard the camera is thrown and for how long it swings (ms), the knock-back's
-     * share of the full shove, and how much longer than the hold the unit takes to answer (ms).
+     * share of the full shove, how much longer than the hold the unit takes to answer (ms), and for how long time
+     * stops on it for the player (ms; 0: not at all).
      */
-    public record Weight(String name, double jolt, int shake, double shove, int late) { }
+    public record Weight(String name, double jolt, int shake, double shove, int late, int stop) { }
 
     /** The four weights of a hit (the Motion tab, A hit by weight). */
     public final Weight light, heavy, crit, kill;
@@ -110,6 +111,10 @@ public final class Actions {
     public final double heavyFrom;
     /** A unit answers a hit (its hurt clip and shove, or its fall) no later than this after it, ms: the bar's one instant. */
     public static final int ANSWER_BY = 200;
+    /** How long after a hit its stop begins, ms: a tick, so that the hit's picture, its flash and the camera's throw have begun. */
+    public final int stopAfter;
+    /** The server's tick, ms: a stop is whole ticks, and one shorter than two is not worth making. */
+    public static final int TICK = 33;
     private final JsonObject small, templates, shapes, skills;
 
     private Actions(JsonObject o) {
@@ -125,6 +130,7 @@ public final class Actions {
         flash = Json.whole(o, "flash", 0);
         JsonObject w = need(o, "weights");
         heavyFrom = Json.num(w, "heavyFrom", 1.3);
+        stopAfter = Json.whole(w, "stopAfter", TICK);
         light = weight(w, "light");
         heavy = weight(w, "heavy");
         crit = weight(w, "crit");
@@ -142,7 +148,7 @@ public final class Actions {
 
     private static Weight weight(JsonObject weights, String name) {
         JsonObject o = need(weights, name);
-        return new Weight(name, Json.num(o, "jolt", 1.0), Json.whole(o, "shake", 66), Json.num(o, "shove", 1.0), Json.whole(o, "late", 0));
+        return new Weight(name, Json.num(o, "jolt", 1.0), Json.whole(o, "shake", 66), Json.num(o, "shove", 1.0), Json.whole(o, "late", 0), Json.whole(o, "stop", 0));
     }
 
     /**
@@ -156,6 +162,18 @@ public final class Actions {
     /** When a hit unit answers, counted from the hit: the hold and how late its weight answers, inside what is left before the next hit. */
     public int answer(int hold, Weight w, int room) {
         return Math.max(hold, Math.min(Math.min(hold + w.late(), room), ANSWER_BY));
+    }
+
+    /**
+     * How long time stops for the player on a hit of this weight, ms: the weight's stop, unless the next hit of the
+     * same move lands room ms after this one. Then it is cut to whole ticks that end a tick before that hit, and a
+     * stop of under two ticks is none.
+     */
+    public int stop(Weight w, int room) {
+        if (w.stop() <= 0) return 0;
+        if (room == Integer.MAX_VALUE || w.stop() <= room - stopAfter - TICK) return w.stop();
+        int most = (room - stopAfter - TICK) / TICK * TICK;
+        return most < 2 * TICK ? 0 : most;
     }
 
     private static JsonObject need(JsonObject o, String key) {

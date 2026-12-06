@@ -247,6 +247,39 @@ class LookTest {
      * of the way left, a share of the lerp speed goes every sixtieth of a second (at 0.12, 0.77 of it is left after
      * a thirtieth, as measured in a recording on Dec 5); a speed of 1 is there at once; the yaw goes the short way.
      */
+    /**
+     * A hit's stop stops the client's glide (check 18 stop, Dec 5), so the camera's own clock stands still through
+     * it: what it counts on that clock, where the picture is and which beat a shake is on, waits the stop out.
+     */
+    @Test
+    void theCamerasClockStandsStillThroughAStop() {
+        BattleCamera c = new BattleCamera(null);
+        assertEquals(1000, c.clock(1000), "with no stop it is the world's time");
+        c.pause(1033);
+        assertEquals(1033, c.clock(1033));
+        assertEquals(1033, c.clock(1100), "inside a stop it stands still");
+        c.pause(1080);
+        assertEquals(1033, c.clock(1120), "a stop that is on is not begun again");
+        c.resume(1133);
+        assertEquals(1100, c.clock(1200), "after it, it runs on from where it stood: 100 ms were lost");
+        c.resume(1250);
+        assertEquals(1150, c.clock(1250), "giving time back twice loses nothing more");
+        c.pause(1300);
+        c.resume(1366);
+        assertEquals(1234, c.clock(1400), "the stops add up: 100 and 66 ms");
+        // a stop is whole ticks, a beat of a shake two: a heavy hit's stop (66 ms) is one beat, a kill's (133) two
+        assertEquals(1, BattleCamera.beats(66));
+        assertEquals(2, BattleCamera.beats(133));
+    }
+
+    /** A stop's own bounds are the time lever's (TempoTest); the fight's are the stage's (BarTest). Here: what the world reads of them. */
+    @Test
+    void aStopBeginsATickAfterItsHit() {
+        dev.fragment.rpg.stage.Actions a = dev.fragment.rpg.stage.Actions.defaults();
+        assertEquals(RpgPlugin.TICK_MS, a.stopAfter, "the world's tick and the stage's are one");
+        assertEquals(RpgPlugin.TICK_MS, dev.fragment.rpg.stage.Actions.TICK);
+    }
+
     @Test
     void aGlideIsTheClientsLaw() {
         double[] shown = {0, 0, 0, 0, 0}, goal = {10, 2, -4, 0.5, -0.2};
