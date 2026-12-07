@@ -1517,7 +1517,7 @@ flipbook rendered with pixelfx; which textures a fight plays); the P3 tab (rev 5
   `effects.land.arcane`, `lands` for the Shot and the blades), each seen at both ends of a real fight; then
   P3.4, the party's moves.
 
-## 2026-12-06, 17:02 to 18:45 Central: the four hits in the fight (0.1.27), a hit over the middle of the body, installed and played
+## 2026-12-06, 17:02 to 18:30 Central: the four hits in the fight (0.1.27), a hit over the middle of the body, installed and played
 
 His word (17:02): "alright next". Read as: the four trials pass for now, move on; he was told that reading, and
 the calls made without him, before anything was built. By Fable. One approval from him in this stretch: computer
