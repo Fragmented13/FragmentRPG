@@ -78,8 +78,8 @@
   "lean": 0.02,
   "chest": 0.906
  },
- "Rpg_Trial_Fire_Burst": {
-  "what": "A trial of what fire lands as: a white point, a sun, a ball of flame that swells and hollows into a ring of flame, torn into clumps that cool to red; a warm flash behind it and seven embers that fly.",
+ "Rpg_Prop_Fire_Burst": {
+  "what": "What fire lands as: a white point, a sun, a ball of flame that swells and hollows into a ring of flame, torn into clumps that cool to red; a warm flash behind it and seven embers that fly.",
   "clip": "Play",
   "ms": 1000,
   "breakMs": 933,
@@ -92,8 +92,8 @@
   "lean": 0.0,
   "chest": 0.906
  },
- "Rpg_Trial_Blade_Slash": {
-  "what": "A trial of what a blade lands as: a pale steel crescent sweeps across the target, a glint at its tip, its arc left as dots; a pale flash behind it and five sparks.",
+ "Rpg_Prop_Blade_Slash": {
+  "what": "What a blade lands as: a pale steel crescent sweeps across the target, a glint at its tip, its arc left as dots; a pale flash behind it and five sparks.",
   "clip": "Play",
   "ms": 867,
   "breakMs": 767,
@@ -106,8 +106,8 @@
   "lean": 0.09,
   "chest": 0.906
  },
- "Rpg_Trial_Arrow_Hit": {
-  "what": "A trial of what an arrow lands as: a bold star where the point goes in, a ring that breaks, splinters and a piece of the shaft thrown off, and a small red wound left for a moment.",
+ "Rpg_Prop_Arrow_Hit": {
+  "what": "What an arrow lands as: a bold star where the point goes in, a ring that breaks, splinters and a piece of the shaft thrown off, and a small red wound left for a moment.",
   "clip": "Play",
   "ms": 1000,
   "breakMs": 933,
@@ -120,8 +120,8 @@
   "lean": -0.03,
   "chest": 0.906
  },
- "Rpg_Trial_Arcane_Hit": {
-  "what": "A trial of what an arcane blow lands as: an eight-pointed star, a circle of two rings that widens, six runes that hang on it and pop one after another; a violet flash behind it and six motes.",
+ "Rpg_Prop_Arcane_Hit": {
+  "what": "What an arcane blow lands as: an eight-pointed star, a circle of two rings that widens, six runes that hang on it and pop one after another; a violet flash behind it and six motes.",
   "clip": "Play",
   "ms": 1000,
   "breakMs": 933,
@@ -224,8 +224,8 @@
   "chest": 1.547,
   "of": "Rpg_Prop_Bite"
  },
- "Rpg_Trial_Fire_Burst_Mid": {
-  "what": "A trial of what fire lands as: a white point, a sun, a ball of flame that swells and hollows into a ring of flame, torn into clumps that cool to red; a warm flash behind it and seven embers that fly.",
+ "Rpg_Prop_Fire_Burst_Mid": {
+  "what": "What fire lands as: a white point, a sun, a ball of flame that swells and hollows into a ring of flame, torn into clumps that cool to red; a warm flash behind it and seven embers that fly.",
   "clip": "Play",
   "ms": 1000,
   "breakMs": 933,
@@ -237,10 +237,10 @@
   "front": 0.469,
   "lean": 0.0,
   "chest": 1.203,
-  "of": "Rpg_Trial_Fire_Burst"
+  "of": "Rpg_Prop_Fire_Burst"
  },
- "Rpg_Trial_Fire_Burst_High": {
-  "what": "A trial of what fire lands as: a white point, a sun, a ball of flame that swells and hollows into a ring of flame, torn into clumps that cool to red; a warm flash behind it and seven embers that fly.",
+ "Rpg_Prop_Fire_Burst_High": {
+  "what": "What fire lands as: a white point, a sun, a ball of flame that swells and hollows into a ring of flame, torn into clumps that cool to red; a warm flash behind it and seven embers that fly.",
   "clip": "Play",
   "ms": 1000,
   "breakMs": 933,
@@ -252,10 +252,10 @@
   "front": 0.469,
   "lean": 0.0,
   "chest": 1.547,
-  "of": "Rpg_Trial_Fire_Burst"
+  "of": "Rpg_Prop_Fire_Burst"
  },
- "Rpg_Trial_Blade_Slash_Mid": {
-  "what": "A trial of what a blade lands as: a pale steel crescent sweeps across the target, a glint at its tip, its arc left as dots; a pale flash behind it and five sparks.",
+ "Rpg_Prop_Blade_Slash_Mid": {
+  "what": "What a blade lands as: a pale steel crescent sweeps across the target, a glint at its tip, its arc left as dots; a pale flash behind it and five sparks.",
   "clip": "Play",
   "ms": 867,
   "breakMs": 767,
@@ -267,10 +267,10 @@
   "front": 0.469,
   "lean": 0.09,
   "chest": 1.203,
-  "of": "Rpg_Trial_Blade_Slash"
+  "of": "Rpg_Prop_Blade_Slash"
  },
- "Rpg_Trial_Blade_Slash_High": {
-  "what": "A trial of what a blade lands as: a pale steel crescent sweeps across the target, a glint at its tip, its arc left as dots; a pale flash behind it and five sparks.",
+ "Rpg_Prop_Blade_Slash_High": {
+  "what": "What a blade lands as: a pale steel crescent sweeps across the target, a glint at its tip, its arc left as dots; a pale flash behind it and five sparks.",
   "clip": "Play",
   "ms": 867,
   "breakMs": 767,
@@ -282,10 +282,10 @@
   "front": 0.469,
   "lean": 0.09,
   "chest": 1.547,
-  "of": "Rpg_Trial_Blade_Slash"
+  "of": "Rpg_Prop_Blade_Slash"
  },
- "Rpg_Trial_Arrow_Hit_Mid": {
-  "what": "A trial of what an arrow lands as: a bold star where the point goes in, a ring that breaks, splinters and a piece of the shaft thrown off, and a small red wound left for a moment.",
+ "Rpg_Prop_Arrow_Hit_Mid": {
+  "what": "What an arrow lands as: a bold star where the point goes in, a ring that breaks, splinters and a piece of the shaft thrown off, and a small red wound left for a moment.",
   "clip": "Play",
   "ms": 1000,
   "breakMs": 933,
@@ -297,10 +297,10 @@
   "front": 0.469,
   "lean": -0.03,
   "chest": 1.203,
-  "of": "Rpg_Trial_Arrow_Hit"
+  "of": "Rpg_Prop_Arrow_Hit"
  },
- "Rpg_Trial_Arrow_Hit_High": {
-  "what": "A trial of what an arrow lands as: a bold star where the point goes in, a ring that breaks, splinters and a piece of the shaft thrown off, and a small red wound left for a moment.",
+ "Rpg_Prop_Arrow_Hit_High": {
+  "what": "What an arrow lands as: a bold star where the point goes in, a ring that breaks, splinters and a piece of the shaft thrown off, and a small red wound left for a moment.",
   "clip": "Play",
   "ms": 1000,
   "breakMs": 933,
@@ -312,10 +312,10 @@
   "front": 0.469,
   "lean": -0.03,
   "chest": 1.547,
-  "of": "Rpg_Trial_Arrow_Hit"
+  "of": "Rpg_Prop_Arrow_Hit"
  },
- "Rpg_Trial_Arcane_Hit_Mid": {
-  "what": "A trial of what an arcane blow lands as: an eight-pointed star, a circle of two rings that widens, six runes that hang on it and pop one after another; a violet flash behind it and six motes.",
+ "Rpg_Prop_Arcane_Hit_Mid": {
+  "what": "What an arcane blow lands as: an eight-pointed star, a circle of two rings that widens, six runes that hang on it and pop one after another; a violet flash behind it and six motes.",
   "clip": "Play",
   "ms": 1000,
   "breakMs": 933,
@@ -327,10 +327,10 @@
   "front": 0.469,
   "lean": -0.06,
   "chest": 1.203,
-  "of": "Rpg_Trial_Arcane_Hit"
+  "of": "Rpg_Prop_Arcane_Hit"
  },
- "Rpg_Trial_Arcane_Hit_High": {
-  "what": "A trial of what an arcane blow lands as: an eight-pointed star, a circle of two rings that widens, six runes that hang on it and pop one after another; a violet flash behind it and six motes.",
+ "Rpg_Prop_Arcane_Hit_High": {
+  "what": "What an arcane blow lands as: an eight-pointed star, a circle of two rings that widens, six runes that hang on it and pop one after another; a violet flash behind it and six motes.",
   "clip": "Play",
   "ms": 1000,
   "breakMs": 933,
@@ -342,6 +342,6 @@
   "front": 0.469,
   "lean": -0.06,
   "chest": 1.547,
-  "of": "Rpg_Trial_Arcane_Hit"
+  "of": "Rpg_Prop_Arcane_Hit"
  }
 }

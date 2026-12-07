@@ -504,42 +504,43 @@ FLATS = {
         end=56,
         what="What a wolf's Bite lands as: two jaws of fangs snap shut in front of the target, a warm flash behind "
              "it at the snap, five sparks, and an oval of tooth marks left for a moment."),
-    # Dec 6, step 2 of the order Angel took on Dec 5: the hits that still land as one of the game's particle systems
-    # (LandingTest prints them: fire 477 of the simulated fights' hits, plain blows some 2,000, arcane 230, a Shot
-    # 107). Four trials, each a shape of its own (tools/fx_rpg.py: three drawn there, the slash pixelfx's in steel):
-    # in no fight until Angel has seen them. /rpg check 17 fire | blade | arrow | arcane plays one beside what a
-    # fight uses today.
-    "Rpg_Trial_Fire_Burst": dict(
-        model="Trial_Fire_Burst", seed=(137, 211), book="Trial_FireBurst", strips=[[0, 1, 2, 3, 4, 5, 6, 7], [8, 9, 10, 11, 12, 13, 14, 15]],
+    # Dec 6, step 2 of the order Angel took on Dec 5: the hits that landed as one of the game's particle systems
+    # (LandingTest prints what still does). Each a shape of its own (tools/fx_rpg.py: three drawn there, the slash
+    # pixelfx's in steel). Trials for a day (Rpg_Trial_Fire_Burst and so on, 0.1.26), shown to Angel on two boards
+    # and a film; his word the same evening was "alright next", so since 0.1.27 they are what fire, an arcane Strike,
+    # a Shot and a Trork's battleaxe land as: the same models byte for byte but for the names inside them.
+    # /rpg check 17 fire | blade | arrow | arcane still plays one beside the game's system it took the place of.
+    "Rpg_Prop_Fire_Burst": dict(
+        model="Fire_Burst", seed=(137, 211), book="Trial_FireBurst", strips=[[0, 1, 2, 3, 4, 5, 6, 7], [8, 9, 10, 11, 12, 13, 14, 15]],
         times=[0, 2, 4, 6, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52], ends=56, stretch=1.8, front=30, back=-30,
         flash=dict(size=96, stretch=1.3, ramp=(HOT, HOT_KEYS), rays=12, frames=7),
         bits=dict(n=7, size=(3, 6), material="hot", speed=(2.0, 3.8), up=(1.2, 3.4), spin=(14, 26), fall=42, at=6),
         end=60,
-        what="A trial of what fire lands as: a white point, a sun, a ball of flame that swells and hollows into a "
+        what="What fire lands as: a white point, a sun, a ball of flame that swells and hollows into a "
              "ring of flame, torn into clumps that cool to red; a warm flash behind it and seven embers that fly."),
-    "Rpg_Trial_Blade_Slash": dict(
-        model="Trial_Blade_Slash", seed=(149, 223), book="Trial_Slash", strips=[[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11], [12, 13, 14, 15]],
+    "Rpg_Prop_Blade_Slash": dict(
+        model="Blade_Slash", seed=(149, 223), book="Trial_Slash", strips=[[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11], [12, 13, 14, 15]],
         times=[0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 22, 26, 30, 34, 38, 42], ends=46, stretch=1.65, front=30, back=-30,
         flash=dict(size=84, stretch=1.25, ramp=(STEEL, STEEL_KEYS), rays=8, frames=5),
         bits=dict(n=5, size=(2, 4), material="hot", speed=(1.8, 3.4), up=(0.6, 2.4), spin=(14, 26), fall=30, at=3),
         end=52,
-        what="A trial of what a blade lands as: a pale steel crescent sweeps across the target, a glint at its "
+        what="What a blade lands as: a pale steel crescent sweeps across the target, a glint at its "
              "tip, its arc left as dots; a pale flash behind it and five sparks."),
-    "Rpg_Trial_Arrow_Hit": dict(
-        model="Trial_Arrow_Hit", seed=(157, 229), book="Trial_ArrowHit", strips=[[0, 1, 2, 3, 4, 5, 6, 7], [8, 9, 10, 11, 12, 13, 14, 15]],
+    "Rpg_Prop_Arrow_Hit": dict(
+        model="Arrow_Hit", seed=(157, 229), book="Trial_ArrowHit", strips=[[0, 1, 2, 3, 4, 5, 6, 7], [8, 9, 10, 11, 12, 13, 14, 15]],
         times=[0, 2, 4, 6, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52], ends=56, stretch=1.7, front=30, back=-30,
         flash=dict(size=64, stretch=1.2, ramp=(BONE, BONE_KEYS), rays=8, frames=5),
         bits=dict(n=4, size=(2, 4), material="bone", speed=(1.6, 3.0), up=(0.8, 2.6), spin=(16, 28), fall=30, at=2),
         end=60,
-        what="A trial of what an arrow lands as: a bold star where the point goes in, a ring that breaks, splinters "
+        what="What an arrow lands as: a bold star where the point goes in, a ring that breaks, splinters "
              "and a piece of the shaft thrown off, and a small red wound left for a moment."),
-    "Rpg_Trial_Arcane_Hit": dict(
-        model="Trial_Arcane_Hit", seed=(163, 233), book="Trial_ArcaneHit", strips=[[0, 1, 2, 3, 4, 5, 6, 7], [8, 9, 10, 11, 12, 13, 14, 15]],
+    "Rpg_Prop_Arcane_Hit": dict(
+        model="Arcane_Hit", seed=(163, 233), book="Trial_ArcaneHit", strips=[[0, 1, 2, 3, 4, 5, 6, 7], [8, 9, 10, 11, 12, 13, 14, 15]],
         times=[0, 2, 4, 6, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52], ends=56, stretch=2.0, front=30, back=-30,
         flash=dict(size=84, stretch=1.3, ramp=(ARC, ARC_KEYS), rays=8, frames=6),
         bits=dict(n=6, size=(3, 5), material="arc", speed=(1.6, 3.2), up=(1.0, 3.0), spin=(12, 22), fall=40, at=4),
         end=60,
-        what="A trial of what an arcane blow lands as: an eight-pointed star, a circle of two rings that widens, "
+        what="What an arcane blow lands as: an eight-pointed star, a circle of two rings that widens, "
              "six runes that hang on it and pop one after another; a violet flash behind it and six motes."),
 }
 
@@ -834,7 +835,8 @@ def fit_sheet(path):
         figure, f_atlas = stand_in(box, upright)
         faces = B.flatten(model, pose=B.sample_anim(clip, frame), texture_id=0)
         for f in faces:
-            f["verts"] = np.asarray(f["verts"], np.float64) * scale + np.array((-ink_lean(pid) * scale * PX, 0.0, out * PX))
+            # over the middle of the unit's box (Stage.middle; the figure faces -X, so its middle is at (tail - nose) / 2)
+            f["verts"] = np.asarray(f["verts"], np.float64) * scale + np.array(((box[1] - box[0]) / 2 * PX - ink_lean(pid) * scale * PX, 0.0, out * PX))
         faces += B.flatten(ground, texture_id=1) + B.flatten(figure, texture_id=2)
         span, fov, look = 400.0, 20.0, (0, 70, 0)
         dist = span / 2 / math.tan(math.radians(fov) / 2)

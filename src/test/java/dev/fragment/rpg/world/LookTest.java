@@ -69,7 +69,11 @@ class LookTest {
         assertEquals("Rpg_Prop_Claw_Swipe", look.lands("Wolf", "Rend"));
         assertEquals("Rpg_Prop_Claw_Swipe", look.lands("Bear", "Maul"));
         assertEquals("Rpg_Prop_Claw_Swipe", look.lands("Bear", "Strike"));
-        assertNull(look.lands("Trork Warrior", "Bite"), "a chop is no claw");
+        assertEquals("Rpg_Prop_Blade_Slash", look.lands("Trork Warrior", "Bite"), "a chop is no claw: a battleaxe's cut since 0.1.27");
+        assertEquals("Rpg_Prop_Arrow_Hit", look.lands("Skeleton Archer", "Shot"));
+        assertEquals("Rpg_Prop_Arcane_Hit", look.lands("Mage", "Strike"));
+        assertEquals("Rpg_Prop_Fire_Burst", look.effect("land", "fire"));
+        assertNull(look.lands("Aberrant Brute", "Heavy Swing"), "a fist is no blade");
         assertNull(look.lands("Zombie", "Bite"));
         assertNull(look.lands("Wolf", "Howl"));
         assertNull(look.lands("Bear", null));
@@ -148,7 +152,9 @@ class LookTest {
 
     /** The sounds of the game named for a hit's weight and for a prop: each read in the 0.7.7 Assets.zip on Dec 5 and measured. */
     static final Set<String> HIT_SOUNDS = Set.of("SFX_Daggers_T1_Slash_Impact", "SFX_Emberwulf_Attack_Bite", "SFX_T1_Impact_Blunt",
-            "SFX_Ability_Charged_Shot_Crack", "SFX_Ability_Ground_Slam_Impact");
+            "SFX_Ability_Charged_Shot_Crack", "SFX_Ability_Ground_Slam_Impact",
+            // Dec 6 (0.1.27): the Trork battleaxe's own impact (its item names it) and a fully drawn arrow's hit
+            "SFX_Battleaxe_T2_Impact", "SFX_Arrow_FullCharge_Hit");
 
     /**
      * A hit's tint starts with a white flash (P3 rule 2; 0.1.22): the pack's entity effect for it is there and names
@@ -205,7 +211,7 @@ class LookTest {
             assertTrue(HIT_SOUNDS.contains(e.getValue().getAsString()), "a sound not read in the game: " + e.getValue());
             seen++;
         }
-        assertEquals(2, seen);
+        assertEquals(4, seen);
         for (String role : new String[]{"hit-heavy", "hit-crit", "hit-kill"}) {
             assertTrue(HIT_SOUNDS.contains(look.sound(role, null)), role + " names a sound not read in the game: " + look.sound(role, null));
             assertEquals(look.sound(role, null), look.sound(role, "fire"), "a layer is the same under every element");

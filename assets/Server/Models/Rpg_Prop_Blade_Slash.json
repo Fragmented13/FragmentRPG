@@ -1,6 +1,6 @@
 {
-  "Model": "Items/FragmentRPG/Props/Trial_Blade_Slash_Mid.blockymodel",
-  "Texture": "Items/FragmentRPG/Props/Trial_Blade_Slash_Texture.png",
+  "Model": "Items/FragmentRPG/Props/Blade_Slash.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Blade_Slash_Texture.png",
   "EyeHeight": 0.9,
   "MinScale": 1.0,
   "MaxScale": 1.0,
@@ -12,7 +12,7 @@
     },
     "Max": {
       "X": 0.82,
-      "Y": 2.15,
+      "Y": 1.86,
       "Z": 0.6
     }
   },
@@ -20,7 +20,7 @@
     "Play": {
       "Animations": [
         {
-          "Animation": "Items/FragmentRPG/Props/Animations/Trial_Blade_Slash_Mid/Play.blockyanim",
+          "Animation": "Items/FragmentRPG/Props/Animations/Blade_Slash/Play.blockyanim",
           "Looping": false,
           "BlendingDuration": 0
         }

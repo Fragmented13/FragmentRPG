@@ -1516,3 +1516,97 @@ flipbook rendered with pixelfx; which textures a fight plays); the P3 tab (rev 5
 - Next, once he has answered: the taken ones renamed `Rpg_Prop_` and named in `look.json` (`effects.land.fire`,
   `effects.land.arcane`, `lands` for the Shot and the blades), each seen at both ends of a real fight; then
   P3.4, the party's moves.
+
+## 2026-12-06, 17:02 to 18:45 Central: the four hits in the fight (0.1.27), a hit over the middle of the body, installed and played
+
+His word (17:02): "alright next". Read as: the four trials pass for now, move on; he was told that reading, and
+the calls made without him, before anything was built. By Fable. One approval from him in this stretch: computer
+use had lapsed (a grant is dropped after two hours without computer use), and the new request waited from 17:12
+to 17:34.
+
+**Decided** (his "alright next", as read): the four hits of Dec 6 are props of a fight. Calls made without him,
+each his to overrule: the fire burst on every fire hit; the arcane hit on the three arcane Strikes only (mends,
+wards and circles keep `Magic_Hit` until they have a look of their own); the arrow's hit on the Shot; the blade's
+slash only where the game's own files put a blade in a unit's hand, which is the Trork Warrior and the Trork
+Chieftain; one size for every weight, as before.
+
+**What changed** (tech notes, "The four hits in the fight, and a hit over the middle of the body")
+
+- `design/render/prop3.py`: the four `FLATS` entries are `Rpg_Prop_Fire_Burst`, `_Blade_Slash`, `_Arrow_Hit` and
+  `_Arcane_Hit`. Their 28 model, texture and clip files are the trials' byte for byte; the old files are gone.
+- `look.json`: `effects.land.fire`; `lands` for the Mage, the Healer and the Owl (Strike), the Skeleton Archer
+  (Shot), the Trork Warrior (Bite, Heavy Swing) and the Trork Chieftain (Heavy Swing, Sweep, Crush);
+  `sounds.lands` for the slash (`SFX_Battleaxe_T2_Impact`) and the arrow (`SFX_Arrow_FullCharge_Hit`), both read
+  in Assets.zip 0.7.7 and measured, neither heard.
+- `stage/Stage.java`: a hit's line to the eye starts at the middle of the unit's box, not at its feet
+  (`middle`, `reachFromMiddle`); with no eye a hit is stood square on to the unit. `world/Prop.java` passes no eye
+  of its own making. `prop3.py fit` draws its sheet the same way.
+- `world/Checks.java`: `TRIALS` is `DRAWN`; the checks' words are as they were.
+- Tests: `PropAssetsTest.theFourHitsOfDecemberSixAreFightPropsAndTheChecksKnowThem` (in place of the trials'
+  test), `LandingTest` and `LookTest` for the new landings and sounds, `StageTest` for the new rule (its worked
+  cases, the 240 formations, a box even about its feet, no eye). 184 tests, none failing.
+- `LandingTest`'s count: 3,055 of the rules' 6,212 hits land as props of ours (996 before): blade 1,245, claws
+  655, fire 477, ice 281, arcane 230, arrow 107, bite 60.
+- `tools/study/fight_flashes.py`, `frame_whites.py`, `sound_event.py` (new; run in the VM as committed).
+
+**The build, twice** (each: tests, a validation boot with exit 124 and no `FAIL`, a full boot on a copy of RPGTEST
+with exit 0, staged under a new name, the hash compared, installed with the world closed)
+
+| File | What | Bytes, sha256 |
+|---|---|---|
+| `FragmentRPG-0.1.27-a.jar` | The four hits in the fight | 5,800,512, dd54463477e344a4... |
+| `FragmentRPG-0.1.27-b.jar` | A hit over the middle of the unit's box | 5,800,647, 0722f123d7eedad6... |
+
+The b file's first full boot ended with exit 6 on the game's own file (a `ZipException` reading a shark's sound
+through the mount, and three vanilla assets failing after it). The sounds read with good checksums a moment
+later and the same boot passed: the mount, not the build (tech notes).
+
+**His game has 0.1.27 (the b file)**; 0.1.26 and the a file (`FragmentRPG-0.1.27-a-installed.jar`) are in
+`old_versions`. The source as committed builds the b file's 550 entries byte for byte.
+
+**Played in his game** (seed 2057603408: the Mage and the Bear against a wolf, a Skeleton Archer and a Trork
+Warrior; strips, frames and the scripts in `FragmentDev/p3study/p41` and `p42`)
+
+| Clip | Build | What |
+|---|---|---|
+| `Hytale 2026-12-06 17-35-32.mp4` | a | A fight by day, lost in round 5 |
+| `Hytale 2026-12-06 17-37-51.mp4` | a | A fight by night, stopped in round 3 |
+| `Hytale 2026-12-06 17-56-35.mp4` | b | A fight by day, lost in round 5 |
+| `Hytale 2026-12-06 17-58-59.mp4` | b | `/rpg check 17 fire warrior` |
+
+- Every prop stood; no warning of ours in the log. Each of the four reads as what it is on the unit it was meant
+  for: the fire burst on the Trork Warrior and on the wolf, the arcane circle on the Trork Warrior and the wolf,
+  the arrow's splinters and wound on the Mage, the slash across the Bear.
+- **The fault the first build showed**: seen from the far end's angle, the fire burst on the Trork Warrior began
+  over its shoulder and back. A Trork's body is a third of a block ahead of its feet. The second build stands a
+  hit over the middle of the unit's box, and the burst, the arcane circle and the Bear's claws are on its body.
+- Not played: a fight by night on the second build (the Game Bar's Edge piece held the foreground again once the
+  screen had been given back; its grant was not asked for a second time).
+- Put back each time: `/rpg check 14 off`, the game at its main menu, the world closed, the lock released.
+
+**Found, for the party's moves** (P3.4; none is new in 0.1.27)
+- A bolt lands before the camera is back from the cast: the unit at the far end is cut by the screen's edge for
+  the flash and the first frames of its hit. A bolt also crosses the lane in a fifth of a second.
+- The Strike's bolt is the game's lime orb, beside a hit that is violet now.
+- A hit's first tenth of a second is white on a white creature: the star of every drawing is inside the flash.
+
+**Sent to Angel**: `four_hits_in_the_fight_0_1_27.jpg` (each of the four in the fight, by day and by night),
+`hit_on_the_body_before_and_after.jpg`, `found_for_the_partys_moves.jpg`, and the film
+`four_hits_in_the_fight_0_1_27.mp4` (30 s, with the game's sound).
+
+**Docs**: tech notes (the new section); CLAUDE.md (status, the doc table, build and check, computer use);
+`docs/prompts.md` (the P3.3 row, the trials' prompt done, P3.4's first slice); `NOTICE.md` (the slash's texture
+is a fight's); the P3 tab (rev 58: the P3.3 row, the P3.4 row with what was found for it, the open row of the
+four hits, a line in the open row of the hit tint) and its copy. The Motion tab is as it was: no timing changed.
+
+**Open**
+- His to overrule: which blows are a blade's, the arcane hit on Strikes only, the fire burst on a light fire hit.
+  The two new sounds, which nobody has heard. Still his from before: how the stop feels and its lengths, the full
+  white or the softer flash (the white-on-white first frames go with it), the calm hit's flash, the two block
+  spikes, the proposal's three rows and the book's name.
+- Not seen: the slash on the Trork Chieftain's blows, the arcane hit of the Healer and the Owl (neither is in the
+  test fight), the second build by night.
+- Not drawn: earth, wind and light hits, and the support moves, which land as a plain blow does. A Zombie's and
+  a Ghoul's Bite and a Ghoul's Rend could take the bite and the claws: for P3.5, on those creatures.
+- Next: P3.4, the party's moves. Its first slice is the bolt: a flight as long as its way, a camera that is on
+  the target before it lands, and an arcane bolt of our own.

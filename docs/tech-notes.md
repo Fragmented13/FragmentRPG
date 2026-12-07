@@ -1930,6 +1930,143 @@ showed that piece as a widget in the overlay, still refusing every click and key
 grants to ask for at the start of a session with the game. A batch whose waits add up to more than 50 s is
 refused whole and nothing of it runs: the next batch must not assume it did.
 
+### The four hits in the fight, and a hit over the middle of the body (2026-12-06, 0.1.27; installed and played)
+
+Angel's word on the four trials was "alright next" (Dec 6, 17:02), read as: they pass for now, move on. So they
+are props of a fight since 0.1.27, by `look.json` alone, and three fights were played on it.
+
+**The rename.** `Rpg_Trial_Fire_Burst`, `_Blade_Slash`, `_Arrow_Hit` and `_Arcane_Hit` are `Rpg_Prop_` of the same
+names (`prop3.py` `FLATS`; models `Fire_Burst`, `Blade_Slash`, `Arrow_Hit`, `Arcane_Hit` with their `_Mid` and
+`_High` copies). The 28 model, texture and clip files are the trials' byte for byte (compared before the old ones
+left the index), and the 12 model assets differ only in the names they carry. The flipbooks they are cut from keep
+their names (`Trial_FireBurst`, `Trial_Slash`, `Trial_ArrowHit`, `Trial_ArcaneHit`, with their `Rpg_Trial_`
+particle systems for check 9), as the claws' and the bite's do. The only trials left are the two block spikes.
+
+**What lands as what** (`look.json`; nothing else names a hit):
+
+| Hit | Lands on | Where it is named | Why there |
+|---|---|---|---|
+| Fire burst | every fire hit: Fireball, Explosion, Inferno, Lava Wave | `effects.land.fire` | fire is one thing wherever it lands |
+| Arcane hit | the Strike of the Mage, the Healer and the Owl | `lands.<unit>.Strike` | arcane's own landing stays `Magic_Hit`: mends, wards and circles share it, and a blow's burst on a mend would be wrong until they have a look of their own |
+| Arrow's hit | the Skeleton Archer's Shot | `lands."Skeleton Archer".Shot` | the one arrow in the rules |
+| Blade's slash | the Trork Warrior's Bite (shown as Chop) and Heavy Swing; the Trork Chieftain's Heavy Swing, Sweep and Crush | `lands."Trork Warrior"`, `lands."Trork Chieftain"` | the units whose role in the game's own files puts a blade in their hand |
+
+Who holds a blade was read in Assets.zip 0.7.7, not guessed: `Server/NPC/Roles/Intelligent/Faction/Trork/
+Trork_Warrior.json` has `Weapons` `Weapon_Battleaxe_Stone_Trork` (and `Rubble_Stone_Medium`); the Chieftain's and
+the melee Trorks' templates default to the same battleaxe; `Skeleton_Archer` holds `Weapon_Shortbow_Iron_Rusty`;
+the Trork Doctor Witch a staff and a stone sword, and her moves in the rules are a hex and a mend. The roles of the
+Zombie, the Ghoul and the Aberrant Brute name no weapon, so their blows keep the plain hit, and so do the hero's
+plain blows as Warrior and Tank: those classes are not in the world yet, and the hero holds what the player holds.
+`PropAssetsTest.theFourHitsOfDecemberSixAreFightPropsAndTheChecksKnowThem` holds all of this, the units without an
+entry included.
+
+**Their sounds** (`look.json` `sounds.lands`; read and measured with `tools/study/sound_event.py`, not heard). The
+slash lands with `SFX_Battleaxe_T2_Impact`, the sound the Trork's own battleaxe item names (three files, a body of
+0.30 s, weight low and high). The arrow lands with `SFX_Arrow_FullCharge_Hit`, the loudest of the game's three arrow
+hits (its event at +2 where the no-charge one is at -6; two files with a body of 0.10 to 0.15 s and a peak at 0 dB).
+The fire burst and the arcane hit keep their elements' sounds. Both names are on `LookTest.HIT_SOUNDS`.
+
+**The numbers** (`LandingTest`, which plays the rules' fights and asks the look what each hit lands as): of 6,212
+hits 3,055 land as props of ours, where 996 did before: blade 1,245, claws 655, fire 477, ice 281, arcane 230,
+arrow 107, bite 60. Still the game's: `Impact_Mace_Basic` 2,156 (the Aberrant Brute's three blows 534, the hero's
+plain blows as Warrior and Tank, the Zombie's Bite 90, and the support moves, which land as a blow does),
+`Magic_Hit` 380, `Impact_Battleaxe_Bash` 342 (earth), `Ability_Windstrikes` 203, `Effect_Heal` 76.
+
+**The checks.** `Checks.TRIALS` is `Checks.DRAWN`: the words `fire`, `blade`, `arrow`, `arcane` of checks 17 and 18
+still show each hit alone, and check 17's far creature plays what a fight played for that hit until 0.1.26.
+
+**Two fights on the first build** (`FragmentRPG-0.1.27-a.jar`; seed 2057603408, the Mage and the Bear against a
+wolf, a Skeleton Archer and a Trork Warrior; by day `Hytale 2026-12-06 17-35-32.mp4`, lost in round 5; by night
+`17-37-51.mp4`, stopped in round 3). Every prop stood, and each hit read as what it is on the unit it was meant
+for. One fault showed: **the fire burst on the Trork Warrior began over its shoulder and back.**
+
+**A hit stands over the middle of the unit's box** (the second build, `-b`, which is what is installed). A hit was
+stood on the line from the unit's feet to the eye. A creature's feet are not under its middle:
+
+| Unit | Box ahead of its feet | behind | Its middle, ahead of its feet |
+|---|---|---|---|
+| Trork Warrior, Chieftain, Doctor Witch | 0.84 | 0.21 | +0.315 |
+| Aberrant Brute | 0.98 | 0.49 | +0.245 |
+| Bear | 1.52 | 1.08 | +0.220 |
+| Ghoul | 0.75 | 0.39 | +0.180 |
+| Zombie | 0.45 | 0.14 | +0.155 |
+| Skeleton Archer | 0.41 | 0.16 | +0.125 |
+| the hero | 0.23 | 0.20 | +0.015 |
+| Owl | 0.27 | 0.28 | -0.005 |
+| Wolf | 1.50 | 1.69 | -0.095 |
+
+A Trork stands hunched, a third of a block ahead of its feet. The overview's eye sees the Trork at the far end of
+the line from about 36 degrees off square, so a burst over its feet lay a quarter of a block (0.315 times that
+angle's cosine) toward its back as the eye sees it. Since 0.1.27 the line to the eye starts at the middle of the box (`Stage.middle`: half of nose less tail,
+along the way the unit faces), and the box's reach is measured from there (`Stage.reachFromMiddle`: half its
+length along, half its width across). Measured from the feet, the picture stands exactly as far toward the eye as
+before (the middle's share along the line and the reach from it add up to the nose's or the tail's reach), so
+nothing that was clear of a box hangs in one now; what changed is the place across the eye's line. A unit whose
+box is even about its feet stands as before. With no eye a hit is stood square on to the unit, which is Stage's
+rule now and no longer a made-up eye of the world side's (`Prop.place` passes null). `StageTest` holds the worked
+cases and the 240 formations by the new rule; `prop3.py fit` draws its sheet the same way.
+
+**The third fight, on the second build** (`Hytale 2026-12-06 17-56-35.mp4`, by day, lost in round 5; and
+`/rpg check 17 fire warrior`, `17-58-59.mp4`; strips and frames in `FragmentDev/p3study/p42`):
+
+| Hit | Time in the clip | Seen |
+|---|---|---|
+| Fireball on the Trork Warrior, far end | 27.73 | The burst's sun is over its head and chest, the ring closes round its face, the clumps burn on its body. Before, at the same frames, the ring hung over its shoulder with flames left behind its back |
+| The Mage's Strike on the Trork Warrior | 60.79 | The circle and its runes sit on the body; the runes pop on it |
+| The Skeleton Archer's Shot on the Mage | 46.95 | The arrow flies in round the Bear, a ring of splinters, the wound stays at her chest |
+| The Trork Warrior's Chop on the Bear | 63.57 | A pale crescent across the Bear's shoulder, sparks, embers on the lawn |
+| The Bear's Maul on the Trork Warrior | 116.02 | The three claws lie across its body (they missed it altogether in 0.1.17) |
+| The Bear's Strike on the Skeleton Archer, its Maul on the wolf | 77.34, 98.60 | On the body, at the chest and at the flank |
+| Check 17, fire, on a Trork Warrior | every 3 s | Square on, the burst is on its chest |
+
+By night (the first build's fight) all of them glow as the earlier hits do, with no lamp; the Fireball's own
+flight lights the lawn for the frames of the flash. No Shot struck the Mage in that fight: the arrow by night is
+known from check 17 (Dec 5).
+
+**Found, and not mended: they belong to the party's moves (P3.4).**
+
+1. **A bolt lands before the camera is back.** A cast pushes the camera toward the caster for the wind-up, and at
+   the release a `follow` shot glides toward the pair for the travel's 200 ms. The client's glide covers 12 in a
+   hundred of what is left every sixtieth of a second, so at the hit 22 in a hundred of the push is still there:
+   the picture is a little closer and looks a block further left than the overview. The overview is fitted with
+   4 in a hundred to spare at each side, so the unit at the far end is then cut by the screen's edge: the
+   Fireball's flash and its sun (27.73 to 27.84) and the Strike's flash (60.79) are half out of the picture, and
+   in it a quarter of a second later. A bolt also crosses the whole lane in a fifth of a second and is hardly seen.
+   Both ask for the same thing: a flight as long as its way, and a camera that is there before it lands.
+2. **The Strike's bolt is the game's lime orb** (`effects.travel.arcane`, `Flying_Orb`): it leaves three green
+   lights along the lane and by night it is the brightest thing in the picture, beside a hit that is violet now.
+   Arcane wants a bolt of its own.
+3. **A hit's first tenth of a second is white on white.** The creature flashes white for 100 ms, and for the stop
+   after it on a heavy hit (four frames in all at the Fireball), and every hit's star is drawn white-hot: the
+   first frames of each drawing are spent inside the flash. It goes with his open call on the flash (the full
+   white or the softer trial); the other ways are a star with a dark rim, or a clip that starts as the flash ends.
+
+Not done here, and for the enemies' moves (P3.5): a Zombie's and a Ghoul's Bite and a Ghoul's Rend could land as
+the bite and the claws; they land as the plain blow until they have been looked at on those creatures.
+
+**A boot that failed on the game's own file.** The first full boot of the second build ended with exit 6 and
+"Asset validation FAILED with 3 reason(s)": a `ZipException: invalid LOC header (bad signature)` while the server
+read `Sounds/NPC/Ocean/Shark_Hammerhead/Shark_Dive_*.ogg`, then `SFX_Shark_Dive`, the `Shark_Hammerhead` model and
+its role failing for want of it. Nothing of ours was named. `~/game/Assets.zip` in the VM is a link to the
+installed game's file under the mount; the 16 shark sounds read with good checksums through Python's `zipfile` a
+moment later, and the same boot then passed (exit 0, the pack loaded, the plugin enabled). So: an exit 6 whose
+FAIL lines name only the game's assets under a `ZipException` is the mount, not the build. Read the entry it
+names, and boot again.
+
+**Tools.** `tools/study/fight_flashes.py` finds the hits of a real fight's recording by their flash (the camera
+moves, so `hit_times.py`'s fixed crop will not do) and says at which side of the picture each was;
+`frame_whites.py` lists every frame round a time with how white a crop is, for the flash's first frame;
+`sound_event.py` prints a sound event as it is written and measures its files. The boards and the film were cut
+by scratch scripts kept beside the frames (`FragmentDev/p3study/p42`: `grab.py`, `film.py`). The source as
+committed builds the installed jar's 550 files byte for byte.
+
+**Driving the game, learned this session.** A computer-use grant is dropped after two hours without computer use
+on the PC, not after a day: the session's second half began with a new request, which waited 22 minutes. The two
+Game Bar widget apps can only be asked for while their windows exist (they resolve as "not installed" otherwise).
+After a recording was stopped and the screen given back, the Edge piece held the foreground again at the next
+screenshot, so a fight by night was not played on the second build: ask for its grant with the game's whenever its
+window exists, and plan every recording before the screen is given back.
+
 ### The game's update of 2026-12-04, and running Angel's game by hand
 
 - **The update**: the launcher went from 2026.11.23 to 2026.12.03-bbec887 and replaced the game's Java runtime with

@@ -77,7 +77,13 @@ class LandingTest {
                                 assertFalse(id.equals("Rpg_Prop_Claw_Swipe"), act.unit.name + "'s " + act.move + " is no claw");
                                 if ("ice".equals(c.text)) assertEquals("Rpg_Prop_Ice_Impact", id, act.unit.name + "'s " + act.move);
                             }
-                            if (act.unit.name.equals("Trork Warrior") && act.move.equals("Bite")) assertEquals(look.effect("land", "plain"), id);
+                            // the four hits of Dec 6, in the fight since 0.1.27
+                            boolean foe = c.unit.side != act.unit.side;
+                            if ("fire".equals(c.text)) assertEquals("Rpg_Prop_Fire_Burst", id, act.unit.name + "'s " + act.move);
+                            if ((act.unit.name.equals("Trork Warrior") || act.unit.name.equals("Trork Chieftain")) && foe && "plain".equals(c.text)) assertEquals("Rpg_Prop_Blade_Slash", id, act.unit.name + "'s " + act.move);
+                            if (act.move.equals("Shot")) assertEquals("Rpg_Prop_Arrow_Hit", id, act.unit.name + "'s Shot");
+                            if (act.move.equals("Strike") && "arcane".equals(c.text)) assertEquals("Rpg_Prop_Arcane_Hit", id, act.unit.name + "'s Strike");
+                            if (!foe) assertTrue(prop == null, act.unit.name + "'s " + act.move + " lands on its own side as a hit's picture: " + id);
                             seen.merge((prop != null ? "prop " : "particles ") + id + " <- " + act.unit.name + ": " + act.move, 1, Integer::sum);
                             hits++;
                         }
@@ -89,12 +95,17 @@ class LandingTest {
             }
         }
         int props = 0, claws = 0, ice = 0, bites = 0;
+        Map<String, Integer> byProp = new TreeMap<>();
         for (Map.Entry<String, Integer> e : seen.entrySet()) {
-            if (e.getKey().startsWith("prop ")) props += e.getValue();
+            if (e.getKey().startsWith("prop ")) {
+                props += e.getValue();
+                byProp.merge(e.getKey().substring("prop ".length(), e.getKey().indexOf(" <- ")), e.getValue(), Integer::sum);
+            }
             if (e.getKey().contains("Rpg_Prop_Bite")) bites += e.getValue();
             if (e.getKey().contains("Rpg_Prop_Claw_Swipe")) claws += e.getValue();
             if (e.getKey().contains("Rpg_Prop_Ice_Impact")) ice += e.getValue();
         }
+        System.out.println("props in the rules' fights: " + byProp);
         StringBuilder byMove = new StringBuilder();
         for (Map.Entry<String, Integer> e : seen.entrySet()) {
             if (e.getKey().startsWith("prop ")) byMove.append(byMove.length() == 0 ? "" : ", ").append(e.getKey().substring(e.getKey().indexOf("<- ") + 3)).append(' ').append(e.getValue());

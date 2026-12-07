@@ -1,6 +1,6 @@
 {
-  "Model": "Items/FragmentRPG/Props/Trial_Arcane_Hit_High.blockymodel",
-  "Texture": "Items/FragmentRPG/Props/Trial_Arcane_Hit_Texture.png",
+  "Model": "Items/FragmentRPG/Props/Arcane_Hit_Mid.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Arcane_Hit_Texture.png",
   "EyeHeight": 0.9,
   "MinScale": 1.0,
   "MaxScale": 1.0,
@@ -12,7 +12,7 @@
     },
     "Max": {
       "X": 0.85,
-      "Y": 2.52,
+      "Y": 2.18,
       "Z": 0.6
     }
   },
@@ -20,7 +20,7 @@
     "Play": {
       "Animations": [
         {
-          "Animation": "Items/FragmentRPG/Props/Animations/Trial_Arcane_Hit_High/Play.blockyanim",
+          "Animation": "Items/FragmentRPG/Props/Animations/Arcane_Hit_Mid/Play.blockyanim",
           "Looping": false,
           "BlendingDuration": 0
         }

@@ -11,8 +11,8 @@ code is in this repository.
 The same frames are also in three model textures under `assets/Common/Items/FragmentRPG/Props/`, put there by
 `design/render/prop3.py`: `Ice_Impact_Texture.png` (`Trial_FrostBurst`'s first eight; a fight plays it since
 0.1.17), `Claw_Swipe_Texture.png` (`Trial_Claw`'s sixteen; a fight plays it since 0.1.17) and
-`Trial_Blade_Slash_Texture.png` (`Trial_Slash`'s sixteen; a trial since 0.1.26, in no fight). The same licences and
-credits apply.
+`Blade_Slash_Texture.png` (`Trial_Slash`'s sixteen; a trial in 0.1.26 as `Trial_Blade_Slash_Texture.png`, the same
+bytes; a fight plays it since 0.1.27). The same licences and credits apply.
 
 The other flipbooks there (`Trial_Bite.png`, `Trial_FireBurst.png`, `Trial_ArrowHit.png`, `Trial_ArcaneHit.png`) and
 their model textures are drawn by `tools/fx_rpg.py` itself, pixel by pixel, and are this project's own.

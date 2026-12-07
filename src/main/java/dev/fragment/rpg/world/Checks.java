@@ -776,16 +776,20 @@ final class Checks {
      * of the trial beside the claws: "its good").
      */
     /**
-     * The trials of Dec 6 (step 2 of the order of Dec 5: the hits that still land as one of the game's particle
-     * systems): the word a check takes, the trial's prop, the element whose landing a fight uses for that hit today
-     * (look.json effects.land), and what it is called. In no fight until Angel has seen them.
+     * The four hits of Dec 6 (step 2 of the order of Dec 5: the hits that landed as one of the game's particle
+     * systems): the word a check takes, the prop, the element a whole hit takes its colour and sound from, what it
+     * is called, and the game's system a fight played for that hit until 0.1.26, which a check plays at the far
+     * creature. Trials in 0.1.26 (Rpg_Trial_ in place of Rpg_Prop_); in the fight since 0.1.27, after Angel's
+     * "alright next" (look.json effects.land.fire and lands).
      */
-    static final String[][] TRIALS = {{"fire", "Rpg_Trial_Fire_Burst", "fire", "a fire burst"}, {"blade", "Rpg_Trial_Blade_Slash", "plain", "a blade's slash"},
-            {"arrow", "Rpg_Trial_Arrow_Hit", "plain", "an arrow's hit"}, {"arcane", "Rpg_Trial_Arcane_Hit", "arcane", "an arcane hit"}};
+    static final String[][] DRAWN = {{"fire", "Rpg_Prop_Fire_Burst", "fire", "a fire burst", "Impact_Fire"},
+            {"blade", "Rpg_Prop_Blade_Slash", "plain", "a blade's slash", "Impact_Mace_Basic"},
+            {"arrow", "Rpg_Prop_Arrow_Hit", "plain", "an arrow's hit", "Impact_Mace_Basic"},
+            {"arcane", "Rpg_Prop_Arcane_Hit", "arcane", "an arcane hit", "Magic_Hit"}};
 
-    /** The trial a check's words name (the words with a space at each end), or null. */
+    /** The hit of DRAWN a check's words name (the words with a space at each end), or null. */
     private static String[] trial(String words) {
-        for (String[] t : TRIALS) if (words.contains(" " + t[0] + " ")) return t;
+        for (String[] t : DRAWN) if (words.contains(" " + t[0] + " ")) return t;
         return null;
     }
 
@@ -794,12 +798,12 @@ final class Checks {
         boolean bite = words.contains("bite");
         boolean slash = !bite && (words.contains("slash") || words.contains("claw"));
         boolean atSpawn = !words.contains("packet"), special = words.contains("special");
-        // a trial of Dec 6 (TRIALS): at the far one plays what a fight uses for that hit today, its element's landing
+        // one of the four hits of Dec 6 (DRAWN): at the far one plays the game's system a fight used for it before
         String[] trial = trial(" " + words + " ");
         Prop.Def own = Prop.def(trial != null ? trial[1] : bite ? "Rpg_Prop_Bite" : slash ? "Rpg_Prop_Claw_Swipe" : "Rpg_Prop_Ice_Impact");
         // what plays at the far one: the same drawings as particles; or another prop, to hold a trial beside what a
         // fight uses today (the bite stood beside the claws so on Dec 5, before Angel took it: beside names that prop)
-        String old = trial != null ? RpgPlugin.get().look().effect("land", trial[2]) : bite ? "Rpg_Trial_Bite" : slash ? "Rpg_Trial_Claw" : "Rpg_Trial_FrostBurst";
+        String old = trial != null ? trial[4] : bite ? "Rpg_Trial_Bite" : slash ? "Rpg_Trial_Claw" : "Rpg_Trial_FrostBurst";
         Prop.Def beside = null;
         if (own == null) return "props.json has no such prop.";
         List<Prop.Lamp> tried = null;
@@ -892,9 +896,9 @@ final class Checks {
             ask(r, "at the " + it + " called new " + def.id() + " (" + fitted + "); at the " + it + " called old " + second.id() + ", as in a fight today. "
                     + rounds + " times, three seconds apart. Which is the better of the two?");
         } else if (trial != null) {
-            ask(r, "a trial: at the " + it + " called new " + trial[3] + " as a model of ours (" + fitted + "); at the " + it + " called old what a fight "
-                    + "plays for that hit today (the game's " + old + "). " + rounds + " times, three seconds apart. Does the new one read as " + trial[3]
-                    + ", and is it the better of the two?");
+            ask(r, "at the " + it + " called new " + trial[3] + " as a model of ours (" + fitted + "); at the " + it + " called old what a fight "
+                    + "played for that hit until 0.1.26 (the game's " + old + "). " + rounds + " times, three seconds apart. Does the new one read as "
+                    + trial[3] + ", and is it the better of the two?");
         } else {
             ask(r, "at the " + it + " called new the " + (bite ? "bite" : slash ? "claw swipe" : "ice impact") + " plays as a model of ours (its drawings on quads, "
                     + (def.lamp().isEmpty() ? "no lamp" : "a lamp that flares and dies" + (tried != null ? " (the one you gave)" : "")) + ", a flash "
@@ -909,7 +913,7 @@ final class Checks {
 
     /**
      * /rpg check 18 [flash | weights | glide | stop | hero] [slash | bite | ice | fire | blade | arrow | arcane] [a creature]
-     * (the last four are the trials of Dec 6: TRIALS). One creature under a
+     * (the last four are the hits of Dec 6: DRAWN). One creature under a
      * battle camera, what is tried named over it. stop and hero are trials of their own: {@link #stops}, {@link #hero}.
      *
      * <p>The flash, six ways, twice over. Until 0.1.21 a hit laid one flat colour over the whole model for 0.27 s
@@ -1065,7 +1069,7 @@ final class Checks {
                 }
             }
         }
-        ask(r, "one " + kind + ", what is tried named over it" + (trial != null ? " (the hit's picture is a trial: " + trial[3] + ")" : "") + ". "
+        ask(r, "one " + kind + ", what is tried named over it" + (trial != null ? " (the hit's picture is " + trial[3] + ")" : "") + ". "
                 + (flashes ? "The flash, six ways, twice over: which shows it struck and still shows the creature? " : "")
                 + (weights ? "Then a whole hit in four weights, twice over (light, heavy, critical, a kill): can you tell them apart with your eyes, and with your ears?" : ""));
         r.until = t + 800;
@@ -1826,7 +1830,7 @@ final class Checks {
                 + "same as a flat picture (glow: it makes its own light; full: with its beats' particles and sounds; packet: its clip "
                 + "is sent after it, not put on it); 17 [slash | bite | fire | blade | arrow | arcane] [a creature] [dark | a lamp]: a hit as a model of ours (it glows, has a lamp "
                 + "that flares and dies, a flash behind the wolf and blocks that fly) beside the same drawings as particles: the ice impact, "
-                + "or the claw swipe or the bite; fire, blade, arrow and arcane are trials (a fire burst, a blade's slash, an arrow's hit, an arcane hit) beside what a fight plays today; a creature's name (bear, archer, warrior, zombie ...) fits it to that kind as a fight does; dark: no "
+                + "or the claw swipe or the bite; fire, blade, arrow and arcane are the fire burst, the blade's slash, the arrow's hit and the arcane hit, each beside the game's own system it took the place of; a creature's name (bear, archer, warrior, zombie ...) fits it to that kind as a fight does; dark: no "
                 + "lamp; a lamp to try is one word, as 0.39f.3_83.28c.3_417.off (ms.rgb.radius, joined by _); 18 [flash | weights | glide | stop | hero] [slash | bite | ice | fire | blade | arrow | arcane] [a "
                 + "creature]: how a hit feels: its flash six ways, then a whole hit in four weights (light, heavy, critical, a kill); glide: a shake "
                 + "that comes while the camera is on a glide; stop [world] [still]: time stopped or slowed on a hit, seven ways (world: for the whole "

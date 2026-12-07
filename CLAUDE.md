@@ -116,7 +116,7 @@ stopped takes its props with it (`Runner.drop`; seen Dec 5 late with `/rpg stop 
 (no hit has one since 0.1.19). **What the game showed and 0.1.18 mends: a hit faces the eye.** The overview sees the ends of
 the line from up to 37 degrees to the side, so a drawing hung toward the lane's side was drawn beside its unit (the
 claws missed the Trork Warrior). Since 0.1.18 a hit is turned to the eye of the shot in use, stood on the line from
-the unit's feet to that eye by the box's reach that way (`Stage.hit` with an eye, `Stage.reach`, `Prop.place`), and
+the unit's feet (since 0.1.27: from the middle of its box) to that eye by the box's reach that way (`Stage.hit` with an eye, `Stage.reach`, `Prop.place`), and
 shifted by its ink's lean (`props.json` `lean`, measured by `prop3.py`), and it lands on the unit by day and by
 night. What that look left open (a miss on an enemy with no word, the hit at an upright unit's waist, its size on
 big units, its lamp lighting the whole line by night, claws on every blow) went to him on four boards
@@ -192,15 +192,35 @@ wolf's flank, a Trork's chest, a bear's and a zombie's: all four read from the f
 simulated hits 996 land as props of ours today; these four would take up to 2,825 more (fire 477, arcane 230, the
 Shot 107, blades up to 2,011). He has two boards (`four_new_hits_new_vs_today.jpg`,
 `four_new_hits_tall_creatures_and_night.jpg`) and the film `four_new_hits_0_1_26.mp4`.
+**His word on them was "alright next" (Dec 6, 17:02), read as: they pass for now, move on. 0.1.27 puts the four
+into the real fight, and is installed** (built twice, booted, staged, installed and played by Claude in three
+fights). They are `Rpg_Prop_Fire_Burst`, `Rpg_Prop_Blade_Slash`, `Rpg_Prop_Arrow_Hit` and `Rpg_Prop_Arcane_Hit`,
+the trials' files byte for byte, and `look.json` alone says where each lands: the fire burst on every fire hit
+(`effects.land.fire`); the arcane hit on the Strike of the Mage, the Healer and the Owl (`lands`; arcane's own
+landing stays `Magic_Hit`, which mends, wards and circles share); the arrow's hit on the Skeleton Archer's Shot;
+the blade's slash on the blows of the Trork Warrior and the Trork Chieftain, the two units whose role in the
+game's own files holds a blade (a battleaxe; a Zombie, a Ghoul and the Aberrant Brute hold nothing and keep the
+plain blow, and so do the hero's plain blows until a class has a weapon in its hand). Those are calls made
+without him, and his to overrule. The slash and the arrow have sounds of their own (`sounds.lands`: the Trork's
+battleaxe's impact, the game's full-charge arrow hit; read and measured, not heard). 3,055 of the rules' 6,212
+hits now land as props of ours. **The first fights showed one fault, and the second build mends it: a hit stands
+over the middle of the unit's box, not over its feet** (`Stage.middle`, `Stage.reachFromMiddle`): a Trork stands
+hunched, a third of a block ahead of its feet, and from the far end's angle the fire burst began over its back.
+He has three boards (`four_hits_in_the_fight_0_1_27.jpg`, `hit_on_the_body_before_and_after.jpg`,
+`found_for_the_partys_moves.jpg`) and the film `four_hits_in_the_fight_0_1_27.mp4`. The fights also showed three
+things that belong to P3.4 and are not mended: a bolt lands before the camera is back from the cast (the unit at
+the far end is cut by the screen's edge as it is hit, and the bolt crosses the lane in a fifth of a second); the
+Strike's bolt is the game's lime orb beside a violet hit; and a hit's first tenth of a second is white on a white
+creature.
 A line with a bear and a wolf in it is long, so it is seen from further away and its units are small: one echelon as
 built, or two ranks under a higher eye, is Angel's call (P3 tab, "Open"). A player's own hour of the day works
 (check 14) and was tried on the stage: it changes the picture's colour and gives no long shadows; none is chosen.
-Next: his word on the four trials (each taken or not; for the slash, which units' blows are a blade's), on how
-the four weights and the stop feel and sound, and on the flash (the full white, or the softer trial); his pick
-between the two block spikes. A trial he takes is renamed `Rpg_Prop_`, named in `look.json` and looked at at both
-ends of a real fight; then P3.4, the party's moves. Not drawn yet: earth, wind and light hits, and the support
-moves, which land on their target as a plain blow does. His condition for all of it: keep the Hytale
-style, which is blocks in the world and paintings at the game's own densities on the screen.
+Next: P3.4, the party's moves, and its first slice is the bolt (a flight as long as its way, a camera that is on
+the target before it lands, an arcane bolt of our own; the Motion tab first). Still his: how the four weights and
+the stop feel and sound, the flash (the full white, or the softer trial), the two new sounds, his pick between
+the two block spikes, and anything of 0.1.27's mapping he would have otherwise. Not drawn yet: earth, wind and
+light hits, and the support moves, which land on their target as a plain blow does. His condition for all of it:
+keep the Hytale style, which is blocks in the world and paintings at the game's own densities on the screen.
 
 - Design doc (four tabs): https://claude.ai/artifact/HT4z6yHfVeFph3org1xaAr
 - Mockups canvas: https://claude.ai/artifact/LTePTHeQssoDujg7nDznRP
@@ -230,7 +250,8 @@ style, which is blocks in the world and paintings at the game's own densities on
 | 0.1.19, Angel's four calls of Dec 5: one size and who is special, the copies by height (`_Mid`, `_High`) and which unit takes which, no lamp, a word over an enemy (the nameplate), the bite as a trial and how it is drawn, a seed that replays a fight, what the game showed | `docs/tech-notes.md`, "One size, a copy by height, no lamp, a word over an enemy, and a bite as a trial"; `Stage.scale`, `Stage.level`; `world/Prop.java` (`level`, `copies`); `world/NumberCue.java` (`over`); `tools/fx_rpg.py` (`bite_frames`) |
 | How a hit feels (0.1.20 to 0.1.23): the bite taken; what a ModelVFX is and which ways of a flash the game showed; the game's camera shakes under a server camera; the client's glide law and a shake that rides it; the four weights, their cues and their measured sizes; the sound layers and how they were chosen; the bolt's lead; check 18; how to measure a fight's camera | `docs/tech-notes.md`, "How a hit feels: the flash, four weights, a shake that rides a glide"; `world/BattleCamera.java`, `world/TintCue.java`; `stage/Actions.java` (`Weight`); `BarTest`; `tools/study/camera_motion.py` |
 | A hit's stop and the hero's shove (0.1.24, 0.1.25): how the server stops one player's time and what that holds still (clips, a prop, the camera's glide) and what it does not (what the server times, sound); how a player's own character is moved (a Teleport a tick) and why the game's shove is not used; the stop's ladder, its cue and its runner, the camera's own clock; `/rpg stop hit`; check 18 `stop` and `hero`; how a stop is measured in a recording | `docs/tech-notes.md`, "A hit's stop, the hero's shove, and a fight stopped on a hit"; `world/Tempo.java`, `world/HoldCue.java`, `world/BattleCamera.java` (`pause`, `clock`), `Battle.place`; `stage/Actions.java` (`stop`); `BarTest`; `tools/study/still_frames.py`, `frame_strip.py` |
-| The four trial hits (0.1.26): what still lands as the game's systems, by system and move; how the fire burst, the arrow's hit and the arcane hit are drawn (`Levels`), the slash's two builds and the `clip` key; a strip's and a quad's limits; the checks' words; what the game showed by day, by night and on tall creatures; grabbing one frame at a true time | `docs/tech-notes.md`, "Four hits with no drawing yet, as trials"; `tools/fx_rpg.py` (`fire_frames`, `arrow_frames`, `arcane_frames`, `FLIPBOOKS` `Trial_Slash`); `design/render/prop3.py` (`FLATS`, `PAINTS`); `world/Checks.java` (`TRIALS`); `PropAssetsTest`; `tools/study/hit_times.py` |
+| The four trial hits (0.1.26): what still lands as the game's systems, by system and move; how the fire burst, the arrow's hit and the arcane hit are drawn (`Levels`), the slash's two builds and the `clip` key; a strip's and a quad's limits; the checks' words; what the game showed by day, by night and on tall creatures; grabbing one frame at a true time | `docs/tech-notes.md`, "Four hits with no drawing yet, as trials"; `tools/fx_rpg.py` (`fire_frames`, `arrow_frames`, `arcane_frames`, `FLIPBOOKS` `Trial_Slash`); `design/render/prop3.py` (`FLATS`, `PAINTS`); `world/Checks.java` (`DRAWN`, `TRIALS` until 0.1.27); `PropAssetsTest`; `tools/study/hit_times.py` |
+| The four hits in the fight (0.1.27): what lands as what and why (who holds a blade, read in the game's roles), their two sounds, the rename byte for byte, the count of hits by landing; a hit over the middle of a unit's box (the table of middles, `Stage.middle`, `reachFromMiddle`, no eye); what three fights showed; what was found for P3.4 (the camera late on a bolt's target, the lime orb, white on white); a full boot failing on the game's own file; finding a fight's hits in a recording | `docs/tech-notes.md`, "The four hits in the fight, and a hit over the middle of the body"; `look.json` (`effects.land`, `lands`, `sounds.lands`); `stage/Stage.java` (`hit`, `middle`); `StageTest`, `LandingTest`, `PropAssetsTest`; `tools/study/fight_flashes.py`, `frame_whites.py`, `sound_event.py` |
 | Flats as props (the ice impact and the claw swipe as models): strips of drawings on quads, the flash behind, the lamp in steps (a DynamicLight), why an animation needs `BlendingDuration` 0, what a light's colour does on a lawn; check 17 and its lamp word | `docs/tech-notes.md`, "Flats as props"; `prop3.py` (`FLATS`); `world/Prop.java` (`Lamp`) |
 | The next code steps | `docs/prompts.md` |
 | Engine facts read from the game's files or the server jar | `docs/tech-notes.md` |
@@ -325,8 +346,8 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   prop's texture; `props.json` `chest` and `of`): a hit is one size, and a taller unit takes a copy. It is
   looked at with `/rpg check 17 [slash | bite | fire | blade | arrow | arcane] [a creature: bear, archer, warrior
   ...] [special] [dark | a lamp as one word: 0.39f.3_83.28c.3_417.off]` by day and by night (the last four words are
-  the trials of Dec 6, `Checks.TRIALS`: each beside what a fight plays for that hit today; a check will not start
-  while another runs, so wait its 31 s out). A model's texture is 512 px at the most and a strip is one quad with
+  the hits of Dec 6, `Checks.DRAWN`: each beside what a fight played for that hit until 0.1.26; a check will not
+  start while another runs, so wait its 31 s out). A model's texture is 512 px at the most and a strip is one quad with
   its frames stacked: a 64 px drawing goes eight to a strip. A quad is as tall as its frame times its `stretch` over
   64 blocks and must stay under twice its `chest`, or the prop dips under the floor (`PropAssetsTest`). Its flash
   and its flying blocks take a ramp by name (`PAINTS`: hot, steel, bone, arc; ice is its own). It says what it is fitted by (`fits`: the wolf's height, read
@@ -336,7 +357,9 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   every name there is a prop that is fitted and no trial. A new hit is a trial first (`Rpg_Trial_`, check 17,
   Angel's eyes), then renamed.
   A hit prop is placed for an eye, never for the lane: `Prop.place` asks `Stage.hit` with the eye of the shot in
-  use, and a check passes its own camera's. Its size and its copy are Stage's too (`Stage.scale`, `Stage.level`,
+  use, and a check passes its own camera's (no eye is Stage's own rule: square on to the unit). It stands over the
+  middle of the unit's box, not over its feet (0.1.27: a Trork's body is a third of a block ahead of its feet), so
+  a creature's box in `clips.json` must be true ahead of and behind its feet. Its size and its copy are Stage's too (`Stage.scale`, `Stage.level`,
   `stage.json` "hit"): the world passes the unit's box and whether the rules call it special, and no number of its
   own. A flipbook pixelfx does not have is drawn in `tools/fx_rpg.py` (`OWN`: the bite, the fire burst, the arrow's hit, the arcane hit), never by hand in a file. A new flat prop gets its `lean` from `prop3.py` (the ink's middle over
   the clip); `PropAssetsTest` holds it. Look at a new hit at both ends of the line in a real fight, not only in
@@ -369,7 +392,8 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   (`docs/tech-notes.md` has both). Stage under a new name each time in `UserData/FragmentDev/`; install (into
   `UserData/Mods/`, with the game closed) only when Angel says so. A world the game opens loads only the mods ticked in its mod list
   (its `config.json` `Mods`); the boot from the server jar turns every mod on, so it cannot catch a world that skips
-  the mod (`docs/tech-notes.md`).
+  the mod (`docs/tech-notes.md`). A boot that ends with exit 6 on FAIL lines that name only the game's own assets
+  under a `ZipException` is a bad read through the mount (Dec 6): read the entry it names with `zipfile`, boot again.
 
 ## Angel's PC, when it is linked
 - Hytale is at `C:\Users\angel\AppData\Roaming\Hytale`, which `device_bash` sees as `~/mnt/Hytale`.
@@ -380,12 +404,14 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   its head in the turn order, its square in `look.json` `kit.heads`.
 - The VM boots the server on its own Temurin 25 (`~/jdk/jdk-25.0.5.1+2`); the game itself runs on the launcher's
   runtime, 27.0.1.1 since Dec 4. Fetching anything into the VM needs Angel's word first.
-- Computer use: a grant lasts 24 hours and a new one waits for Angel; his Esc stops it and drops every grant. The
+- Computer use: a grant is dropped after two hours without computer use on the PC (Dec 6; not after a day), and a
+  new one waits for Angel (14 and 22 minutes on Dec 6); his Esc stops it and drops every grant. The
   game resolves as `hytaleclient.exe` (by its full path if the name is refused). A Game Bar widget in front refuses
   every click until it is granted too (tech notes, "The game's update of 2026-12-04"): ask for
-  `Microsoft.Edge.GameAssist_8wekyb3d8bbwe!App` with the game and the Game Bar at a session's start, since nothing
-  else gets past it once it holds the foreground (Dec 6: 14 minutes lost waiting on a grant). A batch whose waits
-  add up to more than 50 s is refused whole. **Never open the game with
+  `Microsoft.Edge.GameAssist_8wekyb3d8bbwe!App` with the game and the Game Bar whenever its window exists (it
+  resolves as "not installed" while it does not), since nothing else gets past it once it holds the foreground. It
+  comes forward again after a recording is stopped and the screen given back: record everything a session needs
+  before releasing the lock. A batch whose waits add up to more than 50 s is refused whole. **Never open the game with
   `computer_open_application`**: it starts a second copy of the client, which stops at an authentication error
   (Dec 4). In a fight a number key only counts when it changes the slot in hand:
   look at which cell is raised before a click, and send the key with `hold_key` for 0.15 s (a plain key press is

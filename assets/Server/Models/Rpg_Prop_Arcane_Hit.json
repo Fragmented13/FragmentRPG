@@ -1,18 +1,18 @@
 {
-  "Model": "Items/FragmentRPG/Props/Trial_Arrow_Hit.blockymodel",
-  "Texture": "Items/FragmentRPG/Props/Trial_Arrow_Hit_Texture.png",
+  "Model": "Items/FragmentRPG/Props/Arcane_Hit.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Arcane_Hit_Texture.png",
   "EyeHeight": 0.9,
   "MinScale": 1.0,
   "MaxScale": 1.0,
   "HitBox": {
     "Min": {
-      "X": -0.6,
+      "X": -0.85,
       "Y": 0.0,
       "Z": -0.6
     },
     "Max": {
-      "X": 0.6,
-      "Y": 1.64,
+      "X": 0.85,
+      "Y": 1.88,
       "Z": 0.6
     }
   },
@@ -20,7 +20,7 @@
     "Play": {
       "Animations": [
         {
-          "Animation": "Items/FragmentRPG/Props/Animations/Trial_Arrow_Hit/Play.blockyanim",
+          "Animation": "Items/FragmentRPG/Props/Animations/Arcane_Hit/Play.blockyanim",
           "Looping": false,
           "BlendingDuration": 0
         }

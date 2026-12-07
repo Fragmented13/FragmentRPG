@@ -1,18 +1,18 @@
 {
-  "Model": "Items/FragmentRPG/Props/Trial_Arcane_Hit_Mid.blockymodel",
-  "Texture": "Items/FragmentRPG/Props/Trial_Arcane_Hit_Texture.png",
+  "Model": "Items/FragmentRPG/Props/Blade_Slash_Mid.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Blade_Slash_Texture.png",
   "EyeHeight": 0.9,
   "MinScale": 1.0,
   "MaxScale": 1.0,
   "HitBox": {
     "Min": {
-      "X": -0.85,
+      "X": -0.82,
       "Y": 0.0,
       "Z": -0.6
     },
     "Max": {
-      "X": 0.85,
-      "Y": 2.18,
+      "X": 0.82,
+      "Y": 2.15,
       "Z": 0.6
     }
   },
@@ -20,7 +20,7 @@
     "Play": {
       "Animations": [
         {
-          "Animation": "Items/FragmentRPG/Props/Animations/Trial_Arcane_Hit_Mid/Play.blockyanim",
+          "Animation": "Items/FragmentRPG/Props/Animations/Blade_Slash_Mid/Play.blockyanim",
           "Looping": false,
           "BlendingDuration": 0
         }

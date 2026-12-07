@@ -1,18 +1,18 @@
 {
-  "Model": "Items/FragmentRPG/Props/Trial_Arrow_Hit_Mid.blockymodel",
-  "Texture": "Items/FragmentRPG/Props/Trial_Arrow_Hit_Texture.png",
+  "Model": "Items/FragmentRPG/Props/Blade_Slash_High.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Blade_Slash_Texture.png",
   "EyeHeight": 0.9,
   "MinScale": 1.0,
   "MaxScale": 1.0,
   "HitBox": {
     "Min": {
-      "X": -0.6,
+      "X": -0.82,
       "Y": 0.0,
       "Z": -0.6
     },
     "Max": {
-      "X": 0.6,
-      "Y": 1.94,
+      "X": 0.82,
+      "Y": 2.5,
       "Z": 0.6
     }
   },
@@ -20,7 +20,7 @@
     "Play": {
       "Animations": [
         {
-          "Animation": "Items/FragmentRPG/Props/Animations/Trial_Arrow_Hit_Mid/Play.blockyanim",
+          "Animation": "Items/FragmentRPG/Props/Animations/Blade_Slash_High/Play.blockyanim",
           "Looping": false,
           "BlendingDuration": 0
         }

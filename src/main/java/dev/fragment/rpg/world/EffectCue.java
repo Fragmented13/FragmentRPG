@@ -85,8 +85,8 @@ final class EffectCue {
 
     /**
      * A hit that is a prop (P3 rule 9): the model stood for the unit and for the eye that sees it (Stage.hit: on the
-     * line from its feet to the eye and clear of its box that way, its painted side turned to the eye, the middle of
-     * its ink on the unit), its clip on it from its first frame. The eye is the shot in use, else the overview's: the
+     * line from the middle of its box to the eye and clear of its box that way, its painted side turned to the eye,
+     * the middle of its ink on the unit), its clip on it from its first frame. The eye is the shot in use, else the overview's: the
      * overview sees the units at the ends of the line from up to 37 degrees off, and a hit hung toward the lane's
      * side lay beside a Trork Warrior (0.1.17 in the game). The fight runs the prop, and a fight that is stopped takes
      * it away.

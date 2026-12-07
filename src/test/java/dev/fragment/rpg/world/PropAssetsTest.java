@@ -417,9 +417,9 @@ class PropAssetsTest {
             }
             assertTrue(lowest < d.chest() - own.chest(), d.id() + ": its blocks come no lower than " + lowest + ", as if the floor were lifted with it");
         }
-        assertEquals(6, ofAFight, "the ice impact, the claw swipe and the bite each have two higher copies");
+        assertEquals(14, ofAFight, "the seven hits of a fight (ice impact, claw swipe, bite, fire burst, blade's slash, arrow's hit, arcane hit) each have two higher copies");
         assertTrue(copies >= ofAFight, "and a trial that is a hit may have its own");
-        for (String id : new String[]{"Rpg_Prop_Ice_Impact", "Rpg_Prop_Claw_Swipe", "Rpg_Prop_Bite"}) {
+        for (String id : new String[]{"Rpg_Prop_Ice_Impact", "Rpg_Prop_Claw_Swipe", "Rpg_Prop_Bite", "Rpg_Prop_Fire_Burst", "Rpg_Prop_Blade_Slash", "Rpg_Prop_Arrow_Hit", "Rpg_Prop_Arcane_Hit"}) {
             List<Prop.Def> all = Prop.copies(Prop.def(id));
             assertEquals(List.of(id, id + "_Mid", id + "_High"), all.stream().map(Prop.Def::id).toList(), "the lowest first");
             assertEquals(all, Prop.copies(Prop.def(id + "_High")), "asked through a copy, the same three");
@@ -448,28 +448,38 @@ class PropAssetsTest {
     }
 
     /**
-     * The trials of 2026-12-06 (step 2 of the order of Dec 5): the four hits that still land as one of the game's
-     * particle systems, each drawn and stood as a flat prop of ours. A check plays one beside what a fight uses for
-     * that hit today, so the check's table must name props that are there, fitted as a hit is, with their higher
-     * copies and no lamp, and elements whose landing is still the game's.
+     * The four hits of 2026-12-06 (step 2 of the order of Dec 5): the hits that landed as one of the game's
+     * particle systems, each drawn and stood as a flat prop of ours. Trials in 0.1.26, in the fight since 0.1.27.
+     * A check plays one beside the game's system it took the place of, so the checks' table must name props that are
+     * there, fitted as a hit is, with their higher copies and no lamp; and the fight's data must name each of them.
      */
     @Test
-    void theTrialsOfTheFourHitsAreFlatPropsReadyToBeTaken() throws IOException {
-        JsonObject land = read(DATA.resolve("look.json")).getAsJsonObject("effects").getAsJsonObject("land");
-        assertEquals(List.of("fire", "blade", "arrow", "arcane"), java.util.Arrays.stream(Checks.TRIALS).map(t -> t[0]).toList());
-        for (String[] t : Checks.TRIALS) {
+    void theFourHitsOfDecemberSixAreFightPropsAndTheChecksKnowThem() throws IOException {
+        JsonObject look = read(DATA.resolve("look.json"));
+        String named = look.getAsJsonObject("effects").getAsJsonObject("land").toString() + look.getAsJsonObject("lands");
+        assertEquals(List.of("fire", "blade", "arrow", "arcane"), java.util.Arrays.stream(Checks.DRAWN).map(t -> t[0]).toList());
+        for (String[] t : Checks.DRAWN) {
             String id = t[1];
             Prop.Def d = Prop.def(id);
-            assertTrue(d != null && d.trial() && d.of() == null, id + " is a trial in props.json");
+            assertTrue(d != null && !d.trial() && d.of() == null, id + " is a prop of a fight in props.json");
             assertTrue(d.fits() > 0 && d.front() > 0, id + " is fitted as a hit is: by the wolf's height, hung in front of its target");
             assertTrue(d.lamp().isEmpty(), id + " has no lamp (Angel, Dec 5)");
             assertEquals(List.of(id, id + "_Mid", id + "_High"), Prop.copies(d).stream().map(Prop.Def::id).toList(), id + " has its two higher copies");
             assertTrue(d.ms() >= 700 && d.ms() <= 1100, id + " is over in about a second: " + d.ms());
             assertTrue(Math.abs(d.lean()) <= 0.15, id + " is even about its middle, or nearly: " + d.lean());
-            // what a fight plays for that hit today is still the game's own system: the trial stands beside it
-            assertTrue(land.has(t[2]), "look.json has no landing for " + t[2]);
-            assertFalse(land.get(t[2]).getAsString().startsWith("Rpg_"), t[2] + " already lands as one of ours: " + land.get(t[2]).getAsString());
+            assertTrue(named.contains("\"" + id + "\""), "the fight's data names " + id);
+            assertFalse(t[4].startsWith("Rpg_"), "what " + id + " took the place of was the game's: " + t[4]);
         }
+        // where each lands (look.json; a blade only where the game's files put one in the unit's hand)
+        JsonObject land = look.getAsJsonObject("effects").getAsJsonObject("land"), lands = look.getAsJsonObject("lands");
+        assertEquals("Rpg_Prop_Fire_Burst", land.get("fire").getAsString());
+        assertEquals("Magic_Hit", land.get("arcane").getAsString(), "mends and wards keep arcane's landing until they have their own");
+        for (String unit : List.of("Mage", "Healer", "Owl")) assertEquals("Rpg_Prop_Arcane_Hit", lands.getAsJsonObject(unit).get("Strike").getAsString());
+        assertEquals("Rpg_Prop_Arrow_Hit", lands.getAsJsonObject("Skeleton Archer").get("Shot").getAsString());
+        for (String unit : List.of("Trork Warrior", "Trork Chieftain")) {
+            for (Map.Entry<String, JsonElement> e : lands.getAsJsonObject(unit).entrySet()) assertEquals("Rpg_Prop_Blade_Slash", e.getValue().getAsString(), unit + "'s " + e.getKey());
+        }
+        for (String unit : List.of("Aberrant Brute", "Zombie", "Ghoul", "Warrior", "Tank")) assertFalse(lands.has(unit), unit + " holds no blade the game's files name");
     }
 
     @Test

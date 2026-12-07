@@ -663,16 +663,25 @@ public final class Stage {
      * Fits a hit's picture to a unit as one eye sees it (0.1.18). The overview's eye stands near the middle of the
      * lane and sees the units at its ends from up to 36 degrees off: a drawing hung toward the lane's side is then
      * seen beside its unit, not on it (0.1.17 in the game: a bear's Maul lay a block behind a Trork Warrior). So the
-     * picture faces the eye and stands on the line from the unit's feet to the eye, as far along it as the unit's
-     * box reaches that way, and clear more, less what the drawing already hangs in front of its place.
+     * picture faces the eye and stands on the line from the unit to the eye, as far along it as the unit's box
+     * reaches that way, and clear more, less what the drawing already hangs in front of its place.
+     *
+     * <p>The line starts at the middle of the unit's box, not at its feet (0.1.27, after the first fight with a fire
+     * burst in it): a creature's feet are not under its middle. A Trork Warrior stands hunched, its box 0.84 ahead of
+     * its feet and 0.21 behind, so its body is 0.32 ahead of them; seen from the far end of the lane a burst hung
+     * over its feet began at its back. For a box that is even about its feet nothing changes.
      *
      * <p>lean: where the middle of the picture's ink lies from its place, to the eye's right, at scale 1 (a claw's
      * three marks lean to one side of their drawing); the picture is stood that much to the other side, so that the
-     * ink's middle is on the unit. feet and eye are {f, r} in the lane; enemy: the unit faces the party (-f);
-     * special: a mini-boss or a boss, whose hits may be larger (scale).
+     * ink's middle is on the unit. feet and eye are {f, r} in the lane (no eye, null: one square on to the unit, from
+     * the camera's side); enemy: the unit faces the party (-f); special: a mini-boss or a boss, whose hits may be
+     * larger (scale).
      */
     public static HitPlace hit(Size unit, boolean enemy, boolean special, double[] feet, double[] eye, double fits, double front, double lean, HitNumbers n) {
-        double df = eye[0] - feet[0], dr = eye[1] - feet[1];
+        // the box's middle along the way the unit faces (an enemy faces -f): the line to the eye starts there
+        double middle = feet[0] + (enemy ? -1 : 1) * middle(unit);
+        // no eye: one square on to the unit, from the camera's side of the lane
+        double df = eye == null ? 0 : eye[0] - middle, dr = eye == null ? 1 : eye[1] - feet[1];
         double far = Math.hypot(df, dr);
         if (far < 1e-9) {                               // an eye over the unit: as from the camera's side of the lane
             df = 0;
@@ -682,11 +691,21 @@ public final class Stage {
             dr /= far;
         }
         double scale = scale(unit, special, fits, n);
-        double out = Math.max(0, reach(unit, enemy ? -df : df, dr) + n.clear() - front * scale);
+        double out = Math.max(0, reachFromMiddle(unit, enemy ? -df : df, dr) + n.clear() - front * scale);
         // the eye's right, when it looks at the unit: toward +f for an eye on the +r side
         double rightF = dr, rightR = -df;
         double side = -lean * scale;
-        return new HitPlace(scale, feet[0] + df * out + rightF * side, feet[1] + dr * out + rightR * side, df, dr);
+        return new HitPlace(scale, middle + df * out + rightF * side, feet[1] + dr * out + rightR * side, df, dr);
+    }
+
+    /** How far ahead of its feet the middle of a unit's box lies, along the way it faces (behind them: negative). */
+    public static double middle(Size unit) {
+        return (unit.nose() - unit.tail()) / 2;
+    }
+
+    /** How far a unit's box reaches from its own middle in one direction along the ground (ahead, aside: as reach). */
+    public static double reachFromMiddle(Size unit, double ahead, double aside) {
+        return (unit.nose() + unit.tail()) / 2 * Math.abs(ahead) + unit.halfWide() * Math.abs(aside);
     }
 
     private static double[] rh(double[] lane) {

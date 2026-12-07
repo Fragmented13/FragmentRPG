@@ -122,8 +122,8 @@ final class Prop {
 
         /**
          * How this prop is stood for a unit as one eye sees it (Stage.hit's other form; 0.1.18): its size for the
-         * unit, on the line from its feet to the eye and clear of its box that way, facing the eye, the middle of its
-         * ink on the unit. feet and eye are {f, r} in the lane. A prop with no fit stands at the feet, square to the lane.
+         * unit, on the line from its box's middle to the eye (0.1.27) and clear of its box that way, facing the eye,
+         * its ink's middle on the unit. feet, eye: {f, r} in the lane; no eye: square on. No fit: at the feet, square.
          */
         Stage.HitPlace place(Stage.Size box, boolean enemy, boolean special, double[] feet, double[] eye, Stage.HitNumbers n) {
             return fits > 0 ? Stage.hit(box, enemy, special, feet, eye, fits, front, lean, n) : new Stage.HitPlace(1, feet[0], feet[1], 0, 1);
@@ -257,13 +257,13 @@ final class Prop {
     /**
      * Where a hit's prop stands in the world for a unit and an eye, and how it is turned: the place Stage.hit gives
      * in the lane, at the height of the unit's feet. eye: where the camera is, in the world; null stands the prop for
-     * an eye square on to the lane.
+     * an eye square on to the unit (Stage's own rule since 0.1.27: the world passes no eye of its making).
      */
     record Placed(Vector3d floor, float yaw, double scale) { }
 
     static Placed place(Def def, Arena a, Vector3d feet, Stage.Size box, boolean enemy, boolean special, Vector3d eye, Stage.HitNumbers n) {
         double[] at = a.lane(feet);
-        Stage.HitPlace p = def.place(box, enemy, special, at, eye == null ? new double[]{at[0], at[1] + 1} : a.lane(eye), n);
+        Stage.HitPlace p = def.place(box, enemy, special, at, eye == null ? null : a.lane(eye), n);
         Vector3d w = a.at(p.f(), p.r(), 0);
         return new Placed(new Vector3d(w.x, feet.y, w.z), yaw(a, p.toF(), p.toR()), p.scale());
     }

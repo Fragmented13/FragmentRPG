@@ -19,16 +19,22 @@
  },
 
  "lands": {
-  "about": "What a unit's move lands as where that is not its element's: unit, then the rules' name of the move, then the system or prop. A wolf's Bite is a bite, and its other blows and a bear's are claws (Angel, Dec 5: either claws or a bite); every other unit's blow lands as effects.land has it for the move's element (the Trork Warrior's Bite is a chop on the screen and keeps the plain blow).",
+  "about": "What a unit's move lands as where that is not its element's: unit, then the rules' name of the move, then the system or prop. A wolf's Bite is a bite, and its other blows and a bear's are claws (Angel, Dec 5: either claws or a bite); every other unit's blow lands as effects.land has it for the move's element. Since 0.1.27 (the four hits of Dec 6, after Angel's 'alright next'): the three arcane Strikes are an arcane hit (mends, wards and circles share arcane's landing and keep it until they have a look of their own, so the Strikes are named here and effects.land.arcane is left); the Shot is an arrow's hit; and a blade's slash lands where the game's own files put a blade in the unit's hand: the Trork Warrior and the Trork Chieftain hold Weapon_Battleaxe_Stone_Trork (their roles, read in Assets.zip 0.7.7; the Trork Warrior's Bite is a chop on the screen). The Aberrant Brute's, the Zombie's and the Ghoul's roles name no weapon, so they keep the plain blow, and so do the hero's own plain blows until a class has a weapon in its hand.",
   "Wolf": {"Bite": "Rpg_Prop_Bite", "Strike": "Rpg_Prop_Claw_Swipe", "Rend": "Rpg_Prop_Claw_Swipe"},
-  "Bear": {"Strike": "Rpg_Prop_Claw_Swipe", "Maul": "Rpg_Prop_Claw_Swipe"}
+  "Bear": {"Strike": "Rpg_Prop_Claw_Swipe", "Maul": "Rpg_Prop_Claw_Swipe"},
+  "Mage": {"Strike": "Rpg_Prop_Arcane_Hit"},
+  "Healer": {"Strike": "Rpg_Prop_Arcane_Hit"},
+  "Owl": {"Strike": "Rpg_Prop_Arcane_Hit"},
+  "Skeleton Archer": {"Shot": "Rpg_Prop_Arrow_Hit"},
+  "Trork Warrior": {"Bite": "Rpg_Prop_Blade_Slash", "Heavy Swing": "Rpg_Prop_Blade_Slash"},
+  "Trork Chieftain": {"Heavy Swing": "Rpg_Prop_Blade_Slash", "Sweep": "Rpg_Prop_Blade_Slash", "Crush": "Rpg_Prop_Blade_Slash"}
  },
 
  "effects": {
   "gather":      {"fire": "Fireball_Cast_Charge", "ice": "Ability_ChargedShot_Projectile", "arcane": "Sword_Charge", "plain": "Sword_Charge2", "earth": "Ability_GroundSlam_Spike", "wind": "Buff_Windstrikes", "light": "Aura_Heal"},
   "travel":      {"fire": "Fire_Charge1", "ice": "IceBall", "arcane": "Flying_Orb", "wind": "Ability_Windstrikes", "light": "GreenOrbTrail", "earth": "Ability_GroundSlam_Line"},
   "ground":      {"fire": "Fire_AoE_Spawn", "ice": "Ability_Ice_Explosion", "wind": "Ability_Windstrikes", "arcane": "Magic_Hit", "earth": "Ability_GroundSlam_Line2"},
-  "land":        {"fire": "Impact_Fire", "ice": "Rpg_Prop_Ice_Impact", "arcane": "Magic_Hit", "plain": "Impact_Mace_Basic", "earth": "Impact_Battleaxe_Bash", "wind": "Ability_Windstrikes", "light": "Effect_Heal", "heal": "Effect_Heal"},
+  "land":        {"fire": "Rpg_Prop_Fire_Burst", "ice": "Rpg_Prop_Ice_Impact", "arcane": "Magic_Hit", "plain": "Impact_Mace_Basic", "earth": "Impact_Battleaxe_Bash", "wind": "Ability_Windstrikes", "light": "Effect_Heal", "heal": "Effect_Heal"},
   "crit":        "Impact_Critical",
   "shield":      "Void_Shield",
   "heal":        "Effect_Heal",
@@ -54,8 +60,9 @@
   "lost":     "SFX_Skeleton_Despawn_1",
   "announce": "SFX_Trork_Exertion",
   "stagger":  "SFX_Mace_T2_Signature_Impact",
-  "lands":    {"about": "The sound of a hit that lands as a prop, in place of its element's: claws slash and a bite snaps (until 0.1.21 both were the plain blow's mace). Each was read in Assets.zip on Dec 5 and measured: the slash is bright (its weight round 5 kHz), the bite a wolf's own snap of half a second.",
-               "Rpg_Prop_Claw_Swipe": "SFX_Daggers_T1_Slash_Impact", "Rpg_Prop_Bite": "SFX_Emberwulf_Attack_Bite"},
+  "lands":    {"about": "The sound of a hit that lands as a prop, in place of its element's: claws slash and a bite snaps (until 0.1.21 both were the plain blow's mace). Each was read in Assets.zip on Dec 5 and measured: the slash is bright (its weight round 5 kHz), the bite a wolf's own snap of half a second. Since 0.1.27 a blade's slash sounds as the Trork's battleaxe does in the game (its item, Weapon_Battleaxe_Stone_Trork, names SFX_Battleaxe_T2_Impact: a third of a second, heavy below 200 Hz and above 2 kHz) and an arrow's hit as a fully drawn arrow's (SFX_Arrow_FullCharge_Hit: a snap of a tenth of a second, the loudest of the game's three arrow hits); both read in Assets.zip on Dec 6 and measured, neither heard. The fire burst and the arcane hit keep their elements' sounds.",
+               "Rpg_Prop_Claw_Swipe": "SFX_Daggers_T1_Slash_Impact", "Rpg_Prop_Bite": "SFX_Emberwulf_Attack_Bite",
+               "Rpg_Prop_Blade_Slash": "SFX_Battleaxe_T2_Impact", "Rpg_Prop_Arrow_Hit": "SFX_Arrow_FullCharge_Hit"},
   "hit-heavy": "SFX_T1_Impact_Blunt",
   "hit-crit":  "SFX_Ability_Charged_Shot_Crack",
   "hit-kill":  "SFX_Ability_Ground_Slam_Impact",

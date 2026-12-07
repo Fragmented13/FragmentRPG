@@ -1,6 +1,6 @@
 {
-  "Model": "Items/FragmentRPG/Props/Trial_Arrow_Hit_High.blockymodel",
-  "Texture": "Items/FragmentRPG/Props/Trial_Arrow_Hit_Texture.png",
+  "Model": "Items/FragmentRPG/Props/Arrow_Hit_Mid.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Arrow_Hit_Texture.png",
   "EyeHeight": 0.9,
   "MinScale": 1.0,
   "MaxScale": 1.0,
@@ -12,7 +12,7 @@
     },
     "Max": {
       "X": 0.6,
-      "Y": 2.28,
+      "Y": 1.94,
       "Z": 0.6
     }
   },
@@ -20,7 +20,7 @@
     "Play": {
       "Animations": [
         {
-          "Animation": "Items/FragmentRPG/Props/Animations/Trial_Arrow_Hit_High/Play.blockyanim",
+          "Animation": "Items/FragmentRPG/Props/Animations/Arrow_Hit_Mid/Play.blockyanim",
           "Looping": false,
           "BlendingDuration": 0
         }

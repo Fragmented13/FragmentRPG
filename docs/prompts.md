@@ -128,8 +128,8 @@ step with a mock and the assets; the code is built from the step's prompt here.
 | P3.0 | Six faults: **built and played Nov 30 (0.1.5)**; the hero's pose on a key press and the ice bolt mended in 0.1.6, unseen | Below, with what was built |
 | P3.1 | Stage and lens: **built (0.1.6, 0.1.7), seen in the game Dec 4; 0.1.8 and 0.1.9 mend what the looks found; 0.1.9 is installed and seen** | Below, with what was built |
 | P3.2 | Interface kit, look A: **built Nov 30 (0.1.3, 0.1.4), plates docked**; its "over" half and check 12 follow P3.1 | Below, with what was built |
-| P3.3 | Hit feel. **The ice impact, the claw swipe and the bite land in the fight as props (0.1.17 to 0.1.20, seen); a hit has four weights, a flash and a real stop (0.1.21 to 0.1.25, installed and seen, waiting on Angel's eyes and ears); the four hits with no drawing yet are trials in 0.1.26 (installed and seen, waiting on him)** | Below: each build's prompt and what it did; last, what follows his word on the four trials |
-| P3.4 | The party's moves | After P3.3 |
+| P3.3 | Hit feel. **The ice impact, the claw swipe and the bite land in the fight as props (0.1.17 to 0.1.20, seen); a hit has four weights, a flash and a real stop (0.1.21 to 0.1.25, installed and seen, waiting on Angel's eyes and ears); the four hits of Dec 6 are in the fight since 0.1.27 (installed and played; a hit stands over the middle of a unit's box)** | Below: each build's prompt and what it did |
+| P3.4 | The party's moves. **Next; its first slice is the bolt** | Below, last: "P3.4, first slice" |
 | P3.5 | The enemies' moves | After P3.4 |
 | P3.6 | Sound and music | Alongside P3.4 and P3.5 |
 | P3.7 | Flow | Last |
@@ -470,4 +470,45 @@ The trials he takes enter the fight (after Angel has said which of the four he t
    with a party named). The fire burst hides a wolf's middle for a quarter second: if it is too much on a light
    hit, scale it by the weight in Stage (a number of the stage, never of the world).
 6. Boards to Angel by name. Then P3.4.
+```
+
+**Done as 0.1.27 (Dec 6, by Fable, at his "alright next"; installed and played)**: tech notes, "The four hits in
+the fight, and a hit over the middle of the body". All four were taken as one, and what the prompt left open was
+settled so: arcane's landing stays `Magic_Hit` and the three Strikes are named in `lands`; a blade is the Trork
+Warrior's and the Trork Chieftain's (the game's roles give them a battleaxe; nobody else holds one); the fire
+burst is one size at every weight. Three fights were played (two on the first build by day and by night, one on
+the second by day), not one for each hit, and no Warrior's blow was seen: the hero's other classes are not in the
+world. The first fights showed that a hit over a hunched creature's feet lies off its body from the far end's
+angle; the second build stands a hit over the middle of the unit's box (`Stage.middle`).
+
+What those fights found for the party's moves is the first slice of P3.4:
+
+```
+P3.4, first slice: the bolt (Fireball, Frost Bolt, the Mage's Strike). Read the Motion tab's bar and timings, the
+P3 tab's P3.4 row and the tech notes' "Found, and not mended" first. Timings change in the Motion tab before
+actions.json; BarTest holds every cue list.
+
+1. Measure before changing: /rpg fight 2057603408 recorded, the Fireball and the Strike at the far Trork Warrior.
+   tools/study/fight_flashes.py for the hits, frame_whites.py for the flash's first frame, a whole-screen frame at
+   the hit and each 33 ms after: how much of the target is in the picture, and for how many frames the bolt shows.
+2. A flight as long as its way. Today a bolt's travel is 200 ms whatever the distance (Frost Bolt 160): across the
+   lane that is nothing to see. Propose in the Motion tab a travel by distance (ms a block, with a least and a
+   most), keep a move inside its length, and let BarTest hold the new numbers. Stage works the distance out; the
+   world passes none.
+3. A camera that is there before the bolt lands. Today: a push toward the caster for the wind-up, then a follow
+   shot that glides for the travel; the client's glide covers 12 in a hundred of what is left every sixtieth of a
+   second, so 22 in a hundred of the push is left after 200 ms and the unit at the far end is cut by the screen's
+   edge as it is hit (the overview has 4 in a hundred to spare at each side). Ways to try, cheapest first: leave
+   for the follow shot when the gather ends, not at the release; a follow shot that is the overview itself when
+   caster and target are at the two ends; a faster glide for that one move. Every camera move goes through
+   BattleCamera. Done when the whole target is in the picture from the hit's first frame, at both ends of the
+   line, measured in a recording.
+4. An arcane bolt of our own: effects.travel.arcane is the game's Flying_Orb, lime beside a violet hit. A flight
+   model as fire and ice have (look.json flight) or a trail of our own particles (tools/fx_rpg.py), in the arcane
+   ramp. A trial first (check 9 or a check of its own), Angel's eyes, then look.json.
+5. The white on white of a hit's first tenth of a second is Angel's call on the flash: do not change the flash
+   here. If he picks the softer white, look at a hit's star under it.
+6. Then the moves themselves, one at a time to the bar (Strike, Fireball, Frost Bolt, Maul, Roar, Guard, the
+   potion, Inferno): each with a mock first, as the P3 tab's row has it. Check 13 before any move is built on a
+   clip a creature does not show today.
 ```
