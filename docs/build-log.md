@@ -1910,3 +1910,45 @@ place of evolving forms. The view given: better than the forms I proposed; it is
 centre; a style is one rule on the die, the keyword it leans on, and a look.
 
 **Standing**: nothing decided, nothing in the design doc. Asked of him: when a style is picked.
+
+## 2026-12-10, 14:44 Central: his two calls on styles and passives, and one more check of the whole
+
+His word (15:44 on his clock): "I was thinking maybe you can change into it then once you unlock it you can start
+with it forever. The passives are passives right so they can stay can they do for now I think. Alright I just want
+you to do one more check, just go over anything one more time and see if theres anything you'd change or add".
+By Fable, in the chat; no code, no change to the design doc.
+
+**His calls**: a style is changed into during a run, and once unlocked it can be started with forever. The
+passives stay for now (they ask nothing of the player).
+
+**The check**: the whole of Dec 10's design read once more against the Decisions table and the rules tab, the
+three paper games, and the engine's limits (the nine hotbar keys, the HUD's seven properties, co-op's timer).
+Nothing in it breaks an earlier call beyond the two he has already accepted (ranks; doors on the ladder).
+
+**I would change**
+1. Advantage is earned in the moment and never worn: on 12 of 15 party rolls in both tooled games, and it left
+   the flip unused. A trophy gives it once a fight; radiant against undead becomes more damage.
+2. Turning and stunning break when the creature is hurt (Turn Undead took four of eleven enemy turns).
+3. A hero never loses a whole turn: a paralysed hero keeps a Strike or a Guard. Enemies can still be staggered.
+4. Dice kept from camp are placed on the Seer's own turn, so no roll of another unit asks "now?" and nothing
+   interrupts another player in co-op.
+
+**I would add**
+1. Rank attacks that Taunt cannot pull (a volley on the whole back rank): the back line is in danger and Taunt
+   stays as he wants it.
+2. The keeper at the camp's gate holds the Dungeon's dice, and most are spent at the act's boss: a rest has a face
+   and a price that can be read.
+3. Tools arrive by stage, and the enemies' tricks at the same pace: his point about scale, as a rule.
+4. Nine keys are the budget (Strike, five skills, Guard, Signature, potion): what is new is a passive, a click in
+   the world (the die is clicked to flip it) or takes a skill's place. It is why keeping the passives works.
+5. The numbers on the die never grow: AC, Ward and bonuses stay in one band, and a level raises health and damage.
+6. One die: the d20 says how well a blow lands, and the damage follows from that. No damage dice.
+Smaller: our own names for every power and trick; allies stay simple (no die of their own, the family's trick is
+the passive); acts of seven stages for nine, since a fight holds more (27 to 21 stages takes about a fifth off a
+run, and deeper turns put about that back: an estimate from `pace`, not a simulation).
+
+**Said of size**: it replaces the rules model and its Java twin and remakes every fixture, and the fight's look
+waits on it; core first (dice, ranks, rests, doors) through the simulator, then styles, trophies and dice gear in
+slices.
+
+**Standing**: asked of him whether the draft is written into the design doc with these in. Nothing is there yet.

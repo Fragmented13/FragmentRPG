@@ -290,6 +290,16 @@ rules' own multipliers, before anything is said of balance.** In the same messag
 evolving forms: "mage can go to fire/ice mage, warrior can go to breasker/ crusader": one choice that bends a
 class. Taken up as the better idea (one rule on the die, the keyword it leans on, a look). Asked of him: when a
 style is picked. Still nothing in the design doc.
+**His answers (15:44)**: a style is changed into during a run, "then once you unlock it you can start with it
+forever"; and "the passives are passives right so they can stay". He asked for one more check of the whole. Given
+in the chat (build log, Dec 10, 14:44): to change, advantage earned and never worn, turning and stunning that
+break on damage, a hero who never loses a whole turn, kept dice placed on their owner's turn; to add, rank
+attacks that Taunt cannot pull, the camp gate's keeper holding the Dungeon's dice with most spent at the boss,
+tools and enemy tricks arriving by stage, the nine hotbar keys as the budget for anything active, numbers on the
+die that never grow, one die and no damage dice; smaller, our own names, simple allies, acts of seven stages.
+**Asked of him: whether the draft goes into the design doc with these in. Nothing is there yet; the order after
+his yes is the design doc, then `rules_v0.py` and the simulator for the core (dice, ranks, rests, doors), then
+the rest in slices.**
 A line with a bear and a wolf in it is long, so it is seen from further away and its units are small: one echelon as
 built, or two ranks under a higher eye, is Angel's call (P3 tab, "Open"). A player's own hour of the day works
 (check 14) and was tried on the stage: it changes the picture's colour and gives no long shadows; none is chosen.
