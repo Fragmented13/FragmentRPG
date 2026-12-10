@@ -30,7 +30,7 @@ A strike, a skill or an enemy move counts as built when it has all six.
 
 | Action | Length | Note |
 | --- | --- | --- |
-| Strike | 1.64 s as a caster's bolt; 1.78 s when the striker runs in | A caster's bolt flies for 0.36 s, which makes its Strike 1.64 s: proposed and built Dec 9 (0.1.30). Until then it flew for 0.12 s and its Strike lasted 1.40 s. A fighter runs in at the dash of One turn, timed (0.50 s, Angel's pick), which makes its Strike 1.78 s: proposed, Nov 29 |
+| Strike | 1.64 s as a caster's bolt; 1.78 s when the striker runs in | A caster's bolt flies for 0.36 s, which makes its Strike 1.64 s: proposed and built Dec 9 (0.1.30). Until then it flew for 0.12 s and its Strike lasted 1.40 s. Angel, after a fight on it the same evening: "100x better". A fighter runs in at the dash of One turn, timed (0.50 s, Angel's pick), which makes its Strike 1.78 s: proposed, Nov 29 |
 | Skill on one target | 2.0 to 2.4 s |  |
 | Skill on every enemy | 2.7 s | The board's Lava Wave |
 | Enemy move | 2.5 s | The board's Charge. The rules test assumed 3.5 s. At 2.5 s a run is about 5 minutes shorter, as the main tab's pace table says |

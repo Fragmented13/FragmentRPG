@@ -1720,3 +1720,11 @@ CLAUDE.md; `docs/prompts.md` (P3.4's first slice, items 2 and 4).
   before a bolt lands.
 - Two lessons: say back which part of a move is meant before building; and read the cue list for a move's beats
   before deciding what is wrong with how it shows.
+
+## 2026-12-09, 18:56 Central: his word on the arcane bolt
+
+He opened RPGTEST on 0.1.30 (18:55:41 to 18:56:33 Central), played a fight (seed 985538812) and wrote "100x
+better" (19:56 on his clock). The server's log of that session has no line about the flight: the model was found
+and flown. Recorded in the Motion tab (rev 57), the P3 tab (rev 67) and their copies, CLAUDE.md and the bolt
+prompt. Asked of him: whether Fireball and Frost Bolt should fly as long (0.20 and 0.16 s today against the
+Strike's 0.36). Still not seen by Claude.

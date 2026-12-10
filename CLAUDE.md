@@ -238,13 +238,16 @@ build flew the new bolt in 60 ms and I had called it done. Fireball and Frost Bo
 that evening: when his word names a move, say back which part is meant (the gather at the hand, the bolt, the
 landing) with one picture before building, and send a new drawing as a board first; and read the stage's cue list
 (`cues N`) for a move's beats before deciding what is wrong with how it shows.**
+**His word after a fight on 0.1.30 (Dec 9, 19:56 his time): "100x better".** So the bolt reads at 0.36 s, the void
+blast stays as the stand-in, and 0.36 s is the measure for the Fireball's and the Frost Bolt's flights (0.20 and
+0.16 s today), which he was asked about and has not answered: he likes the fire move as it is.
 A line with a bear and a wolf in it is long, so it is seen from further away and its units are small: one echelon as
 built, or two ranks under a higher eye, is Angel's call (P3 tab, "Open"). A player's own hour of the day works
 (check 14) and was tried on the stage: it changes the picture's colour and gives no long shadows; none is chosen.
 Next: P3.4, the party's moves, and its first slice is the bolt (Fireball's and Frost Bolt's flights as long as
 their way, a camera that is on the target before a bolt lands, an arcane bolt of our own in place of 0.1.29's
-stand-in; the Motion tab first). Still his: his eyes on the arcane bolt (does the void blast read; is 0.36 s
-right) and on the new arcane hit, how the four weights and the stop feel and sound, the flash (the full white, or the softer trial),
+stand-in; the Motion tab first). Still his: whether Fireball and Frost Bolt should fly as long as the Strike
+now does, his eyes on the new arcane hit, how the four weights and the stop feel and sound, the flash (the full white, or the softer trial),
 the two new sounds, his pick between the two block spikes, and anything of 0.1.27's mapping he would have
 otherwise. Not drawn yet: earth, wind and
 light hits, and the support moves, which land on their target as a plain blow does. His condition for all of it:
