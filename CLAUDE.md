@@ -9,7 +9,7 @@ units stand and run, clips, numbers and the hero's clips work. His picks (a 0.50
 Hytale's own death) are in the design doc and in 0.1.2, which played two fights cleanly. P2 is done. P3 (the same
 fight, finished) is planned: Claude played and recorded two fights on Nov 29 and measured them against Angel's bar
 (his Grimwilds pictures and the best-presented turn-based games); the gap, the engine's levers and eight steps
-(P3.0 to P3.7) are in the doc's fourth tab. The first mock of the bar (a new stage, three looks for the interface, a hit
+(P3.0 to P3.7) are in the doc's P3 tab. The first mock of the bar (a new stage, three looks for the interface, a hit
 cut in blocks) went to Angel on Nov 29: he liked the screens and none of the three looks, and found stand-ins hard to
 judge ("it isn't hytale"). A fourth look, D Native (Hytale's own interface language), and look A then went to him laid
 over frames of a third fight played on his flat space, and he picked A (Hewn: dark iron and gold in block steps;
@@ -297,13 +297,37 @@ break on damage, a hero who never loses a whole turn, kept dice placed on their 
 attacks that Taunt cannot pull, the camp gate's keeper holding the Dungeon's dice with most spent at the boss,
 tools and enemy tricks arriving by stage, the nine hotbar keys as the budget for anything active, numbers on the
 die that never grow, one die and no damage dice; smaller, our own names, simple allies, acts of seven stages.
-**Asked of him: whether the draft goes into the design doc with these in. Nothing is there yet; the order after
-his yes is the design doc, then `rules_v0.py` and the simulator for the core (dice, ranks, rests, doors), then
-the rest in slices.**
+Asked of him: whether the draft goes into the design doc with these in.
+**He said "Go ahead" (16:00), and the draft is in the design doc as its own tab, "The d20 draft"** (between the
+main tab and Rules v0; copy `docs/design/d20-draft.md`): his calls of Dec 10 with his words, why (24 of a run's 27
+fights are won 97.5% of the time or more and a camp heals for nothing), the die (one d20 by whoever acts against
+Armour or Ward: crit, hit, graze, miss; a spell never misses outright; its odds by arithmetic: with +5 a blow
+misses outright 20% of the time against Armour 14 and 30% against the Tank's 16), a fight (a rolled order, two
+ranks, rank attacks past Taunt, the nine keys, holds that break on damage), enemies (a trick for each creature,
+the Dungeon's dice at the gate keeper, the nemesis), the run (doors, a camp that costs a food, six camp actions,
+events as checks), what a hero carries (die, weapon, reaction, trophies, rank passive, class power, style), what
+changes in the other tabs, the three paper games, what is not taken, the order of work and six open questions.
+**It is Proposed: nothing of it is simulated or built, and rules v0.3 and the other tabs stand until it has been
+simulated and he has taken it.** Every row says where it comes from (his call, the first or second round of ideas
+he took, a paper game, "my check"). New in the draft and not yet seen by him in the chat: "Armour" as the word
+for the number a blade rolls against; working names of our own for the class powers (Grit, Onrush, Draw Deep,
+Daybreak); styles for the Healer (Dawn Priest, Seer) and the Tank (Warden, Anvil) and one rule for each of the
+eight styles; a first guess of which tool arrives in which act; a level-up chosen at a camp, so a party that goes
+on carries its pick; and how today's stats carry over, which touches his Stats row (with Shape and Between
+fights, three decided rows are touched, and the tab names them). The main tab has a Proposed row for it
+("Core rules") and pointers; the P3 tab says P3.4 is on hold and that ranks would settle the echelon question.
+Its order of work: (1) his read and his answers, (2) the core in the rules model beside v0.3 (the die, ranks, a
+rolled order, Armour and Ward, camps with food, doors), tuned by the simulator to today's target, (3) the Java
+rules and fixtures made again, (4) the fight in the game with the die and two ranks, then P3.4, (5) styles,
+trophies, dice as gear and camp actions in slices. **Step 2 is not begun and waits on his word.** A borrowed name
+(of the tabletop game's powers and tricks) goes into no doc and no file from here on: the paper games' files keep
+the ones they were played under, as a record.
 A line with a bear and a wolf in it is long, so it is seen from further away and its units are small: one echelon as
 built, or two ranks under a higher eye, is Angel's call (P3 tab, "Open"). A player's own hour of the day works
 (check 14) and was tried on the stage: it changes the picture's colour and gives no long shadows; none is chosen.
-Next: his picks for the core gameplay (Dec 10, above) come before any more of P3. Then P3.4, the party's moves. Of its first slice, the bolt, what is left is a camera that is on the target
+Next: his read of the d20 draft and its six open questions (acts of seven stages; styles for the Healer and the
+Tank; where a style is changed; a fallen hero; a breather; the words), and at his word step 2 of its order of work.
+All of that comes before any more of P3. Then P3.4, the party's moves. Of its first slice, the bolt, what is left is a camera that is on the target
 before a bolt lands and, when its turn comes, an arcane bolt of our own in place of 0.1.29's stand-in (the Motion
 tab first); Fireball's and Frost Bolt's flights stay as they are, at his word. Still his: his eyes on the new arcane hit, how the four weights and the stop feel and sound, the flash (the full white, or the softer trial),
 the two new sounds, his pick between the two block spikes, and anything of 0.1.27's mapping he would have
@@ -311,7 +335,7 @@ otherwise. Not drawn yet: earth, wind and
 light hits, and the support moves, which land on their target as a plain blow does. His condition for all of it:
 keep the Hytale style, which is blocks in the world and paintings at the game's own densities on the screen.
 
-- Design doc (four tabs): https://claude.ai/artifact/HT4z6yHfVeFph3org1xaAr
+- Design doc (five tabs; the d20 draft is the second): https://claude.ai/artifact/HT4z6yHfVeFph3org1xaAr
 - Mockups canvas: https://claude.ai/artifact/LTePTHeQssoDujg7nDznRP
 
 ## Start of every session
@@ -322,6 +346,7 @@ keep the Hytale style, which is blocks in the world and paintings at the game's 
 |---|---|
 | The game: pillars, Angel's decisions, a run, combat, units, progression, the classes-and-picks proposal (Dec 4: meters, ranks and tags, mastery in levels, the book), camp, reuse map, engine limits, build order | `docs/design/main.md` |
 | The turn rules, their numbers, what the simulator found | `docs/design/rules-v0.md`, then `rules/rules_v0.py` |
+| The d20 draft (Dec 10; proposed, not simulated, nothing built): the die and its four results with their odds, ranks and reach, each creature's trick and the Dungeon's dice, doors and camps with a price, what a hero carries, the eight styles, what it would change in the other tabs, its order of work and its open questions; the three paper games behind it and the dice box | `docs/design/d20-draft.md`; `rules/playtests/` (three games, `dicebox.py`) |
 | How a turn looks and moves: the bar for a skill, timings, camera, clips, effects, interface, the eight in-game checks | `docs/design/motion-vfx-gui.md` |
 | The rules in Java: what each class is for, how the world side drives a fight, what keeps the port exact | `docs/tech-notes.md`, "The rules in Java"; then the package's own comments |
 | The stage player: cues, segments, the timings file, which timings are the tab's and which are proposals | `docs/tech-notes.md`, "The stage player"; `src/main/resources/rpg/actions.json` |

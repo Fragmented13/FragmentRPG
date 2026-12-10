@@ -1952,3 +1952,64 @@ waits on it; core first (dice, ranks, rests, doors) through the simulator, then 
 slices.
 
 **Standing**: asked of him whether the draft is written into the design doc with these in. Nothing is there yet.
+
+## 2026-12-10, 15:00 to 15:25 Central: the d20 draft is in the design doc (a new tab; proposed, nothing simulated)
+
+His word (16:00 on his clock): "Go ahead", to the question whether the draft should be written into the design doc
+with the last check's changes in. By Fable. No code, no change to the rules model, nothing in the game.
+
+**Written**: a fifth tab in the design doc, "The d20 draft", placed second (between the main tab and Rules v0; tab
+`bd2dcdb8-4613`, body `bd264ae6-27be`, rev 43). Twelve sections: his calls of Dec 10 with his own words; why change
+(the rules tab's numbers); the die; a fight; enemies; the run; what a hero carries; what changes in the other tabs;
+the three paper games; what is not taken from the tabletop game; the order of work; six open questions. Two
+drawings, each looked at as the page renders it: two ranks a side and what melee and range reach, and one stage of
+a run (door, stage, "Camp?", the camp and the Dungeon's die). Every rule row names where it comes from: his call,
+the first or second round of ideas he took, a paper game, or "my check" (the last check's four changes and six
+additions).
+
+**The numbers in it**, each read off a file or worked out:
+- Why change: 24 of a run's 27 fights are won 97.5% of the time or more (the 21 normal fights and the three
+  mini-bosses), 70 to 78% of lost fights are boss fights, a camp heals in full for nothing after six stages of
+  nine, 11 to 12% of party actions repeat the last order (the simulator's own line).
+- The die's odds, by arithmetic on the draft's own table (a script counted the faces; not a simulation): with the
+  +5 everyone rolled on paper, a blow against Armour 11, 14 and 16 is a crit 5%, a hit 70, 55 and 45%, a graze 20%
+  and an outright miss 5, 20 and 30%; against 14 with two dice and the higher kept, 10, 74, 12 and 4%; with the
+  lower kept, under 1, 36, 28 and 36%; a spell against Ward 14 is a crit 5%, a hit 55%, a graze 40% and never a
+  miss. So the first idea round's warning (no attack roll that misses a third of the time) holds at Armour 14 and
+  is at its edge against the Tank's 16; the tab says so under "Not taken".
+- As played on paper: Armour 9 to 16, Ward 12 to 17, flips a rest 0 to 2 at level 3 and 1 to 3 at level 9, the
+  meal 10 health at level 3 and a tenth at level 9, the three games' table as in the third game's file.
+
+**New in the draft, and so not yet seen by him in the chat** (each is marked as mine or as a first draft there):
+- "Armour" as the word for the number a blade rolls against (Ward stays the spells' number).
+- Working names of our own for the four class powers: Grit (Tank), Onrush (Warrior), Draw Deep (Mage), Daybreak
+  (Healer). The creatures' tricks are described and not named. No borrowed name is in the tab.
+- Styles for the Healer (Dawn Priest, Seer) and the Tank (Warden, Anvil), and one rule for each of the eight
+  styles. The Mage's and the Warrior's pairs are his; the kept dice of the paper games became the Seer's mark.
+- Which tool arrives in which act, and which trick the enemies gain beside it: a first guess for the simulator.
+- A level-up is earned at the stages it is today and chosen at a camp, so a party that goes on carries its pick.
+- How today's stats carry over: the six attributes stay; Accuracy and Evasion, the flat Guard and Ward, Crit
+  Chance, Potency and Resolve and the Speed order merge into the die and its two numbers. That touches his Stats
+  row. With Shape (doors on the ladder) and Between fights (a camp chosen and paid for), three decided rows are
+  touched; the tab's "What changes in the other tabs" and the new Decisions row name all three.
+- A blessing never costs a whole turn (the second game's note), and the first round's smaller ideas (loot to
+  identify, scrolls, a narrator's line, a bestiary) are listed as named and not drafted.
+
+**The other tabs**: the main tab (rev 343 to 348) has a Proposed row "Core rules" at the foot of Decisions so far
+(its intro now counts six proposals), a pointer under the title, one under Combat rules, one in Classes and picks
+(a style takes the meter's place; parts 2 to 4 untouched), the open questions' lead, and a note on the meter
+question. The P3 tab (rev 69 to 71): P3.4 is on hold since Dec 10, and the echelon-or-two-ranks row says the draft
+would settle it for two ranks. The Rules v0 and Motion tabs are unchanged: v0.3 stands until the draft has been
+simulated and taken.
+
+**Copies**: `docs/design/d20-draft.md` (new; `xml2md.py` of the tab at rev 43, with each drawing told in a line of
+words), and `docs/design/main.md` and `p3-plan.md` patched with the same sentences.
+
+**Two things caught on the read-back and mended in the tab**: its "From" column had called the two rounds of
+ideas "your first round" and "your second round" (they were offered by me and taken by him: now "first round",
+"second round", explained once at the top); and "one trick a family" where the paper games gave each creature its
+own (now "a trick for each creature").
+
+**Open**: his read of the draft and its six questions (acts of seven stages; styles for the Healer and the Tank;
+where a style is changed and whether twice in a run; a fallen hero; a breather between camps; the words). Step 2
+of its order of work (the core in the rules model beside v0.3, through the simulator) is not begun: asked of him.

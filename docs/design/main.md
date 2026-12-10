@@ -6,6 +6,8 @@ A turn-based dungeon RPG played with Hytale's own creatures. Seventeen of its sy
 
 How a turn looks and moves, and how each piece is built: Motion, VFX and GUI
 
+A draft of the core after your step back of Dec 10, with a d20, two ranks and rests that cost: The d20 draft
+
 ## The game in short
 
 You step out of Hytale's world into a dungeon: a ladder of stages fought in turns against Hytale's own creatures. Your party of four is your hero, your friends' heroes and the creatures you recruit as allies. Between fights you stop at a camp or meet an event on the road, instead of opening menus. It plays solo or in co-op.
@@ -22,7 +24,7 @@ It is not creature collecting, not grid tactics, and not a real-time overhaul of
 
 ## Decisions so far
 
-Twenty-nine are your calls, and Difficulty you left to me. Presentation is your priority of Nov 29 and Interface look your pick of the same night; the rows after them come from your first play sessions in the game, the same day, Effects is your call of Dec 4, and the last five are still proposals: two from the first play sessions and three of Dec 4, on classes and picks. The Status column is a dropdown, so change it as you decide.
+Twenty-nine are your calls, and Difficulty you left to me. Presentation is your priority of Nov 29 and Interface look your pick of the same night; the rows after them come from your first play sessions in the game, the same day, Effects is your call of Dec 4, and the last six are still proposals: two from the first play sessions, three of Dec 4 on classes and picks, and the d20 draft of Dec 10. The Status column is a dropdown, so change it as you decide.
 
 | Topic | Decision | Status |
 | --- | --- | --- |
@@ -61,6 +63,7 @@ Twenty-nine are your calls, and Difficulty you left to me. Presentation is your 
 | Class mechanics | Each class has one small meter of its own on its plate, fed by its skills and bent by its traits. Mana stays the only resource. First drafts: the mage's Weave and the warrior's Momentum, to be tested in the rules model before anything is drawn. Classes and picks, part 1 | Proposed |
 | Pick ranks and tags | A trait can be taken up to three times in a run, each rank stronger. Every pick carries a tag, the picks offered lean toward the tags you hold, and a pick can lead to another that mastery or a feat opens. Classes and picks, part 2 | Proposed |
 | Class card and book | Mastery is counted in levels: a point a level to spend, and set levels that open new picks. A class card at the class's banner in the camp shows it, and a book at the campfire lists every pick you have found, with your record. Classes and picks, parts 3 and 4 | Proposed |
+| Core rules | A d20 rolled by whoever acts, a front and a back rank, camps that cost a food, doors between stages, and a style for each class. Drafted on Dec 10 after your step back toward "more DND", at your "Go ahead". Played three times on paper and not simulated. It touches Shape, Between fights and Stats above. The d20 draft tab | Proposed |
 
 ## A run, start to finish
 
@@ -102,6 +105,8 @@ A slip is a turn spent on a plain Strike in place of the best move. Each tier ad
 A fight is rounds of single actions in Speed order. Everything below is a first draft for the simulator to tune, not a final number.
 
 The rules with exact numbers, as simulated: Rules v0
+
+Proposed on Dec 10 and not simulated: a d20 rolled by whoever acts, a rolled order and two ranks would replace the Order, Targets and Hit and damage rows below. Until then this table stands: The d20 draft
 
 | Rule | First draft |
 | --- | --- |
@@ -233,6 +238,8 @@ Two lessons from your fishing game shape this. Its review found a water's whole 
 ## Classes and picks: a proposal
 
 Proposed on Dec 4 and not decided: each class gets a mechanic of its own, a trait can be taken in three ranks and carries a tag, mastery is counted in levels on a class card, and a book at the campfire records every pick you find. You sent four more Grimwilds pictures that day (three class cards and its book of boons) and asked whether a system like it would work with ours. It does, because it is the finished form of what Progression above already decides: its boons are our level-up picks, and its class level is our mastery. It is milestone 4's work, after the one fight is finished (P3). Only the shape is taken: its names, numbers, words and look stay its own.
+
+On Dec 10 you put styles in place of evolving forms: a Mage becomes a Fire or an Ice Mage, a Warrior a Berserker or a Crusader. In the draft of that day a style takes the meter's place, so part 1 below is kept as the record. Parts 2 to 4 are untouched: The d20 draft
 
 | Their pictures show | We have | The proposal |
 | --- | --- | --- |
@@ -482,7 +489,7 @@ Ten things this doc does not cover yet. None of them blocks milestones 0 to 2.
 
 ## Open questions for you
 
-You answered twelve, and six are still open: the run's size, what gear and picks allies get, and four on classes and picks.
+You answered twelve, and six are still open: the run's size, what gear and picks allies get, and four on classes and picks. Six more, on the d20 draft of Dec 10, are in that tab.
 
 - [x] **Losing.** Retry the stage, restart at the mid-boss checkpoint, or lose the dungeon?   One mid boss check point fail twice run over
 - [x] **Recruit turns.** Does a recruit take its own turn in the order, or act on its owner's turn? Recruit? As in getting new unit? Then for that it u locks for future runs. Recruit as in your party member? That's you choosing what to do for them
@@ -507,7 +514,7 @@ From the quality pass and the healer test of Nov 29:
 
 From the Grimwilds pictures of Dec 4 (Classes and picks):
 
-- [ ] **A mechanic for each class.** Should each class have one small meter of its own on its plate (first drafts: the mage's Weave, the warrior's Momentum), or do skills, keywords and the Signature say enough?
+- [ ] **A mechanic for each class.** Should each class have one small meter of its own on its plate (first drafts: the mage's Weave, the warrior's Momentum), or do skills, keywords and the Signature say enough? In the d20 draft of Dec 10 a style takes the meter's place.
 - [ ] **Ranks.** May a trait be taken up to three times in a run, each rank stronger, with the picks offered leaning toward the tags you hold?
 - [ ] **Mastery in levels.** Should mastery be counted in levels, with a point a level to spend and set levels that open new picks, shown on a class card in the camp?
 - [ ] **The book.** A place at the campfire that lists every pick you have found, with your record: do you want it, and what is it called?
