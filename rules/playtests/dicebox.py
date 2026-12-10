@@ -5,9 +5,9 @@ import sys, json, pickle, random, os
 D = os.path.dirname(os.path.abspath(__file__))
 S, R = os.path.join(D, "state.json"), os.path.join(D, "rng.pkl")
 
-UNITS = {  # name: hp, ac, ward, mana, flow
-    "Tank": (96, 16, 14, 10, 5), "Warrior": (66, 14, 13, 6, 4), "Mage": (54, 11, 16, 16, 7), "Healer": (60, 12, 17, 18, 7),
-    "Trork": (62, 14, 14, 0, 0), "Zombie": (72, 9, 12, 0, 0), "Wolf": (43, 13, 13, 0, 0), "Archer": (58, 13, 13, 0, 0),
+UNITS = {  # name: hp, ac, ward, mana, flow. Level 9, act 2, four heroes (rules v0.3: enemy health x 1.0006, damage x 2.1336); the meal's tenth is in
+    "Tank": (158, 16, 14, 16, 7), "Warrior": (106, 14, 13, 8, 5), "Mage": (73, 11, 16, 26, 9), "Healer": (86, 12, 17, 30, 10),
+    "Trork": (120, 14, 14, 0, 0), "Ghoul": (78, 14, 12, 0, 0), "Archer": (78, 13, 13, 0, 0), "Witch": (78, 11, 16, 0, 0),
 }
 
 def half_up(x):

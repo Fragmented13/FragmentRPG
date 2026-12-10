@@ -279,6 +279,17 @@ rank passives later, a Dungeon die with no blank and monsters that keep pace wit
 evolving, as answered: a form at each act's boss, one of two offered from what the hero did, each a rule-changing
 power, a visible change and a better die. **Asked of him: whether the first draft is written with that trimmed
 set. Still nothing in the design doc.** A paper game is played with the dice box, never from an open tape.
+**He objected (15:23), and was right: "did you change the enemies at all? This was like a starting fight ... but
+you said things that that are most likey late game."** The second game had set a mid-run loadout against a
+level-3 room. Played again fairly (`rules/playtests/2026-12-10-d20-on-paper-3.md`: party and enemies at level 9
+in act 2 by the rules' own scaling), the same loadout made a tense fight: 199 damage taken, 47% of the party's
+health, and the Tank from 158 to 68 in two blows. So "all at once they take the risk out" is withdrawn; what held
+in both games is that advantage came on 12 of 15 party rolls (and left the flip unused) and that a short fight has
+fewer turns than the party has tools. **A paper game sets party and enemies at the same point of a run, by the
+rules' own multipliers, before anything is said of balance.** In the same message he put **styles** in place of
+evolving forms: "mage can go to fire/ice mage, warrior can go to breasker/ crusader": one choice that bends a
+class. Taken up as the better idea (one rule on the die, the keyword it leans on, a look). Asked of him: when a
+style is picked. Still nothing in the design doc.
 A line with a bear and a wolf in it is long, so it is seen from further away and its units are small: one echelon as
 built, or two ranks under a higher eye, is Angel's call (P3 tab, "Open"). A player's own hour of the day works
 (check 14) and was tried on the stage: it changes the picture's colour and gives no long shadows; none is chosen.

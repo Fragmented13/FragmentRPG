@@ -1877,3 +1877,36 @@ reached is in the book and opens as a starting class. Two branches a class to st
 
 **Standing**: he holds every idea of the second round to be good; the test says they cannot all go in at once.
 Asked of him: whether the first draft is written with the trimmed set.
+
+## 2026-12-10, 14:23 Central: his objection to the second game, a third game at scale, and styles
+
+His word (15:23 on his clock): "Well I feel like you kind of didnt of scale, you said all these things but did
+you change the enemies at all? This was like a starting fight mire a less probably a bit harder, but you said
+things that that are most likey late game. Also instead of evolution of character I was maybe thinking just
+changing style in a semse like mage can go to fire/ice mage, warrior can go to breasker/ crusader something like
+that..." By Fable; no code of the plugin, no change to the design doc.
+
+**He was right.** The second game set a mid-run loadout against a level-3 room that got nothing, so its
+comparison measured the setup. Told to him at once, and the game was played again fairly:
+`rules/playtests/2026-12-10-d20-on-paper-3.md`. Party and enemies at level 9 in act 2 by rules v0.3's own
+scaling (enemy health x 1.0006 and damage x 2.1336 for four heroes: a Bite of 41, a Shot and a Hex of 49 against
+heroes of 73 to 158 health); a Trork Warrior and a Ghoul in front of a Skeleton Archer and a Trork Doctor Witch
+whose presence gives the others a d4; the Dungeon's die with no blank. The earlier two games had also left out
+the step for four heroes.
+
+**The numbers**: won at the top of round 4; the party took 199 damage, 47% of its health (15% in the second
+game, 55% in the first); the Tank went from 158 to 68 in the first two enemy blows; one potion, Bulwark, Second
+Wind and a Taunt to stand. Advantage on 12 of the party's 15 rolls, as in the second game. No flip used of eight.
+The enemies attacked on 6 of their 12 turns (Turn Undead took four).
+
+**What I told him**: the second game's verdict is withdrawn in part: at scale the full loadout makes a tense
+fight. What held in both games and so is the rules: advantage from too many places, which also leaves the flip
+with nothing to do; more tools than a short fight has turns for. New: Turn Undead on two undead halves the
+enemy's turns and should break on damage; kept dice have no bad roll; small dice read at a glance; the back rank
+has taken one graze in three games.
+
+**Styles**: read as one choice that bends a class (Mage to Fire or Ice, Warrior to Berserker or Crusader) in
+place of evolving forms. The view given: better than the forms I proposed; it is his own call of Nov 29 made the
+centre; a style is one rule on the die, the keyword it leans on, and a look.
+
+**Standing**: nothing decided, nothing in the design doc. Asked of him: when a style is picked.
