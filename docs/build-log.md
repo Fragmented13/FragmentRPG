@@ -1804,3 +1804,46 @@ own author shows feel, not balance.
 **Standing**: he agrees with the ideas in outline, the die and the ranks included; party size stays four. Nothing
 is in the design doc yet. Asked of him: whether to write it up as a rules draft there and put it through the
 simulator.
+
+## 2026-12-10, 13:57 Central: his calls on the paper game, and a second round of ideas
+
+His word (14:57 on his clock): "Mmm think, enemies that are ranged/ can attack from range could hit backline,
+backline is really squishy so. Taunt I feel like is kind of a specialized skill so its fine, no damage no nothing.
+Resists is interesting maybe another stat? Maybe like quick roll is something we can do. I was thinking of getting
+rid of that no sneak, just that support role/hunter can see what enemies are on the other side passive? Item/Gear?.
+Ok now that you did that fight I wanted you to figure out any more innovative ideas, what more to do character
+passives, gear/item specs and that, items? Crafting? Evolution? You know more ideas before we really lock in. What
+do you think?" By Fable, in the chat; no code, no change to the design doc.
+
+**His five calls on the paper game, as read** (each answers one of its findings):
+1. The back rank: an enemy that attacks from range may hit it, and that is its danger, since it is squishy.
+2. Taunt stays as it is: a specialised skill that costs the turn and does no damage.
+3. Resisting is interesting, perhaps as a stat of its own. Answered: the rules have it already (Ward, and Resolve
+   for keywords): a spell rolls against Ward as a blade rolls against armour, so the actor still rolls.
+4. A quick roll: the die may be fast. Answered: it tumbles in the wind-up and lands with the hit.
+5. No sneak check. What is behind a door is seen by a passive of a support or hunter role, or by an item.
+
+**Offered, the second round** (his list: passives, gear and item specs, items, crafting, evolution):
+- The d20 is gear: a block found, crafted and upgraded (a material that changes its odds, a face etched with a
+  keyword). It shows in every roll.
+- A flip in place of a reroll: opposite faces add to 21. Luck becomes flips a rest.
+- Buffs as small dice that ride on the roll (a d4 added by a blessing, taken by Chill).
+- The monster's trick as a trophy: each family's trick drops and is worn, three to a hero.
+- A property for each of Hytale's weapon types (a spear reaches the back rank, a mace staggers, a battleaxe
+  cleaves a rank, a sword sets up advantage).
+- A passive in front and another behind, on every unit's card.
+- Reactions that are equipped and fire by themselves off a roll: no button.
+- Camp actions, one a member (cook, keep watch, track, sharpen, study), with food as the price of a rest and its
+  buff; tracking is where his scouting passive lives.
+- The dungeon rolls too: it gains a die when the party camps and spends it in view on one of the five elite
+  affixes; the enemy that beats the party returns named on the second try.
+- Evolution as forks: a skill evolves one of two ways, an ally grows into the game's own stronger variant by
+  mastery, one heirloom weapon a class awakens across runs; class branches bend the die each in its own way, in
+  place of the meters of Dec 4.
+Said with it: my three are the die as gear with the flip, the trophies, and the camp actions; crafting should
+serve the die, the trophies and the cooking pot and be no tree of its own; and the cost is scope, so three or four
+for the first draft and the rest on a list.
+
+**Standing**: the core he agrees with (the d20 rolled by whoever acts, ranks, rests with a price, doors, a party
+of four) with his five calls on it. Nothing is in the design doc yet: he wants the ideas in before it is locked.
+Asked of him: which of the second round go into the first draft.

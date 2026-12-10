@@ -258,6 +258,16 @@ tape (`rules/playtests/2026-12-10-d20-on-paper.md`: the napkin rules, the game, 
 things to change before a real draft (the back rank too safe under Taunt, whoever acts should roll, a roll rides
 the wind-up, a failed check must cost something). **Still nothing decided or in the design doc**: the next step,
 if he says so, is a rules draft there and the simulator.
+**His calls on that game (14:57)**: an enemy with range may hit the back rank ("backline is really squishy so");
+Taunt stays as it is ("a specialized skill ... no damage no nothing"); resisting may be a stat of its own (the
+rules have Ward and Resolve: a spell rolls against Ward, so whoever acts still rolls); a quick roll is fine; and
+no sneak check: what is behind a door is seen by a passive of a support or hunter role, or by an item. He then
+asked for "more innovative ideas ... character passives, gear/item specs ... items? Crafting? Evolution? ...
+before we really lock in": a second round went to him in the chat (build log, Dec 10, 13:57: the d20 as gear, a
+flip for a reroll, buffs as small dice, the monster's trick as a trophy, a property for each weapon type, a
+passive in front and another behind, reactions that fire by themselves, camp actions with cooking, a dungeon that
+rolls too, evolution as forks). **He picks which go into the first draft; until then nothing is written into the
+design doc.**
 A line with a bear and a wolf in it is long, so it is seen from further away and its units are small: one echelon as
 built, or two ranks under a higher eye, is Angel's call (P3 tab, "Open"). A player's own hour of the day works
 (check 14) and was tried on the stage: it changes the picture's colour and gives no long shadows; none is chosen.
