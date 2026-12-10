@@ -1733,3 +1733,47 @@ His answer (18:59 Central) to whether Fireball and Frost Bolt should fly as long
 read as: they stay as they are, and told to him as that reading. The P3 tab (rev 69) and its copy, CLAUDE.md and
 the bolt prompt say so. Left of the bolt's slice: the camera on the target before a bolt lands, and a bolt of our
 own art for arcane.
+
+## 2026-12-10, 13:22 Central: a step back to the core gameplay (ideas offered in the chat, nothing decided)
+
+His word (14:22 on his clock): "Alright since we got this far and did all this i want to take a step back and look
+at the game mechanics and core gamplay and that stuff in general, I'm thinking of changing things, before doing it I
+want to see what ideas you can come up with and whatnot see if we can make thos better more fun, etc. I was
+thinking making it more DND however you want to interpret that." By Fable, in the chat. No code and no change to
+the design doc.
+
+**Read first**: the main tab's and the rules tab's copies. What the rules' own numbers say of today's loop (rules
+v0.3, a player who slips on one turn in ten):
+- 24 of a run's 27 fights are won 97.5% of the time or more (21 normal fights at 97.5 to 99.8%, three mini-bosses
+  at 99 to 100%), and a camp heals everyone in full after six stages of nine. Of the fights a party loses, 70 to
+  78% are boss fights. So most fights carry little risk, and what they cost is given back.
+- A turn has five verbs (Strike, a skill, Guard, the Signature, a potion), and the answers to an enemy's shown move
+  are few: Guard, a shield, a Taunt, a Stagger. The simulator repeats its last order on the same target on 11 to
+  12% of party actions (`runs 400`). (A share of four in ten, worked back from `pace`'s 7.5 s an action, was wrong
+  and was not sent: the count is the simulator's own line.)
+- Between fights the game decides: a full heal, three picks at a level-up, and an event that pays or costs.
+
+**Offered**, with "more D&D" read as four things (dice you can see, a dungeon you make choices in, classes with a
+verb of their own, monsters with tricks):
+1. Rests that cost something (a breather or a camp is the player's call; camping has a price).
+2. Doors with tells in place of a fixed ladder (an elite, a treasure, a trap, a shrine; a scout sees more).
+3. Events as checks on a visible d20, by the six attributes (who tries, who helps).
+4. The d20 in the fight: rolled initiative, saves against keywords, natural 20s, advantage and disadvantage in
+   place of today's hidden multipliers; the die as a block prop.
+5. Class features on a rest clock (in place of the meters proposed on Dec 4): a few uses until the next camp.
+6. Monsters with tricks: family traits, weaknesses, bosses that act between turns.
+7. Reactions armed in advance against a shown move (intercept, riposte, counterspell).
+8. A front and a back rank.
+Named as smaller: death saves for a downed hero, unidentified loot and scrolls, a narrator's line, a bestiary in
+the book. Advised against: an attack roll that misses a third of the time, a grid, spell slots and bookkeeping,
+rests that are free. Said of earlier calls: 2 changes "a ladder of stages" and 8 changes "no rows".
+Where to start, as advised: 1 to 3 together (the dungeon and the camp are not built yet), then 4 through the
+simulator; 5 and 6 with milestones 4 and 5.
+
+**Standing**: nothing is decided, and nothing of this is in the design doc. P3.4 (the party's moves) waits, since
+the list of moves may change; all of P3's look (hits, bolts, camera, interface) plays whatever the rules decide.
+What he takes goes the rules' way: the design doc as a proposal, `rules_v0.py`, the simulator, then the Java
+rules. The clear rates stand on a narrow edge (a tier of 3% more enemy damage costs about 15 points), so dice
+mean a retune before anything is built.
+
+**Open**: which ideas he takes, and what he himself has in mind to change.

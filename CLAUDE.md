@@ -242,10 +242,19 @@ landing) with one picture before building, and send a new drawing as a board fir
 blast stays as the stand-in, and 0.36 s is the measure for the Fireball's and the Frost Bolt's flights (0.20 and
 0.16 s today). Asked whether those two should fly as long, he said "think its good, look alright" (19:59), read
 as: they stay as they are.
+**On Dec 10 (14:22 his time) he stepped back from P3 to the game itself**: "i want to take a step back and look at
+the game mechanics and core gamplay ... I'm thinking of changing things, before doing it I want to see what ideas
+you can come up with ... I was thinking making it more DND however you want to interpret that." Ideas went to him
+in the chat (build log, Dec 10: rests with a price, doors with tells, checks and fights on a visible d20, class
+features on a rest clock, monsters with tricks, reactions, ranks; and what not to take from D&D). **Nothing is
+decided, nothing of it is in the design doc, and P3.4 waits on it** (the list of moves may change). What he takes
+goes the rules' way: the design doc as a proposal, `rules_v0.py`, the simulator, then Java. A number about how the
+game plays is read off the simulator's own line before it is said (a repeat share worked back from `pace` was
+four times too high).
 A line with a bear and a wolf in it is long, so it is seen from further away and its units are small: one echelon as
 built, or two ranks under a higher eye, is Angel's call (P3 tab, "Open"). A player's own hour of the day works
 (check 14) and was tried on the stage: it changes the picture's colour and gives no long shadows; none is chosen.
-Next: P3.4, the party's moves. Of its first slice, the bolt, what is left is a camera that is on the target
+Next: his picks for the core gameplay (Dec 10, above) come before any more of P3. Then P3.4, the party's moves. Of its first slice, the bolt, what is left is a camera that is on the target
 before a bolt lands and, when its turn comes, an arcane bolt of our own in place of 0.1.29's stand-in (the Motion
 tab first); Fireball's and Frost Bolt's flights stay as they are, at his word. Still his: his eyes on the new arcane hit, how the four weights and the stop feel and sound, the flash (the full white, or the softer trial),
 the two new sounds, his pick between the two block spikes, and anything of 0.1.27's mapping he would have
