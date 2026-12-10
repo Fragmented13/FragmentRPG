@@ -496,8 +496,8 @@ actions.json; BarTest holds every cue list.
    most), keep a move inside its length, and let BarTest hold the new numbers. Stage works the distance out; the
    world passes none. Done for the caster's Strike alone, as one number, on Dec 9 (0.1.30, at Angel's word on the
    arcane bolt): its travel was 120 ms and is 360 (templates.strike.flight; the Strike is 1.64 s). His word
-   after a fight on it: "100x better". So 0.36 s is the measure for the other two, and whether they change at all
-   is his (he likes the fire move as it is; asked Dec 9).
+   after a fight on it: "100x better". Asked whether the other two should fly as long, he said "think its good,
+   look alright" (Dec 9; read as: they stay as they are). So this item is closed unless he says otherwise.
 3. A camera that is there before the bolt lands. Today: a push toward the caster for the wind-up, then a follow
    shot that glides for the travel; the client's glide covers 12 in a hundred of what is left every sixtieth of a
    second, so 22 in a hundred of the push is left after 200 ms and the unit at the far end is cut by the screen's

@@ -1728,3 +1728,8 @@ better" (19:56 on his clock). The server's log of that session has no line about
 and flown. Recorded in the Motion tab (rev 57), the P3 tab (rev 67) and their copies, CLAUDE.md and the bolt
 prompt. Asked of him: whether Fireball and Frost Bolt should fly as long (0.20 and 0.16 s today against the
 Strike's 0.36). Still not seen by Claude.
+
+His answer (18:59 Central) to whether Fireball and Frost Bolt should fly as long: "think its good, look alright",
+read as: they stay as they are, and told to him as that reading. The P3 tab (rev 69) and its copy, CLAUDE.md and
+the bolt prompt say so. Left of the bolt's slice: the camera on the target before a bolt lands, and a bolt of our
+own art for arcane.
