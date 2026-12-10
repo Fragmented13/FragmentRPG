@@ -2,6 +2,8 @@
 
 The turn rules are at v0.3, tested on 1,000 simulated runs. The base game is now set for a player who slips on one turn in ten: with your two-fails rule that player clears about two runs in three, in about 2 hours 20 minutes. Without a healer the same player clears 31% with four heroes and 61% with one hero and three allies.
 
+Since Dec 10 a second model stands beside this one: the core of a draft with a d20, two ranks and rests that cost. It is tuned to the same target and changes nothing here. These rules stay the game's until that draft is taken: The d20 draft
+
 ## What v0.3 changed
 
 Your go-ahead of Nov 29, after the skill test: the base game is set for a player who makes mistakes, and the harder game moves into tiers.

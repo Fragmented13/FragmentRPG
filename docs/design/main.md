@@ -63,7 +63,7 @@ Twenty-nine are your calls, and Difficulty you left to me. Presentation is your 
 | Class mechanics | Each class has one small meter of its own on its plate, fed by its skills and bent by its traits. Mana stays the only resource. First drafts: the mage's Weave and the warrior's Momentum, to be tested in the rules model before anything is drawn. Classes and picks, part 1 | Proposed |
 | Pick ranks and tags | A trait can be taken up to three times in a run, each rank stronger. Every pick carries a tag, the picks offered lean toward the tags you hold, and a pick can lead to another that mastery or a feat opens. Classes and picks, part 2 | Proposed |
 | Class card and book | Mastery is counted in levels: a point a level to spend, and set levels that open new picks. A class card at the class's banner in the camp shows it, and a book at the campfire lists every pick you have found, with your record. Classes and picks, parts 3 and 4 | Proposed |
-| Core rules | A d20 rolled by whoever acts, a front and a back rank, camps that cost a food, doors between stages, and a style for each class. Drafted on Dec 10 after your step back toward "more DND", at your "Go ahead". Played three times on paper and not simulated. It touches Shape, Between fights and Stats above. The d20 draft tab | Proposed |
+| Core rules | A d20 rolled by whoever acts, a front and a back rank, camps that cost a food, doors between stages, and a style for each class. Drafted on Dec 10 after your step back toward "more DND", at your "Go ahead". Played three times on paper. Its core was put through the simulator the same day and tunes to today's target; the rest is not simulated and nothing is built. It touches Shape, Between fights and Stats above. The d20 draft tab | Proposed |
 
 ## A run, start to finish
 
@@ -106,7 +106,7 @@ A fight is rounds of single actions in Speed order. Everything below is a first 
 
 The rules with exact numbers, as simulated: Rules v0
 
-Proposed on Dec 10 and not simulated: a d20 rolled by whoever acts, a rolled order and two ranks would replace the Order, Targets and Hit and damage rows below. Until then this table stands: The d20 draft
+Proposed on Dec 10, and simulated in its core the same day: a d20 rolled by whoever acts, a rolled order and two ranks would replace the Order, Targets and Hit and damage rows below. Until then this table stands: The d20 draft
 
 | Rule | First draft |
 | --- | --- |

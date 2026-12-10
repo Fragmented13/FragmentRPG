@@ -2013,3 +2013,103 @@ own (now "a trick for each creature").
 **Open**: his read of the draft and its six questions (acts of seven stages; styles for the Healer and the Tank;
 where a style is changed and whether twice in a run; a fallen hero; a breather between camps; the words). Step 2
 of its order of work (the core in the rules model beside v0.3, through the simulator) is not begun: asked of him.
+
+## 2026-12-10, 15:28 to 16:35 Central: his six answers, and the core of the d20 draft in a rules model beside v0.3
+
+His word (16:28 on his clock): "Go ahead, and i answered". Read as: start step 2 of the draft's order of work (the
+core into the rules model beside v0.3, through the simulator), with the answers he typed into the draft tab's six
+open questions. By Fable. No Java, nothing in the game, rules v0.3 untouched (`rules_v0.py trace 7` still equals its
+fixture; nothing under `src/` reads the new model).
+
+**His answers, as he typed them in the tab, and how each was read**
+1. Acts of seven stages: "Keep 9 for now". Nine stay.
+2. Styles for the Healer and the Tank: "Good dont like anvil". Dawn Priest, Seer and Warden are taken; Anvil is out.
+   A draft in its place (Juggernaut: each blow that lands on him puts a d4 on his next roll) is in the tab as an
+   open question.
+3. Changing style: 'As a "event" I think is fine, its changed where it happens no?' A style is changed as an event,
+   played where its deed happens. Whether twice in one run is still open.
+4. A fallen hero: "Down until revived/ passive/item says so". No roll to hold on. In the model a breather and a camp
+   raise the fallen and going on does not: my reading, said to him.
+5. A breather: "Breather is good". In: once between two camps is the model's rule.
+6. The words: "What do you mean?" He did not follow the question. Asked again in the tab in plain words, and
+   answered in the chat.
+
+**Built**: `rules/rules_d20.py` (1,147 lines; it takes the kits, the creatures, the stats, mana, the Signature, the
+potion, the 27 stages and the Rng from `rules_v0.py`, and adds the die, ranks, the rolled order, the flip, rests,
+food, the Dungeon's dice and doors), with the same commands as v0.3's model (`fights`, `runs`, `met`, `tiers`,
+`tune`, `trace`). Tools: `tools/check_d20.py` (775 checks of its arithmetic: the odds against the doc's table and
+against 200,000 rolls of its own dice, the ranks, what a roll lands), `grid_d20.py` (runs under named changes),
+`shape_d20.py` (fights won by act and kind), `tune_d20.py` (bisection to a clear rate), `stagger_d20.py`. Saved
+tables and how each was made: `rules/results/d20/` and its README.
+
+**In the model**: one d20 by whoever acts against Armour or Ward, crit, hit, graze and miss, a spell that never
+misses outright, a rider and a keyword on the same roll, two dice (a target that Guards; an arrow or a spell from
+the front rank), small dice for Chill and Buffet, the flip (Luck // 2 a rest, heroes only), one roll for a move on
+several targets, d20 + Speed once a fight, a front and a back rank with cover, enemies with range aiming at the back
+rank, the Volley, going on, a breather and a camp, food, the Dungeon's dice with the five affixes and the ambush,
+two doors before a normal stage. **Not in it** (the later slices): class powers, reactions, trophies, dice as gear,
+weapon properties, rank passives, styles, each creature's trick, camp actions, events as checks, the nemesis.
+
+**How it was tuned**
+- First numbers (v0.3's multipliers, a generous first door table): four heroes cleared 97% of 200 runs and one hero
+  with three allies 70%.
+- Enemy health gets a further 20% an act (`ACT_HP`): without it act 3's fights lasted 3.4 rounds and its boss 6.6,
+  because nothing is taken off a hero's hit for Guard or Ward any more. Enemy damage lost its step by act.
+- `tune_d20.py` (400 runs a step): with a boss at 1.15 times a normal enemy's damage, base damage x 1.39 (boss
+  x 1.60) and a step of 0.186 for each further hero. Set: 1.39, 1.39, 1.60 and 0.185.
+- 1,000 runs: four heroes 65.9% (act 1 88.4%, act 2 73.2%), one hero and three allies 66.1% (92.5%, 76.9%).
+
+**The numbers** (1,000 runs unless said; v0.3 in brackets)
+- One and three fails: 34.0% and 85.9%, 33.5% and 83.7% (31.7 and 84.7, 35.6 and 87.3). Without a healer: 19.9%
+  and 21.5% (30.8 and 61.1). A full run: 132 and 133 minutes (143, 135). Lost fights that are boss fights: 43% and
+  65% (78, 70).
+- Fights as met, four heroes, acts 1 to 3: normal fights won 98.5, 95.6, 98.0% (99.4, 98.3, 99.2); bosses 73.6,
+  90.3, 94.7% (70.7, 73.7, 81.2); a normal fight 4.4, 5.0, 4.3 rounds, a boss 10.8, 11.3, 10.4; health left when a
+  boss is beaten 67 to 71% (41 to 45).
+- The dice, four heroes: the party's rolls crit 7.4, hit 72.2, graze 17.5, miss 3.0%; the enemies' 4.6, 47.0, 24.4,
+  24.1%; 20 and 10 read a fight; 1.8 flips a fight; 22% of enemy attacks read against the back rank, 43% of the
+  fallen stood there; party turns a skill 69%, a Strike 15%, the Signature 15%, Guard 0.9% (v0.3, 300 runs: Guard
+  3.1%); a Stagger takes 13.5% of the enemies' turns (v0.3: 3.0%).
+- A full run: 12.0 camps (two of them feasts), 3.4 breathers, went on after 11.7 stages; one hero and three allies
+  14.0, 5.0, 8.2 (v0.3: 17 camps, 9 events). Potions bought 31 and 35 (43 to 48). The Dungeon gains 10 and 12 dice.
+- Tiers, four heroes, 500 runs a cell (never slips, one turn in ten, one in five): 85, 65, 44% at the base (89, 68,
+  24); 74, 61, 32 at tier 1; 65, 45, 26 at tier 2; 55, 34, 17 at tier 3; 49, 26, 12 at tier 4. A tier costs about
+  10 points (15), and a newcomer clears 44% (24).
+- What each part is worth (500 runs; tuned 64.6% and 67.0%): no flips 41.0 and 54.8; Guard also halving 83.4 and
+  78.4; the rider on the whole roll 74.6 and 67.0; a roll for each target 61.0 and 61.0; no cover 64.4 and 62.6;
+  range aiming at anyone 76.0 and 68.4; no doors 39.4 and 11.8; an elite leaving no food 42.4 and 20.4; food from
+  normal fights too 68.4 and 71.0; no dice for the Dungeon 72.2 and 81.0; no breather 58.2 and 45.0; a level-up at
+  a camp 65.2 and 49.2; the fallen up when going on 68.0 and 64.8; a free camp after every stage 93.8 and 93.2.
+  Without a healer: tuned 20.6 and 22.0; range aiming at anyone 40.6 and 30.0; free camps 67.8 and 73.4.
+- A Stagger (500 runs, four heroes): the die alone 64.6% cleared and 13.4% of enemy turns taken; the whole roll
+  74.6% and 18.5%; steady for 4 turns 67.4% and 12.4%; a soft Stagger (the action kept at the lower die) 50%.
+- The order: the Tank acts before a Wolf 34% of the time at level 1, 20% at 5, 11% at 10, 4% at 15.
+
+**Changed in the draft by these runs** (each named in the tab's new section, "The core in the simulator")
+1. A blade's rider lands when the die alone, without the bonus, meets the Ward (the whole roll made a Stagger take
+   18.5% of the enemies' turns from four heroes).
+2. An enemy with range aims at the back rank and, within it, by its move's own aim (all of them at the weakest was
+   the first version: it cost the party of one hero 10 points).
+3. A level-up comes where it is earned. My row of the afternoon (chosen at a camp) cost the party of one hero 18
+   points and three fights a run fought a level behind.
+4. Armour and Ward are set by the class or the creature, not worked out from attributes.
+5. Enemy health rises a further 20% an act.
+
+**Found and left to him** (seven open questions in the tab): a Stagger (keep, or soft); Guard (the lower die alone
+is pressed on 0.9% of turns: also halve?); the order (a Speed that does not grow?); a party without a healer (one
+run in five: wait for the slices, or change the aim at a lone back-rank unit); the Tank's second style; a second
+change of style in a run; the names, asked again.
+
+**The design doc**: the draft tab (rev 43 to 178; his answers are revs 44 to 154): his five new calls in its first
+table, the styles table (Anvil out, Juggernaut as a draft), rows for a fallen hero and a breather, the run's
+drawing redrawn with three ways on (go on, a breather, a camp), the new section with its ten tables, the order of
+work (steps 1 and 2 done), the open questions. Main tab rev 348 to 350 (the Proposed row and one pointer say the
+core is simulated). Rules v0 tab rev 44 to 45 (a pointer). Copies refreshed: `d20-draft.md` whole, `main.md` and
+`rules-v0.md` by the same sentences. `docs/tools/xml2md.py` now writes a ticked checklist item as `[x]`.
+
+**Three things that went wrong on the way**: a tuner run of six minutes in the foreground where a coarser scan
+would have done; the first door table and food made the party's run far easier than v0.3's events did, so the first
+clear rates said little; and my own row "a level-up chosen at a camp" did not survive its first measurement.
+
+**Open**: his calls on the seven questions. Then, by the tab's order: those calls settled in the model, and only
+when he takes the core, the Java rules and their fixtures (step 3). Nothing of P3 moved.

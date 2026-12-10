@@ -1,0 +1,36 @@
+coop: 1000 runs with two fails allowed, 65.9% cleared, 10.8% of party actions repeat the last order
+  stage   act  fights  won%  rounds   min  health in  health left  potions in  drunk  downs
+  normal    1    8071  98.5     4.4   2.8        91%          74%         1.7    0.6   0.43
+  mini      1    1036  95.2     7.1   4.4        99%          73%         3.6    1.8   0.74
+  boss      1    1201  73.6    10.8   6.8        99%          67%         3.9    2.5   2.07
+  normal    2    6433  95.6     5.0   3.4        91%          72%         2.9    1.2   0.56
+  mini      2     805  99.6     7.0   4.5        99%          83%         3.9    0.9   0.14
+  boss      2     811  90.3    11.3   7.4        99%          68%         3.9    2.5   1.19
+  normal    3    5196  98.0     4.3   2.9        91%          73%         3.0    1.0   0.34
+  mini      3     707  99.7     7.1   4.6        99%          83%         4.0    0.8   0.14
+  boss      3     696  94.7    10.4   6.8        99%          71%         4.0    2.3   0.78
+  the party's rolls: crit 7.4%, hit 72.2%, graze 17.5%, miss 3.0%  (20.0 a fight)
+  the enemies' rolls: crit 4.6%, hit 47.0%, graze 24.4%, miss 24.1%  (10.3 a fight)
+  enemy attacks read against the front rank 78.0%, the back rank 22.0%; damage taken in front 77.1%, behind 22.9%
+  flips used a fight 1.79; fights with an elite or an ambush from the Dungeon's dice 26.7%
+  party turns: a skill 69.0%, a Strike 14.8%, Guard 0.9%, the Signature 15.3%; turns lost to a Stagger: the enemies' 13.5%, the party's 0.0%; of those who fell, 57% stood in front
+  a full run: camps 12.0, breathers 3.4, went on 11.7; food found 11.7; potions bought 31.3; fights a level behind 0.0; the Dungeon's dice gained 10.0, spent 10.2 (ambushes 1.6)
+  doors taken in a full run: plain 13.9, elite 5.9, treasure 2.7, trap 2.6, shrine 3.4
+solo: 1000 runs with two fails allowed, 66.1% cleared, 13.7% of party actions repeat the last order
+  stage   act  fights  won%  rounds   min  health in  health left  potions in  drunk  downs
+  normal    1    7820  99.4     4.0   2.6        90%          72%         2.0    0.5   0.15
+  mini      1    1011  98.5     6.8   4.2       100%          67%         4.2    2.2   0.26
+  boss      1    1217  76.0    12.1   7.3        99%          61%         4.1    2.9   1.49
+  normal    2    7037  97.6     4.6   3.2        91%          66%         3.1    1.2   0.29
+  mini      2     896  99.1     7.0   4.4        99%          71%         4.2    1.6   0.23
+  boss      2    1000  76.9    11.5   6.9        99%          58%         4.1    3.1   1.40
+  normal    3    5636  98.1     4.2   2.9        91%          66%         3.1    1.2   0.25
+  mini      3     752  99.6     6.9   4.2        99%          69%         4.2    1.5   0.24
+  boss      3     780  84.7    11.3   6.9        99%          59%         4.1    2.9   1.12
+  the party's rolls: crit 6.2%, hit 67.5%, graze 21.2%, miss 5.1%  (17.9 a fight)
+  the enemies' rolls: crit 4.7%, hit 54.6%, graze 23.1%, miss 17.6%  (11.4 a fight)
+  enemy attacks read against the front rank 77.6%, the back rank 22.4%; damage taken in front 80.5%, behind 19.5%
+  flips used a fight 0.62; fights with an elite or an ambush from the Dungeon's dice 29.9%
+  party turns: a skill 73.6%, a Strike 21.9%, Guard 0.5%, the Signature 4.0%; turns lost to a Stagger: the enemies' 0.0%, the party's 0.0%; of those who fell, 60% stood in front
+  a full run: camps 14.0, breathers 5.0, went on 8.2; food found 12.3; potions bought 35.2; fights a level behind 0.0; the Dungeon's dice gained 12.0, spent 12.5 (ambushes 2.0)
+  doors taken in a full run: plain 13.6, elite 6.4, treasure 2.8, trap 2.6, shrine 3.3

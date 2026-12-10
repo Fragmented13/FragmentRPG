@@ -1,0 +1,1147 @@
+#!/usr/bin/env python3
+"""Turn-based RPG mod, the core of the d20 draft: a rules model beside v0.3, and its simulator.
+
+The design doc's tab "The d20 draft" (2026-12-10), as far as step 2 of its order of work goes. It is a proposal
+under test: rules_v0.py (rules v0.3) stays the game's rules until the draft is taken. This file takes from that one
+whatever the draft leaves alone: the kits, the creatures, attribute points and the stats they give, mana, the
+Signature, the potion, the 27 stages, the simulated player's slips.
+
+    python3 rules_d20.py fights [n=1000]    each kind of stage from full health: win rate, rounds, minutes
+    python3 rules_d20.py runs [n=1000]      whole runs with one, two and three fails allowed
+    python3 rules_d20.py met [n=1000]       the fights of those runs as the party meets them, the dice, the rests
+    python3 rules_d20.py tiers [n=500]      runs cleared at each difficulty tier, by how often the player slips
+    python3 rules_d20.py tune [n=200]       whole runs with two fails allowed, for trying a number
+    python3 rules_d20.py trace [seed=1]     the first boss fight for four heroes, every roll printed
+
+Party names choose the parties (coop solo coop-nh solo-nh). A trailing KEY=value (or KIND.key=value, as in
+BOSS.dmg=1.2) changes one number for that call: a key of D below, or of rules_v0's K.
+
+What is in it
+  the die       One d20 by whoever acts, plus BONUS, against the target's Armour (a blade, a claw, an arrow) or its
+                Ward (a spell). A natural 20 is a crit; the number or more is a hit; short by GRAZE or less is a
+                graze (half the damage, no rider, no keyword); anything lower, or a natural 1, is a miss. A spell
+                never misses outright: under a hit it grazes. A blade's rider (Stagger, Buffet) lands when the die
+                alone, without the bonus, also meets the target's Ward (RIDER; the draft first had the whole roll).
+                A spell's keyword lands with its hit; one that v0.3 calls sure lands with a graze too. Nothing is
+                taken off the damage for Armour or Ward and nothing random is added to it: the d20 is the only
+                chance in a blow.
+  two dice      The higher of two (an advantage) or the lower (a disadvantage); one of each cancels. The core has
+                two sources, both a disadvantage: the target Guards, or an arrow or a spell is loosed from the
+                front rank.
+  small dice    A Chilled unit takes a d4 off its rolls. Rolls against a Buffeted unit add a d4.
+  the flip      A hero may turn one of its own dice over (a face f becomes 21 - f): Luck // 2 flips a rest.
+  one roll      A move on several targets rolls once, and each target reads that roll against its own number.
+  the order     d20 + Speed, rolled once a fight.
+  ranks         A front and a back on each side. Melee reaches the enemy's front only; arrows and spells reach
+                anyone. An enemy with range aims at the back rank; within it the move keeps its own aim (an
+                archer's Shot the lowest share of health, a Hex by Threat). A back-rank target has COVER more
+                Armour against arrows while its front holds. When a front is empty its back is the front. A move
+                on a whole rank (Sweep, Volley) is not pulled by Taunt.
+  the run       27 stages as in v0.3. After a stage the party goes on (nothing mends and the fallen stay down),
+                takes a breather (once between two camps: part of its health back, the fallen up) or camps (one
+                food: the fallen up, health and flips back, the trader, and the Dungeon gains a die). A mini-boss,
+                a boss and an elite each leave a food. An act's boss leaves a feast: a camp that costs none.
+                Before a normal stage the party picks one of two doors by their tells: an elite (one enemy with an
+                affix, and a food), a treasure (a potion), a trap (a check that hurts one side), a shrine (some
+                health), or no tell. The Dungeon spends a die in a room now and then (an elite affix on one enemy,
+                or an ambush) and all it has left at the act's boss.
+
+What is not in it yet, by the draft's own order (the slices after the core): class powers, reactions, trophies,
+dice as gear, weapon properties, rank passives, styles, each creature's trick, camp actions, events as checks, the
+nemesis. With none of the heroes' tools in, none of the enemies' tricks is in either.
+
+Every random draw comes from rules_v0's Rng (SplitMix64). A d20 is 1 + int(unit() * 20), a d4 is 1 + int(unit() * 4).
+A move draws in this order: its d20; a second d20 if any of its targets makes it two dice; the attacker's Chill d4;
+then, target by target, the Buffet d4.
+"""
+import sys
+
+import rules_v0 as R0
+from rules_v0 import K, S, Rng, HEROES, ALLIES, ENEMIES, POOL, PARTIES, HEROES_IN, plan, minutes
+
+VERSION = "d20 core, tuned 2026-12-10"
+
+# The draft's numbers, and this model's own where the draft has none (results/d20/README.md lists which).
+D = dict(
+    BONUS=5,            # added to every roll, by everyone, at every level
+    GRAZE=4,            # a blade, a claw or an arrow that falls short by this much or less still grazes
+    GRAZE_DMG=0.5,      # a graze does this share of the damage
+    COVER=2,            # more Armour for a back-rank target against arrows, while its front holds
+    AIM_BACK=1,         # 1: an enemy with range aims at the back rank; 0: at anyone, by its move's own aim
+    RIDER=5,            # a blade's rider lands when the roll meets the target's Ward and this much more: at 5 (the
+                        # bonus) that is the die alone meeting the Ward. The draft had 0; what that does is in results/d20
+    GUARD_CUT=1.0,      # the share of a blow's damage a guarding target takes (1: Guard is the lower die alone,
+                        # as played on paper; v0.3's Guard halved the damage)
+    STAGGER_SOFT=0,     # 0: a Staggered unit loses its next action, as in v0.3; 1: it keeps the action and rolls
+                        # the lower of two dice on it (a trial: results/d20)
+    ONE_ROLL=1,         # 1: a move on several targets rolls once; 0: once a target
+    FLIP_PER_LUCK=0.5,  # a hero's flips a rest: this share of its Luck, rounded down
+    FLIP_GAIN=0.5,      # the simulated player flips when that wins this share of the move's full damage or more
+    # the enemies' health and damage, as the simulator tuned the damage (results/d20). v0.3: 1.48, 1.48 and 1.52
+    NORMAL=dict(hp=0.8, dmg=1.39), MINIBOSS=dict(hp=2.25, dmg=1.39), BOSS=dict(hp=3.6, dmg=1.60, enrage=0.5),
+    ACT_HP=0.2,         # more enemy health each act after the first, on top of rules_v0's ACT_STEP: with nothing
+                        # taken off a hit for Guard or Ward, heroes outgrow health alone
+    ACT_DMG=0.0,        # more enemy damage each act after the first (v0.3: ACT_STEP, 0.06)
+    COOP_HP=0.06,       # more enemy health for each hero after the first (v0.3: 0.06)
+    COOP_DMG=0.185,     # more enemy damage for each hero after the first (v0.3: 0.12)
+    VOLLEY_FROM=10,     # the stage from which an archer may loose a Volley on the whole back rank (act 2 on)
+    # the run. The model's own numbers, all of them
+    LEVEL_AT=0,         # 0: a level-up comes where it is earned, as in v0.3; 1: it is chosen at a camp, so a party
+                        # that goes on carries it (the draft's first wording; what it costs is in results/d20)
+    FOOD_START=2, FOOD_MAX=5,
+    FOOD_BIG=1,         # the food a mini-boss or a boss leaves
+    FOOD_ELITE=1,       # the food an elite behind a door leaves
+    FOOD_DROP=0.0,      # the chance that a normal fight leaves a food
+    BREATHER=1, BREATHER_HEAL=0.3, BREATHER_RAISES=1,
+    ON_RAISES=0,        # 1: the fallen get up (at rules_v0's GETUP) even when the party goes on, as after any win in v0.3
+    DICE_PER_CAMP=1,    # what a camp gives the Dungeon
+    DICE_SPEND=0.34,    # the chance that it spends a die in a room that is not an act's boss
+    ARMOURED=1.75, SWIFT=10, REGEN=0.10, VENGE=1.0, SPLIT=0.4,      # the five elite affixes, in turns
+    DOORS=1, DOOR_W=dict(plain=55, elite=18, treasure=9, trap=9, shrine=9),
+    TRAP_DC=12,         # a trap is a check: d20 + BONUS against this. Passed, the trap takes TRAP_HURT of each
+    TRAP_HURT=0.15,     # enemy's health; failed, of each party member's
+    SHRINE_HEAL=0.2,    # a shrine gives each member this share of its health back. A treasure is a potion
+    MIN_DOOR=0.2,       # minutes, for the estimate only
+    # the simulated player between fights
+    P_CAMP=0.65,        # it camps when the party's health is under this share
+    P_BIG=0.9,          # ... or under this share before a mini-boss or a boss
+    P_LEVEL=1,          # ... or when a level-up waits (1) or not for that alone (0)
+    P_KEEP=1,           # it keeps this much food back for the camp before the next mini-boss or boss
+    P_DIRE=0.35,        # unless the party's health is under this share, or someone is down
+    P_BREATHE=0.75,     # it takes its breather when the party's health is under this share
+)
+
+SK = dict(R0.SK)
+SK["Volley"] = S("Volley", mult=0.7, target="all")      # an archer's move on the whole back rank. First number
+ARROWS = ("Shot", "Volley")
+# What a move on several targets covers: the enemy's front rank, its back rank, one rank of the caster's choice.
+# Any other move on "all" covers everyone if it is a spell and the front rank if it is a blow.
+AREA = {"Cleave": "front", "Slam": "front", "Sweep": "front", "Explosion": "rank", "Volley": "back"}
+AI = {name: t["ai"] for name, t in ENEMIES.items()}
+AI["Skeleton Archer"] = [("Shot", 3, None), ("Volley", 1, "late")]
+
+# Armour, Ward and rank: set by the class or the creature, as Resolve and Threat are, and never by level.
+# The heroes', the Trork Warrior's, the Ghoul's, the Archer's and the Witch's are the paper games'; the Zombie's and
+# the Wolf's Armour too. The rest are first numbers.
+NUM = {
+    "Tank": (16, 14, "front"), "Warrior": (14, 13, "front"), "Mage": (11, 16, "back"), "Healer": (12, 17, "back"),
+    "Bear": (14, 12, "front"), "Wolf": (13, 11, "front"), "Owl": (12, 15, "back"),
+    "Zombie": (9, 10, "front"), "Ghoul": (14, 12, "front"), "Skeleton Archer": (13, 13, "back"),
+    "Trork Warrior": (14, 14, "front"), "Trork Doctor Witch": (11, 16, "back"),
+    "Aberrant Brute": (13, 14, "front"), "Trork Chieftain": (15, 15, "front"),
+}
+AFFIXES = ("armoured", "swift", "regenerating", "vengeful", "splitting")
+DOORS = ("plain", "elite", "treasure", "trap", "shrine")
+MISS, GRAZE, HIT, CRIT = 0, 1, 2, 3
+DEG = ("miss", "graze", "hit", "crit")
+
+
+class Unit(R0.Unit):
+    def __init__(self, name, tmpl, level, side, base, gear=0, mods=None, traits=0, per=None, hero=False):
+        R0.Unit.__init__(self, name, tmpl, level, side, base, gear=gear, mods=mods, traits=traits, per=per)
+        self.armour, self.wardn, self.rank = NUM[name]
+        self.hero = hero
+        self.flips_max = int(D["FLIP_PER_LUCK"] * self.a["luck"]) if hero else 0
+        self.flips = self.flips_max         # kept from fight to fight, as health and Signature charge are
+        self.affix, self.big, self.team, self.stage = None, False, None, 1
+
+    def reset(self):
+        R0.Unit.reset(self)
+        self.order, self.unhurt, self.killer, self.gone, self.shaken = 0, True, None, False, False
+
+
+def d20(rng):
+    return 1 + int(rng.unit() * 20)
+
+
+def d4(rng):
+    return 1 + int(rng.unit() * 4)
+
+
+# ---- ranks
+
+def front(team):
+    """The units melee can reach: the living front rank, or everyone left once it is empty."""
+    f = [u for u in team if u.hp > 0 and u.rank == "front"]
+    return f or [u for u in team if u.hp > 0]
+
+
+def back(team):
+    """The living back rank, while a front stands before it."""
+    if not any(u.hp > 0 and u.rank == "front" for u in team):
+        return []
+    return [u for u in team if u.hp > 0 and u.rank == "back"]
+
+
+def in_front(u):
+    return u.rank == "front" or not any(x.hp > 0 and x.rank == "front" for x in u.team)
+
+
+def reach(u, skl):
+    if skl["stat"] == "magic" or (skl["name"] == "Strike" and K["STRIKE_MAGIC"] * u.magic > u.power):
+        return "spell"
+    return "arrow" if skl["name"] in ARROWS else "melee"
+
+
+def cands(u, skl, team):
+    """Whom a move on one target may reach."""
+    return front(team) if reach(u, skl) == "melee" else [x for x in team if x.hp > 0]
+
+
+def areas(u, skl, team):
+    """The sets of targets a move on several may cover: one set, or two to choose from (a rank of one's choice)."""
+    a = AREA.get(skl["name"], "all")
+    if a == "all" and reach(u, skl) == "melee":
+        a = "front"
+    if a == "front":
+        return [front(team)]
+    if a == "back":
+        return [back(team) or front(team)]
+    if a == "rank":
+        return [r for r in (front(team), back(team)) if r]
+    return [[x for x in team if x.hp > 0]]
+
+
+# ---- the die
+
+def degree(kept, face, need, spell):
+    """kept: the die as it lies. face: the die with its small dice. need: the number to meet, less the bonus."""
+    if kept == 20:
+        return CRIT
+    if kept == 1 and not spell:
+        return MISS
+    if face >= need:
+        return HIT
+    return GRAZE if spell or need - face <= D["GRAZE"] else MISS
+
+
+def rolled(att, tgt, skl, guard=None):
+    """How att's move is rolled against tgt: is it a spell, the face it needs, the face its rider needs (None: it
+    has none, or it is a spell), the dice (+1 the higher of two, -1 the lower, 0 one) and the small dice
+    (0 none, -1 a d4 off, 1 a d4 on, 2 both)."""
+    r = reach(att, skl)
+    spell = r == "spell"
+    number = tgt.wardn if spell else tgt.armour
+    if r == "arrow" and tgt.rank == "back" and any(x.hp > 0 and x.rank == "front" for x in tgt.team):
+        number += D["COVER"]
+    mode = 0
+    if tgt.guard if guard is None else guard:
+        mode -= 1
+    if r != "melee" and in_front(att):
+        mode -= 1
+    if att.shaken:
+        mode -= 1
+    off, on = att.chill > 0, tgt.buffet > 0
+    small = 2 if off and on else -1 if off else 1 if on else 0
+    rneed = None if spell or not skl["kw"] else tgt.wardn + int(D["RIDER"]) - D["BONUS"]
+    return spell, number - D["BONUS"], rneed, max(-1, mode), small
+
+
+_CH = {}
+_D4 = {0: (0,), 1: (1, 2, 3, 4), -1: (-1, -2, -3, -4), 2: tuple(a - b for a in (1, 2, 3, 4) for b in (1, 2, 3, 4))}
+
+
+def chances(need, rneed, mode, small, spell):
+    """The odds of one roll, counted face by face: a crit, a hit, a graze, a miss, and that a blade's rider lands."""
+    key = (need, rneed, mode, small, spell)
+    if key not in _CH:
+        faces = range(1, 21)
+        kept = list(faces) if mode == 0 else [max(a, b) if mode > 0 else min(a, b) for a in faces for b in faces]
+        n = [0, 0, 0, 0]
+        rider = 0
+        for k in kept:
+            for s in _D4[small]:
+                deg = degree(k, k + s, need, spell)
+                n[deg] += 1
+                if deg >= HIT and rneed is not None and (deg == CRIT or k + s >= rneed):
+                    rider += 1
+        tot = float(len(kept) * len(_D4[small]))
+        _CH[key] = (n[CRIT] / tot, n[HIT] / tot, n[GRAZE] / tot, n[MISS] / tot, rider / tot)
+    return _CH[key]
+
+
+def damage(att, tgt, skl):
+    """What a full hit does: Power or Magic times the move. Nothing is taken off for Armour or Ward."""
+    stat = att.magic if skl["stat"] == "magic" else att.power
+    if skl["name"] == "Strike" and K["STRIKE_MAGIC"] * att.magic > att.power:
+        stat = K["STRIKE_MAGIC"] * att.magic
+    raw = stat * skl["mult"]
+    if att.rally > 0:
+        raw *= K["RALLY"]
+    if skl["payoff"] and tgt.has(skl["payoff"]):
+        raw *= K["PAYOFF"]
+    raw *= att.out * tgt.inn
+    if tgt.cover_t > 0:
+        raw *= 1.0 - tgt.cover
+    if tgt.guard:
+        raw *= D["GUARD_CUT"]
+    return raw
+
+
+def expect(att, tgt, skl, guard=None):
+    spell, need, rneed, mode, small = rolled(att, tgt, skl, guard)
+    pc, ph, pg, pm, pr = chances(need, rneed, mode, small, spell)
+    cut = D["GUARD_CUT"] if guard and not tgt.guard else 1.0
+    return damage(att, tgt, skl) * cut * (pc * att.critpow + ph + pg * D["GRAZE_DMG"])
+
+
+def kw_lands(skl, spell, deg, face, rneed):
+    """Does the move's keyword land with this roll? A sure one (Lava Wave's Burn) lands with any blow that lands."""
+    if skl["chance"] >= 1.0:
+        return deg > MISS
+    if deg < HIT:
+        return False
+    return spell or deg == CRIT or face >= rneed
+
+
+def deal(tgt, dmg, att=None):
+    soak = min(tgt.shield, dmg)
+    tgt.shield -= soak
+    was = tgt.hp
+    tgt.hp = max(0, tgt.hp - int(dmg - soak + 0.5))
+    tgt.unhurt = False
+    if was > 0 and tgt.hp == 0:
+        tgt.killer = att
+
+
+def outcome(att, targets, skl, dice, chill, buffs):
+    """What a roll as it lies does to each target: (target, degree, damage, face, rider's face)."""
+    out = []
+    for tgt, b4 in zip(targets, buffs):
+        spell, need, rneed, mode, small = rolled(att, tgt, skl)
+        kept = dice[0] if mode == 0 or len(dice) < 2 else max(dice) if mode > 0 else min(dice)
+        face = kept - chill + b4
+        deg = degree(kept, face, need, spell)
+        dmg = damage(att, tgt, skl) * (att.critpow if deg == CRIT else 1.0 if deg == HIT else D["GRAZE_DMG"] if deg == GRAZE else 0.0)
+        out.append((tgt, deg, max(1, int(dmg + 0.5)) if deg > MISS else 0, face, rneed, spell, kept, need))
+    return out
+
+
+def worth(out):
+    """What the simulated player sees in a roll: the damage that counts, and a kill above all."""
+    return sum(min(dmg, t.hp + t.shield) + (1000.0 if dmg >= t.hp + t.shield else 0.0) for t, deg, dmg, *_ in out)
+
+
+def attack(att, targets, skl, rng, log, res):
+    """One move against its targets. Draws: the d20; a second one if a target makes it two dice; the attacker's
+    Chill d4; then the Buffet d4 of each target that has one. A hero may then flip one of its dice."""
+    groups = [targets] if D["ONE_ROLL"] else [[t] for t in targets]
+    for group in groups:
+        modes = [rolled(att, t, skl)[3] for t in group]
+        dice = [d20(rng)]
+        if any(modes):
+            dice.append(d20(rng))
+        chill = d4(rng) if att.chill > 0 else 0
+        buffs = [d4(rng) if t.buffet > 0 else 0 for t in group]
+        out = outcome(att, group, skl, dice, chill, buffs)
+        flipped = ""
+        if att.hero and att.flips > 0:
+            best, base = None, worth(out)
+            full = damage(att, group[0], skl)
+            for i in range(len(dice)):
+                alt = list(dice)
+                alt[i] = 21 - alt[i]
+                o = outcome(att, group, skl, alt, chill, buffs)
+                gain = worth(o) - base
+                kills = gain >= 1000.0
+                if (kills or (gain >= D["FLIP_GAIN"] * full and (skl["cost"] > 0 or skl is att.sig))) and (
+                        best is None or gain > best[0]):
+                    best = (gain, alt, o, dice[i])
+            if best:
+                att.flips -= 1
+                res["flips"] += 1
+                flipped = ", flips a %d" % best[3]
+                dice, out = best[1], best[2]
+        for tgt, deg, dmg, face, rneed, spell, kept, need in out:
+            res["deg"][att.side][deg] += 1
+            if tgt.side == 0:
+                res["at"][0 if in_front(tgt) else 1] += 1
+            roll = "%s%s%s" % ("/".join(str(d) for d in dice), flipped, (" %+d" % (face - kept)) if face != kept else "")
+            if deg == MISS:
+                log and log("  %s %s %s: rolls %s, needs %d: a miss" % (att.name, skl["name"], tgt.name, roll, need))
+                continue
+            if tgt.side == 0:
+                res["hurt"][0 if in_front(tgt) else 1] += min(dmg, tgt.hp + tgt.shield)
+            deal(tgt, dmg, att)
+            tgt.sigc = min(100, tgt.sigc + K["SIG_PER_HIT"])
+            log and log("  %s %s %s: rolls %s, needs %d: %s for %d (%d left)" % (
+                att.name, skl["name"], tgt.name, roll, need, DEG[deg], dmg, tgt.hp))
+            if skl["kw"] and tgt.hp > 0 and kw_lands(skl, spell, deg, face, rneed):
+                kw = skl["kw"]
+                if kw == "burn":
+                    tgt.burn_t, tgt.burn_d = max(tgt.burn_t, skl["turns"]), max(tgt.burn_d, K["BURN_MULT"] * att.magic * att.out)
+                elif kw == "chill":
+                    tgt.chill = max(tgt.chill, skl["turns"])
+                elif kw == "buffet":
+                    tgt.buffet = max(tgt.buffet, skl["turns"])
+                elif kw == "stagger" and tgt.steady == 0:
+                    tgt.stag = True
+                log and log("    %s: %s" % (tgt.name, kw))
+
+
+# ---- the enemies
+
+def pick_target(e, skl, party, rng):
+    alive = [p for p in party if p.hp > 0]
+    if not alive:
+        return None
+    taunters = [p for p in alive if p.taunt > 0]
+    if taunters:
+        return taunters[0]
+    # an enemy with range aims at the back rank; a blow reaches the front only. Within the rank, the move's own
+    # aim: the weakest (an archer's Shot), or by Threat
+    pool = front(party) if reach(e, skl) == "melee" else ((D["AIM_BACK"] and back(party)) or alive)
+    if skl["aim"] == "weak":
+        return min(pool, key=lambda p: (p.hp / p.max_hp, p.slot))
+    return pool[rng.pick([p.threat * (2.0 if p.guard else 1.0) for p in pool])]
+
+
+def choose_intent(e, party, foes, rng):
+    opts = []
+    for name, wt, cond in AI[e.name]:
+        if cond == "hurt" and not any(0 < f.hp < 0.7 * f.max_hp for f in foes):
+            continue
+        if cond == "once" and e.once:
+            continue
+        if cond == "late" and e.stage < D["VOLLEY_FROM"]:
+            continue
+        opts.append((name, wt, cond))
+    name, _, cond = opts[rng.pick([o[1] for o in opts])]
+    if cond == "once":
+        e.once = True
+    skl = SK[name]
+    tgt = pick_target(e, skl, party, rng) if skl["kind"] == "attack" and skl["target"] == "one" else None
+    return [skl, tgt]
+
+
+def enemy_act(e, party, foes, rng, log, res):
+    skl, tgt = e.intents.pop(0)
+    k = skl["kind"]
+    if k == "attack":
+        if skl["target"] == "all":
+            tg = areas(e, skl, party)[0]
+            res["erank"] += 1
+            if tg:
+                attack(e, tg, skl, rng, log, res)
+        else:
+            taunters = [p for p in party if p.hp > 0 and p.taunt > 0]
+            if taunters:
+                tgt = taunters[0]
+            elif tgt is None or tgt.hp <= 0 or tgt not in cands(e, skl, party):
+                tgt = pick_target(e, skl, party, rng)
+            if tgt is not None:
+                res["eone"] += 1
+                attack(e, [tgt], skl, rng, log, res)
+    elif k == "heal":
+        hurt = [f for f in foes if f.hp > 0]
+        f = min(hurt, key=lambda f: (f.hp / f.max_hp, f.slot))
+        f.hp = min(f.max_hp, f.hp + int(e.magic * skl["mult"] + 0.5))
+        log and log("  %s %s on %s (%d)" % (e.name, skl["name"], f.name, f.hp))
+    elif k == "rally":
+        for f in foes:
+            if f.hp > 0:
+                f.rally = skl["turns"]
+        log and log("  %s %s" % (e.name, skl["name"]))
+    if len(e.intents) < e.acts():
+        e.intents.append(choose_intent(e, party, foes, rng))
+
+
+# ---- the simulated player in a fight: rules_v0's, reading the die
+
+def incoming(party, foes, me):
+    """Expected damage each member takes from the moves the enemies have shown; and what `me` would take guarding."""
+    inc = {id(p): 0.0 for p in party}
+    one = {id(p): 0.0 for p in party}
+    grd = 0.0
+    for e in foes:
+        if e.hp <= 0 or e.stag:
+            continue
+        for skl, tgt in e.intents:
+            if skl["kind"] != "attack":
+                continue
+            if skl["target"] == "all":
+                for p in areas(e, skl, party)[0]:
+                    inc[id(p)] += expect(e, p, skl)
+                    if p is me:
+                        grd += expect(e, p, skl, True)
+            elif tgt is not None and tgt.hp > 0:
+                x = expect(e, tgt, skl)
+                inc[id(tgt)] += x
+                one[id(tgt)] += x
+                if tgt is me:
+                    grd += expect(e, tgt, skl, True)
+    return inc, one, grd
+
+
+def attack_value(u, f, s):
+    spell, need, rneed, mode, small = rolled(u, f, s)
+    pc, ph, pg, pm, pr = chances(need, rneed, mode, small, spell)
+    full, left = damage(u, f, s), f.hp + f.shield
+    v = kill = 0.0
+    for p, d in ((pc, full * u.critpow), (ph, full), (pg, full * D["GRAZE_DMG"])):
+        v += p * min(d, left)
+        if d >= left:
+            kill += p
+    v += kill * 0.8 * max(f.power, f.magic)
+    if s["kw"]:
+        ch = (1.0 - pm) if s["chance"] >= 1.0 else (pc + ph) if spell else pr
+        if s["kw"] == "stagger" and f.steady == 0 and not f.stag:
+            v += ch * 1.2 * max(f.power, f.magic)
+        elif s["kw"] == "burn" and f.burn_t == 0:
+            v += ch * min(f.hp, K["BURN_MULT"] * u.magic * s["turns"])
+        elif s["kw"] == "chill" and f.chill == 0:       # a d4 off its rolls: about an eighth of what it would do
+            v += ch * s["turns"] * 0.125 * max(f.power, f.magic) * f.acts()
+        elif s["kw"] == "buffet" and f.buffet == 0:     # about two more blows a round land on it, each a d4 better
+            v += ch * min(f.hp, s["turns"] * 2.0 * 0.125 * max(u.power, u.magic) * 1.3)
+    return v * (1.15 if f.t.get("heals") else 1.0)
+
+
+def choose_action(u, party, foes, state):
+    """A decent player: reads the enemies' shown moves, then takes the action worth the most."""
+    allies = [p for p in party if p.hp > 0]
+    live = [f for f in foes if f.hp > 0]
+    inc, one, grd = incoming(party, foes, u)
+    mine = inc[id(u)]
+    opts = []
+
+    def consider(v, kind, skl=None, tgt=None):
+        opts.append((v, -len(opts), kind, skl, tgt))
+
+    def doomed(p):
+        return inc[id(p)] >= p.hp + p.shield
+
+    best_locked, locked_cost, strike_at = 0.0, 0.0, None
+    kit = list(u.kit) + ([u.sig] if u.sig and u.sigc >= 100 else [])
+    for s in kit:
+        k = s["kind"]
+        v, tgt = 0.0, None
+        if k == "attack":
+            if s["target"] == "all":
+                v, tgt = max(((sum(attack_value(u, f, s) for f in g), g) for g in areas(u, s, foes)),
+                             key=lambda x: (x[0], -x[1][0].slot))
+            else:
+                v, tgt = max(((attack_value(u, f, s), f) for f in cands(u, s, foes)), key=lambda x: (x[0], -x[1].slot))
+        elif k == "heal":
+            amt = u.magic * s["mult"]
+
+            def worth_heal(p):
+                return min(amt, p.max_hp - p.hp) * (2.5 if doomed(p) else 1.2 if p.hp < 0.5 * p.max_hp else 0.5)
+            if s["target"] == "allies":
+                v = sum(worth_heal(p) for p in allies)
+            else:
+                v, tgt = max(((worth_heal(p), p) for p in allies), key=lambda x: (x[0], -x[1].slot))
+        elif k == "shield":
+            amt = u.magic * s["mult"]
+            v, tgt = max(((min(amt, inc[id(p)]) * (2.0 if doomed(p) else 1.0) if p.shield == 0 else 0.0, p) for p in allies),
+                         key=lambda x: (x[0], -x[1].slot))
+        elif k == "bulwark":
+            v = min(s["mult"] * u.max_hp, mine) * (2.0 if doomed(u) else 1.0) if u.shield == 0 else 0.0
+        elif k == "taunt":
+            if u.taunt == 0:
+                v = sum(one[id(p)] * (2.0 if doomed(p) else 0.6) for p in allies if p is not u) * 0.7
+        elif k == "cover":
+            v = sum(inc.values()) * s["mult"] * 1.5 if not any(p.cover_t > 0 for p in allies) else 0.0
+        elif k == "bastion":
+            v = sum(inc.values()) * s["mult"] * 1.5
+        elif k == "rally":
+            if not any(p.rally > 0 for p in allies) and sum(f.hp for f in live) > 40:
+                v = 0.2 * s["turns"] * sum(1.2 * max(p.power, p.magic) for p in allies)
+        elif k == "revive":
+            v = sum(0.6 * p.max_hp for p in party if p.hp <= 0) + sum(
+                min(u.magic * s["mult"], p.max_hp - p.hp) * 0.8 for p in allies)
+        if s["cost"] <= u.mana:
+            if s["name"] == "Strike":
+                strike_at = len(opts)
+            consider(v, "skill", s, tgt)
+        elif v > best_locked:
+            best_locked, locked_cost = v, s["cost"]
+    short = locked_cost - u.mana - u.flow           # what next turn's Flow alone leaves missing
+
+    def gain(g):
+        return 0.5 * best_locked * min(1.0, g / short) if short > 0 and g > 0 else 0.0
+    if mine > 0:                # Guard: attacks on you keep the lower of two dice
+        consider((mine - grd) * (2.5 if doomed(u) and grd < u.hp + u.shield else 0.5) + gain(K["GUARD_FLOW"] * u.flow), "guard")
+    if strike_at is not None:
+        v, o, kind, skl, tgt = opts[strike_at]
+        opts[strike_at] = (v + gain(K["STRIKE_FLOW"] * u.flow), o, kind, skl, tgt)
+    return max(opts, key=lambda o: (o[0], o[1]))
+
+
+def act(u, party, foes, rng, state, log, res):
+    """One action of a party member."""
+    if state["potions"] > 0 and u.hp < K["QUICK_BELOW"] * u.max_hp:
+        state["potions"] -= 1           # a quick sip before the action, once a turn
+        u.hp = min(u.max_hp, u.hp + int(K["POTION"] * u.max_hp + 0.5))
+        log and log("  %s drinks a potion (%d)" % (u.name, u.hp))
+    v, _, kind, s, tgt = choose_action(u, party, foes, state)
+    live = [f for f in foes if f.hp > 0]
+    allies = [p for p in party if p.hp > 0]
+    if K["SLIP"] > 0 and rng.unit() < K["SLIP"]:        # a slip: a plain Strike on a random enemy in reach
+        pool = cands(u, SK["Strike"], foes)
+        kind, s, tgt = "skill", SK["Strike"], pool[rng.pick([1] * len(pool))]
+    if kind == "guard":
+        u.guard = True
+        u.mana = min(u.max_mana, u.mana + K["GUARD_FLOW"] * u.flow)
+        log and log("  %s guards" % u.name)
+    else:
+        if s is u.sig:
+            u.sigc = -K["SIG_PER_ACTION"]
+        u.mana -= s["cost"]
+        if s["name"] == "Strike":
+            u.mana = min(u.max_mana, u.mana + K["STRIKE_FLOW"] * u.flow)
+        k = s["kind"]
+        if k == "attack":
+            attack(u, tgt if isinstance(tgt, list) else [tgt], s, rng, log, res)
+        elif k in ("heal", "revive"):
+            amt = int(u.magic * s["mult"] + 0.5)
+            if k == "revive":
+                for p in party:
+                    if p.hp <= 0:
+                        p.hp = int(0.3 * p.max_hp + 0.5)
+                allies = [p for p in party if p.hp > 0]
+            for p in (allies if s["target"] == "allies" else [tgt]):
+                p.hp = min(p.max_hp, p.hp + amt)
+            log and log("  %s %s (%d each)" % (u.name, s["name"], amt))
+        elif k == "shield":
+            tgt.shield, tgt.shield_t = max(tgt.shield, u.magic * s["mult"]), s["turns"]
+            log and log("  %s %s on %s" % (u.name, s["name"], tgt.name))
+        elif k == "bulwark":
+            u.shield, u.shield_t = max(u.shield, s["mult"] * u.max_hp), s["turns"]
+            log and log("  %s %s" % (u.name, s["name"]))
+        elif k in ("cover", "bastion"):
+            for p in allies:
+                p.cover, p.cover_t = s["mult"], s["turns"]
+            log and log("  %s %s" % (u.name, s["name"]))
+        elif k == "rally":
+            for p in allies:
+                p.rally = s["turns"]
+            log and log("  %s %s" % (u.name, s["name"]))
+        if k in ("taunt", "bastion"):
+            u.taunt = max(u.taunt, s["turns"])
+            for f in live:
+                for it in f.intents:
+                    if it[0]["kind"] == "attack" and it[0]["target"] == "one":
+                        it[1] = u
+            k == "taunt" and log and log("  %s %s" % (u.name, s["name"]))
+    u.sigc = min(100, u.sigc + K["SIG_PER_ACTION"])
+    one = tgt[0] if isinstance(tgt, list) else tgt
+    return (kind, s["name"] if s else None, one.slot if one is not None else None)
+
+
+def upkeep(u, log):
+    if u.affix == "regenerating" and u.unhurt and 0 < u.hp < u.max_hp:
+        u.hp = min(u.max_hp, u.hp + int(D["REGEN"] * u.max_hp + 0.5))
+        log and log("  %s regenerates (%d)" % (u.name, u.hp))
+    u.unhurt = True
+    was = u.hp
+    R0.upkeep(u, log)
+    if u.hp < was:
+        u.unhurt = False
+
+
+def the_fallen(foes, party, log):
+    """What an elite leaves as it falls: a Vengeful one hits whoever killed it, a Splitting one leaves two."""
+    for f in list(foes):
+        if f.hp > 0 or f.gone:
+            continue
+        f.gone = True
+        if f.affix == "vengeful" and f.killer is not None and f.killer.hp > 0:
+            dmg = max(1, int(D["VENGE"] * f.power + 0.5))
+            deal(f.killer, dmg)
+            log and log("  %s, dying, hits %s for %d (%d left)" % (f.name, f.killer.name, dmg, f.killer.hp))
+        elif f.affix == "splitting":
+            for _ in range(2):
+                c = Unit(f.name, f.t, f.level, 1, K["ENEMY_BASE"], per=K["ENEMY_PER_LEVEL"])
+                c.power, c.magic, c.stage, c.team = f.power, f.magic, f.stage, foes
+                c.max_hp = c.hp = max(1, int(D["SPLIT"] * f.max_hp + 0.5))
+                c.order, c.slot = f.order, len(party) + len(foes)
+                foes.append(c)
+            log and log("  %s splits in two" % f.name)
+
+
+def fight(party, foes, rng, state=None, log=None, ambush=False):
+    """Plays one fight. Party members keep their health, Signature charge and flips; everything else starts fresh."""
+    state = state if state is not None else {"potions": 0}
+    for i, u in enumerate(party + foes):
+        u.slot = i
+        u.reset()
+        u.team = party if u.side == 0 else foes
+    for u in party + foes:              # the order: d20 + Speed, rolled once
+        u.order = d20(rng) + u.speed + (D["SWIFT"] if u.affix == "swift" else 0)
+    res = dict(win=False, rounds=0, pa=0, ra=0, ea=0, downs=0, rep=0, flips=0, eone=0, erank=0,
+               deg=[[0, 0, 0, 0], [0, 0, 0, 0]], at=[0, 0], hurt=[0.0, 0.0],
+               did=dict(strike=0, skill=0, guard=0, sig=0), lost=[0, 0], fell=[0, 0])
+    last = {}
+    if log:
+        log("order: " + ", ".join("%s %d" % (u.name, u.order) for u in sorted(
+            (u for u in party + foes if u.hp > 0), key=lambda u: (-u.order, u.side, u.slot))) + (" (an ambush)" if ambush else ""))
+    for rnd in range(1, K["MAX_ROUNDS"] + 1):
+        res["rounds"] = rnd
+        log and log("round %d" % rnd)
+        for e in foes:
+            while e.hp > 0 and len(e.intents) < e.acts():
+                e.intents.append(choose_intent(e, party, foes, rng))
+        order = [u for u in party + foes if u.hp > 0]
+        order.sort(key=lambda u: (-(u.order + (1000 if ambush and rnd == 1 and u.side == 1 else 0)), u.side, u.slot))
+        turns = [(u, True) for u in order] + [(u, False) for u in order if u.acts() > 1]
+        for u, first in turns:
+            if u.hp <= 0:
+                continue
+            if first:
+                upkeep(u, log)
+                if u.hp <= 0:
+                    res["downs"] += u.side == 0
+                    the_fallen(foes, party, log)
+                    if not any(f.hp > 0 for f in foes):
+                        res["win"] = True
+                        return res
+                    if not any(p.hp > 0 for p in party):
+                        return res
+                    continue
+            if u.stag:
+                u.stag, u.steady = False, K["STEADY_TURNS"]
+                res["lost"][u.side] += 1
+                if D["STAGGER_SOFT"]:
+                    u.shaken = True
+                    log and log("  %s is staggered: the lower of two dice" % u.name)
+                else:
+                    log and log("  %s is staggered and loses the action" % u.name)
+                    if u.side == 1:
+                        u.intents.pop(0)
+                        if len(u.intents) < u.acts():
+                            u.intents.append(choose_intent(u, party, foes, rng))
+                    continue
+            before = [p.hp > 0 for p in party]
+            if u.side == 0:
+                res["pa"] += 1
+                res["ra"] += u.sig is None
+                key = act(u, party, foes, rng, state, log, res)
+                res["did"]["guard" if key[0] == "guard" else "strike" if key[1] == "Strike" else
+                           "sig" if u.sig is not None and key[1] == u.sig["name"] else "skill"] += 1
+                res["rep"] += last.get(u.slot) == key       # the same order on the same target as its last turn
+                last[u.slot] = key
+            else:
+                res["ea"] += 1
+                enemy_act(u, party, foes, rng, log, res)
+            u.shaken = False
+            the_fallen(foes, party, log)
+            for b, p in zip(before, party):
+                if b and p.hp <= 0:
+                    res["downs"] += 1
+                    res["fell"][0 if p.rank == "front" else 1] += 1
+            if not any(f.hp > 0 for f in foes):
+                res["win"] = True
+                return res
+            if not any(p.hp > 0 for p in party):
+                return res
+    return res
+
+
+# ---- the run
+
+def foe(name, st, heroes, mods=None):
+    m = dict(mods or D["NORMAL"])
+    act = 1.0 + K["ACT_STEP"] * (st["act"] - 1)
+    m["hp"] = m.get("hp", 1.0) * act * (1.0 + D["ACT_HP"] * (st["act"] - 1)) * (1.0 + D["COOP_HP"] * (heroes - 1))
+    m["dmg"] = m.get("dmg", 1.0) * (1.0 + D["ACT_DMG"] * (st["act"] - 1)) * (1.0 + D["COOP_DMG"] * (heroes - 1)) * (
+        1.0 + K["TIER_STEP"] * K["TIER"])
+    u = Unit(name, ENEMIES[name], st["level"], 1, K["ENEMY_BASE"], mods=m, per=K["ENEMY_PER_LEVEL"])
+    u.stage, u.big = st["stage"], mods is not None
+    return u
+
+
+def encounter(st, rng, heroes=1):
+    pool = POOL + (["Trork Doctor Witch"] if st["stage"] >= 4 else [])
+    foes = []
+    if st["kind"] == "normal":
+        n = 3 if st["act"] == 1 else 4
+    elif st["kind"] == "mini":
+        foes.append(foe("Aberrant Brute", st, heroes, D["MINIBOSS"]))
+        n = 2
+    else:
+        foes.append(foe("Trork Chieftain", st, heroes, D["BOSS"]))
+        n = 2
+    for _ in range(n):
+        foes.append(foe(pool[rng.pick([1] * len(pool))], st, heroes))
+    return foes
+
+
+def hero(name, level):
+    return Unit(name, HEROES[name], level, 0, K["HERO_BASE"], gear=R0.gear(level), traits=level // K["HERO_TRAIT_EVERY"], hero=True)
+
+
+def ally(name, level):
+    return Unit(name, ALLIES[name], level, 0, K["ALLY_BASE"], gear=R0.gear(level), traits=level // K["ALLY_TRAIT_EVERY"])
+
+
+def make_party(kind, level, old=None):
+    heroes, allies = PARTIES[kind]
+    party = [hero(n, level) for n in heroes] + [ally(n, level) for n in allies]
+    if old:
+        for p, o in zip(party, old):
+            p.hp = max(1, int(p.max_hp * o.hp / o.max_hp + 0.5)) if o.hp > 0 else 0
+            p.sigc, p.flips = o.sigc, min(p.flips_max, o.flips)
+    return party
+
+
+def affix(foes, rng, face=None):
+    """One elite affix on an enemy of the room that has none: a normal enemy first, then the big one, which never
+    splits. Armoured: more health. Swift: SWIFT more on its order roll. Regenerating: heals at the start of its turn
+    if nothing hurt it since its last. Vengeful: dying, it hits whoever killed it. Splitting: dying, it leaves two."""
+    name = AFFIXES[(face if face is not None else 1 + int(rng.unit() * 5)) - 1]
+    free = [f for f in foes if f.affix is None and not f.big] or [f for f in foes if f.affix is None]
+    if not free:
+        return None
+    f = free[rng.pick([1] * len(free))]
+    if f.big and name == "splitting":
+        name = "armoured"
+    f.affix = name
+    if name == "armoured":
+        f.max_hp = f.hp = int(f.max_hp * D["ARMOURED"] + 0.5)
+    return name
+
+
+def dungeon(st, foes, state, rng):
+    """The Dungeon spends its dice: one in a room now and then, all it has left at an act's boss. A die is a d6:
+    five faces are the elite affixes, the sixth an ambush (the enemies all act before the party in round 1)."""
+    if st["kind"] == "boss":
+        n = state["dice"]
+    else:
+        n = 1 if state["dice"] > 0 and rng.unit() < D["DICE_SPEND"] else 0
+    state["dice"] -= n
+    ambush, got = False, []
+    for _ in range(n):
+        face = 1 + int(rng.unit() * 6)
+        if face == 6:
+            ambush = True
+            got.append("ambush")
+        else:
+            got.append(affix(foes, rng, face) or "nothing")
+    return ambush, got
+
+
+def share(party):
+    return sum(p.hp for p in party) / float(sum(p.max_hp for p in party))
+
+
+def pick_door(a, b, party, state):
+    """The simulated player at two doors, by their tells. A shrine when hurt, a treasure when there is room for a
+    potion, an elite when the party is whole and can carry the food, a trap when it can afford to lose the check."""
+    sh, down = share(party), any(p.hp <= 0 for p in party)
+
+    def want(d):
+        if d == "shrine":
+            return 3.0 if sh < 0.9 else 1.5
+        if d == "treasure":
+            return 2.0 if state["potions"] < K["POTIONS_MAX"] else 1.0
+        if d == "elite":
+            return 2.5 if sh >= 0.75 and not down and state["food"] < D["FOOD_MAX"] else -1.0
+        if d == "trap":
+            return 1.2 if sh >= 0.6 and not down else 0.5
+        return 1.0
+    return a if want(a) >= want(b) else b
+
+
+def rest(party, nxt, state, level, log=None):
+    """The simulated player after a stage: camp, breather or on."""
+    sh, down = share(party), any(p.hp <= 0 for p in party)
+    big = nxt["kind"] != "normal"
+    waits = D["LEVEL_AT"] and nxt["level"] > level
+    want = down or sh < D["P_CAMP"] or (big and sh < D["P_BIG"]) or (waits and D["P_LEVEL"])
+    keep = 0 if big or down or sh < D["P_DIRE"] else int(D["P_KEEP"])
+    if want and state["food"] > keep:
+        return "camp"
+    if D["BREATHER"] and not state["breathed"] and (down or sh < D["P_BREATHE"]):
+        return "breather"
+    return "on"
+
+
+def run(kind, rng, fails_allowed=2, seen=None):
+    """Plays one run. seen, if given, collects every fight as the run met it."""
+    stages = plan()
+    level = 1
+    party = make_party(kind, level)
+    state = dict(potions=K["POTIONS_START"], food=int(D["FOOD_START"]), dice=0, breathed=False, bought=0)
+    tally = dict(camp=0, breather=0, on=0, food=0, dice=0, spent=0, behind=0, plain=0, elite=0, treasure=0, trap=0,
+                 shrine=0, ambush=0, affix=0)
+
+    def snap(i):
+        return (i, level, [(p.hp / float(p.max_hp), p.sigc, p.flips) for p in party], dict(state))
+    saved = snap(0)
+    i, fails, mins, lost_at = 0, 0, 0.0, []
+    while i < len(stages):
+        st = stages[i]
+        if not D["LEVEL_AT"] and level != st["level"]:
+            level = st["level"]
+            party = make_party(kind, level, party)
+            mins += K["MIN_LEVELUP"]
+        tally["behind"] += level < st["level"]
+        door = "plain"
+        if D["DOORS"] and st["kind"] == "normal":
+            w = [D["DOOR_W"][d] for d in DOORS]
+            door = pick_door(DOORS[rng.pick(w)], DOORS[rng.pick(w)], party, state)
+            mins += D["MIN_DOOR"]
+        tally[door] += 1
+        foes = encounter(st, rng, HEROES_IN[kind])
+        if door == "elite":
+            affix(foes, rng)
+            tally["affix"] += 1
+        elif door == "trap":            # a check on a d20: the trap catches one side or the other
+            caught = party if d20(rng) + D["BONUS"] < D["TRAP_DC"] else foes
+            for u in caught:
+                if u.hp > 0:
+                    u.hp = max(1, u.hp - int(D["TRAP_HURT"] * u.max_hp + 0.5))
+        elif door == "shrine":
+            for p in party:
+                if p.hp > 0:
+                    p.hp = min(p.max_hp, p.hp + int(D["SHRINE_HEAL"] * p.max_hp + 0.5))
+        ambush, got = dungeon(st, foes, state, rng)
+        tally["spent"] += len(got)
+        tally["ambush"] += ambush
+        tally["affix"] += sum(1 for g in got if g in AFFIXES)
+        before = (share(party), state["potions"])
+        res = fight(party, foes, rng, state, ambush=ambush)
+        mins += minutes(res)
+        if seen is not None:
+            seen.append((st, before, res, share(party), before[1] - state["potions"], door, len(got)))
+        if not res["win"]:
+            fails += 1
+            lost_at.append(st["stage"])
+            if fails >= fails_allowed:
+                return dict(cleared=i, mins=mins, lost_at=lost_at, bought=state["bought"], tally=tally)
+            i, level, shares, st0 = saved
+            party = make_party(kind, level)
+            for p, (frac, sig, flips) in zip(party, shares):
+                p.hp, p.sigc, p.flips = (max(1, int(p.max_hp * frac + 0.5)) if frac > 0 else 0), sig, flips
+            keep = state["bought"]
+            state = dict(st0)
+            state["bought"] = keep
+            continue
+        # what the room leaves
+        found = D["FOOD_BIG"] if st["kind"] != "normal" else (1 if rng.unit() < D["FOOD_DROP"] else 0)
+        found += int(D["FOOD_ELITE"]) if door == "elite" else 0
+        got_food = min(D["FOOD_MAX"], state["food"] + found) - state["food"]
+        state["food"] += got_food
+        tally["food"] += got_food
+        if door == "treasure":
+            state["potions"] = min(K["POTIONS_MAX"], state["potions"] + 1)
+        i += 1
+        if i == len(stages):
+            break
+        nxt = stages[i]
+        choice = "camp" if st["kind"] == "boss" else rest(party, nxt, state, level)
+        if choice == "camp":            # an act's boss leaves a feast: a camp that costs no food
+            if st["kind"] == "boss":
+                state["dice"] = 0
+            else:
+                state["food"] -= 1
+                state["dice"] += int(D["DICE_PER_CAMP"])
+                tally["dice"] += int(D["DICE_PER_CAMP"])
+            tally["camp"] += 1
+            state["breathed"] = False
+            if level != nxt["level"]:
+                level = nxt["level"]
+                party = make_party(kind, level, party)
+                mins += K["MIN_LEVELUP"]
+            for p in party:
+                p.hp, p.flips = p.max_hp, p.flips_max
+            new = min(K["POTIONS_MAX"], state["potions"] + int(K["POTION_BUY"]))
+            state["bought"] += new - state["potions"]
+            state["potions"] = new
+            mins += K["MIN_CAMP"]
+        elif choice == "breather":
+            tally["breather"] += 1
+            state["breathed"] = True
+            for p in party:
+                if p.hp <= 0 and D["BREATHER_RAISES"]:
+                    p.hp = int(K["GETUP"] * p.max_hp + 0.5)
+                if p.hp > 0:
+                    p.hp = min(p.max_hp, p.hp + int(D["BREATHER_HEAL"] * p.max_hp + 0.5))
+            mins += K["MIN_BREATHER"]
+        else:
+            tally["on"] += 1
+            for p in party:
+                if p.hp <= 0 and D["ON_RAISES"]:
+                    p.hp = int(K["GETUP"] * p.max_hp + 0.5)
+        while state["potions"] > K["DRINK_KEEP"]:       # the living drink what they need before walking on
+            up = [p for p in party if p.hp > 0]
+            p = min(up, key=lambda p: (p.hp / float(p.max_hp), p.slot))
+            if p.hp >= K["DRINK_BELOW"] * p.max_hp:
+                break
+            state["potions"] -= 1
+            p.hp = min(p.max_hp, p.hp + int(K["POTION"] * p.max_hp + 0.5))
+        if st["kind"] != "normal":
+            saved = snap(i)
+    return dict(cleared=27, mins=mins, lost_at=lost_at, bought=state["bought"], tally=tally)
+
+
+# ---- the commands
+
+def cmd_fights(n, kinds=("coop", "solo")):
+    stages = plan()
+    picks = [1, 4, 5, 9, 13, 14, 18, 22, 23, 27]
+    print("%-8s %-22s %5s %6s %6s %7s %6s" % ("party", "stage", "win%", "rounds", "min", "hp left", "downs"))
+    for kind in kinds:
+        for s in picks:
+            st = stages[s - 1]
+            rng = Rng(1000 + s)
+            w = rounds = mins = left = downs = 0
+            for _ in range(n):
+                party = make_party(kind, st["level"])
+                for p in party:
+                    p.sigc = 50 if st["kind"] == "boss" else 0
+                pots = {"normal": 3, "mini": 4, "boss": 5}[st["kind"]]
+                res = fight(party, encounter(st, rng, HEROES_IN[kind]), rng, {"potions": pots})
+                w += res["win"]
+                rounds += res["rounds"]
+                mins += minutes(res)
+                downs += res["downs"]
+                if res["win"]:
+                    left += share(party)
+            label = "act %d %s, level %d" % (st["act"], st["kind"], st["level"])
+            print("%-8s %-22s %5.1f %6.1f %6.1f %6.0f%% %6.2f" % (kind, label, 100.0 * w / n, rounds / n, mins / n,
+                                                                 100.0 * left / max(1, w), downs / n))
+
+
+def cmd_runs(n, allowed_list=(1, 2, 3), kinds=("coop", "solo")):
+    stages = plan()
+    for kind in kinds:
+        for allowed in allowed_list:
+            rng = Rng(77)
+            acts = [0, 0, 0]
+            mins_full = mins_all = 0.0
+            lost = {"normal": 0, "mini": 0, "boss": 0}
+            for _ in range(n):
+                r = run(kind, rng, allowed)
+                for a in range(3):
+                    acts[a] += r["cleared"] >= 9 * (a + 1)
+                mins_all += r["mins"]
+                if r["cleared"] == 27:
+                    mins_full += r["mins"]
+                for s in r["lost_at"]:
+                    lost[stages[s - 1]["kind"]] += 1
+            tot = max(1, sum(lost.values()))
+            print("%-7s fails allowed %d: act 1 %5.1f%%  act 2 %5.1f%%  full run %5.1f%%   a full run takes %5.1f min, "
+                  "any run %5.1f   losses: normal %2.0f%% mini %2.0f%% boss %2.0f%%" % (
+                      kind, allowed, 100.0 * acts[0] / n, 100.0 * acts[1] / n, 100.0 * acts[2] / n, mins_full / max(1, acts[2]),
+                      mins_all / n, 100.0 * lost["normal"] / tot, 100.0 * lost["mini"] / tot, 100.0 * lost["boss"] / tot))
+
+
+def cmd_met(n, kinds=("coop", "solo")):
+    """Fights as a run meets them; then the dice, the ranks, the rests and the doors of those runs."""
+    for kind in kinds:
+        rng, seen, runs = Rng(77), [], []
+        for _ in range(n):
+            runs.append(run(kind, rng, 2, seen))
+        full = [r for r in runs if r["cleared"] == 27]
+        print("%s: %d runs with two fails allowed, %.1f%% cleared, %.1f%% of party actions repeat the last order" % (
+            kind, n, 100.0 * len(full) / n, 100.0 * sum(f[2]["rep"] for f in seen) / sum(f[2]["pa"] for f in seen)))
+        print("  stage   act  fights  won%  rounds   min  health in  health left  potions in  drunk  downs")
+        for act in (1, 2, 3):
+            for k in ("normal", "mini", "boss"):
+                fs = [f for f in seen if f[0]["act"] == act and f[0]["kind"] == k]
+                won = [f for f in fs if f[2]["win"]]
+                m = len(fs)
+                print("  %-6s %4d  %6d  %4.1f  %6.1f  %4.1f  %8.0f%%  %10.0f%%  %10.1f  %5.1f  %5.2f" % (
+                    k, act, m, 100.0 * len(won) / m, sum(f[2]["rounds"] for f in fs) / m, sum(minutes(f[2]) for f in fs) / m,
+                    100.0 * sum(f[1][0] for f in fs) / m, 100.0 * sum(f[3] for f in won) / max(1, len(won)),
+                    sum(f[1][1] for f in fs) / m, sum(f[4] for f in fs) / m, sum(f[2]["downs"] for f in fs) / m))
+        for side, who in ((0, "the party's"), (1, "the enemies'")):
+            d = [sum(f[2]["deg"][side][i] for f in seen) for i in range(4)]
+            t = float(max(1, sum(d)))
+            print("  %s rolls: crit %.1f%%, hit %.1f%%, graze %.1f%%, miss %.1f%%  (%.1f a fight)" % (
+                who, 100 * d[CRIT] / t, 100 * d[HIT] / t, 100 * d[GRAZE] / t, 100 * d[MISS] / t, t / len(seen)))
+        at = [sum(f[2]["at"][i] for f in seen) for i in (0, 1)]
+        hurt = [sum(f[2]["hurt"][i] for f in seen) for i in (0, 1)]
+        print("  enemy attacks read against the front rank %.1f%%, the back rank %.1f%%; damage taken in front %.1f%%, behind %.1f%%" % (
+            100.0 * at[0] / max(1, sum(at)), 100.0 * at[1] / max(1, sum(at)),
+            100.0 * hurt[0] / max(1.0, sum(hurt)), 100.0 * hurt[1] / max(1.0, sum(hurt))))
+        print("  flips used a fight %.2f; fights with an elite or an ambush from the Dungeon's dice %.1f%%" % (
+            sum(f[2]["flips"] for f in seen) / float(len(seen)), 100.0 * sum(1 for f in seen if f[6]) / len(seen)))
+        did = {k: sum(f[2]["did"][k] for f in seen) for k in ("strike", "skill", "guard", "sig")}
+        pa = float(sum(did.values()))
+        fell = [sum(f[2]["fell"][i] for f in seen) for i in (0, 1)]
+        print("  party turns: a skill %.1f%%, a Strike %.1f%%, Guard %.1f%%, the Signature %.1f%%; turns lost to a Stagger: "
+              "the enemies' %.1f%%, the party's %.1f%%; of those who fell, %.0f%% stood in front" % (
+                  100 * did["skill"] / pa, 100 * did["strike"] / pa, 100 * did["guard"] / pa, 100 * did["sig"] / pa,
+                  100.0 * sum(f[2]["lost"][1] for f in seen) / max(1, sum(f[2]["ea"] + f[2]["lost"][1] for f in seen)),
+                  100.0 * sum(f[2]["lost"][0] for f in seen) / max(1, sum(f[2]["pa"] + f[2]["lost"][0] for f in seen)),
+                  100.0 * fell[0] / max(1, sum(fell))))
+        if full:
+            m = float(len(full))
+
+            def avg(key):
+                return sum(r["tally"][key] for r in full) / m
+            print("  a full run: camps %.1f, breathers %.1f, went on %.1f; food found %.1f; potions bought %.1f; "
+                  "fights a level behind %.1f; the Dungeon's dice gained %.1f, spent %.1f (ambushes %.1f)" % (
+                      avg("camp"), avg("breather"), avg("on"), avg("food"), sum(r["bought"] for r in full) / m,
+                      avg("behind"), avg("dice"), avg("spent"), avg("ambush")))
+            print("  doors taken in a full run: " + ", ".join("%s %.1f" % (d, avg(d)) for d in DOORS))
+
+
+def cmd_tiers(n, kinds=("coop", "coop-nh")):
+    slip0, tier0 = K["SLIP"], K["TIER"]
+    print("tier  enemy damage   " + "   ".join("%-24s" % k for k in kinds) + "   (never slips / 1 turn in 10 / 1 turn in 5)")
+    for tier in (0, 1, 2, 3, 4):
+        cells = []
+        for kind in kinds:
+            row = []
+            for slip in (0.0, 0.1, 0.2):
+                K["SLIP"], K["TIER"] = slip, tier
+                rng = Rng(77)
+                row.append(100.0 * sum(run(kind, rng, 2)["cleared"] == 27 for _ in range(n)) / n)
+            cells.append("%5.1f%% / %5.1f%% / %5.1f%%" % tuple(row))
+        print("%4d  x %.2f         %s" % (tier, 1.0 + K["TIER_STEP"] * tier, "   ".join(cells)))
+    K["SLIP"], K["TIER"] = slip0, tier0
+
+
+def cmd_trace(seed):
+    st = plan()[8]
+    rng = Rng(seed)
+    party = make_party("coop", st["level"])
+    foes = encounter(st, rng, HEROES_IN["coop"])
+    for u in party + foes:
+        print("%-18s L%d %-5s hp %3d power %4.1f magic %4.1f speed %2d Armour %2d Ward %2d mana %3d flow %4.1f flips %d" % (
+            u.name, u.level, u.rank, u.max_hp, u.power, u.magic, u.speed, u.armour, u.wardn, u.max_mana, u.flow, u.flips))
+    res = fight(party, foes, rng, {"potions": 1}, log=print)
+    print({k: v for k, v in res.items() if k in ("win", "rounds", "pa", "ea", "downs", "flips")})
+
+
+def setting(key, val):
+    """KEY=value or KIND.key=value: a number of D, or of rules_v0's K."""
+    if key.startswith("SK."):
+        SK[key.split(".")[1].replace("_", " ")][key.split(".")[2]] = float(val)
+    elif key.startswith("NUM."):                # NUM.Tank.0=15: a unit's Armour (0) or Ward (1)
+        _, name, idx = key.split(".")
+        n = list(NUM[name.replace("_", " ")])
+        n[int(idx)] = int(float(val))
+        NUM[name.replace("_", " ")] = tuple(n)
+    elif "." in key:
+        a, b = key.split(".")
+        (D if a in D else K)[a][b] = float(val)
+    else:
+        (D if key in D else K)[key] = float(val)
+    _CH.clear()
+
+
+if __name__ == "__main__":
+    args = [a for a in sys.argv[1:] if "=" not in a]
+    kinds = [a for a in args if a in PARTIES] or ["coop", "solo"]
+    args = [a for a in args if a not in PARTIES]
+    for a in sys.argv[1:]:
+        if "=" in a:
+            setting(*a.split("="))
+    cmd = args[0] if args else "fights"
+    arg = int(args[1]) if len(args) > 1 else None
+    if cmd == "tune":
+        cmd_runs(arg or 200, (2,), kinds)
+    elif cmd == "fights":
+        cmd_fights(arg or 1000, kinds)
+    elif cmd == "runs":
+        cmd_runs(arg or 1000, kinds=kinds)
+    elif cmd == "met":
+        cmd_met(arg or 1000, kinds)
+    elif cmd == "tiers":
+        cmd_tiers(arg or 500, [a for a in sys.argv[1:] if a in PARTIES] or ["coop", "coop-nh"])
+    else:
+        cmd_trace(arg or 1)

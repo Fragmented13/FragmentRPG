@@ -1,0 +1,6 @@
+set                        | party    full (act1 act2), share of lost fights at a boss, minutes of a full run; in a full run: camps, breathers, went on, food found, fights a level behind
+tuned                      | coop-nh  20.6 ( 58  32) boss 70% 121 min  camp 15.6 br  4.4 on  8.0 food 13.4 behind  0.0 | solo-nh  22.0 ( 78  38) boss 77% 130 min  camp 15.6 br  5.2 on  7.1 food 13.5 behind  0.0
+range aims at anyone       | coop-nh  40.6 ( 73  52) boss 70% 116 min  camp 14.4 br  4.6 on  8.7 food 12.9 behind  0.0 | solo-nh  30.0 ( 81  44) boss 86% 129 min  camp 15.3 br  5.2 on  7.2 food 13.2 behind  0.0
+going on raises the fallen | coop-nh  19.2 ( 67  32) boss 66% 119 min  camp 15.4 br  4.3 on  7.9 food 13.2 behind  0.0 | solo-nh  19.6 ( 78  35) boss 79% 129 min  camp 15.4 br  5.2 on  7.0 food 13.1 behind  0.0
+a free camp every stage    | coop-nh  67.8 ( 87  78) boss 83% 130 min  camp 27.4 br  0.0 on  0.0 food 13.1 behind  0.0 | solo-nh  73.4 ( 94  81) boss 90% 139 min  camp 27.2 br  0.0 on  0.0 food 12.9 behind  0.0
+five potions a camp        | coop-nh  25.0 ( 69  41) boss 69% 119 min  camp 15.1 br  4.4 on  8.2 food 13.4 behind  0.0 | solo-nh  29.0 ( 84  47) boss 75% 129 min  camp 15.1 br  5.4 on  7.2 food 12.9 behind  0.0

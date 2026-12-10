@@ -55,7 +55,8 @@ def block(el, out, depth=0):
         kind = el.get("kind", "bullet")
         lines = []
         for n, item in enumerate(el, 1):
-            mark = "%d." % n if kind == "ordered" else "- [ ]" if kind == "check" else "-"
+            box = "- [x]" if item.get("checked") == "true" else "- [ ]"       # a ticked item of a checklist
+            mark = "%d." % n if kind == "ordered" else box if kind == "check" else "-"
             first = True
             for ch in item:
                 sub = []

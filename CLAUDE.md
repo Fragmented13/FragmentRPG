@@ -319,14 +319,36 @@ fights, three decided rows are touched, and the tab names them). The main tab ha
 Its order of work: (1) his read and his answers, (2) the core in the rules model beside v0.3 (the die, ranks, a
 rolled order, Armour and Ward, camps with food, doors), tuned by the simulator to today's target, (3) the Java
 rules and fixtures made again, (4) the fight in the game with the die and two ranks, then P3.4, (5) styles,
-trophies, dice as gear and camp actions in slices. **Step 2 is not begun and waits on his word.** A borrowed name
+trophies, dice as gear and camp actions in slices. A borrowed name
 (of the tabletop game's powers and tricks) goes into no doc and no file from here on: the paper games' files keep
 the ones they were played under, as a record.
+**He answered its six questions in the tab and said "Go ahead, and i answered" (16:28)**: nine stages stay ("Keep
+9 for now"); the Healer's and the Tank's styles are good but "dont like anvil" (a draft in its place, Juggernaut,
+is an open question); a style is changed "as a 'event' ... where it happens"; a fallen hero is "down until
+revived/ passive/item says so"; "Breather is good"; and of the names he asked "What do you mean?" (asked again in
+the tab, plainly). **Step 2 is done: the core is a rules model beside v0.3, `rules/rules_d20.py`, tuned by the
+simulator** (the die, two dice, small dice, the flip, the rolled order, ranks and cover, range aiming at the back
+rank, going on, a breather and a camp, food, the Dungeon's dice, doors; none of the heroes' tools or the enemies'
+tricks yet). With enemy damage x 1.39 (boss x 1.60), enemy health a further 20% an act and 18.5% more damage for
+each hero after the first, both test parties clear 66% of 1,000 runs (65.9 and 66.1). What it found (the tab's
+section "The core in the simulator", `rules/results/d20/`): boss fights are 43% of the fights four heroes lose
+(v0.3: 78%) and act 2's normal fights are lost 4.4% of the time; a newcomer clears 44% (24%) and a tier costs
+about 10 points (15); without flips four heroes clear 41%; a free camp after every stage would give 94%, so the
+rests carry the difficulty (12 camps where v0.3 has 17, 3 breathers, 12 stages gone on from); elites feed the
+camps; without a healer a party clears one run in five (v0.3: 31% and 61%); a Stagger takes 13.5% of the enemies'
+turns (3%); Guard as the lower die alone is pressed on 0.9% of turns (3.1%); the order roll fades with level
+(the Tank before a Wolf 34% of the time at level 1, 4% at 15); acts 2 and 3's bosses are soft for four heroes.
+Changed in the draft by those runs: a rider needs the die alone to meet the Ward; range keeps each move's own
+aim within the back rank; a level-up comes where it is earned (my "chosen at a camp" cost 18 points); Armour
+and Ward are set by the class or the creature. **Seven questions are open in the tab** (a Stagger kept or soft;
+Guard also halving; a Speed that does not grow; a party without a healer; the Tank's second style; a second
+change of style; the names). **Rules v0.3 is untouched and stays the game's rules: nothing under `src/` reads the
+new model, and step 3 (the Java rules and fixtures) waits until he takes the core.**
 A line with a bear and a wolf in it is long, so it is seen from further away and its units are small: one echelon as
 built, or two ranks under a higher eye, is Angel's call (P3 tab, "Open"). A player's own hour of the day works
 (check 14) and was tried on the stage: it changes the picture's colour and gives no long shadows; none is chosen.
-Next: his read of the d20 draft and its six open questions (acts of seven stages; styles for the Healer and the
-Tank; where a style is changed; a fallen hero; a breather; the words), and at his word step 2 of its order of work.
+Next: his calls on the seven open questions of the d20 draft, settled in `rules_d20.py` and measured again; then,
+only when he takes the core, step 3 (the Java rules and their fixtures made again).
 All of that comes before any more of P3. Then P3.4, the party's moves. Of its first slice, the bolt, what is left is a camera that is on the target
 before a bolt lands and, when its turn comes, an arcane bolt of our own in place of 0.1.29's stand-in (the Motion
 tab first); Fireball's and Frost Bolt's flights stay as they are, at his word. Still his: his eyes on the new arcane hit, how the four weights and the stop feel and sound, the flash (the full white, or the softer trial),
@@ -346,7 +368,8 @@ keep the Hytale style, which is blocks in the world and paintings at the game's 
 |---|---|
 | The game: pillars, Angel's decisions, a run, combat, units, progression, the classes-and-picks proposal (Dec 4: meters, ranks and tags, mastery in levels, the book), camp, reuse map, engine limits, build order | `docs/design/main.md` |
 | The turn rules, their numbers, what the simulator found | `docs/design/rules-v0.md`, then `rules/rules_v0.py` |
-| The d20 draft (Dec 10; proposed, not simulated, nothing built): the die and its four results with their odds, ranks and reach, each creature's trick and the Dungeon's dice, doors and camps with a price, what a hero carries, the eight styles, what it would change in the other tabs, its order of work and its open questions; the three paper games behind it and the dice box | `docs/design/d20-draft.md`; `rules/playtests/` (three games, `dicebox.py`) |
+| The d20 draft (Dec 10; proposed; its core simulated, nothing built): the die and its four results with their odds, ranks and reach, each creature's trick and the Dungeon's dice, doors, a breather and camps with a price, what a hero carries, the styles, what it would change in the other tabs, the core in the simulator (tuned numbers, twelve findings, the model's own numbers), its order of work and its open questions; the three paper games behind it and the dice box | `docs/design/d20-draft.md`; `rules/playtests/` (three games, `dicebox.py`) |
+| The d20 core as a rules model: what is in it and what is not, its numbers (`D`), how a roll is made and read, the ranks, the run with its rests, food, dice and doors, the simulated player's rules; its saved tables and how each was made; its checks and tools | `rules/rules_d20.py` (its own description first); `rules/results/d20/README.md`; `rules/tools/check_d20.py`, `grid_d20.py`, `shape_d20.py`, `tune_d20.py`, `stagger_d20.py` |
 | How a turn looks and moves: the bar for a skill, timings, camera, clips, effects, interface, the eight in-game checks | `docs/design/motion-vfx-gui.md` |
 | The rules in Java: what each class is for, how the world side drives a fight, what keeps the port exact | `docs/tech-notes.md`, "The rules in Java"; then the package's own comments |
 | The stage player: cues, segments, the timings file, which timings are the tab's and which are proposals | `docs/tech-notes.md`, "The stage player"; `src/main/resources/rpg/actions.json` |
@@ -417,6 +440,15 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   names and `KEY=value` or `BOSS.dmg=1.6` as in the model). 6,000 runs take about 3 s; the model needs 75 s.
   Two more commands have no twin in the model: `cues N` prints a fight as the stage will play it, cue by cue, and
   `pace n` adds up how long whole runs take to play.
+- The d20 core is a second model beside the first: `rules/rules_d20.py` (from `rules/`: `python3 rules_d20.py fights |
+  runs | met | tiers | tune | trace`, party names and `KEY=value` as in v0.3's model; a key is one of its own `D` or of
+  `rules_v0`'s `K`). It is a proposal under test: it has no Java twin, no fixture test and no data export, and
+  `rules_v0.py`, its fixtures and `mvn test` do not know it. A number of it changes in the draft tab first, then in
+  `D`; `python3 tools/check_d20.py` must pass (775 checks), and the tables in `rules/results/d20/` are made again by
+  the commands in that folder's README. `tools/grid_d20.py <n> <parties> name:KEY=value,...` plays named changes side
+  by side on both cores (500 runs of two parties: about 30 s a row); `tune_d20.py` finds the base damage and the
+  step for more heroes by bisection and takes minutes: run it in the background. 1,000 runs of one party take about
+  30 s, and 400 runs carry about 2.5 points of noise either way, so a number is called on 1,000.
 - The model's fixtures need Python 3.12 or later: its `sum()` carries the rounding error along, and the Java rules add
   up the same way (`Stats.sum`). With a plain sum a choice between two options equal to the last digit can go the
   other way: rare (one cell of the tier table changes), but every run after it in that stream then differs.

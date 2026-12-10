@@ -1,0 +1,6 @@
+tuned: the die alone meets the Ward    coop  64.6%   enemy turns a Stagger took: 13.4%
+as first drafted: the whole roll       coop  74.6%   enemy turns a Stagger took: 18.5%
+steady for 4 turns                     coop  67.4%   enemy turns a Stagger took: 12.4%
+steady for 4, the whole roll           coop  69.8%   enemy turns a Stagger took: 16.6%
+soft Stagger, the whole roll           coop  50.4%   enemy turns a Stagger weakened: 17.9%
+soft Stagger, the die alone            coop  50.0%   enemy turns a Stagger weakened: 13.0%
