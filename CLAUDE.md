@@ -268,6 +268,17 @@ flip for a reroll, buffs as small dice, the monster's trick as a trophy, a prope
 passive in front and another behind, reactions that fire by themselves, camp actions with cooking, a dungeon that
 rolls too, evolution as forks). **He picks which go into the first draft; until then nothing is written into the
 design doc.**
+**He took them all (15:09: "Think these all work, think these are all good") and asked for the same test with all
+of them in, and for a view on characters evolving.** The room was played again
+(`rules/playtests/2026-12-10-d20-on-paper-2.md`; dice from `rules/playtests/dicebox.py`, which rolls blind): 4
+rounds where the first game took 6, 47 damage taken where it took 151, and one plain d20 among the party's
+fifteen rolls. Each idea works; all at once they take the risk out. Earned their place: the flip, a Seer's kept
+dice, reactions that fire by themselves, one roll read against AC and against Ward, a weapon's property, the camp
+and its meal, the nemesis. To change before a draft: one tool on the die a hero, advantage earned and never worn,
+rank passives later, a Dungeon die with no blank and monsters that keep pace with the heroes' tools. Characters
+evolving, as answered: a form at each act's boss, one of two offered from what the hero did, each a rule-changing
+power, a visible change and a better die. **Asked of him: whether the first draft is written with that trimmed
+set. Still nothing in the design doc.** A paper game is played with the dice box, never from an open tape.
 A line with a bear and a wolf in it is long, so it is seen from further away and its units are small: one echelon as
 built, or two ranks under a higher eye, is Angel's call (P3 tab, "Open"). A player's own hour of the day works
 (check 14) and was tried on the stage: it changes the picture's colour and gives no long shadows; none is chosen.

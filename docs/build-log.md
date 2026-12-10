@@ -1847,3 +1847,33 @@ for the first draft and the rest on a list.
 **Standing**: the core he agrees with (the d20 rolled by whoever acts, ranks, rests with a price, doors, a party
 of four) with his five calls on it. Nothing is in the design doc yet: he wants the ideas in before it is locked.
 Asked of him: which of the second round go into the first draft.
+
+## 2026-12-10, 14:09 Central: the same room with every new idea in play
+
+His word (15:09 on his clock): "Just one thing, i was thinking about evolveing the characters amd skills you did
+skills which i think id goodjust want to see what you think about characters evolving. Think these all work, think
+these are all good, before actually doing that. I want you to run that same test with all these new thing amd let
+me know what you think." By Fable; no code of the plugin, no change to the design doc.
+
+**Played**: the first paper game's room again (the same party and numbers), with his five calls and all ten ideas
+of the second round switched on and one evolved power a hero. Dice from `rules/playtests/dicebox.py` (new: it
+rolls blind, keeps health and mana and applies a roll's degree), seed 2026121002. The rules as played, the game
+and what it showed: `rules/playtests/2026-12-10-d20-on-paper-2.md`.
+
+**The numbers**, the first game against this one: 6 rounds and 4; 151 damage taken and 47; the Tank at 27 of 96
+and at 69 of 106; one potion and none; 10 enemy attack rolls and 5. Twelve of the party's fifteen rolls had
+advantage and two more were fixed by a kept die: one plain d20 in the fight.
+
+**What I told him**: each idea works, and all of them at once take the risk out of the fight. Earned their place:
+the flip, the Seer's kept dice, reactions that fire by themselves, one roll with two readings, the axe's sweep,
+the camp with its meal, the nemesis. Went wrong: advantage from too many places; more tools than a fight has
+turns for (a dozen never came up, and nobody changed rank); every new thing a gift to the party. To change before
+a draft: one tool on the die a hero, advantage earned and never worn, rank passives later, a Dungeon die with no
+blank and monsters that keep pace, a blessing worth its turn.
+
+**Characters evolving**, the view given: at each act's boss, one of two forms offered from what the hero did in
+the act; a form is one rule-changing power, a visible change and a better die; allies grow then too; a form
+reached is in the book and opens as a starting class. Two branches a class to start.
+
+**Standing**: he holds every idea of the second round to be good; the test says they cannot all go in at once.
+Asked of him: whether the first draft is written with the trimmed set.
