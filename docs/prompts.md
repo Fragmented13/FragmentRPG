@@ -128,7 +128,7 @@ step with a mock and the assets; the code is built from the step's prompt here.
 | P3.0 | Six faults: **built and played Nov 30 (0.1.5)**; the hero's pose on a key press and the ice bolt mended in 0.1.6, unseen | Below, with what was built |
 | P3.1 | Stage and lens: **built (0.1.6, 0.1.7), seen in the game Dec 4; 0.1.8 and 0.1.9 mend what the looks found; 0.1.9 is installed and seen** | Below, with what was built |
 | P3.2 | Interface kit, look A: **built Nov 30 (0.1.3, 0.1.4), plates docked**; its "over" half and check 12 follow P3.1 | Below, with what was built |
-| P3.3 | Hit feel. **The ice impact, the claw swipe and the bite land in the fight as props (0.1.17 to 0.1.20, seen); a hit has four weights, a flash and a real stop (0.1.21 to 0.1.25, installed and seen, waiting on Angel's eyes and ears); the four hits of Dec 6 are in the fight since 0.1.27 (installed and played; a hit stands over the middle of a unit's box)** | Below: each build's prompt and what it did |
+| P3.3 | Hit feel. **The ice impact, the claw swipe and the bite land in the fight as props (0.1.17 to 0.1.20, seen); a hit has four weights, a flash and a real stop (0.1.21 to 0.1.25, installed and seen, waiting on Angel's eyes and ears); the four hits of Dec 6 are in the fight since 0.1.27 (installed and played; a hit stands over the middle of a unit's box); he likes the fire burst and turned the arcane hit's drawing down, and 0.1.28 draws it again as one motion (Dec 9, installed and played)** | Below: each build's prompt and what it did |
 | P3.4 | The party's moves. **Next; its first slice is the bolt** | Below, last: "P3.4, first slice" |
 | P3.5 | The enemies' moves | After P3.4 |
 | P3.6 | Sound and music | Alongside P3.4 and P3.5 |

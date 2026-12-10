@@ -212,13 +212,27 @@ things that belong to P3.4 and are not mended: a bolt lands before the camera is
 the far end is cut by the screen's edge as it is hit, and the bolt crosses the lane in a fifth of a second); the
 Strike's bolt is the game's lime orb beside a violet hit; and a hit's first tenth of a second is white on a white
 creature.
+**His word on that film (Dec 9): "i like the fire burst but i dont like the arcane hit cause its only seen for like
+3/4 frames unlike the fire burst. like the arcane hit teleports through its animation". 0.1.28 draws the arcane hit
+again, and is installed** (built, booted, staged, installed at his approval and played by Claude by day and by
+night). Both hits play the same 0.93 s clip; the first arcane drawing held a readable picture for four of its
+sixteen drawings (a circle in one-pixel lines), then left dark tiles and a pop that stood somewhere else in every
+drawing. The new one is one motion: a point in a ring, a star that swells, a disc of light in a ring of six runes,
+the light opening into rays, the ring widening, turning and breaking into arcs. It inks a tenth of its frame or
+more in 10 of 16 drawings (the fire burst 9, the old one 4) and shows for 18 to 20 recorded frames in a fight
+where the old circle showed for 4 to 6. The prop keeps its name (`Rpg_Prop_Arcane_Hit`): a mend of a drawing he
+turned down, not a new hit. He has two boards and two films (`arcane_hit_before_and_now.jpg` and `.mp4`,
+`arcane_hit_in_the_fight_before_and_now.jpg`, `arcane_hit_in_the_fight_0_1_28.mp4`). **The fire burst he likes.**
+He has said nothing of the arrow's hit or the slash; by the same measure the arrow's hit is the thinnest drawing
+(no drawing inks a tenth of its frame), which is by intent and has been named to him.
 A line with a bear and a wolf in it is long, so it is seen from further away and its units are small: one echelon as
 built, or two ranks under a higher eye, is Angel's call (P3 tab, "Open"). A player's own hour of the day works
 (check 14) and was tried on the stage: it changes the picture's colour and gives no long shadows; none is chosen.
 Next: P3.4, the party's moves, and its first slice is the bolt (a flight as long as its way, a camera that is on
-the target before it lands, an arcane bolt of our own; the Motion tab first). Still his: how the four weights and
-the stop feel and sound, the flash (the full white, or the softer trial), the two new sounds, his pick between
-the two block spikes, and anything of 0.1.27's mapping he would have otherwise. Not drawn yet: earth, wind and
+the target before it lands, an arcane bolt of our own; the Motion tab first). Still his: his eyes on the new
+arcane hit, how the four weights and the stop feel and sound, the flash (the full white, or the softer trial),
+the two new sounds, his pick between the two block spikes, and anything of 0.1.27's mapping he would have
+otherwise. Not drawn yet: earth, wind and
 light hits, and the support moves, which land on their target as a plain blow does. His condition for all of it:
 keep the Hytale style, which is blocks in the world and paintings at the game's own densities on the screen.
 
@@ -252,6 +266,7 @@ keep the Hytale style, which is blocks in the world and paintings at the game's 
 | A hit's stop and the hero's shove (0.1.24, 0.1.25): how the server stops one player's time and what that holds still (clips, a prop, the camera's glide) and what it does not (what the server times, sound); how a player's own character is moved (a Teleport a tick) and why the game's shove is not used; the stop's ladder, its cue and its runner, the camera's own clock; `/rpg stop hit`; check 18 `stop` and `hero`; how a stop is measured in a recording | `docs/tech-notes.md`, "A hit's stop, the hero's shove, and a fight stopped on a hit"; `world/Tempo.java`, `world/HoldCue.java`, `world/BattleCamera.java` (`pause`, `clock`), `Battle.place`; `stage/Actions.java` (`stop`); `BarTest`; `tools/study/still_frames.py`, `frame_strip.py` |
 | The four trial hits (0.1.26): what still lands as the game's systems, by system and move; how the fire burst, the arrow's hit and the arcane hit are drawn (`Levels`), the slash's two builds and the `clip` key; a strip's and a quad's limits; the checks' words; what the game showed by day, by night and on tall creatures; grabbing one frame at a true time | `docs/tech-notes.md`, "Four hits with no drawing yet, as trials"; `tools/fx_rpg.py` (`fire_frames`, `arrow_frames`, `arcane_frames`, `FLIPBOOKS` `Trial_Slash`); `design/render/prop3.py` (`FLATS`, `PAINTS`); `world/Checks.java` (`DRAWN`, `TRIALS` until 0.1.27); `PropAssetsTest`; `tools/study/hit_times.py` |
 | The four hits in the fight (0.1.27): what lands as what and why (who holds a blade, read in the game's roles), their two sounds, the rename byte for byte, the count of hits by landing; a hit over the middle of a unit's box (the table of middles, `Stage.middle`, `reachFromMiddle`, no eye); what three fights showed; what was found for P3.4 (the camera late on a bolt's target, the lime orb, white on white); a full boot failing on the game's own file; finding a fight's hits in a recording | `docs/tech-notes.md`, "The four hits in the fight, and a hit over the middle of the body"; `look.json` (`effects.land`, `lands`, `sounds.lands`); `stage/Stage.java` (`hit`, `middle`); `StageTest`, `LandingTest`, `PropAssetsTest`; `tools/study/fight_flashes.py`, `frame_whites.py`, `sound_event.py` |
+| The arcane hit drawn again (0.1.28): why the first drawing read for "3/4 frames" (ink by drawing, the white star, the pop that jumped), the new drawing part by part, the prop's `stretch`, what the game showed, and what a drawn hit is held to | `docs/tech-notes.md`, "The arcane hit, drawn again as one motion"; `tools/fx_rpg.py` (`arcane_frames`, `ink`); `design/render/prop3.py` (`FLATS` `Rpg_Prop_Arcane_Hit`) |
 | Flats as props (the ice impact and the claw swipe as models): strips of drawings on quads, the flash behind, the lamp in steps (a DynamicLight), why an animation needs `BlendingDuration` 0, what a light's colour does on a lawn; check 17 and its lamp word | `docs/tech-notes.md`, "Flats as props"; `prop3.py` (`FLATS`); `world/Prop.java` (`Lamp`) |
 | The next code steps | `docs/prompts.md` |
 | Engine facts read from the game's files or the server jar | `docs/tech-notes.md` |
@@ -326,7 +341,12 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   far, and a frame too tall makes a prop that dips under the floor). A sheet holds exactly the frames its spawner
   plays. A flipbook drawn here (`OWN`) is drawn with `Levels` (ramp levels; `put`, `disc`, `ring`, `ray`), one ramp
   of seven colours or two, and a shape that changes every frame; running the script with no checkout writes those
-  again and leaves pixelfx's as they are.
+  again and leaves pixelfx's as they are. A hit that is to be followed is one motion (Angel, Dec 9, of the first
+  arcane hit: "only seen for like 3/4 frames ... teleports through its animation"): each drawing is the last one a
+  little further on and nothing appears at a new place; it inks a tenth of its frame or more through half its
+  drawings; its first two drawings read on a white creature (the flash) and its last ones stay in colours that
+  show on a lawn. `python3 tools/fx_rpg.py ink <name> [out.png]` prints the ink by drawing and lays the drawings
+  on a lawn, on white and on a night ground: look at that before the game.
 - A prop (a model of ours that stands on the ground, with one clip) is generated too: `python3 design/render/prop3.py
   export` (run from `design/render`) writes its models, texture and clip under
   `assets/Common/Items/FragmentRPG/Props`, its model assets in `assets/Server/Models` and

@@ -536,12 +536,13 @@ FLATS = {
              "and a piece of the shaft thrown off, and a small red wound left for a moment."),
     "Rpg_Prop_Arcane_Hit": dict(
         model="Arcane_Hit", seed=(163, 233), book="Trial_ArcaneHit", strips=[[0, 1, 2, 3, 4, 5, 6, 7], [8, 9, 10, 11, 12, 13, 14, 15]],
-        times=[0, 2, 4, 6, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52], ends=56, stretch=2.0, front=30, back=-30,
+        times=[0, 2, 4, 6, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52], ends=56, stretch=1.92, front=30, back=-30,
         flash=dict(size=84, stretch=1.3, ramp=(ARC, ARC_KEYS), rays=8, frames=6),
         bits=dict(n=6, size=(3, 5), material="arc", speed=(1.6, 3.2), up=(1.0, 3.0), spin=(12, 22), fall=40, at=4),
         end=60,
-        what="What an arcane blow lands as: an eight-pointed star, a circle of two rings that widens, "
-             "six runes that hang on it and pop one after another; a violet flash behind it and six motes."),
+        what="What an arcane blow lands as: a star that swells into a disc of light in a ring of six runes, the "
+             "light opening into rays while the ring widens, turns and breaks into arcs; a violet flash behind it "
+             "and six motes."),
 }
 
 # The higher copies of every flat prop: a tail for the name, and how high the middle hangs. 77 texels is 1.20 blocks,

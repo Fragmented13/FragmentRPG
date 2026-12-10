@@ -1610,3 +1610,59 @@ four hits, a line in the open row of the hit tint) and its copy. The Motion tab 
   a Ghoul's Bite and a Ghoul's Rend could take the bite and the claws: for P3.5, on those creatures.
 - Next: P3.4, the party's moves. Its first slice is the bolt: a flight as long as its way, a camera that is on
   the target before it lands, and an arcane bolt of our own.
+
+## 2026-12-09, 17:38 to 18:30 Central: the arcane hit drawn again (0.1.28), installed and played
+
+His word (17:38 Central; his device showed 18:38, Eastern, that day): "i like the fire burst but i dont like the
+arcane hit cause its only seen for like 3/4 frames unlike the fire burst. like the arcane hit teleports through
+its animation". By Fable. He had not opened RPGTEST since Dec 6, so this was his word on the film of 0.1.27.
+
+**Decided** (his word): the fire burst is liked and stays. The arcane hit as drawn is turned down. Nothing said
+of the arrow's hit or the blade's slash.
+
+**What was wrong** (tech notes, "The arcane hit, drawn again as one motion"): both hits play the same 0.93 s clip
+of sixteen drawings, but the arcane one held a readable picture for four of them (a circle in one-pixel lines,
+0.07 to 0.27 s), opened with a white star on a creature that is white for that tenth of a second, and ended in
+small dark tiles and a pop that stood somewhere else in every drawing. A tenth of the frame or more was inked in
+4 of its 16 drawings; the fire burst does that in 9.
+
+**What changed**
+- `tools/fx_rpg.py` `arcane_frames`: drawn again as one motion (a point in a ring, a star that swells, a disc of
+  light in a ring of six runes, the light opening into rays, the ring widening, turning and breaking into arcs, a
+  small star turning the other way in the middle, motes). A tenth of the frame or more in 10 of 16 drawings.
+  New command `ink <name> [out.png]`: one flipbook's drawings on a lawn, on white and by night, with each
+  drawing's time and its ink.
+- `design/render/prop3.py`: `Rpg_Prop_Arcane_Hit` `stretch` 2.0 to 1.92 (its widest ring ends above the floor, at
+  the fire burst's size); its `what`. Export: only the arcane hit's files changed (flipbook, texture, three
+  models, three clips, three model assets) and `props.json` (`tall` 1.81, `lean` 0).
+- Version 0.1.28. 184 tests, none failing.
+
+**The build**: `FragmentRPG-0.1.28-a.jar`, 5,813,497 bytes, sha256 0c0a8651b12f9bb8...; validation boot exit 124
+with no `FAIL`, full boot on a copy of RPGTEST exit 0; staged, the hash compared. **Installed** at his approval of
+the request for the game, whose reason named the install (answered in under two minutes), with the world closed.
+0.1.27 (the b file) is in `old_versions` as `FragmentRPG-0.1.27.jar`.
+
+**Played in his game** (one clip, `Hytale 2026-12-09 18-52-31.mp4`, 283 s): check 17 arcane by day; a fight by day
+(seed 2057603408) with the Mage's Strike on the wolf and on the Trork Warrior at the far end; a fight by night
+with the Strike on the Trork Warrior; check 17 arcane by night; check 18 weights arcane.
+- The hit shows for 18 to 20 recorded frames where the old circle showed for 4 to 6; it reads on the white
+  creature from its first drawing; by night it glows.
+- By day its pale middle blooms to a pink-white disc for about three frames, as the fire burst's ball does.
+- Unchanged and still P3.4's: on the far Trork Warrior its first three or four frames are at the screen's edge,
+  and the Strike's lime bolt is beside it.
+- Put back: `/rpg check 14 off`, the game at its main menu, the world closed, the lock released.
+
+**Sent to Angel**: `arcane_hit_before_and_now.jpg` and `arcane_hit_before_and_now.mp4` (the drawings, before the
+game was opened), `arcane_hit_in_the_fight_before_and_now.jpg`, `arcane_hit_in_the_fight_0_1_28.mp4`.
+
+**Docs**: tech notes (the new section, with what a drawn hit is held to); CLAUDE.md (status, the doc table, the
+flipbook rule and its `ink` command); `docs/prompts.md` (the P3.3 row); the P3 tab (rev 60: the P3.3 row and the
+open row of the four hits) and its copy.
+
+**Open**
+- His eyes on the new arcane hit in his game.
+- The arrow's hit inks no drawing to a tenth of its frame. It is small by intent and he has said nothing of it:
+  left as it is, and named to him.
+- As before: the two new sounds, the stop's feel, the full white or the softer flash, the two block spikes, the
+  proposal's rows. Next is still P3.4's first slice, the bolt (the camera on the target before it lands, a flight
+  as long as its way, an arcane bolt of our own in place of the lime orb).

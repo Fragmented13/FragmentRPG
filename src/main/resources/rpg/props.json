@@ -121,17 +121,17 @@
   "chest": 0.906
  },
  "Rpg_Prop_Arcane_Hit": {
-  "what": "What an arcane blow lands as: an eight-pointed star, a circle of two rings that widens, six runes that hang on it and pop one after another; a violet flash behind it and six motes.",
+  "what": "What an arcane blow lands as: a star that swells into a disc of light in a ring of six runes, the light opening into rays while the ring widens, turns and breaks into arcs; a violet flash behind it and six motes.",
   "clip": "Play",
   "ms": 1000,
   "breakMs": 933,
   "wide": 1.71,
   "deep": 0.94,
-  "tall": 1.78,
+  "tall": 1.81,
   "ground": false,
   "fits": 1.76,
   "front": 0.469,
-  "lean": -0.06,
+  "lean": 0.0,
   "chest": 0.906
  },
  "Rpg_Prop_Ice_Impact_Mid": {
@@ -315,32 +315,32 @@
   "of": "Rpg_Prop_Arrow_Hit"
  },
  "Rpg_Prop_Arcane_Hit_Mid": {
-  "what": "What an arcane blow lands as: an eight-pointed star, a circle of two rings that widens, six runes that hang on it and pop one after another; a violet flash behind it and six motes.",
+  "what": "What an arcane blow lands as: a star that swells into a disc of light in a ring of six runes, the light opening into rays while the ring widens, turns and breaks into arcs; a violet flash behind it and six motes.",
   "clip": "Play",
   "ms": 1000,
   "breakMs": 933,
   "wide": 1.71,
   "deep": 0.94,
-  "tall": 2.08,
+  "tall": 2.1,
   "ground": false,
   "fits": 1.76,
   "front": 0.469,
-  "lean": -0.06,
+  "lean": 0.0,
   "chest": 1.203,
   "of": "Rpg_Prop_Arcane_Hit"
  },
  "Rpg_Prop_Arcane_Hit_High": {
-  "what": "What an arcane blow lands as: an eight-pointed star, a circle of two rings that widens, six runes that hang on it and pop one after another; a violet flash behind it and six motes.",
+  "what": "What an arcane blow lands as: a star that swells into a disc of light in a ring of six runes, the light opening into rays while the ring widens, turns and breaks into arcs; a violet flash behind it and six motes.",
   "clip": "Play",
   "ms": 1000,
   "breakMs": 933,
   "wide": 1.71,
   "deep": 0.94,
-  "tall": 2.42,
+  "tall": 2.45,
   "ground": false,
   "fits": 1.76,
   "front": 0.469,
-  "lean": -0.06,
+  "lean": 0.0,
   "chest": 1.547,
   "of": "Rpg_Prop_Arcane_Hit"
  }

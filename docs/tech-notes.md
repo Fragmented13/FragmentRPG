@@ -2067,6 +2067,81 @@ After a recording was stopped and the screen given back, the Edge piece held the
 screenshot, so a fight by night was not played on the second build: ask for its grant with the game's whenever its
 window exists, and plan every recording before the screen is given back.
 
+### The arcane hit, drawn again as one motion (2026-12-09, 0.1.28; installed and played)
+
+Angel's word (Dec 9): "i like the fire burst but i dont like the arcane hit cause its only seen for like 3/4 frames
+unlike the fire burst. like the arcane hit teleports through its animation". He had not opened RPGTEST since Dec 6
+(the newest server log was that session's own), so he judged it from the film, which runs at 30 frames a second.
+
+**Why it read so short.** Both props play the same clip: sixteen drawings at ticks 0, 2, 4, 6, 8, 12 and every
+fourth tick to 52, gone at 56 (0.93 s). The difference was inside the drawings. `python3 tools/fx_rpg.py ink <name>`
+prints how much of its frame each drawing inks:
+
+| Flipbook | Ink by drawing, in hundredths of the frame | A tenth or more in |
+|---|---|---|
+| The fire burst | 2 10 15 18 28 38 40 34 21 11 7 5 3 2 1 0 | 9 of 16 |
+| The first arcane hit (0.1.26, 0.1.27) | 4 5 14 15 13 12 9 8 7 5 4 3 2 1 0 0 | 4 of 16 |
+| The arcane hit now | 5 15 30 31 39 44 38 29 25 20 13 7 3 2 1 0 | 10 of 16 |
+| The claws, the bite, the slash | | 10, 8 and 8 of 16 |
+| The arrow's hit | 5 7 6 5 5 3 2 2 2 1 1 1 0 0 0 0 | none |
+
+The first arcane hit opened with two drawings of a thin white star, which a fight lays on a creature that is white
+for that same tenth of a second. Its circle stood for four drawings (0.07 to 0.27 s), in lines one pixel thick.
+After that only six dark tiles of seven pixels were left, and a white pop that stood at a different tile in each
+drawing: that is the "teleport". On the enemy at the far end the camera was still on its way back for the first
+quarter of a second, which is when the circle stood. The fire burst is one filled shape that grows, hollows and
+tears: every drawing is the one before it, a little further on.
+
+**The new drawing** (`arcane_frames`: the same sixteen times, the same ramp, 60 px a frame). A point in a violet
+ring, which reads on a white creature. An eight-pointed star that swells inside a ring, for two drawings. A disc
+of light inside a ring of six runes with six notches between them: the seal. The light opens from its middle and
+thins as twenty-four rays between a small star and the ring. The ring of runes widens and turns at a steady 0.06
+radians a tick: half a turn in its life, and 14 degrees between two late drawings, which is under half the runes'
+spacing, so it never reads as turning backwards. Then the ring breaks at its notches into six arcs that turn on,
+thin and cool, and each rune is left as a spark. The small star in the middle turns the other way and shrinks, and
+twelve motes fly outward, each on its own line. Nothing appears at a new place. There are no dark tiles: a rune is
+white on the ring. The late drawings keep to the ramp's violet (level 2 and up), which shows on a lawn and by night
+where the deepest two levels did not.
+
+**The prop.** `Rpg_Prop_Arcane_Hit` keeps its name, its clip's times, its flash and its motes. Its `stretch` went
+from 2.0 to 1.92, so that its widest ring ends 0.006 blocks above the floor, as the fire burst's does (the old
+drawing never reached its frame's edge, and `prop3.py flats` showed the new one a texel under the floor); its
+`lean` went from -0.06 to 0, since the drawing is round. In the pack only the arcane hit's own files changed (its
+flipbook, its texture, three models, three clips, three model assets) and `props.json`.
+
+It is a mend and not a new hit: the rule that a new hit is a trial first is for a drawing he has not seen, and
+his word here was on the drawing a fight already played.
+
+**Seen in his game** (0.1.28; one clip, `Hytale 2026-12-09 18-52-31.mp4`, 283 s: check 17 arcane by day, a fight
+by day with the Strike on the wolf at 68.84 and on the Trork Warrior at 102.44, a fight by night with the Strike
+on the Trork Warrior at 158.21, check 17 arcane by night, check 18 weights arcane; frames and the scripts in
+`FragmentDev/p3study/p43`):
+
+- In the recording the hit shows for 18 to 20 frames on the wolf and on the Trork Warrior, where the old circle
+  showed for 4 to 6.
+- On the creature in its white flash the first two drawings read: a violet ring, then a star with a violet rim.
+- By day the pale middle blooms to a pink-white disc for about three frames (the star and the seal's first
+  drawing), as the fire burst's ball does; the rays, the runes and the arcs are crisp after it. By night it
+  glows, with no lamp.
+- On the Trork Warrior at the far end its first three or four frames are still at the screen's edge, and the
+  Strike's lime bolt beside it is louder than before. Both are P3.4's bolt, not this drawing.
+
+**What to hold a drawn hit to** (from this). A hit that is to be followed as one motion inks a tenth of its frame
+or more through half its drawings; each drawing is the last one a little further on (a part moves, turns, grows,
+thins: it does not appear somewhere else); its first two drawings read on a white creature; and its last ones stay
+in colours that show on a lawn. `ink` prints the first and lays the drawings on a lawn, on white and on a night
+ground for the rest. The arrow's hit inks no drawing to a tenth: it is a small thing by intent (a star, splinters,
+a wound), and Angel has said nothing of it, but it is the next one this measure points at.
+
+**Sent to Angel**: `arcane_hit_before_and_now.jpg` and `.mp4` (the drawings themselves, old beside new and the
+fire burst, at the game's speed and at a quarter), then `arcane_hit_in_the_fight_before_and_now.jpg` and the film
+`arcane_hit_in_the_fight_0_1_28.mp4` from the game.
+
+**Driving the game.** He was there: the request for the game was answered in under two minutes, and its reason
+named the install, so his approval was the go-ahead for it. A window of another program of his came up over the
+game during a check; the lock hid it and the game kept the foreground. The Game Bar's Edge piece did not appear in
+this session at all (one recording, stopped once, at the end).
+
 ### The game's update of 2026-12-04, and running Angel's game by hand
 
 - **The update**: the launcher went from 2026.11.23 to 2026.12.03-bbec887 and replaced the game's Java runtime with

@@ -17,6 +17,8 @@ Two kinds, both written into the pack (assets/, committed like the kit):
     python3 tools/fx_rpg.py --pixelfx <checkout> the trial textures again too (needs node; the checkout stays outside
                                                  this repository)
     python3 tools/fx_rpg.py sheet <out.png>      every flipbook's frames on one sheet, to look at
+    python3 tools/fx_rpg.py ink <name> [out.png] one flipbook's drawings on a lawn, on white and by night, each with its
+                                                 time and how much of its frame it inks (prints the shares)
 
 What the game showed (Dec 4, 0.1.8; tech notes, "Our own particles"): the client plays a pack's flipbook; a Scale of 1
 draws a texture at 32 px a block whatever the frame's size (a frame of 178 px came out some 5.6 blocks wide), so a
@@ -486,97 +488,144 @@ RUNES = ["#.#.#/.###./..#../..#../..#..", "..#../.#.#./#...#/.#.#./..#..", "..#.
 
 
 def arcane_frames():
-    """Sixteen drawings of an arcane hit, 60 px square at 40 px a block: an eight-pointed star, then a filled star
-    of light that swells, a circle of two rings with marks between them that widens round it, six runes thrown out
-    to that circle, each on a dark tile of its own, which hang there and pop one after another into small stars;
-    a diamond is left in the middle for a moment, and motes drift off and thin."""
+    """Sixteen drawings of an arcane hit, 60 px square at 40 px a block, as one motion: a point in a violet ring,
+    an eight-pointed star that swells into a disc of light with a ring of six runes round it, the light opening
+    from its middle and thinning away while the ring of runes widens and turns, then the ring breaking at its six
+    notches into arcs that turn on, thin and cool, each rune left as a spark; a small star turns the other way in
+    the middle and shrinks, and motes are thrown outward. Nothing jumps: every part is where it was a drawing ago,
+    a little further on. (The first take, in a fight in 0.1.27, was a thin star, a circle seen for four drawings
+    and runes that popped one after another in different places: Angel, Dec 9: "its only seen for like 3/4 frames
+    ... like the arcane hit teleports through its animation".)"""
     w = h = 60
-    cx = cy = 30.0
-    motes = [(2 * math.pi * _hash(i, 1, 61), 9 + 9 * _hash(i, 2, 63), 0.5 + 0.9 * _hash(i, 3, 65), int(3 * _hash(i, 4, 67))) for i in range(12)]
+    cx = cy = 29.5
+    ticks = [0, 2, 4, 6, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52]      # the sixtieths each drawing comes at
+    spin = 0.06                                   # radians a tick: the ring turns a half turn in its life
+    broad = 5.8                                   # how broad the ring of runes is, in px
+    #    the ring's outer radius, how far the light has opened from the middle, the ring's level, how much of it a
+    #    dither keeps, the gap at each notch (a share of a sixth of the ring), the light's level, and how much of the
+    #    light is left: under 1 it stands as twenty-four rays between the star and the ring, each that share of its cell
+    life = {3: (19.0, 0.0, 4, 1.0, 0.0, 5, 1.0), 4: (22.5, 5.5, 4, 1.0, 0.0, 4, 0.9), 5: (25.0, 10.5, 4, 1.0, 0.0, 4, 0.74),
+            6: (26.6, 15.0, 4, 1.0, 0.07, 4, 0.56), 7: (27.6, 18.6, 4, 1.0, 0.12, 3, 0.36), 8: (28.3, 21.0, 3, 1.0, 0.2, 3, 0.2),
+            9: (28.8, 23.0, 3, 0.94, 0.3, 3, 0.0), 10: (29.1, 24.2, 3, 0.82, 0.42, 3, 0.0), 11: (29.3, 25.1, 3, 0.66, 0.54, 3, 0.0),
+            12: (29.4, 25.8, 2, 0.5, 0.64, 2, 0.0), 13: (29.5, 26.4, 2, 0.36, 0.73, 2, 0.0), 14: (29.5, 26.9, 2, 0.22, 0.81, 2, 0.0),
+            15: (29.5, 27.3, 2, 0.11, 0.87, 2, 0.0)}
+    motes = [(2 * math.pi * (i + 0.6 * _hash(i, 1, 61)) / 12, 0.7 + 0.55 * _hash(i, 2, 63), int(3 * _hash(i, 3, 65))) for i in range(12)]
     frames = []
     for f in range(16):
         d = Levels(w, h, f)
-        # the circle: two rings with twelve marks between them, whole, then opening, then dots
-        if 2 <= f <= 7:
-            r = [14, 18.5, 22, 24.5, 26, 27][f - 2]
-            level = [5, 4, 4, 3, 2, 1][f - 2]
-            keep = [1, 1, 0.9, 0.7, 0.45, 0.25][f - 2]
-            arcs, gap = (0, 0) if f < 4 else (8, [0.16, 0.3, 0.44, 0.56][f - 4])
-            d.ring(cx, cy, r, level, salt=69, keep=keep, arcs=arcs, gap=gap, turn=0.1 * f)
-            if f <= 5:
-                d.ring(cx, cy, r - 4, level - 1, salt=71, keep=keep, arcs=arcs, gap=gap, turn=0.1 * f + 0.4)
-                for k in range(12):
-                    d.ray(cx, cy, 2 * math.pi * k / 12 + 0.13 * f, r - 3, r - 1, level - 1, salt=71, keep=keep)
-        # the diamond left in the middle
-        if 4 <= f <= 10:
-            level = [4, 4, 3, 3, 2, 2, 1][f - 4]
-            keep = [1, 1, 1, 0.9, 0.75, 0.55, 0.35][f - 4]
-            for k in range(-5, 6):
-                reach = 5 - abs(k)
-                for x in (cx - reach, cx + reach):
-                    d.put(x, cy + k, level, salt=77, keep=keep)
-            d.put(cx, cy, level + 1, salt=77, keep=keep)
-        # the star, and for two drawings the filled star of light it becomes
-        if f <= 1:
-            long, short, heat, wide = [(14, 8, 6, 1.8), (20, 12, 6, 1.5)][f]
-            for k in range(4):
-                d.ray(cx, cy, math.pi / 2 * k, 0, long, heat, wide=wide)
-                d.ray(cx, cy, math.pi / 2 * k + math.pi / 4, 0, short, heat - 1, wide=wide * 0.7)
-            d.disc(cx, cy, [4.0, 4.6][f], 6, lit=False)
-        elif f <= 3:
-            body, deep = (5.0, 7.0) if f == 2 else (4.0, 5.0)
+        turn = spin * ticks[f]
+
+        def star(points, hollows, level, core, at=0.0, rim=None):
+            """An eight-pointed star, filled: its points reach `points`, the hollows between them `hollows`; hotter
+            toward its middle, and its edge a rim of another level."""
             for y in range(h):
                 for x in range(w):
-                    r = math.hypot(x - cx, y - cy)
-                    turn = math.atan2(y - cy, x - cx) / (2 * math.pi)
-                    spike = 1 - abs(((turn * 8) % 1.0) - 0.5) * 2                   # 1 on a point, 0 between two
-                    spike = spike ** 2.2 * (1.0 if int(round(turn * 8)) % 2 == 0 else 0.6)
-                    edge = body + deep * spike
+                    dx, dy = x - cx, y - cy
+                    r = math.hypot(dx, dy)
+                    part = ((math.atan2(dy, dx) - at) / (2 * math.pi) * 8) % 1.0
+                    edge = hollows + (points - hollows) * abs(part - 0.5) * 2      # straight from a hollow to a point
                     if r <= edge:
-                        d.put(x, y, (6 if r < 3.2 else 5 if r < edge - 2.0 else 4) - (f - 2))
-        # the runes: out to their circle by the fourth drawing, each on its own dark tile, popping in its turn
-        for k, rows in enumerate(RUNES):
-            a = 2 * math.pi * k / 6 - math.pi / 2 + 0.26
-            pops = 6 + k * 1.3                                                     # the drawing it pops in: 6, 7.3, 8.6 ...
-            r = [0, 0, 11, 16, 19.5, 20.5][f] if f < 6 else 21.0
-            x, y = int(round(cx + r * math.cos(a))), int(round(cy + r * math.sin(a)))
-            if 2 <= f < int(pops):
-                level = 6 if f < 4 else 5 if f < 7 else 4
-                for j in range(-3, 4):                                             # the tile: seven by seven, its corners cut
-                    for i in range(-3, 4):
-                        if abs(i) + abs(j) < 6:
-                            d.put(x + i, y + j, 1 if abs(i) == 3 or abs(j) == 3 else 0)
-                for j, row in enumerate(rows.split("/")):
-                    for i, ch in enumerate(row):
-                        if ch == "#":
-                            d.put(x + i - 2, y + j - 2, level)
-            elif f == int(pops):                                                   # the pop: a star and a small ring, white
-                for q in range(4):
-                    d.ray(x, y, math.pi / 2 * q, 0, 7, 6, wide=0.8)
-                    d.ray(x, y, math.pi / 2 * q + math.pi / 4, 0, 3.5, 5)
-                d.disc(x, y, 2.2, 6, lit=False)
-            elif f == int(pops) + 1:                                               # what it leaves: a ring that opens, four dots
-                d.ring(x, y, 4.5, 4, arcs=4, gap=0.35, turn=0.4)
-                for q in range(4):
-                    d.put(x + 7 * math.cos(math.pi / 2 * q + 0.6), y + 7 * math.sin(math.pi / 2 * q + 0.6), 5)
-            elif f == int(pops) + 2:
-                d.ring(x, y, 6.5, 2, salt=73, keep=0.5, arcs=4, gap=0.5, turn=0.4)
-                for q in range(4):
-                    d.put(x + 9 * math.cos(math.pi / 2 * q + 0.6), y + 9 * math.sin(math.pi / 2 * q + 0.6), 3, salt=73, keep=0.8)
-        # the motes: thrown with the star, slowing, drifting up, thinning
-        if f >= 2:
-            t = f - 2
-            for a, far, rise, late in motes:
-                if t < late:
+                        if rim is not None and r > edge - 1.4:
+                            d.put(x, y, rim)
+                        else:
+                            d.put(x, y, level + (2 if r < core * 0.5 else 1 if r < core else 0))
+
+        if f == 0:
+            d.disc(cx, cy, 4.2, 6, lit=False)
+            d.ring(cx, cy, 8.0, 3, thick=2)
+            for k in range(8):
+                d.ray(cx, cy, math.pi / 4 * k + 0.2, 9.5, 12.5 if k % 2 == 0 else 11, 4)
+        elif f == 1:
+            star(14.5, 9.0, 4, 7.0, at=turn, rim=2)
+            d.ring(cx, cy, 16.5, 3)
+        elif f == 2:
+            star(19.0, 13.0, 4, 10.0, at=turn, rim=2)
+            d.ring(cx, cy, 20.5, 3, thick=2)
+
+        if f in life:
+            outer, opened, level, keep, gap, glow, glow_keep = life[f]
+            seam = outer - broad                                              # where the ring of runes begins
+            inner = max(seam, opened)
+            for y in range(h):
+                for x in range(w):
+                    dx, dy = x - cx, y - cy
+                    r = math.hypot(dx, dy)
+                    if r > outer or r < opened:
+                        continue
+                    if r < seam:                                              # the light inside the ring
+                        if r > seam - 1.0:
+                            if glow_keep >= 0.5:
+                                d.put(x, y, 2)                                # the line the ring is drawn along
+                            continue
+                        if opened == 0:                                       # a whole disc: white, pale, lilac
+                            lv = 6 if r < seam * 0.34 else 5 if r < seam * 0.66 else 4
+                        else:                                                 # opening: paler toward its inner edge
+                            lv = glow + (2 if r < opened + 1.3 else 1 if r < opened + (seam - opened) * 0.45 else 0)
+                            ray = (((math.atan2(dy, dx) - turn) / (2 * math.pi) * 24) % 1.0 - 0.5) * 2
+                            if abs(ray) > glow_keep:
+                                continue                                      # between two rays
+                        d.put(x, y, min(6, lv))
+                        continue
+                    sixth = ((math.atan2(dy, dx) - turn) / (2 * math.pi) * 6) % 1.0       # 0 at a notch, 0.5 at a rune
+                    if gap and (sixth < gap / 2 or sixth > 1 - gap / 2):
+                        continue                                              # the ring has broken here
+                    lv = level + (1 if r < inner + 1.3 else 0)                # the ring: its inner edge lit,
+                    if r > inner + (outer - inner) * 0.6:
+                        lv = level - 1                                        # its outer part a level cooler,
+                    if r > outer - 1.1:
+                        lv = max(2, level - 2)                                # and a rim
+                    if not gap and min(sixth, 1 - sixth) * (2 * math.pi * r / 6) < 0.9:
+                        lv = 1                                                # a notch: a dark stroke across the ring
+                    d.put(x, y, lv, salt=69, keep=keep)
+            # the six runes ride the ring, half way between two notches: white while it is broad
+            if outer - inner >= 3.4 and f <= 9:
+                for k, rows in enumerate(RUNES):
+                    a = turn + 2 * math.pi * (k + 0.5) / 6
+                    x0, y0 = int(round(cx + (outer + inner) / 2 * math.cos(a))), int(round(cy + (outer + inner) / 2 * math.sin(a)))
+                    small = outer - inner < 5.0                               # a thinner ring carries the rune's heart only
+                    for j, row in enumerate(rows.split("/")):
+                        for i, ch in enumerate(row):
+                            if ch == "#" and (not small or (1 <= i <= 3 and 1 <= j <= 3)):
+                                d.put(x0 + i - 2, y0 + j - 2, 6 if f <= 7 else 5)
+            elif 9 <= f <= 13:                                                # then each is a spark where its rune was
+                for k in range(6):
+                    a = turn + 2 * math.pi * (k + 0.5) / 6
+                    x0, y0 = cx + (outer - 2.4) * math.cos(a), cy + (outer - 2.4) * math.sin(a)
+                    lv = [6, 6, 5, 4, 3][f - 9]
+                    d.put(x0, y0, lv)
+                    if f <= 11:
+                        for q in range(4):
+                            d.put(x0 + math.cos(math.pi / 2 * q), y0 + math.sin(math.pi / 2 * q), lv - 1)
+                    if f <= 10:
+                        for q in range(4):
+                            d.put(x0 + 2 * math.cos(math.pi / 2 * q), y0 + 2 * math.sin(math.pi / 2 * q), lv - 2)
+
+        # the star left in the middle when the light opens: it turns the other way and shrinks to a glint
+        if 5 <= f <= 11:
+            points = [7.5, 7.0, 6.2, 5.2, 4.2, 3.0, 1.8][f - 5]
+            star(points, points * 0.62, [4, 4, 4, 4, 3, 3, 3][f - 5], points * 0.8, at=-turn * 1.5, rim=[2, 2, 2, 2, 2, None, None][f - 5])
+        # a thin ring between that star and the runes, in four arcs, turning with the star and widening
+        if 6 <= f <= 11:
+            r = [10.5, 13.0, 15.2, 17.0, 18.4, 19.4][f - 6]
+            d.ring(cx, cy, r, [4, 4, 3, 3, 3, 2][f - 6], salt=71, keep=[1, 1, 1, 0.85, 0.6, 0.35][f - 6], arcs=4,
+                   gap=[0.25, 0.32, 0.4, 0.5, 0.6, 0.7][f - 6], turn=-turn * 1.5)
+        # the motes: thrown outward as the light opens, each on its own line, slowing and thinning; a cross at first
+        if f >= 5:
+            t = (ticks[f] - ticks[5]) / 4.0
+            for a, far, late in motes:
+                k = t - late * 0.7
+                if k < 0:
                     continue
-                k = t - late
-                r = 5 + far * (1 - 0.7 ** (k + 1)) / 0.3 * 0.32
-                x, y = cx + r * math.cos(a), cy + r * math.sin(a) - rise * 0.35 * k
-                level = 5 - k // 2
-                keep = 1.0 if k < 7 else [0.7, 0.5, 0.35, 0.25, 0.18, 0.12, 0.1][min(6, k - 7)]
-                d.put(x, y, max(2, level), salt=75, keep=keep)
-                if k < 3 and late == 0:
-                    d.put(x + 1, y, max(2, level - 1), salt=75)
+                r = 15 + 13.5 * far * (1 - 0.74 ** (k + 1))
+                if r > 28.5:
+                    continue
+                x, y = cx + r * math.cos(a + turn * 0.4), cy + r * math.sin(a + turn * 0.4)
+                level = max(3, 6 - int(k * 0.6))
+                keep_m = 1.0 if k < 6 else max(0.1, 0.8 - 0.16 * (k - 6))
+                d.put(x, y, level, salt=75, keep=keep_m)
+                if k < 3:
+                    for q in range(4):
+                        d.put(x + math.cos(math.pi / 2 * q), y + math.sin(math.pi / 2 * q), level - 1, salt=75)
         frames.append(d.image([ARCANE]))
     return frames
 
@@ -590,7 +639,7 @@ OWN = {
     "Trial_ArrowHit": dict(draw=arrow_frames, take=[0, 1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26], total=28, centre="box", camera=-0.7, ppb=40,
                            what="An arrow's hit: a thin star where the point goes in, a ring that breaks, splinters of wood and bone, and a small red wound that runs and thins."),
     "Trial_ArcaneHit": dict(draw=arcane_frames, take=[0, 1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26], total=28, centre="box", camera=-0.7, ppb=40,
-                            what="An arcane hit: an eight-pointed star, a ring that widens, six runes thrown out to a circle that pop one after another, and motes."),
+                            what="An arcane hit: a star swells into a disc of light in a ring of six runes; the light opens into rays, the ring widens, turns and breaks into arcs; motes."),
 }
 
 
@@ -712,6 +761,8 @@ def write(path, data):
 def main(argv):
     if argv[:1] == ["sheet"]:
         return look(argv[1])
+    if argv[:1] == ["ink"]:
+        return ink(argv[1], argv[2] if len(argv) > 2 else None)
     checkout = argv[argv.index("--pixelfx") + 1] if "--pixelfx" in argv else None
     manifest_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fx_rpg.json")
     manifest = json.load(open(manifest_path)) if os.path.exists(manifest_path) else {}
@@ -764,6 +815,38 @@ def look(out):
         y += r.height
     board.save(out)
     print(out, board.size)
+
+
+def ink(name, out=None):
+    """One flipbook's drawings, four times their size, on a lawn, on white (a creature in its flash) and on a night
+    ground, each with its time and how much of its frame it inks; the shares are printed too. Look at this before
+    the game: a hit that is to be followed as one motion holds a tenth of its frame or more through half its
+    drawings, and nothing in it appears at a new place. The fire burst holds that through nine of sixteen; the
+    first arcane hit held it through four, then scattered, and Angel saw it "for like 3/4 frames" (Dec 9)."""
+    from PIL import ImageDraw
+    c = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fx_rpg.json")))[name]
+    sheet = Image.open(os.path.join(COMMON, name + ".png")).convert("RGBA")
+    w, h = c["frame"]
+    frames = [sheet.crop(((i % COLS) * w, (i // COLS) * h, (i % COLS) * w + w, (i // COLS) * h + h)) for i in range(c["frames"])]
+    shares = [round(100.0 * sum(f.getchannel("A").histogram()[1:]) / (w * h)) for f in frames]
+    print(name, "ink by drawing, in hundredths of the frame:", shares)
+    print("  a tenth or more in", sum(1 for v in shares if v >= 10), "of", len(shares), "drawings")
+    if out:
+        big, per = 4, 8
+        lines = (len(frames) + per - 1) // per
+        grounds = ((62, 112, 42), (245, 245, 245), (12, 14, 22))
+        board = Image.new("RGB", (per * (w * big + 6) + 6, len(grounds) * lines * (h * big + 22) + 6), (10, 10, 14))
+        d = ImageDraw.Draw(board)
+        for g, ground in enumerate(grounds):
+            for i, f in enumerate(frames):
+                x = 6 + (i % per) * (w * big + 6)
+                y = 6 + (g * lines + i // per) * (h * big + 22)
+                board.paste(Image.new("RGB", (w * big, h * big), ground), (x, y + 16))
+                up = f.resize((w * big, h * big), Image.NEAREST)
+                board.paste(up, (x, y + 16), up)
+                d.text((x + 2, y + 2), "%d   %.2f s   ink %d" % (i, c["keys"][i] / 100.0 * c["seconds"], shares[i]), fill=(235, 235, 235))
+        board.save(out)
+        print(out, board.size)
 
 
 if __name__ == "__main__":
