@@ -251,6 +251,13 @@ decided, nothing of it is in the design doc, and P3.4 waits on it** (the list of
 goes the rules' way: the design doc as a proposal, `rules_v0.py`, the simulator, then Java. A number about how the
 game plays is read off the simulator's own line before it is said (a repeat share worked back from `pace` was
 four times too high).
+**His answer the same afternoon (14:37): "I pretty much agree with all that, the die is a huge change and
+back/front rank aswell but i dont think I dislike it, think it can really elevate everything"**, with the party
+at four, and he asked for "a quick 'game' just in your self". One room was played on paper with dice from a fixed
+tape (`rules/playtests/2026-12-10-d20-on-paper.md`: the napkin rules, the game, what it showed). It held up; four
+things to change before a real draft (the back rank too safe under Taunt, whoever acts should roll, a roll rides
+the wind-up, a failed check must cost something). **Still nothing decided or in the design doc**: the next step,
+if he says so, is a rules draft there and the simulator.
 A line with a bear and a wolf in it is long, so it is seen from further away and its units are small: one echelon as
 built, or two ranks under a higher eye, is Angel's call (P3 tab, "Open"). A player's own hour of the day works
 (check 14) and was tried on the stage: it changes the picture's colour and gives no long shadows; none is chosen.

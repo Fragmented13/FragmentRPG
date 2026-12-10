@@ -1777,3 +1777,30 @@ rules. The clear rates stand on a narrow edge (a tier of 3% more enemy damage co
 mean a retune before anything is built.
 
 **Open**: which ideas he takes, and what he himself has in mind to change.
+
+## 2026-12-10, 13:37 Central: his answer, and one room played on paper with dice
+
+His word (14:37 on his clock): "I pretty much agree with all that, the die is a huge change and back/front rank
+aswell but i dont think I dislike it, think it can really elevate everything. 4 party members right. I want you to
+do like a quick 'game' just in your self and see what you think. You know what I mean?" Read as: play the ideas
+through once myself and say what I think. By Fable; no code, no change to the design doc or the rules model.
+
+**Played**: one room by hand, with dice from a fixed tape (`random.Random(20261210)`), under a napkin draft of the
+ideas on today's numbers at level 3: a Tank and a Warrior in front of a Mage and a Healer, against a Trork Warrior,
+a Zombie and a Wolf in front of a Skeleton Archer. The rules as played, the game round by round and what it showed
+are in `rules/playtests/2026-12-10-d20-on-paper.md`.
+
+**The numbers**: won in 6 rounds; 56 d20s (6 before the door, 8 for initiative, 42 in the fight); the party ended
+at 69% of its health with the Tank at 27 of 96 and the two in the back untouched; one potion, four of six
+once-a-rest uses. The party's attack rolls: 9 hits and a miss in 10. Saves against its spells: 6 of 9 succeeded.
+
+**What I told him**: it holds up, and it was a better fight than today's rules would make of the same room,
+because the decisions came from the once-a-rest powers, the monsters' tricks and the choice between a swing that
+can miss and a spell that cannot fail wholly. Four things to change: the back rank was too safe (Taunt with ranks
+put every hit on the Tank); whoever acts should roll (a target's save made the caster's turn passive); a roll must
+ride the wind-up (42 rolls a fight); a failed check has to cost something. Said with it: one fight by the rules'
+own author shows feel, not balance.
+
+**Standing**: he agrees with the ideas in outline, the die and the ranks included; party size stays four. Nothing
+is in the design doc yet. Asked of him: whether to write it up as a rules draft there and put it through the
+simulator.
