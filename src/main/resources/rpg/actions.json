@@ -1,5 +1,5 @@
 {
- "about": "How each action plays: times in milliseconds from the action's start. The numbers for strike, charge and wave are the design doc's Motion tab (One turn, timed); the rest are proposals inside the tab's lengths. A skill entry names a template and may change any of its numbers. dash is the least time a unit takes to run to its target and tint how long a hit's tint lasts: Angel's picks in the game on Nov 29 (checks 3 and 5), now in the tab; flash is how much of the tint's start is a white flash instead of the element's colour (rule 2 of the P3 tab; seen in the game Dec 5, check 18); the enemy templates' settle of 660 keeps a move at 2.5 s with the slower run (a proposal in the tab).",
+ "about": "How each action plays: times in milliseconds from the action's start. The numbers for strike, charge and wave are the design doc's Motion tab (One turn, timed); the rest are proposals inside the tab's lengths. A skill entry names a template and may change any of its numbers. dash is the least time a unit takes to run to its target and tint how long a hit's tint lasts: Angel's picks in the game on Nov 29 (checks 3 and 5), now in the tab; flash is how much of the tint's start is a white flash instead of the element's colour (rule 2 of the P3 tab; seen in the game Dec 5, check 18); the enemy templates' settle of 660 keeps a move at 2.5 s with the slower run (a proposal in the tab). flight (in a template or a skill): how long its bolt flies when it reaches its target as a shot, in place of its travel: a caster's Strike flies for 360 ms, which makes it 1.64 s (the Motion tab, Dec 9, 0.1.30; Angel that evening: the arcane bolt was only seen for like 3/4 frames and teleports; at a travel of 120 ms it was flown in 60, two of the server's ticks).",
 
  "steps": 5,
  "stepMs": 45,
@@ -23,7 +23,7 @@
  "small": {"round": 300, "intent": 60, "turn": 300, "burn": 500, "stagger": 700, "sip": 600, "guard": 900, "fall": 600, "end": 1200},
 
  "templates": {
-  "strike": {"reach": "auto", "windup": 300, "travel": 120, "hits": 80, "hold": [80, 80], "spread": [0], "recoil": 300, "linger": 0, "settle": 600},
+  "strike": {"reach": "auto", "windup": 300, "travel": 120, "flight": 360, "hits": 80, "hold": [80, 80], "spread": [0], "recoil": 300, "linger": 0, "settle": 600},
   "bolt": {"reach": "shot", "windup": 400, "travel": 200, "hits": 100, "hold": [100, 100], "spread": [0], "recoil": 440, "linger": 260, "settle": 600},
   "melee": {"reach": "dash", "windup": 400, "travel": 500, "hits": 100, "hold": [100, 100], "spread": [0], "recoil": 440, "linger": 300, "settle": 600},
   "wave": {"reach": "ground", "windup": 400, "travel": 200, "hits": 400, "hold": [80, 60], "spread": [0, 210, 330, 340, 340], "recoil": 0, "linger": 600, "settle": 1100},

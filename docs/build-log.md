@@ -1666,3 +1666,57 @@ open row of the four hits) and its copy.
 - As before: the two new sounds, the stop's feel, the full white or the softer flash, the two block spikes, the
   proposal's rows. Next is still P3.4's first slice, the bolt (the camera on the target before it lands, a flight
   as long as its way, an arcane bolt of our own in place of the lime orb).
+
+## 2026-12-09, 18:32 to 18:55 Central: the arcane bolt flies, and for long enough to be seen (0.1.29, 0.1.30), installed
+
+His words (18:13 to 18:32 Central; 19:13 to 19:32 on his clock): "what do you think about that taking like
+30mins?", then "i said the arcane bolt looked bad you agreed and then took 30min to change it right?", then, asked
+which part he had meant: "the flying part is the one i meant........ but it is still an immprovment, lets see how
+fast you can update the flying part now". By Fable. He had opened RPGTEST himself on 0.1.28 in between (18:28 to
+18:32 Central) and played check 17, check 18 and a fight.
+
+**What this corrects**: his word of the evening ("only seen for like 3/4 frames", "teleports through its
+animation") was about the Strike's bolt, and not about the landing that 0.1.28 drew again. The landing's redraw
+stays ("still an improvement"). Told to him: half an hour was about twice what that change needed, and from here
+a new drawing goes to him as a board first.
+
+**0.1.29, installed 18:37** (five minutes after his word): `look.json` `flight.arcane` = `Eye_Void_Blast`, the
+game's own void projectile (its Fireball model in the void texture, two violet ribbons; read in Assets.zip 0.7.7),
+so an arcane bolt at one target flies as fire's and ice's do, and the three lime puffs of `Flying_Orb` are gone.
+Data only. `FragmentRPG-0.1.29-a.jar`, 5,813,680 bytes, sha256 cafc3f9b167e43fa...
+
+**It was not enough, and I had said "Done"**: the stage's cue list, read after the install, has a caster's Strike
+travelling for 120 ms (the `strike` template, a fighter's step), where the Fireball travels 200 and the archer's
+arrow 500. The server flies a model in its travel less 80 ms and never under half of it: 60 ms, two ticks. That
+length is his "3/4 frames", whatever flies. Told to him three minutes after the first message, with a word to
+keep the world closed.
+
+**0.1.30, installed 18:45** (thirteen minutes after his word):
+- The Motion tab first (rev 56): a caster's bolt flies for 0.36 s and its Strike lasts 1.64 s (it was 0.12 s and
+  1.40 s; a fighter's Strike is 1.78 s). The bar's row, "A Strike", its Travel row and the mage's kit say so.
+- `actions.json`: `templates.strike.flight` = 360. `Actions.plan`: a move that reaches its target as a shot takes
+  its `flight` for its travel where it has one. Only the strike template has one: Fireball (200), Frost Bolt (160)
+  and the wards (300) are untouched.
+- `BarTest`: a caster's Strike is 1,640 ms with a travel of 360, a fighter's 1,780 with 500. `StagePlayerTest`:
+  the Mage's Strike, cue by cue (the hit at 660 ms). `LookTest`: the flight's name. 184 tests, none failing.
+- The server flies the bolt in 280 ms; the camera's follow shot glides for 360 ms where it had 120.
+- A whole run plays 0.2 minutes longer (`pace 300`: 37.5 to 37.7 minutes of fights on screen in co-op, 33.1 to
+  33.3 solo; a party action 2.16 to 2.17 s and 1.94 to 1.96 s).
+- `FragmentRPG-0.1.30-a.jar`, 5,813,876 bytes, sha256 8620ccff38cdc720...; validation boot exit 124 with no
+  `FAIL`, full boot exit 0; staged, the hash compared, installed with the world closed. 0.1.28 and 0.1.29 are in
+  `old_versions`.
+
+**Not seen by Claude**: he was at his game and looks himself (`/rpg fight`, key 1, the far enemy; or `/rpg check
+9 Eye_Void_Blast 800`). No computer use after about 17:57 Central.
+
+**Docs**: the Motion tab (rev 56) and its copy; the P3 tab (rev 65: the P3.3 and P3.4 rows and the open row of
+the four hits, each with what he had meant) and its copy; tech notes ("The arcane bolt: a flight that is seen");
+CLAUDE.md; `docs/prompts.md` (P3.4's first slice, items 2 and 4).
+
+**Open**
+- His eyes on the bolt: whether the void blast reads, and whether 0.36 s should be longer or shorter (one number).
+- A bolt of our own art for arcane, in place of the stand-in.
+- Fireball's and Frost Bolt's flights (120 and 80 ms flown) by the length of their way; the camera on the target
+  before a bolt lands.
+- Two lessons: say back which part of a move is meant before building; and read the cue list for a move's beats
+  before deciding what is wrong with how it shows.

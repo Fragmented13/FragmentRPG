@@ -375,8 +375,9 @@ class BarTest {
                     assertTrue(p.length() <= 5500, what);
                     assertTrue(p.title, what + " has no title");
                     assertTrue(A.plan(K, u, s, true, 1.0).length() <= 3000, what + " again");
-                } else if (s.strike) {          // 1.4 s as a caster's bolt; 1.78 s when the striker runs in at the tab's dash
-                    assertEquals(p.reach.equals("dash") ? 1780 : 1400, p.length(), what);
+                } else if (s.strike) {          // 1.64 s as a caster's bolt (a flight of 0.36 s, Dec 9); 1.78 s when the striker runs in
+                    assertEquals(p.reach.equals("dash") ? 1780 : 1640, p.length(), what);
+                    assertEquals(p.reach.equals("dash") ? 500 : 360, p.travel, what + ": a run is never a blink, nor is a bolt");
                 } else if (kit.containsKey(s.name)) {
                     assertEquals(kit.get(s.name).intValue(), p.length(), what);
                 } else if (s.kind == Skill.Kind.ATTACK && s.target == Skill.Target.ONE) {

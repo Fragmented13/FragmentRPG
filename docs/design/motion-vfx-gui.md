@@ -30,7 +30,7 @@ A strike, a skill or an enemy move counts as built when it has all six.
 
 | Action | Length | Note |
 | --- | --- | --- |
-| Strike | 1.4 s; 1.78 s when the striker runs in | A caster's bolt keeps 1.4 s. A fighter runs in at the dash of One turn, timed (0.50 s, Angel's pick), which makes its Strike 1.78 s: proposed, Nov 29 |
+| Strike | 1.64 s as a caster's bolt; 1.78 s when the striker runs in | A caster's bolt flies for 0.36 s, which makes its Strike 1.64 s: proposed and built Dec 9 (0.1.30). Until then it flew for 0.12 s and its Strike lasted 1.40 s. A fighter runs in at the dash of One turn, timed (0.50 s, Angel's pick), which makes its Strike 1.78 s: proposed, Nov 29 |
 | Skill on one target | 2.0 to 2.4 s |  |
 | Skill on every enemy | 2.7 s | The board's Lava Wave |
 | Enemy move | 2.5 s | The board's Charge. The rules test assumed 3.5 s. At 2.5 s a run is about 5 minutes shorter, as the main tab's pace table says |
@@ -120,12 +120,12 @@ The board plays this on a loop. Times are seconds from the start of each action.
 | Linger | 1.00 | 0.60 | The wave sinks, the ground stays scorched, flames stay on all three | Crackle | An effect of our own on each unit, with the look of Hytale's Burn and none of its damage. Ground particles |
 | Settle | 1.60 | 1.10 | Camera back, plates return, Signature fills from 60 to 80% in steps, the strip moves one place | A tick for the Signature | Panels moved in steps |
 
-**A Strike, 1.4 s.** Proposed: the bar gives only its length. A fighter who runs in takes the Charge's dash, 0.50 s, for its Travel, so its Strike lasts 1.78 s (proposed, Nov 29).
+**A Strike: 1.64 s as a caster's bolt, 1.78 s when a fighter runs in.** Proposed: the bar gives only its length. A fighter who runs in takes the Charge's dash, 0.50 s, for its Travel, so its Strike lasts 1.78 s (proposed, Nov 29). A caster's bolt flies for 0.36 s, so its hit lands at 0.66, its recoil starts at 0.74, its settle at 1.04 and its Strike lasts 1.64 s (proposed and built Dec 9, 0.1.30). Angel's word that evening: the arcane bolt was "only seen for like 3/4 frames" and "teleports through its animation". At a Travel of 0.12 s the bolt was flown in 0.06 s, two of the server's ticks, and nothing that crosses a lane that fast can be followed, whatever is drawn. Nobody takes the 0.12 s of the table below any more: it stays as the first timing.
 
 | Beat | From | Lasts | On screen |
 | --- | --- | --- | --- |
 | Wind-up | 0.00 | 0.30 | A fighter draws back, or a spark grows on the staff. The camera pushes in |
-| Travel | 0.30 | 0.12 | A fighter steps in. A caster's bolt flies |
+| Travel | 0.30 | 0.12 | A fighter runs in: 0.50 (Nov 29). A caster's bolt flies: 0.36 (Dec 9). The beats after it start that much later than this table says |
 | Hold on the hit | 0.42 | 0.08 | Tint, number, jolt and sound together |
 | Recoil | 0.50 | 0.30 | The target is knocked back and returns, its bar drains, a fighter steps home |
 | Settle | 0.80 | 0.60 | Camera back, plates return, mana and Signature count up, the strip moves. The next unit's ring comes at 0.90 |
@@ -229,7 +229,7 @@ Lessons your notes already paid for:
 
 | Skill | Gather | Travel | Land | Stay | Length |
 | --- | --- | --- | --- | --- | --- |
-| Strike | A spark on the staff | A small bolt | A puff and the number | Nothing | 1.4 s |
+| Strike | A spark on the staff | A small bolt, 0.36 s in flight | A puff and the number | Nothing | 1.64 s |
 | Fireball | Embers drawn in | A ball of fire in a low arc | A burst and a small scorch | Burning | 2.0 s |
 | Explosion, Fireball evolved | The same, longer, and the staff shakes | The ball drops among the enemies | A ring of fire outward, every enemy knocked back | Burning | 2.4 s |
 | Frost Bolt | Frost mist on the staff | One shard, straight and fast | It shatters and the target turns blue | Chilled: snow falls on it | 2.0 s |

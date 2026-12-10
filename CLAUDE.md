@@ -225,12 +225,26 @@ turned down, not a new hit. He has two boards and two films (`arcane_hit_before_
 `arcane_hit_in_the_fight_before_and_now.jpg`, `arcane_hit_in_the_fight_0_1_28.mp4`). **The fire burst he likes.**
 He has said nothing of the arrow's hit or the slash; by the same measure the arrow's hit is the thinnest drawing
 (no drawing inks a tenth of its frame), which is by intent and has been named to him.
+**The same evening he said which part he had meant: "the flying part is the one i meant ... but it is still an
+improvement, lets see how fast you can update the flying part now".** His "3/4 frames" and "teleports" were the
+Strike's bolt: three puffs of the game's lime `Flying_Orb` along the way, in a travel of 120 ms (the `strike`
+template's, a fighter's step; the Fireball's is 200, the archer's arrow's 500). **0.1.29 and 0.1.30 answer it, and
+0.1.30 is installed** (five and thirteen minutes after his word; booted, not seen by Claude: he was at his game
+and looks himself). 0.1.29: `look.json` `flight.arcane` is `Eye_Void_Blast`, the game's own void projectile (its
+Fireball model in the void texture, two violet ribbons), a stand-in in the landing's colours until arcane has a
+bolt of our own. 0.1.30: a caster's Strike flies for 0.36 s and lasts 1.64 s (the Motion tab; `actions.json`
+`templates.strike.flight`; `Actions.plan`: a shot takes its template's `flight` for its travel), because the first
+build flew the new bolt in 60 ms and I had called it done. Fireball and Frost Bolt are untouched. **Two rules from
+that evening: when his word names a move, say back which part is meant (the gather at the hand, the bolt, the
+landing) with one picture before building, and send a new drawing as a board first; and read the stage's cue list
+(`cues N`) for a move's beats before deciding what is wrong with how it shows.**
 A line with a bear and a wolf in it is long, so it is seen from further away and its units are small: one echelon as
 built, or two ranks under a higher eye, is Angel's call (P3 tab, "Open"). A player's own hour of the day works
 (check 14) and was tried on the stage: it changes the picture's colour and gives no long shadows; none is chosen.
-Next: P3.4, the party's moves, and its first slice is the bolt (a flight as long as its way, a camera that is on
-the target before it lands, an arcane bolt of our own; the Motion tab first). Still his: his eyes on the new
-arcane hit, how the four weights and the stop feel and sound, the flash (the full white, or the softer trial),
+Next: P3.4, the party's moves, and its first slice is the bolt (Fireball's and Frost Bolt's flights as long as
+their way, a camera that is on the target before a bolt lands, an arcane bolt of our own in place of 0.1.29's
+stand-in; the Motion tab first). Still his: his eyes on the arcane bolt (does the void blast read; is 0.36 s
+right) and on the new arcane hit, how the four weights and the stop feel and sound, the flash (the full white, or the softer trial),
 the two new sounds, his pick between the two block spikes, and anything of 0.1.27's mapping he would have
 otherwise. Not drawn yet: earth, wind and
 light hits, and the support moves, which land on their target as a plain blow does. His condition for all of it:
@@ -267,6 +281,7 @@ keep the Hytale style, which is blocks in the world and paintings at the game's 
 | The four trial hits (0.1.26): what still lands as the game's systems, by system and move; how the fire burst, the arrow's hit and the arcane hit are drawn (`Levels`), the slash's two builds and the `clip` key; a strip's and a quad's limits; the checks' words; what the game showed by day, by night and on tall creatures; grabbing one frame at a true time | `docs/tech-notes.md`, "Four hits with no drawing yet, as trials"; `tools/fx_rpg.py` (`fire_frames`, `arrow_frames`, `arcane_frames`, `FLIPBOOKS` `Trial_Slash`); `design/render/prop3.py` (`FLATS`, `PAINTS`); `world/Checks.java` (`DRAWN`, `TRIALS` until 0.1.27); `PropAssetsTest`; `tools/study/hit_times.py` |
 | The four hits in the fight (0.1.27): what lands as what and why (who holds a blade, read in the game's roles), their two sounds, the rename byte for byte, the count of hits by landing; a hit over the middle of a unit's box (the table of middles, `Stage.middle`, `reachFromMiddle`, no eye); what three fights showed; what was found for P3.4 (the camera late on a bolt's target, the lime orb, white on white); a full boot failing on the game's own file; finding a fight's hits in a recording | `docs/tech-notes.md`, "The four hits in the fight, and a hit over the middle of the body"; `look.json` (`effects.land`, `lands`, `sounds.lands`); `stage/Stage.java` (`hit`, `middle`); `StageTest`, `LandingTest`, `PropAssetsTest`; `tools/study/fight_flashes.py`, `frame_whites.py`, `sound_event.py` |
 | The arcane hit drawn again (0.1.28): why the first drawing read for "3/4 frames" (ink by drawing, the white star, the pop that jumped), the new drawing part by part, the prop's `stretch`, what the game showed, and what a drawn hit is held to | `docs/tech-notes.md`, "The arcane hit, drawn again as one motion"; `tools/fx_rpg.py` (`arcane_frames`, `ink`); `design/render/prop3.py` (`FLATS` `Rpg_Prop_Arcane_Hit`) |
+| The arcane bolt (0.1.29, 0.1.30): what Angel had meant on Dec 9 (the flying part), each bolt's travel and how long the server flies it, the game's void projectile as the stand-in and what a flown model carries of its asset, a caster's Strike at 0.36 s in flight (`flight` in a template), how to try another model or length | `docs/tech-notes.md`, "The arcane bolt: a flight that is seen"; `look.json` (`flight`); `actions.json` (`templates.strike.flight`); `stage/Actions.java` (`plan`); `world/EffectCue.java` (`fly`, `flightMs`, `carrier`); `BarTest`, `StagePlayerTest`; `/rpg check 9 <model> [ms]`, `/rpg look flight.arcane <name>` |
 | Flats as props (the ice impact and the claw swipe as models): strips of drawings on quads, the flash behind, the lamp in steps (a DynamicLight), why an animation needs `BlendingDuration` 0, what a light's colour does on a lawn; check 17 and its lamp word | `docs/tech-notes.md`, "Flats as props"; `prop3.py` (`FLATS`); `world/Prop.java` (`Lamp`) |
 | The next code steps | `docs/prompts.md` |
 | Engine facts read from the game's files or the server jar | `docs/tech-notes.md` |
@@ -393,6 +408,12 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   through noise shows a frame of speckles. `/rpg check 18 [flash | weights | glide] [slash | bite | ice | fire |
   blade | arrow | arcane]` shows each (with a trial's word, the whole hit has that trial as its picture), and
   `tools/study/camera_motion.py` (run in the VM on a Game Bar clip) prints how the picture moved.
+- A bolt is seen only if something flies and flies long enough. What flies is the world's (`look.json` `flight`:
+  a model asset by element, the game's or ours; an element with none gets puffs of `effects.travel` along the
+  way), how long is the stage's (a template's `travel`, or its `flight` when the move reaches its target as a
+  shot: the Motion tab first, `BarTest`). The server flies a model in its travel less `flight.lead` (80 ms) and
+  never under half of it, so a short travel leaves little to see: a caster's Strike had 120 ms, flown in 60,
+  until 0.1.30. `cues N` prints every move's beats; read it before judging how a move shows.
 - A hit's stop is the stage's number and one lever. The lengths are `actions.json` `weights.<weight>.stop` and
   `stopAfter` (the Motion tab first); `BarTest` holds that a stop never reaches the next hit of its move and that
   the flash lasts as much longer. Whatever stops the player's time goes through `world/Tempo.java` and gives it

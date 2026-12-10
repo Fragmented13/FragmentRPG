@@ -290,10 +290,10 @@ class StagePlayerTest {
                 "1180 SOUND settle \"plain\""
         ), got);
 
-        assertEquals(1400, bolt.beat("Strike: Mage").length);
+        assertEquals(1640, bolt.beat("Strike: Mage").length);       // its bolt flies for 0.36 s (the Motion tab, Dec 9)
         got = sheet(bolt, "Strike: Mage");
         same(List.of(
-                "0 PANEL skill-name Mage 1400ms \"Strike\"",
+                "0 PANEL skill-name Mage 1640ms \"Strike\"",
                 "0 PANEL skillbar-away Mage 225ms",
                 "0 PLATE hide Warrior",
                 "0 CLIP cast Mage 300ms",                           // a spark on the staff
@@ -301,12 +301,12 @@ class StagePlayerTest {
                 "0 CAMERA push Mage 300ms",
                 "0 SOUND windup \"arcane\"",
                 "300 CLIP release Mage",
-                "300 EFFECT travel Mage > Zombie 120ms \"arcane\"", // a small bolt
-                "300 CAMERA follow Mage > Zombie 120ms",
+                "300 EFFECT travel Mage > Zombie 360ms \"arcane\"", // a small bolt, long enough in flight to be seen
+                "300 CAMERA follow Mage > Zombie 360ms",
                 "300 SOUND travel \"arcane\""
         ), got.subList(0, 11));
-        assertTrue(got.contains("420 HOLD hit Mage > Zombie 80ms"));
-        assertTrue(got.contains("420 NUMBER hit Zombie \"arcane\""));       // a puff and the number
+        assertTrue(got.contains("660 HOLD hit Mage > Zombie 80ms"));
+        assertTrue(got.contains("660 NUMBER hit Zombie \"arcane\""));       // a puff and the number
         assertFalse(got.toString().contains("MOVE dash"), "a caster does not run in");
         assertFalse(got.toString().contains("stay-"), "a Strike leaves nothing behind");
     }

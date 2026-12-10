@@ -132,7 +132,10 @@ class LookTest {
         assertEquals("Arrow_Crude", look.flight("plain"));
         assertEquals("Ability_ChargedShot_Bolt", look.flight("ice"));
         assertEquals("Fireball", look.flight("fire"));
-        assertNull(look.flight("arcane"));
+        // 0.1.29: the game's void blast (its Fireball model in the void texture, two violet ribbons; read in Assets.zip
+        // 0.7.7), where an arcane bolt was three puffs of the lime Flying_Orb
+        assertEquals("Eye_Void_Blast", look.flight("arcane"));
+        assertNull(look.flight("wind"));
         assertNull(look.flight("about"));
         assertNull(look.flight(null));
     }

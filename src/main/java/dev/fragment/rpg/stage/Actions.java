@@ -239,6 +239,9 @@ public final class Actions {
         if (reach.equals("auto")) reach = bolt ? "shot" : "dash";
         else if (reach.equals("dash") && !ownReach && s.magic) reach = "shot";
         if (reach.equals("dash") && Json.whole(o, "travel", 0) < dash) o.addProperty("travel", dash);   // a run is never a blink
+        // nor is a bolt: one that flies takes its flight, where the template has one (a caster's Strike: the Motion tab,
+        // Dec 9. At the strike's travel of 120 ms the bolt was flown in 60, and nothing was seen of it but its hit)
+        if (reach.equals("shot") && Json.has(o, "flight")) o.addProperty("travel", Json.whole(o, "flight", 0));
         String element = Json.str(o, "element", null);
         if (element == null) {
             element = s.kw == null ? (bolt ? "arcane" : "plain") : switch (s.kw) {

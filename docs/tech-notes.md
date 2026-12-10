@@ -2142,6 +2142,67 @@ named the install, so his approval was the go-ahead for it. A window of another 
 game during a check; the lock hid it and the game kept the foreground. The Game Bar's Edge piece did not appear in
 this session at all (one recording, stopped once, at the end).
 
+### The arcane bolt: a flight that is seen (2026-12-09, 0.1.29 and 0.1.30; installed, not seen by Claude)
+
+**What he had meant.** After 0.1.28 Angel said which part his word of that evening was about: "the flying part is
+the one i meant ... but it is still an improvement, lets see how fast you can update the flying part now". So
+"only seen for like 3/4 frames" and "teleports through its animation" were the Strike's bolt, not its landing.
+"Arcane hit" and "fire burst" were the boards' names for the landings, and he used them for the whole move. The
+landing's redraw (0.1.28) mended a fault that was real and that he had not named, and it cost half an hour he had
+not asked for. When his word names a move, say back which of its parts is meant (the gather at the hand, the
+bolt, the landing) with one picture before building.
+
+**What the bolt was.** Read from the stage's own cue list (`cues N`), which is where this should have started:
+
+| | A caster's Strike | Fireball | Frost Bolt | The archer's Shot |
+|---|---|---|---|---|
+| Template | `strike` | `bolt` | `bolt` | `charge` |
+| Travel | 120 ms | 200 ms | 160 ms | 500 ms |
+| What flew | nothing: `Flying_Orb` puffs | `Fireball` | `Ability_ChargedShot_Bolt` | `Arrow_Crude` |
+| Flown by the server in (`flightMs`) | (60 ms) | 120 ms | 80 ms | 420 ms |
+
+A Strike takes the `strike` template for a fighter and a caster alike, and its travel of 120 ms was a fighter's
+step (a fighter has taken the dash's 500 ms since Nov 29, so nobody steps for 120 ms any more). Arcane had no
+flight in `look.json`, so `EffectCue` laid the game's lime `Flying_Orb` at points along the way for those 120 ms:
+three or four frames of a film at 30 a second, a light that stands in three places one after another. That is
+his sentence, word for word. Two faults, then: nothing flew, and the flight was too short for anything to be seen
+flying.
+
+**0.1.29: something flies.** `look.json` `flight.arcane` is `Eye_Void_Blast`: the game's own projectile of the
+Void Eye (`Server/Models/Projectiles/NPCs/Void/Eye_Void/Eye_Void_Blast.json`, read in Assets.zip 0.7.7). It is
+`Items/Projectiles/Projectile.blockymodel` with the game's Fireball model as a default attachment in the texture
+`Fireball_Textures/Void.png` (pink and violet: its opaque pixels average #af5db8), two ribbons of the trail
+`Void` (`Server/Entity/Trails/Void.json`: a violet texture, its opaque pixels averaging #551276, tinted from
+white at the head to #2f0f53 at the tail) and a spinning clip. The
+flight's carrier builds the model with `Model.createUnitScaleModel`, and that carries the asset's particles,
+trails, attachments, animation sets and light (`javap -c` on `Model.createScaledModel` in the server jar 0.7.7:
+`getParticles`, `getTrails`, `getAttachments`, `getAnimationSetMap`, `getLight`), which is why the arrow has its
+ribbon and the Fireball its flames. An element with a flight has no particle trail (a travel at one target flies
+the model and returns), so the lime puffs are gone for a bolt at one target; `effects.travel.arcane` stays
+`Flying_Orb` for what has no single target. Data only. It was installed five minutes after his word, and it was
+not enough: at a travel of 120 ms the model is flown in 60, two of the server's ticks.
+
+**0.1.30: it flies long enough.** The Motion tab first (rev 56: the bar's Strike row, "A Strike", its Travel
+row, the mage's kit): a caster's bolt flies for 0.36 s, which makes its Strike 1.64 s (a fighter's is 1.78 s).
+Then `actions.json`: the `strike` template has `"flight": 360`, and `Actions.plan` gives a move that reaches its
+target as a shot its `flight` for its travel, where the template or the skill has one, as it gives a run the
+dash: "a run is never a blink, nor is a bolt". Only the strike template has one, so Fireball, Frost Bolt and the
+wards are as they were. The server now flies the bolt in 280 ms (`flightMs(360, 80)`), the camera's follow shot
+glides for 360 ms where it had 120, and the hit lands at 0.66 s. `BarTest` holds 1,640 ms and a travel of 360
+for a caster's Strike; `StagePlayerTest` holds its cue list. 184 tests. A whole run plays 0.2 minutes longer
+(`pace 300`: 37.5 to 37.7 minutes of fights on screen in co-op, 33.1 to 33.3 solo).
+
+**Not seen.** Both builds booted (validation exit 124 with no `FAIL`, a full boot exit 0) and were installed with
+the world closed; Angel was at his game and looks himself. What only the game can show: how the void blast reads
+at fight speed, whether its ribbons outlast it, whether 0.36 s is the right length. `/rpg check 9 Eye_Void_Blast
+[ms]` flies it at a wolf ten times at a length of his choosing; `/rpg look flight.arcane <name>` tries another of
+the game's 104 projectile models without a build; the length is `templates.strike.flight`.
+
+**Still P3.4's.** The void blast is a stand-in: a bolt of our own art in the arcane ramp is still to draw (a
+model asset of the pack flies as the game's do). Fireball's 120 ms and Frost Bolt's 80 ms in flight are untouched
+(he likes the fire move as it is); a flight by the length of its way, and the camera on the target before a bolt
+lands, are the first slice's next items.
+
 ### The game's update of 2026-12-04, and running Angel's game by hand
 
 - **The update**: the launcher went from 2026.11.23 to 2026.12.03-bbec887 and replaced the game's Java runtime with

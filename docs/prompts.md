@@ -494,7 +494,9 @@ actions.json; BarTest holds every cue list.
 2. A flight as long as its way. Today a bolt's travel is 200 ms whatever the distance (Frost Bolt 160): across the
    lane that is nothing to see. Propose in the Motion tab a travel by distance (ms a block, with a least and a
    most), keep a move inside its length, and let BarTest hold the new numbers. Stage works the distance out; the
-   world passes none.
+   world passes none. Done for the caster's Strike alone, as one number, on Dec 9 (0.1.30, at Angel's word on the
+   arcane bolt): its travel was 120 ms and is 360 (templates.strike.flight; the Strike is 1.64 s). His word on
+   that length, once he has seen it, is the measure for the other two.
 3. A camera that is there before the bolt lands. Today: a push toward the caster for the wind-up, then a follow
    shot that glides for the travel; the client's glide covers 12 in a hundred of what is left every sixtieth of a
    second, so 22 in a hundred of the push is left after 200 ms and the unit at the far end is cut by the screen's
@@ -503,9 +505,12 @@ actions.json; BarTest holds every cue list.
    caster and target are at the two ends; a faster glide for that one move. Every camera move goes through
    BattleCamera. Done when the whole target is in the picture from the hit's first frame, at both ends of the
    line, measured in a recording.
-4. An arcane bolt of our own: effects.travel.arcane is the game's Flying_Orb, lime beside a violet hit. A flight
-   model as fire and ice have (look.json flight) or a trail of our own particles (tools/fx_rpg.py), in the arcane
-   ramp. A trial first (check 9 or a check of its own), Angel's eyes, then look.json.
+4. An arcane bolt of our own. Since 0.1.29 (Dec 9, at Angel's word that the flying part was what he had meant) a
+   stand-in flies: look.json flight.arcane is the game's Eye_Void_Blast, its Fireball model in the void texture
+   with two violet ribbons, where three puffs of the lime Flying_Orb stood. Ours: a flight model in the arcane
+   ramp (a model asset of the pack flies as the game's do: EffectCue.carrier takes any model asset, and a flown
+   model carries its asset's trails, particles, attachments and light), with a trail of its own. A board first,
+   his yes, then a trial (check 9 flies a model by name), then look.json.
 5. The white on white of a hit's first tenth of a second is Angel's call on the flash: do not change the flash
    here. If he picks the softer white, look at a hit's star under it.
 6. Then the moves themselves, one at a time to the bar (Strike, Fireball, Frost Bolt, Maul, Roar, Guard, the
