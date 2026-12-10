@@ -1897,7 +1897,7 @@ the step for four heroes.
 **The numbers**: won at the top of round 4; the party took 199 damage, 47% of its health (15% in the second
 game, 55% in the first); the Tank went from 158 to 68 in the first two enemy blows; one potion, Bulwark, Second
 Wind and a Taunt to stand. Advantage on 12 of the party's 15 rolls, as in the second game. No flip used of eight.
-The enemies attacked on 6 of their 12 turns (Turn Undead took four).
+The enemies attacked on 6 of their 11 turns (Turn Undead took four, a Stagger one).
 
 **What I told him**: the second game's verdict is withdrawn in part: at scale the full loadout makes a tense
 fight. What held in both games and so is the rules: advantage from too many places, which also leaves the flip
