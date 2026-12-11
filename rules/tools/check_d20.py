@@ -1,7 +1,8 @@
 """Checks on the d20 model's own arithmetic: the odds its simulated player reads, against the design doc's table
 and against rolls counted one by one; the ranks; what a roll lands; Angel's three calls of Dec 10 (a soft Stagger,
-Guard that halves, a Speed no level changes); each class power and each creature's trick; and that the step-2 core
-still plays roll for roll under its named set.   python3 tools/check_d20.py   (from rules/)"""
+Guard that halves, a Speed no level changes); each class power and each creature's trick; the sidestep and each
+class's first reaction; and that the step-2 core and the first slice still play roll for roll under their named
+sets.   python3 tools/check_d20.py   (from rules/)"""
 import sys, os, subprocess
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import rules_d20 as M
@@ -221,9 +222,200 @@ for seed in range(400):                 # the Healer has no flips at level 5: ea
 check("Daybreak holds a Zombie on 5 or more", held / 400.0, 0.8, 0.05)
 check("... and every roll is a hold or nothing", res["tr"]["cowed"], held)
 
-# ---- the step-2 core still plays the same under its named set
+# ---- the sidestep: one for every AGI_PER_SIDE points of Agility, heroes only; a blow of a third of one's health grazes
+for lv in (1, 5, 10, 15):
+    for u in M.make_party("coop", lv):
+        check("sidesteps of the %s at level %d" % (u.name, lv), u.sides_max, u.a["agility"] // 5)
+check("sidesteps at level 5", [u.sides_max for u in M.make_party("coop", 5)], [0, 1, 1, 1])
+check("sidesteps at level 15", [u.sides_max for u in M.make_party("coop", 15)], [1, 2, 1, 1])
+check("an ally has them too", [M.ally(n, 10).sides_max for n in M.ALLIES], [M.ally(n, 10).a["agility"] // 5 for n in M.ALLIES])
+D["ALLY_SIDES"] = 0
+check("... unless its key says heroes alone", M.ally("Wolf", 10).sides_max, 0)
+D["ALLY_SIDES"] = 1
+check("an enemy has none", M.foe("Ghoul", st10, 4).sides_max, 0)
+party = M.make_party("coop", 5)
+tank, warrior, mage, healer = party
+for u in party:
+    u.team = party
+check("a blow of a third of one's health is sidestepped", M.sidesteps(mage, 20), True)       # the Mage has 60
+check("a lighter one is not", M.sidesteps(mage, 19), False)
+mage.shield = 5.0
+check("a shield is counted first", M.sidesteps(mage, 24), False)
+mage.shield = 0.0
+lone = M.foe("Wolf", st1, 4)            # alone, so one die
+lone.team = [lone]
+full = M.damage(lone, mage, M.SK["Bite"])
+check("a stage-1 Wolf's Bite is heavy for the level-5 Mage", M.sidesteps(mage, full), True)
+spell, c = M.odds(lone, mage, M.SK["Bite"])
+check("the player reads a blow that will be sidestepped as a graze", M.expect(lone, mage, M.SK["Bite"]),
+      full * 0.5 * (c[0] + c[1] + c[2]), 1e-9)
+was = mage.max_hp
+mage.max_hp = int(3 * 1.2 * full)       # a hero for whom that blow is light, and only its crit heavy
+check("... a lighter blow as it lies, and only its crit as a graze", M.expect(lone, mage, M.SK["Bite"]),
+      full * (c[0] * 0.5 + c[1] + c[2] * 0.5), 1e-9)
+mage.max_hp = was
+spell, c = M.odds(zombie, mage, M.SK["Bite"])
+mage.sides = 0
+check("... and every blow as it lies once the sidesteps are gone", M.expect(zombie, mage, M.SK["Bite"]),
+      M.damage(zombie, mage, M.SK["Bite"]) * (c[0] * zombie.critpow + c[1] + c[2] * 0.5), 1e-9)
+
+
+def blank():
+    return dict(deg=[[0] * 4, [0] * 4], at=[0, 0], hurt=[0.0, 0.0], flips=0, lost=[0, 0],
+                tr=dict(stood=0, numb=0, cowed=0), re=dict(side=0, step=0, payback=0, afterglow=0, vigil=0))
+
+
+def first_die(lines):
+    """The die of the first roll a log shows (the kept die of a single roll)."""
+    return int(lines[0].split("rolls ")[1].split(",")[0].split()[0].split("/")[0])
+
+
+seen = [0, 0]
+for seed in range(300):
+    m = M.hero("Mage", 5)
+    z = M.foe("Wolf", st1, 4)
+    m.team, z.team = [m], [z]
+    lines, res = [], blank()
+    M.attack(z, [m], M.SK["Bite"], M.Rng(seed), lines.append, res)
+    full = M.damage(z, m, M.SK["Bite"])
+    if "sidestepped" in lines[0]:
+        seen[0] += 1
+        check("a sidestepped blow grazes (seed %d)" % seed, (60 - m.hp, m.sides), (max(1, int(full * 0.5 + 0.5)), 0))
+    elif ": hit" in lines[0] or ": crit" in lines[0]:
+        seen[1] += 1
+check("every hit on a hero with a sidestep was sidestepped", (seen[0] > 100, seen[1]), (True, 0))
+
+# ---- a first reaction for each class
+check("the four reactions", [u.react for u in party], ["Step In", "Payback", "Afterglow", "Vigil"])
+check("an ally has none", M.ally("Owl", 5).react, None)
+for u in party:
+    u.stepper, u.sides = tank, 0
+zombie.stag = False
+check("Step In: the first attack on an ally in his rank", M.rolled(zombie, warrior, M.SK["Bite"])[3], -1)
+check("... not on himself", M.rolled(zombie, tank, M.SK["Bite"])[3], 0)
+check("... not on the other rank", M.rolled(archer, mage, M.SK["Shot"])[3], 0)
+D["STEP_IN"] = 2
+check("... unless its key gives it the Warden's width", (M.rolled(archer, mage, M.SK["Shot"])[3], M.rolled(zombie, warrior, M.SK["Bite"])[3]), (-1, -1))
+D["STEP_IN"] = 1
+res = blank()
+M.attack(zombie, [warrior], M.SK["Bite"], M.Rng(3), None, res)
+check("... and it is used by that attack", (tank.stepped, res["re"]["step"]), (True, 1))
+check("... so the round's next one is rolled plainly", M.rolled(zombie, warrior, M.SK["Bite"])[3], 0)
+read = 0
+for seed in range(200):                 # the attack it stands by is read off the lower of its two dice
+    t, w = M.hero("Tank", 5), M.hero("Warrior", 5)
+    z = M.foe("Zombie", st1, 4)
+    t.team = w.team = [t, w]
+    z.team, t.stepper, w.stepper, w.sides, w.react = [z], t, t, 0, None
+    lines = []
+    M.attack(z, [w], M.SK["Bite"], M.Rng(seed), lines.append, blank())
+    a, b = [int(x) for x in lines[0].split("rolls ")[1].split(",")[0].split("/")]
+    need = w.armour - D["BONUS"]
+    want = M.DEG[degree(min(a, b), min(a, b), need, False)]
+    read += (want in lines[0]) and (a != b)
+    check("Step In reads the lower die (seed %d)" % seed, want in lines[0], True)
+check("... on rolls where the two dice differ", read > 150, True)
+fired = quiet = 0
+for seed in range(300):
+    w = M.hero("Warrior", 5)
+    z = M.foe("Zombie", st1, 4)
+    w.team, z.team, w.sides = [w], [z], 0
+    lines, res = [], blank()
+    M.attack(z, [w], M.SK["Bite"], M.Rng(seed), lines.append, res)
+    low = first_die(lines) <= 5
+    check("Payback answers a die of 5 or less, and no other (seed %d)" % seed, res["re"]["payback"], 1 if low and w.hp > 0 else 0)
+    fired += res["re"]["payback"]
+    if res["re"]["payback"]:
+        check("... with a Strike at the attacker (seed %d)" % seed, "Warrior Strike Zombie" in lines[2], True)
+        check("... once a round (seed %d)" % seed, w.paid, True)
+check("Payback fires on about a quarter of the blows at him", fired / 300.0, 0.25, 0.06)
+glows = 0
+for seed in range(300):
+    m = M.hero("Mage", 5)
+    z = M.foe("Trork Chieftain", st1, 4, D["BOSS"])            # enough health to take a spell and its echo
+    m.team, z.team, m.mana, m.flips = [M.hero("Tank", 5), m], [z], 30.0, 0       # behind a front, so one die
+    lines, res = [], blank()
+    M.attack(m, [z], M.SK["Fireball"], M.Rng(seed), lines.append, res)
+    high = first_die(lines) >= 15
+    echo = [l for l in lines if "Afterglow" in l]
+    check("Afterglow answers a die of 15 or more, and no other (seed %d)" % seed, (len(echo), res["re"]["afterglow"]), (int(high), int(high)))
+    if high:
+        dmg = int(lines[0].split(" for ")[1].split()[0])
+        check("... with half of what the spell did (seed %d)" % seed, int(echo[0].split("Afterglow, ")[1].split()[0]), max(1, int(dmg * 0.5 + 0.5)))
+    check("... and her mana is not touched (seed %d)" % seed, m.mana, 30.0)
+    glows += res["re"]["afterglow"]
+check("Afterglow fires on about three spells in ten", glows / 300.0, 0.30, 0.06)
+D["ECHO"] = 0
+m = M.hero("Mage", 5)
+z = M.foe("Trork Chieftain", st1, 4, D["BOSS"])
+m.team, z.team, m.mana, m.flips = [M.hero("Tank", 5), m], [z], 30.0, 0
+lines = []
+seed = next(sd for sd in range(300) if 1 + int(M.Rng(sd).unit() * 20) >= 15)
+M.attack(m, [z], M.SK["Fireball"], M.Rng(seed), lines.append, blank())
+check("with no echo, the first draft: the mana comes back", (first_die(lines) >= 15, m.mana), (True, 40.0))
+D["ECHO"] = 0.5
+m = M.hero("Mage", 5)
+z = M.foe("Zombie", st1, 4)
+m.team, z.team, m.mana = [m], [z], 30.0
+lines = []
+M.attack(m, [z], M.SK["Strike"], M.Rng(5), lines.append, blank())
+check("a Strike costs nothing and has no echo", (m.mana, any("Afterglow" in l for l in lines)), (30.0, False))
+mended = 0
+for seed in range(300):                 # Vigil: a blow that leaves an ally under a third is answered with a mend
+    t, w, h = M.hero("Tank", 5), M.hero("Warrior", 5), M.hero("Healer", 5)
+    z = M.foe("Trork Warrior", st1, 4)
+    t.team = w.team = h.team = [t, w, h]
+    z.team, w.react, w.sides, w.hp, h.mana = [z], None, 0, 40, 20.0
+    for u in (t, w, h):
+        u.keeper = h
+    lines, res = [], blank()
+    M.attack(z, [w], M.SK["Bite"], M.Rng(seed), lines.append, res)
+    took = int(lines[0].split(" for ")[1].split()[0]) if " for " in lines[0] else 0
+    low = 0 < 40 - took < 78 / 3.0
+    check("Vigil mends an ally a blow leaves under a third, and no other (seed %d)" % seed,
+          (res["re"]["vigil"], w.hp, h.mana), (1, 40 - took + int(h.magic * 0.6 + 0.5), 15.0) if low else (0, max(0, 40 - took), 20.0))
+    mended += res["re"]["vigil"]
+check("... which these blows did often enough to count", mended > 60, True)
+t, w, h = M.hero("Tank", 5), M.hero("Warrior", 5), M.hero("Healer", 5)
+z = M.foe("Trork Warrior", st1, 4)
+t.team = w.team = h.team = [t, w, h]
+z.team, w.react, w.sides, w.hp, h.mana, h.vigiled = [z], None, 0, 30, 20.0, True
+for u in (t, w, h):
+    u.keeper = h
+res = blank()
+for seed in range(40):
+    w.hp = 30
+    M.attack(z, [w], M.SK["Bite"], M.Rng(seed), None, res)
+check("... once a round", (res["re"]["vigil"], h.mana), (0, 20.0))
+h.vigiled, h.mana = False, 4.0
+for seed in range(40):
+    w.hp = 30
+    M.attack(z, [w], M.SK["Bite"], M.Rng(seed), None, res)
+check("... and only while she has the mana", res["re"]["vigil"], 0)
+party = M.make_party("coop", 5)
+res = blank()
+res["re"]["raise"] = 0
+party[1].hp = 0
+M.raise_up(party[1], party, None, res)
+check("no ally is stood back up: that draft is off", party[1].hp, 0)
+D["RAISE"] = 0.25
+party = M.make_party("coop", 5)
+tank, warrior, mage, healer = party
+warrior.hp = 0
+M.raise_up(warrior, party, None, res)
+check("the first draft, behind its key: the first to fall stands at a quarter", (warrior.hp, healer.raised, healer.vigils, res["re"]["raise"]), (20, True, 0, 1))
+mage.hp = 0
+M.raise_up(mage, party, None, res)
+check("... and the second stays down", (mage.hp, res["re"]["raise"]), (0, 1))
+D["RAISE"] = 0.0
+D["REACTIONS"] = D["AGI_PER_SIDE"] = 0
+check("no reaction and no sidestep when they are off", [(u.react, u.sides_max) for u in M.make_party("coop", 9)], [(None, 0)] * 4)
+D["REACTIONS"], D["AGI_PER_SIDE"] = 1, 3
+
+# ---- the earlier states still play the same under their named sets
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-out = subprocess.run([sys.executable, "rules_d20.py", "trace", "1", "SET=core"], cwd=here, capture_output=True, text=True).stdout
-check("SET=core plays step 2's trace", out, open(os.path.join(here, "results", "d20", "core", "trace_001.txt")).read())
+for name in ("core", "slice1"):
+    out = subprocess.run([sys.executable, "rules_d20.py", "trace", "1", "SET=" + name], cwd=here, capture_output=True, text=True).stdout
+    check("SET=%s plays its trace" % name, out, open(os.path.join(here, "results", "d20", name, "trace_001.txt")).read())
 print("%d checks pass, %d fail" % tuple(ok))
 sys.exit(1 if ok[1] else 0)

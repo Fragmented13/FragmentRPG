@@ -2,7 +2,7 @@
 
 2026-12-10 · @Fragment
 
-A draft of the game's core after your step back of Dec 10. Whoever acts rolls one d20, a fight has a front and a back rank, a rest has a price, and a class bends into a style. Its core has been through the simulator since Dec 10: the die, ranks, the order, rests and doors. So have your three calls on it and the first slice: class powers and creature tricks. The rest has not, and nothing is built in the game. It stays a proposal until you take it.
+A draft of the game's core after your step back of Dec 10. Whoever acts rolls one d20, a fight has a front and a back rank, a rest has a price, and a class bends into a style. Its core has been through the simulator since Dec 10: the die, ranks, the order, rests and doors. So have your three calls on it, the first slice (class powers and creature tricks) and, since Dec 11, sidesteps and a first reaction for each class. The rest has not, and nothing is built in the game. It stays a proposal until you take it.
 
 ## Your calls of Dec 10
 
@@ -35,6 +35,7 @@ Every part of this draft rests on a call you made on Dec 10. What I added after 
 | One change of style in a run, for now | "if the opportunity is there i think or maybe not for now, maybe add it later after game is complete" | What a hero carries: styles |
 | The working names stand, and Armour is explained | "am only confused on armour cause thats like 'deffense'" and "the others seem fine" | The die: a worked roll |
 | The Chieftain's trick is mine to call | "Chieftain for that so whatever you want" | Dec 11, in the chat. Enemies; open questions |
+| Agility gives sidesteps, built with each class's first reaction | "Sure what you think is best" | Dec 11, in the chat. What a hero carries |
 
 ## Why change: most fights carry little risk today
 
@@ -96,6 +97,7 @@ The odds that follow, with the +5 everyone rolled on paper. This is arithmetic o
 | Luck | Flips a rest |
 | Potency against Resolve, the chance of a keyword | The same roll, read against Ward |
 | Speed order, with Initiative in round 1 | d20 + Speed, rolled once a fight. Speed is set by the class or the creature |
+| Agility | Sidesteps a rest, as Luck gives flips. Proposed on Dec 11 |
 | Health, Power, Magic, Mana, Flow, Threat, Crit Power, Signature charge | As today |
 
 The simulator's answer on Armour and Ward: they are set by the class or the creature, as Resolve and Threat are today. Health and mana still come from the attributes. Speed is set the same way since your call of Dec 10, and gear may move it.
@@ -205,6 +207,18 @@ A hero's build is a die, a weapon, a reaction, up to three trophies, a rank pass
 | Style | One choice that bends the class | The table below |
 
 The flip is every hero's tool on the die. Dice kept from camp are one style's mark, not a slot. The powers' names are working names of our own.
+
+**The sidestep and the first reactions**, proposed on Dec 11 at your "Sure what you think is best". The sidestep is the party's answer to an enemy's die, as the flip is a hero's tool on their own. A reaction is the one a class brings. All five fire by themselves. The rules below are as the simulator left them: three first drafts changed on the way, and the section on the simulator says why.
+
+| Tool | Whose | The rule, as a first draft |
+| --- | --- | --- |
+| Sidestep | Every party member, hero or ally | A blow that would take a third of your health or more grazes instead. Agility sets how many a rest: one for every 5 points. A camp gives them back |
+| Step In | Tank | The round's first attack on an ally who stands in his rank rolls at a disadvantage. His Warden style widens it to either rank |
+| Payback | Warrior | When an attack on him shows 5 or less on its die, he strikes back at once, if the attacker is in his reach. Once a round |
+| Afterglow | Mage | When a spell she pays for shows 15 or more on its die, it lands again on whom it struck, at half of what it did |
+| Vigil | Healer | When a blow leaves an ally under a third of their health, she mends them at once: a small mend for 5 mana, once a round |
+
+The names are working names. Step In and Payback follow the paper games. The Mage's is new: on paper hers turned a narrow hit into a graze, which the sidestep now does for everyone. The Healer's on paper stood a fallen ally back up, which the simulator found far too strong for one reaction.
 
 **Styles.** A style is one rule on the die, the keyword it leans on, and a look. A hero changes into it during a run, once its deed is done, as in your Nov 29 example of a boss killed with a fire spell. The change is an event, played where the deed happens: your answer of Dec 10. Once unlocked, a new run can start in it. A hero changes style once in a run for now. A second change may come when the game is complete: your call of Dec 10.
 
@@ -546,6 +560,105 @@ The two quick mends follow the paper games: 20 health of the Tank's 96, and 16 m
 
 Every table, and the step-2 tables beside them: [rules/results/d20](https://github.com/Fragmented13/FragmentRPG/tree/main/rules/results/d20) in the repository.
 
+## Sidesteps and the first reactions in the simulator
+
+The sidestep and a first reaction for each class went into the model on Dec 11, and it is tuned again: both test parties clear 67% of runs. It took 17% more enemy damage, the largest step so far. Blows are heavy now, and the sidestep is what keeps the worst of them off.
+
+**As the model plays them.** All five fire by themselves.
+
+| Tool | In the model | How often, four heroes |
+| --- | --- | --- |
+| Sidestep, every party member | A hit or a crit that would take a third of your health or more, past any shield, grazes instead. One a rest for every 5 Agility. Back at a camp | 0.8 a fight. One hero with three allies: 1.5 |
+| Step In, Tank | The round's first attack on an ally in his rank keeps the lower of two dice | 1.4 a fight |
+| Payback, Warrior | An attack on him that shows 5 or less is answered with a Strike once it is done, if he can reach the attacker. Once a round | 0.7 a fight |
+| Afterglow, Mage | A spell she pays for that shows 15 or more lands again, at half of what it did | 1.2 a fight |
+| Vigil, Healer | A blow that leaves an ally under a third of their health is answered with a mend of 0.6 of her Magic, for 5 mana. Once a round | 1.2 a fight |
+
+| Sidesteps a rest | Level 1 | Level 5 | Level 10 | Level 15 |
+| --- | --- | --- | --- | --- |
+| Tank | 0 | 0 | 1 | 1 |
+| Warrior | 0 | 1 | 1 | 2 |
+| Mage, Healer | 0 | 1 | 1 | 1 |
+| The party's Wolf | 1 | 2 | 3 | 4 |
+| The party's Owl | 0 | 1 | 2 | 2 |
+| The party's Bear | 0 | 0 | 1 | 1 |
+
+**Four first drafts the simulator changed.** Each is still in the model behind a key, and each row's numbers are in the table of single changes below.
+
+| First draft | What the simulator found | Now |
+| --- | --- | --- |
+| A sidestep for every 3 Agility, for heroes alone | At the first slice's numbers it took four heroes from 65% to 88% on its own. In the tuned model it would give 83% and 89% | One for every 5. Allies have them too, since their Agility would feed nothing otherwise |
+| Afterglow gives the spell's mana back | Worth nothing that shows: she is seldom out of mana | The spell lands again at half strength |
+| Vigil stands the first fallen ally back up | Once a camp it is worth 16 points to four heroes, as much as the other three together, and a party without a healer has nothing like it | A small mend, worth 7 |
+| Step In for either rank | Worth 11 points | His own rank, worth 5. The wide one stays the Warden's |
+
+**Tuned again.** Enemy health is unchanged. The damage was found on 1,000 runs for each party.
+
+| The enemies' damage | Rules v0.3 | The core at step 2 | The first slice | Now |
+| --- | --- | --- | --- | --- |
+| A normal enemy and a mini-boss | × 1.48 | × 1.39 | × 1.50 | × 1.76 |
+| A boss | × 1.52 | × 1.60 | × 1.73 | × 2.02 |
+| For each hero after the first | 12% more | 18.5% more | 19% more | 20% more |
+
+| Whole runs, 1,000 each, by a player who slips on one turn in ten | Rules v0.3 | The first slice | Now |
+| --- | --- | --- | --- |
+| Four heroes, two fails allowed | 66.0% | 65.9% | 66.9% |
+| One hero and three allies, two fails allowed | 66.9% | 66.8% | 67.5% |
+| The same two parties with one fail | 31.7%, 35.6% | 33.1%, 34.1% | 33.4%, 33.4% |
+| The same two parties with three fails | 84.7%, 87.3% | 86.0%, 83.7% | 87.3%, 86.3% |
+| Four heroes without a healer | 30.8% | 32.8% | 48.1% |
+| One hero and three allies without a healer | 61.1% | 30.0% | 53.8% |
+| Share of the lost fights that are boss fights | 78%, 70% | 33%, 57% | 23%, 44% |
+| Minutes of a full run | 143, 135 | 131, 125 | 122, 118 |
+
+| Fights as a run meets them, in acts 1, 2 and 3 | Four heroes | One hero and three allies |
+| --- | --- | --- |
+| Normal fights won | 98.1, 93.3, 97.8% | 98.7, 95.5, 97.9% |
+| Mini-bosses won | 96.6, 99.4, 99.9% | 97.8, 98.7, 99.7% |
+| Bosses won | 84.6, 94.8, 97.4% | 76.7, 87.0, 94.1% |
+| Rounds of a normal fight | 4.1, 4.6, 3.8 | 3.8, 4.1, 3.5 |
+| Rounds of a boss fight | 9.5, 9.2, 8.3 | 11.1, 9.8, 8.9 |
+| Health left when a boss is beaten | 70, 72, 74% | 65, 63, 65% |
+
+| One change to the tuned model, 500 runs each | Four heroes | One hero and three allies |
+| --- | --- | --- |
+| None | 66.4% | 67.8% |
+| No sidesteps | 43.2% | 27.2% |
+| A sidestep for every 3 Agility | 83.4% | 88.8% |
+| A sidestep for every 4 Agility | 75.0% | 73.8% |
+| Sidesteps for heroes alone | 66.4% | 36.8% |
+| No reactions | 38.2% | 56.6% |
+| No Step In | 61.4% | 67.8% |
+| Step In for either rank | 72.2% | 67.8% |
+| No Payback | 62.2% | 67.8% |
+| No Afterglow | 60.2% | 56.6% |
+| Afterglow as mana back | 59.2% | 57.2% |
+| No Vigil | 59.0% | 67.8% |
+| A fallen ally stood back up once a camp, in Vigil's place | 74.6% | 67.8% |
+| No class powers | 50.0% | 62.8% |
+| No tricks | 74.0% | 64.6% |
+| No flips | 54.2% | 56.8% |
+| Guard as the lower die alone | 47.2% | 44.6% |
+| The witch chants from act 2 | 51.2% | 57.2% |
+| The Chieftain swings wild too | 44.2% | 44.6% |
+
+**What it found**
+
+1. **It tunes, with the largest step so far.** A normal enemy hits × 1.76: 17% more than at the first slice and 19% more than under v0.3. Five new ways to blunt a blow are paid for with heavier blows.
+2. **The sidestep is the biggest single tool in the draft.** Without it four heroes clear 43% and the hero with allies 27%. One for every 4 Agility would add 9 and 6 points. One for every 3 would add 17 and 21.
+3. **The party with allies lives on its allies' sidesteps.** With heroes alone sidestepping it clears 37%.
+4. **The four reactions are close in worth to four heroes.** Vigil 7 points, Afterglow 6, Step In 5, Payback 4, and 28 together.
+5. **Afterglow carries the hero with allies.** It is worth 11 points there, since her spells are most of that party's damage.
+6. **Without a healer: about one run in two.** 48.1% and 53.8%, from 32.8% and 30.0% at the first slice. Sidesteps help every party alike. This is the first of the slices your answer on the healer waited for.
+7. **For four heroes the risk sits in normal fights even more.** 73% of their lost fights are normal fights, and 6.7% of act 2's are lost. Their bosses are softer still: 85%, 95% and 97% are beaten. The boss needs its own pass.
+8. **Runs are shorter.** 122 and 118 minutes, from 131 and 125.
+9. **The earlier tools hold their worth for four heroes.** Class powers 16 points, flips 12, the halving in Guard 19.
+10. **The gap between players stays narrow.** Four heroes who slip on one turn in five clear 44%. A tier costs about 8 points.
+
+**Limits.** A row of 500 runs is good to about 2 points, so a difference under 4 says little. A sidestep fires on the first heavy blow that comes: nobody can save one for later, in the model or in the rule. The simulated player does not flip for an echo. Enemies have no sidesteps, so their Agility feeds nothing. The bar's limit of five skills is still not played.
+
+Every table is in [rules/results/d20](https://github.com/Fragmented13/FragmentRPG/tree/main/rules/results/d20) in the repository. The first slice's tables and step 2's are in its folders slice1 and core.
+
 ## Not taken from the tabletop game
 
 Only the shape is taken: a die you can see, a dungeon of choices, classes with a verb of their own, monsters with tricks. These stay out.
@@ -565,7 +678,7 @@ Nothing is built from this tab until the rules model has played it. Five steps, 
 
 1. You read this draft and answer the open questions below. Done on Dec 10 for the first thirteen.
 2. The core goes into the rules model beside v0.3: the die, ranks, a rolled order, Armour and Ward, camps with food, doors. The simulator tunes it to today's target: a player who slips on one turn in ten clears about two runs in three. Done on Dec 10: the section above.
-3. Your calls on what the simulator found are settled in the model, and the first slice is in with them: class powers and creature tricks. Done on Dec 10. The first reactions follow, which completes act 1's set. Then, once you take the rules, the Java rules and their fixtures are made again to match the model.
+3. Your calls on what the simulator found are settled in the model, and the first slice is in with them: class powers and creature tricks. Done on Dec 10. The sidestep and the first reactions followed on Dec 11, so act 1's set is whole. Next, once you take the rules, the Java rules and their fixtures are made again to match the model.
 4. The fight in the game gets the die and two ranks. P3.4, the party's moves, follows from the new list of moves.
 5. Styles, trophies, dice as gear and camp actions come in slices, each through the simulator first.
 
@@ -573,7 +686,7 @@ The clear rates stand on a narrow edge today: 3% more enemy damage costs about 1
 
 ## Open questions for you
 
-You answered all thirteen below on Dec 10. Two are open now, in the last list: Agility and taking the rules.
+You answered all thirteen below on Dec 10. One is open now, at the end of the last list: taking the rules.
 
 - [x] **Acts of seven stages.** Three acts of seven in place of nine, 21 stages for 27? An estimate, not a simulation: it takes about a fifth off a run, and deeper turns put about that back. Keep 9 for now
 - [x] **Styles for the Healer and the Tank.** My drafts are Dawn Priest and Seer, Warden and Anvil. Keep, rename or replace? Good dont like anvil
@@ -590,7 +703,8 @@ You answered all thirteen below on Dec 10. Two are open now, in the last list: A
 - [x] **A second change.** May a hero change style twice in one run? if the opportunity is there i think or maybe not for now, maybe add it later after game is complete
 - [x] **The names, asked again.** I made up some names while writing this tab. "Armour" is the number a blade must roll to hit. "Advantage" is rolling two dice and keeping the better one. Grit, Onrush, Draw Deep and Daybreak are the four class powers. Are they fine as working names, or do you want to name them yourself? ok i think am only confused on armour cause thats like 'deffense'... so i would need to roll a 12 armour to hit?? that doesnt make sense the others seem fine
 
-- [ ] **Agility.** With Speed set by the class, Agility feeds nothing: its other stat, Evasion, already merged into the roll. On Dec 11 you sent three usual jobs for it: turn order, evasion and dodge, accuracy and crits. My proposal is the second, as a count: Agility gives sidesteps a rest, as Luck gives flips. A sidestep fires by itself and turns a hit on you into a graze. Turn order stays with the class's Speed, by your call of Dec 10. Accuracy and crits stay on the die, whose numbers never grow. When a sidestep fires is for the simulator to settle, with the reactions. Yes, or another job?
+- [x] **Agility.** With Speed set by the class, Agility feeds nothing: its other stat, Evasion, already merged into the roll. On Dec 11 you sent three usual jobs for it: turn order, evasion and dodge, accuracy and crits. My proposal is the second, as a count: Agility gives sidesteps a rest, as Luck gives flips. A sidestep fires by itself and turns a hit on you into a graze. Turn order stays with the class's Speed, by your call of Dec 10. Accuracy and crits stay on the die, whose numbers never grow. When a sidestep fires is for the simulator to settle, with the reactions. Yes, or another job?
+  Your word of Dec 11: "Sure what you think is best". So Agility gives sidesteps, and they go into the model with each class's first reaction.
 - [x] **The Chieftain.** He is a Trork, and wild swings would make him the run's hardest fight by far: both parties clear 42% with them. Keep him plain, or give him the swings and let me tune the rest down around him?
   Your word of Dec 11: "Chieftain for that so whatever you want". My call: he stays plain for now. When bosses get their own pass, the simulator tries him wild only while he is enraged, under half his health.
-- [ ] **Taking the rules.** When the first reactions are in, act 1's set is whole. Do you then take these rules as the game's, so that the Java port and the die in the fight can start?
+- [ ] **Taking the rules.** The first reactions are in since Dec 11, and act 1's set is whole. Do you take these rules as the game's, so that the Java port and the die in the fight can start?

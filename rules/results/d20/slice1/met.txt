@@ -1,0 +1,42 @@
+coop: 1000 runs with two fails allowed, 65.9% cleared, 10.5% of party actions repeat the last order
+  stage   act  fights  won%  rounds   min  health in  health left  potions in  drunk  downs
+  normal    1    7812  98.5     4.2   2.7        91%          75%         1.8    0.5   0.40
+  mini      1    1019  97.4     6.7   4.5        99%          77%         3.7    1.1   0.51
+  boss      1    1145  80.9    10.6   6.8        99%          68%         4.1    2.3   1.82
+  normal    2    6871  94.1     4.8   3.3        91%          70%         3.3    1.2   0.69
+  mini      2     846  99.4     6.5   4.6        99%          82%         4.1    0.8   0.20
+  boss      2     806  91.2    10.9   7.5        99%          69%         4.1    2.4   1.18
+  normal    3    5204  97.8     4.0   2.8        91%          71%         3.3    1.0   0.39
+  mini      3     704  100.0     6.5   4.5        99%          82%         4.2    0.9   0.15
+  boss      3     699  94.3    10.0   6.9        99%          70%         4.2    2.2   0.80
+  the party's rolls: crit 8.0%, hit 73.6%, graze 16.1%, miss 2.2%  (19.5 a fight)
+  the enemies' rolls: crit 4.5%, hit 45.1%, graze 24.1%, miss 26.3%  (10.7 a fight)
+  enemy attacks read against the front rank 80.1%, the back rank 19.9%; damage taken in front 78.4%, behind 21.6%
+  flips used a fight 1.72; fights with an elite or an ambush from the Dungeon's dice 26.1%
+  party turns: a skill 63.8%, a Strike 13.9%, Guard 4.6%, the Signature 15.3%; rolls weakened by a Stagger: the enemies' 7.0% of their turns, the party's 0.0%; of those who fell, 58% stood in front
+  class powers used a fight: Grit 0.68, Onrush 0.81, Draw Deep 0.52, Daybreak 0.46; undead a Daybreak cowed 0.81 a fight, enemy turns spent cowering 5.0%
+  tricks a fight: a Zombie stood back up 0.06 times, a Rend numbed 0.12 times
+  a full run: camps 11.9, breathers 3.4, went on 11.7; food found 11.7; potions bought 28.8; fights a level behind 0.0; the Dungeon's dice gained 9.9, spent 10.2 (ambushes 1.6)
+  class powers used in a full run: Grit 19.8, Onrush 23.5, Draw Deep 15.4, Daybreak 12.7
+  doors taken in a full run: plain 13.8, elite 5.9, treasure 2.7, trap 2.6, shrine 3.5
+solo: 1000 runs with two fails allowed, 66.8% cleared, 14.5% of party actions repeat the last order
+  stage   act  fights  won%  rounds   min  health in  health left  potions in  drunk  downs
+  normal    1    7749  99.5     3.8   2.5        91%          71%         2.0    0.6   0.15
+  mini      1    1006  99.3     6.4   4.0       100%          68%         4.2    2.1   0.17
+  boss      1    1211  78.2    12.0   7.1        99%          65%         4.1    3.0   1.28
+  normal    2    7234  96.7     4.3   3.0        91%          64%         3.0    1.3   0.37
+  mini      2     922  98.3     6.6   4.2        99%          70%         4.0    1.7   0.25
+  boss      2     970  80.5    11.4   6.9        98%          60%         4.0    3.1   1.18
+  normal    3    5675  97.9     3.8   2.6        91%          66%         3.0    1.2   0.28
+  mini      3     764  98.8     6.6   3.9        98%          71%         4.1    1.6   0.24
+  boss      3     772  86.5    10.4   6.2        98%          61%         4.0    2.8   0.94
+  the party's rolls: crit 8.1%, hit 72.6%, graze 17.1%, miss 2.2%  (17.1 a fight)
+  the enemies' rolls: crit 5.2%, hit 56.7%, graze 22.3%, miss 15.9%  (10.8 a fight)
+  enemy attacks read against the front rank 76.1%, the back rank 23.9%; damage taken in front 79.3%, behind 20.7%
+  flips used a fight 0.61; fights with an elite or an ambush from the Dungeon's dice 30.1%
+  party turns: a skill 72.4%, a Strike 20.6%, Guard 3.1%, the Signature 3.9%; rolls weakened by a Stagger: the enemies' 0.0% of their turns, the party's 0.0%; of those who fell, 57% stood in front
+  class powers used a fight: Grit 0.00, Onrush 0.00, Draw Deep 0.56, Daybreak 0.00; undead a Daybreak cowed 0.00 a fight, enemy turns spent cowering 0.0%
+  tricks a fight: a Zombie stood back up 0.12 times, a Rend numbed 0.20 times
+  a full run: camps 14.1, breathers 5.0, went on 8.1; food found 12.5; potions bought 36.0; fights a level behind 0.0; the Dungeon's dice gained 12.1, spent 12.6 (ambushes 2.0)
+  class powers used in a full run: Grit 0.0, Onrush 0.0, Draw Deep 16.7, Daybreak 0.0
+  doors taken in a full run: plain 13.6, elite 6.5, treasure 2.7, trap 2.6, shrine 3.3

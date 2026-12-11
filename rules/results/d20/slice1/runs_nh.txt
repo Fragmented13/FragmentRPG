@@ -1,0 +1,6 @@
+coop-nh fails allowed 1: act 1  51.3%  act 2  22.9%  full run  13.0%   a full run takes 107.7 min, any run  55.9   losses: normal 25% mini  6% boss 69%
+coop-nh fails allowed 2: act 1  76.8%  act 2  48.3%  full run  32.8%   a full run takes 116.4 min, any run  88.4   losses: normal 26% mini  5% boss 69%
+coop-nh fails allowed 3: act 1  89.6%  act 2  67.0%  full run  50.4%   a full run takes 123.7 min, any run 110.0   losses: normal 28% mini  5% boss 67%
+solo-nh fails allowed 1: act 1  60.5%  act 2  26.6%  full run  12.3%   a full run takes 110.3 min, any run  61.9   losses: normal 25% mini  4% boss 72%
+solo-nh fails allowed 2: act 1  84.6%  act 2  50.8%  full run  30.0%   a full run takes 118.5 min, any run  94.0   losses: normal 27% mini  3% boss 70%
+solo-nh fails allowed 3: act 1  94.0%  act 2  68.6%  full run  50.1%   a full run takes 126.1 min, any run 115.7   losses: normal 27% mini  3% boss 70%

@@ -17,30 +17,28 @@ TABLES = {
     "trace_001.txt": [["trace", "1"]],
 }
 HEADED = ("fights.txt",)
-# parts.txt: one change to the tuned model a row, 500 runs of each party
+# parts.txt: one change to the tuned model a row, 500 runs of each party. The second slice's parts first, then
+# what earlier tables measured, as anchors (results/d20/slice1/parts.txt has every part of the first slice)
 PARTS = [
     ("tuned", ""),
+    ("no sidesteps", "AGI_PER_SIDE=0"),
+    ("a sidestep for every 3 Agility", "AGI_PER_SIDE=3"),
+    ("a sidestep for every 4 Agility", "AGI_PER_SIDE=4"),
+    ("heroes alone sidestep", "ALLY_SIDES=0"),
+    ("no reactions", "REACTIONS=0"),
+    ("no Step In", "STEP_IN=0"),
+    ("Step In for either rank", "STEP_IN=2"),
+    ("no Payback", "PAYBACK=0"),
+    ("no Afterglow", "AFTERGLOW=0"),
+    ("Afterglow as mana back", "ECHO=0"),
+    ("no Vigil", "VIGIL=0"),
+    ("a fallen ally raised, once a camp", "VIGIL=0,RAISE=0.25"),
     ("no class powers", "POWERS=0"),
-    ("no Grit", "GRIT=0"),
-    ("no Onrush", "ONRUSH=0"),
-    ("no Draw Deep", "DRAW=0"),
-    ("no Daybreak", "DAYBREAK=0"),
-    ("one use a camp", "POWER_USES=1"),
-    ("three uses a camp", "POWER_USES=3"),
     ("no tricks", "TRICKS=0"),
-    ("no wild swings", "WILD=0"),
-    ("no pack", "PACK=0"),
-    ("no pack for the party's Wolf", "ALLY_PACK=0"),
-    ("no Pounce", "POUNCE=0"),
-    ("Zombies fall", "STAND=0"),
-    ("no numbing Rend", "NUMB=0"),
+    ("no flips", "FLIP_PER_LUCK=0"),
+    ("Guard: the lower die alone", "GUARD_CUT=1.0"),
     ("a witch chants from act 2", "AURA=1"),
     ("the Chieftain swings wild", "CHIEF_WILD=1"),
-    ("a Stagger takes the action", "STAGGER_SOFT=0"),
-    ("a Stagger with nothing off", "STAGGER_OFF=0"),
-    ("Guard: the lower die alone", "GUARD_CUT=1.0"),
-    ("Speed from Agility", "SPEED_FIXED=0"),
-    ("no flips", "FLIP_PER_LUCK=0"),
 ]
 GRID_HEAD = ("set                        | party    full (act1 act2), share of lost fights at a boss, minutes of a full run; "
              "in a full run: camps, breathers, went on, food found, fights a level behind")

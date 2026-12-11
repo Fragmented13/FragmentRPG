@@ -379,15 +379,34 @@ enraged. Agility, proposed in the tab and asked of him: of his three, evasion an
 rest as Luck gives flips, each firing by itself and turning a hit on the hero into a graze (turn order is what his
 call of Dec 10 took from it; accuracy and crits are numbers on the die, which never grow). Reactions were
 explained to him in the chat from the draft's slots table. Two questions are open: Agility, and taking the rules.
+**He said "Sure what you think is best" (Dec 11, 09:51), and the sidestep and a first reaction for each class are
+in the model, tuned again** (`rules_d20.py`; `SET=slice1` puts the first slice back, `results/d20/slice1`). The
+sidestep: every party member, hero or ally, has one a rest for every 5 Agility; it fires by itself on a blow that
+would take a third of one's health or more, which grazes instead; a camp gives them back. Reactions (working
+names): the Tank's Step In (the round's first attack on an ally in his rank keeps the lower die), the Warrior's
+Payback (an attack on him that shows 5 or less is answered with a Strike, once a round), the Mage's Afterglow (a
+spell she pays for that shows 15 or more lands again at half of what it did), the Healer's Vigil (a blow that
+leaves an ally under a third is answered with a small mend for 5 mana, once a round). Four first drafts were
+changed by the simulator and are kept behind keys: a sidestep for every 3 Agility for heroes alone (four heroes
+went from 65% to 88% on that alone), Afterglow as mana back (worth nothing), Vigil as a fallen ally stood back up
+(16 to 28 points, and nothing like it without a healer), Step In for either rank (the Warden's width). Enemy
+damage is x 1.76 now (boss x 2.02, 20% for each further hero), the largest step so far, and both parties clear
+67% (66.9 and 67.5 on 1,000 runs). Found (the tab's section "Sidesteps and the first reactions in the simulator"):
+the sidestep is the biggest single tool (23 and 41 points; the party with allies lives on its allies'); the four
+reactions are worth 7, 6, 5 and 4 points to four heroes; without a healer a party clears about one run in two
+(48.1 and 53.8, from 32.8 and 30.0); four heroes lose 73% of their lost fights in normal fights and beat 85, 95
+and 97% of bosses, so the boss needs its own pass; a full run is 122 and 118 minutes. **One question is open in
+the tab: whether he takes these rules as the game's.** A reaction or a tool whose grid row says it is worth
+nothing while it fires often is a bug until shown otherwise (Step In was marked used before its roll was read).
 A session can stall with nothing running (two hours on Dec 10, until he sent his message again): a background job
 is waited for with an `until` loop under the call's time limit, never with one long `sleep`.
 A line with a bear and a wolf in it is long, so it is seen from further away and its units are small: one echelon as
 built, or two ranks under a higher eye, is Angel's call (P3 tab, "Open"). A player's own hour of the day works
 (check 14) and was tried on the stage: it changes the picture's colour and gives no long shadows; none is chosen.
-Next, at his word on Agility: the first reactions in `rules_d20.py` (one a class, firing by itself off a roll;
-with them act 1's set is whole, and they are the first of the "mending and reactions" his healer answer waits
-for) and, if he takes it, the sidestep, through the simulator; then, only when he takes the rules, step 3 (the
-Java rules and their fixtures made again).
+Next: his answer on taking the rules; then, only when he takes them, step 3 (the Java rules and their fixtures
+made again: act 1's set is whole in the model, with the die, ranks, the flip, class powers, tricks, sidesteps and
+reactions). Mine to do when bosses get their pass, in the model: the Chieftain wild only while enraged, a trick
+for the mini-boss, and a boss that is the act's hardest fight for four heroes too.
 All of that comes before any more of P3. Then P3.4, the party's moves. Of its first slice, the bolt, what is left is a camera that is on the target
 before a bolt lands and, when its turn comes, an arcane bolt of our own in place of 0.1.29's stand-in (the Motion
 tab first); Fireball's and Frost Bolt's flights stay as they are, at his word. Still his: his eyes on the new arcane hit, how the four weights and the stop feel and sound, the flash (the full white, or the softer trial),
@@ -407,8 +426,8 @@ keep the Hytale style, which is blocks in the world and paintings at the game's 
 |---|---|
 | The game: pillars, Angel's decisions, a run, combat, units, progression, the classes-and-picks proposal (Dec 4: meters, ranks and tags, mastery in levels, the book), camp, reuse map, engine limits, build order | `docs/design/main.md` |
 | The turn rules, their numbers, what the simulator found | `docs/design/rules-v0.md`, then `rules/rules_v0.py` |
-| The d20 draft (Dec 10; proposed; its core, his three calls on it and the first slice simulated, nothing built): his calls of Dec 10 with his words (24 rows), the die and its four results with their odds and a worked roll, ranks and reach, each creature's trick and the Dungeon's dice, doors, a breather and camps with a price, what a hero carries, the styles, what it would change in the other tabs, step 2 in the simulator (the core: tuned numbers, twelve findings, the model's own numbers), his calls and the first slice in the simulator (the powers and tricks as the model plays them, the tuned numbers, what each part is worth, ten findings, what is left out), its order of work and its open questions; the three paper games behind it and the dice box | `docs/design/d20-draft.md`; `rules/playtests/` (three games, `dicebox.py`) |
-| The d20 draft as a rules model: what is in it and what is not, its numbers (`D`) and named sets (`SETS`), how a roll is made and read (two dice, small dice, a Stagger's 5 off), the ranks, the class powers and the tricks (`tricks`, `daybreak`, `onrush`, `stays_down`), the run with its rests, food, dice and doors, the simulated player's rules; its saved tables and how each was made, step 2's beside them; its checks and tools | `rules/rules_d20.py` (its own description first); `rules/results/d20/README.md` and `core/README.md`; `rules/tools/check_d20.py`, `tables_d20.py`, `grid_d20.py`, `shape_d20.py`, `tune_d20.py`, `stagger_d20.py` |
+| The d20 draft (Dec 10; proposed; its core, his three calls on it, the first slice and, since Dec 11, sidesteps and reactions simulated, nothing built): his calls with his words (26 rows), the die and its four results with their odds and a worked roll, ranks and reach, each creature's trick and the Dungeon's dice, doors, a breather and camps with a price, what a hero carries, the styles, what it would change in the other tabs, step 2 in the simulator (the core: tuned numbers, twelve findings, the model's own numbers), his calls and the first slice in the simulator (the powers and tricks as the model plays them, the tuned numbers, what each part is worth, ten findings, what is left out), sidesteps and the first reactions in the simulator (as the model plays them, the four first drafts it changed, the tuned numbers, what each part is worth, ten findings), its order of work and its open questions; the three paper games behind it and the dice box | `docs/design/d20-draft.md`; `rules/playtests/` (three games, `dicebox.py`) |
+| The d20 draft as a rules model: what is in it and what is not, its numbers (`D`) and named sets (`SETS`), how a roll is made and read (two dice, small dice, a Stagger's 5 off), the ranks, the class powers and the tricks (`tricks`, `daybreak`, `onrush`, `stays_down`), the sidestep and the reactions (`sidesteps`, `steps_in`, and in `attack`), the run with its rests, food, dice and doors, the simulated player's rules; its saved tables and how each was made, step 2's beside them; its checks and tools | `rules/rules_d20.py` (its own description first); `rules/results/d20/README.md`, `slice1/README.md` and `core/README.md`; `rules/tools/check_d20.py`, `tables_d20.py`, `grid_d20.py`, `shape_d20.py`, `tune_d20.py`, `stagger_d20.py` |
 | How a turn looks and moves: the bar for a skill, timings, camera, clips, effects, interface, the eight in-game checks | `docs/design/motion-vfx-gui.md` |
 | The rules in Java: what each class is for, how the world side drives a fight, what keeps the port exact | `docs/tech-notes.md`, "The rules in Java"; then the package's own comments |
 | The stage player: cues, segments, the timings file, which timings are the tab's and which are proposals | `docs/tech-notes.md`, "The stage player"; `src/main/resources/rpg/actions.json` |
@@ -481,10 +500,12 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   `pace n` adds up how long whole runs take to play.
 - The d20 draft is a second model beside the first: `rules/rules_d20.py` (from `rules/`: `python3 rules_d20.py fights |
   runs | met | tiers | tune | trace`, party names and `KEY=value` as in v0.3's model; a key is one of its own `D` or of
-  `rules_v0`'s `K`; `SET=core` is step 2's model). It is a proposal under test: it has no Java twin, no fixture test
-  and no data export, and `rules_v0.py`, its fixtures and `mvn test` do not know it. A number of it changes in the
-  draft tab first, then in `D`; `python3 tools/check_d20.py` must pass (1,721 checks, one of them that `SET=core`
-  still plays step 2's trace: a new rule draws nothing and changes no choice while its key is off), and
+  `rules_v0`'s `K`; `SET=core` is step 2's model and `SET=slice1` the first slice's). It is a proposal under test:
+  it has no Java twin, no fixture test and no data export, and `rules_v0.py`, its fixtures and `mvn test` do not
+  know it. A number of it changes in the draft tab first, then in `D`; `python3 tools/check_d20.py` must pass
+  (3,642 checks, two of them that `SET=core` and `SET=slice1` still play their traces: a new rule draws nothing
+  and changes no choice while its key is off; before a slice's tables move to their own folder, `runs 60` and
+  `fights 200` under the new set are compared with the committed model's), and
   `python3 tools/tables_d20.py` makes the tables in `rules/results/d20/` again (about 14 minutes, in the
   background; that folder's README has each command). `tools/grid_d20.py <n> <parties> name:KEY=value,...` plays
   named changes side by side on both cores (500 runs of two parties: about 40 s a row). `tune_d20.py` finds the
@@ -493,7 +514,9 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   40 s; 500 runs carry about 2 points of noise, so a difference between two rows under 4 says little, and a
   number is called on 1,000. A new part of the model gets a key that turns it off, a row in `tables_d20.py`
   `PARTS`, and a check; a trick that is the enemies' gain of a later act stays off until the heroes' tools of
-  that act are in (the witch's chant, `AURA`).
+  that act are in (the witch's chant, `AURA`). A check that leans on how hard a blow lands builds its own blow:
+  two failed when the damage was retuned. A slice is sized before it is tuned: if its first drafts take a party
+  past 90% at the old numbers, the drafts are too strong, and a tool that must be cut is cut in the tab too.
 - The model's fixtures need Python 3.12 or later: its `sum()` carries the rounding error along, and the Java rules add
   up the same way (`Stats.sum`). With a plain sum a choice between two options equal to the last digit can go the
   other way: rare (one cell of the tier table changes), but every run after it in that stream then differs.

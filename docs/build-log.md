@@ -2229,3 +2229,77 @@ question is mine to call; and an explanation of reactions. No build: answers, an
 
 **Open**: his yes or no on Agility as sidesteps; whether he takes the rules once the first reactions are in. Next
 by my pick, at his word on Agility: the first reactions and the sidestep in `rules_d20.py`, through the simulator.
+
+## 2026-12-11, 08:51 to 09:50 Central: sidesteps and the first reactions in the d20 model, tuned again
+
+His word (Dec 11, 09:51 his time), to "Do you want Agility as sidesteps? If yes, I'll build them together with
+each class's first reaction": "Sure what you think is best". Read as: yes to both. A message went to him at the
+start with the four reactions as first drafted; two of them and the sidestep's count changed in the simulator, and
+the reply says so.
+
+**The rules, in the draft tab first** ("What a hero carries", a table of five; working names)
+- The sidestep, every party member: a blow (a hit or a crit) that would take a third of one's health or more,
+  past any shield, grazes instead; one a rest for every 5 Agility; a camp gives them back.
+- Step In (Tank): the round's first attack on an ally in his rank keeps the lower of two dice. Payback (Warrior):
+  an attack on him that shows 5 or less is answered with a Strike, once a round. Afterglow (Mage): a spell she pays
+  for that shows 15 or more lands again at half of what it did. Vigil (Healer): a blow that leaves an ally under
+  a third of its health is answered with a mend of 0.6 of her Magic for 5 mana, once a round.
+
+**In the model** (`rules/rules_d20.py`; nothing under `src/`): keys `AGI_PER_SIDE`, `ALLY_SIDES`, `SIDE_AT`,
+`REACTIONS`, `STEP_IN`, `PAYBACK`, `AFTERGLOW`, `ECHO`, `VIGIL`, `VIGIL_AT`, `VIGIL_MANA`, and `RAISE`,
+`RAISE_USES` for the draft left out; `sidesteps`, `steps_in`, `raise_up`; `expect` reads a blow that will be
+sidestepped as a graze. `SET=slice1` puts the first slice back (its tables moved to `results/d20/slice1/`), and
+`trace 1`, `runs 60` and `fights 200` under it came out byte for byte as from the committed model; `SET=core`
+likewise. `tools/check_d20.py`: 3,642 checks. `tools/tables_d20.py` has this slice's rows.
+
+**Four first drafts changed by the simulator**
+1. A sidestep for every 3 Agility, heroes alone: at the first slice's numbers four heroes went from 65.3% to 87.7%
+   on that alone (300 runs), and with reactions to 98.7%. Now one for every 5, and allies have them (their Agility
+   would feed nothing otherwise; the party's Wolf has 1, 2, 3 and 4 at levels 1, 5, 10 and 15).
+2. Afterglow as mana back was worth nothing that showed (59.2% against 60.2% without it): now an echo, half of
+   what the spell did.
+3. Vigil as a fallen ally stood back up: 28.5 points once every fight and 22.8 once a camp at settings on the
+   way, 15.6 in the tuned model, against 4 to 7 for each other reaction, and nothing like it for a party without a
+   healer. Now a small mend (7.4 points).
+4. Step In for either rank: 10.8 points; kept to his own rank (5.0), and the wide one stays the Warden's rule.
+
+**The numbers** (`rules/results/d20/`; four heroes, one hero and three allies)
+- Tuned by hand on 1,000 runs a point: normal and mini-boss x 1.76, boss x 2.02, 20% for each further hero (the
+  first slice: 1.50, 1.73, 19%). 1,000 runs: 66.9% and 67.5% (one fail 33.4 and 33.4; three 87.3 and 86.3); a full
+  run 122 and 118 minutes; lost fights that are boss fights 23% and 44%.
+- Without a healer: 48.1% and 53.8% (32.8 and 30.0 at the first slice).
+- Fights as met, acts 1 to 3: four heroes win 98.1, 93.3, 97.8% of normal fights and 84.6, 94.8, 97.4% of bosses;
+  one hero and three allies 98.7, 95.5, 97.9 and 76.7, 87.0, 94.1.
+- A fight, four heroes: sidesteps 0.82, Step In 1.39, Payback 0.69, Afterglow 1.22, Vigil 1.16; the hero with
+  allies: sidesteps 1.50, Afterglow 1.26.
+- One change, 500 runs (tuned 66.4 and 67.8): no sidesteps 43.2 and 27.2; one for every 3 Agility 83.4 and 88.8;
+  for every 4 75.0 and 73.8; heroes alone 66.4 and 36.8; no reactions 38.2 and 56.6; no Step In 61.4; either
+  rank 72.2; no Payback 62.2; no Afterglow 60.2 and 56.6; as mana back 59.2 and 57.2; no Vigil 59.0; a fallen
+  ally raised once a camp in its place 74.6; no class powers 50.0 and 62.8; no tricks 74.0 and 64.6; no flips 54.2
+  and 56.8; Guard as the lower die alone 47.2 and 44.6; the chant 51.2 and 57.2; the Chieftain wild 44.2 and 44.6.
+- Tiers, four heroes (never slips, one turn in ten, one in five): 80.4, 66.4, 43.6 at the base; 59.2, 35.6, 16.6
+  at tier 4.
+
+**Found**: the retune is the largest so far (17% more enemy damage); the sidestep is the biggest single tool
+(23 and 41 points) and the party with allies lives on its allies' (31 points); the four reactions are close in
+worth to four heroes (7, 6, 5, 4; 28 together) and Afterglow is worth 11 to the hero with allies; without a
+healer a party clears about one run in two; four heroes lose 73% of their lost fights in normal fights and beat
+85, 95 and 97% of bosses, so the boss needs its own pass; runs are 9 and 7 minutes shorter.
+
+**Three things that went wrong on the way**
+1. Step In was marked used before its roll was read, so it drew a second die and changed nothing. A grid row
+   that priced it at 1.5 points while it fired 2.24 times a fight gave it away; mended, and a check now holds
+   that the attack it stands by is read off the lower die (200 seeds).
+2. Two sidestep checks were written against a blow's size at the old damage numbers and failed after the
+   retune; they now build their own light and heavy blow.
+3. The message at the start named Afterglow as mana back, Vigil as a raise and a sidestep for every 3 Agility;
+   all three changed within the hour.
+
+**The design doc**: the draft tab, rev 393 to 408: his word in the calls table, the Agility question ticked, a
+row for Agility in the stats table, "The sidestep and the first reactions" under What a hero carries, the new
+section "Sidesteps and the first reactions in the simulator" (seven tables, ten findings, limits), the order of
+work, and one open question (taking the rules). Main tab rev 352 to 354. Copies refreshed.
+
+**Open**: whether he takes these rules as the game's, so that step 3 (the Java rules and fixtures) can start.
+Mine to do when bosses get their pass: the Chieftain wild only while enraged, a trick for the mini-boss, a boss
+that is the act's hardest fight for four heroes too.
