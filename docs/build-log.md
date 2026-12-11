@@ -2435,6 +2435,9 @@ the frame of her turn.
 **Asked of him**: whether both rank layouts go into a trial build to be stood in his game, since block figures
 cannot show how his creatures look from above.
 
+**The design doc**: the draft tab rev 416 to 417 (the order of work's step 4 says that the first board went to
+him and waits on his word; no change by him since rev 416). Nothing else in it changed: a board is a proposal.
+
 **Open**: his word on the three boards. Then step 4's build (`docs/prompts.md` has what the board proposes,
 point by point). Not on the board yet: the tricks and the elites as words and effects, a roll in an enemy's
 turn, a splitting elite's two seats, an ambush.
