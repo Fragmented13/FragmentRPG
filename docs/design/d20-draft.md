@@ -34,6 +34,7 @@ Every part of this draft rests on a call you made on Dec 10. What I added after 
 | Juggernaut as the Tank's second style, for now | "thats fine for now" | What a hero carries: styles |
 | One change of style in a run, for now | "if the opportunity is there i think or maybe not for now, maybe add it later after game is complete" | What a hero carries: styles |
 | The working names stand, and Armour is explained | "am only confused on armour cause thats like 'deffense'" and "the others seem fine" | The die: a worked roll |
+| The Chieftain's trick is mine to call | "Chieftain for that so whatever you want" | Dec 11, in the chat. Enemies; open questions |
 
 ## Why change: most fights carry little risk today
 
@@ -538,7 +539,7 @@ The two quick mends follow the paper games: 20 health of the Tank's 96, and 16 m
 
 **Left out, with what they would cost**
 
-- **The Chieftain's wild swings.** He is a Trork. With them both parties clear 42%, and boss fights are 65% and 76% of the lost fights again. He stays plain until you say otherwise.
+- **The Chieftain's wild swings.** He is a Trork. With them both parties clear 42%, and boss fights are 65% and 76% of the lost fights again. He stays plain for now: on Dec 11 you left the call to me. A later pass on bosses will try him wild only while he is enraged.
 - **The witch's chant.** A d4 on every other enemy's roll from act 2 costs 14 and 7 points. The draft's rule is that a trick arrives with the heroes' tools, and act 2's tools are not in yet.
 
 **Limits.** A row of 500 runs is good to about 2 points, so a difference under 4 says little. The simulated player uses each power by one fixed rule. The bar's limit of five skills is not played: a hero uses every skill of its level, and its power besides. The mini-boss and the boss have no trick. With Speed set by the class, Agility feeds nothing.
@@ -572,7 +573,7 @@ The clear rates stand on a narrow edge today: 3% more enemy damage costs about 1
 
 ## Open questions for you
 
-You answered all thirteen below on Dec 10. Three are open now, in the last list.
+You answered all thirteen below on Dec 10. Two are open now, in the last list: Agility and taking the rules.
 
 - [x] **Acts of seven stages.** Three acts of seven in place of nine, 21 stages for 27? An estimate, not a simulation: it takes about a fifth off a run, and deeper turns put about that back. Keep 9 for now
 - [x] **Styles for the Healer and the Tank.** My drafts are Dawn Priest and Seer, Warden and Anvil. Keep, rename or replace? Good dont like anvil
@@ -589,6 +590,7 @@ You answered all thirteen below on Dec 10. Three are open now, in the last list.
 - [x] **A second change.** May a hero change style twice in one run? if the opportunity is there i think or maybe not for now, maybe add it later after game is complete
 - [x] **The names, asked again.** I made up some names while writing this tab. "Armour" is the number a blade must roll to hit. "Advantage" is rolling two dice and keeping the better one. Grit, Onrush, Draw Deep and Daybreak are the four class powers. Are they fine as working names, or do you want to name them yourself? ok i think am only confused on armour cause thats like 'deffense'... so i would need to roll a 12 armour to hit?? that doesnt make sense the others seem fine
 
-- [ ] **Agility.** With Speed set by the class, Agility feeds nothing: its other stat, Evasion, already merged into the roll. My proposal: it sets how many times a rest a hero's reaction fires, as Luck sets the flips. It would arrive with the reactions. Or should the six attributes become five?
-- [ ] **The Chieftain.** He is a Trork, and wild swings would make him the run's hardest fight by far: both parties clear 42% with them. Keep him plain, or give him the swings and let me tune the rest down around him?
+- [ ] **Agility.** With Speed set by the class, Agility feeds nothing: its other stat, Evasion, already merged into the roll. On Dec 11 you sent three usual jobs for it: turn order, evasion and dodge, accuracy and crits. My proposal is the second, as a count: Agility gives sidesteps a rest, as Luck gives flips. A sidestep fires by itself and turns a hit on you into a graze. Turn order stays with the class's Speed, by your call of Dec 10. Accuracy and crits stay on the die, whose numbers never grow. When a sidestep fires is for the simulator to settle, with the reactions. Yes, or another job?
+- [x] **The Chieftain.** He is a Trork, and wild swings would make him the run's hardest fight by far: both parties clear 42% with them. Keep him plain, or give him the swings and let me tune the rest down around him?
+  Your word of Dec 11: "Chieftain for that so whatever you want". My call: he stays plain for now. When bosses get their own pass, the simulator tries him wild only while he is enraged, under half his health.
 - [ ] **Taking the rules.** When the first reactions are in, act 1's set is whole. Do you then take these rules as the game's, so that the Java port and the die in the fight can start?

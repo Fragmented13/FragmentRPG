@@ -2202,3 +2202,30 @@ on as the one with it off.
 
 **Open**: his three answers. Next by my pick: the first reactions in the model (one a class; with them act 1's set
 is whole), then, when he takes the rules, the Java rules and their fixtures (step 3). Nothing of P3 moved.
+
+## 2026-12-11, 08:16 to 08:30 Central: his word on the Chieftain, three jobs for Agility, and "What are reactions again?"
+
+His message (Dec 11, 09:16 his time), with a screenshot of a search answer on what agility usually does in RPGs
+(turn order and action speed; evasion and dodge; accuracy and crits): "Amy pf these work? Chieftain for that so
+whatever you want. What are reactions again?" Read as: do any of these three fit as Agility's job; the Chieftain
+question is mine to call; and an explanation of reactions. No build: answers, and the tab kept in step.
+
+- **The Chieftain**: his to me. My call: plain for now (`CHIEF_WILD=0`, as modelled); when bosses get their own
+  pass, the simulator tries him wild only while he is enraged, under half his health. Not built or measured.
+- **Agility**, answered in the chat and proposed in the tab in place of my earlier proposal (how often a reaction
+  fires): of his three, evasion and dodge fits, as a count and not as a number on the die: Agility gives
+  sidesteps a rest, as Luck gives flips (half of Luck, rounded down, in the model); a sidestep fires by itself
+  and turns a hit on the hero into a graze. Turn order does not fit as a growing number: it is what Agility did
+  until his call of Dec 10 that Speed does not grow. Accuracy and crits do not fit: the bonus on the die never
+  grows, a crit is the die's 20, and crit damage is Might's. The model's Agility, for scale: Tank 2 at level 1
+  and 6 at 15, Warrior 4 and 12, Mage and Healer 3 and 9. When a sidestep fires, and how many, is for the
+  simulator, with the reactions. Asked of him: yes, or another job.
+- **Reactions**, as the draft has them (the slots table): one equipped, it fires by itself off a roll, with no
+  key; on paper they were "the round's first attack on an ally rolls at a disadvantage", "a strike back when an
+  attack on you rolls 5 or less" and "a narrow hit on you becomes a graze, for 3 mana". Not in the model yet.
+- **The design doc**: the draft tab, rev 389 to 393: a row in his calls (the Chieftain, dated Dec 11), the
+  Chieftain question ticked with his words and my call under it, the Agility question with the new proposal, two
+  open questions named in the lead, one sentence under "Left out". `d20-draft.md` refreshed from the tab.
+
+**Open**: his yes or no on Agility as sidesteps; whether he takes the rules once the first reactions are in. Next
+by my pick, at his word on Agility: the first reactions and the sidestep in `rules_d20.py`, through the simulator.

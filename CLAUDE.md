@@ -372,15 +372,22 @@ d4 on the others' rolls from act 2: 14 and 7 points; by the draft's rule a trick
 and act 2's are not in). **Three questions are open in the tab**: what Agility feeds now that Speed is set by the
 class (my proposal: how many times a rest a reaction fires, as Luck sets flips); the Chieftain plain or wild; and
 whether he takes these rules as the game's once the first reactions are in, so that the Java port can start.
+**His word of Dec 11 (09:16), with a screenshot of what agility usually does in RPGs (turn order, evasion and
+dodge, accuracy and crits): "Amy pf these work? Chieftain for that so whatever you want. What are reactions
+again?"** The Chieftain is mine to call: plain for now, and a later pass on bosses tries him wild only while he is
+enraged. Agility, proposed in the tab and asked of him: of his three, evasion and dodge, as a count: sidesteps a
+rest as Luck gives flips, each firing by itself and turning a hit on the hero into a graze (turn order is what his
+call of Dec 10 took from it; accuracy and crits are numbers on the die, which never grow). Reactions were
+explained to him in the chat from the draft's slots table. Two questions are open: Agility, and taking the rules.
 A session can stall with nothing running (two hours on Dec 10, until he sent his message again): a background job
 is waited for with an `until` loop under the call's time limit, never with one long `sleep`.
 A line with a bear and a wolf in it is long, so it is seen from further away and its units are small: one echelon as
 built, or two ranks under a higher eye, is Angel's call (P3 tab, "Open"). A player's own hour of the day works
 (check 14) and was tried on the stage: it changes the picture's colour and gives no long shadows; none is chosen.
-Next: the first reactions in `rules_d20.py` (one a class, firing by itself off a roll; with them act 1's set is
-whole, and they are the first of the "mending and reactions" his healer answer waits for), through the simulator;
-his answers to the tab's three open questions; then, only when he takes the rules, step 3 (the Java rules and
-their fixtures made again).
+Next, at his word on Agility: the first reactions in `rules_d20.py` (one a class, firing by itself off a roll;
+with them act 1's set is whole, and they are the first of the "mending and reactions" his healer answer waits
+for) and, if he takes it, the sidestep, through the simulator; then, only when he takes the rules, step 3 (the
+Java rules and their fixtures made again).
 All of that comes before any more of P3. Then P3.4, the party's moves. Of its first slice, the bolt, what is left is a camera that is on the target
 before a bolt lands and, when its turn comes, an arcane bolt of our own in place of 0.1.29's stand-in (the Motion
 tab first); Fireball's and Frost Bolt's flights stay as they are, at his word. Still his: his eyes on the new arcane hit, how the four weights and the stop feel and sound, the flash (the full white, or the softer trial),
