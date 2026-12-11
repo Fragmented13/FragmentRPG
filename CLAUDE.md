@@ -415,12 +415,28 @@ switches for drafts that were measured and left out have no twin in Java.
 A line with a bear and a wolf in it is long, so it is seen from further away and its units are small: one echelon as
 built, or two ranks under a higher eye, is Angel's call (P3 tab, "Open"). A player's own hour of the day works
 (check 14) and was tried on the stage: it changes the picture's colour and gives no long shadows; none is chosen.
-Next: step 4, the die and two ranks in the fight in the game. It is a design step first, with a board for him and
-his word before any build (`docs/prompts.md`, "The d20 rules in the game": the die on the screen, how a flip is
-offered, the turn's keys with the quick power and Onrush, two ranks on the stage, what fires by itself), and its
-build needs his PC and his go-ahead for an install. Mine to do when bosses get their pass, in the model: the
-Chieftain wild only while enraged, a trick for the mini-boss, and a boss that is the act's hardest fight for four
-heroes too.
+**He said "Next" the same afternoon (14:37 his time), and step 4's first board went to him: three tall pictures in
+the chat** (`d20_board_1_the_roll.jpg`, `d20_board_2_the_flip_and_keys.jpg`, `d20_board_3_two_ranks.jpg`; drawn by
+`design/render/dice3.py`; the first two over frames of his game, so outside the repository). **Nothing of it is
+decided or built; it waits on his word.** What it proposes (`docs/prompts.md`, "The d20 rules in the game", has it
+point by point): the die lands in the move's ribbon with what it needed, and the result stands over the damage
+number as a word; the card shows the need on the enemy under the pointer and the odds; a flip is offered in the
+bar's place and only when the other face reads better, left-click to keep and right-click to flip (a number key
+cannot answer: the game reports a key only when it changes the slot in hand); the class power is the sixth cell on
+every class (the d20 tab's row), quick as the potion is, with Onrush armed before the Warrior's first blow; chips
+over a hero's plate for flips, sidesteps and the power's uses; what fires by itself is a tag over the unit. Said
+on the board and still to be designed: from level 9 a hero knows five skills and the bar holds four beside the
+power (a choice at a camp; not in the model), and the powers have no paintings (the Mage's cell wears her cap).
+**The ranks went to him two ways, measured**: the line (today's echelon with 1.2 blocks free before each back
+rank; every unit about 6% smaller than today, nothing else changed) and the columns (an eye 33 degrees down, each
+rank across the lane; units about today's size, the fight 15.5 blocks end to end in place of 22.7, and a new
+overview for everything built on today's). The columns are a sketch of mine, not a rule of Stage's. Asked of him:
+whether both go into a trial build to be stood in his game, since block figures cannot show how his creatures look
+from above. A layout's sizes are read off `python3 dice3.py <folder> seats` before they are said: my first try
+fitted the rows against the wrong picture height and had the columns smaller than today.
+Next: his word on the boards, then step 4's build (`docs/prompts.md`), which needs his PC and his go-ahead for an
+install. Mine to do when bosses get their pass, in the model: the Chieftain wild only while enraged, a trick for
+the mini-boss, and a boss that is the act's hardest fight for four heroes too.
 All of that comes before any more of P3. Then P3.4, the party's moves, on the d20 rules. Of its first slice, the bolt, what is left is a camera that is on the target
 before a bolt lands and, when its turn comes, an arcane bolt of our own in place of 0.1.29's stand-in (the Motion
 tab first); Fireball's and Frost Bolt's flights stay as they are, at his word. Still his: his eyes on the new arcane hit, how the four weights and the stop feel and sound, the flash (the full white, or the softer trial),
@@ -701,7 +717,12 @@ sides over a stand-in beast, `flats` the flat props (the ice impact, the claw sw
 each hit on block figures the size of a wolf, a bear, the hero and a Trork Warrior as a fight fits it, `film` a
 GIF, `export` the pack's files), `bust3.py` (models in Hytale's format, built with `blocky.py` and
 painted with `sculpt.py` and `mat3.py`: the Mage's hat, take B of its mark, and the bust with a face that was
-turned down; `python3 bust3.py [bust]` draws one and its sheet) and `screen3.py all` (the screens: today's
+turned down; `python3 bust3.py [bust]` draws one and its sheet), `dice3.py` (the d20 rules on the screen, the board
+of Dec 11: `python3 dice3.py <folder outside the repo> [roll] [flip] [ranks] [seats]` draws three tall boards for a
+phone into `<folder>/out`, the first two over real3.py's frames; its dice, its tray and its bar are drawn there;
+every rule number comes from `rules_d20.py` through `example()`; `seats` prints the ranks sketch's seats, shots and
+sizes from its port of `Stage.side`, `Stage.fit` and `Stage.View`, whose "today" block must equal StageTable's
+"solo" before any other line of it is believed) and `screen3.py all` (the screens: today's
 interface, your turn in each look, a hit, the looks side by side), all into `/home/claude/render/out/p3/`. `kit3.py` cuts look A into the
 game's textures and a manifest (default: the textures into `assets/.../Hud/FragmentRPG/Kit`, which is the pack's own
 art and is committed, and `kit.json` into `src/main/resources/rpg/`, out of the pack on purpose; a scratch folder

@@ -559,3 +559,42 @@ Then the build, in this order, each step with mvn test green:
    with it); the pom's simulator loses its "v03". rules_v0.py stays: rules_d20.py is built on it.
 P3.4 (the party's moves) follows on the d20 rules, with the list of moves as it then stands.
 ```
+
+**The first board went to Angel on Dec 11** (three pictures in the chat, drawn by `design/render/dice3.py`; build
+log, "the first board of the d20 fight"). Nothing of it is decided or built. What it proposes, point by point:
+
+1. The die: in the move's ribbon, at its left end, with "needs N" at its right; two dice as a bright kept die and
+   a faded one, the reason as a tag under them; the result as a word over the damage number; the skill's card
+   shows the need on the enemy under the pointer and the odds (`Dice.odds`), and a rider as "on a hit".
+2. The flip: the fight stops only when the other face reads better (more damage, a kill, a rider, Afterglow)
+   and that hero has a flip left. The bar gives way to a tray with both faces and what each does. **Left-click
+   keeps, right-click flips**: a number key cannot answer it, because the game only reports a key that changes
+   the slot in hand, and the slot in hand is the move's own. The prompt takes no click for its first quarter of
+   a second (the click that gave the order may be followed by another). With two dice the tray offers the
+   better of the two flips.
+3. The keys: **the class power is the sixth cell on every class** (the d20 tab's row: it takes a skill's place).
+   Key 6 and a click: Grit and Draw Deep fire at once and the member still acts (the turn's one quick action, as
+   the potion is); Daybreak is the action; Onrush is **armed before the Warrior's first blow** and answers
+   `Fight.Ask.AGAIN` with yes. The rules would also let him decide after the blow, as the simulated player does;
+   asked after every action while he has a use left, that is a question on most of his turns to a player who
+   saves it for the boss.
+   From level 9 a hero knows five skills and the bar holds four beside the power: a choice at a camp, which
+   neither the model nor the game has yet (the model plays every skill and the power besides).
+   Over a hero's plate: chips for flips, sidesteps and the power's uses, each only while there is one to count.
+4. The ranks, two ways, both measured with a port of `Stage.side` and `Stage.fit` (it prints StageTable's
+   "solo" block exactly for today's numbers; `python3 dice3.py <folder> seats`):
+   - the line: today's echelon with 1.2 blocks kept free before each back rank's first unit, and a strip of
+     other floor under each front rank. The eye stands 1.54 times back in place of 1.46: every unit about 6%
+     smaller (the Mage 132 px of 1080 in place of 140). Nothing else changes.
+   - the columns: an eye 33 degrees down in place of 14, each rank a line across the lane with 2.4 blocks
+     between its units and the tallest farthest from the eye, every unit clear of every other in the picture,
+     and the whole between rows 260 and 860 of 1080 (the move's ribbon and the bar). The fight is 15.5 blocks
+     end to end in place of 22.7, the eye 1.26 times back, and the units come out about as tall as today
+     (Mage 131, Bear 163, Wolf 114, Trork Warrior 167, Skeleton Archer 133). It reads as ranks at a glance,
+     and it is a new overview for everything built on today's (the cuts, the stance, hits drawn for a level
+     eye, which a 33 degree eye sees about 13% shorter than today's does). With the rows 235 to 885 it is about
+     8% larger again. Between 28 and 33 degrees the sizes hardly change; from 38 on they shrink.
+   Asked of Angel: whether both go into a trial build to be stood in his game, since block figures cannot show
+   how his creatures look from above.
+5. What fires by itself: a tag over the unit, no key and no question (the board lists the sidestep and the four
+   reactions; the tricks and the elites are not on it yet).

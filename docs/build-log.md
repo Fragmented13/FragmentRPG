@@ -2367,3 +2367,74 @@ description naming `com.hypixel`: it reads code only now.
 first (`docs/prompts.md`, "The d20 rules in the game"). Mine when bosses get their pass, in the model: the
 Chieftain wild only while enraged, a trick for the mini-boss, a boss that is the act's hardest fight for four
 heroes too. P3's open items wait as before.
+
+## 2026-12-11, 13:37 to 14:30 Central: the first board of the d20 fight
+
+**Angel, 13:37 Central (14:37 his time): "Next"**, to "Say "next" and I'll make the board." So the d20 tab's step 4
+began as it was planned to: a board before any build (`docs/prompts.md`, "The d20 rules in the game"). Nothing of
+it is decided, and nothing in the game or in the rules has changed.
+
+**Three boards went to him in the chat** (tall and narrow, to read on a phone; `design/render/dice3.py`, new):
+`d20_board_1_the_roll.jpg`, `d20_board_2_the_flip_and_keys.jpg`, `d20_board_3_two_ranks.jpg`. The first two are
+drawn over frames of his own game with look A's kit, so they live outside the repository and are not on the
+canvas; the third is block figures of ours. Every rule number on them is worked out from `rules_d20.py` by the
+script (the example is the frames' fight as the d20 rules have it: a level 3 Mage and a Bear against stage 6's
+Wolf, Trork Warrior and Skeleton Archer).
+
+- **The roll**: the die lands in the move's ribbon with what it needed (her Fireball needs a 6 on the Wolf: Ward
+  11, less the 5 everyone adds; a 14 is a hit for 22), the result is a word over the number, the four results on
+  a blade against Armour 14 (5%, 55%, 20%, 20%), two dice with the reason as a tag, and the card with the need
+  and the odds before the order (hit 70%, graze 25%, crit 5%; Burn on a hit).
+- **The flip**: offered in the bar's place, only when the other face reads better (a 3 grazes for 11; flipped it
+  is an 18, a hit for 22, and Afterglow lands 11 more). Left-click keeps, right-click flips: a number key cannot
+  answer, since the game reports a key only when it changes the slot in hand.
+- **The keys**: the class power on the sixth cell for every class (the d20 tab's own row: it takes a skill's
+  place), marked quick as the potion is; Onrush armed before the Warrior's first blow, so that he is not asked
+  after every action; chips over a hero's plate for flips, sidesteps and the power's uses. Said on the board:
+  from level 9 a hero knows five skills and the bar holds four beside the power, a choice at a camp that is
+  neither built nor in the model; and the power's picture is the Mage's cap as a stand-in.
+- **What fires by itself**: a tag over the unit (the sidestep and the four reactions).
+- **The ranks**, two ways, with how tall each unit stands at 1080.
+
+**The ranks were measured, and the measurement changed what I would have said.** `dice3.py` carries a port of
+`Stage.side`, `Stage.fit` and `Stage.View` in Python. For today's numbers it prints StageTable's "solo" block
+exactly (eye f -1.75 r 18.26 u 4.95, 1.46 times back, looks at f -0.35; Bear 159, Wolf 106, Mage 140, Owl 70,
+Wolf 98, Ghoul 169, Trork Warrior 177, Skeleton Archer 133 px), once the shot was fitted to `Lineup.ASPECT`
+(1.7) as the game fits it: at 16 to 9 it stood 1.40 times back.
+
+| px tall at 1080 | today | the line (a gap of 1.2 before each back rank) | the columns (an eye 33 degrees down) |
+| --- | --- | --- | --- |
+| Mage | 140 | 132 | 131 |
+| Bear | 159 | 151 | 163 |
+| Wolf (ally) | 106 | 100 | 114 |
+| Owl | 70 | 66 | 68 |
+| Wolf (enemy) | 98 | 93 | 118 |
+| Ghoul | 169 | 161 | 185 |
+| Trork Warrior | 177 | 168 | 167 |
+| Skeleton Archer | 133 | 126 | 133 |
+| the eye | 1.46 times back | 1.54 | 1.26 |
+| end to end | 21.6 blocks | 22.7 | 15.5 |
+
+The columns are a sketch of mine, not a rule of Stage's: each rank a line across the lane with 2.4 blocks between
+its units, the tallest farthest from the eye, every unit as near the middle as its box is clear of the others in
+the picture from the nearest eye and the farthest, the eye as far from what it looks at as today's but 33 degrees
+down, and every unit between rows 260 and 860 (the move's ribbon above, the bar below). Two mistakes of mine on
+the way: the first try fitted the rows against a picture 1129 high (the fit's own) and said the columns were
+smaller than today, and I was about to tell Angel that a higher eye does not pay; and a table that compared the
+layouts unit by unit zipped two lists in different orders. As measured: the columns are about today's size (from
+6% smaller to 20% larger, 3% larger on average), the line 5 to 6% smaller. With the rows 235 to 885 the columns
+are about 8% larger again; between 28 and 33 degrees the sizes hardly change, and from 38 on they shrink, because
+depth then takes the picture's height. What the columns cost is a new overview for everything built on today's:
+the cuts, the stance, and hits drawn for a level eye, which a 33 degree eye sees about 13% shorter.
+
+**Where the flip's tray stands** was changed by looking: under the ribbon it covered the caster's head on the
+frame, and in the real picture the units begin 130 px under the ribbon, so it stands where the bar is, which is
+dimmed during a roll anyway. A frame of the hit carries the game's own tint on the wolf, so the flip is drawn on
+the frame of her turn.
+
+**Asked of him**: whether both rank layouts go into a trial build to be stood in his game, since block figures
+cannot show how his creatures look from above.
+
+**Open**: his word on the three boards. Then step 4's build (`docs/prompts.md` has what the board proposes,
+point by point). Not on the board yet: the tricks and the elites as words and effects, a roll in an enemy's
+turn, a splitting elite's two seats, an ambush.
