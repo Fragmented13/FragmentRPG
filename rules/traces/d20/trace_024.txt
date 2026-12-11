@@ -1,0 +1,110 @@
+Tank               L5 front hp 114 power 10.0 magic  6.0 speed  4 Armour 16 Ward 14 mana  48 flow  6.0 flips 1 Grit 2 sidesteps 0 Step In
+Warrior            L5 front hp  78 power 15.0 magic  5.0 speed  6 Armour 14 Ward 13 mana  24 flow  4.5 flips 2 Onrush 2 sidesteps 1 Payback
+Mage               L5 back  hp  60 power  5.0 magic 15.0 speed  5 Armour 11 Ward 16 mana  72 flow  7.5 flips 1 Draw Deep 2 sidesteps 1 Afterglow
+Healer             L5 back  hp  66 power  6.0 magic 13.0 speed  5 Armour 12 Ward 17 mana  88 flow  8.5 flips 0 Daybreak 2 sidesteps 1 Vigil
+Trork Chieftain    L5 front hp 408 power 51.7 magic 12.9 speed  5 Armour 15 Ward 15 mana   8 flow  3.5 flips 0
+Trork Warrior      L5 front hp  85 power 42.2 magic 11.3 speed  5 Armour 14 Ward 14 mana   8 flow  3.5 flips 0
+Skeleton Archer    L5 back  hp  62 power 42.2 magic 11.3 speed  6 Armour 13 Ward 13 mana   8 flow  3.5 flips 0
+order: Mage 22, Trork Chieftain 22, Trork Warrior 21, Warrior 18, Skeleton Archer 17, Healer 16, Tank 5
+round 1
+  Mage Explosion Trork Chieftain: rolls 16/13, needs 10: hit for 13 (395 left)
+    Trork Chieftain: burn
+  Mage Explosion Trork Warrior: rolls 16/13, needs 9: hit for 13 (72 left)
+    Trork Warrior: burn
+    Mage: Afterglow, 7 more on Trork Chieftain (388 left)
+    Mage: Afterglow, 7 more on Trork Warrior (65 left)
+  Trork Chieftain burns (381 left)
+  Trork Chieftain Howl
+  Trork Warrior burns (58 left)
+  Trork Warrior Heavy Swing Tank: rolls 7/10, needs 11: graze for 37 (77 left)
+  Warrior Shatter Trork Warrior: rolls 10/19, needs 9: hit for 22 (36 left)
+    Trork Warrior: stagger
+  Skeleton Archer Shot Mage: rolls 12, needs 8: hit, sidestepped: a graze for 28 (32 left)
+  Healer Mend (16 each)
+  Tank guards
+round 2
+  Mage: Draw Deep (35 mana)
+  Mage guards
+  Trork Chieftain burns (374 left)
+  Trork Chieftain Crush Tank: rolls 1/15, needs 11: a miss
+  Trork Warrior burns (29 left)
+  Trork Warrior Heavy Swing Tank: rolls 16/4 -5, needs 11: a miss
+  Warrior Heavy Blow Trork Warrior: rolls 16/10, needs 9: hit for 30 (0 left)
+  Skeleton Archer Shot Mage: rolls 1/7, needs 8: a miss
+  Healer Smite Skeleton Archer: rolls 9, needs 8: hit for 19 (43 left)
+  Tank Bulwark
+round 3
+  Mage guards
+  Trork Chieftain Crush Tank: rolls 8, needs 11: graze for 48 (91 left)
+  Warrior Strike Trork Chieftain: rolls 13, needs 10: hit for 17 (357 left)
+  Warrior: Onrush
+  Warrior Shatter Trork Chieftain: rolls 10, needs 10: hit for 22 (335 left)
+  Skeleton Archer Shot Mage: rolls 5/11, needs 8: graze for 12 (20 left)
+  Healer Mend (16 each)
+  Tank Bulwark
+round 4
+  Mage guards
+  Trork Chieftain Sweep Tank: rolls 7/9, needs 11: graze for 21 (91 left)
+  Trork Chieftain Sweep Warrior: rolls 7/9, needs 9: graze for 21 (57 left)
+  Warrior Heavy Blow Trork Chieftain: rolls 16, needs 10: hit for 30 (305 left)
+  Warrior: Onrush
+  Warrior Execute Trork Chieftain: rolls 15, flips a 6, needs 10: hit for 54 (251 left)
+  Skeleton Archer Shot Mage: rolls 2/20, needs 8: a miss
+  Healer Smite Skeleton Archer: rolls 11, needs 8: hit for 19 (24 left)
+  Tank Strike Trork Chieftain: rolls 2, needs 10: a miss
+round 5
+  Mage guards
+  Trork Chieftain Crush Warrior: rolls 17/4, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Trork Chieftain: rolls 14, needs 10: hit for 17 (234 left)
+  Warrior Strike Trork Chieftain: rolls 6, needs 10: graze for 8 (226 left)
+  Skeleton Archer Shot Mage: rolls 14/1, needs 8: a miss
+  Healer Smite Skeleton Archer: rolls 12, needs 8: hit for 19 (5 left)
+  Tank Taunt
+round 6
+  Mage Inferno Trork Chieftain: rolls 19, needs 10: hit for 27 (199 left)
+    Trork Chieftain: burn
+  Mage Inferno Skeleton Archer: rolls 19, needs 8: hit for 27 (0 left)
+  Trork Chieftain burns (192 left)
+  Trork Chieftain Heavy Swing Tank: rolls 15, needs 11: hit for 76 (15 left)
+    Healer: Vigil, Tank mended (23)
+  Warrior Shatter Trork Chieftain: rolls 17, flips a 4, needs 10: hit for 22 (170 left)
+    Trork Chieftain: stagger
+  Healer Revival (21 each)
+  Tank: Grit (67)
+  Tank Bulwark
+round 7
+  Mage Frost Bolt Trork Chieftain: rolls 19, flips a 2, needs 10: hit for 24 (146 left)
+    Trork Chieftain: chill
+    Mage: Afterglow, 12 more on Trork Chieftain (134 left)
+  Trork Chieftain burns (127 left)
+  Trork Chieftain Heavy Swing Tank: rolls 4/20 -8, needs 11: a miss
+  Warrior Heavy Blow Trork Chieftain: rolls 5, needs 10: a miss
+  Healer Smite Trork Chieftain: rolls 2, needs 10: graze for 9 (118 left)
+  Tank Bastion
+  Trork Chieftain Sweep Tank: rolls 20/10 -2, needs 11: crit for 37 (67 left)
+  Trork Chieftain Sweep Warrior: rolls 20/10 -2, needs 9: graze for 11 (67 left)
+round 8
+  Mage Frost Bolt Trork Chieftain: rolls 4, needs 10: graze for 12 (106 left)
+  Trork Chieftain Heavy Swing Tank: rolls 15, needs 11: hit for 38 (38 left)
+  Warrior Heavy Blow Trork Chieftain: rolls 19, needs 10: hit for 30 (76 left)
+  Healer Mend (16 each)
+  Tank: Grit (77)
+  Tank guards
+  Trork Chieftain Crush Tank: rolls 11/8, needs 11: graze for 24 (53 left)
+round 9
+  Mage Frost Bolt Trork Chieftain: rolls 7, needs 10: graze for 12 (64 left)
+  Trork Chieftain Sweep Tank: rolls 13/3, needs 11: a miss
+  Trork Chieftain Sweep Warrior: rolls 13/3, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Trork Chieftain: rolls 16, needs 10: hit for 17 (47 left)
+  Warrior guards
+  Healer Mend (16 each)
+  Tank Taunt
+  Trork Chieftain Crush Tank: rolls 9, needs 11: graze for 48 (21 left)
+    Healer: Vigil, Tank mended (29)
+round 10
+  Mage Frost Bolt Trork Chieftain: rolls 1, needs 10: graze for 12 (35 left)
+  Trork Chieftain Crush Tank: rolls 1, needs 11: a miss
+  Warrior Execute Trork Chieftain: rolls 12, needs 10: hit for 54 (0 left)
+{'win': True, 'rounds': 10, 'pa': 40, 'ea': 20, 'downs': 0, 'flips': 3}

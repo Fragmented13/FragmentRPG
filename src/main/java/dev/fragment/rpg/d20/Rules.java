@@ -1,0 +1,280 @@
+package dev.fragment.rpg.d20;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Every tunable number of the rules, under the name the reference model gives it ({@code rules/rules_d20.py}: its D, and
+ * what it still reads of rules_v0's K). None has a value in this file: they are read from {@code rpg/d20/rules.json},
+ * which {@code rules/tools/export_d20.py} writes from the model, and a pack's own rules.json can then change any of
+ * them ({@link #read}). The design doc's d20 tab says what each is for.
+ */
+public final class Rules {
+    public static final String FILE = "rpg/d20/rules.json";
+
+    /** The multipliers of one kind of enemy: NORMAL, MINIBOSS, BOSS. */
+    public static final class EnemyKind {
+        public double hp = 1.0;
+        public double dmg = 1.0;
+        /** At or under this share of health the enemy acts twice a round. 0: never. */
+        public double enrage;
+
+        EnemyKind copy() {
+            EnemyKind c = new EnemyKind();
+            c.hp = hp;
+            c.dmg = dmg;
+            c.enrage = enrage;
+            return c;
+        }
+    }
+
+    // attribute points: at level 1, and for each level after it
+    public int HERO_BASE, ALLY_BASE, ENEMY_BASE, PER_LEVEL, ENEMY_PER_LEVEL;
+    // what attributes give: health, Power and Magic, mana and its Flow, what a crit multiplies by
+    public double HP_BASE, HP_PER_VIT, STAT_BASE, MANA_PER_SPI, FLOW_BASE, FLOW_PER_SPI, CRITPOW_BASE, CRITPOW_PER_MIGHT;
+    // mana: the share a fight starts with, what a Strike or a Guard brings on top of the turn's Flow, a caster's Strike
+    public double START_MANA, STRIKE_FLOW, GUARD_FLOW, STRIKE_MAGIC;
+    // Signature charge
+    public int SIG_PER_ACTION, SIG_PER_HIT;
+    // keywords and buffs
+    public double BURN_MULT, PAYOFF, RALLY;
+    public int STEADY_TURNS;
+    /** A revived member stands at this share of health. */
+    public double REVIVE_HP;
+    // traits: one every so many levels, each this much more damage dealt and less taken
+    public double TRAIT_OUT, TRAIT_IN;
+    public int HERO_TRAIT_EVERY, ALLY_TRAIT_EVERY;
+
+    // the die
+    /** Added to every roll, by everyone, at every level. */
+    public int BONUS;
+    /** A blade, a claw or an arrow that falls short by this much or less still grazes. */
+    public int GRAZE;
+    /** A graze does this share of the damage. */
+    public double GRAZE_DMG;
+    /** More Armour for a back-rank target against arrows, while its front holds. */
+    public int COVER;
+    /** A blade's rider lands when the roll meets the target's Ward and this much more: at BONUS, the die alone. */
+    public int RIDER;
+    /** The share of a blow's damage a guarding target takes, beside the lower die. */
+    public double GUARD_CUT;
+    /** What a Stagger takes off the unit's next roll, beside the lower die. */
+    public int STAGGER_OFF;
+    /** A hero's flips a rest: this share of its Luck, rounded down. */
+    public double FLIP_PER_LUCK;
+
+    // class powers
+    /** 0: no class powers. Otherwise each hero has one, with POWER_USES uses until the next camp. */
+    public int POWERS, POWER_USES;
+    /** The Tank's Grit: a quick mend of this share of his health. 0: none. */
+    public double GRIT;
+    /** The Warrior's Onrush: a second action this turn. 0: none. */
+    public int ONRUSH;
+    /** The Mage's Draw Deep: this share of her mana back, quick. 0: none. */
+    public double DRAW;
+    /** The Healer's Daybreak: undead her roll hits cower for this many turns, until hurt. 0: none. */
+    public int DAYBREAK;
+
+    // creature tricks
+    /** 0: no creature has its trick. Otherwise they have them from stage TRICKS_FROM. */
+    public int TRICKS, TRICKS_FROM;
+    /** Wild swings (two dice, the higher, on its attacks and on attacks on it); the pack; the pack for a Wolf of the party. */
+    public int WILD, PACK, ALLY_PACK;
+    /** The weight of a Wolf's Pounce among its moves. 0: none. */
+    public double POUNCE;
+    /** A Zombie brought to 0 stands at 1 unless the blow was fire, light, a crit, or its die showed this or more. 0: it falls like anyone. */
+    public int STAND;
+    /** What a blunt blow does to a Skeleton Archer. 1: nothing more. */
+    public double BLUNT;
+    /** A Ghoul's Rend numbs when its die alone meets the target's Ward. 0: no. */
+    public int NUMB;
+    /** The stage from which an archer may loose a Volley on the whole back rank. */
+    public int VOLLEY_FROM;
+
+    // the sidestep and the reactions
+    /** A party member has one sidestep a rest for every so many points of Agility. 0: none. ALLY_SIDES 0: heroes alone. */
+    public int AGI_PER_SIDE, ALLY_SIDES;
+    /** A blow that would take this share of one's health or more, past any shield, is sidestepped: it grazes. */
+    public double SIDE_AT;
+    /** 0: no class has its reaction. */
+    public int REACTIONS;
+    /** The Tank's Step In: 1, for an ally in his rank; 2, in either rank; 0, none. */
+    public int STEP_IN;
+    /** The Warrior's Payback: an attack on him whose die shows this or less is answered with a Strike. 0: none. */
+    public int PAYBACK;
+    /** The Mage's Afterglow: a spell she pays for whose die shows this or more lands again at ECHO of what it did. 0: none. */
+    public int AFTERGLOW;
+    public double ECHO;
+    /** The Healer's Vigil: a mend of this share of her Magic for VIGIL_MANA when a blow leaves an ally under VIGIL_AT of its health. */
+    public double VIGIL, VIGIL_AT, VIGIL_MANA;
+
+    // enemies
+    public EnemyKind NORMAL, MINIBOSS, BOSS;
+    /** ACT_STEP: more health each act after the first; ACT_HP on top of it; ACT_DMG: more damage each act. */
+    public double ACT_STEP, ACT_HP, ACT_DMG;
+    /** For each hero after the first. */
+    public double COOP_HP, COOP_DMG;
+    /** The difficulty tier: each adds TIER_STEP to every enemy's damage. 0 is the base game. */
+    public int TIER;
+    public double TIER_STEP;
+    /** An enemy's healing move is on its list only while an ally is under this share of health. */
+    public double HURT_BELOW;
+    public int MAX_ROUNDS;
+    // the five elite affixes: health, order roll, health back a turn, a dying blow, the health of each of the two it leaves
+    public double ARMOURED, REGEN, VENGE, SPLIT;
+    public int SWIFT;
+
+    // the run's shape
+    public int ACTS, ACT_STAGES, MINI_AT, BOSS_AT, ACT_LEVELS, LEVEL_EVERY, ESCORTS;
+    /** Normal enemies in a normal fight, by act. */
+    public int[] NORMAL_COUNT;
+    /** Gear is worth (level - GEAR_LAG) attribute points until real items exist. */
+    public int GEAR_LAG;
+    // food, and what leaves it
+    public int FOOD_START, FOOD_MAX, FOOD_BIG, FOOD_ELITE;
+    public double FOOD_DROP;
+    // rests: one breather between two camps; anyone down gets up at GETUP of its health
+    public int BREATHER, BREATHER_RAISES;
+    public double BREATHER_HEAL, GETUP;
+    // the Dungeon's dice: what a camp gives it, and the chance that it spends one in a room that is not an act's boss
+    public int DICE_PER_CAMP;
+    public double DICE_SPEND;
+    // doors: 0 for none; the weight of each kind in Run.Door's order; a trap's check and what it takes; a shrine's gift
+    public int DOORS, TRAP_DC;
+    public int[] DOOR_W;
+    public double TRAP_HURT, SHRINE_HEAL;
+    // potions
+    public double POTION;
+    public int POTIONS_START, POTIONS_MAX, POTION_BUY;
+    // how long things take, for the simulator's minutes. They change no fight
+    public double SEC_PARTY_ACTION, SEC_ENEMY_ACTION, SEC_REPEAT, MIN_CAMP, MIN_BREATHER, MIN_LEVELUP, MIN_DOOR;
+    public int REPEAT;
+    // the simulated player (a test helper): how often it slips, when it drinks, flips, uses a power, camps
+    public double SLIP, QUICK_BELOW, DRINK_BELOW, FLIP_GAIN, GRIT_BELOW, DRAW_BELOW, P_CAMP, P_BIG, P_DIRE, P_BREATHE;
+    public int DRINK_KEEP, P_KEEP;
+
+    /** The odds of a roll, by what it needs: {@link Dice#chances} keeps them here, and any change of a number empties it. */
+    final Map<Long, double[]> odds = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private final Set<String> seen = new HashSet<>();
+
+    private Rules() { }
+
+    /** The numbers in this jar's rules.json. Fails if the file leaves one out. */
+    public static Rules defaults() {
+        Rules k = new Rules();
+        try (InputStream in = Rules.class.getClassLoader().getResourceAsStream(FILE)) {
+            if (in == null) throw new IllegalStateException(FILE + " is not in the jar");
+            List<String> unknown = k.read(new InputStreamReader(in, StandardCharsets.UTF_8));
+            if (!unknown.isEmpty()) throw new IllegalStateException(FILE + " names rules that do not exist: " + unknown);
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("cannot read " + FILE, e);
+        }
+        List<String> missing = new ArrayList<>();
+        for (Field f : fields()) if (!k.seen.contains(f.getName())) missing.add(f.getName());
+        if (!missing.isEmpty()) throw new IllegalStateException(FILE + " leaves out: " + missing);
+        return k;
+    }
+
+    /**
+     * Lays a rules.json over these numbers: a rule the file names changes, every other keeps its value. For an enemy kind
+     * only the fields the file gives change. Returns the names in the file that are not rules, for the caller to report.
+     */
+    public List<String> read(Reader reader) {
+        JsonElement root = JsonParser.parseReader(reader);
+        if (root == null || !root.isJsonObject()) throw new IllegalArgumentException("rules.json must be one object of NAME: value");
+        List<String> unknown = new ArrayList<>();
+        for (Map.Entry<String, JsonElement> e : root.getAsJsonObject().entrySet()) {
+            if (!put(e.getKey(), e.getValue())) unknown.add(e.getKey());
+        }
+        return unknown;
+    }
+
+    /** Changes one number by name, as the model's command line does: "SLIP", or "BOSS.dmg" for an enemy kind's field. */
+    public void set(String name, double value) {
+        JsonElement v = new com.google.gson.JsonPrimitive(value);
+        int dot = name.indexOf('.');
+        if (dot < 0) {
+            if (!put(name, v)) throw new IllegalArgumentException("no rule is named " + name);
+            return;
+        }
+        JsonObject o = new JsonObject();
+        o.add(name.substring(dot + 1), v);
+        if (!put(name.substring(0, dot), o)) throw new IllegalArgumentException("no rule is named " + name);
+    }
+
+    public Rules copy() {
+        Rules c = new Rules();
+        try {
+            for (Field f : fields()) {
+                Object v = f.get(this);
+                if (v instanceof EnemyKind kind) v = kind.copy();
+                else if (v instanceof int[] a) v = a.clone();
+                f.set(c, v);
+            }
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException(e);
+        }
+        c.seen.addAll(seen);
+        return c;
+    }
+
+    private boolean put(String name, JsonElement v) {
+        Field f;
+        try {
+            f = Rules.class.getField(name);
+        } catch (NoSuchFieldException e) {
+            return false;
+        }
+        if (Modifier.isStatic(f.getModifiers())) return false;
+        try {
+            Class<?> t = f.getType();
+            if (t == int.class) f.setInt(this, Json.whole(v, name));
+            else if (t == double.class) f.setDouble(this, v.getAsDouble());
+            else if (t == int[].class) f.set(this, Json.wholes(v, name));
+            else if (t == EnemyKind.class) {
+                if (!v.isJsonObject()) throw new IllegalArgumentException(name + " must be an object with hp, dmg, enrage");
+                EnemyKind kind = f.get(this) == null ? new EnemyKind() : (EnemyKind) f.get(this);
+                for (Map.Entry<String, JsonElement> e : v.getAsJsonObject().entrySet()) {
+                    String what = name + "." + e.getKey();
+                    switch (e.getKey()) {
+                        case "hp" -> kind.hp = e.getValue().getAsDouble();
+                        case "dmg" -> kind.dmg = e.getValue().getAsDouble();
+                        case "enrage" -> kind.enrage = e.getValue().getAsDouble();
+                        default -> throw new IllegalArgumentException("no rule is named " + what);
+                    }
+                }
+                f.set(this, kind);
+            } else {
+                return false;
+            }
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException(e);
+        } catch (RuntimeException e) {
+            if (e instanceof IllegalArgumentException) throw e;
+            throw new IllegalArgumentException("rule " + name + " cannot be " + v, e);
+        }
+        seen.add(name);
+        odds.clear();
+        return true;
+    }
+
+    private static List<Field> fields() {
+        List<Field> out = new ArrayList<>();
+        for (Field f : Rules.class.getFields()) if (!Modifier.isStatic(f.getModifiers())) out.add(f);       // odds is not public: not a rule
+        return out;
+    }
+}

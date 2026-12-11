@@ -1,0 +1,108 @@
+Tank               L5 front hp 114 power 10.0 magic  6.0 speed  4 Armour 16 Ward 14 mana  48 flow  6.0 flips 1 Grit 2 sidesteps 0 Step In
+Warrior            L5 front hp  78 power 15.0 magic  5.0 speed  6 Armour 14 Ward 13 mana  24 flow  4.5 flips 2 Onrush 2 sidesteps 1 Payback
+Mage               L5 back  hp  60 power  5.0 magic 15.0 speed  5 Armour 11 Ward 16 mana  72 flow  7.5 flips 1 Draw Deep 2 sidesteps 1 Afterglow
+Healer             L5 back  hp  66 power  6.0 magic 13.0 speed  5 Armour 12 Ward 17 mana  88 flow  8.5 flips 0 Daybreak 2 sidesteps 1 Vigil
+Trork Chieftain    L5 front hp 408 power 51.7 magic 12.9 speed  5 Armour 15 Ward 15 mana   8 flow  3.5 flips 0
+Skeleton Archer    L5 back  hp  62 power 42.2 magic 11.3 speed  6 Armour 13 Ward 13 mana   8 flow  3.5 flips 0
+Trork Warrior      L5 front hp  85 power 42.2 magic 11.3 speed  5 Armour 14 Ward 14 mana   8 flow  3.5 flips 0
+order: Tank 24, Trork Chieftain 23, Healer 21, Skeleton Archer 17, Warrior 15, Mage 14, Trork Warrior 11
+round 1
+  Tank Bulwark
+  Trork Chieftain Heavy Swing Tank: rolls 4, needs 11: a miss
+  Healer Smite Trork Warrior: rolls 14/18, needs 9: hit for 19 (66 left)
+  Skeleton Archer Shot Mage: rolls 2, needs 8: a miss
+  Warrior Shatter Trork Warrior: rolls 18/6, flips a 3, needs 9: hit for 22 (44 left)
+    Trork Warrior: stagger
+  Mage Strike Skeleton Archer: rolls 15, needs 8: hit for 10 (52 left)
+  Trork Warrior Bite Tank: rolls 1 -5, needs 11: a miss
+round 2
+  Tank guards
+  Trork Chieftain Sweep Tank: rolls 8/9, needs 11: graze for 11 (114 left)
+  Trork Chieftain Sweep Warrior: rolls 8/9, needs 9: graze for 21 (57 left)
+  Healer Smite Trork Warrior: rolls 15/17, needs 9: hit for 19 (25 left)
+  Skeleton Archer Shot Mage: rolls 14, needs 8: hit, sidestepped: a graze for 23 (37 left)
+  Warrior Heavy Blow Trork Warrior: rolls 5/14, needs 9: hit for 30 (0 left)
+  Mage Frost Bolt Skeleton Archer: rolls 17, needs 8: hit for 24 (28 left)
+    Skeleton Archer: chill
+    Mage: Afterglow, 12 more on Skeleton Archer (16 left)
+round 3
+  Tank Bulwark
+  Trork Chieftain Crush Tank: rolls 4, needs 11: a miss
+  Healer Smite Skeleton Archer: rolls 7, needs 8: graze for 9 (7 left)
+  Skeleton Archer Shot Mage: rolls 3 -2, needs 8: a miss
+  Warrior Strike Trork Chieftain: rolls 2, needs 10: a miss
+  Warrior: Onrush
+  Warrior Shatter Trork Chieftain: rolls 17, flips a 4, needs 10: hit for 22 (386 left)
+    Trork Chieftain: stagger
+  Mage Frost Bolt Skeleton Archer: rolls 18, needs 8: hit for 24 (0 left)
+round 4
+  Tank Strike Trork Chieftain: rolls 2, needs 10: a miss
+  Trork Chieftain Howl
+  Healer Smite Trork Chieftain: rolls 15, needs 10: hit for 19 (367 left)
+  Warrior Heavy Blow Trork Chieftain: rolls 1, needs 10: a miss
+  Warrior: Onrush
+  Warrior Strike Trork Chieftain: rolls 3, needs 10: a miss
+  Mage Frost Bolt Trork Chieftain: rolls 17, needs 10: hit for 24 (343 left)
+    Trork Chieftain: chill
+    Mage: Afterglow, 12 more on Trork Chieftain (331 left)
+round 5
+  Tank Strike Trork Chieftain: rolls 14, needs 10: hit for 11 (320 left)
+  Trork Chieftain Sweep Tank: rolls 12/10 -8, needs 11: a miss
+  Trork Chieftain Sweep Warrior: rolls 12/10 -8, needs 9: a miss
+  Healer Smite Trork Chieftain: rolls 13, needs 10: hit for 19 (301 left)
+  Warrior Execute Trork Chieftain: rolls 9, needs 10: graze for 27 (274 left)
+  Mage Frost Bolt Trork Chieftain: rolls 14, needs 10: hit for 24 (250 left)
+    Trork Chieftain: chill
+round 6
+  Tank Bastion
+  Trork Chieftain Heavy Swing Tank: rolls 16 -1, needs 11: hit for 38 (76 left)
+  Healer Revival (21 each)
+  Warrior Heavy Blow Trork Chieftain: rolls 8, needs 10: graze for 15 (235 left)
+  Mage Strike Trork Chieftain: rolls 12, needs 10: hit for 10 (225 left)
+round 7
+  Tank Strike Trork Chieftain: rolls 17, needs 10: hit for 11 (214 left)
+  Trork Chieftain Crush Tank: rolls 1, needs 11: a miss
+  Healer Smite Trork Chieftain: rolls 14, needs 10: hit for 19 (195 left)
+  Warrior Heavy Blow Trork Chieftain: rolls 10, needs 10: hit for 30 (165 left)
+  Mage Frost Bolt Trork Chieftain: rolls 13, needs 10: hit for 24 (141 left)
+    Trork Chieftain: chill
+round 8
+  Tank Taunt
+  Trork Chieftain Crush Tank: rolls 8 -1, needs 11: graze for 48 (49 left)
+  Healer Mend (16 each)
+  Warrior Shatter Trork Chieftain: rolls 3, needs 10: a miss
+  Mage Inferno Trork Chieftain: rolls 12, flips a 9, needs 10: hit for 27 (114 left)
+    Trork Chieftain: burn
+  Trork Chieftain Crush Tank: rolls 10 -3, needs 11: graze for 48 (17 left)
+    Healer: Vigil, Tank mended (25)
+round 9
+  Tank: Grit (48)
+  Tank Bulwark
+  Trork Chieftain burns (107 left)
+  Trork Chieftain Sweep Tank: rolls 20/10, needs 11: crit for 75 (19 left)
+    Healer: Vigil, Tank mended (27)
+  Trork Chieftain Sweep Warrior: rolls 20/10, needs 9: hit, sidestepped: a graze for 21 (57 left)
+  Healer Mend (16 each)
+  Warrior Strike Trork Chieftain: rolls 5, needs 10: a miss
+  Mage Frost Bolt Trork Chieftain: rolls 5, needs 10: graze for 12 (95 left)
+  Trork Chieftain Sweep Tank: rolls 11, needs 11: hit for 43 (0 left)
+  Trork Chieftain Sweep Warrior: rolls 11, needs 9: hit for 43 (14 left)
+round 10
+  Trork Chieftain burns (88 left)
+  Trork Chieftain Crush Warrior: rolls 10, needs 9: hit for 95 (0 left)
+  Healer Strike Trork Chieftain: rolls 8/14, needs 10: graze for 4 (84 left)
+  Mage Frost Bolt Trork Chieftain: rolls 12/11, needs 10: hit for 24 (60 left)
+    Trork Chieftain: chill
+  Trork Chieftain Sweep Mage: rolls 19 -1, needs 6: hit for 43 (15 left)
+    Healer: Vigil, Mage mended (23)
+  Trork Chieftain Sweep Healer: rolls 19 -1, needs 7: hit, sidestepped: a graze for 21 (45 left)
+round 11
+  Trork Chieftain Crush Healer: rolls 17 -2, needs 7: hit for 95 (0 left)
+  Mage drinks a potion (47)
+  Mage guards
+  Trork Chieftain Heavy Swing Mage: rolls 5/6 -4, needs 6: a miss
+round 12
+  Trork Chieftain Crush Mage: rolls 19/1, needs 6: a miss
+  Mage guards
+  Trork Chieftain Crush Mage: rolls 6/8, needs 6: hit for 48 (0 left)
+{'win': False, 'rounds': 12, 'pa': 42, 'ea': 21, 'downs': 4, 'flips': 3}

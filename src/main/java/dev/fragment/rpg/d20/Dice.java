@@ -1,0 +1,265 @@
+package dev.fragment.rpg.d20;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The die and the ranks: whom a move may reach, what its roll needs, how the dice are read and what a blow does.
+ * Everything here is a plain function of the units as they stand, so the interface can show a move's odds and its
+ * damage before the player commits to it.
+ *
+ * <p>One d20 by whoever acts, plus Rules.BONUS, against the target's Armour (a blade, a claw, an arrow) or its Ward
+ * (a spell). A natural 20 is a crit; the number or more is a hit; short by Rules.GRAZE or less is a graze (half the
+ * damage, no keyword); anything lower, or a natural 1, is a miss. A spell never misses outright: under a hit it
+ * grazes. Nothing is taken off the damage for Armour or Ward and nothing random is added to it.
+ */
+public final class Dice {
+    private Dice() { }
+
+    public static final int MISS = 0, GRAZE = 1, HIT = 2, CRIT = 3;
+    /** The fight log's word for each degree. */
+    public static final String[] WORD = {"miss", "graze", "hit", "crit"};
+    /** In {@link Terms#rneed}: the move has no rider, or is a spell. */
+    public static final int NO_RIDER = Integer.MIN_VALUE;
+
+    /** How a move reaches: a blow reaches the enemy's front rank only; an arrow and a spell reach anyone. */
+    public enum Reach { MELEE, ARROW, SPELL }
+
+    /**
+     * How one unit's move is rolled against one target. need: the face the die must show, the bonus already taken off.
+     * rneed: the face a blade's rider needs (NO_RIDER for none). mode: +1 the higher of two dice, -1 the lower, 0 one
+     * die. small: the small dice (0 none, 1 a d4 on, -1 a d4 off, 2 one of each). off: what a Stagger takes off.
+     */
+    public record Terms(boolean spell, int need, int rneed, int mode, int small, int off) { }
+
+    // ---- ranks
+
+    /** The units melee can reach: the living front rank, or everyone left once it is empty. */
+    public static List<Unit> front(List<Unit> team) {
+        List<Unit> f = new ArrayList<>();
+        for (Unit u : team) if (u.hp > 0 && u.rank == UnitDef.Rank.FRONT) f.add(u);
+        if (!f.isEmpty()) return f;
+        for (Unit u : team) if (u.hp > 0) f.add(u);
+        return f;
+    }
+
+    /** The living back rank, while a front stands before it; otherwise nobody. */
+    public static List<Unit> back(List<Unit> team) {
+        List<Unit> b = new ArrayList<>();
+        if (!frontStands(team)) return b;
+        for (Unit u : team) if (u.hp > 0 && u.rank == UnitDef.Rank.BACK) b.add(u);
+        return b;
+    }
+
+    public static boolean frontStands(List<Unit> team) {
+        for (Unit u : team) if (u.hp > 0 && u.rank == UnitDef.Rank.FRONT) return true;
+        return false;
+    }
+
+    /** Does the unit stand where melee reaches it: in the front rank, or behind a front that is gone? */
+    public static boolean inFront(Unit u) {
+        return u.rank == UnitDef.Rank.FRONT || !frontStands(u.team);
+    }
+
+    public static Reach reach(Rules k, Unit u, Skill s) {
+        if (s.magic || (s.strike && k.STRIKE_MAGIC * u.magic > u.power)) return Reach.SPELL;     // a caster's Strike is a bolt
+        return s.arrow ? Reach.ARROW : Reach.MELEE;
+    }
+
+    /** Whom a move on one target may reach in the other team. A leap lands in the back rank while there is one. */
+    public static List<Unit> cands(Rules k, Unit u, Skill s, List<Unit> team) {
+        if (s.leap) {
+            List<Unit> b = back(team);
+            return b.isEmpty() ? front(team) : b;
+        }
+        return reach(k, u, s) == Reach.MELEE ? front(team) : living(team);
+    }
+
+    /** Does another living unit of its side share its rank? (When no front stands, everyone left is the front.) */
+    public static boolean mates(Unit u) {
+        boolean others = false, front = false, same = false;
+        for (Unit x : u.team) {
+            if (x.hp <= 0 || x == u) continue;
+            others = true;
+            front |= x.rank == UnitDef.Rank.FRONT;
+            same |= x.rank == u.rank;
+        }
+        if (u.rank == UnitDef.Rank.BACK && !front) return others;
+        return same;
+    }
+
+    /** The sets of targets a move on several may cover: one set, or two to choose from (a rank of one's choice). */
+    public static List<List<Unit>> areas(Rules k, Unit u, Skill s, List<Unit> team) {
+        Skill.Area a = s.area;
+        if (a == null && reach(k, u, s) == Reach.MELEE) a = Skill.Area.FRONT;
+        List<List<Unit>> out = new ArrayList<>(2);
+        if (a == null) {
+            out.add(living(team));
+        } else if (a == Skill.Area.FRONT) {
+            out.add(front(team));
+        } else if (a == Skill.Area.BACK) {
+            List<Unit> b = back(team);
+            out.add(b.isEmpty() ? front(team) : b);
+        } else {
+            List<Unit> f = front(team), b = back(team);
+            if (!f.isEmpty()) out.add(f);
+            if (!b.isEmpty()) out.add(b);
+        }
+        return out;
+    }
+
+    /** Those of the list still standing, in the list's order. */
+    public static List<Unit> living(List<Unit> units) {
+        List<Unit> out = new ArrayList<>(units.size());
+        for (Unit u : units) if (u.hp > 0) out.add(u);
+        return out;
+    }
+
+    /** The one with the lowest share of health; the earlier in the list on a tie. Null for an empty list. */
+    public static Unit weakest(List<Unit> units) {
+        Unit best = null;
+        double low = 0.0;
+        for (Unit u : units) {
+            double share = (double) u.hp / u.maxHp;
+            if (best == null || share < low) {
+                best = u;
+                low = share;
+            }
+        }
+        return best;
+    }
+
+    // ---- the die
+
+    /** kept: the die as it lies. face: the die with its small dice. need: the face to meet. */
+    public static int degree(Rules k, int kept, int face, int need, boolean spell) {
+        if (kept == 20) return CRIT;
+        if (kept == 1 && !spell) return MISS;
+        if (face >= need) return HIT;
+        return spell || need - face <= k.GRAZE ? GRAZE : MISS;
+    }
+
+    /** Does the Tank's Step In stand by this target: the round's first attack on an ally in his rank? */
+    public static boolean stepsIn(Rules k, Unit att, Unit tgt) {
+        Unit s = tgt.stepper;
+        return s != null && s != tgt && !s.stepped && s.hp > 0 && att.side == Unit.ENEMIES
+                && (k.STEP_IN == 2 || inFront(s) == inFront(tgt));
+    }
+
+    /**
+     * How att's move is rolled against tgt. Every reason for the higher die and every reason for the lower is counted,
+     * and one of each cancels. The lower: the target Guards (or would, with guarding); an arrow or a spell loosed from
+     * the front rank; the roller is Staggered; the Tank steps in. The higher: wild swings, the attacker's or the
+     * target's; a Wolf in its pack.
+     */
+    public static Terms rolled(Rules k, Unit att, Unit tgt, Skill s, boolean guarding) {
+        Reach r = reach(k, att, s);
+        boolean spell = r == Reach.SPELL;
+        int number = spell ? tgt.ward : tgt.armour;
+        if (r == Reach.ARROW && tgt.rank == UnitDef.Rank.BACK && frontStands(tgt.team)) number += k.COVER;
+        int mode = 0, off = 0;
+        if (guarding || tgt.guard) mode--;
+        if (r != Reach.MELEE && inFront(att)) mode--;
+        if (att.stag) {
+            mode--;
+            off = k.STAGGER_OFF;
+        }
+        if (att.wild) mode++;
+        if (tgt.wild) mode++;
+        if (att.pack && mates(att)) mode++;
+        if (stepsIn(k, att, tgt)) mode--;
+        int small = tgt.buffet > 0 ? (att.chill > 0 ? 2 : 1) : (att.chill > 0 ? -1 : 0);
+        boolean rider = s.kw != null || (att.numbs && s.rend);
+        int rneed = spell || !rider ? NO_RIDER : tgt.ward + k.RIDER - k.BONUS;
+        return new Terms(spell, number - k.BONUS, rneed, Math.max(-1, Math.min(1, mode)), small, off);
+    }
+
+    private static final int[] D4_NONE = {0}, D4_ON = {1, 2, 3, 4}, D4_OFF = {-1, -2, -3, -4}, D4_BOTH = new int[16];
+
+    static {
+        int i = 0;
+        for (int a = 1; a <= 4; a++) for (int b = 1; b <= 4; b++) D4_BOTH[i++] = a - b;
+    }
+
+    /**
+     * The odds of one roll, counted face by face: a crit, a hit, a graze, a miss, that a blade's rider lands, and a hit
+     * and a graze whose die as it lies shows Rules.STAND or more (what puts a Zombie down for good). Do not change the
+     * array: it is kept.
+     */
+    public static double[] chances(Rules k, int need, int rneed, int mode, int small, boolean spell) {
+        long key = ((long) (need + 512) << 24) | ((long) (rneed == NO_RIDER ? 0 : rneed + 512) << 8) | ((mode + 1) << 5) | ((small + 1) << 1) | (spell ? 1 : 0);
+        double[] got = k.odds.get(key);
+        if (got != null) return got;
+        int[] d4 = small == 0 ? D4_NONE : small == 1 ? D4_ON : small == -1 ? D4_OFF : D4_BOTH;
+        int[] n = new int[4];
+        int rider = 0, highHit = 0, highGraze = 0, kept = 0;
+        for (int a = 1; a <= 20; a++) {
+            for (int b = 1; b <= (mode == 0 ? 1 : 20); b++) {
+                int die = mode == 0 ? a : mode > 0 ? Math.max(a, b) : Math.min(a, b);
+                kept++;
+                for (int s : d4) {
+                    int deg = degree(k, die, die + s, need, spell);
+                    n[deg]++;
+                    if (deg >= HIT && rneed != NO_RIDER && (deg == CRIT || die + s >= rneed)) rider++;
+                    if (die >= k.STAND) {
+                        if (deg == HIT) highHit++;
+                        if (deg == GRAZE) highGraze++;
+                    }
+                }
+            }
+        }
+        double tot = (double) (kept * d4.length);
+        got = new double[]{n[CRIT] / tot, n[HIT] / tot, n[GRAZE] / tot, n[MISS] / tot, rider / tot, highHit / tot, highGraze / tot};
+        k.odds.put(key, got);
+        return got;
+    }
+
+    /** The odds of att's move on tgt as it would be rolled now ({@link #chances}); a Stagger's 5 off is 5 more to meet. */
+    public static double[] odds(Rules k, Unit att, Unit tgt, Skill s, boolean guarding) {
+        Terms t = rolled(k, att, tgt, s, guarding);
+        return chances(k, t.need + t.off, t.rneed == NO_RIDER ? NO_RIDER : t.rneed + t.off, t.mode, t.small, t.spell);
+    }
+
+    /** What a full hit does: Power or Magic times the move. Nothing is taken off for Armour or Ward. */
+    public static double damage(Rules k, Unit att, Unit tgt, Skill s) {
+        double stat = s.magic ? att.magic : att.power;
+        if (s.strike && k.STRIKE_MAGIC * att.magic > att.power) stat = k.STRIKE_MAGIC * att.magic;
+        double raw = stat * s.mult;
+        if (att.rally > 0) raw *= k.RALLY;
+        if (s.payoff != null && tgt.has(s.payoff)) raw *= k.PAYOFF;
+        raw *= att.out * tgt.inn;
+        if (tgt.coverT > 0) raw *= 1.0 - tgt.cover;
+        if (tgt.guard) raw *= k.GUARD_CUT;
+        if (tgt.brittle && s.blunt) raw *= k.BLUNT;
+        return raw;
+    }
+
+    /**
+     * Does the target sidestep a blow of this damage? One that would take Rules.SIDE_AT of its health or more, past any
+     * shield, while it has a sidestep left.
+     */
+    public static boolean sidesteps(Rules k, Unit tgt, double dmg) {
+        return tgt.sides > 0 && dmg - tgt.shield >= k.SIDE_AT * tgt.maxHp;
+    }
+
+    /** What the move does to the target on average, as it would be rolled now; with guarding, if the target Guarded first. */
+    public static double expect(Rules k, Unit att, Unit tgt, Skill s, boolean guarding) {
+        double[] c = odds(k, att, tgt, s, guarding);
+        double cut = guarding && !tgt.guard ? k.GUARD_CUT : 1.0;
+        if (tgt.sides <= 0) return damage(k, att, tgt, s) * cut * (c[0] * att.critPow + c[1] + c[2] * k.GRAZE_DMG);
+        double full = damage(k, att, tgt, s) * cut, g = k.GRAZE_DMG;        // a blow big enough is sidestepped: it grazes
+        return full * (c[0] * (sidesteps(k, tgt, full * att.critPow) ? g : att.critPow) + c[1] * (sidesteps(k, tgt, full) ? g : 1.0) + c[2] * g);
+    }
+
+    /** A Zombie brought to 0 stands at 1, unless the blow was fire, light, a crit, or its die showed Rules.STAND or more. */
+    public static boolean staysDown(Rules k, Unit tgt, Skill s, int deg, int kept) {
+        return !tgt.stands || deg == CRIT || kept >= k.STAND || s.element != null;
+    }
+
+    /** Does the move's keyword land with this roll? A sure one lands with any blow that lands. */
+    public static boolean kwLands(Skill s, boolean spell, int deg, int face, int rneed) {
+        if (s.chance >= 1.0) return deg > MISS;
+        if (deg < HIT) return false;
+        return spell || deg == CRIT || face >= rneed;
+    }
+}

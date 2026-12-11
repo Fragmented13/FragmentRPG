@@ -2303,3 +2303,67 @@ work, and one open question (taking the rules). Main tab rev 352 to 354. Copies 
 **Open**: whether he takes these rules as the game's, so that step 3 (the Java rules and fixtures) can start.
 Mine to do when bosses get their pass: the Chieftain wild only while enraged, a trick for the mini-boss, a boss
 that is the act's hardest fight for four heroes too.
+
+## 2026-12-11, 10:37 to 11:40 Central: Angel takes the d20 rules, and they are in Java, equal to the model
+
+**His word** (11:37 his time), to "Do you take these rules as the game's rules, so I can start porting them to
+Java and get the die into the fight?": "Go ahead". So what `rules/rules_d20.py` plays is the game's rules: the
+die, ranks, the rolled order, rests and doors, class powers, creature tricks, sidesteps and reactions. The rest
+of the draft (styles, trophies, dice as gear, weapon properties, rank passives, camp actions, events as checks,
+the nemesis) stays proposed.
+
+**The design doc**: the draft tab rev 408 to 413 (its lead, a row in the calls table with his words, the open
+question ticked with his word under it, the order of work, Agility's row); the main tab rev 354 to 358 (Core
+rules is Decided for what the model plays; thirty calls, five proposals).
+
+**Step 3 of the draft's order, done: the Java rules** (`src/main/java/dev/fragment/rpg/d20`, 19 classes, no
+Hytale, no other package of the plugin). Written as a package of its own beside `dev.fragment.rpg.rules`, which
+the stage and the world still play, so `main` still builds the game as installed (0.1.30) and the old tests still
+hold v0.3. The old package goes, and this one takes its name, when the fight in the game has moved (step 4;
+`docs/prompts.md` has the plan).
+- A fight in steps that asks three things: an order (with one quick action before it: a potion, Grit, Draw
+  Deep), a flip (a hero with a flip left has rolled; also in an enemy's turn, for a Payback's Strike), and
+  "again" (the Warrior's Onrush). Everything else fires by itself and is told to the log.
+- A run: two doors before a normal stage, the encounter, an elite's affix, a trap's check, a shrine, the
+  Dungeon's dice (an ambush or an affix), what a room leaves, camp / breather / on, the feast after an act's
+  boss, the checkpoint.
+- The data: `rules/tools/export_d20.py` writes `src/main/resources/rpg/d20/{rules,skills,classes,creatures}.json`
+  from the model (129 numbers; a skill's reach, element, blunt, area, leap; a unit's armour, ward, rank, speed,
+  power, reaction, trick, undead). It fails if a switch the Java has no twin for changes its value in the model.
+- The simulated player and the simulator's commands are test code (`src/test/.../d20/sim`).
+
+**Held to the model** (all equal on the first run; nothing had to be mended in the rules):
+- 50 fight logs line for line (`rules/traces/d20/trace_NNN.txt`, new).
+- The six saved tables character for character (`rules/results/d20`: runs, runs without a healer, fights as
+  met, fights from full health, tiers for both parties): 1,000 runs of four parties with three fail limits,
+  2,000 more for `met`, 15,000 for the tiers.
+- 1,200 runs one by one: stages cleared, where each lost, potions bought, minutes to the last digit
+  (`rules/traces/d20/run_lines.txt`, `rules/tools/run_lines_d20.py`, new).
+- One whole run of each party fight by fight, 5,914 lines (`run_log.txt`, `rules/tools/run_log_d20.py`, new).
+  Once, beyond the fixture: 25 runs of each party, 126,696 lines, every affix and move among them.
+- By hand, on loaded dice: 24 rule tests and 9 run tests (the four degrees, the odds of the d20 tab, ranks and
+  reach, what makes two dice, Guard, the Stagger, the rider, the order and an ambush, each class power, each
+  trick, the sidestep, each reaction, the five affixes, doors, food, the three rests, the feast, the
+  checkpoint).
+- `mvn test`: 281 tests (184 before), about 60 s. `python3 rules/tools/check_d20.py`: 3,642 pass (the model's
+  code is unchanged; its description says it is the reference now).
+- Speed: the six tables take the Java simulator 37 s; the model needs about 14 minutes.
+
+**The simulator's entry point** (`pom.xml`): `mvn -q test-compile exec:java -Dexec.args="runs 1000"` plays the d20
+rules now. `v03` before a command plays rules v0.3's simulator, and `cues` and `pace` go to it by themselves
+while the stage plays v0.3.
+
+**Not in Java**: the model's switches for drafts that were measured and left out (the hard Stagger, a Speed from
+Agility, a roll a target, the Chieftain's wild swings, the witch's chant, the Healer's raise, a level-up at a
+camp). A rule behind one is ported when it is taken.
+
+**Three test mistakes of mine on the way** (the rules were right): hand-worked damage left a hero's traits out
+(a level-5 Warrior deals 12% more), so the tests now ask `Dice.damage`; a test that set every enemy's health
+to 0 to win a stage lost it when the Dungeon had made one of them a splitting elite, which left two standing;
+and the check that the package imports nothing of the game read comments too, and tripped on the package's own
+description naming `com.hypixel`: it reads code only now.
+
+**Open**: step 4, the die and two ranks in the fight in the game, which is a design step with a board for Angel
+first (`docs/prompts.md`, "The d20 rules in the game"). Mine when bosses get their pass, in the model: the
+Chieftain wild only while enraged, a trick for the mini-boss, a boss that is the act's hardest fight for four
+heroes too. P3's open items wait as before.

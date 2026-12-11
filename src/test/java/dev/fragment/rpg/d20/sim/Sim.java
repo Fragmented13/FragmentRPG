@@ -1,0 +1,458 @@
+package dev.fragment.rpg.d20.sim;
+
+import dev.fragment.rpg.d20.Dice;
+import dev.fragment.rpg.d20.Fight;
+import dev.fragment.rpg.d20.Rng;
+import dev.fragment.rpg.d20.Rules;
+import dev.fragment.rpg.d20.RulesData;
+import dev.fragment.rpg.d20.Run;
+import dev.fragment.rpg.d20.Stage;
+import dev.fragment.rpg.d20.Stats;
+import dev.fragment.rpg.d20.Supplies;
+import dev.fragment.rpg.d20.TextLog;
+import dev.fragment.rpg.d20.Unit;
+import dev.fragment.rpg.d20.UnitDef;
+import dev.fragment.rpg.sim.Fmt;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+
+/**
+ * The d20 rules' simulator, with the model's own commands (rules/rules_d20.py) and the model's own output, character
+ * for character:
+ *
+ * <pre>
+ *   fights [n=1000]     each kind of stage from full health: win rate, rounds, minutes
+ *   runs [n=1000]       whole runs with one, two and three fails allowed
+ *   met [n=1000]        the fights of those runs as the party meets them, the dice, the rests
+ *   tiers [n=500]       runs cleared at each difficulty tier, by how often the player slips
+ *   tune [n=200]        whole runs with two fails allowed, for trying a number
+ *   trace [seed=1]      the first boss fight for four heroes, every roll printed
+ *   lines [n=300]       one line a run for each party: stages cleared, where it lost, potions bought, minutes
+ *   runlog [n=1]        whole runs fight by fight, every roll printed (rules/tools/run_log_d20.py is its twin)
+ * </pre>
+ *
+ * Party names choose the parties (coop solo coop-nh solo-nh). A trailing KEY=value, or KIND.key=value as in BOSS.dmg=1.9,
+ * changes one rule for that call. From the repository's root: {@code mvn -q test-compile exec:java -Dexec.args="runs 1000"}.
+ * While the stage still plays rules v0.3, "v03" before a command plays that simulator instead
+ * ({@link dev.fragment.rpg.sim.RulesSim}), and its "cues" and "pace" go to it by themselves.
+ */
+public final class Sim {
+    private Sim() { }
+
+    public static void main(String[] argv) {
+        // rules v0.3's simulator, for as long as the stage plays v0.3: "v03 <its command>", and its own "cues" and "pace"
+        if (argv.length > 0 && (argv[0].equals("v03") || argv[0].equals("cues") || argv[0].equals("pace"))) {
+            dev.fragment.rpg.sim.RulesSim.main(argv[0].equals("v03") ? java.util.Arrays.copyOfRange(argv, 1, argv.length) : argv);
+            return;
+        }
+        Rules k = Rules.defaults();
+        RulesData data = RulesData.defaults();
+        List<String> args = new ArrayList<>(), kinds = new ArrayList<>();
+        for (String a : argv) {
+            int eq = a.indexOf('=');
+            if (eq > 0) k.set(a.substring(0, eq), Double.parseDouble(a.substring(eq + 1)));
+            else if (Parties.has(a)) kinds.add(a);
+            else args.add(a);
+        }
+        String cmd = args.isEmpty() ? "fights" : args.get(0);
+        int arg = args.size() > 1 ? Integer.parseInt(args.get(1)) : 0;
+        StringBuilder buf = new StringBuilder();
+        Consumer<String> out = line -> {
+            buf.append(line).append('\n');
+            if (buf.length() > 1 << 16) {
+                System.out.print(buf);
+                buf.setLength(0);
+            }
+        };
+        List<String> two = kinds.isEmpty() ? List.of("coop", "solo") : kinds;
+        switch (cmd) {
+            case "tune" -> runs(k, data, arg > 0 ? arg : 200, new int[]{2}, two, out);
+            case "fights" -> fights(k, data, arg > 0 ? arg : 1000, two, out);
+            case "runs" -> runs(k, data, arg > 0 ? arg : 1000, new int[]{1, 2, 3}, two, out);
+            case "met" -> met(k, data, arg > 0 ? arg : 1000, two, out);
+            case "tiers" -> tiers(k, data, arg > 0 ? arg : 500, kinds.isEmpty() ? List.of("coop", "coop-nh") : kinds, out);
+            case "lines" -> lines(k, data, arg > 0 ? arg : 300, kinds.isEmpty() ? Parties.names() : kinds, out);
+            case "runlog" -> runlog(k, data, arg > 0 ? arg : 1, kinds.isEmpty() ? Parties.names() : kinds, out);
+            default -> trace(k, data, arg > 0 ? arg : 1, out);
+        }
+        System.out.print(buf);
+        System.out.flush();
+    }
+
+    public static void fights(Rules k, RulesData data, int n, List<String> kinds, Consumer<String> out) {
+        List<Stage> stages = Run.plan(k);
+        int[] picks = {1, 4, 5, 9, 13, 14, 18, 22, 23, 27};
+        SimPlayer player = new SimPlayer(k, data);
+        out.accept(Fmt.pad("party", -8) + " " + Fmt.pad("stage", -22) + " " + Fmt.pad("win%", 5) + " " + Fmt.pad("rounds", 6) + " "
+                + Fmt.pad("min", 6) + " " + Fmt.pad("hp left", 7) + " " + Fmt.pad("downs", 6));
+        for (String kind : kinds) {
+            List<UnitDef> heroes = Parties.heroes(data, kind), allies = Parties.allies(data, kind);
+            for (int s : picks) {
+                if (s > stages.size()) continue;
+                Stage st = stages.get(s - 1);
+                Rng rng = new Rng(1000 + s);
+                int w = 0, rounds = 0, downs = 0;
+                double mins = 0.0, left = 0.0;
+                for (int i = 0; i < n; i++) {
+                    List<Unit> party = Run.party(k, heroes, allies, st.level);
+                    for (Unit p : party) p.sigc = st.kind == Stage.Kind.BOSS ? 50 : 0;
+                    int pots = st.kind == Stage.Kind.NORMAL ? 3 : st.kind == Stage.Kind.MINI ? 4 : 5;
+                    List<Unit> foes = Run.encounter(k, data, st, rng, heroes.size());
+                    Fight f = new Fight(k, data, party, foes, rng, new Supplies(pots), null);
+                    Fight.Result res = f.play(player);
+                    if (res.win) w++;
+                    rounds += res.rounds;
+                    mins += res.minutes(k);
+                    downs += res.downs;
+                    if (res.win) left += Run.share(party);
+                }
+                String label = "act " + st.act + " " + st.kind.word + ", level " + st.level;
+                out.accept(Fmt.pad(kind, -8) + " " + Fmt.pad(label, -22) + " " + Fmt.f(100.0 * w / n, 5, 1) + " " + Fmt.f((double) rounds / n, 6, 1)
+                        + " " + Fmt.f(mins / n, 6, 1) + " " + Fmt.f(100.0 * left / Math.max(1, w), 6, 0) + "% " + Fmt.f((double) downs / n, 6, 2));
+            }
+        }
+    }
+
+    public static void runs(Rules k, RulesData data, int n, int[] allowedList, List<String> kinds, Consumer<String> out) {
+        List<Stage> stages = Run.plan(k);
+        SimPlayer player = new SimPlayer(k, data);
+        int total = stages.size();
+        for (String kind : kinds) {
+            List<UnitDef> heroes = Parties.heroes(data, kind), allies = Parties.allies(data, kind);
+            for (int allowed : allowedList) {
+                Rng rng = new Rng(77);
+                int[] acts = new int[3];
+                double minsFull = 0.0, minsAll = 0.0;
+                int[] lost = new int[3];
+                for (int i = 0; i < n; i++) {
+                    Run run = new Run(k, data, heroes, allies, rng, allowed);
+                    run.play(player);
+                    for (int a = 0; a < 3; a++) if (run.cleared() >= k.ACT_STAGES * (a + 1)) acts[a]++;
+                    minsAll += run.minutes();
+                    if (run.cleared() == total) minsFull += run.minutes();
+                    for (int s : run.lostAt()) lost[stages.get(s - 1).kind.ordinal()]++;
+                }
+                int tot = Math.max(1, lost[0] + lost[1] + lost[2]);
+                out.accept(Fmt.pad(kind, -7) + " fails allowed " + allowed + ": act 1 " + Fmt.f(100.0 * acts[0] / n, 5, 1) + "%  act 2 "
+                        + Fmt.f(100.0 * acts[1] / n, 5, 1) + "%  full run " + Fmt.f(100.0 * acts[2] / n, 5, 1) + "%   a full run takes "
+                        + Fmt.f(minsFull / Math.max(1, acts[2]), 5, 1) + " min, any run " + Fmt.f(minsAll / n, 5, 1) + "   losses: normal "
+                        + Fmt.f(100.0 * lost[0] / tot, 2, 0) + "% mini " + Fmt.f(100.0 * lost[1] / tot, 2, 0) + "% boss "
+                        + Fmt.f(100.0 * lost[2] / tot, 2, 0) + "%");
+            }
+        }
+    }
+
+    /** One fight as a run met it. */
+    private record Met(Stage st, double healthIn, int potionsIn, Fight.Result res, double minutes, double healthLeft, int drunk, int dice) { }
+
+    private static String f1(double x) {
+        return Fmt.f(x, 0, 1);
+    }
+
+    private static String f2(double x) {
+        return Fmt.f(x, 0, 2);
+    }
+
+    /** Fights as a run meets them; then the dice, the ranks, the rests and the doors of those runs. */
+    public static void met(Rules k, RulesData data, int n, List<String> kinds, Consumer<String> out) {
+        SimPlayer player = new SimPlayer(k, data);
+        int total = Run.plan(k).size();
+        UnitDef.Power[] powers = UnitDef.Power.values();
+        for (String kind : kinds) {
+            List<UnitDef> heroes = Parties.heroes(data, kind), allies = Parties.allies(data, kind);
+            Rng rng = new Rng(77);
+            List<Met> seen = new ArrayList<>();
+            List<Run> full = new ArrayList<>();
+            for (int i = 0; i < n; i++) {
+                Run run = new Run(k, data, heroes, allies, rng, 2);
+                while (!run.over()) {
+                    Stage st = run.stage();
+                    Run.Door[] doors = run.doors();
+                    Fight f = run.enter(doors == null ? Run.Door.PLAIN : player.door(run, doors[0], doors[1]), null);
+                    double in = Run.share(run.party);
+                    int pots = run.supplies.potions;
+                    Fight.Result res = f.play(player);
+                    seen.add(new Met(st, in, pots, res, res.minutes(k), Run.share(run.party), pots - run.supplies.potions, run.spent()));
+                    run.done(f);
+                    if (run.resting()) {
+                        run.rest(run.feast() ? Run.Rest.CAMP : player.rest(run));
+                        player.drinks(run);
+                        run.walk();
+                    }
+                }
+                if (run.cleared() == total) full.add(run);
+            }
+            long rep = 0, pa = 0;
+            for (Met m : seen) {
+                rep += m.res.repeats;
+                pa += m.res.partyActions;
+            }
+            out.accept(kind + ": " + n + " runs with two fails allowed, " + f1(100.0 * full.size() / n) + "% cleared, " + f1(100.0 * rep / pa)
+                    + "% of party actions repeat the last order");
+            out.accept("  stage   act  fights  won%  rounds   min  health in  health left  potions in  drunk  downs");
+            for (int act = 1; act <= 3; act++) {
+                for (Stage.Kind sk : Stage.Kind.values()) {
+                    List<Met> fs = new ArrayList<>(), won = new ArrayList<>();
+                    for (Met m : seen) {
+                        if (m.st.act != act || m.st.kind != sk) continue;
+                        fs.add(m);
+                        if (m.res.win) won.add(m);
+                    }
+                    int m = fs.size();
+                    if (m == 0) continue;
+                    long rounds = 0, potsIn = 0, drunk = 0, downs = 0;
+                    double[] mins = new double[m], in = new double[m], left = new double[won.size()];
+                    for (int i = 0; i < m; i++) {
+                        Met x = fs.get(i);
+                        rounds += x.res.rounds;
+                        potsIn += x.potionsIn;
+                        drunk += x.drunk;
+                        downs += x.res.downs;
+                        mins[i] = x.minutes;
+                        in[i] = x.healthIn;
+                    }
+                    for (int i = 0; i < left.length; i++) left[i] = won.get(i).healthLeft;
+                    out.accept("  " + Fmt.pad(sk.word, -6) + " " + Fmt.d(act, 4) + "  " + Fmt.d(m, 6) + "  " + Fmt.f(100.0 * won.size() / m, 4, 1) + "  "
+                            + Fmt.f((double) rounds / m, 6, 1) + "  " + Fmt.f(Stats.sum(mins, m) / m, 4, 1) + "  " + Fmt.f(100.0 * Stats.sum(in, m) / m, 8, 0)
+                            + "%  " + Fmt.f(100.0 * Stats.sum(left, left.length) / Math.max(1, won.size()), 10, 0) + "%  " + Fmt.f((double) potsIn / m, 10, 1)
+                            + "  " + Fmt.f((double) drunk / m, 5, 1) + "  " + Fmt.f((double) downs / m, 5, 2));
+                }
+            }
+            int fights = seen.size();
+            String[] who = {"the party's", "the enemies'"};
+            for (int side = 0; side < 2; side++) {
+                long[] d = new long[4];
+                for (Met m : seen) for (int i = 0; i < 4; i++) d[i] += m.res.degrees[side][i];
+                double t = Math.max(1, d[0] + d[1] + d[2] + d[3]);
+                out.accept("  " + who[side] + " rolls: crit " + f1(100 * d[Dice.CRIT] / t) + "%, hit " + f1(100 * d[Dice.HIT] / t) + "%, graze "
+                        + f1(100 * d[Dice.GRAZE] / t) + "%, miss " + f1(100 * d[Dice.MISS] / t) + "%  (" + f1(t / fights) + " a fight)");
+            }
+            long[] at = new long[2], fell = new long[2], lost = new long[2];
+            double[][] hurt = new double[2][fights];
+            long flips = 0, diced = 0, ea = 0, strikes = 0, skills = 0, guards = 0, sigs = 0, powerActs = 0;
+            long cowed = 0, cowering = 0, stood = 0, numbed = 0, sides = 0, steps = 0, paybacks = 0, glows = 0, vigils = 0;
+            long[] pw = new long[powers.length];
+            for (int i = 0; i < fights; i++) {
+                Fight.Result r = seen.get(i).res;
+                for (int j = 0; j < 2; j++) {
+                    at[j] += r.aimed[j];
+                    hurt[j][i] = r.hurt[j];
+                    fell[j] += r.fell[j];
+                    lost[j] += r.staggered[j];
+                }
+                flips += r.flips;
+                if (seen.get(i).dice > 0) diced++;
+                ea += r.enemyActions;
+                strikes += r.strikes;
+                skills += r.skills;
+                guards += r.guards;
+                sigs += r.signatures;
+                powerActs += r.powerActions;
+                for (int j = 0; j < pw.length; j++) pw[j] += r.powers[j];
+                cowed += r.cowed;
+                cowering += r.cowering;
+                stood += r.stoodBack;
+                numbed += r.numbed;
+                sides += r.sidesteps;
+                steps += r.stepIns;
+                paybacks += r.paybacks;
+                glows += r.afterglows;
+                vigils += r.vigils;
+            }
+            double[] hurtSum = {Stats.sum(hurt[0], fights), Stats.sum(hurt[1], fights)};
+            double hurtAll = Math.max(1.0, Stats.sum(hurtSum, 2));
+            long atAll = Math.max(1, at[0] + at[1]);
+            out.accept("  enemy attacks read against the front rank " + f1(100.0 * at[0] / atAll) + "%, the back rank " + f1(100.0 * at[1] / atAll)
+                    + "%; damage taken in front " + f1(100.0 * hurtSum[0] / hurtAll) + "%, behind " + f1(100.0 * hurtSum[1] / hurtAll) + "%");
+            out.accept("  flips used a fight " + f2(flips / (double) fights) + "; fights with an elite or an ambush from the Dungeon's dice "
+                    + f1(100.0 * diced / fights) + "%");
+            double did = strikes + skills + guards + sigs + powerActs;
+            out.accept("  party turns: a skill " + f1(100 * skills / did) + "%, a Strike " + f1(100 * strikes / did) + "%, Guard " + f1(100 * guards / did)
+                    + "%, the Signature " + f1(100 * sigs / did) + "%; rolls weakened by a Stagger: the enemies' " + f1(100.0 * lost[1] / Math.max(1, ea))
+                    + "% of their turns, the party's " + f1(100.0 * lost[0] / Math.max(1.0, did)) + "%; of those who fell, "
+                    + Fmt.f(100.0 * fell[0] / Math.max(1, fell[0] + fell[1]), 0, 0) + "% stood in front");
+            double nf = fights;
+            out.accept("  class powers used a fight: Grit " + f2(pw[0] / nf) + ", Onrush " + f2(pw[1] / nf) + ", Draw Deep " + f2(pw[2] / nf) + ", Daybreak "
+                    + f2(pw[3] / nf) + "; undead a Daybreak cowed " + f2(cowed / nf) + " a fight, enemy turns spent cowering "
+                    + f1(100.0 * cowering / Math.max(1, ea + cowering)) + "%");
+            out.accept("  tricks a fight: a Zombie stood back up " + f2(stood / nf) + " times, a Rend numbed " + f2(numbed / nf) + " times");
+            out.accept("  a fight: sidesteps " + f2(sides / nf) + ", Step In " + f2(steps / nf) + ", Payback " + f2(paybacks / nf) + ", Afterglow "
+                    + f2(glows / nf) + ", Vigil " + f2(vigils / nf));
+            if (!full.isEmpty()) {
+                double m = full.size();
+                long camps = 0, breathers = 0, on = 0, food = 0, bought = 0, gained = 0, spent = 0, ambushes = 0;
+                long[] doors = new long[Run.Door.values().length], runPw = new long[powers.length];
+                for (Run r : full) {
+                    camps += r.tally.camps;
+                    breathers += r.tally.breathers;
+                    on += r.tally.wentOn;
+                    food += r.tally.food;
+                    bought += r.supplies.bought;
+                    gained += r.tally.diceGained;
+                    spent += r.tally.diceSpent;
+                    ambushes += r.tally.ambushes;
+                    for (int j = 0; j < doors.length; j++) doors[j] += r.tally.doors[j];
+                    for (int j = 0; j < runPw.length; j++) runPw[j] += r.tally.powers[j];
+                }
+                out.accept("  a full run: camps " + f1(camps / m) + ", breathers " + f1(breathers / m) + ", went on " + f1(on / m) + "; food found "
+                        + f1(food / m) + "; potions bought " + f1(bought / m) + "; fights a level behind " + f1(0 / m) + "; the Dungeon's dice gained "
+                        + f1(gained / m) + ", spent " + f1(spent / m) + " (ambushes " + f1(ambushes / m) + ")");
+                StringBuilder b = new StringBuilder("  class powers used in a full run: ");
+                for (int j = 0; j < powers.length; j++) b.append(j == 0 ? "" : ", ").append(powers[j].label).append(' ').append(f1(runPw[j] / m));
+                out.accept(b.toString());
+                b = new StringBuilder("  doors taken in a full run: ");
+                for (int j = 0; j < doors.length; j++) b.append(j == 0 ? "" : ", ").append(Run.Door.values()[j].word).append(' ').append(f1(doors[j] / m));
+                out.accept(b.toString());
+            }
+        }
+    }
+
+    /** Full runs cleared with two fails allowed, at each tier, by a player who slips never, 1 turn in 10 and 1 in 5. */
+    public static void tiers(Rules base, RulesData data, int n, List<String> kinds, Consumer<String> out) {
+        StringBuilder head = new StringBuilder("tier  enemy damage   ");
+        for (int i = 0; i < kinds.size(); i++) head.append(i == 0 ? "" : "   ").append(Fmt.pad(kinds.get(i), -24));
+        out.accept(head + "   (never slips / 1 turn in 10 / 1 turn in 5)");
+        double[] slips = {0.0, 0.1, 0.2};
+        for (int tier = 0; tier <= 4; tier++) {
+            StringBuilder cells = new StringBuilder();
+            for (int c = 0; c < kinds.size(); c++) {
+                String kind = kinds.get(c);
+                if (c > 0) cells.append("   ");
+                for (int j = 0; j < slips.length; j++) {
+                    Rules k = base.copy();
+                    k.SLIP = slips[j];
+                    k.TIER = tier;
+                    SimPlayer player = new SimPlayer(k, data);
+                    Rng rng = new Rng(77);
+                    int full = 0, total = Run.plan(k).size();
+                    for (int i = 0; i < n; i++) {
+                        Run run = new Run(k, data, Parties.heroes(data, kind), Parties.allies(data, kind), rng, 2);
+                        run.play(player);
+                        if (run.cleared() == total) full++;
+                    }
+                    cells.append(j == 0 ? "" : " / ").append(Fmt.f(100.0 * full / n, 5, 1)).append('%');
+                }
+            }
+            out.accept(Fmt.d(tier, 4) + "  x " + Fmt.f(1.0 + base.TIER_STEP * tier, 0, 2) + "         " + cells);
+        }
+    }
+
+    /** One line a unit, as the model's "trace" heads a fight. */
+    public static String sheet(Unit u) {
+        String s = Fmt.pad(u.name, -18) + " L" + u.level + " " + Fmt.pad(u.rank.word, -5) + " hp " + Fmt.d(u.maxHp, 3) + " power " + Fmt.f(u.power, 4, 1)
+                + " magic " + Fmt.f(u.magic, 4, 1) + " speed " + Fmt.d(u.speed, 2) + " Armour " + Fmt.d(u.armour, 2) + " Ward " + Fmt.d(u.ward, 2)
+                + " mana " + Fmt.d((long) u.maxMana, 3) + " flow " + Fmt.f(u.flow, 4, 1) + " flips " + u.flips;
+        if (u.classPower != null) s += " " + u.classPower.label + " " + u.uses;
+        if (u.hero) s += (" sidesteps " + u.sides + " " + (u.reaction != null ? u.reaction.label : "")).stripTrailing();
+        return s;
+    }
+
+    /** The first boss fight for four heroes, roll by roll: the model's "trace". */
+    public static void trace(Rules k, RulesData data, long seed, Consumer<String> out) {
+        Stage st = Run.plan(k).get(8);
+        Rng rng = new Rng(seed);
+        List<UnitDef> heroes = Parties.heroes(data, "coop"), allies = Parties.allies(data, "coop");
+        List<Unit> party = Run.party(k, heroes, allies, st.level);
+        List<Unit> foes = Run.encounter(k, data, st, rng, heroes.size());
+        for (Unit u : party) out.accept(sheet(u));
+        for (Unit u : foes) out.accept(sheet(u));
+        Fight f = new Fight(k, data, party, foes, rng, new Supplies(1), new TextLog(out));
+        Fight.Result r = f.play(new SimPlayer(k, data));
+        out.accept("{'win': " + (r.win ? "True" : "False") + ", 'rounds': " + r.rounds + ", 'pa': " + r.partyActions + ", 'ea': " + r.enemyActions
+                + ", 'downs': " + r.downs + ", 'flips': " + r.flips + "}");
+    }
+
+    /** Python's repr of a float: the shortest digits that read back as the same number, which is Java's too. */
+    private static String repr(double x) {
+        return Double.toString(x);
+    }
+
+    /** One line for each of the first n runs of each party, from Rng(77) with two fails allowed. */
+    public static void lines(Rules k, RulesData data, int n, List<String> kinds, Consumer<String> out) {
+        SimPlayer player = new SimPlayer(k, data);
+        for (String kind : kinds) {
+            Rng rng = new Rng(77);
+            for (int i = 1; i <= n; i++) {
+                Run run = new Run(k, data, Parties.heroes(data, kind), Parties.allies(data, kind), rng, 2);
+                run.play(player);
+                out.accept(kind + " " + i + " " + run.cleared() + " " + lostAt(run) + " " + run.supplies.bought + " " + repr(run.minutes()));
+            }
+        }
+    }
+
+    private static String lostAt(Run run) {
+        StringBuilder lost = new StringBuilder();
+        for (int s : run.lostAt()) lost.append(lost.length() == 0 ? "" : ",").append(s);
+        return lost.length() == 0 ? "-" : lost.toString();
+    }
+
+    /**
+     * The first n runs of each party, fight by fight: a line for who goes in and what they carry, the fight's own log,
+     * a line for how it ended; then the run's line. For finding where a port and the model part ways.
+     */
+    public static void runlog(Rules k, RulesData data, int n, List<String> kinds, Consumer<String> out) {
+        SimPlayer player = new SimPlayer(k, data);
+        TextLog log = new TextLog(out);
+        for (String kind : kinds) {
+            Rng rng = new Rng(77);
+            for (int i = 1; i <= n; i++) {
+                Run run = new Run(k, data, Parties.heroes(data, kind), Parties.allies(data, kind), rng, 2);
+                while (!run.over()) {
+                    Run.Door[] doors = run.doors();
+                    Run.Door door = doors == null ? Run.Door.PLAIN : player.door(run, doors[0], doors[1]);
+                    Stage st = run.stage();
+                    // the fight is made inside enter(), and its first line (the order) comes with it: head it first
+                    List<String> held = new ArrayList<>();
+                    Fight f = run.enter(door, new TextLog(held::add));
+                    StringBuilder b = new StringBuilder("stage " + st.stage + ":");
+                    for (Unit p : f.party) b.append(' ').append(p.name).append(' ').append(p.hp).append('/').append(p.maxHp);
+                    b.append(" |");
+                    for (int j = 0; j < f.foes.size(); j++) {
+                        Unit e = f.foes.get(j);
+                        b.append(j == 0 ? " " : ", ").append(e.name).append(e.affix != null ? " (" + e.affix.word + ")" : "").append(' ').append(e.maxHp);
+                    }
+                    b.append(" | potions ").append(run.supplies.potions).append(" food ").append(run.supplies.food).append(" dice ").append(run.dice())
+                            .append(f.ambush ? " ambush" : "");
+                    out.accept(b.toString());
+                    for (String line : held) out.accept(line);
+                    held.clear();
+                    Fight.Result res = playLogged(f, player, held, out);
+                    out.accept("-> " + (res.win ? "won" : "lost") + " in " + res.rounds + " rounds, flips " + res.flips + ", downs " + res.downs);
+                    run.done(f);
+                    if (run.resting()) {
+                        run.rest(run.feast() ? Run.Rest.CAMP : player.rest(run));
+                        player.drinks(run);
+                        run.walk();
+                    }
+                }
+                out.accept("run " + kind + " " + i + ": cleared " + run.cleared() + " lost " + lostAt(run) + " bought " + run.supplies.bought
+                        + " mins " + repr(run.minutes()));
+            }
+        }
+    }
+
+    /** Plays a fight whose log collects in held, passing each line on as it comes. */
+    private static Fight.Result playLogged(Fight f, SimPlayer player, List<String> held, Consumer<String> out) {
+        for (Unit u = f.advance(); ; u = f.advance()) {
+            for (String line : held) out.accept(line);
+            held.clear();
+            if (u == null) break;
+            switch (f.asks()) {
+                case ORDER -> {
+                    if (f.quickLeft()) {
+                        dev.fragment.rpg.d20.Player.Quick q = player.quick(f, u);
+                        if (q == dev.fragment.rpg.d20.Player.Quick.POTION) f.sip();
+                        else if (q == dev.fragment.rpg.d20.Player.Quick.POWER) f.power();
+                    }
+                    f.act(player.order(f, u));
+                }
+                case FLIP -> f.flip(player.flip(f, f.roll()));
+                case AGAIN -> f.again(player.again(f, u));
+                default -> throw new IllegalStateException();
+            }
+        }
+        return f.result;
+    }
+}

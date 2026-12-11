@@ -1,0 +1,105 @@
+package dev.fragment.rpg.d20;
+
+import java.util.List;
+
+/**
+ * What happens in a fight, in the order it happens. The rules decide everything first and say it here; the world
+ * classes only play it out. A call comes at the moment of the event, so a listener that plays things later copies what
+ * it needs (a unit's health, its shown move) during the call. Every method does nothing unless a listener overrides it.
+ */
+public interface FightLog {
+    /** A listener that ignores everything. */
+    FightLog NONE = new FightLog() { };
+
+    /** The order is rolled: those who stand, first to last. In an ambush the enemies all act first in round 1. */
+    default void begins(List<Unit> order, boolean ambush) { }
+
+    default void round(int number) { }
+
+    /** An enemy shows a move: a new one, or one a Taunt has turned onto the taunter. */
+    default void shows(Unit enemy, Intent intent) { }
+
+    /** A unit's turn begins, before its upkeep. Not first: a boss's second action of the round, which has no upkeep. */
+    default void turn(Unit unit, boolean first) { }
+
+    /** A regenerating elite that nothing hurt since its last turn; its health is already raised. */
+    default void regenerates(Unit unit) { }
+
+    /** Burn damage at the start of the unit's turn; its health is what is left. */
+    default void burn(Unit unit, int damage) { }
+
+    /** A creature a Daybreak holds spends this turn cowering. */
+    default void cowers(Unit unit) { }
+
+    /** A quick sip; the member's health is already raised. */
+    default void potion(Unit member) { }
+
+    /** A class power is spent: Grit and Draw Deep have already mended; an Onrush opens a second action; a Daybreak's roll follows. */
+    default void power(Unit member, UnitDef.Power power) { }
+
+    default void guard(Unit member) { }
+
+    /**
+     * A unit starts a skill or a move, before anything it does is told. The target is the one enemy or ally it is used
+     * on; null for a skill on several, on the unit's own side or on itself.
+     */
+    default void action(Unit actor, Skill skill, Unit target) { }
+
+    /** The dice of a move as they lie, after any flip, before what they do to each target is told. */
+    default void rolled(Roll roll) { }
+
+    default void miss(Roll roll, Roll.Reading reading) { }
+
+    /**
+     * A graze, a hit or a crit. The damage is already taken: the target's health and shield are what is left. Soaked is
+     * the part a shield took. Sidestepped: the reading was a hit or a crit, and the target stepped out of it into a graze.
+     */
+    default void hit(Roll roll, Roll.Reading reading, int damage, double soaked, boolean sidestepped) { }
+
+    /** A Daybreak's roll read against one undead: it cowers, or it stands. */
+    default void held(Roll roll, Roll.Reading reading, boolean cowers) { }
+
+    /** The keyword landed. Not applied: a Stagger on a target that is still steady. */
+    default void keyword(Unit target, Skill.Keyword keyword, boolean applied) { }
+
+    /** A Ghoul's Rend numbed the member: its next turn is a Strike or a Guard. */
+    default void numbed(Unit member) { }
+
+    /** A Zombie brought to 0 by a low die stands back up at 1. */
+    default void standsBack(Unit unit) { }
+
+    /** The Healer's Vigil mended a member a blow left low; its health is already raised. */
+    default void vigil(Unit healer, Unit member, int amount) { }
+
+    /** The Mage's Afterglow: her spell lands again on the target; its health is what is left. */
+    default void afterglow(Unit mage, Unit target, int damage) { }
+
+    /** The Warrior answers a clumsy attack: his Strike at the attacker follows. */
+    default void payback(Unit warrior, Unit attacker) { }
+
+    /** A unit is down for good in this fight: a party member, or an enemy whose dying is played now. */
+    default void fell(Unit unit) { }
+
+    /** A vengeful elite, dying, hit whoever killed it; that member's health is what is left. */
+    default void vengeance(Unit dying, Unit killer, int damage) { }
+
+    /** A splitting elite left two smaller ones, already in the fight. */
+    default void split(Unit dying, List<Unit> left) { }
+
+    /** The Revival put a fallen member back on its feet, before its heal. */
+    default void stoodUp(Unit member) { }
+
+    /** A heal by a party member: one ally or all of them, each by this amount at most. */
+    default void heal(Unit member, Skill skill, int amount) { }
+
+    default void shield(Unit member, Skill skill, Unit target) { }
+
+    /** A skill with no number of its own took effect: a Bulwark, a cover, a Rally, a Taunt, the Bastion; an enemy's Rally. */
+    default void used(Unit unit, Skill skill) { }
+
+    /** An enemy heals the weakest of its side; the target's health is already raised. */
+    default void enemyHeal(Unit enemy, Skill skill, Unit target) { }
+
+    /** The fight is over: one side has nobody standing, or the rounds ran out (a loss). */
+    default void ended(boolean win) { }
+}

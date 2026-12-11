@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Turn-based RPG mod, the d20 draft: a rules model beside v0.3, and its simulator.
+"""Turn-based RPG mod, the d20 rules: the reference model and its simulator.
 
 The design doc's tab "The d20 draft" (2026-12-10): its core (step 2 of its order of work), Angel's three calls on
 what the simulator found (a soft Stagger with 5 off the roll, Guard that also halves, a Speed no level changes),
 the first slice after the core (a class power for each hero, a trick for each creature) and the second (Dec 11:
-the sidestep that Agility gives, and a first reaction for each class). It is a proposal under
-test: rules_v0.py (rules v0.3) stays the game's rules until the draft is taken. This file takes from that one
-whatever the draft leaves alone: the kits, the creatures, attribute points and the stats they give, mana, the
-Signature, the potion, the 27 stages, the simulated player's slips.
+the sidestep that Agility gives, and a first reaction for each class). Angel took what this file plays as the
+game's rules on 2026-12-11, so it is the reference for the Java rules (dev.fragment.rpg.d20, which plays its fights
+and runs draw for draw; tools/export_d20.py writes their data from here, and results/d20/README.md lists the saved
+logs and tables they are held to). This file takes from rules_v0.py whatever the d20 rules leave alone: the kits,
+the creatures, attribute points and the stats they give, mana, the Signature, the potion, the 27 stages, the
+simulated player's slips. The switches for drafts that were measured and left out (the hard Stagger, a Speed from
+Agility, a roll a target, the Chieftain's wild swings, the witch's chant, a raise for the Healer, a level-up at a
+camp) work here only: the Java rules play the one path that was taken.
 
     python3 rules_d20.py fights [n=1000]    each kind of stage from full health: win rate, rounds, minutes
     python3 rules_d20.py runs [n=1000]      whole runs with one, two and three fails allowed

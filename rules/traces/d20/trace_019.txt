@@ -1,0 +1,115 @@
+Tank               L5 front hp 114 power 10.0 magic  6.0 speed  4 Armour 16 Ward 14 mana  48 flow  6.0 flips 1 Grit 2 sidesteps 0 Step In
+Warrior            L5 front hp  78 power 15.0 magic  5.0 speed  6 Armour 14 Ward 13 mana  24 flow  4.5 flips 2 Onrush 2 sidesteps 1 Payback
+Mage               L5 back  hp  60 power  5.0 magic 15.0 speed  5 Armour 11 Ward 16 mana  72 flow  7.5 flips 1 Draw Deep 2 sidesteps 1 Afterglow
+Healer             L5 back  hp  66 power  6.0 magic 13.0 speed  5 Armour 12 Ward 17 mana  88 flow  8.5 flips 0 Daybreak 2 sidesteps 1 Vigil
+Trork Chieftain    L5 front hp 408 power 51.7 magic 12.9 speed  5 Armour 15 Ward 15 mana   8 flow  3.5 flips 0
+Trork Warrior      L5 front hp  85 power 42.2 magic 11.3 speed  5 Armour 14 Ward 14 mana   8 flow  3.5 flips 0
+Zombie             L5 front hp  96 power 36.6 magic 11.3 speed  4 Armour  9 Ward 10 mana  24 flow  4.5 flips 0
+order: Healer 25, Mage 21, Trork Warrior 17, Trork Chieftain 15, Tank 12, Zombie 9, Warrior 8
+round 1
+  Healer Smite Trork Warrior: rolls 15/12, needs 9: hit for 19 (66 left)
+  Mage Explosion Trork Chieftain: rolls 9/12, needs 10: graze for 7 (401 left)
+  Mage Explosion Trork Warrior: rolls 9/12, needs 9: hit for 13 (53 left)
+    Trork Warrior: burn
+  Mage Explosion Zombie: rolls 9/12, needs 5: hit for 13 (83 left)
+    Zombie: burn
+  Trork Warrior burns (46 left)
+  Trork Warrior Heavy Swing Warrior: rolls 12, needs 9: hit, sidestepped: a graze for 31 (47 left)
+  Trork Chieftain Sweep Tank: rolls 1, needs 11: a miss
+  Trork Chieftain Sweep Warrior: rolls 1, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Trork Chieftain: rolls 12, needs 10: hit for 17 (384 left)
+  Tank Bulwark
+  Zombie burns (76 left)
+  Zombie Bite Warrior: rolls 9, needs 9: hit for 34 (13 left)
+    Healer: Vigil, Warrior mended (21)
+  Warrior drinks a potion (52)
+  Warrior Cleave Trork Chieftain: rolls 15/9, needs 10: hit for 15 (369 left)
+  Warrior Cleave Trork Warrior: rolls 15/9, needs 9: hit for 15 (31 left)
+  Warrior Cleave Zombie: rolls 15/9, needs 4: hit for 15 (61 left)
+round 2
+  Healer Smite Trork Warrior: rolls 4/8, needs 9: graze for 12 (19 left)
+  Mage: Draw Deep (35 mana)
+  Mage Frost Bolt Trork Warrior: rolls 14/10, needs 9: hit for 24 (0 left)
+  Trork Chieftain Sweep Tank: rolls 20/5, needs 11: crit for 75 (85 left)
+  Trork Chieftain Sweep Warrior: rolls 20/5, needs 9: graze for 21 (31 left)
+  Warrior: Payback
+  Warrior Strike Trork Chieftain: rolls 16, needs 10: hit for 17 (352 left)
+  Tank Bulwark
+  Zombie burns (54 left)
+  Zombie Bite Tank: rolls 8, needs 11: graze for 17 (85 left)
+  Warrior guards
+  Warrior: Onrush
+  Warrior Shatter Zombie: rolls 11, needs 4: hit for 22 (32 left)
+    Zombie: stagger
+round 3
+  Healer Mend (16 each)
+  Mage Explosion Trork Chieftain: rolls 20, flips a 1, needs 10: crit for 20 (332 left)
+    Trork Chieftain: burn
+  Mage Explosion Zombie: rolls 20, flips a 1, needs 5: crit for 20 (12 left)
+    Zombie: burn
+    Mage: Afterglow, 10 more on Trork Chieftain (322 left)
+    Mage: Afterglow, 10 more on Zombie (2 left)
+  Trork Chieftain burns (315 left)
+  Trork Chieftain Sweep Tank: rolls 3/4, needs 11: a miss
+  Trork Chieftain Sweep Warrior: rolls 3/4, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Trork Chieftain: rolls 11, needs 10: hit for 17 (298 left)
+  Tank Strike Zombie: rolls 19, flips a 2, needs 4: hit for 11 (0 left)
+  Warrior guards
+  Warrior: Onrush
+  Warrior Heavy Blow Trork Chieftain: rolls 18, needs 10: hit for 30 (268 left)
+round 4
+  Healer Smite Trork Chieftain: rolls 8, needs 10: graze for 12 (256 left)
+  Mage Frost Bolt Trork Chieftain: rolls 5, needs 10: graze for 12 (244 left)
+  Trork Chieftain burns (237 left)
+  Trork Chieftain Crush Warrior: rolls 15/7, needs 9: graze for 24 (23 left)
+    Healer: Vigil, Warrior mended (31)
+  Tank Bulwark
+  Warrior Execute Trork Chieftain: rolls 17, flips a 4, needs 10: hit for 54 (183 left)
+round 5
+  Healer Mend (16 each)
+  Mage: Draw Deep (35 mana)
+  Mage Frost Bolt Trork Chieftain: rolls 12, needs 10: hit for 24 (159 left)
+    Trork Chieftain: chill
+  Trork Chieftain Crush Tank: rolls 12 -1, needs 11: hit for 95 (36 left)
+    Healer: Vigil, Tank mended (44)
+  Tank: Grit (67)
+  Tank guards
+  Warrior Heavy Blow Trork Chieftain: rolls 16, needs 10: hit for 30 (129 left)
+  Trork Chieftain Crush Tank: rolls 2/8 -3, needs 11: a miss
+round 6
+  Healer Revival (21 each)
+  Mage Inferno Trork Chieftain: rolls 20, needs 10: crit for 41 (88 left)
+    Trork Chieftain: burn
+  Trork Chieftain burns (81 left)
+  Trork Chieftain Sweep Tank: rolls 10/6, needs 11: a miss
+  Trork Chieftain Sweep Warrior: rolls 10/6, needs 9: graze for 21 (47 left)
+  Tank Bastion
+  Warrior guards
+  Trork Chieftain Sweep Tank: rolls 20/3, needs 11: crit for 37 (51 left)
+  Trork Chieftain Sweep Warrior: rolls 20/3, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Trork Chieftain: rolls 4, needs 10: a miss
+round 7
+  Healer Strike Trork Chieftain: rolls 7, needs 10: graze for 4 (77 left)
+  Mage Frost Bolt Trork Chieftain: rolls 8, needs 10: graze for 12 (65 left)
+  Trork Chieftain burns (58 left)
+  Trork Chieftain Sweep Tank: rolls 17/6, needs 11: hit for 21 (30 left)
+    Healer: Vigil, Tank mended (38)
+  Trork Chieftain Sweep Warrior: rolls 17/6, needs 9: graze for 11 (36 left)
+  Tank: Grit (61)
+  Tank guards
+  Warrior Shatter Trork Chieftain: rolls 17, flips a 4, needs 10: hit for 22 (36 left)
+    Trork Chieftain: stagger
+  Trork Chieftain Sweep Tank: rolls 11/2 -5, needs 11: a miss
+  Trork Chieftain Sweep Warrior: rolls 11/2 -5, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Trork Chieftain: rolls 4, needs 10: a miss
+round 8
+  Healer Mend (16 each)
+  Mage Frost Bolt Trork Chieftain: rolls 8, needs 10: graze for 12 (24 left)
+  Trork Chieftain Crush Tank: rolls 4/12, needs 11: a miss
+  Tank Strike Trork Chieftain: rolls 1, needs 10: a miss
+  Warrior Heavy Blow Trork Chieftain: rolls 19, needs 10: hit for 30 (0 left)
+{'win': True, 'rounds': 8, 'pa': 34, 'ea': 14, 'downs': 0, 'flips': 4}

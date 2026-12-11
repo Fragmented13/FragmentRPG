@@ -518,3 +518,44 @@ actions.json; BarTest holds every cue list.
    potion, Inferno): each with a mock first, as the P3 tab's row has it. Check 13 before any move is built on a
    clip a creature does not show today.
 ```
+
+## The d20 rules in the game (the d20 tab's step 4; after the Java port of Dec 11)
+
+The rules are ported and held to the model (`dev.fragment.rpg.d20`; tech notes, "The d20 rules in Java"). The
+stage and the world still play v0.3 (`dev.fragment.rpg.rules`). This step moves the fight in the game over. It is
+a design step first (Fable), then a build, and it needs Angel's eyes: nothing of it is decided.
+
+```
+Before any code: a board for Angel (the mockup tools; look A's kit), then his word.
+1. The die on the screen. A roll has dice (one or two), small dice, a number to meet and one of four results. Show:
+   whose roll, the die as it lands, the need, the result as a word over the target (crit, hit, graze, miss; "graze"
+   and "miss" are words today's fight does not have). Two dice: which one is kept and why (Guard, the front rank,
+   a Stagger, wild swings, the pack, Step In). Keep a move inside its length in the Motion tab: the roll rides the
+   wind-up (his call of Dec 10: "quick roll is fine").
+2. The flip. A hero with a flip left may turn one of its dice over before the roll is carried out
+   (Fight.Ask.FLIP, Roll.alt, Roll.read show what each choice does). Propose how it is offered and how long it
+   waits, and what happens for a roll in an enemy's turn (the Warrior's Payback). An untried construct goes in
+   no .ui file before check 11.
+3. The turn's keys. The nine hotbar keys are the budget (the d20 tab): the skills, the Signature, the potion and
+   the quick class power (Grit, Draw Deep) as the turn's one quick action, Daybreak as an action, and Onrush as
+   "again" after the Warrior's action (Fight.Ask.AGAIN). What a plate shows of what a hero carries: flips,
+   sidesteps, power uses; numb; an enemy that cowers.
+4. Two ranks on the stage. Stage.java seats one echelon today; the P3 tab left "one echelon or two ranks under a
+   higher eye" open, and the rules now have a front and a back (UnitDef.rank). Propose the seats and the shot;
+   a splitting elite adds two units in the middle of a fight, which need seats too; an ambush has the enemies
+   act first. All of it in Stage, with StageTest's cases made again.
+5. What fires by itself, as words and effects: a sidestep, Step In, Payback, Afterglow's second landing, Vigil's
+   mend, a Zombie standing back up, a Ghoul's numbing, the elites (armoured, swift, regenerating, vengeful,
+   splitting). Each to the bar, a trial first where it needs a drawing.
+Then the build, in this order, each step with mvn test green:
+6. StagePlayer on d20's FightLog (its events are a first cut: change them where the stage needs more, and keep
+   TextLog printing the model's lines), Actions templates for Pounce, Volley, Daybreak and Payback's Strike,
+   BarTest and StagePlayerTest on d20 fights.
+7. Battle drives d20.Fight by what it asks (ORDER, FLIP, AGAIN); Deck and Input for the new keys; BattleHud.
+   /rpg fight keeps its fixed encounters (no doors, no dice) until the run exists in the game.
+8. Boots, a staged build under a new name, Angel's word, install, played by Claude, boards to him.
+9. Then: delete dev.fragment.rpg.rules, its tests, rules/traces/trace_*.txt, rules/traces/run_lines.txt and
+   v0.3's tables; rename dev.fragment.rpg.d20 to dev.fragment.rpg.rules (the test package and rpg/d20/*.json
+   with it); the pom's simulator loses its "v03". rules_v0.py stays: rules_d20.py is built on it.
+P3.4 (the party's moves) follows on the d20 rules, with the list of moves as it then stands.
+```

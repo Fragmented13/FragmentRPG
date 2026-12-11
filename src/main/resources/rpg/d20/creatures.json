@@ -1,0 +1,10 @@
+[
+ {"name": "Zombie", "w": [6, 0, 2, 8, 2, 2], "resolve": 3, "armour": 9, "ward": 10, "rank": "front", "speed": 4, "ai": [{"move": "Bite", "weight": 1}], "undead": true, "trick": "stands", "role": "normal"},
+ {"name": "Ghoul", "w": [6, 0, 7, 4, 1, 2], "resolve": 2, "armour": 14, "ward": 12, "rank": "front", "speed": 8, "ai": [{"move": "Bite", "weight": 2}, {"move": "Rend", "weight": 1}], "undead": true, "trick": "numbs", "role": "normal"},
+ {"name": "Wolf", "w": [7, 0, 7, 3, 1, 2], "resolve": 2, "armour": 13, "ward": 11, "rank": "front", "speed": 8, "ai": [{"move": "Bite", "weight": 3}, {"move": "Pounce", "weight": 1, "when": "pounce"}, {"move": "Howl", "weight": 1, "when": "once"}], "trick": "pack", "role": "normal"},
+ {"name": "Skeleton Archer", "w": [7, 0, 5, 4, 1, 3], "resolve": 2, "armour": 13, "ward": 13, "rank": "back", "speed": 6, "ai": [{"move": "Shot", "weight": 3}, {"move": "Volley", "weight": 1, "when": "late"}], "undead": true, "trick": "brittle", "role": "normal"},
+ {"name": "Trork Warrior", "w": [7, 0, 3, 7, 1, 2], "resolve": 4, "armour": 14, "ward": 14, "rank": "front", "speed": 5, "ai": [{"move": "Bite", "weight": 2}, {"move": "Heavy Swing", "weight": 1}], "trick": "wild", "role": "normal"},
+ {"name": "Trork Doctor Witch", "w": [0, 7, 3, 4, 5, 1], "resolve": 3, "heals": true, "armour": 11, "ward": 16, "rank": "back", "speed": 5, "ai": [{"move": "Hex", "weight": 2}, {"move": "Dark Mend", "weight": 3, "when": "hurt"}], "role": "normal", "fromStage": 4},
+ {"name": "Aberrant Brute", "w": [7, 0, 2, 9, 1, 1], "resolve": 4, "armour": 13, "ward": 14, "rank": "front", "speed": 4, "ai": [{"move": "Heavy Swing", "weight": 2}, {"move": "Sweep", "weight": 1}, {"move": "Bite", "weight": 1}], "role": "mini"},
+ {"name": "Trork Chieftain", "w": [8, 0, 3, 7, 1, 1], "resolve": 4, "armour": 15, "ward": 15, "rank": "front", "speed": 5, "ai": [{"move": "Crush", "weight": 2}, {"move": "Sweep", "weight": 2}, {"move": "Heavy Swing", "weight": 1}, {"move": "Howl", "weight": 1, "when": "once"}], "role": "boss"}
+]

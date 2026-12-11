@@ -395,19 +395,33 @@ damage is x 1.76 now (boss x 2.02, 20% for each further hero), the largest step 
 the sidestep is the biggest single tool (23 and 41 points; the party with allies lives on its allies'); the four
 reactions are worth 7, 6, 5 and 4 points to four heroes; without a healer a party clears about one run in two
 (48.1 and 53.8, from 32.8 and 30.0); four heroes lose 73% of their lost fights in normal fights and beat 85, 95
-and 97% of bosses, so the boss needs its own pass; a full run is 122 and 118 minutes. **One question is open in
-the tab: whether he takes these rules as the game's.** A reaction or a tool whose grid row says it is worth
+and 97% of bosses, so the boss needs its own pass; a full run is 122 and 118 minutes. A reaction or a tool whose grid row says it is worth
 nothing while it fires often is a bug until shown otherwise (Step In was marked used before its roll was read).
 A session can stall with nothing running (two hours on Dec 10, until he sent his message again): a background job
 is waited for with an `until` loop under the call's time limit, never with one long `sleep`.
+**He took the rules on Dec 11 (11:37 his time): "Go ahead"**, to "Do you take these rules as the game's rules, so
+I can start porting them to Java and get the die into the fight?". So what `rules/rules_d20.py` plays is Decided
+(the die, ranks, the rolled order, rests and doors, class powers, creature tricks, sidesteps and reactions; main
+tab, Core rules), and it is the reference model. The rest of the draft tab (styles, trophies, dice as gear, weapon
+properties, rank passives, camp actions, events as checks, the nemesis) stays Proposed. **Step 3 is done the same
+hour: the d20 rules are in Java, `dev.fragment.rpg.d20`, equal to the model** on 50 fight logs line for line, the
+six saved tables character for character, 1,200 runs one by one and one whole run of each party roll by roll (all
+equal on the first run), with 33 rule and run tests worked by hand on loaded dice. It is a package of its own
+**beside** `dev.fragment.rpg.rules` (v0.3), which the stage and the world still play: `main` still builds the
+game as installed (0.1.30), nothing in the game has changed, and nothing outside the new package and its tests
+imports it. The old package, its tests and v0.3's fixtures go, and the new one takes the name
+`dev.fragment.rpg.rules`, when the fight in the game has moved (`docs/prompts.md`, last section). The model's
+switches for drafts that were measured and left out have no twin in Java.
 A line with a bear and a wolf in it is long, so it is seen from further away and its units are small: one echelon as
 built, or two ranks under a higher eye, is Angel's call (P3 tab, "Open"). A player's own hour of the day works
 (check 14) and was tried on the stage: it changes the picture's colour and gives no long shadows; none is chosen.
-Next: his answer on taking the rules; then, only when he takes them, step 3 (the Java rules and their fixtures
-made again: act 1's set is whole in the model, with the die, ranks, the flip, class powers, tricks, sidesteps and
-reactions). Mine to do when bosses get their pass, in the model: the Chieftain wild only while enraged, a trick
-for the mini-boss, and a boss that is the act's hardest fight for four heroes too.
-All of that comes before any more of P3. Then P3.4, the party's moves. Of its first slice, the bolt, what is left is a camera that is on the target
+Next: step 4, the die and two ranks in the fight in the game. It is a design step first, with a board for him and
+his word before any build (`docs/prompts.md`, "The d20 rules in the game": the die on the screen, how a flip is
+offered, the turn's keys with the quick power and Onrush, two ranks on the stage, what fires by itself), and its
+build needs his PC and his go-ahead for an install. Mine to do when bosses get their pass, in the model: the
+Chieftain wild only while enraged, a trick for the mini-boss, and a boss that is the act's hardest fight for four
+heroes too.
+All of that comes before any more of P3. Then P3.4, the party's moves, on the d20 rules. Of its first slice, the bolt, what is left is a camera that is on the target
 before a bolt lands and, when its turn comes, an arcane bolt of our own in place of 0.1.29's stand-in (the Motion
 tab first); Fireball's and Frost Bolt's flights stay as they are, at his word. Still his: his eyes on the new arcane hit, how the four weights and the stop feel and sound, the flash (the full white, or the softer trial),
 the two new sounds, his pick between the two block spikes, and anything of 0.1.27's mapping he would have
@@ -426,10 +440,11 @@ keep the Hytale style, which is blocks in the world and paintings at the game's 
 |---|---|
 | The game: pillars, Angel's decisions, a run, combat, units, progression, the classes-and-picks proposal (Dec 4: meters, ranks and tags, mastery in levels, the book), camp, reuse map, engine limits, build order | `docs/design/main.md` |
 | The turn rules, their numbers, what the simulator found | `docs/design/rules-v0.md`, then `rules/rules_v0.py` |
-| The d20 draft (Dec 10; proposed; its core, his three calls on it, the first slice and, since Dec 11, sidesteps and reactions simulated, nothing built): his calls with his words (26 rows), the die and its four results with their odds and a worked roll, ranks and reach, each creature's trick and the Dungeon's dice, doors, a breather and camps with a price, what a hero carries, the styles, what it would change in the other tabs, step 2 in the simulator (the core: tuned numbers, twelve findings, the model's own numbers), his calls and the first slice in the simulator (the powers and tricks as the model plays them, the tuned numbers, what each part is worth, ten findings, what is left out), sidesteps and the first reactions in the simulator (as the model plays them, the four first drafts it changed, the tuned numbers, what each part is worth, ten findings), its order of work and its open questions; the three paper games behind it and the dice box | `docs/design/d20-draft.md`; `rules/playtests/` (three games, `dicebox.py`) |
-| The d20 draft as a rules model: what is in it and what is not, its numbers (`D`) and named sets (`SETS`), how a roll is made and read (two dice, small dice, a Stagger's 5 off), the ranks, the class powers and the tricks (`tricks`, `daybreak`, `onrush`, `stays_down`), the sidestep and the reactions (`sidesteps`, `steps_in`, and in `attack`), the run with its rests, food, dice and doors, the simulated player's rules; its saved tables and how each was made, step 2's beside them; its checks and tools | `rules/rules_d20.py` (its own description first); `rules/results/d20/README.md`, `slice1/README.md` and `core/README.md`; `rules/tools/check_d20.py`, `tables_d20.py`, `grid_d20.py`, `shape_d20.py`, `tune_d20.py`, `stagger_d20.py` |
+| The d20 tab (drafted Dec 10; what the model plays was taken as the game's rules on Dec 11, the rest is proposed; nothing in the game yet): his calls with his words (26 rows), the die and its four results with their odds and a worked roll, ranks and reach, each creature's trick and the Dungeon's dice, doors, a breather and camps with a price, what a hero carries, the styles, what it would change in the other tabs, step 2 in the simulator (the core: tuned numbers, twelve findings, the model's own numbers), his calls and the first slice in the simulator (the powers and tricks as the model plays them, the tuned numbers, what each part is worth, ten findings, what is left out), sidesteps and the first reactions in the simulator (as the model plays them, the four first drafts it changed, the tuned numbers, what each part is worth, ten findings), its order of work and its open questions; the three paper games behind it and the dice box | `docs/design/d20-draft.md`; `rules/playtests/` (three games, `dicebox.py`) |
+| The d20 rules' reference model: what is in it and what is not, its numbers (`D`) and named sets (`SETS`), how a roll is made and read (two dice, small dice, a Stagger's 5 off), the ranks, the class powers and the tricks (`tricks`, `daybreak`, `onrush`, `stays_down`), the sidestep and the reactions (`sidesteps`, `steps_in`, and in `attack`), the run with its rests, food, dice and doors, the simulated player's rules; its saved tables and how each was made, step 2's beside them; its checks and tools | `rules/rules_d20.py` (its own description first); `rules/results/d20/README.md`, `slice1/README.md` and `core/README.md`; `rules/tools/check_d20.py`, `tables_d20.py`, `grid_d20.py`, `shape_d20.py`, `tune_d20.py`, `stagger_d20.py` |
+| The d20 rules in Java: what each class is for, the three things a fight asks (an order, a flip, again), what keeps the port equal to the model, what is not ported, the simulator and its player, the tests and their loaded dice, how the old package goes | `docs/tech-notes.md`, "The d20 rules in Java"; the package's own comments (`src/main/java/dev/fragment/rpg/d20`); `rules/tools/export_d20.py`, `run_lines_d20.py`, `run_log_d20.py`; `rules/results/d20/README.md` (the fixtures and their commands) |
 | How a turn looks and moves: the bar for a skill, timings, camera, clips, effects, interface, the eight in-game checks | `docs/design/motion-vfx-gui.md` |
-| The rules in Java: what each class is for, how the world side drives a fight, what keeps the port exact | `docs/tech-notes.md`, "The rules in Java"; then the package's own comments |
+| Rules v0.3 in Java (what the stage and the world still play until the d20 rules move into the game): what each class is for, how the world side drives a fight, what keeps the port exact | `docs/tech-notes.md`, "The rules in Java"; then the package's own comments |
 | The stage player: cues, segments, the timings file, which timings are the tab's and which are proposals | `docs/tech-notes.md`, "The stage player"; `src/main/resources/rpg/actions.json` |
 | The fight's interface: its pieces, their ids, what the client takes and what it refuses (check 11), heads cut by a mask, the proof tools | `docs/tech-notes.md`, "The interface in the game: P3.2 as built"; `tools/hud_ui.py`, `tools/hud_proof.py` |
 | The world side: every Hytale name it uses (verified), the data files (`stage.json`, `clips.json`, `look.json`), the HUD markup, the boots on the PC | `docs/tech-notes.md`, "The world side, as built for P2"; `tools/hud_ui.py` |
@@ -457,20 +472,29 @@ keep the Hytale style, which is blocks in the world and paintings at the game's 
 when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a tab into Markdown).
 
 ## Rules
-- The rules live in plain classes with no Hytale in them: nothing under `dev.fragment.rpg.rules` imports `com.hypixel`.
-  World classes only play out what the rules decided, so a new skill cannot break the camera. The same holds for
-  `dev.fragment.rpg.stage`. Classes that touch Hytale go under `dev.fragment.rpg.world`.
+- The rules live in plain classes with no Hytale in them: nothing under `dev.fragment.rpg.rules` or
+  `dev.fragment.rpg.d20` imports `com.hypixel`, and the d20 package leans on no other package of the plugin
+  (`DataTest` holds that). World classes only play out what the rules decided, so a new skill cannot break the
+  camera. The same holds for `dev.fragment.rpg.stage`. Classes that touch Hytale go under `dev.fragment.rpg.world`.
 - A timing changes in the Motion tab first, then in `actions.json`. `BarTest` is the tab's bar for a skill: a skill
   whose cue list fails it is not built, however it looks.
-- `rules/rules_v0.py` is the reference model. If a port and the model disagree, the model is right until the design
-  doc says otherwise. A mock or a doc that names a number takes it from the model, never from memory.
+- `rules/rules_d20.py` is the reference model of the game's rules since Dec 11 (it is built on `rules_v0.py`, which
+  stays in the repository for that and as v0.3's model while the old Java package lives). If a port and the model
+  disagree, the model is right until the design doc says otherwise. A mock or a doc that names a number takes it
+  from the model, never from memory.
 - A fight's seats, its shot and an attacker's stance are worked out in `dev.fragment.rpg.stage.Stage`, which has no
   Hytale in it, and `Lineup` lays them in the world for a fight and for `/rpg stage` alike. Nothing in the world side
   places a unit by a number of its own.
-- A rule or a number changes in this order: the design doc, `rules_v0.py`, `python3 rules/tools/export_data.py` (it
-  writes `src/main/resources/rpg/*.json`), the Java rules if the change is more than a number, then the fixtures made
-  again (`rules/results/README.md` has each command) and `mvn -q test`. The Java data files are never edited by hand.
-- The simulated player (`src/test/.../sim/SimPlayer.java`) is a test helper. Game code never calls it.
+- A rule or a number changes in this order: the design doc (the d20 tab), `rules_d20.py`, `python3
+  tools/check_d20.py` and the tables (`tools/tables_d20.py`), `python3 rules/tools/export_d20.py` (it writes
+  `src/main/resources/rpg/d20/*.json`), the Java rules if the change is more than a number, then the fixtures made
+  again (`rules/results/d20/README.md` has each command: the tables, 50 fight logs, the run lines, the run log) and
+  `mvn -q test`. The Java data files are never edited by hand. Rules v0.3 is not changed any more: its model, its
+  Java package and its fixtures stand as they are until they go.
+- The simulated players (`src/test/.../d20/sim/SimPlayer.java`, and v0.3's in `sim/`) are test helpers. Game code
+  never calls them.
+- A rule test worked by hand asks `Dice.damage` for what a blow does (a hero's traits are in it) and takes a
+  creature's affix off before it sets its health to 0 to win a stage (a splitting elite leaves two).
 - Never guess a Hytale API name. Check it with `javap` on the server jar and note it in `docs/tech-notes.md` with the
   version it was read from.
 - Never commit Hytale's own files (anything out of Assets.zip, the server jar), downloaded reference pictures, jars or
@@ -485,24 +509,31 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
 ## Build and check
 - JDK 25 and Maven. In the cloud workspace: `export JAVA_HOME=/opt/jdk25dl/jdk-25.0.5+8 PATH=$JAVA_HOME/bin:/opt/maven/bin:$PATH`
   (if the JDK is gone, Temurin 25 unpacks there; the system Java is 21 and cannot build this).
-- `mvn -q test`: 184 tests in about 30 s. They hold the Java rules to the model: 50 fight logs line for line
-  (`rules/traces`), six tables character for character (`rules/results`), 1,200 runs one by one, and the formulas
+- `mvn -q test`: 281 tests in about 60 s. They hold both Java rule sets to their models. The d20 rules (97 tests,
+  `src/test/.../d20`): 50 fight logs line for line (`rules/traces/d20`), six tables character for character
+  (`rules/results/d20`), 1,200 runs one by one, one whole run of each party roll by roll (`run_log.txt`), and 33
+  rules worked by hand on loaded dice (`RulesTest`, `RunTest`: `Loaded` makes the next d20s and d4s show named
+  faces). Rules v0.3 (the old package, until it goes): 50 fight logs (`rules/traces`), six tables
+  (`rules/results`), 1,200 runs, and the formulas
   against the rules tab. A failure there means the port and the model disagree; do not "fix" the fixture. They also
   hold every action's cue list to the Motion tab (`StagePlayerTest`, `BarTest`), the scheduler (`CueScheduleTest`) and
   the interface to the client's rules (`UiMarkupTest`: it runs the interface's own code against the game's real
   `UICommandBuilder`, some 30,000 commands, and looks up every element id in the markup and every texture in
   `kit.json` and on disk; the pom's surefire `argLine` sets the game's log manager, without which those classes will
   not load).
-- The simulator has the model's commands and prints the model's output:
-  `mvn -q test-compile exec:java -Dexec.args="runs 1000"` (also `met`, `fights`, `tiers`, `tune`, `trace N`; party
-  names and `KEY=value` or `BOSS.dmg=1.6` as in the model). 6,000 runs take about 3 s; the model needs 75 s.
-  Two more commands have no twin in the model: `cues N` prints a fight as the stage will play it, cue by cue, and
-  `pace n` adds up how long whole runs take to play.
-- The d20 draft is a second model beside the first: `rules/rules_d20.py` (from `rules/`: `python3 rules_d20.py fights |
+- The simulator has the model's commands and prints the model's output, and it plays the d20 rules now
+  (`d20/sim/Sim`): `mvn -q test-compile exec:java -Dexec.args="runs 1000"` (also `met`, `fights`, `tiers`, `tune`,
+  `trace N`; party names and `KEY=value` or `BOSS.dmg=2.5` as in the model; a key the Java rules do not have is
+  refused). 6,000 runs take about 8 s; the model needs over 3 minutes. Two more: `lines n` (one line a run) and
+  `runlog n` (whole runs fight by fight; `python3 rules/tools/run_log_d20.py n` prints the same from the model, so
+  `diff` shows the first line where the two part ways). `v03` before a command plays rules v0.3's simulator
+  (`sim/RulesSim`), and two of its commands go to it by themselves while the stage still plays v0.3: `cues N`
+  prints a fight as the stage will play it, cue by cue, and `pace n` adds up how long whole runs take to play.
+- The d20 model: `rules/rules_d20.py` (from `rules/`: `python3 rules_d20.py fights |
   runs | met | tiers | tune | trace`, party names and `KEY=value` as in v0.3's model; a key is one of its own `D` or of
-  `rules_v0`'s `K`; `SET=core` is step 2's model and `SET=slice1` the first slice's). It is a proposal under test:
-  it has no Java twin, no fixture test and no data export, and `rules_v0.py`, its fixtures and `mvn test` do not
-  know it. A number of it changes in the draft tab first, then in `D`; `python3 tools/check_d20.py` must pass
+  `rules_v0`'s `K`; `SET=core` is step 2's model and `SET=slice1` the first slice's). Its Java twin is
+  `dev.fragment.rpg.d20`, which plays its default path only: a switch for a draft that was left out works in the
+  model alone, and `export_d20.py` fails if one changes its value (port the rule first). A number of it changes in the draft tab first, then in `D`; `python3 tools/check_d20.py` must pass
   (3,642 checks, two of them that `SET=core` and `SET=slice1` still play their traces: a new rule draws nothing
   and changes no choice while its key is off; before a slice's tables move to their own folder, `runs 60` and
   `fights 200` under the new set are compared with the committed model's), and

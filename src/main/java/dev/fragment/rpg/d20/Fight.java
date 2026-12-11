@@ -1,0 +1,876 @@
+package dev.fragment.rpg.d20;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * One fight, played in steps. {@link #advance()} runs the round (upkeep, the enemies' moves, whatever fires by itself)
+ * until the party has to decide something or the fight is over, and {@link #asks()} says what:
+ *
+ * <ul>
+ * <li>ORDER: the waiting member's action. Before it, at most one quick action: {@link #sip()} a potion or
+ *     {@link #power()} a quick class power. Then {@link #act(Order)}.
+ * <li>FLIP: a hero with a flip left has rolled ({@link #roll()}): {@link #flip(int)} turns one die over or leaves them.
+ * <li>AGAIN: the Warrior has acted and may spend his Onrush: {@link #again(boolean)}.
+ * </ul>
+ *
+ * Nothing here waits or draws on a screen: a listener ({@link FightLog}) hears what happened, in order. One fight
+ * belongs to one thread.
+ *
+ * <p>Random draws, in the reference model's order: the order roll of every unit as the fight is made; each enemy's
+ * shown move and its target as a round starts; for a move its d20, a second d20 if a target makes it two dice, the
+ * actor's Chill d4, then the Buffet d4 of each target; a new shown move after an enemy acts.
+ */
+public final class Fight {
+    public enum Ask { NONE, ORDER, FLIP, AGAIN }
+
+    /** How a fight went. The action counts feed the simulator's minutes; the rest are its tallies. */
+    public static final class Result {
+        public boolean win;
+        public int rounds;
+        /** Actions the party took, and how many of them were allies' (creatures in a party seat). */
+        public int partyActions, allyActions;
+        public int enemyActions;
+        /** Times a party member fell. */
+        public int downs;
+        /** Party actions that gave the same order on the same target as that member's last one. */
+        public int repeats;
+        public int flips;
+        /** Rolls read, by side and by degree (Dice.MISS to CRIT). */
+        public final int[][] degrees = new int[2][4];
+        /** Enemy rolls read against a member in the front rank, and in the back; the damage that counted there. */
+        public final int[] aimed = new int[2];
+        public final double[] hurt = new double[2];
+        /** Party actions by what they were. */
+        public int strikes, skills, guards, signatures, powerActions;
+        /** Rolls a Stagger weakened, by side; party members who fell in the front rank, and in the back. */
+        public final int[] staggered = new int[2], fell = new int[2];
+        /** Class powers used, in UnitDef.Power's order. */
+        public final int[] powers = new int[UnitDef.Power.values().length];
+        /** Undead a Daybreak cowed; enemy turns spent cowering; Zombies that stood back up; members a Rend numbed. */
+        public int cowed, cowering, stoodBack, numbed;
+        public int sidesteps, stepIns, paybacks, afterglows, vigils;
+
+        /** The model's estimate of how long the fight takes to play. It changes no fight. */
+        public double minutes(Rules k) {
+            double sec = partyActions * k.SEC_PARTY_ACTION + enemyActions * k.SEC_ENEMY_ACTION;
+            if (k.REPEAT != 0) sec -= repeats * (k.SEC_PARTY_ACTION - k.SEC_REPEAT);
+            return sec / 60.0;
+        }
+    }
+
+    private record Turn(Unit unit, boolean first) { }
+
+    /** What a member did, for a Repeat: the kind, the skill, the first target's slot (-1 for none). */
+    private record Key(Order.Kind kind, Skill skill, int slot) { }
+
+    public final Rules k;
+    public final RulesData data;
+    public final List<Unit> party;
+    /** The enemies. It grows when a splitting elite falls. */
+    public final List<Unit> foes;
+    public final Rng rng;
+    public final Supplies supplies;
+    /** The enemies all act before the party in round 1. */
+    public final boolean ambush;
+    public final Result result = new Result();
+
+    private final FightLog log;
+    private final Key[] last;
+    private final boolean[] stood;
+    private List<Turn> turns = List.of();
+    private int next;
+    private int round;
+    private Ask ask = Ask.NONE;
+    private Unit waiting;
+    private boolean quicked, again;
+    private Roll pending;
+    private Key pendingKey;
+    /** The enemy whose action a Payback's roll waits in; null when the pending roll is a member's own. */
+    private Unit pendingEnemy;
+    private boolean over;
+
+    public Fight(Rules k, RulesData data, List<Unit> party, List<Unit> foes, Rng rng, Supplies supplies, FightLog log) {
+        this(k, data, party, foes, rng, supplies, log, false);
+    }
+
+    /**
+     * Gives every unit its slot (the party first) and starts each one fresh; health, Signature charge, flips, class power
+     * uses and sidesteps are kept. Then the order: d20 + Speed for everyone, rolled once.
+     */
+    public Fight(Rules k, RulesData data, List<Unit> party, List<Unit> foes, Rng rng, Supplies supplies, FightLog log, boolean ambush) {
+        this.k = k;
+        this.data = data;
+        this.party = List.copyOf(party);
+        this.foes = new ArrayList<>(foes);
+        this.rng = rng;
+        this.supplies = supplies != null ? supplies : new Supplies();
+        this.log = log != null ? log : FightLog.NONE;
+        this.ambush = ambush;
+        List<Unit> all = new ArrayList<>(this.party);
+        all.addAll(this.foes);
+        int i = 0;
+        Unit step = null, keep = null;
+        for (Unit u : all) {
+            u.slot = i++;
+            u.reset(k);
+            u.team = u.side == Unit.PARTY ? this.party : this.foes;
+            if (u.side == Unit.PARTY && step == null && u.reaction == UnitDef.Reaction.STEP_IN) step = u;
+            if (u.side == Unit.PARTY && keep == null && u.reaction == UnitDef.Reaction.VIGIL) keep = u;
+        }
+        for (Unit p : this.party) {
+            p.stepper = step;
+            p.keeper = keep;
+        }
+        for (Unit u : all) u.order = rng.d20() + u.speed + (u.affix == Unit.Affix.SWIFT ? k.SWIFT : 0);
+        last = new Key[this.party.size()];
+        stood = new boolean[this.party.size()];
+        this.log.begins(order(false), ambush);
+    }
+
+    public boolean over() {
+        return over;
+    }
+
+    public int round() {
+        return round;
+    }
+
+    /** What the fight waits for; NONE while it can go on by itself ({@link #advance()}) or is over. */
+    public Ask asks() {
+        return ask;
+    }
+
+    /** The party member whose answer the fight is waiting for, or null. */
+    public Unit waiting() {
+        return waiting;
+    }
+
+    /** The roll a flip is asked for, or null. */
+    public Roll roll() {
+        return pending;
+    }
+
+    /** The waiting member's turn still has its quick action: a potion or a quick class power. */
+    public boolean quickLeft() {
+        return ask == Ask.ORDER && !quicked && !again;
+    }
+
+    /**
+     * Plays on until the party must decide something, and returns the member who decides; or returns null, with the
+     * fight over. Calling it again while an answer is due returns the same member.
+     */
+    public Unit advance() {
+        while (!over && ask == Ask.NONE) step();
+        return ask == Ask.NONE ? null : waiting;
+    }
+
+    private void step() {
+        if (next >= turns.size()) {
+            if (round >= k.MAX_ROUNDS) {
+                over = true;                // out of rounds counts as lost
+                log.ended(false);
+                return;
+            }
+            startRound();
+            return;
+        }
+        Turn t = turns.get(next++);
+        Unit u = t.unit();
+        if (u.hp <= 0) return;
+        log.turn(u, t.first());
+        if (t.first()) {
+            upkeep(u);
+            if (u.hp <= 0) {                // the Burn took it
+                if (u.side == Unit.PARTY) {
+                    result.downs++;
+                    log.fell(u);
+                }
+                theFallen();
+                checkEnd();
+                return;
+            }
+        }
+        if (u.cower > 0) {                  // it cowers: no action, and the move it showed waits
+            u.cower--;
+            result.cowering++;
+            log.cowers(u);
+            return;
+        }
+        for (int i = 0; i < stood.length; i++) stood[i] = party.get(i).hp > 0;
+        if (u.side == Unit.PARTY) {
+            again = false;
+            quicked = false;
+            result.partyActions++;
+            if (u.sig == null) result.allyActions++;
+            waiting = u;
+            ask = Ask.ORDER;
+            return;
+        }
+        result.enemyActions++;
+        enemyAct(u);
+        if (ask == Ask.NONE) enemyTail(u);          // otherwise a Payback's roll waits for its flip first
+    }
+
+    /**
+     * The quick potion of the waiting member: before its action, and it does not use the action. False if there is
+     * nothing to drink or the turn's quick action is gone.
+     */
+    public boolean sip() {
+        Unit u = waiting;
+        if (!quickLeft() || supplies.potions <= 0) return false;
+        quicked = true;
+        supplies.potions--;
+        u.hp = Math.min(u.maxHp, u.hp + Stats.round(k.POTION * u.maxHp));
+        log.potion(u);
+        return true;
+    }
+
+    /** May the waiting member use its quick class power now: Grit or Draw Deep, with a use left? */
+    public boolean canPower() {
+        Unit u = waiting;
+        if (!quickLeft() || u.uses <= 0) return false;
+        return (u.classPower == UnitDef.Power.GRIT && k.GRIT > 0) || (u.classPower == UnitDef.Power.DRAW_DEEP && k.DRAW > 0);
+    }
+
+    /**
+     * The quick class power of the waiting member: the Tank's Grit mends a share of his health, the Mage's Draw Deep
+     * brings a share of her mana back. It takes the turn's quick action and one use. False if it may not ({@link #canPower}).
+     */
+    public boolean power() {
+        if (!canPower()) return false;
+        Unit u = waiting;
+        quicked = true;
+        u.uses--;
+        if (u.classPower == UnitDef.Power.GRIT) u.hp = Math.min(u.maxHp, u.hp + Stats.round(k.GRIT * u.maxHp));
+        else u.mana = Math.min(u.maxMana, u.mana + k.DRAW * u.maxMana);
+        result.powers[u.classPower.ordinal()]++;
+        log.power(u, u.classPower);
+        return true;
+    }
+
+    /** The undead a Daybreak would be read against now: those that stand and do not cower already. */
+    public List<Unit> turnable() {
+        List<Unit> out = new ArrayList<>();
+        for (Unit f : foes) if (f.hp > 0 && f.undead && f.cower == 0) out.add(f);
+        return out;
+    }
+
+    /** The targets of an attack on several, for this order: the one set the skill covers, or the rank the order's target stands in. */
+    public List<Unit> area(Unit u, Skill s, Unit pointed) {
+        List<List<Unit>> all = Dice.areas(k, u, s, foes);
+        if (pointed != null) for (List<Unit> a : all) if (a.contains(pointed)) return a;
+        return all.isEmpty() ? List.of() : all.get(0);
+    }
+
+    /** Null if the waiting member may carry this order out, or the reason it may not. */
+    public String problem(Order o) {
+        Unit u = waiting;
+        if (u == null || ask != Ask.ORDER) return "nobody is waiting for an order";
+        if (o == null) return "no order";
+        if (o.kind == Order.Kind.GUARD) return null;
+        if (o.kind == Order.Kind.POWER) {
+            if (u.numb > 0) return u.name + " is numb: a Strike or a Guard";
+            if (u.classPower != UnitDef.Power.DAYBREAK || k.DAYBREAK <= 0 || data.daybreak() == null) return u.name + " has no power that is an action";
+            if (u.uses <= 0) return "no use of " + u.classPower.label + " is left until the next camp";
+            if (turnable().isEmpty()) return "no undead stands here to turn";
+            return null;
+        }
+        Skill s = o.skill;
+        if (u.numb > 0 && !s.strike) return u.name + " is numb: a Strike or a Guard";
+        if (s == u.sig) {
+            if (u.sigc < 100) return "the Signature is not charged";
+        } else if (!u.kit.contains(s)) {
+            return u.name + " does not know " + s.name;
+        }
+        if (s.cost > u.mana) return "not enough mana for " + s.name;
+        Unit t = o.target;
+        if (s.kind == Skill.Kind.ATTACK && s.target == Skill.Target.ALL) {
+            if (t != null && (t.hp <= 0 || !foes.contains(t))) return s.name + " needs an enemy that stands, or no target";
+            if (t != null) {
+                boolean covered = false;
+                for (List<Unit> a : Dice.areas(k, u, s, foes)) covered |= a.contains(t);
+                if (!covered) return s.name + " does not reach " + t.name;
+            }
+            return null;
+        }
+        switch (s.target) {
+            case ONE -> {
+                if (t == null || t.hp <= 0 || !foes.contains(t)) return s.name + " needs an enemy that stands";
+                if (!Dice.cands(k, u, s, foes).contains(t)) return s.name + " does not reach " + t.name + " behind the front rank";
+            }
+            case ALLY -> {
+                if (t == null || t.hp <= 0 || !party.contains(t)) return s.name + " needs a party member that stands";
+            }
+            default -> {
+                if (t != null) return s.name + " takes no target";
+            }
+        }
+        return null;
+    }
+
+    /** The waiting member's action. Then see {@link #asks()}, or call {@link #advance()} again. */
+    public void act(Order o) {
+        String problem = problem(o);
+        if (problem != null) throw new IllegalArgumentException(problem);
+        Unit u = waiting;
+        ask = Ask.NONE;
+        if (o.kind == Order.Kind.GUARD) {
+            u.guard = true;
+            u.mana = Math.min(u.maxMana, u.mana + k.GUARD_FLOW * u.flow);
+            log.guard(u);
+            memberTail(u, new Key(Order.Kind.GUARD, null, -1));
+            return;
+        }
+        if (o.kind == Order.Kind.POWER) {       // the Healer's Daybreak: one roll, read against the Ward of each undead
+            List<Unit> und = turnable();
+            u.uses--;
+            u.dawned = true;
+            result.powers[UnitDef.Power.DAYBREAK.ordinal()]++;
+            log.power(u, UnitDef.Power.DAYBREAK);
+            Roll r = roll(u, und, data.daybreak());
+            Key key = new Key(Order.Kind.POWER, data.daybreak(), und.get(0).slot);
+            if (u.flips > 0) {
+                wait(r, key, null, u);
+                return;
+            }
+            finishHold(r);
+            memberTail(u, key);
+            return;
+        }
+        Skill s = o.skill;
+        Unit tgt = o.target;
+        List<Unit> live = Dice.living(foes), allies = Dice.living(party);
+        if (s == u.sig) u.sigc = -k.SIG_PER_ACTION;
+        u.mana -= s.cost;
+        if (s.strike) u.mana = Math.min(u.maxMana, u.mana + k.STRIKE_FLOW * u.flow);
+        int slot = tgt != null ? tgt.slot : -1;
+        switch (s.kind) {
+            case ATTACK -> {
+                List<Unit> targets = s.target == Skill.Target.ALL ? area(u, s, tgt) : List.of(tgt);
+                slot = targets.get(0).slot;
+                log.action(u, s, s.target == Skill.Target.ALL ? null : tgt);
+                Roll r = roll(u, targets, s);
+                Key key = new Key(Order.Kind.SKILL, s, slot);
+                if (u.hero && u.flips > 0) {
+                    wait(r, key, null, u);
+                    return;
+                }
+                finish(r);
+                memberTail(u, key);
+                return;
+            }
+            case HEAL, REVIVE -> {
+                log.action(u, s, tgt);
+                int amt = Stats.round(u.magic * s.mult);
+                if (s.kind == Skill.Kind.REVIVE) {
+                    for (Unit p : party) {
+                        if (p.hp <= 0) {
+                            p.hp = Stats.round(k.REVIVE_HP * p.maxHp);
+                            log.stoodUp(p);
+                        }
+                    }
+                    allies = Dice.living(party);
+                }
+                if (s.target == Skill.Target.ALLIES) {
+                    for (Unit p : allies) p.hp = Math.min(p.maxHp, p.hp + amt);
+                } else {
+                    tgt.hp = Math.min(tgt.maxHp, tgt.hp + amt);
+                }
+                log.heal(u, s, amt);
+            }
+            case SHIELD -> {
+                log.action(u, s, tgt);
+                tgt.shield = Math.max(tgt.shield, u.magic * s.mult);
+                tgt.shieldT = s.turns;
+                log.shield(u, s, tgt);
+            }
+            case BULWARK -> {
+                log.action(u, s, null);
+                u.shield = Math.max(u.shield, s.mult * u.maxHp);
+                u.shieldT = s.turns;
+                log.used(u, s);
+            }
+            case COVER, BASTION -> {
+                log.action(u, s, null);
+                for (Unit p : allies) {
+                    p.cover = s.mult;
+                    p.coverT = s.turns;
+                }
+                log.used(u, s);
+            }
+            case RALLY -> {
+                log.action(u, s, null);
+                for (Unit p : allies) p.rally = s.turns;
+                log.used(u, s);
+            }
+            case TAUNT -> log.action(u, s, null);
+            case HOLD -> throw new IllegalArgumentException(s.name + " is a class power: order it as one");
+        }
+        if (s.kind == Skill.Kind.TAUNT || s.kind == Skill.Kind.BASTION) {
+            u.taunt = Math.max(u.taunt, s.turns);
+            for (Unit f : live) {               // every shown single-target move turns onto the taunter
+                for (Intent it : f.intents) {
+                    if (it.skill.kind == Skill.Kind.ATTACK && it.skill.target == Skill.Target.ONE && it.target != u) {
+                        it.target = u;
+                        log.shows(f, it);
+                    }
+                }
+            }
+            if (s.kind == Skill.Kind.TAUNT) log.used(u, s);
+        }
+        memberTail(u, new Key(Order.Kind.SKILL, s, slot));
+    }
+
+    /**
+     * The answer to a flip: the index of the die to turn over (a face f becomes 21 - f, and the hero has one flip
+     * less), or -1 to leave the dice as they lie. The roll is then carried out.
+     */
+    public void flip(int die) {
+        if (ask != Ask.FLIP) throw new IllegalStateException("no roll is waiting for a flip");
+        Roll r = pending;
+        if (die >= r.dice.length) throw new IllegalArgumentException("the roll has " + r.dice.length + " dice");
+        Unit u = waiting, enemy = pendingEnemy;
+        Key key = pendingKey;
+        pending = null;
+        pendingKey = null;
+        pendingEnemy = null;
+        ask = Ask.NONE;
+        if (die >= 0) {
+            r.flipped = r.dice[die];
+            r.dice = r.alt(die);
+            r.readings = r.read(k, r.dice);
+            r.actor.flips--;
+            result.flips++;
+        }
+        if (r.holds()) finishHold(r);
+        else finish(r);
+        if (enemy != null) {            // it was a Payback's Strike: the enemy's action goes on
+            waiting = null;
+            enemyTail(enemy);
+        } else {
+            memberTail(u, key);
+        }
+    }
+
+    /** May this member spend an Onrush on a second action now? */
+    private boolean canOnrush(Unit u) {
+        return u.classPower == UnitDef.Power.ONRUSH && u.uses > 0 && k.ONRUSH != 0 && u.numb == 0 && u.hp > 0 && anyAlive(foes);
+    }
+
+    /** The answer to AGAIN: true spends the Warrior's Onrush, and the fight asks for his second action; false ends his turn. */
+    public void again(boolean yes) {
+        if (ask != Ask.AGAIN) throw new IllegalStateException("nobody may act again");
+        Unit u = waiting;
+        if (!yes) {
+            endTurn(u);
+            return;
+        }
+        u.uses--;
+        u.surged = true;
+        again = true;
+        result.powers[UnitDef.Power.ONRUSH.ordinal()]++;
+        log.power(u, UnitDef.Power.ONRUSH);
+        result.partyActions++;
+        if (u.sig == null) result.allyActions++;
+        ask = Ask.ORDER;
+    }
+
+    /** Plays the whole fight with a player who answers at once. */
+    public Result play(Player player) {
+        for (Unit u = advance(); u != null; u = advance()) {
+            switch (ask) {
+                case ORDER -> {
+                    if (quickLeft()) {
+                        Player.Quick q = player.quick(this, u);
+                        if (q == Player.Quick.POTION) sip();
+                        else if (q == Player.Quick.POWER) power();
+                    }
+                    act(player.order(this, u));
+                }
+                case FLIP -> flip(player.flip(this, pending));
+                case AGAIN -> again(player.again(this, u));
+                default -> throw new IllegalStateException();
+            }
+        }
+        return result;
+    }
+
+    /** Who stands, first to last by the order roll; ties go to the party, then to the earlier seat. */
+    public List<Unit> order(boolean ambushed) {
+        List<Unit> order = new ArrayList<>();
+        for (Unit u : party) if (u.hp > 0) order.add(u);
+        for (Unit u : foes) if (u.hp > 0) order.add(u);
+        order.sort((a, b) -> {
+            int ka = a.order + (ambushed && a.side == Unit.ENEMIES ? 1000 : 0), kb = b.order + (ambushed && b.side == Unit.ENEMIES ? 1000 : 0);
+            if (ka != kb) return kb - ka;
+            if (a.side != b.side) return a.side - b.side;
+            return a.slot - b.slot;
+        });
+        return order;
+    }
+
+    private void startRound() {
+        round++;
+        result.rounds = round;
+        log.round(round);
+        for (Unit p : party) {
+            p.stepped = false;
+            p.paid = false;
+            p.vigiled = false;
+        }
+        for (Unit e : foes) {
+            while (e.hp > 0 && e.intents.size() < e.acts()) show(e);
+        }
+        List<Unit> order = order(ambush && round == 1);
+        List<Turn> t = new ArrayList<>(order.size() + 1);
+        for (Unit u : order) t.add(new Turn(u, true));
+        for (Unit u : order) if (u.acts() > 1) t.add(new Turn(u, false));     // a second action, at the end, with no upkeep
+        turns = t;
+        next = 0;
+    }
+
+    private void upkeep(Unit u) {
+        if (u.affix == Unit.Affix.REGENERATING && u.unhurt && u.hp > 0 && u.hp < u.maxHp) {
+            u.hp = Math.min(u.maxHp, u.hp + Stats.round(k.REGEN * u.maxHp));
+            log.regenerates(u);
+        }
+        u.unhurt = true;
+        int was = u.hp;
+        u.mana = Math.min(u.maxMana, u.mana + u.flow);
+        u.guard = false;
+        if (u.burnT > 0) {
+            int dmg = Math.max(1, Stats.round(u.burnD));
+            u.hp = Math.max(0, u.hp - dmg);
+            u.burnT--;
+            log.burn(u, dmg);
+        }
+        if (u.chill > 0) u.chill--;
+        if (u.buffet > 0) u.buffet--;
+        if (u.rally > 0) u.rally--;
+        if (u.coverT > 0) u.coverT--;
+        if (u.taunt > 0) u.taunt--;
+        if (u.steady > 0) u.steady--;
+        if (u.shieldT > 0) {
+            u.shieldT--;
+            if (u.shieldT == 0) u.shield = 0.0;
+        }
+        if (u.hp < was) {
+            u.unhurt = false;
+            u.cower = 0;
+        }
+    }
+
+    /** Takes the damage: a shield soaks it before health. Returns what the shield took. */
+    private double deal(Unit tgt, int dmg, Unit att) {
+        double soak = Math.min(tgt.shield, dmg);
+        tgt.shield -= soak;
+        int was = tgt.hp;
+        tgt.hp = Math.max(0, tgt.hp - Stats.round(dmg - soak));
+        tgt.unhurt = false;
+        if (tgt.hp < was) tgt.cower = 0;            // a creature that cowers is freed when it is hurt
+        if (was > 0 && tgt.hp == 0) tgt.killer = att;
+        return soak;
+    }
+
+    /** Draws a move's dice and reads them. The round's first attack on an ally the Tank stands by is read, and so used. */
+    private Roll roll(Unit att, List<Unit> targets, Skill s) {
+        Unit step = null;
+        for (Unit t : targets) {
+            if (Dice.stepsIn(k, att, t)) {
+                step = t.stepper;
+                break;
+            }
+        }
+        Dice.Terms[] terms = new Dice.Terms[targets.size()];
+        boolean two = false;
+        for (int i = 0; i < terms.length; i++) {
+            terms[i] = Dice.rolled(k, att, targets.get(i), s, false);
+            two |= terms[i].mode() != 0;
+        }
+        int first = rng.d20();
+        int[] dice = two ? new int[]{first, rng.d20()} : new int[]{first};
+        int chill = att.chill > 0 ? rng.d4() : 0;
+        int[] buffs = new int[terms.length];
+        for (int i = 0; i < buffs.length; i++) buffs[i] = targets.get(i).buffet > 0 ? rng.d4() : 0;
+        Roll r = new Roll(k, att, s, targets, terms, dice, chill, buffs);
+        if (step != null) {
+            step.stepped = true;
+            result.stepIns++;
+        }
+        return r;
+    }
+
+    private void wait(Roll r, Key key, Unit enemy, Unit decides) {
+        pending = r;
+        pendingKey = key;
+        pendingEnemy = enemy;
+        waiting = decides;
+        ask = Ask.FLIP;
+    }
+
+    /** A Stagger is used up by the roll it weakened; the unit is steady for a while after. */
+    private void spent(Unit att) {
+        if (!att.stag) return;
+        att.stag = false;
+        att.steady = k.STEADY_TURNS;
+        result.staggered[att.side]++;
+    }
+
+    /** Carries out a roll that holds: each undead the Daybreak's roll hits cowers. */
+    private void finishHold(Roll r) {
+        log.rolled(r);
+        for (Roll.Reading o : r.readings) {
+            boolean held = o.degree >= Dice.HIT;
+            result.degrees[Unit.PARTY][held ? Dice.HIT : Dice.GRAZE]++;
+            if (held) {
+                o.target.cower = k.DAYBREAK;
+                result.cowed++;
+            }
+            log.held(r, o, held);
+        }
+        spent(r.actor);
+    }
+
+    /**
+     * Carries out an attack's roll, target by target: a sidestep, the damage, the Healer's Vigil, a Zombie standing back
+     * up, a Ghoul's numbing, the keyword. Then the Mage's Afterglow, and the Warrior's Payback, whose own roll may wait
+     * for a flip ({@link #asks()}).
+     */
+    private void finish(Roll r) {
+        Unit att = r.actor;
+        Skill s = r.skill;
+        log.rolled(r);
+        List<Roll.Reading> out = r.readings;
+        // her spell's die, as it lies after any flip
+        boolean glow = att.reaction == UnitDef.Reaction.AFTERGLOW && s.cost > 0 && !out.isEmpty() && out.get(0).terms.spell()
+                && out.get(0).kept >= k.AFTERGLOW;
+        Unit pay = null;
+        for (Roll.Reading o : out) {
+            Unit tgt = o.target;
+            result.degrees[att.side][o.degree]++;
+            if (tgt.side == Unit.PARTY) result.aimed[Dice.inFront(tgt) ? 0 : 1]++;
+            if (tgt.reaction == UnitDef.Reaction.PAYBACK && !tgt.paid && att.side == Unit.ENEMIES && o.kept <= k.PAYBACK) {
+                pay = tgt;                  // a clumsy blow at the Warrior: he answers it when it is done
+            }
+            if (o.degree == Dice.MISS) {
+                log.miss(r, o);
+                continue;
+            }
+            int deg = o.degree, dmg = o.damage;
+            boolean side = false;
+            if (deg >= Dice.HIT && Dice.sidesteps(k, tgt, dmg)) {          // a heavy blow is stepped out of: it grazes
+                tgt.sides--;
+                result.sidesteps++;
+                deg = Dice.GRAZE;
+                dmg = Math.max(1, Stats.round(Dice.damage(k, att, tgt, s) * k.GRAZE_DMG));
+                side = true;
+            }
+            if (tgt.side == Unit.PARTY) result.hurt[Dice.inFront(tgt) ? 0 : 1] += Math.min(dmg, tgt.hp + tgt.shield);
+            double soaked = deal(tgt, dmg, att);
+            tgt.sigc = Math.min(100, tgt.sigc + k.SIG_PER_HIT);
+            log.hit(r, o, dmg, soaked, side);
+            Unit h = tgt.keeper;            // the Healer's Vigil: a blow that leaves an ally low is answered with a mend
+            if (h != null && h != tgt && k.VIGIL > 0 && !h.vigiled && h.hp > 0 && att.side == Unit.ENEMIES
+                    && tgt.hp > 0 && tgt.hp < k.VIGIL_AT * tgt.maxHp && h.mana >= k.VIGIL_MANA) {
+                h.vigiled = true;
+                h.mana -= k.VIGIL_MANA;
+                int mend = Stats.round(h.magic * k.VIGIL);
+                tgt.hp = Math.min(tgt.maxHp, tgt.hp + mend);
+                result.vigils++;
+                log.vigil(h, tgt, mend);
+            }
+            if (tgt.hp == 0 && !Dice.staysDown(k, tgt, s, deg, o.kept)) {
+                tgt.hp = 1;
+                tgt.killer = null;
+                result.stoodBack++;
+                log.standsBack(tgt);
+            }
+            if (att.numbs && s.rend && tgt.hp > 0 && deg >= Dice.HIT && (deg == Dice.CRIT || o.face >= o.terms.rneed())) {
+                tgt.numb = 1;
+                result.numbed++;
+                log.numbed(tgt);
+            }
+            if (s.kw != null && tgt.hp > 0 && Dice.kwLands(s, o.terms.spell(), deg, o.face, o.terms.rneed())) {
+                boolean applied = true;
+                switch (s.kw) {         // applied again, a keyword takes the longer time and the stronger Burn
+                    case BURN -> {
+                        tgt.burnT = Math.max(tgt.burnT, s.turns);
+                        tgt.burnD = Math.max(tgt.burnD, k.BURN_MULT * att.magic * att.out);
+                    }
+                    case CHILL -> tgt.chill = Math.max(tgt.chill, s.turns);
+                    case BUFFET -> tgt.buffet = Math.max(tgt.buffet, s.turns);
+                    case STAGGER -> {
+                        if (tgt.steady == 0) tgt.stag = true;
+                        else applied = false;
+                    }
+                }
+                log.keyword(tgt, s.kw, applied);
+            }
+        }
+        spent(att);
+        if (glow) {                     // the spell lands again on whom it struck, at a share of what it did
+            result.afterglows++;
+            if (k.ECHO > 0) {
+                for (Roll.Reading o : out) {
+                    Unit tgt = o.target;
+                    if (o.degree == Dice.MISS || tgt.hp <= 0) continue;
+                    int more = Math.max(1, Stats.round(o.damage * k.ECHO));
+                    deal(tgt, more, att);
+                    log.afterglow(att, tgt, more);
+                    if (tgt.hp == 0 && !Dice.staysDown(k, tgt, s, o.degree, o.kept)) {
+                        tgt.hp = 1;
+                        tgt.killer = null;
+                        result.stoodBack++;
+                    }
+                }
+            }
+        }
+        if (pay != null && pay.hp > 0 && att.hp > 0 && Dice.cands(k, pay, data.strike(), att.team).contains(att)) {
+            pay.paid = true;
+            result.paybacks++;
+            log.payback(pay, att);
+            Roll back = roll(pay, List.of(att), data.strike());
+            if (pay.hero && pay.flips > 0) {
+                wait(back, null, att, pay);
+                return;
+            }
+            finish(back);
+        }
+    }
+
+    /** After a member's action: Signature charge, the tallies, what the fallen leave, and the Onrush if he has one. */
+    private void memberTail(Unit u, Key key) {
+        u.sigc = Math.min(100, u.sigc + k.SIG_PER_ACTION);
+        if (key.kind == Order.Kind.GUARD) result.guards++;
+        else if (key.kind == Order.Kind.POWER) result.powerActions++;
+        else if (key.skill.strike) result.strikes++;
+        else if (u.sig != null && key.skill == u.sig) result.signatures++;
+        else result.skills++;
+        if (key.equals(last[u.slot])) result.repeats++;
+        last[u.slot] = key;
+        theFallen();
+        waiting = u;
+        if (canOnrush(u)) {
+            ask = Ask.AGAIN;
+            return;
+        }
+        endTurn(u);
+    }
+
+    private void endTurn(Unit u) {
+        if (u.numb > 0) u.numb--;
+        waiting = null;
+        ask = Ask.NONE;
+        afterTurn();
+    }
+
+    private void enemyAct(Unit e) {
+        Intent it = e.intents.remove(0);
+        Skill s = it.skill;
+        switch (s.kind) {
+            case ATTACK -> {
+                if (s.target == Skill.Target.ALL) {
+                    List<Unit> tg = Dice.areas(k, e, s, party).get(0);
+                    if (!tg.isEmpty()) {
+                        log.action(e, s, null);
+                        finish(roll(e, tg, s));
+                    }
+                } else {
+                    Unit tgt = it.target;
+                    Unit taunter = null;
+                    for (Unit p : party) {
+                        if (p.hp > 0 && p.taunt > 0) {
+                            taunter = p;
+                            break;
+                        }
+                    }
+                    if (taunter != null) tgt = taunter;
+                    else if (tgt == null || tgt.hp <= 0 || !Dice.cands(k, e, s, party).contains(tgt)) tgt = Intent.pickTarget(k, e, s, party, rng);     // chosen again
+                    if (tgt != null) {
+                        log.action(e, s, tgt);
+                        finish(roll(e, List.of(tgt), s));
+                    }
+                }
+            }
+            case HEAL -> {
+                Unit f = Dice.weakest(Dice.living(foes));
+                log.action(e, s, f);
+                f.hp = Math.min(f.maxHp, f.hp + Stats.round(e.magic * s.mult));
+                log.enemyHeal(e, s, f);
+            }
+            case RALLY -> {
+                log.action(e, s, null);
+                for (Unit f : foes) if (f.hp > 0) f.rally = s.turns;
+                log.used(e, s);
+            }
+            default -> { }
+        }
+    }
+
+    /** After an enemy's action: its next shown move, then what the turn left behind. */
+    private void enemyTail(Unit e) {
+        if (e.intents.size() < e.acts()) show(e);
+        afterTurn();
+    }
+
+    /** The enemy chooses its next move and shows it. */
+    private void show(Unit e) {
+        Intent it = Intent.choose(k, e, party, foes, rng);
+        e.intents.add(it);
+        log.shows(e, it);
+    }
+
+    /** What an elite leaves as it falls: a vengeful one hits whoever killed it, a splitting one leaves two. */
+    private void theFallen() {
+        for (Unit f : new ArrayList<>(foes)) {
+            if (f.hp > 0 || f.gone) continue;
+            f.gone = true;
+            log.fell(f);
+            if (f.affix == Unit.Affix.VENGEFUL && f.killer != null && f.killer.hp > 0) {
+                int dmg = Math.max(1, Stats.round(k.VENGE * f.power));
+                deal(f.killer, dmg, null);
+                log.vengeance(f, f.killer, dmg);
+            } else if (f.affix == Unit.Affix.SPLITTING) {
+                List<Unit> left = new ArrayList<>(2);
+                for (int i = 0; i < 2; i++) {
+                    Unit c = Unit.split(k, f);
+                    c.team = foes;
+                    c.slot = party.size() + foes.size();
+                    foes.add(c);
+                    left.add(c);
+                }
+                log.split(f, left);
+            }
+        }
+    }
+
+    private void afterTurn() {
+        theFallen();
+        for (int i = 0; i < stood.length; i++) {
+            Unit p = party.get(i);
+            if (stood[i] && p.hp <= 0) {
+                result.downs++;
+                result.fell[p.rank == UnitDef.Rank.FRONT ? 0 : 1]++;
+                log.fell(p);
+            }
+        }
+        checkEnd();
+    }
+
+    /** The fight ends the moment one side has nobody standing. */
+    private void checkEnd() {
+        if (!anyAlive(foes)) {
+            result.win = true;
+            over = true;
+        } else if (!anyAlive(party)) {
+            over = true;
+        }
+        if (over) log.ended(result.win);
+    }
+
+    private static boolean anyAlive(List<Unit> units) {
+        for (Unit u : units) if (u.hp > 0) return true;
+        return false;
+    }
+}

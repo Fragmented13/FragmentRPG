@@ -1,10 +1,28 @@
-# The d20 draft in the simulator: the core, Angel's calls, class powers, tricks, sidesteps and reactions (2026-12-11)
+# The d20 rules in the simulator: the core, Angel's calls, class powers, tricks, sidesteps and reactions (2026-12-11)
 
-Each file is what `rules_d20.py` printed for one command, run from `rules/` with Python 3.13. The model stands
-beside `rules_v0.py`: rules v0.3 stays the game's rules, and nothing here has a Java twin or a fixture test.
-`rules/results/*.txt` one folder up are v0.3's tables, for comparison. Two earlier states keep their tables and
+Each file is what `rules_d20.py` printed for one command, run from `rules/` with Python 3.13. Angel took what the
+model plays as the game's rules on Dec 11, and the Java rules (`dev.fragment.rpg.d20`) are held to these files:
+its `TablesTest` plays `runs.txt`, `runs_nh.txt`, `met.txt`, `fights.txt` and the two tier tables and must print
+the same characters, and its `TraceTest` the 50 fight logs below. So a file here changes only together with the
+model, and the Java tests then say whether the port still follows. `parts.txt` and the folders `core/` and
+`slice1/` are the model's alone: their switches have no twin in Java.
+`rules/results/*.txt` one folder up are v0.3's tables, which the old Java rules (`dev.fragment.rpg.rules`) are
+still held to until the fight in the game has moved. Two earlier states keep their tables and
 their own README, and the model still plays both roll for roll: `core/` (step 2, the core alone: `SET=core`) and
 `slice1/` (Angel's three calls, class powers and creature tricks: `SET=slice1`).
+
+The fixtures beside the tables, in `rules/traces/d20/` (made from the repository's root):
+
+| File | Command |
+|---|---|
+| `trace_NNN.txt`, N from 1 to 50 | `python3 rules/rules_d20.py trace N` (from `rules/`: `for i in $(seq 1 50); do python3 rules_d20.py trace $i > traces/d20/trace_$(printf %03d $i).txt; done`) |
+| `run_lines.txt` | `python3 rules/tools/run_lines_d20.py 300`: one line a run for each of the four parties |
+| `run_log.txt` | `python3 rules/tools/run_log_d20.py 1`: one whole run of each party, fight by fight and roll by roll |
+
+The Java simulator prints each of them too (`Sim`: `trace`, `lines`, `runlog`), so `diff` shows the first line
+where a port and the model part ways; `runlog 3` against `run_log_d20.py 3` is the quickest wide check (about
+15,700 lines). After a change to the model: `python3 tools/check_d20.py`, the tables (`tools/tables_d20.py`),
+these three, `python3 rules/tools/export_d20.py` for the Java data, then `mvn -q test`.
 
 New in the model since `slice1/` (Dec 11): the sidestep that Agility gives every party member, and a first
 reaction for each class (the Tank's Step In, the Warrior's Payback, the Mage's Afterglow, the Healer's Vigil).

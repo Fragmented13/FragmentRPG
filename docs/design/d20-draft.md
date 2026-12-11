@@ -2,7 +2,7 @@
 
 2026-12-10 · @Fragment
 
-A draft of the game's core after your step back of Dec 10. Whoever acts rolls one d20, a fight has a front and a back rank, a rest has a price, and a class bends into a style. Its core has been through the simulator since Dec 10: the die, ranks, the order, rests and doors. So have your three calls on it, the first slice (class powers and creature tricks) and, since Dec 11, sidesteps and a first reaction for each class. The rest has not, and nothing is built in the game. It stays a proposal until you take it.
+A draft of the game's core after your step back of Dec 10. Whoever acts rolls one d20, a fight has a front and a back rank, a rest has a price, and a class bends into a style. Its core has been through the simulator since Dec 10: the die, ranks, the order, rests and doors. So have your three calls on it, the first slice (class powers and creature tricks) and, since Dec 11, sidesteps and a first reaction for each class. You took these rules as the game's on Dec 11 ("Go ahead"): what the model plays is decided, and since the same day the Java rules match it roll for roll. The rest of this tab has not been simulated and stays a proposal: styles, trophies, dice as gear, weapon properties, rank passives, camp actions, events as checks and the nemesis. Nothing of the tab is in the game yet.
 
 ## Your calls of Dec 10
 
@@ -36,6 +36,7 @@ Every part of this draft rests on a call you made on Dec 10. What I added after 
 | The working names stand, and Armour is explained | "am only confused on armour cause thats like 'deffense'" and "the others seem fine" | The die: a worked roll |
 | The Chieftain's trick is mine to call | "Chieftain for that so whatever you want" | Dec 11, in the chat. Enemies; open questions |
 | Agility gives sidesteps, built with each class's first reaction | "Sure what you think is best" | Dec 11, in the chat. What a hero carries |
+| The rules the model plays are the game's rules: the die, ranks, the rolled order, rests and doors, class powers, tricks, sidesteps and reactions. The Java port starts | "Go ahead" | Dec 11, in the chat, to "Do you take these rules as the game's rules?". Order of work |
 
 ## Why change: most fights carry little risk today
 
@@ -97,7 +98,7 @@ The odds that follow, with the +5 everyone rolled on paper. This is arithmetic o
 | Luck | Flips a rest |
 | Potency against Resolve, the chance of a keyword | The same roll, read against Ward |
 | Speed order, with Initiative in round 1 | d20 + Speed, rolled once a fight. Speed is set by the class or the creature |
-| Agility | Sidesteps a rest, as Luck gives flips. Proposed on Dec 11 |
+| Agility | Sidesteps a rest, as Luck gives flips. In the rules since Dec 11 |
 | Health, Power, Magic, Mana, Flow, Threat, Crit Power, Signature charge | As today |
 
 The simulator's answer on Armour and Ward: they are set by the class or the creature, as Resolve and Threat are today. Health and mana still come from the attributes. Speed is set the same way since your call of Dec 10, and gear may move it.
@@ -208,7 +209,7 @@ A hero's build is a die, a weapon, a reaction, up to three trophies, a rank pass
 
 The flip is every hero's tool on the die. Dice kept from camp are one style's mark, not a slot. The powers' names are working names of our own.
 
-**The sidestep and the first reactions**, proposed on Dec 11 at your "Sure what you think is best". The sidestep is the party's answer to an enemy's die, as the flip is a hero's tool on their own. A reaction is the one a class brings. All five fire by themselves. The rules below are as the simulator left them: three first drafts changed on the way, and the section on the simulator says why.
+**The sidestep and the first reactions**, added on Dec 11 at your "Sure what you think is best". The sidestep is the party's answer to an enemy's die, as the flip is a hero's tool on their own. A reaction is the one a class brings. All five fire by themselves. The rules below are as the simulator left them: three first drafts changed on the way, and the section on the simulator says why.
 
 | Tool | Whose | The rule, as a first draft |
 | --- | --- | --- |
@@ -678,15 +679,15 @@ Nothing is built from this tab until the rules model has played it. Five steps, 
 
 1. You read this draft and answer the open questions below. Done on Dec 10 for the first thirteen.
 2. The core goes into the rules model beside v0.3: the die, ranks, a rolled order, Armour and Ward, camps with food, doors. The simulator tunes it to today's target: a player who slips on one turn in ten clears about two runs in three. Done on Dec 10: the section above.
-3. Your calls on what the simulator found are settled in the model, and the first slice is in with them: class powers and creature tricks. Done on Dec 10. The sidestep and the first reactions followed on Dec 11, so act 1's set is whole. Next, once you take the rules, the Java rules and their fixtures are made again to match the model.
-4. The fight in the game gets the die and two ranks. P3.4, the party's moves, follows from the new list of moves.
+3. Your calls on what the simulator found are settled in the model, and the first slice is in with them: class powers and creature tricks. Done on Dec 10. The sidestep and the first reactions followed on Dec 11, so act 1's set is whole. You took the rules on Dec 11, and the Java rules were made the same day. They play the model's fights and runs roll for roll: 50 fight logs, six tables, 1,200 runs and one whole run of each party come out equal, line for line. Done on Dec 11.
+4. The fight in the game gets the die and two ranks. P3.4, the party's moves, follows from the new list of moves. This step is next, and it starts with a board for you: the die on the screen, how a flip is offered, the turn's keys, and two ranks on the stage.
 5. Styles, trophies, dice as gear and camp actions come in slices, each through the simulator first.
 
 The clear rates stand on a narrow edge today: 3% more enemy damage costs about 15 points. So the die means a full retune, and step 2 is where this draft is most likely to change.
 
 ## Open questions for you
 
-You answered all thirteen below on Dec 10. One is open now, at the end of the last list: taking the rules.
+You answered all thirteen below on Dec 10. The last one, taking the rules, you answered on Dec 11. None is open.
 
 - [x] **Acts of seven stages.** Three acts of seven in place of nine, 21 stages for 27? An estimate, not a simulation: it takes about a fifth off a run, and deeper turns put about that back. Keep 9 for now
 - [x] **Styles for the Healer and the Tank.** My drafts are Dawn Priest and Seer, Warden and Anvil. Keep, rename or replace? Good dont like anvil
@@ -707,4 +708,5 @@ You answered all thirteen below on Dec 10. One is open now, at the end of the la
   Your word of Dec 11: "Sure what you think is best". So Agility gives sidesteps, and they go into the model with each class's first reaction.
 - [x] **The Chieftain.** He is a Trork, and wild swings would make him the run's hardest fight by far: both parties clear 42% with them. Keep him plain, or give him the swings and let me tune the rest down around him?
   Your word of Dec 11: "Chieftain for that so whatever you want". My call: he stays plain for now. When bosses get their own pass, the simulator tries him wild only while he is enraged, under half his health.
-- [ ] **Taking the rules.** The first reactions are in since Dec 11, and act 1's set is whole. Do you take these rules as the game's, so that the Java port and the die in the fight can start?
+- [x] **Taking the rules.** The first reactions are in since Dec 11, and act 1's set is whole. Do you take these rules as the game's, so that the Java port and the die in the fight can start?
+  Your word of Dec 11: "Go ahead". These rules are the game's rules. The Java rules are made to match the model first; the die and the two ranks in the fight follow, and nothing is installed in your game without your word.

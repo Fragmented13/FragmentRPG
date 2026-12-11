@@ -83,7 +83,7 @@ No set was found under the names Ghoul or Aberrant.
 
 ## The rules in Java (2026-11-29)
 
-No Hytale in this part. `dev.fragment.rpg.rules` is the model `rules/rules_v0.py` (v0.3) in plain Java.
+No Hytale in this part. `dev.fragment.rpg.rules` is the model `rules/rules_v0.py` (v0.3) in plain Java. (Since 2026-12-11 the game's rules are the d20 rules, in `dev.fragment.rpg.d20`: the next section. This package is what the stage and the world still play until they move over, and it goes then.)
 
 ### What the world side calls
 
@@ -123,6 +123,84 @@ for (Unit u = f.advance(); u != null; u = f.advance()) {    // null: the fight i
 The model's module-level numbers that are not in K were given names in `rules.json` (ACTS, ACT_STAGES, MINI_AT,
 BOSS_AT, ACT_LEVELS, LEVEL_EVERY, NORMAL_COUNT, ESCORTS, REVIVE_HP, HURT_BELOW, EVENT_AFTER). The switches only the
 older presets read (RHYTHM, SMART, FOCUS, POTION_QUICK and their numbers) are left out, as P1 says.
+
+## The d20 rules in Java (2026-12-11)
+
+No Hytale in this part. `dev.fragment.rpg.d20` is the model `rules/rules_d20.py` in plain Java: the game's rules
+since Angel took them on Dec 11 ("Go ahead"). It stands **beside** `dev.fragment.rpg.rules` (v0.3), which the stage
+and world classes still play; nothing outside the package and its tests imports it yet. When the fight in the game
+has moved over (the d20 tab's step 4), the old package, its tests and v0.3's fixtures go, and this one takes the
+name `dev.fragment.rpg.rules` (a rename of the package, of `rpg/d20/*.json` to `rpg/*.json` and of the test
+package; `dev.fragment.rpg.sim`'s `Fmt` and `Fixtures` stay). It was written as its own package, with its own
+copies of `Rng`, `Json` and the sums, so that the old one can be deleted whole and `main` builds the installed
+game until then.
+
+**What each class is for**
+
+| Class | What it holds |
+|---|---|
+| `Rules` | Every number, read from `rpg/d20/rules.json` by reflection as before: the model's `D`, what it still reads of `rules_v0`'s `K`, and the numbers the models keep in their code. An enemy kind has hp, dmg and enrage (no Resolve). It also keeps the odds' cache, emptied by `set` and `read`; a number assigned to a field directly needs a `copy()` first if it changes the die (`GRAZE`, `STAND`) |
+| `Skill`, `UnitDef`, `RulesData` | The data files. New fields: a skill's `reach` (arrow), `element` (fire, light), `blunt`, `area` (front, rank, back), `leap`, and the kind `hold` (Daybreak); a unit's `armour`, `ward`, `rank`, `speed`, a hero's `power` and `reaction`, a creature's `trick` and `undead`; a move's `when` may be `late` (from stage `VOLLEY_FROM`) or `pounce` (while the creature has its trick, with the weight `POUNCE`) |
+| `Unit` | A fighter. Kept from fight to fight: health, Signature charge, flips, class power uses, sidesteps. `enemy()` gives the creature its trick; `split()` is what a splitting elite leaves |
+| `Dice` | The die and the ranks as plain functions: `front`, `back`, `cands`, `areas`; `rolled` (what a roll needs and how many dice: every reason each way is counted and one of each cancels), `chances` (the odds, counted face by face), `damage`, `expect`, `sidesteps`, `staysDown`, `kwLands`. The interface can call these to show a move's odds before it is ordered |
+| `Roll` | One roll of a move: the dice, the small dice, a reading for each target. `alt(i)` and `read(dice)` show what turning a die over would do |
+| `Fight` | One fight in steps (below). `Fight.Result` carries the tallies the simulator's `met` prints |
+| `Intent`, `Order`, `Player`, `Supplies` | A shown move and how enemies choose; an order (guard, skill, power); whoever decides for the party; potions and food |
+| `FightLog`, `TextLog` | What happened, in order; and the same as the model's own log lines |
+| `Run`, `Stage` | A run: doors, the encounter, the Dungeon's dice, what a room leaves, the rest, the checkpoint. `Run.Tally` is the simulator's |
+
+**A fight asks three things.** `advance()` runs until the party must decide, and `asks()` says what:
+
+1. `ORDER`: the waiting member's action. Before it, at most one quick action (`sip()` or `power()`: Grit, Draw
+   Deep; `quickLeft()`, `canPower()`), then `act(order)`; `problem(order)` says why an order may not be given (out
+   of reach behind the front rank, numb, no mana, no use left). An attack on a rank of one's choice (Explosion) is
+   ordered by pointing at any enemy of the rank.
+2. `FLIP`: a hero with a flip left has rolled. `roll()` is the roll; `flip(i)` turns die `i` over, `flip(-1)`
+   leaves the dice. This can come **in an enemy's turn**: the Warrior's Payback is a Strike of his own, and its
+   roll waits for his flip like any other (`waiting()` is him). A roll by someone with no flip left is carried out
+   at once.
+3. `AGAIN`: the Warrior has acted and may spend his Onrush: `again(true)` asks for his second action (which has
+   no quick action), `again(false)` ends his turn. The model's player decides after seeing his first action, so
+   the rules ask there.
+
+Everything else fires by itself and is only told to the log: a sidestep, Step In, Vigil, Afterglow, a Zombie
+standing back up, a Ghoul's numbing, a vengeful or a splitting elite. A splitting elite **adds units to
+`fight.foes` in the middle of a fight** (their slots come after everyone's; they act from the next round): the
+stage will have to seat them.
+
+**What keeps it equal to the model** (all of it found right the first time, which the fixtures then showed):
+- The draws, in the model's order: the order roll of every unit as the fight is made (the fallen too); a round's
+  shown moves; a move's d20, a second d20 if any target makes it two dice, the actor's Chill d4, each target's
+  Buffet d4; a new shown move after an enemy acts, **even when the enemy has just died** to a Payback. In a run:
+  two door draws, the encounter, an elite's affix (its kind, then the enemy), a trap's d20, the Dungeon's draws,
+  the fight, and after a normal win one draw for food that today's `FOOD_DROP` of 0 never wins.
+- One roll, read by each target with the terms it had when the dice were drawn (`Roll.terms`): Step In is marked
+  used after the roll is read, as the model does.
+- Sums through `Stats.sum` wherever the model uses Python's `sum()`, and every product in the model's order.
+- `int(x + 0.5)` is `Stats.round`; `%d` of a float (Draw Deep's mana in the log) is a cast.
+
+**What is not here**: the model's switches for drafts that were measured and left out (`STAGGER_SOFT=0`,
+`SPEED_FIXED=0`, `ONE_ROLL=0`, `AIM_BACK=0`, `CHIEF_WILD`, `AURA`, `RAISE`, `LEVEL_AT`, `ON_RAISES`, and the
+numbers only they read). `rules/tools/export_d20.py` fails if one of them no longer has the value Java stands
+for. A rule behind such a switch is ported when it is taken (the witch's chant with act 2's tools). Keys that are
+numbers work as in the model (`AGI_PER_SIDE=0`, `STEP_IN=2`, `BOSS.dmg=2.5` ...).
+
+**The simulator and the simulated player** (`src/test/.../d20/sim`): `Sim` has the model's commands and prints
+the model's output (`fights`, `runs`, `met`, `tiers`, `tune`, `trace`), and two more: `lines` (one line a run) and
+`runlog` (whole runs fight by fight; `rules/tools/run_log_d20.py` is its twin). `mvn -q test-compile exec:java
+-Dexec.args="runs 1000"` plays the d20 rules now; `v03` before a command plays rules v0.3's simulator, and `cues`
+and `pace` go to it by themselves while the stage plays v0.3. 6,000 runs take about 8 s (the model: over 3 minutes), and
+the six tables 37 s (the model: 14 minutes). `SimPlayer` is the model's player: `choose_action`, the flips,
+Onrush, the quick actions, doors, rests, drinking. Game code never calls it.
+
+**The tests** (97, in `src/test/.../d20`): `TraceTest` (50 fight logs line for line, `rules/traces/d20`),
+`TablesTest` (six tables character for character, `rules/results/d20`; 1,200 runs one by one; one whole run of
+each party line for line, 5,914 lines; the clear rates within 3 points of the d20 tab), `RulesTest` (24 rules
+worked by hand on loaded dice: `Loaded` makes the next d20s and d4s show named faces; an enemy's move is set with
+`shows`), `RunTest` (doors, food, the three rests, the feast, the checkpoint), `DataTest` (the numbers of the tab,
+every class's and creature's numbers, and that the package imports neither the game nor another package of the
+plugin). Beyond the fixtures, 25 runs of each party were compared line for line once (126,696 lines, every affix
+and every move among them).
 
 ## The stage player (2026-11-29)
 

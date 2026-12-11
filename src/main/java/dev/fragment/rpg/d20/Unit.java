@@ -1,0 +1,286 @@
+package dev.fragment.rpg.d20;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * One fighter on either side: a hero, an ally (a creature in a party seat) or an enemy. All three are built the same
+ * way, from attribute points shared out by the definition's six weights; Armour, Ward, rank and Speed come from the
+ * class or the creature and no level changes them. Health, Signature charge, flips, class power uses and sidesteps
+ * carry from fight to fight; everything under "within a fight" starts fresh ({@link #reset}).
+ */
+public final class Unit {
+    public static final int PARTY = 0, ENEMIES = 1;
+
+    /** What the Dungeon's dice, or an elite's door, put on an enemy. */
+    public enum Affix {
+        ARMOURED, SWIFT, REGENERATING, VENGEFUL, SPLITTING;
+
+        public final String word = name().toLowerCase(java.util.Locale.ROOT);
+    }
+
+    public final String name;
+    public final UnitDef def;
+    public final int level;
+    /** PARTY or ENEMIES. */
+    public final int side;
+    /** Might, Mind, Agility, Vitality, Spirit, Luck (the indexes are in Stats). */
+    public final int[] attrs;
+    /** The place in this fight: the party first, then the enemies; what an elite leaves as it splits comes last. */
+    public int slot;
+
+    /** An armoured elite has more; what a splitting one leaves has less. */
+    public int maxHp;
+    public double power, magic;
+    public final double maxMana, flow, critPow;
+    public final double threat;
+    /** At or under this share of health the unit acts twice a round. 0: never. */
+    public final double enrage;
+    /** Traits: the multiplier on damage dealt, and on damage taken. */
+    public final double out, inn;
+    /** The number a blade, a claw or an arrow must reach, and the number a spell must reach. */
+    public final int armour, ward;
+    public final UnitDef.Rank rank;
+    /** Added to the order roll. */
+    public final int speed;
+    public final boolean hero, undead;
+    /** The bar: Strike and the skills known at this level. */
+    public final List<Skill> kit;
+    public final Skill sig;
+    /** A hero's class power, with its uses until the next camp; null for none. */
+    public final UnitDef.Power classPower;
+    /** A hero's reaction; null for none. */
+    public final UnitDef.Reaction reaction;
+    public final int flipsMax, usesMax, sidesMax;
+
+    // a creature's trick (UnitDef.Trick), once it has it
+    public boolean wild, pack, pounces, stands, brittle, numbs;
+    /** Null for none. */
+    public Affix affix;
+    /** A mini-boss or a boss. */
+    public boolean big;
+    /** The stage of the run an enemy is met at. */
+    public int stage = 1;
+    /** Its side in this fight, the living and the fallen. */
+    public List<Unit> team;
+
+    // kept from fight to fight
+    public int hp;
+    /** Signature charge, 100 when ready. It goes under 0 as the Signature is used, so that action charges nothing. */
+    public int sigc;
+    /** Dice a hero may still turn over, class power uses and sidesteps left: a camp gives them back. */
+    public int flips, uses, sides;
+
+    // within a fight
+    public double mana;
+    public int burnT;
+    public double burnD;
+    public int chill, buffet, steady;
+    /** Staggered: its next roll is the lower of two dice with Rules.STAGGER_OFF taken off. */
+    public boolean stag;
+    public boolean guard;
+    public double shield;
+    public int shieldT, rally;
+    /** The share of damage the party's cover takes off, while coverT lasts. */
+    public double cover;
+    public int coverT, taunt;
+    /** An enemy's shown moves, the next one first. */
+    public final List<Intent> intents = new ArrayList<>();
+    /** An enemy has used its once-a-fight move. */
+    public boolean once;
+    /** The order roll: d20 + Speed, rolled once a fight. */
+    public int order;
+    /** Nothing has hurt it since its last turn began (a regenerating elite heals only then). */
+    public boolean unhurt;
+    /** Who brought it to 0, for a vengeful elite; null if nobody's blow did. */
+    public Unit killer;
+    /** A fallen enemy whose dying has been played. */
+    public boolean gone;
+    /** Turns it still cowers from a Daybreak: it does not act, and is freed the moment it is hurt. */
+    public int cower;
+    /** Numbed by a Ghoul: its next turn is a Strike or a Guard. */
+    public int numb;
+    /** Has used its Onrush, or its Daybreak, in this fight. */
+    public boolean surged, dawned;
+    /** A reaction used this round: Step In, Payback, Vigil. */
+    public boolean stepped, paid, vigiled;
+    /** The party member whose Step In, and whose Vigil, stands by this one; null for none. */
+    public Unit stepper, keeper;
+
+    private Unit(Rules k, UnitDef def, int level, int side, int points, double hpMult, double dmgMult, double enrage, int traits, boolean hero) {
+        this.name = def.name;
+        this.def = def;
+        this.level = level;
+        this.side = side;
+        int[] a = Stats.alloc(points, def.w);
+        attrs = a;
+        maxHp = Stats.round((k.HP_BASE + k.HP_PER_VIT * a[Stats.VITALITY]) * hpMult);
+        power = (k.STAT_BASE + a[Stats.MIGHT]) * dmgMult;
+        magic = (k.STAT_BASE + a[Stats.MIND]) * dmgMult;
+        maxMana = k.MANA_PER_SPI * a[Stats.SPIRIT];
+        flow = k.FLOW_BASE + k.FLOW_PER_SPI * a[Stats.SPIRIT];
+        critPow = k.CRITPOW_BASE + k.CRITPOW_PER_MIGHT * a[Stats.MIGHT];
+        threat = def.threat;
+        this.enrage = enrage;
+        out = 1.0 + k.TRAIT_OUT * traits;
+        inn = 1.0 - k.TRAIT_IN * traits;
+        armour = def.armour;
+        ward = def.ward;
+        rank = def.rank;
+        speed = def.speed;
+        this.hero = hero;
+        undead = def.undead;
+        kit = List.copyOf(def.kitAt(level));
+        sig = def.sig;
+        flipsMax = hero ? (int) (k.FLIP_PER_LUCK * a[Stats.LUCK]) : 0;
+        classPower = hero && k.POWERS != 0 ? def.power : null;
+        usesMax = classPower != null ? k.POWER_USES : 0;
+        boolean dodges = side == PARTY && (hero || k.ALLY_SIDES != 0) && k.AGI_PER_SIDE > 0;
+        sidesMax = dodges ? a[Stats.AGILITY] / k.AGI_PER_SIDE : 0;
+        UnitDef.Reaction r = hero && k.REACTIONS != 0 ? def.reaction : null;
+        if (r != null) {
+            boolean on = switch (r) {
+                case STEP_IN -> k.STEP_IN != 0;
+                case PAYBACK -> k.PAYBACK != 0;
+                case AFTERGLOW -> k.AFTERGLOW != 0;
+                case VIGIL -> k.VIGIL != 0;
+            };
+            if (!on) r = null;
+        }
+        reaction = r;
+        hp = maxHp;
+        sigc = 0;
+        flips = flipsMax;
+        uses = usesMax;
+        sides = sidesMax;
+        reset(k);
+    }
+
+    /** Gear, until real items exist: plain attribute points, none at level 1. */
+    public static int gear(Rules k, int level) {
+        return Math.max(0, level - k.GEAR_LAG);
+    }
+
+    public static Unit hero(Rules k, UnitDef def, int level) {
+        return new Unit(k, def, level, PARTY, k.HERO_BASE + k.PER_LEVEL * (level - 1) + gear(k, level), 1.0, 1.0, 0.0,
+                level / k.HERO_TRAIT_EVERY, true);
+    }
+
+    /** A creature in a party seat. A Wolf has the pack as its passive. */
+    public static Unit ally(Rules k, UnitDef def, int level) {
+        Unit u = new Unit(k, def, level, PARTY, k.ALLY_BASE + k.PER_LEVEL * (level - 1) + gear(k, level), 1.0, 1.0, 0.0,
+                level / k.ALLY_TRAIT_EVERY, false);
+        u.pack = k.TRICKS != 0 && k.PACK != 0 && k.ALLY_PACK != 0 && def.trick == UnitDef.Trick.PACK;
+        return u;
+    }
+
+    /**
+     * An enemy met at a stage: its kind's multipliers, more health each act, more of both for each hero after the first
+     * and more damage for each difficulty tier; and its creature's trick.
+     */
+    public static Unit enemy(Rules k, UnitDef def, Stage st, Rules.EnemyKind kind, boolean big, int heroes) {
+        double act = 1.0 + k.ACT_STEP * (st.act - 1);
+        double hp = kind.hp * act * (1.0 + k.ACT_HP * (st.act - 1)) * (1.0 + k.COOP_HP * (heroes - 1));
+        double dmg = kind.dmg * (1.0 + k.ACT_DMG * (st.act - 1)) * (1.0 + k.COOP_DMG * (heroes - 1)) * (1.0 + k.TIER_STEP * k.TIER);
+        Unit u = new Unit(k, def, st.level, ENEMIES, k.ENEMY_BASE + k.ENEMY_PER_LEVEL * (st.level - 1), hp, dmg, kind.enrage, 0, false);
+        u.stage = st.stage;
+        u.big = big;
+        u.tricks(k);
+        return u;
+    }
+
+    /** One of the two a splitting elite leaves: its creature at its level, with its Power and Magic and a share of its health. */
+    static Unit split(Rules k, Unit f) {
+        Unit c = new Unit(k, f.def, f.level, ENEMIES, k.ENEMY_BASE + k.ENEMY_PER_LEVEL * (f.level - 1), 1.0, 1.0, 0.0, 0, false);
+        c.power = f.power;
+        c.magic = f.magic;
+        c.stage = f.stage;
+        c.tricks(k);
+        c.maxHp = c.hp = Math.max(1, Stats.round(k.SPLIT * f.maxHp));
+        c.order = f.order;
+        return c;
+    }
+
+    /** Gives an enemy its creature's trick, from the stage the tricks arrive at. */
+    private void tricks(Rules k) {
+        boolean on = k.TRICKS != 0 && stage >= k.TRICKS_FROM;
+        UnitDef.Trick t = def.trick;
+        wild = on && k.WILD != 0 && t == UnitDef.Trick.WILD;
+        pack = on && k.PACK != 0 && t == UnitDef.Trick.PACK;
+        pounces = on && k.POUNCE > 0 && t == UnitDef.Trick.PACK;
+        stands = on && k.STAND > 0 && t == UnitDef.Trick.STANDS;
+        brittle = on && k.BLUNT != 1.0 && t == UnitDef.Trick.BRITTLE;
+        numbs = on && k.NUMB != 0 && t == UnitDef.Trick.NUMBS;
+    }
+
+    /** A fight starts: a quarter of the mana pool, and nothing left over from the last fight. */
+    public void reset(Rules k) {
+        mana = maxMana * k.START_MANA;
+        burnT = 0;
+        burnD = 0.0;
+        chill = 0;
+        buffet = 0;
+        stag = false;
+        steady = 0;
+        guard = false;
+        shield = 0.0;
+        shieldT = 0;
+        rally = 0;
+        cover = 0.0;
+        coverT = 0;
+        taunt = 0;
+        intents.clear();
+        once = false;
+        order = 0;
+        unhurt = true;
+        killer = null;
+        gone = false;
+        cower = 0;
+        numb = 0;
+        surged = false;
+        dawned = false;
+        stepped = false;
+        paid = false;
+        vigiled = false;
+    }
+
+    /** After a level-up: the same share of health as before, and what was left of everything a camp gives back. */
+    public void carry(Unit old) {
+        hp = old.hp > 0 ? Math.max(1, Stats.round((double) (maxHp * old.hp) / old.maxHp)) : 0;
+        sigc = old.sigc;
+        flips = Math.min(flipsMax, old.flips);
+        uses = Math.min(usesMax, old.uses);
+        sides = Math.min(sidesMax, old.sides);
+    }
+
+    /** What a camp gives back: full health (the fallen stand), flips, class power uses, sidesteps. */
+    public void rest() {
+        hp = maxHp;
+        flips = flipsMax;
+        uses = usesMax;
+        sides = sidesMax;
+    }
+
+    /** Actions a round: a boss acts twice once its health is at or under its enrage share. */
+    public int acts() {
+        return enrage != 0.0 && hp <= enrage * maxHp ? 2 : 1;
+    }
+
+    public boolean has(Skill.Keyword kw) {
+        return switch (kw) {
+            case BURN -> burnT > 0;
+            case CHILL -> chill > 0;
+            case BUFFET -> buffet > 0;
+            case STAGGER -> stag;
+        };
+    }
+
+    public boolean alive() {
+        return hp > 0;
+    }
+
+    @Override
+    public String toString() {
+        return name;
+    }
+}

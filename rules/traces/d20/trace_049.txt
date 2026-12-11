@@ -1,0 +1,100 @@
+Tank               L5 front hp 114 power 10.0 magic  6.0 speed  4 Armour 16 Ward 14 mana  48 flow  6.0 flips 1 Grit 2 sidesteps 0 Step In
+Warrior            L5 front hp  78 power 15.0 magic  5.0 speed  6 Armour 14 Ward 13 mana  24 flow  4.5 flips 2 Onrush 2 sidesteps 1 Payback
+Mage               L5 back  hp  60 power  5.0 magic 15.0 speed  5 Armour 11 Ward 16 mana  72 flow  7.5 flips 1 Draw Deep 2 sidesteps 1 Afterglow
+Healer             L5 back  hp  66 power  6.0 magic 13.0 speed  5 Armour 12 Ward 17 mana  88 flow  8.5 flips 0 Daybreak 2 sidesteps 1 Vigil
+Trork Chieftain    L5 front hp 408 power 51.7 magic 12.9 speed  5 Armour 15 Ward 15 mana   8 flow  3.5 flips 0
+Zombie             L5 front hp  96 power 36.6 magic 11.3 speed  4 Armour  9 Ward 10 mana  24 flow  4.5 flips 0
+Wolf               L5 front hp  51 power 42.2 magic 11.3 speed  8 Armour 13 Ward 11 mana   8 flow  3.5 flips 0
+order: Warrior 24, Healer 24, Trork Chieftain 24, Tank 21, Zombie 19, Wolf 17, Mage 11
+round 1
+  Warrior Cleave Trork Chieftain: rolls 15, needs 10: hit for 15 (393 left)
+  Warrior Cleave Zombie: rolls 15, needs 4: hit for 15 (81 left)
+  Warrior Cleave Wolf: rolls 15, needs 8: hit for 15 (36 left)
+  Healer Daybreak Zombie: rolls 19, needs 5: it cowers
+  Trork Chieftain Crush Warrior: rolls 18/13, needs 9: hit, sidestepped: a graze for 48 (30 left)
+  Tank Bulwark
+  Zombie cowers
+  Wolf Pounce Healer: rolls 10/11, needs 7: hit, sidestepped: a graze for 19 (47 left)
+  Mage Explosion Trork Chieftain: rolls 7, needs 10: graze for 7 (386 left)
+  Mage Explosion Zombie: rolls 7, needs 5: hit for 13 (68 left)
+    Zombie: burn
+  Mage Explosion Wolf: rolls 7, needs 6: hit for 13 (23 left)
+    Wolf: burn
+round 2
+  Warrior drinks a potion (61)
+  Warrior Heavy Blow Wolf: rolls 14, flips a 7, needs 8: hit for 30 (0 left)
+  Healer Daybreak Zombie: rolls 17, needs 5: it cowers
+  Trork Chieftain Crush Tank: rolls 1, needs 11: a miss
+  Tank Shield Bash Trork Chieftain: rolls 18, flips a 3, needs 10: hit for 11 (375 left)
+    Trork Chieftain: stagger
+  Zombie burns (61 left)
+  Zombie Bite Tank: rolls 10, needs 11: graze for 17 (114 left)
+  Mage: Draw Deep (35 mana)
+  Mage Explosion Trork Chieftain: rolls 10, needs 10: hit for 13 (362 left)
+    Trork Chieftain: burn
+  Mage Explosion Zombie: rolls 10, needs 5: hit for 13 (48 left)
+    Zombie: burn
+round 3
+  Warrior Strike Zombie: rolls 20, needs 4: crit for 29 (19 left)
+  Warrior: Onrush
+  Warrior Shatter Zombie: rolls 11, needs 4: hit for 22 (0 left)
+  Healer Smite Trork Chieftain: rolls 15, needs 10: hit for 24 (338 left)
+  Trork Chieftain burns (331 left)
+  Trork Chieftain Heavy Swing Tank: rolls 18/4 -5, needs 11: a miss
+  Tank Bulwark
+  Mage Frost Bolt Trork Chieftain: rolls 19, flips a 2, needs 10: hit for 24 (307 left)
+    Trork Chieftain: chill
+    Mage: Afterglow, 12 more on Trork Chieftain (295 left)
+round 4
+  Warrior Strike Trork Chieftain: rolls 7, needs 10: graze for 8 (287 left)
+  Warrior: Onrush
+  Warrior Execute Trork Chieftain: rolls 18, needs 10: hit for 54 (233 left)
+  Healer Smite Trork Chieftain: rolls 10, needs 10: hit for 24 (209 left)
+  Trork Chieftain burns (202 left)
+  Trork Chieftain Sweep Tank: rolls 18/18 -4, needs 11: hit for 43 (114 left)
+  Trork Chieftain Sweep Warrior: rolls 18/18 -4, needs 9: hit for 43 (18 left)
+    Healer: Vigil, Warrior mended (26)
+  Tank guards
+  Mage Frost Bolt Trork Chieftain: rolls 10, needs 10: hit for 24 (178 left)
+    Trork Chieftain: chill
+round 5
+  Warrior guards
+  Healer Mend (16 each)
+  Trork Chieftain Sweep Tank: rolls 14/12 -3, needs 11: graze for 11 (106 left)
+  Trork Chieftain Sweep Warrior: rolls 14/12 -3, needs 9: hit for 21 (21 left)
+    Healer: Vigil, Warrior mended (29)
+  Tank Taunt
+  Mage: Draw Deep (35 mana)
+  Mage Frost Bolt Trork Chieftain: rolls 18, needs 10: hit for 24 (154 left)
+    Trork Chieftain: chill
+    Mage: Afterglow, 12 more on Trork Chieftain (142 left)
+  Trork Chieftain Crush Tank: rolls 20 -2, needs 11: crit for 166 (0 left)
+round 6
+  Warrior Shatter Trork Chieftain: rolls 13, needs 10: hit for 22 (120 left)
+  Healer Revival (21 each)
+  Trork Chieftain Heavy Swing Tank: rolls 1 -1, needs 11: a miss
+  Mage Strike Trork Chieftain: rolls 6, needs 10: graze for 5 (115 left)
+  Trork Chieftain Howl
+round 7
+  Warrior Shatter Trork Chieftain: rolls 14, flips a 7, needs 10: hit for 22 (93 left)
+  Healer Mend (16 each)
+  Trork Chieftain Crush Tank: rolls 6, needs 11: a miss
+  Tank guards
+  Mage Frost Bolt Trork Chieftain: rolls 18, needs 10: hit for 24 (69 left)
+    Trork Chieftain: chill
+    Mage: Afterglow, 12 more on Trork Chieftain (57 left)
+  Trork Chieftain Sweep Tank: rolls 7/16 -4, needs 11: a miss
+  Trork Chieftain Sweep Warrior: rolls 7/16 -4, needs 9: a miss
+round 8
+  Warrior Strike Trork Chieftain: rolls 7, needs 10: graze for 8 (49 left)
+  Healer Smite Trork Chieftain: rolls 10, needs 10: hit for 19 (30 left)
+  Trork Chieftain Crush Tank: rolls 3/10 -1, needs 11: a miss
+  Tank Bastion
+  Mage Inferno Trork Chieftain: rolls 7, needs 10: graze for 13 (17 left)
+    Trork Chieftain: burn
+  Trork Chieftain Crush Tank: rolls 20 -1, needs 11: crit for 83 (0 left)
+round 9
+  Warrior guards
+  Healer Smite Trork Chieftain: rolls 9, needs 10: graze for 12 (5 left)
+  Trork Chieftain burns (0 left)
+{'win': True, 'rounds': 9, 'pa': 35, 'ea': 14, 'downs': 2, 'flips': 4}
