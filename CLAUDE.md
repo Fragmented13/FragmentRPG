@@ -416,7 +416,7 @@ A line with a bear and a wolf in it is long, so it is seen from further away and
 built, or two ranks under a higher eye, is Angel's call (P3 tab, "Open"). A player's own hour of the day works
 (check 14) and was tried on the stage: it changes the picture's colour and gives no long shadows; none is chosen.
 **He said "Next" the same afternoon (14:37 his time), and step 4's first board went to him: three tall pictures in
-the chat** (`d20_board_1_the_roll.jpg`, `d20_board_2_the_flip_and_keys.jpg`, `d20_board_3_two_ranks.jpg`; drawn by
+the chat** (`d20_board_1_the_roll.jpg`, `d20_board_2b_the_flip_and_keys.jpg`, `d20_board_3_two_ranks.jpg`; drawn by
 `design/render/dice3.py`; the first two over frames of his game, so outside the repository). **Nothing of it is
 decided or built; it waits on his word.** What it proposes (`docs/prompts.md`, "The d20 rules in the game", has it
 point by point): the die lands in the move's ribbon with what it needed, and the result stands over the damage
@@ -425,7 +425,7 @@ bar's place and only when the other face reads better, left-click to keep and ri
 cannot answer: the game reports a key only when it changes the slot in hand); the class power is the sixth cell on
 every class (the d20 tab's row), quick as the potion is, with Onrush armed before the Warrior's first blow; chips
 over a hero's plate for flips, sidesteps and the power's uses; what fires by itself is a tag over the unit. Said
-on the board and still to be designed: from level 9 a hero knows five skills and the bar holds four beside the
+on the board and still to be designed: from level 9 (the Mage: 11) a hero knows five skills and the bar holds four beside the
 power (a choice at a camp; not in the model), and the powers have no paintings (the Mage's cell wears her cap).
 **The ranks went to him two ways, measured**: the line (today's echelon with 1.2 blocks free before each back
 rank; every unit about 6% smaller than today, nothing else changed) and the columns (an eye 33 degrees down, each

@@ -2391,7 +2391,7 @@ Wolf, Trork Warrior and Skeleton Archer).
 - **The keys**: the class power on the sixth cell for every class (the d20 tab's own row: it takes a skill's
   place), marked quick as the potion is; Onrush armed before the Warrior's first blow, so that he is not asked
   after every action; chips over a hero's plate for flips, sidesteps and the power's uses. Said on the board:
-  from level 9 a hero knows five skills and the bar holds four beside the power, a choice at a camp that is
+  from level 9 (the Mage: 11) a hero knows five skills and the bar holds four beside the power, a choice at a camp that is
   neither built nor in the model; and the power's picture is the Mage's cap as a stand-in.
 - **What fires by itself**: a tag over the unit (the sidestep and the four reactions).
 - **The ranks**, two ways, with how tall each unit stands at 1080.
@@ -2434,6 +2434,11 @@ the frame of her turn.
 
 **Asked of him**: whether both rank layouts go into a trial build to be stood in his game, since block figures
 cannot show how his creatures look from above.
+
+**The second picture went to him twice.** Its first copy said that from level 9 a hero knows five skills; that is
+the Tank, the Warrior and the Healer, and the Mage reaches five at level 11 (Explosion takes Fireball's place at
+5). I had typed the level; the script now reads it from the model's kits, and the copy to use is
+`d20_board_2b_the_flip_and_keys.jpg`. Step In's line also says "a round's first attack" now.
 
 **The design doc**: the draft tab rev 416 to 417 (the order of work's step 4 says that the first board went to
 him and waits on his word; no change by him since rev 416). Nothing else in it changed: a board is a proposal.

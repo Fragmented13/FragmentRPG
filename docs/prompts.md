@@ -578,7 +578,7 @@ log, "the first board of the d20 fight"). Nothing of it is decided or built. Wha
    `Fight.Ask.AGAIN` with yes. The rules would also let him decide after the blow, as the simulated player does;
    asked after every action while he has a use left, that is a question on most of his turns to a player who
    saves it for the boss.
-   From level 9 a hero knows five skills and the bar holds four beside the power: a choice at a camp, which
+   From level 9 (the Mage: 11) a hero knows five skills and the bar holds four beside the power: a choice at a camp, which
    neither the model nor the game has yet (the model plays every skill and the power besides).
    Over a hero's plate: chips for flips, sidesteps and the power's uses, each only while there is one to count.
 4. The ranks, two ways, both measured with a port of `Stage.side` and `Stage.fit` (it prints StageTable's

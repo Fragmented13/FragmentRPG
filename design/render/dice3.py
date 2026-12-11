@@ -82,13 +82,19 @@ def example():
     heroes = {u.name: u for u in M.make_party("coop", 3)}
     tank = heroes["Tank"]
     blade = M.chances(14 - M.D["BONUS"], None, 0, 0, False)         # a blade against Armour 14, the draft's worked roll
+    full = {}                                                       # the level at which each class holds five skills beside Strike
+    for level in range(1, 16):
+        for u in M.make_party("coop", level):
+            if len(u.kit) - 1 >= 5:
+                full.setdefault(u.name, level)
+    assert len(full) == 4, "a class never fills the bar's five skill cells"
     return dict(mage=mage, bear=bear, wolf=wolf, trork=trork, need=need, odds=c, read=read, fireball=fb,
                 echo=max(1, int(read[18][2] * M.D["ECHO"] + 0.5)), afterglow=int(M.D["AFTERGLOW"]),
                 blade=blade, blade_need=14 - int(M.D["BONUS"]), graze=int(M.D["GRAZE"]), bonus=int(M.D["BONUS"]),
                 uses=int(M.D["POWER_USES"]), draw=int(M.D["DRAW"] * mage.max_mana), grit=int(M.D["GRIT"] * tank.max_hp + 0.5),
                 tank=tank, heroes=heroes, daybreak=int(M.D["DAYBREAK"]), cover=int(M.D["COVER"]),
                 side_per=int(M.D["AGI_PER_SIDE"]), payback=int(M.D["PAYBACK"]), vigil_mana=int(M.D["VIGIL_MANA"]),
-                stagger=int(M.D["STAGGER_OFF"]))
+                stagger=int(M.D["STAGGER_OFF"]), full=full)
 
 
 # ------------------------------------------------------------------------------------------------ pieces
@@ -543,7 +549,7 @@ def plate_row(ex):
 def by_itself(ex):
     """What fires by itself: a tag over the unit, no key."""
     rows = [("SIDESTEP", (150, 230, 170), "a blow worth a third of your health grazes instead"),
-            ("STEP IN", PALE, "Tank: the first attack on an ally in his rank keeps the lower die"),
+            ("STEP IN", PALE, "Tank: a round's first attack on an ally in his rank keeps the lower die"),
             ("PAYBACK", PALE, "Warrior: an attack on him that shows %d or less is struck back" % ex["payback"]),
             ("AFTERGLOW", (255, 214, 150), "Mage: a paid spell that shows %d or more lands again at half" % ex["afterglow"]),
             ("VIGIL", PALE, "Healer: mends an ally a blow leaves under a third, for %d mana" % ex["vigil_mana"])]
@@ -551,7 +557,8 @@ def by_itself(ex):
     for i, (name, colour, what) in enumerate(rows):
         y = 8 + i * 84
         put_chip(row, name, 48, y, colour=colour, px=28, h=56, minw=250, weight="ExtraBold", tone=GOLD if i == 3 else None)
-        label(row, what, 320, y + 8, 35, DIM, anchor="la", weight="Medium")
+        assert inter("Medium", 33).getlength(what) <= BW - 320 - 40, what          # a line that would run off the board
+        label(row, what, 320, y + 9, 33, DIM, anchor="la", weight="Medium")
     return row
 
 
@@ -565,15 +572,18 @@ def board_flip(ex):
     b.picture(bar_row(ex), frame=False, gap=8)
     b.say("One key for every class, and %d uses until the next camp. The picture is the Mage's cap as a stand-in: the powers are not painted yet." % ex["uses"])
     b.picture(powers_grid(ex), frame=False, gap=8)
-    b.say("From level 9 a hero knows five skills, and the bar holds four beside the power: which four is chosen at a camp. "
-          "That is the draft's rule (the power takes a skill's place). It is not built or played yet.")
+    levels = sorted(set(ex["full"].values()))
+    late = [n for n, l in ex["full"].items() if l != levels[0]]
+    b.say("From level %d%s a hero knows five skills, and the bar holds four beside the power: which four is chosen at a camp. "
+          "That is the draft's rule (the power takes a skill's place). It is not built or played yet."
+          % (levels[0], "".join(" (the %s: %d)" % (n, ex["full"][n]) for n in late)))
     b.head("What you have left")
     b.picture(plate_row(ex), frame=False, gap=8)
     b.say("Flips, sidesteps and the power's uses stand over the plate while there is one to count. A camp gives them back.")
     b.head("What fires by itself")
     b.picture(by_itself(ex), frame=False, gap=8)
     b.say("No key and no question: a tag flashes over the unit as it happens.")
-    b.save("d20_board_2_the_flip_and_keys.jpg")
+    b.save("d20_board_2b_the_flip_and_keys.jpg")
 
 
 # ------------------------------------------------------------------------------------------------ the stage, ported
