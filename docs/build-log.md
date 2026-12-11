@@ -2113,3 +2113,92 @@ clear rates said little; and my own row "a level-up chosen at a camp" did not su
 
 **Open**: his calls on the seven questions. Then, by the tab's order: those calls settled in the model, and only
 when he takes the core, the Java rules and their fixtures (step 3). Nothing of P3 moved.
+
+## 2026-12-10, 17:40 to 18:05 and 20:22 to 21:00 Central: his seven answers settled in the d20 model, and the first slice (class powers, creature tricks)
+
+His word (Dec 10, 18:37 his time): "alright answered and whatever you think is best is to start from", with the
+tab's seven open questions answered in the doc. Read as: settle the answers, then start where I had said I would
+(class powers and creature tricks in the model before any Java port). The session stalled for two hours in the
+middle with nothing running (a wait written as one long `sleep` was refused, and the turn stopped there); he sent
+the same message again at 21:22 his time and it went on from the scratch files.
+
+**His answers** (verbatim in the tab's checklist and now in its first table)
+- A Stagger: "yes i think so do that but i also think include a debuff of like minus 5 of roll". Read as both:
+  the Staggered unit keeps its action, and its next roll is the lower of two dice with 5 taken off.
+- Guard also halving: "yea i think so". The order with a Speed that does not grow: "yes i think thats fine maybe
+  affected by like gear?". Without a healer: "i think wait for 2ndry thing like you say mending/reactions". The
+  Tank's Juggernaut: "thats fine for now". A second change of style: "if the opportunity is there i think or maybe
+  not for now, maybe add it later after game is complete". The names: "am only confused on armour cause thats
+  like 'deffense'... so i would need to roll a 12 armour to hit?? that doesnt make sense the others seem fine".
+- Armour was my sentence's fault ("the number a blade must roll to hit"). Answered in the chat and in the tab with
+  a worked roll: it is the target's defence; the attacker's d20 + 5 must reach it; a Trork Warrior's 14 is a 9 or
+  more on the die, the Tank's 16 an 11 or more.
+
+**In the model** (`rules/rules_d20.py`; nothing under `src/`, and rules v0.3 untouched)
+- The three calls: `STAGGER_SOFT=1` with `STAGGER_OFF=5` (the Stagger waits for the unit's next roll, so a mend
+  does not use it up; then steady as in v0.3), `GUARD_CUT=0.5`, `SPEED_FIXED=1` with a Speed in `NUM` (what
+  2 + Agility gave each at level 1: 4 to 9). Every reason for two dice is now counted both ways (`rolled`), small
+  dice can be two on and one off, and `chances` also gives the odds of a hit and of a graze with a high die.
+- Class powers (`POWERS`, two uses until the next camp, one quick action a turn): Grit (quick, a fifth of the
+  Tank's health), Onrush (a second action), Draw Deep (quick, a quarter of the Mage's mana), Daybreak (the
+  Healer's action: one roll against each undead's Ward, a hit or a crit holds it for 2 turns until it is hurt).
+- Tricks (`TRICKS`, from stage 1): the Trork Warrior's wild swings, the Wolf's pack and Pounce (the party's Wolf
+  has the pack), the Zombie that stands at 1 unless the killing blow was fire, light, a crit or its die showed 11
+  or more, the Archer that blunt blows hurt double, the Ghoul's Rend that numbs (a Strike or a Guard next turn).
+- `SET=core` puts step 2's model back. A new rule draws nothing and changes no choice of the simulated player
+  while its key is off: `trace 1`, `fights 200` and `tune 60` under `SET=core` came out the same as from the
+  committed file, byte for byte. Step 2's tables moved to `rules/results/d20/core/` with their README.
+- `tools/check_d20.py`: 1,721 checks (the three calls, each power and trick, the new odds against 200,000 rolls,
+  Speed against 2 + Agility at level 1, and step 2's trace under `SET=core`). `tools/tables_d20.py` is new: it
+  makes every table again, two jobs at a time (13.5 minutes). `tools/stagger_d20.py` now starts from `SET=core`.
+
+**The numbers**
+- The calls alone at step 2's numbers (500 runs; four heroes, one hero and three allies): step 2 64.6 and 67.0;
+  a soft Stagger with 5 off 64.6 and 67.0; with nothing off 57.8 and 67.0; Guard halving 83.4 and 78.4; Speed by
+  class 74.2 and 65.2; all three 82.0 and 79.0.
+- The slice on top at those numbers (300 runs): 78.3 and 79.7 with the chant on and the Chieftain plain; 88.0 and
+  86.7 with the chant off too. With the Chieftain wild as well (200 runs): 52.5 and 54.5.
+- Tuned by hand on 1,000 runs a point (base 1.46, 1.49, 1.52, 1.55 on the party of one hero: 74.5, 69.5, 61.2,
+  54.6; step 0.16 to 0.22 on the party of four at base 1.50: 79.1, 71.8, 58.4, 46.9; 0.187: 66.9; 0.19: 65.9):
+  normal and mini-boss x 1.50, boss x 1.73, 19% for each further hero. 1,000 runs: 65.9% and 66.8% (one fail 33.1
+  and 34.1, three 86.0 and 83.7); a full run 131 and 125 minutes; lost fights that are boss fights 33% and 57%.
+- Fights as met, acts 1 to 3: four heroes win 98.5, 94.1, 97.8% of normal fights, 97.4, 99.4, 100% of mini-bosses,
+  80.9, 91.2, 94.3% of bosses; one hero and three allies 99.5, 96.7, 97.9; 99.3, 98.3, 98.8; 78.2, 80.5, 86.5.
+- In play, four heroes: Guard 4.6% of turns (0.9 at step 2), Daybreak 2.4%; a Stagger weakens the roll of 7.0% of
+  enemy turns; 5.0% of enemy turns are spent cowering; powers in a full run: Grit 19.8, Onrush 23.5, Draw Deep
+  15.4, Daybreak 12.7; a Zombie stands back up 0.06 times a fight, a Rend numbs 0.12 times.
+- What each part is worth (500 runs; tuned 67.6 and 65.4): no powers 46.4 and 64.6; no Grit 57.2; no Onrush 61.2;
+  no Draw Deep 63.4 and 64.6; no Daybreak 63.2; one use a camp 57.6; three 72.6; no tricks 74.0 and 64.4; no wild
+  swings 67.0 and 71.2; no pack 72.4 and 58.8 (the party's Wolf alone: 58.8); no Pounce 69.2 and 69.2; Zombies
+  falling 66.4 and 66.4; no numbing 64.2 and 70.0; the chant on 54.0 and 58.4; the Chieftain wild 42.4 and 42.0;
+  a Stagger that takes the action 70.6; with nothing off 63.4; Guard as the lower die alone 45.4 and 44.8; Speed
+  from Agility 62.8 and 63.8; no flips 49.0 and 61.2.
+- Without a healer: 32.8% and 30.0% (19.9 and 21.5 at step 2; v0.3 30.8 and 61.1). Tiers, four heroes, 500 a
+  cell (never slips, one turn in ten, one in five): 85.6, 67.6, 40.4 at the base; 60.0, 30.4, 9.8 at tier 4.
+
+**Calls made without him, his to overrule** (each named in the tab)
+1. The Trork Chieftain has no wild swings (`CHIEF_WILD=0`): with them both parties clear 42%.
+2. The witch's chant is off until the heroes' act-2 tools are in (`AURA=0`): it costs 14 and 7 points, and the
+   draft's own rule is that a trick arrives at the stage the heroes' tools do.
+3. A Zombie's fall is read off the killing blow's own die, where on paper the Zombie rolled: whoever acts rolls.
+4. A numbed member's next turn is a Strike or a Guard, where on paper it was paralysed: a hero never loses a
+   whole turn.
+5. Two uses of a power until the next camp (on paper: one); a quick power and a potion share a turn's one quick
+   action; the two quick mends at the paper games' shares.
+6. The party's Wolf has the pack as its passive. Blunt means the Tank's Shield Bash and Slam until weapons.
+
+**The design doc**: the draft tab, rev 360 (his answers) to 389: seven rows in his calls; a worked roll and the
+two numbers reworded under The die; the Order, Guard and A turn rows and a new row for a Stagger under A fight; a
+paragraph on the model's tricks under Enemies; Juggernaut and one change of style under styles; step 2's section
+marked as the record of that step; the new section "Your calls and the first slice in the simulator" (seven
+tables, ten findings, what is left out, limits); the order of work; three open questions (Agility, the Chieftain,
+taking the rules). Main tab rev 350 to 352 (the Proposed row and the count of open questions). Copies refreshed:
+`d20-draft.md` whole, `main.md` by the same sentences.
+
+**Three things that went wrong on the way**: the stall (above); the first tuner pass was made with the chant
+still on and its answers were noise in the last digit (two boss ratios gave 61% to 74% on their own answers), so
+the numbers were found by hand on 1,000 runs; and the first README draft gave the 300-run figure with the chant
+on as the one with it off.
+
+**Open**: his three answers. Next by my pick: the first reactions in the model (one a class; with them act 1's set
+is whole), then, when he takes the rules, the Java rules and their fixtures (step 3). Nothing of P3 moved.

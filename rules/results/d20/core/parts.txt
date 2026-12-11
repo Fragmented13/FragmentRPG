@@ -1,0 +1,17 @@
+set                        | party    full (act1 act2), share of lost fights at a boss, minutes of a full run; in a full run: camps, breathers, went on, food found, fights a level behind
+tuned                      | coop     64.6 ( 88  73) boss 43% 131 min  camp 12.0 br  3.4 on 11.7 food 11.7 behind  0.0 | solo     67.0 ( 93  77) boss 64% 133 min  camp 14.1 br  5.0 on  8.1 food 12.4 behind  0.0
+no flips                   | coop     41.0 ( 84  54) boss 40% 149 min  camp 12.9 br  3.6 on 10.8 food 12.2 behind  0.0 | solo     54.8 ( 89  67) boss 69% 140 min  camp 14.4 br  5.2 on  7.8 food 12.6 behind  0.0
+the rider as first drafted | coop     74.6 ( 93  80) boss 40% 130 min  camp 11.4 br  3.4 on 12.4 food 11.5 behind  0.0 | solo     67.0 ( 93  77) boss 64% 133 min  camp 14.1 br  5.0 on  8.1 food 12.4 behind  0.0
+Guard also halves          | coop     83.4 ( 97  88) boss 38% 131 min  camp 11.6 br  3.4 on 11.9 food 11.5 behind  0.0 | solo     78.4 ( 97  88) boss 56% 132 min  camp 13.7 br  5.1 on  8.2 food 12.3 behind  0.0
+a roll for each target     | coop     61.0 ( 88  71) boss 42% 135 min  camp 12.1 br  3.5 on 11.6 food 11.9 behind  0.0 | solo     61.0 ( 92  74) boss 67% 135 min  camp 14.0 br  5.1 on  8.1 food 12.3 behind  0.0
+no cover                   | coop     64.4 ( 88  71) boss 39% 132 min  camp 12.1 br  3.5 on 11.5 food 11.9 behind  0.0 | solo     62.6 ( 93  73) boss 66% 134 min  camp 14.3 br  5.2 on  7.8 food 12.4 behind  0.0
+range aims at anyone       | coop     76.0 ( 91  80) boss 43% 129 min  camp 11.4 br  3.6 on 12.1 food 11.5 behind  0.0 | solo     68.4 ( 91  78) boss 72% 132 min  camp 13.6 br  4.9 on  8.7 food 12.1 behind  0.0
+no Volley                  | coop     64.4 ( 89  70) boss 40% 132 min  camp 11.7 br  3.4 on 12.0 food 11.9 behind  0.0 | solo     60.8 ( 91  74) boss 60% 132 min  camp 13.8 br  5.1 on  8.3 food 12.4 behind  0.0
+no doors                   | coop     39.4 ( 85  52) boss 33% 124 min  camp  9.1 br  4.9 on 13.2 food  6.0 behind  0.0 | solo     11.8 ( 84  29) boss 53% 122 min  camp  9.3 br  6.5 on 11.7 food  6.0 behind  0.0
+no dice for the Dungeon    | coop     72.2 ( 92  79) boss 34% 128 min  camp 11.7 br  3.4 on 11.9 food 11.7 behind  0.0 | solo     81.0 ( 97  87) boss 60% 128 min  camp 13.7 br  5.0 on  8.4 food 12.2 behind  0.0
+no breather                | coop     58.2 ( 88  67) boss 38% 131 min  camp 12.3 br  0.0 on 15.0 food 11.5 behind  0.0 | solo     45.0 ( 89  59) boss 59% 132 min  camp 14.3 br  0.0 on 13.1 food 11.9 behind  0.0
+level-up at a camp         | coop     65.2 ( 90  72) boss 47% 136 min  camp 15.0 br  2.9 on  9.1 food 13.2 behind  2.1 | solo     49.2 ( 92  64) boss 61% 137 min  camp 15.8 br  5.0 on  6.8 food 13.1 behind  3.1
+going on raises the fallen | coop     68.0 ( 89  74) boss 42% 131 min  camp 11.9 br  3.5 on 11.7 food 11.7 behind  0.0 | solo     64.8 ( 93  77) boss 68% 132 min  camp 13.9 br  5.1 on  8.2 food 12.2 behind  0.0
+an elite leaves no food    | coop     42.4 ( 85  55) boss 35% 130 min  camp  9.2 br  4.8 on 13.4 food  6.0 behind  0.0 | solo     20.4 ( 91  41) boss 52% 129 min  camp  9.3 br  6.6 on 11.7 food  6.0 behind  0.0
+food from every fight too  | coop     68.4 ( 89  73) boss 45% 131 min  camp 11.9 br  3.4 on 12.0 food 12.6 behind  0.0 | solo     71.0 ( 92  79) boss 71% 133 min  camp 14.5 br  4.8 on  7.8 food 14.9 behind  0.0
+a free camp every stage    | coop     93.8 ( 97  95) boss 69% 142 min  camp 26.6 br  0.0 on  0.0 food 12.8 behind  0.0 | solo     93.2 ( 98  96) boss 83% 141 min  camp 26.7 br  0.0 on  0.0 food 12.7 behind  0.0

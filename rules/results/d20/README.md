@@ -1,9 +1,15 @@
-# The d20 draft's core, as the simulator played it (2026-12-10)
+# The d20 draft in the simulator: the core, Angel's three calls and the first slice (2026-12-10)
 
-Each file is what `rules_d20.py` printed for one command, run from `rules/` with Python 3.13. The model is the core
-of the design doc's tab "The d20 draft" (the die, ranks, the rolled order, camps with a price, a breather, doors, the
-Dungeon's dice), and it stands beside `rules_v0.py`: rules v0.3 stays the game's rules, and nothing here has a Java
-twin or a fixture test. `rules/results/*.txt` one folder up are v0.3's tables, for comparison.
+Each file is what `rules_d20.py` printed for one command, run from `rules/` with Python 3.13. The model stands
+beside `rules_v0.py`: rules v0.3 stays the game's rules, and nothing here has a Java twin or a fixture test.
+`rules/results/*.txt` one folder up are v0.3's tables, for comparison. `core/` holds the tables of step 2, the core
+alone, with its own README; `SET=core` still plays them roll for roll.
+
+What is in the model now: the core of the design doc's tab "The d20 draft" (the die, ranks, the rolled order, camps
+with a price, a breather, doors, the Dungeon's dice); Angel's three calls of Dec 10 on what step 2 found (a Stagger
+that weakens the next roll, the lower of two dice with 5 off, in place of taking the action; Guard that halves the
+damage beside the lower die; a Speed set by the class or the creature, which no level changes); and the first slice
+(a class power for each hero, a trick for each creature).
 
 | File | Command |
 |---|---|
@@ -11,41 +17,59 @@ twin or a fixture test. `rules/results/*.txt` one folder up are v0.3's tables, f
 | `runs_nh.txt` | `python3 rules_d20.py runs 1000 coop-nh solo-nh` |
 | `met.txt` | `python3 rules_d20.py met 1000` |
 | `fights.txt` | `python3 rules_d20.py fights 1000` |
-| `tiers_coop.txt`, `tiers_solo.txt`, `tiers_nh.txt` | `python3 rules_d20.py tiers 500 coop` (and `solo`, `coop-nh`) |
+| `tiers_coop.txt`, `tiers_solo.txt` | `python3 rules_d20.py tiers 500 coop` (and `solo`) |
 | `trace_001.txt` | `python3 rules_d20.py trace 1` |
-| `parts.txt` | `python3 tools/grid_d20.py 500 coop,solo "tuned:" "no flips:FLIP_PER_LUCK=0" ...` (each row's keys are below) |
-| `parts_nh.txt` | the same tool for `coop-nh,solo-nh` |
-| `stagger.txt` | `python3 tools/stagger_d20.py 500` |
+| `parts.txt` | `python3 tools/grid_d20.py 500 coop,solo "tuned:" "no class powers:POWERS=0" ...` (each row's keys are in `tools/tables_d20.py`, `PARTS`) |
+| `calls.txt` | `python3 tools/grid_d20.py 500 coop,solo "step 2:SET=core" "soft Stagger, 5 off:SET=core,STAGGER_SOFT=1" "soft Stagger, nothing off:SET=core,STAGGER_SOFT=1,STAGGER_OFF=0" "Guard halves:SET=core,GUARD_CUT=0.5" "Speed by class:SET=core,SPEED_FIXED=1" "all three calls:SET=core,STAGGER_SOFT=1,GUARD_CUT=0.5,SPEED_FIXED=1"` |
 
-The rows of `parts.txt`, each one change to the tuned model: no flips `FLIP_PER_LUCK=0`; the rider as first drafted
-`RIDER=0`; Guard also halves `GUARD_CUT=0.5`; a roll for each target `ONE_ROLL=0`; no cover `COVER=0`; range aims at
-anyone `AIM_BACK=0`; no Volley `VOLLEY_FROM=99`; no doors `DOORS=0`; no dice for the Dungeon `DICE_PER_CAMP=0`; no
-breather `BREATHER=0`; level-up at a camp `LEVEL_AT=1`; going on raises the fallen `ON_RAISES=1`; an elite leaves no
-food `FOOD_ELITE=0`; food from every fight too `FOOD_DROP=0.3`; a free camp every stage
-`FOOD_START=99,FOOD_MAX=99,P_CAMP=2,DICE_PER_CAMP=0,BREATHER=0`. `parts_nh.txt` adds five potions a camp
-`POTION_BUY=5`.
+`python3 tools/tables_d20.py` makes all of them but `calls.txt` again, two jobs at a time (about 14 minutes on two
+cores): the two parties of a command run side by side and are joined in order, which prints what the one command
+does. No tier table was made for the party without a healer this time: Angel's call is that it waits for the slices
+that bring mending and reactions.
 
 ## How the numbers were found
 
-1. The first numbers were v0.3's own multipliers on the new rules: four heroes cleared 97% of runs and one hero with
-   three allies 70% (200 runs).
-2. Enemy health got a step of 20% an act (`ACT_HP`), which keeps a normal fight at 4 to 5 rounds and a boss at 10 to
-   12 in every act; without it act 3's fights fell to 3.4 and 6.6 rounds. Enemy damage lost its step by act
-   (`ACT_DMG` 0, v0.3: 0.06).
-3. `tools/tune_d20.py` then found the base damage on the party of one hero and the step for each further hero on the
-   party of four, by bisection to 66% of runs cleared with two fails, for a player who slips on one turn in ten.
-   With a boss at 1.15 times a normal enemy's damage: normal and mini-boss x 1.39, boss x 1.60, and 18.5% more damage
-   for each hero after the first (v0.3: x 1.48, x 1.48, x 1.52 and 12%).
-4. 1,000 runs with those: 65.9% and 66.1%.
+1. `calls.txt`: each of the three calls alone, and all three, at step 2's numbers. A soft Stagger with 5 off clears
+   as many runs as the Stagger that took a turn (64.6% for four heroes; the party of one hero has no move that
+   Staggers); with nothing off, 57.8%. Guard that halves: 83.4% and 78.4%. Speed by class: 74.2% and 65.2%. All
+   three: 82.0% and 79.0%.
+2. With the slice on at those numbers (300 runs): 88.0% and 86.7% once two parts were left out, each measured in
+   `parts.txt`: the Trork Chieftain's wild swings (with them, boss fights are 65% and 76% of the lost fights) and
+   the witch's chant (an act-2 trick, which by the draft's rule waits for the heroes' act-2 tools; with it and
+   without the Chieftain's swings: 78.3% and 79.7%).
+3. The base damage was then found on the party of one hero and the step for each further hero on the party of
+   four, on 1,000 runs a point, with a boss at 1.15 times a normal enemy's damage as at step 2: normal and
+   mini-boss x 1.50, boss x 1.73, and 19% more damage for each hero after the first (step 2: x 1.39, x 1.60 and
+   18.5%; v0.3: x 1.48, x 1.52 and 12%). A pass of `tools/tune_d20.py` on 400 runs a step, made while the chant
+   was still on, had shown that its last digits are noise (two boss ratios gave 61% to 74% on their own answers),
+   so this step was by hand: 1.46, 1.49, 1.52 and 1.55 for the base, then 0.16 to 0.22 for the step.
+4. 1,000 runs with those: 65.9% and 66.8%.
 
-`tools/check_d20.py` holds the model's own arithmetic: the odds its simulated player reads against the design doc's
-table and against 200,000 rolls of its own dice, the ranks, and what a roll lands (775 checks).
+A row of 500 runs is good to about 2 points (one standard deviation), so a difference between two rows under 4
+says little. `tools/check_d20.py` holds the model's own arithmetic, the three calls, each power and each trick, and
+that `SET=core` still plays step 2's trace (1,721 checks).
 
 ## What is the model's own and not the draft's
 
-First numbers set here so that there was something to play: Armour and Ward for the units the paper games did not
-have (the Bear, the Wolf's Ward, the Owl, the Zombie's Ward, the Aberrant Brute, the Trork Chieftain); the Volley
-(Power x 0.7 on the back rank, from act 2); what the five elite affixes do in turns; the door table and what a
-treasure, a trap and a shrine give; food (two at the start, one from each mini-boss, boss and elite); a breather
-(30% of health, the fallen up at 25%, once between two camps); the chance that the Dungeon spends a die in a room
-(34%); a feast after an act's boss (a camp that costs no food); and the simulated player's rules for doors and rests.
+Beside the list in `core/README.md`, first numbers set here so that there was something to play:
+
+- Speed by class or creature: what 2 + Agility gives each at level 1 (Tank, Bear, Zombie and Aberrant Brute 4;
+  Mage, Healer, Trork Warrior, Trork Doctor Witch and Trork Chieftain 5; Warrior, Owl and Skeleton Archer 6;
+  Ghoul 8 and the enemies' Wolf 8; the party's Wolf 9).
+- A Stagger waits for the unit's next roll (a mend or a howl does not use it up), then the unit is steady as in
+  v0.3.
+- Class powers: two uses until the next camp; Grit a fifth of the Tank's health, quick; Draw Deep a quarter of
+  the Mage's mana, quick (both shares are the paper games': 20 of 96 and 16 of 64 at level 3); Onrush a second
+  action; Daybreak the Healer's action, one roll against each undead's Ward, a hit or a crit holding it for 2 turns
+  until it is hurt, a graze doing nothing. A turn has one quick action: a potion or a quick power.
+- Tricks: a Wolf's Pounce (Power x 1.0 at the back rank, weight 1 beside a Bite's 3); a Zombie's fall read off
+  the killing blow's own die (it stays down on fire, light, a crit, or a die of 11 or more; on paper the Zombie
+  rolled for itself); blunt means the Tank's Shield Bash and Slam until a class holds a weapon; a numbed member's
+  next turn is a Strike or a Guard (on paper: paralysed); the party's Wolf has the pack as its passive.
+- The simulated player's rules for each power (Grit under 55% of health, Draw Deep under a quarter of mana, an
+  Onrush once a fight on a paid skill or a likely kill and every use at a mini-boss or a boss, Daybreak once a
+  fight when it is worth more than her other moves), for cowering creatures (left alone while anyone else is in
+  reach) and for a chanting witch (her blows count half again).
+
+Not played: the bar's limit of five skills (a hero uses every skill of its level, and its power besides); a
+trick for the mini-boss and the boss; anything Agility would feed, now that Speed is set by the class.

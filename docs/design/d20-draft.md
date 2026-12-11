@@ -2,7 +2,7 @@
 
 2026-12-10 · @Fragment
 
-A draft of the game's core after your step back of Dec 10. Whoever acts rolls one d20, a fight has a front and a back rank, a rest has a price, and a class bends into a style. Its core has been through the simulator since Dec 10: the die, ranks, the order, rests and doors. The rest has not, and nothing is built in the game. It stays a proposal until you take it.
+A draft of the game's core after your step back of Dec 10. Whoever acts rolls one d20, a fight has a front and a back rank, a rest has a price, and a class bends into a style. Its core has been through the simulator since Dec 10: the die, ranks, the order, rests and doors. So have your three calls on it and the first slice: class powers and creature tricks. The rest has not, and nothing is built in the game. It stays a proposal until you take it.
 
 ## Your calls of Dec 10
 
@@ -27,6 +27,13 @@ Every part of this draft rests on a call you made on Dec 10. What I added after 
 | A style is changed as an event, where its deed happens | "As a "event" I think is fine, its changed where it happens no?" | What a hero carries: styles |
 | A fallen hero stays down until revived | "Down until revived/ passive/item says so" | A fight; The run |
 | A breather between camps | "Breather is good" | The run |
+| A Stagger weakens a roll and takes no turn | "yes i think so do that but i also think include a debuff of like minus 5 of roll" | A fight: a Stagger. Your answer in this tab, the same evening, as are the six below |
+| Guard also halves the damage | "yea i think so" | A fight: Guard |
+| A Speed that no level changes | "yes i think thats fine maybe affected by like gear?" | A fight: the order |
+| A party without a healer waits for the slices | "i think wait for 2ndry thing like you say mending/reactions" | The core in the simulator |
+| Juggernaut as the Tank's second style, for now | "thats fine for now" | What a hero carries: styles |
+| One change of style in a run, for now | "if the opportunity is there i think or maybe not for now, maybe add it later after game is complete" | What a hero carries: styles |
+| The working names stand, and Armour is explained | "am only confused on armour cause thats like 'deffense'" and "the others seem fine" | The die: a worked roll |
 
 ## Why change: most fights carry little risk today
 
@@ -53,6 +60,8 @@ Every blow and every spell is one d20 rolled by the unit that acts. The same rol
 | Short by 1 to 4 | Graze: half damage, no rider | Graze: half damage, no keyword |
 | Short by 5 or more, or a natural 1 | Miss | Still a graze. A spell never misses outright |
 
+**A worked roll.** Armour is defence. It is the target's number, and the attacker's d20 + 5 must reach it. A Trork Warrior has Armour 14, so your Warrior hits it on a 9 or more on the die, grazes on a 5 to 8 and misses on a 1 to 4. Your Tank has Armour 16, so an enemy needs an 11 or more to hit him. Ward is the same number against spells.
+
 The odds that follow, with the +5 everyone rolled on paper. This is arithmetic on the table above, not a simulation.
 
 | A roll of +5 | Crit | Hit | Graze | Miss |
@@ -68,7 +77,7 @@ The odds that follow, with the +5 everyone rolled on paper. This is arithmetic o
 | --- | --- | --- |
 | Who rolls | Whoever acts, enemies too. A target never rolls to resist | Paper game 1; your call on resisting |
 | The bonus | +5 for everyone, as played. A staff or a passive can add 1 | Paper games |
-| The two numbers | Armour 9 to 16 and Ward 10 to 17, set by the class or the creature. They do not rise with level: a level raises health and damage | My check |
+| The two numbers | Armour is a unit's defence against blades, claws and arrows, and Ward its defence against spells. A roll must reach the target's number. Armour runs from 9 to 16 and Ward from 10 to 17, set by the class or the creature. They do not rise with level: a level raises health and damage | My check |
 | Damage | Power or Magic times the skill, as today. No flat defence comes off and no random spread is added: the d20 is the only chance in a blow | My check |
 | Advantage | Two dice, the higher kept. Disadvantage keeps the lower, and one of each cancels. It is earned in the moment and never worn | Paper games 2 and 3; my check |
 | Small dice | A d4 added to a roll or taken from it. A blessing adds one and never costs a whole turn: it rides on a heal or is a quick action. Chill takes one, and a chanting witch gives one to her side | Second round; paper game 3 |
@@ -85,10 +94,10 @@ The odds that follow, with the +5 everyone rolled on paper. This is arithmetic o
 | Crit Chance, from Luck | A natural 20. A die's material can widen it |
 | Luck | Flips a rest |
 | Potency against Resolve, the chance of a keyword | The same roll, read against Ward |
-| Speed order, with Initiative in round 1 | d20 + Speed, rolled once a fight |
+| Speed order, with Initiative in round 1 | d20 + Speed, rolled once a fight. Speed is set by the class or the creature |
 | Health, Power, Magic, Mana, Flow, Threat, Crit Power, Signature charge | As today |
 
-The simulator's answer on Armour and Ward: they are set by the class or the creature, as Resolve and Threat are today. Health, Speed and mana still come from the attributes.
+The simulator's answer on Armour and Ward: they are set by the class or the creature, as Resolve and Threat are today. Health and mana still come from the attributes. Speed is set the same way since your call of Dec 10, and gear may move it.
 
 ## A fight: a rolled order, two ranks, the same nine keys
 
@@ -100,7 +109,7 @@ The units are the third paper game's. When a front rank is empty, its back rank 
 
 | Rule | In this draft | From |
 | --- | --- | --- |
-| Order | d20 + Speed, rolled once. That order holds for the whole fight | First round; paper game 1 |
+| Order | d20 + Speed, rolled once. That order holds for the whole fight. Speed is set by the class or the creature and no level changes it. Gear may move it | First round; paper game 1. Speed and gear: your call of Dec 10 |
 | Ranks | A front and a back on each side, and no tiles. When a front is empty, its back becomes the front | First round |
 | Melee | Reaches the enemy's front rank only | Paper game 1 |
 | Arrows and spells | Reach anyone. Shot or cast from the front rank, they roll at a disadvantage | Paper game 1 |
@@ -109,10 +118,11 @@ The units are the third paper game's. When a front rank is empty, its back rank 
 | Taunt | As today. It costs the Tank's turn, does no damage, and pulls shown single-target moves onto him for 2 turns | Your call |
 | Rank attacks | A move aimed at a whole rank, such as a volley on the back. Taunt cannot pull it | My check |
 | Shown moves | As today: every enemy shows its next move and its target a turn ahead | Unchanged |
-| A turn | One action on the nine keys, a potion as today, and reactions that fire by themselves | Paper games |
+| A turn | One action on the nine keys, one quick action (a potion or a quick class power), and reactions that fire by themselves | Paper games |
 | The nine keys | Strike, five skills, Guard, Signature, potion. Anything new is a passive, a click in the world, or takes a skill's place | My check |
-| Guard | Attacks on you roll at a disadvantage until your next turn, and it brings a Flow | Paper game 1 |
-| Holds | A creature that is turned or stunned is freed when it is hurt. A Stagger works as today | My check |
+| Guard | Until your next turn, attacks on you roll at a disadvantage and do half damage. It brings a Flow | Paper game 1. Half damage: your call of Dec 10 |
+| Holds | A creature that is turned or stunned is freed when it is hurt | My check |
+| A Stagger | The Staggered unit keeps its action. Its next roll is the lower of two dice, with 5 taken off | Your call of Dec 10 |
 | A hero's turn | A hero never loses a whole turn. Held, they still have a Strike or a Guard | My check |
 | Co-op | Nothing interrupts another unit's turn. A flip is for your own roll, and dice kept from camp are placed on their owner's turn | My check |
 | A fallen hero | Down until revived, or until a passive or an item says so. No roll to hold on | Your answer of Dec 10 |
@@ -131,6 +141,8 @@ Each creature has one trick you can learn and plan around. The Dungeon holds dic
 | Skeleton Archer | Stands in the back and shoots the weakest there. Blunt blows count double | A spell, or a broken front |
 | Ghoul | Its Rend also numbs when the roll beats the target's Ward | Ward matters in the front rank |
 | Trork Doctor Witch | Stands in the back and mends. While she stands, her side adds a d4 | The first target |
+
+**In the model since Dec 10**, with three changes from the paper games. A Zombie's fall is read off the killing blow's own die, so nobody rolls to resist: it stays down on fire, light, a crit, or a die of 11 or more. A numbed member's next turn is a Strike or a Guard, because a hero never loses a whole turn. The witch's chant waits for the heroes' own act-2 tools. The Trork Chieftain and the Aberrant Brute have no trick yet.
 
 | Rule | In this draft | From |
 | --- | --- | --- |
@@ -188,12 +200,12 @@ A hero's build is a die, a weapon, a reaction, up to three trophies, a rank pass
 | Reaction | One equipped. It fires by itself off a roll, with no key | The round's first attack on an ally rolls at a disadvantage. A strike back when an attack on you rolls 5 or less. A narrow hit on you becomes a graze, for 3 mana |
 | Trophies | A creature's trick, worn. Up to three, each once a fight | Wolf fang: two dice beside an ally. On paper it was always on, which is what this draft changes. Zombie heart: stand at 1, once. Trork tusk: a wild cast |
 | Rank passive | One line in front and one behind. It asks nothing of you, so it stays | Tank in front: cover for the back. Warrior in front: a free Strike after a kill. Mage behind: +1 on spells. Healer behind: mends the first ally under half |
-| Class power | A few uses until the next camp. It takes a skill's place on the bar | Tank, Grit: a quick mend. Warrior, Onrush: a second action. Mage, Draw Deep: mana back. Healer, Daybreak: undead cower for 2 turns. In this draft they are freed when hurt |
+| Class power | Two uses until the next camp, as a first number. It takes a skill's place on the bar | Tank, Grit: a quick mend. Warrior, Onrush: a second action. Mage, Draw Deep: mana back. Healer, Daybreak: undead cower for 2 turns. In this draft they are freed when hurt |
 | Style | One choice that bends the class | The table below |
 
 The flip is every hero's tool on the die. Dice kept from camp are one style's mark, not a slot. The powers' names are working names of our own.
 
-**Styles.** A style is one rule on the die, the keyword it leans on, and a look. A hero changes into it during a run, once its deed is done, as in your Nov 29 example of a boss killed with a fire spell. The change is an event, played where the deed happens: your answer of Dec 10. Once unlocked, a new run can start in it.
+**Styles.** A style is one rule on the die, the keyword it leans on, and a look. A hero changes into it during a run, once its deed is done, as in your Nov 29 example of a boss killed with a fire spell. The change is an event, played where the deed happens: your answer of Dec 10. Once unlocked, a new run can start in it. A hero changes style once in a run for now. A second change may come when the game is complete: your call of Dec 10.
 
 | Class | Style | Its one rule, as a first draft | Leans on |
 | --- | --- | --- | --- |
@@ -204,9 +216,9 @@ The flip is every hero's tool on the die. Dice kept from camp are one style's ma
 | Healer | Dawn Priest | Mending an ally earns two dice on her next Smite | Light |
 | Healer | Seer | Two d20 rolled at camp and kept. On her turn she places one on her own roll or on an enemy's shown move | The camp |
 | Tank | Warden | The round's first attack on any ally, in either rank, rolls at a disadvantage | Cover |
-| Tank | Open. Anvil is out, at your word | A draft in Anvil's place, Juggernaut: each blow that lands on him puts a d4 on his next roll | Taunt |
+| Tank | Juggernaut | Each blow that lands on him puts a d4 on his next roll | Taunt |
 
-The pairs for the Mage and the Warrior are yours. The pairs for the Healer and the Tank are my drafts, and so is every rule in the third column. On Dec 10 you took Dawn Priest, Seer and Warden and turned Anvil down.
+The pairs for the Mage and the Warrior are yours. The pairs for the Healer and the Tank are my drafts, and so is every rule in the third column. On Dec 10 you took Dawn Priest, Seer and Warden, turned Anvil down, and took Juggernaut in its place for now.
 
 **When each tool arrives**, as a first guess for the simulator. Enemies gain tricks at the pace heroes gain tools.
 
@@ -276,11 +288,11 @@ The three games round by round, and the dice box that rolled the second and the 
 
 ## The core in the simulator: it tunes, and what it found
 
-The core of this draft went into a rules model beside v0.3 on Dec 10 and was tuned to today's target. Both test parties clear 66% of runs. Rules v0.3 is untouched and stays the game's rules.
+The core of this draft went into a rules model beside v0.3 on Dec 10 and was tuned to today's target. Both test parties cleared 66% of runs. This section is the record of that step. Your calls on it and the first slice are in the section after it. Rules v0.3 is untouched and stays the game's rules.
 
-**In the model:** the die and its four results, two dice, small dice for Chill and Buffet, the flip, the rolled order, two ranks with cover, enemies with range aiming at the back rank, going on, the breather and the camp, food, the Dungeon's dice, and doors.
+**In the model**** at that step****:** the die and its four results, two dice, small dice for Chill and Buffet, the flip, the rolled order, two ranks with cover, enemies with range aiming at the back rank, going on, the breather and the camp, food, the Dungeon's dice, and doors.
 
-**Not in it yet:** class powers, reactions, trophies, dice as gear, weapon properties, rank passives, styles, each creature's trick, camp actions, events as checks, the nemesis. With none of the heroes' tools in, none of the enemies' tricks is in either.
+**Not in it ****at that step****:** class powers, reactions, trophies, dice as gear, weapon properties, rank passives, styles, each creature's trick, camp actions, events as checks, the nemesis. With none of the heroes' tools in, none of the enemies' tricks is in either.
 
 | The enemies' numbers | Rules v0.3 | The d20 core, tuned |
 | --- | --- | --- |
@@ -385,7 +397,7 @@ Each cell is 500 runs.
 - A blade's rider needs the die alone, without the bonus, to meet the Ward. On the whole roll, a Stagger took 18.5% of the enemies' turns.
 - An enemy with range aims at the back rank, and within it each move keeps its own aim: an archer's Shot the weakest, a Hex by Threat.
 - A level-up comes where it is earned, as today. Chosen at a camp, it cost the party of one hero 18 points, and three of its fights a run were fought a level behind.
-- Armour and Ward are set by the class or the creature, as Resolve and Threat are today. Health, Speed and mana still come from the attributes.
+- Armour and Ward are set by the class or the creature, as Resolve and Threat are today. Health and mana still come from the attributes. So did Speed at that step.
 - Enemy health rises by a further 20% an act.
 
 **The model's own numbers.** Where this draft had none, the model set one so that there was something to play. All of them are first numbers.
@@ -407,6 +419,132 @@ Each cell is 500 runs.
 
 The model, its checks and every table: [rules/rules_d20.py](https://github.com/Fragmented13/FragmentRPG/blob/main/rules/rules_d20.py) and [rules/results/d20](https://github.com/Fragmented13/FragmentRPG/tree/main/rules/results/d20) in the repository.
 
+## Your calls and the first slice in the simulator
+
+Your three calls and the first slice went into the model on Dec 10, late: a class power for each hero and a trick for each creature. It is tuned again, and both test parties clear 66% of runs. The enemies now hit as hard as they do under v0.3.
+
+**Your three calls, each alone at step 2's numbers.** Runs cleared, 500 runs each.
+
+| The change | Four heroes | One hero and three allies |
+| --- | --- | --- |
+| None: the core as step 2 left it | 64.6% | 67.0% |
+| A Stagger weakens the next roll: the lower of two dice, 5 off | 64.6% | 67.0% |
+| The same with nothing taken off | 57.8% | 67.0% |
+| Guard also halves the damage | 83.4% | 78.4% |
+| Speed set by the class | 74.2% | 65.2% |
+| All three calls | 82.0% | 79.0% |
+
+The party of one hero has no move that Staggers, so its Stagger rows do not move. Your 5 off is what keeps a Stagger worth pressing: a Staggered blade does about 30% of its usual damage against Armour 14, and a Staggered spell about 70% against Ward 14.
+
+**The class powers, as the model plays them.** Each has two uses until the next camp. A breather and going on give none back. A turn has one quick action, so a quick power takes the potion's place that turn. Allies have none.
+
+| Class power | What it does | When the simulated player uses it |
+| --- | --- | --- |
+| Tank, Grit | Quick. A fifth of his health back | Under 55% of his health |
+| Warrior, Onrush | A second action this turn | Once a fight, on a skill he pays for or a likely kill. At a mini-boss or a boss, every use he has |
+| Mage, Draw Deep | Quick. A quarter of her mana back | Under a quarter of her mana |
+| Healer, Daybreak | Her action. One roll, read against the Ward of each undead. On a hit it cowers for 2 turns: it does not act, and it is freed when hurt | Once a fight, when it holds more than her best skill would do |
+
+The two quick mends follow the paper games: 20 health of the Tank's 96, and 16 mana of the Mage's 64, at level 3. Daybreak grazes like any spell, and a graze lands no keyword, so a graze holds nothing.
+
+**The tricks, as the model plays them.** Each creature has its trick from the first stage.
+
+| Creature | Its trick in the model |
+| --- | --- |
+| Trork Warrior | Two dice, the higher kept, on its attacks and on attacks on it. Guard cancels its edge |
+| Wolf | Two dice, the higher kept, while another enemy shares its rank. About one move in four is a Pounce, a blow at the back rank. The party's own Wolf has the pack as its passive |
+| Zombie | Brought to 0 it stands at 1, unless the blow was fire, light, a crit, or its die showed 11 or more |
+| Skeleton Archer | A blunt blow counts double. Until a class holds a weapon, blunt means the Tank's Shield Bash and Slam |
+| Ghoul | Its Rend numbs when the die alone meets the target's Ward. That member's next turn is a Strike or a Guard |
+| Trork Doctor Witch | Stands in the back and mends, as in the core. Her chant waits for act 2's slice |
+
+**Tuned again.** Enemy health is as at step 2. The damage was found on 1,000 runs for each party.
+
+| The enemies' damage | Rules v0.3 | The core at step 2 | With your calls and the slice |
+| --- | --- | --- | --- |
+| A normal enemy and a mini-boss | × 1.48 | × 1.39 | × 1.50 |
+| A boss | × 1.52 | × 1.60 | × 1.73 |
+| For each hero after the first | 12% more | 18.5% more | 19% more |
+
+| Whole runs, 1,000 each, by a player who slips on one turn in ten | Rules v0.3 | The core at step 2 | Now |
+| --- | --- | --- | --- |
+| Four heroes, two fails allowed | 66.0% | 65.9% | 65.9% |
+| One hero and three allies, two fails allowed | 66.9% | 66.1% | 66.8% |
+| The same two parties with one fail | 31.7%, 35.6% | 34.0%, 33.5% | 33.1%, 34.1% |
+| The same two parties with three fails | 84.7%, 87.3% | 85.9%, 83.7% | 86.0%, 83.7% |
+| Four heroes without a healer | 30.8% | 19.9% | 32.8% |
+| One hero and three allies without a healer | 61.1% | 21.5% | 30.0% |
+| Share of the lost fights that are boss fights | 78%, 70% | 43%, 65% | 33%, 57% |
+| Minutes of a full run | 143, 135 | 132, 133 | 131, 125 |
+
+| Fights as a run meets them, in acts 1, 2 and 3 | Four heroes | One hero and three allies |
+| --- | --- | --- |
+| Normal fights won | 98.5, 94.1, 97.8% | 99.5, 96.7, 97.9% |
+| Mini-bosses won | 97.4, 99.4, 100% | 99.3, 98.3, 98.8% |
+| Bosses won | 80.9, 91.2, 94.3% | 78.2, 80.5, 86.5% |
+| Rounds of a normal fight | 4.2, 4.8, 4.0 | 3.8, 4.3, 3.8 |
+| Rounds of a boss fight | 10.6, 10.9, 10.0 | 12.0, 11.4, 10.4 |
+| Health left when a boss is beaten | 68, 69, 70% | 65, 60, 61% |
+
+| In play, for four heroes | In 1,000 runs |
+| --- | --- |
+| Party turns | A skill 64%, a Strike 14%, the Signature 15%, Guard 4.6%, Daybreak 2.4% |
+| Enemy turns whose roll a Stagger weakened | 7.0% |
+| Enemy turns spent cowering | 5.0% |
+| Class powers used in a full run | Grit 20, Onrush 24, Draw Deep 15, Daybreak 13, of about 26 each |
+| A Zombie stands back up | Once in 17 fights |
+| A Rend numbs | Once in 8 fights |
+| Flips used in a fight | 1.7. One hero with three allies: 0.6 |
+| Enemy attacks read against the back rank | 20%, for 22% of the damage taken |
+| Camps, breathers and stages gone on from, in a full run | 11.9, 3.4 and 11.7 |
+
+| One change to the tuned model, 500 runs each | Four heroes | One hero and three allies |
+| --- | --- | --- |
+| None | 67.6% | 65.4% |
+| No class powers | 46.4% | 64.6% |
+| No Grit | 57.2% | 65.4% |
+| No Onrush | 61.2% | 65.4% |
+| No Draw Deep | 63.4% | 64.6% |
+| No Daybreak | 63.2% | 65.4% |
+| One use of a power a camp | 57.6% | 67.4% |
+| Three uses a camp | 72.6% | 66.2% |
+| No tricks | 74.0% | 64.4% |
+| No wild swings | 67.0% | 71.2% |
+| No pack for any Wolf | 72.4% | 58.8% |
+| No pack for the party's Wolf | 67.6% | 58.8% |
+| No Pounce | 69.2% | 69.2% |
+| Zombies fall like anyone | 66.4% | 66.4% |
+| No numbing Rend | 64.2% | 70.0% |
+| The witch chants from act 2 | 54.0% | 58.4% |
+| The Chieftain swings wild too | 42.4% | 42.0% |
+| A Stagger takes the action, as before your call | 70.6% | 65.4% |
+| A Stagger with nothing taken off | 63.4% | 65.4% |
+| Guard as the lower die alone | 45.4% | 44.8% |
+| Speed from Agility, as before your call | 62.8% | 63.8% |
+| No flips | 49.0% | 61.2% |
+
+**What it found**
+
+1. **It tunes again, at v0.3's own hit.** A normal enemy hits × 1.50 where v0.3 has × 1.48. Your Guard, the fixed Speed and the class powers pay for the tricks and more.
+2. **Guard is a key worth pressing.** It is pressed on 4.6% of turns, against 0.9% at step 2 and 3.1% under v0.3. Without the halving both parties clear 45%.
+3. **Your Stagger holds its worth.** At step 2's numbers it cleared as many runs as the Stagger that took a turn. In the tuned model that old Stagger would be 3 points better, which is inside the noise. With nothing taken off it is 4 points worse.
+4. **The order roll matters in every act.** The Tank acts before a Wolf 34% of the time at any level. The fixed Speed is worth 5 points to four heroes.
+5. **The four class powers are worth 21 points to four heroes.** Grit 10, Onrush 6, Draw Deep 4, Daybreak 4. One use a camp costs 10 points, and a third use adds 5.
+6. **A hero with three allies gains almost nothing from them.** That party has one power, and Draw Deep is worth about a point. Its Wolf's pack is worth 7.
+7. **The tricks cost four heroes 6 points together.** They cost the party with allies nothing, because its own Wolf has the pack. Wild swings cut both ways: they cost four heroes nothing and the party with allies 6 points.
+8. **For four heroes the risk sits in normal fights.** 64% of their lost fights are normal fights, and 5.9% of act 2's are lost. Bosses of acts 2 and 3 are still soft for them: 91% and 94% are beaten.
+9. **Without a healer: one run in three.** 32.8% and 30.0%, up from 19.9% and 21.5% at step 2. Four heroes are back at v0.3's 30.8%. The party with allies is at half of v0.3's 61.1%.
+10. **The gap between players stays narrow.** A player who slips on one turn in five clears 40%, where v0.3 gives 24%. A tier costs about 9 points, where it cost 15.
+
+**Left out, with what they would cost**
+
+- **The Chieftain's wild swings.** He is a Trork. With them both parties clear 42%, and boss fights are 65% and 76% of the lost fights again. He stays plain until you say otherwise.
+- **The witch's chant.** A d4 on every other enemy's roll from act 2 costs 14 and 7 points. The draft's rule is that a trick arrives with the heroes' tools, and act 2's tools are not in yet.
+
+**Limits.** A row of 500 runs is good to about 2 points, so a difference under 4 says little. The simulated player uses each power by one fixed rule. The bar's limit of five skills is not played: a hero uses every skill of its level, and its power besides. The mini-boss and the boss have no trick. With Speed set by the class, Agility feeds nothing.
+
+Every table, and the step-2 tables beside them: [rules/results/d20](https://github.com/Fragmented13/FragmentRPG/tree/main/rules/results/d20) in the repository.
+
 ## Not taken from the tabletop game
 
 Only the shape is taken: a die you can see, a dungeon of choices, classes with a verb of their own, monsters with tricks. These stay out.
@@ -424,9 +562,9 @@ Only the shape is taken: a die you can see, a dungeon of choices, classes with a
 
 Nothing is built from this tab until the rules model has played it. Five steps, each waiting on the one before.
 
-1. You read this draft and answer the open questions below. Done on Dec 10 for the first six.
+1. You read this draft and answer the open questions below. Done on Dec 10 for the first thirteen.
 2. The core goes into the rules model beside v0.3: the die, ranks, a rolled order, Armour and Ward, camps with food, doors. The simulator tunes it to today's target: a player who slips on one turn in ten clears about two runs in three. Done on Dec 10: the section above.
-3. Your calls on what the simulator found are settled in the model. Then the Java rules and their fixtures are made again to match it.
+3. Your calls on what the simulator found are settled in the model, and the first slice is in with them: class powers and creature tricks. Done on Dec 10. The first reactions follow, which completes act 1's set. Then, once you take the rules, the Java rules and their fixtures are made again to match the model.
 4. The fight in the game gets the die and two ranks. P3.4, the party's moves, follows from the new list of moves.
 5. Styles, trophies, dice as gear and camp actions come in slices, each through the simulator first.
 
@@ -434,7 +572,7 @@ The clear rates stand on a narrow edge today: 3% more enemy damage costs about 1
 
 ## Open questions for you
 
-You answered the first six on Dec 10. Seven are open now: four from the simulator, two on styles, and the names asked again.
+You answered all thirteen below on Dec 10. Three are open now, in the last list.
 
 - [x] **Acts of seven stages.** Three acts of seven in place of nine, 21 stages for 27? An estimate, not a simulation: it takes about a fifth off a run, and deeper turns put about that back. Keep 9 for now
 - [x] **Styles for the Healer and the Tank.** My drafts are Dawn Priest and Seer, Warden and Anvil. Keep, rename or replace? Good dont like anvil
@@ -443,10 +581,14 @@ You answered the first six on Dec 10. Seven are open now: four from the simulato
 - [x] **A breather.** A short rest between camps, with some health back and no powers, or only "go on" and "camp"? Breather is good
 - [x] **The words.** "Advantage", "Armour" and the working names of powers and tricks: keep, or yours? What do you mean?
 
-- [ ] **A Stagger.** It takes 13.5% of the enemies' turns from four heroes, against 3% today. Keep it as it is, or make it soft: the Staggered unit keeps its action and rolls the lower of two dice? Soft, four heroes clear 50% at these numbers, so the enemies would then hit less hard.
-- [ ] **Guard.** As the lower die alone it is pressed on 0.9% of turns. Should it also halve the damage, as it does today?
-- [ ] **The order.** Should the order roll use a Speed that does not grow with level, as Armour does not?
-- [ ] **Without a healer.** One run in five. Wait for the slices that bring mending and reactions to every class, or let range aim at anyone when one unit stands alone in the back?
-- [ ] **The Tank's second style.** Anvil is out. A draft in its place is Juggernaut: each blow that lands on him puts a d4 on his next roll. Keep, or another idea?
-- [ ] **A second change.** May a hero change style twice in one run?
-- [ ] **The names, asked again.** I made up some names while writing this tab. "Armour" is the number a blade must roll to hit. "Advantage" is rolling two dice and keeping the better one. Grit, Onrush, Draw Deep and Daybreak are the four class powers. Are they fine as working names, or do you want to name them yourself?
+- [x] **A Stagger.** It takes 13.5% of the enemies' turns from four heroes, against 3% today. Keep it as it is, or make it soft: the Staggered unit keeps its action and rolls the lower of two dice? Soft, four heroes clear 50% at these numbers, so the enemies would then hit less hard. yes i think so do that but i also think include a debuff of like minus 5 of roll
+- [x] **Guard.** As the lower die alone it is pressed on 0.9% of turns. Should it also halve the damage, as it does today? yea i think so
+- [x] **The order.** Should the order roll use a Speed that does not grow with level, as Armour does not? yes i think thats fine maybe affected by like gear?
+- [x] **Without a healer.** One run in five. Wait for the slices that bring mending and reactions to every class, or let range aim at anyone when one unit stands alone in the back?i think wait for 2ndry thing like you say mending/reactions
+- [x] **The Tank's second style.** Anvil is out. A draft in its place is Juggernaut: each blow that lands on him puts a d4 on his next roll. Keep, or another idea? thats fine for now
+- [x] **A second change.** May a hero change style twice in one run? if the opportunity is there i think or maybe not for now, maybe add it later after game is complete
+- [x] **The names, asked again.** I made up some names while writing this tab. "Armour" is the number a blade must roll to hit. "Advantage" is rolling two dice and keeping the better one. Grit, Onrush, Draw Deep and Daybreak are the four class powers. Are they fine as working names, or do you want to name them yourself? ok i think am only confused on armour cause thats like 'deffense'... so i would need to roll a 12 armour to hit?? that doesnt make sense the others seem fine
+
+- [ ] **Agility.** With Speed set by the class, Agility feeds nothing: its other stat, Evasion, already merged into the roll. My proposal: it sets how many times a rest a hero's reaction fires, as Luck sets the flips. It would arrive with the reactions. Or should the six attributes become five?
+- [ ] **The Chieftain.** He is a Trork, and wild swings would make him the run's hardest fight by far: both parties clear 42% with them. Keep him plain, or give him the swings and let me tune the rest down around him?
+- [ ] **Taking the rules.** When the first reactions are in, act 1's set is whole. Do you then take these rules as the game's, so that the Java port and the die in the fight can start?

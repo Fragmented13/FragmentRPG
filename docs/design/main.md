@@ -63,7 +63,7 @@ Twenty-nine are your calls, and Difficulty you left to me. Presentation is your 
 | Class mechanics | Each class has one small meter of its own on its plate, fed by its skills and bent by its traits. Mana stays the only resource. First drafts: the mage's Weave and the warrior's Momentum, to be tested in the rules model before anything is drawn. Classes and picks, part 1 | Proposed |
 | Pick ranks and tags | A trait can be taken up to three times in a run, each rank stronger. Every pick carries a tag, the picks offered lean toward the tags you hold, and a pick can lead to another that mastery or a feat opens. Classes and picks, part 2 | Proposed |
 | Class card and book | Mastery is counted in levels: a point a level to spend, and set levels that open new picks. A class card at the class's banner in the camp shows it, and a book at the campfire lists every pick you have found, with your record. Classes and picks, parts 3 and 4 | Proposed |
-| Core rules | A d20 rolled by whoever acts, a front and a back rank, camps that cost a food, doors between stages, and a style for each class. Drafted on Dec 10 after your step back toward "more DND", at your "Go ahead". Played three times on paper. Its core was put through the simulator the same day and tunes to today's target; the rest is not simulated and nothing is built. It touches Shape, Between fights and Stats above. The d20 draft tab | Proposed |
+| Core rules | A d20 rolled by whoever acts, a front and a back rank, camps that cost a food, doors between stages, and a style for each class. Drafted on Dec 10 after your step back toward "more DND", at your "Go ahead". Played three times on paper. Its core, your three calls on it and the first slice (class powers, creature tricks) were put through the simulator the same day and tune to today's target; the rest is not simulated and nothing is built. It touches Shape, Between fights and Stats above. The d20 draft tab | Proposed |
 
 ## A run, start to finish
 
@@ -489,7 +489,7 @@ Ten things this doc does not cover yet. None of them blocks milestones 0 to 2.
 
 ## Open questions for you
 
-You answered twelve, and six are still open: the run's size, what gear and picks allies get, and four on classes and picks. Six more, on the d20 draft of Dec 10, are in that tab.
+You answered twelve, and six are still open: the run's size, what gear and picks allies get, and four on classes and picks. Three more, on the d20 draft of Dec 10, are in that tab.
 
 - [x] **Losing.** Retry the stage, restart at the mid-boss checkpoint, or lose the dungeon?   One mid boss check point fail twice run over
 - [x] **Recruit turns.** Does a recruit take its own turn in the order, or act on its owner's turn? Recruit? As in getting new unit? Then for that it u locks for future runs. Recruit as in your party member? That's you choosing what to do for them

@@ -1,0 +1,7 @@
+set                        | party    full (act1 act2), share of lost fights at a boss, minutes of a full run; in a full run: camps, breathers, went on, food found, fights a level behind
+step 2                     | coop     64.6 ( 88  73) boss 43% 131 min  camp 12.0 br  3.4 on 11.7 food 11.7 behind  0.0 | solo     67.0 ( 93  77) boss 64% 133 min  camp 14.1 br  5.0 on  8.1 food 12.4 behind  0.0
+soft Stagger, 5 off        | coop     64.6 ( 89  73) boss 43% 135 min  camp 12.3 br  3.6 on 11.3 food 11.9 behind  0.0 | solo     67.0 ( 93  77) boss 64% 133 min  camp 14.1 br  5.0 on  8.1 food 12.4 behind  0.0
+soft Stagger, nothing off  | coop     57.8 ( 86  66) boss 43% 136 min  camp 12.6 br  3.6 on 10.9 food 12.1 behind  0.0 | solo     67.0 ( 93  77) boss 64% 133 min  camp 14.1 br  5.0 on  8.1 food 12.4 behind  0.0
+Guard halves               | coop     83.4 ( 97  88) boss 38% 131 min  camp 11.6 br  3.4 on 11.9 food 11.5 behind  0.0 | solo     78.4 ( 97  88) boss 56% 132 min  camp 13.7 br  5.1 on  8.2 food 12.3 behind  0.0
+Speed by class             | coop     74.2 ( 90  79) boss 42% 131 min  camp 11.6 br  3.5 on 12.1 food 11.6 behind  0.0 | solo     65.2 ( 94  78) boss 66% 132 min  camp 13.8 br  5.0 on  8.4 food 12.4 behind  0.0
+all three calls            | coop     82.0 ( 96  85) boss 39% 133 min  camp 11.5 br  3.5 on 12.0 food 11.4 behind  0.0 | solo     79.0 ( 96  87) boss 61% 132 min  camp 13.6 br  4.9 on  8.6 food 12.2 behind  0.0
