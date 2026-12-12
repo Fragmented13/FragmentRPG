@@ -483,8 +483,12 @@ columns; a move's dice land on the ribbon at half its wind-up and each reading o
 right flips); cell 6 is the class power (an Onrush declared as the Warrior's turn starts); a cell is keyed or clicked;
 what answers by itself is played (Payback as its own action, Vigil, Afterglow, standing back up, numbing, Cowers);
 `/rpg fight coop` puts the four classes in one fight (stand-ins for the three the game has no model of). Basic looks
-throughout. **It boots on 0.8.1 (both boots exit 0) and is staged as `FragmentRPG-0.1.32-a.jar`; installing waits on
-his word, and nothing of it has been seen in the game.** Still to do in step 3: 0.8.1's key bindings of a mod's own
+throughout. **0.1.32 was installed and played in his game the same evening** (at his "Yed its ready"; two fights by
+Claude, filmed: `d20_fight_0_1_32.mp4`): clicks, keys, the die on the ribbon, readings, flips, the four powers, the
+Afterglow and the columns work. **0.1.33 mends the four faults they showed** (a long die cut off on the ribbon, a flip
+offered for the Afterglow that did not say so, the camera dropping to the echelon's low view when a hero fell, a fallen
+stand-in standing again; tech notes, "0.1.32 in the game, and 0.1.33"): both boots exit 0, staged as
+`FragmentRPG-0.1.33-a.jar`, installing waits on his word. Still to do in step 3: 0.8.1's key bindings of a mod's own
 and an interface that sends commands back, each in a check first with Angel told; the Ghoul's standing idle; seats for
 what a splitting elite leaves. Then delete `dev.fragment.rpg.rules` and give the d20 package its name. Then step 4, a
 whole run. Mine to do when bosses get their pass, in the model: the Chieftain wild only while enraged, a
@@ -512,7 +516,7 @@ the Hytale style, which is blocks in the world and paintings at the game's own d
 | The d20 rules' reference model: what is in it and what is not, its numbers (`D`) and named sets (`SETS`), how a roll is made and read (two dice, small dice, a Stagger's 5 off), the ranks, the class powers and the tricks (`tricks`, `daybreak`, `onrush`, `stays_down`), the sidestep and the reactions (`sidesteps`, `steps_in`, and in `attack`), the run with its rests, food, dice and doors, the simulated player's rules; its saved tables and how each was made, step 2's beside them; its checks and tools | `rules/rules_d20.py` (its own description first); `rules/results/d20/README.md`, `slice2/README.md`, `slice1/README.md` and `core/README.md`; `rules/tools/check_d20.py`, `tables_d20.py`, `grid_d20.py`, `shape_d20.py`, `tune_d20.py`, `stagger_d20.py` |
 | The d20 rules in Java: what each class is for, the three things a fight asks (an order, a flip, the Onrush as the Warrior's turn comes), what keeps the port equal to the model, what is not ported, the simulator and its player, the tests and their loaded dice, how the old package goes | `docs/tech-notes.md`, "The d20 rules in Java"; the package's own comments (`src/main/java/dev/fragment/rpg/d20`); `rules/tools/export_d20.py`, `run_lines_d20.py`, `run_log_d20.py`; `rules/results/d20/README.md` (the fixtures and their commands) |
 | How a turn looks and moves: the bar for a skill, timings, camera, clips, effects, interface, the eight in-game checks; the d20 rules on the stage (the die at half the wind-up, readings, a flip before the move, what answers by itself) | `docs/design/motion-vfx-gui.md` |
-| The fight on the d20 rules (0.1.32): what the stage makes of the d20 log (an action open across a take while its roll waits, the die's ribbon, readings as words, Payback queued, Vigil, Afterglow, kills), Battle's three asks, Flips.worth, the bar's cells and clicks, /rpg fight coop and the stand-ins, the tests' helpers, what is not seen yet | `docs/tech-notes.md`, "The fight on the d20 rules: 0.1.32"; `stage/StagePlayer.java`, `world/Battle.java`, `world/Flips.java`, `world/Input.java`, `world/Deck.java`; `src/test/.../stage/Plays.java` |
+| The fight on the d20 rules (0.1.32, seen in the game Dec 12; 0.1.33's four mends): what the stage makes of the d20 log (an action open across a take while its roll waits, the die's ribbon, readings as words, Payback queued, Vigil, Afterglow, kills), Battle's three asks, Flips.worth, the bar's cells and clicks, /rpg fight coop and the stand-ins, the tests' helpers, what is not seen yet | `docs/tech-notes.md`, "The fight on the d20 rules: 0.1.32"; `stage/StagePlayer.java`, `world/Battle.java`, `world/Flips.java`, `world/Input.java`, `world/Deck.java`; `src/test/.../stage/Plays.java` |
 | Rules v0.3 in Java (what the stage and the world still play until the d20 rules move into the game): what each class is for, how the world side drives a fight, what keeps the port exact | `docs/tech-notes.md`, "The rules in Java"; then the package's own comments |
 | The stage player: cues, segments, the timings file, which timings are the tab's and which are proposals | `docs/tech-notes.md`, "The stage player"; `src/main/resources/rpg/actions.json` |
 | The fight's interface: its pieces, their ids, what the client takes and what it refuses (check 11), heads cut by a mask, the proof tools | `docs/tech-notes.md`, "The interface in the game: P3.2 as built"; `tools/hud_ui.py`, `tools/hud_proof.py` |
@@ -750,6 +754,10 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   often lost by the game; Dec 5). Win+Alt+R records with the Game Bar (clips: `~/mnt/Captures` in the VM); the tech
   notes' "Driving a fight" has the rest.
   Staging a file under a name already used once sends the old bytes again: a new name every time, and check the hash.
+  The Claude app's own window can lie over the game and take clicks while computer use's screenshots leave it out
+  (Dec 12: clicks on the right of the picture reached nothing until he minimized it; I blamed the game first and was
+  wrong). Ask him to minimize it before driving a fight, and read a click that did nothing in the server log (check
+  15 logs every click it is sent) before blaming the game.
 
 ## The other repositories
 `FragmentHytaleModding` (the lane engine and the forge) and `fragment-fishing` hold the code this plugin starts from

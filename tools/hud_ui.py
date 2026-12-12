@@ -267,6 +267,9 @@ def ribbon():
     return group("RpgRibbon", at(top=184 - PAD, w=w, h=h),                     # 10 px under the acting pennant's tag
                  group("RpgRibbonWord", at((w - 146) // 2, PAD + 12, 146, 30), bg=tex("Caps_Strike"), visible=False),
                  label("RpgRibbonText", at(PAD, PAD, w - 2 * PAD, h - 2 * PAD - 4), 26, NUM, "", "Center", spacing=3, upper=True, visible=False),
+                 # a move's die on two lines when name and die are too long for one (0.1.33: "Heavy Blow 12 - nee..." was cut)
+                 label("RpgRibbonName", at(PAD, PAD, w - 2 * PAD, 26), 20, NUM, "", "Center", spacing=2, upper=True, visible=False),
+                 label("RpgRibbonDie", at(PAD, PAD + 26, w - 2 * PAD, 24), 16, NUM, "", "Center", spacing=1, upper=True, visible=False),
                  bg=tex("PanelRibbon"), layout="Full", visible=False)
 
 

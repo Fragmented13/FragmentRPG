@@ -395,8 +395,30 @@ final class BattleHud extends CustomUIHud {
 
     /** A move's name across the top while it plays (null takes it away): the baked word if the kit has it, else live text. */
     static void ribbon(UICommandBuilder cmd, Kit kit, String move) {
+        ribbon(cmd, kit, move, null);
+    }
+
+    /** The most letters and spaces the ribbon's one line holds (26 px, spaced 3: "Fireball  7 · needs 6" fits). */
+    static final int RIBBON_LINE = 22;
+
+    /**
+     * A move's name and its die (null: the name alone). Both on one line where they fit it; else the name above and the
+     * die below in smaller letters (the first d20 fights in the game cut "Heavy Blow 12 · nee...": Dec 12).
+     */
+    static void ribbon(UICommandBuilder cmd, Kit kit, String move, String die) {
         show(cmd, "#RpgRibbon", move != null);
         if (move == null) return;
+        boolean two = die != null && move.length() + 2 + die.length() > RIBBON_LINE;
+        show(cmd, "#RpgRibbonName", two);
+        show(cmd, "#RpgRibbonDie", two);
+        if (two) {
+            show(cmd, "#RpgRibbonWord", false);
+            show(cmd, "#RpgRibbonText", false);
+            text(cmd, "#RpgRibbonName", move);
+            text(cmd, "#RpgRibbonDie", die);
+            return;
+        }
+        if (die != null) move = move + "  " + die;
         String caps = "Caps_" + Kit.key(move);
         boolean baked = kit.has(caps);
         show(cmd, "#RpgRibbonWord", baked);

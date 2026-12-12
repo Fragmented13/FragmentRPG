@@ -280,6 +280,15 @@ class UiMarkupTest {
             BattleHud.ribbon(cmd, kit, move);
             n += check(cmd, ids, "the ribbon for " + move);
         }
+        // a move and its die: on one line where both fit, else on two (0.1.33)
+        String[][] dice = {{"Bite", "7 · needs 6"}, {"Heavy Blow", "12 · needs 9"}, {"Shield Bash", "8/18 keeps 18 flipped · needs 11"}};
+        for (String[] d : dice) {
+            UICommandBuilder cmd = new UICommandBuilder();
+            BattleHud.ribbon(cmd, kit, d[0], d[1]);
+            n += check(cmd, ids, "the ribbon for " + d[0] + " " + d[1]);
+        }
+        assertTrue(("Bite  " + dice[0][1]).length() <= BattleHud.RIBBON_LINE, "a short die stays on the name's line");
+        assertTrue(("Heavy Blow  " + dice[1][1]).length() > BattleHud.RIBBON_LINE, "the die the game cut goes to a line of its own");
         // the enemies' plates: more than there are places, long names, aimed, with and without what it will do, a status, fallen
         for (int count = 0; count <= BattleHud.FOES + 1; count++) {
             for (int aimed = -1; aimed < count; aimed++) {

@@ -701,15 +701,17 @@ public final class StagePlayer implements FightLog {
     }
 
     /** A roll's dice as the ribbon shows them: "17", "7 / 15", and what it needed when it is one target's. */
+    /**
+     * A roll as the ribbon shows it: "7 · needs 6", "8/13 keeps 13 · needs 11", "8/18 keeps 18 flipped · needs 6"; a
+     * move on many targets has no need of its own. Kept short since 0.1.33: the first fights in the game cut its end off.
+     */
     private static String dice(Roll r) {
         StringBuilder b = new StringBuilder();
-        for (int i = 0; i < r.dice.length; i++) b.append(i == 0 ? "" : " / ").append(r.dice[i]);
-        if (r.flipped != 0) b.append(" (flipped ").append(r.flipped).append(')');
-        if (r.readings.size() == 1) {
-            Roll.Reading o = r.readings.get(0);
-            if (r.dice.length > 1) b.append(", keeps ").append(o.kept);
-            b.append("  \u00b7  needs ").append(o.need());
-        }
+        for (int i = 0; i < r.dice.length; i++) b.append(i == 0 ? "" : "/").append(r.dice[i]);
+        Roll.Reading one = r.readings.size() == 1 ? r.readings.get(0) : null;
+        if (one != null && r.dice.length > 1) b.append(" keeps ").append(one.kept);
+        if (r.flipped != 0) b.append(" flipped");
+        if (one != null) b.append(" \u00b7 needs ").append(one.need());
         return b.toString();
     }
 

@@ -27,16 +27,19 @@ final class Lineup {
     /** The party's seats and the enemies', each in the order its units were given. */
     final List<Stage.Seat> party, enemies;
     final Stage.Shot shot;
+    /** How the two ranks stand (the echelon, a line or columns): a shot fitted again is fitted the same way. */
+    final Stage.Ranks ranks;
     /** The overview's eye and what it looks at, in the world. */
     final Vector3d eye, at;
     /** Stood as columns: the blocks between two rows on the party's side and on the enemies' (Stage.columns chose them); else 0. */
     double partySpread, enemySpread;
 
-    private Lineup(Arena arena, List<Stage.Seat> party, List<Stage.Seat> enemies, Stage.Shot shot) {
+    private Lineup(Arena arena, List<Stage.Seat> party, List<Stage.Seat> enemies, Stage.Shot shot, Stage.Ranks ranks) {
         this.arena = arena;
         this.party = party;
         this.enemies = enemies;
         this.shot = shot;
+        this.ranks = ranks;
         this.eye = arena.at(shot.eye()[0], shot.eye()[1], shot.eye()[2]);
         this.at = arena.at(shot.at()[0], shot.at()[1], shot.at()[2]);
     }
@@ -85,7 +88,7 @@ final class Lineup {
         for (int k = 0; k < order.size(); k++) mine[order.get(k)] = seats.get(k);
         Stage.Seat h = mine[hero];
         Arena arena = Arena.forSeat(feet, yaw, look, world, h.f(), h.r());
-        Lineup l = new Lineup(arena, List.of(mine), new ArrayList<>(seats.subList(party.size(), seats.size())), shot);
+        Lineup l = new Lineup(arena, List.of(mine), new ArrayList<>(seats.subList(party.size(), seats.size())), shot, ranks);
         l.partySpread = partySpread;
         l.enemySpread = enemySpread;
         return l;
@@ -102,7 +105,10 @@ final class Lineup {
             int i = held.indexOf(s);
             if (i >= 0) held.set(i, Stage.lying(s));
         }
-        return Stage.fit(held, look.lens(), ASPECT);
+        // the columns' own eye and rows (0.1.33): a fall in the first d20 fights put the camera back on the echelon's
+        // low overview, the horizon in the picture (seen Dec 12)
+        if (ranks == Stage.Ranks.COLUMNS) return Stage.fit(held, look.lens(ranks), ASPECT, look.rankNumbers());
+        return Stage.fit(held, look.lens(ranks), ASPECT);
     }
 
     /** Every seat, the party's first. */

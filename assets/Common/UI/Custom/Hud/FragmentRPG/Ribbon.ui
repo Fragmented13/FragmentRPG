@@ -18,4 +18,18 @@ Group #RpgRibbon {
     Text: "";
     Visible: false;
   }
+
+  Label #RpgRibbonName {
+    Anchor: (Left: 14, Top: 14, Width: 420, Height: 26);
+    Style: (FontSize: 20, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, RenderUppercase: true, LetterSpacing: 2, HorizontalAlignment: Center, VerticalAlignment: Center);
+    Text: "";
+    Visible: false;
+  }
+
+  Label #RpgRibbonDie {
+    Anchor: (Left: 14, Top: 40, Width: 420, Height: 24);
+    Style: (FontSize: 16, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, RenderUppercase: true, LetterSpacing: 1, HorizontalAlignment: Center, VerticalAlignment: Center);
+    Text: "";
+    Visible: false;
+  }
 }

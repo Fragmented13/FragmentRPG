@@ -217,8 +217,17 @@ final class Look {
     UnitLook standInLook() {
         UnitLook sk = units.get("Skeleton Archer");
         if (sk == null) return new UnitLook(standIn(), Map.of(), Map.of(), 0, PERSON);
-        return new UnitLook(standIn(), sk.clips(), sk.sounds(), sk.downMs(), sk.box());
+        // a hero that falls lies until it is stood up; an enemy's look has no lying clip (the game takes its body away),
+        // so the stand-in fell and stood again at 0 health (seen Dec 12). The Skeleton model, the stand-in's parent,
+        // has Sleep (Server/Models/Undead/Skeleton.json, read in 0.8.1's Assets.zip): its Death clips run 50 to 70
+        // frames at 60 fps, so it lies from the shortest one's end on
+        Map<String, Clip> clips = new java.util.HashMap<>(sk.clips());
+        clips.putIfAbsent("lie", Clip.parse("Sleep"));
+        return new UnitLook(standIn(), Map.copyOf(clips), sk.sounds(), STAND_IN_DOWN_MS, sk.box());
     }
+
+    /** How long the stand-in's fall plays before it lies: the shortest of the Skeleton's four Death clips, 50 frames. */
+    static final int STAND_IN_DOWN_MS = 830;
 
     /** The rules' names of the units clips.json has a look for. */
     java.util.Set<String> unitNames() {

@@ -206,7 +206,7 @@ class StagePlayerTest {
                 "0 CAMERA push Mage 400ms",                         // the camera pushes toward you
                 "0 SOUND windup \"fire\"",
                 "0 PANEL mana Mage 28..6 400ms",                    // mana drains from 28 to 6
-                "200 PANEL roll Mage 2500ms \"Lava Wave\" [14]",    // one die for all three, in the middle of the wind-up
+                "200 PANEL roll Mage 2500ms \"Lava Wave\" [14/3]",  // one roll for all three (two dice: the wild Trork is among them), mid wind-up
                 "400 CLIP release Mage",
                 "400 EFFECT travel Mage 600ms \"fire\"",            // the wave rises at the front line and rolls through the hits
                 "400 CAMERA follow Mage 200ms \"all\"",

@@ -27,7 +27,7 @@ final class PanelCue {
             case "skill-name", "title" -> ribbon(b, b.look.shown(c.unit == null ? null : c.unit.name, c.text), now, Math.max(600, c.lasts - 300));
             // the die lands: the move's name and its dice on the ribbon (a basic look: the d20 board's die in the ribbon
             // waits for the art pass)
-            case "roll" -> ribbon(b, b.look.shown(c.unit == null ? null : c.unit.name, c.text) + "   " + c.word, now, Math.max(600, c.lasts - 300));
+            case "roll" -> ribbon(b, b.look.shown(c.unit == null ? null : c.unit.name, c.text), c.word, now, Math.max(600, c.lasts - 300));
             case "strip" -> {
                 UICommandBuilder cmd = new UICommandBuilder();
                 if (c.text != null && c.text.startsWith("round")) {
@@ -81,8 +81,13 @@ final class PanelCue {
 
     /** A move's name on the ribbon for ms, then away (unless a newer one took its place). */
     static void ribbon(Battle b, String text, long now, long ms) {
+        ribbon(b, text, null, now, ms);
+    }
+
+    /** The ribbon with a move's name and its die (BattleHud.ribbon), for ms. */
+    static void ribbon(Battle b, String text, String die, long now, long ms) {
         UICommandBuilder cmd = new UICommandBuilder();
-        BattleHud.ribbon(cmd, b.kit, text);
+        BattleHud.ribbon(cmd, b.kit, text, die);
         b.hud.send(cmd);
         long until = now + ms;
         b.bannerUntil = until;

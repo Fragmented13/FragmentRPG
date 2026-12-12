@@ -41,15 +41,21 @@ final class Flips {
             }
             sc += o.damage + (o.kills ? 10000 : 0) + 0.5 * o.degree;
         }
-        // her spell lands again where it struck when its die shows AFTERGLOW or more
-        boolean glow = r.actor.reaction == UnitDef.Reaction.AFTERGLOW && k.AFTERGLOW > 0 && r.skill.cost > 0 && !readings.isEmpty()
-                && readings.get(0).terms.spell() && readings.get(0).kept >= k.AFTERGLOW;
-        if (glow) for (Roll.Reading o : readings) if (o.degree > Dice.MISS) sc += o.damage * k.ECHO;
+        if (glows(k, r, readings)) for (Roll.Reading o : readings) if (o.degree > Dice.MISS) sc += o.damage * k.ECHO;
         return sc;
     }
 
-    /** "7: a miss", "14: a hit, 23", "20: a crit, 41, a kill": what one die's reading would do, for the card. */
-    static String says(Roll r, List<Roll.Reading> readings, int[] dice) {
+    /** Her spell lands again where it struck when its die shows AFTERGLOW or more (the Mage's reaction). */
+    static boolean glows(Rules k, Roll r, List<Roll.Reading> readings) {
+        return r.actor.reaction == UnitDef.Reaction.AFTERGLOW && k.AFTERGLOW > 0 && r.skill.cost > 0 && !readings.isEmpty()
+                && readings.get(0).terms.spell() && readings.get(0).kept >= k.AFTERGLOW;
+    }
+
+    /**
+     * "7: miss", "14: hit, 23", "20: crit, 41, kills", "15/10: hit, 22, Afterglow": what one die's reading would do, for
+     * the card. The Afterglow is named: a flip offered for it alone read the same hit on both lines (seen Dec 12).
+     */
+    static String says(Rules k, Roll r, List<Roll.Reading> readings, int[] dice) {
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < dice.length; i++) b.append(i == 0 ? "" : "/").append(dice[i]);
         if (readings.isEmpty()) return b.toString();
@@ -69,6 +75,7 @@ final class Flips {
             }
             if (sum > 0) b.append(", ").append(sum);
             if (kills) b.append(", kills");
+            if (sum > 0 && glows(k, r, readings)) b.append(", Afterglow");
         }
         return b.toString();
     }

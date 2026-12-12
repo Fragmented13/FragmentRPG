@@ -2463,9 +2463,39 @@ added (its mask keeps a word and drops what the rules' numbers change); `BarTest
 on six seeds and holds the bar to grazes too, power beats being no actions, a waiting flip, and an Onrush's second
 action; `cues N` and `pace n` moved to the d20 simulator. 293 tests.
 
-**Not seen in the game yet** (0.1.32 boots on 0.8.1: the validation boot and a full boot on a copy of RPGTEST, both
-exit 0): all of it. Known faults to look for: the ribbon's text is the plain label, not a baked word; the Ghoul
-crawls in its idle; a stand-in hero wears a skeleton and the Mage's cap on its plate.
+**Seen in the game on Dec 12** (installed the same day): the next section.
+
+### 0.1.32 in the game, and 0.1.33 (Dec 12, on 0.8.1)
+
+Two fights played by Claude in his game (the Mage and Bear fight, seed 2919463156, won in 4 rounds; `/rpg fight coop`,
+seed 1241200724, stopped in round 3), recorded (`d20_fight_0_1_32.mp4` went to him).
+
+- **Works**: a cell raised by a click and an enemy clicked; the number keys (held 0.15 s); the die on the ribbon at
+  half the wind-up, two dice where the target is wild; readings over the target with the damage; flips offered only
+  when better (four in two fights) and right-click flipping; the four powers (Onrush shows "Onrush" on the ribbon
+  before its two actions; Daybreak's "Cowers" words and chips); the Afterglow's second landing; a Zombie killed by
+  a 16 stays down; the columns hold both fights.
+- **Clicks**: 0.8.1's client sends clicks on units, near and far (his own at 17:39 reached the server on the right
+  units). Clicks of computer use's that never reached the server, all on the right part of the picture, were lost to
+  the Claude window, which lay over the game and which computer use's screenshots leave out. The server's click path
+  is the same in 0.7.7 and 0.8.1 (`InteractionModule.doMouseInteraction`: a click is dropped only when its hotbar
+  slot is not the server's, with a `SetActiveSlot` back). Before driving a fight, the Claude window is minimized; a
+  click that does nothing is looked up in the server log (check 15 logs every click it is sent, and on what).
+- **Mended in 0.1.33**:
+  - The ribbon held about 22 characters at 26 px, spaced 3, and cut a long die. `StagePlayer.dice` writes
+    "8/13 keeps 13 · needs 11" and "8/18 keeps 18 flipped · needs 6"; `BattleHud.ribbon(cmd, kit, move, die)` puts
+    move and die on one line when they come to `RIBBON_LINE` (22) characters or fewer, else the name above (20 px,
+    `#RpgRibbonName`) and the die below (16 px, `#RpgRibbonDie`).
+  - `Flips.says` names the Afterglow when it would land (`Flips.glows`, which `score` uses too): a flip offered for
+    it alone read the same hit on both lines.
+  - `Lineup.shot` fits a fall again the way the formation was stood (`Lineup.ranks`): for columns, `Stage.fit` with
+    the columns' lens and rows. It had used the echelon's overview, so a fall put the horizon in the picture.
+  - `Look.standInLook` adds `lie` = Sleep and a fall of 830 ms: an enemy's look has no lying clip, so a stand-in hero
+    fell and stood again at 0 health. The Skeleton model (the stand-in's parent) has Sleep and Laydown
+    (`Server/Models/Undead/Skeleton.json`, 0.8.1); its Death clips run 50 to 70 frames at 60 fps, held at their end
+    but ended by the Action slot, as every Death clip is.
+- **Still to do** (step 3): the Ghoul crawls in its idle; what a splitting elite leaves has no seat; a sixth skill
+  has no cell; 0.8.1's key bindings and an interface that sends commands back, each in a check first.
 
 ## Engine levers for P3 (read 2026-11-29 in the 0.7.7 jar)
 

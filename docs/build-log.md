@@ -2676,3 +2676,57 @@ own "[SERR] Reallocate"); the copy's universe removed. Staged as `FragmentDev/Fr
 **Open**: his word on the install, then a fight on it (his or mine); 0.8.1's key bindings and an interface that sends
 commands back, each in a check first with him told; the Ghoul's standing idle; seats for what a splitting elite
 leaves; a sixth skill's cell (a camp choice); then the old rules package goes and the d20 package takes its name.
+
+## 2026-12-12, 16:11 to 17:15 Central: 0.1.32 installed and played in his game; four faults found, mended in 0.1.33
+
+His messages (his time): 17:11 "Yed its ready" (taken as yes to installing 0.1.32, the game at its main menu); 17:37 "Was
+there a clicking error? Mightive been from that claude chat being open and taking up that space I minimized it
+already"; 17:40 and 17:41, with a photo of his screen (the Claude window over the middle of the game): "Are you sure?
+This is how is was ... it pop up again and you couldnt click vause it was in the way and I know it blocks you because
+it happened before"; 17:43 "sure" (to: take control again and play the fight).
+
+**Installed**: `FragmentDev/FragmentRPG-0.1.32-a.jar` into `Mods/` as `FragmentRPG-0.1.32.jar` (sha256 1f97f9c9...,
+checked), 0.1.31 moved to `FragmentDev/old_versions/`, his world closed (its log ended "Shutdown completed!").
+
+**A wrong diagnosis, withdrawn.** In the first try my clicks on the Wolf, the Ghoul and the Skeleton Archer never
+reached the server while clicks on the ground, the bar, the Bear and the Trork Warrior did, and the server's click code
+is the same in 0.7.7 and 0.8.1 (`InteractionModule.doMouseInteraction`, `GamePacketHandler.handleMouseInteraction`,
+compared with `javap -c`). I told him the 0.8.1 client drops clicks on far creatures and began a fix (the camera aiming
+the pointer at nothing, the server finding the unit by its box). He was right that it was the Claude window: at 17:39
+he stood the stage himself and his clicks on those three reached the server on the right units (check 15's log), and
+with the window minimized mine did too. The fix was dropped unbuilt. Every failed click of mine was on the right part
+of the picture; the window does not show in computer use's screenshots (they name it among the hidden ones). A click
+that does nothing is read in the server log before the game is blamed.
+
+**Seen in his game on 0.8.1** (computer use, 17:45 to 17:56 his time; a Game Bar clip of 10 min 35 s): the Mage and
+Bear fight (seed 2919463156, won in 4 rounds) and `/rpg fight coop` (seed 1241200724, stopped in round 3). Works:
+a cell raised by a click and a target clicked; the number keys (held 0.15 s); the die on the ribbon at half the
+wind-up ("Fireball 7 · needs 6"; the wild Trork's two dice, "8 / 13, keeps 13"); readings over the target (Hit 18, Graze
+3, Crit 20) with the damage; four flips offered (a 3 to an 18, a 1 to a 20, a 6 to a 15, a 7 to a 14), right-click
+flips; Draw Deep, Onrush ("Onrush" on the ribbon, then two actions), Daybreak (Cowers 13 on the undead, a chip on their
+plates), Grit (39 to 58); the Afterglow's second landing; a Zombie killed by a 16 stays down; Mend from the Healer; the
+columns hold both fights. Sent to him: `d20_fight_0_1_32.mp4` (89 s, 16 moments with captions).
+
+**Four faults, mended in 0.1.33** (tech notes, "0.1.32 in the game, and 0.1.33"):
+1. The ribbon cut a long die ("Heavy Blow 12 · nee", "Fireball 8 / 18 (flippe"): the die's text is shorter ("8/18 keeps
+   18 flipped · needs 6") and, when name and die are longer than 22 characters, the ribbon shows the name over the die
+   on two lines (`BattleHud.ribbon(cmd, kit, move, die)`, two labels of `Ribbon.ui`).
+2. A flip offered for the Afterglow alone read the same hit on both lines ("6/10: hit, 22", "15/10: hit, 22"): the
+   card names it ("15/10: hit, 22, Afterglow"; `Flips.glows`).
+3. When a hero fell the camera went to the echelon's low overview, the horizon in the picture: `Lineup.shot` fits a
+   columns formation again by the columns' eye and rows.
+4. A fallen stand-in hero (the Tank, a skeleton) fell and stood again at 0 health: the stand-in lies in the Skeleton
+   model's own Sleep (read in 0.8.1's Assets.zip: `Server/Models/Undead/Skeleton.json` has Sleep and Laydown; its four
+   Death clips run 50 to 70 frames), from 830 ms after its fall.
+Tests: 293 pass (a Lava Wave cue's die reads "14/3" now; UiMarkupTest checks the ribbon with a die on one and two
+lines). Boots in the VM: validation exit 0 (723 lines, no FAIL), full boot on a copy of RPGTEST exit 0 (0.1.33 starts,
+enables, shuts down). Staged as `FragmentDev/FragmentRPG-0.1.33-a.jar`, sha256 cfd48aee..., checked on the PC.
+
+Also seen: the Tank went from 58 to 0 in one enemy round, on a Trork's Chop that rolled 20 (level 3, the first normal
+stage); the Ghoul crawls; the stand-ins look alike and the Warrior's moves wear the Mage's staff (basic looks).
+
+**Asked of him**: whether to install 0.1.33.
+
+**Open**: his word on 0.1.33, then a look at the four mends in a fight; the rest of step 3 (0.8.1's key bindings and an
+interface that sends commands back, each in a check first with him told; the Ghoul's standing idle; seats for what a
+splitting elite leaves; a sixth skill's cell); then the old rules package goes.

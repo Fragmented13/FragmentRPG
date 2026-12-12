@@ -157,8 +157,8 @@ final class Input {
         if (!b.barUp) PanelCue.barUp(b, m, now);           // a Payback's roll, in an enemy's turn
         int[] alt = r.alt(die);
         List<BattleHud.Line> lines = new ArrayList<>();
-        lines.add(new BattleHud.Line("Rolled", Flips.says(r, r.readings, r.dice), BattleHud.INK));
-        lines.add(new BattleHud.Line("Flipped", Flips.says(r, r.read(b.k, alt), alt), Deck.GREEN));
+        lines.add(new BattleHud.Line("Rolled", Flips.says(b.k, r, r.readings, r.dice), BattleHud.INK));
+        lines.add(new BattleHud.Line("Flipped", Flips.says(b.k, r, r.read(b.k, alt), alt), Deck.GREEN));
         lines.add(new BattleHud.Line("Flips", r.actor.flips + " left until a camp", BattleHud.SIG));
         String piece = b.deck.skillPiece(b.deck.shown(r.actor, r.skill));
         UICommandBuilder cmd = new UICommandBuilder();
