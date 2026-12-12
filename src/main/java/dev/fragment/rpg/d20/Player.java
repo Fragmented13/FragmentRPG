@@ -18,8 +18,8 @@ public interface Player {
     /** A hero with a flip left has rolled: the index of the die to turn over, or -1 to leave the dice as they lie. */
     int flip(Fight fight, Roll roll);
 
-    /** The Warrior has acted and may spend his Onrush on a second action. */
-    boolean again(Fight fight, Unit member);
+    /** The Warrior's turn starts: declare his Onrush, a second action this turn? Asked before the quick action. */
+    boolean onrush(Fight fight, Unit member);
 
     /** Two doors before a normal stage, by their tells: which one. */
     default Run.Door door(Run run, Run.Door a, Run.Door b) {

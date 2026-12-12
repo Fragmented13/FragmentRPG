@@ -110,7 +110,11 @@ check("a spell's 1 grazes", degree(1, 1, 9, True), GRAZE)
 check("the number is a hit", degree(9, 9, 9, False), HIT)
 check("short by 4 grazes", degree(5, 5, 9, False), GRAZE)
 check("short by 5 misses", degree(4, 4, 9, False), MISS)
-# Angel's ladder of Dec 11 (a proposal, behind keys that are off): a die from 17 that hits is a crit, a 20 is more
+# Angel's ladder of Dec 11, taken on Dec 12 as way B (a crit earned by Luck, a 20 a quarter more). First its keys
+# off, as the rules stood before it
+taken = D["LUCK_PER_FACE"], D["CRIT_TOP"]
+check("taken: one face for every 3 Luck, a 20 a quarter more", taken, (3, 1.25))
+D["LUCK_PER_FACE"], D["CRIT_TOP"] = 0, 1.0
 check("off: a 17 is a hit", degree(17, 17, 9, False), HIT)
 check("the ladder: a 17 that hits is a crit", degree(17, 17, 9, False, 17), CRIT)
 check("... a 16 is not", degree(16, 16, 9, False, 17), HIT)
@@ -134,7 +138,13 @@ D["CRIT_TOP"] = 1.25
 check("a better 20", M.crit_mult(mage, 20), mage.critpow * 1.25)
 check("... a crit under it is a crit", M.crit_mult(mage, 18), mage.critpow)
 check("... the mean of both", M.crit_mean(mage, lad), mage.critpow * (15 + 5 * 1.25) / 20, 1e-12)
-D["CRIT_TOP"] = 1.0
+D["LUCK_PER_FACE"], D["CRIT_TOP"] = taken
+# as taken: the faces the design doc names, by level
+for name, lv, frm in (("Warrior", 1, 19), ("Warrior", 8, 18), ("Warrior", 15, 17), ("Tank", 3, 19), ("Tank", 15, 18),
+                      ("Mage", 4, 19), ("Mage", 14, 18), ("Healer", 12, 20), ("Healer", 13, 19)):
+    check("as taken: the %s crits from %d at level %d" % (name, frm, lv), M.crit_from(M.hero(name, lv)), frm)
+check("as taken: an enemy crits on a 20 alone", M.crit_from(zombie), 20)
+check("as taken: a natural 20 does a quarter more", M.crit_mult(mage, 20), mage.critpow * 1.25)
 check("a sure keyword lands on a graze", M.kw_lands(M.SK["Lava Wave"], True, GRAZE, 3, None), True)
 check("a spell's keyword needs a hit", M.kw_lands(M.SK["Fireball"], True, GRAZE, 3, None), False)
 check("a blade's rider needs the Ward", M.kw_lands(M.SK["Shield Bash"], False, HIT, 8, 9), False)
@@ -282,7 +292,8 @@ mage.max_hp = was
 spell, c = M.odds(zombie, mage, M.SK["Bite"])
 mage.sides = 0
 check("... and every blow as it lies once the sidesteps are gone", M.expect(zombie, mage, M.SK["Bite"]),
-      M.damage(zombie, mage, M.SK["Bite"]) * (c[0] * zombie.critpow + c[1] + c[2] * 0.5), 1e-9)
+      M.damage(zombie, mage, M.SK["Bite"]) * (c[0] * M.crit_mean(zombie, c) + c[1] + c[2] * 0.5), 1e-9)
+check("... an enemy's only crit is a natural 20, which does a quarter more", M.crit_mean(zombie, c), zombie.critpow * 1.25, 1e-12)
 
 
 def blank():
@@ -439,8 +450,16 @@ D["REACTIONS"], D["AGI_PER_SIDE"] = 1, 3
 
 # ---- the earlier states still play the same under their named sets
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-for name in ("core", "slice1"):
+for name in ("core", "slice1", "slice2"):
     out = subprocess.run([sys.executable, "rules_d20.py", "trace", "1", "SET=" + name], cwd=here, capture_output=True, text=True).stdout
     check("SET=%s plays its trace" % name, out, open(os.path.join(here, "results", "d20", name, "trace_001.txt")).read())
+
+# ---- the Warrior's Onrush is declared before his first action (Angel, Dec 11; in the model since Dec 12)
+lines = subprocess.run([sys.executable, "rules_d20.py", "trace", "1"], cwd=here, capture_output=True, text=True).stdout.splitlines()
+at = [i for i, line in enumerate(lines) if line == "  Warrior: Onrush"]
+check("the first boss fight has Onrushes", len(at) > 0, True)
+check("each is declared before his first action, and two of his actions follow",
+      all(lines[i + 1].startswith("  Warrior ") for i in at) and all(
+          sum(1 for x in lines[i + 1:i + 6] if x.startswith("  Warrior ") and ": " in x and "Payback" not in x) >= 2 for i in at[:-1]), True)
 print("%d checks pass, %d fail" % tuple(ok))
 sys.exit(1 if ok[1] else 0)

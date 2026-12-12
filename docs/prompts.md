@@ -537,8 +537,9 @@ Before any code: a board for Angel (the mockup tools; look A's kit), then his wo
    waits, and what happens for a roll in an enemy's turn (the Warrior's Payback). An untried construct goes in
    no .ui file before check 11.
 3. The turn's keys. The nine hotbar keys are the budget (the d20 tab): the skills, the Signature, the potion and
-   the quick class power (Grit, Draw Deep) as the turn's one quick action, Daybreak as an action, and Onrush as
-   "again" after the Warrior's action (Fight.Ask.AGAIN). What a plate shows of what a hero carries: flips,
+   the quick class power (Grit, Draw Deep) as the turn's one quick action, Daybreak as an action, and Onrush
+   declared as the Warrior's turn comes, before his quick action (Fight.Ask.ONRUSH, since Dec 12). What a plate
+   shows of what a hero carries: flips,
    sidesteps, power uses; numb; an enemy that cowers.
 4. Two ranks on the stage. Stage.java seats one echelon today; the P3 tab left "one echelon or two ranks under a
    higher eye" open, and the rules now have a front and a back (UnitDef.rank). Propose the seats and the shot;
@@ -551,7 +552,7 @@ Then the build, in this order, each step with mvn test green:
 6. StagePlayer on d20's FightLog (its events are a first cut: change them where the stage needs more, and keep
    TextLog printing the model's lines), Actions templates for Pounce, Volley, Daybreak and Payback's Strike,
    BarTest and StagePlayerTest on d20 fights.
-7. Battle drives d20.Fight by what it asks (ORDER, FLIP, AGAIN); Deck and Input for the new keys; BattleHud.
+7. Battle drives d20.Fight by what it asks (ORDER, FLIP, ONRUSH); Deck and Input for the new keys; BattleHud.
    /rpg fight keeps its fixed encounters (no doors, no dice) until the run exists in the game.
 8. Boots, a staged build under a new name, Angel's word, install, played by Claude, boards to him.
 9. Then: delete dev.fragment.rpg.rules, its tests, rules/traces/trace_*.txt, rules/traces/run_lines.txt and
@@ -619,5 +620,30 @@ log, "the first board of the d20 fight"). Nothing of it is decided or built. Wha
   What the columns need beyond seats and an overview: the cuts that start from the overview, an attacker's stance
   (from above nobody covers the unit he stands before), a bolt's way, plates, and hits drawn for a level eye.
 - Point 1, **the die's results are open again**: his ladder (17 to 19 a crit, a 20 a better crit) is measured
-  (`rules/results/d20/ladder.txt`) and waits on his pick (for everyone, earned by Luck, or as it is). The board's
-  first picture would gain a fifth word.
+  (`rules/results/d20/slice2/ladder.txt`) and waits on his pick (for everyone, earned by Luck, or as it is). The
+  board's first picture would gain a fifth word.
+
+**Dec 12: what changed for this step** (build log, Dec 12; the model and the Java rules carry the first two):
+- **His ladder, way B** ("Think B is best"): a party member's crit starts one face lower for every 3 Luck (17 at
+  the most), an enemy's on a 20 alone, and a natural 20 does a quarter more than a crit. `Dice.critFrom(k, unit)`
+  gives the face a hero's crit starts on, so the card can say "crit on 18+" beside the odds (`Dice.odds` counts it
+  now). Whether a 20 gets a word of its own beside "crit" is to show him on the build, basic first.
+- **The Onrush is asked as the Warrior's turn comes** (`Fight.Ask.ONRUSH`, before his quick action and his first
+  action; `onrush(true | false)`), as the board proposed: armed on the power's cell, or a second press of it.
+- **The order of the work**: the game first, its art after (main tab, "Art after the game"). The die, the words, a
+  flip's tray, the chips: a basic look in one quick pass that reads in the game; no art passes in this step. The
+  layout and the controls are done properly.
+- **The columns are the fight's** (his pick; 0.1.31 stood them in his game on 0.8.1: every unit whole). They are in
+  `Stage` already (`Ranks.COLUMNS`, `Stage.columns`, `fit`); the fight stands on them in place of the echelon, with
+  what the columns need beyond seats (point 4 of his word above): the cuts from the overview, an attacker's
+  stance, a bolt's way, plates, hits drawn for a level eye. The Ghoul crawls half under the ground in its own
+  idle: give it a standing one.
+- **A click is read from its point on the screen** (check 19): x from −1 at the left to +1 at the right, y from −1
+  at the top to +1 at the bottom (it grows downward), straight onto the 1920 by 1080 layout; nine clicks read as
+  the nine cells. A window of another size or shape is untried: try one before calling it done.
+- **Hytale 0.8.1** (tech notes, "The game's update of 2026-12-12") has two things this step may lean on, each into a
+  check first, by name, with Angel told: a mod's own key bindings (`InputActionDefinition`,
+  `PlayerInputActionEvent`: they may end "a number key only counts when it changes the slot in hand") and an
+  interface that sends commands back (`ExecuteServersideUICommand`, `NotifyServersideUIPropertyChanged`). Read how
+  the game writes either before a check uses it. Also new: `Nameplate.setColor(NameColor)` (a coloured word over
+  a unit), `HurtHeavy` on the Skeleton and the Zombie (a heavy hit).

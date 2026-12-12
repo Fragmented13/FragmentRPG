@@ -38,9 +38,10 @@ Every part of this draft rests on a call you made on Dec 10. What I added after 
 | Agility gives sidesteps, built with each class's first reaction | "Sure what you think is best" | Dec 11, in the chat. What a hero carries |
 | The rules the model plays are the game's rules: the die, ranks, the rolled order, rests and doors, class powers, tricks, sidesteps and reactions. The Java port starts | "Go ahead" | Dec 11, in the chat, to "Do you take these rules as the game's rules?". Order of work |
 | A numbered move can also be clicked, not only pressed | "for moves that are numbered i would like to be able to have the option to also click on them i dont like only having the option that i have to press a number" | Dec 11, in the chat, on the first board. Order of work, step 4. The game reports where on the screen a click lands; how that point maps to the bar is measured in your game first |
-| Onrush is decided before the Warrior's blow | "yes onrush they decide before" | Dec 11, in the chat. What a hero carries: the class power. The model's player still decides after his first action; the model follows with the next change to the rules |
+| Onrush is decided before the Warrior's blow | "yes onrush they decide before" | Dec 11, in the chat. What a hero carries: the class power. In the model and the Java rules since Dec 12: he declares it before his quick action and his first action, and the second is lost if the first wins the fight |
 | The two ranks stand as two columns | "i think the 2 columns are best. so the screen doesnt stretch 100 blocks out" | Dec 11, in the chat, on the first board. A fight: two ranks. A trial build stands the columns and the line in your game before the fight is built on either |
 | More results on the die: a wider crit, and a 20 above it. A proposal of yours, not decided | "rolling a 1-4 misses 5-8 halfs 9-16 hits 17-19 crits and 20 is a better crit" | Dec 11, in the chat. More results on the die: your ladder, where it is measured; open questions |
+| The die's ladder: B, earned by Luck (a party member crits one face lower for every 3 Luck, from 17 at the most; enemies on a 20 alone), and a natural 20 does a quarter more than a crit | "Yea I agree with you with that; Think B is best" | Dec 12, in the chat. More results on the die: your ladder; it goes into the model and the Java rules with Onrush declared before the blow |
 
 ## Why change: most fights carry little risk today
 
@@ -666,6 +667,10 @@ Every table is in [rules/results/d20](https://github.com/Fragmented13/FragmentRP
 
 ## More results on the die: your ladder
 
+**Decided on Dec 12: B, with a 20 that does a quarter more** (your words: "Yea I agree with you with that; Think B is best"). The rest of this section is the measure it was chosen by. It is in the model and the Java rules since Dec 12, with the Onrush declared first, and tuned again: enemy damage x 1.79 (a boss x 2.05; 20% more for each hero after the first, as before), and four heroes clear 68.2% of 1,000 runs, a hero with three allies 66.3% (Dec 11: 66.9 and 67.5 at x 1.76 and 2.02).
+
+What it changed, by the model's tables: the party crits on 16.5% of its rolls (8.0% on Dec 11) and the enemies as before; without the ladder both parties clear about 5 points fewer runs at the new numbers; a 20 that does a quarter more is the enemies' too, and on Dec 11's numbers it cost the party about 4 points (the damage is tuned around it). Parties without a healer gain most: they clear 60.2% and 63.6% (Dec 11: 48.1 and 53.8), so a healer is worth about 8 and 3 points now, where it was worth 19 and 14. The Onrush declared first is worth about what it was taken after (inside the noise), and the Warrior uses it as often.
+
 On Dec 11 you proposed a wider crit and a fifth result: 1 to 4 misses, 5 to 8 does half, 9 to 16 hits, 17 to 19 crits, and a 20 is a better crit. It is proposed, not decided. The model holds it behind switches that are off, and the simulator has played it both ways below.
 
 | The die shows | Today, against Armour 14 | Your ladder |
@@ -765,6 +770,8 @@ You answered all thirteen below on Dec 10. The last one, taking the rules, you a
 - [x] **Taking the rules.** The first reactions are in since Dec 11, and act 1's set is whole. Do you take these rules as the game's, so that the Java port and the die in the fight can start?
   Your word of Dec 11: "Go ahead". These rules are the game's rules. The Java rules are made to match the model first; the die and the two ranks in the fight follow, and nothing is installed in your game without your word.
 
-One question is open since the evening of Dec 11.
+The question open since the evening of Dec 11 was answered on Dec 12; none is open.
 
-- [ ] **Your ladder.** For everyone from the start (A), earned by Luck (B), or the die left as it is? My proposal is B, with a 20 that does a quarter more. More Luck then means better odds at the top of the die, a 4 still misses, and your 17 to 20 is where the Warrior ends up. The numbers are under "More results on the die: your ladder".
+- [x] **Your ladder.** For everyone from the start (A), earned by Luck (B), or the die left as it is? My proposal is B, with a 20 that does a quarter more. More Luck then means better odds at the top of the die, a 4 still misses, and your 17 to 20 is where the Warrior ends up. The numbers are under "More results on the die: your ladder".
+
+  Your answer, Dec 12: "Yea I agree with you with that; Think B is best". Taken as B as proposed, a 20 that does a quarter more included.

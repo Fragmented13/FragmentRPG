@@ -11,7 +11,9 @@ import java.util.List;
  * <li>ORDER: the waiting member's action. Before it, at most one quick action: {@link #sip()} a potion or
  *     {@link #power()} a quick class power. Then {@link #act(Order)}.
  * <li>FLIP: a hero with a flip left has rolled ({@link #roll()}): {@link #flip(int)} turns one die over or leaves them.
- * <li>AGAIN: the Warrior has acted and may spend his Onrush: {@link #again(boolean)}.
+ * <li>ONRUSH: the Warrior's turn starts, and he may declare his Onrush, a second action this turn: {@link #onrush(boolean)}.
+ *     Then ORDER for his first action and, once it is done, ORDER again for the second (with no quick action of its own;
+ *     lost if the first won the fight or he fell).
  * </ul>
  *
  * Nothing here waits or draws on a screen: a listener ({@link FightLog}) hears what happened, in order. One fight
@@ -22,7 +24,7 @@ import java.util.List;
  * actor's Chill d4, then the Buffet d4 of each target; a new shown move after an enemy acts.
  */
 public final class Fight {
-    public enum Ask { NONE, ORDER, FLIP, AGAIN }
+    public enum Ask { NONE, ORDER, FLIP, ONRUSH }
 
     /** How a fight went. The action counts feed the simulator's minutes; the rest are its tallies. */
     public static final class Result {
@@ -83,7 +85,8 @@ public final class Fight {
     private int round;
     private Ask ask = Ask.NONE;
     private Unit waiting;
-    private boolean quicked, again;
+    /** quicked: the turn's quick action is used; declared: an Onrush this turn; again: this is its second action. */
+    private boolean quicked, declared, again;
     private Roll pending;
     private Key pendingKey;
     /** The enemy whose action a Payback's roll waits in; null when the pending roll is a member's own. */
@@ -201,10 +204,11 @@ public final class Fight {
         if (u.side == Unit.PARTY) {
             again = false;
             quicked = false;
+            declared = false;
             result.partyActions++;
             if (u.sig == null) result.allyActions++;
             waiting = u;
-            ask = Ask.ORDER;
+            ask = canOnrush(u) ? Ask.ONRUSH : Ask.ORDER;       // an Onrush is declared before the turn's first action
             return;
         }
         result.enemyActions++;
@@ -453,26 +457,25 @@ public final class Fight {
         }
     }
 
-    /** May this member spend an Onrush on a second action now? */
+    /** May this member declare an Onrush as its turn starts? */
     private boolean canOnrush(Unit u) {
         return u.classPower == UnitDef.Power.ONRUSH && u.uses > 0 && k.ONRUSH != 0 && u.numb == 0 && u.hp > 0 && anyAlive(foes);
     }
 
-    /** The answer to AGAIN: true spends the Warrior's Onrush, and the fight asks for his second action; false ends his turn. */
-    public void again(boolean yes) {
-        if (ask != Ask.AGAIN) throw new IllegalStateException("nobody may act again");
+    /**
+     * The answer to ONRUSH: true spends the Warrior's Onrush, and his turn has two actions (Angel, Dec 11: "onrush they
+     * decide before"); false, one. Either way the fight then asks for his first action.
+     */
+    public void onrush(boolean yes) {
+        if (ask != Ask.ONRUSH) throw new IllegalStateException("nobody may declare an Onrush now");
         Unit u = waiting;
-        if (!yes) {
-            endTurn(u);
-            return;
+        if (yes) {
+            u.uses--;
+            u.surged = true;
+            declared = true;
+            result.powers[UnitDef.Power.ONRUSH.ordinal()]++;
+            log.power(u, UnitDef.Power.ONRUSH);
         }
-        u.uses--;
-        u.surged = true;
-        again = true;
-        result.powers[UnitDef.Power.ONRUSH.ordinal()]++;
-        log.power(u, UnitDef.Power.ONRUSH);
-        result.partyActions++;
-        if (u.sig == null) result.allyActions++;
         ask = Ask.ORDER;
     }
 
@@ -489,7 +492,7 @@ public final class Fight {
                     act(player.order(this, u));
                 }
                 case FLIP -> flip(player.flip(this, pending));
-                case AGAIN -> again(player.again(this, u));
+                case ONRUSH -> onrush(player.onrush(this, u));
                 default -> throw new IllegalStateException();
             }
         }
@@ -739,7 +742,7 @@ public final class Fight {
         }
     }
 
-    /** After a member's action: Signature charge, the tallies, what the fallen leave, and the Onrush if he has one. */
+    /** After a member's action: Signature charge, the tallies, what the fallen leave, and an Onrush's second action. */
     private void memberTail(Unit u, Key key) {
         u.sigc = Math.min(100, u.sigc + k.SIG_PER_ACTION);
         if (key.kind == Order.Kind.GUARD) result.guards++;
@@ -751,8 +754,11 @@ public final class Fight {
         last[u.slot] = key;
         theFallen();
         waiting = u;
-        if (canOnrush(u)) {
-            ask = Ask.AGAIN;
+        if (declared && !again && u.hp > 0 && anyAlive(foes)) {      // the Onrush's second action
+            again = true;
+            result.partyActions++;
+            if (u.sig == null) result.allyActions++;
+            ask = Ask.ORDER;
             return;
         }
         endTurn(u);

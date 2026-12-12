@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The rules of a fight worked by hand, on loaded dice, so nothing here depends on luck or on the simulated player:
- * the die and its four results, ranks and reach, a fight's questions (order, flip, again), class powers, creature
+ * the die and its four results, his ladder, ranks and reach, a fight's questions (order, flip, Onrush), class powers, creature
  * tricks, the sidestep and the reactions. The numbers they are held to are the design doc's d20 tab.
  */
 class RulesTest {
@@ -39,6 +39,16 @@ class RulesTest {
     /** What a full hit of this move does to this target as they stand: traits, cover, a Guard and a blunt blow are in it. */
     private static double full(Unit att, Unit tgt, Skill s) {
         return Dice.damage(K, att, tgt, s);
+    }
+
+    /**
+     * Plays on to the next member who must decide, as Fight.advance does, and answers a Warrior's Onrush with no: the
+     * tests that want one declare it themselves.
+     */
+    private static Unit next(Fight f) {
+        Unit u = f.advance();
+        if (f.asks() == Fight.Ask.ONRUSH) f.onrush(false);
+        return u;
     }
 
     /** Shows this move at this target as the enemy's next, so no draw decides it. */
@@ -92,7 +102,7 @@ class RulesTest {
         Unit warrior = hero("Warrior", 5), ghoul = foe("Ghoul");
         Skill heavy = D.skill("Heavy Blow");
         Fight f = fight(new Loaded(1).d20(20, 1).d20(9), List.of(warrior), List.of(ghoul));
-        assertSame(warrior, f.advance());
+        assertSame(warrior, next(f));
         assertEquals(Fight.Ask.ORDER, f.asks());
         f.act(Order.skill(heavy, ghoul));
         assertEquals(Fight.Ask.FLIP, f.asks(), "a hero with a flip left is asked before the roll is carried out");
@@ -109,7 +119,7 @@ class RulesTest {
         Unit warrior = hero("Warrior", 5), ghoul = foe("Ghoul");
         Skill heavy = D.skill("Heavy Blow");
         Fight f = fight(new Loaded(1).d20(20, 1).d20(3), List.of(warrior), List.of(ghoul));
-        f.advance();
+        next(f);
         f.act(Order.skill(heavy, ghoul));
         Roll roll = f.roll();
         assertEquals(Dice.MISS, roll.readings.get(0).degree, "a 3 against a 9 falls short by more than 4");
@@ -126,14 +136,46 @@ class RulesTest {
     void aGrazeDoesHalfAndACritItsMultiple() {
         Unit warrior = hero("Warrior", 5), ghoul = foe("Ghoul");
         Fight f = fight(new Loaded(1).d20(20, 1).d20(6), List.of(warrior), List.of(ghoul));
-        f.advance();
+        next(f);
         f.act(Order.skill(STRIKE, ghoul));
         f.flip(-1);
         assertEquals(ghoul.maxHp - Stats.round(full(warrior, ghoul, STRIKE) * K.GRAZE_DMG), ghoul.hp);
         Unit other = foe("Ghoul");
         Roll roll = new Roll(K, warrior, STRIKE, List.of(other), new Dice.Terms[]{new Dice.Terms(false, 9, Dice.NO_RIDER, 0, 0, 0)}, new int[]{20}, 0, new int[]{0});
         assertEquals(Dice.CRIT, roll.readings.get(0).degree);
-        assertEquals(Stats.round(full(warrior, other, STRIKE) * warrior.critPow), roll.readings.get(0).damage);
+        assertEquals(Stats.round(full(warrior, other, STRIKE) * warrior.critPow * K.CRIT_TOP), roll.readings.get(0).damage, "a natural 20");
+        Roll lower = new Roll(K, warrior, STRIKE, List.of(other), new Dice.Terms[]{new Dice.Terms(false, 9, Dice.NO_RIDER, 0, 0, 0)}, new int[]{19}, 0, new int[]{0});
+        assertEquals(Dice.CRIT, lower.readings.get(0).degree, "his Luck makes a 19 a crit at level 5");
+        assertEquals(Stats.round(full(warrior, other, STRIKE) * warrior.critPow), lower.readings.get(0).damage);
+    }
+
+    @Test
+    void luckLowersTheFaceACritStartsOnAndATwentyDoesAQuarterMore() {
+        // Angel's ladder, way B (Dec 12): one face lower for every 3 Luck, from 17 at the most; enemies on a 20 alone
+        assertEquals(3, K.LUCK_PER_FACE);
+        assertEquals(3, K.CRIT_FACES);
+        assertEquals(1.25, K.CRIT_TOP, 0.0);
+        assertEquals(19, Dice.critFrom(K, hero("Warrior", 1)));
+        assertEquals(18, Dice.critFrom(K, hero("Warrior", 8)));
+        assertEquals(17, Dice.critFrom(K, hero("Warrior", 15)));
+        assertEquals(19, Dice.critFrom(K, hero("Tank", 3)));
+        assertEquals(20, Dice.critFrom(K, hero("Healer", 12)));
+        assertEquals(19, Dice.critFrom(K, hero("Healer", 13)));
+        assertEquals(20, Dice.critFrom(K, foe("Trork Warrior")), "an enemy crits on a 20 alone");
+        // against Armour 14 (a 9 to hit), crits from 17
+        assertEquals(Dice.CRIT, Dice.degree(K, 17, 17, 9, false, 17));
+        assertEquals(Dice.HIT, Dice.degree(K, 16, 16, 9, false, 17));
+        assertEquals(Dice.GRAZE, Dice.degree(K, 17, 7, 9, false, 17), "a high die the small dice bring under the number is no crit");
+        assertEquals(Dice.CRIT, Dice.degree(K, 20, 3, 9, false, 17), "a natural 20 is a crit whatever it needed");
+        Unit warrior = hero("Warrior", 15);
+        assertEquals(warrior.critPow * 1.25, Dice.critMult(K, warrior, 20), 0.0);
+        assertEquals(warrior.critPow, Dice.critMult(K, warrior, 17), 0.0);
+        // on one die: four crit faces of twenty, one of them a natural 20
+        double[] c = Dice.chances(K, 9, Dice.NO_RIDER, 0, 0, false, 17);
+        assertEquals(0.20, c[0], 1e-12);
+        assertEquals(0.40, c[1], 1e-12);
+        assertEquals(0.05, c[7], 1e-12);
+        assertEquals(warrior.critPow * (0.15 + 0.05 * 1.25) / 0.20, Dice.critMean(K, warrior, c), 1e-12);
     }
 
     // ---- ranks and reach
@@ -142,7 +184,7 @@ class RulesTest {
     void aBlowReachesTheFrontRankOnlyAndASpellAnyone() {
         Unit tank = hero("Tank", 1), mage = hero("Mage", 1), zombie = foe("Zombie"), archer = foe("Skeleton Archer");
         Fight f = fight(new Loaded(1).d20(20, 19, 1, 1), List.of(tank, mage), List.of(zombie, archer));
-        assertSame(tank, f.advance());
+        assertSame(tank, next(f));
         assertNotNull(f.problem(Order.skill(STRIKE, archer)), "the archer stands behind the Zombie");
         assertNull(f.problem(Order.skill(STRIKE, zombie)));
         assertEquals(Dice.Reach.SPELL, Dice.reach(K, mage, STRIKE), "a caster's Strike is a bolt");
@@ -181,10 +223,10 @@ class RulesTest {
         // the order: the Tank first; then the Zombie's Bite rolls 15 and 12 against a Guard
         Fight f = fight(new Loaded(1).d20(20, 1).d20(15, 12), List.of(tank), List.of(zombie));
         shows(zombie, "Bite", tank);
-        f.advance();
+        next(f);
         f.act(Order.guard());
         assertEquals(zombie.power * bite.mult * K.GUARD_CUT, full(zombie, tank, bite), 0.0);
-        f.advance();
+        next(f);
         // Armour 16 needs an 11: the lower die, 12, hits, for half
         assertEquals(tank.maxHp - Stats.round(zombie.power * bite.mult * K.GUARD_CUT), tank.hp);
     }
@@ -196,13 +238,12 @@ class RulesTest {
         // the Warrior first; his Shatter shows 12, which alone meets the Ghoul's Ward of 12: the rider lands
         Fight f = fight(new Loaded(1).d20(20, 1).d20(12).d20(18, 13), List.of(warrior), List.of(ghoul));
         shows(ghoul, "Bite", warrior);
-        f.advance();
+        next(f);
         f.act(Order.skill(shatter, ghoul));
         f.flip(-1);
         assertTrue(ghoul.stag);
-        f.again(false);
         int before = warrior.hp;
-        f.advance();
+        next(f);
         // the Ghoul keeps its action: the lower of 18 and 13 with 5 off is an 8 against a 9, a graze
         assertEquals(before - Math.max(1, Stats.round(full(ghoul, warrior, D.skill("Bite")) * K.GRAZE_DMG)), warrior.hp);
         assertFalse(ghoul.stag, "the Stagger is used up by the roll it weakened");
@@ -214,7 +255,7 @@ class RulesTest {
     void aRiderNeedsTheDieAloneToMeetTheWard() {
         Unit warrior = hero("Warrior", 5), ghoul = foe("Ghoul");
         Fight f = fight(new Loaded(1).d20(20, 1).d20(11), List.of(warrior), List.of(ghoul));
-        f.advance();
+        next(f);
         f.act(Order.skill(D.skill("Shatter"), ghoul));
         f.flip(-1);
         assertTrue(ghoul.hp < ghoul.maxHp, "an 11 hits Armour 14");
@@ -234,7 +275,7 @@ class RulesTest {
         assertEquals(List.of(zombie, tank, warrior), f.order(true));
         Unit t2 = hero("Tank", 1), z2 = foe("Zombie");
         Fight ambushed = new Fight(K, D, List.of(t2), List.of(z2), new Loaded(2).d20(20, 1), new Supplies(), null, true);
-        ambushed.advance();
+        next(ambushed);
         assertEquals(1, ambushed.result.enemyActions, "in an ambush the enemies act before the party in round 1");
     }
 
@@ -245,7 +286,7 @@ class RulesTest {
         Unit tank = hero("Tank", 1), zombie = foe("Zombie");
         Fight f = fight(new Loaded(1).d20(20, 1), List.of(tank), List.of(zombie));
         tank.hp = 10;
-        f.advance();
+        next(f);
         assertTrue(f.canPower());
         assertTrue(f.power(), "Grit");
         assertEquals(10 + Stats.round(K.GRIT * tank.maxHp), tank.hp);
@@ -259,7 +300,7 @@ class RulesTest {
     void drawDeepBringsAQuarterOfTheManaBack() {
         Unit mage = hero("Mage", 1), zombie = foe("Zombie");
         Fight f = fight(new Loaded(1).d20(20, 1), List.of(mage), List.of(zombie));
-        f.advance();
+        next(f);
         mage.mana = 1.0;
         assertTrue(f.power());
         assertEquals(1.0 + K.DRAW * mage.maxMana, mage.mana, 0.0);
@@ -267,24 +308,49 @@ class RulesTest {
     }
 
     @Test
-    void onrushIsASecondActionWithNoQuickActionOfItsOwn() {
+    void onrushIsDeclaredBeforeTheFirstActionAndIsASecondActionWithNoQuickActionOfItsOwn() {
         Unit warrior = hero("Warrior", 5), zombie = foe("Zombie");
         Fight f = fight(new Loaded(1).d20(20, 1), List.of(warrior), List.of(zombie));
-        f.advance();
-        f.act(Order.guard());
-        assertEquals(Fight.Ask.AGAIN, f.asks());
-        f.again(true);
+        assertSame(warrior, f.advance());
+        assertEquals(Fight.Ask.ONRUSH, f.asks(), "declared as his turn starts (Angel, Dec 11)");
+        f.onrush(true);
+        assertEquals(K.POWER_USES - 1, warrior.uses);
+        assertEquals(1, f.result.powers[UnitDef.Power.ONRUSH.ordinal()]);
         assertEquals(Fight.Ask.ORDER, f.asks());
+        assertTrue(f.quickLeft(), "the first action keeps the turn's quick action");
+        f.act(Order.guard());
+        assertEquals(Fight.Ask.ORDER, f.asks(), "the second action");
         assertSame(warrior, f.waiting());
         assertFalse(f.quickLeft());
         assertFalse(f.sip());
-        assertEquals(K.POWER_USES - 1, warrior.uses);
         assertEquals(2, f.result.partyActions);
         f.act(Order.guard());
-        assertEquals(Fight.Ask.AGAIN, f.asks(), "he has one use left");
-        f.again(false);
-        assertEquals(Fight.Ask.NONE, f.asks());
+        assertEquals(Fight.Ask.NONE, f.asks(), "two actions, and his turn is over");
         assertEquals(K.POWER_USES - 1, warrior.uses);
+        // declined: one action
+        Unit w2 = hero("Warrior", 5);
+        Fight g = fight(new Loaded(1).d20(20, 1), List.of(w2), List.of(foe("Zombie")));
+        g.advance();
+        g.onrush(false);
+        g.act(Order.guard());
+        assertEquals(Fight.Ask.NONE, g.asks());
+        assertEquals(K.POWER_USES, w2.uses);
+    }
+
+    @Test
+    void anOnrushsSecondActionIsLostWhenTheFirstWinsTheFight() {
+        Unit warrior = hero("Warrior", 5), wolf = foe("Wolf");
+        Fight f = fight(new Loaded(1).d20(20, 1).d20(15), List.of(warrior), List.of(wolf));
+        wolf.hp = 1;
+        f.advance();
+        f.onrush(true);
+        f.act(Order.skill(STRIKE, wolf));
+        f.flip(-1);
+        assertEquals(0, wolf.hp);
+        assertNull(f.advance(), "the fight is won");
+        assertTrue(f.result.win);
+        assertEquals(1, f.result.partyActions);
+        assertEquals(K.POWER_USES - 1, warrior.uses, "the use is spent all the same");
     }
 
     @Test
@@ -293,20 +359,19 @@ class RulesTest {
         // the order: Healer, Warrior, the Zombies. Her Daybreak shows a 10 against Ward 10 (a 5 is needed): both are held
         // then the Warrior's Strike shows a 12, and so does the freed Zombie's Bite
         Fight f = fight(new Loaded(1).d20(20, 19, 1, 1).d20(10).d20(12).d20(12), List.of(healer, warrior), List.of(first, second));
-        assertSame(healer, f.advance());
+        assertSame(healer, next(f));
         assertNull(f.problem(Order.power()));
         f.act(Order.power());
         assertEquals(K.DAYBREAK, first.cower);
         assertEquals(K.DAYBREAK, second.cower);
         assertEquals(2, f.result.cowed);
         assertEquals(K.POWER_USES - 1, healer.uses);
-        assertSame(warrior, f.advance());
+        assertSame(warrior, next(f));
         f.act(Order.skill(STRIKE, first));
         f.flip(-1);
         assertTrue(first.hp < first.maxHp);
         assertEquals(0, first.cower, "a creature that cowers is freed the moment it is hurt");
-        f.again(false);
-        assertSame(healer, f.advance());
+        assertSame(healer, next(f));
         assertEquals(1, f.result.enemyActions, "the freed one acted");
         assertEquals(1, f.result.cowering, "the other spent its turn cowering");
         assertEquals(K.DAYBREAK - 1, second.cower);
@@ -320,7 +385,7 @@ class RulesTest {
         Unit warrior = hero("Warrior", 5), zombie = foe("Zombie");
         Fight f = fight(new Loaded(1).d20(20, 1).d20(6), List.of(warrior), List.of(zombie));
         zombie.hp = 5;
-        f.advance();
+        next(f);
         f.act(Order.skill(STRIKE, zombie));
         assertFalse(f.roll().readings.get(0).kills, "a 6 hits Armour 9, and leaves it standing");
         f.flip(-1);
@@ -330,18 +395,18 @@ class RulesTest {
         Unit w2 = hero("Warrior", 5), z2 = foe("Zombie");
         f = fight(new Loaded(1).d20(20, 1).d20(11), List.of(w2), List.of(z2));
         z2.hp = 5;
-        f.advance();
+        next(f);
         f.act(Order.skill(STRIKE, z2));
         f.flip(-1);
         assertEquals(0, z2.hp, "the die showed 11");
-        f.advance();
+        next(f);
         assertTrue(f.over() && f.result.win);
 
         Unit mage = hero("Mage", 1), z3 = foe("Zombie");
         // alone, the Mage casts from the front rank: two dice, the lower
         f = fight(new Loaded(1).d20(20, 1).d20(6, 9), List.of(mage), List.of(z3));
         z3.hp = 5;
-        f.advance();
+        next(f);
         f.act(Order.skill(D.skill("Fireball"), z3));
         f.flip(-1);
         assertEquals(0, z3.hp, "fire puts it down for good");
@@ -362,7 +427,7 @@ class RulesTest {
         // the Ghoul first; its Rend shows a 14 against Armour 14 (a 9 is needed) and Ward 13
         Fight f = fight(new Loaded(1).d20(1, 20).d20(14).d20(15), List.of(warrior), List.of(ghoul));
         shows(ghoul, "Rend", warrior);
-        assertSame(warrior, f.advance());
+        assertSame(warrior, next(f));
         assertEquals(1, warrior.numb);
         assertNotNull(f.problem(Order.skill(D.skill("Heavy Blow"), ghoul)), "numb: a Strike or a Guard");
         assertNull(f.problem(Order.skill(STRIKE, ghoul)));
@@ -387,7 +452,7 @@ class RulesTest {
         assertTrue(Dice.sidesteps(K, mage, full));
         assertFalse(Dice.sidesteps(K, mage, full(zombie, mage, bite)), "a Bite is not a third of her health");
         zombie.hp = 0;
-        f.advance();
+        next(f);
         assertEquals(mage.maxHp - Math.max(1, Stats.round(full * K.GRAZE_DMG)), mage.hp);
         assertEquals(0, mage.sides);
         assertEquals(1, f.result.sidesteps);
@@ -401,7 +466,7 @@ class RulesTest {
         Fight f = fight(new Loaded(1).d20(1, 1, 20, 20).d20(15, 3).d20(10).d20(12), List.of(tank, warrior), List.of(first, second));
         shows(first, "Bite", warrior);
         shows(second, "Bite", warrior);
-        assertSame(warrior, f.advance());
+        assertSame(warrior, next(f));
         assertEquals(Fight.Ask.FLIP, f.asks(), "his Payback's roll waits for his flip, in the enemy's turn");
         assertSame(STRIKE, f.roll().skill);
         assertEquals(warrior.maxHp, warrior.hp, "the first Bite missed");
@@ -409,7 +474,7 @@ class RulesTest {
         f.flip(-1);
         assertEquals(first.maxHp - Stats.round(full(warrior, first, STRIKE)), first.hp);
         assertEquals(1, f.result.paybacks);
-        f.advance();
+        next(f);
         assertEquals(warrior.maxHp - Stats.round(full(second, warrior, D.skill("Bite"))), warrior.hp, "the second Bite read one die");
         assertEquals(1, f.result.stepIns);
         assertEquals(1, f.result.paybacks);
@@ -420,7 +485,7 @@ class RulesTest {
         Unit tank = hero("Tank", 1), mage = hero("Mage", 1), ghoul = foe("Ghoul");
         Skill fireball = D.skill("Fireball");
         Fight f = fight(new Loaded(1).d20(1, 20, 1).d20(16), List.of(tank, mage), List.of(ghoul));
-        assertSame(mage, f.advance());
+        assertSame(mage, next(f));
         f.act(Order.skill(fireball, ghoul));
         f.flip(-1);
         int dmg = Stats.round(full(mage, ghoul, fireball));
@@ -429,7 +494,7 @@ class RulesTest {
 
         Unit t2 = hero("Tank", 1), m2 = hero("Mage", 1), g2 = foe("Ghoul");
         f = fight(new Loaded(1).d20(1, 20, 1).d20(14), List.of(t2, m2), List.of(g2));
-        f.advance();
+        next(f);
         f.act(Order.skill(fireball, g2));
         f.flip(-1);
         assertEquals(g2.maxHp - dmg, g2.hp, "a 14 does not");
@@ -446,7 +511,7 @@ class RulesTest {
         tank.hp = Stats.round(K.VIGIL_AT * tank.maxHp) + dmg - 2;       // the Bite leaves him just under a third
         int left = tank.hp - dmg;
         double mana = healer.maxMana * K.START_MANA;
-        assertSame(healer, f.advance());
+        assertSame(healer, next(f));
         assertEquals(left + Stats.round(healer.magic * K.VIGIL), tank.hp);
         assertEquals(mana - K.VIGIL_MANA + healer.flow, healer.mana, 1e-9, "it costs her mana; then her own turn's Flow came");
         assertEquals(1, f.result.vigils);
@@ -473,7 +538,7 @@ class RulesTest {
         splitter.affix = Unit.Affix.SPLITTING;
         Fight f = fight(new Loaded(1).d20(20, 1).d20(15), List.of(warrior), List.of(splitter));
         splitter.hp = 1;
-        f.advance();
+        next(f);
         f.act(Order.skill(STRIKE, splitter));
         f.flip(-1);
         assertEquals(3, f.foes.size());
@@ -485,7 +550,7 @@ class RulesTest {
         venger.affix = Unit.Affix.VENGEFUL;
         f = fight(new Loaded(1).d20(20, 1).d20(15), List.of(w2), List.of(venger));
         venger.hp = 1;
-        f.advance();
+        next(f);
         f.act(Order.skill(STRIKE, venger));
         f.flip(-1);
         assertEquals(w2.maxHp - Math.max(1, Stats.round(K.VENGE * venger.power)), w2.hp);
@@ -495,9 +560,9 @@ class RulesTest {
         regen.affix = Unit.Affix.REGENERATING;
         f = fight(new Loaded(1).d20(20, 1), List.of(t3), List.of(regen));
         regen.hp = 10;
-        f.advance();
+        next(f);
         f.act(Order.guard());
-        f.advance();
+        next(f);
         assertEquals(10 + Stats.round(K.REGEN * regen.maxHp), regen.hp);
     }
 

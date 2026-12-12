@@ -5,13 +5,15 @@ The design doc's tab "The d20 draft" (2026-12-10): its core (step 2 of its order
 what the simulator found (a soft Stagger with 5 off the roll, Guard that also halves, a Speed no level changes),
 the first slice after the core (a class power for each hero, a trick for each creature) and the second (Dec 11:
 the sidestep that Agility gives, and a first reaction for each class). Angel took what this file plays as the
-game's rules on 2026-12-11, so it is the reference for the Java rules (dev.fragment.rpg.d20, which plays its fights
+game's rules on 2026-12-11, and on Dec 12 his ladder for the die (way B: a crit earned by Luck, a natural 20 a
+quarter more) and the Warrior's Onrush declared before his first action. So it is the reference for the Java rules (dev.fragment.rpg.d20, which plays its fights
 and runs draw for draw; tools/export_d20.py writes their data from here, and results/d20/README.md lists the saved
 logs and tables they are held to). This file takes from rules_v0.py whatever the d20 rules leave alone: the kits,
 the creatures, attribute points and the stats they give, mana, the Signature, the potion, the 27 stages, the
 simulated player's slips. The switches for drafts that were measured and left out (the hard Stagger, a Speed from
 Agility, a roll a target, the Chieftain's wild swings, the witch's chant, a raise for the Healer, a level-up at a
-camp) work here only: the Java rules play the one path that was taken.
+camp; Onrush taken after the first action; his ladder for everyone) work here only: the Java rules play the one
+path that was taken.
 
     python3 rules_d20.py fights [n=1000]    each kind of stage from full health: win rate, rounds, minutes
     python3 rules_d20.py runs [n=1000]      whole runs with one, two and three fails allowed
@@ -22,13 +24,17 @@ camp) work here only: the Java rules play the one path that was taken.
 
 Party names choose the parties (coop solo coop-nh solo-nh). A trailing KEY=value (or KIND.key=value, as in
 BOSS.dmg=1.2) changes one number for that call: a key of D below, or of rules_v0's K. SET=core puts back the model
-as step 2 tuned it, before the three calls and the slices, and SET=slice1 the model as the first slice left it
-(results/d20/core and results/d20/slice1 hold their tables, and the model still plays them roll for roll).
+as step 2 tuned it, before the three calls and the slices, SET=slice1 the model as the first slice left it, and
+SET=slice2 the rules as Angel took them on Dec 11, before his ladder and the Onrush declared first (results/d20/core,
+slice1 and slice2 hold their tables, and the model still plays them roll for roll).
 
 What is in it
   the die       One d20 by whoever acts, plus BONUS, against the target's Armour (a blade, a claw, an arrow) or its
-                Ward (a spell). A natural 20 is a crit; the number or more is a hit; short by GRAZE or less is a
-                graze (half the damage, no rider, no keyword); anything lower, or a natural 1, is a miss. A spell
+                Ward (a spell). The number or more is a hit; short by GRAZE or less is a graze (half the damage, no
+                rider, no keyword); anything lower, or a natural 1, is a miss. A hit is a crit when the die as it
+                lies shows the roller's crit face or more: 20, one face lower for every LUCK_PER_FACE (3) points of
+                a party member's Luck, by CRIT_FACES (3) at the most; an enemy's stays at 20. A natural 20 is a crit
+                whatever it needed and does CRIT_TOP (a quarter) more than a crit (Angel's ladder, way B, Dec 12). A spell
                 never misses outright: under a hit it grazes. A blade's rider (Stagger, Buffet) lands when the die
                 alone, without the bonus, also meets the target's Ward (RIDER; the draft first had the whole roll).
                 A spell's keyword lands with its hit; one that v0.3 calls sure lands with a graze too. Nothing is
@@ -64,7 +70,8 @@ What is in it
 
   class powers  One a hero, POWER_USES (2) uses until the next camp; going on and a breather give none back. A turn
                 has one quick action: a potion or a quick power. The Tank's Grit: quick, GRIT (a fifth) of his
-                health back. The Warrior's Onrush: a second action this turn. The Mage's Draw Deep: quick, DRAW (a
+                health back. The Warrior's Onrush: a second action this turn,
+                declared before his first (Angel, Dec 11), and lost if the first wins the fight. The Mage's Draw Deep: quick, DRAW (a
                 quarter) of her mana back. The Healer's Daybreak: her action; one roll, read against the Ward of
                 each undead (Zombie, Ghoul, Skeleton Archer): a hit or a crit and it cowers for DAYBREAK (2) turns,
                 not acting, until it is hurt. Allies have none.
@@ -106,7 +113,7 @@ import sys
 import rules_v0 as R0
 from rules_v0 import K, S, Rng, HEROES, ALLIES, ENEMIES, POOL, PARTIES, HEROES_IN, plan, minutes
 
-VERSION = "d20 draft: the core, Angel's three calls, class powers and tricks, sidesteps and reactions, tuned 2026-12-11"
+VERSION = "d20 rules: the core, Angel's three calls, class powers and tricks, sidesteps and reactions, his ladder (way B) and the Onrush declared first, tuned 2026-12-12"
 
 # The draft's numbers, and this model's own where the draft has none (results/d20/README.md lists which).
 D = dict(
@@ -114,11 +121,11 @@ D = dict(
     GRAZE=4,            # a blade, a claw or an arrow that falls short by this much or less still grazes
     GRAZE_DMG=0.5,      # a graze does this share of the damage
     # Angel's ladder of Dec 11, a proposal ("17-19 crits and 20 is a better crit"): measured in results/d20, and off
-    CRIT_FROM=20,       # a party member's die that shows this or more, and hits, is a crit (his ladder: 17). A 20
+    CRIT_FROM=20,       # a party member's die that shows this or more, and hits, is a crit (his way A: 17). A 20
     CRIT_FROM_FOE=20,   # is a crit whatever it needed, as before. ... and an enemy's die
-    CRIT_TOP=1.0,       # what a natural 20 does, as a multiple of what a crit does (the "better crit")
-    LUCK_PER_FACE=0,    # the earned way: a party member's crit starts one face lower for every so many points of
-    CRIT_FACES=3,       # Luck (0: no), by this many faces at the most (17 to 20)
+    CRIT_TOP=1.25,      # what a natural 20 does, as a multiple of what a crit does (the "better crit"; Dec 12: taken)
+    LUCK_PER_FACE=3,    # his way B, taken on Dec 12: a party member's crit starts one face lower for every so many
+    CRIT_FACES=3,       # points of Luck (0: no), by this many faces at the most (17 to 20)
     COVER=2,            # more Armour for a back-rank target against arrows, while its front holds
     AIM_BACK=1,         # 1: an enemy with range aims at the back rank; 0: at anyone, by its move's own aim
     RIDER=5,            # a blade's rider lands when the roll meets the target's Ward and this much more: at 5 (the
@@ -134,7 +141,7 @@ D = dict(
     FLIP_GAIN=0.5,      # the simulated player flips when that wins this share of the move's full damage or more
     # the enemies' health and damage, as the simulator tuned the damage (results/d20). v0.3: 1.48, 1.48 and 1.52;
     # the core alone, at step 2: 1.39, 1.39 and 1.60; with class powers and tricks: 1.50, 1.50 and 1.73
-    NORMAL=dict(hp=0.8, dmg=1.76), MINIBOSS=dict(hp=2.25, dmg=1.76), BOSS=dict(hp=3.6, dmg=2.02, enrage=0.5),
+    NORMAL=dict(hp=0.8, dmg=1.79), MINIBOSS=dict(hp=2.25, dmg=1.79), BOSS=dict(hp=3.6, dmg=2.05, enrage=0.5),
     ACT_HP=0.2,         # more enemy health each act after the first, on top of rules_v0's ACT_STEP: with nothing
                         # taken off a hit for Guard or Ward, heroes outgrow health alone
     ACT_DMG=0.0,        # more enemy damage each act after the first (v0.3: ACT_STEP, 0.06)
@@ -147,6 +154,8 @@ D = dict(
     GRIT=0.2,           # the Tank's Grit: a quick mend of this share of his health (0: none). On paper: 20 of 96
     GRIT_BELOW=0.55,    # ... which the simulated player takes under this share of health
     ONRUSH=1,           # the Warrior's Onrush: a second action this turn (0: none)
+    ONRUSH_BEFORE=1,    # ... declared before his turn's first action (Angel, Dec 11: "onrush they decide before");
+                        # 0: taken after it, as the first slice played
     DRAW=0.25,          # the Mage's Draw Deep: this share of her mana back, quick (0: none). On paper: 16 of 64
     DRAW_BELOW=0.25,    # ... which the simulated player takes under this share of mana
     DAYBREAK=2,         # the Healer's Daybreak: undead her roll hits cower for this many turns, until hurt (0: none)
@@ -246,9 +255,14 @@ ENEMY_SPEED = {"Wolf": 8}       # where a creature of the enemies' differs from 
 # (results/d20/slice1)
 SETS = {
     "core": {"STAGGER_SOFT": 0, "GUARD_CUT": 1.0, "SPEED_FIXED": 0, "POWERS": 0, "TRICKS": 0, "AGI_PER_SIDE": 0,
-             "REACTIONS": 0, "NORMAL.dmg": 1.39, "MINIBOSS.dmg": 1.39, "BOSS.dmg": 1.60, "COOP_DMG": 0.185},
+             "REACTIONS": 0, "NORMAL.dmg": 1.39, "MINIBOSS.dmg": 1.39, "BOSS.dmg": 1.60, "COOP_DMG": 0.185,
+             "LUCK_PER_FACE": 0, "CRIT_TOP": 1.0, "ONRUSH_BEFORE": 0},
     "slice1": {"AGI_PER_SIDE": 0, "REACTIONS": 0,
-               "NORMAL.dmg": 1.50, "MINIBOSS.dmg": 1.50, "BOSS.dmg": 1.73, "COOP_DMG": 0.19},
+               "NORMAL.dmg": 1.50, "MINIBOSS.dmg": 1.50, "BOSS.dmg": 1.73, "COOP_DMG": 0.19,
+               "LUCK_PER_FACE": 0, "CRIT_TOP": 1.0, "ONRUSH_BEFORE": 0},
+    # the rules as taken on Dec 11, before his ladder and Onrush declared before the blow (Dec 12)
+    "slice2": {"NORMAL.dmg": 1.76, "MINIBOSS.dmg": 1.76, "BOSS.dmg": 2.02, "COOP_DMG": 0.20,
+               "LUCK_PER_FACE": 0, "CRIT_TOP": 1.0, "ONRUSH_BEFORE": 0},
 }
 AFFIXES = ("armoured", "swift", "regenerating", "vengeful", "splitting")
 DOORS = ("plain", "elite", "treasure", "trap", "shrine")
@@ -1055,8 +1069,10 @@ def act(u, party, foes, rng, state, log, res, again=False):
 
 
 def onrush(u, party, foes, state):
-    """Does the simulated player spend the Warrior's Onrush after his turn's first action? Once a fight, on a blow
-    that is likely to kill or on a skill he paid for; at a mini-boss or a boss, as often as he has it."""
+    """Does the simulated player spend the Warrior's Onrush? Since Dec 12 he declares it before his turn's first
+    action (ONRUSH_BEFORE), judging that action; the first slice took it after the first action, judging the next.
+    Either way: once a fight, on a blow that is likely to kill or on a skill he pays for; at a mini-boss or a boss,
+    as often as he has it."""
     if u.cp != "Onrush" or u.cp_uses <= 0 or not D["ONRUSH"] or u.numb > 0 or u.hp <= 0:
         return False
     live = [f for f in foes if f.hp > 0]
@@ -1184,6 +1200,14 @@ def fight(party, foes, rng, state=None, log=None, ambush=False):
             before = [p.hp > 0 for p in party]
             if u.side == 0:
                 again = False
+                # Onrush declared before the turn's first action: two actions, the second lost if the fight is won
+                # by the first, or if he falls in between (Angel, Dec 11)
+                declared = bool(D["ONRUSH_BEFORE"]) and onrush(u, party, foes, state)
+                if declared:
+                    u.cp_uses -= 1
+                    u.surged = True
+                    res["power"]["Onrush"] += 1
+                    log and log("  %s: Onrush" % u.name)
                 while True:
                     res["pa"] += 1
                     res["ra"] += u.sig is None
@@ -1194,6 +1218,11 @@ def fight(party, foes, rng, state=None, log=None, ambush=False):
                     res["rep"] += last.get(u.slot) == key   # the same order on the same target as its last turn
                     last[u.slot] = key
                     the_fallen(foes, party, log)
+                    if D["ONRUSH_BEFORE"]:
+                        if not declared or again or u.hp <= 0 or not any(f.hp > 0 for f in foes):
+                            break
+                        again = True
+                        continue
                     if not onrush(u, party, foes, state):
                         break
                     u.cp_uses -= 1

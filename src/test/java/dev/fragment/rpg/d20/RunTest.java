@@ -32,7 +32,7 @@ class RunTest {
         }
 
         @Override
-        public boolean again(Fight fight, Unit member) {
+        public boolean onrush(Fight fight, Unit member) {
             return false;
         }
     };

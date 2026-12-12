@@ -121,11 +121,11 @@ public final class SimPlayer implements Player {
     }
 
     /**
-     * The Warrior's Onrush after his turn's first action: once a fight, on a blow that is likely to kill or on a skill he
-     * paid for; at a mini-boss or a boss, as often as he has it.
+     * The Warrior's Onrush, declared as his turn starts and judged by the action he would take: once a fight, on a blow
+     * that is likely to kill or on a skill he pays for; at a mini-boss or a boss, as often as he has it.
      */
     @Override
-    public boolean again(Fight f, Unit u) {
+    public boolean onrush(Fight f, Unit u) {
         List<Unit> live = Dice.living(f.foes);
         if (live.isEmpty() || (u.surged && !anyBig(live))) return false;
         Choice c = choose(f, u);
@@ -223,7 +223,7 @@ public final class SimPlayer implements Player {
         double full = Dice.damage(k, u, f, s), left = f.hp + f.shield;
         boolean low = f.stands && s.element == null;            // a low die leaves a Zombie standing
         double v = 0.0, kill = 0.0;
-        double d = full * u.critPow;
+        double d = full * Dice.critMean(k, u, c);
         v += pc * Math.min(d, left);
         if (d >= left) kill += pc;
         d = full;

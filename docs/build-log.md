@@ -2520,3 +2520,116 @@ The copies are patched to match.
 of a click's screen point would be in check 4's lines of Nov 29 in his server logs: read them first when it is on.
 
 **Asked of him**: A, B, or the die left as it is.
+
+## 2026-12-12, 09:34 to 10:45 Central: 0.1.31 stood in his game on Hytale 0.8.1, clicks measured, his ladder (B) and the Onrush declared first in the rules
+
+His messages (his time):
+- 10:34: "Yea I agree with you with that; Think B is best, alright whats next and pc is on. And also i think am
+  looking for less art and more just trying to have the game done then we can fill in the design/art. What do you
+  think?"
+- 10:36: "installing the new update for hytale, also i mean art later in a sense that i just kind of want basic
+  models for now just done quickly you know."
+- 10:41: "alright update done, games in the main menu. did you check what the update added anything relevant for
+  our game? yea i was thinking maybe once we got the game done and we add characters/ allies and enemies we can
+  add lots of abilities and all of that, then we could probably run "sub agents/swarm" to run the art so we dont
+  have to wait 30min for one drawing right?"
+- 10:57, with a photo of his screen (the chat over the right side of the game): "Can you minimize the claude
+  chat"; 10:58: "Go ahead".
+
+| His word | Taken as |
+| --- | --- |
+| "Think B is best" | Decided: way B as proposed, with a 20 that does a quarter more (the d20 tab). Into the rules today |
+| Less art, the game done first; "basic models for now just done quickly" | Decided, a row of its own in the main tab ("Art after the game"): anything new gets a basic model or drawing in one quick pass that still reads in the game; what is built stays; the layout (the columns) and the controls (clickable moves, keys) are not art and are done properly; the Motion tab's bar becomes the art pass's bar; the art pass may be drawn by agents in batches later |
+| "whats next" | The plan given: (1) stand the columns in his game and measure clicks (today); (2) his ladder and the Onrush declared first into the rules, the model then Java (today); (3) the d20 fight in the game: the die, the columns, flips, powers, reactions, clickable moves; (4) a whole run: doors, stages, camps, food, the boss, level-ups; then the rest of the draft; then the art |
+| What the update added | Checked before anything ran on it (below, and the tech notes' "The game's update of 2026-12-12") |
+| Agents for the art | Answered: yes, once the list is long, in batches (many drawings, one build, one look in his game). The 30 minutes were mostly the round trip through his game, not the drawing; an agent starts cold and costs more usage; one small batch first to see the cost |
+| "Can you minimize the claude chat" | It cannot be done from here: computer use cannot reach the Claude app's own window. Said so; he moved it |
+
+**0.1.31, the trial build** (written while his PC was off, after his word of Dec 11; booted in the VM on 0.7.7,
+staged as `FragmentRPG-0.1.31-a.jar` and installed with the game closed, before the update; commit `c1b79cc`): the two ranks
+stood as a line and as columns behind `/rpg stage` (`Stage.Ranks`, `RankNumbers`, `stage.json` `twoRanks` and
+`camera.columns`), the hero's turn shown on the stage as a fight would (`StagePicture`, the game's hotbar hidden
+under it), and check 19 for clicks on the bar (each click's screen point logged, the pointer's moves counted by
+`PlayerMouseMotionEvent`). `Ranked` says a unit's rank by the d20 rules. `RanksTest` (new) and `UiMarkupTest` hold
+it; 291 tests then. The tech notes have it whole ("Two ranks on the stage, and clicks on the bar").
+
+**Hytale 0.8.1** (Update 8, released Dec 10; his launcher installed it at 10:36): build 41. The server artifact
+`Server:0.8.1` on maven.hytale.com is the install's jar byte for byte; the plugin's 195 classes compile to the same
+bytes against it; all 99 of the game's names we use are in its Assets.zip (`tools/game_names.py`, new), every clip
+in `clips.json` exists through the models' parents, the Skeleton and the Zombie gained `HurtHeavy`, and the rest
+boxes are unchanged. Both boots in the VM on 0.8.1 with 0.1.31: exit 0, no `FAIL`. `~/game/HytaleServer.jar` is
+0.8.1's now; 320 boot temp files (835 MB) cleared. The pom builds against 0.8.1. New in the API that bears on us,
+untried: key bindings of a mod's own (input actions), an interface that can send commands back, nameplate colours,
+model attachments on an entity effect. So 0.1.31 was not rebuilt: it ran on 0.8.1 as installed.
+
+**In his game** (computer use, after the update; the lock released at the end):
+- `/rpg stage columns solo`: every unit whole in the picture, the eye and the rows as the sketch has them (−1.4,
+  12.9, 8.7; 1.16 times its nearest; rows 2.6 and 1.0 blocks apart), the units 73 px (the Owl) to 190 (the Ghoul)
+  tall. `/rpg stage line solo`: the low camera stays, the units small, the upper half sky. `/rpg stage columns
+  coop`: fits too. The Ghoul crawls half under the ground in its own idle. The three frames went to him in the
+  chat as one picture (`columns_in_your_game_0_8_1.jpg`).
+- Check 19: a click's screen point runs from −1 to +1 across the picture, and **y grows downward**; mapped onto the
+  1920 by 1080 layout, nine clicks read as the bar's cells 1 to 9. The pointer's moves come only while it moves.
+  So a numbered move can be clicked as he asked, from its point on the screen. Measured in his 1920 by 1080 window.
+- Mishaps: an interrupted batch left the game's chat open (closed with Esc); a batch was refused while the Claude
+  window held the keyboard, and a key that went astray opened the map (closed with Esc); a stage will not start
+  while one runs (`/rpg stop` first).
+
+**Step 2: his ladder and the Onrush declared first, in the rules' order.**
+- The design doc: the d20 tab rev 421 to 424 (his call in the calls table; "Decided on Dec 12: B, with a 20 that
+  does a quarter more" with the tuned numbers and what they changed; the open question ticked and answered; the
+  Onrush row: in the model and the Java rules). The main tab rev 359 to 362 ("Art after the game", Decided; the
+  count of his calls). The P3 tab rev 72 to 73 (the game first, its art after).
+- The model (`rules_d20.py`): `LUCK_PER_FACE=3`, `CRIT_TOP=1.25` (with `CRIT_FROM`, `CRIT_FROM_FOE` 20 and
+  `CRIT_FACES` 3), `ONRUSH_BEFORE=1` (new: the Warrior declares before his turn's first action; the second is lost
+  if the first wins the fight), enemy damage retuned. `SET=slice2` puts Dec 11's rules back, and plays Dec 11's
+  files to the character (trace 1, `runs 60` of both parties, `fights 200`): `rules/results/d20/slice2/` keeps
+  them, with `ladder.txt` moved there. `SET=core` and `SET=slice1` pin the ladder off and the Onrush after.
+  `check_d20.py`: 3,678 checks pass (the ladder as taken by level, an enemy's crit, the mean of a crit, the Onrush
+  first in trace 1, and the three earlier sets' traces). `tables_d20.py` has four new rows in `PARTS`.
+- The Java rules: `Rules` (the five ladder numbers), `Dice` (`degree` with the crit's face, `critFrom`,
+  `critMult`, `critMean`, `chances` with the face and the share of 20s), `Roll` (reads a crit by the face and
+  multiplies a 20), `Fight` (`Ask.ONRUSH` in place of `AGAIN`, asked when the Warrior's turn comes, before his quick
+  action; `onrush(boolean)`), `Player.onrush`, the simulator's player and `Sim`. `export_d20.py` holds
+  `ONRUSH_BEFORE=1` and writes the ladder's numbers. Tests: `RulesTest` 26 (new: the Onrush declared first and a
+  second action with no quick action of its own; the second action lost when the first wins; the crit faces by
+  Luck, a 20 a quarter more, the odds with a face of 17), `DataTest` (the tab's ladder and damage numbers),
+  `TablesTest` (the new clear rates). The tables, the 50 fight logs, the run lines and the run log made again:
+  **293 tests pass**, the port equal to the model on every fixture the first time.
+
+Full runs cleared, 1,000 runs, two fails allowed (four heroes; a hero with three allies):
+
+| | four heroes | a hero with three allies |
+| --- | --- | --- |
+| Dec 11 as taken (x 1.76, boss x 2.02) | 66.9 | 67.5 |
+| B, a 20 a quarter more, the Onrush still after | 67.6 | 69.7 |
+| B and the Onrush first, x 1.76 and 2.02 | 69.8 | 69.7 |
+| x 1.78 and 2.04 | 71.0 | 67.4 |
+| **x 1.79 and 2.05 (taken)** | **68.2** | **66.3** |
+| x 1.80 and 2.06 | 64.4 | 65.3 |
+| x 1.80 and 2.07 | 63.3 | 68.8 |
+| x 1.81 and 2.08 | 66.7 | 65.3 |
+| x 1.85 and 2.12 | 57.3 | 58.3 |
+
+What it found (`rules/results/d20/`, its README):
+- The party crits on 16.5% of its rolls with four heroes (8.0% on Dec 11) and 14.9% with allies (7.9%); the
+  enemies' crits are unchanged. Fights are a little shorter (17.6 party rolls a fight where 18.9).
+- Without the ladder both parties clear about 5 points fewer runs at the new numbers (500 runs: 64.2 and 59.4
+  against 68.8 and 64.2). A face for every 4 Luck: 63.6 and 63.8. A 20 as a plain crit: 65.6 and 71.2, inside the
+  noise one way and outside it the other; on Dec 11's numbers it cost the party about 4 points on 1,000 runs, since
+  a natural 20 is the enemies' too.
+- The Onrush declared first is worth what it was taken after (67.6 against 68.8, the noise), and the Warrior uses
+  it as often (0.81 a fight). The party with allies has no Warrior, and its row is the tuned row to the digit.
+- **Parties without a healer gain most**: 60.2% and 63.6% (Dec 11: 48.1 and 53.8). A healer is worth about 8 and 3
+  points now, where it was worth 19 and 14. His call of Dec 10 was that a party without a healer waits for the
+  slices; this moves it a long way without them. Not asked of him yet: it bears on the classes when they grow.
+- The rest at the new numbers (500 runs): without sidesteps 43.4 and 26.8; without reactions 36.8 and 59.2;
+  without class powers 51.2 and 60.8; without flips 51.0 and 57.0; Guard as the lower die alone 43.8 and 52.0;
+  the witch's chant 54.6 and 62.0; the Chieftain wild 48.4 and 49.8.
+
+**Open**: step 3, the d20 fight in the game on the columns, with a cell clicked from its point on the screen and
+the Onrush asked as the Warrior's turn comes (the rules ask there now). Before a fight leans on them, two things
+of 0.8.1 go into a check first, with Angel told: a mod's own key bindings (they may end "a number key only counts
+when it changes the slot in hand") and an interface that sends commands back. The Ghoul needs a standing idle on
+the stage; `HurtHeavy` can play for a heavy hit; a reworked Trork to look at. Then delete `dev.fragment.rpg.rules`
+and give the d20 package its name, when the fight has moved.

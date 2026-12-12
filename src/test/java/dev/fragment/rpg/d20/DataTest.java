@@ -26,8 +26,15 @@ class DataTest {
         assertEquals(5, K.AGI_PER_SIDE);
         assertEquals(1.0 / 3, K.SIDE_AT, 0.0);
         assertEquals(11, K.STAND);
-        assertEquals(1.76, K.NORMAL.dmg, 0.0);
-        assertEquals(2.02, K.BOSS.dmg, 0.0);
+        // Angel's ladder, way B (Dec 12): a crit face lower for every 3 Luck, three at the most, enemies on a 20
+        // alone, a natural 20 a quarter more; and the damage tuned for it
+        assertEquals(20, K.CRIT_FROM);
+        assertEquals(20, K.CRIT_FROM_FOE);
+        assertEquals(3, K.LUCK_PER_FACE);
+        assertEquals(3, K.CRIT_FACES);
+        assertEquals(1.25, K.CRIT_TOP, 0.0);
+        assertEquals(1.79, K.NORMAL.dmg, 0.0);
+        assertEquals(2.05, K.BOSS.dmg, 0.0);
         assertEquals(0.5, K.BOSS.enrage, 0.0);
         assertEquals(0.20, K.COOP_DMG, 0.0);
         assertEquals(5, K.DOOR_W.length);
@@ -41,7 +48,7 @@ class DataTest {
         assertEquals(2.5, k.BOSS.dmg, 0.0);
         assertEquals(3.6, k.BOSS.hp, 0.0);
         assertEquals(3, k.GRAZE);
-        assertEquals(2.02, K.BOSS.dmg, 0.0, "a copy is its own");
+        assertEquals(2.05, K.BOSS.dmg, 0.0, "a copy is its own");
         assertThrows(IllegalArgumentException.class, () -> k.set("NOT_A_RULE", 1));
         assertThrows(IllegalArgumentException.class, () -> k.set("GRAZE", 2.5));
         // the odds follow a changed number

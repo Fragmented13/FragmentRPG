@@ -17,10 +17,15 @@ TABLES = {
     "trace_001.txt": [["trace", "1"]],
 }
 HEADED = ("fights.txt",)
-# parts.txt: one change to the tuned model a row, 500 runs of each party. The second slice's parts first, then
-# what earlier tables measured, as anchors (results/d20/slice1/parts.txt has every part of the first slice)
+# parts.txt: one change to the tuned model a row, 500 runs of each party. Dec 12's parts first (his ladder, the Onrush
+# declared first), then the second slice's, then what earlier tables measured, as anchors (results/d20/slice1/parts.txt
+# has every part of the first slice, slice2/parts.txt the rules as taken on Dec 11)
 PARTS = [
     ("tuned", ""),
+    ("crits on a 20 alone (no ladder)", "LUCK_PER_FACE=0,CRIT_TOP=1.0"),
+    ("a 20 as a crit", "CRIT_TOP=1.0"),
+    ("a crit face for every 4 Luck", "LUCK_PER_FACE=4"),
+    ("Onrush taken after the first action", "ONRUSH_BEFORE=0"),
     ("no sidesteps", "AGI_PER_SIDE=0"),
     ("a sidestep for every 3 Agility", "AGI_PER_SIDE=3"),
     ("a sidestep for every 4 Agility", "AGI_PER_SIDE=4"),

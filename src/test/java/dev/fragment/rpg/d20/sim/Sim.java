@@ -449,7 +449,7 @@ public final class Sim {
                     f.act(player.order(f, u));
                 }
                 case FLIP -> f.flip(player.flip(f, f.roll()));
-                case AGAIN -> f.again(player.again(f, u));
+                case ONRUSH -> f.onrush(player.onrush(f, u));
                 default -> throw new IllegalStateException();
             }
         }

@@ -452,21 +452,44 @@ his ladder can fill that. **It is in the model behind keys that are off** (`CRIT
 `CRIT_TOP`, `LUCK_PER_FACE`, `CRIT_FACES`; no twin in Java) **and measured** (`rules/results/d20/ladder.txt`): for
 everyone from the start (A) both parties clear about 51% where they clear 67 (an enemy's crit costs more runs
 than a hero's wins; it would need enemy damage about 7% lower); earned by Luck (B: a face for every 3 Luck, three
-at the most, enemies at 20) 71 and 74%, and with a 20 that does a quarter more 68 and 70. **Asked of him: A, B, or
-the die left as it is; my proposal is B. Nothing of it is decided.**
-Next: his answer on the ladder; the trial build (the columns and the line behind `/rpg stage`, and a check that
-measures a click's screen point against the bar), which needs his PC for its boots and his go-ahead for an
-install; then step 4's build (`docs/prompts.md`). The next change to the rules carries Onrush before the blow and
-whatever he takes of the ladder, in the rules' order (the tab, the model, its checks and tables, the exporter,
-Java, the fixtures). Mine to do when bosses get their pass, in the model: the Chieftain wild only while enraged, a
+at the most, enemies at 20) 71 and 74%, and with a 20 that does a quarter more 68 and 70.
+**On Dec 12 (10:34 his time) he picked B ("Think B is best") and changed the order of the work**: "i think am
+looking for less art and more just trying to have the game done then we can fill in the design/art ... i just kind
+of want basic models for now just done quickly". Decided, a row of its own in the main tab ("Art after the game"):
+**anything new gets a basic model or drawing in one quick pass that still reads in the game** (who acted, the die,
+hit or miss); what is built stays; the layout (the columns) and the controls (clickable moves, keys) are not art
+and are done properly; the Motion tab's bar becomes the art pass's bar, and P3's art steps wait for that pass,
+after the game stands whole; agents may draw the art in batches then (many drawings, one build, one look in his
+game; one small batch first, to see what it costs). The plan he was given: (1) stand the columns in his game and
+measure clicks; (2) his ladder and the Onrush declared first into the rules; (3) the d20 fight in the game; (4) a
+whole run (doors, stages, camps, food, the boss, level-ups); then the rest of the draft; then the art.
+**Steps 1 and 2 are done (Dec 12).** 0.1.31, the trial (the two ranks as a line and as columns behind `/rpg stage`,
+the fight's interface on the stage, check 19 for clicks), was installed before Hytale's Update 8 reached his PC
+(**the game is 0.8.1 since Dec 12**: the plugin as built runs on it unchanged, the pom builds against it; tech
+notes, "The game's update of 2026-12-12") and **was stood in his game on 0.8.1**: the columns hold every unit whole
+under an eye 33 degrees down, the line keeps today's low camera and small units, and **a click's screen point runs
+from −1 to +1 across the picture with y growing downward**, so nine clicks read as the bar's nine cells (tech notes,
+"Two ranks on the stage, and clicks on the bar"). Way B (a party member's crit one face lower for every 3 Luck, 17
+at the most; enemies on a 20 alone; a natural 20 a quarter more) and the Onrush declared before the Warrior's
+quick action and first action (lost if the first wins the fight) are in the model, tuned again (enemy damage x
+1.79, boss x 2.05: both parties clear 68.2% and 66.3%), and in the Java rules, equal to the model on every fixture
+(`Fight.Ask.ONRUSH` in place of `AGAIN`). `SET=slice2` keeps Dec 11's rules and tables (`rules/results/d20/slice2`).
+The party crits twice as often (16.5% of its rolls), and **a party without a healer gains most** (60.2% and 63.6%,
+from 48.1 and 53.8): a healer is worth 8 and 3 points where it was worth 19 and 14.
+**Next: step 3, the d20 fight in the game** (`docs/prompts.md`, "The d20 rules in the game"): the die, the columns,
+flips, the class powers, reactions, a move clicked from its point on the screen or keyed. Basic looks for anything
+new. Before a fight leans on them, two things of 0.8.1 go into a check first, with Angel told: a mod's own key
+bindings (they may end "a number key only counts when it changes the slot in hand") and an interface that sends
+commands back. The Ghoul crawls half under the ground in its own idle: it needs a standing one on the stage. Then
+step 4, a whole run. Mine to do when bosses get their pass, in the model: the Chieftain wild only while enraged, a
 trick for the mini-boss, and a boss that is the act's hardest fight for four heroes too.
-All of that comes before any more of P3. Then P3.4, the party's moves, on the d20 rules. Of its first slice, the bolt, what is left is a camera that is on the target
-before a bolt lands and, when its turn comes, an arcane bolt of our own in place of 0.1.29's stand-in (the Motion
-tab first); Fireball's and Frost Bolt's flights stay as they are, at his word. Still his: his eyes on the new arcane hit, how the four weights and the stop feel and sound, the flash (the full white, or the softer trial),
-the two new sounds, his pick between the two block spikes, and anything of 0.1.27's mapping he would have
-otherwise. Not drawn yet: earth, wind and
-light hits, and the support moves, which land on their target as a plain blow does. His condition for all of it:
-keep the Hytale style, which is blocks in the world and paintings at the game's own densities on the screen.
+Waiting for the art pass (Art after the game), and P3's own: of P3.4's first slice, the bolt, a camera that is on
+the target before a bolt lands and an arcane bolt of our own in place of 0.1.29's stand-in; Fireball's and Frost
+Bolt's flights stay as they are, at his word. Still his: his eyes on the new arcane hit, how the four weights and
+the stop feel and sound, the flash (the full white, or the softer trial), the two new sounds, his pick between the
+two block spikes, and anything of 0.1.27's mapping he would have otherwise. Not drawn yet: earth, wind and light
+hits, and the support moves, which land on their target as a plain blow does. His condition for all of it: keep
+the Hytale style, which is blocks in the world and paintings at the game's own densities on the screen.
 
 - Design doc (five tabs; the d20 draft is the second): https://claude.ai/artifact/HT4z6yHfVeFph3org1xaAr
 - Mockups canvas: https://claude.ai/artifact/LTePTHeQssoDujg7nDznRP
@@ -479,9 +502,9 @@ keep the Hytale style, which is blocks in the world and paintings at the game's 
 |---|---|
 | The game: pillars, Angel's decisions, a run, combat, units, progression, the classes-and-picks proposal (Dec 4: meters, ranks and tags, mastery in levels, the book), camp, reuse map, engine limits, build order | `docs/design/main.md` |
 | The turn rules, their numbers, what the simulator found | `docs/design/rules-v0.md`, then `rules/rules_v0.py` |
-| The d20 tab (drafted Dec 10; what the model plays was taken as the game's rules on Dec 11, the rest is proposed; nothing in the game yet): his calls with his words (26 rows), the die and its four results with their odds and a worked roll, ranks and reach, each creature's trick and the Dungeon's dice, doors, a breather and camps with a price, what a hero carries, the styles, what it would change in the other tabs, step 2 in the simulator (the core: tuned numbers, twelve findings, the model's own numbers), his calls and the first slice in the simulator (the powers and tricks as the model plays them, the tuned numbers, what each part is worth, ten findings, what is left out), sidesteps and the first reactions in the simulator (as the model plays them, the four first drafts it changed, the tuned numbers, what each part is worth, ten findings), its order of work and its open questions; the three paper games behind it and the dice box | `docs/design/d20-draft.md`; `rules/playtests/` (three games, `dicebox.py`) |
-| The d20 rules' reference model: what is in it and what is not, its numbers (`D`) and named sets (`SETS`), how a roll is made and read (two dice, small dice, a Stagger's 5 off), the ranks, the class powers and the tricks (`tricks`, `daybreak`, `onrush`, `stays_down`), the sidestep and the reactions (`sidesteps`, `steps_in`, and in `attack`), the run with its rests, food, dice and doors, the simulated player's rules; its saved tables and how each was made, step 2's beside them; its checks and tools | `rules/rules_d20.py` (its own description first); `rules/results/d20/README.md`, `slice1/README.md` and `core/README.md`; `rules/tools/check_d20.py`, `tables_d20.py`, `grid_d20.py`, `shape_d20.py`, `tune_d20.py`, `stagger_d20.py` |
-| The d20 rules in Java: what each class is for, the three things a fight asks (an order, a flip, again), what keeps the port equal to the model, what is not ported, the simulator and its player, the tests and their loaded dice, how the old package goes | `docs/tech-notes.md`, "The d20 rules in Java"; the package's own comments (`src/main/java/dev/fragment/rpg/d20`); `rules/tools/export_d20.py`, `run_lines_d20.py`, `run_log_d20.py`; `rules/results/d20/README.md` (the fixtures and their commands) |
+| The d20 tab (drafted Dec 10; what the model plays was taken as the game's rules on Dec 11, the rest is proposed; nothing in the game yet): his calls with his words (27 rows; his ladder, way B, since Dec 12), the die and its four results with their odds and a worked roll, ranks and reach, each creature's trick and the Dungeon's dice, doors, a breather and camps with a price, what a hero carries, the styles, what it would change in the other tabs, step 2 in the simulator (the core: tuned numbers, twelve findings, the model's own numbers), his calls and the first slice in the simulator (the powers and tricks as the model plays them, the tuned numbers, what each part is worth, ten findings, what is left out), sidesteps and the first reactions in the simulator (as the model plays them, the four first drafts it changed, the tuned numbers, what each part is worth, ten findings), its order of work and its open questions; the three paper games behind it and the dice box | `docs/design/d20-draft.md`; `rules/playtests/` (three games, `dicebox.py`) |
+| The d20 rules' reference model: what is in it and what is not, its numbers (`D`) and named sets (`SETS`), how a roll is made and read (two dice, small dice, a Stagger's 5 off), the ranks, the class powers and the tricks (`tricks`, `daybreak`, `onrush`, `stays_down`), the sidestep and the reactions (`sidesteps`, `steps_in`, and in `attack`), the run with its rests, food, dice and doors, the simulated player's rules; its saved tables and how each was made, step 2's beside them; its checks and tools | `rules/rules_d20.py` (its own description first); `rules/results/d20/README.md`, `slice2/README.md`, `slice1/README.md` and `core/README.md`; `rules/tools/check_d20.py`, `tables_d20.py`, `grid_d20.py`, `shape_d20.py`, `tune_d20.py`, `stagger_d20.py` |
+| The d20 rules in Java: what each class is for, the three things a fight asks (an order, a flip, the Onrush as the Warrior's turn comes), what keeps the port equal to the model, what is not ported, the simulator and its player, the tests and their loaded dice, how the old package goes | `docs/tech-notes.md`, "The d20 rules in Java"; the package's own comments (`src/main/java/dev/fragment/rpg/d20`); `rules/tools/export_d20.py`, `run_lines_d20.py`, `run_log_d20.py`; `rules/results/d20/README.md` (the fixtures and their commands) |
 | How a turn looks and moves: the bar for a skill, timings, camera, clips, effects, interface, the eight in-game checks | `docs/design/motion-vfx-gui.md` |
 | Rules v0.3 in Java (what the stage and the world still play until the d20 rules move into the game): what each class is for, how the world side drives a fight, what keeps the port exact | `docs/tech-notes.md`, "The rules in Java"; then the package's own comments |
 | The stage player: cues, segments, the timings file, which timings are the tab's and which are proposals | `docs/tech-notes.md`, "The stage player"; `src/main/resources/rpg/actions.json` |
@@ -539,8 +562,11 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
 - Never commit Hytale's own files (anything out of Assets.zip, the server jar), downloaded reference pictures, jars or
   generated output. Clip and file names read from the game are facts and may be written down.
 - Drawings and mocks use original stand-in creatures, never Hytale's own art.
-- A skill counts as built only when it meets the bar in the Motion tab (wind-up, hit, something left behind, length,
-  nothing covering it, a calm version). Content does not run ahead of its look.
+- The game comes first and its art after (Angel, Dec 12; main tab, "Art after the game"). Anything new (a move, a
+  creature, an effect, a screen) gets a basic model or drawing in one quick pass, and it must still read in the
+  game: who acted, the die, hit or miss. What is built stays. The layout and the controls are not art and are done
+  properly. The Motion tab's bar (wind-up, hit, something left behind, length, nothing covering it, a calm version)
+  is the art pass's bar, held when that pass comes; `BarTest` still holds a skill's timings.
 - Ask Angel before installing a build into his game unless he said to go ahead. Every staged build gets a new file name.
 - Log every session in `docs/build-log.md`: what changed, the numbers, what is open.
 - Angel's calls are the "Decisions so far" table in `docs/design/main.md`. A row marked Proposed is not decided.
@@ -548,9 +574,9 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
 ## Build and check
 - JDK 25 and Maven. In the cloud workspace: `export JAVA_HOME=/opt/jdk25dl/jdk-25.0.5+8 PATH=$JAVA_HOME/bin:/opt/maven/bin:$PATH`
   (if the JDK is gone, Temurin 25 unpacks there; the system Java is 21 and cannot build this).
-- `mvn -q test`: 281 tests in about 60 s. They hold both Java rule sets to their models. The d20 rules (97 tests,
+- `mvn -q test`: 293 tests in about 60 s. They hold both Java rule sets to their models. The d20 rules (99 tests,
   `src/test/.../d20`): 50 fight logs line for line (`rules/traces/d20`), six tables character for character
-  (`rules/results/d20`), 1,200 runs one by one, one whole run of each party roll by roll (`run_log.txt`), and 33
+  (`rules/results/d20`), 1,200 runs one by one, one whole run of each party roll by roll (`run_log.txt`), and 35
   rules worked by hand on loaded dice (`RulesTest`, `RunTest`: `Loaded` makes the next d20s and d4s show named
   faces). Rules v0.3 (the old package, until it goes): 50 fight logs (`rules/traces`), six tables
   (`rules/results`), 1,200 runs, and the formulas
@@ -570,10 +596,11 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   prints a fight as the stage will play it, cue by cue, and `pace n` adds up how long whole runs take to play.
 - The d20 model: `rules/rules_d20.py` (from `rules/`: `python3 rules_d20.py fights |
   runs | met | tiers | tune | trace`, party names and `KEY=value` as in v0.3's model; a key is one of its own `D` or of
-  `rules_v0`'s `K`; `SET=core` is step 2's model and `SET=slice1` the first slice's). Its Java twin is
+  `rules_v0`'s `K`; `SET=core` is step 2's model, `SET=slice1` the first slice's and `SET=slice2` the rules as taken on
+  Dec 11, before his ladder and the Onrush declared first). Its Java twin is
   `dev.fragment.rpg.d20`, which plays its default path only: a switch for a draft that was left out works in the
   model alone, and `export_d20.py` fails if one changes its value (port the rule first). A number of it changes in the draft tab first, then in `D`; `python3 tools/check_d20.py` must pass
-  (3,662 checks, two of them that `SET=core` and `SET=slice1` still play their traces: a new rule draws nothing
+  (3,678 checks, three of them that `SET=core`, `SET=slice1` and `SET=slice2` still play their traces: a new rule draws nothing
   and changes no choice while its key is off; before a slice's tables move to their own folder, `runs 60` and
   `fights 200` under the new set are compared with the committed model's), and
   `python3 tools/tables_d20.py` makes the tables in `rules/results/d20/` again (about 14 minutes, in the
@@ -591,7 +618,8 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   up the same way (`Stats.sum`). With a plain sum a choice between two options equal to the last digit can go the
   other way: rare (one cell of the tier table changes), but every run after it in that stream then differs.
 - `mvn -q -DskipTests package` builds the plugin, `target/FragmentRPG-<version>.jar`, against the server artifact from
-  maven.hytale.com (the same bytes as the installed `HytaleServer.jar`). Bump the version in `pom.xml`,
+  maven.hytale.com (0.8.1 since Dec 12, the same bytes as the installed `HytaleServer.jar`; after a Hytale update,
+  `tools/game_names.py` in the VM checks every name of the game's we use). Bump the version in `pom.xml`,
   `src/main/resources/manifest.json` and `RpgPlugin.VERSION` together.
 - The HUD markup is generated: edit `tools/hud_ui.py`, run it, and let `UiMarkupTest` check it. A .ui file the client
   cannot parse can refuse a join, and the server never reads them. The code sets seven properties and no others
@@ -768,5 +796,9 @@ that runs many subagents in the background, with no question to the user mid-run
 The view given: not for steps that wait on his game or his word (P3's fight); yes for wide work a machine can check
 (the pick pool by the simulator, the creature catalog, research), run in Claude Code on his PC, one small slice
 first to see what it costs. A chat session like this one has no workflow tool. None is set up.
+On Dec 12 he asked about running agents for the art once the game has its characters and abilities, "so we dont
+have to wait 30min for one drawing": the view given was yes, then, in batches (many drawings, one build, one look
+in his game), since most of the 30 minutes was the round trip through his game; an agent starts cold and costs
+more usage, so one small batch first.
 P1 and the stage player were written by Fable on Nov 29, at Angel's word, because they needed no game; P2's world side
-by Opus the same evening.
+by Opus the same evening. The 0.1.31 trial, its look in his game and the rules' second change (Dec 12) by Opus.

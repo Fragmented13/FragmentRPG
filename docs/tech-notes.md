@@ -124,7 +124,7 @@ The model's module-level numbers that are not in K were given names in `rules.js
 BOSS_AT, ACT_LEVELS, LEVEL_EVERY, NORMAL_COUNT, ESCORTS, REVIVE_HP, HURT_BELOW, EVENT_AFTER). The switches only the
 older presets read (RHYTHM, SMART, FOCUS, POTION_QUICK and their numbers) are left out, as P1 says.
 
-## The d20 rules in Java (2026-12-11)
+## The d20 rules in Java (2026-12-11; the ladder and the Onrush declared first, 2026-12-12)
 
 No Hytale in this part. `dev.fragment.rpg.d20` is the model `rules/rules_d20.py` in plain Java: the game's rules
 since Angel took them on Dec 11 ("Go ahead"). It stands **beside** `dev.fragment.rpg.rules` (v0.3), which the stage
@@ -142,7 +142,7 @@ game until then.
 | `Rules` | Every number, read from `rpg/d20/rules.json` by reflection as before: the model's `D`, what it still reads of `rules_v0`'s `K`, and the numbers the models keep in their code. An enemy kind has hp, dmg and enrage (no Resolve). It also keeps the odds' cache, emptied by `set` and `read`; a number assigned to a field directly needs a `copy()` first if it changes the die (`GRAZE`, `STAND`) |
 | `Skill`, `UnitDef`, `RulesData` | The data files. New fields: a skill's `reach` (arrow), `element` (fire, light), `blunt`, `area` (front, rank, back), `leap`, and the kind `hold` (Daybreak); a unit's `armour`, `ward`, `rank`, `speed`, a hero's `power` and `reaction`, a creature's `trick` and `undead`; a move's `when` may be `late` (from stage `VOLLEY_FROM`) or `pounce` (while the creature has its trick, with the weight `POUNCE`) |
 | `Unit` | A fighter. Kept from fight to fight: health, Signature charge, flips, class power uses, sidesteps. `enemy()` gives the creature its trick; `split()` is what a splitting elite leaves |
-| `Dice` | The die and the ranks as plain functions: `front`, `back`, `cands`, `areas`; `rolled` (what a roll needs and how many dice: every reason each way is counted and one of each cancels), `chances` (the odds, counted face by face), `damage`, `expect`, `sidesteps`, `staysDown`, `kwLands`. The interface can call these to show a move's odds before it is ordered |
+| `Dice` | The die and the ranks as plain functions: `front`, `back`, `cands`, `areas`; `rolled` (what a roll needs and how many dice: every reason each way is counted and one of each cancels), `chances` (the odds, counted face by face; since Dec 12 with the face a crit starts on, and the share of natural 20s), `damage`, `expect`, `sidesteps`, `staysDown`, `kwLands`; and Angel's ladder (way B, Dec 12): `critFrom` (the face a hero's crit starts on: one lower for every 3 Luck, 17 at the lowest; an enemy's is 20), `critMult` (a natural 20 does a quarter more), `critMean` (a crit's mean size in the odds). The interface can call these to show a move's odds before it is ordered |
 | `Roll` | One roll of a move: the dice, the small dice, a reading for each target. `alt(i)` and `read(dice)` show what turning a die over would do |
 | `Fight` | One fight in steps (below). `Fight.Result` carries the tallies the simulator's `met` prints |
 | `Intent`, `Order`, `Player`, `Supplies` | A shown move and how enemies choose; an order (guard, skill, power); whoever decides for the party; potions and food |
@@ -159,9 +159,12 @@ game until then.
    leaves the dice. This can come **in an enemy's turn**: the Warrior's Payback is a Strike of his own, and its
    roll waits for his flip like any other (`waiting()` is him). A roll by someone with no flip left is carried out
    at once.
-3. `AGAIN`: the Warrior has acted and may spend his Onrush: `again(true)` asks for his second action (which has
-   no quick action), `again(false)` ends his turn. The model's player decides after seeing his first action, so
-   the rules ask there.
+3. `ONRUSH` (since Dec 12): the Warrior's turn has come and he has a use of Onrush left. It is asked **before**
+   his quick action and his first action (Angel, Dec 11: "onrush they decide before"): `onrush(true)` spends the
+   use and gives his turn a second action, which has no quick action of its own; `onrush(false)` gives it one.
+   If the first action wins the fight (or he falls in it), the second is lost and the use stays spent. Until Dec
+   12 the rules asked after the first action (`AGAIN`, `again(boolean)`); the model keeps that as
+   `ONRUSH_BEFORE=0` and Java does not. The model's player judges it by the first action it would take.
 
 Everything else fires by itself and is only told to the log: a sidestep, Step In, Vigil, Afterglow, a Zombie
 standing back up, a Ghoul's numbing, a vengeful or a splitting elite. A splitting elite **adds units to
@@ -193,10 +196,10 @@ and `pace` go to it by themselves while the stage plays v0.3. 6,000 runs take ab
 the six tables 37 s (the model: 14 minutes). `SimPlayer` is the model's player: `choose_action`, the flips,
 Onrush, the quick actions, doors, rests, drinking. Game code never calls it.
 
-**The tests** (97, in `src/test/.../d20`): `TraceTest` (50 fight logs line for line, `rules/traces/d20`),
+**The tests** (99 since Dec 12, in `src/test/.../d20`): `TraceTest` (50 fight logs line for line, `rules/traces/d20`),
 `TablesTest` (six tables character for character, `rules/results/d20`; 1,200 runs one by one; one whole run of
-each party line for line, 5,914 lines; the clear rates within 3 points of the d20 tab), `RulesTest` (24 rules
-worked by hand on loaded dice: `Loaded` makes the next d20s and d4s show named faces; an enemy's move is set with
+each party line for line, 4,161 lines since Dec 12; the clear rates within 3 points of the d20 tab), `RulesTest` (26 rules
+worked by hand on loaded dice, the Onrush declared first and the ladder's crit faces among them: `Loaded` makes the next d20s and d4s show named faces; an enemy's move is set with
 `shows`), `RunTest` (doors, food, the three rests, the feast, the checkpoint), `DataTest` (the numbers of the tab,
 every class's and creature's numbers, and that the package imports neither the game nor another package of the
 plugin). Beyond the fixtures, 25 runs of each party were compared line for line once (126,696 lines, every affix
@@ -2309,6 +2312,97 @@ lands, are the first slice's next items.
   there with ffmpeg (a scene filter finds the instants; a tile filter makes a sheet). A click on WORLDS once went
   straight into the last world: look before double-clicking a tile. A screenshot taken while the bar slides up
   shows the generic card: wait a second after "Your turn" before reading the bar.
+
+### Two ranks on the stage, and clicks on the bar (0.1.31, a trial; stood in the game on 2026-12-12, on 0.8.1)
+
+Angel's word of Dec 11 on the board: "the 2 columns are best. so the screen doesnt stretch 100 blocks out", and a
+numbered move should also be clickable. 0.1.31 stands the d20 rules' two ranks two ways behind `/rpg stage`, shows
+the fight's interface on the stage, and measures clicks (check 19). A fight still stands in the echelon.
+
+**As built.** `Stage.Ranks` is `ECHELON` (today's), `LINE` or `COLUMNS`; `stage.json` `seats.ranks` picks one (0, 1,
+2) and `/rpg stage echelon | line | columns [formation]` sets it for the session. Its numbers are `twoRanks`
+(`Stage.RankNumbers`): `lineGap` 1.2, `spread` 2.6, `tight` 1.0, `columnGap` 0.5, `apart` 8, `top` 248, `bottom` 790.
+- **The line** is the echelon with 1.2 blocks kept free before each back rank's first unit, under today's camera.
+- **The columns**: each rank is a line across the lane, the tallest unit farthest from the eye, the back rank 0.5
+  blocks behind the front one's far edge. Two units' outlines (the hull of the eight corners of each box, seen from
+  the nearest and the farthest eye the fit can take) stay 8 px apart (`outline`, `turn`, `meet`: a separating-axis
+  test). A back rank no larger than the front one stands in the front rank's rows, by the way that ends nearest
+  the lane's middle (`rowsFor` tries them all; a greedy choice put the archer behind a wolf). Each side's spread
+  is tried from 2.6 down to 1.0 blocks in steps of 0.4 and the pair seen from nearest is kept (`Stage.columns`).
+  `fit` then slides the eye and the aim across the lane until every unit stands between the rows 248 and 790 of a
+  picture 1080 high (the move's ribbon above, the party's plates and the card below). The eye is `camera.columns`:
+  33 degrees down at the echelon's distance.
+- `Ranked.back` (no game code) says a unit's rank by the d20 rules; `Lineup.lay` takes the ranks and the two
+  spreads; `StagePicture` shows the hero's turn on the stage as a fight would, with the game's own hotbar hidden
+  under it. `RanksTest` holds the numbers, the echelon untouched, the solo formation equal to the sketch in
+  `design/render/dice3.py` (its `seats` command), ten fights clear of each other and of the interface, and the
+  spread search never worse than the plain rule. `UiMarkupTest` holds the stage's picture (18 formations).
+
+**What the game showed** (Dec 12, his flat space, by day; three frames went to him,
+`columns_in_your_game_0_8_1.jpg`):
+- `/rpg stage columns solo`: every unit whole in the picture. The stage's lines give the eye at −1.4 along, 12.9
+  out, 8.7 up, 1.16 times its nearest distance, and rows 2.6 blocks apart on the party's side and 1.0 on theirs:
+  the sketch's to the first decimal. Heights in the picture: the Mage 140 px, the Bear 188, the Wolves 116 and 115,
+  the Owl 73, the Ghoul 190, the Trork Warrior 181, the Skeleton Archer 128.
+- `/rpg stage line solo`: the low camera stays, so the units are small and the upper half of the picture is sky.
+- `/rpg stage columns coop`: fits too; the other heroes stand as the stage's stand-ins.
+- The Ghoul crawls and half sinks into the ground in its own idle: it needs a standing idle when the fight stands
+  on the columns.
+
+**Check 19, what a click reports** (`/rpg check 19`: the bar under the fight's camera, each click logged):
+- A click's screen point (`PlayerMouseButtonEvent.getScreenPoint()`) is the game's picture in units: x from −1 at
+  the left edge to +1 at the right, **y from −1 at the top to +1 at the bottom** (it grows downward). Check 4's
+  lines of Nov 29 and 30 in his logs carry the same units.
+- Mapped straight onto the 1920 by 1080 layout, nine clicks on the bar read as its cells 1 to 9 (a screen y of
+  0.8313 is row 989; the cells are 72 px squares with their tops at 956 and their lefts at 548, 640, 732, 824, 916,
+  1008, 1116, 1208 and 1300). A click on the turn order's first face read (904, 69), one in the lower right corner
+  (1908, 1071). Measured in his 1920 by 1080 window only: another size or shape is untried.
+- A click with nothing under it has no target entity. The pointer's moves (`PlayerMouseMotionEvent`) come only while
+  it moves: none in 5 s held still, five in 5 s of clicking. So hovering over a cell can be told too.
+- So a move can be clicked: the server reads the cell from the point with the layout's own numbers. Step 3 builds
+  it into the fight.
+
+### The game's update of 2026-12-12: 0.8.1 (Update 8)
+
+His launcher installed Hytale's Update 8 on Dec 12 (released Dec 10): the game is 0.8.1, build 41. Checked the same
+morning, before anything else ran on it:
+- **The plugin as built runs on it.** The server artifact `com.hypixel.hytale:Server:0.8.1` on maven.hytale.com is the
+  install's `HytaleServer.jar` byte for byte (sha256 795f2dd3...), and the plugin's 195 classes compile to the same
+  bytes against 0.7.7 and 0.8.1. The manifest's `ServerVersion` is `*`. So 0.1.31 was not rebuilt; the pom builds
+  against 0.8.1 from today.
+- **The game's names.** `tools/game_names.py` (new) reads every name of the game's that our jar's data and our Java
+  carry and looks each up in Assets.zip: all 99 are in 0.8.1's (the other strings it flags are the rules' keys and
+  our own names). Every clip in `clips.json` exists through each model's `Parent` (Skeleton_Archer from Skeleton from
+  Player; the Trorks from Trork from Player). The Skeleton and the Zombie now have a `HurtHeavy`. The rest-pose
+  boxes `~/bounds.py` reads are unchanged (the Trork 2.31 blocks tall, the Skeleton 1.87, the Wolf 1.76, the Bear
+  2.17, the Zombie 1.81, the Ghoul 2.49, the Aberrant Brute 2.67, the Owl 0.92).
+- **Boots in the VM on 0.8.1** with 0.1.31: a full boot on a copy of RPGTEST (exit 0: the plugin's start, "Enabled",
+  "Shutdown completed"; the new warnings are the game's own world generation) and a validation boot (exit 0, no
+  `FAIL`, the six deprecated notes). `~/game/HytaleServer.jar` is 0.8.1's now (`~/game/Assets.zip` links to the
+  install's), and 320 leftover `zipfstmp*.tmp` files (835 MB) were cleared. In his game the plugin started, and the
+  stage and check 19 ran on 0.8.1.
+- **New in the server that bears on us** (`javap -public`, 0.8.1; none of it tried yet):
+  - Key bindings of a mod's own: the asset `server.core.asset.type.inputaction.InputActionDefinition` (an id, a
+    name, a scancode or key, Ctrl, Alt, Shift, a gamepad button, an interaction by trigger), the event
+    `server.core.event.events.player.PlayerInputActionEvent` (`getActionId()`, `getTrigger()`: `InputActionTrigger`
+    Started, Completed, Canceled) and the packet `ClientInputAction`. That may answer "a number key only counts
+    when it changes the slot in hand": to read how an asset of it is written, then a check, before a fight leans on it.
+  - The interface can talk back: the packets `ExecuteServersideUICommand` (a surface, Page or Hud, an id, a command,
+    a value) and `NotifyServersideUIPropertyChanged` replace 0.7.7's `ExecuteServersideHudCommand` and
+    `...PageCommand`; `HudManager` has `dev_handleWidgetPropertyChanged`; `server.core.modules.ui` has `UIHudWidget`
+    and a demo command. Untried: like any construct, it goes into check 11 by name, with Angel told, before a `.ui`
+    file of a fight.
+  - `Nameplate` has a colour (`setColor(NameColor)`: Red, Ember, LegendaryGold, Sunlit, KweebecGreen, Teal, Sky,
+    Orchid, Rose, Violet, Azure), `EntityEffect` has `getModelAttachments()` and `getCosmeticsToHide()` (an effect
+    can hang a model on a unit), and there is a `Targetable` component.
+  - Gone: the protocol's `ApplyKnockback`, `KnockbackPredictionSystems` and `KnockbackSimulation` (we use none).
+    `CustomUIHud`, `CustomUIPage`, `UIEventBuilder`, `UICommandBuilder`, `ServerCameraSettings` and
+    `PlayerMouseButtonEvent` are as they were.
+- **From the update's notes** (a host's copy of the patch notes, read Dec 12): the Trorks' animations were reworked,
+  Goblins, Skeletons and Zombies have more hurt and death clips, many creatures are staggered when damaged,
+  particles no longer drift on creatures whose size was changed, and the health and mana bars were redone. To look
+  at when the fight stands on 0.8.1: how a reworked Trork reads, whether a stagger touches the units the stage holds
+  (they take no damage of the game's), and `HurtHeavy` for a heavy hit.
 
 ## Engine levers for P3 (read 2026-11-29 in the 0.7.7 jar)
 

@@ -9,8 +9,9 @@ import java.util.List;
  * damage before the player commits to it.
  *
  * <p>One d20 by whoever acts, plus Rules.BONUS, against the target's Armour (a blade, a claw, an arrow) or its Ward
- * (a spell). A natural 20 is a crit; the number or more is a hit; short by Rules.GRAZE or less is a graze (half the
- * damage, no keyword); anything lower, or a natural 1, is a miss. A spell never misses outright: under a hit it
+ * (a spell). The number or more is a hit, and a crit when its die as it lies shows {@link #critFrom} or more (a party
+ * member's Luck lowers it; a natural 20 is a crit whatever it needed, and does Rules.CRIT_TOP times a crit); short by
+ * Rules.GRAZE or less is a graze (half the damage, no keyword); anything lower, or a natural 1, is a miss. A spell never misses outright: under a hit it
  * grazes. Nothing is taken off the damage for Armour or Ward and nothing random is added to it.
  */
 public final class Dice {
@@ -131,12 +132,42 @@ public final class Dice {
 
     // ---- the die
 
-    /** kept: the die as it lies. face: the die with its small dice. need: the face to meet. */
-    public static int degree(Rules k, int kept, int face, int need, boolean spell) {
+    /**
+     * kept: the die as it lies. face: the die with its small dice. need: the face to meet. frm: the lowest die that is a
+     * crit when it hits ({@link #critFrom}); a natural 20 is a crit whatever it needed.
+     */
+    public static int degree(Rules k, int kept, int face, int need, boolean spell, int frm) {
         if (kept == 20) return CRIT;
         if (kept == 1 && !spell) return MISS;
-        if (face >= need) return HIT;
+        if (face >= need) return kept >= frm ? CRIT : HIT;
         return spell || need - face <= k.GRAZE ? GRAZE : MISS;
+    }
+
+    /** The same, with a crit on a natural 20 alone (the Healer's Daybreak, which only holds or not). */
+    public static int degree(Rules k, int kept, int face, int need, boolean spell) {
+        return degree(k, kept, face, need, spell, 20);
+    }
+
+    /**
+     * The lowest face of att's die that is a crit when it hits (Angel's ladder, Dec 12): an enemy's Rules.CRIT_FROM_FOE;
+     * a party member's CRIT_FROM, one face lower for every LUCK_PER_FACE points of its Luck, by CRIT_FACES at the most.
+     */
+    public static int critFrom(Rules k, Unit att) {
+        if (att.side == Unit.ENEMIES) return k.CRIT_FROM_FOE;
+        int frm = k.CRIT_FROM;
+        if (k.LUCK_PER_FACE > 0) frm = Math.min(frm, 20 - Math.min(k.CRIT_FACES, att.attrs[Stats.LUCK] / k.LUCK_PER_FACE));
+        return frm;
+    }
+
+    /** What a crit of att's does to the damage: a natural 20 does Rules.CRIT_TOP times what a crit on a lower face does. */
+    public static double critMult(Rules k, Unit att, int kept) {
+        return att.critPow * (kept == 20 ? k.CRIT_TOP : 1.0);
+    }
+
+    /** What att's crits do on average, for the odds c ({@link #chances}): the simulated player's sums. */
+    public static double critMean(Rules k, Unit att, double[] c) {
+        if (k.CRIT_TOP == 1.0 || c[0] <= 0) return att.critPow;
+        return att.critPow * ((c[0] - c[7]) + c[7] * k.CRIT_TOP) / c[0];
     }
 
     /** Does the Tank's Step In stand by this target: the round's first attack on an ally in his rank? */
@@ -182,24 +213,26 @@ public final class Dice {
     }
 
     /**
-     * The odds of one roll, counted face by face: a crit, a hit, a graze, a miss, that a blade's rider lands, and a hit
-     * and a graze whose die as it lies shows Rules.STAND or more (what puts a Zombie down for good). Do not change the
-     * array: it is kept.
+     * The odds of one roll, counted face by face: a crit, a hit, a graze, a miss, that a blade's rider lands, a hit and
+     * a graze whose die as it lies shows Rules.STAND or more (what puts a Zombie down for good), and a natural 20. frm:
+     * the lowest die that is a crit when it hits. Do not change the array: it is kept.
      */
-    public static double[] chances(Rules k, int need, int rneed, int mode, int small, boolean spell) {
-        long key = ((long) (need + 512) << 24) | ((long) (rneed == NO_RIDER ? 0 : rneed + 512) << 8) | ((mode + 1) << 5) | ((small + 1) << 1) | (spell ? 1 : 0);
+    public static double[] chances(Rules k, int need, int rneed, int mode, int small, boolean spell, int frm) {
+        long key = ((long) frm << 40) | ((long) (need + 512) << 24) | ((long) (rneed == NO_RIDER ? 0 : rneed + 512) << 8)
+                | ((mode + 1) << 5) | ((small + 1) << 1) | (spell ? 1 : 0);
         double[] got = k.odds.get(key);
         if (got != null) return got;
         int[] d4 = small == 0 ? D4_NONE : small == 1 ? D4_ON : small == -1 ? D4_OFF : D4_BOTH;
         int[] n = new int[4];
-        int rider = 0, highHit = 0, highGraze = 0, kept = 0;
+        int rider = 0, highHit = 0, highGraze = 0, top = 0, kept = 0;
         for (int a = 1; a <= 20; a++) {
             for (int b = 1; b <= (mode == 0 ? 1 : 20); b++) {
                 int die = mode == 0 ? a : mode > 0 ? Math.max(a, b) : Math.min(a, b);
                 kept++;
                 for (int s : d4) {
-                    int deg = degree(k, die, die + s, need, spell);
+                    int deg = degree(k, die, die + s, need, spell, frm);
                     n[deg]++;
+                    if (die == 20) top++;
                     if (deg >= HIT && rneed != NO_RIDER && (deg == CRIT || die + s >= rneed)) rider++;
                     if (die >= k.STAND) {
                         if (deg == HIT) highHit++;
@@ -209,15 +242,20 @@ public final class Dice {
             }
         }
         double tot = (double) (kept * d4.length);
-        got = new double[]{n[CRIT] / tot, n[HIT] / tot, n[GRAZE] / tot, n[MISS] / tot, rider / tot, highHit / tot, highGraze / tot};
+        got = new double[]{n[CRIT] / tot, n[HIT] / tot, n[GRAZE] / tot, n[MISS] / tot, rider / tot, highHit / tot, highGraze / tot, top / tot};
         k.odds.put(key, got);
         return got;
+    }
+
+    /** The same for a die whose crit is a natural 20 alone. */
+    public static double[] chances(Rules k, int need, int rneed, int mode, int small, boolean spell) {
+        return chances(k, need, rneed, mode, small, spell, 20);
     }
 
     /** The odds of att's move on tgt as it would be rolled now ({@link #chances}); a Stagger's 5 off is 5 more to meet. */
     public static double[] odds(Rules k, Unit att, Unit tgt, Skill s, boolean guarding) {
         Terms t = rolled(k, att, tgt, s, guarding);
-        return chances(k, t.need + t.off, t.rneed == NO_RIDER ? NO_RIDER : t.rneed + t.off, t.mode, t.small, t.spell);
+        return chances(k, t.need + t.off, t.rneed == NO_RIDER ? NO_RIDER : t.rneed + t.off, t.mode, t.small, t.spell, critFrom(k, att));
     }
 
     /** What a full hit does: Power or Magic times the move. Nothing is taken off for Armour or Ward. */
@@ -246,9 +284,10 @@ public final class Dice {
     public static double expect(Rules k, Unit att, Unit tgt, Skill s, boolean guarding) {
         double[] c = odds(k, att, tgt, s, guarding);
         double cut = guarding && !tgt.guard ? k.GUARD_CUT : 1.0;
-        if (tgt.sides <= 0) return damage(k, att, tgt, s) * cut * (c[0] * att.critPow + c[1] + c[2] * k.GRAZE_DMG);
+        double crit = critMean(k, att, c);
+        if (tgt.sides <= 0) return damage(k, att, tgt, s) * cut * (c[0] * crit + c[1] + c[2] * k.GRAZE_DMG);
         double full = damage(k, att, tgt, s) * cut, g = k.GRAZE_DMG;        // a blow big enough is sidestepped: it grazes
-        return full * (c[0] * (sidesteps(k, tgt, full * att.critPow) ? g : att.critPow) + c[1] * (sidesteps(k, tgt, full) ? g : 1.0) + c[2] * g);
+        return full * (c[0] * (sidesteps(k, tgt, full * crit) ? g : crit) + c[1] * (sidesteps(k, tgt, full) ? g : 1.0) + c[2] * g);
     }
 
     /** A Zombie brought to 0 stands at 1, unless the blow was fire, light, a crit, or its die showed Rules.STAND or more. */

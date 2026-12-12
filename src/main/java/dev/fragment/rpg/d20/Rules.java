@@ -75,13 +75,26 @@ public final class Rules {
     public int STAGGER_OFF;
     /** A hero's flips a rest: this share of its Luck, rounded down. */
     public double FLIP_PER_LUCK;
+    /**
+     * Angel's ladder (Dec 12): a party member's die that shows this face or more, and hits, is a crit (a natural 20 is
+     * one whatever it needed). Lowered by Luck: see LUCK_PER_FACE.
+     */
+    public int CRIT_FROM;
+    /** ... and an enemy's die. */
+    public int CRIT_FROM_FOE;
+    /** What a natural 20 does, as a multiple of what a crit does: the better crit. */
+    public double CRIT_TOP;
+    /** A party member's crit starts one face lower for every so many points of its Luck (0: no) ... */
+    public int LUCK_PER_FACE;
+    /** ... by this many faces at the most. */
+    public int CRIT_FACES;
 
     // class powers
     /** 0: no class powers. Otherwise each hero has one, with POWER_USES uses until the next camp. */
     public int POWERS, POWER_USES;
     /** The Tank's Grit: a quick mend of this share of his health. 0: none. */
     public double GRIT;
-    /** The Warrior's Onrush: a second action this turn. 0: none. */
+    /** The Warrior's Onrush: a second action this turn, declared before its first. 0: none. */
     public int ONRUSH;
     /** The Mage's Draw Deep: this share of her mana back, quick. 0: none. */
     public double DRAW;

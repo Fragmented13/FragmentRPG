@@ -87,13 +87,13 @@ public final class Roll {
             Dice.Terms t = terms[i];
             int kept = t.mode() == 0 || dice.length < 2 ? dice[0] : t.mode() > 0 ? Math.max(dice[0], dice[1]) : Math.min(dice[0], dice[1]);
             int face = kept - chill + buffs[i] - t.off();
-            int deg = Dice.degree(k, kept, face, t.need(), t.spell());
+            int deg = Dice.degree(k, kept, face, t.need(), t.spell(), holds() ? 20 : Dice.critFrom(k, actor));
             if (holds()) {
                 out.add(new Reading(tgt, t, kept, face, deg, 0, false));
                 continue;
             }
             double raw = Dice.damage(k, actor, tgt, skill)
-                    * (deg == Dice.CRIT ? actor.critPow : deg == Dice.HIT ? 1.0 : deg == Dice.GRAZE ? k.GRAZE_DMG : 0.0);
+                    * (deg == Dice.CRIT ? Dice.critMult(k, actor, kept) : deg == Dice.HIT ? 1.0 : deg == Dice.GRAZE ? k.GRAZE_DMG : 0.0);
             int dmg = deg > Dice.MISS ? Math.max(1, Stats.round(raw)) : 0;
             boolean kills = dmg >= tgt.hp + tgt.shield && Dice.staysDown(k, tgt, skill, deg, kept);
             out.add(new Reading(tgt, t, kept, face, deg, dmg, kills));
