@@ -1,0 +1,15 @@
+Angel's ladder of Dec 11 (17 to 19 crit, a 20 a better crit), a proposal: python3 tools/grid_d20.py 1000 coop,solo <the rows below>
+
+set                        | party    full (act1 act2), share of lost fights at a boss, minutes of a full run; in a full run: camps, breathers, went on, food found, fights a level behind
+base                       | coop     66.9 ( 94  73) boss 23% 122 min  camp 11.6 br  3.2 on 12.2 food 11.6 behind  0.0 | solo     67.5 ( 91  74) boss 44% 118 min  camp 13.9 br  4.9 on  8.3 food 12.4 behind  0.0
+A_all17_top125             | coop     50.2 ( 86  60) boss 25% 109 min  camp 12.2 br  3.0 on 12.0 food 12.0 behind  0.0 | solo     52.8 ( 82  63) boss 48% 107 min  camp 14.2 br  4.7 on  8.5 food 12.7 behind  0.0
+A_all17_top1               | coop     51.5 ( 84  59) boss 25% 109 min  camp 12.1 br  3.0 on 12.0 food 11.9 behind  0.0 | solo     51.3 ( 83  63) boss 48% 109 min  camp 14.2 br  4.6 on  8.6 food 12.7 behind  0.0
+party17                    | coop     81.3 ( 96  84) boss 27% 107 min  camp 11.2 br  3.0 on 12.7 food 11.3 behind  0.0 | solo     87.4 ( 96  91) boss 51% 105 min  camp 13.3 br  4.6 on  8.9 food 12.1 behind  0.0
+foes17                     | coop     31.2 ( 78  41) boss 23% 126 min  camp 12.6 br  2.9 on 11.8 food 12.2 behind  0.0 | solo     29.2 ( 73  40) boss 45% 123 min  camp 15.0 br  4.8 on  7.6 food 13.2 behind  0.0
+B_luck3                    | coop     71.3 ( 94  76) boss 24% 116 min  camp 11.4 br  3.1 on 12.5 food 11.4 behind  0.0 | solo     73.5 ( 91  79) boss 50% 114 min  camp 13.6 br  4.9 on  8.5 food 12.3 behind  0.0
+B_luck3_top125             | coop     67.6 ( 92  74) boss 24% 113 min  camp 11.5 br  3.2 on 12.4 food 11.5 behind  0.0 | solo     69.7 ( 89  76) boss 48% 112 min  camp 13.7 br  4.8 on  8.7 food 12.3 behind  0.0
+top125_only                | coop     65.4 ( 92  72) boss 21% 119 min  camp 11.7 br  3.3 on 12.1 food 11.8 behind  0.0 | solo     66.9 ( 90  76) boss 48% 116 min  camp 14.0 br  4.9 on  8.3 food 12.5 behind  0.0
+A_dmg90                    | coop     74.0 ( 93  79) boss 24% 105 min  camp 11.5 br  3.0 on 12.4 food 11.6 behind  0.0 | solo     76.0 ( 94  83) boss 46% 104 min  camp 13.4 br  4.5 on  9.1 food 12.3 behind  0.0
+A_dmg85                    | coop     82.6 ( 97  87) boss 25% 103 min  camp 11.0 br  2.9 on 12.9 food 11.3 behind  0.0 | solo     88.3 ( 97  92) boss 53% 101 min  camp 13.0 br  4.4 on  9.6 food 12.1 behind  0.0
+B_luck3_top125_dmg103      | coop     65.8 ( 90  72) boss 26% 114 min  camp 11.8 br  3.1 on 12.2 food 11.7 behind  0.0 | solo     68.8 ( 89  75) boss 48% 113 min  camp 13.7 br  4.9 on  8.6 food 12.4 behind  0.0
+B_luck4                    | coop     72.0 ( 93  76) boss 25% 117 min  camp 11.4 br  3.1 on 12.4 food 11.5 behind  0.0 | solo     71.8 ( 90  78) boss 51% 116 min  camp 13.8 br  4.9 on  8.5 food 12.4 behind  0.0

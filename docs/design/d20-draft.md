@@ -37,6 +37,10 @@ Every part of this draft rests on a call you made on Dec 10. What I added after 
 | The Chieftain's trick is mine to call | "Chieftain for that so whatever you want" | Dec 11, in the chat. Enemies; open questions |
 | Agility gives sidesteps, built with each class's first reaction | "Sure what you think is best" | Dec 11, in the chat. What a hero carries |
 | The rules the model plays are the game's rules: the die, ranks, the rolled order, rests and doors, class powers, tricks, sidesteps and reactions. The Java port starts | "Go ahead" | Dec 11, in the chat, to "Do you take these rules as the game's rules?". Order of work |
+| A numbered move can also be clicked, not only pressed | "for moves that are numbered i would like to be able to have the option to also click on them i dont like only having the option that i have to press a number" | Dec 11, in the chat, on the first board. Order of work, step 4. The game reports where on the screen a click lands; how that point maps to the bar is measured in your game first |
+| Onrush is decided before the Warrior's blow | "yes onrush they decide before" | Dec 11, in the chat. What a hero carries: the class power. The model's player still decides after his first action; the model follows with the next change to the rules |
+| The two ranks stand as two columns | "i think the 2 columns are best. so the screen doesnt stretch 100 blocks out" | Dec 11, in the chat, on the first board. A fight: two ranks. A trial build stands the columns and the line in your game before the fight is built on either |
+| More results on the die: a wider crit, and a 20 above it. A proposal of yours, not decided | "rolling a 1-4 misses 5-8 halfs 9-16 hits 17-19 crits and 20 is a better crit" | Dec 11, in the chat. More results on the die: your ladder, where it is measured; open questions |
 
 ## Why change: most fights carry little risk today
 
@@ -660,6 +664,56 @@ The sidestep and a first reaction for each class went into the model on Dec 11, 
 
 Every table is in [rules/results/d20](https://github.com/Fragmented13/FragmentRPG/tree/main/rules/results/d20) in the repository. The first slice's tables and step 2's are in its folders slice1 and core.
 
+## More results on the die: your ladder
+
+On Dec 11 you proposed a wider crit and a fifth result: 1 to 4 misses, 5 to 8 does half, 9 to 16 hits, 17 to 19 crits, and a 20 is a better crit. It is proposed, not decided. The model holds it behind switches that are off, and the simulator has played it both ways below.
+
+| The die shows | Today, against Armour 14 | Your ladder |
+| --- | --- | --- |
+| 1 to 4 | Miss | Miss |
+| 5 to 8 | Graze: half | Half |
+| 9 to 16 | Hit | Hit |
+| 17 to 19 | Hit | Crit |
+| 20 | Crit | A better crit |
+
+The lower bands move with the target: a 4 already hits a Zombie (Armour 9), and 1 to 6 miss the Tank (Armour 16). A spell never misses outright.
+
+**Where stats come in.** You asked whether 1,000 Strength and a 4 should still miss. It does today. The die is read against the target's Armour or Ward, which belong to the class or the creature and never grow, and everyone adds the same 5. If Might moved the die, a strong hero would stop missing and the die would matter least late in a run, or enemy Armour would grow at the same pace and nothing would change.
+
+| Stat | What it feeds in the model |
+| --- | --- |
+| Might | A blade's damage, and how big a crit is: 1.5 times and 0.02 more a point. The Warrior's crit is 1.64 times at level 1 and 1.90 at level 15 |
+| Mind | A spell's damage |
+| Vitality | Health |
+| Spirit | Mana |
+| Luck | Flips: one for every 2 points. The Warrior has 1 at level 1 and 4 at level 15 |
+| Agility | Sidesteps: one for every 5 points |
+
+No stat makes a good roll more likely. Your ladder can fill that gap, in one of two ways.
+
+- **A, for everyone from the start.** Every die that shows 17 or more and hits is a crit, for heroes, allies and enemies. A 20 does a quarter more than a crit.
+- **B, earned.** The die starts with a crit on 20 alone. A party member's crit starts one face lower for every 3 points of Luck, by three faces at the most. Enemies stay at 20. By that rule the Warrior crits from 19 at level 1, from 18 at level 8 and from 17 at level 15; the Tank from 19 at level 3 and 18 at level 15; the Mage from 19 at level 4 and 18 at level 14; the Healer from 19 at level 13.
+
+**In the simulator.** Full runs cleared, of 1,000 for each party.
+
+| The rule | Four heroes | A hero with three allies |
+| --- | --- | --- |
+| Today | 66.9% | 67.5% |
+| A: everyone from 17, a 20 does a quarter more | 50.2% | 52.8% |
+| The party alone from 17 | 81.3% | 87.4% |
+| The enemies alone from 17 | 31.2% | 29.2% |
+| A, with enemy damage 10% lower | 74.0% | 76.0% |
+| B: by Luck, enemies at 20 | 71.3% | 73.5% |
+| B, and a 20 does a quarter more | 67.6% | 69.7% |
+| A 20 does a quarter more, nothing else | 65.4% | 66.9% |
+
+1. For everyone, the ladder makes a run about 15 points harder. The enemies' crits cost more runs than the party's win: a crit on a hero is health lost, and a crit on a creature that was about to fall is wasted.
+2. To stay as hard as today, A needs enemy damage about 7% lower, by the two rows above. Plain hits get softer and one blow in five is a crit: a swingier game. A full run is about 12 minutes shorter.
+3. B is worth 4 to 6 points to the party and needs next to no tuning. With a stronger 20, both parties are within about 2 points of today.
+4. A stronger 20 by itself moves about 1 point, which is inside the noise. Inside B it costs the party about 4: an enemy's 20 hurts more than a hero's helps.
+
+Limits: 1,000 runs carry about 1.5 points of noise. One face for every 4 Luck gives the same as every 3 within that noise (72.0% and 71.8%). In B the allies have the rule too, by their own Luck.
+
 ## Not taken from the tabletop game
 
 Only the shape is taken: a die you can see, a dungeon of choices, classes with a verb of their own, monsters with tricks. These stay out.
@@ -680,7 +734,7 @@ Nothing is built from this tab until the rules model has played it. Five steps, 
 1. You read this draft and answer the open questions below. Done on Dec 10 for the first thirteen.
 2. The core goes into the rules model beside v0.3: the die, ranks, a rolled order, Armour and Ward, camps with food, doors. The simulator tunes it to today's target: a player who slips on one turn in ten clears about two runs in three. Done on Dec 10: the section above.
 3. Your calls on what the simulator found are settled in the model, and the first slice is in with them: class powers and creature tricks. Done on Dec 10. The sidestep and the first reactions followed on Dec 11, so act 1's set is whole. You took the rules on Dec 11, and the Java rules were made the same day. They play the model's fights and runs roll for roll: 50 fight logs, six tables, 1,200 runs and one whole run of each party come out equal, line for line. Done on Dec 11.
-4. The fight in the game gets the die and two ranks. P3.4, the party's moves, follows from the new list of moves. This step is next, and it starts with a board for you. The first one went to you on Dec 11 as three pictures in the chat: the roll on the screen, the flip and your keys, and two ranks on the stage stood two ways. Nothing of it is built, and it waits on your word.
+4. The fight in the game gets the die and two ranks. P3.4, the party's moves, follows from the new list of moves. This step is next, and it starts with a board for you. The first one went to you on Dec 11 as three pictures in the chat: the roll on the screen, the flip and your keys, and two ranks on the stage stood two ways. Nothing of it is built. Your word on it the same evening: a numbered move can also be clicked, Onrush is decided before the Warrior's blow, and the two ranks stand as columns. A trial build stands the columns and the line in your game first.
 5. Styles, trophies, dice as gear and camp actions come in slices, each through the simulator first.
 
 The clear rates stand on a narrow edge today: 3% more enemy damage costs about 15 points. So the die means a full retune, and step 2 is where this draft is most likely to change.
@@ -710,3 +764,7 @@ You answered all thirteen below on Dec 10. The last one, taking the rules, you a
   Your word of Dec 11: "Chieftain for that so whatever you want". My call: he stays plain for now. When bosses get their own pass, the simulator tries him wild only while he is enraged, under half his health.
 - [x] **Taking the rules.** The first reactions are in since Dec 11, and act 1's set is whole. Do you take these rules as the game's, so that the Java port and the die in the fight can start?
   Your word of Dec 11: "Go ahead". These rules are the game's rules. The Java rules are made to match the model first; the die and the two ranks in the fight follow, and nothing is installed in your game without your word.
+
+One question is open since the evening of Dec 11.
+
+- [ ] **Your ladder.** For everyone from the start (A), earned by Luck (B), or the die left as it is? My proposal is B, with a 20 that does a quarter more. More Luck then means better odds at the top of the die, a 4 still misses, and your 17 to 20 is where the Warrior ends up. The numbers are under "More results on the die: your ladder".

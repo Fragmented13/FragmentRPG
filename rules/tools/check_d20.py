@@ -1,8 +1,8 @@
 """Checks on the d20 model's own arithmetic: the odds its simulated player reads, against the design doc's table
 and against rolls counted one by one; the ranks; what a roll lands; Angel's three calls of Dec 10 (a soft Stagger,
 Guard that halves, a Speed no level changes); each class power and each creature's trick; the sidestep and each
-class's first reaction; and that the step-2 core and the first slice still play roll for roll under their named
-sets.   python3 tools/check_d20.py   (from rules/)"""
+class's first reaction; Angel's ladder of Dec 11 behind its keys; and that the step-2 core and the first slice still
+play roll for roll under their named sets.   python3 tools/check_d20.py   (from rules/)"""
 import sys, os, subprocess
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import rules_d20 as M
@@ -110,6 +110,31 @@ check("a spell's 1 grazes", degree(1, 1, 9, True), GRAZE)
 check("the number is a hit", degree(9, 9, 9, False), HIT)
 check("short by 4 grazes", degree(5, 5, 9, False), GRAZE)
 check("short by 5 misses", degree(4, 4, 9, False), MISS)
+# Angel's ladder of Dec 11 (a proposal, behind keys that are off): a die from 17 that hits is a crit, a 20 is more
+check("off: a 17 is a hit", degree(17, 17, 9, False), HIT)
+check("the ladder: a 17 that hits is a crit", degree(17, 17, 9, False, 17), CRIT)
+check("... a 16 is not", degree(16, 16, 9, False, 17), HIT)
+check("... nor a 17 that falls short", degree(17, 17, 19, False, 17), GRAZE)
+check("... a 20 lands whatever it needed", degree(20, 20, 30, False, 17), CRIT)
+lad = chances(9, None, 0, 0, False, 17)
+for name, got, want in (("crit", lad[0], 20.0), ("hit", lad[1], 40.0), ("graze", lad[2], 20.0), ("miss", lad[3], 20.0), ("a 20", lad[7], 5.0)):
+    check("the ladder against Armour 14: " + name, 100 * got, want)
+check("off: the odds are as before", chances(9, None, 0, 0, False)[:4], chances(9, None, 0, 0, False, 20)[:4])
+check("off: everyone crits from 20", (M.crit_from(mage), M.crit_from(zombie)), (20, 20))
+check("off: a crit is the crit's size", M.crit_mult(mage, 20), mage.critpow)
+check("off: the mean crit is the crit's size", M.crit_mean(mage, lad), mage.critpow)
+D["LUCK_PER_FACE"], luck = 3, mage.a["luck"]
+mage.a["luck"] = 7
+check("earned: two faces for 7 Luck", M.crit_from(mage), 18)
+mage.a["luck"] = 40
+check("earned: three faces at the most", M.crit_from(mage), 17)
+check("earned: an enemy stays at 20", M.crit_from(zombie), 20)
+D["LUCK_PER_FACE"], mage.a["luck"] = 0, luck
+D["CRIT_TOP"] = 1.25
+check("a better 20", M.crit_mult(mage, 20), mage.critpow * 1.25)
+check("... a crit under it is a crit", M.crit_mult(mage, 18), mage.critpow)
+check("... the mean of both", M.crit_mean(mage, lad), mage.critpow * (15 + 5 * 1.25) / 20, 1e-12)
+D["CRIT_TOP"] = 1.0
 check("a sure keyword lands on a graze", M.kw_lands(M.SK["Lava Wave"], True, GRAZE, 3, None), True)
 check("a spell's keyword needs a hit", M.kw_lands(M.SK["Fireball"], True, GRAZE, 3, None), False)
 check("a blade's rider needs the Ward", M.kw_lands(M.SK["Shield Bash"], False, HIT, 8, 9), False)

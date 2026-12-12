@@ -434,9 +434,32 @@ overview for everything built on today's). The columns are a sketch of mine, not
 whether both go into a trial build to be stood in his game, since block figures cannot show how his creatures look
 from above. A layout's sizes are read off `python3 dice3.py <folder> seats` before they are said: my first try
 fitted the rows against the wrong picture height and had the columns smaller than today.
-Next: his word on the boards, then step 4's build (`docs/prompts.md`), which needs his PC and his go-ahead for an
-install. Mine to do when bosses get their pass, in the model: the Chieftain wild only while enraged, a trick for
-the mini-boss, and a boss that is the act's hardest fight for four heroes too.
+**His word on the boards (Dec 11, 21:00 his time)**: "yes thats fine" to the trial build; "for moves that are
+numbered i would like to be able to have the option to also click on them i dont like only having the option that
+i have to press a number"; "yes onrush they decide before"; "i think the 2 columns are best. so the screen doesnt
+stretch 100 blocks out". So: **a numbered move can also be clicked** (the game sends each click's screen point and
+a HUD has no events of its own, so a cell is clicked by the point; the point's units and how the bar lies in his
+window are measured in the trial build first), **Onrush is declared before the Warrior's first action** (the
+model's player still decides after it: the model and the Java rules follow with the next change to the rules),
+and **the two ranks stand as columns** (his pick; the trial build stands the columns and the line beside them in
+his game before the fight is built on the columns).
+**In the same message he proposed more results on the die and asked where stats come in**: "rolling a 1-4 misses
+5-8 halfs 9-16 hits 17-19 crits and 20 is a better crit ... if you have a 1000 strength and you roll a 4 you still
+miss. does that make sense?" Answered in the chat and in the d20 tab's section "More results on the die: your
+ladder": yes, a miss is read against the target's Armour or Ward and no stat of the attacker moves it (Might is
+damage and a crit's size, Luck flips, Agility sidesteps); nothing a hero grows makes a good roll more likely, and
+his ladder can fill that. **It is in the model behind keys that are off** (`CRIT_FROM`, `CRIT_FROM_FOE`,
+`CRIT_TOP`, `LUCK_PER_FACE`, `CRIT_FACES`; no twin in Java) **and measured** (`rules/results/d20/ladder.txt`): for
+everyone from the start (A) both parties clear about 51% where they clear 67 (an enemy's crit costs more runs
+than a hero's wins; it would need enemy damage about 7% lower); earned by Luck (B: a face for every 3 Luck, three
+at the most, enemies at 20) 71 and 74%, and with a 20 that does a quarter more 68 and 70. **Asked of him: A, B, or
+the die left as it is; my proposal is B. Nothing of it is decided.**
+Next: his answer on the ladder; the trial build (the columns and the line behind `/rpg stage`, and a check that
+measures a click's screen point against the bar), which needs his PC for its boots and his go-ahead for an
+install; then step 4's build (`docs/prompts.md`). The next change to the rules carries Onrush before the blow and
+whatever he takes of the ladder, in the rules' order (the tab, the model, its checks and tables, the exporter,
+Java, the fixtures). Mine to do when bosses get their pass, in the model: the Chieftain wild only while enraged, a
+trick for the mini-boss, and a boss that is the act's hardest fight for four heroes too.
 All of that comes before any more of P3. Then P3.4, the party's moves, on the d20 rules. Of its first slice, the bolt, what is left is a camera that is on the target
 before a bolt lands and, when its turn comes, an arcane bolt of our own in place of 0.1.29's stand-in (the Motion
 tab first); Fireball's and Frost Bolt's flights stay as they are, at his word. Still his: his eyes on the new arcane hit, how the four weights and the stop feel and sound, the flash (the full white, or the softer trial),
@@ -550,7 +573,7 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   `rules_v0`'s `K`; `SET=core` is step 2's model and `SET=slice1` the first slice's). Its Java twin is
   `dev.fragment.rpg.d20`, which plays its default path only: a switch for a draft that was left out works in the
   model alone, and `export_d20.py` fails if one changes its value (port the rule first). A number of it changes in the draft tab first, then in `D`; `python3 tools/check_d20.py` must pass
-  (3,642 checks, two of them that `SET=core` and `SET=slice1` still play their traces: a new rule draws nothing
+  (3,662 checks, two of them that `SET=core` and `SET=slice1` still play their traces: a new rule draws nothing
   and changes no choice while its key is off; before a slice's tables move to their own folder, `runs 60` and
   `fights 200` under the new set are compared with the committed model's), and
   `python3 tools/tables_d20.py` makes the tables in `rules/results/d20/` again (about 14 minutes, in the

@@ -88,3 +88,38 @@ to play:
 
 Not played: the bar's limit of five skills; a trick for the mini-boss and the boss; anything an enemy's Agility
 would feed.
+
+## Angel's ladder of Dec 11: a proposal, measured and off
+
+"rolling a 1-4 misses 5-8 halfs 9-16 hits 17-19 crits and 20 is a better crit". The model has it behind keys whose
+defaults play the rules as taken (`check_d20.py` holds that; the Java rules have no twin, and `export_d20.py` fails
+if one of them moves): `CRIT_FROM` and `CRIT_FROM_FOE` (the lowest die of the party's and of an enemy's that is a
+crit when it hits; a 20 is a crit whatever it needed), `CRIT_TOP` (what a natural 20 does, as a multiple of a
+crit), `LUCK_PER_FACE` and `CRIT_FACES` (the earned way: a party member's crit starts one face lower for every so
+many points of Luck, by so many faces at the most). The simulated player's sums take a crit's mean size.
+
+`ladder.txt` holds the rows, each 1,000 runs of both parties:
+`python3 tools/grid_d20.py 1000 coop,solo base: "A:CRIT_FROM=17,CRIT_FROM_FOE=17,CRIT_TOP=1.25" ...` (every row's
+keys are in its name's line of the file: all17 is both sides from 17, party17 and foes17 one side, luck3 and luck4
+`LUCK_PER_FACE`, top125 `CRIT_TOP=1.25`, dmg90 and dmg85 the enemies' three damage numbers times 0.9 and 0.85, dmg103
+1.80, 1.80 and 2.07).
+
+| | four heroes | a hero with three allies |
+| --- | --- | --- |
+| as taken | 66.9 | 67.5 |
+| everyone from 17, a 20 a quarter more | 50.2 | 52.8 |
+| everyone from 17 | 51.5 | 51.3 |
+| the party alone from 17 | 81.3 | 87.4 |
+| the enemies alone from 17 | 31.2 | 29.2 |
+| everyone from 17, a 20 a quarter more, enemy damage x 0.90 | 74.0 | 76.0 |
+| ... x 0.85 | 82.6 | 88.3 |
+| by Luck, a face for every 3 | 71.3 | 73.5 |
+| by Luck, a face for every 4 | 72.0 | 71.8 |
+| by Luck, a face for every 3, a 20 a quarter more | 67.6 | 69.7 |
+| ... and enemy damage 1.80, 1.80, 2.07 | 65.8 | 68.8 |
+| a 20 a quarter more, nothing else | 65.4 | 66.9 |
+
+By Luck at a face for every 3: the Warrior crits from 19 at level 1, 18 at level 8, 17 at level 15; the Tank from
+19 at level 3 and 18 at 15; the Mage from 19 at level 4 and 18 at 14; the Healer from 19 at level 13; the Bear and
+the Wolf from 19 at levels 4 and 3 and from 18 at 13; the Owl from 19 at level 11.
+

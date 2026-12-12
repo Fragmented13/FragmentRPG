@@ -598,3 +598,26 @@ log, "the first board of the d20 fight"). Nothing of it is decided or built. Wha
    how his creatures look from above.
 5. What fires by itself: a tag over the unit, no key and no question (the board lists the sidestep and the four
    reactions; the tricks and the elites are not on it yet).
+
+**His word on the board (Dec 11, evening)**, which changes four of its points:
+
+- Point 2 and 3, **a move can also be clicked**: "i dont like only having the option that i have to press a
+  number". A click on a cell does what its key does (raises the cell; the next click on a unit gives the order; a
+  move with no target goes on a second click on its cell or anywhere). The flip's tray takes a click on KEEP or
+  FLIP beside the two mouse buttons. How: the click's screen point (`PlayerMouseButtonEvent.getScreenPoint()`)
+  against the bar's cells; a HUD has no event bindings (`CustomUIHud`: `show`, `update`, key, z-order), and a page,
+  which has them, takes the keyboard. Before any of it: a check in his game that logs the point for clicks on
+  marked places of the HUD (its units; whether a click over a HUD piece is sent at all; how the HUD's 1080 rows lie
+  in his window). The server's own raised cell must not lean on the client's hotbar slot: after a click on a cell,
+  the key of the slot still in the client's hand sends nothing (a number key counts only when it changes the slot).
+  With `sendMouseMotion` the point of the pointer is known between clicks too, so a cell can light under it.
+- Point 3, **Onrush is declared before the Warrior's first action** ("yes onrush they decide before"): the rules
+  change with it (the model's `onrush()` decides after the first action; `Fight.Ask.AGAIN` becomes part of the
+  order). It goes with the next change to the rules.
+- Point 4, **the columns** ("i think the 2 columns are best. so the screen doesnt stretch 100 blocks out"). The
+  trial stands them, and the line, behind `/rpg stage`; the fight is built on the columns after he has seen them.
+  What the columns need beyond seats and an overview: the cuts that start from the overview, an attacker's stance
+  (from above nobody covers the unit he stands before), a bolt's way, plates, and hits drawn for a level eye.
+- Point 1, **the die's results are open again**: his ladder (17 to 19 a crit, a 20 a better crit) is measured
+  (`rules/results/d20/ladder.txt`) and waits on his pick (for everyone, earned by Luck, or as it is). The board's
+  first picture would gain a fifth word.

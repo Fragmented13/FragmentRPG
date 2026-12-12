@@ -2446,3 +2446,77 @@ him and waits on his word; no change by him since rev 416). Nothing else in it c
 **Open**: his word on the three boards. Then step 4's build (`docs/prompts.md` has what the board proposes,
 point by point). Not on the board yet: the tricks and the elites as words and effects, a roll in an enemy's
 turn, a splitting elite's two seats, an ambush.
+
+## 2026-12-11, 20:00 Central on: his word on the board, and his ladder in the simulator
+
+**Angel, 20:00 Central (21:00 his time)**, to "Want me to build both rank layouts into a trial build and stand them
+in your game the next time your PC is on, so you can pick there?":
+
+> yes thats fine just for moves that are numbered i would like to be able to have the option to also click on them
+> i dont like only having the option that i have to press a number. yes onrush they decide before. also i think the
+> 2 columns are best. so the screen doesnt stretch 100 blocks out. also i was thinking of having a bit more results
+> like 17-19 is a crit. 20 is a better crit. well this might be better but i was thinking more no stats just base
+> everything for this example. rolling a 1-4 misses 5-8 halfs 9-16 hits 17-19 crits and 20 is a better crit. mmm
+> where does stats come into play though.... would having more strengh not increase the better chances for dice? it
+> would only effect the potential damage i guess right. soo... if you have a 1000 strength and you roll a 4 you
+> still miss. does that make sense? is that right is that how it should be?
+
+Read as four calls and one question:
+
+| His word | Taken as |
+| --- | --- |
+| "yes thats fine" | The trial build goes ahead: both layouts stood in his game when his PC is on |
+| A numbered move can also be clicked | A call. The game sends the screen point of every click (`PlayerMouseButtonEvent.getScreenPoint()`, and of every move of the mouse: `PlayerMouseMotionEvent`, since the fight's camera sets `sendMouseMotion`); a HUD has no events of its own (`CustomUIHud` has `show`, `update`, a key and a z-order; a page has a `UIEventBuilder`, and a page takes the keys). So a cell is clicked by the point. Not known: the point's units, and how the bar lies in his window. Measured in the trial build |
+| "onrush they decide before" | A call. The Warrior's Onrush is declared before his first action. The model's player decides after it (`onrush()`), so the model and the Java rules (`Fight.Ask.AGAIN`) follow with the next change to the rules |
+| "the 2 columns are best" | His pick of the two layouts, so that a fight is not a hundred blocks long. The trial build stands the columns, and the line beside them |
+| 17 to 19 a crit, a 20 a better crit; and should 1,000 Strength still miss on a 4? | A proposal and a question. Answered in the chat, measured, written into the design doc, not decided |
+
+**The answer given** (in the chat, in two messages, and in the d20 tab's new section "More results on the die: your
+ladder"). The die is read against the target's Armour or Ward, which are the class's or the creature's and never
+grow, with the same 5 for everyone: so yes, a 4 misses a Trork Warrior at any Might, and it hits a Zombie. His
+table is today's die against Armour 14 with one change at the top. Stats today: Might is a blade's damage and a
+crit's size (1.5 and 0.02 a point: the Warrior's 1.64 at level 1, 1.90 at 15), Mind a spell's damage, Vitality
+health, Spirit mana, Luck flips, Agility sidesteps. My view: a miss should stay off the stats (a die that Might
+moves stops mattering late in a run, or Armour grows with it and nothing changes), and his instinct is right at
+the top end: nothing a hero grows makes a good roll more likely. So his ladder two ways: A, for everyone from the
+start; B, earned, the party's crit starting one face lower for every 3 Luck, three faces at the most, enemies at
+20.
+
+**The ladder is in the model behind keys that are off** (`rules_d20.py`: `CRIT_FROM`, `CRIT_FROM_FOE`, `CRIT_TOP`,
+`LUCK_PER_FACE`, `CRIT_FACES`; `crit_from`, `crit_mult`, `crit_mean`; the odds carry a natural 20's share). With the
+keys at their defaults the model plays what it played: trace 1, the 1,200 run lines and `check_d20.py` (3,662
+checks now, 20 of them the ladder's). The Java rules have no twin: `export_d20.py` holds four of the keys at their
+defaults and writes the same data files as before.
+
+Full runs cleared, 1,000 for each party (`rules/results/d20/ladder.txt`, and that folder's README):
+
+| | four heroes | a hero with three allies |
+| --- | --- | --- |
+| as taken | 66.9 | 67.5 |
+| A: everyone from 17, a 20 a quarter more | 50.2 | 52.8 |
+| everyone from 17, a 20 as a crit | 51.5 | 51.3 |
+| the party alone from 17 | 81.3 | 87.4 |
+| the enemies alone from 17 | 31.2 | 29.2 |
+| A, enemy damage x 0.90 | 74.0 | 76.0 |
+| A, enemy damage x 0.85 | 82.6 | 88.3 |
+| B: by Luck, a face for every 3 | 71.3 | 73.5 |
+| by Luck, a face for every 4 | 72.0 | 71.8 |
+| B, a 20 a quarter more | 67.6 | 69.7 |
+| ... and enemy damage 1.80, 1.80, 2.07 | 65.8 | 68.8 |
+| a 20 a quarter more, nothing else | 65.4 | 66.9 |
+
+What it says: for everyone, the ladder costs about 15 points, because an enemy's crit is health lost and a hero's
+crit on a creature about to fall is wasted; it would need enemy damage about 7% lower (between the two rows), and
+then one blow in five is a crit and a plain hit is softer. Earned, it is worth 4 to 6 points and needs next to no
+tuning. A stronger 20 alone is inside the noise; inside B it costs the party about 4. Ten per cent of enemy damage
+is about 24 points here: the game stands on a narrow ledge, as every tuning so far has shown.
+
+**The design doc**: the d20 tab rev 417 to 421 (four rows in his calls, the order of work's step 4, the new
+section, one open question: the ladder for everyone, earned, or the die left as it is; my proposal is B with a 20
+that does a quarter more). The P3 tab rev 71 to 72 (where a fight stands: he took the rules and chose the columns).
+The copies are patched to match.
+
+**His PC was not connected** (the bridge said so at 21:05 his time), so nothing was read from his game. The units
+of a click's screen point would be in check 4's lines of Nov 29 in his server logs: read them first when it is on.
+
+**Asked of him**: A, B, or the die left as it is.

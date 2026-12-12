@@ -113,6 +113,12 @@ D = dict(
     BONUS=5,            # added to every roll, by everyone, at every level
     GRAZE=4,            # a blade, a claw or an arrow that falls short by this much or less still grazes
     GRAZE_DMG=0.5,      # a graze does this share of the damage
+    # Angel's ladder of Dec 11, a proposal ("17-19 crits and 20 is a better crit"): measured in results/d20, and off
+    CRIT_FROM=20,       # a party member's die that shows this or more, and hits, is a crit (his ladder: 17). A 20
+    CRIT_FROM_FOE=20,   # is a crit whatever it needed, as before. ... and an enemy's die
+    CRIT_TOP=1.0,       # what a natural 20 does, as a multiple of what a crit does (the "better crit")
+    LUCK_PER_FACE=0,    # the earned way: a party member's crit starts one face lower for every so many points of
+    CRIT_FACES=3,       # Luck (0: no), by this many faces at the most (17 to 20)
     COVER=2,            # more Armour for a back-rank target against arrows, while its front holds
     AIM_BACK=1,         # 1: an enemy with range aims at the back rank; 0: at anyone, by its move's own aim
     RIDER=5,            # a blade's rider lands when the roll meets the target's Ward and this much more: at 5 (the
@@ -364,15 +370,38 @@ def areas(u, skl, team):
 
 # ---- the die
 
-def degree(kept, face, need, spell):
-    """kept: the die as it lies. face: the die with its small dice. need: the number to meet, less the bonus."""
+def crit_from(att):
+    """The lowest face of att's die that is a crit when it hits: 20, unless Angel's ladder is on."""
+    if att.side == 1:
+        return int(D["CRIT_FROM_FOE"])
+    frm = int(D["CRIT_FROM"])
+    if D["LUCK_PER_FACE"] > 0:
+        frm = min(frm, 20 - min(int(D["CRIT_FACES"]), int(att.a["luck"] // D["LUCK_PER_FACE"])))
+    return frm
+
+
+def degree(kept, face, need, spell, frm=20):
+    """kept: the die as it lies. face: the die with its small dice. need: the number to meet, less the bonus.
+    frm: the lowest die that is a crit when it hits."""
     if kept == 20:
         return CRIT
     if kept == 1 and not spell:
         return MISS
     if face >= need:
-        return HIT
+        return CRIT if kept >= frm else HIT
     return GRAZE if spell or need - face <= D["GRAZE"] else MISS
+
+
+def crit_mult(att, kept):
+    """What a crit of att's does to the damage: a natural 20 may do more than a crit on a lower face."""
+    return att.critpow * (D["CRIT_TOP"] if kept == 20 else 1.0)
+
+
+def crit_mean(att, c):
+    """What att's crits do on average, for the odds c: the simulated player's sums."""
+    if D["CRIT_TOP"] == 1.0 or c[0] <= 0:
+        return att.critpow
+    return att.critpow * ((c[0] - c[7]) + c[7] * D["CRIT_TOP"]) / c[0]
 
 
 def steps_in(att, tgt):
@@ -423,33 +452,36 @@ _D4 = {0: (0,), 1: _R4, -1: (-1, -2, -3, -4), 2: tuple(a - b for a in _R4 for b 
        3: tuple(a + b for a in _R4 for b in _R4), 4: tuple(a + b - c for a in _R4 for b in _R4 for c in _R4)}
 
 
-def chances(need, rneed, mode, small, spell):
-    """The odds of one roll, counted face by face: a crit, a hit, a graze, a miss, that a blade's rider lands, and
-    a hit and a graze whose die as it lies shows STAND or more (what puts a Zombie down for good)."""
-    key = (need, rneed, mode, small, spell)
+def chances(need, rneed, mode, small, spell, frm=20):
+    """The odds of one roll, counted face by face: a crit, a hit, a graze, a miss, that a blade's rider lands, a
+    hit and a graze whose die as it lies shows STAND or more (what puts a Zombie down for good), and a natural 20.
+    frm: the lowest die that is a crit when it hits."""
+    key = (need, rneed, mode, small, spell, frm)
     if key not in _CH:
         faces = range(1, 21)
         kept = list(faces) if mode == 0 else [max(a, b) if mode > 0 else min(a, b) for a in faces for b in faces]
         n = [0, 0, 0, 0]
-        rider = high_hit = high_graze = 0
+        rider = high_hit = high_graze = top = 0
         for k in kept:
             for s in _D4[small]:
-                deg = degree(k, k + s, need, spell)
+                deg = degree(k, k + s, need, spell, frm)
                 n[deg] += 1
+                top += k == 20
                 if deg >= HIT and rneed is not None and (deg == CRIT or k + s >= rneed):
                     rider += 1
                 if k >= D["STAND"]:
                     high_hit += deg == HIT
                     high_graze += deg == GRAZE
         tot = float(len(kept) * len(_D4[small]))
-        _CH[key] = (n[CRIT] / tot, n[HIT] / tot, n[GRAZE] / tot, n[MISS] / tot, rider / tot, high_hit / tot, high_graze / tot)
+        _CH[key] = (n[CRIT] / tot, n[HIT] / tot, n[GRAZE] / tot, n[MISS] / tot, rider / tot, high_hit / tot, high_graze / tot,
+                    top / tot)
     return _CH[key]
 
 
 def odds(att, tgt, skl, guard=None):
     """Is att's move on tgt a spell, and the odds of its roll (a Stagger's 5 off is 5 more to meet)."""
     spell, need, rneed, mode, small, off = rolled(att, tgt, skl, guard)
-    return spell, chances(need + off, None if rneed is None else rneed + off, mode, small, spell)
+    return spell, chances(need + off, None if rneed is None else rneed + off, mode, small, spell, crit_from(att))
 
 
 def damage(att, tgt, skl):
@@ -481,10 +513,11 @@ def sidesteps(tgt, dmg):
 def expect(att, tgt, skl, guard=None):
     spell, c = odds(att, tgt, skl, guard)
     cut = D["GUARD_CUT"] if guard and not tgt.guard else 1.0
+    crit = crit_mean(att, c)
     if tgt.sides <= 0:
-        return damage(att, tgt, skl) * cut * (c[0] * att.critpow + c[1] + c[2] * D["GRAZE_DMG"])
+        return damage(att, tgt, skl) * cut * (c[0] * crit + c[1] + c[2] * D["GRAZE_DMG"])
     full, g = damage(att, tgt, skl) * cut, D["GRAZE_DMG"]       # a blow big enough is sidestepped: it grazes
-    return full * (c[0] * (g if sidesteps(tgt, full * att.critpow) else att.critpow)
+    return full * (c[0] * (g if sidesteps(tgt, full * crit) else crit)
                    + c[1] * (g if sidesteps(tgt, full) else 1.0) + c[2] * g)
 
 
@@ -522,8 +555,8 @@ def outcome(att, targets, skl, dice, chill, bless, buffs):
         spell, need, rneed, mode, small, off = rolled(att, tgt, skl)
         kept = dice[0] if mode == 0 or len(dice) < 2 else max(dice) if mode > 0 else min(dice)
         face = kept - chill + bless + b4 - off
-        deg = degree(kept, face, need, spell)
-        dmg = damage(att, tgt, skl) * (att.critpow if deg == CRIT else 1.0 if deg == HIT else D["GRAZE_DMG"] if deg == GRAZE else 0.0)
+        deg = degree(kept, face, need, spell, crit_from(att))
+        dmg = damage(att, tgt, skl) * (crit_mult(att, kept) if deg == CRIT else 1.0 if deg == HIT else D["GRAZE_DMG"] if deg == GRAZE else 0.0)
         dmg = max(1, int(dmg + 0.5)) if deg > MISS else 0
         out.append((tgt, deg, dmg, face, rneed, spell, kept, need, dmg >= tgt.hp + tgt.shield and stays_down(tgt, skl, deg, kept)))
     return out
@@ -784,7 +817,7 @@ def blow(u, f, s):
     full, left = damage(u, f, s), f.hp + f.shield
     low = f.stands and s["name"] not in FIRE and s["name"] not in LIGHT        # a low die leaves a Zombie standing
     v = kill = 0.0
-    for p, d, k in ((pc, full * u.critpow, pc), (ph, full, c[5] if low else ph), (pg, full * D["GRAZE_DMG"], c[6] if low else pg)):
+    for p, d, k in ((pc, full * crit_mean(u, c), pc), (ph, full, c[5] if low else ph), (pg, full * D["GRAZE_DMG"], c[6] if low else pg)):
         v += p * min(d, left)
         if d >= left:
             kill += k
