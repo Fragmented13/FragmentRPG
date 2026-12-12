@@ -27,25 +27,31 @@ final class NumberCue {
         BattleUnit u = b.of(c.unit);
         if (u == null) return;
         int amount = Double.isNaN(c.to) ? 0 : (int) Math.round(c.to);
+        // the d20 rules: a roll's reading says its word and the die it kept (Crit 19, Graze 6, Miss 3); a word alone
+        // (Payback, Vigil, Cowers) says itself. A basic look until the art pass (Angel, Dec 12)
+        String said = c.word;
         String shown = switch (c.what) {
-            case "damage", "burn" -> "-" + amount;
+            case "damage", "graze", "burn", "struck" -> "-" + amount;
             case "crit" -> "-" + amount + "!";
             case "heal" -> "+" + amount;
-            case "miss" -> "miss";
+            case "miss" -> said != null ? said : "miss";
             case "steady" -> "steady";
+            case "word" -> said;
             default -> null;
         };
         if (shown == null) return;
-        boolean hurt = c.what.equals("damage") || c.what.equals("crit") || c.what.equals("burn");
+        boolean hurt = c.what.equals("damage") || c.what.equals("graze") || c.what.equals("crit") || c.what.equals("burn") || c.what.equals("struck");
         if (u.player || !u.live() || !hurt) {
             int row = b.partyIndex(u);
-            if (row >= 0 && b.hud != null) pop(b, row, shown, hurt ? BattleHud.RED : c.what.equals("heal") ? "#9fe39a" : BattleHud.INK, now);
+            String text = hurt && said != null ? said + "  " + shown : shown;
+            if (row >= 0 && b.hud != null) pop(b, row, text, hurt ? BattleHud.RED : c.what.equals("heal") ? "#9fe39a" : BattleHud.INK, now);
             // an enemy has no row, and the game shows a number only for damage: its word stands over it (0.1.19; until
             // then a miss on an enemy showed nothing: a bear ran in, ran back, and no word said why)
-            else if (row < 0 && u.live()) over(b, u, Character.toUpperCase(shown.charAt(0)) + shown.substring(1), now);
+            else if (row < 0 && u.live()) over(b, u, Character.toUpperCase(text.charAt(0)) + text.substring(1), now);
             if (!u.player && u.live() && c.what.equals("heal")) EffectCue.particle(b, b.look.effect("heal", null), EffectCue.chest(u), 0.8f);
             return;
         }
+        if (said != null) over(b, u, said, now);       // the reading over the game's own number
         if (amount <= 0) return;
         String element = c.what.equals("burn") ? "burn" : c.text;
         try {

@@ -34,17 +34,19 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import dev.fragment.rpg.rules.Fight;
-import dev.fragment.rpg.rules.FightLog;
-import dev.fragment.rpg.rules.Intent;
-import dev.fragment.rpg.rules.Order;
-import dev.fragment.rpg.rules.Rng;
-import dev.fragment.rpg.rules.Rules;
-import dev.fragment.rpg.rules.RulesData;
-import dev.fragment.rpg.rules.Skill;
-import dev.fragment.rpg.rules.Supplies;
-import dev.fragment.rpg.rules.Unit;
-import dev.fragment.rpg.rules.UnitDef;
+import dev.fragment.rpg.d20.Fight;
+import dev.fragment.rpg.d20.FightLog;
+import dev.fragment.rpg.d20.Intent;
+import dev.fragment.rpg.d20.Order;
+import dev.fragment.rpg.d20.Rng;
+import dev.fragment.rpg.d20.Roll;
+import dev.fragment.rpg.d20.Rules;
+import dev.fragment.rpg.d20.RulesData;
+import dev.fragment.rpg.d20.Run;
+import dev.fragment.rpg.d20.Skill;
+import dev.fragment.rpg.d20.Supplies;
+import dev.fragment.rpg.d20.Unit;
+import dev.fragment.rpg.d20.UnitDef;
 import dev.fragment.rpg.stage.Actions;
 import dev.fragment.rpg.stage.Beat;
 import dev.fragment.rpg.stage.Cue;
@@ -132,6 +134,14 @@ final class Battle {
     int slot = -1;
     /** A key has chosen a cell in this fight; until then the raised cell is the slot the player had in hand before it. */
     boolean keyed;
+    /** The hotbar slot the client last had in hand: a click on a cell raises that cell without moving the client's slot. */
+    int handHeld = -1;
+    /** The die a hero may turn over, while the fight waits for that answer (Fight.Ask.FLIP); -1 when it does not. */
+    int flipDie = -1;
+    /** The skill bar is up (slid in), so a member that chooses again (an Onrush's second action) finds it there. */
+    boolean barUp;
+    /** Each party member's last order, which a right-click repeats while the rules still allow it. */
+    final Map<Unit, Order> lastOrders = new IdentityHashMap<>();
     /**
      * What the turn rail shows: the round and its order as the rules set it when the round began, who is acting, who has
      * acted. And the enemy a party member's order was aimed at, whose plate stands out while the order plays.
@@ -146,7 +156,10 @@ final class Battle {
     long startedAt;
     int segments;
 
-    private Battle(RpgPlugin plugin, World world, PlayerRef player, Vector3d feet, double facing, Look look, long seed) {
+    /** /rpg fight coop: four heroes (you the Mage; the others the stage's stand-ins) against four creatures. */
+    final boolean coop;
+
+    private Battle(RpgPlugin plugin, World world, PlayerRef player, Vector3d feet, double facing, Look look, long seed, boolean coop) {
         this.plugin = plugin;
         this.world = world;
         this.player = player;
@@ -160,6 +173,7 @@ final class Battle {
         this.feet = new Vector3d(feet);
         this.facing = facing;
         this.seed = seed;
+        this.coop = coop;
         this.supplies = new Supplies(2);
         this.camera = new BattleCamera(player);
         this.options.speed = plugin.speed;
@@ -173,6 +187,10 @@ final class Battle {
      * trork warrior, all at level 3. Returns why it could not start, or null.
      */
     static String start(RpgPlugin plugin, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, long seed) {
+        return start(plugin, store, ref, player, world, seed, false);
+    }
+
+    static String start(RpgPlugin plugin, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, long seed, boolean coop) {
         if (Battles.get(player.getUuid()) != null) return "You are in a fight already (/rpg stop ends it).";
         TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
         if (tc == null) return "Could not find where you stand.";
@@ -182,7 +200,7 @@ final class Battle {
         HeadRotation head = store.getComponent(ref, HeadRotation.getComponentType());
         if (head != null) yaw = head.getRotation().yaw();
         yaw = Math.round(yaw / (Math.PI / 4)) * (Math.PI / 4);          // square to the world's eight directions
-        Battle b = new Battle(plugin, world, player, feet, yaw, look, seed);
+        Battle b = new Battle(plugin, world, player, feet, yaw, look, seed, coop);
         String why;
         try {
             why = b.setUp(store, ref);
@@ -201,19 +219,40 @@ final class Battle {
         return null;
     }
 
+    /** The fight's level: the P2 fight's, a stage of act 1 by the d20 rules' own plan. */
+    static final int LEVEL = 3;
+
+    /** The first normal stage of a run at this level (its enemies are made for it), or the first stage of all. */
+    static dev.fragment.rpg.d20.Stage stageAt(Rules k, int level) {
+        List<dev.fragment.rpg.d20.Stage> plan = Run.plan(k);
+        for (dev.fragment.rpg.d20.Stage st : plan) {
+            if (st.level == level && st.kind == dev.fragment.rpg.d20.Stage.Kind.NORMAL) return st;
+        }
+        return plan.get(0);
+    }
+
     private String setUp(Store<EntityStore> store, Ref<EntityStore> ref) {
         startedAt = System.currentTimeMillis();
-        Unit mage = Unit.hero(k, data.hero("Mage"), 3);
-        Unit bear = Unit.ally(k, data.ally("Bear"), 3);
-        List<Unit> heroes = List.of(mage, bear);
-        List<Unit> enemies = new ArrayList<>();
-        for (String name : new String[]{"Wolf", "Skeleton Archer", "Trork Warrior"}) {
-            enemies.add(Unit.enemy(k, data.enemy(name), 3, k.NORMAL, 1, 1));
+        List<Unit> heroes = new ArrayList<>();
+        String[] foesNamed;
+        if (coop) {         // the d20 rules' four classes, each power and reaction in play; the Mage is you
+            for (String name : new String[]{"Mage", "Tank", "Warrior", "Healer"}) heroes.add(Unit.hero(k, data.hero(name), LEVEL));
+            foesNamed = new String[]{"Zombie", "Ghoul", "Trork Warrior", "Skeleton Archer"};
+        } else {
+            heroes.add(Unit.hero(k, data.hero("Mage"), LEVEL));
+            heroes.add(Unit.ally(k, data.ally("Bear"), LEVEL));
+            foesNamed = new String[]{"Wolf", "Skeleton Archer", "Trork Warrior"};
         }
+        int heroCount = 0;
+        for (Unit u : heroes) if (u.hero) heroCount++;
+        List<Unit> enemies = new ArrayList<>();
+        dev.fragment.rpg.d20.Stage here = stageAt(k, LEVEL);
+        for (String name : foesNamed) enemies.add(Unit.enemy(k, data.enemy(name), here, k.NORMAL, false, heroCount));
         for (int i = 0; i < heroes.size(); i++) {
             Unit u = heroes.get(i);
             boolean me = i == 0;
             Look.UnitLook l = me ? look.player : look.unit(u.name);
+            if (l == null && u.hero) l = look.standInLook();      // a hero the game has no model of: a stand-in for now
             if (l == null) return "clips.json has no look for " + u.name + ".";
             // each stands where the player does until the formation is worked out (lay): a creature's size is known
             // only once the game has spawned it
@@ -287,7 +326,7 @@ final class Battle {
         for (BattleUnit u : party) rulesParty.add(u.unit);
         for (BattleUnit u : foes) rulesFoes.add(u.unit);
         stage = new StagePlayer(k, actions, options);
-        fight = new Fight(k, rulesParty, rulesFoes, new Rng(seed), supplies, new Tee());
+        fight = new Fight(k, data, rulesParty, rulesFoes, new Rng(seed), supplies, new Tee());
         stage.watch(fight.party, fight.foes);
         plugin.info("fight %s for %s: seed %d", Long.toHexString(startedAt), player.getUsername(), seed);
         fight.advance();
@@ -298,9 +337,14 @@ final class Battle {
     /** The fight's listener: the stage player, and the round's order kept for the turn strip. */
     private final class Tee implements FightLog {
         @Override
+        public void begins(List<Unit> order, boolean ambush) {
+            stage.begins(order, ambush);
+        }
+
+        @Override
         public void round(int number) {
             stage.round(number);
-            orders.put(number, fight.order());
+            orders.put(number, fight.order(number == 1 && fight.ambush));
         }
 
         @Override
@@ -314,18 +358,28 @@ final class Battle {
         }
 
         @Override
+        public void regenerates(Unit unit) {
+            stage.regenerates(unit);
+        }
+
+        @Override
         public void burn(Unit unit, int damage) {
             stage.burn(unit, damage);
         }
 
         @Override
-        public void staggered(Unit unit) {
-            stage.staggered(unit);
+        public void cowers(Unit unit) {
+            stage.cowers(unit);
         }
 
         @Override
         public void potion(Unit member) {
             stage.potion(member);
+        }
+
+        @Override
+        public void power(Unit member, UnitDef.Power power) {
+            stage.power(member, power);
         }
 
         @Override
@@ -339,13 +393,23 @@ final class Battle {
         }
 
         @Override
-        public void miss(Unit attacker, Skill skill, Unit target) {
-            stage.miss(attacker, skill, target);
+        public void rolled(Roll roll) {
+            stage.rolled(roll);
         }
 
         @Override
-        public void hit(Unit attacker, Skill skill, Unit target, int damage, double soaked, boolean crit) {
-            stage.hit(attacker, skill, target, damage, soaked, crit);
+        public void miss(Roll roll, Roll.Reading reading) {
+            stage.miss(roll, reading);
+        }
+
+        @Override
+        public void hit(Roll roll, Roll.Reading reading, int damage, double soaked, boolean sidestepped) {
+            stage.hit(roll, reading, damage, soaked, sidestepped);
+        }
+
+        @Override
+        public void held(Roll roll, Roll.Reading reading, boolean cowers) {
+            stage.held(roll, reading, cowers);
         }
 
         @Override
@@ -354,8 +418,44 @@ final class Battle {
         }
 
         @Override
+        public void numbed(Unit member) {
+            stage.numbed(member);
+        }
+
+        @Override
+        public void standsBack(Unit unit) {
+            stage.standsBack(unit);
+        }
+
+        @Override
+        public void vigil(Unit healer, Unit member, int amount) {
+            stage.vigil(healer, member, amount);
+        }
+
+        @Override
+        public void afterglow(Unit mage, Unit target, int damage) {
+            stage.afterglow(mage, target, damage);
+        }
+
+        @Override
+        public void payback(Unit warrior, Unit attacker) {
+            stage.payback(warrior, attacker);
+        }
+
+        @Override
         public void fell(Unit unit) {
             stage.fell(unit);
+        }
+
+        @Override
+        public void vengeance(Unit dying, Unit killer, int damage) {
+            stage.vengeance(dying, killer, damage);
+        }
+
+        @Override
+        public void split(Unit dying, List<Unit> left) {
+            stage.split(dying, left);
+            plugin.info("fight %s: a splitting elite left %d units, which the stage has no seats for yet", Long.toHexString(startedAt), left.size());
         }
 
         @Override
@@ -395,16 +495,22 @@ final class Battle {
      */
     private void lay(Store<EntityStore> store) {
         List<Stage.Size> mine = new ArrayList<>(), theirs = new ArrayList<>();
+        List<Boolean> mineBack = new ArrayList<>(), theirsBack = new ArrayList<>();
         List<Double> threat = new ArrayList<>();
         int hero = 0;
         for (int i = 0; i < party.size(); i++) {
             BattleUnit u = party.get(i);
             mine.add(u.look.box().scaled(u.player ? 1 : Lineup.scale(store, u.ref)));
+            mineBack.add(u.unit.rank == UnitDef.Rank.BACK);
             threat.add(u.unit.def.threat);
             if (u.player) hero = i;
         }
-        for (BattleUnit u : foes) theirs.add(u.look.box().scaled(Lineup.scale(store, u.ref)));
-        Lineup l = Lineup.lay(look, world, feet, facing, mine, threat, hero, theirs);
+        for (BattleUnit u : foes) {
+            theirs.add(u.look.box().scaled(Lineup.scale(store, u.ref)));
+            theirsBack.add(u.unit.rank == UnitDef.Rank.BACK);
+        }
+        // the d20 rules' two ranks, stood as Angel picked them on Dec 11 (stage.json seats.ranks: columns)
+        Lineup l = Lineup.lay(look, world, feet, facing, mine, mineBack, threat, hero, theirs, theirsBack, look.ranks());
         lineup = l;
         arena = l.arena;
         overEye = l.eye;
@@ -700,11 +806,8 @@ final class Battle {
     }
 
     private void afterSegment(long now) {
-        Unit w = fight.waiting();
-        if (w != null) {
-            state = State.CHOOSING;
-            slot = -1;
-            Input.poll(this, store());
+        if (fight.asks() != Fight.Ask.NONE) {
+            choose(now);
             return;
         }
         if (fight.over()) {
@@ -721,29 +824,100 @@ final class Battle {
         play(stage.take(), now);
     }
 
+    /**
+     * The fight waits for the party (Fight.asks): an order, an Onrush declared or not, or a flip. A flip is offered only
+     * when turning a die over reads better (Flips.worth); otherwise the dice are kept at once and the fight plays on.
+     */
+    private void choose(long now) {
+        Unit w = fight.waiting();
+        BattleUnit m = of(w);
+        if (fight.asks() == Fight.Ask.FLIP) {
+            Roll r = fight.roll();
+            int die = Flips.worth(k, r);
+            if (die < 0 || m == null) {
+                fight.flip(-1);
+                fight.advance();
+                play(stage.take(), now);
+                return;
+            }
+            flipDie = die;
+            state = State.CHOOSING;
+            Input.offerFlip(this, m, r, die);
+            return;
+        }
+        flipDie = -1;
+        state = State.CHOOSING;
+        slot = -1;
+        if (m != null) {
+            if (!barUp) PanelCue.barUp(this, m, now);       // an Onrush's second action, or the turn's action after a flip
+            else Input.showBar(this, m);
+        }
+        Input.poll(this, store());
+    }
+
     /** The waiting member's order, from the player's input. Null if it was carried out, or the reason it was not. */
     String order(Order o) {
-        if (state != State.CHOOSING) return "Wait for your turn.";
+        if (state != State.CHOOSING || flipDie >= 0) return "Wait for your turn.";
         String problem = fight.problem(o);
         if (problem != null) return problem;
+        if (fight.asks() == Fight.Ask.ONRUSH) fight.onrush(false);     // anything else ordered: no Onrush this turn
         aimed = o.target != null && o.target.side == Unit.ENEMIES ? o.target : null;
         if (aimed != null && hud != null) {
             UICommandBuilder cmd = new UICommandBuilder();
             drawFoes(cmd);
             hud.send(cmd);
         }
+        lastOrders.put(fight.waiting(), o);
         fight.act(o);
         fight.advance();
+        state = State.PLAYING;
         play(stage.take(), System.currentTimeMillis());
         return null;
     }
 
     /** A quick potion for the waiting member: it plays, and then the member still chooses its action. */
     String sip() {
-        if (state != State.CHOOSING) return "Wait for your turn.";
-        if (!fight.sip()) return supplies.potions <= 0 ? "No potions left." : "One potion a turn.";
+        if (state != State.CHOOSING || flipDie >= 0) return "Wait for your turn.";
+        if (supplies.potions <= 0) return "No potions left.";
+        if (fight.asks() == Fight.Ask.ONRUSH) fight.onrush(false);
+        if (!fight.sip()) return "One quick action a turn: a potion or a quick power.";
         play(stage.take(), System.currentTimeMillis());
         return null;
+    }
+
+    /**
+     * The waiting member's class power. Grit and Draw Deep are quick (the member still acts); a Daybreak is the action;
+     * an Onrush is declared as the Warrior's turn starts, and his turn then has two actions.
+     */
+    String power() {
+        if (state != State.CHOOSING || flipDie >= 0) return "Wait for your turn.";
+        Unit u = fight.waiting();
+        if (u == null || u.classPower == null) return "No class power.";
+        if (u.classPower == UnitDef.Power.ONRUSH) {
+            if (fight.asks() != Fight.Ask.ONRUSH) return u.uses > 0 ? "An Onrush is declared as the turn starts." : "No Onrush left until the next camp.";
+            fight.onrush(true);
+            play(stage.take(), System.currentTimeMillis());
+            return null;
+        }
+        if (u.classPower == UnitDef.Power.DAYBREAK) return order(Order.power());
+        if (fight.asks() == Fight.Ask.ONRUSH) fight.onrush(false);
+        if (!fight.power()) {
+            if (u.uses <= 0) return "No use of " + u.classPower.label + " is left until the next camp.";
+            return "One quick action a turn: a potion or a quick power.";
+        }
+        play(stage.take(), System.currentTimeMillis());
+        return null;
+    }
+
+    /** The answer to a flip: turn the offered die over, or keep the dice as they lie. */
+    void flip(boolean turn) {
+        if (state != State.CHOOSING || flipDie < 0 || fight.asks() != Fight.Ask.FLIP) return;
+        int die = turn ? flipDie : -1;
+        flipDie = -1;
+        fight.flip(die);
+        fight.advance();
+        state = State.PLAYING;
+        play(stage.take(), System.currentTimeMillis());
     }
 
     // ================================================================================= ending

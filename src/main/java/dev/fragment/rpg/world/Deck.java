@@ -1,9 +1,9 @@
 package dev.fragment.rpg.world;
 
-import dev.fragment.rpg.rules.Rules;
-import dev.fragment.rpg.rules.Skill;
-import dev.fragment.rpg.rules.Unit;
-import dev.fragment.rpg.rules.UnitDef;
+import dev.fragment.rpg.d20.Rules;
+import dev.fragment.rpg.d20.Skill;
+import dev.fragment.rpg.d20.Unit;
+import dev.fragment.rpg.d20.UnitDef;
 import dev.fragment.rpg.stage.Actions;
 
 import java.util.ArrayList;
@@ -12,12 +12,17 @@ import java.util.Map;
 
 /**
  * What the skill bar and its card say for a unit, read from the rules and the look alone (no fight, no world), so a
- * test can read every class's at every level. Every number is the rules' own, worked out for this unit as Fight.act
- * and Stats.baseDamage work it out.
+ * test can read every class's at every level. Every number is the rules' own (the d20 rules since 0.1.32).
  */
 final class Deck {
-    /** The bar's last three cells: 7 Guard, 8 the Signature, 9 a potion. Cells 1 to 6 are skills. */
-    static final int GUARD = 6, SIGNATURE = 7, POTION = 8;
+    /**
+     * The bar: cells 1 to 5 are skills, 6 the class power (the d20 tab's row: it takes a skill's place), 7 Guard, 8 the
+     * Signature, 9 a potion.
+     */
+    static final int SKILLS = 5, POWER = 5, GUARD = 6, SIGNATURE = 7, POTION = 8;
+    /** A class power's picture until the art pass paints its own (Art after the game, Dec 12): a piece the kit has. */
+    private static final Map<UnitDef.Power, String> POWER_PIECE = Map.of(UnitDef.Power.DRAW_DEEP, "Face_Mage", UnitDef.Power.GRIT, "Skill_Guard",
+            UnitDef.Power.ONRUSH, "Skill_HeavySwing", UnitDef.Power.DAYBREAK, "Skill_Roar");
     static final String GREEN = "#9fe39a";
     private static final Map<String, String> ELEMENT = Map.of("fire", "#ff9646", "ice", "#7fd0ff", "earth", "#d8a868",
             "wind", "#a6e3c8", "light", "#ffe9a6", "arcane", "#c9a6ff", "plain", BattleHud.INK);
@@ -47,12 +52,28 @@ final class Deck {
 
     static Skill skillAt(Unit u, int slot) {
         if (slot == SIGNATURE) return u.sig;
-        if (slot < 0 || slot >= GUARD) return null;
+        if (slot < 0 || slot >= SKILLS) return null;
         return slot < u.kit.size() ? u.kit.get(slot) : null;
+    }
+
+    /** A class power's picture in the kit. */
+    String powerPiece(UnitDef.Power p) {
+        String piece = p == null ? null : POWER_PIECE.get(p);
+        return piece != null && kit.has(piece) ? piece : "Skill_Strike";
+    }
+
+    /** "2/2": a power's uses left of its uses until the next camp. */
+    static String uses(Unit u) {
+        return u.uses + "/" + u.usesMax;
     }
 
     /** What a cell of the bar shows for this member: a skill it knows, one it will learn (locked), Guard, its Signature, a potion. */
     BattleHud.Cell cell(Unit u, int i, int potions) {
+        if (i == POWER) {
+            if (u.classPower == null) return new BattleHud.Cell("Skill_Lock", false, null, null, "", false, -1);
+            boolean can = u.uses > 0;
+            return new BattleHud.Cell(powerPiece(u.classPower), can, uses(u), BattleHud.SIG, u.classPower.label, !can, -1);
+        }
         if (i == GUARD) return new BattleHud.Cell("Skill_Guard", true, "+" + Math.round(k.GUARD_FLOW * u.flow), BattleHud.BLUE, "Guard", false, -1);
         if (i == POTION) return new BattleHud.Cell("Skill_Potion", potions > 0, "x" + potions, BattleHud.INK, "Potion", potions <= 0, -1);
         if (i == SIGNATURE) {
@@ -69,6 +90,7 @@ final class Deck {
         }
         // past the skills it has: the ones it will learn, in the order it learns them, each locked under its level
         // (never def.kit by the cell's number: a skill learned later can take an earlier one's place)
+        if (i >= SKILLS) return new BattleHud.Cell("Skill_Lock", false, null, null, "", false, -1);
         int ahead = i - u.kit.size();
         for (UnitDef.Learn l : u.def.kit) {
             if (l.level > u.level && ahead-- == 0) return new BattleHud.Cell("Skill_Lock", false, null, null, "Lv " + l.level, false, -1);
@@ -90,9 +112,43 @@ final class Deck {
     }
 
     /** The card for a slot: what it is, what it does as lines of label and value, and what to do now. */
+    /** What a member carries for the d20 rules, for its card's note: "Flips 2 \u00b7 Sidesteps 1"; null for nothing. */
+    static String carries(Unit u) {
+        List<String> parts = new ArrayList<>();
+        if (u.flipsMax > 0) parts.add("Flips " + u.flips);
+        if (u.sidesMax > 0) parts.add("Sidesteps " + u.sides);
+        return parts.isEmpty() ? null : String.join(" \u00b7 ", parts);
+    }
+
     BattleHud.Card card(Unit u, boolean player, int slot, int potions) {
-        String note = "Right-click repeats";
+        String carried = carries(u);
+        String note = carried != null ? carried : "Right-click repeats";
         List<BattleHud.Line> lines = new ArrayList<>();
+        if (slot == POWER && u.classPower != null) {
+            UnitDef.Power pw = u.classPower;
+            String todo = u.uses > 0 ? "Click anywhere to use it" : "No use left until a camp";
+            switch (pw) {
+                case GRIT -> {
+                    lines.add(new BattleHud.Line("Heals", pct(k.GRIT) + " of your health", GREEN));
+                    lines.add(new BattleHud.Line("Then", "You still act", null));
+                }
+                case DRAW_DEEP -> {
+                    lines.add(new BattleHud.Line("Mana", pct(k.DRAW) + " of yours back", BattleHud.BLUE));
+                    lines.add(new BattleHud.Line("Then", "You still act", null));
+                }
+                case ONRUSH -> {
+                    lines.add(new BattleHud.Line("Actions", "Two this turn", null));
+                    lines.add(new BattleHud.Line("When", "As your turn starts", null));
+                    if (u.uses > 0) todo = "Click at your turn's start";
+                }
+                case DAYBREAK -> {
+                    lines.add(new BattleHud.Line("Undead", "Each your roll hits cowers " + k.DAYBREAK + " turns", "#ffe9a6"));
+                    lines.add(new BattleHud.Line("Roll", "Against each one's Ward", null));
+                }
+            }
+            lines.add(new BattleHud.Line("Uses", uses(u) + " until the next camp", BattleHud.SIG));
+            return new BattleHud.Card(powerPiece(pw), pw.label, "Class power", lines, todo, note);
+        }
         if (slot == GUARD) {
             lines.add(new BattleHud.Line("Takes", pct(1 - k.GUARD_CUT) + " less damage", null));
             lines.add(new BattleHud.Line("Mana", "+" + Math.round(k.GUARD_FLOW * u.flow), BattleHud.BLUE));
@@ -107,10 +163,10 @@ final class Deck {
         }
         Skill s = skillAt(u, slot);
         if (s == null) {
-            lines.add(new BattleHud.Line("1 to 6", "Skills", null));
-            lines.add(new BattleHud.Line("7", "Guard", null));
-            lines.add(new BattleHud.Line("8", "Signature", null));
-            lines.add(new BattleHud.Line("9", "Potion", null));
+            lines.add(new BattleHud.Line("1 to 5", "Skills", null));
+            lines.add(new BattleHud.Line("6", "Class power", null));
+            lines.add(new BattleHud.Line("7, 8, 9", "Guard, Signature, Potion", null));
+            lines.add(new BattleHud.Line("Or", "Click a cell", null));
             return new BattleHud.Card("Skill_Lock", player ? "Your turn" : u.name, "Choose with the keys", lines, "Pick a key", note);
         }
         String element = actions.plan(k, u, s, false, 1).element;
@@ -137,7 +193,8 @@ final class Deck {
             case ALLIES -> "The party";
             case SELF -> "Yourself";
         }, null));
-        if (s.kw != null) lines.add(new BattleHud.Line(cap(s.kw.word), pct(s.chance) + " chance, " + s.turns + " turns", hex));
+        if (s.kw != null) lines.add(new BattleHud.Line(cap(s.kw.word), (s.chance >= 1 ? "Sure" : s.magic ? "On a hit" : "As a rider")
+                + ", " + s.turns + " turns", hex));
         else if (s.payoff != null) lines.add(new BattleHud.Line("Bonus", "More against " + cap(s.payoff.word), null));
         String how = switch (s.target) {
             case ONE -> "Click an enemy";

@@ -25,7 +25,7 @@ import java.util.concurrent.TimeUnit;
  * checks (the Motion tab's eight, and 11: what that interface is built from). /rpg fight, /rpg check.
  */
 public final class RpgPlugin extends JavaPlugin {
-    public static final String VERSION = "0.1.31";
+    public static final String VERSION = "0.1.32";
     /** About 30 a second, the server's own tick rate. */
     static final long TICK_MS = 33;
 
@@ -133,7 +133,9 @@ public final class RpgPlugin extends JavaPlugin {
         if (b == null) return;
         event.setCancelled(true);
         if (!pressed) return;
-        b.world.execute(() -> Input.click(b, left, target, b.store()));
+        org.joml.Vector2fc sp = event.getScreenPoint();
+        float[] point = sp == null ? null : new float[]{sp.x(), sp.y()};
+        b.world.execute(() -> Input.click(b, left, target, b.store(), point));
     }
 
     private void onDisconnect(PlayerDisconnectEvent event) {

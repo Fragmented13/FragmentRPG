@@ -2,7 +2,7 @@ package dev.fragment.rpg.world;
 
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import dev.fragment.rpg.rules.Unit;
+import dev.fragment.rpg.d20.Unit;
 import dev.fragment.rpg.stage.Stage;
 import org.joml.Vector3d;
 

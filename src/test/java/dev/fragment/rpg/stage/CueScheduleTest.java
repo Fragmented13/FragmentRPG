@@ -4,17 +4,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import dev.fragment.rpg.rules.Fight;
-import dev.fragment.rpg.rules.Rng;
-import dev.fragment.rpg.rules.Rules;
-import dev.fragment.rpg.rules.RulesData;
-import dev.fragment.rpg.rules.Run;
-import dev.fragment.rpg.rules.Stage;
-import dev.fragment.rpg.rules.Supplies;
-import dev.fragment.rpg.rules.Unit;
-import dev.fragment.rpg.rules.UnitDef;
-import dev.fragment.rpg.sim.Parties;
-import dev.fragment.rpg.sim.SimPlayer;
+import dev.fragment.rpg.d20.Fight;
+import dev.fragment.rpg.d20.Rng;
+import dev.fragment.rpg.d20.Rules;
+import dev.fragment.rpg.d20.RulesData;
+import dev.fragment.rpg.d20.Run;
+import dev.fragment.rpg.d20.Stage;
+import dev.fragment.rpg.d20.Supplies;
+import dev.fragment.rpg.d20.Unit;
+import dev.fragment.rpg.d20.UnitDef;
+import dev.fragment.rpg.d20.sim.Parties;
+import dev.fragment.rpg.d20.sim.SimPlayer;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,7 +37,7 @@ class CueScheduleTest {
         List<UnitDef> heroes = Parties.heroes(D, "coop"), allies = Parties.allies(D, "coop");
         List<Unit> party = Run.party(K, heroes, allies, st.level);
         StagePlayer stage = new StagePlayer(K, Actions.defaults(), null);
-        Fight f = new Fight(K, party, Run.encounter(K, D, st, rng, heroes.size()), rng, new Supplies(1), stage);
+        Fight f = new Fight(K, D, party, Run.encounter(K, D, st, rng, heroes.size()), rng, new Supplies(1), stage);
         stage.watch(f.party, f.foes);
         SimPlayer player = new SimPlayer(K, D);
         List<Segment> out = new ArrayList<>();
@@ -45,8 +45,7 @@ class CueScheduleTest {
             Unit u = f.advance();
             out.add(stage.take());
             if (u == null) return out;
-            if (player.sip(f, u)) f.sip();
-            f.act(player.order(f, u));
+            Plays.answer(f, player, u);
         }
     }
 

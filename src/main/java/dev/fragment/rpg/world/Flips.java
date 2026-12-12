@@ -1,0 +1,75 @@
+package dev.fragment.rpg.world;
+
+import dev.fragment.rpg.d20.Dice;
+import dev.fragment.rpg.d20.Roll;
+import dev.fragment.rpg.d20.Rules;
+import dev.fragment.rpg.d20.UnitDef;
+
+import java.util.List;
+
+/**
+ * Whether a hero's flip is worth offering (the d20 board of Dec 11, point 2): the rules ask for every roll of a hero
+ * with a flip left, and the fight stops for the player only when turning a die over reads better: more damage, a
+ * kill, a better degree (a rider, a keyword), an undead held, the Mage's Afterglow. Otherwise the dice are kept at
+ * once. No Hytale in here.
+ */
+final class Flips {
+    private Flips() { }
+
+    /** The die whose turning over reads best for the party, if it reads better than the dice as they lie; -1 if none does. */
+    static int worth(Rules k, Roll r) {
+        if (r == null || r.actor.flips <= 0) return -1;
+        double base = score(k, r, r.readings), best = base;
+        int die = -1;
+        for (int i = 0; i < r.dice.length; i++) {
+            double sc = score(k, r, r.read(k, r.alt(i)));
+            if (sc > best + 1e-9) {
+                best = sc;
+                die = i;
+            }
+        }
+        return die;
+    }
+
+    /** What these readings are worth to the party: an undead held, a kill, damage, then a better degree. */
+    static double score(Rules k, Roll r, List<Roll.Reading> readings) {
+        double sc = 0;
+        for (Roll.Reading o : readings) {
+            if (r.holds()) {
+                sc += o.degree >= Dice.HIT ? 1000 : 0;
+                continue;
+            }
+            sc += o.damage + (o.kills ? 10000 : 0) + 0.5 * o.degree;
+        }
+        // her spell lands again where it struck when its die shows AFTERGLOW or more
+        boolean glow = r.actor.reaction == UnitDef.Reaction.AFTERGLOW && k.AFTERGLOW > 0 && r.skill.cost > 0 && !readings.isEmpty()
+                && readings.get(0).terms.spell() && readings.get(0).kept >= k.AFTERGLOW;
+        if (glow) for (Roll.Reading o : readings) if (o.degree > Dice.MISS) sc += o.damage * k.ECHO;
+        return sc;
+    }
+
+    /** "7: a miss", "14: a hit, 23", "20: a crit, 41, a kill": what one die's reading would do, for the card. */
+    static String says(Roll r, List<Roll.Reading> readings, int[] dice) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < dice.length; i++) b.append(i == 0 ? "" : "/").append(dice[i]);
+        if (readings.isEmpty()) return b.toString();
+        Roll.Reading o = readings.get(0);
+        b.append(": ").append(r.holds() ? (o.degree >= Dice.HIT ? "holds" : "stands") : switch (o.degree) {
+            case Dice.CRIT -> "crit";
+            case Dice.HIT -> "hit";
+            case Dice.GRAZE -> "graze";
+            default -> "miss";
+        });
+        if (!r.holds()) {
+            int sum = 0;
+            boolean kills = false;
+            for (Roll.Reading x : readings) {
+                sum += x.damage;
+                kills |= x.kills;
+            }
+            if (sum > 0) b.append(", ").append(sum);
+            if (kills) b.append(", kills");
+        }
+        return b.toString();
+    }
+}

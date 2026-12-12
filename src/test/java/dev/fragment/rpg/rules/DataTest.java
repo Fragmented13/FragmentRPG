@@ -94,7 +94,7 @@ class DataTest {
     @Test
     void theRulesAndTheStagePlayerImportNothingOfTheGame() throws IOException {
         assertTrue(plain("rules", "java.", "com.google.gson.", "dev.fragment.rpg.rules.") >= 17);
-        assertTrue(plain("stage", "java.", "com.google.gson.", "dev.fragment.rpg.rules.", "dev.fragment.rpg.stage.") >= 5);
+        assertTrue(plain("stage", "java.", "com.google.gson.", "dev.fragment.rpg.d20.", "dev.fragment.rpg.stage.") >= 5);
     }
 
     private static int plain(String pkg, String... allowed) throws IOException {

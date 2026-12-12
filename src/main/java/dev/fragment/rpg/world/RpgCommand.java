@@ -24,13 +24,18 @@ import java.util.List;
 final class RpgCommand extends AbstractCommandCollection {
     RpgCommand(RpgPlugin plugin) {
         super("rpg", "FragmentRPG: a turn-based fight, and the engine checks");
-        addSubCommand(new Simple("fight", "Start a fight in front of you: a mage (you) and a bear against three", (ctx, store, ref, player, world, w) -> {
+        addSubCommand(new Simple("fight", "Start a fight in front of you: a mage (you) and a bear against three; coop: four heroes against four", (ctx, store, ref, player, world, w) -> {
             long seed = System.nanoTime() & 0xffffffffL;
-            if (w.length > 0) {
+            boolean coop = false;
+            for (String word : w) {
+                if (word.equalsIgnoreCase("coop")) {
+                    coop = true;
+                    continue;
+                }
                 try {
-                    seed = Long.parseLong(w[0]);
+                    seed = Long.parseLong(word);
                 } catch (NumberFormatException e) {
-                    ctx.sendMessage(Message.raw("A seed is a whole number.").color("#ff8a7a"));
+                    ctx.sendMessage(Message.raw("/rpg fight [coop] [seed]: a seed is a whole number.").color("#ff8a7a"));
                     return;
                 }
             }
@@ -39,9 +44,9 @@ final class RpgCommand extends AbstractCommandCollection {
                 return;
             }
             // no line in the chat when it starts (fault 6): the card tells the keys, and the seed is in the log
-            String why = Battle.start(plugin, store, ref, player, world, seed);
+            String why = Battle.start(plugin, store, ref, player, world, seed, coop);
             if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
-        }, "seed"));
+        }, "coop", "seed"));
         addSubCommand(new Simple("stop", "End the fight or the check you are in, and put everything back (stop hit: a quarter second after the fight's next hit)", (ctx, store, ref, player, world, w) -> {
             Battle b = Battles.get(player.getUuid());
             if (w.length > 0 && w[0].equalsIgnoreCase("hit")) {

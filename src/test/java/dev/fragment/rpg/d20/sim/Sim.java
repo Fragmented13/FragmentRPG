@@ -35,16 +35,17 @@ import java.util.function.Consumer;
  *
  * Party names choose the parties (coop solo coop-nh solo-nh). A trailing KEY=value, or KIND.key=value as in BOSS.dmg=1.9,
  * changes one rule for that call. From the repository's root: {@code mvn -q test-compile exec:java -Dexec.args="runs 1000"}.
- * While the stage still plays rules v0.3, "v03" before a command plays that simulator instead
- * ({@link dev.fragment.rpg.sim.RulesSim}), and its "cues" and "pace" go to it by themselves.
+ * "cues N" prints a fight as the stage plays it (since 0.1.32 the stage plays these rules), and "pace n" adds up how
+ * long whole runs take to play by those cue lists. "v03" before a command plays rules v0.3's simulator
+ * ({@link dev.fragment.rpg.sim.RulesSim}) while that package lives.
  */
 public final class Sim {
     private Sim() { }
 
     public static void main(String[] argv) {
-        // rules v0.3's simulator, for as long as the stage plays v0.3: "v03 <its command>", and its own "cues" and "pace"
-        if (argv.length > 0 && (argv[0].equals("v03") || argv[0].equals("cues") || argv[0].equals("pace"))) {
-            dev.fragment.rpg.sim.RulesSim.main(argv[0].equals("v03") ? java.util.Arrays.copyOfRange(argv, 1, argv.length) : argv);
+        // rules v0.3's simulator, while its package lives: "v03 <its command>"
+        if (argv.length > 0 && argv[0].equals("v03")) {
+            dev.fragment.rpg.sim.RulesSim.main(java.util.Arrays.copyOfRange(argv, 1, argv.length));
             return;
         }
         Rules k = Rules.defaults();
@@ -75,10 +76,107 @@ public final class Sim {
             case "tiers" -> tiers(k, data, arg > 0 ? arg : 500, kinds.isEmpty() ? List.of("coop", "coop-nh") : kinds, out);
             case "lines" -> lines(k, data, arg > 0 ? arg : 300, kinds.isEmpty() ? Parties.names() : kinds, out);
             case "runlog" -> runlog(k, data, arg > 0 ? arg : 1, kinds.isEmpty() ? Parties.names() : kinds, out);
+            case "cues" -> cues(k, data, arg > 0 ? arg : 1, out);
+            case "pace" -> pace(k, data, arg > 0 ? arg : 200, kinds.isEmpty() ? List.of("coop", "solo") : kinds, out);
             default -> trace(k, data, arg > 0 ? arg : 1, out);
         }
         System.out.print(buf);
         System.out.flush();
+    }
+
+    /**
+     * A boss fight of four heroes (stage 9), as the stage will play it: every segment between two of the party's
+     * answers, with its beats and each beat's cues at their times. For reading a fight's presentation without the game.
+     */
+    public static void cues(Rules k, RulesData data, long seed, Consumer<String> out) {
+        Stage st = Run.plan(k).get(8);
+        Rng rng = new Rng(seed);
+        List<UnitDef> heroes = Parties.heroes(data, "coop"), allies = Parties.allies(data, "coop");
+        List<Unit> party = Run.party(k, heroes, allies, st.level);
+        List<Unit> foes = Run.encounter(k, data, st, rng, heroes.size());
+        dev.fragment.rpg.stage.StagePlayer stage = new dev.fragment.rpg.stage.StagePlayer(k, dev.fragment.rpg.stage.Actions.defaults(), null);
+        Fight f = new Fight(k, data, party, foes, rng, new Supplies(1), stage);
+        stage.watch(f.party, f.foes);
+        SimPlayer player = new SimPlayer(k, data);
+        int total = 0, n = 0;
+        while (true) {
+            Unit u = f.advance();
+            dev.fragment.rpg.stage.Segment seg = stage.take();
+            out.accept("segment " + (++n) + ": " + seg.length + " ms" + (u == null ? ", the fight is over" : ", then " + u.name + " answers " + f.asks()));
+            for (dev.fragment.rpg.stage.Beat b : seg.beats) out.accept("  beat " + b.name + " " + b.start + ".." + b.end());
+            for (String line : seg.lines()) out.accept("    " + line);
+            total += seg.length;
+            if (u == null) break;
+            dev.fragment.rpg.stage.Plays.answer(f, player, u);
+        }
+        out.accept("played in " + Fmt.f(total / 1000.0, 0, 1) + " s over " + f.result.rounds + " rounds, not counting the time spent choosing");
+    }
+
+    /**
+     * How long whole runs take to play, by the stage player's own cue lists: the time on screen without the time spent
+     * choosing, by kind of fight and by action, beside the model's minutes for a full run.
+     */
+    public static void pace(Rules k, RulesData data, int n, List<String> kinds, Consumer<String> out) {
+        SimPlayer player = new SimPlayer(k, data);
+        dev.fragment.rpg.stage.Actions actions = dev.fragment.rpg.stage.Actions.defaults();
+        int total = Run.plan(k).size();
+        for (String kind : kinds) {
+            List<UnitDef> heroes = Parties.heroes(data, kind), allies = Parties.allies(data, kind);
+            Rng rng = new Rng(77);
+            long partyMs = 0, enemyMs = 0, otherMs = 0, fullMs = 0, partyActs = 0, enemyActs = 0;
+            long[] kindMs = new long[3], kindFights = new long[3];
+            double fullModel = 0.0;
+            int full = 0;
+            for (int i = 0; i < n; i++) {
+                Run run = new Run(k, data, heroes, allies, rng, 2);
+                long runMs = 0;
+                while (!run.over()) {           // Run.play, with a stage player listening to every fight
+                    Stage st = run.stage();
+                    dev.fragment.rpg.stage.StagePlayer stage = new dev.fragment.rpg.stage.StagePlayer(k, actions, null);
+                    Run.Door[] two = run.doors();
+                    Fight f = run.enter(two == null ? Run.Door.PLAIN : player.door(run, two[0], two[1]), stage);
+                    stage.watch(f.party, f.foes);
+                    f.play(player);
+                    dev.fragment.rpg.stage.Segment seg = stage.take();      // the whole fight as one stretch
+                    long acts = 0;
+                    for (dev.fragment.rpg.stage.Beat b : seg.beats) {
+                        if (!b.action) continue;
+                        acts += b.length;
+                        if (b.unit.side == Unit.PARTY) partyMs += b.length;
+                        else enemyMs += b.length;
+                    }
+                    otherMs += seg.length - acts;
+                    runMs += seg.length;
+                    kindMs[st.kind.ordinal()] += seg.length;
+                    kindFights[st.kind.ordinal()]++;
+                    partyActs += f.result.partyActions;
+                    enemyActs += f.result.enemyActions;
+                    run.done(f);
+                    if (run.resting()) {
+                        run.rest(run.feast() ? Run.Rest.CAMP : player.rest(run));
+                        player.drinks(run);
+                        run.walk();
+                    }
+                }
+                if (run.cleared() == total) {
+                    full++;
+                    fullMs += runMs;
+                    fullModel += run.minutes();
+                }
+            }
+            double actsAll = partyActs + enemyActs;
+            out.accept(kind + ": " + n + " runs with two fails allowed, as the stage player times them (no choosing counted)");
+            out.accept("  a fight plays in " + Fmt.f(kindMs[0] / 1000.0 / Math.max(1, kindFights[0]), 0, 0) + " s (normal), "
+                    + Fmt.f(kindMs[1] / 1000.0 / Math.max(1, kindFights[1]), 0, 0) + " s (mini-boss), "
+                    + Fmt.f(kindMs[2] / 1000.0 / Math.max(1, kindFights[2]), 0, 0) + " s (boss)");
+            out.accept("  a party action plays in " + Fmt.f(partyMs / 1000.0 / Math.max(1, partyActs), 0, 2) + " s and an enemy's in "
+                    + Fmt.f(enemyMs / 1000.0 / Math.max(1, enemyActs), 0, 2) + " s; rounds, turn openings, Burn ticks, potions and powers add "
+                    + Fmt.f(otherMs / 1000.0 / Math.max(1, actsAll), 0, 2) + " s an action");
+            if (full > 0) {
+                out.accept("  a full run: " + Fmt.f(fullMs / 60000.0 / full, 0, 1) + " min of fights on screen, where the model counts "
+                        + Fmt.f(fullModel / full, 0, 1) + " min with choosing, camps and doors (" + full + " full runs)");
+            }
+        }
     }
 
     public static void fights(Rules k, RulesData data, int n, List<String> kinds, Consumer<String> out) {

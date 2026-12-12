@@ -19,13 +19,13 @@
  },
 
  "lands": {
-  "about": "What a unit's move lands as where that is not its element's: unit, then the rules' name of the move, then the system or prop. A wolf's Bite is a bite, and its other blows and a bear's are claws (Angel, Dec 5: either claws or a bite); every other unit's blow lands as effects.land has it for the move's element. Since 0.1.27 (the four hits of Dec 6, after Angel's 'alright next'): the three arcane Strikes are an arcane hit (mends, wards and circles share arcane's landing and keep it until they have a look of their own, so the Strikes are named here and effects.land.arcane is left); the Shot is an arrow's hit; and a blade's slash lands where the game's own files put a blade in the unit's hand: the Trork Warrior and the Trork Chieftain hold Weapon_Battleaxe_Stone_Trork (their roles, read in Assets.zip 0.7.7; the Trork Warrior's Bite is a chop on the screen). The Aberrant Brute's, the Zombie's and the Ghoul's roles name no weapon, so they keep the plain blow, and so do the hero's own plain blows until a class has a weapon in its hand.",
-  "Wolf": {"Bite": "Rpg_Prop_Bite", "Strike": "Rpg_Prop_Claw_Swipe", "Rend": "Rpg_Prop_Claw_Swipe"},
+  "about": "What a unit's move lands as where that is not its element's: unit, then the rules' name of the move, then the system or prop. A wolf's Bite is a bite, and its other blows and a bear's are claws (Angel, Dec 5: either claws or a bite); every other unit's blow lands as effects.land has it for the move's element. Since 0.1.27 (the four hits of Dec 6, after Angel's 'alright next'): the three arcane Strikes are an arcane hit (mends, wards and circles share arcane's landing and keep it until they have a look of their own, so the Strikes are named here and effects.land.arcane is left); the Shot is an arrow's hit, and so is the d20 rules' Volley; a wolf's Pounce (d20) is claws; and a blade's slash lands where the game's own files put a blade in the unit's hand: the Trork Warrior and the Trork Chieftain hold Weapon_Battleaxe_Stone_Trork (their roles, read in Assets.zip 0.7.7; the Trork Warrior's Bite is a chop on the screen). The Aberrant Brute's, the Zombie's and the Ghoul's roles name no weapon, so they keep the plain blow, and so do the hero's own plain blows until a class has a weapon in its hand.",
+  "Wolf": {"Bite": "Rpg_Prop_Bite", "Strike": "Rpg_Prop_Claw_Swipe", "Rend": "Rpg_Prop_Claw_Swipe", "Pounce": "Rpg_Prop_Claw_Swipe"},
   "Bear": {"Strike": "Rpg_Prop_Claw_Swipe", "Maul": "Rpg_Prop_Claw_Swipe"},
   "Mage": {"Strike": "Rpg_Prop_Arcane_Hit"},
   "Healer": {"Strike": "Rpg_Prop_Arcane_Hit"},
   "Owl": {"Strike": "Rpg_Prop_Arcane_Hit"},
-  "Skeleton Archer": {"Shot": "Rpg_Prop_Arrow_Hit"},
+  "Skeleton Archer": {"Shot": "Rpg_Prop_Arrow_Hit", "Volley": "Rpg_Prop_Arrow_Hit"},
   "Trork Warrior": {"Bite": "Rpg_Prop_Blade_Slash", "Heavy Swing": "Rpg_Prop_Blade_Slash"},
   "Trork Chieftain": {"Heavy Swing": "Rpg_Prop_Blade_Slash", "Sweep": "Rpg_Prop_Blade_Slash", "Crush": "Rpg_Prop_Blade_Slash"}
  },

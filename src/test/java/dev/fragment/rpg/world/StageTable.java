@@ -1,7 +1,7 @@
 package dev.fragment.rpg.world;
 
-import dev.fragment.rpg.rules.RulesData;
-import dev.fragment.rpg.rules.UnitDef;
+import dev.fragment.rpg.d20.RulesData;
+import dev.fragment.rpg.d20.UnitDef;
 import dev.fragment.rpg.stage.Stage;
 
 import java.util.ArrayList;

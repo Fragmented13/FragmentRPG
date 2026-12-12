@@ -23,8 +23,8 @@ import com.hypixel.hytale.server.npc.NPCPlugin;
 import it.unimi.dsi.fastutil.Pair;
 import org.joml.Vector2fc;
 import dev.fragment.rpg.stage.Stage;
-import dev.fragment.rpg.rules.RulesData;
-import dev.fragment.rpg.rules.UnitDef;
+import dev.fragment.rpg.d20.RulesData;
+import dev.fragment.rpg.d20.UnitDef;
 import org.joml.Vector3d;
 
 import java.util.ArrayList;

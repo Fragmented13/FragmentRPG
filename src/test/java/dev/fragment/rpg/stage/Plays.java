@@ -1,0 +1,40 @@
+package dev.fragment.rpg.stage;
+
+import dev.fragment.rpg.d20.Fight;
+import dev.fragment.rpg.d20.Player;
+import dev.fragment.rpg.d20.Rules;
+import dev.fragment.rpg.d20.Run;
+import dev.fragment.rpg.d20.Stage;
+import dev.fragment.rpg.d20.Unit;
+
+/**
+ * What the stage's tests share to play a d20 fight as the world does: answer whatever the fight asks (an order with
+ * its quick action first, a flip, an Onrush), the way Battle answers the player's input. A test helper.
+ */
+public final class Plays {
+    private Plays() { }
+
+    /** Answers what the fight asks of the member it returned from advance(). */
+    public static void answer(Fight f, Player p, Unit u) {
+        switch (f.asks()) {
+            case ORDER -> {
+                if (f.quickLeft()) {
+                    Player.Quick q = p.quick(f, u);
+                    if (q == Player.Quick.POTION) f.sip();
+                    else if (q == Player.Quick.POWER) f.power();
+                }
+                f.act(p.order(f, u));
+            }
+            case FLIP -> f.flip(p.flip(f, f.roll()));
+            case ONRUSH -> f.onrush(p.onrush(f, u));
+            default -> throw new IllegalStateException("the fight asks nothing");
+        }
+    }
+
+    /** The first normal stage of a run at this level, as Battle.stageAt finds it. */
+    public static Stage stageAt(Rules k, int level) {
+        for (Stage st : Run.plan(k)) if (st.level == level && st.kind == Stage.Kind.NORMAL) return st;
+        for (Stage st : Run.plan(k)) if (st.level >= level) return st;
+        return Run.plan(k).get(Run.plan(k).size() - 1);
+    }
+}

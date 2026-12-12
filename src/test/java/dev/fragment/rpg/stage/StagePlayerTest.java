@@ -6,14 +6,16 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import dev.fragment.rpg.rules.Fight;
-import dev.fragment.rpg.rules.Order;
-import dev.fragment.rpg.rules.Player;
-import dev.fragment.rpg.rules.Rng;
-import dev.fragment.rpg.rules.Rules;
-import dev.fragment.rpg.rules.RulesData;
-import dev.fragment.rpg.rules.Supplies;
-import dev.fragment.rpg.rules.Unit;
+import dev.fragment.rpg.d20.Fight;
+import dev.fragment.rpg.d20.Loaded;
+import dev.fragment.rpg.d20.Order;
+import dev.fragment.rpg.d20.Roll;
+import dev.fragment.rpg.d20.Player;
+import dev.fragment.rpg.d20.Rng;
+import dev.fragment.rpg.d20.Rules;
+import dev.fragment.rpg.d20.RulesData;
+import dev.fragment.rpg.d20.Supplies;
+import dev.fragment.rpg.d20.Unit;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,21 +33,45 @@ class StagePlayerTest {
 
     static final Player GUARDS = new Player() {
         @Override
-        public boolean sip(Fight fight, Unit member) {
-            return false;
+        public Quick quick(Fight fight, Unit member) {
+            return Quick.NONE;
         }
 
         @Override
         public Order order(Fight fight, Unit member) {
             return Order.guard();
         }
+
+        @Override
+        public int flip(Fight fight, Roll roll) {
+            return -1;
+        }
+
+        @Override
+        public boolean onrush(Fight fight, Unit member) {
+            return false;
+        }
     };
 
-    /** A cue's line without the fight's own numbers: what was hit for how much. */
+    /**
+     * A cue's line without the fight's own numbers: what was hit for how much, and what a die needed. A reading keeps
+     * its word ([Hit], [Miss]) and the ribbon its die ([15]); the needs are the rules' numbers, which a retune changes.
+     */
     static String mask(String line) {
-        return line.replaceAll("NUMBER (damage|crit) (.+?) \\d+ \"", "NUMBER hit $2 \"")
+        return line.replaceAll("NUMBER (damage|crit|graze) (.+?) \\d+ \"", "NUMBER hit $2 \"")
                 .replaceAll("(PLATE hp .+?) -?\\d+\\.\\.-?\\d+$", "$1")
+                .replaceAll("\\[(\\S+)[^\\]]*\\]", "[$1]")
                 .trim();
+    }
+
+    /** Plays on to the next answer the party must give, keeping a hero's dice as they lie. */
+    private static Unit next(Fight f) {
+        Unit u = f.advance();
+        while (u != null && f.asks() == Fight.Ask.FLIP) {
+            f.flip(-1);
+            u = f.advance();
+        }
+        return u;
     }
 
     private static List<String> sheet(Segment seg, String beat) {
@@ -75,10 +101,10 @@ class StagePlayerTest {
     @Test
     void anEnemysMoveIsTheTabsCharge() {
         Unit tank = sturdy(Unit.hero(K, D.hero("Tank"), 1));
-        Unit zombie = Unit.enemy(K, D.enemy("Zombie"), 5, K.NORMAL, 1, 1);      // faster than the Tank, and it only Bites
-        zombie.accuracy = 9;
+        Unit zombie = Unit.enemy(K, D.enemy("Zombie"), Plays.stageAt(K, 1), K.NORMAL, false, 1);      // it only Bites
         StagePlayer stage = new StagePlayer(K, A, null);
-        Fight f = new Fight(K, List.of(tank), List.of(zombie), new Rng(1), new Supplies(), stage);
+        // the order roll puts the Zombie first (1 + 4 against 20 + 4), and its Bite rolls a 19: a hit, not a crit
+        Fight f = new Fight(K, D, List.of(tank), List.of(zombie), new Loaded(1).d20(1, 20, 19), new Supplies(), stage);
         stage.watch(f.party, f.foes);
         assertEquals(tank, f.advance());
         Segment seg = stage.take();
@@ -111,6 +137,7 @@ class StagePlayerTest {
                 "300 CLIP windup Zombie 500ms",                     // it draws back
                 "300 EFFECT gather Zombie 500ms \"plain\"",
                 "300 SOUND windup \"plain\"",
+                "550 PANEL roll Zombie 1950ms \"Bite\" [19]",       // its die lands on the ribbon in the middle of the wind-up
                 "800 MOVE dash Zombie > Tank 500ms",                // it crosses the gap
                 "800 CLIP attack Zombie",
                 "800 SOUND travel \"plain\"",
@@ -118,7 +145,7 @@ class StagePlayerTest {
                 "1300 TINT plain Tank 100 267ms",                    // a white flash for 0.10 s of its 0.27 s
                 "1300 CAMERA jolt Tank 0.6 66ms",                   // a Bite is a light hit: a small throw, one beat
                 "1300 EFFECT land Tank \"plain\"",
-                "1300 NUMBER hit Tank \"plain\"",
+                "1300 NUMBER hit Tank \"plain\" [Hit]",            // the number, and what the die read as
                 "1300 SOUND hit \"plain\"",
                 "1300 PLATE hp Tank",                               // the bar drops at once
                 "1300 PANEL signature Tank 0..5 225ms",             // a hit charges the Signature by 5
@@ -148,22 +175,18 @@ class StagePlayerTest {
     void lavaWaveIsTheTabsWave() {
         Unit mage = sturdy(Unit.hero(K, D.hero("Mage"), 7)), tank = sturdy(Unit.hero(K, D.hero("Tank"), 7));
         List<Unit> foes = new ArrayList<>();
-        for (String name : new String[]{"Zombie", "Ghoul", "Trork Warrior"}) foes.add(sturdy(Unit.enemy(K, D.enemy(name), 1, K.NORMAL, 1, 1)));
+        for (String name : new String[]{"Zombie", "Ghoul", "Trork Warrior"}) foes.add(sturdy(Unit.enemy(K, D.enemy(name), Plays.stageAt(K, 1), K.NORMAL, false, 1)));
         StagePlayer stage = new StagePlayer(K, A, null);
-        Fight f = new Fight(K, List.of(mage, tank), foes, new Rng(5), new Supplies(), stage);
+        // the Mage acts first (20 + 5), the Tank next (19 + 4), and her wave's die shows 14: a hit on all three, under
+        // her Afterglow's 15 (a Trork's wild swings give a roll at it two dice, the higher kept: the second shows 3)
+        Fight f = new Fight(K, D, List.of(mage, tank), foes, new Loaded(5).d20(20, 19, 1, 1, 1, 14, 3), new Supplies(), stage);
         stage.watch(f.party, f.foes);
-        Unit u = f.advance();
-        while (u != mage) {
-            stage.take();
-            f.act(Order.guard());
-            u = f.advance();
-        }
+        assertEquals(mage, next(f));
         mage.mana = 28.4;       // the tab's numbers: 28 mana in hand and a Signature at 60
         mage.sigc = 60;
-        mage.accuracy = 9;
         stage.take();
         f.act(Order.skill(D.skill("Lava Wave"), null));
-        f.advance();
+        next(f);
         Segment seg = stage.take();
 
         Beat wave = seg.beat("Lava Wave: Mage");
@@ -183,6 +206,7 @@ class StagePlayerTest {
                 "0 CAMERA push Mage 400ms",                         // the camera pushes toward you
                 "0 SOUND windup \"fire\"",
                 "0 PANEL mana Mage 28..6 400ms",                    // mana drains from 28 to 6
+                "200 PANEL roll Mage 2500ms \"Lava Wave\" [14]",    // one die for all three, in the middle of the wind-up
                 "400 CLIP release Mage",
                 "400 EFFECT travel Mage 600ms \"fire\"",            // the wave rises at the front line and rolls through the hits
                 "400 CAMERA follow Mage 200ms \"all\"",
@@ -191,7 +215,7 @@ class StagePlayerTest {
                 "600 TINT fire Zombie 100 267ms",
                 "600 CAMERA jolt Zombie 0.6 66ms",                  // each hit of a wave is a light one
                 "600 EFFECT land Zombie \"fire\"",
-                "600 NUMBER hit Zombie \"fire\"",
+                "600 NUMBER hit Zombie \"fire\" [Hit]",
                 "600 SOUND hit \"fire\"",
                 "600 PLATE hp Zombie",
                 "680 PLATE drain Zombie 225ms",
@@ -200,7 +224,7 @@ class StagePlayerTest {
                 "810 TINT fire Ghoul 100 267ms",                    // the one between does not hold
                 "810 CAMERA jolt Ghoul 0.6 66ms",
                 "810 EFFECT land Ghoul \"fire\"",
-                "810 NUMBER hit Ghoul \"fire\"",
+                "810 NUMBER hit Ghoul \"fire\" [Hit]",
                 "810 SOUND hit 1 \"fire\"",                                  // a note higher each time
                 "810 PLATE hp Ghoul",
                 "810 PLATE drain Ghoul 225ms",
@@ -210,7 +234,7 @@ class StagePlayerTest {
                 "930 TINT fire Trork Warrior 100 267ms",
                 "930 CAMERA jolt Trork Warrior 0.6 66ms",
                 "930 EFFECT land Trork Warrior \"fire\"",
-                "930 NUMBER hit Trork Warrior \"fire\"",
+                "930 NUMBER hit Trork Warrior \"fire\" [Hit]",
                 "930 SOUND hit 2 \"fire\"",
                 "930 PLATE hp Trork Warrior",
                 "990 PLATE drain Trork Warrior 225ms",
@@ -239,19 +263,20 @@ class StagePlayerTest {
     @Test
     void aStrikeTakesOnePointFourSeconds() {
         Unit mage = sturdy(Unit.hero(K, D.hero("Mage"), 1)), warrior = sturdy(Unit.hero(K, D.hero("Warrior"), 1));
-        Unit zombie = sturdy(Unit.enemy(K, D.enemy("Zombie"), 1, K.NORMAL, 1, 1));
-        mage.accuracy = 9;
-        warrior.accuracy = 9;
+        Unit zombie = sturdy(Unit.enemy(K, D.enemy("Zombie"), Plays.stageAt(K, 1), K.NORMAL, false, 1));
         StagePlayer stage = new StagePlayer(K, A, null);
-        Fight f = new Fight(K, List.of(mage, warrior), List.of(zombie), new Rng(2), new Supplies(), stage);
+        // the order: the Warrior (15 + 6), the Mage (10 + 5), the Zombie (1 + 4); both Strikes roll a 15, a hit
+        Fight f = new Fight(K, D, List.of(mage, warrior), List.of(zombie), new Loaded(2).d20(10, 15, 1, 15, 15), new Supplies(), stage);
         stage.watch(f.party, f.foes);
-        assertEquals(warrior, f.advance());         // Speed 6 against the Mage's 5 and the Zombie's 4
+        assertEquals(warrior, f.advance());
+        assertEquals(Fight.Ask.ONRUSH, f.asks(), "the Warrior's Onrush is asked as his turn starts");
+        f.onrush(false);
         stage.take();
         f.act(Order.skill(D.strike(), zombie));
-        assertEquals(mage, f.advance());
+        assertEquals(mage, next(f));
         Segment blow = stage.take();
         f.act(Order.skill(D.strike(), zombie));
-        f.advance();
+        next(f);
         Segment bolt = stage.take();
 
         assertEquals(1780, blow.beat("Strike: Warrior").length);    // he runs in at the tab's dash: 0.38 s longer
@@ -266,6 +291,7 @@ class StagePlayerTest {
                 "0 EFFECT gather Warrior 300ms \"plain\"",
                 "0 CAMERA push Warrior 300ms",
                 "0 SOUND windup \"plain\"",
+                "150 PANEL roll Warrior 1630ms \"Strike\" [15]",
                 "300 MOVE dash Warrior > Zombie 500ms",
                 "300 CLIP attack Warrior",
                 "300 CAMERA follow Warrior > Zombie 500ms",
@@ -274,7 +300,7 @@ class StagePlayerTest {
                 "800 TINT plain Zombie 100 267ms",
                 "800 CAMERA jolt Zombie 0.6 66ms",
                 "800 EFFECT land Zombie \"plain\"",
-                "800 NUMBER hit Zombie \"plain\"",
+                "800 NUMBER hit Zombie \"plain\" [Hit]",
                 "800 SOUND hit \"plain\"",
                 "800 PLATE hp Zombie",
                 "880 PLATE drain Zombie 225ms",
@@ -300,13 +326,14 @@ class StagePlayerTest {
                 "0 EFFECT gather Mage 300ms \"arcane\"",
                 "0 CAMERA push Mage 300ms",
                 "0 SOUND windup \"arcane\"",
+                "150 PANEL roll Mage 1490ms \"Strike\" [15]",
                 "300 CLIP release Mage",
                 "300 EFFECT travel Mage > Zombie 360ms \"arcane\"", // a small bolt, long enough in flight to be seen
                 "300 CAMERA follow Mage > Zombie 360ms",
                 "300 SOUND travel \"arcane\""
-        ), got.subList(0, 11));
+        ), got.subList(0, 12));
         assertTrue(got.contains("660 HOLD hit Mage > Zombie 80ms"));
-        assertTrue(got.contains("660 NUMBER hit Zombie \"arcane\""));       // a puff and the number
+        assertTrue(got.contains("660 NUMBER hit Zombie \"arcane\" [Hit]"));       // a puff, the number and the reading
         assertFalse(got.toString().contains("MOVE dash"), "a caster does not run in");
         assertFalse(got.toString().contains("stay-"), "a Strike leaves nothing behind");
     }

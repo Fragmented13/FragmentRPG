@@ -5,17 +5,17 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import dev.fragment.rpg.rules.Fight;
-import dev.fragment.rpg.rules.Rng;
-import dev.fragment.rpg.rules.Rules;
-import dev.fragment.rpg.rules.RulesData;
-import dev.fragment.rpg.rules.Run;
-import dev.fragment.rpg.rules.Stage;
-import dev.fragment.rpg.rules.Supplies;
-import dev.fragment.rpg.rules.Unit;
-import dev.fragment.rpg.rules.UnitDef;
-import dev.fragment.rpg.sim.Parties;
-import dev.fragment.rpg.sim.SimPlayer;
+import dev.fragment.rpg.d20.Fight;
+import dev.fragment.rpg.d20.Rng;
+import dev.fragment.rpg.d20.Rules;
+import dev.fragment.rpg.d20.RulesData;
+import dev.fragment.rpg.d20.Run;
+import dev.fragment.rpg.d20.Stage;
+import dev.fragment.rpg.d20.Supplies;
+import dev.fragment.rpg.d20.Unit;
+import dev.fragment.rpg.d20.UnitDef;
+import dev.fragment.rpg.d20.sim.Parties;
+import dev.fragment.rpg.d20.sim.SimPlayer;
 import dev.fragment.rpg.stage.Actions;
 import dev.fragment.rpg.stage.Beat;
 import dev.fragment.rpg.stage.Cue;
@@ -53,7 +53,7 @@ class LandingTest {
                     List<UnitDef> heroes = Parties.heroes(D, kind), allies = Parties.allies(D, kind);
                     List<Unit> party = Run.party(K, heroes, allies, st.level);
                     StagePlayer stage = new StagePlayer(K, A, null);
-                    Fight fight = new Fight(K, party, Run.encounter(K, D, st, rng, heroes.size()), rng, new Supplies(4), stage);
+                    Fight fight = new Fight(K, D, party, Run.encounter(K, D, st, rng, heroes.size()), rng, new Supplies(4), stage);
                     stage.watch(fight.party, fight.foes);
                     SimPlayer player = new SimPlayer(K, D);
                     while (true) {
@@ -88,8 +88,7 @@ class LandingTest {
                             hits++;
                         }
                         if (u == null) break;
-                        if (player.sip(fight, u)) fight.sip();
-                        fight.act(player.order(fight, u));
+                        dev.fragment.rpg.stage.Plays.answer(fight, player, u);
                     }
                 }
             }
@@ -122,6 +121,7 @@ class LandingTest {
         }
         bySystem.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue())
                 .forEach(e -> System.out.println("  still the game's " + e.getKey() + ": " + e.getValue() + " (" + who.get(e.getKey()) + ")"));
-        assertTrue(claws > 50 && ice > 20 && bites > 20, "wolves bite and claw and ice lands in these fights: " + claws + " claws, " + bites + " bites, " + ice + " ice");
+        // the d20 encounters have fewer wolves among the enemies than v0.3's had (19 bites where v0.3 had over 20)
+        assertTrue(claws > 50 && ice > 20 && bites > 10, "wolves bite and claw and ice lands in these fights: " + claws + " claws, " + bites + " bites, " + ice + " ice");
     }
 }

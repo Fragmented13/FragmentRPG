@@ -267,10 +267,13 @@ public final class Fight {
         return all.isEmpty() ? List.of() : all.get(0);
     }
 
-    /** Null if the waiting member may carry this order out, or the reason it may not. */
+    /**
+     * Null if the waiting member may carry this order out, or the reason it may not. While an Onrush is asked, the
+     * order is judged as the turn's first action (the interface declines the Onrush before it gives such an order).
+     */
     public String problem(Order o) {
         Unit u = waiting;
-        if (u == null || ask != Ask.ORDER) return "nobody is waiting for an order";
+        if (u == null || ask != Ask.ORDER && ask != Ask.ONRUSH) return "nobody is waiting for an order";
         if (o == null) return "no order";
         if (o.kind == Order.Kind.GUARD) return null;
         if (o.kind == Order.Kind.POWER) {

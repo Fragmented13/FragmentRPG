@@ -1,7 +1,7 @@
 package dev.fragment.rpg.world;
 
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
-import dev.fragment.rpg.rules.Unit;
+import dev.fragment.rpg.d20.Unit;
 import dev.fragment.rpg.stage.Cue;
 
 /**
@@ -25,11 +25,14 @@ final class PanelCue {
             }
             case "skillbar-away" -> slide(b, now, Math.max(1, c.lasts), BattleHud.BAR_IN, BattleHud.BAR_OUT, false);
             case "skill-name", "title" -> ribbon(b, b.look.shown(c.unit == null ? null : c.unit.name, c.text), now, Math.max(600, c.lasts - 300));
+            // the die lands: the move's name and its dice on the ribbon (a basic look: the d20 board's die in the ribbon
+            // waits for the art pass)
+            case "roll" -> ribbon(b, b.look.shown(c.unit == null ? null : c.unit.name, c.text) + "   " + c.word, now, Math.max(600, c.lasts - 300));
             case "strip" -> {
                 UICommandBuilder cmd = new UICommandBuilder();
                 if (c.text != null && c.text.startsWith("round")) {
                     int n = (int) Math.round(c.to);
-                    b.roundOrder = b.orders.getOrDefault(n, b.fight.order());
+                    b.roundOrder = b.orders.getOrDefault(n, b.fight.order(false));
                     b.roundNo = n;
                     b.done.clear();
                     b.acting = null;
@@ -119,9 +122,16 @@ final class PanelCue {
         });
     }
 
+    /** The bar comes up for a member that chooses again without a turn of its own starting (an Onrush's second action, a flip). */
+    static void barUp(Battle b, BattleUnit m, long now) {
+        Input.showBar(b, m);
+        slide(b, now, b.actions.steps * b.actions.stepMs, BattleHud.BAR_OUT, BattleHud.BAR_IN, true);
+    }
+
     /** The skill bar slides from one Bottom to another in five steps; shown before it comes, hidden once it has gone. Its card comes and goes with it. */
     private static void slide(Battle b, long now, int ms, int from, int to, boolean in) {
         long id = ++b.barMove;
+        b.barUp = in;
         if (in) {
             UICommandBuilder cmd = new UICommandBuilder();
             BattleHud.barAt(cmd, from);

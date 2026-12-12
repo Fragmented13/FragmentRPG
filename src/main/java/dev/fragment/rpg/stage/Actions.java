@@ -3,10 +3,10 @@ package dev.fragment.rpg.stage;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import dev.fragment.rpg.rules.Json;
-import dev.fragment.rpg.rules.Rules;
-import dev.fragment.rpg.rules.Skill;
-import dev.fragment.rpg.rules.Unit;
+import dev.fragment.rpg.d20.Json;
+import dev.fragment.rpg.d20.Rules;
+import dev.fragment.rpg.d20.Skill;
+import dev.fragment.rpg.d20.Unit;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -243,6 +243,7 @@ public final class Actions {
         // Dec 9. At the strike's travel of 120 ms the bolt was flown in 60, and nothing was seen of it but its hit)
         if (reach.equals("shot") && Json.has(o, "flight")) o.addProperty("travel", Json.whole(o, "flight", 0));
         String element = Json.str(o, "element", null);
+        if (element == null && s.element != null) element = s.element.name().toLowerCase(java.util.Locale.ROOT);     // fire, light
         if (element == null) {
             element = s.kw == null ? (bolt ? "arcane" : "plain") : switch (s.kw) {
                 case BURN -> "fire";

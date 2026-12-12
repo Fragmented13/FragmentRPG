@@ -4,7 +4,7 @@
  "seats": {
   "about": "The echelon: each side's front unit stands deepest with its nose at front from the lane's middle; each next one a step nearer the camera and as far out as it must to be seen clear of the others, gap blocks apart as the camera sees them. clear is what an attacker leaves between its nose and its target's.",
   "front": 3.0, "gap": 0.3, "deep": -0.9, "step": 0.7, "clear": 0.3,
-  "ranks": 0
+  "ranks": 2
  },
 
  "twoRanks": {

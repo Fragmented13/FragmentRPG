@@ -6,8 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import dev.fragment.rpg.rules.RulesData;
-import dev.fragment.rpg.rules.UnitDef;
+import dev.fragment.rpg.d20.RulesData;
+import dev.fragment.rpg.d20.UnitDef;
 import dev.fragment.rpg.stage.Stage;
 
 import java.util.ArrayList;

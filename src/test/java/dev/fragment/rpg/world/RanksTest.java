@@ -23,7 +23,7 @@ class RanksTest {
 
     @Test
     void theFileShipsTheTrialsNumbers() {
-        assertEquals(Stage.Ranks.ECHELON, look.ranks(), "the stage stands the echelon until a word says otherwise, and a fight always does");
+        assertEquals(Stage.Ranks.COLUMNS, look.ranks(), "the fight and the stage stand the two ranks as columns (Angel, Dec 11; since 0.1.32)");
         assertEquals(new Stage.RankNumbers(1.2, 2.6, 1.0, 0.5, 8, 248, 790), look.rankNumbers());
         assertEquals(new Stage.Lens(44, 0.0, 0.0, 0.7, -1.2, 10.65, 6.92, 0.04, 0.04, 2.2), look.lens(Stage.Ranks.COLUMNS));
         assertEquals(look.lens(), look.lens(Stage.Ranks.LINE));

@@ -1,6 +1,6 @@
 package dev.fragment.rpg.stage;
 
-import dev.fragment.rpg.rules.Unit;
+import dev.fragment.rpg.d20.Unit;
 
 /**
  * One thing the stage does at one moment of a fight's playback: a camera move, a clip, an effect, a number, a panel
@@ -17,12 +17,16 @@ import dev.fragment.rpg.rules.Unit;
  * <li>TINT: the element, on a hit, for {@link #lasts}; how much of its start is a white flash in {@link #to}.
  * SOUND: the beat it belongs to (pitch step in {@link #to}; the action's element, or the keyword for a keyword's
  * sound, in {@link #text}); under a hit's own sound lie hit-heavy, hit-crit and hit-kill, by its weight.
- * <li>NUMBER: damage, crit, burn, heal, miss, steady (the amount in {@link #to}).
+ * <li>NUMBER: damage, graze, crit, burn, heal, miss, steady, struck (a blow that is no roll's own hit: the Mage's
+ * Afterglow landing again, a vengeful elite's last blow); the amount in {@link #to}. A roll's reading has its word
+ * and the die it kept in {@link #word} ("Hit 14", "Crit 20", "Graze 9", "Miss 3", "Sidestep 16"). word: a word alone
+ * over the unit ({@link #word}: Payback, Vigil, Numb, Cowers 15, Stands back up, Onrush ...).
  * <li>HOLD: hit. The fight waits {@link #lasts} on the hit before the unit answers; for the ms in {@link #to} of that
  * wait, a tick after the hit, time stops for the player (the hit's weight: none on a light hit).
  * <li>MARK: ring (under the unit whose turn it is), target, clear.
  * <li>PLATE: show, hide, hp (from, to), drain, shield, intent-fire, intent, keyword-on, keyword-again, keyword-off.
- * <li>PANEL: skillbar-up, skillbar-away, skill-name, title, strip, corner, mana, signature, potions, result.
+ * <li>PANEL: skillbar-up, skillbar-away, skill-name, title, roll (the move's name in {@link #text} and its dice in
+ * {@link #word}: the die lands, for {@link #lasts}), strip, corner, mana, signature, potions, power, result.
  * </ul>
  */
 public final class Cue {
@@ -44,8 +48,14 @@ public final class Cue {
     public final String text;
     /** The asset actions.json names for this cue; null for the world's default for the role. */
     public final String asset;
+    /** What a roll read as, shown over the unit (NUMBER), or a roll's dice (PANEL roll); null for none. */
+    public final String word;
 
     Cue(int at, Kind kind, String what, Unit unit, Unit other, int lasts, double from, double to, String text, String asset) {
+        this(at, kind, what, unit, other, lasts, from, to, text, asset, null);
+    }
+
+    Cue(int at, Kind kind, String what, Unit unit, Unit other, int lasts, double from, double to, String text, String asset, String word) {
         this.at = at;
         this.kind = kind;
         this.what = what;
@@ -56,6 +66,7 @@ public final class Cue {
         this.to = to;
         this.text = text;
         this.asset = asset;
+        this.word = word;
     }
 
     /**
@@ -76,6 +87,7 @@ public final class Cue {
         else if (!Double.isNaN(to)) b.append(' ').append(num(to));
         if (lasts > 0) b.append(' ').append(lasts).append("ms");
         if (text != null) b.append(" \"").append(text).append('"');
+        if (word != null) b.append(" [").append(word).append(']');
         return b.toString();
     }
 

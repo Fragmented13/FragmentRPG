@@ -209,6 +209,17 @@ final class Look {
         return units.get(rulesName);
     }
 
+    /**
+     * A hero the game has no model of, standing in a fight (/rpg fight coop): the stage's stand-in (stage.json
+     * standIn, a skeleton), with a skeleton's clips, sounds and box. A basic look until the art pass (Angel, Dec 12:
+     * "basic models for now just done quickly").
+     */
+    UnitLook standInLook() {
+        UnitLook sk = units.get("Skeleton Archer");
+        if (sk == null) return new UnitLook(standIn(), Map.of(), Map.of(), 0, PERSON);
+        return new UnitLook(standIn(), sk.clips(), sk.sounds(), sk.downMs(), sk.box());
+    }
+
     /** The rules' names of the units clips.json has a look for. */
     java.util.Set<String> unitNames() {
         return java.util.Collections.unmodifiableSet(units.keySet());

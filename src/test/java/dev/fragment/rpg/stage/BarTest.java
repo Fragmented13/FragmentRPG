@@ -5,19 +5,19 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import dev.fragment.rpg.rules.Fight;
-import dev.fragment.rpg.rules.Order;
-import dev.fragment.rpg.rules.Rng;
-import dev.fragment.rpg.rules.Rules;
-import dev.fragment.rpg.rules.RulesData;
-import dev.fragment.rpg.rules.Run;
-import dev.fragment.rpg.rules.Skill;
-import dev.fragment.rpg.rules.Stage;
-import dev.fragment.rpg.rules.Supplies;
-import dev.fragment.rpg.rules.Unit;
-import dev.fragment.rpg.rules.UnitDef;
-import dev.fragment.rpg.sim.Parties;
-import dev.fragment.rpg.sim.SimPlayer;
+import dev.fragment.rpg.d20.Fight;
+import dev.fragment.rpg.d20.Order;
+import dev.fragment.rpg.d20.Rng;
+import dev.fragment.rpg.d20.Rules;
+import dev.fragment.rpg.d20.RulesData;
+import dev.fragment.rpg.d20.Run;
+import dev.fragment.rpg.d20.Skill;
+import dev.fragment.rpg.d20.Stage;
+import dev.fragment.rpg.d20.Supplies;
+import dev.fragment.rpg.d20.Unit;
+import dev.fragment.rpg.d20.UnitDef;
+import dev.fragment.rpg.d20.sim.Parties;
+import dev.fragment.rpg.d20.sim.SimPlayer;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -55,7 +55,7 @@ class BarTest {
         for (Unit p : party) p.sigc = 80;       // so that Signatures are played, and played again
         StagePlayer stage = new StagePlayer(K, A, opt);
         Played out = new Played();
-        out.fight = new Fight(K, party, Run.encounter(K, D, st, rng, heroes.size()), rng, new Supplies(4), stage);
+        out.fight = new Fight(K, D, party, Run.encounter(K, D, st, rng, heroes.size()), rng, new Supplies(4), stage);
         stage.watch(out.fight.party, out.fight.foes);
         SimPlayer player = new SimPlayer(K, D);
         while (true) {
@@ -63,8 +63,7 @@ class BarTest {
             out.segments.add(stage.take());
             if (afterEach != null) afterEach.accept(out);
             if (u == null) break;
-            if (player.sip(out.fight, u)) out.fight.sip();
-            out.fight.act(player.order(out.fight, u));
+            Plays.answer(out.fight, player, u);
         }
         return out;
     }
@@ -88,12 +87,14 @@ class BarTest {
         return false;
     }
 
+    /** A roll's hit: a graze, a hit or a crit (not a blow that is no roll's hit: an Afterglow, a vengeful elite's). */
     private static boolean isHit(Cue c) {
-        return c.kind == Cue.Kind.NUMBER && (c.what.equals("damage") || c.what.equals("crit"));
+        return c.kind == Cue.Kind.NUMBER && (c.what.equals("damage") || c.what.equals("crit") || c.what.equals("graze"));
     }
 
+    /** A move's beat: not a Guard, and not a class power's quick beat (Grit, Draw Deep, an Onrush declared), which has no move. */
     private static boolean isAction(Beat b) {
-        return b.name.contains(": ") && !b.name.startsWith("Guard: ");
+        return b.move != null && !b.move.equals("Guard");
     }
 
     private static List<Cue> in(Segment seg, Beat b) {
@@ -392,7 +393,7 @@ class BarTest {
         assertEquals(5500, A.plan(K, Unit.hero(K, D.hero("Mage"), 15), D.skill("Inferno"), false, 1.0).length());
         assertEquals(3000, A.plan(K, Unit.hero(K, D.hero("Mage"), 15), D.skill("Inferno"), true, 1.0).length());
         for (UnitDef d : D.enemies()) {         // an enemy move: 2.5 s
-            Unit e = Unit.enemy(K, d, 15, K.NORMAL, 3, 4);
+            Unit e = Unit.enemy(K, d, Plays.stageAt(K, 15), K.NORMAL, false, 4);
             for (UnitDef.Move m : d.ai) {
                 Actions.Plan p = A.plan(K, e, m.skill, false, 1.0);
                 String what = d.name + "'s " + m.skill.name + " (" + p.length() + " ms)";
@@ -429,7 +430,7 @@ class BarTest {
                     Unit actor = null;
                     for (Cue c : cues) if (c.at == b.start && c.kind == Cue.Kind.PANEL && (c.what.equals("skill-name") || c.what.equals("title"))) actor = c.unit;
                     assertNotNull(actor, b + ": no skill name");
-                    if (actor.side != Unit.PARTY) continue;
+                    if (actor.side != Unit.PARTY || b.name.startsWith("Payback: ")) continue;       // a Payback comes in an enemy's turn
                     assertTrue(has(seg, b.start, Cue.Kind.PANEL, "skillbar-away", actor), b + ": the skill bar stays up");
                     for (Cue c : cues) {
                         if (c.at != b.start || c.kind != Cue.Kind.PLATE || !c.what.equals("hide")) continue;
@@ -571,12 +572,23 @@ class BarTest {
                             assertEquals(u.taunt > 0, f.getOrDefault("taunt", false), where + ": Taunt on " + u.name);
                             assertEquals(u.rally > 0, f.getOrDefault("rally", false), where + ": Rally on " + u.name);
                         }
+                        // a roll that waits for a flip: its action plays once the answer is in, and the mana or the
+                        // charge it spent shows with it
+                        boolean flip = sofar.fight.asks() == Fight.Ask.FLIP;
                         for (Unit u : sofar.fight.party) {
+                            if (flip) break;
                             assertEquals((int) Math.floor(u.mana), mana.get(u).intValue(), where + ": " + u.name + "'s mana on screen");
                             assertEquals(Math.max(0, u.sigc), sig.get(u).intValue(), where + ": " + u.name + "'s Signature on screen");
                         }
                         Unit waiting = sofar.fight.waiting();
-                        if (waiting != null) {      // the member who must choose has its ring and its bar
+                        boolean opens = false;      // the segment opens the waiting member's turn (not an Onrush's second action)
+                        for (Beat b : seg.beats) opens |= waiting != null && b.unit == waiting && b.name.startsWith("turn ");
+                        if (flip) {
+                            assertTrue(waiting != null && sofar.fight.roll() != null, where + ": a flip with no roll");
+                        } else if (waiting != null && !opens) {
+                            // the same turn goes on: an Onrush declared or not, or its second action. The bar is up
+                            // already, or comes back up in the world (PanelCue.barUp), not by a cue of the stage
+                        } else if (waiting != null) {      // the member who must choose has its ring and its bar
                             boolean ring = false, bar = false;
                             for (Cue c : seg.cues) {
                                 ring |= c.kind == Cue.Kind.MARK && c.what.equals("ring") && c.unit == waiting;
@@ -597,20 +609,26 @@ class BarTest {
 
     @Test
     void listeningChangesNoFight() {
-        List<String> want = dev.fragment.rpg.sim.Fixtures.lines("rules", "traces", "run_lines.txt");      // the model's own runs
+        List<String> want = dev.fragment.rpg.sim.Fixtures.lines("rules", "traces", "d20", "run_lines.txt");      // the model's own runs
         SimPlayer player = new SimPlayer(K, D);
         Rng rng = new Rng(77);
         for (int i = 0; i < 40; i++) {
             String[] f = want.get(i).split(" ");
             assertEquals("coop", f[0]);
             Run run = new Run(K, D, Parties.heroes(D, "coop"), Parties.allies(D, "coop"), rng, 2);
-            while (!run.over()) {
+            while (!run.over()) {           // Run.play, with a stage player listening to every fight
                 StagePlayer stage = new StagePlayer(K, A, null);
-                Fight fight = run.next(stage);
+                Run.Door[] two = run.doors();
+                Fight fight = run.enter(two == null ? Run.Door.PLAIN : player.door(run, two[0], two[1]), stage);
                 stage.watch(fight.party, fight.foes);
                 fight.play(player);
                 assertTrue(stage.take().length > 0);
-                run.done(fight, player);
+                run.done(fight);
+                if (run.resting()) {
+                    run.rest(run.feast() ? Run.Rest.CAMP : player.rest(run));
+                    player.drinks(run);
+                    run.walk();
+                }
             }
             assertEquals(Integer.parseInt(f[2]), run.cleared(), "run " + (i + 1) + ": stages cleared");
             assertEquals(Double.parseDouble(f[5]), run.minutes(), 0.0, "run " + (i + 1) + ": minutes");
@@ -625,12 +643,12 @@ class BarTest {
         mage.hp = 100000;
         List<Unit> foes = new ArrayList<>();
         for (int i = 0; i < 3; i++) {
-            Unit z = Unit.enemy(K, D.enemy("Zombie"), 1, K.NORMAL, 1, 1);
+            Unit z = Unit.enemy(K, D.enemy("Zombie"), Plays.stageAt(K, 1), K.NORMAL, false, 1);
             z.hp = 100000;
             foes.add(z);
         }
         StagePlayer stage = new StagePlayer(K, A, null);
-        Fight f = new Fight(K, List.of(mage), foes, new Rng(3), new Supplies(), stage);
+        Fight f = new Fight(K, D, List.of(mage), foes, new Rng(3), new Supplies(), stage);
         stage.watch(f.party, f.foes);
         int[] lengths = new int[2];
         for (int i = 0; i < 2; i++) {
@@ -639,6 +657,10 @@ class BarTest {
             mage.sigc = 100;
             f.act(Order.skill(mage.sig, null));
             f.advance();
+            while (f.asks() == Fight.Ask.FLIP) {        // her dice stay as they lie
+                f.flip(-1);
+                f.advance();
+            }
             Segment seg = stage.take();
             Beat b = seg.beat("Inferno: Mage");
             assertNotNull(b);
