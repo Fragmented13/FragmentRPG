@@ -416,3 +416,13 @@ Every engine fact in this tab is from your own notes. The clip names in the Clip
 - Fishing: `fishing-tech-plan.md` sections 3b (effects and sounds), 3e (pages, panels, sprites, the 30 ticks), 3f and 3g (models, lights, panel slides), `boss-research-gobliterator.md` section 10 (clips), and the build log's entry of Nov 7 (interface, effects and game-feel research).
 - Numbers: `rules_v0.py` v0.3.
 - Boards: [the mockups canvas](https://claude.ai/artifact/LTePTHeQssoDujg7nDznRP). Its pictures are drawn outside the game with stand-in creatures, as a timing mock to hold beside the game later.
+
+## The d20 rules on the stage (0.1.32, Dec 12)
+
+The fight in the game plays the d20 rules since 0.1.32, with basic looks until the art pass (the main tab, Art after the game). What they add to a move's beats, none of which moves a timing above:
+
+- **The die lands at half the wind-up.** The move's dice go on the ribbon beside its name ("Fireball 14", "7 / 15, keeps 15 · needs 12") from the middle of the wind-up to the move's end, so the result is read before the move reaches anyone.
+- **Each reading lands with its hit.** Over the target, its word and the die it kept: Crit 19, Hit 14, Graze 9, Miss 3, Sidestep 16. A graze is a hit by the bar (a tint, a jolt, a number, a shove).
+- **A flip waits before the move plays.** When a hero's roll would read better with a die turned over, the fight stops after the order and before the wind-up, the card shows both faces, and the move plays once the answer is in. Otherwise the dice are kept at once.
+- **What answers by itself.** A Payback plays as an action of its own after the blow it answers. The Mage's Afterglow lands again a quarter of a second after the hit's answer. The Healer's Vigil mends 0.2 s after the blow it answers. A Zombie stands back up 0.35 s after its hurt. A Ghoul's numbing, Cowers and Regenerates are words over the unit.
+- **A class power that is quick** (Grit, Draw Deep, an Onrush declared) is a short beat of the potion's length, with the power's name on the ribbon; a Daybreak is a move like a skill on every enemy.

@@ -521,6 +521,12 @@ actions.json; BarTest holds every cue list.
 
 ## The d20 rules in the game (the d20 tab's step 4; after the Java port of Dec 11)
 
+**Built as 0.1.32 on Dec 12** (by Opus, at Angel's "Yes"; tech notes, "The fight on the d20 rules: 0.1.32"): points 1
+to 7 below in basic looks (Art after the game), the columns, clicks on the cells, `/rpg fight coop`. Booted on 0.8.1
+and staged; not installed or seen in the game yet. Left of this step: point 8's install and look, and point 9; 0.8.1's
+key bindings and an interface that sends commands back, each tried in a check first with Angel told; seats for what a
+splitting elite leaves; the Ghoul's standing idle. The text below is the plan as it was written.
+
 The rules are ported and held to the model (`dev.fragment.rpg.d20`; tech notes, "The d20 rules in Java"). The
 stage and the world still play v0.3 (`dev.fragment.rpg.rules`). This step moves the fight in the game over. It is
 a design step first (Fable), then a build, and it needs Angel's eyes: nothing of it is decided.

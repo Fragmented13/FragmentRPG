@@ -476,12 +476,18 @@ quick action and first action (lost if the first wins the fight) are in the mode
 (`Fight.Ask.ONRUSH` in place of `AGAIN`). `SET=slice2` keeps Dec 11's rules and tables (`rules/results/d20/slice2`).
 The party crits twice as often (16.5% of its rolls), and **a party without a healer gains most** (60.2% and 63.6%,
 from 48.1 and 53.8): a healer is worth 8 and 3 points where it was worth 19 and 14.
-**Next: step 3, the d20 fight in the game** (`docs/prompts.md`, "The d20 rules in the game"): the die, the columns,
-flips, the class powers, reactions, a move clicked from its point on the screen or keyed. Basic looks for anything
-new. Before a fight leans on them, two things of 0.8.1 go into a check first, with Angel told: a mod's own key
-bindings (they may end "a number key only counts when it changes the slot in hand") and an interface that sends
-commands back. The Ghoul crawls half under the ground in its own idle: it needs a standing one on the stage. Then
-step 4, a whole run. Mine to do when bosses get their pass, in the model: the Chieftain wild only while enraged, a
+**Step 3, the d20 fight in the game, is built as 0.1.32** (Dec 12, his "Yes" to starting it; by Opus; tech notes,
+"The fight on the d20 rules: 0.1.32"): the stage and the world play `dev.fragment.rpg.d20`; the fight stands in
+columns; a move's dice land on the ribbon at half its wind-up and each reading over its target with the die it kept
+(Crit 19, Graze 9, Miss 3, Sidestep 16); a flip is offered only when turning a die over reads better (left keeps,
+right flips); cell 6 is the class power (an Onrush declared as the Warrior's turn starts); a cell is keyed or clicked;
+what answers by itself is played (Payback as its own action, Vigil, Afterglow, standing back up, numbing, Cowers);
+`/rpg fight coop` puts the four classes in one fight (stand-ins for the three the game has no model of). Basic looks
+throughout. **It boots on 0.8.1 (both boots exit 0) and is staged as `FragmentRPG-0.1.32-a.jar`; installing waits on
+his word, and nothing of it has been seen in the game.** Still to do in step 3: 0.8.1's key bindings of a mod's own
+and an interface that sends commands back, each in a check first with Angel told; the Ghoul's standing idle; seats for
+what a splitting elite leaves. Then delete `dev.fragment.rpg.rules` and give the d20 package its name. Then step 4, a
+whole run. Mine to do when bosses get their pass, in the model: the Chieftain wild only while enraged, a
 trick for the mini-boss, and a boss that is the act's hardest fight for four heroes too.
 Waiting for the art pass (Art after the game), and P3's own: of P3.4's first slice, the bolt, a camera that is on
 the target before a bolt lands and an arcane bolt of our own in place of 0.1.29's stand-in; Fireball's and Frost
@@ -505,7 +511,8 @@ the Hytale style, which is blocks in the world and paintings at the game's own d
 | The d20 tab (drafted Dec 10; what the model plays was taken as the game's rules on Dec 11, the rest is proposed; nothing in the game yet): his calls with his words (27 rows; his ladder, way B, since Dec 12), the die and its four results with their odds and a worked roll, ranks and reach, each creature's trick and the Dungeon's dice, doors, a breather and camps with a price, what a hero carries, the styles, what it would change in the other tabs, step 2 in the simulator (the core: tuned numbers, twelve findings, the model's own numbers), his calls and the first slice in the simulator (the powers and tricks as the model plays them, the tuned numbers, what each part is worth, ten findings, what is left out), sidesteps and the first reactions in the simulator (as the model plays them, the four first drafts it changed, the tuned numbers, what each part is worth, ten findings), its order of work and its open questions; the three paper games behind it and the dice box | `docs/design/d20-draft.md`; `rules/playtests/` (three games, `dicebox.py`) |
 | The d20 rules' reference model: what is in it and what is not, its numbers (`D`) and named sets (`SETS`), how a roll is made and read (two dice, small dice, a Stagger's 5 off), the ranks, the class powers and the tricks (`tricks`, `daybreak`, `onrush`, `stays_down`), the sidestep and the reactions (`sidesteps`, `steps_in`, and in `attack`), the run with its rests, food, dice and doors, the simulated player's rules; its saved tables and how each was made, step 2's beside them; its checks and tools | `rules/rules_d20.py` (its own description first); `rules/results/d20/README.md`, `slice2/README.md`, `slice1/README.md` and `core/README.md`; `rules/tools/check_d20.py`, `tables_d20.py`, `grid_d20.py`, `shape_d20.py`, `tune_d20.py`, `stagger_d20.py` |
 | The d20 rules in Java: what each class is for, the three things a fight asks (an order, a flip, the Onrush as the Warrior's turn comes), what keeps the port equal to the model, what is not ported, the simulator and its player, the tests and their loaded dice, how the old package goes | `docs/tech-notes.md`, "The d20 rules in Java"; the package's own comments (`src/main/java/dev/fragment/rpg/d20`); `rules/tools/export_d20.py`, `run_lines_d20.py`, `run_log_d20.py`; `rules/results/d20/README.md` (the fixtures and their commands) |
-| How a turn looks and moves: the bar for a skill, timings, camera, clips, effects, interface, the eight in-game checks | `docs/design/motion-vfx-gui.md` |
+| How a turn looks and moves: the bar for a skill, timings, camera, clips, effects, interface, the eight in-game checks; the d20 rules on the stage (the die at half the wind-up, readings, a flip before the move, what answers by itself) | `docs/design/motion-vfx-gui.md` |
+| The fight on the d20 rules (0.1.32): what the stage makes of the d20 log (an action open across a take while its roll waits, the die's ribbon, readings as words, Payback queued, Vigil, Afterglow, kills), Battle's three asks, Flips.worth, the bar's cells and clicks, /rpg fight coop and the stand-ins, the tests' helpers, what is not seen yet | `docs/tech-notes.md`, "The fight on the d20 rules: 0.1.32"; `stage/StagePlayer.java`, `world/Battle.java`, `world/Flips.java`, `world/Input.java`, `world/Deck.java`; `src/test/.../stage/Plays.java` |
 | Rules v0.3 in Java (what the stage and the world still play until the d20 rules move into the game): what each class is for, how the world side drives a fight, what keeps the port exact | `docs/tech-notes.md`, "The rules in Java"; then the package's own comments |
 | The stage player: cues, segments, the timings file, which timings are the tab's and which are proposals | `docs/tech-notes.md`, "The stage player"; `src/main/resources/rpg/actions.json` |
 | The fight's interface: its pieces, their ids, what the client takes and what it refuses (check 11), heads cut by a mask, the proof tools | `docs/tech-notes.md`, "The interface in the game: P3.2 as built"; `tools/hud_ui.py`, `tools/hud_proof.py` |
@@ -591,9 +598,9 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   `trace N`; party names and `KEY=value` or `BOSS.dmg=2.5` as in the model; a key the Java rules do not have is
   refused). 6,000 runs take about 8 s; the model needs over 3 minutes. Two more: `lines n` (one line a run) and
   `runlog n` (whole runs fight by fight; `python3 rules/tools/run_log_d20.py n` prints the same from the model, so
-  `diff` shows the first line where the two part ways). `v03` before a command plays rules v0.3's simulator
-  (`sim/RulesSim`), and two of its commands go to it by themselves while the stage still plays v0.3: `cues N`
-  prints a fight as the stage will play it, cue by cue, and `pace n` adds up how long whole runs take to play.
+  `diff` shows the first line where the two part ways). `cues N` prints a fight as the stage will play it, cue by
+  cue, and `pace n` adds up how long whole runs take to play (both on the d20 rules since 0.1.32). `v03` before a
+  command plays rules v0.3's simulator (`sim/RulesSim`) while its package lives.
 - The d20 model: `rules/rules_d20.py` (from `rules/`: `python3 rules_d20.py fights |
   runs | met | tiers | tune | trace`, party names and `KEY=value` as in v0.3's model; a key is one of its own `D` or of
   `rules_v0`'s `K`; `SET=core` is step 2's model, `SET=slice1` the first slice's and `SET=slice2` the rules as taken on

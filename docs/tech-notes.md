@@ -2404,6 +2404,69 @@ morning, before anything else ran on it:
   at when the fight stands on 0.8.1: how a reworked Trork reads, whether a stagger touches the units the stage holds
   (they take no damage of the game's), and `HurtHeavy` for a heavy hit.
 
+### The fight on the d20 rules: 0.1.32 (Dec 12, step 3 of the plan; basic looks)
+
+The stage and the world play `dev.fragment.rpg.d20` since 0.1.32; nothing outside `dev.fragment.rpg.rules` and its
+tests reads rules v0.3 any more, and that package goes when the fight has been seen in the game (prompts, the last
+section). Everything here is a first, basic look (Art after the game): what reads is held by tests, how it looks waits
+for the art pass.
+
+**The stage player (`StagePlayer`)** listens to the d20 log:
+- A move's `rolled` comes after its `action`; the action is built when the stage is taken. An attack or a Daybreak
+  whose roll is not told yet (`Act.waits()`: the fight waits for a hero's flip) stays open across `take()`, and so
+  does whatever is queued behind it: what came before it plays, the action itself once the answer is in.
+- The die: `PANEL roll` at half the wind-up, the move's name in `text`, its dice in `word` ("7 / 15, keeps 15 ·
+  needs 12"; "needs" for one target only), for the rest of the move. The world puts it on the ribbon.
+- Each reading: `NUMBER` miss, graze, damage or crit with its word and the die it kept in `Cue.word` ("Crit 19",
+  "Sidestep 16" when the target stepped a hit into a graze). A graze is a hit for the bar (`BarTest.isHit`).
+- What answers by itself: a Payback (`payback` then its own `rolled` and readings, routed by `forRoll` and `ofRoll`)
+  is an action of its own, queued after the blow it answers, with "Payback" on the ribbon and no skill bar moved; the
+  Mage's Afterglow lands again 250 ms after the hit's answer as `NUMBER struck` (no roll's hit: no hold, no stop);
+  the Healer's Vigil mends 200 ms after the blow, with her mana; a Zombie that stands back up plays `up` 350 ms after
+  its hurt, at 1; a Ghoul's numbing is a word and the keyword `numb`; Cowers and Regenerates are words; a vengeful
+  elite's blow is `NUMBER struck` on its killer 400 ms after it falls. A hit weighs as a kill only when it put its
+  unit down itself (`Hit.kills()`), not when the Afterglow did after it.
+- A class power: Grit, Draw Deep and an Onrush declared are a beat of the potion's length (the power's name on the
+  ribbon, a clip, a word, the health or mana that came of it); a Daybreak is an act built from its roll (the HOLD
+  skill), each undead's reading a word ("Cowers 15", "Stands 6") and the keyword `cowers`.
+- `split` adds what a splitting elite left to the stage's picture only: the fights the world plays have no elites
+  yet, and no seat is worked out for them.
+
+**The world:**
+- `Battle` builds the fight with `Unit.enemy(k, def, stage, NORMAL, false, heroes)` at `stageAt(k, 3)` (the first
+  normal stage of the d20 plan at level 3) and listens with a `Tee` of every d20 event. When a segment has played it
+  asks what the fight waits for (`choose`): an order or an Onrush (the bar comes back up by `PanelCue.barUp` if it was
+  away: an Onrush's second action), or a flip. A flip is offered only when `Flips.worth` finds a die whose turning
+  over reads better (an undead held, a kill, more damage, a better degree, the Afterglow); otherwise the dice are kept
+  at once. `order` declines an asked Onrush only once the order holds (`d20.Fight.problem` judges an order while an
+  Onrush is asked); `sip` and `power` likewise; `power` declares an Onrush (only as the Warrior's turn starts), casts a
+  Daybreak (`Order.power()`) or spends Grit or Draw Deep; `flip(turn)` answers. Each member's last order is kept for
+  the right-click (`lastOrders`).
+- The formation: `stage.json` `seats.ranks` is 2 (columns), and `lay` passes each unit's rank from the rules.
+- `Deck`: cells 1 to 5 the skills, 6 the class power (`POWER`; a kit piece stands in for each power's picture:
+  `POWER_PIECE`), 7 Guard, 8 the Signature, 9 a potion. The card's note says what a member carries ("Flips 2 ·
+  Sidesteps 1", at most 22 characters) where it said "Right-click repeats". A sixth skill (from level 9, the Mage's
+  11) has no cell yet: a choice at a camp, which neither the model nor the game has.
+- `Input`: `poll` watches the hotbar slot in the client's hand (`handHeld`) and raises it when it changes; a click on
+  a cell (`cellAt`: the screen point as check 19 read it, x and y from -1 to +1 with y downward, laid on the 1920 by
+  1080 the interface is drawn for) raises that cell, and a second click on it sends a move that needs no target. The
+  key of the slot still in the client's hand after a click sends nothing: click the cell again.
+- `NumberCue`: a reading's word stands over an enemy (its nameplate) beside the game's own number, and on a party
+  member's row with the number ("Graze 9  -6"); a word alone (`word`) stands as itself.
+- `/rpg fight coop`: the Mage (you), the Tank, the Warrior and the Healer against a Zombie, a Ghoul, a Trork Warrior
+  and a Skeleton Archer, at level 3. A hero the game has no model of stands as the stage's stand-in
+  (`Look.standInLook`: `stage.json` standIn with the Skeleton Archer's clips, sounds and box).
+
+**Tests:** `stage/Plays.java` answers a d20 fight as the world does (a test helper); `d20/Loaded` is public, so the
+stage's tests load their dice. `StagePlayerTest` keeps the tab's three lists with the die's ribbon and the readings
+added (its mask keeps a word and drops what the rules' numbers change); `BarTest` plays every party at seven stages
+on six seeds and holds the bar to grazes too, power beats being no actions, a waiting flip, and an Onrush's second
+action; `cues N` and `pace n` moved to the d20 simulator. 293 tests.
+
+**Not seen in the game yet** (0.1.32 boots on 0.8.1: the validation boot and a full boot on a copy of RPGTEST, both
+exit 0): all of it. Known faults to look for: the ribbon's text is the plain label, not a baked word; the Ghoul
+crawls in its idle; a stand-in hero wears a skeleton and the Mage's cap on its plate.
+
 ## Engine levers for P3 (read 2026-11-29 in the 0.7.7 jar)
 
 Read with `javap` (`-p` for fields); none is used yet, so each needs its first try in the game.

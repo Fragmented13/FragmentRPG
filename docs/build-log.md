@@ -2633,3 +2633,46 @@ of 0.8.1 go into a check first, with Angel told: a mod's own key bindings (they 
 when it changes the slot in hand") and an interface that sends commands back. The Ghoul needs a standing idle on
 the stage; `HurtHeavy` can play for a heavy hit; a reworked Trork to look at. Then delete `dev.fragment.rpg.rules`
 and give the d20 package its name, when the fight has moved.
+
+## 2026-12-12, 15:09 Central on: 0.1.32, the fight in the game on the d20 rules (step 3, basic looks)
+
+His word (16:09 his time): "Yes", to "Want me to start step 3, the d20 fight in your game, now?".
+
+**What 0.1.32 is** (commit `d8da788`; tech notes, "The fight on the d20 rules: 0.1.32"): the stage player and the
+world play `dev.fragment.rpg.d20`; nothing outside the old package and its tests reads rules v0.3. In the fight:
+- the two ranks stand as columns (`stage.json` `seats.ranks` 2, each unit's rank from the rules);
+- a move's dice land on the ribbon at half its wind-up ("Fireball 14", "7 / 15, keeps 15 · needs 12"), and each
+  reading lands over its target with its hit, as a word and the die it kept (Crit 19, Hit 14, Graze 9, Miss 3,
+  Sidestep 16);
+- a flip is offered only when turning a die over reads better (`Flips.worth`): the card shows both faces, left keeps,
+  right flips; otherwise the dice are kept at once;
+- cells 1 to 5 the skills, 6 the class power (Grit and Draw Deep quick, Daybreak an action, an Onrush declared as the
+  Warrior's turn starts; any other order declines it), 7 Guard, 8 the Signature, 9 a potion; a cell is keyed or
+  clicked (the screen point, as check 19 read it), and a second click on it sends a move that needs no target;
+- what answers by itself is played: a Payback as an action of its own after the blow, Vigil, Afterglow (a second
+  landing), a Zombie standing back up, a Ghoul's numbing, Cowers, Regenerates, a vengeful elite's last blow;
+- the card's note says what a member carries ("Flips 2 · Sidesteps 1");
+- `/rpg fight coop`: the Mage (you), the Tank, the Warrior and the Healer (the stage's stand-ins: a skeleton with the
+  Skeleton Archer's clips) against a Zombie, a Ghoul, a Trork Warrior and a Skeleton Archer, at level 3.
+Small changes beside: `d20.Fight.problem` judges an order while an Onrush is asked (the interface declines it only
+once the order holds); `look.json` lands a wolf's Pounce as claws and an archer's Volley as an arrow's hit; the Motion
+tab has a section "The d20 rules on the stage" (rev 58; copy patched).
+
+**Tests**, all on the d20 rules now: `StagePlayerTest` keeps the tab's three lists with loaded dice (the die's ribbon
+and the readings are the only additions: no timing moved); `BarTest` holds the bar on every party at seven stages
+and six seeds, grazes counted as hits, power beats no actions, a waiting flip and an Onrush's second action allowed
+for; `LandingTest` (19 bites where v0.3's fights had over 20: its floor is 10 now), `CueScheduleTest`; `cues` and
+`pace` moved to the d20 simulator; `stage/Plays` and a public `d20/Loaded` for the tests. Found by the tests and
+mended on the way: a graze was not a hit for the bar; an Afterglow kill made its first hit a kill (no shove); the
+Vigil's mana did not show; the Vigil's mend borrowed the enemy's hit picture. 293 tests pass.
+
+**Boots in the VM on 0.8.1**: the validation boot exit 0 (723 lines, no `FAIL`); a full boot on a copy of RPGTEST exit
+0 ("FragmentRPG 0.1.32 ...", "Enabled plugin Fragment:RPG", "Shutdown completed!"; its six SEVERE lines are the game's
+own "[SERR] Reallocate"); the copy's universe removed. Staged as `FragmentDev/FragmentRPG-0.1.32-a.jar`, sha256
+1f97f9c9... checked on the PC. His world was closed (its log ends "Shutdown completed!" at 16:13 his time).
+
+**Asked of him**: whether to install 0.1.32 into his game.
+
+**Open**: his word on the install, then a fight on it (his or mine); 0.8.1's key bindings and an interface that sends
+commands back, each in a check first with him told; the Ghoul's standing idle; seats for what a splitting elite
+leaves; a sixth skill's cell (a camp choice); then the old rules package goes and the d20 package takes its name.
