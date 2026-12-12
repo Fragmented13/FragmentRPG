@@ -49,6 +49,9 @@ public final class HudScenes {
         s.write("hit", s.hit());
         s.write("aim", s.aim());
         s.write("full", s.full());
+        s.write("stage_solo", s.stage(new String[]{"Mage", "Bear", "Wolf", "Owl"}, new String[]{"Wolf", "Ghoul", "Trork Warrior", "Skeleton Archer"}));
+        s.write("stage_coop", s.stage(new String[]{"Tank", "Warrior", "Mage", "Healer"}, new String[]{"Zombie", "Ghoul", "Trork Warrior", "Skeleton Archer"}));
+        s.write("stage_five", s.stage(new String[]{"Tank", "Warrior", "Mage", "Healer"}, new String[]{"Wolf", "Wolf", "Ghoul", "Skeleton Archer", "Trork Doctor Witch"}));
         s.write("check11", s.check11(false));
         s.write("check11_head", s.check11(true));
     }
@@ -65,6 +68,27 @@ public final class HudScenes {
         }
         Files.writeString(out.resolve(name + ".json"), new GsonBuilder().create().toJson(a), StandardCharsets.UTF_8);
         System.out.println(name + ": " + a.size() + " commands");
+    }
+
+    /** The stage's picture (/rpg stage) for a named party and enemies: the first class named is the player. */
+    private UICommandBuilder stage(String[] party, String[] enemies) {
+        List<String> names = new ArrayList<>(List.of(party));
+        List<Boolean> classes = new ArrayList<>();
+        int hero = -1;
+        for (int i = 0; i < party.length; i++) {
+            boolean cls = true;
+            try {
+                data.hero(party[i]);
+            } catch (IllegalArgumentException e) {
+                cls = false;
+            }
+            classes.add(cls);
+            if (cls && hero < 0) hero = i;
+        }
+        names.addAll(List.of(enemies));
+        UICommandBuilder cmd = start();
+        StagePicture.turn(cmd, kit, look, names, classes, hero);
+        return cmd;
     }
 
     private UICommandBuilder start() {

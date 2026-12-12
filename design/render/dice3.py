@@ -690,6 +690,41 @@ class View:
         ps = [self.project(c) for c in s.corners()]
         return min(p[0] for p in ps), min(p[1] for p in ps), max(p[0] for p in ps), max(p[1] for p in ps)
 
+    def outline(self, s):
+        """Stage.outline: a seat's box in the picture as the convex hull of its eight corners."""
+        pts = sorted((p[0], p[1]) for p in (self.project(c) for c in s.corners()))
+
+        def turn(o, a, b):
+            return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+        hull = []
+        for q in pts:
+            while len(hull) >= 2 and turn(hull[-2], hull[-1], q) <= 0:
+                hull.pop()
+            hull.append(q)
+        least = len(hull) + 1
+        for q in reversed(pts[:-1]):
+            while len(hull) >= least and turn(hull[-2], hull[-1], q) <= 0:
+                hull.pop()
+            hull.append(q)
+        return hull[:-1]
+
+
+def meet(a, b, gap):
+    """Stage.meet: do two outlines come nearer than gap px? Not when a line along one of their sides has them gap apart."""
+    for poly in (a, b):
+        for i in range(len(poly)):
+            p, q = poly[i], poly[(i + 1) % len(poly)]
+            nx, ny = q[1] - p[1], p[0] - q[0]
+            ln = math.hypot(nx, ny)
+            if ln < 1e-9:
+                continue
+            nx, ny = nx / ln, ny / ln
+            da = [c[0] * nx + c[1] * ny for c in a]
+            db = [c[0] * nx + c[1] * ny for c in b]
+            if max(da) + gap <= min(db) or max(db) + gap <= min(da):
+                return False
+    return True
+
 
 def look_at(seats, L):
     lo, hi = min(s.f0 for s in seats), max(s.f1 for s in seats)
@@ -716,21 +751,43 @@ def centre(seats, e, at, L, w, h):
     return span
 
 
+def rows_of(seats, e, at, L):
+    """The rows the units span in a picture 1080 high: topmost, lowest."""
+    v = View(e, at, L["fov"], 1920, 1080)
+    ys = [v.project(c)[1] for s in seats for c in s.corners()]
+    return min(ys), max(ys)
+
+
 def fit(seats, L, band=None):
     """Stage.fit: the eye backs off along its line until every unit is inside the picture's free width. band: the
-    rows (at 1080) the units must also stand between, which only a high eye needs: the sketch's own rule."""
+    rows (at 1080) the units must also stand between, which only a high eye needs (Stage.fit with RankNumbers): at
+    each step back the camera is slid across the lane, eye and aim together, until the units stand in the middle of
+    those rows."""
     w, h = 1920, int(round(1920 / ASPECT))
     back = 1.0
     while True:
-        e, at = eye_at(L, back), look_at(seats, L)
+        e, at = list(eye_at(L, back)), look_at(seats, L)
+        ok_rows = True
+        if band:
+            focal = 0.5 * 1080 / math.tan(math.radians(L["fov"]) / 2)
+            for _ in range(8):
+                centre(seats, e, at, L, w, h)
+                lo, hi = rows_of(seats, e, at, L)
+                off = (lo + hi) / 2 - (band[0] + band[1]) / 2
+                if abs(off) < 2:
+                    break
+                far = math.hypot(e[1] - at[1], e[2] - at[2])
+                down = (e[2] - at[2]) / far
+                slide = max(-1, min(1, 0.8 * off * far / focal / max(0.1, down)))
+                e[1] += slide
+                at[1] += slide
         span = centre(seats, e, at, L, w, h)
-        ok = span[0] >= w * L["left"] - 1 and span[1] <= w * (1 - L["right"]) + 1
-        if ok and band:
-            v = View(e, at, L["fov"], 1920, 1080)
-            ys = [v.project(c)[1] for s in seats for c in s.corners()]
-            ok = min(ys) >= band[0] and max(ys) <= band[1]
+        if band:
+            lo, hi = rows_of(seats, e, at, L)
+            ok_rows = lo >= band[0] and hi <= band[1]
+        ok = span[0] >= w * L["left"] - 1 and span[1] <= w * (1 - L["right"]) + 1 and ok_rows
         if ok or back + 0.02 > L["maxBack"]:
-            return e, at, back
+            return tuple(e), at, back
         back += 0.02
 
 
@@ -740,13 +797,55 @@ def tall_px(seats, e, at, L):
     return [v.project((s.f, s.r, 0))[1] - v.project((s.f, s.r, s.tall))[1] for s in seats]
 
 
-def side_columns(units, enemies, L, spread=2.4, rank_gap=0.5):
-    """The other way: each rank a line across the lane, its units spread blocks apart, the tallest farthest from the
-    eye, and every unit as near the middle as the eye sees its box clear of those seated before it, from the nearest
-    eye and the farthest. A sketch: Stage has no such rule."""
+def step_out(name, size, across, start, enemies, rank, placed, views, apart):
+    """Stage.stepOut: a unit's seat in the row `across`, as near the lane's middle as `start` and the units already
+    seated allow: out along the lane until its footprint is clear of theirs and each eye sees its outline apart px
+    from each of theirs."""
     n = STAGE["seats"]
     sign = 1 if enemies else -1
-    views = [View(eye_at(L, b), (L["atF"], L["atR"], L["atU"]), L["fov"], 1920, int(round(1920 / ASPECT))) for b in (1.0, L["maxBack"])]
+    inner = start
+    s = None
+    for _ in range(2000):
+        s = Seat(name, sign * (inner + size[0]), across, size, enemies, rank)
+        clear = True
+        for p in placed:
+            if s.f0 < p.f1 + n["gap"] and s.f1 > p.f0 - n["gap"] and s.r0 < p.r1 + 0.05 and s.r1 > p.r0 - 0.05:
+                clear = False
+            for v in views:
+                if clear and meet(v.outline(s), v.outline(p), apart):
+                    clear = False
+            if not clear:
+                break
+        if clear:
+            break
+        inner += 0.02
+    return s
+
+
+def rows_for(group, rows, taken, start, enemies, placed, views, apart):
+    """Stage.rowsFor: the back units (tallest first) in rows of the front rank, each in a row of its own: the seats of
+    the way that ends nearest the lane's middle; of ways as short, the first tried."""
+    if len(taken) == len(group):
+        return list(taken)
+    best, best_far = None, float("inf")
+    for k, row in enumerate(rows):
+        name = group[len(taken)][0]
+        seat = step_out(name, unit_size(name), row, start, enemies, "back", placed + taken, views, apart)
+        way = rows_for(group, rows[:k] + rows[k + 1:], taken + [seat], start, enemies, placed, views, apart)
+        far = max(t.outer for t in way)
+        if far < best_far - 0.03:
+            best, best_far = way, far
+    return best
+
+
+def side_columns(units, enemies, L, spread=2.6, rank_gap=0.5, apart=8.0):
+    """The other way: each rank a line across the lane, its units spread blocks apart, the tallest farthest from the
+    eye, and every unit as near the middle as the eye sees its box's outline apart px clear of those seated before it,
+    from the nearest eye and the farthest; a back rank no larger than the front one stands in the front rank's rows,
+    by the way that keeps the side shortest. Stage.columns (one side, one spread) is this rule in Java since the trial
+    of Dec 11, and RanksTest holds the two to the same numbers."""
+    n = STAGE["seats"]
+    views = [View(eye_at(L, b), (L["atF"], L["atR"], L["atU"]), L["fov"], 1920, 1080) for b in (1.0, L["maxBack"])]
     out, start = [], n["front"]
     for rank in ("front", "back"):
         group = sorted([u for u in units if u[1] == rank], key=lambda u: -unit_size(u[0])[3])
@@ -754,36 +853,46 @@ def side_columns(units, enemies, L, spread=2.4, rank_gap=0.5):
             continue
         widths = [2 * unit_size(u[0])[2] for u in group]
         r = -(sum(widths) + spread * (len(group) - 1)) / 2.0
-        seated = []
-        for (name, _rank), wide in zip(group, widths):
-            size = unit_size(name)
-            inner = start
-            for _ in range(2000):
-                s = Seat(name, sign * (inner + size[0]), r + wide / 2.0, size, enemies, rank)
-                clear = True
-                for p in out + seated:
-                    if s.f0 < p.f1 + n["gap"] and s.f1 > p.f0 - n["gap"] and s.r0 < p.r1 + 0.05 and s.r1 > p.r0 - 0.05:
-                        clear = False
-                    for v in views:
-                        a, b = v.box(s), v.box(p)
-                        if a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1]:
-                            clear = False
-                    if not clear:
-                        break
-                if clear:
-                    break
-                inner += 0.02
-            seated.append(s)
-            r += wide + spread
+        rows = sorted(p.r for p in out) if rank == "back" and len(group) <= len(out) else []
+        if rows:
+            seated = rows_for(group, rows, [], start, enemies, out, views, apart)
+        else:
+            seated = []
+            for (name, _rank), wide in zip(group, widths):
+                seated.append(step_out(name, unit_size(name), r + wide / 2.0, start, enemies, rank, out + seated, views, apart))
+                r += wide + spread
         out += seated
         start = max(p.outer for p in seated) + rank_gap
     return out
 
 
+SPREAD_STEP = 0.4
+
+
+def columns(party, foes, L, H):
+    """Stage.columns: each side stood at every spread from the widest down to the tightest, every pair fitted, and the
+    pair seen from nearest kept; of pairs as near, the one with the wider rows. Returns seats, eye, at, back, spreads."""
+    spreads, k = [], 0
+    while H["spread"] - SPREAD_STEP * k > H["tight"] - 1e-9:
+        spreads.append(H["spread"] - SPREAD_STEP * k)
+        k += 1
+    ours = [side_columns(party, False, L, sp, H["column_gap"], H["apart"]) for sp in spreads]
+    theirs = [side_columns(foes, True, L, sp, H["column_gap"], H["apart"]) for sp in spreads]
+    best = None
+    for i, a in enumerate(ours):
+        for j, b in enumerate(theirs):
+            e, at, back = fit(a + b, L, band=H["band"])
+            if best is None or back < best[3] - 1e-9:
+                best = (a + b, e, at, back, (spreads[i], spreads[j]))
+    return best
+
+
 PARTY = [("Bear", "front"), ("Wolf", "front"), ("Mage", "back"), ("Owl", "back")]          # by threat, as StageTable's "solo"
 FOES = [("Wolf", "front"), ("Ghoul", "front"), ("Trork Warrior", "front"), ("Skeleton Archer", "back")]
 RANK_GAP = 1.2
-HIGH = dict(pitch=33.0, spread=2.4, band=(260, 860))        # the rows left free between the move's ribbon and the bar
+# The columns' numbers, as stage.json has them since the trial of Dec 11 ("twoRanks", "camera.columns"): the eye as far
+# from what it looks at as today's and 33 degrees down, and the rows left free between the move's ribbon and the bar
+HIGH = dict(pitch=33.0, from_r=10.65, from_u=6.92, at_r=0.0, at_u=0.7, spread=2.6, tight=1.0, column_gap=0.5, apart=8.0, band=(248, 790))
 
 
 def model_ranks():
@@ -803,32 +912,28 @@ def layouts():
         seats = side_line(PARTY, False, L, gap) + side_line(FOES, True, L, gap)
         e, at, back = fit(seats, L)
         out[key] = dict(seats=seats, eye=e, at=at, back=back, lens=L, tall=tall_px(seats, e, at, L))
-    reach = math.hypot(L["fromR"], L["fromU"])
-    p = math.radians(HIGH["pitch"])
-    across = 0.0                                # what the eye looks at, across the lane: slid until the units stand in the band's middle
-    for _ in range(8):
-        Lh = lens(fromR=reach * math.cos(p), fromU=reach * math.sin(p), atR=across, atU=0.7)
-        seats = side_columns(PARTY, False, Lh, HIGH["spread"]) + side_columns(FOES, True, Lh, HIGH["spread"])
-        e, at, back = fit(seats, Lh, band=HIGH["band"])
-        v = View(e, at, Lh["fov"], 1920, 1080)
-        ys = [v.project(c)[1] for s in seats for c in s.corners()]
-        off = (min(ys) + max(ys)) / 2 - sum(HIGH["band"]) / 2
-        if abs(off) < 4:
-            break
-        across += off / 100.0 / math.sin(p) * 0.8
-    out["columns"] = dict(seats=seats, eye=e, at=at, back=back, lens=Lh, tall=tall_px(seats, e, at, Lh))
+    Lh = lens(fromR=HIGH["from_r"], fromU=HIGH["from_u"], atR=HIGH["at_r"], atU=HIGH["at_u"])
+    assert abs(math.degrees(math.atan2(HIGH["from_u"], HIGH["from_r"])) - HIGH["pitch"]) < 0.1
+    seats, e, at, back, spreads = columns(PARTY, FOES, Lh, HIGH)
+    out["columns"] = dict(seats=seats, eye=e, at=at, back=back, lens=Lh, tall=tall_px(seats, e, at, Lh), spreads=spreads)
+    # and the plain rule, every row at the widest spread: true columns, which three rows of fill the picture's height
+    seats = (side_columns(PARTY, False, Lh, HIGH["spread"], HIGH["column_gap"], HIGH["apart"])
+             + side_columns(FOES, True, Lh, HIGH["spread"], HIGH["column_gap"], HIGH["apart"]))
+    e, at, back = fit(seats, Lh, band=HIGH["band"])
+    out["wide"] = dict(seats=seats, eye=e, at=at, back=back, lens=Lh, tall=tall_px(seats, e, at, Lh), spreads=(HIGH["spread"],) * 2)
     return out
 
 
 def print_seats(lay):
-    for key in ("today", "line", "columns"):
+    for key in ("today", "line", "columns", "wide"):
         v = lay[key]
         e, at = v["eye"], v["at"]
         down = math.degrees(math.atan2(e[2] - at[2], e[1] - at[1]))
-        print("%s: eye f %.2f r %.2f u %.2f (%.0f degrees down), %.2f times back, looks at f %.2f; %.1f blocks end to end" % (
-            key, e[0], e[1], e[2], down, v["back"], at[0], max(s.f1 for s in v["seats"]) - min(s.f0 for s in v["seats"])))
+        print("%s: eye f %.3f r %.3f u %.3f (%.0f degrees down), %.2f times back, looks at f %.3f r %.3f; %.1f blocks end to end%s" % (
+            key, e[0], e[1], e[2], down, v["back"], at[0], at[1], max(s.f1 for s in v["seats"]) - min(s.f0 for s in v["seats"]),
+            "; rows %.1f and %.1f apart" % v["spreads"] if "spreads" in v else ""))
         for s, t in zip(v["seats"], v["tall"]):
-            print("   %-16s %-5s f %6.2f r %5.2f  %3.0f px tall" % (s.name, s.rank, s.f, s.r, t))
+            print("   %-16s %-5s f %7.3f r %6.3f  %5.1f px tall" % (s.name, s.rank, s.f, s.r, t))
 
 
 # ------------------------------------------------------------------------------------------------ board 3: the ranks
@@ -1057,12 +1162,13 @@ def board_ranks(ex, lay):
     b.say("A higher eye, %d degrees down. Each rank stands across the lane, the tallest farthest from you." % round(HIGH["pitch"]))
     b.picture(sizes_table(lay), frame=False, gap=8)
     ratio = [c / t for c, t in zip(by_name(cols), by_name(today))]
-    assert 0.9 < sum(ratio) / len(ratio) < 1.1 and min(ratio) > 0.9, "the columns are no longer about today's size: say what they are"
-    b.say("How tall each stands on a 1080 screen. The gap costs the line about %d%% of today's size. The columns come out about as "
-          "large as today, some a little larger and some a little smaller. The line is the safe build: nothing else changes. "
-          "The columns read as ranks at a glance, and they need a new camera for everything built so far (creatures seen from "
-          "above, hits drawn for a level eye). Block figures cannot settle that: I would stand both in your game."
-          % round(100 * (1 - mage(line) / float(mage(today)))))
+    mean = sum(ratio) / len(ratio)
+    assert mean > 1.0 and min(ratio) > 0.9, "the columns are no longer larger than today: say what they are"
+    b.say("How tall each stands on a 1080 screen. The gap costs the line about %d%% of today's size. The columns come out "
+          "%d%% larger than today on average: each side's rows stand as near as shows its units largest. The line is the safe "
+          "build: nothing else changes. The columns read as ranks at a glance, and they need a new camera for everything built "
+          "so far (creatures seen from above, hits drawn for a level eye). Block figures cannot settle that: I would stand both "
+          "in your game." % (round(100 * (1 - mage(line) / float(mage(today)))), round(100 * (mean - 1))))
     b.save("d20_board_3_two_ranks.jpg")
 
 

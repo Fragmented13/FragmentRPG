@@ -59,16 +59,16 @@ final class RpgCommand extends AbstractCommandCollection {
             Checks.stop(player.getUuid());
             if (b == null && !check) ctx.sendMessage(Message.raw("You are not in a fight or a check.").color("#9fc4ff"));
         }, "when"));
-        addSubCommand(new Simple("check", "Run engine check 1 to 11, 14 or 16 to 18 (each logs lines starting [FragmentRPG check N])", (ctx, store, ref, player, world, w) -> {
+        addSubCommand(new Simple("check", "Run engine check 1 to 11, 14 or 16 to 19 (each logs lines starting [FragmentRPG check N])", (ctx, store, ref, player, world, w) -> {
             if (w.length == 0) {
-                ctx.sendMessage(Message.raw("/rpg check <1-11, 14, 16, 17 or 18>: " + Checks.list()).color("#9fc4ff"));
+                ctx.sendMessage(Message.raw("/rpg check <1-11, 14 or 16-19>: " + Checks.list()).color("#9fc4ff"));
                 return;
             }
             int n;
             try {
                 n = Integer.parseInt(w[0]);
             } catch (NumberFormatException e) {
-                ctx.sendMessage(Message.raw("The checks are numbered 1 to 11, 14 and 16 to 18.").color("#ff8a7a"));
+                ctx.sendMessage(Message.raw("The checks are numbered 1 to 11, 14 and 16 to 19.").color("#ff8a7a"));
                 return;
             }
             // a check's own words: the first, and whatever follows it as one string (check 17 takes up to three)
@@ -77,7 +77,7 @@ final class RpgCommand extends AbstractCommandCollection {
             ctx.sendMessage(why != null ? Message.raw(why).color("#ff8a7a")
                     : Message.raw("Check " + n + " is running; its lines go to the server log. /rpg stop ends it.").color("#9fe39a"));
         }, "n", "what", "more", "last"));
-        addSubCommand(new Simple("stage", "Stand a formation without a fight: /rpg stage [test|solo|coop|boss|wolves|duel], or a party and enemies; set <key> <number>; save", (ctx, store, ref, player, world, w) -> {
+        addSubCommand(new Simple("stage", "Stand a formation without a fight: /rpg stage [test|solo|coop|boss|wolves|duel], or a party and enemies; echelon, line or columns [formation]; set <key> <number>; save", (ctx, store, ref, player, world, w) -> {
             Look look = plugin.look();
             if (w.length > 0 && w[0].equalsIgnoreCase("save")) {
                 plugin.info("stage.json as it stands:%n%s", look.stageJson());
@@ -85,6 +85,19 @@ final class RpgCommand extends AbstractCommandCollection {
                 return;
             }
             String[] show = w;
+            // a trial (Dec 11): the two ranks as today's echelon, as one line in two groups, or as two columns
+            int way = w.length == 0 ? -1 : w[0].equalsIgnoreCase("echelon") ? 0 : w[0].equalsIgnoreCase("line") ? 1 : w[0].equalsIgnoreCase("columns") ? 2 : -1;
+            if (way >= 0) {
+                String why = look.set("seats.ranks", way);
+                if (why != null) {
+                    ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
+                    return;
+                }
+                ctx.sendMessage(Message.raw("The two ranks stand as " + (way == 2 ? "two columns" : way == 1 ? "one line in two groups" : "the echelon")
+                        + " on the stage until the server stops. A fight still stands in the echelon.").color("#9fe39a"));
+                show = w.length > 1 ? java.util.Arrays.copyOfRange(w, 1, w.length) : Checks.lastStage(player.getUuid());
+                if (show == null) show = new String[]{"solo"};
+            }
             if (w.length > 0 && w[0].equalsIgnoreCase("set")) {
                 if (w.length < 3 || Double.isNaN(number(w[2]))) {
                     ctx.sendMessage(Message.raw("/rpg stage set <key> <number>, as: /rpg stage set camera.fov 50, or light.hour 17.5 (0: the world's own).").color("#ff8a7a"));

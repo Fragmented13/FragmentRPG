@@ -79,7 +79,7 @@ final class Battle {
     static final long BODY_MS = 4000;
     private static final String HEALTH_MOD = "FragmentRPG_Battle";
     /** Hytale's own HUD parts hidden during a fight (and shown again after). */
-    private static final HudComponent[] HIDDEN = {HudComponent.Hotbar, HudComponent.Health, HudComponent.Mana, HudComponent.Stamina,
+    static final HudComponent[] HIDDEN = {HudComponent.Hotbar, HudComponent.Health, HudComponent.Mana, HudComponent.Stamina,
             HudComponent.Reticle, HudComponent.Compass, HudComponent.StatusIcons, HudComponent.UtilitySlotSelector, HudComponent.AmmoIndicator,
             HudComponent.Oxygen, HudComponent.InputBindings};
 

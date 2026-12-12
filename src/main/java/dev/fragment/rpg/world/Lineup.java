@@ -29,6 +29,8 @@ final class Lineup {
     final Stage.Shot shot;
     /** The overview's eye and what it looks at, in the world. */
     final Vector3d eye, at;
+    /** Stood as columns: the blocks between two rows on the party's side and on the enemies' (Stage.columns chose them); else 0. */
+    double partySpread, enemySpread;
 
     private Lineup(Arena arena, List<Stage.Seat> party, List<Stage.Seat> enemies, Stage.Shot shot) {
         this.arena = arena;
@@ -45,18 +47,48 @@ final class Lineup {
      * given. The player is not moved: the arena's middle is found from the hero's seat.
      */
     static Lineup lay(Look look, World world, Vector3d feet, double yaw, List<Stage.Size> party, List<Double> threat, int hero, List<Stage.Size> enemies) {
+        return lay(look, world, feet, yaw, party, null, threat, hero, enemies, null, Stage.Ranks.ECHELON);
+    }
+
+    /**
+     * The same for a formation whose units have a rank (the d20 rules' front and back), stood one of the three ways
+     * (Stage.Ranks): a trial behind /rpg stage. partyBack and enemyBack say of each unit whether it is of the back
+     * rank; the echelon does not ask.
+     */
+    static Lineup lay(Look look, World world, Vector3d feet, double yaw, List<Stage.Size> party, List<Boolean> partyBack, List<Double> threat, int hero,
+                      List<Stage.Size> enemies, List<Boolean> enemyBack, Stage.Ranks ranks) {
         List<Integer> order = new ArrayList<>();
         for (int i = 0; i < party.size(); i++) order.add(i);
         order.sort((a, b) -> Double.compare(threat.get(b), threat.get(a)));
         List<Stage.Size> front = new ArrayList<>();
-        for (int i : order) front.add(party.get(i));
-        Stage.Lens lens = look.lens();
-        List<Stage.Seat> seats = Stage.formation(front, enemies, look.numbers(), lens);
+        List<Boolean> frontBack = new ArrayList<>();
+        for (int i : order) {
+            front.add(party.get(i));
+            frontBack.add(partyBack != null && partyBack.get(i));
+        }
+        Stage.Lens lens = look.lens(ranks);
+        List<Stage.Seat> seats;
+        Stage.Shot shot;
+        double partySpread = 0, enemySpread = 0;
+        if (ranks == Stage.Ranks.COLUMNS) {
+            Stage.Columns c = Stage.columns(front, frontBack, enemies, enemyBack, look.numbers(), look.rankNumbers(), lens, ASPECT);
+            seats = c.seats();
+            shot = c.shot();
+            partySpread = c.partySpread();
+            enemySpread = c.enemySpread();
+        } else {
+            seats = ranks == Stage.Ranks.ECHELON ? Stage.formation(front, enemies, look.numbers(), lens)
+                    : Stage.formation(front, frontBack, enemies, enemyBack, look.numbers(), look.rankNumbers(), lens, ranks);
+            shot = Stage.fit(seats, lens, ASPECT);
+        }
         Stage.Seat[] mine = new Stage.Seat[party.size()];
         for (int k = 0; k < order.size(); k++) mine[order.get(k)] = seats.get(k);
         Stage.Seat h = mine[hero];
         Arena arena = Arena.forSeat(feet, yaw, look, world, h.f(), h.r());
-        return new Lineup(arena, List.of(mine), new ArrayList<>(seats.subList(party.size(), seats.size())), Stage.fit(seats, lens, ASPECT));
+        Lineup l = new Lineup(arena, List.of(mine), new ArrayList<>(seats.subList(party.size(), seats.size())), shot);
+        l.partySpread = partySpread;
+        l.enemySpread = enemySpread;
+        return l;
     }
 
     /**

@@ -54,6 +54,10 @@ final class Checks {
         Runnable everyTick;
         long until;
         boolean clicks;
+        /** Check 19 counts the pointer's moves the client sends, for the player whose entity this is. */
+        Ref<EntityStore> self;
+        final int[] moves = new int[1];
+        final float[] pointer = new float[2];
         Arena arena;
         CheckHud hud;
         Vector3d eye, at;
@@ -151,8 +155,9 @@ final class Checks {
             case 16 -> sixteen(r, arg, more);
             case 17 -> seventeen(r, arg, more);
             case 18 -> eighteen(r, arg, more);
+            case 19 -> nineteen(r, store, ref);
             case STAGE -> stage(r, store, ref, arg, more);
-            default -> "The checks are 1 to 11 (12 and 13 are not built), 14, 16, 17 and 18.";
+            default -> "The checks are 1 to 11 (12 and 13 are not built), 14 and 16 to 19.";
         };
     }
 
@@ -201,10 +206,32 @@ final class Checks {
             String what = seat >= 0 ? "unit " + (seat + 1) : target == null ? "nothing" : "something else";
             String predicted = "";
             if (seat >= 0 && r.hud != null) predicted = String.format(" (the HUD box was put at %d, %d)", r.hud.x[seat], r.hud.y[seat]);
+            if ((r.n == 19 || r.n == STAGE) && screen != null) predicted = reading(screen.x(), screen.y());
             log(r.n, "%s click at %d ms on %s, screen point %s, client time %d%s", left ? "left" : "right", t, what,
-                    screen == null ? "none" : String.format("%.3f, %.3f", screen.x(), screen.y()), clientTime, predicted);
+                    screen == null ? "none" : String.format("%.4f, %.4f", screen.x(), screen.y()), clientTime, predicted);
         });
         return true;
+    }
+
+    /**
+     * Check 19: a screen point read two ways as a place in a picture 1920 by 1080, its y growing downward or upward
+     * (check 4 showed the point runs about a middle of 0, 0; which way y grows it did not), and the cell of the bar
+     * that place is on, by the markup's own numbers. One of the two readings names the cells as they are clicked.
+     */
+    static String reading(double x, double y) {
+        double px = (x + 1) / 2 * 1920, down = (y + 1) / 2 * 1080, up = (1 - y) / 2 * 1080;
+        return String.format("; in a picture 1920 by 1080 that is %.0f, %.0f if y grows downward (%s) and %.0f, %.0f if upward (%s)",
+                px, down, cellAt(px, down), px, up, cellAt(px, up));
+    }
+
+    /** The bar's cell a place of a picture 1920 by 1080 is on, as the markup lays the bar: "cell 3", or "no cell". */
+    static String cellAt(double px, double py) {
+        int top = 1080 - BattleHud.BAR_H + BattleHud.CELL_TOP;
+        for (int i = 0; i < BattleHud.KEYS; i++) {
+            int left = (1920 - BattleHud.BAR_W) / 2 + BattleHud.cellLeft(i);
+            if (px >= left && px < left + BattleHud.CELL && py >= top && py < top + BattleHud.CELL) return "cell " + (i + 1);
+        }
+        return "no cell";
     }
 
     private static void clear(Run r) {
@@ -549,6 +576,68 @@ final class Checks {
     }
 
     // ---- 8. seven nameplates, the turn rail, a party plate and the skill bar updated every tick for 30 s
+
+    // ---- 19. where a click lands on the bar: a numbered move is to be clicked as well as pressed (Angel, Dec 11)
+
+    /**
+     * The fight's bar under the fight's camera, which frees the pointer, and every click logged with its screen point.
+     * A HUD has no events of its own, so a cell can only be clicked by that point: this shows the point's units,
+     * whether a click over a piece of the HUD is sent at all, and how the bar lies in the player's window. It also
+     * counts the pointer's moves the client sends (the fight's camera asks for them).
+     */
+    private static String nineteen(Run r, Store<EntityStore> store, Ref<EntityStore> ref) {
+        com.hypixel.hytale.server.core.entity.entities.Player p = store.getComponent(ref, com.hypixel.hytale.server.core.entity.entities.Player.getComponentType());
+        if (p == null) return "Could not find you as a player.";
+        Look look = RpgPlugin.get().look();
+        Kit kit = RpgPlugin.get().kit();
+        BattleHud hud = new BattleHud(r.player, kit);
+        r.hud = CheckHud.battle(p, r.player, hud);
+        Vector3d[] o = CameraCue.overviewShot(r.arena, look);
+        r.eye = o[0];
+        r.at = o[1];
+        new BattleCamera(r.player).shot(o[0], o[1], 1f);
+        UICommandBuilder cmd = new UICommandBuilder();
+        List<BattleHud.Pennant> order = new ArrayList<>();
+        for (String mark : new String[]{"Face_Mage", "Mark_Bear", "Mark_Wolf", "Mark_Skull"}) order.add(new BattleHud.Pennant(BattleHud.Face.piece(mark), !mark.equals("Face_Mage") && !mark.equals("Mark_Bear"), false));
+        BattleHud.rail(cmd, kit, 1, order, 0, "YOUR TURN", BattleHud.Pics.NONE);
+        BattleHud.partyRow(cmd, kit, 0, 1, true, true, "check 19", "Hero", 3, BattleHud.Face.piece("Face_Mage"), true, BattleHud.Pics.NONE);
+        BattleHud.partyHp(cmd, kit, 0, 54, 54);
+        BattleHud.partyMana(cmd, kit, 0, 64, 64);
+        BattleHud.barAt(cmd, BattleHud.BAR_IN);
+        BattleHud.barShown(cmd, true);
+        for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, CHECK8[i], false);
+        hud.send(cmd);
+        r.clicks = true;
+        r.self = ref;
+        StringBuilder lefts = new StringBuilder();
+        for (int i = 0; i < BattleHud.KEYS; i++) lefts.append(i == 0 ? "" : ", ").append((1920 - BattleHud.BAR_W) / 2 + BattleHud.cellLeft(i));
+        log(19, "the bar as the markup lays it in a picture 1920 by 1080: nine cells %d px square, their tops at row %d, their lefts at columns %s",
+                BattleHud.CELL, 1080 - BattleHud.BAR_H + BattleHud.CELL_TOP, lefts);
+        long[] last = {0};
+        r.everyTick = () -> {
+            long now = System.currentTimeMillis();
+            if (now - last[0] < 5000) return;
+            if (last[0] > 0) log(19, "%d moves of the pointer sent in 5 s; the last at screen point %.4f, %.4f", r.moves[0], r.pointer[0], r.pointer[1]);
+            last[0] = now;
+            r.moves[0] = 0;
+        };
+        ask(r, "the skill bar is up for 90 s. Click each of its nine cells once, left to right; then the first face of the turn order at the top; "
+                + "then the grass in the middle of the picture; then as near the picture's lower right corner as you can. Each click logs where it landed.");
+        r.until = 90000;
+        return null;
+    }
+
+    /** A move of the pointer, as the client sends them under the fight's camera: counted while check 19 listens. */
+    static void moved(Ref<EntityStore> player, Vector2fc screen) {
+        if (RUNNING.isEmpty() || player == null || screen == null) return;
+        for (Run r : RUNNING.values()) {
+            if (r.self != null && r.self.equals(player)) {
+                r.moves[0]++;
+                r.pointer[0] = screen.x();
+                r.pointer[1] = screen.y();
+            }
+        }
+    }
 
     private static String eight(Run r, Store<EntityStore> store, Ref<EntityStore> ref) {
         if (r.arena.problem != null) return "This spot will not hold the seats: " + r.arena.problem + ".";
@@ -1546,6 +1635,10 @@ final class Checks {
         List<Ref<EntityStore>> refs = new ArrayList<>();
         List<Stage.Size> mine = new ArrayList<>(), theirs = new ArrayList<>();
         List<Double> threat = new ArrayList<>();
+        // which way the two ranks stand (a trial: stage.json seats.ranks), and each unit's rank by the d20 rules
+        Stage.Ranks ranks = look.ranks();
+        dev.fragment.rpg.d20.RulesData d20 = dev.fragment.rpg.d20.RulesData.defaults();
+        List<Boolean> mineBack = new ArrayList<>(), theirsBack = new ArrayList<>(), classes = new ArrayList<>();
         int hero = -1;
         Vector3d wait = new Vector3d(feet).add(r.arena.fx * 3, 0, r.arena.fz * 3);       // where a creature is spawned, to learn its size
         for (String raw : partySpec.split("[+,]")) {
@@ -1578,6 +1671,8 @@ final class Checks {
             names.add(name);
             refs.add(npc);
             mine.add(box);
+            mineBack.add(Ranked.back(d20, name, isHero ? Ranked.HERO : Ranked.ALLY));
+            classes.add(isHero);
             threat.add(def.threat);
         }
         if (hero < 0) return "The party needs a hero for you to stand as (Mage, Warrior, Healer or Tank).";
@@ -1592,13 +1687,16 @@ final class Checks {
             names.add(name);
             refs.add(npc);
             theirs.add(l.box().scaled(Lineup.scale(store, npc)));
+            theirsBack.add(Ranked.back(d20, name, Ranked.ENEMY));
         }
         if (theirs.isEmpty()) return "Name at least one enemy.";
-        Lineup l = Lineup.lay(look, r.world, feet, yaw, mine, threat, hero, theirs);
+        Lineup l = Lineup.lay(look, r.world, feet, yaw, mine, mineBack, threat, hero, theirs, theirsBack, ranks);
         List<Stage.Seat> seats = l.all();
         List<Stage.Seen> seen = Stage.covered(seats, l.shot, look.fov(), 1920, 1080, 4);
         StringBuilder floor = new StringBuilder();
-        ask(r, String.format("the stage: lens %.0f, eye %.1f along, %.1f out, %.1f up, %.2f times its nearest", look.fov(), l.shot.eye()[0], l.shot.eye()[1], l.shot.eye()[2], l.shot.back()));
+        String way = ranks == Stage.Ranks.COLUMNS ? String.format("two columns (rows %.1f blocks apart on your side, %.1f on theirs)", l.partySpread, l.enemySpread)
+                : ranks == Stage.Ranks.LINE ? "one line, two groups" : "the echelon";
+        ask(r, String.format("the stage, %s: lens %.0f, eye %.1f along, %.1f out, %.1f up, %.2f times its nearest", way, look.fov(), l.shot.eye()[0], l.shot.eye()[1], l.shot.eye()[2], l.shot.back()));
         for (int i = 0; i < seats.size(); i++) {
             Stage.Seat s = seats.get(i);
             Vector3d at = l.arena.at(s.f(), s.r(), 0);
@@ -1609,7 +1707,8 @@ final class Checks {
             String why = l.arena.floor(at);
             if (why != null) floor.append(' ').append(names.get(i)).append("'s seat ").append(why).append(';');
             Stage.Seen v = seen.get(i);
-            log(STAGE, "%-18s f %6.2f r %5.2f  %3.0f%% shown  %3.0f px tall  x %4.0f..%4.0f  y %4.0f..%4.0f", names.get(i), s.f(), s.r(), 100 * v.shown(), v.tallPx(), v.x0(), v.x1(), v.y0(), v.y1());
+            boolean isBack = i < mine.size() ? mineBack.get(i) : theirsBack.get(i - mine.size());
+            log(STAGE, "%-18s %-5s f %6.2f r %5.2f  %3.0f%% shown  %3.0f px tall  x %4.0f..%4.0f  y %4.0f..%4.0f", names.get(i), isBack ? "back" : "front", s.f(), s.r(), 100 * v.shown(), v.tallPx(), v.x0(), v.x1(), v.y0(), v.y1());
         }
         StringBuilder line = new StringBuilder();
         for (int i = 0; i < seats.size(); i++) line.append(String.format("%s%s %.0f%% %.0f px", i == 0 ? "" : ", ", names.get(i), 100 * seen.get(i).shown(), seen.get(i).tallPx()));
@@ -1628,22 +1727,28 @@ final class Checks {
                 Quiet.once("lighting the stage", e);
             }
         }
+        // the fight's interface as a turn of the hero's shows it, so that the formation is seen among its panels; a click
+        // logs where it landed, read as a place on the bar (a numbered move is to be clicked too: Angel, Dec 11)
+        try {
+            com.hypixel.hytale.server.core.entity.entities.Player p = store.getComponent(ref, com.hypixel.hytale.server.core.entity.entities.Player.getComponentType());
+            if (p != null) {
+                BattleHud hud = new BattleHud(r.player, RpgPlugin.get().kit());
+                r.hud = CheckHud.battle(p, r.player, hud);
+                UICommandBuilder cmd = new UICommandBuilder();
+                StagePicture.turn(cmd, RpgPlugin.get().kit(), look, names, classes, hero);
+                hud.send(cmd);
+                r.clicks = true;
+            }
+        } catch (RuntimeException e) {
+            Quiet.once("the stage's interface", e);
+        }
         LAST_STAGE.put(r.player.getUuid(), new String[]{partySpec, enemySpec});
         r.until = 20 * 60_000L;
         return null;
     }
 
-    /** Check 8's skill bar: nine cells as a Mage's turn would show them. */
-    private static final BattleHud.Cell[] CHECK8 = {
-            new BattleHud.Cell("Skill_Strike", true, "FREE", BattleHud.INK, "Strike", false, -1),
-            new BattleHud.Cell("Skill_Fireball", true, "12", BattleHud.BLUE, "Fireball", false, -1),
-            new BattleHud.Cell("Skill_FrostBolt", false, "10", BattleHud.BLUE, "Frost Bolt", true, -1),
-            new BattleHud.Cell("Skill_Lock", false, null, null, "Lv 5", false, -1),
-            new BattleHud.Cell("Skill_Lock", false, null, null, "Lv 7", false, -1),
-            new BattleHud.Cell("Skill_Lock", false, null, null, "Lv 9", false, -1),
-            new BattleHud.Cell("Skill_Guard", true, "+7", BattleHud.BLUE, "Guard", false, -1),
-            new BattleHud.Cell("Skill_Inferno", false, "30%", BattleHud.SIG, "Inferno", true, 30),
-            new BattleHud.Cell("Skill_Potion", true, "x2", BattleHud.INK, "Potion", false, -1)};
+    /** Check 8's skill bar: nine cells as a Mage's turn would show them (the stage's picture has the same). */
+    private static final BattleHud.Cell[] CHECK8 = StagePicture.CELLS;
 
     // ---- 11. what the interface of look A is built from, each construct tried once (prompt P3.2, step 1)
 
@@ -1693,10 +1798,24 @@ final class Checks {
         String key;
         PlateHud plates;
 
+        /** The game's own HUD parts that were showing when a check hid them as a fight does: remove() shows them again. */
+        java.util.Set<com.hypixel.hytale.protocol.packets.interface_.HudComponent> saved;
+
         static CheckHud wrap(com.hypixel.hytale.server.core.entity.entities.player.hud.CustomUIHud hud) {
             CheckHud c = new CheckHud();
             c.hud = hud;
             c.key = hud instanceof ConstructHud ? ConstructHud.KEY : BattleHud.KEY;
+            return c;
+        }
+
+        /** The fight's interface for a check or the stage, the game's own hotbar and bars hidden under it as a fight hides them. */
+        static CheckHud battle(com.hypixel.hytale.server.core.entity.entities.Player p, PlayerRef player, BattleHud hud) {
+            var hm = p.getHudManager();
+            CheckHud c = wrap(hud);
+            c.saved = java.util.EnumSet.noneOf(com.hypixel.hytale.protocol.packets.interface_.HudComponent.class);
+            c.saved.addAll(hm.getVisibleHudComponents());
+            hm.hideHudComponents(player, Battle.HIDDEN);
+            hm.addCustomHud(player, hud);
             return c;
         }
 
@@ -1727,7 +1846,9 @@ final class Checks {
             Ref<EntityStore> ref = pr.getReference();
             if (ref == null || !ref.isValid()) return;
             var p = store.getComponent(ref, com.hypixel.hytale.server.core.entity.entities.Player.getComponentType());
-            if (p != null) p.getHudManager().removeCustomHud(pr, key);
+            if (p == null) return;
+            p.getHudManager().removeCustomHud(pr, key);
+            if (saved != null) p.getHudManager().setVisibleHudComponents(pr, saved);
         }
     }
 
@@ -1834,7 +1955,7 @@ final class Checks {
                 + "lamp; a lamp to try is one word, as 0.39f.3_83.28c.3_417.off (ms.rgb.radius, joined by _); 18 [flash | weights | glide | stop | hero] [slash | bite | ice | fire | blade | arrow | arcane] [a "
                 + "creature]: how a hit feels: its flash six ways, then a whole hit in four weights (light, heavy, critical, a kill); glide: a shake "
                 + "that comes while the camera is on a glide; stop [world] [still]: time stopped or slowed on a hit, seven ways (world: for the whole "
-                + "world, not you alone; still: no camera throw); hero: your own character's body answering a hit, six ways";
+                + "world, not you alone; still: no camera throw); hero: your own character's body answering a hit, six ways; 19 where a click lands on the skill bar (a numbered move is to be clicked as well as pressed): click its nine cells";
     }
 
     static void tell(PlayerRef p, String s) {

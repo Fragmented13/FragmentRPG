@@ -1,6 +1,7 @@
 package dev.fragment.rpg.stage;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -581,6 +582,329 @@ public final class Stage {
             double a = x - w / 2.0, b = y - h / 2.0;
             return unit(new double[]{fw[0] * focal + rt[0] * a - up[0] * b, fw[1] * focal + rt[1] * a - up[1] * b, fw[2] * focal + rt[2] * a - up[2] * b});
         }
+    }
+
+    // ---------------------------------------------------------------------------------------- two ranks (a trial)
+
+    /**
+     * How a side's two ranks stand (the d20 rules' front and back rank). ECHELON: as built, one slanted line in which
+     * a rank cannot be told. LINE: the same line with the back rank after the front one and a gap kept free before
+     * it. COLUMNS: each rank a line across the lane, under an eye that looks down far enough to see one unit over
+     * another (Angel's pick of Dec 11: "so the screen doesnt stretch 100 blocks out"). The two ranked ways are a
+     * trial behind /rpg stage until he has seen them in his game: a fight still stands in the echelon.
+     */
+    public enum Ranks { ECHELON, LINE, COLUMNS }
+
+    /**
+     * Two ranks' numbers (stage.json "twoRanks"). lineGap: the blocks a line keeps free before its back rank's first
+     * unit. spread: in columns, the most blocks between two units of a rank across the lane, and tight the fewest
+     * (columns tries the spreads between them). columnGap: the blocks between the front rank's far edge and the back
+     * rank's noses. apart: the px two units' outlines keep between them in a picture 1080 high. top and bottom: the
+     * rows of that picture the units stand between under the columns' eye (the move's ribbon above them, the party's
+     * plates and the card below).
+     */
+    public record RankNumbers(double lineGap, double spread, double tight, double columnGap, double apart, double top, double bottom) { }
+
+    /** The step between two spreads that columns tries. */
+    public static final double SPREAD_STEP = 0.4;
+
+    /** Two columns as stood and seen: the seats (the party's, then the enemies'), the shot fitted to them, and each side's spread. */
+    public record Columns(List<Seat> seats, Shot shot, double partySpread, double enemySpread) { }
+
+    /**
+     * Two columns with each side's rows as near each other as shows the units largest. Rows a unit's height apart are
+     * true columns, and three of them fill the picture's height, which sends the eye back; rows nearer than that make
+     * the eye see one unit over the next, so the units step out along the lane instead (a slanted column), which costs
+     * width. So each side is stood at every spread from rn.spread() down to rn.tight(), every pair of them is fitted,
+     * and the pair seen from nearest is kept; of pairs as near, the one with the wider rows.
+     */
+    public static Columns columns(List<Size> party, List<Boolean> partyBack, List<Size> enemies, List<Boolean> enemyBack,
+                                  Numbers n, RankNumbers rn, Lens lens, double aspect) {
+        double[] at = {lens.atF(), lens.atR(), lens.atU()};
+        View[] views = {new View(eye(lens, 1), at, lens.fov(), 1920, 1080), new View(eye(lens, lens.maxBack()), at, lens.fov(), 1920, 1080)};
+        List<Double> spreads = new ArrayList<>();
+        for (int k = 0; rn.spread() - SPREAD_STEP * k > rn.tight() - 1e-9; k++) spreads.add(rn.spread() - SPREAD_STEP * k);
+        if (spreads.isEmpty()) spreads.add(rn.spread());
+        List<List<Seat>> ours = new ArrayList<>(), theirs = new ArrayList<>();
+        for (double s : spreads) {
+            ours.add(columns(party, partyBack, false, n, rn, s, views));
+            theirs.add(columns(enemies, enemyBack, true, n, rn, s, views));
+        }
+        Columns best = null;
+        for (int i = 0; i < spreads.size(); i++) {
+            for (int j = 0; j < spreads.size(); j++) {
+                List<Seat> seats = new ArrayList<>(ours.get(i));
+                seats.addAll(theirs.get(j));
+                Shot shot = fit(seats, lens, aspect, rn);
+                // the spreads fall from the widest, so of pairs as near the first met has the wider rows
+                if (best == null || shot.back() < best.shot().back() - 1e-9) best = new Columns(seats, shot, spreads.get(i), spreads.get(j));
+            }
+        }
+        return best;
+    }
+
+    /**
+     * The seats of a fight whose units have a rank: the party's, then the enemies', each in the order given; back
+     * says of each unit whether it stands in the back rank. The lens is the layout's own (the columns have a higher
+     * eye than the line). The columns here stand at the widest spread, rn.spread(): the plain rule, which the mock's
+     * sketch has too; what the stage stands is columns(), which tries the nearer spreads as well.
+     */
+    public static List<Seat> formation(List<Size> party, List<Boolean> partyBack, List<Size> enemies, List<Boolean> enemyBack,
+                                       Numbers n, RankNumbers rn, Lens lens, Ranks ranks) {
+        if (ranks == Ranks.ECHELON) return formation(party, enemies, n, lens);
+        List<Seat> seats = new ArrayList<>();
+        if (ranks == Ranks.LINE) {
+            double[][] eyes = {eye(lens, 1), eye(lens, lens.maxBack())};
+            seats.addAll(line(party, partyBack, false, n, rn, eyes));
+            seats.addAll(line(enemies, enemyBack, true, n, rn, eyes));
+            return seats;
+        }
+        double[] at = {lens.atF(), lens.atR(), lens.atU()};
+        View[] views = {new View(eye(lens, 1), at, lens.fov(), 1920, 1080), new View(eye(lens, lens.maxBack()), at, lens.fov(), 1920, 1080)};
+        seats.addAll(columns(party, partyBack, false, n, rn, rn.spread(), views));
+        seats.addAll(columns(enemies, enemyBack, true, n, rn, rn.spread(), views));
+        return seats;
+    }
+
+    /**
+     * One side as a line in two groups: the echelon's rule (side), with the front rank's units first and lineGap
+     * blocks kept free between the front rank's far edge and the back rank's first unit.
+     */
+    static List<Seat> line(List<Size> units, List<Boolean> back, boolean enemies, Numbers n, RankNumbers rn, double[][] eyes) {
+        List<Integer> order = new ArrayList<>();
+        for (int i = 0; i < units.size(); i++) if (!back.get(i)) order.add(i);
+        int fronts = order.size();
+        for (int i = 0; i < units.size(); i++) if (back.get(i)) order.add(i);
+        Seat[] out = new Seat[units.size()];
+        List<Seat> placed = new ArrayList<>();
+        double sign = enemies ? 1 : -1;
+        for (int k = 0; k < order.size(); k++) {
+            Size s = units.get(order.get(k));
+            double r = n.deep() + n.step() * k;
+            double inner = n.front();
+            if (k >= fronts && fronts > 0) {
+                double far = 0;
+                for (int j = 0; j < fronts; j++) far = Math.max(far, placed.get(j).outer());
+                inner = Math.max(inner, far + rn.lineGap());
+            }
+            Seat seat = null;
+            for (int tries = 0; tries < 2000; tries++, inner += 0.02) {
+                seat = new Seat(sign * (inner + s.nose()), r, s, enemies);
+                boolean clear = true;
+                for (Seat p : placed) {
+                    if (seat.f0() < p.f1() + n.gap() && seat.f1() > p.f0() - n.gap() && seat.r0() < p.r1() && seat.r1() > p.r0()) clear = false;
+                    for (double[] eye : eyes) {
+                        double[] a = bearings(seat, eye), b = bearings(p, eye);
+                        double g = n.gap() / (eye[1] - Math.min(seat.r0(), p.r0()));
+                        if (a[0] < b[1] + g && a[1] > b[0] - g) clear = false;
+                    }
+                    if (!clear) break;
+                }
+                if (clear) break;
+            }
+            placed.add(seat);
+            out[order.get(k)] = seat;
+        }
+        return List.of(out);
+    }
+
+    /**
+     * One side as two columns: each rank a line across the lane, its units spread blocks apart and centred on the
+     * lane, the tallest farthest from the eye, and every unit as near the lane's middle as the eye sees its box clear
+     * of those seated before it, from the nearest it may stand and from the farthest (the boxes' outlines in the
+     * picture keep apart px between them). The back rank starts columnGap behind the front rank's far edge, and a
+     * back rank no larger than the front one stands in the front rank's rows (each unit in the free row that lets it
+     * stand nearest the lane's middle), so that nobody stands between two rows, or far out behind a long beast.
+     */
+    static List<Seat> columns(List<Size> units, List<Boolean> back, boolean enemies, Numbers n, RankNumbers rn, double spread, View[] views) {
+        Seat[] out = new Seat[units.size()];
+        List<Seat> placed = new ArrayList<>();
+        double start = n.front();
+        for (int rank = 0; rank < 2; rank++) {
+            List<Integer> group = new ArrayList<>();
+            for (int i = 0; i < units.size(); i++) if (back.get(i) == (rank == 1)) group.add(i);
+            if (group.isEmpty()) continue;
+            group.sort((a, b) -> Double.compare(units.get(b).tall(), units.get(a).tall()));
+            double total = spread * (group.size() - 1);
+            for (int i : group) total += 2 * units.get(i).halfWide();
+            double r = -total / 2, far = 0;
+            List<Double> rows = new ArrayList<>();
+            if (rank == 1 && group.size() <= placed.size()) for (Seat p : placed) rows.add(p.r());
+            if (rows.isEmpty()) {
+                for (int i : group) {
+                    Size s = units.get(i);
+                    Seat seat = stepOut(s, r + s.halfWide(), start, enemies, placed, n, rn, views);
+                    placed.add(seat);
+                    out[i] = seat;
+                    far = Math.max(far, seat.outer());
+                    r += 2 * s.halfWide() + spread;
+                }
+            } else {
+                // the front rank's rows: every way of giving each back unit a row of its own is stood, and the one
+                // that keeps the side shortest is kept; of ways as short, the first tried, which gives the taller
+                // units the rows farther from the eye
+                List<Size> sizes = new ArrayList<>();
+                for (int i : group) sizes.add(units.get(i));
+                Collections.sort(rows);
+                List<Seat> best = rowsFor(sizes, rows, new ArrayList<>(), start, enemies, placed, n, rn, views);
+                for (int k = 0; k < group.size(); k++) {
+                    placed.add(best.get(k));
+                    out[group.get(k)] = best.get(k);
+                    far = Math.max(far, best.get(k).outer());
+                }
+            }
+            start = far + rn.columnGap();
+        }
+        return List.of(out);
+    }
+
+    /**
+     * The back units (tallest first) in rows of the front rank, each in a row of its own: the seats of the way that
+     * ends nearest the lane's middle. taken holds the seats of the units already given a row on this way.
+     */
+    private static List<Seat> rowsFor(List<Size> sizes, List<Double> rows, List<Seat> taken, double start, boolean enemies, List<Seat> placed,
+                                      Numbers n, RankNumbers rn, View[] views) {
+        if (taken.size() == sizes.size()) return new ArrayList<>(taken);
+        List<Seat> best = null;
+        double bestFar = Double.MAX_VALUE;
+        for (int k = 0; k < rows.size(); k++) {
+            double row = rows.get(k);
+            List<Seat> all = new ArrayList<>(placed);
+            all.addAll(taken);
+            Seat seat = stepOut(sizes.get(taken.size()), row, start, enemies, all, n, rn, views);
+            List<Double> left = new ArrayList<>(rows);
+            left.remove(k);
+            taken.add(seat);
+            List<Seat> way = rowsFor(sizes, left, taken, start, enemies, placed, n, rn, views);
+            taken.remove(taken.size() - 1);
+            double far = 0;
+            for (Seat t : way) far = Math.max(far, t.outer());
+            if (far < bestFar - 0.03) {
+                best = way;
+                bestFar = far;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * A unit's seat in the row `across`, as near the lane's middle as `start` and the units already seated allow: it
+     * steps out along the lane until its footprint is clear of theirs and the eye, from the nearest it may stand and
+     * from the farthest, sees its outline apart px from each of theirs.
+     */
+    private static Seat stepOut(Size s, double across, double start, boolean enemies, List<Seat> placed, Numbers n, RankNumbers rn, View[] views) {
+        double sign = enemies ? 1 : -1, inner = start;
+        Seat seat = null;
+        for (int tries = 0; tries < 2000; tries++, inner += 0.02) {
+            seat = new Seat(sign * (inner + s.nose()), across, s, enemies);
+            boolean clear = true;
+            for (Seat p : placed) {
+                if (seat.f0() < p.f1() + n.gap() && seat.f1() > p.f0() - n.gap() && seat.r0() < p.r1() + 0.05 && seat.r1() > p.r0() - 0.05) clear = false;
+                for (View v : views) {
+                    if (clear && meet(outline(v, seat), outline(v, p), rn.apart())) clear = false;
+                }
+                if (!clear) break;
+            }
+            if (clear) break;
+        }
+        return seat;
+    }
+
+    /** A seat's box in a view's picture as its outline: the convex hull of its eight corners, in order round it. */
+    private static double[][] outline(View v, Seat s) {
+        List<double[]> pts = new ArrayList<>();
+        for (double[] c : corners(s)) pts.add(v.project(c));
+        pts.sort((a, b) -> a[0] != b[0] ? Double.compare(a[0], b[0]) : Double.compare(a[1], b[1]));
+        double[][] h = new double[2 * pts.size()][];
+        int k = 0;
+        for (double[] p : pts) {
+            while (k >= 2 && turn(h[k - 2], h[k - 1], p) <= 0) k--;
+            h[k++] = p;
+        }
+        for (int i = pts.size() - 2, least = k + 1; i >= 0; i--) {
+            double[] p = pts.get(i);
+            while (k >= least && turn(h[k - 2], h[k - 1], p) <= 0) k--;
+            h[k++] = p;
+        }
+        return java.util.Arrays.copyOf(h, k - 1);
+    }
+
+    private static double turn(double[] o, double[] a, double[] b) {
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    }
+
+    /**
+     * Do two outlines come nearer than gap px? They do not when a line along one of their sides has them gap px apart
+     * (the separating axis test over both outlines' sides: a little strict where two corners face each other).
+     */
+    private static boolean meet(double[][] a, double[][] b, double gap) {
+        for (double[][] poly : new double[][][]{a, b}) {
+            for (int i = 0; i < poly.length; i++) {
+                double[] p = poly[i], q = poly[(i + 1) % poly.length];
+                double nx = q[1] - p[1], ny = p[0] - q[0], len = Math.hypot(nx, ny);
+                if (len < 1e-9) continue;
+                nx /= len;
+                ny /= len;
+                double a0 = Double.MAX_VALUE, a1 = -Double.MAX_VALUE, b0 = Double.MAX_VALUE, b1 = -Double.MAX_VALUE;
+                for (double[] c : a) {
+                    double d = c[0] * nx + c[1] * ny;
+                    a0 = Math.min(a0, d);
+                    a1 = Math.max(a1, d);
+                }
+                for (double[] c : b) {
+                    double d = c[0] * nx + c[1] * ny;
+                    b0 = Math.min(b0, d);
+                    b1 = Math.max(b1, d);
+                }
+                if (a1 + gap <= b0 || b1 + gap <= a0) return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * The overview for columns: as fit, and the units must also stand between the rows top and bottom of a picture
+     * 1080 high. At each step back the camera is slid across the lane, eye and aim together, until the units stand
+     * in the middle of those rows; a formation deeper than the rows hold sends the eye further back.
+     */
+    public static Shot fit(List<Seat> seats, Lens lens, double aspect, RankNumbers rn) {
+        int w = 1920, h = (int) Math.round(w / aspect);
+        double back = 1;
+        while (true) {
+            double[] eye = eye(lens, back);
+            double[] at = lookAt(seats, lens);
+            double[] rows = {rn.top(), rn.bottom()};
+            for (int pass = 0; pass < 8 && !seats.isEmpty(); pass++) {
+                centre(seats, eye, at, lens, w, h);
+                rows = rows(seats, eye, at, lens);
+                double off = (rows[0] + rows[1]) / 2 - (rn.top() + rn.bottom()) / 2;
+                if (Math.abs(off) < 2) break;
+                double far = Math.hypot(eye[1] - at[1], eye[2] - at[2]), down = (eye[2] - at[2]) / far;
+                double focal = 0.5 * 1080 / Math.tan(Math.toRadians(lens.fov()) / 2);
+                double slide = Math.max(-1, Math.min(1, 0.8 * off * far / focal / Math.max(0.1, down)));
+                eye[1] += slide;
+                at[1] += slide;
+            }
+            double[] span = centre(seats, eye, at, lens, w, h);
+            rows = rows(seats, eye, at, lens);
+            boolean ok = span[0] >= w * lens.left() - 1 && span[1] <= w * (1 - lens.right()) + 1 && rows[0] >= rn.top() && rows[1] <= rn.bottom();
+            if (ok || back + 0.02 > lens.maxBack()) return new Shot(eye, at, back);
+            back += 0.02;
+        }
+    }
+
+    /** The rows the units span in a picture 1080 high: {topmost, lowest}. */
+    private static double[] rows(List<Seat> seats, double[] eye, double[] at, Lens lens) {
+        View v = new View(eye, at, lens.fov(), 1920, 1080);
+        double lo = Double.MAX_VALUE, hi = -Double.MAX_VALUE;
+        for (Seat s : seats) {
+            for (double[] c : corners(s)) {
+                double y = v.project(c)[1];
+                lo = Math.min(lo, y);
+                hi = Math.max(hi, y);
+            }
+        }
+        return new double[]{lo, hi};
     }
 
     // ---- a hit's picture, fitted to the unit it lands on

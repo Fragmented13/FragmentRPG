@@ -3,7 +3,13 @@
 
  "seats": {
   "about": "The echelon: each side's front unit stands deepest with its nose at front from the lane's middle; each next one a step nearer the camera and as far out as it must to be seen clear of the others, gap blocks apart as the camera sees them. clear is what an attacker leaves between its nose and its target's.",
-  "front": 3.0, "gap": 0.3, "deep": -0.9, "step": 0.7, "clear": 0.3
+  "front": 3.0, "gap": 0.3, "deep": -0.9, "step": 0.7, "clear": 0.3,
+  "ranks": 0
+ },
+
+ "twoRanks": {
+  "about": "A trial (Dec 11): how the d20 rules' front and back rank stand when /rpg stage shows a formation. seats.ranks says which way: 0 the echelon as built, 1 the line (the echelon with lineGap blocks kept free before each back rank's first unit), 2 the columns (each rank a line across the lane, between tight and spread blocks between its units, whichever shows each side largest, the tallest farthest from the eye, the back rank columnGap behind the front one's far edge, two units' outlines apart px from each other in the picture, under the eye of camera.columns, with every unit between the rows top and bottom of a picture 1080 high: the move's ribbon above, the party's plates and the card below). /rpg stage echelon, line and columns set it. A fight still stands in the echelon.",
+  "lineGap": 1.2, "spread": 2.6, "tight": 1.0, "columnGap": 0.5, "apart": 8, "top": 248, "bottom": 790
  },
 
  "camera": {
@@ -11,6 +17,7 @@
   "fov": 44,
   "tabFov": 96,
   "overview": {"at": {"f": 0.0, "r": 0.3, "u": 0.35}, "from": {"f": -1.2, "r": 12.3, "u": 3.15}, "left": 0.04, "right": 0.04, "back": 2.2},
+  "columns": {"at": {"f": 0.0, "r": 0.0, "u": 0.7}, "from": {"f": -1.2, "r": 10.65, "u": 6.92}},
   "glide": 0.12,
   "jolt": 0.9,
   "push": 0.32,

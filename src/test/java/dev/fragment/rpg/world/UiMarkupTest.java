@@ -311,6 +311,52 @@ class UiMarkupTest {
     }
 
     /** Every class and every ally, level by level: its bar and its card are built from textures the kit has and fit their panel. */
+    /**
+     * The stage's picture (/rpg stage, 0.1.31): the hero's turn for whoever stands there, built from the interface's own
+     * blocks. Every command of it, for every formation the stage names and for parties of classes, hits the markup and
+     * the kit, and uses nothing the game has not been seen to take.
+     */
+    @Test
+    void theStagesPictureHitsTheMarkup() throws IOException {
+        Set<String> ids = ids(BattleHud.FILES);
+        Look look = Look.load();
+        dev.fragment.rpg.rules.RulesData data = dev.fragment.rpg.rules.RulesData.defaults();
+        int n = 0, pictures = 0;
+        List<String[][]> fights = new ArrayList<>();
+        for (String[][] f : StageTable.FIGHTS) fights.add(new String[][]{f[1], f[2]});
+        for (String[][] f : RanksTest.FIGHTS) fights.add(f);
+        for (String[][] f : fights) {
+            List<String> names = new ArrayList<>(List.of(f[0]));
+            List<Boolean> classes = new ArrayList<>();
+            int hero = -1;
+            for (int i = 0; i < f[0].length; i++) {
+                boolean cls = true;
+                try {
+                    data.hero(f[0][i]);
+                } catch (IllegalArgumentException e) {
+                    cls = false;
+                }
+                classes.add(cls);
+                if (cls && hero < 0) hero = i;
+            }
+            assertTrue(hero >= 0, "a formation with no hero: " + String.join(", ", f[0]));
+            names.addAll(List.of(f[1]));
+            UICommandBuilder cmd = new UICommandBuilder();
+            StagePicture.turn(cmd, kit, look, names, classes, hero);
+            n += check(cmd, ids, "the stage's picture of " + String.join(", ", names));
+            pictures++;
+            // a class's mark and a creature's own picture, as a fight chooses them
+            assertEquals(BattleHud.Face.piece("Face_Mage"), StagePicture.face(look, kit, "Mage", true));
+            assertNotNull(StagePicture.face(look, kit, "Wolf", false).asset(), "a creature shows the game's own picture of it");
+        }
+        System.out.println("UiMarkupTest: the stage's picture, " + pictures + " formations, " + n + " commands");
+        assertTrue(pictures >= 15 && n > 2000);
+        // its cells are a Mage's turn: every picture in the kit, and the cell raised in the picture is one that can be used
+        assertEquals(BattleHud.KEYS, StagePicture.CELLS.length);
+        for (BattleHud.Cell c : StagePicture.CELLS) piece(c.piece(), "the stage's bar");
+        assertTrue(StagePicture.CELLS[1].keyOn(), "the raised cell");
+    }
+
     @Test
     void everyBarAndCardIsBuiltFromTheKit() throws IOException {
         Rules k = Rules.defaults();

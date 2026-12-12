@@ -108,6 +108,29 @@ final class Look {
                 o.get("left").getAsDouble(), o.get("right").getAsDouble(), Math.max(1, o.get("back").getAsDouble()));
     }
 
+    /** How /rpg stage stands the two ranks (stage.json seats.ranks): 0 the echelon, 1 the line, 2 the columns. A trial. */
+    Stage.Ranks ranks() {
+        JsonObject s = stage.getAsJsonObject("seats");
+        long k = s.has("ranks") ? Math.round(s.get("ranks").getAsDouble()) : 0;
+        return k == 2 ? Stage.Ranks.COLUMNS : k == 1 ? Stage.Ranks.LINE : Stage.Ranks.ECHELON;
+    }
+
+    /** The two ranks' numbers (stage.json "twoRanks"). */
+    Stage.RankNumbers rankNumbers() {
+        JsonObject t = stage.getAsJsonObject("twoRanks");
+        return new Stage.RankNumbers(t.get("lineGap").getAsDouble(), t.get("spread").getAsDouble(), t.get("tight").getAsDouble(), t.get("columnGap").getAsDouble(),
+                t.get("apart").getAsDouble(), t.get("top").getAsDouble(), t.get("bottom").getAsDouble());
+    }
+
+    /** The overview's lens for a way of standing the ranks: the columns have an eye of their own (stage.json camera.columns). */
+    Stage.Lens lens(Stage.Ranks ranks) {
+        if (ranks != Stage.Ranks.COLUMNS) return lens();
+        JsonObject c = camera(), o = c.getAsJsonObject("overview"), k = c.getAsJsonObject("columns"), at = k.getAsJsonObject("at"), from = k.getAsJsonObject("from");
+        return new Stage.Lens(fov(), at.get("f").getAsDouble(), at.get("r").getAsDouble(), at.get("u").getAsDouble(),
+                from.get("f").getAsDouble(), from.get("r").getAsDouble(), from.get("u").getAsDouble(),
+                o.get("left").getAsDouble(), o.get("right").getAsDouble(), Math.max(1, o.get("back").getAsDouble()));
+    }
+
     /** The fight's lens: the picture's vertical angle in degrees (check 10). */
     double fov() {
         return camera().get("fov").getAsDouble();

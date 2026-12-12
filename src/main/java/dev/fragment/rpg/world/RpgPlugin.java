@@ -7,6 +7,7 @@ import com.hypixel.hytale.protocol.MouseButtonType;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerMouseButtonEvent;
+import com.hypixel.hytale.server.core.event.events.player.PlayerMouseMotionEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
@@ -24,7 +25,7 @@ import java.util.concurrent.TimeUnit;
  * checks (the Motion tab's eight, and 11: what that interface is built from). /rpg fight, /rpg check.
  */
 public final class RpgPlugin extends JavaPlugin {
-    public static final String VERSION = "0.1.30";
+    public static final String VERSION = "0.1.31";
     /** About 30 a second, the server's own tick rate. */
     static final long TICK_MS = 33;
 
@@ -67,6 +68,8 @@ public final class RpgPlugin extends JavaPlugin {
         kit = Kit.load();
         getCommandRegistry().registerCommand(new RpgCommand(this));
         getEventRegistry().register(PlayerMouseButtonEvent.class, this::onMouseButton);
+        // the fight's camera asks the client for the pointer's moves; until a cell lights under the pointer only check 19 counts them
+        getEventRegistry().register(PlayerMouseMotionEvent.class, event -> Checks.moved(event.getPlayerRef(), event.getScreenPoint()));
         getEventRegistry().registerGlobal(PlayerDisconnectEvent.class, this::onDisconnect);
         getEventRegistry().registerGlobal(PlayerReadyEvent.class, this::onPlayerReady);
         // a player who leaves mid-fight is saved with their own hotbar
