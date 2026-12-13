@@ -250,6 +250,11 @@ final class Battle {
     /** The loss with this number ends a run, as the simulator plays it (Run's failsAllowed). */
     static final int RUN_LOSSES = 2;
 
+    /** A saved run, laid where the player stands and going on from the question it was saved at (RunSaves). */
+    static String continueRun(RpgPlugin plugin, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, RunSaves.Saved saved) {
+        return start(plugin, store, ref, player, world, saved.seed(), saved.coop(), null, saved.road());
+    }
+
     private static String start(RpgPlugin plugin, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, long seed, boolean coop,
                                 Unit.Affix elite, Road road) {
         if (Battles.get(player.getUuid()) != null) return "You are in a fight already (/rpg stop ends it).";
@@ -1248,6 +1253,7 @@ final class Battle {
         aimed = null;
         roundOrder = List.of();
         for (String line : road.news()) say(line);
+        RunSaves.write(plugin, player.getUuid(), road, seed, coop);
         UICommandBuilder cmd = new UICommandBuilder();
         BattleHud.rail(cmd, kit, 0, List.of(), -1, null, look.pics());
         BattleHud.foes(cmd, kit, List.of());
@@ -1270,6 +1276,7 @@ final class Battle {
             case FIGHT -> beginFight(store, now);
             case OVER -> endRun(now);
             default -> {
+                RunSaves.write(plugin, player.getUuid(), road, seed, coop);
                 roadRaised = -1;
                 roadKeyed = false;
                 Roadside.show(this);
@@ -1422,6 +1429,7 @@ final class Battle {
     /** The run is over, won or lost: a moment to read it, then everything is put back. */
     private void endRun(long now) {
         Run r = road.run();
+        RunSaves.delete(plugin, player.getUuid());
         plugin.info("run %s for %s: %s, %d stages cleared, %d losses, level %d", Long.toHexString(runStarted), player.getUsername(),
                 r.won() ? "won" : "lost", r.cleared(), r.fails(), r.level());
         UICommandBuilder cmd = new UICommandBuilder();

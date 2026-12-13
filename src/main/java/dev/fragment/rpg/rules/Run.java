@@ -1,8 +1,13 @@
 package dev.fragment.rpg.rules;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * One run: the stages in their acts, the party growing a level at a time, a door before each normal stage, a rest with
@@ -522,5 +527,198 @@ public final class Run {
         supplies.food = savedFood;
         dice = savedDice;
         breathed = savedBreathed;
+    }
+
+    // ================================================================================= a saved run
+
+    /** The shape of {@link #toJson()}: a file of another number is refused by {@link #fromJson}. */
+    public static final int SAVE_VERSION = 1;
+
+    /**
+     * The run as it stands between two fights, for a file (milestone 2: a run that saves after every stage).
+     * {@link #fromJson} makes a run that goes on from here as this one would, draw for draw. Refused while a fight is in
+     * hand: a fight is not saved, and a run left in one goes on from the question before it.
+     */
+    public JsonObject toJson() {
+        if (fight != null) throw new IllegalStateException("a fight is in hand: a run is saved between fights");
+        JsonObject o = new JsonObject();
+        o.addProperty("v", SAVE_VERSION);
+        o.add("heroes", defNames(heroes));
+        o.add("allies", defNames(allies));
+        o.addProperty("failsAllowed", failsAllowed);
+        o.addProperty("rng", Long.toString(rng.state()));
+        o.addProperty("level", level);
+        o.addProperty("index", index);
+        o.addProperty("fails", fails);
+        o.addProperty("minutes", minutes);
+        JsonArray lost = new JsonArray();
+        for (int st : lostAt) lost.add(st);
+        o.add("lostAt", lost);
+        o.addProperty("over", over);
+        o.addProperty("begun", begun);
+        o.addProperty("resting", resting);
+        o.addProperty("rested", rested);
+        if (offered != null) {
+            JsonArray d = new JsonArray();
+            for (Door x : offered) d.add(x.word);
+            o.add("offered", d);
+        }
+        o.addProperty("door", door.word);
+        o.addProperty("spent", spent);
+        o.addProperty("dice", dice);
+        o.addProperty("breathed", breathed);
+        JsonObject sup = new JsonObject();
+        sup.addProperty("potions", supplies.potions);
+        sup.addProperty("food", supplies.food);
+        sup.addProperty("bought", supplies.bought);
+        o.add("supplies", sup);
+        JsonObject t = new JsonObject();
+        int[] counts = {tally.camps, tally.breathers, tally.wentOn, tally.food, tally.diceGained, tally.diceSpent, tally.ambushes, tally.affixes};
+        t.add("counts", wholes(counts));
+        t.add("doors", wholes(tally.doors));
+        t.add("powers", wholes(tally.powers));
+        o.add("tally", t);
+        JsonArray members = new JsonArray();
+        for (Unit p : party) {
+            JsonObject m = new JsonObject();
+            m.addProperty("hp", p.hp);
+            m.add("carry", wholes(new int[]{p.sigc, p.flips, p.uses, p.sides}));
+            m.add("kit", skillNames(p.kit));
+            members.add(m);
+        }
+        o.add("party", members);
+        JsonArray learning = new JsonArray();
+        for (Learn l : asks) {
+            JsonObject a = new JsonObject();
+            a.addProperty("member", party.indexOf(l.member()));
+            a.addProperty("learned", l.learned().name);
+            learning.add(a);
+        }
+        o.add("asks", learning);
+        JsonObject cp = new JsonObject();
+        cp.addProperty("index", savedIndex);
+        cp.addProperty("level", savedLevel);
+        JsonArray health = new JsonArray();
+        for (double h : savedHealth) health.add(h);
+        cp.add("health", health);
+        JsonArray carry = new JsonArray();
+        for (int[] c : savedCarry) carry.add(wholes(c));
+        cp.add("carry", carry);
+        JsonArray kits = new JsonArray();
+        for (List<Skill> kit : savedKits) kits.add(skillNames(kit));
+        cp.add("kits", kits);
+        cp.addProperty("potions", savedPotions);
+        cp.addProperty("food", savedFood);
+        cp.addProperty("dice", savedDice);
+        cp.addProperty("breathed", savedBreathed);
+        o.add("checkpoint", cp);
+        return o;
+    }
+
+    /** A run saved by {@link #toJson()}, going on from where it was saved. */
+    public static Run fromJson(Rules k, RulesData data, JsonObject o) {
+        int v = Json.whole(o, "v", 0);
+        if (v != SAVE_VERSION) throw new IllegalArgumentException("a saved run of shape " + v + " (this game reads " + SAVE_VERSION + ")");
+        List<UnitDef> heroes = new ArrayList<>(), allies = new ArrayList<>();
+        for (JsonElement e : o.getAsJsonArray("heroes")) heroes.add(data.hero(e.getAsString()));
+        for (JsonElement e : o.getAsJsonArray("allies")) allies.add(data.ally(e.getAsString()));
+        Run r = new Run(k, data, heroes, allies, new Rng(Long.parseLong(o.get("rng").getAsString())), Json.whole(o, "failsAllowed", 2));
+        r.level = Json.whole(o, "level", 1);
+        r.index = Json.whole(o, "index", 0);
+        r.fails = Json.whole(o, "fails", 0);
+        r.minutes = o.get("minutes").getAsDouble();
+        for (JsonElement e : o.getAsJsonArray("lostAt")) r.lostAt.add(e.getAsInt());
+        r.over = Json.flag(o, "over", false);
+        r.begun = Json.flag(o, "begun", false);
+        r.resting = Json.flag(o, "resting", false);
+        r.rested = Json.flag(o, "rested", false);
+        if (Json.has(o, "offered")) {
+            JsonArray d = o.getAsJsonArray("offered");
+            r.offered = new Door[d.size()];
+            for (int i = 0; i < d.size(); i++) r.offered[i] = door(d.get(i).getAsString());
+        }
+        r.door = door(Json.str(o, "door", "plain"));
+        r.spent = Json.whole(o, "spent", 0);
+        r.dice = Json.whole(o, "dice", 0);
+        r.breathed = Json.flag(o, "breathed", false);
+        JsonObject sup = o.getAsJsonObject("supplies");
+        r.supplies.potions = Json.whole(sup, "potions", 0);
+        r.supplies.food = Json.whole(sup, "food", 0);
+        r.supplies.bought = Json.whole(sup, "bought", 0);
+        JsonObject t = o.getAsJsonObject("tally");
+        int[] counts = Json.wholes(t.get("counts"), "tally");
+        r.tally.camps = counts[0];
+        r.tally.breathers = counts[1];
+        r.tally.wentOn = counts[2];
+        r.tally.food = counts[3];
+        r.tally.diceGained = counts[4];
+        r.tally.diceSpent = counts[5];
+        r.tally.ambushes = counts[6];
+        r.tally.affixes = counts[7];
+        int[] doors = Json.wholes(t.get("doors"), "tally doors"), powers = Json.wholes(t.get("powers"), "tally powers");
+        System.arraycopy(doors, 0, r.tally.doors, 0, r.tally.doors.length);
+        System.arraycopy(powers, 0, r.tally.powers, 0, r.tally.powers.length);
+        r.party = party(k, heroes, allies, r.level);
+        JsonArray members = o.getAsJsonArray("party");
+        if (members.size() != r.party.size()) throw new IllegalArgumentException("a saved run of " + members.size() + " members for a party of " + r.party.size());
+        for (int i = 0; i < members.size(); i++) {
+            JsonObject m = members.get(i).getAsJsonObject();
+            Unit p = r.party.get(i);
+            p.hp = Json.whole(m, "hp", p.maxHp);
+            int[] c = Json.wholes(m.get("carry"), "carry");
+            p.sigc = c[0];
+            p.flips = c[1];
+            p.uses = c[2];
+            p.sides = c[3];
+            p.kit = skills(data, m.getAsJsonArray("kit"));
+        }
+        for (JsonElement e : o.getAsJsonArray("asks")) {
+            JsonObject a = e.getAsJsonObject();
+            r.asks.add(new Learn(r.party.get(Json.whole(a, "member", 0)), data.skill(Json.str(a, "learned", null))));
+        }
+        JsonObject cp = o.getAsJsonObject("checkpoint");
+        r.savedIndex = Json.whole(cp, "index", 0);
+        r.savedLevel = Json.whole(cp, "level", 1);
+        JsonArray health = cp.getAsJsonArray("health");
+        r.savedHealth = new double[health.size()];
+        for (int i = 0; i < health.size(); i++) r.savedHealth[i] = health.get(i).getAsDouble();
+        JsonArray carry = cp.getAsJsonArray("carry");
+        r.savedCarry = new int[carry.size()][];
+        for (int i = 0; i < carry.size(); i++) r.savedCarry[i] = Json.wholes(carry.get(i), "checkpoint carry");
+        r.savedKits = new ArrayList<>();
+        for (JsonElement e : cp.getAsJsonArray("kits")) r.savedKits.add(skills(data, e.getAsJsonArray()));
+        r.savedPotions = Json.whole(cp, "potions", 0);
+        r.savedFood = Json.whole(cp, "food", 0);
+        r.savedDice = Json.whole(cp, "dice", 0);
+        r.savedBreathed = Json.flag(cp, "breathed", false);
+        return r;
+    }
+
+    private static Door door(String word) {
+        return Door.valueOf(word.toUpperCase(Locale.ROOT));
+    }
+
+    private static JsonArray defNames(List<UnitDef> defs) {
+        JsonArray a = new JsonArray();
+        for (UnitDef d : defs) a.add(d.name);
+        return a;
+    }
+
+    private static JsonArray skillNames(List<Skill> kit) {
+        JsonArray a = new JsonArray();
+        for (Skill s : kit) a.add(s.name);
+        return a;
+    }
+
+    private static List<Skill> skills(RulesData data, JsonArray names) {
+        List<Skill> out = new ArrayList<>();
+        for (JsonElement e : names) out.add(data.skill(e.getAsString()));
+        return List.copyOf(out);
+    }
+
+    private static JsonArray wholes(int[] xs) {
+        JsonArray a = new JsonArray();
+        for (int x : xs) a.add(x);
+        return a;
     }
 }

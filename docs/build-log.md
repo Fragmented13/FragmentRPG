@@ -2885,3 +2885,28 @@ Done the rules' way, in the order the notes ask:
 
 Open: the road's question has stand-in pictures for most skills (the Strike's), as the bar has; a run is not saved
 between sessions; a loss's checkpoint, a trap and a run's end are still not seen in the game.
+
+## 2026-12-12, 23:06 Central to Dec 13, 00:30: the plan, and a run that saves (0.1.48, 0.1.49)
+
+His ask (00:06 his time): "whats next, need a plan, am going to sleep". The plan went to him in the chat (CLAUDE.md
+has it, seven steps), with tonight's two items that need neither his screen nor his calls: (1) a run that saves, (2)
+styles in the model. At 00:10 he offered control ("I could give you control right now you just wouldn't be able to
+quit controlling then do it again"): the Claude app's window comes up over the game whenever control is taken. So
+control was taken once: his world closed first (installs need no screen then), held while the save was built, used
+to test it, and given back with the world closed at the main menu.
+
+Built (tech notes, "A run that saves: 0.1.48 and 0.1.49"):
+- `Rng.state()`; `Run.toJson`/`fromJson` (every field of a run between fights, `SAVE_VERSION` 1, refused in a fight);
+  `Road.toJson`/`fromJson`, `stageNumber`. `RunSaveTest`: 24 whole runs read back at every question end as
+  `Run.play`'s, field for field; `RunSavesTest`: the file written, read, set aside when unreadable, deleted.
+- `world/RunSaves` (`runs/<uuid>.json` in the plugin's data folder, the world's `mods/Fragment_RPG`), written at every
+  new question, deleted at the run's end; `/rpg run` goes on with it, `/rpg run new` replaces it, other words are
+  refused while a run is saved; `/rpg stop` keeps it and (0.1.49) says where.
+- 202 tests. Each build: validation boot exit 0, no FAIL; full boot on a copy of RPGTEST exit 0; installed with the
+  world closed. **Seen in his game**: a run skipped to stage 7, the world left and opened again, a new run refused,
+  the saved run going on at the same question with the same party and supplies, then level 4 and stage 7's doors.
+  **0.1.49 is installed**; RPGTEST is closed (the game at its main menu), and a run is saved there at stage 7 (seed 3,
+  coop) for him to try: `/rpg run`.
+
+Open: a fight in hand is not saved (leaving in one goes back to the question before it); the plates' mana between
+fights after a run goes on shows a fresh unit's (cosmetic).

@@ -53,28 +53,54 @@ final class RpgCommand extends AbstractCommandCollection {
             String why = Battle.start(plugin, store, ref, player, world, seed, coop, elite);
             if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
         }, "coop", "elite", "seed"));
-        addSubCommand(new Simple("run", "Start a whole run in front of you: doors, fights, rests and potions to the last boss; you the Mage with a bear, a wolf and an owl, or coop: four heroes", (ctx, store, ref, player, world, w) -> {
+        addSubCommand(new Simple("run", "A whole run in front of you: doors, fights, rests and potions to the last boss; you the Mage with a bear, a wolf and an owl, or coop: four heroes. A run is saved at every question: /rpg run goes on with it, /rpg run new starts another", (ctx, store, ref, player, world, w) -> {
             long seed = System.nanoTime() & 0xffffffffL;
-            boolean coop = false;
+            boolean coop = false, fresh = false, more = false, again = w.length == 0;
             for (String word : w) {
                 if (word.equalsIgnoreCase("coop")) {
                     coop = true;
-                    continue;
-                }
-                try {
-                    seed = Long.parseLong(word);
-                } catch (NumberFormatException e) {
-                    ctx.sendMessage(Message.raw("/rpg run [coop] [seed]: a seed is a whole number.").color("#ff8a7a"));
-                    return;
+                    more = true;
+                } else if (word.equalsIgnoreCase("new")) {
+                    fresh = true;
+                } else if (word.equalsIgnoreCase("continue")) {
+                    again = true;
+                } else {
+                    try {
+                        seed = Long.parseLong(word);
+                        more = true;
+                    } catch (NumberFormatException e) {
+                        ctx.sendMessage(Message.raw("/rpg run [continue | new] [coop] [seed]: a seed is a whole number.").color("#ff8a7a"));
+                        return;
+                    }
                 }
             }
             if (Checks.running(player.getUuid())) {
                 ctx.sendMessage(Message.raw("A check is running: /rpg stop ends it first.").color("#ff8a7a"));
                 return;
             }
+            int saved = RunSaves.stage(player.getUuid());
+            if (again && !fresh && saved > 0) {
+                RunSaves.Saved s = RunSaves.read(plugin, player.getUuid());
+                if (s == null) {
+                    ctx.sendMessage(Message.raw("The saved run could not be read (the server's log says why): /rpg run new starts another.").color("#ff8a7a"));
+                    return;
+                }
+                String why = Battle.continueRun(plugin, store, ref, player, world, s);
+                if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
+                else ctx.sendMessage(Message.raw("The run goes on at stage " + saved + ". /rpg run new starts another.").color("#ffcf7a"));
+                return;
+            }
+            if (again && !fresh && !more && w.length > 0) {
+                ctx.sendMessage(Message.raw("No run is saved: /rpg run starts one.").color("#ff8a7a"));
+                return;
+            }
+            if (saved > 0 && !fresh) {
+                ctx.sendMessage(Message.raw("A run is saved at stage " + saved + ": /rpg run goes on with it, /rpg run new " + String.join(" ", w) + " starts another in its place.").color("#ff8a7a"));
+                return;
+            }
             String why = Battle.startRun(plugin, store, ref, player, world, seed, coop);
             if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
-        }, "coop", "seed"));
+        }, "how", "coop", "seed"));
         addSubCommand(new Simple("win", "A tester's tool: the fight you are in is won at once (in a run, the road goes on)", (ctx, store, ref, player, world, w) -> {
             Battle b = Battles.get(player.getUuid());
             if (b == null) {
@@ -115,7 +141,11 @@ final class RpgCommand extends AbstractCommandCollection {
                 ctx.sendMessage(Message.raw("The fight will stop a quarter of a second after its next hit lands.").color("#9fc4ff"));
                 return;
             }
-            if (b != null) b.stop(store, b.road != null ? "The run is stopped." : "The fight is stopped.");
+            if (b != null) {
+                int saved = b.road != null ? RunSaves.stage(player.getUuid()) : 0;
+                b.stop(store, b.road == null ? "The fight is stopped."
+                        : saved > 0 ? "The run is stopped. It is saved at stage " + saved + ": /rpg run goes on with it." : "The run is stopped.");
+            }
             boolean check = Checks.running(player.getUuid());
             Checks.stop(player.getUuid());
             if (b == null && !check) ctx.sendMessage(Message.raw("You are not in a fight or a check.").color("#9fc4ff"));

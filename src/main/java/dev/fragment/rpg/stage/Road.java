@@ -1,8 +1,12 @@
 package dev.fragment.rpg.stage;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import dev.fragment.rpg.rules.Fight;
 import dev.fragment.rpg.rules.FightLog;
 import dev.fragment.rpg.rules.Rules;
+import dev.fragment.rpg.rules.RulesData;
 import dev.fragment.rpg.rules.Run;
 import dev.fragment.rpg.rules.Skill;
 import dev.fragment.rpg.rules.Unit;
@@ -57,6 +61,57 @@ public final class Road {
         this.k = run.k;
         this.level = run.level();
         toDoors();
+    }
+
+    /** A road read back from {@link #toJson()}: its run as saved, and the question it stood at. */
+    private Road(Run run, Step step) {
+        this.run = run;
+        this.k = run.k;
+        this.step = step;
+    }
+
+    /**
+     * The road at a question (not in a fight), for a file: its run ({@link Run#toJson}) and the question. A road read
+     * back with {@link #fromJson} asks the same question and goes on as this one would.
+     */
+    public JsonObject toJson() {
+        if (step == Step.FIGHT) throw new IllegalStateException("a road is saved at a question, not in a fight");
+        JsonObject o = new JsonObject();
+        o.add("run", run.toJson());
+        o.addProperty("step", step.name());
+        if (doors != null) {
+            JsonArray d = new JsonArray();
+            for (Run.Door x : doors) d.add(x.name());
+            o.add("doors", d);
+        }
+        o.addProperty("taken", taken.name());
+        JsonArray n = new JsonArray();
+        for (String line : news) n.add(line);
+        o.add("news", n);
+        o.addProperty("level", level);
+        o.addProperty("drinksNext", drinksNext);
+        return o;
+    }
+
+    /** A road saved by {@link #toJson()}. */
+    public static Road fromJson(Rules k, RulesData data, JsonObject o) {
+        Road r = new Road(Run.fromJson(k, data, o.getAsJsonObject("run")), Step.valueOf(o.get("step").getAsString()));
+        if (o.has("doors")) {
+            JsonArray d = o.getAsJsonArray("doors");
+            r.doors = new Run.Door[d.size()];
+            for (int i = 0; i < d.size(); i++) r.doors[i] = Run.Door.valueOf(d.get(i).getAsString());
+        }
+        r.taken = Run.Door.valueOf(o.get("taken").getAsString());
+        for (JsonElement e : o.getAsJsonArray("news")) r.news.add(e.getAsString());
+        r.level = o.get("level").getAsInt();
+        r.drinksNext = o.get("drinksNext").getAsBoolean();
+        return r;
+    }
+
+    /** The stage the road stands at, for a saved run's line ("stage 16"); the last one once the run is over. */
+    public int stageNumber() {
+        dev.fragment.rpg.rules.Stage st = run.over() ? null : run.resting() ? run.ahead() : run.stage();
+        return st == null ? run.stages.size() : st.stage;
     }
 
     public Run run() {

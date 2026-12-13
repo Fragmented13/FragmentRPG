@@ -522,6 +522,18 @@ go 67.0% and 67.0%, always the new one let go (what the bar showed before) 62.6%
 a run for each hero today (the Tank, the Warrior and the Healer at 9, the Mage at 11). Mine to do when bosses get
 their pass, in the model: the Chieftain wild only while enraged, a trick for the mini-boss, and a boss that is the
 act's hardest fight for four heroes too.
+**The plan of Dec 13 (00:06 his time, "whats next, need a plan")**, sent to him in the chat: (1) a run that saves;
+(2) styles, the first slice of the draft's step 5 (the eight styles with their deeds, the change as an event, one
+change a run, unlocked styles kept), model and simulator first, his calls, then Java and the road; (3) the other
+slices (trophies and weapon properties; camp actions and events on the road; dice as gear and the nemesis); (4)
+the bosses' pass, mine, with the act-2 and act-3 enemy gains; (5) two players in one fight (the co-op test; needs
+him and a second player); (6) a dungeon to step into, a trial in his game first; (7) the art pass in batches.
+**(1) is built and seen in his game: a run saves at every road question** (0.1.48, 0.1.49 installed; tech notes, "A
+run that saves"): `Run.toJson`/`fromJson`, `Road.toJson`/`fromJson`, `RunSaves` (`runs/<uuid>.json` in the world's
+`mods/Fragment_RPG`), `/rpg run` goes on, `/rpg run new` replaces, `/rpg stop` keeps it. He gave control at 00:10
+("I could give you control right now you just wouldn't be able to quit controlling then do it again"): the Claude
+app's window comes up over the game whenever control is taken, and he cannot minimize it while asleep, so control
+was taken once, held through the test, and given back with his world closed at the main menu.
 Waiting for the art pass (Art after the game), and P3's own: of P3.4's first slice, the bolt, a camera that is on
 the target before a bolt lands and an arcane bolt of our own in place of 0.1.29's stand-in; Fireball's and Frost
 Bolt's flights stay as they are, at his word. Still his: his eyes on the new arcane hit, how the four weights and

@@ -2732,6 +2732,37 @@ question's cells and card in its six runs.
   bar read Strike, Heavy Blow, Cleave, Shatter, Sunder, the Healer's Strike, Mend, Smite, Circle, Ward, the Tank's
   Strike, Shield Bash, Hold the Line, Bulwark, Slam. 0.1.47's card was looked at the same way.
 
+### A run that saves: 0.1.48 and 0.1.49 (Dec 13, milestone 2 of the main tab: "a run that saves after every stage")
+
+**The rules' side** (no Hytale). `Run.toJson()` writes the run between two fights (`SAVE_VERSION` 1): the heroes and
+allies by name, the losses allowed, the random stream's state (`Rng.state()`, written as a string: a long does not
+fit the 53 bits of a JSON number), the level, the stage in hand, the losses and where they fell, the minutes, the
+flags (over, begun, resting, rested), the doors offered and the one taken, the dice spent there, the Dungeon's
+dice, the breather, the supplies, the tally, each member's health, Signature charge, flips, power uses, sidesteps
+and bar, the heroes' questions still to answer (`Learn`), and the checkpoint. `Run.fromJson` makes a run that draws
+on from there as the saved one would; a file of another shape is refused, not misread; a run with a fight in hand
+is not written. `Road.toJson`/`fromJson` add the question (never FIGHT), the doors, the door taken, the words still
+to say, the level for "Level N" and where a skill's question leads; `Road.stageNumber()` names the stage.
+`RunSaveTest` plays 24 whole runs through the road, writes each to text and reads it back at every question (over
+1,000 questions), and ends each as `Run.play` does on the same seed, field for field and member for member; a road
+read back writes the same text again.
+**The world's side.** `RunSaves`: one file a player, `runs/<uuid>.json` in the plugin's data folder
+(`PluginBase.getDataDirectory()`, read in 0.8.1 with javap; `Hotbars.dir` holds it). For a world the game opens
+that folder is the world's own: `UserData/Saves/RPGTEST/mods/Fragment_RPG/runs/`. A file holds the seed, the
+party's kind, the stage and the road; it is written whole and then moved into place, deleted when the run ends,
+and set aside as `.bad` if it cannot be read (`RunSavesTest`). `Battle` writes it at every new question (`toRoad`,
+`roadStepped`) and deletes it in `endRun`; `/rpg stop` keeps it and says where. `/rpg run` goes on with a saved run
+(`Battle.continueRun`: laid where the player stands, at the question it was saved at); `/rpg run new [coop]
+[seed]` starts another in its place; any other words are refused while a run is saved, so a long run is not lost
+to a typed command. A fight in hand is not saved: a player who leaves in one comes back to the question before it,
+with the same doors and the same draws, so the same door leads to the same fight.
+**Seen in his game** (Dec 13, 00:17 to 00:26 his time; 0.1.48, then 0.1.49): `/rpg run coop 3`, `/rpg skip 7`, the
+file on disk at stage 7 (the rest, level 3, health 96, 66, 54 and 60, food 3); the world left and opened again;
+`/rpg run coop 3` refused ("A run is saved at stage 7 ..."); `/rpg run` went on at the same question with the same
+party, food, potions and dice; Go on gave level 4 and stage 7's doors, and the file followed; 0.1.49 read 0.1.48's
+file and says on `/rpg stop` where the run is saved. The plates' mana between fights shows a fresh unit's after a
+run goes on (mana starts fresh in every fight, so the rules are untouched).
+
 ## Engine levers for P3 (read 2026-11-29 in the 0.7.7 jar)
 
 Read with `javap` (`-p` for fields); none is used yet, so each needs its first try in the game.

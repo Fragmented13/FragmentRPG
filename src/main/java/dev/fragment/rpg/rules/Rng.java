@@ -11,6 +11,11 @@ public class Rng {
         s = seed;
     }
 
+    /** Where the stream stands: {@code new Rng(state())} draws on from here, as this one would (a saved run). */
+    public long state() {
+        return s;
+    }
+
     public long next() {
         s += 0x9E3779B97F4A7C15L;
         long z = s;
