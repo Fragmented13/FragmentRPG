@@ -1,0 +1,19 @@
+1000 runs a row, two fails allowed; each count is per fight met (lost fights included)
+  frozen  an enemy's action lost to the Ice Mage's Chill      chill   a chill from her die's set faces
+  burn    a burn from the Fire Mage's set faces               spread  her fire passed on by a kill
+  smite   the Crusader's smite                                fate    a die the Seer placed on her own roll
+  dawn    a Smite on the two dice a mend owed the Dawn Priest jug     a d4 on the Juggernaut's roll
+  placed  a die the Seer placed on an enemy's shown attack    step    a Step In by the Tank
+                                   fights  frozen   chill    burn  spread   smite    dawn    fate  placed     jug    step
+today                        coop   24422   0.000   0.000   0.000   0.000   0.000   0.000   0.000   0.000   0.000   1.318
+today                        solo   24935   0.000   0.000   0.000   0.000   0.000   0.000   0.000   0.000   0.000   0.000
+Fire Mage from the start     coop   24835   0.000   0.000   1.039   0.342   0.000   0.000   0.000   0.000   0.000   1.309
+Fire Mage from the start     solo   25532   0.000   0.000   1.131   0.520   0.000   0.000   0.000   0.000   0.000   0.000
+Ice Mage from the start      coop   24703   0.153   0.000   0.000   0.000   0.000   0.000   0.000   0.000   0.000   1.328
+Ice Mage from the start      solo   25292   0.137   0.000   0.000   0.000   0.000   0.000   0.000   0.000   0.000   0.000
+Berserker from the start     coop   24019   0.000   0.000   0.000   0.000   0.000   0.000   0.000   0.000   0.000   1.208
+Crusader from the start      coop   25875   0.000   0.000   0.000   0.000   0.812   0.000   0.000   0.000   0.000   1.297
+Dawn Priest from the start   coop   25038   0.000   0.000   0.000   0.000   0.000   0.687   0.000   0.000   0.000   1.323
+Seer from the start          coop   25206   0.000   0.000   0.000   0.000   0.000   0.000   0.413   0.238   0.000   1.326
+Warden from the start        coop   25106   0.000   0.000   0.000   0.000   0.000   0.000   0.000   0.000   0.000   2.168
+Juggernaut from the start    coop   24514   0.000   0.000   0.000   0.000   0.000   0.000   0.000   0.000   1.288   1.318

@@ -23,3 +23,4 @@ no flips                   | coop     50.2 ( 86  59) boss 23% 130 min  camp 12.3
 Guard: the lower die alone | coop     46.6 ( 75  54) boss 32% 114 min  camp 12.2 br  2.9 on 12.2 food 12.0 behind  0.0 | solo     50.0 ( 76  59) boss 60% 113 min  camp 14.2 br  4.8 on  8.4 food 12.9 behind  0.0
 a witch chants from act 2  | coop     59.6 ( 91  66) boss 22% 115 min  camp 12.0 br  3.1 on 11.8 food 11.8 behind  0.0 | solo     61.6 ( 90  71) boss 41% 112 min  camp 14.1 br  4.8 on  8.1 food 12.7 behind  0.0
 the Chieftain swings wild  | coop     53.6 ( 82  60) boss 43% 113 min  camp 11.8 br  3.1 on 12.4 food 11.5 behind  0.0 | solo     46.8 ( 75  55) boss 64% 112 min  camp 14.0 br  4.8 on  8.6 food 12.7 behind  0.0
+styles, first deed taken   | coop     70.8 ( 90  74) boss 23% 110 min  camp 11.3 br  3.1 on 12.5 food 11.5 behind  0.0 | solo     67.2 ( 90  74) boss 45% 112 min  camp 13.8 br  4.9 on  8.5 food 12.4 behind  0.0

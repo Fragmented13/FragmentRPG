@@ -2910,3 +2910,41 @@ Built (tech notes, "A run that saves: 0.1.48 and 0.1.49"):
 
 Open: a fight in hand is not saved (leaving in one goes back to the question before it); the plates' mana between
 fights after a run goes on shows a fresh unit's (cosmetic).
+
+## 2026-12-13, 00:30 to 02:15 Central: styles in the model, a proposal
+
+The plan's step 2, its first half, which needs neither his screen nor his calls: styles in the model and the
+simulator, nothing in Java or the game. Measured on 4,000 runs a row and written into the d20 tab (rev 436) as
+"Styles in the simulator", with four questions for him at the end of the tab.
+
+- **The model** (`rules_d20.py`): `STYLES` (0) and `START` (all 0); `STYLE_OF`, `STYLE_NAME`; a hero's style
+  (`hero`, `started`, `wear`); each style's rule in `rolled`, `damage`, `attack`, `fight` and the Daybreak; deeds
+  in a fight's result, counted from `STYLE_FROM` (10); `take_styles` after a won fight (the first of the pair whose
+  deed was done, once a run; a loss's checkpoint takes it back); the Seer's two d20 rolled at a camp; counters of
+  each rule (`res["st"]`). Second drafts behind keys, off: `BERSERK_BOTH`, `ICE_FROM`/`ICE_TO`, `FIRE_FROM`,
+  `JUG_DMG`, `JUG_ARMOUR`. The default path is unchanged: 3,703 checks pass (13 new), the four named sets still
+  play their traces, and `export_d20.py` writes the same Java data (`STYLES` held at 0, the rest unread).
+- **The study** (`tools/styles_d20.py`; `results/d20/styles.txt`, `styles_fires.txt`): today 65.6 and 67.2; styles
+  as the simulated player takes them 72.5 and 67.3; with the witch's chant too 64.3 and 58.9. Worn from the start,
+  points against today: Crusader +11.3, Warden +6.5, Seer +3.9, Fire Mage +3.7 (+1.8 for the Mage with allies),
+  Dawn Priest +3.6, Juggernaut +2.0, Ice Mage +0.8 (+2.1), Berserker -3.6. Second drafts: the Berserker with two
+  dice against him only while under half his health +9.2 (never: +12.8); the Ice Mage's 13 to 15 also chill +5.0
+  (+4.7); the Fire Mage's 11 to 15 burn +2.0 (+2.3); the Juggernaut keeping Taunt +1.3, a quarter more on his next
+  blow for each hit +1.9, an Armour for the fight for each hit (three at most) +5.6. Deeds: five in 86 to 90% of
+  runs at a median stage of 10 to 12, the Seer's and the Warden's at 17 (78%), the Juggernaut's in 51%. Taken: the
+  Fire Mage in 60% of runs and the Ice Mage 35%, the Crusader 66% and the Berserker 30%, the Dawn Priest 85% and the
+  Seer 4%, the Warden 52% and the Juggernaut 31%.
+- **A fault in the first study, found and mended**: a pool worker plays several rows, and the rows after "styles,
+  the chant" kept `STYLES` and `AURA` from the row before (the Fire Mage from the start showed 60.8 for the Mage
+  with allies). The tool puts `D`, `K` and `LETS_GO` back whole before each row; the rows are now each the same
+  whichever worker plays them (the rerun printed the first clean run's numbers to the digit). Nothing of the first
+  study was reported.
+- **The d20 tab** (rev 436): the section, the four questions (the Berserker, the Ice Mage, the Juggernaut, a style
+  offered with "Not now"), and the lead and the order of work brought up to date (the d20 fight in the game since Dec
+  12; a run that saves). `docs/design/d20-draft.md` follows by hand with the same text.
+- **`parts.txt`** has a styles row ("styles, first deed taken": 70.8 and 67.2 on 500 runs, against the tuned row's
+  64.8 and 66.8); every other row came out the same characters.
+
+Open: his four calls; then styles in the Java rules and on the road (the event where the deed happens, the style on
+the plate and the card, a record per player of the styles unlocked, a new run's choice), and a retune of the step
+for each hero after the first, since styles lift heroes alone.

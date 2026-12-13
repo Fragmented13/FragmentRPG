@@ -45,6 +45,7 @@ PARTS = [
     ("Guard: the lower die alone", "GUARD_CUT=1.0"),
     ("a witch chants from act 2", "AURA=1"),
     ("the Chieftain swings wild", "CHIEF_WILD=1"),
+    ("styles, first deed taken", "STYLES=1"),
 ]
 GRID_HEAD = ("set                        | party    full (act1 act2), share of lost fights at a boss, minutes of a full run; "
              "in a full run: camps, breathers, went on, food found, fights a level behind")

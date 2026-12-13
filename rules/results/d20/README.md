@@ -51,6 +51,8 @@ level 5.
 | `trace_001.txt` | `python3 rules_d20.py trace 1` |
 | `parts.txt` | `python3 tools/grid_d20.py 500 coop,solo "tuned:" "crits on a 20 alone (no ladder):LUCK_PER_FACE=0,CRIT_TOP=1.0" ...` (each row's keys are in `tools/tables_d20.py`, `PARTS`) |
 | `lets_go.txt` | the Java simulator, from the repository's root: `mvn -q test-compile exec:java -Dexec.args="letsgo 20000"` (about 7 minutes). Its twin in the model is `python3 tools/lets_go_d20.py 1000` (about 8 minutes on two cores), whose 26 numbers `letsgo 1000` printed to the digit on Dec 12 |
+| `styles.txt` | `python3 tools/styles_d20.py 4000` (about 35 minutes on two cores): styles, a proposal, below |
+| `styles_fires.txt` | `python3 tools/styles_d20.py fires 1000` (about 5 minutes): how often each style's rule fires in a fight |
 
 `python3 tools/tables_d20.py` makes all but `lets_go.txt` again, two jobs at a time (about 14 minutes on two cores):
 the two parties of a command run side by side and are joined in order, which prints what the one command does.
@@ -87,6 +89,33 @@ and 66.8 on 500 runs, inside a row's noise of about 2 points there).
 The tuning of Dec 12 (how the multipliers were found with the ladder and the Onrush declared first, and what those
 two changes did) is in `slice3/README.md`.
 
+## Styles, a proposal (Dec 13)
+
+The draft's first slice of step 5: each class's two styles, a deed for each, one change a run from stage 10
+(`STYLE_FROM`), and a run that starts in a style as one unlocked would (`START`). **Off** (`STYLES=0`, `START` all 0):
+the Java rules have none, `export_d20.py` fails if either is switched on, and every other file here was made
+without them (`check_d20.py` holds that the default path plays its traces as before). `tools/styles_d20.py` plays
+each row from one `Rng(77)` with the model's numbers put back whole first (a worker plays several rows one after
+another: the first study on Dec 13 left `STYLES` and `AURA` on in a worker, and its rows after "styles, the chant"
+were thrown away). The d20 tab's section "Styles in the simulator" has the rules, the deeds and what was found;
+`parts.txt` has the styles as one row.
+
+4,000 runs a row, two fails allowed (`styles.txt`); a row is good to under a point:
+
+| | four heroes | the Mage with three allies |
+| --- | --- | --- |
+| today, no styles | 65.6 | 67.2 |
+| styles, the first whose deed is done | 72.5 | 67.3 |
+| styles, and the witch's chant from act 2 (`AURA=1`) | 64.3 | 58.9 |
+
+Worn from the start (`START.<class>=1` or `2`), against today: the Fire Mage +3.7 (+1.8), the Ice Mage +0.8 (+2.1),
+the Berserker -3.6, the Crusader +11.3, the Dawn Priest +3.6, the Seer +3.9, the Warden +6.5, the Juggernaut +2.0.
+Second drafts: two dice against the Berserker only while he is under half his health (`BERSERK_BOTH=0.5`) +9.2,
+never (`0`) +12.8; the Ice Mage's 13 to 15 also chilling (`ICE_FROM=13,ICE_TO=15`) +5.0 (+4.7); the Fire Mage's 11
+to 15 burning (`FIRE_FROM=11`) +2.0 (+2.3); the Juggernaut keeping his Taunt (`LETS_GO.Tank=Slam`, the tool's own key)
++1.3, a hit on him a quarter more on his next blow (`JUG_DMG=0.25`) +1.9, an Armour for the fight
+(`JUG_ARMOUR=1`) +5.6.
+
 ## What is the model's own and not the draft's
 
 Beside the lists in `core/README.md`, `slice1/README.md`, `slice2/README.md` and `slice3/README.md`:
@@ -102,5 +131,11 @@ Beside the lists in `core/README.md`, `slice1/README.md`, `slice2/README.md` and
 - The simulated player declares the Onrush when the first action it would take is an attack it pays for, the
   Signature, or a blow likely to kill; once a fight, and at a mini-boss or a boss as often as it has a use. It
   judges the first action, where the first slice judged the second.
+
+- Styles (off): the simulated player takes the first style of the class's two whose deed a won fight saw, the
+  first of the pair when both were; it seeks no deed. It places the Seer's kept dice by thresholds: a 6 or less
+  on the shown attack that would hurt most (`SEER_LOW`), a 15 or more on her own next roll (`SEER_HIGH`). The
+  Crusader smites a crit, a big creature or a blow his smite makes a kill. A style unlocked is a style worn from
+  stage 1 (`START`); the model keeps nothing across runs.
 
 Not played: a trick for the mini-boss and the boss; anything an enemy's Agility would feed.

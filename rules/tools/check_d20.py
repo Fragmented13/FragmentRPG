@@ -475,6 +475,62 @@ D["CARRY"] = 0
 check("CARRY=0: every skill of the level", names(M.hero("Warrior", 9)), ["Strike", "Heavy Blow", "Cleave", "Shatter", "Rally", "Sunder"])
 D["CARRY"] = 4
 
+# ---- styles, the draft's step 5's first slice (proposed Dec 13): off, and each rule behind its style
+check("no hero wears a style while START is all 0", [u.style for u in M.make_party("coop", 12)], [None] * 4)
+check("every class has two styles", sorted(n for two in M.STYLE_OF.values() for n in two), sorted(M.STYLE_NAME))
+party = M.make_party("coop", 9)
+tank, warrior, mage, healer = party
+foes = [M.foe("Trork Warrior", dict(stage=12, act=2, level=8), 4)]
+for u in party + foes:
+    u.reset()
+    u.team, u.opp = (party, foes) if u.side == 0 else (foes, party)
+wolfish = foes[0]
+wolfish.wild = False
+base = M.rolled(warrior, wolfish, M.SK["Strike"])
+warrior.style = "berserker"
+check("the Berserker rolls two dice, the higher", M.rolled(warrior, wolfish, M.SK["Strike"])[3], base[3] + 1)
+check("... and so does whoever strikes him", M.rolled(wolfish, warrior, M.SK["Bite"])[3], M.rolled(wolfish, tank, M.SK["Bite"])[3] + 1)
+warrior.style = "crusader"
+check("an ally beside the Crusader has CRUSADE_COVER more Armour against a blow",
+      M.rolled(wolfish, tank, M.SK["Bite"])[1] - M.rolled(wolfish, warrior, M.SK["Bite"])[1], D["CRUSADE_COVER"] + tank.armour - warrior.armour)
+warrior.style = None
+wolfish.chill = 2
+plain = M.rolled(wolfish, tank, M.SK["Bite"])
+mage.style = "ice"
+icy = M.rolled(wolfish, tank, M.SK["Bite"])
+check("with an Ice Mage, a chilled enemy keeps the lower of two dice in place of a d4 off", (icy[3], icy[4]), (plain[3] - 1, 0))
+mage.style = None
+wolfish.chill = 0
+healer.style = "dawn"
+owed_none = M.rolled(healer, wolfish, M.SK["Smite"])[3]
+healer.dawn = True
+check("a mend owes the Dawn Priest two dice on her next Smite", M.rolled(healer, wolfish, M.SK["Smite"])[3], owed_none + 1)
+healer.style, healer.dawn = None, False
+tank.style = "warden"
+for p in party:
+    p.stepper = tank
+check("the Warden steps in for an ally in either rank", (M.steps_in(wolfish, mage), M.steps_in(wolfish, warrior)), (True, True))
+tank.style = None
+check("... and the Tank without it for his own rank alone", (M.steps_in(wolfish, mage), M.steps_in(wolfish, warrior)), (False, True))
+D["START"]["Mage"] = 1
+check("START puts a hero in a style from the start", M.hero("Mage", 3).style, "fire")
+D["START"]["Mage"] = 0
+tank.style = "juggernaut"
+bare = M.rolled(wolfish, tank, M.SK["Bite"])[1]
+tank.jugh = 2
+check("the Juggernaut's first draft: blows taken harden him only under JUG_ARMOUR", M.rolled(wolfish, tank, M.SK["Bite"])[1], bare)
+D["JUG_ARMOUR"] = 1
+check("... and under it each one is an Armour for the fight", M.rolled(wolfish, tank, M.SK["Bite"])[1], bare + 2)
+D["JUG_ARMOUR"] = 0
+tank.jugh = 0
+plain_dmg = M.damage(tank, wolfish, M.SK["Strike"])
+tank.jugd = 2
+D["JUG_DMG"] = 0.25
+check("JUG_DMG: two blows taken make his blow in hand half again as heavy", round(M.damage(tank, wolfish, M.SK["Strike"]) / plain_dmg, 6), 1.5)
+D["JUG_DMG"] = 0
+tank.jugd = 0
+tank.style = None
+
 # ---- the earlier states still play the same under their named sets
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for name in ("core", "slice1", "slice2", "slice3"):

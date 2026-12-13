@@ -26,9 +26,12 @@ MAX_ROUNDS GEAR_LAG GETUP POTION POTIONS_START POTIONS_MAX POTION_BUY QUICK_BELO
 SEC_PARTY_ACTION SEC_ENEMY_ACTION MIN_CAMP MIN_LEVELUP REPEAT SEC_REPEAT MIN_BREATHER SLIP""".split()
 # switches of the model with no twin in Java, and the value Java's one path stands for
 HELD = dict(AIM_BACK=1, STAGGER_SOFT=1, SPEED_FIXED=1, ONE_ROLL=1, CHIEF_WILD=0, AURA=0, RAISE=0.0, LEVEL_AT=0, ON_RAISES=0,
-            ONRUSH_BEFORE=1)        # the Onrush declared before the first action (Dec 12): Java plays that path alone
+            ONRUSH_BEFORE=1,        # the Onrush declared before the first action (Dec 12): Java plays that path alone
+            STYLES=0)               # styles: proposed on Dec 13 and measured in the model, not taken
 # numbers that only those switches read
-UNREAD = {"AURA_FROM", "RAISE_USES", "P_LEVEL", "P_WITCH"}
+UNREAD = {"AURA_FROM", "RAISE_USES", "P_LEVEL", "P_WITCH", "STYLE_FROM", "START", "FIRE_FROM", "FIRE_TO", "ICE_LOSE", "JUG_DMG", "JUG_ARMOUR",
+          "BERSERK", "BERSERK_AT", "BERSERK_BOTH", "ICE_FROM", "ICE_TO", "SMITE", "CRUSADE_COVER", "JUG_MAX",
+          "SEER_LOW", "SEER_HIGH"}
 # numbers the models have in their code and not in D or K
 IN_CODE = dict(
     ACTS=3, ACT_STAGES=9, MINI_AT=5, BOSS_AT=9,     # rules_v0.plan(): 27 stages, pos 5 and pos 9
@@ -112,6 +115,7 @@ def unit(name, t, seat=None, extra=None, enemy=False):
 
 for key, val in HELD.items():
     assert M.D[key] == val, "the Java rules stand for %s=%r, and the model now has %r" % (key, val, M.D[key])
+assert not any(M.D["START"].values()), "the Java rules start no hero in a style"
 k = {key: R.K[key] for key in FROM_K}
 for key, val in M.D.items():
     if key in HELD or key in UNREAD:

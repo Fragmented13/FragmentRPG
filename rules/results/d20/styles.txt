@@ -1,0 +1,34 @@
+4000 runs a row, two fails allowed; the share of runs cleared
+                               coop   solo
+today                          65.6   67.2
+styles                         72.5   67.3
+styles, the chant              64.3   58.9
+Fire Mage from the start       69.3   69.0
+Ice Mage from the start        66.4   69.3
+Berserker from the start       62.0       
+Crusader from the start        76.9       
+Dawn Priest from the start     69.2       
+Seer from the start            69.5       
+Warden from the start          72.1       
+Juggernaut from the start      67.6       
+Berserker, two dice on him when hurt   74.8       
+Berserker, never two on him    78.4       
+Ice Mage, 13 to 15 chill       70.6   71.9
+Fire Mage, 11 to 15 burn       67.6   69.5
+Juggernaut, keeps his Taunt    66.9       
+Juggernaut, a quarter more a blow   67.5       
+Juggernaut, an Armour a blow   71.2       
+
+coop, the styles row: each deed, the runs it was done in (of 4000) and the stage it first was (median), and the runs that took the style
+  Fire Mage    done in 3551   stage    11   taken in 2407
+  Ice Mage     done in 3495   stage    11   taken in 1418
+  Berserker    done in 3443   stage    12   taken in 1209
+  Crusader     done in 3607   stage    10   taken in 2644
+  Dawn Priest  done in 3533   stage    11   taken in 3385
+  Seer         done in 3126   stage    17   taken in  177
+  Warden       done in 3130   stage    17   taken in 2092
+  Juggernaut   done in 2057   stage    13   taken in 1256
+
+solo, the styles row: each deed, the runs it was done in (of 4000) and the stage it first was (median), and the runs that took the style
+  Fire Mage    done in 3519   stage    10   taken in 3072
+  Ice Mage     done in 3274   stage    14   taken in  543
