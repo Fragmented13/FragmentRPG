@@ -487,8 +487,8 @@ throughout. **0.1.32 was installed and played in his game the same evening** (at
 Claude, filmed: `d20_fight_0_1_32.mp4`): clicks, keys, the die on the ribbon, readings, flips, the four powers, the
 Afterglow and the columns work. **0.1.33 mends the four faults they showed** (a long die cut off on the ribbon, a flip
 offered for the Afterglow that did not say so, the camera dropping to the echelon's low view when a hero fell, a fallen
-stand-in standing again; tech notes, "0.1.32 in the game, and 0.1.33"): both boots exit 0, staged as
-`FragmentRPG-0.1.33-a.jar`, installing waits on his word. Still to do in step 3: 0.8.1's key bindings of a mod's own
+stand-in standing again; tech notes, "0.1.32 in the game, and 0.1.33"): both boots exit 0, **installed at his
+"yea go ahead" (19:34 his time)**; the four mends wait on a look in a fight. Still to do in step 3: 0.8.1's key bindings of a mod's own
 and an interface that sends commands back, each in a check first with Angel told; the Ghoul's standing idle; seats for
 what a splitting elite leaves. Then delete `dev.fragment.rpg.rules` and give the d20 package its name. Then step 4, a
 whole run. Mine to do when bosses get their pass, in the model: the Chieftain wild only while enraged, a

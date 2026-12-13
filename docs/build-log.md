@@ -2725,8 +2725,10 @@ enables, shuts down). Staged as `FragmentDev/FragmentRPG-0.1.33-a.jar`, sha256 c
 Also seen: the Tank went from 58 to 0 in one enemy round, on a Trork's Chop that rolled 20 (level 3, the first normal
 stage); the Ghoul crawls; the stand-ins look alike and the Warrior's moves wear the Mage's staff (basic looks).
 
-**Asked of him**: whether to install 0.1.33.
+**Asked of him**: whether to install 0.1.33. **His word (19:34 his time): "yea go ahead".** Installed the same minute
+with his world closed (its log ended "Shutdown completed!" at 17:58): `Mods/FragmentRPG-0.1.33.jar`, sha256
+cfd48aee..., checked; 0.1.32 moved to `FragmentDev/old_versions/`.
 
-**Open**: his word on 0.1.33, then a look at the four mends in a fight; the rest of step 3 (0.8.1's key bindings and an
+**Open**: a look at the four mends in a fight; the rest of step 3 (0.8.1's key bindings and an
 interface that sends commands back, each in a check first with him told; the Ghoul's standing idle; seats for what a
 splitting elite leaves; a sixth skill's cell); then the old rules package goes.
