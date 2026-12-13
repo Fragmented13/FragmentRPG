@@ -51,7 +51,7 @@ class RanksTest {
 
     @Test
     void theRanksAreTheD20Rules() {
-        dev.fragment.rpg.d20.RulesData d20 = dev.fragment.rpg.d20.RulesData.defaults();
+        dev.fragment.rpg.rules.RulesData d20 = dev.fragment.rpg.rules.RulesData.defaults();
         for (String n : new String[]{"Mage", "Healer"}) assertTrue(Ranked.back(d20, n, Ranked.HERO), n);
         for (String n : new String[]{"Tank", "Warrior"}) assertFalse(Ranked.back(d20, n, Ranked.HERO), n);
         assertTrue(Ranked.back(d20, "Owl", Ranked.ALLY));

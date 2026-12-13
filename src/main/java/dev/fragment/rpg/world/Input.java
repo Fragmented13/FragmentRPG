@@ -4,10 +4,10 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import dev.fragment.rpg.d20.Order;
-import dev.fragment.rpg.d20.Roll;
-import dev.fragment.rpg.d20.Skill;
-import dev.fragment.rpg.d20.Unit;
+import dev.fragment.rpg.rules.Order;
+import dev.fragment.rpg.rules.Roll;
+import dev.fragment.rpg.rules.Skill;
+import dev.fragment.rpg.rules.Unit;
 
 import java.util.ArrayList;
 import java.util.List;

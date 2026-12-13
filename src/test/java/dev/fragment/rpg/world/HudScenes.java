@@ -5,9 +5,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.hypixel.hytale.protocol.packets.interface_.CustomUICommand;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
-import dev.fragment.rpg.d20.Rules;
-import dev.fragment.rpg.d20.RulesData;
-import dev.fragment.rpg.d20.Unit;
+import dev.fragment.rpg.rules.Rules;
+import dev.fragment.rpg.rules.RulesData;
+import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.stage.Actions;
 
 import java.io.IOException;

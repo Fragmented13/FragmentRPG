@@ -3,10 +3,10 @@ package dev.fragment.rpg.stage;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import dev.fragment.rpg.d20.Json;
-import dev.fragment.rpg.d20.Rules;
-import dev.fragment.rpg.d20.Skill;
-import dev.fragment.rpg.d20.Unit;
+import dev.fragment.rpg.rules.Json;
+import dev.fragment.rpg.rules.Rules;
+import dev.fragment.rpg.rules.Skill;
+import dev.fragment.rpg.rules.Unit;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;

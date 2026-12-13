@@ -5,19 +5,19 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import dev.fragment.rpg.d20.Fight;
-import dev.fragment.rpg.d20.Order;
-import dev.fragment.rpg.d20.Rng;
-import dev.fragment.rpg.d20.Rules;
-import dev.fragment.rpg.d20.RulesData;
-import dev.fragment.rpg.d20.Run;
-import dev.fragment.rpg.d20.Skill;
-import dev.fragment.rpg.d20.Stage;
-import dev.fragment.rpg.d20.Supplies;
-import dev.fragment.rpg.d20.Unit;
-import dev.fragment.rpg.d20.UnitDef;
-import dev.fragment.rpg.d20.sim.Parties;
-import dev.fragment.rpg.d20.sim.SimPlayer;
+import dev.fragment.rpg.rules.Fight;
+import dev.fragment.rpg.rules.Order;
+import dev.fragment.rpg.rules.Rng;
+import dev.fragment.rpg.rules.Rules;
+import dev.fragment.rpg.rules.RulesData;
+import dev.fragment.rpg.rules.Run;
+import dev.fragment.rpg.rules.Skill;
+import dev.fragment.rpg.rules.Stage;
+import dev.fragment.rpg.rules.Supplies;
+import dev.fragment.rpg.rules.Unit;
+import dev.fragment.rpg.rules.UnitDef;
+import dev.fragment.rpg.rules.sim.Parties;
+import dev.fragment.rpg.rules.sim.SimPlayer;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -609,7 +609,7 @@ class BarTest {
 
     @Test
     void listeningChangesNoFight() {
-        List<String> want = dev.fragment.rpg.sim.Fixtures.lines("rules", "traces", "d20", "run_lines.txt");      // the model's own runs
+        List<String> want = dev.fragment.rpg.rules.sim.Fixtures.lines("rules", "traces", "d20", "run_lines.txt");      // the model's own runs
         SimPlayer player = new SimPlayer(K, D);
         Rng rng = new Rng(77);
         for (int i = 0; i < 40; i++) {

@@ -23,8 +23,8 @@ import com.hypixel.hytale.server.npc.NPCPlugin;
 import it.unimi.dsi.fastutil.Pair;
 import org.joml.Vector2fc;
 import dev.fragment.rpg.stage.Stage;
-import dev.fragment.rpg.d20.RulesData;
-import dev.fragment.rpg.d20.UnitDef;
+import dev.fragment.rpg.rules.RulesData;
+import dev.fragment.rpg.rules.UnitDef;
 import org.joml.Vector3d;
 
 import java.util.ArrayList;
@@ -1638,7 +1638,7 @@ final class Checks {
         List<Double> threat = new ArrayList<>();
         // which way the two ranks stand (a trial: stage.json seats.ranks), and each unit's rank by the d20 rules
         Stage.Ranks ranks = look.ranks();
-        dev.fragment.rpg.d20.RulesData d20 = dev.fragment.rpg.d20.RulesData.defaults();
+        dev.fragment.rpg.rules.RulesData d20 = dev.fragment.rpg.rules.RulesData.defaults();
         List<Boolean> mineBack = new ArrayList<>(), theirsBack = new ArrayList<>(), classes = new ArrayList<>();
         int hero = -1;
         Vector3d wait = new Vector3d(feet).add(r.arena.fx * 3, 0, r.arena.fz * 3);       // where a creature is spawned, to learn its size

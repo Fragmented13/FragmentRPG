@@ -1,7 +1,7 @@
 package dev.fragment.rpg.world;
 
-import dev.fragment.rpg.d20.RulesData;
-import dev.fragment.rpg.d20.UnitDef;
+import dev.fragment.rpg.rules.RulesData;
+import dev.fragment.rpg.rules.UnitDef;
 import dev.fragment.rpg.stage.Stage;
 
 import java.util.ArrayList;
@@ -44,7 +44,7 @@ public final class StageTable {
      */
     static Stood stand(Look look, String[] party, String[] enemies, Stage.Ranks ranks) {
         RulesData data = RulesData.defaults();
-        dev.fragment.rpg.d20.RulesData d20 = dev.fragment.rpg.d20.RulesData.defaults();
+        dev.fragment.rpg.rules.RulesData d20 = dev.fragment.rpg.rules.RulesData.defaults();
         List<UnitDef> p = new ArrayList<>();
         List<Boolean> heroes = new ArrayList<>();
         for (String n : party) {

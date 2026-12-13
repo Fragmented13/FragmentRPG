@@ -1,6 +1,6 @@
 package dev.fragment.rpg.stage;
 
-import dev.fragment.rpg.d20.Unit;
+import dev.fragment.rpg.rules.Unit;
 
 /** A named stretch of a segment: one action, a turn's start, a Burn's tick. Its cues lie between start and start + length. */
 public final class Beat {

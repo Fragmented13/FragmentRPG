@@ -2,6 +2,7 @@ package dev.fragment.rpg.rules;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -9,20 +10,30 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** The run's own rules ("The run" in the rules tab), with fights decided by hand so nothing here depends on luck. */
+/** The run's own rules (doors, food, rests, the Dungeon's dice, the checkpoint), with fights decided by hand. */
 class RunTest {
     private static final Rules K = Rules.defaults();
     private static final RulesData D = RulesData.defaults();
 
     private static final Player GUARDS = new Player() {
         @Override
-        public boolean sip(Fight fight, Unit member) {
-            return false;
+        public Quick quick(Fight fight, Unit member) {
+            return Quick.NONE;
         }
 
         @Override
         public Order order(Fight fight, Unit member) {
             return Order.guard();
+        }
+
+        @Override
+        public int flip(Fight fight, Roll roll) {
+            return -1;
+        }
+
+        @Override
+        public boolean onrush(Fight fight, Unit member) {
+            return false;
         }
     };
 
@@ -30,176 +41,251 @@ class RunTest {
         return new Run(K, D, List.of(D.hero("Tank"), D.hero("Warrior"), D.hero("Mage"), D.hero("Healer")), List.of(), new Rng(seed), 2);
     }
 
-    /** Wins the current stage: the enemies are already down when the first order is given. */
-    private static Fight win(Run run) {
-        Fight f = run.next(null);
-        for (Unit e : f.foes) e.hp = 0;
-        f.play(GUARDS);
-        assertTrue(f.result.win);
-        return f;
+    /** Through the first door offered, or the plain way in. */
+    private static Fight enter(Run run) {
+        Run.Door[] doors = run.doors();
+        return run.enter(doors == null ? Run.Door.PLAIN : doors[0], null);
     }
 
-    private static Fight lose(Run run) {
-        Fight f = run.next(null);
+    /** Every enemy is down, and leaves nothing as it falls. */
+    private static void fell(Fight f) {
+        for (Unit e : f.foes) {
+            e.affix = null;
+            e.hp = 0;
+        }
+    }
+
+    /** Wins the current stage: the enemies are already down when the first order is given. */
+    private static void win(Run run) {
+        Fight f = enter(run);
+        fell(f);
+        f.play(GUARDS);
+        assertTrue(f.result.win);
+        run.done(f);
+    }
+
+    private static void lose(Run run) {
+        Fight f = enter(run);
         for (Unit p : f.party) p.hp = 0;
         f.play(GUARDS);
         assertFalse(f.result.win);
-        return f;
+        run.done(f);
+    }
+
+    private static void walkOn(Run run, Run.Rest rest) {
+        run.rest(rest);
+        run.walk();
     }
 
     @Test
-    void aRunStartsWithNoGearAndNoPotions() {
+    void aRunStartsWithTwoFoodNoPotionsAndNoDice() {
         Run run = run(1);
+        assertEquals(27, run.stages.size());
+        assertEquals(K.FOOD_START, run.supplies.food);
         assertEquals(0, run.supplies.potions);
+        assertEquals(0, run.dice());
         assertEquals(1, run.stage().stage);
         for (Unit p : run.party) {
             assertEquals(1, p.level);
-            assertEquals(0, Unit.gear(K, p.level));
             assertEquals(p.maxHp, p.hp);
         }
     }
 
     @Test
-    void anEventFollowsStageOneAndACampStageTwo() {
+    void aNormalStageHasTwoDoorsAndABigOneHasNone() {
         Run run = run(1);
-        Fight f = win(run);
-        Unit tank = run.party.get(0), mage = run.party.get(2);
-        tank.hp = 0;                        // anyone down gets up at 25% health
-        mage.hp = 5;
-        run.done(f, null);
-        assertEquals(2, run.stage().stage);
-        assertTrue(run.lastStop() != Run.Stop.CAMP);
-        int up = Stats.round(0.25 * tank.maxHp);
-        if (run.lastStop() == Run.Stop.EVENT_SPRING) {      // one event in five is a spring that heals 30%
-            assertEquals(up + Stats.round(0.3 * tank.maxHp), tank.hp);
-            assertEquals(5 + Stats.round(0.3 * mage.maxHp), mage.hp);
-            assertEquals(0, run.supplies.potions);
-        } else {
-            assertEquals(up, tank.hp);
-            assertEquals(5, mage.hp);
-            assertEquals(run.lastStop() == Run.Stop.EVENT_CACHE ? 1 : 0, run.supplies.potions);      // one in five holds a potion
+        Run.Door[] doors = run.doors();
+        assertNotNull(doors);
+        assertEquals(2, doors.length);
+        assertEquals(doors[0], run.doors()[0], "the doors are drawn once");
+        boolean other = false;
+        for (Run.Door d : Run.Door.values()) {
+            if (d != doors[0] && d != doors[1]) {
+                other = true;
+                assertThrows(IllegalArgumentException.class, () -> run.enter(d, null));
+            }
         }
-
-        f = win(run);
-        tank.hp = 0;
-        run.done(f, null);                  // a camp: up at 25%, then the rest heals everyone in full; the trader sells up to 3
-        assertEquals(Run.Stop.CAMP, run.lastStop());
-        for (Unit p : run.party) assertEquals(p.maxHp, p.hp);
-        assertTrue(run.supplies.potions >= 3 && run.supplies.potions <= 4);
-        assertEquals(3, run.supplies.bought);
+        assertTrue(other);
+        for (int i = 0; i < 4; i++) {
+            win(run);
+            walkOn(run, Run.Rest.ON);
+        }
+        assertEquals(Stage.Kind.MINI, run.stage().kind);
+        assertNull(run.doors());
     }
 
     @Test
-    void theEventsOutcomesComeAboutAsOftenAsTheTabSays() {
-        int spring = 0, cache = 0, n = 4000;
-        Run run = run(9);
-        for (int i = 0; i < n; i++) {
-            Run r = new Run(K, D, run.heroes, run.allies, run.rng, 2);     // one stream of draws for all of them
-            Fight f = win(r);
-            r.done(f, null);
-            if (r.lastStop() == Run.Stop.EVENT_SPRING) spring++;
-            if (r.lastStop() == Run.Stop.EVENT_CACHE) cache++;
-        }
-        assertEquals(0.2, spring / (double) n, 0.03);
-        assertEquals(0.2, cache / (double) n, 0.03);
-    }
-
-    @Test
-    void thePartyHoldsFivePotionsAtMost() {
+    void aCampCostsAFoodAndGivesEverythingBack() {
         Run run = run(2);
-        for (int i = 0; i < 6; i++) run.done(win(run), null);
-        assertEquals(5, run.supplies.potions);
-        assertTrue(run.supplies.bought >= 4 && run.supplies.bought <= 5, "bought " + run.supplies.bought);
+        win(run);
+        assertTrue(run.resting());
+        Unit tank = run.party.get(0), warrior = run.party.get(1);
+        tank.hp = 0;
+        warrior.hp = 5;
+        warrior.flips = 0;
+        warrior.uses = 0;
+        int food = run.supplies.food;
+        assertTrue(run.may(Run.Rest.CAMP));
+        run.rest(Run.Rest.CAMP);
+        assertEquals(food - 1, run.supplies.food);
+        assertEquals(K.DICE_PER_CAMP, run.dice(), "the Dungeon gains a die");
+        assertEquals(Math.min(K.POTIONS_MAX, K.POTION_BUY), run.supplies.potions, "the trader");
+        for (Unit p : run.party) {
+            assertEquals(p.maxHp, p.hp, "the fallen stand, and everyone is whole");
+            assertEquals(p.flipsMax, p.flips);
+            assertEquals(p.usesMax, p.uses);
+        }
+        run.walk();
+        assertEquals(2, run.stage().stage);
     }
 
     @Test
-    void thePartyLevelsUpAndKeepsItsShareOfHealth() {
+    void oneBreatherBetweenTwoCampsAndGoingOnMendsNothing() {
         Run run = run(3);
-        run.done(win(run), null);
-        run.done(win(run), null);           // the camp after stage 2 heals in full; stage 3 is level 2
-        Unit tank = run.party.get(0);
-        tank.hp = tank.maxHp / 2;
-        tank.sigc = 60;
-        double before = run.minutes();
-        Fight f = run.next(null);
-        Unit grown = run.party.get(0);
-        assertEquals(2, grown.level);
-        assertEquals(Math.max(1, Stats.round((double) (grown.maxHp * (tank.maxHp / 2)) / tank.maxHp)), grown.hp);
-        assertEquals(60, grown.sigc);
-        assertEquals(before + 0.33, run.minutes(), 1e-9);   // 20 seconds a level-up
-        assertThrows(IllegalStateException.class, () -> run.next(null), "one fight at a time");
-        for (Unit e : f.foes) e.hp = 0;
+        win(run);
+        Unit tank = run.party.get(0), mage = run.party.get(2);
+        tank.hp = 0;
+        mage.hp = 5;
+        run.rest(Run.Rest.ON);
+        assertEquals(0, tank.hp, "the fallen stay down");
+        assertEquals(5, mage.hp);
+        run.walk();
+        win(run);
+        tank = run.party.get(0);
+        mage = run.party.get(2);
+        int hurt = mage.hp;
+        assertTrue(run.may(Run.Rest.BREATHER));
+        run.rest(Run.Rest.BREATHER);
+        assertEquals(Math.min(tank.maxHp, Stats.round(K.GETUP * tank.maxHp) + Stats.round(K.BREATHER_HEAL * tank.maxHp)), tank.hp, "the fallen get up");
+        assertEquals(Math.min(mage.maxHp, hurt + Stats.round(K.BREATHER_HEAL * mage.maxHp)), mage.hp);
+        assertEquals(K.FOOD_START, run.supplies.food, "a breather costs nothing");
+        run.walk();
+        win(run);
+        assertFalse(run.may(Run.Rest.BREATHER), "one between two camps");
+        assertThrows(IllegalArgumentException.class, () -> run.rest(Run.Rest.BREATHER));
+        walkOn(run, Run.Rest.CAMP);
+        win(run);
+        assertTrue(run.may(Run.Rest.BREATHER));
+    }
+
+    @Test
+    void withoutFoodThereIsNoCamp() {
+        Run run = run(4);
+        win(run);
+        run.supplies.food = 0;
+        assertFalse(run.may(Run.Rest.CAMP));
+        assertTrue(run.may(Run.Rest.ON));
+    }
+
+    @Test
+    void anActsBossLeavesAFeastAndTheDungeonSpendsAllItsDiceThere() {
+        Run run = run(5);
+        for (int s = 1; s <= 8; s++) {
+            int had = run.supplies.food;
+            boolean elite = run.doors() != null && run.doors()[0] == Run.Door.ELITE;
+            win(run);
+            if (s == 5) assertEquals(Math.min(K.FOOD_MAX, had + K.FOOD_BIG), run.supplies.food, "a mini-boss leaves a food");
+            else if (!elite) assertEquals(had, run.supplies.food, "a normal fight leaves none");
+            walkOn(run, run.may(Run.Rest.CAMP) && s % 2 == 0 ? Run.Rest.CAMP : Run.Rest.ON);
+        }
+        assertEquals(Stage.Kind.BOSS, run.stage().kind);
+        int dice = run.dice();
+        assertTrue(dice > 0 || run.tally.diceSpent > 0, "camps gave the Dungeon dice");
+        Fight f = enter(run);
+        assertEquals(dice, run.spent(), "all it has left");
+        assertEquals(0, run.dice());
+        fell(f);
         f.play(GUARDS);
-        run.done(f, null);
+        run.done(f);
+        assertTrue(run.feast());
+        assertFalse(run.may(Run.Rest.ON));
+        int food = run.supplies.food;
+        run.rest(Run.Rest.CAMP);
+        assertEquals(food, run.supplies.food, "a feast costs no food");
+        assertEquals(0, run.dice());
+        run.walk();
+        assertEquals(10, run.stage().stage);
+        assertEquals(6, run.party.get(0).level, "the camp is where the next stage's level comes");
     }
 
     @Test
     void aLossGoesBackToTheCheckpointAndTheSecondEndsTheRun() {
-        Run run = run(4);
-        for (int i = 0; i < 4; i++) run.done(win(run), null);       // stages 1 to 4
-        Fight mini = win(run);                                       // stage 5, the mini-boss
-        run.party.get(1).hp = 7;
-        run.party.get(2).sigc = 80;
-        run.done(mini, null);                                        // a camp, then the checkpoint
+        Run run = run(6);
+        for (int s = 1; s <= 5; s++) {
+            win(run);
+            walkOn(run, Run.Rest.ON);
+        }
         assertEquals(6, run.stage().stage);
-        int potions = run.supplies.potions;
-        for (Unit p : run.party) assertEquals(p.maxHp, p.hp);
-
-        run.done(win(run), null);                                    // stage 6, then lose stage 7
-        run.supplies.potions = 0;
-        run.done(lose(run), null);
+        int potions = run.supplies.potions, food = run.supplies.food;
+        win(run);
+        walkOn(run, Run.Rest.ON);
+        lose(run);
         assertEquals(1, run.fails());
         assertFalse(run.over());
-        assertEquals(6, run.stage().stage, "back to the stage after the mini-boss");
-        assertEquals(potions, run.supplies.potions, "with the potions it had there");
-        assertEquals(run.stage().level, run.party.get(0).level);
-        for (Unit p : run.party) assertEquals(p.maxHp, p.hp, "and the health it had there");
-        assertEquals(80, run.party.get(2).sigc, "and the Signature charge");
-
-        run.done(lose(run), null);
+        assertEquals(6, run.stage().stage, "back to after the mini-boss");
+        assertEquals(potions, run.supplies.potions);
+        assertEquals(food, run.supplies.food);
+        lose(run);
         assertTrue(run.over());
         assertFalse(run.won());
-        assertEquals(5, run.cleared());
         assertEquals(List.of(7, 6), run.lostAt());
-        assertNull(run.stage());
-        assertThrows(IllegalStateException.class, () -> run.next(null));
+        assertEquals(5, run.cleared());
     }
 
     @Test
-    void aLossBeforeAnyCheckpointStartsTheRunAgain() {
-        Run run = run(5);
-        run.done(win(run), null);
-        run.done(win(run), null);
-        run.done(lose(run), null);
-        assertEquals(1, run.stage().stage);
-        assertEquals(0, run.supplies.potions);
-        assertEquals(1, run.party.get(0).level);
-    }
-
-    @Test
-    void theLastBossEndsTheRun() {
-        Run run = run(6);
-        for (int i = 0; i < 27; i++) {
-            assertEquals(i + 1, run.stage().stage);
-            Fight f = win(run);
-            run.done(f, null);
-            if (run.stages.get(i).kind == Stage.Kind.BOSS) for (Unit p : run.party) assertEquals(p.maxHp, p.hp);
+    void anElitesDoorPutsAnAffixOnAnEnemyAndLeavesAFood() {
+        for (long seed = 1; seed < 200; seed++) {
+            Run run = run(seed);
+            Run.Door[] doors = run.doors();
+            if (doors[0] != Run.Door.ELITE && doors[1] != Run.Door.ELITE) continue;
+            Fight f = run.enter(Run.Door.ELITE, null);
+            int marked = 0;
+            for (Unit e : f.foes) if (e.affix != null) marked++;
+            assertTrue(marked >= 1);
+            fell(f);
+            f.play(GUARDS);
+            run.done(f);
+            assertEquals(Math.min(K.FOOD_MAX, K.FOOD_START + K.FOOD_ELITE), run.supplies.food);
+            return;
         }
-        assertTrue(run.over());
-        assertTrue(run.won());
-        assertEquals(27, run.cleared());
-        assertEquals(15, run.party.get(0).level);
+        throw new AssertionError("no seed under 200 offers an elite's door at stage 1");
     }
 
     @Test
-    void aPotionBetweenFightsGivesFortyPercent() {
-        Run run = run(7);
-        Unit mage = run.party.get(2);
-        assertFalse(run.drink(mage), "none to drink");
-        run.supplies.potions = 2;
-        mage.hp = 1;
-        assertTrue(run.drink(mage));
-        assertEquals(1 + Stats.round(0.4 * mage.maxHp), mage.hp);
-        assertEquals(1, run.supplies.potions);
+    void aShrineMendsATreasureHoldsAPotionAndATrapHurtsOneSide() {
+        boolean shrine = false, treasure = false, trap = false;
+        for (long seed = 1; seed < 400 && !(shrine && treasure && trap); seed++) {
+            Run run = run(seed);
+            Run.Door[] doors = run.doors();
+            for (Run.Door d : doors) {
+                if (d == Run.Door.SHRINE && !shrine) {
+                    shrine = true;
+                    Unit tank = run.party.get(0);
+                    tank.hp = 10;
+                    run.enter(d, null);
+                    assertEquals(10 + Stats.round(K.SHRINE_HEAL * tank.maxHp), tank.hp);
+                    break;
+                }
+                if (d == Run.Door.TREASURE && !treasure) {
+                    treasure = true;
+                    Fight f = run.enter(d, null);
+                    fell(f);
+                    f.play(GUARDS);
+                    run.done(f);
+                    assertEquals(1, run.supplies.potions);
+                    break;
+                }
+                if (d == Run.Door.TRAP && !trap) {
+                    trap = true;
+                    Fight f = run.enter(d, null);
+                    int partyHurt = 0, foesHurt = 0;
+                    for (Unit p : f.party) if (p.hp < p.maxHp) partyHurt++;
+                    for (Unit e : f.foes) if (e.hp < e.maxHp) foesHurt++;
+                    assertTrue((partyHurt == f.party.size() && foesHurt == 0) || (foesHurt == f.foes.size() && partyHurt == 0), "one side, all of it");
+                    break;
+                }
+            }
+        }
+        assertTrue(shrine && treasure && trap);
     }
 }

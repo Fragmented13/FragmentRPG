@@ -1,6 +1,6 @@
 package dev.fragment.rpg.stage;
 
-import dev.fragment.rpg.d20.Unit;
+import dev.fragment.rpg.rules.Unit;
 
 /**
  * One thing the stage does at one moment of a fight's playback: a camera move, a clip, an effect, a number, a panel

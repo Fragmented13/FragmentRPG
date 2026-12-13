@@ -1,9 +1,9 @@
 package dev.fragment.rpg.world;
 
-import dev.fragment.rpg.d20.Rules;
-import dev.fragment.rpg.d20.Skill;
-import dev.fragment.rpg.d20.Unit;
-import dev.fragment.rpg.d20.UnitDef;
+import dev.fragment.rpg.rules.Rules;
+import dev.fragment.rpg.rules.Skill;
+import dev.fragment.rpg.rules.Unit;
+import dev.fragment.rpg.rules.UnitDef;
 import dev.fragment.rpg.stage.Actions;
 
 import java.util.ArrayList;

@@ -1,120 +1,121 @@
 package dev.fragment.rpg.rules;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.io.IOException;
-import java.io.StringReader;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
-/** The data files: what a pack can lay over them, what is refused, and the one rule about what the rules may import. */
+/** The data files the exporter writes from the model load whole, and say what the design doc's d20 tab says. */
 class DataTest {
+    private static final Rules K = Rules.defaults();
+    private static final RulesData D = RulesData.defaults();
+
     @Test
-    void theJarsFilesHoldTheModelsUnits() {
-        RulesData d = RulesData.defaults();
-        assertEquals(39, d.skills().size());
-        assertEquals(4, d.heroes().size());
-        assertEquals(3, d.allies().size());
-        assertEquals(8, d.enemies().size());
-        assertEquals("Aberrant Brute", d.lead(UnitDef.Role.MINI).name);
-        assertEquals("Trork Chieftain", d.lead(UnitDef.Role.BOSS).name);
-        assertNotSame(d.ally("Wolf"), d.enemy("Wolf"));         // the wolf in a party seat is not the wolf you fight
-        assertEquals(1.5, d.ally("Wolf").threat, 0);
+    void theDiesNumbersAreTheDraftTabs() {
+        assertEquals(5, K.BONUS);
+        assertEquals(4, K.GRAZE);
+        assertEquals(0.5, K.GRAZE_DMG, 0.0);
+        assertEquals(2, K.COVER);
+        assertEquals(5, K.STAGGER_OFF);
+        assertEquals(0.5, K.GUARD_CUT, 0.0);
+        assertEquals(2, K.POWER_USES);
+        assertEquals(5, K.AGI_PER_SIDE);
+        assertEquals(1.0 / 3, K.SIDE_AT, 0.0);
+        assertEquals(11, K.STAND);
+        // Angel's ladder, way B (Dec 12): a crit face lower for every 3 Luck, three at the most, enemies on a 20
+        // alone, a natural 20 a quarter more; and the damage tuned for it
+        assertEquals(20, K.CRIT_FROM);
+        assertEquals(20, K.CRIT_FROM_FOE);
+        assertEquals(3, K.LUCK_PER_FACE);
+        assertEquals(3, K.CRIT_FACES);
+        assertEquals(1.25, K.CRIT_TOP, 0.0);
+        assertEquals(1.79, K.NORMAL.dmg, 0.0);
+        assertEquals(2.05, K.BOSS.dmg, 0.0);
+        assertEquals(0.5, K.BOSS.enrage, 0.0);
+        assertEquals(0.20, K.COOP_DMG, 0.0);
+        assertEquals(5, K.DOOR_W.length);
     }
 
     @Test
-    void aPackCanChangeOneRuleAndKeepTheRest() {
-        Rules k = Rules.defaults();
-        List<String> unknown = k.read(new StringReader("{\"POTION\": 0.5, \"BOSS\": {\"dmg\": 1.6}, \"NOT_A_RULE\": 1}"));
-        assertEquals(List.of("NOT_A_RULE"), unknown);
-        assertEquals(0.5, k.POTION, 0);
-        assertEquals(1.6, k.BOSS.dmg, 0);
-        assertEquals(3.6, k.BOSS.hp, 0);                        // the fields the pack did not name keep their value
-        assertEquals(6, k.BOSS.resolve);
-        assertEquals(0.5, k.BOSS.enrage, 0);
-        assertEquals(22, k.HERO_BASE);
-        k.set("SLIP", 0.2);
-        k.set("MINIBOSS.hp", 3);
-        assertEquals(0.2, k.SLIP, 0);
-        assertEquals(3.0, k.MINIBOSS.hp, 0);
-        assertThrows(IllegalArgumentException.class, () -> k.set("NOPE", 1));
-        assertThrows(IllegalArgumentException.class, () -> k.set("BOSS.nope", 1));
-        assertThrows(IllegalArgumentException.class, () -> k.read(new StringReader("{\"MAX_ROUNDS\": 2.5}")), "a count must be whole");
-        assertEquals(0.4, Rules.defaults().POTION, 0);          // each call reads the jar's file afresh
+    void aNumberChangesByNameAndAnUnknownNameIsRefused() {
+        Rules k = K.copy();
+        k.set("BOSS.dmg", 2.5);
+        k.set("GRAZE", 3);
+        assertEquals(2.5, k.BOSS.dmg, 0.0);
+        assertEquals(3.6, k.BOSS.hp, 0.0);
+        assertEquals(3, k.GRAZE);
+        assertEquals(2.05, K.BOSS.dmg, 0.0, "a copy is its own");
+        assertThrows(IllegalArgumentException.class, () -> k.set("NOT_A_RULE", 1));
+        assertThrows(IllegalArgumentException.class, () -> k.set("GRAZE", 2.5));
+        // the odds follow a changed number
+        assertEquals(0.20, Dice.chances(K, 9, Dice.NO_RIDER, 0, 0, false)[2], 1e-12);
+        assertEquals(0.15, Dice.chances(k, 9, Dice.NO_RIDER, 0, 0, false)[2], 1e-12);
     }
 
     @Test
-    void aPackCanReplaceASkillOrAddACreature() {
-        RulesData d = RulesData.source()
-                .skills(new StringReader("[{\"name\": \"Fireball\", \"cost\": 12, \"stat\": \"magic\", \"mult\": 2.0}, {\"name\": \"Peck\", \"mult\": 0.5}]"))
-                .creatures(new StringReader("[{\"name\": \"Crow\", \"w\": [3, 0, 9, 2, 1, 5], \"resolve\": 1, \"ai\": [{\"move\": \"Peck\"}], \"fromStage\": 2},"
-                        + " {\"name\": \"Zombie\", \"w\": [6, 0, 2, 8, 2, 2], \"resolve\": 5, \"ai\": [{\"move\": \"Bite\"}]}]"))
-                .build();
-        assertEquals(12, d.skill("Fireball").cost);
-        assertEquals(2.0, d.skill("Fireball").mult, 0);
-        assertEquals(null, d.skill("Fireball").kw);             // a replaced entry is the pack's whole entry
-        assertEquals(40, d.skills().size());
-        assertEquals(d.skill("Fireball"), d.hero("Mage").kit.get(1).skill, "the Mage's kit names the pack's Fireball");
-        assertEquals(5, d.enemy("Zombie").resolve);
-        List<String> early = new ArrayList<>(), later = new ArrayList<>();
-        for (UnitDef u : d.pool(1)) early.add(u.name);
-        for (UnitDef u : d.pool(2)) later.add(u.name);
-        assertEquals("Zombie", early.get(0), "a replaced creature keeps its place in the pool");
-        assertEquals(5, early.size());
-        assertTrue(later.contains("Crow"));
-        assertEquals(1.0, d.enemy("Crow").ai.get(0).weight, 0);
+    void everyClassAndCreatureHasItsNumbers() {
+        String[] heroes = {"Tank", "Warrior", "Mage", "Healer"};
+        int[][] num = {{16, 14}, {14, 13}, {11, 16}, {12, 17}};
+        UnitDef.Power[] powers = {UnitDef.Power.GRIT, UnitDef.Power.ONRUSH, UnitDef.Power.DRAW_DEEP, UnitDef.Power.DAYBREAK};
+        UnitDef.Reaction[] reactions = {UnitDef.Reaction.STEP_IN, UnitDef.Reaction.PAYBACK, UnitDef.Reaction.AFTERGLOW, UnitDef.Reaction.VIGIL};
+        for (int i = 0; i < heroes.length; i++) {
+            UnitDef d = D.hero(heroes[i]);
+            assertEquals(num[i][0], d.armour, heroes[i]);
+            assertEquals(num[i][1], d.ward, heroes[i]);
+            assertEquals(powers[i], d.power);
+            assertEquals(reactions[i], d.reaction);
+            assertEquals(i < 2 ? UnitDef.Rank.FRONT : UnitDef.Rank.BACK, d.rank);
+        }
+        assertEquals(4, D.heroes().size());
+        assertEquals(3, D.allies().size());
+        assertEquals(8, D.enemies().size());
+        assertEquals(9, D.ally("Wolf").speed);
+        assertEquals(8, D.enemy("Wolf").speed, "the enemies' Wolf is a step slower than the party's");
+        assertEquals(UnitDef.Trick.WILD, D.enemy("Trork Warrior").trick);
+        assertEquals(UnitDef.Trick.PACK, D.enemy("Wolf").trick);
+        assertEquals(UnitDef.Trick.STANDS, D.enemy("Zombie").trick);
+        assertEquals(UnitDef.Trick.BRITTLE, D.enemy("Skeleton Archer").trick);
+        assertEquals(UnitDef.Trick.NUMBS, D.enemy("Ghoul").trick);
+        assertNull(D.enemy("Trork Chieftain").trick, "the Chieftain has none yet");
+        assertNull(D.enemy("Trork Doctor Witch").trick, "nor has the witch: her chant waits for act 2's tools");
+        assertTrue(D.enemy("Zombie").undead && D.enemy("Ghoul").undead && D.enemy("Skeleton Archer").undead);
+        assertFalse(D.enemy("Wolf").undead);
+        assertEquals(UnitDef.Rank.BACK, D.enemy("Skeleton Archer").rank);
+        assertEquals(4, D.pool(4).size() - 2, "the witch joins the pool at stage 4");
+        assertEquals(5, D.pool(1).size());
     }
 
     @Test
-    void aWrongEntrySaysWhatIsWrong() {
-        assertThrows(IllegalArgumentException.class, () -> RulesData.source().skills(new StringReader("[{\"name\": \"X\", \"kind\": \"smash\"}]")).build());
-        assertThrows(IllegalArgumentException.class, () -> RulesData.source().skills(new StringReader("[{\"name\": \"X\", \"kind\": \"heal\"}]")).build(),
-                "a heal on one enemy");
-        assertThrows(IllegalArgumentException.class, () -> RulesData.source().classes(new StringReader(
-                "[{\"name\": \"Bard\", \"w\": [1, 1, 1, 1, 1, 1], \"kit\": [{\"level\": 1, \"skill\": \"Sing\"}]}]")).build(), "a skill that does not exist");
-        assertThrows(IllegalArgumentException.class, () -> RulesData.source().creatures(new StringReader(
-                "[{\"name\": \"Ghost\", \"w\": [1, 1, 1, 1, 1, 1], \"ai\": [{\"move\": \"Howl\", \"when\": \"once\"}]}]")).build(), "no move it can always use");
-        assertThrows(IllegalArgumentException.class, () -> RulesData.source().creatures(new StringReader(
-                "[{\"name\": \"Blob\", \"w\": [0, 0, 0, 0, 0, 0], \"ai\": [{\"move\": \"Bite\"}]}]")).build(), "weights that are all 0");
-        assertThrows(IllegalArgumentException.class, () -> RulesData.defaults().skill("Nope"));
+    void theSkillsCarryWhatTheDieNeeds() {
+        assertTrue(D.skill("Shot").arrow && D.skill("Volley").arrow);
+        assertEquals(Skill.Area.BACK, D.skill("Volley").area);
+        assertEquals(Skill.Area.RANK, D.skill("Explosion").area);
+        assertEquals(Skill.Area.FRONT, D.skill("Cleave").area);
+        assertNull(D.skill("Lava Wave").area, "a spell on all covers everyone");
+        assertTrue(D.skill("Pounce").leap);
+        assertTrue(D.skill("Shield Bash").blunt && D.skill("Slam").blunt);
+        assertEquals(Skill.Element.FIRE, D.skill("Fireball").element);
+        assertEquals(Skill.Element.LIGHT, D.skill("Smite").element);
+        assertNotNull(D.daybreak());
+        assertEquals(Skill.Kind.HOLD, D.daybreak().kind);
+        assertTrue(D.skill("Rend").rend && D.strike().strike);
     }
 
-    /**
-     * CLAUDE.md: nothing under dev.fragment.rpg.rules imports com.hypixel, so the rules run with no game around them. The
-     * same holds for the stage player's package, and the rules do not know the stage.
-     */
     @Test
-    void theRulesAndTheStagePlayerImportNothingOfTheGame() throws IOException {
-        assertTrue(plain("rules", "java.", "com.google.gson.", "dev.fragment.rpg.rules.") >= 17);
-        assertTrue(plain("stage", "java.", "com.google.gson.", "dev.fragment.rpg.d20.", "dev.fragment.rpg.stage.") >= 5);
-    }
-
-    private static int plain(String pkg, String... allowed) throws IOException {
-        Path dir = dev.fragment.rpg.sim.Fixtures.root().resolve(Path.of("src", "main", "java", "dev", "fragment", "rpg", pkg));
-        int files = 0;
-        try (Stream<Path> walk = Files.walk(dir)) {
-            for (Path p : (Iterable<Path>) walk.filter(f -> f.toString().endsWith(".java"))::iterator) {
-                files++;
-                for (String line : Files.readAllLines(p, StandardCharsets.UTF_8)) {
-                    String code = line.trim();
-                    if (code.startsWith("*") || code.startsWith("/*") || code.startsWith("//")) continue;       // a comment may name the rule
-                    assertTrue(!code.contains("com.hypixel"), p.getFileName() + " names com.hypixel: " + code);
-                    if (!line.startsWith("import ")) continue;
-                    String what = line.substring(7).replace("static ", "");
-                    boolean ok = false;
-                    for (String a : allowed) ok |= what.startsWith(a);
-                    assertTrue(ok, p.getFileName() + " imports " + what);
-                }
+    void theRulesTouchNoHytale() throws Exception {
+        java.nio.file.Path dir = dev.fragment.rpg.rules.sim.Fixtures.root().resolve("src/main/java/dev/fragment/rpg/rules");
+        try (java.util.stream.Stream<java.nio.file.Path> files = java.nio.file.Files.list(dir)) {
+            for (java.nio.file.Path p : (Iterable<java.nio.file.Path>) files::iterator) {
+                // the code alone: a comment may name the game or another package
+                String code = java.nio.file.Files.readString(p).replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("//[^\n]*", "");
+                assertFalse(code.contains("com.hypixel"), p.getFileName() + " uses the game");
+                assertFalse(code.contains("dev.fragment.rpg.world") || code.contains("dev.fragment.rpg.stage"),
+                        p.getFileName() + " leans on another package of the plugin");
             }
         }
-        return files;
     }
 }

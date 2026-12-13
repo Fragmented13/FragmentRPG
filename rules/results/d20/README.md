@@ -2,13 +2,12 @@
 
 Each file is what `rules_d20.py` printed for one command, run from `rules/` with Python 3.13. Angel took what the
 model plays as the game's rules on Dec 11, and on Dec 12 he picked way B of his ladder for the die; the Java rules
-(`dev.fragment.rpg.d20`) are held to these files: its `TablesTest` plays `runs.txt`, `runs_nh.txt`, `met.txt`,
+(`dev.fragment.rpg.rules`, `dev.fragment.rpg.d20` until 0.1.34) are held to these files: its `TablesTest` plays `runs.txt`, `runs_nh.txt`, `met.txt`,
 `fights.txt` and the two tier tables and must print the same characters, and its `TraceTest` the 50 fight logs
 below. So a file here changes only together with the model, and the Java tests then say whether the port still
 follows. `parts.txt` and the folders `core/`, `slice1/` and `slice2/` are the model's alone: their switches have no
 twin in Java.
-`rules/results/*.txt` one folder up are v0.3's tables, which the old Java rules (`dev.fragment.rpg.rules`) are
-still held to until the fight in the game has moved. Three earlier states keep their tables and their own README,
+v0.3's tables, one folder up, went with the old Java rules in 0.1.34 (the git history before it has them). Three earlier states keep their tables and their own README,
 and the model still plays each roll for roll: `core/` (step 2, the core alone: `SET=core`), `slice1/` (Angel's three
 calls, class powers and creature tricks: `SET=slice1`) and `slice2/` (the rules as he took them on Dec 11, with
 sidesteps and the first reactions, which the Java rules were first ported to: `SET=slice2`; his ladder as it was

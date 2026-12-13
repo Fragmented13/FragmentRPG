@@ -6,7 +6,7 @@ what the simulator found (a soft Stagger with 5 off the roll, Guard that also ha
 the first slice after the core (a class power for each hero, a trick for each creature) and the second (Dec 11:
 the sidestep that Agility gives, and a first reaction for each class). Angel took what this file plays as the
 game's rules on 2026-12-11, and on Dec 12 his ladder for the die (way B: a crit earned by Luck, a natural 20 a
-quarter more) and the Warrior's Onrush declared before his first action. So it is the reference for the Java rules (dev.fragment.rpg.d20, which plays its fights
+quarter more) and the Warrior's Onrush declared before his first action. So it is the reference for the Java rules (dev.fragment.rpg.rules since 0.1.34, dev.fragment.rpg.d20 before, which plays its fights
 and runs draw for draw; tools/export_d20.py writes their data from here, and results/d20/README.md lists the saved
 logs and tables they are held to). This file takes from rules_v0.py whatever the d20 rules leave alone: the kits,
 the creatures, attribute points and the stats they give, mana, the Signature, the potion, the 27 stages, the

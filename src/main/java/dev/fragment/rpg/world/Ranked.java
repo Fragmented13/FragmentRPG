@@ -1,7 +1,7 @@
 package dev.fragment.rpg.world;
 
-import dev.fragment.rpg.d20.RulesData;
-import dev.fragment.rpg.d20.UnitDef;
+import dev.fragment.rpg.rules.RulesData;
+import dev.fragment.rpg.rules.UnitDef;
 
 /**
  * Which rank a unit stands in, by the d20 rules (their front and back rank): what the stage asks while it stands two

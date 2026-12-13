@@ -37,19 +37,19 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import dev.fragment.rpg.d20.Fight;
-import dev.fragment.rpg.d20.FightLog;
-import dev.fragment.rpg.d20.Intent;
-import dev.fragment.rpg.d20.Order;
-import dev.fragment.rpg.d20.Rng;
-import dev.fragment.rpg.d20.Roll;
-import dev.fragment.rpg.d20.Rules;
-import dev.fragment.rpg.d20.RulesData;
-import dev.fragment.rpg.d20.Run;
-import dev.fragment.rpg.d20.Skill;
-import dev.fragment.rpg.d20.Supplies;
-import dev.fragment.rpg.d20.Unit;
-import dev.fragment.rpg.d20.UnitDef;
+import dev.fragment.rpg.rules.Fight;
+import dev.fragment.rpg.rules.FightLog;
+import dev.fragment.rpg.rules.Intent;
+import dev.fragment.rpg.rules.Order;
+import dev.fragment.rpg.rules.Rng;
+import dev.fragment.rpg.rules.Roll;
+import dev.fragment.rpg.rules.Rules;
+import dev.fragment.rpg.rules.RulesData;
+import dev.fragment.rpg.rules.Run;
+import dev.fragment.rpg.rules.Skill;
+import dev.fragment.rpg.rules.Supplies;
+import dev.fragment.rpg.rules.Unit;
+import dev.fragment.rpg.rules.UnitDef;
 import dev.fragment.rpg.stage.Actions;
 import dev.fragment.rpg.stage.Beat;
 import dev.fragment.rpg.stage.Cue;
@@ -242,10 +242,10 @@ final class Battle {
     static final int LEVEL = 3;
 
     /** The first normal stage of a run at this level (its enemies are made for it), or the first stage of all. */
-    static dev.fragment.rpg.d20.Stage stageAt(Rules k, int level) {
-        List<dev.fragment.rpg.d20.Stage> plan = Run.plan(k);
-        for (dev.fragment.rpg.d20.Stage st : plan) {
-            if (st.level == level && st.kind == dev.fragment.rpg.d20.Stage.Kind.NORMAL) return st;
+    static dev.fragment.rpg.rules.Stage stageAt(Rules k, int level) {
+        List<dev.fragment.rpg.rules.Stage> plan = Run.plan(k);
+        for (dev.fragment.rpg.rules.Stage st : plan) {
+            if (st.level == level && st.kind == dev.fragment.rpg.rules.Stage.Kind.NORMAL) return st;
         }
         return plan.get(0);
     }
@@ -265,10 +265,10 @@ final class Battle {
         int heroCount = 0;
         for (Unit u : heroes) if (u.hero) heroCount++;
         List<Unit> enemies = new ArrayList<>();
-        dev.fragment.rpg.d20.Stage here = stageAt(k, LEVEL);
+        dev.fragment.rpg.rules.Stage here = stageAt(k, LEVEL);
         for (String name : foesNamed) enemies.add(Unit.enemy(k, data.enemy(name), here, k.NORMAL, false, heroCount));
         if (elite != null) {            // one enemy an elite, as a run's door makes one: the affix, then whom, from the seed
-            dev.fragment.rpg.d20.Run.affix(k, enemies, new dev.fragment.rpg.d20.Rng(seed ^ 0x5EEDE11EL), elite.ordinal() + 1);
+            dev.fragment.rpg.rules.Run.affix(k, enemies, new dev.fragment.rpg.rules.Rng(seed ^ 0x5EEDE11EL), elite.ordinal() + 1);
         }
         for (int i = 0; i < heroes.size(); i++) {
             Unit u = heroes.get(i);

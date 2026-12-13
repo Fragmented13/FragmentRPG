@@ -1,9 +1,9 @@
 package dev.fragment.rpg.world;
 
-import dev.fragment.rpg.d20.Dice;
-import dev.fragment.rpg.d20.Roll;
-import dev.fragment.rpg.d20.Rules;
-import dev.fragment.rpg.d20.UnitDef;
+import dev.fragment.rpg.rules.Dice;
+import dev.fragment.rpg.rules.Roll;
+import dev.fragment.rpg.rules.Rules;
+import dev.fragment.rpg.rules.UnitDef;
 
 import java.util.List;
 

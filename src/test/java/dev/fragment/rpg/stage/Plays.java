@@ -1,11 +1,11 @@
 package dev.fragment.rpg.stage;
 
-import dev.fragment.rpg.d20.Fight;
-import dev.fragment.rpg.d20.Player;
-import dev.fragment.rpg.d20.Rules;
-import dev.fragment.rpg.d20.Run;
-import dev.fragment.rpg.d20.Stage;
-import dev.fragment.rpg.d20.Unit;
+import dev.fragment.rpg.rules.Fight;
+import dev.fragment.rpg.rules.Player;
+import dev.fragment.rpg.rules.Rules;
+import dev.fragment.rpg.rules.Run;
+import dev.fragment.rpg.rules.Stage;
+import dev.fragment.rpg.rules.Unit;
 
 /**
  * What the stage's tests share to play a d20 fight as the world does: answer whatever the fight asks (an order with

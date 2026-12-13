@@ -2,9 +2,9 @@ package dev.fragment.rpg.rules;
 
 /**
  * SplitMix64. Every random draw of the rules comes from one of these, so the same seed and the same orders play the
- * same fight, here and in the reference model ({@code rules/rules_v0.py}, class Rng).
+ * same fight, here and in the reference model ({@code rules/rules_d20.py}, which takes rules_v0's Rng).
  */
-public final class Rng {
+public class Rng {
     private long s;
 
     public Rng(long seed) {
@@ -32,6 +32,21 @@ public final class Rng {
             if (r < 0) return i;
         }
         return n - 1;
+    }
+
+    /** A twenty-sided die: 1 to 20. */
+    public int d20() {
+        return 1 + (int) (unit() * 20);
+    }
+
+    /** A four-sided die: 1 to 4. */
+    public int d4() {
+        return 1 + (int) (unit() * 4);
+    }
+
+    /** One draw: a whole number from 1 to n, each as likely as the others (a die of any size). */
+    public int die(int n) {
+        return 1 + (int) (unit() * n);
     }
 
     /** One draw: an index from 0 to n - 1, each as likely as the others. */

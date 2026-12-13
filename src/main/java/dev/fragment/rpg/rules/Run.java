@@ -4,15 +4,37 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * One run: the stages in their acts, the party growing a level at a time, a camp or an event after each win, a
- * checkpoint after each mini-boss and boss, and the end at the last boss or the last allowed loss.
+ * One run: the stages in their acts, the party growing a level at a time, a door before each normal stage, a rest with
+ * a price after each win, the Dungeon's dice, a checkpoint after each mini-boss and boss, and the end at the last boss
+ * or the last allowed loss.
  *
- * <p>Use: {@link #next} gives the stage's fight; play it; hand it back to {@link #done}. {@link #play} does all of it
+ * <p>Use, stage by stage: {@link #doors()} (two doors, or null where the stage has none), {@link #enter} with the door
+ * taken, which gives the stage's fight; play it; hand it back to {@link #done}. After a win that does not end the run,
+ * {@link #resting()} is true: {@link #rest}, any {@link #drink}, then {@link #walk()}. {@link #play} does all of it
  * with a player who answers at once.
+ *
+ * <p>After a stage the party goes on (nothing mends and the fallen stay down), takes a breather (once between two
+ * camps: part of its health back, the fallen up) or camps (one food: the fallen up, health, flips, class powers and
+ * sidesteps back, the trader, and the Dungeon gains a die). An act's boss leaves a feast: a camp that costs no food.
  */
 public final class Run {
-    /** What follows a win. */
-    public enum Stop { CAMP, EVENT_SPRING, EVENT_CACHE, EVENT_OTHER }
+    /** What stands behind a door. Its tell shows before the party picks. */
+    public enum Door {
+        PLAIN, ELITE, TREASURE, TRAP, SHRINE;
+
+        public final String word = name().toLowerCase(java.util.Locale.ROOT);
+    }
+
+    public enum Rest { CAMP, BREATHER, ON }
+
+    /** What a run adds up, for the simulator's tables. */
+    public static final class Tally {
+        public int camps, breathers, wentOn, food, diceGained, diceSpent, ambushes, affixes;
+        /** Doors taken, in Door's order (a mini-boss and a boss count as plain). */
+        public final int[] doors = new int[Door.values().length];
+        /** Class powers used, in UnitDef.Power's order. */
+        public final int[] powers = new int[UnitDef.Power.values().length];
+    }
 
     public final Rules k;
     public final RulesData data;
@@ -22,20 +44,30 @@ public final class Run {
     /** The loss with this number ends the run. */
     public final int failsAllowed;
     public final Supplies supplies;
+    public final Tally tally = new Tally();
     /** Heroes first, then allies. A level-up replaces the list. */
     public List<Unit> party;
 
+    /** The Dungeon's dice, and whether the party has had its breather since the last camp. */
+    private int dice;
+    private boolean breathed;
+    private int level = 1;
     private int index, fails;
     private double minutes;
     private final List<Integer> lostAt = new ArrayList<>();
     private boolean over;
-    private Stop lastStop;
+    // the stage in hand
+    private boolean begun, resting;
+    private Door[] offered;
+    private Door door = Door.PLAIN;
+    private int spent;
     private Fight fight;
-    // the checkpoint: the next stage, each member's share of health and Signature charge, the potions
-    private int savedIndex;
+    // the checkpoint: the next stage, the level, each member's share of health and what it carries, the supplies
+    private int savedIndex, savedLevel = 1;
     private double[] savedHealth;
-    private int[] savedSig;
-    private int savedPotions;
+    private int[][] savedCarry;
+    private int savedPotions, savedFood, savedDice;
+    private boolean savedBreathed;
 
     public Run(Rules k, RulesData data, List<UnitDef> heroes, List<UnitDef> allies, Rng rng, int failsAllowed) {
         this.k = k;
@@ -47,10 +79,8 @@ public final class Run {
         stages = plan(k);
         party = party(k, this.heroes, this.allies, 1);
         supplies = new Supplies(k.POTIONS_START);
-        savedHealth = new double[party.size()];
-        savedSig = new int[party.size()];
-        java.util.Arrays.fill(savedHealth, 1.0);
-        savedPotions = k.POTIONS_START;
+        supplies.food = k.FOOD_START;
+        save();
     }
 
     /** The stages of a run: acts of ACT_STAGES, a mini-boss at MINI_AT and a boss at BOSS_AT of each. */
@@ -61,14 +91,12 @@ public final class Run {
             int act = (s - 1) / k.ACT_STAGES + 1;
             int level = k.ACT_LEVELS * (act - 1) + 1 + (pos - 1) / k.LEVEL_EVERY;
             Stage.Kind kind = pos == k.BOSS_AT ? Stage.Kind.BOSS : pos == k.MINI_AT ? Stage.Kind.MINI : Stage.Kind.NORMAL;
-            boolean camp = true;
-            for (int e : k.EVENT_AFTER) if (e == pos) camp = false;
-            out.add(new Stage(s, act, pos, kind, level, camp));
+            out.add(new Stage(s, act, pos, kind, level));
         }
         return out;
     }
 
-    /** A fresh party at a level: full health, no Signature charge. */
+    /** A fresh party at a level: full health, no Signature charge, every flip, power use and sidestep. */
     public static List<Unit> party(Rules k, List<UnitDef> heroes, List<UnitDef> allies, int level) {
         List<Unit> out = new ArrayList<>();
         for (UnitDef d : heroes) out.add(Unit.hero(k, d, level));
@@ -88,11 +116,38 @@ public final class Run {
             n = k.NORMAL_COUNT[Math.min(st.act, k.NORMAL_COUNT.length) - 1];
         } else {
             boolean boss = st.kind == Stage.Kind.BOSS;
-            foes.add(Unit.enemy(k, data.lead(boss ? UnitDef.Role.BOSS : UnitDef.Role.MINI), st.level, boss ? k.BOSS : k.MINIBOSS, st.act, heroes));
+            foes.add(Unit.enemy(k, data.lead(boss ? UnitDef.Role.BOSS : UnitDef.Role.MINI), st, boss ? k.BOSS : k.MINIBOSS, true, heroes));
             n = k.ESCORTS;
         }
-        for (int i = 0; i < n; i++) foes.add(Unit.enemy(k, pool.get(rng.pick(pool.size())), st.level, k.NORMAL, st.act, heroes));
+        for (int i = 0; i < n; i++) foes.add(Unit.enemy(k, pool.get(rng.pick(pool.size())), st, k.NORMAL, false, heroes));
         return foes;
+    }
+
+    /**
+     * One elite affix on an enemy of the room that has none: a normal enemy first, then the big one, which never splits.
+     * Draws the affix (unless a die's face gives it), then the enemy. Null if every enemy has one already.
+     */
+    public static Unit.Affix affix(Rules k, List<Unit> foes, Rng rng, int face) {
+        Unit.Affix a = Unit.Affix.values()[(face > 0 ? face : rng.die(5)) - 1];
+        List<Unit> free = new ArrayList<>();
+        for (Unit f : foes) if (f.affix == null && !f.big) free.add(f);
+        if (free.isEmpty()) for (Unit f : foes) if (f.affix == null) free.add(f);
+        if (free.isEmpty()) return null;
+        Unit f = free.get(rng.pick(free.size()));
+        if (f.big && a == Unit.Affix.SPLITTING) a = Unit.Affix.ARMOURED;
+        f.affix = a;
+        if (a == Unit.Affix.ARMOURED) f.maxHp = f.hp = Stats.round(f.maxHp * k.ARMOURED);
+        return a;
+    }
+
+    /** The party's health as one share: all health left over all health. */
+    public static double share(List<Unit> party) {
+        int hp = 0, max = 0;
+        for (Unit p : party) {
+            hp += p.hp;
+            max += p.maxHp;
+        }
+        return hp / (double) max;
     }
 
     public boolean over() {
@@ -102,6 +157,11 @@ public final class Run {
     /** The stage about to be fought; null once the run is over. */
     public Stage stage() {
         return over ? null : stages.get(index);
+    }
+
+    /** The stage after a win, while the party rests; null otherwise. */
+    public Stage ahead() {
+        return resting ? stages.get(index) : null;
     }
 
     /** Stages cleared, counted from the last checkpoint after a loss. */
@@ -122,118 +182,272 @@ public final class Run {
         return List.copyOf(lostAt);
     }
 
-    /** The model's estimate of the time played so far: fights, stops and level-ups. */
+    /** The model's estimate of the time played so far: fights, doors, rests and level-ups. */
     public double minutes() {
         return minutes;
     }
 
-    /** What followed the last win; null before the first. */
-    public Stop lastStop() {
-        return lastStop;
+    public int level() {
+        return level;
     }
 
-    /** The current stage's fight. A party a level short of the stage levels up first, keeping its shares of health. */
-    public Fight next(FightLog log) {
-        if (over) throw new IllegalStateException("the run is over");
-        if (fight != null) throw new IllegalStateException("the last fight has not been handed back to done()");
+    /** The dice the Dungeon holds. */
+    public int dice() {
+        return dice;
+    }
+
+    public boolean breathed() {
+        return breathed;
+    }
+
+    /** The door taken into the stage in hand, and the dice the Dungeon spent there. */
+    public Door door() {
+        return door;
+    }
+
+    public int spent() {
+        return spent;
+    }
+
+    /** A stage starts: a party a level short of it levels up first, keeping its shares of health and what it carries. */
+    private void begin() {
+        if (begun) return;
+        begun = true;
         Stage st = stages.get(index);
-        if (party.get(0).level != st.level) {
-            List<Unit> grown = party(k, heroes, allies, st.level);
-            for (int i = 0; i < grown.size(); i++) grown.get(i).carry(party.get(i));
-            party = grown;
-            minutes += k.MIN_LEVELUP;
+        if (level != st.level) grow(st.level);
+        offered = null;
+        door = Door.PLAIN;
+        spent = 0;
+    }
+
+    private void grow(int to) {
+        level = to;
+        List<Unit> grown = party(k, heroes, allies, level);
+        for (int i = 0; i < grown.size(); i++) grown.get(i).carry(party.get(i));
+        party = grown;
+        minutes += k.MIN_LEVELUP;
+    }
+
+    /** The two doors before a normal stage, drawn once (two draws); null where the stage has none. */
+    public Door[] doors() {
+        if (over) throw new IllegalStateException("the run is over");
+        if (resting || fight != null) throw new IllegalStateException("the last stage is not finished");
+        begin();
+        if (k.DOORS == 0 || stages.get(index).kind != Stage.Kind.NORMAL) return null;
+        if (offered == null) {
+            double[] w = new double[k.DOOR_W.length];
+            for (int i = 0; i < w.length; i++) w[i] = k.DOOR_W[i];
+            Door a = Door.values()[rng.pick(w, w.length)];
+            offered = new Door[]{a, Door.values()[rng.pick(w, w.length)]};
         }
-        fight = new Fight(k, party, encounter(k, data, st, rng, heroes.size()), rng, supplies, log);
+        return offered.clone();
+    }
+
+    /**
+     * Through a door into the stage: the enemies are drawn, the door does what it does (an elite's affix, a trap's
+     * check, a shrine's gift), the Dungeon spends its dice, and the fight is made. Where the stage has doors the door
+     * must be one of the two offered; elsewhere it is PLAIN.
+     */
+    public Fight enter(Door taken, FightLog log) {
+        Door[] two = doors();
+        if (two == null ? taken != Door.PLAIN : taken != two[0] && taken != two[1]) throw new IllegalArgumentException("that door is not here");
+        Stage st = stages.get(index);
+        if (two != null) minutes += k.MIN_DOOR;
+        door = taken;
+        tally.doors[door.ordinal()]++;
+        List<Unit> foes = encounter(k, data, st, rng, heroes.size());
+        if (door == Door.ELITE) {
+            affix(k, foes, rng, 0);
+            tally.affixes++;
+        } else if (door == Door.TRAP) {         // a check on a d20: the trap catches one side or the other
+            List<Unit> caught = rng.d20() + k.BONUS < k.TRAP_DC ? party : foes;
+            for (Unit u : caught) if (u.hp > 0) u.hp = Math.max(1, u.hp - Stats.round(k.TRAP_HURT * u.maxHp));
+        } else if (door == Door.SHRINE) {
+            for (Unit p : party) if (p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + Stats.round(k.SHRINE_HEAL * p.maxHp));
+        }
+        boolean ambush = dungeon(st, foes);
+        fight = new Fight(k, data, party, foes, rng, supplies, log, ambush);
         return fight;
     }
 
     /**
-     * Takes back a finished fight. A win: the camp or the event, the player's drinking, and after a mini-boss or a boss
-     * the checkpoint. A loss: back to the checkpoint, or the end of the run.
+     * The Dungeon spends its dice: one in a room now and then, all it has left at an act's boss. A die is a d6: five
+     * faces are the elite affixes, the sixth an ambush. True for an ambush.
      */
-    public void done(Fight f, Player player) {
+    private boolean dungeon(Stage st, List<Unit> foes) {
+        int n;
+        if (st.kind == Stage.Kind.BOSS) n = dice;
+        else n = dice > 0 && rng.unit() < k.DICE_SPEND ? 1 : 0;
+        dice -= n;
+        boolean ambush = false;
+        for (int i = 0; i < n; i++) {
+            int face = rng.die(6);
+            if (face == 6) ambush = true;
+            else if (affix(k, foes, rng, face) != null) tally.affixes++;
+        }
+        spent = n;
+        tally.diceSpent += n;
+        if (ambush) tally.ambushes++;
+        return ambush;
+    }
+
+    /**
+     * Takes back a finished fight. A loss: back to the checkpoint, or the end of the run. A win: what the room leaves
+     * (food, a treasure's potion); then the run is over, or the party rests ({@link #resting()}).
+     */
+    public void done(Fight f) {
         if (f != fight || !f.over()) throw new IllegalStateException("not this run's fight, or the fight is not over");
         fight = null;
+        begun = false;
         Stage st = stages.get(index);
         minutes += f.result.minutes(k);
-        if (f.result.win) {
-            stop(st);
-            if (player != null) player.rest(this);
-            minutes += st.camp ? k.MIN_CAMP : k.MIN_EVENT;
-            index++;
-            if (st.kind != Stage.Kind.NORMAL) save();
-            if (index >= stages.size()) over = true;
+        for (int i = 0; i < tally.powers.length; i++) tally.powers[i] += f.result.powers[i];
+        if (!f.result.win) {
+            fails++;
+            lostAt.add(st.stage);
+            if (fails >= failsAllowed) {
+                over = true;
+                return;
+            }
+            restore();
             return;
         }
-        fails++;
-        lostAt.add(st.stage);
-        if (fails >= failsAllowed) {
+        int found = st.kind != Stage.Kind.NORMAL ? k.FOOD_BIG : rng.unit() < k.FOOD_DROP ? 1 : 0;
+        if (door == Door.ELITE) found += k.FOOD_ELITE;
+        int got = Math.min(k.FOOD_MAX, supplies.food + found) - supplies.food;
+        supplies.food += got;
+        tally.food += got;
+        if (door == Door.TREASURE) supplies.potions = Math.min(k.POTIONS_MAX, supplies.potions + 1);
+        index++;
+        if (index >= stages.size()) {
             over = true;
             return;
         }
-        index = savedIndex;
-        party = party(k, heroes, allies, stages.get(index).level);
-        for (int i = 0; i < party.size(); i++) {
-            Unit p = party.get(i);
-            p.hp = Math.max(1, Stats.round(p.maxHp * savedHealth[i]));
-            p.sigc = savedSig[i];
-        }
-        supplies.potions = savedPotions;
+        resting = true;
     }
 
-    /** One potion between fights: POTION of the member's health back. False if there is none. */
+    /** After a win, until the party walks on. */
+    public boolean resting() {
+        return resting;
+    }
+
+    /** The stage just won was an act's boss: it leaves a feast, a camp that costs no food, and the rest is that camp. */
+    public boolean feast() {
+        return resting && stages.get(index - 1).kind == Stage.Kind.BOSS;
+    }
+
+    /** May the party rest this way now? A camp costs a food (a feast none); a breather comes once between two camps. */
+    public boolean may(Rest rest) {
+        if (!resting) return false;
+        if (feast()) return rest == Rest.CAMP;
+        return switch (rest) {
+            case CAMP -> supplies.food > 0;
+            case BREATHER -> k.BREATHER != 0 && !breathed;
+            case ON -> true;
+        };
+    }
+
+    /** The party's rest after a win. A camp is also where a level-up for the next stage comes. */
+    public void rest(Rest rest) {
+        if (!may(rest)) throw new IllegalArgumentException("the party cannot " + rest.name().toLowerCase(java.util.Locale.ROOT) + " here");
+        Stage nxt = stages.get(index);
+        switch (rest) {
+            case CAMP -> {
+                if (feast()) {
+                    dice = 0;
+                } else {
+                    supplies.food--;
+                    dice += k.DICE_PER_CAMP;
+                    tally.diceGained += k.DICE_PER_CAMP;
+                }
+                tally.camps++;
+                breathed = false;
+                if (level != nxt.level) grow(nxt.level);
+                for (Unit p : party) p.rest();
+                int now = Math.min(k.POTIONS_MAX, supplies.potions + k.POTION_BUY);
+                supplies.bought += now - supplies.potions;
+                supplies.potions = now;
+                minutes += k.MIN_CAMP;
+            }
+            case BREATHER -> {
+                tally.breathers++;
+                breathed = true;
+                for (Unit p : party) {
+                    if (p.hp <= 0 && k.BREATHER_RAISES != 0) p.hp = Stats.round(k.GETUP * p.maxHp);
+                    if (p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + Stats.round(k.BREATHER_HEAL * p.maxHp));
+                }
+                minutes += k.MIN_BREATHER;
+            }
+            case ON -> tally.wentOn++;
+        }
+        rested = true;
+    }
+
+    private boolean rested;
+
+    /** One potion between fights, for a member who stands: POTION of its health back. False if there is none. */
     public boolean drink(Unit member) {
-        if (supplies.potions <= 0) return false;
+        if (supplies.potions <= 0 || member.hp <= 0) return false;
         supplies.potions--;
         member.hp = Math.min(member.maxHp, member.hp + Stats.round(k.POTION * member.maxHp));
         return true;
     }
 
+    /** The rest is over: the party walks on. After a mini-boss or a boss this is the checkpoint. */
+    public void walk() {
+        if (!resting || !rested) throw new IllegalStateException("the party has not rested");
+        resting = false;
+        rested = false;
+        if (stages.get(index - 1).kind != Stage.Kind.NORMAL) save();
+    }
+
     /** Plays the run to its end with a player who answers at once. */
     public void play(Player player) {
         while (!over) {
-            Fight f = next(null);
+            Door[] two = doors();
+            Fight f = enter(two == null ? Door.PLAIN : player.door(this, two[0], two[1]), null);
             f.play(player);
-            done(f, player);
-        }
-    }
-
-    /** A camp (the rest, and potions from the trader) or an event on the road (one draw). Anyone down gets up first. */
-    private void stop(Stage st) {
-        double heal = 0.0;
-        if (st.camp) {
-            lastStop = Stop.CAMP;
-            heal = k.CAMP_HEAL;
-            int now = Math.min(k.POTIONS_MAX, supplies.potions + k.POTION_BUY);
-            supplies.bought += now - supplies.potions;
-            supplies.potions = now;
-        } else {
-            double x = rng.unit();
-            if (x < k.EVENT_SPRING) {
-                lastStop = Stop.EVENT_SPRING;
-                heal = k.EVENT_HEAL;
-            } else if (x < k.EVENT_SPRING + k.EVENT_CACHE) {
-                lastStop = Stop.EVENT_CACHE;
-                supplies.potions = Math.min(k.POTIONS_MAX, supplies.potions + 1);
-            } else {
-                lastStop = Stop.EVENT_OTHER;        // gold or experience, which the model does not count
+            done(f);
+            if (resting) {
+                rest(feast() ? Rest.CAMP : player.rest(this));
+                player.drinks(this);
+                walk();
             }
-        }
-        for (Unit p : party) {
-            if (p.hp <= 0) p.hp = Stats.round(k.GETUP * p.maxHp);
-            p.hp = st.kind == Stage.Kind.BOSS ? p.maxHp : Math.min(p.maxHp, p.hp + Stats.round(heal * p.maxHp));
         }
     }
 
     private void save() {
         savedIndex = index;
+        savedLevel = level;
         savedHealth = new double[party.size()];
-        savedSig = new int[party.size()];
+        savedCarry = new int[party.size()][];
         for (int i = 0; i < party.size(); i++) {
             Unit p = party.get(i);
-            savedHealth[i] = (double) p.hp / p.maxHp;
-            savedSig[i] = p.sigc;
+            savedHealth[i] = p.hp / (double) p.maxHp;
+            savedCarry[i] = new int[]{p.sigc, p.flips, p.uses, p.sides};
         }
         savedPotions = supplies.potions;
+        savedFood = supplies.food;
+        savedDice = dice;
+        savedBreathed = breathed;
+    }
+
+    /** Back to the checkpoint: a fresh party at its level with what each member had there. Potions bought stay counted. */
+    private void restore() {
+        index = savedIndex;
+        level = savedLevel;
+        party = party(k, heroes, allies, level);
+        for (int i = 0; i < party.size(); i++) {
+            Unit p = party.get(i);
+            p.hp = savedHealth[i] > 0 ? Math.max(1, Stats.round(p.maxHp * savedHealth[i])) : 0;
+            p.sigc = savedCarry[i][0];
+            p.flips = savedCarry[i][1];
+            p.uses = savedCarry[i][2];
+            p.sides = savedCarry[i][3];
+        }
+        supplies.potions = savedPotions;
+        supplies.food = savedFood;
+        dice = savedDice;
+        breathed = savedBreathed;
     }
 }

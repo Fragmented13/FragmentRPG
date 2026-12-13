@@ -1,17 +1,36 @@
 package dev.fragment.rpg.rules;
 
 /**
- * Whoever decides for the party. In the game that is the people playing, through the world classes, which call
- * {@link Fight#sip()} and {@link Fight#act(Order)} as the input arrives. The simulator's player (a test helper) answers
- * at once through this interface, so {@link Fight#play} and {@link Run#play} can run a fight or a run in one call.
+ * Whoever decides for the party. In the game that is the people playing, through the world classes, which answer the
+ * fight as the input arrives ({@link Fight#asks()}). The simulator's player (a test helper) answers at once through
+ * this interface, so {@link Fight#play} and {@link Run#play} can run a fight or a run in one call.
  */
 public interface Player {
-    /** As a member's turn starts: true to drink a quick potion before the action. */
-    boolean sip(Fight fight, Unit member);
+    /** A turn's one quick action: nothing, a potion, or a quick class power (Grit, Draw Deep). */
+    enum Quick { NONE, POTION, POWER }
+
+    /** As a member's turn starts, before its action. Not asked before the second action of an Onrush. */
+    Quick quick(Fight fight, Unit member);
 
     /** The member's order for this action. */
     Order order(Fight fight, Unit member);
 
-    /** Between two fights, after the camp or the event: drink what the party needs ({@link Run#drink}). */
-    default void rest(Run run) { }
+    /** A hero with a flip left has rolled: the index of the die to turn over, or -1 to leave the dice as they lie. */
+    int flip(Fight fight, Roll roll);
+
+    /** The Warrior's turn starts: declare his Onrush, a second action this turn? Asked before the quick action. */
+    boolean onrush(Fight fight, Unit member);
+
+    /** Two doors before a normal stage, by their tells: which one. */
+    default Run.Door door(Run run, Run.Door a, Run.Door b) {
+        return a;
+    }
+
+    /** After a stage that was not an act's boss: camp, breather or on ({@link Run#may}). */
+    default Run.Rest rest(Run run) {
+        return Run.Rest.ON;
+    }
+
+    /** After the rest, before walking on: drink what the party needs ({@link Run#drink}). */
+    default void drinks(Run run) { }
 }

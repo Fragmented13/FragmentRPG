@@ -527,7 +527,8 @@ and staged; not installed or seen in the game yet. Left of this step: point 8's 
 key bindings and an interface that sends commands back, each tried in a check first with Angel told; seats for what a
 splitting elite leaves; the Ghoul's standing idle. The text below is the plan as it was written.
 
-The rules are ported and held to the model (`dev.fragment.rpg.d20`; tech notes, "The d20 rules in Java"). The
+The rules are ported and held to the model (`dev.fragment.rpg.rules`, named `dev.fragment.rpg.d20` until 0.1.34;
+tech notes, "The d20 rules in Java"). The
 stage and the world still play v0.3 (`dev.fragment.rpg.rules`). This step moves the fight in the game over. It is
 a design step first (Fable), then a build, and it needs Angel's eyes: nothing of it is decided.
 
@@ -564,6 +565,7 @@ Then the build, in this order, each step with mvn test green:
 9. Then: delete dev.fragment.rpg.rules, its tests, rules/traces/trace_*.txt, rules/traces/run_lines.txt and
    v0.3's tables; rename dev.fragment.rpg.d20 to dev.fragment.rpg.rules (the test package and rpg/d20/*.json
    with it); the pom's simulator loses its "v03". rules_v0.py stays: rules_d20.py is built on it.
+   (Done in 0.1.34, Dec 12. So were the Ghoul's standing idle and seats for what a splitting elite leaves.)
 P3.4 (the party's moves) follows on the d20 rules, with the list of moves as it then stands.
 ```
 

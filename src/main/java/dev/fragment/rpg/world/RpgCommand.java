@@ -27,13 +27,13 @@ final class RpgCommand extends AbstractCommandCollection {
         addSubCommand(new Simple("fight", "Start a fight in front of you: a mage (you) and a bear against three; coop: four heroes against four; an elite's word (armoured, swift, regenerating, vengeful, splitting) makes one enemy an elite", (ctx, store, ref, player, world, w) -> {
             long seed = System.nanoTime() & 0xffffffffL;
             boolean coop = false;
-            dev.fragment.rpg.d20.Unit.Affix elite = null;
+            dev.fragment.rpg.rules.Unit.Affix elite = null;
             for (String word : w) {
                 if (word.equalsIgnoreCase("coop")) {
                     coop = true;
                     continue;
                 }
-                dev.fragment.rpg.d20.Unit.Affix a = Battle.affix(word);
+                dev.fragment.rpg.rules.Unit.Affix a = Battle.affix(word);
                 if (a != null) {
                     elite = a;
                     continue;

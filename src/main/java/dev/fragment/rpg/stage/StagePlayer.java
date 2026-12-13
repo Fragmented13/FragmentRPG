@@ -1,13 +1,13 @@
 package dev.fragment.rpg.stage;
 
-import dev.fragment.rpg.d20.Dice;
-import dev.fragment.rpg.d20.FightLog;
-import dev.fragment.rpg.d20.Intent;
-import dev.fragment.rpg.d20.Roll;
-import dev.fragment.rpg.d20.Rules;
-import dev.fragment.rpg.d20.Skill;
-import dev.fragment.rpg.d20.Unit;
-import dev.fragment.rpg.d20.UnitDef;
+import dev.fragment.rpg.rules.Dice;
+import dev.fragment.rpg.rules.FightLog;
+import dev.fragment.rpg.rules.Intent;
+import dev.fragment.rpg.rules.Roll;
+import dev.fragment.rpg.rules.Rules;
+import dev.fragment.rpg.rules.Skill;
+import dev.fragment.rpg.rules.Unit;
+import dev.fragment.rpg.rules.UnitDef;
 
 import java.util.ArrayList;
 import java.util.Collections;

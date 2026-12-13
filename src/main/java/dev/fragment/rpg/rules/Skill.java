@@ -5,11 +5,12 @@ import com.google.gson.JsonObject;
 import java.util.Locale;
 
 /**
- * One skill or enemy move, as {@code rpg/skills.json} gives it. A field the file leaves out takes the model's default:
- * no cost, an attack with Power × 1.0 on one target, no keyword, 2 turns.
+ * One skill or enemy move, as {@code rpg/skills.json} gives it. A field the file leaves out takes the model's
+ * default: no cost, a blow with Power × 1.0 on one target, no keyword, 2 turns.
  */
 public final class Skill {
-    public enum Kind { ATTACK, HEAL, SHIELD, COVER, REVIVE, TAUNT, BULWARK, BASTION, RALLY }
+    /** HOLD: a roll with no damage, read against each target's Ward (the Healer's Daybreak). */
+    public enum Kind { ATTACK, HEAL, SHIELD, COVER, REVIVE, TAUNT, BULWARK, BASTION, RALLY, HOLD }
 
     public enum Target { ONE, ALL, ALLY, ALLIES, SELF }
 
@@ -20,26 +21,45 @@ public final class Skill {
         public final String word = name().toLowerCase(Locale.ROOT);
     }
 
-    public static final String STRIKE = "Strike";
+    /** What a move on several targets covers: the enemy's front rank, its back rank, or one rank of the caster's choice. */
+    public enum Area { FRONT, RANK, BACK }
+
+    /** Fire and light put a Zombie down for good. */
+    public enum Element { FIRE, LIGHT }
+
+    public static final String STRIKE = "Strike", REND = "Rend";
 
     public final String name;
     public final int cost;
     public final Kind kind;
-    /** True: Magic against Ward. False: Power against Guard. */
+    /** True: Magic, rolled against Ward. False: Power, rolled against Armour. */
     public final boolean magic;
     public final double mult;
     public final Target target;
-    /** The keyword an attack may leave, with its own chance and how long it lasts; null for none. */
+    /** The keyword an attack may leave, and how long it lasts; null for none. */
     public final Keyword kw;
+    /** 1 or more: the keyword is sure, and lands with a graze too. Otherwise it lands with a hit (a spell) or as a rider (a blade). */
     public final double chance;
     /** How long the keyword, the shield, the cover, the Taunt or the Rally lasts. */
     public final int turns;
     /** The attack does more to a target that has this keyword; null for none. */
     public final Keyword payoff;
-    /** An enemy move that goes for the party member with the lowest share of health. */
+    /** An enemy move that goes for the member with the lowest share of health among those it may aim at. */
     public final boolean aimWeak;
-    /** The free action every unit has. A caster's Strike is a bolt (Stats.baseDamage) and a Strike brings mana. */
+    /** Loosed from afar with Power: it reaches anyone, and a back-rank target has cover from it. */
+    public final boolean arrow;
+    /** A blow that lands in the back rank while there is one (a Wolf's Pounce). */
+    public final boolean leap;
+    /** A blunt blow counts double on a brittle creature. */
+    public final boolean blunt;
+    /** Null for none. */
+    public final Element element;
+    /** For a move on several targets; null: everyone if it is a spell, the front rank if it is a blow. */
+    public final Area area;
+    /** The free action every unit has. A caster's Strike is a bolt and a Strike brings mana. */
     public final boolean strike;
+    /** The move a Ghoul numbs with. */
+    public final boolean rend;
 
     Skill(JsonObject o) {
         name = Json.str(o, "name", null);
@@ -59,18 +79,29 @@ public final class Skill {
         String aim = Json.str(o, "aim", null);
         if (aim != null && !aim.equals("weak")) throw new IllegalArgumentException(what + ": aim is \"" + aim + "\"; it can be: weak");
         aimWeak = aim != null;
+        String reach = Json.str(o, "reach", null);
+        if (reach != null && !reach.equals("arrow")) throw new IllegalArgumentException(what + ": reach is \"" + reach + "\"; it can be: arrow");
+        arrow = reach != null;
+        if (arrow && magic) throw new IllegalArgumentException(what + ": an arrow is loosed with Power; a spell reaches anyone as it is");
+        leap = Json.flag(o, "leap", false);
+        blunt = Json.flag(o, "blunt", false);
+        element = Json.has(o, "element") ? Json.word(Element.class, Json.str(o, "element", null), what + ": element") : null;
+        area = Json.has(o, "area") ? Json.word(Area.class, Json.str(o, "area", null), what + ": area") : null;
         strike = name.equals(STRIKE);
+        rend = name.equals(REND);
         boolean fits = switch (kind) {
             case ATTACK -> target == Target.ONE || target == Target.ALL;
             case HEAL -> target == Target.ALLY || target == Target.ALLIES;
             case SHIELD -> target == Target.ALLY;
             case REVIVE, COVER, BASTION, RALLY -> target == Target.ALLIES;
             case TAUNT, BULWARK -> target == Target.SELF;
+            case HOLD -> target == Target.ALL;
         };
         if (!fits) {
             throw new IllegalArgumentException(what + ": a " + kind.name().toLowerCase(Locale.ROOT) + " cannot have the target \""
                     + target.name().toLowerCase(Locale.ROOT) + "\"");
         }
+        if (area != null && !(kind == Kind.ATTACK && target == Target.ALL)) throw new IllegalArgumentException(what + ": only an attack on all has an area");
     }
 
     @Override

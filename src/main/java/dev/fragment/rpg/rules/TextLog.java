@@ -1,5 +1,6 @@
 package dev.fragment.rpg.rules;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
@@ -14,23 +15,30 @@ public final class TextLog implements FightLog {
     }
 
     @Override
+    public void begins(List<Unit> order, boolean ambush) {
+        StringBuilder b = new StringBuilder("order: ");
+        for (int i = 0; i < order.size(); i++) b.append(i == 0 ? "" : ", ").append(order.get(i).name).append(' ').append(order.get(i).order);
+        out.accept(b + (ambush ? " (an ambush)" : ""));
+    }
+
+    @Override
     public void round(int number) {
         out.accept("round " + number);
     }
 
     @Override
-    public void miss(Unit attacker, Skill skill, Unit target) {
-        out.accept("  " + attacker.name + " misses " + target.name);
+    public void regenerates(Unit unit) {
+        out.accept("  " + unit.name + " regenerates (" + unit.hp + ")");
     }
 
     @Override
-    public void hit(Unit attacker, Skill skill, Unit target, int damage, double soaked, boolean crit) {
-        out.accept("  " + attacker.name + " " + skill.name + " " + target.name + " for " + damage + (crit ? " crit" : "") + " (" + target.hp + " left)");
+    public void burn(Unit unit, int damage) {
+        out.accept("  " + unit.name + " burns (" + unit.hp + " left)");
     }
 
     @Override
-    public void keyword(Unit target, Skill.Keyword keyword, boolean applied) {
-        out.accept("    " + target.name + ": " + keyword.word);
+    public void cowers(Unit unit) {
+        out.accept("  " + unit.name + " cowers");
     }
 
     @Override
@@ -39,8 +47,79 @@ public final class TextLog implements FightLog {
     }
 
     @Override
+    public void power(Unit member, UnitDef.Power power) {
+        switch (power) {
+            case GRIT -> out.accept("  " + member.name + ": Grit (" + member.hp + ")");
+            case DRAW_DEEP -> out.accept("  " + member.name + ": Draw Deep (" + (long) member.mana + " mana)");
+            case ONRUSH -> out.accept("  " + member.name + ": Onrush");
+            case DAYBREAK -> { }
+        }
+    }
+
+    @Override
     public void guard(Unit member) {
         out.accept("  " + member.name + " guards");
+    }
+
+    private static String rolls(Roll roll, Roll.Reading r) {
+        return roll.diceText() + (r.face != r.kept ? String.format(" %+d", r.face - r.kept) : "");
+    }
+
+    @Override
+    public void miss(Roll roll, Roll.Reading r) {
+        out.accept("  " + roll.actor.name + " " + roll.skill.name + " " + r.target.name + ": rolls " + rolls(roll, r) + ", needs " + r.need() + ": a miss");
+    }
+
+    @Override
+    public void hit(Roll roll, Roll.Reading r, int damage, double soaked, boolean sidestepped) {
+        out.accept("  " + roll.actor.name + " " + roll.skill.name + " " + r.target.name + ": rolls " + rolls(roll, r) + ", needs " + r.need() + ": "
+                + Dice.WORD[r.degree] + (sidestepped ? ", sidestepped: a graze" : "") + " for " + damage + " (" + r.target.hp + " left)");
+    }
+
+    @Override
+    public void held(Roll roll, Roll.Reading r, boolean cowers) {
+        out.accept("  " + roll.actor.name + " " + roll.skill.name + " " + r.target.name + ": rolls " + roll.diceText() + ", needs " + r.need() + ": "
+                + (cowers ? "it cowers" : "it stands"));
+    }
+
+    @Override
+    public void keyword(Unit target, Skill.Keyword keyword, boolean applied) {
+        out.accept("    " + target.name + ": " + keyword.word);
+    }
+
+    @Override
+    public void numbed(Unit member) {
+        out.accept("    " + member.name + ": numb");
+    }
+
+    @Override
+    public void standsBack(Unit unit) {
+        out.accept("    " + unit.name + " stands back up at 1");
+    }
+
+    @Override
+    public void vigil(Unit healer, Unit member, int amount) {
+        out.accept("    " + healer.name + ": Vigil, " + member.name + " mended (" + member.hp + ")");
+    }
+
+    @Override
+    public void afterglow(Unit mage, Unit target, int damage) {
+        out.accept("    " + mage.name + ": Afterglow, " + damage + " more on " + target.name + " (" + target.hp + " left)");
+    }
+
+    @Override
+    public void payback(Unit warrior, Unit attacker) {
+        out.accept("  " + warrior.name + ": Payback");
+    }
+
+    @Override
+    public void vengeance(Unit dying, Unit killer, int damage) {
+        out.accept("  " + dying.name + ", dying, hits " + killer.name + " for " + damage + " (" + killer.hp + " left)");
+    }
+
+    @Override
+    public void split(Unit dying, List<Unit> left) {
+        out.accept("  " + dying.name + " splits in two");
     }
 
     @Override
@@ -61,15 +140,5 @@ public final class TextLog implements FightLog {
     @Override
     public void enemyHeal(Unit enemy, Skill skill, Unit target) {
         out.accept("  " + enemy.name + " " + skill.name + " on " + target.name + " (" + target.hp + ")");
-    }
-
-    @Override
-    public void burn(Unit unit, int damage) {
-        out.accept("  " + unit.name + " burns (" + unit.hp + " left)");
-    }
-
-    @Override
-    public void staggered(Unit unit) {
-        out.accept("  " + unit.name + " is staggered and loses the action");
     }
 }

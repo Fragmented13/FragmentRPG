@@ -7,8 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import dev.fragment.rpg.d20.RulesData;
-import dev.fragment.rpg.d20.UnitDef;
+import dev.fragment.rpg.rules.RulesData;
+import dev.fragment.rpg.rules.UnitDef;
 import dev.fragment.rpg.stage.Stage;
 
 import java.util.HashSet;

@@ -1,6 +1,6 @@
 package dev.fragment.rpg.rules;
 
-/** One stage of a run: where it sits in its act, what is fought there, at which level, and what follows a win. */
+/** One stage of a run: where it sits in its act, what is fought there and at which level. */
 public final class Stage {
     public enum Kind {
         NORMAL, MINI, BOSS;
@@ -16,15 +16,12 @@ public final class Stage {
     public final Kind kind;
     /** The party's level here, and the enemies'. */
     public final int level;
-    /** A camp follows a win here; otherwise an event on the road does. */
-    public final boolean camp;
 
-    Stage(int stage, int act, int pos, Kind kind, int level, boolean camp) {
+    Stage(int stage, int act, int pos, Kind kind, int level) {
         this.stage = stage;
         this.act = act;
         this.pos = pos;
         this.kind = kind;
         this.level = level;
-        this.camp = camp;
     }
 }

@@ -5,7 +5,7 @@ import java.util.List;
 /** A move an enemy has shown, and how enemies choose their moves and targets. */
 public final class Intent {
     public final Skill skill;
-    /** Who a single-target attack is aimed at. Null for a move on everyone, or on the enemy's own side. A Taunt changes it. */
+    /** Who a single-target attack is aimed at. Null for a move on several, or on the enemy's own side. A Taunt changes it. */
     public Unit target;
 
     Intent(Skill skill, Unit target) {
@@ -23,15 +23,21 @@ public final class Intent {
         double[] weights = new double[ai.size()];
         int n = 0;
         for (UnitDef.Move m : ai) {
+            double w = m.weight;
             if (m.when == UnitDef.When.HURT && !anyHurt(k, foes)) continue;
             if (m.when == UnitDef.When.ONCE && e.once) continue;
+            if (m.when == UnitDef.When.LATE && e.stage < k.VOLLEY_FROM) continue;
+            if (m.when == UnitDef.When.POUNCE) {
+                if (!e.pounces) continue;
+                w = k.POUNCE;
+            }
             opts[n] = m;
-            weights[n++] = m.weight;
+            weights[n++] = w;
         }
         UnitDef.Move m = opts[rng.pick(weights, n)];
         if (m.when == UnitDef.When.ONCE) e.once = true;
         Skill s = m.skill;
-        Unit tgt = s.kind == Skill.Kind.ATTACK && s.target == Skill.Target.ONE ? pickTarget(e, s, party, rng) : null;
+        Unit tgt = s.kind == Skill.Kind.ATTACK && s.target == Skill.Target.ONE ? pickTarget(k, e, s, party, rng) : null;
         return new Intent(s, tgt);
     }
 
@@ -41,19 +47,27 @@ public final class Intent {
     }
 
     /**
-     * Whoever Taunts. Otherwise, for a move that aims at the weak, the party member with the lowest share of health.
-     * Otherwise one draw by Threat, counted double for anyone Guarding. Null if nobody stands.
+     * Whoever Taunts. Otherwise the move's reach decides the rank: a blow goes for the front, an enemy with range (and
+     * a leap) for the back rank while there is one. Within the rank the move keeps its own aim: the member with the
+     * lowest share of health, or one draw by Threat, counted double for anyone Guarding. Null if nobody stands.
      */
-    static Unit pickTarget(Unit e, Skill s, List<Unit> party, Rng rng) {
-        List<Unit> alive = Fight.living(party);
+    static Unit pickTarget(Rules k, Unit e, Skill s, List<Unit> party, Rng rng) {
+        List<Unit> alive = Dice.living(party);
         if (alive.isEmpty()) return null;
         for (Unit p : alive) if (p.taunt > 0) return p;
-        if (s.aimWeak) return Fight.weakest(alive);
-        double[] weights = new double[alive.size()];
+        List<Unit> pool;
+        if (s.leap || Dice.reach(k, e, s) != Dice.Reach.MELEE) {
+            pool = Dice.back(party);
+            if (pool.isEmpty()) pool = s.leap ? Dice.front(party) : alive;
+        } else {
+            pool = Dice.front(party);
+        }
+        if (s.aimWeak) return Dice.weakest(pool);
+        double[] weights = new double[pool.size()];
         for (int i = 0; i < weights.length; i++) {
-            Unit p = alive.get(i);
+            Unit p = pool.get(i);
             weights[i] = p.threat * (p.guard ? 2.0 : 1.0);
         }
-        return alive.get(rng.pick(weights, weights.length));
+        return pool.get(rng.pick(weights, weights.length));
     }
 }

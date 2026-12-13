@@ -83,7 +83,10 @@ No set was found under the names Ghoul or Aberrant.
 
 ## The rules in Java (2026-11-29)
 
-No Hytale in this part. `dev.fragment.rpg.rules` is the model `rules/rules_v0.py` (v0.3) in plain Java. (Since 2026-12-11 the game's rules are the d20 rules, in `dev.fragment.rpg.d20`: the next section. This package is what the stage and the world still play until they move over, and it goes then.)
+No Hytale in this part. **This section is history**: it describes rules v0.3's Java package as it was until 0.1.34
+(Dec 12), when it was deleted with its tests and its fixtures, and the d20 rules (the next section) took its name,
+`dev.fragment.rpg.rules`. Its model, `rules/rules_v0.py`, stays: `rules_d20.py` is built on it. Then:
+`dev.fragment.rpg.rules` was the model `rules/rules_v0.py` (v0.3) in plain Java.
 
 ### What the world side calls
 
@@ -126,20 +129,21 @@ older presets read (RHYTHM, SMART, FOCUS, POTION_QUICK and their numbers) are le
 
 ## The d20 rules in Java (2026-12-11; the ladder and the Onrush declared first, 2026-12-12)
 
-No Hytale in this part. `dev.fragment.rpg.d20` is the model `rules/rules_d20.py` in plain Java: the game's rules
-since Angel took them on Dec 11 ("Go ahead"). It stands **beside** `dev.fragment.rpg.rules` (v0.3), which the stage
-and world classes still play; nothing outside the package and its tests imports it yet. When the fight in the game
-has moved over (the d20 tab's step 4), the old package, its tests and v0.3's fixtures go, and this one takes the
-name `dev.fragment.rpg.rules` (a rename of the package, of `rpg/d20/*.json` to `rpg/*.json` and of the test
-package; `dev.fragment.rpg.sim`'s `Fmt` and `Fixtures` stay). It was written as its own package, with its own
-copies of `Rng`, `Json` and the sums, so that the old one can be deleted whole and `main` builds the installed
-game until then.
+No Hytale in this part. `dev.fragment.rpg.rules` is the model `rules/rules_d20.py` in plain Java: the game's rules
+since Angel took them on Dec 11 ("Go ahead"). It was written as its own package, `dev.fragment.rpg.d20`, beside
+rules v0.3's `dev.fragment.rpg.rules`, with its own copies of `Rng`, `Json` and the sums, so that the old one could
+be deleted whole; the stage and the world moved onto it in 0.1.32, and in 0.1.34 the old package, its tests and
+v0.3's fixtures (`rules/traces/trace_*.txt`, `run_lines.txt`, the tables in `rules/results`) went and this one took
+the name: the package, the test package (`dev.fragment.rpg.rules`, its `sim` with the old `Fmt` and `Fixtures`
+moved in) and the data (`rpg/d20/*.json` to `rpg/*.json`, byte for byte: `export_d20.py` writes there). The
+fixtures keep their folders, `rules/results/d20` and `rules/traces/d20`; a mention of "the d20 rules" or
+`dev.fragment.rpg.d20` in a note older than Dec 12 is this package.
 
 **What each class is for**
 
 | Class | What it holds |
 |---|---|
-| `Rules` | Every number, read from `rpg/d20/rules.json` by reflection as before: the model's `D`, what it still reads of `rules_v0`'s `K`, and the numbers the models keep in their code. An enemy kind has hp, dmg and enrage (no Resolve). It also keeps the odds' cache, emptied by `set` and `read`; a number assigned to a field directly needs a `copy()` first if it changes the die (`GRAZE`, `STAND`) |
+| `Rules` | Every number, read from `rpg/rules.json` (`rpg/d20/rules.json` until 0.1.34) by reflection as before: the model's `D`, what it still reads of `rules_v0`'s `K`, and the numbers the models keep in their code. An enemy kind has hp, dmg and enrage (no Resolve). It also keeps the odds' cache, emptied by `set` and `read`; a number assigned to a field directly needs a `copy()` first if it changes the die (`GRAZE`, `STAND`) |
 | `Skill`, `UnitDef`, `RulesData` | The data files. New fields: a skill's `reach` (arrow), `element` (fire, light), `blunt`, `area` (front, rank, back), `leap`, and the kind `hold` (Daybreak); a unit's `armour`, `ward`, `rank`, `speed`, a hero's `power` and `reaction`, a creature's `trick` and `undead`; a move's `when` may be `late` (from stage `VOLLEY_FROM`) or `pounce` (while the creature has its trick, with the weight `POUNCE`) |
 | `Unit` | A fighter. Kept from fight to fight: health, Signature charge, flips, class power uses, sidesteps. `enemy()` gives the creature its trick; `split()` is what a splitting elite leaves |
 | `Dice` | The die and the ranks as plain functions: `front`, `back`, `cands`, `areas`; `rolled` (what a roll needs and how many dice: every reason each way is counted and one of each cancels), `chances` (the odds, counted face by face; since Dec 12 with the face a crit starts on, and the share of natural 20s), `damage`, `expect`, `sidesteps`, `staysDown`, `kwLands`; and Angel's ladder (way B, Dec 12): `critFrom` (the face a hero's crit starts on: one lower for every 3 Luck, 17 at the lowest; an enemy's is 20), `critMult` (a natural 20 does a quarter more), `critMean` (a crit's mean size in the odds). The interface can call these to show a move's odds before it is ordered |
@@ -188,11 +192,11 @@ numbers only they read). `rules/tools/export_d20.py` fails if one of them no lon
 for. A rule behind such a switch is ported when it is taken (the witch's chant with act 2's tools). Keys that are
 numbers work as in the model (`AGI_PER_SIDE=0`, `STEP_IN=2`, `BOSS.dmg=2.5` ...).
 
-**The simulator and the simulated player** (`src/test/.../d20/sim`): `Sim` has the model's commands and prints
+**The simulator and the simulated player** (`src/test/.../rules/sim`, `d20/sim` until 0.1.34): `Sim` has the model's commands and prints
 the model's output (`fights`, `runs`, `met`, `tiers`, `tune`, `trace`), and two more: `lines` (one line a run) and
 `runlog` (whole runs fight by fight; `rules/tools/run_log_d20.py` is its twin). `mvn -q test-compile exec:java
--Dexec.args="runs 1000"` plays the d20 rules now; `v03` before a command plays rules v0.3's simulator, and `cues`
-and `pace` go to it by themselves while the stage plays v0.3. 6,000 runs take about 8 s (the model: over 3 minutes), and
+-Dexec.args="runs 1000"` plays the game's rules (rules v0.3's simulator, `v03`, went in 0.1.34; `cues` and `pace`
+print what the stage makes of them). 6,000 runs take about 8 s (the model: over 3 minutes), and
 the six tables 37 s (the model: 14 minutes). `SimPlayer` is the model's player: `choose_action`, the flips,
 Onrush, the quick actions, doors, rests, drinking. Game code never calls it.
 
@@ -2406,9 +2410,8 @@ morning, before anything else ran on it:
 
 ### The fight on the d20 rules: 0.1.32 (Dec 12, step 3 of the plan; basic looks)
 
-The stage and the world play `dev.fragment.rpg.d20` since 0.1.32; nothing outside `dev.fragment.rpg.rules` and its
-tests reads rules v0.3 any more, and that package goes when the fight has been seen in the game (prompts, the last
-section). Everything here is a first, basic look (Art after the game): what reads is held by tests, how it looks waits
+The stage and the world play `dev.fragment.rpg.d20` since 0.1.32 (named `dev.fragment.rpg.rules` since 0.1.34, when
+rules v0.3's package went). Everything here is a first, basic look (Art after the game): what reads is held by tests, how it looks waits
 for the art pass.
 
 **The stage player (`StagePlayer`)** listens to the d20 log:

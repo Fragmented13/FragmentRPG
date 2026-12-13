@@ -1,7 +1,8 @@
-"""Writes the data files of the Java d20 rules from the reference model, so that dev.fragment.rpg.d20 reads the
+"""Writes the data files of the game's rules from the reference model, so that dev.fragment.rpg.rules reads the
 model's own numbers: rules.json (the numbers of rules_d20's D, those of rules_v0's K that the d20 rules still
 read, and the numbers the model keeps in its code), skills.json, classes.json (heroes and allies) and
-creatures.json (enemies), all under src/main/resources/rpg/d20.
+creatures.json (enemies), all under src/main/resources/rpg (until 0.1.34, when rules v0.3's Java package went and
+the d20 rules took its name: src/main/resources/rpg/d20).
 
     python3 rules/tools/export_d20.py        from the repository's root; run it again whenever rules_d20.py changes
 
@@ -16,7 +17,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import rules_d20 as M
 import rules_v0 as R
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "main", "resources", "rpg", "d20")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "main", "resources", "rpg")
 # what the d20 rules still read of rules_v0's K
 FROM_K = """HERO_BASE ALLY_BASE ENEMY_BASE PER_LEVEL ENEMY_PER_LEVEL HP_BASE HP_PER_VIT STAT_BASE MANA_PER_SPI FLOW_BASE
 FLOW_PER_SPI CRITPOW_BASE CRITPOW_PER_MIGHT START_MANA STRIKE_FLOW GUARD_FLOW STRIKE_MAGIC SIG_PER_ACTION SIG_PER_HIT
@@ -138,4 +139,4 @@ for n in M.ENEMIES:
     assert got == ([TRICK[n]] if n in TRICK else []), (n, got)
     assert u.pounces == (n == "Wolf") and not u.aura
 assert M.ally("Wolf", 1).pack and not M.ally("Bear", 1).pack
-print("wrote", ", ".join(sorted(os.listdir(OUT))), "from the model:", M.VERSION)
+print("wrote", ", ".join(sorted(n for n in os.listdir(OUT) if n in ("rules.json", "skills.json", "classes.json", "creatures.json"))), "from the model:", M.VERSION)

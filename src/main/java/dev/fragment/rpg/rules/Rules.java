@@ -17,9 +17,10 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Every tunable number of the rules, under the name the reference model gives it in K. None has a value in this file:
- * they are read from {@code rpg/rules.json}, which {@code rules/tools/export_data.py} writes from the model, and a pack's
- * own rules.json can then change any of them ({@link #read}). The rules tab of the design doc says what each is for.
+ * Every tunable number of the rules, under the name the reference model gives it ({@code rules/rules_d20.py}: its D, and
+ * what it still reads of rules_v0's K). None has a value in this file: they are read from {@code rpg/rules.json},
+ * which {@code rules/tools/export_d20.py} writes from the model, and a pack's own rules.json can then change any of
+ * them ({@link #read}). The design doc's d20 tab says what each is for.
  */
 public final class Rules {
     public static final String FILE = "rpg/rules.json";
@@ -28,8 +29,6 @@ public final class Rules {
     public static final class EnemyKind {
         public double hp = 1.0;
         public double dmg = 1.0;
-        /** Added to the creature's own Resolve. */
-        public int resolve;
         /** At or under this share of health the enemy acts twice a round. 0: never. */
         public double enrage;
 
@@ -37,7 +36,6 @@ public final class Rules {
             EnemyKind c = new EnemyKind();
             c.hp = hp;
             c.dmg = dmg;
-            c.resolve = resolve;
             c.enrage = enrage;
             return c;
         }
@@ -45,52 +43,144 @@ public final class Rules {
 
     // attribute points: at level 1, and for each level after it
     public int HERO_BASE, ALLY_BASE, ENEMY_BASE, PER_LEVEL, ENEMY_PER_LEVEL;
-    // stats from attributes
-    public double HP_BASE, HP_PER_VIT, STAT_BASE, SPEED_BASE, EVA_PER_AGI, GUARD_PER_VIT, WARD_PER_SPI;
-    public double MANA_PER_SPI, FLOW_BASE, FLOW_PER_SPI, CRIT_BASE, CRIT_PER_LUCK, CRITPOW_BASE, CRITPOW_PER_MIGHT;
-    // an attack
-    public double ACCURACY, HIT_MIN, DMG_FLOOR, VARIANCE, GUARD_CUT;
+    // what attributes give: health, Power and Magic, mana and its Flow, what a crit multiplies by
+    public double HP_BASE, HP_PER_VIT, STAT_BASE, MANA_PER_SPI, FLOW_BASE, FLOW_PER_SPI, CRITPOW_BASE, CRITPOW_PER_MIGHT;
     // mana: the share a fight starts with, what a Strike or a Guard brings on top of the turn's Flow, a caster's Strike
     public double START_MANA, STRIKE_FLOW, GUARD_FLOW, STRIKE_MAGIC;
     // Signature charge
     public int SIG_PER_ACTION, SIG_PER_HIT;
     // keywords and buffs
-    public double BURN_MULT, CHILL_SPEED, CHILL_OUT, BUFFET_CUT, PAYOFF, RALLY, KW_PER_POINT, KW_MIN;
+    public double BURN_MULT, PAYOFF, RALLY;
     public int STEADY_TURNS;
     /** A revived member stands at this share of health. */
     public double REVIVE_HP;
     // traits: one every so many levels, each this much more damage dealt and less taken
     public double TRAIT_OUT, TRAIT_IN;
     public int HERO_TRAIT_EVERY, ALLY_TRAIT_EVERY;
+
+    // the die
+    /** Added to every roll, by everyone, at every level. */
+    public int BONUS;
+    /** A blade, a claw or an arrow that falls short by this much or less still grazes. */
+    public int GRAZE;
+    /** A graze does this share of the damage. */
+    public double GRAZE_DMG;
+    /** More Armour for a back-rank target against arrows, while its front holds. */
+    public int COVER;
+    /** A blade's rider lands when the roll meets the target's Ward and this much more: at BONUS, the die alone. */
+    public int RIDER;
+    /** The share of a blow's damage a guarding target takes, beside the lower die. */
+    public double GUARD_CUT;
+    /** What a Stagger takes off the unit's next roll, beside the lower die. */
+    public int STAGGER_OFF;
+    /** A hero's flips a rest: this share of its Luck, rounded down. */
+    public double FLIP_PER_LUCK;
+    /**
+     * Angel's ladder (Dec 12): a party member's die that shows this face or more, and hits, is a crit (a natural 20 is
+     * one whatever it needed). Lowered by Luck: see LUCK_PER_FACE.
+     */
+    public int CRIT_FROM;
+    /** ... and an enemy's die. */
+    public int CRIT_FROM_FOE;
+    /** What a natural 20 does, as a multiple of what a crit does: the better crit. */
+    public double CRIT_TOP;
+    /** A party member's crit starts one face lower for every so many points of its Luck (0: no) ... */
+    public int LUCK_PER_FACE;
+    /** ... by this many faces at the most. */
+    public int CRIT_FACES;
+
+    // class powers
+    /** 0: no class powers. Otherwise each hero has one, with POWER_USES uses until the next camp. */
+    public int POWERS, POWER_USES;
+    /** The Tank's Grit: a quick mend of this share of his health. 0: none. */
+    public double GRIT;
+    /** The Warrior's Onrush: a second action this turn, declared before its first. 0: none. */
+    public int ONRUSH;
+    /** The Mage's Draw Deep: this share of her mana back, quick. 0: none. */
+    public double DRAW;
+    /** The Healer's Daybreak: undead her roll hits cower for this many turns, until hurt. 0: none. */
+    public int DAYBREAK;
+
+    // creature tricks
+    /** 0: no creature has its trick. Otherwise they have them from stage TRICKS_FROM. */
+    public int TRICKS, TRICKS_FROM;
+    /** Wild swings (two dice, the higher, on its attacks and on attacks on it); the pack; the pack for a Wolf of the party. */
+    public int WILD, PACK, ALLY_PACK;
+    /** The weight of a Wolf's Pounce among its moves. 0: none. */
+    public double POUNCE;
+    /** A Zombie brought to 0 stands at 1 unless the blow was fire, light, a crit, or its die showed this or more. 0: it falls like anyone. */
+    public int STAND;
+    /** What a blunt blow does to a Skeleton Archer. 1: nothing more. */
+    public double BLUNT;
+    /** A Ghoul's Rend numbs when its die alone meets the target's Ward. 0: no. */
+    public int NUMB;
+    /** The stage from which an archer may loose a Volley on the whole back rank. */
+    public int VOLLEY_FROM;
+
+    // the sidestep and the reactions
+    /** A party member has one sidestep a rest for every so many points of Agility. 0: none. ALLY_SIDES 0: heroes alone. */
+    public int AGI_PER_SIDE, ALLY_SIDES;
+    /** A blow that would take this share of one's health or more, past any shield, is sidestepped: it grazes. */
+    public double SIDE_AT;
+    /** 0: no class has its reaction. */
+    public int REACTIONS;
+    /** The Tank's Step In: 1, for an ally in his rank; 2, in either rank; 0, none. */
+    public int STEP_IN;
+    /** The Warrior's Payback: an attack on him whose die shows this or less is answered with a Strike. 0: none. */
+    public int PAYBACK;
+    /** The Mage's Afterglow: a spell she pays for whose die shows this or more lands again at ECHO of what it did. 0: none. */
+    public int AFTERGLOW;
+    public double ECHO;
+    /** The Healer's Vigil: a mend of this share of her Magic for VIGIL_MANA when a blow leaves an ally under VIGIL_AT of its health. */
+    public double VIGIL, VIGIL_AT, VIGIL_MANA;
+
     // enemies
     public EnemyKind NORMAL, MINIBOSS, BOSS;
-    /** Per act after the first, and per hero after the first. */
-    public double ACT_STEP, COOP_HP, COOP_DMG;
+    /** ACT_STEP: more health each act after the first; ACT_HP on top of it; ACT_DMG: more damage each act. */
+    public double ACT_STEP, ACT_HP, ACT_DMG;
+    /** For each hero after the first. */
+    public double COOP_HP, COOP_DMG;
     /** The difficulty tier: each adds TIER_STEP to every enemy's damage. 0 is the base game. */
     public int TIER;
     public double TIER_STEP;
     /** An enemy's healing move is on its list only while an ally is under this share of health. */
     public double HURT_BELOW;
     public int MAX_ROUNDS;
+    // the five elite affixes: health, order roll, health back a turn, a dying blow, the health of each of the two it leaves
+    public double ARMOURED, REGEN, VENGE, SPLIT;
+    public int SWIFT;
+
     // the run's shape
     public int ACTS, ACT_STAGES, MINI_AT, BOSS_AT, ACT_LEVELS, LEVEL_EVERY, ESCORTS;
     /** Normal enemies in a normal fight, by act. */
     public int[] NORMAL_COUNT;
-    /** The stages of an act an event follows. A camp follows every other stage. */
-    public int[] EVENT_AFTER;
     /** Gear is worth (level - GEAR_LAG) attribute points until real items exist. */
     public int GEAR_LAG;
-    // stops
-    public double CAMP_HEAL, GETUP, EVENT_SPRING, EVENT_HEAL, EVENT_CACHE;
+    // food, and what leaves it
+    public int FOOD_START, FOOD_MAX, FOOD_BIG, FOOD_ELITE;
+    public double FOOD_DROP;
+    // rests: one breather between two camps; anyone down gets up at GETUP of its health
+    public int BREATHER, BREATHER_RAISES;
+    public double BREATHER_HEAL, GETUP;
+    // the Dungeon's dice: what a camp gives it, and the chance that it spends one in a room that is not an act's boss
+    public int DICE_PER_CAMP;
+    public double DICE_SPEND;
+    // doors: 0 for none; the weight of each kind in Run.Door's order; a trap's check and what it takes; a shrine's gift
+    public int DOORS, TRAP_DC;
+    public int[] DOOR_W;
+    public double TRAP_HURT, SHRINE_HEAL;
     // potions
     public double POTION;
     public int POTIONS_START, POTIONS_MAX, POTION_BUY;
     // how long things take, for the simulator's minutes. They change no fight
-    public double SEC_PARTY_ACTION, SEC_ENEMY_ACTION, SEC_REPEAT, MIN_CAMP, MIN_EVENT, MIN_LEVELUP;
+    public double SEC_PARTY_ACTION, SEC_ENEMY_ACTION, SEC_REPEAT, MIN_CAMP, MIN_BREATHER, MIN_LEVELUP, MIN_DOOR;
     public int REPEAT;
-    // the simulated player (a test helper): how often it slips, and when it drinks
-    public double SLIP, QUICK_BELOW, DRINK_BELOW;
-    public int DRINK_KEEP;
+    // the simulated player (a test helper): how often it slips, when it drinks, flips, uses a power, camps
+    public double SLIP, QUICK_BELOW, DRINK_BELOW, FLIP_GAIN, GRIT_BELOW, DRAW_BELOW, P_CAMP, P_BIG, P_DIRE, P_BREATHE;
+    public int DRINK_KEEP, P_KEEP;
+
+    /** The odds of a roll, by what it needs: {@link Dice#chances} keeps them here, and any change of a number empties it. */
+    final Map<Long, double[]> odds = new java.util.concurrent.ConcurrentHashMap<>();
 
     private final Set<String> seen = new HashSet<>();
 
@@ -169,14 +259,13 @@ public final class Rules {
             else if (t == double.class) f.setDouble(this, v.getAsDouble());
             else if (t == int[].class) f.set(this, Json.wholes(v, name));
             else if (t == EnemyKind.class) {
-                if (!v.isJsonObject()) throw new IllegalArgumentException(name + " must be an object with hp, dmg, resolve, enrage");
+                if (!v.isJsonObject()) throw new IllegalArgumentException(name + " must be an object with hp, dmg, enrage");
                 EnemyKind kind = f.get(this) == null ? new EnemyKind() : (EnemyKind) f.get(this);
                 for (Map.Entry<String, JsonElement> e : v.getAsJsonObject().entrySet()) {
                     String what = name + "." + e.getKey();
                     switch (e.getKey()) {
                         case "hp" -> kind.hp = e.getValue().getAsDouble();
                         case "dmg" -> kind.dmg = e.getValue().getAsDouble();
-                        case "resolve" -> kind.resolve = Json.whole(e.getValue(), what);
                         case "enrage" -> kind.enrage = e.getValue().getAsDouble();
                         default -> throw new IllegalArgumentException("no rule is named " + what);
                     }
@@ -192,12 +281,13 @@ public final class Rules {
             throw new IllegalArgumentException("rule " + name + " cannot be " + v, e);
         }
         seen.add(name);
+        odds.clear();
         return true;
     }
 
     private static List<Field> fields() {
         List<Field> out = new ArrayList<>();
-        for (Field f : Rules.class.getFields()) if (!Modifier.isStatic(f.getModifiers())) out.add(f);
+        for (Field f : Rules.class.getFields()) if (!Modifier.isStatic(f.getModifiers())) out.add(f);       // odds is not public: not a rule
         return out;
     }
 }

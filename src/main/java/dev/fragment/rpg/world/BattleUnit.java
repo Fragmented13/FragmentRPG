@@ -2,7 +2,7 @@ package dev.fragment.rpg.world;
 
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import dev.fragment.rpg.d20.Unit;
+import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.stage.Stage;
 import org.joml.Vector3d;
 
@@ -74,7 +74,7 @@ final class BattleUnit {
     long wordUntil;
 
     /** An elite's affix as its plate's tag says it: Armoured, Swift, Regenerating, Vengeful, Splitting. */
-    static String affix(dev.fragment.rpg.d20.Unit.Affix a) {
+    static String affix(dev.fragment.rpg.rules.Unit.Affix a) {
         String w = a.name().toLowerCase(java.util.Locale.ROOT);
         return Character.toUpperCase(w.charAt(0)) + w.substring(1);
     }

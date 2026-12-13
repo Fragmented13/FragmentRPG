@@ -6,16 +6,16 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import dev.fragment.rpg.d20.Fight;
-import dev.fragment.rpg.d20.Loaded;
-import dev.fragment.rpg.d20.Order;
-import dev.fragment.rpg.d20.Roll;
-import dev.fragment.rpg.d20.Player;
-import dev.fragment.rpg.d20.Rng;
-import dev.fragment.rpg.d20.Rules;
-import dev.fragment.rpg.d20.RulesData;
-import dev.fragment.rpg.d20.Supplies;
-import dev.fragment.rpg.d20.Unit;
+import dev.fragment.rpg.rules.Fight;
+import dev.fragment.rpg.rules.Loaded;
+import dev.fragment.rpg.rules.Order;
+import dev.fragment.rpg.rules.Roll;
+import dev.fragment.rpg.rules.Player;
+import dev.fragment.rpg.rules.Rng;
+import dev.fragment.rpg.rules.Rules;
+import dev.fragment.rpg.rules.RulesData;
+import dev.fragment.rpg.rules.Supplies;
+import dev.fragment.rpg.rules.Unit;
 
 import java.util.ArrayList;
 import java.util.List;

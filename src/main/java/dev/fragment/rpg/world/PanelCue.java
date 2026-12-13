@@ -1,7 +1,7 @@
 package dev.fragment.rpg.world;
 
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
-import dev.fragment.rpg.d20.Unit;
+import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.stage.Cue;
 
 /**

@@ -81,7 +81,7 @@ public final class RulesData {
 
     private final Map<String, Skill> skills = new LinkedHashMap<>();
     private final Map<String, UnitDef> heroes = new LinkedHashMap<>(), allies = new LinkedHashMap<>(), enemies = new LinkedHashMap<>();
-    private final Skill strike;
+    private final Skill strike, daybreak;
 
     private RulesData(Source src) {
         for (JsonObject o : src.skills.values()) {
@@ -89,6 +89,9 @@ public final class RulesData {
             skills.put(s.name, s);
         }
         strike = skill(Skill.STRIKE);
+        Skill hold = null;
+        for (Skill s : skills.values()) if (s.kind == Skill.Kind.HOLD && hold == null) hold = s;
+        daybreak = hold;
         for (JsonObject o : src.classes.values()) {
             String seat = Json.str(o, "seat", "hero");
             if (seat.equals("hero")) put(heroes, new UnitDef(o, UnitDef.Seat.HERO, this::skill));
@@ -111,6 +114,11 @@ public final class RulesData {
     /** The free action every unit has. */
     public Skill strike() {
         return strike;
+    }
+
+    /** The roll of the Healer's class power: the first skill of the kind "hold"; null if the data has none. */
+    public Skill daybreak() {
+        return daybreak;
     }
 
     public UnitDef hero(String name) {
