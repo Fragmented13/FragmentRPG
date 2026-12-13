@@ -2732,3 +2732,23 @@ cfd48aee..., checked; 0.1.32 moved to `FragmentDev/old_versions/`.
 **Open**: a look at the four mends in a fight; the rest of step 3 (0.8.1's key bindings and an
 interface that sends commands back, each in a check first with him told; the Ghoul's standing idle; seats for what a
 splitting elite leaves; a sixth skill's cell); then the old rules package goes.
+
+## 2026-12-12, 18:35 to 18:50 Central: 0.1.33 seen in his game
+
+His word (19:35 his time): "go ahead and do all that also you can open exit the game aswell, no need to ask me
+everytime". Read as: play the fight, and open and leave his worlds without asking each time (installing a build is
+still asked unless he says go ahead). Claude opened RPGTEST from the worlds screen, played `/rpg fight coop` (seed
+1352418088; 0.1.33 named in the log's start line), recorded it (3 min 12 s) and quit to the main menu (the log ends
+"Shutdown completed!" at 19:43 his time). The Game Bar's key needed the system-keys grant again: it had dropped.
+
+Seen, three of the four mends:
+- **The ribbon**: "Strike" over "13/12 keeps 13 · needs 9", "Heavy Blow" over "11/16 keeps 16 · needs 9", "Shield
+  Bash" over "7 · needs 4", "Chop" over "12/1 keeps 12 · needs 11"; a short one stays on one line ("Shot 9 · needs 8").
+  Nothing cut. The name shows alone on one line until the die lands, then moves up and shrinks to make room: a jump at
+  the die's moment, left as it is (it draws the eye to the die) and named to him.
+- **A fall keeps the columns' camera**: the Mage fell in round 2 and the Tank in round 4; the eye stayed high.
+- **A fallen stand-in lies down**: the Tank (a skeleton), taunting with the others guarding, fell and lay in Sleep.
+- Not seen: the flip card naming the Afterglow (no such flip came up; the Mage fell in round 2).
+
+Also seen: a fallen Tank's plate keeps its Taunt chip; the Ghoul stood up in round 2 after crawling.
+Sent: `fixes_0_1_33_before_and_now.jpg` (frames of tonight's two recordings, so outside the repository).
