@@ -439,4 +439,108 @@ class UiMarkupTest {
         for (char x : s.toCharArray()) if (x == c) n++;
         return n;
     }
+
+    /**
+     * The road between a run's fights (step 4): every question of whole runs, each with nothing raised, each choice
+     * raised and a note, drawn by Roadside as the game would be sent it, and the bar given back to the fight after it.
+     */
+    @Test
+    void theRoadsCommandsHitTheMarkup() throws IOException {
+        Set<String> ids = ids();
+        Look look = Look.load();
+        Rules k = Rules.defaults();
+        RulesData d = RulesData.defaults();
+        int commands = 0, questions = 0;
+        java.util.Set<String> pictures = new java.util.TreeSet<>();
+        for (String kind : List.of("coop", "solo")) {
+            for (long seed = 1; seed <= 3; seed++) {
+                dev.fragment.rpg.rules.Run r = new dev.fragment.rpg.rules.Run(k, d, dev.fragment.rpg.rules.sim.Parties.heroes(d, kind),
+                        dev.fragment.rpg.rules.sim.Parties.allies(d, kind), new dev.fragment.rpg.rules.Rng(seed), 2);
+                dev.fragment.rpg.rules.sim.SimPlayer sim = new dev.fragment.rpg.rules.sim.SimPlayer(k, d);
+                dev.fragment.rpg.stage.Road road = new dev.fragment.rpg.stage.Road(r);
+                while (road.step() != dev.fragment.rpg.stage.Road.Step.OVER) {
+                    if (road.step() != dev.fragment.rpg.stage.Road.Step.FIGHT) {
+                        questions++;
+                        int n = road.choices().size();
+                        assertTrue(n >= 1 && n <= BattleHud.KEYS, kind + " " + seed + ": " + n + " choices");
+                        for (int raised = -1; raised < n; raised++) {
+                            UICommandBuilder cmd = new UICommandBuilder();
+                            Roadside.draw(cmd, kit, look, road, raised, raised == 0 ? "No food left to camp" : null);
+                            commands += check(cmd, ids, "the road, " + road.ask() + ", " + raised + " raised");
+                        }
+                        for (dev.fragment.rpg.stage.Road.Choice c : road.choices()) {
+                            pictures.add(c.picture());
+                            assertTrue(kit.has(look.roadPiece(c.picture())), c.picture() + ": look.json kit.road names no piece of the kit for it");
+                        }
+                    }
+                    switch (road.step()) {
+                        case DOORS -> {
+                            dev.fragment.rpg.rules.Run.Door[] two = road.doors();
+                            road.pick(two == null || sim.door(r, two[0], two[1]) == two[0] ? 0 : 1);
+                        }
+                        case FIGHT -> {
+                            dev.fragment.rpg.rules.Fight f = road.enter(null);
+                            for (Unit u = f.advance(); u != null; u = f.advance()) dev.fragment.rpg.stage.Plays.answer(f, sim, u);
+                            road.done(f);
+                        }
+                        case REST -> {
+                            dev.fragment.rpg.rules.Run.Rest rest = sim.rest(r);
+                            road.pick(rest == dev.fragment.rpg.rules.Run.Rest.CAMP ? 0 : rest == dev.fragment.rpg.rules.Run.Rest.BREATHER ? 1 : 2);
+                        }
+                        case DRINKS -> {
+                            sim.drinks(r);
+                            road.pick(road.choices().size() - 1);
+                        }
+                        default -> { }
+                    }
+                }
+            }
+        }
+        UICommandBuilder back = new UICommandBuilder();
+        Roadside.hide(back);
+        BattleHud.rail(back, kit, 0, List.of(), -1, null, look.pics());
+        BattleHud.foes(back, kit, List.of());
+        commands += check(back, ids, "the bar given back to the fight");
+        assertTrue(questions > 100, "the runs asked " + questions + " questions");
+        assertTrue(pictures.containsAll(List.of("door-plain", "camp", "breather", "on", "boss", "mini")), "the runs showed " + pictures);
+        assertTrue(commands > 1000, commands + " commands");
+    }
+
+    /**
+     * A click on an enemy's plate aims at it (0.1.43): the plates' places on the screen that Input reads a click against
+     * (BattleHud.foeRects) are the places foes() gives them, for plates aimed and not, with and without a word under
+     * them, long names, one fallen.
+     */
+    @Test
+    void aPlatesClickPlaceIsWhereThePlateIs() {
+        List<BattleHud.Foe> all = List.of(
+                new BattleHud.Foe("Wolf", 3, 30, 40, 30, false, null, null, null, true),
+                new BattleHud.Foe("Trork Warrior", 3, 50, 80, 50, true, null, null, "Splitting, Burn", true),
+                new BattleHud.Foe("Zombie", 3, 0, 60, 0, false, null, null, null, false),
+                new BattleHud.Foe("Skeleton Archer", 4, 20, 50, 25, false, null, null, "Rally", true),
+                new BattleHud.Foe("Ghoul", 4, 60, 60, 60, false, null, null, null, true));
+        UICommandBuilder cmd = new UICommandBuilder();
+        BattleHud.foes(cmd, kit, all);
+        int[][] rects = BattleHud.foeRects(all);
+        int shown = 0;
+        for (int i = 0; i < all.size(); i++) {
+            if (!all.get(i).shown()) {
+                assertTrue(rects[i] == null, "a fallen enemy has no plate to click");
+                continue;
+            }
+            String id = "#RpgF" + shown++ + ".Anchor";
+            JsonObject a = null;
+            for (CustomUICommand c : cmd.getCommands()) {
+                if (c.type == com.hypixel.hytale.protocol.packets.interface_.CustomUICommandType.Set && id.equals(c.selector)) {
+                    a = JsonParser.parseString(c.data).getAsJsonObject().get("0").getAsJsonObject();
+                }
+            }
+            assertNotNull(a, id);
+            int[] r = rects[i];
+            assertEquals(1920 - BattleHud.FOES_W + a.get("Left").getAsInt(), r[0], all.get(i).name() + ": left");
+            assertEquals(BattleHud.FOES_TOP + a.get("Top").getAsInt(), r[1], all.get(i).name() + ": top");
+            assertEquals(a.get("Width").getAsInt(), r[2], all.get(i).name() + ": width");
+            assertEquals(a.get("Height").getAsInt(), r[3], all.get(i).name() + ": height");
+        }
+    }
 }

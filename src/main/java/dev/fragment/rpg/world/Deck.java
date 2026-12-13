@@ -197,8 +197,8 @@ final class Deck {
                 + ", " + s.turns + " turns", hex));
         else if (s.payoff != null) lines.add(new BattleHud.Line("Bonus", "More against " + cap(s.payoff.word), null));
         String how = switch (s.target) {
-            case ONE -> "Click an enemy";
-            case ALLY -> "Click a party member";
+            case ONE -> "Click an enemy or its plate";
+            case ALLY -> "Click a member or its plate";
             default -> "Click anywhere to use it";
         };
         if (slot == SIGNATURE && u.sigc < 100) how = "Not charged yet (" + Math.max(0, u.sigc) + "%)";

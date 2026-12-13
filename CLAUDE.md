@@ -498,8 +498,20 @@ has it (`Battle.settleSoon`: the client plays a creature's Spawn set, which neve
 splitting elite leaves arrives where it fell and the enemies stand again (seen); rules v0.3 is gone and the d20
 rules are `dev.fragment.rpg.rules`; key bindings of our own on the number row (0.8.1's input actions: check 20, seen:
 each press reaches us, the hotbar still moves too); a fallen member's row loses its words (0.1.38). **0.1.38 is
-installed.** Still open in step 3: an interface that sends commands back (0.8.1), in a check first with Angel told,
-and a sixth skill's cell (a camp's choice the model lacks). Then step 4, a whole run. Mine to do when bosses get their pass, in the model: the Chieftain wild only while enraged, a
+installed.** Still open in step 3: an interface that sends commands back (0.8.1), in a check first with Angel told
+(set aside: clicks by the point work).
+**Step 4, a whole run, is built and stands in his game (0.1.39 to 0.1.45, Dec 12 evening; 0.1.45 is installed;
+tech notes, "A whole run in the game")**: `/rpg run [coop] [seed]` plays the rules' Run through `stage/Road` (doors
+by their tells, a rest with its price, potions, the way on to a mini-boss or a boss, the feast, the checkpoint,
+the end; `RoadTest` holds a run through the road equal to `Run.play`), the question on the bar, card and ribbon
+(`world/Roadside`; keys or clicks; stand-in pictures in `look.json` `kit.road`), each stage's fight laid again on
+the same arena, the party bound again after a level, a camp or a checkpoint (`Battle.rebind`). `/rpg win` wins a
+fight at once, for testing. Seen in his game through stages 1 to 10. A click on a plate aims at its unit, and a
+click is read against the picture where the game names no creature (`Input.plateAt`, `Input.unitAt`).
+**His call of Dec 12 (22:06 his time) on the fifth skill: "replacing mechanic if learning new spell you can get rid
+of one for that one"**: the bar keeps four skills, and a hero who learns one more picks which of the five to leave
+behind (the new one too). It goes the rules' way: the d20 tab, the model and the simulator, Java, then the road
+asks it in the game. Mine to do when bosses get their pass, in the model: the Chieftain wild only while enraged, a
 trick for the mini-boss, and a boss that is the act's hardest fight for four heroes too.
 Waiting for the art pass (Art after the game), and P3's own: of P3.4's first slice, the bolt, a camera that is on
 the target before a bolt lands and an arcane bolt of our own in place of 0.1.29's stand-in; Fireball's and Frost

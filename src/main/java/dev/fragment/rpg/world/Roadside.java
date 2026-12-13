@@ -1,0 +1,152 @@
+package dev.fragment.rpg.world;
+
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import dev.fragment.rpg.stage.Road;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * A run's road on the screen (step 4 of the plan, Dec 12; basic looks, Angel's "Art after the game"). Between two
+ * fights of a run the party stands on the arena, the turn rail and the enemies' plates are gone, and the road's
+ * question takes the skill bar: one cell a choice (a door, a rest, a member's potion, the way on), centred on the bar
+ * and keyed 1 to n, its card beside it, the stage and the question on the ribbon, and what the party carries (food,
+ * potions, the Dungeon's dice) at the card's foot. A key, or a click on a cell, raises a choice and shows its card; a
+ * click anywhere else, or a second click on the raised cell, takes it (as a move that needs no target goes in a fight).
+ * Nothing here is new to the client: the bar's own cells, moved and hidden by the seven properties the code sets.
+ */
+final class Roadside {
+    private Roadside() { }
+
+    /** The kit's picture for a choice (look.json kit.road; the kit's stand-ins until the art pass paints the road's own). */
+    static String piece(Kit kit, Look look, Road.Choice c) {
+        String p = look.roadPiece(c.picture());
+        return kit.has(p) ? p : "Skill_Lock";
+    }
+
+    /** The left edge of choice j of n on the bar: the n cells centred on the bar's panel, as far apart as the skills'. */
+    static int left(int j, int n) {
+        int row = n * BattleHud.CELL + (n - 1) * 20;
+        return BattleHud.BAR_PANEL_LEFT + (BattleHud.BAR_PANEL_W - row) / 2 + 92 * j;
+    }
+
+    /** The road's question as it stands, for the player (Battle's note, if one is waiting, in the card's last line). */
+    static void show(Battle b) {
+        Road road = b.road;
+        if (b.roadRaised >= Math.min(road.choices().size(), BattleHud.KEYS)) b.roadRaised = -1;
+        UICommandBuilder cmd = new UICommandBuilder();
+        draw(cmd, b.kit, b.look, road, b.roadRaised, b.note);
+        b.note = null;
+        b.bannerUntil = -1;                 // a Victory still on its way off must not take the road's words with it
+        b.hud.send(cmd);
+    }
+
+    /**
+     * The cells (the raised one up), the card (the raised choice's, the first one's while none is), the ribbon: what
+     * show sends, apart from a Battle so that the interface's test runs it on every question of whole runs.
+     */
+    static void draw(UICommandBuilder cmd, Kit kit, Look look, Road road, int raised, String note) {
+        List<Road.Choice> all = road.choices();
+        int n = Math.min(all.size(), BattleHud.KEYS);
+        for (int i = 0; i < BattleHud.KEYS; i++) {
+            String id = "#RpgK" + i;
+            if (i >= n) {
+                BattleHud.show(cmd, id, false);
+                BattleHud.text(cmd, "#RpgN" + i, "");
+                continue;
+            }
+            Road.Choice c = all.get(i);
+            boolean up = i == raised;
+            BattleHud.cell(cmd, kit, i, new BattleHud.Cell(piece(kit, look, c), c.open(), c.tag(), BattleHud.INK, c.name(), !c.open(), -1), up);
+            BattleHud.show(cmd, id, true);
+            BattleHud.place(cmd, id, left(i, n), BattleHud.CELL_TOP - (up ? BattleHud.CELL_UP : 0), BattleHud.CELL, BattleHud.CELL);
+            BattleHud.place(cmd, "#RpgN" + i, left(i, n) - 10, NAME_TOP, 92, 18);
+        }
+        if (n > 0) {
+            Road.Choice c = all.get(raised >= 0 && raised < n ? raised : 0);
+            List<BattleHud.Line> lines = new ArrayList<>();
+            for (Road.Line l : c.lines()) {
+                if (lines.size() >= BattleHud.CARD_LINES) break;
+                lines.add(new BattleHud.Line(l.name(), l.value(), null));
+            }
+            String todo = note != null ? note : raised >= 0 ? c.todo() : n == 1 ? "Press 1, or click the cell" : "Press 1 to " + n + ", or click a cell";
+            BattleHud.card(cmd, kit, new BattleHud.Card(piece(kit, look, c), c.title(), c.kind(), lines, todo, road.carried()));
+        }
+        BattleHud.ribbon(cmd, kit, road.where(), road.ask());
+    }
+
+    /** The cell names' top on the bar, as the markup puts them (tools/hud_ui.py: under the cells). */
+    static final int NAME_TOP = BattleHud.CELL_TOP + 72 + 14;
+
+    /** The bar's cells back where the fight draws them: every one shown, each name under its own cell. */
+    static void hide(UICommandBuilder cmd) {
+        for (int i = 0; i < BattleHud.KEYS; i++) {
+            BattleHud.show(cmd, "#RpgK" + i, true);
+            BattleHud.place(cmd, "#RpgN" + i, BattleHud.cellLeft(i) - 10, NAME_TOP, 92, 18);
+        }
+    }
+
+    /** A number key (a key binding of ours, or the hotbar's slot changing): that choice is raised and its card shown. */
+    static void key(Battle b, int cell) {
+        if (b.state != Battle.State.ROAD || cell < 0 || cell >= b.road.choices().size()) return;
+        b.roadRaised = cell;
+        b.roadKeyed = true;
+        show(b);
+    }
+
+    /** The hotbar slot in the client's hand, every tick on the road: a change is a key (the game reports a key so). */
+    static void poll(Battle b, Store<EntityStore> store) {
+        int s = Hotbars.activeSlot(store, b.player.getReference());
+        if (s < 0) return;
+        boolean moved = b.handHeld >= 0 && s != b.handHeld;
+        b.handHeld = s;
+        if (moved) key(b, s);
+    }
+
+    /**
+     * A click on the road. Left on a cell: that choice is raised (a second click on it takes it); left anywhere else:
+     * the raised choice is taken. A right-click does nothing here.
+     */
+    static void click(Battle b, boolean left, float[] point) {
+        if (b.state != Battle.State.ROAD || !left) return;
+        int n = Math.min(b.road.choices().size(), BattleHud.KEYS);
+        int cell = cellAt(point, n);
+        if (cell >= 0 && (cell != b.roadRaised || !b.roadKeyed)) {
+            b.roadRaised = cell;
+            b.roadKeyed = true;
+            show(b);
+            return;
+        }
+        if (b.roadRaised < 0 || !b.roadKeyed) {
+            b.note = n == 1 ? "Press 1, or click the cell first" : "Choose with a key or a click on a cell first";
+            show(b);
+            return;
+        }
+        take(b);
+    }
+
+    /** The raised choice is taken: the road goes on, or says why it cannot. */
+    static void take(Battle b) {
+        String why = b.road.pick(b.roadRaised);
+        if (why != null) {
+            b.note = why;
+            show(b);
+            return;
+        }
+        b.roadStepped(System.currentTimeMillis());
+    }
+
+    /** The choice of n a click's point is on, or -1 (the point as Input.cellAt reads it: -1 to +1 across the picture). */
+    static int cellAt(float[] point, int n) {
+        if (point == null) return -1;
+        double px = (point[0] + 1) / 2 * 1920, py = (point[1] + 1) / 2 * 1080;
+        int top = 1080 - BattleHud.BAR_H + BattleHud.CELL_TOP;
+        for (int j = 0; j < n; j++) {
+            int x = (1920 - BattleHud.BAR_W) / 2 + left(j, n);
+            if (px >= x && px < x + BattleHud.CELL && py >= top - BattleHud.CELL_UP && py < top + BattleHud.CELL) return j;
+        }
+        return -1;
+    }
+}

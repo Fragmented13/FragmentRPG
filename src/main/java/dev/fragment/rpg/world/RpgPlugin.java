@@ -26,7 +26,7 @@ import java.util.concurrent.TimeUnit;
  * checks (the Motion tab's eight, and 11: what that interface is built from). /rpg fight, /rpg check.
  */
 public final class RpgPlugin extends JavaPlugin {
-    public static final String VERSION = "0.1.38";
+    public static final String VERSION = "0.1.45";
     /** About 30 a second, the server's own tick rate. */
     static final long TICK_MS = 33;
 
@@ -78,7 +78,7 @@ public final class RpgPlugin extends JavaPlugin {
         getEventRegistry().registerGlobal(PlayerReadyEvent.class, this::onPlayerReady);
         // a player who leaves mid-fight is saved with their own hotbar
         getEntityStoreRegistry().registerSystem(new PlayerGuard());
-        getLogger().atInfo().log("FragmentRPG %s: /rpg fight starts a fight, /rpg stage stands a formation, /rpg check 1 to 11, 14 and 16 to 20 try the engine; %d kit pieces, portraits %s",
+        getLogger().atInfo().log("FragmentRPG %s: /rpg fight starts a fight, /rpg run a whole run, /rpg stage stands a formation, /rpg check 1 to 11, 14 and 16 to 20 try the engine; %d kit pieces, portraits %s",
                 VERSION, kit.size(), switch (look.pics()) {
                     case NONE -> "our marks";
                     case WHOLE -> "the game's own, whole";
@@ -139,7 +139,14 @@ public final class RpgPlugin extends JavaPlugin {
         if (!pressed) return;
         org.joml.Vector2fc sp = event.getScreenPoint();
         float[] point = sp == null ? null : new float[]{sp.x(), sp.y()};
-        b.world.execute(() -> Input.click(b, left, target, b.store(), point));
+        b.world.execute(() -> {
+            // every click a fight is sent, while clicks on far creatures go missing (0.1.45): which ones reach us
+            BattleUnit on = b.at(target);
+            info("fight %s: %s click at %s on %s, slot %d in hand, %s", Long.toHexString(b.startedAt), left ? "left" : "right",
+                    point == null ? "no point" : String.format("%.3f %.3f", point[0], point[1]), on != null ? on.unit.name : target == null ? "nothing" : "another entity",
+                    Hotbars.activeSlot(b.store(), pref.getReference()), b.state);
+            Input.click(b, left, target, b.store(), point);
+        });
     }
 
     /**
@@ -158,7 +165,10 @@ public final class RpgPlugin extends JavaPlugin {
         int cell = cell(id);
         Battle b = Battles.get(pref.getUuid());
         if (b == null || cell < 0) return;
-        b.world.execute(() -> Input.key(b, cell, b.store()));
+        b.world.execute(() -> {
+            info("fight %s: key %d, slot %d in hand, %s", Long.toHexString(b.startedAt), cell + 1, Hotbars.activeSlot(b.store(), pref.getReference()), b.state);
+            Input.key(b, cell, b.store());
+        });
     }
 
     /** The prefix of our key bindings' ids. */

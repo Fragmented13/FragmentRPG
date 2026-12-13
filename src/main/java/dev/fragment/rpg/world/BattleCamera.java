@@ -95,6 +95,16 @@ final class BattleCamera {
         return eye == null ? null : new Vector3d(eye);
     }
 
+    /**
+     * Where the client's picture is now, by the glide's law: {x, y, z, yaw, pitch} (pose's), or null before the first
+     * shot. A shake's throw is left out: it lasts a few ticks, and a click is read against the shot.
+     */
+    double[] picture(long now) {
+        if (shownAt < 0) return null;
+        advance(clock(now));
+        return shown.clone();
+    }
+
     Vector3d at() {
         return at == null ? null : new Vector3d(at);
     }

@@ -133,6 +133,11 @@ final class PanelCue {
         slide(b, now, b.actions.steps * b.actions.stepMs, BattleHud.BAR_OUT, BattleHud.BAR_IN, true);
     }
 
+    /** The bar slides in (or out) with its card, as a turn's bar does: the road's question comes and goes so (step 4). */
+    static void slideBar(Battle b, long now, boolean in) {
+        slide(b, now, b.actions.steps * b.actions.stepMs, in ? BattleHud.BAR_OUT : BattleHud.BAR_IN, in ? BattleHud.BAR_IN : BattleHud.BAR_OUT, in);
+    }
+
     /** The skill bar slides from one Bottom to another in five steps; shown before it comes, hidden once it has gone. Its card comes and goes with it. */
     private static void slide(Battle b, long now, int ms, int from, int to, boolean in) {
         long id = ++b.barMove;

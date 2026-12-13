@@ -386,6 +386,15 @@ final class Look {
         return "Mark_" + (rulesName != null && m.has(rulesName) ? m.get(rulesName).getAsString() : "Skull");
     }
 
+    /**
+     * The kit's picture for a choice of the road (look.json kit.road: a door by its tell, a rest, a potion, the way on),
+     * by the road's own name for it (Road.Choice.picture). The kit's stand-ins until the art pass paints the road's own.
+     */
+    String roadPiece(String picture) {
+        JsonObject r = kit("road");
+        return picture != null && r.has(picture) ? r.get(picture).getAsString() : "Skill_Lock";
+    }
+
     /** A class's mark (Face_Mage), or null if look.json names none. */
     String classFace(String className) {
         JsonObject f = kit("faces");

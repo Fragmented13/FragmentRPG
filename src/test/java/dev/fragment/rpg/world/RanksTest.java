@@ -332,4 +332,56 @@ class RanksTest {
             assertTrue(s.x1() < 1444 || s.y1() < 804, who + " stands under the card: " + s);
         }
     }
+
+    /**
+     * Between the fights of a run (step 4) the party stands on the arena alone: the columns stand it with no enemies,
+     * every member whole in the picture, and the overview fits it.
+     */
+    @Test
+    void thePartyStandsAloneBetweenFights() {
+        for (List<String> names : List.of(List.of("Tank", "Warrior", "Mage", "Healer"), List.of("Mage", "Bear", "Wolf", "Owl"))) {
+            java.util.List<Stage.Size> sizes = new java.util.ArrayList<>();
+            java.util.List<Boolean> back = new java.util.ArrayList<>();
+            for (String n : names) {
+                Look.UnitLook l = n.equals("Mage") ? look.player : look.unit(n);
+                if (l == null) l = look.standInLook();
+                sizes.add(l.box());
+                back.add(n.equals("Mage") || n.equals("Healer") || n.equals("Owl"));
+            }
+            Stage.Columns c = Stage.columns(sizes, back, List.of(), List.of(), look.numbers(), look.rankNumbers(), look.lens(Stage.Ranks.COLUMNS), Lineup.ASPECT);
+            assertEquals(names.size(), c.seats().size(), names + ": a seat for each member and nothing else");
+            assertTrue(c.shot().back() < look.lens(Stage.Ranks.COLUMNS).maxBack() + 1e-9, names + ": the shot fits within the eye's reach");
+            for (Stage.Seat s : c.seats()) assertTrue(Double.isFinite(s.f()) && Double.isFinite(s.r()), names + ": " + s);
+        }
+    }
+
+    /**
+     * A click is read against each unit's box on the screen when the game names no entity (0.1.39): in the fitted
+     * overview every unit of a fight stands whole in the picture by Stage.onScreen, and a unit behind the eye is not
+     * on it.
+     */
+    @Test
+    void everyUnitStandsOnTheScreenWhereAClickFindsIt() {
+        java.util.List<Stage.Size> mine = new java.util.ArrayList<>(), theirs = new java.util.ArrayList<>();
+        java.util.List<Boolean> mineBack = new java.util.ArrayList<>(), theirsBack = new java.util.ArrayList<>();
+        for (String n : List.of("Tank", "Warrior", "Mage", "Healer")) {
+            Look.UnitLook l = n.equals("Mage") ? look.player : look.standInLook();
+            mine.add(l.box());
+            mineBack.add(n.equals("Mage") || n.equals("Healer"));
+        }
+        for (String n : List.of("Trork Warrior", "Wolf", "Wolf")) {
+            theirs.add(look.unit(n).box());
+            theirsBack.add(false);
+        }
+        Stage.Lens lens = look.lens(Stage.Ranks.COLUMNS);
+        Stage.Columns c = Stage.columns(mine, mineBack, theirs, theirsBack, look.numbers(), look.rankNumbers(), lens, Lineup.ASPECT);
+        for (Stage.Seat s : c.seats()) {
+            double[] r = Stage.onScreen(s, c.shot().eye(), c.shot().at(), lens.fov(), 1920, 1080);
+            assertTrue(r != null && r[0] >= 0 && r[2] <= 1920 && r[1] >= 0 && r[3] <= 1080 && r[0] < r[2] && r[1] < r[3], s + " on the screen at " + java.util.Arrays.toString(r));
+        }
+        // a unit straight behind the eye, as far again as what it looks at: nothing of it is on the screen
+        double[] e = c.shot().eye(), a = c.shot().at();
+        Stage.Seat back = new Stage.Seat(2 * e[0] - a[0], 2 * e[1] - a[1], mine.get(0), false);
+        assertNull(Stage.onScreen(back, e, a, lens.fov(), 1920, 1080), "a unit behind the eye");
+    }
 }

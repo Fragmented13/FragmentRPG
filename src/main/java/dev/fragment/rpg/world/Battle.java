@@ -25,6 +25,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.HeadRotation;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
+import com.hypixel.hytale.server.core.modules.entity.component.Intangible;
 import com.hypixel.hytale.server.core.modules.entity.component.ProjectilePassthrough;
 import com.hypixel.hytale.server.core.asset.type.model.config.Model;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
@@ -54,6 +55,7 @@ import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.rules.UnitDef;
 import dev.fragment.rpg.stage.Actions;
 import dev.fragment.rpg.stage.Beat;
+import dev.fragment.rpg.stage.Road;
 import dev.fragment.rpg.stage.Cue;
 import dev.fragment.rpg.stage.Stage;
 import dev.fragment.rpg.stage.CueSchedule;
@@ -78,7 +80,7 @@ import java.util.UUID;
  * everything is put back: the camera, the hotbar, Hytale's own HUD.
  */
 final class Battle {
-    enum State { PLAYING, CHOOSING, ENDING, DONE }
+    enum State { PLAYING, CHOOSING, ENDING, ROAD, DONE }
 
     /** A seat's health in the rules says nothing about the NPC's own: it is set this high so that the numbers shown never kill it. */
     static final float NPC_HEALTH = 1_000_000f;
@@ -170,6 +172,15 @@ final class Battle {
      */
     final Unit.Affix elite;
 
+    /**
+     * A run's road (step 4, /rpg run): null for /rpg fight. A run's fights stand one after another on the same arena,
+     * the party carried from one to the next; between two the road asks its question on the bar (Roadside).
+     */
+    final Road road;
+    /** The road's choice raised on the bar (-1: none yet), and whether a key or a click raised it. */
+    int roadRaised = -1;
+    boolean roadKeyed;
+
     /** An elite's word for /rpg fight (split and armored too), or null if the word is none. */
     static Unit.Affix affix(String word) {
         String w = word.toLowerCase(java.util.Locale.ROOT);
@@ -179,13 +190,14 @@ final class Battle {
         return null;
     }
 
-    private Battle(RpgPlugin plugin, World world, PlayerRef player, Vector3d feet, double facing, Look look, long seed, boolean coop, Unit.Affix elite) {
+    private Battle(RpgPlugin plugin, World world, PlayerRef player, Vector3d feet, double facing, Look look, long seed, boolean coop, Unit.Affix elite, Road road) {
         this.plugin = plugin;
         this.world = world;
         this.player = player;
         this.id = player.getUuid();
-        this.k = Rules.defaults();
-        this.data = RulesData.defaults();
+        this.road = road;
+        this.k = road != null ? road.run().k : Rules.defaults();
+        this.data = road != null ? road.run().data : RulesData.defaults();
         this.actions = Actions.defaults();
         this.look = look;
         this.kit = plugin.kit();
@@ -195,7 +207,7 @@ final class Battle {
         this.seed = seed;
         this.coop = coop;
         this.elite = elite;
-        this.supplies = new Supplies(2);
+        this.supplies = road != null ? road.run().supplies : new Supplies(2);
         this.camera = new BattleCamera(player);
         this.options.speed = plugin.speed;
         this.options.reduced = plugin.calm;
@@ -212,6 +224,34 @@ final class Battle {
     }
 
     static String start(RpgPlugin plugin, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, long seed, boolean coop, Unit.Affix elite) {
+        return start(plugin, store, ref, player, world, seed, coop, elite, null);
+    }
+
+    /**
+     * /rpg run: a whole run of the rules (Run, through the road) in front of the player, its party the model's own
+     * (coop: the Tank, the Warrior, you the Mage and the Healer; else you the Mage with a Bear, a Wolf and an Owl), two
+     * losses allowed as the simulator plays it. The first question is the first stage's doors.
+     */
+    static String startRun(RpgPlugin plugin, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, long seed, boolean coop) {
+        if (Battles.get(player.getUuid()) != null) return "You are in a fight already (/rpg stop ends it).";
+        Rules k = Rules.defaults();
+        RulesData data = RulesData.defaults();
+        List<UnitDef> heroes = new ArrayList<>(), allies = new ArrayList<>();
+        if (coop) {
+            for (String n : new String[]{"Tank", "Warrior", "Mage", "Healer"}) heroes.add(data.hero(n));
+        } else {
+            heroes.add(data.hero("Mage"));
+            for (String n : new String[]{"Bear", "Wolf", "Owl"}) allies.add(data.ally(n));
+        }
+        Road road = new Road(new Run(k, data, heroes, allies, new Rng(seed), RUN_LOSSES));
+        return start(plugin, store, ref, player, world, seed, coop, null, road);
+    }
+
+    /** The loss with this number ends a run, as the simulator plays it (Run's failsAllowed). */
+    static final int RUN_LOSSES = 2;
+
+    private static String start(RpgPlugin plugin, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, long seed, boolean coop,
+                                Unit.Affix elite, Road road) {
         if (Battles.get(player.getUuid()) != null) return "You are in a fight already (/rpg stop ends it).";
         TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
         if (tc == null) return "Could not find where you stand.";
@@ -221,7 +261,7 @@ final class Battle {
         HeadRotation head = store.getComponent(ref, HeadRotation.getComponentType());
         if (head != null) yaw = head.getRotation().yaw();
         yaw = Math.round(yaw / (Math.PI / 4)) * (Math.PI / 4);          // square to the world's eight directions
-        Battle b = new Battle(plugin, world, player, feet, yaw, look, seed, coop, elite);
+        Battle b = new Battle(plugin, world, player, feet, yaw, look, seed, coop, elite, road);
         String why;
         try {
             why = b.setUp(store, ref);
@@ -252,11 +292,20 @@ final class Battle {
         return plan.get(0);
     }
 
+    /** The party member the player plays: the Mage, the hero whose model is the player's own; else the first. */
+    static int playerSeat(List<Unit> party) {
+        for (int i = 0; i < party.size(); i++) if (party.get(i).hero && party.get(i).def.name.equals("Mage")) return i;
+        return 0;
+    }
+
     private String setUp(Store<EntityStore> store, Ref<EntityStore> ref) {
         startedAt = System.currentTimeMillis();
         List<Unit> heroes = new ArrayList<>();
         String[] foesNamed;
-        if (coop) {         // the d20 rules' four classes, each power and reaction in play; the Mage is you
+        if (road != null) {   // a run: its own party, and no enemy until a door is taken
+            heroes.addAll(road.run().party);
+            foesNamed = new String[0];
+        } else if (coop) {         // the d20 rules' four classes, each power and reaction in play; the Mage is you
             for (String name : new String[]{"Mage", "Tank", "Warrior", "Healer"}) heroes.add(Unit.hero(k, data.hero(name), LEVEL));
             foesNamed = new String[]{"Zombie", "Ghoul", "Trork Warrior", "Skeleton Archer"};
         } else {
@@ -272,9 +321,10 @@ final class Battle {
         if (elite != null) {            // one enemy an elite, as a run's door makes one: the affix, then whom, from the seed
             dev.fragment.rpg.rules.Run.affix(k, enemies, new dev.fragment.rpg.rules.Rng(seed ^ 0x5EEDE11EL), elite.ordinal() + 1);
         }
+        int mine = playerSeat(heroes);
         for (int i = 0; i < heroes.size(); i++) {
             Unit u = heroes.get(i);
-            boolean me = i == 0;
+            boolean me = i == mine;
             Look.UnitLook l = me ? look.player : look.unit(u.name);
             if (l == null && u.hero) l = look.standInLook();      // a hero the game has no model of: a stand-in for now
             if (l == null) return "clips.json has no look for " + u.name + ".";
@@ -347,6 +397,12 @@ final class Battle {
         Compat.after(world, () -> {
             if (state != State.DONE) CameraCue.overview(this, look.camera().get("glide").getAsFloat());
         }, 120);
+        if (road != null) {             // a run starts on the road: the first stage's doors
+            plugin.info("run %s for %s: seed %d, %s, %d stages", Long.toHexString(startedAt), player.getUsername(), seed,
+                    coop ? "four heroes" : "a hero and three allies", road.run().stages.size());
+            toRoad(System.currentTimeMillis() + 900);
+            return null;
+        }
         List<Unit> rulesParty = new ArrayList<>(), rulesFoes = new ArrayList<>();
         for (BattleUnit u : party) rulesParty.add(u.unit);
         for (BattleUnit u : foes) rulesFoes.add(u.unit);
@@ -720,6 +776,10 @@ final class Battle {
         if (ref == null) return false;
         u.ref = ref;
         hold(store, ref);
+        // the game's pointer is to pass through a fight's units, a click being read against the picture (Input.unitAt,
+        // Input.plateAt). It does not: the game still names the creature under the pointer (0.1.44's log). Kept,
+        // since nothing in a fight touches a unit, and the same is done for a prop and a bolt
+        store.putComponent(ref, Intangible.getComponentType(), Intangible.INSTANCE);
         face(store, u);
         Nameplate plate = store.ensureAndGetComponent(ref, Nameplate.getComponentType());
         plate.setText(u.plate());
@@ -752,8 +812,8 @@ final class Battle {
 
     /**
      * Holds an NPC for the fight: Frozen (no AI and no motion of its own: the fight moves it), shots fly through it, it is
-     * never written to the world save, and its health is too high for a shown number to use up. Not Intangible: Hytale's
-     * cursor never lands on intangible entities (the lane engine's note), and the player clicks units to aim.
+     * never written to the world save, and its health is too high for a shown number to use up. A fight's own units are
+     * made Intangible as well (spawn, since 0.1.42; the game still names them under the pointer); a check's are not.
      */
     static void hold(Store<EntityStore> store, Ref<EntityStore> ref) {
         store.putComponent(ref, Frozen.getComponentType(), Frozen.get());
@@ -956,8 +1016,12 @@ final class Battle {
                 if (schedule.done(now - segmentStart)) afterSegment(now);
             }
             case CHOOSING -> Input.poll(this, store);
+            case ROAD -> Roadside.poll(this, store);
             case ENDING -> {
-                if (now >= endAt) stop(store, null);
+                if (now < endAt) return;
+                // a run's fight is over and the run goes on: the road takes it back; else (a fight, a run's end) all ends
+                if (road != null && road.step() == Road.Step.FIGHT && fight != null && fight.over()) afterFight(store, now);
+                else stop(store, null);
             }
             default -> { }
         }
@@ -1076,6 +1140,23 @@ final class Battle {
         return null;
     }
 
+    /**
+     * /rpg win, a tester's tool: the fight in hand is won at once. Every enemy is put at 0 health with no affix left (a
+     * splitting elite would leave two), the waiting member guards, and the rules end the fight; nothing of the enemies'
+     * fall is shown, and the road takes them away. Null, or why not now.
+     */
+    String winNow() {
+        if (state != State.CHOOSING || fight == null || fight.over()) return "Wait for a turn of yours.";
+        if (flipDie >= 0) return "Answer the flip first.";
+        for (Unit e : fight.foes) {
+            e.affix = null;
+            e.hp = 0;
+        }
+        if (fight.asks() == Fight.Ask.ONRUSH) fight.onrush(false);
+        String problem = order(Order.guard());
+        return problem;
+    }
+
     /** The answer to a flip: turn the offered die over, or keep the dice as they lie. */
     void flip(boolean turn) {
         if (state != State.CHOOSING || flipDie < 0 || fight.asks() != Fight.Ask.FLIP) return;
@@ -1085,6 +1166,275 @@ final class Battle {
         fight.advance();
         state = State.PLAYING;
         play(stage.take(), System.currentTimeMillis());
+    }
+
+    // ================================================================================= the road (a run, step 4)
+
+    /** A line in the chat for the player: what the road says (a level, a camp, a feast, a checkpoint, the end). */
+    void say(String s) {
+        player.sendMessage(Message.raw(s).color("#ffcf7a"));
+        plugin.info("run %s for %s: %s", Long.toHexString(runStarted), player.getUsername(), s);
+    }
+
+    /** When the run began (its log lines' id); each fight of it has its own startedAt. */
+    long runStarted;
+
+    /**
+     * Between two fights of a run (and before its first): the party stands on the arena, the turn rail and the enemies'
+     * plates are gone, and the road's question takes the bar (Roadside). The camera looks at the party.
+     */
+    void toRoad(long now) {
+        boolean first = runStarted == 0;
+        if (first) runStarted = startedAt;
+        state = State.ROAD;
+        roadRaised = -1;
+        roadKeyed = false;
+        note = null;
+        acting = null;
+        aimed = null;
+        roundOrder = List.of();
+        for (String line : road.news()) say(line);
+        UICommandBuilder cmd = new UICommandBuilder();
+        BattleHud.rail(cmd, kit, 0, List.of(), -1, null, look.pics());
+        BattleHud.foes(cmd, kit, List.of());
+        drawActing(cmd);
+        hud.send(cmd);
+        Roadside.show(this);
+        PanelCue.slideBar(this, now, true);
+        if (!first) CameraCue.overview(this, look.camera().get("glide").getAsFloat());     // the first: the launch's glide
+    }
+
+    /**
+     * The road's choice was taken (Roadside): whatever it changed is shown (a member's health, a level, the fallen up),
+     * and then the next question, the fight behind the door, or the run's end.
+     */
+    void roadStepped(long now) {
+        Store<EntityStore> store = store();
+        for (String line : road.news()) say(line);
+        rebind(store, now);
+        switch (road.step()) {
+            case FIGHT -> beginFight(store, now);
+            case OVER -> endRun(now);
+            default -> {
+                roadRaised = -1;
+                roadKeyed = false;
+                Roadside.show(this);
+            }
+        }
+    }
+
+    /**
+     * The fight behind the door taken: the rules draw its enemies (Road.enter), they are spawned and the formation is
+     * laid again for everyone there (the player does not move; the others walk to their new seats), and the fight plays
+     * as a fight of /rpg fight does.
+     */
+    private void beginFight(Store<EntityStore> store, long now) {
+        PanelCue.slideBar(this, now, false);
+        long out = now + (long) actions.steps * actions.stepMs + 60;
+        runners.add(t -> {                  // once the bar is down, its cells go back to the fight's places and all show
+            if (t < out) return true;
+            UICommandBuilder back = new UICommandBuilder();
+            Roadside.hide(back);
+            hud.send(back);
+            return false;
+        });
+        startedAt = now;
+        segments = 0;
+        roundNo = 0;
+        roundOrder = List.of();
+        acting = null;
+        aimed = null;
+        done.clear();
+        orders.clear();
+        lastOrders.clear();
+        flipDie = -1;
+        note = null;
+        slot = -1;
+        keyed = false;
+        stage = new StagePlayer(k, actions, options);
+        fight = road.enter(new Tee());
+        for (String line : road.news()) say(line);           // a trap, a shrine, the Dungeon's dice spent here
+        rebind(store, now);
+        for (BattleUnit u : party) {                            // a trap or a shrine changed the party's health
+            u.shownHp = u.unit.hp;
+            u.lossShown = u.unit.hp;
+            u.lossNow = u.unit.hp;
+        }
+        for (Unit u : fight.foes) {
+            Look.UnitLook l = look.unit(u.name);
+            if (l == null) {
+                stop(store, "clips.json has no look for " + u.name + ", so the run cannot go on.");
+                return;
+            }
+            BattleUnit bu = new BattleUnit(u, false, l, feet, (float) (facing + Math.PI));
+            if (!spawn(store, bu)) {
+                stop(store, "Could not bring in " + u.name + " (its role " + l.role() + " did not spawn); the run is stopped.");
+                return;
+            }
+            foes.add(bu);
+            byUnit.put(u, bu);
+        }
+        List<Vector3d> were = new ArrayList<>();
+        for (BattleUnit u : party) were.add(new Vector3d(u.pos));
+        lay(store);
+        String why = seated();
+        if (why != null) {                  // a fight of a run cannot be refused: it stands at the arena's height
+            Quiet.note("a seat of a run's fight " + why);
+            for (BattleUnit u : all()) {
+                if (u.player) continue;
+                u.seat.y = arena.middle.y;
+                u.pos.y = arena.middle.y;
+            }
+        }
+        for (int i = 0; i < party.size(); i++) {
+            BattleUnit u = party.get(i);
+            if (u.player || !u.live()) continue;
+            Vector3d from = were.get(i);
+            if (u.down || from.distanceSquared(u.seat) < 0.01) {
+                u.pos.set(u.seat);
+                TransformComponent tc = store.getComponent(u.ref, TransformComponent.getComponentType());
+                if (tc != null) tc.setPosition(new Vector3d(u.seat));
+                if (!u.down) face(store, u);
+                continue;
+            }
+            u.pos.set(from);
+            pose(store, u.ref, true);
+            turn(store, u.ref, yawToward(from, u.seat));
+            runners.add(new MoveCue.Slide(this, u, new Vector3d(from), new Vector3d(u.seat), now, WALK_MS, false, true, null));
+        }
+        for (BattleUnit u : foes) {
+            TransformComponent tc = store.getComponent(u.ref, TransformComponent.getComponentType());
+            if (tc != null) tc.setPosition(new Vector3d(u.seat));
+            settleSoon(u);
+        }
+        UICommandBuilder cmd = new UICommandBuilder();
+        drawParty(cmd);
+        drawRail(cmd);
+        drawFoes(cmd);
+        BattleHud.cardShown(cmd, false);
+        BattleHud.ribbon(cmd, kit, null);
+        hud.send(cmd);
+        stage.watch(fight.party, fight.foes);
+        String elites = "";
+        for (BattleUnit u : foes) if (u.unit.affix != null) elites += ", " + BattleUnit.affix(u.unit.affix).toLowerCase(java.util.Locale.ROOT) + " " + u.unit.name;
+        dev.fragment.rpg.rules.Stage st = road.run().stage();
+        plugin.info("fight %s for %s: run %s, stage %d, level %d, door %s%s%s", Long.toHexString(startedAt), player.getUsername(),
+                Long.toHexString(runStarted), st.stage, st.level, road.door().word, fight.ambush ? ", an ambush" : "", elites);
+        CameraCue.overview(this, look.camera().get("glide").getAsFloat());
+        fight.advance();
+        play(stage.take(), now + WALK_MS + 300);
+    }
+
+    /** How long the party takes to walk to its seats of a new fight. */
+    static final int WALK_MS = 900;
+
+    /**
+     * A run's fight is over (its Victory or Defeat has been shown): the rules take it back (Road.done), the enemies'
+     * bodies and whatever still runs of the fight go, the party is shown as the rules now have it (a feast stands
+     * everyone up; a loss puts the checkpoint's party in place), and the road asks its next question, or the run ends.
+     */
+    private void afterFight(Store<EntityStore> store, long now) {
+        road.done(fight);
+        for (Runner r : runners) {
+            try {
+                r.drop();
+            } catch (RuntimeException e) {
+                Quiet.once("dropping a running cue", e);
+            }
+        }
+        runners.clear();
+        Tempo.client(player, 1f);
+        for (BattleUnit u : foes) {
+            if (u.live()) {
+                try {
+                    store.removeEntity(u.ref, RemoveReason.REMOVE);
+                } catch (RuntimeException e) {
+                    Quiet.once("removing an enemy after a run's fight", e);
+                }
+            }
+            u.ref = null;
+            byUnit.remove(u.unit);
+        }
+        foes.clear();
+        rebind(store, now);
+        if (road.step() == Road.Step.OVER) {
+            for (String line : road.news()) say(line);
+            endRun(now);
+            return;
+        }
+        toRoad(now);
+    }
+
+    /** The run is over, won or lost: a moment to read it, then everything is put back. */
+    private void endRun(long now) {
+        Run r = road.run();
+        plugin.info("run %s for %s: %s, %d stages cleared, %d losses, level %d", Long.toHexString(runStarted), player.getUsername(),
+                r.won() ? "won" : "lost", r.cleared(), r.fails(), r.level());
+        UICommandBuilder cmd = new UICommandBuilder();
+        BattleHud.ribbon(cmd, kit, r.won() ? "Victory" : "Defeat");
+        bannerUntil = -1;
+        hud.send(cmd);
+        PanelCue.slideBar(this, now, false);
+        state = State.ENDING;
+        endAt = now + 6000;
+    }
+
+    /**
+     * The party as the rules have it now: a level-up, a camp's growth and a lost fight's checkpoint each give the run a
+     * new party (Run.party), so each member's place in the world is handed to its new unit; and whoever the rules
+     * stood up stands, whoever is down lies. The party's plates are drawn again.
+     */
+    void rebind(Store<EntityStore> store, long now) {
+        List<Unit> now_ = road.run().party;
+        for (int i = 0; i < party.size() && i < now_.size(); i++) {
+            BattleUnit old = party.get(i);
+            Unit u = now_.get(i);
+            if (old.unit != u) {
+                BattleUnit nu = new BattleUnit(u, old.player, old.look, old.seat, old.yaw);
+                nu.ref = old.ref;
+                nu.pos.set(old.pos);
+                nu.place = old.place;
+                nu.down = old.down;
+                nu.clipped = old.clipped;
+                party.set(i, nu);
+                byUnit.remove(old.unit);
+                byUnit.put(u, nu);
+            }
+            BattleUnit b = party.get(i);
+            b.shownHp = b.unit.hp;
+            b.lossShown = b.unit.hp;
+            b.lossNow = b.unit.hp;
+            b.shownShield = 0;
+            b.marks.clear();
+            if (b.unit.hp > 0 && b.down) {          // up again: a camp, a breather, a feast, the checkpoint
+                b.down = false;
+                if (b.player) {
+                    ClipCue.release(store, player.getReference());
+                } else if (b.live()) {
+                    AnimationUtils.stopAnimation(b.ref, AnimationSlot.Action, true, store);
+                    pose(store, b.ref, false);
+                    face(store, b);
+                }
+            } else if (b.unit.hp <= 0 && !b.down) {   // down at the checkpoint
+                b.down = true;
+                ClipCue.lie(this, b);
+            }
+        }
+        reframe();
+        UICommandBuilder cmd = new UICommandBuilder();
+        drawParty(cmd);
+        hud.send(cmd);
+    }
+
+    /** Every party row as it stands: who, the level, health, mana, the Signature's charge and what is on it. */
+    void drawParty(UICommandBuilder cmd) {
+        for (int i = 0; i < BattleHud.PARTY_ROWS; i++) {
+            BattleUnit u = i < party.size() ? party.get(i) : null;
+            if (u == null) continue;
+            BattleHud.partyRow(cmd, kit, i, party.size(), true, false, u.unit.name, u.unit.def.seat == UnitDef.Seat.HERO ? "Hero" : "Ally",
+                    u.unit.level, face(u), u.unit.sig != null, look.pics());
+            partyBars(cmd, i, u);
+        }
     }
 
     // ================================================================================= ending

@@ -552,6 +552,28 @@ public final class Stage {
     }
 
     /**
+     * Where a seat's box stands in a picture w by h px seen from eye looking at at (both in the lane: f, r, u), fov the
+     * picture's vertical angle: {left, top, right, bottom, nearest depth}, or null if any of it is behind the eye. What
+     * a click on the screen is read against when the game names no creature under the pointer, or one of the side the
+     * move is not for (Input.unitAt, 0.1.41).
+     */
+    public static double[] onScreen(Seat s, double[] eyeLane, double[] atLane, double fov, int w, int h) {
+        View v = new View(eyeLane, atLane, fov, w, h);
+        double x0 = Double.POSITIVE_INFINITY, y0 = Double.POSITIVE_INFINITY, x1 = Double.NEGATIVE_INFINITY, y1 = Double.NEGATIVE_INFINITY;
+        double depth = Double.POSITIVE_INFINITY;
+        for (double[] c : corners(s)) {
+            double[] p = v.project(c);
+            if (p[2] <= 0.05) return null;
+            x0 = Math.min(x0, p[0]);
+            y0 = Math.min(y0, p[1]);
+            x1 = Math.max(x1, p[0]);
+            y1 = Math.max(y1, p[1]);
+            depth = Math.min(depth, p[2]);
+        }
+        return new double[]{x0, y0, x1, y1, depth};
+    }
+
+    /**
      * A camera. (f, r, u) is a left-handed frame (forward, right, up), so every point becomes (f, -r, u) for the
      * maths; without that the picture comes out mirrored, with the party on the right.
      */

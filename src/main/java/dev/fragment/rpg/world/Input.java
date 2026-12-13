@@ -51,6 +51,10 @@ final class Input {
      * another). A flip on offer is answered by a click, so the keys wait for it as poll's do.
      */
     static void key(Battle b, int cell, Store<EntityStore> store) {
+        if (b.state == Battle.State.ROAD) {             // a run between two fights: the road's question (Roadside)
+            Roadside.key(b, cell);
+            return;
+        }
         if (b.fight == null || b.flipDie >= 0 || cell < 0 || cell >= BattleHud.KEYS) return;
         BattleUnit m = b.of(b.fight.waiting());
         if (m == null) return;
@@ -91,8 +95,79 @@ final class Input {
         return -1;
     }
 
+    /**
+     * The unit of a side (Unit.PARTY or ENEMIES) a click's point is on, by the picture the camera gives
+     * (BattleCamera.picture) and each unit's box at its seat (lying, if it is down), as Stage sees them; of boxes that
+     * overlap, the one whose middle the point is nearest; null if none. Where the game names no creature (a click
+     * beside one) or one of the wrong side, this reads the point itself.
+     */
+    static BattleUnit unitAt(Battle b, float[] point, int side) {
+        if (point == null || b.arena == null || b.camera.lens() == null) return null;
+        double[] pic = b.camera.picture(System.currentTimeMillis());
+        if (pic == null) return null;
+        double yaw = pic[3], pitch = pic[4];
+        org.joml.Vector3d eye = new org.joml.Vector3d(pic[0], pic[1], pic[2]);
+        org.joml.Vector3d at = new org.joml.Vector3d(eye.x - Math.sin(yaw) * Math.cos(pitch), eye.y + Math.sin(pitch), eye.z - Math.cos(yaw) * Math.cos(pitch));
+        double[] e = b.arena.lane(eye), a = b.arena.lane(at);
+        double[] eyeLane = {e[0], e[1], eye.y - b.arena.middle.y}, atLane = {a[0], a[1], at.y - b.arena.middle.y};
+        double px = (point[0] + 1) / 2 * 1920, py = (point[1] + 1) / 2 * 1080;
+        BattleUnit best = null;
+        double nearest = Double.POSITIVE_INFINITY;
+        for (BattleUnit u : b.all()) {
+            if (u.unit.side != side || u.place == null || (!u.player && !u.live())) continue;
+            dev.fragment.rpg.stage.Stage.Seat seat = u.down ? dev.fragment.rpg.stage.Stage.lying(u.place) : u.place;
+            double[] r = dev.fragment.rpg.stage.Stage.onScreen(seat, eyeLane, atLane, b.camera.lens(), 1920, 1080);
+            if (r == null) continue;
+            if (px < r[0] - PICK_SLACK || px > r[2] + PICK_SLACK || py < r[1] - PICK_SLACK || py > r[3] + PICK_SLACK) continue;
+            // a box is a little larger than its creature on the screen, so of two the point is on, the one whose
+            // middle it is nearer, measured in each box's own size, is the one meant
+            double dx = (px - (r[0] + r[2]) / 2) / Math.max(1, r[2] - r[0]), dy = (py - (r[1] + r[3]) / 2) / Math.max(1, r[3] - r[1]);
+            double off = dx * dx + dy * dy;
+            if (off < nearest) {
+                best = u;
+                nearest = off;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * The unit whose plate a click's point is on: an enemy's docked plate down the right edge, or a party member's row
+     * at the bottom left (as BattleHud lays them), or null. A plate is a large mark that stands still, and it is clicked
+     * wherever its unit stands (0.1.39 to 0.1.42: clicks on two wolves went missing, never reaching the server, while
+     * a notification of Windows stood on the screen; with it gone every click arrived, 0.1.44's log).
+     */
+    static BattleUnit plateAt(Battle b, float[] point) {
+        if (point == null) return null;
+        double px = (point[0] + 1) / 2 * 1920, py = (point[1] + 1) / 2 * 1080;
+        List<BattleHud.Foe> list = new ArrayList<>();
+        List<BattleUnit> who = new ArrayList<>();
+        for (BattleUnit u : b.foes) {
+            list.add(new BattleHud.Foe(u.unit.name, u.unit.level, u.shownHp, u.unit.maxHp, u.lossNow, u.unit == b.acting || u.unit == b.aimed,
+                    null, null, u.status(2), !u.fallen));
+            who.add(u);
+        }
+        int[][] rects = BattleHud.foeRects(list);
+        for (int i = 0; i < rects.length; i++) {
+            int[] r = rects[i];
+            if (r != null && px >= r[0] && px < r[0] + r[2] && py >= r[1] && py < r[1] + r[3]) return who.get(i);
+        }
+        for (int i = 0; i < b.party.size() && i < BattleHud.PARTY_ROWS; i++) {
+            int[] r = BattleHud.partyRect(i);
+            if (px >= r[0] && px < r[0] + r[2] && py >= r[1] && py < r[1] + r[3]) return b.party.get(i);
+        }
+        return null;
+    }
+
+    /** How far outside a unit's box on the screen a click still counts as on it, px of 1080. */
+    static final double PICK_SLACK = 8;
+
     /** A click while a member waits. left: aim and confirm (or raise the cell clicked); right: repeat. point: on the screen. */
     static void click(Battle b, boolean left, Ref<EntityStore> target, Store<EntityStore> store, float[] point) {
+        if (b.state == Battle.State.ROAD) {
+            Roadside.click(b, left, point);
+            return;
+        }
         if (b.state != Battle.State.CHOOSING) return;
         Unit w = b.fight.waiting();
         BattleUnit m = b.of(w);
@@ -120,7 +195,9 @@ final class Input {
             target = null;                  // a second click on its cell: the move goes as a click on nothing sends it
         }
         int s = b.slot >= 0 ? b.slot : Math.max(0, Hotbars.activeSlot(store, b.player.getReference()));
-        BattleUnit clicked = b.at(target);
+        BattleUnit named = b.at(target), clicked = named;
+        BattleUnit plate = plateAt(b, point);
+        if (plate != null) clicked = plate;                 // a click on a plate aims at its unit, wherever it stands
         if (!b.keyed && (s == POTION || s == GUARD || s == SIGNATURE || s == POWER)) {
             // the cell is raised only because that slot was in the player's hand before the fight: a first click
             // must not drink a potion or spend the turn on Guard
@@ -139,6 +216,18 @@ final class Input {
                 problem = "Choose a move with the keys 1 to 9, or click its cell";
             } else {
                 Unit aim = null;
+                // the game names the first entity it meets on its way from the camera, which can be a member standing
+                // in front of the enemy aimed at, or nothing on a click beside a creature: a move for one side takes a
+                // unit of that side under the point, read against the picture
+                int side = skill.target == Skill.Target.ALLY ? Unit.PARTY
+                        : skill.target == Skill.Target.ONE || skill.kind == Skill.Kind.ATTACK ? Unit.ENEMIES : -1;
+                if (side >= 0 && (clicked == null || clicked.unit.side != side)) {
+                    BattleUnit under = unitAt(b, point, side);
+                    if (under != null) clicked = under;
+                }
+                b.plugin.info("fight %s: a click for %s at %s: the game named %s, taken as %s", Long.toHexString(b.startedAt), skill.name,
+                        point == null ? "no point" : String.format("%.3f %.3f", point[0], point[1]), named == null ? "nothing" : named.unit.name,
+                        clicked == null ? "nothing" : clicked.unit.name);
                 if (skill.target == Skill.Target.ONE) {
                     if (clicked == null || clicked.unit.side != Unit.ENEMIES || clicked.unit.hp <= 0) {
                         note(b, m, "Click an enemy to use " + b.deck.shown(w, skill));

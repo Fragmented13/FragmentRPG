@@ -2807,3 +2807,40 @@ Each build: validation boot exit 0 with no FAIL, full boot on a copy of RPGTEST 
 
 Open in step 3: an interface that sends commands back (0.8.1), a check first with him told; a sixth skill's cell
 (from level 9 a hero knows five skills: a camp's choice, which the model does not have yet). Then step 4, a whole run.
+
+## 2026-12-12, 20:55 to 22:05 Central: step 4, a whole run in the game (0.1.39 to 0.1.45)
+
+After step 3's report (20:55: what works, and the question of a hero's fifth skill), step 4 began at once: the plan
+he took on Dec 12 (a whole run: doors, stages, camps, food, the boss, level-ups), basic looks. Read as: `/rpg run`
+on his flat space, doors, rests and potions as cards on the bar (keys or clicks), the party carried from fight to
+fight; real doors and a camp to walk up to come with the art.
+
+His answer on the fifth skill (22:06 his time): "we can do replacing mechanic if learning new spell you can get rid of
+one for that one no? That would be a lot better i would think, cause what if we add more and more skills and
+whatnot". Answered: yes; the bar keeps four, and a hero who learns one more picks which of the five to leave behind,
+the new one included; it goes the rules' way (the d20 tab, the model and the simulator, Java, the game), after the
+run, since it first matters at level 9.
+
+Built (tech notes, "A whole run in the game: 0.1.39 to 0.1.45"):
+- `stage/Road`: the run between fights (doors, rest, potions, the way on), its choices with the rules' numbers, and
+  what it says. `RoadTest`: 24 whole runs through it equal `Run.play` on the same seed, field for field.
+- `world/Roadside` and `Battle`'s run: `/rpg run [coop] [seed]`, the question on the bar, card and ribbon; each
+  stage's fight laid again on the same arena with the party walking to its seats; the party bound again after a
+  level, a camp, a checkpoint; the run's end. `look.json` `kit.road` (stand-in pictures). `/rpg win` for testing.
+- Clicks: 0.1.39 to 0.1.42 lost clicks on two wolves (never reached the server) while a Windows notification stood
+  on his screen; with it gone (0.1.44) every click arrived. Kept: a click read against the picture when the game
+  names no creature or the wrong side's (`Input.unitAt`, `Stage.onScreen`), a click on a plate aims at its unit
+  (`Input.plateAt`), every click and key logged in a fight, a fight's units Intangible (the game names them anyway).
+- 0.1.38's fix stands; 191 tests.
+
+Seen in his game (seed 3, coop, 21:57 to 22:02 Central, with `/rpg win`): stages 1 to 10: the doors, an elite's
+food, a shrine, camps, a breather, potions, levels 2 to 6, the mini-boss's Onward and checkpoint, five dice spent at
+act 1's boss (three affixes and an ambush), the feast, act 2's doors. Earlier fights of seeds 1 (played by hand)
+showed the road's first question, the party walking, and two losses' worth of a hard first fight.
+
+Each build: validation boot exit 0 (no FAIL), full boot on a copy of RPGTEST exit 0; staged under a new name,
+installed with his world closed. **0.1.45 is installed**; RPGTEST is open at his flat space, no run on.
+
+Open: the replacing of a skill (next, the rules' way); a loss's checkpoint, a trap and a run's end are not seen in
+the game yet; the road's pictures are stand-ins; a run is not saved between sessions (`Run` has no save yet).
+

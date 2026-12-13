@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * /rpg: fight [seed], stop [hit], check 1..11, 14 and 16..18, stage (a formation without a fight; set, save), look (a stand-in by
+ * /rpg: fight [seed], run [coop] [seed] (a whole run, step 4), stop [hit], check 1..11, 14 and 16..18, stage (a formation without a fight; set, save), look (a stand-in by
  * name), speed 1|1.5|2, calm on|off, quiet. Each "[word]" is a usage
  * variant with a positional word: Hytale's optional arguments are "--name=value", which nobody types (the fishing
  * plugin's finding). Everyone may use them: this is a test build for one world.
@@ -53,6 +53,37 @@ final class RpgCommand extends AbstractCommandCollection {
             String why = Battle.start(plugin, store, ref, player, world, seed, coop, elite);
             if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
         }, "coop", "elite", "seed"));
+        addSubCommand(new Simple("run", "Start a whole run in front of you: doors, fights, rests and potions to the last boss; you the Mage with a bear, a wolf and an owl, or coop: four heroes", (ctx, store, ref, player, world, w) -> {
+            long seed = System.nanoTime() & 0xffffffffL;
+            boolean coop = false;
+            for (String word : w) {
+                if (word.equalsIgnoreCase("coop")) {
+                    coop = true;
+                    continue;
+                }
+                try {
+                    seed = Long.parseLong(word);
+                } catch (NumberFormatException e) {
+                    ctx.sendMessage(Message.raw("/rpg run [coop] [seed]: a seed is a whole number.").color("#ff8a7a"));
+                    return;
+                }
+            }
+            if (Checks.running(player.getUuid())) {
+                ctx.sendMessage(Message.raw("A check is running: /rpg stop ends it first.").color("#ff8a7a"));
+                return;
+            }
+            String why = Battle.startRun(plugin, store, ref, player, world, seed, coop);
+            if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
+        }, "coop", "seed"));
+        addSubCommand(new Simple("win", "A tester's tool: the fight you are in is won at once (in a run, the road goes on)", (ctx, store, ref, player, world, w) -> {
+            Battle b = Battles.get(player.getUuid());
+            if (b == null) {
+                ctx.sendMessage(Message.raw("You are not in a fight.").color("#ff8a7a"));
+                return;
+            }
+            String why = b.winNow();
+            if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
+        }));
         addSubCommand(new Simple("stop", "End the fight or the check you are in, and put everything back (stop hit: a quarter second after the fight's next hit)", (ctx, store, ref, player, world, w) -> {
             Battle b = Battles.get(player.getUuid());
             if (w.length > 0 && w[0].equalsIgnoreCase("hit")) {
@@ -65,7 +96,7 @@ final class RpgCommand extends AbstractCommandCollection {
                 ctx.sendMessage(Message.raw("The fight will stop a quarter of a second after its next hit lands.").color("#9fc4ff"));
                 return;
             }
-            if (b != null) b.stop(store, "The fight is stopped.");
+            if (b != null) b.stop(store, b.road != null ? "The run is stopped." : "The fight is stopped.");
             boolean check = Checks.running(player.getUuid());
             Checks.stop(player.getUuid());
             if (b == null && !check) ctx.sendMessage(Message.raw("You are not in a fight or a check.").color("#9fc4ff"));

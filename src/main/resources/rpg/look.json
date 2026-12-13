@@ -82,6 +82,13 @@
             "Trork Warrior": "Trork", "Trork Doctor Witch": "Trork", "Trork Chieftain": "Trork"},
   "faces": {"Mage": "Face_Mage"},
   "moves": {"Strike": "Strike", "Fireball": "Fireball", "Frost Bolt": "FrostBolt", "Guard": "Guard", "Inferno": "Inferno", "Potion": "Potion",
-            "Maul": "Maul", "Roar": "Roar", "Bite": "Bite", "Shot": "Shot", "Heavy Swing": "HeavySwing", "Chop": "Chop"}
+            "Maul": "Maul", "Roar": "Roar", "Bite": "Bite", "Shot": "Shot", "Heavy Swing": "HeavySwing", "Chop": "Chop"},
+  "road": {
+    "about": "The road between a run's fights (step 4, Dec 12): the kit's picture for each choice (Road.Choice.picture). The kit's own stand-ins, picked to read: a quick pass paints the road's own with the art.",
+    "door-plain": "Skill_Strike", "door-elite": "Mark_Skull", "door-treasure": "Skill_Potion", "door-trap": "Skill_Bite", "door-shrine": "Skill_Guard",
+    "mini": "Mark_Trork", "boss": "Mark_Skull",
+    "camp": "Skill_Inferno", "breather": "Skill_Potion", "on": "Skill_Shot",
+    "drink": "Skill_Potion", "walk": "Skill_Shot"
+  }
  }
 }

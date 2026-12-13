@@ -2627,6 +2627,69 @@ fall. `BarTest.whatTheScreenShowsIsWhatTheRulesSay` follows the cues alone (it n
 fall) and holds that a fallen unit carries none; at first it failed on a Burn that went with a Trork Warrior, so its
 case is met in the rules' fights. Installed 20:50 Central; a fall with a word on has not been seen in the game yet.
 
+### A whole run in the game: 0.1.39 to 0.1.45 (Dec 12, step 4 of the plan; basic looks)
+
+**The road** (`dev.fragment.rpg.stage.Road`, no Hytale): a run between its fights as the party meets it. It goes
+through the rules' own steps (`Run.doors`, `enter`, `done`, `rest`, `drink`, `walk`) and asks one question at a time:
+DOORS (two doors by their tells, or one way on, "Onward", where an act's mini-boss or boss stands), FIGHT (the world
+plays what `enter` gives and hands it to `done`), REST after a win (Camp, Breather, Go on; a closed one is veiled and
+says why), DRINKS (a potion for a member who stands hurt, until "Walk on"; passed by with no potion or nobody hurt),
+OVER. An act's boss leaves a feast: its camp is taken at once. Every number a card shows is the rules' (`Rules`:
+`FOOD_ELITE`, `TRAP_DC`, `TRAP_HURT`, `SHRINE_HEAL`, `BREATHER_HEAL`, `GETUP`, `POTION`, `POTION_BUY`, `POTIONS_MAX`,
+`DICE_PER_CAMP`). It says what happened once (`news`): a level, a camp, a breather, a feast, a checkpoint, a trap, a
+shrine, the Dungeon's dice spent here (stronger enemies, an ambush), a loss back at the checkpoint, the end.
+`RoadTest` plays 24 whole runs (both parties, seeds 1 to 12) through the road with the simulated player's choices,
+the fights answered as the world answers them, and holds each equal to `Run.play` on the same seed: won, cleared,
+losses, level, minutes, food, potions, dice, the tally, doors and powers. So a run in the game is the rules' run.
+
+**The world** (`Battle` with a `road`; `Roadside`):
+- `/rpg run [coop] [seed]` (`Battle.startRun`): the model's own parties (coop: the Tank, the Warrior, you the Mage,
+  the Healer; else you the Mage with a Bear, a Wolf and an Owl), two losses allowed as the simulator plays it. The
+  player plays the Mage wherever it sits (`Battle.playerSeat`; until now the first seat).
+- Between fights (`State.ROAD`) the party stands on the arena, the rail and the enemies' plates go, and the
+  question takes the skill bar (`Roadside`): one cell a choice, centred and keyed 1 to n (the bar's own cells,
+  moved, re-keyed and hidden by the seven properties; given back once the bar is down), its card beside it, the
+  stage and the question on the ribbon, food, potions and the Dungeon's dice at the card's foot. A key or a click
+  on a cell raises a choice; a click anywhere else or on the raised cell takes it (a key never takes one: a key
+  press reaches us twice, as our binding and as the slot's change). Pictures: `look.json` `kit.road`, the kit's
+  own stand-ins (a skull for an elite, the potion for a treasure and a breather, the bite's jaws for a trap, the
+  shield for a shrine, the inferno for a camp, the shot's arrow for going on) until the art pass paints the road's
+  own. `UiMarkupTest.theRoadsCommandsHitTheMarkup` draws every question of six whole runs.
+- A fight of the run (`beginFight`): the rules draw its enemies; they spawn; the formation is laid again for
+  everyone there (the player does not move: the arena is found from the hero's seat; the others walk to their new
+  seats over 0.9 s); the fight plays as a fight of `/rpg fight` does, on the run's supplies. Its end
+  (`afterFight`): `Road.done`, the bodies and whatever still runs go, and the party is bound again (`rebind`):
+  a level-up, a camp's growth and a loss's checkpoint each give the run new units, so each member's entity, place
+  and lying are handed to its new unit, whoever the rules stood up stands, whoever is down lies, and the plates
+  are drawn again. A run's fight cannot be refused for a seat over a hole: it is noted and stands at the arena's
+  height. The run's end (`endRun`): Victory or Defeat on the ribbon for 6 s, then everything is put back.
+- `/rpg win`, a tester's tool: the fight in hand is won at once (every enemy at 0 with no affix, the waiting member
+  guards). `/rpg stop` ends a run.
+
+**Clicks** (0.1.39 to 0.1.44). In the run's first fights clicks on the two wolves went missing: the server never
+got them, where clicks on the ground beside them and on the Trork did. 0.1.43 logs every click and key a fight is
+sent (`RpgPlugin`: the point, what the game names, the slot in hand, the state). The cause was not found: clicks
+on the same wolves at the same points arrived in 0.1.44, with the slot in hand changed or not, once a notification
+of Windows (OneDrive's) that had stood at the screen's lower right from 21:50 his time was gone. What stays:
+- `Input.unitAt` (0.1.41): where the game names no creature, or one of the side the move is not for (a member
+  standing in front of the enemy aimed at), a click is read against the picture: the camera's picture now
+  (`BattleCamera.picture`, by the glide's law) and each unit's box at its seat (lying if down), projected by
+  `Stage.onScreen`; of boxes it is on, the one whose middle it is nearest in each box's size.
+  `RanksTest.everyUnitStandsOnTheScreenWhereAClickFindsIt`.
+- `Input.plateAt` (0.1.43): a click on an enemy's docked plate or a member's row aims at its unit, wherever it
+  stands. `BattleHud.foeRects` is held to the places `foes()` draws (`UiMarkupTest.aPlatesClickPlaceIsWhereThePlateIs`).
+  The card says "Click an enemy or its plate".
+- A fight's units are Intangible (`Battle.spawn`, 0.1.42): meant to let the pointer pass through them; the game
+  still names them under it. Kept, as for a prop and a bolt; a check's units are not.
+
+**Seen in his game** (RPGTEST, 21:13 to 22:02 Central): the road before the first fight, doors by key and by
+click, the party walking to a new fight's seats, the fight, `/rpg win`, Rest (Camp, Breather, Go on; the breather
+veiled until the next camp), Potions for the hurt (drunk, and the road walking on when the last is gone), level-ups
+2 to 6 on the plates, an elite door's food, a shrine, the mini-boss's Onward and its checkpoint, the Dungeon's dice
+(1 spent at stage 5; 5 at act 1's boss: an Armoured Trork Chieftain, a Swift Wolf, a Regenerating Zombie and an
+ambush), the feast, and act 2's first doors at level 6 (seed 3, coop). Not seen in the game yet: a loss and its
+checkpoint (the rules' runs hold it), a trap, the run's end.
+
 ## Engine levers for P3 (read 2026-11-29 in the 0.7.7 jar)
 
 Read with `javap` (`-p` for fields); none is used yet, so each needs its first try in the game.

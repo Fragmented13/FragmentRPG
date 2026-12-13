@@ -439,6 +439,35 @@ final class BattleHud extends CustomUIHud {
      * The plates are the shown enemies' in their order: one that fell gives its place up, so what a splitting elite
      * leaves (two for one, 0.1.34) still finds a plate among the FOES.
      */
+    /**
+     * Where each enemy's docked plate stands on the screen (1920 by 1080), as foes() lays them: {left, top, width,
+     * height} for each of the list's foes in order, null for one that is not shown. What a click on a plate is read
+     * against (Input.plateAt), and held to foes() by UiMarkupTest.
+     */
+    static int[][] foeRects(List<Foe> all) {
+        int[][] out = new int[all.size()][];
+        int y = 20, shown = 0;
+        for (int i = 0; i < all.size(); i++) {
+            Foe f = all.get(i);
+            if (!f.shown() || shown >= FOES) continue;
+            shown++;
+            boolean aim = f.aimed();
+            int w = (aim ? 252 : 204) + Math.max(0, f.name().length() - 8) * (aim ? 9 : 8);
+            int h = aim ? 60 : 46;
+            out[i] = new int[]{1920 - FOES_W + FOES_W - 24 - w - (aim ? 16 : 0), FOES_TOP + y, w, h};
+            y += h + 8 + (f.status() != null ? 20 : 0);
+        }
+        return out;
+    }
+
+    /** The enemies' column's top on the screen (tools/hud_ui.py: RpgFoes at top 8). */
+    static final int FOES_TOP = 8;
+
+    /** Where party row i stands on the screen (1920 by 1080; tools/hud_ui.py's party rows, with room for the acting one's step out). */
+    static int[] partyRect(int i) {
+        return new int[]{24, 1080 - 70 * (PARTY_ROWS - i), PLATE_W + 24, PLATE_H};
+    }
+
     static void foes(UICommandBuilder cmd, Kit kit, List<Foe> all) {
         List<Foe> list = new java.util.ArrayList<>();
         for (Foe f : all) if (f.shown()) list.add(f);
