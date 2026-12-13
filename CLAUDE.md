@@ -488,7 +488,8 @@ Claude, filmed: `d20_fight_0_1_32.mp4`): clicks, keys, the die on the ribbon, re
 Afterglow and the columns work. **0.1.33 mends the four faults they showed** (a long die cut off on the ribbon, a flip
 offered for the Afterglow that did not say so, the camera dropping to the echelon's low view when a hero fell, a fallen
 stand-in standing again; tech notes, "0.1.32 in the game, and 0.1.33"): both boots exit 0, **installed at his
-"yea go ahead" (19:34 his time)**; the four mends wait on a look in a fight. Still to do in step 3: 0.8.1's key bindings of a mod's own
+"yea go ahead" (19:34 his time)** and seen in a four-hero fight the same evening: the two-line ribbon, the camera
+kept high on a fall and a fallen stand-in lying down work (the flip card naming the Afterglow did not come up). Still to do in step 3: 0.8.1's key bindings of a mod's own
 and an interface that sends commands back, each in a check first with Angel told; the Ghoul's standing idle; seats for
 what a splitting elite leaves. Then delete `dev.fragment.rpg.rules` and give the d20 package its name. Then step 4, a
 whole run. Mine to do when bosses get their pass, in the model: the Chieftain wild only while enraged, a
@@ -758,6 +759,10 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   (Dec 12: clicks on the right of the picture reached nothing until he minimized it; I blamed the game first and was
   wrong). Ask him to minimize it before driving a fight, and read a click that did nothing in the server log (check
   15 logs every click it is sent) before blaming the game.
+  Opening and leaving his worlds needs no question (Dec 12, 19:35: "you can open exit the game aswell, no need to ask
+  me everytime"): RPGTEST opens by a double click on its tile in Worlds, and Escape, then Quit to main menu (the
+  pointer moved onto it first) leaves it. Installing a build is still asked unless he says go ahead. The Game Bar's
+  key (Win+Alt+R) needs the system-keys grant, which can drop on its own: ask for it again with the game's entry.
 
 ## The other repositories
 `FragmentHytaleModding` (the lane engine and the forge) and `fragment-fishing` hold the code this plugin starts from
