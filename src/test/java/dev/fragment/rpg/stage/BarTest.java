@@ -555,14 +555,15 @@ class BarTest {
                                 boolean on = c.what.equals("keyword-on");
                                 Boolean was = flags.get(c.unit).put(c.text, on);
                                 assertTrue(was == null ? on : was != on, where + ": " + c.text + " on " + c.unit.name + " twice: " + c);
-                            } else if (c.kind == Cue.Kind.CLIP && c.what.equals("down")) {
-                                flags.get(c.unit).clear();
                             }
                         }
                         for (Unit u : all) {
                             assertEquals(u.hp, hp.get(u).intValue(), where + ": " + u.name + "'s health on screen");
-                            if (u.hp <= 0) continue;
                             Map<String, Boolean> f = flags.get(u);
+                            if (u.hp <= 0) {        // what was on it went off as it fell (0.1.37: a fallen Tank kept NUMB)
+                                assertFalse(f.containsValue(true), where + ": " + u.name + " lies down with " + f);
+                                continue;
+                            }
                             assertEquals(u.burnT > 0, f.getOrDefault("burn", false), where + ": Burn on " + u.name);
                             assertEquals(u.chill > 0, f.getOrDefault("chill", false), where + ": Chill on " + u.name);
                             assertEquals(u.buffet > 0, f.getOrDefault("buffet", false), where + ": Buffet on " + u.name);

@@ -62,6 +62,9 @@ final class BattleUnit {
      * The nameplate over the unit: its name alone, so the eye can match it to its plate in the interface (P3.2: health,
      * the shown move and what is on it are on the docked plate now).
      */
+    /** A clip of the fight has been played on it: its slots are the fight's (Battle.settleSoon). */
+    boolean clipped;
+
     String plate() {
         return !plateShown || down ? "" : word != null ? word : unit.name;
     }

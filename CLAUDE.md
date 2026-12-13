@@ -489,10 +489,17 @@ Afterglow and the columns work. **0.1.33 mends the four faults they showed** (a 
 offered for the Afterglow that did not say so, the camera dropping to the echelon's low view when a hero fell, a fallen
 stand-in standing again; tech notes, "0.1.32 in the game, and 0.1.33"): both boots exit 0, **installed at his
 "yea go ahead" (19:34 his time)** and seen in a four-hero fight the same evening: the two-line ribbon, the camera
-kept high on a fall and a fallen stand-in lying down work (the flip card naming the Afterglow did not come up). Still to do in step 3: 0.8.1's key bindings of a mod's own
-and an interface that sends commands back, each in a check first with Angel told; the Ghoul's standing idle; seats for
-what a splitting elite leaves. Then delete `dev.fragment.rpg.rules` and give the d20 package its name. Then step 4, a
-whole run. Mine to do when bosses get their pass, in the model: the Chieftain wild only while enraged, a
+kept high on a fall and a fallen stand-in lying down work (the flip card naming the Afterglow did not come up).
+**The rest of step 3 followed the same evening (0.1.34 to 0.1.38, at his "Yes, start that" of 20:00; each installed
+without asking, as he said then, and played by Claude; tech notes, "0.1.34: ..." and "0.1.34 in the game, and 0.1.35
+to 0.1.38")**: the Ghoul stands in an idle of ours (`Rpg_Ghoul`, a child of the game's model; `tools/stand_rpg.py`),
+worn from the spawn (`Battle.spawnAs`), and from the first look since its slots are stopped again after the client
+has it (`Battle.settleSoon`: the client plays a creature's Spawn set, which never ends on a held one); what a
+splitting elite leaves arrives where it fell and the enemies stand again (seen); rules v0.3 is gone and the d20
+rules are `dev.fragment.rpg.rules`; key bindings of our own on the number row (0.8.1's input actions: check 20, seen:
+each press reaches us, the hotbar still moves too); a fallen member's row loses its words (0.1.38). **0.1.38 is
+installed.** Still open in step 3: an interface that sends commands back (0.8.1), in a check first with Angel told,
+and a sixth skill's cell (a camp's choice the model lacks). Then step 4, a whole run. Mine to do when bosses get their pass, in the model: the Chieftain wild only while enraged, a
 trick for the mini-boss, and a boss that is the act's hardest fight for four heroes too.
 Waiting for the art pass (Art after the game), and P3's own: of P3.4's first slice, the bolt, a camera that is on
 the target before a bolt lands and an arcane bolt of our own in place of 0.1.29's stand-in; Fireball's and Frost

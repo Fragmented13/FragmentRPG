@@ -2781,4 +2781,29 @@ enabled; "Loaded 10 entries for 'en-US'" for our language file; "InputActionDefi
 world closed; 0.1.33 moved to `old_versions`. Told him what went in, and that check 20 would try the key bindings.
 
 Getting into his game: a OneDrive popup in front refused every click (he closed it), then clicks did not reach the
-worlds screen (no hover on a tile): asked him to minimize the Claude window.
+worlds screen (no hover on a tile): I asked him to minimize the Claude window, and was wrong. The clicks went to half
+their place: I had read their coordinates off screenshots taken at half scale, where a click takes the full frame's.
+Told him so. A click on a scaled screenshot is the image's pixel over the scale (x2 at 0.5, x2.5 at 0.4).
+
+### 20:15 to 20:51 Central: 0.1.34 in his game; 0.1.35 to 0.1.38
+
+What the game showed and what each build did are in the tech notes ("0.1.34 in the game, and 0.1.35 to 0.1.38").
+In short:
+- **Check 20**: every number key reaches us (`Started`, `Completed`), also a second press of the slot in hand; the
+  hotbar still changes slot on the same key; the Controls settings list the nine under "RPG" with the game's
+  warning that each key is bound twice.
+- **The split** works in the game, and so does the flip card naming the Afterglow.
+- **The Ghoul from the first look**: 0.1.35 gives the model to the spawn (`Battle.spawnAs`; still flat), 0.1.36 stops
+  the Action and Status slots as a unit is held (it climbed out of the ground again and again: the client plays a
+  creature's Spawn set as it first shows it, and held it never ends), **0.1.37 stops them again 0.3 s and 1 s after
+  the spawn: the Ghoul stood in our stand from the first look, through its hurt, its own Rend and after** (20:42).
+- **0.1.38**: a fallen member's row kept its words (NUMB on the fallen Tank at 20:43; a Taunt in 0.1.33's fight).
+  Each word now goes off at the fall; `BarTest` holds it.
+- `/time midday` set RPGTEST's hour to noon (his test world), for daylight.
+
+Each build: validation boot exit 0 with no FAIL, full boot on a copy of RPGTEST exit 0; staged under a new name
+(`FragmentDev/FragmentRPG-0.1.3x-a.jar`), installed with his world closed, the one before moved to `old_versions`.
+0.1.38 is installed (sha256 285a6b3a...), RPGTEST left open at his flat space; 187 tests green.
+
+Open in step 3: an interface that sends commands back (0.8.1), a check first with him told; a sixth skill's cell
+(from level 9 a hero knows five skills: a camp's choice, which the model does not have yet). Then step 4, a whole run.

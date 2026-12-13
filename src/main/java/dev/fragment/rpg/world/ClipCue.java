@@ -49,7 +49,10 @@ final class ClipCue {
         Look.Clip clip = u.look.clips().get(c.what);
         if (clip == null && c.what.equals("hurt-burn")) clip = u.look.clips().get("hurt");
         if (u.down && !c.what.equals("up")) return;         // a unit that lies down plays nothing over its lying pose
-        if (clip != null) play(b.store(), u.ref, clip);
+        if (clip != null) {
+            u.clipped = true;                                // Battle.settleSoon leaves its slots alone from now on
+            play(b.store(), u.ref, clip);
+        }
     }
 
     /** The hero stands up when the fight ends, whatever it was doing: whatever plays on its Action slot is stopped. */

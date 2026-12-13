@@ -284,14 +284,15 @@ final class Checks {
     /** A held NPC with a label over it. */
     private static Ref<EntityStore> spawn(Run r, String role, Vector3d at, float yaw, String label) {
         Store<EntityStore> store = r.store();
-        Pair<Ref<EntityStore>, ?> res = NPCPlugin.get().spawnNPC(store, role, null, new Vector3d(at), new Rotation3f(0f, yaw, 0f));
-        if (res == null || res.first() == null) {
+        // dressed as a fight dresses it (Battle.spawnAs: the Ghoul in its stand)
+        Ref<EntityStore> ref = Battle.spawnAs(store, role, RpgPlugin.get().look().modelOf(role), new Vector3d(at), new Rotation3f(0f, yaw, 0f));
+        if (ref == null) {
             log(r.n, "could not spawn %s", role);
             return null;
         }
-        Ref<EntityStore> ref = res.first();
         Battle.hold(store, ref);
-        Battle.wear(store, ref, RpgPlugin.get().look().modelOf(role));     // as a fight dresses it
+        long since = System.currentTimeMillis() - r.start;
+        for (long after : new long[]{Battle.SETTLE_MS, 1000}) r.at(since + after, () -> Battle.settle(r.store(), ref));      // as a fight does
         if (label != null) store.ensureAndGetComponent(ref, Nameplate.getComponentType()).setText(label);
         r.spawned.add(ref);
         return ref;

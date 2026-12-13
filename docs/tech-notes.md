@@ -2527,12 +2527,13 @@ SoundEventId, PassiveLoopCount), so no part of the game's clips can be held. So:
   `AnimationSets` is `MapUtil.combineUnmodifiable(this.animationSetMap, decoded)` (the parent's, put by inheritance
   first, then the child's), read with `javap -c` in 0.8.1. So `Rpg_Ghoul` keeps the Ghoul's Alerted, Hurt, Death and
   Run.
-- `Battle.wear` puts it on the creature the role spawned: `store.putComponent(ref, ModelComponent.getComponentType(),
-  new ModelComponent(Model.createScaledModel(asset, scale)))` at the scale the game gave it, which is what the game's
-  own `/model set` does (`ModelCommand$ModelSetCommand`, 0.8.1; `ModelSystems$ModelChange` answers the change).
-  `clips.json` names it (`"model": "Rpg_Ghoul"`); a fight dresses its units by their look, and a check by the role it
-  spawns (`Look.modelOf`). The full boot shows the game's own warning that the Ghoul's role names a `HurtHeavy` its
-  model does not have: nothing of ours.
+- In 0.1.34 `Battle.wear` put it on the creature the role spawned: `store.putComponent(ref,
+  ModelComponent.getComponentType(), new ModelComponent(Model.createScaledModel(asset, scale)))` at the scale the game
+  gave it, which is what the game's own `/model set` does (`ModelCommand$ModelSetCommand`, 0.8.1;
+  `ModelSystems$ModelChange` answers the change). Since 0.1.35 the model goes with the spawn (`Battle.spawnAs`, in the
+  next section, with what the game showed). `clips.json` names it (`"model": "Rpg_Ghoul"`); a fight dresses its units
+  by their look, and a check by the role it spawns (`Look.modelOf`). The full boot shows the game's own warning that
+  the Ghoul's role names a `HurtHeavy` its model does not have: nothing of ours.
 
 **What a splitting elite leaves takes a seat.** The rules put the two in the fight when the elite falls
 (`Fight.theFallen`; health a share of the elite's, no affix). On the stage (`StagePlayer.split`, `arrive`): 0.6 s
@@ -2579,6 +2580,52 @@ data `rpg/*.json` (`export_d20.py` writes there, the same bytes). 187 tests.
   on offer still waits for a click. Check 20 logs every one of ours (Started, Completed) with the slot in hand, and
   every slot change, for 40 s. What only the game can show: whether the client still changes the hotbar slot when a
   mod binds the same key, and whether the Controls settings list them under the pack.
+
+### 0.1.34 in the game, and 0.1.35 to 0.1.38: the Ghoul from the first look, a fallen member's words (Dec 12, on 0.8.1)
+
+Played by Claude in RPGTEST, 20:15 to 20:50 Central (the build log's time: his minus an hour), in daylight from
+`/time midday` on; the fights are `/rpg fight coop splitting 4006866036`.
+
+**Check 20, the key bindings (0.1.34).** Every number key sent our action, `Started` at the press and `Completed` at
+the release, and so did a second press of the slot already in hand (which the game reports nowhere else); a key held
+for a second gave one of each. The client still changes the hotbar slot on the same key, some 5 to 35 ms after our
+`Started` ("9 presses and 9 releases of our bindings, 4 slot changes seen"): a press that changes the slot reaches a
+fight twice, and both raise the same cell. The game's Controls settings list the nine under our pack ("RPG") as
+"FragmentRPG: move 1" to "9", each with the game's warning that its key is bound twice, our description as its
+tooltip. Nothing else of the game's own controls moved.
+
+**The split, seen (0.1.34).** The Trork Warrior, tagged "Splitting, Burn", fell to the Warrior's Heavy Blow ("6/13
+keeps 13 · needs 9"); two Trork Warriors came in where it fell, their plates were added under the others, the enemies
+stood again (the log: "the enemies stand again (f r): ...") and the next turns played as before. Also seen: the flip
+card naming the Afterglow (0.1.33's mend: "16/3: hit, 22, Afterglow"), and a right-click flipped.
+
+**The Ghoul at the start of a fight.** 0.1.34 dressed it after the spawn, and it lay flat or crawled until its first
+move, then stood in our stand (seen by night after its Rend). `/model set Rpg_Ghoul` on the player showed the stand
+plays on the client (`/model reset` after). Three builds followed:
+- 0.1.35, the model with the spawn: `Battle.spawnAs` gives it to `NPCPlugin.spawnEntity(store, roleIndex, pos, rot,
+  Model, TriConsumer)` (0.8.1; the role's index by `NPCPlugin.getIndex`), at a scale drawn as the role's would be
+  (`ModelAsset.generateRandomScale`), so the holder has that `ModelComponent` before it is added
+  (`RoleBuilderSystem` keeps a model that is there; both callbacks are null-checked). A role with no model of ours
+  spawns by `spawnNPC` as before. Still flat at the start.
+- 0.1.36, `Battle.settle`: `AnimationUtils.stopAnimation(ref, slot, true, store)` on the Action and Status slots as a
+  unit is held. At the start the Ghoul now climbed out of the ground again and again (its model's `Spawn` set: two
+  clips, `Spawn` and `Spawn2`, weights 3 and 1, BlendingDuration 0) until its first move. What plays that set: the
+  predators' template (the Ghoul's role is a variant of it) plays animations only on the Status slot (day and night
+  flavours, `Alerted`, a threat), and no class of the 0.8.1 server names a Spawn animation, so it is the client, as a
+  creature first shows; held, it never ends. A stop sent with the spawn reached the client before the creature did.
+- 0.1.37, `Battle.settleSoon`: the two slots are stopped again 0.3 s (`Battle.SETTLE_MS`) and 1 s after a spawn, for
+  every unit of a fight and what a split leaves, unless a clip of the fight has been played on it by then
+  (`BattleUnit.clipped`, set by `ClipCue`); a check's creatures get the same two stops (`Checks.spawn`). **Seen 20:42
+  Central: the Ghoul stood in our stand at the first look, 1.2 s after the command, and through the overview, the
+  Healer's and the Warrior's blows (its hurt), its own Rend on the Tank (a natural 20) and after.** The other
+  creatures stand as before.
+
+**0.1.38: a fallen unit's words go with it.** `StagePlayer.down` cleared what the stage held as shown without telling
+the world, so a fallen member's row kept its words: a Taunt (seen in 0.1.33's fight) and a NUMB (20:43: the Tank,
+numbed by the Ghoul's Rend and felled before its turn). Now every word that was on gets its `keyword-off` cue at the
+fall. `BarTest.whatTheScreenShowsIsWhatTheRulesSay` follows the cues alone (it no longer clears a unit's words at its
+fall) and holds that a fallen unit carries none; at first it failed on a Burn that went with a Trork Warrior, so its
+case is met in the rules' fights. Installed 20:50 Central; a fall with a word on has not been seen in the game yet.
 
 ## Engine levers for P3 (read 2026-11-29 in the 0.7.7 jar)
 

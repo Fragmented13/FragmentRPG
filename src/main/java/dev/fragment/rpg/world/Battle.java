@@ -6,7 +6,9 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.RemoveReason;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.math.vector.Rotation3f;
+import com.hypixel.hytale.protocol.AnimationSlot;
 import com.hypixel.hytale.protocol.MovementStates;
+import com.hypixel.hytale.server.core.entity.AnimationUtils;
 import com.hypixel.hytale.protocol.packets.interface_.HudComponent;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.asset.type.gameplay.DeathConfig;
@@ -25,8 +27,8 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.ProjectilePassthrough;
 import com.hypixel.hytale.server.core.asset.type.model.config.Model;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.core.asset.type.model.config.ModelAsset;
-import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.DefaultEntityStatTypes;
@@ -302,6 +304,7 @@ final class Battle {
             if (u.player) continue;
             TransformComponent tc = store.getComponent(u.ref, TransformComponent.getComponentType());
             if (tc != null) tc.setPosition(new Vector3d(u.seat));
+            settleSoon(u);
         }
         camera.lens((float) look.fov());
         if (look.lightHour() > 0) {
@@ -570,6 +573,7 @@ final class Battle {
         }
         foes.add(bu);
         byUnit.put(child, bu);
+        settleSoon(bu);
         plugin.info("fight %s: %s comes in where the %s fell", Long.toHexString(startedAt), child.name, from == null ? "elite" : from.name);
         if (regroupMs >= 0) return;
         regroupMs = ms;
@@ -706,18 +710,16 @@ final class Battle {
 
     /** Spawns a unit's NPC at its seat and holds it: no AI, no saving, and health the shown numbers cannot use up. */
     private boolean spawn(Store<EntityStore> store, BattleUnit u) {
-        Pair<Ref<EntityStore>, ?> res;
+        Ref<EntityStore> ref;
         try {
-            res = NPCPlugin.get().spawnNPC(store, u.look.role(), null, new Vector3d(u.seat), new Rotation3f(0f, u.yaw, 0f));
+            ref = spawnAs(store, u.look.role(), u.look.model(), new Vector3d(u.seat), new Rotation3f(0f, u.yaw, 0f));
         } catch (RuntimeException e) {
             Quiet.once("spawning " + u.look.role(), e);
             return false;
         }
-        if (res == null || res.first() == null) return false;
-        Ref<EntityStore> ref = res.first();
+        if (ref == null) return false;
         u.ref = ref;
         hold(store, ref);
-        wear(store, ref, u.look.model());
         face(store, u);
         Nameplate plate = store.ensureAndGetComponent(ref, Nameplate.getComponentType());
         plate.setText(u.plate());
@@ -725,24 +727,27 @@ final class Battle {
     }
 
     /**
-     * Puts a model of ours on a creature its role spawned (clips.json "model"; none: it keeps its own), at the scale the
-     * game gave it. The game's own /model set does the same (0.8.1, read with javap: ModelCommand$ModelSetCommand puts
-     * a new ModelComponent of Model.createScaledModel). A model of ours is a child of the creature's own and differs
-     * only in what it names (the Ghoul's: its idle stands, 0.1.34).
+     * Spawns a creature of a role, wearing a model of ours if one is named (clips.json "model"; none: its role's own).
+     * The model is given to the spawn itself (NPCPlugin.spawnEntity with a Model, 0.8.1: the holder gets that
+     * ModelComponent before it is added, and RoleBuilderSystem keeps a model that is there), at a scale drawn as the
+     * role's would be. Put on after the spawn (0.1.34, as the game's /model set does), the model reached the client
+     * but its idle did not: the Ghoul kept its crawl until its first move changed its legs' state (seen Dec 12).
      */
-    static void wear(Store<EntityStore> store, Ref<EntityStore> ref, String model) {
-        if (model == null || ref == null || !ref.isValid()) return;
-        try {
+    static Ref<EntityStore> spawnAs(Store<EntityStore> store, String role, String model, Vector3d at, Rotation3f rot) {
+        NPCPlugin npc = NPCPlugin.get();
+        if (model != null) {
             ModelAsset asset = ModelAsset.getAssetMap().getAsset(model);
-            if (asset == null) {
-                Quiet.note("no model named " + model + ": the creature keeps its own");
-                return;
+            int index = npc.getIndex(role);
+            if (asset != null && index >= 0) {
+                Model m = Model.createScaledModel(asset, asset.generateRandomScale());
+                Pair<Ref<EntityStore>, NPCComponent> res = npc.spawnEntity(store, index, at, rot, m,
+                        (com.hypixel.hytale.function.consumer.TriConsumer<NPCComponent, Ref<EntityStore>, Store<EntityStore>>) null);
+                return res == null ? null : res.first();
             }
-            float scale = (float) Lineup.scale(store, ref);
-            store.putComponent(ref, ModelComponent.getComponentType(), new ModelComponent(Model.createScaledModel(asset, scale)));
-        } catch (RuntimeException e) {
-            Quiet.once("putting " + model + " on a creature", e);
+            Quiet.note("no model named " + model + " or no role " + role + ": the creature wears its own");
         }
+        Pair<Ref<EntityStore>, ?> res = npc.spawnNPC(store, role, null, at, rot);
+        return res == null ? null : res.first();
     }
 
     /**
@@ -753,6 +758,7 @@ final class Battle {
     static void hold(Store<EntityStore> store, Ref<EntityStore> ref) {
         store.putComponent(ref, Frozen.getComponentType(), Frozen.get());
         pose(store, ref, false);
+        settle(store, ref);
         store.putComponent(ref, ProjectilePassthrough.getComponentType(), ProjectilePassthrough.INSTANCE);
         store.putComponent(ref, EntityStore.REGISTRY.getNonSerializedComponentType(), NonSerialized.get());
         EntityStatMap stats = store.getComponent(ref, EntityStatMap.getComponentType());
@@ -764,6 +770,44 @@ final class Battle {
         stats.putModifier(idx, HEALTH_MOD, new StaticModifier(Modifier.ModifierTarget.MAX, StaticModifier.CalculationType.ADDITIVE, NPC_HEALTH - base));
         stats.maximizeStatValue(idx);
     }
+
+    /**
+     * Whatever its role set playing as it was spawned is stopped, so that a held creature shows its idle. A role's
+     * instructions play animations of their own on the NPC slots (Status, Action and Face: NPCAnimationSlot, 0.8.1;
+     * the predators' template has day and night flavours), and a creature frozen as it spawns never ends one: the
+     * Ghoul lay flat or crawled until its first move stopped its Action slot, then stood in its idle (Dec 12).
+     */
+    static void settle(Store<EntityStore> store, Ref<EntityStore> ref) {
+        if (ref == null || !ref.isValid()) return;
+        for (AnimationSlot slot : new AnimationSlot[]{AnimationSlot.Action, AnimationSlot.Status}) {
+            try {
+                AnimationUtils.stopAnimation(ref, slot, true, store);
+            } catch (RuntimeException e) {
+                Quiet.once("letting a held creature stand", e);
+            }
+        }
+    }
+
+    /**
+     * settle again once the client has the creature: the client plays a creature's Spawn set itself when it first
+     * shows it, and a Ghoul's loops (it climbs out of the ground again and again) until its Action slot is stopped
+     * (seen Dec 12 in 0.1.36: a stop sent with the spawn came before it). So the slots are stopped a third of a
+     * second and a second after the spawn, while the overview is still coming in.
+     */
+    void settleSoon(BattleUnit u) {
+        long now = System.currentTimeMillis();
+        for (long after : new long[]{SETTLE_MS, 1000}) {
+            long at = now + after;
+            runners.add(t -> {
+                if (t < at) return true;
+                if (u.live() && !u.down && !u.clipped && u.unit.hp > 0) settle(store(), u.ref);
+                return false;
+            });
+        }
+    }
+
+    /** How long after a spawn its slots are stopped first (settleSoon). */
+    static final long SETTLE_MS = 300;
 
     /**
      * What a held unit's legs do: stand (idle, on the ground) or run while it is slid somewhere. Hytale works out an

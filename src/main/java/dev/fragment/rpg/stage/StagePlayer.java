@@ -893,7 +893,17 @@ public final class StagePlayer implements FightLog {
         sh.plate = false;
         sh.down = true;
         sh.hp = 0;
-        sh.burn = sh.chill = sh.buffet = sh.stag = sh.guard = sh.cover = sh.taunt = sh.rally = sh.numb = sh.cower = false;
+        // what was on it goes with it: a fallen member's row stays, and kept its NUMB until 0.1.37 (seen Dec 12)
+        sh.burn = flag(unit, at, "burn", sh.burn, false);
+        sh.chill = flag(unit, at, "chill", sh.chill, false);
+        sh.buffet = flag(unit, at, "buffet", sh.buffet, false);
+        sh.stag = flag(unit, at, "stagger", sh.stag, false);
+        sh.guard = flag(unit, at, "guard", sh.guard, false);
+        sh.cover = flag(unit, at, "cover", sh.cover, false);
+        sh.taunt = flag(unit, at, "taunt", sh.taunt, false);
+        sh.rally = flag(unit, at, "rally", sh.rally, false);
+        sh.numb = flag(unit, at, "numb", sh.numb, false);
+        sh.cower = flag(unit, at, "cowers", sh.cower, false);
         sh.shield = unit.shield;
     }
 
