@@ -77,6 +77,104 @@ class RunTest {
         run.walk();
     }
 
+    private static List<String> names(Unit u) {
+        List<String> out = new java.util.ArrayList<>();
+        for (Skill s : u.kit) out.add(s.name);
+        return out;
+    }
+
+    /** Every hero with a skill past the bar lets the new one go. */
+    private static void keepBars(Run run) {
+        while (run.learning() != null) run.leave(run.learning().learned());
+    }
+
+    /** Wins stages, the party going on (or feasting), until the stage with this number is the next. */
+    private static void reach(Run run, int stage) {
+        while (run.stage().stage < stage) {
+            run.doors();
+            keepBars(run);
+            win(run);
+            run.rest(run.feast() ? Run.Rest.CAMP : Run.Rest.ON);
+            keepBars(run);
+            run.walk();
+        }
+    }
+
+    /**
+     * A hero carries four skills beside its Strike (Angel, Dec 12): the level that brings a fifth asks which to let go,
+     * the new one too, and the new one takes the key of the one let go. Nobody goes in until every hero has answered.
+     */
+    @Test
+    void aFifthSkillAsksWhichToLetGo() {
+        Run run = run(3);
+        reach(run, 16);
+        assertEquals(8, run.level());
+        assertNull(run.learning());
+        Run.Door[] doors = run.doors();             // stage 16 is level 9: Hold the Line, Sunder, Sanctuary
+        assertEquals(9, run.level());
+        Run.Learn tank = run.learning();
+        assertEquals("Tank", tank.member().name);
+        assertEquals("Hold the Line", tank.learned().name);
+        assertEquals(List.of("Shield Bash", "Taunt", "Bulwark", "Slam", "Hold the Line"), tank.options().stream().map(s -> s.name).toList());
+        assertThrows(IllegalStateException.class, () -> run.enter(doors == null ? Run.Door.PLAIN : doors[0], null));
+        assertThrows(IllegalArgumentException.class, () -> run.leave(D.skill("Strike")));
+        run.leave(D.skill("Taunt"));
+        assertEquals(List.of("Strike", "Shield Bash", "Hold the Line", "Bulwark", "Slam"), names(run.party.get(0)));
+        assertEquals("Warrior", run.learning().member().name);
+        run.leave(D.skill("Sunder"));               // the new one let go: the bar stays as it was
+        assertEquals(List.of("Strike", "Heavy Blow", "Cleave", "Shatter", "Rally"), names(run.party.get(1)));
+        assertEquals("Healer", run.learning().member().name);
+        run.leave(D.skill("Mend"));
+        assertEquals(List.of("Strike", "Sanctuary", "Smite", "Circle", "Ward"), names(run.party.get(3)));
+        assertNull(run.learning());
+        assertEquals(List.of("Strike", "Frost Bolt", "Explosion", "Lava Wave", "Earth Armor"), names(run.party.get(2)), "the Mage has room yet");
+        win(run);
+        walkOn(run, Run.Rest.ON);
+        assertEquals(List.of("Strike", "Shield Bash", "Hold the Line", "Bulwark", "Slam"), names(run.party.get(0)), "the pick holds");
+        // a loss goes back to the checkpoint after stage 14, at level 8: the picks are taken back, and asked again
+        lose(run);
+        assertEquals(15, run.stage().stage);
+        assertEquals(8, run.level());
+        assertEquals(List.of("Strike", "Shield Bash", "Taunt", "Bulwark", "Slam"), names(run.party.get(0)));
+        win(run);
+        walkOn(run, Run.Rest.ON);
+        run.doors();
+        assertEquals("Tank", run.learning().member().name);
+    }
+
+    /** A level a camp brings asks there, and the party does not walk on until the hero has answered. */
+    @Test
+    void aCampsLevelAsksBeforeThePartyWalksOn() {
+        Run run = run(5);
+        reach(run, 18);
+        win(run);                                   // act 2's boss: its feast is level 11's camp
+        assertTrue(run.feast());
+        run.rest(Run.Rest.CAMP);
+        assertEquals(11, run.level());
+        Run.Learn mage = run.learning();
+        assertEquals("Mage", mage.member().name);
+        assertEquals("Black Hole", mage.learned().name);
+        assertThrows(IllegalStateException.class, run::walk);
+        run.leave(D.skill("Explosion"));
+        assertEquals(List.of("Strike", "Frost Bolt", "Black Hole", "Lava Wave", "Earth Armor"), names(run.party.get(2)));
+        run.walk();
+    }
+
+    /** A hero met at a level outside a run carries what its class lets go by (classes.json letsGo; rules_d20.LETS_GO). */
+    @Test
+    void aHeroMetOutsideARunCarriesItsClassesPick() {
+        assertEquals(List.of("Strike", "Heavy Blow", "Cleave", "Shatter", "Sunder"), names(Unit.hero(K, D.hero("Warrior"), 9)));
+        assertEquals(List.of("Strike", "Frost Bolt", "Explosion", "Lava Wave", "Earth Armor"), names(Unit.hero(K, D.hero("Mage"), 10)));
+        assertEquals(List.of("Strike", "Frost Bolt", "Black Hole", "Lava Wave", "Earth Armor"), names(Unit.hero(K, D.hero("Mage"), 15)));
+        for (UnitDef d : D.heroes()) {
+            for (int level = 1; level <= 15; level++) {
+                Unit u = Unit.hero(K, d, level);
+                assertEquals(u.kit.size() <= 1 + K.CARRY, true, d.name + " at " + level + " carries " + names(u));
+                assertEquals("Strike", u.kit.get(0).name);
+            }
+        }
+    }
+
     @Test
     void aRunStartsWithTwoFoodNoPotionsAndNoDice() {
         Run run = run(1);

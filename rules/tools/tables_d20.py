@@ -26,6 +26,7 @@ PARTS = [
     ("a 20 as a crit", "CRIT_TOP=1.0"),
     ("a crit face for every 4 Luck", "LUCK_PER_FACE=4"),
     ("Onrush taken after the first action", "ONRUSH_BEFORE=0"),
+    ("every skill on the bar (no limit)", "CARRY=0"),
     ("no sidesteps", "AGI_PER_SIDE=0"),
     ("a sidestep for every 3 Agility", "AGI_PER_SIDE=3"),
     ("a sidestep for every 4 Agility", "AGI_PER_SIDE=4"),

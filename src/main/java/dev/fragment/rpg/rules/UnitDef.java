@@ -101,6 +101,11 @@ public final class UnitDef {
     public final List<Learn> kit;
     /** A skill (the key) that takes another's place on the bar once both are known. */
     public final Map<Skill, Skill> drop;
+    /**
+     * What a hero of this class lets go when a level brings a skill past Rules.CARRY: the first of these it carries,
+     * else the new one. What a hero met at a level outside a run carries, and the simulated player's pick.
+     */
+    public final List<Skill> letsGo;
     /** An enemy's weighted moves. */
     public final List<Move> ai;
     /** An enemy that heals: the simulated player hits it first. */
@@ -151,6 +156,9 @@ public final class UnitDef {
             }
         }
         drop = java.util.Collections.unmodifiableMap(d);
+        List<Skill> go = new ArrayList<>();
+        if (Json.has(o, "letsGo")) for (JsonElement e : o.getAsJsonArray("letsGo")) go.add(skills.apply(e.getAsString()));
+        letsGo = List.copyOf(go);
         List<Move> m = new ArrayList<>();
         if (Json.has(o, "ai")) {
             for (JsonElement e : o.getAsJsonArray("ai")) {
@@ -170,6 +178,11 @@ public final class UnitDef {
         reaction = label(Reaction.values(), Json.str(o, "reaction", null), what + ": reaction");
         trick = Json.has(o, "trick") ? Json.word(Trick.class, Json.str(o, "trick", null), what + ": trick") : null;
         if (seat != Seat.HERO && (power != null || reaction != null)) throw new IllegalArgumentException(what + ": only a hero has a class power or a reaction");
+        for (Skill s : letsGo) {
+            boolean known = false;
+            for (Learn l : kit) known |= l.skill == s;
+            if (!known || s.strike) throw new IllegalArgumentException(what + ": letsGo names " + s.name + ", which is not a skill of its kit to let go");
+        }
         if (seat == Seat.ENEMY) {
             boolean always = false;
             for (Move mv : ai) always |= mv.when == When.ALWAYS;
@@ -191,7 +204,7 @@ public final class UnitDef {
         throw new IllegalArgumentException(what + " is \"" + s + "\"; it can be: " + names);
     }
 
-    /** The skills on the bar at a level, in the order learned, less any that a later skill has replaced. */
+    /** The skills known at a level, in the order learned, less any that a later skill has replaced. */
     public List<Skill> kitAt(int level) {
         List<Skill> out = new ArrayList<>();
         for (Learn l : kit) if (l.level <= level) out.add(l.skill);
@@ -199,6 +212,53 @@ public final class UnitDef {
             if (out.contains(e.getKey()) && out.contains(e.getValue())) out.remove(e.getValue());
         }
         return out;
+    }
+
+    /** The skills first known after level from, up to level to, in the order learned. */
+    public List<Skill> learned(int from, int to) {
+        List<Skill> before = kitAt(from), out = new ArrayList<>();
+        for (Skill s : kitAt(to)) if (!before.contains(s)) out.add(s);
+        return out;
+    }
+
+    /**
+     * What this class lets go when it carries these skills and has learned one more: the first of {@link #letsGo} it
+     * carries (never the Strike) or has just learned, else the one just learned.
+     */
+    public Skill letGo(List<Skill> carried, Skill learned) {
+        for (Skill s : letsGo) if (s == learned || (!s.strike && carried.contains(s))) return s;
+        return learned;
+    }
+
+    /**
+     * The bar of a hero of this class met at a level outside a run, its Strike first: the skills learned a level at a
+     * time, and once it carries {@code carry} beside its Strike, each new one in the place of what {@link #letGo} lets
+     * go (rules_d20.carried). 0: every skill known at the level.
+     */
+    public List<Skill> carriedAt(int level, int carry) {
+        if (carry <= 0) return kitAt(level);
+        List<Skill> out = new ArrayList<>();
+        for (int lv = 1; lv <= level; lv++) {
+            List<Skill> now = kitAt(lv);
+            out.removeIf(s -> !now.contains(s));
+            for (Skill s : learned(lv - 1, lv)) carry(out, s, letGo(out, s), carry);
+        }
+        return out;
+    }
+
+    /**
+     * One skill learned onto a bar: added while the bar carries fewer than {@code carry} beside its Strike, else in the
+     * place of {@code gone} (nothing changes when the one let go is the one learned).
+     */
+    public static void carry(List<Skill> bar, Skill learned, Skill gone, int carry) {
+        int beside = 0;
+        for (Skill s : bar) if (!s.strike) beside++;
+        if (carry <= 0 || beside < carry) {
+            bar.add(learned);
+            return;
+        }
+        int at = bar.indexOf(gone);
+        if (gone != learned && at >= 0) bar.set(at, learned);
     }
 
     @Override

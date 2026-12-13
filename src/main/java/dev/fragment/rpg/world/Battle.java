@@ -1157,6 +1157,60 @@ final class Battle {
         return problem;
     }
 
+    /** Guards every turn and asks for nothing: what /rpg skip answers the rules' fights with, their enemies already down. */
+    private static final dev.fragment.rpg.rules.Player GUARDS = new dev.fragment.rpg.rules.Player() {
+        @Override
+        public Quick quick(Fight f, Unit member) {
+            return Quick.NONE;
+        }
+
+        @Override
+        public Order order(Fight f, Unit member) {
+            return Order.guard();
+        }
+
+        @Override
+        public int flip(Fight f, dev.fragment.rpg.rules.Roll roll) {
+            return -1;
+        }
+
+        @Override
+        public boolean onrush(Fight f, Unit member) {
+            return false;
+        }
+    };
+
+    /**
+     * A tester's tool (/rpg skip): from the road's question, every stage before stage {@code to} is won by the rules
+     * alone, with no creature in the world: the first door, the fight won, going on (an act's boss feasts), no potion.
+     * It stops at the first question on the way to that stage (the rest after the stage before it), or earlier where a
+     * hero has a skill to let go, or at the run's end.
+     */
+    String skipTo(int to, long now) {
+        if (road == null) return "Not in a run: /rpg run starts one.";
+        if (state != State.ROAD) return "Wait for the road's question.";
+        int steps = 0;
+        while (road.step() != Road.Step.OVER && road.step() != Road.Step.LEARN && road.run().stage().stage < to && ++steps < 2000) {
+            switch (road.step()) {
+                case DOORS -> road.pick(0);
+                case FIGHT -> {
+                    Fight f = road.enter(null);
+                    for (Unit e : f.foes) {
+                        e.affix = null;
+                        e.hp = 0;
+                    }
+                    f.play(GUARDS);
+                    road.done(f);
+                }
+                case REST -> road.pick(2);
+                case DRINKS -> road.pick(road.choices().size() - 1);
+                default -> { }
+            }
+        }
+        roadStepped(now);
+        return null;
+    }
+
     /** The answer to a flip: turn the offered die over, or keep the dice as they lie. */
     void flip(boolean turn) {
         if (state != State.CHOOSING || flipDie < 0 || fight.asks() != Fight.Ask.FLIP) return;

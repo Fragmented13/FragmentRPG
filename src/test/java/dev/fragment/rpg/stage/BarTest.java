@@ -620,6 +620,7 @@ class BarTest {
             while (!run.over()) {           // Run.play, with a stage player listening to every fight
                 StagePlayer stage = new StagePlayer(K, A, null);
                 Run.Door[] two = run.doors();
+                run.settle(player);
                 Fight fight = run.enter(two == null ? Run.Door.PLAIN : player.door(run, two[0], two[1]), stage);
                 stage.watch(fight.party, fight.foes);
                 fight.play(player);
@@ -627,6 +628,7 @@ class BarTest {
                 run.done(fight);
                 if (run.resting()) {
                     run.rest(run.feast() ? Run.Rest.CAMP : player.rest(run));
+                    run.settle(player);
                     player.drinks(run);
                     run.walk();
                 }

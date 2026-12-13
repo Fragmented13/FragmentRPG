@@ -1,0 +1,21 @@
+20000 runs a row, two fails allowed; the share of runs cleared
+lets go                  coop   solo
+every skill              67.8   66.9
+the newest               62.6   64.6
+LETS_GO                  67.0   67.0
+Tank Shield Bash         66.1       
+Tank Bulwark             65.1       
+Tank Slam                66.6       
+Tank Hold the Line       66.5       
+Warrior Heavy Blow       65.1       
+Warrior Cleave           66.5       
+Warrior Shatter          68.0       
+Warrior Sunder           67.3       
+Healer Mend              67.2       
+Healer Smite             66.3       
+Healer Ward              66.4       
+Healer Sanctuary         66.9       
+Mage Frost Bolt          67.1   67.0
+Mage Lava Wave           68.0   64.9
+Mage Earth Armor         67.7   66.8
+Mage Black Hole          65.5   64.6

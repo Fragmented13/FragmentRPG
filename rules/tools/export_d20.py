@@ -121,7 +121,8 @@ for key, val in M.D.items():
 k.update(IN_CODE)
 write("rules.json", "{\n" + ",\n".join(" %s: %s" % (json.dumps(key), json.dumps(val)) for key, val in k.items()) + "\n}\n")
 write("skills.json", rows([skill(s) for s in M.SK.values()]))
-heroes = [unit(n, t, "hero", dict(power=M.POWER[n], reaction=M.REACT[n][0])) for n, t in M.HEROES.items()]
+heroes = [unit(n, t, "hero", dict(power=M.POWER[n], reaction=M.REACT[n][0], letsGo=list(M.LETS_GO.get(n, ()))))
+          for n, t in M.HEROES.items()]
 allies = [unit(n, t, "ally", dict(trick="pack") if n == "Wolf" else None) for n, t in M.ALLIES.items()]
 write("classes.json", rows(heroes + allies))
 # encounter(): the pool of normal enemies in the model's order, the witch from stage 4, one mini-boss and one boss

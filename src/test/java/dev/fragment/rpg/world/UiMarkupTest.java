@@ -450,7 +450,7 @@ class UiMarkupTest {
         Look look = Look.load();
         Rules k = Rules.defaults();
         RulesData d = RulesData.defaults();
-        int commands = 0, questions = 0;
+        int commands = 0, questions = 0, skills = 0;
         java.util.Set<String> pictures = new java.util.TreeSet<>();
         for (String kind : List.of("coop", "solo")) {
             for (long seed = 1; seed <= 3; seed++) {
@@ -470,7 +470,12 @@ class UiMarkupTest {
                         }
                         for (dev.fragment.rpg.stage.Road.Choice c : road.choices()) {
                             pictures.add(c.picture());
-                            assertTrue(kit.has(look.roadPiece(c.picture())), c.picture() + ": look.json kit.road names no piece of the kit for it");
+                            if (c.picture().startsWith(dev.fragment.rpg.stage.Road.SKILL)) {
+                                assertTrue(kit.has(Roadside.piece(kit, look, c)), c.picture() + ": no picture of the kit for the skill");
+                                skills++;
+                            } else {
+                                assertTrue(kit.has(look.roadPiece(c.picture())), c.picture() + ": look.json kit.road names no piece of the kit for it");
+                            }
                         }
                     }
                     switch (road.step()) {
@@ -491,6 +496,10 @@ class UiMarkupTest {
                             sim.drinks(r);
                             road.pick(road.choices().size() - 1);
                         }
+                        case LEARN -> {
+                            dev.fragment.rpg.rules.Run.Learn l = r.learning();
+                            road.pick(l.options().indexOf(sim.leave(r, l)));
+                        }
                         default -> { }
                     }
                 }
@@ -503,6 +512,7 @@ class UiMarkupTest {
         commands += check(back, ids, "the bar given back to the fight");
         assertTrue(questions > 100, "the runs asked " + questions + " questions");
         assertTrue(pictures.containsAll(List.of("door-plain", "camp", "breather", "on", "boss", "mini")), "the runs showed " + pictures);
+        assertTrue(skills > 0, "no run reached a level that brought a fifth skill");
         assertTrue(commands > 1000, commands + " commands");
     }
 

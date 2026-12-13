@@ -2844,3 +2844,44 @@ installed with his world closed. **0.1.45 is installed**; RPGTEST is open at his
 Open: the replacing of a skill (next, the rules' way); a loss's checkpoint, a trap and a run's end are not seen in
 the game yet; the road's pictures are stand-ins; a run is not saved between sessions (`Run` has no save yet).
 
+
+## 2026-12-12, 22:10 Central to 23:05: a fifth skill is a pick (0.1.46, 0.1.47)
+
+His call (22:06 his time): "we can do replacing mechanic if learning new spell you can get rid of one for that one".
+Done the rules' way, in the order the notes ask:
+- **The d20 tab** (rev 426 to 428): a row in his calls, and "Four skills on the bar" under What a hero carries: the
+  bar holds the Strike, four skills and the class power on keys 1 to 6; a level that brings a fifth asks which of
+  the five to let go, the new one included; the new one takes the key of the one let go; gone for the run, and a
+  loss back to a checkpoint takes the pick back with the level. Then "Four skills in the simulator" with the
+  numbers below. `docs/design/d20-draft.md` refreshed from the tab (rev 428).
+- **The model** (`rules_d20.py`): `CARRY=4`, `LETS_GO` (each class's pick), `known()` and `carried()`; a hero's kit is
+  a function of its level, since the simulated player's pick is fixed. `SET=slice3` (`CARRY=0`) is the rules as they
+  stood before; `results/d20/slice3/` holds their tables (`runs 60`, `fights 200` and `trace 1` under `SET=slice3`
+  were compared with the committed model first, character for character). 3,690 checks (12 new, and slice3's trace).
+  `tables_d20.py` has a parts row for the limit; the tables, the run lines and the run log are made again; the 50
+  fight logs did not change (level 5).
+- **Which skill the simulated player lets go**: counted first (600 runs, the skill each hero used least from level 9
+  with every skill: the Tank's Taunt 10.1% of his actions, the Warrior's Rally 0.1%, the Healer's Circle 0.8%, the
+  Mage's Explosion 2.6%), then measured: `tools/lets_go_d20.py` (1,000 runs a row, 26 rows) and its Java twin, the
+  simulator's `letsgo`, which printed the same 26 numbers to the digit and then 20,000 runs a row in 7 minutes
+  (`results/d20/lets_go.txt`). Every skill 67.8 and 66.9; the least used let go 67.0 and 67.0; the new one let go
+  every time (what the bar showed before 0.1.46) 62.6 and 64.6; the least used is the best pick of each class or
+  within a point of it (the Warrior's Shatter 68.0). Without a healer 58.4 and 63.4 (every skill 59.4 and 62.9).
+  **No retune.** The 1,000-run tables show 65.1 and 65.4 for the same rules (`TablesTest` now holds them within 3
+  points of the tab's 67.0, 67.0, 58.4 and 63.4).
+- **The Java rules**: `Rules.CARRY`, `UnitDef.letsGo` (classes.json, from the model), `learned`, `letGo`,
+  `carriedAt`, `carry`; `Unit.kit` settable; `Run.learning()`, `leave(skill)`, `settle(player)`; `enter` and `walk`
+  refuse while a hero has a skill to let go; the checkpoint keeps each member's bar; `Player.leave` (default: the
+  class's pick). `RunTest`: three new tests worked by hand (the question at level 9, a camp's question at 11, a hero
+  met outside a run). The simulator's own run loops settle after the doors and after a rest.
+- **The road**: step LEARN (one cell a skill, the new one last; its card and the ribbon "Let one skill go"; what each
+  pick did, said once), before the doors or the potions. `RoadTest.theRoadAsksWhichSkillToLetGo`; `byRoad` and
+  `UiMarkupTest` answer it. `/rpg skip <stage>` for testing: stages won by the rules alone up to that stage.
+- 199 tests. 0.1.46: validation boot exit 0 (no FAIL), full boot on a copy of RPGTEST exit 0, installed with his world
+  closed, and **seen in his game** (seed 3, coop, skipped to stage 16): the three heroes' questions, answered by
+  clicks and by a key, and each hero's bar in stage 16's fight with the new skill on the key of the one let go. One
+  fault: the card's "In its place" was cut to "In its pla..."; **0.1.47** says "Instead" (both boots exit 0,
+  installed, looked at in the game). RPGTEST is open at his flat space, no run on, the hotbar on its first slot.
+
+Open: the road's question has stand-in pictures for most skills (the Strike's), as the bar has; a run is not saved
+between sessions; a loss's checkpoint, a trap and a run's end are still not seen in the game.

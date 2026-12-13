@@ -2,10 +2,14 @@ package dev.fragment.rpg.rules.sim;
 
 import dev.fragment.rpg.rules.Dice;
 import dev.fragment.rpg.rules.Fight;
+import dev.fragment.rpg.rules.Order;
+import dev.fragment.rpg.rules.Player;
 import dev.fragment.rpg.rules.Rng;
+import dev.fragment.rpg.rules.Roll;
 import dev.fragment.rpg.rules.Rules;
 import dev.fragment.rpg.rules.RulesData;
 import dev.fragment.rpg.rules.Run;
+import dev.fragment.rpg.rules.Skill;
 import dev.fragment.rpg.rules.Stage;
 import dev.fragment.rpg.rules.Stats;
 import dev.fragment.rpg.rules.Supplies;
@@ -31,6 +35,7 @@ import java.util.function.Consumer;
  *   trace [seed=1]      the first boss fight for four heroes, every roll printed
  *   lines [n=300]       one line a run for each party: stages cleared, where it lost, potions bought, minutes
  *   runlog [n=1]        whole runs fight by fight, every roll printed (rules/tools/run_log_d20.py is its twin)
+ *   letsgo [n=10000]    which skill a hero lets go when a level brings one past the bar (rules/tools/lets_go_d20.py)
  * </pre>
  *
  * Party names choose the parties (coop solo coop-nh solo-nh). A trailing KEY=value, or KIND.key=value as in BOSS.dmg=1.9,
@@ -72,6 +77,7 @@ public final class Sim {
             case "runlog" -> runlog(k, data, arg > 0 ? arg : 1, kinds.isEmpty() ? Parties.names() : kinds, out);
             case "cues" -> cues(k, data, arg > 0 ? arg : 1, out);
             case "pace" -> pace(k, data, arg > 0 ? arg : 200, kinds.isEmpty() ? List.of("coop", "solo") : kinds, out);
+            case "letsgo" -> letsGo(k, data, arg > 0 ? arg : 10000, out);
             default -> trace(k, data, arg > 0 ? arg : 1, out);
         }
         System.out.print(buf);
@@ -128,6 +134,7 @@ public final class Sim {
                     Stage st = run.stage();
                     dev.fragment.rpg.stage.StagePlayer stage = new dev.fragment.rpg.stage.StagePlayer(k, actions, null);
                     Run.Door[] two = run.doors();
+                    run.settle(player);
                     Fight f = run.enter(two == null ? Run.Door.PLAIN : player.door(run, two[0], two[1]), stage);
                     stage.watch(f.party, f.foes);
                     f.play(player);
@@ -148,6 +155,7 @@ public final class Sim {
                     run.done(f);
                     if (run.resting()) {
                         run.rest(run.feast() ? Run.Rest.CAMP : player.rest(run));
+                        run.settle(player);
                         player.drinks(run);
                         run.walk();
                     }
@@ -236,6 +244,100 @@ public final class Sim {
         }
     }
 
+    /** A row of letsGo: the bar's limit, and what a class lets go in place of classes.json's pick ("" for the new skill). */
+    private record Pick(String name, int carry, java.util.Map<String, String> instead, List<String> kinds) { }
+
+    /**
+     * Which skill a hero lets go when a level brings one past the bar (Angel, Dec 12): rules/tools/lets_go_d20.py's rows
+     * and draws (n runs of a party from one Rng(77), two fails allowed; on 1,000 runs it prints that tool's numbers), on
+     * as many runs as the Java rules play in the time. Every class keeps its own pick (classes.json letsGo) in a row that
+     * changes another's.
+     */
+    public static void letsGo(Rules base, RulesData data, int n, Consumer<String> out) {
+        List<String> both = List.of("coop", "solo");
+        List<Pick> rows = new ArrayList<>();
+        java.util.Map<String, String> newest = new java.util.HashMap<>();
+        for (UnitDef d : data.heroes()) newest.put(d.name, "");
+        rows.add(new Pick("every skill", 0, java.util.Map.of(), both));
+        rows.add(new Pick("the newest", base.CARRY, newest, both));
+        rows.add(new Pick("LETS_GO", base.CARRY, java.util.Map.of(), both));
+        for (String cls : List.of("Tank", "Warrior", "Healer", "Mage")) {
+            UnitDef d = data.hero(cls);
+            for (Skill x : d.kitAt(15)) {
+                if (x.strike || (!d.letsGo.isEmpty() && d.letsGo.get(0) == x)) continue;
+                rows.add(new Pick(cls + " " + x.name, base.CARRY, java.util.Map.of(cls, x.name), cls.equals("Mage") ? both : List.of("coop")));
+            }
+        }
+        record Job(int row, String kind) { }
+        List<Job> jobs = new ArrayList<>();
+        for (int r = 0; r < rows.size(); r++) for (String kind : rows.get(r).kinds()) jobs.add(new Job(r, kind));
+        java.util.Map<Job, Double> got = new java.util.concurrent.ConcurrentHashMap<>();
+        jobs.parallelStream().forEach(job -> {
+            Pick row = rows.get(job.row());
+            Rules k = base.copy();
+            k.CARRY = row.carry();
+            SimPlayer sim = new SimPlayer(k, data);
+            Player p = new Player() {
+                @Override
+                public Quick quick(Fight f, Unit u) {
+                    return sim.quick(f, u);
+                }
+
+                @Override
+                public Order order(Fight f, Unit u) {
+                    return sim.order(f, u);
+                }
+
+                @Override
+                public int flip(Fight f, Roll roll) {
+                    return sim.flip(f, roll);
+                }
+
+                @Override
+                public boolean onrush(Fight f, Unit u) {
+                    return sim.onrush(f, u);
+                }
+
+                @Override
+                public Run.Door door(Run run, Run.Door a, Run.Door b) {
+                    return sim.door(run, a, b);
+                }
+
+                @Override
+                public Run.Rest rest(Run run) {
+                    return sim.rest(run);
+                }
+
+                @Override
+                public void drinks(Run run) {
+                    sim.drinks(run);
+                }
+
+                @Override
+                public Skill leave(Run run, Run.Learn l) {
+                    String want = row.instead().get(l.member().name);
+                    if (want == null) return sim.leave(run, l);
+                    Skill s = want.isEmpty() ? l.learned() : data.skill(want);
+                    return l.options().contains(s) ? s : l.learned();
+                }
+            };
+            Rng rng = new Rng(77);
+            int won = 0, total = Run.plan(k).size();
+            for (int i = 0; i < n; i++) {
+                Run run = new Run(k, data, Parties.heroes(data, job.kind()), Parties.allies(data, job.kind()), rng, 2);
+                run.play(p);
+                if (run.cleared() == total) won++;
+            }
+            got.put(job, 100.0 * won / n);
+        });
+        out.accept(n + " runs a row, two fails allowed; the share of runs cleared");
+        out.accept(Fmt.pad("lets go", -22) + " " + Fmt.pad("coop", 6) + " " + Fmt.pad("solo", 6));
+        for (int r = 0; r < rows.size(); r++) {
+            Double c = got.get(new Job(r, "coop")), so = got.get(new Job(r, "solo"));
+            out.accept(Fmt.pad(rows.get(r).name(), -22) + " " + Fmt.f(c, 6, 1) + " " + (so == null ? Fmt.pad("", 6) : Fmt.f(so, 6, 1)));
+        }
+    }
+
     /** One fight as a run met it. */
     private record Met(Stage st, double healthIn, int potionsIn, Fight.Result res, double minutes, double healthLeft, int drunk, int dice) { }
 
@@ -262,6 +364,7 @@ public final class Sim {
                 while (!run.over()) {
                     Stage st = run.stage();
                     Run.Door[] doors = run.doors();
+                    run.settle(player);
                     Fight f = run.enter(doors == null ? Run.Door.PLAIN : player.door(run, doors[0], doors[1]), null);
                     double in = Run.share(run.party);
                     int pots = run.supplies.potions;
@@ -270,6 +373,7 @@ public final class Sim {
                     run.done(f);
                     if (run.resting()) {
                         run.rest(run.feast() ? Run.Rest.CAMP : player.rest(run));
+                        run.settle(player);
                         player.drinks(run);
                         run.walk();
                     }
@@ -497,6 +601,7 @@ public final class Sim {
                     Stage st = run.stage();
                     // the fight is made inside enter(), and its first line (the order) comes with it: head it first
                     List<String> held = new ArrayList<>();
+                    run.settle(player);
                     Fight f = run.enter(door, new TextLog(held::add));
                     StringBuilder b = new StringBuilder("stage " + st.stage + ":");
                     for (Unit p : f.party) b.append(' ').append(p.name).append(' ').append(p.hp).append('/').append(p.maxHp);
@@ -515,6 +620,7 @@ public final class Sim {
                     run.done(f);
                     if (run.resting()) {
                         run.rest(run.feast() ? Run.Rest.CAMP : player.rest(run));
+                        run.settle(player);
                         player.drinks(run);
                         run.walk();
                     }

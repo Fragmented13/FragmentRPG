@@ -150,6 +150,9 @@ public final class Rules {
     public double ARMOURED, REGEN, VENGE, SPLIT;
     public int SWIFT;
 
+    // the bar: a hero carries this many skills beside its Strike; a level that brings one more asks which to let go
+    // (Run.learning). 0: every skill of its level
+    public int CARRY;
     // the run's shape
     public int ACTS, ACT_STAGES, MINI_AT, BOSS_AT, ACT_LEVELS, LEVEL_EVERY, ESCORTS;
     /** Normal enemies in a normal fight, by act. */

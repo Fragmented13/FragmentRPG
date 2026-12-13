@@ -509,10 +509,19 @@ the same arena, the party bound again after a level, a camp or a checkpoint (`Ba
 fight at once, for testing. Seen in his game through stages 1 to 10. A click on a plate aims at its unit, and a
 click is read against the picture where the game names no creature (`Input.plateAt`, `Input.unitAt`).
 **His call of Dec 12 (22:06 his time) on the fifth skill: "replacing mechanic if learning new spell you can get rid
-of one for that one"**: the bar keeps four skills, and a hero who learns one more picks which of the five to leave
-behind (the new one too). It goes the rules' way: the d20 tab, the model and the simulator, Java, then the road
-asks it in the game. Mine to do when bosses get their pass, in the model: the Chieftain wild only while enraged, a
-trick for the mini-boss, and a boss that is the act's hardest fight for four heroes too.
+of one for that one"**: a hero carries four skills beside its Strike, and a level that brings one more asks which of
+the five to let go (the new one too); the new one takes the key of the one let go. **Done the rules' way the same
+night, as 0.1.46 and 0.1.47, installed and seen in his game** (d20 tab, "Four skills on the bar"; tech notes, "The bar's
+four skills" and "0.1.46 and 0.1.47: a fifth skill is a pick"): the model's `CARRY` (4) and `LETS_GO` (each class's pick, the skill the simulated player used least from
+level 9: Taunt, Rally, Circle, Explosion), `SET=slice3` and `results/d20/slice3` the rules before it; the Java rules'
+`Run.learning`/`leave` (a level as the doors are drawn or at a camp; the checkpoint keeps each bar), `UnitDef.letsGo`,
+`carriedAt`; the road's LEARN step; `/rpg skip <stage>` (a tester's tool: stages won by the rules alone up to that
+stage, stopping where a hero has a skill to let go). On 20,000 runs a row (the simulator's `letsgo`, the model's
+`tools/lets_go_d20.py`'s twin, equal to it on 1,000): every skill 67.8% and 66.9%, the four with the least used let
+go 67.0% and 67.0%, always the new one let go (what the bar showed before) 62.6% and 64.6%: no retune. It comes once
+a run for each hero today (the Tank, the Warrior and the Healer at 9, the Mage at 11). Mine to do when bosses get
+their pass, in the model: the Chieftain wild only while enraged, a trick for the mini-boss, and a boss that is the
+act's hardest fight for four heroes too.
 Waiting for the art pass (Art after the game), and P3's own: of P3.4's first slice, the bolt, a camera that is on
 the target before a bolt lands and an arcane bolt of our own in place of 0.1.29's stand-in; Fireball's and Frost
 Bolt's flights stay as they are, at his word. Still his: his eyes on the new arcane hit, how the four weights and
@@ -623,11 +632,11 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   cue, and `pace n` adds up how long whole runs take to play.
 - The d20 model: `rules/rules_d20.py` (from `rules/`: `python3 rules_d20.py fights |
   runs | met | tiers | tune | trace`, party names and `KEY=value` as in v0.3's model; a key is one of its own `D` or of
-  `rules_v0`'s `K`; `SET=core` is step 2's model, `SET=slice1` the first slice's and `SET=slice2` the rules as taken on
-  Dec 11, before his ladder and the Onrush declared first). Its Java twin is
+  `rules_v0`'s `K`; `SET=core` is step 2's model, `SET=slice1` the first slice's, `SET=slice2` the rules as taken on
+  Dec 11, before his ladder and the Onrush declared first, and `SET=slice3` Dec 12's before the bar's four skills). Its Java twin is
   `dev.fragment.rpg.rules`, which plays its default path only: a switch for a draft that was left out works in the
   model alone, and `export_d20.py` fails if one changes its value (port the rule first). A number of it changes in the draft tab first, then in `D`; `python3 tools/check_d20.py` must pass
-  (3,678 checks, three of them that `SET=core`, `SET=slice1` and `SET=slice2` still play their traces: a new rule draws nothing
+  (3,690 checks, four of them that `SET=core`, `SET=slice1`, `SET=slice2` and `SET=slice3` still play their traces: a new rule draws nothing
   and changes no choice while its key is off; before a slice's tables move to their own folder, `runs 60` and
   `fights 200` under the new set are compared with the committed model's), and
   `python3 tools/tables_d20.py` makes the tables in `rules/results/d20/` again (about 14 minutes, in the

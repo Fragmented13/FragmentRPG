@@ -84,6 +84,25 @@ final class RpgCommand extends AbstractCommandCollection {
             String why = b.winNow();
             if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
         }));
+        addSubCommand(new Simple("skip", "A tester's tool: on a run's road, every stage before this one is won at once by the rules (no creature stands), stopping where a hero has a skill to let go", (ctx, store, ref, player, world, w) -> {
+            Battle b = Battles.get(player.getUuid());
+            if (b == null) {
+                ctx.sendMessage(Message.raw("You are not in a run.").color("#ff8a7a"));
+                return;
+            }
+            int to;
+            try {
+                to = w.length > 0 ? Integer.parseInt(w[0]) : 0;
+            } catch (NumberFormatException e) {
+                to = 0;
+            }
+            if (to < 1) {
+                ctx.sendMessage(Message.raw("/rpg skip <stage>: the stage to stop at, 2 to 27.").color("#ff8a7a"));
+                return;
+            }
+            String why = b.skipTo(to, System.currentTimeMillis());
+            if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
+        }, "stage"));
         addSubCommand(new Simple("stop", "End the fight or the check you are in, and put everything back (stop hit: a quarter second after the fight's next hit)", (ctx, store, ref, player, world, w) -> {
             Battle b = Battles.get(player.getUuid());
             if (w.length > 0 && w[0].equalsIgnoreCase("hit")) {

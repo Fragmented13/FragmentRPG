@@ -42,6 +42,7 @@ Every part of this draft rests on a call you made on Dec 10. What I added after 
 | The two ranks stand as two columns | "i think the 2 columns are best. so the screen doesnt stretch 100 blocks out" | Dec 11, in the chat, on the first board. A fight: two ranks. A trial build stands the columns and the line in your game before the fight is built on either |
 | More results on the die: a wider crit, and a 20 above it. A proposal of yours, not decided | "rolling a 1-4 misses 5-8 halfs 9-16 hits 17-19 crits and 20 is a better crit" | Dec 11, in the chat. More results on the die: your ladder, where it is measured; open questions |
 | The die's ladder: B, earned by Luck (a party member crits one face lower for every 3 Luck, from 17 at the most; enemies on a 20 alone), and a natural 20 does a quarter more than a crit | "Yea I agree with you with that; Think B is best" | Dec 12, in the chat. More results on the die: your ladder; it goes into the model and the Java rules with Onrush declared before the blow |
+| A hero carries four skills beside the Strike. A level that brings one more asks which of the five to let go, the new one too, and the new one takes the key of the one let go | "Well we can do replacing mechanic if learning new spell you can get rid of one for that one no? That would be a lot better i would think, cause what if we add more and more skills and whatnot" | Dec 12, in the chat. What a hero carries: four skills on the bar. It goes into the model, the Java rules and the road, in that order |
 
 ## Why change: most fights carry little risk today
 
@@ -225,6 +226,20 @@ The flip is every hero's tool on the die. Dice kept from camp are one style's ma
 | Vigil | Healer | When a blow leaves an ally under a third of their health, she mends them at once: a small mend for 5 mana, once a round |
 
 The names are working names. Step In and Payback follow the paper games. The Mage's is new: on paper hers turned a narrow hit into a graze, which the sidestep now does for everyone. The Healer's on paper stood a fallen ally back up, which the simulator found far too strong for one reaction.
+
+**Four skills on the bar.** Your call of Dec 12. The bar holds the Strike, four skills and the class power on keys 1 to 6; Guard, the Signature and the potion are 7 to 9. When a level brings a fifth skill, you pick which of the five to let go, the new one included. The new one takes the key of the one let go, so the other keys keep their skills. What is let go is gone for the run, and a loss that sends the party back to a checkpoint takes the pick back with the level.
+
+With today's kits it comes once a run for each hero: the Warrior, the Healer and the Tank at level 9 (Sunder, Sanctuary, Hold the Line), the Mage at 11 (Black Hole). No ally learns more than three skills. The Mage's Explosion still takes her Fireball's place at level 5, as an upgrade, not a pick. The road asks where the level comes: before a stage's doors, or at a camp.
+
+**Four skills in the simulator.** The bar's limit costs four heroes under a point and a hero with three allies nothing, so the enemies' numbers stay as they are. Whole runs, two fails allowed, 20,000 a row. The Java rules play the model's runs draw for draw here: on 1,000 runs a row they print its numbers to the digit.
+
+| Which skill goes | Four heroes | A hero with three allies |
+| --- | --- | --- |
+| None: every skill, as before | 67.8% | 66.9% |
+| The least used | 67.0% | 67.0% |
+| Always the new one (what the bar showed until now, with room for four) | 62.6% | 64.6% |
+
+The simulated player lets go the skill it used least from level 9 when it carried them all: the Tank's Taunt, the Warrior's Rally, the Healer's Circle, the Mage's Explosion. Against every other pick of its class, that is the best or within a point of it (the Warrior letting Shatter go: 68.0%), and a row is good to about a third of a point. Of the new skills, Black Hole is the one a party misses most when it alone goes: 65.5% and 64.6%. Without a healer the two parties clear 58.4% and 63.4% (every skill: 59.4% and 62.9%). A hero met at a level outside a run carries the same picks. `rules/tools/lets_go_d20.py` and the simulator's `letsgo` make the rows.
 
 **Styles.** A style is one rule on the die, the keyword it leans on, and a look. A hero changes into it during a run, once its deed is done, as in your Nov 29 example of a boss killed with a fire spell. The change is an event, played where the deed happens: your answer of Dec 10. Once unlocked, a new run can start in it. A hero changes style once in a run for now. A second change may come when the game is complete: your call of Dec 10.
 
@@ -773,5 +788,4 @@ You answered all thirteen below on Dec 10. The last one, taking the rules, you a
 The question open since the evening of Dec 11 was answered on Dec 12; none is open.
 
 - [x] **Your ladder.** For everyone from the start (A), earned by Luck (B), or the die left as it is? My proposal is B, with a 20 that does a quarter more. More Luck then means better odds at the top of the die, a 4 still misses, and your 17 to 20 is where the Warrior ends up. The numbers are under "More results on the die: your ladder".
-
   Your answer, Dec 12: "Yea I agree with you with that; Think B is best". Taken as B as proposed, a 20 that does a quarter more included.

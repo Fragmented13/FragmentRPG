@@ -24,9 +24,10 @@ path that was taken.
 
 Party names choose the parties (coop solo coop-nh solo-nh). A trailing KEY=value (or KIND.key=value, as in
 BOSS.dmg=1.2) changes one number for that call: a key of D below, or of rules_v0's K. SET=core puts back the model
-as step 2 tuned it, before the three calls and the slices, SET=slice1 the model as the first slice left it, and
-SET=slice2 the rules as Angel took them on Dec 11, before his ladder and the Onrush declared first (results/d20/core,
-slice1 and slice2 hold their tables, and the model still plays them roll for roll).
+as step 2 tuned it, before the three calls and the slices, SET=slice1 the model as the first slice left it,
+SET=slice2 the rules as Angel took them on Dec 11, before his ladder and the Onrush declared first, and SET=slice3 the
+rules as they stood on Dec 12 before the bar's four skills (results/d20/core, slice1, slice2 and slice3 hold their
+tables, and the model still plays them roll for roll).
 
 What is in it
   the die       One d20 by whoever acts, plus BONUS, against the target's Armour (a blade, a claw, an arrow) or its
@@ -59,6 +60,11 @@ What is in it
                 archer's Shot the lowest share of health, a Hex by Threat). A back-rank target has COVER more
                 Armour against arrows while its front holds. When a front is empty its back is the front. A move
                 on a whole rank (Sweep, Volley) is not pulled by Taunt.
+  the bar       A hero carries CARRY (4) skills beside its Strike, and its class power besides. A level that brings
+                one more lets one of the five go, the new one too, and the new one takes the key of the one let go
+                (Angel, Dec 12). Which one is LETS_GO's, by class: the simulated player's pick, and what a hero met at
+                a level outside a run carries; a run needs no record of its picks, since they follow from the level.
+                An upgrade (the Mage's Explosion over her Fireball) still takes what it upgrades, as in v0.3.
   the run       27 stages as in v0.3. After a stage the party goes on (nothing mends and the fallen stay down),
                 takes a breather (once between two camps: part of its health back, the fallen up) or camps (one
                 food: the fallen up, health and flips back, the trader, and the Dungeon gains a die). A mini-boss,
@@ -101,8 +107,7 @@ What is in it
                 mana back (ECHO=0), and a Vigil that stood a fallen ally back up (RAISE).
 
 What is not in it yet, by the draft's own order: trophies, dice as gear, weapon properties, rank passives, styles,
-camp actions, events as checks, the nemesis, a boss that acts between turns. The bar's limit of five skills is not
-played either: a hero uses every skill of its level, and its class power besides.
+camp actions, events as checks, the nemesis, a boss that acts between turns.
 
 Every random draw comes from rules_v0's Rng (SplitMix64). A d20 is 1 + int(unit() * 20), a d4 is 1 + int(unit() * 4).
 A move draws in this order: its d20; a second d20 if any of its targets makes it two dice; the attacker's Chill d4;
@@ -113,7 +118,7 @@ import sys
 import rules_v0 as R0
 from rules_v0 import K, S, Rng, HEROES, ALLIES, ENEMIES, POOL, PARTIES, HEROES_IN, plan, minutes
 
-VERSION = "d20 rules: the core, Angel's three calls, class powers and tricks, sidesteps and reactions, his ladder (way B) and the Onrush declared first, tuned 2026-12-12"
+VERSION = "d20 rules: the core, Angel's three calls, class powers and tricks, sidesteps and reactions, his ladder (way B), the Onrush declared first and the bar's four skills, 2026-12-12"
 
 # The draft's numbers, and this model's own where the draft has none (results/d20/README.md lists which).
 D = dict(
@@ -191,6 +196,10 @@ D = dict(
     RAISE=0.0,          # the first draft of her reaction, measured and left out (results/d20): an ally who falls
     RAISE_USES=1,       # stands back up at this share of its health, so many times until the next camp and once a
                         # fight at most (RAISE_USES 0: once every fight)
+    # the bar (Dec 12)
+    CARRY=4,            # a hero carries this many skills beside its Strike: keys 2 to 5, with its class power on 6.
+                        # A level that brings one more lets one of them go, the new one too, and the new one takes
+                        # the key of the one let go (Angel, Dec 12). 0: every skill of its level, as before
     # the run. The model's own numbers, all of them
     LEVEL_AT=0,         # 0: a level-up comes where it is earned, as in v0.3; 1: it is chosen at a camp, so a party
                         # that goes on carries it (the draft's first wording; what it costs is in results/d20)
@@ -230,6 +239,10 @@ UNDEAD = ("Zombie", "Ghoul", "Skeleton Archer")
 POWER = {"Tank": "Grit", "Warrior": "Onrush", "Mage": "Draw Deep", "Healer": "Daybreak"}       # working names
 REACT = {"Tank": ("Step In", "STEP_IN"), "Warrior": ("Payback", "PAYBACK"), "Mage": ("Afterglow", "AFTERGLOW"),
          "Healer": ("Vigil", "VIGIL")}          # a class's first reaction and the key that turns it off
+# What a class lets go when a level brings a skill past CARRY: the first of these it carries, else the new skill.
+# It is the simulated player's pick, and what a hero met at a level outside a run carries. Each is the skill the
+# simulated player used least from level 9 when it carried every skill (tools/lets_go_d20.py measures the others)
+LETS_GO = {"Tank": ("Taunt",), "Warrior": ("Rally",), "Mage": ("Explosion",), "Healer": ("Circle",)}
 # What a move on several targets covers: the enemy's front rank, its back rank, one rank of the caster's choice.
 # Any other move on "all" covers everyone if it is a spell and the front rank if it is a blow.
 AREA = {"Cleave": "front", "Slam": "front", "Sweep": "front", "Explosion": "rank", "Volley": "back"}
@@ -256,13 +269,15 @@ ENEMY_SPEED = {"Wolf": 8}       # where a creature of the enemies' differs from 
 SETS = {
     "core": {"STAGGER_SOFT": 0, "GUARD_CUT": 1.0, "SPEED_FIXED": 0, "POWERS": 0, "TRICKS": 0, "AGI_PER_SIDE": 0,
              "REACTIONS": 0, "NORMAL.dmg": 1.39, "MINIBOSS.dmg": 1.39, "BOSS.dmg": 1.60, "COOP_DMG": 0.185,
-             "LUCK_PER_FACE": 0, "CRIT_TOP": 1.0, "ONRUSH_BEFORE": 0},
+             "LUCK_PER_FACE": 0, "CRIT_TOP": 1.0, "ONRUSH_BEFORE": 0, "CARRY": 0},
     "slice1": {"AGI_PER_SIDE": 0, "REACTIONS": 0,
                "NORMAL.dmg": 1.50, "MINIBOSS.dmg": 1.50, "BOSS.dmg": 1.73, "COOP_DMG": 0.19,
-               "LUCK_PER_FACE": 0, "CRIT_TOP": 1.0, "ONRUSH_BEFORE": 0},
+               "LUCK_PER_FACE": 0, "CRIT_TOP": 1.0, "ONRUSH_BEFORE": 0, "CARRY": 0},
     # the rules as taken on Dec 11, before his ladder and Onrush declared before the blow (Dec 12)
     "slice2": {"NORMAL.dmg": 1.76, "MINIBOSS.dmg": 1.76, "BOSS.dmg": 2.02, "COOP_DMG": 0.20,
-               "LUCK_PER_FACE": 0, "CRIT_TOP": 1.0, "ONRUSH_BEFORE": 0},
+               "LUCK_PER_FACE": 0, "CRIT_TOP": 1.0, "ONRUSH_BEFORE": 0, "CARRY": 0},
+    # the rules as they stood on Dec 12 with his ladder and the Onrush declared first, before the bar's four skills
+    "slice3": {"CARRY": 0},
 }
 AFFIXES = ("armoured", "swift", "regenerating", "vengeful", "splitting")
 DOORS = ("plain", "elite", "treasure", "trap", "shrine")
@@ -1277,8 +1292,40 @@ def encounter(st, rng, heroes=1):
     return foes
 
 
+def known(tmpl, level):
+    """The skills a class knows at a level, in its kit's order: an upgrade takes the place of what it upgrades."""
+    out = [n for lv, n in tmpl.get("kit", []) if lv <= level]
+    for new, old in tmpl.get("drop", {}).items():
+        if new in out and old in out:
+            out.remove(old)
+    return out
+
+
+def carried(name, level):
+    """The skills a hero carries at a level, its Strike first: learned a level at a time, and once it carries CARRY
+    beside its Strike, each new one lets one go by LETS_GO and takes its place."""
+    tmpl, out = HEROES[name], []
+    for lv in range(1, level + 1):
+        now, before = known(tmpl, lv), known(tmpl, lv - 1)
+        out = [n for n in out if n in now]
+        for n in now:
+            if n in before:
+                continue
+            if len(out) < 1 + D["CARRY"]:
+                out.append(n)
+                continue
+            five = [x for x in out if x != "Strike"] + [n]
+            let = next((x for x in LETS_GO.get(name, ()) if x in five), n)
+            if let != n:
+                out[out.index(let)] = n
+    return out
+
+
 def hero(name, level):
-    return Unit(name, HEROES[name], level, 0, K["HERO_BASE"], gear=R0.gear(level), traits=level // K["HERO_TRAIT_EVERY"], hero=True)
+    u = Unit(name, HEROES[name], level, 0, K["HERO_BASE"], gear=R0.gear(level), traits=level // K["HERO_TRAIT_EVERY"], hero=True)
+    if D["CARRY"]:
+        u.kit = [SK[n] for n in carried(name, level)]
+    return u
 
 
 def ally(name, level):

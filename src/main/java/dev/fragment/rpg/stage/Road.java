@@ -4,6 +4,7 @@ import dev.fragment.rpg.rules.Fight;
 import dev.fragment.rpg.rules.FightLog;
 import dev.fragment.rpg.rules.Rules;
 import dev.fragment.rpg.rules.Run;
+import dev.fragment.rpg.rules.Skill;
 import dev.fragment.rpg.rules.Unit;
 
 import java.util.ArrayList;
@@ -20,10 +21,15 @@ import java.util.Locale;
  * <p>Steps: DOORS (two doors by their tells, or one way on where an act's mini-boss or boss stands), FIGHT (the world
  * plays the fight that {@link #enter} gives and hands it back to {@link #done}), REST after a win (a camp, a breather
  * or on), DRINKS (a potion for a member who is hurt, until the party walks on; passed by when there is no potion or
- * nobody is hurt), and OVER. An act's boss leaves a feast: its camp is taken at once.
+ * nobody is hurt), and OVER. An act's boss leaves a feast: its camp is taken at once. LEARN comes where a level does
+ * (before the doors, or after a camp) when it brings a hero a skill past the bar's four: one cell a skill it may let
+ * go, the new one last (Angel, Dec 12); then the doors, or the potions.
  */
 public final class Road {
-    public enum Step { DOORS, FIGHT, REST, DRINKS, OVER }
+    public enum Step { DOORS, LEARN, FIGHT, REST, DRINKS, OVER }
+
+    /** A choice's picture that is a skill's own, as the bar shows it: this, then the rules' name of the skill. */
+    public static final String SKILL = "skill:";
 
     /**
      * One choice as a cell shows it (a picture by name, its name under it, a tag over its foot, open or veiled) and its
@@ -43,6 +49,8 @@ public final class Road {
     private final List<String> news = new ArrayList<>();
     /** The level the party had before the last step, to say a level-up once. */
     private int level;
+    /** Where the road goes once every skill learned past the bar has had its answer: the potions (after a camp), or the doors. */
+    private boolean drinksNext;
 
     public Road(Run run) {
         this.run = run;
@@ -92,6 +100,7 @@ public final class Road {
     public String ask() {
         return switch (step) {
             case DOORS -> doors == null ? "Onward" : "Pick a door";
+            case LEARN -> "Let one skill go";
             case REST -> "Rest?";
             case DRINKS -> "Potions";
             case FIGHT -> "Fight";
@@ -128,6 +137,10 @@ public final class Road {
                 for (Unit p : drinkers()) out.add(drink(p));
                 out.add(walkOn());
             }
+            case LEARN -> {
+                Run.Learn l = run.learning();
+                for (Skill s : l.options()) out.add(letGo(l, s));
+            }
             default -> { }
         }
         return out;
@@ -153,8 +166,16 @@ public final class Road {
                 if (r == Run.Rest.CAMP) news.add("The party camps: a food eaten, everyone whole again, flips and powers back"
                         + (run.dice() > 0 ? ". The Dungeon holds " + run.dice() + (run.dice() == 1 ? " die" : " dice") : ""));
                 if (r == Run.Rest.BREATHER) news.add("A breather: some health back" + (k.BREATHER_RAISES != 0 ? ", the fallen up" : ""));
-                levelled();
-                toDrinks();
+                rested();
+            }
+            case LEARN -> {
+                Run.Learn l = run.learning();
+                Skill gone = l.options().get(i);
+                run.leave(gone);
+                Unit u = l.member();
+                news.add(gone == l.learned() ? u.name + " lets " + gone.name + " go: the bar stays as it was"
+                        : u.name + " lets " + gone.name + " go: " + l.learned().name + " takes key " + (u.kit.indexOf(l.learned()) + 1));
+                learnOr(drinksNext);
             }
             case DRINKS -> {
                 List<Unit> d = drinkers();
@@ -211,8 +232,7 @@ public final class Road {
             if (run.feast()) {              // an act's boss leaves a feast: a camp that costs no food
                 run.rest(Run.Rest.CAMP);
                 news.add("A feast: the act's boss is down. Everyone is whole again, and the Dungeon's dice are gone");
-                levelled();
-                toDrinks();
+                rested();
             } else {
                 step = Step.REST;
             }
@@ -233,7 +253,28 @@ public final class Road {
         }
         doors = run.doors();            // a party a level short of the stage grows here (Run.begin)
         levelled();
-        step = Step.DOORS;
+        learnOr(false);
+    }
+
+    /** After a rest: a level a camp brought, then any skill it brought past the bar, then the potions. */
+    private void rested() {
+        levelled();
+        learnOr(true);
+    }
+
+    /** LEARN while a hero has a skill to let go; else the potions (after a rest) or the doors. */
+    private void learnOr(boolean drinks) {
+        Run.Learn l = run.learning();
+        if (l != null) {
+            if (step != Step.LEARN || drinksNext != drinks) news.add(l.member().name + " learns " + l.learned().name
+                    + ", and the bar holds " + k.CARRY + " skills: pick one to let go");
+            else news.add(l.member().name + " learns " + l.learned().name + ": pick one to let go");
+            drinksNext = drinks;
+            step = Step.LEARN;
+            return;
+        }
+        if (drinks) toDrinks();
+        else step = Step.DOORS;
     }
 
     private void toDrinks() {
@@ -308,6 +349,25 @@ public final class Road {
         }
         lines.add(new Line("Level", Integer.toString(run.level())));
         return new Choice("door-" + d.word, word(d), null, true, title, "Door", lines, "Click anywhere to go in");
+    }
+
+    /** A skill the hero may let go: one it carries (its key on the bar), or the one just learned. */
+    private Choice letGo(Run.Learn l, Skill s) {
+        Unit u = l.member();
+        boolean learned = s == l.learned();
+        int key = u.kit.indexOf(s) + 1;
+        List<Line> lines = new ArrayList<>();
+        if (learned) {
+            lines.add(new Line("Let go", s.name + ", just learned"));
+            lines.add(new Line("The bar", "stays as it is"));
+        } else {
+            lines.add(new Line("Let go", s.name + ", on key " + key));
+            lines.add(new Line("Instead", l.learned().name + ", on key " + key));
+        }
+        lines.add(new Line("Mana", s.cost == 0 ? "free" : Integer.toString(s.cost)));
+        lines.add(new Line("Gone", "for this run"));
+        return new Choice(SKILL + s.name, s.name, learned ? "new" : null, true, "Let " + s.name + " go", u.name, lines,
+                "Click anywhere to let it go");
     }
 
     private Choice onward() {

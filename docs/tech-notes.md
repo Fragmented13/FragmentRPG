@@ -200,6 +200,24 @@ print what the stage makes of them). 6,000 runs take about 8 s (the model: over 
 the six tables 37 s (the model: 14 minutes). `SimPlayer` is the model's player: `choose_action`, the flips,
 Onrush, the quick actions, doors, rests, drinking. Game code never calls it.
 
+**The bar's four skills** (Angel, Dec 12: "if learning new spell you can get rid of one for that one"; the model's
+`CARRY`, `LETS_GO`, `carried`; `SET=slice3` is the rules before it). A hero carries `Rules.CARRY` (4) skills beside
+its Strike: `Unit.kit` is no longer final, and a hero is built with `UnitDef.carriedAt(level, CARRY)`, its class's
+skills learned a level at a time with each one past the bar in the place of what `UnitDef.letGo` lets go (the first
+of `classes.json` `letsGo` it carries, else the new one; `UnitDef.carry` does the swap: the new skill takes the key
+of the one let go, so the other keys keep theirs). That is what a hero met outside a run carries (a `/rpg fight`, the
+simulator's `fights`) and the simulated player's pick (`Player.leave`'s default). In a run, `grow` keeps each hero's
+own bar: what it carried, less what an upgrade replaced (the Mage's Explosion over her Fireball), and what it learns
+(`UnitDef.learned(from, to)`) onto the bar while there is room, else a `Run.Learn` (the hero, the skill) on a queue.
+While `learning()` names one, `enter` and `walk` refuse; `leave(skill)` answers it with one of `Learn.options()` (the
+four it carries, then the new one). A level comes as the doors are drawn (`begin`) or at a camp, so the question
+comes there. The checkpoint saves each member's bar, and a loss gives back the bar it had there: a pick made since
+is asked again. `Run.play` asks the player (`settle`) after `doors()` and after a rest. With today's kits it comes
+once a run for each hero: the Tank, the Warrior and the Healer at level 9, the Mage at 11. **The simulator's
+`letsgo [n]`** plays `rules/tools/lets_go_d20.py`'s rows (every skill, always the new one, the classes' picks, and
+each other pick of each class) on the same draws: on 1,000 runs a row it printed that tool's 26 numbers to the digit
+on Dec 12, and 20,000 runs a row take about 7 minutes (results/d20/README.md has the numbers).
+
 **The tests** (99 since Dec 12, in `src/test/.../d20`): `TraceTest` (50 fight logs line for line, `rules/traces/d20`),
 `TablesTest` (six tables character for character, `rules/results/d20`; 1,200 runs one by one; one whole run of
 each party line for line, 4,161 lines since Dec 12; the clear rates within 3 points of the d20 tab), `RulesTest` (26 rules
@@ -2689,6 +2707,30 @@ veiled until the next camp), Potions for the hurt (drunk, and the road walking o
 (1 spent at stage 5; 5 at act 1's boss: an Armoured Trork Chieftain, a Swift Wolf, a Regenerating Zombie and an
 ambush), the feast, and act 2's first doors at level 6 (seed 3, coop). Not seen in the game yet: a loss and its
 checkpoint (the rules' runs hold it), a trap, the run's end.
+
+**0.1.46 and 0.1.47: a fifth skill is a pick** (Angel, Dec 12, 22:06 his time). Where a level brings a hero a skill
+past the bar's four (`Run.learning`, the rules' side above), the road's step is LEARN: before the doors where the
+level came with them, or before the potions where a camp brought it. One cell a skill the hero may let go, its four
+in the bar's order and the new one last (tagged "new"), each with its own picture as the bar shows it (`Road.SKILL` +
+the rules' name; `Roadside.piece` reads `look.json` `kit.moves` as `Deck.skillPiece` does, the Strike's where a
+skill has no picture yet, which is every skill of the Tank, the Warrior and the Healer today), the card "Let X go" by
+the hero's name with where the new one goes ("Instead: Sunder, on key 3") and its mana, the ribbon "Let one skill
+go". A card's label holds about nine letters: 0.1.46's "In its place" was cut in the game, and 0.1.47 says
+"Instead" (`RoadTest` holds the question's labels to eight). The road says who learns what once, and what each pick
+did ("Tank lets Taunt go: Hold the Line takes key 3"); a second hero's question follows, then the doors or the
+potions. `RoadTest.theRoadAsksWhichSkillToLetGo` walks a run to level 9 and answers three heroes; `byRoad` answers
+LEARN as the simulated player does, so the road's runs still equal `Run.play`'s; `UiMarkupTest` draws the
+question's cells and card in its six runs.
+- `/rpg skip <stage>` (a tester's tool, `Battle.skipTo`): from the road's question, the stages before that one are
+  won by the rules alone, with no creature in the world (the first door, the fight won by a player who guards with
+  every enemy at 0, going on, an act's boss's feast, no potion), and the road shows the first question on the way to
+  that stage (the rest after the stage before it), or a hero's question to let a skill go where one comes first.
+- **Seen in his game** (Dec 12, 23:53 to 00:00 his time; `/rpg run coop 3`, `/rpg skip 16`, Go on): "Level 9: the
+  party grows", the Tank's question (Shield Bash, Taunt, Bulwark, Slam, Hold the Line), Taunt let go by two clicks
+  ("Hold the Line takes key 3"), the Warrior's Rally by the key 4 and a click on the ground ("Sunder takes key 5"),
+  the Healer's new Sanctuary let go ("the bar stays as it was"), then stage 16's doors; in its fight the Warrior's
+  bar read Strike, Heavy Blow, Cleave, Shatter, Sunder, the Healer's Strike, Mend, Smite, Circle, Ward, the Tank's
+  Strike, Shield Bash, Hold the Line, Bulwark, Slam. 0.1.47's card was looked at the same way.
 
 ## Engine levers for P3 (read 2026-11-29 in the 0.7.7 jar)
 

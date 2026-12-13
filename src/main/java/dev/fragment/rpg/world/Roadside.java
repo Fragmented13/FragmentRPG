@@ -20,9 +20,17 @@ import java.util.List;
 final class Roadside {
     private Roadside() { }
 
-    /** The kit's picture for a choice (look.json kit.road; the kit's stand-ins until the art pass paints the road's own). */
+    /**
+     * The kit's picture for a choice: a skill's own, as its cell on the bar has it (a skill with no picture yet shows the
+     * Strike's, as there); else look.json kit.road's (the kit's stand-ins until the art pass paints the road's own).
+     */
     static String piece(Kit kit, Look look, Road.Choice c) {
-        String p = look.roadPiece(c.picture());
+        String pic = c.picture();
+        if (pic != null && pic.startsWith(Road.SKILL)) {
+            String key = look.moveKey(pic.substring(Road.SKILL.length()));
+            return key != null && kit.has("Skill_" + key) ? "Skill_" + key : "Skill_Strike";
+        }
+        String p = look.roadPiece(pic);
         return kit.has(p) ? p : "Skill_Lock";
     }
 

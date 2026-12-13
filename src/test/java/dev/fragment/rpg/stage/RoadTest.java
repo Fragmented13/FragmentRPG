@@ -8,7 +8,10 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.fragment.rpg.rules.Fight;
+import dev.fragment.rpg.rules.Order;
+import dev.fragment.rpg.rules.Player;
 import dev.fragment.rpg.rules.Rng;
+import dev.fragment.rpg.rules.Roll;
 import dev.fragment.rpg.rules.Rules;
 import dev.fragment.rpg.rules.RulesData;
 import dev.fragment.rpg.rules.Run;
@@ -26,6 +29,29 @@ import org.junit.jupiter.api.Test;
 class RoadTest {
     private static final Rules K = Rules.defaults();
     private static final RulesData D = RulesData.defaults();
+
+    /** Guards every turn and asks for nothing: for fights whose enemies are down before the first order. */
+    private static final Player GUARDS = new Player() {
+        @Override
+        public Quick quick(Fight fight, Unit member) {
+            return Quick.NONE;
+        }
+
+        @Override
+        public Order order(Fight fight, Unit member) {
+            return Order.guard();
+        }
+
+        @Override
+        public int flip(Fight fight, Roll roll) {
+            return -1;
+        }
+
+        @Override
+        public boolean onrush(Fight fight, Unit member) {
+            return false;
+        }
+    };
 
     private static Run run(String kind, long seed) {
         return new Run(K, D, Parties.heroes(D, kind), Parties.allies(D, kind), new Rng(seed), 2);
@@ -62,6 +88,13 @@ class RoadTest {
                     Run.Rest rest = sim.rest(r);
                     assertTrue(r.may(rest));
                     assertNull(road.pick(rest == Run.Rest.CAMP ? 0 : rest == Run.Rest.BREATHER ? 1 : 2));
+                }
+                case LEARN -> {
+                    Run.Learn l = r.learning();
+                    List<Road.Choice> c = road.choices();
+                    assertEquals(l.options().size(), c.size());
+                    assertEquals(l.learned().name, c.get(c.size() - 1).name(), "the skill just learned is the last cell");
+                    assertNull(road.pick(l.options().indexOf(sim.leave(r, l))));
                 }
                 case DRINKS -> {
                     sim.drinks(r);                  // the player's own picks are a member's cell each (drinkOne)
@@ -130,6 +163,56 @@ class RoadTest {
             }
         }
         assertTrue(trap && shrine && dice, "trap " + trap + ", shrine " + shrine + ", dice " + dice);
+    }
+
+    /**
+     * A level that brings a hero a fifth skill asks on the road which to let go (Angel, Dec 12): a cell a skill, the new
+     * one last; a carried one let go gives its key to the new one; then the next hero's question, then the doors.
+     */
+    @Test
+    void theRoadAsksWhichSkillToLetGo() {
+        Run r = run("coop", 3);
+        Road road = new Road(r);
+        SimPlayer sim = new SimPlayer(K, D);
+        List<String> said = new java.util.ArrayList<>();
+        int steps = 0;
+        while (road.step() != Road.Step.LEARN) {
+            assertTrue(++steps < 400 && road.step() != Road.Step.OVER, "no level brought a fifth skill");
+            switch (road.step()) {
+                case DOORS -> assertNull(road.pick(0));
+                case FIGHT -> {
+                    Fight f = road.enter(null);
+                    for (Unit e : f.foes) {
+                        e.affix = null;
+                        e.hp = 0;
+                    }
+                    for (Unit u = f.advance(); u != null; u = f.advance()) Plays.answer(f, GUARDS, u);
+                    road.done(f);
+                }
+                case REST -> assertNull(road.pick(2));
+                case DRINKS -> assertNull(road.pick(road.choices().size() - 1));
+                default -> throw new IllegalStateException();
+            }
+            said.addAll(road.news());
+        }
+        assertTrue(said.contains("Tank learns Hold the Line, and the bar holds 4 skills: pick one to let go"), said.toString());
+        assertEquals("Let one skill go", road.ask());
+        List<Road.Choice> c = road.choices();
+        assertEquals(List.of("Shield Bash", "Taunt", "Bulwark", "Slam", "Hold the Line"), c.stream().map(Road.Choice::name).toList());
+        assertEquals("new", c.get(4).tag());
+        assertEquals(Road.SKILL + "Taunt", c.get(1).picture());
+        assertEquals("Tank", c.get(1).kind());
+        assertEquals(new Road.Line("Instead", "Hold the Line, on key 3"), c.get(1).lines().get(1));
+        for (Road.Choice x : c) for (Road.Line ln : x.lines()) assertTrue(ln.name().length() <= 8, "a card's label holds about 9 letters: " + ln.name());
+        assertNull(road.pick(1));
+        assertEquals(List.of("Tank lets Taunt go: Hold the Line takes key 3", "Warrior learns Sunder: pick one to let go"), road.news());
+        assertEquals(Road.Step.LEARN, road.step());
+        assertNull(road.pick(4));                   // the Warrior lets Sunder go: his bar stays
+        assertEquals(List.of("Warrior lets Sunder go: the bar stays as it was", "Healer learns Sanctuary: pick one to let go"), road.news());
+        assertNull(road.pick(2));
+        assertEquals(Road.Step.DOORS, road.step(), "every hero has answered: the doors");
+        assertNull(r.learning());
+        assertEquals("Sanctuary", r.party.get(3).kit.get(3).name);
     }
 
     /** A member's cell drinks for that member, and the road walks on by itself when the last potion is gone. */

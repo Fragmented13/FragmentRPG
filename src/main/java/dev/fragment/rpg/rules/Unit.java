@@ -44,8 +44,11 @@ public final class Unit {
     /** Added to the order roll. */
     public final int speed;
     public final boolean hero, undead;
-    /** The bar: Strike and the skills known at this level. */
-    public final List<Skill> kit;
+    /**
+     * The bar's skills, the Strike first: an ally's and an enemy's, every one known at its level; a hero's, those it
+     * carries (Rules.CARRY beside the Strike at most). A run sets it when a hero lets a skill go ({@link Run#leave}).
+     */
+    public List<Skill> kit;
     public final Skill sig;
     /** A hero's class power, with its uses until the next camp; null for none. */
     public final UnitDef.Power classPower;
@@ -130,7 +133,7 @@ public final class Unit {
         speed = def.speed;
         this.hero = hero;
         undead = def.undead;
-        kit = List.copyOf(def.kitAt(level));
+        kit = List.copyOf(hero ? def.carriedAt(level, k.CARRY) : def.kitAt(level));
         sig = def.sig;
         flipsMax = hero ? (int) (k.FLIP_PER_LUCK * a[Stats.LUCK]) : 0;
         classPower = hero && k.POWERS != 0 ? def.power : null;

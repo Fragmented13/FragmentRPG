@@ -1,5 +1,6 @@
 package dev.fragment.rpg.rules;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -10,8 +11,10 @@ import java.util.List;
  *
  * <p>Use, stage by stage: {@link #doors()} (two doors, or null where the stage has none), {@link #enter} with the door
  * taken, which gives the stage's fight; play it; hand it back to {@link #done}. After a win that does not end the run,
- * {@link #resting()} is true: {@link #rest}, any {@link #drink}, then {@link #walk()}. {@link #play} does all of it
- * with a player who answers at once.
+ * {@link #resting()} is true: {@link #rest}, any {@link #drink}, then {@link #walk()}. A level-up (as the doors are
+ * drawn, or at a camp) may bring a hero a skill past the bar's Rules.CARRY: while {@link #learning()} names one, the
+ * party neither goes in nor walks on until {@link #leave} has the skill it lets go. {@link #play} does all of it with a
+ * player who answers at once.
  *
  * <p>After a stage the party goes on (nothing mends and the fallen stay down), takes a breather (once between two
  * camps: part of its health back, the fallen up) or camps (one food: the fallen up, health, flips, class powers and
@@ -26,6 +29,20 @@ public final class Run {
     }
 
     public enum Rest { CAMP, BREATHER, ON }
+
+    /**
+     * A hero has learned a skill past the bar's Rules.CARRY: one of {@link #options()} is let go (Angel, Dec 12: "if
+     * learning new spell you can get rid of one for that one").
+     */
+    public record Learn(Unit member, Skill learned) {
+        /** What it may let go: what it carries beside its Strike, in the bar's order, then the skill just learned. */
+        public List<Skill> options() {
+            List<Skill> out = new ArrayList<>();
+            for (Skill s : member.kit) if (!s.strike) out.add(s);
+            out.add(learned);
+            return out;
+        }
+    }
 
     /** What a run adds up, for the simulator's tables. */
     public static final class Tally {
@@ -62,10 +79,13 @@ public final class Run {
     private Door door = Door.PLAIN;
     private int spent;
     private Fight fight;
+    /** Skills learned past the bar, waiting for what each lets go, in the party's order. */
+    private final ArrayDeque<Learn> asks = new ArrayDeque<>();
     // the checkpoint: the next stage, the level, each member's share of health and what it carries, the supplies
     private int savedIndex, savedLevel = 1;
     private double[] savedHealth;
     private int[][] savedCarry;
+    private List<List<Skill>> savedKits;
     private int savedPotions, savedFood, savedDice;
     private boolean savedBreathed;
 
@@ -220,12 +240,46 @@ public final class Run {
         spent = 0;
     }
 
+    /**
+     * The party a level up: each member as it was (its share of health and what it carries) and each hero with the
+     * skills it carried, less any an upgrade replaced, and what it learns: onto the bar while there is room, else asked.
+     */
     private void grow(int to) {
+        int from = level;
         level = to;
         List<Unit> grown = party(k, heroes, allies, level);
-        for (int i = 0; i < grown.size(); i++) grown.get(i).carry(party.get(i));
+        for (int i = 0; i < grown.size(); i++) {
+            Unit u = grown.get(i), old = party.get(i);
+            u.carry(old);
+            if (!u.hero) continue;
+            List<Skill> now = u.def.kitAt(to), bar = new ArrayList<>();
+            for (Skill s : old.kit) if (now.contains(s)) bar.add(s);
+            for (Skill s : u.def.learned(from, to)) {
+                int beside = 0;
+                for (Skill b : bar) if (!b.strike) beside++;
+                if (k.CARRY <= 0 || beside < k.CARRY) bar.add(s);
+                else asks.add(new Learn(u, s));
+            }
+            u.kit = List.copyOf(bar);
+        }
         party = grown;
         minutes += k.MIN_LEVELUP;
+    }
+
+    /** A hero that has learned a skill past the bar and must let one go before the party goes on; null for none. */
+    public Learn learning() {
+        return asks.peek();
+    }
+
+    /** What the hero of {@link #learning()} lets go: one of its options; the skill learned takes its place on the bar. */
+    public void leave(Skill gone) {
+        Learn l = asks.peek();
+        if (l == null) throw new IllegalStateException("no hero has a skill to let go");
+        if (!l.options().contains(gone)) throw new IllegalArgumentException(l.member().name + " cannot let " + (gone == null ? "nothing" : gone.name) + " go");
+        asks.poll();
+        List<Skill> bar = new ArrayList<>(l.member().kit);
+        UnitDef.carry(bar, l.learned(), gone, k.CARRY);
+        l.member().kit = List.copyOf(bar);
     }
 
     /** The two doors before a normal stage, drawn once (two draws); null where the stage has none. */
@@ -250,6 +304,7 @@ public final class Run {
      */
     public Fight enter(Door taken, FightLog log) {
         Door[] two = doors();
+        if (!asks.isEmpty()) throw new IllegalStateException(asks.peek().member().name + " has a skill to let go first");
         if (two == null ? taken != Door.PLAIN : taken != two[0] && taken != two[1]) throw new IllegalArgumentException("that door is not here");
         Stage st = stages.get(index);
         if (two != null) minutes += k.MIN_DOOR;
@@ -396,6 +451,7 @@ public final class Run {
     /** The rest is over: the party walks on. After a mini-boss or a boss this is the checkpoint. */
     public void walk() {
         if (!resting || !rested) throw new IllegalStateException("the party has not rested");
+        if (!asks.isEmpty()) throw new IllegalStateException(asks.peek().member().name + " has a skill to let go first");
         resting = false;
         rested = false;
         if (stages.get(index - 1).kind != Stage.Kind.NORMAL) save();
@@ -405,15 +461,25 @@ public final class Run {
     public void play(Player player) {
         while (!over) {
             Door[] two = doors();
+            settle(player);
             Fight f = enter(two == null ? Door.PLAIN : player.door(this, two[0], two[1]), null);
             f.play(player);
             done(f);
             if (resting) {
                 rest(feast() ? Rest.CAMP : player.rest(this));
+                settle(player);
                 player.drinks(this);
                 walk();
             }
         }
+    }
+
+    /**
+     * Every skill learned past the bar, let go of by the player's pick ({@link Player#leave}): what a loop of its own
+     * over a run's steps calls after {@link #doors()} and after {@link #rest}, as {@link #play} does.
+     */
+    public void settle(Player player) {
+        for (Learn l = learning(); l != null; l = learning()) leave(player.leave(this, l));
     }
 
     private void save() {
@@ -421,10 +487,12 @@ public final class Run {
         savedLevel = level;
         savedHealth = new double[party.size()];
         savedCarry = new int[party.size()][];
+        savedKits = new ArrayList<>();
         for (int i = 0; i < party.size(); i++) {
             Unit p = party.get(i);
             savedHealth[i] = p.hp / (double) p.maxHp;
             savedCarry[i] = new int[]{p.sigc, p.flips, p.uses, p.sides};
+            savedKits.add(p.kit);
         }
         savedPotions = supplies.potions;
         savedFood = supplies.food;
@@ -432,13 +500,18 @@ public final class Run {
         savedBreathed = breathed;
     }
 
-    /** Back to the checkpoint: a fresh party at its level with what each member had there. Potions bought stay counted. */
+    /**
+     * Back to the checkpoint: a fresh party at its level with what each member had there, the skills on its bar too (a
+     * skill let go since is back, and is asked again). Potions bought stay counted.
+     */
     private void restore() {
         index = savedIndex;
         level = savedLevel;
         party = party(k, heroes, allies, level);
+        asks.clear();
         for (int i = 0; i < party.size(); i++) {
             Unit p = party.get(i);
+            p.kit = savedKits.get(i);
             p.hp = savedHealth[i] > 0 ? Math.max(1, Stats.round(p.maxHp * savedHealth[i])) : 0;
             p.sigc = savedCarry[i][0];
             p.flips = savedCarry[i][1];

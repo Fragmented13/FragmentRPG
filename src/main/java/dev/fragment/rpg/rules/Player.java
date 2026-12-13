@@ -33,4 +33,12 @@ public interface Player {
 
     /** After the rest, before walking on: drink what the party needs ({@link Run#drink}). */
     default void drinks(Run run) { }
+
+    /**
+     * A hero has learned a skill past the bar ({@link Run#learning}): which of the options it lets go. By default what
+     * its class lets go ({@link UnitDef#letGo}), which is also the simulated player's pick.
+     */
+    default Skill leave(Run run, Run.Learn learn) {
+        return learn.member().def.letGo(learn.member().kit, learn.learned());
+    }
 }

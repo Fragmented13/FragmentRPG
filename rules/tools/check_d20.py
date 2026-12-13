@@ -1,8 +1,9 @@
 """Checks on the d20 model's own arithmetic: the odds its simulated player reads, against the design doc's table
 and against rolls counted one by one; the ranks; what a roll lands; Angel's three calls of Dec 10 (a soft Stagger,
 Guard that halves, a Speed no level changes); each class power and each creature's trick; the sidestep and each
-class's first reaction; Angel's ladder of Dec 11 behind its keys; and that the step-2 core and the first slice still
-play roll for roll under their named sets.   python3 tools/check_d20.py   (from rules/)"""
+class's first reaction; Angel's ladder of Dec 11 behind its keys; the bar's four skills (Dec 12); and that the
+step-2 core, the slices and the rules before the bar's limit still play roll for roll under their named sets.
+    python3 tools/check_d20.py   (from rules/)"""
 import sys, os, subprocess
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import rules_d20 as M
@@ -448,9 +449,35 @@ D["REACTIONS"] = D["AGI_PER_SIDE"] = 0
 check("no reaction and no sidestep when they are off", [(u.react, u.sides_max) for u in M.make_party("coop", 9)], [(None, 0)] * 4)
 D["REACTIONS"], D["AGI_PER_SIDE"] = 1, 3
 
+# ---- the bar: four skills beside the Strike, a fifth lets one go (Angel, Dec 12)
+def names(u):
+    return [s["name"] for s in u.kit]
+
+
+check("the Warrior at 9 lets Rally go, and Sunder takes its key", names(M.hero("Warrior", 9)), ["Strike", "Heavy Blow", "Cleave", "Shatter", "Sunder"])
+check("the Mage at 10 has room for Earth Armor", names(M.hero("Mage", 10)), ["Strike", "Frost Bolt", "Explosion", "Lava Wave", "Earth Armor"])
+check("the Mage at 11 lets Explosion go, and Black Hole takes its key", names(M.hero("Mage", 11)), ["Strike", "Frost Bolt", "Black Hole", "Lava Wave", "Earth Armor"])
+check("the Healer at 9 lets Circle go", names(M.hero("Healer", 9)), ["Strike", "Mend", "Smite", "Sanctuary", "Ward"])
+check("the Tank at 9 lets Taunt go", names(M.hero("Tank", 9)), ["Strike", "Shield Bash", "Hold the Line", "Bulwark", "Slam"])
+check("no hero at any level carries more than CARRY beside its Strike",
+      max(len(M.hero(n, lv).kit) for n in M.HEROES for lv in range(1, 16)), 1 + int(D["CARRY"]))
+check("under CARRY every level's kit is v0.3's", all(names(M.hero(n, lv)) == M.known(M.HEROES[n], lv)
+                                                    for n in M.HEROES for lv in range(1, 16) if len(M.known(M.HEROES[n], lv)) <= 1 + D["CARRY"]), True)
+check("each class lets go a skill of its own kit, never the Strike", all(
+    x != "Strike" and x in [s for lv, s in M.HEROES[n]["kit"]] for n, picks in M.LETS_GO.items() for x in picks), True)
+keep = dict(M.LETS_GO)
+M.LETS_GO.clear()
+check("with no pick a class lets the new skill go", names(M.hero("Warrior", 15)), ["Strike", "Heavy Blow", "Cleave", "Shatter", "Rally"])
+M.LETS_GO["Warrior"] = ("Sunder",)
+check("... and so with the new skill as its pick", names(M.hero("Warrior", 15)), ["Strike", "Heavy Blow", "Cleave", "Shatter", "Rally"])
+M.LETS_GO.update(keep)
+D["CARRY"] = 0
+check("CARRY=0: every skill of the level", names(M.hero("Warrior", 9)), ["Strike", "Heavy Blow", "Cleave", "Shatter", "Rally", "Sunder"])
+D["CARRY"] = 4
+
 # ---- the earlier states still play the same under their named sets
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-for name in ("core", "slice1", "slice2"):
+for name in ("core", "slice1", "slice2", "slice3"):
     out = subprocess.run([sys.executable, "rules_d20.py", "trace", "1", "SET=" + name], cwd=here, capture_output=True, text=True).stdout
     check("SET=%s plays its trace" % name, out, open(os.path.join(here, "results", "d20", name, "trace_001.txt")).read())
 

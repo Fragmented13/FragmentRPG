@@ -1,6 +1,6 @@
-coop    fails allowed 1: act 1  63.3%  act 2  35.6%  full run  29.4%   a full run takes 108.2 min, any run  61.0   losses: normal 68% mini  8% boss 24%
-coop    fails allowed 2: act 1  89.9%  act 2  74.5%  full run  68.2%   a full run takes 113.7 min, any run  98.1   losses: normal 71% mini  7% boss 22%
-coop    fails allowed 3: act 1  97.5%  act 2  87.7%  full run  83.5%   a full run takes 117.4 min, any run 112.2   losses: normal 70% mini  5% boss 25%
-solo    fails allowed 1: act 1  62.0%  act 2  39.1%  full run  32.7%   a full run takes 105.9 min, any run  65.1   losses: normal 45% mini  6% boss 49%
-solo    fails allowed 2: act 1  88.5%  act 2  73.9%  full run  66.3%   a full run takes 111.7 min, any run  98.3   losses: normal 47% mini  5% boss 48%
-solo    fails allowed 3: act 1  95.1%  act 2  88.6%  full run  84.1%   a full run takes 115.7 min, any run 111.7   losses: normal 47% mini  6% boss 47%
+coop    fails allowed 1: act 1  65.6%  act 2  39.1%  full run  33.5%   a full run takes 109.0 min, any run  64.4   losses: normal 65% mini  8% boss 27%
+coop    fails allowed 2: act 1  89.7%  act 2  71.2%  full run  65.1%   a full run takes 113.9 min, any run  97.0   losses: normal 71% mini  5% boss 24%
+coop    fails allowed 3: act 1  97.8%  act 2  89.9%  full run  87.4%   a full run takes 118.4 min, any run 113.8   losses: normal 71% mini  5% boss 24%
+solo    fails allowed 1: act 1  61.5%  act 2  41.6%  full run  32.8%   a full run takes 106.2 min, any run  65.3   losses: normal 48% mini  7% boss 45%
+solo    fails allowed 2: act 1  87.5%  act 2  72.5%  full run  65.4%   a full run takes 112.3 min, any run  97.7   losses: normal 49% mini  5% boss 46%
+solo    fails allowed 3: act 1  96.9%  act 2  90.8%  full run  86.6%   a full run takes 116.9 min, any run 113.7   losses: normal 48% mini  5% boss 47%
