@@ -2499,6 +2499,86 @@ seed 1241200724, stopped in round 3), recorded (`d20_fight_0_1_32.mp4` went to h
     but ended by the Action slot, as every Death clip is.
 - **Still to do** (step 3): the Ghoul crawls in its idle; what a splitting elite leaves has no seat; a sixth skill
   has no cell; 0.8.1's key bindings and an interface that sends commands back, each in a check first.
+- **Seen in 0.1.33 the same evening** (coop seed 1352418088): the two-line ribbon, the camera kept high when the Mage
+  and then the Tank fell, and the fallen stand-in Tank lying in Sleep. The flip card naming the Afterglow did not
+  come up. Noticed: the ribbon's name shrinks from one line to two when the die lands; a fallen Tank's plate keeps
+  its Taunt chip; the Ghoul stood up in round 2 after crawling.
+
+### 0.1.34: the Ghoul stands, a split takes a seat, rules v0.3 goes, and key bindings of our own (Dec 12, on 0.8.1)
+
+**The Ghoul's idle is a stand of ours.** Its own `Idle` (`NPC/Undead/Ghoul/Animations/Default/Idle.blockyanim`,
+120 frames) is a crawl: the hips 24 px down and 29 back, the hands on the ground, 1.71 blocks tall, where the stage
+reckons with its rest pose (2.49 tall, the hips at 83 px, the arms hanging). Read with a renderer of boxes in the
+PC's VM (`~/tmp/ghoul/pose.py`, the bounds.py walk with a clip's keys applied: a position key is added to the node's
+place, a turn key is the rest turn times the key's): its `Alerted` rises to a hunched stand and ends there (the
+Ghoul seen standing in 0.1.33's fight was in it or in a flavour below), and its `IdlePassive` is three flavours (`Howl`, `Pain`, `Stand`, 240 frames,
+weights 1, 1, 3, 5 to 15 s apart) that start from the crawl. A model's animation entry has no start or end frame
+(`ModelAsset$Animation`, 0.8.1: Animation, Speed, BlendingDuration, Looping, Weight, FootstepIntervals,
+SoundEventId, PassiveLoopCount), so no part of the game's clips can be held. So:
+- `tools/stand_rpg.py` writes `assets/Common/NPC/FragmentRPG/Ghoul/Stand.blockyanim`, a pose of ours on the
+  Ghoul's node names (hips 8 px down and 6 back and turned 10 degrees forward, belly 16, chest 18, the neck and the
+  head back 30 and 10 so it looks ahead, the arms swung 24 back and 6 out, the forearms 30 and the hands 40 so the
+  claws hang at the knees, the thighs -36, the knees 30, the feet -4), with a breath at the middle of a 150-frame
+  loop (the chest 2.5 degrees further, the hips half a pixel down, the arms 3 back), and `Rpg_Ghoul.json`, a child
+  of the game's `Ghoul` model whose `Idle` and `IdlePassive` are that loop. In the VM's renderer: feet flat 0.4 px
+  over the floor, 2.19 blocks tall, a claw 0.8 px under the floor at the breath's deepest. Its box in `clips.json`
+  is the stand's: nose 1.04 (the arms ahead), tail 0.38, half width 0.69, height 2.19.
+- A child model asset keeps every animation set of its parent and replaces the ones it names: the setter of
+  `AnimationSets` is `MapUtil.combineUnmodifiable(this.animationSetMap, decoded)` (the parent's, put by inheritance
+  first, then the child's), read with `javap -c` in 0.8.1. So `Rpg_Ghoul` keeps the Ghoul's Alerted, Hurt, Death and
+  Run.
+- `Battle.wear` puts it on the creature the role spawned: `store.putComponent(ref, ModelComponent.getComponentType(),
+  new ModelComponent(Model.createScaledModel(asset, scale)))` at the scale the game gave it, which is what the game's
+  own `/model set` does (`ModelCommand$ModelSetCommand`, 0.8.1; `ModelSystems$ModelChange` answers the change).
+  `clips.json` names it (`"model": "Rpg_Ghoul"`); a fight dresses its units by their look, and a check by the role it
+  spawns (`Look.modelOf`). The full boot shows the game's own warning that the Ghoul's role names a `HurtHeavy` its
+  model does not have: nothing of ours.
+
+**What a splitting elite leaves takes a seat.** The rules put the two in the fight when the elite falls
+(`Fight.theFallen`; health a share of the elite's, no affix). On the stage (`StagePlayer.split`, `arrive`): 0.6 s
+after the elite's fall each comes in where it fell (`MOVE arrive`, the elite as `other`, `actions.json`
+`small.arrive` 600), its plate up with its health as the elite's goes, and the enemies stand again over the regroup's
+0.5 s (`small.regroup`); the blow's hand-off waits until then (its settle starts when they stand, and lasts as after
+any blow). A Burn that takes the elite plays it at once and moves the cursor past it. The world
+(`Battle.arrive`, `regroup`): each is spawned at the elite's place, held and dressed; a tick later the standing
+enemies, in their order, are seated again by `Lineup.again` (the arena and the party's seats kept; for columns
+`Stage.enemiesAgain`, the side's columns at the spread whose shot of everyone stands nearest, which with the same
+enemies gives the seats `Stage.columns` gave them) and slide to their seats over 0.5 s, facing the party when there;
+the overview is fitted again. The enemies' plates are now the shown enemies' in order (`BattleHud.foes`), so a fallen
+one gives its place up, and an elite's plate tag says its affix first (`BattleUnit.affix`: Armoured, Swift,
+Regenerating, Vengeful, Splitting). `/rpg fight [coop] [armoured | swift | regenerating | vengeful | splitting]
+[seed]` makes one enemy an elite as a run's door does (`Run.affix`, from the seed). The fights before 0.1.34 had no
+elites; a run's doors bring them (step 4). Held by `StagePlayerTest.whatASplittingEliteLeavesArrivesWhereItFell` and
+`RanksTest.theEnemiesStandAgainWithWhatASplitLeft` (the coop fight's Zombie split: five enemies clear of each other
+and of the interface).
+
+**Rules v0.3 goes, and the d20 rules take its name** (prompts, "The d20 rules in the game", point 9): the old package,
+its tests, its simulator, its data and fixtures are deleted; `dev.fragment.rpg.d20` is `dev.fragment.rpg.rules`, its
+data `rpg/*.json` (`export_d20.py` writes there, the same bytes). 187 tests.
+
+**Key bindings of our own** (0.8.1, read with `javap` in its server jar; tried by check 20):
+- An asset store, `InputActionDefinition` (path `InputActions`: `Server/InputActions/<Id>.json`; registered in
+  `AssetRegistryLoader`). Its keys: `Name` and `Description` (translation keys shown in the game's Controls settings),
+  `Scancode` (a key by its place on the keyboard) or `Keycode` (by its letter; not both), `Ctrl`, `Alt`, `Shift`,
+  `GamepadButton`, `Interactions` (a root interaction the client starts for a trigger). The keys are
+  `com.hypixel.hytale.protocol.InputKey`: A to Z, `Number1` to `Number0`, F1 to F12, the arrows, the keypad (`Kp1`
+  ...), Space, Return, Tab and the modifiers; no mouse button. The game ships none (0 in Assets.zip). They reach the
+  client as `UpdateInputActionConfigs` with the pack's name.
+- The client sends `ClientInputAction` (an action id, a trigger: Started, Completed, Canceled); the server's
+  `InputActionPacketHandler` (a world packet handler, so on the world's thread) drops ids it does not know, repeated
+  Starteds while held and too many Starteds in a window, and dispatches `PlayerInputActionEvent.Started`,
+  `.Completed` or `.Canceled` on the event bus keyed by the action id (`getActionId()`, `getTrigger()`,
+  `getPlayerRefComponent()`). We register globally for Started and Completed (`RpgPlugin.onInputAction`).
+- A pack's language files: `Server/Languages/<lang>/*.lang`, `key = value` lines and `#` comments; a key's prefix is
+  the file's path under the language folder with dots, without `.lang` (`I18nModule.getPrefix`), and every pack's
+  entries go into one map (a key defined twice with two values is warned of). Ours is `fragmentrpg.lang`, so its
+  keys are `fragmentrpg.input.cell1.name` and so on. The full boot logs "Loaded 10 entries for 'en-US'" for it and
+  "InputActionDefinition: 9" among the assets.
+- Ours: `FragmentRPG_Cell1` to `9` on `Number1` to `Number9` by scancode ("FragmentRPG: move N"). In a fight a
+  Started raises that cell (`Input.key`), as a slot change does, and also when its slot is already in hand; a flip
+  on offer still waits for a click. Check 20 logs every one of ours (Started, Completed) with the slot in hand, and
+  every slot change, for 40 s. What only the game can show: whether the client still changes the hotbar slot when a
+  mod binds the same key, and whether the Controls settings list them under the pack.
 
 ## Engine levers for P3 (read 2026-11-29 in the 0.7.7 jar)
 

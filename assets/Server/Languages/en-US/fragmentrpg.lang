@@ -1,0 +1,12 @@
+# FragmentRPG: the names its key bindings show in the game's Controls settings (Server/InputActions)
+
+input.cell1.name = FragmentRPG: move 1
+input.cell2.name = FragmentRPG: move 2
+input.cell3.name = FragmentRPG: move 3
+input.cell4.name = FragmentRPG: move 4
+input.cell5.name = FragmentRPG: move 5
+input.cell6.name = FragmentRPG: move 6
+input.cell7.name = FragmentRPG: move 7
+input.cell8.name = FragmentRPG: move 8
+input.cell9.name = FragmentRPG: move 9
+input.cell.description = Picks that move of the skill bar in a FragmentRPG fight, even when its hotbar slot is already in hand.

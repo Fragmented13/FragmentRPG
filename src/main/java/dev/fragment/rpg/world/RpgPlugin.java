@@ -7,6 +7,7 @@ import com.hypixel.hytale.protocol.MouseButtonType;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerMouseButtonEvent;
+import com.hypixel.hytale.server.core.event.events.player.PlayerInputActionEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerMouseMotionEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
@@ -25,7 +26,7 @@ import java.util.concurrent.TimeUnit;
  * checks (the Motion tab's eight, and 11: what that interface is built from). /rpg fight, /rpg check.
  */
 public final class RpgPlugin extends JavaPlugin {
-    public static final String VERSION = "0.1.33";
+    public static final String VERSION = "0.1.34";
     /** About 30 a second, the server's own tick rate. */
     static final long TICK_MS = 33;
 
@@ -68,13 +69,16 @@ public final class RpgPlugin extends JavaPlugin {
         kit = Kit.load();
         getCommandRegistry().registerCommand(new RpgCommand(this));
         getEventRegistry().register(PlayerMouseButtonEvent.class, this::onMouseButton);
+        // key bindings of our own (0.8.1: Server/InputActions): every press, the slot in hand or not (check 20)
+        getEventRegistry().registerGlobal(PlayerInputActionEvent.Started.class, this::onInputAction);
+        getEventRegistry().registerGlobal(PlayerInputActionEvent.Completed.class, this::onInputAction);
         // the fight's camera asks the client for the pointer's moves; until a cell lights under the pointer only check 19 counts them
         getEventRegistry().register(PlayerMouseMotionEvent.class, event -> Checks.moved(event.getPlayerRef(), event.getScreenPoint()));
         getEventRegistry().registerGlobal(PlayerDisconnectEvent.class, this::onDisconnect);
         getEventRegistry().registerGlobal(PlayerReadyEvent.class, this::onPlayerReady);
         // a player who leaves mid-fight is saved with their own hotbar
         getEntityStoreRegistry().registerSystem(new PlayerGuard());
-        getLogger().atInfo().log("FragmentRPG %s: /rpg fight starts a fight, /rpg stage stands a formation, /rpg check 1 to 11, 14 and 16 to 18 try the engine; %d kit pieces, portraits %s",
+        getLogger().atInfo().log("FragmentRPG %s: /rpg fight starts a fight, /rpg stage stands a formation, /rpg check 1 to 11, 14 and 16 to 20 try the engine; %d kit pieces, portraits %s",
                 VERSION, kit.size(), switch (look.pics()) {
                     case NONE -> "our marks";
                     case WHOLE -> "the game's own, whole";
@@ -136,6 +140,39 @@ public final class RpgPlugin extends JavaPlugin {
         org.joml.Vector2fc sp = event.getScreenPoint();
         float[] point = sp == null ? null : new float[]{sp.x(), sp.y()};
         b.world.execute(() -> Input.click(b, left, target, b.store(), point));
+    }
+
+    /**
+     * A key binding of ours (0.8.1's input actions, Server/InputActions): FragmentRPG_Cell1 to 9 are the number row,
+     * sent on every press whether or not the hotbar slot changes, where the game reports a number key only when it
+     * changes the slot in hand. The server hands the action to us on the world's thread (its packet handler is a
+     * world packet handler). A check listens (20); a fight raises that cell of its bar (Input.key).
+     */
+    private void onInputAction(PlayerInputActionEvent event) {
+        String id = event.getActionId();
+        PlayerRef pref = event.getPlayerRefComponent();
+        if (id == null || pref == null || !id.startsWith(INPUT)) return;
+        boolean started = event.getTrigger() == com.hypixel.hytale.protocol.InputActionTrigger.Started;
+        Checks.inputAction(pref.getUuid(), id, event.getTrigger().name());
+        if (!started) return;
+        int cell = cell(id);
+        Battle b = Battles.get(pref.getUuid());
+        if (b == null || cell < 0) return;
+        b.world.execute(() -> Input.key(b, cell, b.store()));
+    }
+
+    /** The prefix of our key bindings' ids. */
+    static final String INPUT = "FragmentRPG_";
+
+    /** The bar's cell an action of ours picks (FragmentRPG_Cell1 is cell 0), or -1. */
+    static int cell(String id) {
+        if (id == null || !id.startsWith(INPUT + "Cell")) return -1;
+        try {
+            int n = Integer.parseInt(id.substring((INPUT + "Cell").length()));
+            return n >= 1 && n <= BattleHud.KEYS ? n - 1 : -1;
+        } catch (NumberFormatException e) {
+            return -1;
+        }
     }
 
     private void onDisconnect(PlayerDisconnectEvent event) {

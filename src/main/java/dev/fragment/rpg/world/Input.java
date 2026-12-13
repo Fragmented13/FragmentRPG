@@ -45,6 +45,20 @@ final class Input {
         if (m != null) showBar(b, m);
     }
 
+    /**
+     * A number key, as a key binding of ours sends it (FragmentRPG_Cell1 to 9, 0.8.1): that cell is raised and its card
+     * shown, as a slot change raises it, and also when its slot is already in the client's hand (a click had raised
+     * another). A flip on offer is answered by a click, so the keys wait for it as poll's do.
+     */
+    static void key(Battle b, int cell, Store<EntityStore> store) {
+        if (b.fight == null || b.flipDie >= 0 || cell < 0 || cell >= BattleHud.KEYS) return;
+        BattleUnit m = b.of(b.fight.waiting());
+        if (m == null) return;
+        b.keyed = true;
+        b.slot = cell;
+        showBar(b, m);
+    }
+
     /** The bar and the card for the member that must choose, with the chosen slot raised. */
     static void showBar(Battle b, BattleUnit m) {
         Unit u = m.unit;

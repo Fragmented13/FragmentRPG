@@ -57,6 +57,8 @@ final class Checks {
         /** Check 19 counts the pointer's moves the client sends, for the player whose entity this is. */
         Ref<EntityStore> self;
         final int[] moves = new int[1];
+        /** Check 20: presses and releases of our key bindings, and slot changes, seen so far. */
+        final int[] inputs = new int[3];
         final float[] pointer = new float[2];
         Arena arena;
         CheckHud hud;
@@ -156,8 +158,9 @@ final class Checks {
             case 17 -> seventeen(r, arg, more);
             case 18 -> eighteen(r, arg, more);
             case 19 -> nineteen(r, store, ref);
+            case 20 -> twenty(r, store, ref);
             case STAGE -> stage(r, store, ref, arg, more);
-            default -> "The checks are 1 to 11 (12 and 13 are not built), 14 and 16 to 19.";
+            default -> "The checks are 1 to 11 (12 and 13 are not built), 14 and 16 to 20.";
         };
     }
 
@@ -626,6 +629,58 @@ final class Checks {
                 + "then the grass in the middle of the picture; then as near the picture's lower right corner as you can. Each click logs where it landed.");
         r.until = 90000;
         return null;
+    }
+
+    // ---- 20. key bindings of our own (0.8.1's input actions): does every press of a number key reach the server?
+
+    /**
+     * For 40 s every key binding of ours the client sends (FragmentRPG_Cell1 to 9 on the number row: Started on a
+     * press, Completed on its release) is logged with the hotbar slot then in hand, and so is every change of that
+     * slot the server sees. What it is to show: whether a press of the key of the slot already in hand is sent (the
+     * game sends nothing for it as a slot change), whether the hotbar still changes slot under our bindings, and how
+     * soon each arrives. The bindings are listed in the game's Controls settings under the pack's name.
+     */
+    private static String twenty(Run r, Store<EntityStore> store, Ref<EntityStore> ref) {
+        var map = com.hypixel.hytale.server.core.asset.type.inputaction.InputActionDefinition.getAssetMap();
+        StringBuilder ours = new StringBuilder();
+        int found = 0;
+        for (int n = 1; n <= BattleHud.KEYS; n++) {
+            var a = map.getAsset(RpgPlugin.INPUT + "Cell" + n);
+            if (a == null || a.isUnknown()) continue;
+            found++;
+            ours.append(n == 1 ? "" : ", ").append(a.getId()).append(" on ").append(a.getScancode() != null ? a.getScancode() : a.getKeycode());
+        }
+        log(20, "%d of our key bindings are loaded: %s", found, ours);
+        if (found == 0) return "None of FragmentRPG's key bindings is loaded (Server/InputActions): see the server log.";
+        r.self = ref;
+        int[] last = {Hotbars.activeSlot(store, ref)};
+        long[] lastAt = {0};
+        r.everyTick = () -> {
+            Ref<EntityStore> me = r.player.getReference();
+            int a = Hotbars.activeSlot(r.store(), me);
+            if (a == last[0]) return;
+            long t = System.currentTimeMillis() - r.start;
+            r.inputs[2]++;
+            log(20, "slot %d in hand at %d ms (%d ms after the last change)", a + 1, t, t - lastAt[0]);
+            last[0] = a;
+            lastAt[0] = t;
+        };
+        ask(r, "for 40 s: press each number key twice in a row (1 1 2 2 ... 9 9), then hold 5 down for a second. "
+                + "Every key binding of FragmentRPG and every slot change the server sees is logged.");
+        r.at(40000, () -> ask(r, String.format("%d presses and %d releases of our bindings, %d slot changes seen.", r.inputs[0], r.inputs[1], r.inputs[2])));
+        r.until = 40000;
+        return null;
+    }
+
+    /** One of our key bindings, as the server hands it over: logged while check 20 listens for that player. */
+    static void inputAction(UUID player, String id, String trigger) {
+        Run r = RUNNING.get(player);
+        if (r == null || r.n != 20) return;
+        long t = System.currentTimeMillis() - r.start;
+        if (trigger.equals("Started")) r.inputs[0]++;
+        else r.inputs[1]++;
+        int slot = r.self == null ? -1 : Hotbars.activeSlot(r.store(), r.self);
+        log(20, "%s %s at %d ms, slot %d in hand", id, trigger, t, slot + 1);
     }
 
     /** A move of the pointer, as the client sends them under the fight's camera: counted while check 19 listens. */
@@ -1956,7 +2011,8 @@ final class Checks {
                 + "lamp; a lamp to try is one word, as 0.39f.3_83.28c.3_417.off (ms.rgb.radius, joined by _); 18 [flash | weights | glide | stop | hero] [slash | bite | ice | fire | blade | arrow | arcane] [a "
                 + "creature]: how a hit feels: its flash six ways, then a whole hit in four weights (light, heavy, critical, a kill); glide: a shake "
                 + "that comes while the camera is on a glide; stop [world] [still]: time stopped or slowed on a hit, seven ways (world: for the whole "
-                + "world, not you alone; still: no camera throw); hero: your own character's body answering a hit, six ways; 19 where a click lands on the skill bar (a numbered move is to be clicked as well as pressed): click its nine cells";
+                + "world, not you alone; still: no camera throw); hero: your own character's body answering a hit, six ways; 19 where a click lands on the skill bar (a numbered move is to be clicked as well as pressed): click its nine cells; "
+                + "20 FragmentRPG's own key bindings (0.8.1): press the number keys, each twice, and every press the server sees is logged";
     }
 
     static void tell(PlayerRef p, String s) {

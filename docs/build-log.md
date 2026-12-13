@@ -2752,3 +2752,33 @@ Seen, three of the four mends:
 
 Also seen: a fallen Tank's plate keeps its Taunt chip; the Ghoul stood up in round 2 after crawling.
 Sent: `fixes_0_1_33_before_and_now.jpg` (frames of tonight's two recordings, so outside the repository).
+
+## 2026-12-12, 19:00 Central on: 0.1.34, the rest of step 3 (the Ghoul stands, a split takes a seat, rules v0.3 goes, key bindings of our own)
+
+His word (20:00 his time): "Yes, start that, and yes skip asking me asking for perms to install a build." So the rest
+of step 3, and **a build is installed without asking** from now on (CLAUDE.md, Rules), with his world closed.
+
+Built (tech notes, "0.1.34: the Ghoul stands, a split takes a seat, rules v0.3 goes, and key bindings of our own"):
+- **The Ghoul stands.** Its own idle is a crawl (1.71 blocks tall) where the stage reckons with its rest pose (2.49).
+  `tools/stand_rpg.py` writes a standing idle of ours (a hunched stand that breathes, 150 frames) and `Rpg_Ghoul`, a
+  child of the game's Ghoul model whose Idle and IdlePassive are ours; `Battle.wear` puts it on the spawned creature
+  as the game's `/model set` does. Fitted in the PC's VM against the rest pose with a renderer of boxes: feet flat,
+  2.19 tall. Its box in `clips.json` is the stand's (1.04, 0.38, 0.69, 2.19), which moved the solo fight's sketch
+  numbers in `RanksTest` (dice3.py `seats` printed the new ones; StageTable's solo equals them).
+- **A split takes a seat.** The two a splitting elite leaves arrive where it fell 0.6 s after its fall, their plates
+  up, and the enemies stand again over 0.5 s (`Stage.enemiesAgain`, `Lineup.again`, `Battle.regroup`); the blow's
+  hand-off waits for them. The enemies' plates are the shown ones in order; an elite's tag names its affix;
+  `/rpg fight [coop] <affix> [seed]` makes one enemy an elite. The Motion tab has the two timings (doc and copy).
+- **Rules v0.3 goes**: its package, tests, simulator, data and fixtures; the d20 package is `dev.fragment.rpg.rules`
+  and its data `rpg/*.json` (the same bytes). 187 tests, all green.
+- **Key bindings of our own** (0.8.1's input actions): `FragmentRPG_Cell1` to `9` on the number row, named in a
+  language file of ours; a press raises that cell in a fight even when its slot is already in hand. Check 20 logs
+  every press and every slot change for 40 s.
+
+Boots in the VM: validation exit 0 (no FAIL); full boot on a copy of RPGTEST exit 0 (the plugin started and
+enabled; "Loaded 10 entries for 'en-US'" for our language file; "InputActionDefinition: 9"). Staged as
+`FragmentDev/FragmentRPG-0.1.34-a.jar` (sha256 48eaa0b8...), installed as `Mods/FragmentRPG-0.1.34.jar` with his
+world closed; 0.1.33 moved to `old_versions`. Told him what went in, and that check 20 would try the key bindings.
+
+Getting into his game: a OneDrive popup in front refused every click (he closed it), then clicks did not reach the
+worlds screen (no hover on a tile): asked him to minimize the Claude window.
