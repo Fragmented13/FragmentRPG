@@ -73,12 +73,19 @@ final class BattleUnit {
     String word;
     long wordUntil;
 
+    /** An elite's affix as its plate's tag says it: Armoured, Swift, Regenerating, Vengeful, Splitting. */
+    static String affix(dev.fragment.rpg.d20.Unit.Affix a) {
+        String w = a.name().toLowerCase(java.util.Locale.ROOT);
+        return Character.toUpperCase(w.charAt(0)) + w.substring(1);
+    }
+
     /**
      * What is on it, for its plate's tag, with up to names of them by name: (2) Burn; Rally, Burn; Rally, Burn +1.
      * (1) Burn; Rally +1. A shield counts as one, with its size when it stands alone (Shield 8). Null for nothing.
      */
     String status(int names) {
         java.util.List<String> all = new java.util.ArrayList<>();
+        if (unit.affix != null) all.add(affix(unit.affix));          // an elite says what it is first (0.1.34)
         for (String m : marks) all.add(Character.toUpperCase(m.charAt(0)) + m.substring(1));
         if (shownShield >= 1) all.add(all.isEmpty() ? "Shield " + Math.round(shownShield) : "Shield");
         if (all.isEmpty()) return null;

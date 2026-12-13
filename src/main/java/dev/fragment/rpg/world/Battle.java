@@ -24,6 +24,9 @@ import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.ProjectilePassthrough;
+import com.hypixel.hytale.server.core.asset.type.model.config.Model;
+import com.hypixel.hytale.server.core.asset.type.model.config.ModelAsset;
+import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.DefaultEntityStatTypes;
@@ -159,7 +162,22 @@ final class Battle {
     /** /rpg fight coop: four heroes (you the Mage; the others the stage's stand-ins) against four creatures. */
     final boolean coop;
 
-    private Battle(RpgPlugin plugin, World world, PlayerRef player, Vector3d feet, double facing, Look look, long seed, boolean coop) {
+    /**
+     * /rpg fight with an elite's word: one enemy has that affix, drawn as a run's door draws it (Run.affix), from the
+     * seed, so the same seed gives the same elite. Null: no elite, as the fights before 0.1.34.
+     */
+    final Unit.Affix elite;
+
+    /** An elite's word for /rpg fight (split and armored too), or null if the word is none. */
+    static Unit.Affix affix(String word) {
+        String w = word.toLowerCase(java.util.Locale.ROOT);
+        if (w.equals("split")) return Unit.Affix.SPLITTING;
+        if (w.equals("armored")) return Unit.Affix.ARMOURED;
+        for (Unit.Affix a : Unit.Affix.values()) if (a.name().toLowerCase(java.util.Locale.ROOT).equals(w)) return a;
+        return null;
+    }
+
+    private Battle(RpgPlugin plugin, World world, PlayerRef player, Vector3d feet, double facing, Look look, long seed, boolean coop, Unit.Affix elite) {
         this.plugin = plugin;
         this.world = world;
         this.player = player;
@@ -174,6 +192,7 @@ final class Battle {
         this.facing = facing;
         this.seed = seed;
         this.coop = coop;
+        this.elite = elite;
         this.supplies = new Supplies(2);
         this.camera = new BattleCamera(player);
         this.options.speed = plugin.speed;
@@ -187,10 +206,10 @@ final class Battle {
      * trork warrior, all at level 3. Returns why it could not start, or null.
      */
     static String start(RpgPlugin plugin, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, long seed) {
-        return start(plugin, store, ref, player, world, seed, false);
+        return start(plugin, store, ref, player, world, seed, false, null);
     }
 
-    static String start(RpgPlugin plugin, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, long seed, boolean coop) {
+    static String start(RpgPlugin plugin, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, long seed, boolean coop, Unit.Affix elite) {
         if (Battles.get(player.getUuid()) != null) return "You are in a fight already (/rpg stop ends it).";
         TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
         if (tc == null) return "Could not find where you stand.";
@@ -200,7 +219,7 @@ final class Battle {
         HeadRotation head = store.getComponent(ref, HeadRotation.getComponentType());
         if (head != null) yaw = head.getRotation().yaw();
         yaw = Math.round(yaw / (Math.PI / 4)) * (Math.PI / 4);          // square to the world's eight directions
-        Battle b = new Battle(plugin, world, player, feet, yaw, look, seed, coop);
+        Battle b = new Battle(plugin, world, player, feet, yaw, look, seed, coop, elite);
         String why;
         try {
             why = b.setUp(store, ref);
@@ -248,6 +267,9 @@ final class Battle {
         List<Unit> enemies = new ArrayList<>();
         dev.fragment.rpg.d20.Stage here = stageAt(k, LEVEL);
         for (String name : foesNamed) enemies.add(Unit.enemy(k, data.enemy(name), here, k.NORMAL, false, heroCount));
+        if (elite != null) {            // one enemy an elite, as a run's door makes one: the affix, then whom, from the seed
+            dev.fragment.rpg.d20.Run.affix(k, enemies, new dev.fragment.rpg.d20.Rng(seed ^ 0x5EEDE11EL), elite.ordinal() + 1);
+        }
         for (int i = 0; i < heroes.size(); i++) {
             Unit u = heroes.get(i);
             boolean me = i == 0;
@@ -328,7 +350,9 @@ final class Battle {
         stage = new StagePlayer(k, actions, options);
         fight = new Fight(k, data, rulesParty, rulesFoes, new Rng(seed), supplies, new Tee());
         stage.watch(fight.party, fight.foes);
-        plugin.info("fight %s for %s: seed %d", Long.toHexString(startedAt), player.getUsername(), seed);
+        String elites = "";
+        for (BattleUnit u : foes) if (u.unit.affix != null) elites += ", " + BattleUnit.affix(u.unit.affix).toLowerCase(java.util.Locale.ROOT) + " " + u.unit.name;
+        plugin.info("fight %s for %s: seed %d%s%s", Long.toHexString(startedAt), player.getUsername(), seed, coop ? ", coop" : "", elites);
         fight.advance();
         play(stage.take(), System.currentTimeMillis() + 500);
         return null;
@@ -455,7 +479,7 @@ final class Battle {
         @Override
         public void split(Unit dying, List<Unit> left) {
             stage.split(dying, left);
-            plugin.info("fight %s: a splitting elite left %d units, which the stage has no seats for yet", Long.toHexString(startedAt), left.size());
+            plugin.info("fight %s: the %s splits in two", Long.toHexString(startedAt), dying.name);
         }
 
         @Override
@@ -521,6 +545,83 @@ final class Battle {
         StringBuilder line = new StringBuilder();
         for (BattleUnit u : all()) line.append(String.format(" %s %.2f %.2f", u.unit.name, u.place.f(), u.place.r()));
         plugin.info("formation (f r):%s; eye %.1f %.1f %.1f, %.2f times back, lens %.0f", line, l.shot.eye()[0], l.shot.eye()[1], l.shot.eye()[2], l.shot.back(), look.fov());
+    }
+
+    /**
+     * One of the two a splitting elite leaves comes in where the elite fell (MOVE arrive, 0.1.34): spawned at its
+     * place, held and dressed as every unit is, facing the party. The enemies' side stands again a tick later, once
+     * both of a split are in (regroup), so the two arrive in one move.
+     */
+    void arrive(Unit child, Unit from, int ms, long now) {
+        if (child == null || byUnit.containsKey(child)) return;
+        Look.UnitLook l = look.unit(child.name);
+        if (l == null) {
+            Quiet.note("clips.json has no look for " + child.name + ": what the elite left does not show");
+            return;
+        }
+        BattleUnit elite = of(from);
+        Vector3d at = elite != null ? new Vector3d(elite.pos) : new Vector3d(arena.middle);
+        BattleUnit bu = new BattleUnit(child, false, l, at, (float) (facing + Math.PI));
+        bu.place = elite != null ? elite.place : null;
+        bu.plateShown = false;
+        if (!spawn(store(), bu)) {
+            Quiet.note("could not bring in " + child.name + " (its role " + l.role() + " did not spawn)");
+            return;
+        }
+        foes.add(bu);
+        byUnit.put(child, bu);
+        plugin.info("fight %s: %s comes in where the %s fell", Long.toHexString(startedAt), child.name, from == null ? "elite" : from.name);
+        if (regroupMs >= 0) return;
+        regroupMs = ms;
+        runners.add(t -> {
+            regroup(regroupMs, t);
+            regroupMs = -1;
+            return false;
+        });
+    }
+
+    /** A regroup waiting for its tick, and how long its slide takes; -1 for none. */
+    private int regroupMs = -1;
+
+    /**
+     * The enemies' side stands again with those that stand on it (0.1.34: a splitting elite fell and its two came in):
+     * Stage works their seats out as it laid the fight, the party's seats kept (Lineup.again), and each slides to its
+     * own over ms, facing the party when it is there; the overview is fitted to the new formation. A seat over a hole
+     * cannot end a fight that is under way: it is noted, and the unit stands at the arena's height as every seat does.
+     */
+    void regroup(int ms, long now) {
+        if (lineup == null || arena == null) return;
+        List<BattleUnit> standing = new ArrayList<>();
+        List<Stage.Size> sizes = new ArrayList<>();
+        List<Boolean> back = new ArrayList<>();
+        for (BattleUnit u : foes) {
+            if (!u.live() || u.down || u.unit.hp <= 0 || u.removeAt >= 0) continue;
+            standing.add(u);
+            sizes.add(u.look.box().scaled(Lineup.scale(store(), u.ref)));
+            back.add(u.unit.rank == UnitDef.Rank.BACK);
+        }
+        if (standing.isEmpty()) return;
+        Lineup l = lineup.again(look, sizes, back);
+        lineup = l;
+        arena.enemySeats.clear();
+        StringBuilder line = new StringBuilder();
+        for (int i = 0; i < standing.size(); i++) {
+            BattleUnit u = standing.get(i);
+            Stage.Seat s = l.enemies.get(i);
+            u.place = s;
+            u.seat.set(arena.at(s.f(), s.r(), 0));
+            u.seat.y = arena.middle.y;
+            arena.enemySeats.add(new Vector3d(u.seat));
+            String why = arena.floor(u.seat);
+            if (why != null) Quiet.note("a regrouped seat of the " + u.unit.name + " " + why);
+            Battle.pose(store(), u.ref, true);
+            if (u.pos.distanceSquared(u.seat) > 0.01) Battle.turn(store(), u.ref, Battle.yawToward(u.pos, u.seat));
+            runners.add(new MoveCue.Slide(this, u, new Vector3d(u.pos), new Vector3d(u.seat), now, Math.max(1, ms), false, true, null));
+            line.append(String.format(" %s %.2f %.2f", u.unit.name, s.f(), s.r()));
+        }
+        reframe();
+        plugin.info("fight %s: the enemies stand again (f r):%s; eye %.1f %.1f %.1f", Long.toHexString(startedAt), line,
+                l.shot.eye()[0], l.shot.eye()[1], l.shot.eye()[2]);
     }
 
     /**
@@ -616,10 +717,32 @@ final class Battle {
         Ref<EntityStore> ref = res.first();
         u.ref = ref;
         hold(store, ref);
+        wear(store, ref, u.look.model());
         face(store, u);
         Nameplate plate = store.ensureAndGetComponent(ref, Nameplate.getComponentType());
         plate.setText(u.plate());
         return true;
+    }
+
+    /**
+     * Puts a model of ours on a creature its role spawned (clips.json "model"; none: it keeps its own), at the scale the
+     * game gave it. The game's own /model set does the same (0.8.1, read with javap: ModelCommand$ModelSetCommand puts
+     * a new ModelComponent of Model.createScaledModel). A model of ours is a child of the creature's own and differs
+     * only in what it names (the Ghoul's: its idle stands, 0.1.34).
+     */
+    static void wear(Store<EntityStore> store, Ref<EntityStore> ref, String model) {
+        if (model == null || ref == null || !ref.isValid()) return;
+        try {
+            ModelAsset asset = ModelAsset.getAssetMap().getAsset(model);
+            if (asset == null) {
+                Quiet.note("no model named " + model + ": the creature keeps its own");
+                return;
+            }
+            float scale = (float) Lineup.scale(store, ref);
+            store.putComponent(ref, ModelComponent.getComponentType(), new ModelComponent(Model.createScaledModel(asset, scale)));
+        } catch (RuntimeException e) {
+            Quiet.once("putting " + model + " on a creature", e);
+        }
     }
 
     /**

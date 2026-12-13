@@ -288,6 +288,7 @@ final class Checks {
         }
         Ref<EntityStore> ref = res.first();
         Battle.hold(store, ref);
+        Battle.wear(store, ref, RpgPlugin.get().look().modelOf(role));     // as a fight dresses it
         if (label != null) store.ensureAndGetComponent(ref, Nameplate.getComponentType()).setText(label);
         r.spawned.add(ref);
         return ref;

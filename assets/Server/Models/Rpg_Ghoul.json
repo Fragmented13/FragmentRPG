@@ -1,0 +1,21 @@
+{
+  "Parent": "Ghoul",
+  "AnimationSets": {
+    "Idle": {
+      "Animations": [
+        {
+          "Animation": "NPC/FragmentRPG/Ghoul/Stand.blockyanim",
+          "Looping": true
+        }
+      ]
+    },
+    "IdlePassive": {
+      "Animations": [
+        {
+          "Animation": "NPC/FragmentRPG/Ghoul/Stand.blockyanim",
+          "Looping": true
+        }
+      ]
+    }
+  }
+}

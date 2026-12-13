@@ -260,6 +260,53 @@ class StagePlayerTest {
     }
 
     /** "Strike, 1.4 s": a caster's bolt and a fighter's blow, both inside the same length. */
+    /**
+     * A splitting elite that falls leaves two (0.1.34): they arrive where it fell 0.6 s after its fall, each with its
+     * plate and its health, as the elite's plate goes, and the enemies' side stands again with them for 0.5 s; the
+     * blow's hand-off waits until they stand, so no turn opens while they take their seats.
+     */
+    @Test
+    void whatASplittingEliteLeavesArrivesWhereItFell() {
+        Unit warrior = sturdy(Unit.hero(K, D.hero("Warrior"), 3));
+        Unit elite = Unit.enemy(K, D.enemy("Zombie"), Plays.stageAt(K, 3), K.NORMAL, false, 1);
+        elite.affix = Unit.Affix.SPLITTING;
+        elite.hp = 1;
+        StagePlayer stage = new StagePlayer(K, A, null);
+        // the Warrior first (15 + 6 against 1 + 4), and his Strike shows 15: it falls, and a 15 keeps a Zombie down
+        Fight f = new Fight(K, D, List.of(warrior), List.of(elite), new Loaded(2).d20(15, 1, 15), new Supplies(), stage);
+        stage.watch(f.party, f.foes);
+        assertEquals(warrior, f.advance());
+        f.onrush(false);
+        stage.take();
+        f.act(Order.skill(D.strike(), elite));
+        next(f);
+        Segment seg = stage.take();
+
+        assertEquals(3, f.foes.size(), "the rules put the two in the fight");
+        Unit a = f.foes.get(1), b = f.foes.get(2);
+        Beat blow = seg.beat("Strike: Warrior");
+        List<String> got = seg.lines(blow);
+        int down = -1;
+        for (String line : got) if (line.contains("CLIP down Zombie")) down = Integer.parseInt(line.trim().split(" ")[0]);
+        assertTrue(down > 0, "the elite falls in the blow:\n" + String.join("\n", got));
+        int at = down + 600;
+        for (Unit c : List.of(a, b)) {
+            assertNotNull(c);
+            assertNull(c.affix, "what it leaves is no elite");
+        }
+        String arrive = String.format("%5d MOVE arrive Zombie > Zombie 500ms", at);
+        assertEquals(2, got.stream().filter(arrive::equals).count(), "both arrive where it fell, at once:\n" + String.join("\n", got));
+        assertEquals(2, got.stream().filter(String.format("%5d PLATE show Zombie", at)::equals).count());
+        assertEquals(a.maxHp, b.maxHp, "the two share the elite's health alike");
+        assertEquals(2, got.stream().filter(String.format("%5d PLATE hp Zombie %d", at, a.maxHp)::equals).count(), "each plate comes up with its health");
+        assertEquals(at + 500, blow.settleAt, "the hand-off waits until they stand");
+        assertEquals(at + 500 + 600 - blow.start, blow.length, "and lasts as long as it does after any blow");
+        assertTrue(seg.beat("turn Warrior") == null || seg.beat("turn Warrior").start >= at + 500, "no turn opens while they slide");
+        int fall = -1;
+        for (String line : got) if (line.contains("PLATE hide Zombie")) fall = Integer.parseInt(line.trim().split(" ")[0]);
+        assertEquals(at, fall, "the elite's plate goes as the two come in:\n" + String.join("\n", got));
+    }
+
     @Test
     void aStrikeTakesOnePointFourSeconds() {
         Unit mage = sturdy(Unit.hero(K, D.hero("Mage"), 1)), warrior = sturdy(Unit.hero(K, D.hero("Warrior"), 1));

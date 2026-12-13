@@ -20,7 +20,7 @@
   "crit": {"jolt": 1.8, "shake": 200, "shove": 1.3, "late": 40, "stop": 100},
   "kill": {"jolt": 2.4, "shake": 266, "shove": 0.0, "late": 80, "stop": 133}
  },
- "small": {"round": 300, "intent": 60, "turn": 300, "burn": 500, "stagger": 700, "sip": 600, "guard": 900, "fall": 600, "end": 1200},
+ "small": {"round": 300, "intent": 60, "turn": 300, "burn": 500, "stagger": 700, "sip": 600, "guard": 900, "fall": 600, "end": 1200, "arrive": 600, "regroup": 500},
 
  "templates": {
   "strike": {"reach": "auto", "windup": 300, "travel": 120, "flight": 360, "hits": 80, "hold": [80, 80], "spread": [0], "recoil": 300, "linger": 0, "settle": 600},

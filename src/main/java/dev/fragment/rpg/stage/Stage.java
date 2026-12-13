@@ -620,11 +620,8 @@ public final class Stage {
      */
     public static Columns columns(List<Size> party, List<Boolean> partyBack, List<Size> enemies, List<Boolean> enemyBack,
                                   Numbers n, RankNumbers rn, Lens lens, double aspect) {
-        double[] at = {lens.atF(), lens.atR(), lens.atU()};
-        View[] views = {new View(eye(lens, 1), at, lens.fov(), 1920, 1080), new View(eye(lens, lens.maxBack()), at, lens.fov(), 1920, 1080)};
-        List<Double> spreads = new ArrayList<>();
-        for (int k = 0; rn.spread() - SPREAD_STEP * k > rn.tight() - 1e-9; k++) spreads.add(rn.spread() - SPREAD_STEP * k);
-        if (spreads.isEmpty()) spreads.add(rn.spread());
+        View[] views = views(lens);
+        List<Double> spreads = spreads(rn);
         List<List<Seat>> ours = new ArrayList<>(), theirs = new ArrayList<>();
         for (double s : spreads) {
             ours.add(columns(party, partyBack, false, n, rn, s, views));
@@ -644,6 +641,39 @@ public final class Stage {
     }
 
     /**
+     * The enemies' side stood again while the party's stands as it is (0.1.34: what a splitting elite leaves joins the
+     * side, the elite gone): one side's columns as columns() stands them, at the spread whose shot of everyone stands
+     * nearest. With the enemies of the first laying it gives the seats columns() gave them: the pair of spreads it
+     * chose is the nearest of all, so its enemies' spread is the nearest with the party's. partySpread is kept as told.
+     */
+    public static Columns enemiesAgain(List<Seat> party, double partySpread, List<Size> enemies, List<Boolean> enemyBack,
+                                       Numbers n, RankNumbers rn, Lens lens, double aspect) {
+        View[] views = views(lens);
+        Columns best = null;
+        for (double s : spreads(rn)) {
+            List<Seat> seats = new ArrayList<>(party);
+            seats.addAll(columns(enemies, enemyBack, true, n, rn, s, views));
+            Shot shot = fit(seats, lens, aspect, rn);
+            if (best == null || shot.back() < best.shot().back() - 1e-9) best = new Columns(seats, shot, partySpread, s);
+        }
+        return best;
+    }
+
+    /** The spreads columns() tries, from the widest to the tightest. */
+    private static List<Double> spreads(RankNumbers rn) {
+        List<Double> spreads = new ArrayList<>();
+        for (int k = 0; rn.spread() - SPREAD_STEP * k > rn.tight() - 1e-9; k++) spreads.add(rn.spread() - SPREAD_STEP * k);
+        if (spreads.isEmpty()) spreads.add(rn.spread());
+        return spreads;
+    }
+
+    /** The two eyes the columns are seen from: the overview's nearest and its farthest. */
+    private static View[] views(Lens lens) {
+        double[] at = {lens.atF(), lens.atR(), lens.atU()};
+        return new View[]{new View(eye(lens, 1), at, lens.fov(), 1920, 1080), new View(eye(lens, lens.maxBack()), at, lens.fov(), 1920, 1080)};
+    }
+
+    /**
      * The seats of a fight whose units have a rank: the party's, then the enemies', each in the order given; back
      * says of each unit whether it stands in the back rank. The lens is the layout's own (the columns have a higher
      * eye than the line). The columns here stand at the widest spread, rn.spread(): the plain rule, which the mock's
@@ -659,8 +689,7 @@ public final class Stage {
             seats.addAll(line(enemies, enemyBack, true, n, rn, eyes));
             return seats;
         }
-        double[] at = {lens.atF(), lens.atR(), lens.atU()};
-        View[] views = {new View(eye(lens, 1), at, lens.fov(), 1920, 1080), new View(eye(lens, lens.maxBack()), at, lens.fov(), 1920, 1080)};
+        View[] views = views(lens);
         seats.addAll(columns(party, partyBack, false, n, rn, rn.spread(), views));
         seats.addAll(columns(enemies, enemyBack, true, n, rn, rn.spread(), views));
         return seats;

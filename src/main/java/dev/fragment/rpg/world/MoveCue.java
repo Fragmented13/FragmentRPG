@@ -24,6 +24,10 @@ final class MoveCue {
     private MoveCue() { }
 
     static void play(Battle b, Cue c, long now) {
+        if (c.what.equals("arrive")) {          // what a splitting elite left: it is not in the fight's picture yet
+            b.arrive(c.unit, c.other, c.lasts, now);
+            return;
+        }
         BattleUnit u = b.of(c.unit);
         if (u == null || !u.live()) return;
         if (u.player && !c.what.equals("knockback") && !c.what.equals("sidestep")) {

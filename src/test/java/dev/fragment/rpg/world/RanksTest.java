@@ -105,27 +105,28 @@ class RanksTest {
 
     @Test
     void theSoloFightStandsWhereTheSketchStandsIt() {
-        sameAsTheSketch(look, Stage.Ranks.LINE, new double[]{-1.848, 19.242, 5.201}, 1.54, new double[]{-0.577, 0.300},
-                new Row("Bear", false, -4.634, -0.900, 150.8), new Row("Wolf", false, -7.575, -0.200, 99.7),
-                new Row("Mage", true, -10.441, 0.500, 132.2), new Row("Owl", true, -11.341, 1.200, 65.9),
-                new Row("Wolf", false, 4.275, -0.900, 93.2), new Row("Ghoul", false, 6.930, -0.200, 160.8),
-                new Row("Trork Warrior", false, 9.124, 0.500, 168.4), new Row("Skeleton Archer", true, 10.965, 1.200, 126.2));
+        // (the Ghoul's box is its stand's since 0.1.34, tools/stand_rpg.py: a little wider, longer and lower than its rest pose)
+        sameAsTheSketch(look, Stage.Ranks.LINE, new double[]{-1.872, 19.488, 5.264}, 1.56, new double[]{-0.425, 0.300},
+                new Row("Bear", false, -4.634, -0.900, 149.2), new Row("Wolf", false, -7.575, -0.200, 98.7),
+                new Row("Mage", true, -10.441, 0.500, 130.9), new Row("Owl", true, -11.341, 1.200, 65.3),
+                new Row("Wolf", false, 4.275, -0.900, 92.0), new Row("Ghoul", false, 7.260, -0.200, 138.6),
+                new Row("Trork Warrior", false, 9.544, 0.500, 165.3), new Row("Skeleton Archer", true, 11.385, 1.200, 123.8));
         // the columns as the stage stands them: the party's rows 2.6 apart (true columns), the enemies' 1.0 (a slanted one)
-        StageTable.Stood c = sameAsTheSketch(look, Stage.Ranks.COLUMNS, new double[]{-1.392, 12.883, 8.727}, 1.16, new double[]{0.415, 0.529},
-                new Row("Bear", false, -4.634, -1.7165, 173.8), new Row("Wolf", false, -4.275, 2.203, 123.0),
-                new Row("Mage", true, -6.645, -1.7165, 140.0), new Row("Owl", true, -6.565, 2.203, 74.5),
-                new Row("Trork Warrior", false, 3.924, -2.0065, 180.9), new Row("Ghoul", false, 4.810, 0.519, 192.3),
-                new Row("Wolf", false, 6.295, 2.525, 118.2), new Row("Skeleton Archer", true, 8.641, -2.0065, 127.4));
+        StageTable.Stood c = sameAsTheSketch(look, Stage.Ranks.COLUMNS, new double[]{-1.392, 12.919, 8.727}, 1.16, new double[]{0.551, 0.565},
+                new Row("Bear", false, -4.634, -1.7165, 174.0), new Row("Wolf", false, -4.275, 2.203, 123.0),
+                new Row("Mage", true, -6.645, -1.7165, 140.2), new Row("Owl", true, -6.565, 2.203, 74.6),
+                new Row("Trork Warrior", false, 3.924, -2.107, 179.9), new Row("Ghoul", false, 5.100, 0.518, 166.5),
+                new Row("Wolf", false, 6.575, 2.625, 118.0), new Row("Skeleton Archer", true, 8.921, -2.107, 126.3));
         assertEquals(2.6, c.partySpread(), 1e-9);
         assertEquals(1.0, c.enemySpread(), 1e-9);
         // and the plain rule, every row at the widest spread (the sketch's "wide"): no spread nearer is tried
         Look wide = Look.load();
         assertNull(wide.set("twoRanks.tight", 2.6));
-        StageTable.Stood w = sameAsTheSketch(wide, Stage.Ranks.COLUMNS, new double[]{-1.608, 14.656, 9.973}, 1.34, new double[]{-0.052, 0.385},
-                new Row("Bear", false, -4.634, -1.7165, 150.7), new Row("Wolf", false, -4.275, 2.203, 105.2),
-                new Row("Mage", true, -6.645, -1.7165, 121.2), new Row("Owl", true, -6.565, 2.203, 63.8),
-                new Row("Trork Warrior", false, 3.924, -3.607, 152.1), new Row("Ghoul", false, 4.410, 0.519, 167.9),
-                new Row("Wolf", false, 4.275, 4.125, 108.2), new Row("Skeleton Archer", true, 6.622, 0.519, 122.7));
+        StageTable.Stood w = sameAsTheSketch(wide, Stage.Ranks.COLUMNS, new double[]{-1.632, 14.903, 10.111}, 1.36, new double[]{-0.033, 0.419},
+                new Row("Bear", false, -4.634, -1.7165, 148.4), new Row("Wolf", false, -4.275, 2.203, 103.5),
+                new Row("Mage", true, -6.645, -1.7165, 119.4), new Row("Owl", true, -6.565, 2.203, 62.8),
+                new Row("Trork Warrior", false, 3.924, -3.707, 149.5), new Row("Ghoul", false, 4.700, 0.518, 143.7),
+                new Row("Wolf", false, 4.275, 4.225, 106.6), new Row("Skeleton Archer", true, 6.622, 0.518, 120.7));
         // which is what the formation's own door stands, with the columns' fit
         List<Stage.Size> mine = w.seats().subList(0, w.party()).stream().map(Stage.Seat::size).toList();
         List<Stage.Size> theirs = w.seats().subList(w.party(), w.seats().size()).stream().map(Stage.Seat::size).toList();
@@ -279,5 +280,56 @@ class RanksTest {
         assertEquals(trork.r(), archer.r(), 1e-9, "in the Trork's row");
         double line = Math.max(trork.outer(), wolf.outer()) + look.rankNumbers().columnGap();
         assertEquals(line, archer.inner(), 0.021, "where the back rank begins: columnGap behind the front rank's far edge, which is the wolf's tail");
+    }
+
+    /**
+     * The enemies' side stood again (0.1.34, what a splitting elite leaves joins it): with the same enemies it stands
+     * where the first laying stood them, from the same eye; with an elite gone and its two come in, the party stands
+     * where it stood and nobody of the five is covered, cut or under the interface.
+     */
+    @Test
+    void theEnemiesStandAgainWithWhatASplitLeft() {
+        Stage.RankNumbers rn = look.rankNumbers();
+        Stage.Lens lens = look.lens(Stage.Ranks.COLUMNS);
+        for (int i = 0; i < FIGHTS.length; i++) {
+            StageTable.Stood st = StageTable.stand(look, FIGHTS[i][0], FIGHTS[i][1], Stage.Ranks.COLUMNS);
+            List<Stage.Seat> party = st.seats().subList(0, st.party());
+            List<Stage.Size> theirs = st.seats().subList(st.party(), st.seats().size()).stream().map(Stage.Seat::size).toList();
+            Stage.Columns again = Stage.enemiesAgain(party, st.partySpread(), theirs, st.back().subList(st.party(), st.back().size()),
+                    look.numbers(), rn, lens, Lineup.ASPECT);
+            assertEquals(st.seats(), again.seats(), "fight " + i + ": the same enemies stand where they stood");
+            org.junit.jupiter.api.Assertions.assertArrayEquals(st.shot().eye(), again.shot().eye(), 1e-12, "fight " + i + ": the same eye");
+            org.junit.jupiter.api.Assertions.assertArrayEquals(st.shot().at(), again.shot().at(), 1e-12, "fight " + i);
+            assertEquals(st.shot().back(), again.shot().back(), 1e-12, "fight " + i);
+            assertEquals(st.enemySpread(), again.enemySpread(), 1e-12, "fight " + i);
+        }
+        // the coop fight's Zombie splits: it goes, and two of its size come in where it stood
+        StageTable.Stood st = StageTable.stand(look, FIGHTS[2][0], FIGHTS[2][1], Stage.Ranks.COLUMNS);
+        assertEquals("Zombie", st.names().get(st.party()));
+        java.util.List<Stage.Size> sizes = new java.util.ArrayList<>();
+        java.util.List<Boolean> back = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        for (int k = st.party(); k < st.seats().size(); k++) {
+            int copies = k == st.party() ? 2 : 1;
+            for (int c = 0; c < copies; c++) {
+                sizes.add(st.seats().get(k).size());
+                back.add(st.back().get(k));
+                names.add(st.names().get(k));
+            }
+        }
+        List<Stage.Seat> party = st.seats().subList(0, st.party());
+        Stage.Columns again = Stage.enemiesAgain(party, st.partySpread(), sizes, back, look.numbers(), rn, lens, Lineup.ASPECT);
+        assertEquals(party, again.seats().subList(0, st.party()), "the party stands where it stood");
+        assertEquals(st.party() + 5, again.seats().size());
+        assertTrue(again.shot().back() < look.lens().maxBack() - 0.03, "the five fit the picture");
+        List<Stage.Seen> seen = Stage.covered(again.seats(), again.shot(), look.fov(), 1920, 1080, 4);
+        for (int k = st.party(); k < seen.size(); k++) {
+            Stage.Seen s = seen.get(k);
+            String who = names.get(k - st.party());
+            assertEquals(1.0, s.shown(), 1e-9, who + " is covered or cut");
+            assertTrue(s.y0() >= rn.top() - 0.5 && s.y1() <= rn.bottom() + 0.5, who + " stands outside the rows: " + s);
+            assertTrue(s.y0() > 300 || s.x1() < 1520, who + " stands under the enemies' plates: " + s);
+            assertTrue(s.x1() < 1444 || s.y1() < 804, who + " stands under the card: " + s);
+        }
     }
 }

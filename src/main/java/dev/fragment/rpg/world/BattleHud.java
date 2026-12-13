@@ -434,8 +434,14 @@ final class BattleHud extends CustomUIHud {
 
     // ================================================================================= the enemies' plates
 
-    /** The docked column: each plate under the one before, a hidden one closing up; the aimed one larger and drawn out. */
-    static void foes(UICommandBuilder cmd, Kit kit, List<Foe> list) {
+    /**
+     * The docked column: each plate under the one before, a hidden one closing up; the aimed one larger and drawn out.
+     * The plates are the shown enemies' in their order: one that fell gives its place up, so what a splitting elite
+     * leaves (two for one, 0.1.34) still finds a plate among the FOES.
+     */
+    static void foes(UICommandBuilder cmd, Kit kit, List<Foe> all) {
+        List<Foe> list = new java.util.ArrayList<>();
+        for (Foe f : all) if (f.shown()) list.add(f);
         int y = 20;
         for (int j = 0; j < FOES; j++) {
             String id = "#RpgF" + j;

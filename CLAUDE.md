@@ -579,7 +579,8 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   game: who acted, the die, hit or miss. What is built stays. The layout and the controls are not art and are done
   properly. The Motion tab's bar (wind-up, hit, something left behind, length, nothing covering it, a calm version)
   is the art pass's bar, held when that pass comes; `BarTest` still holds a skill's timings.
-- Ask Angel before installing a build into his game unless he said to go ahead. Every staged build gets a new file name.
+- A build is installed into his game without asking, with his world closed (Angel, Dec 12, 20:00: "skip asking me
+  asking for perms to install a build"); say in the chat what went in. Every staged build gets a new file name.
 - Log every session in `docs/build-log.md`: what changed, the numbers, what is open.
 - Angel's calls are the "Decisions so far" table in `docs/design/main.md`. A row marked Proposed is not decided.
 
@@ -727,7 +728,7 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   0.1.3 jar carried three deleted `.ui` files).
 - Before staging a build: a validation boot and a full boot on a copy of a world in the PC's VM
   (`docs/tech-notes.md` has both). Stage under a new name each time in `UserData/FragmentDev/`; install (into
-  `UserData/Mods/`, with the game closed) only when Angel says so. A world the game opens loads only the mods ticked in its mod list
+  `UserData/Mods/`, with the world closed; no question since Dec 12). A world the game opens loads only the mods ticked in its mod list
   (its `config.json` `Mods`); the boot from the server jar turns every mod on, so it cannot catch a world that skips
   the mod (`docs/tech-notes.md`). A boot that ends with exit 6 on FAIL lines that name only the game's own assets
   under a `ZipException` is a bad read through the mount (Dec 6): read the entry it names with `zipfile`, boot again.
@@ -761,7 +762,7 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   15 logs every click it is sent) before blaming the game.
   Opening and leaving his worlds needs no question (Dec 12, 19:35: "you can open exit the game aswell, no need to ask
   me everytime"): RPGTEST opens by a double click on its tile in Worlds, and Escape, then Quit to main menu (the
-  pointer moved onto it first) leaves it. Installing a build is still asked unless he says go ahead. The Game Bar's
+  pointer moved onto it first) leaves it. Installing a build needs no question either (Dec 12, 20:00). The Game Bar's
   key (Win+Alt+R) needs the system-keys grant, which can drop on its own: ask for it again with the game's entry.
 
 ## The other repositories

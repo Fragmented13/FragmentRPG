@@ -9,6 +9,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import dev.fragment.rpg.d20.RulesData;
 import dev.fragment.rpg.d20.UnitDef;
+import dev.fragment.rpg.stage.Stage;
 
 import java.util.HashSet;
 import org.joml.Vector3d;
@@ -321,5 +322,50 @@ class LookTest {
         assertNotNull(look.player.clips().get("lie"), "the player has no lying clip: the hero would stand up again");
         assertNull(look.player.clips().get("down").set(), "the hero's down clip is one of its model's own sets");
         assertTrue(look.player.downMs() >= 300 && look.player.downMs() <= 700, "the hero's fall lasts " + look.player.downMs() + " ms");
+    }
+
+    /**
+     * A model of ours that a unit wears (clips.json "model"; 0.1.34, the Ghoul's standing idle): it is in the pack, a
+     * child of the creature's own model, every clip it names is in the pack and loops back to where it began, and the
+     * unit's box is the one written beside the pose in tools/stand_rpg.py.
+     */
+    @Test
+    void aModelOfOursIsInThePackAndItsIdleLoops() throws java.io.IOException {
+        java.nio.file.Path root = java.nio.file.Path.of("assets");
+        int seen = 0;
+        for (Map.Entry<String, JsonElement> e : look.clips.getAsJsonObject("units").entrySet()) {
+            JsonObject u = e.getValue().getAsJsonObject();
+            if (!u.has("model")) continue;
+            String model = u.get("model").getAsString();
+            java.nio.file.Path file = root.resolve("Server/Models/" + model + ".json");
+            assertTrue(java.nio.file.Files.exists(file), e.getKey() + " wears " + model + ", which the pack does not have");
+            JsonObject m = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(file)).getAsJsonObject();
+            assertEquals(u.get("role").getAsString(), m.get("Parent").getAsString(), model + " is a child of its creature's own model");
+            assertEquals(model, look.modelOf(u.get("role").getAsString()), "a check that spawns the role dresses it too");
+            for (Map.Entry<String, JsonElement> set : m.getAsJsonObject("AnimationSets").entrySet()) {
+                for (JsonElement a : set.getValue().getAsJsonObject().getAsJsonArray("Animations")) {
+                    String path = a.getAsJsonObject().get("Animation").getAsString();
+                    java.nio.file.Path clip = root.resolve("Common/" + path);
+                    assertTrue(java.nio.file.Files.exists(clip), set.getKey() + " plays " + path + ", which the pack does not have");
+                    assertTrue(a.getAsJsonObject().get("Looping").getAsBoolean(), set.getKey() + " is an idle: it loops");
+                    JsonObject anim = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(clip)).getAsJsonObject();
+                    int length = anim.get("duration").getAsInt();
+                    for (Map.Entry<String, JsonElement> node : anim.getAsJsonObject("nodeAnimations").entrySet()) {
+                        for (String kind : new String[]{"position", "orientation"}) {
+                            var keys = node.getValue().getAsJsonObject().getAsJsonArray(kind);
+                            if (keys.size() < 2) continue;
+                            JsonObject first = keys.get(0).getAsJsonObject(), last = keys.get(keys.size() - 1).getAsJsonObject();
+                            assertEquals(0, first.get("time").getAsInt());
+                            assertEquals(length, last.get("time").getAsInt(), node.getKey() + " " + kind + " is keyed to the loop's end");
+                            assertEquals(first.get("delta"), last.get("delta"), node.getKey() + " " + kind + " ends where it began");
+                        }
+                    }
+                }
+            }
+            seen++;
+        }
+        assertEquals(1, seen, "one unit wears a model of ours: the Ghoul");
+        Stage.Size ghoul = look.unit("Ghoul").box();
+        assertEquals(new Stage.Size(1.04, 0.38, 0.69, 2.19), ghoul, "the Ghoul's box is its stand's (tools/stand_rpg.py)");
     }
 }

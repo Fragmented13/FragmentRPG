@@ -74,6 +74,8 @@ public final class StagePlayer implements FightLog {
         /** A vengeful elite hit its killer as it fell: whom, how hard, the health it left. */
         Unit venged;
         int venge, vengeHp;
+        /** A splitting elite left two as it fell: they arrive where it fell (arrive). */
+        List<Unit> split;
 
         /** This hit itself put the unit down (not the Afterglow that lands after it). */
         boolean kills() {
@@ -408,15 +410,25 @@ public final class StagePlayer implements FightLog {
     }
 
     /**
-     * A splitting elite left two smaller ones. They join the picture with their health; the fights the world plays
-     * today have no elites, so no seat is made for them yet.
+     * A splitting elite left two smaller ones. They join the picture with their health, unseen until they arrive where
+     * it fell (arrive): after the blow that put it down, or at once if a Burn took it.
      */
     @Override
     public void split(Unit dying, List<Unit> left) {
         for (Unit u : left) {
             if (!foes.contains(u)) foes.add(u);
-            see(u);
+            see(u).plate = false;
         }
+        Hit h = lastHit(dying);
+        if (h != null) {
+            h.split = List.copyOf(left);
+            return;
+        }
+        int at = lastTick == dying ? lastTickAt : cursor;        // as fell() put it down
+        arrive(dying, List.copyOf(left), at);
+        cursor = Math.max(cursor, splitEnd);                     // nothing else starts while they take their seats
+        settleAt = Math.max(settleAt, splitEnd);
+        splitEnd = -1;
     }
 
     @Override
@@ -697,7 +709,13 @@ public final class StagePlayer implements FightLog {
         charge(u, tSettle);
         put(tSettle, Cue.Kind.PANEL, "strip", null, null, 0, NONE, NONE, "next");
         sound(tSettle, "settle", 0, p);
-        end(name + ": " + u.name, u, s.name, t, length, tSettle);
+        int settle = tSettle;
+        if (splitEnd >= 0) {            // a splitting elite fell: the hand-off waits until what it left stands
+            settle = Math.max(settle, splitEnd);
+            length = Math.max(length, settle + p.settle - t);
+            splitEnd = -1;
+        }
+        end(name + ": " + u.name, u, s.name, t, length, settle);
     }
 
     /** A roll's dice as the ribbon shows them: "17", "7 / 15", and what it needed when it is one target's. */
@@ -761,6 +779,7 @@ public final class StagePlayer implements FightLog {
         if (h.kills()) {
             down(tgt, answer);
             venge(h, answer);
+            arrive(tgt, h.split, answer);
             return;
         }
         put(answer, Cue.Kind.CLIP, "hurt", tgt, null, 0, NONE, NONE, null);
@@ -776,6 +795,7 @@ public final class StagePlayer implements FightLog {
             if (h.fell) {               // the second landing put it down
                 down(tgt, g + actions.answer(0, w, Integer.MAX_VALUE));
                 venge(h, g + actions.answer(0, w, Integer.MAX_VALUE));
+                arrive(tgt, h.split, g + actions.answer(0, w, Integer.MAX_VALUE));
                 return;
             }
             put(g + 100, Cue.Kind.CLIP, "hurt", tgt, null, 0, NONE, NONE, null);
@@ -827,6 +847,31 @@ public final class StagePlayer implements FightLog {
             case STAGGER -> sh.stag = true;
         }
     }
+
+    /**
+     * What a splitting elite left arrives where it fell (0.1.34): a moment after the fall each of the two comes in at
+     * its place (MOVE arrive, from the elite), its plate up with its health, and the enemies' side stands again with
+     * them in it, every enemy sliding to its new seat for the regroup's length (the world works the seats out with
+     * Stage, as it laid the fight). The action's hand-off waits until they stand (build), so the next turn's ring and
+     * camera never come in while they slide.
+     */
+    private void arrive(Unit dying, List<Unit> left, int downAt) {
+        if (left == null || left.isEmpty()) return;
+        int at = downAt + actions.small("arrive", 1);
+        int ms = actions.small("regroup", 1);
+        for (Unit c : left) {
+            Shown sh = see(c);
+            put(at, Cue.Kind.MOVE, "arrive", c, dying, ms, NONE, NONE, null);
+            put(at, Cue.Kind.PLATE, "show", c, null, 0, NONE, NONE, null);
+            put(at, Cue.Kind.PLATE, "hp", c, null, 0, NONE, sh.hp, null);
+            sh.plate = true;
+            sh.down = false;
+        }
+        splitEnd = Math.max(splitEnd, at + ms);
+    }
+
+    /** Where the last arrival's regroup ends in the action being built; -1 for none. */
+    private int splitEnd = -1;
 
     /** A vengeful elite, falling, hits whoever killed it. */
     private void venge(Hit h, int at) {

@@ -12,7 +12,9 @@ import dev.fragment.rpg.d20.Unit;
  * <li>CAMERA: overview, push, pull, follow, return, jolt (how hard in {@link #to}, how long it swings in
  * {@link #lasts}: a hit's weight).
  * <li>CLIP: windup, attack, cast, release, hurt, hurt-burn, guard, drink, dazed, down, up.
- * <li>MOVE: dash (to {@link #other}), home, knockback (its share of the full shove in {@link #to}), sidestep.
+ * <li>MOVE: dash (to {@link #other}), home, knockback (its share of the full shove in {@link #to}), sidestep, arrive
+ * (one of the two a splitting elite leaves comes in where {@link #other} fell, and the enemies stand again over
+ * {@link #lasts}).
  * <li>EFFECT: gather, travel, land, shield, stay-unit and stay-ground (the keyword in {@link #text}).
  * <li>TINT: the element, on a hit, for {@link #lasts}; how much of its start is a white flash in {@link #to}.
  * SOUND: the beat it belongs to (pitch step in {@link #to}; the action's element, or the keyword for a keyword's

@@ -111,6 +111,40 @@ final class Lineup {
         return Stage.fit(held, look.lens(ranks), ASPECT);
     }
 
+    /**
+     * The same fight with the enemies' side stood again (0.1.34: what a splitting elite leaves joins it): the arena and
+     * the party's seats as they are, the enemies' seats worked out by Stage for the enemies given, in their order, and
+     * the overview fitted to everyone. Stood as columns, the side's spread is chosen again (Stage.enemiesAgain); the
+     * line and the echelon lay the whole formation again with the party's sizes from its seats and keep the enemies'.
+     */
+    Lineup again(Look look, List<Stage.Size> enemies, List<Boolean> enemyBack) {
+        Stage.Lens lens = look.lens(ranks);
+        List<Stage.Seat> theirs;
+        Stage.Shot s;
+        double spread = enemySpread;
+        if (ranks == Stage.Ranks.COLUMNS) {
+            Stage.Columns c = Stage.enemiesAgain(party, partySpread, enemies, enemyBack, look.numbers(), look.rankNumbers(), lens, ASPECT);
+            theirs = new ArrayList<>(c.seats().subList(party.size(), c.seats().size()));
+            s = c.shot();
+            spread = c.enemySpread();
+        } else {
+            List<Stage.Size> ours = new ArrayList<>();
+            for (Stage.Seat p : party) ours.add(p.size());
+            List<Boolean> none = new ArrayList<>();
+            for (int i = 0; i < ours.size(); i++) none.add(false);
+            List<Stage.Seat> all = ranks == Stage.Ranks.ECHELON ? Stage.formation(ours, enemies, look.numbers(), lens)
+                    : Stage.formation(ours, none, enemies, enemyBack, look.numbers(), look.rankNumbers(), lens, ranks);
+            theirs = new ArrayList<>(all.subList(ours.size(), all.size()));
+            List<Stage.Seat> held = new ArrayList<>(party);
+            held.addAll(theirs);
+            s = Stage.fit(held, lens, ASPECT);
+        }
+        Lineup l = new Lineup(arena, party, theirs, s, ranks);
+        l.partySpread = partySpread;
+        l.enemySpread = spread;
+        return l;
+    }
+
     /** Every seat, the party's first. */
     List<Stage.Seat> all() {
         List<Stage.Seat> out = new ArrayList<>(party);

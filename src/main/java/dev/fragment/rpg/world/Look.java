@@ -39,7 +39,17 @@ final class Look {
      * One unit's look: its NPC role, its clips and its own sounds by cue role, how long its Death clip lasts, and its
      * box at scale 1 (clips.json "boxes").
      */
-    record UnitLook(String role, Map<String, Clip> clips, Map<String, String> sounds, int downMs, Stage.Size box) { }
+    record UnitLook(String role, String model, Map<String, Clip> clips, Map<String, String> sounds, int downMs, Stage.Size box) { }
+
+    /**
+     * The model of ours a creature of this role wears in place of its own (clips.json "model"), or null. The
+     * Ghoul's (0.1.34): the game's Ghoul with a standing idle of ours (tools/stand_rpg.py).
+     */
+    String modelOf(String role) {
+        if (role == null) return null;
+        for (UnitLook u : units.values()) if (role.equals(u.role()) && u.model() != null) return u.model();
+        return null;
+    }
 
     /** A unit with no box in clips.json is taken for the size of a person. */
     static final Stage.Size PERSON = new Stage.Size(0.23, 0.20, 0.39, 1.89);
@@ -70,7 +80,8 @@ final class Look {
             var b = o.getAsJsonArray("box");
             box = new Stage.Size(b.get(0).getAsDouble(), b.get(1).getAsDouble(), b.get(2).getAsDouble(), b.get(3).getAsDouble());
         }
-        return new UnitLook(o.has("role") ? o.get("role").getAsString() : null, c, s, o.has("downMs") ? o.get("downMs").getAsInt() : 1000, box);
+        return new UnitLook(o.has("role") ? o.get("role").getAsString() : null, o.has("model") ? o.get("model").getAsString() : null,
+                c, s, o.has("downMs") ? o.get("downMs").getAsInt() : 1000, box);
     }
 
     static Look load() {
@@ -216,14 +227,14 @@ final class Look {
      */
     UnitLook standInLook() {
         UnitLook sk = units.get("Skeleton Archer");
-        if (sk == null) return new UnitLook(standIn(), Map.of(), Map.of(), 0, PERSON);
+        if (sk == null) return new UnitLook(standIn(), null, Map.of(), Map.of(), 0, PERSON);
         // a hero that falls lies until it is stood up; an enemy's look has no lying clip (the game takes its body away),
         // so the stand-in fell and stood again at 0 health (seen Dec 12). The Skeleton model, the stand-in's parent,
         // has Sleep (Server/Models/Undead/Skeleton.json, read in 0.8.1's Assets.zip): its Death clips run 50 to 70
         // frames at 60 fps, so it lies from the shortest one's end on
         Map<String, Clip> clips = new java.util.HashMap<>(sk.clips());
         clips.putIfAbsent("lie", Clip.parse("Sleep"));
-        return new UnitLook(standIn(), Map.copyOf(clips), sk.sounds(), STAND_IN_DOWN_MS, sk.box());
+        return new UnitLook(standIn(), null, Map.copyOf(clips), sk.sounds(), STAND_IN_DOWN_MS, sk.box());
     }
 
     /** How long the stand-in's fall plays before it lies: the shortest of the Skeleton's four Death clips, 50 frames. */
