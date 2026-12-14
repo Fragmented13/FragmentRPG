@@ -2,13 +2,13 @@ Tank               L5 front hp 114 power 10.0 magic  6.0 speed  4 Armour 16 Ward
 Warrior            L5 front hp  78 power 15.0 magic  5.0 speed  6 Armour 14 Ward 13 mana  24 flow  4.5 flips 2 Onrush 2 sidesteps 1 Payback
 Mage               L5 back  hp  60 power  5.0 magic 15.0 speed  5 Armour 11 Ward 16 mana  72 flow  7.5 flips 1 Draw Deep 2 sidesteps 1 Afterglow
 Healer             L5 back  hp  66 power  6.0 magic 13.0 speed  5 Armour 12 Ward 17 mana  88 flow  8.5 flips 0 Daybreak 2 sidesteps 1 Vigil
-Trork Chieftain    L5 front hp 408 power 52.5 magic 13.1 speed  5 Armour 15 Ward 15 mana   8 flow  3.5 flips 0
-Ghoul              L5 front hp  62 power 37.2 magic 11.5 speed  8 Armour 14 Ward 12 mana   8 flow  3.5 flips 0
-Trork Doctor Witch L5 back  hp  62 power 11.5 magic 43.0 speed  5 Armour 11 Ward 16 mana  56 flow  6.5 flips 0
+Trork Chieftain    L5 front hp 408 power 54.7 magic 13.7 speed  5 Armour 15 Ward 15 mana   8 flow  3.5 flips 0
+Ghoul              L5 front hp  62 power 38.8 magic 12.0 speed  8 Armour 14 Ward 12 mana   8 flow  3.5 flips 0
+Trork Doctor Witch L5 back  hp  62 power 12.0 magic 44.8 speed  5 Armour 11 Ward 16 mana  56 flow  6.5 flips 0
 order: Ghoul 22, Trork Doctor Witch 20, Tank 18, Mage 18, Trork Chieftain 15, Healer 14, Warrior 7
 round 1
-  Ghoul Bite Tank: rolls 15, needs 11: hit for 34 (80 left)
-  Trork Doctor Witch Hex Mage: rolls 11, needs 11: hit, sidestepped: a graze for 24 (36 left)
+  Ghoul Bite Tank: rolls 15, needs 11: hit for 36 (78 left)
+  Trork Doctor Witch Hex Mage: rolls 11, needs 11: hit, sidestepped: a graze for 25 (35 left)
   Tank Taunt
   Mage Explosion Trork Chieftain: rolls 20, flips a 1, needs 10: crit for 26 (382 left)
     Trork Chieftain: burn
@@ -18,7 +18,7 @@ round 1
     Mage: Afterglow, 13 more on Ghoul (23 left)
   Trork Chieftain burns (362 left)
   Trork Chieftain Sweep Tank: rolls 5/20, needs 11: a miss
-  Trork Chieftain Sweep Warrior: rolls 5/20, needs 9: graze for 22 (56 left)
+  Trork Chieftain Sweep Warrior: rolls 5/20, needs 9: graze for 23 (55 left)
   Warrior: Payback
   Warrior Strike Trork Chieftain: rolls 6, needs 10: graze for 8 (354 left)
   Healer Smite Ghoul: rolls 6, needs 7: graze for 12 (11 left)
@@ -27,10 +27,10 @@ round 1
   Warrior Cleave Ghoul: rolls 9, needs 9: hit for 15 (0 left)
   Warrior Strike Trork Chieftain: rolls 8, needs 10: graze for 8 (338 left)
 round 2
-  Trork Doctor Witch Hex Tank: rolls 18, needs 9: hit for 47 (33 left)
-    Healer: Vigil, Tank mended (41)
+  Trork Doctor Witch Hex Tank: rolls 18, needs 9: hit for 49 (29 left)
+    Healer: Vigil, Tank mended (37)
     Tank: chill
-  Tank: Grit (64)
+  Tank: Grit (60)
   Tank guards
   Mage: Draw Deep (35 mana)
   Mage Frost Bolt Trork Doctor Witch: rolls 3, needs 11: graze for 12 (50 left)
@@ -41,8 +41,8 @@ round 2
   Warrior Heavy Blow Trork Chieftain: rolls 19, needs 10: crit for 52 (279 left)
   Warrior Strike Trork Chieftain: rolls 20, needs 10: crit for 36 (243 left)
 round 3
-  Trork Doctor Witch Hex Tank: rolls 3/9, needs 9: graze for 12 (52 left)
-  Tank: Grit (75)
+  Trork Doctor Witch Hex Tank: rolls 3/9, needs 9: graze for 12 (48 left)
+  Tank: Grit (71)
   Tank guards
   Mage Frost Bolt Trork Doctor Witch: rolls 11, needs 11: hit for 24 (0 left)
   Trork Chieftain Crush Tank: rolls 5/19, needs 11: a miss
@@ -59,7 +59,7 @@ round 4
 round 5
   Tank guards
   Mage Frost Bolt Trork Chieftain: rolls 7, needs 10: graze for 12 (57 left)
-  Trork Chieftain Heavy Swing Tank: rolls 16/17, needs 11: hit for 46 (75 left)
+  Trork Chieftain Heavy Swing Tank: rolls 16/17, needs 11: hit for 48 (69 left)
   Healer Smite Trork Chieftain: rolls 18, needs 10: hit for 19 (38 left)
-  Warrior Heavy Blow Trork Chieftain: rolls 19, flips a 2, needs 10: crit for 52 (0 left)
+  Warrior Shatter Trork Chieftain: rolls 19, flips a 2, needs 10: crit for 38 (0 left)
 {'win': True, 'rounds': 5, 'pa': 22, 'ea': 10, 'downs': 0, 'flips': 2}

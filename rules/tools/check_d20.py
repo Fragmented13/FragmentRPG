@@ -489,7 +489,15 @@ wolfish.wild = False
 base = M.rolled(warrior, wolfish, M.SK["Strike"])
 warrior.style = "berserker"
 check("the Berserker rolls two dice, the higher", M.rolled(warrior, wolfish, M.SK["Strike"])[3], base[3] + 1)
-check("... and so does whoever strikes him", M.rolled(wolfish, warrior, M.SK["Bite"])[3], M.rolled(wolfish, tank, M.SK["Bite"])[3] + 1)
+one = M.rolled(wolfish, tank, M.SK["Bite"])[3]
+full = M.rolled(wolfish, warrior, M.SK["Bite"])[3]
+warrior.hp = int(warrior.max_hp * 0.4)
+check("... and whoever strikes him rolls two dice too, only while he is under half his health (Angel, Dec 13)",
+      (full, M.rolled(wolfish, warrior, M.SK["Bite"])[3]), (one, one + 1))
+warrior.hp = warrior.max_hp
+D["BERSERK_BOTH"] = 1.0
+check("... the first draft: always", M.rolled(wolfish, warrior, M.SK["Bite"])[3], one + 1)
+D["BERSERK_BOTH"] = 0.5
 warrior.style = "crusader"
 check("an ally beside the Crusader has CRUSADE_COVER more Armour against a blow",
       M.rolled(wolfish, tank, M.SK["Bite"])[1] - M.rolled(wolfish, warrior, M.SK["Bite"])[1], D["CRUSADE_COVER"] + tank.armour - warrior.armour)
@@ -518,10 +526,10 @@ D["START"]["Mage"] = 0
 tank.style = "juggernaut"
 bare = M.rolled(wolfish, tank, M.SK["Bite"])[1]
 tank.jugh = 2
-check("the Juggernaut's first draft: blows taken harden him only under JUG_ARMOUR", M.rolled(wolfish, tank, M.SK["Bite"])[1], bare)
-D["JUG_ARMOUR"] = 1
-check("... and under it each one is an Armour for the fight", M.rolled(wolfish, tank, M.SK["Bite"])[1], bare + 2)
+check("each blow that landed on the Juggernaut is an Armour for the fight (Angel, Dec 13)", M.rolled(wolfish, tank, M.SK["Bite"])[1], bare + 2)
 D["JUG_ARMOUR"] = 0
+check("... the first draft (a d4 on his next roll in place): blows taken harden him not at all", M.rolled(wolfish, tank, M.SK["Bite"])[1], bare)
+D["JUG_ARMOUR"] = 1
 tank.jugh = 0
 plain_dmg = M.damage(tank, wolfish, M.SK["Strike"])
 tank.jugd = 2
@@ -531,9 +539,27 @@ D["JUG_DMG"] = 0
 tank.jugd = 0
 tank.style = None
 
+# ---- the Ice Mage's faces (Angel, Dec 13): a spell of hers whose die shows 13 to 15 also chills
+def iced(seed):
+    """The Ice Mage's Fireball at a boss: the log's one die (None for two) and whether it chilled."""
+    m = M.hero("Mage", 9)
+    z = M.foe("Trork Chieftain", st1, 4, D["BOSS"])
+    m.team, z.team, m.mana, m.flips, m.style = [M.hero("Tank", 9), m], [z], 60.0, 0, "ice"
+    lines = []
+    res = blank()
+    res["st"] = dict(chill=0)
+    M.attack(m, [z], M.SK["Fireball"], M.Rng(seed), lines.append, res)
+    dice = lines[0].split("rolls ")[1].split(",")[0].split()[0]
+    return (None if "/" in dice else int(dice)), z.chill > 0
+
+
+for face_ok, want in ((lambda f: 13 <= f <= 15, True), (lambda f: f >= 16, False)):
+    face, chilled = next(r for r in map(iced, range(500)) if r[0] is not None and face_ok(r[0]))
+    check("the Ice Mage's Fireball on a die of %d chills: %s" % (face, want), chilled, want)
+
 # ---- the earlier states still play the same under their named sets
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-for name in ("core", "slice1", "slice2", "slice3"):
+for name in ("core", "slice1", "slice2", "slice3", "slice4"):
     out = subprocess.run([sys.executable, "rules_d20.py", "trace", "1", "SET=" + name], cwd=here, capture_output=True, text=True).stdout
     check("SET=%s plays its trace" % name, out, open(os.path.join(here, "results", "d20", name, "trace_001.txt")).read())
 

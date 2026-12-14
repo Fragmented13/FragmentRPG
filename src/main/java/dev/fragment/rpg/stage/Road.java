@@ -10,6 +10,7 @@ import dev.fragment.rpg.rules.RulesData;
 import dev.fragment.rpg.rules.Run;
 import dev.fragment.rpg.rules.Skill;
 import dev.fragment.rpg.rules.Unit;
+import dev.fragment.rpg.rules.UnitDef;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,10 +28,12 @@ import java.util.Locale;
  * or on), DRINKS (a potion for a member who is hurt, until the party walks on; passed by when there is no potion or
  * nobody is hurt), and OVER. An act's boss leaves a feast: its camp is taken at once. LEARN comes where a level does
  * (before the doors, or after a camp) when it brings a hero a skill past the bar's four: one cell a skill it may let
- * go, the new one last (Angel, Dec 12); then the doors, or the potions.
+ * go, the new one last (Angel, Dec 12); then the doors, or the potions. STYLE comes where a style's deed was done
+ * (after a won fight, before its rest or feast; after a camp, the Seer's): a cell for each style offered and "Not now"
+ * last (Angel, Dec 13: the event asks, and "Not now" waits for the next deed).
  */
 public final class Road {
-    public enum Step { DOORS, LEARN, FIGHT, REST, DRINKS, OVER }
+    public enum Step { DOORS, LEARN, STYLE, FIGHT, REST, DRINKS, OVER }
 
     /** A choice's picture that is a skill's own, as the bar shows it: this, then the rules' name of the skill. */
     public static final String SKILL = "skill:";
@@ -55,6 +58,8 @@ public final class Road {
     private int level;
     /** Where the road goes once every skill learned past the bar has had its answer: the potions (after a camp), or the doors. */
     private boolean drinksNext;
+    /** Where the road goes once the styles offered have their answers: the potions (after a camp), or the rest (after a win). */
+    private boolean styleAfterCamp;
 
     public Road(Run run) {
         this.run = run;
@@ -90,6 +95,7 @@ public final class Road {
         o.add("news", n);
         o.addProperty("level", level);
         o.addProperty("drinksNext", drinksNext);
+        o.addProperty("styleAfterCamp", styleAfterCamp);
         return o;
     }
 
@@ -105,6 +111,7 @@ public final class Road {
         for (JsonElement e : o.getAsJsonArray("news")) r.news.add(e.getAsString());
         r.level = o.get("level").getAsInt();
         r.drinksNext = o.get("drinksNext").getAsBoolean();
+        r.styleAfterCamp = o.has("styleAfterCamp") && o.get("styleAfterCamp").getAsBoolean();
         return r;
     }
 
@@ -156,6 +163,7 @@ public final class Road {
         return switch (step) {
             case DOORS -> doors == null ? "Onward" : "Pick a door";
             case LEARN -> "Let one skill go";
+            case STYLE -> "Take a style?";
             case REST -> "Rest?";
             case DRINKS -> "Potions";
             case FIGHT -> "Fight";
@@ -196,6 +204,11 @@ public final class Road {
                 Run.Learn l = run.learning();
                 for (Skill s : l.options()) out.add(letGo(l, s));
             }
+            case STYLE -> {
+                Run.Offer o = run.offer();
+                for (UnitDef.Style st : o.styles()) out.add(style(o.member(), st));
+                out.add(notNow(o));
+            }
             default -> { }
         }
         return out;
@@ -231,6 +244,16 @@ public final class Road {
                 news.add(gone == l.learned() ? u.name + " lets " + gone.name + " go: the bar stays as it was"
                         : u.name + " lets " + gone.name + " go: " + l.learned().name + " takes key " + (u.kit.indexOf(l.learned()) + 1));
                 learnOr(drinksNext);
+            }
+            case STYLE -> {
+                Run.Offer o = run.offer();
+                UnitDef.Style st = i < o.styles().size() ? o.styles().get(i) : null;
+                run.become(st);
+                Unit u = o.member();
+                news.add(st != null ? u.name + " becomes a " + st.label + (st == UnitDef.Style.SEER && !run.supplies.kept.isEmpty()
+                        ? ": she rolls two dice and keeps them, " + run.supplies.kept.get(0) + " and " + run.supplies.kept.get(1) : "")
+                        : u.name + ": not now. The next deed of either style asks again");
+                styleOr();
             }
             case DRINKS -> {
                 List<Unit> d = drinkers();
@@ -284,13 +307,8 @@ public final class Road {
             return;
         }
         if (run.resting()) {
-            if (run.feast()) {              // an act's boss leaves a feast: a camp that costs no food
-                run.rest(Run.Rest.CAMP);
-                news.add("A feast: the act's boss is down. Everyone is whole again, and the Dungeon's dice are gone");
-                rested();
-            } else {
-                step = Step.REST;
-            }
+            styleAfterCamp = false;
+            styleOr();
             return;
         }
         // lost with a loss left: back at the checkpoint, the party as it was there
@@ -300,6 +318,36 @@ public final class Road {
     }
 
     // ================================================================================= steps
+
+    /**
+     * STYLE while a hero is offered a style; else where the road was going: after a win, its rest (an act's boss's feast
+     * at once); after a camp, the potions.
+     */
+    private void styleOr() {
+        Run.Offer o = run.offer();
+        if (o != null) {
+            if (step != Step.STYLE) news.add(o.member().name + "'s deed is done: " + offered(o));
+            step = Step.STYLE;
+            return;
+        }
+        if (styleAfterCamp) {
+            toDrinksNow();
+            return;
+        }
+        if (run.feast()) {              // an act's boss leaves a feast: a camp that costs no food
+            run.rest(Run.Rest.CAMP);
+            news.add("A feast: the act's boss is down. Everyone is whole again, and the Dungeon's dice are gone");
+            rested();
+        } else {
+            step = Step.REST;
+        }
+    }
+
+    private static String offered(Run.Offer o) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < o.styles().size(); i++) b.append(i == 0 ? "" : " or ").append("a ").append(o.styles().get(i).label);
+        return b + " is open";
+    }
 
     private void toDoors() {
         if (run.over()) {
@@ -332,7 +380,17 @@ public final class Road {
         else step = Step.DOORS;
     }
 
+    /** After a camp: any style it opened first (the Seer's deed), then the potions. */
     private void toDrinks() {
+        if (run.offer() != null) {
+            styleAfterCamp = true;
+            styleOr();
+            return;
+        }
+        toDrinksNow();
+    }
+
+    private void toDrinksNow() {
         if (run.supplies.potions <= 0 || drinkers().isEmpty()) {
             walk();
             return;
@@ -423,6 +481,69 @@ public final class Road {
         lines.add(new Line("Gone", "for this run"));
         return new Choice(SKILL + s.name, s.name, learned ? "new" : null, true, "Let " + s.name + " go", u.name, lines,
                 "Click anywhere to let it go");
+    }
+
+    /**
+     * A style the hero may take: the class's other style is not given up (one a run), and the rule it brings, in the
+     * rules' own numbers. Its picture, until the art pass, is a skill's of its class that reads as the style.
+     */
+    private Choice style(Unit u, UnitDef.Style st) {
+        List<Line> lines = new ArrayList<>();
+        String picture;
+        switch (st) {
+            case FIRE -> {
+                picture = SKILL + "Fireball";
+                lines.add(new Line("Her die", k.FIRE_FROM + " to " + k.FIRE_TO + " on a spell also burns"));
+                lines.add(new Line("A kill", "a burning foe passes its burn on"));
+            }
+            case ICE -> {
+                picture = SKILL + "Frost Bolt";
+                lines.add(new Line("Her die", k.ICE_FROM + " to " + k.ICE_TO + " on a spell also chills"));
+                lines.add(new Line("Chilled", "a foe keeps the lower of two dice"));
+                lines.add(new Line("Frozen", "its die of " + k.ICE_LOSE + " or less loses its action"));
+            }
+            case BERSERKER -> {
+                picture = SKILL + "Heavy Blow";
+                lines.add(new Line("His rolls", "two dice, the higher"));
+                lines.add(new Line("Under " + pct(k.BERSERK_AT), "his blows do " + pct(k.BERSERK - 1) + " more"));
+                lines.add(new Line("And", "whoever strikes him rolls two dice too"));
+            }
+            case CRUSADER -> {
+                picture = SKILL + "Smite";
+                lines.add(new Line("Smite", "once a fight a hit does " + pct(k.SMITE) + " more, as light"));
+                lines.add(new Line("Beside him", "allies in his rank: +" + k.CRUSADE_COVER + " Armour"));
+            }
+            case DAWN -> {
+                picture = SKILL + "Mend";
+                lines.add(new Line("A mend", "her next Smite rolls two dice, the higher"));
+                lines.add(new Line("Vigil too", "its mend counts"));
+            }
+            case SEER -> {
+                picture = SKILL + "Ward";
+                lines.add(new Line("At a camp", "she rolls two d20 and keeps them"));
+                lines.add(new Line(k.SEER_LOW + " or less", "goes on the worst blow a foe shows"));
+                lines.add(new Line(k.SEER_HIGH + " or more", "is her own next roll"));
+            }
+            case WARDEN -> {
+                picture = SKILL + "Taunt";
+                lines.add(new Line("Step In", "covers an ally in either rank"));
+            }
+            default -> {
+                picture = SKILL + "Bulwark";
+                lines.add(new Line("Each hit", "on him: +" + k.JUG_ARMOUR + " Armour this fight"));
+                lines.add(new Line("At most", (k.JUG_MAX * k.JUG_ARMOUR) + " Armour"));
+            }
+        }
+        lines.add(new Line("Kept", "for the rest of the run"));
+        return new Choice(picture, st.label, null, true, "Become a " + st.label, u.name, lines.subList(0, Math.min(4, lines.size())),
+                "Click anywhere to take it");
+    }
+
+    private Choice notNow(Run.Offer o) {
+        List<Line> lines = new ArrayList<>();
+        lines.add(new Line("Style", "none for now"));
+        lines.add(new Line("Asks again", "at the next deed of either style"));
+        return new Choice("on", "Not now", null, true, "Not now", o.member().name, lines, "Click anywhere to wait");
     }
 
     private Choice onward() {

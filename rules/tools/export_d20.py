@@ -6,8 +6,9 @@ the d20 rules took its name: src/main/resources/rpg/d20).
 
     python3 rules/tools/export_d20.py        from the repository's root; run it again whenever rules_d20.py changes
 
-The Java rules play the rules as taken on 2026-12-11: the model's switches for drafts that were measured and left
-out (HELD below) have no twin in Java, and this script fails if one of them no longer has the value Java assumes.
+The Java rules play the rules as taken on 2026-12-11, with what was taken since (his ladder and the Onrush declared
+first, Dec 12; the bar's four skills, Dec 12; styles, Dec 13): the model's switches for drafts that were measured and
+left out (HELD below) have no twin in Java, and this script fails if one of them no longer has the value Java assumes.
 A field left out of a skill takes the default S() gives it in the model."""
 import json
 import os
@@ -27,11 +28,10 @@ SEC_PARTY_ACTION SEC_ENEMY_ACTION MIN_CAMP MIN_LEVELUP REPEAT SEC_REPEAT MIN_BRE
 # switches of the model with no twin in Java, and the value Java's one path stands for
 HELD = dict(AIM_BACK=1, STAGGER_SOFT=1, SPEED_FIXED=1, ONE_ROLL=1, CHIEF_WILD=0, AURA=0, RAISE=0.0, LEVEL_AT=0, ON_RAISES=0,
             ONRUSH_BEFORE=1,        # the Onrush declared before the first action (Dec 12): Java plays that path alone
-            STYLES=0)               # styles: proposed on Dec 13 and measured in the model, not taken
-# numbers that only those switches read
-UNREAD = {"AURA_FROM", "RAISE_USES", "P_LEVEL", "P_WITCH", "STYLE_FROM", "START", "FIRE_FROM", "FIRE_TO", "ICE_LOSE", "JUG_DMG", "JUG_ARMOUR",
-          "BERSERK", "BERSERK_AT", "BERSERK_BOTH", "ICE_FROM", "ICE_TO", "SMITE", "CRUSADE_COVER", "JUG_MAX",
-          "SEER_LOW", "SEER_HIGH"}
+            JUG_DMG=0)              # the Juggernaut's second draft (a share more on his next blow): measured, not taken
+# numbers that only those switches read (START: a hero starts a run in a style; the Java rules take that from the
+# game, Run.startIn, and not from rules.json)
+UNREAD = {"AURA_FROM", "RAISE_USES", "P_LEVEL", "P_WITCH", "START"}
 # numbers the models have in their code and not in D or K
 IN_CODE = dict(
     ACTS=3, ACT_STAGES=9, MINI_AT=5, BOSS_AT=9,     # rules_v0.plan(): 27 stages, pos 5 and pos 9
@@ -116,6 +116,7 @@ def unit(name, t, seat=None, extra=None, enemy=False):
 for key, val in HELD.items():
     assert M.D[key] == val, "the Java rules stand for %s=%r, and the model now has %r" % (key, val, M.D[key])
 assert not any(M.D["START"].values()), "the Java rules start no hero in a style"
+assert M.D["JUG_ARMOUR"] >= 1, "the Java rules play the Juggernaut's Armour (Angel, Dec 13); 0 is the model's first draft, d4s"
 k = {key: R.K[key] for key in FROM_K}
 for key, val in M.D.items():
     if key in HELD or key in UNREAD:
@@ -125,7 +126,8 @@ for key, val in M.D.items():
 k.update(IN_CODE)
 write("rules.json", "{\n" + ",\n".join(" %s: %s" % (json.dumps(key), json.dumps(val)) for key, val in k.items()) + "\n}\n")
 write("skills.json", rows([skill(s) for s in M.SK.values()]))
-heroes = [unit(n, t, "hero", dict(power=M.POWER[n], reaction=M.REACT[n][0], letsGo=list(M.LETS_GO.get(n, ()))))
+heroes = [unit(n, t, "hero", dict(power=M.POWER[n], reaction=M.REACT[n][0], letsGo=list(M.LETS_GO.get(n, ())),
+                                  styles=list(M.STYLE_OF.get(n, ()))))
           for n, t in M.HEROES.items()]
 allies = [unit(n, t, "ally", dict(trick="pack") if n == "Wolf" else None) for n, t in M.ALLIES.items()]
 write("classes.json", rows(heroes + allies))

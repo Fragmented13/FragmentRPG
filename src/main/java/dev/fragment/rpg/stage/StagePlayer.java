@@ -327,6 +327,48 @@ public final class StagePlayer implements FightLog {
         a.hits.add(h);
     }
 
+    /** A Crusader's smite: the hit's word says so (a quick pass: the art waits, Angel, Dec 12). */
+    @Override
+    public void hit(Roll roll, Roll.Reading reading, int damage, double soaked, boolean sidestepped, boolean smitten) {
+        hit(roll, reading, damage, soaked, sidestepped);
+        if (!smitten) return;
+        Hit h = lastHit(reading.target);
+        if (h != null) h.word = (h.crit ? "Crit smite " : "Smite ") + reading.kept;
+    }
+
+    /**
+     * A creature an Ice Mage chilled rolled low: frozen in its swing, its action is lost. It plays as a miss on its
+     * target with that word, so the die and what it did read as any blow's do.
+     */
+    @Override
+    public void frozen(Roll roll) {
+        Act a = ofRoll(roll);
+        if (a == null || roll.readings.isEmpty()) return;
+        Roll.Reading r = roll.readings.get(0);
+        Hit h = new Hit();
+        h.target = r.target;
+        h.miss = true;
+        h.degree = Dice.MISS;
+        h.kept = r.kept;
+        h.word = "Frozen " + r.kept;
+        a.hits.add(h);
+    }
+
+    /** The Seer placed a kept die on an enemy's next roll: a word over it as her turn opens. */
+    @Override
+    public void placed(Unit seer, int die, Unit enemy, Intent shown) {
+        boolean opening = turnUnit == seer;
+        closeTurn();
+        int at = opening ? turnOpenedAt : cursor;
+        say(at, enemy, "Seer's " + die);
+    }
+
+    /** A style's set faces put a keyword on: it shows as the move's own keyword does. */
+    @Override
+    public void byFace(Unit caster, Unit target, Skill.Keyword keyword, int face) {
+        keyword(target, keyword, true);
+    }
+
     @Override
     public void held(Roll roll, Roll.Reading reading, boolean cowers) {
         Act a = ofRoll(roll);

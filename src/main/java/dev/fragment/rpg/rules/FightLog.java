@@ -56,6 +56,26 @@ public interface FightLog {
      */
     default void hit(Roll roll, Roll.Reading reading, int damage, double soaked, boolean sidestepped) { }
 
+    /**
+     * The same, told with whether the Crusader smote with it (it does Rules.SMITE more, as light). The rules call this
+     * one; by default it tells the five-word {@link #hit}.
+     */
+    default void hit(Roll roll, Roll.Reading reading, int damage, double soaked, boolean sidestepped, boolean smitten) {
+        hit(roll, reading, damage, soaked, sidestepped);
+    }
+
+    /** A creature an Ice Mage has chilled rolled Rules.ICE_LOSE or less: frozen in its swing, its action is lost. */
+    default void frozen(Roll roll) { }
+
+    /** The Seer placed one of her kept dice on an enemy's next roll, the move it shows. */
+    default void placed(Unit seer, int die, Unit enemy, Intent shown) { }
+
+    /** A burning creature the Fire Mage killed passed its Burn on to another of its side. */
+    default void spreads(Unit from, Unit to) { }
+
+    /** A spell's die showed one of its caster's style's set faces: the Fire Mage's burns, the Ice Mage's chills. */
+    default void byFace(Unit caster, Unit target, Skill.Keyword keyword, int face) { }
+
     /** A Daybreak's roll read against one undead: it cowers, or it stands. */
     default void held(Roll roll, Roll.Reading reading, boolean cowers) { }
 

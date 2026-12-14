@@ -63,6 +63,25 @@ public final class UnitDef {
      */
     public enum Trick { WILD, PACK, STANDS, BRITTLE, NUMBS }
 
+    /**
+     * A hero's style (the d20 tab, "What a hero carries: styles"): each class has two, and a hero changes into one of
+     * its class's two once that style's deed is done, from Rules.STYLE_FROM, once a run ({@link Run#offer()}). The
+     * deeds and the rules are in Fight and Dice, as the reference model has them.
+     */
+    public enum Style {
+        FIRE("Fire Mage"), ICE("Ice Mage"), BERSERKER("Berserker"), CRUSADER("Crusader"), DAWN("Dawn Priest"),
+        SEER("Seer"), WARDEN("Warden"), JUGGERNAUT("Juggernaut");
+
+        /** The name it is shown by. */
+        public final String label;
+        /** The word the data files and a saved run use. */
+        public final String word = name().toLowerCase(java.util.Locale.ROOT);
+
+        Style(String label) {
+            this.label = label;
+        }
+    }
+
     public static final class Learn {
         public final int level;
         public final Skill skill;
@@ -118,6 +137,8 @@ public final class UnitDef {
     public final Power power;
     public final Reaction reaction;
     public final Trick trick;
+    /** A hero class's two styles, in the model's order (the first is taken when both deeds are done); empty for none. */
+    public final List<Style> styles;
 
     UnitDef(JsonObject o, Seat seat, Function<String, Skill> skills) {
         name = Json.str(o, "name", null);
@@ -177,6 +198,10 @@ public final class UnitDef {
         power = label(Power.values(), Json.str(o, "power", null), what + ": power");
         reaction = label(Reaction.values(), Json.str(o, "reaction", null), what + ": reaction");
         trick = Json.has(o, "trick") ? Json.word(Trick.class, Json.str(o, "trick", null), what + ": trick") : null;
+        List<Style> st = new ArrayList<>();
+        if (Json.has(o, "styles")) for (JsonElement e : o.getAsJsonArray("styles")) st.add(Json.word(Style.class, e.getAsString(), what + ": styles"));
+        styles = List.copyOf(st);
+        if (seat != Seat.HERO && !styles.isEmpty()) throw new IllegalArgumentException(what + ": only a hero class has styles");
         if (seat != Seat.HERO && (power != null || reaction != null)) throw new IllegalArgumentException(what + ": only a hero has a class power or a reaction");
         for (Skill s : letsGo) {
             boolean known = false;

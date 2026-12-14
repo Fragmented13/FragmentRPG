@@ -2,28 +2,28 @@ Tank               L5 front hp 114 power 10.0 magic  6.0 speed  4 Armour 16 Ward
 Warrior            L5 front hp  78 power 15.0 magic  5.0 speed  6 Armour 14 Ward 13 mana  24 flow  4.5 flips 2 Onrush 2 sidesteps 1 Payback
 Mage               L5 back  hp  60 power  5.0 magic 15.0 speed  5 Armour 11 Ward 16 mana  72 flow  7.5 flips 1 Draw Deep 2 sidesteps 1 Afterglow
 Healer             L5 back  hp  66 power  6.0 magic 13.0 speed  5 Armour 12 Ward 17 mana  88 flow  8.5 flips 0 Daybreak 2 sidesteps 1 Vigil
-Trork Chieftain    L5 front hp 408 power 52.5 magic 13.1 speed  5 Armour 15 Ward 15 mana   8 flow  3.5 flips 0
-Trork Warrior      L5 front hp  85 power 43.0 magic 11.5 speed  5 Armour 14 Ward 14 mana   8 flow  3.5 flips 0
-Trork Warrior      L5 front hp  85 power 43.0 magic 11.5 speed  5 Armour 14 Ward 14 mana   8 flow  3.5 flips 0
+Trork Chieftain    L5 front hp 408 power 54.7 magic 13.7 speed  5 Armour 15 Ward 15 mana   8 flow  3.5 flips 0
+Trork Warrior      L5 front hp  85 power 44.8 magic 12.0 speed  5 Armour 14 Ward 14 mana   8 flow  3.5 flips 0
+Trork Warrior      L5 front hp  85 power 44.8 magic 12.0 speed  5 Armour 14 Ward 14 mana   8 flow  3.5 flips 0
 order: Trork Warrior 25, Tank 19, Trork Chieftain 18, Mage 10, Healer 9, Warrior 7, Trork Warrior 6
 round 1
-  Trork Warrior Bite Warrior: rolls 20, needs 9: crit, sidestepped: a graze for 20 (58 left)
+  Trork Warrior Bite Warrior: rolls 20, needs 9: crit, sidestepped: a graze for 21 (57 left)
   Tank Taunt
-  Trork Chieftain Sweep Tank: rolls 18, needs 11: hit for 43 (71 left)
-  Trork Chieftain Sweep Warrior: rolls 18, needs 9: hit for 43 (15 left)
-    Healer: Vigil, Warrior mended (23)
+  Trork Chieftain Sweep Tank: rolls 18, needs 11: hit for 45 (69 left)
+  Trork Chieftain Sweep Warrior: rolls 18, needs 9: hit for 45 (12 left)
+    Healer: Vigil, Warrior mended (20)
   Mage Strike Trork Chieftain: rolls 4, needs 10: graze for 5 (403 left)
   Healer Mend (16 each)
   Warrior: Onrush
-  Warrior drinks a potion (54)
+  Warrior drinks a potion (51)
   Warrior Cleave Trork Chieftain: rolls 14/11, needs 10: hit for 15 (388 left)
   Warrior Cleave Trork Warrior: rolls 14/11, needs 9: hit for 15 (70 left)
   Warrior Cleave Trork Warrior: rolls 14/11, needs 9: hit for 15 (70 left)
   Warrior Strike Trork Warrior: rolls 17/7, needs 9: hit for 17 (53 left)
-  Trork Warrior Bite Tank: rolls 4/15, needs 11: hit for 40 (47 left)
+  Trork Warrior Bite Tank: rolls 4/15, needs 11: hit for 41 (44 left)
 round 2
   Trork Warrior Bite Tank: rolls 4/5, needs 11: a miss
-  Tank: Grit (70)
+  Tank: Grit (67)
   Tank guards
   Trork Chieftain Crush Tank: rolls 5/7, needs 11: a miss
   Mage Explosion Trork Chieftain: rolls 16/4, needs 10: hit for 13 (375 left)
@@ -44,7 +44,7 @@ round 2
 round 3
   Tank Bulwark
   Trork Chieftain burns (353 left)
-  Trork Chieftain Sweep Tank: rolls 8/4, needs 11: graze for 22 (70 left)
+  Trork Chieftain Sweep Tank: rolls 8/4, needs 11: graze for 23 (67 left)
   Trork Chieftain Sweep Warrior: rolls 8/4, needs 9: a miss
   Warrior: Payback
   Warrior Strike Trork Chieftain: rolls 12, needs 10: hit for 17 (336 left)

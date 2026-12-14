@@ -2997,3 +2997,54 @@ Revenant), alone, with no vows. No code changed.
 Open: his three questions in the tab (which items go into the d20 draft and in what order; whether our run's length
 is right; who renames Grit, Afterglow, Momentum and Daybreak); the clips measured frame by frame if the timings are
 wanted; the game was left in the Proving Grounds, where nothing saves.
+
+## 2026-12-13, 18:50 to 19:45 Central: styles taken, in the Java rules and on the road (0.1.50)
+
+At 19:49 his time Angel said "Alright answered also thats only the first section after that final boss it takes
+you to a new area sam skills and everything is kept just a lot harder mobs so its not only 10-13mins also in a party
+everything takes longer aswell it was just you playing". In the d20 tab he had answered the four questions on
+styles: the Berserker "Whatever you think best", the Ice Mage "Whatever you think", the Juggernaut "Whay you think is
+best", taking a style "Sounds good"; and he added "One thing I wanted to say is keep these things malleable, if you
+put a system to expand these/upgrade you know?". Read as: all four proposals taken; his note answered in the tab,
+with a draft of styles that grow and one question.
+
+- **Grimwilds tab** (rev 7) and its copy: a run is longer than the first zone (after its boss the run goes on with
+  much harder foes, and a party takes longer); its open question on our run's length is answered.
+- **The model** (`rules_d20.py`): `STYLES=1`, `BERSERK_BOTH=0.5`, `ICE_FROM=13`, `ICE_TO=15`, `JUG_ARMOUR=1`.
+  Styles lift heroes and not allies, so the step for each hero after the first was retuned on 1,000 runs a value
+  (`grid_d20.py`): without the retune four heroes clear 74.9 and the Mage with allies 66.6; `COOP_DMG` 0.22 gave
+  68.5, 0.222 68.0, 0.223 66.9, 0.224 68.2, 0.225 65.2, 0.228 62.5, 0.24 59.6, 0.26 52.3 (the Mage alone is
+  untouched by it). 0.223 is taken. `SET=slice4` plays the rules before styles; its tables are
+  `results/d20/slice4/` (the committed ones, moved), and `runs 60`, `fights 200` and `trace 1` under it were the
+  committed model's, character for character. `check_d20.py`: 3,707 checks pass (the Berserker's two dice only
+  while hurt, the Juggernaut's Armour, the Ice Mage's 13 to 15 on a seeded Fireball, `SET=slice4`'s trace).
+  `tables_d20.py` made every table again (about 25 minutes with the fixtures beside it); its parts have "no styles",
+  "before styles" and "the styles' first drafts" in place of "styles, first deed taken".
+- **The tables** (1,000 runs, two fails allowed; before styles in brackets): four heroes 66.9 (65.1), the Mage with
+  three allies 66.6 (65.4), four heroes without a healer 66.1 (56.3), the Mage without one 62.5 (61.6). For four
+  heroes act 1 is harder (its boss won 81.4% of the times it is met, 84.2) and acts 2 and 3 easier (act 2's boss
+  95.2, 92.7): the step counts from stage 1, styles from stage 10. The party without a healer, a second Warrior in
+  her place, gains most: two Crusaders cover each other. A full run takes 111.2 minutes (113.9).
+- **The Java rules** (`dev.fragment.rpg.rules`): styles ported on the default path (tech notes, "Styles in the Java
+  rules and on the road: 0.1.50"): `UnitDef.Style`, the numbers in `rules.json` and each class's pair in
+  `classes.json` (`export_d20.py`); the dice, the reading, the deeds and the counts in `Dice` and `Fight`; the offer,
+  "Not now", the Seer's camp and her two dice, `startIn` and the checkpoint in `Run`; a saved run's shape 2 (shape
+  1 still read). The fixtures were made again from the model (50 fight logs, `run_lines.txt`, `run_log.txt`), and
+  the Java rules equal it on all of them and on every table. The Seer's dice and the Crusader's smite fire by the
+  model's player's rules for now. `StylesTest` (13 tests on loaded dice: each style's rule, the frozen swing, the
+  spread, the offer and "Not now", the Seer's third camp, a style lost with the checkpoint, a starting style kept).
+  `mvn -q test`: 215 tests pass.
+- **The road and the stage**: a STYLE step after a win and after a camp (a cell for each style offered, its card
+  in the rules' numbers, "Not now" last; skills' pictures until the art pass); `/rpg skip` stops at it; the stage
+  says "Frozen N", "Smite N" and "Seer's N"; a hero's plate shows its style in place of "Hero".
+- **0.1.50**: built, both boots on the PC exit 0 with no `FAIL`, staged as `FragmentRPG-0.1.50-a.jar` (sha256
+  db785847...a17dd, checked on the device), installed with every world closed (0.1.49 to `FragmentDev/old_versions`).
+  Not seen in his game yet.
+- **The design doc**: the d20 tab (rev 537) has "Your calls on styles, as taken" (the three rules as taken, the
+  retune and its table, what moved, what is in the game, his note answered with a draft of styles that grow), his
+  answers marked as taken, the lead and the order of work brought up to date, and one open question; the main tab's
+  Core rules row (rev 365) says styles are in the Java rules and the game. Both copies follow by hand.
+
+Open: his question (styles that grow, measured or not); a record per player of the styles unlocked and a run
+started in one; the Seer's dice and the smite as choices, if he wants them; 0.1.50 seen in his game (from stage 10:
+`/rpg skip 10`, then a deed); the step for more heroes by act, for the bosses' pass.

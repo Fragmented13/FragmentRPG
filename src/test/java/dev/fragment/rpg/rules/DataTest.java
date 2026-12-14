@@ -36,7 +36,15 @@ class DataTest {
         assertEquals(1.79, K.NORMAL.dmg, 0.0);
         assertEquals(2.05, K.BOSS.dmg, 0.0);
         assertEquals(0.5, K.BOSS.enrage, 0.0);
-        assertEquals(0.20, K.COOP_DMG, 0.0);
+        assertEquals(0.223, K.COOP_DMG, 0.0);         // retuned for styles (Dec 13), which lift heroes alone
+        // styles, with Angel's four calls of Dec 13
+        assertEquals(1, K.STYLES);
+        assertEquals(10, K.STYLE_FROM);
+        assertEquals(0.5, K.BERSERK_BOTH, 0.0);
+        assertEquals(13, K.ICE_FROM);
+        assertEquals(15, K.ICE_TO);
+        assertEquals(1, K.JUG_ARMOUR);
+        assertEquals(3, K.JUG_MAX);
         assertEquals(5, K.DOOR_W.length);
     }
 

@@ -41,4 +41,12 @@ public interface Player {
     default Skill leave(Run run, Run.Learn learn) {
         return learn.member().def.letGo(learn.member().kit, learn.learned());
     }
+
+    /**
+     * A hero's style's deed is done ({@link Run#offer()}): one of the styles offered, or null for "Not now". By default
+     * the first offered, which is also the simulated player's pick (it takes the first style whose deed it sees).
+     */
+    default UnitDef.Style style(Run run, Run.Offer offer) {
+        return offer.styles().get(0);
+    }
 }

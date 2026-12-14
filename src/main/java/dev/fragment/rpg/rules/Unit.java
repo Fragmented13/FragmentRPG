@@ -64,8 +64,12 @@ public final class Unit {
     public boolean big;
     /** The stage of the run an enemy is met at. */
     public int stage = 1;
-    /** Its side in this fight, the living and the fallen. */
-    public List<Unit> team;
+    /** Its side in this fight, the living and the fallen; and the other side. */
+    public List<Unit> team, opp;
+    /** A hero's style, kept for the run ({@link Run#become}); null for none. */
+    public UnitDef.Style style;
+    /** The Seer's kept dice, the run's own list (Supplies.kept), while she is a Seer in this fight; null otherwise. */
+    public List<Integer> kept;
 
     // kept from fight to fight
     public int hp;
@@ -109,6 +113,15 @@ public final class Unit {
     public boolean stepped, paid, vigiled;
     /** The party member whose Step In, and whose Vigil, stands by this one; null for none. */
     public Unit stepper, keeper;
+    // what styles keep within a fight
+    /** The Crusader has smitten in this fight; the Dawn Priest is owed two dice on her next Smite. */
+    public boolean smote, dawn;
+    /** A die the Seer placed on this unit's next roll: that roll is this face and nothing is drawn for it; 0 for none. */
+    public int fate;
+    /** Step Ins this unit fired, and hits that landed on it, in this fight (two deeds); hits that hardened the Juggernaut. */
+    public int steps, blows, jugh;
+    /** The lowest share of health it has had in this fight (the Berserker's deed). */
+    public double lowest;
 
     private Unit(Rules k, UnitDef def, int level, int side, int points, double hpMult, double dmgMult, double enrage, int traits, boolean hero) {
         this.name = def.name;
@@ -245,10 +258,18 @@ public final class Unit {
         stepped = false;
         paid = false;
         vigiled = false;
+        smote = false;
+        dawn = false;
+        fate = 0;
+        steps = 0;
+        blows = 0;
+        jugh = 0;
+        lowest = 1.0;
     }
 
-    /** After a level-up: the same share of health as before, and what was left of everything a camp gives back. */
+    /** After a level-up: the same share of health as before, what was left of everything a camp gives back, its style. */
     public void carry(Unit old) {
+        style = old.style;
         hp = old.hp > 0 ? Math.max(1, Stats.round((double) (maxHp * old.hp) / old.maxHp)) : 0;
         sigc = old.sigc;
         flips = Math.min(flipsMax, old.flips);
@@ -267,6 +288,11 @@ public final class Unit {
     /** Actions a round: a boss acts twice once its health is at or under its enrage share. */
     public int acts() {
         return enrage != 0.0 && hp <= enrage * maxHp ? 2 : 1;
+    }
+
+    /** Has this hero's class this style? */
+    public boolean mayBe(UnitDef.Style st) {
+        return hero && def.styles.contains(st);
     }
 
     public boolean has(Skill.Keyword kw) {

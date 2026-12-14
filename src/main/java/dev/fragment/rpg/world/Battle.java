@@ -387,7 +387,7 @@ final class Battle {
                 BattleHud.partyRow(cmd, kit, i, party.size(), false, false, null, null, 0, null, false, look.pics());
                 continue;
             }
-            BattleHud.partyRow(cmd, kit, i, party.size(), true, false, u.unit.name, u.unit.def.seat == UnitDef.Seat.HERO ? "Hero" : "Ally",
+            BattleHud.partyRow(cmd, kit, i, party.size(), true, false, u.unit.name, role(u.unit),
                     u.unit.level, face(u), u.unit.sig != null, look.pics());
             partyBars(cmd, i, u);
         }
@@ -493,6 +493,31 @@ final class Battle {
         @Override
         public void hit(Roll roll, Roll.Reading reading, int damage, double soaked, boolean sidestepped) {
             stage.hit(roll, reading, damage, soaked, sidestepped);
+        }
+
+        @Override
+        public void hit(Roll roll, Roll.Reading reading, int damage, double soaked, boolean sidestepped, boolean smitten) {
+            stage.hit(roll, reading, damage, soaked, sidestepped, smitten);
+        }
+
+        @Override
+        public void frozen(Roll roll) {
+            stage.frozen(roll);
+        }
+
+        @Override
+        public void placed(Unit seer, int die, Unit enemy, Intent shown) {
+            stage.placed(seer, die, enemy, shown);
+        }
+
+        @Override
+        public void spreads(Unit from, Unit to) {
+            stage.spreads(from, to);
+        }
+
+        @Override
+        public void byFace(Unit caster, Unit target, Skill.Keyword keyword, int face) {
+            stage.byFace(caster, target, keyword, face);
         }
 
         @Override
@@ -1189,13 +1214,14 @@ final class Battle {
      * A tester's tool (/rpg skip): from the road's question, every stage before stage {@code to} is won by the rules
      * alone, with no creature in the world: the first door, the fight won, going on (an act's boss feasts), no potion.
      * It stops at the first question on the way to that stage (the rest after the stage before it), or earlier where a
-     * hero has a skill to let go, or at the run's end.
+     * hero has a skill to let go or a style offered, or at the run's end.
      */
     String skipTo(int to, long now) {
         if (road == null) return "Not in a run: /rpg run starts one.";
         if (state != State.ROAD) return "Wait for the road's question.";
         int steps = 0;
-        while (road.step() != Road.Step.OVER && road.step() != Road.Step.LEARN && road.run().stage().stage < to && ++steps < 2000) {
+        while (road.step() != Road.Step.OVER && road.step() != Road.Step.LEARN && road.step() != Road.Step.STYLE
+                && road.run().stage().stage < to && ++steps < 2000) {
             switch (road.step()) {
                 case DOORS -> road.pick(0);
                 case FIGHT -> {
@@ -1489,11 +1515,17 @@ final class Battle {
     }
 
     /** Every party row as it stands: who, the level, health, mana, the Signature's charge and what is on it. */
+    /** A plate's second word: a hero's style once it has one (a quick pass, Dec 13), else Hero or Ally. */
+    static String role(Unit u) {
+        if (u.style != null) return u.style.label;
+        return u.def.seat == UnitDef.Seat.HERO ? "Hero" : "Ally";
+    }
+
     void drawParty(UICommandBuilder cmd) {
         for (int i = 0; i < BattleHud.PARTY_ROWS; i++) {
             BattleUnit u = i < party.size() ? party.get(i) : null;
             if (u == null) continue;
-            BattleHud.partyRow(cmd, kit, i, party.size(), true, false, u.unit.name, u.unit.def.seat == UnitDef.Seat.HERO ? "Hero" : "Ally",
+            BattleHud.partyRow(cmd, kit, i, party.size(), true, false, u.unit.name, role(u.unit),
                     u.unit.level, face(u), u.unit.sig != null, look.pics());
             partyBars(cmd, i, u);
         }

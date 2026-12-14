@@ -39,6 +39,12 @@ public final class Run {
      * A hero has learned a skill past the bar's Rules.CARRY: one of {@link #options()} is let go (Angel, Dec 12: "if
      * learning new spell you can get rid of one for that one").
      */
+    /**
+     * The event that asks: a hero with no style yet whose class's style had its deed done, and the styles it may change
+     * into now (its class's whose deed was done, in the class's order). {@link #become} answers it.
+     */
+    public record Offer(Unit member, List<UnitDef.Style> styles) { }
+
     public record Learn(Unit member, Skill learned) {
         /** What it may let go: what it carries beside its Strike, in the bar's order, then the skill just learned. */
         public List<Skill> options() {
@@ -56,6 +62,8 @@ public final class Run {
         public final int[] doors = new int[Door.values().length];
         /** Class powers used, in UnitDef.Power's order. */
         public final int[] powers = new int[UnitDef.Power.values().length];
+        /** Styles taken, in UnitDef.Style's order. */
+        public final int[] styles = new int[UnitDef.Style.values().length];
     }
 
     public final Rules k;
@@ -86,6 +94,11 @@ public final class Run {
     private Fight fight;
     /** Skills learned past the bar, waiting for what each lets go, in the party's order. */
     private final ArrayDeque<Learn> asks = new ArrayDeque<>();
+    private final ArrayDeque<Offer> offers = new ArrayDeque<>();
+    /** Camps made from Rules.STYLE_FROM on: the third is the Seer's deed. */
+    private int camps;
+    /** From a camp until the party walks on: a Healer who becomes a Seer now rolls her two dice at once. */
+    private boolean camped;
     // the checkpoint: the next stage, the level, each member's share of health and what it carries, the supplies
     private int savedIndex, savedLevel = 1;
     private double[] savedHealth;
@@ -93,6 +106,9 @@ public final class Run {
     private List<List<Skill>> savedKits;
     private int savedPotions, savedFood, savedDice;
     private boolean savedBreathed;
+    private UnitDef.Style[] savedStyles;
+    private int savedCamps;
+    private List<Integer> savedKept;
 
     public Run(Rules k, RulesData data, List<UnitDef> heroes, List<UnitDef> allies, Rng rng, int failsAllowed) {
         this.k = k;
@@ -310,6 +326,7 @@ public final class Run {
     public Fight enter(Door taken, FightLog log) {
         Door[] two = doors();
         if (!asks.isEmpty()) throw new IllegalStateException(asks.peek().member().name + " has a skill to let go first");
+        if (!offers.isEmpty()) throw new IllegalStateException(offers.peek().member().name + " has a style to take or leave first");
         if (two == null ? taken != Door.PLAIN : taken != two[0] && taken != two[1]) throw new IllegalArgumentException("that door is not here");
         Stage st = stages.get(index);
         if (two != null) minutes += k.MIN_DOOR;
@@ -372,6 +389,7 @@ public final class Run {
             restore();
             return;
         }
+        if (st.stage >= k.STYLE_FROM) offer(f.result.deeds);
         int found = st.kind != Stage.Kind.NORMAL ? k.FOOD_BIG : rng.unit() < k.FOOD_DROP ? 1 : 0;
         if (door == Door.ELITE) found += k.FOOD_ELITE;
         int got = Math.min(k.FOOD_MAX, supplies.food + found) - supplies.food;
@@ -409,6 +427,7 @@ public final class Run {
 
     /** The party's rest after a win. A camp is also where a level-up for the next stage comes. */
     public void rest(Rest rest) {
+        if (!offers.isEmpty()) throw new IllegalStateException(offers.peek().member().name + " has a style to take or leave first");
         if (!may(rest)) throw new IllegalArgumentException("the party cannot " + rest.name().toLowerCase(java.util.Locale.ROOT) + " here");
         Stage nxt = stages.get(index);
         switch (rest) {
@@ -423,6 +442,12 @@ public final class Run {
                 tally.camps++;
                 breathed = false;
                 if (level != nxt.level) grow(nxt.level);
+                camped = true;
+                if (stages.get(index - 1).stage >= k.STYLE_FROM && ++camps >= 3) offer(java.util.EnumSet.of(UnitDef.Style.SEER));      // the Seer's deed
+                for (Unit p : party) if (p.style == UnitDef.Style.SEER) {
+                    rollKept();
+                    break;
+                }
                 for (Unit p : party) p.rest();
                 int now = Math.min(k.POTIONS_MAX, supplies.potions + k.POTION_BUY);
                 supplies.bought += now - supplies.potions;
@@ -457,8 +482,10 @@ public final class Run {
     public void walk() {
         if (!resting || !rested) throw new IllegalStateException("the party has not rested");
         if (!asks.isEmpty()) throw new IllegalStateException(asks.peek().member().name + " has a skill to let go first");
+        if (!offers.isEmpty()) throw new IllegalStateException(offers.peek().member().name + " has a style to take or leave first");
         resting = false;
         rested = false;
+        camped = false;
         if (stages.get(index - 1).kind != Stage.Kind.NORMAL) save();
     }
 
@@ -470,6 +497,7 @@ public final class Run {
             Fight f = enter(two == null ? Door.PLAIN : player.door(this, two[0], two[1]), null);
             f.play(player);
             done(f);
+            settle(player);
             if (resting) {
                 rest(feast() ? Rest.CAMP : player.rest(this));
                 settle(player);
@@ -485,6 +513,66 @@ public final class Run {
      */
     public void settle(Player player) {
         for (Learn l = learning(); l != null; l = learning()) leave(player.leave(this, l));
+        for (Offer o = offer(); o != null; o = offer()) become(player.style(this, o));
+    }
+
+    /**
+     * After a won fight from Rules.STYLE_FROM, or a camp that is the Seer's deed: each hero with no style yet whose
+     * class has a style among these deeds is offered it ({@link #offer()}), once a run.
+     */
+    private void offer(java.util.Set<UnitDef.Style> deeds) {
+        if (k.STYLES == 0 || deeds.isEmpty()) return;
+        for (Unit p : party) {
+            if (!p.hero || p.style != null || p.def.styles.isEmpty()) continue;
+            List<UnitDef.Style> may = new ArrayList<>(2);
+            for (UnitDef.Style st : p.def.styles) if (deeds.contains(st)) may.add(st);
+            if (may.isEmpty()) continue;
+            offers.removeIf(o -> o.member() == p);
+            offers.add(new Offer(p, List.copyOf(may)));
+        }
+    }
+
+    /** A hero whose style's deed was done and who has no style yet: the event that asks. Null for none. */
+    public Offer offer() {
+        return offers.peek();
+    }
+
+    /**
+     * The answer to {@link #offer()}: one of its styles, which the hero keeps for the rest of the run, or null for "Not
+     * now", which waits for the next deed of either of its class's styles (Angel, Dec 13).
+     */
+    public void become(UnitDef.Style style) {
+        Offer o = offers.peek();
+        if (o == null) throw new IllegalStateException("no hero is offered a style");
+        if (style != null && !o.styles().contains(style)) throw new IllegalArgumentException(o.member().name + " is not offered the " + style.label);
+        offers.poll();
+        if (style == null) return;
+        o.member().style = style;
+        tally.styles[style.ordinal()]++;
+        if (style == UnitDef.Style.SEER && camped) rollKept();     // a Seer made at a camp rolls her two dice at once
+    }
+
+    /**
+     * Before the run's first stage: a hero starts it in a style its player has unlocked (Angel, Dec 10: "once you
+     * unlock it you can start with it forever"). It is not offered another.
+     */
+    public void startIn(Unit member, UnitDef.Style style) {
+        if (begun || index > 0 || fails > 0) throw new IllegalStateException("a hero starts in a style before the first stage only");
+        if (!party.contains(member) || !member.mayBe(style)) throw new IllegalArgumentException(member.name + " has no style " + style);
+        member.style = style;
+        save();
+    }
+
+    /** The Seer's two kept dice, rolled at a camp: they take the place of any she still kept. */
+    private void rollKept() {
+        supplies.kept.clear();
+        supplies.kept.add(rng.d20());
+        supplies.kept.add(rng.d20());
+    }
+
+    /** Camps made since styles opened (Rules.STYLE_FROM); the third is the Seer's deed. */
+    public int campsForStyles() {
+        return camps;
     }
 
     private void save() {
@@ -503,6 +591,10 @@ public final class Run {
         savedFood = supplies.food;
         savedDice = dice;
         savedBreathed = breathed;
+        savedStyles = new UnitDef.Style[party.size()];
+        for (int i = 0; i < party.size(); i++) savedStyles[i] = party.get(i).style;
+        savedCamps = camps;
+        savedKept = new ArrayList<>(supplies.kept);
     }
 
     /**
@@ -514,8 +606,10 @@ public final class Run {
         level = savedLevel;
         party = party(k, heroes, allies, level);
         asks.clear();
+        offers.clear();
         for (int i = 0; i < party.size(); i++) {
             Unit p = party.get(i);
+            p.style = savedStyles[i];
             p.kit = savedKits.get(i);
             p.hp = savedHealth[i] > 0 ? Math.max(1, Stats.round(p.maxHp * savedHealth[i])) : 0;
             p.sigc = savedCarry[i][0];
@@ -527,12 +621,18 @@ public final class Run {
         supplies.food = savedFood;
         dice = savedDice;
         breathed = savedBreathed;
+        camps = savedCamps;
+        supplies.kept.clear();
+        supplies.kept.addAll(savedKept);
     }
 
     // ================================================================================= a saved run
 
-    /** The shape of {@link #toJson()}: a file of another number is refused by {@link #fromJson}. */
-    public static final int SAVE_VERSION = 1;
+    /**
+     * The shape of {@link #toJson()}: a file of another number is refused by {@link #fromJson}, except 1 (before
+     * styles, Dec 13), which is read with no style taken, no camp counted for the Seer's deed and no kept dice.
+     */
+    public static final int SAVE_VERSION = 2;
 
     /**
      * The run as it stands between two fights, for a file (milestone 2: a run that saves after every stage).
@@ -571,12 +671,16 @@ public final class Run {
         sup.addProperty("potions", supplies.potions);
         sup.addProperty("food", supplies.food);
         sup.addProperty("bought", supplies.bought);
+        sup.add("kept", wholes(supplies.kept.stream().mapToInt(Integer::intValue).toArray()));
         o.add("supplies", sup);
+        o.addProperty("camps", camps);
+        o.addProperty("camped", camped);
         JsonObject t = new JsonObject();
         int[] counts = {tally.camps, tally.breathers, tally.wentOn, tally.food, tally.diceGained, tally.diceSpent, tally.ambushes, tally.affixes};
         t.add("counts", wholes(counts));
         t.add("doors", wholes(tally.doors));
         t.add("powers", wholes(tally.powers));
+        t.add("styles", wholes(tally.styles));
         o.add("tally", t);
         JsonArray members = new JsonArray();
         for (Unit p : party) {
@@ -584,6 +688,7 @@ public final class Run {
             m.addProperty("hp", p.hp);
             m.add("carry", wholes(new int[]{p.sigc, p.flips, p.uses, p.sides}));
             m.add("kit", skillNames(p.kit));
+            if (p.style != null) m.addProperty("style", p.style.word);
             members.add(m);
         }
         o.add("party", members);
@@ -595,6 +700,16 @@ public final class Run {
             learning.add(a);
         }
         o.add("asks", learning);
+        JsonArray offered = new JsonArray();
+        for (Offer of : offers) {
+            JsonObject a = new JsonObject();
+            a.addProperty("member", party.indexOf(of.member()));
+            JsonArray st = new JsonArray();
+            for (UnitDef.Style x : of.styles()) st.add(x.word);
+            a.add("styles", st);
+            offered.add(a);
+        }
+        o.add("offers", offered);
         JsonObject cp = new JsonObject();
         cp.addProperty("index", savedIndex);
         cp.addProperty("level", savedLevel);
@@ -611,6 +726,11 @@ public final class Run {
         cp.addProperty("food", savedFood);
         cp.addProperty("dice", savedDice);
         cp.addProperty("breathed", savedBreathed);
+        JsonArray styles = new JsonArray();
+        for (UnitDef.Style x : savedStyles) styles.add(x == null ? "" : x.word);
+        cp.add("styles", styles);
+        cp.addProperty("camps", savedCamps);
+        cp.add("kept", wholes(savedKept.stream().mapToInt(Integer::intValue).toArray()));
         o.add("checkpoint", cp);
         return o;
     }
@@ -618,7 +738,7 @@ public final class Run {
     /** A run saved by {@link #toJson()}, going on from where it was saved. */
     public static Run fromJson(Rules k, RulesData data, JsonObject o) {
         int v = Json.whole(o, "v", 0);
-        if (v != SAVE_VERSION) throw new IllegalArgumentException("a saved run of shape " + v + " (this game reads " + SAVE_VERSION + ")");
+        if (v != SAVE_VERSION && v != 1) throw new IllegalArgumentException("a saved run of shape " + v + " (this game reads 1 and " + SAVE_VERSION + ")");
         List<UnitDef> heroes = new ArrayList<>(), allies = new ArrayList<>();
         for (JsonElement e : o.getAsJsonArray("heroes")) heroes.add(data.hero(e.getAsString()));
         for (JsonElement e : o.getAsJsonArray("allies")) allies.add(data.ally(e.getAsString()));
@@ -645,6 +765,9 @@ public final class Run {
         r.supplies.potions = Json.whole(sup, "potions", 0);
         r.supplies.food = Json.whole(sup, "food", 0);
         r.supplies.bought = Json.whole(sup, "bought", 0);
+        if (Json.has(sup, "kept")) for (int x : Json.wholes(sup.get("kept"), "kept")) r.supplies.kept.add(x);
+        r.camps = Json.whole(o, "camps", 0);
+        r.camped = Json.flag(o, "camped", false);
         JsonObject t = o.getAsJsonObject("tally");
         int[] counts = Json.wholes(t.get("counts"), "tally");
         r.tally.camps = counts[0];
@@ -658,6 +781,10 @@ public final class Run {
         int[] doors = Json.wholes(t.get("doors"), "tally doors"), powers = Json.wholes(t.get("powers"), "tally powers");
         System.arraycopy(doors, 0, r.tally.doors, 0, r.tally.doors.length);
         System.arraycopy(powers, 0, r.tally.powers, 0, r.tally.powers.length);
+        if (Json.has(t, "styles")) {
+            int[] styles = Json.wholes(t.get("styles"), "tally styles");
+            System.arraycopy(styles, 0, r.tally.styles, 0, Math.min(styles.length, r.tally.styles.length));
+        }
         r.party = party(k, heroes, allies, r.level);
         JsonArray members = o.getAsJsonArray("party");
         if (members.size() != r.party.size()) throw new IllegalArgumentException("a saved run of " + members.size() + " members for a party of " + r.party.size());
@@ -671,10 +798,18 @@ public final class Run {
             p.uses = c[2];
             p.sides = c[3];
             p.kit = skills(data, m.getAsJsonArray("kit"));
+            if (Json.has(m, "style")) p.style = style(p, Json.str(m, "style", null));
         }
         for (JsonElement e : o.getAsJsonArray("asks")) {
             JsonObject a = e.getAsJsonObject();
             r.asks.add(new Learn(r.party.get(Json.whole(a, "member", 0)), data.skill(Json.str(a, "learned", null))));
+        }
+        if (Json.has(o, "offers")) for (JsonElement e : o.getAsJsonArray("offers")) {
+            JsonObject a = e.getAsJsonObject();
+            Unit p = r.party.get(Json.whole(a, "member", 0));
+            List<UnitDef.Style> may = new ArrayList<>();
+            for (JsonElement x : a.getAsJsonArray("styles")) may.add(style(p, x.getAsString()));
+            r.offers.add(new Offer(p, List.copyOf(may)));
         }
         JsonObject cp = o.getAsJsonObject("checkpoint");
         r.savedIndex = Json.whole(cp, "index", 0);
@@ -691,7 +826,25 @@ public final class Run {
         r.savedFood = Json.whole(cp, "food", 0);
         r.savedDice = Json.whole(cp, "dice", 0);
         r.savedBreathed = Json.flag(cp, "breathed", false);
+        r.savedStyles = new UnitDef.Style[r.party.size()];
+        if (Json.has(cp, "styles")) {
+            JsonArray st = cp.getAsJsonArray("styles");
+            for (int i = 0; i < st.size() && i < r.savedStyles.length; i++) {
+                String w = st.get(i).getAsString();
+                r.savedStyles[i] = w.isEmpty() ? null : style(r.party.get(i), w);
+            }
+        }
+        r.savedCamps = Json.whole(cp, "camps", 0);
+        r.savedKept = new ArrayList<>();
+        if (Json.has(cp, "kept")) for (int x : Json.wholes(cp.get("kept"), "checkpoint kept")) r.savedKept.add(x);
         return r;
+    }
+
+    /** A saved style by its word, one of the member's class's. */
+    private static UnitDef.Style style(Unit member, String word) {
+        UnitDef.Style st = UnitDef.Style.valueOf(word.toUpperCase(Locale.ROOT));
+        if (!member.mayBe(st)) throw new IllegalArgumentException("a saved run gives " + member.name + " the style " + word);
+        return st;
     }
 
     private static Door door(String word) {

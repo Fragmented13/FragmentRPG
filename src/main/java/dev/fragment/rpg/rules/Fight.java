@@ -1,6 +1,8 @@
 package dev.fragment.rpg.rules;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
 
 /**
@@ -52,6 +54,18 @@ public final class Fight {
         /** Undead a Daybreak cowed; enemy turns spent cowering; Zombies that stood back up; members a Rend numbed. */
         public int cowed, cowering, stoodBack, numbed;
         public int sidesteps, stepIns, paybacks, afterglows, vigils;
+        /**
+         * The styles whose deeds were done in this fight (a run offers them from Rules.STYLE_FROM): a kill with a fire
+         * spell (FIRE), a chilled creature killed (ICE), a win after the Warrior fell under half his health (BERSERKER),
+         * an undead the Warrior killed (CRUSADER), one Daybreak that held two undead (DAWN), three Step Ins
+         * (WARDEN), five hits on the Tank (JUGGERNAUT). The Seer's is a camp's ({@link Run}).
+         */
+        public final EnumSet<UnitDef.Style> deeds = EnumSet.noneOf(UnitDef.Style.class);
+        /**
+         * What styles did: enemy actions frozen, smites, Burns passed on, rolls that were a placed or kept die, dice the
+         * Seer placed on enemies, burns and chills by a style's set faces, Smites on the Dawn Priest's two dice.
+         */
+        public int frozen, smites, spreads, fates, placed, faceBurns, faceChills, dawnSmites;
 
         /** The model's estimate of how long the fight takes to play. It changes no fight. */
         public double minutes(Rules k) {
@@ -118,6 +132,8 @@ public final class Fight {
             u.slot = i++;
             u.reset(k);
             u.team = u.side == Unit.PARTY ? this.party : this.foes;
+            u.opp = u.side == Unit.PARTY ? this.foes : this.party;
+            u.kept = u.style == UnitDef.Style.SEER ? this.supplies.kept : null;
             if (u.side == Unit.PARTY && step == null && u.reaction == UnitDef.Reaction.STEP_IN) step = u;
             if (u.side == Unit.PARTY && keep == null && u.reaction == UnitDef.Reaction.VIGIL) keep = u;
         }
@@ -202,6 +218,7 @@ public final class Fight {
         }
         for (int i = 0; i < stood.length; i++) stood[i] = party.get(i).hp > 0;
         if (u.side == Unit.PARTY) {
+            if (u.style == UnitDef.Style.SEER) place(u);
             again = false;
             quicked = false;
             declared = false;
@@ -384,6 +401,7 @@ public final class Fight {
                 } else {
                     tgt.hp = Math.min(tgt.maxHp, tgt.hp + amt);
                 }
+                if (u.style == UnitDef.Style.DAWN) u.dawn = true;       // a mend owes the Dawn Priest two dice on her next Smite
                 log.heal(u, s, amt);
             }
             case SHIELD -> {
@@ -567,19 +585,49 @@ public final class Fight {
         }
     }
 
+    /** The skills whose keyword a style's set faces put on: the Fire Mage's Burn lasts as a Fireball's, the Ice Mage's Chill as a Frost Bolt's. */
+    private static final String FIREBALL = "Fireball", FROST_BOLT = "Frost Bolt";
+
+    /** A burning creature the Fire Mage killed passes its Burn to the first of its side in its rank that stands, or the first that stands. */
+    private void spread(Unit dead) {
+        Unit near = null;
+        for (Unit f : dead.team) {
+            if (f.hp > 0 && f.rank == dead.rank) {
+                near = f;
+                break;
+            }
+        }
+        if (near == null) for (Unit f : dead.team) {
+            if (f.hp > 0) {
+                near = f;
+                break;
+            }
+        }
+        if (near == null) return;
+        near.burnT = Math.max(near.burnT, dead.burnT);
+        near.burnD = Math.max(near.burnD, dead.burnD);
+        result.spreads++;
+        log.spreads(dead, near);
+    }
+
     /** Takes the damage: a shield soaks it before health. Returns what the shield took. */
     private double deal(Unit tgt, int dmg, Unit att) {
         double soak = Math.min(tgt.shield, dmg);
         tgt.shield -= soak;
         int was = tgt.hp;
         tgt.hp = Math.max(0, tgt.hp - Stats.round(dmg - soak));
+        tgt.lowest = Math.min(tgt.lowest, tgt.hp / (double) tgt.maxHp);
         tgt.unhurt = false;
         if (tgt.hp < was) tgt.cower = 0;            // a creature that cowers is freed when it is hurt
         if (was > 0 && tgt.hp == 0) tgt.killer = att;
         return soak;
     }
 
-    /** Draws a move's dice and reads them. The round's first attack on an ally the Tank stands by is read, and so used. */
+    /**
+     * Draws a move's dice and reads them. The round's first attack on an ally the Tank stands by is read, and so used.
+     * A die the Seer placed on the roller is the roll, and so is a kept die of hers of Rules.SEER_HIGH or more on her
+     * own attack: nothing is drawn for it. A creature an Ice Mage has chilled draws no Chill d4 (it keeps the lower die).
+     */
     private Roll roll(Unit att, List<Unit> targets, Skill s) {
         Unit step = null;
         for (Unit t : targets) {
@@ -594,17 +642,61 @@ public final class Fight {
             terms[i] = Dice.rolled(k, att, targets.get(i), s, false);
             two |= terms[i].mode() != 0;
         }
-        int first = rng.d20();
-        int[] dice = two ? new int[]{first, rng.d20()} : new int[]{first};
-        int chill = att.chill > 0 ? rng.d4() : 0;
+        int fate = att.fate;
+        if (fate == 0 && s.kind != Skill.Kind.HOLD && att.style == UnitDef.Style.SEER && att.kept != null && !att.kept.isEmpty()
+                && Collections.max(att.kept) >= k.SEER_HIGH) {
+            fate = Collections.max(att.kept);       // her kept die, high enough to be her own roll
+            att.kept.remove(Integer.valueOf(fate));
+        }
+        int[] dice;
+        if (fate != 0) {                // a die placed on this roll is the roll
+            att.fate = 0;
+            dice = new int[]{fate};
+            result.fates++;
+        } else {
+            int first = rng.d20();
+            dice = two ? new int[]{first, rng.d20()} : new int[]{first};
+        }
+        int chill = att.chill > 0 && !Dice.iced(att) ? rng.d4() : 0;
         int[] buffs = new int[terms.length];
         for (int i = 0; i < buffs.length; i++) buffs[i] = targets.get(i).buffet > 0 ? rng.d4() : 0;
+        if (att.style == UnitDef.Style.DAWN && att.dawn && s.smite) result.dawnSmites++;
         Roll r = new Roll(k, att, s, targets, terms, dice, chill, buffs);
         if (step != null) {
             step.stepped = true;
+            step.steps++;
             result.stepIns++;
+            if (step.steps >= 3) result.deeds.add(UnitDef.Style.WARDEN);
         }
         return r;
+    }
+
+    /**
+     * The Seer's turn starts with a kept die of Rules.SEER_LOW or less: she places it on the next roll of the enemy
+     * whose shown attack would hurt most (as the reference model's player does).
+     */
+    private void place(Unit u) {
+        if (u.kept == null || u.kept.isEmpty() || Collections.min(u.kept) > k.SEER_LOW) return;
+        Unit worst = null;
+        Intent shown = null;
+        double most = 0.0;
+        for (Unit e : foes) {
+            if (e.hp <= 0 || e.fate != 0 || e.intents.isEmpty()) continue;
+            Intent it = e.intents.get(0);
+            if (it.skill.kind != Skill.Kind.ATTACK || it.target == null || it.target.hp <= 0) continue;
+            double x = Dice.expect(k, e, it.target, it.skill, false);
+            if (worst == null || x > most || (x == most && e.slot < worst.slot)) {
+                worst = e;
+                shown = it;
+                most = x;
+            }
+        }
+        if (worst == null) return;
+        int low = Collections.min(u.kept);
+        u.kept.remove(Integer.valueOf(low));
+        worst.fate = low;
+        result.placed++;
+        log.placed(u, low, worst, shown);
     }
 
     private void wait(Roll r, Key key, Unit enemy, Unit decides) {
@@ -626,6 +718,9 @@ public final class Fight {
     /** Carries out a roll that holds: each undead the Daybreak's roll hits cowers. */
     private void finishHold(Roll r) {
         log.rolled(r);
+        int holds = 0;
+        for (Roll.Reading o : r.readings) if (o.degree >= Dice.HIT) holds++;
+        if (holds >= 2) result.deeds.add(UnitDef.Style.DAWN);       // one Daybreak that holds two undead
         for (Roll.Reading o : r.readings) {
             boolean held = o.degree >= Dice.HIT;
             result.degrees[Unit.PARTY][held ? Dice.HIT : Dice.GRAZE]++;
@@ -648,6 +743,12 @@ public final class Fight {
         Skill s = r.skill;
         log.rolled(r);
         List<Roll.Reading> out = r.readings;
+        if (Dice.iced(att) && !out.isEmpty() && out.get(0).kept <= k.ICE_LOSE) {      // frozen in its swing: the action is lost
+            result.frozen++;
+            log.frozen(r);
+            spent(att);
+            return;
+        }
         // her spell's die, as it lies after any flip
         boolean glow = att.reaction == UnitDef.Reaction.AFTERGLOW && s.cost > 0 && !out.isEmpty() && out.get(0).terms.spell()
                 && out.get(0).kept >= k.AFTERGLOW;
@@ -672,10 +773,24 @@ public final class Fight {
                 dmg = Math.max(1, Stats.round(Dice.damage(k, att, tgt, s) * k.GRAZE_DMG));
                 side = true;
             }
+            boolean light = false;
+            if (att.style == UnitDef.Style.CRUSADER && !att.smote && deg >= Dice.HIT) {
+                int more = Stats.round(dmg * (1.0 + k.SMITE));
+                double left = tgt.hp + tgt.shield;
+                if (deg == Dice.CRIT || tgt.big || (dmg < left && left <= more)) {      // he smites a crit, a big one, or a
+                    att.smote = true;                                                   // blow the smite makes a kill
+                    light = true;
+                    dmg = more;
+                    result.smites++;
+                }
+            }
+            if (tgt.style == UnitDef.Style.JUGGERNAUT && deg >= Dice.HIT) tgt.jugh = Math.min(k.JUG_MAX, tgt.jugh + 1);
+            if (tgt.mayBe(UnitDef.Style.JUGGERNAUT) && deg >= Dice.HIT && ++tgt.blows >= 5) result.deeds.add(UnitDef.Style.JUGGERNAUT);
+            boolean burning = tgt.burnT > 0;
             if (tgt.side == Unit.PARTY) result.hurt[Dice.inFront(tgt) ? 0 : 1] += Math.min(dmg, tgt.hp + tgt.shield);
             double soaked = deal(tgt, dmg, att);
             tgt.sigc = Math.min(100, tgt.sigc + k.SIG_PER_HIT);
-            log.hit(r, o, dmg, soaked, side);
+            log.hit(r, o, dmg, soaked, side, light);
             Unit h = tgt.keeper;            // the Healer's Vigil: a blow that leaves an ally low is answered with a mend
             if (h != null && h != tgt && k.VIGIL > 0 && !h.vigiled && h.hp > 0 && att.side == Unit.ENEMIES
                     && tgt.hp > 0 && tgt.hp < k.VIGIL_AT * tgt.maxHp && h.mana >= k.VIGIL_MANA) {
@@ -683,14 +798,21 @@ public final class Fight {
                 h.mana -= k.VIGIL_MANA;
                 int mend = Stats.round(h.magic * k.VIGIL);
                 tgt.hp = Math.min(tgt.maxHp, tgt.hp + mend);
+                if (h.style == UnitDef.Style.DAWN) h.dawn = true;
                 result.vigils++;
                 log.vigil(h, tgt, mend);
             }
-            if (tgt.hp == 0 && !Dice.staysDown(k, tgt, s, deg, o.kept)) {
+            if (tgt.hp == 0 && !light && !Dice.staysDown(k, tgt, s, deg, o.kept)) {
                 tgt.hp = 1;
                 tgt.killer = null;
                 result.stoodBack++;
                 log.standsBack(tgt);
+            }
+            if (tgt.hp == 0 && tgt.side == Unit.ENEMIES && tgt.chill > 0) result.deeds.add(UnitDef.Style.ICE);
+            if (tgt.hp == 0 && att.hero) {
+                if (att.mayBe(UnitDef.Style.FIRE) && s.element == Skill.Element.FIRE) result.deeds.add(UnitDef.Style.FIRE);
+                if (att.mayBe(UnitDef.Style.CRUSADER) && tgt.undead) result.deeds.add(UnitDef.Style.CRUSADER);
+                if (att.style == UnitDef.Style.FIRE && burning) spread(tgt);
             }
             if (att.numbs && s.rend && tgt.hp > 0 && deg >= Dice.HIT && (deg == Dice.CRIT || o.face >= o.terms.rneed())) {
                 tgt.numb = 1;
@@ -713,7 +835,20 @@ public final class Fight {
                 }
                 log.keyword(tgt, s.kw, applied);
             }
+            boolean spell = o.terms.spell();
+            if (att.style == UnitDef.Style.FIRE && spell && tgt.hp > 0 && k.FIRE_FROM <= o.kept && o.kept <= k.FIRE_TO) {
+                tgt.burnT = Math.max(tgt.burnT, data.skill(FIREBALL).turns);        // her die's set faces: this spell burns too
+                tgt.burnD = Math.max(tgt.burnD, k.BURN_MULT * att.magic * att.out);
+                result.faceBurns++;
+                log.byFace(att, tgt, Skill.Keyword.BURN, o.kept);
+            }
+            if (att.style == UnitDef.Style.ICE && spell && tgt.hp > 0 && k.ICE_FROM != 0 && k.ICE_FROM <= o.kept && o.kept <= k.ICE_TO) {
+                tgt.chill = Math.max(tgt.chill, data.skill(FROST_BOLT).turns);     // her die's set faces: this spell chills too
+                result.faceChills++;
+                log.byFace(att, tgt, Skill.Keyword.CHILL, o.kept);
+            }
         }
+        if (att.style == UnitDef.Style.DAWN && s.smite) att.dawn = false;
         spent(att);
         if (glow) {                     // the spell lands again on whom it struck, at a share of what it did
             result.afterglows++;
@@ -845,6 +980,7 @@ public final class Fight {
                 for (int i = 0; i < 2; i++) {
                     Unit c = Unit.split(k, f);
                     c.team = foes;
+                    c.opp = party;
                     c.slot = party.size() + foes.size();
                     foes.add(c);
                     left.add(c);
@@ -872,11 +1008,17 @@ public final class Fight {
         if (!anyAlive(foes)) {
             result.win = true;
             over = true;
+            for (Unit p : party) {          // the Berserker's deed: a fight won after he fell under half his health
+                if (p.mayBe(UnitDef.Style.BERSERKER) && p.lowest < BERSERK_DEED) result.deeds.add(UnitDef.Style.BERSERKER);
+            }
         } else if (!anyAlive(party)) {
             over = true;
         }
         if (over) log.ended(result.win);
     }
+
+    /** The Berserker's deed: the share of health he fell under in a fight that was won (the model's own number). */
+    private static final double BERSERK_DEED = 0.5;
 
     private static boolean anyAlive(List<Unit> units) {
         for (Unit u : units) if (u.hp > 0) return true;

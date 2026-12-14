@@ -27,7 +27,7 @@ public final class Skill {
     /** Fire and light put a Zombie down for good. */
     public enum Element { FIRE, LIGHT }
 
-    public static final String STRIKE = "Strike", REND = "Rend";
+    public static final String STRIKE = "Strike", REND = "Rend", SMITE = "Smite";
 
     public final String name;
     public final int cost;
@@ -60,6 +60,8 @@ public final class Skill {
     public final boolean strike;
     /** The move a Ghoul numbs with. */
     public final boolean rend;
+    /** The Healer's Smite: the Dawn Priest's two dice after a mend. */
+    public final boolean smite;
 
     Skill(JsonObject o) {
         name = Json.str(o, "name", null);
@@ -89,6 +91,7 @@ public final class Skill {
         area = Json.has(o, "area") ? Json.word(Area.class, Json.str(o, "area", null), what + ": area") : null;
         strike = name.equals(STRIKE);
         rend = name.equals(REND);
+        smite = name.equals(SMITE);
         boolean fits = switch (kind) {
             case ATTACK -> target == Target.ONE || target == Target.ALL;
             case HEAL -> target == Target.ALLY || target == Target.ALLIES;

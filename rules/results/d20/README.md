@@ -1,19 +1,44 @@
-# The d20 rules in the simulator: the rules as taken, with the bar's four skills (2026-12-12)
+# The d20 rules in the simulator: the rules as taken, with the bar's four skills and styles (2026-12-13)
 
 Each file is what `rules_d20.py` printed for one command, run from `rules/` with Python 3.13. Angel took what the
 model plays as the game's rules on Dec 11; on Dec 12 he picked way B of his ladder for the die, and that night made a
-fifth skill a pick (a hero carries four beside its Strike); the Java rules
+fifth skill a pick (a hero carries four beside its Strike); on Dec 13 he took styles with four calls; the Java rules
 (`dev.fragment.rpg.rules`, `dev.fragment.rpg.d20` until 0.1.34) are held to these files: its `TablesTest` plays `runs.txt`, `runs_nh.txt`, `met.txt`,
 `fights.txt` and the two tier tables and must print the same characters, and its `TraceTest` the 50 fight logs
 below. So a file here changes only together with the model, and the Java tests then say whether the port still
-follows. `parts.txt` and the folders `core/`, `slice1/`, `slice2/` and `slice3/` are the model's alone: their switches
-have no twin in Java. `lets_go.txt` is the Java simulator's (below).
+follows. `parts.txt` and the folders `core/`, `slice1/`, `slice2/`, `slice3/` and `slice4/` are the model's alone: their
+switches have no twin in Java. `lets_go.txt` is the Java simulator's (below).
 v0.3's tables, one folder up, went with the old Java rules in 0.1.34 (the git history before it has them). Four earlier states keep their tables and their own README,
 and the model still plays each roll for roll: `core/` (step 2, the core alone: `SET=core`), `slice1/` (Angel's three
 calls, class powers and creature tricks: `SET=slice1`) and `slice2/` (the rules as he took them on Dec 11, with
 sidesteps and the first reactions, which the Java rules were first ported to: `SET=slice2`; his ladder as it was
 measured that evening is there, `slice2/ladder.txt`) and `slice3/` (Dec 12 with his ladder, way B, and the Onrush
-declared first, before the bar's four skills: `SET=slice3`; it has the tuning of Dec 12, which still stands).
+declared first, before the bar's four skills: `SET=slice3`; it has the tuning of Dec 12) and `slice4/` (Dec 13 with the
+bar's four skills, before styles: `SET=slice4`).
+
+New in the model since `slice4/` (Dec 13, evening): **styles, taken** with Angel's four calls (the d20 tab, "Your calls
+on styles, as taken"): `STYLES=1`; two dice against the Berserker only while he is under half his health
+(`BERSERK_BOTH=0.5`); the Ice Mage's 13 to 15 also chill (`ICE_FROM=13`, `ICE_TO=15`); each hit on the Juggernaut is
+an Armour for the fight, three at the most (`JUG_ARMOUR=1`). Styles lift heroes and not allies, so the step for each
+hero after the first is retuned from 20% to 22.3% (`COOP_DMG=0.223`, on 1,000 runs a value). The Java rules play
+them since 0.1.50, equal to the model on every file here, the 50 fight logs, the run lines and the run log (which
+changed: every party of four heroes meets enemies that hit harder). `SET=slice4` plays the rules before
+(`runs 60`, `fights 200` and `trace 1` were compared with the committed model, character for character).
+
+| Two fails allowed, 1,000 runs | four heroes | a hero with three allies | four heroes, no healer | a hero, no healer |
+| --- | --- | --- | --- | --- |
+| before styles (`slice4/`) | 65.1 | 65.4 | 56.3 | 61.6 |
+| styles, as taken, retuned | 66.9 | 66.6 | 66.1 | 62.5 |
+
+What moved (`met.txt` against `slice4/met.txt`): for four heroes act 1 is harder, since the step is raised for the
+whole run and styles come only in act 2 (act 1's boss won 81.4% of the times it is met, 84.2% before; its normal
+fights 97.0, 97.4), and acts 2 and 3 are easier (act 2's boss 95.2, 92.7; act 3's normal fights 98.4, 98.0). A full
+run takes 111.2 minutes (113.9). Four heroes without a healer, a second Warrior in her place, gain most (66.1, from
+56.3): each Warrior takes a style, and two Crusaders cover each other in the front rank. So a healer is worth under a
+point to four heroes now (66.9 against 66.1; 8.8 before). `parts.txt`, 500 runs a row: no styles at the new step, 60.0 and 66.8;
+the rules before styles, 64.8 and 66.8; the three first drafts in place of the calls, 69.2 and 67.2 (inside a row's
+noise of the tuned row's 67.8 and 66.2: a style taken late in a run weighs less than one worn from the start, where
+the drafts were measured).
 
 The fixtures beside the tables, in `rules/traces/d20/` (made from the repository's root):
 
@@ -89,12 +114,12 @@ and 66.8 on 500 runs, inside a row's noise of about 2 points there).
 The tuning of Dec 12 (how the multipliers were found with the ladder and the Onrush declared first, and what those
 two changes did) is in `slice3/README.md`.
 
-## Styles, a proposal (Dec 13)
+## Styles, the proposal as measured (Dec 13, afternoon)
 
 The draft's first slice of step 5: each class's two styles, a deed for each, one change a run from stage 10
-(`STYLE_FROM`), and a run that starts in a style as one unlocked would (`START`). **Off** (`STYLES=0`, `START` all 0):
-the Java rules have none, `export_d20.py` fails if either is switched on, and every other file here was made
-without them (`check_d20.py` holds that the default path plays its traces as before). `tools/styles_d20.py` plays
+(`STYLE_FROM`), and a run that starts in a style as one unlocked would (`START`). This section is the proposal as it
+was measured before Angel's calls that evening (then `STYLES=0`, and every other file was made without them); his
+calls, the retune and the tables made since are above. `tools/styles_d20.py` plays
 each row from one `Rng(77)` with the model's numbers put back whole first (a worker plays several rows one after
 another: the first study on Dec 13 left `STYLES` and `AURA` on in a worker, and its rows after "styles, the chant"
 were thrown away). The d20 tab's section "Styles in the simulator" has the rules, the deeds and what was found;
@@ -132,8 +157,9 @@ Beside the lists in `core/README.md`, `slice1/README.md`, `slice2/README.md` and
   Signature, or a blow likely to kill; once a fight, and at a mini-boss or a boss as often as it has a use. It
   judges the first action, where the first slice judged the second.
 
-- Styles (off): the simulated player takes the first style of the class's two whose deed a won fight saw, the
-  first of the pair when both were; it seeks no deed. It places the Seer's kept dice by thresholds: a 6 or less
+- Styles: the simulated player takes the first style of the class's two whose deed a won fight saw, the
+  first of the pair when both were; it seeks no deed. (The game's event asks, with "Not now"; the Java rules' default
+  player takes the first offered, as this one does.) It places the Seer's kept dice by thresholds: a 6 or less
   on the shown attack that would hurt most (`SEER_LOW`), a 15 or more on her own next roll (`SEER_HIGH`). The
   Crusader smites a crit, a big creature or a blow his smite makes a kill. A style unlocked is a style worn from
   stage 1 (`START`); the model keeps nothing across runs.

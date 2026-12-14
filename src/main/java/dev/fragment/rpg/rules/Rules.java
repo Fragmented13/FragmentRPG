@@ -134,6 +134,32 @@ public final class Rules {
     /** The Healer's Vigil: a mend of this share of her Magic for VIGIL_MANA when a blow leaves an ally under VIGIL_AT of its health. */
     public double VIGIL, VIGIL_AT, VIGIL_MANA;
 
+    // styles (the d20 tab, "What a hero carries: styles"; taken with Angel's four calls of Dec 13)
+    /** 0: no hero changes into a style. A deed counts from this stage on. */
+    public int STYLES, STYLE_FROM;
+    /** The Fire Mage: a spell of hers whose die shows these faces also Burns. */
+    public int FIRE_FROM, FIRE_TO;
+    /**
+     * The Ice Mage: a creature she has chilled keeps the lower of two dice in place of a d4 off, and loses its action
+     * on ICE_LOSE or less; a spell of hers whose die shows ICE_FROM to ICE_TO also Chills (ICE_FROM 0: none).
+     */
+    public int ICE_LOSE, ICE_FROM, ICE_TO;
+    /**
+     * The Berserker: two dice, the higher, on his attacks; under BERSERK_AT of his health his blows do BERSERK; whoever
+     * strikes him rolls two dice too, BERSERK_BOTH 1 always, 0.5 only while he is under BERSERK_AT, 0 never.
+     */
+    public double BERSERK, BERSERK_AT, BERSERK_BOTH;
+    /** The Crusader: once a fight a hit of his does SMITE more, as light; an ally in his rank has CRUSADE_COVER more Armour. */
+    public double SMITE;
+    public int CRUSADE_COVER;
+    /** The Juggernaut: each blow that lands on him is JUG_ARMOUR more Armour for the rest of the fight, JUG_MAX blows at most. */
+    public int JUG_ARMOUR, JUG_MAX;
+    /**
+     * The Seer, as the reference model's player keeps her (the rules place her dice by these two): a kept die of
+     * SEER_LOW or less goes on the enemy's shown attack that would hurt most, one of SEER_HIGH or more is her own roll.
+     */
+    public int SEER_LOW, SEER_HIGH;
+
     // enemies
     public EnemyKind NORMAL, MINIBOSS, BOSS;
     /** ACT_STEP: more health each act after the first; ACT_HP on top of it; ACT_DMG: more damage each act. */

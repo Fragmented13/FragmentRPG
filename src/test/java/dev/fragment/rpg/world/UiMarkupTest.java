@@ -496,6 +496,10 @@ class UiMarkupTest {
                             sim.drinks(r);
                             road.pick(road.choices().size() - 1);
                         }
+                        case STYLE -> {
+                            dev.fragment.rpg.rules.Run.Offer o = r.offer();
+                            road.pick(o.styles().indexOf(sim.style(r, o)));
+                        }
                         case LEARN -> {
                             dev.fragment.rpg.rules.Run.Learn l = r.learning();
                             road.pick(l.options().indexOf(sim.leave(r, l)));

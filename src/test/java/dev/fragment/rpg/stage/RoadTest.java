@@ -89,6 +89,12 @@ class RoadTest {
                     assertTrue(r.may(rest));
                     assertNull(road.pick(rest == Run.Rest.CAMP ? 0 : rest == Run.Rest.BREATHER ? 1 : 2));
                 }
+                case STYLE -> {
+                    Run.Offer o = r.offer();
+                    List<Road.Choice> c = road.choices();
+                    assertEquals(o.styles().size() + 1, c.size(), "a cell for each style offered, and Not now");
+                    assertNull(road.pick(o.styles().indexOf(sim.style(r, o))));
+                }
                 case LEARN -> {
                     Run.Learn l = r.learning();
                     List<Road.Choice> c = road.choices();

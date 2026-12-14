@@ -36,9 +36,9 @@ class TablesTest {
 
     @Test
     void clearRatesAreWithinThreePointsOfTheDraftTab() {
-        // "Four skills in the simulator" (20,000 runs, Dec 12), two fails allowed: four heroes, one hero with three
+        // "Your calls on styles, as taken" (1,000 runs, Dec 13), two fails allowed: four heroes, one hero with three
         // allies, and each without its healer
-        double[] tab = {67.0, 67.0, 58.4, 63.4};
+        double[] tab = {66.9, 66.6, 66.1, 62.5};
         List<String> lines = Fixtures.collect(out -> Sim.runs(K, D, 1000, new int[]{2}, List.of("coop", "solo", "coop-nh", "solo-nh"), out));
         Pattern p = Pattern.compile("fails allowed 2: .*full run\\s+([0-9.]+)%");
         List<Double> got = new ArrayList<>();

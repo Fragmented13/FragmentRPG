@@ -153,6 +153,7 @@ public final class Sim {
                     partyActs += f.result.partyActions;
                     enemyActs += f.result.enemyActions;
                     run.done(f);
+                    run.settle(player);             // a style's deed asks before the rest
                     if (run.resting()) {
                         run.rest(run.feast() ? Run.Rest.CAMP : player.rest(run));
                         run.settle(player);
@@ -371,6 +372,7 @@ public final class Sim {
                     Fight.Result res = f.play(player);
                     seen.add(new Met(st, in, pots, res, res.minutes(k), Run.share(run.party), pots - run.supplies.potions, run.spent()));
                     run.done(f);
+                    run.settle(player);             // a style's deed asks before the rest
                     if (run.resting()) {
                         run.rest(run.feast() ? Run.Rest.CAMP : player.rest(run));
                         run.settle(player);
@@ -618,6 +620,7 @@ public final class Sim {
                     Fight.Result res = playLogged(f, player, held, out);
                     out.accept("-> " + (res.win ? "won" : "lost") + " in " + res.rounds + " rounds, flips " + res.flips + ", downs " + res.downs);
                     run.done(f);
+                    run.settle(player);             // a style's deed asks before the rest
                     if (run.resting()) {
                         run.rest(run.feast() ? Run.Rest.CAMP : player.rest(run));
                         run.settle(player);

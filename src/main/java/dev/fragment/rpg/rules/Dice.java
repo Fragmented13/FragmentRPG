@@ -174,20 +174,48 @@ public final class Dice {
     public static boolean stepsIn(Rules k, Unit att, Unit tgt) {
         Unit s = tgt.stepper;
         return s != null && s != tgt && !s.stepped && s.hp > 0 && att.side == Unit.ENEMIES
-                && (k.STEP_IN == 2 || inFront(s) == inFront(tgt));
+                && (k.STEP_IN == 2 || s.style == UnitDef.Style.WARDEN || inFront(s) == inFront(tgt));
+    }
+
+    /** Does an Ice Mage stand on the side u fights against? A creature she has chilled then keeps the lower of two dice. */
+    public static boolean icy(Unit u) {
+        if (u.opp == null) return false;
+        for (Unit p : u.opp) if (p.style == UnitDef.Style.ICE && p.hp > 0) return true;
+        return false;
+    }
+
+    /** Is u's Chill the Ice Mage's: the lower of two dice in place of a d4 off, and its action lost on a low die? */
+    public static boolean iced(Unit u) {
+        return u.chill > 0 && u.side == Unit.ENEMIES && icy(u);
+    }
+
+    /** Does a Crusader stand in tgt's rank, beside it (not tgt itself)? */
+    public static boolean crusaderBeside(Unit tgt) {
+        if (tgt.team == null) return false;
+        for (Unit p : tgt.team) if (p.style == UnitDef.Style.CRUSADER && p.hp > 0 && p != tgt && inFront(p) == inFront(tgt)) return true;
+        return false;
+    }
+
+    /** Whoever strikes the Berserker rolls two dice: while he is under BERSERK_AT of his health (or always, or never). */
+    public static boolean wildAgainst(Rules k, Unit tgt) {
+        return tgt.style == UnitDef.Style.BERSERKER && (k.BERSERK_BOTH >= 1 || (k.BERSERK_BOTH > 0 && tgt.hp < k.BERSERK_AT * tgt.maxHp));
     }
 
     /**
      * How att's move is rolled against tgt. Every reason for the higher die and every reason for the lower is counted,
      * and one of each cancels. The lower: the target Guards (or would, with guarding); an arrow or a spell loosed from
-     * the front rank; the roller is Staggered; the Tank steps in. The higher: wild swings, the attacker's or the
-     * target's; a Wolf in its pack.
+     * the front rank; the roller is Staggered; the Tank steps in; the roller is chilled by an Ice Mage. The higher:
+     * wild swings, the attacker's or the target's; a Wolf in its pack; the Berserker's, his own and, while he is hurt,
+     * against him; the Dawn Priest's Smite after a mend. A Crusader beside the target, and the blows the Juggernaut
+     * has taken, raise the number a blow needs.
      */
     public static Terms rolled(Rules k, Unit att, Unit tgt, Skill s, boolean guarding) {
         Reach r = reach(k, att, s);
         boolean spell = r == Reach.SPELL;
         int number = spell ? tgt.ward : tgt.armour;
         if (r == Reach.ARROW && tgt.rank == UnitDef.Rank.BACK && frontStands(tgt.team)) number += k.COVER;
+        if (!spell && tgt.side == Unit.PARTY && crusaderBeside(tgt)) number += k.CRUSADE_COVER;
+        if (!spell && tgt.style == UnitDef.Style.JUGGERNAUT && tgt.jugh > 0) number += k.JUG_ARMOUR * tgt.jugh;
         int mode = 0, off = 0;
         if (guarding || tgt.guard) mode--;
         if (r != Reach.MELEE && inFront(att)) mode--;
@@ -199,7 +227,13 @@ public final class Dice {
         if (tgt.wild) mode++;
         if (att.pack && mates(att)) mode++;
         if (stepsIn(k, att, tgt)) mode--;
-        int small = tgt.buffet > 0 ? (att.chill > 0 ? 2 : 1) : (att.chill > 0 ? -1 : 0);
+        if (att.style == UnitDef.Style.BERSERKER) mode++;
+        if (wildAgainst(k, tgt)) mode++;
+        if (att.style == UnitDef.Style.DAWN && att.dawn && s.smite) mode++;
+        boolean ice = iced(att);
+        if (ice) mode--;
+        boolean chill = att.chill > 0 && !ice;
+        int small = tgt.buffet > 0 ? (chill ? 2 : 1) : (chill ? -1 : 0);
         boolean rider = s.kw != null || (att.numbs && s.rend);
         int rneed = spell || !rider ? NO_RIDER : tgt.ward + k.RIDER - k.BONUS;
         return new Terms(spell, number - k.BONUS, rneed, Math.max(-1, Math.min(1, mode)), small, off);
@@ -269,6 +303,7 @@ public final class Dice {
         if (tgt.coverT > 0) raw *= 1.0 - tgt.cover;
         if (tgt.guard) raw *= k.GUARD_CUT;
         if (tgt.brittle && s.blunt) raw *= k.BLUNT;
+        if (att.style == UnitDef.Style.BERSERKER && att.hp < k.BERSERK_AT * att.maxHp) raw *= k.BERSERK;
         return raw;
     }
 

@@ -2,7 +2,7 @@
 
 2026-12-10 · @Fragment
 
-A draft of the game's core after your step back of Dec 10. Whoever acts rolls one d20, a fight has a front and a back rank, a rest has a price, and a class bends into a style. Its core has been through the simulator since Dec 10: the die, ranks, the order, rests and doors. So have your three calls on it, the first slice (class powers and creature tricks) and, since Dec 11, sidesteps and a first reaction for each class. You took these rules as the game's on Dec 11 ("Go ahead"): what the model plays is decided, and since the same day the Java rules match it roll for roll. Since Dec 12 they are in the game: a fight on the die in two ranks, and a whole run of doors, rests and camps. Styles went through the simulator on Dec 13 and wait on your calls. The rest has not been simulated and stays a proposal: trophies, dice as gear, weapon properties, rank passives, camp actions, events as checks and the nemesis.
+A draft of the game's core after your step back of Dec 10. Whoever acts rolls one d20, a fight has a front and a back rank, a rest has a price, and a class bends into a style. Its core has been through the simulator since Dec 10: the die, ranks, the order, rests and doors. So have your three calls on it, the first slice (class powers and creature tricks) and, since Dec 11, sidesteps and a first reaction for each class. You took these rules as the game's on Dec 11 ("Go ahead"): what the model plays is decided, and since the same day the Java rules match it roll for roll. Since Dec 12 they are in the game: a fight on the die in two ranks, and a whole run of doors, rests and camps. Styles went through the simulator on Dec 13, and you took them that evening: they are in the model and the game since (0.1.50). The rest has not been simulated and stays a proposal: trophies, dice as gear, weapon properties, rank passives, camp actions, events as checks and the nemesis.
 
 ## Your calls of Dec 10
 
@@ -736,7 +736,7 @@ Limits: 1,000 runs carry about 1.5 points of noise. One face for every 4 Luck gi
 
 ## Styles in the simulator
 
-Styles went into the model on Dec 13 as a proposal: off unless switched on, and in neither the Java rules nor the game. Taken as the simulated player takes them, they lift four heroes from 65.6% to 72.5% of runs, and leave the Mage with three allies at 67.3%. As drafted, the Berserker, the Ice Mage and the Juggernaut do little or harm; a second draft for each is measured below, and your calls are at the end of this tab.
+Styles went into the model on Dec 13 as a proposal, off until your calls that evening; what they became is in the next section. Taken as the simulated player takes them, they lift four heroes from 65.6% to 72.5% of runs, and leave the Mage with three allies at 67.3%. As drafted, the Berserker, the Ice Mage and the Juggernaut do little or harm; a second draft for each is measured below, and your calls are at the end of this tab.
 
 **How the model plays them.** A deed counts from stage 10, the start of act 2, where the tools table above has styles arrive. After a won fight, a hero with no style takes the first of its class's two whose deed that fight saw, once a run. A lost fight sends the run back to its checkpoint, and a style taken since then goes back with it.
 
@@ -798,6 +798,50 @@ For the Mage with three allies, the Fire Mage's deed is done in 88% of runs at s
 
 The tables are `styles.txt`, `styles_fires.txt` and a row of `parts.txt` in [rules/results/d20](https://github.com/Fragmented13/FragmentRPG/tree/main/rules/results/d20) in the repository; `rules/tools/styles_d20.py` makes the first two.
 
+## Your calls on styles, as taken
+
+Your four answers of Dec 13 (evening) are at the end of this tab. They are the rules since, in the model and in the game (0.1.50).
+
+| Style | Its rule now |
+| --- | --- |
+| Berserker | Two dice, the higher, on his own attacks. Under half his health his blows do 25% more, and whoever strikes him rolls two dice too |
+| Ice Mage | A spell of hers whose die shows 13 to 15 also chills. A chilled foe keeps the lower of two dice, and loses its action on a 4 or less |
+| Juggernaut | Each hit that lands on him is +1 Armour for the rest of the fight, 3 at the most |
+
+The other five stand as measured in "Styles in the simulator". A style is offered after the fight or the camp where its deed was done, from stage 10, with "Not now", and a hero takes one a run.
+
+**The retune.** Styles lift heroes and not allies, so the step that makes enemies hit harder for each hero after the first goes from 20% to 22.3%. Two fails allowed, 1,000 runs:
+
+| | Four heroes | A hero, three allies | Four heroes, no healer | A hero, no healer |
+| --- | --- | --- | --- | --- |
+| Before styles | 65.1 | 65.4 | 56.3 | 61.6 |
+| Styles, retuned | 66.9 | 66.6 | 66.1 | 62.5 |
+
+**What moved.**
+
+- For four heroes act 1 is harder and acts 2 and 3 easier: the step counts from stage 1, styles from stage 10. Act 1's boss is won 81.4% of the times it is met (84.2% before), act 2's 95.2% (92.7%).
+- Four heroes without a healer gain most: a second Warrior stands in her place, and two Crusaders cover each other. A healer is now worth under a point to four heroes (8.8 before).
+- A full run takes 111 minutes (114).
+
+If act 1 should not get harder, the step can grow by act instead, smaller in act 1 and larger from act 2. The bosses' pass can measure that.
+
+**In the game (0.1.50).** After the fight or camp where a deed was done, the road asks: a cell for each style offered, and "Not now". The style shows on the hero's plate in place of "Hero". A smite, a frozen swing and the Seer's placed die show as words; their art waits for the art pass. Two parts fire by themselves for now, by the simulated player's rules: the Seer puts a 6 or less on the worst blow an enemy shows and uses a 15 or more as her own next roll, and the Crusader smites a crit, a big foe, or a blow his smite turns into a kill. Not in yet: styles you unlocked kept between runs, and starting a run in one.
+
+**Keeping styles open to change** (your note). Each style's numbers are rules of their own in the game's data: the faces that burn or chill, the smite, the Armour a hit, how many at most. One changes with no new code, and the simulator says what it does. A way to upgrade them would sit on the same numbers. A first draft: ranks I to III, a rank each time the style's deed is done again in a later fight.
+
+| Style | I, when taken | II | III |
+| --- | --- | --- | --- |
+| Fire Mage | 13 to 15 burn | 12 to 15 | 11 to 15 |
+| Ice Mage | 13 to 15 chill | 12 to 15 | 11 to 15, frozen on 5 or less |
+| Berserker | +25% under half | +35% | +45% |
+| Crusader | One smite, +50% | +75% | Two smites a fight |
+| Dawn Priest | Two dice on her next Smite | And a d4 on it | And her next Strike too |
+| Seer | Two kept dice | Three | Four |
+| Warden | Step In for either rank | +1 Armour on whom he covers | Twice a round |
+| Juggernaut | 3 hits at most | 4 | 5 |
+
+It is not measured. Some deeds come every fight (the Fire Mage's) and others once an act (the Seer's), so each style would need its own count to climb.
+
 ## Not taken from the tabletop game
 
 Only the shape is taken: a die you can see, a dungeon of choices, classes with a verb of their own, monsters with tricks. These stay out.
@@ -819,7 +863,7 @@ Nothing is built from this tab until the rules model has played it. Five steps, 
 2. The core goes into the rules model beside v0.3: the die, ranks, a rolled order, Armour and Ward, camps with food, doors. The simulator tunes it to today's target: a player who slips on one turn in ten clears about two runs in three. Done on Dec 10: the section above.
 3. Your calls on what the simulator found are settled in the model, and the first slice is in with them: class powers and creature tricks. Done on Dec 10. The sidestep and the first reactions followed on Dec 11, so act 1's set is whole. You took the rules on Dec 11, and the Java rules were made the same day. They play the model's fights and runs roll for roll: 50 fight logs, six tables, 1,200 runs and one whole run of each party come out equal, line for line. Done on Dec 11.
 4. The fight in the game gets the die and two ranks. P3.4, the party's moves, follows from the new list of moves. It started with a board, sent on Dec 11. Your word: a numbered move can also be clicked, Onrush is decided before the Warrior's blow, and the two ranks stand as columns. Done on Dec 12: the fight plays these rules in two columns since 0.1.32, a whole run since 0.1.39 and the bar's four skills since 0.1.46. A run saves at every road question since 0.1.48 (Dec 13). P3.4's look waits for the art pass, by your call of Dec 12.
-5. Styles, trophies, dice as gear and camp actions come in slices, each through the simulator first. Styles went through it on Dec 13 and wait on your calls; the Java rules and the road take them after.
+5. Styles, trophies, dice as gear and camp actions come in slices, each through the simulator first. Styles went through it on Dec 13; you took them that evening, and the Java rules and the road have them since 0.1.50.
 
 The clear rates stand on a narrow edge today: 3% more enemy damage costs about 15 points. So the die means a full retune, and step 2 is where this draft is most likely to change.
 
@@ -854,9 +898,19 @@ The question open since the evening of Dec 11 was answered on Dec 12.
 - [x] **Your ladder.** For everyone from the start (A), earned by Luck (B), or the die left as it is? My proposal is B, with a 20 that does a quarter more. More Luck then means better odds at the top of the die, a 4 still misses, and your 17 to 20 is where the Warrior ends up. The numbers are under "More results on the die: your ladder".
   Your answer, Dec 12: "Yea I agree with you with that; Think B is best". Taken as B as proposed, a 20 that does a quarter more included.
 
-Four questions on styles are open since Dec 13. Their numbers are in "Styles in the simulator".
+Four questions on styles were asked on Dec 13 and answered that evening. What they became is in "Your calls on styles, as taken".
 
-- [ ] **The Berserker.** As drafted, whoever strikes him rolls two dice too, and he costs four heroes 3.6 points. My proposal: two dice against him only while he is under half his health, when his own blows grow too. He is then worth 9.2. Yes, or another way?
-- [ ] **The Ice Mage.** As drafted she is worth 0.8 points, since her rule needs a creature already chilled. My proposal: her die's 13 to 15 also chill, as the Fire Mage's 13 to 15 burn. She is then worth 5.0 to four heroes and 4.7 to the Mage with allies. Yes, or another way?
-- [ ] **The Juggernaut.** A d4 on the Tank's roll adds 2 points, since his blows are small, and keeping Taunt changes nothing. My proposal: each hit on him is an Armour for the rest of the fight, three at the most. He is then worth 5.6, beside the Warden's 6.5. Yes, or another way?
-- [ ] **Taking a style.** The model takes the first style whose deed is done, so the Healer is a Seer in 4% of runs. In the game the event could ask, "Become a Dawn Priest?", with "Not now". My proposal: it asks, and "Not now" waits for the next deed of either style. Yes, or take it at once?
+- [x] **The Berserker.** As drafted, whoever strikes him rolls two dice too, and he costs four heroes 3.6 points. My proposal: two dice against him only while he is under half his health, when his own blows grow too. He is then worth 9.2. Yes, or another way? Whatever you think best
+  Taken as proposed: two dice against him only while he is under half his health.
+- [x] **The Ice Mage.** As drafted she is worth 0.8 points, since her rule needs a creature already chilled. My proposal: her die's 13 to 15 also chill, as the Fire Mage's 13 to 15 burn. She is then worth 5.0 to four heroes and 4.7 to the Mage with allies. Yes, or another way? Whatever you think
+  Taken as proposed: her die's 13 to 15 also chill.
+- [x] **The Juggernaut.** A d4 on the Tank's roll adds 2 points, since his blows are small, and keeping Taunt changes nothing. My proposal: each hit on him is an Armour for the rest of the fight, three at the most. He is then worth 5.6, beside the Warden's 6.5. Yes, or another way? Whay you think is best
+  Taken as proposed: each hit on him is an Armour for the rest of the fight, three at the most.
+- [x] **Taking a style.** The model takes the first style whose deed is done, so the Healer is a Seer in 4% of runs. In the game the event could ask, "Become a Dawn Priest?", with "Not now". My proposal: it asks, and "Not now" waits for the next deed of either style. Yes, or take it at once? Sounds good
+  Taken: the event asks, and "Not now" waits for the next deed of either style.
+- [x] One thing I wanted to say is keep these things malleable, if you put a system to expand these/upgrade you know?
+  Yes. Each style's numbers are rules of their own in the game's data, so one changes with no new code. A draft of styles that upgrade is in "Your calls on styles, as taken", and the question below asks whether to measure it.
+
+One question on styles is open since Dec 13 (evening).
+
+- [ ] **Styles that grow.** Ranks I to III, a rank each time the deed is done again (the draft's table). Measure it in the simulator, or keep styles as they are for now?

@@ -58,6 +58,12 @@ class RunSaveTest {
                     Run.Door[] two = road.doors();
                     assertNull(road.pick(two == null || sim.door(r, two[0], two[1]) == two[0] ? 0 : 1));
                 }
+                case STYLE -> {
+                    Run.Offer o = r.offer();
+                    List<Road.Choice> c = road.choices();
+                    assertEquals(o.styles().size() + 1, c.size(), "a cell for each style offered, and Not now");
+                    assertNull(road.pick(o.styles().indexOf(sim.style(r, o))));
+                }
                 case LEARN -> {
                     Run.Learn l = r.learning();
                     assertNull(road.pick(l.options().indexOf(sim.leave(r, l))));

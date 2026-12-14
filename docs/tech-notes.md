@@ -2763,6 +2763,57 @@ party, food, potions and dice; Go on gave level 4 and stage 7's doors, and the f
 file and says on `/rpg stop` where the run is saved. The plates' mana between fights shows a fresh unit's after a
 run goes on (mana starts fresh in every fight, so the rules are untouched).
 
+### Styles in the Java rules and on the road: 0.1.50 (Dec 13, Angel's four calls; basic looks)
+
+**The rules' side** (no Hytale; equal to `rules_d20.py` on the 50 fight logs, every table, the run lines and the
+run log). `UnitDef.Style`: the eight styles with their shown names; a class's pair is `classes.json` `styles`
+(`export_d20.py` writes it from the model's `STYLE_OF`), in the model's order. Every number is a rule of
+`rules.json` (`STYLES`, `STYLE_FROM`, `FIRE_FROM`/`TO`, `ICE_LOSE`, `ICE_FROM`/`TO`, `BERSERK`, `BERSERK_AT`,
+`BERSERK_BOTH`, `SMITE`, `CRUSADE_COVER`, `JUG_ARMOUR`, `JUG_MAX`, `SEER_LOW`, `SEER_HIGH`); the model's held
+drafts (`JUG_DMG`, and `JUG_ARMOUR=0`'s d4s) have no twin and `export_d20.py` fails if they change.
+- `Unit.style` is kept for the run (`carry` keeps it at a level-up); within a fight `smote`, `dawn`, `fate`,
+  `steps`, `blows`, `jugh` and `lowest`; `opp` is the other side (the Ice Mage's chill reads it), `kept` the Seer's
+  dice (`Supplies.kept`, the run's own list, given to her as a fight starts).
+- `Dice.rolled`: a Crusader beside a party member raises what a blow needs by `CRUSADE_COVER`; each blow that hit
+  the Juggernaut by `JUG_ARMOUR`; two dice for the Berserker's own attacks and (`wildAgainst`) against him while he
+  is under `BERSERK_AT`; the Dawn Priest's Smite on two dice after a mend; a creature an Ice Mage chilled
+  (`iced`) keeps the lower die and draws no Chill d4. `stepsIn`: the Warden for either rank. `damage`: the
+  Berserker's `BERSERK` under `BERSERK_AT`.
+- `Fight`: the Seer places a kept die of `SEER_LOW` or less as her turn starts (`place`: on the enemy whose shown
+  attack `Dice.expect` puts highest, the lower seat on a tie) and a kept die of `SEER_HIGH` or more is her own next
+  attack's roll (not a Daybreak's: the model's `daybreak` draws its own); a placed or kept die is the roll and
+  nothing is drawn for it. `finish`: a frozen swing (`ICE_LOSE` or less on an iced creature's kept die) loses the
+  action before anything lands; the Crusader's smite once a fight (a crit, a big foe, or a blow it makes a kill;
+  as light, so a Zombie stays down); the Fire Mage's and the Ice Mage's set faces (a spell, the target still
+  standing); a burning creature the Fire Mage kills passes its Burn on (`spread`: the first of its side in its rank
+  that stands, else the first that stands). A mend of the Dawn Priest's (a heal, a revival or her Vigil) sets
+  `dawn`; her Smite spends it. `Result.deeds` holds the deeds a fight saw (the Seer's is a camp's), and `frozen`,
+  `smites`, `spreads`, `fates`, `placed`, `faceBurns`, `faceChills`, `dawnSmites` count what styles did.
+- `Run`: after a won fight from `STYLE_FROM`, and at a camp that is the third from it, each hero with no style whose
+  class has a deed in hand is offered (`offer()`: `Offer(member, styles)`, both of a pair if both deeds were done,
+  in the class's order). `become(style)` answers, null for "Not now"; nothing goes on while an offer stands (the
+  rest, the next door, walking on refuse), and a Healer made a Seer at a camp rolls her two dice then, as the model
+  does after its `take_styles`. `startIn(member, style)` before the first stage is a style the player unlocked (the
+  game's part, not built yet). The checkpoint keeps the styles, the camps counted and the kept dice. A saved run is
+  shape 2 (each member's style, the camps, the kept dice, open offers, the tally's styles); shape 1 is read as a run
+  with none of them.
+- `Player.style` is the pick: by default the first offered, which is the simulated player's. `Run.settle` answers
+  the skills to let go and then the offers; `Run.play` and the simulator settle after every fight.
+- `FightLog`: `hit(..., smitten)` (its default tells the five-word `hit`), `frozen`, `placed`, `spreads`, `byFace`;
+  `TextLog` writes each in the model's words.
+
+**The world's side.** `Road.Step.STYLE`, after a win (before its rest or an act's feast) and after a camp (before
+the potions): a cell for each style offered, its card the rule in the rules' numbers, and "Not now" last; the
+pictures are skills' of the class until the art pass (Fireball, Frost Bolt, Heavy Blow, Smite, Mend, Ward, Taunt,
+Bulwark; "Not now" the road's Go on). `/rpg skip` stops at an offer as at a skill to let go. The stage plays a
+frozen swing as a miss on its target with the word "Frozen N", a smite's hit as "Smite N", the Seer's placed die as
+"Seer's N" over the enemy as her turn opens, and a set face's keyword as the move's own. A hero's plate shows its
+style in place of "Hero" (`Battle.role`). Not built: a record per player of the styles unlocked, a new run started
+in one, and the Seer's dice and the smite as the player's own choices (they fire by the model's player's rules).
+**Boots** (0.1.50, on the PC): validation exit 0, no `FAIL`; a full boot on a copy of RPGTEST exit 0, the plugin
+up and down. Installed with his world closed; not seen in his game yet. A style comes from stage 10 on: `/rpg run`,
+`/rpg skip 10`, then a fight whose deed is done (a Mage's fire spell that kills is the quickest).
+
 ## Engine levers for P3 (read 2026-11-29 in the 0.7.7 jar)
 
 Read with `javap` (`-p` for fields); none is used yet, so each needs its first try in the game.

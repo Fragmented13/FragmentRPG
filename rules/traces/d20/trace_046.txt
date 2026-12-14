@@ -2,17 +2,17 @@ Tank               L5 front hp 114 power 10.0 magic  6.0 speed  4 Armour 16 Ward
 Warrior            L5 front hp  78 power 15.0 magic  5.0 speed  6 Armour 14 Ward 13 mana  24 flow  4.5 flips 2 Onrush 2 sidesteps 1 Payback
 Mage               L5 back  hp  60 power  5.0 magic 15.0 speed  5 Armour 11 Ward 16 mana  72 flow  7.5 flips 1 Draw Deep 2 sidesteps 1 Afterglow
 Healer             L5 back  hp  66 power  6.0 magic 13.0 speed  5 Armour 12 Ward 17 mana  88 flow  8.5 flips 0 Daybreak 2 sidesteps 1 Vigil
-Trork Chieftain    L5 front hp 408 power 52.5 magic 13.1 speed  5 Armour 15 Ward 15 mana   8 flow  3.5 flips 0
-Trork Warrior      L5 front hp  85 power 43.0 magic 11.5 speed  5 Armour 14 Ward 14 mana   8 flow  3.5 flips 0
-Ghoul              L5 front hp  62 power 37.2 magic 11.5 speed  8 Armour 14 Ward 12 mana   8 flow  3.5 flips 0
+Trork Chieftain    L5 front hp 408 power 54.7 magic 13.7 speed  5 Armour 15 Ward 15 mana   8 flow  3.5 flips 0
+Trork Warrior      L5 front hp  85 power 44.8 magic 12.0 speed  5 Armour 14 Ward 14 mana   8 flow  3.5 flips 0
+Ghoul              L5 front hp  62 power 38.8 magic 12.0 speed  8 Armour 14 Ward 12 mana   8 flow  3.5 flips 0
 order: Tank 20, Trork Chieftain 17, Trork Warrior 16, Healer 14, Ghoul 13, Warrior 10, Mage 7
 round 1
   Tank Taunt
-  Trork Chieftain Crush Tank: rolls 17, needs 11: hit for 97 (17 left)
-    Healer: Vigil, Tank mended (25)
-  Trork Warrior Bite Tank: rolls 19/14, needs 11: hit for 40 (0 left)
+  Trork Chieftain Crush Tank: rolls 17, needs 11: hit for 101 (13 left)
+    Healer: Vigil, Tank mended (21)
+  Trork Warrior Bite Tank: rolls 19/14, needs 11: hit for 41 (0 left)
   Healer Smite Trork Warrior: rolls 3/4, needs 9: graze for 9 (76 left)
-  Ghoul Bite Warrior: rolls 15, needs 9: hit, sidestepped: a graze for 17 (61 left)
+  Ghoul Bite Warrior: rolls 15, needs 9: hit, sidestepped: a graze for 18 (60 left)
   Warrior guards
   Mage Explosion Trork Chieftain: rolls 14/18, needs 10: hit for 13 (395 left)
     Trork Chieftain: burn
@@ -22,17 +22,17 @@ round 1
     Ghoul: burn
 round 2
   Trork Chieftain burns (388 left)
-  Trork Chieftain Heavy Swing Warrior: rolls 6/17, needs 9: graze for 19 (42 left)
+  Trork Chieftain Heavy Swing Warrior: rolls 6/17, needs 9: graze for 20 (40 left)
   Trork Warrior burns (56 left)
-  Trork Warrior Bite Warrior: rolls 10, needs 9: hit for 20 (22 left)
-    Healer: Vigil, Warrior mended (30)
+  Trork Warrior Bite Warrior: rolls 10, needs 9: hit for 21 (19 left)
+    Healer: Vigil, Warrior mended (27)
   Healer Strike Trork Warrior: rolls 3/9, needs 9: hit for 9 (47 left)
   Ghoul burns (42 left)
   Ghoul Bite Warrior: rolls 5/4, needs 9: a miss
   Warrior: Payback
   Warrior Strike Ghoul: rolls 9, needs 9: hit for 17 (25 left)
   Warrior: Onrush
-  Warrior drinks a potion (61)
+  Warrior drinks a potion (58)
   Warrior guards
   Warrior Cleave Trork Chieftain: rolls 17/11, flips a 4, needs 10: hit for 15 (373 left)
   Warrior Cleave Trork Warrior: rolls 17/11, flips a 4, needs 9: hit for 15 (32 left)
@@ -41,21 +41,21 @@ round 2
   Mage Strike Trork Chieftain: rolls 6, needs 10: graze for 5 (368 left)
 round 3
   Trork Chieftain burns (361 left)
-  Trork Chieftain Sweep Warrior: rolls 14/7, needs 9: graze for 11 (50 left)
+  Trork Chieftain Sweep Warrior: rolls 14/7, needs 9: graze for 11 (47 left)
   Trork Warrior burns (25 left)
-  Trork Warrior Bite Warrior: rolls 11, needs 9: hit for 20 (30 left)
+  Trork Warrior Bite Warrior: rolls 11, needs 9: hit for 21 (26 left)
   Healer Smite Ghoul: rolls 19, needs 7: hit for 24 (0 left)
   Warrior: Onrush
   Warrior Heavy Blow Trork Warrior: rolls 19/14, needs 9: crit for 52 (0 left)
   Warrior guards
   Mage Strike Trork Chieftain: rolls 8, needs 10: graze for 5 (356 left)
 round 4
-  Trork Chieftain Crush Warrior: rolls 16/10, needs 9: hit for 48 (0 left)
+  Trork Chieftain Crush Warrior: rolls 16/10, needs 9: hit for 50 (0 left)
   Healer Strike Trork Chieftain: rolls 8/4, needs 10: graze for 4 (352 left)
   Mage Frost Bolt Trork Chieftain: rolls 14/15, needs 10: hit for 24 (328 left)
     Trork Chieftain: chill
 round 5
-  Trork Chieftain Crush Healer: rolls 8 -3, needs 7: graze for 48 (18 left)
+  Trork Chieftain Crush Healer: rolls 8 -3, needs 7: graze for 50 (16 left)
   Healer Mend (16 each)
   Mage Frost Bolt Trork Chieftain: rolls 12/16, flips a 5, needs 10: hit for 24 (304 left)
     Trork Chieftain: chill
@@ -79,7 +79,7 @@ round 7
 round 8
   Tank guards
   Trork Chieftain burns (91 left)
-  Trork Chieftain Crush Tank: rolls 14/17 -2, needs 11: hit for 48 (76 left)
+  Trork Chieftain Crush Tank: rolls 14/17 -2, needs 11: hit for 50 (74 left)
   Healer Strike Trork Chieftain: rolls 2, needs 10: graze for 4 (87 left)
   Warrior Heavy Blow Trork Chieftain: rolls 11, needs 10: hit for 30 (57 left)
   Mage Frost Bolt Trork Chieftain: rolls 16, needs 10: hit for 24 (33 left)
@@ -88,17 +88,8 @@ round 8
   Trork Chieftain Crush Tank: rolls 10/4 -1, needs 11: a miss
 round 9
   Tank Bulwark
-  Trork Chieftain Sweep Tank: rolls 19/20 -3, needs 11: hit for 43 (76 left)
-  Trork Chieftain Sweep Warrior: rolls 19/20 -3, needs 9: hit for 43 (1 left)
-    Healer: Vigil, Warrior mended (9)
-  Healer Mend (16 each)
-  Warrior guards
-  Mage Frost Bolt Trork Chieftain: rolls 7, needs 10: graze for 12 (9 left)
-  Trork Chieftain Sweep Tank: rolls 12/8 -1, needs 11: hit for 43 (36 left)
-  Trork Chieftain Sweep Warrior: rolls 12/8 -1, needs 9: graze for 11 (14 left)
-round 10
-  Tank: Grit (59)
-  Tank guards
-  Trork Chieftain Heavy Swing Tank: rolls 17/8, needs 11: graze for 19 (40 left)
-  Healer Smite Trork Chieftain: rolls 20, needs 10: crit for 36 (0 left)
-{'win': True, 'rounds': 10, 'pa': 32, 'ea': 17, 'downs': 2, 'flips': 3}
+  Trork Chieftain Sweep Tank: rolls 19/20 -3, needs 11: hit for 45 (74 left)
+  Trork Chieftain Sweep Warrior: rolls 19/20 -3, needs 9: hit for 45 (0 left)
+  Healer Smite Trork Chieftain: rolls 10, needs 10: hit for 19 (2 left)
+  Mage Explosion Trork Chieftain: rolls 7, needs 10: graze for 7 (0 left)
+{'win': True, 'rounds': 9, 'pa': 29, 'ea': 15, 'downs': 3, 'flips': 3}

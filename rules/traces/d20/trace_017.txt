@@ -2,12 +2,12 @@ Tank               L5 front hp 114 power 10.0 magic  6.0 speed  4 Armour 16 Ward
 Warrior            L5 front hp  78 power 15.0 magic  5.0 speed  6 Armour 14 Ward 13 mana  24 flow  4.5 flips 2 Onrush 2 sidesteps 1 Payback
 Mage               L5 back  hp  60 power  5.0 magic 15.0 speed  5 Armour 11 Ward 16 mana  72 flow  7.5 flips 1 Draw Deep 2 sidesteps 1 Afterglow
 Healer             L5 back  hp  66 power  6.0 magic 13.0 speed  5 Armour 12 Ward 17 mana  88 flow  8.5 flips 0 Daybreak 2 sidesteps 1 Vigil
-Trork Chieftain    L5 front hp 408 power 52.5 magic 13.1 speed  5 Armour 15 Ward 15 mana   8 flow  3.5 flips 0
-Skeleton Archer    L5 back  hp  62 power 43.0 magic 11.5 speed  6 Armour 13 Ward 13 mana   8 flow  3.5 flips 0
-Wolf               L5 front hp  51 power 43.0 magic 11.5 speed  8 Armour 13 Ward 11 mana   8 flow  3.5 flips 0
+Trork Chieftain    L5 front hp 408 power 54.7 magic 13.7 speed  5 Armour 15 Ward 15 mana   8 flow  3.5 flips 0
+Skeleton Archer    L5 back  hp  62 power 44.8 magic 12.0 speed  6 Armour 13 Ward 13 mana   8 flow  3.5 flips 0
+Wolf               L5 front hp  51 power 44.8 magic 12.0 speed  8 Armour 13 Ward 11 mana   8 flow  3.5 flips 0
 order: Skeleton Archer 20, Tank 11, Warrior 11, Wolf 9, Healer 7, Mage 6, Trork Chieftain 6
 round 1
-  Skeleton Archer Shot Mage: rolls 17, needs 8: hit, sidestepped: a graze for 24 (36 left)
+  Skeleton Archer Shot Mage: rolls 17, needs 8: hit, sidestepped: a graze for 25 (35 left)
   Tank Taunt
   Warrior: Onrush
   Warrior Shatter Wolf: rolls 17, flips a 4, needs 8: hit for 22 (29 left)
@@ -56,8 +56,9 @@ round 4
   Healer Smite Skeleton Archer: rolls 13, needs 8: hit for 19 (7 left)
   Mage Frost Bolt Skeleton Archer: rolls 8, needs 8: hit for 24 (0 left)
   Trork Chieftain Crush Tank: rolls 5, needs 11: a miss
-  Trork Chieftain Crush Tank: rolls 19, needs 11: hit for 97 (63 left)
+  Trork Chieftain Crush Tank: rolls 19, needs 11: hit for 101 (59 left)
 round 5
+  Tank: Grit (82)
   Tank guards
   Warrior Heavy Blow Trork Chieftain: rolls 10, needs 10: hit for 30 (132 left)
   Healer Smite Trork Chieftain: rolls 20, needs 10: crit for 36 (96 left)

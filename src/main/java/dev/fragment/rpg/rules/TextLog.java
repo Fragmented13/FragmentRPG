@@ -71,9 +71,30 @@ public final class TextLog implements FightLog {
     }
 
     @Override
-    public void hit(Roll roll, Roll.Reading r, int damage, double soaked, boolean sidestepped) {
+    public void hit(Roll roll, Roll.Reading r, int damage, double soaked, boolean sidestepped, boolean smitten) {
         out.accept("  " + roll.actor.name + " " + roll.skill.name + " " + r.target.name + ": rolls " + rolls(roll, r) + ", needs " + r.need() + ": "
-                + Dice.WORD[r.degree] + (sidestepped ? ", sidestepped: a graze" : "") + " for " + damage + " (" + r.target.hp + " left)");
+                + Dice.WORD[r.degree] + (sidestepped ? ", sidestepped: a graze" : "") + (smitten ? ", smitten" : "") + " for " + damage
+                + " (" + r.target.hp + " left)");
+    }
+
+    @Override
+    public void frozen(Roll roll) {
+        out.accept("  " + roll.actor.name + " " + roll.skill.name + ": rolls " + roll.diceText() + ", chilled by the Ice Mage: frozen, the action is lost");
+    }
+
+    @Override
+    public void placed(Unit seer, int die, Unit enemy, Intent shown) {
+        out.accept("  " + seer.name + " places a " + die + " on " + enemy.name + "'s " + shown.skill.name);
+    }
+
+    @Override
+    public void spreads(Unit from, Unit to) {
+        out.accept("    the fire spreads to " + to.name);
+    }
+
+    @Override
+    public void byFace(Unit caster, Unit target, Skill.Keyword keyword, int face) {
+        out.accept("    " + target.name + ": " + keyword.word + " (the " + caster.style.label + "'s " + face + ")");
     }
 
     @Override

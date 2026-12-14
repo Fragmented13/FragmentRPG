@@ -18,7 +18,7 @@ Not seen: another class (Angel saw a Rogue chain kills), play in a party, the zo
 | Saving | at every road question; a dropped connection resumes the fight | at every road question (0.1.48) |
 | Levels | a level every fight or two at first (I was 4 by stop 6); each brings 3 attribute points (spent at camp), a pick, and a new skill at 3, 4, 6 and 8; no health | the rules' levels |
 | Death | the run ends; class XP, runes and bestiary counts are kept | the run ends |
-| Length | the daily road's best clears (at 1.5x): 9.5 to 13.5 minutes for a zone | about two hours for a run (the simulator) |
+| Length | longer than one zone: after the zone's boss the run goes on into new areas with the same hero and much harder foes (Angel); the daily road's best solo clears of the first zone alone, at 1.5x: 9.5 to 13.5 minutes; a party takes longer | about two hours for a run (the simulator) |
 
 Day and night matter. A stop's tell changes with the hour: the same wagon read differently by day and by night.
 
@@ -99,5 +99,5 @@ Berserker and Smite are common words and can stay. The d20 draft's rule is "our 
 ## Open
 
 1. Which items on the list go into the d20 draft, and in what order?
-2. A practiced player clears their zone in 10 to 13 minutes, while our run is about two hours of play by the simulator. Is our length right?
+2. Our run's length: answered by Angel (Dec 13, 19:49). The 10 to 13 minutes are the first zone alone, played solo; after its boss the run goes on into new areas, everything kept, with much harder foes, and a party takes longer. So their run is long too, and ours is not out of line.
 3. Who picks the new names for Grit, Afterglow, Momentum and Daybreak: me or you?

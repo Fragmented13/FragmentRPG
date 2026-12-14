@@ -626,6 +626,7 @@ class BarTest {
                 fight.play(player);
                 assertTrue(stage.take().length > 0);
                 run.done(fight);
+                run.settle(player);
                 if (run.resting()) {
                     run.rest(run.feast() ? Run.Rest.CAMP : player.rest(run));
                     run.settle(player);

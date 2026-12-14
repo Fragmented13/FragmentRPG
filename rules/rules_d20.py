@@ -25,9 +25,10 @@ path that was taken.
 Party names choose the parties (coop solo coop-nh solo-nh). A trailing KEY=value (or KIND.key=value, as in
 BOSS.dmg=1.2) changes one number for that call: a key of D below, or of rules_v0's K. SET=core puts back the model
 as step 2 tuned it, before the three calls and the slices, SET=slice1 the model as the first slice left it,
-SET=slice2 the rules as Angel took them on Dec 11, before his ladder and the Onrush declared first, and SET=slice3 the
-rules as they stood on Dec 12 before the bar's four skills (results/d20/core, slice1, slice2 and slice3 hold their
-tables, and the model still plays them roll for roll).
+SET=slice2 the rules as Angel took them on Dec 11, before his ladder and the Onrush declared first, SET=slice3 the
+rules as they stood on Dec 12 before the bar's four skills, and SET=slice4 the rules as they stood on Dec 13 before
+styles (results/d20/core, slice1, slice2, slice3 and slice4 hold their tables, and the model still plays them roll
+for roll).
 
 What is in it
   the die       One d20 by whoever acts, plus BONUS, against the target's Armour (a blade, a claw, an arrow) or its
@@ -106,25 +107,30 @@ What is in it
                 drafts were measured and are kept behind keys: Step In for either rank (STEP_IN=2), Afterglow as
                 mana back (ECHO=0), and a Vigil that stood a fallen ally back up (RAISE).
 
-  styles        Proposed on Dec 13 and measured; off (STYLES=0, START all 0), and the Java rules have none. A
+  styles        Proposed on Dec 13 and measured; Angel made his four calls that evening, and they are the rules
+                (STYLES=1; START all 0; the Java rules play them since 0.1.50, where START is the game's: a style
+                unlocked, Run.startIn), with the step for each hero after the first retuned (COOP_DMG 0.223). A
                 hero changes into one of its class's two styles once its deed is done, from STYLE_FROM (act 2), once
                 a run (the simulated player takes the first offered; take_styles), or starts a run in one (START,
                 as a style unlocked would). Each style's rule: the Fire Mage's spells whose die shows FIRE_FROM to
                 FIRE_TO also Burn, and a burning creature she kills passes its Burn on; the Ice Mage's Chill makes a
                 chilled enemy keep the lower of two dice (no d4 off) and lose the action when its die shows
-                ICE_LOSE or less; the Berserker rolls two dice, the higher, and so does whoever strikes him
-                (BERSERK_BOTH), and under BERSERK_AT of his health his blows do BERSERK; the Crusader smites once a
+                ICE_LOSE or less, and a spell of hers whose die shows ICE_FROM to ICE_TO (13 to 15) also chills;
+                the Berserker rolls two dice, the higher, and so does whoever strikes him while he is under
+                BERSERK_AT of his health (BERSERK_BOTH=0.5), when his own blows do BERSERK; the Crusader smites once a
                 fight (a hit of his does SMITE more, as light) and an ally in his rank has CRUSADE_COVER more
                 Armour; a mend owes the Dawn Priest two dice on her next Smite; the Seer keeps two d20 rolled at a
                 camp and places them (a low one on an enemy's shown attack, a high one on her own roll); the Warden
-                steps in for either rank; each blow on the Juggernaut puts a d4 on his next roll (JUG_MAX). Deeds:
+                steps in for either rank; each blow that lands on the Juggernaut gives him JUG_ARMOUR (1) more
+                Armour for the rest of the fight, JUG_MAX (3) blows at the most. Deeds:
                 a creature killed by her fire; a creature killed while chilled; a fight won after the Warrior fell
                 under half his health; an undead destroyed by his blow; two undead held by one Daybreak; a third
-                camp from STYLE_FROM; three Step Ins in one fight; five blows on the Tank in one fight. Second
-                drafts, off, for the three that did little or harm (tools/styles_d20.py has the numbers): two dice
-                against the Berserker only while he is hurt (BERSERK_BOTH=0.5); her die's ICE_FROM to ICE_TO also
-                chilling (13 to 15); a blow on the Juggernaut as damage on his next blow (JUG_DMG) or as Armour for
-                the fight (JUG_ARMOUR).
+                camp from STYLE_FROM; three Step Ins in one fight; five blows on the Tank in one fight. The first
+                drafts of the three that did little or harm stay behind keys (tools/styles_d20.py has the numbers):
+                two dice against the Berserker always (BERSERK_BOTH=1), no chill on her die (ICE_FROM=0), a d4 on
+                the Juggernaut's next roll for each blow (JUG_ARMOUR=0), or a share more on his next blow's damage
+                (JUG_DMG). In the game the deed's event asks, with "Not now", which waits for the next deed of
+                either style (Angel); the simulated player takes the first style offered.
 
 What is not in it yet, by the draft's own order: trophies, dice as gear, weapon properties, rank passives,
 camp actions, events as checks, the nemesis, a boss that acts between turns.
@@ -138,7 +144,7 @@ import sys
 import rules_v0 as R0
 from rules_v0 import K, S, Rng, HEROES, ALLIES, ENEMIES, POOL, PARTIES, HEROES_IN, plan, minutes
 
-VERSION = "d20 rules: the core, Angel's three calls, class powers and tricks, sidesteps and reactions, his ladder (way B), the Onrush declared first and the bar's four skills, 2026-12-12"
+VERSION = "d20 rules: the core, Angel's three calls, class powers and tricks, sidesteps and reactions, his ladder (way B), the Onrush declared first, the bar's four skills and styles, 2026-12-13"
 
 # The draft's numbers, and this model's own where the draft has none (results/d20/README.md lists which).
 D = dict(
@@ -171,7 +177,8 @@ D = dict(
                         # taken off a hit for Guard or Ward, heroes outgrow health alone
     ACT_DMG=0.0,        # more enemy damage each act after the first (v0.3: ACT_STEP, 0.06)
     COOP_HP=0.06,       # more enemy health for each hero after the first (v0.3: 0.06)
-    COOP_DMG=0.20,      # more enemy damage for each hero after the first (v0.3: 0.12; step 2: 0.185; slice 1: 0.19)
+    COOP_DMG=0.223,     # more enemy damage for each hero after the first (v0.3: 0.12; step 2: 0.185; slice 1: 0.19;
+                        # Dec 11 to 13: 0.20; with styles, which lift heroes alone: 0.223)
     VOLLEY_FROM=10,     # the stage from which an archer may loose a Volley on the whole back rank (act 2 on)
     # the first slice: a class power for each hero, a trick for each creature. First numbers, all of them
     POWERS=1,           # 0: no class powers
@@ -220,8 +227,8 @@ D = dict(
     CARRY=4,            # a hero carries this many skills beside its Strike: keys 2 to 5, with its class power on 6.
                         # A level that brings one more lets one of them go, the new one too, and the new one takes
                         # the key of the one let go (Angel, Dec 12). 0: every skill of its level, as before
-    # styles (the draft's step 5, its first slice: proposed on Dec 13 and measured, not taken: off)
-    STYLES=0,           # 1: a hero changes into a style of its class once its deed is done (from STYLE_FROM), once a run
+    # styles (the draft's step 5, its first slice: proposed on Dec 13, measured, and taken with Angel's four calls)
+    STYLES=1,           # 1: a hero changes into a style of its class once its deed is done (from STYLE_FROM), once a run
     STYLE_FROM=10,      # the first stage a deed counts at: act 2, where the draft's tools table has styles arrive
     START=dict(Tank=0, Warrior=0, Mage=0, Healer=0),    # a run that starts in a style, as one unlocked would (1 or 2:
                         # STYLE_OF's first or second; such a hero changes no more)
@@ -230,14 +237,14 @@ D = dict(
                         # the action when its die shows this or less
     BERSERK=1.25, BERSERK_AT=0.5,   # the Berserker: wild swings both ways; under this share of his health his
                         # blows do this many times as much
-    BERSERK_BOTH=1.0,   # ... whoever strikes him rolls two dice: 1 always (the first draft), 0.5 only while he is under
+    BERSERK_BOTH=0.5,   # ... whoever strikes him rolls two dice: 1 always (the first draft), 0.5 only while he is under
                         # BERSERK_AT of his health, 0 never
-    ICE_FROM=0, ICE_TO=0,       # the Ice Mage: a spell of hers whose die shows these faces also Chills (0: none)
+    ICE_FROM=13, ICE_TO=15,     # the Ice Mage: a spell of hers whose die shows these faces also Chills (0: none)
     SMITE=0.5,          # the Crusader: once a fight, after a hit of his is seen, it does this much more, as light
     CRUSADE_COVER=2,    # ... and an ally in his rank has this much more Armour against blows, claws and arrows
     JUG_MAX=3,          # the Juggernaut: each blow that lands on him puts a d4 on his next roll, up to this many
     JUG_DMG=0,          # ... a second draft: each such blow adds this share to his next blow's damage, in place of a d4
-    JUG_ARMOUR=0,       # ... a third: each such blow gives him this much Armour for the rest of the fight, in place of
+    JUG_ARMOUR=1,       # ... a third, Angel's call: each such blow gives him this much Armour for the rest of the fight, in place of
                         # a d4 (up to JUG_MAX blows)
     SEER_LOW=6, SEER_HIGH=15,       # the Seer, as the simulated player keeps her: a kept die this low goes on an
                         # enemy's shown attack, one this high on her own next roll
@@ -313,17 +320,19 @@ ENEMY_SPEED = {"Wolf": 8}       # where a creature of the enemies' differs from 
 # slice1: as tuned on Dec 10 with his three calls, class powers and tricks, before sidesteps and reactions
 # (results/d20/slice1)
 SETS = {
-    "core": {"STAGGER_SOFT": 0, "GUARD_CUT": 1.0, "SPEED_FIXED": 0, "POWERS": 0, "TRICKS": 0, "AGI_PER_SIDE": 0,
+    "core": {"STYLES": 0, "STAGGER_SOFT": 0, "GUARD_CUT": 1.0, "SPEED_FIXED": 0, "POWERS": 0, "TRICKS": 0, "AGI_PER_SIDE": 0,
              "REACTIONS": 0, "NORMAL.dmg": 1.39, "MINIBOSS.dmg": 1.39, "BOSS.dmg": 1.60, "COOP_DMG": 0.185,
              "LUCK_PER_FACE": 0, "CRIT_TOP": 1.0, "ONRUSH_BEFORE": 0, "CARRY": 0},
-    "slice1": {"AGI_PER_SIDE": 0, "REACTIONS": 0,
+    "slice1": {"STYLES": 0, "AGI_PER_SIDE": 0, "REACTIONS": 0,
                "NORMAL.dmg": 1.50, "MINIBOSS.dmg": 1.50, "BOSS.dmg": 1.73, "COOP_DMG": 0.19,
                "LUCK_PER_FACE": 0, "CRIT_TOP": 1.0, "ONRUSH_BEFORE": 0, "CARRY": 0},
     # the rules as taken on Dec 11, before his ladder and Onrush declared before the blow (Dec 12)
-    "slice2": {"NORMAL.dmg": 1.76, "MINIBOSS.dmg": 1.76, "BOSS.dmg": 2.02, "COOP_DMG": 0.20,
+    "slice2": {"STYLES": 0, "NORMAL.dmg": 1.76, "MINIBOSS.dmg": 1.76, "BOSS.dmg": 2.02, "COOP_DMG": 0.20,
                "LUCK_PER_FACE": 0, "CRIT_TOP": 1.0, "ONRUSH_BEFORE": 0, "CARRY": 0},
     # the rules as they stood on Dec 12 with his ladder and the Onrush declared first, before the bar's four skills
-    "slice3": {"CARRY": 0},
+    "slice3": {"STYLES": 0, "COOP_DMG": 0.20, "CARRY": 0},
+    # the rules as they stood on Dec 13 with the bar's four skills, before styles
+    "slice4": {"STYLES": 0, "COOP_DMG": 0.20},
 }
 AFFIXES = ("armoured", "swift", "regenerating", "vengeful", "splitting")
 DOORS = ("plain", "elite", "treasure", "trap", "shrine")
