@@ -1,0 +1,3 @@
+set                        | party    full (act1 act2), share of lost fights at a boss, minutes of a full run; in a full run: camps, breathers, went on, food found, fights a level behind
+plain classes, no styles   | coop     59.8 ( 87  66) boss 24% 116 min  camp 12.0 br  3.2 on 11.9 food 11.8 behind  0.0 | solo     65.4 ( 88  72) boss 46% 112 min  camp 13.8 br  4.8 on  8.5 food 12.5 behind  0.0
+spell upgrades             | coop     80.9 ( 92  83) boss 22% 102 min  camp 10.7 br  2.6 on 13.6 food 11.1 behind  0.0 | solo     74.1 ( 88  80) boss 50% 106 min  camp 13.5 br  4.6 on  8.9 food 12.4 behind  0.0

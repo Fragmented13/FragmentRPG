@@ -1,0 +1,22 @@
+coop: 120 runs, 66.7% cleared; runs that ended with each upgrade at rank I, II, III
+  Mage     Kindle        fire    I  15  II  22  III  72
+  Mage     Afterglow     arcane  I  22  II  31  III  50
+  Mage     Deep Well     arcane  I  46  II  27  III  13
+  Mage     Draw Deeper   arcane  I  25  II   1  III   0
+  Warrior  Heavy Hand    blade   I  30  II  24  III  57
+  Warrior  Wide Swing    blade   I  18  II  17  III  72
+  Warrior  Riposte       guard   I  29  II   6  III   0
+  Warrior  Second Wind   fury    I  55  II  31  III   0
+  Healer   Greater Mend  mend    I  15  II  15  III  85
+  Healer   Radiance      light   I  51  II  12  III   4
+  Healer   Watchful      mend    I  22  II  22  III  61
+  Healer   Fortune       fate    I  31  II   4  III   0
+  Tank     Shield Slam   shield  I   7  II   0  III   0
+  Tank     Bulwark       shield  I  72  II   7  III   1
+  Tank     Iron Will     guard   I  17  II  12  III  76
+  Tank     Thick Skin    guard   I   8  II  19  III  88
+solo: 120 runs, 69.2% cleared; runs that ended with each upgrade at rank I, II, III
+  Mage     Kindle        fire    I  14  II  21  III  80
+  Mage     Afterglow     arcane  I  16  II  26  III  57
+  Mage     Deep Well     arcane  I  51  II  30  III  10
+  Mage     Draw Deeper   arcane  I  29  II   0  III   0

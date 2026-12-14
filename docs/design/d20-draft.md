@@ -2,7 +2,7 @@
 
 2026-12-10 · @Fragment
 
-A draft of the game's core after your step back of Dec 10. Whoever acts rolls one d20, a fight has a front and a back rank, a rest has a price, and a class bends into a style. Its core has been through the simulator since Dec 10: the die, ranks, the order, rests and doors. So have your three calls on it, the first slice (class powers and creature tricks) and, since Dec 11, sidesteps and a first reaction for each class. You took these rules as the game's on Dec 11 ("Go ahead"): what the model plays is decided, and since the same day the Java rules match it roll for roll. Since Dec 12 they are in the game: a fight on the die in two ranks, and a whole run of doors, rests and camps. Styles went through the simulator on Dec 13, and you took them that evening: they are in the model and the game since (0.1.50). The rest has not been simulated and stays a proposal: trophies, dice as gear, weapon properties, rank passives, camp actions, events as checks and the nemesis.
+A draft of the game's core after your step back of Dec 10. Whoever acts rolls one d20, a fight has a front and a back rank, a rest has a price, and a class bends into a style. Its core has been through the simulator since Dec 10: the die, ranks, the order, rests and doors. So have your three calls on it, the first slice (class powers and creature tricks) and, since Dec 11, sidesteps and a first reaction for each class. You took these rules as the game's on Dec 11 ("Go ahead"): what the model plays is decided, and since the same day the Java rules match it roll for roll. Since Dec 12 they are in the game: a fight on the die in two ranks, and a whole run of doors, rests and camps. Styles went through the simulator on Dec 13, and you took them that evening: they are in the model and the game since (0.1.50). Later the same evening you proposed subclasses picked as a run starts, with spell upgrades during the run: a proposal, measured. The rest has not been simulated and stays a proposal: trophies, dice as gear, weapon properties, rank passives, camp actions, events as checks and the nemesis.
 
 ## Your calls of Dec 10
 
@@ -842,6 +842,78 @@ If act 1 should not get harder, the step can grow by act instead, smaller in act
 
 Measured on 1,000 runs (Dec 13, late): four heroes clear 69.5 with ranks (66.9 without), the Mage with allies 66.1 (66.6). Most styles reach III within a few fights: with four heroes, the Fire Mage ends a run at III in 76 of the 90 runs she is taken, the Crusader in 86 of 94, the Warden in 79 of 86. The Juggernaut, whose deed is five hits in one fight, stays at I in 26 of 33. So each style needs its own count to climb before the ranks are worth tuning.
 
+## Subclasses and spell upgrades: a proposal
+
+Your idea of Dec 13 (21:04): "am thinking of taking that away and just having it like grimwilds ... you unlock that "style" "subclass" for future runes so instead of running mage you run fire mage/ ice mage/ etc. After unlocking the specific requirement ... and just have in game run like spell evolution/ Spell upgrade instead". So no style is taken during a run. A style becomes a subclass: its deed unlocks it once, for that player, and from then on it can be picked in place of its class as a run starts. During a run, heroes grow by spell upgrades. Both are in the simulator, switched off, and nothing of it is in the game.
+
+### Subclasses
+
+- **Unlocking**: the style's deed, done once in any run, unlocks it for good. The deeds are today's.
+- **Picking**: as a run starts, each player picks the class, or one of its subclasses they have unlocked.
+- **Its rule**: the style's rule as taken on Dec 13, from stage 1.
+- **Its price**: each gives something up, so the plain class stays a real pick. Without one, a subclass from stage 1 was worth up to 10 points (the Crusader).
+
+| Subclass | Gives up | Alone, four heroes (the Mage with allies) | Beside the upgrades |
+| --- | --- | --- | --- |
+| Fire Mage | Earth Armor | −1.3 (+3.2) | −0.5 (+4.0) |
+| Ice Mage | Fireball; Frost Bolt from level 1 | 0.0 (+4.0) | −2.5 (−2.3) |
+| Berserker | 2 Armour | +0.3 | 0.0 |
+| Crusader | Payback, and his cover is +1 Armour | −0.7 | +4.9 |
+| Dawn Priest | Circle | +1.3 | −0.5 |
+| Seer | Her flips | +0.4 | +0.7 |
+| Warden | Grit | +1.7 | +2.5 |
+| Juggernaut | Grit | −0.1 | +3.1 |
+
+Points against the plain class, the rest of the party plain, 1,000 runs a row with two fails allowed: "Alone" at today's numbers with no style during a run, "Beside the upgrades" at the retune below. A difference under 3 points is within the noise. Three first drafts were off and were changed: the Fire Mage giving up Frost Bolt (−5.3 and −5.7), the Crusader giving up Payback alone (+4.4), and the Warden giving up Taunt, which he lets go at level 9 anyway (+6.8).
+
+Two findings:
+
+- **Subclasses add up past their parts.** With every hero in a subclass, and the upgrades, the Fire Mage, the Crusader, the Dawn Priest and the Warden clear 78.9 (11.7 over the plain classes), while the Ice Mage, the Berserker, the Seer and the Juggernaut clear 66.9. The Crusader's cover and the Warden's Step In both guard the party, so the prices need a second pass with whole parties of subclasses.
+- **The Fire Mage's rule does little for four heroes.** Every fire spell of hers burns already, so her 13 to 15 matter on her other spells only. A stronger rule may suit her better than a lighter price, such as her Burn hitting half again as hard.
+
+### Spell upgrades
+
+- **When**: at every even level, 2 to 14: seven picks a run. Odd levels still bring a new skill.
+- **The offer**: three of the class's six upgrades, among those of use to the hero (its skill on the bar, its reaction, its power), each twice as likely if its tag is one the hero already holds, or its subclass's.
+- **Ranks**: each pick is one rank more, up to III (II for Second Wind and Fortune). Rank III of three of them adds a twist.
+
+| Class | Upgrade | Tag | Each rank |
+| --- | --- | --- | --- |
+| Mage | Kindle | Fire | Fire spells +10%; III: their Burn lasts a turn longer |
+| Mage | Frostbite | Ice | Frost Bolt +15%; III: its Chill lasts a turn longer |
+| Mage | Arcane Bolt | Arcane | Her Strike +20%; III: it brings half again the mana |
+| Mage | Afterglow | Arcane | Her Afterglow lands at 10% more; III: on a 14 too |
+| Mage | Deep Well | Arcane | 15% more mana |
+| Mage | Draw Deeper | Arcane | Draw Deep brings back 10% more of her mana |
+| Warrior | Heavy Hand | Blade | Heavy Blow +15% |
+| Warrior | Wide Swing | Blade | Cleave, Shatter and Sunder +10% |
+| Warrior | Keen Edge | Blade | His Strike +15% |
+| Warrior | Riposte | Guard | Payback on a die one higher |
+| Warrior | Second Wind | Fury | Onrush once more |
+| Warrior | Thick Skin | Guard | 5% less damage taken |
+| Healer | Greater Mend | Mend | Her heals +15% |
+| Healer | Radiance | Light | Smite +15% |
+| Healer | Holy Bolt | Light | Her Strike +20% |
+| Healer | Watchful | Mend | Her Vigil mends 25% more |
+| Healer | Long Dawn | Light | Daybreak holds a turn longer |
+| Healer | Fortune | Fate | One flip more |
+| Tank | Shield Slam | Shield | Shield Bash and Slam +15% |
+| Tank | Bulwark | Shield | His shields +15% |
+| Tank | Iron Will | Guard | Grit mends 5% more of his health |
+| Tank | Challenge | Taunt | Taunt lasts a turn longer |
+| Tank | Thick Skin | Guard | 5% less damage taken |
+| Tank | Keen Edge | Blade | His Strike +15% |
+
+**Measured.** At today's numbers, with no style during a run, upgrades lift four heroes from 59.8 to 80.9 and the Mage with allies from 65.4 to 74.1. **Retuned**: enemies hit 4% harder (x 1.86, and x 2.13 for a boss), and the step for each hero after the first is 25%. Four heroes then clear 67.2 and the Mage with allies 67.0, and a full run takes about 105 minutes (112 to 116 before).
+
+Which the simulated player ends a run with (120 runs of four heroes): Greater Mend at III in 85, Thick Skin in 88, Iron Will in 76, Kindle and Wide Swing in 72. Frostbite, Arcane Bolt, Keen Edge, Holy Bolt, Long Dawn and Challenge it never takes, since it picks by a fixed order; a player who builds otherwise will see other numbers.
+
+### What it changes
+
+- **Goes**: the event during a run and "Not now" (in the game since 0.1.50), and the ranks draft.
+- **Stays**: the eight rules and their deeds, as subclasses.
+- **To build**: the model switched over, then the Java rules (the prices, the upgrades and their pick at even levels), a record per player of the subclasses unlocked, the pick of class or subclass as a run starts, and the upgrade pick on the road. Each upgrade needs a picture in the art pass.
+
 ## Not taken from the tabletop game
 
 Only the shape is taken: a die you can see, a dungeon of choices, classes with a verb of their own, monsters with tricks. These stay out.
@@ -863,7 +935,7 @@ Nothing is built from this tab until the rules model has played it. Five steps, 
 2. The core goes into the rules model beside v0.3: the die, ranks, a rolled order, Armour and Ward, camps with food, doors. The simulator tunes it to today's target: a player who slips on one turn in ten clears about two runs in three. Done on Dec 10: the section above.
 3. Your calls on what the simulator found are settled in the model, and the first slice is in with them: class powers and creature tricks. Done on Dec 10. The sidestep and the first reactions followed on Dec 11, so act 1's set is whole. You took the rules on Dec 11, and the Java rules were made the same day. They play the model's fights and runs roll for roll: 50 fight logs, six tables, 1,200 runs and one whole run of each party come out equal, line for line. Done on Dec 11.
 4. The fight in the game gets the die and two ranks. P3.4, the party's moves, follows from the new list of moves. It started with a board, sent on Dec 11. Your word: a numbered move can also be clicked, Onrush is decided before the Warrior's blow, and the two ranks stand as columns. Done on Dec 12: the fight plays these rules in two columns since 0.1.32, a whole run since 0.1.39 and the bar's four skills since 0.1.46. A run saves at every road question since 0.1.48 (Dec 13). P3.4's look waits for the art pass, by your call of Dec 12.
-5. Styles, trophies, dice as gear and camp actions come in slices, each through the simulator first. Styles went through it on Dec 13; you took them that evening, and the Java rules and the road have them since 0.1.50.
+5. Styles, trophies, dice as gear and camp actions come in slices, each through the simulator first. Styles went through it on Dec 13; you took them that evening, and the Java rules and the road have them since 0.1.50. Subclasses and spell upgrades, your idea of the same night, are through the simulator as a proposal.
 
 The clear rates stand on a narrow edge today: 3% more enemy damage costs about 15 points. So the die means a full retune, and step 2 is where this draft is most likely to change.
 
@@ -913,4 +985,11 @@ Four questions on styles were asked on Dec 13 and answered that evening. What th
 
 One question on styles is open since Dec 13 (evening).
 
-- [ ] **Styles that grow.** Ranks I to III (the draft's table), measured: 2.6 points to four heroes as drafted, and most styles reach III within a few fights. Give each style its own count to climb and tune it, or keep styles as they are for now?
+- [x] **Styles that grow.** Ranks I to III (the draft's table), measured: 2.6 points to four heroes as drafted, and most styles reach III within a few fights. Give each style its own count to climb and tune it, or keep styles as they are for now?
+  Your word of Dec 13 (21:04): "am thinking of taking that away and just having it like grimwilds". The ranks are set aside; spell upgrades take their place in "Subclasses and spell upgrades: a proposal".
+
+Three questions on subclasses and spell upgrades are open since Dec 13 (late).
+
+- [ ] **The prices.** Do the subclasses' prices suit you, or would you have others? The Crusader and the Warden still come out ahead, most of all together.
+- [ ] **The deeds.** Unlock with today's deeds, which most runs do by stage 11 without trying, or with harder ones?
+- [ ] **The upgrades.** Seven picks a run at even levels, from six a class with ranks up to III: right, or more picks and a bigger pool?

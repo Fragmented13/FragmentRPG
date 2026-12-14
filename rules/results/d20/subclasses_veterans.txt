@@ -1,0 +1,3 @@
+set                        | party    full (act1 act2), share of lost fights at a boss, minutes of a full run; in a full run: camps, breathers, went on, food found, fights a level behind
+veterans A (Fire Mage, Crusader, Dawn Priest, Warden) | coop     78.9 ( 91  80) boss 24% 100 min  camp 11.1 br  2.8 on 12.9 food 11.3 behind  0.0 | solo     71.0 ( 88  77) boss 47% 105 min  camp 13.6 br  4.7 on  8.8 food 12.3 behind  0.0
+veterans B (Ice Mage, Berserker, Seer, Juggernaut) | coop     66.9 ( 86  70) boss 18% 102 min  camp 11.4 br  2.8 on 12.8 food 11.5 behind  0.0 | solo     64.7 ( 84  70) boss 44% 110 min  camp 13.7 br  4.8 on  8.6 food 12.5 behind  0.0

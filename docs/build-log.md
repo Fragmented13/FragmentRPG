@@ -3056,3 +3056,40 @@ the model behind `RANKS=1`, off (`widen`, `ice_rank`, `climb`; three checks, 3,7
 (66.6). `tools/ranks_d20.py 150` (`results/d20/ranks.txt`): most styles end a run at III (with four heroes the Fire
 Mage in 76 of 90 runs, the Crusader 86 of 94, the Warden 79 of 86), the Juggernaut at I in 26 of 33. So the climb
 needs a count for each style. Nothing of it is in Java; the tab's question asks whether to go on with it.
+
+## 2026-12-13, 20:05 to 20:45 Central: subclasses and spell upgrades, a proposal, measured
+
+At 21:04 his time Angel proposed: "am thinking of taking that away and just having it like grimwilds, lets say you
+do that them after the match is done you unlock that "style" "subclass" for future runes so instead of running mage
+you run fire mage/ ice mage/ etc. After unlocking the specific requirement ... and just have in game run like spell
+evolution/ Spell upgrade instead." My view went to him (a better design; a subclass should give something up; the
+unlock deeds can be harder; upgrades at level-ups, the shape of his Dec 4 picks), and at 21:08 he said "Yes" to
+writing it into the d20 tab as a proposal and measuring it. Nothing of it is in Java or the game; 0.1.50's styles
+stand.
+
+- **The model** (`rules_d20.py`), behind keys that are off: `TRADES=1` (a subclass from stage 1, `START`, gives up
+  `TRADE`'s part; `template` drops a skill or moves one to level 1; `crusade_cover` for the Crusader's own cover) and
+  `UPGRADES=1` (24 upgrades, six a class, in `UPS`: tags, ranks to III, effects through `ur`, `up_mult`,
+  `heal_mult`, `shield_mult`, `flow_mult` and the rules' own numbers; every even level `pick_ups` offers three of
+  use (`fits`), twice as likely for a tag held or the subclass's, and the simulated player takes the first of
+  `UP_PICK`'s order). `make_party` wears a run's styles and upgrades before carrying what a member had (the same
+  bytes on the default path: every trace and set check passes). `check_d20.py`: 3,716 checks pass (the prices, three
+  upgrades). Two parts rows appended at 500 runs (upgrades 81.6; four subclasses with prices 65.8).
+- **Subclasses** (`tools/subclasses_d20.py`; `results/d20/subclasses*.txt`): measured against the plain classes with
+  no style during a run, the rest of the party plain, 1,000 runs a row. Alone, without a price, up to +10.4 (the
+  Crusader). First prices: three were far off and got second drafts. Taken: the Fire Mage gives up Earth Armor, the
+  Ice Mage Fireball (Frost Bolt from level 1), the Berserker 2 Armour, the Crusader Payback with his cover at +1, the
+  Dawn Priest Circle, the Seer her flips, the Warden and the Juggernaut Grit: all within 2 points alone; beside the
+  upgrades the Crusader +4.9, the Juggernaut +3.1, the Warden +2.5. Whole parties of subclasses: 78.9 (Fire Mage,
+  Crusader, Dawn Priest, Warden) and 66.9 (Ice Mage, Berserker, Seer, Juggernaut), so they add up past their parts.
+- **Spell upgrades** (`grid_d20.py`, `tools/upgrades_d20.py`; `results/d20/upgrades*.txt`): at today's numbers with no
+  style during a run, 59.8 to 80.9 for four heroes and 65.4 to 74.1 for the Mage with allies. Retuned: enemies x
+  1.04 (1.86, 2.13 for a boss) and 25% for each hero after the first: 67.2 and 67.0, a full run about 105 minutes.
+  The simulated player picks by a fixed order, so six upgrades it never takes.
+- **The d20 tab** (rev 543): "Subclasses and spell upgrades: a proposal" (his words, the subclasses with their
+  prices and numbers, the 24 upgrades, what was measured, what it changes), his ranks question marked answered by his
+  word, three questions (the prices, the deeds, the upgrades), the lead and the order of work. The copy follows.
+
+Open: his three questions; a second pass on the prices with whole parties of subclasses; a stronger rule for the
+Fire Mage, if he wants one; then, if he takes it, the model switched over and the Java rules, a record per player of
+subclasses unlocked, the pick as a run starts, the upgrade pick on the road.

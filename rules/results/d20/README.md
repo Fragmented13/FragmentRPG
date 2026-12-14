@@ -77,6 +77,7 @@ level 5.
 | `parts.txt` | `python3 tools/grid_d20.py 500 coop,solo "tuned:" "crits on a 20 alone (no ladder):LUCK_PER_FACE=0,CRIT_TOP=1.0" ...` (each row's keys are in `tools/tables_d20.py`, `PARTS`) |
 | `lets_go.txt` | the Java simulator, from the repository's root: `mvn -q test-compile exec:java -Dexec.args="letsgo 20000"` (about 7 minutes). Its twin in the model is `python3 tools/lets_go_d20.py 1000` (about 8 minutes on two cores), whose 26 numbers `letsgo 1000` printed to the digit on Dec 12 |
 | `styles.txt` | `python3 tools/styles_d20.py 4000` (about 35 minutes on two cores): styles, a proposal, below |
+| `subclasses*.txt`, `upgrades*.txt` | `tools/subclasses_d20.py`, `tools/grid_d20.py`, `tools/upgrades_d20.py`: subclasses and spell upgrades, a proposal (below) |
 | `ranks.txt` | `python3 tools/ranks_d20.py 150` (about a minute and a half): how far each style climbs with `RANKS=1` |
 | `styles_fires.txt` | `python3 tools/styles_d20.py fires 1000` (about 5 minutes): how often each style's rule fires in a fight |
 
@@ -114,6 +115,36 @@ and 66.8 on 500 runs, inside a row's noise of about 2 points there).
 
 The tuning of Dec 12 (how the multipliers were found with the ladder and the Onrush declared first, and what those
 two changes did) is in `slice3/README.md`.
+
+## Subclasses and spell upgrades, a proposal (Dec 13, late)
+
+Angel's idea of 21:04 his time: no style during a run; a style's deed unlocks it as a subclass, picked in place of its
+class as a later run starts; spell upgrades during the run. In the model behind keys that are off: `TRADES=1` (a
+subclass from stage 1, `START`, gives up `TRADE`'s part) and `UPGRADES=1` (every even level three of the class's
+`UPS` are offered and the simulated player takes the first of `UP_PICK`'s order among them; `pick_ups`, `fits`).
+
+- `subclasses.txt` (`python3 tools/subclasses_d20.py 1000`, about 15 minutes): the plain classes with no style during a
+  run (four heroes 59.8, the Mage with allies 65.4), then each subclass from stage 1 with the rest plain, its rule
+  alone and with its first draft's price. Alone, against the plain classes: Crusader +10.4, Berserker +8.9, Warden
+  +6.1, Juggernaut +4.6, Seer +1.2, Ice Mage +0.3 (+7.2 with allies), Fire Mage -1.5 (+3.6), Dawn Priest -2.4.
+- `subclasses_second.txt` (`... second 1000`): second drafts for the three first prices that were far off (the Fire
+  Mage's Frost Bolt, -5.3 and -5.7; the Crusader's Payback alone, +4.4; the Warden's Taunt, +6.8). Taken: the Fire
+  Mage gives up Earth Armor (-1.3, +3.2), the Crusader Payback with his cover at +1 (-0.7), the Warden Grit (+1.7).
+- `subclasses_upgraded.txt` (`... upgrades 1000`): each subclass with its price beside the upgrades at the retune
+  below: Crusader +4.9, Juggernaut +3.1, Warden +2.5, Seer +0.7, Berserker 0.0, Fire Mage -0.5 (+4.0), Dawn Priest
+  -0.5, Ice Mage -2.5 (-2.3).
+- `subclasses_veterans.txt` (`grid_d20.py`, the retune and the upgrades): every hero in a subclass. The Fire Mage,
+  the Crusader, the Dawn Priest and the Warden clear 78.9 and 71.0; the Ice Mage, the Berserker, the Seer and the
+  Juggernaut 66.9 and 64.7. So subclasses add up past their parts (the Crusader's cover and the Warden's Step In).
+- `upgrades.txt` (`grid_d20.py 1000`): the upgrades at today's numbers with no style during a run lift four heroes
+  from 59.8 to 80.9 and the Mage with allies from 65.4 to 74.1.
+- `upgrades_tune.txt`: the retune, enemies x 1.04 (`NORMAL.dmg` and `MINIBOSS.dmg` 1.86, `BOSS.dmg` 2.13) with the
+  step for each hero after the first at 0.24 (68.4 and 67.0) and 0.25 (67.2 and 67.0), and x 1.06 (66.2 and 60.0
+  with 63.1). Taken: x 1.04 and 0.25.
+- `upgrades_picks.txt` (`python3 tools/upgrades_d20.py 120`): the upgrades the simulated player ends a run with.
+
+`parts.txt` has two rows for it, at today's numbers (500 runs): the upgrades with no style during a run, and four
+heroes in the first subclass of each class with their prices.
 
 ## Styles that grow, a draft (Dec 13, late)
 

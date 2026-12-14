@@ -49,6 +49,9 @@ PARTS = [
     ("before styles (Dec 12's step for more heroes)", "STYLES=0,COOP_DMG=0.20"),
     ("the styles' first drafts (Berserker, Ice Mage, Juggernaut)", "BERSERK_BOTH=1.0,ICE_FROM=0,ICE_TO=0,JUG_ARMOUR=0"),
     ("styles that grow (ranks I to III, a draft)", "RANKS=1"),
+    ("spell upgrades, no styles (a proposal)", "STYLES=0,UPGRADES=1"),
+    ("subclasses with their prices (Fire Mage, Crusader, Dawn Priest, Warden; a proposal)",
+     "STYLES=0,TRADES=1,START.Mage=1,START.Warrior=2,START.Healer=1,START.Tank=1"),
 ]
 GRID_HEAD = ("set                        | party    full (act1 act2), share of lost fights at a boss, minutes of a full run; "
              "in a full run: camps, breathers, went on, food found, fights a level behind")

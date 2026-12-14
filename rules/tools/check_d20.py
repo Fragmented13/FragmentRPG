@@ -571,6 +571,34 @@ mad.srank = 3
 check("... and a rank III Berserker's blows under half his health do 1.45 times", M.damage(mad, zed, M.SK["Strike"]) / plain * D["BERSERK"], 1.45)
 D["RANKS"] = 0
 
+# subclasses (TRADES, a proposal): off, a style takes nothing away; on, each gives up its first draft's part
+start0 = dict(D["START"])
+D["START"] = {"Mage": 1, "Warrior": 2, "Tank": 2}
+fire_mage, crusader, juggernaut = M.hero("Mage", 9), M.hero("Warrior", 9), M.hero("Tank", 9)
+check("subclasses, off: a Fire Mage from stage 1 still carries Earth Armor", "Earth Armor" in [k["name"] for k in fire_mage.kit], True)
+D["TRADES"] = 1
+fire_mage, crusader, juggernaut = M.hero("Mage", 9), M.hero("Warrior", 9), M.hero("Tank", 9)
+check("subclasses, on: the Fire Mage never learns Earth Armor, the Crusader has no reaction, the Juggernaut no power",
+      ("Earth Armor" in [k["name"] for k in fire_mage.kit], crusader.react, juggernaut.cp), (False, None, None))
+D["TRADES"] = 0
+D["START"] = start0
+
+# spell upgrades (UPGRADES, a proposal): a rank of each kind does what its entry in UPS says
+D["UPGRADES"] = 1
+burner, goal = M.hero("Mage", 9), M.foe("Zombie", st1, 1)
+plain = M.damage(burner, goal, M.SK["Explosion"])
+burner.ups = {"Kindle": 3}
+check("spell upgrades: Kindle III, the fire spells do 30% more", M.damage(burner, goal, M.SK["Explosion"]) / plain, 1.30)
+wall = M.hero("Tank", 9)
+hit = M.damage(goal, wall, M.SK["Bite"])
+wall.ups = {"Thick Skin": 3}
+check("... Thick Skin III, the blows on him do 15% less", M.damage(goal, wall, M.SK["Bite"]) / hit, 0.85)
+priest = M.hero("Healer", 9)
+priest.ups = {"Greater Mend": 2}
+check("... Greater Mend II, her heals do 30% more", M.heal_mult(priest), 1.30)
+D["UPGRADES"] = 0
+check("... and off, no rank counts", M.heal_mult(priest), 1.0)
+
 # ---- the earlier states still play the same under their named sets
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for name in ("core", "slice1", "slice2", "slice3", "slice4"):

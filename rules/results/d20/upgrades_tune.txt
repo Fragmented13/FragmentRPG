@@ -1,0 +1,5 @@
+set                        | party    full (act1 act2), share of lost fights at a boss, minutes of a full run; in a full run: camps, breathers, went on, food found, fights a level behind
+x1.04 step .24             | coop     68.4 ( 87  71) boss 23% 104 min  camp 11.3 br  2.6 on 13.1 food 11.6 behind  0.0 | solo     67.0 ( 88  74) boss 45% 106 min  camp 13.6 br  4.7 on  8.7 food 12.4 behind  0.0
+x1.04 step .25             | coop     67.2 ( 84  70) boss 23% 105 min  camp 11.2 br  2.6 on 13.2 food 11.5 behind  0.0 | solo     67.0 ( 88  74) boss 45% 106 min  camp 13.6 br  4.7 on  8.7 food 12.4 behind  0.0
+x1.06 step .24             | coop     66.2 ( 85  69) boss 27% 105 min  camp 11.5 br  2.6 on 12.9 food 11.6 behind  0.0 | solo     63.1 ( 84  69) boss 49% 108 min  camp 13.9 br  4.7 on  8.7 food 12.5 behind  0.0
+x1.06 step .25             | coop     60.0 ( 85  65) boss 22% 106 min  camp 11.5 br  2.6 on 12.9 food 11.7 behind  0.0 | solo     63.1 ( 84  69) boss 49% 108 min  camp 13.9 br  4.7 on  8.7 food 12.5 behind  0.0

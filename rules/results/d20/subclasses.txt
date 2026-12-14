@@ -1,0 +1,18 @@
+1000 runs a row, two fails allowed; the rest of the party plain; against the plain classes
+the plain classes                  | coop   59.8 ( +0.0) | solo   65.4 ( +0.0)
+Fire Mage from stage 1             | coop   58.3 ( -1.5) | solo   69.0 ( +3.6)
+Fire Mage, with its trade          | coop   54.5 ( -5.3) | solo   59.7 ( -5.7)
+Ice Mage from stage 1              | coop   60.1 ( +0.3) | solo   72.6 ( +7.2)
+Ice Mage, with its trade           | coop   59.8 ( +0.0) | solo   69.4 ( +4.0)
+Berserker from stage 1             | coop   68.7 ( +8.9) |                    
+Berserker, with its trade          | coop   60.1 ( +0.3) |                    
+Crusader from stage 1              | coop   70.2 (+10.4) |                    
+Crusader, with its trade           | coop   64.2 ( +4.4) |                    
+Dawn Priest from stage 1           | coop   57.4 ( -2.4) |                    
+Dawn Priest, with its trade        | coop   61.1 ( +1.3) |                    
+Seer from stage 1                  | coop   61.0 ( +1.2) |                    
+Seer, with its trade               | coop   60.2 ( +0.4) |                    
+Warden from stage 1                | coop   65.9 ( +6.1) |                    
+Warden, with its trade             | coop   66.6 ( +6.8) |                    
+Juggernaut from stage 1            | coop   64.4 ( +4.6) |                    
+Juggernaut, with its trade         | coop   59.7 ( -0.1) |                    
