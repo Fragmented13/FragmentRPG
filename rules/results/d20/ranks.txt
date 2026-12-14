@@ -1,0 +1,12 @@
+coop 150 runs
+  fire       taken   90  I   6  II   8  III  76
+  ice        taken   43  I   0  II   5  III  38
+  berserker  taken   41  I   4  II   3  III  34
+  crusader   taken   94  I   2  II   6  III  86
+  dawn       taken  126  I   9  II  15  III 102
+  seer       taken    5  I   0  II   1  III   4
+  warden     taken   86  I   1  II   6  III  79
+  juggernaut taken   33  I  26  II   7  III   0
+solo 150 runs
+  fire       taken  106  I   4  II   5  III  97
+  ice        taken   25  I   2  II   1  III  22

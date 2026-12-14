@@ -77,6 +77,7 @@ level 5.
 | `parts.txt` | `python3 tools/grid_d20.py 500 coop,solo "tuned:" "crits on a 20 alone (no ladder):LUCK_PER_FACE=0,CRIT_TOP=1.0" ...` (each row's keys are in `tools/tables_d20.py`, `PARTS`) |
 | `lets_go.txt` | the Java simulator, from the repository's root: `mvn -q test-compile exec:java -Dexec.args="letsgo 20000"` (about 7 minutes). Its twin in the model is `python3 tools/lets_go_d20.py 1000` (about 8 minutes on two cores), whose 26 numbers `letsgo 1000` printed to the digit on Dec 12 |
 | `styles.txt` | `python3 tools/styles_d20.py 4000` (about 35 minutes on two cores): styles, a proposal, below |
+| `ranks.txt` | `python3 tools/ranks_d20.py 150` (about a minute and a half): how far each style climbs with `RANKS=1` |
 | `styles_fires.txt` | `python3 tools/styles_d20.py fires 1000` (about 5 minutes): how often each style's rule fires in a fight |
 
 `python3 tools/tables_d20.py` makes all but `lets_go.txt` again, two jobs at a time (about 14 minutes on two cores):
@@ -113,6 +114,23 @@ and 66.8 on 500 runs, inside a row's noise of about 2 points there).
 
 The tuning of Dec 12 (how the multipliers were found with the ladder and the Onrush declared first, and what those
 two changes did) is in `slice3/README.md`.
+
+## Styles that grow, a draft (Dec 13, late)
+
+For Angel's note "keep these things malleable, if you put a system to expand these/upgrade": ranks I to III, a style
+climbing a rank each time its deed is done again in a later fight (the Seer's: a later camp), behind `RANKS=1`
+(off). Rank II and III: the Fire Mage's and the Ice Mage's set faces start one and two lower, and at III a chilled
+foe is frozen on a 5 or less; the Berserker's blows under half his health do 35% and 45% more; the Crusader's smite
+does 75% more from II and comes twice a fight at III; the Dawn Priest's owed Smite gets a d4 from II and her Strike
+is owed two dice too at III; the Seer keeps three and four dice; the Warden's Step In adds an Armour from II and
+comes twice a round at III; the Juggernaut hardens up to four and five times.
+
+1,000 runs a row, two fails allowed (`grid_d20.py`): today 66.9 and 66.6, with ranks 69.5 and 66.1. `parts.txt`
+has the row at 500 runs (71.2 and 68.8 against the tuned row's 67.8 and 66.2). How far each climbs
+(`ranks.txt`: `python3 tools/ranks_d20.py 150`, the rank each style ended a run at, where it was taken): most reach
+III within a few fights (four heroes: the Fire Mage 76 of 90 runs, the Crusader 86 of 94, the Warden 79 of 86, the
+Dawn Priest 102 of 126), while the Juggernaut, whose deed is five hits in one fight, stays at I in 26 of 33. So the
+climb needs a count of its own for each style before ranks are worth tuning.
 
 ## Styles, the proposal as measured (Dec 13, afternoon)
 

@@ -130,7 +130,10 @@ What is in it
                 two dice against the Berserker always (BERSERK_BOTH=1), no chill on her die (ICE_FROM=0), a d4 on
                 the Juggernaut's next roll for each blow (JUG_ARMOUR=0), or a share more on his next blow's damage
                 (JUG_DMG). In the game the deed's event asks, with "Not now", which waits for the next deed of
-                either style (Angel); the simulated player takes the first style offered.
+                either style (Angel); the simulated player takes the first style offered. Styles that grow, a draft
+                for his note "keep these things malleable" (RANKS=1, off; widen, ice_rank, climb): a style climbs to
+                rank II and III each time its deed is done again in a later fight (the Seer's: a later camp), and
+                its numbers follow its rank (tools/ranks_d20.py says how far each climbs).
 
 What is not in it yet, by the draft's own order: trophies, dice as gear, weapon properties, rank passives,
 camp actions, events as checks, the nemesis, a boss that acts between turns.
@@ -246,6 +249,8 @@ D = dict(
     JUG_DMG=0,          # ... a second draft: each such blow adds this share to his next blow's damage, in place of a d4
     JUG_ARMOUR=1,       # ... a third, Angel's call: each such blow gives him this much Armour for the rest of the fight, in place of
                         # a d4 (up to JUG_MAX blows)
+    RANKS=0,            # styles that grow (a draft for Angel's "keep these things malleable", Dec 13): 1, a style climbs a
+                        # rank, II then III, each time its deed is done again in a later fight (the Seer's: a later camp)
     SEER_LOW=6, SEER_HIGH=15,       # the Seer, as the simulated player keeps her: a kept die this low goes on an
                         # enemy's shown attack, one this high on her own next roll
     # the run. The model's own numbers, all of them
@@ -364,6 +369,7 @@ class Unit(R0.Unit):
         self.undead = name in UNDEAD
         self.wild = self.pack = self.pounces = self.stands = self.brittle = self.numbs = self.aura = False
         self.style, self.opp, self.portent = None, [], None     # a hero's style; the other side; the Seer's kept dice
+        self.srank = 1                      # its style's rank (RANKS): I, II or III
 
     def reset(self):
         R0.Unit.reset(self)
@@ -375,6 +381,7 @@ class Unit(R0.Unit):
         self.order, self.unhurt, self.killer, self.gone = 0, True, None, False
         self.cower, self.numb, self.surged, self.dawned = 0, 0, False, False
         self.stepped = self.paid = self.vigiled = self.raised = False      # a reaction used: this round (three), this fight
+        self.stepped2, self.smites = False, 0       # a Warden's second Step In this round, smites this fight (RANKS)
 
 
 def tricks(u):
@@ -497,7 +504,8 @@ def crit_mean(att, c):
 def steps_in(att, tgt):
     """Does the Tank's Step In stand by this target: the round's first attack on an ally in his rank?"""
     s = tgt.stepper
-    return (s is not None and s is not tgt and not s.stepped and s.hp > 0 and att.side == 1
+    return (s is not None and s is not tgt and (not s.stepped or (D["RANKS"] and s.style == "warden" and s.srank >= 3
+                                                              and not s.stepped2)) and s.hp > 0 and att.side == 1
             and (D["STEP_IN"] == 2 or s.style == "warden" or in_front(s) == in_front(tgt)))
 
 
@@ -518,6 +526,8 @@ def rolled(att, tgt, skl, guard=None):
         number += D["CRUSADE_COVER"]
     if not spell and tgt.style == "juggernaut" and tgt.jugh:
         number += int(D["JUG_ARMOUR"]) * tgt.jugh
+    if D["RANKS"] and not spell and steps_in(att, tgt) and tgt.stepper.style == "warden" and tgt.stepper.srank >= 2:
+        number += 1
     mode = off = 0
     if tgt.guard if guard is None else guard:
         mode -= 1
@@ -539,7 +549,8 @@ def rolled(att, tgt, skl, guard=None):
     if tgt.style == "berserker" and (D["BERSERK_BOTH"] >= 1 or (
             D["BERSERK_BOTH"] > 0 and tgt.hp < D["BERSERK_AT"] * tgt.max_hp)):
         mode += 1
-    if att.style == "dawn" and att.dawn and skl["name"] == "Smite":
+    if att.style == "dawn" and att.dawn and (skl["name"] == "Smite" or (
+            D["RANKS"] and att.srank >= 3 and skl["name"] == "Strike")):
         mode += 1
     ice = att.chill > 0 and att.side == 1 and icy(att)      # the Ice Mage's Chill: the lower die, not a d4 off
     if ice:
@@ -606,7 +617,7 @@ def damage(att, tgt, skl):
     if tgt.brittle and skl["name"] in BLUNT:
         raw *= D["BLUNT"]
     if att.style == "berserker" and att.hp < D["BERSERK_AT"] * att.max_hp:
-        raw *= D["BERSERK"]
+        raw *= D["BERSERK"] + (0.10 * (att.srank - 1) if D["RANKS"] else 0.0)
     if att.style == "juggernaut" and att.jugd:
         raw *= 1.0 + D["JUG_DMG"] * att.jugd
     return raw
@@ -715,9 +726,13 @@ def attack(att, targets, skl, rng, log, res):
             att.jug = 0
         if att.style == "dawn" and att.dawn and skl["name"] == "Smite":
             res["st"]["dawn"] += 1                      # a Smite on the two dice a mend owed her
+            if D["RANKS"] and att.srank >= 2:
+                bless += d4(rng)                        # ... and a d4 on it (rank II)
         buffs = [d4(rng) if t.buffet > 0 else 0 for t in group]
         out = outcome(att, group, skl, dice, chill, bless, buffs)
         if step is not None:            # the round's first attack on another party member: read, and so used
+            if step.stepped:
+                step.stepped2 = True
             step.stepped = True
             step.steps += 1
             res["re"]["step"] += 1
@@ -741,7 +756,7 @@ def attack(att, targets, skl, rng, log, res):
                 res["flips"] += 1
                 flipped = ", flips a %d" % best[3]
                 dice, out = best[1], best[2]
-        if ice and out and out[0][6] <= D["ICE_LOSE"]:     # frozen in its swing: the action is lost
+        if ice and out and out[0][6] <= D["ICE_LOSE"] + (1 if D["RANKS"] and ice_rank(att) >= 3 else 0):     # frozen
             res["st"]["frozen"] += 1
             log and log("  %s %s: rolls %s, chilled by the Ice Mage: frozen, the action is lost" % (
                 att.name, skl["name"], "/".join(str(d) for d in dice)))
@@ -765,17 +780,19 @@ def attack(att, targets, skl, rng, log, res):
                 deg, dmg = GRAZE, max(1, int(damage(att, tgt, skl) * D["GRAZE_DMG"] + 0.5))
                 word += ", sidestepped: a graze"
             light = False
-            if att.style == "crusader" and not att.smote and deg >= HIT:
-                more = int(dmg * (1.0 + D["SMITE"]) + 0.5)
+            if att.style == "crusader" and deg >= HIT and (not att.smote or (
+                    D["RANKS"] and att.srank >= 3 and att.smites < 2)):
+                more = int(dmg * (1.0 + D["SMITE"] + (0.25 if D["RANKS"] and att.srank >= 2 else 0.0)) + 0.5)
                 left = tgt.hp + tgt.shield
                 if deg == CRIT or tgt.big or dmg < left <= more:     # the simulated player smites a crit, a big
                     att.smote = light = True                         # one, or a blow the smite makes a kill
+                    att.smites += 1
                     dmg = more
                     res["st"]["smite"] += 1
                     word += ", smitten"
             if tgt.style == "juggernaut" and deg >= HIT:
                 if D["JUG_ARMOUR"]:
-                    tgt.jugh = min(int(D["JUG_MAX"]), tgt.jugh + 1)
+                    tgt.jugh = min(int(D["JUG_MAX"]) + (tgt.srank - 1 if D["RANKS"] else 0), tgt.jugh + 1)
                 else:
                     tgt.jug = min(int(D["JUG_MAX"]), tgt.jug + 1)
             if tgt.name == "Tank" and tgt.hero and deg >= HIT:
@@ -832,16 +849,16 @@ def attack(att, targets, skl, rng, log, res):
                 elif kw == "stagger" and tgt.steady == 0:
                     tgt.stag = True
                 log and log("    %s: %s" % (tgt.name, kw))
-            if att.style == "fire" and spell and tgt.hp > 0 and D["FIRE_FROM"] <= kept <= D["FIRE_TO"]:
+            if att.style == "fire" and spell and tgt.hp > 0 and D["FIRE_FROM"] - widen(att) <= kept <= D["FIRE_TO"]:
                 turns = SK["Fireball"]["turns"]         # her die's set faces: this spell burns too
                 tgt.burn_t, tgt.burn_d = max(tgt.burn_t, turns), max(tgt.burn_d, K["BURN_MULT"] * att.magic * att.out)
                 res["st"]["burn"] += 1
                 log and log("    %s: burn (the Fire Mage's %d)" % (tgt.name, kept))
-            if att.style == "ice" and spell and tgt.hp > 0 and D["ICE_FROM"] and D["ICE_FROM"] <= kept <= D["ICE_TO"]:
+            if att.style == "ice" and spell and tgt.hp > 0 and D["ICE_FROM"] and D["ICE_FROM"] - widen(att) <= kept <= D["ICE_TO"]:
                 tgt.chill = max(tgt.chill, SK["Frost Bolt"]["turns"])      # her die's set faces: this spell chills too
                 res["st"]["chill"] = res["st"].get("chill", 0) + 1
                 log and log("    %s: chill (the Ice Mage's %d)" % (tgt.name, kept))
-    if att.style == "dawn" and skl["name"] == "Smite":
+    if att.style == "dawn" and (skl["name"] == "Smite" or (D["RANKS"] and att.srank >= 3 and skl["name"] == "Strike")):
         att.dawn = False
     att.jugd = 0
     spent(att, res)
@@ -1336,7 +1353,7 @@ def fight(party, foes, rng, state=None, log=None, ambush=False):
         res["rounds"] = rnd
         log and log("round %d" % rnd)
         for p in party:
-            p.stepped = p.paid = p.vigiled = False
+            p.stepped = p.paid = p.vigiled = p.stepped2 = False
         for e in foes:
             while e.hp > 0 and len(e.intents) < e.acts():
                 e.intents.append(choose_intent(e, party, foes, rng))
@@ -1515,6 +1532,16 @@ def icy(u):
     return any(p.style == "ice" and p.hp > 0 for p in u.opp)
 
 
+def widen(u):
+    """How many faces lower a style's set faces start: its rank less one (RANKS), else none."""
+    return u.srank - 1 if D["RANKS"] else 0
+
+
+def ice_rank(u):
+    """The rank of the Ice Mage who stands against u (the highest, if two)."""
+    return max([p.srank for p in u.opp if p.style == "ice" and p.hp > 0] or [1])
+
+
 def guarded_by_crusader(tgt):
     """Does a Crusader stand in tgt's rank, beside it (not tgt itself)?"""
     return any(p.style == "crusader" and p.hp > 0 and p is not tgt and in_front(p) == in_front(tgt) for p in tgt.team)
@@ -1612,9 +1639,11 @@ def rest(party, nxt, state, level, log=None):
 def wear(party, state):
     """Each hero in the style the run holds for it (state's styles), or none."""
     styles = dict(state.get("styles", ()))
+    ranks = state.get("ranks", {})
     for p in party:
         if p.hero:
             p.style = styles.get(p.name)
+            p.srank = ranks.get(p.name, 1)
 
 
 def take_styles(party, state, deeds, tally, stage, log=None):
@@ -1634,20 +1663,30 @@ def take_styles(party, state, deeds, tally, stage, log=None):
                 break
 
 
+def climb(party, state, deeds, tally):
+    """RANKS: each hero whose style's deed is done again climbs a rank, III at the most."""
+    for p in party:
+        if p.hero and p.style and p.style in deeds and state["ranks"].get(p.name, 1) < 3:
+            state["ranks"][p.name] = state["ranks"].get(p.name, 1) + 1
+            p.srank = state["ranks"][p.name]
+            tally.setdefault("climbs", 0)
+            tally["climbs"] += 1
+
+
 def run(kind, rng, fails_allowed=2, seen=None):
     """Plays one run. seen, if given, collects every fight as the run met it."""
     stages = plan()
     level = 1
     party = make_party(kind, level)
     state = dict(potions=K["POTIONS_START"], food=int(D["FOOD_START"]), dice=0, breathed=False, bought=0,
-                 styles=tuple((p.name, p.style) for p in party if p.hero and p.style), portent=[], camps2=0)
+                 styles=tuple((p.name, p.style) for p in party if p.hero and p.style), portent=[], camps2=0, ranks={})
     tally = dict(camp=0, breather=0, on=0, food=0, dice=0, spent=0, behind=0, plain=0, elite=0, treasure=0, trap=0,
                  shrine=0, ambush=0, affix=0, pw={"Grit": 0, "Onrush": 0, "Draw Deep": 0, "Daybreak": 0},
                  styles={st: 0 for st in STYLE_NAME}, style_at=[], deed_at={})
 
     def snap(i):
         return (i, level, [(p.hp / float(p.max_hp), p.sigc, p.flips, p.cp_uses, p.sides, p.vigils) for p in party],
-                dict(state, portent=list(state["portent"])))
+                dict(state, portent=list(state["portent"]), ranks=dict(state["ranks"])))
     saved = snap(0)
     i, fails, mins, lost_at = 0, 0, 0.0, []
     while i < len(stages):
@@ -1700,13 +1739,15 @@ def run(kind, rng, fails_allowed=2, seen=None):
                 p.hp, p.sigc, p.flips, p.cp_uses = (max(1, int(p.max_hp * frac + 0.5)) if frac > 0 else 0), sig, flips, uses
                 p.sides, p.vigils = sides, vigils
             keep = state["bought"]
-            state = dict(st0, portent=list(st0["portent"]))
+            state = dict(st0, portent=list(st0["portent"]), ranks=dict(st0["ranks"]))
             state["bought"] = keep
             continue
         if st["stage"] >= D["STYLE_FROM"]:
             for dd in res["deeds"]:
                 tally["deed_at"].setdefault(dd, st["stage"])
             if D["STYLES"]:
+                if D["RANKS"]:          # a style worn before this fight climbs when its deed is done again
+                    climb(party, state, res["deeds"], tally)
                 take_styles(party, state, res["deeds"], tally, st["stage"])
         # what the room leaves
         found = D["FOOD_BIG"] if st["kind"] != "normal" else (1 if rng.unit() < D["FOOD_DROP"] else 0)
@@ -1740,9 +1781,12 @@ def run(kind, rng, fails_allowed=2, seen=None):
                 if state["camps2"] >= 3:                        # the Seer's deed: a third camp in act 2 or later
                     tally["deed_at"].setdefault("seer", st["stage"])
                     if D["STYLES"]:
+                        if D["RANKS"]:
+                            climb(party, state, {"seer"}, tally)
                         take_styles(party, state, {"seer"}, tally, st["stage"])
             if any(p.style == "seer" for p in party):           # her two kept dice, rolled at the camp
-                state["portent"] = [d20(rng), d20(rng)]
+                seer = next(p for p in party if p.style == "seer")
+                state["portent"] = [d20(rng) for _ in range(2 + (seer.srank - 1 if D["RANKS"] else 0))]
             for p in party:
                 p.hp, p.flips, p.cp_uses, p.sides, p.vigils = p.max_hp, p.flips_max, p.cp_max, p.sides_max, p.vigils_max
             new = min(K["POTIONS_MAX"], state["potions"] + int(K["POTION_BUY"]))

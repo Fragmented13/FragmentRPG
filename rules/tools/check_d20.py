@@ -557,6 +557,20 @@ for face_ok, want in ((lambda f: 13 <= f <= 15, True), (lambda f: f >= 16, False
     face, chilled = next(r for r in map(iced, range(500)) if r[0] is not None and face_ok(r[0]))
     check("the Ice Mage's Fireball on a die of %d chills: %s" % (face, want), chilled, want)
 
+# styles that grow (RANKS, a draft): off, a rank changes nothing; on, a style's numbers follow its rank
+fiery = M.hero("Mage", 9)
+fiery.style, fiery.srank = "fire", 3
+check("styles that grow, off: a rank changes nothing", M.widen(fiery), 0)
+D["RANKS"] = 1
+check("styles that grow, on: a rank III Fire Mage's set faces start two lower", M.widen(fiery), 2)
+mad = M.hero("Warrior", 9)
+mad.style, mad.hp = "berserker", 1
+zed = M.foe("Zombie", st1, 1)
+plain = M.damage(mad, zed, M.SK["Strike"])
+mad.srank = 3
+check("... and a rank III Berserker's blows under half his health do 1.45 times", M.damage(mad, zed, M.SK["Strike"]) / plain * D["BERSERK"], 1.45)
+D["RANKS"] = 0
+
 # ---- the earlier states still play the same under their named sets
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for name in ("core", "slice1", "slice2", "slice3", "slice4"):

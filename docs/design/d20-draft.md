@@ -840,7 +840,7 @@ If act 1 should not get harder, the step can grow by act instead, smaller in act
 | Warden | Step In for either rank | +1 Armour on whom he covers | Twice a round |
 | Juggernaut | 3 hits at most | 4 | 5 |
 
-It is not measured. Some deeds come every fight (the Fire Mage's) and others once an act (the Seer's), so each style would need its own count to climb.
+Measured on 1,000 runs (Dec 13, late): four heroes clear 69.5 with ranks (66.9 without), the Mage with allies 66.1 (66.6). Most styles reach III within a few fights: with four heroes, the Fire Mage ends a run at III in 76 of the 90 runs she is taken, the Crusader in 86 of 94, the Warden in 79 of 86. The Juggernaut, whose deed is five hits in one fight, stays at I in 26 of 33. So each style needs its own count to climb before the ranks are worth tuning.
 
 ## Not taken from the tabletop game
 
@@ -909,8 +909,8 @@ Four questions on styles were asked on Dec 13 and answered that evening. What th
 - [x] **Taking a style.** The model takes the first style whose deed is done, so the Healer is a Seer in 4% of runs. In the game the event could ask, "Become a Dawn Priest?", with "Not now". My proposal: it asks, and "Not now" waits for the next deed of either style. Yes, or take it at once? Sounds good
   Taken: the event asks, and "Not now" waits for the next deed of either style.
 - [x] One thing I wanted to say is keep these things malleable, if you put a system to expand these/upgrade you know?
-  Yes. Each style's numbers are rules of their own in the game's data, so one changes with no new code. A draft of styles that upgrade is in "Your calls on styles, as taken", and the question below asks whether to measure it.
+  Yes. Each style's numbers are rules of their own in the game's data, so one changes with no new code. A draft of styles that upgrade is in "Your calls on styles, as taken", measured, and the question below asks what next.
 
 One question on styles is open since Dec 13 (evening).
 
-- [ ] **Styles that grow.** Ranks I to III, a rank each time the deed is done again (the draft's table). Measure it in the simulator, or keep styles as they are for now?
+- [ ] **Styles that grow.** Ranks I to III (the draft's table), measured: 2.6 points to four heroes as drafted, and most styles reach III within a few fights. Give each style its own count to climb and tune it, or keep styles as they are for now?

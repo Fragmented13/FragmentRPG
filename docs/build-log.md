@@ -3048,3 +3048,11 @@ with a draft of styles that grow and one question.
 Open: his question (styles that grow, measured or not); a record per player of the styles unlocked and a run
 started in one; the Seer's dice and the smite as choices, if he wants them; 0.1.50 seen in his game (from stage 10:
 `/rpg skip 10`, then a deed); the step for more heroes by act, for the bosses' pass.
+
+**Later the same evening (19:45 to 20:05 Central): styles that grow, measured.** For his note, the d20 tab's draft
+(ranks I to III, a rank each time the style's deed is done again in a later fight; the Seer's, a later camp) is in
+the model behind `RANKS=1`, off (`widen`, `ice_rank`, `climb`; three checks, 3,710 in all; a parts row, appended to
+`parts.txt` at 500 runs: 71.2 and 68.8). On 1,000 runs: four heroes 69.5 (66.9 without), the Mage with allies 66.1
+(66.6). `tools/ranks_d20.py 150` (`results/d20/ranks.txt`): most styles end a run at III (with four heroes the Fire
+Mage in 76 of 90 runs, the Crusader 86 of 94, the Warden 79 of 86), the Juggernaut at I in 26 of 33. So the climb
+needs a count for each style. Nothing of it is in Java; the tab's question asks whether to go on with it.
