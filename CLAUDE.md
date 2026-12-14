@@ -546,6 +546,12 @@ little); a style offered with "Not now". The chant (`AURA`) costs 8 points again
 act 2's tools. A retune, when he takes them, is the step for each hero after the first. A study tool that plays
 several rows in one worker puts the model's numbers back whole before each row (`copy.deepcopy` of `D`, `K` and any
 module table a row changes): the first styles study left keys switched on from one row into the next.
+**On Dec 13 (evening) he asked me to play Grimwilds, out since Dec 12, and learn it** ("we can apply that learning to
+ours"): one run as his Wizard, recorded in two Game Bar clips in his Captures folder. The write-up is the design doc's
+tab "Grimwilds study" (`docs/design/grimwilds-study.md`): what the game does, what it would mean for ours, an order
+(the run's summary, telegraphed blows answered by Guard, objectives with a clock first), four names we share with it
+(Grit, Afterglow, Momentum, Daybreak) and three questions for him. Nothing of it is decided. How to drive Roblox on his
+PC is in the build log (Dec 13, evening); notes and stills of another game stay out of the repository.
 Waiting for the art pass (Art after the game), and P3's own: of P3.4's first slice, the bolt, a camera that is on
 the target before a bolt lands and an arcane bolt of our own in place of 0.1.29's stand-in; Fireball's and Frost
 Bolt's flights stay as they are, at his word. Still his: his eyes on the new arcane hit, how the four weights and
@@ -591,6 +597,7 @@ the Hytale style, which is blocks in the world and paintings at the game's own d
 | The arcane hit drawn again (0.1.28): why the first drawing read for "3/4 frames" (ink by drawing, the white star, the pop that jumped), the new drawing part by part, the prop's `stretch`, what the game showed, and what a drawn hit is held to | `docs/tech-notes.md`, "The arcane hit, drawn again as one motion"; `tools/fx_rpg.py` (`arcane_frames`, `ink`); `design/render/prop3.py` (`FLATS` `Rpg_Prop_Arcane_Hit`) |
 | The arcane bolt (0.1.29, 0.1.30): what Angel had meant on Dec 9 (the flying part), each bolt's travel and how long the server flies it, the game's void projectile as the stand-in and what a flown model carries of its asset, a caster's Strike at 0.36 s in flight (`flight` in a template), how to try another model or length | `docs/tech-notes.md`, "The arcane bolt: a flight that is seen"; `look.json` (`flight`); `actions.json` (`templates.strike.flight`); `stage/Actions.java` (`plan`); `world/EffectCue.java` (`fly`, `flightMs`, `carrier`); `BarTest`, `StagePlayerTest`; `/rpg check 9 <model> [ms]`, `/rpg look flight.arcane <name>` |
 | Flats as props (the ice impact and the claw swipe as models): strips of drawings on quads, the flash behind, the lamp in steps (a DynamicLight), why an animation needs `BlendingDuration` 0, what a light's colour does on a lawn; check 17 and its lamp word | `docs/tech-notes.md`, "Flats as props"; `prop3.py` (`FLATS`); `world/Prop.java` (`Lamp`) |
+| What Grimwilds does (played Dec 13) and what to take for ours; four names we share with it | `docs/design/grimwilds-study.md` (the doc's tab "Grimwilds study"); the build log, Dec 13 evening, for driving Roblox on his PC |
 | The next code steps | `docs/prompts.md` |
 | Engine facts read from the game's files or the server jar | `docs/tech-notes.md` |
 

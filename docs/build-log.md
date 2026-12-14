@@ -2948,3 +2948,52 @@ simulator, nothing in Java or the game. Measured on 4,000 runs a row and written
 Open: his four calls; then styles in the Java rules and on the road (the event where the deed happens, the style on
 the plate and the card, a record per player of the styles unlocked, a new run's choice), and a retune of the step
 for each hero after the first, since styles lift heroes alone.
+
+## 2026-12-13, 17:10 to 18:45 Central: Grimwilds, played and studied
+
+Grimwilds came out on Dec 12. At 18:16 his time Angel said: "You go ahead and try to learn everything, ill let you
+take as long as you want, am playing mage ... you learn the menus and all that even the movement. And we can apply
+that learning to ours". I played on his PC (Roblox Player and the Game Bar granted), as his Wizard (level 9, race
+Revenant), alone, with no vows. No code changed.
+
+- **What was played**:
+  - every hub menu;
+  - one run on the Hallowed Road omen: five fights, an event, three camps, a gathering stop;
+  - death at stop 7 of 13 to the Rootmaw, a mini-boss woken by the stop's noise meter, after 43 minutes;
+  - the run's summary, the vows, and the Proving Grounds, where I cast all six Wizard spells at level 8.
+- **Recordings**: two Game Bar clips in his Captures folder ("Roblox 2026-12-13 18-30-04.mp4", 4.3 GB, about 43
+  min; "... 19-13-27.mp4", 2.1 GB, about 21 min). They are not measured frame by frame yet. The round timings in
+  the write-up (a foe's action 1 to 1.5 s, a round of three actors 3 to 7 s) come from the recording's timer in my
+  stills, ± 1 s.
+- **Notes and stills** stay outside the repository, because they show another game's art and text:
+  `/home/claude/grimwilds-study/notes.md` (49 sections) and `shots/` (199 stills) in the cloud workspace.
+- **The write-up** is a new tab in the design doc, "Grimwilds study" (`0c7ed522-8688`, order a4), copied to
+  `docs/design/grimwilds-study.md`. It covers:
+  - the run's shape against ours: 13 roads a zone, camps after every night, 9.5 to 13.5 min for the daily road's
+    best clears against our two hours a run;
+  - the fight on the screen: telegraphs answered by Guard, objectives with a clock, weather, elites by affix, a
+    guard link, the mini-boss's phases, words for every move and trait;
+  - between fights: picks that say what they pair with, the camp on a bar of keys, crafting from drops, bounties,
+    staged events, the gathering stop and its noise meter;
+  - outside the run: the run's summary, vows as difficulty, the Proving Grounds, the bestiary, the tree's changes
+    shown on the skill's card;
+  - the Mage's mana in numbers (10 at every fight's start, 12 to 14 back a turn, 214 damage in 27 turns);
+  - a proposed order (the run's summary first, then telegraphs, then objectives with a clock);
+  - four names we share: Grit, Afterglow, Momentum, Daybreak.
+
+  A check against the notes mended four figures before it was sent: foe health 6 to 34, the bolt 7.7 to 12.6 and
+  the lance 13.7 plain and 12 to 24 overcharged, the elites' affixes as seen, and the daily road's speed (1.5x).
+- **Driving Roblox on his PC** (for the next time):
+  - **Clicks**: a click lands only after the game has seen the pointer arrive, so move in two or three steps, wait
+    about a second, then click.
+  - **Keys**: hold a key for 0.15 to 0.2 s. They are surer than clicks: 1 to 6, G, F, Q, E in a fight; Tab, K, H,
+    T, R, L at camp; P, K, B, N, J, M, V, T, O in the hub.
+  - **One key at a time**: the tools hold only one key, so a running jump cannot be done.
+  - **Tooltips** stay where the pointer last arrived when it jumps (Angel's read); move in steps.
+  - **Dropped connections**: his hotspot dropped the connection three times (error 277). Reconnect, then Play, P,
+    "Your runs" and Continue resumes the fight where it was.
+  - **A key that does nothing** may be a cooldown frozen by a status: read the cell.
+
+Open: his three questions in the tab (which items go into the d20 draft and in what order; whether our run's length
+is right; who renames Grit, Afterglow, Momentum and Daybreak); the clips measured frame by frame if the timings are
+wanted; the game was left in the Proving Grounds, where nothing saves.
