@@ -563,7 +563,9 @@ are the rules before). The Java rules equal the model on every fixture; the road
 or the camp; the Seer's dice and the Crusader's smite fire by the model's player's rules for now. Not built: a record
 per player of styles unlocked and a run started in one. His note "keep these things malleable, if you put a system
 to expand these/upgrade" is answered in the tab (each style's numbers are rules of the data) with a draft of styles
-that grow in ranks I to III, not measured: whether to measure it is his question.
+that grow in ranks I to III, in the model behind `RANKS=1` (off) and measured: four heroes 69.5 against 66.9, most
+styles reach III within a few fights and the Juggernaut stays at I (`tools/ranks_d20.py`). Whether to go on with it
+(a count of its own for each style to climb) is his question.
 Waiting for the art pass (Art after the game), and P3's own: of P3.4's first slice, the bolt, a camera that is on
 the target before a bolt lands and an arcane bolt of our own in place of 0.1.29's stand-in; Fireball's and Frost
 Bolt's flights stay as they are, at his word. Still his: his eyes on the new arcane hit, how the four weights and
@@ -681,7 +683,7 @@ when it changes, copy it again (`docs/tools/xml2md.py` turns a saved read of a t
   `SET=slice4` Dec 13's before styles). Its Java twin is
   `dev.fragment.rpg.rules`, which plays its default path only: a switch for a draft that was left out works in the
   model alone, and `export_d20.py` fails if one changes its value (port the rule first). A number of it changes in the draft tab first, then in `D`; `python3 tools/check_d20.py` must pass
-  (3,707 checks, five of them that `SET=core`, `SET=slice1`, `SET=slice2`, `SET=slice3` and `SET=slice4` still play their traces: a new rule draws nothing
+  (3,710 checks, five of them that `SET=core`, `SET=slice1`, `SET=slice2`, `SET=slice3` and `SET=slice4` still play their traces: a new rule draws nothing
   and changes no choice while its key is off; before a slice's tables move to their own folder, `runs 60` and
   `fights 200` under the new set are compared with the committed model's), and
   `python3 tools/tables_d20.py` makes the tables in `rules/results/d20/` again (about 14 minutes, in the
