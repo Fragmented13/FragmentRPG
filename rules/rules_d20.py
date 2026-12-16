@@ -2358,7 +2358,14 @@ def wear(party, state):
         if p.hero:
             p.style = styles.get(seat)
             p.srank = ranks.get(seat, 1)
-            if D["UPGRADES"]:
+            if D["CARDS"]:                  # the cards: the price stays paid across a level-up (CARDS only)
+                p.cards = dict(state.get("cards", {}).get(seat, {}))
+                p.evos = list(state.get("evos", {}).get(seat, []))
+                p.mods = list(p.price) + card_mods(p)
+                restat(p)
+                p.cp_max = int(param(p, "POWER_USES")) if p.cp else 0
+                evolve_kit(p)
+            elif D["UPGRADES"]:
                 p.ups = dict(ups.get(seat, {}))
                 # As the model has played it since Dec 13: a level-up under UPGRADES gives a subclass back the flips
                 # and the class power's uses its price took (the Seer's flips; the Warden's and the Juggernaut's
@@ -2421,7 +2428,14 @@ def fits(p, e, names):
 def pick_ups(party, state, frm, to, rng):
     """UPGRADES: at each even level past frm up to to, each hero is offered three of its class's upgrades (below their
     last rank, of use to it at that level), each twice as likely if its tag is one the hero holds or its subclass's,
-    and takes the first of UP_PICK's order among them (the simulated player's pick)."""
+    and takes the first of UP_PICK's order among them (the simulated player's pick). With CARDS: the cards' offer."""
+    if D["CARDS"]:
+        for lv in range(frm + 1, to + 1):
+            if lv % 2 == 0:
+                for seat, p in enumerate(party):
+                    if p.hero:
+                        offer_cards(p, seat, lv, state, rng)
+        return
     if not D["UPGRADES"]:
         return
     for lv in range(frm + 1, to + 1):
@@ -2443,6 +2457,109 @@ def pick_ups(party, state, frm, to, rng):
                 got[take] = got.get(take, 0) + 1
 
 
+# ---- the cards' offer and the simulated player's pick (docs/prompts.md "The offer, exactly")
+NOTE = None                             # a callable for the run log's lines (tools/run_log_d20.py sets print)
+
+
+def _burns(p, names):
+    return any(SK[n]["kw"] == "burn" for n in names) or p.style == "fire"
+
+
+def _status_use(p, st, names):
+    if st == "burn":
+        return _burns(p, names)
+    if st == "chill":
+        return any(SK[n]["kw"] == "chill" for n in names) or p.style == "ice"
+    return any(SK[n]["kw"] == st for n in names)
+
+
+def row_use(p, row, names):
+    """Is a paint row of any use to this hero, with these skills on its bar?"""
+    cond = row.get("if", {})
+    attacks = [n for n in names if SK[n]["kind"] == "attack"]
+    if "skill" in cond and not any(n in names for n in cond["skill"]):
+        return False
+    if "reach" in cond and not any({"melee": "blade"}.get(reach(p, SK[n]), reach(p, SK[n])) == cond["reach"] for n in attacks):
+        return False
+    if "element" in cond and not any(SK[n]["element"] == cond["element"] for n in attacks):
+        return False
+    if "target" in cond and not any(SK[n]["target"] == cond["target"] for n in attacks):
+        return False
+    for st in _listed(cond.get("tgt_status", [])) + _listed(cond.get("att_status", [])):
+        if not _status_use(p, st, names):
+            return False
+    if cond.get("afterglow") and p.react != "Afterglow":
+        return False
+    if any(d["verb"] == "tick" for d in row["do"]) and not _burns(p, names):
+        return False
+    return True
+
+
+def card_fits(p, card, names):
+    """Is a card any use to this hero: one of its modifiers (of_use) or one of its rows (row_use)."""
+    return any(of_use(p, m["key"], names) for m in card["mods"]) or any(row_use(p, r, names) for r in card["paints"])
+
+
+def offer_cards(p, seat, lv, state, rng):
+    """One hero's offer at an even level, and the simulated player's pick. Draws, in this order: (2) if it holds an
+    up under its cap, one unit against UP_LEAN, and if under it one pick among those; (3) if a knot may be taken,
+    one unit against KNOT_START + KNOT_STEP x the offers since that showed none, and if under it one pick among the
+    knots; (4) one weighted pick for each open slot; (5) if every slot is a rank-up and a new up is left, one pick
+    among the new; then the pick, one weighted draw. No slot: a potion, and no draw."""
+    got = state["cards"].setdefault(seat, {})
+    names = carried(p.name, lv, p.style)
+    mine = [c for c in CARD_DATA["cards"] if c["cls"] == p.name]
+    ups = [c for c in mine if c["kind"] == "up" and got.get(c["id"], 0) < c["cap"] and card_fits(p, c, names)]
+    knots = [c for c in mine if c["kind"] == "knot" and c["id"] not in got and all(got.get(n, 0) for n in c["needs"])
+             and card_fits(p, c, names)]
+    slots, knot = [], None
+    held = [c for c in ups if got.get(c["id"])]
+    if held and rng.unit() < D["UP_LEAN"]:
+        slots.append(held[rng.pick([1] * len(held))])
+    if knots:
+        wait = state["knotwait"].get(seat, 0)
+        if rng.unit() < D["KNOT_START"] + D["KNOT_STEP"] * wait:
+            knot = knots[rng.pick([1] * len(knots))]
+        state["knotwait"][seat] = 0 if knot else wait + 1
+    tags = {CARDS[i]["tag"] for i, r in got.items() if r} | ({SUB_TAG[p.style]} if p.style in SUB_TAG else set())
+    left = [c for c in ups if c not in slots]
+    while left and len(slots) < int(D["UP_OFFER"]) - (1 if knot else 0):
+        slots.append(left.pop(rng.pick([D["UP_TAG_W"] if c["tag"] in tags else 1 for c in left])))
+    if D["UP_NEW_MIN"] and slots and knot is None and all(got.get(c["id"]) for c in slots):
+        new = [c for c in ups if not got.get(c["id"]) and c not in slots]
+        if new:
+            slots[-1] = new[rng.pick([1] * len(new))]
+    if knot is not None:
+        slots.append(knot)
+    state.setdefault("offers", []).append((seat, p.name, lv, [c["id"] for c in slots]))
+    if not slots:
+        state["potions"] = min(K["POTIONS_MAX"], state["potions"] + 1)
+        NOTE and NOTE("  %s at level %d: nothing to offer, takes a potion" % (p.name, lv))
+        return None
+    w = [(D["PICK_KNOT"] if c["kind"] == "knot" else 1) * (D["PICK_HELD"] if got.get(c["id"]) else 1) * c.get("w", 1)
+         for c in slots]
+    take = slots[rng.pick(w)]["id"]
+    got[take] = got.get(take, 0) + 1
+    NOTE and NOTE("  %s at level %d: %s, takes %s %s" % (p.name, lv, " | ".join(c["id"] for c in slots), take,
+                                                         "I II III".split()[got[take] - 1]))
+    return take
+
+
+def evolve_kit(p):
+    """Each evolution p holds takes its base skill's place on the bar, with the base's name and its own fields."""
+    for e in p.evos:
+        base = EVOS[e]["base"]
+        for i, k in enumerate(p.kit):
+            if k["name"] == base and not k.get("evo"):
+                p.kit[i] = dict(k, evo=e, **EVOS[e]["fields"])
+
+
+def cards_copy(state):
+    """The run's card state, copied for a checkpoint."""
+    return dict(cards={k: dict(v) for k, v in state["cards"].items()}, knotwait=dict(state["knotwait"]),
+                evos={k: list(v) for k, v in state["evos"].items()}, cdeeds={k: dict(v) for k, v in state["cdeeds"].items()})
+
+
 def climb(party, state, deeds, tally):
     """RANKS: each hero whose style's deed is done again climbs a rank, III at the most."""
     for seat, p in enumerate(party):
@@ -2460,7 +2577,7 @@ def run(kind, rng, fails_allowed=2, seen=None):
     party = make_party(kind, level)
     state = dict(potions=K["POTIONS_START"], food=int(D["FOOD_START"]), dice=0, breathed=False, bought=0,
                  styles=tuple((i, p.style) for i, p in enumerate(party) if p.hero and p.style), portent={}, camps2=0,
-                 ranks={}, ups={})     # styles, the Seer's kept dice, ranks and upgrades: by seat (an index of the party)
+                 ranks={}, ups={}, cards={}, knotwait={}, evos={}, cdeeds={})     # styles, the Seer's kept dice, ranks and upgrades: by seat (an index of the party)
     tally = dict(camp=0, breather=0, on=0, food=0, dice=0, spent=0, behind=0, plain=0, elite=0, treasure=0, trap=0,
                  shrine=0, ambush=0, affix=0, pw={"Grit": 0, "Onrush": 0, "Draw Deep": 0, "Daybreak": 0},
                  styles={st: 0 for st in STYLE_NAME}, style_at=[], deed_at={})
@@ -2468,7 +2585,7 @@ def run(kind, rng, fails_allowed=2, seen=None):
     def snap(i):
         return (i, level, [(p.hp / float(p.max_hp), p.sigc, p.flips, p.cp_uses, p.sides, p.vigils) for p in party],
                 dict(state, portent={k: list(v) for k, v in state["portent"].items()}, ranks=dict(state["ranks"]),
-                     ups={k: dict(v) for k, v in state["ups"].items()}))
+                     ups={k: dict(v) for k, v in state["ups"].items()}, **cards_copy(state)))
     saved = snap(0)
     i, fails, mins, lost_at = 0, 0, 0.0, []
     while i < len(stages):
@@ -2513,7 +2630,7 @@ def run(kind, rng, fails_allowed=2, seen=None):
             fails += 1
             lost_at.append(st["stage"])
             if fails >= fails_allowed:
-                return dict(cleared=i, mins=mins, lost_at=lost_at, bought=state["bought"], tally=tally)
+                return dict(cleared=i, mins=mins, lost_at=lost_at, bought=state["bought"], tally=tally, state=state)
             i, level, shares, st0 = saved
             party = make_party(kind, level, None, st0)
             for p, (frac, sig, flips, uses, sides, vigils) in zip(party, shares):
@@ -2521,7 +2638,7 @@ def run(kind, rng, fails_allowed=2, seen=None):
                 p.sides, p.vigils = sides, vigils
             keep = state["bought"]
             state = dict(st0, portent={k: list(v) for k, v in st0["portent"].items()}, ranks=dict(st0["ranks"]),
-                         ups={k: dict(v) for k, v in st0["ups"].items()})
+                         ups={k: dict(v) for k, v in st0["ups"].items()}, **cards_copy(st0))
             state["bought"] = keep
             continue
         if st["stage"] >= D["STYLE_FROM"]:
@@ -2598,7 +2715,7 @@ def run(kind, rng, fails_allowed=2, seen=None):
             p.hp = min(p.max_hp, p.hp + int(K["POTION"] * p.max_hp + 0.5))
         if st["kind"] != "normal":
             saved = snap(i)
-    return dict(cleared=27, mins=mins, lost_at=lost_at, bought=state["bought"], tally=tally)
+    return dict(cleared=27, mins=mins, lost_at=lost_at, bought=state["bought"], tally=tally, state=state)
 
 
 _ERR = card_errors(CARD_DATA)
