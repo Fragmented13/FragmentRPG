@@ -89,7 +89,7 @@ public final class Sim {
             case "runlog" -> runlog(k, data, arg > 0 ? arg : 1, kinds.isEmpty() ? Parties.names() : kinds, out);
             case "runlog-trades" -> runlogTrades(k, data, arg > 0 ? arg : 1, out);
             case "runlog-cards" -> runlogCards(k, data, out);
-            case "runlog-set" -> runlogSet(k, data, String.join(" ", keys), seeds, out);
+            case "runlog-set" -> runlogSet(k, data, String.join(" ", keys), seeds, kinds.isEmpty() ? List.of("coop", "solo") : kinds, out);
             case "cues" -> cues(k, data, arg > 0 ? arg : 1, out);
             case "pace" -> pace(k, data, arg > 0 ? arg : 200, kinds.isEmpty() ? List.of("coop", "solo") : kinds, out);
             case "letsgo" -> letsGo(k, data, arg > 0 ? arg : 10000, out);
@@ -371,7 +371,7 @@ public final class Sim {
     public static void met(Rules k, RulesData data, int n, List<String> kinds, Consumer<String> out) {
         SimPlayer player = new SimPlayer(k, data);
         int total = Run.plan(k).size();
-        UnitDef.Power[] powers = UnitDef.Power.values();
+        UnitDef.Power[] powers = UnitDef.Power.COUNTED.toArray(new UnitDef.Power[0]);
         for (String kind : kinds) {
             List<UnitDef> heroes = Parties.heroes(data, kind), allies = Parties.allies(data, kind);
             Rng rng = new Rng(77);
@@ -722,9 +722,14 @@ public final class Sim {
      * and a solo run on each seed; keys is how the header names them ("ELEMENTS=1 REACT=1").
      */
     public static void runlogSet(Rules k, RulesData data, String keys, long[] seeds, Consumer<String> out) {
+        runlogSet(k, data, keys, seeds, List.of("coop", "solo"), out);
+    }
+
+    /** runlogSet for these parties (written out or named), in this order: the tool's parties=. */
+    public static void runlogSet(Rules k, RulesData data, String keys, long[] seeds, List<String> kinds, Consumer<String> out) {
         SimPlayer player = new SimPlayer(k, data);
         for (long seed : seeds) {
-            for (String kind : new String[]{"coop", "solo"}) {
+            for (String kind : kinds) {
                 out.accept("run " + kind + ", seed " + seed + ", SET=play " + keys);
                 Run run = new Run(k, data, Parties.heroes(data, kind), Parties.allies(data, kind), new Rng(seed), 2);
                 playRunLogged(run, player, out);

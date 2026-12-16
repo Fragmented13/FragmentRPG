@@ -36,7 +36,12 @@ public final class UnitDef {
 
     /** A hero's class power. GRIT and DRAW_DEEP are quick: they do not use the action. */
     public enum Power {
-        GRIT("Grit"), ONRUSH("Onrush"), DRAW_DEEP("Draw Deep"), DAYBREAK("Daybreak");
+        GRIT("Grit"), ONRUSH("Onrush"), DRAW_DEEP("Draw Deep"), DAYBREAK("Daybreak"),
+        /** The Ranger's (RANGER=1): quick, this turn's shot keeps the higher of two. Counted apart (Fight.Result.steadies). */
+        STEADY("Steady");
+
+        /** The four that the tallies, the saves and the simulator's tables count (the Ranger's Steady is counted apart). */
+        public static final List<Power> COUNTED = List.of(GRIT, ONRUSH, DRAW_DEEP, DAYBREAK);
 
         public final String label;
 
@@ -47,7 +52,9 @@ public final class UnitDef {
 
     /** A class's reaction: it fires by itself. */
     public enum Reaction {
-        STEP_IN("Step In"), PAYBACK("Payback"), AFTERGLOW("Afterglow"), VIGIL("Vigil");
+        STEP_IN("Step In"), PAYBACK("Payback"), AFTERGLOW("Afterglow"), VIGIL("Vigil"),
+        /** The Ranger's: a blow that leaves a foe under FOLLOW_AT of its health is answered with her Strike at it. */
+        FOLLOW_SHOT("Follow Shot");
 
         public final String label;
 
@@ -137,6 +144,11 @@ public final class UnitDef {
     public final Power power;
     public final Reaction reaction;
     public final Trick trick;
+    /**
+     * (R2) The rule a class needs to be played ("RANGER": the Ranger, with Rules.RANGER 1), null for none; and the reach
+     * of its Strike when it is not its own (the Ranger's is an arrow; the model's STRIKE_REACH), null for none.
+     */
+    public final String needs, strikeReach;
     /** The elements a creature is weak to and resists (E2, read with Rules.ELEMENTS); empty for none. */
     public final java.util.Set<Skill.Element> weak, resist;
     /** A hero class's two styles, in the model's order (the first is taken when both deeds are done); empty for none. */
@@ -217,6 +229,8 @@ public final class UnitDef {
         power = label(Power.values(), Json.str(o, "power", null), what + ": power");
         reaction = label(Reaction.values(), Json.str(o, "reaction", null), what + ": reaction");
         trick = Json.has(o, "trick") ? Json.word(Trick.class, Json.str(o, "trick", null), what + ": trick") : null;
+        needs = Json.str(o, "needs", null);
+        strikeReach = Json.str(o, "strikeReach", null);
         weak = elements(o, "weak", what);
         resist = elements(o, "resist", what);
         List<Style> st = new ArrayList<>();
@@ -301,6 +315,8 @@ public final class UnitDef {
         power = t.noPower ? null : c.power;
         reaction = t.noReaction ? null : c.reaction;
         trick = c.trick;
+        needs = c.needs;
+        strikeReach = c.strikeReach;
         weak = c.weak;
         resist = c.resist;
         styles = c.styles;

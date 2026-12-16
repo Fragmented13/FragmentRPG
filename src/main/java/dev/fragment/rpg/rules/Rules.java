@@ -184,6 +184,12 @@ public final class Rules {
      */
     public double ONRUSH_SIDE, ALLY_FLIPS, ALLY_FLIP_D4, FOE_FLIP, ANCHOR, STEP_SHIELD;
     /**
+     * The Ranger (R2; the model's R1): 1, she may sit in a party; 0, she is not there at all. Kill Draw's share of a
+     * killing shot's cost; Follow Shot's share of a foe's health; Quarry's faces off the party's crit.
+     */
+    public int RANGER;
+    public double KILL_DRAW, FOLLOW_AT, QUARRY_FACES;
+    /**
      * The elements (E2): weak and resist count, the Healer's Strike is light; a weakness's mana back and its share more
      * damage (WEAK_DMG, the second draft), a resist's share; RESIST_RIDER 1: a resisted element's rider never lands (the
      * first draft), 0: it is read as on any target.
@@ -213,6 +219,10 @@ public final class Rules {
 
         public double get(String name, double otherwise) {
             return by.getOrDefault(name, otherwise);
+        }
+
+        public boolean isEmpty() {
+            return by.isEmpty();
         }
 
         Table copy() {

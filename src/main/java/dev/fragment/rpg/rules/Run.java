@@ -157,6 +157,7 @@ public final class Run {
             java.util.Collections.sort(names);
             double lone = k.SEAT_LONE.get(heroes.get(0).name + "/" + String.join("+", names), Double.NaN);
             if (!Double.isNaN(lone)) return lone;
+            if (!k.SEAT_LONE.isEmpty()) return 1.0;     // the table is in use and does not name this company: a plain 1
         }
         double w = 0.0, a = 0.0;
         for (UnitDef d : heroes) w += k.SEAT_W.get(d.name, 1.0);
@@ -937,7 +938,7 @@ public final class Run {
         for (Door x : Door.values()) d.addProperty(x.word, tally.doors[x.ordinal()]);
         t.add("doors", d);
         JsonObject pw = new JsonObject();
-        for (UnitDef.Power x : UnitDef.Power.values()) pw.addProperty(x.label, tally.powers[x.ordinal()]);
+        for (UnitDef.Power x : UnitDef.Power.COUNTED) pw.addProperty(x.label, tally.powers[x.ordinal()]);
         t.add("powers", pw);
         JsonObject sty = new JsonObject();
         for (UnitDef.Style x : UnitDef.Style.values()) sty.addProperty(x.word, tally.styles[x.ordinal()]);

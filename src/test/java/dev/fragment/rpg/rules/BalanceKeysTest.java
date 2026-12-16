@@ -35,7 +35,8 @@ class BalanceKeysTest {
         Rules lone = rules("SEATS", "1", "SEAT_LONE.Mage/Bear+Owl+Wolf", "1.08");
         assertEquals(1.08, scale(lone, "solo"), 1e-9, "a hero alone with a company the table names takes its number");
         assertEquals(4.0, scale(lone, "coop"), 1e-9);
-        assertEquals(2.8, scale(lone, "solo-nh"), 1e-9, "another company: the weights' sum");
+        assertEquals(1.0, scale(lone, "solo-nh"), 1e-9, "a company the table does not name weighs a plain 1 while the table is in use");
+        assertEquals(2.8, scale(rules("SEATS", "1"), "solo-nh"), 1e-9, "with no table: the weights' sum");
         Rules low = rules("SEATS", "1", "SEAT_HP_LOW", "0.5");
         int whole = Unit.enemy(low, D.enemy("Trork Chieftain"), st, low.BOSS, true, 1).maxHp;
         assertEquals(0.7, Unit.enemy(low, D.enemy("Trork Chieftain"), st, low.BOSS, true, 0.4).maxHp / (double) whole, 0.011,

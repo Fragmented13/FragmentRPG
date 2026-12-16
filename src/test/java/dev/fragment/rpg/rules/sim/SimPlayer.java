@@ -76,11 +76,18 @@ public final class SimPlayer implements Player {
     @Override
     public Order order(Fight f, Unit u) {
         Choice best = choose(f, u);
+        Order o = best.order;
         if (k.SLIP > 0 && f.rng.unit() < k.SLIP) {
             List<Unit> pool = Dice.cands(k, u, data.strike(), f.foes);
-            return Order.skill(data.strike(), pool.get(f.rng.pick(pool.size())));
+            o = Order.skill(data.strike(), pool.get(f.rng.pick(pool.size())));
         }
-        return best.order;
+        // (R2) the Ranger's Steady, as the model's act() takes it: quick, on the shot it makes the higher of two
+        if (o.kind == Order.Kind.SKILL && o.skill.kind == Skill.Kind.ATTACK && u.classPower == UnitDef.Power.STEADY && u.uses > 0
+                && f.quickLeft()) {
+            Unit first = o.skill.target == Skill.Target.ALL ? f.area(u, o.skill, o.target).get(0) : o.target;
+            if (Dice.steadyPays(k, u, o.skill, first)) o = o.steadied();
+        }
+        return o;
     }
 
     /** What a roll is worth to it: the damage that counts, and a kill above all. */
@@ -438,6 +445,7 @@ public final class SimPlayer implements Player {
                         for (Unit e : pool) wake |= e.cower == 0;
                         for (Unit e : pool) {
                             double x = attackValue(u, e, s, wake, party);
+                            if (s.area == Skill.Area.LINE) for (Unit b : Dice.behind(e)) x += attackValue(u, b, s, true, party);    // (R2) the line
                             if (tgt == null || x > v) {
                                 v = x;
                                 tgt = e;
@@ -503,6 +511,18 @@ public final class SimPlayer implements Player {
                     v = down + Stats.sum(tmp, m);
                 }
                 case HOLD -> { }
+                case MARK -> {                  // (R2) Quarry: on the enemy that will live longest, while none is marked
+                    boolean marked = false;
+                    for (Unit e : live) marked |= e.quarry > 0;
+                    if (!live.isEmpty() && !marked) {
+                        for (Unit e : live) {
+                            if (tgt == null || e.hp + e.shield > tgt.hp + tgt.shield || (e.hp + e.shield == tgt.hp + tgt.shield && e.slot < tgt.slot)) tgt = e;
+                        }
+                        double crit = 0.0;
+                        for (Unit p : allies) crit += Math.max(p.power, p.magic) * (p.critPow - 1.0);
+                        v = (k.QUARRY_FACES / 20.0) * Param.sparam(u, s, "turns") * 0.5 * crit;
+                    }
+                }
             }
             if (Param.sparam(u, s, "cost") <= u.mana) {
                 if (s.strike) strikeAt = count;

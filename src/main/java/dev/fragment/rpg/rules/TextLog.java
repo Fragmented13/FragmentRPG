@@ -122,6 +122,26 @@ public final class TextLog implements FightLog {
     }
 
     @Override
+    public void steady(Unit ranger) {
+        out.accept("  " + ranger.name + ": Steady");
+    }
+
+    @Override
+    public void quarry(Unit ranger, Skill skill, Unit target) {
+        out.accept("  " + ranger.name + " " + skill.name + " on " + target.name);
+    }
+
+    @Override
+    public void killDraw(Unit ranger, double back) {
+        out.accept("    " + ranger.name + "'s Kill Draw: " + (int) back + " mana back");
+    }
+
+    @Override
+    public void followShot(Unit ranger) {
+        out.accept("  " + ranger.name + ": Follow Shot");
+    }
+
+    @Override
     public void weakness(Unit attacker, double back) {
         out.accept("    " + attacker.name + ": a weakness, " + (int) back + " mana back");
     }

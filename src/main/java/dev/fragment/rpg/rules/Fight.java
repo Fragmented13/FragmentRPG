@@ -92,7 +92,7 @@ public final class Fight {
          * What styles did: enemy actions frozen, smites, Burns passed on, rolls that were a placed or kept die, dice the
          * Seer placed on enemies, burns and chills by a style's set faces, Smites on the Dawn Priest's two dice.
          */
-        public int weakMana, toppled, dazzles, frozen, smites, spreads, fates, placed, faceBurns, faceChills, dawnSmites;
+        public int steadies, killDraws, follows, weakMana, toppled, dazzles, frozen, smites, spreads, fates, placed, faceBurns, faceChills, dawnSmites;
         /** Reactions made (E3), by kind. */
         public final java.util.Map<React, Integer> reactions = new java.util.EnumMap<>(React.class);
 
@@ -139,6 +139,10 @@ public final class Fight {
     private Paint paint;
     /** Free Strikes a paint queued, played when the move is whole (a Payback's first): the front plays first. */
     private final java.util.ArrayDeque<Unit> strikes = new java.util.ArrayDeque<>();
+    /** (R2) Follow Shots called and not yet played, each {the Ranger, the foe}: played before the cards' free Strikes. */
+    private final java.util.ArrayDeque<Unit[]> follows = new java.util.ArrayDeque<>();
+    /** (R2) The member whose move is being played, for a Follow Shot's flip to hand the turn back to. */
+    private Unit acting;
     /** The rows are read from this pool in place of the jar's cards.json (a test's own card). */
     void pool(Cards c) {
         paint = new Paint(k, c, log);
@@ -409,6 +413,9 @@ public final class Fight {
             case ALLY -> {
                 if (t == null || t.hp <= 0 || !party.contains(t)) return s.name + " needs a party member that stands";
             }
+            case ENEMY -> {
+                if (t == null || t.hp <= 0 || !foes.contains(t)) return s.name + " needs an enemy that stands";
+            }
             default -> {
                 if (t != null) return s.name + " takes no target";
             }
@@ -421,6 +428,7 @@ public final class Fight {
         String problem = problem(o);
         if (problem != null) throw new IllegalArgumentException(problem);
         Unit u = waiting;
+        acting = u;
         ask = Ask.NONE;
         if (o.kind == Order.Kind.GUARD) {
             u.guard = true;
@@ -456,8 +464,19 @@ public final class Fight {
         switch (s.kind) {
             case ATTACK -> {
                 List<Unit> targets = s.target == Skill.Target.ALL ? area(u, s, tgt) : List.of(tgt);
+                if (s.target != Skill.Target.ALL && s.area == Skill.Area.LINE) {     // (R2) the line: the one behind it too
+                    List<Unit> line = new ArrayList<>(targets);
+                    line.addAll(Dice.behind(tgt));
+                    targets = line;
+                }
                 slot = targets.get(0).slot;
                 log.action(u, s, s.target == Skill.Target.ALL ? null : tgt);
+                if (o.steady && !quicked && u.classPower == UnitDef.Power.STEADY && u.uses > 0) {    // (R2) Steady: quick, this turn's shot
+                    u.uses--;                                                                       // keeps the higher of two
+                    u.steadied = true;
+                    result.steadies++;
+                    log.steady(u);
+                }
                 Roll r = roll(u, targets, s);
                 Key key = new Key(Order.Kind.SKILL, s, slot);
                 if (u.hero && u.flips > 0) {
@@ -526,6 +545,10 @@ public final class Fight {
                 log.used(u, s);
             }
             case TAUNT -> log.action(u, s, null);
+            case MARK -> {                      // (R2) Quarry: the party's crit is QUARRY_FACES lower against it
+                tgt.quarry = Math.max(tgt.quarry, (int) Param.sparam(u, s, "turns"));
+                log.quarry(u, s, tgt);
+            }
             case HOLD -> throw new IllegalArgumentException(s.name + " is a class power: order it as one");
         }
         if (s.kind == Skill.Kind.TAUNT || s.kind == Skill.Kind.BASTION) {
@@ -554,7 +577,8 @@ public final class Fight {
         Turning mode = turning;
         int offered = turnDie;
         if (mode != Turning.OWN && die >= 0 && die != offered) throw new IllegalArgumentException("the die offered is " + offered);
-        Unit holder = waiting, u = mode == Turning.OWN ? waiting : r.actor, enemy = pendingEnemy;
+        // (R2) a Follow Shot is rolled in another member's move: its flip ends that member's turn, not the Ranger's
+        Unit holder = waiting, u = r.follow ? acting : mode == Turning.OWN ? waiting : r.actor, enemy = pendingEnemy;
         Key key = pendingKey;
         pending = null;
         pendingKey = null;
@@ -690,6 +714,7 @@ public final class Fight {
         for (Unit p : party) {
             p.stepped = false;
             p.stepsRound = 0;
+            p.followed = false;
             p.paid = false;
             p.vigiled = false;
         }
@@ -730,6 +755,7 @@ public final class Fight {
             if (u.shieldT == 0) u.shield = 0.0;
         }
         if (u.dazzle > 0) u.dazzle--;          // Dazzle wears off as a Chill does (E4)
+        if (u.quarry > 0) u.quarry--;          // so does a Quarry (R2)
         if (u.hp < was) {
             u.unhurt = false;
             u.cower = 0;
@@ -799,6 +825,7 @@ public final class Fight {
             terms[i] = Dice.rolled(k, att, targets.get(i), s, false);
             two |= terms[i].mode() != 0;
         }
+        if (att.killdraw && Dice.shoots(att) && Dice.reach(k, att, s) == Dice.Reach.ARROW) att.killdraw = false;     // (R2) spent by the shot it sits on
         int fate = att.fate;
         if (fate == 0 && s.kind != Skill.Kind.HOLD && att.style == UnitDef.Style.SEER && att.kept != null && !att.kept.isEmpty()
                 && Collections.max(att.kept) >= Param.param(k, att, "SEER_HIGH")) {
@@ -995,6 +1022,7 @@ public final class Fight {
         boolean weakHit = false;            // a blow of this move landed on a weakness (E2)
         List<Unit> hitList = new ArrayList<>(), queued = new ArrayList<>();
         List<Paint.Glow> pglow = new ArrayList<>();      // (C3) the Afterglows a paint fires, played when the move is whole
+        List<Unit[]> called = new ArrayList<>();           // (R2) the Follow Shots this move calls
         for (Roll.Reading o : out) if (o.degree > Dice.MISS) hitList.add(o.target);
         int[] dealt = new int[out.size()];
         for (int idx = 0; idx < out.size(); idx++) {
@@ -1069,7 +1097,19 @@ public final class Fight {
             if (tgt.mayBe(UnitDef.Style.JUGGERNAUT) && deg >= Dice.HIT && ++tgt.blows >= 5) result.deeds.add(UnitDef.Style.JUGGERNAUT);
             boolean burning = tgt.burnT > 0, chilled = tgt.chill > 0;
             if (tgt.side == Unit.PARTY) result.hurt[Dice.inFront(tgt) ? 0 : 1] += Math.min(dmg, tgt.hp + tgt.shield);
+            int wasHp = tgt.hp;
             double soaked = deal(tgt, dmg, att);
+            if (tgt.side == Unit.ENEMIES && tgt.hp > 0 && !r.follow) {     // (R2) Follow Shot: a foe left under FOLLOW_AT of its health
+                for (Unit rr : tgt.opp) {
+                    double fa = Param.param(k, rr, "FOLLOW_AT");
+                    if (rr.reaction == UnitDef.Reaction.FOLLOW_SHOT && rr.hp > 0 && !rr.followed && fa > 0
+                            && wasHp >= fa * tgt.maxHp && fa * tgt.maxHp > tgt.hp) {
+                        rr.followed = true;
+                        called.add(new Unit[]{rr, tgt});
+                        break;
+                    }
+                }
+            }
             tgt.sigc = Math.min(100, tgt.sigc + k.SIG_PER_HIT);
             dealt[idx] = dmg;
             log.hit(r, o, dmg, soaked, side, light, paintedCrit, more, reCrit, guarded);
@@ -1250,6 +1290,18 @@ public final class Fight {
             }
         }
         for (int i = queued.size() - 1; i >= 0; i--) strikes.addFirst(queued.get(i));     // played when the move is whole, a Payback's first
+        if (Dice.shoots(att) && Dice.reach(k, att, s) == Dice.Reach.ARROW) {     // (R2) Kill Draw: the shot's cost back, and her next
+            boolean killed = false;                                                 // shot keeps the higher of two
+            for (Unit t : r.targets) killed |= t.hp == 0 && t.killer == att;
+            if (killed) {
+                double back = k.KILL_DRAW * Param.sparam(att, s, "cost");
+                att.mana = Math.min(att.maxMana, att.mana + back);
+                att.killdraw = true;
+                result.killDraws++;
+                log.killDraw(att, back);
+            }
+        }
+        for (int i = called.size() - 1; i >= 0; i--) follows.addFirst(called.get(i));    // played when the move is whole, after Payback
         if (pay != null && pay.hp > 0 && att.hp > 0 && Dice.cands(k, pay, data.strike(), att.team).contains(att)) {
             pay.paid = true;
             result.paybacks++;
@@ -1296,7 +1348,23 @@ public final class Fight {
      * key or the enemy whose turn it is goes with it, and flip() drains on.
      */
     private boolean drain(Key key, Unit enemy) {
-        while (!strikes.isEmpty()) {
+        while (!strikes.isEmpty() || !follows.isEmpty()) {
+            if (!follows.isEmpty()) {           // (R2) a Follow Shot: a Strike of the Ranger's at the foe, on its own d20
+                Unit[] ff = follows.poll();
+                Unit rr = ff[0], f = ff[1];
+                if (rr.hp <= 0 || f.hp <= 0 || !Dice.cands(k, rr, data.strike(), rr.opp).contains(f)) continue;
+                result.follows++;
+                log.followShot(rr);
+                Roll fr = roll(rr, List.of(f), data.strike());
+                fr.follow = true;
+                if (rr.hero && rr.flips > 0) {
+                    wait(fr, key, enemy, rr);
+                    return false;
+                }
+                finish(fr, key, enemy);
+                if (ask != Ask.NONE) return false;
+                continue;
+            }
             Unit u = strikes.poll();
             if (u.hp <= 0) continue;
             List<Unit> pool = new ArrayList<>();
@@ -1318,6 +1386,7 @@ public final class Fight {
 
     /** After a member's action: Signature charge, the tallies, what the fallen leave, and an Onrush's second action. */
     private void memberTail(Unit u, Key key) {
+        u.steadied = false;                 // (R2) Steady lasts this turn's shot (its Follow Shot and free Strikes too)
         u.sigc = Math.min(100, u.sigc + k.SIG_PER_ACTION);
         if (key.kind == Order.Kind.GUARD) result.guards++;
         else if (key.kind == Order.Kind.POWER) result.powerActions++;

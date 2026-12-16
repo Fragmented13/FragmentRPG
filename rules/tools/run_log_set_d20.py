@@ -1,6 +1,6 @@
 """Whole runs fight by fight, every roll printed (run_log_d20.py's lines, with the cards' notes), under the set the game
 plays and any keys given (KEY=value, KIND.key=value, TABLE.name=value, as setting() takes them): a coop and a solo run
-on each seed given with seeds=a,b,... (default 1,2). The Java simulator's "runlog-set" prints the same, and TablesTest
+on each seed given with seeds=a,b,... (default 1,2); parties=<written out, comma-separated> plays those in their place. The Java simulator's "runlog-set" prints the same, and TablesTest
 holds it to the fixtures made with it:
 
     python3 rules/tools/run_log_set_d20.py ELEMENTS=1 REACT=1 seeds=1,2 > rules/traces/d20/run_log_elements.txt
@@ -28,16 +28,20 @@ def logged(party, foes, rng, state=None, log=None, ambush=False):
 M.fight = logged
 M.NOTE = print
 M.setting("SET", M.PLAY)
-keys, seeds = [], [1, 2]
+keys, seeds, kinds = [], [1, 2], ["coop", "solo"]
 for a in sys.argv[1:]:
     k, v = a.split("=", 1)
     if k == "seeds":
         seeds = [int(x) for x in v.split(",")]
+    elif k == "parties":
+        kinds = v.split(",")
     else:
         M.setting(k, v)
         keys.append(a)
+for kind in kinds:
+    M.written_party(kind)
 for seed in seeds:
-    for kind in ("coop", "solo"):
+    for kind in kinds:
         print("run %s, seed %d, SET=play %s" % (kind, seed, " ".join(keys)))
         r = M.run(kind, M.Rng(seed), 2)
         print("run %s: cleared %d lost %s bought %d mins %r" % (

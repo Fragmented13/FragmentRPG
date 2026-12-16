@@ -11,9 +11,13 @@ import java.util.Locale;
  */
 public final class Skill {
     /** HOLD: a roll with no damage, read against each target's Ward (the Healer's Daybreak). */
-    public enum Kind { ATTACK, HEAL, SHIELD, COVER, REVIVE, TAUNT, BULWARK, BASTION, RALLY, HOLD }
+    public enum Kind { ATTACK, HEAL, SHIELD, COVER, REVIVE, TAUNT, BULWARK, BASTION, RALLY, HOLD,
+        /** The Ranger's Quarry (R2): marks an enemy; the party's crit is Rules.QUARRY_FACES lower against it. */
+        MARK }
 
-    public enum Target { ONE, ALL, ALLY, ALLIES, SELF }
+    public enum Target { ONE, ALL, ALLY, ALLIES, SELF,
+        /** One enemy, for a move that is not an attack (the Ranger's Quarry). */
+        ENEMY }
 
     public enum Keyword {
         BURN, CHILL, STAGGER, BUFFET;
@@ -23,7 +27,9 @@ public final class Skill {
     }
 
     /** What a move on several targets covers: the enemy's front rank, its back rank, or one rank of the caster's choice. */
-    public enum Area { FRONT, RANK, BACK }
+    public enum Area { FRONT, RANK, BACK,
+        /** (R2) The target and the first living back-rank enemy behind a front-rank one (the Ranger's Piercing Shot). */
+        LINE }
 
     /**
      * A move's element (the review of Dec 16, E1): fire and light put a Zombie down for good (Dice.staysDown); with
@@ -132,12 +138,15 @@ public final class Skill {
             case REVIVE, COVER, BASTION, RALLY -> target == Target.ALLIES;
             case TAUNT, BULWARK -> target == Target.SELF;
             case HOLD -> target == Target.ALL;
+            case MARK -> target == Target.ENEMY;
         };
         if (!fits) {
             throw new IllegalArgumentException(what + ": a " + kind.name().toLowerCase(Locale.ROOT) + " cannot have the target \""
                     + target.name().toLowerCase(Locale.ROOT) + "\"");
         }
-        if (area != null && !(kind == Kind.ATTACK && target == Target.ALL)) throw new IllegalArgumentException(what + ": only an attack on all has an area");
+        if (area == Area.LINE ? !(kind == Kind.ATTACK && target == Target.ONE) : area != null && !(kind == Kind.ATTACK && target == Target.ALL)) {
+            throw new IllegalArgumentException(what + ": only an attack on all has an area (a line: an attack on one)");
+        }
     }
 
     /**

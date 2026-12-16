@@ -156,6 +156,9 @@ camp actions, events as checks, the nemesis, a boss that acts between turns.
 Every random draw comes from rules_v0's Rng (SplitMix64). A d20 is 1 + int(unit() * 20), a d4 is 1 + int(unit() * 4).
 A move draws in this order: its d20; a second d20 if any of its targets makes it two dice; the attacker's Chill d4;
 the d4 of its side's chant; then, target by target, the Buffet d4.
+The Ranger (RANGER=1) adds no draw to a move's own order: Kill Draw and Steady give her shot two dice, which the rule
+above draws as its second d20. After a move is whole, in this order: Payback's Strike, then each Follow Shot it called
+(a Strike of the Ranger's, drawing as any move), then the cards' free Strikes.
 """
 import sys
 
@@ -287,6 +290,13 @@ D = dict(
     OVERHEAL_SHIELD=0,  # Payback is a Heavy Blow, unpaid; what a mend heals past full is a shield, up to this share of
     DAWN_MEND=0,        # the ally's health; 1, Daybreak also mends each other ally by Vigil's amount; 1, once a fight
     GRIT_FREE=0,        # Grit under a third of his health costs no use
+    # the Ranger (the classes lane's spec, section 5; working names, a proposal): her class exists only with RANGER=1
+    RANGER=0,           # 1: the Ranger may sit in a party written out (Ranger/Bear+Wolf+Owl); 0: she is not there at all
+    KILL_DRAW=1.0,      # her rule, Kill Draw: a shot of hers that kills gives back this share of its cost, and her next
+                        # shot keeps the higher of two dice
+    FOLLOW_AT=0.2,      # her reaction, Follow Shot: a blow that leaves a foe under this share of its health is answered
+                        # with a Strike of hers at it, once a round (0: none)
+    QUARRY_FACES=2,     # Quarry: the party's crit face is this many lower against her quarry (never below 16)
     ONRUSH_SIDE=0,      # (C3) 1: declaring Onrush gives a sidestep back, never above his most (Unbroken)
     ALLY_FLIPS=0,       # (C3) uses a fight of the holder's flip on another party member's attack roll (Second Sight)
     ALLY_FLIP_D4=0,     # (C3) 1: that member also takes a d4 on its next attack roll
@@ -402,13 +412,38 @@ WEAK_RESIST = {"Zombie": (("fire", "light"), ("ice",)), "Ghoul": (("light",), ("
                "Trork Chieftain": (("ice",), ("fire",))}
 for _n, (_w, _r) in WEAK_RESIST.items():
     ENEMIES[_n]["weak"], ENEMIES[_n]["resist"] = list(_w), list(_r)
-POWER = {"Tank": "Grit", "Warrior": "Onrush", "Mage": "Draw Deep", "Healer": "Daybreak"}       # working names
+POWER = {"Tank": "Grit", "Warrior": "Onrush", "Mage": "Draw Deep", "Healer": "Daybreak", "Ranger": "Steady"}  # working names
 REACT = {"Tank": ("Step In", "STEP_IN"), "Warrior": ("Payback", "PAYBACK"), "Mage": ("Afterglow", "AFTERGLOW"),
+         "Ranger": ("Follow Shot", "FOLLOW_AT"),
          "Healer": ("Vigil", "VIGIL")}          # a class's first reaction and the key that turns it off
 # What a class lets go when a level brings a skill past CARRY: the first of these it carries, else the new skill.
 # It is the simulated player's pick, and what a hero met at a level outside a run carries. Each is the skill the
 # simulated player used least from level 9 when it carried every skill (tools/lets_go_d20.py measures the others)
-LETS_GO = {"Tank": ("Taunt",), "Warrior": ("Rally",), "Mage": ("Explosion",), "Healer": ("Circle",)}
+LETS_GO = {"Tank": ("Taunt",), "Warrior": ("Rally",), "Mage": ("Explosion",), "Healer": ("Circle",), "Ranger": ("Quarry",)}
+# The Ranger (RANGER=1; the classes lane's spec, section 5): back rank, blows on any target from the back. Her Strike
+# is an arrow (STRIKE_REACH), her arrows ignore COVER, a kill by her shot gives its cost back (Kill Draw). Her skills
+# are in SK (inert: nobody else carries them), her template is apart from rules_v0's HEROES.
+RANGER_T = dict(w=(5, 1, 6, 3, 4, 3), resolve=3, threat=1.5,
+                kit=[(1, "Strike"), (1, "Aimed Shot"), (3, "Pinning Shot"), (5, "Arrow Rain"), (7, "Quarry"),
+                     (9, "Piercing Shot")])
+STRIKE_REACH = {"Ranger": "arrow"}      # a class whose Strike is a shot (the hook strikeReach)
+for _sk in (S("Aimed Shot", 6, mult=1.7), S("Pinning Shot", 8, mult=1.1, kw="stagger", chance=0.35, turns=2),
+            S("Arrow Rain", 12, mult=0.7, target="all"), S("Quarry", 6, kind="mark", target="enemy", turns=3),
+            S("Piercing Shot", 10, mult=1.5), S("Skyfall", 0, mult=1.3, target="all")):
+    _sk.update(FIELDS, reach="arrow")
+    SK[_sk["name"]] = R0.SK[_sk["name"]] = _sk    # rules_v0's Unit reads a template's kit from its own SK
+SK["Arrow Rain"]["area"] = "back"
+SK["Piercing Shot"]["area"] = "line"   # the target and the one behind it
+RANGER_SKILLS = ("Aimed Shot", "Pinning Shot", "Arrow Rain", "Quarry", "Piercing Shot", "Skyfall")
+
+
+def class_t(name):
+    """A hero class's template: rules_v0's HEROES, and the Ranger's with RANGER=1."""
+    if name == "Ranger":
+        if not D["RANGER"]:
+            raise ValueError("the Ranger needs RANGER=1")
+        return RANGER_T
+    return HEROES[name]
 # Subclasses (TRADES=1): what each gives up, as measured on Dec 13 (tools/subclasses_d20.py; the first drafts that
 # were far from the plain class were the Fire Mage's Frost Bolt, the Crusader's Payback alone and the Warden's Taunt).
 # Kit changes: lose, a skill it never learns; early, a skill it learns at level 1 in place of the one lost; react: None,
@@ -587,6 +622,7 @@ AI["Wolf"] = [("Bite", 3, None), ("Pounce", 1, "pounce"), ("Howl", 1, "once")]  
 # (check_d20.py holds that), kept for good: the Wolf of the party has 9 and the enemies' Wolf 8, as there.
 NUM = {
     "Tank": (16, 14, "front", 4), "Warrior": (14, 13, "front", 6), "Mage": (11, 16, "back", 5), "Healer": (12, 17, "back", 5),
+    "Ranger": (12, 13, "back", 7),
     "Bear": (14, 12, "front", 4), "Wolf": (13, 11, "front", 9), "Owl": (12, 15, "back", 6),
     "Zombie": (9, 10, "front", 4), "Ghoul": (14, 12, "front", 8), "Skeleton Archer": (13, 13, "back", 6),
     "Trork Warrior": (14, 14, "front", 5), "Trork Doctor Witch": (11, 16, "back", 5),
@@ -695,6 +731,8 @@ class Unit(R0.Unit):
         self.marks = set()                  # (C3) the seats whose Grudge marks it
         self.steps_round = 0                # (C3) attacks its Step In covered this round
         self.allyflips_used, self.foeflip_round = 0, None     # (C3) Second Sight's uses, Thread Turner's round
+        self.killdraw = self.steadied = self.followed = False    # (Ranger) Kill Draw waiting; Steady this turn; Follow
+        self.quarry = 0                     # Shot used this round. Turns a Ranger's Quarry has left on this enemy
         self.painted, self.skip, self.d4_owed = {}, 0, False    # rows fired (once), actions to lose, a d4 owed
         # the seat that laid each status (E1): a party member's index, or an enemy's slot; None: nobody yet
         self.burn_by = self.chill_by = self.buffet_by = self.stag_by = self.dazzle_by = None
@@ -1178,7 +1216,33 @@ def in_front(u):
 def reach(u, skl):
     if skl["stat"] == "magic" or (skl["name"] == "Strike" and K["STRIKE_MAGIC"] * u.magic > u.power):
         return "spell"
+    if skl["name"] == "Strike" and u.hero and STRIKE_REACH.get(u.name):     # a class whose Strike is a shot
+        return STRIKE_REACH[u.name]
     return "arrow" if skl["reach"] == "arrow" else "melee"
+
+
+def behind(t):
+    """A line's second target: the first living enemy of the back rank behind a front-rank target (none behind a back)."""
+    if t.rank != "front":
+        return []
+    return [f for f in t.team if f.hp > 0 and f.rank == "back"][:1]
+
+
+def steady_pays(u, s, t):
+    """The simulated player's Steady: only on a shot whose roll it makes the higher of two (not already so by Kill
+    Draw, or cancelled), and only on a shot she pays for, her Signature, or one at a mini-boss or a boss."""
+    if not (s["kind"] == "attack" and reach(u, s) == "arrow" and (sparam(u, s, "cost") > 0 or s is u.sig or t.big)):
+        return False
+    before = rolled(u, t, s)[3]
+    u.steadied = True
+    after = rolled(u, t, s)[3]
+    u.steadied = False
+    return after > before
+
+
+def shoots(u):
+    """Is u a hero whose shots ignore COVER and carry Kill Draw (the Ranger)?"""
+    return u.hero and u.name == "Ranger"
 
 
 def cands(u, skl, team):
@@ -1227,6 +1291,8 @@ def crit_from(att, tgt=None):
     cf = ustat(att, "crit_face", 0)        # a card's faces lower, never below 17
     if cf:
         frm = max(17, frm + int(cf))
+    if tgt is not None and tgt.quarry > 0:  # a Ranger's quarry: the party's crit QUARRY_FACES lower, never below 16
+        frm = max(16, frm - int(D["QUARRY_FACES"]))
     if tgt is not None and tgt.dazzle > 0:  # a dazzled target (E4): a face lower, never below 16
         frm = max(16, frm - int(D["DAZZLE_FACE"]))
     return frm
@@ -1280,7 +1346,7 @@ def rolled(att, tgt, skl, guard=None):
     r = reach(att, skl)
     spell = r == "spell"
     number = tgt.wardn if spell else tgt.armour
-    if r == "arrow" and tgt.rank == "back" and any(x.hp > 0 and x.rank == "front" for x in tgt.team):
+    if r == "arrow" and tgt.rank == "back" and any(x.hp > 0 and x.rank == "front" for x in tgt.team) and not shoots(att):
         number += D["COVER"]
     if not spell and tgt.side == 0 and guarded_by_crusader(tgt):
         number += crusade_cover(tgt)
@@ -1302,6 +1368,8 @@ def rolled(att, tgt, skl, guard=None):
     if tgt.wild:
         mode += 1
     if att.pack and mates(att):
+        mode += 1
+    if shoots(att) and r == "arrow" and (att.killdraw or att.steadied):     # Kill Draw or Steady: the higher of two
         mode += 1
     if steps_in(att, tgt) is not None:
         mode -= 1
@@ -1535,13 +1603,15 @@ def spent(att, res):
         res["lost"][att.side] += 1
 
 
-def attack(att, targets, skl, rng, log, res, free=False):
+def attack(att, targets, skl, rng, log, res, free=False, follow=False):
     """One move against its targets. Draws: the d20; a second one if a target makes it two dice; the attacker's
     Chill d4; then the Buffet d4 of each target that has one. A hero may then flip one of its dice."""
     groups = [targets] if D["ONE_ROLL"] else [[t] for t in targets]
     pay = glow = None
     strikes = []                        # free Strikes a paint queued, played when the move is whole
     pglow = []                          # (C3) the Afterglows a paint fires, played when the move is whole
+    follows = []                        # (Ranger) Follow Shots this move called, played when it is whole
+    shot = shoots(att) and reach(att, skl) == "arrow"     # a Ranger's shot: Kill Draw's terms
     weak_hit = False                    # a blow of this move landed on a weakness (E2)
     paints = painter(att, skl)
     for group in groups:
@@ -1555,6 +1625,8 @@ def attack(att, targets, skl, rng, log, res, free=False):
                     t.shield_t = max(t.shield_t, 1)
                     log and log("    %s's Shield Wall: %s is shielded" % (s.name, t.name))
         terms = [rolled(att, t, skl) for t in group]       # the roll's terms, read once, before a Step In is spent
+        if shot and att.killdraw:       # Kill Draw's higher of two is spent by the shot it sits on
+            att.killdraw = False
         modes = [t[3] for t in terms]
         fate = att.fate
         if fate is None and att.style == "seer" and att.portent and max(att.portent) >= param(att, "SEER_HIGH"):
@@ -1735,10 +1807,19 @@ def attack(att, targets, skl, rng, log, res, free=False):
                 if tgt.blows >= 5:
                     res["deeds"].add("juggernaut")
             burning = tgt.burn_t > 0
+            was_hp = tgt.hp
             chilled = tgt.chill > 0
             if tgt.side == 0:
                 res["hurt"][0 if in_front(tgt) else 1] += min(dmg, tgt.hp + tgt.shield)
             deal(tgt, dmg, att)
+            if tgt.side == 1 and tgt.hp > 0 and not follow:      # Follow Shot: a foe left under FOLLOW_AT of its health
+                for r in tgt.opp:
+                    fa = param(r, "FOLLOW_AT")
+                    if (r.react == "Follow Shot" and r.hp > 0 and not r.followed and fa > 0
+                            and was_hp >= fa * tgt.max_hp > tgt.hp):
+                        r.followed = True
+                        follows.append((r, tgt))
+                        break
             tgt.sigc = min(100, tgt.sigc + K["SIG_PER_HIT"])
             log and log("  %s %s %s: rolls %s, needs %d: %s for %d (%d left)" % (
                 att.name, skl["name"], tgt.name, roll, need, word, dmg, tgt.hp))
@@ -1902,6 +1983,17 @@ def attack(att, targets, skl, rng, log, res, free=False):
         res["re"]["payback"] += 1
         log and log("  %s: Payback" % pay.name)
         attack(pay, [att], SK["Heavy Blow"] if param(pay, "PAYBACK_HEAVY") else SK["Strike"], rng, log, res)
+    if shot and any(t.hp == 0 and t.killer is att for t in targets):     # Kill Draw: the shot's cost back, and the next
+        back = D["KILL_DRAW"] * sparam(att, skl, "cost")                     # shot keeps the higher of two
+        att.mana = min(att.max_mana, att.mana + back)
+        att.killdraw = True
+        res["st"]["killdraw"] = res["st"].get("killdraw", 0) + 1
+        log and log("    %s's Kill Draw: %d mana back" % (att.name, back))
+    for r, f in follows:                # Follow Shot: a Strike of hers at the foe, on its own d20
+        if r.hp > 0 and f.hp > 0 and f in cands(r, SK["Strike"], r.opp):
+            res["re"]["follow"] = res["re"].get("follow", 0) + 1
+            log and log("  %s: Follow Shot" % r.name)
+            attack(r, [f], SK["Strike"], rng, log, res, follow=True)
     for u in strikes:                   # a paint's free Strike at another living enemy: the simulated player's pick
         pool = [f for f in cands(u, SK["Strike"], u.opp) if f.hp > 0] if u.hp > 0 else []
         if pool:
@@ -2156,7 +2248,9 @@ def choose_action(u, party, foes, state):
             else:           # the cowering are left alone while anyone else is in reach; if not, one is woken
                 pool = cands(u, s, foes)
                 wake = any(f.cower == 0 for f in pool)
-                v, tgt = max(((attack_value(u, f, s, wake), f) for f in pool), key=lambda x: (x[0], -x[1].slot))
+                v, tgt = max(((attack_value(u, f, s, wake) + (sum(attack_value(u, b, s) for b in behind(f))
+                                                              if s["area"] == "line" else 0.0), f) for f in pool),
+                             key=lambda x: (x[0], -x[1].slot))
         elif k == "heal":
             b, mul = sparts(u, s, "mult")
             amt = u.magic * b * mul * mend_more(u)
@@ -2185,6 +2279,11 @@ def choose_action(u, party, foes, state):
         elif k == "rally":
             if not any(p.rally > 0 for p in allies) and sum(f.hp for f in live) > 40:
                 v = 0.2 * s["turns"] * sum(1.2 * max(p.power, p.magic) for p in allies)
+        elif k == "mark":                   # Quarry: on the enemy that will live longest, while none is marked
+            if live and not any(f.quarry > 0 for f in live):
+                tgt = max(live, key=lambda f: (f.hp + f.shield, -f.slot))
+                v = (D["QUARRY_FACES"] / 20.0) * sparam(u, s, "turns") * 0.5 * sum(
+                    max(p.power, p.magic) * (p.critpow - 1.0) for p in allies)
         elif k == "revive":
             v = sum(0.6 * p.max_hp for p in party if p.hp <= 0) + sum(
                 min(u.magic * sparts(u, s, "mult")[0] * sparts(u, s, "mult")[1] * mend_more(u), p.max_hp - p.hp) * 0.8
@@ -2314,7 +2413,14 @@ def act(u, party, foes, rng, state, log, res, again=False):
             u.mana = min(u.max_mana, u.mana + K["STRIKE_FLOW"] * u.flow * ustat(u, "flow", 1.0) * D["STRIKE_FLOW_BY"].get(u.name, 1.0))
         k = s["kind"]
         if k == "attack":
-            attack(u, tgt if isinstance(tgt, list) else [tgt], s, rng, log, res)
+            tg = tgt if isinstance(tgt, list) else [tgt] + (behind(tgt) if s["area"] == "line" else [])
+            if not quick and u.cp == "Steady" and u.cp_uses > 0 and steady_pays(u, s, tg[0]):
+                u.cp_uses -= 1              # Steady: quick, this turn's shot keeps the higher of two
+                u.steadied = True
+                res["st"]["steady"] = res["st"].get("steady", 0) + 1
+                log and log("  %s: Steady" % u.name)
+            attack(u, tg, s, rng, log, res)
+            u.steadied = False
         elif k in ("heal", "revive"):
             b, mul = sparts(u, s, "mult")
             amt = int(u.magic * b * mul * mend_more(u) + 0.5)
@@ -2353,6 +2459,9 @@ def act(u, party, foes, rng, state, log, res, again=False):
             for p in allies:
                 p.rally = sparam(u, s, "turns")
             log and log("  %s %s" % (u.name, s["name"]))
+        elif k == "mark":                   # Quarry
+            tgt.quarry = max(tgt.quarry, int(sparam(u, s, "turns")))
+            log and log("  %s %s on %s" % (u.name, s["name"], tgt.name))
         if k in ("taunt", "bastion"):
             u.taunt = max(u.taunt, sparam(u, s, "turns") + ustat(u, "taunt", 0))
             for f in live:
@@ -2392,6 +2501,8 @@ def upkeep(u, log):
     R0.upkeep(u, log)
     if u.dazzle > 0:                    # Dazzle wears off as a Chill does (E4)
         u.dazzle -= 1
+    if u.quarry > 0:                    # so does a Quarry
+        u.quarry -= 1
     if u.hp < was:
         u.unhurt, u.cower = False, 0
 
@@ -2464,6 +2575,7 @@ def fight(party, foes, rng, state=None, log=None, ambush=False):
         for p in party:
             p.stepped = p.paid = p.vigiled = p.stepped2 = False
             p.steps_round = 0
+            p.followed = False
         for e in foes:
             while e.hp > 0 and len(e.intents) < e.acts():
                 e.intents.append(choose_intent(e, party, foes, rng))
@@ -2618,7 +2730,7 @@ def known(tmpl, level):
 
 def template(name, style=None):
     """A hero class's template; a subclass's (TRADES) without the skill it gives up, and with any it learns early."""
-    t = HEROES[name]
+    t = class_t(name)
     tr = TRADE.get(style) if trades() and style else None
     if not tr or not (tr.get("lose") or tr.get("early")):
         return t
@@ -2651,6 +2763,8 @@ def hero(name, level):
     u = Unit(name, template(name, style), level, 0, K["HERO_BASE"], gear=R0.gear(level), traits=level // K["HERO_TRAIT_EVERY"], hero=True)
     if D["CARRY"]:
         u.kit = [SK[n] for n in carried(name, level, style)]
+    if name == "Ranger":
+        u.sig = SK["Skyfall"]           # her Signature: one roll, read by each foe
     u.style = style
     tr = TRADE.get(style) if trades() and style else None
     if tr:                              # a subclass gives something up: kit changes, then its numbers (TRADE)
@@ -2722,6 +2836,9 @@ def party_scale(kind):
         lone = D["SEAT_LONE"].get("%s/%s" % (heroes[0], "+".join(sorted(allies))))
         if lone is not None:
             return lone
+        if D["SEAT_LONE"]:              # the table is in use and does not name this company: a plain 1, the weight
+            return 1.0                  # the Mage's own company has. (The weights below are fitted to parties of
+                                        # several heroes: summed for one hero they gave a Ranger alone 0.4 and every run.)
     # an ally of a kind SEAT_W names weighs that; any other, "ally"
     return sum(D["SEAT_W"].get(h, 1.0) for h in heroes) + sum(D["SEAT_W"].get(a, D["SEAT_W"]["ally"]) for a in allies)
 
@@ -3228,6 +3345,22 @@ if _ERR:
 
 # ---- the commands
 
+def written_party(name):
+    """A party written out, registered as a kind: heroes joined by +, then / and the allies joined by +
+    (Ranger/Bear+Wolf+Owl; Tank+Warrior+Ranger+Healer). The four named parties are never rewritten."""
+    if name in PARTIES:
+        return name
+    heroes, _, allies = name.partition("/")
+    hs, al = tuple(heroes.split("+")), tuple(a for a in allies.split("+") if a)
+    for h in hs:
+        class_t(h)                      # refuses the Ranger without RANGER=1, and a class that does not exist
+    for a in al:
+        ALLIES[a]
+    PARTIES[name], HEROES_IN[name] = (hs, al), len(hs)
+    return name
+
+
+
 def cmd_fights(n, kinds=("coop", "solo")):
     stages = plan()
     picks = [1, 4, 5, 9, 13, 14, 18, 22, 23, 27]
@@ -3409,12 +3542,15 @@ def setting(key, val):
 
 
 if __name__ == "__main__":
-    args = [a for a in sys.argv[1:] if "=" not in a]
-    kinds = [a for a in args if a in PARTIES] or ["coop", "solo"]
-    args = [a for a in args if a not in PARTIES]
     for a in sys.argv[1:]:
         if "=" in a:
             setting(*a.split("="))
+    for a in sys.argv[1:]:              # a party written out: Ranger/Bear+Wolf+Owl, Tank+Warrior+Ranger+Healer
+        if "=" not in a and ("/" in a or "+" in a):
+            written_party(a)
+    args = [a for a in sys.argv[1:] if "=" not in a]
+    kinds = [a for a in args if a in PARTIES] or ["coop", "solo"]
+    args = [a for a in args if a not in PARTIES]
     cmd = args[0] if args else "fights"
     arg = int(args[1]) if len(args) > 1 else None
     if cmd == "tune":

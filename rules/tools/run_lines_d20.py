@@ -3,7 +3,11 @@ allowed: the party, the run's number, stages cleared, the stages lost at, potion
 precision. The Java rules must give the same lines (d20's TablesTest).
 
     python3 rules/tools/run_lines_d20.py [n=300] > rules/traces/d20/run_lines.txt
-    python3 rules/tools/run_lines_d20.py 300 SET=play > rules/traces/d20/run_lines_cards.txt   (the set the game plays)"""
+    python3 rules/tools/run_lines_d20.py 300 SET=play > rules/traces/d20/run_lines_cards.txt   (the set the game plays)
+    python3 rules/tools/run_lines_d20.py 100 SET=play parties=Tank/Bear+Wolf+Owl,Healer/Bear+Bear+Owl   (parties written out)
+
+parties=: a comma-separated list of parties written out, heroes then a slash then allies, a plus between names (the
+Java simulator's own way of writing a party): these are played, in that order, in place of the model's four."""
 import os
 import sys
 
@@ -11,11 +15,16 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import rules_d20 as M
 
 args = [a for a in sys.argv[1:] if "=" not in a]
+kinds = list(M.PARTIES)
 for a in sys.argv[1:]:
-    if "=" in a:
+    if a.startswith("parties="):
+        kinds = a.split("=", 1)[1].split(",")
+    elif "=" in a:
         M.setting(*a.split("=", 1))
+for kind in kinds:                          # a party written out: the model's written_party (after the keys: RANGER)
+    M.written_party(kind)
 n = int(args[0]) if args else 300
-for kind in M.PARTIES:
+for kind in kinds:
     rng = M.Rng(77)
     for i in range(1, n + 1):
         r = M.run(kind, rng, 2)

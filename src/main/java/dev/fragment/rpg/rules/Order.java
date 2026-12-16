@@ -13,11 +13,23 @@ public final class Order {
      * choice: any enemy of the rank meant (null: the first it may cover). Null otherwise.
      */
     public final Unit target;
+    /** (R2) The Ranger's Steady with this shot: quick, its roll keeps the higher of two. */
+    public final boolean steady;
 
     private Order(Kind kind, Skill skill, Unit target) {
+        this(kind, skill, target, false);
+    }
+
+    private Order(Kind kind, Skill skill, Unit target, boolean steady) {
         this.kind = kind;
         this.skill = skill;
         this.target = target;
+        this.steady = steady;
+    }
+
+    /** This order with the Ranger's Steady declared on it (the fight takes it if she may). */
+    public Order steadied() {
+        return new Order(kind, skill, target, true);
     }
 
     public static Order guard() {

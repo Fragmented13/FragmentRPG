@@ -63,6 +63,8 @@ public final class Roll {
     List<Unit> steps = List.of();
     /** (C3) Second Sight was looked for on this roll. */
     boolean sought;
+    /** (R2) A Follow Shot: it calls no Follow Shot itself. */
+    boolean follow;
     /** The dice as they lie, read against each target. */
     public List<Reading> readings;
 
