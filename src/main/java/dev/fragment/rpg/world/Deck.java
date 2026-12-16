@@ -203,7 +203,34 @@ final class Deck {
         };
         if (slot == SIGNATURE && u.sigc < 100) how = "Not charged yet (" + Math.max(0, u.sigc) + "%)";
         else if (s.cost > u.mana) how = "Not enough mana";
+        // with the elements (Rules.ELEMENTS, the review of Dec 16) the card names the move's own element, as the rules read it
+        Skill.Element tag = k.ELEMENTS != 0 ? dev.fragment.rpg.rules.Dice.element(k, u, s) : null;
+        if (tag != null) element = tag.word();
         String kind = (slot == SIGNATURE ? "Signature" : "Skill") + (element == null || element.equals("plain") ? "" : "  \u00b7  " + cap(element));
         return new BattleHud.Card(skillPiece(shown(u, s)), shown(u, s), kind, lines, how, note);
+    }
+
+    /**
+     * An enemy's card (the review of Dec 16, E2): its health, Armour and Ward, and with the elements what it is weak to and
+     * resists, in words. Plain lines of the shipped card, no new texture or property.
+     */
+    BattleHud.Card foeCard(Unit e) {
+        List<BattleHud.Line> lines = new ArrayList<>();
+        lines.add(new BattleHud.Line("Health", e.hp + " / " + e.maxHp, null));
+        lines.add(new BattleHud.Line("Armour", e.armour + ", Ward " + e.ward, null));
+        if (k.ELEMENTS != 0) {
+            lines.add(new BattleHud.Line("Weak", words(e.weak), null));
+            lines.add(new BattleHud.Line("Resists", words(e.resist), null));
+        }
+        String kind = "Enemy  \u00b7  " + (e.rank == UnitDef.Rank.FRONT ? "Front" : "Back") + (e.big ? "  \u00b7  Boss" : "");
+        return new BattleHud.Card("Skill_Lock", e.name, kind, lines, "Click it to aim", "");
+    }
+
+    /** Elements in words: "Fire and light", "Ice"; "Nothing" for none. */
+    static String words(java.util.Set<Skill.Element> es) {
+        List<String> w = new ArrayList<>();
+        for (Skill.Element x : es) w.add(w.isEmpty() ? cap(x.word()) : x.word());
+        if (w.isEmpty()) return "Nothing";
+        return w.size() == 1 ? w.get(0) : String.join(", ", w.subList(0, w.size() - 1)) + " and " + w.get(w.size() - 1);
     }
 }
