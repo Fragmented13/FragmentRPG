@@ -515,6 +515,37 @@ class UiMarkupTest {
         for (int[] r : BattleHud.foeRects(foes)) assertTrue(r[1] + r[3] < 1080, "the five plates stay on the screen");
     }
 
+    /**
+     * (C4) Second Sight's and Thread Turner's asks, as Input.offerTurn draws them from the flip's pieces: their card and
+     * the ribbon's two lines hit the markup, and the question fits the ribbon's second line for every creature's name.
+     */
+    @Test
+    void theTurnAsksHitTheMarkup() throws IOException {
+        Rules k = Rules.defaults();
+        RulesData data = RulesData.defaults();
+        Deck deck = new Deck(k, Actions.defaults(), Look.load(), kit);
+        Set<String> ids = ids(BattleHud.FILES);
+        for (dev.fragment.rpg.rules.Fight f : List.of(dev.fragment.rpg.rules.TurnAsks.secondSight(),
+                dev.fragment.rpg.rules.TurnAsks.threadTurner("Trork Chieftain"), dev.fragment.rpg.rules.TurnAsks.threadTurner("Aberrant Brute"))) {
+            assertEquals(dev.fragment.rpg.rules.Fight.Ask.FLIP, f.asks());
+            boolean foe = f.turning() == dev.fragment.rpg.rules.Fight.Turning.FOE;
+            BattleHud.Card card = Input.turnCard(k, deck, f.roll(), f.waiting(), f.turnDie(), foe);
+            assertTrue(kit.has(card.piece()));
+            for (BattleHud.Line l : card.lines()) {
+                assertTrue(l.name().length() <= 7, l.name());
+                assertTrue(l.value().length() <= 34, l.value());
+            }
+            UICommandBuilder cmd = new UICommandBuilder();
+            BattleHud.card(cmd, kit, card);
+            BattleHud.ribbon(cmd, kit, foe ? "Thread Turner" : "Second Sight", Input.ask(f.roll().actor));
+            check(cmd, ids, card.title());
+        }
+        dev.fragment.rpg.rules.Stage st = dev.fragment.rpg.rules.Run.plan(k).get(0);
+        for (UnitDef d : data.enemies()) assertTrue(Input.ask(Unit.enemy(k, d, st, k.NORMAL, false, 1)).length() <= BattleHud.RIBBON_DIE, d.name);
+        for (UnitDef d : data.allies()) assertTrue(Input.ask(Unit.ally(k, d, 1)).length() <= BattleHud.RIBBON_DIE, d.name);
+        for (UnitDef d : data.heroes()) assertTrue(Input.ask(Unit.hero(k, d, 1)).length() <= BattleHud.RIBBON_DIE, d.name);
+    }
+
     /** A second net under the first: no "#Rpg..." written anywhere in the world's code is a name no markup starts an id with. */
     @Test
     void noSourceNamesAnElementTheMarkupLacks() throws IOException {

@@ -302,6 +302,39 @@ final class Input {
         b.plugin.info("fight %s: %s may flip a %d to a %d", Long.toHexString(b.startedAt), r.actor.name, r.dice[die], alt[die]);
     }
 
+    /**
+     * (C3) Second Sight or Thread Turner asks the holder: "Turn Bear's die with your flip?" With the flip's own pieces: its
+     * card (the die as it lies and turned, the holder's flips) and the ribbon's two lines (the card's name, the question).
+     * A refusal keeps the die. In an enemy's turn it waits as a Payback's flip does.
+     */
+    static void offerTurn(Battle b, BattleUnit m, Roll r, int die, boolean foe) {
+        long now = System.currentTimeMillis();
+        if (!b.barUp) PanelCue.barUp(b, m, now);
+        UICommandBuilder cmd = new UICommandBuilder();
+        BattleHud.card(cmd, b.kit, turnCard(b.k, b.deck, r, m.unit, die, foe));
+        b.hud.send(cmd);
+        PanelCue.ribbon(b, foe ? "Thread Turner" : "Second Sight", ask(r.actor), now, 120_000);
+        b.plugin.info("fight %s: %s may turn %s's %d to a %d", Long.toHexString(b.startedAt), m.unit.name, r.actor.name, r.dice[die], 21 - r.dice[die]);
+    }
+
+    /** The card of a turn of another's die: the die as it lies and turned, and the holder's flips. */
+    static BattleHud.Card turnCard(dev.fragment.rpg.rules.Rules k, Deck deck, Roll r, Unit holder, int die, boolean foe) {
+        int[] alt = r.alt(die);
+        List<BattleHud.Line> lines = new ArrayList<>();
+        lines.add(new BattleHud.Line("Rolled", Flips.says(k, r, r.readings, r.dice), BattleHud.INK));
+        lines.add(new BattleHud.Line("Turned", Flips.says(k, r, foe ? r.readNow(k, alt) : r.read(k, alt), alt), Deck.GREEN));
+        lines.add(new BattleHud.Line("Flips", holder.flips + " left until a camp", BattleHud.SIG));
+        String piece = deck.skillPiece(deck.shown(r.actor, r.skill));
+        return new BattleHud.Card(piece, foe ? "Thread Turner" : "Second Sight", holder.name + "'s flip", lines, "Left keeps, right turns", "");
+    }
+
+    /** The ribbon's question for a turn of another's die: "Turn Bear's die with your flip?", shorter where it would not fit. */
+    static String ask(Unit roller) {
+        String who = roller.side == Unit.ENEMIES ? "the " + roller.name : roller.name;
+        String q = "Turn " + who + "'s die with your flip?";
+        return q.length() <= BattleHud.RIBBON_DIE ? q : "Turn " + who + "'s die?";
+    }
+
     private static void note(Battle b, BattleUnit m, String text) {
         // the rules' own reasons start small ("not enough mana for Fireball"): on the card they start a line
         b.note = text == null || text.isEmpty() ? text : Character.toUpperCase(text.charAt(0)) + text.substring(1);

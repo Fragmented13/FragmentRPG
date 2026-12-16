@@ -400,6 +400,8 @@ final class BattleHud extends CustomUIHud {
 
     /** The most letters and spaces the ribbon's one line holds (26 px, spaced 3: "Fireball  7 · needs 6" fits). */
     static final int RIBBON_LINE = 22;
+    /** The widest the ribbon's second line holds: its 420 px at the 16 pt letters with their spacing, about 12 px a letter. */
+    static final int RIBBON_DIE = 34;
 
     /**
      * A move's name and its die (null: the name alone). Both on one line where they fit it; else the name above and the

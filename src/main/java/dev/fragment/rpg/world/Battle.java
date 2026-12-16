@@ -1164,7 +1164,8 @@ final class Battle {
         BattleUnit m = of(w);
         if (fight.asks() == Fight.Ask.FLIP) {
             Roll r = fight.roll();
-            int die = Flips.worth(k, r);
+            boolean other = fight.turning() != Fight.Turning.OWN;      // (C3) Second Sight or Thread Turner: the rules offer it
+            int die = other ? fight.turnDie() : Flips.worth(k, r);      // only when the model's player would turn that die
             if (die < 0 || m == null) {
                 fight.flip(-1);
                 fight.advance();
@@ -1173,7 +1174,8 @@ final class Battle {
             }
             flipDie = die;
             state = State.CHOOSING;
-            Input.offerFlip(this, m, r, die);
+            if (other) Input.offerTurn(this, m, r, die, fight.turning() == Fight.Turning.FOE);
+            else Input.offerFlip(this, m, r, die);
             return;
         }
         flipDie = -1;
@@ -1837,6 +1839,8 @@ final class Battle {
      */
     String tag(BattleUnit u) {
         String st = u.status(2);
+        // (C3) Grudge's mark is a word on the tag only where the plate has the room for it (BattleHud.tagFits)
+        if (st != null && u.marks.contains("marked") && !BattleHud.tagFits(u.unit.name, u.unit == acting || u.unit == aimed, st)) st = u.status(2, "marked");
         if (k.ELEMENTS == 0 || raised == null || raisedBy == null || u.fallen) return st;
         int w = dev.fragment.rpg.rules.Dice.weakTo(k, raisedBy, u.unit, raised);
         if (w == 0) return st;
