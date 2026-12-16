@@ -170,11 +170,17 @@ public final class Dice {
         return att.critPow * ((c[0] - c[7]) + c[7] * k.CRIT_TOP) / c[0];
     }
 
-    /** Does the Tank's Step In stand by this target: the round's first attack on an ally in his rank? */
-    public static boolean stepsIn(Rules k, Unit att, Unit tgt) {
-        Unit s = tgt.stepper;
-        return s != null && s != tgt && !s.stepped && s.hp > 0 && att.side == Unit.ENEMIES
-                && (k.STEP_IN == 2 || s.style == UnitDef.Style.WARDEN || inFront(s) == inFront(tgt));
+    /**
+     * Whose Step In stands by this target (null: nobody's): the round's first attack on an ally in a Tank's rank. Each
+     * party member with the reaction has its own, once a round; the first in seat order that can, stands by (the model's
+     * steps_in, Dec 16).
+     */
+    public static Unit stepsIn(Rules k, Unit att, Unit tgt) {
+        if (att.side != Unit.ENEMIES) return null;
+        for (Unit s : tgt.steppers) {
+            if (s != tgt && !s.stepped && s.hp > 0 && (Param.param(k, s, "STEP_IN") == 2 || s.style == UnitDef.Style.WARDEN || inFront(s) == inFront(tgt))) return s;
+        }
+        return null;
     }
 
     /** Does an Ice Mage stand on the side u fights against? A creature she has chilled then keeps the lower of two dice. */
@@ -184,6 +190,13 @@ public final class Dice {
         return false;
     }
 
+    /** The first Ice Mage in seat order who stands against u (whose ICE_LOSE is read), or null: the model's ice_mage. */
+    public static Unit iceMage(Unit u) {
+        if (u.opp == null) return null;
+        for (Unit p : u.opp) if (p.style == UnitDef.Style.ICE && p.hp > 0) return p;
+        return null;
+    }
+
     /** Is u's Chill the Ice Mage's: the lower of two dice in place of a d4 off, and its action lost on a low die? */
     public static boolean iced(Unit u) {
         return u.chill > 0 && u.side == Unit.ENEMIES && icy(u);
@@ -191,14 +204,20 @@ public final class Dice {
 
     /** Does a Crusader stand in tgt's rank, beside it (not tgt itself)? */
     public static boolean crusaderBeside(Unit tgt) {
-        if (tgt.team == null) return false;
-        for (Unit p : tgt.team) if (p.style == UnitDef.Style.CRUSADER && p.hp > 0 && p != tgt && inFront(p) == inFront(tgt)) return true;
-        return false;
+        return crusaderBy(tgt) != null;
+    }
+
+    /** The first Crusader in seat order who stands in tgt's rank, beside it (not tgt itself), or null: the model's crusader_by. */
+    public static Unit crusaderBy(Unit tgt) {
+        if (tgt.team == null) return null;
+        for (Unit p : tgt.team) if (p.style == UnitDef.Style.CRUSADER && p.hp > 0 && p != tgt && inFront(p) == inFront(tgt)) return p;
+        return null;
     }
 
     /** Whoever strikes the Berserker rolls two dice: while he is under BERSERK_AT of his health (or always, or never). */
     public static boolean wildAgainst(Rules k, Unit tgt) {
-        return tgt.style == UnitDef.Style.BERSERKER && (k.BERSERK_BOTH >= 1 || (k.BERSERK_BOTH > 0 && tgt.hp < k.BERSERK_AT * tgt.maxHp));
+        return tgt.style == UnitDef.Style.BERSERKER && (Param.param(k, tgt, "BERSERK_BOTH") >= 1 || (Param.param(k, tgt, "BERSERK_BOTH") > 0
+                && tgt.hp < Param.param(k, tgt, "BERSERK_AT") * tgt.maxHp));
     }
 
     /**
@@ -214,8 +233,9 @@ public final class Dice {
         boolean spell = r == Reach.SPELL;
         int number = spell ? tgt.ward : tgt.armour;
         if (r == Reach.ARROW && tgt.rank == UnitDef.Rank.BACK && frontStands(tgt.team)) number += k.COVER;
-        if (!spell && tgt.side == Unit.PARTY && crusaderBeside(tgt)) number += k.CRUSADE_COVER;
-        if (!spell && tgt.style == UnitDef.Style.JUGGERNAUT && tgt.jugh > 0) number += k.JUG_ARMOUR * tgt.jugh;
+        Unit crusader = !spell && tgt.side == Unit.PARTY ? crusaderBy(tgt) : null;
+        if (crusader != null) number += (int) Param.param(k, crusader, "CRUSADE_COVER");
+        if (!spell && tgt.style == UnitDef.Style.JUGGERNAUT && tgt.jugh > 0) number += (int) Param.param(k, tgt, "JUG_ARMOUR") * tgt.jugh;
         int mode = 0, off = 0;
         if (guarding || tgt.guard) mode--;
         if (r != Reach.MELEE && inFront(att)) mode--;
@@ -226,7 +246,7 @@ public final class Dice {
         if (att.wild) mode++;
         if (tgt.wild) mode++;
         if (att.pack && mates(att)) mode++;
-        if (stepsIn(k, att, tgt)) mode--;
+        if (stepsIn(k, att, tgt) != null) mode--;
         if (att.style == UnitDef.Style.BERSERKER) mode++;
         if (wildAgainst(k, tgt)) mode++;
         if (att.style == UnitDef.Style.DAWN && att.dawn && s.smite) mode++;
@@ -296,14 +316,18 @@ public final class Dice {
     public static double damage(Rules k, Unit att, Unit tgt, Skill s) {
         double stat = s.magic ? att.magic : att.power;
         if (s.strike && k.STRIKE_MAGIC * att.magic > att.power) stat = k.STRIKE_MAGIC * att.magic;
-        double raw = stat * s.mult;
+        double[] mult = Param.sparts(att, s, "mult");     // the skill's mult as att uses it: its base, then its muls
+        double raw = stat * mult[0];
+        if (mult[1] != 1.0) raw *= mult[1];
+        double taken = Param.ustat(tgt, "taken", 0.0);   // a share less damage taken
+        if (taken != 0) raw *= 1.0 - taken;
         if (att.rally > 0) raw *= k.RALLY;
         if (s.payoff != null && tgt.has(s.payoff)) raw *= k.PAYOFF;
         raw *= att.out * tgt.inn;
         if (tgt.coverT > 0) raw *= 1.0 - tgt.cover;
         if (tgt.guard) raw *= k.GUARD_CUT;
         if (tgt.brittle && s.blunt) raw *= k.BLUNT;
-        if (att.style == UnitDef.Style.BERSERKER && att.hp < k.BERSERK_AT * att.maxHp) raw *= k.BERSERK;
+        if (att.style == UnitDef.Style.BERSERKER && att.hp < Param.param(k, att, "BERSERK_AT") * att.maxHp) raw *= Param.param(k, att, "BERSERK");
         return raw;
     }
 
@@ -332,7 +356,12 @@ public final class Dice {
 
     /** Does the move's keyword land with this roll? A sure one lands with any blow that lands. */
     public static boolean kwLands(Skill s, boolean spell, int deg, int face, int rneed) {
-        if (s.chance >= 1.0) return deg > MISS;
+        return kwLands(null, s, spell, deg, face, rneed);
+    }
+
+    /** kwLands with the chance as att uses the skill (the model's kw_lands with att). */
+    public static boolean kwLands(Unit att, Skill s, boolean spell, int deg, int face, int rneed) {
+        if (Param.sparam(att, s, "chance") >= 1.0) return deg > MISS;
         if (deg < HIT) return false;
         return spell || deg == CRIT || face >= rneed;
     }

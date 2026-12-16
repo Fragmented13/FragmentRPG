@@ -107,7 +107,7 @@ public final class Run {
     private boolean savedBreathed;
     private UnitDef.Style[] savedStyles;
     private int savedCamps;
-    private List<Integer> savedKept;
+    private java.util.Map<Integer, List<Integer>> savedKept;
 
     public Run(Rules k, RulesData data, List<UnitDef> heroes, List<UnitDef> allies, Rng rng, int failsAllowed) {
         this.k = k;
@@ -443,9 +443,8 @@ public final class Run {
                 if (level != nxt.level) grow(nxt.level);
                 camped = true;
                 if (stages.get(index - 1).stage >= k.STYLE_FROM && ++camps >= 3) offer(java.util.EnumSet.of(UnitDef.Style.SEER));      // the Seer's deed
-                for (Unit p : party) if (p.style == UnitDef.Style.SEER) {
-                    rollKept();
-                    break;
+                for (int seat = 0; seat < party.size(); seat++) {         // each Seer's two kept dice, in seat order
+                    if (party.get(seat).style == UnitDef.Style.SEER) rollKept(seat);
                 }
                 for (Unit p : party) p.rest();
                 int now = Math.min(k.POTIONS_MAX, supplies.potions + k.POTION_BUY);
@@ -563,7 +562,7 @@ public final class Run {
         if (style == null) return;
         o.member().style = style;
         tally.styles[style.ordinal()]++;
-        if (style == UnitDef.Style.SEER && camped) rollKept();     // a Seer made at a camp rolls her two dice at once
+        if (style == UnitDef.Style.SEER && camped) rollKept(party.indexOf(o.member()));     // a Seer made at a camp rolls hers at once
     }
 
     /**
@@ -577,11 +576,12 @@ public final class Run {
         save();
     }
 
-    /** The Seer's two kept dice, rolled at a camp: they take the place of any she still kept. */
-    private void rollKept() {
-        supplies.kept.clear();
-        supplies.kept.add(rng.d20());
-        supplies.kept.add(rng.d20());
+    /** A Seer's two kept dice, rolled at a camp: they take the place of any she still kept. */
+    private void rollKept(int seat) {
+        List<Integer> kept = supplies.kept(seat);
+        kept.clear();
+        kept.add(rng.d20());
+        kept.add(rng.d20());
     }
 
     /** Camps made since styles opened (Rules.STYLE_FROM); the third is the Seer's deed. */
@@ -608,7 +608,7 @@ public final class Run {
         savedStyles = new UnitDef.Style[party.size()];
         for (int i = 0; i < party.size(); i++) savedStyles[i] = party.get(i).style;
         savedCamps = camps;
-        savedKept = new ArrayList<>(supplies.kept);
+        savedKept = supplies.keptCopy();
     }
 
     /**
@@ -637,16 +637,17 @@ public final class Run {
         breathed = savedBreathed;
         camps = savedCamps;
         supplies.kept.clear();
-        supplies.kept.addAll(savedKept);
+        for (java.util.Map.Entry<Integer, List<Integer>> e : savedKept.entrySet()) supplies.kept(e.getKey()).addAll(e.getValue());
     }
 
     // ================================================================================= a saved run
 
     /**
      * The shape of {@link #toJson()}. Every older shape is read through {@link SaveMigrations} (1: before styles, Dec 13;
-     * 2: tallies by the enums' positions, until Dec 16); a newer one is refused.
+     * 2: tallies by the enums' positions, until Dec 16; 3: the Seer's kept dice as one list, until 0.1.51); a newer one
+     * is refused.
      */
-    public static final int SAVE_VERSION = 3;
+    public static final int SAVE_VERSION = 4;
 
     /**
      * The run as it stands between two fights, for a file (milestone 2: a run that saves after every stage).
@@ -685,7 +686,7 @@ public final class Run {
         sup.addProperty("potions", supplies.potions);
         sup.addProperty("food", supplies.food);
         sup.addProperty("bought", supplies.bought);
-        sup.add("kept", wholes(supplies.kept.stream().mapToInt(Integer::intValue).toArray()));
+        sup.add("kept", keptJson(supplies.kept));
         o.add("supplies", sup);
         o.addProperty("camps", camps);
         o.addProperty("camped", camped);
@@ -754,7 +755,7 @@ public final class Run {
         for (UnitDef.Style x : savedStyles) styles.add(x == null ? "" : x.word);
         cp.add("styles", styles);
         cp.addProperty("camps", savedCamps);
-        cp.add("kept", wholes(savedKept.stream().mapToInt(Integer::intValue).toArray()));
+        cp.add("kept", keptJson(savedKept));
         o.add("checkpoint", cp);
         return o;
     }
@@ -800,7 +801,7 @@ public final class Run {
         r.supplies.potions = Json.whole(sup, "potions", 0);
         r.supplies.food = Json.whole(sup, "food", 0);
         r.supplies.bought = Json.whole(sup, "bought", 0);
-        if (Json.has(sup, "kept")) for (int x : Json.wholes(sup.get("kept"), "kept")) r.supplies.kept.add(x);
+        if (Json.has(sup, "kept")) r.supplies.kept.putAll(keptFrom(sup.getAsJsonObject("kept"), r.party.size()));
         r.camps = Json.whole(o, "camps", 0);
         r.camped = Json.flag(o, "camped", false);
         JsonObject t = Json.has(o, "tally") ? o.getAsJsonObject("tally") : new JsonObject();
@@ -881,8 +882,7 @@ public final class Run {
             }
         }
         r.savedCamps = Json.whole(cp, "camps", 0);
-        r.savedKept = new ArrayList<>();
-        if (Json.has(cp, "kept")) for (int x : Json.wholes(cp.get("kept"), "checkpoint kept")) r.savedKept.add(x);
+        r.savedKept = Json.has(cp, "kept") ? keptFrom(cp.getAsJsonObject("kept"), r.party.size()) : new java.util.TreeMap<>();
         return r;
     }
 
@@ -956,6 +956,27 @@ public final class Run {
             notes.add(whose + " loses the skill \"" + name + "\": the game no longer has it");
             return null;
         }
+    }
+
+    /** Kept dice by seat, as a save holds them (v4): {"3": [17, 4]}; a seat with none is left out. */
+    private static JsonObject keptJson(java.util.Map<Integer, List<Integer>> kept) {
+        JsonObject o = new JsonObject();
+        for (java.util.Map.Entry<Integer, List<Integer>> e : kept.entrySet()) {
+            if (!e.getValue().isEmpty()) o.add(Integer.toString(e.getKey()), wholes(e.getValue().stream().mapToInt(Integer::intValue).toArray()));
+        }
+        return o;
+    }
+
+    private static java.util.Map<Integer, List<Integer>> keptFrom(JsonObject o, int seats) {
+        java.util.Map<Integer, List<Integer>> out = new java.util.TreeMap<>();
+        for (String key : o.keySet()) {
+            int seat = Integer.parseInt(key);
+            if (seat < 0 || seat >= seats) throw new IllegalArgumentException("kept dice for seat " + seat + " of a party of " + seats);
+            List<Integer> dice = new ArrayList<>();
+            for (int x : Json.wholes(o.get(key), "kept")) dice.add(x);
+            out.put(seat, dice);
+        }
+        return out;
     }
 
     private static JsonArray wholes(int[] xs) {

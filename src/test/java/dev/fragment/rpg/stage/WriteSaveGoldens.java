@@ -35,7 +35,14 @@ class WriteSaveGoldens {
             one(dir, kind, "learn", r -> r.step() == Road.Step.LEARN);
             one(dir, kind, "rest", r -> r.step() == Road.Step.REST && r.stageNumber() >= 6);
             if (Run.SAVE_VERSION >= 2) one(dir, kind, "style", r -> r.step().name().equals("STYLE"));
+            // from v3: a door with a Seer's kept dice in hand (read off the save itself, whatever its shape)
+            if (Run.SAVE_VERSION >= 3 && kind.equals("coop")) one(dir, kind, "seer", r -> r.step() == Road.Step.DOORS && r.doors() != null && kept(r));
         }
+    }
+
+    private static boolean kept(Road r) {
+        com.google.gson.JsonElement k = r.toJson().getAsJsonObject("run").getAsJsonObject("supplies").get("kept");
+        return k != null && (k.isJsonArray() ? k.getAsJsonArray().size() > 0 : k.getAsJsonObject().size() > 0);
     }
 
     private static void one(Path dir, String kind, String at, Predicate<Road> where) throws IOException {

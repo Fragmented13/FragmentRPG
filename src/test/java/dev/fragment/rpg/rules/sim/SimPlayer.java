@@ -4,6 +4,7 @@ import dev.fragment.rpg.rules.Dice;
 import dev.fragment.rpg.rules.Fight;
 import dev.fragment.rpg.rules.Intent;
 import dev.fragment.rpg.rules.Order;
+import dev.fragment.rpg.rules.Param;
 import dev.fragment.rpg.rules.Player;
 import dev.fragment.rpg.rules.Roll;
 import dev.fragment.rpg.rules.Rules;
@@ -54,9 +55,9 @@ public final class SimPlayer implements Player {
     /** Grit under GRIT_BELOW of his health; else a potion under QUICK_BELOW; else Draw Deep under DRAW_BELOW of her mana. */
     @Override
     public Quick quick(Fight f, Unit u) {
-        if (u.classPower == UnitDef.Power.GRIT && u.uses > 0 && k.GRIT > 0 && u.hp < k.GRIT_BELOW * u.maxHp) return Quick.POWER;
+        if (u.classPower == UnitDef.Power.GRIT && u.uses > 0 && Param.param(k, u, "GRIT") > 0 && u.hp < Param.param(k, u, "GRIT_BELOW") * u.maxHp) return Quick.POWER;
         if (f.supplies.potions > 0 && u.hp < k.QUICK_BELOW * u.maxHp) return Quick.POTION;
-        if (u.classPower == UnitDef.Power.DRAW_DEEP && u.uses > 0 && k.DRAW > 0 && u.mana < k.DRAW_BELOW * u.maxMana) return Quick.POWER;
+        if (u.classPower == UnitDef.Power.DRAW_DEEP && u.uses > 0 && Param.param(k, u, "DRAW") > 0 && u.mana < Param.param(k, u, "DRAW_BELOW") * u.maxMana) return Quick.POWER;
         return Quick.NONE;
     }
 
@@ -112,7 +113,7 @@ public final class SimPlayer implements Player {
         for (int i = 0; i < roll.dice.length; i++) {
             double gain = worth(roll.read(k, roll.alt(i))) - base;
             boolean kills = gain >= 1000.0;
-            if ((kills || (gain >= k.FLIP_GAIN * full && (s.cost > 0 || s == att.sig))) && (best < 0 || gain > bestGain)) {
+            if ((kills || (gain >= k.FLIP_GAIN * full && (Param.sparam(att, s, "cost") > 0 || s == att.sig))) && (best < 0 || gain > bestGain)) {
                 best = i;
                 bestGain = gain;
             }
@@ -131,7 +132,7 @@ public final class SimPlayer implements Player {
         Choice c = choose(f, u);
         Order o = c.order;
         if (o.kind != Order.Kind.SKILL || o.skill.kind != Skill.Kind.ATTACK) return false;
-        if (o.skill.cost > 0 || o.skill == u.sig) return true;
+        if (Param.sparam(u, o.skill, "cost") > 0 || o.skill == u.sig) return true;
         return blow(u, c.first, o.skill).kill >= 0.5;
     }
 
@@ -232,8 +233,8 @@ public final class SimPlayer implements Player {
         d = full * k.GRAZE_DMG;
         v += pg * Math.min(d, left);
         if (d >= left) kill += low ? c[6] : pg;
-        if (u.reaction == UnitDef.Reaction.AFTERGLOW && spell && s.cost > 0 && k.ECHO > 0) {
-            v *= 1.0 + k.ECHO * (21 - k.AFTERGLOW) / 20.0;      // about what its echo adds, on a die that shows enough
+        if (u.reaction == UnitDef.Reaction.AFTERGLOW && spell && Param.sparam(u, s, "cost") > 0 && Param.param(k, u, "ECHO") > 0) {
+            v *= 1.0 + Param.param(k, u, "ECHO") * (21 - Param.param(k, u, "AFTERGLOW")) / 20.0;      // about what its echo adds, on a die that shows enough
         }
         return new Blow(v, kill, spell, c);
     }
@@ -247,7 +248,7 @@ public final class SimPlayer implements Player {
         v += b.kill * 0.8 * Math.max(f.power, f.magic);
         if (f.cower > 0 && wake) v -= (1.0 - pm - b.kill) * f.cower * 0.7 * Math.max(f.power, f.magic);       // a blow frees it, unless it kills it
         if (s.kw != null) {
-            double ch = s.chance >= 1.0 ? 1.0 - pm : b.spell ? pc + ph : pr;
+            double ch = Param.sparam(u, s, "chance") >= 1.0 ? 1.0 - pm : b.spell ? pc + ph : pr;
             if (s.kw == Skill.Keyword.STAGGER && f.steady == 0 && !f.stag) {
                 v += ch * staggerWorth(f, party);
             } else if (s.kw == Skill.Keyword.BURN && f.burnT == 0) {
@@ -303,7 +304,7 @@ public final class SimPlayer implements Player {
         } else {
             kit.addAll(u.kit);
             if (u.sig != null && u.sigc >= 100) kit.add(u.sig);
-            if (u.classPower == UnitDef.Power.DAYBREAK && u.uses > 0 && k.DAYBREAK > 0) {
+            if (u.classPower == UnitDef.Power.DAYBREAK && u.uses > 0 && Param.param(k, u, "DAYBREAK") > 0) {
                 List<Unit> und = f.turnable();
                 if (!und.isEmpty() && (!u.dawned || anyBig(live))) {        // one a fight, unless a big one stands there
                     double v = 0.0;
@@ -347,7 +348,8 @@ public final class SimPlayer implements Player {
                     }
                 }
                 case HEAL -> {
-                    double amt = u.magic * s.mult;
+                    double[] mult = Param.sparts(u, s, "mult");
+                    double amt = u.magic * mult[0] * mult[1];
                     if (s.target == Skill.Target.ALLIES) {
                         for (Unit p : allies) tmp[m++] = worthHeal(p, amt, inc);
                         v = Stats.sum(tmp, m);
@@ -362,7 +364,8 @@ public final class SimPlayer implements Player {
                     }
                 }
                 case SHIELD -> {
-                    double amt = u.magic * s.mult;
+                    double[] mult = Param.sparts(u, s, "mult");
+                    double amt = u.magic * mult[0] * mult[1];
                     for (Unit p : allies) {
                         double x = p.shield == 0 ? Math.min(amt, inc[p.slot]) * (doomed(p, inc) ? 2.0 : 1.0) : 0.0;
                         if (tgt == null || x > v) {
@@ -371,7 +374,7 @@ public final class SimPlayer implements Player {
                         }
                     }
                 }
-                case BULWARK -> v = u.shield == 0 ? Math.min(s.mult * u.maxHp, mine) * (doomed(u, inc) ? 2.0 : 1.0) : 0.0;
+                case BULWARK -> v = u.shield == 0 ? Math.min(Param.sparts(u, s, "mult")[0] * u.maxHp * Param.sparts(u, s, "mult")[1], mine) * (doomed(u, inc) ? 2.0 : 1.0) : 0.0;
                 case TAUNT -> {
                     if (u.taunt == 0) {
                         for (Unit p : allies) if (p != u) tmp[m++] = one[p.slot] * (doomed(p, inc) ? 2.0 : 0.6);
@@ -381,9 +384,9 @@ public final class SimPlayer implements Player {
                 case COVER -> {
                     boolean covered = false;
                     for (Unit p : allies) covered |= p.coverT > 0;
-                    v = !covered ? Stats.sum(inc, n) * s.mult * 1.5 : 0.0;
+                    v = !covered ? Stats.sum(inc, n) * Param.sparam(u, s, "mult") * 1.5 : 0.0;
                 }
-                case BASTION -> v = Stats.sum(inc, n) * s.mult * 1.5;
+                case BASTION -> v = Stats.sum(inc, n) * Param.sparam(u, s, "mult") * 1.5;
                 case RALLY -> {
                     boolean rallied = false;
                     for (Unit p : allies) rallied |= p.rally > 0;
@@ -398,12 +401,12 @@ public final class SimPlayer implements Player {
                     for (Unit p : party) if (p.hp <= 0) tmp[m++] = 0.6 * p.maxHp;
                     double down = Stats.sum(tmp, m);
                     m = 0;
-                    for (Unit p : allies) tmp[m++] = Math.min(u.magic * s.mult, p.maxHp - p.hp) * 0.8;
+                    for (Unit p : allies) tmp[m++] = Math.min(u.magic * Param.sparts(u, s, "mult")[0] * Param.sparts(u, s, "mult")[1], p.maxHp - p.hp) * 0.8;
                     v = down + Stats.sum(tmp, m);
                 }
                 case HOLD -> { }
             }
-            if (s.cost <= u.mana) {
+            if (Param.sparam(u, s, "cost") <= u.mana) {
                 if (s.strike) strikeAt = count;
                 val[count] = v;
                 boolean several = s.kind == Skill.Kind.ATTACK && s.target == Skill.Target.ALL;
@@ -411,7 +414,7 @@ public final class SimPlayer implements Player {
                 opt[count++] = new Choice(Order.skill(s, several && s.area != Skill.Area.RANK ? null : tgt), tgt);
             } else if (v > bestLocked) {        // the best skill it cannot pay for yet
                 bestLocked = v;
-                lockedCost = s.cost;
+                lockedCost = Param.sparam(u, s, "cost");
             }
         }
         double shortBy = lockedCost - u.mana - u.flow;      // what next turn's Flow alone leaves missing
@@ -419,7 +422,7 @@ public final class SimPlayer implements Player {
             val[count] = (mine - grd) * (doomed(u, inc) && grd < u.hp + u.shield ? 2.5 : 0.5) + gain(k.GUARD_FLOW * u.flow, bestLocked, shortBy);
             opt[count++] = new Choice(Order.guard(), null);
         }
-        if (strikeAt >= 0) val[strikeAt] += gain(k.STRIKE_FLOW * u.flow, bestLocked, shortBy);
+        if (strikeAt >= 0) val[strikeAt] += gain(k.STRIKE_FLOW * u.flow * Param.ustat(u, "flow", 1.0), bestLocked, shortBy);
         int best = 0;
         for (int i = 1; i < count; i++) if (val[i] > val[best]) best = i;       // the earlier option on a tie
         return opt[best];

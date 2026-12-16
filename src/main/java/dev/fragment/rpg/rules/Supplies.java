@@ -2,6 +2,8 @@ package dev.fragment.rpg.rules;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 /** What the party carries from fight to fight. */
 public final class Supplies {
@@ -11,10 +13,23 @@ public final class Supplies {
     /** A camp costs one. */
     public int food;
     /**
-     * The Seer's kept dice: two d20 rolled at each camp while she is a Seer, kept from fight to fight until they are
-     * placed (on an enemy's shown attack, or as her own roll) or the next camp rolls two more.
+     * Each Seer's kept dice, by her seat (her index in the party; Dec 16, as the model keeps them): two d20 rolled at
+     * each camp while she is a Seer, kept from fight to fight until they are placed (on an enemy's shown attack, or as
+     * her own roll) or the next camp rolls two more.
      */
-    public final List<Integer> kept = new ArrayList<>();
+    public final Map<Integer, List<Integer>> kept = new TreeMap<>();
+
+    /** The kept dice of the Seer in this seat: a list of her own, empty for none. */
+    public List<Integer> kept(int seat) {
+        return kept.computeIfAbsent(seat, s -> new ArrayList<>());
+    }
+
+    /** A copy of every seat's kept dice, for a checkpoint. */
+    public Map<Integer, List<Integer>> keptCopy() {
+        Map<Integer, List<Integer>> out = new TreeMap<>();
+        for (Map.Entry<Integer, List<Integer>> e : kept.entrySet()) out.put(e.getKey(), new ArrayList<>(e.getValue()));
+        return out;
+    }
 
     public Supplies() { }
 

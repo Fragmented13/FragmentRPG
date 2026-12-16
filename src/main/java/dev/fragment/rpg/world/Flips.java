@@ -1,6 +1,7 @@
 package dev.fragment.rpg.world;
 
 import dev.fragment.rpg.rules.Dice;
+import dev.fragment.rpg.rules.Param;
 import dev.fragment.rpg.rules.Roll;
 import dev.fragment.rpg.rules.Rules;
 import dev.fragment.rpg.rules.UnitDef;
@@ -41,14 +42,14 @@ final class Flips {
             }
             sc += o.damage + (o.kills ? 10000 : 0) + 0.5 * o.degree;
         }
-        if (glows(k, r, readings)) for (Roll.Reading o : readings) if (o.degree > Dice.MISS) sc += o.damage * k.ECHO;
+        if (glows(k, r, readings)) for (Roll.Reading o : readings) if (o.degree > Dice.MISS) sc += o.damage * Param.param(k, r.actor, "ECHO");
         return sc;
     }
 
     /** Her spell lands again where it struck when its die shows AFTERGLOW or more (the Mage's reaction). */
     static boolean glows(Rules k, Roll r, List<Roll.Reading> readings) {
-        return r.actor.reaction == UnitDef.Reaction.AFTERGLOW && k.AFTERGLOW > 0 && r.skill.cost > 0 && !readings.isEmpty()
-                && readings.get(0).terms.spell() && readings.get(0).kept >= k.AFTERGLOW;
+        return r.actor.reaction == UnitDef.Reaction.AFTERGLOW && Param.param(k, r.actor, "AFTERGLOW") > 0 && Param.sparam(r.actor, r.skill, "cost") > 0
+                && !readings.isEmpty() && readings.get(0).terms.spell() && readings.get(0).kept >= Param.param(k, r.actor, "AFTERGLOW");
     }
 
     /**

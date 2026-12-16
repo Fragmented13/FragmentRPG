@@ -135,16 +135,23 @@ class SaveGrowthTest {
     }
 
     /**
-     * The migration v2 to v3 loses nothing: a v2 golden and the v3 golden written at the same seed and question (by the
-     * code before and after the change, under the same rules) read back to the same run.
+     * The migrations lose nothing: the v2, v3 and v4 goldens written at the same seed and question (by the code of each
+     * version, under the same rules) read back to the same run, which writes the newest golden. The coop Seer's save
+     * (v3 and v4, from 0.1.51 and the code after it) carries her kept dice from one list to her seat.
      */
     @Test
-    void aV2SaveReadsAsTheV3SaveOfTheSameRun() throws IOException {
+    void everyVersionOfASaveReadsAsTheNewestOfTheSameRun() throws IOException {
         for (String at : new String[]{"coop_door", "coop_learn", "coop_rest", "coop_style", "solo_door", "solo_learn", "solo_rest", "solo_style"}) {
-            JsonObject v2 = golden("v2_" + at + ".json"), v3 = golden("v3_" + at + ".json");
-            assertEquals(v3, Road.fromJson(K, D, v2).toJson(), at);
-            assertEquals(v3, Road.fromJson(K, D, v3).toJson(), at);
+            JsonObject v2 = golden("v2_" + at + ".json"), v3 = golden("v3_" + at + ".json"), v4 = golden("v4_" + at + ".json");
+            assertEquals(v4, Road.fromJson(K, D, v2).toJson(), at);
+            assertEquals(v4, Road.fromJson(K, D, v3).toJson(), at);
+            assertEquals(v4, Road.fromJson(K, D, v4).toJson(), at);
         }
+        JsonObject v3 = golden("v3_coop_seer.json"), v4 = golden("v4_coop_seer.json");
+        assertEquals(v4, Road.fromJson(K, D, v3).toJson(), "the Seer's kept dice");
+        Run r = Road.fromJson(K, D, v3).run();
+        assertEquals(2, r.supplies.kept(3).size(), "the Healer, a Seer in seat 3, keeps the two dice");
+        assertTrue(r.supplies.kept(0).isEmpty());
     }
 
     /** The migration steps one at a time: v1 gains the fields of styles, v2 its tallies by id. */
@@ -155,7 +162,7 @@ class SaveGrowthTest {
         assertEquals(2, two.get("v").getAsInt());
         assertEquals(0, two.getAsJsonObject("tally").getAsJsonArray("styles").size());
         JsonObject three = SaveMigrations.toCurrent(v1);
-        assertEquals(3, three.get("v").getAsInt());
+        assertEquals(Run.SAVE_VERSION, three.get("v").getAsInt());
         assertTrue(three.getAsJsonObject("tally").get("doors").isJsonObject());
         assertEquals("Mage", three.getAsJsonArray("party").get(0).getAsJsonObject().get("class").getAsString());
         assertEquals(1, v1.get("v").getAsInt(), "the save read is not changed");
