@@ -104,6 +104,8 @@ final class Battle {
     final Deck deck;
     /** Where the fight stands: set when its units have been laid out (setUp); null before. */
     Arena arena;
+    /** The ground this fight may use; no other fight is started on it. */
+    ArenaBox box;
     /** The overview: the shot the formation was given, in the world; and where its eye stands in the lane, {f, r}. */
     Vector3d overEye, overAt;
     double[] eyeLane;
@@ -270,7 +272,15 @@ final class Battle {
         HeadRotation head = store.getComponent(ref, HeadRotation.getComponentType());
         if (head != null) yaw = head.getRotation().yaw();
         yaw = Math.round(yaw / (Math.PI / 4)) * (Math.PI / 4);          // square to the world's eight directions
+        // two fights never stand one inside the other (review F8): the ground each may use is a square round the feet
+        ArenaBox box = ArenaBox.around(world.getName(), feet.x, feet.z);
+        List<ArenaBox> running = new ArrayList<>();
+        for (Battle o : Battles.all()) if (o.box != null) running.add(o.box);
+        if (ArenaBox.firstCrossed(box, running) != null) {
+            return "Another fight stands too near: move at least " + (int) (2 * ArenaBox.REACH) + " blocks from it and try again.";
+        }
         Battle b = new Battle(plugin, world, player, feet, yaw, look, seed, coop, elite, road);
+        b.box = box;
         String why;
         try {
             why = b.setUp(store, ref);
