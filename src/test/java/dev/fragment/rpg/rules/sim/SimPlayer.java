@@ -520,7 +520,7 @@ public final class SimPlayer implements Player {
             val[count] = (mine - grd) * (doomed(u, inc) && grd < u.hp + u.shield ? 2.5 : 0.5) + gain(k.GUARD_FLOW * u.flow, bestLocked, shortBy);
             opt[count++] = new Choice(Order.guard(), null);
         }
-        if (strikeAt >= 0) val[strikeAt] += gain(k.STRIKE_FLOW * u.flow * Param.ustat(u, "flow", 1.0), bestLocked, shortBy);
+        if (strikeAt >= 0) val[strikeAt] += gain(k.STRIKE_FLOW * u.flow * Param.ustat(u, "flow", 1.0) * k.STRIKE_FLOW_BY.get(u.name, 1.0), bestLocked, shortBy);
         if (k.REACT != 0 && k.ALLY_ANSWER != 0 && !u.hero && u.numb == 0) {
             // an ally answers a primer when it can, unless a member is under a third and it can mend or guard it
             boolean low = false, uLow = u.hp < u.maxHp / 3.0, helps = false, guards = false;

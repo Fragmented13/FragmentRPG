@@ -99,7 +99,8 @@ public final class Sim {
         Rng rng = new Rng(seed);
         List<UnitDef> heroes = Parties.heroes(data, "coop"), allies = Parties.allies(data, "coop");
         List<Unit> party = Run.party(k, heroes, allies, st.level);
-        List<Unit> foes = Run.encounter(k, data, st, rng, heroes.size());
+        Run.stand(k, party);
+        List<Unit> foes = Run.encounter(k, data, st, rng, Run.scale(k, heroes, allies));
         dev.fragment.rpg.stage.StagePlayer stage = new dev.fragment.rpg.stage.StagePlayer(k, dev.fragment.rpg.stage.Actions.defaults(), null);
         Fight f = new Fight(k, data, party, foes, rng, new Supplies(1), stage);
         stage.watch(f.party, f.foes);
@@ -204,9 +205,10 @@ public final class Sim {
                 double mins = 0.0, left = 0.0;
                 for (int i = 0; i < n; i++) {
                     List<Unit> party = Run.party(k, heroes, allies, st.level);
+                    Run.stand(k, party);
                     for (Unit p : party) p.sigc = st.kind == Stage.Kind.BOSS ? 50 : 0;
                     int pots = st.kind == Stage.Kind.NORMAL ? 3 : st.kind == Stage.Kind.MINI ? 4 : 5;
-                    List<Unit> foes = Run.encounter(k, data, st, rng, heroes.size());
+                    List<Unit> foes = Run.encounter(k, data, st, rng, Run.scale(k, heroes, allies));
                     Fight f = new Fight(k, data, party, foes, rng, new Supplies(pots), null);
                     Fight.Result res = f.play(player);
                     if (res.win) w++;
@@ -559,7 +561,8 @@ public final class Sim {
         Rng rng = new Rng(seed);
         List<UnitDef> heroes = Parties.heroes(data, "coop"), allies = Parties.allies(data, "coop");
         List<Unit> party = Run.party(k, heroes, allies, st.level);
-        List<Unit> foes = Run.encounter(k, data, st, rng, heroes.size());
+        Run.stand(k, party);
+        List<Unit> foes = Run.encounter(k, data, st, rng, Run.scale(k, heroes, allies));
         for (Unit u : party) out.accept(sheet(u));
         for (Unit u : foes) out.accept(sheet(u));
         Fight f = new Fight(k, data, party, foes, rng, new Supplies(1), new TextLog(out));

@@ -369,6 +369,7 @@ public final class Fight {
         ask = Ask.NONE;
         if (o.kind == Order.Kind.GUARD) {
             u.guard = true;
+            u.guardSided = false;
             u.mana = Math.min(u.maxMana, u.mana + k.GUARD_FLOW * u.flow);
             log.guard(u);
             memberTail(u, new Key(Order.Kind.GUARD, null, -1));
@@ -395,7 +396,7 @@ public final class Fight {
         List<Unit> live = Dice.living(foes), allies = Dice.living(party);
         if (s == u.sig) u.sigc = -k.SIG_PER_ACTION;
         u.mana -= Param.sparam(u, s, "cost");
-        if (s.strike) u.mana = Math.min(u.maxMana, u.mana + k.STRIKE_FLOW * u.flow * Param.ustat(u, "flow", 1.0));
+        if (s.strike) u.mana = Math.min(u.maxMana, u.mana + k.STRIKE_FLOW * u.flow * Param.ustat(u, "flow", 1.0) * k.STRIKE_FLOW_BY.get(u.name, 1.0));
         int slot = tgt != null ? tgt.slot : -1;
         switch (s.kind) {
             case ATTACK -> {
@@ -848,8 +849,14 @@ public final class Fight {
                     tgt.chill = 0;
                 }
             }
-            boolean side = false;
-            if (deg >= Dice.HIT && Dice.sidesteps(k, tgt, dmg)) {          // a heavy blow is stepped out of: it grazes
+            boolean side = false, guarded = false;
+            if (deg >= Dice.HIT && Dice.guardSteps(k, tgt, dmg)) {       // a guard's free sidestep (GUARD_SIDE)
+                tgt.guardSided = true;
+                result.sidesteps++;
+                deg = Dice.GRAZE;
+                dmg = Math.max(1, Stats.round(Dice.damage(k, att, tgt, s) * k.GRAZE_DMG));
+                guarded = true;
+            } else if (deg >= Dice.HIT && Dice.sidesteps(k, tgt, dmg)) {          // a heavy blow is stepped out of: it grazes
                 tgt.sides--;
                 result.sidesteps++;
                 deg = Dice.GRAZE;
@@ -875,7 +882,7 @@ public final class Fight {
             double soaked = deal(tgt, dmg, att);
             tgt.sigc = Math.min(100, tgt.sigc + k.SIG_PER_HIT);
             dealt[idx] = dmg;
-            log.hit(r, o, dmg, soaked, side, light, paintedCrit, more, reCrit, false);
+            log.hit(r, o, dmg, soaked, side, light, paintedCrit, more, reCrit, guarded);
             if (rx != null) {
                 log.reaction(rx, laid, att, tgt);
                 if (rx == React.SUNBURST && tgt.hp > 0) {       // all the Burn that is left lands now; the Burn is spent

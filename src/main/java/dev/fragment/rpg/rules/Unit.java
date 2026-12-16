@@ -43,7 +43,7 @@ public final class Unit {
     public final double out, inn;
     /** The number a blade, a claw or an arrow must reach, and the number a spell must reach. */
     public int armour, ward;
-    public final UnitDef.Rank rank;
+    public UnitDef.Rank rank;
     /** Added to the order roll. */
     public final int speed;
     public final boolean hero, undead;
@@ -117,6 +117,8 @@ public final class Unit {
     /** Dazzle's turns (E4); a Topple's share on a big enemy's next move (E3), -1 for none. */
     public int dazzle;
     public double topcut = -1;
+    /** GUARD_SIDE's free sidestep used this Guard. */
+    public boolean guardSided;
     public boolean guard;
     public double shield;
     public int shieldT, rally;
@@ -256,10 +258,12 @@ public final class Unit {
      * An enemy met at a stage: its kind's multipliers, more health each act, more of both for each hero after the first
      * and more damage for each difficulty tier; and its creature's trick.
      */
-    public static Unit enemy(Rules k, UnitDef def, Stage st, Rules.EnemyKind kind, boolean big, int heroes) {
+    public static Unit enemy(Rules k, UnitDef def, Stage st, Rules.EnemyKind kind, boolean big, double heroes) {
         double act = 1.0 + k.ACT_STEP * (st.act - 1);
         double hp = kind.hp * act * (1.0 + k.ACT_HP * (st.act - 1)) * (1.0 + k.COOP_HP * (heroes - 1));
-        double dmg = kind.dmg * (1.0 + k.ACT_DMG * (st.act - 1)) * (1.0 + k.COOP_DMG * (heroes - 1)) * (1.0 + k.TIER_STEP * k.TIER);
+        double dmg = kind.dmg * (1.0 + k.ACT_DMG * (st.act - 1)) * (1.0 + (k.SEATS != 0 ? k.SEAT_STEP : k.COOP_DMG) * (heroes - 1))
+                * (1.0 + k.TIER_STEP * k.TIER);
+        if (k.BOSS1 != 1.0 && kind == k.BOSS && st.act == 1) dmg *= k.BOSS1;      // a gentler first boss
         Unit u = new Unit(k, def, st.level, ENEMIES, k.ENEMY_BASE + k.ENEMY_PER_LEVEL * (st.level - 1), hp, dmg, kind.enrage, 0, false);
         u.stage = st.stage;
         u.big = big;
@@ -300,6 +304,7 @@ public final class Unit {
         buffet = 0;
         stag = false;
         burnBy = chillBy = buffetBy = stagBy = dazzleBy = -1;
+        guardSided = false;
         dazzle = 0;
         topcut = -1;
         steady = 0;

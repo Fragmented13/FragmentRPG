@@ -185,6 +185,30 @@ public final class Rules {
     /** Dazzle (E4, with ELEMENTS): its turns, and the faces lower a blow on a dazzled target crits from. */
     public int DAZZLE_TURNS, DAZZLE_FACE;
     /**
+     * Parties, the acts and the chosen defence (the review of Dec 16), each neutral by default: enemies grow by the seats'
+     * weights (SEATS, SEAT_W by class and "ally", SEAT_STEP); a party with no front puts its sturdiest there
+     * (FRONT_STAND, FRONT_ARMOUR); the first act's boss's damage (BOSS1); a guard's free sidestep (GUARD_SIDE); a class's
+     * Strike's Flow (STRIKE_FLOW_BY).
+     */
+    public int SEATS, FRONT_STAND, FRONT_ARMOUR, GUARD_SIDE;
+    public double SEAT_STEP, BOSS1;
+    public Table SEAT_W, STRIKE_FLOW_BY;
+
+    /** A rule that is a table of numbers by name (the model's dict; "SEAT_W.Tank" sets one of them). */
+    public static final class Table {
+        private final Map<String, Double> by = new java.util.LinkedHashMap<>();
+
+        public double get(String name, double otherwise) {
+            return by.getOrDefault(name, otherwise);
+        }
+
+        Table copy() {
+            Table t = new Table();
+            t.by.putAll(by);
+            return t;
+        }
+    }
+    /**
      * The Seer, as the reference model's player keeps her (the rules place her dice by these two): a kept die of
      * SEER_LOW or less goes on the enemy's shown attack that would hurt most, one of SEER_HIGH or more is her own roll.
      */
@@ -314,6 +338,7 @@ public final class Rules {
             for (Field f : fields()) {
                 Object v = f.get(this);
                 if (v instanceof EnemyKind kind) v = kind.copy();
+                else if (v instanceof Table tb) v = tb.copy();
                 else if (v instanceof int[] a) v = a.clone();
                 f.set(c, v);
             }
@@ -350,6 +375,11 @@ public final class Rules {
                     }
                 }
                 f.set(this, kind);
+            } else if (t == Table.class) {
+                if (!v.isJsonObject()) throw new IllegalArgumentException(name + " must be an object of name: number");
+                Table tb = f.get(this) == null ? new Table() : (Table) f.get(this);
+                for (Map.Entry<String, JsonElement> e : v.getAsJsonObject().entrySet()) tb.by.put(e.getKey(), e.getValue().getAsDouble());
+                f.set(this, tb);
             } else {
                 return false;
             }

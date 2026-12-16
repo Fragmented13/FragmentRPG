@@ -367,9 +367,19 @@ public final class Dice {
         double[] c = odds(k, att, tgt, s, guarding);
         double cut = guarding && !tgt.guard ? k.GUARD_CUT : 1.0;
         double crit = critMean(k, att, c);
-        if (tgt.sides <= 0) return damage(k, att, tgt, s) * cut * (c[0] * crit + c[1] + c[2] * k.GRAZE_DMG);
+        boolean gs = k.GUARD_SIDE != 0 && tgt.side == Unit.PARTY && (guarding || tgt.guard) && !tgt.guardSided;
+        if (tgt.sides <= 0 && !gs) return damage(k, att, tgt, s) * cut * (c[0] * crit + c[1] + c[2] * k.GRAZE_DMG);
         double full = damage(k, att, tgt, s) * cut, g = k.GRAZE_DMG;        // a blow big enough is sidestepped: it grazes
-        return full * (c[0] * (sidesteps(k, tgt, full * crit) ? g : crit) + c[1] * (sidesteps(k, tgt, full) ? g : 1.0) + c[2] * g);
+        return full * (c[0] * (stepsOut(k, tgt, full * crit, gs) ? g : crit) + c[1] * (stepsOut(k, tgt, full, gs) ? g : 1.0) + c[2] * g);
+    }
+
+    private static boolean stepsOut(Rules k, Unit tgt, double dmg, boolean gs) {
+        return (gs || tgt.sides > 0) && dmg - tgt.shield >= k.SIDE_AT * tgt.maxHp;
+    }
+
+    /** GUARD_SIDE: a guarding party member's first blow that would take SIDE_AT of its health grazes, at no cost. */
+    public static boolean guardSteps(Rules k, Unit tgt, double dmg) {
+        return k.GUARD_SIDE != 0 && tgt.side == Unit.PARTY && tgt.guard && !tgt.guardSided && dmg - tgt.shield >= k.SIDE_AT * tgt.maxHp;
     }
 
     /** A Zombie brought to 0 stands at 1, unless the blow was fire, light, a crit, or its die showed Rules.STAND or more. */
