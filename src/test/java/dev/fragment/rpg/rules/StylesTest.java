@@ -171,17 +171,17 @@ class StylesTest {
     void theSeerPlacesALowKeptDieOnTheWorstShownBlowAndAHighOneIsHerOwnRoll() {
         Unit tank = hero("Tank", 9, null), healer = hero("Healer", 9, UnitDef.Style.SEER), zombie = foe("Zombie");
         Supplies sup = new Supplies(1);
-        sup.kept.addAll(List.of(18, 3));
+        sup.kept(1).addAll(List.of(18, 3));          // the Healer's seat
         // the Healer first, then the Zombie; it shows a Bite at the Tank
         Fight f = new Fight(K, D, List.of(tank, healer), List.of(zombie), new Loaded(1).d20(1, 20, 15), sup, null);
         shows(zombie, "Bite", tank);
         assertSame(healer, next(f));
         assertEquals(3, zombie.fate, "the 3 lies on the Zombie's Bite");
-        assertEquals(List.of(18), sup.kept);
+        assertEquals(List.of(18), sup.kept(1));
         f.act(Order.skill(STRIKE, zombie));
         if (f.asks() == Fight.Ask.FLIP) assertArrayEquals(new int[]{18}, f.roll().dice, "her 18 is her roll: nothing is drawn");
         lies(f);
-        assertTrue(sup.kept.isEmpty());
+        assertTrue(sup.kept(1).isEmpty());
         assertSame(tank, next(f));                  // the Zombie's Bite was the 3: a miss
         assertEquals(tank.maxHp, tank.hp);
         assertEquals(0, zombie.fate);
@@ -208,9 +208,9 @@ class StylesTest {
     void theWardensStepInCoversEitherRank() {
         Unit tank = hero("Tank", 9, null), mage = hero("Mage", 9, null), zombie = foe("Zombie");
         fight(new Loaded(1), List.of(tank, mage), List.of(zombie));
-        assertFalse(Dice.stepsIn(K, zombie, mage), "the Mage stands in the back rank");
+        assertNull(Dice.stepsIn(K, zombie, mage), "the Mage stands in the back rank");
         tank.style = UnitDef.Style.WARDEN;
-        assertTrue(Dice.stepsIn(K, zombie, mage));
+        assertSame(tank, Dice.stepsIn(K, zombie, mage));
     }
 
     // ---- the run's event
@@ -315,9 +315,9 @@ class StylesTest {
         assertEquals("Healer", o.member().name);
         assertEquals(List.of(UnitDef.Style.SEER), o.styles());
         assertThrows(IllegalStateException.class, run::walk, "the event asks before the party walks on");
-        assertTrue(run.supplies.kept.isEmpty());
+        assertTrue(run.supplies.kept(run.party.indexOf(o.member())).isEmpty());
         run.become(UnitDef.Style.SEER);
-        assertEquals(2, run.supplies.kept.size(), "a Seer made at a camp rolls her two dice at once");
+        assertEquals(2, run.supplies.kept(run.party.indexOf(o.member())).size(), "a Seer made at a camp rolls her two dice at once");
         run.walk();
     }
 

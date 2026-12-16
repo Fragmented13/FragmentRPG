@@ -258,8 +258,9 @@ public final class Road {
                 UnitDef.Style st = i < o.styles().size() ? o.styles().get(i) : null;
                 run.become(st);
                 Unit u = o.member();
-                news.add(st != null ? u.name + " becomes a " + st.label + (st == UnitDef.Style.SEER && !run.supplies.kept.isEmpty()
-                        ? ": she rolls two dice and keeps them, " + run.supplies.kept.get(0) + " and " + run.supplies.kept.get(1) : "")
+                List<Integer> kept = run.supplies.kept(run.party.indexOf(u));
+                news.add(st != null ? u.name + " becomes a " + st.label + (st == UnitDef.Style.SEER && kept.size() >= 2
+                        ? ": she rolls two dice and keeps them, " + kept.get(0) + " and " + kept.get(1) : "")
                         : u.name + ": not now. The next deed of either style asks again");
                 styleOr();
             }

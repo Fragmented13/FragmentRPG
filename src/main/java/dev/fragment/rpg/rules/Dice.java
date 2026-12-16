@@ -170,11 +170,17 @@ public final class Dice {
         return att.critPow * ((c[0] - c[7]) + c[7] * k.CRIT_TOP) / c[0];
     }
 
-    /** Does the Tank's Step In stand by this target: the round's first attack on an ally in his rank? */
-    public static boolean stepsIn(Rules k, Unit att, Unit tgt) {
-        Unit s = tgt.stepper;
-        return s != null && s != tgt && !s.stepped && s.hp > 0 && att.side == Unit.ENEMIES
-                && (k.STEP_IN == 2 || s.style == UnitDef.Style.WARDEN || inFront(s) == inFront(tgt));
+    /**
+     * Whose Step In stands by this target (null: nobody's): the round's first attack on an ally in a Tank's rank. Each
+     * party member with the reaction has its own, once a round; the first in seat order that can, stands by (the model's
+     * steps_in, Dec 16).
+     */
+    public static Unit stepsIn(Rules k, Unit att, Unit tgt) {
+        if (att.side != Unit.ENEMIES) return null;
+        for (Unit s : tgt.steppers) {
+            if (s != tgt && !s.stepped && s.hp > 0 && (k.STEP_IN == 2 || s.style == UnitDef.Style.WARDEN || inFront(s) == inFront(tgt))) return s;
+        }
+        return null;
     }
 
     /** Does an Ice Mage stand on the side u fights against? A creature she has chilled then keeps the lower of two dice. */
@@ -226,7 +232,7 @@ public final class Dice {
         if (att.wild) mode++;
         if (tgt.wild) mode++;
         if (att.pack && mates(att)) mode++;
-        if (stepsIn(k, att, tgt)) mode--;
+        if (stepsIn(k, att, tgt) != null) mode--;
         if (att.style == UnitDef.Style.BERSERKER) mode++;
         if (wildAgainst(k, tgt)) mode++;
         if (att.style == UnitDef.Style.DAWN && att.dawn && s.smite) mode++;

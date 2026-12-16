@@ -127,19 +127,20 @@ public final class Fight {
         List<Unit> all = new ArrayList<>(this.party);
         all.addAll(this.foes);
         int i = 0;
-        Unit step = null, keep = null;
+        List<Unit> steppers = new ArrayList<>(), keepers = new ArrayList<>();     // each member's own reaction, in seat order
         for (Unit u : all) {
             u.slot = i++;
             u.reset(k);
             u.team = u.side == Unit.PARTY ? this.party : this.foes;
             u.opp = u.side == Unit.PARTY ? this.foes : this.party;
-            u.kept = u.style == UnitDef.Style.SEER ? this.supplies.kept : null;
-            if (u.side == Unit.PARTY && step == null && u.reaction == UnitDef.Reaction.STEP_IN) step = u;
-            if (u.side == Unit.PARTY && keep == null && u.reaction == UnitDef.Reaction.VIGIL) keep = u;
+            u.kept = u.style == UnitDef.Style.SEER && u.side == Unit.PARTY ? this.supplies.kept(this.party.indexOf(u)) : null;
+            if (u.side == Unit.PARTY && u.reaction == UnitDef.Reaction.STEP_IN) steppers.add(u);
+            if (u.side == Unit.PARTY && u.reaction == UnitDef.Reaction.VIGIL) keepers.add(u);
         }
+        List<Unit> st = List.copyOf(steppers), kp = List.copyOf(keepers);
         for (Unit p : this.party) {
-            p.stepper = step;
-            p.keeper = keep;
+            p.steppers = st;
+            p.keepers = kp;
         }
         for (Unit u : all) u.order = rng.d20() + u.speed + (u.affix == Unit.Affix.SWIFT ? k.SWIFT : 0);
         last = new Key[this.party.size()];
@@ -629,12 +630,10 @@ public final class Fight {
      * own attack: nothing is drawn for it. A creature an Ice Mage has chilled draws no Chill d4 (it keeps the lower die).
      */
     private Roll roll(Unit att, List<Unit> targets, Skill s) {
-        Unit step = null;
+        List<Unit> steps = new ArrayList<>(1);         // whose Step Ins stand by this roll, each once
         for (Unit t : targets) {
-            if (Dice.stepsIn(k, att, t)) {
-                step = t.stepper;
-                break;
-            }
+            Unit by = Dice.stepsIn(k, att, t);
+            if (by != null && !steps.contains(by)) steps.add(by);
         }
         Dice.Terms[] terms = new Dice.Terms[targets.size()];
         boolean two = false;
@@ -662,7 +661,7 @@ public final class Fight {
         for (int i = 0; i < buffs.length; i++) buffs[i] = targets.get(i).buffet > 0 ? rng.d4() : 0;
         if (att.style == UnitDef.Style.DAWN && att.dawn && s.smite) result.dawnSmites++;
         Roll r = new Roll(k, att, s, targets, terms, dice, chill, buffs);
-        if (step != null) {
+        for (Unit step : steps) {       // the round's first attack on another party member: read, and so used
             step.stepped = true;
             step.steps++;
             result.stepIns++;
@@ -791,9 +790,17 @@ public final class Fight {
             double soaked = deal(tgt, dmg, att);
             tgt.sigc = Math.min(100, tgt.sigc + k.SIG_PER_HIT);
             log.hit(r, o, dmg, soaked, side, light);
-            Unit h = tgt.keeper;            // the Healer's Vigil: a blow that leaves an ally low is answered with a mend
-            if (h != null && h != tgt && k.VIGIL > 0 && !h.vigiled && h.hp > 0 && att.side == Unit.ENEMIES
-                    && tgt.hp > 0 && tgt.hp < k.VIGIL_AT * tgt.maxHp && h.mana >= k.VIGIL_MANA) {
+            // a Healer's Vigil: a blow that leaves an ally low is answered with a mend, by the first in seat order whose
+            // Vigil is ready (each has her own, once a round)
+            Unit h = null;
+            for (Unit c : tgt.keepers) {
+                if (c != tgt && k.VIGIL > 0 && !c.vigiled && c.hp > 0 && att.side == Unit.ENEMIES
+                        && tgt.hp > 0 && tgt.hp < k.VIGIL_AT * tgt.maxHp && c.mana >= k.VIGIL_MANA) {
+                    h = c;
+                    break;
+                }
+            }
+            if (h != null) {
                 h.vigiled = true;
                 h.mana -= k.VIGIL_MANA;
                 int mend = Stats.round(h.magic * k.VIGIL);

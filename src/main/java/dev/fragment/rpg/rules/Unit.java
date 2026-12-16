@@ -111,8 +111,8 @@ public final class Unit {
     public boolean surged, dawned;
     /** A reaction used this round: Step In, Payback, Vigil. */
     public boolean stepped, paid, vigiled;
-    /** The party member whose Step In, and whose Vigil, stands by this one; null for none. */
-    public Unit stepper, keeper;
+    /** The party members whose Step In, and whose Vigil, stand by this one, in seat order (each its own): set for a fight. */
+    public List<Unit> steppers = List.of(), keepers = List.of();
     // what styles keep within a fight
     /** The Crusader has smitten in this fight; the Dawn Priest is owed two dice on her next Smite. */
     public boolean smote, dawn;

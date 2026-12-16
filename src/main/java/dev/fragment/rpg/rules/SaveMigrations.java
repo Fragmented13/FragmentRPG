@@ -7,7 +7,7 @@ import com.google.gson.JsonObject;
 import java.util.List;
 
 /**
- * A saved run of any older shape brought up to today's, one small step at a time ({@code v1 → v2 → v3}), before
+ * A saved run of any older shape brought up to today's, one small step at a time ({@code v1 → v2 → v3 → v4}), before
  * {@link Run#fromJson} reads it. Each step has a golden file of its version under src/test/resources/saves
  * (OldSavesTest). Older versions are read forever: a step is never removed.
  *
@@ -39,6 +39,7 @@ public final class SaveMigrations {
         JsonObject o = run.deepCopy();
         if (v == 1) o = v1to2(o);
         if (Json.whole(o, "v", 0) == 2) o = v2to3(o);
+        if (Json.whole(o, "v", 0) == 3) o = v3to4(o);
         return o;
     }
 
@@ -84,6 +85,35 @@ public final class SaveMigrations {
             }
         }
         return o;
+    }
+
+    /**
+     * v3 (0.1.51) to v4: the Seer's kept dice, one list for the party, become dice by seat: the list goes to the first
+     * member who is a Seer (the party's own, or at the checkpoint the checkpoint's), as there could be only one then.
+     * A list with no Seer to keep it is dropped: no rule could read it.
+     */
+    static JsonObject v3to4(JsonObject o) {
+        o.addProperty("v", 4);
+        int seer = -1, cpSeer = -1;
+        JsonArray members = o.getAsJsonArray("party");
+        if (members != null) for (int i = 0; i < members.size() && seer < 0; i++) {
+            if ("seer".equals(Json.str(members.get(i).getAsJsonObject(), "style", ""))) seer = i;
+        }
+        JsonObject cp = Json.has(o, "checkpoint") ? o.getAsJsonObject("checkpoint") : null;
+        if (cp != null && Json.has(cp, "styles")) {
+            JsonArray st = cp.getAsJsonArray("styles");
+            for (int i = 0; i < st.size() && cpSeer < 0; i++) if ("seer".equals(st.get(i).getAsString())) cpSeer = i;
+        }
+        JsonObject sup = Json.has(o, "supplies") ? o.getAsJsonObject("supplies") : null;
+        if (sup != null) sup.add("kept", bySeat(sup.get("kept"), seer));
+        if (cp != null) cp.add("kept", bySeat(cp.get("kept"), cpSeer));
+        return o;
+    }
+
+    private static JsonObject bySeat(JsonElement list, int seat) {
+        JsonObject out = new JsonObject();
+        if (list != null && list.isJsonArray() && list.getAsJsonArray().size() > 0 && seat >= 0) out.add(Integer.toString(seat), list.deepCopy());
+        return out;
     }
 
     /** A list of counts by position, read in the frozen order: a count past the order's end has no id and is dropped. */
