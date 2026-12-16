@@ -38,6 +38,15 @@ class WriteSaveGoldens {
             // from v3: a door with a Seer's kept dice in hand (read off the save itself, whatever its shape)
             if (Run.SAVE_VERSION >= 3 && kind.equals("coop")) one(dir, kind, "seer", r -> r.step() == Road.Step.DOORS && r.doors() != null && kept(r));
         }
+        if (Run.SAVE_VERSION >= 5) {        // the run's first question (Dec 16), with a profile that unlocked four styles
+            first = true;
+            one(dir, "solo", "class", r -> r.step() == Road.Step.CLASS);
+            one(dir, "solo", "start", r -> r.step() == Road.Step.START);
+            one(dir, "solo", "companions", r -> r.step() == Road.Step.COMPANIONS);
+            one(dir, "coop", "start", r -> r.step() == Road.Step.START && r.toJson().getAsJsonObject("setup").get("seat").getAsInt() > 0);
+            one(dir, "coop", "started", r -> r.step() == Road.Step.DOORS && r.doors() != null && r.stageNumber() >= 3);
+            first = false;
+        }
     }
 
     private static boolean kept(Road r) {
@@ -45,9 +54,16 @@ class WriteSaveGoldens {
         return k != null && (k.isJsonArray() ? k.getAsJsonArray().size() > 0 : k.getAsJsonObject().size() > 0);
     }
 
+    /** The styles the first question's goldens are written with as unlocked. */
+    static final java.util.Set<dev.fragment.rpg.rules.UnitDef.Style> UNLOCKED = java.util.EnumSet.of(
+            dev.fragment.rpg.rules.UnitDef.Style.FIRE, dev.fragment.rpg.rules.UnitDef.Style.CRUSADER,
+            dev.fragment.rpg.rules.UnitDef.Style.SEER, dev.fragment.rpg.rules.UnitDef.Style.WARDEN);
+    private static boolean first;
+
     private static void one(Path dir, String kind, String at, Predicate<Road> where) throws IOException {
         for (long seed = 1; seed <= 200; seed++) {
-            Road r = SaveScenes.until(SaveScenes.road(K, D, kind, seed), new SimPlayer(K, D), where);
+            Road start = first ? SaveScenes.first(K, D, kind, seed, UNLOCKED) : SaveScenes.road(K, D, kind, seed);
+            Road r = SaveScenes.until(start, new SimPlayer(K, D), where);
             if (r == null) continue;
             JsonObject o = SaveScenes.file(r, seed, kind.equals("coop"));
             Path f = dir.resolve("v" + Run.SAVE_VERSION + "_" + kind + "_" + at + ".json");

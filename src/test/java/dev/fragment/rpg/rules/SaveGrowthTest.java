@@ -141,15 +141,18 @@ class SaveGrowthTest {
      */
     @Test
     void everyVersionOfASaveReadsAsTheNewestOfTheSameRun() throws IOException {
+        String now = "v" + Run.SAVE_VERSION + "_";
         for (String at : new String[]{"coop_door", "coop_learn", "coop_rest", "coop_style", "solo_door", "solo_learn", "solo_rest", "solo_style"}) {
-            JsonObject v2 = golden("v2_" + at + ".json"), v3 = golden("v3_" + at + ".json"), v4 = golden("v4_" + at + ".json");
-            assertEquals(v4, Road.fromJson(K, D, v2).toJson(), at);
-            assertEquals(v4, Road.fromJson(K, D, v3).toJson(), at);
-            assertEquals(v4, Road.fromJson(K, D, v4).toJson(), at);
+            JsonObject newest = golden(now + at + ".json");
+            for (int v = 2; v <= Run.SAVE_VERSION; v++) {
+                assertEquals(newest, Road.fromJson(K, D, golden("v" + v + "_" + at + ".json")).toJson(), "v" + v + " " + at);
+            }
         }
-        JsonObject v3 = golden("v3_coop_seer.json"), v4 = golden("v4_coop_seer.json");
-        assertEquals(v4, Road.fromJson(K, D, v3).toJson(), "the Seer's kept dice");
-        Run r = Road.fromJson(K, D, v3).run();
+        JsonObject newest = golden(now + "coop_seer.json");
+        for (int v = 3; v <= Run.SAVE_VERSION; v++) {
+            assertEquals(newest, Road.fromJson(K, D, golden("v" + v + "_coop_seer.json")).toJson(), "v" + v + ": the Seer's kept dice");
+        }
+        Run r = Road.fromJson(K, D, golden("v3_coop_seer.json")).run();
         assertEquals(2, r.supplies.kept(3).size(), "the Healer, a Seer in seat 3, keeps the two dice");
         assertTrue(r.supplies.kept(0).isEmpty());
     }

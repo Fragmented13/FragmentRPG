@@ -24,6 +24,11 @@ public final class SaveScenes {
         return new Road(new Run(k, d, Parties.heroes(d, kind), Parties.allies(d, kind), new Rng(seed), 2));
     }
 
+    /** A road that asks the run's first question, as /rpg run does with it switched on. */
+    public static Road first(Rules k, RulesData d, String kind, long seed, java.util.Set<dev.fragment.rpg.rules.UnitDef.Style> unlocked) {
+        return Road.first(new Run(k, d, Parties.heroes(d, kind), Parties.allies(d, kind), new Rng(seed), 2), unlocked);
+    }
+
     /** One answer to the road's question (or the fight played through), as the simulated player gives it. */
     public static void step(Road road, SimPlayer sim) {
         Run r = road.run();
@@ -51,6 +56,17 @@ public final class SaveScenes {
                 Run.Rest rest = sim.rest(r);
                 yield road.pick(rest == Run.Rest.CAMP ? 0 : rest == Run.Rest.BREATHER ? 1 : 2);
             }
+            case CLASS -> road.pick(Road.CLASSES.indexOf(sim.heroClass()));
+            case START -> {
+                List<Road.Choice> c = road.choices();
+                int i = 0;                          // the simulated player starts in the first style it may
+                for (int j = 1; j < c.size(); j++) if (c.get(j).open()) {
+                    i = j;
+                    break;
+                }
+                yield road.pick(i);
+            }
+            case COMPANIONS -> road.pick(sim.companions());
             case DRINKS -> {
                 sim.drinks(r);
                 List<Road.Choice> c = road.choices();

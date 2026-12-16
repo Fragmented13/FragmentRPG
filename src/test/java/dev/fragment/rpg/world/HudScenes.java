@@ -52,6 +52,10 @@ public final class HudScenes {
         s.write("stage_solo", s.stage(new String[]{"Mage", "Bear", "Wolf", "Owl"}, new String[]{"Wolf", "Ghoul", "Trork Warrior", "Skeleton Archer"}));
         s.write("stage_coop", s.stage(new String[]{"Tank", "Warrior", "Mage", "Healer"}, new String[]{"Zombie", "Ghoul", "Trork Warrior", "Skeleton Archer"}));
         s.write("stage_five", s.stage(new String[]{"Tank", "Warrior", "Mage", "Healer"}, new String[]{"Wolf", "Wolf", "Ghoul", "Skeleton Archer", "Trork Doctor Witch"}));
+        s.write("first_class", s.first(0, 2));
+        s.write("first_start", s.first(1, 1));
+        s.write("first_start_locked", s.first(1, 2));
+        s.write("first_companions", s.first(2, 1));
         s.write("check11", s.check11(false));
         s.write("check11_head", s.check11(true));
     }
@@ -88,6 +92,25 @@ public final class HudScenes {
         names.addAll(List.of(enemies));
         UICommandBuilder cmd = start();
         StagePicture.turn(cmd, kit, look, names, classes, hero);
+        return cmd;
+    }
+
+    /**
+     * The run's first question for a hero played alone whose player unlocked the Fire Mage and the Warden: at question
+     * q (0 class, 1 as what it starts, 2 who walks with it), cell raised raised; the class is the Mage, started plain.
+     */
+    private UICommandBuilder first(int q, int raised) {
+        dev.fragment.rpg.rules.Run run = new dev.fragment.rpg.rules.Run(k, data, List.of(data.hero("Mage")),
+                List.of(data.ally("Bear"), data.ally("Wolf"), data.ally("Owl")), new dev.fragment.rpg.rules.Rng(1), 2);
+        dev.fragment.rpg.stage.Road road = dev.fragment.rpg.stage.Road.first(run, java.util.EnumSet.of(
+                dev.fragment.rpg.rules.UnitDef.Style.FIRE, dev.fragment.rpg.rules.UnitDef.Style.WARDEN));
+        if (q >= 1) road.pick(2);
+        if (q >= 2) road.pick(0);
+        UICommandBuilder cmd = start();
+        BattleHud.barAt(cmd, BattleHud.BAR_IN);           // the bar slid in, as PanelCue.slideBar leaves it
+        BattleHud.barShown(cmd, true);
+        BattleHud.cardShown(cmd, true);
+        Roadside.draw(cmd, kit, look, road, raised, null);
         return cmd;
     }
 

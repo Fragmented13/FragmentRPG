@@ -681,10 +681,10 @@ public final class Run {
 
     /**
      * The shape of {@link #toJson()}. Every older shape is read through {@link SaveMigrations} (1: before styles, Dec 13;
-     * 2: tallies by the enums' positions, until Dec 16; 3: the Seer's kept dice as one list, until 0.1.51); a newer one
-     * is refused.
+     * 2: tallies by the enums' positions, until Dec 16; 3: the Seer's kept dice as one list, until 0.1.51; 4: no record
+     * of the style each hero started in, until 0.1.52); a newer one is refused.
      */
-    public static final int SAVE_VERSION = 4;
+    public static final int SAVE_VERSION = 5;
 
     /**
      * The run as it stands between two fights, for a file (milestone 2: a run that saves after every stage).
@@ -754,13 +754,9 @@ public final class Run {
             members.add(m);
         }
         o.add("party", members);
-        boolean any = false;
-        for (UnitDef.Style st : started) any |= st != null;
-        if (any) {                                  // only when a hero started in a style: older shapes lack it
-            JsonArray st = new JsonArray();
-            for (UnitDef.Style x : started) st.add(x == null ? "" : x.word);
-            o.add("started", st);
-        }
+        JsonArray startedIn = new JsonArray();         // v5: the style each hero started the run in ("" for none)
+        for (UnitDef.Style x : started) startedIn.add(x == null ? "" : x.word);
+        o.add("started", startedIn);
         JsonArray learning = new JsonArray();
         for (Learn l : asks) {
             JsonObject a = new JsonObject();

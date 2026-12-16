@@ -47,6 +47,16 @@ public final class SimPlayer implements Player {
     private final Rules k;
     private final RulesData data;
 
+    /** The run's first question: the class it plays alone (the game's default, the Mage). */
+    public String heroClass() {
+        return "Mage";
+    }
+
+    /** The run's first question: who walks with a hero alone, a cell of Road.COMPANIONS (the first: Bear, Wolf, Owl). */
+    public int companions() {
+        return 0;
+    }
+
     public SimPlayer(Rules k, RulesData data) {
         this.k = k;
         this.data = data;
