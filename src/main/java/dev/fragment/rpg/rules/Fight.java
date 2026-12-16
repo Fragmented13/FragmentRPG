@@ -252,7 +252,7 @@ public final class Fight {
     public boolean canPower() {
         Unit u = waiting;
         if (!quickLeft() || u.uses <= 0) return false;
-        return (u.classPower == UnitDef.Power.GRIT && k.GRIT > 0) || (u.classPower == UnitDef.Power.DRAW_DEEP && k.DRAW > 0);
+        return (u.classPower == UnitDef.Power.GRIT && Param.param(k, u, "GRIT") > 0) || (u.classPower == UnitDef.Power.DRAW_DEEP && Param.param(k, u, "DRAW") > 0);
     }
 
     /**
@@ -264,8 +264,8 @@ public final class Fight {
         Unit u = waiting;
         quicked = true;
         u.uses--;
-        if (u.classPower == UnitDef.Power.GRIT) u.hp = Math.min(u.maxHp, u.hp + Stats.round(k.GRIT * u.maxHp));
-        else u.mana = Math.min(u.maxMana, u.mana + k.DRAW * u.maxMana);
+        if (u.classPower == UnitDef.Power.GRIT) u.hp = Math.min(u.maxHp, u.hp + Stats.round(Param.param(k, u, "GRIT") * u.maxHp));
+        else u.mana = Math.min(u.maxMana, u.mana + Param.param(k, u, "DRAW") * u.maxMana);
         result.powers[u.classPower.ordinal()]++;
         log.power(u, u.classPower);
         return true;
@@ -296,7 +296,7 @@ public final class Fight {
         if (o.kind == Order.Kind.GUARD) return null;
         if (o.kind == Order.Kind.POWER) {
             if (u.numb > 0) return u.name + " is numb: a Strike or a Guard";
-            if (u.classPower != UnitDef.Power.DAYBREAK || k.DAYBREAK <= 0 || data.daybreak() == null) return u.name + " has no power that is an action";
+            if (u.classPower != UnitDef.Power.DAYBREAK || Param.param(k, u, "DAYBREAK") <= 0 || data.daybreak() == null) return u.name + " has no power that is an action";
             if (u.uses <= 0) return "no use of " + u.classPower.label + " is left until the next camp";
             if (turnable().isEmpty()) return "no undead stands here to turn";
             return null;
@@ -308,7 +308,7 @@ public final class Fight {
         } else if (!u.kit.contains(s)) {
             return u.name + " does not know " + s.name;
         }
-        if (s.cost > u.mana) return "not enough mana for " + s.name;
+        if (Param.sparam(u, s, "cost") > u.mana) return "not enough mana for " + s.name;
         Unit t = o.target;
         if (s.kind == Skill.Kind.ATTACK && s.target == Skill.Target.ALL) {
             if (t != null && (t.hp <= 0 || !foes.contains(t))) return s.name + " needs an enemy that stands, or no target";
@@ -367,8 +367,8 @@ public final class Fight {
         Unit tgt = o.target;
         List<Unit> live = Dice.living(foes), allies = Dice.living(party);
         if (s == u.sig) u.sigc = -k.SIG_PER_ACTION;
-        u.mana -= s.cost;
-        if (s.strike) u.mana = Math.min(u.maxMana, u.mana + k.STRIKE_FLOW * u.flow);
+        u.mana -= Param.sparam(u, s, "cost");
+        if (s.strike) u.mana = Math.min(u.maxMana, u.mana + k.STRIKE_FLOW * u.flow * Param.ustat(u, "flow", 1.0));
         int slot = tgt != null ? tgt.slot : -1;
         switch (s.kind) {
             case ATTACK -> {
@@ -387,7 +387,8 @@ public final class Fight {
             }
             case HEAL, REVIVE -> {
                 log.action(u, s, tgt);
-                int amt = Stats.round(u.magic * s.mult);
+                double[] mult = Param.sparts(u, s, "mult");
+                int amt = Stats.round(u.magic * mult[0] * mult[1]);
                 if (s.kind == Skill.Kind.REVIVE) {
                     for (Unit p : party) {
                         if (p.hp <= 0) {
@@ -407,34 +408,36 @@ public final class Fight {
             }
             case SHIELD -> {
                 log.action(u, s, tgt);
-                tgt.shield = Math.max(tgt.shield, u.magic * s.mult);
-                tgt.shieldT = s.turns;
+                double[] mult = Param.sparts(u, s, "mult");
+                tgt.shield = Math.max(tgt.shield, u.magic * mult[0] * mult[1]);
+                tgt.shieldT = (int) Param.sparam(u, s, "turns");
                 log.shield(u, s, tgt);
             }
             case BULWARK -> {
                 log.action(u, s, null);
-                u.shield = Math.max(u.shield, s.mult * u.maxHp);
-                u.shieldT = s.turns;
+                double[] mult = Param.sparts(u, s, "mult");
+                u.shield = Math.max(u.shield, mult[0] * u.maxHp * mult[1]);
+                u.shieldT = (int) Param.sparam(u, s, "turns");
                 log.used(u, s);
             }
             case COVER, BASTION -> {
                 log.action(u, s, null);
                 for (Unit p : allies) {
-                    p.cover = s.mult;
-                    p.coverT = s.turns;
+                    p.cover = Param.sparam(u, s, "mult");
+                    p.coverT = (int) Param.sparam(u, s, "turns");
                 }
                 log.used(u, s);
             }
             case RALLY -> {
                 log.action(u, s, null);
-                for (Unit p : allies) p.rally = s.turns;
+                for (Unit p : allies) p.rally = (int) Param.sparam(u, s, "turns");
                 log.used(u, s);
             }
             case TAUNT -> log.action(u, s, null);
             case HOLD -> throw new IllegalArgumentException(s.name + " is a class power: order it as one");
         }
         if (s.kind == Skill.Kind.TAUNT || s.kind == Skill.Kind.BASTION) {
-            u.taunt = Math.max(u.taunt, s.turns);
+            u.taunt = Math.max(u.taunt, (int) (Param.sparam(u, s, "turns") + Param.ustat(u, "taunt", 0)));
             for (Unit f : live) {               // every shown single-target move turns onto the taunter
                 for (Intent it : f.intents) {
                     if (it.skill.kind == Skill.Kind.ATTACK && it.skill.target == Skill.Target.ONE && it.target != u) {
@@ -481,7 +484,7 @@ public final class Fight {
 
     /** May this member declare an Onrush as its turn starts? */
     private boolean canOnrush(Unit u) {
-        return u.classPower == UnitDef.Power.ONRUSH && u.uses > 0 && k.ONRUSH != 0 && u.numb == 0 && u.hp > 0 && anyAlive(foes);
+        return u.classPower == UnitDef.Power.ONRUSH && u.uses > 0 && Param.param(k, u, "ONRUSH") != 0 && u.numb == 0 && u.hp > 0 && anyAlive(foes);
     }
 
     /**
@@ -643,7 +646,7 @@ public final class Fight {
         }
         int fate = att.fate;
         if (fate == 0 && s.kind != Skill.Kind.HOLD && att.style == UnitDef.Style.SEER && att.kept != null && !att.kept.isEmpty()
-                && Collections.max(att.kept) >= k.SEER_HIGH) {
+                && Collections.max(att.kept) >= Param.param(k, att, "SEER_HIGH")) {
             fate = Collections.max(att.kept);       // her kept die, high enough to be her own roll
             att.kept.remove(Integer.valueOf(fate));
         }
@@ -675,7 +678,7 @@ public final class Fight {
      * whose shown attack would hurt most (as the reference model's player does).
      */
     private void place(Unit u) {
-        if (u.kept == null || u.kept.isEmpty() || Collections.min(u.kept) > k.SEER_LOW) return;
+        if (u.kept == null || u.kept.isEmpty() || Collections.min(u.kept) > Param.param(k, u, "SEER_LOW")) return;
         Unit worst = null;
         Intent shown = null;
         double most = 0.0;
@@ -724,7 +727,7 @@ public final class Fight {
             boolean held = o.degree >= Dice.HIT;
             result.degrees[Unit.PARTY][held ? Dice.HIT : Dice.GRAZE]++;
             if (held) {
-                o.target.cower = k.DAYBREAK;
+                o.target.cower = (int) Param.param(k, r.actor, "DAYBREAK");
                 result.cowed++;
             }
             log.held(r, o, held);
@@ -742,21 +745,21 @@ public final class Fight {
         Skill s = r.skill;
         log.rolled(r);
         List<Roll.Reading> out = r.readings;
-        if (Dice.iced(att) && !out.isEmpty() && out.get(0).kept <= k.ICE_LOSE) {      // frozen in its swing: the action is lost
+        if (Dice.iced(att) && !out.isEmpty() && out.get(0).kept <= Param.param(k, Dice.iceMage(att), "ICE_LOSE")) {      // frozen in its swing: the action is lost
             result.frozen++;
             log.frozen(r);
             spent(att);
             return;
         }
         // her spell's die, as it lies after any flip
-        boolean glow = att.reaction == UnitDef.Reaction.AFTERGLOW && s.cost > 0 && !out.isEmpty() && out.get(0).terms.spell()
-                && out.get(0).kept >= k.AFTERGLOW;
+        boolean glow = att.reaction == UnitDef.Reaction.AFTERGLOW && Param.sparam(att, s, "cost") > 0 && !out.isEmpty() && out.get(0).terms.spell()
+                && out.get(0).kept >= Param.param(k, att, "AFTERGLOW");
         Unit pay = null;
         for (Roll.Reading o : out) {
             Unit tgt = o.target;
             result.degrees[att.side][o.degree]++;
             if (tgt.side == Unit.PARTY) result.aimed[Dice.inFront(tgt) ? 0 : 1]++;
-            if (tgt.reaction == UnitDef.Reaction.PAYBACK && !tgt.paid && att.side == Unit.ENEMIES && o.kept <= k.PAYBACK) {
+            if (tgt.reaction == UnitDef.Reaction.PAYBACK && !tgt.paid && att.side == Unit.ENEMIES && o.kept <= Param.param(k, tgt, "PAYBACK")) {
                 pay = tgt;                  // a clumsy blow at the Warrior: he answers it when it is done
             }
             if (o.degree == Dice.MISS) {
@@ -774,7 +777,7 @@ public final class Fight {
             }
             boolean light = false;
             if (att.style == UnitDef.Style.CRUSADER && !att.smote && deg >= Dice.HIT) {
-                int more = Stats.round(dmg * (1.0 + k.SMITE));
+                int more = Stats.round(dmg * (1.0 + Param.param(k, att, "SMITE")));
                 double left = tgt.hp + tgt.shield;
                 if (deg == Dice.CRIT || tgt.big || (dmg < left && left <= more)) {      // he smites a crit, a big one, or a
                     att.smote = true;                                                   // blow the smite makes a kill
@@ -783,7 +786,7 @@ public final class Fight {
                     result.smites++;
                 }
             }
-            if (tgt.style == UnitDef.Style.JUGGERNAUT && deg >= Dice.HIT) tgt.jugh = Math.min(k.JUG_MAX, tgt.jugh + 1);
+            if (tgt.style == UnitDef.Style.JUGGERNAUT && deg >= Dice.HIT) tgt.jugh = Math.min((int) Param.param(k, tgt, "JUG_MAX"), tgt.jugh + 1);
             if (tgt.mayBe(UnitDef.Style.JUGGERNAUT) && deg >= Dice.HIT && ++tgt.blows >= 5) result.deeds.add(UnitDef.Style.JUGGERNAUT);
             boolean burning = tgt.burnT > 0;
             if (tgt.side == Unit.PARTY) result.hurt[Dice.inFront(tgt) ? 0 : 1] += Math.min(dmg, tgt.hp + tgt.shield);
@@ -794,16 +797,16 @@ public final class Fight {
             // Vigil is ready (each has her own, once a round)
             Unit h = null;
             for (Unit c : tgt.keepers) {
-                if (c != tgt && k.VIGIL > 0 && !c.vigiled && c.hp > 0 && att.side == Unit.ENEMIES
-                        && tgt.hp > 0 && tgt.hp < k.VIGIL_AT * tgt.maxHp && c.mana >= k.VIGIL_MANA) {
+                if (c != tgt && Param.param(k, c, "VIGIL") > 0 && !c.vigiled && c.hp > 0 && att.side == Unit.ENEMIES
+                        && tgt.hp > 0 && tgt.hp < Param.param(k, c, "VIGIL_AT") * tgt.maxHp && c.mana >= Param.param(k, c, "VIGIL_MANA")) {
                     h = c;
                     break;
                 }
             }
             if (h != null) {
                 h.vigiled = true;
-                h.mana -= k.VIGIL_MANA;
-                int mend = Stats.round(h.magic * k.VIGIL);
+                h.mana -= Param.param(k, h, "VIGIL_MANA");
+                int mend = Stats.round(h.magic * Param.pparts(k, h, "VIGIL")[0]);       // the model reads the first part alone
                 tgt.hp = Math.min(tgt.maxHp, tgt.hp + mend);
                 if (h.style == UnitDef.Style.DAWN) h.dawn = true;
                 result.vigils++;
@@ -826,15 +829,15 @@ public final class Fight {
                 result.numbed++;
                 log.numbed(tgt);
             }
-            if (s.kw != null && tgt.hp > 0 && Dice.kwLands(s, o.terms.spell(), deg, o.face, o.terms.rneed())) {
+            if (s.kw != null && tgt.hp > 0 && Dice.kwLands(att, s, o.terms.spell(), deg, o.face, o.terms.rneed())) {
                 boolean applied = true;
                 switch (s.kw) {         // applied again, a keyword takes the longer time and the stronger Burn
                     case BURN -> {
-                        tgt.burnT = Math.max(tgt.burnT, s.turns);
+                        tgt.burnT = Math.max(tgt.burnT, (int) Param.sparam(att, s, "turns"));
                         tgt.burnD = Math.max(tgt.burnD, k.BURN_MULT * att.magic * att.out);
                     }
-                    case CHILL -> tgt.chill = Math.max(tgt.chill, s.turns);
-                    case BUFFET -> tgt.buffet = Math.max(tgt.buffet, s.turns);
+                    case CHILL -> tgt.chill = Math.max(tgt.chill, (int) Param.sparam(att, s, "turns"));
+                    case BUFFET -> tgt.buffet = Math.max(tgt.buffet, (int) Param.sparam(att, s, "turns"));
                     case STAGGER -> {
                         if (tgt.steady == 0) tgt.stag = true;
                         else applied = false;
@@ -843,13 +846,13 @@ public final class Fight {
                 log.keyword(tgt, s.kw, applied);
             }
             boolean spell = o.terms.spell();
-            if (att.style == UnitDef.Style.FIRE && spell && tgt.hp > 0 && k.FIRE_FROM <= o.kept && o.kept <= k.FIRE_TO) {
+            if (att.style == UnitDef.Style.FIRE && spell && tgt.hp > 0 && Param.param(k, att, "FIRE_FROM") <= o.kept && o.kept <= Param.param(k, att, "FIRE_TO")) {
                 tgt.burnT = Math.max(tgt.burnT, data.skill(FIREBALL).turns);        // her die's set faces: this spell burns too
                 tgt.burnD = Math.max(tgt.burnD, k.BURN_MULT * att.magic * att.out);
                 result.faceBurns++;
                 log.byFace(att, tgt, Skill.Keyword.BURN, o.kept);
             }
-            if (att.style == UnitDef.Style.ICE && spell && tgt.hp > 0 && k.ICE_FROM != 0 && k.ICE_FROM <= o.kept && o.kept <= k.ICE_TO) {
+            if (att.style == UnitDef.Style.ICE && spell && tgt.hp > 0 && Param.param(k, att, "ICE_FROM") != 0 && Param.param(k, att, "ICE_FROM") <= o.kept && o.kept <= Param.param(k, att, "ICE_TO")) {
                 tgt.chill = Math.max(tgt.chill, data.skill(FROST_BOLT).turns);     // her die's set faces: this spell chills too
                 result.faceChills++;
                 log.byFace(att, tgt, Skill.Keyword.CHILL, o.kept);
@@ -859,11 +862,11 @@ public final class Fight {
         spent(att);
         if (glow) {                     // the spell lands again on whom it struck, at a share of what it did
             result.afterglows++;
-            if (k.ECHO > 0) {
+            if (Param.param(k, att, "ECHO") > 0) {
                 for (Roll.Reading o : out) {
                     Unit tgt = o.target;
                     if (o.degree == Dice.MISS || tgt.hp <= 0) continue;
-                    int more = Math.max(1, Stats.round(o.damage * k.ECHO));
+                    int more = Math.max(1, Stats.round(o.damage * Param.param(k, att, "ECHO")));
                     deal(tgt, more, att);
                     log.afterglow(att, tgt, more);
                     if (tgt.hp == 0 && !Dice.staysDown(k, tgt, s, o.degree, o.kept)) {
@@ -947,12 +950,12 @@ public final class Fight {
             case HEAL -> {
                 Unit f = Dice.weakest(Dice.living(foes));
                 log.action(e, s, f);
-                f.hp = Math.min(f.maxHp, f.hp + Stats.round(e.magic * s.mult));
+                f.hp = Math.min(f.maxHp, f.hp + Stats.round(e.magic * Param.sparam(e, s, "mult")));
                 log.enemyHeal(e, s, f);
             }
             case RALLY -> {
                 log.action(e, s, null);
-                for (Unit f : foes) if (f.hp > 0) f.rally = s.turns;
+                for (Unit f : foes) if (f.hp > 0) f.rally = (int) Param.sparam(e, s, "turns");
                 log.used(e, s);
             }
             default -> { }

@@ -32,14 +32,15 @@ public final class Unit {
     /** An armoured elite has more; what a splitting one leaves has less. */
     public int maxHp;
     public double power, magic;
-    public final double maxMana, flow, critPow;
+    public double maxMana;
+    public final double flow, critPow;
     public final double threat;
     /** At or under this share of health the unit acts twice a round. 0: never. */
     public final double enrage;
     /** Traits: the multiplier on damage dealt, and on damage taken. */
     public final double out, inn;
     /** The number a blade, a claw or an arrow must reach, and the number a spell must reach. */
-    public final int armour, ward;
+    public int armour, ward;
     public final UnitDef.Rank rank;
     /** Added to the order roll. */
     public final int speed;
@@ -54,7 +55,16 @@ public final class Unit {
     public final UnitDef.Power classPower;
     /** A hero's reaction; null for none. */
     public final UnitDef.Reaction reaction;
-    public final int flipsMax, usesMax, sidesMax;
+    public int flipsMax, sidesMax;
+    public final int usesMax;
+    /**
+     * Its own modifiers, read by {@link Param} (the model's u.mods, Dec 16): upgrades, a subclass's price, traits. None
+     * yet. After a change, {@link #restat()} works its own stats out again.
+     */
+    public final List<Mod> mods = new ArrayList<>();
+    /** Its own stats before any modifier: what {@link #restat()} starts from. */
+    public final int baseArmour, baseWard, baseHp, baseFlips, baseSides;
+    public final double baseMana;
 
     // a creature's trick (UnitDef.Trick), once it has it
     public boolean wild, pack, pounces, stands, brittle, numbs;
@@ -150,26 +160,53 @@ public final class Unit {
         sig = def.sig;
         flipsMax = hero ? (int) (k.FLIP_PER_LUCK * a[Stats.LUCK]) : 0;
         classPower = hero && k.POWERS != 0 ? def.power : null;
-        usesMax = classPower != null ? k.POWER_USES : 0;
+        usesMax = classPower != null ? (int) Param.param(k, this, "POWER_USES") : 0;
         boolean dodges = side == PARTY && (hero || k.ALLY_SIDES != 0) && k.AGI_PER_SIDE > 0;
         sidesMax = dodges ? a[Stats.AGILITY] / k.AGI_PER_SIDE : 0;
         UnitDef.Reaction r = hero && k.REACTIONS != 0 ? def.reaction : null;
         if (r != null) {
             boolean on = switch (r) {
-                case STEP_IN -> k.STEP_IN != 0;
-                case PAYBACK -> k.PAYBACK != 0;
-                case AFTERGLOW -> k.AFTERGLOW != 0;
-                case VIGIL -> k.VIGIL != 0;
+                case STEP_IN -> Param.param(k, this, "STEP_IN") != 0;
+                case PAYBACK -> Param.param(k, this, "PAYBACK") != 0;
+                case AFTERGLOW -> Param.param(k, this, "AFTERGLOW") != 0;
+                case VIGIL -> Param.param(k, this, "VIGIL") != 0;
             };
             if (!on) r = null;
         }
         reaction = r;
+        baseArmour = armour;
+        baseWard = ward;
+        baseHp = maxHp;
+        baseMana = maxMana;
+        baseFlips = flipsMax;
+        baseSides = sidesMax;
         hp = maxHp;
         sigc = 0;
         flips = flipsMax;
         uses = usesMax;
         sides = sidesMax;
         reset(k);
+    }
+
+    /**
+     * Its own stats from their bases and its modifiers, after {@link #mods} changed (the model's restat): Armour, Ward,
+     * health (a unit at full stays full), mana, flips and sidesteps the most a rest. A stat Java keeps whole refuses a
+     * modifier that would leave it in parts. Health, flips and sidesteps in hand are the caller's to set.
+     */
+    public void restat() {
+        armour = whole(Param.ustat(this, "armour", baseArmour), "armour");
+        ward = whole(Param.ustat(this, "ward", baseWard), "ward");
+        boolean full = hp == maxHp;
+        maxHp = whole(Param.ustat(this, "max_hp", baseHp), "max_hp");
+        if (full) hp = maxHp;
+        maxMana = Param.ustat(this, "max_mana", baseMana);
+        flipsMax = whole(Param.ustat(this, "flips", baseFlips), "flips");
+        sidesMax = whole(Param.ustat(this, "sides", baseSides), "sides");
+    }
+
+    private int whole(double x, String what) {
+        if (x != Math.rint(x)) throw new IllegalArgumentException(name + "'s " + what + " would be " + x + ": Java keeps it whole");
+        return (int) x;
     }
 
     /** Gear, until real items exist: plain attribute points, none at level 1. */
