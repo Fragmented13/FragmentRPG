@@ -265,7 +265,8 @@ public final class Unit {
      */
     public static Unit enemy(Rules k, UnitDef def, Stage st, Rules.EnemyKind kind, boolean big, double heroes) {
         double act = 1.0 + k.ACT_STEP * (st.act - 1);
-        double hp = kind.hp * act * (1.0 + k.ACT_HP * (st.act - 1)) * (1.0 + k.COOP_HP * (heroes - 1));
+        double hpStep = k.SEATS != 0 && heroes < 1 ? k.SEAT_HP_LOW : k.COOP_HP;
+        double hp = kind.hp * act * (1.0 + k.ACT_HP * (st.act - 1)) * Math.max(0.25, 1.0 + hpStep * (heroes - 1));
         double dmg = kind.dmg * (1.0 + k.ACT_DMG * (st.act - 1)) * (1.0 + (k.SEATS != 0 ? k.SEAT_STEP : k.COOP_DMG) * (heroes - 1))
                 * (1.0 + k.TIER_STEP * k.TIER);
         if (k.BOSS1 != 1.0 && kind == k.BOSS && st.act == 1) dmg *= k.BOSS1;      // a gentler first boss

@@ -297,6 +297,10 @@ D = dict(
     SEATS=0,            # 1: enemies grow by the party's seats' weights (SEAT_W): health by COOP_HP and damage by SEAT_STEP
     SEAT_STEP=0.223,    # for each weight past the first; 0: today's rule, heroes after the first by COOP_HP, COOP_DMG
     SEAT_W=dict(Tank=0.7, Warrior=1.0, Mage=1.3, Healer=1.0, ally=0.5),
+    SEAT_HP_LOW=0.06,   # with SEATS, enemies of a party that weighs under 1 lose health by this for each weight under 1
+                        # (0.06, COOP_HP's own step: nothing new; never under a quarter of their health). A party short of damage needs enemies that fall
+                        # sooner more than enemies that hit softer: at 0.06 the Tank's and the Healer's runs alone
+                        # took 140 to 207 minutes against the Mage's 100 to 117 (2,000 runs, Java)
     SEAT_LONE={},       # with SEATS, a hero alone with these companions: the enemies grow by this instead of the weights'
                         # sum. A table by "Class/Ally+Ally+Ally", the allies' names in the alphabet's order (measured:
                         # what an ally is worth depends on the hero it walks with, so no sum of weights fits)
@@ -607,11 +611,32 @@ SETS = {
     "slice3": {"STYLES": 0, "COOP_DMG": 0.20, "CARRY": 0},
     # the rules as they stood on Dec 13 with the bar's four skills, before styles
     "slice4": {"STYLES": 0, "COOP_DMG": 0.20},
-    # what the installed game plays (Dec 16): the cards, and enemies retuned to them. 0.2.0: enemies 2% harder
-    # (1.826 / 2.091), four heroes 67.7%, the Mage with allies 66.4% at 1,000 runs. Since 0.2.1, with the four
-    # evolutions made reachable (a card at rank II; cards.json): 1.832 / 2.098 and COOP_DMG 0.227, measured in the
-    # Java simulator at 3,000 runs: four heroes 67.8%, the Mage with allies 66.0%, without a healer 68.8% and 61.7%
-    "play": {"CARDS": 1, "NORMAL.dmg": 1.832, "MINIBOSS.dmg": 1.832, "BOSS.dmg": 2.098, "COOP_DMG": 0.227},
+    # what 0.2.0 and 0.2.1 played (Dec 16): the cards, and enemies retuned to them. 0.2.0: enemies 2% harder
+    # (1.826 / 2.091), four heroes 67.7%, the Mage with allies 66.4% at 1,000 runs. 0.2.1, with the four evolutions
+    # made reachable (a card at rank II; cards.json): 1.832 / 2.098 and COOP_DMG 0.227, measured in the Java simulator
+    # at 3,000 runs: four heroes 67.8%, the Mage with allies 66.0%, without a healer 68.8% and 61.7%. (The pool has
+    # grown since, so this set no longer plays those builds roll for roll.)
+    "play021": {"CARDS": 1, "NORMAL.dmg": 1.832, "MINIBOSS.dmg": 1.832, "BOSS.dmg": 2.098, "COOP_DMG": 0.227},
+    # what the installed game plays since 0.3.0 (Dec 16), over play021's numbers: the full pools; the elements in their
+    # second draft with the four reactions; a Guard that readies a sidestep; the Warrior's Strike bringing half again
+    # as much mana; the first boss 12% softer; a party with nobody in front standing its sturdiest there; and enemies
+    # that read the party (SEATS). For parties of several heroes: weights by class, fitted to the eleven measured
+    # parties with no class twice (an ally's weight is under nothing: two heroes with two allies are weaker than two
+    # heroes' weights say). For a hero alone: a number for each of the sixteen parties the companions question
+    # offers, with enemies that lose health in step with the weight under 1 (SEAT_HP_LOW 1.0), each found by
+    # measuring that party at several strengths. The readings are in docs/design/d20-draft.md and the build log.
+    "play": {"CARDS": 1, "NORMAL.dmg": 1.832, "MINIBOSS.dmg": 1.832, "BOSS.dmg": 2.098, "COOP_DMG": 0.227,
+             "ELEMENTS": 1, "REACT": 1, "GUARD_SIDE": 1, "FRONT_STAND": 1, "STRIKE_FLOW_BY.Warrior": 1.5, "BOSS1": 0.88,
+             "SEATS": 1, "SEAT_STEP": 0.267, "SEAT_HP_LOW": 1.0,
+             "SEAT_W.Tank": 0.68, "SEAT_W.Warrior": 1.08, "SEAT_W.Mage": 1.3, "SEAT_W.Healer": 0.94, "SEAT_W.ally": -0.2,
+             "SEAT_LONE.Tank/Bear+Owl+Wolf": 0.79, "SEAT_LONE.Tank/Owl+Wolf+Wolf": 0.91,
+             "SEAT_LONE.Tank/Bear+Wolf+Wolf": 0.89, "SEAT_LONE.Tank/Bear+Bear+Owl": 0.52,
+             "SEAT_LONE.Warrior/Bear+Owl+Wolf": 1.05, "SEAT_LONE.Warrior/Owl+Wolf+Wolf": 0.97,
+             "SEAT_LONE.Warrior/Bear+Wolf+Wolf": 1.11, "SEAT_LONE.Warrior/Bear+Bear+Owl": 0.91,
+             "SEAT_LONE.Mage/Bear+Owl+Wolf": 1.02, "SEAT_LONE.Mage/Owl+Wolf+Wolf": 0.88,
+             "SEAT_LONE.Mage/Bear+Wolf+Wolf": 1.0, "SEAT_LONE.Mage/Bear+Bear+Owl": 1.02,
+             "SEAT_LONE.Healer/Bear+Owl+Wolf": 0.94, "SEAT_LONE.Healer/Owl+Wolf+Wolf": 0.82,
+             "SEAT_LONE.Healer/Bear+Wolf+Wolf": 0.93, "SEAT_LONE.Healer/Bear+Bear+Owl": 0.8},
 }
 PLAY = "play"
 AFFIXES = ("armoured", "swift", "regenerating", "vengeful", "splitting")
@@ -2552,7 +2577,8 @@ def fight(party, foes, rng, state=None, log=None, ambush=False):
 def foe(name, st, heroes, mods=None):
     m = dict(mods or D["NORMAL"])
     act = 1.0 + K["ACT_STEP"] * (st["act"] - 1)
-    m["hp"] = m.get("hp", 1.0) * act * (1.0 + D["ACT_HP"] * (st["act"] - 1)) * (1.0 + D["COOP_HP"] * (heroes - 1))
+    hp_step = D["SEAT_HP_LOW"] if D["SEATS"] and heroes < 1 else D["COOP_HP"]
+    m["hp"] = m.get("hp", 1.0) * act * (1.0 + D["ACT_HP"] * (st["act"] - 1)) * max(0.25, 1.0 + hp_step * (heroes - 1))
     m["dmg"] = m.get("dmg", 1.0) * (1.0 + D["ACT_DMG"] * (st["act"] - 1)) * (
         1.0 + (D["SEAT_STEP"] if D["SEATS"] else D["COOP_DMG"]) * (heroes - 1)) * (1.0 + K["TIER_STEP"] * K["TIER"])
     if D["BOSS1"] != 1.0 and mods is D["BOSS"] and st["act"] == 1:        # a gentler first boss

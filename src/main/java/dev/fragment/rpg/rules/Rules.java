@@ -203,6 +203,8 @@ public final class Rules {
      */
     public int SEATS, FRONT_STAND, FRONT_ARMOUR, GUARD_SIDE;
     public double SEAT_STEP, BOSS1;
+    /** With SEATS: enemies of a party that weighs under 1 lose health by this for each weight under 1 (COOP_HP's step: nothing new). */
+    public double SEAT_HP_LOW;
     public Table SEAT_W, STRIKE_FLOW_BY, SEAT_LONE;
 
     /** A rule that is a table of numbers by name (the model's dict; "SEAT_W.Tank" sets one of them). */

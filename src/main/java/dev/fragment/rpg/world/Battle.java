@@ -256,8 +256,9 @@ final class Battle {
             for (String n : new String[]{"Bear", "Wolf", "Owl"}) allies.add(data.ally(n));
         }
         Run run = new Run(k, data, heroes, allies, new Rng(seed), RUN_LOSSES);
-        // the run's first question by stage.json's firstQuestion: 0 never; 1 only "start as" (shipped, Dec 16: with the
+        // the run's first question by stage.json's firstQuestion: 0 never; 1 only "start as" (0.2.0 and 0.2.1: with the
         // cards no style is offered mid-run, so this is the way into a subclass); 2 class, start as and companions
+        // (shipped since 0.3.0, when each class alone was measured to the Mage's clear rate with each company)
         Road road = Road.first(run, unlocked(plugin, player.getUuid()), (int) plugin.look().num("firstQuestion", 1));
         return start(plugin, store, ref, player, world, seed, coop, null, road);
     }

@@ -36,6 +36,11 @@ class BalanceKeysTest {
         assertEquals(1.08, scale(lone, "solo"), 1e-9, "a hero alone with a company the table names takes its number");
         assertEquals(4.0, scale(lone, "coop"), 1e-9);
         assertEquals(2.8, scale(lone, "solo-nh"), 1e-9, "another company: the weights' sum");
+        Rules low = rules("SEATS", "1", "SEAT_HP_LOW", "0.5");
+        int whole = Unit.enemy(low, D.enemy("Trork Chieftain"), st, low.BOSS, true, 1).maxHp;
+        assertEquals(0.7, Unit.enemy(low, D.enemy("Trork Chieftain"), st, low.BOSS, true, 0.4).maxHp / (double) whole, 0.011,
+                "under a weight of 1 the enemies lose health by SEAT_HP_LOW");
+        assertEquals(1 + 3 * low.COOP_HP, Unit.enemy(low, D.enemy("Trork Chieftain"), st, low.BOSS, true, 4).maxHp / (double) whole, 0.011);
     }
 
     @Test

@@ -1056,6 +1056,14 @@ D["SEAT_LONE"]["Mage/Bear+Owl+Wolf"] = 1.08
 check("... and a hero alone with a company SEAT_LONE names takes that number (the allies in the alphabet's order); coop is untouched",
       [round(M.party_scale(k), 9) for k in ("coop", "solo", "solo-nh")], [4.0, 1.08, 2.8])
 del D["SEAT_LONE"]["Mage/Bear+Owl+Wolf"]
+_h1 = M.foe("Trork Chieftain", st3, 1, D["BOSS"]).max_hp
+D["SEAT_HP_LOW"] = 0.5
+check("SEAT_HP_LOW: under a weight of 1 the enemies lose health by it (0.4: 1 - 0.5 x 0.6 = 0.7 of it)",
+      M.foe("Trork Chieftain", st3, 0.4, D["BOSS"]).max_hp / float(_h1), 0.7, 0.011)
+check("... at a weight of 1 nothing changes", M.foe("Trork Chieftain", st3, 1, D["BOSS"]).max_hp, _h1)
+check("... and above it the health grows by COOP_HP as before", M.foe("Trork Chieftain", st3, 4, D["BOSS"]).max_hp / float(_h1),
+      1 + 3 * D["COOP_HP"], 0.011)
+D["SEAT_HP_LOW"] = 0.06
 D["SEATS"] = 0
 D["BOSS1"] = 0.88
 check("BOSS1: the first act's boss hits 0.88 as hard", round(M.foe("Trork Chieftain", st3, 1, D["BOSS"]).power / base_boss, 3), 0.88, 2e-3)

@@ -39,7 +39,7 @@
 
  "groundSlack": 1.6,
  "knockback": 0.55,
- "firstQuestion": 1,
+ "firstQuestion": 2,
  "sidestep": 0.6,
 
  "checks": {
