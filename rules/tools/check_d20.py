@@ -926,6 +926,143 @@ a, t, z, z2, lines = blow("Mage", [], "Frost Bolt", 5, holder=False)
 check("... and off, a graze lays no Chill and gives no mana", (z.chill, a.mana), (0, 30.0))
 M.CARDS.pop("T", None)
 
+# ---- reactions (Dec 16, E3), on loaded dice: a primer laid by seat 0 (the Tank), struck by seat 1
+D["REACT"] = 1
+
+
+def primed(st, by=0, n=2):
+    def prep(a, t, z, z2):
+        if st == "chill":
+            z.chill, z.chill_by = n, by
+        elif st == "burn":
+            z.burn_t, z.burn_d, z.burn_by = n, 10.0, by
+        elif st == "stagger":
+            z.stag, z.stag_by = True, by
+    return prep
+
+
+a, t, z, z2, lines = blow("Tank", [], "Shield Bash", 15, primed("chill"), holder=False)
+check("Icebreak: an earth hit on another seat's Chill is a crit, and the Chill is spent",
+      ("    Icebreak: Tank then Tank" in lines, z.chill, dealt(lines)),
+      (True, 0, max(1, int(M.damage(a, z, M.SK["Shield Bash"]) * M.crit_mult(a, 15) + 0.5))))
+a, t, z, z2, lines = blow("Tank", [], "Shield Bash", 15, primed("chill", by=1), holder=False)
+check("... never by the seat that laid the primer", (any("Icebreak" in l for l in lines), z.chill), (False, 2))
+a, t, z, z2, lines = blow("Tank", [], "Shield Bash", 7, primed("chill"), holder=False)
+check("... and never on a graze", ("graze" in lines[0], any("Icebreak" in l for l in lines), z.chill), (True, False, 2))
+a, t, z, z2, lines = blow("Healer", [], "Smite", 15, primed("burn"), holder=False)
+check("Sunburst: a light hit on another seat's Burn lands all of it now, and the Burn is spent",
+      (any("Sunburst" in l for l in lines), z.burn_t, z.max_hp - z.hp), (True, 0, dealt(lines) + 2 * 10))
+a, t, z, z2, lines = blow("Warrior", [], "Sunder", 16, primed("stagger"), holder=False)
+check("Topple: a storm hit on another seat's Stagger whose die meets the Ward: a boss does TOPPLE_BOSS of its next move",
+      (any("Topple" in l for l in lines), z.stag, z.topcut), (True, False, D["TOPPLE_BOSS"]))
+a, t, z, z2, lines = blow("Warrior", [], "Sunder", 16, primed("stagger"), holder=False, foe="Zombie")
+check("... any other loses its next action", (z.stag, z.skip), (False, 1))
+a, t, z, z2, lines = blow("Warrior", [], "Sunder", 8, primed("stagger"), holder=False, foe="Zombie")
+check("... a die under the Ward topples nothing, and the Stagger stays", (any("Topple" in l for l in lines), z.stag), (False, True))
+a, t, z, z2, lines = blow("Mage", [], "Black Hole", 15, primed("burn"), holder=False)
+check("Wildfire: a storm hit on another seat's Burn gives it to every other enemy in the rank; the Burn stays",
+      (any("Wildfire" in l for l in lines), z2.burn_t, z.burn_t > 0, z2.burn_by), (True, 2, True, 0))
+draws = []
+for on in (0, 1):
+    D["REACT"] = on
+    tcard([], "Tank")
+    tt, aa = M.hero("Tank", 9), M.hero("Tank", 9)
+    zz_ = M.foe("Trork Chieftain", st1, 4, D["BOSS"])
+    for u in (tt, aa, zz_):
+        u.reset()
+    tt.team = aa.team = [tt, aa]
+    zz_.team, zz_.opp, aa.opp, tt.opp = [zz_], [tt, aa], [zz_], [zz_]
+    tt.slot, aa.slot, zz_.slot, aa.flips = 0, 1, 2, 0
+    zz_.chill, zz_.chill_by = 2, 0
+    r = M.Rng(seed_for(15))
+    M.attack(aa, [zz_], M.SK["Shield Bash"], r, None, dict(blank(), st=_col.defaultdict(int), deeds=set()))
+    draws.append(r.unit())
+check("a reaction draws no die: the stream is where it is without it", draws[0], draws[1])
+D["REACT"] = 1
+solo = M.make_party("solo", 9)
+mage_, bear, wolf, owl = solo
+foe_ = M.foe("Trork Warrior", st1, 1)
+for i, u in enumerate(solo + [foe_]):
+    u.reset()
+    u.slot = i
+    u.team, u.opp = (solo, [foe_]) if u.side == 0 else ([foe_], solo)
+foe_.wild, foe_.chill, foe_.chill_by = False, 2, 0
+pick = M.choose_action(bear, solo, [foe_], {"potions": 0})
+check("ALLY_ANSWER: the Bear answers the Mage's Chill with his earth Maul", (pick[3]["name"], pick[4] is foe_), ("Maul", True))
+D["REACT"] = 0
+M.CARDS.pop("T", None)
+
+# ---- Dazzle (Dec 16, E4): the Healer's Strike is light and its rider dazzles
+D["ELEMENTS"] = 1
+a, t, z, z2, lines = blow("Healer", [], "Strike", 16, holder=False)
+check("E4: the Healer's Strike whose die meets the Ward dazzles for DAZZLE_TURNS", (M.elem(a, M.SK["Strike"]), z.dazzle), ("light", 2))
+check("... a hit under the Ward does not", blow("Healer", [], "Strike", 12, holder=False)[2].dazzle, 0)
+check("... nor another's Strike", blow("Warrior", [], "Strike", 16, holder=False)[2].dazzle, 0)
+own = M.crit_from(a)
+check("... blows on a dazzled target crit a face lower, never below 16", (M.crit_from(a, z), M.crit_from(a, z2)), (max(16, own - 1), own))
+zb = M.foe("Zombie", st1, 4)
+check("... a dazzled Zombie cannot stand", (M.stays_down(zb, M.SK["Strike"], HIT, 3), (setattr(zb, "dazzle", 1), M.stays_down(zb, M.SK["Strike"], HIT, 3))[1]),
+      (False, True))
+D["ELEMENTS"] = 0
+check("... and with ELEMENTS off, no Dazzle and no light Strike", (blow("Healer", [], "Strike", 16, holder=False)[2].dazzle,
+      M.elem(a, M.SK["Strike"])), (0, None))
+M.CARDS.pop("T", None)
+
+# ---- the balance keys (Dec 16, the second section), each neutral by default
+st3 = dict(stage=9, act=1, level=5)
+check("SEATS=0: the enemies grow by the heroes, as today", [M.party_scale(k) for k in ("coop", "solo")], [4, 1])
+base_boss = M.foe("Trork Chieftain", st3, 1, D["BOSS"]).power
+D["SEATS"] = 1
+check("SEATS=1: by the seats' weights (coop 0.7 + 1.0 + 1.3 + 1.0, solo 1.3 + three allies at 0.5)",
+      [round(M.party_scale(k), 9) for k in ("coop", "solo")], [4.0, 2.8])
+check("... the solo party's enemies hit 1 + SEAT_STEP x 1.8 times as hard",
+      round(M.foe("Trork Chieftain", st3, M.party_scale("solo"), D["BOSS"]).power / base_boss, 6), round(1 + 0.223 * 1.8, 6), 1e-3)
+D["SEATS"] = 0
+D["BOSS1"] = 0.88
+check("BOSS1: the first act's boss hits 0.88 as hard", round(M.foe("Trork Chieftain", st3, 1, D["BOSS"]).power / base_boss, 3), 0.88, 2e-3)
+check("... and the second act's is untouched", M.foe("Trork Chieftain", dict(stage=18, act=2, level=10), 1, D["BOSS"]).power,
+      (D.__setitem__("BOSS1", 1.0), M.foe("Trork Chieftain", dict(stage=18, act=2, level=10), 1, D["BOSS"]).power)[1])
+M.PARTIES["backs"], M.HEROES_IN["backs"] = (("Mage", "Healer"), ()), 2
+check("FRONT_STAND=0: a party with no front rank keeps it", [p.rank for p in M.make_party("backs", 5)], ["back", "back"])
+D["FRONT_STAND"] = 1
+bk = M.make_party("backs", 5)
+sturdy = max(range(2), key=lambda i: (bk[i].max_hp, -i))
+check("FRONT_STAND=1: the sturdiest stands in front with FRONT_ARMOUR more", (bk[sturdy].rank, bk[sturdy].armour),
+      ("front", M.NUM[bk[sturdy].name][0] + 2))
+D["FRONT_STAND"] = 0
+del M.PARTIES["backs"], M.HEROES_IN["backs"]
+w9, zt = M.hero("Warrior", 9), M.foe("Trork Chieftain", st1, 4, D["BOSS"])
+for u in (w9, zt):
+    u.reset()
+w9.team, zt.team, w9.opp, zt.opp, w9.sides, w9.guard = [w9], [zt], [zt], [w9], 0, True
+heavy = next(sd for sd in range(3000) if M.d20(M.Rng(sd)) == 20)
+D["GUARD_SIDE"] = 1
+lines = []
+M.attack(zt, [w9], M.SK["Crush"], M.Rng(heavy), lines.append, dict(blank(), st=_col.defaultdict(int), deeds=set()))
+check("GUARD_SIDE: a guarding member's heavy blow grazes, at no sidestep", ("guarded: a graze" in lines[0], w9.guard_sided, w9.sides),
+      (True, True, 0))
+D["GUARD_SIDE"] = 0
+def struck_mana(by):
+    """The Warrior's mana after one Strike played through act(), from none."""
+    D["STRIKE_FLOW_BY"]["Warrior"] = by
+    hl, zt2 = M.hero("Warrior", 9), M.foe("Trork Chieftain", st1, 4, D["BOSS"])
+    for u in (hl, zt2):
+        u.reset()
+    hl.team, zt2.team, hl.opp, zt2.opp, hl.mana, hl.flips = [hl], [zt2], [zt2], [hl], 0.0, 0
+    real = M.choose_action
+    M.choose_action = lambda u, party, foes, state: (1.0, 0, "skill", M.SK["Strike"], zt2)
+    M.act(hl, [hl], [zt2], M.Rng(4), {"potions": 0}, None, dict(blank(), st=_col.defaultdict(int), deeds=set(),
+          power={"Grit": 0, "Onrush": 0, "Draw Deep": 0, "Daybreak": 0}))
+    M.choose_action = real
+    D["STRIKE_FLOW_BY"]["Warrior"] = 1.0
+    return hl.mana, hl.flow
+
+
+m1, fl = struck_mana(1.0)
+m15, fl = struck_mana(1.5)
+check("STRIKE_FLOW_BY: the Warrior's Strike brings half again with 1.5 (1.0 is today's)",
+      (m1, round(m15, 9)), (min(M.hero("Warrior", 9).max_mana, M.K["STRIKE_FLOW"] * fl), round(min(M.hero("Warrior", 9).max_mana, M.K["STRIKE_FLOW"] * fl * 1.5), 9)))
+
 # ---- the earlier states still play the same under their named sets
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for name in ("core", "slice1", "slice2", "slice3", "slice4"):

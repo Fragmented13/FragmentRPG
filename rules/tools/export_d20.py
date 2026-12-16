@@ -35,9 +35,14 @@ HELD = dict(AIM_BACK=1, STAGGER_SOFT=1, SPEED_FIXED=1, ONE_ROLL=1, CHIEF_WILD=0,
             ONRUSH_BEFORE=1,        # the Onrush declared before the first action (Dec 12): Java plays that path alone
             JUG_DMG=0,              # the Juggernaut's second draft (a share more on his next blow): measured, not taken
             RANKS=0,                # styles that grow (Dec 13): a draft, set aside
-            UPGRADES=0)             # spell upgrades (Dec 13): a proposal Java does not play (TRADES since Dec 16, the
+            UPGRADES=0,             # spell upgrades (Dec 13): a proposal Java does not play (TRADES since Dec 16, the
                                     # cards' keys since C2, and ELEMENTS, WEAK_MANA, RESIST_DMG since EJ, Dec 16: Java
                                     # plays them)
+            # the reactions, Dazzle and the balance keys (Dec 16, prompt E): held until the Java rules play them
+            REACT=0, TOPPLE_BOSS=0.7, ALLY_ANSWER=1,
+            DAZZLE_TURNS=2, DAZZLE_FACE=1, SEATS=0, SEAT_STEP=0.223,
+            SEAT_W=dict(Tank=0.7, Warrior=1.0, Mage=1.3, Healer=1.0, ally=0.5), FRONT_STAND=0, FRONT_ARMOUR=2, BOSS1=1.0,
+            GUARD_SIDE=0, STRIKE_FLOW_BY=dict(Tank=1.0, Warrior=1.0, Mage=1.0, Healer=1.0))
 # numbers that only those switches read (START: a hero starts a run in a style; the Java rules take that from the
 # game, Run.startIn, and not from rules.json)
 UNREAD = {"AURA_FROM", "RAISE_USES", "P_LEVEL", "P_WITCH", "START"}
