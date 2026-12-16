@@ -293,11 +293,28 @@ SK = dict(R0.SK)
 SK["Volley"] = S("Volley", mult=0.7, target="all")      # an archer's move on the whole back rank. First number
 SK["Pounce"] = S("Pounce", mult=1.0)                    # a Wolf's blow that reaches the back rank. First number
 SK["Daybreak"] = S("Daybreak", kind="hold", stat="magic", target="all")        # the Healer's class power: a roll, no damage
-ARROWS = ("Shot", "Volley")
-FIRE = ("Fireball", "Explosion", "Lava Wave", "Inferno")       # the element of each, as actions.json has it
-LIGHT = ("Smite",)
-BLUNT = ("Shield Bash", "Slam")         # until a class holds a weapon: a mace's blows will be blunt too
-UNDEAD = ("Zombie", "Ghoul", "Skeleton Archer")
+# The d20 model's own fields of a skill, beside rules_v0's S() (frozen): reach ("arrow"; None: a blade's or a spell's,
+# by its stat), element ("fire" or "light", as actions.json has them), blunt (a blow that counts double on the brittle;
+# until a class holds a weapon: a mace's blows will be blunt too), area (what a move on several covers: "front", "back"
+# or "rank", one of the caster's choice; None: everyone if it is a spell, the front rank if it is a blow) and leap (a
+# blow that lands in the back rank while there is one). The skill dicts are rules_v0's own, shared, so the fields are
+# set on them in place. export_d20.py writes a field only where it differs from FIELDS.
+FIELDS = dict(reach=None, element=None, blunt=False, area=None, leap=False)
+_OWN = {"Shot": dict(reach="arrow"), "Volley": dict(reach="arrow", area="back"),
+        "Fireball": dict(element="fire"), "Explosion": dict(element="fire", area="rank"),
+        "Lava Wave": dict(element="fire"), "Inferno": dict(element="fire"), "Smite": dict(element="light"),
+        "Shield Bash": dict(blunt=True), "Slam": dict(blunt=True, area="front"),
+        "Cleave": dict(area="front"), "Sweep": dict(area="front"), "Pounce": dict(leap=True)}
+for _s in SK.values():
+    _s.update(FIELDS, **_OWN.get(_s["name"], {}))
+# A creature's own fields: undead (Daybreak holds it; a Warrior's blow that destroys it is the Crusader's deed) and
+# trick (wild, pack, stands, brittle, numbs: tricks() gives it; the party's Wolf has the pack as its passive). The
+# witch's chant and the Chieftain's wild swings are drafts that were left out, kept by name in tricks().
+for _n, _t in ENEMIES.items():
+    _t["undead"] = _n in ("Zombie", "Ghoul", "Skeleton Archer")
+    _t["trick"] = {"Trork Warrior": "wild", "Wolf": "pack", "Zombie": "stands", "Skeleton Archer": "brittle",
+                   "Ghoul": "numbs"}.get(_n)
+ALLIES["Wolf"]["trick"] = "pack"
 POWER = {"Tank": "Grit", "Warrior": "Onrush", "Mage": "Draw Deep", "Healer": "Daybreak"}       # working names
 REACT = {"Tank": ("Step In", "STEP_IN"), "Warrior": ("Payback", "PAYBACK"), "Mage": ("Afterglow", "AFTERGLOW"),
          "Healer": ("Vigil", "VIGIL")}          # a class's first reaction and the key that turns it off
@@ -361,9 +378,6 @@ STYLE_OF = {"Mage": ("fire", "ice"), "Warrior": ("berserker", "crusader"), "Heal
             "Tank": ("warden", "juggernaut")}
 STYLE_NAME = {"fire": "Fire Mage", "ice": "Ice Mage", "berserker": "Berserker", "crusader": "Crusader",
               "dawn": "Dawn Priest", "seer": "Seer", "warden": "Warden", "juggernaut": "Juggernaut"}
-# What a move on several targets covers: the enemy's front rank, its back rank, one rank of the caster's choice.
-# Any other move on "all" covers everyone if it is a spell and the front rank if it is a blow.
-AREA = {"Cleave": "front", "Slam": "front", "Sweep": "front", "Explosion": "rank", "Volley": "back"}
 AI = {name: t["ai"] for name, t in ENEMIES.items()}
 AI["Skeleton Archer"] = [("Shot", 3, None), ("Volley", 1, "late")]
 AI["Wolf"] = [("Bite", 3, None), ("Pounce", 1, "pounce"), ("Howl", 1, "once")]      # Pounce's weight is D's POUNCE
@@ -426,7 +440,7 @@ class Unit(R0.Unit):
         self.vigils = self.vigils_max       # the first draft's raises: kept from fight to fight, back at a camp
         self.stepper = self.keeper = None   # whose Step In and whose Vigil stand by it, set for a fight
         self.affix, self.big, self.team, self.stage = None, False, None, 1
-        self.undead = name in UNDEAD
+        self.undead = bool(tmpl.get("undead"))
         self.wild = self.pack = self.pounces = self.stands = self.brittle = self.numbs = self.aura = False
         self.style, self.opp, self.portent = None, [], None     # a hero's style; the other side; the Seer's kept dice
         self.srank = 1                      # its style's rank (RANKS): I, II or III
@@ -449,13 +463,13 @@ class Unit(R0.Unit):
 def tricks(u):
     """Gives an enemy its creature's trick, from the stage they arrive at."""
     on = bool(D["TRICKS"]) and u.stage >= D["TRICKS_FROM"]
-    n = u.name
-    u.wild = on and bool(D["WILD"]) and (n == "Trork Warrior" or (n == "Trork Chieftain" and bool(D["CHIEF_WILD"])))
-    u.pack = on and bool(D["PACK"]) and n == "Wolf"
-    u.pounces = on and D["POUNCE"] > 0 and n == "Wolf"
-    u.stands = on and D["STAND"] > 0 and n == "Zombie"
-    u.brittle = on and D["BLUNT"] != 1.0 and n == "Skeleton Archer"
-    u.numbs = on and bool(D["NUMB"]) and n == "Ghoul"
+    n, tr = u.name, u.t.get("trick")
+    u.wild = on and bool(D["WILD"]) and (tr == "wild" or (n == "Trork Chieftain" and bool(D["CHIEF_WILD"])))
+    u.pack = on and bool(D["PACK"]) and tr == "pack"
+    u.pounces = on and D["POUNCE"] > 0 and any(c == "pounce" for _, _, c in AI.get(n, ()))
+    u.stands = on and D["STAND"] > 0 and tr == "stands"
+    u.brittle = on and D["BLUNT"] != 1.0 and tr == "brittle"
+    u.numbs = on and bool(D["NUMB"]) and tr == "numbs"
     u.aura = on and bool(D["AURA"]) and n == "Trork Doctor Witch" and u.stage >= D["AURA_FROM"]
     return u
 
@@ -490,12 +504,12 @@ def in_front(u):
 def reach(u, skl):
     if skl["stat"] == "magic" or (skl["name"] == "Strike" and K["STRIKE_MAGIC"] * u.magic > u.power):
         return "spell"
-    return "arrow" if skl["name"] in ARROWS else "melee"
+    return "arrow" if skl["reach"] == "arrow" else "melee"
 
 
 def cands(u, skl, team):
     """Whom a move on one target may reach. A Pounce is a blow that lands in the back rank while there is one."""
-    if skl["name"] == "Pounce":
+    if skl["leap"]:
         return back(team) or front(team)
     return front(team) if reach(u, skl) == "melee" else [x for x in team if x.hp > 0]
 
@@ -515,7 +529,7 @@ def chanted(u):
 
 def areas(u, skl, team):
     """The sets of targets a move on several may cover: one set, or two to choose from (a rank of one's choice)."""
-    a = AREA.get(skl["name"], "all")
+    a = skl["area"] or "all"
     if a == "all" and reach(u, skl) == "melee":
         a = "front"
     if a == "front":
@@ -681,7 +695,7 @@ def damage(att, tgt, skl):
         raw *= 1.0 - tgt.cover
     if tgt.guard:
         raw *= D["GUARD_CUT"]
-    if tgt.brittle and skl["name"] in BLUNT:
+    if tgt.brittle and skl["blunt"]:
         raw *= D["BLUNT"]
     if att.style == "berserker" and att.hp < D["BERSERK_AT"] * att.max_hp:
         raw *= D["BERSERK"] + (0.10 * (att.srank - 1) if D["RANKS"] else 0.0)
@@ -709,7 +723,7 @@ def expect(att, tgt, skl, guard=None):
 
 def stays_down(tgt, skl, deg, kept):
     """A Zombie brought to 0 stands at 1, unless the blow was fire, light, a crit, or its die showed STAND or more."""
-    return not tgt.stands or deg == CRIT or kept >= D["STAND"] or skl["name"] in FIRE or skl["name"] in LIGHT
+    return not tgt.stands or deg == CRIT or kept >= D["STAND"] or skl["element"] in ("fire", "light")
 
 
 def kw_lands(skl, spell, deg, face, rneed):
@@ -890,7 +904,7 @@ def attack(att, targets, skl, rng, log, res):
             if tgt.hp == 0 and tgt.side == 1 and tgt.chill > 0:
                 res["deeds"].add("ice")
             if tgt.hp == 0 and att.hero:
-                if att.name == "Mage" and skl["name"] in FIRE:
+                if att.name == "Mage" and skl["element"] == "fire":
                     res["deeds"].add("fire")
                 if att.name == "Warrior" and tgt.undead:
                     res["deeds"].add("crusader")
@@ -908,7 +922,7 @@ def attack(att, targets, skl, rng, log, res):
             if skl["kw"] and tgt.hp > 0 and kw_lands(skl, spell, deg, face, rneed):
                 kw = skl["kw"]
                 if kw == "burn":
-                    tgt.burn_t, tgt.burn_d = max(tgt.burn_t, skl["turns"] + (1 if ur(att, "Kindle") >= 3 and skl["name"] in FIRE else 0)), max(tgt.burn_d, K["BURN_MULT"] * att.magic * att.out)
+                    tgt.burn_t, tgt.burn_d = max(tgt.burn_t, skl["turns"] + (1 if ur(att, "Kindle") >= 3 and skl["element"] == "fire" else 0)), max(tgt.burn_d, K["BURN_MULT"] * att.magic * att.out)
                 elif kw == "chill":
                     tgt.chill = max(tgt.chill, skl["turns"] + (1 if ur(att, "Frostbite") >= 3 and skl["name"] == "Frost Bolt" else 0))
                 elif kw == "buffet":
@@ -961,7 +975,7 @@ def pick_target(e, skl, party, rng):
         return taunters[0]
     # an enemy with range aims at the back rank, and so does a Pounce; any other blow reaches the front only.
     # Within the rank, the move's own aim: the weakest (an archer's Shot), or by Threat
-    if skl["name"] == "Pounce":
+    if skl["leap"]:
         pool = back(party) or front(party)
     else:
         pool = front(party) if reach(e, skl) == "melee" else ((D["AIM_BACK"] and back(party)) or alive)
@@ -1082,7 +1096,7 @@ def blow(u, f, s):
     spell, c = odds(u, f, s)
     pc, ph, pg = c[0], c[1], c[2]
     full, left = damage(u, f, s), f.hp + f.shield
-    low = f.stands and s["name"] not in FIRE and s["name"] not in LIGHT        # a low die leaves a Zombie standing
+    low = f.stands and s["element"] not in ("fire", "light")        # a low die leaves a Zombie standing
     v = kill = 0.0
     for p, d, k in ((pc, full * crit_mean(u, c), pc), (ph, full, c[5] if low else ph), (pg, full * D["GRAZE_DMG"], c[6] if low else pg)):
         v += p * min(d, left)
@@ -1671,7 +1685,7 @@ def guarded_by_crusader(tgt):
 
 def ally(name, level):
     u = Unit(name, ALLIES[name], level, 0, K["ALLY_BASE"], gear=R0.gear(level), traits=level // K["ALLY_TRAIT_EVERY"])
-    u.pack = bool(D["TRICKS"] and D["PACK"] and D["ALLY_PACK"]) and name == "Wolf"     # the creature's trick, as its passive
+    u.pack = bool(D["TRICKS"] and D["PACK"] and D["ALLY_PACK"]) and ALLIES[name].get("trick") == "pack"     # the creature's trick, as its passive
     return u
 
 

@@ -47,9 +47,7 @@ IN_CODE = dict(
     REVIVE_HP=0.3,                                  # act(): a revived member stands at this share of health
     HURT_BELOW=0.7,                                 # choose_intent(): "hurt" means an ally under this share of health
 )
-# tricks(): which creature has which trick. An ally Wolf has the pack as its passive (ally())
-TRICK = {"Trork Warrior": "wild", "Wolf": "pack", "Zombie": "stands", "Skeleton Archer": "brittle", "Ghoul": "numbs"}
-DEFAULTS = R.S("")
+DEFAULTS = dict(R.S(""), **M.FIELDS)     # rules_v0's S() and the d20 model's own fields (rules_d20.FIELDS)
 TIMED = ("shield", "cover", "taunt", "bulwark", "bastion", "rally")
 USES_MULT = ("attack", "heal", "shield", "bulwark", "cover", "bastion", "revive")
 
@@ -81,20 +79,11 @@ def skill(s):
     for key in ("payoff", "aim"):
         if s[key]:
             d[key] = s[key]
-    back = dict(DEFAULTS, **d)                      # what a reader with S()'s defaults gets must be the model's skill
+    for key, default in M.FIELDS.items():          # the d20 model's own fields, where a skill has one
+        if s[key] != default:
+            d[key] = s[key]
+    back = dict(DEFAULTS, **d)                      # what a reader with the defaults gets must be the model's skill
     assert back == s, (back, s)
-    # what the d20 model keeps in tables by name: ARROWS, FIRE, LIGHT, BLUNT, AREA; cands(): a Pounce lands behind
-    n = s["name"]
-    if n in M.ARROWS:
-        d["reach"] = "arrow"
-    if n in M.FIRE or n in M.LIGHT:
-        d["element"] = "fire" if n in M.FIRE else "light"
-    if n in M.BLUNT:
-        d["blunt"] = True
-    if n in M.AREA:
-        d["area"] = M.AREA[n]
-    if n == "Pounce":
-        d["leap"] = True
     return d
 
 
@@ -112,10 +101,10 @@ def unit(name, t, seat=None, extra=None, enemy=False):
         d["kit"] = [dict(level=lv, skill=n) for lv, n in t["kit"]]
     if enemy:
         d["ai"] = [dict(move=m, weight=wt, **({"when": c} if c else {})) for m, wt, c in M.AI[name]]
-        if name in M.UNDEAD:
+        if t.get("undead"):
             d["undead"] = True
-        if name in TRICK:
-            d["trick"] = TRICK[name]
+        if t.get("trick"):
+            d["trick"] = t["trick"]
     d.update(extra or {})
     return d
 
@@ -136,7 +125,7 @@ write("skills.json", rows([skill(s) for s in M.SK.values()]))
 heroes = [unit(n, t, "hero", dict(power=M.POWER[n], reaction=M.REACT[n][0], letsGo=list(M.LETS_GO.get(n, ())),
                                   styles=list(M.STYLE_OF.get(n, ()))))
           for n, t in M.HEROES.items()]
-allies = [unit(n, t, "ally", dict(trick="pack") if n == "Wolf" else None) for n, t in M.ALLIES.items()]
+allies = [unit(n, t, "ally", dict(trick=t["trick"]) if t.get("trick") else None) for n, t in M.ALLIES.items()]
 write("classes.json", rows(heroes + allies))
 # encounter(): the pool of normal enemies in the model's order, the witch from stage 4, one mini-boss and one boss
 ROLE = {n: dict(role="normal") for n in M.POOL}
@@ -145,14 +134,6 @@ ROLE["Aberrant Brute"] = dict(role="mini")
 ROLE["Trork Chieftain"] = dict(role="boss")
 assert list(M.ENEMIES)[:5] == M.POOL and set(ROLE) == set(M.ENEMIES)
 write("creatures.json", rows([unit(n, t, extra=ROLE[n], enemy=True) for n, t in M.ENEMIES.items()]))
-# the tricks as the model gives them, against the table above
-st = dict(stage=1, act=1, level=1)
-for n in M.ENEMIES:
-    u = M.foe(n, st, 1)
-    got = [w for w, on in (("wild", u.wild), ("pack", u.pack), ("stands", u.stands), ("brittle", u.brittle), ("numbs", u.numbs)) if on]
-    assert got == ([TRICK[n]] if n in TRICK else []), (n, got)
-    assert u.pounces == (n == "Wolf") and not u.aura
-assert M.ally("Wolf", 1).pack and not M.ally("Bear", 1).pack
 if CHECK:
     stale = []
     for n in FILES:
