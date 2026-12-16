@@ -2545,6 +2545,27 @@ def offer_cards(p, seat, lv, state, rng):
     return take
 
 
+def evolve(party, state):
+    """After a mini-boss or a boss is won: for each hero in seat order, each evolution of its class in the file's order
+    that it may take (it carries the base skill, holds the cards in needs at those ranks, its deed count is reached),
+    while it holds fewer than EVO_MAX. The simulated player takes every one offered. No draw."""
+    for seat, p in enumerate(party):
+        if not p.hero:
+            continue
+        held = state["evos"].setdefault(seat, [])
+        got, deeds = state["cards"].get(seat, {}), state["cdeeds"].get(seat, {})
+        for e in CARD_DATA["evolutions"]:
+            if (e["cls"] != p.name or e["id"] in held or len(held) >= D["EVO_MAX"]
+                    or not any(k["name"] == e["base"] for k in p.kit)
+                    or any(got.get(n, 0) < r for n, r in e["needs"].items())
+                    or (e["deed"] and deeds.get(e["deed"]["count"], 0) < e["deed"]["at"])):
+                continue
+            held.append(e["id"])
+            p.evos = list(held)
+            evolve_kit(p)
+            NOTE and NOTE("  %s: %s becomes %s" % (p.name, e["base"], e["id"]))
+
+
 def evolve_kit(p):
     """Each evolution p holds takes its base skill's place on the bar, with the base's name and its own fields."""
     for e in p.evos:
@@ -2641,6 +2662,13 @@ def run(kind, rng, fails_allowed=2, seen=None):
                          ups={k: dict(v) for k, v in st0["ups"].items()}, **cards_copy(st0))
             state["bought"] = keep
             continue
+        if D["CARDS"]:                  # the evolutions' deeds of a won fight, by seat; then, after a mini-boss or a boss
+            for seat, got in res.get("cdeeds", {}).items():
+                mine = state["cdeeds"].setdefault(seat, {})
+                for k, v in got.items():
+                    mine[k] = mine.get(k, 0) + v
+            if st["kind"] != "normal" and D["EVOLVE"]:
+                evolve(party, state)
         if st["stage"] >= D["STYLE_FROM"]:
             for dd in res["deeds"]:
                 tally["deed_at"].setdefault(dd, st["stage"])
