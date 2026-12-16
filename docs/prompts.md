@@ -655,3 +655,121 @@ log, "the first board of the d20 fight"). Nothing of it is decided or built. Wha
   interface that sends commands back (`ExecuteServersideUICommand`, `NotifyServersideUIPropertyChanged`). Read how
   the game writes either before a check uses it. Also new: `Nameplate.setColor(NameColor)` (a coloured word over
   a unit), `HurtHeavy` on the Skeleton and the Zombie (a heavy hit).
+
+## Growth as data: cards that paint (the review of Dec 16)
+
+The review's call ("Paint, never push"; the design doc's tab "The review (Dec 16)", section "Growth"): growth may
+change what a face of the die does once it is rolled, and may ration tools that change a face; it never adds to a
+roll and never lowers Armour or Ward. The first pool is `rules/content/cards.json`: 28 cards (five upgrades with
+ranks and two knots a class) and four evolutions. The model and the Java rules both read that one file. A new card
+is a row there; a new verb is code on both sides, with a case in the checks.
+
+### The file
+
+| Field | Meaning |
+|---|---|
+| `id`, `cls`, `tag` | The card's name on the screen, its class, and the tag offers lean on |
+| `kind`, `cap` | `up`: ranks 1 to `cap`. `knot`: one rank, offered only while every card in `needs` is held |
+| `text` | One line a rank, for the card on the screen |
+| `mods` | Numbers through `param`/`sparam`: `{"key": K, "add" or "mul" or "set": [one value a rank]}` |
+| `paints` | Rows that say what a face does (below). A row with `"from": 3` exists from rank 3 |
+
+Keys a mod may name, beside every class number that goes through `param` (PAYBACK, AFTERGLOW, VIGIL, GRIT, DAYBREAK
+and the rest): `taken` (a share less damage taken), `heal` (a share more on heals the holder makes), `shield` (a share
+more on shields the holder makes), `crit_face` (the holder's crit starts this many faces lower; with Luck never
+below 17), and a skill's `mult`, `cost`, `turns`, `chance`, `graze_kw` (1: its rider is read on a graze too) and
+`rider_off` (its rider is read against the number plus this) behind `@<skill>`, `@element:<e>`, `@kw:<status>`,
+`@target:one`, `@target:all`, `@kind:<kind>` or `@all`. A skill that evolved still answers to its base's name.
+Four switches are plain numbers read where their rule lives: `PAYBACK_HEAVY` (Payback is a Heavy Blow, unpaid),
+`OVERHEAL_SHIELD` (what a mend heals past full is a shield, up to this share of the ally's health), `DAWN_MEND`
+(Daybreak also mends each ally by Vigil's amount), `GRIT_FREE` (once a fight, Grit under a third of his health
+costs no use).
+
+### A paint row
+
+`{"on": who rolls, "faces": [lo, hi] (one pair, or one a rank), "when": the reading, "if": {...}, "do": [verbs]}`
+
+- **`on`**: `own` (the holder's roll against a target), `foe_any` (any enemy's own roll; every living party member's
+  rows are asked, in seat order).
+- **`faces`**: the kept die as it lies after any flip, never the die with its small dice.
+- **`when`**: `any`, `lands` (a graze or better), `hit` (a hit or a crit), `crit`, `graze`, `miss`, `kill` (this
+  target died of this blow).
+- **`if`**, all of which must hold: `skill` (a list of names; an evolved skill also matches its base), `reach`
+  (`spell`, `blade` or `arrow`), `element`, `target` (`one` or `all`), `tgt_status` (every status listed was on the
+  target before this blow's own rider), `att_status` (on the roller), `tgt_kind` (`undead`), `afterglow` (this blow
+  is an Afterglow), `once` (`turn`, `round` or `fight`: the row fires once in that span for its holder).
+- **When it is read.** For each target of a blow: before its damage is dealt, the rows whose verbs are `more` or
+  `crit`; after its damage and the model's own rider, every other row; after the model finds the target dead, the
+  rows with `when: kill`. On an enemy's own roll, `foe_any` rows are read where the Ice Mage's frozen die is read
+  today. Rows are read in the file's order, a hero's cards in the order it took them.
+- **Stacking.** One blow fires a row once a target. Two `more` verbs on one target keep the larger, never the sum.
+- **A paint draws nothing unless its verb says so.** A d4 it gives is drawn when the roll it sits on is made. A
+  free Strike is queued and played when the move is whole, as Payback is, and can itself fire no free Strike.
+
+| Verb | What it does |
+|---|---|
+| `more x` | This blow does a share more on this target, after every other factor, rounded as damage is |
+| `crit` | A hit is read as a crit |
+| `status s turns [who]` | The status on the target (`who`: `beside` the enemy next to it in its rank, `all_hit` every target this blow hit). Burn burns as the holder's own Burn does |
+| `tick` | A burning target takes one Burn now, and its Burn is a turn shorter |
+| `end [s]` | Those statuses leave the target |
+| `goad turns [who]` | The target's next attack goes at the holder, if it can reach him and he stands |
+| `skip turns` | The target loses its next action, and a blow does not free it |
+| `lose_action` | (`foe_any`) the roller loses this action, as a frozen die does |
+| `mend who of x` | `most_hurt`: the living party member with the smallest share of its health is mended by `x` of the damage this blow did to this target |
+| `d4 who` | That member's next attack roll takes a d4 on, once |
+| `mana of x` | The holder gets mana: `x` of its full mana (`of: max`) or of what the move cost (`of: cost`) |
+| `strike at` | A free Strike at `another` living enemy, the one the simulated player would strike |
+
+### The offer, exactly (every draw is the run's own Rng, in this order)
+
+At every even level, for each hero in seat order, with `UP_OFFER` (3) slots:
+1. The ups it may take are its class's with a rank under their cap; the knots, those not held whose `needs` are held.
+2. If it holds an up under its cap: one draw; under `UP_LEAN` (0.5) the first slot is one of those, picked evenly.
+3. If a knot may be taken: one draw; under `KNOT_START` (1/3) plus `KNOT_STEP` (1/3) for each offer since one first
+   could be taken that showed none, the last slot is one of them, picked evenly.
+4. The open slots are filled one at a time from the ups not yet shown, by weight: `UP_TAG_W` (2) for a tag the hero
+   holds or its subclass's tag, 1 otherwise.
+5. If every slot is a rank-up and an up it does not hold is left, the last slot that is not a knot becomes one of
+   those, picked evenly (`UP_NEW_MIN`).
+6. Fewer than three is fine. None at all: a potion.
+
+The simulated player takes one by weight: 1, times `PICK_KNOT` (3) for a knot, times `PICK_HELD` (1.5) for a rank-up
+of a card it holds, times the card's own `w` if it has one. One draw.
+
+### Evolutions
+
+After a mini-boss or a boss is won, for each hero in seat order: an evolution of its class is offered when the hero
+carries its `base` skill, holds the cards in `needs` at those ranks, and its `deed` count is reached (counted per
+hero within the run: `chill_kills` kills by the holder of an enemy that was chilled before the blow; `buffets`
+Buffets the holder laid; `undead_smites` undead killed by its Smite). The simulated player takes it while it holds
+fewer than `EVO_MAX` (2). The skill keeps its place on the bar and its base's name for every `@<skill>` key; the
+evolution's `fields` replace the base's, and its `paints` are read for that skill only.
+
+### Keys
+
+`CARDS` (0: nothing here draws a die or changes a choice; 1: the pool is live, the Dec 13 pool `UPGRADES` is not
+used, and with it `STYLES=0`, `TRADES=1`), `UP_OFFER`, `UP_LEAN`, `UP_TAG_W`, `KNOT_START`, `KNOT_STEP`,
+`UP_NEW_MIN`, `PICK_KNOT`, `PICK_HELD`, `EVOLVE`, `EVO_MAX`.
+
+### Lines in the logs
+
+A paint that fires: `    <holder>'s <card>: <what happened>` (for example `    Mage's Scorch: Zombie burns for 6
+now`). An offer in a run's log: `  <hero> at level <n>: <a> | <b> | <c>, takes <x> <rank>`. An evolution:
+`  <hero>: <base> becomes <evolution>`.
+
+### Proof (the model, prompt C1)
+
+With `CARDS=0` every fixture is reproduced byte for byte and `check_d20.py` passes. New checks: one a verb and one a
+condition on loaded dice; the stacking rule; 2,000 offers with no dead card, a knot shown by the third offer it
+could be, and never the same card twice in one offer; every row of the file names a key, a verb and a status the
+model knows. `tools/cards_d20.py <n> <parties>`: for each card how often it is offered and taken, the clear rate of
+runs that took it against those that did not, knots and evolutions a run. Then the retune (the `tune-balance`
+skill) is the main session's.
+
+### The Java side (prompt C2, after C1 is merged and tuned)
+
+`Cards` reads the same file (the exporter copies it to `src/main/resources/rpg/cards.json`); `Paint` reads rows where
+the model does, verb for verb; the offer and the pick draw in the model's order. The road gets two questions built
+from the pieces the learn and style questions use: the cards at an even level, and an evolution at a camp. Proof:
+the fixtures made again from the model, every test green.
