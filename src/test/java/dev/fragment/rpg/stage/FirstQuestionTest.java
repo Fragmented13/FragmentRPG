@@ -70,6 +70,54 @@ class FirstQuestionTest {
         assertEquals(Road.Step.DOORS, r.step());
     }
 
+    /** firstQuestion 0: never asked; the plain road's doors, the party as made. */
+    @Test
+    void levelZeroAsksNothing() {
+        Run run = new Run(K, D, Parties.heroes(D, "solo"), Parties.allies(D, "solo"), new Rng(5), 2);
+        Road r = Road.first(run, EnumSet.allOf(UnitDef.Style.class), 0);
+        assertEquals(Road.Step.DOORS, r.step());
+        assertSame(run, r.run());
+        assertNull(r.run().started(0));
+    }
+
+    /** firstQuestion 1 (shipped): only "start as", for each hero with a style unlocked; no class, no companions, no recast. */
+    @Test
+    void levelOneAsksOnlyAsWhatEachHeroStarts() {
+        Run solo = new Run(K, D, Parties.heroes(D, "solo"), Parties.allies(D, "solo"), new Rng(5), 2);
+        Road r = Road.first(solo, EnumSet.of(UnitDef.Style.FIRE), 1);
+        assertEquals(Road.Step.START, r.step(), "the Mage alone is asked only as what it starts");
+        assertEquals(List.of("Mage", "Fire Mage", "Ice Mage"), r.choices().stream().map(Road.Choice::name).toList());
+        r = again(r);
+        assertNull(r.pick(1));
+        assertEquals(Road.Step.DOORS, r.step(), "no companions question");
+        assertFalse(r.takeRecast(), "the party never changes");
+        assertSame(UnitDef.Style.FIRE, r.run().started(0));
+        assertEquals(List.of("Bear", "Wolf", "Owl"), r.run().allies.stream().map(d -> d.name).toList());
+        Road none = Road.first(new Run(K, D, Parties.heroes(D, "solo"), Parties.allies(D, "solo"), new Rng(5), 2), Set.of(), 1);
+        assertEquals(Road.Step.DOORS, none.step(), "nothing unlocked: straight to the doors");
+        Road coop = Road.first(new Run(K, D, Parties.heroes(D, "coop"), Parties.allies(D, "coop"), new Rng(5), 2),
+                EnumSet.of(UnitDef.Style.WARDEN, UnitDef.Style.SEER), 1);
+        assertEquals(Road.Step.START, coop.step());
+        assertEquals("Tank", coop.choices().get(0).name());
+        assertNull(coop.pick(1));                           // the Warden
+        assertEquals("Healer", coop.choices().get(0).name(), "then the Healer");
+        Road back = again(coop);
+        assertNull(back.pick(0));
+        assertEquals(Road.Step.DOORS, back.step());
+        assertSame(UnitDef.Style.WARDEN, back.run().started(0));
+        assertNull(back.run().started(3));
+        assertFalse(back.takeRecast());
+    }
+
+    /** firstQuestion 2: all three, as first(run, unlocked) asks them. */
+    @Test
+    void levelTwoAsksAllThree() {
+        Road r = Road.first(new Run(K, D, Parties.heroes(D, "solo"), Parties.allies(D, "solo"), new Rng(5), 2), Set.of(), 2);
+        assertEquals(Road.Step.CLASS, r.step());
+        assertNull(r.pick(2));
+        assertEquals(Road.Step.COMPANIONS, r.step());
+    }
+
     @Test
     void nothingUnlockedSkipsTheStartAndFourHeroesAreAskedNothingElse() {
         Road solo = road("solo", Set.of());

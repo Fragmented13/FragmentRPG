@@ -95,6 +95,16 @@ public final class Road {
      * yet. A style taken starts as {@link Run#startIn}.
      */
     public static Road first(Run run, java.util.Set<UnitDef.Style> unlocked) {
+        return first(run, unlocked, 2);
+    }
+
+    /**
+     * The run's first question at a level (stage.json's firstQuestion, Dec 16): 0 never asked (the plain road); 1 only
+     * START, for each hero with a style its player unlocked, so the party never changes; 2 all three (CLASS, START,
+     * COMPANIONS) as {@link #first(Run, java.util.Set)}.
+     */
+    public static Road first(Run run, java.util.Set<UnitDef.Style> unlocked, int level) {
+        if (level <= 0) return new Road(run);
         Road r = new Road(run, Step.CLASS);
         r.level = run.level();
         Setup s = new Setup();
@@ -109,8 +119,9 @@ public final class Road {
         s.allies = Math.max(0, pick);
         s.styles = new UnitDef.Style[s.heroes.size()];
         if (unlocked != null) s.unlocked.addAll(unlocked);
+        s.startOnly = level == 1;
         r.setup = s;
-        if (s.alone) r.step = Step.CLASS;
+        if (s.alone && !s.startOnly) r.step = Step.CLASS;
         else r.startFrom(0);
         return r;
     }
@@ -122,6 +133,8 @@ public final class Road {
         int allies;
         UnitDef.Style[] styles;
         int seat;
+        /** Only START is asked (firstQuestion 1): no class, no companions; the party stays as the run was made. */
+        boolean startOnly;
         final java.util.Set<UnitDef.Style> unlocked = java.util.EnumSet.noneOf(UnitDef.Style.class);
 
         JsonObject toJson() {
@@ -138,6 +151,7 @@ public final class Road {
             JsonArray u = new JsonArray();
             for (UnitDef.Style x : unlocked) u.add(x.word);
             o.add("unlocked", u);
+            if (startOnly) o.addProperty("startOnly", true);
             return o;
         }
 
@@ -153,6 +167,7 @@ public final class Road {
                 s.styles[i] = w.isEmpty() ? null : UnitDef.Style.valueOf(w.toUpperCase(Locale.ROOT));
             }
             s.seat = o.get("seat").getAsInt();
+            s.startOnly = o.has("startOnly") && o.get("startOnly").getAsBoolean();
             for (JsonElement e : o.getAsJsonArray("unlocked")) {
                 for (UnitDef.Style x : UnitDef.Style.values()) if (x.word.equals(e.getAsString())) s.unlocked.add(x);
             }
@@ -179,7 +194,7 @@ public final class Road {
                 }
             }
         }
-        if (setup.alone && step != Step.COMPANIONS) {
+        if (setup.alone && !setup.startOnly && step != Step.COMPANIONS) {
             step = Step.COMPANIONS;
             return;
         }
@@ -192,7 +207,7 @@ public final class Road {
         setup = null;
         List<UnitDef> heroes = new ArrayList<>(), allies = new ArrayList<>();
         for (String n : s.heroes) heroes.add(run.data.hero(n));
-        if (s.alone) for (String n : COMPANIONS.get(s.allies)) allies.add(run.data.ally(n));
+        if (s.alone && !s.startOnly) for (String n : COMPANIONS.get(s.allies)) allies.add(run.data.ally(n));
         else allies.addAll(run.allies);
         if (!heroes.equals(run.heroes) || !allies.equals(run.allies)) {
             run = new Run(k, run.data, heroes, allies, run.rng, run.failsAllowed);
