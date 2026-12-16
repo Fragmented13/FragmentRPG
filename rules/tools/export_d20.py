@@ -38,7 +38,8 @@ HELD = dict(AIM_BACK=1, STAGGER_SOFT=1, SPEED_FIXED=1, ONE_ROLL=1, CHIEF_WILD=0,
             UPGRADES=0,             # spell upgrades (Dec 13): a proposal Java does not play (TRADES since Dec 16, and the
                                     # cards' keys since C2, Dec 16: Java plays them)
             # the elements and the balance keys (Dec 16, prompt E): the model's alone until the Java rules play them
-            ELEMENTS=0, WEAK_MANA=0.5, RESIST_DMG=0.5, REACT=0, TOPPLE_BOSS=0.7, ALLY_ANSWER=1)
+            ELEMENTS=0, WEAK_MANA=0.5, RESIST_DMG=0.5, REACT=0, TOPPLE_BOSS=0.7, ALLY_ANSWER=1,
+            DAZZLE_TURNS=2, DAZZLE_FACE=1)
 # numbers that only those switches read (START: a hero starts a run in a style; the Java rules take that from the
 # game, Run.startIn, and not from rules.json)
 UNREAD = {"AURA_FROM", "RAISE_USES", "P_LEVEL", "P_WITCH", "START"}

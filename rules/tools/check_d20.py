@@ -992,6 +992,22 @@ check("ALLY_ANSWER: the Bear answers the Mage's Chill with his earth Maul", (pic
 D["REACT"] = 0
 M.CARDS.pop("T", None)
 
+# ---- Dazzle (Dec 16, E4): the Healer's Strike is light and its rider dazzles
+D["ELEMENTS"] = 1
+a, t, z, z2, lines = blow("Healer", [], "Strike", 16, holder=False)
+check("E4: the Healer's Strike whose die meets the Ward dazzles for DAZZLE_TURNS", (M.elem(a, M.SK["Strike"]), z.dazzle), ("light", 2))
+check("... a hit under the Ward does not", blow("Healer", [], "Strike", 12, holder=False)[2].dazzle, 0)
+check("... nor another's Strike", blow("Warrior", [], "Strike", 16, holder=False)[2].dazzle, 0)
+own = M.crit_from(a)
+check("... blows on a dazzled target crit a face lower, never below 16", (M.crit_from(a, z), M.crit_from(a, z2)), (max(16, own - 1), own))
+zb = M.foe("Zombie", st1, 4)
+check("... a dazzled Zombie cannot stand", (M.stays_down(zb, M.SK["Strike"], HIT, 3), (setattr(zb, "dazzle", 1), M.stays_down(zb, M.SK["Strike"], HIT, 3))[1]),
+      (False, True))
+D["ELEMENTS"] = 0
+check("... and with ELEMENTS off, no Dazzle and no light Strike", (blow("Healer", [], "Strike", 16, holder=False)[2].dazzle,
+      M.elem(a, M.SK["Strike"])), (0, None))
+M.CARDS.pop("T", None)
+
 # ---- the earlier states still play the same under their named sets
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for name in ("core", "slice1", "slice2", "slice3", "slice4"):

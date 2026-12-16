@@ -294,6 +294,9 @@ D = dict(
     RESIST_DMG=0.5,     # a blow of an element the target resists does this share, and its rider never lands
     REACT=0,            # 1: reactions between seats (Icebreak, Sunburst, Topple, Wildfire); 0: none
     TOPPLE_BOSS=0.7,    # a toppled mini-boss or boss does this share of its next move's damage (others lose the action)
+    DAZZLE_TURNS=2,     # with ELEMENTS: the Healer's light Strike's rider leaves Dazzle for this many turns; blows on a
+    DAZZLE_FACE=1,      # dazzled target crit this many faces lower than the roller's own crit face (never below 16),
+                        # and a dazzled Zombie cannot stand
     ALLY_ANSWER=1,      # with REACT, an ally answers a primer when it can, unless a member is under a third of its
                         # health and the ally can mend or guard it
     SEER_LOW=6, SEER_HIGH=15,       # the Seer, as the simulated player keeps her: a kept die this low goes on an
@@ -1094,7 +1097,7 @@ def areas(u, skl, team):
 
 # ---- the die
 
-def crit_from(att):
+def crit_from(att, tgt=None):
     """The lowest face of att's die that is a crit when it hits: 20, unless Angel's ladder is on."""
     if att.side == 1:
         return int(D["CRIT_FROM_FOE"])
@@ -1104,6 +1107,8 @@ def crit_from(att):
     cf = ustat(att, "crit_face", 0)        # a card's faces lower, never below 17
     if cf:
         frm = max(17, frm + int(cf))
+    if tgt is not None and tgt.dazzle > 0:  # a dazzled target (E4): a face lower, never below 16
+        frm = max(16, frm - int(D["DAZZLE_FACE"]))
     return frm
 
 
@@ -1231,7 +1236,7 @@ def chances(need, rneed, mode, small, spell, frm=20):
 def odds(att, tgt, skl, guard=None):
     """Is att's move on tgt a spell, and the odds of its roll (a Stagger's 5 off is 5 more to meet)."""
     spell, need, rneed, mode, small, off = rolled(att, tgt, skl, guard)
-    return spell, chances(need + off, None if rneed is None else rneed + off, mode, small, spell, crit_from(att))
+    return spell, chances(need + off, None if rneed is None else rneed + off, mode, small, spell, crit_from(att, tgt))
 
 
 def damage(att, tgt, skl):
@@ -1287,7 +1292,8 @@ def expect(att, tgt, skl, guard=None):
 
 def stays_down(tgt, skl, deg, kept):
     """A Zombie brought to 0 stands at 1, unless the blow was fire, light, a crit, or its die showed STAND or more."""
-    return not tgt.stands or deg == CRIT or kept >= D["STAND"] or skl["element"] in ("fire", "light")
+    return (not tgt.stands or deg == CRIT or kept >= D["STAND"] or skl["element"] in ("fire", "light")
+            or tgt.dazzle > 0)
 
 
 def elem(u, skl):
@@ -1366,7 +1372,7 @@ def outcome(att, targets, skl, dice, chill, bless, buffs):
         spell, need, rneed, mode, small, off = rolled(att, tgt, skl)
         kept = dice[0] if mode == 0 or len(dice) < 2 else max(dice) if mode > 0 else min(dice)
         face = kept - chill + bless + b4 - off
-        deg = degree(kept, face, need, spell, crit_from(att))
+        deg = degree(kept, face, need, spell, crit_from(att, tgt))
         dmg = damage(att, tgt, skl) * (crit_mult(att, kept) if deg == CRIT else 1.0 if deg == HIT else D["GRAZE_DMG"] if deg == GRAZE else 0.0)
         dmg = max(1, int(dmg + 0.5)) if deg > MISS else 0
         out.append((tgt, deg, dmg, face, rneed, spell, kept, need, dmg >= tgt.hp + tgt.shield and stays_down(tgt, skl, deg, kept)))
@@ -1627,6 +1633,12 @@ def attack(att, targets, skl, rng, log, res, free=False):
                 tgt.chill_by = att.slot
                 res["st"]["chill"] = res["st"].get("chill", 0) + 1
                 log and log("    %s: chill (the Ice Mage's %d)" % (tgt.name, kept))
+            if (D["ELEMENTS"] and att.hero and att.name == "Healer" and skl["name"] == "Strike" and tgt.hp > 0
+                    and deg >= GRAZE and weak_to(att, tgt, skl) >= 0
+                    and (weak_to(att, tgt, skl) > 0 or (deg >= HIT and (deg == CRIT or face >= tgt.wardn + int(D["RIDER"]) - D["BONUS"])))):
+                tgt.dazzle, tgt.dazzle_by = max(tgt.dazzle, int(D["DAZZLE_TURNS"])), att.slot     # E4: her light Strike's rider
+                res["st"]["dazzle"] = res["st"].get("dazzle", 0) + 1
+                log and log("    %s: dazzled" % tgt.name)
             if c is not None:                   # every other row, after the damage and the model's own rider
                 c["dmg"], c["deg"] = dmg, deg
                 paint(att, c, "post", log, res)
@@ -2139,6 +2151,8 @@ def upkeep(u, log):
     u.unhurt = True
     was = u.hp
     R0.upkeep(u, log)
+    if u.dazzle > 0:                    # Dazzle wears off as a Chill does (E4)
+        u.dazzle -= 1
     if u.hp < was:
         u.unhurt, u.cower = False, 0
 
