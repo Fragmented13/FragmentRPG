@@ -84,7 +84,9 @@ def check():
             for mode in (-1, 0, 1):
                 for small in (0, 1, -1, 2, 3, 4):
                     for need in range(-3, 31):
-                        for rneed in ((None,) if spell else (None, need - 4, need, need + 3, need + 8)):
+                        # an Omen is a spell whose rider is still read off the die against the Ward (the enemies
+                        # lane's spec: Burst's Buffet "on the bare die meeting Ward"), so spells get riders too
+                        for rneed in (None, need - 4, need, need + 3, need + 8):
                             want = exact(need, rneed, mode, small, spell, frm)
                             got = M.chances(need, rneed, mode, small, spell, frm)
                             seen += 1

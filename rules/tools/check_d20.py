@@ -1308,6 +1308,153 @@ check("... and an uncovered 17 turned reads 4: a miss", (tt, crush[0].split(": r
       (["    Healer's Thread Turner: Trork Chieftain's 17 becomes a 4"], "4", True))
 D["CARDS"] = 0
 
+# ---- enemies that ask for an answer (B1, Dec 17), on loaded dice
+def etally():
+    r = tally()
+    r.update(erank=0, eone=0)
+    return r
+
+
+def chief(party_cls, pips=3):
+    """A Chieftain winding up Earthsplitter (pips), against a party of these classes at level 9."""
+    party = [M.hero(c, 9) for c in party_cls]
+    z = M.foe("Trork Chieftain", st1, 4, D["BOSS"])
+    side(party, [z])
+    it = [M.SK["Earthsplitter"], None]
+    z.intents = [it]
+    z.omen_state[id(it)] = dict(pips=pips, brace=3, wind=1, broken=False)
+    return party, z, it
+
+
+D["EARTHSPLIT"] = 1
+for face, want in ((15, 2), (20, 1), (7, 3)):
+    party, z, it = chief(["Warrior"])
+    lines = []
+    M.attack(party[0], [z], M.SK["Strike"], M.Rng(seed_for(face)), lines.append, etally())
+    check("an Omen's pips: a %s takes %d" % ({15: "hit", 20: "crit", 7: "graze"}[face], 3 - want), z.omen_state[id(it)]["pips"], want)
+party, z, it = chief(["Warrior"], pips=1)
+M.attack(party[0], [z], M.SK["Strike"], M.Rng(seed_for(15)), None, etally())
+check("... all pips gone: it breaks, and the creature is Buffeted for its next turn", (z.omen_state[id(it)]["broken"], z.buffet), (True, 2))
+lines = []
+hp0 = party[0].hp
+M.enemy_act(z, party, [z], M.Rng(1), lines.append, etally())
+check("... and on its turn it does nothing", (lines[0], party[0].hp), ("  Trork Chieftain's Earthsplitter breaks: nothing", hp0))
+party, z, it = chief(["Tank"])
+M.attack(party[0], [z], M.SK["Shield Bash"], M.Rng(seed_for(18)), None, etally())
+check("... a Stagger landing on it breaks it, pips left or not", (z.stag, z.omen_state[id(it)]["broken"], z.omen_state[id(it)]["pips"]), (True, True, 2))
+party, z, it = chief(["Tank", "Warrior", "Mage"])
+lines = []
+M.enemy_act(z, party, [z], M.Rng(7), lines.append, etally())
+landed = [l.split(": rolls ")[1].split(",")[0] for l in lines if l.startswith("  Trork Chieftain Earthsplitter ")]
+check("Earthsplitter lands on the front rank, one roll read by each target, never a miss",
+      (sorted(l.split()[3].rstrip(":") for l in lines if l.startswith("  Trork Chieftain Earthsplitter ")), len(set(landed)),
+       any("a miss" in l for l in lines)), (["Tank", "Warrior"], 1, False))
+D["GUARD_SIDE"] = 1
+party, z, it = chief(["Warrior"])
+wr = party[0]
+wr.guard, wr.max_hp, wr.hp = True, 30, 30
+lines = []
+M.enemy_act(z, party, [z], M.Rng(seed_for(15)), lines.append, etally())
+check("GUARD_SIDE reads an Omen's blow as any blow: a guarding member's heavy one grazes", any("guarded: a graze" in l for l in lines), True)
+D["GUARD_SIDE"] = 0
+D["EARTHSPLIT"] = 0
+# Bloat
+D["BLOAT"] = 3
+bru = M.foe("Aberrant Brute", st1, 4, D["MINIBOSS"])
+wr, mg = M.hero("Warrior", 9), M.hero("Mage", 9)
+side([wr, mg], [bru])
+bru.intents = [[M.SK["Heavy Swing"], wr]]
+for i in range(2):
+    M.attack(mg, [bru], M.SK["Fireball"], M.Rng(seed_for(15)), None, etally())
+check("Bloat: spells add no pip", bru.bloat, 0)
+M.attack(wr, [bru], M.SK["Strike"], M.Rng(seed_for(15)), None, etally())
+M.attack(wr, [bru], M.SK["Strike"], M.Rng(seed_for(15)), None, etally())
+check("... blade hits add one each", (bru.bloat, bru.intents[0][0]["name"]), (2, "Heavy Swing"))
+M.attack(wr, [bru], M.SK["Strike"], M.Rng(seed_for(15)), None, etally())
+check("... at three his next shown move becomes Burst, an Omen of wind 1 and brace 0, and the pips clear",
+      (bru.intents[0][0]["name"], bru.bloat, M.omen_of(bru)[1]["brace"]), ("Burst", 0, 0))
+lines = []
+M.enemy_act(bru, [wr, mg], [bru], M.Rng(3), lines.append, etally())
+check("... Burst lands on the whole party", sorted(l.split()[3].rstrip(":") for l in lines if l.startswith("  Aberrant Brute Burst ")),
+      ["Mage", "Warrior"])
+D["BLOAT"] = 0
+# Bloodrage
+D["CHIEF_WILD"] = 2
+wr = M.hero("Warrior", 9)
+zc = M.foe("Trork Chieftain", st1, 4, D["BOSS"])
+side([wr], [zc])
+calm = (M.rolled(zc, wr, M.SK["Crush"])[3], M.rolled(wr, zc, M.SK["Strike"])[3])
+zc.hp = int(zc.max_hp * zc.enrage)
+raged = (M.rolled(zc, wr, M.SK["Crush"])[3], M.rolled(wr, zc, M.SK["Strike"])[3])
+wr.guard = True
+check("Bloodrage (CHIEF_WILD=2): wild only under his enrage share, both ways; Guard cancels his edge",
+      (calm, raged, M.rolled(zc, wr, M.SK["Crush"])[3]), ((0, 0), (1, 1), 0))
+D["CHIEF_WILD"] = 0
+check("... and CHIEF_WILD=0 keeps him calm", M.rolled(zc, wr, M.SK["Crush"])[3], -1)
+# STAND 16
+zb = M.foe("Zombie", st1, 4)
+D["STAND"] = 16
+check("STAND=16: a Zombie stands unless the die showed 16 or more", (M.stays_down(zb, M.SK["Strike"], HIT, 15),
+      M.stays_down(zb, M.SK["Strike"], HIT, 16)), (False, True))
+D["STAND"] = 11
+# NUMB_ANY
+gh, wr = M.foe("Ghoul", st1, 4), M.hero("Warrior", 9)
+side([wr], [gh])
+M.attack(gh, [wr], M.SK["Rend"], M.Rng(seed_for(10)), None, etally())
+plain_numb = wr.numb
+side([wr], [gh])
+wr.numb = 0
+D["NUMB_ANY"] = 1
+M.attack(gh, [wr], M.SK["Rend"], M.Rng(seed_for(10)), None, etally())
+check("NUMB_ANY: Rend numbs on any hit (a 10, under the Ward), not only when the die meets the Ward", (plain_numb, wr.numb), (0, 1))
+def rend_share():
+    g = M.foe("Ghoul", st1, 4)
+    side([M.hero("Warrior", 9)], [g])
+    return sum(M.choose_intent(g, g.opp, [g], M.Rng(sd))[0]["name"] == "Rend" for sd in range(2000)) / 2000.0
+
+
+check("... and Rend weighs 2 of 4 in the Ghoul's moves", rend_share(), 0.5, 0.04)
+D["NUMB_ANY"] = 0
+check("... against 1 of 3 without it", rend_share(), 1.0 / 3, 0.04)
+# the Chant
+D["AURA"] = 2
+wi, zo = M.foe("Trork Doctor Witch", dict(stage=12, act=2, level=8), 4), M.foe("Zombie", st1, 4)
+wr = M.hero("Warrior", 9)
+side([wr], [wi, zo])
+wi.intents = [[M.SK["Chant"], None]]
+M.enemy_act(wi, [wr], [wi, zo], M.Rng(1), None, etally())
+check("AURA=2: her told Chant gives her side a d4 until her next turn", (wi.chant_left, M.chanted(zo), M.chanted(wi), wi.aura),
+      (1, True, False, False))
+M.upkeep(wi, None)
+check("... for one round", M.chanted(zo), False)
+wi.intents, wi.stag = [[M.SK["Chant"], None]], True
+lines = []
+M.enemy_act(wi, [wr], [wi, zo], M.Rng(1), lines.append, etally())
+check("... a Stagger before it lands cancels it", (lines[0], wi.chant_left, wi.stag), ("  Trork Doctor Witch's Chant is cancelled", 0, False))
+wi.chant_left, wi.hp = 1, 0
+check("... and a kill: a fallen witch chants for nobody", M.chanted(zo), False)
+D["AURA"] = 0
+# the simulated player's answer
+D["EARTHSPLIT"] = 1
+party, z, it = chief(["Warrior"], pips=3)
+wr = party[0]
+wr.mana = 40.0
+pick = M.omen_answer(wr, party, [z], [])
+check("the player's answer, first: a Stagger it can pay for and land on the winding creature", (pick[3]["name"], pick[4] is z), ("Shatter", True))
+party, z, it = chief(["Warrior", "Warrior", "Warrior"], pips=1)
+for p, o in zip(party, (10, 9, 8)):
+    p.mana, p.order = 0.0, o
+z.order = 1
+pick = M.omen_answer(party[0], party, [z], [])
+check("... second: a blow on it when the pips left can be taken before it lands", (pick[2], pick[4] is z), ("skill", True))
+party, z, it = chief(["Warrior"], pips=3)
+wr = party[0]
+wr.mana, wr.hp = 0.0, 40
+z.intents[0][1] = None
+opts = [(1.0, 0, "guard", None, None)]
+check("... third: Guard, when the Omen would take a third of his health", M.omen_answer(wr, party, [z], opts), opts[0])
+D["EARTHSPLIT"] = 0
+
 # ---- the earlier states still play the same under their named sets
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for name in ("core", "slice1", "slice2", "slice3", "slice4"):
