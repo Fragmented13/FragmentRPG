@@ -1,7 +1,7 @@
 """Writes the data files of the game's rules from the reference model, so that dev.fragment.rpg.rules reads the
 model's own numbers: rules.json (the numbers of rules_d20's D, those of rules_v0's K that the d20 rules still
 read, and the numbers the model keeps in its code), skills.json, classes.json (heroes and allies) and
-creatures.json (enemies), all under src/main/resources/rpg (until 0.1.34, when rules v0.3's Java package went and
+creatures.json (enemies) and cards.json (rules/content/cards.json as it is, Dec 16), all under src/main/resources/rpg (until 0.1.34, when rules v0.3's Java package went and
 the d20 rules took its name: src/main/resources/rpg/d20).
 
     python3 rules/tools/export_d20.py        from the repository's root; run it again whenever rules_d20.py changes
@@ -23,7 +23,7 @@ import rules_v0 as R
 HOME = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "main", "resources", "rpg")
 CHECK = "--check" in sys.argv[1:]
 OUT = tempfile.mkdtemp(prefix="export_d20_") if CHECK else HOME
-FILES = ("rules.json", "skills.json", "classes.json", "creatures.json")
+FILES = ("rules.json", "skills.json", "classes.json", "creatures.json", "cards.json")
 # what the d20 rules still read of rules_v0's K
 FROM_K = """HERO_BASE ALLY_BASE ENEMY_BASE PER_LEVEL ENEMY_PER_LEVEL HP_BASE HP_PER_VIT STAT_BASE MANA_PER_SPI FLOW_BASE
 FLOW_PER_SPI CRITPOW_BASE CRITPOW_PER_MIGHT START_MANA STRIKE_FLOW GUARD_FLOW STRIKE_MAGIC SIG_PER_ACTION SIG_PER_HIT
@@ -138,6 +138,9 @@ ROLE["Trork Doctor Witch"] = dict(role="normal", fromStage=4)
 ROLE["Aberrant Brute"] = dict(role="mini")
 ROLE["Trork Chieftain"] = dict(role="boss")
 assert list(M.ENEMIES)[:5] == M.POOL and set(ROLE) == set(M.ENEMIES)
+# the cards (Dec 16): rules/content/cards.json, copied as it is; both sides read that one file
+with open(M.CARD_FILE, encoding="utf-8") as f:
+    write("cards.json", f.read())
 write("creatures.json", rows([unit(n, t, extra=ROLE[n], enemy=True) for n, t in M.ENEMIES.items()]))
 if CHECK:
     stale = []
