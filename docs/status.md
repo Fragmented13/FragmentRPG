@@ -1,7 +1,7 @@
 # Where FragmentRPG stands
 
 Rewritten whole at the end of every session and at each big step of a long one (the `log-session` skill).
-Last written: 2026-12-16, 07:55 Angel's time.
+Last written: 2026-12-16, 08:50 Angel's time.
 
 ## Installed in Angel's game
 - **0.1.51**, installed Dec 16 at 06:45 his time with every world closed (sha256 `4a4695f3...93ce2`; 0.1.50 kept in
@@ -45,14 +45,23 @@ Three defaults were told to him and stand unless he says otherwise:
 ## Running now (two agents, each in its own worktree; neither is merged)
 | Branch | Worktree | Work | Report when done |
 |---|---|---|---|
-| `night/m1` | `/home/claude/wt/m1` | **C1**: cards that paint, in the model (`docs/prompts.md`, "Growth as data"; `rules/content/cards.json`): the loader, `paint` and its verbs, the offer and the pick, evolutions, the key `CARDS` (0 by default), the exporter's copy, checks, `tools/cards_d20.py`, first measurements | `/home/claude/review-2026-12-16/code/C1-REPORT.md` |
-| `night/j3` | `/home/claude/wt/j3` | **J3**: Java follows the model's `c5aecfc`; subclass prices (`TRADES`) with a run log held to the model's; the run's first question (class, subclass from the profile, allies), behind a switch that is off | `/home/claude/review-2026-12-16/code/J3-REPORT.md` |
+| `night/j4` | `/home/claude/wt/j4` | **C2**: the cards in Java. It has merged `night/m1` (the model's C1) and ported the loader, modifiers, paint, the offer, the pick, evolutions and their tests. Still to come: the set the game plays (`SETS["play"]`, `play.json`, `Rules.play()`), the fixtures `run_log_cards.txt` and `run_lines_cards.txt` under `SET=play`, the two road questions (three cards at an even level, an evolution at a camp), `firstQuestion` in three levels (shipped at 1: only "start as") | `/home/claude/review-2026-12-16/code/C2-REPORT.md` |
+| `night/m1` | `/home/claude/wt/m1` | **C1** done in code (`3505f98`: cards that paint in the model, 28 new checks, `tools/cards_d20.py`); its proofs and first measurements are being written into `C1-REPORT.md`. Then **E**: elements, reactions, weak and resist, Dazzle and the balance keys in the model, each off by default | `/home/claude/review-2026-12-16/code/C1-REPORT.md`, then `E1-REPORT.md` |
 
-Merged into `main` since 0.1.51 and not in a build yet: Java's state per seat and `Param` (`night/j2`, 280 tests
-green on main; the save shape is 4 with a migration from 3), and the model's refactor (`night/m1` at `a253a00`:
-fields, state per seat, `param`/`ustat`/`sparam` over `u.mods`, upgrades and prices as data; `check_d20.py` 3,737
-pass; every fixture byte for byte). Reports: `M1-REPORT.md`, `J2-REPORT.md` in `/home/claude/review-2026-12-16/code/`.
-Before any merge: read the diff, run `mvn -o -q test`, `check_d20.py`, `export_d20.py --check`, `odds_d20.py`.
+**How the pieces come together.** `night/j4` holds everything for 0.2.0: merge it into `main` (it brings `night/m1` up
+to `3505f98` with it), then `mvn -o -q test`, `check_d20.py`, `export_d20.py --check`, `odds_d20.py`, the version
+to 0.2.0, the build, both boots, the install. `night/m1`'s later commits (the elements) are merged after that and
+ported to Java before they are tuned.
+
+**The set the game plays.** The model's defaults stay the rules of Dec 13 for now (so every check, table and
+fixture stands). The game plays the named set `play`: `CARDS=1` with enemies 2% harder (`NORMAL.dmg` and
+`MINIBOSS.dmg` 1.826, `BOSS.dmg` 2.091). Measured by the main session in the model at 1,000 runs: today's numbers
+with the cards clear 70.2% (four heroes) and 71.8% (the Mage with allies); the set `play` 67.7% and 66.4%. Making
+`play` the model's default, with a set for the rules of Dec 13 and all tables made again, is left for a calm session.
+
+Merged into `main` since 0.1.51 and not in a build yet: Java's state per seat and `Param` (`night/j2`), the model's
+refactor (`night/m1` at `a253a00`), subclass prices in Java with `run_log_trades.txt` and the run's first question
+(`night/j3`; 304 tests green on main at `b9b1c2b`). Reports: `M1-REPORT.md`, `J2-REPORT.md`, `J3-REPORT.md`.
 
 ## Next, in order (the review tab's table "What is being built tonight")
 3. **Cards that paint** (`docs/prompts.md`, "Growth as data"; the pool is `rules/content/cards.json`: 28 cards and
