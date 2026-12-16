@@ -48,6 +48,10 @@ IN_CODE = dict(
     REVIVE_HP=0.3,                                  # act(): a revived member stands at this share of health
     HURT_BELOW=0.7,                                 # choose_intent(): "hurt" means an ally under this share of health
 )
+# The elements the Java rules read today, on attacks: fire and light (Dice.staysDown counts any element as one that keeps
+# a Zombie down). The model's other tags (E1, Dec 16: ice, earth, storm, and light on Daybreak and Revival) are written
+# when the Java rules read them: then widen this and make staysDown read fire and light alone.
+JAVA_ELEMENTS = ("fire", "light")
 DEFAULTS = dict(R.S(""), **M.FIELDS)     # rules_v0's S() and the d20 model's own fields (rules_d20.FIELDS)
 TIMED = ("shield", "cover", "taunt", "bulwark", "bastion", "rally")
 USES_MULT = ("attack", "heal", "shield", "bulwark", "cover", "bastion", "revive")
@@ -80,11 +84,14 @@ def skill(s):
     for key in ("payoff", "aim"):
         if s[key]:
             d[key] = s[key]
+    seen = dict(s)
+    if not (s["element"] in JAVA_ELEMENTS and s["kind"] == "attack"):
+        seen["element"] = None                      # E1's other tags: the model's alone until the Java rules read them
     for key, default in M.FIELDS.items():          # the d20 model's own fields, where a skill has one
-        if s[key] != default:
-            d[key] = s[key]
+        if seen[key] != default:
+            d[key] = seen[key]
     back = dict(DEFAULTS, **d)                      # what a reader with the defaults gets must be the model's skill
-    assert back == s, (back, s)
+    assert back == seen, (back, seen)
     return d
 
 

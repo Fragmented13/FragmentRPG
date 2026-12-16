@@ -332,8 +332,14 @@ FIELDS = dict(reach=None, element=None, blunt=False, area=None, leap=False, graz
 _OWN = {"Shot": dict(reach="arrow"), "Volley": dict(reach="arrow", area="back"),
         "Fireball": dict(element="fire"), "Explosion": dict(element="fire", area="rank"),
         "Lava Wave": dict(element="fire"), "Inferno": dict(element="fire"), "Smite": dict(element="light"),
-        "Shield Bash": dict(blunt=True), "Slam": dict(blunt=True, area="front"),
-        "Cleave": dict(area="front"), "Sweep": dict(area="front"), "Pounce": dict(leap=True)}
+        "Shield Bash": dict(blunt=True, element="earth"), "Slam": dict(blunt=True, area="front", element="earth"),
+        "Cleave": dict(area="front"), "Sweep": dict(area="front"), "Pounce": dict(leap=True),
+        # the elements (Dec 16, E1): every other tag of the review's first picks. They change no play while ELEMENTS
+        # and REACT are 0 (the model reads only fire and light without them); the Healer's Strike is light only with
+        # ELEMENTS (elem()). export_d20.py writes fire and light on attacks alone until the Java rules read the rest
+        "Frost Bolt": dict(element="ice"), "Shatter": dict(element="earth"), "Maul": dict(element="earth"),
+        "Earth Armor": dict(element="earth"), "Sunder": dict(element="storm"), "Black Hole": dict(element="storm"),
+        "Gust": dict(element="storm"), "Daybreak": dict(element="light"), "Revival": dict(element="light")}
 for _s in SK.values():
     _s.update(FIELDS, **_OWN.get(_s["name"], {}))
 # A creature's own fields: undead (Daybreak holds it; a Warrior's blow that destroys it is the Crusader's deed) and
@@ -604,6 +610,9 @@ class Unit(R0.Unit):
         self.stepped2, self.smites = False, 0       # a Warden's second Step In this round, smites this fight (RANKS)
         self.grit_free = False              # the cards' GRIT_FREE used this fight
         self.painted, self.skip, self.d4_owed = {}, 0, False    # rows fired (once), actions to lose, a d4 owed
+        # the seat that laid each status (E1): a party member's index, or an enemy's slot; None: nobody yet
+        self.burn_by = self.chill_by = self.buffet_by = self.stag_by = self.dazzle_by = None
+        self.dazzle, self.topcut = 0, None      # Dazzle's turns (E4); a Topple's cut on a big enemy's next move (E3)
         self.goad_by, self.goad_n = None, 0     # whose goad its next attacks go at, and how many
 
 
@@ -840,12 +849,13 @@ def lay(u, tgt, st, turns):
     """Status st on tgt, laid by u: a Burn burns as u's own does; a Stagger, as the model's, waits for a steady unit."""
     if st == "burn":
         tgt.burn_t, tgt.burn_d = max(tgt.burn_t, turns), max(tgt.burn_d, K["BURN_MULT"] * u.magic * u.out)
+        tgt.burn_by = u.slot
     elif st == "chill":
-        tgt.chill = max(tgt.chill, turns)
+        tgt.chill, tgt.chill_by = max(tgt.chill, turns), u.slot
     elif st == "buffet":
-        tgt.buffet = max(tgt.buffet, turns)
+        tgt.buffet, tgt.buffet_by = max(tgt.buffet, turns), u.slot
     elif st == "stagger" and tgt.steady == 0:
-        tgt.stag = True
+        tgt.stag, tgt.stag_by = True, u.slot
 
 
 def do_verbs(u, cid, r, row, c, verbs, log, res):
@@ -1473,6 +1483,7 @@ def attack(att, targets, skl, rng, log, res, free=False):
                     if near:
                         n = near[0]
                         n.burn_t, n.burn_d = max(n.burn_t, tgt.burn_t), max(n.burn_d, tgt.burn_d)
+                        n.burn_by = tgt.burn_by     # the spread Burn is still hers
                         res["st"]["spread"] += 1
                         log and log("    the fire spreads to %s" % n.name)
                 if D["CARDS"]:                      # the evolutions' deeds, counted per hero (seat) in the run
@@ -1492,23 +1503,28 @@ def attack(att, targets, skl, rng, log, res, free=False):
                 kw = skl["kw"]
                 if kw == "burn":
                     tgt.burn_t, tgt.burn_d = max(tgt.burn_t, sparam(att, skl, "turns")), max(tgt.burn_d, K["BURN_MULT"] * att.magic * att.out)
+                    tgt.burn_by = att.slot
                 elif kw == "chill":
                     tgt.chill = max(tgt.chill, sparam(att, skl, "turns"))
+                    tgt.chill_by = att.slot
                 elif kw == "buffet":
                     tgt.buffet = max(tgt.buffet, sparam(att, skl, "turns"))
+                    tgt.buffet_by = att.slot
                     if D["CARDS"] and att.hero:
                         got = res.setdefault("cdeeds", {}).setdefault(att.slot, {})
                         got["buffets"] = got.get("buffets", 0) + 1
                 elif kw == "stagger" and tgt.steady == 0:
-                    tgt.stag = True
+                    tgt.stag, tgt.stag_by = True, att.slot
                 log and log("    %s: %s" % (tgt.name, kw))
             if att.style == "fire" and spell and tgt.hp > 0 and param(att, "FIRE_FROM") - widen(att) <= kept <= param(att, "FIRE_TO"):
                 turns = SK["Fireball"]["turns"]         # her die's set faces: this spell burns too
                 tgt.burn_t, tgt.burn_d = max(tgt.burn_t, turns), max(tgt.burn_d, K["BURN_MULT"] * att.magic * att.out)
+                tgt.burn_by = att.slot
                 res["st"]["burn"] += 1
                 log and log("    %s: burn (the Fire Mage's %d)" % (tgt.name, kept))
             if att.style == "ice" and spell and tgt.hp > 0 and param(att, "ICE_FROM") and param(att, "ICE_FROM") - widen(att) <= kept <= param(att, "ICE_TO"):
                 tgt.chill = max(tgt.chill, SK["Frost Bolt"]["turns"])      # her die's set faces: this spell chills too
+                tgt.chill_by = att.slot
                 res["st"]["chill"] = res["st"].get("chill", 0) + 1
                 log and log("    %s: chill (the Ice Mage's %d)" % (tgt.name, kept))
             if c is not None:                   # every other row, after the damage and the model's own rider
