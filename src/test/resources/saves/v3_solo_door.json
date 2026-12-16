@@ -1,0 +1,223 @@
+{
+  "seed": "1",
+  "coop": false,
+  "stage": 8,
+  "road": {
+    "run": {
+      "v": 3,
+      "heroes": [
+        "Mage"
+      ],
+      "allies": [
+        "Bear",
+        "Wolf",
+        "Owl"
+      ],
+      "failsAllowed": 2,
+      "rng": "8872878571872645596",
+      "level": 4,
+      "index": 7,
+      "fails": 0,
+      "minutes": 27.15,
+      "lostAt": [],
+      "over": false,
+      "begun": true,
+      "resting": false,
+      "rested": false,
+      "offered": [
+        "plain",
+        "plain"
+      ],
+      "door": "plain",
+      "spent": 0,
+      "dice": 2,
+      "breathed": true,
+      "supplies": {
+        "potions": 1,
+        "food": 4,
+        "bought": 9,
+        "kept": []
+      },
+      "camps": 0,
+      "camped": false,
+      "tally": {
+        "counts": {
+          "camps": 3,
+          "breathers": 2,
+          "wentOn": 2,
+          "food": 5,
+          "diceGained": 3,
+          "diceSpent": 1,
+          "ambushes": 0,
+          "affixes": 5
+        },
+        "doors": {
+          "plain": 2,
+          "elite": 4,
+          "treasure": 1,
+          "trap": 0,
+          "shrine": 0
+        },
+        "powers": {
+          "Grit": 0,
+          "Onrush": 0,
+          "Draw Deep": 3,
+          "Daybreak": 0
+        },
+        "styles": {
+          "fire": 0,
+          "ice": 0,
+          "berserker": 0,
+          "crusader": 0,
+          "dawn": 0,
+          "seer": 0,
+          "warden": 0,
+          "juggernaut": 0
+        }
+      },
+      "party": [
+        {
+          "class": "Mage",
+          "hp": 23,
+          "carry": [
+            100,
+            0,
+            2,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Fireball",
+            "Frost Bolt"
+          ]
+        },
+        {
+          "class": "Bear",
+          "hp": 80,
+          "carry": [
+            100,
+            0,
+            0,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Maul",
+            "Roar",
+            "Bulwark"
+          ]
+        },
+        {
+          "class": "Wolf",
+          "hp": 44,
+          "carry": [
+            100,
+            0,
+            0,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Rend",
+            "Rally"
+          ]
+        },
+        {
+          "class": "Owl",
+          "hp": 60,
+          "carry": [
+            100,
+            0,
+            0,
+            1
+          ],
+          "kit": [
+            "Strike",
+            "Soothe",
+            "Circle"
+          ]
+        }
+      ],
+      "asks": [],
+      "offers": [],
+      "checkpoint": {
+        "index": 5,
+        "level": 3,
+        "health": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "carry": [
+          [
+            80,
+            1,
+            2,
+            0
+          ],
+          [
+            100,
+            0,
+            0,
+            0
+          ],
+          [
+            100,
+            0,
+            0,
+            1
+          ],
+          [
+            100,
+            0,
+            0,
+            1
+          ]
+        ],
+        "kits": [
+          [
+            "Strike",
+            "Fireball",
+            "Frost Bolt"
+          ],
+          [
+            "Strike",
+            "Maul",
+            "Roar"
+          ],
+          [
+            "Strike",
+            "Rend"
+          ],
+          [
+            "Strike",
+            "Soothe"
+          ]
+        ],
+        "potions": 3,
+        "food": 4,
+        "dice": 2,
+        "breathed": false,
+        "styles": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "camps": 0,
+        "kept": []
+      }
+    },
+    "step": "DOORS",
+    "doors": [
+      "PLAIN",
+      "PLAIN"
+    ],
+    "taken": "TREASURE",
+    "news": [],
+    "level": 4,
+    "drinksNext": false,
+    "styleAfterCamp": false
+  }
+}

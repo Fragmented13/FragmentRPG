@@ -7,7 +7,6 @@ import com.google.gson.JsonObject;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * One run: the stages in their acts, the party growing a level at a time, a door before each normal stage, a rest with
@@ -629,10 +628,10 @@ public final class Run {
     // ================================================================================= a saved run
 
     /**
-     * The shape of {@link #toJson()}: a file of another number is refused by {@link #fromJson}, except 1 (before
-     * styles, Dec 13), which is read with no style taken, no camp counted for the Seer's deed and no kept dice.
+     * The shape of {@link #toJson()}. Every older shape is read through {@link SaveMigrations} (1: before styles, Dec 13;
+     * 2: tallies by the enums' positions, until Dec 16); a newer one is refused.
      */
-    public static final int SAVE_VERSION = 2;
+    public static final int SAVE_VERSION = 3;
 
     /**
      * The run as it stands between two fights, for a file (milestone 2: a run that saves after every stage).
@@ -675,16 +674,26 @@ public final class Run {
         o.add("supplies", sup);
         o.addProperty("camps", camps);
         o.addProperty("camped", camped);
+        // the tallies by id, never by an enum's position (v3)
         JsonObject t = new JsonObject();
         int[] counts = {tally.camps, tally.breathers, tally.wentOn, tally.food, tally.diceGained, tally.diceSpent, tally.ambushes, tally.affixes};
-        t.add("counts", wholes(counts));
-        t.add("doors", wholes(tally.doors));
-        t.add("powers", wholes(tally.powers));
-        t.add("styles", wholes(tally.styles));
+        JsonObject named = new JsonObject();
+        for (int i = 0; i < counts.length; i++) named.addProperty(COUNTS.get(i), counts[i]);
+        t.add("counts", named);
+        JsonObject d = new JsonObject();
+        for (Door x : Door.values()) d.addProperty(x.word, tally.doors[x.ordinal()]);
+        t.add("doors", d);
+        JsonObject pw = new JsonObject();
+        for (UnitDef.Power x : UnitDef.Power.values()) pw.addProperty(x.label, tally.powers[x.ordinal()]);
+        t.add("powers", pw);
+        JsonObject sty = new JsonObject();
+        for (UnitDef.Style x : UnitDef.Style.values()) sty.addProperty(x.word, tally.styles[x.ordinal()]);
+        t.add("styles", sty);
         o.add("tally", t);
         JsonArray members = new JsonArray();
         for (Unit p : party) {
             JsonObject m = new JsonObject();
+            m.addProperty("class", p.def.name);
             m.addProperty("hp", p.hp);
             m.add("carry", wholes(new int[]{p.sigc, p.flips, p.uses, p.sides}));
             m.add("kit", skillNames(p.kit));
@@ -735,10 +744,21 @@ public final class Run {
         return o;
     }
 
+    /** The names of the tally's plain counts in a save, in Tally's order of them. */
+    private static final List<String> COUNTS = SaveMigrations.V2_COUNTS;
+
     /** A run saved by {@link #toJson()}, going on from where it was saved. */
     public static Run fromJson(Rules k, RulesData data, JsonObject o) {
-        int v = Json.whole(o, "v", 0);
-        if (v != SAVE_VERSION && v != 1) throw new IllegalArgumentException("a saved run of shape " + v + " (this game reads 1 and " + SAVE_VERSION + ")");
+        return fromJson(k, data, o, new ArrayList<>());
+    }
+
+    /**
+     * A run saved by {@link #toJson()} in this or any older shape, going on from where it was saved. What the game no
+     * longer knows (a skill, a style, a door, a power) is dropped and said in {@code notes}; a field the save lacks
+     * takes none. Only a class or an ally the game no longer has, or a shape newer than this game's, is refused.
+     */
+    public static Run fromJson(Rules k, RulesData data, JsonObject saved, List<String> notes) {
+        JsonObject o = SaveMigrations.toCurrent(saved);
         List<UnitDef> heroes = new ArrayList<>(), allies = new ArrayList<>();
         for (JsonElement e : o.getAsJsonArray("heroes")) heroes.add(data.hero(e.getAsString()));
         for (JsonElement e : o.getAsJsonArray("allies")) allies.add(data.ally(e.getAsString()));
@@ -747,7 +767,7 @@ public final class Run {
         r.index = Json.whole(o, "index", 0);
         r.fails = Json.whole(o, "fails", 0);
         r.minutes = o.get("minutes").getAsDouble();
-        for (JsonElement e : o.getAsJsonArray("lostAt")) r.lostAt.add(e.getAsInt());
+        if (Json.has(o, "lostAt")) for (JsonElement e : o.getAsJsonArray("lostAt")) r.lostAt.add(e.getAsInt());
         r.over = Json.flag(o, "over", false);
         r.begun = Json.flag(o, "begun", false);
         r.resting = Json.flag(o, "resting", false);
@@ -755,21 +775,23 @@ public final class Run {
         if (Json.has(o, "offered")) {
             JsonArray d = o.getAsJsonArray("offered");
             r.offered = new Door[d.size()];
-            for (int i = 0; i < d.size(); i++) r.offered[i] = door(d.get(i).getAsString());
+            for (int i = 0; i < d.size(); i++) r.offered[i] = door(d.get(i).getAsString(), notes);
         }
-        r.door = door(Json.str(o, "door", "plain"));
+        r.door = door(Json.str(o, "door", "plain"), notes);
         r.spent = Json.whole(o, "spent", 0);
         r.dice = Json.whole(o, "dice", 0);
         r.breathed = Json.flag(o, "breathed", false);
-        JsonObject sup = o.getAsJsonObject("supplies");
+        JsonObject sup = Json.has(o, "supplies") ? o.getAsJsonObject("supplies") : new JsonObject();
         r.supplies.potions = Json.whole(sup, "potions", 0);
         r.supplies.food = Json.whole(sup, "food", 0);
         r.supplies.bought = Json.whole(sup, "bought", 0);
         if (Json.has(sup, "kept")) for (int x : Json.wholes(sup.get("kept"), "kept")) r.supplies.kept.add(x);
         r.camps = Json.whole(o, "camps", 0);
         r.camped = Json.flag(o, "camped", false);
-        JsonObject t = o.getAsJsonObject("tally");
-        int[] counts = Json.wholes(t.get("counts"), "tally");
+        JsonObject t = Json.has(o, "tally") ? o.getAsJsonObject("tally") : new JsonObject();
+        int[] counts = new int[COUNTS.size()];
+        JsonObject named = obj(t, "counts");
+        for (int i = 0; i < counts.length; i++) counts[i] = Json.whole(named, COUNTS.get(i), 0);
         r.tally.camps = counts[0];
         r.tally.breathers = counts[1];
         r.tally.wentOn = counts[2];
@@ -778,39 +800,47 @@ public final class Run {
         r.tally.diceSpent = counts[5];
         r.tally.ambushes = counts[6];
         r.tally.affixes = counts[7];
-        int[] doors = Json.wholes(t.get("doors"), "tally doors"), powers = Json.wholes(t.get("powers"), "tally powers");
-        // a save made before a door or a power was added holds a shorter list: what it lacks counts 0 (review F4, Dec 16)
-        System.arraycopy(doors, 0, r.tally.doors, 0, Math.min(doors.length, r.tally.doors.length));
-        System.arraycopy(powers, 0, r.tally.powers, 0, Math.min(powers.length, r.tally.powers.length));
-        if (Json.has(t, "styles")) {
-            int[] styles = Json.wholes(t.get("styles"), "tally styles");
-            System.arraycopy(styles, 0, r.tally.styles, 0, Math.min(styles.length, r.tally.styles.length));
-        }
+        // by id: an id this game added since counts 0; an id it no longer has is dropped with a note
+        String[] doorIds = new String[Door.values().length], powerIds = new String[UnitDef.Power.values().length],
+                styleIds = new String[UnitDef.Style.values().length];
+        for (Door x : Door.values()) doorIds[x.ordinal()] = x.word;
+        for (UnitDef.Power x : UnitDef.Power.values()) powerIds[x.ordinal()] = x.label;
+        for (UnitDef.Style x : UnitDef.Style.values()) styleIds[x.ordinal()] = x.word;
+        counts(obj(t, "doors"), doorIds, r.tally.doors, "door", notes);
+        counts(obj(t, "powers"), powerIds, r.tally.powers, "power", notes);
+        counts(obj(t, "styles"), styleIds, r.tally.styles, "style", notes);
         r.party = party(k, heroes, allies, r.level);
         JsonArray members = o.getAsJsonArray("party");
         if (members.size() != r.party.size()) throw new IllegalArgumentException("a saved run of " + members.size() + " members for a party of " + r.party.size());
         for (int i = 0; i < members.size(); i++) {
             JsonObject m = members.get(i).getAsJsonObject();
             Unit p = r.party.get(i);
+            String cls = Json.str(m, "class", p.def.name);
+            if (!cls.equals(p.def.name)) throw new IllegalArgumentException("a saved run's member " + i + " is a " + cls + " in a party that has a " + p.def.name + " there");
             p.hp = Json.whole(m, "hp", p.maxHp);
             int[] c = Json.wholes(m.get("carry"), "carry");
             p.sigc = c[0];
             p.flips = c[1];
             p.uses = c[2];
             p.sides = c[3];
-            p.kit = skills(data, m.getAsJsonArray("kit"));
-            if (Json.has(m, "style")) p.style = style(p, Json.str(m, "style", null));
+            p.kit = skills(data, m.getAsJsonArray("kit"), p.name, notes);
+            if (Json.has(m, "style")) p.style = style(p, Json.str(m, "style", null), notes);
         }
-        for (JsonElement e : o.getAsJsonArray("asks")) {
+        if (Json.has(o, "asks")) for (JsonElement e : o.getAsJsonArray("asks")) {
             JsonObject a = e.getAsJsonObject();
-            r.asks.add(new Learn(r.party.get(Json.whole(a, "member", 0)), data.skill(Json.str(a, "learned", null))));
+            Unit p = r.party.get(Json.whole(a, "member", 0));
+            Skill learned = skill(data, Json.str(a, "learned", null), p.name, notes);
+            if (learned != null) r.asks.add(new Learn(p, learned));
         }
         if (Json.has(o, "offers")) for (JsonElement e : o.getAsJsonArray("offers")) {
             JsonObject a = e.getAsJsonObject();
             Unit p = r.party.get(Json.whole(a, "member", 0));
             List<UnitDef.Style> may = new ArrayList<>();
-            for (JsonElement x : a.getAsJsonArray("styles")) may.add(style(p, x.getAsString()));
-            r.offers.add(new Offer(p, List.copyOf(may)));
+            for (JsonElement x : a.getAsJsonArray("styles")) {
+                UnitDef.Style st = style(p, x.getAsString(), notes);
+                if (st != null) may.add(st);
+            }
+            if (!may.isEmpty()) r.offers.add(new Offer(p, List.copyOf(may)));
         }
         JsonObject cp = o.getAsJsonObject("checkpoint");
         r.savedIndex = Json.whole(cp, "index", 0);
@@ -822,7 +852,7 @@ public final class Run {
         r.savedCarry = new int[carry.size()][];
         for (int i = 0; i < carry.size(); i++) r.savedCarry[i] = Json.wholes(carry.get(i), "checkpoint carry");
         r.savedKits = new ArrayList<>();
-        for (JsonElement e : cp.getAsJsonArray("kits")) r.savedKits.add(skills(data, e.getAsJsonArray()));
+        for (JsonElement e : cp.getAsJsonArray("kits")) r.savedKits.add(skills(data, e.getAsJsonArray(), "the checkpoint", notes));
         r.savedPotions = Json.whole(cp, "potions", 0);
         r.savedFood = Json.whole(cp, "food", 0);
         r.savedDice = Json.whole(cp, "dice", 0);
@@ -832,7 +862,7 @@ public final class Run {
             JsonArray st = cp.getAsJsonArray("styles");
             for (int i = 0; i < st.size() && i < r.savedStyles.length; i++) {
                 String w = st.get(i).getAsString();
-                r.savedStyles[i] = w.isEmpty() ? null : style(r.party.get(i), w);
+                r.savedStyles[i] = w.isEmpty() ? null : style(r.party.get(i), w, notes);
             }
         }
         r.savedCamps = Json.whole(cp, "camps", 0);
@@ -841,15 +871,45 @@ public final class Run {
         return r;
     }
 
-    /** A saved style by its word, one of the member's class's. */
-    private static UnitDef.Style style(Unit member, String word) {
-        UnitDef.Style st = UnitDef.Style.valueOf(word.toUpperCase(Locale.ROOT));
-        if (!member.mayBe(st)) throw new IllegalArgumentException("a saved run gives " + member.name + " the style " + word);
+    /** A saved style by its word, one of the member's class's; none, with a note, for one the game or the class no longer has. */
+    private static UnitDef.Style style(Unit member, String word, List<String> notes) {
+        UnitDef.Style st = known(UnitDef.Style.class, word);
+        if (st == null || !member.mayBe(st)) {
+            notes.add(member.name + " loses the style \"" + word + "\": the game no longer has it for that class");
+            return null;
+        }
         return st;
     }
 
-    private static Door door(String word) {
-        return Door.valueOf(word.toUpperCase(Locale.ROOT));
+    /** A saved door by its word; a plain door, with a note, for one the game no longer has. */
+    public static Door door(String word, List<String> notes) {
+        Door d = known(Door.class, word);
+        if (d == null) {
+            notes.add("the door \"" + word + "\" is no longer in the game: a plain door stands for it");
+            return Door.PLAIN;
+        }
+        return d;
+    }
+
+    private static <E extends Enum<E>> E known(Class<E> type, String word) {
+        if (word == null) return null;
+        for (E e : type.getEnumConstants()) if (e.name().equalsIgnoreCase(word)) return e;
+        return null;
+    }
+
+    private static JsonObject obj(JsonObject o, String key) {
+        return Json.has(o, key) && o.get(key).isJsonObject() ? o.getAsJsonObject(key) : new JsonObject();
+    }
+
+    /** Counts by id into a tally's list, by today's ids; an id the game no longer has is noted and dropped. */
+    static void counts(JsonObject saved, String[] ids, int[] into, String what, List<String> notes) {
+        List<String> all = List.of(ids);
+        for (String key : saved.keySet()) {
+            int at = all.indexOf(key);
+            int n = Json.whole(saved.get(key), "tally " + what);
+            if (at >= 0) into[at] = n;
+            else if (n != 0) notes.add("the tally of the " + what + " \"" + key + "\" is dropped: the game no longer has it");
+        }
     }
 
     private static JsonArray defNames(List<UnitDef> defs) {
@@ -864,10 +924,23 @@ public final class Run {
         return a;
     }
 
-    private static List<Skill> skills(RulesData data, JsonArray names) {
+    /** A saved bar of skills; a skill the game no longer has is dropped from it, with a note. */
+    private static List<Skill> skills(RulesData data, JsonArray names, String whose, List<String> notes) {
         List<Skill> out = new ArrayList<>();
-        for (JsonElement e : names) out.add(data.skill(e.getAsString()));
+        for (JsonElement e : names) {
+            Skill s = skill(data, e.getAsString(), whose, notes);
+            if (s != null) out.add(s);
+        }
         return List.copyOf(out);
+    }
+
+    private static Skill skill(RulesData data, String name, String whose, List<String> notes) {
+        try {
+            return data.skill(name);
+        } catch (IllegalArgumentException e) {
+            notes.add(whose + " loses the skill \"" + name + "\": the game no longer has it");
+            return null;
+        }
     }
 
     private static JsonArray wholes(int[] xs) {

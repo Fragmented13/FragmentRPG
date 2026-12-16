@@ -1,0 +1,255 @@
+{
+  "seed": "1",
+  "coop": true,
+  "stage": 16,
+  "road": {
+    "run": {
+      "v": 3,
+      "heroes": [
+        "Tank",
+        "Warrior",
+        "Mage",
+        "Healer"
+      ],
+      "allies": [],
+      "failsAllowed": 2,
+      "rng": "-8532339689224619202",
+      "level": 9,
+      "index": 15,
+      "fails": 0,
+      "minutes": 57.574999999999996,
+      "lostAt": [],
+      "over": false,
+      "begun": true,
+      "resting": false,
+      "rested": false,
+      "offered": [
+        "plain",
+        "trap"
+      ],
+      "door": "plain",
+      "spent": 0,
+      "dice": 0,
+      "breathed": true,
+      "supplies": {
+        "potions": 2,
+        "food": 5,
+        "bought": 9,
+        "kept": []
+      },
+      "camps": 1,
+      "camped": false,
+      "tally": {
+        "counts": {
+          "camps": 5,
+          "breathers": 2,
+          "wentOn": 8,
+          "food": 7,
+          "diceGained": 4,
+          "diceSpent": 4,
+          "ambushes": 1,
+          "affixes": 7
+        },
+        "doors": {
+          "plain": 8,
+          "elite": 4,
+          "treasure": 1,
+          "trap": 1,
+          "shrine": 1
+        },
+        "powers": {
+          "Grit": 10,
+          "Onrush": 10,
+          "Draw Deep": 6,
+          "Daybreak": 7
+        },
+        "styles": {
+          "fire": 0,
+          "ice": 1,
+          "berserker": 1,
+          "crusader": 0,
+          "dawn": 1,
+          "seer": 0,
+          "warden": 0,
+          "juggernaut": 1
+        }
+      },
+      "party": [
+        {
+          "class": "Tank",
+          "hp": 122,
+          "carry": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Shield Bash",
+            "Taunt",
+            "Bulwark",
+            "Slam"
+          ],
+          "style": "juggernaut"
+        },
+        {
+          "class": "Warrior",
+          "hp": 96,
+          "carry": [
+            40,
+            0,
+            0,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Heavy Blow",
+            "Cleave",
+            "Shatter",
+            "Rally"
+          ],
+          "style": "berserker"
+        },
+        {
+          "class": "Mage",
+          "hp": 56,
+          "carry": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Frost Bolt",
+            "Explosion",
+            "Lava Wave",
+            "Earth Armor"
+          ],
+          "style": "ice"
+        },
+        {
+          "class": "Healer",
+          "hp": 78,
+          "carry": [
+            85,
+            0,
+            0,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Mend",
+            "Smite",
+            "Circle",
+            "Ward"
+          ],
+          "style": "dawn"
+        }
+      ],
+      "asks": [
+        {
+          "member": 0,
+          "learned": "Hold the Line"
+        },
+        {
+          "member": 1,
+          "learned": "Sunder"
+        },
+        {
+          "member": 3,
+          "learned": "Sanctuary"
+        }
+      ],
+      "offers": [],
+      "checkpoint": {
+        "index": 14,
+        "level": 8,
+        "health": [
+          0.6590909090909091,
+          0.8333333333333334,
+          1.0,
+          1.0
+        ],
+        "carry": [
+          [
+            70,
+            0,
+            0,
+            0
+          ],
+          [
+            100,
+            0,
+            0,
+            0
+          ],
+          [
+            40,
+            0,
+            0,
+            0
+          ],
+          [
+            20,
+            0,
+            0,
+            0
+          ]
+        ],
+        "kits": [
+          [
+            "Strike",
+            "Shield Bash",
+            "Taunt",
+            "Bulwark",
+            "Slam"
+          ],
+          [
+            "Strike",
+            "Heavy Blow",
+            "Cleave",
+            "Shatter",
+            "Rally"
+          ],
+          [
+            "Strike",
+            "Frost Bolt",
+            "Explosion",
+            "Lava Wave"
+          ],
+          [
+            "Strike",
+            "Mend",
+            "Smite",
+            "Circle",
+            "Ward"
+          ]
+        ],
+        "potions": 5,
+        "food": 4,
+        "dice": 0,
+        "breathed": false,
+        "styles": [
+          "juggernaut",
+          "berserker",
+          "ice",
+          "dawn"
+        ],
+        "camps": 1,
+        "kept": []
+      }
+    },
+    "step": "LEARN",
+    "doors": [
+      "PLAIN",
+      "TRAP"
+    ],
+    "taken": "ELITE",
+    "news": [],
+    "level": 9,
+    "drinksNext": false,
+    "styleAfterCamp": false
+  }
+}

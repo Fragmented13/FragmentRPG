@@ -60,7 +60,9 @@ final class RunSaves {
         if (!Files.exists(f)) return null;
         try {
             JsonObject o = JsonParser.parseString(Files.readString(f, StandardCharsets.UTF_8)).getAsJsonObject();
-            Road road = Road.fromJson(Rules.defaults(), RulesData.defaults(), o.getAsJsonObject("road"));
+            java.util.List<String> notes = new java.util.ArrayList<>();
+            Road road = Road.fromJson(Rules.defaults(), RulesData.defaults(), o.getAsJsonObject("road"), notes);
+            for (String n : notes) log(plugin, "the run saved for %s: %s", player, n);
             return new Saved(road, Long.parseLong(o.get("seed").getAsString()), o.get("coop").getAsBoolean());
         } catch (IOException | RuntimeException e) {
             log(plugin, "the run saved for %s cannot be read (%s): set aside", player, e);
