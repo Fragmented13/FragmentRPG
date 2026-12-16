@@ -32,6 +32,7 @@ def one(job):
                          held={i for got in st["cards"].values() for i, rk in got.items() if rk},
                          knots=sum(1 for got in st["cards"].values() for i in got if M.CARDS[i]["kind"] == "knot"),
                          evos=sum(len(v) for v in st["evos"].values()), dead=dead,
+                         evo_ids=[e for v in st["evos"].values() for e in v],
                          offers=len(st.get("offers", [])), empty=sum(1 for o in st.get("offers", []) if not o[3])))
     return kind, runs
 
@@ -55,8 +56,10 @@ if __name__ == "__main__":
         print("%s: cleared %.1f%%; knots a run %.2f, evolutions a run %.2f; offers %d, dead offers %d, empty (a potion) %d" % (
             kind, 100.0 * won / n, sum(r["knots"] for r in runs) / float(n), sum(r["evos"] for r in runs) / float(n),
             offers, sum(r["dead"] for r in runs), sum(r["empty"] for r in runs)))
-        print("  %-14s %-8s %-5s %8s %6s %10s %10s" % ("card", "class", "kind", "offered", "taken", "clear with", "without"))
         heroes = set(M.PARTIES[kind][0])
+        print("  evolutions a run: " + ", ".join("%s %.2f" % (e["id"], sum(r["evo_ids"].count(e["id"]) for r in runs) / float(n))
+                                                 for e in M.CARD_DATA["evolutions"] if e["cls"] in heroes))
+        print("  %-14s %-8s %-5s %8s %6s %10s %10s" % ("card", "class", "kind", "offered", "taken", "clear with", "without"))
         for c in M.CARD_DATA["cards"]:
             if c["cls"] not in heroes:
                 continue

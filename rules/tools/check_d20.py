@@ -694,8 +694,8 @@ check("taken, armour and flips on the unit itself", (round(M.damage(zz, wall, M.
 
 # ---- cards that paint (Dec 16, prompt C1): the file, the loader and its modifiers
 import copy as _copy
-check("the card file: 28 cards and 4 evolutions, every name known to the model",
-      (len(M.CARDS), len(M.EVOS), M.card_errors(M.CARD_DATA)), (28, 4, []))
+check("the card file: 40 cards and 8 evolutions (C3: twelve and four more), every name known to the model",
+      (len(M.CARDS), len(M.EVOS), M.card_errors(M.CARD_DATA)), (40, 8, []))
 bad = _copy.deepcopy(M.CARD_DATA)
 bad["cards"][0]["mods"][0]["key"] = "mult@colour:red"
 bad["cards"][1]["paints"][0]["do"][0]["verb"] = "push"
@@ -1097,6 +1097,165 @@ _tk.slot, _mg.slot, _zb.slot, _mg.flips, _zb.hp = 0, 1, 2, 0, 1
 _res = dict(blank(), st=_col.defaultdict(int), deeds=set())
 M.attack(_mg, [_zb], M.SK["Frost Bolt"], M.Rng(seed_for(15)), None, _res)
 check("kills:Frost Bolt counts the enemy that skill killed, for its hero's seat", (_zb.hp, _res["cdeeds"][1].get("kills:Frost Bolt")), (0, 1))
+D["CARDS"] = 0
+
+# ---- C3 (Dec 16): every new verb, condition, switch and field, on loaded dice
+D["CARDS"] = 1
+st_ = _col.defaultdict(int)
+
+
+def tally():
+    return dict(blank(), st=_col.defaultdict(int), deeds=set(), power={"Grit": 0, "Onrush": 0, "Draw Deep": 0, "Daybreak": 0})
+
+
+def side(cls_list, foes_list):
+    """A party (seats in order) and enemies, reset and wired, slots set."""
+    for i, u in enumerate(cls_list + foes_list):
+        u.reset()
+        u.slot = i
+    for u in cls_list:
+        u.team, u.opp, u.sides, u.flips = cls_list, foes_list, 0, 0
+    for f in foes_list:
+        f.team, f.opp, f.wild = foes_list, cls_list, False
+    return cls_list, foes_list
+
+
+# step_count (Watchman's mod) and STEP_SHIELD (Shield Wall)
+(tk, wr), (zt,) = side([M.hero("Tank", 9), M.hero("Warrior", 9)], [M.foe("Trork Warrior", st1, 4)])
+tk.steppers = wr.steppers = [tk]
+tk.mods = [{"key": "step_count", "add": 1}, {"key": "STEP_SHIELD", "set": 0.1}]
+cov = [M.steps_in(zt, wr) is tk]
+M.attack(zt, [wr], M.SK["Bite"], M.Rng(1), None, tally())
+cov.append(M.steps_in(zt, wr) is tk)
+M.attack(zt, [wr], M.SK["Bite"], M.Rng(2), None, tally())
+cov.append(M.steps_in(zt, wr))
+check("step_count: Step In covers the round's first two attacks, then none", cov, [True, True, None])
+(tk, wr), (zt,) = side([M.hero("Tank", 9), M.hero("Warrior", 9)], [M.foe("Trork Warrior", st1, 4)])
+tk.steppers = wr.steppers = [tk]
+tk.mods = [{"key": "STEP_SHIELD", "set": 0.1}]
+lines = []
+wr.hp = wr.max_hp
+M.attack(zt, [wr], M.SK["Bite"], M.Rng(seed_for(2)), lines.append, tally())
+check("STEP_SHIELD: the ally his Step In first covers gets a shield of a tenth of his health",
+      ("    Tank's Shield Wall: Warrior is shielded" in lines, wr.shield, wr.shield_t), (True, 0.1 * tk.max_hp, 1))
+# covered + turn_on_holder (Watchman III)
+tcard([row([dict(verb="turn_on_holder")], faces=(1, 10), when="any", on="foe_any", covered=True)], "Tank")
+(tk, wr), (zt,) = side([M.hero("Tank", 9), M.hero("Warrior", 9)], [M.foe("Trork Warrior", st1, 4)])
+tk.steppers = wr.steppers = [tk]
+tk.cards = {"T": 1}
+lines = []
+M.attack(zt, [wr], M.SK["Bite"], M.Rng(seed_for(5)), lines.append, tally())     # covered: the lower of two, 5 or less
+check("covered, turn_on_holder: a covered attack that shows 10 or less is read against the holder",
+      (any("attack turns on Tank" in l for l in lines), any(l.startswith("  Trork Warrior Bite Tank") for l in lines)), (True, True))
+tk.steppers = wr.steppers = []
+for u in (tk, wr, zt):
+    u.reset()
+lines = []
+M.attack(zt, [wr], M.SK["Bite"], M.Rng(seed_for(3)), lines.append, tally())
+check("... an attack his Step In does not cover is not turned", any("turns on" in l for l in lines), False)
+# ANCHOR
+(tk, wr, mg_), (zt,) = side([M.hero("Tank", 9), M.hero("Warrior", 9), M.hero("Mage", 9)], [M.foe("Trork Warrior", st1, 4)])
+plain_hit = M.damage(zt, wr, M.SK["Bite"])
+tk.mods, tk.guard, wr.hp = [{"key": "ANCHOR", "add": 0.2}], True, wr.max_hp // 2
+check("ANCHOR: while he guards, his weakest neighbour takes 20% less; not when he stops",
+      (round(M.damage(zt, wr, M.SK["Bite"]) / plain_hit, 9), M.beside(tk) is wr,
+       (setattr(tk, "guard", False), round(M.damage(zt, wr, M.SK["Bite"]) / plain_hit, 9))[1]), (0.8, True, 1.0))
+# ONRUSH_SIDE (Unbroken): a sidestep back as Onrush is declared
+party = M.make_party("coop", 9)
+foes_ = M.encounter(M.plan()[8], M.Rng(4), 4)
+wr = party[1]
+wr.mods, wr.sides = [{"key": "ONRUSH_SIDE", "set": 1}], 0
+seen_sides = []
+M.fight(party, foes_, M.Rng(4), {"potions": 1}, log=lambda l: seen_sides.append(wr.sides) if l == "  Warrior: Onrush" else None)
+check("ONRUSH_SIDE: declaring Onrush gives a sidestep back", (len(seen_sides) > 0, seen_sides[:1]), (True, [1]))
+# ALLY_FLIPS and ALLY_FLIP_D4 (Second Sight)
+found = None
+for sd in range(3000):
+    (hl, br), (zb,) = side([M.hero("Healer", 9), M.ally("Bear", 9)], [M.foe("Trork Warrior", st1, 4)])
+    hl.flips, zb.hp = 2, 1
+    hl.mods = [{"key": "ALLY_FLIPS", "add": 1}, {"key": "ALLY_FLIP_D4", "add": 1}]
+    lines = []
+    M.attack(br, [zb], M.SK["Strike"], M.Rng(sd), lines.append, tally())
+    if any("Second Sight" in l for l in lines):
+        found = (hl.flips, hl.allyflips_used, br.d4_owed, zb.hp, [l for l in lines if "Second Sight" in l][0])
+        break
+check("ALLY_FLIPS: her flip turns an ally's miss into a kill, a use and a flip spent; ALLY_FLIP_D4 gives it a d4",
+      (found is not None, found and found[:4]), (True, (1, 1, True, 0)))
+check("... in the spec's words", bool(found) and found[4].startswith("    Healer's Second Sight: Bear's "), True)
+(hl, br), (zb,) = side([M.hero("Healer", 9), M.ally("Bear", 9)], [M.foe("Trork Warrior", st1, 4)])
+hl.flips, zb.hp = 2, 1
+lines = []
+M.attack(br, [zb], M.SK["Strike"], M.Rng(sd), lines.append, tally())
+check("... a Healer without the card turns nothing", (any("Second Sight" in l for l in lines), hl.flips), (False, 2))
+# FOE_FLIP (Thread Turner)
+found = None
+for sd in range(3000):
+    (hl, wr), (zt,) = side([M.hero("Healer", 9), M.hero("Warrior", 9)], [M.foe("Trork Chieftain", st1, 4, D["BOSS"])])
+    hl.flips, hl.mods, wr.hp = 1, [{"key": "FOE_FLIP", "set": 1}], 30
+    lines = []
+    M.attack(zt, [wr], M.SK["Crush"], M.Rng(sd), lines.append, tally())
+    if any("Thread Turner" in l for l in lines):
+        found = (hl.flips, wr.hp, [l for l in lines if "Thread Turner" in l][0], [l for l in lines if "Crush Warrior" in l][0])
+        break
+check("FOE_FLIP: her flip turns an enemy's heavy hit on an ally into a miss", (found is not None, found and found[:2]), (True, (0, 30)))
+check("... in the spec's words, and the roll then misses", bool(found) and found[2].startswith("    Healer's Thread Turner: Trork Chieftain's ")
+      and found[3].endswith("a miss"), True)
+# the verb afterglow (Spark Tap III)
+a, t, z, z2, lines = blow("Mage", [row([dict(verb="afterglow")], faces=(15, 20), skill=["Strike"])], "Strike", 15)
+check("verb afterglow: a Strike on 15 or more fires an Afterglow at her share", any("Afterglow," in l and "more on" in l for l in lines), True)
+a, t, z, z2, lines = blow("Mage", [row([dict(verb="afterglow")], faces=(15, 20), skill=["Strike"])], "Strike", 14)
+check("... and not below its faces", any("Afterglow" in l for l in lines), False)
+# the verb spread and the condition afterglow on an Afterglow's own rows (Cinder Trail)
+a, t, z, z2, lines = blow("Mage", [row([dict(verb="afterglow")], skill=["Strike"]),
+                                   row([dict(verb="spread", s=["burn"])], afterglow=True, tgt_status=["burn"])], "Strike", 15, burning)
+check("verb spread on an Afterglow: a burning target passes its Burn to one more enemy", (z2.burn_t, z2.burn_d, z.burn_t), (2, 10.0, 2))
+a, t, z, z2, lines = blow("Mage", [row([dict(verb="spread", s=["burn"])], afterglow=True, tgt_status=["burn"])], "Strike", 15, burning)
+check("... and not on a blow that is no Afterglow", z2.burn_t, 0)
+# mark, at self (foe_any, when hit), tgt_marked, unmark (Grudge)
+tcard([row([dict(verb="mark")], faces=(15, 20), when="hit", on="foe_any", at="self"),
+       row([dict(verb="more", x=0.3), dict(verb="unmark")], tgt_marked=True)], "Warrior")
+(wr,), (zt,) = side([M.hero("Warrior", 9)], [M.foe("Trork Warrior", st1, 4)])
+wr.cards = {"T": 1}
+M.attack(zt, [wr], M.SK["Bite"], M.Rng(seed_for(16)), None, tally())
+marked = 0 in zt.marks
+lines = []
+M.attack(wr, [zt], M.SK["Strike"], M.Rng(seed_for(15)), lines.append, tally())
+wr2, zt2_ = M.hero("Warrior", 9), M.foe("Trork Warrior", st1, 4)
+side([wr2], [zt2_])
+lines2 = []
+M.attack(wr2, [zt2_], M.SK["Strike"], M.Rng(seed_for(15)), lines2.append, tally())
+check("mark, at self: an enemy that hits the holder on 15+ is marked; tgt_marked, unmark: his next hit does 30% more and spends it",
+      (marked, dealt(lines), 0 in zt.marks), (True, max(1, int(dealt(lines2) * 1.3 + 0.5)), False))
+(wr,), (zt,) = side([M.hero("Warrior", 9)], [M.foe("Trork Warrior", st1, 4)])
+wr.cards = {"T": 1}
+M.attack(zt, [wr], M.SK["Bite"], M.Rng(seed_for(14)), None, tally())
+check("... a hit on 14 marks nothing", 0 in zt.marks, False)
+M.CARDS.pop("T", None)
+# rest_best_side (Whirling Edge)
+(wr,), (za, zb) = side([M.hero("Warrior", 9)], [M.foe("Zombie", st1, 4), M.foe("Zombie", st1, 4)])
+cleave = dict(M.SK["Cleave"], rest_best_side=1)
+o = M.outcome(wr, [za, zb], cleave, [3], 0, 0, [0, 0])
+check("rest_best_side: the first target reads the die, every other its better side", (o[0][6], o[1][6]), (3, 18))
+lines = []
+M.attack(wr, [za, zb], cleave, M.Rng(seed_for(3)), lines.append, tally())
+check("... and the roll's line marks the turned die", any("reads a 18" in l for l in lines), True)
+# cleanse and overheal (Green Mend), share_shield (Keepwall)
+(hl, wr), _f = side([M.hero("Healer", 9), M.hero("Warrior", 9)], [M.foe("Zombie", st1, 4)])
+wr.hp, wr.burn_t, wr.chill = wr.max_hp - 1, 2, 2
+green = dict(M.SK["Mend"], cleanse=["burn", "chill"], overheal=0.1)
+real = M.choose_action
+M.choose_action = lambda u, party, foes, state: (1.0, 0, "skill", green, wr)
+M.act(hl, [hl, wr], _f, M.Rng(1), {"potions": 0}, None, tally())
+M.choose_action = real
+check("cleanse, overheal: Green Mend ends Burn and Chill, and what heals past full is a shield up to a tenth",
+      (wr.burn_t, wr.chill, wr.hp == wr.max_hp, round(wr.shield, 6)), (0, 0, True, round(0.1 * wr.max_hp, 6)))
+(tk, wr, mg_), _f = side([M.hero("Tank", 9), M.hero("Warrior", 9), M.hero("Mage", 9)], [M.foe("Zombie", st1, 4)])
+wr.hp = wr.max_hp // 2
+keep = dict(M.SK["Bulwark"], share_shield=0.5)
+M.choose_action = lambda u, party, foes, state: (1.0, 0, "skill", keep, None)
+M.act(tk, [tk, wr, mg_], _f, M.Rng(1), {"potions": 0}, None, tally())
+M.choose_action = real
+check("share_shield: Keepwall's shield also covers the weakest neighbour, at half", round(wr.shield, 6), round(tk.shield * 0.5, 6))
 D["CARDS"] = 0
 
 # ---- the earlier states still play the same under their named sets

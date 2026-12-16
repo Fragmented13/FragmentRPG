@@ -31,7 +31,8 @@
      ]
     }
    ],
-   "paints": []
+   "paints": [],
+   "w": 2.0
   },
   {
    "id": "Frostbite",
@@ -187,6 +188,72 @@
    ]
   },
   {
+   "id": "Spark Tap",
+   "cls": "Mage",
+   "kind": "up",
+   "tag": "arcane",
+   "cap": 3,
+   "text": [
+    "Your Strike brings 20% more mana",
+    "Your Strike brings 35% more mana",
+    "Your Strike brings 50% more mana, and one that hits on 15 or more fires Afterglow"
+   ],
+   "mods": [
+    {
+     "key": "flow",
+     "mul": [
+      1.2,
+      1.35,
+      1.5
+     ]
+    }
+   ],
+   "paints": [
+    {
+     "on": "own",
+     "from": 3,
+     "faces": [
+      15,
+      20
+     ],
+     "when": "hit",
+     "if": {
+      "skill": [
+       "Strike"
+      ]
+     },
+     "do": [
+      {
+       "verb": "afterglow"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Deep Well",
+   "cls": "Mage",
+   "kind": "up",
+   "tag": "arcane",
+   "cap": 3,
+   "text": [
+    "10% more mana",
+    "20% more mana",
+    "30% more mana"
+   ],
+   "mods": [
+    {
+     "key": "max_mana",
+     "mul": [
+      1.1,
+      1.2,
+      1.3
+     ]
+    }
+   ],
+   "paints": []
+  },
+  {
    "id": "Scald Snap",
    "cls": "Mage",
    "kind": "knot",
@@ -267,6 +334,45 @@
    ]
   },
   {
+   "id": "Cinder Trail",
+   "cls": "Mage",
+   "kind": "knot",
+   "tag": "fire",
+   "cap": 1,
+   "needs": [
+    "Kindle",
+    "Long Glow"
+   ],
+   "text": [
+    "An Afterglow on a burning target passes its Burn to one more enemy"
+   ],
+   "mods": [],
+   "paints": [
+    {
+     "on": "own",
+     "faces": [
+      1,
+      20
+     ],
+     "when": "hit",
+     "if": {
+      "afterglow": true,
+      "tgt_status": [
+       "burn"
+      ]
+     },
+     "do": [
+      {
+       "verb": "spread",
+       "s": [
+        "burn"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "Heavy Hand",
    "cls": "Warrior",
    "kind": "up",
@@ -311,7 +417,8 @@
      ]
     }
    ],
-   "paints": []
+   "paints": [],
+   "w": 2.0
   },
   {
    "id": "Keen Edge",
@@ -400,6 +507,82 @@
    "paints": []
   },
   {
+   "id": "Hot Blood",
+   "cls": "Warrior",
+   "kind": "up",
+   "tag": "blade",
+   "cap": 2,
+   "text": [
+    "Onrush once more a rest",
+    "Onrush twice more a rest"
+   ],
+   "mods": [
+    {
+     "key": "POWER_USES",
+     "add": [
+      1,
+      2
+     ]
+    }
+   ],
+   "paints": []
+  },
+  {
+   "id": "Grudge",
+   "cls": "Warrior",
+   "kind": "up",
+   "tag": "guard",
+   "cap": 3,
+   "text": [
+    "An enemy that hits you on 15 or more is marked: your next blow that hits it does 20% more",
+    "...30% more",
+    "...40% more"
+   ],
+   "mods": [],
+   "paints": [
+    {
+     "on": "foe_any",
+     "faces": [
+      15,
+      20
+     ],
+     "when": "hit",
+     "if": {
+      "at": "self"
+     },
+     "do": [
+      {
+       "verb": "mark"
+      }
+     ]
+    },
+    {
+     "on": "own",
+     "faces": [
+      1,
+      20
+     ],
+     "when": "hit",
+     "if": {
+      "tgt_marked": true
+     },
+     "do": [
+      {
+       "verb": "more",
+       "x": [
+        0.2,
+        0.3,
+        0.4
+       ]
+      },
+      {
+       "verb": "unmark"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "Counterweight",
    "cls": "Warrior",
    "kind": "knot",
@@ -458,6 +641,29 @@
    ]
   },
   {
+   "id": "Unbroken",
+   "cls": "Warrior",
+   "kind": "knot",
+   "tag": "guard",
+   "cap": 1,
+   "needs": [
+    "Hot Blood",
+    "Scarred Hide"
+   ],
+   "text": [
+    "Onrush also gives back a sidestep"
+   ],
+   "mods": [
+    {
+     "key": "ONRUSH_SIDE",
+     "set": [
+      1
+     ]
+    }
+   ],
+   "paints": []
+  },
+  {
    "id": "Greater Mend",
    "cls": "Healer",
    "kind": "up",
@@ -478,7 +684,8 @@
      ]
     }
    ],
-   "paints": []
+   "paints": [],
+   "w": 2.0
   },
   {
    "id": "Radiance",
@@ -616,6 +823,58 @@
    "paints": []
   },
   {
+   "id": "Fortune",
+   "cls": "Healer",
+   "kind": "up",
+   "tag": "fate",
+   "cap": 2,
+   "text": [
+    "A flip more a rest",
+    "Two flips more a rest"
+   ],
+   "mods": [
+    {
+     "key": "flips",
+     "add": [
+      1,
+      2
+     ]
+    }
+   ],
+   "paints": []
+  },
+  {
+   "id": "Second Sight",
+   "cls": "Healer",
+   "kind": "up",
+   "tag": "fate",
+   "cap": 3,
+   "text": [
+    "Once a fight you may spend your flip on an ally's die",
+    "Twice a fight",
+    "Twice a fight, and that ally takes a d4 on its next roll"
+   ],
+   "mods": [
+    {
+     "key": "ALLY_FLIPS",
+     "add": [
+      1,
+      2,
+      2
+     ]
+    },
+    {
+     "key": "ALLY_FLIP_D4",
+     "add": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "paints": []
+  },
+  {
    "id": "Mercy's Edge",
    "cls": "Healer",
    "kind": "knot",
@@ -654,6 +913,29 @@
    "mods": [
     {
      "key": "DAWN_MEND",
+     "set": [
+      1
+     ]
+    }
+   ],
+   "paints": []
+  },
+  {
+   "id": "Thread Turner",
+   "cls": "Healer",
+   "kind": "knot",
+   "tag": "fate",
+   "cap": 1,
+   "needs": [
+    "Fortune",
+    "Second Sight"
+   ],
+   "text": [
+    "Once a round you may spend your flip on an enemy's attack as it shows"
+   ],
+   "mods": [
+    {
+     "key": "FOE_FLIP",
      "set": [
       1
      ]
@@ -714,7 +996,8 @@
      ]
     }
    ],
-   "paints": []
+   "paints": [],
+   "w": 2.0
   },
   {
    "id": "Stubborn",
@@ -802,6 +1085,70 @@
    "paints": []
   },
   {
+   "id": "Watchman",
+   "cls": "Tank",
+   "kind": "up",
+   "tag": "guard",
+   "cap": 3,
+   "text": [
+    "Step In covers the round's first two attacks",
+    "Step In covers the round's first three attacks",
+    "...and a covered attack that shows 10 or less is turned on you"
+   ],
+   "mods": [
+    {
+     "key": "step_count",
+     "add": [
+      1,
+      2,
+      2
+     ]
+    }
+   ],
+   "paints": [
+    {
+     "on": "foe_any",
+     "from": 3,
+     "faces": [
+      1,
+      10
+     ],
+     "when": "any",
+     "if": {
+      "covered": true
+     },
+     "do": [
+      {
+       "verb": "turn_on_holder"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Anchor",
+   "cls": "Tank",
+   "kind": "up",
+   "tag": "guard",
+   "cap": 3,
+   "text": [
+    "While you guard, the ally beside you with the least health takes 10% less",
+    "...20% less",
+    "...30% less"
+   ],
+   "mods": [
+    {
+     "key": "ANCHOR",
+     "add": [
+      0.1,
+      0.2,
+      0.3
+     ]
+    }
+   ],
+   "paints": []
+  },
+  {
    "id": "Unmoved",
    "cls": "Tank",
    "kind": "knot",
@@ -860,6 +1207,29 @@
      ]
     }
    ]
+  },
+  {
+   "id": "Shield Wall",
+   "cls": "Tank",
+   "kind": "knot",
+   "tag": "shield",
+   "cap": 1,
+   "needs": [
+    "Buckler",
+    "Watchman"
+   ],
+   "text": [
+    "An ally Step In covers gets a shield of a tenth of your health"
+   ],
+   "mods": [
+    {
+     "key": "STEP_SHIELD",
+     "set": [
+      0.1
+     ]
+    }
+   ],
+   "paints": []
   }
  ],
  "evolutions": [
@@ -998,6 +1368,87 @@
      ]
     }
    ]
+  },
+  {
+   "id": "Magma Tide",
+   "cls": "Mage",
+   "base": "Lava Wave",
+   "needs": {
+    "Kindle": 2
+   },
+   "deed": {
+    "count": "kills:Lava Wave",
+    "at": 1,
+    "text": "an enemy killed by Lava Wave"
+   },
+   "text": "Burning enemies it hits take their Burn at once",
+   "fields": {},
+   "paints": [
+    {
+     "on": "own",
+     "faces": [
+      1,
+      20
+     ],
+     "when": "hit",
+     "if": {
+      "tgt_status": [
+       "burn"
+      ]
+     },
+     "do": [
+      {
+       "verb": "tick"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Whirling Edge",
+   "cls": "Warrior",
+   "base": "Cleave",
+   "needs": {
+    "Wide Swing": 2
+   },
+   "deed": null,
+   "text": "Every target after the first reads the better side of the die",
+   "fields": {
+    "rest_best_side": 1
+   },
+   "paints": []
+  },
+  {
+   "id": "Green Mend",
+   "cls": "Healer",
+   "base": "Mend",
+   "needs": {
+    "Greater Mend": 2
+   },
+   "deed": null,
+   "text": "Also ends Burn and Chill; what it heals past full is a shield, up to a tenth of the ally's health",
+   "fields": {
+    "cleanse": [
+     "burn",
+     "chill"
+    ],
+    "overheal": 0.1
+   },
+   "paints": []
+  },
+  {
+   "id": "Keepwall",
+   "cls": "Tank",
+   "base": "Bulwark",
+   "needs": {
+    "Buckler": 2
+   },
+   "deed": null,
+   "text": "Your shield also covers the ally beside you with the least health, at half",
+   "fields": {
+    "share_shield": 0.5
+   },
+   "paints": []
   }
  ]
 }
