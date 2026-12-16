@@ -296,7 +296,7 @@ public final class SimPlayer implements Player {
         if (f.cower > 0 && wake) v -= (1.0 - pm - b.kill) * f.cower * 0.7 * Math.max(f.power, f.magic);       // a blow frees it, unless it kills it
         if (s.kw != null) {
             int w = Dice.weakTo(k, u, f, s);
-            double ch = w < 0 ? 0.0 : w > 0 || Param.sparam(u, s, "chance") >= 1.0 ? 1.0 - pm : b.spell ? pc + ph : pr;
+            double ch = w < 0 && k.RESIST_RIDER != 0 ? 0.0 : w > 0 || Param.sparam(u, s, "chance") >= 1.0 ? 1.0 - pm : b.spell ? pc + ph : pr;
             if (k.REACT != 0) v += layWorth(u, f, s, ch);
             if (s.kw == Skill.Keyword.STAGGER && f.steady == 0 && !f.stag) {
                 v += ch * staggerWorth(f, party);

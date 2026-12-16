@@ -31,6 +31,7 @@ class BalanceKeysTest {
         double base = Unit.enemy(rules(), D.enemy("Trork Chieftain"), st, k.BOSS, true, 1).power;
         double solo = Unit.enemy(k, D.enemy("Trork Chieftain"), st, k.BOSS, true, scale(k, "solo")).power;
         assertEquals(1 + 0.223 * 1.8, solo / base, 1e-3);
+        assertEquals(3.2, scale(rules("SEATS", "1", "SEAT_W.Wolf", "0.9"), "solo"), 1e-9, "an ally of a kind the table names weighs that");
     }
 
     @Test

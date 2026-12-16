@@ -299,10 +299,13 @@ D = dict(
     STRIKE_FLOW_BY=dict(Tank=1.0, Warrior=1.0, Mage=1.0, Healer=1.0),  # a class's Strike brings this many times the Flow
                         # (named apart from rules_v0's K STRIKE_FLOW, the share every Strike brings, which it multiplies)
     # the elements (the review of Dec 16; docs/prompts.md "Elements, reactions, weak and resist"), all off
-    ELEMENTS=0,         # 1: weak and resist count (WEAK_MANA, RESIST_DMG), the Healer's Strike is light and Dazzles
+    ELEMENTS=0,         # 1: weak and resist count (WEAK_MANA, WEAK_DMG, RESIST_DMG), the Healer's Strike is light and Dazzles
     WEAK_MANA=0.5,      # a blow on a weakness that lands: its rider lands for sure, and this share of the move's cost
                         # comes back, once a move
-    RESIST_DMG=0.5,     # a blow of an element the target resists does this share, and its rider never lands
+    WEAK_DMG=1.25,      # ... and it does this many times its damage (the second draft, Dec 16; 1.0: the first draft)
+    RESIST_DMG=0.5,     # a blow of an element the target resists does this share
+    RESIST_RIDER=0,     # 1: ... and its rider never lands (the first draft); 0: the rider is read as on any target.
+                        # The first draft cost the Mage with allies 16 points and four heroes 3 (1,000 runs, Java)
     REACT=0,            # 1: reactions between seats (Icebreak, Sunburst, Topple, Wildfire); 0: none
     REACT_STRIKE=0,     # 0: a plain Strike never makes a reaction (a move that costs mana, or an ally's or an enemy's
                         # named move, does); 1: a Strike may too. The Healer's light Strike still lays Dazzle
@@ -1290,6 +1293,8 @@ def damage(att, tgt, skl):
         raw *= att.topcut
     if D["ELEMENTS"] and tgt.resist and elem(att, skl) in tgt.resist:      # a resisted element (E2)
         raw *= D["RESIST_DMG"]
+    if D["ELEMENTS"] and tgt.weak and elem(att, skl) in tgt.weak:          # a weakness (the second draft)
+        raw *= D["WEAK_DMG"]
     return raw
 
 
@@ -1375,7 +1380,7 @@ def weak_to(att, tgt, skl):
 def kw_lands(skl, spell, deg, face, rneed, att=None, tgt=None):
     """Does the move's keyword land with this roll? A sure one (Lava Wave's Burn) lands with any blow that lands."""
     w = weak_to(att, tgt, skl)
-    if w < 0:                           # a resisted element: its rider never lands
+    if w < 0 and D["RESIST_RIDER"]:     # a resisted element: in the first draft its rider never lands
         return False
     if w > 0 or sparam(att, skl, "chance") >= 1.0:  # a weakness: its rider lands for sure, as a sure one does
         return deg > MISS
@@ -1679,7 +1684,7 @@ def attack(att, targets, skl, rng, log, res, free=False):
                 res["st"]["chill"] = res["st"].get("chill", 0) + 1
                 log and log("    %s: chill (the Ice Mage's %d)" % (tgt.name, kept))
             if (D["ELEMENTS"] and att.hero and att.name == "Healer" and skl["name"] == "Strike" and tgt.hp > 0
-                    and deg >= GRAZE and weak_to(att, tgt, skl) >= 0
+                    and deg >= GRAZE and (weak_to(att, tgt, skl) >= 0 or not D["RESIST_RIDER"])
                     and (weak_to(att, tgt, skl) > 0 or (deg >= HIT and (deg == CRIT or face >= tgt.wardn + int(D["RIDER"]) - D["BONUS"])))):
                 tgt.dazzle, tgt.dazzle_by = max(tgt.dazzle, int(D["DAZZLE_TURNS"])), att.slot     # E4: her light Strike's rider
                 res["st"]["dazzle"] = res["st"].get("dazzle", 0) + 1
@@ -1886,7 +1891,8 @@ def attack_value(u, f, s, wake=True):
         v -= (1.0 - pm - kill) * f.cower * 0.7 * max(f.power, f.magic)
     if s["kw"]:
         w = weak_to(u, f, s)
-        ch = 0.0 if w < 0 else (1.0 - pm) if w > 0 or sparam(u, s, "chance") >= 1.0 else (pc + ph) if spell else pr
+        ch = (0.0 if w < 0 and D["RESIST_RIDER"] else (1.0 - pm) if w > 0 or sparam(u, s, "chance") >= 1.0
+              else (pc + ph) if spell else pr)
         if D["REACT"]:
             v += lay_worth(u, f, s, ch)
         if s["kw"] == "stagger" and f.steady == 0 and not f.stag:
@@ -2518,7 +2524,8 @@ def party_scale(kind):
     heroes, allies = PARTIES[kind]
     if not D["SEATS"]:
         return HEROES_IN[kind]
-    return sum(D["SEAT_W"].get(h, 1.0) for h in heroes) + D["SEAT_W"]["ally"] * len(allies)
+    # an ally of a kind SEAT_W names weighs that; any other, "ally"
+    return sum(D["SEAT_W"].get(h, 1.0) for h in heroes) + sum(D["SEAT_W"].get(a, D["SEAT_W"]["ally"]) for a in allies)
 
 
 def make_party(kind, level, old=None, state=None):

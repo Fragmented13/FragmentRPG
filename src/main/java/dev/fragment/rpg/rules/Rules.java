@@ -176,9 +176,13 @@ public final class Rules {
     public double UP_LEAN, UP_TAG_W, KNOT_START, KNOT_STEP, PICK_KNOT, PICK_HELD;
     /** The cards' switches, read through Param where their rules live (a card sets them on its holder). */
     public double PAYBACK_HEAVY, OVERHEAL_SHIELD, DAWN_MEND, GRIT_FREE;
-    /** The elements (E2): weak and resist count, the Healer's Strike is light; a weakness's mana back, a resist's share. */
-    public int ELEMENTS;
-    public double WEAK_MANA, RESIST_DMG;
+    /**
+     * The elements (E2): weak and resist count, the Healer's Strike is light; a weakness's mana back and its share more
+     * damage (WEAK_DMG, the second draft), a resist's share; RESIST_RIDER 1: a resisted element's rider never lands (the
+     * first draft), 0: it is read as on any target.
+     */
+    public int ELEMENTS, RESIST_RIDER;
+    public double WEAK_MANA, WEAK_DMG, RESIST_DMG;
     /** Reactions between seats (E3); a toppled big enemy's share of its next move; an ally answers a primer. */
     public int REACT, REACT_STRIKE, ALLY_ANSWER;
     public double TOPPLE_BOSS;

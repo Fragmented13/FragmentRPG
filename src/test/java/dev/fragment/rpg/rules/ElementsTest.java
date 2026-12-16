@@ -210,13 +210,22 @@ class ElementsTest {
     }
 
     @Test
-    void aResistedElementDoesHalfAndItsRiderNeverLands() {
+    void aResistedElementDoesHalfAndOnlyInTheFirstDraftItsRiderNeverLands() {
         int plain = blow(rules(), "Mage", "Fireball", 15, "Trork Chieftain", null).dealt();
+        Rules first = rules("ELEMENTS", "1", "RESIST_RIDER", "1");
+        assertEquals(0, blow(first, "Mage", "Fireball", 20, "Trork Chieftain", null).z.burnT, "the first draft: a crit, and still no Burn");
         Rules k = rules("ELEMENTS", "1");
-        Blow crit = blow(k, "Mage", "Fireball", 20, "Trork Chieftain", null);
-        assertEquals(0, crit.z.burnT, "a crit, and still no Burn");
+        assertTrue(blow(k, "Mage", "Fireball", 20, "Trork Chieftain", null).z.burnT > 0, "the second draft: the Burn lands as on any target");
         int half = blow(k, "Mage", "Fireball", 15, "Trork Chieftain", null).dealt();
         assertTrue(Math.abs(half - plain * 0.5) <= 1, half + " against " + plain);
+    }
+
+    @Test
+    void aWeaknessDoesAQuarterMore() {
+        int plain = blow(rules(), "Mage", "Frost Bolt", 15, "Trork Chieftain", null).dealt();
+        int more = blow(rules("ELEMENTS", "1"), "Mage", "Frost Bolt", 15, "Trork Chieftain", null).dealt();
+        assertTrue(Math.abs(more - plain * 1.25) <= 1, more + " against " + plain);
+        assertEquals(plain, blow(rules("ELEMENTS", "1", "WEAK_DMG", "1.0"), "Mage", "Frost Bolt", 15, "Trork Chieftain", null).dealt());
     }
 
     @Test

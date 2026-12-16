@@ -147,13 +147,15 @@ public final class Run {
 
     /**
      * What the enemies grow by (the model's party_scale): the heroes, or with Rules.SEATS the sum of the seats' weights
-     * (SEAT_W by class, "ally" for each ally).
+     * (SEAT_W by class; an ally of a kind the table names weighs that, any other "ally").
      */
     public static double scale(Rules k, List<UnitDef> heroes, List<UnitDef> allies) {
         if (k.SEATS == 0) return heroes.size();
-        double w = 0.0;
+        double w = 0.0, a = 0.0;
         for (UnitDef d : heroes) w += k.SEAT_W.get(d.name, 1.0);
-        return w + k.SEAT_W.get("ally", 0.5) * allies.size();
+        double any = k.SEAT_W.get("ally", 0.5);
+        for (UnitDef d : allies) a += k.SEAT_W.get(d.name, any);
+        return w + a;
     }
 
     /**

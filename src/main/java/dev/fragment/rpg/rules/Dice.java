@@ -351,6 +351,7 @@ public final class Dice {
         if (att.style == UnitDef.Style.BERSERKER && att.hp < Param.param(k, att, "BERSERK_AT") * att.maxHp) raw *= Param.param(k, att, "BERSERK");
         if (att.topcut >= 0) raw *= att.topcut;             // a toppled big enemy's next move (E3)
         if (k.ELEMENTS != 0 && tgt.resist.contains(element(k, att, s))) raw *= k.RESIST_DMG;     // a resisted element (E2)
+        if (k.ELEMENTS != 0 && !tgt.weak.isEmpty() && tgt.weak.contains(element(k, att, s))) raw *= k.WEAK_DMG;  // a weakness (the second draft)
         return raw;
     }
 
@@ -399,12 +400,12 @@ public final class Dice {
     }
 
     /**
-     * The model's kw_lands with att and tgt: with Rules.ELEMENTS a resisted element's rider never lands, and one the
-     * target is weak to lands with any blow that lands, as a sure one does.
+     * The model's kw_lands with att and tgt: with Rules.ELEMENTS a rider on a weakness lands with any blow that lands, as
+     * a sure one does; a resisted element's rider never lands only in the first draft (Rules.RESIST_RIDER).
      */
     public static boolean kwLands(Rules k, Unit att, Unit tgt, Skill s, boolean spell, int deg, int face, int rneed) {
         int w = weakTo(k, att, tgt, s);
-        if (w < 0) return false;
+        if (w < 0 && k.RESIST_RIDER != 0) return false;
         if (w > 0 || Param.sparam(att, s, "chance") >= 1.0) return deg > MISS;
         if (deg < HIT && !(deg == GRAZE && Param.sparam(att, s, "graze_kw") != 0)) return false;
         return spell || deg == CRIT || face >= rneed;

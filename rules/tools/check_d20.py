@@ -920,11 +920,21 @@ for _n in M.ENEMIES:
 check("E2's second picks: ice, fire and earth each resisted by two creatures, storm and light by none",
       (_res, M.ENEMIES["Wolf"]["weak"], M.ENEMIES["Skeleton Archer"]["resist"]), ({"ice": 2, "fire": 2, "earth": 2}, ["fire"], ["fire"]))
 plain_fire = dealt(blow("Mage", [], "Fireball", 15, holder=False)[4])
+plain_ice = dealt(blow("Mage", [], "Frost Bolt", 15, holder=False)[4])
 D["ELEMENTS"] = 1
+D["RESIST_RIDER"] = 1
 a, t, z, z2, lines = blow("Mage", [], "Fireball", 20, holder=False)
-check("E2 resist: a fire spell on the Chieftain does half, and its Burn never lands (a crit)",
+check("E2 resist, the first draft (RESIST_RIDER=1): a fire spell on the Chieftain does half, and its Burn never lands (a crit)",
       (dealt(blow("Mage", [], "Fireball", 15, holder=False)[4]), z.burn_t), (max(1, int(M.damage(M.hero("Mage", 9), z, M.SK["Fireball"]) + 0.5)), 0))
+D["RESIST_RIDER"] = 0
+a, t, z, z2, lines = blow("Mage", [], "Fireball", 20, holder=False)
+check("E2 resist, the second draft: the same crit still does half, and its Burn lands as on any target", z.burn_t > 0, True)
 check("... half of what it does without ELEMENTS", abs(dealt(blow("Mage", [], "Fireball", 15, holder=False)[4]) - plain_fire * 0.5) <= 1, True)
+check("E2 weak, the second draft: an ice spell on the Chieftain does a quarter more (WEAK_DMG)",
+      abs(dealt(blow("Mage", [], "Frost Bolt", 15, holder=False)[4]) - plain_ice * 1.25) <= 1, True)
+D["WEAK_DMG"] = 1.0
+check("... and with WEAK_DMG 1.0 what it does without ELEMENTS", dealt(blow("Mage", [], "Frost Bolt", 15, holder=False)[4]), plain_ice)
+D["WEAK_DMG"] = 1.25
 a, t, z, z2, lines = blow("Mage", [], "Frost Bolt", 5, holder=False)
 check("E2 weak: an ice spell that only grazes still chills for sure, and gives half its cost back",
       ("graze" in lines[0], z.chill > 0, a.mana), (True, True, 30.0 + 0.5 * M.SK["Frost Bolt"]["cost"]))
@@ -1039,6 +1049,9 @@ check("SEATS=1: by the seats' weights (coop 0.7 + 1.0 + 1.3 + 1.0, solo 1.3 + th
       [round(M.party_scale(k), 9) for k in ("coop", "solo")], [4.0, 2.8])
 check("... the solo party's enemies hit 1 + SEAT_STEP x 1.8 times as hard",
       round(M.foe("Trork Chieftain", st3, M.party_scale("solo"), D["BOSS"]).power / base_boss, 6), round(1 + 0.223 * 1.8, 6), 1e-3)
+D["SEAT_W"]["Wolf"] = 0.9
+check("... an ally of a kind SEAT_W names weighs that (solo 1.3 + Bear 0.5 + Wolf 0.9 + Owl 0.5)", round(M.party_scale("solo"), 9), 3.2)
+del D["SEAT_W"]["Wolf"]
 D["SEATS"] = 0
 D["BOSS1"] = 0.88
 check("BOSS1: the first act's boss hits 0.88 as hard", round(M.foe("Trork Chieftain", st3, 1, D["BOSS"]).power / base_boss, 3), 0.88, 2e-3)

@@ -1003,7 +1003,7 @@ public final class Fight {
                 log.byFace(att, tgt, Skill.Keyword.CHILL, o.kept);
             }
             if (k.ELEMENTS != 0 && att.hero && att.name.equals("Healer") && s.strike && tgt.hp > 0 && deg >= Dice.GRAZE
-                    && Dice.weakTo(k, att, tgt, s) >= 0 && (Dice.weakTo(k, att, tgt, s) > 0
+                    && (Dice.weakTo(k, att, tgt, s) >= 0 || k.RESIST_RIDER == 0) && (Dice.weakTo(k, att, tgt, s) > 0
                     || (deg >= Dice.HIT && (deg == Dice.CRIT || o.face >= tgt.ward + k.RIDER - k.BONUS)))) {
                 tgt.dazzle = Math.max(tgt.dazzle, k.DAZZLE_TURNS);          // E4: her light Strike's rider
                 tgt.dazzleBy = att.slot;
