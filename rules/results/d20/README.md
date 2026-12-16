@@ -52,7 +52,7 @@ The fixtures beside the tables, in `rules/traces/d20/` (made from the repository
 | `run_lines_elements.txt` | `python3 rules/tools/run_lines_d20.py 300 SET=play ELEMENTS=1 REACT=1` |
 | `run_log_balance.txt` | `python3 rules/tools/run_log_set_d20.py SEATS=1 FRONT_STAND=1 BOSS1=0.88 GUARD_SIDE=1 STRIKE_FLOW_BY.Warrior=1.5 seeds=1`: the balance keys at their starting values, before any tuning |
 | `run_lines_balance.txt` | `python3 rules/tools/run_lines_d20.py 100 SET=play` with the same keys |
-| `run_log_ranger.txt` | `python3 rules/tools/run_log_set_d20.py RANGER=1 seeds=1,2 parties=Ranger/Bear+Wolf+Owl,Tank+Warrior+Ranger+Healer`: the Ranger behind her key, roll by roll, with every Steady, Kill Draw, Follow Shot and Quarry (Java: `Sim runlog-set play RANGER=1 seeds=1,2 Ranger/Bear+Wolf+Owl Tank+Warrior+Ranger+Healer`) |
+| `run_log_ranger.txt` | `python3 rules/tools/run_log_set_d20.py RANGER=1 seeds=1,2 parties=Ranger/Bear+Wolf+Owl,Tank+Warrior+Ranger+Healer`: the Ranger behind her key, roll by roll, with every Steady, Kill Draw, Follow Shot and Quarry, and since C5 (Dec 17) her own cards' offers, paints and evolutions (until C6 Java does not deal her cards, and `TablesTest` fails on this and the next) (Java: `Sim runlog-set play RANGER=1 seeds=1,2 Ranger/Bear+Wolf+Owl Tank+Warrior+Ranger+Healer`) |
 | `run_lines_ranger.txt` | `python3 rules/tools/run_lines_d20.py 100 SET=play RANGER=1 parties=Ranger/Bear+Wolf+Owl,Tank+Warrior+Ranger+Healer` |
 | `run_log.txt` | `python3 rules/tools/run_log_d20.py 1`: one whole run of each party, fight by fight and roll by roll |
 

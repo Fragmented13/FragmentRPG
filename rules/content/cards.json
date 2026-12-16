@@ -1230,6 +1230,322 @@
     }
    ],
    "paints": []
+  },
+  {
+   "id": "Keen Fletching",
+   "cls": "Ranger",
+   "kind": "up",
+   "tag": "bow",
+   "cap": 3,
+   "text": [
+    "Aimed Shot does 10% more",
+    "Aimed Shot does 20% more",
+    "Aimed Shot does 30% more"
+   ],
+   "mods": [
+    {
+     "key": "mult@Aimed Shot",
+     "mul": [
+      1.1,
+      1.2,
+      1.3
+     ]
+    }
+   ],
+   "paints": [],
+   "w": 2.0
+  },
+  {
+   "id": "Barbed Heads",
+   "cls": "Ranger",
+   "kind": "up",
+   "tag": "bow",
+   "cap": 3,
+   "text": [
+    "Pinning Shot's Stagger is read 2 lower",
+    "Pinning Shot's Stagger is read 3 lower",
+    "Pinning Shot's Stagger is read 4 lower, and it also lands on a graze"
+   ],
+   "mods": [
+    {
+     "key": "rider_off@Pinning Shot",
+     "add": [
+      -2,
+      -3,
+      -4
+     ]
+    },
+    {
+     "key": "graze_kw@Pinning Shot",
+     "set": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "paints": []
+  },
+  {
+   "id": "Warning Shot",
+   "cls": "Ranger",
+   "kind": "up",
+   "tag": "hunt",
+   "cap": 3,
+   "text": [
+    "A shot of yours that hits on 16 or more an enemy whose shown move aims at your back rank Staggers it",
+    "A shot of yours that hits on 15 or more an enemy whose shown move aims at your back rank Staggers it",
+    "A shot of yours that hits on 14 or more an enemy whose shown move aims at your back rank Staggers it"
+   ],
+   "mods": [],
+   "paints": [
+    {
+     "on": "own",
+     "faces": [
+      [
+       16,
+       20
+      ],
+      [
+       15,
+       20
+      ],
+      [
+       14,
+       20
+      ]
+     ],
+     "when": "hit",
+     "if": {
+      "reach": "arrow",
+      "tgt_aims": "back"
+     },
+     "do": [
+      {
+       "verb": "status",
+       "s": "stagger",
+       "turns": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Deep Quiver",
+   "cls": "Ranger",
+   "kind": "up",
+   "tag": "hunt",
+   "cap": 3,
+   "text": [
+    "10% more mana",
+    "20% more mana",
+    "30% more mana"
+   ],
+   "mods": [
+    {
+     "key": "max_mana",
+     "mul": [
+      1.1,
+      1.2,
+      1.3
+     ]
+    }
+   ],
+   "paints": [],
+   "w": 2.0
+  },
+  {
+   "id": "Second Shaft",
+   "cls": "Ranger",
+   "kind": "up",
+   "tag": "hunt",
+   "cap": 2,
+   "text": [
+    "A crit of your shot gives your next shot the higher of two dice",
+    "A crit of your shot gives your next shot the higher of two dice, and half this shot's cost back"
+   ],
+   "mods": [],
+   "paints": [
+    {
+     "on": "own",
+     "faces": [
+      1,
+      20
+     ],
+     "when": "crit",
+     "if": {
+      "reach": "arrow"
+     },
+     "do": [
+      {
+       "verb": "edge"
+      }
+     ]
+    },
+    {
+     "on": "own",
+     "from": 2,
+     "faces": [
+      1,
+      20
+     ],
+     "when": "crit",
+     "if": {
+      "skill": [
+       "Aimed Shot",
+       "Pinning Shot",
+       "Arrow Rain",
+       "Piercing Shot"
+      ],
+      "once": "turn"
+     },
+     "do": [
+      {
+       "verb": "mana",
+       "of": "cost",
+       "x": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Swift Nock",
+   "cls": "Ranger",
+   "kind": "up",
+   "tag": "hunt",
+   "cap": 3,
+   "text": [
+    "Follow Shot answers a foe brought under 25% of its health",
+    "Follow Shot answers a foe brought under 30% of its health",
+    "Follow Shot answers a foe brought under 35% of its health"
+   ],
+   "mods": [
+    {
+     "key": "FOLLOW_AT",
+     "add": [
+      0.05,
+      0.1,
+      0.15
+     ]
+    }
+   ],
+   "paints": []
+  },
+  {
+   "id": "Steadier",
+   "cls": "Ranger",
+   "kind": "up",
+   "tag": "fate",
+   "cap": 2,
+   "text": [
+    "Steady once more a rest",
+    "Steady twice more a rest"
+   ],
+   "mods": [
+    {
+     "key": "POWER_USES",
+     "add": [
+      1,
+      2
+     ]
+    }
+   ],
+   "paints": []
+  },
+  {
+   "id": "Chain of Kills",
+   "cls": "Ranger",
+   "kind": "knot",
+   "tag": "hunt",
+   "cap": 1,
+   "needs": [
+    "Second Shaft",
+    "Keen Fletching"
+   ],
+   "text": [
+    "The shot after a Kill Draw costs nothing"
+   ],
+   "mods": [
+    {
+     "key": "KILL_FREE",
+     "set": [
+      1
+     ]
+    }
+   ],
+   "paints": []
+  },
+  {
+   "id": "Pinning Rain",
+   "cls": "Ranger",
+   "kind": "knot",
+   "tag": "bow",
+   "cap": 1,
+   "needs": [
+    "Barbed Heads",
+    "Deep Quiver"
+   ],
+   "text": [
+    "Arrow Rain Staggers each enemy it hits on 15 or more"
+   ],
+   "mods": [],
+   "paints": [
+    {
+     "on": "own",
+     "faces": [
+      15,
+      20
+     ],
+     "when": "hit",
+     "if": {
+      "skill": [
+       "Arrow Rain"
+      ]
+     },
+     "do": [
+      {
+       "verb": "status",
+       "s": "stagger",
+       "turns": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Marked Prey",
+   "cls": "Ranger",
+   "kind": "knot",
+   "tag": "mark",
+   "cap": 1,
+   "needs": [
+    "Swift Nock",
+    "Warning Shot"
+   ],
+   "text": [
+    "Your Follow Shot that hits your Quarry is a crit"
+   ],
+   "mods": [],
+   "paints": [
+    {
+     "on": "own",
+     "faces": [
+      1,
+      20
+     ],
+     "when": "hit",
+     "if": {
+      "follow": true,
+      "tgt_quarry": true
+     },
+     "do": [
+      {
+       "verb": "crit"
+      }
+     ]
+    }
+   ]
   }
  ],
  "evolutions": [
@@ -1447,6 +1763,71 @@
    "text": "Your shield also covers the ally beside you with the least health, at half",
    "fields": {
     "share_shield": 0.5
+   },
+   "paints": []
+  },
+  {
+   "id": "Heartseeker",
+   "cls": "Ranger",
+   "base": "Aimed Shot",
+   "needs": {
+    "Keen Fletching": 2
+   },
+   "deed": {
+    "count": "kills:Aimed Shot",
+    "at": 2,
+    "text": "two enemies killed by Aimed Shot"
+   },
+   "text": "A hit on 17 or more is a crit against a staggered enemy or your Quarry",
+   "fields": {},
+   "paints": [
+    {
+     "on": "own",
+     "faces": [
+      17,
+      20
+     ],
+     "when": "hit",
+     "if": {
+      "tgt_status": [
+       "stagger"
+      ]
+     },
+     "do": [
+      {
+       "verb": "crit"
+      }
+     ]
+    },
+    {
+     "on": "own",
+     "faces": [
+      17,
+      20
+     ],
+     "when": "hit",
+     "if": {
+      "tgt_quarry": true
+     },
+     "do": [
+      {
+       "verb": "crit"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Hailstorm",
+   "cls": "Ranger",
+   "base": "Arrow Rain",
+   "needs": {
+    "Deep Quiver": 2
+   },
+   "deed": null,
+   "text": "Every target after the first reads the better side of the die",
+   "fields": {
+    "rest_best_side": 1
    },
    "paints": []
   }
