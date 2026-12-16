@@ -167,6 +167,18 @@ public final class Fight {
         return r;
     }
 
+    /** For the checks: an enemy's action now, with no turn around it (the model's direct enemy_act() calls). */
+    void enemyNow(Unit e) {
+        bare = true;
+        enemyAct(e);
+        if (ask == Ask.NONE) enemyTail(e);
+    }
+
+    /** For the checks: a unit's upkeep, as its turn would start (the model's upkeep()). */
+    void upkeepNow(Unit u) {
+        upkeep(u);
+    }
+
     /** For the checks: u's action as if the fight waited for it (the model's act() with a chosen action). */
     void actAs(Unit u, Order o) {
         waiting = u;
