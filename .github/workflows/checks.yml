@@ -1,0 +1,41 @@
+# Every push that changes code, rules or assets is tested: the Java rules against the model's saved logs, the
+# stage, the interface and the generated assets (mvn test), the model's own checks, and the d20's odds worked out
+# a second time. Pushes that change only docs or skills are left alone, to keep the account's free minutes.
+name: checks
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '.claude/**'
+      - '**.md'
+  workflow_dispatch:
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Java tests (the rules against the model, the stage, the interface, the assets, the package rules)
+        run: mvn -q -B test
+      - name: The model's own checks
+        working-directory: rules
+        run: python3 tools/check_d20.py
+      - name: The d20's odds, worked out twice
+        working-directory: rules
+        run: |
+          pip install -q icepool==2.2.2
+          python3 tools/odds_d20.py

@@ -17,6 +17,9 @@ beside this file has the standing text: what the tests hold, the simulator's com
    draft is too strong: cut it in the doc too. Then tune (the `tune-balance` skill).
 4. **Checks.** From `rules/`: `python3 tools/check_d20.py` must pass, with a new check for the new part and a check
    that each named set still plays its traces. A check that leans on how hard a blow lands builds its own blow.
+   If how a roll is read changed (a new way to roll, a small die, the graze, the crit face), also
+   `python3 tools/odds_d20.py`: it works every roll's odds out a second time with icepool and its own reading
+   rule, and must report 0 differ. Teach it the new reading from the doc's words, not from the model's code.
 5. **Tables.** `python3 tools/tables_d20.py` (about 14 minutes; run it in the background and wait with an `until`
    loop, never one long `sleep`). Add a row to `PARTS` for the new part. Before a slice's tables move to their own
    folder, compare `runs 60` and `fights 200` under the new set with the committed model's.

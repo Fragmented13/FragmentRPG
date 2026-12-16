@@ -12,6 +12,8 @@ then the claim, worded for exactly what was proven.
 | --- | --- | --- |
 | The tests pass | `mvn -q test` ended with no failure, read now | An earlier run; a part of the suite |
 | The model's checks pass | `python3 tools/check_d20.py`: its count and "0 fail", read now | "It ran" |
+| The odds are right | `python3 tools/odds_d20.py`: "0 differ", read now | The model's own count alone |
+| The packages keep apart | `ArchTest` green (it reads the compiled classes, with a control) | A grep for imports |
 | The port equals the model | The fixture tests green after the fixtures were made again from the model | Tests green on old fixtures |
 | A clear rate is N% | The simulator's own line for that party at 1,000 runs | 500 runs; a number worked back from another |
 | The build is good | Both boots in the PC's VM: the validation boot with no FAIL, the full boot with exit 0 and our lines in the log | A jar that packaged |

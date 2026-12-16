@@ -23,6 +23,10 @@
     <dependency>
       <groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><version>5.11.4</version><scope>test</scope>
     </dependency>
+    <!-- ArchTest: which package may lean on which (Apache-2.0; test scope only, never in the jar) -->
+    <dependency>
+      <groupId>com.tngtech.archunit</groupId><artifactId>archunit-junit5</artifactId><version>1.5.1</version><scope>test</scope>
+    </dependency>
   </dependencies>
   <build>
     <finalName>FragmentRPG-${project.version}</finalName>
