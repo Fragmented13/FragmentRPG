@@ -109,9 +109,14 @@ public final class Fight {
     private Unit pendingEnemy;
     private boolean over;
     /** The cards' rows, read where the model reads them (null-free: a fight with no card held reads nothing). */
-    private final Paint paint;
+    private Paint paint;
     /** Free Strikes a paint queued, played when the move is whole (a Payback's first): the front plays first. */
     private final java.util.ArrayDeque<Unit> strikes = new java.util.ArrayDeque<>();
+    /** The rows are read from this pool in place of the jar's cards.json (a test's own card). */
+    void pool(Cards c) {
+        paint = new Paint(k, c, log);
+    }
+
     /** Who picks a free Strike's target: the player that plays the fight (the simulated player's attack value), or none. */
     public Player chooser;
 
