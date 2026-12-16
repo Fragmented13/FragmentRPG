@@ -1789,6 +1789,8 @@ def attack(att, targets, skl, rng, log, res, free=False):
             chilled = tgt.chill > 0
             if tgt.side == 0:
                 res["hurt"][0 if in_front(tgt) else 1] += min(dmg, tgt.hp + tgt.shield)
+            if skl["omen"]:                     # (B1) for the tables: what an Omen does, as dealt
+                res["st"]["omen_dmg"] = res["st"].get("omen_dmg", 0) + dmg
             deal(tgt, dmg, att)
             tgt.sigc = min(100, tgt.sigc + K["SIG_PER_HIT"])
             log and log("  %s %s %s: rolls %s, needs %d: %s for %d (%d left)" % (
