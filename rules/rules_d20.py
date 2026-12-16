@@ -324,45 +324,55 @@ REACT = {"Tank": ("Step In", "STEP_IN"), "Warrior": ("Payback", "PAYBACK"), "Mag
 LETS_GO = {"Tank": ("Taunt",), "Warrior": ("Rally",), "Mage": ("Explosion",), "Healer": ("Circle",)}
 # Subclasses (TRADES=1): what each gives up, as measured on Dec 13 (tools/subclasses_d20.py; the first drafts that
 # were far from the plain class were the Fire Mage's Frost Bolt, the Crusader's Payback alone and the Warden's Taunt).
-# lose: a skill it never learns; early: a skill it learns at level 1 in place of the one lost; armour: Armour; react:
-# its reaction (None: none); flips: its flips; power: its class power (None: none); cover: the Armour its rule gives
-# an ally beside it, in place of CRUSADE_COVER
-TRADE = {"fire": dict(lose="Earth Armor"), "ice": dict(lose="Fireball", early="Frost Bolt"), "berserker": dict(armour=-2),
-         "crusader": dict(react=None, cover=1), "dawn": dict(lose="Circle"), "seer": dict(flips=0),
-         "warden": dict(power=None), "juggernaut": dict(power=None)}
-# Spell upgrades (UPGRADES=1), first drafts: each class's pool as (name, tag, what a rank does). skills and dmg: those
-# skills do dmg more a rank; burn3, chill3: at rank III their Burn, Chill lasts a turn more; flow3: at III a Strike brings
-# half again the mana; echo: the Afterglow lands at that much more a rank, and at III on a die one lower; mana: that
-# much more mana a rank; draw: Draw Deep brings that much more of it; payback: the Payback on a die one higher a rank;
-# uses: the class power once more a rank; inn: that much less damage taken a rank; heal, shield, vigil: heals, shields,
-# the Vigil's mend that much more a rank; daybreak: a Daybreak holds a turn longer a rank; flips: a flip more a rank;
-# grit: Grit mends that much more of his health; taunt: a Taunt lasts a turn longer. cap: its last rank (3 if none).
+# Kit changes: lose, a skill it never learns; early, a skill it learns at level 1 in place of the one lost; react: None,
+# no reaction; power: None, no class power. Numbers, as modifiers (param): mods, the subclass's own from the run's
+# start (armour, flips); worn, on whoever wears the style while TRADES is on, as the model has always played the
+# Crusader's cover (an ally beside him has 1 Armour in place of CRUSADE_COVER, also for a Crusader taken mid-run).
+TRADE = {"fire": dict(lose="Earth Armor"), "ice": dict(lose="Fireball", early="Frost Bolt"),
+         "berserker": dict(mods=[{"key": "armour", "add": -2}]),
+         "crusader": dict(react=None, worn=[{"key": "CRUSADE_COVER", "set": 1}]), "dawn": dict(lose="Circle"),
+         "seer": dict(mods=[{"key": "flips", "set": 0}]), "warden": dict(power=None), "juggernaut": dict(power=None)}
+# Spell upgrades (UPGRADES=1), first drafts: each class's pool as (name, tag, entry). An entry's "mods" are what one rank
+# does, as modifiers (param): at rank r an "add" puts r times its value, a "more" multiplies by 1 + r times its value
+# (a share more a rank, not compounded), a "mul" by its value to the power r, a "set" sets; "iii" are put on at rank
+# III; "cap" is its last rank (3 if none). An upgrade is offered to a hero only if one of its "mods" is of use to it
+# (fits: a skill it carries, its reaction or its class power; any other key always is).
 UPS = {
-    "Mage": [("Kindle", "fire", dict(skills=("Fireball", "Explosion", "Lava Wave", "Inferno"), dmg=0.10, burn3=1)),
-             ("Frostbite", "ice", dict(skills=("Frost Bolt",), dmg=0.15, chill3=1)),
-             ("Arcane Bolt", "arcane", dict(skills=("Strike",), dmg=0.20, flow3=0.5)),
-             ("Afterglow", "arcane", dict(echo=0.10)),
-             ("Deep Well", "arcane", dict(mana=0.15)),
-             ("Draw Deeper", "arcane", dict(draw=0.10))],
-    "Warrior": [("Heavy Hand", "blade", dict(skills=("Heavy Blow",), dmg=0.15)),
-                ("Wide Swing", "blade", dict(skills=("Cleave", "Shatter", "Sunder"), dmg=0.10)),
-                ("Keen Edge", "blade", dict(skills=("Strike",), dmg=0.15)),
-                ("Riposte", "guard", dict(payback=1)),
-                ("Second Wind", "fury", dict(uses=1, cap=2)),
-                ("Thick Skin", "guard", dict(inn=0.05))],
-    "Healer": [("Greater Mend", "mend", dict(heal=0.15)),
-               ("Radiance", "light", dict(skills=("Smite",), dmg=0.15)),
-               ("Holy Bolt", "light", dict(skills=("Strike",), dmg=0.20)),
-               ("Watchful", "mend", dict(vigil=0.25)),
-               ("Long Dawn", "light", dict(daybreak=1)),
-               ("Fortune", "fate", dict(flips=1, cap=2))],
-    "Tank": [("Shield Slam", "shield", dict(skills=("Shield Bash", "Slam"), dmg=0.15)),
-             ("Bulwark", "shield", dict(shield=0.15)),
-             ("Iron Will", "guard", dict(grit=0.05)),
-             ("Challenge", "taunt", dict(taunt=1)),
-             ("Thick Skin", "guard", dict(inn=0.05)),
-             ("Keen Edge", "blade", dict(skills=("Strike",), dmg=0.15))],
+    "Mage": [("Kindle", "fire", dict(mods=[{"key": "mult@element:fire", "more": 0.10}],
+                                     iii=[{"key": "turns@element:fire", "add": 1}])),
+             ("Frostbite", "ice", dict(mods=[{"key": "mult@Frost Bolt", "more": 0.15}],
+                                       iii=[{"key": "turns@Frost Bolt", "add": 1}])),
+             ("Arcane Bolt", "arcane", dict(mods=[{"key": "mult@Strike", "more": 0.20}], iii=[{"key": "flow", "add": 0.5}])),
+             ("Afterglow", "arcane", dict(mods=[{"key": "ECHO", "add": 0.10}], iii=[{"key": "AFTERGLOW", "add": -1}])),
+             ("Deep Well", "arcane", dict(mods=[{"key": "max_mana", "more": 0.15}])),
+             ("Draw Deeper", "arcane", dict(mods=[{"key": "DRAW", "add": 0.10}]))],
+    "Warrior": [("Heavy Hand", "blade", dict(mods=[{"key": "mult@Heavy Blow", "more": 0.15}])),
+                ("Wide Swing", "blade", dict(mods=[{"key": "mult@" + n, "more": 0.10} for n in ("Cleave", "Shatter", "Sunder")])),
+                ("Keen Edge", "blade", dict(mods=[{"key": "mult@Strike", "more": 0.15}])),
+                ("Riposte", "guard", dict(mods=[{"key": "PAYBACK", "add": 1}])),
+                ("Second Wind", "fury", dict(mods=[{"key": "POWER_USES", "add": 1}], cap=2)),
+                ("Thick Skin", "guard", dict(mods=[{"key": "taken", "add": 0.05}]))],
+    "Healer": [("Greater Mend", "mend", dict(mods=[{"key": "mult@kind:heal", "more": 0.15},
+                                                   {"key": "mult@kind:revive", "more": 0.15}])),
+               ("Radiance", "light", dict(mods=[{"key": "mult@Smite", "more": 0.15}])),
+               ("Holy Bolt", "light", dict(mods=[{"key": "mult@Strike", "more": 0.20}])),
+               ("Watchful", "mend", dict(mods=[{"key": "VIGIL", "more": 0.25}])),
+               ("Long Dawn", "light", dict(mods=[{"key": "DAYBREAK", "add": 1}])),
+               ("Fortune", "fate", dict(mods=[{"key": "flips", "add": 1}], cap=2))],
+    "Tank": [("Shield Slam", "shield", dict(mods=[{"key": "mult@Shield Bash", "more": 0.15}, {"key": "mult@Slam", "more": 0.15}])),
+             ("Bulwark", "shield", dict(mods=[{"key": "mult@kind:shield", "more": 0.15},
+                                              {"key": "mult@kind:bulwark", "more": 0.15}])),
+             ("Iron Will", "guard", dict(mods=[{"key": "GRIT", "add": 0.05}])),
+             ("Challenge", "taunt", dict(mods=[{"key": "taunt", "add": 1}])),
+             ("Thick Skin", "guard", dict(mods=[{"key": "taken", "add": 0.05}])),
+             ("Keen Edge", "blade", dict(mods=[{"key": "mult@Strike", "more": 0.15}]))],
 }
+# what a key needs of a hero to be of use to it (fits): its reaction, its class power (None: any), a skill of a kind
+OWNER = {"ECHO": ("react", "Afterglow"), "AFTERGLOW": ("react", "Afterglow"), "PAYBACK": ("react", "Payback"),
+         "VIGIL": ("react", "Vigil"), "VIGIL_AT": ("react", "Vigil"), "VIGIL_MANA": ("react", "Vigil"),
+         "STEP_IN": ("react", "Step In"), "POWER_USES": ("power", None), "GRIT": ("power", "Grit"),
+         "GRIT_BELOW": ("power", "Grit"), "DRAW": ("power", "Draw Deep"), "DRAW_BELOW": ("power", "Draw Deep"),
+         "DAYBREAK": ("power", "Daybreak"), "ONRUSH": ("power", "Onrush"), "taunt": ("kind", "taunt")}
 UP = {name: e for pool in UPS.values() for name, tag, e in pool}
 UP_TAG = {name: tag for pool in UPS.values() for name, tag, e in pool}
 # the simulated player's pick among the three offered: the first of its class's list
@@ -422,6 +432,8 @@ DEG = ("miss", "graze", "hit", "crit")
 class Unit(R0.Unit):
     def __init__(self, name, tmpl, level, side, base, gear=0, mods=None, traits=0, per=None, hero=False):
         self.mods = []                      # its own modifiers (param): upgrades, a subclass's price, traits
+        self.price = []                     # a subclass's own modifiers (TRADE's mods), from the run's start
+        self.style = None
         R0.Unit.__init__(self, name, tmpl, level, side, base, gear=gear, mods=mods, traits=traits, per=per)
         self.armour, self.wardn, self.rank, self.speedn = NUM[name]
         if side == 1:
@@ -467,7 +479,8 @@ class Unit(R0.Unit):
 # "mul": x} or {"key": K, "set": x}. The result is the last "set" if any, else (the base + the sum of the adds) times
 # each "mul" in turn. With no modifier the base itself comes back, untouched (an int stays an int). Keys:
 #   a number of D that belongs to one unit's class, style, power, reaction or upgrade: param(u, "ECHO") and the like
-#     (PARAM_KEYS lists them; the die's and the run's numbers stay plain D);
+#     (PARAM_KEYS lists them; the die's and the run's numbers stay plain D, and so does a switch that turns a part
+#     off with 0 at its gate, ECHO, GRIT, DRAW and DAYBREAK, so that an upgrade adding to it never turns it back on);
 #   a unit's own stats, base its own value: armour, ward, max_hp, max_mana, flips, sides (the most a rest),
 #     taken (a share less damage taken, base 0), flow (the share of its Flow a Strike brings, base 1), taunt (turns
 #     more a Taunt or a Bastion holds the enemies, base 0);
@@ -504,7 +517,33 @@ def combine(base, ms):
 
 
 def mods_of(u, keys):
-    return [m for m in u.mods if m["key"] in keys] if u is not None and u.mods else []
+    if u is None:
+        return []
+    ms = u.mods
+    if D["TRADES"] and u.style in TRADE and TRADE[u.style].get("worn"):     # a style's price, on whoever wears it
+        ms = ms + TRADE[u.style]["worn"]
+    return [m for m in ms if m["key"] in keys] if ms else []
+
+
+def scaled(m, r):
+    """One modifier of an upgrade's entry at rank r."""
+    if "add" in m:
+        return {"key": m["key"], "add": m["add"] * r}
+    if "more" in m:
+        return {"key": m["key"], "mul": 1.0 + m["more"] * r}
+    if "mul" in m:
+        return {"key": m["key"], "mul": m["mul"] ** r}
+    return dict(m)
+
+
+def up_mods(u):
+    """The modifiers a hero's upgrades put on it, rank by rank (UPGRADES)."""
+    out = []
+    for name, r in u.ups.items():
+        if r:
+            e = UP[name]
+            out += [scaled(m, r) for m in e["mods"]] + (list(e.get("iii", ())) if r >= 3 else [])
+    return out
 
 
 def param(u, key):
@@ -779,11 +818,6 @@ def damage(att, tgt, skl):
     raw = stat * b
     if mul != 1.0:
         raw *= mul
-    if D["UPGRADES"] and att.ups:
-        raw *= up_mult(att, skl)
-        raw *= 1.0 - (UP["Thick Skin"]["inn"] * ur(tgt, "Thick Skin") if tgt.ups else 0.0)
-    elif D["UPGRADES"] and tgt.ups:
-        raw *= 1.0 - UP["Thick Skin"]["inn"] * ur(tgt, "Thick Skin")
     taken = ustat(tgt, "taken", 0.0)         # a share less damage taken
     if taken:
         raw *= 1.0 - taken
@@ -948,13 +982,13 @@ def attack(att, targets, skl, rng, log, res):
                 att.name, skl["name"], "/".join(str(d) for d in dice)))
             continue
         if att.react == "Afterglow" and glow is None and sparam(att, skl, "cost") > 0 and out and out[0][5]:
-            glow = out[0][6] >= param(att, "AFTERGLOW") - (1 if ur(att, "Afterglow") >= 3 else 0)    # her spell's die, as it lies
+            glow = out[0][6] >= param(att, "AFTERGLOW")    # her spell's die, as it lies
         for tgt, deg, dmg, face, rneed, spell, kept, need, kill in out:
             res["deg"][att.side][deg] += 1
             if tgt.side == 0:
                 res["at"][0 if in_front(tgt) else 1] += 1
             roll = "%s%s%s" % ("/".join(str(d) for d in dice), flipped, (" %+d" % (face - kept)) if face != kept else "")
-            if tgt.react == "Payback" and not tgt.paid and att.side == 1 and kept <= param(tgt, "PAYBACK") + ur(tgt, "Riposte"):
+            if tgt.react == "Payback" and not tgt.paid and att.side == 1 and kept <= param(tgt, "PAYBACK"):
                 pay = tgt                   # a clumsy blow at the Warrior: he answers it when it is done
             if deg == MISS:
                 log and log("  %s %s %s: rolls %s, needs %d: a miss" % (att.name, skl["name"], tgt.name, roll, need))
@@ -1000,7 +1034,7 @@ def attack(att, targets, skl, rng, log, res):
             if h is not None:
                 h.vigiled = True
                 h.mana -= param(h, "VIGIL_MANA")
-                tgt.hp = min(tgt.max_hp, tgt.hp + int(h.magic * pparts(h, "VIGIL")[0] * (1.0 + UP["Watchful"]["vigil"] * ur(h, "Watchful")) + 0.5))
+                tgt.hp = min(tgt.max_hp, tgt.hp + int(h.magic * pparts(h, "VIGIL")[0] * pparts(h, "VIGIL")[1] + 0.5))
                 if h.style == "dawn":
                     h.dawn = True
                 res["re"]["vigil"] += 1
@@ -1030,9 +1064,9 @@ def attack(att, targets, skl, rng, log, res):
             if skl["kw"] and tgt.hp > 0 and kw_lands(skl, spell, deg, face, rneed, att):
                 kw = skl["kw"]
                 if kw == "burn":
-                    tgt.burn_t, tgt.burn_d = max(tgt.burn_t, sparam(att, skl, "turns") + (1 if ur(att, "Kindle") >= 3 and skl["element"] == "fire" else 0)), max(tgt.burn_d, K["BURN_MULT"] * att.magic * att.out)
+                    tgt.burn_t, tgt.burn_d = max(tgt.burn_t, sparam(att, skl, "turns")), max(tgt.burn_d, K["BURN_MULT"] * att.magic * att.out)
                 elif kw == "chill":
-                    tgt.chill = max(tgt.chill, sparam(att, skl, "turns") + (1 if ur(att, "Frostbite") >= 3 and skl["name"] == "Frost Bolt" else 0))
+                    tgt.chill = max(tgt.chill, sparam(att, skl, "turns"))
                 elif kw == "buffet":
                     tgt.buffet = max(tgt.buffet, sparam(att, skl, "turns"))
                 elif kw == "stagger" and tgt.steady == 0:
@@ -1053,10 +1087,10 @@ def attack(att, targets, skl, rng, log, res):
     spent(att, res)
     if glow:
         res["re"]["afterglow"] += 1
-        if param(att, "ECHO") > 0:      # the spell lands again on whom it struck, at a share of what it did
+        if D["ECHO"] > 0:               # (a switch: 0 is the first draft) the spell lands again on whom it struck, at a share of what it did
             for tgt, deg, dmg, face, rneed, spell, kept, need, kill in out:
                 if deg > MISS and tgt.hp > 0:
-                    more = max(1, int(dmg * (param(att, "ECHO") + UP["Afterglow"]["echo"] * ur(att, "Afterglow")) + 0.5))
+                    more = max(1, int(dmg * param(att, "ECHO") + 0.5))
                     deal(tgt, more, att)
                     log and log("    %s: Afterglow, %d more on %s (%d left)" % (att.name, more, tgt.name, tgt.hp))
                     if tgt.hp == 0 and not stays_down(tgt, skl, deg, kept):
@@ -1210,9 +1244,8 @@ def blow(u, f, s):
         v += p * min(d, left)
         if d >= left:
             kill += k
-    if u.react == "Afterglow" and spell and sparam(u, s, "cost") > 0 and param(u, "ECHO") > 0:
-        r = ur(u, "Afterglow")          # about what its echo adds, on a die that shows enough
-        v *= 1.0 + (param(u, "ECHO") + UP["Afterglow"]["echo"] * r) * (21 - param(u, "AFTERGLOW") + (1 if r >= 3 else 0)) / 20.0
+    if u.react == "Afterglow" and spell and sparam(u, s, "cost") > 0 and D["ECHO"] > 0:
+        v *= 1.0 + param(u, "ECHO") * (21 - param(u, "AFTERGLOW")) / 20.0      # about what its echo adds, on a die that shows enough
     return v, kill, spell, c
 
 
@@ -1256,7 +1289,7 @@ def choose_action(u, party, foes, state):
     kit = list(u.kit) + ([u.sig] if u.sig and u.sigc >= 100 else [])
     if u.numb > 0:              # numbed: a Strike or a Guard, nothing else
         kit = [s for s in u.kit if s["name"] == "Strike"]
-    elif u.cp == "Daybreak" and u.cp_uses > 0 and param(u, "DAYBREAK") > 0:
+    elif u.cp == "Daybreak" and u.cp_uses > 0 and D["DAYBREAK"] > 0:
         und = [f for f in live if f.undead and f.cower == 0]
         if und and (not u.dawned or any(f.big for f in live)):         # one a fight, unless a big one stands there
             v = 0.0
@@ -1277,7 +1310,7 @@ def choose_action(u, party, foes, state):
                 v, tgt = max(((attack_value(u, f, s, wake), f) for f in pool), key=lambda x: (x[0], -x[1].slot))
         elif k == "heal":
             b, mul = sparts(u, s, "mult")
-            amt = u.magic * b * mul * heal_mult(u)
+            amt = u.magic * b * mul
 
             def worth_heal(p):
                 return min(amt, p.max_hp - p.hp) * (2.5 if doomed(p) else 1.2 if p.hp < 0.5 * p.max_hp else 0.5)
@@ -1287,12 +1320,12 @@ def choose_action(u, party, foes, state):
                 v, tgt = max(((worth_heal(p), p) for p in allies), key=lambda x: (x[0], -x[1].slot))
         elif k == "shield":
             b, mul = sparts(u, s, "mult")
-            amt = u.magic * b * mul * shield_mult(u)
+            amt = u.magic * b * mul
             v, tgt = max(((min(amt, inc[id(p)]) * (2.0 if doomed(p) else 1.0) if p.shield == 0 else 0.0, p) for p in allies),
                          key=lambda x: (x[0], -x[1].slot))
         elif k == "bulwark":
             b, mul = sparts(u, s, "mult")
-            v = min(b * u.max_hp * mul * shield_mult(u), mine) * (2.0 if doomed(u) else 1.0) if u.shield == 0 else 0.0
+            v = min(b * u.max_hp * mul, mine) * (2.0 if doomed(u) else 1.0) if u.shield == 0 else 0.0
         elif k == "taunt":
             if u.taunt == 0:
                 v = sum(one[id(p)] * (2.0 if doomed(p) else 0.6) for p in allies if p is not u) * 0.7
@@ -1305,7 +1338,7 @@ def choose_action(u, party, foes, state):
                 v = 0.2 * s["turns"] * sum(1.2 * max(p.power, p.magic) for p in allies)
         elif k == "revive":
             v = sum(0.6 * p.max_hp for p in party if p.hp <= 0) + sum(
-                min(u.magic * sparts(u, s, "mult")[0] * sparts(u, s, "mult")[1] * heal_mult(u), p.max_hp - p.hp) * 0.8
+                min(u.magic * sparts(u, s, "mult")[0] * sparts(u, s, "mult")[1], p.max_hp - p.hp) * 0.8
                 for p in allies)
         if sparam(u, s, "cost") <= u.mana:
             if s["name"] == "Strike":
@@ -1321,7 +1354,7 @@ def choose_action(u, party, foes, state):
         consider((mine - grd) * (2.5 if doomed(u) and grd < u.hp + u.shield else 0.5) + gain(K["GUARD_FLOW"] * u.flow), "guard")
     if strike_at is not None:
         v, o, kind, skl, tgt = opts[strike_at]
-        opts[strike_at] = (v + gain(K["STRIKE_FLOW"] * u.flow * ustat(u, "flow", 1.0) * flow_mult(u)), o, kind, skl, tgt)
+        opts[strike_at] = (v + gain(K["STRIKE_FLOW"] * u.flow * ustat(u, "flow", 1.0)), o, kind, skl, tgt)
     return max(opts, key=lambda o: (o[0], o[1]))
 
 
@@ -1364,7 +1397,7 @@ def daybreak(u, targets, rng, log, res):
     for t, held, kept, need in out:
         res["deg"][0][HIT if held else GRAZE] += 1
         if held:
-            t.cower = int(param(u, "DAYBREAK")) + ur(u, "Long Dawn")
+            t.cower = int(param(u, "DAYBREAK"))
             res["tr"]["cowed"] += 1
         log and log("  %s Daybreak %s: rolls %s%s, needs %d: %s" % (
             u.name, t.name, "/".join(str(d) for d in dice), flipped, need, "it cowers" if held else "it stands"))
@@ -1374,10 +1407,10 @@ def daybreak(u, targets, rng, log, res):
 def act(u, party, foes, rng, state, log, res, again=False):
     """One action of a party member. A turn has one quick action before it: a potion or a quick class power."""
     quick = again               # a second action from an Onrush has no quick action of its own
-    if not quick and u.cp == "Grit" and u.cp_uses > 0 and param(u, "GRIT") > 0 and u.hp < param(u, "GRIT_BELOW") * u.max_hp:
+    if not quick and u.cp == "Grit" and u.cp_uses > 0 and D["GRIT"] > 0 and u.hp < param(u, "GRIT_BELOW") * u.max_hp:
         quick = True
         u.cp_uses -= 1
-        u.hp = min(u.max_hp, u.hp + int((param(u, "GRIT") + UP["Iron Will"]["grit"] * ur(u, "Iron Will")) * u.max_hp + 0.5))
+        u.hp = min(u.max_hp, u.hp + int(param(u, "GRIT") * u.max_hp + 0.5))
         res["power"]["Grit"] += 1
         log and log("  %s: Grit (%d)" % (u.name, u.hp))
     if not quick and state["potions"] > 0 and u.hp < K["QUICK_BELOW"] * u.max_hp:
@@ -1385,9 +1418,9 @@ def act(u, party, foes, rng, state, log, res, again=False):
         state["potions"] -= 1           # a quick sip before the action, once a turn
         u.hp = min(u.max_hp, u.hp + int(K["POTION"] * u.max_hp + 0.5))
         log and log("  %s drinks a potion (%d)" % (u.name, u.hp))
-    if not quick and u.cp == "Draw Deep" and u.cp_uses > 0 and param(u, "DRAW") > 0 and u.mana < param(u, "DRAW_BELOW") * u.max_mana:
+    if not quick and u.cp == "Draw Deep" and u.cp_uses > 0 and D["DRAW"] > 0 and u.mana < param(u, "DRAW_BELOW") * u.max_mana:
         u.cp_uses -= 1
-        u.mana = min(u.max_mana, u.mana + (param(u, "DRAW") + UP["Draw Deeper"]["draw"] * ur(u, "Draw Deeper")) * u.max_mana)
+        u.mana = min(u.max_mana, u.mana + param(u, "DRAW") * u.max_mana)
         res["power"]["Draw Deep"] += 1
         log and log("  %s: Draw Deep (%d mana)" % (u.name, u.mana))
     v, _, kind, s, tgt = choose_action(u, party, foes, state)
@@ -1410,13 +1443,13 @@ def act(u, party, foes, rng, state, log, res, again=False):
             u.sigc = -K["SIG_PER_ACTION"]
         u.mana -= sparam(u, s, "cost")
         if s["name"] == "Strike":
-            u.mana = min(u.max_mana, u.mana + K["STRIKE_FLOW"] * u.flow * ustat(u, "flow", 1.0) * flow_mult(u))
+            u.mana = min(u.max_mana, u.mana + K["STRIKE_FLOW"] * u.flow * ustat(u, "flow", 1.0))
         k = s["kind"]
         if k == "attack":
             attack(u, tgt if isinstance(tgt, list) else [tgt], s, rng, log, res)
         elif k in ("heal", "revive"):
             b, mul = sparts(u, s, "mult")
-            amt = int(u.magic * b * mul * heal_mult(u) + 0.5)
+            amt = int(u.magic * b * mul + 0.5)
             if k == "revive":
                 for p in party:
                     if p.hp <= 0:
@@ -1429,11 +1462,11 @@ def act(u, party, foes, rng, state, log, res, again=False):
             log and log("  %s %s (%d each)" % (u.name, s["name"], amt))
         elif k == "shield":
             b, mul = sparts(u, s, "mult")
-            tgt.shield, tgt.shield_t = max(tgt.shield, u.magic * b * mul * shield_mult(u)), sparam(u, s, "turns")
+            tgt.shield, tgt.shield_t = max(tgt.shield, u.magic * b * mul), sparam(u, s, "turns")
             log and log("  %s %s on %s" % (u.name, s["name"], tgt.name))
         elif k == "bulwark":
             b, mul = sparts(u, s, "mult")
-            u.shield, u.shield_t = max(u.shield, b * u.max_hp * mul * shield_mult(u)), sparam(u, s, "turns")
+            u.shield, u.shield_t = max(u.shield, b * u.max_hp * mul), sparam(u, s, "turns")
             log and log("  %s %s" % (u.name, s["name"]))
         elif k in ("cover", "bastion"):
             for p in allies:
@@ -1444,7 +1477,7 @@ def act(u, party, foes, rng, state, log, res, again=False):
                 p.rally = sparam(u, s, "turns")
             log and log("  %s %s" % (u.name, s["name"]))
         if k in ("taunt", "bastion"):
-            u.taunt = max(u.taunt, sparam(u, s, "turns") + ustat(u, "taunt", 0) + ur(u, "Challenge"))
+            u.taunt = max(u.taunt, sparam(u, s, "turns") + ustat(u, "taunt", 0))
             for f in live:
                 for it in f.intents:
                     if it[0]["kind"] == "attack" and it[0]["target"] == "one":
@@ -1726,15 +1759,15 @@ def hero(name, level):
         u.kit = [SK[n] for n in carried(name, level, style)]
     u.style = style
     tr = TRADE.get(style) if D["TRADES"] and style else None
-    if tr:                              # a subclass gives something up
-        if "armour" in tr:
-            u.armour += int(tr["armour"])
+    if tr:                              # a subclass gives something up: kit changes, then its numbers (TRADE)
         if "react" in tr:
             u.react = tr["react"]
-        if "flips" in tr:
-            u.flips_max = u.flips = int(tr["flips"])
         if "power" in tr:
             u.cp, u.cp_max, u.cp_uses = None, 0, 0
+        u.price = list(tr.get("mods", ()))
+        u.mods = list(u.price)
+        restat(u)
+        u.flips, u.sides = u.flips_max, u.sides_max
     return u
 
 
@@ -1749,33 +1782,6 @@ def icy(u):
     return any(p.style == "ice" and p.hp > 0 for p in u.opp)
 
 
-def ur(u, name):
-    """A hero's rank in an upgrade (UPGRADES), 0 if it has none."""
-    return u.ups.get(name, 0) if D["UPGRADES"] else 0
-
-
-def up_mult(u, skl):
-    """What a hero's upgrades add to a skill's damage: their share a rank for each that names the skill."""
-    m = 1.0
-    for name, r in u.ups.items():
-        e = UP[name]
-        if r and e.get("dmg") and skl["name"] in e.get("skills", ()):
-            m += e["dmg"] * r
-    return m
-
-
-def heal_mult(u):
-    return 1.0 + UP["Greater Mend"]["heal"] * ur(u, "Greater Mend") if D["UPGRADES"] else 1.0
-
-
-def shield_mult(u):
-    return 1.0 + UP["Bulwark"]["shield"] * ur(u, "Bulwark") if D["UPGRADES"] else 1.0
-
-
-def flow_mult(u):
-    return 1.0 + UP["Arcane Bolt"]["flow3"] if D["UPGRADES"] and ur(u, "Arcane Bolt") >= 3 else 1.0
-
-
 def widen(u):
     """How many faces lower a style's set faces start: its rank less one (RANKS), else none."""
     return u.srank - 1 if D["RANKS"] else 0
@@ -1788,8 +1794,7 @@ def ice_rank(u):
 
 def crusade_cover(tgt):
     """The Armour a Crusader beside tgt gives it: CRUSADE_COVER, or his subclass's (TRADES), the most of any."""
-    tr = TRADE.get("crusader", {}) if D["TRADES"] else {}
-    return int(tr.get("cover", param(crusader_by(tgt), "CRUSADE_COVER")))
+    return int(param(crusader_by(tgt), "CRUSADE_COVER"))
 
 
 def crusader_by(tgt):
@@ -1910,9 +1915,12 @@ def wear(party, state):
             p.srank = ranks.get(seat, 1)
             if D["UPGRADES"]:
                 p.ups = dict(ups.get(seat, {}))
-                p.max_mana = p.base_mana * (1.0 + UP["Deep Well"]["mana"] * ur(p, "Deep Well"))
-                p.flips_max = p.base_flips + ur(p, "Fortune")
-                p.cp_max = p.base_cp + (ur(p, "Second Wind") if p.cp == "Onrush" else 0)
+                # As the model has played it since Dec 13: a level-up under UPGRADES gives a subclass back the flips
+                # and the class power's uses its price took (the Seer's flips; the Warden's and the Juggernaut's
+                # uses, unused with no power). Kept so the proposal plays draw for draw; see the M1 report.
+                p.mods = [m for m in p.price if m["key"] != "flips"] + up_mods(p)
+                restat(p)
+                p.cp_max = int(param(p, "POWER_USES")) if p.cp or p.base_cp else 0
 
 
 def take_styles(party, state, deeds, tally, stage, log=None):
@@ -1932,31 +1940,31 @@ def take_styles(party, state, deeds, tally, stage, log=None):
                 break
 
 
+def of_use(p, key, names):
+    """Is a modifier on this key of any use to this hero, with these skills on its bar?"""
+    if "@" in key:
+        sel = key.split("@", 1)[1]
+        if sel == "all":
+            return True
+        kind, _, val = sel.partition(":")
+        if kind == "element":
+            return any(SK[n]["element"] == val for n in names)
+        if kind == "kind" and val:
+            return any(SK[n]["kind"] == val for n in names)
+        return sel in names
+    what, val = OWNER.get(key, (None, None))
+    if what == "react":
+        return p.react == val
+    if what == "power":
+        return p.cp is not None if val is None else p.cp == val
+    if what == "kind":
+        return any(SK[n]["kind"] == val for n in names)
+    return True                         # mana, flips, less damage taken, a style's number
+
+
 def fits(p, e, names):
-    """Is an upgrade any use to this hero, with these skills on its bar?"""
-    if e.get("skills"):
-        return any(n in names for n in e["skills"])
-    if e.get("heal"):
-        return any(SK[n]["kind"] in ("heal", "revive") for n in names)
-    if e.get("shield"):
-        return any(SK[n]["kind"] in ("shield", "bulwark") for n in names)
-    if e.get("echo"):
-        return p.react == "Afterglow"
-    if e.get("payback"):
-        return p.react == "Payback"
-    if e.get("vigil"):
-        return p.react == "Vigil"
-    if e.get("uses"):
-        return p.cp == "Onrush"
-    if e.get("grit"):
-        return p.cp == "Grit"
-    if e.get("draw"):
-        return p.cp == "Draw Deep"
-    if e.get("daybreak"):
-        return p.cp == "Daybreak"
-    if e.get("taunt"):
-        return "Taunt" in names
-    return True                         # mana, flips, less damage taken
+    """Is an upgrade any use to this hero, with these skills on its bar? One of its modifiers is."""
+    return any(of_use(p, m["key"], names) for m in e["mods"])
 
 
 def pick_ups(party, state, frm, to, rng):

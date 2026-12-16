@@ -52,7 +52,7 @@ SECOND = [   # second drafts, for the subclasses whose first draft is far from t
     ("Crusader, no Payback, his cover +1", "Warrior", 2, {"CRUSADE_COVER": "1"}),
     ("Crusader, gives up Onrush", "Warrior", 2, {"TRADE.crusader": {"power": None}}),
     ("Warden, gives up Grit", "Tank", 1, {"TRADE.warden": {"power": None}}),
-    ("Warden, 2 Armour less", "Tank", 1, {"TRADE.warden": {"armour": -2}}),
+    ("Warden, 2 Armour less", "Tank", 1, {"TRADE.warden": {"mods": [{"key": "armour", "add": -2}]}}),
 ]
 
 

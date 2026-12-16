@@ -587,17 +587,26 @@ D["START"] = start0
 D["UPGRADES"] = 1
 burner, goal = M.hero("Mage", 9), M.foe("Zombie", st1, 1)
 plain = M.damage(burner, goal, M.SK["Explosion"])
-burner.ups = {"Kindle": 3}
+def upgraded(u, ups):
+    """A hero with these upgrades, as a run's wear() gives them: its modifiers from its ranks."""
+    u.ups = dict(ups)
+    u.mods = M.up_mods(u)
+    M.restat(u)
+
+
+upgraded(burner, {"Kindle": 3})
 check("spell upgrades: Kindle III, the fire spells do 30% more", M.damage(burner, goal, M.SK["Explosion"]) / plain, 1.30)
 wall = M.hero("Tank", 9)
 hit = M.damage(goal, wall, M.SK["Bite"])
-wall.ups = {"Thick Skin": 3}
+upgraded(wall, {"Thick Skin": 3})
 check("... Thick Skin III, the blows on him do 15% less", M.damage(goal, wall, M.SK["Bite"]) / hit, 0.85)
 priest = M.hero("Healer", 9)
-priest.ups = {"Greater Mend": 2}
-check("... Greater Mend II, her heals do 30% more", M.heal_mult(priest), 1.30)
+upgraded(priest, {"Greater Mend": 2})
+check("... Greater Mend II, her heals do 30% more", M.sparts(priest, M.SK["Mend"], "mult")[1], 1.30)
+check("... Kindle III, a fire spell's Burn holds a turn more", M.sparam(burner, M.SK["Fireball"], "turns"), M.SK["Fireball"]["turns"] + 1)
 D["UPGRADES"] = 0
-check("... and off, no rank counts", M.heal_mult(priest), 1.0)
+check("... and off, a run gives no hero a modifier", [u.mods for u in M.make_party("coop", 9, None, dict(ups={0: {"Thick Skin": 3}}))],
+      [[]] * 4)
 
 # ---- state per seat (Dec 16): two of a class each keep their own reaction, upgrades and rank
 t1, t2, w, m = M.hero("Tank", 5), M.hero("Tank", 5), M.hero("Warrior", 5), M.hero("Mage", 5)
