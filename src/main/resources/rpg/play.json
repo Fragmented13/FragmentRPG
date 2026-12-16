@@ -2,8 +2,9 @@
  "set": "play",
  "keys": {
   "CARDS": 1,
-  "NORMAL.dmg": 1.826,
-  "MINIBOSS.dmg": 1.826,
-  "BOSS.dmg": 2.091
+  "NORMAL.dmg": 1.832,
+  "MINIBOSS.dmg": 1.832,
+  "BOSS.dmg": 2.098,
+  "COOP_DMG": 0.227
  }
 }

@@ -835,3 +835,94 @@ that is off or neutral by default, ported to Java before it is tuned, because th
 Targets: every party of `study` with its best allies between 55 and 75%; `coop` and `solo` at 67 within 2; the
 first boss won about 88% as met and the last about 83%; Guard on 8 to 15% of turns in every act; the Warrior
 unable to pay on under 5% of his turns. Which allies a party takes is the party's choice as a run starts.
+
+## The rest of the pools: twelve cards and four evolutions (prompts C3 and C4; Claude's call, Dec 16)
+
+The review's pools have ten cards a class (seven upgrades and three knots) and eight evolutions that need no trait.
+`rules/content/cards.json` has held seven a class and four evolutions since 0.2.0. This section is the rest. Every
+new verb, condition, switch and field is code in the model first (C3) and in Java after (C4), does nothing for a
+hero who does not hold the card, and gets a check on loaded dice. Where the model already has a key for a number,
+the row uses it: never a second key for one number. The names in the "Rows" column marked (new) are proposals; the
+model's own naming wins, and the report says what each became.
+
+### The twelve cards
+
+| Card | Class, kind, tag, cap | Text, one line a rank | Rows |
+|---|---|---|---|
+| Spark Tap | Mage, up, arcane, 3 | Your Strike brings 20% / 35% / 50% more mana; at III a Strike that hits on 15 or more fires Afterglow | A mod on the mana her Strike brings, `mul [1.2, 1.35, 1.5]`. Paint `own`, `from 3`, faces 15 to 20, `when hit`, `if skill [Strike]`, verb `afterglow` (new) |
+| Deep Well | Mage, up, arcane, 3 | 10% / 20% / 30% more mana | Mod `max_mana mul [1.1, 1.2, 1.3]` |
+| Cinder Trail | Mage, knot of Kindle and Long Glow, fire | An Afterglow on a burning target passes its Burn to one more enemy | Paint `own`, faces 1 to 20, `when hit`, `if afterglow, tgt_status [burn]`, verb `spread s burn` (new) |
+| Hot Blood | Warrior, up, blade, 2 | Onrush once more a rest / twice more | A mod on the uses of his class power, `add [1, 2]` |
+| Grudge | Warrior, up, guard, 3 | An enemy that hits you on 15 or more is marked: your next blow that hits it does 20% / 30% / 40% more | Paint `foe_any`, faces 15 to 20, `when hit`, `if at self` (new), verb `mark` (new). Paint `own`, faces 1 to 20, `when hit`, `if tgt_marked` (new), verbs `more [0.2, 0.3, 0.4]` and `unmark` (new) |
+| Unbroken | Warrior, knot of Hot Blood and Scarred Hide, guard | Onrush also gives back a sidestep | Switch `ONRUSH_SIDE set [1]` (new) |
+| Fortune | Healer, up, fate, 2 | A flip more a rest / two more | Mod `flips add [1, 2]` |
+| Second Sight | Healer, up, fate, 3 | Once a fight you may spend your flip on an ally's die / twice a fight / and that ally takes a d4 on its next roll | Switches `ALLY_FLIPS add [1, 2, 2]` (new) and `ALLY_FLIP_D4 add [0, 0, 1]` (new) |
+| Thread Turner | Healer, knot of Fortune and Second Sight, fate | Once a round you may spend your flip on an enemy's attack as it shows | Switch `FOE_FLIP set [1]` (new) |
+| Watchman | Tank, up, guard, 3 | Step In covers the round's first two attacks / first three / and a covered attack that shows 10 or less is turned on you | A mod on how many attacks a round Step In covers (base 1), `add [1, 2, 2]`. Paint `foe_any`, `from 3`, faces 1 to 10, `when any`, `if covered` (new), verb `turn_on_holder` (new) |
+| Anchor | Tank, up, guard, 3 | While you guard, the ally beside you with the least health takes 10% / 20% / 30% less | Switch `ANCHOR add [0.1, 0.2, 0.3]` (new) |
+| Shield Wall | Tank, knot of Buckler and Watchman, shield | An ally Step In covers gets a shield of a tenth of your health | Switch `STEP_SHIELD set [0.1]` (new) |
+
+The simulated pick gives `w: 2.0` to Kindle, Wide Swing, Greater Mend and Buckler too (they gate the four
+evolutions below), as it does to Frostbite, Heavy Hand, Radiance and Shield Slam.
+
+### What each new piece does
+
+- **`afterglow`**: the blow fires an Afterglow on this target as her reaction would (the same share, the same
+  line, and it counts as an Afterglow for rows with `if afterglow`). It cannot fire another, and a blow whose own
+  face already fired one fires no second.
+- **`spread s`**: the target's status, with the turns it has left and its strength, is laid on one other living
+  enemy that does not have it: the one `strike at another` would pick. None such: nothing happens, nothing is said.
+- **`mark`, `unmark`, `if tgt_marked`, `if at self`**: a mark sits on an enemy for one holder (by seat) until his
+  next blow that hits it, or the fight's end. `at self`: the roll is an attack whose target is the holder.
+- **`ONRUSH_SIDE`**: when Onrush is declared he gets one sidestep back, never above his most.
+- **`ALLY_FLIPS`, `ALLY_FLIP_D4`** (Second Sight): when another party member, hero or creature, has made an attack
+  roll and its own flip is decided, a living holder with a flip in hand and a use left this fight may turn one of
+  that roll's dice over. The simulated player does so by the rule a hero's own flip follows (the kill, or the
+  `FLIP_GAIN` share), and only when the roller did not flip. It costs her a flip and a use. With `ALLY_FLIP_D4`
+  the roller takes a d4 on its next attack roll, as Kindly Light gives one.
+- **`FOE_FLIP`** (Thread Turner): when an enemy's attack roll on a party member is read as a hit or a crit, once a
+  round, a living holder with a flip in hand may turn its kept die over (a face f becomes 21 less f), before any
+  `foe_any` row is read; the rows then see the turned face. The simulated player does so when the turned die no
+  longer lands, and the blow would have downed its target or done a fifth of the target's full health or more.
+- **Step In's count, `if covered`, `turn_on_holder`** (Watchman): an attack is covered when Step In acts on it.
+  `turn_on_holder`: the attack's target becomes the holder, if he lives and is not its target already; the same die
+  is read against him (his Armour or Ward, his sidestep, his shield), and his own reactions may answer it.
+- **`ANCHOR`**: from his Guard until his next turn starts, damage to the living party member in a seat next to his
+  with the smallest share of health (a tie: the lower seat) is cut by that share, after every other factor.
+- **`STEP_SHIELD`**: an ally whose attack Step In covers first gets a shield of that share of the Tank's full
+  health (his `shield` mods apply); the covered attack then meets it.
+
+### The four evolutions
+
+| Skill becomes | Needs | Deed | Text | Rows |
+|---|---|---|---|---|
+| Lava Wave: Magma Tide | Kindle II | `kills:Lava Wave` at 1 ("an enemy killed by Lava Wave") | Burning enemies it hits take their Burn at once | Paint `own`, faces 1 to 20, `when hit`, `if tgt_status [burn]`, verb `tick` |
+| Cleave: Whirling Edge | Wide Swing II | none | Every target after the first reads the better side of the die | Field `rest_best_side: 1` (new): for each target after the first the kept die is read as the larger of the face and 21 less the face |
+| Mend: Green Mend | Greater Mend II | none | Also ends Burn and Chill; what it heals past full is a shield, up to a tenth of the ally's health | Fields `cleanse: [burn, chill]` (new) and `overheal: 0.1` (new; with Mercy's Edge the larger share holds) |
+| Bulwark: Keepwall | Buckler II | none | Your shield also covers the ally beside you with the least health, at half | Field `share_shield: 0.5` (new) |
+
+Rank II and few deeds follow what 0.2.1 learned: at rank III and a deed each, four heroes reached 0.28 evolutions
+a run. Turning a die over is the game's own verb for a die, so Whirling Edge paints and does not push.
+
+### Lines
+
+As the cards' lines: `    <holder>'s <card>: <what happened>`. Second Sight: `    Healer's Second Sight: Bear's 4
+becomes a 17`. Thread Turner: `    Healer's Thread Turner: Brute's 16 becomes a 5`. Whirling Edge marks a turned
+die in the roll's own line the way a flip is marked.
+
+### Proof (the model, prompt C3)
+
+With `CARDS=0` every fixture is reproduced byte for byte and `check_d20.py` passes. New checks: one on loaded dice
+for each new verb, condition, switch and field; the offers again over 2,000 (no dead card, no card twice in an
+offer, a knot shown by the third offer it could be). `card_errors` knows every new name. The card fixtures
+(`run_log_cards.txt`, `run_lines_cards.txt`) are made again by their tools, since the pool grew. `cards_d20.py`
+also prints each evolution's count a run by name. Measured with `cards_d20.py 300 coop solo SET=play`: every card
+offered and taken, no dead offer, knots and evolutions a run. The retune is the main session's.
+
+### The Java side (prompt C4, after C3 is read and merged into the Java branch)
+
+`Paint` gets the same verbs and conditions, `Param` the switches, the skills the three fields. Second Sight and
+Thread Turner each ask the player with the pieces the flip's question already uses ("Turn Bear's die with your
+flip?", "Turn the Brute's die with your flip?"), and are offered only when the turned die reads better, as a
+hero's own flip is. Proof: the fixtures made again from the model and printed by Java line for line, every test
+green from fresh reports.

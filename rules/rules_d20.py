@@ -590,9 +590,11 @@ SETS = {
     "slice3": {"STYLES": 0, "COOP_DMG": 0.20, "CARRY": 0},
     # the rules as they stood on Dec 13 with the bar's four skills, before styles
     "slice4": {"STYLES": 0, "COOP_DMG": 0.20},
-    # what the installed game plays since 0.2.0 (Dec 16): the cards, and enemies 2% harder, measured at 1,000 runs:
-    # four heroes 67.7%, the Mage with allies 66.4%
-    "play": {"CARDS": 1, "NORMAL.dmg": 1.826, "MINIBOSS.dmg": 1.826, "BOSS.dmg": 2.091},
+    # what the installed game plays (Dec 16): the cards, and enemies retuned to them. 0.2.0: enemies 2% harder
+    # (1.826 / 2.091), four heroes 67.7%, the Mage with allies 66.4% at 1,000 runs. Since 0.2.1, with the four
+    # evolutions made reachable (a card at rank II; cards.json): 1.832 / 2.098 and COOP_DMG 0.227, measured in the
+    # Java simulator at 3,000 runs: four heroes 67.8%, the Mage with allies 66.0%, without a healer 68.8% and 61.7%
+    "play": {"CARDS": 1, "NORMAL.dmg": 1.832, "MINIBOSS.dmg": 1.832, "BOSS.dmg": 2.098, "COOP_DMG": 0.227},
 }
 PLAY = "play"
 AFFIXES = ("armoured", "swift", "regenerating", "vengeful", "splitting")
