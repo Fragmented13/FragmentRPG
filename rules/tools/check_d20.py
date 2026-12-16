@@ -694,8 +694,8 @@ check("taken, armour and flips on the unit itself", (round(M.damage(zz, wall, M.
 
 # ---- cards that paint (Dec 16, prompt C1): the file, the loader and its modifiers
 import copy as _copy
-check("the card file: 28 cards and 4 evolutions, every name known to the model",
-      (len(M.CARDS), len(M.EVOS), M.card_errors(M.CARD_DATA)), (28, 4, []))
+check("the card file: 40 cards and 8 evolutions (C3: twelve and four more), every name known to the model",
+      (len(M.CARDS), len(M.EVOS), M.card_errors(M.CARD_DATA)), (40, 8, []))
 bad = _copy.deepcopy(M.CARD_DATA)
 bad["cards"][0]["mods"][0]["key"] = "mult@colour:red"
 bad["cards"][1]["paints"][0]["do"][0]["verb"] = "push"
