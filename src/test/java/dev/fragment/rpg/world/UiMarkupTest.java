@@ -498,11 +498,15 @@ class UiMarkupTest {
         RulesData d = RulesData.defaults();
         int commands = 0, questions = 0, skills = 0;
         java.util.Set<String> pictures = new java.util.TreeSet<>();
+        Rules kc = k.copy();
+        kc.set("CARDS", 1);
+        java.util.Map<dev.fragment.rpg.stage.Road.Step, Integer> cardSteps = new java.util.EnumMap<>(dev.fragment.rpg.stage.Road.Step.class);
+        for (Rules rk : List.of(k, kc))
         for (String kind : List.of("coop", "solo")) {
-            for (long seed = 1; seed <= 3; seed++) {
-                dev.fragment.rpg.rules.Run r = new dev.fragment.rpg.rules.Run(k, d, dev.fragment.rpg.rules.sim.Parties.heroes(d, kind),
+            for (long seed : rk == k ? List.of(1L, 2L, 3L) : List.of(1L, 77L)) {     // coop 77 evolves (run_log_cards.txt)
+                dev.fragment.rpg.rules.Run r = new dev.fragment.rpg.rules.Run(rk, d, dev.fragment.rpg.rules.sim.Parties.heroes(d, kind),
                         dev.fragment.rpg.rules.sim.Parties.allies(d, kind), new dev.fragment.rpg.rules.Rng(seed), 2);
-                dev.fragment.rpg.rules.sim.SimPlayer sim = new dev.fragment.rpg.rules.sim.SimPlayer(k, d);
+                dev.fragment.rpg.rules.sim.SimPlayer sim = new dev.fragment.rpg.rules.sim.SimPlayer(rk, d);
                 dev.fragment.rpg.stage.Road road = new dev.fragment.rpg.stage.Road(r);
                 while (road.step() != dev.fragment.rpg.stage.Road.Step.OVER) {
                     if (road.step() != dev.fragment.rpg.stage.Road.Step.FIGHT) {
@@ -513,6 +517,12 @@ class UiMarkupTest {
                             UICommandBuilder cmd = new UICommandBuilder();
                             Roadside.draw(cmd, kit, look, road, raised, raised == 0 ? "No food left to camp" : null);
                             commands += check(cmd, ids, "the road, " + road.ask() + ", " + raised + " raised");
+                        }
+                        if (road.step() == dev.fragment.rpg.stage.Road.Step.CARDS || road.step() == dev.fragment.rpg.stage.Road.Step.EVOLVE) {
+                            cardSteps.merge(road.step(), 1, Integer::sum);
+                            for (dev.fragment.rpg.stage.Road.Choice c : road.choices()) {
+                                assertTrue(c.lines().size() <= BattleHud.CARD_LINES, c.title() + ": " + c.lines().size() + " lines");
+                            }
                         }
                         for (dev.fragment.rpg.stage.Road.Choice c : road.choices()) {
                             pictures.add(c.picture());
@@ -550,6 +560,8 @@ class UiMarkupTest {
                             dev.fragment.rpg.rules.Run.Learn l = r.learning();
                             road.pick(l.options().indexOf(sim.leave(r, l)));
                         }
+                        case CARDS -> road.pick(sim.card(r, r.cardOffer()));
+                        case EVOLVE -> road.pick(sim.evolve(r, r.evolution()) ? 0 : 1);
                         default -> { }
                     }
                 }
@@ -561,6 +573,8 @@ class UiMarkupTest {
         BattleHud.foes(back, kit, List.of());
         commands += check(back, ids, "the bar given back to the fight");
         assertTrue(questions > 100, "the runs asked " + questions + " questions");
+        assertTrue(cardSteps.getOrDefault(dev.fragment.rpg.stage.Road.Step.CARDS, 0) > 10, "card questions: " + cardSteps);
+        assertTrue(cardSteps.getOrDefault(dev.fragment.rpg.stage.Road.Step.EVOLVE, 0) > 0, "evolve questions: " + cardSteps);
         assertTrue(pictures.containsAll(List.of("door-plain", "camp", "breather", "on", "boss", "mini")), "the runs showed " + pictures);
         assertTrue(skills > 0, "no run reached a level that brought a fifth skill");
         assertTrue(commands > 1000, commands + " commands");

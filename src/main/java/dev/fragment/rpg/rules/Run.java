@@ -726,7 +726,9 @@ public final class Run {
             if (r <= 0) got.remove(o.taken());
             else got.put(o.taken(), r);
             got.merge(take, 1, Integer::sum);
-            wear(party.get(o.seat()), o.seat());
+            Unit u = party.get(o.seat());
+            wear(u, o.seat());
+            u.hp = Math.min(u.hp, u.maxHp);
         }
     }
 
@@ -824,6 +826,7 @@ public final class Run {
             Unit p = party.get(i);
             p.style = savedStyles[i];
             p.kit = savedKits.get(i);
+            if (k.CARDS != 0 && i < heroes.size()) evolveKit(p);     // a kit read from a save names its skills plain
             p.hp = savedHealth[i] > 0 ? Math.max(1, Stats.round(p.maxHp * savedHealth[i])) : 0;
             p.sigc = savedCarry[i][0];
             p.flips = savedCarry[i][1];
@@ -844,9 +847,9 @@ public final class Run {
     /**
      * The shape of {@link #toJson()}. Every older shape is read through {@link SaveMigrations} (1: before styles, Dec 13;
      * 2: tallies by the enums' positions, until Dec 16; 3: the Seer's kept dice as one list, until 0.1.51; 4: no record
-     * of the style each hero started in, until 0.1.52); a newer one is refused.
+     * of the style each hero started in, until 0.1.52; 5: no cards, until C2 of Dec 16); a newer one is refused.
      */
-    public static final int SAVE_VERSION = 5;
+    public static final int SAVE_VERSION = 6;
 
     /**
      * The run as it stands between two fights, for a file (milestone 2: a run that saves after every stage).
@@ -958,7 +961,30 @@ public final class Run {
         cp.add("styles", styles);
         cp.addProperty("camps", savedCamps);
         cp.add("kept", keptJson(savedKept));
+        cp.add("cards", savedCards.toJson());
         o.add("checkpoint", cp);
+        // v6: the cards by seat (Rules.CARDS), the offers and evolutions waiting for the player's word
+        o.add("cards", cards.toJson());
+        JsonArray waiting = new JsonArray();
+        for (CardRun.Offer of : cardOffers) {
+            JsonObject a = new JsonObject();
+            a.addProperty("seat", of.seat());
+            a.addProperty("level", of.level());
+            JsonArray sl = new JsonArray();
+            for (String id : of.slots()) sl.add(id);
+            a.add("slots", sl);
+            a.addProperty("taken", of.taken());
+            waiting.add(a);
+        }
+        o.add("cardOffers", waiting);
+        JsonArray evolving = new JsonArray();
+        for (CardRun.Evolved e : evolved) {
+            JsonObject a = new JsonObject();
+            a.addProperty("seat", e.seat());
+            a.addProperty("evo", e.evo());
+            evolving.add(a);
+        }
+        o.add("evolving", evolving);
         return o;
     }
 
@@ -1039,6 +1065,8 @@ public final class Run {
                 r.started[i] = s;
             }
         }
+        Cards pool = pool();
+        r.cards = CardRun.fromJson(Json.has(o, "cards") ? o.getAsJsonObject("cards") : null, pool, notes);
         r.party = r.build(r.level);
         JsonArray members = o.getAsJsonArray("party");
         if (members.size() != r.party.size()) throw new IllegalArgumentException("a saved run of " + members.size() + " members for a party of " + r.party.size());
@@ -1055,6 +1083,30 @@ public final class Run {
             p.sides = c[3];
             p.kit = skills(data, m.getAsJsonArray("kit"), p.name, notes);
             if (Json.has(m, "style")) p.style = style(p, Json.str(m, "style", null), notes);
+            if (k.CARDS != 0 && i < heroes.size()) r.evolveKit(p);      // a saved bar names an evolved skill by its base's name
+        }
+        if (k.CARDS != 0) {
+            if (Json.has(o, "cardOffers")) for (JsonElement e : o.getAsJsonArray("cardOffers")) {
+                JsonObject a = e.getAsJsonObject();
+                List<String> slots = new ArrayList<>();
+                for (JsonElement x : a.getAsJsonArray("slots")) if (pool.cards.containsKey(x.getAsString())) slots.add(x.getAsString());
+                String taken = Json.str(a, "taken", null);
+                int seat = Json.whole(a, "seat", 0);
+                if (!slots.contains(taken) || seat >= heroes.size()) {
+                    notes.add("a card offer the game can no longer show is dropped (the card taken stays)");
+                    continue;
+                }
+                r.cardOffers.add(new CardRun.Offer(seat, Json.whole(a, "level", 1), List.copyOf(slots), taken));
+            }
+            if (Json.has(o, "evolving")) for (JsonElement e : o.getAsJsonArray("evolving")) {
+                JsonObject a = e.getAsJsonObject();
+                String evo = Json.str(a, "evo", null);
+                int seat = Json.whole(a, "seat", 0);
+                if (!r.cards.evos.getOrDefault(seat, List.of()).contains(evo)) continue;     // dropped above, with its note
+                r.evolved.add(new CardRun.Evolved(seat, evo));
+            }
+        } else if (Json.has(o, "cardOffers") && o.getAsJsonArray("cardOffers").size() + o.getAsJsonArray("evolving").size() > 0) {
+            notes.add("this game plays without the cards: the cards offered are not asked");
         }
         if (Json.has(o, "asks")) for (JsonElement e : o.getAsJsonArray("asks")) {
             JsonObject a = e.getAsJsonObject();
@@ -1097,6 +1149,7 @@ public final class Run {
         }
         r.savedCamps = Json.whole(cp, "camps", 0);
         r.savedKept = Json.has(cp, "kept") ? keptFrom(cp.getAsJsonObject("kept"), r.party.size()) : new java.util.TreeMap<>();
+        r.savedCards = CardRun.fromJson(Json.has(cp, "cards") ? cp.getAsJsonObject("cards") : null, pool, new ArrayList<>());
         return r;
     }
 

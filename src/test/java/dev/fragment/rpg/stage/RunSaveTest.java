@@ -29,14 +29,17 @@ class RunSaveTest {
     private static final Rules K = Rules.defaults();
     private static final RulesData D = RulesData.defaults();
 
+    /** The rules the runs here play under: today's, or with the cards on. */
+    private static Rules rk = K;
+
     private static Run run(String kind, long seed) {
-        return new Run(K, D, Parties.heroes(D, kind), Parties.allies(D, kind), new Rng(seed), 2);
+        return new Run(rk, D, Parties.heroes(D, kind), Parties.allies(D, kind), new Rng(seed), 2);
     }
 
     /** Through text and back, as a file holds it; the copy writes the same text again. */
     private static Road again(Road road) {
         String text = road.toJson().toString();
-        Road back = Road.fromJson(K, D, JsonParser.parseString(text).getAsJsonObject());
+        Road back = Road.fromJson(rk, D, JsonParser.parseString(text).getAsJsonObject());
         assertEquals(text, back.toJson().toString(), "a road read back writes the same text");
         return back;
     }
@@ -44,7 +47,7 @@ class RunSaveTest {
     /** A whole run through the road, saved and read back at every question, choosing as the simulated player does. */
     private static Run savedAtEveryQuestion(String kind, long seed, int[] questions) {
         Road road = new Road(run(kind, seed));
-        SimPlayer sim = new SimPlayer(K, D);
+        SimPlayer sim = new SimPlayer(rk, D);
         int steps = 0;
         while (road.step() != Road.Step.OVER) {
             assertTrue(++steps < 1000, "the road goes round in circles");
@@ -68,6 +71,8 @@ class RunSaveTest {
                     Run.Learn l = r.learning();
                     assertNull(road.pick(l.options().indexOf(sim.leave(r, l))));
                 }
+                case CARDS -> assertNull(road.pick(sim.card(r, r.cardOffer())));
+                case EVOLVE -> assertNull(road.pick(sim.evolve(r, r.evolution()) ? 0 : 1));
                 case FIGHT -> {
                     Fight f = road.enter(null);
                     for (Unit u = f.advance(); u != null; u = f.advance()) Plays.answer(f, sim, u);
@@ -119,6 +124,44 @@ class RunSaveTest {
             }
         }
         assertTrue(questions[0] > 1000, questions[0] + " questions read back");
+    }
+
+    /** With the cards on: read back at every question (a card offer, an evolution too), the run ends as the rules' run. */
+    @Test
+    void aRunWithTheCardsReadBackAtEveryQuestionEndsAsTheRulesRun() {
+        int[] questions = {0};
+        rk = OldSavesTest.cards();
+        try {
+            for (String kind : List.of("coop", "solo")) {
+                for (long seed : List.of(1L, 2L, 3L, 74L, 77L)) {
+                    Run a = run(kind, seed);
+                    a.play(new SimPlayer(rk, D));
+                    Run b = savedAtEveryQuestion(kind, seed, questions);
+                    String where = kind + ", seed " + seed;
+                    assertEquals(a.won(), b.won(), where + ": won");
+                    assertEquals(a.cleared(), b.cleared(), where + ": cleared");
+                    assertEquals(a.minutes(), b.minutes(), 1e-9, where + ": minutes");
+                    assertEquals(a.supplies.potions, b.supplies.potions, where + ": potions");
+                    for (int i = 0; i < a.heroes.size(); i++) {
+                        assertEquals(a.cards(i), b.cards(i), where + ": seat " + i + "'s cards");
+                        assertEquals(a.evolutions(i), b.evolutions(i), where + ": seat " + i + "'s evolutions");
+                        assertEquals(a.deedCounts(i), b.deedCounts(i), where + ": seat " + i + "'s deeds");
+                        assertEquals(a.knotWait(i), b.knotWait(i), where + ": seat " + i + "'s knot wait");
+                    }
+                    for (int i = 0; i < a.party.size(); i++) {
+                        assertEquals(a.party.get(i).hp, b.party.get(i).hp, where + ": member " + i + "'s health");
+                        assertEquals(bar(a.party.get(i)), bar(b.party.get(i)), where + ": member " + i + "'s skills");
+                    }
+                }
+            }
+        } finally {
+            rk = K;
+        }
+        assertTrue(questions[0] > 300, questions[0] + " questions read back");
+    }
+
+    private static List<String> bar(Unit u) {
+        return u.kit.stream().map(s -> s.name + (s.evo == null ? "" : "/" + s.evo)).toList();
     }
 
     /** A road is saved at a question, never in a fight, and a file of another shape is refused, not misread. */

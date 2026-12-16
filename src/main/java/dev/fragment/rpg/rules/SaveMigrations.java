@@ -7,7 +7,7 @@ import com.google.gson.JsonObject;
 import java.util.List;
 
 /**
- * A saved run of any older shape brought up to today's, one small step at a time ({@code v1 → v2 → v3 → v4 → v5}), before
+ * A saved run of any older shape brought up to today's, one small step at a time ({@code v1 → v2 → v3 → v4 → v5 → v6}), before
  * {@link Run#fromJson} reads it. Each step has a golden file of its version under src/test/resources/saves
  * (OldSavesTest). Older versions are read forever: a step is never removed.
  *
@@ -41,6 +41,7 @@ public final class SaveMigrations {
         if (Json.whole(o, "v", 0) == 2) o = v2to3(o);
         if (Json.whole(o, "v", 0) == 3) o = v3to4(o);
         if (Json.whole(o, "v", 0) == 4) o = v4to5(o);
+        if (Json.whole(o, "v", 0) == 5) o = v5to6(o);
         return o;
     }
 
@@ -123,6 +124,20 @@ public final class SaveMigrations {
             for (int i = 0; heroes != null && i < heroes.size(); i++) st.add("");
             o.add("started", st);
         }
+        return o;
+    }
+
+    /**
+     * v5 to v6 (C2, Dec 16): the cards. A v5 run holds none: no card by seat, no knot waiting, no evolution, no deed
+     * counted, nothing offered; its checkpoint the same.
+     */
+    static JsonObject v5to6(JsonObject o) {
+        o.addProperty("v", 6);
+        if (!Json.has(o, "cards")) o.add("cards", new CardRun().toJson());
+        if (!Json.has(o, "cardOffers")) o.add("cardOffers", new JsonArray());
+        if (!Json.has(o, "evolving")) o.add("evolving", new JsonArray());
+        JsonObject cp = Json.has(o, "checkpoint") ? o.getAsJsonObject("checkpoint") : null;
+        if (cp != null && !Json.has(cp, "cards")) cp.add("cards", new CardRun().toJson());
         return o;
     }
 

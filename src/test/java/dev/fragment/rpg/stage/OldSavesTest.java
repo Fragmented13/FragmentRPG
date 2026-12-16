@@ -30,6 +30,18 @@ import org.junit.jupiter.api.TestFactory;
 class OldSavesTest {
     private static final Rules K = Rules.defaults();
     private static final RulesData D = RulesData.defaults();
+    /** The rules a save of the cards is written and read with: today's, with Rules.CARDS on. */
+    static Rules cards() {
+        Rules k = K.copy();
+        k.set("CARDS", 1);
+        return k;
+    }
+
+    /** Saves named for the cards (cards, evolve, evolved) are read with the cards on. */
+    static Rules rulesFor(String name) {
+        return name.contains("_cards") || name.contains("_evolve") ? cards() : K;
+    }
+
     static final Path DIR = Fixtures.root().resolve(Path.of("src", "test", "resources", "saves"));
 
     static List<Path> files() throws IOException {
@@ -50,16 +62,17 @@ class OldSavesTest {
         for (Path f : all) out.add(DynamicTest.dynamicTest(f.getFileName().toString(), () -> {
             String name = f.getFileName().toString();
             JsonObject o = read(f);
-            Road road = Road.fromJson(K, D, o.getAsJsonObject("road"));
+            Rules k = rulesFor(name);
+            Road road = Road.fromJson(k, D, o.getAsJsonObject("road"));
             Long.parseLong(o.get("seed").getAsString());
             assertEquals(name.contains("_coop_"), o.get("coop").getAsBoolean(), name + ": coop");
             String at = name.substring(name.lastIndexOf('_') + 1, name.length() - ".json".length());
             Road.Step want = switch (at) {
-                case "door", "seer", "started" -> Road.Step.DOORS;
+                case "door", "seer", "started", "evolved" -> Road.Step.DOORS;
                 default -> Road.Step.valueOf(at.toUpperCase(Locale.ROOT));
             };
             assertEquals(want, road.step(), name + ": the question it was saved at");
-            int steps = SaveScenes.playOut(road, new SimPlayer(K, D));
+            int steps = SaveScenes.playOut(road, new SimPlayer(k, D));
             assertTrue(road.run().over(), name + ": the run ends");
             assertTrue(steps > 0, name + ": it played");
         }));

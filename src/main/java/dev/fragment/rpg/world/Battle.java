@@ -1250,6 +1250,7 @@ final class Battle {
         skipped = true;                  // a run skipped through earns no unlock (review F9)
         int steps = 0;
         while (road.step() != Road.Step.OVER && road.step() != Road.Step.LEARN && road.step() != Road.Step.STYLE
+                && road.step() != Road.Step.CARDS && road.step() != Road.Step.EVOLVE
                 && road.step() != Road.Step.CLASS && road.step() != Road.Step.START && road.step() != Road.Step.COMPANIONS
                 && road.run().stage().stage < to && ++steps < 2000) {
             switch (road.step()) {
