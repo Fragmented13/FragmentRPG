@@ -99,6 +99,25 @@ class TablesTest {
         same(want, Fixtures.collect(out -> Sim.runlogTrades(K, D, 1, out)), "run_log_trades.txt");
     }
 
+    /**
+     * The cards that paint, under the set the game plays (SET=play, Rules.play()): coop and solo runs on two seeds, four subclasses, and three seeds where the rarer
+     * verbs fire, roll by roll with every offer and evolution: rules/tools/run_log_cards_d20.py's output.
+     */
+    @Test
+    void runsWithTheCardsAreTheModelsLineForLine() {
+        List<String> want = Fixtures.lines("rules", "traces", "d20", "run_log_cards.txt");
+        assertTrue(want.size() > 10000, "the model's run log of the cards is missing or short");
+        same(want, Fixtures.collect(out -> Sim.runlogCards(Rules.play(), D, out)), "run_log_cards.txt");
+    }
+
+    /** The set the game plays (SET=play): each of the model's first 300 runs for each of the four parties, line for line. */
+    @Test
+    void everyRunOfTheSetThatPlaysEndsWhereTheModelsDid() {
+        List<String> want = Fixtures.lines("rules", "traces", "d20", "run_lines_cards.txt");
+        assertEquals(1200, want.size());
+        same(want, Fixtures.collect(out -> Sim.lines(Rules.play(), D, 300, Parties.names(), out)), "run_lines_cards.txt");
+    }
+
     /** Each of the model's first 300 runs for each party, one by one: stages cleared, where it lost, potions bought, minutes. */
     @Test
     void everyRunEndsWhereTheModelsDid() {

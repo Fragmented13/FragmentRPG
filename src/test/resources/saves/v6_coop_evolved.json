@@ -1,0 +1,417 @@
+{
+  "seed": "14",
+  "coop": true,
+  "stage": 19,
+  "road": {
+    "run": {
+      "v": 6,
+      "heroes": [
+        "Tank",
+        "Warrior",
+        "Mage",
+        "Healer"
+      ],
+      "allies": [],
+      "failsAllowed": 2,
+      "rng": "3945307230840680415",
+      "level": 11,
+      "index": 18,
+      "fails": 1,
+      "minutes": 95.38166666666667,
+      "lostAt": [
+        9
+      ],
+      "over": false,
+      "begun": true,
+      "resting": false,
+      "rested": false,
+      "offered": [
+        "plain",
+        "plain"
+      ],
+      "door": "plain",
+      "spent": 0,
+      "dice": 0,
+      "breathed": false,
+      "supplies": {
+        "potions": 5,
+        "food": 4,
+        "bought": 23,
+        "kept": {}
+      },
+      "camps": 5,
+      "camped": false,
+      "tally": {
+        "counts": {
+          "camps": 11,
+          "breathers": 1,
+          "wentOn": 9,
+          "food": 11,
+          "diceGained": 9,
+          "diceSpent": 9,
+          "ambushes": 0,
+          "affixes": 16
+        },
+        "doors": {
+          "plain": 12,
+          "elite": 7,
+          "treasure": 1,
+          "trap": 0,
+          "shrine": 2
+        },
+        "powers": {
+          "Grit": 16,
+          "Onrush": 18,
+          "Draw Deep": 8,
+          "Daybreak": 14
+        },
+        "styles": {
+          "fire": 0,
+          "ice": 0,
+          "berserker": 0,
+          "crusader": 0,
+          "dawn": 0,
+          "seer": 0,
+          "warden": 0,
+          "juggernaut": 0
+        }
+      },
+      "party": [
+        {
+          "class": "Tank",
+          "hp": 156,
+          "carry": [
+            55,
+            2,
+            2,
+            1
+          ],
+          "kit": [
+            "Strike",
+            "Shield Bash",
+            "Hold the Line",
+            "Bulwark",
+            "Slam"
+          ]
+        },
+        {
+          "class": "Warrior",
+          "hp": 102,
+          "carry": [
+            0,
+            3,
+            2,
+            1
+          ],
+          "kit": [
+            "Strike",
+            "Heavy Blow",
+            "Cleave",
+            "Shatter",
+            "Sunder"
+          ]
+        },
+        {
+          "class": "Mage",
+          "hp": 72,
+          "carry": [
+            100,
+            2,
+            2,
+            1
+          ],
+          "kit": [
+            "Strike",
+            "Frost Bolt",
+            "Black Hole",
+            "Lava Wave",
+            "Earth Armor"
+          ]
+        },
+        {
+          "class": "Healer",
+          "hp": 90,
+          "carry": [
+            20,
+            1,
+            2,
+            1
+          ],
+          "kit": [
+            "Strike",
+            "Mend",
+            "Smite",
+            "Sanctuary",
+            "Ward"
+          ]
+        }
+      ],
+      "started": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "asks": [],
+      "offers": [],
+      "checkpoint": {
+        "index": 18,
+        "level": 11,
+        "health": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "carry": [
+          [
+            55,
+            2,
+            2,
+            1
+          ],
+          [
+            0,
+            3,
+            2,
+            1
+          ],
+          [
+            100,
+            2,
+            2,
+            1
+          ],
+          [
+            20,
+            1,
+            2,
+            1
+          ]
+        ],
+        "kits": [
+          [
+            "Strike",
+            "Shield Bash",
+            "Hold the Line",
+            "Bulwark",
+            "Slam"
+          ],
+          [
+            "Strike",
+            "Heavy Blow",
+            "Cleave",
+            "Shatter",
+            "Sunder"
+          ],
+          [
+            "Strike",
+            "Frost Bolt",
+            "Black Hole",
+            "Lava Wave",
+            "Earth Armor"
+          ],
+          [
+            "Strike",
+            "Mend",
+            "Smite",
+            "Sanctuary",
+            "Ward"
+          ]
+        ],
+        "potions": 5,
+        "food": 4,
+        "dice": 0,
+        "breathed": false,
+        "styles": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "camps": 5,
+        "kept": {},
+        "cards": {
+          "cards": {
+            "0": [
+              {
+                "id": "Shield Slam",
+                "rank": 2
+              },
+              {
+                "id": "Stubborn",
+                "rank": 2
+              },
+              {
+                "id": "Iron Hide",
+                "rank": 1
+              }
+            ],
+            "1": [
+              {
+                "id": "Keen Edge",
+                "rank": 2
+              },
+              {
+                "id": "Heavy Hand",
+                "rank": 1
+              },
+              {
+                "id": "Wide Swing",
+                "rank": 1
+              },
+              {
+                "id": "Scarred Hide",
+                "rank": 1
+              }
+            ],
+            "2": [
+              {
+                "id": "Scorch",
+                "rank": 1
+              },
+              {
+                "id": "Undertow",
+                "rank": 3
+              },
+              {
+                "id": "Frostbite",
+                "rank": 1
+              }
+            ],
+            "3": [
+              {
+                "id": "Long Dawn",
+                "rank": 2
+              },
+              {
+                "id": "Radiance",
+                "rank": 3
+              }
+            ]
+          },
+          "knotWait": {
+            "0": 1,
+            "1": 1
+          },
+          "evos": {
+            "0": [],
+            "1": [],
+            "2": [],
+            "3": [
+              "Noon Smite"
+            ]
+          },
+          "deeds": {
+            "1": {
+              "chill_kills": 4
+            },
+            "2": {
+              "chill_kills": 1
+            },
+            "3": {
+              "undead_smites": 4,
+              "chill_kills": 1
+            }
+          }
+        }
+      },
+      "cards": {
+        "cards": {
+          "0": [
+            {
+              "id": "Shield Slam",
+              "rank": 2
+            },
+            {
+              "id": "Stubborn",
+              "rank": 2
+            },
+            {
+              "id": "Iron Hide",
+              "rank": 1
+            }
+          ],
+          "1": [
+            {
+              "id": "Keen Edge",
+              "rank": 2
+            },
+            {
+              "id": "Heavy Hand",
+              "rank": 1
+            },
+            {
+              "id": "Wide Swing",
+              "rank": 1
+            },
+            {
+              "id": "Scarred Hide",
+              "rank": 1
+            }
+          ],
+          "2": [
+            {
+              "id": "Scorch",
+              "rank": 1
+            },
+            {
+              "id": "Undertow",
+              "rank": 3
+            },
+            {
+              "id": "Frostbite",
+              "rank": 1
+            }
+          ],
+          "3": [
+            {
+              "id": "Long Dawn",
+              "rank": 2
+            },
+            {
+              "id": "Radiance",
+              "rank": 3
+            }
+          ]
+        },
+        "knotWait": {
+          "0": 1,
+          "1": 1
+        },
+        "evos": {
+          "0": [],
+          "1": [],
+          "2": [],
+          "3": [
+            "Noon Smite"
+          ]
+        },
+        "deeds": {
+          "1": {
+            "chill_kills": 4
+          },
+          "2": {
+            "chill_kills": 1
+          },
+          "3": {
+            "undead_smites": 4,
+            "chill_kills": 1
+          }
+        }
+      },
+      "cardOffers": [],
+      "evolving": []
+    },
+    "step": "DOORS",
+    "doors": [
+      "PLAIN",
+      "PLAIN"
+    ],
+    "taken": "PLAIN",
+    "news": [],
+    "level": 11,
+    "drinksNext": false,
+    "styleAfterCamp": false
+  }
+}

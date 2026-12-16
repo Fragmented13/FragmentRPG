@@ -54,13 +54,21 @@ class RoadTest {
     };
 
     private static Run run(String kind, long seed) {
-        return new Run(K, D, Parties.heroes(D, kind), Parties.allies(D, kind), new Rng(seed), 2);
+        return run(K, kind, seed);
+    }
+
+    private static Run run(Rules k, String kind, long seed) {
+        return new Run(k, D, Parties.heroes(D, kind), Parties.allies(D, kind), new Rng(seed), 2);
+    }
+
+    static Run byRoad(String kind, long seed, List<String> said) {
+        return byRoad(K, kind, seed, said);
     }
 
     /** Plays a whole run through the road, choosing as the simulated player chooses, as the world plays the fights. */
-    static Run byRoad(String kind, long seed, List<String> said) {
-        Run r = run(kind, seed);
-        SimPlayer sim = new SimPlayer(K, D);
+    static Run byRoad(Rules k, String kind, long seed, List<String> said) {
+        Run r = run(k, kind, seed);
+        SimPlayer sim = new SimPlayer(k, D);
         Road road = new Road(r);
         int steps = 0;
         while (road.step() != Road.Step.OVER) {
@@ -94,6 +102,17 @@ class RoadTest {
                     List<Road.Choice> c = road.choices();
                     assertEquals(o.styles().size() + 1, c.size(), "a cell for each style offered, and Not now");
                     assertNull(road.pick(o.styles().indexOf(sim.style(r, o))));
+                }
+                case CARDS -> {
+                    dev.fragment.rpg.rules.CardRun.Offer o = r.cardOffer();
+                    List<Road.Choice> c = road.choices();
+                    assertEquals(o.slots().size(), c.size(), "a cell for each card offered");
+                    assertNull(road.pick(sim.card(r, o)));
+                }
+                case EVOLVE -> {
+                    List<Road.Choice> c = road.choices();
+                    assertEquals(List.of("Evolve", "Not now"), List.of(c.get(0).name(), c.get(1).name()));
+                    assertNull(road.pick(sim.evolve(r, r.evolution()) ? 0 : 1));
                 }
                 case LEARN -> {
                     Run.Learn l = r.learning();
@@ -138,6 +157,39 @@ class RoadTest {
                 assertArrayEquals(x.powers, y.powers, where + ": powers");
             }
         }
+    }
+
+    /** With the cards (Rules.CARDS) the road asks CARDS and EVOLVE, and a run through it is still the rules' run. */
+    @Test
+    void aRunWithTheCardsByTheRoadIsTheRulesRun() {
+        Rules k = K.copy();
+        k.set("CARDS", 1);
+        int cards = 0, evolves = 0;
+        for (String kind : List.of("coop", "solo")) {
+            for (long seed : List.of(1L, 2L, 3L, 4L, 74L, 77L)) {   // coop 74 and 77 evolve (run_log_cards.txt)
+                Run a = run(k, kind, seed);
+                a.play(new SimPlayer(k, D));
+                List<String> said = new java.util.ArrayList<>();
+                Run b = byRoad(k, kind, seed, said);
+                String where = kind + ", seed " + seed;
+                assertEquals(a.won(), b.won(), where + ": won");
+                assertEquals(a.cleared(), b.cleared(), where + ": cleared");
+                assertEquals(a.level(), b.level(), where + ": level");
+                assertEquals(a.minutes(), b.minutes(), 1e-9, where + ": minutes");
+                assertEquals(a.supplies.potions, b.supplies.potions, where + ": potions");
+                for (int seat = 0; seat < a.heroes.size(); seat++) {
+                    assertEquals(a.cards(seat), b.cards(seat), where + ": cards of seat " + seat);
+                    assertEquals(a.evolutions(seat), b.evolutions(seat), where + ": evolutions of seat " + seat);
+                    assertEquals(a.deedCounts(seat), b.deedCounts(seat), where + ": deeds of seat " + seat);
+                }
+                for (String s : said) {
+                    if (s.contains(": pick a card")) cards++;
+                    if (s.contains(" can become ")) evolves++;
+                }
+            }
+        }
+        assertTrue(cards > 20, cards + " card questions");
+        assertTrue(evolves > 0, "no run evolved a skill");
     }
 
     /** What the road says on its way: a level, a camp, a feast at an act's boss, a checkpoint, the end. */

@@ -72,9 +72,29 @@ public final class TextLog implements FightLog {
 
     @Override
     public void hit(Roll roll, Roll.Reading r, int damage, double soaked, boolean sidestepped, boolean smitten) {
+        hit(roll, r, damage, soaked, sidestepped, smitten, false, 0.0);
+    }
+
+    @Override
+    public void hit(Roll roll, Roll.Reading r, int damage, double soaked, boolean sidestepped, boolean smitten, boolean paintedCrit, double more) {
         out.accept("  " + roll.actor.name + " " + roll.skill.name + " " + r.target.name + ": rolls " + rolls(roll, r) + ", needs " + r.need() + ": "
-                + Dice.WORD[r.degree] + (sidestepped ? ", sidestepped: a graze" : "") + (smitten ? ", smitten" : "") + " for " + damage
-                + " (" + r.target.hp + " left)");
+                + (paintedCrit ? "crit (painted)" : Dice.WORD[r.degree]) + (sidestepped ? ", sidestepped: a graze" : "") + (smitten ? ", smitten" : "")
+                + (more != 0 ? ", " + Math.round(100 * more) + "% more" : "") + " for " + damage + " (" + r.target.hp + " left)");
+    }
+
+    @Override
+    public void painted(Unit holder, String card, String what) {
+        out.accept("    " + holder.name + "'s " + card + ": " + what);
+    }
+
+    @Override
+    public void skips(Unit unit) {
+        out.accept("  " + unit.name + " loses its action");
+    }
+
+    @Override
+    public void freeStrike(Unit striker) {
+        out.accept("  " + striker.name + ": a free Strike");
     }
 
     @Override

@@ -16,6 +16,7 @@ public final class Plays {
 
     /** Answers what the fight asks of the member it returned from advance(). */
     public static void answer(Fight f, Player p, Unit u) {
+        if (f.chooser == null) f.chooser = p;          // a card's free Strike goes where this player would strike
         switch (f.asks()) {
             case ORDER -> {
                 if (f.quickLeft()) {

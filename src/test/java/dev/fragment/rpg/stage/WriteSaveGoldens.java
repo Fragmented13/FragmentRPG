@@ -47,6 +47,21 @@ class WriteSaveGoldens {
             one(dir, "coop", "started", r -> r.step() == Road.Step.DOORS && r.doors() != null && r.stageNumber() >= 3);
             first = false;
         }
+        if (Run.SAVE_VERSION >= 6) {        // the cards (C2, Dec 16): written and read with Rules.CARDS on
+            rules = OldSavesTest.cards();
+            one(dir, "coop", "cards", r -> r.step() == Road.Step.CARDS && r.run().knotWait(0) + r.run().knotWait(1) + r.run().knotWait(2) > 0);
+            one(dir, "solo", "cards", r -> r.step() == Road.Step.CARDS && r.stageNumber() >= 8);
+            one(dir, "coop", "evolve", r -> r.step() == Road.Step.EVOLVE);
+            one(dir, "coop", "evolved", r -> r.step() == Road.Step.DOORS && r.doors() != null && evolved(r));
+            rules = K;
+        }
+    }
+
+    private static Rules rules = K;
+
+    private static boolean evolved(Road r) {
+        for (int seat = 0; seat < r.run().heroes.size(); seat++) if (!r.run().evolutions(seat).isEmpty()) return true;
+        return false;
     }
 
     private static boolean kept(Road r) {
@@ -62,8 +77,8 @@ class WriteSaveGoldens {
 
     private static void one(Path dir, String kind, String at, Predicate<Road> where) throws IOException {
         for (long seed = 1; seed <= 200; seed++) {
-            Road start = first ? SaveScenes.first(K, D, kind, seed, UNLOCKED) : SaveScenes.road(K, D, kind, seed);
-            Road r = SaveScenes.until(start, new SimPlayer(K, D), where);
+            Road start = first ? SaveScenes.first(K, D, kind, seed, UNLOCKED) : SaveScenes.road(rules, D, kind, seed);
+            Road r = SaveScenes.until(start, new SimPlayer(rules, D), where);
             if (r == null) continue;
             JsonObject o = SaveScenes.file(r, seed, kind.equals("coop"));
             Path f = dir.resolve("v" + Run.SAVE_VERSION + "_" + kind + "_" + at + ".json");

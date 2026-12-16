@@ -47,11 +47,14 @@ public final class Sim {
     private Sim() { }
 
     public static void main(String[] argv) {
-        Rules k = Rules.defaults();
+        // "play" (or SET=play): the set the game plays (Rules.play()), laid first; other KEY=value over it
+        boolean play = java.util.Arrays.asList(argv).contains("play") || java.util.Arrays.asList(argv).contains("SET=play");
+        Rules k = play ? Rules.play() : Rules.defaults();
         RulesData data = RulesData.defaults();
         List<String> args = new ArrayList<>(), kinds = new ArrayList<>();
         for (String a : argv) {
             int eq = a.indexOf('=');
+            if (a.equals("play") || a.equals("SET=play")) continue;
             if (eq > 0) k.set(a.substring(0, eq), Double.parseDouble(a.substring(eq + 1)));
             else if (a.equals("study")) kinds.addAll(Parties.study());
             else if (Parties.has(a)) kinds.add(a);
@@ -77,6 +80,7 @@ public final class Sim {
             case "lines" -> lines(k, data, arg > 0 ? arg : 300, kinds.isEmpty() ? Parties.names() : kinds, out);
             case "runlog" -> runlog(k, data, arg > 0 ? arg : 1, kinds.isEmpty() ? Parties.names() : kinds, out);
             case "runlog-trades" -> runlogTrades(k, data, arg > 0 ? arg : 1, out);
+            case "runlog-cards" -> runlogCards(k, data, out);
             case "cues" -> cues(k, data, arg > 0 ? arg : 1, out);
             case "pace" -> pace(k, data, arg > 0 ? arg : 200, kinds.isEmpty() ? List.of("coop", "solo") : kinds, out);
             case "letsgo" -> letsGo(k, data, arg > 0 ? arg : 10000, out);
@@ -629,40 +633,75 @@ public final class Sim {
                     UnitDef.Style st = start.get(run.heroes.get(seat).name);
                     if (st != null) run.startIn(run.party.get(seat), st);
                 }
-                while (!run.over()) {
-                    Run.Door[] doors = run.doors();
-                    Run.Door door = doors == null ? Run.Door.PLAIN : player.door(run, doors[0], doors[1]);
-                    Stage st = run.stage();
-                    // the fight is made inside enter(), and its first line (the order) comes with it: head it first
-                    List<String> held = new ArrayList<>();
-                    run.settle(player);
-                    Fight f = run.enter(door, new TextLog(held::add));
-                    StringBuilder b = new StringBuilder("stage " + st.stage + ":");
-                    for (Unit p : f.party) b.append(' ').append(p.name).append(' ').append(p.hp).append('/').append(p.maxHp);
-                    b.append(" |");
-                    for (int j = 0; j < f.foes.size(); j++) {
-                        Unit e = f.foes.get(j);
-                        b.append(j == 0 ? " " : ", ").append(e.name).append(e.affix != null ? " (" + e.affix.word + ")" : "").append(' ').append(e.maxHp);
-                    }
-                    b.append(" | potions ").append(run.supplies.potions).append(" food ").append(run.supplies.food).append(" dice ").append(run.dice())
-                            .append(f.ambush ? " ambush" : "");
-                    out.accept(b.toString());
-                    for (String line : held) out.accept(line);
-                    held.clear();
-                    Fight.Result res = playLogged(f, player, held, out);
-                    out.accept("-> " + (res.win ? "won" : "lost") + " in " + res.rounds + " rounds, flips " + res.flips + ", downs " + res.downs);
-                    run.done(f);
-                    run.settle(player);             // a style's deed asks before the rest
-                    if (run.resting()) {
-                        run.rest(run.feast() ? Run.Rest.CAMP : player.rest(run));
-                        run.settle(player);
-                        player.drinks(run);
-                        run.walk();
-                    }
-                }
+                playRunLogged(run, player, out);
                 out.accept("run " + kind + " " + i + ": cleared " + run.cleared() + " lost " + lostAt(run) + " bought " + run.supplies.bought
                         + " mins " + repr(run.minutes()));
             }
+        }
+    }
+
+    /** A whole run fight by fight, with the cards' lines where the model's run log prints them. */
+    static void playRunLogged(Run run, SimPlayer player, Consumer<String> out) {
+        while (!run.over()) {
+            Run.Door[] doors = run.doors();
+            Run.Door door = doors == null ? Run.Door.PLAIN : player.door(run, doors[0], doors[1]);
+            Stage st = run.stage();
+            // the fight is made inside enter(), and its first line (the order) comes with it: head it first
+            List<String> held = new ArrayList<>();
+            run.settle(player);
+            for (String line : run.notes()) out.accept(line);     // the cards' offers at the level-up (CARDS)
+            Fight f = run.enter(door, new TextLog(held::add));
+            f.chooser = player;
+            StringBuilder b = new StringBuilder("stage " + st.stage + ":");
+            for (Unit p : f.party) b.append(' ').append(p.name).append(' ').append(p.hp).append('/').append(p.maxHp);
+            b.append(" |");
+            for (int j = 0; j < f.foes.size(); j++) {
+                Unit e = f.foes.get(j);
+                b.append(j == 0 ? " " : ", ").append(e.name).append(e.affix != null ? " (" + e.affix.word + ")" : "").append(' ').append(e.maxHp);
+            }
+            b.append(" | potions ").append(run.supplies.potions).append(" food ").append(run.supplies.food).append(" dice ").append(run.dice())
+                    .append(f.ambush ? " ambush" : "");
+            out.accept(b.toString());
+            for (String line : held) out.accept(line);
+            held.clear();
+            Fight.Result res = playLogged(f, player, held, out);
+            out.accept("-> " + (res.win ? "won" : "lost") + " in " + res.rounds + " rounds, flips " + res.flips + ", downs " + res.downs);
+            run.done(f);
+            run.settle(player);             // a style's deed asks before the rest
+            for (String line : run.notes()) out.accept(line);     // the evolutions (CARDS)
+            if (run.resting()) {
+                run.rest(run.feast() ? Run.Rest.CAMP : player.rest(run));
+                run.settle(player);
+                for (String line : run.notes()) out.accept(line);     // the offers at a camp's level-up
+                player.drinks(run);
+                run.walk();
+            }
+        }
+    }
+
+    /**
+     * The runs of rules/tools/run_log_cards_d20.py, under the set the game plays (give it Rules.play()): coop and solo on
+     * seeds 77 and 78, four subclasses, coop on 4, 12, 14 and 51.
+     */
+    public static void runlogCards(Rules k, RulesData data, Consumer<String> out) {
+        SimPlayer player = new SimPlayer(k, data);
+        Object[][] runs = {{"coop", 77L, java.util.Map.of()}, {"solo", 77L, java.util.Map.of()}, {"coop", 78L, java.util.Map.of()},
+                {"solo", 78L, java.util.Map.of()}, {"coop", 77L, TRADE_SETS.get(0).getValue()}, {"coop", 4L, java.util.Map.of()},
+                {"coop", 12L, java.util.Map.of()}, {"coop", 14L, java.util.Map.of()}, {"coop", 51L, java.util.Map.of()}};
+        for (Object[] x : runs) {
+            String kind = (String) x[0];
+            @SuppressWarnings("unchecked")
+            java.util.Map<String, UnitDef.Style> start = (java.util.Map<String, UnitDef.Style>) x[2];
+            StringBuilder head = new StringBuilder("run " + kind + ", seed " + x[1] + ", SET=play");
+            for (String c : new String[]{"Tank", "Warrior", "Mage", "Healer"}) if (start.containsKey(c)) head.append(", ").append(c).append(' ').append(start.get(c).word);
+            out.accept(head.toString());
+            Run run = new Run(k, data, Parties.heroes(data, kind), Parties.allies(data, kind), new Rng((Long) x[1]), 2);
+            for (int seat = 0; seat < run.heroes.size(); seat++) {
+                UnitDef.Style st = start.get(run.heroes.get(seat).name);
+                if (st != null) run.startIn(run.party.get(seat), st);
+            }
+            playRunLogged(run, player, out);
+            out.accept("run " + kind + ": cleared " + run.cleared() + " lost " + lostAt(run) + " bought " + run.supplies.bought + " mins " + repr(run.minutes()));
         }
     }
 

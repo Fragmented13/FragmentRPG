@@ -1,0 +1,1003 @@
+{
+ "version": 1,
+ "note": "Growth as data (the review of Dec 16). A card is an upgrade with ranks or a knot that needs two others; an evolution changes one skill. 'mods' are numbers through param/sparam, one value a rank. 'paints' say what a face of the d20 does once rolled: paint, never push. The model (rules_d20.py) and the Java rules read this one file; docs/prompts.md has the meaning of every field.",
+ "cards": [
+  {
+   "id": "Kindle",
+   "cls": "Mage",
+   "kind": "up",
+   "tag": "fire",
+   "cap": 3,
+   "text": [
+    "Fire spells do 10% more",
+    "Fire spells do 20% more",
+    "Fire spells do 30% more, and their Burn lasts a turn longer"
+   ],
+   "mods": [
+    {
+     "key": "mult@element:fire",
+     "mul": [
+      1.1,
+      1.2,
+      1.3
+     ]
+    },
+    {
+     "key": "turns@element:fire",
+     "add": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "paints": []
+  },
+  {
+   "id": "Frostbite",
+   "cls": "Mage",
+   "kind": "up",
+   "tag": "ice",
+   "cap": 3,
+   "text": [
+    "Your Chill lands on a graze too",
+    "Your Chill lands on a graze too and lasts a turn longer",
+    "...and a chilled enemy whose die shows 1 or 2 loses its action"
+   ],
+   "mods": [
+    {
+     "key": "graze_kw@kw:chill",
+     "set": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "key": "turns@kw:chill",
+     "add": [
+      0,
+      1,
+      1
+     ]
+    }
+   ],
+   "paints": [
+    {
+     "on": "foe_any",
+     "from": 3,
+     "faces": [
+      1,
+      2
+     ],
+     "when": "any",
+     "if": {
+      "att_status": "chill"
+     },
+     "do": [
+      {
+       "verb": "lose_action"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Long Glow",
+   "cls": "Mage",
+   "kind": "up",
+   "tag": "arcane",
+   "cap": 3,
+   "text": [
+    "Afterglow fires on 14 or more",
+    "Afterglow fires on 13 or more",
+    "Afterglow fires on 12 or more"
+   ],
+   "mods": [
+    {
+     "key": "AFTERGLOW",
+     "add": [
+      -1,
+      -2,
+      -3
+     ]
+    }
+   ],
+   "paints": []
+  },
+  {
+   "id": "Undertow",
+   "cls": "Mage",
+   "kind": "up",
+   "tag": "arcane",
+   "cap": 3,
+   "text": [
+    "A kill by your spell gives back 8% of your mana",
+    "A kill by your spell gives back 12% of your mana",
+    "A kill by your spell gives back 16% of your mana"
+   ],
+   "mods": [],
+   "paints": [
+    {
+     "on": "own",
+     "faces": [
+      1,
+      20
+     ],
+     "when": "kill",
+     "if": {
+      "reach": "spell"
+     },
+     "do": [
+      {
+       "verb": "mana",
+       "of": "max",
+       "x": [
+        0.08,
+        0.12,
+        0.16
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Scorch",
+   "cls": "Mage",
+   "kind": "up",
+   "tag": "fire",
+   "cap": 3,
+   "text": [
+    "A burning target you hit on 16 or more takes its next Burn at once",
+    "...on 15 or more",
+    "...on 14 or more"
+   ],
+   "mods": [],
+   "paints": [
+    {
+     "on": "own",
+     "faces": [
+      [
+       16,
+       20
+      ],
+      [
+       15,
+       20
+      ],
+      [
+       14,
+       20
+      ]
+     ],
+     "when": "hit",
+     "if": {
+      "tgt_status": [
+       "burn"
+      ]
+     },
+     "do": [
+      {
+       "verb": "tick"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Scald Snap",
+   "cls": "Mage",
+   "kind": "knot",
+   "tag": "fire",
+   "cap": 1,
+   "needs": [
+    "Kindle",
+    "Frostbite"
+   ],
+   "text": [
+    "A spell that hits a target both burning and chilled ends both and does half again"
+   ],
+   "mods": [],
+   "paints": [
+    {
+     "on": "own",
+     "faces": [
+      1,
+      20
+     ],
+     "when": "hit",
+     "if": {
+      "reach": "spell",
+      "tgt_status": [
+       "burn",
+       "chill"
+      ]
+     },
+     "do": [
+      {
+       "verb": "more",
+       "x": 0.5
+      },
+      {
+       "verb": "end",
+       "s": [
+        "burn",
+        "chill"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Echo Well",
+   "cls": "Mage",
+   "kind": "knot",
+   "tag": "arcane",
+   "cap": 1,
+   "needs": [
+    "Long Glow",
+    "Undertow"
+   ],
+   "text": [
+    "An Afterglow that kills gives the spell's mana back"
+   ],
+   "mods": [],
+   "paints": [
+    {
+     "on": "own",
+     "faces": [
+      1,
+      20
+     ],
+     "when": "kill",
+     "if": {
+      "afterglow": true
+     },
+     "do": [
+      {
+       "verb": "mana",
+       "of": "cost",
+       "x": 1.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Heavy Hand",
+   "cls": "Warrior",
+   "kind": "up",
+   "tag": "blade",
+   "cap": 3,
+   "text": [
+    "Your blows on one target do 10% more",
+    "Your blows on one target do 20% more",
+    "Your blows on one target do 30% more"
+   ],
+   "mods": [
+    {
+     "key": "mult@target:one",
+     "mul": [
+      1.1,
+      1.2,
+      1.3
+     ]
+    }
+   ],
+   "paints": []
+  },
+  {
+   "id": "Wide Swing",
+   "cls": "Warrior",
+   "kind": "up",
+   "tag": "blade",
+   "cap": 3,
+   "text": [
+    "Your blows on several do 8% more",
+    "Your blows on several do 16% more",
+    "Your blows on several do 24% more"
+   ],
+   "mods": [
+    {
+     "key": "mult@target:all",
+     "mul": [
+      1.08,
+      1.16,
+      1.24
+     ]
+    }
+   ],
+   "paints": []
+  },
+  {
+   "id": "Keen Edge",
+   "cls": "Warrior",
+   "kind": "up",
+   "tag": "blade",
+   "cap": 3,
+   "text": [
+    "Your crit starts one face lower (never below 17)",
+    "Your crit starts two faces lower (never below 17)",
+    "...and your crits Stagger"
+   ],
+   "mods": [
+    {
+     "key": "crit_face",
+     "add": [
+      -1,
+      -2,
+      -2
+     ]
+    }
+   ],
+   "paints": [
+    {
+     "on": "own",
+     "from": 3,
+     "faces": [
+      1,
+      20
+     ],
+     "when": "crit",
+     "do": [
+      {
+       "verb": "status",
+       "s": "stagger",
+       "turns": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Riposte",
+   "cls": "Warrior",
+   "kind": "up",
+   "tag": "guard",
+   "cap": 3,
+   "text": [
+    "Payback answers a die of 6 or less",
+    "Payback answers a die of 7 or less",
+    "Payback answers a die of 8 or less"
+   ],
+   "mods": [
+    {
+     "key": "PAYBACK",
+     "add": [
+      1,
+      2,
+      3
+     ]
+    }
+   ],
+   "paints": []
+  },
+  {
+   "id": "Scarred Hide",
+   "cls": "Warrior",
+   "kind": "up",
+   "tag": "guard",
+   "cap": 3,
+   "text": [
+    "You take 4% less damage",
+    "You take 8% less damage",
+    "You take 12% less damage"
+   ],
+   "mods": [
+    {
+     "key": "taken",
+     "add": [
+      0.04,
+      0.08,
+      0.12
+     ]
+    }
+   ],
+   "paints": []
+  },
+  {
+   "id": "Counterweight",
+   "cls": "Warrior",
+   "kind": "knot",
+   "tag": "guard",
+   "cap": 1,
+   "needs": [
+    "Riposte",
+    "Heavy Hand"
+   ],
+   "text": [
+    "Your Payback is a Heavy Blow"
+   ],
+   "mods": [
+    {
+     "key": "PAYBACK_HEAVY",
+     "set": [
+      1
+     ]
+    }
+   ],
+   "paints": []
+  },
+  {
+   "id": "Reaping Arc",
+   "cls": "Warrior",
+   "kind": "knot",
+   "tag": "blade",
+   "cap": 1,
+   "needs": [
+    "Wide Swing",
+    "Keen Edge"
+   ],
+   "text": [
+    "A kill by a blow on several gives a free Strike at another enemy, once a turn"
+   ],
+   "mods": [],
+   "paints": [
+    {
+     "on": "own",
+     "faces": [
+      1,
+      20
+     ],
+     "when": "kill",
+     "if": {
+      "target": "all",
+      "once": "turn"
+     },
+     "do": [
+      {
+       "verb": "strike",
+       "at": "another"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Greater Mend",
+   "cls": "Healer",
+   "kind": "up",
+   "tag": "mend",
+   "cap": 3,
+   "text": [
+    "Your heals mend 8% more",
+    "Your heals mend 16% more",
+    "Your heals mend 24% more"
+   ],
+   "mods": [
+    {
+     "key": "heal",
+     "add": [
+      0.08,
+      0.16,
+      0.24
+     ]
+    }
+   ],
+   "paints": []
+  },
+  {
+   "id": "Radiance",
+   "cls": "Healer",
+   "kind": "up",
+   "tag": "light",
+   "cap": 3,
+   "text": [
+    "A Smite that hits on 16 or more also mends the most hurt ally for a third of its damage",
+    "...on 15 or more",
+    "...on 14 or more"
+   ],
+   "mods": [],
+   "paints": [
+    {
+     "on": "own",
+     "faces": [
+      [
+       16,
+       20
+      ],
+      [
+       15,
+       20
+      ],
+      [
+       14,
+       20
+      ]
+     ],
+     "when": "hit",
+     "if": {
+      "skill": [
+       "Smite"
+      ]
+     },
+     "do": [
+      {
+       "verb": "mend",
+       "who": "most_hurt",
+       "of": "dmg",
+       "x": 0.3333
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Kindly Light",
+   "cls": "Healer",
+   "kind": "up",
+   "tag": "light",
+   "cap": 3,
+   "text": [
+    "Your Strike that hits on 15 or more gives the most hurt ally a d4 on its next roll",
+    "...on 13 or more",
+    "...on 11 or more"
+   ],
+   "mods": [],
+   "paints": [
+    {
+     "on": "own",
+     "faces": [
+      [
+       15,
+       20
+      ],
+      [
+       13,
+       20
+      ],
+      [
+       11,
+       20
+      ]
+     ],
+     "when": "hit",
+     "if": {
+      "skill": [
+       "Strike"
+      ]
+     },
+     "do": [
+      {
+       "verb": "d4",
+       "who": "most_hurt"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Watchful",
+   "cls": "Healer",
+   "kind": "up",
+   "tag": "mend",
+   "cap": 3,
+   "text": [
+    "Vigil mends 20% more",
+    "Vigil mends 40% more",
+    "Vigil mends 60% more"
+   ],
+   "mods": [
+    {
+     "key": "VIGIL",
+     "mul": [
+      1.2,
+      1.4,
+      1.6
+     ]
+    }
+   ],
+   "paints": []
+  },
+  {
+   "id": "Long Dawn",
+   "cls": "Healer",
+   "kind": "up",
+   "tag": "light",
+   "cap": 2,
+   "text": [
+    "Daybreak holds a turn longer",
+    "Daybreak holds two turns longer"
+   ],
+   "mods": [
+    {
+     "key": "DAYBREAK",
+     "add": [
+      1,
+      2
+     ]
+    }
+   ],
+   "paints": []
+  },
+  {
+   "id": "Mercy's Edge",
+   "cls": "Healer",
+   "kind": "knot",
+   "tag": "mend",
+   "cap": 1,
+   "needs": [
+    "Greater Mend",
+    "Radiance"
+   ],
+   "text": [
+    "What your mend heals past full becomes a shield, up to a fifth of the ally's health"
+   ],
+   "mods": [
+    {
+     "key": "OVERHEAL_SHIELD",
+     "set": [
+      0.2
+     ]
+    }
+   ],
+   "paints": []
+  },
+  {
+   "id": "Dawnward",
+   "cls": "Healer",
+   "kind": "knot",
+   "tag": "light",
+   "cap": 1,
+   "needs": [
+    "Long Dawn",
+    "Watchful"
+   ],
+   "text": [
+    "Daybreak also mends each ally by Vigil's amount"
+   ],
+   "mods": [
+    {
+     "key": "DAWN_MEND",
+     "set": [
+      1
+     ]
+    }
+   ],
+   "paints": []
+  },
+  {
+   "id": "Shield Slam",
+   "cls": "Tank",
+   "kind": "up",
+   "tag": "shield",
+   "cap": 3,
+   "text": [
+    "Shield Bash and Slam do 10% more",
+    "Shield Bash and Slam do 20% more",
+    "Shield Bash and Slam do 30% more"
+   ],
+   "mods": [
+    {
+     "key": "mult@Shield Bash",
+     "mul": [
+      1.1,
+      1.2,
+      1.3
+     ]
+    },
+    {
+     "key": "mult@Slam",
+     "mul": [
+      1.1,
+      1.2,
+      1.3
+     ]
+    }
+   ],
+   "paints": []
+  },
+  {
+   "id": "Buckler",
+   "cls": "Tank",
+   "kind": "up",
+   "tag": "shield",
+   "cap": 3,
+   "text": [
+    "Your shields hold 10% more",
+    "Your shields hold 20% more",
+    "Your shields hold 30% more"
+   ],
+   "mods": [
+    {
+     "key": "shield",
+     "add": [
+      0.1,
+      0.2,
+      0.3
+     ]
+    }
+   ],
+   "paints": []
+  },
+  {
+   "id": "Stubborn",
+   "cls": "Tank",
+   "kind": "up",
+   "tag": "guard",
+   "cap": 3,
+   "text": [
+    "Grit mends 4% more of your health",
+    "Grit mends 8% more of your health",
+    "Grit mends 12% more of your health"
+   ],
+   "mods": [
+    {
+     "key": "GRIT",
+     "add": [
+      0.04,
+      0.08,
+      0.12
+     ]
+    }
+   ],
+   "paints": []
+  },
+  {
+   "id": "Goad",
+   "cls": "Tank",
+   "kind": "up",
+   "tag": "taunt",
+   "cap": 3,
+   "text": [
+    "A blow of yours that hits on 16 or more goads its target: its next attack goes at you",
+    "...on 15 or more",
+    "...on 14 or more"
+   ],
+   "mods": [],
+   "paints": [
+    {
+     "on": "own",
+     "faces": [
+      [
+       16,
+       20
+      ],
+      [
+       15,
+       20
+      ],
+      [
+       14,
+       20
+      ]
+     ],
+     "when": "hit",
+     "do": [
+      {
+       "verb": "goad",
+       "turns": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Iron Hide",
+   "cls": "Tank",
+   "kind": "up",
+   "tag": "guard",
+   "cap": 3,
+   "text": [
+    "You take 4% less damage",
+    "You take 8% less damage",
+    "You take 12% less damage"
+   ],
+   "mods": [
+    {
+     "key": "taken",
+     "add": [
+      0.04,
+      0.08,
+      0.12
+     ]
+    }
+   ],
+   "paints": []
+  },
+  {
+   "id": "Unmoved",
+   "cls": "Tank",
+   "kind": "knot",
+   "tag": "guard",
+   "cap": 1,
+   "needs": [
+    "Stubborn",
+    "Iron Hide"
+   ],
+   "text": [
+    "Once a fight, Grit under a third of your health costs no use"
+   ],
+   "mods": [
+    {
+     "key": "GRIT_FREE",
+     "set": [
+      1
+     ]
+    }
+   ],
+   "paints": []
+  },
+  {
+   "id": "Lightning Rod",
+   "cls": "Tank",
+   "kind": "knot",
+   "tag": "taunt",
+   "cap": 1,
+   "needs": [
+    "Goad",
+    "Shield Slam"
+   ],
+   "text": [
+    "A Slam that hits on 15 or more goads every enemy it hit"
+   ],
+   "mods": [],
+   "paints": [
+    {
+     "on": "own",
+     "faces": [
+      15,
+      20
+     ],
+     "when": "hit",
+     "if": {
+      "skill": [
+       "Slam"
+      ]
+     },
+     "do": [
+      {
+       "verb": "goad",
+       "turns": 1,
+       "who": "all_hit"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "evolutions": [
+  {
+   "id": "Glacier Lance",
+   "cls": "Mage",
+   "base": "Frost Bolt",
+   "needs": {
+    "Frostbite": 3
+   },
+   "deed": {
+    "count": "chill_kills",
+    "at": 3,
+    "text": "3 kills of chilled enemies"
+   },
+   "text": "Chills on any face that lands. A chilled target it hits on 17 or more loses its next action",
+   "fields": {
+    "chance": 1.0,
+    "graze_kw": 1
+   },
+   "paints": [
+    {
+     "on": "own",
+     "faces": [
+      17,
+      20
+     ],
+     "when": "hit",
+     "if": {
+      "tgt_status": [
+       "chill"
+      ]
+     },
+     "do": [
+      {
+       "verb": "skip",
+       "turns": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Quake Blow",
+   "cls": "Warrior",
+   "base": "Heavy Blow",
+   "needs": {
+    "Heavy Hand": 3
+   },
+   "deed": {
+    "count": "buffets",
+    "at": 5,
+    "text": "5 Buffets landed"
+   },
+   "text": "Buffets, with the rider read 3 lower. On 18 or more it also Staggers",
+   "fields": {
+    "kw": "buffet",
+    "turns": 2,
+    "chance": 0.6,
+    "rider_off": -3
+   },
+   "paints": [
+    {
+     "on": "own",
+     "faces": [
+      18,
+      20
+     ],
+     "when": "hit",
+     "do": [
+      {
+       "verb": "status",
+       "s": "stagger",
+       "turns": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Noon Smite",
+   "cls": "Healer",
+   "base": "Smite",
+   "needs": {
+    "Radiance": 3
+   },
+   "deed": {
+    "count": "undead_smites",
+    "at": 3,
+    "text": "3 undead destroyed by Smite"
+   },
+   "text": "Against the undead its crit starts at 16",
+   "fields": {},
+   "paints": [
+    {
+     "on": "own",
+     "faces": [
+      16,
+      20
+     ],
+     "when": "hit",
+     "if": {
+      "tgt_kind": "undead"
+     },
+     "do": [
+      {
+       "verb": "crit"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Bell Ringer",
+   "cls": "Tank",
+   "base": "Shield Bash",
+   "needs": {
+    "Shield Slam": 3
+   },
+   "deed": null,
+   "text": "Its Stagger is read 3 lower. On 18 or more the enemy beside its target is Staggered too",
+   "fields": {
+    "rider_off": -3
+   },
+   "paints": [
+    {
+     "on": "own",
+     "faces": [
+      18,
+      20
+     ],
+     "when": "hit",
+     "do": [
+      {
+       "verb": "status",
+       "s": "stagger",
+       "turns": 2,
+       "who": "beside"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -3,6 +3,8 @@ package dev.fragment.rpg.stage;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import dev.fragment.rpg.rules.CardRun;
+import dev.fragment.rpg.rules.Cards;
 import dev.fragment.rpg.rules.Fight;
 import dev.fragment.rpg.rules.FightLog;
 import dev.fragment.rpg.rules.Rules;
@@ -31,9 +33,14 @@ import java.util.Locale;
  * go, the new one last (Angel, Dec 12); then the doors, or the potions. STYLE comes where a style's deed was done
  * (after a won fight, before its rest or feast; after a camp, the Seer's): a cell for each style offered and "Not now"
  * last (Angel, Dec 13: the event asks, and "Not now" waits for the next deed).
+ *
+ * <p>With the cards (Rules.CARDS; the review of Dec 16, "Growth as data"): CARDS comes where a level does, before LEARN,
+ * at each even level for each hero in seat order: its three cards as cells, the simulated player's pick raised by
+ * nothing (the rules drew it; another cell takes that card instead). EVOLVE comes after a mini-boss or a boss, before
+ * the rest: the evolution's card, then "Not now". Styles are not offered mid-run with the cards (Run.offer).
  */
 public final class Road {
-    public enum Step { DOORS, LEARN, STYLE, FIGHT, REST, DRINKS, OVER, CLASS, START, COMPANIONS }
+    public enum Step { DOORS, LEARN, STYLE, FIGHT, REST, DRINKS, OVER, CLASS, START, COMPANIONS, CARDS, EVOLVE }
 
     /** The classes a hero played alone may be (CLASS), in the cells' order. */
     public static final List<String> CLASSES = List.of("Tank", "Warrior", "Mage", "Healer");
@@ -88,6 +95,16 @@ public final class Road {
      * yet. A style taken starts as {@link Run#startIn}.
      */
     public static Road first(Run run, java.util.Set<UnitDef.Style> unlocked) {
+        return first(run, unlocked, 2);
+    }
+
+    /**
+     * The run's first question at a level (stage.json's firstQuestion, Dec 16): 0 never asked (the plain road); 1 only
+     * START, for each hero with a style its player unlocked, so the party never changes; 2 all three (CLASS, START,
+     * COMPANIONS) as {@link #first(Run, java.util.Set)}.
+     */
+    public static Road first(Run run, java.util.Set<UnitDef.Style> unlocked, int level) {
+        if (level <= 0) return new Road(run);
         Road r = new Road(run, Step.CLASS);
         r.level = run.level();
         Setup s = new Setup();
@@ -102,8 +119,9 @@ public final class Road {
         s.allies = Math.max(0, pick);
         s.styles = new UnitDef.Style[s.heroes.size()];
         if (unlocked != null) s.unlocked.addAll(unlocked);
+        s.startOnly = level == 1;
         r.setup = s;
-        if (s.alone) r.step = Step.CLASS;
+        if (s.alone && !s.startOnly) r.step = Step.CLASS;
         else r.startFrom(0);
         return r;
     }
@@ -115,6 +133,8 @@ public final class Road {
         int allies;
         UnitDef.Style[] styles;
         int seat;
+        /** Only START is asked (firstQuestion 1): no class, no companions; the party stays as the run was made. */
+        boolean startOnly;
         final java.util.Set<UnitDef.Style> unlocked = java.util.EnumSet.noneOf(UnitDef.Style.class);
 
         JsonObject toJson() {
@@ -131,6 +151,7 @@ public final class Road {
             JsonArray u = new JsonArray();
             for (UnitDef.Style x : unlocked) u.add(x.word);
             o.add("unlocked", u);
+            if (startOnly) o.addProperty("startOnly", true);
             return o;
         }
 
@@ -146,6 +167,7 @@ public final class Road {
                 s.styles[i] = w.isEmpty() ? null : UnitDef.Style.valueOf(w.toUpperCase(Locale.ROOT));
             }
             s.seat = o.get("seat").getAsInt();
+            s.startOnly = o.has("startOnly") && o.get("startOnly").getAsBoolean();
             for (JsonElement e : o.getAsJsonArray("unlocked")) {
                 for (UnitDef.Style x : UnitDef.Style.values()) if (x.word.equals(e.getAsString())) s.unlocked.add(x);
             }
@@ -172,7 +194,7 @@ public final class Road {
                 }
             }
         }
-        if (setup.alone && step != Step.COMPANIONS) {
+        if (setup.alone && !setup.startOnly && step != Step.COMPANIONS) {
             step = Step.COMPANIONS;
             return;
         }
@@ -185,7 +207,7 @@ public final class Road {
         setup = null;
         List<UnitDef> heroes = new ArrayList<>(), allies = new ArrayList<>();
         for (String n : s.heroes) heroes.add(run.data.hero(n));
-        if (s.alone) for (String n : COMPANIONS.get(s.allies)) allies.add(run.data.ally(n));
+        if (s.alone && !s.startOnly) for (String n : COMPANIONS.get(s.allies)) allies.add(run.data.ally(n));
         else allies.addAll(run.allies);
         if (!heroes.equals(run.heroes) || !allies.equals(run.allies)) {
             run = new Run(k, run.data, heroes, allies, run.rng, run.failsAllowed);
@@ -257,6 +279,9 @@ public final class Road {
         if (r.setup == null && (r.step == Step.CLASS || r.step == Step.START || r.step == Step.COMPANIONS)) {
             throw new IllegalArgumentException("a road saved at the run's first question with no answers");
         }
+        // a road saved at a card or an evolution the run no longer holds (a card gone from the game, the cards off): on
+        if (r.step == Step.CARDS && r.run.cardOffer() == null) r.cardsOr(r.drinksNext);
+        if (r.step == Step.EVOLVE && r.run.evolution() == null) r.evolveOr();
         return r;
     }
 
@@ -312,6 +337,8 @@ public final class Road {
             case START -> "Start as?";
             case COMPANIONS -> "Who walks with you?";
             case STYLE -> "Take a style?";
+            case CARDS -> "Pick a card";
+            case EVOLVE -> "Evolve?";
             case REST -> "Rest?";
             case DRINKS -> "Potions";
             case FIGHT -> "Fight";
@@ -359,6 +386,15 @@ public final class Road {
             }
             case CLASS -> {
                 for (String n : CLASSES) out.add(heroClass(run.data.hero(n)));
+            }
+            case CARDS -> {
+                CardRun.Offer o = run.cardOffer();
+                for (String id : o.slots()) out.add(card(o, id));
+            }
+            case EVOLVE -> {
+                CardRun.Evolved e = run.evolution();
+                out.add(evolution(e));
+                out.add(notYet(e));
             }
             case START -> {
                 UnitDef d = run.data.hero(setup.heroes.get(setup.seat));
@@ -414,6 +450,22 @@ public final class Road {
                         ? ": she rolls two dice and keeps them, " + kept.get(0) + " and " + kept.get(1) : "")
                         : u.name + ": not now. The next deed of either style asks again");
                 styleOr();
+            }
+            case CARDS -> {
+                CardRun.Offer o = run.cardOffer();
+                run.pickCard(i);
+                String id = o.slots().get(i);
+                news.add(run.party.get(o.seat()).name + " takes " + id + " " + roman(run.cards(o.seat()).get(id)));
+                cardsOr(drinksNext);
+            }
+            case EVOLVE -> {
+                CardRun.Evolved e = run.evolution();
+                Cards.Evo evo = Cards.defaults().evo(e.evo());
+                run.evolve(i == 0);
+                String who = run.party.get(e.seat()).name;
+                news.add(i == 0 ? who + "'s " + evo.base() + " becomes " + evo.id()
+                        : who + ": not now. " + evo.base() + " stays as it is, and asks again after the next mini-boss or boss");
+                evolveOr();
             }
             case CLASS -> {
                 setup.heroes.set(0, CLASSES.get(i));
@@ -482,8 +534,7 @@ public final class Road {
             return;
         }
         if (run.resting()) {
-            styleAfterCamp = false;
-            styleOr();
+            evolveOr();
             return;
         }
         // lost with a loss left: back at the checkpoint, the party as it was there
@@ -518,6 +569,31 @@ public final class Road {
         }
     }
 
+    /** EVOLVE while an evolution waits for its answer (after a mini-boss or a boss); else the styles, then the rest. */
+    private void evolveOr() {
+        CardRun.Evolved e = run.evolution();
+        if (e != null) {
+            Cards.Evo evo = Cards.defaults().evo(e.evo());
+            news.add(run.party.get(e.seat()).name + "'s " + evo.base() + " can become " + evo.id());
+            step = Step.EVOLVE;
+            return;
+        }
+        styleAfterCamp = false;
+        styleOr();
+    }
+
+    /** CARDS while a hero is offered cards (a level reached); else the skills to let go, then the potions or the doors. */
+    private void cardsOr(boolean drinks) {
+        CardRun.Offer o = run.cardOffer();
+        drinksNext = drinks;
+        if (o != null) {
+            if (step != Step.CARDS) news.add(run.party.get(o.seat()).name + " reached level " + o.level() + ": pick a card");
+            step = Step.CARDS;
+            return;
+        }
+        learnOr(drinks);
+    }
+
     private static String offered(Run.Offer o) {
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < o.styles().size(); i++) b.append(i == 0 ? "" : " or ").append("a ").append(o.styles().get(i).label);
@@ -531,13 +607,13 @@ public final class Road {
         }
         doors = run.doors();            // a party a level short of the stage grows here (Run.begin)
         levelled();
-        learnOr(false);
+        cardsOr(false);
     }
 
     /** After a rest: a level a camp brought, then any skill it brought past the bar, then the potions. */
     private void rested() {
         levelled();
-        learnOr(true);
+        cardsOr(true);
     }
 
     /** LEARN while a hero has a skill to let go; else the potions (after a rest) or the doors. */
@@ -712,6 +788,68 @@ public final class Road {
         lines.add(new Line("Kept", "for the rest of the run"));
         return new Choice(picture, st.label, null, true, "Become a " + st.label, who, lines.subList(0, Math.min(4, lines.size())),
                 "Click anywhere to take it");
+    }
+
+    // ---- the cards
+
+    /** A card's rank in the cards' own numerals. */
+    public static String roman(int rank) {
+        return List.of("I", "II", "III", "IV", "V").get(Math.max(1, Math.min(5, rank)) - 1);
+    }
+
+    /** The widest a card line's value is cut to (the card's value label, 300 px of the game's 15 pt font). */
+    public static final int CARD_TEXT = 40;
+
+    /** A card's or an evolution's text as card lines: the first under a label, the rest under none, n at most. */
+    public static List<Line> wrap(String label, String text, int n) {
+        List<Line> out = new ArrayList<>();
+        StringBuilder b = new StringBuilder();
+        for (String w : text.split(" ")) {
+            if (b.length() > 0 && b.length() + 1 + w.length() > CARD_TEXT) {
+                out.add(new Line(out.isEmpty() ? label : "", b.toString()));
+                b.setLength(0);
+            }
+            b.append(b.length() == 0 ? "" : " ").append(w);
+        }
+        if (b.length() > 0) out.add(new Line(out.isEmpty() ? label : "", b.toString()));
+        if (out.size() > n) throw new IllegalArgumentException("a card's text takes more than " + n + " lines: " + text);
+        return out;
+    }
+
+    /** The skill whose picture stands for a card, until the art pass: its class's. */
+    private Choice card(CardRun.Offer o, String id) {
+        Cards.Card c = Cards.defaults().card(id);
+        int held = run.cards(o.seat()).getOrDefault(id, 0);
+        int rank = id.equals(o.taken()) ? held : held + 1;
+        List<Line> lines = new ArrayList<>();
+        String kind;
+        if (c.knot()) {
+            kind = run.party.get(o.seat()).name + "'s knot";
+            lines.add(new Line("Ties", String.join(" and ", c.needs())));
+        } else {
+            kind = run.party.get(o.seat()).name + "'s card";
+            lines.add(new Line("Rank", roman(rank) + " of " + roman(c.cap()) + (rank == 1 ? ", new" : "")));
+        }
+        lines.addAll(wrap("Does", c.text().get(Math.min(rank, c.text().size()) - 1), 3));
+        return new Choice(classPicture(c.cls()), id, c.knot() ? "knot" : roman(rank), true, id + (c.knot() ? "" : " " + roman(rank)),
+                kind, lines, "Click anywhere to take it");
+    }
+
+    private Choice evolution(CardRun.Evolved e) {
+        Cards.Evo evo = Cards.defaults().evo(e.evo());
+        List<Line> lines = new ArrayList<>();
+        lines.add(new Line("Becomes", evo.base() + " becomes " + evo.id()));
+        lines.addAll(wrap("Does", String.join(" ", evo.text()), 3));
+        return new Choice(SKILL + evo.base(), "Evolve", null, true, evo.id(), run.party.get(e.seat()).name + "'s evolution", lines,
+                "Click anywhere to evolve");
+    }
+
+    private Choice notYet(CardRun.Evolved e) {
+        Cards.Evo evo = Cards.defaults().evo(e.evo());
+        List<Line> lines = new ArrayList<>();
+        lines.add(new Line("Skill", evo.base() + " stays as it is"));
+        lines.add(new Line("Asks again", "after the next mini-boss or boss"));
+        return new Choice("on", "Not now", null, true, "Not now", run.party.get(e.seat()).name, lines, "Click anywhere to wait");
     }
 
     // ---- the run's first question

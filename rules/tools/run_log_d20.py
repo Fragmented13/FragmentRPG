@@ -23,6 +23,7 @@ def logged(party, foes, rng, state=None, log=None, ambush=False):
 
 
 M.fight = logged
+M.NOTE = print                      # the cards' offers and evolutions (CARDS=1), in the run's log
 args = sys.argv[1:]
 n = int(args[0]) if args and args[0].isdigit() else 1
 kinds = [a for a in args if a in M.PARTIES] or list(M.PARTIES)

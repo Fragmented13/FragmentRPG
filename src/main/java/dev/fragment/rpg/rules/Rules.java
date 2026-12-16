@@ -160,6 +160,22 @@ public final class Rules {
      * "worn" modifiers. 0: a style started is the style alone.
      */
     public int TRADES;
+
+    /** Is a subclass's price paid? TRADES, or CARDS (a hero that starts in a subclass pays it): the model's trades(). */
+    public boolean trades() {
+        return TRADES != 0 || CARDS != 0;
+    }
+    /**
+     * Cards that paint (the review of Dec 16; rpg/cards.json; docs/prompts.md "Growth as data"): 1, the pool is offered
+     * at every even level, no style is taken mid-run and a hero that starts in a subclass pays its price. 0: nothing of
+     * the cards draws a die or changes a choice. The offer's numbers: UP_OFFER cards, UP_LEAN the lean to a held card,
+     * UP_TAG_W a held tag's weight, KNOT_START and KNOT_STEP a knot's chance, UP_NEW_MIN a new card in an offer of
+     * rank-ups; the simulated player's pick, PICK_KNOT and PICK_HELD; EVOLVE and EVO_MAX the evolutions.
+     */
+    public int CARDS, UP_OFFER, UP_NEW_MIN, EVOLVE, EVO_MAX;
+    public double UP_LEAN, UP_TAG_W, KNOT_START, KNOT_STEP, PICK_KNOT, PICK_HELD;
+    /** The cards' switches, read through Param where their rules live (a card sets them on its holder). */
+    public double PAYBACK_HEAVY, OVERHEAL_SHIELD, DAWN_MEND, GRIT_FREE;
     /**
      * The Seer, as the reference model's player keeps her (the rules place her dice by these two): a kept die of
      * SEER_LOW or less goes on the enemy's shown attack that would hurt most, one of SEER_HIGH or more is her own roll.
@@ -222,6 +238,26 @@ public final class Rules {
     private Rules() { }
 
     /** The numbers in this jar's rules.json. Fails if the file leaves one out. */
+    /** The set the game plays (rpg/play.json, the model's SETS[PLAY], written by export_d20.py). */
+    public static final String PLAY_FILE = "rpg/play.json";
+
+    /**
+     * The rules the installed game plays (Dec 16, since 0.2.0): the defaults with the model's set "play" laid over them,
+     * key by key as the model's setting() takes them ("CARDS", or "BOSS.dmg" for an enemy kind's number). Every test
+     * and fixture still plays {@link #defaults()}.
+     */
+    public static Rules play() {
+        Rules k = defaults();
+        try (InputStream in = Rules.class.getClassLoader().getResourceAsStream(PLAY_FILE)) {
+            if (in == null) throw new IllegalStateException(PLAY_FILE + " is not in the jar");
+            JsonObject o = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+            for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("keys").entrySet()) k.set(e.getKey(), e.getValue().getAsDouble());
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("cannot read " + PLAY_FILE, e);
+        }
+        return k;
+    }
+
     public static Rules defaults() {
         Rules k = new Rules();
         try (InputStream in = Rules.class.getClassLoader().getResourceAsStream(FILE)) {

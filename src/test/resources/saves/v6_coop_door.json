@@ -1,0 +1,243 @@
+{
+  "seed": "1",
+  "coop": true,
+  "stage": 8,
+  "road": {
+    "run": {
+      "v": 6,
+      "heroes": [
+        "Tank",
+        "Warrior",
+        "Mage",
+        "Healer"
+      ],
+      "allies": [],
+      "failsAllowed": 2,
+      "rng": "2369494513272133557",
+      "level": 4,
+      "index": 7,
+      "fails": 0,
+      "minutes": 23.56166666666666,
+      "lostAt": [],
+      "over": false,
+      "begun": true,
+      "resting": false,
+      "rested": false,
+      "offered": [
+        "plain",
+        "plain"
+      ],
+      "door": "plain",
+      "spent": 0,
+      "dice": 1,
+      "breathed": true,
+      "supplies": {
+        "potions": 4,
+        "food": 4,
+        "bought": 6,
+        "kept": {}
+      },
+      "camps": 0,
+      "camped": false,
+      "tally": {
+        "counts": {
+          "camps": 2,
+          "breathers": 1,
+          "wentOn": 4,
+          "food": 4,
+          "diceGained": 2,
+          "diceSpent": 1,
+          "ambushes": 0,
+          "affixes": 4
+        },
+        "doors": {
+          "plain": 1,
+          "elite": 3,
+          "treasure": 1,
+          "trap": 1,
+          "shrine": 1
+        },
+        "powers": {
+          "Grit": 5,
+          "Onrush": 5,
+          "Draw Deep": 3,
+          "Daybreak": 4
+        },
+        "styles": {
+          "fire": 0,
+          "ice": 0,
+          "berserker": 0,
+          "crusader": 0,
+          "dawn": 0,
+          "seer": 0,
+          "warden": 0,
+          "juggernaut": 0
+        }
+      },
+      "party": [
+        {
+          "class": "Tank",
+          "hp": 73,
+          "carry": [
+            60,
+            0,
+            1,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Shield Bash",
+            "Taunt"
+          ]
+        },
+        {
+          "class": "Warrior",
+          "hp": 72,
+          "carry": [
+            20,
+            0,
+            0,
+            1
+          ],
+          "kit": [
+            "Strike",
+            "Heavy Blow",
+            "Cleave"
+          ]
+        },
+        {
+          "class": "Mage",
+          "hp": 54,
+          "carry": [
+            100,
+            0,
+            1,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Fireball",
+            "Frost Bolt"
+          ]
+        },
+        {
+          "class": "Healer",
+          "hp": 66,
+          "carry": [
+            20,
+            0,
+            0,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Mend",
+            "Smite"
+          ]
+        }
+      ],
+      "started": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "asks": [],
+      "offers": [],
+      "checkpoint": {
+        "index": 5,
+        "level": 3,
+        "health": [
+          0.7708333333333334,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "carry": [
+          [
+            100,
+            1,
+            1,
+            0
+          ],
+          [
+            20,
+            1,
+            0,
+            1
+          ],
+          [
+            100,
+            1,
+            1,
+            0
+          ],
+          [
+            40,
+            0,
+            1,
+            0
+          ]
+        ],
+        "kits": [
+          [
+            "Strike",
+            "Shield Bash",
+            "Taunt"
+          ],
+          [
+            "Strike",
+            "Heavy Blow",
+            "Cleave"
+          ],
+          [
+            "Strike",
+            "Fireball",
+            "Frost Bolt"
+          ],
+          [
+            "Strike",
+            "Mend",
+            "Smite"
+          ]
+        ],
+        "potions": 5,
+        "food": 3,
+        "dice": 1,
+        "breathed": false,
+        "styles": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "camps": 0,
+        "kept": {},
+        "cards": {
+          "cards": {},
+          "knotWait": {},
+          "evos": {},
+          "deeds": {}
+        }
+      },
+      "cards": {
+        "cards": {},
+        "knotWait": {},
+        "evos": {},
+        "deeds": {}
+      },
+      "cardOffers": [],
+      "evolving": []
+    },
+    "step": "DOORS",
+    "doors": [
+      "PLAIN",
+      "PLAIN"
+    ],
+    "taken": "SHRINE",
+    "news": [],
+    "level": 4,
+    "drinksNext": false,
+    "styleAfterCamp": false
+  }
+}

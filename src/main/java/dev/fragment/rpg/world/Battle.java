@@ -202,7 +202,7 @@ final class Battle {
         this.player = player;
         this.id = player.getUuid();
         this.road = road;
-        this.k = road != null ? road.run().k : Rules.defaults();
+        this.k = road != null ? road.run().k : Rules.play();
         this.data = road != null ? road.run().data : RulesData.defaults();
         this.actions = Actions.defaults();
         this.look = look;
@@ -240,7 +240,7 @@ final class Battle {
      */
     static String startRun(RpgPlugin plugin, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, long seed, boolean coop) {
         if (Battles.get(player.getUuid()) != null) return "You are in a fight already (/rpg stop ends it).";
-        Rules k = Rules.defaults();
+        Rules k = Rules.play();
         RulesData data = RulesData.defaults();
         List<UnitDef> heroes = new ArrayList<>(), allies = new ArrayList<>();
         if (coop) {
@@ -250,8 +250,9 @@ final class Battle {
             for (String n : new String[]{"Bear", "Wolf", "Owl"}) allies.add(data.ally(n));
         }
         Run run = new Run(k, data, heroes, allies, new Rng(seed), RUN_LOSSES);
-        // the run's first question (class, styles, companions), when stage.json's firstQuestion is 1; off by default
-        Road road = plugin.look().num("firstQuestion", 0) != 0 ? Road.first(run, unlocked(plugin, player.getUuid())) : new Road(run);
+        // the run's first question by stage.json's firstQuestion: 0 never; 1 only "start as" (shipped, Dec 16: with the
+        // cards no style is offered mid-run, so this is the way into a subclass); 2 class, start as and companions
+        Road road = Road.first(run, unlocked(plugin, player.getUuid()), (int) plugin.look().num("firstQuestion", 1));
         return start(plugin, store, ref, player, world, seed, coop, null, road);
     }
 
@@ -579,6 +580,16 @@ final class Battle {
         @Override
         public void payback(Unit warrior, Unit attacker) {
             stage.payback(warrior, attacker);
+        }
+
+        @Override
+        public void painted(Unit holder, String card, String what) {
+            stage.painted(holder, card, what);
+        }
+
+        @Override
+        public void skips(Unit unit) {
+            stage.skips(unit);
         }
 
         @Override
@@ -1250,6 +1261,7 @@ final class Battle {
         skipped = true;                  // a run skipped through earns no unlock (review F9)
         int steps = 0;
         while (road.step() != Road.Step.OVER && road.step() != Road.Step.LEARN && road.step() != Road.Step.STYLE
+                && road.step() != Road.Step.CARDS && road.step() != Road.Step.EVOLVE
                 && road.step() != Road.Step.CLASS && road.step() != Road.Step.START && road.step() != Road.Step.COMPANIONS
                 && road.run().stage().stage < to && ++steps < 2000) {
             switch (road.step()) {
