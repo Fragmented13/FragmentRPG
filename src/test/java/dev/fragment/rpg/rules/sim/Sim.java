@@ -51,11 +51,19 @@ public final class Sim {
         boolean play = java.util.Arrays.asList(argv).contains("play") || java.util.Arrays.asList(argv).contains("SET=play");
         Rules k = play ? Rules.play() : Rules.defaults();
         RulesData data = RulesData.defaults();
-        List<String> args = new ArrayList<>(), kinds = new ArrayList<>();
+        List<String> args = new ArrayList<>(), kinds = new ArrayList<>(), keys = new ArrayList<>();
+        long[] seeds = {1, 2};
         for (String a : argv) {
             int eq = a.indexOf('=');
             if (a.equals("play") || a.equals("SET=play")) continue;
-            if (eq > 0) k.set(a.substring(0, eq), Double.parseDouble(a.substring(eq + 1)));
+            if (a.startsWith("seeds=")) {           // runlog-set's seeds: seeds=1,2,3
+                seeds = java.util.Arrays.stream(a.substring(6).split(",")).mapToLong(Long::parseLong).toArray();
+                continue;
+            }
+            if (eq > 0) {                           // KEY=value, KIND.key=value or TABLE.name=value, as the model's setting()
+                k.set(a.substring(0, eq), Double.parseDouble(a.substring(eq + 1)));
+                keys.add(a);
+            }
             else if (a.equals("study")) kinds.addAll(Parties.study());
             else if (Parties.has(a)) kinds.add(a);
             else args.add(a);
@@ -81,6 +89,7 @@ public final class Sim {
             case "runlog" -> runlog(k, data, arg > 0 ? arg : 1, kinds.isEmpty() ? Parties.names() : kinds, out);
             case "runlog-trades" -> runlogTrades(k, data, arg > 0 ? arg : 1, out);
             case "runlog-cards" -> runlogCards(k, data, out);
+            case "runlog-set" -> runlogSet(k, data, String.join(" ", keys), seeds, out);
             case "cues" -> cues(k, data, arg > 0 ? arg : 1, out);
             case "pace" -> pace(k, data, arg > 0 ? arg : 200, kinds.isEmpty() ? List.of("coop", "solo") : kinds, out);
             case "letsgo" -> letsGo(k, data, arg > 0 ? arg : 10000, out);
@@ -99,7 +108,8 @@ public final class Sim {
         Rng rng = new Rng(seed);
         List<UnitDef> heroes = Parties.heroes(data, "coop"), allies = Parties.allies(data, "coop");
         List<Unit> party = Run.party(k, heroes, allies, st.level);
-        List<Unit> foes = Run.encounter(k, data, st, rng, heroes.size());
+        Run.stand(k, party);
+        List<Unit> foes = Run.encounter(k, data, st, rng, Run.scale(k, heroes, allies));
         dev.fragment.rpg.stage.StagePlayer stage = new dev.fragment.rpg.stage.StagePlayer(k, dev.fragment.rpg.stage.Actions.defaults(), null);
         Fight f = new Fight(k, data, party, foes, rng, new Supplies(1), stage);
         stage.watch(f.party, f.foes);
@@ -204,9 +214,10 @@ public final class Sim {
                 double mins = 0.0, left = 0.0;
                 for (int i = 0; i < n; i++) {
                     List<Unit> party = Run.party(k, heroes, allies, st.level);
+                    Run.stand(k, party);
                     for (Unit p : party) p.sigc = st.kind == Stage.Kind.BOSS ? 50 : 0;
                     int pots = st.kind == Stage.Kind.NORMAL ? 3 : st.kind == Stage.Kind.MINI ? 4 : 5;
-                    List<Unit> foes = Run.encounter(k, data, st, rng, heroes.size());
+                    List<Unit> foes = Run.encounter(k, data, st, rng, Run.scale(k, heroes, allies));
                     Fight f = new Fight(k, data, party, foes, rng, new Supplies(pots), null);
                     Fight.Result res = f.play(player);
                     if (res.win) w++;
@@ -559,7 +570,8 @@ public final class Sim {
         Rng rng = new Rng(seed);
         List<UnitDef> heroes = Parties.heroes(data, "coop"), allies = Parties.allies(data, "coop");
         List<Unit> party = Run.party(k, heroes, allies, st.level);
-        List<Unit> foes = Run.encounter(k, data, st, rng, heroes.size());
+        Run.stand(k, party);
+        List<Unit> foes = Run.encounter(k, data, st, rng, Run.scale(k, heroes, allies));
         for (Unit u : party) out.accept(sheet(u));
         for (Unit u : foes) out.accept(sheet(u));
         Fight f = new Fight(k, data, party, foes, rng, new Supplies(1), new TextLog(out));
@@ -702,6 +714,22 @@ public final class Sim {
             }
             playRunLogged(run, player, out);
             out.accept("run " + kind + ": cleared " + run.cleared() + " lost " + lostAt(run) + " bought " + run.supplies.bought + " mins " + repr(run.minutes()));
+        }
+    }
+
+    /**
+     * The runs of rules/tools/run_log_set_d20.py: under k (the set that plays with the keys given laid over it), a coop
+     * and a solo run on each seed; keys is how the header names them ("ELEMENTS=1 REACT=1").
+     */
+    public static void runlogSet(Rules k, RulesData data, String keys, long[] seeds, Consumer<String> out) {
+        SimPlayer player = new SimPlayer(k, data);
+        for (long seed : seeds) {
+            for (String kind : new String[]{"coop", "solo"}) {
+                out.accept("run " + kind + ", seed " + seed + ", SET=play " + keys);
+                Run run = new Run(k, data, Parties.heroes(data, kind), Parties.allies(data, kind), new Rng(seed), 2);
+                playRunLogged(run, player, out);
+                out.accept("run " + kind + ": cleared " + run.cleared() + " lost " + lostAt(run) + " bought " + run.supplies.bought + " mins " + repr(run.minutes()));
+            }
         }
     }
 

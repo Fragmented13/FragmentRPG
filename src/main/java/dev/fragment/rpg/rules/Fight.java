@@ -67,7 +67,9 @@ public final class Fight {
          * What styles did: enemy actions frozen, smites, Burns passed on, rolls that were a placed or kept die, dice the
          * Seer placed on enemies, burns and chills by a style's set faces, Smites on the Dawn Priest's two dice.
          */
-        public int frozen, smites, spreads, fates, placed, faceBurns, faceChills, dawnSmites;
+        public int weakMana, toppled, dazzles, frozen, smites, spreads, fates, placed, faceBurns, faceChills, dawnSmites;
+        /** Reactions made (E3), by kind. */
+        public final java.util.Map<React, Integer> reactions = new java.util.EnumMap<>(React.class);
 
         /** The model's estimate of how long the fight takes to play. It changes no fight. */
         public double minutes(Rules k) {
@@ -367,6 +369,7 @@ public final class Fight {
         ask = Ask.NONE;
         if (o.kind == Order.Kind.GUARD) {
             u.guard = true;
+            u.guardSided = false;
             u.mana = Math.min(u.maxMana, u.mana + k.GUARD_FLOW * u.flow);
             log.guard(u);
             memberTail(u, new Key(Order.Kind.GUARD, null, -1));
@@ -393,7 +396,7 @@ public final class Fight {
         List<Unit> live = Dice.living(foes), allies = Dice.living(party);
         if (s == u.sig) u.sigc = -k.SIG_PER_ACTION;
         u.mana -= Param.sparam(u, s, "cost");
-        if (s.strike) u.mana = Math.min(u.maxMana, u.mana + k.STRIKE_FLOW * u.flow * Param.ustat(u, "flow", 1.0));
+        if (s.strike) u.mana = Math.min(u.maxMana, u.mana + k.STRIKE_FLOW * u.flow * Param.ustat(u, "flow", 1.0) * k.STRIKE_FLOW_BY.get(u.name, 1.0));
         int slot = tgt != null ? tgt.slot : -1;
         switch (s.kind) {
             case ATTACK -> {
@@ -612,6 +615,7 @@ public final class Fight {
             u.shieldT--;
             if (u.shieldT == 0) u.shield = 0.0;
         }
+        if (u.dazzle > 0) u.dazzle--;          // Dazzle wears off as a Chill does (E4)
         if (u.hp < was) {
             u.unhurt = false;
             u.cower = 0;
@@ -639,6 +643,7 @@ public final class Fight {
         if (near == null) return;
         near.burnT = Math.max(near.burnT, dead.burnT);
         near.burnD = Math.max(near.burnD, dead.burnD);
+        near.burnBy = dead.burnBy;          // the spread Burn is still hers
         result.spreads++;
         log.spreads(dead, near);
     }
@@ -799,6 +804,7 @@ public final class Fight {
                 && out.get(0).kept >= Param.param(k, att, "AFTERGLOW");
         Unit pay = null;
         boolean paints = Paint.painter(att, s);
+        boolean weakHit = false;            // a blow of this move landed on a weakness (E2)
         List<Unit> hitList = new ArrayList<>(), queued = new ArrayList<>();
         for (Roll.Reading o : out) if (o.degree > Dice.MISS) hitList.add(o.target);
         int[] dealt = new int[out.size()];
@@ -828,8 +834,29 @@ public final class Fight {
                     dmg = Math.max(1, Stats.round(Dice.damage(k, att, tgt, s) * Dice.critMult(k, att, o.kept)));
                 }
             }
-            boolean side = false;
-            if (deg >= Dice.HIT && Dice.sidesteps(k, tgt, dmg)) {          // a heavy blow is stepped out of: it grazes
+            React rx = deg >= Dice.HIT ? React.of(k, att, tgt, s, o.kept) : null;     // E3: decided on the blow as it is read
+            String laid = null;
+            boolean reCrit = false;
+            if (rx != null) {
+                laid = React.seatName(att.team, rx.by(tgt));
+                result.reactions.merge(rx, 1, Integer::sum);
+                if (rx == React.ICEBREAK) {         // the hit is read as a crit; the Chill is spent
+                    if (deg == Dice.HIT) {
+                        deg = Dice.CRIT;
+                        dmg = Math.max(1, Stats.round(Dice.damage(k, att, tgt, s) * Dice.critMult(k, att, o.kept)));
+                        reCrit = true;
+                    }
+                    tgt.chill = 0;
+                }
+            }
+            boolean side = false, guarded = false;
+            if (deg >= Dice.HIT && Dice.guardSteps(k, tgt, dmg)) {       // a guard's free sidestep (GUARD_SIDE)
+                tgt.guardSided = true;
+                result.sidesteps++;
+                deg = Dice.GRAZE;
+                dmg = Math.max(1, Stats.round(Dice.damage(k, att, tgt, s) * k.GRAZE_DMG));
+                guarded = true;
+            } else if (deg >= Dice.HIT && Dice.sidesteps(k, tgt, dmg)) {          // a heavy blow is stepped out of: it grazes
                 tgt.sides--;
                 result.sidesteps++;
                 deg = Dice.GRAZE;
@@ -855,7 +882,33 @@ public final class Fight {
             double soaked = deal(tgt, dmg, att);
             tgt.sigc = Math.min(100, tgt.sigc + k.SIG_PER_HIT);
             dealt[idx] = dmg;
-            log.hit(r, o, dmg, soaked, side, light, paintedCrit, more);
+            log.hit(r, o, dmg, soaked, side, light, paintedCrit, more, reCrit, guarded);
+            if (rx != null) {
+                log.reaction(rx, laid, att, tgt);
+                if (rx == React.SUNBURST && tgt.hp > 0) {       // all the Burn that is left lands now; the Burn is spent
+                    int n = tgt.burnT * Math.max(1, Stats.round(tgt.burnD));
+                    tgt.hp = Math.max(0, tgt.hp - n);
+                    tgt.burnT = 0;
+                    if (tgt.hp == 0) tgt.killer = att;
+                    log.burst(tgt, n);
+                } else if (rx == React.TOPPLE) {                // the Stagger is spent; it loses its next action
+                    tgt.stag = false;
+                    if (tgt.big) {
+                        tgt.topcut = k.TOPPLE_BOSS;
+                    } else {
+                        tgt.skip = Math.max(tgt.skip, 1);
+                        result.toppled++;
+                    }
+                } else if (rx == React.WILDFIRE) {              // every other enemy in its rank gets the same Burn
+                    for (Unit x : tgt.team) {
+                        if (x != tgt && x.hp > 0 && x.rank == tgt.rank) {
+                            x.burnT = Math.max(x.burnT, tgt.burnT);
+                            x.burnD = Math.max(x.burnD, tgt.burnD);
+                            x.burnBy = tgt.burnBy;
+                        }
+                    }
+                }
+            }
             // a Healer's Vigil: a blow that leaves an ally low is answered with a mend, by the first in seat order whose
             // Vigil is ready (each has her own, once a round)
             Unit h = null;
@@ -889,6 +942,7 @@ public final class Fight {
                 if (k.CARDS != 0) {             // the evolutions' deeds, counted per hero (seat) in the run
                     if (chilled && tgt.side == Unit.ENEMIES) cdeed(att, "chill_kills");
                     if (tgt.undead && s.smite) cdeed(att, "undead_smites");
+                    cdeed(att, "kills:" + s.name);      // any skill's kills (an evolved skill keeps its base's name)
                 }
             }
             if (c != null && tgt.hp == 0) {
@@ -901,21 +955,31 @@ public final class Fight {
                 result.numbed++;
                 log.numbed(tgt);
             }
-            if (s.kw != null && tgt.hp > 0 && Dice.kwLands(att, s, o.terms.spell(), deg, o.face, o.terms.rneed())) {
+            if (deg > Dice.MISS && Dice.weakTo(k, att, tgt, s) > 0) weakHit = true;
+            if (s.kw != null && tgt.hp > 0 && Dice.kwLands(k, att, tgt, s, o.terms.spell(), deg, o.face, o.terms.rneed())) {
                 boolean applied = true;
                 switch (s.kw) {         // applied again, a keyword takes the longer time and the stronger Burn
                     case BURN -> {
                         tgt.burnT = Math.max(tgt.burnT, (int) Param.sparam(att, s, "turns"));
                         tgt.burnD = Math.max(tgt.burnD, k.BURN_MULT * att.magic * att.out);
+                        tgt.burnBy = att.slot;
                     }
-                    case CHILL -> tgt.chill = Math.max(tgt.chill, (int) Param.sparam(att, s, "turns"));
+                    case CHILL -> {
+                        tgt.chill = Math.max(tgt.chill, (int) Param.sparam(att, s, "turns"));
+                        tgt.chillBy = att.slot;
+                    }
                     case BUFFET -> {
                         tgt.buffet = Math.max(tgt.buffet, (int) Param.sparam(att, s, "turns"));
+                        tgt.buffetBy = att.slot;
                         if (k.CARDS != 0 && att.hero) cdeed(att, "buffets");
                     }
                     case STAGGER -> {
-                        if (tgt.steady == 0) tgt.stag = true;
-                        else applied = false;
+                        if (tgt.steady == 0) {
+                            tgt.stag = true;
+                            tgt.stagBy = att.slot;
+                        } else {
+                            applied = false;
+                        }
                     }
                 }
                 log.keyword(tgt, s.kw, applied);
@@ -924,19 +988,35 @@ public final class Fight {
             if (att.style == UnitDef.Style.FIRE && spell && tgt.hp > 0 && Param.param(k, att, "FIRE_FROM") <= o.kept && o.kept <= Param.param(k, att, "FIRE_TO")) {
                 tgt.burnT = Math.max(tgt.burnT, data.skill(FIREBALL).turns);        // her die's set faces: this spell burns too
                 tgt.burnD = Math.max(tgt.burnD, k.BURN_MULT * att.magic * att.out);
+                tgt.burnBy = att.slot;
                 result.faceBurns++;
                 log.byFace(att, tgt, Skill.Keyword.BURN, o.kept);
             }
             if (att.style == UnitDef.Style.ICE && spell && tgt.hp > 0 && Param.param(k, att, "ICE_FROM") != 0 && Param.param(k, att, "ICE_FROM") <= o.kept && o.kept <= Param.param(k, att, "ICE_TO")) {
                 tgt.chill = Math.max(tgt.chill, data.skill(FROST_BOLT).turns);     // her die's set faces: this spell chills too
+                tgt.chillBy = att.slot;
                 result.faceChills++;
                 log.byFace(att, tgt, Skill.Keyword.CHILL, o.kept);
+            }
+            if (k.ELEMENTS != 0 && att.hero && att.name.equals("Healer") && s.strike && tgt.hp > 0 && deg >= Dice.GRAZE
+                    && Dice.weakTo(k, att, tgt, s) >= 0 && (Dice.weakTo(k, att, tgt, s) > 0
+                    || (deg >= Dice.HIT && (deg == Dice.CRIT || o.face >= tgt.ward + k.RIDER - k.BONUS)))) {
+                tgt.dazzle = Math.max(tgt.dazzle, k.DAZZLE_TURNS);          // E4: her light Strike's rider
+                tgt.dazzleBy = att.slot;
+                result.dazzles++;
+                log.dazzled(tgt);
             }
             if (c != null) {                // every other row, after the damage and the model's own rider
                 c.dmg = dmg;
                 c.deg = deg;
                 paint.paint(att, c, "post");
             }
+        }
+        if (weakHit && Param.sparam(att, s, "cost") > 0) {      // a weakness gives back a share of the move's cost, once a move
+            double back = k.WEAK_MANA * Param.sparam(att, s, "cost");
+            att.mana = Math.min(att.maxMana, att.mana + back);
+            result.weakMana++;
+            log.weakness(att, back);
         }
         if (att.style == UnitDef.Style.DAWN && s.smite) att.dawn = false;
         spent(att);
@@ -1098,6 +1178,7 @@ public final class Fight {
 
     /** After an enemy's action: its next shown move, then what the turn left behind. */
     private void enemyTail(Unit e) {
+        e.topcut = -1;                      // a Topple's cut lasts one move
         if (e.intents.size() < e.acts()) show(e);
         afterTurn();
     }

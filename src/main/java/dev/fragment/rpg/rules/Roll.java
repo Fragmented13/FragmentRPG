@@ -96,7 +96,7 @@ public final class Roll {
             Dice.Terms t = terms[i];
             int kept = t.mode() == 0 || dice.length < 2 ? dice[0] : t.mode() > 0 ? Math.max(dice[0], dice[1]) : Math.min(dice[0], dice[1]);
             int face = kept - chill + bless + buffs[i] - t.off();
-            int deg = Dice.degree(k, kept, face, t.need(), t.spell(), holds() ? 20 : Dice.critFrom(k, actor));
+            int deg = Dice.degree(k, kept, face, t.need(), t.spell(), holds() ? 20 : Dice.critFrom(k, actor, tgt));
             if (holds()) {
                 out.add(new Reading(tgt, t, kept, face, deg, 0, false));
                 continue;

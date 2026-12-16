@@ -287,6 +287,32 @@ D = dict(
     OVERHEAL_SHIELD=0,  # Payback is a Heavy Blow, unpaid; what a mend heals past full is a shield, up to this share of
     DAWN_MEND=0,        # the ally's health; 1, Daybreak also mends each other ally by Vigil's amount; 1, once a fight
     GRIT_FREE=0,        # Grit under a third of his health costs no use
+    # parties, the acts and the chosen defence (the review of Dec 16; docs/prompts.md), each neutral by default
+    SEATS=0,            # 1: enemies grow by the party's seats' weights (SEAT_W): health by COOP_HP and damage by SEAT_STEP
+    SEAT_STEP=0.223,    # for each weight past the first; 0: today's rule, heroes after the first by COOP_HP, COOP_DMG
+    SEAT_W=dict(Tank=0.7, Warrior=1.0, Mage=1.3, Healer=1.0, ally=0.5),
+    FRONT_STAND=0,      # 1: a party with no front-rank member puts its sturdiest in front, with FRONT_ARMOUR more Armour
+    FRONT_ARMOUR=2,
+    BOSS1=1.0,          # a factor on the first act's boss's damage
+    GUARD_SIDE=0,       # 1: a guarding party member's first blow that would take SIDE_AT of its health grazes, as a
+                        # sidestep does, at no cost (once a Guard)
+    STRIKE_FLOW_BY=dict(Tank=1.0, Warrior=1.0, Mage=1.0, Healer=1.0),  # a class's Strike brings this many times the Flow
+                        # (named apart from rules_v0's K STRIKE_FLOW, the share every Strike brings, which it multiplies)
+    # the elements (the review of Dec 16; docs/prompts.md "Elements, reactions, weak and resist"), all off
+    ELEMENTS=0,         # 1: weak and resist count (WEAK_MANA, RESIST_DMG), the Healer's Strike is light and Dazzles
+    WEAK_MANA=0.5,      # a blow on a weakness that lands: its rider lands for sure, and this share of the move's cost
+                        # comes back, once a move
+    RESIST_DMG=0.5,     # a blow of an element the target resists does this share, and its rider never lands
+    REACT=0,            # 1: reactions between seats (Icebreak, Sunburst, Topple, Wildfire); 0: none
+    REACT_STRIKE=0,     # 0: a plain Strike never makes a reaction (a move that costs mana, or an ally's or an enemy's
+                        # named move, does); 1: a Strike may too. The Healer's light Strike still lays Dazzle
+    TOPPLE_BOSS=0.7,    # a toppled mini-boss or boss does this share of its next move's damage (others lose the action)
+    DAZZLE_TURNS=2,     # with ELEMENTS: the Healer's light Strike's rider leaves Dazzle for this many turns; blows on a
+    DAZZLE_FACE=1,      # dazzled target crit this many faces lower than the roller's own crit face (never below 16),
+                        # and a dazzled Zombie cannot stand
+    ALLY_ANSWER=0,      # 1, with REACT: an ally answers a primer when it can, unless a member is under a third of its
+                        # health and the ally can mend or guard it; 0 (Dec 16, after measuring): it counts a
+                        # reaction's worth like any member and takes its best move
     SEER_LOW=6, SEER_HIGH=15,       # the Seer, as the simulated player keeps her: a kept die this low goes on an
                         # enemy's shown attack, one this high on her own next roll
     # the run. The model's own numbers, all of them
@@ -332,8 +358,14 @@ FIELDS = dict(reach=None, element=None, blunt=False, area=None, leap=False, graz
 _OWN = {"Shot": dict(reach="arrow"), "Volley": dict(reach="arrow", area="back"),
         "Fireball": dict(element="fire"), "Explosion": dict(element="fire", area="rank"),
         "Lava Wave": dict(element="fire"), "Inferno": dict(element="fire"), "Smite": dict(element="light"),
-        "Shield Bash": dict(blunt=True), "Slam": dict(blunt=True, area="front"),
-        "Cleave": dict(area="front"), "Sweep": dict(area="front"), "Pounce": dict(leap=True)}
+        "Shield Bash": dict(blunt=True, element="earth"), "Slam": dict(blunt=True, area="front", element="earth"),
+        "Cleave": dict(area="front"), "Sweep": dict(area="front"), "Pounce": dict(leap=True),
+        # the elements (Dec 16, E1): every other tag of the review's first picks. They change no play while ELEMENTS
+        # and REACT are 0 (the model reads only fire and light without them); the Healer's Strike is light only with
+        # ELEMENTS (elem()). export_d20.py writes fire and light on attacks alone until the Java rules read the rest
+        "Frost Bolt": dict(element="ice"), "Shatter": dict(element="earth"), "Maul": dict(element="earth"),
+        "Earth Armor": dict(element="earth"), "Sunder": dict(element="storm"), "Black Hole": dict(element="storm"),
+        "Gust": dict(element="storm"), "Daybreak": dict(element="light"), "Revival": dict(element="light")}
 for _s in SK.values():
     _s.update(FIELDS, **_OWN.get(_s["name"], {}))
 # A creature's own fields: undead (Daybreak holds it; a Warrior's blow that destroys it is the Crusader's deed) and
@@ -344,6 +376,15 @@ for _n, _t in ENEMIES.items():
     _t["trick"] = {"Trork Warrior": "wild", "Wolf": "pack", "Zombie": "stands", "Skeleton Archer": "brittle",
                    "Ghoul": "numbs"}.get(_n)
 ALLIES["Wolf"]["trick"] = "pack"
+# Weak and resist (E2, the review's first picks; read only with ELEMENTS): one or two elements a creature is weak to,
+# one it resists. Allies and heroes have none.
+# (Second picks, Dec 16: ice was resisted by five of eight; now ice, fire and earth each by two, storm and light by none.)
+WEAK_RESIST = {"Zombie": (("fire", "light"), ("ice",)), "Ghoul": (("light",), ("ice",)), "Wolf": (("fire",), ()),
+               "Skeleton Archer": (("earth", "light"), ("fire",)), "Trork Warrior": (("storm",), ("earth",)),
+               "Trork Doctor Witch": (("earth",), ()), "Aberrant Brute": (("light",), ("earth",)),
+               "Trork Chieftain": (("ice",), ("fire",))}
+for _n, (_w, _r) in WEAK_RESIST.items():
+    ENEMIES[_n]["weak"], ENEMIES[_n]["resist"] = list(_w), list(_r)
 POWER = {"Tank": "Grit", "Warrior": "Onrush", "Mage": "Draw Deep", "Healer": "Daybreak"}       # working names
 REACT = {"Tank": ("Step In", "STEP_IN"), "Warrior": ("Payback", "PAYBACK"), "Mage": ("Afterglow", "AFTERGLOW"),
          "Healer": ("Vigil", "VIGIL")}          # a class's first reaction and the key that turns it off
@@ -419,7 +460,7 @@ VERBS = ("more", "crit", "status", "tick", "end", "goad", "skip", "lose_action",
 STATUSES = ("burn", "chill", "buffet", "stagger")
 WHENS = ("any", "lands", "hit", "crit", "graze", "miss", "kill")
 IFS = ("skill", "reach", "element", "target", "tgt_status", "att_status", "tgt_kind", "afterglow", "once")
-DEEDS = ("chill_kills", "buffets", "undead_smites")
+DEEDS = ("chill_kills", "buffets", "undead_smites")     # and "kills:<skill name>": enemies that skill killed
 
 
 def card_errors(data):
@@ -480,7 +521,9 @@ def card_errors(data):
         for n in e.get("needs", {}):
             if n not in {x["id"] for x in data["cards"]}:
                 err.append("%s: needs %r" % (e["id"], n))
-        if e.get("deed") and e["deed"].get("count") not in DEEDS:
+        count = (e.get("deed") or {}).get("count")
+        if e.get("deed") and count not in DEEDS and not (isinstance(count, str) and count.startswith("kills:")
+                                                         and count[len("kills:"):] in skills):
             err.append("%s: deed %r" % (e["id"], e["deed"]))
         for k in e.get("fields", {}):
             if e.get("base") in SK and k not in SK[e["base"]]:
@@ -585,6 +628,7 @@ class Unit(R0.Unit):
         self.steppers, self.keepers = [], []    # whose Step Ins and whose Vigils stand by it, in seat order: set for a fight
         self.affix, self.big, self.team, self.stage = None, False, None, 1
         self.undead = bool(tmpl.get("undead"))
+        self.weak, self.resist = tuple(tmpl.get("weak", ())), tuple(tmpl.get("resist", ()))
         self.wild = self.pack = self.pounces = self.stands = self.brittle = self.numbs = self.aura = False
         self.style, self.opp, self.portent = None, [], None     # a hero's style; the other side; the Seer's kept dice
         self.srank = 1                      # its style's rank (RANKS): I, II or III
@@ -605,7 +649,11 @@ class Unit(R0.Unit):
         self.stepped = self.paid = self.vigiled = self.raised = False      # a reaction used: this round (three), this fight
         self.stepped2, self.smites = False, 0       # a Warden's second Step In this round, smites this fight (RANKS)
         self.grit_free = False              # the cards' GRIT_FREE used this fight
+        self.guard_sided = False            # GUARD_SIDE's free sidestep used this Guard
         self.painted, self.skip, self.d4_owed = {}, 0, False    # rows fired (once), actions to lose, a d4 owed
+        # the seat that laid each status (E1): a party member's index, or an enemy's slot; None: nobody yet
+        self.burn_by = self.chill_by = self.buffet_by = self.stag_by = self.dazzle_by = None
+        self.dazzle, self.topcut = 0, None      # Dazzle's turns (E4); a Topple's cut on a big enemy's next move (E3)
         self.goad_by, self.goad_n = None, 0     # whose goad its next attacks go at, and how many
 
 
@@ -842,12 +890,13 @@ def lay(u, tgt, st, turns):
     """Status st on tgt, laid by u: a Burn burns as u's own does; a Stagger, as the model's, waits for a steady unit."""
     if st == "burn":
         tgt.burn_t, tgt.burn_d = max(tgt.burn_t, turns), max(tgt.burn_d, K["BURN_MULT"] * u.magic * u.out)
+        tgt.burn_by = u.slot
     elif st == "chill":
-        tgt.chill = max(tgt.chill, turns)
+        tgt.chill, tgt.chill_by = max(tgt.chill, turns), u.slot
     elif st == "buffet":
-        tgt.buffet = max(tgt.buffet, turns)
+        tgt.buffet, tgt.buffet_by = max(tgt.buffet, turns), u.slot
     elif st == "stagger" and tgt.steady == 0:
-        tgt.stag = True
+        tgt.stag, tgt.stag_by = True, u.slot
 
 
 def do_verbs(u, cid, r, row, c, verbs, log, res):
@@ -1068,7 +1117,7 @@ def areas(u, skl, team):
 
 # ---- the die
 
-def crit_from(att):
+def crit_from(att, tgt=None):
     """The lowest face of att's die that is a crit when it hits: 20, unless Angel's ladder is on."""
     if att.side == 1:
         return int(D["CRIT_FROM_FOE"])
@@ -1078,6 +1127,8 @@ def crit_from(att):
     cf = ustat(att, "crit_face", 0)        # a card's faces lower, never below 17
     if cf:
         frm = max(17, frm + int(cf))
+    if tgt is not None and tgt.dazzle > 0:  # a dazzled target (E4): a face lower, never below 16
+        frm = max(16, frm - int(D["DAZZLE_FACE"]))
     return frm
 
 
@@ -1205,7 +1256,7 @@ def chances(need, rneed, mode, small, spell, frm=20):
 def odds(att, tgt, skl, guard=None):
     """Is att's move on tgt a spell, and the odds of its roll (a Stagger's 5 off is 5 more to meet)."""
     spell, need, rneed, mode, small, off = rolled(att, tgt, skl, guard)
-    return spell, chances(need + off, None if rneed is None else rneed + off, mode, small, spell, crit_from(att))
+    return spell, chances(need + off, None if rneed is None else rneed + off, mode, small, spell, crit_from(att, tgt))
 
 
 def damage(att, tgt, skl):
@@ -1235,6 +1286,10 @@ def damage(att, tgt, skl):
         raw *= param(att, "BERSERK") + (0.10 * (att.srank - 1) if D["RANKS"] else 0.0)
     if att.style == "juggernaut" and att.jugd:
         raw *= 1.0 + param(att, "JUG_DMG") * att.jugd
+    if att.topcut is not None:                  # a toppled big enemy's next move (E3)
+        raw *= att.topcut
+    if D["ELEMENTS"] and tgt.resist and elem(att, skl) in tgt.resist:      # a resisted element (E2)
+        raw *= D["RESIST_DMG"]
     return raw
 
 
@@ -1244,25 +1299,85 @@ def sidesteps(tgt, dmg):
     return tgt.sides > 0 and dmg - tgt.shield >= D["SIDE_AT"] * tgt.max_hp
 
 
+def guard_steps(tgt, dmg, guard=None):
+    """GUARD_SIDE: a guarding party member's first blow that would take SIDE_AT of its health grazes, at no cost."""
+    return (bool(D["GUARD_SIDE"]) and tgt.side == 0 and (tgt.guard if guard is None else guard) and not tgt.guard_sided
+            and dmg - tgt.shield >= D["SIDE_AT"] * tgt.max_hp)
+
+
 def expect(att, tgt, skl, guard=None):
     spell, c = odds(att, tgt, skl, guard)
     cut = D["GUARD_CUT"] if guard and not tgt.guard else 1.0
     crit = crit_mean(att, c)
-    if tgt.sides <= 0:
+    gs = bool(D["GUARD_SIDE"]) and tgt.side == 0 and bool(guard or tgt.guard) and not tgt.guard_sided
+    if tgt.sides <= 0 and not gs:
         return damage(att, tgt, skl) * cut * (c[0] * crit + c[1] + c[2] * D["GRAZE_DMG"])
     full, g = damage(att, tgt, skl) * cut, D["GRAZE_DMG"]       # a blow big enough is sidestepped: it grazes
-    return full * (c[0] * (g if sidesteps(tgt, full * crit) else crit)
-                   + c[1] * (g if sidesteps(tgt, full) else 1.0) + c[2] * g)
+    return full * (c[0] * (g if steps_out(tgt, full * crit, gs) else crit)
+                   + c[1] * (g if steps_out(tgt, full, gs) else 1.0) + c[2] * g)
+
+
+def steps_out(tgt, dmg, gs):
+    return (gs or tgt.sides > 0) and dmg - tgt.shield >= D["SIDE_AT"] * tgt.max_hp
 
 
 def stays_down(tgt, skl, deg, kept):
     """A Zombie brought to 0 stands at 1, unless the blow was fire, light, a crit, or its die showed STAND or more."""
-    return not tgt.stands or deg == CRIT or kept >= D["STAND"] or skl["element"] in ("fire", "light")
+    return (not tgt.stands or deg == CRIT or kept >= D["STAND"] or skl["element"] in ("fire", "light")
+            or tgt.dazzle > 0)
 
 
-def kw_lands(skl, spell, deg, face, rneed, att=None):
+def elem(u, skl):
+    """The element of u's move: the skill's own; with ELEMENTS the Healer's Strike is light (E4)."""
+    if D["ELEMENTS"] and skl["name"] == "Strike" and u is not None and u.hero and u.name == "Healer":
+        return "light"
+    return skl["element"]
+
+
+# Reactions (E3), in the order they are tried: (name, primer, element). A hit or a crit (never a graze) by a party
+# seat other than the one that laid the primer; one a blow a target; no die drawn.
+REACTIONS = (("Icebreak", "chill", "earth"), ("Sunburst", "burn", "light"), ("Topple", "stagger", "storm"),
+             ("Wildfire", "burn", "storm"))
+_PRIMED = {"chill": lambda u: u.chill > 0, "burn": lambda u: u.burn_t > 0, "stagger": lambda u: u.stag}
+_BY = {"chill": "chill_by", "burn": "burn_by", "stagger": "stag_by"}
+
+
+def reaction(att, tgt, skl, kept=None):
+    """The reaction att's move makes on tgt (REACT), or None. kept: the die as it lies (Topple needs it to meet the
+    target's Ward, as a rider does); None: the simulated player's question, the die not yet known."""
+    if not D["REACT"] or att.side != 0 or tgt.side != 1:
+        return None
+    if skl["name"] == "Strike" and not D["REACT_STRIKE"]:      # a plain Strike reacts with nothing
+        return None
+    e = elem(att, skl)
+    for name, primer, need in REACTIONS:
+        by = getattr(tgt, _BY[primer])
+        if e != need or not _PRIMED[primer](tgt) or by is None or by == att.slot:
+            continue
+        if name == "Topple" and kept is not None and kept < tgt.wardn + int(D["RIDER"]) - D["BONUS"]:
+            continue
+        return name
+    return None
+
+
+def seat_name(team, seat):
+    return next((p.name for p in team if p.slot == seat), "seat %s" % seat)
+
+
+def weak_to(att, tgt, skl):
+    """With ELEMENTS: 1 the target is weak to this move's element, -1 it resists it, 0 neither."""
+    if not D["ELEMENTS"] or tgt is None:
+        return 0
+    e = elem(att, skl)
+    return 0 if e is None else 1 if e in tgt.weak else -1 if e in tgt.resist else 0
+
+
+def kw_lands(skl, spell, deg, face, rneed, att=None, tgt=None):
     """Does the move's keyword land with this roll? A sure one (Lava Wave's Burn) lands with any blow that lands."""
-    if sparam(att, skl, "chance") >= 1.0:
+    w = weak_to(att, tgt, skl)
+    if w < 0:                           # a resisted element: its rider never lands
+        return False
+    if w > 0 or sparam(att, skl, "chance") >= 1.0:  # a weakness: its rider lands for sure, as a sure one does
         return deg > MISS
     if deg < HIT and not (deg == GRAZE and sparam(att, skl, "graze_kw")):
         return False
@@ -1290,7 +1405,7 @@ def outcome(att, targets, skl, dice, chill, bless, buffs):
         spell, need, rneed, mode, small, off = rolled(att, tgt, skl)
         kept = dice[0] if mode == 0 or len(dice) < 2 else max(dice) if mode > 0 else min(dice)
         face = kept - chill + bless + b4 - off
-        deg = degree(kept, face, need, spell, crit_from(att))
+        deg = degree(kept, face, need, spell, crit_from(att, tgt))
         dmg = damage(att, tgt, skl) * (crit_mult(att, kept) if deg == CRIT else 1.0 if deg == HIT else D["GRAZE_DMG"] if deg == GRAZE else 0.0)
         dmg = max(1, int(dmg + 0.5)) if deg > MISS else 0
         out.append((tgt, deg, dmg, face, rneed, spell, kept, need, dmg >= tgt.hp + tgt.shield and stays_down(tgt, skl, deg, kept)))
@@ -1315,6 +1430,7 @@ def attack(att, targets, skl, rng, log, res, free=False):
     groups = [targets] if D["ONE_ROLL"] else [[t] for t in targets]
     pay = glow = None
     strikes = []                        # free Strikes a paint queued, played when the move is whole
+    weak_hit = False                    # a blow of this move landed on a weakness (E2)
     paints = painter(att, skl)
     for group in groups:
         steps = []                      # whose Step Ins stand by this roll, each once
@@ -1391,6 +1507,7 @@ def attack(att, targets, skl, rng, log, res, free=False):
             glow = out[0][6] >= param(att, "AFTERGLOW")    # her spell's die, as it lies
         hit = [o[0] for o in out if o[1] > MISS]
         for tgt, deg, dmg, face, rneed, spell, kept, need, kill in out:
+            rx = None
             c = dict(att=att, tgt=tgt, skl=skl, deg=deg, kept=kept, before=statuses(tgt), hit=hit, strikes=strikes,
                      free=free, dmg=dmg) if paints else None
             res["deg"][att.side][deg] += 1
@@ -1410,7 +1527,21 @@ def attack(att, targets, skl, rng, log, res, free=False):
                 if c_crit and deg == HIT:
                     deg, word = CRIT, "crit (painted)"
                     dmg = max(1, int(damage(att, tgt, skl) * crit_mult(att, kept) + 0.5))
-            if deg >= HIT and sidesteps(tgt, dmg):      # a hero steps out of a heavy blow: it grazes
+            rx = reaction(att, tgt, skl, kept) if deg >= HIT else None     # E3: decided on the blow as it is read
+            if rx:
+                laid = seat_name(att.team, getattr(tgt, _BY[dict((r[0], r[1]) for r in REACTIONS)[rx]]))
+                res.setdefault("rx", {})[rx] = res.setdefault("rx", {}).get(rx, 0) + 1
+                if rx == "Icebreak":                # the hit is read as a crit; the Chill is spent
+                    if deg == HIT:
+                        deg, dmg = CRIT, max(1, int(damage(att, tgt, skl) * crit_mult(att, kept) + 0.5))
+                        word = "crit"
+                    tgt.chill = 0
+            if deg >= HIT and guard_steps(tgt, dmg):    # a guard's free sidestep (GUARD_SIDE)
+                tgt.guard_sided = True
+                res["re"]["side"] += 1
+                deg, dmg = GRAZE, max(1, int(damage(att, tgt, skl) * D["GRAZE_DMG"] + 0.5))
+                word += ", guarded: a graze"
+            elif deg >= HIT and sidesteps(tgt, dmg):    # a hero steps out of a heavy blow: it grazes
                 tgt.sides -= 1
                 res["re"]["side"] += 1
                 deg, dmg = GRAZE, max(1, int(damage(att, tgt, skl) * D["GRAZE_DMG"] + 0.5))
@@ -1446,6 +1577,25 @@ def attack(att, targets, skl, rng, log, res, free=False):
             tgt.sigc = min(100, tgt.sigc + K["SIG_PER_HIT"])
             log and log("  %s %s %s: rolls %s, needs %d: %s for %d (%d left)" % (
                 att.name, skl["name"], tgt.name, roll, need, word, dmg, tgt.hp))
+            if rx:
+                log and log("    %s: %s then %s" % (rx, laid, att.name))
+                if rx == "Sunburst" and tgt.hp > 0:     # all the Burn that is left lands now; the Burn is spent
+                    n = tgt.burn_t * max(1, int(tgt.burn_d + 0.5))
+                    tgt.hp, tgt.burn_t = max(0, tgt.hp - n), 0
+                    if tgt.hp == 0:
+                        tgt.killer = att
+                    log and log("    %s burns for %d at once (%d left)" % (tgt.name, n, tgt.hp))
+                elif rx == "Topple":                    # the Stagger is spent; it loses its next action
+                    tgt.stag = False
+                    if tgt.big:
+                        tgt.topcut = D["TOPPLE_BOSS"]
+                    else:
+                        tgt.skip = max(tgt.skip, 1)
+                        res["st"]["toppled"] = res["st"].get("toppled", 0) + 1
+                elif rx == "Wildfire":                  # every other enemy in its rank gets the same Burn
+                    for o in tgt.team:
+                        if o is not tgt and o.hp > 0 and o.rank == tgt.rank:
+                            o.burn_t, o.burn_d, o.burn_by = max(o.burn_t, tgt.burn_t), max(o.burn_d, tgt.burn_d), tgt.burn_by
             # a Healer's Vigil: a blow that leaves an ally low is answered with a mend, by the first in seat order
             # whose Vigil is ready (each has her own, once a round)
             h = next((k for k in tgt.keepers if k is not tgt and param(k, "VIGIL") > 0 and not k.vigiled and k.hp > 0
@@ -1475,6 +1625,7 @@ def attack(att, targets, skl, rng, log, res, free=False):
                     if near:
                         n = near[0]
                         n.burn_t, n.burn_d = max(n.burn_t, tgt.burn_t), max(n.burn_d, tgt.burn_d)
+                        n.burn_by = tgt.burn_by     # the spread Burn is still hers
                         res["st"]["spread"] += 1
                         log and log("    the fire spreads to %s" % n.name)
                 if D["CARDS"]:                      # the evolutions' deeds, counted per hero (seat) in the run
@@ -1483,6 +1634,8 @@ def attack(att, targets, skl, rng, log, res, free=False):
                         got["chill_kills"] = got.get("chill_kills", 0) + 1
                     if tgt.undead and skl["name"] == "Smite":
                         got["undead_smites"] = got.get("undead_smites", 0) + 1
+                    k = "kills:" + skl["name"]      # any skill's kills (an evolved skill keeps its base's name)
+                    got[k] = got.get(k, 0) + 1
             if c is not None and tgt.hp == 0:
                 c["dmg"], c["kill"] = dmg, True
                 paint(att, c, "kill", log, res)
@@ -1490,32 +1643,55 @@ def attack(att, targets, skl, rng, log, res, free=False):
                 tgt.numb = 1
                 res["tr"]["numb"] += 1
                 log and log("    %s: numb" % tgt.name)
-            if skl["kw"] and tgt.hp > 0 and kw_lands(skl, spell, deg, face, rneed, att):
+            if deg > MISS and weak_to(att, tgt, skl) > 0:
+                weak_hit = True
+            if D["ELEMENTS"] and att.side == 0:     # counts for the tables: party rolls on a weakness, into a resist
+                w = weak_to(att, tgt, skl)
+                res["st"]["rolls"] = res["st"].get("rolls", 0) + 1
+                if w:
+                    res["st"]["weak" if w > 0 else "resisted"] = res["st"].get("weak" if w > 0 else "resisted", 0) + 1
+            if skl["kw"] and tgt.hp > 0 and kw_lands(skl, spell, deg, face, rneed, att, tgt):
                 kw = skl["kw"]
                 if kw == "burn":
                     tgt.burn_t, tgt.burn_d = max(tgt.burn_t, sparam(att, skl, "turns")), max(tgt.burn_d, K["BURN_MULT"] * att.magic * att.out)
+                    tgt.burn_by = att.slot
                 elif kw == "chill":
                     tgt.chill = max(tgt.chill, sparam(att, skl, "turns"))
+                    tgt.chill_by = att.slot
                 elif kw == "buffet":
                     tgt.buffet = max(tgt.buffet, sparam(att, skl, "turns"))
+                    tgt.buffet_by = att.slot
                     if D["CARDS"] and att.hero:
                         got = res.setdefault("cdeeds", {}).setdefault(att.slot, {})
                         got["buffets"] = got.get("buffets", 0) + 1
                 elif kw == "stagger" and tgt.steady == 0:
-                    tgt.stag = True
+                    tgt.stag, tgt.stag_by = True, att.slot
                 log and log("    %s: %s" % (tgt.name, kw))
             if att.style == "fire" and spell and tgt.hp > 0 and param(att, "FIRE_FROM") - widen(att) <= kept <= param(att, "FIRE_TO"):
                 turns = SK["Fireball"]["turns"]         # her die's set faces: this spell burns too
                 tgt.burn_t, tgt.burn_d = max(tgt.burn_t, turns), max(tgt.burn_d, K["BURN_MULT"] * att.magic * att.out)
+                tgt.burn_by = att.slot
                 res["st"]["burn"] += 1
                 log and log("    %s: burn (the Fire Mage's %d)" % (tgt.name, kept))
             if att.style == "ice" and spell and tgt.hp > 0 and param(att, "ICE_FROM") and param(att, "ICE_FROM") - widen(att) <= kept <= param(att, "ICE_TO"):
                 tgt.chill = max(tgt.chill, SK["Frost Bolt"]["turns"])      # her die's set faces: this spell chills too
+                tgt.chill_by = att.slot
                 res["st"]["chill"] = res["st"].get("chill", 0) + 1
                 log and log("    %s: chill (the Ice Mage's %d)" % (tgt.name, kept))
+            if (D["ELEMENTS"] and att.hero and att.name == "Healer" and skl["name"] == "Strike" and tgt.hp > 0
+                    and deg >= GRAZE and weak_to(att, tgt, skl) >= 0
+                    and (weak_to(att, tgt, skl) > 0 or (deg >= HIT and (deg == CRIT or face >= tgt.wardn + int(D["RIDER"]) - D["BONUS"])))):
+                tgt.dazzle, tgt.dazzle_by = max(tgt.dazzle, int(D["DAZZLE_TURNS"])), att.slot     # E4: her light Strike's rider
+                res["st"]["dazzle"] = res["st"].get("dazzle", 0) + 1
+                log and log("    %s: dazzled" % tgt.name)
             if c is not None:                   # every other row, after the damage and the model's own rider
                 c["dmg"], c["deg"] = dmg, deg
                 paint(att, c, "post", log, res)
+    if weak_hit and sparam(att, skl, "cost") > 0:      # a weakness gives back a share of the move's cost, once a move
+        back = D["WEAK_MANA"] * sparam(att, skl, "cost")
+        att.mana = min(att.max_mana, att.mana + back)
+        res["st"]["weak_mana"] = res["st"].get("weak_mana", 0) + 1
+        log and log("    %s: a weakness, %d mana back" % (att.name, back))
     if att.style == "dawn" and (skl["name"] == "Smite" or (D["RANKS"] and att.srank >= 3 and skl["name"] == "Strike")):
         att.dawn = False
     att.jugd = 0
@@ -1623,6 +1799,7 @@ def enemy_act(e, party, foes, rng, log, res):
             if f.hp > 0:
                 f.rally = sparam(e, skl, "turns")
         log and log("  %s %s" % (e.name, skl["name"]))
+    e.topcut = None                     # a Topple's cut lasts one move
     if len(e.intents) < e.acts():
         e.intents.append(choose_intent(e, party, foes, rng))
 
@@ -1701,10 +1878,17 @@ def attack_value(u, f, s, wake=True):
     v, kill, spell, c = blow(u, f, s)
     pc, ph, pg, pm, pr = c[0], c[1], c[2], c[3], c[4]
     v += kill * 0.8 * max(f.power, f.magic)
+    if D["REACT"]:
+        v += react_worth(u, f, s, pc, ph)
+    if weak_to(u, f, s) > 0 and sparam(u, s, "cost") > 0:  # the mana a weakness gives back, at half a point of damage each
+        v += (1.0 - pm) * D["WEAK_MANA"] * sparam(u, s, "cost") * 0.5
     if f.cower > 0 and wake:    # a blow frees a creature that cowers, unless it kills it
         v -= (1.0 - pm - kill) * f.cower * 0.7 * max(f.power, f.magic)
     if s["kw"]:
-        ch = (1.0 - pm) if sparam(u, s, "chance") >= 1.0 else (pc + ph) if spell else pr
+        w = weak_to(u, f, s)
+        ch = 0.0 if w < 0 else (1.0 - pm) if w > 0 or sparam(u, s, "chance") >= 1.0 else (pc + ph) if spell else pr
+        if D["REACT"]:
+            v += lay_worth(u, f, s, ch)
         if s["kw"] == "stagger" and f.steady == 0 and not f.stag:
             v += ch * (stagger_worth(f, u.team) if D["STAGGER_SOFT"] else 1.2 * max(f.power, f.magic))
         elif s["kw"] == "burn" and f.burn_t == 0:
@@ -1716,6 +1900,38 @@ def attack_value(u, f, s, wake=True):
     if f.aura and any(x.hp > 0 and x is not f for x in f.team):
         return v * D["P_WITCH"]         # a witch who chants for the others is the first target
     return v * (1.15 if f.t.get("heals") else 1.0)
+
+
+_ANSWERS = {"chill": ("earth",), "burn": ("light", "storm"), "stagger": ("storm",)}
+
+
+def react_worth(u, f, s, pc, ph):
+    """What the reaction u's move would make on f is worth to the simulated player (E3)."""
+    rx = reaction(u, f, s)
+    if rx == "Icebreak":
+        return ph * damage(u, f, s) * (u.critpow - 1.0)
+    if rx == "Sunburst":
+        return (pc + ph) * min(f.hp, f.burn_t * max(1.0, f.burn_d))
+    if rx == "Topple":
+        meet = max(0.0, min(1.0, (21 - (f.wardn + int(D["RIDER"]) - D["BONUS"])) / 20.0))
+        return (pc + ph) * meet * shown(f, u.team) * ((1.0 - D["TOPPLE_BOSS"]) if f.big else 1.0)
+    if rx == "Wildfire":
+        return (pc + ph) * sum(min(o.hp, f.burn_t * f.burn_d) for o in f.team
+                               if o is not f and o.hp > 0 and o.rank == f.rank and o.burn_t == 0)
+    return 0.0
+
+
+def lay_worth(u, f, s, ch):
+    """A primer u's move lays on f is worth something when another party member who acts later this round carries a
+    move that answers it: the chance it lands times half the target's own strength (a first, plain guess)."""
+    want = _ANSWERS.get(s["kw"])
+    if not want or ch <= 0.0 or _PRIMED[s["kw"]](f):
+        return 0.0
+    for p in u.team:
+        if p is not u and p.hp > 0 and p.order < u.order and any(
+                k["kind"] == "attack" and elem(p, k) in want for k in p.kit):
+            return ch * 0.5 * max(f.power, f.magic)
+    return 0.0
 
 
 def choose_action(u, party, foes, state):
@@ -1802,7 +2018,18 @@ def choose_action(u, party, foes, state):
         consider((mine - grd) * (2.5 if doomed(u) and grd < u.hp + u.shield else 0.5) + gain(K["GUARD_FLOW"] * u.flow), "guard")
     if strike_at is not None:
         v, o, kind, skl, tgt = opts[strike_at]
-        opts[strike_at] = (v + gain(K["STRIKE_FLOW"] * u.flow * ustat(u, "flow", 1.0)), o, kind, skl, tgt)
+        opts[strike_at] = (v + gain(K["STRIKE_FLOW"] * u.flow * ustat(u, "flow", 1.0) * D["STRIKE_FLOW_BY"].get(u.name, 1.0)), o, kind, skl, tgt)
+    if D["REACT"] and D["ALLY_ANSWER"] and not u.hero and u.numb == 0:
+        # an ally answers a primer when it can, unless a member is under a third and it can mend or guard it
+        def reacts(o):
+            return o[2] == "skill" and o[3]["kind"] == "attack" and any(
+                reaction(u, f, o[3]) for f in (o[4] if isinstance(o[4], list) else [o[4]]) if f is not None)
+        low = [p for p in allies if p.hp < p.max_hp / 3.0]
+        helps = any(o[2] == "skill" and o[3]["kind"] in ("heal", "revive", "shield", "bulwark") and o[0] > 0 for o in opts) or (
+            u in low and any(o[2] == "guard" for o in opts))
+        answers = [o for o in opts if reacts(o)]
+        if answers and not (low and helps):
+            return max(answers, key=lambda o: (o[0], o[1]))
     return max(opts, key=lambda o: (o[0], o[1]))
 
 
@@ -1886,7 +2113,7 @@ def act(u, party, foes, rng, state, log, res, again=False):
         pool = cands(u, SK["Strike"], foes)
         kind, s, tgt = "skill", SK["Strike"], pool[rng.pick([1] * len(pool))]
     if kind == "guard":
-        u.guard = True
+        u.guard, u.guard_sided = True, False
         u.mana = min(u.max_mana, u.mana + K["GUARD_FLOW"] * u.flow)
         log and log("  %s guards" % u.name)
     elif kind == "power":
@@ -1899,7 +2126,7 @@ def act(u, party, foes, rng, state, log, res, again=False):
             u.sigc = -K["SIG_PER_ACTION"]
         u.mana -= sparam(u, s, "cost")
         if s["name"] == "Strike":
-            u.mana = min(u.max_mana, u.mana + K["STRIKE_FLOW"] * u.flow * ustat(u, "flow", 1.0))
+            u.mana = min(u.max_mana, u.mana + K["STRIKE_FLOW"] * u.flow * ustat(u, "flow", 1.0) * D["STRIKE_FLOW_BY"].get(u.name, 1.0))
         k = s["kind"]
         if k == "attack":
             attack(u, tgt if isinstance(tgt, list) else [tgt], s, rng, log, res)
@@ -1969,6 +2196,8 @@ def upkeep(u, log):
     u.unhurt = True
     was = u.hp
     R0.upkeep(u, log)
+    if u.dazzle > 0:                    # Dazzle wears off as a Chill does (E4)
+        u.dazzle -= 1
     if u.hp < was:
         u.unhurt, u.cower = False, 0
 
@@ -2153,8 +2382,10 @@ def foe(name, st, heroes, mods=None):
     m = dict(mods or D["NORMAL"])
     act = 1.0 + K["ACT_STEP"] * (st["act"] - 1)
     m["hp"] = m.get("hp", 1.0) * act * (1.0 + D["ACT_HP"] * (st["act"] - 1)) * (1.0 + D["COOP_HP"] * (heroes - 1))
-    m["dmg"] = m.get("dmg", 1.0) * (1.0 + D["ACT_DMG"] * (st["act"] - 1)) * (1.0 + D["COOP_DMG"] * (heroes - 1)) * (
-        1.0 + K["TIER_STEP"] * K["TIER"])
+    m["dmg"] = m.get("dmg", 1.0) * (1.0 + D["ACT_DMG"] * (st["act"] - 1)) * (
+        1.0 + (D["SEAT_STEP"] if D["SEATS"] else D["COOP_DMG"]) * (heroes - 1)) * (1.0 + K["TIER_STEP"] * K["TIER"])
+    if D["BOSS1"] != 1.0 and mods is D["BOSS"] and st["act"] == 1:        # a gentler first boss
+        m["dmg"] *= D["BOSS1"]
     u = Unit(name, ENEMIES[name], st["level"], 1, K["ENEMY_BASE"], mods=m, per=K["ENEMY_PER_LEVEL"])
     u.stage, u.big = st["stage"], mods is not None
     return tricks(u)
@@ -2282,6 +2513,14 @@ def ally(name, level):
     return u
 
 
+def party_scale(kind):
+    """What the enemies grow by (foe's heroes): the heroes, or with SEATS the sum of the seats' weights (SEAT_W)."""
+    heroes, allies = PARTIES[kind]
+    if not D["SEATS"]:
+        return HEROES_IN[kind]
+    return sum(D["SEAT_W"].get(h, 1.0) for h in heroes) + D["SEAT_W"]["ally"] * len(allies)
+
+
 def make_party(kind, level, old=None, state=None):
     heroes, allies = PARTIES[kind]
     party = [hero(n, level) for n in heroes] + [ally(n, level) for n in allies]
@@ -2292,6 +2531,10 @@ def make_party(kind, level, old=None, state=None):
             p.hp = max(1, int(p.max_hp * o.hp / o.max_hp + 0.5)) if o.hp > 0 else 0
             p.sigc, p.flips, p.cp_uses = o.sigc, min(p.flips_max, o.flips), min(p.cp_max, o.cp_uses)
             p.sides, p.vigils = min(p.sides_max, o.sides), min(p.vigils_max, o.vigils)
+    if D["FRONT_STAND"] and not any(p.rank == "front" for p in party):     # the sturdiest stands in front
+        s = max(party, key=lambda p: (p.max_hp, -party.index(p)))
+        s.rank = "front"
+        s.armour += int(D["FRONT_ARMOUR"])
     return party
 
 
@@ -2642,7 +2885,7 @@ def run(kind, rng, fails_allowed=2, seen=None):
             door = pick_door(DOORS[rng.pick(w)], DOORS[rng.pick(w)], party, state)
             mins += D["MIN_DOOR"]
         tally[door] += 1
-        foes = encounter(st, rng, HEROES_IN[kind])
+        foes = encounter(st, rng, party_scale(kind))
         if door == "elite":
             affix(foes, rng)
             tally["affix"] += 1
@@ -2786,7 +3029,7 @@ def cmd_fights(n, kinds=("coop", "solo")):
                 for p in party:
                     p.sigc = 50 if st["kind"] == "boss" else 0
                 pots = {"normal": 3, "mini": 4, "boss": 5}[st["kind"]]
-                res = fight(party, encounter(st, rng, HEROES_IN[kind]), rng, {"potions": pots})
+                res = fight(party, encounter(st, rng, party_scale(kind)), rng, {"potions": pots})
                 w += res["win"]
                 rounds += res["rounds"]
                 mins += minutes(res)
@@ -2922,7 +3165,7 @@ def cmd_trace(seed):
     st = plan()[8]
     rng = Rng(seed)
     party = make_party("coop", st["level"])
-    foes = encounter(st, rng, HEROES_IN["coop"])
+    foes = encounter(st, rng, party_scale("coop"))
     for u in party + foes:
         print("%-18s L%d %-5s hp %3d power %4.1f magic %4.1f speed %2d Armour %2d Ward %2d mana %3d flow %4.1f flips %d%s%s" % (
             u.name, u.level, u.rank, u.max_hp, u.power, u.magic, u.speedn if D["SPEED_FIXED"] else u.speed, u.armour,

@@ -150,11 +150,21 @@ final class Paint {
             case "burn" -> {
                 tgt.burnT = Math.max(tgt.burnT, turns);
                 tgt.burnD = Math.max(tgt.burnD, k.BURN_MULT * u.magic * u.out);
+                tgt.burnBy = u.slot;
             }
-            case "chill" -> tgt.chill = Math.max(tgt.chill, turns);
-            case "buffet" -> tgt.buffet = Math.max(tgt.buffet, turns);
+            case "chill" -> {
+                tgt.chill = Math.max(tgt.chill, turns);
+                tgt.chillBy = u.slot;
+            }
+            case "buffet" -> {
+                tgt.buffet = Math.max(tgt.buffet, turns);
+                tgt.buffetBy = u.slot;
+            }
             default -> {
-                if (tgt.steady == 0) tgt.stag = true;
+                if (tgt.steady == 0) {
+                    tgt.stag = true;
+                    tgt.stagBy = u.slot;
+                }
             }
         }
     }

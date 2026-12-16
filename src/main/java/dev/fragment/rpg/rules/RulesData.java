@@ -105,6 +105,11 @@ public final class RulesData {
         into.put(d.name, d);
     }
 
+    /** There is a skill of this name. */
+    public boolean has(String name) {
+        return name != null && skills.containsKey(name);
+    }
+
     public Skill skill(String name) {
         Skill s = name == null ? null : skills.get(name);
         if (s == null) throw new IllegalArgumentException("no skill is named \"" + name + "\"");

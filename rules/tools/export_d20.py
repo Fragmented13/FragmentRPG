@@ -35,8 +35,11 @@ HELD = dict(AIM_BACK=1, STAGGER_SOFT=1, SPEED_FIXED=1, ONE_ROLL=1, CHIEF_WILD=0,
             ONRUSH_BEFORE=1,        # the Onrush declared before the first action (Dec 12): Java plays that path alone
             JUG_DMG=0,              # the Juggernaut's second draft (a share more on his next blow): measured, not taken
             RANKS=0,                # styles that grow (Dec 13): a draft, set aside
-            UPGRADES=0)             # spell upgrades (Dec 13): a proposal Java does not play (TRADES since Dec 16, and the
-                                    # cards' keys since C2, Dec 16: Java plays them)
+            UPGRADES=0)             # spell upgrades (Dec 13): a proposal Java does not play (TRADES since Dec 16, the
+                                    # cards' keys since C2, and the elements' (ELEMENTS, WEAK_MANA, RESIST_DMG, REACT,
+                                    # REACT_STRIKE,
+                                    # TOPPLE_BOSS, ALLY_ANSWER, DAZZLE_*) and the balance keys (SEATS, SEAT_W, SEAT_STEP,
+                                    # FRONT_*, BOSS1, GUARD_SIDE, STRIKE_FLOW_BY) since EJ, Dec 16: Java plays them)
 # numbers that only those switches read (START: a hero starts a run in a style; the Java rules take that from the
 # game, Run.startIn, and not from rules.json)
 UNREAD = {"AURA_FROM", "RAISE_USES", "P_LEVEL", "P_WITCH", "START"}
@@ -48,6 +51,8 @@ IN_CODE = dict(
     REVIVE_HP=0.3,                                  # act(): a revived member stands at this share of health
     HURT_BELOW=0.7,                                 # choose_intent(): "hurt" means an ally under this share of health
 )
+# The elements (E1, Dec 16): every tag the model has is written; the Java rules read all six (Skill.Element), and
+# Dice.staysDown keeps a Zombie down for fire and light alone, as the model's stays_down
 DEFAULTS = dict(R.S(""), **M.FIELDS)     # rules_v0's S() and the d20 model's own fields (rules_d20.FIELDS)
 TIMED = ("shield", "cover", "taunt", "bulwark", "bastion", "rally")
 USES_MULT = ("attack", "heal", "shield", "bulwark", "cover", "bastion", "revive")
@@ -80,11 +85,12 @@ def skill(s):
     for key in ("payoff", "aim"):
         if s[key]:
             d[key] = s[key]
+    seen = dict(s)
     for key, default in M.FIELDS.items():          # the d20 model's own fields, where a skill has one
-        if s[key] != default:
-            d[key] = s[key]
+        if seen[key] != default:
+            d[key] = seen[key]
     back = dict(DEFAULTS, **d)                      # what a reader with the defaults gets must be the model's skill
-    assert back == s, (back, s)
+    assert back == seen, (back, seen)
     return d
 
 
@@ -106,6 +112,10 @@ def unit(name, t, seat=None, extra=None, enemy=False):
             d["undead"] = True
         if t.get("trick"):
             d["trick"] = t["trick"]
+        if t.get("weak"):                           # E2: what it is weak to and resists, read with ELEMENTS
+            d["weak"] = list(t["weak"])
+        if t.get("resist"):
+            d["resist"] = list(t["resist"])
     d.update(extra or {})
     return d
 

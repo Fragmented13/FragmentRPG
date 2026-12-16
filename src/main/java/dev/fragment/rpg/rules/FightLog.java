@@ -136,4 +136,22 @@ public interface FightLog {
 
     /** A card's free Strike, played when the move is whole. */
     default void freeStrike(Unit striker) { }
+
+    /** A blow on a weakness gave back this much of the move's cost (Rules.ELEMENTS, once a move). */
+    default void weakness(Unit attacker, double back) { }
+
+    /** A reaction (E3): its name, the seat that laid the primer, the one who struck, the target. */
+    default void reaction(React r, String laid, Unit striker, Unit target) { }
+
+    /** Sunburst: all the Burn left lands at once. */
+    default void burst(Unit target, int damage) { }
+
+    /** The Healer's light Strike left Dazzle (E4). */
+    default void dazzled(Unit target) { }
+
+    /** hit, with a reaction's crit (Icebreak: the word is "crit") and a guard's free sidestep (GUARD_SIDE). */
+    default void hit(Roll roll, Roll.Reading r, int damage, double soaked, boolean sidestepped, boolean smitten, boolean paintedCrit,
+                     double more, boolean reactedCrit, boolean guarded) {
+        hit(roll, r, damage, soaked, sidestepped || guarded, smitten, paintedCrit, more);
+    }
 }

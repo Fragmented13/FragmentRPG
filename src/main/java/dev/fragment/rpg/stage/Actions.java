@@ -243,7 +243,9 @@ public final class Actions {
         // Dec 9. At the strike's travel of 120 ms the bolt was flown in 60, and nothing was seen of it but its hit)
         if (reach.equals("shot") && Json.has(o, "flight")) o.addProperty("travel", Json.whole(o, "flight", 0));
         String element = Json.str(o, "element", null);
-        if (element == null && s.element != null) element = s.element.name().toLowerCase(java.util.Locale.ROOT);     // fire, light
+        // fire and light take their look from the tag; the other tags (E1: ice, earth, storm, void) have no look of their
+        // own yet and fall to the keyword's, as before them
+        if (element == null && (s.element == Skill.Element.FIRE || s.element == Skill.Element.LIGHT)) element = s.element.word();
         if (element == null) {
             element = s.kw == null ? (bolt ? "arcane" : "plain") : switch (s.kw) {
                 case BURN -> "fire";

@@ -137,6 +137,8 @@ public final class UnitDef {
     public final Power power;
     public final Reaction reaction;
     public final Trick trick;
+    /** The elements a creature is weak to and resists (E2, read with Rules.ELEMENTS); empty for none. */
+    public final java.util.Set<Skill.Element> weak, resist;
     /** A hero class's two styles, in the model's order (the first is taken when both deeds are done); empty for none. */
     public final List<Style> styles;
     /** What each of its styles costs as a subclass (Rules.TRADES; the model's TRADE): empty for none. */
@@ -215,6 +217,8 @@ public final class UnitDef {
         power = label(Power.values(), Json.str(o, "power", null), what + ": power");
         reaction = label(Reaction.values(), Json.str(o, "reaction", null), what + ": reaction");
         trick = Json.has(o, "trick") ? Json.word(Trick.class, Json.str(o, "trick", null), what + ": trick") : null;
+        weak = elements(o, "weak", what);
+        resist = elements(o, "resist", what);
         List<Style> st = new ArrayList<>();
         if (Json.has(o, "styles")) for (JsonElement e : o.getAsJsonArray("styles")) st.add(Json.word(Style.class, e.getAsString(), what + ": styles"));
         styles = List.copyOf(st);
@@ -297,6 +301,8 @@ public final class UnitDef {
         power = t.noPower ? null : c.power;
         reaction = t.noReaction ? null : c.reaction;
         trick = c.trick;
+        weak = c.weak;
+        resist = c.resist;
         styles = c.styles;
         trades = c.trades;
     }
@@ -373,5 +379,11 @@ public final class UnitDef {
     @Override
     public String toString() {
         return name;
+    }
+
+    private static java.util.Set<Skill.Element> elements(JsonObject o, String key, String what) {
+        java.util.Set<Skill.Element> out = java.util.EnumSet.noneOf(Skill.Element.class);
+        if (Json.has(o, key)) for (JsonElement e : o.getAsJsonArray(key)) out.add(Json.word(Skill.Element.class, e.getAsString(), what + ": " + key));
+        return java.util.Collections.unmodifiableSet(out);
     }
 }

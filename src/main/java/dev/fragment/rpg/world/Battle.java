@@ -593,6 +593,21 @@ final class Battle {
         }
 
         @Override
+        public void reaction(dev.fragment.rpg.rules.React rx, String laid, Unit striker, Unit target) {
+            stage.reaction(rx, laid, striker, target);
+        }
+
+        @Override
+        public void burst(Unit target, int damage) {
+            stage.burst(target, damage);
+        }
+
+        @Override
+        public void dazzled(Unit target) {
+            stage.dazzled(target);
+        }
+
+        @Override
         public void fell(Unit unit) {
             stage.fell(unit);
         }

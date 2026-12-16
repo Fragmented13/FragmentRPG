@@ -26,6 +26,7 @@ public final class Cards {
     public static final List<String> VERBS = List.of("more", "crit", "status", "tick", "end", "goad", "skip", "lose_action", "mend", "d4", "mana", "strike");
     public static final List<String> STATUSES = List.of("burn", "chill", "buffet", "stagger");
     public static final List<String> WHENS = List.of("any", "lands", "hit", "crit", "graze", "miss", "kill");
+    /** The deeds an evolution may count; and "kills:<skill name>": enemies that skill killed in the hero's hand. */
     public static final List<String> DEEDS = List.of("chill_kills", "buffets", "undead_smites");
 
     /** One modifier of a card: its key, its op (add, mul, set) and one value a rank. */
@@ -174,7 +175,9 @@ public final class Cards {
             if (Json.has(v, "deed")) {
                 JsonObject d = v.getAsJsonObject("deed");
                 count = Json.str(d, "count", null);
-                if (!DEEDS.contains(count)) throw new IllegalArgumentException(what + ": deed " + count);
+                if (!DEEDS.contains(count) && !(count != null && count.startsWith("kills:") && data.has(count.substring("kills:".length())))) {
+                    throw new IllegalArgumentException(what + ": deed " + count);
+                }
                 at = Json.whole(d, "at", 0);
                 text = Json.str(d, "text", null);
             }

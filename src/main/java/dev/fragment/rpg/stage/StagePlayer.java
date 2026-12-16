@@ -50,7 +50,7 @@ public final class StagePlayer implements FightLog {
     private static final class Shown {
         int hp, mana, sig;
         double shield;
-        boolean burn, chill, buffet, stag, guard, cover, taunt, rally, numb, cower;
+        boolean burn, chill, buffet, stag, guard, cover, taunt, rally, numb, cower, dazzle;
         boolean plate = true, down;
     }
 
@@ -74,6 +74,13 @@ public final class StagePlayer implements FightLog {
         /** The cards that painted on this blow (Rules.CARDS): whose, and the card's name; said as a reaction's line is. */
         final List<Unit> paintBy = new ArrayList<>();
         final List<String> paintCard = new ArrayList<>();
+        /** A reaction made on this blow (E3): its name, said over the one who struck, where a painted card's is. */
+        Unit reactBy;
+        String reacted;
+        /** The Healer's light Strike left Dazzle on it (E4). */
+        boolean dazzled;
+        /** What the second landing is called: the Mage's Afterglow, or a Sunburst's Burn landing at once. */
+        String glowWord = "Afterglow";
         /** A vengeful elite hit its killer as it fell: whom, how hard, the health it left. */
         Unit venged;
         int venge, vengeHp;
@@ -228,6 +235,33 @@ public final class StagePlayer implements FightLog {
             return;
         }
         say(begin(0), holder, holder.name + "'s " + card);
+    }
+
+    @Override
+    public void reaction(dev.fragment.rpg.rules.React rx, String laid, Unit striker, Unit target) {
+        Hit h = lastHit(target);
+        if (h == null) {
+            say(begin(0), striker, rx.label);
+            return;
+        }
+        h.reactBy = striker;
+        h.reacted = rx.label;
+    }
+
+    /** Sunburst: the Burn left lands at once, told as a second landing. */
+    @Override
+    public void burst(Unit target, int damage) {
+        Hit h = lastHit(target);
+        if (h == null) return;
+        h.glow = damage;
+        h.glowHp = target.hp;
+        h.glowWord = "Sunburst";
+    }
+
+    @Override
+    public void dazzled(Unit target) {
+        Hit h = lastHit(target);
+        if (h != null) h.dazzled = true;
     }
 
     /** A card's skip: the unit loses its action, told as a cowering is. */
@@ -865,7 +899,7 @@ public final class StagePlayer implements FightLog {
             int g = Math.max(stay, answer + 250);
             effect(g, "land", tgt, null, 0, p, null);
             if (!opt.reduced) put(g, Cue.Kind.TINT, p.element, tgt, null, actions.tint > 0 ? actions.tint : 100, NONE, NONE, null);
-            cues.add(new Cue(g, Cue.Kind.NUMBER, "struck", tgt, null, 0, NONE, h.glow, p.element, null, "Afterglow"));
+            cues.add(new Cue(g, Cue.Kind.NUMBER, "struck", tgt, null, 0, NONE, h.glow, p.element, null, h.glowWord));
             put(g, Cue.Kind.PLATE, "hp", tgt, null, 0, sh.hp, h.glowHp, null);
             sound(g, "hit", 0, p);
             sh.hp = h.glowHp;
@@ -884,8 +918,9 @@ public final class StagePlayer implements FightLog {
             put(up, Cue.Kind.PLATE, "hp", tgt, null, 0, sh.hp, 1, null);
             sh.hp = 1;
         }
+        if (h.reacted != null) say(answer + 100, h.reactBy, h.reacted);    // a reaction: "Icebreak" over the one who struck
         for (int i = 0; i < h.paintBy.size(); i++) {      // the cards that painted on it: "Mage's Scorch"
-            say(answer + 150 + 250 * i, h.paintBy.get(i), h.paintBy.get(i).name + "'s " + h.paintCard.get(i));
+            say(answer + 150 + 250 * (i + (h.reacted != null ? 1 : 0)), h.paintBy.get(i), h.paintBy.get(i).name + "'s " + h.paintCard.get(i));
         }
         if (h.vigil != null) {          // the Healer's Vigil: a blow that left an ally low is answered with a mend
             int m = answer + 200;
@@ -898,6 +933,11 @@ public final class StagePlayer implements FightLog {
             put(m, Cue.Kind.NUMBER, "heal", tgt, null, 0, NONE, h.mend, null);
             put(m, Cue.Kind.PLATE, "hp", tgt, null, 0, sh.hp, h.mendHp, null);
             sh.hp = h.mendHp;
+        }
+        if (h.dazzled) {                // the Healer's light Strike (E4): a word, and the plate's tag says it
+            cues.add(new Cue(stay, Cue.Kind.NUMBER, "word", tgt, null, 0, NONE, NONE, null, null, "Dazzled"));
+            put(stay, Cue.Kind.PLATE, sh.dazzle ? "keyword-again" : "keyword-on", tgt, null, 0, NONE, NONE, "dazzled");
+            sh.dazzle = true;
         }
         if (h.numbed) {                 // a Ghoul's Rend: the member's next turn is a Strike or a Guard
             cues.add(new Cue(stay, Cue.Kind.NUMBER, "word", tgt, null, 0, NONE, NONE, null, null, "Numb"));
@@ -1017,6 +1057,7 @@ public final class StagePlayer implements FightLog {
         sh.taunt = flag(u, at, "taunt", sh.taunt, u.taunt > 0);
         sh.rally = flag(u, at, "rally", sh.rally, u.rally > 0);
         sh.numb = flag(u, at, "numb", sh.numb, u.numb > 0);
+        sh.dazzle = flag(u, at, "dazzled", sh.dazzle, u.dazzle > 0);
         sh.cower = flag(u, at, "cowers", sh.cower, u.cower > 0);
     }
 

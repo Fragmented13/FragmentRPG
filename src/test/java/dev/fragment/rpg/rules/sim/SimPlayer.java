@@ -6,6 +6,7 @@ import dev.fragment.rpg.rules.Intent;
 import dev.fragment.rpg.rules.Order;
 import dev.fragment.rpg.rules.Param;
 import dev.fragment.rpg.rules.Player;
+import dev.fragment.rpg.rules.React;
 import dev.fragment.rpg.rules.Roll;
 import dev.fragment.rpg.rules.Rules;
 import dev.fragment.rpg.rules.RulesData;
@@ -232,7 +233,7 @@ public final class SimPlayer implements Player {
         boolean spell = Dice.reach(k, u, s) == Dice.Reach.SPELL;
         double pc = c[0], ph = c[1], pg = c[2];
         double full = Dice.damage(k, u, f, s), left = f.hp + f.shield;
-        boolean low = f.stands && s.element == null;            // a low die leaves a Zombie standing
+        boolean low = f.stands && s.element != Skill.Element.FIRE && s.element != Skill.Element.LIGHT;     // a low die leaves a Zombie standing
         double v = 0.0, kill = 0.0;
         double d = full * Dice.critMean(k, u, c);
         v += pc * Math.min(d, left);
@@ -277,15 +278,26 @@ public final class SimPlayer implements Player {
     }
 
     /** wake: count what it costs to free a creature that cowers (not when nothing else is in reach). */
+    /** The worth of u's move s on f, as choose reads it (for the checks). */
+    public double attackValueOf(Unit u, Unit f, Skill s) {
+        return attackValue(u, f, s, true, u.team != null ? u.team : List.of(u));
+    }
+
     private double attackValue(Unit u, Unit f, Skill s, boolean wake, List<Unit> party) {
         Blow b = blow(u, f, s);
         double[] c = b.c;
         double pc = c[0], ph = c[1], pm = c[3], pr = c[4];
         double v = b.v;
         v += b.kill * 0.8 * Math.max(f.power, f.magic);
+        if (k.REACT != 0) v += reactWorth(u, f, s, pc, ph);
+        if (Dice.weakTo(k, u, f, s) > 0 && Param.sparam(u, s, "cost") > 0) {    // the mana a weakness gives back, at half a point of damage each
+            v += (1.0 - pm) * k.WEAK_MANA * Param.sparam(u, s, "cost") * 0.5;
+        }
         if (f.cower > 0 && wake) v -= (1.0 - pm - b.kill) * f.cower * 0.7 * Math.max(f.power, f.magic);       // a blow frees it, unless it kills it
         if (s.kw != null) {
-            double ch = Param.sparam(u, s, "chance") >= 1.0 ? 1.0 - pm : b.spell ? pc + ph : pr;
+            int w = Dice.weakTo(k, u, f, s);
+            double ch = w < 0 ? 0.0 : w > 0 || Param.sparam(u, s, "chance") >= 1.0 ? 1.0 - pm : b.spell ? pc + ph : pr;
+            if (k.REACT != 0) v += layWorth(u, f, s, ch);
             if (s.kw == Skill.Keyword.STAGGER && f.steady == 0 && !f.stag) {
                 v += ch * staggerWorth(f, party);
             } else if (s.kw == Skill.Keyword.BURN && f.burnT == 0) {
@@ -297,6 +309,50 @@ public final class SimPlayer implements Player {
             }
         }
         return v * (f.def.heals ? 1.15 : 1.0);
+    }
+
+    /** What the reaction u's move would make on f is worth (the model's react_worth, E3). */
+    private double reactWorth(Unit u, Unit f, Skill s, double pc, double ph) {
+        React rx = React.of(k, u, f, s, null);
+        if (rx == null) return 0.0;
+        return switch (rx) {
+            case ICEBREAK -> ph * Dice.damage(k, u, f, s) * (u.critPow - 1.0);
+            case SUNBURST -> (pc + ph) * Math.min(f.hp, f.burnT * Math.max(1.0, f.burnD));
+            case TOPPLE -> {
+                double meet = Math.max(0.0, Math.min(1.0, (21 - (f.ward + k.RIDER - k.BONUS)) / 20.0));
+                yield (pc + ph) * meet * shown(f, u.team, false) * (f.big ? 1.0 - k.TOPPLE_BOSS : 1.0);
+            }
+            case WILDFIRE -> {
+                double sum = 0.0;
+                for (Unit o : f.team) if (o != f && o.hp > 0 && o.rank == f.rank && o.burnT == 0) sum += Math.min(o.hp, f.burnT * f.burnD);
+                yield (pc + ph) * sum;
+            }
+        };
+    }
+
+    /**
+     * A primer u's move lays on f is worth something when another party member who acts later this round carries a move
+     * that answers it: the chance it lands times half the target's own strength (the model's lay_worth).
+     */
+    private double layWorth(Unit u, Unit f, Skill s, double ch) {
+        List<Skill.Element> want = switch (s.kw) {
+            case CHILL -> List.of(Skill.Element.EARTH);
+            case BURN -> List.of(Skill.Element.LIGHT, Skill.Element.STORM);
+            case STAGGER -> List.of(Skill.Element.STORM);
+            default -> null;
+        };
+        if (want == null || ch <= 0.0) return 0.0;
+        boolean primed = switch (s.kw) {
+            case CHILL -> f.chill > 0;
+            case BURN -> f.burnT > 0;
+            default -> f.stag;
+        };
+        if (primed) return 0.0;
+        for (Unit p : u.team) {
+            if (p == u || p.hp <= 0 || p.order >= u.order) continue;
+            for (Skill x : p.kit) if (x.kind == Skill.Kind.ATTACK && Dice.element(k, p, x) != null && want.contains(Dice.element(k, p, x))) return ch * 0.5 * Math.max(f.power, f.magic);
+        }
+        return 0.0;
     }
 
     /** A decent player: reads the enemies' shown moves, then takes the action worth the most. */
@@ -331,6 +387,8 @@ public final class SimPlayer implements Player {
         int room = u.kit.size() + 4;
         double[] val = new double[room];
         Choice[] opt = new Choice[room];
+        @SuppressWarnings("unchecked")
+        List<Unit>[] aimed = new List[room];        // whom each attack option strikes (a rank's all), for the reactions
         int count = 0;
         double[] tmp = new double[Math.max(n, foes.size()) + 1];
         double bestLocked = 0.0, lockedCost = 0.0;
@@ -357,6 +415,7 @@ public final class SimPlayer implements Player {
         for (Skill s : kit) {
             double v = 0.0;
             Unit tgt = null;
+            List<Unit> group = null;
             int m = 0;
             switch (s.kind) {
                 case ATTACK -> {
@@ -369,6 +428,7 @@ public final class SimPlayer implements Player {
                             if (tgt == null || x > v || (x == v && first.slot < tgt.slot)) {
                                 v = x;
                                 tgt = first;
+                                group = g;
                             }
                         }
                     } else {            // the cowering are left alone while anyone else is in reach; if not, one is woken
@@ -445,6 +505,7 @@ public final class SimPlayer implements Player {
             }
             if (Param.sparam(u, s, "cost") <= u.mana) {
                 if (s.strike) strikeAt = count;
+                aimed[count] = s.kind != Skill.Kind.ATTACK ? null : group != null ? group : tgt != null ? List.of(tgt) : List.of();
                 val[count] = v;
                 boolean several = s.kind == Skill.Kind.ATTACK && s.target == Skill.Target.ALL;
                 // a skill on a rank of one's choice is ordered by pointing at the rank's first unit
@@ -459,7 +520,26 @@ public final class SimPlayer implements Player {
             val[count] = (mine - grd) * (doomed(u, inc) && grd < u.hp + u.shield ? 2.5 : 0.5) + gain(k.GUARD_FLOW * u.flow, bestLocked, shortBy);
             opt[count++] = new Choice(Order.guard(), null);
         }
-        if (strikeAt >= 0) val[strikeAt] += gain(k.STRIKE_FLOW * u.flow * Param.ustat(u, "flow", 1.0), bestLocked, shortBy);
+        if (strikeAt >= 0) val[strikeAt] += gain(k.STRIKE_FLOW * u.flow * Param.ustat(u, "flow", 1.0) * k.STRIKE_FLOW_BY.get(u.name, 1.0), bestLocked, shortBy);
+        if (k.REACT != 0 && k.ALLY_ANSWER != 0 && !u.hero && u.numb == 0) {
+            // an ally answers a primer when it can, unless a member is under a third and it can mend or guard it
+            boolean low = false, uLow = u.hp < u.maxHp / 3.0, helps = false, guards = false;
+            for (Unit p : allies) low |= p.hp < p.maxHp / 3.0;
+            int ans = -1;
+            for (int i = 0; i < count; i++) {
+                Order o = opt[i].order;
+                if (o.kind == Order.Kind.GUARD) guards = true;
+                if (o.kind != Order.Kind.SKILL) continue;
+                Skill.Kind sk = o.skill.kind;
+                if ((sk == Skill.Kind.HEAL || sk == Skill.Kind.REVIVE || sk == Skill.Kind.SHIELD || sk == Skill.Kind.BULWARK) && val[i] > 0) helps = true;
+                if (sk != Skill.Kind.ATTACK || aimed[i] == null) continue;
+                boolean reacts = false;
+                for (Unit x : aimed[i]) reacts |= React.of(k, u, x, o.skill, null) != null;
+                if (reacts && (ans < 0 || val[i] > val[ans])) ans = i;
+            }
+            helps |= uLow && guards;
+            if (ans >= 0 && !(low && helps)) return opt[ans];
+        }
         int best = 0;
         for (int i = 1; i < count; i++) if (val[i] > val[best]) best = i;       // the earlier option on a tie
         return opt[best];

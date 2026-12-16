@@ -25,8 +25,18 @@ public final class Skill {
     /** What a move on several targets covers: the enemy's front rank, its back rank, or one rank of the caster's choice. */
     public enum Area { FRONT, RANK, BACK }
 
-    /** Fire and light put a Zombie down for good. */
-    public enum Element { FIRE, LIGHT }
+    /**
+     * A move's element (the review of Dec 16, E1): fire and light put a Zombie down for good (Dice.staysDown); with
+     * Rules.ELEMENTS a creature is weak to some and resists one (UnitDef.weak, resist).
+     */
+    public enum Element {
+        FIRE, ICE, EARTH, STORM, LIGHT, VOID;
+
+        /** Its word, as the data and the cards write it. */
+        public String word() {
+            return name().toLowerCase(java.util.Locale.ROOT);
+        }
+    }
 
     public static final String STRIKE = "Strike", REND = "Rend", SMITE = "Smite";
 

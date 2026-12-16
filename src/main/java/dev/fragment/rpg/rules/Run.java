@@ -146,10 +146,34 @@ public final class Run {
     }
 
     /**
+     * What the enemies grow by (the model's party_scale): the heroes, or with Rules.SEATS the sum of the seats' weights
+     * (SEAT_W by class, "ally" for each ally).
+     */
+    public static double scale(Rules k, List<UnitDef> heroes, List<UnitDef> allies) {
+        if (k.SEATS == 0) return heroes.size();
+        double w = 0.0;
+        for (UnitDef d : heroes) w += k.SEAT_W.get(d.name, 1.0);
+        return w + k.SEAT_W.get("ally", 0.5) * allies.size();
+    }
+
+    /**
+     * A party with no front-rank member puts its sturdiest in front, with FRONT_ARMOUR more Armour (Rules.FRONT_STAND;
+     * the model's make_party). The most health, the earlier seat on a tie.
+     */
+    public static void stand(Rules k, List<Unit> party) {
+        if (k.FRONT_STAND == 0) return;
+        for (Unit p : party) if (p.rank == UnitDef.Rank.FRONT) return;
+        Unit s = party.get(0);
+        for (Unit p : party) if (p.maxHp > s.maxHp) s = p;
+        s.rank = UnitDef.Rank.FRONT;
+        s.armour += k.FRONT_ARMOUR;
+    }
+
+    /**
      * The enemies of a stage for a party with this many heroes. A normal fight draws its enemies from the pool, one draw
      * each; a mini-boss or a boss comes first with drawn enemies beside it.
      */
-    public static List<Unit> encounter(Rules k, RulesData data, Stage st, Rng rng, int heroes) {
+    public static List<Unit> encounter(Rules k, RulesData data, Stage st, Rng rng, double heroes) {
         List<UnitDef> pool = data.pool(st.stage);
         List<Unit> foes = new ArrayList<>();
         int n;
@@ -336,7 +360,7 @@ public final class Run {
         if (two != null) minutes += k.MIN_DOOR;
         door = taken;
         tally.doors[door.ordinal()]++;
-        List<Unit> foes = encounter(k, data, st, rng, heroes.size());
+        List<Unit> foes = encounter(k, data, st, rng, scale(k, heroes, allies));
         if (door == Door.ELITE) {
             affix(k, foes, rng, 0);
             tally.affixes++;
@@ -629,6 +653,7 @@ public final class Run {
             }
         }
         if (k.CARDS != 0) for (int i = 0; i < heroes.size(); i++) wear(out.get(i), i);
+        stand(k, out);
         return out;
     }
 

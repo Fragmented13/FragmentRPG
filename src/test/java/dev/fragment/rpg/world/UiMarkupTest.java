@@ -414,6 +414,53 @@ class UiMarkupTest {
         System.out.println("UiMarkupTest: moves with no picture of their own yet (they show the Strike's): " + plain);
     }
 
+    /**
+     * The elements on the cards (the review of Dec 16, E2): every enemy's card with its Weak and Resists lines, and every
+     * move's card naming its element, with Rules.ELEMENTS on; plain lines of the shipped card, checked as every card is.
+     */
+    @Test
+    void theElementsCardsHitTheMarkup() throws IOException {
+        Rules k = Rules.defaults().copy();
+        k.set("ELEMENTS", 1);
+        RulesData data = RulesData.defaults();
+        Deck deck = new Deck(k, Actions.defaults(), Look.load(), kit);
+        Set<String> ids = ids(BattleHud.FILES);
+        dev.fragment.rpg.rules.Stage st = dev.fragment.rpg.rules.Run.plan(k).get(8);
+        int cards = 0;
+        for (UnitDef d : data.enemies()) {
+            Unit e = Unit.enemy(k, d, st, k.NORMAL, false, 1);
+            BattleHud.Card card = deck.foeCard(e);
+            assertTrue(kit.has(card.piece()));
+            assertTrue(card.lines().size() <= BattleHud.CARD_LINES);
+            assertTrue(card.lines().stream().anyMatch(l -> l.name().equals("Weak")) && card.lines().stream().anyMatch(l -> l.name().equals("Resists")));
+            for (BattleHud.Line l : card.lines()) {
+                assertTrue(l.name().length() <= 7, l.name());
+                assertTrue(l.value().length() <= 34, l.value());
+            }
+            assertTrue(card.todo().length() <= 30, card.todo());
+            UICommandBuilder cmd = new UICommandBuilder();
+            BattleHud.card(cmd, kit, card);
+            check(cmd, ids, d.name + "'s card");
+            cards++;
+        }
+        assertEquals("Fire and light", Deck.words(java.util.EnumSet.of(Skill.Element.FIRE, Skill.Element.LIGHT)));
+        Unit healer = Unit.hero(k, data.hero("Healer"), 9);
+        boolean light = false;
+        for (int slot = 0; slot < BattleHud.KEYS; slot++) {
+            Skill s = Deck.skillAt(healer, slot);
+            if (s == null) continue;
+            BattleHud.Card card = deck.card(healer, true, slot, 1);
+            light |= s.strike && card.kind().endsWith("Light");
+        }
+        assertTrue(light, "the Healer's Strike is named light with the elements");
+        Unit mage = Unit.hero(k, data.hero("Mage"), 9);
+        for (int slot = 0; slot < BattleHud.KEYS; slot++) {
+            Skill s = Deck.skillAt(mage, slot);
+            if (s != null && s.name.equals("Frost Bolt")) assertTrue(deck.card(mage, true, slot, 1).kind().endsWith("Ice"));
+        }
+        assertTrue(cards >= 8, cards + " enemy cards");
+    }
+
     /** A second net under the first: no "#Rpg..." written anywhere in the world's code is a name no markup starts an id with. */
     @Test
     void noSourceNamesAnElementTheMarkupLacks() throws IOException {

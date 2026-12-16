@@ -153,11 +153,17 @@ public final class Dice {
      * a party member's CRIT_FROM, one face lower for every LUCK_PER_FACE points of its Luck, by CRIT_FACES at the most.
      */
     public static int critFrom(Rules k, Unit att) {
+        return critFrom(k, att, null);
+    }
+
+    /** critFrom on this target: a dazzled one (E4) is crit DAZZLE_FACE faces lower, never below 16. */
+    public static int critFrom(Rules k, Unit att, Unit tgt) {
         if (att.side == Unit.ENEMIES) return k.CRIT_FROM_FOE;
         int frm = k.CRIT_FROM;
         if (k.LUCK_PER_FACE > 0) frm = Math.min(frm, 20 - Math.min(k.CRIT_FACES, att.attrs[Stats.LUCK] / k.LUCK_PER_FACE));
         double cf = Param.ustat(att, "crit_face", 0);      // a card's faces lower, never below 17
         if (cf != 0) frm = Math.max(17, frm + (int) cf);
+        if (tgt != null && tgt.dazzle > 0) frm = Math.max(16, frm - k.DAZZLE_FACE);
         return frm;
     }
 
@@ -311,7 +317,20 @@ public final class Dice {
     /** The odds of att's move on tgt as it would be rolled now ({@link #chances}); a Stagger's 5 off is 5 more to meet. */
     public static double[] odds(Rules k, Unit att, Unit tgt, Skill s, boolean guarding) {
         Terms t = rolled(k, att, tgt, s, guarding);
-        return chances(k, t.need + t.off, t.rneed == NO_RIDER ? NO_RIDER : t.rneed + t.off, t.mode, t.small, t.spell, critFrom(k, att));
+        return chances(k, t.need + t.off, t.rneed == NO_RIDER ? NO_RIDER : t.rneed + t.off, t.mode, t.small, t.spell, critFrom(k, att, tgt));
+    }
+
+    /** The element of u's move (the model's elem): the skill's own; with Rules.ELEMENTS the Healer's Strike is light. */
+    public static Skill.Element element(Rules k, Unit u, Skill s) {
+        if (k != null && k.ELEMENTS != 0 && s.strike && u != null && u.hero && u.name.equals("Healer")) return Skill.Element.LIGHT;
+        return s.element;
+    }
+
+    /** With Rules.ELEMENTS (the model's weak_to): 1 the target is weak to this move's element, -1 it resists it, 0 neither. */
+    public static int weakTo(Rules k, Unit att, Unit tgt, Skill s) {
+        if (k == null || k.ELEMENTS == 0 || tgt == null) return 0;
+        Skill.Element e = element(k, att, s);
+        return e == null ? 0 : tgt.weak.contains(e) ? 1 : tgt.resist.contains(e) ? -1 : 0;
     }
 
     /** What a full hit does: Power or Magic times the move. Nothing is taken off for Armour or Ward. */
@@ -330,6 +349,8 @@ public final class Dice {
         if (tgt.guard) raw *= k.GUARD_CUT;
         if (tgt.brittle && s.blunt) raw *= k.BLUNT;
         if (att.style == UnitDef.Style.BERSERKER && att.hp < Param.param(k, att, "BERSERK_AT") * att.maxHp) raw *= Param.param(k, att, "BERSERK");
+        if (att.topcut >= 0) raw *= att.topcut;             // a toppled big enemy's next move (E3)
+        if (k.ELEMENTS != 0 && tgt.resist.contains(element(k, att, s))) raw *= k.RESIST_DMG;     // a resisted element (E2)
         return raw;
     }
 
@@ -346,14 +367,25 @@ public final class Dice {
         double[] c = odds(k, att, tgt, s, guarding);
         double cut = guarding && !tgt.guard ? k.GUARD_CUT : 1.0;
         double crit = critMean(k, att, c);
-        if (tgt.sides <= 0) return damage(k, att, tgt, s) * cut * (c[0] * crit + c[1] + c[2] * k.GRAZE_DMG);
+        boolean gs = k.GUARD_SIDE != 0 && tgt.side == Unit.PARTY && (guarding || tgt.guard) && !tgt.guardSided;
+        if (tgt.sides <= 0 && !gs) return damage(k, att, tgt, s) * cut * (c[0] * crit + c[1] + c[2] * k.GRAZE_DMG);
         double full = damage(k, att, tgt, s) * cut, g = k.GRAZE_DMG;        // a blow big enough is sidestepped: it grazes
-        return full * (c[0] * (sidesteps(k, tgt, full * crit) ? g : crit) + c[1] * (sidesteps(k, tgt, full) ? g : 1.0) + c[2] * g);
+        return full * (c[0] * (stepsOut(k, tgt, full * crit, gs) ? g : crit) + c[1] * (stepsOut(k, tgt, full, gs) ? g : 1.0) + c[2] * g);
+    }
+
+    private static boolean stepsOut(Rules k, Unit tgt, double dmg, boolean gs) {
+        return (gs || tgt.sides > 0) && dmg - tgt.shield >= k.SIDE_AT * tgt.maxHp;
+    }
+
+    /** GUARD_SIDE: a guarding party member's first blow that would take SIDE_AT of its health grazes, at no cost. */
+    public static boolean guardSteps(Rules k, Unit tgt, double dmg) {
+        return k.GUARD_SIDE != 0 && tgt.side == Unit.PARTY && tgt.guard && !tgt.guardSided && dmg - tgt.shield >= k.SIDE_AT * tgt.maxHp;
     }
 
     /** A Zombie brought to 0 stands at 1, unless the blow was fire, light, a crit, or its die showed Rules.STAND or more. */
     public static boolean staysDown(Rules k, Unit tgt, Skill s, int deg, int kept) {
-        return !tgt.stands || deg == CRIT || kept >= k.STAND || s.element != null;
+        return !tgt.stands || deg == CRIT || kept >= k.STAND || s.element == Skill.Element.FIRE || s.element == Skill.Element.LIGHT
+                || tgt.dazzle > 0;
     }
 
     /** Does the move's keyword land with this roll? A sure one lands with any blow that lands. */
@@ -363,7 +395,17 @@ public final class Dice {
 
     /** kwLands with the chance as att uses the skill (the model's kw_lands with att). */
     public static boolean kwLands(Unit att, Skill s, boolean spell, int deg, int face, int rneed) {
-        if (Param.sparam(att, s, "chance") >= 1.0) return deg > MISS;
+        return kwLands(null, att, null, s, spell, deg, face, rneed);
+    }
+
+    /**
+     * The model's kw_lands with att and tgt: with Rules.ELEMENTS a resisted element's rider never lands, and one the
+     * target is weak to lands with any blow that lands, as a sure one does.
+     */
+    public static boolean kwLands(Rules k, Unit att, Unit tgt, Skill s, boolean spell, int deg, int face, int rneed) {
+        int w = weakTo(k, att, tgt, s);
+        if (w < 0) return false;
+        if (w > 0 || Param.sparam(att, s, "chance") >= 1.0) return deg > MISS;
         if (deg < HIT && !(deg == GRAZE && Param.sparam(att, s, "graze_kw") != 0)) return false;
         return spell || deg == CRIT || face >= rneed;
     }
