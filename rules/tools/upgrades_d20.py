@@ -33,7 +33,8 @@ for kind in ("coop", "solo"):
     for _ in range(n):
         final.clear()
         won += M.run(kind, rng, 2)["cleared"] == 27
-        for cls, got in (final.get("state") or {"ups": {}})["ups"].items():
+        for seat, got in (final.get("state") or {"ups": {}})["ups"].items():
+            cls = M.PARTIES[kind][0][seat]      # the run keeps upgrades by seat; heroes sit first
             for up, r in got.items():
                 ranks[(cls, up)][r] += 1
     print("%s: %d runs, %.1f%% cleared; runs that ended with each upgrade at rank I, II, III" % (kind, n, 100.0 * won / n))
