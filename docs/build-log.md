@@ -3323,3 +3323,65 @@ Open: the Java port of the elements (`night/j5`) was cut by the same stop and re
 
 Lesson: a test that names what one seed does breaks at the next retune. Bind it to the rule: search seeds, with a
 bound, until the thing happens.
+
+## 2026-12-16, 10:40 to 12:45 Central: 0.3.0, the elements, enemies that read the party, the full pools, the class question (installed; booted, not seen)
+
+The same word of Angel's ("Continue", 11:33 his time), read as before: keep building, no questions.
+
+- **Who built what.** Two Opus agents, each in its own worktree, from written prompts; the main session wrote the
+  specs, measured, changed the elements' rules, tuned, merged and shipped. Reports in
+  `/home/claude/review-2026-12-16/code/`: EJ (the elements and the balance keys in Java, `night/j5`), EU (weak and
+  resist where the player chooses, `night/j6`), C3 (the rest of the pools in the model, `night/m2`; spec in
+  `docs/prompts.md`, last section), C4 (the same in Java, `night/j7`), TT (Thread Turner on a covered attack,
+  `night/m3` and `night/j8`). Each merge: the diff read, then every check on main.
+- **The elements, second draft.** As first built (a weakness: status sure and half the mana back; a resist: half
+  damage and no status) they cost the Mage with allies 16 points and four heroes 3 (1,000 runs, Java, the set of
+  0.2.1: 64.8% to 48.7%, 68.8% to 66.0%). Four of the six resists fall on her fire and ice. A panel of ten variants
+  showed the stopped status was the larger part, the halved damage the smaller, and that an Icebreak keeping the
+  Chill changes nothing. Now: `WEAK_DMG` 1.25 (a weakness does a quarter more) and `RESIST_RIDER` 0 (a resist
+  leaves the status alone); the first draft is those two keys at 1.0 and 1.
+- **Enemies read the party.** Measured: 63 parties at seven to nine enemy strengths, 500 runs each, and for each
+  the strength at which it clears 66%. Under the old rule (enemies grow by the number of heroes) a Tank alone with
+  Bear, Wolf and Owl cleared 14.9%, a Healer 38.6%, the Warrior 58.5%, the Mage 64.8%. Findings: the number of
+  heroes is right to first order; what an ally is worth depends on the hero (two Wolves and an Owl are the Tank's
+  best company and the Mage's worst), so no sum of weights fits a hero alone; a party short of damage needs enemies
+  with less health more than enemies that hit softer (at the old health step the Tank's and the Healer's runs
+  alone took 142 to 207 simulated minutes against the Mage's 100 to 117). So: `SEAT_W` for several heroes (Tank
+  0.68, Warrior 1.08, Mage 1.30, Healer 0.94, an ally -0.20, fitted to the eleven parties with no class twice),
+  `SEAT_STEP` 0.267, `SEAT_LONE` (a number for each of the sixteen parties the companions question offers, by
+  measuring and two rounds of correction), `SEAT_HP_LOW` 1.0 (under a weight of 1 the enemies lose health in step,
+  never under a quarter). With them `GUARD_SIDE`, `STRIKE_FLOW_BY.Warrior` 1.5, `BOSS1` 0.88 and `FRONT_STAND`, each
+  measured alone first (Guard's sidestep +5 to +8 points for every party, the Warrior's flow +4.5 for him alone,
+  the first boss +5 for a hero alone, the stand nothing for these parties).
+- **The readings of what is installed** (Java simulator on main `ebf54c9`, `tune 2000 play`): four heroes 65.8% in
+  106 minutes, without a healer 62.5%; the sixteen parties of a hero alone between 65.3% and 70.8% (Tank 67.2, 68.9,
+  66.8, 70.8; Warrior 66.2, 66.5, 66.5, 66.8; Mage 66.8, 68.6, 65.3, 67.1; Healer 67.8, 65.7, 66.3, 66.8, in the
+  order Mixed, Wolves, Pack, Bears), their runs 96 to 187 minutes (the Healer's 129 to 187). At 1,000 runs: two
+  heroes with Bear and Owl 63.7% to 73.2% but Tank and Healer 47.9%; three with a Bear 59.6% to 79.2%; of the
+  twelve four-hero parties with a class twice, six between 59% and 71% and six under 45% (two Mages with a Tank and
+  a Healer 21.7%; a Mage, a Warrior, a Mage and a Healer 1.9%). Of the review's 26 other parties 18 are now between
+  55% and 75%; under 0.2.1's numbers 11 were.
+- **Two faults the work found.** A fight can be won with nobody standing (the last enemy burns down after the last
+  member fell); the simulated player's drinking then asked for the weakest of nobody, an exception in Java's
+  simulator and the model's `min()` of nothing. Both drink nothing now; the game's own road already passed the
+  potions by. And Thread Turner on a covered attack read the turned roll without the cover (in the model the turn
+  then never happened; the Java agent saw it while porting): a turned roll now keeps the terms it was made with.
+- **The pools are whole**: forty cards and eight evolutions; Second Sight and Thread Turner ask with the flip's
+  card and ribbon. **The class question is on** (`firstQuestion` 2 in `stage.json`).
+- **0.3.0** (commit `ebf54c9`): 386 tests, 0 failures from fresh reports; `check_d20.py` 3,843 pass, 0 fail;
+  `export_d20.py --check` current; `odds_d20.py` 14,688 rolls, 0 differ; the six fixtures of the played set made
+  again by their tools and printed by Java line for line. Jar 6,080,320 bytes, sha256
+  `08457e7d97fbd40ecfbb01fa16fe1405a9f061557623c895df780c162db4eb61`, the same on the PC. Validation boot exit 0, no
+  FAIL line. Full boot on a copy of RPGTEST exit 0 with `Loaded pack: Fragment:RPG from FragmentRPG-0.3.0-a.jar`,
+  `FragmentRPG 0.3.0: ...`, `Enabled plugin Fragment:RPG`, `Shutdown completed!`. Every world's newest log ended
+  closed. Installed at 12:36 Central as `UserData/Mods/FragmentRPG-0.3.0.jar`; 0.2.1 moved to
+  `FragmentDev/old_versions/`. **Not seen in his game**: the class and company questions, Weak and Resists on the
+  plates, the reactions' names, the two new asks.
+
+Open: no fixture yet holds Java to the model for a hero alone under a weight of 1 (asked of the Java agent with
+the Ranger's port, `night/j9`); a class twice in a party; the Healer alone is slow; `play` is still not the model's
+default; the cards and three classes' skills still show the Strike's picture.
+
+Lessons: two halves that look alike on paper need not cost alike, so measure each half before mending (the
+resist's status against its damage). And look at what a fit leaves over before believing it: the first weights
+failed because an ally's worth depends on the hero beside it, which the leftovers showed at once.

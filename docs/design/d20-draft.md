@@ -1009,3 +1009,67 @@ You asked on Dec 16 for the game to be reviewed and built on without questions. 
 | With it | No style is offered in the middle of a run. A hero starts as a subclass it unlocked by its deed in an earlier run, and pays that subclass's price |
 
 In the model this is the key `CARDS`. With it off, the rules of Dec 13 play as they did, roll for roll. The cards themselves are one data file that the model and the game both read, so a new card is a row and not new code. Measured at 1,000 runs: with the cards at the enemies' numbers of Dec 13, four heroes clear 70.2% and the Mage with allies 71.8%. With enemies 2% harder, 67.7% and 66.4%: that was 0.2.0. Since 0.2.1 an evolution asks for its card at rank II, because rank III and a deed had put it out of reach (0.28 evolutions a run for four heroes and 0.01 for the Mage with allies; now 1.77 and 0.26). Enemies were tuned again to that, to 1.832 and the bosses to 2.098: four heroes clear 67.8% and the Mage with allies 66.0% at 3,000 runs. That is what the game plays since 0.2.1 (installed Dec 16, booted, not yet seen in your game), as a named set of the model called play; the model's own defaults are still the rules of Dec 13 until the tables are made again.
+
+## Elements, a chosen defence and enemies that read the party (Claude's call, Dec 16; yours to overrule)
+
+Since 0.3.0 the game plays everything in this section on top of the cards. Each part is one key in the model, and with the key off the rules play as 0.2.1 had them. The model's set `play021` holds the old numbers.
+
+| Part | What plays | Key |
+| --- | --- | --- |
+| Elements | A move is fire, ice, earth, storm, light or plain. The Healer's Strike is light | `ELEMENTS` |
+| Weak | The status lands for sure, even on a graze. The blow does a quarter more. Half the move's mana comes back | `WEAK_DMG` 1.25, `WEAK_MANA` 0.5 |
+| Resists | Half the damage. The status is read as on any target | `RESIST_DMG` 0.5, `RESIST_RIDER` 0 |
+| Reactions | One seat's status, then another seat's element. Icebreak (Chill, earth): the hit is a crit and the Chill ends. Sunburst (Burn, light): the rest of the Burn lands at once. Topple (Stagger, storm): it loses its next action; a boss does 70% on its next move instead. Wildfire (Burn, storm): the Burn spreads along its rank. A plain Strike sets nothing off | `REACT`, `REACT_STRIKE` 0, `TOPPLE_BOSS` 0.7 |
+| Dazzle | The Healer's Strike dazzles for 2 turns when its die meets the Ward, as any status does: blows on that enemy crit one face lower | `DAZZLE_TURNS` 2, `DAZZLE_FACE` 1 |
+| Guard | A guarding member's first blow that would take a third of its health grazes instead, at no cost | `GUARD_SIDE` |
+| The Warrior's Strike | Brings half again as much mana | `STRIKE_FLOW_BY.Warrior` 1.5 |
+| The first boss | 12% less damage | `BOSS1` 0.88 |
+| Nobody in front | The sturdiest member stands in front with 2 more Armour | `FRONT_STAND` |
+| Enemies read the party | The next heading | `SEATS` |
+
+| Creature | Weak to | Resists |
+| --- | --- | --- |
+| Zombie | Fire, light | Ice |
+| Ghoul | Light | Ice |
+| Wolf | Fire | Nothing |
+| Skeleton Archer | Earth, light | Fire |
+| Trork Warrior | Storm | Earth |
+| Trork Doctor Witch | Earth | Nothing |
+| Aberrant Brute | Light | Earth |
+| Trork Chieftain | Ice | Fire |
+
+On the screen, with a move raised, each enemy's plate says Weak or Resists for that move, the move's card counts them, and the word is said over the target when the blow lands. A reaction's name is said over whoever struck.
+
+### Enemies read the party
+
+Enemies used to grow by the number of heroes and nothing else. Measured at 1,000 runs, that left a Tank alone with Bear, Wolf and Owl at 14.9% and a Healer at 38.6%, beside the Warrior's 58.5% and the Mage's 64.8%. Now each seat has a weight, and enemy damage grows by 26.7% for each weight past the first (`SEAT_STEP`).
+
+**Several heroes.** Tank 0.68, Warrior 1.08, Mage 1.30, Healer 0.94, an ally -0.20 (`SEAT_W`). The four classes together weigh 4.0, as four heroes did. The weights were fitted to the eleven measured parties that have no class twice.
+
+**A hero alone.** What an ally is worth depends on the hero it walks with: two Wolves and an Owl are the Tank's best company and the Mage's worst. No sum of weights fits that, so each of the sixteen parties the game offers has its own number (`SEAT_LONE`), found by measuring that party at several enemy strengths. Under a weight of 1 the enemies also lose health in step (`SEAT_HP_LOW` 1.0): a party short of damage needs enemies that fall sooner more than enemies that hit softer.
+
+| Alone with | Tank | Warrior | Mage | Healer |
+| --- | --- | --- | --- | --- |
+| Mixed: the weight | 0.79 | 1.05 | 1.02 | 0.94 |
+| Mixed: clears, and a full run | 67.2%, 142 min | 66.2%, 117 min | 66.8%, 108 min | 67.8%, 161 min |
+| Wolves: the weight | 0.91 | 0.97 | 0.88 | 0.82 |
+| Wolves: clears, and a full run | 68.9%, 135 min | 66.5%, 105 min | 68.6%, 96 min | 65.7%, 129 min |
+| Pack: the weight | 0.89 | 1.11 | 1.00 | 0.93 |
+| Pack: clears, and a full run | 66.8%, 134 min | 66.5%, 107 min | 65.3%, 102 min | 66.3%, 135 min |
+| Bears: the weight | 0.52 | 0.91 | 1.02 | 0.80 |
+| Bears: clears, and a full run | 70.8%, 128 min | 66.8%, 124 min | 67.1%, 118 min | 66.8%, 187 min |
+
+Mixed is Bear, Wolf, Owl; Wolves is two Wolves and the Owl; Pack is the Bear and two Wolves; Bears is two Bears and the Owl. Read in the Java simulator at 2,000 runs a party; the minutes are the simulator's own count of a whole run. Four heroes (Tank, Warrior, Mage, Healer) clear 65.8% in 106 minutes.
+
+Since every class now clears about what the Mage does alone, a run played alone asks the class and the company first (`firstQuestion` 2 in the stage's file).
+
+**Still off.**
+
+| What | Measured at 1,000 runs | Why |
+| --- | --- | --- |
+| A class twice in a party | Two Mages with a Tank and a Healer 21.7%, with a Tank and a Warrior 36.4%; two Warriors with a Mage and a Healer 41.2% | A second hero of a class adds less than the first, and the weights count it whole. Needs a rule of its own |
+| One hero in front of three in the back | A Mage, a Warrior, a Mage and a Healer 1.9% | Every blade goes at the Warrior. The game should say so when the party is chosen |
+| A Tank and a Healer with Bear and Owl | 47.9% | Nobody deals damage |
+| The Healer alone is slow | 129 to 187 minutes a run against the Mage's 96 to 118 | Her kit has one attacking skill beside the Strike. Her cards and a second attack are the cure, not softer enemies |
+
+The other parties of two and three heroes that were measured clear between 59.6% and 79.2%.
