@@ -574,6 +574,15 @@ its plain class alone, though whole parties of subclasses add up past their part
 Priest and Warden); 24 upgrades, six a class, three offered at every even level, lift four heroes from 59.8 to 80.9,
 and enemies x 1.04 with 25% for each further hero bring both parties back to 67. Three questions are his (the prices,
 the deeds, the upgrades). Nothing of it is in Java; 0.1.50's styles stand until he takes it.
+**On Dec 15 (23:48 his time) he asked for tools and research**: "find 15 skills/ repos that you think would really
+help for this. And also research material, download images inspect all of that, swarm if you can." Seven research
+agents ran, and every pick was then checked at its source. The result is the design doc's tab "Tools and research"
+(`docs/design/tools-and-research.md`): 15 picks (eight to adopt, five to try once, two to read only), what was left
+out and why, research on subclasses and upgrades, dice odds, interfaces and hit feel, and Hytale's own docs and art
+rules. Its main findings: this file is more than four times the length Anthropic's docs ask for and the repository
+has no `.claude/` folder (ten project skills are proposed); Hypixel publishes a sources jar and official docs
+(tech notes, "Hytale's own sources and docs"); Update 9 will run the server on Java 27. **Nothing was installed or
+changed: every step in the tab's last table waits on his word.** The downloads stay outside the repository.
 Waiting for the art pass (Art after the game), and P3's own: of P3.4's first slice, the bolt, a camera that is on
 the target before a bolt lands and an arcane bolt of our own in place of 0.1.29's stand-in; Fireball's and Frost
 Bolt's flights stay as they are, at his word. Still his: his eyes on the new arcane hit, how the four weights and
@@ -582,7 +591,7 @@ two block spikes, and anything of 0.1.27's mapping he would have otherwise. Not 
 hits, and the support moves, which land on their target as a plain blow does. His condition for all of it: keep
 the Hytale style, which is blocks in the world and paintings at the game's own densities on the screen.
 
-- Design doc (five tabs; the d20 draft is the second): https://claude.ai/artifact/HT4z6yHfVeFph3org1xaAr
+- Design doc (seven tabs; the d20 draft is the second): https://claude.ai/artifact/HT4z6yHfVeFph3org1xaAr
 - Mockups canvas: https://claude.ai/artifact/LTePTHeQssoDujg7nDznRP
 
 ## Start of every session
@@ -621,6 +630,7 @@ the Hytale style, which is blocks in the world and paintings at the game's own d
 | The arcane bolt (0.1.29, 0.1.30): what Angel had meant on Dec 9 (the flying part), each bolt's travel and how long the server flies it, the game's void projectile as the stand-in and what a flown model carries of its asset, a caster's Strike at 0.36 s in flight (`flight` in a template), how to try another model or length | `docs/tech-notes.md`, "The arcane bolt: a flight that is seen"; `look.json` (`flight`); `actions.json` (`templates.strike.flight`); `stage/Actions.java` (`plan`); `world/EffectCue.java` (`fly`, `flightMs`, `carrier`); `BarTest`, `StagePlayerTest`; `/rpg check 9 <model> [ms]`, `/rpg look flight.arcane <name>` |
 | Flats as props (the ice impact and the claw swipe as models): strips of drawings on quads, the flash behind, the lamp in steps (a DynamicLight), why an animation needs `BlendingDuration` 0, what a light's colour does on a lawn; check 17 and its lamp word | `docs/tech-notes.md`, "Flats as props"; `prop3.py` (`FLATS`); `world/Prop.java` (`Lamp`) |
 | What Grimwilds does (played Dec 13) and what to take for ours; four names we share with it | `docs/design/grimwilds-study.md` (the doc's tab "Grimwilds study"); the build log, Dec 13 evening, for driving Roblox on his PC |
+| Tools and research (Dec 16): 15 skills and repositories checked at the source, what was left out, our own setup against Anthropic's docs (the ten project skills proposed), research on subclasses and upgrades, exact dice odds, interfaces and hit feel, Hytale's own docs, Update 9 and art rules, the next steps that wait on Angel | `docs/design/tools-and-research.md` (the doc's tab "Tools and research"); `docs/tech-notes.md`, "Hytale's own sources and docs" |
 | The next code steps | `docs/prompts.md` |
 | Engine facts read from the game's files or the server jar | `docs/tech-notes.md` |
 

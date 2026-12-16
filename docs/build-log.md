@@ -3093,3 +3093,51 @@ stand.
 Open: his three questions; a second pass on the prices with whole parties of subclasses; a stronger rule for the
 Fire Mage, if he wants one; then, if he takes it, the model switched over and the Java rules, a record per player of
 subclasses unlocked, the pick as a run starts, the upgrade pick on the road.
+
+## 2026-12-15, 22:48 to 23:40 Central: tools and research by a swarm (nothing installed, no code changed)
+
+Angel, 23:48 his time: "Been watching YouTube, and scrolling seen a few ai videos and made me realize I wasent doing
+the best, so I want you to find 15 skills/ repos that you think would really help for this. And also research
+material, download images inspect all of that, swarm if you can. Alright?" Read as: FragmentRPG and the way it is
+built; a list he can act on; nothing installed without his word.
+
+- **The swarm**: seven research agents on Opus, one a lane (Claude skills and setup; the Hytale modding ecosystem;
+  art, effects and open asset packs; turn-based interfaces and hit feel; game-systems references for the open
+  decisions; testing, speed, CI and the loop through the game; MCP servers and workflow tools). Each read its
+  candidates without running them, wrote a report and kept a manifest of what it downloaded. 44 to 114 tool calls and
+  6 to 9 minutes each; about 1.64 million tokens between them. One agent waited some minutes on a permission prompt
+  for a web page it had composed the address of; the others were then told to fetch such addresses from the shell.
+- **Checked by me before anything was written down**: Anthropic's docs pages for every setup claim (CLAUDE.md under
+  200 lines, the 40,000-character warning, imports, skills' limits, what cloud sessions and Project threads load,
+  hooks only with one repository, OpenJDK 21 in the image, subagents loading CLAUDE.md); the sources jar on
+  maven.hytale.com for 0.8.1 and 0.8.2 (200, 11.6 MB each) and the repository's five versions; Update 8's and Update
+  9's notes in the saved pages (the scheduler, the sources jar, Java 27, the `Group` field, key bindings, particles);
+  both plugins' manifests (`Group: Fragment`) and their `Compat` classes; `DataTest` (it scans the rules folder only;
+  the stage package is clean today and unguarded); a clone of every pick for its licence file, last commit and the
+  files that matter; the red flags of four left-out tools in their READMEs; registry versions (ArchUnit 1.5.1, PIT
+  1.31.0, JaCoCo 0.8.16, Hypothesis 6.176.1, icepool 2.2.2, OBS 33.0.3); the exact dice table by arithmetic; the art
+  post's date and author; every link of the tab (56: 40 answer the shell, 13 GitHub pages proven by clone, 3 by fetch).
+  Not confirmed by me and said so in the tab: Context7's Hytale entries (its search refused both checks for rate
+  limits) and the server manual's "last five releases" (the page refuses the shell).
+- **Looked at**: all 104 downloaded pictures and archives, most as contact sheets: 18 pictures of Hypixel's art post,
+  36 Steam store screenshots of 18 turn-based games, 12 icon silhouettes, the galleries and sheets of the effect
+  tools and packs. Copyrighted ones were studied for layout and rules only.
+- **The doc**: a seventh tab, "Tools and research" (file 5081fd9e-c578, body e1d0d08e-57d7, rev 19): the 15 picks
+  (adopt: Hytale's sources and docs, HytaleModding/site for the `.ui` reference, skill-creator, two skills of
+  superpowers rewritten as ours, ArchUnit, icepool, GitHub Actions, game-icons; try: spritefx's measures, PIT with
+  JaCoCo, Hypothesis, claude-md-management once, OBS; read only: the official Blockbench plugin, HyUI), our own setup
+  against the docs with ten project skills proposed, what was left out and why, four research sections, what was
+  downloaded, the next steps with what each needs from him, three open questions. Copy:
+  `docs/design/tools-and-research.md`.
+- **The repo**: the copy; tech notes, "Hytale's own sources and docs, Update 8 and what Update 9 changes"; one
+  paragraph, one table row and the tab count in CLAUDE.md. No source, test, asset or build changed. The downloads
+  (2.0 GB: about 50 shallow clones, 437 saved pages, the pictures) are in `/home/claude/research-2026-12-15`, outside
+  every repository.
+
+Two things for the next session that uses agents: an agent's WebFetch on an address that did not come from a search
+can wait on the owner's approval, so the prompt should say to fetch those from the shell; and the GitHub API answers
+only for the session's own repositories, while `git clone` of a public repository works.
+
+Open, all his: whether the next session slims CLAUDE.md into project skills (step 1 of the tab's table); a Java 27 in
+the VM before Update 9; whether to look into SpriteCook or leave generated art out; and, as before, the three
+questions on subclasses and spell upgrades in the d20 tab.

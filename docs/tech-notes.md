@@ -2896,6 +2896,59 @@ drawn. `design/render/real3.py <folder> turn hewn sun` fakes the look on a frame
 on the floor from its feet). Not known: what the sun's two numbers mean, whether the client honours them outside
 the editor, and what bloom does to our effects. P3.1's prompt has the check (14).
 
+## Hytale's own sources and docs, Update 8 and what Update 9 changes (read 2026-12-16)
+
+Gathered by research agents on Dec 15 and 16 and then checked at the source where a line says "checked". The whole
+write-up is the design doc's tab "Tools and research" (`docs/design/tools-and-research.md`). No name below has been
+through `javap` yet: do that before a name is used.
+
+- **A sources jar sits beside the server jar** in maven.hytale.com from Update 8 on (Update 8 notes, 2026-12-10):
+  `com.hypixel.hytale:Server:<version>:sources`. Checked: `Server-0.8.1-sources.jar` (11,572,724 bytes) and
+  `Server-0.8.2-sources.jar` (11,573,157) answer 200. Read it for names and Hypixel's comments. It is Hytale's file:
+  never committed, and no text out of it goes into the repository. `javap` on the jar we run stays the proof.
+- **docs.hytale.com** is Hypixel's own (answers the shell): `/api/` is a Javadoc titled "Hytale Server API 0.8.2",
+  `/assets/` a reference of each asset type's fields generated from the server's codecs (read by the agent: input
+  actions, models, particle systems, camera effects). Read the asset's page before a ModelVFX, an entity effect or a
+  particle system is written.
+- **The repository lists five versions** (checked: 0.5.10, 0.6.9, 0.7.7, 0.8.1, 0.8.2; last updated 2026-12-14).
+  The RPG builds against 0.8.1, the fishing plugin against 0.7.7. An agent read in Hytale's server manual that only
+  the last five releases are kept; the page refuses the shell, so that is not confirmed. If so, 0.7.7 leaves three
+  releases from now and 0.8.1 four.
+- **Hypixel's Custom UI reference** is in the repository HytaleModding/site (MIT, checked in a clone):
+  `content/docs/en/official-documentation/custom-ui/type-documentation/{elements,enums,property-types}`, 46 element
+  pages (among them `sprite`, `progressbar`, `circularprogressbar`, `hotkeylabel`, `assetimage`, `sceneblur`), each
+  with its properties and events; the site says the text is "provided to us by Hypixel Studios Canada, Inc." It calls
+  a custom HUD "Display-only (no user interaction)" and a page the thing that takes input, which fits our clicks by
+  the screen point. It does not say which properties a HUD accepts as against a page: check 11's rule stands (one
+  untried construct a trial, Angel told first). A table scraped from it could let `UiMarkupTest` hold our markup to
+  the documented properties of each element.
+- **Update 8** (notes of 2026-12-10), what touches us: `World.scheduleAfter` and `HytaleServer.SCHEDULED_EXECUTOR`
+  are gone for `getTaskRegistry()` (both plugins already go through their `Compat` class: checked by grep);
+  `PluginBase.registerInputAction` and `PlayerInputActionEvent.Started/Completed/Canceled` are the documented form of
+  what check 20 found; an EntityEffect has `ModelAttachments` and `CosmeticsToHide` (a model on a bone for the length
+  of an effect); `UpdateBossBar` takes a Progress from 0 to 1; `Nameplate.setColor`; the Goblin and the Skeleton have
+  `Hurt_Heavy`; time dilation also scales NPC cooldowns; `.ui` markup nested deeper than 256 levels now fails with a
+  markup error; the server-side Noesis UI (`UIPage`, `UIHudWidget`) is "still work in progress".
+- **Update 9** (pre-release notes of 2026-12-10; checked in the saved page): "The server now uses Java 27 to run", so
+  the VM's boots need a Java 27 (fetching it needs Angel's word) and the build may; a manifest without a `Group`
+  field is skipped (both ours have `"Group": "Fragment"`: checked); a server cannot read a player's key bindings; the
+  client skips a server's one-shot particle effects when its particle limit is full (a prop is no particle); a packet
+  with an EntityEffect, a ModelVFX or a ParticleSpawner without an Id fails on write.
+- **A picture sent to a running game** (untried, an idea only): HyUI's `assets/DynamicImageAsset.java` (a file under
+  an MIT header inside an LGPL library built for game 0.5; checked in a clone) registers fixed paths
+  `UI/Custom/Pages/Elements/DynamicImageN.png` and sends new PNG bytes to one player with the setup packets
+  `AssetInitialize`, `AssetPart`, `AssetFinalize` and `RequestCommonAssetsRebuild`. If it works on 0.8 a texture
+  could be seen without a rebuild. A trial needs Angel's word and goes the way of check 11; no code is copied.
+- **The official Blockbench plugin** (JannisX11/hytale-blockbench-plugin, GPL-3.0, v0.12.0, last commit 2026-12-04):
+  `src/validation.ts` has `MAX_NODE_COUNT = 255`, and its source is the written rule for `.blockymodel` and
+  `.blockyanim`. Read only: nothing of it is copied into our tools.
+- **Hypixel's art rules** ("An Introduction to Making Models for Hytale", Thomas Frick, 2025-12-22): 64 px a unit for
+  characters and what they hold or wear, 32 px for blocks and props, texture sides in multiples of 32; cubes and flat
+  quads only, a part stretched by 0.7 to 1.3 at most; flat blocks with a pencil, volume with a soft brush inside
+  them, a few hard highlights; "too flat" and "too blurry" (a large texture scaled down) are the two named faults; no
+  pure black or white, shadows with a hue; shading Standard for solids, Flat for creatures, Fullbright for what
+  glows. The tab has a checklist of numbers a drawing script could be held to.
+
 ## Not verified yet
 
 - That `Battle.pose` makes held units stand idle and run while they slide (0.1.1, untried in the game).
