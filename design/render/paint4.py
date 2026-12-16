@@ -591,6 +591,22 @@ def black_hole():
     return p.finish(edge=0.022, edge_col=(14, 4, 30), glow=((180, 120, 255), 30, 0.48), bloom=0.55)
 
 
+def grit():
+    """Grit (the Tank's power): a heart of iron, cracked once and mended in gold, that holds."""
+    p = ground(G_EARTH, 59, focus=(0.5, 0.5), rays=9)
+    heart = [(0.50, 0.30), (0.40, 0.18), (0.26, 0.18), (0.16, 0.30), (0.16, 0.46), (0.26, 0.62), (0.50, 0.88), (0.74, 0.62), (0.84, 0.46),
+             (0.84, 0.30), (0.74, 0.18), (0.60, 0.18)]
+    m = B.mask(heart, 0.003, 1)
+    p.form(m, STEEL, "soft", r=0.16, lo=0.06, hi=0.92, wrap=0.4, edge=(0.016, 0.22, -0.12), seam=4.0, under=0.55, grad=(50, -0.16))
+    crack = [(0.50, 0.30), (0.46, 0.42), (0.55, 0.50), (0.46, 0.62), (0.52, 0.74), (0.50, 0.88), (0.555, 0.74), (0.50, 0.62), (0.59, 0.50),
+             (0.50, 0.42), (0.54, 0.30)]
+    p.form(B.mask(crack, 0.0, 2) * m, GOLD, "chisel", r=0.012, lo=0.3, hi=1.0, seam=2.5, hot=0.5)
+    for k, (x, y) in enumerate([(0.27, 0.30), (0.73, 0.30), (0.26, 0.48), (0.74, 0.48), (0.38, 0.68), (0.62, 0.68)]):
+        p.form(B.mask(B.blob(x, y, 0.020, 6, 0.05, 20 + k), 0), STEEL, "pillow", r=0.02, lo=0.3, hi=1.0, seam=2.5, under=0.4)
+    p.light(B.mask([(0.24, 0.24), (0.38, 0.22), (0.30, 0.34), (0.22, 0.40)], 0.003, 30), STEEL[6], 0.45, clip=m)
+    return p.finish(edge=0.024, edge_col=(18, 10, 6), glow=((255, 200, 120), 28, 0.36), bloom=0.40)
+
+
 # ------------------------------------------------------------------------------------------- a card's mark by its tag
 def _mark(g, seed, glow, edge_col):
     """A card's ground: the tag's hue, a ring of light behind the mark so a card reads as a card, not as a move."""
@@ -740,7 +756,7 @@ NAMES = {"class_tank": class_tank, "class_warrior": class_warrior, "class_healer
          "heavy_blow": heavy_blow, "cleave": cleave, "shatter": shatter, "rally": rally, "sunder": sunder, "execute": execute,
          "shield_bash": shield_bash, "taunt": taunt, "bulwark": bulwark, "slam": slam, "hold_the_line": hold_the_line, "bastion": bastion,
          "mend": mend, "smite": smite, "circle": circle, "ward": ward, "sanctuary": sanctuary, "revival": revival, "daybreak": daybreak,
-         "explosion": explosion, "lava_wave": lava_wave, "earth_armor": earth_armor, "black_hole": black_hole,
+         "explosion": explosion, "lava_wave": lava_wave, "earth_armor": earth_armor, "black_hole": black_hole, "grit": grit,
          "card_fire": card_fire, "card_ice": card_ice, "card_arcane": card_arcane, "card_blade": card_blade, "card_guard": card_guard,
          "card_mend": card_mend, "card_light": card_light, "card_fate": card_fate, "card_shield": card_shield, "card_taunt": card_taunt,
          "card_bow": card_bow, "card_hunt": card_hunt, "card_mark": card_mark}

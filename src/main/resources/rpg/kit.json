@@ -716,6 +716,11 @@
   "h": 72,
   "w": 72
  },
+ "Skill_Grit": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_Guard": {
   "border": 0,
   "h": 72,

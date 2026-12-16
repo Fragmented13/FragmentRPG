@@ -368,4 +368,58 @@ class LookTest {
         Stage.Size ghoul = look.unit("Ghoul").box();
         assertEquals(new Stage.Size(1.04, 0.38, 0.69, 2.19), ghoul, "the Ghoul's box is its stand's (tools/stand_rpg.py)");
     }
+
+    /**
+     * No hero shows the Mage's staff for a move of its own (night K1, Dec 16): every skill a class learns and its
+     * Signature has a picture of its own for that class, the Mage's Strike being the staff itself; every class has its
+     * cell for the first question and its face; every card shows the one skill it changes or its tag's mark, and every
+     * evolution its base skill's picture.
+     */
+    @Test
+    void noHeroMoveCardOrClassShowsTheStaff() {
+        RulesData data = RulesData.defaults();
+        for (UnitDef d : data.heroes()) {
+            Set<String> moves = new HashSet<>();
+            for (UnitDef.Learn l : d.kit) moves.add(l.skill.name);
+            if (d.sig != null) moves.add(d.sig.name);
+            for (String m : moves) {
+                String key = look.moveKey(d.name, look.shown(d.name, m));
+                assertNotNull(key, d.name + "'s " + m + " has no picture");
+                assertTrue(kit.has("Skill_" + key), d.name + "'s " + m + ": no Skill_" + key);
+                if (!(d.name.equals("Mage") && m.equals("Strike"))) assertTrue(!key.equals("Strike"), d.name + "'s " + m + " shows the staff");
+            }
+            assertTrue(kit.has(look.roadPiece(dev.fragment.rpg.stage.Road.CLASS + d.name)), d.name + ": no cell for the first question");
+            assertEquals("Class_" + d.name, look.roadPiece(dev.fragment.rpg.stage.Road.CLASS + d.name));
+            assertEquals("Face_" + d.name, look.classFace(d.name));
+            assertTrue(kit.has("Face_" + d.name));
+        }
+        assertEquals("Blade", look.moveKey("Warrior", "Strike"));
+        assertEquals("Blade", look.moveKey("Tank", "Strike"));
+        assertEquals("Sceptre", look.moveKey("Healer", "Strike"));
+        assertEquals("Strike", look.moveKey("Mage", "Strike"));
+        assertEquals("Strike", look.moveKey(null, "Strike"));
+        dev.fragment.rpg.rules.Cards cards = dev.fragment.rpg.rules.Cards.defaults();
+        int ones = 0;
+        for (dev.fragment.rpg.rules.Cards.Card c : cards.cards.values()) {
+            String pic = dev.fragment.rpg.stage.Road.cardPicture(c);
+            String piece;
+            if (pic.startsWith(dev.fragment.rpg.stage.Road.SKILL)) {
+                ones++;
+                piece = "Skill_" + look.moveKey(c.cls(), pic.substring(dev.fragment.rpg.stage.Road.SKILL.length()));
+            } else {
+                piece = look.roadPiece(pic);
+            }
+            assertTrue(kit.has(piece) && !piece.equals("Skill_Strike"), c.id() + " shows " + piece);
+        }
+        assertTrue(ones >= 2, "Radiance and Lightning Rod show the skill they change");
+        assertEquals("Smite", dev.fragment.rpg.stage.Road.cardSkill(cards.card("Radiance")));
+        assertEquals("Slam", dev.fragment.rpg.stage.Road.cardSkill(cards.card("Lightning Rod")));
+        assertNull(dev.fragment.rpg.stage.Road.cardSkill(cards.card("Shield Slam")), "two skills: its tag");
+        assertNull(dev.fragment.rpg.stage.Road.cardSkill(cards.card("Kindly Light")), "a Strike: its tag");
+        for (String t : new String[]{"bow", "hunt", "mark"}) assertTrue(kit.has(look.roadPiece(dev.fragment.rpg.stage.Road.TAG + t)), t);
+        for (dev.fragment.rpg.rules.Cards.Evo e : cards.evos.values()) {
+            String key = look.moveKey(e.cls(), e.base());
+            assertTrue(key != null && !key.equals("Strike") && kit.has("Skill_" + key), e.id() + "'s base " + e.base() + " has no picture");
+        }
+    }
 }

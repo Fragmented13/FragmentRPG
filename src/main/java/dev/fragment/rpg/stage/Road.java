@@ -880,7 +880,7 @@ public final class Road {
     }
 
     /** A card's picture: the one skill it changes, else its tag's mark. */
-    static String cardPicture(Cards.Card c) {
+    public static String cardPicture(Cards.Card c) {
         String one = cardSkill(c);
         return one != null ? SKILL + one : TAG + c.tag();
     }

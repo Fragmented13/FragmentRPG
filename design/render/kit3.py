@@ -47,7 +47,7 @@ SKILLS = {"Strike": "strike", "Fireball": "fireball", "FrostBolt": "frost", "Gua
           "Sunder": "sunder", "Execute": "execute", "ShieldBash": "shield_bash", "Taunt": "taunt", "Bulwark": "bulwark", "Slam": "slam",
           "HoldTheLine": "hold_the_line", "Bastion": "bastion", "Mend": "mend", "Smite": "smite", "Circle": "circle", "Ward": "ward",
           "Sanctuary": "sanctuary", "Revival": "revival", "Daybreak": "daybreak", "Explosion": "explosion", "LavaWave": "lava_wave",
-          "EarthArmor": "earth_armor", "BlackHole": "black_hole"}
+          "EarthArmor": "earth_armor", "BlackHole": "black_hole", "Grit": "grit"}
 # a class's cell on the run's first question (Class_<Class>): the Mage's is her cap, Face_Mage's painting cut as a cell
 CLASSES = {"Tank": "class_tank", "Warrior": "class_warrior", "Mage": "mage", "Healer": "class_healer"}
 # a card's cell by its tag (Card_<Tag>), for a card that does not change one skill alone (look.json kit.road "tag-<tag>")
