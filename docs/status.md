@@ -1,7 +1,7 @@
 # Where FragmentRPG stands
 
 Rewritten whole at the end of every session and at each big step of a long one (the `log-session` skill).
-Last written: 2026-12-16, 17:30 Angel's time (he wrote "Continue" at 17:17).
+Last written: 2026-12-16, 18:50 Angel's time (he wrote "Continue" at 17:17).
 
 ## Installed in Angel's game
 - **0.3.1**, installed Dec 16 at 17:21 his time with every world closed (sha256 `263abc13...154ad`; 0.1.50 to 0.3.0
@@ -51,7 +51,28 @@ Three defaults were told to him and stand unless he says otherwise:
    "Claude's call, Dec 16" in the design doc and the old rules stay one key away in the model.
 3. Art stays basic and our own scripts. No generated art.
 
-## Running now (two Opus agents started at 17:25, each in its own worktree; neither merged)
+## Where the evening stands (18:50 Angel's time; written before the retune is done)
+Main is `5294f74`, pushed, 444 tests, `check_d20.py` 3,928, export current, odds 0 differ. Nothing of this is in a
+build yet: every new key is off in the played set, and 0.3.1 is what his game has.
+- **Merged**: the Ranger's nine pictures (K2); the enemies that ask for an answer (B1 to B4: the Omen, the Brute's
+  Bloat and Burst, the Chieftain's Earthsplitter and Bloodrage, the Ghoul's sure Numb, the witch's told Chant), in
+  the model and Java, with what the player is told through the shipped HUD's pieces; the Ranger's ten cards and two
+  evolutions (C5, C5b, C6) in the model and Java behind `RANGER`.
+- **The rules are in the d20 tab**, last section, "Enemies that ask for an answer", with why B4 changed three of
+  them (Burst told a whole round ahead; an Omen only grazes a Guard, `OMEN_GUARD`; the simulated player never made
+  to Guard) and the readings behind that.
+- **Being done now**: the retune in the Java simulator (`/home/claude/wt/tune`, rows in `/tmp/tune/`). Keys to
+  ship: `OMEN=1 BLOAT=3 EARTHSPLIT=1 CHIEF_WILD=2 NUMB_ANY=1` (not `AURA=2`, not `STAND=16`). With them four heroes
+  read 61.5% at 3,000 runs against 65.8% before; `BOSS.dmg` 1.95 (from 2.098) reads 65.3%. The Healer alone lost
+  17 to 20 points and the Tank with two Wolves 14: the sixteen `SEAT_LONE` weights are being fitted again at
+  `BOSS.dmg` 1.95. Then: the keys and the weights into `SETS["play"]`, the played-set fixtures made again, the doc's
+  "Measured" block, version 0.4.0, both boots, the install.
+- **After that**: the Ranger's numbers (Aimed Shot 2.0 read 12 to 17 points better alone in the model at 300 runs),
+  her four lone weights, `RANGER` on, a fifth cell in the class question.
+- Agents: none running. Reports: `/home/claude/review-2026-12-16/code/B2-REPORT.md` (B1 to B4) and
+  `C5-REPORT.md` (C5 to C6).
+
+## Earlier this evening (two Opus agents started at 17:25; both merged since, see above)
 The agents of the earlier windows cannot be resumed (their saved settings were lost over the pause): a new task
 is a new agent with a whole prompt.
 | Branch | Worktree | Work | Report when done |
