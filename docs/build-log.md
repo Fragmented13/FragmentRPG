@@ -3385,3 +3385,25 @@ default; the cards and three classes' skills still show the Strike's picture.
 Lessons: two halves that look alike on paper need not cost alike, so measure each half before mending (the
 resist's status against its damage). And look at what a fit leaves over before believing it: the first weights
 failed because an ally's worth depends on the hero beside it, which the leftovers showed at once.
+
+## 2026-12-16, 12:45 to 13:15 Central: 0.3.1 tested and not staged; stopped at Angel's word
+
+Angel, 14:11 his time: "Can you get to a good stopping point, usage limit is avout to be reached. I will let you
+know when to continue". Read as: finish what is in hand, start nothing, stop the agents, write down where it stands.
+
+- **Merged into main**: `night/j9` (a fixture for a hero alone, `run_lines_lone.txt`, 500 lines, where Java and the
+  model agreed at the first run; the Ranger's core in Java behind `RANGER=0`, rules and simulator only, with her two
+  fixtures) and `night/k1` (46 kit pictures by `design/render/paint4.py`: the four classes, two Strikes, every hero
+  skill that showed the Mage's staff, thirteen card-tag marks; a card shows its skill's picture or its tag's).
+- **A fault her first reading showed**: a lone party the table does not name fell back on the weights' sum (fitted
+  to several heroes, an ally -0.20), so a Ranger alone weighed 0.4 and cleared 1,000 of 1,000 runs. Such a party now
+  weighs a plain 1 while the table is in use. No party the game offers was touched.
+- **A small one from looking at the pictures**: with the elements on, Mend's card said "Arcane", which is a look
+  and no element. A move's card now names the element the rules give it, or none.
+- **0.3.1** (commit `da2d27f`): 401 tests, 0 failures from fresh reports; `export_d20.py --check` current;
+  `check_d20.py` 3,859 pass before the pictures' merge (which touches no rule). Jar sha256
+  `263abc13e4009b5e14b16c2669791224ee5baf6c92a8c554473d1dd2ff7154ad`. **Not staged, not booted, not installed**:
+  0.3.0 is what is in his game.
+- **Stopped**: the model agent on B1 (the Omen and the bosses' tricks, `night/m5`, two commits, no report yet).
+
+Open: stage, boot and install 0.3.1; finish and merge B1; the Ranger's cards (C5, C6). `docs/status.md` has it all.

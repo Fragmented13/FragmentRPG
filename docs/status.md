@@ -1,7 +1,7 @@
 # Where FragmentRPG stands
 
 Rewritten whole at the end of every session and at each big step of a long one (the `log-session` skill).
-Last written: 2026-12-16, 13:55 Angel's time.
+Last written: 2026-12-16, 14:15 Angel's time. Angel wrote at 14:11: "Can you get to a good stopping point, usage limit is avout to be reached. I will let you know when to continue". Everything below is where it stopped.
 
 ## Installed in Angel's game
 - **0.3.0**, installed Dec 16 at 13:36 his time with every world closed (sha256 `08457e7d...4eb61`; 0.1.50, 0.1.51,
@@ -33,7 +33,15 @@ a class twice from 1.9 (a Mage, a Warrior, a Mage, a Healer) to 71.2. The readin
 the workspace lasts; the d20 tab and the build log hold them.
 
 ## Built and not installed
-Nothing is waiting to be installed. Two branches hold work that is not merged (below).
+- **0.3.1** (commit `da2d27f` on main, pushed): 46 new kit pictures (the four classes, a blade Strike, a sceptre
+  Strike, every hero skill that showed the Mage's staff, thirteen card-tag marks), a move's card naming only an
+  element the rules give it, the Ranger's core behind `RANGER=0`, a fixture for a hero alone, and a plain weight of
+  1 for a lone party the table does not name. **Tested only**: 401 tests, 0 failures from fresh reports;
+  `export_d20.py --check` current. The jar (sha256 `263abc13...154ad`, 8,149,533 bytes) is at
+  `target/FragmentRPG-0.3.1.jar` and `/mnt/user-data/outputs/FragmentRPG-0.3.1-a.jar`; it is NOT on his PC, not
+  booted, not installed. **First step when he says continue**: the `ship-build` skill from step 4 (stage as
+  `FragmentRPG-0.3.1-a.jar`, hash, both boots, every world closed, install; run `check_d20.py` and `odds_d20.py`
+  once more first). Its pictures: `/home/claude/review-2026-12-16/code/k1-proofs/` (`sheet.png`).
 
 ## Angel's word (Dec 16, 00:35 his time), and "Continue" at 06:13 and at 11:33
 "Yes do that, then reevaluate everything. ... Swarm if you can. After you do all that just go with your gut dont ask
@@ -48,17 +56,17 @@ Three defaults were told to him and stand unless he says otherwise:
    "Claude's call, Dec 16" in the design doc and the old rules stay one key away in the model.
 3. Art stays basic and our own scripts. No generated art.
 
-## Running now (three Opus agents, each in its own worktree; none merged)
-| Branch | Worktree | Work | Report when done |
-|---|---|---|---|
-| `night/m5` | `/home/claude/wt/m5` | B1, the model: the Omen (a told wind-up with pips), the simulated player's answer to it, the Brute's Bloat, the Chieftain's Bloodrage and Earthsplitter, and the small tricks (`STAND`, `NUMB_ANY`, the witch's Chant), each behind a key, measured and not tuned. Agent id `a094f635f4d8c1406` | `/home/claude/review-2026-12-16/code/B1-REPORT.md` |
-| `night/j9` | `/home/claude/wt/j9` | R2: a fixture for a hero alone (`run_lines_lone.txt`: no fixture holds Java to the model under a weight of 1 yet), then the Ranger's core in Java behind `RANGER`, rules and simulator only (it merges `night/m4`). Agent id `aa90b0374fc01cfac` | `.../R2-REPORT.md` |
-| `night/k1` | `/home/claude/wt/k1` | K1: pictures by the kit's own generator for the four classes, a melee Strike, every hero skill that shows the Mage's staff today, and one a card tag (a card shows its skill's picture or its tag's; an evolution its base skill's). No rules, no new `.ui` construct. Agent id `a806b73bdb1baae27` | `.../K1-REPORT.md`, pictures in `.../k1-proofs/` (read `sheet.png` before merging: the pieces must read at the bar's size) |
+## Agents: none is running (stopped for the usage limit at 14:15)
+| Branch | Worktree | State |
+|---|---|---|
+| `night/m5` | `/home/claude/wt/m5` | B1, the model: the Omen, the simulated player's answer, the Brute's Bloat, the Chieftain's Bloodrage and Earthsplitter, `STAND`, `NUMB_ANY`, the witch's Chant, each behind a key. Two commits (`e5dde0b`, `2785a42`); it was measuring when it was stopped and had written no report. NOT merged. To go on: SendMessage to agent `a094f635f4d8c1406` ("finish B1's measuring and write B1-REPORT.md"), or read the two commits and measure in the model. Then Java's port, the tuning (Guard's share of turns 10 to 15%), the keys into `play`. |
+| `night/j9`, `night/k1` | | Merged into main (the Ranger's core in Java, the lone fixture; the pictures). Their reports: `R2-REPORT.md`, `K1-REPORT.md` in `/home/claude/review-2026-12-16/code/`. The Java agent's id is `aa90b0374fc01cfac`, the pictures agent's `a806b73bdb1baae27`. |
 
-`night/m4` (`/home/claude/wt/m4`): the Ranger in the model behind `RANGER=0` (`R1-REPORT.md`). On the review's
-numbers she clears 40.3% alone with Bear, Wolf and Owl against the Mage's 65.3% (300 runs, the agent's reading):
-weak. Her ten cards and two evolutions are the main session's to write (the spec's upgrade table predates "paint,
-never push"); then her numbers, her four lone weights, her look in the world.
+The Ranger is on main behind `RANGER=0`, in the model and in Java (rules and simulator only; `Road.CLASSES` keeps
+its four). Alone with Bear, Wolf and Owl she cleared 40.3% against the Mage's 65.3% on the review's numbers (300
+runs in the model, before 0.3.0); she has not been read again since a lone party off the table weighs 1. Her ten
+cards and two evolutions are written as `docs/prompts.md`'s last section (C5 and C6) and not built; then her
+numbers, her four lone weights, a fifth cell in the class question, her look in the world.
 
 Before any merge: read the diff, `mvn -o -q package` from fresh reports, `check_d20.py`, `export_d20.py --check`,
 `odds_d20.py`. A branch that changes the played set's play makes its six fixtures again (`/tmp/slim/fx_all.sh` is
