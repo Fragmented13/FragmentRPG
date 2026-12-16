@@ -19,6 +19,11 @@ first (`COOP_DMG`). The standing text is in `../change-rule/reference.md`.
 - **The Java simulator** plays the default rules about 30 times faster: `mvn -q test-compile exec:java
   -Dexec.args="runs 1000"` (6,000 runs in about 8 s). It refuses a key the Java rules do not have, so a draft behind
   a key is measured in the model.
+- **Any party** can be written out for the Java simulator: heroes, a slash, allies, a plus between names
+  (`tune 1000 Tank+Healer/Wolf+Wolf Warrior/Bear+Wolf+Owl`). The word `study` stands for the review's 26 parties of
+  Dec 16 (`tune 1000 study`, about two minutes). The target since the review: every party a player would try
+  clears between 55 and 75%, not only `coop` and `solo`. Which allies fill the empty seats moves a party by up to
+  40 points (Tank and Warrior with Bear and Owl 30.1%, with two Wolves 69.4%), so name them.
 - **`tune_d20.py`** finds the neighbourhood by bisection. Its last digits are noise: the last step is by hand, a few
   values on 1,000 runs each with `grid_d20.py`.
 - **Noise.** One rate near 67% on 500 runs is off by about 2 points, on 1,000 by about 1.5. Two rows of 500 differ

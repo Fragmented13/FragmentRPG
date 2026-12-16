@@ -53,6 +53,7 @@ public final class Sim {
         for (String a : argv) {
             int eq = a.indexOf('=');
             if (eq > 0) k.set(a.substring(0, eq), Double.parseDouble(a.substring(eq + 1)));
+            else if (a.equals("study")) kinds.addAll(Parties.study());
             else if (Parties.has(a)) kinds.add(a);
             else args.add(a);
         }
