@@ -55,9 +55,9 @@ public final class SimPlayer implements Player {
     /** Grit under GRIT_BELOW of his health; else a potion under QUICK_BELOW; else Draw Deep under DRAW_BELOW of her mana. */
     @Override
     public Quick quick(Fight f, Unit u) {
-        if (u.classPower == UnitDef.Power.GRIT && u.uses > 0 && Param.param(k, u, "GRIT") > 0 && u.hp < Param.param(k, u, "GRIT_BELOW") * u.maxHp) return Quick.POWER;
+        if (u.classPower == UnitDef.Power.GRIT && u.uses > 0 && k.GRIT > 0 && u.hp < Param.param(k, u, "GRIT_BELOW") * u.maxHp) return Quick.POWER;
         if (f.supplies.potions > 0 && u.hp < k.QUICK_BELOW * u.maxHp) return Quick.POTION;
-        if (u.classPower == UnitDef.Power.DRAW_DEEP && u.uses > 0 && Param.param(k, u, "DRAW") > 0 && u.mana < Param.param(k, u, "DRAW_BELOW") * u.maxMana) return Quick.POWER;
+        if (u.classPower == UnitDef.Power.DRAW_DEEP && u.uses > 0 && k.DRAW > 0 && u.mana < Param.param(k, u, "DRAW_BELOW") * u.maxMana) return Quick.POWER;
         return Quick.NONE;
     }
 
@@ -233,7 +233,7 @@ public final class SimPlayer implements Player {
         d = full * k.GRAZE_DMG;
         v += pg * Math.min(d, left);
         if (d >= left) kill += low ? c[6] : pg;
-        if (u.reaction == UnitDef.Reaction.AFTERGLOW && spell && Param.sparam(u, s, "cost") > 0 && Param.param(k, u, "ECHO") > 0) {
+        if (u.reaction == UnitDef.Reaction.AFTERGLOW && spell && Param.sparam(u, s, "cost") > 0 && k.ECHO > 0) {
             v *= 1.0 + Param.param(k, u, "ECHO") * (21 - Param.param(k, u, "AFTERGLOW")) / 20.0;      // about what its echo adds, on a die that shows enough
         }
         return new Blow(v, kill, spell, c);
@@ -304,7 +304,7 @@ public final class SimPlayer implements Player {
         } else {
             kit.addAll(u.kit);
             if (u.sig != null && u.sigc >= 100) kit.add(u.sig);
-            if (u.classPower == UnitDef.Power.DAYBREAK && u.uses > 0 && Param.param(k, u, "DAYBREAK") > 0) {
+            if (u.classPower == UnitDef.Power.DAYBREAK && u.uses > 0 && k.DAYBREAK > 0) {
                 List<Unit> und = f.turnable();
                 if (!und.isEmpty() && (!u.dawned || anyBig(live))) {        // one a fight, unless a big one stands there
                     double v = 0.0;

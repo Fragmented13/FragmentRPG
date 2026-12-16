@@ -252,7 +252,7 @@ public final class Fight {
     public boolean canPower() {
         Unit u = waiting;
         if (!quickLeft() || u.uses <= 0) return false;
-        return (u.classPower == UnitDef.Power.GRIT && Param.param(k, u, "GRIT") > 0) || (u.classPower == UnitDef.Power.DRAW_DEEP && Param.param(k, u, "DRAW") > 0);
+        return (u.classPower == UnitDef.Power.GRIT && k.GRIT > 0) || (u.classPower == UnitDef.Power.DRAW_DEEP && k.DRAW > 0);     // the switches: plain Rules
     }
 
     /**
@@ -296,7 +296,7 @@ public final class Fight {
         if (o.kind == Order.Kind.GUARD) return null;
         if (o.kind == Order.Kind.POWER) {
             if (u.numb > 0) return u.name + " is numb: a Strike or a Guard";
-            if (u.classPower != UnitDef.Power.DAYBREAK || Param.param(k, u, "DAYBREAK") <= 0 || data.daybreak() == null) return u.name + " has no power that is an action";
+            if (u.classPower != UnitDef.Power.DAYBREAK || k.DAYBREAK <= 0 || data.daybreak() == null) return u.name + " has no power that is an action";
             if (u.uses <= 0) return "no use of " + u.classPower.label + " is left until the next camp";
             if (turnable().isEmpty()) return "no undead stands here to turn";
             return null;
@@ -806,7 +806,8 @@ public final class Fight {
             if (h != null) {
                 h.vigiled = true;
                 h.mana -= Param.param(k, h, "VIGIL_MANA");
-                int mend = Stats.round(h.magic * Param.pparts(k, h, "VIGIL")[0]);       // the model reads the first part alone
+                double[] vigil = Param.pparts(k, h, "VIGIL");
+                int mend = Stats.round(h.magic * vigil[0] * vigil[1]);      // the model's order: magic * VIGIL * mul
                 tgt.hp = Math.min(tgt.maxHp, tgt.hp + mend);
                 if (h.style == UnitDef.Style.DAWN) h.dawn = true;
                 result.vigils++;
@@ -862,7 +863,7 @@ public final class Fight {
         spent(att);
         if (glow) {                     // the spell lands again on whom it struck, at a share of what it did
             result.afterglows++;
-            if (Param.param(k, att, "ECHO") > 0) {
+            if (k.ECHO > 0) {               // a switch (0: the first draft): plain Rules, as the model reads it
                 for (Roll.Reading o : out) {
                     Unit tgt = o.target;
                     if (o.degree == Dice.MISS || tgt.hp <= 0) continue;
