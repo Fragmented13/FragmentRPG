@@ -287,6 +287,11 @@ D = dict(
     OVERHEAL_SHIELD=0,  # Payback is a Heavy Blow, unpaid; what a mend heals past full is a shield, up to this share of
     DAWN_MEND=0,        # the ally's health; 1, Daybreak also mends each other ally by Vigil's amount; 1, once a fight
     GRIT_FREE=0,        # Grit under a third of his health costs no use
+    # the elements (the review of Dec 16; docs/prompts.md "Elements, reactions, weak and resist"), all off
+    ELEMENTS=0,         # 1: weak and resist count (WEAK_MANA, RESIST_DMG), the Healer's Strike is light and Dazzles
+    WEAK_MANA=0.5,      # a blow on a weakness that lands: its rider lands for sure, and this share of the move's cost
+                        # comes back, once a move
+    RESIST_DMG=0.5,     # a blow of an element the target resists does this share, and its rider never lands
     SEER_LOW=6, SEER_HIGH=15,       # the Seer, as the simulated player keeps her: a kept die this low goes on an
                         # enemy's shown attack, one this high on her own next roll
     # the run. The model's own numbers, all of them
@@ -350,6 +355,14 @@ for _n, _t in ENEMIES.items():
     _t["trick"] = {"Trork Warrior": "wild", "Wolf": "pack", "Zombie": "stands", "Skeleton Archer": "brittle",
                    "Ghoul": "numbs"}.get(_n)
 ALLIES["Wolf"]["trick"] = "pack"
+# Weak and resist (E2, the review's first picks; read only with ELEMENTS): one or two elements a creature is weak to,
+# one it resists. Allies and heroes have none.
+WEAK_RESIST = {"Zombie": (("fire", "light"), ("ice",)), "Ghoul": (("light",), ("ice",)), "Wolf": (("fire",), ("ice",)),
+               "Skeleton Archer": (("earth", "light"), ("ice",)), "Trork Warrior": (("storm",), ("earth",)),
+               "Trork Doctor Witch": (("earth",), ("ice",)), "Aberrant Brute": (("light",), ("earth",)),
+               "Trork Chieftain": (("ice",), ("fire",))}
+for _n, (_w, _r) in WEAK_RESIST.items():
+    ENEMIES[_n]["weak"], ENEMIES[_n]["resist"] = list(_w), list(_r)
 POWER = {"Tank": "Grit", "Warrior": "Onrush", "Mage": "Draw Deep", "Healer": "Daybreak"}       # working names
 REACT = {"Tank": ("Step In", "STEP_IN"), "Warrior": ("Payback", "PAYBACK"), "Mage": ("Afterglow", "AFTERGLOW"),
          "Healer": ("Vigil", "VIGIL")}          # a class's first reaction and the key that turns it off
@@ -589,6 +602,7 @@ class Unit(R0.Unit):
         self.steppers, self.keepers = [], []    # whose Step Ins and whose Vigils stand by it, in seat order: set for a fight
         self.affix, self.big, self.team, self.stage = None, False, None, 1
         self.undead = bool(tmpl.get("undead"))
+        self.weak, self.resist = tuple(tmpl.get("weak", ())), tuple(tmpl.get("resist", ()))
         self.wild = self.pack = self.pounces = self.stands = self.brittle = self.numbs = self.aura = False
         self.style, self.opp, self.portent = None, [], None     # a hero's style; the other side; the Seer's kept dice
         self.srank = 1                      # its style's rank (RANKS): I, II or III
@@ -1243,6 +1257,8 @@ def damage(att, tgt, skl):
         raw *= param(att, "BERSERK") + (0.10 * (att.srank - 1) if D["RANKS"] else 0.0)
     if att.style == "juggernaut" and att.jugd:
         raw *= 1.0 + param(att, "JUG_DMG") * att.jugd
+    if D["ELEMENTS"] and tgt.resist and elem(att, skl) in tgt.resist:      # a resisted element (E2)
+        raw *= D["RESIST_DMG"]
     return raw
 
 
@@ -1268,9 +1284,27 @@ def stays_down(tgt, skl, deg, kept):
     return not tgt.stands or deg == CRIT or kept >= D["STAND"] or skl["element"] in ("fire", "light")
 
 
-def kw_lands(skl, spell, deg, face, rneed, att=None):
+def elem(u, skl):
+    """The element of u's move: the skill's own; with ELEMENTS the Healer's Strike is light (E4)."""
+    if D["ELEMENTS"] and skl["name"] == "Strike" and u is not None and u.hero and u.name == "Healer":
+        return "light"
+    return skl["element"]
+
+
+def weak_to(att, tgt, skl):
+    """With ELEMENTS: 1 the target is weak to this move's element, -1 it resists it, 0 neither."""
+    if not D["ELEMENTS"] or tgt is None:
+        return 0
+    e = elem(att, skl)
+    return 0 if e is None else 1 if e in tgt.weak else -1 if e in tgt.resist else 0
+
+
+def kw_lands(skl, spell, deg, face, rneed, att=None, tgt=None):
     """Does the move's keyword land with this roll? A sure one (Lava Wave's Burn) lands with any blow that lands."""
-    if sparam(att, skl, "chance") >= 1.0:
+    w = weak_to(att, tgt, skl)
+    if w < 0:                           # a resisted element: its rider never lands
+        return False
+    if w > 0 or sparam(att, skl, "chance") >= 1.0:  # a weakness: its rider lands for sure, as a sure one does
         return deg > MISS
     if deg < HIT and not (deg == GRAZE and sparam(att, skl, "graze_kw")):
         return False
@@ -1323,6 +1357,7 @@ def attack(att, targets, skl, rng, log, res, free=False):
     groups = [targets] if D["ONE_ROLL"] else [[t] for t in targets]
     pay = glow = None
     strikes = []                        # free Strikes a paint queued, played when the move is whole
+    weak_hit = False                    # a blow of this move landed on a weakness (E2)
     paints = painter(att, skl)
     for group in groups:
         steps = []                      # whose Step Ins stand by this roll, each once
@@ -1499,7 +1534,9 @@ def attack(att, targets, skl, rng, log, res, free=False):
                 tgt.numb = 1
                 res["tr"]["numb"] += 1
                 log and log("    %s: numb" % tgt.name)
-            if skl["kw"] and tgt.hp > 0 and kw_lands(skl, spell, deg, face, rneed, att):
+            if deg > MISS and weak_to(att, tgt, skl) > 0:
+                weak_hit = True
+            if skl["kw"] and tgt.hp > 0 and kw_lands(skl, spell, deg, face, rneed, att, tgt):
                 kw = skl["kw"]
                 if kw == "burn":
                     tgt.burn_t, tgt.burn_d = max(tgt.burn_t, sparam(att, skl, "turns")), max(tgt.burn_d, K["BURN_MULT"] * att.magic * att.out)
@@ -1530,6 +1567,11 @@ def attack(att, targets, skl, rng, log, res, free=False):
             if c is not None:                   # every other row, after the damage and the model's own rider
                 c["dmg"], c["deg"] = dmg, deg
                 paint(att, c, "post", log, res)
+    if weak_hit and sparam(att, skl, "cost") > 0:      # a weakness gives back a share of the move's cost, once a move
+        back = D["WEAK_MANA"] * sparam(att, skl, "cost")
+        att.mana = min(att.max_mana, att.mana + back)
+        res["st"]["weak_mana"] = res["st"].get("weak_mana", 0) + 1
+        log and log("    %s: a weakness, %d mana back" % (att.name, back))
     if att.style == "dawn" and (skl["name"] == "Smite" or (D["RANKS"] and att.srank >= 3 and skl["name"] == "Strike")):
         att.dawn = False
     att.jugd = 0
@@ -1715,10 +1757,13 @@ def attack_value(u, f, s, wake=True):
     v, kill, spell, c = blow(u, f, s)
     pc, ph, pg, pm, pr = c[0], c[1], c[2], c[3], c[4]
     v += kill * 0.8 * max(f.power, f.magic)
+    if weak_to(u, f, s) > 0 and sparam(u, s, "cost") > 0:  # the mana a weakness gives back, at half a point of damage each
+        v += (1.0 - pm) * D["WEAK_MANA"] * sparam(u, s, "cost") * 0.5
     if f.cower > 0 and wake:    # a blow frees a creature that cowers, unless it kills it
         v -= (1.0 - pm - kill) * f.cower * 0.7 * max(f.power, f.magic)
     if s["kw"]:
-        ch = (1.0 - pm) if sparam(u, s, "chance") >= 1.0 else (pc + ph) if spell else pr
+        w = weak_to(u, f, s)
+        ch = 0.0 if w < 0 else (1.0 - pm) if w > 0 or sparam(u, s, "chance") >= 1.0 else (pc + ph) if spell else pr
         if s["kw"] == "stagger" and f.steady == 0 and not f.stag:
             v += ch * (stagger_worth(f, u.team) if D["STAGGER_SOFT"] else 1.2 * max(f.power, f.magic))
         elif s["kw"] == "burn" and f.burn_t == 0:
