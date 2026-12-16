@@ -460,7 +460,7 @@ VERBS = ("more", "crit", "status", "tick", "end", "goad", "skip", "lose_action",
 STATUSES = ("burn", "chill", "buffet", "stagger")
 WHENS = ("any", "lands", "hit", "crit", "graze", "miss", "kill")
 IFS = ("skill", "reach", "element", "target", "tgt_status", "att_status", "tgt_kind", "afterglow", "once")
-DEEDS = ("chill_kills", "buffets", "undead_smites")
+DEEDS = ("chill_kills", "buffets", "undead_smites")     # and "kills:<skill name>": enemies that skill killed
 
 
 def card_errors(data):
@@ -521,7 +521,9 @@ def card_errors(data):
         for n in e.get("needs", {}):
             if n not in {x["id"] for x in data["cards"]}:
                 err.append("%s: needs %r" % (e["id"], n))
-        if e.get("deed") and e["deed"].get("count") not in DEEDS:
+        count = (e.get("deed") or {}).get("count")
+        if e.get("deed") and count not in DEEDS and not (isinstance(count, str) and count.startswith("kills:")
+                                                         and count[len("kills:"):] in skills):
             err.append("%s: deed %r" % (e["id"], e["deed"]))
         for k in e.get("fields", {}):
             if e.get("base") in SK and k not in SK[e["base"]]:
@@ -1630,6 +1632,8 @@ def attack(att, targets, skl, rng, log, res, free=False):
                         got["chill_kills"] = got.get("chill_kills", 0) + 1
                     if tgt.undead and skl["name"] == "Smite":
                         got["undead_smites"] = got.get("undead_smites", 0) + 1
+                    k = "kills:" + skl["name"]      # any skill's kills (an evolved skill keeps its base's name)
+                    got[k] = got.get(k, 0) + 1
             if c is not None and tgt.hp == 0:
                 c["dmg"], c["kill"] = dmg, True
                 paint(att, c, "kill", log, res)

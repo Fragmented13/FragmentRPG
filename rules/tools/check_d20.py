@@ -702,6 +702,13 @@ bad["cards"][1]["paints"][0]["do"][0]["verb"] = "push"
 bad["cards"][4]["paints"][0]["if"]["tgt_status"] = ["wet"]
 bad["evolutions"][0]["base"] = "Ice Spear"
 check("... and a file that names an unknown key, verb, status or skill is refused", len(M.card_errors(bad)), 4)
+ok_ = _copy.deepcopy(M.CARD_DATA)
+ok_["evolutions"][0]["deed"] = dict(count="kills:Frost Bolt", at=3, text="3 kills by Frost Bolt")
+bad_ = _copy.deepcopy(M.CARD_DATA)
+bad_["evolutions"][0]["deed"] = dict(count="kills:Ice Spear", at=3, text="")
+check("a deed \"kills:<skill>\" is accepted for a skill the model knows, refused for one it does not",
+      (M.card_errors(ok_), len(M.card_errors(bad_))), ([], 1))
+
 mk = M.hero("Mage", 9)
 mk.cards = {"Kindle": 3, "Frostbite": 2}
 mk.mods = M.card_mods(mk)
@@ -1077,6 +1084,20 @@ m1, fl = struck_mana(1.0)
 m15, fl = struck_mana(1.5)
 check("STRIKE_FLOW_BY: the Warrior's Strike brings half again with 1.5 (1.0 is today's)",
       (m1, round(m15, 9)), (min(M.hero("Warrior", 9).max_mana, M.K["STRIKE_FLOW"] * fl), round(min(M.hero("Warrior", 9).max_mana, M.K["STRIKE_FLOW"] * fl * 1.5), 9)))
+
+# ---- a generic deed: "kills:<skill>", per hero per run (Dec 16)
+D["CARDS"] = 1
+_mg, _tk = M.hero("Mage", 9), M.hero("Tank", 9)
+_zb = M.foe("Zombie", st1, 4)
+for _u in (_mg, _tk, _zb):
+    _u.reset()
+_mg.team = _tk.team = [_tk, _mg]
+_zb.team, _zb.opp, _mg.opp, _tk.opp = [_zb], [_tk, _mg], [_zb], [_zb]
+_tk.slot, _mg.slot, _zb.slot, _mg.flips, _zb.hp = 0, 1, 2, 0, 1
+_res = dict(blank(), st=_col.defaultdict(int), deeds=set())
+M.attack(_mg, [_zb], M.SK["Frost Bolt"], M.Rng(seed_for(15)), None, _res)
+check("kills:Frost Bolt counts the enemy that skill killed, for its hero's seat", (_zb.hp, _res["cdeeds"][1].get("kills:Frost Bolt")), (0, 1))
+D["CARDS"] = 0
 
 # ---- the earlier states still play the same under their named sets
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
