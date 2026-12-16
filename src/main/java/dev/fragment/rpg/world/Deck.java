@@ -120,6 +120,48 @@ final class Deck {
         return parts.isEmpty() ? null : String.join(" \u00b7 ", parts);
     }
 
+    /**
+     * The card with the elements (Rules.ELEMENTS): an attack's card says which enemies alive in this fight are weak to its
+     * element ("Weak") and which resist it ("Resists"), each line only when there is one. The shipped card holds
+     * BattleHud.CARD_LINES lines: these take the place of the Target line first; with both and still no room, one line
+     * counts them ("Foes": "2 weak, 1 resists"). Names that do not fit a line's value become a count ("3 enemies").
+     */
+    BattleHud.Card card(Unit u, boolean player, int slot, int potions, List<Unit> foes) {
+        BattleHud.Card c = card(u, player, slot, potions);
+        Skill s = skillAt(u, slot);
+        if (k.ELEMENTS == 0 || s == null || s.kind != Skill.Kind.ATTACK || foes == null || slot == POWER) return c;
+        List<String> weak = new ArrayList<>(), resist = new ArrayList<>();
+        for (Unit f : foes) {
+            if (f.hp <= 0) continue;
+            int w = dev.fragment.rpg.rules.Dice.weakTo(k, u, f, s);
+            if (w > 0) weak.add(f.name);
+            else if (w < 0) resist.add(f.name);
+        }
+        if (weak.isEmpty() && resist.isEmpty()) return c;
+        List<BattleHud.Line> lines = new ArrayList<>(c.lines());
+        List<BattleHud.Line> more = new ArrayList<>();
+        if (!weak.isEmpty()) more.add(new BattleHud.Line("Weak", names(weak), GREEN));
+        if (!resist.isEmpty()) more.add(new BattleHud.Line("Resists", names(resist), null));
+        if (lines.size() + more.size() > BattleHud.CARD_LINES) lines.removeIf(l -> l.name().equals("Target"));
+        if (lines.size() + more.size() > BattleHud.CARD_LINES) {
+            more.clear();
+            more.add(new BattleHud.Line("Foes", weak.size() + " weak, " + resist.size() + " resists", null));
+        }
+        lines.addAll(more);
+        return new BattleHud.Card(c.piece(), c.title(), c.kind(), lines, c.todo(), c.note());
+    }
+
+    /** The widest a card line's value may be (the card's value label, 300 px of the game's 15 pt font; UiMarkupTest). */
+    static final int VALUE_MAX = 34;
+
+    /** Enemies' names for a card line, the same name once ("Zombie, Wolf"); a count where they do not fit. */
+    static String names(List<String> all) {
+        List<String> once = new ArrayList<>();
+        for (String n : all) if (!once.contains(n)) once.add(n);
+        String joined = String.join(", ", once);
+        return joined.length() <= VALUE_MAX ? joined : all.size() + (all.size() == 1 ? " enemy" : " enemies");
+    }
+
     BattleHud.Card card(Unit u, boolean player, int slot, int potions) {
         String carried = carries(u);
         String note = carried != null ? carried : "Right-click repeats";

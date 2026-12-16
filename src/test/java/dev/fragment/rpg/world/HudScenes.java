@@ -62,6 +62,8 @@ public final class HudScenes {
         s.write("evolve_not_now", s.road(r -> r.step() == dev.fragment.rpg.stage.Road.Step.EVOLVE, 1));
         s.write("elements_move", s.elements(false));
         s.write("elements_foe", s.elements(true));
+        s.write("weak_plates", s.weak());
+        s.write("foe_card_wired", s.elements(true));
         s.write("check11", s.check11(false));
         s.write("check11_head", s.check11(true));
     }
@@ -226,6 +228,53 @@ public final class HudScenes {
         } else {
             BattleHud.card(cmd, kit, de.card(m, true, frost, 2));
         }
+        return cmd;
+    }
+
+    /**
+     * Weak and resist where the player chooses (EU item 1), Rules.ELEMENTS on: the Mage's turn with her Fireball raised
+     * against a Wolf (chilled), a Skeleton Archer and a Trork Warrior; each plate's tag says Weak or Resists beside its
+     * status where it fits (Battle.tag's rule), and the card names them.
+     */
+    private UICommandBuilder weak() {
+        Rules ke = k.copy();
+        ke.set("ELEMENTS", 1);
+        Deck de = new Deck(ke, Actions.defaults(), Look.load(), kit);
+        Unit m = Unit.hero(ke, data.hero("Mage"), 9);
+        m.mana = m.maxMana;
+        dev.fragment.rpg.rules.Stage st = dev.fragment.rpg.rules.Run.plan(ke).get(2);
+        List<Unit> foes = new ArrayList<>();
+        for (String n : new String[]{"Wolf", "Skeleton Archer", "Trork Warrior"}) foes.add(Unit.enemy(ke, data.enemy(n), st, ke.NORMAL, false, 1));
+        int fire = 0;
+        for (int i = 0; i < BattleHud.KEYS; i++) {
+            dev.fragment.rpg.rules.Skill sk = Deck.skillAt(m, i);
+            if (sk != null && sk.name.equals("Lava Wave")) fire = i;
+        }
+        dev.fragment.rpg.rules.Skill fb = Deck.skillAt(m, fire);
+        String[] status = {"Chill", null, null};
+        String[] faces = {"Skill_Bite", "Skill_Shot", "Skill_HeavySwing"};
+        List<BattleHud.Foe> plates = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            Unit e = foes.get(i);
+            int w = dev.fragment.rpg.rules.Dice.weakTo(ke, m, e, fb);
+            String tag = status[i];
+            if (w != 0) {
+                String word = w > 0 ? "Weak" : "Resists";
+                String both = tag == null ? word : word + " \u00b7 " + tag;
+                tag = tag == null || BattleHud.tagFits(e.name, false, both) ? both : word;
+            }
+            plates.add(new BattleHud.Foe(e.name, 3, e.maxHp, e.maxHp, e.maxHp, false, faces[i], "Face_Mage", tag, true));
+        }
+        UICommandBuilder cmd = start();
+        party(cmd, false, 0, mage.maxHp, mage.maxHp, bear.maxHp);
+        BattleHud.rail(cmd, kit, 1, order(false, 1), 1, "YOUR TURN", how(false));
+        BattleHud.foes(cmd, kit, plates);
+        BattleHud.ribbon(cmd, kit, null);
+        BattleHud.barAt(cmd, BattleHud.BAR_IN);
+        BattleHud.barShown(cmd, true);
+        BattleHud.cardShown(cmd, true);
+        for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, de.cell(m, i, 2), i == fire);
+        BattleHud.card(cmd, kit, de.card(m, true, fire, 2, foes));
         return cmd;
     }
 

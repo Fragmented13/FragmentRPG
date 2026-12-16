@@ -44,6 +44,8 @@ public final class Unit {
     /** The number a blade, a claw or an arrow must reach, and the number a spell must reach. */
     public int armour, ward;
     public UnitDef.Rank rank;
+    /** The Armour it has for standing in front of a party with no front rank (Rules.FRONT_STAND): kept by restat. */
+    public int stood;
     /** Added to the order roll. */
     public final int speed;
     public final boolean hero, undead;
@@ -221,7 +223,7 @@ public final class Unit {
      * modifier that would leave it in parts. Health, flips and sidesteps in hand are the caller's to set.
      */
     public void restat() {
-        armour = whole(Param.ustat(this, "armour", baseArmour), "armour");
+        armour = whole(Param.ustat(this, "armour", baseArmour), "armour") + stood;
         ward = whole(Param.ustat(this, "ward", baseWard), "ward");
         boolean full = hp == maxHp;
         maxHp = whole(Param.ustat(this, "max_hp", baseHp), "max_hp");

@@ -77,11 +77,31 @@ final class Input {
         Unit u = m.unit;
         UICommandBuilder cmd = new UICommandBuilder();
         for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, b.kit, i, b.deck.cell(u, i, b.supplies.potions), i == b.slot);
-        BattleHud.Card c = b.deck.card(u, m.player, b.slot, b.supplies.potions);
+        BattleHud.Card c = b.k.ELEMENTS != 0 ? b.deck.card(u, m.player, b.slot, b.supplies.potions, b.fight.foes)
+                : b.deck.card(u, m.player, b.slot, b.supplies.potions);
         if (b.note != null) c = new BattleHud.Card(c.piece(), c.title(), c.kind(), c.lines(), b.note, "");     // why the last click did nothing
         BattleHud.card(cmd, b.kit, c);
+        if (b.k.ELEMENTS != 0) {        // the plates say Weak or Resists for the attack raised (none: as they were)
+            Skill s = skillAt(u, b.slot);
+            b.raised = s != null && s.kind == Skill.Kind.ATTACK && b.slot != Deck.POWER ? s : null;
+            b.raisedBy = b.raised != null ? u : null;
+            b.drawFoes(cmd);
+        }
         b.hud.send(cmd);
         b.note = null;
+    }
+
+    /**
+     * With Rules.ELEMENTS, a click on an enemy's plate that would aim nothing (no move chosen yet, or a move for the
+     * party raised) shows that enemy's card where a move's card shows (Deck.foeCard: its Weak and Resists); the next key
+     * or cell shows the move's card again. True if it did.
+     */
+    static boolean foeCard(Battle b, BattleUnit plate) {
+        if (b.k.ELEMENTS == 0 || plate == null || plate.unit.side != Unit.ENEMIES || plate.unit.hp <= 0) return false;
+        UICommandBuilder cmd = new UICommandBuilder();
+        BattleHud.card(cmd, b.kit, b.deck.foeCard(plate.unit));
+        b.hud.send(cmd);
+        return true;
     }
 
     static Skill skillAt(Unit u, int slot) {
@@ -153,7 +173,7 @@ final class Input {
         List<BattleUnit> who = new ArrayList<>();
         for (BattleUnit u : b.foes) {
             list.add(new BattleHud.Foe(u.unit.name, u.unit.level, u.shownHp, u.unit.maxHp, u.lossNow, u.unit == b.acting || u.unit == b.aimed,
-                    null, null, u.status(2), !u.fallen));
+                    null, null, b.tag(u), !u.fallen));
             who.add(u);
         }
         int[][] rects = BattleHud.foeRects(list);
@@ -210,6 +230,7 @@ final class Input {
         if (!b.keyed && (s == POTION || s == GUARD || s == SIGNATURE || s == POWER)) {
             // the cell is raised only because that slot was in the player's hand before the fight: a first click
             // must not drink a potion or spend the turn on Guard
+            if (foeCard(b, plate)) return;
             note(b, m, "Choose with a key or a click on a cell first");
             return;
         }
@@ -246,6 +267,7 @@ final class Input {
                 } else if (skill.target == Skill.Target.ALLY) {
                     BattleUnit pick = clicked != null ? clicked : m;          // a click on nothing means yourself
                     if (pick.unit.side != Unit.PARTY || pick.unit.hp <= 0) {
+                        if (foeCard(b, plate)) return;
                         note(b, m, "Click a party member to use " + b.deck.shown(w, skill));
                         return;
                     }

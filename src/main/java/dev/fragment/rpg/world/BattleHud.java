@@ -468,6 +468,21 @@ final class BattleHud extends CustomUIHud {
         return new int[]{24, 1080 - 70 * (PARTY_ROWS - i), PLATE_W + 24, PLATE_H};
     }
 
+    /** A plate's width as foes() lays it out: wider when aimed, and for a long name. */
+    static int plateW(String name, boolean aim) {
+        return (aim ? 252 : 204) + Math.max(0, name.length() - 8) * (aim ? 9 : 8);
+    }
+
+    /** A tag's width as foes() lays it out: as wide as its words. */
+    static int tagW(String text) {
+        return Math.max(56, 22 + 7 * text.length());
+    }
+
+    /** The tag fits under its plate: it starts 24 in, and ends inside the plate. */
+    static boolean tagFits(String name, boolean aim, String text) {
+        return 24 + tagW(text) <= plateW(name, aim);
+    }
+
     static void foes(UICommandBuilder cmd, Kit kit, List<Foe> all) {
         List<Foe> list = new java.util.ArrayList<>();
         for (Foe f : all) if (f.shown()) list.add(f);

@@ -461,6 +461,60 @@ class UiMarkupTest {
         assertTrue(cards >= 8, cards + " enemy cards");
     }
 
+    /**
+     * Weak and resist where the player chooses (EU item 1): an attack's card with its Weak and Resists lines for every
+     * hero's attack against every five enemies a fight can hold (the names at their longest become a count), and the
+     * plates' tags with "Weak" or "Resists" beside the longest status word, by the layout's arithmetic.
+     */
+    @Test
+    void weakAndResistWhereThePlayerChoosesHitTheMarkup() throws IOException {
+        Rules k = Rules.defaults().copy();
+        k.set("ELEMENTS", 1);
+        RulesData data = RulesData.defaults();
+        Deck deck = new Deck(k, Actions.defaults(), Look.load(), kit);
+        Set<String> ids = ids(BattleHud.FILES);
+        dev.fragment.rpg.rules.Stage st = dev.fragment.rpg.rules.Run.plan(k).get(8);
+        List<UnitDef> kinds = new ArrayList<>(data.enemies());
+        int cards = 0, counted = 0, both = 0;
+        for (int start = 0; start < kinds.size(); start++) {
+            List<Unit> five = new ArrayList<>();
+            for (int i = 0; i < 5; i++) five.add(Unit.enemy(k, kinds.get((start + i) % kinds.size()), st, k.NORMAL, false, 1));
+            for (UnitDef h : data.heroes()) {
+                Unit u = Unit.hero(k, h, 12);
+                u.mana = u.maxMana;
+                for (int slot = 0; slot < BattleHud.KEYS; slot++) {
+                    BattleHud.Card card = deck.card(u, true, slot, 1, five);
+                    assertTrue(card.lines().size() <= BattleHud.CARD_LINES, card.title() + ": " + card.lines());
+                    for (BattleHud.Line l : card.lines()) {
+                        assertTrue(l.name().length() <= 7, l.name());
+                        assertTrue(l.value().length() <= Deck.VALUE_MAX, card.title() + ": \"" + l.value() + "\" runs off the card");
+                        if (l.value().endsWith("enemies")) counted++;
+                        if (l.name().equals("Foes")) both++;
+                    }
+                    UICommandBuilder cmd = new UICommandBuilder();
+                    BattleHud.card(cmd, kit, card);
+                    check(cmd, ids, card.title() + " with the elements");
+                    cards++;
+                }
+            }
+        }
+        assertEquals("Zombie, Wolf", Deck.names(List.of("Zombie", "Wolf", "Zombie")));
+        assertEquals("5 enemies", Deck.names(List.of("Trork Doctor Witch", "Skeleton Archer", "Aberrant Brute", "Trork Chieftain", "Ghoul")));
+        System.out.println("UiMarkupTest: " + cards + " cards with the elements, " + counted + " lines counted, " + both + " folded");
+        // the plates: the longest tag of all, at the narrowest plate
+        String longest = "Resists \u00b7 Dazzled";
+        assertTrue(BattleHud.tagFits("Wolf", false, longest), "a plain plate holds " + longest);
+        List<BattleHud.Foe> foes = new ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            Unit e = Unit.enemy(k, kinds.get(i % kinds.size()), st, k.NORMAL, false, 1);
+            foes.add(new BattleHud.Foe(e.name, e.level, e.hp, e.maxHp, e.hp, i == 1, null, null, i % 2 == 0 ? longest : "Weak", true));
+        }
+        UICommandBuilder cmd = new UICommandBuilder();
+        BattleHud.foes(cmd, kit, foes);
+        check(cmd, ids, "five plates with Weak and Resists");
+        for (int[] r : BattleHud.foeRects(foes)) assertTrue(r[1] + r[3] < 1080, "the five plates stay on the screen");
+    }
+
     /** A second net under the first: no "#Rpg..." written anywhere in the world's code is a name no markup starts an id with. */
     @Test
     void noSourceNamesAnElementTheMarkupLacks() throws IOException {

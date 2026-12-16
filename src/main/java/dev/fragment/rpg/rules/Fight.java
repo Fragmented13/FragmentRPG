@@ -883,6 +883,10 @@ public final class Fight {
             tgt.sigc = Math.min(100, tgt.sigc + k.SIG_PER_HIT);
             dealt[idx] = dmg;
             log.hit(r, o, dmg, soaked, side, light, paintedCrit, more, reCrit, guarded);
+            if (k.ELEMENTS != 0) {          // for the stage: the blow landed on a weakness or into a resist
+                int w = Dice.weakTo(k, att, tgt, s);
+                if (w != 0) log.element(att, tgt, w);
+            }
             if (rx != null) {
                 log.reaction(rx, laid, att, tgt);
                 if (rx == React.SUNBURST && tgt.hp > 0) {       // all the Burn that is left lands now; the Burn is spent
