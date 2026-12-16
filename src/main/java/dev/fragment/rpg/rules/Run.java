@@ -166,6 +166,7 @@ public final class Run {
         Unit s = party.get(0);
         for (Unit p : party) if (p.maxHp > s.maxHp) s = p;
         s.rank = UnitDef.Rank.FRONT;
+        s.stood = k.FRONT_ARMOUR;
         s.armour += k.FRONT_ARMOUR;
     }
 
