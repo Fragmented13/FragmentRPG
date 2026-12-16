@@ -98,6 +98,30 @@ public final class TextLog implements FightLog {
     }
 
     @Override
+    public void hit(Roll roll, Roll.Reading r, int damage, double soaked, boolean sidestepped, boolean smitten, boolean paintedCrit,
+                    double more, boolean reactedCrit, boolean guarded) {
+        out.accept("  " + roll.actor.name + " " + roll.skill.name + " " + r.target.name + ": rolls " + rolls(roll, r) + ", needs " + r.need() + ": "
+                + (paintedCrit ? "crit (painted)" : reactedCrit ? "crit" : Dice.WORD[r.degree]) + (guarded ? ", guarded: a graze" : "")
+                + (sidestepped ? ", sidestepped: a graze" : "") + (smitten ? ", smitten" : "")
+                + (more != 0 ? ", " + Math.round(100 * more) + "% more" : "") + " for " + damage + " (" + r.target.hp + " left)");
+    }
+
+    @Override
+    public void reaction(React rx, String laid, Unit striker, Unit target) {
+        out.accept("    " + rx.label + ": " + laid + " then " + striker.name);
+    }
+
+    @Override
+    public void burst(Unit target, int damage) {
+        out.accept("    " + target.name + " burns for " + damage + " at once (" + target.hp + " left)");
+    }
+
+    @Override
+    public void dazzled(Unit target) {
+        out.accept("    " + target.name + ": dazzled");
+    }
+
+    @Override
     public void weakness(Unit attacker, double back) {
         out.accept("    " + attacker.name + ": a weakness, " + (int) back + " mana back");
     }

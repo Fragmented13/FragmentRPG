@@ -179,6 +179,11 @@ public final class Rules {
     /** The elements (E2): weak and resist count, the Healer's Strike is light; a weakness's mana back, a resist's share. */
     public int ELEMENTS;
     public double WEAK_MANA, RESIST_DMG;
+    /** Reactions between seats (E3); a toppled big enemy's share of its next move; an ally answers a primer. */
+    public int REACT, ALLY_ANSWER;
+    public double TOPPLE_BOSS;
+    /** Dazzle (E4, with ELEMENTS): its turns, and the faces lower a blow on a dazzled target crits from. */
+    public int DAZZLE_TURNS, DAZZLE_FACE;
     /**
      * The Seer, as the reference model's player keeps her (the rules place her dice by these two): a kept die of
      * SEER_LOW or less goes on the enemy's shown attack that would hurt most, one of SEER_HIGH or more is her own roll.

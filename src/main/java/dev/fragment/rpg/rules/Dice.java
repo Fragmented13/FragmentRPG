@@ -153,11 +153,17 @@ public final class Dice {
      * a party member's CRIT_FROM, one face lower for every LUCK_PER_FACE points of its Luck, by CRIT_FACES at the most.
      */
     public static int critFrom(Rules k, Unit att) {
+        return critFrom(k, att, null);
+    }
+
+    /** critFrom on this target: a dazzled one (E4) is crit DAZZLE_FACE faces lower, never below 16. */
+    public static int critFrom(Rules k, Unit att, Unit tgt) {
         if (att.side == Unit.ENEMIES) return k.CRIT_FROM_FOE;
         int frm = k.CRIT_FROM;
         if (k.LUCK_PER_FACE > 0) frm = Math.min(frm, 20 - Math.min(k.CRIT_FACES, att.attrs[Stats.LUCK] / k.LUCK_PER_FACE));
         double cf = Param.ustat(att, "crit_face", 0);      // a card's faces lower, never below 17
         if (cf != 0) frm = Math.max(17, frm + (int) cf);
+        if (tgt != null && tgt.dazzle > 0) frm = Math.max(16, frm - k.DAZZLE_FACE);
         return frm;
     }
 
@@ -311,7 +317,7 @@ public final class Dice {
     /** The odds of att's move on tgt as it would be rolled now ({@link #chances}); a Stagger's 5 off is 5 more to meet. */
     public static double[] odds(Rules k, Unit att, Unit tgt, Skill s, boolean guarding) {
         Terms t = rolled(k, att, tgt, s, guarding);
-        return chances(k, t.need + t.off, t.rneed == NO_RIDER ? NO_RIDER : t.rneed + t.off, t.mode, t.small, t.spell, critFrom(k, att));
+        return chances(k, t.need + t.off, t.rneed == NO_RIDER ? NO_RIDER : t.rneed + t.off, t.mode, t.small, t.spell, critFrom(k, att, tgt));
     }
 
     /** The element of u's move (the model's elem): the skill's own; with Rules.ELEMENTS the Healer's Strike is light. */
@@ -343,6 +349,7 @@ public final class Dice {
         if (tgt.guard) raw *= k.GUARD_CUT;
         if (tgt.brittle && s.blunt) raw *= k.BLUNT;
         if (att.style == UnitDef.Style.BERSERKER && att.hp < Param.param(k, att, "BERSERK_AT") * att.maxHp) raw *= Param.param(k, att, "BERSERK");
+        if (att.topcut >= 0) raw *= att.topcut;             // a toppled big enemy's next move (E3)
         if (k.ELEMENTS != 0 && tgt.resist.contains(element(k, att, s))) raw *= k.RESIST_DMG;     // a resisted element (E2)
         return raw;
     }
@@ -367,7 +374,8 @@ public final class Dice {
 
     /** A Zombie brought to 0 stands at 1, unless the blow was fire, light, a crit, or its die showed Rules.STAND or more. */
     public static boolean staysDown(Rules k, Unit tgt, Skill s, int deg, int kept) {
-        return !tgt.stands || deg == CRIT || kept >= k.STAND || s.element == Skill.Element.FIRE || s.element == Skill.Element.LIGHT;
+        return !tgt.stands || deg == CRIT || kept >= k.STAND || s.element == Skill.Element.FIRE || s.element == Skill.Element.LIGHT
+                || tgt.dazzle > 0;
     }
 
     /** Does the move's keyword land with this roll? A sure one lands with any blow that lands. */

@@ -67,7 +67,9 @@ public final class Fight {
          * What styles did: enemy actions frozen, smites, Burns passed on, rolls that were a placed or kept die, dice the
          * Seer placed on enemies, burns and chills by a style's set faces, Smites on the Dawn Priest's two dice.
          */
-        public int weakMana, frozen, smites, spreads, fates, placed, faceBurns, faceChills, dawnSmites;
+        public int weakMana, toppled, dazzles, frozen, smites, spreads, fates, placed, faceBurns, faceChills, dawnSmites;
+        /** Reactions made (E3), by kind. */
+        public final java.util.Map<React, Integer> reactions = new java.util.EnumMap<>(React.class);
 
         /** The model's estimate of how long the fight takes to play. It changes no fight. */
         public double minutes(Rules k) {
@@ -612,6 +614,7 @@ public final class Fight {
             u.shieldT--;
             if (u.shieldT == 0) u.shield = 0.0;
         }
+        if (u.dazzle > 0) u.dazzle--;          // Dazzle wears off as a Chill does (E4)
         if (u.hp < was) {
             u.unhurt = false;
             u.cower = 0;
@@ -830,6 +833,21 @@ public final class Fight {
                     dmg = Math.max(1, Stats.round(Dice.damage(k, att, tgt, s) * Dice.critMult(k, att, o.kept)));
                 }
             }
+            React rx = deg >= Dice.HIT ? React.of(k, att, tgt, s, o.kept) : null;     // E3: decided on the blow as it is read
+            String laid = null;
+            boolean reCrit = false;
+            if (rx != null) {
+                laid = React.seatName(att.team, rx.by(tgt));
+                result.reactions.merge(rx, 1, Integer::sum);
+                if (rx == React.ICEBREAK) {         // the hit is read as a crit; the Chill is spent
+                    if (deg == Dice.HIT) {
+                        deg = Dice.CRIT;
+                        dmg = Math.max(1, Stats.round(Dice.damage(k, att, tgt, s) * Dice.critMult(k, att, o.kept)));
+                        reCrit = true;
+                    }
+                    tgt.chill = 0;
+                }
+            }
             boolean side = false;
             if (deg >= Dice.HIT && Dice.sidesteps(k, tgt, dmg)) {          // a heavy blow is stepped out of: it grazes
                 tgt.sides--;
@@ -857,7 +875,33 @@ public final class Fight {
             double soaked = deal(tgt, dmg, att);
             tgt.sigc = Math.min(100, tgt.sigc + k.SIG_PER_HIT);
             dealt[idx] = dmg;
-            log.hit(r, o, dmg, soaked, side, light, paintedCrit, more);
+            log.hit(r, o, dmg, soaked, side, light, paintedCrit, more, reCrit, false);
+            if (rx != null) {
+                log.reaction(rx, laid, att, tgt);
+                if (rx == React.SUNBURST && tgt.hp > 0) {       // all the Burn that is left lands now; the Burn is spent
+                    int n = tgt.burnT * Math.max(1, Stats.round(tgt.burnD));
+                    tgt.hp = Math.max(0, tgt.hp - n);
+                    tgt.burnT = 0;
+                    if (tgt.hp == 0) tgt.killer = att;
+                    log.burst(tgt, n);
+                } else if (rx == React.TOPPLE) {                // the Stagger is spent; it loses its next action
+                    tgt.stag = false;
+                    if (tgt.big) {
+                        tgt.topcut = k.TOPPLE_BOSS;
+                    } else {
+                        tgt.skip = Math.max(tgt.skip, 1);
+                        result.toppled++;
+                    }
+                } else if (rx == React.WILDFIRE) {              // every other enemy in its rank gets the same Burn
+                    for (Unit x : tgt.team) {
+                        if (x != tgt && x.hp > 0 && x.rank == tgt.rank) {
+                            x.burnT = Math.max(x.burnT, tgt.burnT);
+                            x.burnD = Math.max(x.burnD, tgt.burnD);
+                            x.burnBy = tgt.burnBy;
+                        }
+                    }
+                }
+            }
             // a Healer's Vigil: a blow that leaves an ally low is answered with a mend, by the first in seat order whose
             // Vigil is ready (each has her own, once a round)
             Unit h = null;
@@ -945,6 +989,14 @@ public final class Fight {
                 tgt.chillBy = att.slot;
                 result.faceChills++;
                 log.byFace(att, tgt, Skill.Keyword.CHILL, o.kept);
+            }
+            if (k.ELEMENTS != 0 && att.hero && att.name.equals("Healer") && s.strike && tgt.hp > 0 && deg >= Dice.GRAZE
+                    && Dice.weakTo(k, att, tgt, s) >= 0 && (Dice.weakTo(k, att, tgt, s) > 0
+                    || (deg >= Dice.HIT && (deg == Dice.CRIT || o.face >= tgt.ward + k.RIDER - k.BONUS)))) {
+                tgt.dazzle = Math.max(tgt.dazzle, k.DAZZLE_TURNS);          // E4: her light Strike's rider
+                tgt.dazzleBy = att.slot;
+                result.dazzles++;
+                log.dazzled(tgt);
             }
             if (c != null) {                // every other row, after the damage and the model's own rider
                 c.dmg = dmg;
@@ -1118,6 +1170,7 @@ public final class Fight {
 
     /** After an enemy's action: its next shown move, then what the turn left behind. */
     private void enemyTail(Unit e) {
+        e.topcut = -1;                      // a Topple's cut lasts one move
         if (e.intents.size() < e.acts()) show(e);
         afterTurn();
     }

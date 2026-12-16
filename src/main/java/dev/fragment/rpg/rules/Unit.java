@@ -113,7 +113,10 @@ public final class Unit {
     /** Staggered: its next roll is the lower of two dice with Rules.STAGGER_OFF taken off. */
     public boolean stag;
     /** The slot of the unit that laid each status (E1: a party member's index, or an enemy's slot); -1 for nobody yet. */
-    public int burnBy = -1, chillBy = -1, buffetBy = -1, stagBy = -1;
+    public int burnBy = -1, chillBy = -1, buffetBy = -1, stagBy = -1, dazzleBy = -1;
+    /** Dazzle's turns (E4); a Topple's share on a big enemy's next move (E3), -1 for none. */
+    public int dazzle;
+    public double topcut = -1;
     public boolean guard;
     public double shield;
     public int shieldT, rally;
@@ -296,7 +299,9 @@ public final class Unit {
         chill = 0;
         buffet = 0;
         stag = false;
-        burnBy = chillBy = buffetBy = stagBy = -1;
+        burnBy = chillBy = buffetBy = stagBy = dazzleBy = -1;
+        dazzle = 0;
+        topcut = -1;
         steady = 0;
         guard = false;
         shield = 0.0;
