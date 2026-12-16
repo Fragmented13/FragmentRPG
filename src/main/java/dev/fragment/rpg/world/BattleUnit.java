@@ -87,9 +87,14 @@ final class BattleUnit {
      * (1) Burn; Rally +1. A shield counts as one, with its size when it stands alone (Shield 8). Null for nothing.
      */
     String status(int names) {
+        return status(names, null);
+    }
+
+    /** status, leaving out one mark (Grudge's where the plate has no room for it). */
+    String status(int names, String without) {
         java.util.List<String> all = new java.util.ArrayList<>();
         if (unit.affix != null) all.add(affix(unit.affix));          // an elite says what it is first (0.1.34)
-        for (String m : marks) all.add(Character.toUpperCase(m.charAt(0)) + m.substring(1));
+        for (String m : marks) if (!m.equals(without)) all.add(Character.toUpperCase(m.charAt(0)) + m.substring(1));
         if (shownShield >= 1) all.add(all.isEmpty() ? "Shield " + Math.round(shownShield) : "Shield");
         if (all.isEmpty()) return null;
         int shown = Math.min(Math.max(1, names), all.size());

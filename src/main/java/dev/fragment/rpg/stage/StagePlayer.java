@@ -50,7 +50,7 @@ public final class StagePlayer implements FightLog {
     private static final class Shown {
         int hp, mana, sig;
         double shield;
-        boolean burn, chill, buffet, stag, guard, cover, taunt, rally, numb, cower, dazzle;
+        boolean burn, chill, buffet, stag, guard, cover, taunt, rally, numb, cower, dazzle, marked;
         boolean plate = true, down;
     }
 
@@ -864,6 +864,12 @@ public final class StagePlayer implements FightLog {
         Roll.Reading one = r.readings.size() == 1 ? r.readings.get(0) : null;
         if (one != null && r.dice.length > 1) b.append(" keeps ").append(one.kept);
         if (r.flipped != 0) b.append(" flipped");
+        for (Roll.Reading o : r.readings) {     // (C3) Whirling Edge: a target that read the die's better side, as a flip is marked
+            if (r.readsTurned(o)) {
+                b.append(" reads ").append(o.kept);
+                break;
+            }
+        }
         if (one != null) b.append(" \u00b7 needs ").append(one.need());
         return b.toString();
     }
@@ -1084,6 +1090,7 @@ public final class StagePlayer implements FightLog {
         sh.rally = flag(u, at, "rally", sh.rally, u.rally > 0);
         sh.numb = flag(u, at, "numb", sh.numb, u.numb > 0);
         sh.dazzle = flag(u, at, "dazzled", sh.dazzle, u.dazzle > 0);
+        sh.marked = flag(u, at, "marked", sh.marked, !u.marks.isEmpty());       // (C3) Grudge's mark, a word on its plate
         sh.cower = flag(u, at, "cowers", sh.cower, u.cower > 0);
     }
 

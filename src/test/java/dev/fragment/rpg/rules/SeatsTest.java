@@ -78,6 +78,7 @@ class SeatsTest {
         assertSame(t1, Dice.stepsIn(K, z, w), "the Warrior in front: the first Tank's");
         assertSame(t2, Dice.stepsIn(K, z, m), "the Mage behind: only the Warden's");
         t2.stepped = true;
+        t2.stepsRound = 1;                          // his one cover this round used (C3: Step In counts its covers)
         assertNull(Dice.stepsIn(K, z, m), "and the first Tank's own rule does not reach the back");
     }
 

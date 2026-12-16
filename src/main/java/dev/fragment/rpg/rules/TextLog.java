@@ -62,7 +62,7 @@ public final class TextLog implements FightLog {
     }
 
     private static String rolls(Roll roll, Roll.Reading r) {
-        return roll.diceText() + (r.face != r.kept ? String.format(" %+d", r.face - r.kept) : "");
+        return roll.diceText() + (r.face != r.kept ? String.format(" %+d", r.face - r.kept) : "") + (roll.readsTurned(r) ? ", reads a " + r.kept : "");
     }
 
     @Override

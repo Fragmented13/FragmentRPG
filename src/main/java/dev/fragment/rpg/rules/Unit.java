@@ -121,6 +121,9 @@ public final class Unit {
     public double topcut = -1;
     /** GUARD_SIDE's free sidestep used this Guard. */
     public boolean guardSided;
+    /** (C3) The seats whose Grudge marks it; attacks its Step In covered this round; Second Sight's uses this fight; the round its Thread Turner was used (-1: none). */
+    public final java.util.Set<Integer> marks = new java.util.HashSet<>();
+    public int stepsRound, allyFlipsUsed, foeFlipRound = -1;
     public boolean guard;
     public double shield;
     public int shieldT, rally;
@@ -307,6 +310,10 @@ public final class Unit {
         stag = false;
         burnBy = chillBy = buffetBy = stagBy = dazzleBy = -1;
         guardSided = false;
+        marks.clear();
+        stepsRound = 0;
+        allyFlipsUsed = 0;
+        foeFlipRound = -1;
         dazzle = 0;
         topcut = -1;
         steady = 0;

@@ -26,11 +26,12 @@ public final class Param {
     public static final List<String> KEYS = List.of("POWER_USES", "GRIT", "GRIT_BELOW", "ONRUSH", "DRAW", "DRAW_BELOW",
             "DAYBREAK", "STEP_IN", "PAYBACK", "AFTERGLOW", "ECHO", "VIGIL", "VIGIL_AT", "VIGIL_MANA", "FIRE_FROM", "FIRE_TO",
             "ICE_LOSE", "ICE_FROM", "ICE_TO", "BERSERK", "BERSERK_AT", "BERSERK_BOTH", "SMITE", "CRUSADE_COVER", "JUG_MAX",
-            "JUG_ARMOUR", "SEER_LOW", "SEER_HIGH", "PAYBACK_HEAVY", "OVERHEAL_SHIELD", "DAWN_MEND", "GRIT_FREE");
+            "JUG_ARMOUR", "SEER_LOW", "SEER_HIGH", "PAYBACK_HEAVY", "OVERHEAL_SHIELD", "DAWN_MEND", "GRIT_FREE",
+            "ONRUSH_SIDE", "ALLY_FLIPS", "ALLY_FLIP_D4", "FOE_FLIP", "ANCHOR", "STEP_SHIELD");      // the last six: C3
     /** The model's keys Java has no rule for (held drafts): never read here. */
     public static final List<String> HELD = List.of("RAISE", "RAISE_USES", "JUG_DMG");
     public static final List<String> STATS = List.of("armour", "ward", "max_hp", "max_mana", "flips", "sides", "taken", "flow", "taunt",
-            "crit_face", "heal", "shield");
+            "step_count", "crit_face", "heal", "shield");
     public static final List<String> SKILL_FIELDS = List.of("mult", "cost", "turns", "chance", "graze_kw", "rider_off");
 
     private static final Map<String, Field> FIELDS = new HashMap<>();

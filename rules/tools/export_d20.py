@@ -39,7 +39,7 @@ HELD = dict(AIM_BACK=1, STAGGER_SOFT=1, SPEED_FIXED=1, ONE_ROLL=1, CHIEF_WILD=0,
                                     # cards' keys since C2, and the elements' (ELEMENTS, WEAK_MANA, RESIST_DMG, REACT,
                                     # REACT_STRIKE,
                                     # TOPPLE_BOSS, ALLY_ANSWER, DAZZLE_*) and the balance keys (SEATS, SEAT_W, SEAT_STEP,
-                                    # FRONT_*, BOSS1, GUARD_SIDE, STRIKE_FLOW_BY) since EJ, Dec 16: Java plays them)
+                                    # FRONT_*, BOSS1, GUARD_SIDE, STRIKE_FLOW_BY) since EJ, and C3's six switches since C4, Dec 16: Java plays them)
 # numbers that only those switches read (START: a hero starts a run in a style; the Java rules take that from the
 # game, Run.startIn, and not from rules.json)
 UNREAD = {"AURA_FROM", "RAISE_USES", "P_LEVEL", "P_WITCH", "START"}

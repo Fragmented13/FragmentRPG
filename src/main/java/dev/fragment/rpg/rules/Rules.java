@@ -177,6 +177,13 @@ public final class Rules {
     /** The cards' switches, read through Param where their rules live (a card sets them on its holder). */
     public double PAYBACK_HEAVY, OVERHEAL_SHIELD, DAWN_MEND, GRIT_FREE;
     /**
+     * C3's switches, each 0 in the rules and set by a card through Param: Onrush gives a sidestep back (ONRUSH_SIDE);
+     * a holder's flip on another member's roll, uses a fight (ALLY_FLIPS), and a d4 with it (ALLY_FLIP_D4); a flip on an
+     * enemy's hit, once a round (FOE_FLIP); a guard's weakest neighbour takes this share less (ANCHOR); a shield of this
+     * share of the Tank's health on the ally his first Step In of a round covers (STEP_SHIELD).
+     */
+    public double ONRUSH_SIDE, ALLY_FLIPS, ALLY_FLIP_D4, FOE_FLIP, ANCHOR, STEP_SHIELD;
+    /**
      * The elements (E2): weak and resist count, the Healer's Strike is light; a weakness's mana back and its share more
      * damage (WEAK_DMG, the second draft), a resist's share; RESIST_RIDER 1: a resisted element's rider never lands (the
      * first draft), 0: it is read as on any target.

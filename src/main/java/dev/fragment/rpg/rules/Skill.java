@@ -75,6 +75,14 @@ public final class Skill {
     public final boolean smite;
     /** The cards' fields (the model's FIELDS): 1, its rider is read on a graze too; its rider is read against the number plus riderOff. */
     public final double grazeKw, riderOff;
+    /**
+     * The evolutions' fields (C3; the model's FIELDS): every target after the first reads the better side of the die
+     * (rest_best_side); the statuses a heal ends (cleanse); what a heal past full leaves as a shield, at most this
+     * share of the ally's health (overheal); the share of a Bulwark the weakest neighbour gets (share_shield).
+     */
+    public final boolean restBestSide;
+    public final List<String> cleanse;
+    public final double overheal, shareShield;
     /** An evolution's id (cards.json) when this is a skill evolved from {@link #base}; null for a plain skill. */
     public final String evo;
     /** The skill it evolved from, whose name it keeps; null for a plain skill. */
@@ -111,6 +119,10 @@ public final class Skill {
         smite = name.equals(SMITE);
         grazeKw = Json.num(o, "graze_kw", 0);
         riderOff = Json.num(o, "rider_off", 0);
+        restBestSide = Json.num(o, "rest_best_side", 0) != 0;
+        cleanse = cleanse(o, List.of());
+        overheal = Json.num(o, "overheal", 0);
+        shareShield = Json.num(o, "share_shield", 0);
         evo = null;
         base = null;
         boolean fits = switch (kind) {
@@ -139,7 +151,7 @@ public final class Skill {
     private Skill(Skill b, String id, JsonObject f) {
         String what = "evolution " + id;
         for (String key : f.keySet()) {
-            if (!List.of("chance", "turns", "kw", "graze_kw", "rider_off").contains(key)) throw new IllegalArgumentException(what + ": the field " + key + " is not one Java reads");
+            if (!List.of("chance", "turns", "kw", "graze_kw", "rider_off", "rest_best_side", "cleanse", "overheal", "share_shield").contains(key)) throw new IllegalArgumentException(what + ": the field " + key + " is not one Java reads");
         }
         name = b.name;
         cost = b.cost;
@@ -162,8 +174,24 @@ public final class Skill {
         smite = b.smite;
         grazeKw = Json.num(f, "graze_kw", b.grazeKw);
         riderOff = Json.num(f, "rider_off", b.riderOff);
+        restBestSide = Json.has(f, "rest_best_side") ? Json.num(f, "rest_best_side", 0) != 0 : b.restBestSide;
+        cleanse = Json.has(f, "cleanse") ? cleanse(f, List.of()) : b.cleanse;
+        overheal = Json.num(f, "overheal", b.overheal);
+        shareShield = Json.num(f, "share_shield", b.shareShield);
         evo = id;
         base = b.base != null ? b.base : b;
+    }
+
+    /** A cleanse list: the statuses it ends (burn, chill, buffet, stagger); empty for none. */
+    private static List<String> cleanse(JsonObject o, List<String> none) {
+        if (!Json.has(o, "cleanse") || o.get("cleanse").isJsonNull()) return none;
+        List<String> out = new java.util.ArrayList<>();
+        for (com.google.gson.JsonElement e : o.getAsJsonArray("cleanse")) {
+            String st = e.getAsString();
+            if (!List.of("burn", "chill", "buffet", "stagger").contains(st)) throw new IllegalArgumentException("cleanse: " + st);
+            out.add(st);
+        }
+        return List.copyOf(out);
     }
 
     /** The plain skill this is: itself, or the one it evolved from. */

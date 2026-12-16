@@ -112,7 +112,17 @@ public final class CardRun {
             UnitDef.Style.JUGGERNAUT, "guard");
 
     /** Is a card any use to this hero: one of its modifiers (ofUse) or one of its rows (rowUse). The model's card_fits. */
+    /** The keys of a card of flips alone (the model's FLIP_KEYS). */
+    static final List<String> FLIP_KEYS = List.of("flips", "ALLY_FLIPS", "ALLY_FLIP_D4", "FOE_FLIP");
+
     static boolean fits(Rules k, Unit p, Cards.Card c, List<Skill> names) {
+        // a card of flips alone is of no use to a hero whose price sets its flips to 0 (the Seer; the model's FLIP_KEYS)
+        if (!c.mods().isEmpty() && p.trades && p.style != null) {
+            boolean flipsAlone = true, setsFlips = false;
+            for (Cards.CardMod m : c.mods()) flipsAlone &= FLIP_KEYS.contains(m.key());
+            for (Mod m : p.def.trade(p.style).mods()) setsFlips |= m.key().equals("flips") && m.op() == Mod.Op.SET;
+            if (flipsAlone && setsFlips) return false;
+        }
         for (Cards.CardMod m : c.mods()) if (ofUse(p, m.key(), names)) return true;
         for (Cards.Row r : c.paints()) if (rowUse(k, p, r, names)) return true;
         return false;
@@ -155,7 +165,7 @@ public final class CardRun {
             case "VIGIL", "VIGIL_AT", "VIGIL_MANA" -> {
                 return p.reaction == UnitDef.Reaction.VIGIL;
             }
-            case "STEP_IN" -> {
+            case "STEP_IN", "STEP_SHIELD", "step_count" -> {
                 return p.reaction == UnitDef.Reaction.STEP_IN;
             }
             case "POWER_USES" -> {
@@ -170,7 +180,7 @@ public final class CardRun {
             case "DAYBREAK", "DAWN_MEND" -> {
                 return p.classPower == UnitDef.Power.DAYBREAK;
             }
-            case "ONRUSH" -> {
+            case "ONRUSH", "ONRUSH_SIDE" -> {
                 return p.classPower == UnitDef.Power.ONRUSH;
             }
             case "taunt" -> {
@@ -251,7 +261,8 @@ public final class CardRun {
         if (row.tgtStatus() != null) sts.addAll(row.tgtStatus());
         if (row.attStatus() != null) sts.addAll(row.attStatus());
         for (String st : sts) if (!statusUse(p, st, names)) return false;
-        if (Boolean.TRUE.equals(row.afterglow()) && p.reaction != UnitDef.Reaction.AFTERGLOW) return false;
+        if ((Boolean.TRUE.equals(row.afterglow()) || row.has("afterglow")) && p.reaction != UnitDef.Reaction.AFTERGLOW) return false;
+        if (row.covered() && p.reaction != UnitDef.Reaction.STEP_IN) return false;
         if (row.has("tick") && !burns(p, names)) return false;
         return true;
     }

@@ -64,6 +64,8 @@ public final class HudScenes {
         s.write("elements_foe", s.elements(true));
         s.write("weak_plates", s.weak());
         s.write("foe_card_wired", s.elements(true));
+        s.write("second_sight", s.turnAsk(dev.fragment.rpg.rules.TurnAsks.secondSight()));
+        s.write("thread_turner", s.turnAsk(dev.fragment.rpg.rules.TurnAsks.threadTurner("Aberrant Brute")));
         s.write("check11", s.check11(false));
         s.write("check11_head", s.check11(true));
     }
@@ -275,6 +277,22 @@ public final class HudScenes {
         BattleHud.cardShown(cmd, true);
         for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, de.cell(m, i, 2), i == fire);
         BattleHud.card(cmd, kit, de.card(m, true, fire, 2, foes));
+        return cmd;
+    }
+
+    /** (C4) Second Sight's or Thread Turner's ask, as Input.offerTurn draws it: the bar slid in, the card, the ribbon. */
+    private UICommandBuilder turnAsk(dev.fragment.rpg.rules.Fight f) {
+        if (f.asks() != dev.fragment.rpg.rules.Fight.Ask.FLIP) throw new IllegalStateException("no ask stands");
+        boolean foe = f.turning() == dev.fragment.rpg.rules.Fight.Turning.FOE;
+        UICommandBuilder cmd = start();
+        BattleHud.barAt(cmd, BattleHud.BAR_IN);
+        BattleHud.barShown(cmd, true);
+        BattleHud.cardShown(cmd, true);
+        Unit h = f.waiting();
+        for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, deck.cell(h, i, 2), false);
+        BattleHud.card(cmd, kit, Input.turnCard(k, deck, f.roll(), h, f.turnDie(), foe));
+        BattleHud.ribbon(cmd, kit, foe ? "Thread Turner" : "Second Sight", Input.ask(f.roll().actor));
+        System.out.println("  " + Input.ask(f.roll().actor));
         return cmd;
     }
 
