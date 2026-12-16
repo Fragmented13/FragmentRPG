@@ -41,7 +41,8 @@ HELD = dict(AIM_BACK=1, STAGGER_SOFT=1, SPEED_FIXED=1, ONE_ROLL=1, CHIEF_WILD=0,
             ELEMENTS=0, WEAK_MANA=0.5, RESIST_DMG=0.5, REACT=0, REACT_STRIKE=0, TOPPLE_BOSS=0.7, ALLY_ANSWER=0,
             DAZZLE_TURNS=2, DAZZLE_FACE=1, SEATS=0, SEAT_STEP=0.223,
             SEAT_W=dict(Tank=0.7, Warrior=1.0, Mage=1.3, Healer=1.0, ally=0.5), FRONT_STAND=0, FRONT_ARMOUR=2, BOSS1=1.0,
-            GUARD_SIDE=0, STRIKE_FLOW_BY=dict(Tank=1.0, Warrior=1.0, Mage=1.0, Healer=1.0))
+            GUARD_SIDE=0, STRIKE_FLOW_BY=dict(Tank=1.0, Warrior=1.0, Mage=1.0, Healer=1.0),
+            ONRUSH_SIDE=0, ALLY_FLIPS=0, ALLY_FLIP_D4=0, FOE_FLIP=0, ANCHOR=0, STEP_SHIELD=0)   # C3's switches
 # numbers that only those switches read (START: a hero starts a run in a style; the Java rules take that from the
 # game, Run.startIn, and not from rules.json)
 UNREAD = {"AURA_FROM", "RAISE_USES", "P_LEVEL", "P_WITCH", "START"}
