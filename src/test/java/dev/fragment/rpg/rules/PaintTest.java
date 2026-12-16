@@ -237,8 +237,8 @@ class PaintTest {
     @Test
     void theCardFile() {
         Cards c = Cards.defaults();
-        assertEquals(40, c.cards.size());
-        assertEquals(8, c.evos.size());
+        assertEquals(50, c.cards.size());           // (C6) the Ranger's ten and two since C5
+        assertEquals(10, c.evos.size());
         JsonObject bad = JsonParser.parseString("{\"cards\": [{\"id\": \"T\", \"cls\": \"Mage\", \"kind\": \"up\", \"cap\": 1, \"mods\": [{\"key\": \"mult@colour:red\", \"mul\": [1.1]}], \"paints\": []}], \"evolutions\": []}").getAsJsonObject();
         try {
             Cards.read(bad, D);
