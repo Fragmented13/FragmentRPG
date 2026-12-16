@@ -19,9 +19,18 @@ import java.util.List;
  * /rpg: fight [seed], run [coop] [seed] (a whole run, step 4), stop [hit], check 1..11, 14 and 16..18, stage (a formation without a fight; set, save), look (a stand-in by
  * name), speed 1|1.5|2, calm on|off, quiet. Each "[word]" is a usage
  * variant with a positional word: Hytale's optional arguments are "--name=value", which nobody types (the fishing
- * plugin's finding). Everyone may use them: this is a test build for one world.
+ * plugin's finding). What a player needs to play is open to everyone (fight, run, stop, speed, calm, quiet; speed and
+ * calm are the player's own). The testers' tools and what changes the server for everyone (win, skip, check, stage,
+ * look) need {@link #ADMIN}, which an operator holds (the game's default group hytale:Admin, which "op" names, holds
+ * "*") and which is granted to the group hytale:WorldEditor (creative), as the fishing plugin's admin commands are
+ * (the review of Dec 16, F5).
  */
 final class RpgCommand extends AbstractCommandCollection {
+    /** The permission of the testers' tools (0.8.1: AbstractCommand.requirePermission). */
+    static final String ADMIN = "fragment.rpg.admin";
+    /** The group the fishing plugin gives its admin commands to, known to work in Angel's game (0.8.1). */
+    static final String ADMIN_GROUP = "hytale:WorldEditor";
+
     RpgCommand(RpgPlugin plugin) {
         super("rpg", "FragmentRPG: a turn-based fight, and the engine checks");
         addSubCommand(new Simple("fight", "Start a fight in front of you: a mage (you) and a bear against three; coop: four heroes against four; an elite's word (armoured, swift, regenerating, vengeful, splitting) makes one enemy an elite", (ctx, store, ref, player, world, w) -> {
@@ -101,7 +110,7 @@ final class RpgCommand extends AbstractCommandCollection {
             String why = Battle.startRun(plugin, store, ref, player, world, seed, coop);
             if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
         }, "how", "coop", "seed"));
-        addSubCommand(new Simple("win", "A tester's tool: the fight you are in is won at once (in a run, the road goes on)", (ctx, store, ref, player, world, w) -> {
+        addSubCommand(Simple.admin("win", "A tester's tool: the fight you are in is won at once (in a run, the road goes on)", (ctx, store, ref, player, world, w) -> {
             Battle b = Battles.get(player.getUuid());
             if (b == null) {
                 ctx.sendMessage(Message.raw("You are not in a fight.").color("#ff8a7a"));
@@ -110,7 +119,7 @@ final class RpgCommand extends AbstractCommandCollection {
             String why = b.winNow();
             if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
         }));
-        addSubCommand(new Simple("skip", "A tester's tool: on a run's road, every stage before this one is won at once by the rules (no creature stands), stopping where a hero has a skill to let go", (ctx, store, ref, player, world, w) -> {
+        addSubCommand(Simple.admin("skip", "A tester's tool: on a run's road, every stage before this one is won at once by the rules (no creature stands), stopping where a hero has a skill to let go", (ctx, store, ref, player, world, w) -> {
             Battle b = Battles.get(player.getUuid());
             if (b == null) {
                 ctx.sendMessage(Message.raw("You are not in a run.").color("#ff8a7a"));
@@ -150,7 +159,7 @@ final class RpgCommand extends AbstractCommandCollection {
             Checks.stop(player.getUuid());
             if (b == null && !check) ctx.sendMessage(Message.raw("You are not in a fight or a check.").color("#9fc4ff"));
         }, "when"));
-        addSubCommand(new Simple("check", "Run engine check 1 to 11, 14 or 16 to 20 (each logs lines starting [FragmentRPG check N])", (ctx, store, ref, player, world, w) -> {
+        addSubCommand(Simple.admin("check", "Run engine check 1 to 11, 14 or 16 to 20 (each logs lines starting [FragmentRPG check N])", (ctx, store, ref, player, world, w) -> {
             if (w.length == 0) {
                 ctx.sendMessage(Message.raw("/rpg check <1-11, 14 or 16-20>: " + Checks.list()).color("#9fc4ff"));
                 return;
@@ -168,7 +177,7 @@ final class RpgCommand extends AbstractCommandCollection {
             ctx.sendMessage(why != null ? Message.raw(why).color("#ff8a7a")
                     : Message.raw("Check " + n + " is running; its lines go to the server log. /rpg stop ends it.").color("#9fe39a"));
         }, "n", "what", "more", "last"));
-        addSubCommand(new Simple("stage", "Stand a formation without a fight: /rpg stage [test|solo|coop|boss|wolves|duel], or a party and enemies; echelon, line or columns [formation]; set <key> <number>; save", (ctx, store, ref, player, world, w) -> {
+        addSubCommand(Simple.admin("stage", "Stand a formation without a fight: /rpg stage [test|solo|coop|boss|wolves|duel], or a party and enemies; echelon, line or columns [formation]; set <key> <number>; save", (ctx, store, ref, player, world, w) -> {
             Look look = plugin.look();
             if (w.length > 0 && w[0].equalsIgnoreCase("save")) {
                 plugin.info("stage.json as it stands:%n%s", look.stageJson());
@@ -211,7 +220,7 @@ final class RpgCommand extends AbstractCommandCollection {
             String why = Checks.start(Checks.STAGE, store, ref, player, world, show.length > 0 ? show[0] : null, show.length > 1 ? show[1] : null);
             if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
         }, "what", "key", "value"));
-        addSubCommand(new Simple("look", "Try another of the game's effects or models for a stand-in: /rpg look <key> <name>, as flight.ice Ice_Ball", (ctx, store, ref, player, world, w) -> {
+        addSubCommand(Simple.admin("look", "Try another of the game's effects or models for a stand-in: /rpg look <key> <name>, as flight.ice Ice_Ball", (ctx, store, ref, player, world, w) -> {
             if (w.length < 2) {
                 ctx.sendMessage(Message.raw("/rpg look <key> <name>: a key of look.json, as flight.ice, effects.land.ice or effects.gather.fire. It holds until the server stops.").color("#9fc4ff"));
                 return;
@@ -226,14 +235,14 @@ final class RpgCommand extends AbstractCommandCollection {
                 ctx.sendMessage(Message.raw("Speed is 1, 1.5 or 2.").color("#ff8a7a"));
                 return;
             }
-            plugin.speed = s;
+            plugin.speed(player.getUuid(), s);
             Battle b = Battles.get(player.getUuid());
             if (b != null) b.options.speed = s;
             ctx.sendMessage(Message.raw("Fights play at speed " + s + ".").color("#9fc4ff"));
         }, "speed"));
         addSubCommand(new Simple("calm", "Reduced motion: no camera jolts and no tints (on or off)", (ctx, store, ref, player, world, w) -> {
             boolean on = w.length == 0 || !w[0].equalsIgnoreCase("off");
-            plugin.calm = on;
+            plugin.calm(player.getUuid(), on);
             Battle b = Battles.get(player.getUuid());
             if (b != null) b.options.reduced = on;
             ctx.sendMessage(Message.raw("Reduced motion " + (on ? "on" : "off") + ".").color("#9fc4ff"));
@@ -259,19 +268,55 @@ final class RpgCommand extends AbstractCommandCollection {
         }
     }
 
+    /** Open to everyone, or only for {@link #ADMIN} (and the group {@link #ADMIN_GROUP}). */
+    private static void guard(Guarded c, boolean admin) {
+        if (admin) {
+            c.admin();
+        } else {
+            c.open();
+        }
+    }
+
+    /** What guard() needs of a command: the protected setters of AbstractCommand. */
+    private interface Guarded {
+        void admin();
+
+        void open();
+    }
+
     interface Run {
         void run(CommandContext ctx, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, String[] words);
     }
 
     /** A subcommand that takes no word, with a variant for each further word count (so "check 6 Staff:CastSummon" works). */
-    static final class Simple extends AbstractPlayerCommand {
+    static final class Simple extends AbstractPlayerCommand implements Guarded {
         private final Run run;
 
         Simple(String name, String description, Run run, String... words) {
+            this(false, name, description, run, words);
+        }
+
+        /** A tester's tool: only for a player with {@link #ADMIN}, the form with words too. */
+        static Simple admin(String name, String description, Run run, String... words) {
+            return new Simple(true, name, description, run, words);
+        }
+
+        private Simple(boolean admin, String name, String description, Run run, String... words) {
             super(name, description);
             this.run = run;
+            guard(this, admin);
+            for (int n = 1; n <= words.length; n++) addUsageVariant(new Words(admin, description, run, java.util.Arrays.copyOf(words, n)));
+        }
+
+        @Override
+        public void admin() {
+            requirePermission(ADMIN);
+            setPermissionGroups(ADMIN_GROUP);
+        }
+
+        @Override
+        public void open() {
             requireNoPermission();
-            for (int n = 1; n <= words.length; n++) addUsageVariant(new Words(description, run, java.util.Arrays.copyOf(words, n)));
         }
 
         @Override
@@ -281,15 +326,26 @@ final class RpgCommand extends AbstractCommandCollection {
     }
 
     /** One usage variant: the subcommand followed by these words. */
-    static final class Words extends AbstractPlayerCommand {
+    static final class Words extends AbstractPlayerCommand implements Guarded {
         private final Run run;
         private final List<RequiredArg<String>> args = new ArrayList<>();
 
-        Words(String description, Run run, String... names) {
+        Words(boolean admin, String description, Run run, String... names) {
             super(description);
             this.run = run;
-            requireNoPermission();
+            guard(this, admin);
             for (String n : names) args.add(withRequiredArg(n, n, ArgTypes.STRING));
+        }
+
+        @Override
+        public void admin() {
+            requirePermission(ADMIN);
+            setPermissionGroups(ADMIN_GROUP);
+        }
+
+        @Override
+        public void open() {
+            requireNoPermission();
         }
 
         @Override

@@ -101,13 +101,21 @@ public final class Road {
 
     /** A road saved by {@link #toJson()}. */
     public static Road fromJson(Rules k, RulesData data, JsonObject o) {
-        Road r = new Road(Run.fromJson(k, data, o.getAsJsonObject("run")), Step.valueOf(o.get("step").getAsString()));
+        return fromJson(k, data, o, new java.util.ArrayList<>());
+    }
+
+    /**
+     * A road saved by {@link #toJson()}, its run in this or any older shape ({@link Run#fromJson(Rules, RulesData,
+     * JsonObject, List)}); what the game no longer knows is dropped and said in {@code notes}.
+     */
+    public static Road fromJson(Rules k, RulesData data, JsonObject o, List<String> notes) {
+        Road r = new Road(Run.fromJson(k, data, o.getAsJsonObject("run"), notes), Step.valueOf(o.get("step").getAsString()));
         if (o.has("doors")) {
             JsonArray d = o.getAsJsonArray("doors");
             r.doors = new Run.Door[d.size()];
-            for (int i = 0; i < d.size(); i++) r.doors[i] = Run.Door.valueOf(d.get(i).getAsString());
+            for (int i = 0; i < d.size(); i++) r.doors[i] = Run.door(d.get(i).getAsString(), notes);
         }
-        r.taken = Run.Door.valueOf(o.get("taken").getAsString());
+        r.taken = Run.door(o.get("taken").getAsString(), notes);
         for (JsonElement e : o.getAsJsonArray("news")) r.news.add(e.getAsString());
         r.level = o.get("level").getAsInt();
         r.drinksNext = o.get("drinksNext").getAsBoolean();

@@ -1,0 +1,231 @@
+{
+  "seed": "1",
+  "coop": false,
+  "stage": 12,
+  "road": {
+    "run": {
+      "v": 2,
+      "heroes": [
+        "Mage"
+      ],
+      "allies": [
+        "Bear",
+        "Wolf",
+        "Owl"
+      ],
+      "failsAllowed": 2,
+      "rng": "-5876402287904925726",
+      "level": 6,
+      "index": 11,
+      "fails": 0,
+      "minutes": 44.95666666666667,
+      "lostAt": [],
+      "over": false,
+      "begun": false,
+      "resting": true,
+      "rested": false,
+      "offered": [
+        "shrine",
+        "plain"
+      ],
+      "door": "shrine",
+      "spent": 0,
+      "dice": 0,
+      "breathed": true,
+      "supplies": {
+        "potions": 1,
+        "food": 5,
+        "bought": 15,
+        "kept": []
+      },
+      "camps": 0,
+      "camped": false,
+      "tally": {
+        "counts": [
+          5,
+          3,
+          2,
+          7,
+          4,
+          4,
+          1,
+          8
+        ],
+        "doors": [
+          4,
+          5,
+          1,
+          0,
+          1
+        ],
+        "powers": [
+          0,
+          0,
+          4,
+          0
+        ],
+        "styles": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "party": [
+        {
+          "hp": 60,
+          "carry": [
+            0,
+            0,
+            2,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Frost Bolt",
+            "Explosion"
+          ]
+        },
+        {
+          "hp": 99,
+          "carry": [
+            100,
+            0,
+            0,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Maul",
+            "Roar",
+            "Bulwark"
+          ]
+        },
+        {
+          "hp": 31,
+          "carry": [
+            100,
+            0,
+            0,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Rend",
+            "Rally"
+          ]
+        },
+        {
+          "hp": 44,
+          "carry": [
+            100,
+            0,
+            0,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Soothe",
+            "Circle",
+            "Gust"
+          ]
+        }
+      ],
+      "asks": [],
+      "offers": [
+        {
+          "member": 0,
+          "styles": [
+            "fire"
+          ]
+        }
+      ],
+      "checkpoint": {
+        "index": 9,
+        "level": 6,
+        "health": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "carry": [
+          [
+            100,
+            1,
+            2,
+            1
+          ],
+          [
+            100,
+            0,
+            0,
+            0
+          ],
+          [
+            100,
+            0,
+            0,
+            2
+          ],
+          [
+            100,
+            0,
+            0,
+            1
+          ]
+        ],
+        "kits": [
+          [
+            "Strike",
+            "Frost Bolt",
+            "Explosion"
+          ],
+          [
+            "Strike",
+            "Maul",
+            "Roar",
+            "Bulwark"
+          ],
+          [
+            "Strike",
+            "Rend",
+            "Rally"
+          ],
+          [
+            "Strike",
+            "Soothe",
+            "Circle",
+            "Gust"
+          ]
+        ],
+        "potions": 4,
+        "food": 4,
+        "dice": 0,
+        "breathed": false,
+        "styles": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "camps": 0,
+        "kept": []
+      }
+    },
+    "step": "STYLE",
+    "doors": [
+      "SHRINE",
+      "PLAIN"
+    ],
+    "taken": "SHRINE",
+    "news": [],
+    "level": 6,
+    "drinksNext": false,
+    "styleAfterCamp": false
+  }
+}

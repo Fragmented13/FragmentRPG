@@ -104,6 +104,8 @@ final class Battle {
     final Deck deck;
     /** Where the fight stands: set when its units have been laid out (setUp); null before. */
     Arena arena;
+    /** The ground this fight may use; no other fight is started on it. */
+    ArenaBox box;
     /** The overview: the shot the formation was given, in the world; and where its eye stands in the lane, {f, r}. */
     Vector3d overEye, overAt;
     double[] eyeLane;
@@ -127,6 +129,8 @@ final class Battle {
     private Segment playing;
     private long segmentStart;
     State state = State.PLAYING;
+    /** One tick at most waits on the world's thread (RpgPlugin.tickAll). */
+    final TickGate ticks = new TickGate();
     private long endAt = -1;
     /**
      * /rpg stop hit: the fight stops itself a quarter of a second after its next hit's picture is stood, while that
@@ -179,6 +183,8 @@ final class Battle {
     final Road road;
     /** The road's choice raised on the bar (-1: none yet), and whether a key or a click raised it. */
     int roadRaised = -1;
+    /** /rpg skip was used in this run: its deeds go to no profile. */
+    boolean skipped;
     boolean roadKeyed;
 
     /** An elite's word for /rpg fight (split and armored too), or null if the word is none. */
@@ -209,8 +215,8 @@ final class Battle {
         this.elite = elite;
         this.supplies = road != null ? road.run().supplies : new Supplies(2);
         this.camera = new BattleCamera(player);
-        this.options.speed = plugin.speed;
-        this.options.reduced = plugin.calm;
+        this.options.speed = plugin.speed(player.getUuid());
+        this.options.reduced = plugin.calm(player.getUuid());
     }
 
     // ================================================================================= starting
@@ -266,7 +272,15 @@ final class Battle {
         HeadRotation head = store.getComponent(ref, HeadRotation.getComponentType());
         if (head != null) yaw = head.getRotation().yaw();
         yaw = Math.round(yaw / (Math.PI / 4)) * (Math.PI / 4);          // square to the world's eight directions
+        // two fights never stand one inside the other (review F8): the ground each may use is a square round the feet
+        ArenaBox box = ArenaBox.around(world.getName(), feet.x, feet.z);
+        List<ArenaBox> running = new ArrayList<>();
+        for (Battle o : Battles.all()) if (o.box != null) running.add(o.box);
+        if (ArenaBox.firstCrossed(box, running) != null) {
+            return "Another fight stands too near: move at least " + (int) (2 * ArenaBox.REACH) + " blocks from it and try again.";
+        }
         Battle b = new Battle(plugin, world, player, feet, yaw, look, seed, coop, elite, road);
+        b.box = box;
         String why;
         try {
             why = b.setUp(store, ref);
@@ -1005,6 +1019,7 @@ final class Battle {
 
     /** Every tick, on the world thread. */
     void tick() {
+        ticks.release();
         if (state == State.DONE) return;
         Store<EntityStore> store = store();
         Ref<EntityStore> me = player.getReference();
@@ -1178,6 +1193,7 @@ final class Battle {
     String winNow() {
         if (state != State.CHOOSING || fight == null || fight.over()) return "Wait for a turn of yours.";
         if (flipDie >= 0) return "Answer the flip first.";
+        skipped = true;                  // a fight won by command earns no unlock
         for (Unit e : fight.foes) {
             e.affix = null;
             e.hp = 0;
@@ -1219,6 +1235,7 @@ final class Battle {
     String skipTo(int to, long now) {
         if (road == null) return "Not in a run: /rpg run starts one.";
         if (state != State.ROAD) return "Wait for the road's question.";
+        skipped = true;                  // a run skipped through earns no unlock (review F9)
         int steps = 0;
         while (road.step() != Road.Step.OVER && road.step() != Road.Step.LEARN && road.step() != Road.Step.STYLE
                 && road.run().stage().stage < to && ++steps < 2000) {
@@ -1280,6 +1297,7 @@ final class Battle {
         roundOrder = List.of();
         for (String line : road.news()) say(line);
         RunSaves.write(plugin, player.getUuid(), road, seed, coop);
+        Profiles.record(plugin, player.getUuid(), road.run(), skipped);
         UICommandBuilder cmd = new UICommandBuilder();
         BattleHud.rail(cmd, kit, 0, List.of(), -1, null, look.pics());
         BattleHud.foes(cmd, kit, List.of());
@@ -1297,6 +1315,7 @@ final class Battle {
     void roadStepped(long now) {
         Store<EntityStore> store = store();
         for (String line : road.news()) say(line);
+        Profiles.record(plugin, player.getUuid(), road.run(), skipped);
         rebind(store, now);
         switch (road.step()) {
             case FIGHT -> beginFight(store, now);

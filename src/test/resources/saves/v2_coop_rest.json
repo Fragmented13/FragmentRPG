@@ -1,0 +1,207 @@
+{
+  "seed": "1",
+  "coop": true,
+  "stage": 6,
+  "road": {
+    "run": {
+      "v": 2,
+      "heroes": [
+        "Tank",
+        "Warrior",
+        "Mage",
+        "Healer"
+      ],
+      "allies": [],
+      "failsAllowed": 2,
+      "rng": "-1292562412530032436",
+      "level": 3,
+      "index": 5,
+      "fails": 0,
+      "minutes": 17.785,
+      "lostAt": [],
+      "over": false,
+      "begun": false,
+      "resting": true,
+      "rested": false,
+      "door": "plain",
+      "spent": 0,
+      "dice": 1,
+      "breathed": false,
+      "supplies": {
+        "potions": 5,
+        "food": 3,
+        "bought": 6,
+        "kept": []
+      },
+      "camps": 0,
+      "camped": false,
+      "tally": {
+        "counts": [
+          2,
+          0,
+          2,
+          3,
+          2,
+          1,
+          0,
+          3
+        ],
+        "doors": [
+          1,
+          2,
+          1,
+          1,
+          0
+        ],
+        "powers": [
+          5,
+          5,
+          3,
+          3
+        ],
+        "styles": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "party": [
+        {
+          "hp": 74,
+          "carry": [
+            100,
+            1,
+            1,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Shield Bash",
+            "Taunt"
+          ]
+        },
+        {
+          "hp": 66,
+          "carry": [
+            20,
+            1,
+            0,
+            1
+          ],
+          "kit": [
+            "Strike",
+            "Heavy Blow",
+            "Cleave"
+          ]
+        },
+        {
+          "hp": 54,
+          "carry": [
+            100,
+            1,
+            1,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Fireball",
+            "Frost Bolt"
+          ]
+        },
+        {
+          "hp": 60,
+          "carry": [
+            40,
+            0,
+            1,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Mend",
+            "Smite"
+          ]
+        }
+      ],
+      "asks": [],
+      "offers": [],
+      "checkpoint": {
+        "index": 0,
+        "level": 1,
+        "health": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "carry": [
+          [
+            0,
+            1,
+            2,
+            0
+          ],
+          [
+            0,
+            1,
+            2,
+            0
+          ],
+          [
+            0,
+            1,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            0
+          ]
+        ],
+        "kits": [
+          [
+            "Strike",
+            "Shield Bash"
+          ],
+          [
+            "Strike",
+            "Heavy Blow"
+          ],
+          [
+            "Strike",
+            "Fireball"
+          ],
+          [
+            "Strike",
+            "Mend"
+          ]
+        ],
+        "potions": 0,
+        "food": 2,
+        "dice": 0,
+        "breathed": false,
+        "styles": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "camps": 0,
+        "kept": []
+      }
+    },
+    "step": "REST",
+    "taken": "PLAIN",
+    "news": [],
+    "level": 3,
+    "drinksNext": false,
+    "styleAfterCamp": false
+  }
+}

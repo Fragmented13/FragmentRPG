@@ -1,0 +1,201 @@
+{
+  "seed": "1",
+  "coop": false,
+  "stage": 19,
+  "road": {
+    "run": {
+      "v": 1,
+      "heroes": [
+        "Mage"
+      ],
+      "allies": [
+        "Bear",
+        "Wolf",
+        "Owl"
+      ],
+      "failsAllowed": 2,
+      "rng": "-8218848803876826046",
+      "level": 11,
+      "index": 18,
+      "fails": 0,
+      "minutes": 80.47833333333334,
+      "lostAt": [],
+      "over": false,
+      "begun": false,
+      "resting": true,
+      "rested": true,
+      "door": "plain",
+      "spent": 3,
+      "dice": 0,
+      "breathed": false,
+      "supplies": {
+        "potions": 3,
+        "food": 4,
+        "bought": 29
+      },
+      "tally": {
+        "counts": [
+          10,
+          4,
+          4,
+          10,
+          8,
+          8,
+          1,
+          13
+        ],
+        "doors": [
+          9,
+          6,
+          1,
+          0,
+          2
+        ],
+        "powers": [
+          0,
+          0,
+          12,
+          0
+        ]
+      },
+      "party": [
+        {
+          "hp": 72,
+          "carry": [
+            100,
+            2,
+            2,
+            1
+          ],
+          "kit": [
+            "Strike",
+            "Frost Bolt",
+            "Explosion",
+            "Lava Wave",
+            "Earth Armor"
+          ]
+        },
+        {
+          "hp": 168,
+          "carry": [
+            100,
+            0,
+            0,
+            1
+          ],
+          "kit": [
+            "Strike",
+            "Maul",
+            "Roar",
+            "Bulwark"
+          ]
+        },
+        {
+          "hp": 78,
+          "carry": [
+            100,
+            0,
+            0,
+            3
+          ],
+          "kit": [
+            "Strike",
+            "Rend",
+            "Rally"
+          ]
+        },
+        {
+          "hp": 78,
+          "carry": [
+            100,
+            0,
+            0,
+            2
+          ],
+          "kit": [
+            "Strike",
+            "Soothe",
+            "Circle",
+            "Gust"
+          ]
+        }
+      ],
+      "asks": [
+        {
+          "member": 0,
+          "learned": "Black Hole"
+        }
+      ],
+      "checkpoint": {
+        "index": 14,
+        "level": 8,
+        "health": [
+          1.0,
+          0.7847222222222222,
+          0.803030303030303,
+          1.0
+        ],
+        "carry": [
+          [
+            20,
+            0,
+            1,
+            1
+          ],
+          [
+            100,
+            0,
+            0,
+            0
+          ],
+          [
+            100,
+            0,
+            0,
+            1
+          ],
+          [
+            100,
+            0,
+            0,
+            1
+          ]
+        ],
+        "kits": [
+          [
+            "Strike",
+            "Frost Bolt",
+            "Explosion",
+            "Lava Wave"
+          ],
+          [
+            "Strike",
+            "Maul",
+            "Roar",
+            "Bulwark"
+          ],
+          [
+            "Strike",
+            "Rend",
+            "Rally"
+          ],
+          [
+            "Strike",
+            "Soothe",
+            "Circle",
+            "Gust"
+          ]
+        ],
+        "potions": 2,
+        "food": 4,
+        "dice": 2,
+        "breathed": false
+      }
+    },
+    "step": "LEARN",
+    "taken": "PLAIN",
+    "news": [],
+    "level": 11,
+    "drinksNext": true
+  }
+}

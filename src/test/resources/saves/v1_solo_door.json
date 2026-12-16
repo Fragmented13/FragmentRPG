@@ -1,0 +1,196 @@
+{
+  "seed": "1",
+  "coop": false,
+  "stage": 8,
+  "road": {
+    "run": {
+      "v": 1,
+      "heroes": [
+        "Mage"
+      ],
+      "allies": [
+        "Bear",
+        "Wolf",
+        "Owl"
+      ],
+      "failsAllowed": 2,
+      "rng": "8872878571872645596",
+      "level": 4,
+      "index": 7,
+      "fails": 0,
+      "minutes": 27.15,
+      "lostAt": [],
+      "over": false,
+      "begun": true,
+      "resting": false,
+      "rested": false,
+      "offered": [
+        "plain",
+        "plain"
+      ],
+      "door": "plain",
+      "spent": 0,
+      "dice": 2,
+      "breathed": true,
+      "supplies": {
+        "potions": 1,
+        "food": 4,
+        "bought": 9
+      },
+      "tally": {
+        "counts": [
+          3,
+          2,
+          2,
+          5,
+          3,
+          1,
+          0,
+          5
+        ],
+        "doors": [
+          2,
+          4,
+          1,
+          0,
+          0
+        ],
+        "powers": [
+          0,
+          0,
+          3,
+          0
+        ]
+      },
+      "party": [
+        {
+          "hp": 23,
+          "carry": [
+            100,
+            0,
+            2,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Fireball",
+            "Frost Bolt"
+          ]
+        },
+        {
+          "hp": 80,
+          "carry": [
+            100,
+            0,
+            0,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Maul",
+            "Roar",
+            "Bulwark"
+          ]
+        },
+        {
+          "hp": 44,
+          "carry": [
+            100,
+            0,
+            0,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Rend",
+            "Rally"
+          ]
+        },
+        {
+          "hp": 60,
+          "carry": [
+            100,
+            0,
+            0,
+            1
+          ],
+          "kit": [
+            "Strike",
+            "Soothe",
+            "Circle"
+          ]
+        }
+      ],
+      "asks": [],
+      "checkpoint": {
+        "index": 5,
+        "level": 3,
+        "health": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "carry": [
+          [
+            80,
+            1,
+            2,
+            0
+          ],
+          [
+            100,
+            0,
+            0,
+            0
+          ],
+          [
+            100,
+            0,
+            0,
+            1
+          ],
+          [
+            100,
+            0,
+            0,
+            1
+          ]
+        ],
+        "kits": [
+          [
+            "Strike",
+            "Fireball",
+            "Frost Bolt"
+          ],
+          [
+            "Strike",
+            "Maul",
+            "Roar"
+          ],
+          [
+            "Strike",
+            "Rend"
+          ],
+          [
+            "Strike",
+            "Soothe"
+          ]
+        ],
+        "potions": 3,
+        "food": 4,
+        "dice": 2,
+        "breathed": false
+      }
+    },
+    "step": "DOORS",
+    "doors": [
+      "PLAIN",
+      "PLAIN"
+    ],
+    "taken": "TREASURE",
+    "news": [],
+    "level": 4,
+    "drinksNext": false
+  }
+}

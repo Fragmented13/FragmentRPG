@@ -1,0 +1,184 @@
+{
+  "seed": "1",
+  "coop": true,
+  "stage": 6,
+  "road": {
+    "run": {
+      "v": 1,
+      "heroes": [
+        "Tank",
+        "Warrior",
+        "Mage",
+        "Healer"
+      ],
+      "allies": [],
+      "failsAllowed": 2,
+      "rng": "2912139709057974649",
+      "level": 3,
+      "index": 5,
+      "fails": 0,
+      "minutes": 19.785,
+      "lostAt": [],
+      "over": false,
+      "begun": false,
+      "resting": true,
+      "rested": false,
+      "door": "plain",
+      "spent": 1,
+      "dice": 0,
+      "breathed": false,
+      "supplies": {
+        "potions": 2,
+        "food": 4,
+        "bought": 6
+      },
+      "tally": {
+        "counts": [
+          2,
+          0,
+          2,
+          4,
+          2,
+          2,
+          1,
+          4
+        ],
+        "doors": [
+          2,
+          3,
+          0,
+          0,
+          0
+        ],
+        "powers": [
+          6,
+          5,
+          3,
+          3
+        ]
+      },
+      "party": [
+        {
+          "hp": 0,
+          "carry": [
+            100,
+            0,
+            0,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Shield Bash",
+            "Taunt"
+          ]
+        },
+        {
+          "hp": 39,
+          "carry": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Heavy Blow",
+            "Cleave"
+          ]
+        },
+        {
+          "hp": 54,
+          "carry": [
+            60,
+            1,
+            1,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Fireball",
+            "Frost Bolt"
+          ]
+        },
+        {
+          "hp": 60,
+          "carry": [
+            40,
+            0,
+            1,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Mend",
+            "Smite"
+          ]
+        }
+      ],
+      "asks": [],
+      "checkpoint": {
+        "index": 0,
+        "level": 1,
+        "health": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "carry": [
+          [
+            0,
+            1,
+            2,
+            0
+          ],
+          [
+            0,
+            1,
+            2,
+            0
+          ],
+          [
+            0,
+            1,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            0
+          ]
+        ],
+        "kits": [
+          [
+            "Strike",
+            "Shield Bash"
+          ],
+          [
+            "Strike",
+            "Heavy Blow"
+          ],
+          [
+            "Strike",
+            "Fireball"
+          ],
+          [
+            "Strike",
+            "Mend"
+          ]
+        ],
+        "potions": 0,
+        "food": 2,
+        "dice": 0,
+        "breathed": false
+      }
+    },
+    "step": "REST",
+    "taken": "PLAIN",
+    "news": [],
+    "level": 3,
+    "drinksNext": false
+  }
+}
