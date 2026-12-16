@@ -80,7 +80,8 @@
       }
      ]
     }
-   ]
+   ],
+   "w": 2.0
   },
   {
    "id": "Long Glow",
@@ -286,7 +287,8 @@
      ]
     }
    ],
-   "paints": []
+   "paints": [],
+   "w": 2.0
   },
   {
    "id": "Wide Swing",
@@ -522,7 +524,8 @@
       }
      ]
     }
-   ]
+   ],
+   "w": 2.0
   },
   {
    "id": "Kindly Light",
@@ -687,7 +690,8 @@
      ]
     }
    ],
-   "paints": []
+   "paints": [],
+   "w": 2.0
   },
   {
    "id": "Buckler",
@@ -864,12 +868,12 @@
    "cls": "Mage",
    "base": "Frost Bolt",
    "needs": {
-    "Frostbite": 3
+    "Frostbite": 2
    },
    "deed": {
     "count": "chill_kills",
-    "at": 3,
-    "text": "3 kills of chilled enemies"
+    "at": 1,
+    "text": "a chilled enemy killed"
    },
    "text": "Chills on any face that lands. A chilled target it hits on 17 or more loses its next action",
    "fields": {
@@ -903,13 +907,9 @@
    "cls": "Warrior",
    "base": "Heavy Blow",
    "needs": {
-    "Heavy Hand": 3
+    "Heavy Hand": 2
    },
-   "deed": {
-    "count": "buffets",
-    "at": 5,
-    "text": "5 Buffets landed"
-   },
+   "deed": null,
    "text": "Buffets, with the rider read 3 lower. On 18 or more it also Staggers",
    "fields": {
     "kw": "buffet",
@@ -940,12 +940,12 @@
    "cls": "Healer",
    "base": "Smite",
    "needs": {
-    "Radiance": 3
+    "Radiance": 2
    },
    "deed": {
     "count": "undead_smites",
-    "at": 3,
-    "text": "3 undead destroyed by Smite"
+    "at": 2,
+    "text": "2 undead destroyed by Smite"
    },
    "text": "Against the undead its crit starts at 16",
    "fields": {},
@@ -973,7 +973,7 @@
    "cls": "Tank",
    "base": "Shield Bash",
    "needs": {
-    "Shield Slam": 3
+    "Shield Slam": 2
    },
    "deed": null,
    "text": "Its Stagger is read 3 lower. On 18 or more the enemy beside its target is Staggered too",

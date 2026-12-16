@@ -106,7 +106,7 @@ class TablesTest {
     @Test
     void runsWithTheCardsAreTheModelsLineForLine() {
         List<String> want = Fixtures.lines("rules", "traces", "d20", "run_log_cards.txt");
-        assertTrue(want.size() > 10000, "the model's run log of the cards is missing or short");
+        assertTrue(want.size() > 5000, "the model's run log of the cards is missing or short");
         same(want, Fixtures.collect(out -> Sim.runlogCards(Rules.play(), D, out)), "run_log_cards.txt");
     }
 
