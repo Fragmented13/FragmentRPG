@@ -32,9 +32,9 @@ for kind in ("coop", "solo"):
         st = final.get("state")
         if not st:
             continue
-        for name, style in st["styles"]:
+        for seat, style in st["styles"]:        # by seat since the run's state is kept by seat
             taken[style] += 1
-            got[(style, st["ranks"].get(name, 1))] += 1
+            got[(style, st["ranks"].get(seat, 1))] += 1
     M.take_styles, M.climb = real_take, real_climb
     print(kind, n, "runs")
     for style in M.STYLE_NAME:

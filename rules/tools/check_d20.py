@@ -326,7 +326,7 @@ check("every hit on a hero with a sidestep was sidestepped", (seen[0] > 100, see
 check("the four reactions", [u.react for u in party], ["Step In", "Payback", "Afterglow", "Vigil"])
 check("an ally has none", M.ally("Owl", 5).react, None)
 for u in party:
-    u.stepper, u.sides = tank, 0
+    u.steppers, u.sides = [tank], 0
 zombie.stag = False
 check("Step In: the first attack on an ally in his rank", M.rolled(zombie, warrior, M.SK["Bite"])[3], -1)
 check("... not on himself", M.rolled(zombie, tank, M.SK["Bite"])[3], 0)
@@ -343,7 +343,7 @@ for seed in range(200):                 # the attack it stands by is read off th
     t, w = M.hero("Tank", 5), M.hero("Warrior", 5)
     z = M.foe("Zombie", st1, 4)
     t.team = w.team = [t, w]
-    z.team, t.stepper, w.stepper, w.sides, w.react = [z], t, t, 0, None
+    z.team, t.steppers, w.steppers, w.sides, w.react = [z], [t], [t], 0, None
     lines = []
     M.attack(z, [w], M.SK["Bite"], M.Rng(seed), lines.append, blank())
     a, b = [int(x) for x in lines[0].split("rolls ")[1].split(",")[0].split("/")]
@@ -404,7 +404,7 @@ for seed in range(300):                 # Vigil: a blow that leaves an ally unde
     t.team = w.team = h.team = [t, w, h]
     z.team, w.react, w.sides, w.hp, h.mana = [z], None, 0, 40, 20.0
     for u in (t, w, h):
-        u.keeper = h
+        u.keepers = [h]
     lines, res = [], blank()
     M.attack(z, [w], M.SK["Bite"], M.Rng(seed), lines.append, res)
     took = int(lines[0].split(" for ")[1].split()[0]) if " for " in lines[0] else 0
@@ -418,7 +418,7 @@ z = M.foe("Trork Warrior", st1, 4)
 t.team = w.team = h.team = [t, w, h]
 z.team, w.react, w.sides, w.hp, h.mana, h.vigiled = [z], None, 0, 30, 20.0, True
 for u in (t, w, h):
-    u.keeper = h
+    u.keepers = [h]
 res = blank()
 for seed in range(40):
     w.hp = 30
@@ -516,10 +516,10 @@ check("a mend owes the Dawn Priest two dice on her next Smite", M.rolled(healer,
 healer.style, healer.dawn = None, False
 tank.style = "warden"
 for p in party:
-    p.stepper = tank
-check("the Warden steps in for an ally in either rank", (M.steps_in(wolfish, mage), M.steps_in(wolfish, warrior)), (True, True))
+    p.steppers = [tank]
+check("the Warden steps in for an ally in either rank", (M.steps_in(wolfish, mage) is not None, M.steps_in(wolfish, warrior) is not None), (True, True))
 tank.style = None
-check("... and the Tank without it for his own rank alone", (M.steps_in(wolfish, mage), M.steps_in(wolfish, warrior)), (False, True))
+check("... and the Tank without it for his own rank alone", (M.steps_in(wolfish, mage) is not None, M.steps_in(wolfish, warrior) is not None), (False, True))
 D["START"]["Mage"] = 1
 check("START puts a hero in a style from the start", M.hero("Mage", 3).style, "fire")
 D["START"]["Mage"] = 0
@@ -598,6 +598,65 @@ priest.ups = {"Greater Mend": 2}
 check("... Greater Mend II, her heals do 30% more", M.heal_mult(priest), 1.30)
 D["UPGRADES"] = 0
 check("... and off, no rank counts", M.heal_mult(priest), 1.0)
+
+# ---- state per seat (Dec 16): two of a class each keep their own reaction, upgrades and rank
+t1, t2, w, m = M.hero("Tank", 5), M.hero("Tank", 5), M.hero("Warrior", 5), M.hero("Mage", 5)
+z = M.foe("Zombie", st1, 4)
+two = [t1, t2, w, m]
+M.fight(two, [z], M.Rng(1))
+check("two Tanks: a fight wires both Step Ins to every member, in seat order", [p.steppers for p in two], [[t1, t2]] * 4)
+for u in two:
+    u.reset()
+    u.team, u.sides = two, 0
+z.team = [z]
+check("two Tanks: the round's first attack on an ally is his first Tank's", M.steps_in(z, w), t1)
+M.attack(z, [w], M.SK["Bite"], M.Rng(3), None, blank())
+check("... the second attack is the second Tank's", (t1.stepped, t2.stepped, M.steps_in(z, w)), (True, False, t2))
+M.attack(z, [w], M.SK["Bite"], M.Rng(4), None, blank())
+check("... and the third is rolled plainly", (t2.stepped, M.steps_in(z, w)), (True, None))
+for u in two:
+    u.reset()
+t2.rank = "back"                        # each for his own rank: the second Tank stands behind
+check("each Tank steps in for his own rank", (M.steps_in(z, w), M.steps_in(z, m)), (t1, t2))
+h1, h2, w = M.hero("Healer", 5), M.hero("Healer", 5), M.hero("Warrior", 5)
+z = M.foe("Trork Warrior", st1, 4)
+three = [h1, h2, w]
+for u in three:
+    u.team, u.keepers = three, [h1, h2]
+z.team, w.react, w.sides = [z], None, 0
+seed = None
+for sd in range(300):                   # a blow that leaves the Warrior under a third, so that a Vigil answers it
+    h1.vigiled = h2.vigiled = False
+    h1.mana = h2.mana = 20.0
+    w.hp = 40
+    res = blank()
+    M.attack(z, [w], M.SK["Bite"], M.Rng(sd), None, res)
+    if res["re"]["vigil"]:
+        seed = sd
+        break
+check("two Healers: the first in seat order answers a low blow", (seed is not None, h1.vigiled, h2.vigiled, h2.mana), (True, True, False, 20.0))
+w.hp = 40
+res = blank()
+M.attack(z, [w], M.SK["Bite"], M.Rng(seed), None, res)
+check("... and the next one that round is the second's own Vigil", (res["re"]["vigil"], h2.vigiled, h2.mana), (1, True, 15.0))
+w.hp = 40
+res = blank()
+M.attack(z, [w], M.SK["Bite"], M.Rng(seed), None, res)
+check("... after which neither has one left this round", res["re"]["vigil"], 0)
+D["UPGRADES"] = 1
+mages = [M.hero("Mage", 8), M.hero("Mage", 8), M.hero("Tank", 8), M.hero("Healer", 8)]
+state = dict(ups={})
+M.pick_ups(mages, state, 1, 8, M.Rng(3))
+check("two Mages each keep their own upgrades: four ranks each from levels 2 to 8",
+      [sum(state["ups"][i].values()) for i in (0, 1)], [4, 4])
+state["ups"][1] = {"Deep Well": 2}
+M.wear(mages, state)
+check("... worn by seat", (mages[0].ups == state["ups"][0], mages[1].ups), (True, {"Deep Well": 2}))
+D["UPGRADES"] = 0
+state = dict(styles=((0, "fire"), (1, "fire")), ranks={}, ups={})
+M.wear(mages, state)
+M.climb(mages, state, {"fire"}, {})
+check("... and two Fire Mages each climb their own rank", (state["ranks"], mages[0].srank, mages[1].srank), ({0: 2, 1: 2}, 2, 2))
 
 # ---- the earlier states still play the same under their named sets
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

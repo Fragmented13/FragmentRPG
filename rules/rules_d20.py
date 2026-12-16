@@ -438,7 +438,7 @@ class Unit(R0.Unit):
         self.react = name_key[0] if name_key and (D[name_key[1]] or (name == "Healer" and D["RAISE"])) else None
         self.vigils_max = int(D["RAISE_USES"]) if self.react == "Vigil" and D["RAISE"] else 0
         self.vigils = self.vigils_max       # the first draft's raises: kept from fight to fight, back at a camp
-        self.stepper = self.keeper = None   # whose Step In and whose Vigil stand by it, set for a fight
+        self.steppers, self.keepers = [], []    # whose Step Ins and whose Vigils stand by it, in seat order: set for a fight
         self.affix, self.big, self.team, self.stage = None, False, None, 1
         self.undead = bool(tmpl.get("undead"))
         self.wild = self.pack = self.pounces = self.stands = self.brittle = self.numbs = self.aura = False
@@ -578,11 +578,15 @@ def crit_mean(att, c):
 
 
 def steps_in(att, tgt):
-    """Does the Tank's Step In stand by this target: the round's first attack on an ally in his rank?"""
-    s = tgt.stepper
-    return (s is not None and s is not tgt and (not s.stepped or (D["RANKS"] and s.style == "warden" and s.srank >= 3
-                                                              and not s.stepped2)) and s.hp > 0 and att.side == 1
-            and (D["STEP_IN"] == 2 or s.style == "warden" or in_front(s) == in_front(tgt)))
+    """Whose Step In stands by this target (None: nobody's): the round's first attack on an ally in a Tank's rank.
+    Each party member with the reaction has its own, once a round; the first in seat order that can, stands by."""
+    if att.side != 1:
+        return None
+    for s in tgt.steppers:
+        if (s is not tgt and (not s.stepped or (D["RANKS"] and s.style == "warden" and s.srank >= 3 and not s.stepped2))
+                and s.hp > 0 and (D["STEP_IN"] == 2 or s.style == "warden" or in_front(s) == in_front(tgt))):
+            return s
+    return None
 
 
 _SMALL = {(0, False): 0, (1, False): 1, (0, True): -1, (1, True): 2, (2, False): 3, (2, True): 4}
@@ -602,7 +606,8 @@ def rolled(att, tgt, skl, guard=None):
         number += crusade_cover(tgt)
     if not spell and tgt.style == "juggernaut" and tgt.jugh:
         number += int(D["JUG_ARMOUR"]) * tgt.jugh
-    if D["RANKS"] and not spell and steps_in(att, tgt) and tgt.stepper.style == "warden" and tgt.stepper.srank >= 2:
+    step = steps_in(att, tgt) if D["RANKS"] and not spell else None
+    if step is not None and step.style == "warden" and step.srank >= 2:
         number += 1
     mode = off = 0
     if tgt.guard if guard is None else guard:
@@ -618,7 +623,7 @@ def rolled(att, tgt, skl, guard=None):
         mode += 1
     if att.pack and mates(att):
         mode += 1
-    if steps_in(att, tgt):
+    if steps_in(att, tgt) is not None:
         mode -= 1
     if att.style == "berserker":
         mode += 1
@@ -781,7 +786,11 @@ def attack(att, targets, skl, rng, log, res):
     groups = [targets] if D["ONE_ROLL"] else [[t] for t in targets]
     pay = glow = None
     for group in groups:
-        step = next((t.stepper for t in group if steps_in(att, t)), None)
+        steps = []                      # whose Step Ins stand by this roll, each once
+        for t in group:
+            s = steps_in(att, t)
+            if s is not None and s not in steps:
+                steps.append(s)
         modes = [rolled(att, t, skl)[3] for t in group]
         fate = att.fate
         if fate is None and att.style == "seer" and att.portent and max(att.portent) >= D["SEER_HIGH"]:
@@ -811,7 +820,7 @@ def attack(att, targets, skl, rng, log, res):
                 bless += d4(rng)                        # ... and a d4 on it (rank II)
         buffs = [d4(rng) if t.buffet > 0 else 0 for t in group]
         out = outcome(att, group, skl, dice, chill, bless, buffs)
-        if step is not None:            # the round's first attack on another party member: read, and so used
+        for step in steps:              # the round's first attack on another party member: read, and so used
             if step.stepped:
                 step.stepped2 = True
             step.stepped = True
@@ -887,9 +896,11 @@ def attack(att, targets, skl, rng, log, res):
             tgt.sigc = min(100, tgt.sigc + K["SIG_PER_HIT"])
             log and log("  %s %s %s: rolls %s, needs %d: %s for %d (%d left)" % (
                 att.name, skl["name"], tgt.name, roll, need, word, dmg, tgt.hp))
-            h = tgt.keeper                  # the Healer's Vigil: a blow that leaves an ally low is answered with a mend
-            if (h is not None and h is not tgt and D["VIGIL"] > 0 and not h.vigiled and h.hp > 0 and att.side == 1
-                    and 0 < tgt.hp < D["VIGIL_AT"] * tgt.max_hp and h.mana >= D["VIGIL_MANA"]):
+            # a Healer's Vigil: a blow that leaves an ally low is answered with a mend, by the first in seat order
+            # whose Vigil is ready (each has her own, once a round)
+            h = next((k for k in tgt.keepers if k is not tgt and D["VIGIL"] > 0 and not k.vigiled and k.hp > 0
+                      and att.side == 1 and 0 < tgt.hp < D["VIGIL_AT"] * tgt.max_hp and k.mana >= D["VIGIL_MANA"]), None)
+            if h is not None:
                 h.vigiled = True
                 h.mana -= D["VIGIL_MANA"]
                 tgt.hp = min(tgt.max_hp, tgt.hp + int(h.magic * D["VIGIL"] * (1.0 + UP["Watchful"]["vigil"] * ur(h, "Watchful")) + 0.5))
@@ -1413,11 +1424,11 @@ def fight(party, foes, rng, state=None, log=None, ambush=False):
         u.reset()
         u.team = party if u.side == 0 else foes
         u.opp = foes if u.side == 0 else party
-        u.portent = state.get("portent") if u.style == "seer" else None
-    step = next((p for p in party if p.react == "Step In"), None)
-    keep = next((p for p in party if p.react == "Vigil"), None)
+        u.portent = (state.get("portent") or {}).get(i) if u.style == "seer" else None
+    steppers = [p for p in party if p.react == "Step In"]
+    keepers = [p for p in party if p.react == "Vigil"]
     for p in party:
-        p.stepper, p.keeper = step, keep
+        p.steppers, p.keepers = steppers, keepers
     for u in party + foes:              # the order: d20 + Speed, rolled once
         u.order = d20(rng) + (u.speedn if D["SPEED_FIXED"] else u.speed) + (D["SWIFT"] if u.affix == "swift" else 0)
     res = dict(win=False, rounds=0, pa=0, ra=0, ea=0, downs=0, rep=0, flips=0, eone=0, erank=0,
@@ -1775,16 +1786,16 @@ def rest(party, nxt, state, level, log=None):
 
 
 def wear(party, state):
-    """Each hero in the style the run holds for it (state's styles), or none."""
+    """Each hero in the style the run holds for its seat (state's styles), or none."""
     styles = dict(state.get("styles", ()))
     ranks = state.get("ranks", {})
     ups = state.get("ups", {})
-    for p in party:
+    for seat, p in enumerate(party):
         if p.hero:
-            p.style = styles.get(p.name)
-            p.srank = ranks.get(p.name, 1)
+            p.style = styles.get(seat)
+            p.srank = ranks.get(seat, 1)
             if D["UPGRADES"]:
-                p.ups = dict(ups.get(p.name, {}))
+                p.ups = dict(ups.get(seat, {}))
                 p.max_mana = p.base_mana * (1.0 + UP["Deep Well"]["mana"] * ur(p, "Deep Well"))
                 p.flips_max = p.base_flips + ur(p, "Fortune")
                 p.cp_max = p.base_cp + (ur(p, "Second Wind") if p.cp == "Onrush" else 0)
@@ -1794,12 +1805,12 @@ def take_styles(party, state, deeds, tally, stage, log=None):
     """After a won fight from STYLE_FROM: a hero with no style yet whose class has a style whose deed was done in it
     changes into that style (the first of its class's two, if both); once a run."""
     styles = dict(state["styles"])
-    for p in party:
-        if not p.hero or p.name in styles or p.name not in STYLE_OF:
+    for seat, p in enumerate(party):
+        if not p.hero or seat in styles or p.name not in STYLE_OF:
             continue
         for st in STYLE_OF[p.name]:
             if st in deeds:
-                state["styles"] = state["styles"] + ((p.name, st),)
+                state["styles"] = state["styles"] + ((seat, st),)
                 p.style = st
                 tally["styles"][st] += 1
                 tally["style_at"].append(stage)
@@ -1843,10 +1854,10 @@ def pick_ups(party, state, frm, to, rng):
     for lv in range(frm + 1, to + 1):
         if lv % 2:
             continue
-        for p in party:
+        for seat, p in enumerate(party):
             if not p.hero or p.name not in UPS:
                 continue
-            got = state["ups"].setdefault(p.name, {})
+            got = state["ups"].setdefault(seat, {})
             names = carried(p.name, lv, p.style)
             pool = [(n, tag) for n, tag, e in UPS[p.name] if got.get(n, 0) < e.get("cap", 3) and fits(p, e, names)]
             held = {UP_TAG[n] for n, r in got.items() if r} | ({SUB_TAG[p.style]} if p.style in SUB_TAG else set())
@@ -1861,10 +1872,10 @@ def pick_ups(party, state, frm, to, rng):
 
 def climb(party, state, deeds, tally):
     """RANKS: each hero whose style's deed is done again climbs a rank, III at the most."""
-    for p in party:
-        if p.hero and p.style and p.style in deeds and state["ranks"].get(p.name, 1) < 3:
-            state["ranks"][p.name] = state["ranks"].get(p.name, 1) + 1
-            p.srank = state["ranks"][p.name]
+    for seat, p in enumerate(party):
+        if p.hero and p.style and p.style in deeds and state["ranks"].get(seat, 1) < 3:
+            state["ranks"][seat] = state["ranks"].get(seat, 1) + 1
+            p.srank = state["ranks"][seat]
             tally.setdefault("climbs", 0)
             tally["climbs"] += 1
 
@@ -1875,15 +1886,15 @@ def run(kind, rng, fails_allowed=2, seen=None):
     level = 1
     party = make_party(kind, level)
     state = dict(potions=K["POTIONS_START"], food=int(D["FOOD_START"]), dice=0, breathed=False, bought=0,
-                 styles=tuple((p.name, p.style) for p in party if p.hero and p.style), portent=[], camps2=0, ranks={},
-                 ups={})
+                 styles=tuple((i, p.style) for i, p in enumerate(party) if p.hero and p.style), portent={}, camps2=0,
+                 ranks={}, ups={})     # styles, the Seer's kept dice, ranks and upgrades: by seat (an index of the party)
     tally = dict(camp=0, breather=0, on=0, food=0, dice=0, spent=0, behind=0, plain=0, elite=0, treasure=0, trap=0,
                  shrine=0, ambush=0, affix=0, pw={"Grit": 0, "Onrush": 0, "Draw Deep": 0, "Daybreak": 0},
                  styles={st: 0 for st in STYLE_NAME}, style_at=[], deed_at={})
 
     def snap(i):
         return (i, level, [(p.hp / float(p.max_hp), p.sigc, p.flips, p.cp_uses, p.sides, p.vigils) for p in party],
-                dict(state, portent=list(state["portent"]), ranks=dict(state["ranks"]),
+                dict(state, portent={k: list(v) for k, v in state["portent"].items()}, ranks=dict(state["ranks"]),
                      ups={k: dict(v) for k, v in state["ups"].items()}))
     saved = snap(0)
     i, fails, mins, lost_at = 0, 0, 0.0, []
@@ -1936,7 +1947,7 @@ def run(kind, rng, fails_allowed=2, seen=None):
                 p.hp, p.sigc, p.flips, p.cp_uses = (max(1, int(p.max_hp * frac + 0.5)) if frac > 0 else 0), sig, flips, uses
                 p.sides, p.vigils = sides, vigils
             keep = state["bought"]
-            state = dict(st0, portent=list(st0["portent"]), ranks=dict(st0["ranks"]),
+            state = dict(st0, portent={k: list(v) for k, v in st0["portent"].items()}, ranks=dict(st0["ranks"]),
                          ups={k: dict(v) for k, v in st0["ups"].items()})
             state["bought"] = keep
             continue
@@ -1982,9 +1993,9 @@ def run(kind, rng, fails_allowed=2, seen=None):
                         if D["RANKS"]:
                             climb(party, state, {"seer"}, tally)
                         take_styles(party, state, {"seer"}, tally, st["stage"])
-            if any(p.style == "seer" for p in party):           # her two kept dice, rolled at the camp
-                seer = next(p for p in party if p.style == "seer")
-                state["portent"] = [d20(rng) for _ in range(2 + (seer.srank - 1 if D["RANKS"] else 0))]
+            for seat, seer in enumerate(party):                 # each Seer's two kept dice, rolled at the camp
+                if seer.style == "seer":
+                    state["portent"][seat] = [d20(rng) for _ in range(2 + (seer.srank - 1 if D["RANKS"] else 0))]
             for p in party:
                 p.hp, p.flips, p.cp_uses, p.sides, p.vigils = p.max_hp, p.flips_max, p.cp_max, p.sides_max, p.vigils_max
             new = min(K["POTIONS_MAX"], state["potions"] + int(K["POTION_BUY"]))
