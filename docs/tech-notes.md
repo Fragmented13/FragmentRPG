@@ -2956,3 +2956,29 @@ through `javap` yet: do that before a name is used.
   source show their numbers (0.1.1, untried).
 - How the client draws a move made a tick at a time, at any speed: check 3 in 0.1.1 shows three.
 - Which set each of the 16 creatures plays its attacks from, for the ones with no set under their own name.
+
+## Hardening pass, night of Dec 16 (branch night/j1; read off the 0.8.1 server jar by javap, not seen in the game)
+
+- **Command permissions** (`com.hypixel.hytale.server.core.command.system.AbstractCommand`, 0.8.1):
+  `requirePermission(String)`, `requireNoPermission()`, protected `setPermissionGroups(String...)`,
+  `getPermission()`, `getPermissionGroups()`, `getSubCommands()`, `getVariantCommands()`, `hasPermission(CommandSender)`.
+  From its bytecode: a command with no permission and not opened gets one generated when its owner is set
+  (`<plugin base permission>.command...`); `hasPermission` is true with no permission, else asks the sender, and then the
+  parent too unless the command has permission groups; `putRecursivePermissionGroups` grants each group the command's
+  permission id. `PermissionQuery.of(String)`; nodes must match `^-?\w[\w-]*(\.[\w*][\w*-]*)*$`
+  (`PermissionValidation`).
+- **Default groups** (`HytalePermissionsProvider`, 0.8.1): the default group `hytale:Admin` is made with `Set.of("*")`;
+  the provider also names `hytale:Adventurer`, `hytale:WorldEditor`, `hytale:Builder`, `hytale:ServerEditor`,
+  `hytale:None`, `hytale:Whitelist` and the old names `op`, `adventure`, `adventurer`, `creative`, `default` (read as
+  strings beside the groups; that `op` maps to `hytale:Admin` is read from their order, not proven). So an operator holds `fragment.rpg.admin` through `*`.
+  The fishing plugin gives its admin commands `setPermissionGroups("hytale:WorldEditor")`, known to work in Angel's
+  game; /rpg's testers' tools (win, skip, check, stage, look) now require `fragment.rpg.admin` and are given that group
+  too. Not yet tried in his game.
+- **Asset ids** (0.8.1): `EntityEffect`, `ModelVFX` and `ParticleSpawner` (under `server.core.asset.type.*.config`) are
+  read by an `AssetBuilderCodec<String, ...>`; `toPacket()` copies the asset's `id`, which is the asset key, the file's
+  name. Their JSON has no `Id` field. `FxIdsTest` holds our file names as plain, unique ids (Update 9 rejects a packet
+  without one).
+- **World name**: `World.getName()` (0.8.1), used for the arena square (`ArenaBox`).
+- **Saves**: run saves are shape 3 (by id; `SaveMigrations` reads 1 and 2); profiles (`profiles/<uuid>.json`, shape 1)
+  hold styles unlocked and deeds counted. Golden saves under `src/test/resources/saves`; `WriteSaveGoldens` writes a
+  new version's (by hand, `WRITE_SAVES=<dir>`).
