@@ -658,6 +658,31 @@ M.wear(mages, state)
 M.climb(mages, state, {"fire"}, {})
 check("... and two Fire Mages each climb their own rank", (state["ranks"], mages[0].srank, mages[1].srank), ({0: 2, 1: 2}, 2, 2))
 
+# ---- one parameter lookup per unit (Dec 16): param, ustat and sparam
+mg, zz = M.hero("Mage", 9), M.foe("Zombie", st1, 1)
+check("no modifiers: param gives D's own value", all(M.param(mg, k) is D[k] for k in M.PARAM_KEYS), True)
+check("... and a skill's own fields", all(M.sparam(mg, sk, f) is sk[f] for sk in M.SK.values() for f in M.SKILL_FIELDS), True)
+mg.mods = [{"key": "ECHO", "add": 0.1}, {"key": "ECHO", "mul": 2.0}, {"key": "ECHO", "add": 0.15}]
+check("adds first, then each mul: (0.5 + 0.1 + 0.15) * 2", M.param(mg, "ECHO"), (D["ECHO"] + (0.1 + 0.15)) * 2.0, 0.0)
+mg.mods.append({"key": "ECHO", "set": 0.3})
+mg.mods.append({"key": "ECHO", "set": 0.2})
+check("... and the last set wins over all of them", M.param(mg, "ECHO"), 0.2)
+check("... another unit's numbers are its own", M.param(M.hero("Mage", 9), "ECHO"), D["ECHO"])
+mg.mods = []
+plain = M.damage(mg, zz, M.SK["Fireball"])
+mg.mods = [{"key": "mult@element:fire", "mul": 1.10}]
+check("mult@element:fire: 10% more on a fire spell", M.damage(mg, zz, M.SK["Fireball"]), plain * 1.10)
+check("... none on the others", M.damage(mg, zz, M.SK["Frost Bolt"]), M.damage(M.hero("Mage", 9), zz, M.SK["Frost Bolt"]))
+mg.mods = [{"key": "turns@Frost Bolt", "add": 1}, {"key": "cost@kind:attack", "add": -2}]
+check("turns@<skill> and cost@kind:<kind>", (M.sparam(mg, M.SK["Frost Bolt"], "turns"), M.sparam(mg, M.SK["Fireball"], "cost")),
+      (M.SK["Frost Bolt"]["turns"] + 1, M.SK["Fireball"]["cost"] - 2))
+wall = M.hero("Tank", 9)
+hit = M.damage(zz, wall, M.SK["Bite"])
+wall.mods = [{"key": "taken", "add": 0.25}, {"key": "armour", "add": -2}, {"key": "flips", "set": 0}]
+M.restat(wall)
+check("taken, armour and flips on the unit itself", (round(M.damage(zz, wall, M.SK["Bite"]) / hit, 9), wall.armour, wall.flips_max),
+      (0.75, wall.base_armour - 2, 0))
+
 # ---- the earlier states still play the same under their named sets
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for name in ("core", "slice1", "slice2", "slice3", "slice4"):
