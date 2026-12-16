@@ -692,6 +692,198 @@ M.restat(wall)
 check("taken, armour and flips on the unit itself", (round(M.damage(zz, wall, M.SK["Bite"]) / hit, 9), wall.armour, wall.flips_max),
       (0.75, wall.base_armour - 2, 0))
 
+# ---- cards that paint (Dec 16, prompt C1): the file, the loader and its modifiers
+import copy as _copy
+check("the card file: 28 cards and 4 evolutions, every name known to the model",
+      (len(M.CARDS), len(M.EVOS), M.card_errors(M.CARD_DATA)), (28, 4, []))
+bad = _copy.deepcopy(M.CARD_DATA)
+bad["cards"][0]["mods"][0]["key"] = "mult@colour:red"
+bad["cards"][1]["paints"][0]["do"][0]["verb"] = "push"
+bad["cards"][4]["paints"][0]["if"]["tgt_status"] = ["wet"]
+bad["evolutions"][0]["base"] = "Ice Spear"
+check("... and a file that names an unknown key, verb, status or skill is refused", len(M.card_errors(bad)), 4)
+mk = M.hero("Mage", 9)
+mk.cards = {"Kindle": 3, "Frostbite": 2}
+mk.mods = M.card_mods(mk)
+check("a card's modifiers, one value a rank, in the order taken", mk.mods,
+      [{"key": "mult@element:fire", "mul": 1.3}, {"key": "turns@element:fire", "add": 1},
+       {"key": "graze_kw@kw:chill", "set": 1}, {"key": "turns@kw:chill", "add": 1}])
+check("... @kw:chill reaches Frost Bolt's turns and graze_kw", (M.sparam(mk, M.SK["Frost Bolt"], "turns"),
+      M.sparam(mk, M.SK["Frost Bolt"], "graze_kw"), M.sparam(mk, M.SK["Fireball"], "graze_kw")), (M.SK["Frost Bolt"]["turns"] + 1, 1, 0))
+check("... a chill lands on a graze with graze_kw, not without", (M.kw_lands(M.SK["Frost Bolt"], True, GRAZE, 3, None, mk),
+      M.kw_lands(M.SK["Frost Bolt"], True, GRAZE, 3, None)), (True, False))
+wk = M.hero("Warrior", 9)
+wk.mods = [{"key": "mult@target:one", "mul": 1.2}]
+check("@target:one reaches a one-target blow and not a blow on several",
+      (M.sparam(wk, M.SK["Heavy Blow"], "mult"), M.sparam(wk, M.SK["Cleave"], "mult")), (M.SK["Heavy Blow"]["mult"] * 1.2, M.SK["Cleave"]["mult"]))
+plain_from = M.crit_from(wk)
+wk.mods = [{"key": "crit_face", "add": -2}]
+check("crit_face: the crit starts lower, never below 17", M.crit_from(wk), max(17, plain_from - 2))
+bash_need = M.rolled(wk, zz, M.SK["Shield Bash"])[2]
+wk.mods = [{"key": "rider_off@Shield Bash", "add": -3}]
+check("rider_off: the rider is read against its number less 3", M.rolled(wk, zz, M.SK["Shield Bash"])[2], bash_need - 3)
+
+# ---- paint on loaded dice: one check a verb and a condition, the stacking rule (a test card "T", not in the file)
+import collections as _col
+
+
+def tcard(rows, cls="Warrior"):
+    M.CARDS["T"] = dict(id="T", cls=cls, kind="up", tag="x", cap=1, mods=[], paints=rows)
+
+
+def row(do, faces=(1, 20), when="hit", on="own", **cond):
+    return dict(on=on, faces=list(faces), when=when, **({"if": cond} if cond else {}), do=do)
+
+
+def seed_for(face):
+    return next(sd for sd in range(5000) if M.d20(M.Rng(sd)) == face)
+
+
+def blow(cls, rows, skl, face, prep=None, holder=True, foe="Trork Chieftain"):
+    """One blow of a hero (behind a Tank, so one die) at a big enemy, its die loaded to face."""
+    tcard(rows, cls)
+    t, a = M.hero("Tank", 9), (M.hero(cls, 9) if cls != "Tank" else M.hero("Tank", 9))
+    z, z2 = M.foe(foe, st1, 4, D["BOSS"] if foe == "Trork Chieftain" else None), M.foe("Zombie", st1, 4)
+    for u in (t, a, z, z2):
+        u.reset()
+    t.team = a.team = [t, a]
+    z.team = z2.team = [z, z2]
+    t.opp = a.opp = [z, z2]
+    z.opp = z2.opp = [t, a]
+    t.slot, a.slot, z.slot, z2.slot = 0, 1, 2, 3
+    a.flips, a.mana, a.sides = 0, 30.0, 0
+    a.cards = {"T": 1} if holder else {}
+    if prep:
+        prep(a, t, z, z2)
+    lines, res = [], blank()
+    res["st"], res["deeds"] = _col.defaultdict(int), set()
+    M.attack(a, [z], M.SK[skl], M.Rng(seed_for(face)), lines.append, res)
+    return a, t, z, z2, lines
+
+
+def dealt(lines):
+    return int(lines[0].split(" for ")[1].split()[0])
+
+
+def fired(lines):
+    return sum(1 for l in lines if "'s T:" in l)
+
+
+D["CARDS"] = 1
+plain = dealt(blow("Warrior", [], "Strike", 15)[4])
+check("verb more: a hit does half again", dealt(blow("Warrior", [row([dict(verb="more", x=0.5)])], "Strike", 15)[4]),
+      max(1, int(plain * 1.5 + 0.5)))
+check("stacking: two more on one target keep the larger, never the sum",
+      dealt(blow("Warrior", [row([dict(verb="more", x=0.3)]), row([dict(verb="more", x=0.5)])], "Strike", 15)[4]),
+      max(1, int(plain * 1.5 + 0.5)))
+a, t, z, z2, lines = blow("Warrior", [row([dict(verb="crit")])], "Strike", 15)
+check("verb crit: a hit is read as a crit", ("crit (painted)" in lines[0], dealt(lines)),
+      (True, max(1, int(M.damage(a, z, M.SK["Strike"]) * M.crit_mult(a, 15) + 0.5))))
+check("verb status: the target is chilled two turns", blow("Warrior", [row([dict(verb="status", s="chill", turns=2)])], "Strike", 15)[2].chill, 2)
+a, t, z, z2, lines = blow("Warrior", [row([dict(verb="status", s="burn", turns=2, who="beside")])], "Strike", 15)
+check("... who beside: the enemy next to it in its rank", (z.burn_t, z2.burn_t), (0, 2))
+
+
+def burning(a, t, z, z2):
+    z.burn_t, z.burn_d = 2, 10.0
+
+
+a, t, z, z2, lines = blow("Warrior", [row([dict(verb="tick")])], "Strike", 15, burning)
+check("verb tick: a burning target takes one Burn now, a turn shorter", (z.burn_t, z.max_hp - z.hp), (1, plain + 10))
+a, t, z, z2, lines = blow("Warrior", [row([dict(verb="end", s=["burn", "chill"])])], "Strike", 15,
+                          lambda a, t, z, z2: (burning(a, t, z, z2), setattr(z, "chill", 2)))
+check("verb end: those statuses leave it", (z.burn_t, z.chill), (0, 0))
+a, t, z, z2, lines = blow("Tank", [row([dict(verb="goad", turns=1)])], "Strike", 15,
+                          lambda a, t, z, z2: z.intents.append([M.SK["Crush"], a.team[1]]))
+check("verb goad: its next attack goes at the holder, and its shown attack says so", (z.goad_by is a, z.goad_n, z.intents[0][1] is a),
+      (True, 1, True))
+check("verb skip: it loses its next action", blow("Warrior", [row([dict(verb="skip", turns=1)])], "Strike", 15)[2].skip, 1)
+a, t, z, z2, lines = blow("Warrior", [row([dict(verb="mend", who="most_hurt", of="dmg", x=0.5)])], "Strike", 15,
+                          lambda a, t, z, z2: setattr(t, "hp", 10))
+check("verb mend: the most hurt ally by a share of the damage", t.hp, 10 + int(plain * 0.5 + 0.5))
+a, t, z, z2, lines = blow("Warrior", [row([dict(verb="d4", who="most_hurt")])], "Strike", 15, lambda a, t, z, z2: setattr(t, "hp", 10))
+check("verb d4: the most hurt ally is owed a d4", t.d4_owed, True)
+r1, r2 = M.Rng(9), M.Rng(9)
+t.team, t.opp, t.flips = [t], [z], 0
+M.attack(t, [z], M.SK["Strike"], r1, None, dict(blank(), st=_col.defaultdict(int), deeds=set()))
+check("... drawn with the roll it sits on, once", (t.d4_owed, r1.unit() == [r2.unit() for _ in range(3)][2]), (False, True))
+a, t, z, z2, lines = blow("Mage", [row([dict(verb="mana", of="max", x=0.1)])], "Fireball", 15)
+check("verb mana: a share of the holder's mana", a.mana, min(a.max_mana, 30.0 + 0.1 * a.max_mana))
+a, t, z, z2, lines = blow("Warrior", [row([dict(verb="strike", at="another")], when="kill")], "Strike", 15,
+                          lambda a, t, z, z2: setattr(z, "hp", 1))
+check("verb strike: a kill gives a free Strike at another enemy", (any("a free Strike" in l for l in lines),
+      any(l.startswith("  Warrior Strike Zombie") for l in lines)), (True, True))
+
+
+def foe_roll(rows, chilled, face):
+    tcard(rows, "Mage")
+    m, t = M.hero("Mage", 9), M.hero("Tank", 9)
+    z = M.foe("Trork Warrior", st1, 4)
+    for u in (m, t, z):
+        u.reset()
+    m.team = t.team = [t, m]
+    z.team, z.opp, m.opp, t.opp = [z], [t, m], [z], [z]
+    z.wild, t.sides, m.cards, z.chill = False, 0, {"T": 1}, 2 if chilled else 0
+    lines = []
+    M.attack(z, [t], M.SK["Bite"], M.Rng(seed_for(face)), lines.append, dict(blank(), st=_col.defaultdict(int), deeds=set()))
+    return lines
+
+
+lose = [row([dict(verb="lose_action")], faces=(1, 2), when="any", on="foe_any", att_status="chill")]
+check("verb lose_action (foe_any): a chilled enemy whose die shows 1 or 2 loses its action",
+      (any("loses its action" in l for l in foe_roll(lose, True, 2)), any("loses its action" in l for l in foe_roll(lose, False, 2)),
+       any("loses its action" in l for l in foe_roll(lose, True, 3))), (True, False, False))
+check("condition faces: 16 to 20 fires on 16, not on 15", (fired(blow("Warrior", [row([dict(verb="skip")], faces=(16, 20))], "Strike", 16)[4]),
+      fired(blow("Warrior", [row([dict(verb="skip")], faces=(16, 20))], "Strike", 15)[4])), (1, 0))
+check("condition when: a crit row does not fire on a hit", fired(blow("Warrior", [row([dict(verb="skip")], when="crit")], "Strike", 15)[4]), 0)
+check("condition skill", (fired(blow("Warrior", [row([dict(verb="skip")], skill=["Strike"])], "Strike", 15)[4]),
+      fired(blow("Warrior", [row([dict(verb="skip")], skill=["Heavy Blow"])], "Strike", 15)[4])), (1, 0))
+check("condition reach", (fired(blow("Mage", [row([dict(verb="skip")], reach="spell")], "Fireball", 15)[4]),
+      fired(blow("Warrior", [row([dict(verb="skip")], reach="spell")], "Strike", 15)[4])), (1, 0))
+check("condition element", (fired(blow("Mage", [row([dict(verb="skip")], element="fire")], "Fireball", 15)[4]),
+      fired(blow("Mage", [row([dict(verb="skip")], element="fire")], "Frost Bolt", 15)[4])), (1, 0))
+check("condition target", fired(blow("Warrior", [row([dict(verb="skip")], target="all")], "Strike", 15)[4]), 0)
+check("condition tgt_status: burning before this blow's own rider, not burnt by it",
+      (fired(blow("Mage", [row([dict(verb="skip")], tgt_status=["burn"])], "Fireball", 15, burning)[4]),
+       fired(blow("Mage", [row([dict(verb="skip")], tgt_status=["burn"])], "Fireball", 15)[4])), (1, 0))
+check("condition tgt_kind", (fired(blow("Warrior", [row([dict(verb="skip")], tgt_kind="undead")], "Strike", 15, foe="Zombie")[4]),
+      fired(blow("Warrior", [row([dict(verb="skip")], tgt_kind="undead")], "Strike", 15)[4])), (1, 0))
+check("condition afterglow: a kill row that asks for an Afterglow does not fire on the blow itself",
+      fired(blow("Warrior", [row([dict(verb="mana", of="max", x=0.1)], when="kill", afterglow=True)], "Strike", 15,
+                 lambda a, t, z, z2: setattr(z, "hp", 1))[4]), 0)
+a, t, z, z2, lines = blow("Warrior", [row([dict(verb="skip")], once="fight")], "Strike", 15)
+M.attack(a, [z], M.SK["Strike"], M.Rng(seed_for(15)), lines.append, dict(blank(), st=_col.defaultdict(int), deeds=set()))
+check("condition once: a fight's row fires once in it", fired(lines), 1)
+check("no card held: nothing fires and nothing changes", blow("Warrior", [row([dict(verb="skip")])], "Strike", 15, holder=False)[2].skip, 0)
+del M.CARDS["T"]
+
+# ---- the offer: 2,000 offers, no dead card, never one card twice, a knot shown by the third offer it could be
+offers = dead = twice = 0
+waits = []
+for seed in range(40):
+    rng = M.Rng(1000 + seed)
+    for cls in ("Tank", "Warrior", "Mage", "Healer"):
+        for style in (None,) + M.STYLE_OF[cls]:
+            D["START"] = {cls: 0 if style is None else 1 + M.STYLE_OF[cls].index(style)}
+            state = dict(cards={}, knotwait={}, potions=0)
+            for lv in range(2, 16, 2):
+                p = M.hero(cls, lv - 1)
+                names = M.carried(cls, lv, p.style)
+                got = state["cards"].get(0, {})
+                could = any(c["cls"] == cls and c["kind"] == "knot" and c["id"] not in got and all(got.get(n, 0) for n in c["needs"])
+                            and M.card_fits(p, c, names) for c in M.CARD_DATA["cards"])
+                M.offer_cards(p, 0, lv, state, rng)
+                ids = state["offers"][-1][3]
+                offers += 1
+                dead += sum(1 for i in ids if not M.card_fits(p, M.CARDS[i], names))
+                twice += len(ids) != len(set(ids))
+                if could:
+                    waits.append(state["knotwait"].get(0, 0))
+D["START"] = {"Tank": 0, "Warrior": 0, "Mage": 0, "Healer": 0}
+check("2,000 offers or more, no dead card, never one card twice", (offers >= 2000, dead, twice), (True, 0, 0))
+check("... a knot that may be taken is shown by the third offer it could be", (len(waits) > 100, max(waits)), (True, 2))
+D["CARDS"] = 0
+
 # ---- the earlier states still play the same under their named sets
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for name in ("core", "slice1", "slice2", "slice3", "slice4"):
