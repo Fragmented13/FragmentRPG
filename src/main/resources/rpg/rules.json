@@ -141,6 +141,7 @@
  "FOE_FLIP": 0,
  "ANCHOR": 0,
  "STEP_SHIELD": 0,
+ "KILL_FREE": 0,
  "SEATS": 0,
  "SEAT_STEP": 0.223,
  "SEAT_W": {"Tank": 0.7, "Warrior": 1.0, "Mage": 1.3, "Healer": 1.0, "ally": 0.5},

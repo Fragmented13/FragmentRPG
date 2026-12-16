@@ -35,7 +35,6 @@ HELD = dict(AIM_BACK=1, STAGGER_SOFT=1, SPEED_FIXED=1, ONE_ROLL=1, RAISE=0.0, LE
             ONRUSH_BEFORE=1,        # the Onrush declared before the first action (Dec 12): Java plays that path alone
             JUG_DMG=0,              # the Juggernaut's second draft (a share more on his next blow): measured, not taken
             RANKS=0,                # styles that grow (Dec 13): a draft, set aside
-            KILL_FREE=0,            # (C5) Chain of Kills' switch: in the model alone until C6 ports it (with CARDS_HELD)
             UPGRADES=0)             # spell upgrades (Dec 13): a proposal Java does not play (TRADES since Dec 16, the
                                     # cards' keys since C2, and the elements' (ELEMENTS, WEAK_MANA, RESIST_DMG, REACT,
                                     # REACT_STRIKE,
@@ -179,7 +178,7 @@ assert list(M.ENEMIES)[:5] == M.POOL and set(ROLE) == set(M.ENEMIES)
 # switch (KILL_FREE); C6 empties this list, and the copy is then the file itself again. The file is kept in
 # json.dumps(indent=1)'s own form, so that the copy without those rows is byte for byte what it would be had they
 # never been written.
-CARDS_HELD = ("Ranger",)
+CARDS_HELD = ()                     # (C6, Dec 17) Java reads the Ranger's pool: nothing is held
 with open(M.CARD_FILE, encoding="utf-8") as f:
     card_text = f.read()
 card_data = json.loads(card_text)
