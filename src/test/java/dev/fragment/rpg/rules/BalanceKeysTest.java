@@ -32,6 +32,10 @@ class BalanceKeysTest {
         double solo = Unit.enemy(k, D.enemy("Trork Chieftain"), st, k.BOSS, true, scale(k, "solo")).power;
         assertEquals(1 + 0.223 * 1.8, solo / base, 1e-3);
         assertEquals(3.2, scale(rules("SEATS", "1", "SEAT_W.Wolf", "0.9"), "solo"), 1e-9, "an ally of a kind the table names weighs that");
+        Rules lone = rules("SEATS", "1", "SEAT_LONE.Mage/Bear+Owl+Wolf", "1.08");
+        assertEquals(1.08, scale(lone, "solo"), 1e-9, "a hero alone with a company the table names takes its number");
+        assertEquals(4.0, scale(lone, "coop"), 1e-9);
+        assertEquals(2.8, scale(lone, "solo-nh"), 1e-9, "another company: the weights' sum");
     }
 
     @Test

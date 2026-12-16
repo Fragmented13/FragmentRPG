@@ -183,6 +183,7 @@ public final class SimPlayer implements Player {
     public void drinks(Run run) {
         while (run.supplies.potions > k.DRINK_KEEP) {
             Unit p = Dice.weakest(Dice.living(run.party));
+            if (p == null) break;       // a fight won with nobody standing (the last enemy burned down after the last member fell)
             if (p.hp >= k.DRINK_BELOW * p.maxHp) break;
             run.drink(p);
         }

@@ -151,6 +151,13 @@ public final class Run {
      */
     public static double scale(Rules k, List<UnitDef> heroes, List<UnitDef> allies) {
         if (k.SEATS == 0) return heroes.size();
+        if (heroes.size() == 1) {           // a hero alone: the table's own number for this company, if it has one
+            List<String> names = new ArrayList<>();
+            for (UnitDef d : allies) names.add(d.name);
+            java.util.Collections.sort(names);
+            double lone = k.SEAT_LONE.get(heroes.get(0).name + "/" + String.join("+", names), Double.NaN);
+            if (!Double.isNaN(lone)) return lone;
+        }
         double w = 0.0, a = 0.0;
         for (UnitDef d : heroes) w += k.SEAT_W.get(d.name, 1.0);
         double any = k.SEAT_W.get("ally", 0.5);

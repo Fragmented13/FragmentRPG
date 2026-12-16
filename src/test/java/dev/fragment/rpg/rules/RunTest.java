@@ -386,4 +386,14 @@ class RunTest {
         }
         assertTrue(shrine && treasure && trap);
     }
+
+    /** A fight can be won with nobody standing (the last enemy burns down after the last member fell): nobody drinks then. */
+    @Test
+    void nobodyStandingDrinksNothing() {
+        Run run = run(1);
+        for (Unit p : run.party) p.hp = 0;
+        int potions = run.supplies.potions;
+        new dev.fragment.rpg.rules.sim.SimPlayer(K, D).drinks(run);
+        assertEquals(potions, run.supplies.potions);
+    }
 }

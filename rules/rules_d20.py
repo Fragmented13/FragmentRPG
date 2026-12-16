@@ -291,6 +291,9 @@ D = dict(
     SEATS=0,            # 1: enemies grow by the party's seats' weights (SEAT_W): health by COOP_HP and damage by SEAT_STEP
     SEAT_STEP=0.223,    # for each weight past the first; 0: today's rule, heroes after the first by COOP_HP, COOP_DMG
     SEAT_W=dict(Tank=0.7, Warrior=1.0, Mage=1.3, Healer=1.0, ally=0.5),
+    SEAT_LONE={},       # with SEATS, a hero alone with these companions: the enemies grow by this instead of the weights'
+                        # sum. A table by "Class/Ally+Ally+Ally", the allies' names in the alphabet's order (measured:
+                        # what an ally is worth depends on the hero it walks with, so no sum of weights fits)
     FRONT_STAND=0,      # 1: a party with no front-rank member puts its sturdiest in front, with FRONT_ARMOUR more Armour
     FRONT_ARMOUR=2,
     BOSS1=1.0,          # a factor on the first act's boss's damage
@@ -2524,6 +2527,10 @@ def party_scale(kind):
     heroes, allies = PARTIES[kind]
     if not D["SEATS"]:
         return HEROES_IN[kind]
+    if len(heroes) == 1:                # a hero alone: the table's own number for this company, if it has one
+        lone = D["SEAT_LONE"].get("%s/%s" % (heroes[0], "+".join(sorted(allies))))
+        if lone is not None:
+            return lone
     # an ally of a kind SEAT_W names weighs that; any other, "ally"
     return sum(D["SEAT_W"].get(h, 1.0) for h in heroes) + sum(D["SEAT_W"].get(a, D["SEAT_W"]["ally"]) for a in allies)
 
@@ -3005,6 +3012,8 @@ def run(kind, rng, fails_allowed=2, seen=None):
                     p.hp = int(K["GETUP"] * p.max_hp + 0.5)
         while state["potions"] > K["DRINK_KEEP"]:       # the living drink what they need before walking on
             up = [p for p in party if p.hp > 0]
+            if not up:      # a fight won with nobody standing (the last enemy burned down after the last member fell)
+                break
             p = min(up, key=lambda p: (p.hp / float(p.max_hp), p.slot))
             if p.hp >= K["DRINK_BELOW"] * p.max_hp:
                 break

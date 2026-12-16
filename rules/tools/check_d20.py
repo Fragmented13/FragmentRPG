@@ -1052,6 +1052,10 @@ check("... the solo party's enemies hit 1 + SEAT_STEP x 1.8 times as hard",
 D["SEAT_W"]["Wolf"] = 0.9
 check("... an ally of a kind SEAT_W names weighs that (solo 1.3 + Bear 0.5 + Wolf 0.9 + Owl 0.5)", round(M.party_scale("solo"), 9), 3.2)
 del D["SEAT_W"]["Wolf"]
+D["SEAT_LONE"]["Mage/Bear+Owl+Wolf"] = 1.08
+check("... and a hero alone with a company SEAT_LONE names takes that number (the allies in the alphabet's order); coop is untouched",
+      [round(M.party_scale(k), 9) for k in ("coop", "solo", "solo-nh")], [4.0, 1.08, 2.8])
+del D["SEAT_LONE"]["Mage/Bear+Owl+Wolf"]
 D["SEATS"] = 0
 D["BOSS1"] = 0.88
 check("BOSS1: the first act's boss hits 0.88 as hard", round(M.foe("Trork Chieftain", st3, 1, D["BOSS"]).power / base_boss, 3), 0.88, 2e-3)

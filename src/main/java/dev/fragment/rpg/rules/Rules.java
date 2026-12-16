@@ -196,7 +196,7 @@ public final class Rules {
      */
     public int SEATS, FRONT_STAND, FRONT_ARMOUR, GUARD_SIDE;
     public double SEAT_STEP, BOSS1;
-    public Table SEAT_W, STRIKE_FLOW_BY;
+    public Table SEAT_W, STRIKE_FLOW_BY, SEAT_LONE;
 
     /** A rule that is a table of numbers by name (the model's dict; "SEAT_W.Tank" sets one of them). */
     public static final class Table {
