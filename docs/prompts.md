@@ -926,3 +926,59 @@ Thread Turner each ask the player with the pieces the flip's question already us
 flip?", "Turn the Brute's die with your flip?"), and are offered only when the turned die reads better, as a
 hero's own flip is. Proof: the fixtures made again from the model and printed by Java line for line, every test
 green from fresh reports.
+
+## The Ranger's pool: ten cards and two evolutions (prompts C5 and C6; Claude's call, Dec 16)
+
+The Ranger's core is in the model behind `RANGER` (`night/m4`, prompt R1; the review's class spec, section 5). The
+spec's own upgrade table is not built: most of its rows are a percentage only, and growth paints (the cards'
+section above). This is her pool in the cards' format. Names are working names and wait on Angel with the class's.
+C5 is the model's side, C6 Java's, as C3 and C4 were. Everything here is offered only to a Ranger, so with
+`RANGER=0` no offer, draw or fixture moves.
+
+### The ten cards
+
+| Card | Kind, tag, cap | Text, one line a rank | Rows |
+|---|---|---|---|
+| Keen Fletching | up, bow, 3 | Aimed Shot does 10% / 20% / 30% more | Mod `mult@Aimed Shot mul [1.1, 1.2, 1.3]`; `w: 2.0` |
+| Barbed Heads | up, bow, 3 | Pinning Shot's Stagger is read 2 / 3 / 4 lower; at III it lasts a turn longer | Mods `rider_off@Pinning Shot add [-2, -3, -4]`, `turns@Pinning Shot add [0, 0, 1]` |
+| Warning Shot | up, hunt, 3 | A shot of yours that hits on 16 / 15 / 14 or more an enemy whose shown move aims at your back rank Staggers it | Paint `own`, faces one pair a rank, `when hit`, `if reach arrow, tgt_aims back` (new), verb `status stagger 1` |
+| Deep Quiver | up, hunt, 3 | 10% / 20% / 30% more mana | Mod `max_mana mul [1.1, 1.2, 1.3]`; `w: 2.0` |
+| Second Shaft | up, hunt, 2 | A crit of yours gives your next shot the higher of two dice / and half this shot's cost back | Paint `own`, faces 1 to 20, `when crit`, `if reach arrow`, verb `edge` (new); from rank 2 also `mana of cost x 0.5` |
+| Swift Nock | up, hunt, 3 | Follow Shot answers a foe brought under 25% / 30% / 35% of its health | Mod `FOLLOW_AT add [0.05, 0.10, 0.15]` |
+| Steadier | up, fate, 2 | Steady once more a rest / twice more | Mod on her power's uses, `add [1, 2]` |
+| Chain of Kills | knot of Second Shaft and Keen Fletching, hunt | The shot after a Kill Draw costs nothing | Switch `KILL_FREE set [1]` (new) |
+| Pinning Rain | knot of Barbed Heads and Deep Quiver, bow | Arrow Rain Staggers each enemy it hits on 15 or more | Paint `own`, faces 15 to 20, `when hit`, `if skill [Arrow Rain]`, verb `status stagger 1` |
+| Marked Prey | knot of Swift Nock and Warning Shot, mark | Your Follow Shot that hits your Quarry is a crit | Paint `own`, faces 1 to 20, `when hit`, `if follow, tgt_quarry` (both new), verb `crit` |
+
+### What each new piece does
+
+- **`if tgt_aims back`**: the target's shown move, as the party sees it this round, aims at a back-rank member of
+  the holder's party or at the back rank as an area. A creature that shows nothing, or whose shown move is spent,
+  does not match.
+- **`edge`**: the holder's next shot keeps the higher of two dice, exactly as a Kill Draw's does (the same state:
+  one waiting, not two; it cancels against one reason for the lower as hers does). It draws nothing itself.
+- **`KILL_FREE`**: while a Kill Draw's die waits, the shot that will spend it costs no mana (a Signature is free
+  already). The simulated player knows the shot is free.
+- **`if follow`**: this blow is a Follow Shot. **`if tgt_quarry`**: the target carries a Quarry laid by the holder.
+
+### The two evolutions
+
+| Skill becomes | Needs | Deed | Text | Rows |
+|---|---|---|---|---|
+| Aimed Shot: Heartseeker | Keen Fletching II | `kills:Aimed Shot` at 2 | A hit on 17 or more is a crit against a staggered enemy or your Quarry | Paint `own`, faces 17 to 20, `when hit`, `if tgt_status [stagger]`, verb `crit`; the same row again with `if tgt_quarry` |
+| Arrow Rain: Hailstorm | Deep Quiver II | none | Every target after the first reads the better side of the die | Field `rest_best_side: 1` (Whirling Edge's) |
+
+### Her numbers, to try while the cards go in
+
+The first measure (R1, 300 runs, the review's numbers, no cards): alone with Bear, Wolf and Owl she clears 40.3%
+beside the Mage's 65.3%, and with two Wolves and the Owl 6.7%: short of damage and of staying power, while Kill
+Draw (about two refunds a fight) is not the risk the review feared. Try, each as its own measured row before both:
+Aimed Shot's weight 2.0 (1.7) and Piercing Shot's 1.8 (1.5). Do not bring her to a rate by her numbers alone: a
+hero alone gets her own weights (`SEAT_LONE`) from the main session, as the four classes did.
+
+### Proof (C5, the model)
+
+With `RANGER=0` every fixture byte for byte. Checks on loaded dice for each card and each new piece. `card_errors`
+knows the new names. The offers over 2,000 for a Ranger: no dead card, no card twice, a knot by the third offer it
+could show. `cards_d20.py 300 Ranger/Bear+Wolf+Owl Tank+Warrior+Ranger+Healer SET=play RANGER=1`: every card
+offered and taken, knots and evolutions a run by name.
