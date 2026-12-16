@@ -287,6 +287,17 @@ D = dict(
     OVERHEAL_SHIELD=0,  # Payback is a Heavy Blow, unpaid; what a mend heals past full is a shield, up to this share of
     DAWN_MEND=0,        # the ally's health; 1, Daybreak also mends each other ally by Vigil's amount; 1, once a fight
     GRIT_FREE=0,        # Grit under a third of his health costs no use
+    # parties, the acts and the chosen defence (the review of Dec 16; docs/prompts.md), each neutral by default
+    SEATS=0,            # 1: enemies grow by the party's seats' weights (SEAT_W): health by COOP_HP and damage by SEAT_STEP
+    SEAT_STEP=0.223,    # for each weight past the first; 0: today's rule, heroes after the first by COOP_HP, COOP_DMG
+    SEAT_W=dict(Tank=0.7, Warrior=1.0, Mage=1.3, Healer=1.0, ally=0.5),
+    FRONT_STAND=0,      # 1: a party with no front-rank member puts its sturdiest in front, with FRONT_ARMOUR more Armour
+    FRONT_ARMOUR=2,
+    BOSS1=1.0,          # a factor on the first act's boss's damage
+    GUARD_SIDE=0,       # 1: a guarding party member's first blow that would take SIDE_AT of its health grazes, as a
+                        # sidestep does, at no cost (once a Guard)
+    STRIKE_FLOW_BY=dict(Tank=1.0, Warrior=1.0, Mage=1.0, Healer=1.0),  # a class's Strike brings this many times the Flow
+                        # (named apart from rules_v0's K STRIKE_FLOW, the share every Strike brings, which it multiplies)
     # the elements (the review of Dec 16; docs/prompts.md "Elements, reactions, weak and resist"), all off
     ELEMENTS=0,         # 1: weak and resist count (WEAK_MANA, RESIST_DMG), the Healer's Strike is light and Dazzles
     WEAK_MANA=0.5,      # a blow on a weakness that lands: its rider lands for sure, and this share of the move's cost
@@ -630,6 +641,7 @@ class Unit(R0.Unit):
         self.stepped = self.paid = self.vigiled = self.raised = False      # a reaction used: this round (three), this fight
         self.stepped2, self.smites = False, 0       # a Warden's second Step In this round, smites this fight (RANKS)
         self.grit_free = False              # the cards' GRIT_FREE used this fight
+        self.guard_sided = False            # GUARD_SIDE's free sidestep used this Guard
         self.painted, self.skip, self.d4_owed = {}, 0, False    # rows fired (once), actions to lose, a d4 owed
         # the seat that laid each status (E1): a party member's index, or an enemy's slot; None: nobody yet
         self.burn_by = self.chill_by = self.buffet_by = self.stag_by = self.dazzle_by = None
@@ -1279,15 +1291,26 @@ def sidesteps(tgt, dmg):
     return tgt.sides > 0 and dmg - tgt.shield >= D["SIDE_AT"] * tgt.max_hp
 
 
+def guard_steps(tgt, dmg, guard=None):
+    """GUARD_SIDE: a guarding party member's first blow that would take SIDE_AT of its health grazes, at no cost."""
+    return (bool(D["GUARD_SIDE"]) and tgt.side == 0 and (tgt.guard if guard is None else guard) and not tgt.guard_sided
+            and dmg - tgt.shield >= D["SIDE_AT"] * tgt.max_hp)
+
+
 def expect(att, tgt, skl, guard=None):
     spell, c = odds(att, tgt, skl, guard)
     cut = D["GUARD_CUT"] if guard and not tgt.guard else 1.0
     crit = crit_mean(att, c)
-    if tgt.sides <= 0:
+    gs = bool(D["GUARD_SIDE"]) and tgt.side == 0 and bool(guard or tgt.guard) and not tgt.guard_sided
+    if tgt.sides <= 0 and not gs:
         return damage(att, tgt, skl) * cut * (c[0] * crit + c[1] + c[2] * D["GRAZE_DMG"])
     full, g = damage(att, tgt, skl) * cut, D["GRAZE_DMG"]       # a blow big enough is sidestepped: it grazes
-    return full * (c[0] * (g if sidesteps(tgt, full * crit) else crit)
-                   + c[1] * (g if sidesteps(tgt, full) else 1.0) + c[2] * g)
+    return full * (c[0] * (g if steps_out(tgt, full * crit, gs) else crit)
+                   + c[1] * (g if steps_out(tgt, full, gs) else 1.0) + c[2] * g)
+
+
+def steps_out(tgt, dmg, gs):
+    return (gs or tgt.sides > 0) and dmg - tgt.shield >= D["SIDE_AT"] * tgt.max_hp
 
 
 def stays_down(tgt, skl, deg, kept):
@@ -1503,7 +1526,12 @@ def attack(att, targets, skl, rng, log, res, free=False):
                         deg, dmg = CRIT, max(1, int(damage(att, tgt, skl) * crit_mult(att, kept) + 0.5))
                         word = "crit"
                     tgt.chill = 0
-            if deg >= HIT and sidesteps(tgt, dmg):      # a hero steps out of a heavy blow: it grazes
+            if deg >= HIT and guard_steps(tgt, dmg):    # a guard's free sidestep (GUARD_SIDE)
+                tgt.guard_sided = True
+                res["re"]["side"] += 1
+                deg, dmg = GRAZE, max(1, int(damage(att, tgt, skl) * D["GRAZE_DMG"] + 0.5))
+                word += ", guarded: a graze"
+            elif deg >= HIT and sidesteps(tgt, dmg):    # a hero steps out of a heavy blow: it grazes
                 tgt.sides -= 1
                 res["re"]["side"] += 1
                 deg, dmg = GRAZE, max(1, int(damage(att, tgt, skl) * D["GRAZE_DMG"] + 0.5))
@@ -1973,7 +2001,7 @@ def choose_action(u, party, foes, state):
         consider((mine - grd) * (2.5 if doomed(u) and grd < u.hp + u.shield else 0.5) + gain(K["GUARD_FLOW"] * u.flow), "guard")
     if strike_at is not None:
         v, o, kind, skl, tgt = opts[strike_at]
-        opts[strike_at] = (v + gain(K["STRIKE_FLOW"] * u.flow * ustat(u, "flow", 1.0)), o, kind, skl, tgt)
+        opts[strike_at] = (v + gain(K["STRIKE_FLOW"] * u.flow * ustat(u, "flow", 1.0) * D["STRIKE_FLOW_BY"].get(u.name, 1.0)), o, kind, skl, tgt)
     if D["REACT"] and D["ALLY_ANSWER"] and not u.hero and u.numb == 0:
         # an ally answers a primer when it can, unless a member is under a third and it can mend or guard it
         def reacts(o):
@@ -2068,7 +2096,7 @@ def act(u, party, foes, rng, state, log, res, again=False):
         pool = cands(u, SK["Strike"], foes)
         kind, s, tgt = "skill", SK["Strike"], pool[rng.pick([1] * len(pool))]
     if kind == "guard":
-        u.guard = True
+        u.guard, u.guard_sided = True, False
         u.mana = min(u.max_mana, u.mana + K["GUARD_FLOW"] * u.flow)
         log and log("  %s guards" % u.name)
     elif kind == "power":
@@ -2081,7 +2109,7 @@ def act(u, party, foes, rng, state, log, res, again=False):
             u.sigc = -K["SIG_PER_ACTION"]
         u.mana -= sparam(u, s, "cost")
         if s["name"] == "Strike":
-            u.mana = min(u.max_mana, u.mana + K["STRIKE_FLOW"] * u.flow * ustat(u, "flow", 1.0))
+            u.mana = min(u.max_mana, u.mana + K["STRIKE_FLOW"] * u.flow * ustat(u, "flow", 1.0) * D["STRIKE_FLOW_BY"].get(u.name, 1.0))
         k = s["kind"]
         if k == "attack":
             attack(u, tgt if isinstance(tgt, list) else [tgt], s, rng, log, res)
@@ -2337,8 +2365,10 @@ def foe(name, st, heroes, mods=None):
     m = dict(mods or D["NORMAL"])
     act = 1.0 + K["ACT_STEP"] * (st["act"] - 1)
     m["hp"] = m.get("hp", 1.0) * act * (1.0 + D["ACT_HP"] * (st["act"] - 1)) * (1.0 + D["COOP_HP"] * (heroes - 1))
-    m["dmg"] = m.get("dmg", 1.0) * (1.0 + D["ACT_DMG"] * (st["act"] - 1)) * (1.0 + D["COOP_DMG"] * (heroes - 1)) * (
-        1.0 + K["TIER_STEP"] * K["TIER"])
+    m["dmg"] = m.get("dmg", 1.0) * (1.0 + D["ACT_DMG"] * (st["act"] - 1)) * (
+        1.0 + (D["SEAT_STEP"] if D["SEATS"] else D["COOP_DMG"]) * (heroes - 1)) * (1.0 + K["TIER_STEP"] * K["TIER"])
+    if D["BOSS1"] != 1.0 and mods is D["BOSS"] and st["act"] == 1:        # a gentler first boss
+        m["dmg"] *= D["BOSS1"]
     u = Unit(name, ENEMIES[name], st["level"], 1, K["ENEMY_BASE"], mods=m, per=K["ENEMY_PER_LEVEL"])
     u.stage, u.big = st["stage"], mods is not None
     return tricks(u)
@@ -2466,6 +2496,14 @@ def ally(name, level):
     return u
 
 
+def party_scale(kind):
+    """What the enemies grow by (foe's heroes): the heroes, or with SEATS the sum of the seats' weights (SEAT_W)."""
+    heroes, allies = PARTIES[kind]
+    if not D["SEATS"]:
+        return HEROES_IN[kind]
+    return sum(D["SEAT_W"].get(h, 1.0) for h in heroes) + D["SEAT_W"]["ally"] * len(allies)
+
+
 def make_party(kind, level, old=None, state=None):
     heroes, allies = PARTIES[kind]
     party = [hero(n, level) for n in heroes] + [ally(n, level) for n in allies]
@@ -2476,6 +2514,10 @@ def make_party(kind, level, old=None, state=None):
             p.hp = max(1, int(p.max_hp * o.hp / o.max_hp + 0.5)) if o.hp > 0 else 0
             p.sigc, p.flips, p.cp_uses = o.sigc, min(p.flips_max, o.flips), min(p.cp_max, o.cp_uses)
             p.sides, p.vigils = min(p.sides_max, o.sides), min(p.vigils_max, o.vigils)
+    if D["FRONT_STAND"] and not any(p.rank == "front" for p in party):     # the sturdiest stands in front
+        s = max(party, key=lambda p: (p.max_hp, -party.index(p)))
+        s.rank = "front"
+        s.armour += int(D["FRONT_ARMOUR"])
     return party
 
 
@@ -2826,7 +2868,7 @@ def run(kind, rng, fails_allowed=2, seen=None):
             door = pick_door(DOORS[rng.pick(w)], DOORS[rng.pick(w)], party, state)
             mins += D["MIN_DOOR"]
         tally[door] += 1
-        foes = encounter(st, rng, HEROES_IN[kind])
+        foes = encounter(st, rng, party_scale(kind))
         if door == "elite":
             affix(foes, rng)
             tally["affix"] += 1
@@ -2970,7 +3012,7 @@ def cmd_fights(n, kinds=("coop", "solo")):
                 for p in party:
                     p.sigc = 50 if st["kind"] == "boss" else 0
                 pots = {"normal": 3, "mini": 4, "boss": 5}[st["kind"]]
-                res = fight(party, encounter(st, rng, HEROES_IN[kind]), rng, {"potions": pots})
+                res = fight(party, encounter(st, rng, party_scale(kind)), rng, {"potions": pots})
                 w += res["win"]
                 rounds += res["rounds"]
                 mins += minutes(res)
@@ -3106,7 +3148,7 @@ def cmd_trace(seed):
     st = plan()[8]
     rng = Rng(seed)
     party = make_party("coop", st["level"])
-    foes = encounter(st, rng, HEROES_IN["coop"])
+    foes = encounter(st, rng, party_scale("coop"))
     for u in party + foes:
         print("%-18s L%d %-5s hp %3d power %4.1f magic %4.1f speed %2d Armour %2d Ward %2d mana %3d flow %4.1f flips %d%s%s" % (
             u.name, u.level, u.rank, u.max_hp, u.power, u.magic, u.speedn if D["SPEED_FIXED"] else u.speed, u.armour,
