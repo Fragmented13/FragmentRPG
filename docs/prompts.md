@@ -773,3 +773,65 @@ skill) is the main session's.
 the model does, verb for verb; the offer and the pick draw in the model's order. The road gets two questions built
 from the pieces the learn and style questions use: the cards at an even level, and an evolution at a camp. Proof:
 the fixtures made again from the model, every test green.
+
+## Elements, reactions, weak and resist (the review of Dec 16; after the cards)
+
+The review tab's section "Elements and reactions" is the design; the elements lane's spec
+(`docs/review-2026-12-16/elements/SPEC.md`) has the research and more detail, with two names changed there to the
+game's own: its frost is our **ice**, its stone our **earth**, and Light's status is **Dazzle**. Every part sits
+behind `ELEMENTS` (0: nothing here draws or changes a choice).
+
+**E1. Tags.** Every skill carries `element`: `fire`, `ice`, `earth`, `storm`, `light`, `void` or none. First
+picks: Fireball, Explosion, Lava Wave, Inferno fire; Frost Bolt ice; Shield Bash, Slam, Shatter, Maul, Earth Armor
+earth; Sunder, Black Hole, Gust storm; Smite, Daybreak, Revival and the Healer's Strike light. `blunt` stays the
+Skeleton's own flag. A status remembers the seat that laid it.
+
+**E2. Weak and resist.** A creature has `weak` (one or two elements) and `resist` (one). A blow of an element it is
+weak to that lands (a graze or better): its status rider lands for sure, and the attacker gets `WEAK_MANA` (0.5) of
+the move's cost back, once a move. A blow of an element it resists: `RESIST_DMG` (0.5) of the damage, and its rider
+never lands. Neither changes how the die is read. First picks: Zombie weak fire and light, resists ice; Ghoul weak
+light, resists ice; Wolf weak fire, resists ice; Skeleton Archer weak earth and light, resists ice; Trork Warrior
+weak storm, resists earth; Trork Doctor Witch weak earth, resists ice; Aberrant Brute weak light, resists earth;
+Trork Chieftain weak ice, resists fire. The simulated player's worth of a move counts both.
+
+**E3. Reactions** (`REACT=1`). A hit or a crit (never a graze) on an enemy that carries the primer, by a seat other
+than the one that laid it, with the pairing element. One reaction a blow a target, the first that applies in this
+order. A reaction draws no die.
+
+| Primer, then element | Name | Result |
+|---|---|---|
+| Chill, then earth | Icebreak | The hit is read as a crit. The Chill is spent |
+| Burn, then light | Sunburst | All the Burn that is left lands now. The Burn is spent |
+| Stagger, then storm | Topple | If the kept die alone meets the target's Ward: the Stagger is spent, and the target loses its next action (a mini-boss or boss instead does `TOPPLE_BOSS` (0.7) of its next move's damage) |
+| Burn, then storm | Wildfire | Every other enemy in the target's rank gets the same Burn. The Burn stays |
+
+A seat that strikes its own primer keeps today's payoff. An ally is a seat. The simulated player counts a reaction's
+worth both when it lays a primer a partner can answer this round and when it answers one; an ally answers a primer
+when it can, unless a member is under a third of its health and the ally can mend or guard it (`ALLY_ANSWER=1`).
+Log: `    Icebreak: <who laid> then <who struck>`.
+
+**E4. Dazzle.** The Healer's Strike is light, and its rider (read off the die against the target's Ward like every
+rider) leaves Dazzle for `DAZZLE_TURNS` (2): blows on a dazzled target crit `DAZZLE_FACE` (1) face lower than the
+roller's own crit face, never below 16. A dazzled Zombie cannot stand.
+
+**Proof.** With `ELEMENTS=0` every fixture is reproduced. New checks: each reaction on loaded dice (and that the
+laying seat does not react with itself); weak and resist; Dazzle's face; a reaction changes no draw. Measures for
+the tables: fights with a reaction, each pair's share, enemy turns lost to Topple, weak blows' share, clear rates.
+
+## Parties, the acts and the chosen defence (the review of Dec 16; with the elements)
+
+The core lane's spec (`docs/review-2026-12-16/core/SPEC.md`, items 1 to 6) has the measurements. Each part is a key
+that is off or neutral by default, ported to Java before it is tuned, because the fit needs the 26 parties
+(`tune 1000 study`) and the Java simulator plays them in two minutes.
+
+| Part | Rule | Keys, and where to start |
+|---|---|---|
+| Seats | Enemies grow by what the party brings: the sum of its seats' weights, where today only heroes after the first count. `SEATS=0` is today's rule | `SEATS`, `SEAT_W` by class and ally (Tank 0.7, Warrior 1.0, Mage 1.3, Healer 1.0, an ally 0.5), `SEAT_STEP` |
+| The front | A party with no front-rank member puts its sturdiest in front, with Armour while it stands there | `FRONT_STAND`, `FRONT_ARMOUR` 2 |
+| The acts | More health and damage an act, a gentler first boss | `ACT_HP` 0.2 to 0.3, `ACT_DMG` 0 to 0.04, `BOSS1` 0.88 |
+| Guard | A guarding member's first blow that would take a third of its health grazes, as a sidestep does, at no cost; sidesteps come slower | `GUARD_SIDE` 1, `AGI_PER_SIDE` 5 to 8 |
+| The Warrior's mana | His Strike brings more | `STRIKE_FLOW` by class (Warrior 1.5) |
+
+Targets: every party of `study` with its best allies between 55 and 75%; `coop` and `solo` at 67 within 2; the
+first boss won about 88% as met and the last about 83%; Guard on 8 to 15% of turns in every act; the Warrior
+unable to pay on under 5% of his turns. Which allies a party takes is the party's choice as a run starts.
