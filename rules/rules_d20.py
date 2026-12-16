@@ -2543,7 +2543,8 @@ def offer_cards(p, seat, lv, state, rng):
             slots[-1] = new[rng.pick([1] * len(new))]
     if knot is not None:
         slots.append(knot)
-    state.setdefault("offers", []).append((seat, p.name, lv, [c["id"] for c in slots]))
+    state.setdefault("offers", []).append((seat, p.name, lv, [c["id"] for c in slots],
+                                           sum(1 for c in slots if not card_fits(p, c, names))))     # dead: 0
     if not slots:
         state["potions"] = min(K["POTIONS_MAX"], state["potions"] + 1)
         NOTE and NOTE("  %s at level %d: nothing to offer, takes a potion" % (p.name, lv))
