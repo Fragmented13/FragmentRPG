@@ -1,7 +1,7 @@
 # Where FragmentRPG stands
 
 Rewritten whole at the end of every session and at each big step of a long one (the `log-session` skill).
-Last written: 2026-12-16, 13:50 Angel's time.
+Last written: 2026-12-16, 13:55 Angel's time.
 
 ## Installed in Angel's game
 - **0.3.0**, installed Dec 16 at 13:36 his time with every world closed (sha256 `08457e7d...4eb61`; 0.1.50, 0.1.51,
@@ -48,11 +48,12 @@ Three defaults were told to him and stand unless he says otherwise:
    "Claude's call, Dec 16" in the design doc and the old rules stay one key away in the model.
 3. Art stays basic and our own scripts. No generated art.
 
-## Running now (two Opus agents, each in its own worktree; neither merged)
+## Running now (three Opus agents, each in its own worktree; none merged)
 | Branch | Worktree | Work | Report when done |
 |---|---|---|---|
 | `night/m5` | `/home/claude/wt/m5` | B1, the model: the Omen (a told wind-up with pips), the simulated player's answer to it, the Brute's Bloat, the Chieftain's Bloodrage and Earthsplitter, and the small tricks (`STAND`, `NUMB_ANY`, the witch's Chant), each behind a key, measured and not tuned. Agent id `a094f635f4d8c1406` | `/home/claude/review-2026-12-16/code/B1-REPORT.md` |
 | `night/j9` | `/home/claude/wt/j9` | R2: a fixture for a hero alone (`run_lines_lone.txt`: no fixture holds Java to the model under a weight of 1 yet), then the Ranger's core in Java behind `RANGER`, rules and simulator only (it merges `night/m4`). Agent id `aa90b0374fc01cfac` | `.../R2-REPORT.md` |
+| `night/k1` | `/home/claude/wt/k1` | K1: pictures by the kit's own generator for the four classes, a melee Strike, every hero skill that shows the Mage's staff today, and one a card tag (a card shows its skill's picture or its tag's; an evolution its base skill's). No rules, no new `.ui` construct. Agent id `a806b73bdb1baae27` | `.../K1-REPORT.md`, pictures in `.../k1-proofs/` (read `sheet.png` before merging: the pieces must read at the bar's size) |
 
 `night/m4` (`/home/claude/wt/m4`): the Ranger in the model behind `RANGER=0` (`R1-REPORT.md`). On the review's
 numbers she clears 40.3% alone with Bear, Wolf and Owl against the Mage's 65.3% (300 runs, the agent's reading):
