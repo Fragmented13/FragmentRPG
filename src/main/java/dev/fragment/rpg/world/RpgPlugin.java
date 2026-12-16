@@ -124,8 +124,9 @@ public final class RpgPlugin extends JavaPlugin {
     private void tickAll() {
         for (Battle b : Battles.all()) {
             try {
-                if (b.world.isAlive()) b.world.execute(b::tick);
+                if (b.world.isAlive() && b.ticks.claim()) b.world.execute(b::tick);
             } catch (RuntimeException e) {
+                b.ticks.release();
                 Quiet.once("a fight's tick", e);
             }
         }
@@ -156,6 +157,7 @@ public final class RpgPlugin extends JavaPlugin {
         org.joml.Vector2fc sp = event.getScreenPoint();
         float[] point = sp == null ? null : new float[]{sp.x(), sp.y()};
         b.world.execute(() -> {
+            if (!Input.listens(b.state)) return;            // the fight stopped while the click waited (F6)
             // every click a fight is sent, while clicks on far creatures go missing (0.1.45): which ones reach us
             BattleUnit on = b.at(target);
             info("fight %s: %s click at %s on %s, slot %d in hand, %s", Long.toHexString(b.startedAt), left ? "left" : "right",
@@ -182,6 +184,7 @@ public final class RpgPlugin extends JavaPlugin {
         Battle b = Battles.get(pref.getUuid());
         if (b == null || cell < 0) return;
         b.world.execute(() -> {
+            if (!Input.listens(b.state)) return;            // the fight stopped while the key waited (F6)
             info("fight %s: key %d, slot %d in hand, %s", Long.toHexString(b.startedAt), cell + 1, Hotbars.activeSlot(b.store(), pref.getReference()), b.state);
             Input.key(b, cell, b.store());
         });

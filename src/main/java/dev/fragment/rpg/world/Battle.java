@@ -127,6 +127,8 @@ final class Battle {
     private Segment playing;
     private long segmentStart;
     State state = State.PLAYING;
+    /** One tick at most waits on the world's thread (RpgPlugin.tickAll). */
+    final TickGate ticks = new TickGate();
     private long endAt = -1;
     /**
      * /rpg stop hit: the fight stops itself a quarter of a second after its next hit's picture is stood, while that
@@ -1007,6 +1009,7 @@ final class Battle {
 
     /** Every tick, on the world thread. */
     void tick() {
+        ticks.release();
         if (state == State.DONE) return;
         Store<EntityStore> store = store();
         Ref<EntityStore> me = player.getReference();

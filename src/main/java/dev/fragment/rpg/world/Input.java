@@ -55,12 +55,21 @@ final class Input {
             Roadside.key(b, cell);
             return;
         }
+        if (!listens(b.state)) return;                  // a key queued before the fight stopped draws no bar (F6)
         if (b.fight == null || b.flipDie >= 0 || cell < 0 || cell >= BattleHud.KEYS) return;
         BattleUnit m = b.of(b.fight.waiting());
         if (m == null) return;
         b.keyed = true;
         b.slot = cell;
         showBar(b, m);
+    }
+
+    /**
+     * Whether a fight in this state takes a click or a key at all: not once it has stopped (DONE), when its HUD is gone
+     * (the review of Dec 16, F6). In every other state input goes where it went before.
+     */
+    static boolean listens(Battle.State s) {
+        return s != Battle.State.DONE;
     }
 
     /** The bar and the card for the member that must choose, with the chosen slot raised. */
