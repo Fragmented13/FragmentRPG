@@ -1479,12 +1479,14 @@ def deal(tgt, dmg, att=None):
         tgt.killer = att
 
 
-def outcome(att, targets, skl, dice, chill, bless, buffs):
+def outcome(att, targets, skl, dice, chill, bless, buffs, terms=None):
     """What a roll as it lies does to each target: (target, degree, damage, face, the face its rider needs, is it a
     spell, the die kept, the face needed, does it kill)."""
     out = []
     for n, (tgt, b4) in enumerate(zip(targets, buffs)):
-        spell, need, rneed, mode, small, off = rolled(att, tgt, skl)
+        # terms: each target's reading as the roll was made (rolled()), so that a second reading of the same roll (a
+        # flip, Second Sight, Thread Turner) keeps a cover already spent and draws nothing again; None: read them now
+        spell, need, rneed, mode, small, off = terms[n] if terms is not None else rolled(att, tgt, skl)
         kept = dice[0] if mode == 0 or len(dice) < 2 else max(dice) if mode > 0 else min(dice)
         if n and skl["rest_best_side"]:         # (C3) Whirling Edge: the better side of the die after the first
             kept = max(kept, 21 - kept)
@@ -1527,7 +1529,8 @@ def attack(att, targets, skl, rng, log, res, free=False):
                     t.shield = max(t.shield, param(s, "STEP_SHIELD") * s.max_hp * shield_more(s))
                     t.shield_t = max(t.shield_t, 1)
                     log and log("    %s's Shield Wall: %s is shielded" % (s.name, t.name))
-        modes = [rolled(att, t, skl)[3] for t in group]
+        terms = [rolled(att, t, skl) for t in group]       # the roll's terms, read once, before a Step In is spent
+        modes = [t[3] for t in terms]
         fate = att.fate
         if fate is None and att.style == "seer" and att.portent and max(att.portent) >= param(att, "SEER_HIGH"):
             fate = max(att.portent)         # the Seer's kept die, high enough to be her own roll
@@ -1558,7 +1561,7 @@ def attack(att, targets, skl, rng, log, res, free=False):
             att.d4_owed = False
             bless += d4(rng)
         buffs = [d4(rng) if t.buffet > 0 else 0 for t in group]
-        out = outcome(att, group, skl, dice, chill, bless, buffs)
+        out = outcome(att, group, skl, dice, chill, bless, buffs, terms)
         for step in steps:              # the round's first attack on another party member: read, and so used
             if step.stepped:
                 step.stepped2 = True
@@ -1575,7 +1578,7 @@ def attack(att, targets, skl, rng, log, res, free=False):
             for i in range(len(dice)):
                 alt = list(dice)
                 alt[i] = 21 - alt[i]
-                o = outcome(att, group, skl, alt, chill, bless, buffs)
+                o = outcome(att, group, skl, alt, chill, bless, buffs, terms)
                 gain = worth(o) - base
                 kills = gain >= 1000.0
                 if (kills or (gain >= D["FLIP_GAIN"] * full and (sparam(att, skl, "cost") > 0 or skl is att.sig))) and (
@@ -1595,7 +1598,7 @@ def attack(att, targets, skl, rng, log, res, free=False):
                 for i in range(len(dice)):
                     alt = list(dice)
                     alt[i] = 21 - alt[i]
-                    o = outcome(att, group, skl, alt, chill, bless, buffs)
+                    o = outcome(att, group, skl, alt, chill, bless, buffs, terms)
                     gain = worth(o) - base
                     if (gain >= 1000.0 or (gain >= D["FLIP_GAIN"] * full and (sparam(att, skl, "cost") > 0 or skl is att.sig))) and (
                             best is None or gain > best[0]):
@@ -1623,7 +1626,7 @@ def attack(att, targets, skl, rng, log, res, free=False):
                     continue
                 alt = list(dice)
                 alt[alt.index(o0[6])] = 21 - o0[6]
-                o = outcome(att, group, skl, alt, chill, bless, buffs)
+                o = outcome(att, group, skl, alt, chill, bless, buffs, terms)
                 tg = o0[0]
                 if o[0][1] == MISS and (o0[2] >= tg.hp + tg.shield or o0[2] >= 0.2 * tg.max_hp):
                     h.flips -= 1
