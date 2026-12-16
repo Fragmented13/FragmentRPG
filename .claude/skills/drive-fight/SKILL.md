@@ -1,0 +1,34 @@
+---
+name: drive-fight
+description: Use when FragmentRPG is to be played, filmed or checked in Angel's Hytale client by computer use. Covers the grants, opening and leaving a world, the Claude window that lies over the game, keys and clicks, Game Bar recording, reading the server log, and putting back what a test changed.
+---
+
+# Drive a fight in his game
+
+Only when Angel has said to take control, and never while he is away from the PC: the Claude app's window comes
+up over the game whenever control is taken, takes clicks, and does not show in screenshots. Ask him to minimize it
+first. `reference.md` beside this file has the standing text; the tech notes' "Driving a fight" has more.
+
+1. **Grants.** The game resolves as `hytaleclient.exe`. Ask for the Game Bar and
+   `Microsoft.Edge.GameAssist_8wekyb3d8bbwe!App` with it whenever that window exists, and for the system keys
+   (Win+Alt+R). A grant drops after two hours without computer use; his Esc drops every grant.
+2. **Never open the game with `computer_open_application`**: it starts a second client that stops at an
+   authentication error. The game is opened by him, or already open.
+3. **The world.** RPGTEST opens by a double click on its tile in Worlds. Escape, then Quit to main menu (move the
+   pointer onto it first) leaves it. Neither needs a question.
+4. **Chat commands.** Return, type, Return; one command for each time the chat is opened. `/rpg fight`,
+   `/rpg run [coop] [seed]`, `/rpg skip <stage>`, `/rpg win`, `/rpg stage`, `/rpg check <n> ...`, `/rpg stop`.
+5. **Keys and clicks.** A number key counts only when it changes the slot in hand: look at which cell is raised
+   first, and send the key with `hold_key` for 0.15 s. A cell can also be clicked. A batch whose waits add up to
+   more than 50 s is refused whole.
+6. **Recording.** Win+Alt+R starts and stops the Game Bar; clips land in `~/mnt/Captures` in the VM. Record
+   everything the session needs before the lock is released: the Game Bar's widget comes forward afterwards and
+   refuses clicks.
+7. **Reading what happened.** The newest `UserData/Saves/<world>/logs/*_server.log` has every line of ours. A click
+   that did nothing is read there (check 15 logs each click) before the game is blamed.
+8. **Studying a clip.** `tools/study/` in the VM: `fight_video.py` (timeline, contact sheets, sound levels),
+   `camera_motion.py`, `still_frames.py`, `frame_strip.py`, `fight_flashes.py`, `hit_times.py`.
+9. **Leaving.** Put back what the test changed, leave the world at the main menu if he is away, release the lock,
+   and say what was seen and what was not.
+
+Frames and clips of his game show Hytale's own art: they live on his PC or in a folder outside the repository.

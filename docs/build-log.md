@@ -3141,3 +3141,38 @@ only for the session's own repositories, while `git clone` of a public repositor
 Open, all his: whether the next session slims CLAUDE.md into project skills (step 1 of the tab's table); a Java 27 in
 the VM before Update 9; whether to look into SpriteCook or leave generated art out; and, as before, the three
 questions on subclasses and spell upgrades in the d20 tab.
+
+## 2026-12-15, 23:35 to 23:50 Central: CLAUDE.md cut to what every session needs; thirteen project skills
+
+Angel (Dec 16, 00:35 his time): "Yes do that, then reevaluate everything. ... Swarm if you can. After you do all that
+just go with your gut dont ask me questions just keep building. Get more references. Either keep going untill you run
+out of usage or I stop you ... Can't gointo hytale cause of that overlay you pop up with I wont be there to minimize
+it. So after this dont ask me for perms cause I wont be awake". "Do that" was the last reply's question: slim
+CLAUDE.md to about 200 lines and write the project skills. His whole message, how it was read and the three defaults
+told to him are in `docs/status.md`. This entry is the first piece; the review and the building get entries of their
+own.
+
+- **CLAUDE.md**: from about 106,000 characters (940 lines) to about 10,300 (130 lines). It keeps what the game is,
+  the two links, how a session starts (the status file, the log's last entry, the skill, the doc), the skills' table,
+  a short doc table, the build and check commands, the rules that hold in every session, how to work with Angel, and
+  the working split. Anthropic's docs ask for under 200 lines a file; every agent started from this repository
+  carries the file, so the cut is paid back at each one.
+- **Nothing was thrown away.** A script moved the old text word for word: the dated story to `docs/history.md`
+  (about 67,000 characters), the whole "where to read" table to `docs/index.md`, and the standing procedures to a
+  `reference.md` beside the skill each belongs to (eight files, about 28,000 characters). A second script then looked
+  for every line of the old file of 40 characters or more in the new files: 12 were not found word for word, all of
+  them lines the new CLAUDE.md says again in its own words (two were put back in full: the rule on art after the
+  game, and the other repositories).
+- **Thirteen skills** under `.claude/skills/`, each a `SKILL.md` with a description that says when it applies:
+  `change-rule`, `tune-balance`, `ship-build`, `drive-fight`, `new-hit-effect`, `fight-interface`,
+  `stage-and-camera`, `hytale-facts`, `mock-tools`, `sync-design-doc`, `log-session`, `verify-before-done`,
+  `debug-root-cause`. The last two are our own rewrites of two skills of obra/superpowers (MIT), with this project's
+  proofs: tested, booted, installed and seen in his game are four claims. Every file a skill names was looked up in
+  the repository by script.
+- **`docs/status.md`**, new: what is installed, what is built and not installed, what waits on Angel, what Claude
+  decided without him, what is next. Rewritten whole each session (the `log-session` skill). A session now starts
+  there.
+
+No source, test, asset or build changed. Not done and noted: no hooks and no `.claude/rules` (a repository's hooks do
+not run in a session with several repositories, which this one is); the skills' descriptions were not measured with
+skill-creator's trigger tests.
