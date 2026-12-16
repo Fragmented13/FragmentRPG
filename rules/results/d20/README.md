@@ -47,6 +47,10 @@ The fixtures beside the tables, in `rules/traces/d20/` (made from the repository
 | `trace_NNN.txt`, N from 1 to 50 | `python3 rules/rules_d20.py trace N` (from `rules/`: `for i in $(seq 1 50); do python3 rules_d20.py trace $i > traces/d20/trace_$(printf %03d $i).txt; done`) |
 | `run_lines.txt` | `python3 rules/tools/run_lines_d20.py 300`: one line a run for each of the four parties |
 | `run_lines_cards.txt` | `python3 rules/tools/run_lines_d20.py 300 SET=play`: the same under the set the game plays (the cards, enemies 2% harder) |
+| `run_log_elements.txt` | `python3 rules/tools/run_log_set_d20.py ELEMENTS=1 REACT=1 seeds=1,2,3`: the set that plays with the elements, a coop and a solo run on each seed, roll by roll (Java: `Sim runlog-set play ELEMENTS=1 REACT=1 seeds=1,2,3`) |
+| `run_lines_elements.txt` | `python3 rules/tools/run_lines_d20.py 300 SET=play ELEMENTS=1 REACT=1` |
+| `run_log_balance.txt` | `python3 rules/tools/run_log_set_d20.py SEATS=1 FRONT_STAND=1 BOSS1=0.88 GUARD_SIDE=1 STRIKE_FLOW_BY.Warrior=1.5 seeds=1`: the balance keys at their starting values, before any tuning |
+| `run_lines_balance.txt` | `python3 rules/tools/run_lines_d20.py 100 SET=play` with the same keys |
 | `run_log.txt` | `python3 rules/tools/run_log_d20.py 1`: one whole run of each party, fight by fight and roll by roll |
 
 The Java simulator prints each of them too (`Sim`: `trace`, `lines`, `runlog`), so `diff` shows the first line

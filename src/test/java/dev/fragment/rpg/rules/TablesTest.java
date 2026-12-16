@@ -118,6 +118,48 @@ class TablesTest {
         same(want, Fixtures.collect(out -> Sim.lines(Rules.play(), D, 300, Parties.names(), out)), "run_lines_cards.txt");
     }
 
+    /** The set that plays with these keys laid over it, KEY=value as the model's setting() takes them. */
+    static Rules playWith(String keys) {
+        Rules k = Rules.play().copy();
+        for (String kv : keys.split(" ")) k.set(kv.substring(0, kv.indexOf('=')), Double.parseDouble(kv.substring(kv.indexOf('=') + 1)));
+        return k;
+    }
+
+    static final String ELEMENTS = "ELEMENTS=1 REACT=1",
+            BALANCE = "SEATS=1 FRONT_STAND=1 BOSS1=0.88 GUARD_SIDE=1 STRIKE_FLOW_BY.Warrior=1.5";
+
+    /** The elements (EJ): coop and solo runs on seeds 1 to 3, roll by roll, every reaction, weakness and Dazzle. */
+    @Test
+    void runsWithTheElementsAreTheModelsLineForLine() {
+        List<String> want = Fixtures.lines("rules", "traces", "d20", "run_log_elements.txt");
+        assertTrue(want.size() > 5000, "the model's run log of the elements is missing or short");
+        same(want, Fixtures.collect(out -> Sim.runlogSet(playWith(ELEMENTS), D, ELEMENTS, new long[]{1, 2, 3}, out)), "run_log_elements.txt");
+    }
+
+    /** The elements: the model's first 300 runs for each of the four parties. */
+    @Test
+    void everyRunWithTheElementsEndsWhereTheModelsDid() {
+        List<String> want = Fixtures.lines("rules", "traces", "d20", "run_lines_elements.txt");
+        assertEquals(1200, want.size());
+        same(want, Fixtures.collect(out -> Sim.lines(playWith(ELEMENTS), D, 300, Parties.names(), out)), "run_lines_elements.txt");
+    }
+
+    /** The balance keys at the model's starting values, before anything is tuned: a coop and a solo run, roll by roll. */
+    @Test
+    void runsWithTheBalanceKeysAreTheModelsLineForLine() {
+        List<String> want = Fixtures.lines("rules", "traces", "d20", "run_log_balance.txt");
+        assertTrue(want.size() > 1000, "the model's run log of the balance keys is missing or short");
+        same(want, Fixtures.collect(out -> Sim.runlogSet(playWith(BALANCE), D, BALANCE, new long[]{1}, out)), "run_log_balance.txt");
+    }
+
+    /** The balance keys: the model's first 100 runs for each of the four parties. */
+    @Test
+    void everyRunWithTheBalanceKeysEndsWhereTheModelsDid() {
+        List<String> want = Fixtures.lines("rules", "traces", "d20", "run_lines_balance.txt");
+        assertEquals(400, want.size());
+        same(want, Fixtures.collect(out -> Sim.lines(playWith(BALANCE), D, 100, Parties.names(), out)), "run_lines_balance.txt");
+    }
+
     /** Each of the model's first 300 runs for each party, one by one: stages cleared, where it lost, potions bought, minutes. */
     @Test
     void everyRunEndsWhereTheModelsDid() {
