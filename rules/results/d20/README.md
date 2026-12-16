@@ -54,6 +54,8 @@ The fixtures beside the tables, in `rules/traces/d20/` (made from the repository
 | `run_lines_balance.txt` | `python3 rules/tools/run_lines_d20.py 100 SET=play` with the same keys |
 | `run_log_ranger.txt` | `python3 rules/tools/run_log_set_d20.py RANGER=1 seeds=1,2 parties=Ranger/Bear+Wolf+Owl,Tank+Warrior+Ranger+Healer`: the Ranger behind her key, roll by roll, with every Steady, Kill Draw, Follow Shot and Quarry, and since C5 (Dec 17) her own cards' offers, paints and evolutions (until C6 Java does not deal her cards, and `TablesTest` fails on this and the next) (Java: `Sim runlog-set play RANGER=1 seeds=1,2 Ranger/Bear+Wolf+Owl Tank+Warrior+Ranger+Healer`) |
 | `run_lines_ranger.txt` | `python3 rules/tools/run_lines_d20.py 100 SET=play RANGER=1 parties=Ranger/Bear+Wolf+Owl,Tank+Warrior+Ranger+Healer` |
+| `run_log_bosses.txt` | `python3 rules/tools/run_log_set_d20.py OMEN=1 BLOAT=3 EARTHSPLIT=1 CHIEF_WILD=2 NUMB_ANY=1 AURA=2 seeds=1,2`: enemies that ask for an answer (B1, B3), roll by roll, the keys that are to ship and the witch's told Chant (its only line-for-line hold): Omens that land and break (pips and a Stagger), Bursts broken by hits, Earthsplitters, Chants (Java: `Sim runlog-set play OMEN=1 BLOAT=3 EARTHSPLIT=1 CHIEF_WILD=2 NUMB_ANY=1 AURA=2 seeds=1,2`) |
+| `run_lines_bosses.txt` | `python3 rules/tools/run_lines_d20.py 100 SET=play OMEN=1 BLOAT=3 EARTHSPLIT=1 CHIEF_WILD=2 NUMB_ANY=1` |
 | `run_log.txt` | `python3 rules/tools/run_log_d20.py 1`: one whole run of each party, fight by fight and roll by roll |
 
 The Java simulator prints each of them too (`Sim`: `trace`, `lines`, `runlog`), so `diff` shows the first line

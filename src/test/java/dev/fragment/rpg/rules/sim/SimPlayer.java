@@ -209,7 +209,7 @@ public final class SimPlayer implements Player {
     /** The damage an enemy's shown moves are expected to do (first: of its next attack alone). */
     private double shown(Unit e, List<Unit> party, boolean first) {
         double tot = 0.0;
-        for (Intent it : e.intents) {
+        for (Intent it : Intent.live(e)) {          // (B1) a broken Omen is no longer a threat
             Skill s = it.skill;
             if (s.kind != Skill.Kind.ATTACK) continue;
             if (s.target == Skill.Target.ALL) {
@@ -316,7 +316,68 @@ public final class SimPlayer implements Player {
                 v += ch * Math.min(f.hp, seenTurns(u, s) * 2.0 * 0.125 * Math.max(u.power, u.magic) * 1.3);
             }
         }
+        if (f.aura) {                   // (AURA 1) a witch who chants for the others is the first target
+            for (Unit x : f.team) if (x.hp > 0 && x != f) return v * k.P_WITCH;
+        }
         return v * (f.def.heals ? 1.15 : 1.0);
+    }
+
+    /**
+     * (B1) The answer to a shown Omen (the model's omen_answer), in this order: (1) a Stagger on the winding creature,
+     * when a skill it can pay for carries one, reaches it, and its rider lands a quarter of the time or more; (2) a blow
+     * on it, when the pips left can be taken before it lands by the members still to act, itself included (each counted
+     * by its Strike: a hit one pip, a crit's chance twice, a graze nothing); then (3) Guard, when the Omen would take a
+     * third of this member's health or more. Null: no answer, the usual choice.
+     */
+    private Choice omenAnswer(Unit u, List<Unit> party, List<Unit> foes, Choice[] opt, int count) {
+        if (u.numb > 0) return null;
+        Choice guard = null;
+        for (Unit e : foes) {
+            Intent it = e.hp > 0 ? Intent.omenOf(e) : null;
+            if (it == null) continue;
+            for (Skill s : u.kit) {
+                if (s.kind == Skill.Kind.ATTACK && s.target == Skill.Target.ONE && s.kw == Skill.Keyword.STAGGER
+                        && Param.sparam(u, s, "cost") <= u.mana && Dice.cands(k, u, s, foes).contains(e) && e.steady == 0 && !e.stag
+                        && Dice.odds(k, u, e, s, false)[4] >= 0.25) {
+                    return new Choice(Order.skill(s, e), e);
+                }
+            }
+            if (it.brace > 0) {
+                double pips = 0.0;
+                Skill strike = data.strike();
+                for (Unit p : u.team) {
+                    if (p.hp <= 0 || p.numb != 0) continue;
+                    boolean still = p == u || (u.order > e.order ? e.order < p.order && p.order < u.order : p.order < u.order || p.order > e.order);
+                    if (!still || !Dice.cands(k, p, strike, foes).contains(e)) continue;
+                    double[] c = Dice.odds(k, p, e, strike, false);
+                    pips += c[1] + 2.0 * c[0];
+                }
+                if (pips >= it.pips) {
+                    Skill best = null;
+                    double most = 0.0;
+                    for (Skill s : u.kit) {
+                        if (s.kind != Skill.Kind.ATTACK || s.target != Skill.Target.ONE || Param.sparam(u, s, "cost") > u.mana
+                                || !Dice.cands(k, u, s, foes).contains(e)) continue;
+                        double v = attackValue(u, e, s, true, party);
+                        if (best == null || v > most) {
+                            best = s;
+                            most = v;
+                        }
+                    }
+                    if (best != null) return new Choice(Order.skill(best, e), e);
+                }
+            }
+            boolean hit = it.skill.target == Skill.Target.ALL ? Dice.areas(k, e, it.skill, party).get(0).contains(u) : it.target == u;
+            if (hit && Dice.expect(k, e, u, it.skill, false) >= u.hp / 3.0) {
+                for (int i = 0; i < count; i++) {
+                    if (opt[i].order.kind == Order.Kind.GUARD) {
+                        guard = opt[i];
+                        break;
+                    }
+                }
+            }
+        }
+        return guard;
     }
 
     /** What the reaction u's move would make on f is worth (the model's react_worth, E3). */
@@ -374,7 +435,7 @@ public final class SimPlayer implements Player {
         double grd = 0.0;
         for (Unit e : foes) {
             if (e.hp <= 0 || e.cower > 0) continue;
-            for (Intent it : e.intents) {
+            for (Intent it : Intent.live(e)) {
                 Skill s = it.skill;
                 if (s.kind != Skill.Kind.ATTACK) continue;
                 if (s.target == Skill.Target.ALL) {
@@ -542,6 +603,12 @@ public final class SimPlayer implements Player {
             opt[count++] = new Choice(Order.guard(), null);
         }
         if (strikeAt >= 0) val[strikeAt] += gain(k.STRIKE_FLOW * u.flow * Param.ustat(u, "flow", 1.0) * k.STRIKE_FLOW_BY.get(u.name, 1.0), bestLocked, shortBy);
+        if (k.omens()) {                // (B1) the answer to a shown Omen comes before the usual choice, unless (B3) that
+            int usual = 0;              // choice saves a member
+            for (int i = 1; i < count; i++) if (val[i] > val[usual]) usual = i;
+            Choice ans = saves(opt[usual], u, inc) ? null : omenAnswer(u, party, foes, opt, count);
+            if (ans != null) return ans;
+        }
         if (k.REACT != 0 && k.ALLY_ANSWER != 0 && !u.hero && u.numb == 0) {
             // an ally answers a primer when it can, unless a member is under a third and it can mend or guard it
             boolean low = false, uLow = u.hp < u.maxHp / 3.0, helps = false, guards = false;
@@ -564,6 +631,19 @@ public final class SimPlayer implements Player {
         int best = 0;
         for (int i = 1; i < count; i++) if (val[i] > val[best]) best = i;       // the earlier option on a tie
         return opt[best];
+    }
+
+    /**
+     * (B3, the model's saves) Is this choice the saving of a member, which an answer to an Omen never outranks: a heal or
+     * a revival, or a Shield or a Bulwark on a member the shown moves would put down?
+     */
+    private static boolean saves(Choice c, Unit u, double[] inc) {
+        if (c.order.kind != Order.Kind.SKILL) return false;
+        Skill.Kind kind = c.order.skill.kind;
+        if (kind == Skill.Kind.HEAL || kind == Skill.Kind.REVIVE) return true;
+        if (kind == Skill.Kind.SHIELD) return c.order.target != null && doomed(c.order.target, inc);
+        if (kind == Skill.Kind.BULWARK) return doomed(u, inc);
+        return false;
     }
 
     /** What mana gained now is worth: a share of the skill it brings into reach. */

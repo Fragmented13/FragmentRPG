@@ -231,4 +231,34 @@ public final class TextLog implements FightLog {
     public void enemyHeal(Unit enemy, Skill skill, Unit target) {
         out.accept("  " + enemy.name + " " + skill.name + " on " + target.name + " (" + target.hp + ")");
     }
+
+    @Override
+    public void omenBroken(Unit enemy, Intent omen) {
+        out.accept("    " + enemy.name + "'s " + omen.skill.name + " is broken");
+    }
+
+    @Override
+    public void omenFizzles(Unit enemy, Intent omen) {
+        out.accept("  " + enemy.name + "'s " + omen.skill.name + " breaks: nothing");
+    }
+
+    @Override
+    public void windsUp(Unit enemy, Intent omen) {
+        out.accept("  " + enemy.name + " winds up " + omen.skill.name);
+    }
+
+    @Override
+    public void bloats(Unit brute, Intent burst) {
+        out.accept("    " + brute.name + " bloats: Burst is coming");
+    }
+
+    @Override
+    public void chants(Unit witch, Skill chant) {
+        out.accept("  " + witch.name + " chants");
+    }
+
+    @Override
+    public void chantCut(Unit witch, Skill chant) {
+        out.accept("  " + witch.name + "'s Chant is cancelled");
+    }
 }

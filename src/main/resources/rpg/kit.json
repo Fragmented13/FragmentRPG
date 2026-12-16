@@ -206,6 +206,11 @@
   "h": 72,
   "w": 72
  },
+ "Class_Ranger": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Class_Tank": {
   "border": 0,
   "h": 72,
@@ -282,6 +287,11 @@
   "w": 128
  },
  "Face_Mage": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_Ranger": {
   "border": 0,
   "h": 128,
   "w": 128
@@ -646,6 +656,16 @@
   "pad": 14,
   "w": 88
  },
+ "Skill_AimedShot": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_ArrowRain": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_Bastion": {
   "border": 0,
   "h": 72,
@@ -766,7 +786,22 @@
   "h": 72,
   "w": 72
  },
+ "Skill_PiercingShot": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_PinningShot": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_Potion": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Quarry": {
   "border": 0,
   "h": 72,
   "w": 72
@@ -811,12 +846,22 @@
   "h": 72,
   "w": 72
  },
+ "Skill_Skyfall": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_Slam": {
   "border": 0,
   "h": 72,
   "w": 72
  },
  "Skill_Smite": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Steady": {
   "border": 0,
   "h": 72,
   "w": 72

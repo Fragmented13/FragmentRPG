@@ -1,13 +1,16 @@
 # Where FragmentRPG stands
 
 Rewritten whole at the end of every session and at each big step of a long one (the `log-session` skill).
-Last written: 2026-12-16, 14:15 Angel's time. Angel wrote at 14:11: "Can you get to a good stopping point, usage limit is avout to be reached. I will let you know when to continue". Everything below is where it stopped.
+Last written: 2026-12-16, 17:30 Angel's time (he wrote "Continue" at 17:17).
 
 ## Installed in Angel's game
-- **0.3.0**, installed Dec 16 at 13:36 his time with every world closed (sha256 `08457e7d...4eb61`; 0.1.50, 0.1.51,
-  0.2.0 and 0.2.1 are kept in `UserData/FragmentDev/old_versions/`). Tested (386 tests), both boots on his PC,
-  **not seen in his game**. To go back: move `Mods/FragmentRPG-0.3.0.jar` out and an old jar in (a save written by
-  0.2.x or later is read by 0.2.x and later only).
+- **0.3.1**, installed Dec 16 at 17:21 his time with every world closed (sha256 `263abc13...154ad`; 0.1.50 to 0.3.0
+  are kept in `UserData/FragmentDev/old_versions/`). Tested (401 tests), both boots on his PC, **not seen in his
+  game**. Over 0.3.0 it brings 46 kit pictures (the four classes, a blade Strike, a sceptre Strike, every hero
+  skill that showed the Mage's staff, thirteen card-tag marks), a move's card naming only an element the rules give
+  it, the Ranger's core behind `RANGER=0` (not offered), and a plain weight of 1 for a lone party the table does
+  not name. To go back: move `Mods/FragmentRPG-0.3.1.jar` out and an old jar in (a save written by 0.2.x or later
+  is read by 0.2.x and later only).
 - **What it plays** is the model's set `play` (`play021` keeps what 0.2.1 played): the cards (forty, and eight
   evolutions), the elements with weak and resist, four reactions, Dazzle, a Guard that readies a sidestep, the
   Warrior's stronger Strike, a softer first boss, and enemies that read the party (`SEATS`: weights for several
@@ -33,15 +36,7 @@ a class twice from 1.9 (a Mage, a Warrior, a Mage, a Healer) to 71.2. The readin
 the workspace lasts; the d20 tab and the build log hold them.
 
 ## Built and not installed
-- **0.3.1** (commit `da2d27f` on main, pushed): 46 new kit pictures (the four classes, a blade Strike, a sceptre
-  Strike, every hero skill that showed the Mage's staff, thirteen card-tag marks), a move's card naming only an
-  element the rules give it, the Ranger's core behind `RANGER=0`, a fixture for a hero alone, and a plain weight of
-  1 for a lone party the table does not name. **Tested only**: 401 tests, 0 failures from fresh reports;
-  `export_d20.py --check` current. The jar (sha256 `263abc13...154ad`, 8,149,533 bytes) is at
-  `target/FragmentRPG-0.3.1.jar` and `/mnt/user-data/outputs/FragmentRPG-0.3.1-a.jar`; it is NOT on his PC, not
-  booted, not installed. **First step when he says continue**: the `ship-build` skill from step 4 (stage as
-  `FragmentRPG-0.3.1-a.jar`, hash, both boots, every world closed, install; run `check_d20.py` and `odds_d20.py`
-  once more first). Its pictures: `/home/claude/review-2026-12-16/code/k1-proofs/` (`sheet.png`).
+Nothing is waiting to be installed.
 
 ## Angel's word (Dec 16, 00:35 his time), and "Continue" at 06:13 and at 11:33
 "Yes do that, then reevaluate everything. ... Swarm if you can. After you do all that just go with your gut dont ask
@@ -56,11 +51,17 @@ Three defaults were told to him and stand unless he says otherwise:
    "Claude's call, Dec 16" in the design doc and the old rules stay one key away in the model.
 3. Art stays basic and our own scripts. No generated art.
 
-## Agents: none is running (stopped for the usage limit at 14:15)
-| Branch | Worktree | State |
-|---|---|---|
-| `night/m5` | `/home/claude/wt/m5` | B1, the model: the Omen, the simulated player's answer, the Brute's Bloat, the Chieftain's Bloodrage and Earthsplitter, `STAND`, `NUMB_ANY`, the witch's Chant, each behind a key. Two commits (`e5dde0b`, `2785a42`); it was measuring when it was stopped and had written no report. NOT merged. To go on: SendMessage to agent `a094f635f4d8c1406` ("finish B1's measuring and write B1-REPORT.md"), or read the two commits and measure in the model. Then Java's port, the tuning (Guard's share of turns 10 to 15%), the keys into `play`. |
-| `night/j9`, `night/k1` | | Merged into main (the Ranger's core in Java, the lone fixture; the pictures). Their reports: `R2-REPORT.md`, `K1-REPORT.md` in `/home/claude/review-2026-12-16/code/`. The Java agent's id is `aa90b0374fc01cfac`, the pictures agent's `a806b73bdb1baae27`. |
+## Running now (two Opus agents started at 17:25, each in its own worktree; neither merged)
+The agents of the earlier windows cannot be resumed (their saved settings were lost over the pause): a new task
+is a new agent with a whole prompt.
+| Branch | Worktree | Work | Report when done |
+|---|---|---|---|
+| `night/j10` | `/home/claude/wt/j10` | B2: Java's twin of B1 (it merges `night/m5`: the Omen, the simulated player's answer, the Brute's Bloat, the Chieftain's Bloodrage and Earthsplitter, `STAND`, `NUMB_ANY`, the witch's Chant, each behind a key), fixtures `run_log_bosses.txt` and `run_lines_bosses.txt`, text-only cues, and the readings in the Java simulator for each key and all together. B1 itself has no report: its agent was stopped while measuring. Agent id `a256901df89bd4ccc` | `/home/claude/review-2026-12-16/code/B2-REPORT.md` |
+| `night/m6` | `/home/claude/wt/m6` | C5: the Ranger's ten cards and two evolutions in the model (`docs/prompts.md`, last section), kept from Java's exported data until C6, her two fixtures made again (Java's `TablesTest` fails on them on that branch until C6, as expected), and her two numbers measured. Agent id `a780823181a0a2093` | `.../C5-REPORT.md` |
+
+Then: read B2's diff and merge, tune the bosses' keys in the Java simulator (Guard's share of turns 10 to 15%),
+put them into `play`, a build. C6 (Java's side of her cards), her lone weights, a fifth cell in the class
+question and her look in the world follow C5.
 
 The Ranger is on main behind `RANGER=0`, in the model and in Java (rules and simulator only; `Road.CLASSES` keeps
 its four). Alone with Bear, Wolf and Owl she cleared 40.3% against the Mage's 65.3% on the review's numbers (300

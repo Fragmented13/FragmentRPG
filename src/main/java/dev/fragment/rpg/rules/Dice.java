@@ -29,7 +29,7 @@ public final class Dice {
     /**
      * How one unit's move is rolled against one target. need: the face the die must show, the bonus already taken off.
      * rneed: the face a blade's rider needs (NO_RIDER for none). mode: +1 the higher of two dice, -1 the lower, 0 one
-     * die. small: the small dice (0 none, 1 a d4 on, -1 a d4 off, 2 one of each). off: what a Stagger takes off.
+     * die. small: the small dice (0 none, 1 a d4 on, -1 a d4 off, 2 one of each, 3 two on, 4 two on and one off). off: what a Stagger takes off.
      */
     public record Terms(boolean spell, int need, int rneed, int mode, int small, int off) { }
 
@@ -63,6 +63,7 @@ public final class Dice {
     }
 
     public static Reach reach(Rules k, Unit u, Skill s) {
+        if (s.omen) return Reach.SPELL;                 // (B1) an Omen is a spell: read against Ward, it never misses outright
         if (s.magic || (s.strike && k.STRIKE_MAGIC * u.magic > u.power)) return Reach.SPELL;     // a caster's Strike is a bolt
         if (s.strike && u.hero && u.def.strikeReach != null) return Reach.ARROW;     // (R2) a class whose Strike is a shot
         return s.arrow ? Reach.ARROW : Reach.MELEE;
@@ -266,6 +267,19 @@ public final class Dice {
         return null;
     }
 
+    /** (B1) Does a witch of its side, another unit than itself, chant for it (AURA 1 always, AURA 2 her told Chant)? */
+    public static boolean chanted(Unit u) {
+        if (u.team == null) return false;
+        for (Unit x : u.team) if ((x.aura || x.chantLeft > 0) && x.hp > 0 && x != u) return true;
+        return false;
+    }
+
+    /** (B1) CHIEF_WILD 2, Bloodrage: the Trork Chieftain swings wild only at or under his enrage share of health. */
+    public static boolean bloodrage(Rules k, Unit u) {
+        return k.CHIEF_WILD == 2 && u.side == Unit.ENEMIES && u.name.equals(Unit.CHIEFTAIN) && k.TRICKS != 0 && u.stage >= k.TRICKS_FROM
+                && u.enrage > 0 && u.hp <= u.enrage * u.maxHp;
+    }
+
     /** Whoever strikes the Berserker rolls two dice: while he is under BERSERK_AT of his health (or always, or never). */
     public static boolean wildAgainst(Rules k, Unit tgt) {
         return tgt.style == UnitDef.Style.BERSERKER && (Param.param(k, tgt, "BERSERK_BOTH") >= 1 || (Param.param(k, tgt, "BERSERK_BOTH") > 0
@@ -290,13 +304,13 @@ public final class Dice {
         if (!spell && tgt.style == UnitDef.Style.JUGGERNAUT && tgt.jugh > 0) number += (int) Param.param(k, tgt, "JUG_ARMOUR") * tgt.jugh;
         int mode = 0, off = 0;
         if (guarding || tgt.guard) mode--;
-        if (r != Reach.MELEE && inFront(att)) mode--;
+        if (r != Reach.MELEE && inFront(att) && !s.omen) mode--;     // (B3) an Omen is no shot from the front rank
         if (att.stag) {
             mode--;
             off = k.STAGGER_OFF;
         }
-        if (att.wild) mode++;
-        if (tgt.wild) mode++;
+        if (att.wild || bloodrage(k, att)) mode++;
+        if (tgt.wild || bloodrage(k, tgt)) mode++;
         if (att.pack && mates(att)) mode++;
         if (shoots(att) && r == Reach.ARROW && (att.killdraw || att.steadied)) mode++;     // (R2) Kill Draw or Steady: the higher of two
         if (stepsIn(k, att, tgt) != null) mode--;
@@ -306,17 +320,23 @@ public final class Dice {
         boolean ice = iced(att);
         if (ice) mode--;
         boolean chill = att.chill > 0 && !ice;
-        int small = tgt.buffet > 0 ? (chill ? 2 : 1) : (chill ? -1 : 0);
+        int on = (tgt.buffet > 0 ? 1 : 0) + (att.side == Unit.ENEMIES && chanted(att) ? 1 : 0);     // a witch's chant: a d4 on (B1)
+        int small = on == 0 ? (chill ? -1 : 0) : on == 1 ? (chill ? 2 : 1) : (chill ? 4 : 3);
         boolean rider = s.kw != null || (att.numbs && s.rend);
-        int rneed = spell || !rider ? NO_RIDER : tgt.ward + k.RIDER - k.BONUS + (int) Param.sparam(att, s, "rider_off");
+        int rneed = (spell && !s.omen) || !rider ? NO_RIDER : tgt.ward + k.RIDER - k.BONUS + (int) Param.sparam(att, s, "rider_off");
         return new Terms(spell, number - k.BONUS, rneed, Math.max(-1, Math.min(1, mode)), small, off);
     }
 
-    private static final int[] D4_NONE = {0}, D4_ON = {1, 2, 3, 4}, D4_OFF = {-1, -2, -3, -4}, D4_BOTH = new int[16];
+    private static final int[] D4_NONE = {0}, D4_ON = {1, 2, 3, 4}, D4_OFF = {-1, -2, -3, -4}, D4_BOTH = new int[16],
+            D4_TWO = new int[16], D4_TWO_OFF = new int[64];
 
     static {
-        int i = 0;
-        for (int a = 1; a <= 4; a++) for (int b = 1; b <= 4; b++) D4_BOTH[i++] = a - b;
+        int i = 0, j = 0, m = 0;
+        for (int a = 1; a <= 4; a++) for (int b = 1; b <= 4; b++) {
+            D4_BOTH[i++] = a - b;
+            D4_TWO[j++] = a + b;                        // (B1) a Buffet's and a chant's d4 on
+            for (int c = 1; c <= 4; c++) D4_TWO_OFF[m++] = a + b - c;       // ... and a Chill's off
+        }
     }
 
     /**
@@ -329,7 +349,14 @@ public final class Dice {
                 | ((mode + 1) << 5) | ((small + 1) << 1) | (spell ? 1 : 0);
         double[] got = k.odds.get(key);
         if (got != null) return got;
-        int[] d4 = small == 0 ? D4_NONE : small == 1 ? D4_ON : small == -1 ? D4_OFF : D4_BOTH;
+        int[] d4 = switch (small) {
+            case 0 -> D4_NONE;
+            case 1 -> D4_ON;
+            case -1 -> D4_OFF;
+            case 2 -> D4_BOTH;
+            case 3 -> D4_TWO;
+            default -> D4_TWO_OFF;
+        };
         int[] n = new int[4];
         int rider = 0, highHit = 0, highGraze = 0, top = 0, kept = 0;
         for (int a = 1; a <= 20; a++) {
@@ -458,6 +485,6 @@ public final class Dice {
         if (w < 0 && k.RESIST_RIDER != 0) return false;
         if (w > 0 || Param.sparam(att, s, "chance") >= 1.0) return deg > MISS;
         if (deg < HIT && !(deg == GRAZE && Param.sparam(att, s, "graze_kw") != 0)) return false;
-        return spell || deg == CRIT || face >= rneed;
+        return (spell && !s.omen) || deg == CRIT || face >= rneed;
     }
 }

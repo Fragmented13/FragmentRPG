@@ -244,9 +244,22 @@ public final class Sim {
                 int[] acts = new int[3];
                 double minsFull = 0.0, minsAll = 0.0;
                 int[] lost = new int[3];
+                Run.Tally b1 = new Run.Tally();
                 for (int i = 0; i < n; i++) {
                     Run run = new Run(k, data, heroes, allies, rng, allowed);
                     run.play(player);
+                    Run.Tally t = run.tally;
+                    b1.omens += t.omens;
+                    b1.omenPips += t.omenPips;
+                    b1.omenStaggers += t.omenStaggers;
+                    b1.omenLanded += t.omenLanded;
+                    b1.omenGuarded += t.omenGuarded;
+                    b1.omenEaten += t.omenEaten;
+                    b1.bloats += t.bloats;
+                    b1.chants += t.chants;
+                    b1.chantsCut += t.chantsCut;
+                    b1.partyActions += t.partyActions;
+                    b1.guards += t.guards;
                     for (int a = 0; a < 3; a++) if (run.cleared() >= k.ACT_STAGES * (a + 1)) acts[a]++;
                     minsAll += run.minutes();
                     if (run.cleared() == total) minsFull += run.minutes();
@@ -258,6 +271,14 @@ public final class Sim {
                         + Fmt.f(minsFull / Math.max(1, acts[2]), 5, 1) + " min, any run " + Fmt.f(minsAll / n, 5, 1) + "   losses: normal "
                         + Fmt.f(100.0 * lost[0] / tot, 2, 0) + "% mini " + Fmt.f(100.0 * lost[1] / tot, 2, 0) + "% boss "
                         + Fmt.f(100.0 * lost[2] / tot, 2, 0) + "%");
+                if (k.omens() || k.AURA == 2 || k.CHIEF_WILD == 2) {      // (B1) what the Omens did, and Guard's share of the party's actions
+                    out.accept("        B1, a run: Omens " + Fmt.f((double) b1.omens / n, 0, 2) + " (Bursts " + Fmt.f((double) b1.bloats / n, 0, 2)
+                            + "), broken by pips " + Fmt.f((double) b1.omenPips / n, 0, 2) + ", by a Stagger " + Fmt.f((double) b1.omenStaggers / n, 0, 2)
+                            + ", landed " + Fmt.f((double) b1.omenLanded / n, 0, 2) + "; blows landed on a Guard " + b1.omenGuarded + " of "
+                            + (b1.omenGuarded + b1.omenEaten) + "; Chants " + Fmt.f((double) b1.chants / n, 0, 2) + " (cancelled "
+                            + Fmt.f((double) b1.chantsCut / n, 0, 2) + "); Guard " + Fmt.f(100.0 * b1.guards / Math.max(1, b1.partyActions), 0, 1)
+                            + "% of party actions");
+                }
             }
         }
     }
