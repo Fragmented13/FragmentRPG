@@ -1524,7 +1524,7 @@
     "Warning Shot"
    ],
    "text": [
-    "Your Follow Shot that hits your Quarry is a crit"
+    "Your Follow Shot that hits your Quarry or a staggered enemy is a crit"
    ],
    "mods": [],
    "paints": [
@@ -1538,6 +1538,25 @@
      "if": {
       "follow": true,
       "tgt_quarry": true
+     },
+     "do": [
+      {
+       "verb": "crit"
+      }
+     ]
+    },
+    {
+     "on": "own",
+     "faces": [
+      1,
+      20
+     ],
+     "when": "hit",
+     "if": {
+      "follow": true,
+      "tgt_status": [
+       "stagger"
+      ]
      },
      "do": [
       {
@@ -1778,7 +1797,7 @@
     "at": 2,
     "text": "two enemies killed by Aimed Shot"
    },
-   "text": "A hit on 17 or more is a crit against a staggered enemy or your Quarry",
+   "text": "A hit on 17 or more is a crit against a staggered enemy or one whose shown move aims at your back rank",
    "fields": {},
    "paints": [
     {
@@ -1807,7 +1826,7 @@
      ],
      "when": "hit",
      "if": {
-      "tgt_quarry": true
+      "tgt_aims": "back"
      },
      "do": [
       {

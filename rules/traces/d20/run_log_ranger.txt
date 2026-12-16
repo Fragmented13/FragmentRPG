@@ -1868,441 +1868,417 @@ round 3
   Ranger: Follow Shot
   Ranger Strike Wolf: rolls 15, needs 8: hit for 21 (0 left)
     Ranger's Kill Draw: 0 mana back
-  Ranger Aimed Shot Trork Doctor Witch: rolls 17/15, needs 6: hit for 42 (27 left)
-  Tank Bastion
-  Zombie cowers
-  Trork Doctor Witch Hex Tank: rolls 11, needs 9: hit for 32 (106 left)
-    Tank: chill
-  Healer Smite Trork Doctor Witch: rolls 13, needs 11: hit for 30 (0 left)
-round 4
-  Warrior Heavy Blow Zombie: rolls 7, needs 4: hit for 49 (79 left)
-  Ranger Aimed Shot Zombie: rolls 12, needs 4: hit for 42 (37 left)
-  Ranger: Follow Shot
-  Ranger Strike Zombie: rolls 9, needs 4: hit for 21 (16 left)
-  Tank Shield Bash Zombie: rolls 15, flips a 6 -2, needs 4: hit for 22 (0 left)
--> won in 4 rounds, flips 1, downs 0
-  Tank at level 12: Buckler | Watchman | Goad, takes Buckler III
-  Warrior at level 12: Keen Edge | Riposte | Heavy Hand, takes Heavy Hand I
-  Ranger at level 12: Warning Shot | Steadier | Swift Nock, takes Steadier I
-  Healer at level 12: Greater Mend | Radiance | Watchful, takes Greater Mend III
-stage 21: Tank 162/162 Warrior 102/102 Ranger 72/72 Healer 90/90 | Zombie 227, Zombie 227, Skeleton Archer 131, Ghoul 131 | potions 4 food 5 dice 0
-order: Healer 24, Zombie 24, Skeleton Archer 21, Zombie 20, Ranger 18, Tank 12, Warrior 10, Ghoul 10
-round 1
-  Healer Daybreak Zombie: rolls 14, flips a 7, needs 5: it cowers
-  Healer Daybreak Zombie: rolls 14, flips a 7, needs 5: it cowers
-  Healer Daybreak Skeleton Archer: rolls 14, flips a 7, needs 8: it cowers
-  Healer Daybreak Ghoul: rolls 14, flips a 7, needs 7: it cowers
-  Zombie cowers
-  Skeleton Archer cowers
-  Zombie cowers
-  Ranger Pinning Shot Zombie: rolls 20, flips a 1, needs 4: crit for 56 (171 left)
-    Zombie: stagger
-    Ranger's Second Shaft: the next shot keeps the higher of two
-    Ranger's Second Shaft: 4 mana back
-  Tank Shield Bash Zombie: rolls 17, needs 4: hit for 23 (148 left)
-    Zombie: stagger
-  Warrior Sunder Zombie: rolls 17, needs 4: hit for 49 (99 left)
-    Topple: Tank then Warrior
-    Zombie: buffet
-  Ghoul cowers
-round 2
-  Healer Smite Zombie: rolls 9 +2, needs 5: hit for 42 (57 left)
-    Healer: a weakness, 4 mana back
-  Zombie loses its action
-  Skeleton Archer cowers
-  Zombie cowers
-  Ranger Pinning Shot Zombie: rolls 6/19, flips a 2 +3, needs 4: crit for 45 (12 left)
-    Zombie: stagger
-    Ranger's Second Shaft: the next shot keeps the higher of two
-    Ranger's Second Shaft: 4 mana back
-  Ranger: Follow Shot
-  Ranger Strike Zombie: rolls 14/15 +4, needs 4: hit for 23 (0 left)
-    Ranger's Kill Draw: 0 mana back
-  Tank Shield Bash Zombie: rolls 20, needs 4: crit for 49 (178 left)
-    Zombie: stagger
-    Tank's Bell Ringer: Ghoul: stagger
-  Warrior Sunder Zombie: rolls 15, needs 4: hit for 49 (129 left)
-    Topple: Tank then Warrior
-    Zombie: buffet
-  Ghoul cowers
-round 3
-  Healer Smite Zombie: rolls 6 +1, needs 5: hit for 42 (87 left)
-    Healer: a weakness, 4 mana back
-  Skeleton Archer cowers
-  Zombie loses its action
-  Ranger Piercing Shot Zombie: rolls 20/19 +3, needs 4: crit for 76 (11 left)
+  Ranger Aimed Shot Trork Doctor Witch: rolls 17/15, needs 6: crit (painted) for 74 (0 left)
     Ranger's Second Shaft: the next shot keeps the higher of two
     Ranger's Second Shaft: 0 mana back
-  Ranger Piercing Shot Skeleton Archer: rolls 20/19, needs 8: crit for 76 (55 left)
-  Ranger: Follow Shot
-  Ranger Strike Zombie: rolls 10/11 +2, needs 4: hit for 23 (0 left)
     Ranger's Kill Draw: 0 mana back
-  Tank Shield Bash Ghoul: rolls 13, needs 9: hit for 23 (108 left)
-    Ghoul: stagger
-  Warrior Heavy Blow Ghoul: rolls 20, flips a 1, needs 9: crit for 138 (0 left)
+  Tank Shield Bash Zombie: rolls 11, needs 4: hit for 22 (106 left)
+    Zombie: stagger
+  Zombie Bite Tank: rolls 17, needs 11: hit for 45 (93 left)
+  Healer Smite Zombie: rolls 7, needs 5: hit for 38 (68 left)
+    Healer: a weakness, 4 mana back
 round 4
-  Healer Smite Skeleton Archer: rolls 14, needs 8: hit for 42 (13 left)
+  Warrior Sunder Zombie: rolls 12, needs 4: hit for 41 (27 left)
+    Zombie: buffet
+  Ranger: Follow Shot
+  Ranger Strike Zombie: rolls 9/7 +2, needs 4: hit for 21 (6 left)
+  Ranger Strike Zombie: rolls 15, flips a 6 +4, needs 4: hit for 21 (0 left)
+    Ranger's Kill Draw: 0 mana back
+-> won in 4 rounds, flips 1, downs 0
+  Tank at level 12: Stubborn | Shield Slam | Anchor, takes Shield Slam III
+  Warrior at level 12: Heavy Hand | Riposte | Hot Blood, takes Heavy Hand I
+  Ranger at level 12: Swift Nock | Barbed Heads | Keen Fletching, takes Swift Nock I
+  Healer at level 12: Kindly Light | Radiance | Long Dawn, takes Long Dawn II
+stage 21: Tank 145/162 Warrior 102/102 Ranger 59/72 Healer 90/90 | Skeleton Archer 131, Ghoul 131, Wolf 114, Ghoul 131 | potions 4 food 5 dice 0
+order: Ranger 27, Warrior 25, Healer 21, Skeleton Archer 21, Tank 15, Wolf 15, Ghoul 13, Ghoul 10
+round 1
+  Ranger Skyfall Skeleton Archer: rolls 20, flips a 1, needs 8: crit for 66 (65 left)
+    Ranger's Second Shaft: the next shot keeps the higher of two
+  Ranger Skyfall Ghoul: rolls 20, flips a 1, needs 9: crit for 66 (65 left)
+  Ranger Skyfall Wolf: rolls 20, flips a 1, needs 8: crit for 66 (48 left)
+  Ranger Skyfall Ghoul: rolls 20, flips a 1, needs 9: crit for 66 (65 left)
+  Warrior Cleave Ghoul: rolls 17, needs 9: hit for 31 (34 left)
+  Warrior Cleave Wolf: rolls 17, needs 8: hit for 31 (17 left)
+  Warrior Cleave Ghoul: rolls 17, needs 9: hit for 31 (34 left)
+  Ranger: Follow Shot
+  Ranger Strike Wolf: rolls 18/17, needs 8: crit for 41 (0 left)
+    Ranger's Second Shaft: the next shot keeps the higher of two
+    Ranger's Kill Draw: 0 mana back
+  Healer Daybreak Skeleton Archer: rolls 9, needs 8: it cowers
+  Healer Daybreak Ghoul: rolls 9, needs 7: it cowers
+  Healer Daybreak Ghoul: rolls 9, needs 7: it cowers
+  Skeleton Archer cowers
+  Tank Shield Bash Ghoul: rolls 16, needs 9: hit for 25 (9 left)
+    Ghoul: stagger
+  Ghoul Rend Tank: rolls 6/2 -5, needs 11: a miss
+  Ghoul cowers
+round 2
+  Ranger Pinning Shot Ghoul: rolls 17/7, needs 9: hit for 25 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Warrior Shatter Ghoul: rolls 10, needs 9: hit for 43 (0 left)
+  Healer Smite Skeleton Archer: rolls 15, flips a 6, needs 8: hit for 42 (23 left)
     Healer: a weakness, 4 mana back
   Ranger: Follow Shot
-  Ranger Strike Skeleton Archer: rolls 17/10, needs 8: hit for 23 (0 left)
-    Ranger's Kill Draw: 0 mana back
--> won in 4 rounds, flips 4, downs 0
-stage 22: Tank 162/162 Warrior 102/102 Ranger 72/72 Healer 90/90 | Wolf 114, Trork Doctor Witch 131, Ghoul 131, Trork Doctor Witch 131 | potions 4 food 5 dice 0
-order: Wolf 26, Tank 21, Warrior 21, Trork Doctor Witch 19, Trork Doctor Witch 18, Ghoul 17, Healer 10, Ranger 9
+  Ranger Strike Skeleton Archer: rolls 6/4, needs 8: graze for 12 (11 left)
+  Skeleton Archer Shot Ranger: rolls 19/20, needs 9: hit, sidestepped: a graze for 32 (27 left)
+  Tank Slam Skeleton Archer: rolls 10, needs 8: hit for 37 (0 left)
+    Tank: a weakness, 5 mana back
+-> won in 2 rounds, flips 2, downs 0
+stage 22: Tank 145/162 Warrior 102/102 Ranger 56/72 Healer 90/90 | Skeleton Archer 131, Skeleton Archer 131, Zombie 227, Trork Doctor Witch 131 | potions 3 food 5 dice 0
+order: Warrior 23, Trork Doctor Witch 23, Tank 18, Ranger 17, Skeleton Archer 12, Zombie 12, Healer 11, Skeleton Archer 9
 round 1
-  Wolf Howl
-  Tank Hold the Line
-  Warrior Heavy Blow Wolf: rolls 5, needs 8: graze for 30 (84 left)
-  Trork Doctor Witch Hex Ranger: rolls 6, needs 8: graze for 25 (47 left)
-  Trork Doctor Witch Hex Healer: rolls 14, needs 12: hit, sidestepped: a graze for 25 (65 left)
-  Ghoul Rend Warrior: rolls 10/4, needs 9: a miss
-  Warrior: Payback
-  Warrior Strike Ghoul: rolls 13, needs 9: hit for 33 (98 left)
-  Healer Strike Trork Doctor Witch: rolls 2, needs 11: graze for 8 (123 left)
-  Ranger Skyfall Wolf: rolls 18, needs 8: crit for 53 (31 left)
-    Ranger's Second Shaft: the next shot keeps the higher of two
-  Ranger Skyfall Trork Doctor Witch: rolls 18, needs 6: crit for 53 (70 left)
-  Ranger Skyfall Ghoul: rolls 18, needs 9: crit for 53 (45 left)
-  Ranger Skyfall Trork Doctor Witch: rolls 18, needs 6: crit for 53 (78 left)
-round 2
-  Wolf Bite Warrior: rolls 18, needs 9: hit for 56 (46 left)
+  Warrior Heavy Blow Zombie: rolls 14, needs 4: hit for 59 (168 left)
+  Trork Doctor Witch Hex Ranger: rolls 9, needs 8: hit for 63 (0 left)
   Tank Bastion
-  Warrior Cleave Wolf: rolls 18, flips a 3, needs 8: crit for 58 (0 left)
-  Warrior Cleave Ghoul: rolls 18, flips a 3, needs 9: crit for 58 (0 left)
-  Trork Doctor Witch Hex Tank: rolls 16/18, needs 9: hit for 32 (130 left)
-    Tank: chill
-  Trork Doctor Witch Hex Tank: rolls 2/10, needs 9: graze for 16 (114 left)
-  Healer Revival (38 each)
-  Ranger Aimed Shot Trork Doctor Witch: rolls 11/10, needs 6: hit for 47 (31 left)
+  Skeleton Archer Volley Healer: rolls 6, needs 9: graze for 9 (81 left)
+  Zombie Bite Tank: rolls 13, needs 11: hit for 23 (122 left)
+  Healer Smite Zombie: rolls 12, needs 5: hit for 42 (126 left)
+    Healer: a weakness, 4 mana back
+  Skeleton Archer Shot Tank: rolls 18, needs 11: hit for 32 (90 left)
+round 2
+  Warrior Heavy Blow Zombie: rolls 5, needs 4: hit for 59 (67 left)
+  Trork Doctor Witch Hex Tank: rolls 6, needs 9: graze for 16 (74 left)
+  Tank Bulwark
+  Skeleton Archer Volley Healer: rolls 14, needs 9: hit, sidestepped: a graze for 18 (63 left)
+  Zombie Bite Tank: rolls 11, needs 11: hit for 46 (74 left)
+  Healer Revival (35 each)
+  Skeleton Archer Shot Tank: rolls 2, needs 11: a miss
 round 3
-  Tank Slam Trork Doctor Witch: rolls 15, flips a 6 -4, needs 6: hit for 17 (53 left)
-    Trork Doctor Witch: stagger
-  Tank Slam Trork Doctor Witch: rolls 15, flips a 6 -4, needs 6: hit for 17 (14 left)
+  Warrior Strike Zombie: rolls 2, needs 4: graze for 16 (51 left)
+  Ranger: Follow Shot
+  Ranger Strike Zombie: rolls 12, needs 4: hit for 23 (28 left)
+  Trork Doctor Witch Dark Mend on Zombie (139)
+  Tank Hold the Line
+  Ranger Piercing Shot Zombie: rolls 15, needs 4: hit for 35 (104 left)
+  Ranger Piercing Shot Skeleton Archer: rolls 15, needs 8: hit for 35 (96 left)
+  Skeleton Archer Shot Healer: rolls 4, needs 9: a miss
+  Zombie Bite Tank: rolls 3, needs 11: a miss
+  Healer Ward on Ranger
+  Skeleton Archer Shot Ranger: rolls 2, needs 9: a miss
+round 4
+  Warrior Execute Zombie: rolls 11, flips a 10, needs 4: hit for 105 (0 left)
+  Trork Doctor Witch Dark Mend on Skeleton Archer (131)
+  Tank Slam Skeleton Archer: rolls 18, needs 8: hit for 37 (94 left)
+    Skeleton Archer: stagger
+  Tank Slam Skeleton Archer: rolls 18, needs 8: hit for 37 (94 left)
+    Skeleton Archer: stagger
+  Tank Slam Trork Doctor Witch: rolls 18, needs 6: hit for 19 (112 left)
     Trork Doctor Witch: stagger
     Tank: a weakness, 5 mana back
-  Ranger: Follow Shot
-  Ranger Strike Trork Doctor Witch: rolls 18, needs 6: crit for 41 (0 left)
-    Ranger's Second Shaft: the next shot keeps the higher of two
-    Ranger's Kill Draw: 0 mana back
-  Warrior Execute Trork Doctor Witch: rolls 20, needs 6: crit for 245 (0 left)
--> won in 3 rounds, flips 2, downs 0
-stage 23: Tank 163/174 Warrior 89/108 Ranger 78/78 Healer 90/90 | Aberrant Brute 713, Trork Doctor Witch 140, Zombie 236 | potions 4 food 5 dice 0
-order: Tank 20, Trork Doctor Witch 17, Warrior 16, Ranger 14, Healer 11, Aberrant Brute 6, Zombie 6
-round 1
-  Tank Bulwark
-  Trork Doctor Witch Hex Ranger: rolls 9, needs 8: hit, sidestepped: a graze for 33 (45 left)
-  Warrior Heavy Blow Zombie: rolls 7, needs 4: hit for 59 (177 left)
-  Ranger guards
-  Healer Smite Zombie: rolls 8, needs 5: hit for 44 (133 left)
-    Healer: a weakness, 4 mana back
-  Aberrant Brute Heavy Swing Tank: rolls 18, needs 11: hit for 88 (163 left)
-  Zombie Bite Tank: rolls 7, needs 11: graze for 24 (141 left)
-round 2
-  Tank Slam Aberrant Brute: rolls 18, needs 8: hit for 7 (706 left)
-    Aberrant Brute: stagger
-  Tank Slam Zombie: rolls 18, needs 4: hit for 15 (118 left)
-    Zombie: stagger
-  Trork Doctor Witch Hex Ranger: rolls 16/13, needs 8: hit, guarded: a graze for 17 (28 left)
-  Warrior Heavy Blow Zombie: rolls 5, needs 4: hit for 59 (59 left)
-  Ranger drinks a potion (59)
-  Ranger Strike Aberrant Brute: rolls 11, needs 8: hit for 23 (683 left)
-  Healer Smite Zombie: rolls 7, needs 5: hit for 44 (15 left)
-    Healer: a weakness, 4 mana back
-  Ranger: Follow Shot
-  Ranger Strike Zombie: rolls 9, needs 4: hit for 23 (0 left)
-    Zombie stands back up at 1
-  Aberrant Brute Bite Tank: rolls 14/2 -5, needs 11: a miss
-  Zombie Bite Tank: rolls 15/8 -5, needs 11: a miss
-round 3
-  Tank Bulwark
-  Trork Doctor Witch Dark Mend on Zombie (117)
-  Warrior Heavy Blow Zombie: rolls 12, needs 4: hit for 59 (58 left)
-  Ranger Piercing Shot Zombie: rolls 7, needs 4: hit for 35 (23 left)
-  Ranger Piercing Shot Trork Doctor Witch: rolls 7, needs 6: hit for 35 (105 left)
-  Ranger: Follow Shot
-  Ranger Strike Zombie: rolls 7, needs 4: hit for 23 (0 left)
-    Zombie stands back up at 1
-  Healer Strike Trork Doctor Witch: rolls 1, needs 11: graze for 8 (97 left)
-  Aberrant Brute Heavy Swing Tank: rolls 2, needs 11: a miss
-  Zombie Bite Tank: rolls 11, needs 11: hit for 48 (141 left)
-round 4
-  Tank Bastion
-  Trork Doctor Witch Hex Tank: rolls 11, needs 9: hit for 33 (141 left)
-    Tank: chill
-  Warrior Strike Aberrant Brute: rolls 13, needs 8: hit for 33 (650 left)
-  Ranger Piercing Shot Aberrant Brute: rolls 18, needs 8: crit for 61 (589 left)
-    Ranger's Second Shaft: the next shot keeps the higher of two
-    Ranger's Second Shaft: 5 mana back
-  Ranger Piercing Shot Trork Doctor Witch: rolls 18, needs 6: crit for 61 (36 left)
-  Healer Smite Zombie: rolls 11, needs 5: hit for 44 (0 left)
-    Healer: a weakness, 4 mana back
-  Aberrant Brute Heavy Swing Tank: rolls 9, needs 11: graze for 22 (128 left)
+  Ranger Aimed Shot Trork Doctor Witch: rolls 16, needs 6: hit for 47 (65 left)
+  Skeleton Archer Shot Ranger: rolls 18/20 -5, needs 9: hit for 63 (24 left)
+  Healer Mend (26 each)
+  Skeleton Archer Shot Ranger: rolls 19/3 -5, needs 9: a miss
 round 5
-  Tank Bulwark
-  Trork Doctor Witch Hex Tank: rolls 2, needs 9: graze for 33 (128 left)
-  Warrior Heavy Blow Aberrant Brute: rolls 2, needs 8: a miss
-  Ranger Aimed Shot Trork Doctor Witch: rolls 11/10, needs 6: hit for 47 (0 left)
+  Warrior Cleave Skeleton Archer: rolls 7, needs 8: graze for 16 (78 left)
+  Warrior Cleave Skeleton Archer: rolls 7, reads a 14, needs 8: hit for 31 (63 left)
+  Warrior Cleave Trork Doctor Witch: rolls 7, reads a 14, needs 6: hit for 31 (34 left)
+  Trork Doctor Witch Hex Ranger: rolls 6/2 -5, needs 8: graze for 32 (18 left)
+    Healer: Vigil, Ranger mended (29)
+  Tank Strike Skeleton Archer: rolls 5, needs 8: graze for 10 (68 left)
+  Ranger Aimed Shot Trork Doctor Witch: rolls 11, needs 6: hit for 47 (0 left)
     Ranger's Kill Draw: 6 mana back
-  Healer Smite Aberrant Brute: rolls 2, needs 9: graze for 22 (567 left)
-    Healer: a weakness, 4 mana back
-  Aberrant Brute Sweep Tank: rolls 4/18, needs 11: a miss
-  Aberrant Brute Sweep Warrior: rolls 4/18, needs 9: a miss
-  Warrior: Payback
-  Warrior Strike Aberrant Brute: rolls 19, needs 8: crit for 61 (506 left)
+  Skeleton Archer Volley Ranger: rolls 12/7, needs 9: graze for 18 (11 left)
+  Skeleton Archer Volley Healer: rolls 12/7, needs 9: graze for 18 (72 left)
+  Healer Mend (26 each)
+  Skeleton Archer Volley Ranger: rolls 12/7, needs 9: graze for 18 (19 left)
+  Skeleton Archer Volley Healer: rolls 12/7, needs 9: graze for 18 (54 left)
 round 6
-  Tank Shield Bash Aberrant Brute: rolls 3, needs 8: a miss
-  Warrior Execute Aberrant Brute: rolls 2, needs 8: a miss
-  Ranger Aimed Shot Aberrant Brute: rolls 19/13, needs 8: crit for 83 (423 left)
-    Ranger's Second Shaft: the next shot keeps the higher of two
-    Ranger's Second Shaft: 0 mana back
-  Healer Revival (40 each)
-  Aberrant Brute Sweep Tank: rolls 10/2, needs 11: graze for 25 (168 left)
-  Aberrant Brute Sweep Warrior: rolls 10/2, needs 9: a miss
-  Warrior: Payback
-  Warrior Strike Aberrant Brute: rolls 9, needs 8: hit for 33 (390 left)
-round 7
-  Tank Shield Bash Aberrant Brute: rolls 4, needs 8: graze for 6 (384 left)
-  Warrior Heavy Blow Aberrant Brute: rolls 7, needs 8: graze for 30 (354 left)
-  Ranger Aimed Shot Aberrant Brute: rolls 13/9, needs 8: hit for 47 (307 left)
-  Healer Smite Aberrant Brute: rolls 16, needs 9: hit for 44 (263 left)
-    Healer: a weakness, 4 mana back
-  Aberrant Brute Sweep Tank: rolls 5/11, needs 11: a miss
-  Aberrant Brute Sweep Warrior: rolls 5/11, needs 9: graze for 22 (86 left)
-  Warrior: Payback
-  Warrior Strike Aberrant Brute: rolls 13, needs 8: hit for 33 (230 left)
-round 8
-  Tank Shield Bash Aberrant Brute: rolls 9, needs 8: hit for 12 (218 left)
-  Warrior Heavy Blow Aberrant Brute: rolls 18, needs 8: crit for 110 (108 left)
+  Warrior Cleave Skeleton Archer: rolls 19, needs 8: crit for 58 (10 left)
+  Warrior Cleave Skeleton Archer: rolls 19, needs 8: crit for 58 (5 left)
   Ranger: Follow Shot
-  Ranger Strike Aberrant Brute: rolls 8, needs 8: hit for 23 (85 left)
-  Ranger Strike Aberrant Brute: rolls 17, needs 8: hit for 23 (62 left)
-  Healer Smite Aberrant Brute: rolls 13, needs 9: hit for 44 (18 left)
-    Healer: a weakness, 4 mana back
-  Aberrant Brute Sweep Tank: rolls 13/15, needs 11: hit for 50 (118 left)
-  Aberrant Brute Sweep Warrior: rolls 13/15, needs 9: hit for 44 (42 left)
-round 9
-  Tank Strike Aberrant Brute: rolls 18, needs 8: hit for 20 (0 left)
--> won in 9 rounds, flips 0, downs 0
-stage 24: Tank 118/174 Warrior 85/108 Ranger 78/78 Healer 90/90 | Trork Warrior 210, Ghoul 140, Skeleton Archer 140, Skeleton Archer 140 | potions 2 food 5 dice 0
-order: Ranger 26, Skeleton Archer 23, Ghoul 20, Healer 18, Trork Warrior 16, Skeleton Archer 14, Warrior 11, Tank 10
-round 1
-  Ranger guards
-  Skeleton Archer Shot Ranger: rolls 10/18, needs 9: hit, guarded: a graze for 17 (61 left)
-  Ghoul Rend Tank: rolls 3, needs 11: a miss
-  Healer Smite Ghoul: rolls 7, needs 7: hit for 44 (96 left)
-    Healer: a weakness, 4 mana back
-  Trork Warrior Bite Tank: rolls 4/2, needs 11: a miss
-  Skeleton Archer Shot Ranger: rolls 15/9, needs 9: hit for 33 (28 left)
-  Warrior Sunder Trork Warrior: rolls 9/5, needs 9: hit for 62 (148 left)
-    Trork Warrior: buffet
-    Warrior: a weakness, 5 mana back
-  Tank Bastion
-round 2
-  Ranger drinks a potion (59)
-  Ranger Skyfall Trork Warrior: rolls 11/13 +4, needs 9: hit for 30 (118 left)
-  Ranger Skyfall Ghoul: rolls 11/13, needs 9: hit for 30 (66 left)
-  Ranger Skyfall Skeleton Archer: rolls 11/13, needs 8: hit for 30 (110 left)
-  Ranger Skyfall Skeleton Archer: rolls 11/13, needs 8: hit for 30 (110 left)
-  Skeleton Archer Shot Tank: rolls 2, needs 11: a miss
-  Ghoul Bite Tank: rolls 13, needs 11: hit for 24 (94 left)
-  Healer Smite Ghoul: rolls 17, needs 7: hit for 44 (22 left)
-    Healer: a weakness, 4 mana back
-  Ranger: Follow Shot
-  Ranger Strike Ghoul: rolls 14, needs 9: hit for 23 (0 left)
+  Ranger Strike Skeleton Archer: rolls 17/8, needs 8: hit for 23 (0 left)
     Ranger's Kill Draw: 0 mana back
-  Trork Warrior Bite Tank: rolls 9/18, needs 11: hit for 28 (66 left)
-  Skeleton Archer Volley Ranger: rolls 15, needs 9: hit for 39 (20 left)
-    Healer: Vigil, Ranger mended (32)
-  Skeleton Archer Volley Healer: rolls 15, needs 9: hit for 39 (51 left)
-  Warrior Heavy Blow Trork Warrior: rolls 19/1 +3, needs 9: crit for 138 (0 left)
-  Tank drinks a potion (136)
-  Tank Strike Skeleton Archer: rolls 9, needs 8: hit for 20 (90 left)
-round 3
-  Ranger Aimed Shot Skeleton Archer: rolls 19/13, needs 8: crit for 83 (7 left)
-    Ranger's Second Shaft: the next shot keeps the higher of two
-    Ranger's Second Shaft: 0 mana back
-  Ranger: Follow Shot
-  Ranger Strike Skeleton Archer: rolls 20/20, needs 8: crit for 51 (0 left)
-    Ranger's Second Shaft: the next shot keeps the higher of two
-    Ranger's Kill Draw: 0 mana back
-  Skeleton Archer Shot Tank: rolls 14/17, needs 11: hit for 66 (70 left)
-  Healer Smite Skeleton Archer: rolls 9, needs 8: hit for 44 (66 left)
-    Healer: a weakness, 4 mana back
-  Warrior Shatter Skeleton Archer: rolls 11, needs 8: hit for 53 (13 left)
-    Skeleton Archer: stagger
-    Warrior: a weakness, 4 mana back
   Tank Slam Skeleton Archer: rolls 16, needs 8: hit for 37 (0 left)
     Tank: a weakness, 5 mana back
--> won in 3 rounds, flips 0, downs 0
-  Tank at level 14: Anchor | Watchman | Goad, takes Goad I
-  Warrior at level 14: Heavy Hand | Hot Blood | Keen Edge, takes Heavy Hand II
-  Ranger at level 14: Steadier | Warning Shot | Swift Nock, takes Steadier II
-  Healer at level 14: Long Dawn | Kindly Light | Watchful, takes Kindly Light III
-stage 25: Tank 180/180 Warrior 114/114 Ranger 78/78 Healer 96/96 | Trork Doctor Witch (swift) 140, Ghoul 140, Trork Doctor Witch 140, Wolf 114 | potions 3 food 4 dice 0
-order: Trork Doctor Witch 32, Wolf 21, Healer 14, Trork Doctor Witch 13, Warrior 11, Ranger 10, Ghoul 9, Tank 8
+-> won in 6 rounds, flips 1, downs 1
+stage 23: Tank 174/174 Warrior 108/108 Ranger 78/78 Healer 90/90 | Aberrant Brute 713, Ghoul 140, Trork Doctor Witch 140 | potions 5 food 4 dice 1
+order: Warrior 24, Ranger 23, Ghoul 23, Healer 18, Aberrant Brute 16, Trork Doctor Witch 10, Tank 9
 round 1
-  Trork Doctor Witch Hex Ranger: rolls 20, needs 8: crit, sidestepped: a graze for 33 (45 left)
-  Wolf Bite Warrior: rolls 19, needs 9: hit, sidestepped: a graze for 24 (90 left)
-  Healer Sanctuary
-  Trork Doctor Witch Hex Healer: rolls 2, needs 12: graze for 25 (71 left)
   Warrior: Onrush
-  Warrior Execute Wolf: rolls 17, flips a 4, needs 8: hit for 125 (0 left)
-  Warrior Heavy Blow Ghoul: rolls 10, needs 9: hit for 71 (69 left)
+  Warrior Cleave Aberrant Brute: rolls 19, flips a 2, needs 8: crit for 58 (655 left)
+  Warrior Cleave Ghoul: rolls 19, flips a 2, needs 9: crit for 58 (82 left)
+  Warrior Strike Aberrant Brute: rolls 15, needs 8: hit for 33 (622 left)
   Ranger: Steady
-  Ranger Piercing Shot Ghoul: rolls 3/19, needs 9: crit for 68 (1 left)
+  Ranger Skyfall Aberrant Brute: rolls 18/7, needs 8: crit for 53 (569 left)
+    Ranger's Second Shaft: the next shot keeps the higher of two
+  Ranger Skyfall Ghoul: rolls 18/7, needs 9: crit for 53 (29 left)
+  Ranger Skyfall Trork Doctor Witch: rolls 18/7, needs 6: crit for 53 (87 left)
+  Ranger: Follow Shot
+  Ranger Strike Ghoul: rolls 20/7, needs 9: crit for 51 (0 left)
+    Ranger's Second Shaft: the next shot keeps the higher of two
+    Ranger's Kill Draw: 0 mana back
+  Healer Strike Trork Doctor Witch: rolls 12, needs 11: hit for 16 (71 left)
+  Aberrant Brute Heavy Swing Tank: rolls 17, needs 11: hit, sidestepped: a graze for 44 (130 left)
+  Trork Doctor Witch Hex Ranger: rolls 1, needs 8: graze for 33 (45 left)
+  Tank Strike Aberrant Brute: rolls 20, needs 8: crit for 44 (525 left)
+round 2
+  Warrior: Onrush
+  Warrior Heavy Blow Aberrant Brute: rolls 6, needs 8: graze for 30 (495 left)
+  Warrior Strike Aberrant Brute: rolls 11, needs 8: hit for 33 (462 left)
+  Ranger Strike Aberrant Brute: rolls 7/13, needs 8: hit for 23 (439 left)
+  Healer Smite Aberrant Brute: rolls 18, needs 9: hit for 44 (395 left)
+    Healer: a weakness, 4 mana back
+  Aberrant Brute Heavy Swing Tank: rolls 11, needs 11: hit for 88 (42 left)
+    Healer: Vigil, Tank mended (54)
+  Trork Doctor Witch Hex Ranger: rolls 9, needs 8: hit, sidestepped: a graze for 33 (12 left)
+  Tank: Grit (89)
+  Tank Bastion
+round 3
+  Warrior Strike Aberrant Brute: rolls 6, needs 8: graze for 16 (379 left)
+  Ranger drinks a potion (43)
+  Ranger Strike Aberrant Brute: rolls 11, needs 8: hit for 23 (356 left)
+  Healer Revival (37 each)
+  Aberrant Brute Sweep Tank: rolls 15/2, needs 11: hit for 25 (101 left)
+  Aberrant Brute Sweep Warrior: rolls 15/2, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Aberrant Brute: rolls 4, needs 8: graze for 16 (340 left)
+  Trork Doctor Witch Dark Mend on Aberrant Brute (456)
+  Tank Bulwark
+round 4
+  Warrior Execute Aberrant Brute: rolls 18, flips a 3, needs 8: crit for 196 (260 left)
+  Ranger: Steady
+  Ranger Piercing Shot Aberrant Brute: rolls 19/16, flips a 2, needs 8: crit for 61 (199 left)
     Ranger's Second Shaft: the next shot keeps the higher of two
     Ranger's Second Shaft: 5 mana back
-  Ranger Piercing Shot Trork Doctor Witch: rolls 3/19, needs 6: crit for 68 (72 left)
+  Ranger Piercing Shot Trork Doctor Witch: rolls 19/16, flips a 2, needs 6: crit for 61 (10 left)
   Ranger: Follow Shot
-  Ranger Strike Ghoul: rolls 19/7, needs 9: crit for 45 (0 left)
+  Ranger Strike Trork Doctor Witch: rolls 19/13, needs 6: crit for 41 (0 left)
     Ranger's Second Shaft: the next shot keeps the higher of two
     Ranger's Kill Draw: 0 mana back
-  Tank Slam Trork Doctor Witch: rolls 14, needs 6: hit for 19 (53 left)
-    Trork Doctor Witch: stagger
-  Tank Slam Trork Doctor Witch: rolls 14, needs 6: hit for 19 (121 left)
-    Trork Doctor Witch: stagger
-    Tank: a weakness, 5 mana back
-round 2
-  Trork Doctor Witch Hex Ranger: rolls 14/3 -5, needs 8: graze for 25 (20 left)
-    Healer: Vigil, Ranger mended (33)
-  Healer Revival (42 each)
-  Trork Doctor Witch Hex Healer: rolls 10/3 -5, needs 12: graze for 25 (71 left)
-  Warrior Sunder Trork Doctor Witch: rolls 9, needs 6: hit for 59 (0 left)
-  Ranger Aimed Shot Trork Doctor Witch: rolls 7/11, needs 6: hit for 52 (69 left)
-  Tank Strike Trork Doctor Witch: rolls 19, needs 6: crit for 37 (32 left)
-    Tank's Goad: Trork Doctor Witch is goaded
-round 3
-  Healer Smite Trork Doctor Witch: rolls 13, flips a 8, needs 11: hit for 39 (0 left)
--> won in 3 rounds, flips 2, downs 0
-stage 26: Tank 180/180 Warrior 114/114 Ranger 78/78 Healer 90/96 | Trork Warrior 219, Trork Warrior 219, Trork Warrior 219, Wolf 114 | potions 3 food 4 dice 0
-order: Wolf 26, Trork Warrior 24, Warrior 23, Trork Warrior 17, Tank 13, Ranger 12, Healer 9, Trork Warrior 8
-round 1
-  Wolf Howl
-  Trork Warrior Bite Tank: rolls 4/12, needs 11: hit, sidestepped: a graze for 33 (147 left)
-  Warrior guards
-  Trork Warrior Heavy Swing Warrior: rolls 1/10, needs 9: a miss
-  Warrior: Payback
-  Warrior Strike Trork Warrior: rolls 4/8, needs 9: graze for 20 (199 left)
-  Tank Slam Trork Warrior: rolls 19/18, flips a 2, needs 9: crit for 13 (206 left)
-    Trork Warrior: stagger
-    Tank's Goad: Trork Warrior is goaded
-  Tank Slam Trork Warrior: rolls 19/18, flips a 2, needs 9: crit for 13 (186 left)
-    Trork Warrior: stagger
-    Tank's Goad: Trork Warrior is goaded
-  Tank Slam Trork Warrior: rolls 19/18, flips a 2, needs 9: crit for 13 (206 left)
-    Trork Warrior: stagger
-    Tank's Goad: Trork Warrior is goaded
-  Tank Slam Wolf: rolls 19/18, flips a 2, needs 8: crit for 26 (88 left)
-    Wolf: stagger
-    Tank's Goad: Wolf is goaded
-  Ranger Arrow Rain Trork Warrior: rolls 10/19, needs 9: crit for 32 (174 left)
-    Ranger's Second Shaft: the next shot keeps the higher of two
-    Ranger's Second Shaft: 6 mana back
-  Ranger Arrow Rain Trork Warrior: rolls 10/19, needs 9: crit for 32 (154 left)
-  Ranger Arrow Rain Trork Warrior: rolls 10/19, needs 9: crit for 32 (174 left)
-  Ranger Arrow Rain Wolf: rolls 10/19, needs 8: hit for 18 (70 left)
-  Healer Sanctuary
-  Trork Warrior Bite Tank: rolls 4 -5, needs 11: a miss
-round 2
-  Wolf Bite Tank: rolls 18 -5, needs 11: hit for 49 (98 left)
-  Trork Warrior Heavy Swing Tank: rolls 14 -5, needs 11: graze for 33 (65 left)
-  Warrior: Onrush
-  Warrior Cleave Trork Warrior: rolls 20/14, needs 9: crit for 80 (94 left)
-  Warrior Cleave Trork Warrior: rolls 20/14, needs 9: crit for 80 (74 left)
-  Warrior Cleave Trork Warrior: rolls 20/14, needs 9: crit for 80 (94 left)
-  Warrior Cleave Wolf: rolls 20/14, needs 8: crit for 80 (0 left)
-  Warrior Cleave Trork Warrior: rolls 19/14, flips a 2, needs 9: crit for 64 (30 left)
-  Warrior Cleave Trork Warrior: rolls 19/14, flips a 2, needs 9: crit for 64 (10 left)
-  Warrior Cleave Trork Warrior: rolls 19/14, flips a 2, needs 9: crit for 64 (30 left)
-  Ranger: Follow Shot
-  Ranger Strike Trork Warrior: rolls 12/5, needs 9: hit for 26 (4 left)
-  Trork Warrior Heavy Swing Tank: rolls 19 -5, needs 11: hit for 65 (0 left)
-  Ranger Arrow Rain Trork Warrior: rolls 20/19, needs 9: crit for 40 (0 left)
-    Ranger's Second Shaft: the next shot keeps the higher of two
-    Ranger's Second Shaft: 6 mana back
-  Ranger Arrow Rain Trork Warrior: rolls 20/19, needs 9: crit for 40 (0 left)
-  Ranger Arrow Rain Trork Warrior: rolls 20/19, needs 9: crit for 40 (0 left)
-    Ranger's Kill Draw: 12 mana back
--> won in 2 rounds, flips 2, downs 1
-stage 27: Tank 186/186 Warrior 114/114 Ranger 84/84 Healer 102/102 | Trork Chieftain 1023, Zombie 254, Wolf (vengeful) 122 | potions 5 food 3 dice 0
-order: Wolf 28, Warrior 19, Healer 18, Ranger 14, Tank 12, Zombie 12, Trork Chieftain 9
-round 1
-  Wolf Bite Tank: rolls 3/17, needs 11: hit for 57 (129 left)
-  Warrior: Onrush
-  Warrior Execute Zombie: rolls 6, needs 4: hit for 131 (123 left)
-  Warrior Cleave Trork Chieftain: rolls 16, flips a 5, needs 10: hit for 36 (987 left)
-  Warrior Cleave Zombie: rolls 16, flips a 5, needs 4: hit for 36 (87 left)
-  Warrior Cleave Wolf: rolls 16, flips a 5, needs 8: hit for 36 (86 left)
-  Healer Smite Zombie: rolls 19, needs 5: crit for 76 (11 left)
+  Healer Smite Aberrant Brute: rolls 10, needs 9: hit for 44 (155 left)
     Healer: a weakness, 4 mana back
+  Aberrant Brute Bite Tank: rolls 2, needs 11: a miss
+  Tank Shield Bash Aberrant Brute: rolls 4, needs 8: graze for 7 (148 left)
+round 5
+  Warrior Heavy Blow Aberrant Brute: rolls 7, needs 8: graze for 30 (118 left)
+  Ranger Aimed Shot Aberrant Brute: rolls 13/9, needs 8: hit for 47 (71 left)
+  Healer Smite Aberrant Brute: rolls 16, needs 9: hit for 44 (27 left)
+    Healer: a weakness, 4 mana back
+  Aberrant Brute Heavy Swing Warrior: rolls 5/11, needs 9: graze for 39 (69 left)
+  Warrior: Payback
+  Warrior Strike Aberrant Brute: rolls 13, needs 8: hit for 33 (0 left)
+-> won in 5 rounds, flips 3, downs 0
+stage 24: Tank 101/174 Warrior 69/108 Ranger 78/78 Healer 90/90 | Wolf 114, Trork Doctor Witch 140, Wolf 114, Zombie 236 | potions 4 food 5 dice 1
+order: Wolf 27, Warrior 26, Trork Doctor Witch 25, Zombie 24, Wolf 23, Tank 21, Ranger 20, Healer 18
+round 1
+  Wolf Pounce Ranger: rolls 6/5, needs 7: graze for 28 (50 left)
+  Warrior Cleave Wolf: rolls 11, needs 8: hit for 31 (83 left)
+  Warrior Cleave Wolf: rolls 11, needs 8: hit for 31 (83 left)
+  Warrior Cleave Zombie: rolls 11, needs 4: hit for 31 (205 left)
+  Trork Doctor Witch Hex Ranger: rolls 12, needs 8: hit, sidestepped: a graze for 33 (17 left)
+    Healer: Vigil, Ranger mended (29)
+  Zombie Bite Tank: rolls 2, needs 11: a miss
+  Wolf Howl
+  Tank Slam Wolf: rolls 12, needs 8: hit for 16 (67 left)
+    Wolf: stagger
+  Tank Slam Wolf: rolls 12, needs 8: hit for 16 (67 left)
+    Wolf: stagger
+  Tank Slam Zombie: rolls 12, needs 4: hit for 16 (189 left)
+    Zombie: stagger
+  Ranger drinks a potion (60)
+  Ranger Skyfall Wolf: rolls 18, needs 8: crit for 53 (14 left)
+    Ranger's Second Shaft: the next shot keeps the higher of two
+  Ranger Skyfall Trork Doctor Witch: rolls 18, needs 6: crit for 53 (87 left)
+  Ranger Skyfall Wolf: rolls 18, needs 8: crit for 53 (14 left)
+  Ranger Skyfall Zombie: rolls 18, needs 4: crit for 53 (136 left)
   Ranger: Follow Shot
-  Ranger Strike Zombie: rolls 18, flips a 3, needs 4: crit for 45 (0 left)
+  Ranger Strike Wolf: rolls 8/3, needs 8: hit for 23 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Healer Strike Zombie: rolls 20, needs 5: crit for 40 (96 left)
+    Zombie: dazzled
+    Healer's Kindly Light: Tank has a d4 on its next roll
+round 2
+  Wolf Howl
+  Warrior Strike Wolf: rolls 10, needs 8: hit for 33 (0 left)
+  Trork Doctor Witch Hex Ranger: rolls 15, needs 8: hit, sidestepped: a graze for 40 (20 left)
+    Healer: Vigil, Ranger mended (32)
+  Zombie Bite Warrior: rolls 16/12 -5, needs 9: graze for 25 (44 left)
+  Tank Bulwark
+  Ranger Piercing Shot Zombie: rolls 11/13, needs 4: hit for 35 (61 left)
+  Ranger Piercing Shot Trork Doctor Witch: rolls 11/13, needs 6: hit for 35 (52 left)
+  Healer Daybreak Zombie: rolls 19, flips a 2, needs 5: it cowers
+round 3
+  Warrior Sunder Zombie: rolls 13, needs 4: hit for 49 (12 left)
+    Zombie: buffet
+  Ranger: Follow Shot
+  Ranger Strike Zombie: rolls 8 +2, needs 4: hit for 23 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Trork Doctor Witch Dark Mend on Trork Doctor Witch (140)
+  Tank Shield Bash Trork Doctor Witch: rolls 18 +3, needs 6: hit for 33 (107 left)
+    Trork Doctor Witch: stagger
+    Tank: a weakness, 3 mana back
+  Ranger Aimed Shot Trork Doctor Witch: rolls 10/5, needs 6: hit for 47 (60 left)
+  Healer Smite Trork Doctor Witch: rolls 1, needs 11: graze for 18 (42 left)
+round 4
+  Warrior Sunder Trork Doctor Witch: rolls 20, flips a 1, needs 6: crit for 115 (0 left)
+    Topple: Tank then Warrior
+-> won in 4 rounds, flips 2, downs 0
+  Tank at level 14: Buckler | Anchor | Iron Hide, takes Iron Hide I
+  Warrior at level 14: Hot Blood | Grudge | Riposte, takes Hot Blood I
+  Ranger at level 14: Swift Nock | Warning Shot | Barbed Heads, takes Barbed Heads I
+  Healer at level 14: Greater Mend | Watchful | Second Sight, takes Watchful I
+stage 25: Tank 180/180 Warrior 114/114 Ranger 78/78 Healer 96/96 | Ghoul 140, Skeleton Archer 140, Wolf 114, Skeleton Archer 140 | potions 5 food 4 dice 2
+order: Ghoul 23, Warrior 22, Wolf 20, Healer 17, Tank 16, Skeleton Archer 16, Skeleton Archer 13, Ranger 10
+round 1
+  Ghoul Rend Tank: rolls 2, needs 11: a miss
+  Warrior: Onrush
+  Warrior Execute Wolf: rolls 16, flips a 5, needs 8: hit for 115 (0 left)
+  Warrior Heavy Blow Ghoul: rolls 9, needs 9: hit for 65 (54 left)
+  Healer Daybreak Ghoul: rolls 20, flips a 1, needs 7: it cowers
+  Healer Daybreak Skeleton Archer: rolls 20, flips a 1, needs 8: it cowers
+  Healer Daybreak Skeleton Archer: rolls 20, flips a 1, needs 8: it cowers
+  Tank Shield Bash Ghoul: rolls 13, needs 9: hit for 28 (26 left)
+    Ghoul: stagger
+  Ranger: Follow Shot
+  Ranger Strike Ghoul: rolls 13, flips a 8, needs 9: hit for 26 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Skeleton Archer cowers
+  Skeleton Archer cowers
+  Ranger Aimed Shot Skeleton Archer: rolls 18/6, needs 8: crit for 93 (26 left)
+    Ranger's Second Shaft: the next shot keeps the higher of two
+    Ranger's Second Shaft: 0 mana back
+round 2
+  Warrior Shatter Skeleton Archer: rolls 14, needs 8: hit for 58 (0 left)
+    Warrior: a weakness, 4 mana back
+  Healer Smite Skeleton Archer: rolls 13, needs 8: hit for 48 (71 left)
+    Healer: a weakness, 4 mana back
+  Tank Shield Bash Skeleton Archer: rolls 20, needs 8: crit for 149 (0 left)
+    Tank: a weakness, 3 mana back
+-> won in 2 rounds, flips 3, downs 0
+stage 26: Tank 180/180 Warrior 114/114 Ranger 78/78 Healer 96/96 | Zombie (splitting) 245, Ghoul 140, Zombie (regenerating) 245, Ghoul 140 | potions 5 food 4 dice 1
+order: Ranger 26, Healer 24, Ghoul 22, Ghoul 21, Zombie 18, Tank 13, Zombie 11, Warrior 9
+round 1
+  Ranger: Steady
+  Ranger Arrow Rain Zombie: rolls 7/11, needs 4: hit for 18 (227 left)
+  Ranger Arrow Rain Ghoul: rolls 7/11, needs 9: hit for 18 (122 left)
+  Ranger Arrow Rain Zombie: rolls 7/11, needs 4: hit for 18 (227 left)
+  Ranger Arrow Rain Ghoul: rolls 7/11, needs 9: hit for 18 (122 left)
+  Healer Strike Ghoul: rolls 19, needs 7: crit for 35 (87 left)
+    Ghoul: dazzled
+    Healer's Kindly Light: Tank has a d4 on its next roll
+  Ghoul Rend Tank: rolls 17, needs 11: hit, sidestepped: a graze for 32 (148 left)
+  Ghoul Bite Tank: rolls 10, needs 11: graze for 23 (125 left)
+  Zombie Bite Warrior: rolls 16/17, needs 9: hit, sidestepped: a graze for 21 (93 left)
+  Tank Slam Zombie: rolls 16, flips a 5 +1, needs 4: hit for 17 (210 left)
+    Zombie: stagger
+  Tank Slam Ghoul: rolls 16, flips a 5 +1, needs 9: hit for 17 (105 left)
+    Ghoul: stagger
+  Tank Slam Zombie: rolls 16, flips a 5 +1, needs 4: hit for 17 (210 left)
+    Zombie: stagger
+  Tank Slam Ghoul: rolls 16, flips a 5 +1, needs 9: hit for 17 (70 left)
+    Ghoul: stagger
+  Zombie Bite Warrior: rolls 19/12 -5, needs 9: graze for 21 (72 left)
+  Warrior: Onrush
+  Warrior Cleave Zombie: rolls 8, needs 4: hit for 34 (176 left)
+  Warrior Cleave Ghoul: rolls 8, reads a 13, needs 9: hit for 34 (71 left)
+  Warrior Cleave Zombie: rolls 8, reads a 13, needs 4: hit for 34 (176 left)
+  Warrior Cleave Ghoul: rolls 8, reads a 13, needs 9: hit for 34 (36 left)
+  Warrior Cleave Zombie: rolls 19, needs 4: crit for 64 (112 left)
+  Warrior Cleave Ghoul: rolls 19, needs 9: crit for 64 (7 left)
+  Warrior Cleave Zombie: rolls 19, needs 4: crit for 64 (112 left)
+  Warrior Cleave Ghoul: rolls 19, needs 9: crit for 64 (0 left)
+  Ranger: Follow Shot
+  Ranger Strike Ghoul: rolls 12, needs 9: hit for 26 (0 left)
+    Ranger's Kill Draw: 0 mana back
+round 2
+  Ranger Aimed Shot Zombie: rolls 18/6, needs 4: crit for 93 (19 left)
+    Ranger's Second Shaft: the next shot keeps the higher of two
+    Ranger's Second Shaft: 0 mana back
+  Ranger: Follow Shot
+  Ranger Strike Zombie: rolls 13/4, needs 4: hit for 26 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Zombie splits in two
+  Healer Revival (39 each)
+  Zombie Bite Tank: rolls 20/17 -5, needs 11: hit for 46 (118 left)
+  Tank Slam Zombie: rolls 4, needs 4: hit for 17 (95 left)
+  Tank Slam Zombie: rolls 4, needs 4: hit for 17 (81 left)
+  Tank Slam Zombie: rolls 4, needs 4: hit for 17 (81 left)
+  Warrior Heavy Blow Zombie: rolls 16, needs 4: hit for 65 (30 left)
+round 3
+  Ranger Skyfall Zombie: rolls 10/19, needs 4: crit for 59 (0 left)
+    Ranger's Second Shaft: the next shot keeps the higher of two
+  Ranger Skyfall Zombie: rolls 10/19, needs 4: crit for 59 (22 left)
+  Ranger Skyfall Zombie: rolls 10/19, needs 4: crit for 59 (22 left)
+    Ranger's Kill Draw: 0 mana back
+  Ranger: Follow Shot
+  Ranger Strike Zombie: rolls 18/4, flips a 3, needs 4: crit for 45 (0 left)
     Ranger's Second Shaft: the next shot keeps the higher of two
     Ranger's Kill Draw: 0 mana back
-  Ranger Aimed Shot Wolf: rolls 12/14, needs 8: hit for 52 (34 left)
-  Tank Strike Trork Chieftain: rolls 14, needs 10: hit for 23 (964 left)
-  Trork Chieftain Heavy Swing Tank: rolls 18, needs 11: hit, sidestepped: a graze for 58 (71 left)
-round 2
-  Wolf Bite Tank: rolls 13/13, needs 11: hit for 57 (14 left)
-    Healer: Vigil, Tank mended (27)
+  Healer Smite Zombie: rolls 20, needs 5: crit for 94 (0 left)
+    Healer: a weakness, 4 mana back
+-> won in 3 rounds, flips 2, downs 0
+stage 27: Tank 186/186 Warrior 114/114 Ranger 84/84 Healer 102/102 | Trork Chieftain 1023, Ghoul (vengeful) 149, Wolf (vengeful) 122 | potions 5 food 4 dice 0
+order: Tank 24, Warrior 20, Ghoul 20, Trork Chieftain 19, Wolf 13, Ranger 10, Healer 7
+round 1
+  Tank Slam Trork Chieftain: rolls 19, needs 10: crit for 31 (992 left)
+    Trork Chieftain: stagger
+  Tank Slam Ghoul: rolls 19, needs 9: crit for 31 (118 left)
+    Ghoul: stagger
+  Tank Slam Wolf: rolls 19, needs 8: crit for 31 (91 left)
+    Wolf: stagger
   Warrior: Onrush
-  Warrior Cleave Trork Chieftain: rolls 17, needs 10: crit for 68 (896 left)
-  Warrior Cleave Wolf: rolls 17, needs 8: crit for 68 (0 left)
+  Warrior Strike Ghoul: rolls 11, needs 9: hit for 37 (81 left)
+  Warrior Execute Wolf: rolls 8, needs 8: hit for 120 (0 left)
   Wolf, dying, hits Warrior for 79 (35 left)
-  Warrior Heavy Blow Trork Chieftain: rolls 17, needs 10: crit for 140 (756 left)
-  Healer Mend (31 each)
-  Ranger: Steady
-  Ranger Pinning Shot Trork Chieftain: rolls 20/11, needs 10: crit for 63 (693 left)
-    Trork Chieftain: stagger
-    Ranger's Second Shaft: the next shot keeps the higher of two
-    Ranger's Second Shaft: 4 mana back
-  Tank: Grit (95)
-  Tank Shield Bash Trork Chieftain: rolls 19, flips a 2, needs 10: crit for 47 (646 left)
-    Trork Chieftain: stagger
-    Tank's Goad: Trork Chieftain is goaded
-  Trork Chieftain Crush Tank: rolls 16/6 -5, needs 11: a miss
-round 3
-  Warrior drinks a potion (81)
-  Warrior Heavy Blow Trork Chieftain: rolls 14, needs 10: hit for 74 (572 left)
-  Healer Strike Trork Chieftain: rolls 2, needs 10: graze for 9 (563 left)
-  Ranger Aimed Shot Trork Chieftain: rolls 20/5, needs 10: crit for 116 (447 left)
-    Ranger's Second Shaft: the next shot keeps the higher of two
-    Ranger's Second Shaft: 3 mana back
-  Tank: Grit (132)
-  Tank Bastion
-  Trork Chieftain Sweep Tank: rolls 7/4, needs 11: graze for 16 (116 left)
-  Trork Chieftain Sweep Warrior: rolls 7/4, needs 9: a miss
-  Warrior: Payback
-  Warrior Strike Trork Chieftain: rolls 6, needs 10: graze for 20 (427 left)
-round 4
-  Warrior Heavy Blow Trork Chieftain: rolls 14, flips a 7, needs 10: hit for 74 (353 left)
-  Healer Revival (42 each)
-  Ranger Aimed Shot Trork Chieftain: rolls 7/12, needs 10: hit for 52 (301 left)
-  Tank Bulwark
-  Trork Chieftain Sweep Tank: rolls 12/15, needs 11: hit for 66 (158 left)
-  Trork Chieftain Sweep Warrior: rolls 12/15, needs 9: hit for 58 (104 left)
-  Trork Chieftain Sweep Tank: rolls 18, needs 11: hit for 66 (123 left)
-  Trork Chieftain Sweep Warrior: rolls 18, needs 9: hit, sidestepped: a graze for 29 (75 left)
-round 5
-  Warrior Strike Trork Chieftain: rolls 2, needs 10: a miss
-  Healer Ward on Warrior
-  Ranger: Steady
-  Ranger Aimed Shot Trork Chieftain: rolls 18/16, flips a 3, needs 10: crit for 93 (208 left)
-    Ranger's Second Shaft: the next shot keeps the higher of two
-    Ranger's Second Shaft: 3 mana back
-  Tank Shield Bash Trork Chieftain: rolls 19, flips a 2, needs 10: crit for 47 (161 left)
-    Trork Chieftain: stagger
-    Tank's Goad: Trork Chieftain is goaded
-  Ranger: Follow Shot
-  Ranger Strike Trork Chieftain: rolls 16/16, needs 10: hit for 26 (135 left)
-  Trork Chieftain Crush Tank: rolls 4/6 -5, needs 11: a miss
+  Ghoul Bite Warrior: rolls 13/7 -5, needs 9: a miss
   Trork Chieftain Howl
-round 6
-  Warrior Execute Trork Chieftain: rolls 13, needs 10: hit for 131 (4 left)
-  Healer Strike Trork Chieftain: rolls 8, needs 10: graze for 9 (0 left)
--> won in 6 rounds, flips 6, downs 0
-  Warrior: Heavy Blow becomes Quake Blow
-run Tank+Warrior+Ranger+Healer: cleared 27 lost - bought 24 mins 109.59666666666668
+  Ranger: Steady
+  Ranger Aimed Shot Ghoul: rolls 19/4, flips a 2, needs 9: crit for 93 (0 left)
+    Ranger's Second Shaft: the next shot keeps the higher of two
+    Ranger's Second Shaft: 3 mana back
+    Ranger's Kill Draw: 6 mana back
+  Ghoul, dying, hits Ranger for 69 (15 left)
+  Healer Mend (29 each)
+round 2
+  Tank Strike Trork Chieftain: rolls 3, needs 10: a miss
+  Warrior: Onrush
+  Warrior Heavy Blow Trork Chieftain: rolls 17, flips a 4, needs 10: crit for 128 (864 left)
+  Warrior Heavy Blow Trork Chieftain: rolls 6, needs 10: graze for 34 (830 left)
+  Trork Chieftain Crush Warrior: rolls 6/5 -5, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Trork Chieftain: rolls 5, needs 10: a miss
+  Ranger drinks a potion (49)
+  Ranger Aimed Shot Trork Chieftain: rolls 17/12, flips a 4, needs 10: crit for 93 (737 left)
+    Ranger's Second Shaft: the next shot keeps the higher of two
+    Ranger's Second Shaft: 0 mana back
+  Healer Ward on Warrior
+round 3
+  Tank Strike Trork Chieftain: rolls 14, needs 10: hit for 23 (714 left)
+  Warrior: Onrush
+  Warrior Heavy Blow Trork Chieftain: rolls 17, flips a 4, needs 10: crit for 128 (586 left)
+  Warrior Heavy Blow Trork Chieftain: rolls 13, needs 10: hit for 67 (519 left)
+  Trork Chieftain Heavy Swing Warrior: rolls 13/13, needs 9: hit, sidestepped: a graze for 51 (47 left)
+  Ranger Aimed Shot Trork Chieftain: rolls 17/20, needs 10: crit for 116 (403 left)
+    Ranger's Second Shaft: the next shot keeps the higher of two
+    Ranger's Second Shaft: 3 mana back
+  Healer Mend (29 each)
+round 4
+  Tank Bastion
+  Warrior Heavy Blow Trork Chieftain: rolls 11, needs 10: hit for 67 (336 left)
+  Trork Chieftain Sweep Tank: rolls 6/2, needs 11: a miss
+  Trork Chieftain Sweep Warrior: rolls 6/2, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Trork Chieftain: rolls 16, needs 10: hit for 37 (299 left)
+  Ranger Aimed Shot Trork Chieftain: rolls 19/14, needs 10: crit for 93 (206 left)
+    Ranger's Second Shaft: the next shot keeps the higher of two
+    Ranger's Second Shaft: 3 mana back
+  Ranger: Follow Shot
+  Ranger Strike Trork Chieftain: rolls 2/2, needs 10: a miss
+  Healer Strike Trork Chieftain: rolls 20, needs 10: crit for 35 (171 left)
+    Trork Chieftain: dazzled
+    Healer's Kindly Light: Ranger has a d4 on its next roll
+  Trork Chieftain Sweep Tank: rolls 5, needs 11: a miss
+  Trork Chieftain Sweep Warrior: rolls 5, needs 9: graze for 29 (47 left)
+round 5
+  Tank Bulwark
+  Warrior Execute Trork Chieftain: rolls 15, flips a 6, needs 10: hit for 120 (51 left)
+  Trork Chieftain Crush Tank: rolls 8, needs 11: graze for 70 (186 left)
+  Ranger: Steady
+  Ranger Aimed Shot Trork Chieftain: rolls 7/12 +4, needs 10: hit for 52 (0 left)
+    Ranger's Kill Draw: 6 mana back
+-> won in 5 rounds, flips 5, downs 0
+run Tank+Warrior+Ranger+Healer: cleared 27 lost - bought 23 mins 109.7966666666667
 run Ranger/Bear+Wolf+Owl, seed 2, SET=play RANGER=1
 stage 1: Ranger 48/48 Bear 90/90 Wolf 48/48 Owl 48/48 | Wolf 38, Skeleton Archer 43, Ghoul (swift) 43 | potions 0 food 2 dice 0
 order: Ghoul 26, Wolf 24, Ranger 22, Skeleton Archer 18, Wolf 17, Owl 13, Bear 10

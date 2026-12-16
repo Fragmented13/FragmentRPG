@@ -1489,10 +1489,11 @@ check("... a free shot that kills gives back what it cost (nothing), and the nex
 
 
 # Marked Prey: the conditions follow and tgt_quarry
-def prey(follow, by_her=True, holder=True):
+def prey(follow, by_her=True, holder=True, stag=False, quarry=True):
     rg, (tk,), (zc,) = ranger_side(["Trork Chieftain"], front="Tank")
     rcards(rg, {"Marked Prey": 1} if holder else {})
-    zc.quarry, zc.quarry_by = 3, (rg.slot if by_her else tk.slot)
+    zc.quarry, zc.quarry_by = (3, rg.slot if by_her else tk.slot) if quarry else (0, None)
+    zc.stag = stag
     lines = []
     M.attack(rg, [zc], M.SK["Strike"], M.Rng(seed_for(12)), lines.append, tally(), follow=follow)
     return "crit (painted)" in lines[0]
@@ -1500,14 +1501,18 @@ def prey(follow, by_her=True, holder=True):
 
 check("follow and tgt_quarry (Marked Prey): her Follow Shot that hits her Quarry is a crit",
       (prey(True), prey(False), prey(True, by_her=False), prey(True, holder=False)), (True, False, False, False))
+check("C5b, Marked Prey's second row: her Follow Shot that hits a staggered enemy is a crit, no Quarry needed; "
+      "not a plain shot, not without the card, not on an enemy neither staggered nor her Quarry",
+      (prey(True, stag=True, quarry=False), prey(False, stag=True, quarry=False), prey(True, holder=False, stag=True, quarry=False),
+       prey(True, quarry=False)), (True, False, False, False))
 # Heartseeker: an evolution's rows, tgt_status stagger and tgt_quarry
 hs_skill = dict(M.SK["Aimed Shot"], evo="Heartseeker")
 
 
-def heart(face, stag=False, quarry=False):
+def heart(face, stag=False, aim=None):
     rg, (tk,), (zc,) = ranger_side(["Trork Chieftain"], front="Tank")
     zc.stag = stag
-    zc.quarry, zc.quarry_by = (3, rg.slot) if quarry else (0, None)
+    zc.intents = [[M.SK["Bite"], rg if aim == "back" else tk]] if aim else []
     lines = []
     M.attack(rg, [zc], hs_skill, M.Rng(seed_for(face)), lines.append, tally())
     return "crit (painted)" in lines[0]
@@ -1515,14 +1520,9 @@ def heart(face, stag=False, quarry=False):
 
 check("Heartseeker: a 17 that hits a staggered enemy is a crit; a 16 is not, nor a 17 on an enemy that is neither",
       (heart(17, stag=True), heart(16, stag=True), heart(17)), (True, False, False))
-rg, (tk,), (zc,) = ranger_side(["Trork Chieftain"], front="Tank")
-zc.quarry, zc.quarry_by = 3, rg.slot
-hq = M.EVOS["Heartseeker"]["paints"][1]
-cq = dict(att=rg, tgt=zc, skl=hs_skill, deg=HIT, kept=17, before=set())
-check("... its Quarry row fires on a 17 at her own Quarry, not at one another laid (Quarry's own face makes a 17 a crit "
-      "there already)", (M.row_fires(rg, "Heartseeker", 1, 1, hq, cq), (setattr(zc, "quarry_by", tk.slot),
-      M.row_fires(rg, "Heartseeker", 1, 1, hq, cq))[1], M.crit_from(rg, (setattr(zc, "quarry_by", rg.slot), zc)[1]) <= 17),
-      (True, False, True))
+check("C5b, Heartseeker's second row: a 17 that hits an enemy whose shown move aims at her back rank is a crit; "
+      "a 16 is not, nor a 17 on one aiming at the front",
+      (heart(17, aim="back"), heart(16, aim="back"), heart(17, aim="front")), (True, False, False))
 check("Hailstorm: Arrow Rain reads the better side of the die after the first target", M.EVOS["Hailstorm"]["fields"],
       {"rest_best_side": 1})
 # Pinning Rain
@@ -1551,9 +1551,8 @@ check("the new names are known, and a tgt_aims other than back is refused",
       (M.card_errors(M.CARD_DATA), len(M.card_errors(dict(M.CARD_DATA, cards=[dict(M.CARDS["Warning Shot"], paints=[
           dict(M.CARDS["Warning Shot"]["paints"][0], **{"if": {"tgt_aims": "front"}})])], evolutions=[])))), ([], 1))
 rg9 = M.hero("Ranger", 9)
-check("Marked Prey is of no use once Quarry is let go (level 9), of use while she carries it (level 7)",
-      (M.card_fits(rg9, M.CARDS["Marked Prey"], M.carried("Ranger", 9)), M.card_fits(rg9, M.CARDS["Marked Prey"], M.carried("Ranger", 7))),
-      (False, True))
+check("C5b: Marked Prey is of use at every level from 3 (Pinning Shot carried), with or without Quarry on her bar",
+      [lv for lv in range(3, 16) if not M.card_fits(M.hero("Ranger", lv), M.CARDS["Marked Prey"], M.carried("Ranger", lv))], [])
 # the offer for a Ranger: 2,000 offers or more, no dead card, never one card twice, a knot by the third offer it could be
 r_offers = r_dead = r_twice = 0
 r_waits = []
