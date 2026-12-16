@@ -310,7 +310,7 @@ D = dict(
     DAZZLE_TURNS=2,     # with ELEMENTS: the Healer's light Strike's rider leaves Dazzle for this many turns; blows on a
     DAZZLE_FACE=1,      # dazzled target crit this many faces lower than the roller's own crit face (never below 16),
                         # and a dazzled Zombie cannot stand
-    ALLY_ANSWER=1,      # 1, with REACT: an ally answers a primer when it can, unless a member is under a third of its
+    ALLY_ANSWER=0,      # 1, with REACT: an ally answers a primer when it can, unless a member is under a third of its
                         # health and the ally can mend or guard it; 0 (Dec 16, after measuring): it counts a
                         # reaction's worth like any member and takes its best move
     SEER_LOW=6, SEER_HIGH=15,       # the Seer, as the simulated player keeps her: a kept die this low goes on an
