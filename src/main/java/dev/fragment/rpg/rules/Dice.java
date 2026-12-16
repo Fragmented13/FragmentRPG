@@ -156,6 +156,8 @@ public final class Dice {
         if (att.side == Unit.ENEMIES) return k.CRIT_FROM_FOE;
         int frm = k.CRIT_FROM;
         if (k.LUCK_PER_FACE > 0) frm = Math.min(frm, 20 - Math.min(k.CRIT_FACES, att.attrs[Stats.LUCK] / k.LUCK_PER_FACE));
+        double cf = Param.ustat(att, "crit_face", 0);      // a card's faces lower, never below 17
+        if (cf != 0) frm = Math.max(17, frm + (int) cf);
         return frm;
     }
 
@@ -255,7 +257,7 @@ public final class Dice {
         boolean chill = att.chill > 0 && !ice;
         int small = tgt.buffet > 0 ? (chill ? 2 : 1) : (chill ? -1 : 0);
         boolean rider = s.kw != null || (att.numbs && s.rend);
-        int rneed = spell || !rider ? NO_RIDER : tgt.ward + k.RIDER - k.BONUS;
+        int rneed = spell || !rider ? NO_RIDER : tgt.ward + k.RIDER - k.BONUS + (int) Param.sparam(att, s, "rider_off");
         return new Terms(spell, number - k.BONUS, rneed, Math.max(-1, Math.min(1, mode)), small, off);
     }
 
@@ -362,7 +364,7 @@ public final class Dice {
     /** kwLands with the chance as att uses the skill (the model's kw_lands with att). */
     public static boolean kwLands(Unit att, Skill s, boolean spell, int deg, int face, int rneed) {
         if (Param.sparam(att, s, "chance") >= 1.0) return deg > MISS;
-        if (deg < HIT) return false;
+        if (deg < HIT && !(deg == GRAZE && Param.sparam(att, s, "graze_kw") != 0)) return false;
         return spell || deg == CRIT || face >= rneed;
     }
 }

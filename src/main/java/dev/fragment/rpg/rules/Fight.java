@@ -53,6 +53,8 @@ public final class Fight {
         public final int[] powers = new int[UnitDef.Power.values().length];
         /** Undead a Daybreak cowed; enemy turns spent cowering; Zombies that stood back up; members a Rend numbed. */
         public int cowed, cowering, stoodBack, numbed;
+        /** The evolutions' deed counters a won fight adds, by seat (Rules.CARDS): chill_kills, buffets, undead_smites. */
+        public final java.util.Map<Integer, java.util.Map<String, Integer>> cdeeds = new java.util.TreeMap<>();
         public int sidesteps, stepIns, paybacks, afterglows, vigils;
         /**
          * The styles whose deeds were done in this fight (a run offers them from Rules.STYLE_FROM): a kill with a fire
@@ -106,6 +108,12 @@ public final class Fight {
     /** The enemy whose action a Payback's roll waits in; null when the pending roll is a member's own. */
     private Unit pendingEnemy;
     private boolean over;
+    /** The cards' rows, read where the model reads them (null-free: a fight with no card held reads nothing). */
+    private final Paint paint;
+    /** Free Strikes a paint queued, played when the move is whole (a Payback's first): the front plays first. */
+    private final java.util.ArrayDeque<Unit> strikes = new java.util.ArrayDeque<>();
+    /** Who picks a free Strike's target: the player that plays the fight (the simulated player's attack value), or none. */
+    public Player chooser;
 
     public Fight(Rules k, RulesData data, List<Unit> party, List<Unit> foes, Rng rng, Supplies supplies, FightLog log) {
         this(k, data, party, foes, rng, supplies, log, false);
@@ -124,6 +132,7 @@ public final class Fight {
         this.supplies = supplies != null ? supplies : new Supplies();
         this.log = log != null ? log : FightLog.NONE;
         this.ambush = ambush;
+        this.paint = new Paint(k, Cards.defaults(), this.log);
         List<Unit> all = new ArrayList<>(this.party);
         all.addAll(this.foes);
         int i = 0;
@@ -211,6 +220,13 @@ public final class Fight {
                 return;
             }
         }
+        paint.turnMark++;
+        if (u.skip > 0) {                   // a card's skip: no action, and a blow does not free it
+            u.skip--;
+            result.cowering++;
+            log.skips(u);
+            return;
+        }
         if (u.cower > 0) {                  // it cowers: no action, and the move it showed waits
             u.cower--;
             result.cowering++;
@@ -263,7 +279,11 @@ public final class Fight {
         if (!canPower()) return false;
         Unit u = waiting;
         quicked = true;
-        u.uses--;
+        if (u.classPower == UnitDef.Power.GRIT && Param.param(k, u, "GRIT_FREE") != 0 && !u.gritFree && u.hp < u.maxHp / 3.0) {
+            u.gritFree = true;              // a card's knot: once a fight, Grit under a third costs no use
+        } else {
+            u.uses--;
+        }
         if (u.classPower == UnitDef.Power.GRIT) u.hp = Math.min(u.maxHp, u.hp + Stats.round(Param.param(k, u, "GRIT") * u.maxHp));
         else u.mana = Math.min(u.maxMana, u.mana + Param.param(k, u, "DRAW") * u.maxMana);
         result.powers[u.classPower.ordinal()]++;
@@ -382,13 +402,14 @@ public final class Fight {
                     return;
                 }
                 finish(r);
+                if (!drain(key, null)) return;      // a free Strike waits for its flip
                 memberTail(u, key);
                 return;
             }
             case HEAL, REVIVE -> {
                 log.action(u, s, tgt);
                 double[] mult = Param.sparts(u, s, "mult");
-                int amt = Stats.round(u.magic * mult[0] * mult[1]);
+                int amt = Stats.round(u.magic * mult[0] * mult[1] * mendMore(u));
                 if (s.kind == Skill.Kind.REVIVE) {
                     for (Unit p : party) {
                         if (p.hp <= 0) {
@@ -399,9 +420,9 @@ public final class Fight {
                     allies = Dice.living(party);
                 }
                 if (s.target == Skill.Target.ALLIES) {
-                    for (Unit p : allies) p.hp = Math.min(p.maxHp, p.hp + amt);
+                    for (Unit p : allies) paint.mend(u, p, amt);
                 } else {
-                    tgt.hp = Math.min(tgt.maxHp, tgt.hp + amt);
+                    paint.mend(u, tgt, amt);
                 }
                 if (u.style == UnitDef.Style.DAWN) u.dawn = true;       // a mend owes the Dawn Priest two dice on her next Smite
                 log.heal(u, s, amt);
@@ -409,14 +430,14 @@ public final class Fight {
             case SHIELD -> {
                 log.action(u, s, tgt);
                 double[] mult = Param.sparts(u, s, "mult");
-                tgt.shield = Math.max(tgt.shield, u.magic * mult[0] * mult[1]);
+                tgt.shield = Math.max(tgt.shield, u.magic * mult[0] * mult[1] * shieldMore(u));
                 tgt.shieldT = (int) Param.sparam(u, s, "turns");
                 log.shield(u, s, tgt);
             }
             case BULWARK -> {
                 log.action(u, s, null);
                 double[] mult = Param.sparts(u, s, "mult");
-                u.shield = Math.max(u.shield, mult[0] * u.maxHp * mult[1]);
+                u.shield = Math.max(u.shield, mult[0] * u.maxHp * mult[1] * shieldMore(u));
                 u.shieldT = (int) Param.sparam(u, s, "turns");
                 log.used(u, s);
             }
@@ -474,6 +495,7 @@ public final class Fight {
         }
         if (r.holds()) finishHold(r);
         else finish(r);
+        if (!drain(key, enemy)) return;     // another free Strike waits for its flip
         if (enemy != null) {            // it was a Payback's Strike: the enemy's action goes on
             waiting = null;
             enemyTail(enemy);
@@ -506,6 +528,7 @@ public final class Fight {
 
     /** Plays the whole fight with a player who answers at once. */
     public Result play(Player player) {
+        if (chooser == null) chooser = player;
         for (Unit u = advance(); u != null; u = advance()) {
             switch (ask) {
                 case ORDER -> {
@@ -541,6 +564,7 @@ public final class Fight {
     private void startRound() {
         round++;
         result.rounds = round;
+        paint.roundMark = round;
         log.round(round);
         for (Unit p : party) {
             p.stepped = false;
@@ -660,10 +684,15 @@ public final class Fight {
             dice = two ? new int[]{first, rng.d20()} : new int[]{first};
         }
         int chill = att.chill > 0 && !Dice.iced(att) ? rng.d4() : 0;
+        int bless = 0;
+        if (att.d4Owed && s.kind != Skill.Kind.HOLD) {         // a card's d4, drawn with the roll it sits on
+            att.d4Owed = false;
+            bless = rng.d4();
+        }
         int[] buffs = new int[terms.length];
         for (int i = 0; i < buffs.length; i++) buffs[i] = targets.get(i).buffet > 0 ? rng.d4() : 0;
         if (att.style == UnitDef.Style.DAWN && att.dawn && s.smite) result.dawnSmites++;
-        Roll r = new Roll(k, att, s, targets, terms, dice, chill, buffs);
+        Roll r = new Roll(k, att, s, targets, terms, dice, chill, bless, buffs);
         for (Unit step : steps) {       // the round's first attack on another party member: read, and so used
             step.stepped = true;
             step.steps++;
@@ -732,6 +761,11 @@ public final class Fight {
             }
             log.held(r, o, held);
         }
+        Unit u = r.actor;
+        if (Param.param(k, u, "DAWN_MEND") != 0) {             // a card's knot: Daybreak also mends each other ally by Vigil's amount
+            for (Unit p : u.team) if (p.hp > 0 && p != u) paint.mend(u, p, paint.vigilAmount(u));
+            log.painted(u, "Dawnward", "the party is mended");
+        }
         spent(r.actor);
     }
 
@@ -751,12 +785,22 @@ public final class Fight {
             spent(att);
             return;
         }
+        if (att.side == Unit.ENEMIES && !out.isEmpty() && k.CARDS != 0 && paint.foe(att, out.get(0).kept)) {   // a card's lose_action
+            spent(att);
+            return;
+        }
         // her spell's die, as it lies after any flip
         boolean glow = att.reaction == UnitDef.Reaction.AFTERGLOW && Param.sparam(att, s, "cost") > 0 && !out.isEmpty() && out.get(0).terms.spell()
                 && out.get(0).kept >= Param.param(k, att, "AFTERGLOW");
         Unit pay = null;
-        for (Roll.Reading o : out) {
+        boolean paints = Paint.painter(att, s);
+        List<Unit> hitList = new ArrayList<>(), queued = new ArrayList<>();
+        for (Roll.Reading o : out) if (o.degree > Dice.MISS) hitList.add(o.target);
+        int[] dealt = new int[out.size()];
+        for (int idx = 0; idx < out.size(); idx++) {
+            Roll.Reading o = out.get(idx);
             Unit tgt = o.target;
+            Paint.Blow c = paints ? new Paint.Blow(att, tgt, s, o.degree, o.kept, hitList, queued, r.free, o.damage) : null;
             result.degrees[att.side][o.degree]++;
             if (tgt.side == Unit.PARTY) result.aimed[Dice.inFront(tgt) ? 0 : 1]++;
             if (tgt.reaction == UnitDef.Reaction.PAYBACK && !tgt.paid && att.side == Unit.ENEMIES && o.kept <= Param.param(k, tgt, "PAYBACK")) {
@@ -764,9 +808,21 @@ public final class Fight {
             }
             if (o.degree == Dice.MISS) {
                 log.miss(r, o);
+                if (c != null) paint.paint(att, c, "post");
                 continue;
             }
             int deg = o.degree, dmg = o.damage;
+            boolean paintedCrit = false;
+            double more = 0.0;
+            if (c != null) {                // the rows that make a hit a crit or add a share, read before damage
+                double[] pre = paint.paint(att, c, "pre");
+                more = pre[0];
+                if (pre[1] != 0 && deg == Dice.HIT) {
+                    deg = Dice.CRIT;
+                    paintedCrit = true;
+                    dmg = Math.max(1, Stats.round(Dice.damage(k, att, tgt, s) * Dice.critMult(k, att, o.kept)));
+                }
+            }
             boolean side = false;
             if (deg >= Dice.HIT && Dice.sidesteps(k, tgt, dmg)) {          // a heavy blow is stepped out of: it grazes
                 tgt.sides--;
@@ -777,38 +833,39 @@ public final class Fight {
             }
             boolean light = false;
             if (att.style == UnitDef.Style.CRUSADER && !att.smote && deg >= Dice.HIT) {
-                int more = Stats.round(dmg * (1.0 + Param.param(k, att, "SMITE")));
+                int smote = Stats.round(dmg * (1.0 + Param.param(k, att, "SMITE")));
                 double left = tgt.hp + tgt.shield;
-                if (deg == Dice.CRIT || tgt.big || (dmg < left && left <= more)) {      // he smites a crit, a big one, or a
+                if (deg == Dice.CRIT || tgt.big || (dmg < left && left <= smote)) {     // he smites a crit, a big one, or a
                     att.smote = true;                                                   // blow the smite makes a kill
                     light = true;
-                    dmg = more;
+                    dmg = smote;
                     result.smites++;
                 }
             }
+            if (more != 0) dmg = Math.max(1, Stats.round(dmg * (1.0 + more)));      // after every other factor; two keep the larger
             if (tgt.style == UnitDef.Style.JUGGERNAUT && deg >= Dice.HIT) tgt.jugh = Math.min((int) Param.param(k, tgt, "JUG_MAX"), tgt.jugh + 1);
             if (tgt.mayBe(UnitDef.Style.JUGGERNAUT) && deg >= Dice.HIT && ++tgt.blows >= 5) result.deeds.add(UnitDef.Style.JUGGERNAUT);
-            boolean burning = tgt.burnT > 0;
+            boolean burning = tgt.burnT > 0, chilled = tgt.chill > 0;
             if (tgt.side == Unit.PARTY) result.hurt[Dice.inFront(tgt) ? 0 : 1] += Math.min(dmg, tgt.hp + tgt.shield);
             double soaked = deal(tgt, dmg, att);
             tgt.sigc = Math.min(100, tgt.sigc + k.SIG_PER_HIT);
-            log.hit(r, o, dmg, soaked, side, light);
+            dealt[idx] = dmg;
+            log.hit(r, o, dmg, soaked, side, light, paintedCrit, more);
             // a Healer's Vigil: a blow that leaves an ally low is answered with a mend, by the first in seat order whose
             // Vigil is ready (each has her own, once a round)
             Unit h = null;
-            for (Unit c : tgt.keepers) {
-                if (c != tgt && Param.param(k, c, "VIGIL") > 0 && !c.vigiled && c.hp > 0 && att.side == Unit.ENEMIES
-                        && tgt.hp > 0 && tgt.hp < Param.param(k, c, "VIGIL_AT") * tgt.maxHp && c.mana >= Param.param(k, c, "VIGIL_MANA")) {
-                    h = c;
+            for (Unit cand : tgt.keepers) {
+                if (cand != tgt && Param.param(k, cand, "VIGIL") > 0 && !cand.vigiled && cand.hp > 0 && att.side == Unit.ENEMIES
+                        && tgt.hp > 0 && tgt.hp < Param.param(k, cand, "VIGIL_AT") * tgt.maxHp && cand.mana >= Param.param(k, cand, "VIGIL_MANA")) {
+                    h = cand;
                     break;
                 }
             }
             if (h != null) {
                 h.vigiled = true;
                 h.mana -= Param.param(k, h, "VIGIL_MANA");
-                double[] vigil = Param.pparts(k, h, "VIGIL");
-                int mend = Stats.round(h.magic * vigil[0] * vigil[1]);      // the model's order: magic * VIGIL * mul
-                tgt.hp = Math.min(tgt.maxHp, tgt.hp + mend);
+                int mend = paint.vigilAmount(h);      // the model's order: magic * VIGIL * mul
+                paint.mend(h, tgt, mend);
                 if (h.style == UnitDef.Style.DAWN) h.dawn = true;
                 result.vigils++;
                 log.vigil(h, tgt, mend);
@@ -824,6 +881,15 @@ public final class Fight {
                 if (att.mayBe(UnitDef.Style.FIRE) && s.element == Skill.Element.FIRE) result.deeds.add(UnitDef.Style.FIRE);
                 if (att.mayBe(UnitDef.Style.CRUSADER) && tgt.undead) result.deeds.add(UnitDef.Style.CRUSADER);
                 if (att.style == UnitDef.Style.FIRE && burning) spread(tgt);
+                if (k.CARDS != 0) {             // the evolutions' deeds, counted per hero (seat) in the run
+                    if (chilled && tgt.side == Unit.ENEMIES) cdeed(att, "chill_kills");
+                    if (tgt.undead && s.smite) cdeed(att, "undead_smites");
+                }
+            }
+            if (c != null && tgt.hp == 0) {
+                c.dmg = dmg;
+                c.kill = true;
+                paint.paint(att, c, "kill");
             }
             if (att.numbs && s.rend && tgt.hp > 0 && deg >= Dice.HIT && (deg == Dice.CRIT || o.face >= o.terms.rneed())) {
                 tgt.numb = 1;
@@ -838,7 +904,10 @@ public final class Fight {
                         tgt.burnD = Math.max(tgt.burnD, k.BURN_MULT * att.magic * att.out);
                     }
                     case CHILL -> tgt.chill = Math.max(tgt.chill, (int) Param.sparam(att, s, "turns"));
-                    case BUFFET -> tgt.buffet = Math.max(tgt.buffet, (int) Param.sparam(att, s, "turns"));
+                    case BUFFET -> {
+                        tgt.buffet = Math.max(tgt.buffet, (int) Param.sparam(att, s, "turns"));
+                        if (k.CARDS != 0 && att.hero) cdeed(att, "buffets");
+                    }
                     case STAGGER -> {
                         if (tgt.steady == 0) tgt.stag = true;
                         else applied = false;
@@ -858,13 +927,19 @@ public final class Fight {
                 result.faceChills++;
                 log.byFace(att, tgt, Skill.Keyword.CHILL, o.kept);
             }
+            if (c != null) {                // every other row, after the damage and the model's own rider
+                c.dmg = dmg;
+                c.deg = deg;
+                paint.paint(att, c, "post");
+            }
         }
         if (att.style == UnitDef.Style.DAWN && s.smite) att.dawn = false;
         spent(att);
         if (glow) {                     // the spell lands again on whom it struck, at a share of what it did
             result.afterglows++;
             if (k.ECHO > 0) {               // a switch (0: the first draft): plain Rules, as the model reads it
-                for (Roll.Reading o : out) {
+                for (int idx = 0; idx < out.size(); idx++) {
+                    Roll.Reading o = out.get(idx);
                     Unit tgt = o.target;
                     if (o.degree == Dice.MISS || tgt.hp <= 0) continue;
                     int more = Math.max(1, Stats.round(o.damage * Param.param(k, att, "ECHO")));
@@ -875,20 +950,68 @@ public final class Fight {
                         tgt.killer = null;
                         result.stoodBack++;
                     }
+                    if (paints && tgt.hp == 0) {        // an Afterglow is a blow of its own: its kill rows are read
+                        Paint.Blow c = new Paint.Blow(att, tgt, s, o.degree, o.kept, List.of(tgt), queued, r.free, more);
+                        c.kill = true;
+                        c.afterglow = true;
+                        paint.paint(att, c, "kill");
+                    }
                 }
             }
         }
+        for (int i = queued.size() - 1; i >= 0; i--) strikes.addFirst(queued.get(i));     // played when the move is whole, a Payback's first
         if (pay != null && pay.hp > 0 && att.hp > 0 && Dice.cands(k, pay, data.strike(), att.team).contains(att)) {
             pay.paid = true;
             result.paybacks++;
             log.payback(pay, att);
-            Roll back = roll(pay, List.of(att), data.strike());
+            Roll back = roll(pay, List.of(att), Param.param(k, pay, "PAYBACK_HEAVY") != 0 ? data.skill("Heavy Blow") : data.strike());
             if (pay.hero && pay.flips > 0) {
                 wait(back, null, att, pay);
                 return;
             }
             finish(back);
         }
+    }
+
+    /** One of the evolutions' deed counters of the hero in this seat, for this fight. */
+    private void cdeed(Unit att, String what) {
+        result.cdeeds.computeIfAbsent(att.slot, x -> new java.util.TreeMap<>()).merge(what, 1, Integer::sum);
+    }
+
+    /** A share more on the heals u makes (a card's "heal"): 1.0 with none. */
+    private static double mendMore(Unit u) {
+        double h = Param.ustat(u, "heal", 0);
+        return h != 0 ? 1.0 + h : 1.0;
+    }
+
+    private static double shieldMore(Unit u) {
+        double h = Param.ustat(u, "shield", 0);
+        return h != 0 ? 1.0 + h : 1.0;
+    }
+
+    /**
+     * Plays the free Strikes a paint queued, each at the living enemy its holder's player would strike (the simulated
+     * player's attack value; with none, the one it would hurt most). False when one waits for its flip: the action's
+     * key or the enemy whose turn it is goes with it, and flip() drains on.
+     */
+    private boolean drain(Key key, Unit enemy) {
+        while (!strikes.isEmpty()) {
+            Unit u = strikes.poll();
+            if (u.hp <= 0) continue;
+            List<Unit> pool = new ArrayList<>();
+            for (Unit f : Dice.cands(k, u, data.strike(), u.opp)) if (f.hp > 0) pool.add(f);
+            if (pool.isEmpty()) continue;
+            Unit f = chooser != null ? chooser.freeStrike(this, u, pool) : Player.hardest(this, u, pool);
+            log.freeStrike(u);
+            Roll r = roll(u, List.of(f), data.strike());
+            r.free = true;
+            if (u.hero && u.flips > 0) {
+                wait(r, key, enemy, u);
+                return false;
+            }
+            finish(r);
+        }
+        return true;
     }
 
     /** After a member's action: Signature charge, the tallies, what the fallen leave, and an Onrush's second action. */
@@ -930,6 +1053,7 @@ public final class Fight {
                     if (!tg.isEmpty()) {
                         log.action(e, s, null);
                         finish(roll(e, tg, s));
+                        if (ask == Ask.NONE) drain(null, e);
                     }
                 } else {
                     Unit tgt = it.target;
@@ -941,10 +1065,14 @@ public final class Fight {
                         }
                     }
                     if (taunter != null) tgt = taunter;
-                    else if (tgt == null || tgt.hp <= 0 || !Dice.cands(k, e, s, party).contains(tgt)) tgt = Intent.pickTarget(k, e, s, party, rng);     // chosen again
+                    else if (e.goadN > 0 && e.goadBy != null && e.goadBy.hp > 0 && Dice.cands(k, e, s, party).contains(e.goadBy)) {
+                        tgt = e.goadBy;                 // a card's goad: its next attack goes at him
+                        e.goadN--;
+                    } else if (tgt == null || tgt.hp <= 0 || !Dice.cands(k, e, s, party).contains(tgt)) tgt = Intent.pickTarget(k, e, s, party, rng);     // chosen again
                     if (tgt != null) {
                         log.action(e, s, tgt);
                         finish(roll(e, List.of(tgt), s));
+                        if (ask == Ask.NONE) drain(null, e);
                     }
                 }
             }

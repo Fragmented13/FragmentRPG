@@ -26,11 +26,12 @@ public final class Param {
     public static final List<String> KEYS = List.of("POWER_USES", "GRIT", "GRIT_BELOW", "ONRUSH", "DRAW", "DRAW_BELOW",
             "DAYBREAK", "STEP_IN", "PAYBACK", "AFTERGLOW", "ECHO", "VIGIL", "VIGIL_AT", "VIGIL_MANA", "FIRE_FROM", "FIRE_TO",
             "ICE_LOSE", "ICE_FROM", "ICE_TO", "BERSERK", "BERSERK_AT", "BERSERK_BOTH", "SMITE", "CRUSADE_COVER", "JUG_MAX",
-            "JUG_ARMOUR", "SEER_LOW", "SEER_HIGH");
+            "JUG_ARMOUR", "SEER_LOW", "SEER_HIGH", "PAYBACK_HEAVY", "OVERHEAL_SHIELD", "DAWN_MEND", "GRIT_FREE");
     /** The model's keys Java has no rule for (held drafts): never read here. */
     public static final List<String> HELD = List.of("RAISE", "RAISE_USES", "JUG_DMG");
-    public static final List<String> STATS = List.of("armour", "ward", "max_hp", "max_mana", "flips", "sides", "taken", "flow", "taunt");
-    public static final List<String> SKILL_FIELDS = List.of("mult", "cost", "turns", "chance");
+    public static final List<String> STATS = List.of("armour", "ward", "max_hp", "max_mana", "flips", "sides", "taken", "flow", "taunt",
+            "crit_face", "heal", "shield");
+    public static final List<String> SKILL_FIELDS = List.of("mult", "cost", "turns", "chance", "graze_kw", "rider_off");
 
     private static final Map<String, Field> FIELDS = new HashMap<>();
 
@@ -88,6 +89,8 @@ public final class Param {
             case "cost" -> s.cost;
             case "turns" -> s.turns;
             case "chance" -> s.chance;
+            case "graze_kw" -> s.grazeKw;
+            case "rider_off" -> s.riderOff;
             default -> throw new IllegalArgumentException("not a skill's field: " + field);
         };
     }
@@ -95,9 +98,14 @@ public final class Param {
     /** The keys a skill's field answers to, in the model's order (it does not matter: a modifier's own order counts). */
     static String[] keys(Skill s, String field) {
         String kind = s.kind.name().toLowerCase(Locale.ROOT);
-        if (s.element == null) return new String[]{field + "@" + s.name, field + "@kind:" + kind, field + "@all"};
-        return new String[]{field + "@" + s.name, field + "@kind:" + kind, field + "@all",
-                field + "@element:" + s.element.name().toLowerCase(Locale.ROOT)};
+        List<String> k = new ArrayList<>(6);
+        k.add(field + "@" + s.name);            // an evolved skill keeps its base's name
+        k.add(field + "@kind:" + kind);
+        k.add(field + "@all");
+        k.add(field + "@target:" + s.target.name().toLowerCase(Locale.ROOT));
+        if (s.element != null) k.add(field + "@element:" + s.element.name().toLowerCase(Locale.ROOT));
+        if (s.kw != null) k.add(field + "@kw:" + s.kw.word);
+        return k.toArray(new String[0]);
     }
 
     private static List<Mod> of(Unit u, String... keys) {

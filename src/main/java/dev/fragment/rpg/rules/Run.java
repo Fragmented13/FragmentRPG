@@ -267,6 +267,7 @@ public final class Run {
      */
     private void grow(int to) {
         int from = level;
+        if (k.CARDS != 0) offerCards(from, to);     // before the party grows, as the model's pick_ups
         level = to;
         List<Unit> grown = build(level);
         for (int i = 0; i < grown.size(); i++) {
@@ -274,7 +275,7 @@ public final class Run {
             u.carry(old);
             if (!u.hero) continue;
             List<Skill> now = u.def.kitAt(to), bar = new ArrayList<>();
-            for (Skill s : old.kit) if (now.contains(s)) bar.add(s);
+            for (Skill s : old.kit) if (now.contains(s.plain())) bar.add(s.plain());
             for (Skill s : u.def.learned(from, to)) {
                 int beside = 0;
                 for (Skill b : bar) if (!b.strike) beside++;
@@ -282,6 +283,7 @@ public final class Run {
                 else asks.add(new Learn(u, s));
             }
             u.kit = List.copyOf(bar);
+            if (k.CARDS != 0) evolveKit(u);
         }
         party = grown;
         minutes += k.MIN_LEVELUP;
@@ -327,6 +329,8 @@ public final class Run {
         Door[] two = doors();
         if (!asks.isEmpty()) throw new IllegalStateException(asks.peek().member().name + " has a skill to let go first");
         if (!offers.isEmpty()) throw new IllegalStateException(offers.peek().member().name + " has a style to take or leave first");
+        if (!cardOffers.isEmpty()) throw new IllegalStateException("a card offer waits for its answer first");
+        if (!evolved.isEmpty()) throw new IllegalStateException("an evolution waits for its answer first");
         if (two == null ? taken != Door.PLAIN : taken != two[0] && taken != two[1]) throw new IllegalArgumentException("that door is not here");
         Stage st = stages.get(index);
         if (two != null) minutes += k.MIN_DOOR;
@@ -389,6 +393,18 @@ public final class Run {
             restore();
             return;
         }
+        if (k.CARDS != 0) {                 // the evolutions' deeds of a won fight, by seat; then, after a mini-boss or a boss
+            cards.count(f.result.cdeeds);
+            if (st.kind != Stage.Kind.NORMAL && k.EVOLVE != 0) {
+                for (CardRun.Evolved e : cards.evolve(k, pool(), party)) {
+                    Unit u = party.get(e.seat());
+                    u.evos.add(e.evo());
+                    evolveKit(u);
+                    evolved.add(e);
+                    notes.add("  " + u.name + ": " + pool().evo(e.evo()).base() + " becomes " + e.evo());
+                }
+            }
+        }
         if (st.stage >= k.STYLE_FROM) offer(f.result.deeds);
         int found = st.kind != Stage.Kind.NORMAL ? k.FOOD_BIG : rng.unit() < k.FOOD_DROP ? 1 : 0;
         if (door == Door.ELITE) found += k.FOOD_ELITE;
@@ -427,6 +443,7 @@ public final class Run {
 
     /** The party's rest after a win. A camp is also where a level-up for the next stage comes. */
     public void rest(Rest rest) {
+        if (!evolved.isEmpty()) throw new IllegalStateException("an evolution waits for its answer first");
         if (!offers.isEmpty()) throw new IllegalStateException(offers.peek().member().name + " has a style to take or leave first");
         if (!may(rest)) throw new IllegalArgumentException("the party cannot " + rest.name().toLowerCase(java.util.Locale.ROOT) + " here");
         Stage nxt = stages.get(index);
@@ -482,6 +499,8 @@ public final class Run {
         if (!resting || !rested) throw new IllegalStateException("the party has not rested");
         if (!asks.isEmpty()) throw new IllegalStateException(asks.peek().member().name + " has a skill to let go first");
         if (!offers.isEmpty()) throw new IllegalStateException(offers.peek().member().name + " has a style to take or leave first");
+        if (!cardOffers.isEmpty()) throw new IllegalStateException("a card offer waits for its answer first");
+        if (!evolved.isEmpty()) throw new IllegalStateException("an evolution waits for its answer first");
         resting = false;
         rested = false;
         camped = false;
@@ -513,6 +532,8 @@ public final class Run {
     public void settle(Player player) {
         for (Learn l = learning(); l != null; l = learning()) leave(player.leave(this, l));
         for (Offer o = offer(); o != null; o = offer()) become(player.style(this, o));
+        for (CardRun.Offer o = cardOffer(); o != null; o = cardOffer()) pickCard(player.card(this, o));
+        for (CardRun.Evolved e = evolution(); e != null; e = evolution()) evolve(player.evolve(this, e));
     }
 
     /**
@@ -521,7 +542,7 @@ public final class Run {
      */
     private void offer(java.util.Set<UnitDef.Style> deeds) {
         for (UnitDef.Style st : UnitDef.Style.values()) if (deeds.contains(st)) deedsDone.add(st);
-        if (k.STYLES == 0 || deeds.isEmpty()) return;
+        if (k.STYLES == 0 || k.CARDS != 0 || deeds.isEmpty()) return;     // CARDS: no style mid-run (the deeds still count)
         for (Unit p : party) {
             if (!p.hero || p.style != null || p.def.styles.isEmpty()) continue;
             List<UnitDef.Style> may = new ArrayList<>(2);
@@ -576,7 +597,7 @@ public final class Run {
         if (seat < 0 || seat >= started.length || !member.mayBe(style)) throw new IllegalArgumentException(member.name + " has no style " + style);
         started[seat] = style;
         member.style = style;
-        if (k.TRADES != 0) party.set(seat, build(level).get(seat));     // the subclass with its price, from the start
+        if (k.trades()) party.set(seat, build(level).get(seat));     // the subclass with its price, from the start
         save();
     }
 
@@ -595,7 +616,7 @@ public final class Run {
         for (int i = 0; i < started.length; i++) {
             UnitDef.Style st = started[i];
             if (st == null) continue;
-            if (k.TRADES != 0) {
+            if (k.trades()) {
                 Unit u = Unit.hero(k, heroes.get(i).priced(st), level);
                 u.style = st;
                 u.mods.addAll(heroes.get(i).trade(st).mods());
@@ -607,7 +628,144 @@ public final class Run {
                 out.get(i).style = st;
             }
         }
+        if (k.CARDS != 0) for (int i = 0; i < heroes.size(); i++) wear(out.get(i), i);
         return out;
+    }
+
+    /**
+     * A hero wears the run's cards for its seat (the model's wear() with CARDS): its cards and evolutions, its modifiers
+     * (its subclass's price, kept across a level-up, then its cards'), its own stats again, its power's uses, and each
+     * evolution on the bar in its base skill's place.
+     */
+    private void wear(Unit u, int seat) {
+        u.cards.clear();
+        u.cards.putAll(cards.held(seat));
+        u.evos.clear();
+        u.evos.addAll(cards.evos.getOrDefault(seat, List.of()));
+        u.mods.clear();
+        UnitDef.Style st = started[seat];
+        if (st != null && k.trades()) u.mods.addAll(heroes.get(seat).trade(st).mods());
+        u.mods.addAll(pool().mods(u.cards));
+        u.restat();
+        u.usesMax = u.classPower != null ? (int) Param.param(k, u, "POWER_USES") : 0;
+        evolveKit(u);
+    }
+
+    /** Each evolution the hero holds takes its base skill's place on the bar, with the base's name and its own fields. */
+    private void evolveKit(Unit u) {
+        if (u.evos.isEmpty()) return;
+        List<Skill> bar = new ArrayList<>(u.kit);
+        for (String e : u.evos) {
+            Cards.Evo evo = pool().evo(e);
+            for (int i = 0; i < bar.size(); i++) {
+                if (bar.get(i).name.equals(evo.base()) && bar.get(i).evo == null) bar.set(i, bar.get(i).evolved(e, evo.fields()));
+            }
+        }
+        u.kit = List.copyOf(bar);
+    }
+
+    private static Cards pool() {
+        return Cards.defaults();
+    }
+
+    /** The run's cards by seat (Rules.CARDS): what each hero took, the knots' waits, its evolutions and deed counters. */
+    private CardRun cards = new CardRun();
+    private CardRun savedCards = new CardRun();
+    /** The offers made at the last level-up, each with the simulated player's pick taken, waiting for the player's word. */
+    private final ArrayDeque<CardRun.Offer> cardOffers = new ArrayDeque<>();
+    /** Evolutions taken after the last mini-boss or boss, waiting for the player's word ("Not now" gives one back). */
+    private final ArrayDeque<CardRun.Evolved> evolved = new ArrayDeque<>();
+    /** What the cards did that a run's log says: each offer, a potion for none, each evolution. Taken by {@link #notes()}. */
+    private final List<String> notes = new ArrayList<>();
+
+    /** The lines the cards left since the last call (offers, evolutions), for a run's log; then gone. */
+    public List<String> notes() {
+        List<String> out = List.copyOf(notes);
+        notes.clear();
+        return out;
+    }
+
+    /** The cards a hero in this seat holds, id to rank, in the order taken. */
+    public java.util.Map<String, Integer> cards(int seat) {
+        return java.util.Collections.unmodifiableMap(cards.held(seat));
+    }
+
+    /** The evolutions the hero in this seat holds. */
+    public List<String> evolutions(int seat) {
+        return List.copyOf(cards.evos.getOrDefault(seat, List.of()));
+    }
+
+    /** The evolutions' deed counters of the hero in this seat. */
+    public java.util.Map<String, Integer> deedCounts(int seat) {
+        return java.util.Collections.unmodifiableMap(cards.deeds.getOrDefault(seat, java.util.Map.of()));
+    }
+
+    /** The offers since a knot first could be taken that showed none, for the hero in this seat. */
+    public int knotWait(int seat) {
+        return cards.knotWait.getOrDefault(seat, 0);
+    }
+
+    /** The next card offer waiting for the player's word (the simulated player's pick already taken); null for none. */
+    public CardRun.Offer cardOffer() {
+        return cardOffers.peek();
+    }
+
+    /**
+     * The player's word on {@link #cardOffer()}: the slot it takes. Another slot than the simulated player's takes that
+     * card in its place (a rank given back, a rank more of this one); nothing is drawn.
+     */
+    public void pickCard(int slot) {
+        CardRun.Offer o = cardOffers.peek();
+        if (o == null) throw new IllegalStateException("no card is offered");
+        if (slot < 0 || slot >= o.slots().size()) throw new IllegalArgumentException("no card in slot " + slot);
+        cardOffers.poll();
+        String take = o.slots().get(slot);
+        if (!take.equals(o.taken())) {
+            java.util.LinkedHashMap<String, Integer> got = cards.held(o.seat());
+            int r = got.getOrDefault(o.taken(), 0) - 1;
+            if (r <= 0) got.remove(o.taken());
+            else got.put(o.taken(), r);
+            got.merge(take, 1, Integer::sum);
+            wear(party.get(o.seat()), o.seat());
+        }
+    }
+
+    /** The next evolution taken after a mini-boss or a boss, waiting for the player's word; null for none. */
+    public CardRun.Evolved evolution() {
+        return evolved.peek();
+    }
+
+    /** The player's word on {@link #evolution()}: false ("Not now") gives it back, to be offered again after the next. */
+    public void evolve(boolean take) {
+        CardRun.Evolved e = evolved.poll();
+        if (e == null) throw new IllegalStateException("no evolution is offered");
+        if (take) return;
+        cards.evos.getOrDefault(e.seat(), new ArrayList<>()).remove(e.evo());
+        Unit u = party.get(e.seat());
+        u.evos.remove(e.evo());
+        List<Skill> bar = new ArrayList<>(u.kit);
+        for (int i = 0; i < bar.size(); i++) if (e.evo().equals(bar.get(i).evo)) bar.set(i, bar.get(i).plain());
+        u.kit = List.copyOf(bar);
+    }
+
+    /** At each even level past from up to to, each hero in seat order is offered cards (the model's pick_ups with CARDS). */
+    private void offerCards(int from, int to) {
+        for (int lv = from + 1; lv <= to; lv++) {
+            if (lv % 2 != 0) continue;
+            for (int seat = 0; seat < heroes.size(); seat++) {
+                Unit p = party.get(seat);
+                UnitDef def = started[seat] != null && k.trades() ? heroes.get(seat).priced(started[seat]) : heroes.get(seat);
+                CardRun.Offer o = cards.offer(k, pool(), p, seat, lv, def.carriedAt(lv, k.CARRY), rng);
+                if (o == null) {
+                    supplies.potions = Math.min(k.POTIONS_MAX, supplies.potions + 1);
+                    notes.add("  " + p.name + " at level " + lv + ": nothing to offer, takes a potion");
+                    continue;
+                }
+                cardOffers.add(o);
+                notes.add("  " + p.name + " at level " + lv + ": " + String.join(" | ", o.slots()) + ", takes " + o.taken() + " "
+                        + List.of("I", "II", "III").get(cards.held(seat).get(o.taken()) - 1));
+            }
+        }
     }
 
     /** A Seer's two kept dice, rolled at a camp: they take the place of any she still kept. */
@@ -646,6 +804,7 @@ public final class Run {
         for (int i = 0; i < party.size(); i++) savedStyles[i] = party.get(i).style;
         savedCamps = camps;
         savedKept = supplies.keptCopy();
+        savedCards = cards.copy();
     }
 
     /**
@@ -655,6 +814,9 @@ public final class Run {
     private void restore() {
         index = savedIndex;
         level = savedLevel;
+        cards = savedCards.copy();
+        cardOffers.clear();
+        evolved.clear();
         party = build(level);
         asks.clear();
         offers.clear();

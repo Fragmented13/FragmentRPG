@@ -2,6 +2,7 @@ package dev.fragment.rpg.rules;
 
 import com.google.gson.JsonObject;
 
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -62,6 +63,12 @@ public final class Skill {
     public final boolean rend;
     /** The Healer's Smite: the Dawn Priest's two dice after a mend. */
     public final boolean smite;
+    /** The cards' fields (the model's FIELDS): 1, its rider is read on a graze too; its rider is read against the number plus riderOff. */
+    public final double grazeKw, riderOff;
+    /** An evolution's id (cards.json) when this is a skill evolved from {@link #base}; null for a plain skill. */
+    public final String evo;
+    /** The skill it evolved from, whose name it keeps; null for a plain skill. */
+    public final Skill base;
 
     Skill(JsonObject o) {
         name = Json.str(o, "name", null);
@@ -92,6 +99,10 @@ public final class Skill {
         strike = name.equals(STRIKE);
         rend = name.equals(REND);
         smite = name.equals(SMITE);
+        grazeKw = Json.num(o, "graze_kw", 0);
+        riderOff = Json.num(o, "rider_off", 0);
+        evo = null;
+        base = null;
         boolean fits = switch (kind) {
             case ATTACK -> target == Target.ONE || target == Target.ALL;
             case HEAL -> target == Target.ALLY || target == Target.ALLIES;
@@ -105,6 +116,49 @@ public final class Skill {
                     + target.name().toLowerCase(Locale.ROOT) + "\"");
         }
         if (area != null && !(kind == Kind.ATTACK && target == Target.ALL)) throw new IllegalArgumentException(what + ": only an attack on all has an area");
+    }
+
+    /**
+     * This skill evolved (the model's evolve_kit: dict(skill, evo=id, **fields)): its name and place stay, the
+     * evolution's fields replace its own (chance, turns, kw, graze_kw, rider_off), and it carries the evolution's id.
+     */
+    public Skill evolved(String id, JsonObject fields) {
+        return new Skill(this, id, fields);
+    }
+
+    private Skill(Skill b, String id, JsonObject f) {
+        String what = "evolution " + id;
+        for (String key : f.keySet()) {
+            if (!List.of("chance", "turns", "kw", "graze_kw", "rider_off").contains(key)) throw new IllegalArgumentException(what + ": the field " + key + " is not one Java reads");
+        }
+        name = b.name;
+        cost = b.cost;
+        kind = b.kind;
+        magic = b.magic;
+        mult = b.mult;
+        target = b.target;
+        kw = Json.has(f, "kw") ? Json.word(Keyword.class, Json.str(f, "kw", null), what + ": kw") : b.kw;
+        chance = Json.num(f, "chance", b.chance);
+        turns = Json.has(f, "turns") ? Json.whole(f, "turns", b.turns) : b.turns;
+        payoff = b.payoff;
+        aimWeak = b.aimWeak;
+        arrow = b.arrow;
+        leap = b.leap;
+        blunt = b.blunt;
+        element = b.element;
+        area = b.area;
+        strike = b.strike;
+        rend = b.rend;
+        smite = b.smite;
+        grazeKw = Json.num(f, "graze_kw", b.grazeKw);
+        riderOff = Json.num(f, "rider_off", b.riderOff);
+        evo = id;
+        base = b.base != null ? b.base : b;
+    }
+
+    /** The plain skill this is: itself, or the one it evolved from. */
+    public Skill plain() {
+        return base != null ? base : this;
     }
 
     @Override

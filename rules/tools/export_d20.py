@@ -35,12 +35,8 @@ HELD = dict(AIM_BACK=1, STAGGER_SOFT=1, SPEED_FIXED=1, ONE_ROLL=1, CHIEF_WILD=0,
             ONRUSH_BEFORE=1,        # the Onrush declared before the first action (Dec 12): Java plays that path alone
             JUG_DMG=0,              # the Juggernaut's second draft (a share more on his next blow): measured, not taken
             RANKS=0,                # styles that grow (Dec 13): a draft, set aside
-            UPGRADES=0,             # spell upgrades (Dec 13): a proposal until Java plays it (TRADES: Java plays it, Dec 16)
-            # cards that paint (Dec 16, prompt C1): the model's alone until the Java worker ports them (C2) and takes
-            # each off this list
-            CARDS=0, UP_OFFER=3, UP_LEAN=0.5, UP_TAG_W=2, KNOT_START=1.0 / 3, KNOT_STEP=1.0 / 3, UP_NEW_MIN=1,
-            PICK_KNOT=3, PICK_HELD=1.5, EVOLVE=1, EVO_MAX=2, PAYBACK_HEAVY=0, OVERHEAL_SHIELD=0, DAWN_MEND=0,
-            GRIT_FREE=0)
+            UPGRADES=0)             # spell upgrades (Dec 13): a proposal Java does not play (TRADES since Dec 16, and the
+                                    # cards' keys since C2, Dec 16: Java plays them)
 # numbers that only those switches read (START: a hero starts a run in a style; the Java rules take that from the
 # game, Run.startIn, and not from rules.json)
 UNREAD = {"AURA_FROM", "RAISE_USES", "P_LEVEL", "P_WITCH", "START"}

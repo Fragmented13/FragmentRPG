@@ -122,4 +122,18 @@ public interface FightLog {
 
     /** The fight is over: one side has nobody standing, or the rounds ran out (a loss). */
     default void ended(boolean win) { }
+
+    /** A blow as it landed, with what the cards painted on it: a hit read as a crit, a share more (0 for none). */
+    default void hit(Roll roll, Roll.Reading reading, int damage, double soaked, boolean sidestepped, boolean smitten, boolean paintedCrit, double more) {
+        hit(roll, reading, damage, soaked, sidestepped, smitten);
+    }
+
+    /** A card's row fired (paint): its holder, the card (or evolution), and what happened ("Zombie burns for 6 now"). */
+    default void painted(Unit holder, String card, String what) { }
+
+    /** A card's skip took this unit's action. */
+    default void skips(Unit unit) { }
+
+    /** A card's free Strike, played when the move is whole. */
+    default void freeStrike(Unit striker) { }
 }

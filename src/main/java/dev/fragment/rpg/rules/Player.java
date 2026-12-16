@@ -49,4 +49,36 @@ public interface Player {
     default UnitDef.Style style(Run run, Run.Offer offer) {
         return offer.styles().get(0);
     }
+
+    /**
+     * A card's free Strike (the paint verb "strike"): which living enemy of the pool it goes at. By default the one it
+     * would hurt most as the dice stand, the earlier slot on a tie; the simulated player answers with its attack value.
+     */
+    default Unit freeStrike(Fight f, Unit u, java.util.List<Unit> pool) {
+        return hardest(f, u, pool);
+    }
+
+    /** The enemy of the pool a Strike of u's would hurt most as the dice stand, the earlier on a tie. */
+    static Unit hardest(Fight f, Unit u, java.util.List<Unit> pool) {
+        Unit best = null;
+        double most = -1;
+        for (Unit e : pool) {
+            double x = Dice.expect(f.k, u, e, f.data.strike(), false);
+            if (best == null || x > most) {
+                best = e;
+                most = x;
+            }
+        }
+        return best;
+    }
+
+    /** A hero's card offer at an even level ({@link Run#cardOffer}): the slot it takes. By default the simulated player's pick, drawn with the offer. */
+    default int card(Run run, CardRun.Offer offer) {
+        return offer.slots().indexOf(offer.taken());
+    }
+
+    /** An evolution after a mini-boss or a boss ({@link Run#evolution}): take it, or "Not now". By default taken, as the model's player does. */
+    default boolean evolve(Run run, CardRun.Evolved e) {
+        return true;
+    }
 }

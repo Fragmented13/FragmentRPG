@@ -249,6 +249,33 @@ public final class SimPlayer implements Player {
         return new Blow(v, kill, spell, c);
     }
 
+    /** The turns of a skill's keyword as this player values it: with CARDS its holder's, else the skill's own (the model's seen_turns). */
+    private double seenTurns(Unit u, Skill s) {
+        return k.CARDS != 0 ? Param.sparam(u, s, "turns") : s.turns;
+    }
+
+    /** A share more on the heals or shields u makes (a card's "heal", "shield"): 1.0 with none (the model's mend_more, shield_more). */
+    private static double more(Unit u, String key) {
+        double h = Param.ustat(u, key, 0);
+        return h != 0 ? 1.0 + h : 1.0;
+    }
+
+    /** A card's free Strike goes at the enemy whose Strike is worth the most (the model's attack_value, the earlier slot on a tie). */
+    @Override
+    public Unit freeStrike(Fight f, Unit u, List<Unit> pool) {
+        Unit best = null;
+        double most = 0;
+        Skill strike = data.strike();
+        for (Unit e : pool) {
+            double v = attackValue(u, e, strike, true, u.team);
+            if (best == null || v > most || (v == most && e.slot < best.slot)) {
+                best = e;
+                most = v;
+            }
+        }
+        return best;
+    }
+
     /** wake: count what it costs to free a creature that cowers (not when nothing else is in reach). */
     private double attackValue(Unit u, Unit f, Skill s, boolean wake, List<Unit> party) {
         Blow b = blow(u, f, s);
@@ -262,11 +289,11 @@ public final class SimPlayer implements Player {
             if (s.kw == Skill.Keyword.STAGGER && f.steady == 0 && !f.stag) {
                 v += ch * staggerWorth(f, party);
             } else if (s.kw == Skill.Keyword.BURN && f.burnT == 0) {
-                v += ch * Math.min(f.hp, k.BURN_MULT * u.magic * s.turns);
+                v += ch * Math.min(f.hp, k.BURN_MULT * u.magic * seenTurns(u, s));
             } else if (s.kw == Skill.Keyword.CHILL && f.chill == 0) {           // a d4 off its rolls: about an eighth of what it would do
-                v += ch * s.turns * 0.125 * Math.max(f.power, f.magic) * f.acts();
+                v += ch * seenTurns(u, s) * 0.125 * Math.max(f.power, f.magic) * f.acts();
             } else if (s.kw == Skill.Keyword.BUFFET && f.buffet == 0) {         // about two more blows a round land on it, each a d4 better
-                v += ch * Math.min(f.hp, s.turns * 2.0 * 0.125 * Math.max(u.power, u.magic) * 1.3);
+                v += ch * Math.min(f.hp, seenTurns(u, s) * 2.0 * 0.125 * Math.max(u.power, u.magic) * 1.3);
             }
         }
         return v * (f.def.heals ? 1.15 : 1.0);
@@ -320,7 +347,7 @@ public final class SimPlayer implements Player {
                     double v = 0.0;
                     for (Unit x : und) {
                         double[] c = Dice.odds(k, u, x, data.daybreak(), false);
-                        v += (c[0] + c[1]) * k.DAYBREAK * 0.65 * shown(x, party, false);
+                        v += (c[0] + c[1]) * (k.CARDS != 0 ? Param.param(k, u, "DAYBREAK") : k.DAYBREAK) * 0.65 * shown(x, party, false);
                     }
                     val[count] = v;
                     opt[count++] = new Choice(Order.power(), und.get(0));
@@ -359,7 +386,7 @@ public final class SimPlayer implements Player {
                 }
                 case HEAL -> {
                     double[] mult = Param.sparts(u, s, "mult");
-                    double amt = u.magic * mult[0] * mult[1];
+                    double amt = u.magic * mult[0] * mult[1] * more(u, "heal");
                     if (s.target == Skill.Target.ALLIES) {
                         for (Unit p : allies) tmp[m++] = worthHeal(p, amt, inc);
                         v = Stats.sum(tmp, m);
@@ -375,7 +402,7 @@ public final class SimPlayer implements Player {
                 }
                 case SHIELD -> {
                     double[] mult = Param.sparts(u, s, "mult");
-                    double amt = u.magic * mult[0] * mult[1];
+                    double amt = u.magic * mult[0] * mult[1] * more(u, "shield");
                     for (Unit p : allies) {
                         double x = p.shield == 0 ? Math.min(amt, inc[p.slot]) * (doomed(p, inc) ? 2.0 : 1.0) : 0.0;
                         if (tgt == null || x > v) {
@@ -384,7 +411,7 @@ public final class SimPlayer implements Player {
                         }
                     }
                 }
-                case BULWARK -> v = u.shield == 0 ? Math.min(Param.sparts(u, s, "mult")[0] * u.maxHp * Param.sparts(u, s, "mult")[1], mine) * (doomed(u, inc) ? 2.0 : 1.0) : 0.0;
+                case BULWARK -> v = u.shield == 0 ? Math.min(Param.sparts(u, s, "mult")[0] * u.maxHp * Param.sparts(u, s, "mult")[1] * more(u, "shield"), mine) * (doomed(u, inc) ? 2.0 : 1.0) : 0.0;
                 case TAUNT -> {
                     if (u.taunt == 0) {
                         for (Unit p : allies) if (p != u) tmp[m++] = one[p.slot] * (doomed(p, inc) ? 2.0 : 0.6);
@@ -411,7 +438,7 @@ public final class SimPlayer implements Player {
                     for (Unit p : party) if (p.hp <= 0) tmp[m++] = 0.6 * p.maxHp;
                     double down = Stats.sum(tmp, m);
                     m = 0;
-                    for (Unit p : allies) tmp[m++] = Math.min(u.magic * Param.sparts(u, s, "mult")[0] * Param.sparts(u, s, "mult")[1], p.maxHp - p.hp) * 0.8;
+                    for (Unit p : allies) tmp[m++] = Math.min(u.magic * Param.sparts(u, s, "mult")[0] * Param.sparts(u, s, "mult")[1] * more(u, "heal"), p.maxHp - p.hp) * 0.8;
                     v = down + Stats.sum(tmp, m);
                 }
                 case HOLD -> { }

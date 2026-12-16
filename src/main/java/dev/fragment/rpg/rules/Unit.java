@@ -1,7 +1,9 @@
 package dev.fragment.rpg.rules;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * One fighter on either side: a hero, an ally (a creature in a party seat) or an enemy. All three are built the same
@@ -56,7 +58,18 @@ public final class Unit {
     /** A hero's reaction; null for none. */
     public final UnitDef.Reaction reaction;
     public int flipsMax, sidesMax;
-    public final int usesMax;
+    public int usesMax;
+    /** Its cards (id to rank, in the order taken) and evolutions (ids), with Rules.CARDS: the run's, by seat. */
+    public final Map<String, Integer> cards = new LinkedHashMap<>();
+    public final List<String> evos = new ArrayList<>();
+    // what the cards' rows leave within a fight (Paint)
+    /** Rows fired with a "once": (card, row) to the mark of the span it fired in. */
+    public final Map<String, Integer> painted = new java.util.HashMap<>();
+    /** Actions a "skip" took from it; a d4 owed to its next attack roll; whose goad its next attacks go at, and how many. */
+    public int skip;
+    public boolean d4Owed, gritFree;
+    public Unit goadBy;
+    public int goadN;
     /**
      * Its own modifiers, read by {@link Param} (the model's u.mods, Dec 16): upgrades, a subclass's price, traits. None
      * yet. After a change, {@link #restat()} works its own stats out again.
@@ -138,7 +151,7 @@ public final class Unit {
     private Unit(Rules k, UnitDef def, int level, int side, int points, double hpMult, double dmgMult, double enrage, int traits, boolean hero) {
         this.name = def.name;
         this.def = def;
-        this.trades = k.TRADES != 0;
+        this.trades = k.trades();
         this.level = level;
         this.side = side;
         int[] a = Stats.alloc(points, def.w);
@@ -301,6 +314,12 @@ public final class Unit {
         smote = false;
         dawn = false;
         fate = 0;
+        gritFree = false;
+        painted.clear();
+        skip = 0;
+        d4Owed = false;
+        goadBy = null;
+        goadN = 0;
         steps = 0;
         blows = 0;
         jugh = 0;

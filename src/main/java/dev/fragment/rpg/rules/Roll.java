@@ -53,18 +53,27 @@ public final class Roll {
     public final int[] buffs;
     /** The face that was turned over; 0 if no die was. */
     public int flipped;
+    /** A d4 a card owed the roller, on its face (drawn with the roll); 0 for none. */
+    public final int bless;
+    /** A paint's free Strike: it fires no free Strike of its own. */
+    public boolean free;
     /** The dice as they lie, read against each target. */
     public List<Reading> readings;
 
-    Roll(Rules k, Unit actor, Skill skill, List<Unit> targets, Dice.Terms[] terms, int[] dice, int chill, int[] buffs) {
+    Roll(Rules k, Unit actor, Skill skill, List<Unit> targets, Dice.Terms[] terms, int[] dice, int chill, int bless, int[] buffs) {
         this.actor = actor;
         this.skill = skill;
         this.targets = List.copyOf(targets);
         this.terms = terms;
         this.dice = dice;
         this.chill = chill;
+        this.bless = bless;
         this.buffs = buffs;
         this.readings = read(k, dice);
+    }
+
+    Roll(Rules k, Unit actor, Skill skill, List<Unit> targets, Dice.Terms[] terms, int[] dice, int chill, int[] buffs) {
+        this(k, actor, skill, targets, terms, dice, chill, 0, buffs);
     }
 
     /** A roll with no damage (the Healer's Daybreak). */
@@ -86,7 +95,7 @@ public final class Roll {
             Unit tgt = targets.get(i);
             Dice.Terms t = terms[i];
             int kept = t.mode() == 0 || dice.length < 2 ? dice[0] : t.mode() > 0 ? Math.max(dice[0], dice[1]) : Math.min(dice[0], dice[1]);
-            int face = kept - chill + buffs[i] - t.off();
+            int face = kept - chill + bless + buffs[i] - t.off();
             int deg = Dice.degree(k, kept, face, t.need(), t.spell(), holds() ? 20 : Dice.critFrom(k, actor));
             if (holds()) {
                 out.add(new Reading(tgt, t, kept, face, deg, 0, false));

@@ -221,3 +221,10 @@ and a solo run, seed 77, of two sets of styles worn from the run's start with th
 Dawn Priest, Warden; set B: Ice Mage, Berserker, Seer, Juggernaut), every roll printed. The Java rules start each hero
 in its style with `Run.startIn` under `TRADES=1` and print the same, character for character (`TablesTest`,
 `Sim runlog-trades`). The prices come from the model's `TRADE`, exported as each class's `trades` in `classes.json`.
+
+**The cards that paint (`CARDS=1`, Dec 16).** `../../traces/d20/run_log_cards.txt` is
+`python3 rules/tools/run_log_cards_d20.py > rules/traces/d20/run_log_cards.txt`: a coop and a solo run on seeds 77 and
+78, a coop run of four subclasses with their prices (Fire Mage, Crusader, Dawn Priest, Warden; seed 77) and coop runs
+on seeds 74, 85 and 90 (a painted crit, a share more, a lost action and a free Strike fire there), every roll, every
+offer and every evolution printed. The Java rules print the same, character for character (`TablesTest`,
+`Sim runlog-cards`); the cards are `rules/content/cards.json`, copied by the exporter to `rpg/cards.json`.
