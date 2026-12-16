@@ -18,6 +18,7 @@ Doc: https://claude.ai/artifact/HT4z6yHfVeFph3org1xaAr, container `{"kind":"proj
 | P3: the gap and the plan | f08e8d2c-5be7 | c930a54e-3315 | `docs/design/p3-plan.md` |
 | Grimwilds study | 0c7ed522-8688 | 300a5b65-1892 | `docs/design/grimwilds-study.md` |
 | Tools and research | 5081fd9e-c578 | e1d0d08e-57d7 | `docs/design/tools-and-research.md` |
+| The review (Dec 16), placed second | 7b41f8c2-3a38 | a421a696-b515 | `docs/design/review-2026-12-16.md` |
 
 A tab added later gets its row here and in `docs/index.md`.
 

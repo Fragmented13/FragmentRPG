@@ -3176,3 +3176,39 @@ own.
 No source, test, asset or build changed. Not done and noted: no hooks and no `.claude/rules` (a repository's hooks do
 not run in a session with several repositories, which this one is); the skills' descriptions were not measured with
 skill-creator's trigger tests.
+
+## 2026-12-15, 23:50 Central to 2026-12-16, 05:40 Central: the review by eight lanes, safety nets, two build agents (nothing installed)
+
+The same word of Angel's as the entry above ("then reevaluate everything ... Swarm if you can ... go with your gut
+dont ask me questions just keep building. Get more references."). The usage limit stopped all work at about 01:00
+Central, mid-build; he wrote "Continue" at 05:13 Central (06:13 his time) and the work went on.
+
+- **Safety nets** (commits `fc8e57e`, `81ec470`). `ArchTest` (ArchUnit 1.5.1, test scope) reads the compiled classes:
+  rules and stage touch no Hytale and no world class, with a control that the reader does see the world side's lean
+  on Hytale. `rules/tools/odds_d20.py` works every roll's odds out with icepool 2.2.2 and its own reading rule:
+  14,688 rolls, 0 differ from `rules_d20.chances`; `table` prints the chance to hit by the face needed.
+  `.github/workflows/checks.yml` runs `mvn test`, `check_d20.py`, the export check and the odds on a push that
+  changes code, rules or assets; its first run on GitHub was green. `export_d20.py` holds `RANKS`, `TRADES` and
+  `UPGRADES` at 0 (a fresh export had written them into `rules.json`, which the Java rules refuse) and has `--check`.
+  Read in this session: `mvn -o -q test` exit 0, 221 tests, 0 failures; `check_d20.py` 3,716 pass, 0 fail.
+- **The review.** Eight Opus agents, one lane each: the core loop measured (26 parties at 1,000 runs, the acts,
+  one key off at a time, the die by act, where runs are lost), classes, growth, elements, enemies, how a turn looks,
+  the run and co-op, the code. One lane stalled on a WebFetch approval nobody could give; it was stopped and started
+  again with WebFetch forbidden, and every other lane was told the same. Their files are in
+  `docs/review-2026-12-16/` (reports, specs, sources, the core lane's `numbers.md`, 40 subclasses as a csv).
+- **The calls**, made from the lanes' specs and marked as Claude's of Dec 16: the design doc's new tab "The review
+  (Dec 16)" (file `7b41f8c2-3a38`, body `a421a696-b515`, order a01, rev 15), copied to
+  `docs/design/review-2026-12-16.md`. Its numbers were read in the core lane's own tables, each beside its command.
+  The findings that change the plan: only the two test parties are balanced (a Tank with three allies clears 18.2%,
+  Tank and Healer with two allies 3.7%); the first boss is the wall (81.4% won as met, 98.2% in act 3); the
+  sidestep, which fires by itself, is worth 24 and 41 points while each chosen power is worth 1 to 3; the Warrior is
+  the starved class (15.1% of his act 1 turns), not the Mage; 16 of the 24 proposed upgrades are a percentage only.
+- **Read in the game's files** (0.8.1, in place): six essences (fire, ice, lightning, life, void, water), the crystal
+  golems, the role names of each faction, and five server packets for camera sequences, the boss bar, floor cracks
+  and stopping particles. Tech notes, "Names read in Assets.zip and the server jar on 2026-12-16".
+- **Two build agents**, each in its own git worktree, cut off by the usage limit and resumed at 05:15 Central:
+  `night/j1` (Java hardening; two commits so far) and `night/m1` (the model's refactor to parameters with
+  modifiers; nothing committed yet). Neither is merged; `docs/status.md` says what each does and how to check it.
+
+Nothing is installed and no rule of the game changed. Open: everything under "Next" in `docs/status.md`.
+A lesson: a swarm plus two builders used a whole five-hour window; the next window goes to building first.

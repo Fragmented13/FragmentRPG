@@ -1,0 +1,41 @@
+class,subclass,wave,rule,deed,price
+Tank,Warden,built,Step In covers either rank,3 Step Ins in a fight,Grit
+Tank,Juggernaut,built,"each hit on him gives +1 Armour, 3 at most",5 hits on him in a fight,Grit
+Tank,Rampart,3,his Guard also covers the back ally in his column,Guard while the back rank is attacked 3 times in a round,Taunt
+Warrior,Berserker,built,"two dice, the higher; under half health +25%, and foes roll two at him",win after falling under half,2 Armour
+Warrior,Crusader,built,one smite a fight; cover for his rank,kill an undead,Payback; cover +1
+Warrior,Reaver,3,"a kill gives a Strike at once, once a round",2 kills in one round,Onrush
+Mage,Fire Mage,built,faces 13 to 15 burn; burn spreads on a kill,kill with fire,Earth Armor
+Mage,Ice Mage,built,faces 13 to 15 chill; the chilled keep the lower die,kill a chilled foe,Fireball
+Mage,Storm Mage,3,an odd face jumps the spell to a second foe at half,kill 2 with one spell,Explosion
+Healer,Dawn Priest,built,a mend owes two dice on her next Smite,one Daybreak holds 2 undead,Circle
+Healer,Seer,built,two d20 kept from camp and placed,a third camp in act 2,her flips
+Healer,Grove Keeper,3,her mends leave a sprout: the next blow on that ally loses a d4,Vigil saves 3 allies in a run,Smite
+Ranger,Longeye,2,her crit face is 2 lower against the back rank,kill a back-rank foe with the first shot of a fight,Arrow Rain
+Ranger,Snarewright,2,"a snare: the first enemy front-rank attack each round keeps the lower die, and is Staggered on its die of 8 or less",Stagger 3 foes in a fight,Follow Shot
+Ranger,Fleetfoot,3,she may stand in front; her arrows lose the front rank's disadvantage,win with her in front,2 Ward
+Skald,Warcrier,2,"stands in front, Verse pool +1; her Verses go to front-rank allies first",3 grazes turned to hits by her Verses in one fight,Rousing Air
+Skald,Lamenter,2,her Verses take a d4 off an enemy roll that beats an ally's number by 1 to 4,win a boss fight with all four standing,Verses on allies
+Skald,Saga-keeper,3,enemy intent shown two turns ahead,meet every enemy kind in one run,War Chant's second Verse
+Hexwright,Hollow Eye,2,"Bane from 15, not 17",3 baned misses in a fight,Curse of Many
+Hexwright,Thornhex,2,a hexed foe that hits takes 0.4 × her Magic,kill a foe by Backlash,2 Ward
+Hexwright,Void-hex,3,Bane passes to the next in rank on a kill,2 foes baned at once,Unravel (her power)
+Brawler,Stonefist,2,"his twin blows are blunt, and the second face reads its rider too",Stagger one foe twice in a fight,Sweep Kick
+Brawler,Windstep,2,+1 sidestep a rest; a sidestep gives him 4 mana,3 sidesteps in a fight,2 Armour
+Brawler,Iron Pact,3,Roll With It also gives 1 Armour until his turn,3 grazes on him in a round,Knuckle Down
+Rogue,Shade,2,stands in back; her first blow of a fight reaches any rank on two dice,kill a back-rank foe in round 1,2 Armour
+Rogue,Venomblade,2,"her crits Burn, and her Burn holds while its carrier is Staggered",3 crits in a fight,the crit refund
+Rogue,Cutthroat,3,crit face 2 lower again on a foe under half,finish 3 foes under a fifth in a fight,1 Speed
+Lancer,Phalanx,2,"the first melee on his rank each round is struck first; if his blow hits, it rolls the lower die",3 such strikes in a fight,2 Speed
+Lancer,Skirmisher,2,after a Line attack he may swap with the back ally in his column,hit 2 back-rank foes in a fight,2 Armour
+Wilder,Bear-sworn,2,"Bear form only: +2 Armour, Roar is free once a fight",take 6 hits in Bear form,Owl form
+Wilder,Owl-sworn,2,Owl form only: her flips can be given to her rank,3 flips given in a fight,Bear form
+Wilder,Wolf-sworn,3,Wolf form only: the pack's two dice also count her as a pack-mate for an ally Wolf,win beside an ally Wolf,Owl form
+Barrow-caller,Bone-wright,2,thralls last a turn longer,raise 2 thralls in a fight,2 Ward
+Barrow-caller,Grief-eater,2,no thralls; each death gives health and twice the mana,5 deaths in a fight,thralls
+Alchemist,Bombardier,2,"a flask can be thrown on a rank, one roll read by each",hit 3 foes with one flask,mending flasks
+Alchemist,Apothecary,2,"her flasks mend, and she can give potions as a quick action",an ally saved by a potion from her,fire flasks
+Chancer,High Roller,2,she calls High (15 or more): a match crits,2 matched High calls in a fight,half her flips
+Chancer,Luck-giver,2,a flip she gives an ally turns two dice,give 4 flips in a fight,her own calls
+Void-sworn,Riftcut,2,natural 1 and 2 are rifts,3 rifts in a fight,the drain on 2 to 4
+Void-sworn,Hollowed,2,health she pays becomes a shield of half of it,pay 50% of her health in one fight,1 Speed

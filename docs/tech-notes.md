@@ -2949,6 +2949,39 @@ through `javap` yet: do that before a name is used.
   pure black or white, shadows with a hue; shading Standard for solids, Flat for creatures, Fullbright for what
   glows. The tab has a checklist of numbers a drawing script could be held to.
 
+## Names read in Assets.zip and the server jar on 2026-12-16 (game 0.8.1)
+
+Read in place on the PC with Python's `zipfile` (`~/game/Assets.zip`, 64,657 entries) and with `unzip -l` on
+`Server-0.8.1.jar`. Names only; no model, clip or role body was read yet for any creature we do not use.
+
+- **Essences** (items): `Ingredient_Fire_Essence`, `Ingredient_Ice_Essence`, `Ingredient_Lightning_Essence`,
+  `Ingredient_Life_Essence` (with crop variants), `Ingredient_Void_Essence`, `Ingredient_Water_Essence`. There is
+  no earth and no wind essence.
+- **NPC roles**: 1,149 files under `.../NPC/Roles/` (folders `_Core`, `Intelligent`, `Undead`, `Creature`, `Aquatic`,
+  `Void`, `Boss`, `Avian`, `Elemental`). By faction, the plain role names:
+  - Golems: `Golem_Crystal_Earth`, `Golem_Crystal_Flame`, `Golem_Crystal_Frost`, `Golem_Crystal_Sand`,
+    `Golem_Crystal_Thunder`, `Golem_Firesteel`, `Golem_Guardian_Void`.
+  - Scaraks: `Scarak_Broodmother`, `Scarak_Defender`, `Scarak_Fighter`, `Scarak_Fighter_Royal_Guard`, `Scarak_Louse`,
+    `Scarak_Seeker` (and `Dungeon_Scarak_*` twins).
+  - Outlanders: `Outlander_Berserker`, `Outlander_Brute`, `Outlander_Cultist`, `Outlander_Hunter`,
+    `Outlander_Marauder`, `Outlander_Peon`, `Outlander_Priest`, `Outlander_Sorcerer`, `Outlander_Stalker`.
+  - The Void: `Crawler_Void`, `Eye_Void`, `Larva_Void`, `Void_Spectre`, `Golem_Guardian_Void`, `Bear_Voidtaken`
+    (with `Template_Bear_Voidtaken_Boss`).
+  - Skeletons: `Skeleton_Burnt_` Alchemist, Archer, Gunner, Knight, Lancer, Praetorian, Soldier, Wizard;
+    `Skeleton_Sand_` Archer, Archmage, Assassin, Guard, Mage, Ranger, Soldier.
+  - Zombies: `Zombie`, `Zombie_Aberrant` (with `_Big`, `_Small`), `Zombie_Burnt`, `Zombie_Frost`, `Zombie_Sand`.
+  - Others seen: `Yeti`, `Fen_Stalker`, `Ghoul`, `Emberwulf`, `Fox`, `Hawk`, `Wolf_Black`, `Wolf_White`,
+    `Bear_Grizzly`, `Bear_Polar`, `Owl_Brown`, `Owl_Snow`; Goblins (`Goblin_` Burner, Glutton, Guardian, Lobber,
+    Miner, Scrapper, Turret, Mace, as `Dungeon_` and `Coffer_` roles); Ferans (`Feran_` Burrower, Civilian, Cub,
+    Longtooth, Sharptooth, Windwalker); Kweebecs (`Kweebec_` Elder, Merchant, Razorleaf, Rootling, Sapling,
+    Seedling, Sproutling); Trorks beyond the ones we use (Hunter, Sentry, Shaman by their instruction files).
+- **Server classes** (packets, by `unzip -l`): `protocol.packets.camera.PlayCameraSequence`,
+  `CameraSequenceKeyframes`, `CameraSequenceComplete`, `RequestCameraSequenceKeyframes`;
+  `protocol.packets.interface_.UpdateBossBar`; `protocol.packets.world.UpdateBlockDamage`, `UpdateBlockDamages`,
+  `CancelParticleSystems`; `builtin.encountermanager.EncounterBossBarState`. None is used by us yet and none was
+  tried in the game: the presentation lane's spec (`docs/review-2026-12-16/presentation/SPEC.md`) says what each
+  would give.
+
 ## Not verified yet
 
 - That `Battle.pose` makes held units stand idle and run while they slide (0.1.1, untried in the game).

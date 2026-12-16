@@ -45,6 +45,7 @@ session in full is `docs/build-log.md`; where things stand now is `docs/status.m
 | How a turn looks and moves; the bar a skill is held to | `docs/design/motion-vfx-gui.md` |
 | Engine facts, every Hytale name we use, what each build showed in the game | `docs/tech-notes.md` |
 | The next code steps, as prompts | `docs/prompts.md` |
+| The whole game reviewed, the calls made from it and the build order (Dec 16) | `docs/design/review-2026-12-16.md`; the eight lanes' specs are `docs/review-2026-12-16/` |
 | Tools, research, Hytale's own docs and art rules (Dec 16) | `docs/design/tools-and-research.md` |
 | What another game does and what to take (Grimwilds) | `docs/design/grimwilds-study.md` |
 | Any other topic, by task | `docs/index.md` |
