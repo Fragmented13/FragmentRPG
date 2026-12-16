@@ -159,6 +159,8 @@ the d4 of its side's chant; then, target by target, the Buffet d4.
 The Ranger (RANGER=1) adds no draw to a move's own order: Kill Draw and Steady give her shot two dice, which the rule
 above draws as its second d20. After a move is whole, in this order: Payback's Strike, then each Follow Shot it called
 (a Strike of the Ranger's, drawing as any move), then the cards' free Strikes.
+An Omen (B1: OMEN, BLOAT, EARTHSPLIT) draws nothing new: it lands as one roll, read by each target, drawn as any move;
+its pips and its break read dice already rolled. The witch's told Chant (AURA=2) gives the chant's d4 above for a round.
 """
 import sys
 
@@ -339,6 +341,12 @@ D = dict(
     ALLY_ANSWER=0,      # 1, with REACT: an ally answers a primer when it can, unless a member is under a third of its
                         # health and the ally can mend or guard it; 0 (Dec 16, after measuring): it counts a
                         # reaction's worth like any member and takes its best move
+    # enemies that ask for an answer (the enemies lane's spec, sections 0 and 1; Dec 17), each off by default
+    OMEN=0,             # 1: the Omen engine (a told wind-up, Brace pips, broken by pips or a Stagger); BLOAT and
+                        # EARTHSPLIT turn it on for their own moves, and nothing else carries an Omen yet
+    BLOAT=0,            # the Aberrant Brute: this many blade-hit pips (a crit two) make his next shown move Burst (0: off)
+    EARTHSPLIT=0,       # 1: the Trork Chieftain may show Earthsplitter, an Omen on the front rank
+    NUMB_ANY=0,         # 1: the Ghoul's Rend numbs on any hit, and Rend weighs 2 of 4 in its moves
     SEER_LOW=6, SEER_HIGH=15,       # the Seer, as the simulated player keeps her: a kept die this low goes on an
                         # enemy's shown attack, one this high on her own next roll
     # the run. The model's own numbers, all of them
@@ -381,6 +389,7 @@ SK["Daybreak"] = S("Daybreak", kind="hold", stat="magic", target="all")        #
 # has them yet): graze_kw (1: its rider is read on a graze too) and rider_off (its rider is read against the number
 # plus this).
 FIELDS = dict(reach=None, element=None, blunt=False, area=None, leap=False, graze_kw=0, rider_off=0,
+              omen=False, wind=0, brace=0,     # an Omen (B1): a told wind-up of wind turns, broken by brace pips
               rest_best_side=0, cleanse=None, overheal=0, share_shield=0)     # the last four: evolutions (C3)
 _OWN = {"Shot": dict(reach="arrow"), "Volley": dict(reach="arrow", area="back"),
         "Fireball": dict(element="fire"), "Explosion": dict(element="fire", area="rank"),
@@ -403,6 +412,16 @@ for _n, _t in ENEMIES.items():
     _t["trick"] = {"Trork Warrior": "wild", "Wolf": "pack", "Zombie": "stands", "Skeleton Archer": "brittle",
                    "Ghoul": "numbs"}.get(_n)
 ALLIES["Wolf"]["trick"] = "pack"
+# Enemies that ask for an answer (B1): the moves, outside the creatures' own AI lists (choose_intent adds them while
+# their keys are on), so that creatures.json does not change
+for _sk in (S("Burst", mult=0.8, target="all", kw="buffet", turns=2), S("Earthsplitter", mult=1.4, target="all"),
+            S("Chant", kind="chant", target="self", turns=1)):
+    _sk.update(FIELDS)
+    SK[_sk["name"]] = _sk
+SK["Burst"].update(omen=True, wind=1, brace=2)                       # the Brute's, at BLOAT pips: the whole party (B3:
+                                                                     # brace 2, two hits or a crit break it; was 0)
+SK["Earthsplitter"].update(omen=True, wind=1, brace=3, area="front", element="earth")    # the Chieftain's: the front
+B1_SKILLS = ("Burst", "Earthsplitter", "Chant")
 # Weak and resist (E2, the review's first picks; read only with ELEMENTS): one or two elements a creature is weak to,
 # one it resists. Allies and heroes have none.
 # (Second picks, Dec 16: ice was resisted by five of eight; now ice, fire and earth each by two, storm and light by none.)
@@ -729,6 +748,7 @@ class Unit(R0.Unit):
         self.grit_free = False              # the cards' GRIT_FREE used this fight
         self.guard_sided = False            # GUARD_SIDE's free sidestep used this Guard
         self.marks = set()                  # (C3) the seats whose Grudge marks it
+        self.omen_state, self.bloat, self.chant_left = {}, 0, 0     # (B1) Omens shown, Bloat's pips, Chant's round
         self.steps_round = 0                # (C3) attacks its Step In covered this round
         self.allyflips_used, self.foeflip_round = 0, None     # (C3) Second Sight's uses, Thread Turner's round
         self.killdraw = self.steadied = self.followed = False    # (Ranger) Kill Draw waiting; Steady this turn; Follow
@@ -1176,13 +1196,13 @@ def tricks(u):
     """Gives an enemy its creature's trick, from the stage they arrive at."""
     on = bool(D["TRICKS"]) and u.stage >= D["TRICKS_FROM"]
     n, tr = u.name, u.t.get("trick")
-    u.wild = on and bool(D["WILD"]) and (tr == "wild" or (n == "Trork Chieftain" and bool(D["CHIEF_WILD"])))
+    u.wild = on and bool(D["WILD"]) and (tr == "wild" or (n == "Trork Chieftain" and D["CHIEF_WILD"] == 1))
     u.pack = on and bool(D["PACK"]) and tr == "pack"
     u.pounces = on and D["POUNCE"] > 0 and any(c == "pounce" for _, _, c in AI.get(n, ()))
     u.stands = on and D["STAND"] > 0 and tr == "stands"
     u.brittle = on and D["BLUNT"] != 1.0 and tr == "brittle"
     u.numbs = on and bool(D["NUMB"]) and tr == "numbs"
-    u.aura = on and bool(D["AURA"]) and n == "Trork Doctor Witch" and u.stage >= D["AURA_FROM"]
+    u.aura = on and D["AURA"] == 1 and n == "Trork Doctor Witch" and u.stage >= D["AURA_FROM"]   # 2: a told Chant
     return u
 
 
@@ -1214,6 +1234,8 @@ def in_front(u):
 
 
 def reach(u, skl):
+    if skl["omen"]:                     # an Omen is a spell: read against Ward, it never misses outright
+        return "spell"
     if skl["stat"] == "magic" or (skl["name"] == "Strike" and K["STRIKE_MAGIC"] * u.magic > u.power):
         return "spell"
     if skl["name"] == "Strike" and u.hero and STRIKE_REACH.get(u.name):     # a class whose Strike is a shot
@@ -1262,7 +1284,38 @@ def mates(u):
 
 def chanted(u):
     """Does a witch of its side, another unit than itself, chant for it?"""
-    return any(x.aura and x.hp > 0 and x is not u for x in u.team)
+    return any((x.aura or x.chant_left > 0) and x.hp > 0 and x is not u for x in u.team)
+
+
+def live_intents(e):
+    """e's shown moves the simulated player reads: a broken Omen (B1) is no longer a threat."""
+    if not e.omen_state:
+        return e.intents
+    return [it for it in e.intents if not e.omen_state.get(id(it), {}).get("broken")]
+
+
+def omen_on():
+    return bool(D["OMEN"] or D["BLOAT"] or D["EARTHSPLIT"])
+
+
+def omen_of(e):
+    """The first of e's shown moves that is an Omen still winding (its intent and its state), or None."""
+    for it in e.intents:
+        st = e.omen_state.get(id(it))
+        if st is not None and not st["broken"]:
+            return it, st
+    return None
+
+
+def omen_state_of(e, it):
+    """An Omen's state as e shows it (for the checks), or None."""
+    return e.omen_state.get(id(it))
+
+
+def bloodrage(u):
+    """CHIEF_WILD=2: the Trork Chieftain swings wild only under his enrage share of health."""
+    return (D["CHIEF_WILD"] == 2 and u.side == 1 and u.name == "Trork Chieftain" and bool(D["TRICKS"])
+            and u.stage >= D["TRICKS_FROM"] and u.enrage > 0 and u.hp <= u.enrage * u.max_hp)
 
 
 def areas(u, skl, team):
@@ -1358,14 +1411,14 @@ def rolled(att, tgt, skl, guard=None):
     mode = off = 0
     if tgt.guard if guard is None else guard:
         mode -= 1
-    if r != "melee" and in_front(att):
+    if r != "melee" and in_front(att) and not skl["omen"]:     # (B3) an Omen is no shot from the front rank
         mode -= 1
     if att.stag and D["STAGGER_SOFT"]:
         mode -= 1
         off = int(D["STAGGER_OFF"])
-    if att.wild:
+    if att.wild or bloodrage(att):
         mode += 1
-    if tgt.wild:
+    if tgt.wild or bloodrage(tgt):
         mode += 1
     if att.pack and mates(att):
         mode += 1
@@ -1386,7 +1439,7 @@ def rolled(att, tgt, skl, guard=None):
         mode -= 1
     small = _SMALL[((tgt.buffet > 0) + (att.side == 1 and chanted(att)), att.chill > 0 and not ice)]
     rider = skl["kw"] or (att.numbs and skl["name"] == "Rend")
-    rneed = None if spell or not rider else tgt.wardn + int(D["RIDER"]) - D["BONUS"] + sparam(att, skl, "rider_off")
+    rneed = None if (spell and not skl["omen"]) or not rider else tgt.wardn + int(D["RIDER"]) - D["BONUS"] + sparam(att, skl, "rider_off")
     return spell, number - D["BONUS"], rneed, max(-1, min(1, mode)), small, off
 
 
@@ -1556,7 +1609,7 @@ def kw_lands(skl, spell, deg, face, rneed, att=None, tgt=None):
         return deg > MISS
     if deg < HIT and not (deg == GRAZE and sparam(att, skl, "graze_kw")):
         return False
-    return spell or deg == CRIT or face >= rneed
+    return (spell and not skl["omen"]) or deg == CRIT or face >= rneed
 
 
 def deal(tgt, dmg, att=None):
@@ -1606,7 +1659,7 @@ def spent(att, res):
 def attack(att, targets, skl, rng, log, res, free=False, follow=False):
     """One move against its targets. Draws: the d20; a second one if a target makes it two dice; the attacker's
     Chill d4; then the Buffet d4 of each target that has one. A hero may then flip one of its dice."""
-    groups = [targets] if D["ONE_ROLL"] else [[t] for t in targets]
+    groups = [targets] if D["ONE_ROLL"] or skl["omen"] else [[t] for t in targets]
     pay = glow = None
     strikes = []                        # free Strikes a paint queued, played when the move is whole
     pglow = []                          # (C3) the Afterglows a paint fires, played when the move is whole
@@ -1743,6 +1796,10 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
         hit = [o[0] for o in out if o[1] > MISS]
         for tgt, deg, dmg, face, rneed, spell, kept, need, kill in out:
             rx = None
+            was_stag = tgt.stag
+            if skl["omen"] and deg > MISS:      # (B1) an Omen landing: guarded or eaten, and its damage
+                res["st"]["omen_guarded" if tgt.guard else "omen_eaten"] = res["st"].get(
+                    "omen_guarded" if tgt.guard else "omen_eaten", 0) + 1
             c = dict(att=att, tgt=tgt, skl=skl, deg=deg, kept=kept, before=statuses(tgt), hit=hit, strikes=strikes,
                      free=free, dmg=dmg, glows=pglow) if paints else None
             res["deg"][att.side][deg] += 1
@@ -1811,6 +1868,8 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
             chilled = tgt.chill > 0
             if tgt.side == 0:
                 res["hurt"][0 if in_front(tgt) else 1] += min(dmg, tgt.hp + tgt.shield)
+            if skl["omen"]:                     # (B1) for the tables: what an Omen does, as dealt
+                res["st"]["omen_dmg"] = res["st"].get("omen_dmg", 0) + dmg
             deal(tgt, dmg, att)
             if tgt.side == 1 and tgt.hp > 0 and not follow:      # Follow Shot: a foe left under FOLLOW_AT of its health
                 for r in tgt.opp:
@@ -1885,7 +1944,7 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
             if c is not None and tgt.hp == 0:
                 c["dmg"], c["kill"] = dmg, True
                 paint(att, c, "kill", log, res)
-            if att.numbs and skl["name"] == "Rend" and tgt.hp > 0 and deg >= HIT and (deg == CRIT or face >= rneed):
+            if att.numbs and skl["name"] == "Rend" and tgt.hp > 0 and deg >= HIT and (D["NUMB_ANY"] or deg == CRIT or face >= rneed):
                 tgt.numb = 1
                 res["tr"]["numb"] += 1
                 log and log("    %s: numb" % tgt.name)
@@ -1924,6 +1983,27 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
                 tgt.chill_by = att.slot
                 res["st"]["chill"] = res["st"].get("chill", 0) + 1
                 log and log("    %s: chill (the Ice Mage's %d)" % (tgt.name, kept))
+            if tgt.side == 1 and tgt.hp > 0 and omen_on():
+                o = omen_of(tgt)
+                if o is not None:               # (B1) a hit takes a pip, a crit two; all gone or a Stagger: it breaks
+                    it, st = o
+                    st["pips"] -= 2 if deg == CRIT else 1 if deg == HIT else 0
+                    if (st["brace"] > 0 and st["pips"] <= 0) or (tgt.stag and not was_stag):
+                        st["broken"] = True
+                        tgt.buffet, tgt.buffet_by = max(tgt.buffet, 2), att.slot
+                        res["st"]["omen_broken"] = res["st"].get("omen_broken", 0) + 1
+                        log and log("    %s's %s is broken" % (tgt.name, it[0]["name"]))
+                if (D["BLOAT"] and tgt.name == "Aberrant Brute" and not spell and deg >= HIT
+                        and not any(i[0]["name"] == "Burst" for i in tgt.intents)):
+                    tgt.bloat += 2 if deg == CRIT else 1        # (B1) Bloat: blade hits, a crit two, spells none
+                    if tgt.bloat >= D["BLOAT"] and tgt.intents:
+                        tgt.bloat = 0
+                        burst = [SK["Burst"], None]
+                        tgt.omen_state.pop(id(tgt.intents[0]), None)
+                        tgt.intents[0] = burst
+                        tgt.omen_state[id(burst)] = dict(pips=SK["Burst"]["brace"], brace=SK["Burst"]["brace"],
+                                                         wind=SK["Burst"]["wind"], broken=False)
+                        log and log("    %s bloats: Burst is coming" % tgt.name)
             if (D["ELEMENTS"] and att.hero and att.name == "Healer" and skl["name"] == "Strike" and tgt.hp > 0
                     and deg >= GRAZE and (weak_to(att, tgt, skl) >= 0 or not D["RESIST_RIDER"])
                     and (weak_to(att, tgt, skl) > 0 or (deg >= HIT and (deg == CRIT or face >= tgt.wardn + int(D["RIDER"]) - D["BONUS"])))):
@@ -2024,7 +2104,14 @@ def pick_target(e, skl, party, rng):
 
 def choose_intent(e, party, foes, rng):
     opts = []
-    for name, wt, cond in AI[e.name]:
+    moves = list(AI[e.name])
+    if D["EARTHSPLIT"] and e.name == "Trork Chieftain":     # (B1) his Omen on the front rank, weight 1
+        moves.append(("Earthsplitter", 1, None))
+    if D["AURA"] == 2 and e.name == "Trork Doctor Witch":    # (B1) her Chant, a told move, weight 1, late
+        moves.append(("Chant", 1, "late"))
+    if D["NUMB_ANY"] and e.name == "Ghoul":                  # (B1) Rend weighs 2 of 4
+        moves = [(n, 2 if n == "Rend" else w, c) for n, w, c in moves]
+    for name, wt, cond in moves:
         if cond == "hurt" and not any(0 < f.hp < 0.7 * f.max_hp for f in foes):
             continue
         if cond == "once" and e.once:
@@ -2041,12 +2128,35 @@ def choose_intent(e, party, foes, rng):
         e.once = True
     skl = SK[name]
     tgt = pick_target(e, skl, party, rng) if skl["kind"] == "attack" and skl["target"] == "one" else None
-    return [skl, tgt]
+    it = [skl, tgt]
+    if skl["omen"]:                     # (B1) shown with its wind-up and its Brace pips
+        e.omen_state[id(it)] = dict(pips=skl["brace"], brace=skl["brace"], wind=skl["wind"], broken=False)
+    return it
 
 
 def enemy_act(e, party, foes, rng, log, res):
-    skl, tgt = e.intents.pop(0)
+    it = e.intents.pop(0)
+    skl, tgt = it
     k = skl["kind"]
+    st = e.omen_state.pop(id(it), None)
+    if st is not None and st["broken"]:         # (B1) a broken Omen does nothing
+        k = None
+        log and log("  %s's %s breaks: nothing" % (e.name, skl["name"]))
+    elif st is not None and st["wind"] > 1:     # still winding: it waits a turn more
+        st["wind"] -= 1
+        e.intents.insert(0, it)
+        e.omen_state[id(it)] = st
+        k = None
+        log and log("  %s winds up %s" % (e.name, skl["name"]))
+    elif st is not None:
+        res["st"]["omen_landed"] = res["st"].get("omen_landed", 0) + 1
+    if k == "chant":                            # (B1) the Chant: her side adds a d4 for a round; a Stagger cancels it
+        if e.stag:
+            e.stag, e.steady = False, K["STEADY_TURNS"]
+            log and log("  %s's Chant is cancelled" % e.name)
+        else:
+            e.chant_left = 1
+            log and log("  %s chants" % e.name)
     if k == "attack":
         if skl["target"] == "all":
             tg = areas(e, skl, party)[0]
@@ -2090,7 +2200,7 @@ def incoming(party, foes, me):
     for e in foes:
         if e.hp <= 0 or e.cower > 0 or (e.stag and not D["STAGGER_SOFT"]):
             continue
-        for skl, tgt in e.intents:
+        for skl, tgt in live_intents(e):
             if skl["kind"] != "attack":
                 continue
             if skl["target"] == "all":
@@ -2110,7 +2220,7 @@ def incoming(party, foes, me):
 def shown(e, party, first=False):
     """The damage an enemy's shown moves are expected to do (first: of its next attack alone)."""
     tot = 0.0
-    for skl, tgt in e.intents:
+    for skl, tgt in live_intents(e):
         if skl["kind"] != "attack":
             continue
         if skl["target"] == "all":
@@ -2211,6 +2321,57 @@ def lay_worth(u, f, s, ch):
     return 0.0
 
 
+def omen_answer(u, party, foes, opts):
+    """The simulated player's answer to a shown Omen (B1), in this order: (1) a Stagger on the winding creature, when
+    a skill it can pay for carries one, reaches it, and its rider lands a quarter of the time or more; (2) a blow on
+    it, when the pips left can be taken before it lands by the members still to act, itself included (each member
+    counted by its Strike: a hit one pip, a crit's chance twice, a graze nothing); then (3) Guard, when the Omen would
+    take a third of this member's health or more. None: no answer, the usual choice."""
+    if u.numb > 0:
+        return None
+    guard = None
+    for e in foes:
+        o = omen_of(e) if e.hp > 0 else None
+        if o is None:
+            continue
+        it, st = o
+        for s in u.kit:
+            if (s["kind"] == "attack" and s["target"] == "one" and s["kw"] == "stagger" and sparam(u, s, "cost") <= u.mana
+                    and e in cands(u, s, foes) and e.steady == 0 and not e.stag and odds(u, e, s)[1][4] >= 0.25):
+                return (attack_value(u, e, s), 0, "skill", s, e)
+        if st["brace"] > 0:
+            before = [p for p in u.team if p.hp > 0 and p.numb == 0 and (
+                p is u or (e.order < p.order < u.order if u.order > e.order else p.order < u.order or p.order > e.order))]
+            pips = 0.0
+            for p in before:
+                if e in cands(p, SK["Strike"], foes):
+                    c = odds(p, e, SK["Strike"])[1]
+                    pips += c[1] + 2.0 * c[0]
+            if pips >= st["pips"]:
+                best = max(((attack_value(u, e, s), s) for s in u.kit if s["kind"] == "attack" and s["target"] == "one"
+                            and sparam(u, s, "cost") <= u.mana and e in cands(u, s, foes)), key=lambda x: x[0], default=None)
+                if best is not None:
+                    return (best[0], 0, "skill", best[1], e)
+        hit = areas(e, it[0], party)[0] if it[0]["target"] == "all" else [it[1]]
+        if u in hit and expect(e, u, it[0]) >= u.hp / 3.0:
+            guard = next((o for o in opts if o[2] == "guard"), None) or guard
+    return guard
+
+
+def saves(o, inc, u):
+    """(B3) Is this option the saving of a member, which an answer to an Omen never outranks: a heal or a revival, or a
+    shield (Shield, Bulwark) on a member the shown moves would put down (inc: their expected damage by member)?"""
+    if o[2] != "skill":
+        return False
+    k = o[3]["kind"]
+    if k in ("heal", "revive"):
+        return True
+    if k in ("shield", "bulwark"):
+        p = o[4] if k == "shield" else u
+        return p is not None and inc[id(p)] >= p.hp + p.shield
+    return False
+
+
 def choose_action(u, party, foes, state):
     """A decent player: reads the enemies' shown moves, then takes the action worth the most."""
     allies = [p for p in party if p.hp > 0]
@@ -2303,6 +2464,9 @@ def choose_action(u, party, foes, state):
     if strike_at is not None:
         v, o, kind, skl, tgt = opts[strike_at]
         opts[strike_at] = (v + gain(K["STRIKE_FLOW"] * u.flow * ustat(u, "flow", 1.0) * D["STRIKE_FLOW_BY"].get(u.name, 1.0)), o, kind, skl, tgt)
+    ans = omen_answer(u, party, foes, opts) if omen_on() and not saves(max(opts, key=lambda o: (o[0], o[1])), inc, u) else None
+    if ans is not None:
+        return ans
     if D["REACT"] and D["ALLY_ANSWER"] and not u.hero and u.numb == 0:
         # an ally answers a primer when it can, unless a member is under a third and it can mend or guard it
         def reacts(o):
@@ -2499,6 +2663,8 @@ def upkeep(u, log):
     u.unhurt = True
     was = u.hp
     R0.upkeep(u, log)
+    if u.chant_left > 0:                # (B1) a Chant lasts until her next turn
+        u.chant_left -= 1
     if u.dazzle > 0:                    # Dazzle wears off as a Chill does (E4)
         u.dazzle -= 1
     if u.quarry > 0:                    # so does a Quarry

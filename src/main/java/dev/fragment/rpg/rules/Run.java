@@ -63,6 +63,11 @@ public final class Run {
         public final int[] powers = new int[UnitDef.Power.values().length];
         /** Styles taken, in UnitDef.Style's order. */
         public final int[] styles = new int[UnitDef.Style.values().length];
+        /**
+         * (B1) Omens shown, broken by pips, broken by a Stagger, landed; their blows on a guarding member and on one that was
+         * not; Bloat's Bursts; Chants that held and that were cancelled; and the party's actions and Guards.
+         */
+        public int omens, omenPips, omenStaggers, omenLanded, omenGuarded, omenEaten, bloats, chants, chantsCut, partyActions, guards;
     }
 
     public final Rules k;
@@ -418,6 +423,18 @@ public final class Run {
         Stage st = stages.get(index);
         minutes += f.result.minutes(k);
         for (int i = 0; i < tally.powers.length; i++) tally.powers[i] += f.result.powers[i];
+        Fight.Result r = f.result;
+        tally.omens += r.omens;
+        tally.omenPips += r.omenPips;
+        tally.omenStaggers += r.omenStaggers;
+        tally.omenLanded += r.omenLanded;
+        tally.omenGuarded += r.omenGuarded;
+        tally.omenEaten += r.omenEaten;
+        tally.bloats += r.bloats;
+        tally.chants += r.chants;
+        tally.chantsCut += r.chantsCut;
+        tally.partyActions += r.partyActions;
+        tally.guards += r.guards;
         if (!f.result.win) {
             fails++;
             lostAt.add(st.stage);
