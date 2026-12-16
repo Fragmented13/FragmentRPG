@@ -117,23 +117,6 @@ public final class Roll {
         return out;
     }
 
-    /**
-     * (C3) These dice read with each target's terms as they stand now (the model's outcome(), which reads them live): a
-     * Step In read by this roll is used, so a die turned after it reads without its cover.
-     */
-    public List<Reading> readNow(Rules k, int[] dice) {
-        Dice.Terms[] was = terms.clone();
-        for (int i = 0; i < terms.length; i++) terms[i] = Dice.rolled(k, actor, targets.get(i), skill, false);
-        List<Reading> out = read(k, dice);
-        System.arraycopy(was, 0, terms, 0, terms.length);
-        return out;
-    }
-
-    /** The terms as they stand now, kept for every later reading of this roll (after Thread Turner's turn). */
-    void refresh(Rules k) {
-        for (int i = 0; i < terms.length; i++) terms[i] = Dice.rolled(k, actor, targets.get(i), skill, false);
-    }
-
     /** (C3, Watchman) The same dice read against the holder alone, no Buffet d4 drawn for him. */
     Roll turnedOn(Rules k, Unit p) {
         Roll t = new Roll(k, actor, skill, List.of(p), new Dice.Terms[]{Dice.rolled(k, actor, p, skill, false)}, dice, chill, bless, new int[]{0});

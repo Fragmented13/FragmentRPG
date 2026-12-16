@@ -1283,6 +1283,31 @@ M.choose_action = real
 check("share_shield: Keepwall's shield also covers the weakest neighbour, at half", round(wr.shield, 6), round(tk.shield * 0.5, 6))
 D["CARDS"] = 0
 
+# ---- Thread Turner on a covered attack (Dec 17): the turned roll is read with the terms it was made with
+D["CARDS"] = 1
+
+
+def turned(covered, dice_want):
+    """The Chieftain's Crush on the Warrior, loaded to dice_want, with the Healer's Thread Turner (and the Tank's cover)."""
+    sd = next(sd for sd in range(200000) if (lambda r: [M.d20(r) for _ in dice_want])(M.Rng(sd)) == dice_want)
+    (tk, wr, hl), (zt,) = side([M.hero("Tank", 9), M.hero("Warrior", 9), M.hero("Healer", 9)],
+                               [M.foe("Trork Chieftain", st1, 4, D["BOSS"])])
+    tk.steppers = wr.steppers = hl.steppers = [tk] if covered else []
+    hl.flips, hl.mods, wr.hp = 1, [{"key": "FOE_FLIP", "set": 1}], 10
+    lines = []
+    M.attack(zt, [wr], M.SK["Crush"], M.Rng(sd), lines.append, tally())
+    return [l for l in lines if "Thread Turner" in l], [l for l in lines if "Crush Warrior" in l]
+
+
+tt, crush = turned(True, [20, 17])
+check("Thread Turner on a covered 20/17: the kept 17 turns to 4, and the roll still reads the lower die: a miss",
+      (tt, crush[0].split(": rolls ")[1].split(",")[0], crush[0].endswith("a miss")),
+      (["    Healer's Thread Turner: Trork Chieftain's 17 becomes a 4"], "20/4", True))
+tt, crush = turned(False, [17])
+check("... and an uncovered 17 turned reads 4: a miss", (tt, crush[0].split(": rolls ")[1].split(",")[0], crush[0].endswith("a miss")),
+      (["    Healer's Thread Turner: Trork Chieftain's 17 becomes a 4"], "4", True))
+D["CARDS"] = 0
+
 # ---- the earlier states still play the same under their named sets
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for name in ("core", "slice1", "slice2", "slice3", "slice4"):

@@ -322,7 +322,7 @@ final class Input {
         int[] alt = r.alt(die);
         List<BattleHud.Line> lines = new ArrayList<>();
         lines.add(new BattleHud.Line("Rolled", Flips.says(k, r, r.readings, r.dice), BattleHud.INK));
-        lines.add(new BattleHud.Line("Turned", Flips.says(k, r, foe ? r.readNow(k, alt) : r.read(k, alt), alt), Deck.GREEN));
+        lines.add(new BattleHud.Line("Turned", Flips.says(k, r, r.read(k, alt), alt), Deck.GREEN));
         lines.add(new BattleHud.Line("Flips", holder.flips + " left until a camp", BattleHud.SIG));
         String piece = deck.skillPiece(deck.shown(r.actor, r.skill));
         return new BattleHud.Card(piece, foe ? "Thread Turner" : "Second Sight", holder.name + "'s flip", lines, "Left keeps, right turns", "");

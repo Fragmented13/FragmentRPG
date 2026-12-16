@@ -168,6 +168,31 @@ class PoolsTest {
         assertTrue(LINES.stream().anyMatch(l -> l.contains("Crush Warrior") && l.endsWith("a miss")), LINES.toString());
     }
 
+    /** The model's turned() (TT, Dec 17): the Chieftain's Crush on the Warrior, the Healer's Thread Turner, the Tank's cover or none. */
+    static List<String> turned(boolean covered, int... dice) {
+        Unit tk = hero("Tank"), wr = hero("Warrior"), hl = hero("Healer"), zt = foe("Trork Chieftain");
+        Fight f = side(List.of(tk, wr, hl), List.of(zt), dice);
+        for (Unit p : List.of(tk, wr, hl)) p.steppers = covered ? List.of(tk) : List.of();
+        hl.flips = 1;
+        hl.mods.add(new Mod("FOE_FLIP", Mod.Op.SET, 1));
+        wr.hp = 10;
+        f.attackNow(zt, List.of(wr), D.skill("Crush"));
+        if (f.asks() == Fight.Ask.FLIP) f.flip(f.turnDie());
+        List<String> out = new ArrayList<>();
+        for (String l : LINES) if (l.contains("Thread Turner") || l.contains("Crush Warrior")) out.add(l);
+        return out;
+    }
+
+    @Test
+    void threadTurnerReadsTheTurnedRollWithItsOwnTerms() {
+        List<String> c = turned(true, 20, 17);
+        assertEquals("    Healer's Thread Turner: Trork Chieftain's 17 becomes a 4", c.get(0));
+        assertTrue(c.get(1).contains(": rolls 20/4,") && c.get(1).endsWith("a miss"), "a covered 20/17 turned still reads the lower die: " + c);
+        List<String> u = turned(false, 17);
+        assertEquals("    Healer's Thread Turner: Trork Chieftain's 17 becomes a 4", u.get(0));
+        assertTrue(u.get(1).contains(": rolls 4,") && u.get(1).endsWith("a miss"), "an uncovered 17 turned reads 4: " + u);
+    }
+
     @Test
     void theVerbAfterglowAndSpreadOnIt() {
         Unit tk = hero("Tank"), mg = hero("Mage"), z = foe("Zombie"), z2 = foe("Zombie");

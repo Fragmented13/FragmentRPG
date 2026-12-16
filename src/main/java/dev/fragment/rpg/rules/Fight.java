@@ -611,7 +611,6 @@ public final class Fight {
         result.flips++;
         log.painted(h, "Thread Turner", r.actor.name + "'s " + was + " becomes a " + (21 - was));
         r.dice = r.alt(die);
-        r.refresh(k);
         r.readings = r.read(k, r.dice);
     }
 
@@ -961,7 +960,7 @@ public final class Fight {
                         || o0.degree < Dice.HIT || o0.target.side != Unit.PARTY) continue;
                 int die = 0;
                 while (r.dice[die] != o0.kept) die++;
-                List<Roll.Reading> o = r.readNow(k, r.alt(die));          // read live, as the model's outcome()
+                List<Roll.Reading> o = r.read(k, r.alt(die));             // with the terms the roll was made with (TT, Dec 17)
                 Unit tg = o0.target;
                 if (o.get(0).degree == Dice.MISS && (o0.damage >= tg.hp + tg.shield || o0.damage >= 0.2 * tg.maxHp)) {
                     waitTurn(r, key, enemy, h, Turning.FOE, die);
