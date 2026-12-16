@@ -56,7 +56,7 @@ public final class Parties {
 
     public static boolean has(String kind) {
         if (ALL.containsKey(kind)) return true;
-        if (kind.indexOf('/') < 0) return false;
+        if (kind.indexOf('/') < 0 && kind.indexOf('+') < 0) return false;     // written out: heroes/allies, or heroes alone (Tank+Warrior+Ranger+Healer)
         String[][] p = parse(kind);
         if (p[0].length == 0 || p[0].length + p[1].length != 4) return false;
         try {

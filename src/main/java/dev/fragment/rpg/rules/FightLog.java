@@ -160,4 +160,16 @@ public interface FightLog {
                      double more, boolean reactedCrit, boolean guarded) {
         hit(roll, r, damage, soaked, sidestepped || guarded, smitten, paintedCrit, more);
     }
+
+    /** (R2) The Ranger's Steady on this turn's shot. */
+    default void steady(Unit ranger) { }
+
+    /** (R2) Her Quarry laid on an enemy. */
+    default void quarry(Unit ranger, Skill skill, Unit target) { }
+
+    /** (R2) Kill Draw: a killing shot's cost back, her next shot the higher of two. */
+    default void killDraw(Unit ranger, double back) { }
+
+    /** (R2) A Follow Shot: her Strike at a foe a blow left under FOLLOW_AT of its health. */
+    default void followShot(Unit ranger) { }
 }

@@ -64,7 +64,33 @@ public final class Dice {
 
     public static Reach reach(Rules k, Unit u, Skill s) {
         if (s.magic || (s.strike && k.STRIKE_MAGIC * u.magic > u.power)) return Reach.SPELL;     // a caster's Strike is a bolt
+        if (s.strike && u.hero && u.def.strikeReach != null) return Reach.ARROW;     // (R2) a class whose Strike is a shot
         return s.arrow ? Reach.ARROW : Reach.MELEE;
+    }
+
+    /** (R2) Is u a hero whose shots ignore COVER and carry Kill Draw (the Ranger; the model's shoots)? */
+    public static boolean shoots(Unit u) {
+        return u.hero && "RANGER".equals(u.def.needs);
+    }
+
+    /** (R2) A line's second target: the first living back-rank enemy behind a front-rank target (none behind a back one). */
+    public static List<Unit> behind(Unit t) {
+        if (t.rank != UnitDef.Rank.FRONT || t.team == null) return List.of();
+        for (Unit f : t.team) if (f.hp > 0 && f.rank == UnitDef.Rank.BACK) return List.of(f);
+        return List.of();
+    }
+
+    /**
+     * (R2) The simulated player's Steady (the model's steady_pays): only on a shot whose roll it makes the higher of two,
+     * and only on a shot she pays for, her Signature, or one at a mini-boss or a boss.
+     */
+    public static boolean steadyPays(Rules k, Unit u, Skill s, Unit t) {
+        if (!(s.kind == Skill.Kind.ATTACK && reach(k, u, s) == Reach.ARROW && (Param.sparam(u, s, "cost") > 0 || s == u.sig || t.big))) return false;
+        int before = rolled(k, u, t, s, false).mode();
+        u.steadied = true;
+        int after = rolled(k, u, t, s, false).mode();
+        u.steadied = false;
+        return after > before;
     }
 
     /** Whom a move on one target may reach in the other team. A leap lands in the back rank while there is one. */
@@ -163,6 +189,7 @@ public final class Dice {
         if (k.LUCK_PER_FACE > 0) frm = Math.min(frm, 20 - Math.min(k.CRIT_FACES, att.attrs[Stats.LUCK] / k.LUCK_PER_FACE));
         double cf = Param.ustat(att, "crit_face", 0);      // a card's faces lower, never below 17
         if (cf != 0) frm = Math.max(17, frm + (int) cf);
+        if (tgt != null && tgt.quarry > 0) frm = Math.max(16, frm - (int) k.QUARRY_FACES);     // (R2) a Ranger's quarry
         if (tgt != null && tgt.dazzle > 0) frm = Math.max(16, frm - k.DAZZLE_FACE);
         return frm;
     }
@@ -257,7 +284,7 @@ public final class Dice {
         Reach r = reach(k, att, s);
         boolean spell = r == Reach.SPELL;
         int number = spell ? tgt.ward : tgt.armour;
-        if (r == Reach.ARROW && tgt.rank == UnitDef.Rank.BACK && frontStands(tgt.team)) number += k.COVER;
+        if (r == Reach.ARROW && tgt.rank == UnitDef.Rank.BACK && frontStands(tgt.team) && !shoots(att)) number += k.COVER;
         Unit crusader = !spell && tgt.side == Unit.PARTY ? crusaderBy(tgt) : null;
         if (crusader != null) number += (int) Param.param(k, crusader, "CRUSADE_COVER");
         if (!spell && tgt.style == UnitDef.Style.JUGGERNAUT && tgt.jugh > 0) number += (int) Param.param(k, tgt, "JUG_ARMOUR") * tgt.jugh;
@@ -271,6 +298,7 @@ public final class Dice {
         if (att.wild) mode++;
         if (tgt.wild) mode++;
         if (att.pack && mates(att)) mode++;
+        if (shoots(att) && r == Reach.ARROW && (att.killdraw || att.steadied)) mode++;     // (R2) Kill Draw or Steady: the higher of two
         if (stepsIn(k, att, tgt) != null) mode--;
         if (att.style == UnitDef.Style.BERSERKER) mode++;
         if (wildAgainst(k, tgt)) mode++;

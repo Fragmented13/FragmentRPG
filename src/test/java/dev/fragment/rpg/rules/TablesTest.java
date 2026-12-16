@@ -172,6 +172,26 @@ class TablesTest {
         same(want, Fixtures.collect(out -> Sim.lines(Rules.play(), D, 100, LONE, out)), "run_lines_lone.txt");
     }
 
+    /** The Ranger (R2), behind her key: a company of hers and a party of four heroes with her in it. */
+    static final String RANGER = "RANGER=1";
+    static final List<String> RANGERS = List.of("Ranger/Bear+Wolf+Owl", "Tank+Warrior+Ranger+Healer");
+
+    /** The Ranger: her runs on seeds 1 and 2, roll by roll, every Steady, Kill Draw, Follow Shot and Quarry. */
+    @Test
+    void runsWithTheRangerAreTheModelsLineForLine() {
+        List<String> want = Fixtures.lines("rules", "traces", "d20", "run_log_ranger.txt");
+        assertTrue(want.size() > 3000, "the model's run log of the Ranger is missing or short");
+        same(want, Fixtures.collect(out -> Sim.runlogSet(playWith(RANGER), D, RANGER, new long[]{1, 2}, RANGERS, out)), "run_log_ranger.txt");
+    }
+
+    /** The Ranger: the model's first 100 runs of each of her two parties. */
+    @Test
+    void everyRunWithTheRangerEndsWhereTheModelsDid() {
+        List<String> want = Fixtures.lines("rules", "traces", "d20", "run_lines_ranger.txt");
+        assertEquals(200, want.size());
+        same(want, Fixtures.collect(out -> Sim.lines(playWith(RANGER), D, 100, RANGERS, out)), "run_lines_ranger.txt");
+    }
+
     /** Each of the model's first 300 runs for each party, one by one: stages cleared, where it lost, potions bought, minutes. */
     @Test
     void everyRunEndsWhereTheModelsDid() {

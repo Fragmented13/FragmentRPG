@@ -149,8 +149,11 @@ public final class RulesData {
         return Collections.unmodifiableCollection(skills.values());
     }
 
+    /** The classes every run may play: the Ranger (needs RANGER) is not among them; hero("Ranger") reads her. */
     public Collection<UnitDef> heroes() {
-        return Collections.unmodifiableCollection(heroes.values());
+        List<UnitDef> out = new ArrayList<>();
+        for (UnitDef d : heroes.values()) if (d.needs == null) out.add(d);
+        return Collections.unmodifiableList(out);
     }
 
     public Collection<UnitDef> allies() {

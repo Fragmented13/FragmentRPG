@@ -35,7 +35,6 @@ HELD = dict(AIM_BACK=1, STAGGER_SOFT=1, SPEED_FIXED=1, ONE_ROLL=1, CHIEF_WILD=0,
             ONRUSH_BEFORE=1,        # the Onrush declared before the first action (Dec 12): Java plays that path alone
             JUG_DMG=0,              # the Juggernaut's second draft (a share more on his next blow): measured, not taken
             RANKS=0,                # styles that grow (Dec 13): a draft, set aside
-            RANGER=0, KILL_DRAW=1.0, FOLLOW_AT=0.2, QUARRY_FACES=2,    # the Ranger (Dec 17): the model's alone so far
             UPGRADES=0)             # spell upgrades (Dec 13): a proposal Java does not play (TRADES since Dec 16, the
                                     # cards' keys since C2, and the elements' (ELEMENTS, WEAK_MANA, RESIST_DMG, REACT,
                                     # REACT_STRIKE,
@@ -55,7 +54,7 @@ IN_CODE = dict(
 # The elements (E1, Dec 16): every tag the model has is written; the Java rules read all six (Skill.Element), and
 # Dice.staysDown keeps a Zombie down for fire and light alone, as the model's stays_down
 DEFAULTS = dict(R.S(""), **M.FIELDS)     # rules_v0's S() and the d20 model's own fields (rules_d20.FIELDS)
-TIMED = ("shield", "cover", "taunt", "bulwark", "bastion", "rally")
+TIMED = ("shield", "cover", "taunt", "bulwark", "bastion", "rally", "mark")     # mark: the Ranger's Quarry (R2)
 USES_MULT = ("attack", "heal", "shield", "bulwark", "cover", "bastion", "revive")
 
 
@@ -133,7 +132,7 @@ for key, val in M.D.items():
     k[key] = [val[d] for d in M.DOORS] if key == "DOOR_W" else val
 k.update(IN_CODE)
 write("rules.json", "{\n" + ",\n".join(" %s: %s" % (json.dumps(key), json.dumps(val)) for key, val in k.items()) + "\n}\n")
-write("skills.json", rows([skill(s) for s in M.SK.values() if s["name"] not in M.RANGER_SKILLS]))   # the Ranger's: held
+write("skills.json", rows([skill(s) for s in M.SK.values()]))     # the Ranger's six too (R2): Java reads them, behind RANGER
 def trade(tr):
     """A subclass's price (TRADE, played under TRADES=1): kit changes, what it gives up, its modifiers."""
     d = {}
@@ -159,6 +158,11 @@ heroes = [unit(n, t, "hero", dict(power=M.POWER[n], reaction=M.REACT[n][0], lets
                                   styles=list(M.STYLE_OF.get(n, ())),
                                   trades={st: trade(M.TRADE[st]) for st in M.STYLE_OF.get(n, ()) if st in M.TRADE}))
           for n, t in M.HEROES.items()]
+# the Ranger (R2, Dec 17): her class with "needs": "RANGER", which the Java rules read only with RANGER=1 (the model's
+# class_t); her Signature is set in the model's hero(), her Strike's reach in STRIKE_REACH
+heroes.append(unit("Ranger", dict(M.RANGER_T, sig="Skyfall"), "hero", dict(
+    power=M.POWER["Ranger"], reaction=M.REACT["Ranger"][0], letsGo=list(M.LETS_GO["Ranger"]), styles=[], trades={},
+    strikeReach=M.STRIKE_REACH["Ranger"], needs="RANGER")))
 allies = [unit(n, t, "ally", dict(trick=t["trick"]) if t.get("trick") else None) for n, t in M.ALLIES.items()]
 write("classes.json", rows(heroes + allies))
 # encounter(): the pool of normal enemies in the model's order, the witch from stage 4, one mini-boss and one boss

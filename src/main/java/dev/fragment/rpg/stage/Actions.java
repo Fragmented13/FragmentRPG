@@ -265,7 +265,7 @@ public final class Actions {
         } else {
             String side = party ? "party" : "enemy";
             key = switch (s.target) {
-                case ONE -> party ? side + ".one." + (s.magic ? "magic" : "power") : side + ".one";
+                case ONE, ENEMY -> party ? side + ".one." + (s.magic ? "magic" : "power") : side + ".one";      // ENEMY: Quarry (R2), until her art
                 case ALL -> party ? side + ".all." + (s.magic ? "magic" : "power") : side + ".all";
                 case ALLY -> side + ".ally";
                 case ALLIES -> side + ".allies";

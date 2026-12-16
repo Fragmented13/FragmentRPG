@@ -1,0 +1,3281 @@
+run Ranger/Bear+Wolf+Owl, seed 1, SET=play RANGER=1
+stage 1: Ranger 48/48 Bear 90/90 Wolf 48/48 Owl 48/48 | Trork Warrior 21, Wolf 15, Wolf (vengeful) 15 | potions 0 food 2 dice 0
+order: Wolf 25, Wolf 19, Ranger 18, Trork Warrior 18, Wolf 18, Owl 15, Bear 10
+round 1
+  Wolf Strike Trork Warrior: rolls 10/3, needs 9: hit for 12 (9 left)
+  Wolf Pounce Owl: rolls 6/1, needs 7: graze for 8 (40 left)
+  Ranger Strike Wolf: rolls 12, needs 8: hit for 9 (6 left)
+  Trork Warrior Bite Bear: rolls 12/8, needs 9: hit for 15 (75 left)
+  Wolf Pounce Owl: rolls 11/11, needs 7: hit for 15 (25 left)
+  Owl Strike Wolf: rolls 18, needs 6: hit for 7 (0 left)
+  Wolf, dying, hits Owl for 15 (10 left)
+  Bear Strike Trork Warrior: rolls 5/14, needs 9: hit for 9 (0 left)
+round 2
+  Wolf Rend Wolf: rolls 17/7, needs 8: hit for 17 (0 left)
+-> won in 2 rounds, flips 0, downs 0
+stage 2: Ranger 48/48 Bear 90/90 Wolf 48/48 Owl 20/48 | Ghoul 17, Zombie 23, Ghoul 17 | potions 0 food 3 dice 0
+order: Ranger 26, Ghoul 26, Zombie 24, Owl 19, Bear 12, Ghoul 12, Wolf 11
+round 1
+  Ranger Strike Ghoul: rolls 12, needs 9: hit for 9 (8 left)
+  Ghoul Rend Bear: rolls 3, needs 9: a miss
+  Zombie Bite Bear: rolls 20, needs 9: crit for 28 (62 left)
+  Owl Soothe (11 each)
+  Bear Maul Zombie: rolls 18, needs 4: hit for 14 (9 left)
+  Ghoul Bite Bear: rolls 17, needs 9: hit for 14 (48 left)
+  Wolf Rend Ghoul: rolls 9/18, needs 9: hit for 17 (0 left)
+round 2
+  Ranger: Steady
+  Ranger Aimed Shot Zombie: rolls 19/16, needs 4: crit for 24 (0 left)
+    Ranger's Kill Draw: 6 mana back
+  Ghoul Bite Wolf: rolls 3, needs 8: a miss
+  Owl Strike Ghoul: rolls 8, needs 7: hit for 7 (10 left)
+  Bear Strike Ghoul: rolls 12, needs 9: hit for 9 (1 left)
+  Ranger: Follow Shot
+  Ranger Strike Ghoul: rolls 2/18, needs 9: hit for 9 (0 left)
+    Ranger's Kill Draw: 0 mana back
+-> won in 2 rounds, flips 0, downs 0
+  Ranger at level 2: nothing to offer, takes a potion
+stage 3: Ranger 48/48 Bear 80/96 Wolf 54/54 Owl 51/54 | Skeleton Archer 17, Wolf 15, Skeleton Archer 17 | potions 1 food 3 dice 0
+order: Wolf 29, Wolf 25, Skeleton Archer 25, Owl 19, Ranger 17, Bear 14, Skeleton Archer 7
+round 1
+  Wolf Rend Wolf: rolls 3/20, needs 8: crit for 38 (0 left)
+  Skeleton Archer Shot Owl: rolls 9/10, needs 9: hit for 22 (29 left)
+  Owl Strike Skeleton Archer: rolls 15, needs 8: hit for 7 (10 left)
+  Ranger: Steady
+  Ranger Aimed Shot Skeleton Archer: rolls 10/5, needs 8: hit for 18 (0 left)
+    Ranger's Kill Draw: 6 mana back
+  Bear Maul Skeleton Archer: rolls 2, needs 8: a miss
+  Skeleton Archer Shot Owl: rolls 8/5, needs 9: graze for 11 (18 left)
+round 2
+  Wolf Strike Skeleton Archer: rolls 11/12, needs 8: hit for 13 (0 left)
+-> won in 2 rounds, flips 0, downs 0
+stage 4: Ranger 48/48 Bear 80/96 Wolf 54/54 Owl 18/54 | Skeleton Archer 17, Zombie 27, Zombie 27 | potions 1 food 3 dice 0
+order: Wolf 24, Zombie 23, Bear 18, Owl 18, Skeleton Archer 17, Ranger 15, Zombie 9
+round 1
+  Wolf Rend Zombie: rolls 5/17, needs 4: hit for 18 (9 left)
+  Zombie Bite Wolf: rolls 5, needs 8: graze for 8 (46 left)
+  Bear Maul Zombie: rolls 4, needs 4: hit for 16 (11 left)
+  Owl drinks a potion (40)
+  Owl Strike Zombie: rolls 1, needs 5: graze for 3 (8 left)
+  Skeleton Archer Shot Owl: rolls 4, needs 9: a miss
+  Ranger Aimed Shot Skeleton Archer: rolls 15, flips a 6, needs 8: hit for 18 (0 left)
+    Ranger's Kill Draw: 6 mana back
+  Zombie Bite Bear: rolls 8, needs 9: graze for 8 (72 left)
+round 2
+  Wolf Strike Zombie: rolls 2/9, needs 4: hit for 13 (0 left)
+    Zombie stands back up at 1
+  Zombie Bite Wolf: rolls 9, needs 8: hit for 15 (31 left)
+  Bear Maul Zombie: rolls 1, needs 4: a miss
+  Owl Strike Zombie: rolls 7, needs 5: hit for 7 (0 left)
+    Zombie stands back up at 1
+  Ranger Skyfall Zombie: rolls 16/7, needs 4: hit for 14 (0 left)
+  Ranger Skyfall Zombie: rolls 16/7, needs 4: hit for 14 (0 left)
+    Ranger's Kill Draw: 0 mana back
+-> won in 2 rounds, flips 1, downs 0
+stage 5: Ranger 54/54 Bear 102/102 Wolf 54/54 Owl 54/54 | Aberrant Brute 86, Zombie 29, Wolf 17 | potions 3 food 2 dice 1
+order: Wolf 28, Wolf 23, Bear 21, Ranger 14, Owl 12, Zombie 11, Aberrant Brute 6
+round 1
+  Wolf Rend Wolf: rolls 9/3, needs 8: hit for 21 (0 left)
+  Bear Maul Zombie: rolls 9, needs 4: hit for 19 (10 left)
+  Ranger: Steady
+  Ranger Pinning Shot Zombie: rolls 19/10, flips a 2, needs 4: crit for 19 (0 left)
+    Ranger's Kill Draw: 8 mana back
+  Owl Strike Aberrant Brute: rolls 2, needs 9: graze for 4 (82 left)
+  Aberrant Brute Bite Bear: rolls 4, needs 9: a miss
+round 2
+  Wolf Strike Aberrant Brute: rolls 13/2, needs 8: hit for 15 (67 left)
+  Bear Strike Aberrant Brute: rolls 18, needs 8: hit for 12 (55 left)
+  Ranger Strike Aberrant Brute: rolls 2/15, needs 8: hit for 11 (44 left)
+  Owl Strike Aberrant Brute: rolls 1, needs 9: graze for 4 (40 left)
+  Aberrant Brute Heavy Swing Bear: rolls 13, needs 9: hit for 31 (71 left)
+round 3
+  Wolf Rend Aberrant Brute: rolls 2/8, needs 8: hit for 21 (19 left)
+  Bear Strike Aberrant Brute: rolls 7, needs 8: graze for 6 (13 left)
+  Ranger: Follow Shot
+  Ranger Strike Aberrant Brute: rolls 19, needs 8: crit for 17 (0 left)
+    Ranger's Kill Draw: 0 mana back
+-> won in 3 rounds, flips 1, downs 0
+stage 6: Ranger 54/54 Bear 71/102 Wolf 54/54 Owl 54/54 | Skeleton Archer (regenerating) 19, Ghoul 19, Ghoul 19 | potions 3 food 3 dice 1
+order: Skeleton Archer 26, Owl 25, Ghoul 20, Ranger 17, Ghoul 17, Bear 16, Wolf 12
+round 1
+  Skeleton Archer Shot Ranger: rolls 19, needs 9: hit, sidestepped: a graze for 11 (43 left)
+  Owl Strike Ghoul: rolls 10, needs 7: hit for 8 (11 left)
+  Ghoul Bite Wolf: rolls 17, needs 8: hit for 16 (38 left)
+  Ranger Strike Ghoul: rolls 17, needs 9: hit for 11 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Ghoul Bite Bear: rolls 15, needs 9: hit for 16 (55 left)
+  Bear Maul Ghoul: rolls 7, needs 9: graze for 9 (10 left)
+  Wolf Strike Ghoul: rolls 4/6, needs 9: graze for 7 (3 left)
+  Ranger: Follow Shot
+  Ranger Strike Ghoul: rolls 13/10, needs 9: hit for 11 (0 left)
+    Ranger's Kill Draw: 0 mana back
+round 2
+  Skeleton Archer Shot Ranger: rolls 5/7, needs 9: graze for 11 (32 left)
+  Owl Strike Skeleton Archer: rolls 6, needs 8: graze for 4 (15 left)
+  Ranger Aimed Shot Skeleton Archer: rolls 14/12, needs 8: hit for 18 (0 left)
+    Ranger's Kill Draw: 6 mana back
+-> won in 2 rounds, flips 0, downs 0
+  Ranger at level 4: nothing to offer, takes a potion
+stage 7: Ranger 48/54 Bear 91/108 Wolf 54/54 Owl 60/60 | Skeleton Archer 19, Zombie 31, Wolf 17 | potions 4 food 4 dice 1
+order: Bear 20, Wolf 18, Ranger 16, Wolf 12, Owl 10, Zombie 10, Skeleton Archer 8
+round 1
+  Bear Maul Wolf: rolls 8, needs 8: hit for 20 (0 left)
+  Ranger: Steady
+  Ranger Aimed Shot Skeleton Archer: rolls 15/10, needs 8: hit for 21 (0 left)
+    Ranger's Kill Draw: 6 mana back
+  Wolf Rend Zombie: rolls 17/10, needs 4: hit for 22 (9 left)
+  Owl Strike Zombie: rolls 8, needs 5: hit for 8 (1 left)
+  Ranger: Follow Shot
+  Ranger Strike Zombie: rolls 2/15, needs 4: hit for 12 (0 left)
+    Ranger's Kill Draw: 0 mana back
+-> won in 1 rounds, flips 0, downs 0
+stage 8: Ranger 48/54 Bear 91/108 Wolf 54/54 Owl 60/60 | Zombie 31, Trork Warrior 27, Wolf (swift) 17 | potions 4 food 4 dice 1
+order: Wolf 34, Trork Warrior 25, Zombie 21, Owl 15, Wolf 14, Ranger 11, Bear 6
+round 1
+  Wolf Pounce Owl: rolls 10/3, needs 7: hit, sidestepped: a graze for 10 (50 left)
+  Trork Warrior Bite Wolf: rolls 2/18, needs 8: hit, sidestepped: a graze for 10 (44 left)
+  Zombie Bite Wolf: rolls 11, needs 8: hit for 18 (26 left)
+  Owl Strike Zombie: rolls 17, needs 5: hit for 8 (23 left)
+  Wolf Rend Wolf: rolls 11/19, needs 8: crit for 38 (0 left)
+  Ranger Skyfall Zombie: rolls 18/20, flips a 1, needs 4: hit for 16 (7 left)
+  Ranger Skyfall Trork Warrior: rolls 18/20, flips a 1, needs 9: crit for 33 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Bear Maul Zombie: rolls 13, needs 4: hit for 20 (0 left)
+-> won in 1 rounds, flips 1, downs 0
+stage 9: Ranger 60/60 Bear 120/120 Wolf 60/60 Owl 60/60 | Trork Chieftain 138, Wolf (regenerating) 17, Trork Doctor Witch (splitting) 21 | potions 5 food 4 dice 0
+order: Trork Doctor Witch 24, Owl 22, Wolf 17, Bear 16, Ranger 15, Wolf 15, Trork Chieftain 15
+round 1
+  Trork Doctor Witch Hex Ranger: rolls 3, needs 8: graze for 13 (47 left)
+  Owl Strike Wolf: rolls 9, needs 6: hit for 9 (8 left)
+  Wolf Pounce Ranger: rolls 10/17, needs 7: hit, sidestepped: a graze for 11 (36 left)
+  Bear Maul Wolf: rolls 10, needs 8: hit for 20 (0 left)
+  Ranger: Steady
+  Ranger Aimed Shot Trork Doctor Witch: rolls 10/8, needs 6: hit for 23 (0 left)
+    Ranger's Kill Draw: 6 mana back
+  Trork Doctor Witch splits in two
+  Wolf Rally
+  Trork Chieftain Crush Wolf: rolls 14, needs 8: hit, sidestepped: a graze for 24 (36 left)
+round 2
+  Trork Doctor Witch Hex Ranger: rolls 18, needs 8: hit for 25 (11 left)
+    Ranger: chill
+  Trork Doctor Witch Hex Ranger: rolls 4, needs 8: graze for 13 (0 left)
+  Owl Strike Trork Doctor Witch: rolls 3, needs 11: graze for 5 (3 left)
+  Bear Bulwark
+  Wolf Strike Trork Chieftain: rolls 18/9, needs 10: hit for 20 (118 left)
+  Trork Chieftain Crush Bear: rolls 9, needs 9: hit for 48 (120 left)
+round 3
+  Trork Doctor Witch Hex Owl: rolls 18, needs 10: hit, sidestepped: a graze for 13 (47 left)
+  Trork Doctor Witch Hex Owl: rolls 3, needs 10: graze for 13 (34 left)
+  Owl Strike Trork Doctor Witch: rolls 3, needs 11: graze for 4 (0 left)
+  Bear Strike Trork Chieftain: rolls 20, needs 10: crit for 26 (92 left)
+  Wolf Rend Trork Chieftain: rolls 4/5, needs 10: a miss
+  Trork Chieftain Heavy Swing Wolf: rolls 4, needs 8: graze for 19 (17 left)
+round 4
+  Trork Doctor Witch Dark Mend on Trork Chieftain (129)
+  Owl Strike Trork Doctor Witch: rolls 2, needs 11: graze for 4 (4 left)
+  Bear Bulwark
+  Wolf drinks a potion (41)
+  Wolf Rend Trork Chieftain: rolls 10/18, needs 10: hit for 24 (105 left)
+  Trork Chieftain Sweep Bear: rolls 17, needs 9: hit for 21 (120 left)
+  Trork Chieftain Sweep Wolf: rolls 17, needs 8: hit, sidestepped: a graze for 11 (30 left)
+round 5
+  Trork Doctor Witch Hex Owl: rolls 14, needs 10: hit for 27 (7 left)
+    Owl: chill
+  Owl drinks a potion (31)
+  Owl Strike Trork Doctor Witch: rolls 10 -2, needs 11: graze for 4 (0 left)
+  Bear Maul Trork Chieftain: rolls 18, needs 10: hit for 20 (85 left)
+  Wolf Rend Trork Chieftain: rolls 4/7, needs 10: graze for 12 (73 left)
+  Trork Chieftain Howl
+round 6
+  Owl Circle (8 each)
+  Bear Bulwark
+  Wolf Rend Trork Chieftain: rolls 8/12, needs 10: hit for 24 (49 left)
+  Trork Chieftain Crush Bear: rolls 5, needs 9: graze for 29 (120 left)
+round 7
+  Owl Circle (8 each)
+  Bear guards
+  Wolf Rend Trork Chieftain: rolls 16/3, needs 10: hit for 24 (25 left)
+  Trork Chieftain Crush Bear: rolls 16/8, needs 9: graze for 12 (120 left)
+  Trork Chieftain Sweep Bear: rolls 5/12, needs 9: graze for 5 (120 left)
+  Trork Chieftain Sweep Wolf: rolls 5/12, needs 8: graze for 11 (35 left)
+round 8
+  Owl Circle (8 each)
+  Bear Bulwark
+  Wolf Strike Trork Chieftain: rolls 8/11, needs 10: hit for 17 (8 left)
+  Trork Chieftain Crush Bear: rolls 1, needs 9: a miss
+  Trork Chieftain Heavy Swing Bear: rolls 10, needs 9: hit for 38 (120 left)
+round 9
+  Owl Strike Trork Chieftain: rolls 4, needs 10: graze for 4 (4 left)
+  Bear guards
+  Wolf Strike Trork Chieftain: rolls 6/4, needs 10: graze for 8 (0 left)
+-> won in 9 rounds, flips 0, downs 1
+  Ranger at level 6: nothing to offer, takes a potion
+stage 10: Ranger 60/60 Bear 126/126 Wolf 60/60 Owl 60/60 | Zombie 44, Trork Warrior 39, Trork Warrior 39, Trork Doctor Witch 29 | potions 5 food 5 dice 0
+order: Owl 26, Wolf 24, Trork Doctor Witch 23, Trork Warrior 22, Ranger 20, Zombie 16, Trork Warrior 11, Bear 10
+round 1
+  Owl Strike Trork Warrior: rolls 20/6, needs 9: crit for 19 (14 left)
+  Wolf Rend Zombie: rolls 19/15, needs 4: crit for 47 (0 left)
+  Trork Doctor Witch Hex Ranger: rolls 7, needs 8: graze for 12 (48 left)
+  Trork Warrior Bite Bear: rolls 14/5, needs 9: hit for 23 (103 left)
+  Ranger Pinning Shot Trork Warrior: rolls 15/16, needs 9: hit for 16 (0 left)
+    Ranger's Kill Draw: 8 mana back
+  Bear Bulwark
+round 2
+  Owl Gust Trork Warrior: rolls 8/4, needs 9: graze for 12 (21 left)
+    Trork Warrior: buffet
+    Owl: a weakness, 4 mana back
+  Wolf Rend Trork Warrior: rolls 14/17 +1, needs 9: hit for 27 (0 left)
+  Trork Doctor Witch Dark Mend on Trork Doctor Witch (29)
+  Ranger Aimed Shot Trork Doctor Witch: rolls 19/5, flips a 2, needs 6: crit for 40 (0 left)
+    Ranger's Kill Draw: 6 mana back
+-> won in 2 rounds, flips 1, downs 0
+stage 11: Ranger 48/60 Bear 103/126 Wolf 60/60 Owl 60/60 | Ghoul 29, Wolf 24, Zombie 44, Ghoul 29 | potions 5 food 5 dice 0
+order: Wolf 25, Ghoul 22, Ghoul 21, Wolf 19, Zombie 13, Owl 9, Ranger 8, Bear 8
+round 1
+  Wolf Rend Wolf: rolls 1/1, needs 8: a miss
+  Ghoul Bite Bear: rolls 2, needs 9: a miss
+  Ghoul Bite Bear: rolls 20, needs 9: crit for 42 (61 left)
+  Wolf Bite Bear: rolls 18/20, needs 9: crit for 49 (12 left)
+  Zombie Bite Bear: rolls 1, needs 9: a miss
+  Owl Soothe (15 each)
+  Ranger: Steady
+  Ranger Arrow Rain Ghoul: rolls 13/8, needs 9: hit for 10 (19 left)
+  Ranger Arrow Rain Wolf: rolls 13/8, needs 8: hit for 10 (14 left)
+  Ranger Arrow Rain Zombie: rolls 13/8, needs 4: hit for 10 (34 left)
+  Ranger Arrow Rain Ghoul: rolls 13/8, needs 9: hit for 10 (19 left)
+  Bear drinks a potion (77)
+  Bear Strike Ghoul: rolls 14, needs 9: hit for 15 (4 left)
+  Ranger: Follow Shot
+  Ranger Strike Ghoul: rolls 15, needs 9: hit for 14 (0 left)
+    Ranger's Kill Draw: 0 mana back
+round 2
+  Wolf Rend Ghoul: rolls 17/5, needs 9: hit for 27 (0 left)
+  Wolf Howl
+  Zombie Bite Bear: rolls 7, needs 9: graze for 12 (65 left)
+  Owl Gust Wolf: rolls 13, needs 6: hit for 18 (0 left)
+  Ranger Aimed Shot Zombie: rolls 20/19, needs 4: crit for 50 (0 left)
+    Ranger's Kill Draw: 6 mana back
+-> won in 2 rounds, flips 0, downs 0
+stage 12: Ranger 53/66 Bear 68/132 Wolf 66/66 Owl 66/66 | Trork Warrior 42, Zombie 46, Zombie 46, Ghoul 29 | potions 5 food 5 dice 0
+order: Trork Warrior 24, Zombie 23, Owl 21, Bear 14, Ranger 13, Wolf 13, Zombie 9, Ghoul 9
+round 1
+  Trork Warrior Heavy Swing Bear: rolls 5/20, needs 9: crit for 85 (0 left)
+  Zombie Bite Wolf: rolls 6, needs 8: graze for 11 (55 left)
+  Owl Gust Trork Warrior: rolls 6/11, needs 9: hit for 25 (17 left)
+    Trork Warrior: buffet
+    Owl: a weakness, 4 mana back
+  Ranger Skyfall Trork Warrior: rolls 14/13, flips a 7 +2, needs 9: hit for 20 (0 left)
+  Ranger Skyfall Zombie: rolls 14/13, flips a 7, needs 4: hit for 20 (26 left)
+  Ranger Skyfall Zombie: rolls 14/13, flips a 7, needs 4: hit for 20 (26 left)
+  Ranger Skyfall Ghoul: rolls 14/13, flips a 7, needs 9: hit for 20 (9 left)
+    Ranger's Kill Draw: 0 mana back
+  Wolf Rend Zombie: rolls 13, needs 4: hit for 28 (0 left)
+  Ghoul Bite Wolf: rolls 18, needs 8: hit for 21 (34 left)
+round 2
+  Zombie Bite Wolf: rolls 8, needs 8: hit for 21 (13 left)
+  Owl Soothe (16 each)
+  Ranger Aimed Shot Zombie: rolls 5/1, needs 4: hit for 26 (0 left)
+    Zombie stands back up at 1
+  Wolf guards
+  Ghoul Bite Wolf: rolls 3/16, needs 8: a miss
+round 3
+  Zombie Bite Wolf: rolls 12/15, needs 8: hit for 11 (18 left)
+  Owl Gust Ghoul: rolls 20, needs 7: crit for 37 (0 left)
+  Ranger: Steady
+  Ranger Pinning Shot Zombie: rolls 15/3, needs 4: hit for 17 (0 left)
+    Ranger's Kill Draw: 8 mana back
+-> won in 3 rounds, flips 1, downs 1
+stage 13: Ranger 66/66 Bear 132/132 Wolf 66/66 Owl 66/66 | Skeleton Archer 29, Trork Warrior 42, Ghoul 29, Trork Warrior 42 | potions 5 food 4 dice 1
+order: Ranger 26, Skeleton Archer 25, Owl 19, Wolf 17, Trork Warrior 17, Bear 16, Ghoul 16, Trork Warrior 11
+round 1
+  Ranger Strike Trork Warrior: rolls 1/4, needs 9: a miss
+  Skeleton Archer Shot Ranger: rolls 12, needs 9: hit, sidestepped: a graze for 14 (52 left)
+  Owl Gust Trork Warrior: rolls 6/9, needs 9: hit for 25 (17 left)
+    Trork Warrior: buffet
+    Owl: a weakness, 4 mana back
+  Wolf Rend Trork Warrior: rolls 15/13 +2, needs 9: hit for 28 (0 left)
+  Bear Strike Ghoul: rolls 12, needs 9: hit for 16 (13 left)
+  Ghoul Rend Bear: rolls 5, needs 9: graze for 15 (117 left)
+  Trork Warrior Heavy Swing Bear: rolls 20/18, needs 9: crit for 85 (32 left)
+round 2
+  Ranger Pinning Shot Trork Warrior: rolls 16/6, flips a 5, needs 9: hit for 17 (25 left)
+    Trork Warrior: stagger
+  Skeleton Archer Shot Ranger: rolls 2, needs 9: a miss
+  Owl Gust Trork Warrior: rolls 10/18, needs 9: hit for 25 (0 left)
+    Topple: Ranger then Owl
+    Owl: a weakness, 4 mana back
+  Wolf Rend Ghoul: rolls 6/18, needs 9: hit for 28 (0 left)
+  Bear drinks a potion (85)
+  Bear Strike Skeleton Archer: rolls 16, needs 8: hit for 16 (13 left)
+round 3
+  Ranger: Steady
+  Ranger Pinning Shot Skeleton Archer: rolls 1/13, needs 8: hit for 17 (0 left)
+    Ranger's Kill Draw: 8 mana back
+-> won in 3 rounds, flips 1, downs 0
+  Ranger at level 8: nothing to offer, takes a potion
+stage 14: Ranger 66/66 Bear 144/144 Wolf 66/66 Owl 66/66 | Aberrant Brute 151, Trork Warrior 44, Skeleton Archer 32 | potions 5 food 3 dice 2
+order: Ranger 27, Aberrant Brute 19, Owl 18, Wolf 17, Skeleton Archer 17, Trork Warrior 10, Bear 5
+round 1
+  Ranger: Steady
+  Ranger Skyfall Aberrant Brute: rolls 20/8, flips a 1, needs 8: crit for 48 (103 left)
+  Ranger Skyfall Trork Warrior: rolls 20/8, flips a 1, needs 9: crit for 48 (0 left)
+  Ranger Skyfall Skeleton Archer: rolls 20/8, flips a 1, needs 8: crit for 48 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Aberrant Brute Sweep Bear: rolls 16, needs 9: hit for 23 (121 left)
+  Aberrant Brute Sweep Wolf: rolls 16, needs 8: hit, sidestepped: a graze for 11 (55 left)
+  Owl Gust Aberrant Brute: rolls 6, needs 9: graze for 10 (93 left)
+  Wolf Rend Aberrant Brute: rolls 15/17, needs 8: hit for 30 (63 left)
+  Bear Bulwark
+round 2
+  Ranger Pinning Shot Aberrant Brute: rolls 8/14, needs 8: hit for 19 (44 left)
+    Aberrant Brute: stagger
+  Aberrant Brute Bite Bear: rolls 7/5 -5, needs 9: a miss
+  Owl Gust Aberrant Brute: rolls 10, needs 9: hit for 21 (23 left)
+    Aberrant Brute: buffet
+  Ranger: Follow Shot
+  Ranger Strike Aberrant Brute: rolls 19 +4, needs 8: crit for 30 (0 left)
+    Ranger's Kill Draw: 0 mana back
+-> won in 2 rounds, flips 1, downs 0
+stage 15: Ranger 66/66 Bear 121/144 Wolf 55/66 Owl 66/66 | Zombie 49, Ghoul (armoured) 56, Trork Warrior 44, Trork Warrior 44 | potions 5 food 4 dice 1
+order: Trork Warrior 23, Owl 21, Trork Warrior 21, Wolf 11, Ranger 10, Bear 10, Ghoul 10, Zombie 7
+round 1
+  Trork Warrior Heavy Swing Bear: rolls 4/5, needs 9: graze for 20 (101 left)
+  Owl Gust Trork Warrior: rolls 15/8, needs 9: hit for 26 (18 left)
+    Trork Warrior: buffet
+    Owl: a weakness, 4 mana back
+  Trork Warrior Heavy Swing Bear: rolls 12/5, needs 9: hit for 41 (60 left)
+  Wolf Rend Trork Warrior: rolls 15/16 +2, needs 9: hit for 30 (0 left)
+  Ranger Aimed Shot Trork Warrior: rolls 10/8, needs 9: hit for 30 (14 left)
+  Bear Strike Ghoul: rolls 14, needs 9: hit for 17 (39 left)
+  Ghoul Bite Wolf: rolls 13, needs 8: hit, sidestepped: a graze for 11 (44 left)
+  Zombie Bite Wolf: rolls 18, needs 8: hit, sidestepped: a graze for 11 (33 left)
+round 2
+  Owl Gust Trork Warrior: rolls 11/17, needs 9: hit for 26 (0 left)
+    Owl: a weakness, 4 mana back
+  Wolf Rend Zombie: rolls 10/4, needs 4: hit for 30 (19 left)
+  Ranger: Steady
+  Ranger Pinning Shot Zombie: rolls 14/5, needs 4: hit for 19 (0 left)
+    Ranger's Kill Draw: 8 mana back
+  Bear Strike Ghoul: rolls 9, needs 9: hit for 17 (22 left)
+  Ghoul Bite Bear: rolls 20, needs 9: crit for 49 (11 left)
+round 3
+  Owl Soothe (17 each)
+  Wolf Rend Ghoul: rolls 11/19, needs 9: crit for 54 (0 left)
+-> won in 3 rounds, flips 0, downs 0
+stage 16: Ranger 66/66 Bear 150/150 Wolf 72/72 Owl 72/72 | Ghoul 32, Wolf 27, Trork Doctor Witch (armoured) 56, Zombie 54 | potions 5 food 3 dice 2
+order: Ghoul 27, Ranger 26, Wolf 19, Owl 19, Wolf 17, Zombie 16, Bear 12, Trork Doctor Witch 6
+round 1
+  Ghoul Bite Bear: rolls 2, needs 9: a miss
+  Ranger: Steady
+  Ranger Piercing Shot Wolf: rolls 12/4, needs 8: hit for 28 (0 left)
+  Ranger Piercing Shot Trork Doctor Witch: rolls 12/4, needs 6: hit for 28 (28 left)
+    Ranger's Kill Draw: 10 mana back
+  Wolf Rend Ghoul: rolls 16/16, needs 9: hit for 33 (0 left)
+  Owl Gust Zombie: rolls 6, needs 5: hit for 23 (31 left)
+    Zombie: buffet
+  Zombie Bite Bear: rolls 11, needs 9: hit for 23 (127 left)
+  Bear Strike Zombie: rolls 2 +1, needs 4: graze for 9 (22 left)
+  Trork Doctor Witch Hex Owl: rolls 5, needs 10: graze for 15 (57 left)
+round 2
+  Ranger Piercing Shot Zombie: rolls 18/10, flips a 3 +3, needs 4: crit for 48 (0 left)
+  Ranger Piercing Shot Trork Doctor Witch: rolls 18/10, flips a 3, needs 6: crit for 48 (0 left)
+    Ranger's Kill Draw: 10 mana back
+-> won in 2 rounds, flips 1, downs 0
+stage 17: Ranger 66/66 Bear 150/150 Wolf 72/72 Owl 71/72 | Zombie 54, Ghoul 32, Trork Warrior 49, Zombie 54 | potions 5 food 4 dice 2
+order: Bear 22, Zombie 21, Wolf 20, Ghoul 19, Trork Warrior 16, Ranger 9, Owl 8, Zombie 8
+round 1
+  Bear Bulwark
+  Zombie Bite Bear: rolls 2, needs 9: a miss
+  Wolf Rend Ghoul: rolls 6/9, needs 9: hit for 33 (0 left)
+  Trork Warrior Bite Wolf: rolls 3/8, needs 8: hit, sidestepped: a graze for 13 (59 left)
+  Ranger: Steady
+  Ranger Skyfall Zombie: rolls 7/19, needs 4: crit for 42 (12 left)
+  Ranger Skyfall Trork Warrior: rolls 7/19, needs 9: crit for 42 (7 left)
+  Ranger Skyfall Zombie: rolls 7/19, needs 4: crit for 42 (12 left)
+  Ranger: Follow Shot
+  Ranger Strike Trork Warrior: rolls 10/8, needs 9: hit for 19 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Owl Gust Zombie: rolls 1, needs 5: graze for 12 (0 left)
+    Zombie stands back up at 1
+  Zombie Bite Wolf: rolls 12, needs 8: hit for 23 (36 left)
+round 2
+  Bear Maul Zombie: rolls 2, needs 4: graze for 14 (0 left)
+    Zombie stands back up at 1
+  Zombie Bite Wolf: rolls 5, needs 8: graze for 12 (24 left)
+  Wolf drinks a potion (53)
+  Wolf Strike Zombie: rolls 4/18, needs 4: hit for 24 (0 left)
+  Ranger Pinning Shot Zombie: rolls 13/4, flips a 8, needs 4: hit for 20 (0 left)
+    Ranger's Kill Draw: 8 mana back
+-> won in 2 rounds, flips 1, downs 0
+  Ranger at level 10: nothing to offer, takes a potion
+stage 18: Ranger 72/72 Bear 156/156 Wolf 53/72 Owl 71/72 | Trork Chieftain 231, Trork Warrior (armoured) 89, Ghoul (splitting) 34 | potions 5 food 4 dice 0
+order: Bear 21, Ranger 20, Wolf 20, Trork Chieftain 18, Trork Warrior 14, Owl 11, Ghoul 9
+round 1
+  Bear Maul Ghoul: rolls 18, needs 9: hit for 30 (4 left)
+  Ranger: Follow Shot
+  Ranger Strike Ghoul: rolls 11, needs 9: hit for 20 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Ghoul splits in two
+  Ranger Arrow Rain Trork Chieftain: rolls 18/8, needs 10: crit for 23 (208 left)
+  Ranger Arrow Rain Trork Warrior: rolls 18/8, needs 9: crit for 23 (66 left)
+  Ranger Arrow Rain Ghoul: rolls 18/8, needs 9: crit for 23 (0 left)
+  Ranger Arrow Rain Ghoul: rolls 18/8, needs 9: crit for 23 (0 left)
+    Ranger's Kill Draw: 12 mana back
+  Wolf Rend Trork Warrior: rolls 1/17, needs 9: hit for 35 (31 left)
+  Trork Chieftain Howl
+  Trork Warrior Bite Bear: rolls 13/16, needs 9: hit for 32 (124 left)
+  Owl Strike Trork Chieftain: rolls 19, needs 10: hit for 13 (195 left)
+round 2
+  Bear Bulwark
+  Ranger Pinning Shot Trork Chieftain: rolls 14/20, needs 10: crit for 46 (149 left)
+    Trork Chieftain: stagger
+  Wolf Rend Trork Warrior: rolls 19/3, needs 9: crit for 64 (0 left)
+  Trork Chieftain Crush Bear: rolls 7/5 -5, needs 9: a miss
+  Owl Gust Trork Chieftain: rolls 10, needs 10: hit for 25 (124 left)
+    Trork Chieftain: buffet
+round 3
+  Bear Maul Trork Chieftain: rolls 5 +4, needs 10: graze for 15 (109 left)
+  Ranger Aimed Shot Trork Chieftain: rolls 17 +4, needs 10: hit for 33 (76 left)
+  Wolf Rend Trork Chieftain: rolls 6/19 +2, needs 10: crit for 64 (12 left)
+  Ranger: Follow Shot
+  Ranger Strike Trork Chieftain: rolls 18, flips a 3 +2, needs 10: crit for 34 (0 left)
+    Ranger's Kill Draw: 0 mana back
+-> won in 3 rounds, flips 1, downs 0
+stage 19: Ranger 72/72 Bear 168/168 Wolf 78/78 Owl 78/78 | Ghoul 45, Zombie 72, Trork Doctor Witch 45, Skeleton Archer 45 | potions 5 food 5 dice 0
+order: Wolf 22, Zombie 22, Owl 18, Skeleton Archer 17, Trork Doctor Witch 16, Ranger 11, Bear 11, Ghoul 10
+round 1
+  Wolf Rend Zombie: rolls 2/17, needs 4: hit for 36 (36 left)
+  Zombie Bite Bear: rolls 4, needs 9: a miss
+  Owl Gust Zombie: rolls 9, needs 5: hit for 25 (11 left)
+    Zombie: buffet
+  Ranger: Follow Shot
+  Ranger Strike Zombie: rolls 14 +2, needs 4: hit for 21 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Skeleton Archer Shot Ranger: rolls 14, needs 9: hit, sidestepped: a graze for 16 (56 left)
+  Trork Doctor Witch Hex Owl: rolls 8, needs 10: graze for 17 (61 left)
+  Ranger Piercing Shot Ghoul: rolls 7/18, flips a 3, needs 9: crit for 54 (0 left)
+  Ranger Piercing Shot Trork Doctor Witch: rolls 7/18, flips a 3, needs 6: crit for 54 (0 left)
+    Ranger's Kill Draw: 10 mana back
+  Bear Maul Skeleton Archer: rolls 4, needs 8: graze for 20 (25 left)
+    Bear: a weakness, 3 mana back
+round 2
+  Wolf Rend Skeleton Archer: rolls 13/18, needs 8: hit for 36 (0 left)
+-> won in 2 rounds, flips 1, downs 0
+stage 20: Ranger 56/72 Bear 168/168 Wolf 78/78 Owl 61/78 | Skeleton Archer 45, Wolf 36, Trork Warrior 66, Skeleton Archer 45 | potions 5 food 5 dice 0
+order: Ranger 24, Trork Warrior 22, Skeleton Archer 21, Owl 19, Wolf 13, Wolf 12, Bear 8, Skeleton Archer 7
+round 1
+  Ranger: Steady
+  Ranger Skyfall Skeleton Archer: rolls 18/7, flips a 3, needs 8: crit for 47 (0 left)
+  Ranger Skyfall Wolf: rolls 18/7, flips a 3, needs 8: crit for 47 (0 left)
+  Ranger Skyfall Trork Warrior: rolls 18/7, flips a 3, needs 9: crit for 47 (19 left)
+  Ranger Skyfall Skeleton Archer: rolls 18/7, flips a 3, needs 8: crit for 47 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Trork Warrior Bite Wolf: rolls 8/17, needs 8: hit, sidestepped: a graze for 14 (64 left)
+  Owl Gust Trork Warrior: rolls 4/6, needs 9: graze for 15 (4 left)
+    Trork Warrior: buffet
+    Owl: a weakness, 4 mana back
+  Ranger: Follow Shot
+  Ranger Strike Trork Warrior: rolls 1/20 +1, needs 9: crit for 45 (0 left)
+    Ranger's Kill Draw: 0 mana back
+-> won in 1 rounds, flips 1, downs 0
+  Ranger at level 12: nothing to offer, takes a potion
+stage 21: Ranger 56/72 Bear 174/174 Wolf 64/78 Owl 61/78 | Skeleton Archer 45, Zombie 78, Trork Doctor Witch 45, Skeleton Archer 45 | potions 5 food 5 dice 0
+order: Wolf 28, Bear 20, Trork Doctor Witch 20, Owl 17, Skeleton Archer 13, Ranger 12, Skeleton Archer 11, Zombie 10
+round 1
+  Wolf Rend Zombie: rolls 4/14, needs 4: hit for 40 (38 left)
+  Bear Maul Zombie: rolls 14, needs 4: hit for 36 (2 left)
+  Ranger: Follow Shot
+  Ranger Strike Zombie: rolls 15, flips a 6, needs 4: hit for 23 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Trork Doctor Witch Hex Ranger: rolls 16/8, needs 8: hit, sidestepped: a graze for 15 (41 left)
+  Owl Gust Trork Doctor Witch: rolls 17, needs 11: hit for 27 (18 left)
+    Trork Doctor Witch: buffet
+  Skeleton Archer Volley Ranger: rolls 16/8, needs 9: graze for 9 (32 left)
+  Skeleton Archer Volley Owl: rolls 16/8, needs 9: graze for 10 (51 left)
+  Ranger Arrow Rain Skeleton Archer: rolls 17/10, needs 8: hit for 16 (29 left)
+  Ranger Arrow Rain Trork Doctor Witch: rolls 17/10 +3, needs 6: hit for 16 (2 left)
+  Ranger Arrow Rain Skeleton Archer: rolls 17/10, needs 8: hit for 16 (29 left)
+  Skeleton Archer Volley Ranger: rolls 19/4, needs 9: a miss
+  Skeleton Archer Volley Owl: rolls 19/4, needs 9: a miss
+round 2
+  Wolf Rend Skeleton Archer: rolls 7/15, needs 8: hit for 40 (0 left)
+  Bear Roar
+  Trork Doctor Witch Hex Bear: rolls 6/18, needs 7: graze for 17 (157 left)
+  Owl Strike Trork Doctor Witch: rolls 3 +1, needs 11: graze for 7 (0 left)
+  Skeleton Archer Shot Bear: rolls 6/1, needs 9: a miss
+  Ranger: Steady
+  Ranger Aimed Shot Skeleton Archer: rolls 19/14, needs 8: crit for 69 (0 left)
+    Ranger's Kill Draw: 6 mana back
+-> won in 2 rounds, flips 1, downs 0
+stage 22: Ranger 61/72 Bear 157/174 Wolf 64/78 Owl 51/78 | Ghoul 45, Trork Warrior 69, Skeleton Archer 45, Trork Warrior 69 | potions 4 food 5 dice 0
+order: Ranger 22, Wolf 16, Trork Warrior 16, Owl 13, Ghoul 12, Trork Warrior 12, Bear 9, Skeleton Archer 8
+round 1
+  Ranger Piercing Shot Trork Warrior: rolls 16/8, needs 9: hit for 35 (34 left)
+  Ranger Piercing Shot Skeleton Archer: rolls 16/8, needs 8: hit for 35 (10 left)
+  Wolf Rend Trork Warrior: rolls 12/12, needs 9: hit for 40 (0 left)
+  Owl Gust Trork Warrior: rolls 1/12, needs 9: hit for 34 (35 left)
+    Trork Warrior: buffet
+    Owl: a weakness, 4 mana back
+  Ghoul Rend Wolf: rolls 3, needs 8: a miss
+  Trork Warrior Heavy Swing Bear: rolls 11/18, needs 9: hit for 45 (112 left)
+  Bear Strike Trork Warrior: rolls 10/18 +2, needs 9: hit for 22 (13 left)
+  Ranger: Follow Shot
+  Ranger Strike Trork Warrior: rolls 8/7 +3, needs 9: hit for 23 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Skeleton Archer Shot Owl: rolls 15, needs 9: hit, sidestepped: a graze for 17 (34 left)
+round 2
+  Ranger Piercing Shot Ghoul: rolls 18/7, needs 9: crit for 61 (0 left)
+  Ranger Piercing Shot Skeleton Archer: rolls 18/7, needs 8: crit for 61 (0 left)
+    Ranger's Kill Draw: 10 mana back
+-> won in 2 rounds, flips 0, downs 0
+stage 23: Ranger 78/78 Bear 180/180 Wolf 78/78 Owl 84/84 | Aberrant Brute 246, Zombie 81, Trork Warrior 72 | potions 5 food 4 dice 1
+order: Bear 24, Wolf 23, Aberrant Brute 21, Owl 19, Zombie 13, Trork Warrior 13, Ranger 12
+round 1
+  Bear Bulwark
+  Wolf Rend Zombie: rolls 12/1, needs 4: hit for 42 (39 left)
+  Aberrant Brute Heavy Swing Bear: rolls 20, needs 9: crit for 112 (140 left)
+  Owl Gust Trork Warrior: rolls 11/10, needs 9: hit for 36 (36 left)
+    Trork Warrior: buffet
+    Owl: a weakness, 4 mana back
+  Zombie Bite Bear: rolls 12, needs 9: hit for 26 (114 left)
+  Trork Warrior Heavy Swing Wolf: rolls 10/6, needs 8: hit, sidestepped: a graze for 24 (54 left)
+  Ranger Aimed Shot Trork Warrior: rolls 5/8 +1, needs 9: hit for 39 (0 left)
+    Ranger's Kill Draw: 6 mana back
+round 2
+  Bear Maul Zombie: rolls 18, needs 4: crit for 64 (0 left)
+  Wolf Rend Aberrant Brute: rolls 1/3, needs 8: a miss
+  Aberrant Brute Sweep Bear: rolls 18, needs 9: hit for 27 (87 left)
+  Aberrant Brute Sweep Wolf: rolls 18, needs 8: hit, sidestepped: a graze for 13 (41 left)
+  Owl Gust Aberrant Brute: rolls 15, needs 9: hit for 29 (217 left)
+    Aberrant Brute: buffet
+  Ranger Aimed Shot Aberrant Brute: rolls 18/13 +4, needs 8: crit for 69 (148 left)
+round 3
+  Bear Strike Aberrant Brute: rolls 19 +1, needs 8: crit for 40 (108 left)
+  Wolf Rend Aberrant Brute: rolls 3/13 +2, needs 8: hit for 42 (66 left)
+  Aberrant Brute Heavy Swing Bear: rolls 10, needs 9: hit for 48 (39 left)
+  Owl Gust Aberrant Brute: rolls 16 +1, needs 9: hit for 29 (37 left)
+    Aberrant Brute: buffet
+  Ranger: Follow Shot
+  Ranger Strike Aberrant Brute: rolls 19 +1, needs 8: crit for 41 (0 left)
+    Ranger's Kill Draw: 0 mana back
+-> won in 3 rounds, flips 0, downs 0
+stage 24: Ranger 78/78 Bear 180/180 Wolf 78/78 Owl 84/84 | Trork Doctor Witch 48, Trork Doctor Witch 48, Wolf 39, Skeleton Archer 48 | potions 5 food 4 dice 2
+order: Wolf 28, Skeleton Archer 26, Ranger 23, Owl 17, Bear 16, Wolf 12, Trork Doctor Witch 12, Trork Doctor Witch 10
+round 1
+  Wolf Howl
+  Skeleton Archer Volley Ranger: rolls 13, needs 9: hit for 23 (55 left)
+  Skeleton Archer Volley Owl: rolls 13, needs 9: hit for 25 (59 left)
+  Ranger: Steady
+  Ranger Skyfall Trork Doctor Witch: rolls 11/13, needs 6: hit for 30 (18 left)
+  Ranger Skyfall Trork Doctor Witch: rolls 11/13, needs 6: hit for 30 (18 left)
+  Ranger Skyfall Wolf: rolls 11/13, needs 8: hit for 30 (9 left)
+  Ranger Skyfall Skeleton Archer: rolls 11/13, needs 8: hit for 30 (18 left)
+  Owl Gust Wolf: rolls 17, needs 6: hit for 29 (0 left)
+  Bear Maul Trork Doctor Witch: rolls 2, needs 6: graze for 22 (0 left)
+    Bear: a weakness, 3 mana back
+  Wolf Rend Trork Doctor Witch: rolls 13/20, needs 6: crit for 99 (0 left)
+round 2
+  Skeleton Archer Shot Owl: rolls 5/17, needs 9: graze for 18 (41 left)
+  Ranger Strike Skeleton Archer: rolls 19, needs 8: crit for 41 (0 left)
+    Ranger's Kill Draw: 0 mana back
+-> won in 2 rounds, flips 0, downs 0
+  Ranger at level 14: nothing to offer, takes a potion
+stage 25: Ranger 55/78 Bear 192/192 Wolf 84/84 Owl 75/84 | Trork Doctor Witch 48, Ghoul 48, Trork Doctor Witch 48, Skeleton Archer 48 | potions 5 food 4 dice 2
+order: Wolf 22, Trork Doctor Witch 20, Ghoul 20, Owl 18, Skeleton Archer 17, Ranger 16, Bear 16, Trork Doctor Witch 6
+round 1
+  Wolf Strike Ghoul: rolls 18/8, needs 9: crit for 60 (0 left)
+  Trork Doctor Witch Hex Ranger: rolls 20/3, needs 8: graze for 16 (39 left)
+  Owl Soothe (22 each)
+  Skeleton Archer Shot Ranger: rolls 3/12, needs 9: a miss
+  Ranger: Steady
+  Ranger Arrow Rain Trork Doctor Witch: rolls 20/17, needs 6: crit for 40 (8 left)
+  Ranger Arrow Rain Trork Doctor Witch: rolls 20/17, needs 6: crit for 40 (8 left)
+  Ranger Arrow Rain Skeleton Archer: rolls 20/17, needs 8: crit for 40 (8 left)
+  Ranger: Follow Shot
+  Ranger Strike Trork Doctor Witch: rolls 13/15, needs 6: hit for 26 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Bear Maul Trork Doctor Witch: rolls 11, needs 6: hit for 47 (0 left)
+    Bear: a weakness, 3 mana back
+round 2
+  Wolf Strike Skeleton Archer: rolls 11/2, needs 8: hit for 31 (0 left)
+-> won in 2 rounds, flips 0, downs 0
+stage 26: Ranger 49/78 Bear 163/192 Wolf 71/84 Owl 62/84 | Zombie 84, Ghoul 48, Trork Doctor Witch 48, Wolf 39 | potions 5 food 4 dice 2
+order: Trork Doctor Witch 21, Ranger 19, Wolf 17, Bear 10, Ghoul 10, Wolf 10, Owl 7, Zombie 7
+round 1
+  Trork Doctor Witch Hex Ranger: rolls 3, needs 8: graze for 16 (33 left)
+  Ranger Piercing Shot Zombie: rolls 11, needs 4: hit for 38 (46 left)
+  Ranger Piercing Shot Trork Doctor Witch: rolls 11, needs 6: hit for 38 (10 left)
+  Wolf Rend Wolf: rolls 12/5, needs 8: hit for 43 (0 left)
+  Bear Maul Zombie: rolls 1, needs 4: a miss
+  Ghoul Rend Bear: rolls 7, needs 9: graze for 19 (144 left)
+  Owl Gust Trork Doctor Witch: rolls 13, needs 11: hit for 30 (0 left)
+  Zombie Bite Wolf: rolls 15, needs 8: hit for 27 (44 left)
+round 2
+  Ranger Pinning Shot Zombie: rolls 6, needs 4: hit for 28 (18 left)
+  Wolf Rend Ghoul: rolls 5/6, needs 9: graze for 22 (26 left)
+  Bear Bulwark
+  Ghoul Bite Bear: rolls 6, needs 9: graze for 14 (144 left)
+  Owl Gust Ghoul: rolls 3, needs 7: graze for 15 (11 left)
+  Zombie Bite Bear: rolls 15, needs 9: hit for 27 (144 left)
+round 3
+  Ranger Pinning Shot Zombie: rolls 17, needs 4: hit for 28 (0 left)
+    Ranger's Kill Draw: 8 mana back
+  Wolf Strike Ghoul: rolls 4/5, needs 9: graze for 16 (0 left)
+-> won in 3 rounds, flips 0, downs 0
+stage 27: Ranger 84/84 Bear 204/204 Wolf 90/90 Owl 84/84 | Trork Chieftain (vengeful) 352, Trork Warrior (swift) 78, Trork Warrior (splitting) 78 | potions 5 food 3 dice 0
+order: Wolf 27, Ranger 25, Trork Warrior 19, Trork Warrior 18, Bear 16, Trork Chieftain 14, Owl 13
+round 1
+  Wolf Rend Trork Warrior: rolls 2/20, needs 9: crit for 115 (0 left)
+  Ranger: Steady
+  Ranger Skyfall Trork Chieftain: rolls 17/10, flips a 4, needs 10: crit for 59 (293 left)
+  Ranger Skyfall Trork Warrior: rolls 17/10, flips a 4, needs 9: crit for 59 (19 left)
+  Trork Warrior Bite Bear: rolls 2/19, needs 9: hit for 31 (173 left)
+  Bear Strike Trork Warrior: rolls 1/14, needs 9: hit for 26 (0 left)
+  Trork Warrior splits in two
+  Trork Chieftain Howl
+  Owl Gust Trork Warrior: rolls 15/19, needs 9: crit for 62 (0 left)
+    Owl: a weakness, 4 mana back
+round 2
+  Wolf Rend Trork Chieftain: rolls 16/9, needs 10: hit for 47 (246 left)
+  Ranger: Steady
+  Ranger Strike Trork Chieftain: rolls 1/14, needs 10: hit for 26 (220 left)
+  Trork Warrior Bite Bear: rolls 11/10, needs 9: hit for 37 (136 left)
+  Bear Bulwark
+  Trork Chieftain Sweep Bear: rolls 11, needs 9: hit for 43 (136 left)
+  Trork Chieftain Sweep Wolf: rolls 11, needs 8: hit, sidestepped: a graze for 21 (69 left)
+  Owl Gust Trork Warrior: rolls 16/10, needs 9: hit for 41 (0 left)
+    Owl: a weakness, 4 mana back
+round 3
+  Wolf Rend Trork Chieftain: rolls 9/1, needs 10: graze for 24 (196 left)
+  Ranger Pinning Shot Trork Chieftain: rolls 18, flips a 3, needs 10: crit for 50 (146 left)
+    Trork Chieftain: stagger
+  Bear Maul Trork Chieftain: rolls 20, needs 10: crit for 95 (51 left)
+  Ranger: Follow Shot
+  Ranger Strike Trork Chieftain: rolls 13, needs 10: hit for 26 (25 left)
+  Trork Chieftain Crush Bear: rolls 5/15 -5, needs 9: a miss
+  Owl Gust Trork Chieftain: rolls 19, needs 10: crit for 49 (0 left)
+  Trork Chieftain, dying, hits Owl for 49 (35 left)
+-> won in 3 rounds, flips 2, downs 0
+run Ranger/Bear+Wolf+Owl: cleared 27 lost - bought 6 mins 63.88
+run Tank+Warrior+Ranger+Healer, seed 1, SET=play RANGER=1
+stage 1: Tank 84/84 Warrior 60/60 Ranger 48/48 Healer 54/54 | Trork Warrior 61, Wolf 45, Wolf (vengeful) 45 | potions 0 food 2 dice 0
+order: Ranger 23, Wolf 19, Trork Warrior 18, Wolf 18, Tank 15, Healer 14, Warrior 12
+round 1
+  Ranger Strike Trork Warrior: rolls 10/3, needs 9: hit for 9 (52 left)
+  Wolf Pounce Healer: rolls 6/1, needs 7: graze for 16 (38 left)
+  Trork Warrior Bite Tank: rolls 1/20, needs 11: crit for 64 (20 left)
+    Healer: Vigil, Tank mended (26)
+  Wolf Pounce Healer: rolls 8/9, needs 7: hit for 32 (6 left)
+  Tank: Grit (43)
+  Tank guards
+  Healer Mend (12 each)
+  Warrior: Onrush
+  Warrior Heavy Blow Trork Warrior: rolls 14/18, needs 9: hit for 20 (32 left)
+  Warrior Strike Trork Warrior: rolls 5/14, needs 9: hit for 11 (21 left)
+round 2
+  Ranger Aimed Shot Trork Warrior: rolls 17/7, needs 9: hit for 15 (6 left)
+  Ranger: Follow Shot
+  Ranger Strike Trork Warrior: rolls 4/18, needs 9: hit for 9 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Wolf Bite Warrior: rolls 19, needs 9: hit for 32 (28 left)
+  Wolf Bite Tank: rolls 7, needs 11: graze for 8 (35 left)
+  Tank: Grit (52)
+  Tank Shield Bash Wolf: rolls 19, flips a 2, needs 8: hit for 8 (37 left)
+    Wolf: stagger
+  Healer Mend (12 each)
+  Warrior Heavy Blow Wolf: rolls 20, needs 8: crit for 41 (4 left)
+round 3
+  Ranger Strike Wolf: rolls 11/2, needs 8: hit for 9 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Wolf Bite Tank: rolls 16/11 -5, needs 11: a miss
+  Tank Strike Wolf: rolls 12, needs 8: hit for 8 (29 left)
+  Healer Strike Wolf: rolls 4, needs 6: graze for 3 (26 left)
+  Warrior Heavy Blow Wolf: rolls 20, needs 8: crit for 41 (0 left)
+  Wolf, dying, hits Warrior for 32 (8 left)
+-> won in 3 rounds, flips 1, downs 0
+stage 2: Tank 84/84 Warrior 60/60 Ranger 48/48 Healer 54/54 | Skeleton Archer 50, Trork Warrior (armoured) 107, Trork Warrior (regenerating) 61 | potions 3 food 2 dice 0
+order: Warrior 25, Ranger 23, Trork Warrior 21, Trork Warrior 20, Tank 18, Skeleton Archer 10, Healer 8
+round 1
+  Warrior: Onrush
+  Warrior Heavy Blow Trork Warrior: rolls 17/20, flips a 1, needs 9: crit for 41 (66 left)
+  Warrior Execute Trork Warrior: rolls 15/12, needs 9: hit for 35 (26 left)
+  Ranger Aimed Shot Trork Warrior: rolls 10/10, needs 9: hit for 15 (11 left)
+  Ranger: Follow Shot
+  Ranger Strike Trork Warrior: rolls 20/13, needs 9: crit for 18 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Trork Warrior Bite Warrior: rolls 1, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Trork Warrior: rolls 17/19, needs 9: crit for 18 (48 left)
+  Tank Shield Bash Trork Warrior: rolls 12/4, needs 9: hit for 4 (44 left)
+  Skeleton Archer Shot Ranger: rolls 3, needs 9: a miss
+  Healer Daybreak Skeleton Archer: rolls 10, needs 8: it cowers
+round 2
+  Warrior Heavy Blow Trork Warrior: rolls 14/15, needs 9: hit for 20 (24 left)
+  Ranger Aimed Shot Trork Warrior: rolls 10/5, needs 9: hit for 15 (9 left)
+  Ranger: Follow Shot
+  Ranger Strike Trork Warrior: rolls 17/2, flips a 4, needs 9: hit for 9 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Tank Shield Bash Skeleton Archer: rolls 16, flips a 5, needs 8: hit for 20 (30 left)
+    Skeleton Archer: stagger
+    Tank: a weakness, 3 mana back
+  Skeleton Archer Shot Ranger: rolls 7/5 -5, needs 9: a miss
+  Healer Strike Skeleton Archer: rolls 2, needs 8: graze for 4 (26 left)
+    Skeleton Archer: dazzled
+round 3
+  Warrior Strike Skeleton Archer: rolls 1, needs 8: a miss
+  Ranger Aimed Shot Skeleton Archer: rolls 1/2, needs 8: a miss
+  Tank Shield Bash Skeleton Archer: rolls 14, needs 8: hit for 20 (6 left)
+    Skeleton Archer: stagger
+    Tank: a weakness, 3 mana back
+  Ranger: Follow Shot
+  Ranger Strike Skeleton Archer: rolls 15, needs 8: hit for 9 (0 left)
+    Ranger's Kill Draw: 0 mana back
+-> won in 3 rounds, flips 3, downs 0
+  Tank at level 2: Iron Hide | Anchor | Shield Slam, takes Shield Slam I
+  Warrior at level 2: Scarred Hide | Grudge | Keen Edge, takes Scarred Hide I
+  Ranger at level 2: nothing to offer, takes a potion
+  Healer at level 2: Long Dawn | Kindly Light | Second Sight, takes Long Dawn I
+stage 3: Tank 76/90 Warrior 56/66 Ranger 41/48 Healer 51/60 | Ghoul 50, Zombie 78, Trork Warrior 67 | potions 4 food 3 dice 0
+order: Ranger 23, Zombie 22, Warrior 21, Ghoul 16, Trork Warrior 14, Healer 11, Tank 8
+round 1
+  Ranger: Steady
+  Ranger Skyfall Ghoul: rolls 1/3, needs 9: a miss
+  Ranger Skyfall Zombie: rolls 1/3, needs 4: graze for 7 (71 left)
+  Ranger Skyfall Trork Warrior: rolls 1/3, needs 9: a miss
+  Zombie Bite Tank: rolls 7, needs 11: graze for 15 (61 left)
+  Warrior: Onrush
+  Warrior Heavy Blow Trork Warrior: rolls 9/3, needs 9: hit for 23 (44 left)
+  Warrior Strike Trork Warrior: rolls 14/7, needs 9: hit for 13 (31 left)
+  Ghoul Bite Tank: rolls 17, needs 11: hit for 30 (31 left)
+  Trork Warrior Bite Warrior: rolls 2, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Trork Warrior: rolls 7/15, needs 9: hit for 13 (18 left)
+  Healer Daybreak Ghoul: rolls 20, needs 7: it cowers
+  Healer Daybreak Zombie: rolls 20, needs 5: it cowers
+  Tank: Grit (49)
+  Tank Strike Ghoul: rolls 8, needs 9: graze for 5 (45 left)
+round 2
+  Ranger Aimed Shot Trork Warrior: rolls 3/9, needs 9: hit for 18 (0 left)
+    Ranger's Kill Draw: 6 mana back
+  Zombie cowers
+  Warrior Heavy Blow Ghoul: rolls 14, needs 9: hit for 23 (22 left)
+  Ghoul Rend Tank: rolls 2, needs 11: a miss
+  Healer Strike Ghoul: rolls 9, needs 7: hit for 9 (13 left)
+    Ghoul: dazzled
+  Tank: Grit (67)
+  Tank Shield Bash Ghoul: rolls 15, needs 9: hit for 10 (3 left)
+    Ghoul: stagger
+  Ranger: Follow Shot
+  Ranger Strike Ghoul: rolls 13/2, needs 9: hit for 11 (0 left)
+    Ranger's Kill Draw: 0 mana back
+round 3
+  Ranger Aimed Shot Zombie: rolls 18/1, needs 4: hit for 18 (53 left)
+  Zombie Bite Warrior: rolls 17/2, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Zombie: rolls 15, needs 4: hit for 13 (40 left)
+  Warrior Execute Zombie: rolls 12, needs 4: hit for 41 (0 left)
+-> won in 3 rounds, flips 0, downs 0
+stage 4: Tank 67/90 Warrior 56/66 Ranger 41/48 Healer 51/60 | Wolf 45, Wolf 45, Trork Doctor Witch 50 | potions 4 food 3 dice 0
+order: Ranger 20, Tank 19, Wolf 18, Wolf 15, Healer 10, Trork Doctor Witch 9, Warrior 8
+round 1
+  Ranger: Steady
+  Ranger Aimed Shot Trork Doctor Witch: rolls 9/5, needs 6: hit for 18 (32 left)
+  Tank guards
+  Wolf Bite Tank: rolls 16, needs 11: hit for 18 (49 left)
+  Wolf Bite Tank: rolls 19, needs 11: hit for 18 (31 left)
+  Healer Revival (18 each)
+  Trork Doctor Witch Hex Healer: rolls 10, needs 12: graze for 22 (38 left)
+  Warrior Heavy Blow Wolf: rolls 8, needs 8: hit for 23 (22 left)
+round 2
+  Ranger Strike Wolf: rolls 17, needs 8: hit for 11 (34 left)
+  Tank Bastion
+  Wolf Bite Tank: rolls 4/9, needs 11: graze for 9 (40 left)
+  Wolf Howl
+  Healer Strike Wolf: rolls 4, needs 6: graze for 3 (19 left)
+  Trork Doctor Witch Dark Mend on Wolf (45)
+  Warrior Heavy Blow Wolf: rolls 10, needs 8: hit for 23 (11 left)
+round 3
+  Ranger Aimed Shot Wolf: rolls 7, needs 8: graze for 9 (2 left)
+  Ranger: Follow Shot
+  Ranger Strike Wolf: rolls 7, needs 8: graze for 5 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Tank guards
+  Wolf Bite Tank: rolls 6/16, needs 11: a miss
+  Healer Mend (13 each)
+  Trork Doctor Witch Hex Tank: rolls 10/6, needs 9: graze for 11 (42 left)
+  Warrior Strike Wolf: rolls 10, needs 8: hit for 13 (32 left)
+round 4
+  Ranger Skyfall Wolf: rolls 16/3, needs 8: hit for 14 (18 left)
+  Ranger Skyfall Trork Doctor Witch: rolls 16/3, needs 6: hit for 14 (18 left)
+  Tank Shield Bash Wolf: rolls 2, needs 8: a miss
+  Wolf Bite Tank: rolls 6, needs 11: a miss
+  Healer Mend (13 each)
+  Trork Doctor Witch Dark Mend on Trork Doctor Witch (50)
+  Warrior Heavy Blow Wolf: rolls 19, needs 8: crit for 38 (0 left)
+round 5
+  Ranger Aimed Shot Trork Doctor Witch: rolls 10, needs 6: hit for 18 (32 left)
+  Tank Shield Bash Trork Doctor Witch: rolls 10, needs 6: hit for 13 (19 left)
+    Trork Doctor Witch: stagger
+    Tank: a weakness, 3 mana back
+  Healer Mend (13 each)
+  Trork Doctor Witch Dark Mend on Trork Doctor Witch (50)
+  Warrior Heavy Blow Trork Doctor Witch: rolls 8, needs 6: hit for 23 (27 left)
+round 6
+  Ranger Strike Trork Doctor Witch: rolls 16, needs 6: hit for 11 (16 left)
+  Tank Shield Bash Trork Doctor Witch: rolls 19, needs 6: hit for 13 (3 left)
+    Trork Doctor Witch: stagger
+    Tank: a weakness, 3 mana back
+  Ranger: Follow Shot
+  Ranger Strike Trork Doctor Witch: rolls 2, needs 6: graze for 5 (0 left)
+    Ranger's Kill Draw: 0 mana back
+-> won in 6 rounds, flips 0, downs 0
+stage 5: Tank 96/96 Warrior 66/66 Ranger 54/54 Healer 60/60 | Aberrant Brute 251, Wolf 50, Wolf 50 | potions 5 food 2 dice 1
+order: Wolf 28, Wolf 25, Tank 18, Aberrant Brute 13, Warrior 10, Healer 10, Ranger 9
+round 1
+  Wolf Bite Warrior: rolls 16, needs 9: hit, sidestepped: a graze for 19 (47 left)
+  Wolf Howl
+  Tank Taunt
+  Aberrant Brute Bite Tank: rolls 2, needs 11: a miss
+  Warrior: Onrush
+  Warrior Execute Aberrant Brute: rolls 12, needs 8: hit for 44 (207 left)
+  Warrior Cleave Aberrant Brute: rolls 20, flips a 1, needs 8: crit for 26 (181 left)
+  Warrior Cleave Wolf: rolls 20, flips a 1, needs 8: crit for 26 (24 left)
+  Warrior Cleave Wolf: rolls 20, flips a 1, needs 8: crit for 26 (24 left)
+  Healer Smite Aberrant Brute: rolls 2, needs 9: graze for 10 (171 left)
+    Healer: a weakness, 4 mana back
+  Ranger: Steady
+  Ranger Pinning Shot Wolf: rolls 17/5, needs 8: hit for 12 (12 left)
+    Wolf: stagger
+round 2
+  Wolf Pounce Tank: rolls 11/19, needs 11: hit for 47 (49 left)
+  Wolf Bite Tank: rolls 18 -5, needs 11: hit for 47 (2 left)
+    Healer: Vigil, Tank mended (9)
+  Tank: Grit (28)
+  Tank Bastion
+  Aberrant Brute Bite Tank: rolls 13, needs 11: hit for 20 (8 left)
+  Warrior: Onrush
+  Warrior Heavy Blow Wolf: rolls 20, needs 8: crit for 52 (0 left)
+  Warrior Strike Wolf: rolls 18, needs 8: hit for 14 (0 left)
+  Healer Mend (14 each)
+  Ranger: Steady
+  Ranger Pinning Shot Aberrant Brute: rolls 8/12, needs 8: hit for 12 (159 left)
+round 3
+  Tank: Grit (41)
+  Tank guards
+  Aberrant Brute Heavy Swing Tank: rolls 16/10, needs 11: graze for 16 (25 left)
+    Healer: Vigil, Tank mended (32)
+  Warrior Heavy Blow Aberrant Brute: rolls 17, needs 8: hit for 25 (134 left)
+  Healer Revival (19 each)
+  Ranger Pinning Shot Aberrant Brute: rolls 20, flips a 1, needs 8: crit for 24 (110 left)
+    Aberrant Brute: stagger
+round 4
+  Tank Strike Aberrant Brute: rolls 3, needs 8: a miss
+  Aberrant Brute Heavy Swing Warrior: rolls 7/16 -5, needs 9: a miss
+  Warrior Heavy Blow Aberrant Brute: rolls 10, needs 8: hit for 25 (85 left)
+  Healer Smite Aberrant Brute: rolls 14, needs 9: hit for 21 (64 left)
+    Healer: a weakness, 4 mana back
+  Ranger Aimed Shot Aberrant Brute: rolls 10, needs 8: hit for 18 (46 left)
+  Ranger: Follow Shot
+  Ranger Strike Aberrant Brute: rolls 10, needs 8: hit for 11 (35 left)
+round 5
+  Tank guards
+  Aberrant Brute Sweep Tank: rolls 10/8, needs 11: graze for 9 (42 left)
+  Aberrant Brute Sweep Warrior: rolls 10/8, needs 9: graze for 17 (49 left)
+  Warrior Strike Aberrant Brute: rolls 14, needs 8: hit for 14 (21 left)
+  Healer Strike Aberrant Brute: rolls 10, needs 9: hit for 10 (11 left)
+    Aberrant Brute: dazzled
+  Ranger Aimed Shot Aberrant Brute: rolls 20, needs 8: crit for 36 (0 left)
+    Ranger's Kill Draw: 6 mana back
+-> won in 5 rounds, flips 2, downs 0
+stage 6: Tank 71/96 Warrior 66/66 Ranger 54/54 Healer 60/60 | Skeleton Archer (splitting) 56, Trork Doctor Witch 56, Ghoul 56 | potions 5 food 3 dice 0
+order: Ghoul 26, Trork Doctor Witch 25, Skeleton Archer 24, Tank 22, Healer 21, Ranger 16, Warrior 15
+round 1
+  Ghoul Bite Tank: rolls 3, needs 11: a miss
+  Trork Doctor Witch Hex Ranger: rolls 20, needs 8: crit, sidestepped: a graze for 22 (32 left)
+  Skeleton Archer Shot Ranger: rolls 5, needs 9: graze for 22 (10 left)
+    Healer: Vigil, Ranger mended (17)
+  Tank Taunt
+  Healer Daybreak Skeleton Archer: rolls 16, needs 8: it cowers
+  Healer Daybreak Ghoul: rolls 16, needs 7: it cowers
+  Ranger drinks a potion (39)
+  Ranger Aimed Shot Trork Doctor Witch: rolls 19, flips a 2, needs 6: crit for 29 (27 left)
+  Warrior Execute Ghoul: rolls 5, needs 9: graze for 22 (34 left)
+round 2
+  Ghoul Bite Tank: rolls 10, needs 11: graze for 17 (54 left)
+  Trork Doctor Witch Hex Tank: rolls 17, needs 9: hit for 44 (10 left)
+    Healer: Vigil, Tank mended (17)
+    Tank: chill
+  Skeleton Archer cowers
+  Tank drinks a potion (55)
+  Tank Bastion
+  Healer Smite Ghoul: rolls 15, needs 7: hit for 21 (13 left)
+    Healer: a weakness, 4 mana back
+  Ranger Aimed Shot Ghoul: rolls 10, needs 9: hit for 18 (0 left)
+    Ranger's Kill Draw: 6 mana back
+  Warrior Heavy Blow Trork Doctor Witch: rolls 18, needs 6: hit for 25 (2 left)
+  Ranger: Follow Shot
+  Ranger Strike Trork Doctor Witch: rolls 18/13, needs 6: hit for 11 (0 left)
+    Ranger's Kill Draw: 0 mana back
+round 3
+  Skeleton Archer cowers
+  Tank Shield Bash Skeleton Archer: rolls 7, needs 8: graze for 13 (43 left)
+    Skeleton Archer: stagger
+    Tank: a weakness, 3 mana back
+  Healer Smite Skeleton Archer: rolls 10, needs 8: hit for 21 (22 left)
+    Healer: a weakness, 4 mana back
+  Ranger Aimed Shot Skeleton Archer: rolls 5/12, needs 8: hit for 18 (4 left)
+  Ranger: Follow Shot
+  Ranger Strike Skeleton Archer: rolls 8, needs 8: hit for 11 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Skeleton Archer splits in two
+  Warrior Heavy Blow Skeleton Archer: rolls 16, flips a 5, needs 8: hit for 25 (0 left)
+round 4
+  Skeleton Archer Shot Ranger: rolls 6/13, needs 9: graze for 22 (17 left)
+    Healer: Vigil, Ranger mended (24)
+  Tank Shield Bash Skeleton Archer: rolls 19, needs 8: crit for 42 (0 left)
+    Tank: a weakness, 3 mana back
+-> won in 4 rounds, flips 2, downs 0
+  Tank at level 4: Shield Slam | Goad | Stubborn, takes Shield Slam II
+  Warrior at level 4: Scarred Hide | Grudge | Keen Edge, takes Grudge I
+  Ranger at level 4: nothing to offer, takes a potion
+  Healer at level 4: Greater Mend | Second Sight | Kindly Light, takes Second Sight I
+stage 7: Tank 62/108 Warrior 72/72 Ranger 46/54 Healer 66/66 | Zombie 89, Wolf 50, Zombie 89 | potions 3 food 3 dice 0
+order: Healer 17, Tank 14, Wolf 14, Ranger 11, Zombie 11, Warrior 10, Zombie 8
+round 1
+  Healer Daybreak Zombie: rolls 13, needs 5: it cowers
+  Healer Daybreak Zombie: rolls 13, needs 5: it cowers
+  Tank Shield Bash Wolf: rolls 15, needs 8: hit for 13 (37 left)
+    Wolf: stagger
+  Wolf Bite Warrior: rolls 20/12 -5, needs 9: graze for 19 (53 left)
+  Ranger Aimed Shot Wolf: rolls 14, needs 8: hit for 21 (16 left)
+  Zombie cowers
+  Warrior Heavy Blow Wolf: rolls 12, needs 8: hit for 28 (0 left)
+  Zombie cowers
+round 2
+  Healer Revival (21 each)
+  Tank Shield Bash Zombie: rolls 19, flips a 2, needs 4: crit for 22 (67 left)
+    Zombie: stagger
+  Ranger Aimed Shot Zombie: rolls 8, needs 4: hit for 21 (46 left)
+  Zombie Bite Warrior: rolls 1/9 -5, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Zombie: rolls 20, needs 4: crit for 33 (13 left)
+  Ranger: Follow Shot
+  Ranger Strike Zombie: rolls 6, needs 4: hit for 12 (1 left)
+  Warrior Strike Zombie: rolls 7, needs 4: hit for 16 (0 left)
+    Zombie stands back up at 1
+  Zombie cowers
+round 3
+  Healer Smite Zombie: rolls 14, needs 5: hit for 24 (0 left)
+    Healer: a weakness, 4 mana back
+  Tank Shield Bash Zombie: rolls 10, needs 4: hit for 13 (76 left)
+    Zombie: stagger
+  Ranger Strike Zombie: rolls 15, needs 4: hit for 12 (64 left)
+  Warrior Heavy Blow Zombie: rolls 19, needs 4: crit for 48 (16 left)
+  Ranger: Follow Shot
+  Ranger Strike Zombie: rolls 3, needs 4: graze for 6 (10 left)
+  Zombie Bite Warrior: rolls 8/4 -5, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Zombie: rolls 12, needs 4: hit for 16 (0 left)
+-> won in 3 rounds, flips 1, downs 0
+stage 8: Tank 83/108 Warrior 72/72 Ranger 54/54 Healer 66/66 | Trork Warrior 78, Zombie 89, Ghoul (regenerating) 56 | potions 3 food 3 dice 0
+order: Tank 19, Ranger 16, Ghoul 12, Warrior 10, Trork Warrior 9, Healer 7, Zombie 5
+round 1
+  Tank guards
+  Ranger Skyfall Trork Warrior: rolls 7/6, needs 9: graze for 8 (70 left)
+  Ranger Skyfall Zombie: rolls 7/6, needs 4: hit for 16 (73 left)
+  Ranger Skyfall Ghoul: rolls 7/6, needs 9: graze for 8 (48 left)
+  Ghoul Bite Warrior: rolls 13/11, needs 9: hit for 33 (39 left)
+  Warrior Execute Trork Warrior: rolls 1/1, needs 9: a miss
+  Trork Warrior Heavy Swing Tank: rolls 2, needs 11: a miss
+  Healer Smite Zombie: rolls 14, needs 5: hit for 24 (49 left)
+    Healer: a weakness, 4 mana back
+  Zombie Bite Tank: rolls 8/18, needs 11: graze for 9 (74 left)
+round 2
+  Tank Strike Ghoul: rolls 12, needs 9: hit for 11 (37 left)
+  Ranger Pinning Shot Trork Warrior: rolls 5/13, needs 9: hit for 14 (56 left)
+  Ghoul Bite Tank: rolls 8, needs 11: graze for 17 (57 left)
+  Warrior Cleave Trork Warrior: rolls 15/12, needs 9: hit for 14 (42 left)
+  Warrior Cleave Zombie: rolls 15/12, needs 4: hit for 14 (35 left)
+  Warrior Cleave Ghoul: rolls 15/12, needs 9: hit for 14 (23 left)
+  Trork Warrior Bite Tank: rolls 17/5, needs 11: hit for 41 (16 left)
+    Healer: Vigil, Tank mended (24)
+  Healer Smite Ghoul: rolls 3, needs 7: graze for 12 (11 left)
+    Healer: a weakness, 4 mana back
+  Ranger: Follow Shot
+  Ranger Strike Ghoul: rolls 5, needs 9: graze for 6 (5 left)
+  Zombie Bite Warrior: rolls 13/13, needs 9: hit for 33 (6 left)
+round 3
+  Tank drinks a potion (67)
+  Tank Taunt
+  Ranger Strike Ghoul: rolls 11, needs 9: hit for 12 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Warrior drinks a potion (35)
+  Warrior Heavy Blow Trork Warrior: rolls 3/3, needs 9: a miss
+  Trork Warrior Heavy Swing Tank: rolls 4/6, needs 11: a miss
+  Healer Smite Zombie: rolls 15, needs 5: hit for 24 (11 left)
+    Healer: a weakness, 4 mana back
+  Ranger: Follow Shot
+  Ranger Strike Zombie: rolls 19/5, needs 4: crit for 20 (0 left)
+    Ranger's Kill Draw: 0 mana back
+round 4
+  Tank Bastion
+  Ranger Strike Trork Warrior: rolls 4/12, needs 9: hit for 12 (30 left)
+  Warrior Heavy Blow Trork Warrior: rolls 4/18, needs 9: hit for 28 (2 left)
+  Ranger: Follow Shot
+  Ranger Strike Trork Warrior: rolls 10/11, needs 9: hit for 12 (0 left)
+    Ranger's Kill Draw: 0 mana back
+-> won in 4 rounds, flips 0, downs 0
+stage 9: Tank 114/114 Warrior 78/78 Ranger 60/60 Healer 66/66 | Trork Chieftain 402, Trork Doctor Witch (armoured) 107, Wolf 50 | potions 4 food 3 dice 0
+order: Trork Doctor Witch 25, Warrior 21, Ranger 19, Tank 17, Trork Chieftain 16, Wolf 15, Healer 11
+round 1
+  Trork Doctor Witch Hex Ranger: rolls 18, needs 8: hit, sidestepped: a graze for 26 (34 left)
+  Warrior: Onrush
+  Warrior Heavy Blow Wolf: rolls 16, needs 8: hit for 30 (20 left)
+  Warrior Strike Wolf: rolls 7, needs 8: graze for 8 (12 left)
+  Ranger guards
+  Tank Shield Bash Wolf: rolls 20, flips a 1, needs 8: crit for 27 (0 left)
+  Trork Chieftain Sweep Tank: rolls 5/3, needs 11: a miss
+  Trork Chieftain Sweep Warrior: rolls 5/3, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Trork Chieftain: rolls 16, needs 10: hit for 17 (385 left)
+  Healer Smite Trork Doctor Witch: rolls 15, needs 11: hit for 19 (88 left)
+round 2
+  Trork Doctor Witch Hex Ranger: rolls 14/4, needs 8: graze for 13 (21 left)
+  Warrior: Onrush
+  Warrior Execute Trork Chieftain: rolls 15, needs 10: hit for 54 (331 left)
+  Warrior Heavy Blow Trork Chieftain: rolls 19, flips a 2, needs 10: crit for 52 (279 left)
+  Ranger drinks a potion (45)
+  Ranger Aimed Shot Trork Doctor Witch: rolls 17, flips a 4, needs 6: hit for 23 (65 left)
+  Tank Taunt
+  Trork Chieftain Heavy Swing Tank: rolls 17, needs 11: hit for 75 (39 left)
+  Healer Mend (16 each)
+round 3
+  Trork Doctor Witch Hex Tank: rolls 8, needs 9: graze for 26 (29 left)
+    Healer: Vigil, Tank mended (37)
+  Warrior Shatter Trork Chieftain: rolls 13, flips a 8, needs 10: hit for 22 (257 left)
+  Ranger: Steady
+  Ranger Skyfall Trork Chieftain: rolls 19/12, needs 10: crit for 29 (228 left)
+  Ranger Skyfall Trork Doctor Witch: rolls 19/12, needs 6: crit for 29 (36 left)
+  Tank: Grit (60)
+  Tank guards
+  Trork Chieftain Crush Tank: rolls 6/1, needs 11: a miss
+  Healer Revival (21 each)
+round 4
+  Trork Doctor Witch Dark Mend on Trork Doctor Witch (107)
+  Warrior Strike Trork Chieftain: rolls 7, needs 10: graze for 8 (220 left)
+  Ranger Strike Trork Doctor Witch: rolls 1, needs 6: a miss
+  Tank Bulwark
+  Trork Chieftain Crush Tank: rolls 12, needs 11: hit for 94 (33 left)
+    Healer: Vigil, Tank mended (41)
+  Healer Mend (16 each)
+round 5
+  Trork Doctor Witch Dark Mend on Trork Chieftain (296)
+  Warrior Shatter Trork Chieftain: rolls 13, needs 10: hit for 22 (274 left)
+  Ranger: Steady
+  Ranger Aimed Shot Trork Doctor Witch: rolls 19/5, flips a 2, needs 6: crit for 38 (69 left)
+  Tank: Grit (80)
+  Tank Bulwark
+  Trork Chieftain Heavy Swing Tank: rolls 5, needs 11: a miss
+  Healer Smite Trork Doctor Witch: rolls 18, needs 11: hit for 19 (50 left)
+round 6
+  Trork Doctor Witch Hex Healer: rolls 18, needs 12: hit, sidestepped: a graze for 26 (40 left)
+  Warrior Heavy Blow Trork Chieftain: rolls 6, needs 10: graze for 15 (259 left)
+  Ranger Strike Trork Doctor Witch: rolls 14, needs 6: hit for 13 (37 left)
+  Tank Taunt
+  Trork Chieftain Crush Tank: rolls 18, needs 11: hit for 94 (32 left)
+    Healer: Vigil, Tank mended (40)
+  Healer Mend (16 each)
+round 7
+  Trork Doctor Witch Hex Tank: rolls 18, needs 9: hit for 52 (4 left)
+    Healer: Vigil, Tank mended (12)
+    Tank: chill
+  Warrior Execute Trork Chieftain: rolls 16, needs 10: hit for 54 (205 left)
+  Ranger Aimed Shot Trork Doctor Witch: rolls 1, needs 6: a miss
+  Tank drinks a potion (58)
+  Tank guards
+  Trork Chieftain Sweep Tank: rolls 14/16, needs 11: hit for 21 (37 left)
+  Trork Chieftain Sweep Warrior: rolls 14/16, needs 9: hit, sidestepped: a graze for 20 (58 left)
+  Healer Mend (16 each)
+round 8
+  Trork Doctor Witch Hex Tank: rolls 20/1, needs 9: graze for 13 (40 left)
+  Warrior Heavy Blow Trork Chieftain: rolls 15, needs 10: hit for 30 (175 left)
+  Ranger Aimed Shot Trork Doctor Witch: rolls 11, needs 6: hit for 23 (14 left)
+  Ranger: Follow Shot
+  Ranger Strike Trork Doctor Witch: rolls 14, needs 6: hit for 13 (1 left)
+  Tank drinks a potion (86)
+  Tank Bastion
+  Trork Chieftain Sweep Tank: rolls 16/8, needs 11: hit for 21 (65 left)
+  Trork Chieftain Sweep Warrior: rolls 16/8, needs 9: graze for 10 (48 left)
+  Healer Strike Trork Chieftain: rolls 16, needs 10: hit for 9 (166 left)
+    Trork Chieftain: dazzled
+round 9
+  Trork Doctor Witch Hex Tank: rolls 1, needs 9: graze for 13 (52 left)
+  Warrior Shatter Trork Chieftain: rolls 15, needs 10: hit for 22 (144 left)
+    Trork Chieftain: stagger
+  Ranger Skyfall Trork Chieftain: rolls 17, needs 10: hit for 17 (127 left)
+  Ranger Skyfall Trork Doctor Witch: rolls 17, needs 6: hit for 17 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Tank Shield Bash Trork Chieftain: rolls 8, needs 10: graze for 7 (120 left)
+  Trork Chieftain Sweep Tank: rolls 8/14 -5, needs 11: a miss
+  Trork Chieftain Sweep Warrior: rolls 8/14 -5, needs 9: a miss
+  Healer Revival (21 each)
+  Trork Chieftain Howl
+round 10
+  Warrior Heavy Blow Trork Chieftain: rolls 19, needs 10: crit for 52 (68 left)
+  Ranger: Follow Shot
+  Ranger Strike Trork Chieftain: rolls 16/10, needs 10: hit for 13 (55 left)
+  Ranger Strike Trork Chieftain: rolls 4, needs 10: a miss
+  Tank guards
+  Trork Chieftain Crush Tank: rolls 14/7, needs 11: graze for 28 (45 left)
+  Healer Mend (16 each)
+  Trork Chieftain Sweep Tank: rolls 6/2, needs 11: a miss
+  Trork Chieftain Sweep Warrior: rolls 6/2, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Trork Chieftain: rolls 15, needs 10: hit for 17 (38 left)
+round 11
+  Warrior Heavy Blow Trork Chieftain: rolls 16, needs 10: hit for 30 (8 left)
+  Ranger Strike Trork Chieftain: rolls 4, needs 10: a miss
+  Tank guards
+  Trork Chieftain Crush Tank: rolls 15/1, needs 11: a miss
+  Healer Smite Trork Chieftain: rolls 5, needs 10: graze for 9 (0 left)
+-> won in 11 rounds, flips 5, downs 0
+  Tank: Shield Bash becomes Bell Ringer
+  Tank at level 6: Watchman | Buckler | Iron Hide, takes Buckler I
+  Warrior at level 6: Keen Edge | Hot Blood | Grudge, takes Grudge II
+  Ranger at level 6: nothing to offer, takes a potion
+  Healer at level 6: Fortune | Kindly Light | Radiance, takes Kindly Light I
+stage 10: Tank 120/120 Warrior 78/78 Ranger 60/60 Healer 72/72 | Wolf 71, Skeleton Archer 85, Skeleton Archer 85, Skeleton Archer 85 | potions 5 food 4 dice 0
+order: Warrior 24, Healer 24, Skeleton Archer 23, Wolf 17, Skeleton Archer 17, Skeleton Archer 15, Ranger 13, Tank 10
+round 1
+  Warrior: Onrush
+  Warrior Strike Wolf: rolls 9, needs 8: hit for 19 (52 left)
+  Warrior Execute Wolf: rolls 20, needs 8: crit for 131 (0 left)
+  Healer Strike Skeleton Archer: rolls 19, needs 8: hit for 12 (73 left)
+    Skeleton Archer: dazzled
+    Healer's Kindly Light: Tank has a d4 on its next roll
+  Skeleton Archer Shot Ranger: rolls 11/19, needs 9: hit, sidestepped: a graze for 25 (35 left)
+  Skeleton Archer Shot Ranger: rolls 15/9, needs 9: hit, sidestepped: a graze for 25 (10 left)
+    Healer: Vigil, Ranger mended (18)
+  Skeleton Archer Shot Ranger: rolls 10/18, needs 9: hit for 50 (0 left)
+  Tank Strike Skeleton Archer: rolls 16 +4, needs 8: hit for 13 (72 left)
+round 2
+  Warrior Cleave Skeleton Archer: rolls 10, needs 8: hit for 17 (68 left)
+  Warrior Cleave Skeleton Archer: rolls 10, needs 8: hit for 17 (55 left)
+  Warrior Cleave Skeleton Archer: rolls 10, needs 8: hit for 17 (56 left)
+  Healer Smite Skeleton Archer: rolls 19, needs 8: crit for 41 (15 left)
+    Healer: a weakness, 4 mana back
+  Skeleton Archer Shot Healer: rolls 9/1, needs 9: a miss
+  Skeleton Archer Shot Healer: rolls 1/2, needs 9: a miss
+  Skeleton Archer Shot Healer: rolls 12/13, needs 9: hit, sidestepped: a graze for 25 (47 left)
+  Tank Strike Skeleton Archer: rolls 2, needs 8: a miss
+round 3
+  Warrior Cleave Skeleton Archer: rolls 20, flips a 1, needs 8: crit for 37 (31 left)
+  Warrior Cleave Skeleton Archer: rolls 20, flips a 1, needs 8: crit for 37 (18 left)
+  Warrior Cleave Skeleton Archer: rolls 20, flips a 1, needs 8: crit for 37 (0 left)
+  Healer guards
+  Skeleton Archer Shot Healer: rolls 12/4, needs 9: a miss
+  Skeleton Archer Shot Healer: rolls 16/16, needs 9: hit, guarded: a graze for 12 (35 left)
+  Tank Shield Bash Skeleton Archer: rolls 11, needs 8: hit for 39 (0 left)
+    Tank: a weakness, 3 mana back
+round 4
+  Warrior Shatter Skeleton Archer: rolls 17, flips a 4, needs 8: hit for 31 (0 left)
+    Warrior: a weakness, 4 mana back
+-> won in 4 rounds, flips 2, downs 1
+stage 11: Tank 120/120 Warrior 78/78 Ranger 60/60 Healer 72/72 | Zombie 128, Ghoul 85, Wolf (regenerating) 71, Ghoul 85 | potions 5 food 3 dice 0
+order: Warrior 26, Ghoul 24, Tank 18, Ghoul 18, Ranger 16, Zombie 10, Wolf 9, Healer 6
+round 1
+  Warrior: Onrush
+  Warrior Cleave Zombie: rolls 19, needs 4: crit for 30 (98 left)
+  Warrior Cleave Ghoul: rolls 19, needs 9: crit for 30 (55 left)
+  Warrior Cleave Wolf: rolls 19, needs 8: crit for 30 (41 left)
+  Warrior Cleave Ghoul: rolls 19, needs 9: crit for 30 (55 left)
+  Warrior Strike Zombie: rolls 11, needs 4: hit for 19 (79 left)
+  Ghoul Bite Tank: rolls 12, needs 11: hit for 39 (81 left)
+  Tank Bastion
+  Ghoul Bite Tank: rolls 5, needs 11: a miss
+  Ranger Strike Ghoul: rolls 7, needs 9: graze for 7 (48 left)
+  Zombie Bite Tank: rolls 6, needs 11: a miss
+  Wolf Bite Tank: rolls 3/8, needs 11: graze for 11 (70 left)
+  Healer Strike Wolf: rolls 7, needs 6: hit for 10 (31 left)
+round 2
+  Warrior Cleave Zombie: rolls 10, needs 4: hit for 17 (62 left)
+  Warrior Cleave Ghoul: rolls 10, needs 9: hit for 17 (38 left)
+  Warrior Cleave Wolf: rolls 10, needs 8: hit for 17 (14 left)
+  Warrior Cleave Ghoul: rolls 10, needs 9: hit for 17 (31 left)
+  Ranger: Follow Shot
+  Ranger Strike Wolf: rolls 8, needs 8: hit for 14 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Ghoul Rend Tank: rolls 14, needs 11: hit for 27 (43 left)
+    Tank: numb
+  Tank: Grit (67)
+  Tank guards
+  Ghoul Bite Tank: rolls 12/19, needs 11: hit for 19 (48 left)
+  Ranger Arrow Rain Zombie: rolls 13/6, flips a 8, needs 4: hit for 10 (52 left)
+  Ranger Arrow Rain Ghoul: rolls 13/6, flips a 8, needs 9: hit for 10 (28 left)
+  Ranger Arrow Rain Ghoul: rolls 13/6, flips a 8, needs 9: hit for 10 (21 left)
+  Zombie Bite Tank: rolls 9/4, needs 11: a miss
+  Healer Smite Ghoul: rolls 4, needs 7: graze for 13 (8 left)
+    Healer: a weakness, 4 mana back
+round 3
+  Warrior Execute Zombie: rolls 14, needs 4: hit for 60 (0 left)
+  Ghoul Bite Tank: rolls 5/1, needs 11: a miss
+  Tank: Grit (72)
+  Tank Bulwark
+  Ghoul Bite Tank: rolls 13, needs 11: hit for 39 (72 left)
+  Ranger: Steady
+  Ranger Pinning Shot Ghoul: rolls 13/9, needs 9: hit for 16 (0 left)
+    Ranger's Kill Draw: 8 mana back
+  Healer Strike Ghoul: rolls 3, needs 7: graze for 6 (22 left)
+    Ghoul: dazzled
+round 4
+  Warrior Shatter Ghoul: rolls 17, flips a 4, needs 9: hit for 25 (0 left)
+-> won in 4 rounds, flips 2, downs 0
+stage 12: Tank 57/126 Warrior 71/84 Ranger 56/66 Healer 61/72 | Skeleton Archer 85, Skeleton Archer 85, Trork Doctor Witch 85, Wolf 71 | potions 5 food 3 dice 0
+order: Warrior 23, Skeleton Archer 22, Trork Doctor Witch 20, Wolf 20, Skeleton Archer 19, Ranger 12, Healer 12, Tank 5
+round 1
+  Warrior: Onrush
+  Warrior Heavy Blow Wolf: rolls 18, needs 8: hit for 36 (35 left)
+  Warrior Heavy Blow Wolf: rolls 18, flips a 3, needs 8: hit for 36 (0 left)
+  Skeleton Archer Shot Healer: rolls 7/5, needs 9: graze for 28 (33 left)
+  Trork Doctor Witch Hex Ranger: rolls 13/12, needs 8: hit, sidestepped: a graze for 28 (28 left)
+  Skeleton Archer Shot Healer: rolls 5/17, needs 9: graze for 28 (5 left)
+  Ranger: Steady
+  Ranger Skyfall Skeleton Archer: rolls 18/6, needs 8: hit for 20 (65 left)
+  Ranger Skyfall Skeleton Archer: rolls 18/6, needs 8: hit for 20 (65 left)
+  Ranger Skyfall Trork Doctor Witch: rolls 18/6, needs 6: hit for 20 (65 left)
+  Healer drinks a potion (34)
+  Healer Revival (24 each)
+  Tank Slam Skeleton Archer: rolls 10, needs 8: hit for 23 (42 left)
+    Skeleton Archer: stagger
+  Tank Slam Skeleton Archer: rolls 10, needs 8: hit for 23 (42 left)
+    Skeleton Archer: stagger
+  Tank Slam Trork Doctor Witch: rolls 10, needs 6: hit for 12 (53 left)
+    Trork Doctor Witch: stagger
+    Tank: a weakness, 5 mana back
+round 2
+  Warrior Heavy Blow Trork Doctor Witch: rolls 6, needs 6: hit for 36 (17 left)
+  Skeleton Archer Shot Healer: rolls 3/5 -5, needs 9: a miss
+  Trork Doctor Witch Hex Healer: rolls 1/18 -5, needs 12: graze for 28 (30 left)
+  Skeleton Archer Volley Ranger: rolls 4/7 -5, needs 9: a miss
+  Skeleton Archer Volley Healer: rolls 4/7 -5, needs 9: a miss
+  Ranger Aimed Shot Trork Doctor Witch: rolls 19, flips a 2, needs 6: crit for 44 (0 left)
+    Ranger's Kill Draw: 6 mana back
+  Healer Daybreak Skeleton Archer: rolls 11, needs 8: it cowers
+  Healer Daybreak Skeleton Archer: rolls 11, needs 8: it cowers
+  Tank Shield Bash Skeleton Archer: rolls 16, needs 8: hit for 39 (3 left)
+    Skeleton Archer: stagger
+    Tank: a weakness, 3 mana back
+  Ranger: Follow Shot
+  Ranger Strike Skeleton Archer: rolls 16/12, needs 8: hit for 15 (0 left)
+    Ranger's Kill Draw: 0 mana back
+round 3
+  Warrior Strike Skeleton Archer: rolls 20, needs 8: crit for 44 (0 left)
+-> won in 3 rounds, flips 2, downs 0
+stage 13: Tank 119/126 Warrior 84/84 Ranger 66/66 Healer 52/72 | Trork Doctor Witch 85, Zombie 135, Trork Warrior 121, Zombie 135 | potions 4 food 3 dice 0
+order: Zombie 23, Ranger 21, Trork Doctor Witch 19, Tank 15, Warrior 15, Trork Warrior 13, Healer 12, Zombie 11
+round 1
+  Zombie Bite Warrior: rolls 18/4, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Zombie: rolls 4, needs 4: hit for 20 (115 left)
+  Ranger Pinning Shot Trork Warrior: rolls 16/11, needs 9: hit for 17 (104 left)
+    Trork Warrior: stagger
+  Trork Doctor Witch Hex Ranger: rolls 17, needs 8: hit, sidestepped: a graze for 28 (38 left)
+  Tank Bastion
+  Warrior Strike Zombie: rolls 17, needs 4: hit for 20 (115 left)
+  Trork Warrior Heavy Swing Tank: rolls 15 -5, needs 11: graze for 19 (100 left)
+  Healer Daybreak Zombie: rolls 3, needs 5: it stands
+  Healer Daybreak Zombie: rolls 3, needs 5: it stands
+  Zombie Bite Tank: rolls 16, needs 11: hit for 21 (79 left)
+round 2
+  Zombie Bite Tank: rolls 14, needs 11: hit for 21 (58 left)
+  Ranger Aimed Shot Trork Doctor Witch: rolls 8, needs 6: hit for 26 (59 left)
+  Trork Doctor Witch Hex Tank: rolls 17, needs 9: hit for 28 (30 left)
+    Healer: Vigil, Tank mended (39)
+    Tank: chill
+  Tank drinks a potion (89)
+  Tank guards
+  Warrior Execute Trork Warrior: rolls 4/6, needs 9: graze for 32 (72 left)
+  Trork Warrior Bite Tank: rolls 1, needs 11: a miss
+  Healer Smite Zombie: rolls 16, needs 5: hit for 29 (86 left)
+    Healer: a weakness, 4 mana back
+  Zombie Bite Tank: rolls 14/13, needs 11: hit for 21 (68 left)
+round 3
+  Zombie Bite Tank: rolls 12/5, needs 11: a miss
+  Ranger Aimed Shot Trork Doctor Witch: rolls 5, needs 6: graze for 13 (46 left)
+  Trork Doctor Witch Hex Tank: rolls 6/15, needs 9: graze for 14 (54 left)
+  Tank guards
+  Warrior Cleave Zombie: rolls 6/1, needs 4: hit for 18 (68 left)
+  Warrior Cleave Trork Warrior: rolls 6/1, needs 9: graze for 9 (63 left)
+  Warrior Cleave Zombie: rolls 6/1, needs 4: hit for 18 (97 left)
+  Trork Warrior Heavy Swing Tank: rolls 20, needs 11: crit, guarded: a graze for 19 (35 left)
+    Healer: Vigil, Tank mended (44)
+  Healer Smite Zombie: rolls 6, needs 5: hit for 29 (39 left)
+    Healer: a weakness, 4 mana back
+  Zombie Bite Warrior: rolls 14/6, needs 9: graze for 20 (64 left)
+round 4
+  Zombie Bite Warrior: rolls 14/7, needs 9: graze for 20 (44 left)
+  Ranger Aimed Shot Trork Doctor Witch: rolls 8, needs 6: hit for 26 (20 left)
+  Trork Doctor Witch Hex Healer: rolls 12, needs 12: hit, sidestepped: a graze for 28 (24 left)
+  Tank drinks a potion (94)
+  Tank Bulwark
+  Warrior Cleave Zombie: rolls 15/19, needs 4: hit for 18 (21 left)
+  Warrior Cleave Trork Warrior: rolls 15/19, needs 9: crit for 32 (31 left)
+  Warrior Cleave Zombie: rolls 15/19, needs 4: hit for 18 (79 left)
+  Ranger: Follow Shot
+  Ranger Strike Zombie: rolls 4, needs 4: hit for 15 (6 left)
+  Trork Warrior Bite Tank: rolls 9/8, needs 11: graze for 24 (94 left)
+  Healer drinks a potion (53)
+  Healer Smite Zombie: rolls 6, needs 5: hit for 29 (0 left)
+    Healer: a weakness, 4 mana back
+round 5
+  Zombie Bite Warrior: rolls 18/8, needs 9: graze for 20 (24 left)
+    Healer: Vigil, Warrior mended (33)
+  Ranger Skyfall Trork Doctor Witch: rolls 4/6, needs 6: graze for 10 (10 left)
+  Ranger Skyfall Trork Warrior: rolls 4/6, needs 9: graze for 10 (21 left)
+  Ranger Skyfall Zombie: rolls 4/6, needs 4: hit for 20 (59 left)
+  Ranger: Follow Shot
+  Ranger Strike Trork Doctor Witch: rolls 1, needs 6: a miss
+  Trork Doctor Witch Dark Mend on Trork Doctor Witch (85)
+  Tank Bastion
+  Warrior drinks a potion (67)
+  Warrior Heavy Blow Trork Warrior: rolls 14/14, needs 9: hit for 36 (0 left)
+  Healer Revival (24 each)
+round 6
+  Zombie Bite Tank: rolls 8, needs 11: graze for 10 (118 left)
+  Ranger Aimed Shot Trork Doctor Witch: rolls 13, needs 6: hit for 26 (59 left)
+  Trork Doctor Witch Dark Mend on Zombie (135)
+  Tank Shield Bash Zombie: rolls 5, needs 4: hit for 16 (119 left)
+  Warrior Shatter Zombie: rolls 7, needs 4: hit for 26 (93 left)
+  Healer Smite Zombie: rolls 11, needs 5: hit for 29 (64 left)
+    Healer: a weakness, 4 mana back
+round 7
+  Zombie Bite Tank: rolls 2, needs 11: a miss
+  Ranger Aimed Shot Trork Doctor Witch: rolls 9, needs 6: hit for 26 (33 left)
+  Trork Doctor Witch Dark Mend on Trork Doctor Witch (85)
+  Tank Taunt
+  Warrior Heavy Blow Zombie: rolls 8, needs 4: hit for 36 (28 left)
+  Healer Smite Zombie: rolls 8, needs 5: hit for 29 (0 left)
+    Healer: a weakness, 4 mana back
+round 8
+  Ranger Aimed Shot Trork Doctor Witch: rolls 12, needs 6: hit for 26 (59 left)
+  Trork Doctor Witch Hex Tank: rolls 12/19, needs 9: hit for 57 (61 left)
+    Tank: chill
+  Tank Bulwark
+  Warrior Execute Trork Doctor Witch: rolls 11, needs 6: hit for 64 (0 left)
+-> won in 8 rounds, flips 0, downs 0
+  Tank at level 8: Watchman | Stubborn | Goad, takes Goad I
+  Warrior at level 8: Grudge | Riposte | Keen Edge, takes Grudge III
+  Ranger at level 8: nothing to offer, takes a potion
+  Healer at level 8: Fortune | Long Dawn | Second Sight, takes Second Sight II
+stage 14: Tank 132/132 Warrior 90/90 Ranger 66/66 Healer 78/78 | Aberrant Brute 439, Wolf 78, Zombie (splitting) 142 | potions 4 food 2 dice 0
+order: Warrior 26, Ranger 21, Aberrant Brute 21, Healer 18, Wolf 17, Zombie 12, Tank 9
+round 1
+  Warrior: Onrush
+  Warrior Cleave Aberrant Brute: rolls 17, needs 8: hit for 19 (420 left)
+  Warrior Cleave Wolf: rolls 17, needs 8: hit for 19 (59 left)
+  Warrior Cleave Zombie: rolls 17, needs 4: hit for 19 (123 left)
+  Warrior Strike Zombie: rolls 1, needs 4: a miss
+  Ranger: Steady
+  Ranger Arrow Rain Aberrant Brute: rolls 15/17, needs 8: hit for 12 (408 left)
+  Ranger Arrow Rain Wolf: rolls 15/17, needs 8: hit for 12 (47 left)
+  Ranger Arrow Rain Zombie: rolls 15/17, needs 4: hit for 12 (111 left)
+  Aberrant Brute Heavy Swing Tank: rolls 11, needs 11: hit for 76 (56 left)
+  Healer Ward on Tank
+  Wolf Bite Tank: rolls 19/10, needs 11: hit for 48 (34 left)
+    Healer: Vigil, Tank mended (44)
+  Zombie Bite Warrior: rolls 20/10, needs 9: hit, sidestepped: a graze for 20 (70 left)
+  Tank: Grit (70)
+  Tank guards
+round 2
+  Warrior: Onrush
+  Warrior Cleave Aberrant Brute: rolls 18, needs 8: crit for 33 (375 left)
+  Warrior Cleave Wolf: rolls 18, needs 8: crit for 33 (14 left)
+  Warrior Cleave Zombie: rolls 18, needs 4: crit for 33 (78 left)
+  Ranger: Follow Shot
+  Ranger Strike Wolf: rolls 11, needs 8: hit for 17 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Warrior Strike Aberrant Brute: rolls 18, needs 8: crit for 37 (338 left)
+  Ranger Aimed Shot Zombie: rolls 13/12, needs 4: hit for 30 (48 left)
+  Aberrant Brute Heavy Swing Tank: rolls 15/13, needs 11: hit for 38 (32 left)
+    Healer: Vigil, Tank mended (42)
+  Healer Smite Zombie: rolls 2, needs 5: graze for 16 (32 left)
+    Healer: a weakness, 4 mana back
+  Zombie Bite Tank: rolls 15/19, needs 11: hit for 21 (21 left)
+  Tank: Grit (47)
+  Tank Bulwark
+round 3
+  Warrior Heavy Blow Zombie: rolls 13, flips a 8, needs 4: hit for 38 (0 left)
+  Zombie splits in two
+  Ranger: Steady
+  Ranger Skyfall Aberrant Brute: rolls 19/20, flips a 1, needs 8: crit for 48 (290 left)
+  Ranger Skyfall Zombie: rolls 19/20, flips a 1, needs 4: crit for 48 (9 left)
+  Ranger Skyfall Zombie: rolls 19/20, flips a 1, needs 4: crit for 48 (9 left)
+  Ranger: Follow Shot
+  Ranger Strike Zombie: rolls 15/16, needs 4: hit for 17 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Aberrant Brute Bite Tank: rolls 1, needs 11: a miss
+  Healer Smite Zombie: rolls 6, needs 5: hit for 32 (0 left)
+    Healer: a weakness, 4 mana back
+  Tank drinks a potion (100)
+  Tank Bastion
+round 4
+  Warrior Execute Aberrant Brute: rolls 7, needs 8: graze for 34 (256 left)
+  Ranger Aimed Shot Aberrant Brute: rolls 12/16, needs 8: hit for 30 (226 left)
+  Aberrant Brute Bite Tank: rolls 12, needs 11: hit for 24 (100 left)
+  Healer Revival (26 each)
+  Tank Bulwark
+round 5
+  Warrior Heavy Blow Aberrant Brute: rolls 20, needs 8: crit for 83 (143 left)
+  Ranger Pinning Shot Aberrant Brute: rolls 10, needs 8: hit for 19 (124 left)
+  Aberrant Brute Heavy Swing Tank: rolls 1, needs 11: a miss
+  Healer Smite Aberrant Brute: rolls 16, needs 9: hit for 32 (92 left)
+    Healer: a weakness, 4 mana back
+  Tank Strike Aberrant Brute: rolls 13, needs 8: hit for 15 (77 left)
+  Ranger: Follow Shot
+  Ranger Strike Aberrant Brute: rolls 2, needs 8: a miss
+round 6
+  Warrior Heavy Blow Aberrant Brute: rolls 11, needs 8: hit for 38 (39 left)
+  Ranger Pinning Shot Aberrant Brute: rolls 20, needs 8: crit for 41 (0 left)
+    Ranger's Kill Draw: 8 mana back
+-> won in 6 rounds, flips 2, downs 0
+stage 15: Tank 126/132 Warrior 90/90 Ranger 66/66 Healer 78/78 | Zombie 142, Trork Doctor Witch 92, Skeleton Archer 92, Trork Doctor Witch 92 | potions 3 food 3 dice 0
+order: Ranger 25, Trork Doctor Witch 24, Warrior 23, Skeleton Archer 21, Zombie 13, Trork Doctor Witch 10, Tank 9, Healer 6
+round 1
+  Ranger Arrow Rain Trork Doctor Witch: rolls 13, needs 6: hit for 12 (80 left)
+  Ranger Arrow Rain Skeleton Archer: rolls 13, needs 8: hit for 12 (80 left)
+  Ranger Arrow Rain Trork Doctor Witch: rolls 13, needs 6: hit for 12 (80 left)
+  Trork Doctor Witch Hex Healer: rolls 12, needs 12: hit, sidestepped: a graze for 27 (51 left)
+  Warrior Strike Zombie: rolls 11, needs 4: hit for 21 (121 left)
+  Skeleton Archer Shot Ranger: rolls 2, needs 9: a miss
+  Zombie Bite Warrior: rolls 3/3, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Zombie: rolls 12, needs 4: hit for 21 (100 left)
+  Trork Doctor Witch Hex Ranger: rolls 1, needs 8: graze for 27 (39 left)
+  Tank Taunt
+  Healer Daybreak Zombie: rolls 18, flips a 3, needs 5: it cowers
+  Healer Daybreak Skeleton Archer: rolls 18, flips a 3, needs 8: it cowers
+round 2
+  Ranger Aimed Shot Trork Doctor Witch: rolls 20, needs 6: crit for 63 (17 left)
+  Ranger: Follow Shot
+  Ranger Strike Trork Doctor Witch: rolls 18, flips a 3, needs 6: crit for 30 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Warrior Shatter Zombie: rolls 10, needs 4: hit for 27 (73 left)
+    Zombie: stagger
+  Skeleton Archer cowers
+  Zombie Bite Tank: rolls 16/20 -5, needs 11: hit for 42 (84 left)
+  Trork Doctor Witch Hex Tank: rolls 13, needs 9: hit for 54 (30 left)
+    Healer: Vigil, Tank mended (40)
+    Tank: chill
+  Tank drinks a potion (93)
+  Tank Bulwark
+  Healer Smite Zombie: rolls 16, needs 5: hit for 32 (41 left)
+    Healer: a weakness, 4 mana back
+round 3
+  Ranger Aimed Shot Zombie: rolls 19/3, flips a 2, needs 4: crit for 50 (0 left)
+    Ranger's Kill Draw: 6 mana back
+  Warrior Shatter Trork Doctor Witch: rolls 18, needs 6: crit for 60 (20 left)
+    Trork Doctor Witch: stagger
+    Warrior: a weakness, 4 mana back
+  Skeleton Archer cowers
+  Trork Doctor Witch Dark Mend on Trork Doctor Witch (92)
+  Tank Shield Bash Trork Doctor Witch: rolls 19, needs 6: crit for 37 (55 left)
+    Trork Doctor Witch: stagger
+    Tank's Goad: Trork Doctor Witch is goaded
+    Tank's Bell Ringer: Skeleton Archer: stagger
+    Tank: a weakness, 3 mana back
+  Healer Smite Trork Doctor Witch: rolls 6, needs 11: graze for 13 (42 left)
+round 4
+  Ranger Aimed Shot Trork Doctor Witch: rolls 12/6, needs 6: hit for 30 (12 left)
+  Ranger: Follow Shot
+  Ranger Strike Trork Doctor Witch: rolls 8, needs 6: hit for 17 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Warrior Strike Skeleton Archer: rolls 2, needs 8: a miss
+  Skeleton Archer cowers
+  Tank Shield Bash Skeleton Archer: rolls 19, flips a 2, needs 8: crit for 74 (6 left)
+    Skeleton Archer: stagger
+    Tank's Goad: Skeleton Archer is goaded
+    Tank: a weakness, 3 mana back
+  Healer Smite Skeleton Archer: rolls 19, needs 8: hit for 32 (0 left)
+    Healer: a weakness, 4 mana back
+-> won in 4 rounds, flips 4, downs 0
+stage 16: Tank 144/144 Warrior 96/96 Ranger 59/66 Healer 74/78 | Skeleton Archer 92, Skeleton Archer 92, Skeleton Archer 92, Zombie 156 | potions 3 food 3 dice 0
+order: Ranger 24, Warrior 23, Tank 21, Skeleton Archer 18, Skeleton Archer 17, Healer 16, Skeleton Archer 11, Zombie 7
+round 1
+  Ranger guards
+  Warrior Execute Zombie: rolls 18, flips a 3, needs 4: crit for 136 (20 left)
+  Ranger: Follow Shot
+  Ranger Strike Zombie: rolls 3, needs 4: graze for 9 (11 left)
+  Tank Shield Bash Zombie: rolls 15, flips a 6, needs 4: hit for 19 (0 left)
+  Skeleton Archer Shot Ranger: rolls 9/5, needs 9: graze for 15 (44 left)
+  Skeleton Archer Shot Ranger: rolls 19/6, needs 9: graze for 15 (29 left)
+  Healer Daybreak Skeleton Archer: rolls 13, needs 8: it cowers
+  Healer Daybreak Skeleton Archer: rolls 13, needs 8: it cowers
+  Healer Daybreak Skeleton Archer: rolls 13, needs 8: it cowers
+  Skeleton Archer cowers
+round 2
+  Ranger Pinning Shot Skeleton Archer: rolls 15, needs 8: hit for 20 (72 left)
+    Skeleton Archer: stagger
+  Warrior Heavy Blow Skeleton Archer: rolls 14, needs 8: hit for 42 (30 left)
+  Tank Shield Bash Skeleton Archer: rolls 17, needs 8: hit for 48 (0 left)
+    Tank: a weakness, 3 mana back
+  Skeleton Archer cowers
+  Healer Smite Skeleton Archer: rolls 4, needs 8: graze for 17 (75 left)
+    Healer: a weakness, 4 mana back
+  Skeleton Archer cowers
+round 3
+  Ranger Pinning Shot Skeleton Archer: rolls 16, needs 8: hit for 20 (55 left)
+    Skeleton Archer: stagger
+  Warrior Sunder Skeleton Archer: rolls 15, needs 8: hit for 35 (20 left)
+    Topple: Ranger then Warrior
+    Skeleton Archer: buffet
+  Tank Shield Bash Skeleton Archer: rolls 15 +2, needs 8: hit for 48 (0 left)
+    Tank: a weakness, 3 mana back
+  Healer Smite Skeleton Archer: rolls 13, needs 8: hit for 34 (58 left)
+    Healer: a weakness, 4 mana back
+  Skeleton Archer Shot Ranger: rolls 13/18, needs 9: hit, sidestepped: a graze for 30 (0 left)
+round 4
+  Warrior Shatter Skeleton Archer: rolls 7, needs 8: graze for 19 (39 left)
+    Skeleton Archer: stagger
+    Warrior: a weakness, 4 mana back
+  Tank Shield Bash Skeleton Archer: rolls 3, needs 8: a miss
+  Healer Revival (27 each)
+  Skeleton Archer Shot Healer: rolls 18/6 -5, needs 9: a miss
+round 5
+  Ranger Aimed Shot Skeleton Archer: rolls 6, needs 8: graze for 16 (23 left)
+  Warrior Sunder Skeleton Archer: rolls 19, flips a 2, needs 8: crit for 64 (0 left)
+-> won in 5 rounds, flips 3, downs 1
+stage 17: Tank 144/144 Warrior 96/96 Ranger 47/66 Healer 78/78 | Wolf 78, Zombie 156, Trork Doctor Witch 92, Wolf 78 | potions 3 food 3 dice 0
+order: Wolf 27, Warrior 22, Trork Doctor Witch 20, Healer 19, Wolf 19, Zombie 19, Tank 12, Ranger 8
+round 1
+  Wolf Bite Tank: rolls 14/11, needs 11: hit for 50 (94 left)
+  Warrior Strike Wolf: rolls 11, needs 8: hit for 24 (54 left)
+  Trork Doctor Witch Hex Ranger: rolls 5, needs 8: graze for 30 (17 left)
+    Healer: Vigil, Ranger mended (27)
+  Healer Sanctuary
+  Wolf Bite Tank: rolls 10/12, needs 11: hit for 38 (56 left)
+  Zombie Bite Warrior: rolls 20/3, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Zombie: rolls 11, needs 4: hit for 24 (132 left)
+  Tank drinks a potion (114)
+  Tank Bastion
+  Ranger Skyfall Wolf: rolls 20, needs 8: crit for 52 (26 left)
+  Ranger Skyfall Zombie: rolls 20, needs 4: crit for 52 (80 left)
+  Ranger Skyfall Trork Doctor Witch: rolls 20, needs 6: crit for 52 (40 left)
+  Ranger Skyfall Wolf: rolls 20, needs 8: crit for 52 (2 left)
+  Ranger: Follow Shot
+  Ranger Strike Wolf: rolls 3, needs 8: a miss
+round 2
+  Wolf Bite Tank: rolls 3/19, needs 11: hit for 25 (89 left)
+  Warrior Cleave Wolf: rolls 16, needs 8: hit for 21 (5 left)
+  Warrior Cleave Zombie: rolls 16, needs 4: hit for 21 (59 left)
+  Warrior Cleave Wolf: rolls 16, needs 8: hit for 21 (0 left)
+  Ranger: Follow Shot
+  Ranger Strike Wolf: rolls 8, needs 8: hit for 19 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Trork Doctor Witch Hex Tank: rolls 11, needs 9: hit for 30 (59 left)
+    Tank: chill
+  Healer Smite Zombie: rolls 10, needs 5: hit for 34 (25 left)
+    Healer: a weakness, 4 mana back
+  Zombie Bite Tank: rolls 6, needs 11: a miss
+  Tank guards
+  Ranger Piercing Shot Zombie: rolls 7/6, needs 4: hit for 28 (0 left)
+    Zombie stands back up at 1
+  Ranger Piercing Shot Trork Doctor Witch: rolls 7/6, needs 6: hit for 28 (12 left)
+round 3
+  Warrior Shatter Zombie: rolls 14, needs 4: hit for 31 (0 left)
+  Trork Doctor Witch Hex Tank: rolls 14/5, needs 9: graze for 15 (44 left)
+    Healer: Vigil, Tank mended (54)
+  Healer Smite Trork Doctor Witch: rolls 14, needs 11: hit for 27 (0 left)
+-> won in 3 rounds, flips 0, downs 0
+  Tank at level 10: Iron Hide | Goad | Lightning Rod, takes Lightning Rod I
+  Warrior at level 10: Heavy Hand | Riposte | Scarred Hide, takes Riposte I
+  Ranger at level 10: nothing to offer, takes a potion
+  Healer at level 10: Second Sight | Fortune | Kindly Light, takes Kindly Light II
+stage 18: Tank 150/150 Warrior 96/96 Ranger 72/72 Healer 84/84 | Trork Chieftain 670, Trork Doctor Witch (vengeful) 99, Trork Doctor Witch 99 | potions 5 food 2 dice 0
+order: Tank 23, Healer 20, Ranger 15, Trork Doctor Witch 13, Trork Doctor Witch 10, Trork Chieftain 9, Warrior 7
+round 1
+  Tank Hold the Line
+  Healer Ward on Tank
+  Ranger Strike Trork Doctor Witch: rolls 20, needs 6: crit for 42 (57 left)
+  Trork Doctor Witch Hex Ranger: rolls 13, needs 8: hit, sidestepped: a graze for 30 (42 left)
+  Trork Doctor Witch Hex Ranger: rolls 7, needs 8: graze for 30 (12 left)
+    Healer: Vigil, Ranger mended (22)
+  Trork Chieftain Crush Tank: rolls 18, needs 11: hit, sidestepped: a graze for 41 (136 left)
+  Warrior: Onrush
+  Warrior Execute Trork Chieftain: rolls 16, flips a 5, needs 10: hit for 83 (587 left)
+  Warrior Shatter Trork Chieftain: rolls 17, needs 10: hit for 34 (553 left)
+    Trork Chieftain: stagger
+round 2
+  Tank Hold the Line
+  Healer Strike Trork Chieftain: rolls 16, needs 10: hit for 13 (540 left)
+    Trork Chieftain: dazzled
+    Healer's Kindly Light: Ranger has a d4 on its next roll
+  Ranger drinks a potion (51)
+  Ranger Strike Trork Chieftain: rolls 3 +4, needs 10: graze for 10 (530 left)
+  Trork Doctor Witch Hex Healer: rolls 4, needs 12: graze for 30 (54 left)
+  Trork Doctor Witch Hex Ranger: rolls 5, needs 8: graze for 30 (21 left)
+    Healer: Vigil, Ranger mended (31)
+  Trork Chieftain Crush Tank: rolls 3/7 -5, needs 11: a miss
+  Warrior: Onrush
+  Warrior Strike Trork Chieftain: rolls 18, needs 10: crit for 47 (483 left)
+  Warrior Heavy Blow Trork Chieftain: rolls 15, flips a 6, needs 10: hit for 47 (436 left)
+round 3
+  Tank Hold the Line
+  Healer Revival (27 each)
+  Ranger Strike Trork Doctor Witch: rolls 1, needs 6: a miss
+  Trork Doctor Witch Hex Ranger: rolls 18, needs 8: hit, sidestepped: a graze for 30 (28 left)
+  Trork Doctor Witch Hex Healer: rolls 5, needs 12: graze for 30 (51 left)
+  Trork Chieftain Crush Tank: rolls 12, needs 11: hit for 83 (67 left)
+  Warrior Heavy Blow Trork Chieftain: rolls 18, flips a 3, needs 10: crit for 85 (351 left)
+round 4
+  Tank: Grit (97)
+  Tank Bastion
+  Healer Strike Trork Doctor Witch: rolls 18, needs 11: hit for 13 (44 left)
+    Trork Doctor Witch: dazzled
+    Healer's Kindly Light: Ranger has a d4 on its next roll
+  Ranger drinks a potion (57)
+  Ranger Skyfall Trork Chieftain: rolls 6 +3, needs 10: graze for 13 (338 left)
+  Ranger Skyfall Trork Doctor Witch: rolls 6 +3, needs 6: hit for 25 (74 left)
+  Ranger Skyfall Trork Doctor Witch: rolls 6 +3, needs 6: hit for 25 (19 left)
+  Ranger: Follow Shot
+  Ranger Strike Trork Doctor Witch: rolls 20, needs 6: crit for 42 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Trork Doctor Witch Dark Mend on Trork Chieftain (439)
+  Trork Chieftain Sweep Tank: rolls 5/1, needs 11: a miss
+  Trork Chieftain Sweep Warrior: rolls 5/1, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Trork Chieftain: rolls 16, needs 10: hit for 26 (413 left)
+  Warrior Heavy Blow Trork Chieftain: rolls 14, needs 10: hit for 47 (366 left)
+round 5
+  Tank guards
+  Healer Ward on Tank
+  Ranger Piercing Shot Trork Chieftain: rolls 14/12, needs 10: hit for 29 (337 left)
+  Ranger Piercing Shot Trork Doctor Witch: rolls 14/12, needs 6: hit for 29 (45 left)
+  Trork Doctor Witch Hex Tank: rolls 1/19, needs 9: graze for 15 (97 left)
+  Trork Chieftain Heavy Swing Tank: rolls 7/16, needs 11: graze for 25 (84 left)
+  Warrior Execute Trork Chieftain: rolls 20, needs 10: crit for 189 (148 left)
+round 6
+  Tank guards
+  Healer Smite Trork Doctor Witch: rolls 12, flips a 9, needs 11: hit for 29 (16 left)
+  Ranger: Follow Shot
+  Ranger Strike Trork Doctor Witch: rolls 13, needs 6: hit for 20 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Trork Doctor Witch, dying, hits Ranger for 13 (44 left)
+  Ranger Pinning Shot Trork Chieftain: rolls 17/9, needs 10: hit for 21 (127 left)
+    Trork Chieftain: stagger
+  Trork Chieftain Heavy Swing Tank: rolls 12/13 -5, needs 11: graze for 25 (59 left)
+  Warrior Strike Trork Chieftain: rolls 7, needs 10: graze for 13 (114 left)
+  Trork Chieftain Sweep Tank: rolls 13/6, needs 11: a miss
+  Trork Chieftain Sweep Warrior: rolls 13/6, needs 9: graze for 27 (69 left)
+  Warrior: Payback
+  Warrior Strike Trork Chieftain: rolls 10, needs 10: hit for 26 (88 left)
+round 7
+  Tank: Grit (89)
+  Tank Bulwark
+  Healer Sanctuary
+  Ranger: Steady
+  Ranger Pinning Shot Trork Chieftain: rolls 13/6, needs 10: hit for 21 (67 left)
+  Trork Chieftain Sweep Tank: rolls 12/5, needs 11: hit for 43 (89 left)
+  Trork Chieftain Sweep Warrior: rolls 12/5, needs 9: graze for 21 (48 left)
+  Warrior: Payback
+  Warrior Strike Trork Chieftain: rolls 12, needs 10: hit for 26 (41 left)
+  Warrior Strike Trork Chieftain: rolls 15, needs 10: hit for 26 (15 left)
+  Trork Chieftain Sweep Tank: rolls 2, needs 11: a miss
+  Trork Chieftain Sweep Warrior: rolls 2, needs 9: a miss
+round 8
+  Tank Shield Bash Trork Chieftain: rolls 13, flips a 8, needs 10: hit for 20 (0 left)
+-> won in 8 rounds, flips 5, downs 0
+stage 19: Tank 156/156 Warrior 102/102 Ranger 72/72 Healer 90/90 | Skeleton Archer 131, Trork Warrior 192, Trork Warrior 192, Zombie 210 | potions 5 food 3 dice 0
+order: Skeleton Archer 24, Ranger 20, Trork Warrior 19, Trork Warrior 16, Zombie 15, Warrior 13, Healer 12, Tank 6
+round 1
+  Skeleton Archer Shot Ranger: rolls 20, needs 9: crit, sidestepped: a graze for 32 (40 left)
+  Ranger Piercing Shot Trork Warrior: rolls 10/7, needs 9: hit for 31 (161 left)
+  Ranger Piercing Shot Skeleton Archer: rolls 10/7, needs 8: hit for 31 (100 left)
+  Trork Warrior Bite Warrior: rolls 12, needs 9: hit, sidestepped: a graze for 25 (77 left)
+    Warrior's Grudge: Trork Warrior is marked
+  Trork Warrior Bite Warrior: rolls 1/15, needs 9: hit for 51 (26 left)
+    Healer: Vigil, Warrior mended (37)
+  Zombie Bite Tank: rolls 6, needs 11: a miss
+  Warrior: Onrush
+  Warrior drinks a potion (78)
+  Warrior Cleave Trork Warrior: rolls 13/19, flips a 2, needs 9: crit, 40% more for 63 (98 left)
+  Warrior Cleave Trork Warrior: rolls 13/19, flips a 2, needs 9: crit for 45 (147 left)
+  Warrior Cleave Zombie: rolls 13/19, flips a 2, needs 4: hit for 25 (185 left)
+  Warrior Heavy Blow Trork Warrior: rolls 6/5, needs 9: graze for 25 (73 left)
+  Healer Strike Skeleton Archer: rolls 20, needs 8: crit for 34 (66 left)
+    Skeleton Archer: dazzled
+    Healer's Kindly Light: Ranger has a d4 on its next roll
+  Tank Bastion
+round 2
+  Skeleton Archer Shot Tank: rolls 8, needs 11: graze for 16 (140 left)
+  Ranger Piercing Shot Trork Warrior: rolls 16/4 +3, needs 9: hit for 31 (42 left)
+  Ranger Piercing Shot Skeleton Archer: rolls 16/4 +3, needs 8: hit for 31 (35 left)
+  Trork Warrior Bite Tank: rolls 14/8, needs 11: hit for 26 (114 left)
+  Trork Warrior Heavy Swing Tank: rolls 16/3, needs 11: hit for 42 (72 left)
+  Zombie Bite Tank: rolls 5, needs 11: a miss
+  Warrior Execute Trork Warrior: rolls 14/15, needs 9: hit for 87 (60 left)
+  Healer Smite Skeleton Archer: rolls 13, needs 8: hit for 38 (0 left)
+    Healer: a weakness, 4 mana back
+  Tank: Grit (103)
+  Tank Bulwark
+round 3
+  Ranger Strike Trork Warrior: rolls 19/2, needs 9: crit for 36 (6 left)
+  Ranger: Follow Shot
+  Ranger Strike Trork Warrior: rolls 6/1, needs 9: graze for 10 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Trork Warrior Bite Tank: rolls 5/2, needs 11: a miss
+  Zombie Bite Tank: rolls 13, needs 11: hit for 45 (103 left)
+  Warrior Sunder Trork Warrior: rolls 18/6, flips a 3, needs 9: crit for 94 (0 left)
+    Warrior: a weakness, 5 mana back
+  Healer Revival (29 each)
+  Tank Shield Bash Zombie: rolls 13, needs 4: hit for 22 (163 left)
+    Zombie: stagger
+round 4
+  Ranger Aimed Shot Zombie: rolls 19/7, flips a 2, needs 4: crit for 62 (101 left)
+  Zombie Bite Tank: rolls 12/9 -5, needs 11: a miss
+  Warrior Strike Zombie: rolls 1, needs 4: a miss
+  Healer Daybreak Zombie: rolls 11, needs 5: it cowers
+  Tank Shield Bash Zombie: rolls 9, needs 4: hit for 22 (79 left)
+    Zombie: stagger
+round 5
+  Ranger: Steady
+  Ranger Pinning Shot Zombie: rolls 8/13, needs 4: hit for 23 (56 left)
+    Zombie: stagger
+  Zombie Bite Tank: rolls 12, needs 11: hit for 45 (87 left)
+  Warrior Sunder Zombie: rolls 19, flips a 2, needs 4: crit for 75 (0 left)
+-> won in 5 rounds, flips 4, downs 0
+stage 20: Tank 87/156 Warrior 102/102 Ranger 69/72 Healer 90/90 | Zombie 210, Skeleton Archer 131, Zombie 210, Skeleton Archer (armoured) 229 | potions 5 food 3 dice 0
+order: Ranger 27, Tank 24, Skeleton Archer 20, Warrior 19, Skeleton Archer 18, Healer 16, Zombie 10, Zombie 6
+round 1
+  Ranger: Steady
+  Ranger Skyfall Zombie: rolls 18/11, flips a 3, needs 4: crit for 47 (163 left)
+  Ranger Skyfall Skeleton Archer: rolls 18/11, flips a 3, needs 8: crit for 47 (84 left)
+  Ranger Skyfall Zombie: rolls 18/11, flips a 3, needs 4: crit for 47 (163 left)
+  Ranger Skyfall Skeleton Archer: rolls 18/11, flips a 3, needs 8: crit for 47 (182 left)
+  Tank Slam Zombie: rolls 20, flips a 1, needs 4: crit for 28 (135 left)
+    Zombie: stagger
+    Tank's Goad: Zombie is goaded
+    Tank's Lightning Rod: Zombie is goaded
+    Tank's Lightning Rod: Zombie is goaded
+  Tank Slam Zombie: rolls 20, flips a 1, needs 4: crit for 28 (135 left)
+    Zombie: stagger
+    Tank's Goad: Zombie is goaded
+    Tank's Lightning Rod: Zombie is goaded
+    Tank's Lightning Rod: Zombie is goaded
+  Skeleton Archer Shot Ranger: rolls 2, needs 9: a miss
+  Warrior: Onrush
+  Warrior Strike Zombie: rolls 16, needs 4: hit for 27 (108 left)
+  Warrior Sunder Zombie: rolls 19, needs 4: crit for 75 (33 left)
+    Topple: Tank then Warrior
+    Zombie: buffet
+  Ranger: Follow Shot
+  Ranger Strike Zombie: rolls 10 +4, needs 4: hit for 21 (12 left)
+  Skeleton Archer Shot Ranger: rolls 20, needs 9: crit, sidestepped: a graze for 32 (37 left)
+  Healer Daybreak Zombie: rolls 16, needs 5: it cowers
+  Healer Daybreak Skeleton Archer: rolls 16, needs 8: it cowers
+  Healer Daybreak Zombie: rolls 16, needs 5: it cowers
+  Healer Daybreak Skeleton Archer: rolls 16, needs 8: it cowers
+  Zombie loses its action
+  Zombie cowers
+round 2
+  Ranger Pinning Shot Zombie: rolls 12 +3, needs 4: hit for 23 (0 left)
+    Ranger's Kill Draw: 8 mana back
+  Tank Shield Bash Zombie: rolls 15, needs 4: hit for 22 (113 left)
+    Zombie: stagger
+  Skeleton Archer cowers
+  Warrior Strike Zombie: rolls 12, needs 4: hit for 27 (86 left)
+  Skeleton Archer cowers
+  Healer Smite Zombie: rolls 20, needs 5: crit for 73 (13 left)
+    Healer: a weakness, 4 mana back
+  Ranger: Follow Shot
+  Ranger Strike Zombie: rolls 11/11, needs 4: hit for 21 (0 left)
+    Ranger's Kill Draw: 0 mana back
+round 3
+  Ranger Pinning Shot Skeleton Archer: rolls 18/19, needs 8: crit for 40 (44 left)
+    Skeleton Archer: stagger
+  Tank Shield Bash Skeleton Archer: rolls 17, needs 8: hit for 55 (0 left)
+    Tank: a weakness, 3 mana back
+  Warrior Execute Skeleton Archer: rolls 8, needs 8: hit for 87 (95 left)
+  Skeleton Archer Shot Ranger: rolls 12/2, needs 9: a miss
+  Healer Smite Skeleton Archer: rolls 8, needs 8: hit for 38 (57 left)
+    Healer: a weakness, 4 mana back
+round 4
+  Ranger Pinning Shot Skeleton Archer: rolls 19, needs 8: crit for 40 (17 left)
+    Skeleton Archer: stagger
+  Ranger: Follow Shot
+  Ranger Strike Skeleton Archer: rolls 16, flips a 5, needs 8: hit for 21 (0 left)
+    Ranger's Kill Draw: 0 mana back
+-> won in 4 rounds, flips 3, downs 0
+  Tank at level 12: Shield Slam | Stubborn | Iron Hide, takes Shield Slam III
+  Warrior at level 12: Riposte | Hot Blood | Keen Edge, takes Hot Blood I
+  Ranger at level 12: nothing to offer, takes a potion
+  Healer at level 12: Kindly Light | Second Sight | Watchful, takes Kindly Light III
+stage 21: Tank 90/162 Warrior 102/102 Ranger 37/72 Healer 90/90 | Skeleton Archer 131, Ghoul 131, Zombie 227, Wolf 114 | potions 5 food 4 dice 0
+order: Ranger 26, Wolf 23, Skeleton Archer 21, Zombie 21, Healer 18, Ghoul 17, Tank 16, Warrior 12
+round 1
+  Ranger guards
+  Wolf Howl
+  Skeleton Archer Shot Ranger: rolls 9/7, needs 9: graze for 19 (18 left)
+    Healer: Vigil, Ranger mended (29)
+  Zombie Bite Warrior: rolls 9/6, needs 9: graze for 26 (76 left)
+  Warrior: Payback
+  Warrior Strike Zombie: rolls 16, needs 4: hit for 30 (197 left)
+  Healer Ward on Warrior
+  Ghoul Bite Warrior: rolls 2, needs 9: a miss
+  Tank Slam Ghoul: rolls 19, flips a 2, needs 9: crit for 25 (106 left)
+    Ghoul: stagger
+    Tank's Goad: Ghoul is goaded
+    Tank's Lightning Rod: Ghoul is goaded
+    Tank's Lightning Rod: Zombie is goaded
+    Tank's Lightning Rod: Wolf is goaded
+  Tank Slam Zombie: rolls 19, flips a 2, needs 4: crit for 25 (172 left)
+    Zombie: stagger
+    Tank's Goad: Zombie is goaded
+    Tank's Lightning Rod: Ghoul is goaded
+    Tank's Lightning Rod: Zombie is goaded
+    Tank's Lightning Rod: Wolf is goaded
+  Tank Slam Wolf: rolls 19, flips a 2, needs 8: crit for 25 (89 left)
+    Wolf: stagger
+    Tank's Goad: Wolf is goaded
+    Tank's Lightning Rod: Ghoul is goaded
+    Tank's Lightning Rod: Zombie is goaded
+    Tank's Lightning Rod: Wolf is goaded
+  Warrior Cleave Ghoul: rolls 11, needs 9: hit for 27 (79 left)
+  Warrior Cleave Zombie: rolls 11, needs 4: hit for 27 (145 left)
+  Warrior Cleave Wolf: rolls 11, needs 8: hit for 27 (62 left)
+round 2
+  Ranger guards
+  Wolf Pounce Healer: rolls 18 -5, needs 7: hit, sidestepped: a graze for 32 (58 left)
+  Skeleton Archer Shot Ranger: rolls 2/2, needs 9: a miss
+  Zombie Bite Tank: rolls 7/11 -5, needs 11: a miss
+  Healer Strike Zombie: rolls 5, needs 5: hit for 19 (126 left)
+    Zombie: dazzled
+  Ghoul Rend Tank: rolls 8/4 -5, needs 11: a miss
+  Tank Slam Ghoul: rolls 16, needs 9: hit for 15 (64 left)
+    Ghoul: stagger
+    Tank's Goad: Ghoul is goaded
+    Tank's Lightning Rod: Ghoul is goaded
+    Tank's Lightning Rod: Zombie is goaded
+    Tank's Lightning Rod: Wolf is goaded
+  Tank Slam Zombie: rolls 16, needs 4: hit for 15 (111 left)
+    Zombie: stagger
+    Tank's Goad: Zombie is goaded
+    Tank's Lightning Rod: Ghoul is goaded
+    Tank's Lightning Rod: Zombie is goaded
+    Tank's Lightning Rod: Wolf is goaded
+  Tank Slam Wolf: rolls 16, needs 8: hit for 15 (47 left)
+    Wolf: stagger
+    Tank's Goad: Wolf is goaded
+    Tank's Lightning Rod: Ghoul is goaded
+    Tank's Lightning Rod: Zombie is goaded
+    Tank's Lightning Rod: Wolf is goaded
+    Healer's Second Sight: Warrior's 2 becomes a 19
+  Warrior Cleave Ghoul: rolls 19, Healer flips a 2, needs 9: crit for 50 (14 left)
+  Warrior Cleave Zombie: rolls 19, Healer flips a 2, needs 4: crit for 50 (61 left)
+  Warrior Cleave Wolf: rolls 19, Healer flips a 2, needs 8: crit for 50 (0 left)
+  Ranger: Follow Shot
+  Ranger Strike Ghoul: rolls 7, needs 9: graze for 12 (2 left)
+round 3
+  Ranger Skyfall Skeleton Archer: rolls 11, needs 8: hit for 30 (101 left)
+  Ranger Skyfall Ghoul: rolls 11, needs 9: hit for 30 (0 left)
+  Ranger Skyfall Zombie: rolls 11, needs 4: hit for 30 (31 left)
+    Ranger's Kill Draw: 0 mana back
+  Ranger: Follow Shot
+  Ranger Strike Zombie: rolls 18/15, needs 4: crit for 41 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Skeleton Archer Shot Ranger: rolls 6/5, needs 9: graze for 32 (0 left)
+  Healer Revival (30 each)
+  Tank Shield Bash Skeleton Archer: rolls 1, needs 8: a miss
+  Warrior Shatter Skeleton Archer: rolls 17, needs 8: hit for 49 (52 left)
+    Skeleton Archer: stagger
+    Warrior: a weakness, 4 mana back
+round 4
+  Ranger Aimed Shot Skeleton Archer: rolls 17/15, needs 8: hit for 39 (13 left)
+  Ranger: Follow Shot
+  Ranger Strike Skeleton Archer: rolls 9, needs 8: hit for 23 (0 left)
+    Ranger's Kill Draw: 0 mana back
+-> won in 4 rounds, flips 2, downs 1
+stage 22: Tank 120/162 Warrior 102/102 Ranger 52/72 Healer 88/90 | Zombie 227, Skeleton Archer 131, Skeleton Archer 131, Trork Warrior 201 | potions 5 food 4 dice 0
+order: Ranger 27, Tank 21, Zombie 19, Healer 15, Warrior 13, Skeleton Archer 12, Skeleton Archer 12, Trork Warrior 9
+round 1
+  Ranger guards
+  Tank Bastion
+  Zombie Bite Tank: rolls 13, needs 11: hit for 23 (97 left)
+  Healer Strike Trork Warrior: rolls 14/17, needs 9: hit for 16 (185 left)
+    Trork Warrior: dazzled
+    Healer's Kindly Light: Tank has a d4 on its next roll
+  Warrior Sunder Trork Warrior: rolls 6/3, needs 9: graze for 28 (157 left)
+    Trork Warrior: buffet
+    Warrior: a weakness, 5 mana back
+  Skeleton Archer Volley Ranger: rolls 6/8, needs 9: graze for 5 (47 left)
+  Skeleton Archer Volley Healer: rolls 6/8, needs 9: graze for 18 (70 left)
+  Skeleton Archer Shot Tank: rolls 4, needs 11: a miss
+  Trork Warrior Bite Tank: rolls 17/15, needs 11: hit for 26 (71 left)
+round 2
+  Ranger guards
+  Tank: Grit (103)
+  Tank Slam Zombie: rolls 14/9 +3, needs 4: hit for 15 (212 left)
+    Zombie: stagger
+  Tank Slam Trork Warrior: rolls 14/9 +7, needs 9: hit for 7 (150 left)
+    Trork Warrior: stagger
+  Zombie Bite Tank: rolls 20/6 -5, needs 11: a miss
+  Healer Sanctuary
+  Warrior Heavy Blow Trork Warrior: rolls 12/18 +3, needs 9: crit for 125 (25 left)
+  Ranger: Follow Shot
+  Ranger Strike Trork Warrior: rolls 16/5 +2, needs 9: hit for 23 (2 left)
+  Skeleton Archer Volley Ranger: rolls 11/14, needs 9: hit for 14 (33 left)
+  Skeleton Archer Volley Healer: rolls 11/14, needs 9: hit for 28 (42 left)
+  Skeleton Archer Volley Ranger: rolls 7/11, needs 9: graze for 7 (26 left)
+  Skeleton Archer Volley Healer: rolls 7/11, needs 9: graze for 14 (28 left)
+  Trork Warrior Bite Tank: rolls 4 -5, needs 11: a miss
+round 3
+  Ranger drinks a potion (55)
+  Ranger Piercing Shot Trork Warrior: rolls 2/8, needs 9: graze for 17 (0 left)
+  Ranger Piercing Shot Skeleton Archer: rolls 2/8, needs 8: a miss
+    Ranger's Kill Draw: 10 mana back
+  Tank Strike Zombie: rolls 18, needs 4: hit for 19 (193 left)
+    Tank's Goad: Zombie is goaded
+  Zombie Bite Tank: rolls 18, needs 11: hit for 34 (69 left)
+  Healer drinks a potion (64)
+  Healer Smite Zombie: rolls 4, needs 5: graze for 21 (172 left)
+    Healer: a weakness, 4 mana back
+  Warrior Execute Zombie: rolls 16, needs 4: hit for 96 (76 left)
+  Skeleton Archer Shot Ranger: rolls 18, needs 9: hit for 47 (8 left)
+    Healer: Vigil, Ranger mended (19)
+  Skeleton Archer Shot Healer: rolls 2, needs 9: a miss
+round 4
+  Ranger drinks a potion (48)
+  Ranger guards
+  Tank Shield Bash Zombie: rolls 12, needs 4: hit for 25 (51 left)
+    Zombie: stagger
+  Zombie Bite Warrior: rolls 11/10, needs 9: hit for 44 (58 left)
+  Healer Smite Zombie: rolls 18, needs 5: hit for 42 (9 left)
+    Healer: a weakness, 4 mana back
+  Ranger: Follow Shot
+  Ranger Strike Zombie: rolls 20/20, needs 4: crit for 51 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Warrior Shatter Skeleton Archer: rolls 19, needs 8: crit for 90 (41 left)
+    Skeleton Archer: stagger
+    Warrior: a weakness, 4 mana back
+  Skeleton Archer Shot Ranger: rolls 3/16 -5, needs 9: a miss
+  Skeleton Archer Shot Ranger: rolls 7/6, needs 9: graze for 16 (32 left)
+round 5
+  Ranger guards
+  Tank Strike Skeleton Archer: rolls 5, needs 8: graze for 10 (31 left)
+  Healer Smite Skeleton Archer: rolls 11, needs 8: hit for 42 (0 left)
+    Healer: a weakness, 4 mana back
+  Warrior Shatter Skeleton Archer: rolls 7, needs 8: graze for 24 (107 left)
+    Skeleton Archer: stagger
+    Warrior: a weakness, 4 mana back
+  Skeleton Archer Shot Ranger: rolls 10/9 -5, needs 9: a miss
+round 6
+  Ranger Pinning Shot Skeleton Archer: rolls 19/7, needs 8: crit for 45 (62 left)
+    Skeleton Archer: stagger
+  Tank Shield Bash Skeleton Archer: rolls 17, needs 8: hit for 62 (0 left)
+    Tank: a weakness, 3 mana back
+-> won in 6 rounds, flips 0, downs 0
+stage 23: Tank 174/174 Warrior 108/108 Ranger 78/78 Healer 90/90 | Aberrant Brute 713, Trork Doctor Witch 140, Trork Warrior (swift) 210 | potions 5 food 3 dice 0
+order: Trork Warrior 30, Ranger 25, Healer 21, Aberrant Brute 17, Trork Doctor Witch 17, Tank 13, Warrior 11
+round 1
+  Trork Warrior Heavy Swing Tank: rolls 9/14, needs 11: hit, sidestepped: a graze for 44 (130 left)
+  Ranger: Steady
+  Ranger Skyfall Aberrant Brute: rolls 15/8, needs 8: hit for 30 (683 left)
+  Ranger Skyfall Trork Doctor Witch: rolls 15/8, needs 6: hit for 30 (110 left)
+  Ranger Skyfall Trork Warrior: rolls 15/8, needs 9: hit for 30 (180 left)
+  Healer Sanctuary
+  Aberrant Brute Heavy Swing Tank: rolls 7, needs 11: graze for 33 (97 left)
+  Trork Doctor Witch Hex Ranger: rolls 2, needs 8: graze for 25 (53 left)
+  Tank Slam Aberrant Brute: rolls 14/7, flips a 7, needs 8: hit for 8 (675 left)
+    Aberrant Brute: stagger
+  Tank Slam Trork Warrior: rolls 14/7, flips a 7, needs 9: hit for 8 (172 left)
+    Trork Warrior: stagger
+  Warrior: Onrush
+  Warrior Strike Aberrant Brute: rolls 1, needs 8: a miss
+  Warrior Strike Aberrant Brute: rolls 20, needs 8: crit for 70 (605 left)
+round 2
+  Trork Warrior Bite Tank: rolls 11 -5, needs 11: a miss
+  Ranger Piercing Shot Trork Warrior: rolls 11/20, flips a 1, needs 9: crit for 76 (96 left)
+  Ranger Piercing Shot Trork Doctor Witch: rolls 11/20, flips a 1, needs 6: hit for 35 (75 left)
+  Healer Strike Trork Doctor Witch: rolls 13, needs 11: hit for 16 (59 left)
+    Healer's Kindly Light: Tank has a d4 on its next roll
+  Aberrant Brute Bite Tank: rolls 3/18 -5, needs 11: a miss
+  Trork Doctor Witch Hex Ranger: rolls 11, needs 8: hit, sidestepped: a graze for 25 (28 left)
+  Tank Bastion
+  Warrior: Onrush
+  Warrior Sunder Trork Warrior: rolls 19/16, flips a 2, needs 9: crit for 104 (0 left)
+    Warrior: a weakness, 5 mana back
+  Warrior Execute Aberrant Brute: rolls 19, flips a 2, needs 8: crit for 178 (427 left)
+round 3
+  Ranger drinks a potion (59)
+  Ranger Piercing Shot Aberrant Brute: rolls 11, needs 8: hit for 35 (392 left)
+  Ranger Piercing Shot Trork Doctor Witch: rolls 11, needs 6: hit for 35 (24 left)
+  Ranger: Follow Shot
+  Ranger Strike Trork Doctor Witch: rolls 10, needs 6: hit for 23 (1 left)
+  Healer Strike Trork Doctor Witch: rolls 2, needs 11: graze for 8 (0 left)
+  Aberrant Brute Sweep Tank: rolls 4/18, needs 11: a miss
+  Aberrant Brute Sweep Warrior: rolls 4/18, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Aberrant Brute: rolls 19, needs 8: crit for 56 (336 left)
+  Tank Bulwark
+  Warrior: Onrush
+  Warrior Heavy Blow Aberrant Brute: rolls 15, flips a 6, needs 8: hit for 54 (282 left)
+  Warrior Strike Aberrant Brute: rolls 19, needs 8: crit for 56 (226 left)
+round 4
+  Ranger: Steady
+  Ranger Pinning Shot Aberrant Brute: rolls 16/10, needs 8: hit for 25 (201 left)
+    Aberrant Brute: stagger
+  Healer Strike Aberrant Brute: rolls 15, needs 9: hit for 20 (181 left)
+    Aberrant Brute: dazzled
+    Healer's Kindly Light: Tank has a d4 on its next roll
+  Aberrant Brute Sweep Tank: rolls 6/4, needs 11: a miss
+  Aberrant Brute Sweep Warrior: rolls 6/4, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Aberrant Brute: rolls 19, needs 8: crit for 56 (125 left)
+  Ranger: Follow Shot
+  Ranger Strike Aberrant Brute: rolls 7, needs 8: graze for 12 (113 left)
+  Tank Shield Bash Aberrant Brute: rolls 9 +1, needs 8: hit for 13 (100 left)
+  Warrior Heavy Blow Aberrant Brute: rolls 16, flips a 5, needs 8: hit for 54 (46 left)
+round 5
+  Ranger Pinning Shot Aberrant Brute: rolls 13, needs 8: hit for 25 (21 left)
+  Healer Smite Aberrant Brute: rolls 6, needs 9: graze for 22 (0 left)
+    Healer: a weakness, 4 mana back
+-> won in 5 rounds, flips 6, downs 0
+stage 24: Tank 97/174 Warrior 108/108 Ranger 59/78 Healer 90/90 | Trork Doctor Witch 140, Wolf 114, Zombie 236, Wolf 114 | potions 4 food 4 dice 0
+order: Wolf 28, Wolf 28, Warrior 26, Zombie 23, Tank 21, Ranger 20, Trork Doctor Witch 20, Healer 18
+round 1
+  Wolf Bite Warrior: rolls 5, needs 9: graze for 26 (82 left)
+  Warrior: Payback
+  Warrior Strike Wolf: rolls 19, needs 8: crit for 56 (58 left)
+  Wolf Bite Tank: rolls 12/17, needs 11: hit for 55 (42 left)
+    Healer: Vigil, Tank mended (54)
+  Warrior Cleave Wolf: rolls 16, needs 8: hit for 27 (31 left)
+  Warrior Cleave Zombie: rolls 16, needs 4: hit for 27 (209 left)
+  Warrior Cleave Wolf: rolls 16, needs 8: hit for 27 (87 left)
+  Zombie Bite Tank: rolls 2, needs 11: a miss
+  Tank: Grit (89)
+  Tank Bulwark
+  Ranger Piercing Shot Wolf: rolls 18, needs 8: crit for 61 (0 left)
+  Ranger Piercing Shot Trork Doctor Witch: rolls 18, needs 6: crit for 61 (79 left)
+    Ranger's Kill Draw: 10 mana back
+  Trork Doctor Witch Hex Ranger: rolls 8, needs 8: hit, sidestepped: a graze for 33 (26 left)
+  Healer Revival (32 each)
+round 2
+  Wolf Bite Tank: rolls 20/7, needs 11: crit for 130 (68 left)
+  Warrior Strike Zombie: rolls 15, needs 4: hit for 30 (179 left)
+  Zombie Bite Tank: rolls 9, needs 11: graze for 24 (44 left)
+    Healer: Vigil, Tank mended (56)
+  Tank: Grit (91)
+  Tank Bulwark
+  Ranger Skyfall Trork Doctor Witch: rolls 3/20, needs 6: crit for 66 (13 left)
+  Ranger Skyfall Zombie: rolls 3/20, needs 4: crit for 66 (113 left)
+  Ranger Skyfall Wolf: rolls 3/20, needs 8: crit for 66 (21 left)
+  Ranger: Follow Shot
+  Ranger Strike Trork Doctor Witch: rolls 11, needs 6: hit for 23 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Healer Smite Wolf: rolls 18, needs 6: hit for 35 (0 left)
+round 3
+  Warrior Strike Zombie: rolls 13, needs 4: hit for 30 (83 left)
+  Zombie Bite Tank: rolls 8, needs 11: graze for 24 (91 left)
+  Tank Shield Bash Zombie: rolls 9, needs 4: hit for 27 (56 left)
+    Zombie: stagger
+  Ranger Aimed Shot Zombie: rolls 12/15, needs 4: hit for 39 (17 left)
+  Ranger: Follow Shot
+  Ranger Strike Zombie: rolls 11, flips a 10, needs 4: hit for 23 (0 left)
+    Ranger's Kill Draw: 0 mana back
+-> won in 3 rounds, flips 1, downs 0
+  Tank at level 14: Buckler | Iron Hide | Stubborn, takes Stubborn I
+  Warrior at level 14: Riposte | Scarred Hide | Keen Edge, takes Scarred Hide II
+  Ranger at level 14: nothing to offer, takes a potion
+  Healer at level 14: Second Sight | Radiance | Long Dawn, takes Long Dawn II
+stage 25: Tank 94/180 Warrior 114/114 Ranger 58/78 Healer 96/96 | Trork Warrior 219, Trork Doctor Witch 140, Zombie 245, Skeleton Archer 140 | potions 5 food 4 dice 0
+order: Ranger 25, Tank 24, Warrior 21, Trork Doctor Witch 18, Skeleton Archer 17, Zombie 11, Trork Warrior 10, Healer 9
+round 1
+  Ranger Piercing Shot Trork Warrior: rolls 12/10, needs 9: hit for 38 (181 left)
+  Ranger Piercing Shot Trork Doctor Witch: rolls 12/10, needs 6: hit for 38 (102 left)
+  Tank Slam Trork Warrior: rolls 6/20, needs 9: crit for 18 (163 left)
+    Trork Warrior: stagger
+    Tank's Goad: Trork Warrior is goaded
+    Tank's Lightning Rod: Trork Warrior is goaded
+    Tank's Lightning Rod: Zombie is goaded
+  Tank Slam Zombie: rolls 6/20, needs 4: hit for 17 (228 left)
+  Warrior Execute Trork Warrior: rolls 18/8, needs 9: crit for 196 (0 left)
+  Trork Doctor Witch Hex Healer: rolls 2, needs 12: graze for 33 (63 left)
+  Skeleton Archer Shot Ranger: rolls 4, needs 9: a miss
+  Zombie Bite Tank: rolls 3, needs 11: a miss
+  Healer Strike Zombie: rolls 13, needs 5: hit for 22 (206 left)
+    Zombie: dazzled
+    Healer's Kindly Light: Tank has a d4 on its next roll
+round 2
+  Ranger Piercing Shot Zombie: rolls 11, needs 4: hit for 38 (168 left)
+  Ranger Piercing Shot Trork Doctor Witch: rolls 11, needs 6: hit for 38 (64 left)
+  Tank Shield Bash Zombie: rolls 6 +2, needs 4: hit for 28 (140 left)
+    Zombie: stagger
+  Warrior Sunder Zombie: rolls 7, needs 4: hit for 49 (91 left)
+  Trork Doctor Witch Hex Ranger: rolls 13, needs 8: hit, sidestepped: a graze for 33 (25 left)
+    Healer: Vigil, Ranger mended (38)
+  Skeleton Archer Shot Healer: rolls 20, needs 9: crit, sidestepped: a graze for 33 (30 left)
+  Zombie Bite Warrior: rolls 19/12 -5, needs 9: graze for 22 (92 left)
+  Healer drinks a potion (68)
+  Healer Strike Trork Doctor Witch: rolls 17, needs 11: hit for 18 (46 left)
+    Trork Doctor Witch: dazzled
+    Healer's Kindly Light: Ranger has a d4 on its next roll
+round 3
+  Ranger Piercing Shot Zombie: rolls 17, flips a 4 +2, needs 4: crit for 68 (23 left)
+  Ranger Piercing Shot Trork Doctor Witch: rolls 17, flips a 4 +2, needs 6: crit for 68 (0 left)
+    Ranger's Kill Draw: 10 mana back
+  Ranger: Follow Shot
+  Ranger Strike Zombie: rolls 10/9, needs 4: hit for 26 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Tank Shield Bash Skeleton Archer: rolls 19, needs 8: crit for 119 (21 left)
+    Skeleton Archer: stagger
+    Tank's Goad: Skeleton Archer is goaded
+    Tank: a weakness, 3 mana back
+  Warrior Sunder Skeleton Archer: rolls 7, needs 8: graze for 24 (0 left)
+-> won in 3 rounds, flips 1, downs 0
+stage 26: Tank 180/180 Warrior 114/114 Ranger 78/78 Healer 96/96 | Zombie 245, Skeleton Archer 140, Ghoul 140, Wolf (armoured) 200 | potions 5 food 3 dice 1
+order: Ghoul 27, Skeleton Archer 26, Wolf 25, Warrior 22, Healer 16, Ranger 14, Tank 13, Zombie 5
+round 1
+  Ghoul Rend Warrior: rolls 8/9, needs 9: graze for 31 (83 left)
+  Skeleton Archer Shot Ranger: rolls 4, needs 9: a miss
+  Wolf Pounce Healer: rolls 12/3, needs 7: hit, sidestepped: a graze for 27 (69 left)
+  Warrior: Onrush
+  Warrior Cleave Zombie: rolls 8, needs 4: hit for 29 (216 left)
+  Warrior Cleave Ghoul: rolls 8, needs 9: graze for 15 (125 left)
+  Warrior Cleave Wolf: rolls 8, needs 8: hit for 29 (171 left)
+  Warrior Cleave Zombie: rolls 19, needs 4: crit for 55 (161 left)
+  Warrior Cleave Ghoul: rolls 19, needs 9: crit for 55 (70 left)
+  Warrior Cleave Wolf: rolls 19, needs 8: crit for 55 (116 left)
+  Healer Daybreak Zombie: rolls 19, needs 5: it cowers
+  Healer Daybreak Skeleton Archer: rolls 19, needs 8: it cowers
+  Healer Daybreak Ghoul: rolls 19, needs 7: it cowers
+  Ranger: Steady
+  Ranger Pinning Shot Wolf: rolls 6/13, needs 8: hit for 28 (88 left)
+    Wolf: stagger
+  Tank Shield Bash Wolf: rolls 12, needs 8: hit for 28 (60 left)
+    Wolf: stagger
+  Zombie cowers
+round 2
+  Ghoul cowers
+  Skeleton Archer cowers
+  Wolf Howl
+  Warrior Heavy Blow Wolf: rolls 20, flips a 1, needs 8: crit for 138 (0 left)
+  Healer Smite Ghoul: rolls 4, needs 7: graze for 24 (46 left)
+    Healer: a weakness, 4 mana back
+  Ranger: Steady
+  Ranger Pinning Shot Ghoul: rolls 16/9, needs 9: hit for 28 (18 left)
+    Ghoul: stagger
+  Ranger: Follow Shot
+  Ranger Strike Ghoul: rolls 18/2, flips a 3, needs 9: crit for 45 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Tank Shield Bash Zombie: rolls 18, needs 4: hit for 28 (133 left)
+    Zombie: stagger
+    Tank's Goad: Zombie is goaded
+  Zombie Bite Tank: rolls 10/19 -5, needs 11: a miss
+round 3
+  Skeleton Archer cowers
+  Warrior Execute Zombie: rolls 20, needs 4: crit for 246 (0 left)
+  Healer Revival (34 each)
+  Ranger Aimed Shot Skeleton Archer: rolls 9/14, needs 8: hit for 43 (97 left)
+  Tank Shield Bash Skeleton Archer: rolls 13, needs 8: hit for 69 (28 left)
+    Skeleton Archer: stagger
+    Tank: a weakness, 3 mana back
+round 4
+  Skeleton Archer Volley Ranger: rolls 18/20 -5, needs 9: hit, sidestepped: a graze for 19 (59 left)
+  Skeleton Archer Volley Healer: rolls 18/20 -5, needs 9: hit for 38 (58 left)
+  Warrior Heavy Blow Skeleton Archer: rolls 19, flips a 2, needs 8: crit for 111 (0 left)
+-> won in 4 rounds, flips 3, downs 0
+stage 27: Tank 186/186 Warrior 114/114 Ranger 84/84 Healer 102/102 | Trork Chieftain 1023, Skeleton Archer 149, Ghoul (vengeful) 149 | potions 5 food 3 dice 0 ambush
+order: Warrior 26, Ranger 26, Healer 24, Ghoul 19, Skeleton Archer 15, Tank 7, Trork Chieftain 6 (an ambush)
+round 1
+  Ghoul Bite Tank: rolls 13, needs 11: hit for 50 (136 left)
+  Skeleton Archer Shot Ranger: rolls 20, needs 9: crit, sidestepped: a graze for 34 (50 left)
+  Trork Chieftain Howl
+  Warrior: Onrush
+  Warrior Heavy Blow Ghoul: rolls 20, flips a 1, needs 9: crit for 146 (3 left)
+  Ranger: Follow Shot
+  Ranger Strike Ghoul: rolls 11, needs 9: hit for 26 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Ghoul, dying, hits Ranger for 69 (0 left)
+  Warrior Heavy Blow Trork Chieftain: rolls 17, needs 10: crit for 117 (906 left)
+  Healer Smite Skeleton Archer: rolls 9, needs 8: hit for 48 (101 left)
+    Healer: a weakness, 4 mana back
+  Tank Bulwark
+round 2
+  Warrior: Onrush
+  Warrior Heavy Blow Trork Chieftain: rolls 16, flips a 5, needs 10: hit for 61 (845 left)
+  Warrior Heavy Blow Trork Chieftain: rolls 20, needs 10: crit for 146 (699 left)
+  Healer Smite Skeleton Archer: rolls 3, needs 8: graze for 24 (77 left)
+    Healer: a weakness, 4 mana back
+  Skeleton Archer Volley Healer: rolls 4, needs 9: a miss
+  Tank Bastion
+  Trork Chieftain Crush Tank: rolls 1, needs 11: a miss
+round 3
+  Warrior: Onrush
+  Warrior Execute Trork Chieftain: rolls 18, needs 10: crit for 207 (492 left)
+  Warrior Heavy Blow Trork Chieftain: rolls 7, needs 10: graze for 31 (461 left)
+  Healer Smite Skeleton Archer: rolls 13, needs 8: hit for 48 (29 left)
+    Healer: a weakness, 4 mana back
+  Skeleton Archer Shot Tank: rolls 13, needs 11: hit for 34 (136 left)
+  Tank Bulwark
+  Trork Chieftain Crush Tank: rolls 17, needs 11: hit, sidestepped: a graze for 73 (136 left)
+round 4
+  Warrior Heavy Blow Trork Chieftain: rolls 20, needs 10: crit for 146 (315 left)
+  Healer Daybreak Skeleton Archer: rolls 15, flips a 6, needs 8: it cowers
+  Skeleton Archer cowers
+  Tank Strike Trork Chieftain: rolls 6, needs 10: graze for 11 (304 left)
+  Trork Chieftain Heavy Swing Warrior: rolls 12/19, needs 9: hit, sidestepped: a graze for 54 (60 left)
+  Trork Chieftain Sweep Tank: rolls 2, needs 11: a miss
+  Trork Chieftain Sweep Warrior: rolls 2, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Trork Chieftain: rolls 2, needs 10: a miss
+round 5
+  Warrior guards
+  Healer Ward on Warrior
+  Skeleton Archer cowers
+  Tank Hold the Line
+  Trork Chieftain Sweep Tank: rolls 7/4, needs 11: graze for 21 (115 left)
+  Trork Chieftain Sweep Warrior: rolls 7/4, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Trork Chieftain: rolls 6, needs 10: graze for 17 (287 left)
+  Trork Chieftain Crush Warrior: rolls 11/7, needs 9: graze for 22 (60 left)
+round 6
+  Warrior Heavy Blow Trork Chieftain: rolls 7, needs 10: graze for 31 (256 left)
+  Healer Revival (34 each)
+  Skeleton Archer cowers
+  Tank Hold the Line
+  Trork Chieftain Crush Warrior: rolls 12/15, needs 9: hit, sidestepped: a graze for 44 (62 left)
+    Warrior's Grudge: Trork Chieftain is marked
+  Trork Chieftain Sweep Tank: rolls 18, needs 11: hit for 43 (106 left)
+  Trork Chieftain Sweep Warrior: rolls 18, needs 9: hit for 39 (23 left)
+    Healer: Vigil, Warrior mended (36)
+round 7
+  Warrior drinks a potion (82)
+  Warrior Execute Trork Chieftain: rolls 19, flips a 2, needs 10: crit, 40% more for 290 (0 left)
+  Ranger Aimed Shot Skeleton Archer: rolls 16/3, flips a 5, needs 8: hit for 43 (0 left)
+    Ranger's Kill Draw: 6 mana back
+-> won in 7 rounds, flips 5, downs 1
+run Tank+Warrior+Ranger+Healer: cleared 27 lost - bought 20 mins 114.37666666666667
+run Ranger/Bear+Wolf+Owl, seed 2, SET=play RANGER=1
+stage 1: Ranger 48/48 Bear 90/90 Wolf 48/48 Owl 48/48 | Wolf 15, Skeleton Archer 17, Ghoul (swift) 17 | potions 0 food 2 dice 0
+order: Ghoul 26, Wolf 24, Ranger 22, Skeleton Archer 18, Wolf 17, Owl 13, Bear 10
+round 1
+  Ghoul Bite Bear: rolls 8, needs 9: graze for 7 (83 left)
+  Wolf Rend Wolf: rolls 8/7, needs 8: hit for 17 (0 left)
+  Ranger: Steady
+  Ranger Aimed Shot Skeleton Archer: rolls 15/11, needs 8: hit for 15 (2 left)
+  Ranger: Follow Shot
+  Ranger Strike Skeleton Archer: rolls 13/1, needs 8: hit for 9 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Owl Strike Ghoul: rolls 18, needs 7: hit for 7 (10 left)
+  Bear Maul Ghoul: rolls 6, needs 9: graze for 7 (3 left)
+round 2
+  Ghoul Bite Bear: rolls 7, needs 9: graze for 7 (76 left)
+  Wolf Strike Ghoul: rolls 1/19, needs 9: hit for 12 (0 left)
+-> won in 2 rounds, flips 0, downs 0
+stage 2: Ranger 48/48 Bear 76/90 Wolf 48/48 Owl 48/48 | Zombie 23, Skeleton Archer 17, Trork Warrior 21 | potions 0 food 3 dice 0
+order: Wolf 27, Bear 24, Trork Warrior 21, Ranger 16, Skeleton Archer 16, Zombie 15, Owl 10
+round 1
+  Wolf Rend Zombie: rolls 9/4, needs 4: hit for 17 (6 left)
+  Bear Maul Zombie: rolls 8, needs 4: hit for 14 (0 left)
+    Zombie stands back up at 1
+  Trork Warrior Bite Bear: rolls 19/7, needs 9: hit for 15 (61 left)
+  Ranger Aimed Shot Trork Warrior: rolls 4/12, needs 9: hit for 15 (6 left)
+  Skeleton Archer Shot Ranger: rolls 17, needs 9: hit, sidestepped: a graze for 9 (39 left)
+  Zombie Bite Bear: rolls 3, needs 9: a miss
+  Owl Strike Trork Warrior: rolls 5/9, needs 9: hit for 7 (0 left)
+round 2
+  Wolf Strike Zombie: rolls 11/16, needs 4: hit for 12 (0 left)
+  Bear Maul Skeleton Archer: rolls 8, needs 8: hit for 18 (0 left)
+    Bear: a weakness, 3 mana back
+-> won in 2 rounds, flips 0, downs 0
+  Ranger at level 2: nothing to offer, takes a potion
+stage 3: Ranger 39/48 Bear 65/96 Wolf 54/54 Owl 54/54 | Wolf 15, Trork Warrior 23, Trork Warrior 23 | potions 2 food 3 dice 0
+order: Owl 24, Ranger 23, Bear 23, Wolf 16, Wolf 16, Trork Warrior 15, Trork Warrior 10
+round 1
+  Owl Strike Trork Warrior: rolls 8/17, needs 9: hit for 7 (16 left)
+  Ranger Aimed Shot Trork Warrior: rolls 8/14, needs 9: hit for 18 (0 left)
+    Ranger's Kill Draw: 6 mana back
+  Bear Maul Wolf: rolls 1, needs 8: a miss
+  Wolf Rend Wolf: rolls 15/3, needs 8: hit for 18 (0 left)
+  Trork Warrior Bite Wolf: rolls 8/16, needs 8: hit, sidestepped: a graze for 9 (45 left)
+round 2
+  Owl Strike Trork Warrior: rolls 2/20, needs 9: crit for 12 (11 left)
+  Ranger Aimed Shot Trork Warrior: rolls 13/3, needs 9: hit for 18 (0 left)
+    Ranger's Kill Draw: 6 mana back
+-> won in 2 rounds, flips 0, downs 0
+stage 4: Ranger 39/48 Bear 65/96 Wolf 45/54 Owl 54/54 | Wolf 15, Ghoul 17, Wolf 15 | potions 2 food 3 dice 0
+order: Owl 25, Wolf 22, Ranger 16, Wolf 16, Ghoul 15, Bear 13, Wolf 13
+round 1
+  Owl Strike Wolf: rolls 13, needs 6: hit for 7 (6 left)
+  Wolf Bite Bear: rolls 14/19, needs 9: hit for 18 (47 left)
+  Ranger Strike Wolf: rolls 14, needs 8: hit for 11 (2 left)
+  Ranger: Follow Shot
+  Ranger Strike Wolf: rolls 5, needs 8: graze for 5 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Wolf Rend Ghoul: rolls 18/2, needs 9: hit for 18 (0 left)
+  Bear Maul Wolf: rolls 4, needs 8: graze for 8 (0 left)
+-> won in 1 rounds, flips 0, downs 0
+stage 5: Ranger 54/54 Bear 102/102 Wolf 54/54 Owl 54/54 | Aberrant Brute 86, Trork Doctor Witch 19, Trork Warrior 25 | potions 5 food 2 dice 0 ambush
+order: Wolf 26, Bear 24, Trork Warrior 15, Ranger 14, Trork Doctor Witch 11, Owl 7, Aberrant Brute 6 (an ambush)
+round 1
+  Trork Warrior Bite Bear: rolls 17/19, needs 9: hit for 19 (83 left)
+  Trork Doctor Witch Hex Owl: rolls 7, needs 10: graze for 11 (43 left)
+  Aberrant Brute Heavy Swing Wolf: rolls 3, needs 8: a miss
+  Wolf Rend Aberrant Brute: rolls 18/4, needs 8: hit for 21 (65 left)
+  Bear guards
+  Ranger: Steady
+  Ranger Skyfall Aberrant Brute: rolls 19/5, flips a 2, needs 8: crit for 22 (43 left)
+  Ranger Skyfall Trork Doctor Witch: rolls 19/5, flips a 2, needs 6: crit for 22 (0 left)
+  Ranger Skyfall Trork Warrior: rolls 19/5, flips a 2, needs 9: crit for 22 (3 left)
+    Ranger's Kill Draw: 0 mana back
+  Ranger: Follow Shot
+  Ranger Strike Trork Warrior: rolls 2/16, needs 9: hit for 11 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Owl Strike Aberrant Brute: rolls 3, needs 9: graze for 4 (39 left)
+round 2
+  Wolf Strike Aberrant Brute: rolls 7/16, needs 8: hit for 15 (24 left)
+  Bear Strike Aberrant Brute: rolls 2, needs 8: a miss
+  Ranger Pinning Shot Aberrant Brute: rolls 9/3, needs 8: hit for 12 (12 left)
+  Ranger: Follow Shot
+  Ranger Strike Aberrant Brute: rolls 14, needs 8: hit for 11 (1 left)
+  Owl Strike Aberrant Brute: rolls 18, needs 9: hit for 8 (0 left)
+-> won in 2 rounds, flips 1, downs 0
+stage 6: Ranger 54/54 Bear 83/102 Wolf 54/54 Owl 43/54 | Trork Warrior (vengeful) 25, Skeleton Archer 19, Skeleton Archer 19 | potions 5 food 3 dice 0
+order: Ranger 19, Skeleton Archer 19, Bear 18, Trork Warrior 17, Skeleton Archer 16, Owl 12, Wolf 10
+round 1
+  Ranger Aimed Shot Trork Warrior: rolls 12/9, needs 9: hit for 18 (7 left)
+  Skeleton Archer Shot Owl: rolls 13, needs 9: hit, sidestepped: a graze for 11 (32 left)
+  Bear Roar
+  Trork Warrior Heavy Swing Bear: rolls 2/20, needs 9: crit for 65 (18 left)
+  Skeleton Archer Shot Bear: rolls 6, needs 9: graze for 11 (7 left)
+  Owl Soothe (12 each)
+  Wolf Strike Trork Warrior: rolls 6/18, needs 9: hit for 15 (0 left)
+  Trork Warrior, dying, hits Wolf for 20 (34 left)
+round 2
+  Ranger: Steady
+  Ranger Aimed Shot Skeleton Archer: rolls 16/18, needs 8: hit for 18 (1 left)
+  Ranger: Follow Shot
+  Ranger Strike Skeleton Archer: rolls 19/16, needs 8: crit for 17 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Bear drinks a potion (60)
+  Bear Maul Skeleton Archer: rolls 2, needs 8: a miss
+  Skeleton Archer Shot Bear: rolls 6/7, needs 9: graze for 11 (49 left)
+  Owl Soothe (12 each)
+  Wolf Rend Skeleton Archer: rolls 17/2, needs 8: hit for 21 (0 left)
+-> won in 2 rounds, flips 0, downs 0
+  Ranger at level 4: nothing to offer, takes a potion
+stage 7: Ranger 54/54 Bear 97/108 Wolf 50/54 Owl 53/60 | Trork Warrior 27, Zombie 31, Ghoul 19 | potions 5 food 4 dice 0
+order: Ghoul 27, Ranger 24, Wolf 22, Zombie 19, Trork Warrior 17, Owl 16, Bear 6
+round 1
+  Ghoul Bite Bear: rolls 15, needs 9: hit for 18 (79 left)
+  Ranger Aimed Shot Trork Warrior: rolls 10/7, needs 9: hit for 21 (2 left)
+  Ranger: Follow Shot
+  Ranger Strike Trork Warrior: rolls 20/15, needs 9: crit for 25 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Wolf Strike Zombie: rolls 16/16, needs 4: hit for 16 (10 left)
+  Zombie Bite Bear: rolls 10, needs 9: hit for 18 (61 left)
+  Owl Circle (8 each)
+  Bear Bulwark
+round 2
+  Ghoul Bite Bear: rolls 10, needs 9: hit for 18 (69 left)
+  Ranger Strike Zombie: rolls 15/5, flips a 6, needs 4: hit for 12 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Wolf Strike Ghoul: rolls 10/2, needs 9: hit for 16 (0 left)
+-> won in 2 rounds, flips 1, downs 0
+stage 8: Ranger 54/54 Bear 91/108 Wolf 54/54 Owl 60/60 | Trork Warrior 27, Trork Warrior 27, Trork Warrior 27 | potions 5 food 4 dice 0
+order: Wolf 21, Ranger 17, Trork Warrior 16, Trork Warrior 14, Owl 10, Bear 9, Trork Warrior 9
+round 1
+  Wolf Rend Trork Warrior: rolls 17/7, needs 9: hit for 22 (5 left)
+  Ranger: Follow Shot
+  Ranger Strike Trork Warrior: rolls 11/9, needs 9: hit for 12 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Ranger Skyfall Trork Warrior: rolls 15/3, needs 9: hit for 16 (11 left)
+  Ranger Skyfall Trork Warrior: rolls 15/3, needs 9: hit for 16 (11 left)
+  Trork Warrior Bite Bear: rolls 7/9, needs 9: hit for 21 (70 left)
+  Owl Strike Trork Warrior: rolls 8/15, needs 9: hit for 8 (3 left)
+  Bear Bulwark
+  Trork Warrior Heavy Swing Bear: rolls 8/11, needs 9: hit for 33 (70 left)
+round 2
+  Wolf Strike Trork Warrior: rolls 15/17, needs 9: hit for 16 (0 left)
+  Ranger Pinning Shot Trork Warrior: rolls 11/17, needs 9: hit for 14 (0 left)
+    Ranger's Kill Draw: 8 mana back
+-> won in 2 rounds, flips 0, downs 0
+stage 9: Ranger 60/60 Bear 120/120 Wolf 60/60 Owl 60/60 | Trork Chieftain 138, Trork Warrior (regenerating) 29, Ghoul 21 | potions 5 food 3 dice 0
+order: Ranger 24, Owl 24, Trork Chieftain 23, Ghoul 22, Wolf 10, Bear 9, Trork Warrior 7
+round 1
+  Ranger Strike Ghoul: rolls 12, needs 9: hit for 13 (8 left)
+  Owl Strike Ghoul: rolls 20, needs 7: crit for 17 (0 left)
+  Trork Chieftain Crush Bear: rolls 10, needs 9: hit for 48 (72 left)
+  Wolf Rally
+  Bear Bulwark
+  Trork Warrior Bite Bear: rolls 3/16, needs 9: hit for 22 (72 left)
+round 2
+  Ranger Aimed Shot Trork Warrior: rolls 13/8, needs 9: hit for 27 (2 left)
+  Ranger: Follow Shot
+  Ranger Strike Trork Warrior: rolls 19/6, needs 9: crit for 27 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Owl Strike Trork Chieftain: rolls 11, needs 10: hit for 11 (127 left)
+  Trork Chieftain Sweep Bear: rolls 5, needs 9: graze for 11 (72 left)
+  Trork Chieftain Sweep Wolf: rolls 5, needs 8: graze for 11 (49 left)
+  Wolf Strike Trork Chieftain: rolls 17/13, needs 10: hit for 20 (107 left)
+  Bear Maul Trork Chieftain: rolls 13, needs 10: hit for 20 (87 left)
+round 3
+  Ranger Aimed Shot Trork Chieftain: rolls 6/19, flips a 2, needs 10: crit for 38 (49 left)
+  Owl Circle (8 each)
+  Trork Chieftain Crush Wolf: rolls 1, needs 8: a miss
+  Wolf Rally
+  Bear guards
+round 4
+  Ranger: Steady
+  Ranger Aimed Shot Trork Chieftain: rolls 7/7, needs 10: graze for 14 (35 left)
+  Owl Strike Trork Chieftain: rolls 14, needs 10: hit for 11 (24 left)
+  Ranger: Follow Shot
+  Ranger Strike Trork Chieftain: rolls 3, needs 10: a miss
+  Trork Chieftain Crush Bear: rolls 11/18, needs 9: hit for 24 (56 left)
+  Wolf Rend Trork Chieftain: rolls 10/13, needs 10: hit for 28 (0 left)
+-> won in 4 rounds, flips 1, downs 0
+  Ranger at level 6: nothing to offer, takes a potion
+stage 10: Ranger 60/60 Bear 126/126 Wolf 60/60 Owl 60/60 | Wolf 24, Zombie 44, Ghoul 29, Trork Doctor Witch 29 | potions 5 food 4 dice 0
+order: Wolf 24, Bear 23, Wolf 23, Ghoul 21, Ranger 15, Owl 9, Zombie 9, Trork Doctor Witch 8
+round 1
+  Wolf Rend Wolf: rolls 20/20, needs 8: crit for 59 (0 left)
+  Bear Maul Zombie: rolls 14, needs 4: hit for 23 (21 left)
+  Ghoul Bite Bear: rolls 14, needs 9: hit for 20 (106 left)
+  Ranger: Steady
+  Ranger Skyfall Zombie: rolls 8/19, needs 4: crit for 31 (0 left)
+  Ranger Skyfall Ghoul: rolls 8/19, needs 9: crit for 31 (0 left)
+  Ranger Skyfall Trork Doctor Witch: rolls 8/19, needs 6: crit for 31 (0 left)
+    Ranger's Kill Draw: 0 mana back
+-> won in 1 rounds, flips 0, downs 0
+stage 11: Ranger 60/60 Bear 106/126 Wolf 60/60 Owl 60/60 | Trork Warrior 39, Ghoul 29, Skeleton Archer 29, Skeleton Archer 29 | potions 5 food 4 dice 0
+order: Wolf 29, Skeleton Archer 23, Skeleton Archer 21, Bear 20, Ranger 16, Owl 16, Trork Warrior 16, Ghoul 14
+round 1
+  Wolf Rend Trork Warrior: rolls 15/15, needs 9: hit for 27 (12 left)
+  Skeleton Archer Shot Ranger: rolls 19, needs 9: hit, sidestepped: a graze for 12 (48 left)
+  Skeleton Archer Shot Ranger: rolls 2, needs 9: a miss
+  Bear Bulwark
+  Ranger Pinning Shot Trork Warrior: rolls 15/18, needs 9: hit for 16 (0 left)
+    Ranger's Kill Draw: 8 mana back
+  Owl Gust Ghoul: rolls 20, needs 7: crit for 35 (0 left)
+round 2
+  Wolf Rend Skeleton Archer: rolls 4/19, needs 8: crit for 47 (0 left)
+  Skeleton Archer Shot Ranger: rolls 8/5, needs 9: graze for 12 (36 left)
+  Bear Maul Skeleton Archer: rolls 16, needs 8: hit for 29 (0 left)
+    Bear: a weakness, 3 mana back
+-> won in 2 rounds, flips 0, downs 0
+stage 12: Ranger 40/66 Bear 111/132 Wolf 66/66 Owl 66/66 | Ghoul 29, Skeleton Archer 29, Trork Warrior 42, Wolf 24 | potions 5 food 4 dice 0
+order: Wolf 28, Bear 22, Ghoul 20, Trork Warrior 20, Ranger 18, Skeleton Archer 15, Wolf 13, Owl 7
+round 1
+  Wolf Pounce Ranger: rolls 18/11, needs 7: hit, sidestepped: a graze for 12 (28 left)
+  Bear Bulwark
+  Ghoul Bite Bear: rolls 2, needs 9: a miss
+  Trork Warrior Heavy Swing Bear: rolls 18/6, needs 9: hit for 38 (111 left)
+  Ranger: Steady
+  Ranger Aimed Shot Wolf: rolls 4/13, needs 8: hit for 26 (0 left)
+    Ranger's Kill Draw: 6 mana back
+  Skeleton Archer Shot Ranger: rolls 5, needs 9: graze for 14 (14 left)
+  Wolf Rend Trork Warrior: rolls 4/15, needs 9: hit for 28 (14 left)
+  Owl Gust Trork Warrior: rolls 6/9, needs 9: hit for 25 (0 left)
+    Owl: a weakness, 4 mana back
+round 2
+  Bear Roar
+  Ghoul Bite Bear: rolls 11, needs 9: hit for 21 (105 left)
+  Ranger drinks a potion (40)
+  Ranger Pinning Shot Skeleton Archer: rolls 20/8, flips a 1, needs 8: crit for 35 (0 left)
+    Ranger's Kill Draw: 8 mana back
+  Wolf Rend Ghoul: rolls 2/10, needs 9: hit for 28 (1 left)
+  Ranger: Follow Shot
+  Ranger Strike Ghoul: rolls 19/13, needs 9: crit for 26 (0 left)
+    Ranger's Kill Draw: 0 mana back
+-> won in 2 rounds, flips 1, downs 0
+stage 13: Ranger 40/66 Bear 105/132 Wolf 66/66 Owl 66/66 | Trork Doctor Witch 29, Zombie 46, Trork Doctor Witch 29, Ghoul 29 | potions 4 food 4 dice 0
+order: Wolf 25, Trork Doctor Witch 22, Ranger 16, Ghoul 16, Trork Doctor Witch 13, Owl 9, Zombie 9, Bear 5
+round 1
+  Wolf Rend Zombie: rolls 1/14, needs 4: hit for 28 (18 left)
+  Trork Doctor Witch Hex Ranger: rolls 14, needs 8: hit for 28 (12 left)
+    Ranger: chill
+  Ranger drinks a potion (38)
+  Ranger Strike Ghoul: rolls 20, flips a 1 -2, needs 9: crit for 32 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Trork Doctor Witch Hex Owl: rolls 16, needs 10: hit, sidestepped: a graze for 14 (52 left)
+  Owl Gust Zombie: rolls 18, needs 5: hit for 20 (0 left)
+  Bear Maul Trork Doctor Witch: rolls 17, needs 6: hit for 31 (0 left)
+    Bear: a weakness, 3 mana back
+round 2
+  Wolf Rend Trork Doctor Witch: rolls 18/3, needs 6: hit for 28 (1 left)
+  Ranger: Follow Shot
+  Ranger Strike Trork Doctor Witch: rolls 7/11 -3, needs 6: hit for 15 (0 left)
+    Ranger's Kill Draw: 0 mana back
+-> won in 2 rounds, flips 1, downs 0
+  Ranger at level 8: nothing to offer, takes a potion
+stage 14: Ranger 66/66 Bear 144/144 Wolf 66/66 Owl 66/66 | Aberrant Brute 151, Trork Warrior 44, Trork Doctor Witch 32 | potions 5 food 3 dice 0 ambush
+order: Ranger 24, Aberrant Brute 22, Owl 21, Trork Doctor Witch 13, Wolf 12, Trork Warrior 7, Bear 6 (an ambush)
+round 1
+  Aberrant Brute Sweep Bear: rolls 10, needs 9: hit for 23 (121 left)
+  Aberrant Brute Sweep Wolf: rolls 10, needs 8: hit, sidestepped: a graze for 11 (55 left)
+  Trork Doctor Witch Hex Ranger: rolls 9, needs 8: hit, sidestepped: a graze for 13 (53 left)
+  Trork Warrior Bite Wolf: rolls 9/14, needs 8: hit, sidestepped: a graze for 13 (42 left)
+  Ranger: Steady
+  Ranger Skyfall Aberrant Brute: rolls 19/11, flips a 2, needs 8: crit for 38 (113 left)
+  Ranger Skyfall Trork Warrior: rolls 19/11, flips a 2, needs 9: crit for 38 (6 left)
+  Ranger Skyfall Trork Doctor Witch: rolls 19/11, flips a 2, needs 6: crit for 38 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Ranger: Follow Shot
+  Ranger Strike Trork Warrior: rolls 10/15, needs 9: hit for 17 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Owl Strike Aberrant Brute: rolls 14, needs 9: hit for 11 (102 left)
+  Wolf Rend Aberrant Brute: rolls 3/18, needs 8: hit for 30 (72 left)
+  Bear Bulwark
+round 2
+  Ranger Pinning Shot Aberrant Brute: rolls 4/20, flips a 1, needs 8: crit for 41 (31 left)
+    Aberrant Brute: stagger
+  Aberrant Brute Heavy Swing Bear: rolls 16/15 -5, needs 9: hit for 41 (121 left)
+  Owl Gust Aberrant Brute: rolls 17, needs 9: hit for 21 (10 left)
+    Aberrant Brute: buffet
+  Ranger: Follow Shot
+  Ranger Strike Aberrant Brute: rolls 6 +3, needs 8: hit for 17 (0 left)
+    Ranger's Kill Draw: 0 mana back
+-> won in 2 rounds, flips 2, downs 0
+stage 15: Ranger 43/66 Bear 99/144 Wolf 32/66 Owl 56/66 | Wolf 27, Wolf 27, Ghoul 32, Trork Doctor Witch 32 | potions 5 food 4 dice 0
+order: Wolf 25, Wolf 19, Owl 18, Bear 14, Ghoul 14, Ranger 12, Trork Doctor Witch 12, Wolf 10
+round 1
+  Wolf Rend Wolf: rolls 16/15, needs 8: hit for 30 (0 left)
+  Owl Gust Wolf: rolls 10, needs 6: hit for 21 (6 left)
+    Wolf: buffet
+  Bear Strike Wolf: rolls 17 +1, needs 8: hit for 17 (0 left)
+  Ghoul Bite Wolf: rolls 7, needs 8: graze for 11 (21 left)
+  Ranger: Steady
+  Ranger Aimed Shot Trork Doctor Witch: rolls 13/17, needs 6: hit for 30 (2 left)
+  Ranger: Follow Shot
+  Ranger Strike Trork Doctor Witch: rolls 10/10, needs 6: hit for 17 (0 left)
+    Ranger's Kill Draw: 0 mana back
+round 2
+  Wolf drinks a potion (47)
+  Wolf Rend Ghoul: rolls 1/7, needs 9: graze for 15 (17 left)
+  Owl Gust Ghoul: rolls 8, needs 7: hit for 21 (0 left)
+-> won in 2 rounds, flips 0, downs 0
+stage 16: Ranger 63/66 Bear 148/150 Wolf 72/72 Owl 72/72 | Trork Warrior 49, Trork Warrior (armoured) 86, Trork Warrior 49, Skeleton Archer 32 | potions 4 food 4 dice 0
+order: Wolf 27, Skeleton Archer 24, Ranger 23, Bear 22, Trork Warrior 22, Trork Warrior 19, Trork Warrior 16, Owl 12
+round 1
+  Wolf Rend Trork Warrior: rolls 19/19, needs 9: crit for 60 (0 left)
+  Skeleton Archer Volley Ranger: rolls 2, needs 9: a miss
+  Skeleton Archer Volley Owl: rolls 2, needs 9: a miss
+  Ranger Piercing Shot Trork Warrior: rolls 15/6, needs 9: hit for 28 (21 left)
+  Ranger Piercing Shot Skeleton Archer: rolls 15/6, needs 8: hit for 28 (4 left)
+  Ranger: Follow Shot
+  Ranger Strike Skeleton Archer: rolls 19, needs 8: crit for 32 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Bear Bulwark
+  Trork Warrior Heavy Swing Bear: rolls 13/16, needs 9: hit for 41 (148 left)
+  Trork Warrior Bite Bear: rolls 7/13, needs 9: hit for 26 (141 left)
+  Owl Gust Trork Warrior: rolls 15/14, needs 9: hit for 29 (0 left)
+    Owl: a weakness, 4 mana back
+round 2
+  Wolf Rend Trork Warrior: rolls 15/1, needs 9: hit for 33 (53 left)
+  Ranger Aimed Shot Trork Warrior: rolls 14/4, needs 9: hit for 32 (21 left)
+  Bear Strike Trork Warrior: rolls 1/6, needs 9: graze for 9 (12 left)
+  Ranger: Follow Shot
+  Ranger Strike Trork Warrior: rolls 5/18, needs 9: crit for 32 (0 left)
+    Ranger's Kill Draw: 0 mana back
+-> won in 2 rounds, flips 0, downs 0
+stage 17: Ranger 63/66 Bear 141/150 Wolf 72/72 Owl 72/72 | Wolf 27, Skeleton Archer 32, Zombie 54, Skeleton Archer 32 | potions 4 food 5 dice 0
+order: Skeleton Archer 26, Bear 21, Ranger 20, Wolf 18, Owl 16, Wolf 13, Skeleton Archer 8, Zombie 7
+round 1
+  Skeleton Archer Shot Ranger: rolls 8, needs 9: graze for 15 (48 left)
+  Bear Maul Wolf: rolls 4, needs 8: graze for 14 (13 left)
+  Ranger Piercing Shot Wolf: rolls 14, needs 8: hit for 28 (0 left)
+  Ranger Piercing Shot Skeleton Archer: rolls 14, needs 8: hit for 28 (4 left)
+    Ranger's Kill Draw: 10 mana back
+  Ranger: Follow Shot
+  Ranger Strike Skeleton Archer: rolls 4/2, needs 8: graze for 9 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Owl Gust Zombie: rolls 14, needs 5: hit for 23 (31 left)
+    Zombie: buffet
+  Wolf Strike Zombie: rolls 19/18 +4, needs 4: crit for 43 (0 left)
+  Skeleton Archer Volley Ranger: rolls 3/4, needs 9: a miss
+  Skeleton Archer Volley Owl: rolls 3/4, needs 9: a miss
+round 2
+  Bear Maul Skeleton Archer: rolls 13, needs 8: hit for 35 (0 left)
+    Bear: a weakness, 3 mana back
+-> won in 2 rounds, flips 0, downs 0
+  Ranger at level 10: nothing to offer, takes a potion
+stage 18: Ranger 52/72 Bear 147/156 Wolf 72/72 Owl 72/72 | Trork Chieftain 231, Zombie 56, Skeleton Archer 34 | potions 5 food 5 dice 0
+order: Ranger 25, Skeleton Archer 25, Owl 17, Trork Chieftain 14, Wolf 13, Bear 12, Zombie 7
+round 1
+  Ranger Skyfall Trork Chieftain: rolls 17, needs 10: hit for 25 (206 left)
+  Ranger Skyfall Zombie: rolls 17, needs 4: hit for 25 (31 left)
+  Ranger Skyfall Skeleton Archer: rolls 17, needs 8: hit for 25 (9 left)
+  Skeleton Archer Shot Ranger: rolls 19, needs 9: hit, sidestepped: a graze for 15 (37 left)
+  Owl Gust Skeleton Archer: rolls 19, needs 8: hit for 25 (0 left)
+  Trork Chieftain Sweep Bear: rolls 11, needs 9: hit for 31 (116 left)
+  Trork Chieftain Sweep Wolf: rolls 11, needs 8: hit, sidestepped: a graze for 15 (57 left)
+  Wolf Rend Zombie: rolls 8/14, needs 4: hit for 35 (0 left)
+  Bear Strike Trork Chieftain: rolls 15, needs 10: hit for 19 (187 left)
+round 2
+  Ranger Pinning Shot Trork Chieftain: rolls 14, needs 10: hit for 21 (166 left)
+  Owl Gust Trork Chieftain: rolls 17, needs 10: hit for 25 (141 left)
+    Trork Chieftain: buffet
+  Trork Chieftain Sweep Bear: rolls 15, needs 9: hit for 31 (85 left)
+  Trork Chieftain Sweep Wolf: rolls 15, needs 8: hit for 31 (26 left)
+  Wolf drinks a potion (55)
+  Wolf Strike Trork Chieftain: rolls 1/19 +1, needs 10: crit for 46 (95 left)
+  Bear Maul Trork Chieftain: rolls 13 +3, needs 10: hit for 30 (65 left)
+round 3
+  Ranger Pinning Shot Trork Chieftain: rolls 5 +4, needs 10: graze for 11 (54 left)
+  Owl Gust Trork Chieftain: rolls 16 +2, needs 10: hit for 25 (29 left)
+    Trork Chieftain: buffet
+  Ranger: Follow Shot
+  Ranger Strike Trork Chieftain: rolls 8 +4, needs 10: hit for 20 (9 left)
+  Trork Chieftain Sweep Bear: rolls 7, needs 9: graze for 15 (70 left)
+  Trork Chieftain Sweep Wolf: rolls 7, needs 8: graze for 15 (40 left)
+  Wolf Strike Trork Chieftain: rolls 20/7 +4, needs 10: crit for 57 (0 left)
+-> won in 3 rounds, flips 0, downs 0
+stage 19: Ranger 72/72 Bear 168/168 Wolf 78/78 Owl 78/78 | Trork Warrior 66, Trork Doctor Witch 45, Wolf 36, Wolf 36 | potions 5 food 5 dice 0
+order: Trork Doctor Witch 25, Owl 21, Trork Warrior 15, Wolf 15, Ranger 13, Wolf 12, Wolf 12, Bear 11
+round 1
+  Trork Doctor Witch Hex Ranger: rolls 17, needs 8: hit, sidestepped: a graze for 16 (56 left)
+  Owl Gust Trork Warrior: rolls 3/7, needs 9: graze for 15 (51 left)
+    Trork Warrior: buffet
+    Owl: a weakness, 4 mana back
+  Trork Warrior Bite Bear: rolls 13/8, needs 9: hit for 28 (140 left)
+  Wolf Bite Wolf: rolls 6/14, needs 8: hit, sidestepped: a graze for 14 (64 left)
+  Ranger Piercing Shot Trork Warrior: rolls 10/11 +2, needs 9: hit for 31 (20 left)
+  Ranger Piercing Shot Trork Doctor Witch: rolls 10/11, needs 6: hit for 31 (14 left)
+  Wolf Rend Wolf: rolls 1/16, needs 8: hit for 36 (0 left)
+  Bear Strike Trork Warrior: rolls 14/8 +4, needs 9: hit for 20 (0 left)
+round 2
+  Trork Doctor Witch Hex Ranger: rolls 18, needs 8: hit, sidestepped: a graze for 16 (40 left)
+  Owl Gust Trork Doctor Witch: rolls 15, needs 11: hit for 25 (0 left)
+  Wolf Pounce Ranger: rolls 4, needs 7: graze for 13 (27 left)
+  Ranger drinks a potion (56)
+  Ranger Aimed Shot Wolf: rolls 19, needs 8: crit for 62 (0 left)
+    Ranger's Kill Draw: 6 mana back
+-> won in 2 rounds, flips 0, downs 0
+stage 20: Ranger 56/72 Bear 140/168 Wolf 64/78 Owl 78/78 | Trork Doctor Witch 45, Trork Doctor Witch 45, Zombie 72, Wolf 36 | potions 4 food 5 dice 0
+order: Ranger 26, Trork Doctor Witch 25, Owl 24, Trork Doctor Witch 23, Wolf 20, Wolf 18, Zombie 17, Bear 14
+round 1
+  Ranger: Steady
+  Ranger Skyfall Trork Doctor Witch: rolls 19/3, flips a 2, needs 6: crit for 47 (0 left)
+  Ranger Skyfall Trork Doctor Witch: rolls 19/3, flips a 2, needs 6: crit for 47 (0 left)
+  Ranger Skyfall Zombie: rolls 19/3, flips a 2, needs 4: crit for 47 (25 left)
+  Ranger Skyfall Wolf: rolls 19/3, flips a 2, needs 8: crit for 47 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Owl Gust Zombie: rolls 1, needs 5: graze for 12 (13 left)
+  Ranger: Follow Shot
+  Ranger Strike Zombie: rolls 5/14, needs 4: hit for 21 (0 left)
+    Ranger's Kill Draw: 0 mana back
+-> won in 1 rounds, flips 1, downs 0
+  Ranger at level 12: nothing to offer, takes a potion
+stage 21: Ranger 56/72 Bear 145/174 Wolf 64/78 Owl 78/78 | Trork Doctor Witch 45, Wolf 39, Trork Warrior 69, Trork Warrior 69 | potions 5 food 5 dice 0
+order: Ranger 19, Trork Doctor Witch 17, Wolf 14, Owl 14, Wolf 13, Trork Warrior 12, Trork Warrior 6, Bear 5
+round 1
+  Ranger Piercing Shot Trork Warrior: rolls 11/11, needs 9: hit for 35 (34 left)
+  Ranger Piercing Shot Trork Doctor Witch: rolls 11/11, needs 6: hit for 35 (10 left)
+  Trork Doctor Witch Hex Owl: rolls 17, needs 10: hit, sidestepped: a graze for 17 (61 left)
+  Wolf Rend Wolf: rolls 4/5, needs 8: graze for 20 (19 left)
+  Owl Gust Trork Warrior: rolls 3/15, needs 9: hit for 34 (0 left)
+    Owl: a weakness, 4 mana back
+  Wolf Bite Bear: rolls 14/19, needs 9: hit for 28 (117 left)
+  Trork Warrior Bite Wolf: rolls 4/16, needs 8: hit, sidestepped: a graze for 14 (50 left)
+  Bear Maul Wolf: rolls 15, needs 8: hit for 36 (0 left)
+round 2
+  Ranger Piercing Shot Trork Warrior: rolls 18/3, needs 9: crit for 61 (8 left)
+  Ranger Piercing Shot Trork Doctor Witch: rolls 18/3, needs 6: crit for 61 (0 left)
+    Ranger's Kill Draw: 10 mana back
+  Ranger: Follow Shot
+  Ranger Strike Trork Warrior: rolls 6/12, needs 9: hit for 23 (0 left)
+    Ranger's Kill Draw: 0 mana back
+-> won in 2 rounds, flips 0, downs 0
+stage 22: Ranger 72/72 Bear 169/174 Wolf 73/78 Owl 78/78 | Trork Doctor Witch 45, Ghoul 45, Zombie 78, Ghoul 45 | potions 5 food 5 dice 0
+order: Bear 21, Zombie 21, Trork Doctor Witch 19, Ranger 17, Ghoul 17, Wolf 14, Owl 14, Ghoul 9
+round 1
+  Bear Maul Zombie: rolls 2, needs 4: graze for 18 (60 left)
+  Zombie Bite Wolf: rolls 12, needs 8: hit for 25 (48 left)
+  Trork Doctor Witch Hex Ranger: rolls 6, needs 8: graze for 15 (57 left)
+  Ranger: Steady
+  Ranger Piercing Shot Zombie: rolls 8/7, needs 4: hit for 35 (25 left)
+  Ranger Piercing Shot Trork Doctor Witch: rolls 8/7, needs 6: hit for 35 (10 left)
+  Ghoul Rend Wolf: rolls 1, needs 8: a miss
+  Wolf Rend Zombie: rolls 7/7, needs 4: hit for 40 (0 left)
+    Zombie stands back up at 1
+  Owl Gust Trork Doctor Witch: rolls 5, needs 11: graze for 14 (0 left)
+  Ghoul Bite Bear: rolls 15, needs 9: hit for 25 (144 left)
+round 2
+  Bear Bulwark
+  Zombie Bite Bear: rolls 2, needs 9: a miss
+  Ranger Strike Zombie: rolls 20, needs 4: crit for 51 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Ghoul Bite Bear: rolls 19, needs 9: hit for 25 (144 left)
+  Wolf Rend Ghoul: rolls 17/14, needs 9: hit for 40 (5 left)
+  Ranger: Follow Shot
+  Ranger Strike Ghoul: rolls 6/17, needs 9: hit for 23 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Owl Gust Ghoul: rolls 11, needs 7: hit for 27 (18 left)
+    Ghoul: buffet
+  Ghoul Bite Wolf: rolls 8, needs 8: hit for 25 (23 left)
+round 3
+  Bear Maul Ghoul: rolls 18 +1, needs 9: hit for 36 (0 left)
+-> won in 3 rounds, flips 0, downs 0
+stage 23: Ranger 78/78 Bear 180/180 Wolf 78/78 Owl 84/84 | Aberrant Brute 246, Wolf 39, Trork Doctor Witch 48 | potions 5 food 4 dice 1
+order: Wolf 26, Wolf 25, Aberrant Brute 19, Bear 18, Owl 12, Ranger 10, Trork Doctor Witch 6
+round 1
+  Wolf Rend Wolf: rolls 9/7, needs 8: hit for 42 (0 left)
+  Aberrant Brute Sweep Bear: rolls 18, needs 9: hit for 27 (153 left)
+  Aberrant Brute Sweep Wolf: rolls 18, needs 8: hit, sidestepped: a graze for 13 (65 left)
+  Bear Strike Aberrant Brute: rolls 7, needs 8: graze for 11 (235 left)
+  Owl Gust Trork Doctor Witch: rolls 15, needs 11: hit for 29 (19 left)
+    Trork Doctor Witch: buffet
+  Ranger: Steady
+  Ranger Piercing Shot Aberrant Brute: rolls 9/19, needs 8: crit for 61 (174 left)
+  Ranger Piercing Shot Trork Doctor Witch: rolls 9/19 +1, needs 6: crit for 61 (0 left)
+    Ranger's Kill Draw: 10 mana back
+round 2
+  Wolf Rend Aberrant Brute: rolls 2/15, needs 8: hit for 42 (132 left)
+  Aberrant Brute Sweep Bear: rolls 15, needs 9: hit for 27 (126 left)
+  Aberrant Brute Sweep Wolf: rolls 15, needs 8: hit, sidestepped: a graze for 13 (52 left)
+  Bear Bulwark
+  Owl Gust Aberrant Brute: rolls 5, needs 9: graze for 14 (118 left)
+  Ranger Aimed Shot Aberrant Brute: rolls 8/6, needs 8: hit for 39 (79 left)
+round 3
+  Wolf Rend Aberrant Brute: rolls 7/20, needs 8: crit for 99 (0 left)
+-> won in 3 rounds, flips 0, downs 0
+stage 24: Ranger 78/78 Bear 126/180 Wolf 52/78 Owl 84/84 | Trork Warrior 72, Skeleton Archer 48, Skeleton Archer 48, Zombie 81 | potions 5 food 5 dice 1
+order: Owl 20, Wolf 18, Ranger 13, Skeleton Archer 13, Zombie 11, Bear 7, Trork Warrior 7, Skeleton Archer 7
+round 1
+  Owl Gust Trork Warrior: rolls 7/6, needs 9: graze for 18 (54 left)
+    Trork Warrior: buffet
+    Owl: a weakness, 4 mana back
+  Wolf Rend Zombie: rolls 13/16, needs 4: hit for 42 (39 left)
+  Ranger Skyfall Trork Warrior: rolls 8/13 +3, needs 9: hit for 30 (24 left)
+  Ranger Skyfall Skeleton Archer: rolls 8/13, needs 8: hit for 30 (18 left)
+  Ranger Skyfall Skeleton Archer: rolls 8/13, needs 8: hit for 30 (18 left)
+  Ranger Skyfall Zombie: rolls 8/13, needs 4: hit for 30 (9 left)
+  Ranger: Follow Shot
+  Ranger Strike Zombie: rolls 16, flips a 5, needs 4: hit for 23 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Skeleton Archer Volley Ranger: rolls 6, needs 9: graze for 9 (69 left)
+  Skeleton Archer Volley Owl: rolls 6, needs 9: graze for 10 (74 left)
+  Bear Strike Trork Warrior: rolls 19/19 +2, needs 9: crit for 40 (0 left)
+  Skeleton Archer Shot Ranger: rolls 16/15, needs 9: hit, sidestepped: a graze for 16 (53 left)
+round 2
+  Owl Gust Skeleton Archer: rolls 2, needs 8: graze for 14 (4 left)
+  Ranger: Follow Shot
+  Ranger Strike Skeleton Archer: rolls 7/19, needs 8: crit for 41 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Wolf Rend Skeleton Archer: rolls 1/16, needs 8: hit for 42 (0 left)
+-> won in 2 rounds, flips 1, downs 0
+  Ranger at level 14: nothing to offer, takes a potion
+stage 25: Ranger 76/78 Bear 192/192 Wolf 81/84 Owl 84/84 | Wolf 39, Trork Warrior 75, Trork Doctor Witch 48, Trork Warrior 75 | potions 5 food 5 dice 1
+order: Wolf 27, Wolf 25, Ranger 23, Trork Doctor Witch 22, Bear 20, Trork Warrior 13, Owl 12, Trork Warrior 6
+round 1
+  Wolf Strike Trork Warrior: rolls 19/10, needs 9: crit for 60 (15 left)
+  Wolf Howl
+  Ranger Piercing Shot Trork Warrior: rolls 18/20, needs 9: crit for 85 (0 left)
+  Ranger Piercing Shot Trork Doctor Witch: rolls 18/20, needs 6: crit for 68 (0 left)
+    Ranger's Kill Draw: 10 mana back
+  Bear Strike Trork Warrior: rolls 15/20, needs 9: crit for 53 (0 left)
+  Owl Gust Wolf: rolls 20, needs 6: crit for 56 (0 left)
+-> won in 1 rounds, flips 0, downs 0
+stage 26: Ranger 76/78 Bear 192/192 Wolf 81/84 Owl 84/84 | Trork Warrior (swift) 75, Trork Doctor Witch 48, Skeleton Archer 48, Zombie 84 | potions 5 food 5 dice 0
+order: Ranger 26, Wolf 26, Trork Doctor Witch 23, Bear 22, Zombie 22, Owl 18, Trork Warrior 16, Skeleton Archer 7
+round 1
+  Ranger Piercing Shot Trork Warrior: rolls 4/15, needs 9: hit for 38 (37 left)
+  Ranger Piercing Shot Trork Doctor Witch: rolls 4/15, needs 6: graze for 19 (29 left)
+  Wolf Rend Zombie: rolls 16/18, needs 4: crit for 83 (1 left)
+  Ranger: Follow Shot
+  Ranger Strike Zombie: rolls 12, needs 4: hit for 26 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Trork Doctor Witch Hex Ranger: rolls 1, needs 8: graze for 16 (60 left)
+  Bear Strike Trork Warrior: rolls 17/13, needs 9: hit for 24 (13 left)
+  Owl Gust Trork Warrior: rolls 10/6, needs 9: hit for 38 (0 left)
+    Owl: a weakness, 4 mana back
+  Skeleton Archer Shot Ranger: rolls 11/6, needs 9: graze for 16 (44 left)
+round 2
+  Ranger Aimed Shot Trork Doctor Witch: rolls 2/19, needs 6: crit for 77 (0 left)
+    Ranger's Kill Draw: 6 mana back
+  Wolf Rend Skeleton Archer: rolls 9/7, needs 8: hit for 43 (5 left)
+  Ranger: Follow Shot
+  Ranger Strike Skeleton Archer: rolls 20/10, needs 8: crit for 57 (0 left)
+    Ranger's Kill Draw: 0 mana back
+-> won in 2 rounds, flips 0, downs 0
+stage 27: Ranger 47/84 Bear 204/204 Wolf 87/90 Owl 84/84 | Trork Chieftain 352, Skeleton Archer 51, Trork Warrior 78 | potions 5 food 5 dice 0
+order: Ranger 24, Skeleton Archer 19, Owl 16, Trork Chieftain 13, Bear 12, Trork Warrior 12, Wolf 11
+round 1
+  Ranger Piercing Shot Trork Warrior: rolls 8/16, needs 9: hit for 38 (40 left)
+  Ranger Piercing Shot Skeleton Archer: rolls 8/16, needs 8: hit for 38 (13 left)
+  Skeleton Archer Shot Ranger: rolls 11, needs 9: hit, sidestepped: a graze for 17 (30 left)
+  Owl Gust Trork Warrior: rolls 13/8, needs 9: hit for 41 (0 left)
+    Owl: a weakness, 4 mana back
+  Trork Chieftain Heavy Swing Wolf: rolls 10, needs 8: hit, sidestepped: a graze for 32 (55 left)
+  Bear Maul Trork Chieftain: rolls 7, needs 10: graze for 21 (331 left)
+  Wolf Rend Trork Chieftain: rolls 19/16, needs 10: crit for 92 (239 left)
+round 2
+  Ranger drinks a potion (64)
+  Ranger Piercing Shot Trork Chieftain: rolls 12, needs 10: hit for 38 (201 left)
+  Ranger Piercing Shot Skeleton Archer: rolls 12, needs 8: hit for 38 (0 left)
+    Ranger's Kill Draw: 10 mana back
+  Owl Gust Trork Chieftain: rolls 2, needs 10: graze for 16 (185 left)
+  Trork Chieftain Howl
+  Bear Maul Trork Chieftain: rolls 8, needs 10: graze for 21 (164 left)
+  Wolf Rend Trork Chieftain: rolls 5/9, needs 10: graze for 24 (140 left)
+round 3
+  Ranger Pinning Shot Trork Chieftain: rolls 19/20, needs 10: crit for 63 (77 left)
+    Trork Chieftain: stagger
+  Owl Gust Trork Chieftain: rolls 8, needs 10: graze for 16 (61 left)
+  Ranger: Follow Shot
+  Ranger Strike Trork Chieftain: rolls 13, needs 10: hit for 26 (35 left)
+  Trork Chieftain Heavy Swing Wolf: rolls 8/5 -5, needs 8: a miss
+  Bear Strike Trork Chieftain: rolls 9, needs 10: graze for 13 (22 left)
+  Wolf Rend Trork Chieftain: rolls 20/13, needs 10: crit for 115 (0 left)
+-> won in 3 rounds, flips 0, downs 0
+run Ranger/Bear+Wolf+Owl: cleared 27 lost - bought 4 mins 52.24833333333333
+run Tank+Warrior+Ranger+Healer, seed 2, SET=play RANGER=1
+stage 1: Tank 84/84 Warrior 60/60 Ranger 48/48 Healer 54/54 | Wolf 45, Skeleton Archer 50, Ghoul (swift) 50 | potions 0 food 2 dice 0
+order: Ghoul 26, Ranger 22, Tank 19, Skeleton Archer 18, Wolf 17, Warrior 12, Healer 12
+round 1
+  Ghoul Bite Tank: rolls 8, needs 11: graze for 14 (70 left)
+  Ranger: Steady
+  Ranger Aimed Shot Wolf: rolls 8/7, needs 8: hit for 15 (30 left)
+  Tank Shield Bash Wolf: rolls 15, needs 8: hit for 8 (22 left)
+    Wolf: stagger
+  Skeleton Archer Shot Ranger: rolls 11, needs 9: hit, sidestepped: a graze for 19 (29 left)
+  Wolf Howl
+  Warrior: Onrush
+  Warrior Heavy Blow Wolf: rolls 13, needs 8: hit for 20 (2 left)
+  Ranger: Follow Shot
+  Ranger Strike Wolf: rolls 6, needs 8: graze for 5 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Warrior Strike Ghoul: rolls 18, needs 9: hit for 11 (39 left)
+  Healer Daybreak Skeleton Archer: rolls 6, needs 8: it stands
+  Healer Daybreak Ghoul: rolls 6, needs 7: it stands
+round 2
+  Ghoul Bite Tank: rolls 1, needs 11: a miss
+  Ranger guards
+  Tank Shield Bash Ghoul: rolls 20, flips a 1, needs 9: crit for 16 (23 left)
+    Ghoul: stagger
+  Skeleton Archer Shot Ranger: rolls 14/17, needs 9: hit, guarded: a graze for 11 (18 left)
+  Warrior Heavy Blow Ghoul: rolls 18, needs 9: hit for 20 (3 left)
+  Ranger: Follow Shot
+  Ranger Strike Ghoul: rolls 4/11, needs 9: hit for 9 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Healer Mend (12 each)
+round 3
+  Ranger Aimed Shot Skeleton Archer: rolls 7/12, needs 8: hit for 15 (35 left)
+  Tank Shield Bash Skeleton Archer: rolls 5, needs 8: graze for 10 (25 left)
+    Skeleton Archer: stagger
+    Tank: a weakness, 3 mana back
+  Skeleton Archer Shot Ranger: rolls 12/8 -5, needs 9: a miss
+  Warrior Heavy Blow Skeleton Archer: rolls 18, needs 8: hit for 20 (5 left)
+  Ranger: Follow Shot
+  Ranger Strike Skeleton Archer: rolls 8, needs 8: hit for 9 (0 left)
+    Ranger's Kill Draw: 0 mana back
+-> won in 3 rounds, flips 1, downs 0
+stage 2: Tank 70/84 Warrior 60/60 Ranger 30/48 Healer 54/54 | Skeleton Archer 50, Wolf 45, Zombie 67 | potions 0 food 3 dice 0
+order: Wolf 27, Warrior 23, Zombie 18, Skeleton Archer 17, Tank 16, Ranger 12, Healer 8
+round 1
+  Wolf Bite Tank: rolls 17/8, needs 11: hit for 32 (38 left)
+  Warrior: Onrush
+  Warrior Heavy Blow Zombie: rolls 10, needs 4: hit for 20 (47 left)
+  Warrior Execute Zombie: rolls 19, needs 4: crit for 58 (0 left)
+  Skeleton Archer Shot Ranger: rolls 16, needs 9: hit for 38 (0 left)
+  Tank: Grit (55)
+  Tank Shield Bash Wolf: rolls 18, needs 8: hit for 8 (37 left)
+    Wolf: stagger
+  Healer Daybreak Skeleton Archer: rolls 5, needs 8: it stands
+round 2
+  Wolf Bite Tank: rolls 10/7 -5, needs 11: a miss
+  Warrior Heavy Blow Wolf: rolls 11, needs 8: hit for 20 (17 left)
+  Skeleton Archer Shot Healer: rolls 14, needs 9: hit for 38 (16 left)
+  Tank Strike Wolf: rolls 17, needs 8: hit for 8 (9 left)
+  Healer guards
+round 3
+  Wolf Bite Warrior: rolls 8/14, needs 9: graze for 16 (44 left)
+  Warrior Strike Wolf: rolls 15, needs 8: hit for 11 (0 left)
+  Skeleton Archer Shot Healer: rolls 3/8, needs 9: a miss
+  Tank Shield Bash Skeleton Archer: rolls 19, needs 8: hit for 20 (30 left)
+    Skeleton Archer: stagger
+    Tank: a weakness, 3 mana back
+  Healer Mend (12 each)
+round 4
+  Warrior Strike Skeleton Archer: rolls 7, needs 8: graze for 6 (24 left)
+  Skeleton Archer Shot Healer: rolls 13/3 -5, needs 9: a miss
+  Tank Shield Bash Skeleton Archer: rolls 18, needs 8: hit for 20 (4 left)
+    Skeleton Archer: stagger
+    Tank: a weakness, 3 mana back
+  Healer Revival (16 each)
+round 5
+  Warrior Strike Skeleton Archer: rolls 10, needs 8: hit for 11 (0 left)
+-> won in 5 rounds, flips 0, downs 1
+  Tank at level 2: Goad | Iron Hide | Stubborn, takes Stubborn I
+  Warrior at level 2: Scarred Hide | Keen Edge | Heavy Hand, takes Scarred Hide I
+  Ranger at level 2: nothing to offer, takes a potion
+  Healer at level 2: Long Dawn | Watchful | Second Sight, takes Long Dawn I
+stage 3: Tank 90/90 Warrior 66/66 Ranger 40/48 Healer 60/60 | Skeleton Archer 50, Skeleton Archer 50, Trork Warrior 67 | potions 1 food 3 dice 0
+order: Healer 20, Skeleton Archer 20, Tank 12, Warrior 11, Skeleton Archer 11, Trork Warrior 10, Ranger 8
+round 1
+  Healer Strike Trork Warrior: rolls 17/3, needs 9: hit for 7 (60 left)
+    Trork Warrior: dazzled
+  Skeleton Archer Shot Ranger: rolls 18, needs 9: hit for 44 (0 left)
+  Tank Bastion
+  Warrior Heavy Blow Trork Warrior: rolls 20/2, flips a 1, needs 9: crit for 48 (12 left)
+  Skeleton Archer Shot Tank: rolls 6, needs 11: a miss
+  Trork Warrior Heavy Swing Tank: rolls 9/15, needs 11: hit for 29 (61 left)
+round 2
+  Healer Strike Skeleton Archer: rolls 12, needs 8: hit for 9 (41 left)
+    Skeleton Archer: dazzled
+  Skeleton Archer Shot Tank: rolls 9, needs 11: graze for 11 (50 left)
+  Tank guards
+  Warrior Execute Trork Warrior: rolls 12/7, needs 9: hit for 41 (0 left)
+  Skeleton Archer Shot Tank: rolls 19/6, needs 11: a miss
+round 3
+  Healer Strike Skeleton Archer: rolls 5, needs 8: graze for 4 (37 left)
+    Skeleton Archer: dazzled
+  Skeleton Archer Shot Tank: rolls 6/18, needs 11: a miss
+  Tank Shield Bash Skeleton Archer: rolls 15, needs 8: hit for 24 (13 left)
+    Skeleton Archer: stagger
+    Tank: a weakness, 3 mana back
+  Warrior Strike Skeleton Archer: rolls 2, needs 8: a miss
+  Skeleton Archer Shot Healer: rolls 16/4, needs 9: a miss
+round 4
+  Healer Strike Skeleton Archer: rolls 7, needs 8: graze for 4 (9 left)
+    Skeleton Archer: dazzled
+  Skeleton Archer Shot Healer: rolls 16/18 -5, needs 9: hit for 44 (16 left)
+  Tank Shield Bash Skeleton Archer: rolls 9, needs 8: hit for 24 (0 left)
+    Tank: a weakness, 3 mana back
+  Warrior Heavy Blow Skeleton Archer: rolls 14, needs 8: hit for 23 (27 left)
+  Skeleton Archer Shot Healer: rolls 5/18, needs 9: graze for 22 (0 left)
+round 5
+  Tank Shield Bash Skeleton Archer: rolls 14, needs 8: hit for 24 (3 left)
+    Skeleton Archer: stagger
+    Tank: a weakness, 3 mana back
+  Warrior Strike Skeleton Archer: rolls 13, needs 8: hit for 13 (0 left)
+-> won in 5 rounds, flips 1, downs 2
+stage 4: Tank 90/90 Warrior 66/66 Ranger 48/48 Healer 60/60 | Skeleton Archer 50, Zombie (regenerating) 78, Ghoul 50 | potions 4 food 2 dice 1
+order: Warrior 21, Tank 20, Healer 18, Ghoul 17, Zombie 16, Ranger 14, Skeleton Archer 14
+round 1
+  Warrior: Onrush
+  Warrior Heavy Blow Zombie: rolls 6, needs 4: hit for 23 (55 left)
+  Warrior Strike Zombie: rolls 8, needs 4: hit for 13 (42 left)
+  Tank Shield Bash Zombie: rolls 6, needs 4: hit for 10 (32 left)
+  Healer Daybreak Skeleton Archer: rolls 7, needs 8: it stands
+  Healer Daybreak Zombie: rolls 7, needs 5: it cowers
+  Healer Daybreak Ghoul: rolls 7, needs 7: it cowers
+  Ghoul cowers
+  Zombie cowers
+  Ranger: Steady
+  Ranger Aimed Shot Skeleton Archer: rolls 18/19, needs 8: crit for 29 (21 left)
+  Skeleton Archer Shot Ranger: rolls 16, needs 9: hit, sidestepped: a graze for 22 (26 left)
+round 2
+  Warrior Strike Zombie: rolls 7, needs 4: hit for 13 (19 left)
+  Tank Bastion
+  Healer Revival (18 each)
+  Ghoul cowers
+  Zombie Bite Tank: rolls 6, needs 11: a miss
+  Ranger Strike Zombie: rolls 18, needs 4: hit for 11 (8 left)
+  Ranger: Follow Shot
+  Ranger Strike Zombie: rolls 18, flips a 3, needs 4: hit for 11 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Skeleton Archer Shot Tank: rolls 14, needs 11: hit for 22 (68 left)
+round 3
+  Warrior Execute Ghoul: rolls 13, flips a 8, needs 9: hit for 41 (9 left)
+  Ranger: Follow Shot
+  Ranger Strike Ghoul: rolls 17/2, needs 9: hit for 11 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Tank Shield Bash Skeleton Archer: rolls 10, needs 8: hit for 24 (0 left)
+    Tank: a weakness, 3 mana back
+-> won in 3 rounds, flips 2, downs 0
+stage 5: Tank 73/96 Warrior 66/66 Ranger 50/54 Healer 60/60 | Aberrant Brute 251, Trork Warrior (splitting) 73, Trork Doctor Witch 56 | potions 4 food 3 dice 0
+order: Trork Doctor Witch 24, Healer 20, Ranger 17, Warrior 14, Tank 10, Aberrant Brute 10, Trork Warrior 8
+round 1
+  Trork Doctor Witch Hex Ranger: rolls 16, needs 8: hit for 44 (6 left)
+    Healer: Vigil, Ranger mended (13)
+    Ranger: chill
+  Healer Mend (14 each)
+  Ranger guards
+  Warrior: Onrush
+  Warrior Heavy Blow Trork Warrior: rolls 15/10, needs 9: hit for 25 (48 left)
+  Warrior Strike Trork Warrior: rolls 7/1, needs 9: graze for 7 (41 left)
+  Tank Strike Aberrant Brute: rolls 5, needs 8: graze for 5 (246 left)
+  Aberrant Brute Heavy Swing Tank: rolls 2, needs 11: a miss
+  Trork Warrior Heavy Swing Warrior: rolls 2, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Trork Warrior: rolls 3/2, needs 9: a miss
+round 2
+  Trork Doctor Witch Hex Ranger: rolls 17/16, needs 8: hit, guarded: a graze for 11 (16 left)
+    Healer: Vigil, Ranger mended (23)
+  Healer Smite Aberrant Brute: rolls 12, needs 9: hit for 21 (225 left)
+    Healer: a weakness, 4 mana back
+  Ranger: Steady
+  Ranger Skyfall Aberrant Brute: rolls 11/4, needs 8: hit for 14 (211 left)
+  Ranger Skyfall Trork Warrior: rolls 11/4, needs 9: hit for 14 (27 left)
+  Ranger Skyfall Trork Doctor Witch: rolls 11/4, needs 6: hit for 14 (42 left)
+  Warrior Heavy Blow Trork Warrior: rolls 16/20, needs 9: crit for 52 (0 left)
+  Trork Warrior splits in two
+  Tank Shield Bash Trork Warrior: rolls 6/9, needs 9: hit for 5 (24 left)
+  Aberrant Brute Bite Tank: rolls 3, needs 11: a miss
+round 3
+  Trork Doctor Witch Dark Mend on Trork Doctor Witch (56)
+  Healer Mend (14 each)
+  Ranger guards
+  Warrior Heavy Blow Trork Warrior: rolls 1/6, needs 9: graze for 12 (12 left)
+  Tank guards
+  Aberrant Brute Heavy Swing Warrior: rolls 15/12, needs 9: hit, sidestepped: a graze for 30 (36 left)
+  Trork Warrior Bite Tank: rolls 15, needs 11: hit for 20 (67 left)
+  Trork Warrior Bite Tank: rolls 15, needs 11: hit for 20 (47 left)
+round 4
+  Trork Doctor Witch Hex Ranger: rolls 11/17, needs 8: hit, guarded: a graze for 11 (12 left)
+    Healer: Vigil, Ranger mended (19)
+  Healer Smite Trork Warrior: rolls 8/3, needs 9: graze for 8 (4 left)
+  Ranger: Follow Shot
+  Ranger Strike Trork Warrior: rolls 17/5, needs 9: hit for 11 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Ranger drinks a potion (41)
+  Ranger Strike Trork Warrior: rolls 18/2, needs 9: hit for 11 (18 left)
+  Warrior Heavy Blow Trork Warrior: rolls 4/6, needs 9: graze for 12 (6 left)
+  Tank: Grit (70)
+  Tank guards
+  Aberrant Brute Heavy Swing Tank: rolls 6/5, needs 11: a miss
+  Trork Warrior Heavy Swing Tank: rolls 2, needs 11: a miss
+round 5
+  Trork Doctor Witch Hex Ranger: rolls 11, needs 8: hit for 44 (0 left)
+  Healer Smite Trork Warrior: rolls 8/5, needs 9: graze for 8 (0 left)
+  Warrior Execute Aberrant Brute: rolls 3, needs 8: a miss
+  Tank Bastion
+  Aberrant Brute Sweep Tank: rolls 18/14, needs 11: hit for 18 (52 left)
+  Aberrant Brute Sweep Warrior: rolls 18/14, needs 9: hit for 17 (19 left)
+round 6
+  Trork Doctor Witch Dark Mend on Aberrant Brute (251)
+  Healer Revival (19 each)
+  Warrior Heavy Blow Aberrant Brute: rolls 6, needs 8: graze for 12 (239 left)
+  Tank Strike Aberrant Brute: rolls 11, needs 8: hit for 10 (229 left)
+  Aberrant Brute Sweep Tank: rolls 5/1, needs 11: a miss
+  Aberrant Brute Sweep Warrior: rolls 5/1, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Aberrant Brute: rolls 17, needs 8: hit for 14 (215 left)
+round 7
+  Trork Doctor Witch Hex Tank: rolls 13, needs 9: hit for 44 (27 left)
+    Healer: Vigil, Tank mended (34)
+    Tank: chill
+  Healer Smite Aberrant Brute: rolls 6, needs 9: graze for 10 (205 left)
+    Healer: a weakness, 4 mana back
+  Ranger Strike Trork Doctor Witch: rolls 1, needs 6: a miss
+  Warrior Heavy Blow Aberrant Brute: rolls 8, needs 8: hit for 25 (180 left)
+  Tank: Grit (57)
+  Tank Taunt
+  Aberrant Brute Heavy Swing Tank: rolls 12, needs 11: hit for 63 (0 left)
+round 8
+  Trork Doctor Witch Hex Ranger: rolls 15, needs 8: hit for 44 (0 left)
+  Healer Smite Aberrant Brute: rolls 14, needs 9: hit for 21 (159 left)
+    Healer: a weakness, 4 mana back
+  Warrior Heavy Blow Aberrant Brute: rolls 11, needs 8: hit for 25 (134 left)
+  Aberrant Brute Sweep Warrior: rolls 18, needs 9: hit for 34 (4 left)
+    Healer: Vigil, Warrior mended (11)
+round 9
+  Trork Doctor Witch Hex Healer: rolls 18, needs 12: hit for 44 (16 left)
+    Healer: chill
+  Healer drinks a potion (40)
+  Healer Mend (14 each)
+  Warrior drinks a potion (51)
+  Warrior Strike Aberrant Brute: rolls 8, needs 8: hit for 14 (120 left)
+  Aberrant Brute Sweep Warrior: rolls 1, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Aberrant Brute: rolls 6, needs 8: graze for 7 (113 left)
+round 10
+  Trork Doctor Witch Dark Mend on Aberrant Brute (174)
+  Healer Smite Aberrant Brute: rolls 3, needs 9: graze for 10 (164 left)
+    Healer: a weakness, 4 mana back
+  Warrior Heavy Blow Aberrant Brute: rolls 5, needs 8: graze for 12 (152 left)
+  Aberrant Brute Bite Warrior: rolls 13, needs 9: hit for 38 (13 left)
+    Healer: Vigil, Warrior mended (20)
+round 11
+  Trork Doctor Witch Dark Mend on Aberrant Brute (213)
+  Healer Smite Aberrant Brute: rolls 4, needs 9: graze for 10 (203 left)
+    Healer: a weakness, 4 mana back
+  Warrior drinks a potion (46)
+  Warrior Execute Aberrant Brute: rolls 13, needs 8: hit for 44 (159 left)
+  Aberrant Brute Heavy Swing Warrior: rolls 8, needs 9: graze for 30 (16 left)
+round 12
+  Trork Doctor Witch Hex Healer: rolls 4, needs 12: graze for 22 (18 left)
+  Healer Revival (19 each)
+  Warrior Heavy Blow Aberrant Brute: rolls 15, needs 8: hit for 25 (134 left)
+  Aberrant Brute Bite Tank: rolls 16, needs 11: hit for 39 (9 left)
+    Healer: Vigil, Tank mended (16)
+round 13
+  Trork Doctor Witch Dark Mend on Aberrant Brute (195)
+  Healer Mend (14 each)
+  Ranger Pinning Shot Aberrant Brute: rolls 15, needs 8: hit for 12 (183 left)
+    Aberrant Brute: stagger
+  Warrior Heavy Blow Aberrant Brute: rolls 4, needs 8: graze for 12 (171 left)
+  Tank guards
+  Aberrant Brute Heavy Swing Tank: rolls 11/9 -5, needs 11: a miss
+round 14
+  Trork Doctor Witch Hex Tank: rolls 20/10, needs 9: hit for 22 (8 left)
+    Tank: chill
+  Healer Smite Aberrant Brute: rolls 17, needs 9: hit for 21 (150 left)
+    Healer: a weakness, 4 mana back
+  Ranger Aimed Shot Trork Doctor Witch: rolls 8, needs 6: hit for 18 (38 left)
+  Warrior Heavy Blow Aberrant Brute: rolls 20, needs 8: crit for 52 (98 left)
+  Tank guards
+  Aberrant Brute Bite Tank: rolls 7/13, needs 11: graze for 10 (0 left)
+round 15
+  Trork Doctor Witch Dark Mend on Aberrant Brute (159)
+  Healer Smite Aberrant Brute: rolls 2, needs 9: graze for 10 (149 left)
+    Healer: a weakness, 4 mana back
+  Ranger Strike Trork Doctor Witch: rolls 3, needs 6: graze for 5 (33 left)
+  Warrior Heavy Blow Aberrant Brute: rolls 15, needs 8: hit for 25 (124 left)
+  Aberrant Brute Bite Warrior: rolls 18, needs 9: hit for 38 (0 left)
+round 16
+  Trork Doctor Witch Dark Mend on Aberrant Brute (185)
+  Healer Smite Aberrant Brute: rolls 19/8, needs 9: graze for 10 (175 left)
+    Healer: a weakness, 4 mana back
+  Ranger Skyfall Aberrant Brute: rolls 20/9, needs 8: hit for 14 (161 left)
+  Ranger Skyfall Trork Doctor Witch: rolls 20/9, needs 6: hit for 14 (19 left)
+  Aberrant Brute Bite Healer: rolls 16, needs 7: hit for 39 (0 left)
+round 17
+  Trork Doctor Witch Dark Mend on Trork Doctor Witch (56)
+  Ranger guards
+  Aberrant Brute Heavy Swing Ranger: rolls 17/8, needs 7: hit, guarded: a graze for 16 (19 left)
+round 18
+  Trork Doctor Witch Hex Ranger: rolls 18/4, needs 8: graze for 11 (8 left)
+  Ranger guards
+  Aberrant Brute Sweep Ranger: rolls 15/20, needs 7: hit, guarded: a graze for 9 (0 left)
+-> lost in 18 rounds, flips 0, downs 7
+stage 1: Tank 84/84 Warrior 60/60 Ranger 48/48 Healer 54/54 | Trork Warrior 61, Wolf 45, Skeleton Archer (swift) 50 | potions 0 food 2 dice 0
+order: Skeleton Archer 28, Ranger 21, Tank 15, Wolf 12, Warrior 10, Healer 9, Trork Warrior 7
+round 1
+  Skeleton Archer Shot Ranger: rolls 12, needs 9: hit, sidestepped: a graze for 19 (29 left)
+  Ranger Aimed Shot Trork Warrior: rolls 5/19, flips a 2, needs 9: crit for 24 (37 left)
+  Tank Shield Bash Trork Warrior: rolls 4/15, needs 9: hit for 4 (33 left)
+    Trork Warrior: stagger
+  Wolf Howl
+  Warrior: Onrush
+  Warrior Heavy Blow Trork Warrior: rolls 5/11, needs 9: hit for 20 (13 left)
+  Warrior Strike Trork Warrior: rolls 17/20, flips a 1, needs 9: crit for 23 (0 left)
+  Healer Mend (12 each)
+round 2
+  Skeleton Archer Shot Ranger: rolls 9, needs 9: hit for 45 (0 left)
+  Tank Shield Bash Wolf: rolls 19, needs 8: hit for 8 (37 left)
+    Wolf: stagger
+  Wolf Bite Tank: rolls 13/18 -5, needs 11: graze for 19 (65 left)
+  Warrior Heavy Blow Wolf: rolls 2, needs 8: a miss
+  Healer guards
+round 3
+  Skeleton Archer Shot Healer: rolls 6/9, needs 9: graze for 9 (45 left)
+  Tank Strike Wolf: rolls 3, needs 8: a miss
+  Wolf Pounce Healer: rolls 17/5, needs 7: graze for 8 (37 left)
+  Warrior Heavy Blow Wolf: rolls 8, needs 8: hit for 20 (17 left)
+  Healer Strike Wolf: rolls 13, needs 6: hit for 6 (11 left)
+    Wolf: dazzled
+round 4
+  Skeleton Archer Shot Healer: rolls 13, needs 9: hit for 38 (0 left)
+  Tank guards
+  Wolf Bite Tank: rolls 14/1, needs 11: a miss
+  Warrior Heavy Blow Wolf: rolls 13, needs 8: hit for 20 (0 left)
+round 5
+  Skeleton Archer Shot Tank: rolls 1/17, needs 11: a miss
+  Tank Shield Bash Skeleton Archer: rolls 16, needs 8: hit for 20 (30 left)
+    Skeleton Archer: stagger
+    Tank: a weakness, 3 mana back
+  Warrior Execute Skeleton Archer: rolls 19, needs 8: crit for 58 (0 left)
+-> won in 5 rounds, flips 2, downs 2
+stage 2: Tank 84/84 Warrior 60/60 Ranger 48/48 Healer 54/54 | Wolf 45, Trork Warrior 61, Zombie 67 | potions 3 food 2 dice 1
+order: Wolf 26, Zombie 24, Healer 21, Warrior 17, Tank 15, Ranger 10, Trork Warrior 7
+round 1
+  Wolf Howl
+  Zombie Bite Warrior: rolls 11/6, needs 9: graze for 17 (43 left)
+  Healer Daybreak Zombie: rolls 10, needs 5: it cowers
+  Warrior: Onrush
+  Warrior Heavy Blow Trork Warrior: rolls 13/9, needs 9: hit for 20 (41 left)
+  Warrior Strike Trork Warrior: rolls 18/9, needs 9: hit for 11 (30 left)
+  Tank Bastion
+  Ranger Aimed Shot Trork Warrior: rolls 13/3, needs 9: hit for 15 (15 left)
+  Trork Warrior Bite Tank: rolls 2/11, needs 11: hit for 19 (65 left)
+round 2
+  Wolf Bite Tank: rolls 15/2, needs 11: hit for 19 (46 left)
+  Zombie cowers
+  Healer Strike Trork Warrior: rolls 14/3, needs 9: hit for 6 (9 left)
+    Trork Warrior: dazzled
+  Ranger: Follow Shot
+  Ranger Strike Trork Warrior: rolls 18/13, needs 9: crit for 14 (0 left)
+    Ranger's Kill Draw: 0 mana back
+  Warrior Heavy Blow Wolf: rolls 17, flips a 4, needs 8: hit for 20 (25 left)
+  Tank: Grit (63)
+  Tank Strike Zombie: rolls 15, needs 4: hit for 8 (59 left)
+  Ranger Aimed Shot Wolf: rolls 18/17, needs 8: hit for 15 (10 left)
+round 3
+  Wolf Pounce Healer: rolls 6/13, needs 7: hit for 32 (22 left)
+  Zombie Bite Tank: rolls 9, needs 11: graze for 14 (49 left)
+  Healer Revival (16 each)
+  Warrior Strike Wolf: rolls 10, needs 8: hit for 11 (0 left)
+  Tank Shield Bash Zombie: rolls 12, needs 4: hit for 8 (51 left)
+    Zombie: stagger
+  Ranger: Steady
+  Ranger Aimed Shot Zombie: rolls 19/6, flips a 2, needs 4: crit for 24 (27 left)
+round 4
+  Zombie Bite Tank: rolls 7/8 -5, needs 11: a miss
+  Healer Strike Zombie: rolls 8, needs 5: hit for 8 (19 left)
+    Zombie: dazzled
+  Warrior Heavy Blow Zombie: rolls 12, needs 4: hit for 20 (0 left)
+-> won in 4 rounds, flips 2, downs 0
+  Tank at level 2: Stubborn | Watchman | Iron Hide, takes Iron Hide I
+  Warrior at level 2: Riposte | Keen Edge | Grudge, takes Riposte I
+  Ranger at level 2: nothing to offer, takes a potion
+  Healer at level 2: Kindly Light | Watchful | Fortune, takes Watchful I
+stage 3: Tank 70/90 Warrior 65/66 Ranger 48/48 Healer 42/60 | Wolf (armoured) 79, Wolf 45, Skeleton Archer 50 | potions 5 food 2 dice 1
+order: Wolf 25, Wolf 23, Warrior 21, Skeleton Archer 21, Ranger 20, Tank 12, Healer 7
+round 1
+  Wolf Pounce Ranger: rolls 18/6, needs 7: hit, sidestepped: a graze for 18 (30 left)
+  Wolf Bite Warrior: rolls 17, needs 9: hit for 36 (29 left)
+  Warrior: Onrush
+  Warrior Execute Wolf: rolls 9, needs 8: hit for 41 (38 left)
+  Warrior Heavy Blow Wolf: rolls 1, needs 8: a miss
+  Skeleton Archer Shot Healer: rolls 19, needs 9: hit for 44 (0 left)
+  Ranger guards
+  Tank Shield Bash Wolf: rolls 19, needs 8: hit for 10 (35 left)
+    Wolf: stagger
+round 2
+  Wolf Pounce Ranger: rolls 19, needs 7: hit, guarded: a graze for 9 (21 left)
+  Wolf Howl
+  Warrior guards
+  Skeleton Archer Shot Ranger: rolls 19/10, needs 9: hit for 26 (0 left)
+  Tank Shield Bash Wolf: rolls 18, flips a 3, needs 8: hit for 10 (28 left)
+    Wolf: stagger
+round 3
+  Wolf Bite Warrior: rolls 18/7 -5, needs 9: a miss
+  Wolf Pounce Tank: rolls 19 -5, needs 11: hit for 42 (28 left)
+  Warrior guards
+  Skeleton Archer Shot Warrior: rolls 15/1, needs 9: a miss
+  Tank: Grit (46)
+  Tank guards
+round 4
+  Wolf Pounce Tank: rolls 4, needs 11: a miss
+  Wolf Bite Warrior: rolls 1/6, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Wolf: rolls 5, needs 8: graze for 6 (29 left)
+  Warrior guards
+  Skeleton Archer Shot Tank: rolls 14/8, needs 11: graze for 10 (36 left)
+  Tank guards
+round 5
+  Wolf Bite Warrior: rolls 13/13, needs 9: hit for 18 (11 left)
+  Wolf Pounce Tank: rolls 4, needs 11: a miss
+  Warrior drinks a potion (37)
+  Warrior Heavy Blow Wolf: rolls 3, needs 8: a miss
+  Skeleton Archer Shot Tank: rolls 2/16, needs 11: a miss
+  Tank Strike Wolf: rolls 12, needs 8: hit for 10 (19 left)
+round 6
+  Wolf Howl
+  Wolf Bite Tank: rolls 11/6, needs 11: hit for 42 (0 left)
+  Warrior guards
+  Skeleton Archer Shot Warrior: rolls 4/2, needs 9: a miss
+round 7
+  Wolf Pounce Warrior: rolls 1, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Wolf: rolls 18, needs 8: hit for 13 (15 left)
+  Wolf Bite Warrior: rolls 19, needs 9: hit for 18 (19 left)
+  Warrior drinks a potion (45)
+  Warrior Strike Wolf: rolls 13, needs 8: hit for 13 (2 left)
+  Skeleton Archer Shot Warrior: rolls 13, needs 9: hit for 44 (1 left)
+round 8
+  Wolf Pounce Warrior: rolls 13/18, needs 9: hit for 36 (0 left)
+-> lost in 8 rounds, flips 1, downs 4
+run Tank+Warrior+Ranger+Healer: cleared 2 lost 5,3 bought 6 mins 33.59833333333333

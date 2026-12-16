@@ -124,6 +124,9 @@ public final class Unit {
     /** (C3) The seats whose Grudge marks it; attacks its Step In covered this round; Second Sight's uses this fight; the round its Thread Turner was used (-1: none). */
     public final java.util.Set<Integer> marks = new java.util.HashSet<>();
     public int stepsRound, allyFlipsUsed, foeFlipRound = -1;
+    /** (R2, the Ranger) Kill Draw waiting for her next shot; Steady on this turn's shot; her Follow Shot used this round; the turns of a Quarry on this enemy. */
+    public boolean killdraw, steadied, followed;
+    public int quarry;
     public boolean guard;
     public double shield;
     public int shieldT, rally;
@@ -202,6 +205,7 @@ public final class Unit {
                 case PAYBACK -> Param.param(k, this, "PAYBACK") != 0;
                 case AFTERGLOW -> Param.param(k, this, "AFTERGLOW") != 0;
                 case VIGIL -> Param.param(k, this, "VIGIL") != 0;
+                case FOLLOW_SHOT -> Param.param(k, this, "FOLLOW_AT") != 0;
             };
             if (!on) r = null;
         }
@@ -247,6 +251,7 @@ public final class Unit {
     }
 
     public static Unit hero(Rules k, UnitDef def, int level) {
+        if ("RANGER".equals(def.needs) && k.RANGER == 0) throw new IllegalArgumentException("the " + def.name + " needs RANGER=1");     // the model's class_t
         return new Unit(k, def, level, PARTY, k.HERO_BASE + k.PER_LEVEL * (level - 1) + gear(k, level), 1.0, 1.0, 0.0,
                 level / k.HERO_TRAIT_EVERY, true);
     }
@@ -313,6 +318,8 @@ public final class Unit {
         guardSided = false;
         marks.clear();
         stepsRound = 0;
+        killdraw = steadied = followed = false;
+        quarry = 0;
         allyFlipsUsed = 0;
         foeFlipRound = -1;
         dazzle = 0;

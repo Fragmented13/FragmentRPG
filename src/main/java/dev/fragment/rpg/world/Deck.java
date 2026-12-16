@@ -229,7 +229,7 @@ final class Deck {
         else if (s.strike) lines.add(new BattleHud.Line("Mana", "+" + Math.round(k.STRIKE_FLOW * u.flow), BattleHud.BLUE));
         else lines.add(new BattleHud.Line("Cost", s.cost == 0 ? "Free" : s.cost + " mana", BattleHud.BLUE));
         lines.add(new BattleHud.Line("Target", switch (s.target) {
-            case ONE -> "One enemy";
+            case ONE, ENEMY -> "One enemy";
             case ALL -> "Every enemy";
             case ALLY -> "One ally";
             case ALLIES -> "The party";

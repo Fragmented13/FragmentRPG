@@ -19,13 +19,10 @@ kinds = list(M.PARTIES)
 for a in sys.argv[1:]:
     if a.startswith("parties="):
         kinds = a.split("=", 1)[1].split(",")
-        for kind in kinds:                  # a party written out: heroes/allies, a plus between names
-            if kind not in M.PARTIES:
-                h, _, al = kind.partition("/")
-                M.PARTIES[kind] = (tuple(x for x in h.split("+") if x), tuple(x for x in al.split("+") if x))
-                M.HEROES_IN[kind] = len(M.PARTIES[kind][0])
     elif "=" in a:
         M.setting(*a.split("=", 1))
+for kind in kinds:                          # a party written out: the model's written_party (after the keys: RANGER)
+    M.written_party(kind)
 n = int(args[0]) if args else 300
 for kind in kinds:
     rng = M.Rng(77)

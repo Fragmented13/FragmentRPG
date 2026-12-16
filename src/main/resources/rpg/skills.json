@@ -40,5 +40,11 @@
  {"name": "Crush", "cost": 0, "mult": 2.0},
  {"name": "Volley", "cost": 0, "mult": 0.7, "target": "all", "reach": "arrow", "area": "back"},
  {"name": "Pounce", "cost": 0, "mult": 1.0, "leap": true},
- {"name": "Daybreak", "cost": 0, "kind": "hold", "stat": "magic", "target": "all", "element": "light"}
+ {"name": "Daybreak", "cost": 0, "kind": "hold", "stat": "magic", "target": "all", "element": "light"},
+ {"name": "Aimed Shot", "cost": 6, "mult": 1.7, "reach": "arrow"},
+ {"name": "Pinning Shot", "cost": 8, "mult": 1.1, "kw": "stagger", "chance": 0.35, "turns": 2, "reach": "arrow"},
+ {"name": "Arrow Rain", "cost": 12, "mult": 0.7, "target": "all", "reach": "arrow", "area": "back"},
+ {"name": "Quarry", "cost": 6, "kind": "mark", "target": "enemy", "turns": 3, "reach": "arrow"},
+ {"name": "Piercing Shot", "cost": 10, "mult": 1.5, "reach": "arrow", "area": "line"},
+ {"name": "Skyfall", "cost": 0, "mult": 1.3, "target": "all", "reach": "arrow"}
 ]

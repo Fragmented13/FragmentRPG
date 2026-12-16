@@ -937,7 +937,7 @@ public final class Run {
         for (Door x : Door.values()) d.addProperty(x.word, tally.doors[x.ordinal()]);
         t.add("doors", d);
         JsonObject pw = new JsonObject();
-        for (UnitDef.Power x : UnitDef.Power.values()) pw.addProperty(x.label, tally.powers[x.ordinal()]);
+        for (UnitDef.Power x : UnitDef.Power.COUNTED) pw.addProperty(x.label, tally.powers[x.ordinal()]);
         t.add("powers", pw);
         JsonObject sty = new JsonObject();
         for (UnitDef.Style x : UnitDef.Style.values()) sty.addProperty(x.word, tally.styles[x.ordinal()]);
