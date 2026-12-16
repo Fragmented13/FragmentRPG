@@ -211,8 +211,8 @@ final class Battle {
         this.elite = elite;
         this.supplies = road != null ? road.run().supplies : new Supplies(2);
         this.camera = new BattleCamera(player);
-        this.options.speed = plugin.speed;
-        this.options.reduced = plugin.calm;
+        this.options.speed = plugin.speed(player.getUuid());
+        this.options.reduced = plugin.calm(player.getUuid());
     }
 
     // ================================================================================= starting
@@ -1180,6 +1180,7 @@ final class Battle {
     String winNow() {
         if (state != State.CHOOSING || fight == null || fight.over()) return "Wait for a turn of yours.";
         if (flipDie >= 0) return "Answer the flip first.";
+        skipped = true;                  // a fight won by command earns no unlock
         for (Unit e : fight.foes) {
             e.affix = null;
             e.hp = 0;

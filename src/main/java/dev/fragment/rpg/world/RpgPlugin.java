@@ -34,9 +34,25 @@ public final class RpgPlugin extends JavaPlugin {
     private ScheduledExecutorService ticker;
     private Look look;
     private Kit kit;
-    /** The speed and reduced motion the next fight starts with (/rpg speed, /rpg calm). */
-    volatile double speed = 1;
-    volatile boolean calm;
+    /** Each player's speed and reduced motion for their next fight (/rpg speed, /rpg calm): their own, not the server's. */
+    private final java.util.Map<java.util.UUID, Double> speeds = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Map<java.util.UUID, Boolean> calms = new java.util.concurrent.ConcurrentHashMap<>();
+
+    double speed(java.util.UUID player) {
+        return speeds.getOrDefault(player, 1.0);
+    }
+
+    void speed(java.util.UUID player, double s) {
+        speeds.put(player, s);
+    }
+
+    boolean calm(java.util.UUID player) {
+        return calms.getOrDefault(player, false);
+    }
+
+    void calm(java.util.UUID player, boolean on) {
+        calms.put(player, on);
+    }
 
     public RpgPlugin(JavaPluginInit init) {
         super(init);
