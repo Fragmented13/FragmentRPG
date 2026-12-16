@@ -3241,3 +3241,43 @@ Angel's "Continue" (06:13 his time) restarted the work after the usage limit.
   `docs/prompts.md`); nothing reads it yet. Prompts for the elements and the balance pass are in `docs/prompts.md`.
 
 Open: `night/m1` (the model's refactor) is still running; then the cards. `docs/status.md` has the order.
+
+## 2026-12-16, 05:50 to 08:25 Central: 0.2.0, the cards, installed (booted, not seen)
+
+The same night's word of Angel's. Two Opus agents built from written prompts, each in its own worktree, one on the
+model and one on Java; the main session wrote the pool and its spec, measured, merged, and shipped.
+
+- **The model's refactor** (`night/m1`, five commits, `M1-REPORT.md`): name tables became fields of skills and
+  creatures; the run's state is kept per seat (each member's own Step In and Vigil; two of a class now play right);
+  `param(u, key)`, `ustat`, `sparam` over `u.mods`; the Dec 13 upgrades and the subclass prices as data. Every fixture
+  byte for byte, and the proposal keys printing the same characters as before, except `coop-nh` (two Warriors had
+  shared one upgrade entry).
+- **Java's twin** (`night/j2`, `night/j3`; `J2-REPORT.md`, `J3-REPORT.md`): state per seat, `Param`, subclass prices
+  (`TRADES`) held to the model by `run_log_trades.txt`, and the run's first question in three levels (`firstQuestion`:
+  0 never, 1 only "start as", 2 also the class and the companions). Two Tanks with a Mage and a Healer went from
+  56.5% to 66.0% once the second Step In worked (200 runs, the agent's reading).
+- **The cards** (`rules/content/cards.json`: 28 cards, five upgrades and two knots a class, and four evolutions;
+  `docs/prompts.md`, "Growth as data", has every field). C1 in the model (`C1-REPORT.md`): the loader, `paint` with
+  twelve verbs, the offer and the pick with their draws in a fixed order, evolutions and their deeds, `CARDS`.
+  C2 in Java (`night/j4`, `C2-REPORT.md`): `Cards`, `CardRun`, `Paint`, the road's CARDS and EVOLVE questions from
+  the pieces the learn and style questions use, a painted card said over its holder, save shape 6 with migrations
+  from every older shape. One fix of the pool after C1's notes: Quake Blow's rider is read 3 lower (its `chance` had
+  made it sure).
+- **Measured** in the model, 1,000 runs: with the cards at the enemies' numbers of Dec 13, four heroes clear 70.2%
+  and the Mage with allies 71.8%; with enemies 2% harder (`NORMAL.dmg` and `MINIBOSS.dmg` 1.826, `BOSS.dmg` 2.091)
+  67.7% and 66.4%. That is the set `play`, which the game plays; the model's defaults are unchanged for now. Read
+  again in the Java simulator on main, `tune 1000 play`: 67.7, 66.4, without a healer 65.1 and 63.2. One class alone
+  is not balanced: the Warrior with Bear, Wolf, Owl 58.8, the Healer with Bear and two Wolves 41.8, the Tank with
+  two Wolves and the Owl 36.3. So `firstQuestion` ships at 1 and the class question waits for the balance pass.
+- **0.2.0**: on main after the merge, `mvn -o -q package` exit 0 with 343 tests, 0 failures; `check_d20.py` 3,773
+  pass, 0 fail; `export_d20.py --check` current for six files; `odds_d20.py` 0 differ. Jar 6,054,388 bytes, sha256
+  `9a80061d06048b49faea4676867cdb5b5efe9f01299c41c0a6d1b17b30b12ef0`, the same on the PC. Validation boot exit 0, no
+  FAIL. Full boot on a copy of RPGTEST exit 0 with `Loaded pack: Fragment:RPG`, `FragmentRPG 0.2.0: ...`, `Enabled
+  plugin Fragment:RPG`, `Shutdown completed!`. Every world's newest log ended closed. Installed as
+  `UserData/Mods/FragmentRPG-0.2.0.jar`; 0.1.51 moved beside 0.1.50 in `FragmentDev/old_versions/`. **Not seen in
+  his game**: the two questions, the card's word over its holder and a painted crit are proven on our own layout
+  arithmetic and against the game's command builder only.
+- **Not done, on purpose**: `play` as the model's default (it moves every default fixture); pictures for the cards
+  (each shows the Strike's picture); the twelve other cards and eight other evolutions of the review's pools.
+
+Open: `night/m1` goes on with the elements and the balance keys in the model. `docs/status.md` has the order.
