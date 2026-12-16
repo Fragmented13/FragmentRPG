@@ -942,6 +942,7 @@ public final class Fight {
                 if (k.CARDS != 0) {             // the evolutions' deeds, counted per hero (seat) in the run
                     if (chilled && tgt.side == Unit.ENEMIES) cdeed(att, "chill_kills");
                     if (tgt.undead && s.smite) cdeed(att, "undead_smites");
+                    cdeed(att, "kills:" + s.name);      // any skill's kills (an evolved skill keeps its base's name)
                 }
             }
             if (c != null && tgt.hp == 0) {
