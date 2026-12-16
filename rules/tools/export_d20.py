@@ -172,9 +172,22 @@ ROLE["Trork Doctor Witch"] = dict(role="normal", fromStage=4)
 ROLE["Aberrant Brute"] = dict(role="mini")
 ROLE["Trork Chieftain"] = dict(role="boss")
 assert list(M.ENEMIES)[:5] == M.POOL and set(ROLE) == set(M.ENEMIES)
-# the cards (Dec 16): rules/content/cards.json, copied as it is; both sides read that one file
+# the cards (Dec 16): rules/content/cards.json, copied as it is; both sides read that one file. A class whose cards the
+# Java rules cannot read yet (CARDS_HELD) has its cards and evolutions left out of the copy: the Ranger's pool (C5,
+# Dec 17) is in the model alone until C6 ports its verb (edge), its conditions (tgt_aims, follow, tgt_quarry) and its
+# switch (KILL_FREE); C6 empties this list, and the copy is then the file itself again. The file is kept in
+# json.dumps(indent=1)'s own form, so that the copy without those rows is byte for byte what it would be had they
+# never been written.
+CARDS_HELD = ()                     # (C6, Dec 17) Java reads the Ranger's pool: nothing is held
 with open(M.CARD_FILE, encoding="utf-8") as f:
-    write("cards.json", f.read())
+    card_text = f.read()
+card_data = json.loads(card_text)
+assert json.dumps(card_data, indent=1) + "\n" == card_text, "rules/content/cards.json is not in json.dumps(indent=1)'s form"
+if CARDS_HELD:
+    card_data["cards"] = [c for c in card_data["cards"] if c["cls"] not in CARDS_HELD]
+    card_data["evolutions"] = [e for e in card_data["evolutions"] if e["cls"] not in CARDS_HELD]
+    card_text = json.dumps(card_data, indent=1) + "\n"
+write("cards.json", card_text)
 write("creatures.json", rows([unit(n, t, extra=ROLE[n], enemy=True) for n, t in M.ENEMIES.items()]))
 # the set the game plays (Dec 16): the model's SETS[PLAY], its keys as setting() takes them (KIND.key for an enemy
 # kind's number); Java's Rules.play() lays it over the defaults, which every test and fixture still uses

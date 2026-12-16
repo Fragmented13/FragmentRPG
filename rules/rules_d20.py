@@ -306,6 +306,7 @@ D = dict(
     FOE_FLIP=0,         # (C3) 1: once a round the holder's flip may turn an enemy's hit on a party member (Thread Turner)
     ANCHOR=0,           # (C3) while he guards, the neighbour with the smallest share of health takes this share less
     STEP_SHIELD=0,      # (C3) an ally Step In first covers in a round gets a shield of this share of his full health
+    KILL_FREE=0,        # (C5) 1: while a Kill Draw's die waits, the shot that will spend it costs no mana (Chain of Kills)
     # parties, the acts and the chosen defence (the review of Dec 16; docs/prompts.md), each neutral by default
     SEATS=0,            # 1: enemies grow by the party's seats' weights (SEAT_W): health by COOP_HP and damage by SEAT_STEP
     SEAT_STEP=0.223,    # for each weight past the first; 0: today's rule, heroes after the first by COOP_HP, COOP_DMG
@@ -520,7 +521,8 @@ OWNER = {"ECHO": ("react", "Afterglow"), "AFTERGLOW": ("react", "Afterglow"), "P
          "PAYBACK_HEAVY": ("react", "Payback"), "OVERHEAL_SHIELD": ("kinds", ("heal", "revive")),
          "DAWN_MEND": ("power", "Daybreak"), "GRIT_FREE": ("power", "Grit"), "heal": ("kinds", ("heal", "revive")),
          "shield": ("kinds", ("shield", "bulwark")),
-         "ONRUSH_SIDE": ("power", "Onrush"), "STEP_SHIELD": ("react", "Step In"), "step_count": ("react", "Step In")}
+         "ONRUSH_SIDE": ("power", "Onrush"), "STEP_SHIELD": ("react", "Step In"), "step_count": ("react", "Step In"),
+         "FOLLOW_AT": ("react", "Follow Shot"), "KILL_FREE": ("shooter", None)}
 FLIP_KEYS = ("flips", "ALLY_FLIPS", "ALLY_FLIP_D4", "FOE_FLIP")    # of no use to a hero whose price sets its flips to 0
 
 # ---- cards that paint (the review of Dec 16): rules/content/cards.json, read at import
@@ -533,12 +535,15 @@ with open(CARD_FILE, encoding="utf-8") as _f:
 CARDS = {c["id"]: c for c in CARD_DATA["cards"]}          # in the file's order
 EVOS = {e["id"]: e for e in CARD_DATA["evolutions"]}
 VERBS = ("more", "crit", "status", "tick", "end", "goad", "skip", "lose_action", "mend", "d4", "mana", "strike",
-         "afterglow", "spread", "mark", "unmark", "turn_on_holder")
+         "afterglow", "spread", "mark", "unmark", "turn_on_holder", "edge")       # edge (C5): Second Shaft
 STATUSES = ("burn", "chill", "buffet", "stagger")
 WHENS = ("any", "lands", "hit", "crit", "graze", "miss", "kill")
 IFS = ("skill", "reach", "element", "target", "tgt_status", "att_status", "tgt_kind", "afterglow", "once", "at",
-       "tgt_marked", "covered")
+       "tgt_marked", "covered", "tgt_aims", "follow", "tgt_quarry")     # the last three (C5): the Ranger's cards
 DEEDS = ("chill_kills", "buffets", "undead_smites")     # and "kills:<skill name>": enemies that skill killed
+
+
+CLASSES = tuple(HEROES) + ("Ranger",)    # the classes a card may belong to (the Ranger's are dealt only with RANGER=1)
 
 
 def card_errors(data):
@@ -574,6 +579,8 @@ def card_errors(data):
                     err.append("%s: skill %r" % (at, v))
                 if k == "once" and v not in ("turn", "round", "fight"):
                     err.append("%s: once %r" % (at, v))
+                if k == "tgt_aims" and v != "back":
+                    err.append("%s: tgt_aims %r" % (at, v))
             for d in r.get("do", []):
                 if d.get("verb") not in VERBS:
                     err.append("%s: verb %r" % (at, d.get("verb")))
@@ -581,7 +588,7 @@ def card_errors(data):
                     if x not in STATUSES:
                         err.append("%s: status %r" % (at, x))
     for c in data["cards"]:
-        if c.get("kind") not in ("up", "knot") or c.get("cls") not in HEROES:
+        if c.get("kind") not in ("up", "knot") or c.get("cls") not in CLASSES:
             err.append("%s: kind or class" % c.get("id"))
         for m in c.get("mods", []):
             if not key_ok(m.get("key", "")):
@@ -757,6 +764,8 @@ class Unit(R0.Unit):
         self.allyflips_used, self.foeflip_round = 0, None     # (C3) Second Sight's uses, Thread Turner's round
         self.killdraw = self.steadied = self.followed = False    # (Ranger) Kill Draw waiting; Steady this turn; Follow
         self.quarry = 0                     # Shot used this round. Turns a Ranger's Quarry has left on this enemy
+        self.quarry_by = None               # (C5) the seat of the Ranger who laid it
+        self.killfree = False               # (C5) the waiting higher of two came from a Kill Draw (not a card's edge)
         self.painted, self.skip, self.d4_owed = {}, 0, False    # rows fired (once), actions to lose, a d4 owed
         # the seat that laid each status (E1): a party member's index, or an enemy's slot; None: nobody yet
         self.burn_by = self.chill_by = self.buffet_by = self.stag_by = self.dazzle_by = None
@@ -782,7 +791,8 @@ PARAM_KEYS = ("POWER_USES", "GRIT", "GRIT_BELOW", "ONRUSH", "DRAW", "DRAW_BELOW"
               "ICE_LOSE", "ICE_FROM", "ICE_TO", "BERSERK", "BERSERK_AT", "BERSERK_BOTH", "SMITE", "CRUSADE_COVER",
               "JUG_MAX", "JUG_DMG", "JUG_ARMOUR", "SEER_LOW", "SEER_HIGH",
               "PAYBACK_HEAVY", "OVERHEAL_SHIELD", "DAWN_MEND", "GRIT_FREE",
-              "ONRUSH_SIDE", "ALLY_FLIPS", "ALLY_FLIP_D4", "FOE_FLIP", "ANCHOR", "STEP_SHIELD")
+              "ONRUSH_SIDE", "ALLY_FLIPS", "ALLY_FLIP_D4", "FOE_FLIP", "ANCHOR", "STEP_SHIELD",
+              "FOLLOW_AT", "KILL_FREE")         # (C5) the Ranger's reaction's threshold, Chain of Kills
 STAT_KEYS = ("armour", "ward", "max_hp", "max_mana", "flips", "sides", "taken", "flow", "taunt", "step_count",
              "crit_face", "heal", "shield")    # crit_face: the crit starts this many faces lower (never below 17);
 #                                              heal, shield: a share more on the heals and shields the unit makes
@@ -992,12 +1002,32 @@ def row_fires(u, cid, r, i, row, c):
         return False
     if "afterglow" in cond and bool(cond["afterglow"]) != bool(c.get("afterglow")):
         return False
+    if cond.get("tgt_aims") == "back" and not aims_back(tgt):
+        return False
+    if cond.get("follow") and not c.get("follow"):
+        return False
+    if cond.get("tgt_quarry") and not (tgt.quarry > 0 and tgt.quarry_by == att.slot):
+        return False
     if "once" in cond:
         mark = {"fight": 1, "round": _CLOCK[0], "turn": _CLOCK[1]}[cond["once"]]
         if u.painted.get((cid, i)) == mark:
             return False
         u.painted[(cid, i)] = mark
     return True
+
+
+def aims_back(e):
+    """(C5) Does this enemy's shown move, as the party sees it this round, aim at a back-rank member of the other side
+    (a member not in_front: with no front standing nobody is behind) or take the back rank in its area? A creature
+    that shows nothing, or will not act on it (it cowers; a hard Stagger), does not."""
+    if e.hp <= 0 or not e.intents or e.cower > 0 or (e.stag and not D["STAGGER_SOFT"]):
+        return False
+    skl, tgt = e.intents[0]
+    if skl["kind"] != "attack":
+        return False
+    if skl["target"] == "all":
+        return any(not in_front(p) for p in areas(e, skl, e.opp)[0])
+    return tgt is not None and tgt.hp > 0 and not in_front(tgt)
 
 
 def most_hurt(team):
@@ -1080,8 +1110,8 @@ def do_verbs(u, cid, r, row, c, verbs, log, res):
             if p is not None:
                 p.d4_owed = True
                 say("%s has a d4 on its next roll" % p.name)
-        elif v == "mana":
-            got = x * (u.max_mana if d.get("of") == "max" else sparam(u, skl, "cost"))
+        elif v == "mana":                   # of cost: what the move cost (C5: nothing, when Chain of Kills made it free)
+            got = x * (u.max_mana if d.get("of") == "max" else c.get("paid", sparam(u, skl, "cost")))
             u.mana = min(u.max_mana, u.mana + got)
             say("%d mana back" % got)
         elif v == "afterglow" and not c.get("afterglow"):
@@ -1105,6 +1135,10 @@ def do_verbs(u, cid, r, row, c, verbs, log, res):
                 say("%s's %s passes to %s" % (tgt.name, st, f.name))
         elif v == "unmark":
             tgt.marks.discard(u.slot)
+        elif v == "edge":                   # (C5) the holder's next shot keeps the higher of two: Kill Draw's own state
+            if not u.killdraw:
+                u.killdraw = True
+                say("the next shot keeps the higher of two")
         elif v == "strike" and not c.get("free"):
             if u not in c["strikes"]:
                 c["strikes"].append(u)
@@ -1269,6 +1303,16 @@ def steady_pays(u, s, t):
 def shoots(u):
     """Is u a hero whose shots ignore COVER and carry Kill Draw (the Ranger)?"""
     return u.hero and u.name == "Ranger"
+
+
+def cost_of(u, s):
+    """What a move costs u: its cost, or nothing for a shot that will spend a Kill Draw's waiting die while u holds
+    Chain of Kills (KILL_FREE; C5). A die a card's edge set (Second Shaft) does not make it free."""
+    c = sparam(u, s, "cost")
+    if c and u.killdraw and u.killfree and param(u, "KILL_FREE") and shoots(u) and s["kind"] == "attack" and (
+            reach(u, s) == "arrow"):
+        return 0
+    return c
 
 
 def cands(u, skl, team):
@@ -1479,6 +1523,20 @@ def chances(need, rneed, mode, small, spell, frm=20):
     return _CH[key]
 
 
+def hit_in(att, tgt, skl, lo, hi):
+    """(C5) The chance that att's move on tgt is a hit or a crit whose die, as it lies, shows lo to hi: a paint row's
+    faces and its "when hit", for the simulated player."""
+    spell, need, rneed, mode, small, off = rolled(att, tgt, skl)
+    key = ("in", need + off, mode, small, spell, crit_from(att, tgt), lo, hi)
+    if key not in _CH:
+        faces = range(1, 21)
+        kept = list(faces) if mode == 0 else [max(a, b) if mode > 0 else min(a, b) for a in faces for b in faces]
+        n = sum(1 for k in kept for x in _D4[small] if lo <= k <= hi and degree(k, k + x, need + off, spell,
+                                                                                    crit_from(att, tgt)) >= HIT)
+        _CH[key] = n / float(len(kept) * len(_D4[small]))
+    return _CH[key]
+
+
 def odds(att, tgt, skl, guard=None):
     """Is att's move on tgt a spell, and the odds of its roll (a Stagger's 5 off is 5 more to meet)."""
     spell, need, rneed, mode, small, off = rolled(att, tgt, skl, guard)
@@ -1671,6 +1729,7 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
     pglow = []                          # (C3) the Afterglows a paint fires, played when the move is whole
     follows = []                        # (Ranger) Follow Shots this move called, played when it is whole
     shot = shoots(att) and reach(att, skl) == "arrow"     # a Ranger's shot: Kill Draw's terms
+    paid = cost_of(att, skl)            # what the move cost (C5: nothing when Chain of Kills made the shot free)
     weak_hit = False                    # a blow of this move landed on a weakness (E2)
     paints = painter(att, skl)
     for group in groups:
@@ -1685,7 +1744,7 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
                     log and log("    %s's Shield Wall: %s is shielded" % (s.name, t.name))
         terms = [rolled(att, t, skl) for t in group]       # the roll's terms, read once, before a Step In is spent
         if shot and att.killdraw:       # Kill Draw's higher of two is spent by the shot it sits on
-            att.killdraw = False
+            att.killdraw = att.killfree = False
         modes = [t[3] for t in terms]
         fate = att.fate
         if fate is None and att.style == "seer" and att.portent and max(att.portent) >= param(att, "SEER_HIGH"):
@@ -1807,7 +1866,7 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
                 res["st"]["omen_guarded" if tgt.guard else "omen_eaten"] = res["st"].get(
                     "omen_guarded" if tgt.guard else "omen_eaten", 0) + 1
             c = dict(att=att, tgt=tgt, skl=skl, deg=deg, kept=kept, before=statuses(tgt), hit=hit, strikes=strikes,
-                     free=free, dmg=dmg, glows=pglow) if paints else None
+                     free=free, dmg=dmg, glows=pglow, follow=follow, paid=paid) if paints else None
             res["deg"][att.side][deg] += 1
             if tgt.side == 0:
                 res["at"][0 if in_front(tgt) else 1] += 1
@@ -2068,9 +2127,9 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
         log and log("  %s: Payback" % pay.name)
         attack(pay, [att], SK["Heavy Blow"] if param(pay, "PAYBACK_HEAVY") else SK["Strike"], rng, log, res)
     if shot and any(t.hp == 0 and t.killer is att for t in targets):     # Kill Draw: the shot's cost back, and the next
-        back = D["KILL_DRAW"] * sparam(att, skl, "cost")                     # shot keeps the higher of two
-        att.mana = min(att.max_mana, att.mana + back)
-        att.killdraw = True
+        back = D["KILL_DRAW"] * paid                                         # shot keeps the higher of two
+        att.mana = min(att.max_mana, att.mana + back)                        # (what it cost: a free shot gives none)
+        att.killdraw = att.killfree = True
         res["st"]["killdraw"] = res["st"].get("killdraw", 0) + 1
         log and log("    %s's Kill Draw: %d mana back" % (att.name, back))
     for r, f in follows:                # Follow Shot: a Strike of hers at the foe, on its own d20
@@ -2279,6 +2338,7 @@ def attack_value(u, f, s, wake=True):
         v += (1.0 - pm) * D["WEAK_MANA"] * sparam(u, s, "cost") * 0.5
     if f.cower > 0 and wake:    # a blow frees a creature that cowers, unless it kills it
         v -= (1.0 - pm - kill) * f.cower * 0.7 * max(f.power, f.magic)
+    own_st = 0.0                # the chance its own rider Staggers f, beside which a card's Stagger is counted (C5)
     if s["kw"]:
         w = weak_to(u, f, s)
         ch = (0.0 if w < 0 and D["RESIST_RIDER"] else (1.0 - pm) if w > 0 or sparam(u, s, "chance") >= 1.0
@@ -2286,6 +2346,7 @@ def attack_value(u, f, s, wake=True):
         if D["REACT"]:
             v += lay_worth(u, f, s, ch)
         if s["kw"] == "stagger" and f.steady == 0 and not f.stag:
+            own_st = ch
             v += ch * (stagger_worth(f, u.team) if D["STAGGER_SOFT"] else 1.2 * max(f.power, f.magic))
         elif s["kw"] == "burn" and f.burn_t == 0:
             v += ch * min(f.hp, K["BURN_MULT"] * u.magic * seen_turns(u, s))
@@ -2293,9 +2354,35 @@ def attack_value(u, f, s, wake=True):
             v += ch * seen_turns(u, s) * 0.125 * max(f.power, f.magic) * f.acts()
         elif s["kw"] == "buffet" and f.buffet == 0:     # about two more blows a round land on it, each a d4 better
             v += ch * min(f.hp, seen_turns(u, s) * 2.0 * 0.125 * max(u.power, u.magic) * 1.3)
+    if u.cards and f.steady == 0 and not f.stag:     # (C5) Warning Shot: a card's Stagger on an enemy aiming at the back
+        ps = warning_stagger(u, f, s)
+        if ps > own_st:
+            v += (ps - own_st) * (stagger_worth(f, u.team) if D["STAGGER_SOFT"] else 1.2 * max(f.power, f.magic))
     if f.aura and any(x.hp > 0 and x is not f for x in f.team):
         return v * D["P_WITCH"]         # a witch who chants for the others is the first target
     return v * (1.15 if f.t.get("heals") else 1.0)
+
+
+def warning_stagger(u, f, s):
+    """(C5) The simulated player's reading of a card that Staggers an enemy whose shown move aims at the back rank
+    (Warning Shot): the chance one of u's own rows that asks "tgt_aims back" and lays a Stagger on its target fires
+    on this move at f (its faces at u's rank, a hit or a crit, its skill and reach). Other rows are not read here."""
+    p = 0.0
+    for cid, r, i, row in rows_for(u, s, "own"):
+        cond = row.get("if", {})
+        if cond.get("tgt_aims") != "back" or row["when"] != "hit" or not any(
+                d["verb"] == "status" and d.get("s") == "stagger" and not d.get("who") for d in row["do"]):
+            continue
+        if "skill" in cond and s["name"] not in cond["skill"]:
+            continue
+        if "reach" in cond and {"melee": "blade"}.get(reach(u, s), reach(u, s)) != cond["reach"]:
+            continue
+        if not aims_back(f):
+            continue
+        fc = row["faces"]
+        lo, hi = fc[r - 1] if isinstance(fc[0], list) else fc
+        p = max(p, hit_in(u, f, s, lo, hi))
+    return p
 
 
 _ANSWERS = {"chill": ("earth",), "burn": ("light", "storm"), "stagger": ("storm",)}
@@ -2454,12 +2541,12 @@ def choose_action(u, party, foes, state):
             v = sum(0.6 * p.max_hp for p in party if p.hp <= 0) + sum(
                 min(u.magic * sparts(u, s, "mult")[0] * sparts(u, s, "mult")[1] * mend_more(u), p.max_hp - p.hp) * 0.8
                 for p in allies)
-        if sparam(u, s, "cost") <= u.mana:
+        if cost_of(u, s) <= u.mana:     # (C5) a shot Chain of Kills makes free is within reach, and she knows it
             if s["name"] == "Strike":
                 strike_at = len(opts)
             consider(v, "skill", s, tgt)
         elif v > best_locked:
-            best_locked, locked_cost = v, sparam(u, s, "cost")
+            best_locked, locked_cost = v, cost_of(u, s)
     short = locked_cost - u.mana - u.flow           # what next turn's Flow alone leaves missing
 
     def gain(g):
@@ -2577,7 +2664,7 @@ def act(u, party, foes, rng, state, log, res, again=False):
     else:
         if s is u.sig:
             u.sigc = -K["SIG_PER_ACTION"]
-        u.mana -= sparam(u, s, "cost")
+        u.mana -= cost_of(u, s)
         if s["name"] == "Strike":
             u.mana = min(u.max_mana, u.mana + K["STRIKE_FLOW"] * u.flow * ustat(u, "flow", 1.0) * D["STRIKE_FLOW_BY"].get(u.name, 1.0))
         k = s["kind"]
@@ -2630,6 +2717,7 @@ def act(u, party, foes, rng, state, log, res, again=False):
             log and log("  %s %s" % (u.name, s["name"]))
         elif k == "mark":                   # Quarry
             tgt.quarry = max(tgt.quarry, int(sparam(u, s, "turns")))
+            tgt.quarry_by = u.slot
             log and log("  %s %s on %s" % (u.name, s["name"], tgt.name))
         if k in ("taunt", "bastion"):
             u.taunt = max(u.taunt, sparam(u, s, "turns") + ustat(u, "taunt", 0))
@@ -3163,6 +3251,8 @@ def of_use(p, key, names):
             return any(SK[n]["kind"] == "attack" and SK[n]["target"] == val for n in names)
         return sel in names
     what, val = OWNER.get(key, (None, None))
+    if what == "shooter":
+        return shoots(p)
     if what == "react":
         return p.react == val
     if what == "power":
@@ -3245,6 +3335,12 @@ def row_use(p, row, names):
     if (cond.get("afterglow") or any(d["verb"] == "afterglow" for d in row["do"])) and p.react != "Afterglow":
         return False
     if cond.get("covered") and p.react != "Step In":
+        return False
+    if cond.get("follow") and p.react != "Follow Shot":     # (C5) the Ranger's: her reaction, her Quarry, her die
+        return False
+    if cond.get("tgt_quarry") and not any(SK[n]["kind"] == "mark" for n in names):
+        return False
+    if any(d["verb"] == "edge" for d in row["do"]) and not shoots(p):
         return False
     if any(d["verb"] == "tick" for d in row["do"]) and not _burns(p, names):
         return False

@@ -695,8 +695,8 @@ check("taken, armour and flips on the unit itself", (round(M.damage(zz, wall, M.
 
 # ---- cards that paint (Dec 16, prompt C1): the file, the loader and its modifiers
 import copy as _copy
-check("the card file: 40 cards and 8 evolutions (C3: twelve and four more), every name known to the model",
-      (len(M.CARDS), len(M.EVOS), M.card_errors(M.CARD_DATA)), (40, 8, []))
+check("the card file: 50 cards and 10 evolutions (C3: twelve and four more; C5: the Ranger's ten and two), every name known to the model",
+      (len(M.CARDS), len(M.EVOS), M.card_errors(M.CARD_DATA)), (50, 10, []))
 bad = _copy.deepcopy(M.CARD_DATA)
 bad["cards"][0]["mods"][0]["key"] = "mult@colour:red"
 bad["cards"][1]["paints"][0]["do"][0]["verb"] = "push"
@@ -1389,6 +1389,193 @@ lines = []
 M.attack(rg, foes3, M.SK["Skyfall"], M.Rng(seed_for(12)), lines.append, tally())
 rolls_ = [l.split("rolls ")[1].split(",")[0] for l in lines if l.startswith("  Ranger Skyfall ")]
 check("Skyfall: one roll, read by each foe", (len(rolls_), len(set(rolls_))), (3, 1))
+# ---- the Ranger's pool (C5, Dec 17): each card and each new piece on loaded dice, with RANGER=1 and CARDS=1
+D["CARDS"] = 1
+
+
+def rcards(rg, cards):
+    rg.cards = dict(cards)
+    rg.mods = M.card_mods(rg)
+    M.restat(rg)
+
+
+rg, (tk,), (zc,) = ranger_side(["Trork Chieftain"], front="Tank")
+cf_rg = M.crit_from(rg, zc)
+check("(her own crit face is 18 or more at level 9, so a 16 or a 17 is a hit, not a crit, in what follows)", cf_rg >= 18, True)
+# Warning Shot: the condition tgt_aims back, the verb status stagger
+zc.intents = [[M.SK["Bite"], rg]]
+check("tgt_aims back: a one-target move shown at a back-rank member matches, one at the front does not",
+      (M.aims_back(zc), (zc.intents.__setitem__(0, [M.SK["Bite"], tk]), M.aims_back(zc))[1]), (True, False))
+zc.intents = [[M.SK["Bite"], rg]]
+zc.cower = 1
+check("... a creature that cowers shows nothing", M.aims_back(zc), False)
+zc.cower = 0
+
+
+def ws(rank, face, aim_back=True, holder=True):
+    rg, (tk,), (zc,) = ranger_side(["Trork Chieftain"], front="Tank")
+    zc.intents = [[M.SK["Bite"], rg if aim_back else tk]]
+    rcards(rg, {"Warning Shot": rank} if holder else {})
+    lines = []
+    M.attack(rg, [zc], M.SK["Aimed Shot"], M.Rng(seed_for(face)), lines.append, tally())
+    return zc.stag, lines
+
+
+check("Warning Shot I: a 16 that hits an enemy aiming at the back rank Staggers it; a 15 does not",
+      (ws(1, 16)[0], "    Ranger's Warning Shot: Trork Chieftain: stagger" in ws(1, 16)[1], ws(1, 15)[0]), (True, True, False))
+check("... at II a 15 does, at III a 14 does; at the front rank's member, or without the card, nothing",
+      (ws(2, 15)[0], ws(3, 14)[0], ws(3, 16, aim_back=False)[0], ws(1, 16, holder=False)[0]), (True, True, False, False))
+# the simulated player reads Warning Shot's Stagger
+rg, (tk,), (zc,) = ranger_side(["Trork Chieftain"], front="Tank")
+zc.intents = [[M.SK["Bite"], rg]]
+plain_v = M.attack_value(rg, zc, M.SK["Aimed Shot"])
+rcards(rg, {"Warning Shot": 1})
+ws_p = M.warning_stagger(rg, zc, M.SK["Aimed Shot"])
+check("the simulated player counts Warning Shot's Stagger: the chance of a hit on 16 to 20 (one die, 5 faces) ...",
+      round(ws_p, 6), round(sum(1 for k in range(16, 21) if M.degree(k, k, M.rolled(rg, zc, M.SK["Aimed Shot"])[1], False,
+                                                                       M.crit_from(rg, zc)) >= HIT) / 20.0, 6))
+check("... and the shot at an enemy aiming at the back rank is worth more for it",
+      M.attack_value(rg, zc, M.SK["Aimed Shot"]) > plain_v, True)
+zc.intents = [[M.SK["Bite"], tk]]
+check("... nothing when the enemy aims at the front", M.warning_stagger(rg, zc, M.SK["Aimed Shot"]), 0.0)
+
+
+# Second Shaft: the verb edge, and at II half the shot's cost back, once a turn
+def shaft(rank, face, skl="Aimed Shot", n=1):
+    rg, (tk,), foes_ = ranger_side(["Trork Chieftain"] * n, front="Tank")
+    for f in foes_:                     # too much health to die of it (a kill would be Kill Draw's)
+        f.hp = f.max_hp = 10000
+    rcards(rg, {"Second Shaft": rank})
+    rg.mana = 20.0
+    lines = []
+    M.attack(rg, foes_, M.SK[skl], M.Rng(seed_for(face)), lines.append, tally())
+    return rg, lines
+
+
+rg, lines = shaft(1, 20)
+check("verb edge (Second Shaft I): a crit of her shot gives her next shot the higher of two, Kill Draw's own state",
+      (rg.killdraw, rg.killfree, "    Ranger's Second Shaft: the next shot keeps the higher of two" in lines, rg.mana),
+      (True, False, True, 20.0))
+check("... the next shot reads two dice, and spends it", (M.rolled(rg, zc, M.SK["Aimed Shot"])[3],
+      (M.attack(rg, [zc], M.SK["Strike"], M.Rng(seed_for(3)), None, tally()), rg.killdraw)[1]), (1, False))
+check("... a hit that is no crit gives nothing", shaft(1, 16)[0].killdraw, False)
+check("Second Shaft II: a crit also gives half the shot's cost back", shaft(2, 20)[0].mana, 20.0 + 0.5 * M.SK["Aimed Shot"]["cost"])
+check("... once a turn: Arrow Rain's crit on three gives it once", shaft(2, 20, "Arrow Rain", 3)[0].mana,
+      20.0 + 0.5 * M.SK["Arrow Rain"]["cost"])
+rg, (tk,), (zc,) = ranger_side(["Trork Chieftain"], front="Tank")
+zc.hp = zc.max_hp = 10000
+M.attack(rg, [zc], M.SK["Aimed Shot"], M.Rng(seed_for(20)), None, tally())
+check("... without the card a crit gives nothing", rg.killdraw, False)
+# Chain of Kills: the switch KILL_FREE
+rg, (tk,), (z1, z2) = ranger_side(["Ghoul", "Ghoul"], front="Tank")
+rcards(rg, {"Chain of Kills": 1})
+rg.killdraw = rg.killfree = True
+free_ = M.cost_of(rg, M.SK["Aimed Shot"])
+rg.killfree = False
+edge_ = M.cost_of(rg, M.SK["Aimed Shot"])
+check("KILL_FREE (Chain of Kills): while a Kill Draw's die waits her shot costs nothing; a die an edge set does not",
+      (M.param(rg, "KILL_FREE"), free_, edge_), (1, 0, M.SK["Aimed Shot"]["cost"]))
+rcards(rg, {})
+rg.killfree = True
+check("... without the card it costs what it costs", M.cost_of(rg, M.SK["Aimed Shot"]), M.SK["Aimed Shot"]["cost"])
+rcards(rg, {"Chain of Kills": 1})
+rg.killdraw = rg.killfree = True
+z1.hp, rg.mana = 1, 0.0
+check("... the simulated player knows: with no mana she may still loose Aimed Shot",
+      any(s["name"] != "Strike" and M.cost_of(rg, s) <= rg.mana for s in rg.kit if s["kind"] == "attack"), True)
+M.attack(rg, [z1], M.SK["Aimed Shot"], M.Rng(seed_for(18)), None, tally())
+check("... a free shot that kills gives back what it cost (nothing), and the next waits free again",
+      (z1.hp, rg.mana, rg.killdraw, rg.killfree), (0, 0.0, True, True))
+
+
+# Marked Prey: the conditions follow and tgt_quarry
+def prey(follow, by_her=True, holder=True, stag=False, quarry=True):
+    rg, (tk,), (zc,) = ranger_side(["Trork Chieftain"], front="Tank")
+    rcards(rg, {"Marked Prey": 1} if holder else {})
+    zc.quarry, zc.quarry_by = (3, rg.slot if by_her else tk.slot) if quarry else (0, None)
+    zc.stag = stag
+    lines = []
+    M.attack(rg, [zc], M.SK["Strike"], M.Rng(seed_for(12)), lines.append, tally(), follow=follow)
+    return "crit (painted)" in lines[0]
+
+
+check("follow and tgt_quarry (Marked Prey): her Follow Shot that hits her Quarry is a crit",
+      (prey(True), prey(False), prey(True, by_her=False), prey(True, holder=False)), (True, False, False, False))
+check("C5b, Marked Prey's second row: her Follow Shot that hits a staggered enemy is a crit, no Quarry needed; "
+      "not a plain shot, not without the card, not on an enemy neither staggered nor her Quarry",
+      (prey(True, stag=True, quarry=False), prey(False, stag=True, quarry=False), prey(True, holder=False, stag=True, quarry=False),
+       prey(True, quarry=False)), (True, False, False, False))
+# Heartseeker: an evolution's rows, tgt_status stagger and tgt_quarry
+hs_skill = dict(M.SK["Aimed Shot"], evo="Heartseeker")
+
+
+def heart(face, stag=False, aim=None):
+    rg, (tk,), (zc,) = ranger_side(["Trork Chieftain"], front="Tank")
+    zc.stag = stag
+    zc.intents = [[M.SK["Bite"], rg if aim == "back" else tk]] if aim else []
+    lines = []
+    M.attack(rg, [zc], hs_skill, M.Rng(seed_for(face)), lines.append, tally())
+    return "crit (painted)" in lines[0]
+
+
+check("Heartseeker: a 17 that hits a staggered enemy is a crit; a 16 is not, nor a 17 on an enemy that is neither",
+      (heart(17, stag=True), heart(16, stag=True), heart(17)), (True, False, False))
+check("C5b, Heartseeker's second row: a 17 that hits an enemy whose shown move aims at her back rank is a crit; "
+      "a 16 is not, nor a 17 on one aiming at the front",
+      (heart(17, aim="back"), heart(16, aim="back"), heart(17, aim="front")), (True, False, False))
+check("Hailstorm: Arrow Rain reads the better side of the die after the first target", M.EVOS["Hailstorm"]["fields"],
+      {"rest_best_side": 1})
+# Pinning Rain
+rg, (tk,), gh = ranger_side(["Ghoul", "Ghoul"], front="Tank")
+rcards(rg, {"Pinning Rain": 1})
+M.attack(rg, gh, M.SK["Arrow Rain"], M.Rng(seed_for(15)), None, tally())
+s15 = [g.stag for g in gh]
+rg, (tk,), gh = ranger_side(["Ghoul", "Ghoul"], front="Tank")
+rcards(rg, {"Pinning Rain": 1})
+M.attack(rg, gh, M.SK["Arrow Rain"], M.Rng(seed_for(14)), None, tally())
+check("Pinning Rain: Arrow Rain Staggers each enemy it hits on 15 or more, not on 14", (s15, [g.stag for g in gh]),
+      ([True, True], [False, False]))
+# the ups that are numbers
+rg, (tk,), (zc,) = ranger_side(["Trork Chieftain"], front="Tank")
+pin_need = M.rolled(rg, zc, M.SK["Pinning Shot"])[2]
+base_mana, base_uses = rg.max_mana, M.param(rg, "POWER_USES")
+rcards(rg, {"Keen Fletching": 3, "Barbed Heads": 2, "Deep Quiver": 2, "Swift Nock": 2, "Steadier": 2})
+check("Keen Fletching III, Barbed Heads II, Deep Quiver II, Swift Nock II, Steadier II move their numbers",
+      (round(M.sparam(rg, M.SK["Aimed Shot"], "mult"), 6), M.rolled(rg, zc, M.SK["Pinning Shot"])[2], M.sparam(rg, M.SK["Pinning Shot"], "graze_kw"),
+       round(rg.max_mana, 6), round(M.param(rg, "FOLLOW_AT"), 6), M.param(rg, "POWER_USES")),
+      (round(M.SK["Aimed Shot"]["mult"] * 1.3, 6), pin_need - 3, 0, round(base_mana * 1.2, 6), 0.3, base_uses + 2))
+rcards(rg, {"Barbed Heads": 3})
+check("... Barbed Heads III: read 4 lower, and its Stagger lands on a graze too",
+      (M.rolled(rg, zc, M.SK["Pinning Shot"])[2], M.sparam(rg, M.SK["Pinning Shot"], "graze_kw")), (pin_need - 4, 1))
+check("the new names are known, and a tgt_aims other than back is refused",
+      (M.card_errors(M.CARD_DATA), len(M.card_errors(dict(M.CARD_DATA, cards=[dict(M.CARDS["Warning Shot"], paints=[
+          dict(M.CARDS["Warning Shot"]["paints"][0], **{"if": {"tgt_aims": "front"}})])], evolutions=[])))), ([], 1))
+rg9 = M.hero("Ranger", 9)
+check("C5b: Marked Prey is of use at every level from 3 (Pinning Shot carried), with or without Quarry on her bar",
+      [lv for lv in range(3, 16) if not M.card_fits(M.hero("Ranger", lv), M.CARDS["Marked Prey"], M.carried("Ranger", lv))], [])
+# the offer for a Ranger: 2,000 offers or more, no dead card, never one card twice, a knot by the third offer it could be
+r_offers = r_dead = r_twice = 0
+r_waits = []
+for seed in range(300):
+    rng = M.Rng(5000 + seed)
+    state = dict(cards={}, knotwait={}, potions=0)
+    for lv in range(2, 16, 2):
+        p = M.hero("Ranger", lv - 1)
+        names = M.carried("Ranger", lv)
+        got = state["cards"].get(0, {})
+        could = any(c["cls"] == "Ranger" and c["kind"] == "knot" and c["id"] not in got and all(got.get(n, 0) for n in c["needs"])
+                    and M.card_fits(p, c, names) for c in M.CARD_DATA["cards"])
+        M.offer_cards(p, 0, lv, state, rng)
+        ids = state["offers"][-1][3]
+        r_offers += 1
+        r_dead += sum(1 for i in ids if not M.card_fits(p, M.CARDS[i], names))
+        r_twice += len(ids) != len(set(ids))
+        r_waits += [state["knotwait"].get(0, 0)] if could else []
+        assert all(M.CARDS[i]["cls"] == "Ranger" for i in ids)
+check("a Ranger's offers: 2,000 or more, her cards alone, no dead card, never one card twice",
+      (r_offers >= 2000, r_dead, r_twice), (True, 0, 0))
+check("... a knot that may be taken is shown by the third offer it could be", (len(r_waits) > 100, max(r_waits)), (True, 2))
+D["CARDS"] = 0
 D["RANGER"] = 0
 # ---- enemies that ask for an answer (B1, Dec 17), on loaded dice
 def etally():

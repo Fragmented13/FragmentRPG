@@ -412,7 +412,7 @@ public final class Fight {
         } else if (!u.kit.contains(s)) {
             return u.name + " does not know " + s.name;
         }
-        if (Param.sparam(u, s, "cost") > u.mana) return "not enough mana for " + s.name;
+        if (Dice.costOf(k, u, s) > u.mana) return "not enough mana for " + s.name;     // (C6) a shot Chain of Kills makes free
         Unit t = o.target;
         if (s.kind == Skill.Kind.ATTACK && s.target == Skill.Target.ALL) {
             if (t != null && (t.hp <= 0 || !foes.contains(t))) return s.name + " needs an enemy that stands, or no target";
@@ -476,7 +476,7 @@ public final class Fight {
         Unit tgt = o.target;
         List<Unit> live = Dice.living(foes), allies = Dice.living(party);
         if (s == u.sig) u.sigc = -k.SIG_PER_ACTION;
-        u.mana -= Param.sparam(u, s, "cost");
+        u.mana -= Dice.costOf(k, u, s);
         if (s.strike) u.mana = Math.min(u.maxMana, u.mana + k.STRIKE_FLOW * u.flow * Param.ustat(u, "flow", 1.0) * k.STRIKE_FLOW_BY.get(u.name, 1.0));
         int slot = tgt != null ? tgt.slot : -1;
         switch (s.kind) {
@@ -565,6 +565,7 @@ public final class Fight {
             case TAUNT -> log.action(u, s, null);
             case MARK -> {                      // (R2) Quarry: the party's crit is QUARRY_FACES lower against it
                 tgt.quarry = Math.max(tgt.quarry, (int) Param.sparam(u, s, "turns"));
+                tgt.quarryBy = u.slot;          // (C6) Marked Prey's "tgt_quarry"
                 log.quarry(u, s, tgt);
             }
             case HOLD -> throw new IllegalArgumentException(s.name + " is a class power: order it as one");
@@ -826,6 +827,7 @@ public final class Fight {
      * own attack: nothing is drawn for it. A creature an Ice Mage has chilled draws no Chill d4 (it keeps the lower die).
      */
     private Roll roll(Unit att, List<Unit> targets, Skill s) {
+        double paid = Dice.costOf(k, att, s);          // (C6) what the move cost, read before Kill Draw's die is spent
         List<Unit> steps = new ArrayList<>(1);         // whose Step Ins stand by this roll, each once
         for (Unit t : targets) {
             Unit by = Dice.stepsIn(k, att, t);
@@ -844,7 +846,7 @@ public final class Fight {
             terms[i] = Dice.rolled(k, att, targets.get(i), s, false);
             two |= terms[i].mode() != 0;
         }
-        if (att.killdraw && Dice.shoots(att) && Dice.reach(k, att, s) == Dice.Reach.ARROW) att.killdraw = false;     // (R2) spent by the shot it sits on
+        if (att.killdraw && Dice.shoots(att) && Dice.reach(k, att, s) == Dice.Reach.ARROW) att.killdraw = att.killfree = false;     // (R2) spent by the shot it sits on
         int fate = att.fate;
         if (fate == 0 && s.kind != Skill.Kind.HOLD && att.style == UnitDef.Style.SEER && att.kept != null && !att.kept.isEmpty()
                 && Collections.max(att.kept) >= Param.param(k, att, "SEER_HIGH")) {
@@ -871,6 +873,7 @@ public final class Fight {
         if (att.style == UnitDef.Style.DAWN && att.dawn && s.smite) result.dawnSmites++;
         Roll r = new Roll(k, att, s, targets, terms, dice, chill, bless, buffs);
         r.steps = List.copyOf(steps);
+        r.paid = paid;
         for (Unit step : steps) {       // the round's first attack on another party member: read, and so used
             step.stepped = true;
             step.stepsRound++;
@@ -1053,7 +1056,11 @@ public final class Fight {
                 else result.omenEaten++;
             }
             Paint.Blow c = paints ? new Paint.Blow(att, tgt, s, o.degree, o.kept, hitList, queued, r.free, o.damage) : null;
-            if (c != null) c.glows = pglow;
+            if (c != null) {
+                c.glows = pglow;
+                c.follow = r.follow;            // (C6) Marked Prey's "follow"; what the move cost, for "mana of cost"
+                c.paid = r.paid;
+            }
             result.degrees[att.side][o.degree]++;
             if (tgt.side == Unit.PARTY) result.aimed[Dice.inFront(tgt) ? 0 : 1]++;
             if (tgt.reaction == UnitDef.Reaction.PAYBACK && !tgt.paid && att.side == Unit.ENEMIES && o.kept <= Param.param(k, tgt, "PAYBACK")) {
@@ -1324,9 +1331,9 @@ public final class Fight {
             boolean killed = false;                                                 // shot keeps the higher of two
             for (Unit t : r.targets) killed |= t.hp == 0 && t.killer == att;
             if (killed) {
-                double back = k.KILL_DRAW * Param.sparam(att, s, "cost");
+                double back = k.KILL_DRAW * r.paid;           // (C6) what it cost: a free shot gives none
                 att.mana = Math.min(att.maxMana, att.mana + back);
-                att.killdraw = true;
+                att.killdraw = att.killfree = true;
                 result.killDraws++;
                 log.killDraw(att, back);
             }
