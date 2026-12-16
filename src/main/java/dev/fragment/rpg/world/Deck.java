@@ -268,12 +268,42 @@ final class Deck {
         List<BattleHud.Line> lines = new ArrayList<>();
         lines.add(new BattleHud.Line("Health", e.hp + " / " + e.maxHp, null));
         lines.add(new BattleHud.Line("Armour", e.armour + ", Ward " + e.ward, null));
-        if (k.ELEMENTS != 0) {
+        BattleHud.Line told = told(e);
+        if (k.ELEMENTS != 0 && told != null) {      // (B1) four lines at most: weak and resists share one, the trick has the last
+            lines.add(new BattleHud.Line("Weak", words(e.weak) + "; resists " + words(e.resist).toLowerCase(java.util.Locale.ROOT), null));
+        } else if (k.ELEMENTS != 0) {
             lines.add(new BattleHud.Line("Weak", words(e.weak), null));
             lines.add(new BattleHud.Line("Resists", words(e.resist), null));
         }
+        if (told != null) lines.add(told);
         String kind = "Enemy  \u00b7  " + (e.rank == UnitDef.Rank.FRONT ? "Front" : "Back") + (e.big ? "  \u00b7  Boss" : "");
         return new BattleHud.Card("Skill_Lock", e.name, kind, lines, "Click it to aim", "");
+    }
+
+    /**
+     * (B1) The one line an enemy's card gives what B1 made of it, or null (every key off): a winding Omen and how it
+     * breaks, or that it broke; the Brute's Bloat; the Chieftain's Bloodrage; the witch's Chant; a Zombie that stands; a
+     * Ghoul's Rend.
+     */
+    BattleHud.Line told(Unit e) {
+        for (dev.fragment.rpg.rules.Intent it : e.intents) {
+            if (!it.told) continue;
+            if (it.broken) return new BattleHud.Line("Omen", it.skill.name + ": broken", null);
+            return new BattleHud.Line("Omen", it.skill.name + (it.brace > 0 ? ": " + Math.max(0, it.pips) + " hits or a Stagger break it"
+                    : ": a Stagger breaks it"), null);
+        }
+        if (k.BLOAT != 0 && e.name.equals(Unit.BRUTE)) return new BattleHud.Line("Bloat", e.bloat + " of " + k.BLOAT + " blade hits: then Burst", null);
+        if (k.CHIEF_WILD == 2 && e.name.equals(Unit.CHIEFTAIN)) {
+            return new BattleHud.Line("Bloodrage", dev.fragment.rpg.rules.Dice.bloodrage(k, e) ? "Wild now: two dice, both ways"
+                    : "Wild at " + Math.round(100 * e.enrage) + "% health", null);
+        }
+        if (k.AURA == 2 && e.name.equals(Unit.WITCH)) {
+            boolean shows = !e.intents.isEmpty() && e.intents.get(0).skill.kind == Skill.Kind.CHANT;
+            return new BattleHud.Line("Chant", e.chantLeft > 0 ? "Her side adds a d4 now" : shows ? "Shown: her side adds a d4" : "Told a turn ahead", null);
+        }
+        if (k.STAND >= 16 && e.stands) return new BattleHud.Line("Stands", "Unless fire, light, a crit or " + k.STAND + "+", null);
+        if (k.NUMB_ANY != 0 && e.numbs) return new BattleHud.Line("Rend", "Numbs on any hit", null);
+        return null;
     }
 
     /** Elements in words: "Fire and light", "Ice"; "Nothing" for none. */

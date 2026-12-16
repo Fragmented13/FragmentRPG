@@ -52,6 +52,9 @@ public final class StagePlayer implements FightLog {
         double shield;
         boolean burn, chill, buffet, stag, guard, cover, taunt, rally, numb, cower, dazzle, marked;
         boolean plate = true, down;
+        /** (B1) The words on an enemy's plate tag: its Omen ("winds up 3", "broken"), its Bloat ("bloat 2/3"), Bloodrage, a Chant. */
+        String omen, bloat;
+        boolean rage, chanting;
     }
 
     private static final class Hit {
@@ -81,6 +84,8 @@ public final class StagePlayer implements FightLog {
         boolean dazzled;
         /** With the elements: "Weak" or "Resisted", said over the target where a reaction's name is said. */
         String elementWord;
+        /** (B1) Said over the target where a reaction's name is: "Broken" when the blow broke its Omen, "Burst" when it bloated. */
+        String omenWord;
         /** What the second landing is called: the Mage's Afterglow, or a Sunburst's Burn landing at once. */
         String glowWord = "Afterglow";
         /** A vengeful elite hit its killer as it fell: whom, how hard, the health it left. */
@@ -106,6 +111,8 @@ public final class StagePlayer implements FightLog {
         final List<Unit> stood = new ArrayList<>();
         final List<Unit> showsWho = new ArrayList<>();
         final List<String> showsWhat = new ArrayList<>();
+        /** (B1) The intents shown, beside showsWho (null for a move Bloat changed): an Omen's name is said as it is shown. */
+        final List<Intent> showsIt = new ArrayList<>();
 
         /** An attack or a Daybreak whose roll is not told yet: it waits for a flip. */
         boolean waits() {
@@ -183,11 +190,97 @@ public final class StagePlayer implements FightLog {
         if (act != null) {                      // its next move after acting, or a move a Taunt has turned
             act.showsWho.add(enemy);
             act.showsWhat.add(text);
+            act.showsIt.add(intent);
         } else if (roundAt >= 0) {              // the round opens: one after another
-            put(roundAt + roundShown++ * actions.small("intent", 1), Cue.Kind.PLATE, "intent", enemy, null, 0, NONE, NONE, text);
+            int at = roundAt + roundShown++ * actions.small("intent", 1);
+            put(at, Cue.Kind.PLATE, "intent", enemy, null, 0, NONE, NONE, text);
+            omenShown(enemy, intent, at);
         } else {                                // after a lost action: it shows a new move
-            put(lastTick == enemy ? lastTickAt + 300 : cursor, Cue.Kind.PLATE, "intent", enemy, null, 0, NONE, NONE, text);
+            int at = lastTick == enemy ? lastTickAt + 300 : cursor;
+            put(at, Cue.Kind.PLATE, "intent", enemy, null, 0, NONE, NONE, text);
+            omenShown(enemy, intent, at);
         }
+    }
+
+    /** (B1) An Omen begins: its name is said over its maker as it is shown, and its plate says it winds up. */
+    private void omenShown(Unit enemy, Intent intent, int at) {
+        if (!intent.told) return;
+        say(at, enemy, intent.skill.name);
+        tells(enemy, at);
+    }
+
+    /** (B1) The blow just told broke the target's Omen: "Broken" is said over it where a reaction's name is said. */
+    @Override
+    public void omenBroken(Unit enemy, Intent omen) {
+        Hit h = lastHit(enemy);
+        if (h != null) h.omenWord = "Broken";
+        else say(begin(0), enemy, "Broken");
+    }
+
+    /** (B1) Bloat: the Brute's shown move is Burst now; its name is said over him and his plate shows it. */
+    @Override
+    public void bloats(Unit brute, Intent burst) {
+        Act a = !queued.isEmpty() ? queued.get(queued.size() - 1) : act;
+        Hit h = lastHit(brute);
+        if (a != null) {
+            a.showsWho.add(brute);
+            a.showsWhat.add(burst.skill.name);
+            a.showsIt.add(null);
+        } else {
+            put(begin(0), Cue.Kind.PLATE, "intent", brute, null, 0, NONE, NONE, burst.skill.name);
+        }
+        if (h != null) h.omenWord = burst.skill.name;
+        else say(begin(0), brute, burst.skill.name);
+    }
+
+    /** (B1) A broken Omen's turn: its maker does nothing, told as a lost action is ("Broken"). */
+    @Override
+    public void omenFizzles(Unit enemy, Intent omen) {
+        lost(enemy, "Broken", "breaks " + enemy.name);
+    }
+
+    /** (B1) An Omen still winding waits a turn more. */
+    @Override
+    public void windsUp(Unit enemy, Intent omen) {
+        lost(enemy, "Winds up", "winds up " + enemy.name);
+    }
+
+    /** (B1) A Stagger cancelled the witch's Chant. */
+    @Override
+    public void chantCut(Unit witch, Skill chant) {
+        lost(witch, "Chant cancelled", "chant cancelled " + witch.name);
+    }
+
+    /** (B1) The witch's Chant: her move's name, a cast, and "Chanting" on her plate until her next turn. */
+    @Override
+    public void chants(Unit witch, Skill chant) {
+        closeTurn();
+        closeActs();
+        int at = begin(0);
+        int length = actions.small("sip", opt.speed);
+        put(at, Cue.Kind.PANEL, "skill-name", witch, null, length, NONE, NONE, chant.name);
+        put(at, Cue.Kind.CLIP, "cast", witch, null, 0, NONE, NONE, null);
+        say(at, witch, chant.name);
+        sound(at, "windup", 0, null);
+        sync(witch, at + 300);
+        tells(witch, at + 300);
+        end(chant.name + ": " + witch.name, witch, null, at, length, -1);
+    }
+
+    /** A turn that does nothing, told as a lost action is: dazed, a word over it, the strip on. */
+    private void lost(Unit unit, String word, String beat) {
+        closeTurn();
+        int at = begin(0);
+        put(at, Cue.Kind.CLIP, "dazed", unit, null, 0, NONE, NONE, null);
+        say(at, unit, word);
+        sound(at, "stagger", 0, null);
+        sync(unit, at);
+        tells(unit, at);
+        int length = actions.small("stagger", opt.speed);
+        put(at + length / 2, Cue.Kind.PANEL, "strip", null, null, 0, NONE, NONE, "next");
+        lastTick = unit;
+        lastTickAt = at;
+        end(beat, unit, null, at, length, -1);
     }
 
     @Override
@@ -834,12 +927,17 @@ public final class StagePlayer implements FightLog {
         for (int i = 0; i < x.showsWho.size(); i++) {               // a Taunt turns the shown moves as it lands; a new move waits for the settle
             Unit e = x.showsWho.get(i);
             put(e == u ? tSettle : tHit, Cue.Kind.PLATE, "intent", e, null, 0, NONE, NONE, x.showsWhat.get(i));
+            if (x.showsIt.get(i) != null) omenShown(e, x.showsIt.get(i), e == u ? tSettle : tHit);
         }
 
         // settle
         put(tSettle, Cue.Kind.CAMERA, "return", null, null, Math.min(p.settle, actions.cameraReturn), NONE, NONE, null);
         for (Unit o : hidden) if (see(o).plate) put(tSettle, Cue.Kind.PLATE, "show", o, null, 0, NONE, NONE, null);
         state(u, tSettle);
+        if (b1()) {                     // (B1) the plates' words as the action left them: pips, Bloat, Bloodrage, a Chant
+            tells(u, tSettle);
+            for (Hit h : x.hits) tells(h.target, tSettle);
+        }
         mana(u, tSettle);
         charge(u, tSettle);
         put(tSettle, Cue.Kind.PANEL, "strip", null, null, 0, NONE, NONE, "next");
@@ -920,6 +1018,7 @@ public final class StagePlayer implements FightLog {
         // what answered the blow by name, said even when it kills: a reaction, a weakness or a resist, the cards that painted
         if (h.reacted != null) say(answer + 100, h.reactBy, h.reacted);    // a reaction: "Icebreak" over the one who struck
         if (h.elementWord != null) say(answer + 100, tgt, h.elementWord);  // the elements: "Weak" or "Resisted" over the target
+        if (h.omenWord != null) say(answer + (h.elementWord != null ? 350 : 100), tgt, h.omenWord);     // (B1) "Broken", "Burst"
         for (int i = 0; i < h.paintBy.size(); i++) {      // the cards that painted on it: "Mage's Scorch"
             say(answer + 150 + 250 * (i + (h.reacted != null ? 1 : 0)), h.paintBy.get(i), h.paintBy.get(i).name + "'s " + h.paintCard.get(i));
         }
@@ -1092,6 +1191,41 @@ public final class StagePlayer implements FightLog {
         sh.dazzle = flag(u, at, "dazzled", sh.dazzle, u.dazzle > 0);
         sh.marked = flag(u, at, "marked", sh.marked, !u.marks.isEmpty());       // (C3) Grudge's mark, a word on its plate
         sh.cower = flag(u, at, "cowers", sh.cower, u.cower > 0);
+    }
+
+    /** (B1) Is any of the keys on whose words an enemy's plate may carry? With all of them off nothing here writes a cue. */
+    private boolean b1() {
+        return k.omens() || k.CHIEF_WILD == 2 || k.AURA == 2;
+    }
+
+    /**
+     * (B1) An enemy plate's words as the rules stand now: its Omen ("winds up 3", "winds up" with no pips; "broken" while
+     * a broken one is still shown), its Bloat ("bloat 2/3"), "bloodrage" while it holds, "chanting" while her Chant does;
+     * and with Omens on, the Buffet a break leaves.
+     */
+    private void tells(Unit u, int at) {
+        if (u.side != Unit.ENEMIES || !b1()) return;
+        Shown sh = see(u);
+        if (sh.down && u.hp <= 0) return;
+        String omen = null;
+        for (Intent it : u.intents) {
+            if (!it.told) continue;
+            omen = it.broken ? "broken" : it.brace > 0 ? "winds up " + Math.max(0, it.pips) : "winds up";
+            if (!it.broken) break;
+        }
+        sh.omen = text(u, at, sh.omen, omen);
+        sh.bloat = text(u, at, sh.bloat, k.BLOAT != 0 && u.bloat > 0 ? "bloat " + u.bloat + "/" + k.BLOAT : null);
+        sh.rage = flag(u, at, "bloodrage", sh.rage, Dice.bloodrage(k, u));
+        sh.chanting = flag(u, at, "chanting", sh.chanting, u.chantLeft > 0);
+        if (k.omens()) sh.buffet = flag(u, at, "buffet", sh.buffet, u.buffet > 0);
+    }
+
+    /** A word on a plate that changes (the pips left): the old one off, the new one on. */
+    private String text(Unit u, int at, String was, String now) {
+        if (java.util.Objects.equals(was, now)) return was;
+        if (was != null) put(at, Cue.Kind.PLATE, "keyword-off", u, null, 0, NONE, NONE, was);
+        if (now != null) put(at, Cue.Kind.PLATE, "keyword-on", u, null, 0, NONE, NONE, now);
+        return now;
     }
 
     /** A party member's mana, counted in steps. */
