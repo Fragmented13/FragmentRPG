@@ -1,0 +1,226 @@
+{
+  "seed": "1",
+  "coop": true,
+  "stage": 16,
+  "road": {
+    "run": {
+      "v": 1,
+      "heroes": [
+        "Tank",
+        "Warrior",
+        "Mage",
+        "Healer"
+      ],
+      "allies": [],
+      "failsAllowed": 2,
+      "rng": "-572885776095119839",
+      "level": 9,
+      "index": 15,
+      "fails": 1,
+      "minutes": 74.29666666666665,
+      "lostAt": [
+        9
+      ],
+      "over": false,
+      "begun": true,
+      "resting": false,
+      "rested": false,
+      "offered": [
+        "elite",
+        "plain"
+      ],
+      "door": "plain",
+      "spent": 0,
+      "dice": 1,
+      "breathed": false,
+      "supplies": {
+        "potions": 3,
+        "food": 3,
+        "bought": 17
+      },
+      "tally": {
+        "counts": [
+          9,
+          1,
+          8,
+          8,
+          8,
+          8,
+          1,
+          12
+        ],
+        "doors": [
+          8,
+          5,
+          2,
+          3,
+          1
+        ],
+        "powers": [
+          15,
+          19,
+          11,
+          13
+        ]
+      },
+      "party": [
+        {
+          "hp": 92,
+          "carry": [
+            85,
+            1,
+            0,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Shield Bash",
+            "Taunt",
+            "Bulwark",
+            "Slam"
+          ]
+        },
+        {
+          "hp": 68,
+          "carry": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "kit": [
+            "Strike",
+            "Heavy Blow",
+            "Cleave",
+            "Shatter",
+            "Rally"
+          ]
+        },
+        {
+          "hp": 66,
+          "carry": [
+            40,
+            0,
+            0,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Frost Bolt",
+            "Explosion",
+            "Lava Wave",
+            "Earth Armor"
+          ]
+        },
+        {
+          "hp": 78,
+          "carry": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Mend",
+            "Smite",
+            "Circle",
+            "Ward"
+          ]
+        }
+      ],
+      "asks": [
+        {
+          "member": 0,
+          "learned": "Hold the Line"
+        },
+        {
+          "member": 1,
+          "learned": "Sunder"
+        },
+        {
+          "member": 3,
+          "learned": "Sanctuary"
+        }
+      ],
+      "checkpoint": {
+        "index": 14,
+        "level": 8,
+        "health": [
+          0.7121212121212122,
+          1.0,
+          0.7272727272727273,
+          0.8205128205128205
+        ],
+        "carry": [
+          [
+            100,
+            1,
+            1,
+            0
+          ],
+          [
+            60,
+            2,
+            0,
+            1
+          ],
+          [
+            100,
+            1,
+            0,
+            0
+          ],
+          [
+            65,
+            1,
+            1,
+            0
+          ]
+        ],
+        "kits": [
+          [
+            "Strike",
+            "Shield Bash",
+            "Taunt",
+            "Bulwark",
+            "Slam"
+          ],
+          [
+            "Strike",
+            "Heavy Blow",
+            "Cleave",
+            "Shatter",
+            "Rally"
+          ],
+          [
+            "Strike",
+            "Frost Bolt",
+            "Explosion",
+            "Lava Wave"
+          ],
+          [
+            "Strike",
+            "Mend",
+            "Smite",
+            "Circle",
+            "Ward"
+          ]
+        ],
+        "potions": 4,
+        "food": 3,
+        "dice": 2,
+        "breathed": false
+      }
+    },
+    "step": "LEARN",
+    "doors": [
+      "ELITE",
+      "PLAIN"
+    ],
+    "taken": "PLAIN",
+    "news": [],
+    "level": 9,
+    "drinksNext": false
+  }
+}

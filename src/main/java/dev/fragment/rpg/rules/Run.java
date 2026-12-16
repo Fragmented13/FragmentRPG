@@ -779,8 +779,9 @@ public final class Run {
         r.tally.ambushes = counts[6];
         r.tally.affixes = counts[7];
         int[] doors = Json.wholes(t.get("doors"), "tally doors"), powers = Json.wholes(t.get("powers"), "tally powers");
-        System.arraycopy(doors, 0, r.tally.doors, 0, r.tally.doors.length);
-        System.arraycopy(powers, 0, r.tally.powers, 0, r.tally.powers.length);
+        // a save made before a door or a power was added holds a shorter list: what it lacks counts 0 (review F4, Dec 16)
+        System.arraycopy(doors, 0, r.tally.doors, 0, Math.min(doors.length, r.tally.doors.length));
+        System.arraycopy(powers, 0, r.tally.powers, 0, Math.min(powers.length, r.tally.powers.length));
         if (Json.has(t, "styles")) {
             int[] styles = Json.wholes(t.get("styles"), "tally styles");
             System.arraycopy(styles, 0, r.tally.styles, 0, Math.min(styles.length, r.tally.styles.length));
