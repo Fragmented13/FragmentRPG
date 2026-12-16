@@ -290,8 +290,9 @@ final class Deck {
         for (dev.fragment.rpg.rules.Intent it : e.intents) {
             if (!it.told) continue;
             if (it.broken) return new BattleHud.Line("Omen", it.skill.name + ": broken", null);
-            return new BattleHud.Line("Omen", it.skill.name + (it.brace > 0 ? ": " + Math.max(0, it.pips) + " hits or a Stagger"
-                    : ": a Stagger breaks it"), null);       // within the value's 300 px at 15 px (about 40 letters)
+            int pips = Math.max(0, it.pips);        // a whole sentence within the value's 300 px at 15 px (about 40 letters)
+            return new BattleHud.Line("Omen", it.brace <= 0 ? "A Stagger breaks " + it.skill.name
+                    : pips == 1 ? "1 hit or a Stagger breaks " + it.skill.name : pips + " hits or a Stagger break " + it.skill.name, null);
         }
         if (k.BLOAT != 0 && e.name.equals(Unit.BRUTE)) {
             return new BattleHud.Line("Bloat", e.burstDue ? "Bloated: Burst is his next move" : e.bloat + " of " + k.BLOAT + " blade hits: then Burst", null);

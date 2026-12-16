@@ -90,11 +90,18 @@ final class BattleUnit {
         return status(names, null);
     }
 
+    /** The words the stage gives an Omen on its maker's plate: "winds up 3", "winds up", "broken" (StagePlayer.tells). */
+    static boolean omenWord(String mark) {
+        return mark.startsWith("winds up") || mark.equals("broken");
+    }
+
     /** status, leaving out one mark (Grudge's where the plate has no room for it). */
     String status(int names, String without) {
         java.util.List<String> all = new java.util.ArrayList<>();
         if (unit.affix != null) all.add(affix(unit.affix));          // an elite says what it is first (0.1.34)
-        for (String m : marks) if (!m.equals(without)) all.add(Character.toUpperCase(m.charAt(0)) + m.substring(1));
+        // an Omen's words come before the statuses, so the pips are never the part a short tag leaves out ("+1")
+        for (String m : marks) if (!m.equals(without) && omenWord(m)) all.add(Character.toUpperCase(m.charAt(0)) + m.substring(1));
+        for (String m : marks) if (!m.equals(without) && !omenWord(m)) all.add(Character.toUpperCase(m.charAt(0)) + m.substring(1));
         if (shownShield >= 1) all.add(all.isEmpty() ? "Shield " + Math.round(shownShield) : "Shield");
         if (all.isEmpty()) return null;
         int shown = Math.min(Math.max(1, names), all.size());
