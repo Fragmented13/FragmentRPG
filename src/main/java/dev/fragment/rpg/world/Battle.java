@@ -145,6 +145,12 @@ final class Battle {
     int slot = -1;
     /** A key has chosen a cell in this fight; until then the raised cell is the slot the player had in hand before it. */
     boolean keyed;
+    /**
+     * With Rules.ELEMENTS: the attack raised on the bar while a member chooses, and whose it is; each enemy's plate says
+     * whether it is weak to it or resists it (tag). Null when no attack is raised.
+     */
+    dev.fragment.rpg.rules.Skill raised;
+    Unit raisedBy;
     /** The hotbar slot the client last had in hand: a click on a cell raises that cell without moving the client's slot. */
     int handHeld = -1;
     /** The die a hero may turn over, while the fight waits for that answer (Fight.Ask.FLIP); -1 when it does not. */
@@ -528,6 +534,12 @@ final class Battle {
         }
 
         @Override
+        public void hit(Roll roll, Roll.Reading r, int damage, double soaked, boolean sidestepped, boolean smitten, boolean paintedCrit,
+                        double more, boolean reactedCrit, boolean guarded) {
+            stage.hit(roll, r, damage, soaked, sidestepped, smitten, paintedCrit, more, reactedCrit, guarded);
+        }
+
+        @Override
         public void frozen(Roll roll) {
             stage.frozen(roll);
         }
@@ -595,6 +607,11 @@ final class Battle {
         @Override
         public void reaction(dev.fragment.rpg.rules.React rx, String laid, Unit striker, Unit target) {
             stage.reaction(rx, laid, striker, target);
+        }
+
+        @Override
+        public void element(Unit attacker, Unit target, int w) {
+            stage.element(attacker, target, w);
         }
 
         @Override
@@ -1176,7 +1193,10 @@ final class Battle {
         if (problem != null) return problem;
         if (fight.asks() == Fight.Ask.ONRUSH) fight.onrush(false);     // anything else ordered: no Onrush this turn
         aimed = o.target != null && o.target.side == Unit.ENEMIES ? o.target : null;
-        if (aimed != null && hud != null) {
+        boolean wasRaised = raised != null;
+        raised = null;                  // the move is played: the plates say what they said before it was raised
+        raisedBy = null;
+        if ((aimed != null || wasRaised) && hud != null) {
             UICommandBuilder cmd = new UICommandBuilder();
             drawFoes(cmd);
             hud.send(cmd);
@@ -1401,6 +1421,8 @@ final class Battle {
         note = null;
         slot = -1;
         keyed = false;
+        raised = null;
+        raisedBy = null;
         stage = new StagePlayer(k, actions, options);
         fight = road.enter(new Tee());
         for (String line : road.news()) say(line);           // a trap, a shrine, the Dungeon's dice spent here
@@ -1803,9 +1825,25 @@ final class Battle {
                 for (BattleUnit m : party) if (m.unit.name.equals(u.intentAt)) at = mark(m);
             }
             list.add(new BattleHud.Foe(u.unit.name, u.unit.level, u.shownHp, u.unit.maxHp, u.lossNow, u.unit == acting || u.unit == aimed,
-                    u.intent == null ? null : skillPiece(look.shown(u.unit.name, u.intent)), at, u.status(2), !u.fallen));
+                    u.intent == null ? null : skillPiece(look.shown(u.unit.name, u.intent)), at, tag(u), !u.fallen));
         }
         BattleHud.foes(cmd, kit, list);
+    }
+
+    /**
+     * An enemy plate's tag: its statuses (BattleUnit.status), and with Rules.ELEMENTS while an attack is raised, "Weak"
+     * or "Resists" for that move's element, beside the statuses where the plate has the room ("Resists · Chilled"),
+     * else alone until the move is lowered or played.
+     */
+    String tag(BattleUnit u) {
+        String st = u.status(2);
+        if (k.ELEMENTS == 0 || raised == null || raisedBy == null || u.fallen) return st;
+        int w = dev.fragment.rpg.rules.Dice.weakTo(k, raisedBy, u.unit, raised);
+        if (w == 0) return st;
+        String word = w > 0 ? "Weak" : "Resists";
+        if (st == null) return word;
+        String both = word + " \u00b7 " + st;
+        return BattleHud.tagFits(u.unit.name, u.unit == acting || u.unit == aimed, both) ? both : word;
     }
 
     /** Which party member's plate stands out: the one acting. */

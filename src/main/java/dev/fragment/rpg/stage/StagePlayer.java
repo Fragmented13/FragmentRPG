@@ -79,6 +79,8 @@ public final class StagePlayer implements FightLog {
         String reacted;
         /** The Healer's light Strike left Dazzle on it (E4). */
         boolean dazzled;
+        /** With the elements: "Weak" or "Resisted", said over the target where a reaction's name is said. */
+        String elementWord;
         /** What the second landing is called: the Mage's Afterglow, or a Sunburst's Burn landing at once. */
         String glowWord = "Afterglow";
         /** A vengeful elite hit its killer as it fell: whom, how hard, the health it left. */
@@ -248,6 +250,12 @@ public final class StagePlayer implements FightLog {
         h.reacted = rx.label;
     }
 
+    @Override
+    public void element(Unit attacker, Unit target, int w) {
+        Hit h = lastHit(target);
+        if (h != null) h.elementWord = w > 0 ? "Weak" : "Resisted";
+    }
+
     /** Sunburst: the Burn left lands at once, told as a second landing. */
     @Override
     public void burst(Unit target, int damage) {
@@ -403,6 +411,22 @@ public final class StagePlayer implements FightLog {
         if (!smitten) return;
         Hit h = lastHit(reading.target);
         if (h != null) h.word = (h.crit ? "Crit smite " : "Smite ") + reading.kept;
+    }
+
+    /**
+     * The whole blow as the rules read it: a painted crit or an Icebreak makes the hit a crit, and its word says so
+     * ("Crit 15"), as the text log's does; a guard's free sidestep reads as a sidestep.
+     */
+    @Override
+    public void hit(Roll roll, Roll.Reading reading, int damage, double soaked, boolean sidestepped, boolean smitten, boolean paintedCrit,
+                    double more, boolean reactedCrit, boolean guarded) {
+        hit(roll, reading, damage, soaked, sidestepped || guarded, smitten);
+        if (!paintedCrit && !reactedCrit) return;
+        Hit h = lastHit(reading.target);
+        if (h == null || h.degree == Dice.CRIT) return;
+        h.degree = Dice.CRIT;
+        h.crit = true;
+        h.word = (smitten ? "Crit smite " : word(Dice.CRIT) + " ") + reading.kept;
     }
 
     /**
@@ -887,6 +911,12 @@ public final class StagePlayer implements FightLog {
         put(after, Cue.Kind.PLATE, "drain", tgt, null, actions.steps * actions.stepMs, NONE, NONE, null);
         int answer = at + actions.answer(hold, w, room);            // a critical and a kill hang a moment longer
         int stay = Math.max(tStay, answer);
+        // what answered the blow by name, said even when it kills: a reaction, a weakness or a resist, the cards that painted
+        if (h.reacted != null) say(answer + 100, h.reactBy, h.reacted);    // a reaction: "Icebreak" over the one who struck
+        if (h.elementWord != null) say(answer + 100, tgt, h.elementWord);  // the elements: "Weak" or "Resisted" over the target
+        for (int i = 0; i < h.paintBy.size(); i++) {      // the cards that painted on it: "Mage's Scorch"
+            say(answer + 150 + 250 * (i + (h.reacted != null ? 1 : 0)), h.paintBy.get(i), h.paintBy.get(i).name + "'s " + h.paintCard.get(i));
+        }
         if (h.kills()) {
             down(tgt, answer);
             venge(h, answer);
@@ -917,10 +947,6 @@ public final class StagePlayer implements FightLog {
             cues.add(new Cue(up, Cue.Kind.NUMBER, "word", tgt, null, 0, NONE, NONE, null, null, "Stands back up"));
             put(up, Cue.Kind.PLATE, "hp", tgt, null, 0, sh.hp, 1, null);
             sh.hp = 1;
-        }
-        if (h.reacted != null) say(answer + 100, h.reactBy, h.reacted);    // a reaction: "Icebreak" over the one who struck
-        for (int i = 0; i < h.paintBy.size(); i++) {      // the cards that painted on it: "Mage's Scorch"
-            say(answer + 150 + 250 * (i + (h.reacted != null ? 1 : 0)), h.paintBy.get(i), h.paintBy.get(i).name + "'s " + h.paintCard.get(i));
         }
         if (h.vigil != null) {          // the Healer's Vigil: a blow that left an ally low is answered with a mend
             int m = answer + 200;

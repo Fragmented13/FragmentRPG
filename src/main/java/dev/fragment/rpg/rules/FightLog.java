@@ -143,6 +143,12 @@ public interface FightLog {
     /** A reaction (E3): its name, the seat that laid the primer, the one who struck, the target. */
     default void reaction(React r, String laid, Unit striker, Unit target) { }
 
+    /**
+     * A blow that landed on a weakness (w 1) or into a resist (w -1), with Rules.ELEMENTS: for the stage, which says it
+     * over the target. Told once a blow and target, after its hit; nothing is drawn and no log line is written.
+     */
+    default void element(Unit attacker, Unit target, int w) { }
+
     /** Sunburst: all the Burn left lands at once. */
     default void burst(Unit target, int damage) { }
 
