@@ -884,6 +884,48 @@ check("2,000 offers or more, no dead card, never one card twice", (offers >= 200
 check("... a knot that may be taken is shown by the third offer it could be", (len(waits) > 100, max(waits)), (True, 2))
 D["CARDS"] = 0
 
+# ---- elements (Dec 16, E1): every skill's tag, and the seat that laid a status
+check("E1: the review's first tags", {n: M.SK[n]["element"] for n in ("Fireball", "Frost Bolt", "Shield Bash", "Slam", "Shatter",
+      "Maul", "Earth Armor", "Sunder", "Black Hole", "Gust", "Smite", "Daybreak", "Revival", "Strike")},
+      dict(Fireball="fire", **{"Frost Bolt": "ice", "Shield Bash": "earth", "Slam": "earth", "Shatter": "earth", "Maul": "earth",
+           "Earth Armor": "earth", "Sunder": "storm", "Black Hole": "storm", "Gust": "storm", "Smite": "light",
+           "Daybreak": "light", "Revival": "light", "Strike": None}))
+check("... and every tag is one of the six", all(sk["element"] in (None, "fire", "ice", "earth", "storm", "light", "void")
+                                                   for sk in M.SK.values()), True)
+_m, _t = M.hero("Mage", 9), M.hero("Tank", 9)
+_z = M.foe("Trork Chieftain", st1, 4, D["BOSS"])
+for _u in (_m, _t, _z):
+    _u.reset()
+_m.team = _t.team = [_t, _m]
+_z.team, _z.opp, _m.opp, _t.opp = [_z], [_t, _m], [_z], [_z]
+_t.slot, _m.slot, _z.slot, _m.flips, _m.mana = 0, 1, 2, 0, 60.0
+for _sd in range(400):
+    M.attack(_m, [_z], M.SK["Frost Bolt"], M.Rng(_sd), None, dict(blank(), st=_col.defaultdict(int), deeds=set()))
+    if _z.chill:
+        break
+check("a status remembers the seat that laid it (the Mage, seat 1)", (_z.chill > 0, _z.chill_by), (True, 1))
+
+# ---- weak and resist (Dec 16, E2), on loaded dice: the Chieftain is weak to ice and resists fire
+plain_fire = dealt(blow("Mage", [], "Fireball", 15, holder=False)[4])
+D["ELEMENTS"] = 1
+a, t, z, z2, lines = blow("Mage", [], "Fireball", 20, holder=False)
+check("E2 resist: a fire spell on the Chieftain does half, and its Burn never lands (a crit)",
+      (dealt(blow("Mage", [], "Fireball", 15, holder=False)[4]), z.burn_t), (max(1, int(M.damage(M.hero("Mage", 9), z, M.SK["Fireball"]) + 0.5)), 0))
+check("... half of what it does without ELEMENTS", abs(dealt(blow("Mage", [], "Fireball", 15, holder=False)[4]) - plain_fire * 0.5) <= 1, True)
+a, t, z, z2, lines = blow("Mage", [], "Frost Bolt", 5, holder=False)
+check("E2 weak: an ice spell that only grazes still chills for sure, and gives half its cost back",
+      ("graze" in lines[0], z.chill > 0, a.mana), (True, True, 30.0 + 0.5 * M.SK["Frost Bolt"]["cost"]))
+mg = M.hero("Mage", 9)
+mg.team, mg.opp = [M.hero("Tank", 9), mg], [z]
+check("... the simulated player sees both: a resisted Fireball is worth less than an unresisted one",
+      M.attack_value(mg, z, M.SK["Fireball"]) < M.attack_value(mg, M.foe("Zombie", st1, 4), M.SK["Fireball"]) * 10, True)
+v_on = M.attack_value(mg, z, M.SK["Fireball"])
+D["ELEMENTS"] = 0
+check("... and with ELEMENTS off, the same spell is worth more on it", M.attack_value(mg, z, M.SK["Fireball"]) > v_on, True)
+a, t, z, z2, lines = blow("Mage", [], "Frost Bolt", 5, holder=False)
+check("... and off, a graze lays no Chill and gives no mana", (z.chill, a.mana), (0, 30.0))
+M.CARDS.pop("T", None)
+
 # ---- the earlier states still play the same under their named sets
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for name in ("core", "slice1", "slice2", "slice3", "slice4"):
