@@ -444,6 +444,9 @@ public final class Dice {
     public static double expect(Rules k, Unit att, Unit tgt, Skill s, boolean guarding) {
         double[] c = odds(k, att, tgt, s, guarding);
         double cut = guarding && !tgt.guard ? k.GUARD_CUT : 1.0;
+        if (s.omen && k.OMEN_GUARD != 0 && tgt.side == Unit.PARTY && (guarding || tgt.guard)) {   // (B4) it only grazes a Guard
+            return damage(k, att, tgt, s) * cut * k.GRAZE_DMG * (c[0] + c[1] + c[2]);
+        }
         double crit = critMean(k, att, c);
         boolean gs = k.GUARD_SIDE != 0 && tgt.side == Unit.PARTY && (guarding || tgt.guard) && !tgt.guardSided;
         if (tgt.sides <= 0 && !gs) return damage(k, att, tgt, s) * cut * (c[0] * crit + c[1] + c[2] * k.GRAZE_DMG);

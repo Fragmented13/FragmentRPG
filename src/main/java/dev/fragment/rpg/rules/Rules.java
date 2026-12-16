@@ -133,6 +133,8 @@ public final class Rules {
      * Trork Chieftain may show Earthsplitter. NUMB_ANY: the Ghoul's Rend numbs on any hit, and weighs 2 of 4.
      */
     public int OMEN, BLOAT, EARTHSPLIT, NUMB_ANY;
+    /** (B4) 1: an Omen's hit or crit on a guarding party member is a graze (not spending the Guard's sidestep); 0: as any blow. */
+    public int OMEN_GUARD;
 
     /** Is the Omen engine on (the model's omen_on)? */
     public boolean omens() {

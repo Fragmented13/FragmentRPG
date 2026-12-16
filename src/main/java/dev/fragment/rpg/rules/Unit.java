@@ -131,6 +131,8 @@ public final class Unit {
     public int quarry;
     /** (B1) The Aberrant Brute's Bloat pips (Rules.BLOAT); the witch's told Chant: its rounds left (AURA 2). */
     public int bloat, chantLeft;
+    /** (B4) Bloat filled: the Brute's next showing is Burst, with no draw. */
+    public boolean burstDue;
     public boolean guard;
     public double shield;
     public int shieldT, rally;
@@ -330,6 +332,7 @@ public final class Unit {
         killdraw = steadied = followed = false;
         quarry = 0;
         bloat = chantLeft = 0;
+        burstDue = false;
         allyFlipsUsed = 0;
         foeFlipRound = -1;
         dazzle = 0;

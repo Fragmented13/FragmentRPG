@@ -248,7 +248,7 @@ public final class TextLog implements FightLog {
     }
 
     @Override
-    public void bloats(Unit brute, Intent burst) {
+    public void bloats(Unit brute) {
         out.accept("    " + brute.name + " bloats: Burst is coming");
     }
 
