@@ -137,8 +137,18 @@ What is in it
                 upgrades, Angel's idea of Dec 13 (late), a proposal: no style during a run (STYLES=0); a style
                 worn from stage 1 (START) as a subclass the player unlocked, giving up TRADE's part (TRADES=1); and
                 every even level three of the class's UPS offered, the simulated player taking the first of
-                UP_PICK's order among them (UPGRADES=1; pick_ups, fits, ur). tools/subclasses_d20.py and
+                UP_PICK's order among them (UPGRADES=1; pick_ups, fits, up_mods). tools/subclasses_d20.py and
                 tools/upgrades_d20.py measure them.
+
+  params, mods  (Dec 16) Growth is data. Each unit has u.mods, a list of {"key": K, "add" | "mul" | "set": x};
+                param(u, K) is D[K] changed by them: the last set, else (D[K] + the adds) times each mul, and with
+                none D[K] itself. Every number of one unit's class, style, power or reaction is read as param of
+                its owner (PARAM_KEYS); the die's and the run's numbers, and the switches that turn a part off with
+                0, stay plain D. A unit's own stats (STAT_KEYS: armour, ward, max_hp, max_mana, flips, sides, taken,
+                flow, taunt) go through ustat and restat; a skill's mult, cost, turns and chance through sparam, with
+                keys "<field>@<skill>", "@element:<e>", "@kind:<k>" or "@all". An upgrade (UPS) is a list of such
+                modifiers a rank and more at rank III; a subclass's price (TRADE) its kit changes and modifiers.
+                The run's state (styles, ranks, upgrades, the Seer's dice) and the reactions are kept per seat.
 
 What is not in it yet, by the draft's own order: trophies, dice as gear, weapon properties, rank passives,
 camp actions, events as checks, the nemesis, a boss that acts between turns.

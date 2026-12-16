@@ -37,5 +37,24 @@ beside this file has the standing text: what the tests hold, the simulator's com
 10. **The doc again**: the tuned numbers and what the simulator found, each read off its own output. Then the
     build log (the `log-session` skill).
 
+## An upgrade, a price or a trait as data
+
+Since Dec 16 a unit's numbers are `param(u, KEY)`: `D[KEY]` changed by `u.mods` (`{"key", "add"|"mul"|"set"}`).
+- **Keys.** A unit's class, style, power or reaction number: `PARAM_KEYS` in `rules_d20.py`. Its own stats:
+  `STAT_KEYS` (armour, ward, max_hp, max_mana, flips, sides, taken, flow, taunt). A skill's field: `mult`, `cost`,
+  `turns`, `chance` as `<field>@<skill name>`, `@element:fire`, `@kind:heal`, `@all`.
+- **An upgrade** is a row of `UPS`: `(name, tag, {"mods": [...], "iii": [...], "cap": n})`. A rank r puts each
+  `add` r times, each `more` as a mul of 1 + r x it, each `mul` to the power r; `iii` comes on at rank III. Add it
+  to `UP_PICK` too. `fits()` offers it when one of its mods is of use (a skill carried, `OWNER`'s reaction or power).
+- **A subclass's price** is `TRADE[style]`: `lose`, `early`, `react: None`, `power: None` (kit changes), `mods`
+  (its own numbers) and `worn` (on whoever wears the style while `TRADES` is on).
+- **A trait** (later): a list of mods on the unit, set where its stats are made, then `restat(u)`.
+- **A new key** for a number of `D`: read it as `param(owner, KEY)` and add it to `PARAM_KEYS`. A switch that turns
+  a part off with 0 is read as plain `D` at its gate. A key no code reads does nothing: grep for it.
+- **Check it.** `check_d20.py` has the param section (add, mul, set; skill keys) and the upgrades section (an
+  `upgraded()` hero): add a check that the new entry moves its number by what it says. With `UPGRADES=0` and
+  `TRADES=0` no unit has a modifier, so the traces and the Java data must not move. The Java port has no `param`
+  yet: an upgrade or price exists in the model alone until `UPGRADES`/`TRADES` leave `HELD`.
+
 A number about how the game plays is read off the simulator's own line before it is said or written. 500 runs
 carry about 2 points of noise on a clear rate; a number is called on 1,000.
