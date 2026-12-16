@@ -906,6 +906,12 @@ for _sd in range(400):
 check("a status remembers the seat that laid it (the Mage, seat 1)", (_z.chill > 0, _z.chill_by), (True, 1))
 
 # ---- weak and resist (Dec 16, E2), on loaded dice: the Chieftain is weak to ice and resists fire
+_res = {}
+for _n in M.ENEMIES:
+    for _e in M.ENEMIES[_n]["resist"]:
+        _res[_e] = _res.get(_e, 0) + 1
+check("E2's second picks: ice, fire and earth each resisted by two creatures, storm and light by none",
+      (_res, M.ENEMIES["Wolf"]["weak"], M.ENEMIES["Skeleton Archer"]["resist"]), ({"ice": 2, "fire": 2, "earth": 2}, ["fire"], ["fire"]))
 plain_fire = dealt(blow("Mage", [], "Fireball", 15, holder=False)[4])
 D["ELEMENTS"] = 1
 a, t, z, z2, lines = blow("Mage", [], "Fireball", 20, holder=False)
@@ -987,8 +993,17 @@ for i, u in enumerate(solo + [foe_]):
     u.slot = i
     u.team, u.opp = (solo, [foe_]) if u.side == 0 else ([foe_], solo)
 foe_.wild, foe_.chill, foe_.chill_by = False, 2, 0
+D["ALLY_ANSWER"] = 1
 pick = M.choose_action(bear, solo, [foe_], {"potions": 0})
-check("ALLY_ANSWER: the Bear answers the Mage's Chill with his earth Maul", (pick[3]["name"], pick[4] is foe_), ("Maul", True))
+D["ALLY_ANSWER"] = 0
+check("ALLY_ANSWER=1: the Bear answers the Mage's Chill with his earth Maul", (pick[3]["name"], pick[4] is foe_), ("Maul", True))
+D["ELEMENTS"] = 1
+a, t, z, z2, lines = blow("Healer", [], "Strike", 16, primed("burn"), holder=False)
+check("REACT_STRIKE=0: the Healer's light Strike on another seat's Burn makes no Sunburst, and still dazzles",
+      (any("Sunburst" in l for l in lines), z.burn_t, z.dazzle), (False, 2, 2))
+D["REACT_STRIKE"] = 1
+check("... REACT_STRIKE=1: it does", any("Sunburst" in l for l in blow("Healer", [], "Strike", 16, primed("burn"), holder=False)[4]), True)
+D["REACT_STRIKE"], D["ELEMENTS"] = 0, 0
 D["REACT"] = 0
 M.CARDS.pop("T", None)
 

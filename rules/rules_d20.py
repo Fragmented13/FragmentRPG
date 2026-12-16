@@ -304,12 +304,15 @@ D = dict(
                         # comes back, once a move
     RESIST_DMG=0.5,     # a blow of an element the target resists does this share, and its rider never lands
     REACT=0,            # 1: reactions between seats (Icebreak, Sunburst, Topple, Wildfire); 0: none
+    REACT_STRIKE=0,     # 0: a plain Strike never makes a reaction (a move that costs mana, or an ally's or an enemy's
+                        # named move, does); 1: a Strike may too. The Healer's light Strike still lays Dazzle
     TOPPLE_BOSS=0.7,    # a toppled mini-boss or boss does this share of its next move's damage (others lose the action)
     DAZZLE_TURNS=2,     # with ELEMENTS: the Healer's light Strike's rider leaves Dazzle for this many turns; blows on a
     DAZZLE_FACE=1,      # dazzled target crit this many faces lower than the roller's own crit face (never below 16),
                         # and a dazzled Zombie cannot stand
-    ALLY_ANSWER=1,      # with REACT, an ally answers a primer when it can, unless a member is under a third of its
-                        # health and the ally can mend or guard it
+    ALLY_ANSWER=0,      # 1, with REACT: an ally answers a primer when it can, unless a member is under a third of its
+                        # health and the ally can mend or guard it; 0 (Dec 16, after measuring): it counts a
+                        # reaction's worth like any member and takes its best move
     SEER_LOW=6, SEER_HIGH=15,       # the Seer, as the simulated player keeps her: a kept die this low goes on an
                         # enemy's shown attack, one this high on her own next roll
     # the run. The model's own numbers, all of them
@@ -375,9 +378,10 @@ for _n, _t in ENEMIES.items():
 ALLIES["Wolf"]["trick"] = "pack"
 # Weak and resist (E2, the review's first picks; read only with ELEMENTS): one or two elements a creature is weak to,
 # one it resists. Allies and heroes have none.
-WEAK_RESIST = {"Zombie": (("fire", "light"), ("ice",)), "Ghoul": (("light",), ("ice",)), "Wolf": (("fire",), ("ice",)),
-               "Skeleton Archer": (("earth", "light"), ("ice",)), "Trork Warrior": (("storm",), ("earth",)),
-               "Trork Doctor Witch": (("earth",), ("ice",)), "Aberrant Brute": (("light",), ("earth",)),
+# (Second picks, Dec 16: ice was resisted by five of eight; now ice, fire and earth each by two, storm and light by none.)
+WEAK_RESIST = {"Zombie": (("fire", "light"), ("ice",)), "Ghoul": (("light",), ("ice",)), "Wolf": (("fire",), ()),
+               "Skeleton Archer": (("earth", "light"), ("fire",)), "Trork Warrior": (("storm",), ("earth",)),
+               "Trork Doctor Witch": (("earth",), ()), "Aberrant Brute": (("light",), ("earth",)),
                "Trork Chieftain": (("ice",), ("fire",))}
 for _n, (_w, _r) in WEAK_RESIST.items():
     ENEMIES[_n]["weak"], ENEMIES[_n]["resist"] = list(_w), list(_r)
@@ -1339,6 +1343,8 @@ def reaction(att, tgt, skl, kept=None):
     target's Ward, as a rider does); None: the simulated player's question, the die not yet known."""
     if not D["REACT"] or att.side != 0 or tgt.side != 1:
         return None
+    if skl["name"] == "Strike" and not D["REACT_STRIKE"]:      # a plain Strike reacts with nothing
+        return None
     e = elem(att, skl)
     for name, primer, need in REACTIONS:
         by = getattr(tgt, _BY[primer])
@@ -1633,6 +1639,11 @@ def attack(att, targets, skl, rng, log, res, free=False):
                 log and log("    %s: numb" % tgt.name)
             if deg > MISS and weak_to(att, tgt, skl) > 0:
                 weak_hit = True
+            if D["ELEMENTS"] and att.side == 0:     # counts for the tables: party rolls on a weakness, into a resist
+                w = weak_to(att, tgt, skl)
+                res["st"]["rolls"] = res["st"].get("rolls", 0) + 1
+                if w:
+                    res["st"]["weak" if w > 0 else "resisted"] = res["st"].get("weak" if w > 0 else "resisted", 0) + 1
             if skl["kw"] and tgt.hp > 0 and kw_lands(skl, spell, deg, face, rneed, att, tgt):
                 kw = skl["kw"]
                 if kw == "burn":

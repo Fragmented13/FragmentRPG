@@ -97,6 +97,10 @@ class ElementsTest {
         assertFalse(said(graze, "Icebreak"), "never on a graze");
         assertEquals(2, graze.z.chill);
         assertFalse(said(blow(rules(), "Tank", "Shield Bash", 15, "Trork Chieftain", primed("chill", 0)), "Icebreak"), "off: none");
+        Blow strike = blow(rules("REACT", "1", "ELEMENTS", "1"), "Healer", "Strike", 16, "Trork Chieftain", primed("burn", 0));
+        assertFalse(said(strike, "Sunburst"), "a plain Strike reacts with nothing (REACT_STRIKE 0)");
+        assertTrue(said(blow(rules("REACT", "1", "ELEMENTS", "1", "REACT_STRIKE", "1"), "Healer", "Strike", 16, "Trork Chieftain", primed("burn", 0)),
+                "Sunburst"), "with REACT_STRIKE 1 it may");
     }
 
     @Test
@@ -153,7 +157,7 @@ class ElementsTest {
 
     @Test
     void anAllyAnswersAPrimer() {
-        Rules k = rules("REACT", "1");
+        Rules k = rules("REACT", "1", "ALLY_ANSWER", "1");
         Stage st = Run.plan(k).get(0);
         List<Unit> solo = List.of(Unit.hero(k, D.hero("Mage"), 9), Unit.ally(k, D.ally("Bear"), 9), Unit.ally(k, D.ally("Wolf"), 9),
                 Unit.ally(k, D.ally("Owl"), 9));

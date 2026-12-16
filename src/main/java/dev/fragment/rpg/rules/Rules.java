@@ -180,7 +180,7 @@ public final class Rules {
     public int ELEMENTS;
     public double WEAK_MANA, RESIST_DMG;
     /** Reactions between seats (E3); a toppled big enemy's share of its next move; an ally answers a primer. */
-    public int REACT, ALLY_ANSWER;
+    public int REACT, REACT_STRIKE, ALLY_ANSWER;
     public double TOPPLE_BOSS;
     /** Dazzle (E4, with ELEMENTS): its turns, and the faces lower a blow on a dazzled target crits from. */
     public int DAZZLE_TURNS, DAZZLE_FACE;

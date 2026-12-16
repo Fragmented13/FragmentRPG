@@ -46,6 +46,7 @@ public enum React {
      */
     public static React of(Rules k, Unit att, Unit tgt, Skill s, Integer kept) {
         if (k.REACT == 0 || att.side != Unit.PARTY || tgt.side != Unit.ENEMIES) return null;
+        if (s.strike && k.REACT_STRIKE == 0) return null;      // a plain Strike reacts with nothing
         Skill.Element e = Dice.element(k, att, s);
         for (React r : values()) {
             int by = r.by(tgt);
