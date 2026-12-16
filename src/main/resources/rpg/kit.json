@@ -79,6 +79,71 @@
   "h": 30,
   "w": 190
  },
+ "Card_Arcane": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Card_Blade": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Card_Bow": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Card_Fate": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Card_Fire": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Card_Guard": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Card_Hunt": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Card_Ice": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Card_Light": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Card_Mark": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Card_Mend": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Card_Shield": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Card_Taunt": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "CellBack_Blood": {
   "border": 0,
   "h": 72,
@@ -127,6 +192,26 @@
   "w": 96
  },
  "CellVeil": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Class_Healer": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Class_Mage": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Class_Tank": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Class_Warrior": {
   "border": 0,
   "h": 72,
   "w": 72
@@ -191,7 +276,22 @@
   "h": 52,
   "w": 52
  },
+ "Face_Healer": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
  "Face_Mage": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_Tank": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_Warrior": {
   "border": 0,
   "h": 128,
   "w": 128
@@ -546,12 +646,62 @@
   "pad": 14,
   "w": 88
  },
+ "Skill_Bastion": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_Bite": {
   "border": 0,
   "h": 72,
   "w": 72
  },
+ "Skill_BlackHole": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Blade": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Bulwark": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_Chop": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Circle": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Cleave": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Daybreak": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_EarthArmor": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Execute": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Explosion": {
   "border": 0,
   "h": 72,
   "w": 72
@@ -571,12 +721,27 @@
   "h": 72,
   "w": 72
  },
+ "Skill_HeavyBlow": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_HeavySwing": {
   "border": 0,
   "h": 72,
   "w": 72
  },
+ "Skill_HoldTheLine": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_Inferno": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_LavaWave": {
   "border": 0,
   "h": 72,
   "w": 72
@@ -591,7 +756,22 @@
   "h": 72,
   "w": 72
  },
+ "Skill_Mend": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_Potion": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Rally": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Revival": {
   "border": 0,
   "h": 72,
   "w": 72
@@ -601,12 +781,57 @@
   "h": 72,
   "w": 72
  },
+ "Skill_Sanctuary": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Sceptre": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Shatter": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_ShieldBash": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_Shot": {
   "border": 0,
   "h": 72,
   "w": 72
  },
+ "Skill_Slam": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Smite": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_Strike": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Sunder": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Taunt": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Ward": {
   "border": 0,
   "h": 72,
   "w": 72
