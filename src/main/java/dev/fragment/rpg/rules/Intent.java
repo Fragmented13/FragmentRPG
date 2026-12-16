@@ -63,6 +63,10 @@ public final class Intent {
      * Taunt or the move's aim decides it).
      */
     static Intent choose(Rules k, RulesData data, Unit e, List<Unit> party, List<Unit> foes, Rng rng) {
+        if (e.burstDue) {                   // (B4) Bloat filled: this showing is Burst, told a whole round ahead; no draw
+            e.burstDue = false;
+            return new Intent(data.skill(BURST), null);
+        }
         List<UnitDef.Move> ai = e.def.ai;
         if (k.EARTHSPLIT != 0 && e.name.equals(Unit.CHIEFTAIN) || k.AURA == 2 && e.name.equals(Unit.WITCH)) {
             ai = new java.util.ArrayList<>(ai);         // (B1) the moves outside the creature's own list, weight 1, at its end

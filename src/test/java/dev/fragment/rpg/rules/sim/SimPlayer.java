@@ -326,12 +326,11 @@ public final class SimPlayer implements Player {
      * (B1) The answer to a shown Omen (the model's omen_answer), in this order: (1) a Stagger on the winding creature,
      * when a skill it can pay for carries one, reaches it, and its rider lands a quarter of the time or more; (2) a blow
      * on it, when the pips left can be taken before it lands by the members still to act, itself included (each counted
-     * by its Strike: a hit one pip, a crit's chance twice, a graze nothing); then (3) Guard, when the Omen would take a
-     * third of this member's health or more. Null: no answer, the usual choice.
+     * by its Strike: a hit one pip, a crit's chance twice, a graze nothing). Null: no answer, the usual choice (B4: the
+     * forced Guard, once a third step, went).
      */
     private Choice omenAnswer(Unit u, List<Unit> party, List<Unit> foes, Choice[] opt, int count) {
         if (u.numb > 0) return null;
-        Choice guard = null;
         for (Unit e : foes) {
             Intent it = e.hp > 0 ? Intent.omenOf(e) : null;
             if (it == null) continue;
@@ -367,17 +366,8 @@ public final class SimPlayer implements Player {
                     if (best != null) return new Choice(Order.skill(best, e), e);
                 }
             }
-            boolean hit = it.skill.target == Skill.Target.ALL ? Dice.areas(k, e, it.skill, party).get(0).contains(u) : it.target == u;
-            if (hit && Dice.expect(k, e, u, it.skill, false) >= u.hp / 3.0) {
-                for (int i = 0; i < count; i++) {
-                    if (opt[i].order.kind == Order.Kind.GUARD) {
-                        guard = opt[i];
-                        break;
-                    }
-                }
-            }
         }
-        return guard;
+        return null;     // (B4) no third step: the ordinary choice decides, and its Guard knows an Omen only grazes a Guard
     }
 
     /** What the reaction u's move would make on f is worth (the model's react_worth, E3). */

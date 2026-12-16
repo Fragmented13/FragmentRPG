@@ -161,6 +161,7 @@ above draws as its second d20. After a move is whole, in this order: Payback's S
 (a Strike of the Ranger's, drawing as any move), then the cards' free Strikes.
 An Omen (B1: OMEN, BLOAT, EARTHSPLIT) draws nothing new: it lands as one roll, read by each target, drawn as any move;
 its pips and its break read dice already rolled. The witch's told Chant (AURA=2) gives the chant's d4 above for a round.
+A Burst that Bloat made due (B4) is shown at the Brute's next showing with no draw at all: no pick of a move or a target.
 """
 import sys
 
@@ -346,6 +347,8 @@ D = dict(
                         # EARTHSPLIT turn it on for their own moves, and nothing else carries an Omen yet
     BLOAT=0,            # the Aberrant Brute: this many blade-hit pips (a crit two) make his next shown move Burst (0: off)
     EARTHSPLIT=0,       # 1: the Trork Chieftain may show Earthsplitter, an Omen on the front rank
+    OMEN_GUARD=1,       # (B4) 1: an Omen's hit or crit on a guarding party member is a graze (the Guard's answer to it);
+                        # 0: it lands on a Guard as any blow (B3's play). Read only where an Omen is
     NUMB_ANY=0,         # 1: the Ghoul's Rend numbs on any hit, and Rend weighs 2 of 4 in its moves
     SEER_LOW=6, SEER_HIGH=15,       # the Seer, as the simulated player keeps her: a kept die this low goes on an
                         # enemy's shown attack, one this high on her own next roll
@@ -749,6 +752,7 @@ class Unit(R0.Unit):
         self.guard_sided = False            # GUARD_SIDE's free sidestep used this Guard
         self.marks = set()                  # (C3) the seats whose Grudge marks it
         self.omen_state, self.bloat, self.chant_left = {}, 0, 0     # (B1) Omens shown, Bloat's pips, Chant's round
+        self.burst_due = False              # (B4) Bloat filled: his next shown move is Burst
         self.steps_round = 0                # (C3) attacks its Step In covered this round
         self.allyflips_used, self.foeflip_round = 0, None     # (C3) Second Sight's uses, Thread Turner's round
         self.killdraw = self.steadied = self.followed = False    # (Ranger) Kill Draw waiting; Steady this turn; Follow
@@ -1536,6 +1540,8 @@ def guard_steps(tgt, dmg, guard=None):
 def expect(att, tgt, skl, guard=None):
     spell, c = odds(att, tgt, skl, guard)
     cut = D["GUARD_CUT"] if guard and not tgt.guard else 1.0
+    if skl["omen"] and D["OMEN_GUARD"] and tgt.side == 0 and (guard or tgt.guard):    # (B4) it only grazes a Guard
+        return damage(att, tgt, skl) * cut * D["GRAZE_DMG"] * (c[0] + c[1] + c[2])
     crit = crit_mean(att, c)
     gs = bool(D["GUARD_SIDE"]) and tgt.side == 0 and bool(guard or tgt.guard) and not tgt.guard_sided
     if tgt.sides <= 0 and not gs:
@@ -1830,7 +1836,10 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
                         deg, dmg = CRIT, max(1, int(damage(att, tgt, skl) * crit_mult(att, kept) + 0.5))
                         word = "crit"
                     tgt.chill = 0
-            if deg >= HIT and guard_steps(tgt, dmg):    # a guard's free sidestep (GUARD_SIDE)
+            if skl["omen"] and D["OMEN_GUARD"] and deg >= HIT and tgt.side == 0 and tgt.guard:
+                deg, dmg = GRAZE, max(1, int(damage(att, tgt, skl) * D["GRAZE_DMG"] + 0.5))     # (B4) an Omen only
+                word += ", guarded: a graze"                                                    # grazes a Guard
+            elif deg >= HIT and guard_steps(tgt, dmg):    # a guard's free sidestep (GUARD_SIDE)
                 tgt.guard_sided = True
                 res["re"]["side"] += 1
                 deg, dmg = GRAZE, max(1, int(damage(att, tgt, skl) * D["GRAZE_DMG"] + 0.5))
@@ -1993,16 +2002,11 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
                         tgt.buffet, tgt.buffet_by = max(tgt.buffet, 2), att.slot
                         res["st"]["omen_broken"] = res["st"].get("omen_broken", 0) + 1
                         log and log("    %s's %s is broken" % (tgt.name, it[0]["name"]))
-                if (D["BLOAT"] and tgt.name == "Aberrant Brute" and not spell and deg >= HIT
+                if (D["BLOAT"] and tgt.name == "Aberrant Brute" and not spell and deg >= HIT and not tgt.burst_due
                         and not any(i[0]["name"] == "Burst" for i in tgt.intents)):
                     tgt.bloat += 2 if deg == CRIT else 1        # (B1) Bloat: blade hits, a crit two, spells none
-                    if tgt.bloat >= D["BLOAT"] and tgt.intents:
-                        tgt.bloat = 0
-                        burst = [SK["Burst"], None]
-                        tgt.omen_state.pop(id(tgt.intents[0]), None)
-                        tgt.intents[0] = burst
-                        tgt.omen_state[id(burst)] = dict(pips=SK["Burst"]["brace"], brace=SK["Burst"]["brace"],
-                                                         wind=SK["Burst"]["wind"], broken=False)
+                    if tgt.bloat >= D["BLOAT"]:                 # (B4) the move he shows stays; Burst is his next showing
+                        tgt.bloat, tgt.burst_due = 0, True
                         log and log("    %s bloats: Burst is coming" % tgt.name)
             if (D["ELEMENTS"] and att.hero and att.name == "Healer" and skl["name"] == "Strike" and tgt.hp > 0
                     and deg >= GRAZE and (weak_to(att, tgt, skl) >= 0 or not D["RESIST_RIDER"])
@@ -2103,6 +2107,11 @@ def pick_target(e, skl, party, rng):
 
 
 def choose_intent(e, party, foes, rng):
+    if e.burst_due:                     # (B4) Bloat filled: this showing is Burst, told a whole round ahead; no draw
+        e.burst_due = False
+        it = [SK["Burst"], None]
+        e.omen_state[id(it)] = dict(pips=SK["Burst"]["brace"], brace=SK["Burst"]["brace"], wind=SK["Burst"]["wind"], broken=False)
+        return it
     opts = []
     moves = list(AI[e.name])
     if D["EARTHSPLIT"] and e.name == "Trork Chieftain":     # (B1) his Omen on the front rank, weight 1
@@ -2325,11 +2334,10 @@ def omen_answer(u, party, foes, opts):
     """The simulated player's answer to a shown Omen (B1), in this order: (1) a Stagger on the winding creature, when
     a skill it can pay for carries one, reaches it, and its rider lands a quarter of the time or more; (2) a blow on
     it, when the pips left can be taken before it lands by the members still to act, itself included (each member
-    counted by its Strike: a hit one pip, a crit's chance twice, a graze nothing); then (3) Guard, when the Omen would
-    take a third of this member's health or more. None: no answer, the usual choice."""
+    counted by its Strike: a hit one pip, a crit's chance twice, a graze nothing). None: no answer, the usual choice,
+    whose Guard option knows an Omen only grazes a Guard (B4: the forced Guard, once step 3, went)."""
     if u.numb > 0:
         return None
-    guard = None
     for e in foes:
         o = omen_of(e) if e.hp > 0 else None
         if o is None:
@@ -2352,10 +2360,7 @@ def omen_answer(u, party, foes, opts):
                             and sparam(u, s, "cost") <= u.mana and e in cands(u, s, foes)), key=lambda x: x[0], default=None)
                 if best is not None:
                     return (best[0], 0, "skill", best[1], e)
-        hit = areas(e, it[0], party)[0] if it[0]["target"] == "all" else [it[1]]
-        if u in hit and expect(e, u, it[0]) >= u.hp / 3.0:
-            guard = next((o for o in opts if o[2] == "guard"), None) or guard
-    return guard
+    return None
 
 
 def saves(o, inc, u):

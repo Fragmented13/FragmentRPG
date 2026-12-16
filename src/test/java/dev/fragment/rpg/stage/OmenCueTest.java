@@ -78,8 +78,11 @@ class OmenCueTest {
     void bloatCountsAndBurstIsShownAndSaid() {
         List<String> c = cues(with("BLOAT=3"), 5, 8);
         assertTrue(has(c, "PLATE keyword-on Aberrant Brute bloat 1/3"), "his plate counts the Bloat");
-        assertTrue(has(c, "PLATE intent Aberrant Brute Burst"), "Burst becomes his shown move");
-        assertTrue(has(c, "NUMBER word Aberrant Brute Burst"), "and its name is said over him");
+        assertTrue(has(c, "NUMBER word Aberrant Brute Bloated"), "B4: the hit that fills it says Bloated over him");
+        assertTrue(has(c, "PLATE keyword-on Aberrant Brute bloated"), "and his plate says it while Burst is due");
+        assertTrue(has(c, "PLATE intent Aberrant Brute Burst"), "then Burst is shown, a whole round ahead");
+        assertTrue(has(c, "NUMBER word Aberrant Brute Burst"), "its name said over him as it is shown");
+        assertTrue(has(c, "PLATE keyword-on Aberrant Brute winds up 2"), "and his plate says it winds up, two pips");
     }
 
     @Test
@@ -96,7 +99,7 @@ class OmenCueTest {
         List<String> c = cues(Rules.play(), 9, 4);
         c.addAll(cues(Rules.play(), 5, 4));
         for (String x : c) {
-            for (String w : List.of("winds up", "broken", "Broken", "bloat", "bloodrage", "chanting", "Earthsplitter", "Burst")) {
+            for (String w : List.of("winds up", "broken", "Broken", "bloat", "Bloated", "bloodrage", "chanting", "Earthsplitter", "Burst")) {
                 assertTrue(!x.contains(w), x);
             }
         }

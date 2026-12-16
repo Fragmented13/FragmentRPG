@@ -3,6 +3,7 @@ package dev.fragment.rpg.rules;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -156,10 +157,10 @@ class BossesTest {
     }
 
     @Test
-    void bloatMakesTheBrutesNextShownMoveBurst() {
+    void bloatMakesBurstHisNextShowingAWholeRoundAhead() {
         Rules k = with("BLOAT=3");
         Unit bru = foe(k, Unit.BRUTE), wr = hero(k, "Warrior"), mg = hero(k, "Mage");
-        Fight f = side(k, List.of(wr, mg), List.of(bru), 15, 15, 15, 15, 15);
+        Fight f = side(k, List.of(wr, mg), List.of(bru), 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15);
         bru.intents.add(new Intent(D.skill("Heavy Swing"), wr));
         f.attackNow(mg, List.of(bru), D.skill("Fireball"));
         f.attackNow(mg, List.of(bru), D.skill("Fireball"));
@@ -167,27 +168,40 @@ class BossesTest {
         f.attackNow(wr, List.of(bru), D.strike());
         f.attackNow(wr, List.of(bru), D.strike());
         assertEquals(2, bru.bloat, "blade hits add one each");
-        assertEquals("Heavy Swing", bru.intents.get(0).skill.name);
         f.attackNow(wr, List.of(bru), D.strike());
-        Intent burst = bru.intents.get(0);
-        assertEquals(List.of("Burst", 0, 2, true), List.of(burst.skill.name, bru.bloat, burst.brace, burst.winding()),
-                "at three his next shown move becomes Burst, an Omen of wind 1 and brace 2 (B3), and the pips clear");
+        assertEquals(List.of("Heavy Swing", 0, true), List.of(bru.intents.get(0).skill.name, bru.bloat, bru.burstDue),
+                "B4: at three the move he shows stays, the pips clear, and Burst is due");
+        assertNull(Intent.omenOf(bru));
         assertTrue(LINES.contains("    Aberrant Brute bloats: Burst is coming"), LINES.toString());
+        f.attackNow(wr, List.of(bru), D.strike());
+        assertEquals(0, bru.bloat, "no pip while Burst is due");
+        Rng rng = new Rng(5);
+        Intent burst = Intent.choose(k, D, bru, bru.opp, bru.team, rng);
+        assertEquals(List.of("Burst", 2, 2, 1, false, true), List.of(burst.skill.name, burst.brace, burst.pips, burst.wind, bru.burstDue, burst.winding()),
+                "his next showing is Burst, an Omen of wind 1 and brace 2");
+        assertEquals(new Rng(5).state(), rng.state(), "with no draw from the dice");
+        bru.intents.clear();
+        bru.intents.add(burst);
+        f.attackNow(wr, List.of(bru), D.strike());
+        assertEquals(0, bru.bloat, "no pip while Burst is shown");
+        burst.pips = 2;
         LINES.clear();
         f.enemyNow(bru);
         List<String> who = LINES.stream().filter(l -> l.startsWith("  Aberrant Brute Burst ")).map(l -> l.split(" ")[5].replace(":", "")).sorted().toList();
         assertEquals(List.of("Mage", "Warrior"), who, "Burst lands on the whole party: " + LINES);
+        bru.hp = bru.maxHp;
+        f.attackNow(wr, List.of(bru), D.strike());
+        assertEquals(1, bru.bloat, "once it has landed the pips count again");
     }
 
     @Test
     void burstIsBrokenByTwoHitsOnTheBrute() {
         Rules k = with("BLOAT=3");
         Unit bru = foe(k, Unit.BRUTE), wr = hero(k, "Warrior");
-        Fight f = side(k, List.of(wr), List.of(bru), 15, 15, 15, 15, 15);
-        bru.intents.add(new Intent(D.skill("Heavy Swing"), wr));
-        for (int i = 0; i < 3; i++) f.attackNow(wr, List.of(bru), D.strike());
-        Intent burst = bru.intents.get(0);
-        assertEquals("Burst", burst.skill.name);
+        Fight f = side(k, List.of(wr), List.of(bru), 15, 15);
+        bru.burstDue = true;
+        Intent burst = Intent.choose(k, D, bru, bru.opp, bru.team, new Rng(5));
+        bru.intents.add(burst);
         f.attackNow(wr, List.of(bru), D.strike());
         assertEquals(1, burst.pips, "a hit takes one of its two pips");
         f.attackNow(wr, List.of(bru), D.strike());
@@ -322,15 +336,61 @@ class BossesTest {
     }
 
     @Test
-    void thirdGuardWhenTheOmenWouldTakeAThirdOfHisHealth() {
+    void noForcedGuardTheOrdinaryChoiceGuardsWhenTheGrazeSavesHim() {
         Chief c = chief(with(EARTH), 3, List.of("Warrior"));
         Unit wr = c.party.get(0);
         wr.mana = 0.0;
         wr.hp = 40;
-        assertTrue(Dice.expect(c.k, c.z, wr, D.skill(Intent.EARTHSPLITTER), false) >= wr.hp / 3.0);
         SimPlayer.Choice ch = new SimPlayer(c.k, D).choose(c.f, wr);
-        assertEquals(Order.Kind.GUARD, ch.order.kind);
-        assertNotNull(ch.order);
+        assertEquals(Order.Kind.SKILL, ch.order.kind, "B4: at 40 health no Guard is forced on him");
+        wr.hp = 25;
+        double full = Dice.expect(c.k, c.z, wr, D.skill(Intent.EARTHSPLITTER), false), guarded = Dice.expect(c.k, c.z, wr, D.skill(Intent.EARTHSPLITTER), true);
+        assertTrue(full >= wr.hp && guarded < wr.hp, full + " " + guarded);
+        ch = new SimPlayer(c.k, D).choose(c.f, wr);
+        assertEquals(Order.Kind.GUARD, ch.order.kind, "the Omen would put him down and its graze leaves him standing: he Guards");
+    }
+
+    @Test
+    void anOmenOnlyGrazesAMemberWhoGuards() {
+        for (int face : new int[]{15, 20}) {
+            for (int og = 1; og >= 0; og--) {
+                Rules k = with(EARTH, "OMEN_GUARD=" + og);
+                Chief c = chief(k, 3, List.of("Warrior"), face, face);
+                Unit wr = c.party.get(0);
+                wr.guard = true;
+                wr.maxHp = 400;
+                wr.hp = 400;
+                c.f.enemyNow(c.z);
+                String got = LINES.stream().filter(l -> l.startsWith("  Trork Chieftain Earthsplitter Warrior")).findFirst().orElseThrow();
+                int graze = Math.max(1, Stats.round(Dice.damage(k, c.z, wr, D.skill(Intent.EARTHSPLITTER)) * k.GRAZE_DMG));
+                if (og == 1) {
+                    assertTrue(got.endsWith("guarded: a graze for " + graze + " (" + wr.hp + " left)"), got);
+                    assertFalse(wr.guardSided, "his Guard's own sidestep is unspent");
+                    assertEquals(1, c.f.result.omenGuarded);
+                } else {
+                    assertTrue(got.contains(face == 20 ? ": crit for" : ": hit for"), "OMEN_GUARD=0: as any blow (B3): " + got);
+                }
+            }
+        }
+    }
+
+    @Test
+    void expectForAnOmenOnAGuardIsItsGrazeSummedOverTheFaces() {
+        Chief c = chief(with(EARTH), 3, List.of("Warrior"));
+        Unit wr = c.party.get(0);
+        wr.guard = true;
+        Skill es = D.skill(Intent.EARTHSPLITTER);
+        Dice.Terms t = Dice.rolled(c.k, c.z, wr, es, false);
+        double tot = 0, n = 0;
+        for (int a = 1; a <= 20; a++) {
+            for (int b = 1; b <= (t.mode() == 0 ? 1 : 20); b++) {
+                int kept = t.mode() == 0 ? a : t.mode() > 0 ? Math.max(a, b) : Math.min(a, b);
+                int deg = Dice.degree(c.k, kept, kept, t.need() + t.off(), t.spell(), Dice.critFrom(c.k, c.z, wr));
+                tot += deg > Dice.MISS ? Dice.damage(c.k, c.z, wr, es) * c.k.GRAZE_DMG : 0.0;
+                n++;
+            }
+        }
+        assertEquals(tot / n, Dice.expect(c.k, c.z, wr, es, false), 1e-9);
     }
 
     @Test

@@ -84,7 +84,7 @@ public final class StagePlayer implements FightLog {
         boolean dazzled;
         /** With the elements: "Weak" or "Resisted", said over the target where a reaction's name is said. */
         String elementWord;
-        /** (B1) Said over the target where a reaction's name is: "Broken" when the blow broke its Omen, "Burst" when it bloated. */
+        /** (B1) Said over the target where a reaction's name is: "Broken" when the blow broke its Omen, "Bloated" when it filled his Bloat. */
         String omenWord;
         /** What the second landing is called: the Mage's Afterglow, or a Sunburst's Burn landing at once. */
         String glowWord = "Afterglow";
@@ -217,20 +217,15 @@ public final class StagePlayer implements FightLog {
         else say(begin(0), enemy, "Broken");
     }
 
-    /** (B1) Bloat: the Brute's shown move is Burst now; its name is said over him and his plate shows it. */
+    /**
+     * (B1, B4) Bloat filled: the move he shows stays, and Burst is his next showing. "Bloated" is said over him where a
+     * reaction's name is said; his plate says "bloated" until Burst is shown (then the ordinary showing says its name).
+     */
     @Override
-    public void bloats(Unit brute, Intent burst) {
-        Act a = !queued.isEmpty() ? queued.get(queued.size() - 1) : act;
+    public void bloats(Unit brute) {
         Hit h = lastHit(brute);
-        if (a != null) {
-            a.showsWho.add(brute);
-            a.showsWhat.add(burst.skill.name);
-            a.showsIt.add(null);
-        } else {
-            put(begin(0), Cue.Kind.PLATE, "intent", brute, null, 0, NONE, NONE, burst.skill.name);
-        }
-        if (h != null) h.omenWord = burst.skill.name;
-        else say(begin(0), brute, burst.skill.name);
+        if (h != null) h.omenWord = "Bloated";
+        else say(begin(0), brute, "Bloated");
     }
 
     /** (B1) A broken Omen's turn: its maker does nothing, told as a lost action is ("Broken"). */
@@ -1214,7 +1209,7 @@ public final class StagePlayer implements FightLog {
             if (!it.broken) break;
         }
         sh.omen = text(u, at, sh.omen, omen);
-        sh.bloat = text(u, at, sh.bloat, k.BLOAT != 0 && u.bloat > 0 ? "bloat " + u.bloat + "/" + k.BLOAT : null);
+        sh.bloat = text(u, at, sh.bloat, k.BLOAT == 0 ? null : u.burstDue ? "bloated" : u.bloat > 0 ? "bloat " + u.bloat + "/" + k.BLOAT : null);
         sh.rage = flag(u, at, "bloodrage", sh.rage, Dice.bloodrage(k, u));
         sh.chanting = flag(u, at, "chanting", sh.chanting, u.chantLeft > 0);
         if (k.omens()) sh.buffet = flag(u, at, "buffet", sh.buffet, u.buffet > 0);

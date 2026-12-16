@@ -182,8 +182,8 @@ public interface FightLog {
     /** (B1) An Omen with more than one turn of wind-up left: it waits a turn more, still shown. */
     default void windsUp(Unit enemy, Intent omen) { }
 
-    /** (B1) Bloat: the Aberrant Brute's pips reached Rules.BLOAT and his next shown move is now Burst (the first of his intents). */
-    default void bloats(Unit brute, Intent burst) { }
+    /** (B1, B4) Bloat: the Aberrant Brute's pips reached Rules.BLOAT; his next showing will be Burst (the move he shows stays). */
+    default void bloats(Unit brute) { }
 
     /** (B1) The witch's Chant holds: her side adds a d4 to its rolls until her next turn. */
     default void chants(Unit witch, Skill chant) { }

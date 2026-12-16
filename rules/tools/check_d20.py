@@ -1431,6 +1431,43 @@ landed = [l.split(": rolls ")[1].split(",")[0] for l in lines if l.startswith(" 
 check("Earthsplitter lands on the front rank, one roll read by each target, never a miss",
       (sorted(l.split()[3].rstrip(":") for l in lines if l.startswith("  Trork Chieftain Earthsplitter ")), len(set(landed)),
        any("a miss" in l for l in lines)), (["Tank", "Warrior"], 1, False))
+# (B4) an Omen only grazes a member who guards (OMEN_GUARD, on by default)
+for seed_, deg_ in ((29, "hit"), (45, "crit")):      # seeds whose two first d20s are 15 and 15, and 20 and 20
+    for og in (1, 0):
+        D["OMEN_GUARD"] = og
+        party, z, it = chief(["Warrior"])
+        wr = party[0]
+        wr.guard, wr.max_hp, wr.hp = True, 400, 400
+        lines = []
+        M.enemy_act(z, party, [z], M.Rng(seed_), lines.append, etally())
+        got = [l for l in lines if l.startswith("  Trork Chieftain Earthsplitter Warrior")][0]
+        graze_dmg = max(1, int(M.damage(z, wr, M.SK["Earthsplitter"]) * D["GRAZE_DMG"] + 0.5))
+        if og:
+            check("B4: an Omen's %s on a guarding member is a graze (%d), and his Guard's sidestep is unspent" % (deg_, graze_dmg),
+                  (got.endswith("guarded: a graze for %d (%d left)" % (graze_dmg, wr.hp)), wr.guard_sided), (True, False))
+        else:
+            check("... and with OMEN_GUARD=0 the %s lands as any blow on a Guard (B3)" % deg_, (": %s for" % deg_) in got, True)
+D["OMEN_GUARD"] = 1
+party, z, it = chief(["Warrior"])
+wr = party[0]
+wr.guard = True
+sk_ = M.SK["Earthsplitter"]
+sp_, need_, rn_, mode_, small_, off_ = M.rolled(z, wr, sk_)
+tot_ = n_ = 0.0
+for a in range(1, 21):                  # the sum over the faces: every die is at least a graze, and grazes the Guard
+    for b in (range(1, 21) if mode_ else (a,)):
+        kept_ = a if mode_ == 0 else max(a, b) if mode_ > 0 else min(a, b)
+        dg = M.degree(kept_, kept_, need_ + off_, sp_, M.crit_from(z, wr))
+        tot_ += M.damage(z, wr, sk_) * D["GRAZE_DMG"] * (dg > M.MISS)
+        n_ += 1
+check("B4: expect() for an Omen on a Guard is its graze summed over the faces", M.expect(z, wr, sk_), tot_ / n_, 1e-9)
+D["EARTHSPLIT"] = 1
+party, z, it = chief(["Warrior"])
+wr = party[0]
+wr.mana, wr.hp = 0.0, 25
+inc_ = M.incoming(party, [z], wr)
+check("B4: the ordinary choice Guards against an Omen that would put him down, and that the graze leaves him standing",
+      (inc_[0][id(wr)] >= wr.hp, inc_[2] < wr.hp, M.choose_action(wr, party, [z], None)[2]), (True, True, "guard"))
 D["GUARD_SIDE"] = 1
 party, z, it = chief(["Warrior"])
 wr = party[0]
@@ -1453,17 +1490,29 @@ M.attack(wr, [bru], M.SK["Strike"], M.Rng(seed_for(15)), None, etally())
 M.attack(wr, [bru], M.SK["Strike"], M.Rng(seed_for(15)), None, etally())
 check("... blade hits add one each", (bru.bloat, bru.intents[0][0]["name"]), (2, "Heavy Swing"))
 M.attack(wr, [bru], M.SK["Strike"], M.Rng(seed_for(15)), None, etally())
-check("... at three his next shown move becomes Burst, an Omen of wind 1 and brace 2 (B3), and the pips clear",
-      (bru.intents[0][0]["name"], bru.bloat, M.omen_of(bru)[1]["brace"]), ("Burst", 0, 2))
+check("B4: at three the move he shows stays, the pips clear, and Burst is due",
+      (bru.intents[0][0]["name"], bru.bloat, bru.burst_due, M.omen_of(bru)), ("Heavy Swing", 0, True, None))
+M.attack(wr, [bru], M.SK["Strike"], M.Rng(seed_for(15)), None, etally())
+check("... no pip while Burst is due", bru.bloat, 0)
+rng_ = M.Rng(5)
+it_ = M.choose_intent(bru, [wr, mg], [bru], rng_)
+check("... his next showing is Burst, an Omen of wind 1 and brace 2 (B3), with no draw from the dice",
+      (it_[0]["name"], M.omen_state_of(bru, it_)["pips"], M.omen_state_of(bru, it_)["wind"], bru.burst_due, rng_.s), ("Burst", 2, 1, False, M.Rng(5).s))
+bru.intents = [it_]
+M.attack(wr, [bru], M.SK["Strike"], M.Rng(seed_for(15)), None, etally())
+check("... no pip while Burst is shown", bru.bloat, 0)
+M.omen_state_of(bru, it_)["pips"] = 2               # that hit took one of its own: as shown again, for the landing
 lines = []
 M.enemy_act(bru, [wr, mg], [bru], M.Rng(3), lines.append, etally())
 check("... Burst lands on the whole party", sorted(l.split()[3].rstrip(":") for l in lines if l.startswith("  Aberrant Brute Burst ")),
       ["Mage", "Warrior"])
+bru.hp = bru.max_hp
+M.attack(wr, [bru], M.SK["Strike"], M.Rng(seed_for(15)), None, etally())
+check("... and once it has landed the pips count again", bru.bloat, 1)
 # (B3) Burst can be answered by any party: two hits on him while he winds break it
-bru.intents, bru.hp = [[M.SK["Heavy Swing"], wr]], bru.max_hp
-for i in range(3):                      # three blade hits: Burst is shown again
-    M.attack(wr, [bru], M.SK["Strike"], M.Rng(seed_for(15)), None, etally())
-burst_it = bru.intents[0]
+bru.burst_due, bru.bloat = True, 0
+burst_it = M.choose_intent(bru, [wr, mg], [bru], M.Rng(5))
+bru.intents = [burst_it]
 M.attack(wr, [bru], M.SK["Strike"], M.Rng(seed_for(15)), None, etally())
 one_hit = M.omen_state_of(bru, burst_it)["pips"]
 M.attack(wr, [bru], M.SK["Strike"], M.Rng(seed_for(15)), None, etally())
@@ -1552,7 +1601,8 @@ wr = party[0]
 wr.mana, wr.hp = 0.0, 40
 z.intents[0][1] = None
 opts = [(1.0, 0, "guard", None, None)]
-check("... third: Guard, when the Omen would take a third of his health", M.omen_answer(wr, party, [z], opts), opts[0])
+check("B4: no third step: with no Stagger and the pips out of reach there is no answer, even a Guard",
+      M.omen_answer(wr, party, [z], opts), None)
 # (B3) the answer never outranks saving a member: a Healer beside a Warrior about to fall mends him
 party, z, it = chief(["Warrior", "Healer"], pips=1)
 wr, hl = party

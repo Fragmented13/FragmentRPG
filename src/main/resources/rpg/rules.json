@@ -165,6 +165,7 @@
  "OMEN": 0,
  "BLOAT": 0,
  "EARTHSPLIT": 0,
+ "OMEN_GUARD": 1,
  "NUMB_ANY": 0,
  "SEER_LOW": 6,
  "SEER_HIGH": 15,

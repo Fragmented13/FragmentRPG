@@ -1092,7 +1092,11 @@ public final class Fight {
                 }
             }
             boolean side = false, guarded = false;
-            if (deg >= Dice.HIT && Dice.guardSteps(k, tgt, dmg)) {       // a guard's free sidestep (GUARD_SIDE)
+            if (s.omen && k.OMEN_GUARD != 0 && deg >= Dice.HIT && tgt.side == Unit.PARTY && tgt.guard) {   // (B4) an Omen only
+                deg = Dice.GRAZE;                                                                          // grazes a Guard
+                dmg = Math.max(1, Stats.round(Dice.damage(k, att, tgt, s) * k.GRAZE_DMG));
+                guarded = true;
+            } else if (deg >= Dice.HIT && Dice.guardSteps(k, tgt, dmg)) {       // a guard's free sidestep (GUARD_SIDE)
                 tgt.guardSided = true;
                 result.sidesteps++;
                 deg = Dice.GRAZE;
@@ -1460,18 +1464,16 @@ public final class Fight {
                 log.omenBroken(tgt, it);
             }
         }
-        if (k.BLOAT != 0 && tgt.name.equals(Unit.BRUTE) && !spell && deg >= Dice.HIT) {
+        if (k.BLOAT != 0 && tgt.name.equals(Unit.BRUTE) && !spell && deg >= Dice.HIT && !tgt.burstDue) {
             boolean shown = false;
             for (Intent i : tgt.intents) shown |= i.skill.name.equals(Intent.BURST);
             if (shown) return;
             tgt.bloat += deg == Dice.CRIT ? 2 : 1;
-            if (tgt.bloat >= k.BLOAT && !tgt.intents.isEmpty()) {
+            if (tgt.bloat >= k.BLOAT) {     // (B4) the move he shows stays; Burst is his next showing
                 tgt.bloat = 0;
-                Intent burst = new Intent(data.skill(Intent.BURST), null);
-                tgt.intents.set(0, burst);
-                result.omens++;
+                tgt.burstDue = true;
                 result.bloats++;
-                log.bloats(tgt, burst);
+                log.bloats(tgt);
             }
         }
     }
