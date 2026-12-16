@@ -993,3 +993,19 @@ Three questions on subclasses and spell upgrades are open since Dec 13 (late).
 - [ ] **The prices.** Do the subclasses' prices suit you, or would you have others? The Crusader and the Warden still come out ahead, most of all together.
 - [ ] **The deeds.** Unlock with today's deeds, which most runs do by stage 11 without trying, or with harder ones?
 - [ ] **The upgrades.** Seven picks a run at even levels, from six a class with ranks up to III: right, or more picks and a bigger pool?
+
+## Cards that paint, knots and evolutions (Claude's call, Dec 16; yours to overrule)
+
+You asked on Dec 16 for the game to be reviewed and built on without questions. The review found the 24 upgrades proposed above weak: sixteen are a percentage and nothing else, and one pick is nearly always right. This section replaces that pool. Subclasses with a price, as proposed above, stay. The tab "The review (Dec 16)" has the reasons and the full pools.
+
+**The rule under it: paint, never push.** Growth may change what a face of the die does once it is rolled, and may ration tools that change a face (a flip, a d4 earned in the moment). It never adds to a roll and never lowers a target's Armour or Ward.
+
+| Part | Rule |
+| --- | --- |
+| Cards | At every even level a hero is offered three cards of its class and takes one. An upgrade has ranks I to III. A knot has no ranks and is offered only while the hero holds both cards it ties |
+| The first pool | Five upgrades and two knots a class: 28 cards. The review tab lists ten a class; the other twelve wait |
+| The offer | Half the time the first card is a rank-up of something held. A card whose tag the hero holds, or its subclass's tag, has twice the weight. A knot that can be taken shows a third of the time, a third more each offer it did not show. One card is always new to the hero while one is left. No card at all: a potion |
+| Evolutions | After a mini-boss or a boss is won, a skill evolves if the hero carries it, holds the card it needs at the rank it needs, and has done its deed in this run. Four to start: Frost Bolt into Glacier Lance, Heavy Blow into Quake Blow, Smite into Noon Smite, Shield Bash into Bell Ringer. Two a hero a run |
+| With it | No style is offered in the middle of a run. A hero starts as a subclass it unlocked by its deed in an earlier run, and pays that subclass's price |
+
+In the model this is the key `CARDS`. With it off, the rules of Dec 13 play as they did, roll for roll. The cards themselves are one data file that the model and the game both read, so a new card is a row and not new code. The numbers it is tuned to will be written here once measured.
