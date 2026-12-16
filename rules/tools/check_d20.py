@@ -464,7 +464,8 @@ check("no hero at any level carries more than CARRY beside its Strike",
 check("under CARRY every level's kit is v0.3's", all(names(M.hero(n, lv)) == M.known(M.HEROES[n], lv)
                                                     for n in M.HEROES for lv in range(1, 16) if len(M.known(M.HEROES[n], lv)) <= 1 + D["CARRY"]), True)
 check("each class lets go a skill of its own kit, never the Strike", all(
-    x != "Strike" and x in [s for lv, s in M.HEROES[n]["kit"]] for n, picks in M.LETS_GO.items() for x in picks), True)
+    x != "Strike" and x in [s for lv, s in (M.RANGER_T if n == "Ranger" else M.HEROES[n])["kit"]]
+    for n, picks in M.LETS_GO.items() for x in picks), True)
 keep = dict(M.LETS_GO)
 M.LETS_GO.clear()
 check("with no pick a class lets the new skill go", names(M.hero("Warrior", 15)), ["Strike", "Heavy Blow", "Cleave", "Shatter", "Rally"])
@@ -1307,6 +1308,86 @@ tt, crush = turned(False, [17])
 check("... and an uncovered 17 turned reads 4: a miss", (tt, crush[0].split(": rolls ")[1].split(",")[0], crush[0].endswith("a miss")),
       (["    Healer's Thread Turner: Trork Chieftain's 17 becomes a 4"], "4", True))
 D["CARDS"] = 0
+
+# ---- the Ranger (RANGER=1, Dec 17), on loaded dice
+try:
+    M.hero("Ranger", 5)
+    refused = False
+except ValueError:
+    refused = True
+check("RANGER=0: there is no Ranger", refused, True)
+D["RANGER"] = 1
+st9 = dict(stage=9, act=1, level=5)
+
+
+def ranger_side(foe_names, front=None):
+    party = [M.hero(front, 9)] if front else []
+    rg = M.hero("Ranger", 9)
+    foes_ = [M.foe(n, st9, 2) for n in foe_names]
+    side(party + [rg], foes_)
+    rg.flips, rg.mana = 0, 40.0
+    return rg, party, foes_
+
+
+rg, pt, (zf, zb) = ranger_side(["Zombie", "Skeleton Archer"], front="Tank")
+check("her Strike is an arrow, and reaches the back rank", (M.reach(rg, M.SK["Strike"]), zb in M.cands(rg, M.SK["Strike"], [zf, zb])),
+      ("arrow", True))
+need_rg = M.rolled(rg, zb, M.SK["Aimed Shot"])[1]
+check("her arrows ignore COVER: the archer behind its front is read against its Armour alone", need_rg, zb.armour - D["BONUS"])
+check("... and an enemy's arrow at our back rank still meets it", M.rolled(zb, rg, M.SK["Shot"])[1], rg.armour + D["COVER"] - D["BONUS"])
+# Kill Draw: the refund, and the higher of two on her next shot
+rg, pt, (z1, z2) = ranger_side(["Zombie", "Zombie"], front="Tank")
+z1.hp, rg.mana = 1, 20.0
+lines = []
+M.attack(rg, [z1], M.SK["Aimed Shot"], M.Rng(seed_for(18)), lines.append, tally())
+check("Kill Draw: a shot that kills gives its cost back, and her next shot keeps the higher of two",
+      (z1.hp, rg.mana, rg.killdraw, M.rolled(rg, z2, M.SK["Aimed Shot"])[3]), (0, 20.0 + 6, True, 1))
+lines = []
+M.attack(rg, [z2], M.SK["Strike"], M.Rng(seed_for(3)), lines.append, tally())
+check("... spent by that shot, which drew two dice", (rg.killdraw, "/" in lines[0].split("rolls ")[1].split(",")[0]), (False, True))
+rg.killdraw = True
+rg.rank = "front"
+check("... and cancelled by one reason for the lower: shooting from the front rank reads one die",
+      M.rolled(rg, z2, M.SK["Aimed Shot"])[3], 0)
+rg.rank, rg.killdraw = "back", False
+# Steady
+rg, pt, (zc,) = ranger_side(["Trork Chieftain"], front="Tank")
+check("Steady: the simulated player takes it on a paid shot where it changes the roll, not on a plain Strike",
+      (M.steady_pays(rg, M.SK["Aimed Shot"], zc), M.steady_pays(rg, M.SK["Strike"], zc)), (True, False))
+rg.steadied = True
+check("... and this turn's shot keeps the higher of two", M.rolled(rg, zc, M.SK["Aimed Shot"])[3], 1)
+rg.killdraw = True
+check("... which does not stack with Kill Draw's", M.rolled(rg, zc, M.SK["Aimed Shot"])[3], 1)
+rg.steadied = rg.killdraw = False
+# Follow Shot
+rg, (tk,), (z1, z2) = ranger_side(["Trork Warrior", "Trork Warrior"], front="Tank")
+z1.hp = int(z1.max_hp * 0.25)
+lines = []
+M.attack(tk, [z1], M.SK["Strike"], M.Rng(seed_for(15)), lines.append, tally())
+fired_ = [l for l in lines if l == "  Ranger: Follow Shot"]
+check("Follow Shot: a blow that leaves a foe under a fifth of its health is answered with her Strike at it",
+      (z1.hp < 0.2 * z1.max_hp or z1.hp == 0, len(fired_), any(l.startswith("  Ranger Strike Trork Warrior") for l in lines), rg.followed),
+      (True, 1, True, True))
+z2.hp = int(z2.max_hp * 0.25)
+lines = []
+M.attack(tk, [z2], M.SK["Strike"], M.Rng(seed_for(15)), lines.append, tally())
+check("... once a round", any("Follow Shot" in l for l in lines), False)
+# Quarry
+rg, pt, (zc,) = ranger_side(["Trork Chieftain"], front="Tank")
+own_face = M.crit_from(rg, zc)
+zc.quarry = 3
+check("Quarry: the party's crit face is two lower against it, never below 16", M.crit_from(rg, zc), max(16, own_face - 2))
+# the line
+rg, pt, (zf, zb, zf2) = ranger_side(["Zombie", "Skeleton Archer", "Ghoul"], front="Tank")
+check("area line: a front-rank target and the first living one behind it; nothing behind a back-rank target",
+      (M.behind(zf), M.behind(zb)), ([zb], []))
+# Skyfall: one roll, read by each foe
+rg, pt, foes3 = ranger_side(["Zombie", "Ghoul", "Skeleton Archer"], front="Tank")
+lines = []
+M.attack(rg, foes3, M.SK["Skyfall"], M.Rng(seed_for(12)), lines.append, tally())
+rolls_ = [l.split("rolls ")[1].split(",")[0] for l in lines if l.startswith("  Ranger Skyfall ")]
+check("Skyfall: one roll, read by each foe", (len(rolls_), len(set(rolls_))), (3, 1))
+D["RANGER"] = 0
 
 # ---- the earlier states still play the same under their named sets
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
