@@ -3407,3 +3407,18 @@ know when to continue". Read as: finish what is in hand, start nothing, stop the
 - **Stopped**: the model agent on B1 (the Omen and the bosses' tricks, `night/m5`, two commits, no report yet).
 
 Open: stage, boot and install 0.3.1; finish and merge B1; the Ranger's cards (C5, C6). `docs/status.md` has it all.
+
+## 2026-12-16, 16:17 to 16:30 Central: 0.3.1 installed (booted, not seen); two new agents
+
+Angel, 17:17 his time: "Continue". Read as: the same mandate, no questions.
+
+- The state after the pause was as written: main clean at `ea88a6e`, the jar's sha256 unchanged, `check_d20.py`
+  3,859 pass, `odds_d20.py` 0 differ, `export_d20.py --check` current; no new session in his game's logs.
+- **0.3.1 shipped**: sha256 `263abc13e4009b5e14b16c2669791224ee5baf6c92a8c554473d1dd2ff7154ad` the same on the PC;
+  validation boot exit 0, no FAIL line; full boot on a copy of RPGTEST exit 0 with `Loaded pack: Fragment:RPG from
+  FragmentRPG-0.3.1-a.jar`, `FragmentRPG 0.3.1: ...`, `Enabled plugin Fragment:RPG`, `Shutdown completed!` (its one
+  warning, "Skipping pack at Fragment_RPG: missing or invalid manifest.json", is the save's own data folder and is
+  in 0.3.0's and 0.2.1's boot logs too); every world's newest log ended closed. Installed at 16:21 Central as
+  `UserData/Mods/FragmentRPG-0.3.1.jar`; 0.3.0 moved to `FragmentDev/old_versions/`. **Not seen in his game.**
+- The agents of the earlier windows could not be resumed ("no saved settings"), so two new ones were started with
+  whole prompts: B2 (the bosses' tricks into Java, `night/j10`) and C5 (the Ranger's cards in the model, `night/m6`).
