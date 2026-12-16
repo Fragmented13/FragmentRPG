@@ -28,6 +28,31 @@ import java.util.List;
 public final class Fight {
     public enum Ask { NONE, ORDER, FLIP, ONRUSH }
 
+    /**
+     * Whose die a FLIP asks about (C3): OWN, the waiting member's own roll; ALLY, Second Sight (the waiting holder's flip
+     * on another member's roll, {@link #turnDie}); FOE, Thread Turner (the waiting holder's flip on an enemy's hit).
+     */
+    public enum Turning { OWN, ALLY, FOE }
+
+    private Turning turning = Turning.OWN;
+    private int turnDie = -1;
+
+    /** Whose die the FLIP asked now is about. */
+    public Turning turning() {
+        return turning;
+    }
+
+    /** The die an ALLY or FOE ask offers to turn (the model's simulated player's pick); -1 for an OWN ask. */
+    public int turnDie() {
+        return turnDie;
+    }
+
+    /** Answers an asked FLIP with this player: its own flip, or for Second Sight and Thread Turner, yes or no. */
+    public void answerFlip(Player p) {
+        if (turning == Turning.OWN) flip(p.flip(this, pending));
+        else flip(p.turn(this, pending, waiting, turnDie) ? turnDie : -1);
+    }
+
     /** How a fight went. The action counts feed the simulator's minutes; the rest are its tallies. */
     public static final class Result {
         public boolean win;
@@ -117,6 +142,35 @@ public final class Fight {
     /** The rows are read from this pool in place of the jar's cards.json (a test's own card). */
     void pool(Cards c) {
         paint = new Paint(k, c, log);
+        wire(paint);
+    }
+
+    /**
+     * For the checks on loaded dice (the model's direct attack() calls): att's move on these targets, rolled and carried
+     * out at once with no turn around it. An ask (Second Sight, Thread Turner) waits as in play; flip() then carries the
+     * roll out and goes no further.
+     */
+    Roll attackNow(Unit att, List<Unit> targets, Skill s) {
+        bare = true;
+        Roll r = roll(att, targets, s);
+        finish(r, null, null);
+        return r;
+    }
+
+    /** For the checks: u's action as if the fight waited for it (the model's act() with a chosen action). */
+    void actAs(Unit u, Order o) {
+        waiting = u;
+        ask = Ask.ORDER;
+        act(o);
+    }
+
+    /** attackNow's roll: a flip answered carries it out and stops there. */
+    private boolean bare;
+
+    /** Paint's picks: spread goes where a free Strike from the holder would (the chooser's pick, as drain's). */
+    private void wire(Paint p) {
+        p.strike = data.strike();
+        p.picker = (u, pool) -> chooser != null ? chooser.freeStrike(this, u, pool) : Player.hardest(this, u, pool);
     }
 
     /** Who picks a free Strike's target: the player that plays the fight (the simulated player's attack value), or none. */
@@ -140,6 +194,7 @@ public final class Fight {
         this.log = log != null ? log : FightLog.NONE;
         this.ambush = ambush;
         this.paint = new Paint(k, Cards.defaults(), this.log);
+        wire(this.paint);
         List<Unit> all = new ArrayList<>(this.party);
         all.addAll(this.foes);
         int i = 0;
@@ -409,7 +464,8 @@ public final class Fight {
                     wait(r, key, null, u);
                     return;
                 }
-                finish(r);
+                finish(r, key, null);
+                if (ask != Ask.NONE) return;        // Second Sight is asked
                 if (!drain(key, null)) return;      // a free Strike waits for its flip
                 memberTail(u, key);
                 return;
@@ -427,10 +483,12 @@ public final class Fight {
                     }
                     allies = Dice.living(party);
                 }
-                if (s.target == Skill.Target.ALLIES) {
-                    for (Unit p : allies) paint.mend(u, p, amt);
-                } else {
-                    paint.mend(u, tgt, amt);
+                for (Unit p : s.target == Skill.Target.ALLIES ? allies : List.of(tgt)) {
+                    paint.mend(u, p, amt, s.overheal);
+                    for (String st : s.cleanse) {       // (C3) Green Mend ends these
+                        if (st.equals("burn")) p.burnT = 0;
+                        else if (st.equals("chill")) p.chill = 0;
+                    }
                 }
                 if (u.style == UnitDef.Style.DAWN) u.dawn = true;       // a mend owes the Dawn Priest two dice on her next Smite
                 log.heal(u, s, amt);
@@ -447,6 +505,11 @@ public final class Fight {
                 double[] mult = Param.sparts(u, s, "mult");
                 u.shield = Math.max(u.shield, mult[0] * u.maxHp * mult[1] * shieldMore(u));
                 u.shieldT = (int) Param.sparam(u, s, "turns");
+                Unit nb = s.shareShield != 0 ? Dice.beside(u) : null;     // (C3) Keepwall: the weakest neighbour, at a share
+                if (nb != null) {
+                    nb.shield = Math.max(nb.shield, s.shareShield * mult[0] * u.maxHp * mult[1] * shieldMore(u));
+                    nb.shieldT = Math.max(nb.shieldT, (int) Param.sparam(u, s, "turns"));
+                }
                 log.used(u, s);
             }
             case COVER, BASTION -> {
@@ -488,28 +551,78 @@ public final class Fight {
         if (ask != Ask.FLIP) throw new IllegalStateException("no roll is waiting for a flip");
         Roll r = pending;
         if (die >= r.dice.length) throw new IllegalArgumentException("the roll has " + r.dice.length + " dice");
-        Unit u = waiting, enemy = pendingEnemy;
+        Turning mode = turning;
+        int offered = turnDie;
+        if (mode != Turning.OWN && die >= 0 && die != offered) throw new IllegalArgumentException("the die offered is " + offered);
+        Unit holder = waiting, u = mode == Turning.OWN ? waiting : r.actor, enemy = pendingEnemy;
         Key key = pendingKey;
         pending = null;
         pendingKey = null;
         pendingEnemy = null;
+        turning = Turning.OWN;
+        turnDie = -1;
         ask = Ask.NONE;
-        if (die >= 0) {
-            r.flipped = r.dice[die];
-            r.dice = r.alt(die);
-            r.readings = r.read(k, r.dice);
-            r.actor.flips--;
-            result.flips++;
+        if (mode == Turning.OWN) {
+            if (die >= 0) {
+                r.flipped = r.dice[die];
+                r.dice = r.alt(die);
+                r.readings = r.read(k, r.dice);
+                r.actor.flips--;
+                result.flips++;
+            }
+            if (r.holds()) finishHold(r);
+            else finish(r, key, enemy);
+        } else if (mode == Turning.ALLY) {
+            if (die >= 0) turnAlly(r, holder, die);
+            rolled(r, key, enemy);
+        } else {
+            if (die >= 0) turnFoe(r, holder, die);
+            land(r);
         }
-        if (r.holds()) finishHold(r);
-        else finish(r);
+        if (ask != Ask.NONE || bare) return;    // another ask: a Payback's roll, or a turn on it
         if (!drain(key, enemy)) return;     // another free Strike waits for its flip
-        if (enemy != null) {            // it was a Payback's Strike: the enemy's action goes on
+        if (enemy != null) {            // the enemy's action goes on
             waiting = null;
             enemyTail(enemy);
         } else {
             memberTail(u, key);
         }
+    }
+
+    /** (C3) Second Sight taken: the holder's flip turns the ally's die (its line: "Healer's Second Sight: Bear's 4 becomes a 17"). */
+    private void turnAlly(Roll r, Unit h, int die) {
+        int was = r.dice[die];
+        h.flips--;
+        h.allyFlipsUsed++;
+        result.flips++;
+        log.painted(h, "Second Sight", r.actor.name + "'s " + was + " becomes a " + (21 - was));
+        r.flipped = was;
+        r.flippedBy = h;
+        r.dice = r.alt(die);
+        r.readings = r.read(k, r.dice);
+        if (Param.param(k, h, "ALLY_FLIP_D4") != 0) r.actor.d4Owed = true;
+    }
+
+    /** (C3) Thread Turner taken: the holder's flip turns the enemy's kept die. */
+    private void turnFoe(Roll r, Unit h, int die) {
+        int was = r.dice[die];
+        h.flips--;
+        h.foeFlipRound = round;
+        result.flips++;
+        log.painted(h, "Thread Turner", r.actor.name + "'s " + was + " becomes a " + (21 - was));
+        r.dice = r.alt(die);
+        r.refresh(k);
+        r.readings = r.read(k, r.dice);
+    }
+
+    /** What the simulated player sees in a roll: the damage that counts, and a kill above all (the model's worth). */
+    private static double worth(List<Roll.Reading> out) {
+        double[] xs = new double[out.size()];
+        for (int i = 0; i < xs.length; i++) {
+            Roll.Reading o = out.get(i);
+            xs[i] = Math.min(o.damage, o.target.hp + o.target.shield) + (o.kills ? 1000.0 : 0.0);
+        }
+        return Stats.sum(xs, xs.length);
     }
 
     /** May this member declare an Onrush as its turn starts? */
@@ -528,6 +641,7 @@ public final class Fight {
             u.uses--;
             u.surged = true;
             declared = true;
+            if (Param.param(k, u, "ONRUSH_SIDE") != 0) u.sides = Math.min(u.sidesMax, u.sides + 1);     // (C3) Unbroken
             result.powers[UnitDef.Power.ONRUSH.ordinal()]++;
             log.power(u, UnitDef.Power.ONRUSH);
         }
@@ -547,7 +661,7 @@ public final class Fight {
                     }
                     act(player.order(this, u));
                 }
-                case FLIP -> flip(player.flip(this, pending));
+                case FLIP -> answerFlip(player);
                 case ONRUSH -> onrush(player.onrush(this, u));
                 default -> throw new IllegalStateException();
             }
@@ -576,6 +690,7 @@ public final class Fight {
         log.round(round);
         for (Unit p : party) {
             p.stepped = false;
+            p.stepsRound = 0;
             p.paid = false;
             p.vigiled = false;
         }
@@ -670,7 +785,14 @@ public final class Fight {
         List<Unit> steps = new ArrayList<>(1);         // whose Step Ins stand by this roll, each once
         for (Unit t : targets) {
             Unit by = Dice.stepsIn(k, att, t);
-            if (by != null && !steps.contains(by)) steps.add(by);
+            if (by != null && !steps.contains(by)) {
+                steps.add(by);
+                if (by.stepsRound == 0 && Param.param(k, by, "STEP_SHIELD") != 0) {     // (C3) Shield Wall: his first cover this round
+                    t.shield = Math.max(t.shield, Param.param(k, by, "STEP_SHIELD") * by.maxHp * shieldMore(by));
+                    t.shieldT = Math.max(t.shieldT, 1);
+                    log.painted(by, "Shield Wall", t.name + " is shielded");
+                }
+            }
         }
         Dice.Terms[] terms = new Dice.Terms[targets.size()];
         boolean two = false;
@@ -703,8 +825,10 @@ public final class Fight {
         for (int i = 0; i < buffs.length; i++) buffs[i] = targets.get(i).buffet > 0 ? rng.d4() : 0;
         if (att.style == UnitDef.Style.DAWN && att.dawn && s.smite) result.dawnSmites++;
         Roll r = new Roll(k, att, s, targets, terms, dice, chill, bless, buffs);
+        r.steps = List.copyOf(steps);
         for (Unit step : steps) {       // the round's first attack on another party member: read, and so used
             step.stepped = true;
+            step.stepsRound++;
             step.steps++;
             result.stepIns++;
             if (step.steps >= 3) result.deeds.add(UnitDef.Style.WARDEN);
@@ -746,6 +870,15 @@ public final class Fight {
         pendingEnemy = enemy;
         waiting = decides;
         ask = Ask.FLIP;
+        turning = Turning.OWN;
+        turnDie = -1;
+    }
+
+    /** An ask on another's roll (Second Sight, Thread Turner): the holder decides about the die offered. */
+    private void waitTurn(Roll r, Key key, Unit enemy, Unit holder, Turning mode, int die) {
+        wait(r, key, enemy, holder);
+        turning = mode;
+        turnDie = die;
     }
 
     /** A Stagger is used up by the roll it weakened; the unit is steady for a while after. */
@@ -784,9 +917,35 @@ public final class Fight {
      * up, a Ghoul's numbing, the keyword. Then the Mage's Afterglow, and the Warrior's Payback, whose own roll may wait
      * for a flip ({@link #asks()}).
      */
-    private void finish(Roll r) {
+    private void finish(Roll r, Key key, Unit enemy) {
         Unit att = r.actor;
-        Skill s = r.skill;
+        if (k.CARDS != 0 && att.side == Unit.PARTY && r.flipped == 0 && !r.sought && !r.holds()) {     // (C3) Second Sight
+            r.sought = true;
+            double full = Dice.damage(k, att, r.targets.get(0), r.skill);
+            for (Unit h : att.team) {
+                if (h == att || h.hp <= 0 || h.flips <= 0 || h.allyFlipsUsed >= (int) Param.param(k, h, "ALLY_FLIPS")) continue;
+                int best = -1;
+                double base = worth(r.readings), bestGain = 0.0;
+                for (int i = 0; i < r.dice.length; i++) {
+                    double gain = worth(r.read(k, r.alt(i))) - base;
+                    if ((gain >= 1000.0 || (gain >= k.FLIP_GAIN * full && (Param.sparam(att, r.skill, "cost") > 0 || r.skill == att.sig)))
+                            && (best < 0 || gain > bestGain)) {
+                        best = i;
+                        bestGain = gain;
+                    }
+                }
+                if (best >= 0) {
+                    waitTurn(r, key, enemy, h, Turning.ALLY, best);
+                    return;
+                }
+            }
+        }
+        rolled(r, key, enemy);
+    }
+
+    /** The roll is told; a frozen swing ends it; Thread Turner may be asked (C3); then it lands. */
+    private void rolled(Roll r, Key key, Unit enemy) {
+        Unit att = r.actor;
         log.rolled(r);
         List<Roll.Reading> out = r.readings;
         if (Dice.iced(att) && !out.isEmpty() && out.get(0).kept <= Param.param(k, Dice.iceMage(att), "ICE_LOSE")) {      // frozen in its swing: the action is lost
@@ -795,10 +954,40 @@ public final class Fight {
             spent(att);
             return;
         }
-        if (att.side == Unit.ENEMIES && !out.isEmpty() && k.CARDS != 0 && paint.foe(att, out.get(0).kept)) {   // a card's lose_action
-            spent(att);
-            return;
+        if (att.side == Unit.ENEMIES && !out.isEmpty() && k.CARDS != 0) {     // Thread Turner: a holder's flip on an enemy's hit, once a round
+            Roll.Reading o0 = out.get(0);
+            for (Unit h : att.opp) {
+                if (h.hp <= 0 || h.flips <= 0 || Param.param(k, h, "FOE_FLIP") == 0 || h.foeFlipRound == round
+                        || o0.degree < Dice.HIT || o0.target.side != Unit.PARTY) continue;
+                int die = 0;
+                while (r.dice[die] != o0.kept) die++;
+                List<Roll.Reading> o = r.readNow(k, r.alt(die));          // read live, as the model's outcome()
+                Unit tg = o0.target;
+                if (o.get(0).degree == Dice.MISS && (o0.damage >= tg.hp + tg.shield || o0.damage >= 0.2 * tg.maxHp)) {
+                    waitTurn(r, key, enemy, h, Turning.FOE, die);
+                    return;
+                }
+            }
         }
+        land(r);
+    }
+
+    /** The foe rows, then the blows (the rest of the model's attack()). */
+    private void land(Roll r) {
+        Unit att = r.actor;
+        List<Roll.Reading> out = r.readings;
+        if (att.side == Unit.ENEMIES && !out.isEmpty() && k.CARDS != 0) {
+            Object fp = paint.foe(att, out, r.steps);
+            if (fp == Paint.LOSE) {             // a card's lose_action
+                spent(att);
+                return;
+            }
+            if (fp instanceof Unit p) {         // Watchman: the attack turns on the holder, read off the same die
+                r = r.turnedOn(k, p);
+                out = r.readings;
+            }
+        }
+        Skill s = r.skill;
         // her spell's die, as it lies after any flip
         boolean glow = att.reaction == UnitDef.Reaction.AFTERGLOW && Param.sparam(att, s, "cost") > 0 && !out.isEmpty() && out.get(0).terms.spell()
                 && out.get(0).kept >= Param.param(k, att, "AFTERGLOW");
@@ -806,12 +995,14 @@ public final class Fight {
         boolean paints = Paint.painter(att, s);
         boolean weakHit = false;            // a blow of this move landed on a weakness (E2)
         List<Unit> hitList = new ArrayList<>(), queued = new ArrayList<>();
+        List<Paint.Glow> pglow = new ArrayList<>();      // (C3) the Afterglows a paint fires, played when the move is whole
         for (Roll.Reading o : out) if (o.degree > Dice.MISS) hitList.add(o.target);
         int[] dealt = new int[out.size()];
         for (int idx = 0; idx < out.size(); idx++) {
             Roll.Reading o = out.get(idx);
             Unit tgt = o.target;
             Paint.Blow c = paints ? new Paint.Blow(att, tgt, s, o.degree, o.kept, hitList, queued, r.free, o.damage) : null;
+            if (c != null) c.glows = pglow;
             result.degrees[att.side][o.degree]++;
             if (tgt.side == Unit.PARTY) result.aimed[Dice.inFront(tgt) ? 0 : 1]++;
             if (tgt.reaction == UnitDef.Reaction.PAYBACK && !tgt.paid && att.side == Unit.ENEMIES && o.kept <= Param.param(k, tgt, "PAYBACK")) {
@@ -1039,13 +1230,24 @@ public final class Fight {
                         tgt.killer = null;
                         result.stoodBack++;
                     }
-                    if (paints && tgt.hp == 0) {        // an Afterglow is a blow of its own: its kill rows are read
-                        Paint.Blow c = new Paint.Blow(att, tgt, s, o.degree, o.kept, List.of(tgt), queued, r.free, more);
-                        c.kill = true;
-                        c.afterglow = true;
-                        paint.paint(att, c, "kill");
-                    }
+                    if (paints) echo(att, tgt, s, o.degree, o.kept, queued, r.free, more);
                 }
+            }
+        }
+        if (!pglow.isEmpty() && !glow) {    // (C3) a paint's Afterglow, as her reaction would land it; never a second
+            result.afterglows++;
+            for (Paint.Glow g : pglow) {
+                Unit tgt = g.tgt();
+                if (k.ECHO <= 0 || tgt.hp <= 0) continue;
+                int more = Math.max(1, Stats.round(g.dmg() * Param.param(k, att, "ECHO")));
+                deal(tgt, more, att);
+                log.afterglow(att, tgt, more);
+                if (tgt.hp == 0 && !Dice.staysDown(k, tgt, s, g.deg(), g.kept())) {
+                    tgt.hp = 1;
+                    tgt.killer = null;
+                    result.stoodBack++;
+                }
+                echo(att, tgt, s, g.deg(), g.kept(), queued, r.free, more);
             }
         }
         for (int i = queued.size() - 1; i >= 0; i--) strikes.addFirst(queued.get(i));     // played when the move is whole, a Payback's first
@@ -1058,7 +1260,18 @@ public final class Fight {
                 wait(back, null, att, pay);
                 return;
             }
-            finish(back);
+            finish(back, null, att);
+        }
+    }
+
+    /** An Afterglow is a blow of its own: the rows that ask for one are read (C3), then its kill rows if it killed. */
+    private void echo(Unit att, Unit tgt, Skill s, int deg, int kept, List<Unit> queued, boolean free, int more) {
+        Paint.Blow c = new Paint.Blow(att, tgt, s, deg, kept, List.of(tgt), queued, free, more);
+        c.afterglow = true;
+        paint.paint(att, c, "echo");
+        if (tgt.hp == 0) {
+            c.kill = true;
+            paint.paint(att, c, "kill");
         }
     }
 
@@ -1098,7 +1311,8 @@ public final class Fight {
                 wait(r, key, enemy, u);
                 return false;
             }
-            finish(r);
+            finish(r, key, enemy);
+            if (ask != Ask.NONE) return false;      // Second Sight is asked on it
         }
         return true;
     }
@@ -1141,7 +1355,7 @@ public final class Fight {
                     List<Unit> tg = Dice.areas(k, e, s, party).get(0);
                     if (!tg.isEmpty()) {
                         log.action(e, s, null);
-                        finish(roll(e, tg, s));
+                        finish(roll(e, tg, s), null, e);
                         if (ask == Ask.NONE) drain(null, e);
                     }
                 } else {
@@ -1160,7 +1374,7 @@ public final class Fight {
                     } else if (tgt == null || tgt.hp <= 0 || !Dice.cands(k, e, s, party).contains(tgt)) tgt = Intent.pickTarget(k, e, s, party, rng);     // chosen again
                     if (tgt != null) {
                         log.action(e, s, tgt);
-                        finish(roll(e, List.of(tgt), s));
+                        finish(roll(e, List.of(tgt), s), null, e);
                         if (ask == Ask.NONE) drain(null, e);
                     }
                 }

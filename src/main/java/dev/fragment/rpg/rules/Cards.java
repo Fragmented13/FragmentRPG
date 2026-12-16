@@ -23,7 +23,11 @@ import java.util.Set;
  * {@link Param} ({@link #mods(Map)}), their rows through {@link Paint}.
  */
 public final class Cards {
-    public static final List<String> VERBS = List.of("more", "crit", "status", "tick", "end", "goad", "skip", "lose_action", "mend", "d4", "mana", "strike");
+    public static final List<String> VERBS = List.of("more", "crit", "status", "tick", "end", "goad", "skip", "lose_action", "mend", "d4", "mana", "strike",
+            "afterglow", "spread", "mark", "unmark", "turn_on_holder");     // the last five: C3, the rest of the pools
+    /** A row's conditions (the model's IFS). */
+    public static final List<String> IFS = List.of("skill", "reach", "element", "target", "tgt_status", "att_status", "tgt_kind", "afterglow", "once",
+            "at", "tgt_marked", "covered");
     public static final List<String> STATUSES = List.of("burn", "chill", "buffet", "stagger");
     public static final List<String> WHENS = List.of("any", "lands", "hit", "crit", "graze", "miss", "kill");
     /** The deeds an evolution may count; and "kills:<skill name>": enemies that skill killed in the hero's hand. */
@@ -46,7 +50,7 @@ public final class Cards {
      */
     public record Row(String on, int from, int[][] faces, String when, List<String> skill, String reach, String element,
                       String target, List<String> tgtStatus, List<String> attStatus, String tgtKind, Boolean afterglow,
-                      String once, List<Verb> verbs) {
+                      String once, List<Verb> verbs, String at, boolean tgtMarked, boolean covered) {
         public int lo(int rank) {
             return faces.length == 1 ? faces[0][0] : faces[rank - 1][0];
         }
@@ -236,7 +240,7 @@ public final class Cards {
             }
             JsonObject c = Json.has(r, "if") ? r.getAsJsonObject("if") : new JsonObject();
             for (String k : c.keySet()) {
-                if (!List.of("skill", "reach", "element", "target", "tgt_status", "att_status", "tgt_kind", "afterglow", "once").contains(k)) {
+                if (!IFS.contains(k)) {
                     throw new IllegalArgumentException(at + ": if " + k);
                 }
             }
@@ -264,7 +268,7 @@ public final class Cards {
             }
             out.add(new Row(on, Json.whole(r, "from", 1), faces, when, skill, Json.str(c, "reach", null), Json.str(c, "element", null),
                     Json.str(c, "target", null), tgt, att, Json.str(c, "tgt_kind", null), Json.has(c, "afterglow") ? Json.flag(c, "afterglow", false) : null,
-                    once, List.copyOf(verbs)));
+                    once, List.copyOf(verbs), Json.str(c, "at", null), Json.flag(c, "tgt_marked", false), Json.flag(c, "covered", false)));
         }
         return List.copyOf(out);
     }

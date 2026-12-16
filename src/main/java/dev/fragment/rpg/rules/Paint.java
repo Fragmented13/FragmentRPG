@@ -39,6 +39,8 @@ final class Paint {
         int dmg;
         boolean kill, afterglow;
         final Set<String> fired = new HashSet<>();
+        /** (C3) The Afterglows a paint fires, played when the move is whole (the move's list; an Afterglow's own: none). */
+        List<Glow> glows = new ArrayList<>();
 
         Blow(Unit att, Unit tgt, Skill skl, int deg, int kept, List<Unit> hit, List<Unit> strikes, boolean free, int dmg) {
             this.att = att;
@@ -53,6 +55,17 @@ final class Paint {
             this.dmg = dmg;
         }
     }
+
+    /** (C3) An Afterglow a paint queued: its target, and the blow's damage, degree and kept die. */
+    record Glow(Unit tgt, int dmg, int deg, int kept) { }
+
+    /** foe(): the enemy loses this action. */
+    static final Object LOSE = new Object();
+
+    /** (C3) Who a free Strike from u would go at among these (the fight's chooser): spread's pick. Set by Fight. */
+    java.util.function.BiFunction<Unit, List<Unit>, Unit> picker;
+    /** The Strike, for spread's candidates. Set by Fight. */
+    Skill strike;
 
     /** Does this unit, with this skill, have rows to read: cards held, or an evolved skill? (the model's painter) */
     static boolean painter(Unit u, Skill s) {
@@ -125,6 +138,7 @@ final class Paint {
         if (row.tgtStatus() != null && !c.before.containsAll(row.tgtStatus())) return false;
         if (row.attStatus() != null && !statuses(c.att).containsAll(row.attStatus())) return false;
         if ("undead".equals(row.tgtKind()) && !c.tgt.undead) return false;
+        if (row.tgtMarked() && !c.tgt.marks.contains(c.att.slot)) return false;
         if (row.afterglow() != null && row.afterglow() != c.afterglow) return false;
         return once(u, h);
     }
@@ -171,9 +185,14 @@ final class Paint {
 
     /** h mends p by amt; with h's OVERHEAL_SHIELD what heals past full is a shield, up to that share of p's health. */
     void mend(Unit h, Unit p, int amt) {
+        mend(h, p, amt, 0);
+    }
+
+    /** mend with a skill's own overheal (C3, Green Mend): the larger of it and OVERHEAL_SHIELD holds. */
+    void mend(Unit h, Unit p, int amt, double overheal) {
         int over = p.hp + amt - p.maxHp;
         p.hp = Math.min(p.maxHp, p.hp + amt);
-        double o = Param.param(k, h, "OVERHEAL_SHIELD");
+        double o = overheal != 0 ? Math.max(Param.param(k, h, "OVERHEAL_SHIELD"), overheal) : Param.param(k, h, "OVERHEAL_SHIELD");
         if (o != 0 && over > 0) {
             p.shield = Math.max(p.shield, Math.min((double) over, o * p.maxHp));
             p.shieldT = Math.max(p.shieldT, 2);
@@ -283,6 +302,41 @@ final class Paint {
                 case "strike" -> {
                     if (!c.free && !c.strikes.contains(u)) c.strikes.add(u);
                 }
+                case "afterglow" -> {
+                    if (!c.afterglow) c.glows.add(new Glow(tgt, c.dmg, c.deg, c.kept));      // fired when the move is whole
+                }
+                case "spread" -> {
+                    for (String st : d.s() != null ? d.s() : List.<String>of()) {
+                        if (!statuses(tgt).contains(st)) continue;
+                        List<Unit> pool = new ArrayList<>();
+                        for (Unit f : Dice.cands(k, u, strike, u.opp)) if (f.hp > 0 && f != tgt && !statuses(f).contains(st)) pool.add(f);
+                        if (pool.isEmpty()) continue;
+                        Unit f = picker.apply(u, pool);
+                        switch (st) {
+                            case "burn" -> {
+                                f.burnT = Math.max(f.burnT, tgt.burnT);
+                                f.burnD = Math.max(f.burnD, tgt.burnD);
+                                f.burnBy = tgt.burnBy;
+                            }
+                            case "chill" -> {
+                                f.chill = Math.max(f.chill, tgt.chill);
+                                f.chillBy = tgt.chillBy;
+                            }
+                            case "buffet" -> {
+                                f.buffet = Math.max(f.buffet, tgt.buffet);
+                                f.buffetBy = tgt.buffetBy;
+                            }
+                            default -> {
+                                if (f.steady == 0) {
+                                    f.stag = true;
+                                    f.stagBy = tgt.stagBy;
+                                }
+                            }
+                        }
+                        say(u, h.card, tgt.name + "'s " + st + " passes to " + f.name);
+                    }
+                }
+                case "unmark" -> tgt.marks.remove(u.slot);
                 default -> { }      // lose_action is read on the enemy's own roll (foe)
             }
         }
@@ -307,6 +361,13 @@ final class Paint {
                 continue;
             }
             if (h.row.when().equals("kill")) continue;
+            if (phase.equals("echo")) {                 // (C3) an Afterglow reads only the rows that ask for one
+                if (Boolean.TRUE.equals(h.row.afterglow()) && !c.fired.contains(key) && fires(u, h, c)) {
+                    c.fired.add(key);
+                    verbs(u, h, c, true, true);
+                }
+                continue;
+            }
             boolean pre = h.row.pre();
             if (phase.equals("pre") && pre && !c.fired.contains(key) && fires(u, h, c)) {
                 c.fired.add(key);
@@ -325,22 +386,50 @@ final class Paint {
         return new double[]{more, crit ? 1 : 0};
     }
 
-    /** An enemy's own roll: every living party member's foe_any rows, in seat order (the model's foe_paint). True: it loses this action. */
-    boolean foe(Unit att, int kept) {
+    /**
+     * An enemy's own roll: every living party member's foe_any rows, in seat order, on the kept die (the model's
+     * foe_paint). A row with a "when" other than any is read against each target's degree ("at self": the target is the
+     * holder). Returns LOSE (it loses this action), a unit (Watchman: the attack turns on him) or null. A mark is laid on
+     * the way.
+     */
+    Object foe(Unit att, List<Roll.Reading> out, List<Unit> steps) {
+        int kept = out.get(0).kept;
         for (Unit p : att.opp) {
             if (p.hp <= 0 || p.cards.isEmpty()) continue;
             for (Held h : rows(p, null, "foe_any")) {
                 Cards.Row row = h.row;
-                if (kept < row.lo(h.rank) || kept > row.hi(h.rank) || !row.when().equals("any")) continue;
+                boolean any = false;
+                for (Roll.Reading o : out) {
+                    boolean when = switch (row.when()) {
+                        case "any" -> true;
+                        case "hit" -> o.degree >= Dice.HIT;
+                        case "lands" -> o.degree >= Dice.GRAZE;
+                        case "crit" -> o.degree == Dice.CRIT;
+                        case "miss" -> o.degree == Dice.MISS;
+                        default -> false;
+                    };
+                    if (when && (!"self".equals(row.at()) || o.target == p)) any = true;
+                }
+                if (!any) continue;
+                if (kept < row.lo(h.rank) || kept > row.hi(h.rank)) continue;
                 if (row.attStatus() != null && !statuses(att).containsAll(row.attStatus())) continue;
+                if (row.covered() && !steps.contains(p)) continue;
                 if (!once(p, h)) continue;
+                if (row.has("mark")) {
+                    att.marks.add(p.slot);
+                    log.painted(p, h.card, att.name + " is marked");
+                }
                 if (row.has("lose_action")) {
                     log.painted(p, h.card, att.name + " loses its action");
-                    return true;
+                    return LOSE;
+                }
+                if (row.has("turn_on_holder") && out.size() == 1 && out.get(0).target != p) {
+                    log.painted(p, h.card, att.name + "'s attack turns on " + p.name);
+                    return p;
                 }
             }
         }
-        return false;
+        return null;
     }
 
 }

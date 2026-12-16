@@ -57,6 +57,12 @@ public final class Roll {
     public final int bless;
     /** A paint's free Strike: it fires no free Strike of its own. */
     public boolean free;
+    /** (C3) Who turned a die of this roll with Second Sight (its line says so: ", Healer flips a 4"); null for nobody. */
+    public Unit flippedBy;
+    /** (C3) Whose Step Ins stand by this roll (Watchman's "covered"). */
+    List<Unit> steps = List.of();
+    /** (C3) Second Sight was looked for on this roll. */
+    boolean sought;
     /** The dice as they lie, read against each target. */
     public List<Reading> readings;
 
@@ -95,6 +101,7 @@ public final class Roll {
             Unit tgt = targets.get(i);
             Dice.Terms t = terms[i];
             int kept = t.mode() == 0 || dice.length < 2 ? dice[0] : t.mode() > 0 ? Math.max(dice[0], dice[1]) : Math.min(dice[0], dice[1]);
+            if (i > 0 && skill.restBestSide) kept = Math.max(kept, 21 - kept);     // (C3) Whirling Edge: the better side after the first
             int face = kept - chill + bless + buffs[i] - t.off();
             int deg = Dice.degree(k, kept, face, t.need(), t.spell(), holds() ? 20 : Dice.critFrom(k, actor, tgt));
             if (holds()) {
@@ -110,11 +117,46 @@ public final class Roll {
         return out;
     }
 
+    /**
+     * (C3) These dice read with each target's terms as they stand now (the model's outcome(), which reads them live): a
+     * Step In read by this roll is used, so a die turned after it reads without its cover.
+     */
+    public List<Reading> readNow(Rules k, int[] dice) {
+        Dice.Terms[] was = terms.clone();
+        for (int i = 0; i < terms.length; i++) terms[i] = Dice.rolled(k, actor, targets.get(i), skill, false);
+        List<Reading> out = read(k, dice);
+        System.arraycopy(was, 0, terms, 0, terms.length);
+        return out;
+    }
+
+    /** The terms as they stand now, kept for every later reading of this roll (after Thread Turner's turn). */
+    void refresh(Rules k) {
+        for (int i = 0; i < terms.length; i++) terms[i] = Dice.rolled(k, actor, targets.get(i), skill, false);
+    }
+
+    /** (C3, Watchman) The same dice read against the holder alone, no Buffet d4 drawn for him. */
+    Roll turnedOn(Rules k, Unit p) {
+        Roll t = new Roll(k, actor, skill, List.of(p), new Dice.Terms[]{Dice.rolled(k, actor, p, skill, false)}, dice, chill, bless, new int[]{0});
+        t.flipped = flipped;
+        t.flippedBy = flippedBy;
+        t.free = free;
+        t.steps = steps;
+        t.sought = sought;
+        return t;
+    }
+
+    /** Is the kept die of this reading a turned one (Whirling Edge), for the roll's line: ", reads a N". */
+    public boolean readsTurned(Reading r) {
+        if (!skill.restBestSide || readings.isEmpty() || r.target == readings.get(0).target) return false;
+        for (int d : dice) if (d == r.kept) return false;
+        return true;
+    }
+
     /** The dice as the fight log writes them: "14/18", and ", flips a 3" after a flip. */
     public String diceText() {
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < dice.length; i++) b.append(i == 0 ? "" : "/").append(dice[i]);
-        if (flipped != 0) b.append(", flips a ").append(flipped);
+        if (flipped != 0) b.append(", ").append(flippedBy != null ? flippedBy.name + " flips a " : "flips a ").append(flipped);
         return b.toString();
     }
 }

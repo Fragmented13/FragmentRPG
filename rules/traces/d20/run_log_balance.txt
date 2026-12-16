@@ -102,10 +102,10 @@ round 6
 round 7
   Mage Fireball Skeleton Archer: rolls 16, needs 8: hit for 18 (0 left)
 -> won in 7 rounds, flips 3, downs 2
-  Tank at level 2: Stubborn | Shield Slam | Goad, takes Shield Slam I
-  Warrior at level 2: Keen Edge | Scarred Hide | Riposte, takes Keen Edge I
-  Mage at level 2: Kindle | Long Glow | Scorch, takes Scorch I
-  Healer at level 2: Kindly Light | Greater Mend | Long Dawn, takes Kindly Light I
+  Tank at level 2: Goad | Shield Slam | Iron Hide, takes Shield Slam I
+  Warrior at level 2: Keen Edge | Grudge | Hot Blood, takes Keen Edge I
+  Mage at level 2: Kindle | Undertow | Spark Tap, takes Spark Tap I
+  Healer at level 2: Watchful | Greater Mend | Second Sight, takes Watchful I
 stage 3: Tank 90/90 Warrior 66/66 Mage 48/48 Healer 60/60 | Wolf 45, Zombie 79, Wolf 45 | potions 5 food 2 dice 2
 order: Healer 25, Tank 18, Wolf 17, Mage 15, Wolf 10, Warrior 8, Zombie 8
 round 1
@@ -160,7 +160,6 @@ round 2
 round 3
   Tank Shield Bash Zombie: rolls 7, needs 4: hit for 10 (34 left)
   Healer Strike Zombie: rolls 20, needs 5: crit for 13 (21 left)
-    Healer's Kindly Light: Healer has a d4 on its next roll
   Mage: Draw Deep (27 mana)
   Mage Fireball Zombie: rolls 8, needs 5: hit for 20 (1 left)
     Zombie: burn
@@ -206,682 +205,1353 @@ round 4
   Healer drinks a potion (42)
   Healer Daybreak Skeleton Archer: rolls 17, needs 8: it cowers
   Aberrant Brute Heavy Swing Tank: rolls 16, needs 11: hit for 61 (20 left)
-    Healer: Vigil, Tank mended (27)
+    Healer: Vigil, Tank mended (29)
   Skeleton Archer cowers
-  Tank: Grit (46)
+  Tank: Grit (48)
   Tank Strike Aberrant Brute: rolls 3, needs 8: a miss
   Warrior Heavy Blow Aberrant Brute: rolls 16, needs 8: hit for 25 (120 left)
   Mage Fireball Trork Doctor Witch: rolls 9, needs 11: graze for 11 (46 left)
 round 5
   Trork Doctor Witch Dark Mend on Aberrant Brute (179)
   Healer Mend (14 each)
-  Aberrant Brute Heavy Swing Tank: rolls 14, needs 11: hit for 61 (0 left)
+  Aberrant Brute Heavy Swing Tank: rolls 14, needs 11: hit for 61 (1 left)
+    Healer: Vigil, Tank mended (10)
   Skeleton Archer cowers
+  Tank: Grit (29)
+  Tank Bastion
   Warrior Heavy Blow Aberrant Brute: rolls 8, needs 8: hit for 25 (154 left)
   Mage Fireball Trork Doctor Witch: rolls 8, needs 11: graze for 11 (35 left)
 round 6
-  Trork Doctor Witch Hex Mage: rolls 14, needs 11: hit for 42 (0 left)
-  Healer Smite Trork Doctor Witch: rolls 2, needs 11: graze for 8 (27 left)
-  Aberrant Brute Bite Warrior: rolls 2, needs 9: a miss
-  Warrior: Payback
-  Warrior Strike Aberrant Brute: rolls 10, needs 8: hit for 14 (140 left)
-  Skeleton Archer Shot Healer: rolls 9, needs 9: hit for 42 (0 left)
-  Warrior guards
+  Trork Doctor Witch Hex Tank: rolls 9, needs 9: hit for 21 (8 left)
+    Healer: Vigil, Tank mended (17)
+    Tank: chill
+  Healer Strike Aberrant Brute: rolls 14, needs 9: hit for 8 (146 left)
+  Aberrant Brute Bite Tank: rolls 2, needs 11: a miss
+  Skeleton Archer Shot Tank: rolls 10, needs 11: graze for 11 (6 left)
+  Tank drinks a potion (44)
+  Tank guards
+  Warrior Heavy Blow Aberrant Brute: rolls 17, flips a 4, needs 8: hit for 25 (121 left)
+  Mage Inferno Aberrant Brute: rolls 18, needs 9: hit for 22 (99 left)
+    Aberrant Brute: burn
+  Mage Inferno Skeleton Archer: rolls 18, needs 8: hit for 22 (35 left)
+    Skeleton Archer: burn
+  Mage Inferno Trork Doctor Witch: rolls 18, needs 11: hit for 22 (13 left)
+    Trork Doctor Witch: burn
 round 7
-  Trork Doctor Witch Hex Warrior: rolls 6/3, needs 8: graze for 11 (43 left)
-  Aberrant Brute Bite Warrior: rolls 7/18, needs 9: graze for 10 (33 left)
-  Skeleton Archer Shot Warrior: rolls 16/18, needs 9: hit for 21 (12 left)
-  Warrior drinks a potion (38)
-  Warrior guards
-round 8
+  Trork Doctor Witch burns (7 left)
   Trork Doctor Witch Dark Mend on Trork Doctor Witch (57)
-  Aberrant Brute Heavy Swing Warrior: rolls 3/9, needs 9: a miss
-  Warrior: Payback
-  Warrior Strike Aberrant Brute: rolls 3, needs 8: a miss
-  Skeleton Archer Shot Warrior: rolls 6/20, needs 9: graze for 11 (27 left)
-  Warrior guards
-round 9
-  Trork Doctor Witch Hex Warrior: rolls 5/4, needs 8: graze for 11 (16 left)
-  Aberrant Brute Heavy Swing Warrior: rolls 14/16, needs 9: hit, guarded: a graze for 15 (1 left)
-  Skeleton Archer Shot Warrior: rolls 4/5, needs 9: a miss
-  Warrior Execute Aberrant Brute: rolls 17, needs 8: hit for 44 (96 left)
-round 10
-  Trork Doctor Witch Dark Mend on Aberrant Brute (155)
-  Aberrant Brute Heavy Swing Warrior: rolls 14, needs 9: hit for 61 (0 left)
--> lost in 10 rounds, flips 0, downs 5
-stage 1: Tank 84/84 Warrior 60/60 Mage 48/48 Healer 54/54 | Wolf 45, Wolf 45, Trork Warrior 62 | potions 0 food 2 dice 0
-order: Trork Warrior 25, Tank 22, Warrior 19, Wolf 18, Wolf 13, Healer 12, Mage 9
-round 1
-  Trork Warrior Bite Tank: rolls 6/13, needs 11: hit for 31 (53 left)
-  Tank guards
-  Warrior: Onrush
-  Warrior Heavy Blow Trork Warrior: rolls 3/16, needs 9: hit for 20 (42 left)
-  Warrior Strike Trork Warrior: rolls 5/7, needs 9: graze for 6 (36 left)
-  Wolf Bite Tank: rolls 5, needs 11: a miss
-  Wolf Bite Tank: rolls 8, needs 11: graze for 8 (45 left)
-  Healer Strike Trork Warrior: rolls 8/11, needs 9: hit for 6 (30 left)
-  Mage Strike Wolf: rolls 2, needs 6: graze for 3 (42 left)
-round 2
-  Trork Warrior Bite Warrior: rolls 10, needs 9: hit for 31 (29 left)
-  Tank: Grit (62)
-  Tank Shield Bash Trork Warrior: rolls 4/12, needs 9: hit for 8 (22 left)
-  Warrior guards
-  Wolf Bite Warrior: rolls 6, needs 9: graze for 8 (21 left)
-  Wolf Pounce Healer: rolls 16/3, needs 7: hit for 31 (23 left)
-  Healer Mend (12 each)
-  Mage Fireball Trork Warrior: rolls 15/13, needs 9: hit for 18 (4 left)
-    Trork Warrior: burn
-    Mage: Afterglow, 9 more on Trork Warrior (0 left)
-round 3
-  Tank Shield Bash Wolf: rolls 15, needs 8: hit for 8 (34 left)
-    Wolf: stagger
-  Warrior Heavy Blow Wolf: rolls 12, needs 8: hit for 20 (14 left)
-  Wolf Bite Warrior: rolls 6, needs 9: graze for 15 (18 left)
-    Healer: Vigil, Warrior mended (24)
-  Wolf Howl
-  Healer Mend (12 each)
-  Mage Fireball Wolf: rolls 18, flips a 3, needs 6: hit for 18 (0 left)
-round 4
-  Tank Shield Bash Wolf: rolls 19, flips a 2, needs 8: hit for 8 (37 left)
-    Wolf: stagger
-  Warrior Heavy Blow Wolf: rolls 8, needs 8: hit for 20 (17 left)
-  Wolf Howl
-  Healer Mend (12 each)
-  Mage Fireball Wolf: rolls 16, needs 6: hit for 18 (0 left)
--> won in 4 rounds, flips 2, downs 0
-stage 2: Tank 84/84 Warrior 54/60 Mage 48/48 Healer 51/54 | Wolf 45, Skeleton Archer 51, Ghoul 51 | potions 1 food 2 dice 0
-order: Skeleton Archer 25, Wolf 24, Healer 20, Mage 18, Tank 14, Ghoul 11, Warrior 7
-round 1
-  Skeleton Archer Shot Healer: rolls 3, needs 9: a miss
-  Wolf Bite Tank: rolls 10/15, needs 11: hit for 31 (53 left)
-  Healer Daybreak Skeleton Archer: rolls 16, needs 8: it cowers
-  Healer Daybreak Ghoul: rolls 16, needs 7: it cowers
-  Mage Fireball Wolf: rolls 4, needs 6: graze for 9 (36 left)
-  Tank Shield Bash Wolf: rolls 2, needs 8: a miss
-  Ghoul cowers
-  Warrior: Onrush
-  Warrior Execute Wolf: rolls 20, flips a 1, needs 8: crit for 72 (0 left)
-  Warrior Heavy Blow Ghoul: rolls 16, needs 9: hit for 20 (31 left)
-round 2
-  Skeleton Archer cowers
-  Healer Revival (16 each)
-  Mage Inferno Skeleton Archer: rolls 11, needs 8: hit for 18 (33 left)
-    Skeleton Archer: burn
-  Mage Inferno Ghoul: rolls 11, needs 7: hit for 18 (13 left)
-    Ghoul: burn
-  Tank Bastion
-  Ghoul burns (9 left)
-  Ghoul Rend Tank: rolls 13, needs 11: hit for 19 (50 left)
-  Warrior Heavy Blow Ghoul: rolls 7, needs 9: graze for 10 (0 left)
-round 3
-  Skeleton Archer burns (29 left)
-  Skeleton Archer Shot Tank: rolls 6/13, needs 11: a miss
-  Healer Mend (12 each)
-  Mage Fireball Skeleton Archer: rolls 13, needs 8: hit for 18 (11 left)
-    Skeleton Archer: burn
-  Tank Strike Skeleton Archer: rolls 2, needs 8: a miss
-  Warrior Strike Skeleton Archer: rolls 6, needs 8: graze for 6 (5 left)
-round 4
-  Skeleton Archer burns (1 left)
-  Skeleton Archer Shot Tank: rolls 20/14, needs 11: hit for 37 (25 left)
-    Healer: Vigil, Tank mended (31)
-  Healer Strike Skeleton Archer: rolls 20, needs 8: crit for 11 (0 left)
--> won in 4 rounds, flips 1, downs 0
-  Tank at level 2: Shield Slam | Iron Hide | Goad, takes Shield Slam I
-  Warrior at level 2: Heavy Hand | Riposte | Keen Edge, takes Heavy Hand I
-  Mage at level 2: Scorch | Undertow | Long Glow, takes Undertow I
-  Healer at level 2: Long Dawn | Greater Mend | Watchful, takes Watchful I
-stage 3: Tank 70/90 Warrior 66/66 Mage 48/48 Healer 60/60 | Ghoul 51, Skeleton Archer 51, Skeleton Archer 51 | potions 1 food 2 dice 0
-order: Warrior 26, Mage 24, Ghoul 22, Skeleton Archer 21, Skeleton Archer 17, Tank 11, Healer 7
-round 1
-  Warrior Heavy Blow Ghoul: rolls 4, needs 9: a miss
+  Healer Smite Skeleton Archer: rolls 7, needs 8: graze for 10 (25 left)
+  Aberrant Brute burns (93 left)
+  Aberrant Brute Heavy Swing Tank: rolls 18/9, needs 11: graze for 15 (29 left)
+    Healer: Vigil, Tank mended (38)
+  Skeleton Archer burns (19 left)
+  Skeleton Archer Shot Tank: rolls 18/20, needs 11: hit for 21 (17 left)
+  Tank Strike Aberrant Brute: rolls 3, needs 8: a miss
+  Warrior Execute Aberrant Brute: rolls 18, flips a 3, needs 8: crit for 74 (19 left)
   Mage guards
-  Ghoul Bite Tank: rolls 19, needs 11: hit for 29 (41 left)
-  Skeleton Archer Shot Mage: rolls 1/18, needs 8: a miss
-  Skeleton Archer Shot Mage: rolls 12/12, needs 8: hit, guarded: a graze for 11 (37 left)
-  Tank: Grit (59)
-  Tank Shield Bash Ghoul: rolls 10, needs 9: hit for 10 (41 left)
-  Healer Daybreak Ghoul: rolls 5, needs 7: it stands
-  Healer Daybreak Skeleton Archer: rolls 5, needs 8: it stands
-  Healer Daybreak Skeleton Archer: rolls 5, needs 8: it stands
-round 2
-  Warrior Heavy Blow Ghoul: rolls 9, needs 9: hit for 25 (16 left)
-  Mage guards
-  Ghoul Bite Warrior: rolls 6/13, needs 9: graze for 15 (51 left)
-  Skeleton Archer Shot Mage: rolls 6/11, needs 8: graze for 11 (26 left)
-  Skeleton Archer Shot Mage: rolls 7/13, needs 8: graze for 11 (15 left)
-    Healer: Vigil, Mage mended (23)
-  Tank Shield Bash Ghoul: rolls 13, needs 9: hit for 10 (6 left)
-    Ghoul: stagger
-  Healer Strike Ghoul: rolls 18, needs 7: hit for 7 (0 left)
-round 3
-  Warrior Execute Skeleton Archer: rolls 11, needs 8: hit for 45 (6 left)
-  Mage guards
-  Skeleton Archer Shot Mage: rolls 16/4, needs 8: graze for 11 (12 left)
-    Healer: Vigil, Mage mended (20)
-  Skeleton Archer Shot Mage: rolls 3/5, needs 8: a miss
-  Tank Shield Bash Skeleton Archer: rolls 3, needs 8: a miss
-  Healer Strike Skeleton Archer: rolls 15, needs 8: hit for 7 (0 left)
-round 4
-  Warrior Heavy Blow Skeleton Archer: rolls 12, needs 8: hit for 25 (26 left)
-  Mage guards
-  Skeleton Archer Shot Mage: rolls 14/4, needs 8: graze for 11 (9 left)
-    Healer: Vigil, Mage mended (17)
-  Tank Shield Bash Skeleton Archer: rolls 19, needs 8: hit for 21 (5 left)
-    Skeleton Archer: stagger
-  Healer Revival (18 each)
-round 5
-  Warrior Strike Skeleton Archer: rolls 2, needs 8: a miss
-  Mage Inferno Skeleton Archer: rolls 4, needs 8: graze for 10 (0 left)
-    Mage's Undertow: 4 mana back
--> won in 5 rounds, flips 0, downs 0
-stage 4: Tank 77/90 Warrior 66/66 Mage 35/48 Healer 60/60 | Trork Warrior 68, Wolf 45, Trork Doctor Witch 51 | potions 1 food 2 dice 0
-order: Healer 24, Mage 18, Trork Warrior 17, Tank 16, Wolf 16, Warrior 14, Trork Doctor Witch 11
-round 1
-  Healer guards
-  Mage Strike Trork Doctor Witch: rolls 1, needs 11: graze for 4 (47 left)
-  Trork Warrior Bite Tank: rolls 4/12, needs 11: hit for 35 (42 left)
-  Tank guards
-  Wolf Bite Warrior: rolls 9, needs 9: hit for 35 (31 left)
-  Warrior Heavy Blow Trork Warrior: rolls 13/6, needs 9: hit for 25 (43 left)
-  Trork Doctor Witch Hex Healer: rolls 2/5, needs 12: graze for 11 (49 left)
-round 2
-  Healer Mend (13 each)
-  Mage Fireball Trork Warrior: rolls 15/20, needs 9: crit for 39 (4 left)
-    Trork Warrior: burn
-    Mage: Afterglow, 20 more on Trork Warrior (0 left)
-    Mage's Undertow: 4 mana back
-  Tank Shield Bash Wolf: rolls 18, needs 8: hit for 10 (35 left)
-    Wolf: stagger
-  Wolf Howl
-  Warrior Heavy Blow Wolf: rolls 6, needs 8: graze for 13 (22 left)
-  Trork Doctor Witch Dark Mend on Wolf (45)
-round 3
-  Healer Mend (13 each)
-  Mage Fireball Wolf: rolls 18, needs 6: hit for 20 (25 left)
-    Wolf: burn
-    Mage: Afterglow, 10 more on Wolf (15 left)
-  Tank Bastion
-  Wolf burns (10 left)
-  Wolf Bite Tank: rolls 6/18 -5, needs 11: a miss
-  Warrior Strike Wolf: rolls 16, needs 8: hit for 14 (0 left)
-  Trork Doctor Witch Hex Tank: rolls 13/1, needs 9: graze for 11 (44 left)
-round 4
-  Healer Mend (13 each)
-  Mage Fireball Trork Doctor Witch: rolls 13, needs 11: hit for 20 (27 left)
-    Trork Doctor Witch: burn
-  Tank Shield Bash Trork Doctor Witch: rolls 20, needs 6: crit for 21 (6 left)
-    Trork Doctor Witch: stagger
-  Warrior Strike Trork Doctor Witch: rolls 12, needs 6: hit for 14 (0 left)
--> won in 4 rounds, flips 0, downs 0
-stage 5: Tank 96/96 Warrior 66/66 Mage 54/54 Healer 60/60 | Aberrant Brute 255, Ghoul 57, Skeleton Archer 57 | potions 5 food 1 dice 1
-order: Warrior 22, Skeleton Archer 22, Ghoul 16, Healer 14, Mage 13, Tank 10, Aberrant Brute 5
-round 1
-  Warrior: Onrush
-  Warrior Execute Aberrant Brute: rolls 17, needs 8: hit for 49 (206 left)
-  Warrior Heavy Blow Aberrant Brute: rolls 8, needs 8: hit for 27 (179 left)
-  Skeleton Archer Shot Mage: rolls 8, needs 8: hit for 42 (12 left)
-    Healer: Vigil, Mage mended (21)
-  Ghoul Bite Tank: rolls 7, needs 11: graze for 16 (80 left)
-  Healer Daybreak Ghoul: rolls 10, needs 7: it cowers
-  Healer Daybreak Skeleton Archer: rolls 10, needs 8: it cowers
-  Mage drinks a potion (43)
-  Mage Fireball Aberrant Brute: rolls 16, needs 9: hit for 22 (157 left)
-    Aberrant Brute: burn
-    Mage: Afterglow, 11 more on Aberrant Brute (146 left)
-  Tank Shield Bash Aberrant Brute: rolls 20, flips a 1, needs 8: crit for 21 (125 left)
-    Aberrant Brute: stagger
-  Aberrant Brute burns (119 left)
-  Aberrant Brute Bite Tank: rolls 1/4 -5, needs 11: a miss
-round 2
-  Warrior: Onrush
-  Warrior Heavy Blow Aberrant Brute: rolls 4, needs 8: graze for 14 (105 left)
-  Warrior Strike Aberrant Brute: rolls 3, needs 8: a miss
-  Skeleton Archer cowers
-  Ghoul cowers
-  Healer Revival (19 each)
-  Mage Strike Skeleton Archer: rolls 3, needs 8: graze for 4 (53 left)
-  Tank Strike Ghoul: rolls 16, needs 9: hit for 10 (47 left)
-  Aberrant Brute burns (99 left)
-  Aberrant Brute Bite Warrior: rolls 2/20, needs 9: a miss
-  Warrior: Payback
-  Warrior Strike Aberrant Brute: rolls 4, needs 8: graze for 8 (91 left)
-round 3
-  Warrior Strike Ghoul: rolls 8, needs 9: graze for 8 (39 left)
-  Skeleton Archer Shot Mage: rolls 4, needs 8: graze for 21 (33 left)
-  Ghoul Bite Warrior: rolls 13/18, needs 9: hit, sidestepped: a graze for 16 (50 left)
-  Healer Daybreak Ghoul: rolls 12, needs 7: it cowers
-  Healer Daybreak Skeleton Archer: rolls 12, needs 8: it cowers
-  Mage Fireball Aberrant Brute: rolls 16, needs 9: hit for 22 (69 left)
-    Aberrant Brute: burn
-    Mage: Afterglow, 11 more on Aberrant Brute (58 left)
-  Tank Taunt
-  Aberrant Brute burns (52 left)
-  Aberrant Brute Bite Tank: rolls 16, needs 11: hit for 38 (58 left)
-round 4
-  Warrior Heavy Blow Aberrant Brute: rolls 8, needs 8: hit for 27 (25 left)
-  Skeleton Archer cowers
-  Ghoul cowers
-  Healer Smite Aberrant Brute: rolls 10, needs 9: hit for 21 (4 left)
-  Mage Inferno Aberrant Brute: rolls 19, flips a 2, needs 9: hit for 22 (0 left)
-    Mage's Undertow: 5 mana back
-  Mage Inferno Ghoul: rolls 19, flips a 2, needs 7: hit for 22 (17 left)
-    Ghoul: burn
-  Mage Inferno Skeleton Archer: rolls 19, flips a 2, needs 8: hit for 22 (31 left)
-    Skeleton Archer: burn
-  Tank Shield Bash Ghoul: rolls 14, needs 9: hit for 10 (7 left)
-    Ghoul: stagger
-round 5
-  Warrior Strike Ghoul: rolls 14, needs 9: hit for 15 (0 left)
-  Skeleton Archer burns (25 left)
-  Skeleton Archer Shot Tank: rolls 6/18, needs 11: a miss
-  Healer Smite Skeleton Archer: rolls 9, needs 8: hit for 21 (4 left)
-  Mage Frost Bolt Skeleton Archer: rolls 17, needs 8: hit for 19 (0 left)
-    Mage's Undertow: 5 mana back
--> won in 5 rounds, flips 2, downs 0
-stage 6: Tank 87/96 Warrior 66/66 Mage 49/54 Healer 60/60 | Zombie 85, Skeleton Archer (armoured) 100, Skeleton Archer 57 | potions 4 food 2 dice 0
-order: Warrior 26, Mage 25, Skeleton Archer 25, Zombie 19, Skeleton Archer 17, Tank 13, Healer 7
-round 1
-  Warrior Execute Zombie: rolls 10, needs 4: hit for 49 (36 left)
-  Mage guards
-  Skeleton Archer Shot Mage: rolls 3/1, needs 8: a miss
-  Zombie Bite Tank: rolls 16, needs 11: hit for 32 (55 left)
-  Skeleton Archer Shot Mage: rolls 10/13, needs 8: hit, guarded: a graze for 11 (38 left)
-  Tank Bastion
-  Healer Strike Skeleton Archer: rolls 1, needs 8: graze for 4 (96 left)
-round 2
-  Warrior Strike Zombie: rolls 12, needs 4: hit for 15 (21 left)
-  Mage Fireball Zombie: rolls 18, needs 5: hit for 22 (0 left)
-    Mage's Undertow: 5 mana back
-  Skeleton Archer Shot Tank: rolls 2/11, needs 11: a miss
-  Skeleton Archer Shot Tank: rolls 10/1, needs 11: a miss
-  Tank Shield Bash Skeleton Archer: rolls 4, needs 8: graze for 10 (86 left)
-  Healer Smite Skeleton Archer: rolls 16, needs 8: hit for 17 (69 left)
-round 3
-  Warrior Heavy Blow Skeleton Archer: rolls 18, flips a 3, needs 8: hit for 27 (42 left)
-  Mage Fireball Skeleton Archer: rolls 11, needs 8: hit for 22 (20 left)
-    Skeleton Archer: burn
-  Skeleton Archer burns (14 left)
-  Skeleton Archer Shot Tank: rolls 6/4, needs 11: a miss
-  Skeleton Archer Shot Tank: rolls 8/2, needs 11: a miss
-  Tank Taunt
-  Healer Smite Skeleton Archer: rolls 6, needs 8: graze for 10 (4 left)
-round 4
-  Warrior Cleave Skeleton Archer: rolls 10, needs 8: hit for 12 (0 left)
-  Warrior Cleave Skeleton Archer: rolls 10, needs 8: hit for 12 (45 left)
-  Mage Fireball Skeleton Archer: rolls 14, needs 8: hit for 22 (23 left)
-    Skeleton Archer: burn
-  Skeleton Archer burns (17 left)
-  Skeleton Archer Shot Tank: rolls 20/9, needs 11: graze for 21 (34 left)
-  Tank: Grit (53)
-  Tank Shield Bash Skeleton Archer: rolls 16, needs 8: hit for 21 (0 left)
--> won in 4 rounds, flips 1, downs 0
-  Tank at level 4: Shield Slam | Iron Hide | Goad, takes Shield Slam II
-  Warrior at level 4: Heavy Hand | Keen Edge | Scarred Hide, takes Scarred Hide I
-  Mage at level 4: Frostbite | Undertow | Long Glow, takes Undertow II
-  Healer at level 4: Kindly Light | Greater Mend | Radiance, takes Kindly Light I
-stage 7: Tank 82/108 Warrior 72/72 Mage 49/54 Healer 66/66 | Ghoul 57, Wolf 51, Zombie 91 | potions 4 food 2 dice 0
-order: Wolf 27, Healer 20, Warrior 15, Ghoul 15, Zombie 14, Tank 12, Mage 6
-round 1
-  Wolf Bite Tank: rolls 5/2, needs 11: a miss
-  Healer Revival (21 each)
-  Warrior Cleave Ghoul: rolls 17, flips a 4, needs 9: hit for 14 (43 left)
-  Warrior Cleave Wolf: rolls 17, flips a 4, needs 8: hit for 14 (37 left)
-  Warrior Cleave Zombie: rolls 17, flips a 4, needs 4: hit for 14 (77 left)
-  Ghoul Bite Warrior: rolls 18/4, needs 9: a miss
-  Warrior: Payback
-  Warrior Strike Ghoul: rolls 8, needs 9: graze for 9 (34 left)
-  Zombie Bite Warrior: rolls 14, needs 9: hit for 32 (40 left)
-  Tank Shield Bash Zombie: rolls 15, needs 4: hit for 13 (64 left)
-    Zombie: stagger
-  Mage Inferno Ghoul: rolls 13, needs 7: hit for 25 (9 left)
-    Ghoul: burn
-  Mage Inferno Wolf: rolls 13, needs 6: hit for 25 (12 left)
-    Wolf: burn
-  Mage Inferno Zombie: rolls 13, needs 5: hit for 25 (39 left)
-    Zombie: burn
-round 2
-  Wolf burns (6 left)
-  Wolf Bite Tank: rolls 17/11, needs 11: hit for 39 (64 left)
-  Healer Smite Wolf: rolls 1, needs 6: graze for 12 (0 left)
-  Warrior Heavy Blow Zombie: rolls 3, needs 4: graze for 16 (23 left)
-  Ghoul burns (3 left)
-  Ghoul Bite Warrior: rolls 10/4, needs 9: a miss
-  Warrior: Payback
-  Warrior Strike Ghoul: rolls 14, needs 9: hit for 17 (0 left)
-  Zombie burns (17 left)
-  Zombie Bite Tank: rolls 11/13 -5, needs 11: a miss
-  Tank Shield Bash Zombie: rolls 1, needs 4: a miss
-  Mage Fireball Zombie: rolls 5, needs 5: hit for 25 (0 left)
-    Mage's Undertow: 8 mana back
--> won in 2 rounds, flips 1, downs 0
-stage 8: Tank 64/108 Warrior 40/72 Mage 54/54 Healer 66/66 | Trork Warrior 79, Skeleton Archer 57, Zombie 91 | potions 4 food 2 dice 0
-order: Skeleton Archer 26, Warrior 25, Zombie 22, Trork Warrior 19, Tank 14, Healer 14, Mage 9
-round 1
-  Skeleton Archer Shot Mage: rolls 13, needs 8: hit for 47 (7 left)
-    Healer: Vigil, Mage mended (16)
-  Warrior Execute Trork Warrior: rolls 16/5, needs 9: hit for 55 (24 left)
-  Zombie Bite Tank: rolls 17, needs 11: hit for 34 (30 left)
-  Trork Warrior Heavy Swing Tank: rolls 18/6, needs 11: hit for 63 (0 left)
-  Healer Mend (16 each)
-  Mage drinks a potion (38)
-  Mage guards
-round 2
-  Skeleton Archer Shot Mage: rolls 6/3, needs 8: a miss
-  Warrior guards
-  Zombie Bite Warrior: rolls 1/18, needs 9: a miss
-  Warrior: Payback
-  Warrior Strike Zombie: rolls 12, needs 4: hit for 17 (74 left)
-  Trork Warrior Bite Warrior: rolls 13, needs 9: hit for 19 (37 left)
-  Healer Smite Trork Warrior: rolls 11/11, needs 9: hit for 19 (5 left)
-  Mage guards
-round 3
-  Skeleton Archer Shot Mage: rolls 16/12, needs 8: hit, guarded: a graze for 12 (26 left)
-  Warrior guards
-  Zombie Bite Warrior: rolls 20/13, needs 9: hit for 16 (21 left)
-    Healer: Vigil, Warrior mended (30)
-  Trork Warrior Bite Warrior: rolls 17, needs 9: hit for 19 (11 left)
-  Healer Smite Trork Warrior: rolls 11/9, needs 9: hit for 19 (0 left)
-  Mage guards
-round 4
-  Skeleton Archer Shot Mage: rolls 7/14, needs 8: graze for 12 (14 left)
-    Healer: Vigil, Mage mended (23)
-  Warrior drinks a potion (40)
-  Warrior Heavy Blow Zombie: rolls 19, needs 4: crit for 53 (21 left)
-  Zombie Bite Warrior: rolls 11, needs 9: hit for 32 (8 left)
-  Healer Mend (16 each)
-  Mage guards
-round 5
-  Skeleton Archer Shot Mage: rolls 4/14, needs 8: graze for 12 (11 left)
-  Warrior drinks a potion (53)
-  Warrior Heavy Blow Zombie: rolls 4, needs 4: hit for 31 (0 left)
-    Zombie stands back up at 1
-  Zombie Bite Warrior: rolls 4, needs 9: a miss
-  Warrior: Payback
-  Warrior Strike Zombie: rolls 14, needs 4: hit for 17 (0 left)
-  Healer Revival (21 each)
-  Mage Inferno Skeleton Archer: rolls 17, needs 8: hit for 25 (32 left)
-    Skeleton Archer: burn
-round 6
-  Skeleton Archer burns (26 left)
-  Skeleton Archer Shot Mage: rolls 4/4, needs 8: graze for 24 (8 left)
-    Healer: Vigil, Mage mended (17)
-  Warrior Strike Skeleton Archer: rolls 17, needs 8: hit for 17 (9 left)
-  Tank: Grit (75)
-  Tank Shield Bash Skeleton Archer: rolls 11, needs 8: hit for 27 (0 left)
--> won in 6 rounds, flips 0, downs 1
-stage 9: Tank 114/114 Warrior 78/78 Mage 60/60 Healer 66/66 | Trork Chieftain 408, Zombie 96, Trork Warrior (swift) 85 | potions 5 food 1 dice 0
-order: Trork Warrior 24, Healer 22, Warrior 13, Mage 13, Trork Chieftain 13, Zombie 13, Tank 7
-round 1
-  Trork Warrior Bite Tank: rolls 16/14, needs 11: hit for 42 (72 left)
-  Healer Mend (16 each)
-  Warrior: Onrush
-  Warrior Execute Trork Warrior: rolls 5/16, needs 9: hit for 59 (26 left)
-  Warrior Heavy Blow Trork Warrior: rolls 11/5, needs 9: hit for 33 (0 left)
-  Mage Explosion Trork Chieftain: rolls 15, needs 10: hit for 13 (395 left)
-    Trork Chieftain: burn
-  Mage Explosion Zombie: rolls 15, needs 5: hit for 13 (83 left)
-    Zombie: burn
-    Mage: Afterglow, 7 more on Trork Chieftain (388 left)
-    Mage: Afterglow, 7 more on Zombie (76 left)
-  Trork Chieftain burns (381 left)
-  Trork Chieftain Crush Tank: rolls 7, needs 11: graze for 45 (43 left)
-  Zombie burns (69 left)
-  Zombie Bite Warrior: rolls 3/6, needs 9: a miss
-  Warrior: Payback
-  Warrior Strike Zombie: rolls 1, needs 4: a miss
-  Tank: Grit (66)
-  Tank guards
-round 2
-  Healer Smite Zombie: rolls 6, needs 5: hit for 24 (45 left)
-  Warrior: Onrush
-  Warrior Heavy Blow Zombie: rolls 6, needs 4: hit for 33 (12 left)
-  Warrior Strike Zombie: rolls 13, flips a 8, needs 4: hit for 18 (0 left)
-  Mage: Draw Deep (35 mana)
-  Mage Frost Bolt Trork Chieftain: rolls 14, flips a 7, needs 10: hit for 24 (357 left)
-    Trork Chieftain: chill
-  Trork Chieftain burns (350 left)
-  Trork Chieftain Heavy Swing Tank: rolls 5/17 -4, needs 11: a miss
-  Tank Bastion
-round 3
-  Healer Smite Trork Chieftain: rolls 17, needs 10: hit for 19 (331 left)
-  Warrior Heavy Blow Trork Chieftain: rolls 15, needs 10: hit for 33 (298 left)
-  Mage Frost Bolt Trork Chieftain: rolls 4, needs 10: graze for 12 (286 left)
-  Trork Chieftain Sweep Tank: rolls 9/8, needs 11: graze for 10 (56 left)
-  Trork Chieftain Sweep Warrior: rolls 9/8, needs 9: graze for 20 (58 left)
-  Tank: Grit (79)
-  Tank Bulwark
-round 4
-  Healer Smite Trork Chieftain: rolls 6, needs 10: graze for 9 (277 left)
-  Warrior Shatter Trork Chieftain: rolls 8, needs 10: graze for 12 (265 left)
-  Mage Strike Trork Chieftain: rolls 3, needs 10: graze for 5 (260 left)
-  Trork Chieftain Crush Tank: rolls 4, needs 11: a miss
-  Tank Shield Bash Trork Chieftain: rolls 15, needs 10: hit for 13 (247 left)
-    Trork Chieftain: stagger
-round 5
-  Healer Smite Trork Chieftain: rolls 14, needs 10: hit for 19 (228 left)
-  Warrior Execute Trork Chieftain: rolls 8, needs 10: graze for 30 (198 left)
-  Mage Frost Bolt Trork Chieftain: rolls 7, needs 10: graze for 12 (186 left)
-  Trork Chieftain Crush Tank: rolls 16/13 -5, needs 11: graze for 45 (79 left)
-  Tank Shield Bash Trork Chieftain: rolls 7, needs 10: graze for 7 (179 left)
-round 6
-  Healer Revival (21 each)
-  Warrior Heavy Blow Trork Chieftain: rolls 19, flips a 2, needs 10: crit for 57 (122 left)
-  Mage Frost Bolt Trork Chieftain: rolls 16, needs 10: hit for 24 (98 left)
-    Trork Chieftain: chill
-    Mage: Afterglow, 12 more on Trork Chieftain (86 left)
-  Trork Chieftain Heavy Swing Warrior: rolls 14/9 -1, needs 9: graze for 35 (43 left)
-  Tank Bulwark
-  Trork Chieftain Sweep Tank: rolls 8 -4, needs 11: a miss
-  Trork Chieftain Sweep Warrior: rolls 8 -4, needs 9: a miss
-round 7
-  Healer Smite Trork Chieftain: rolls 12, needs 10: hit for 19 (67 left)
-  Warrior Heavy Blow Trork Chieftain: rolls 19, needs 10: crit for 57 (10 left)
-  Mage Strike Trork Chieftain: rolls 3, needs 10: graze for 5 (5 left)
-  Trork Chieftain Crush Warrior: rolls 11/9, needs 9: hit, sidestepped: a graze for 44 (0 left)
-  Tank Shield Bash Trork Chieftain: rolls 12, needs 10: hit for 13 (0 left)
--> won in 7 rounds, flips 3, downs 1
-  Tank: Shield Bash becomes Bell Ringer
-  Tank at level 6: Stubborn | Buckler | Iron Hide, takes Buckler I
-  Warrior at level 6: Heavy Hand | Riposte | Scarred Hide, takes Riposte I
-  Mage at level 6: Undertow | Frostbite | Kindle, takes Undertow III
-  Healer at level 6: Long Dawn | Greater Mend | Watchful, takes Watchful II
-stage 10: Tank 120/120 Warrior 78/78 Mage 60/60 Healer 72/72 | Wolf (armoured) 126, Wolf 72, Ghoul 86, Zombie 130 | potions 5 food 2 dice 0
-order: Ghoul 28, Mage 25, Warrior 23, Healer 22, Wolf 20, Tank 19, Zombie 19, Wolf 9
-round 1
-  Ghoul Bite Warrior: rolls 6/19, needs 9: graze for 18 (60 left)
-  Warrior: Payback
-  Warrior Strike Ghoul: rolls 20, needs 9: crit for 45 (41 left)
-  Mage Inferno Wolf: rolls 16, flips a 5, needs 6: hit for 30 (96 left)
-    Wolf: burn
-  Mage Inferno Wolf: rolls 16, flips a 5, needs 6: hit for 30 (42 left)
-    Wolf: burn
-  Mage Inferno Ghoul: rolls 16, flips a 5, needs 7: hit for 30 (11 left)
-    Ghoul: burn
-  Mage Inferno Zombie: rolls 16, flips a 5, needs 5: hit for 30 (100 left)
-    Zombie: burn
-  Warrior: Onrush
-  Warrior Cleave Wolf: rolls 18, needs 8: hit for 17 (79 left)
-  Warrior Cleave Wolf: rolls 18, needs 8: hit for 17 (25 left)
-  Warrior Cleave Ghoul: rolls 18, needs 9: hit for 17 (0 left)
-  Warrior Cleave Zombie: rolls 18, needs 4: hit for 17 (83 left)
-  Warrior Strike Zombie: rolls 1, needs 4: a miss
-  Healer Smite Wolf: rolls 18, needs 6: hit for 27 (0 left)
-  Wolf burns (71 left)
-  Wolf Howl
-  Tank Bastion
-  Zombie burns (75 left)
-  Zombie Bite Tank: rolls 15, needs 11: hit for 23 (97 left)
-round 2
-  Mage Frost Bolt Zombie: rolls 13, needs 5: hit for 26 (49 left)
-    Zombie: chill
-  Warrior Heavy Blow Zombie: rolls 19, flips a 2, needs 4: crit for 65 (0 left)
-  Healer Smite Wolf: rolls 19, needs 6: hit for 27 (44 left)
-  Wolf burns (36 left)
-  Wolf Bite Tank: rolls 2, needs 11: a miss
-  Tank Bulwark
-round 3
-  Mage Frost Bolt Wolf: rolls 8, needs 6: hit for 26 (10 left)
-    Wolf: chill
-  Warrior Shatter Wolf: rolls 19, needs 8: crit for 47 (0 left)
--> won in 3 rounds, flips 2, downs 0
-stage 11: Tank 97/120 Warrior 60/78 Mage 60/60 Healer 72/72 | Zombie 130, Trork Doctor Witch 86, Ghoul 86, Ghoul (swift) 86 | potions 5 food 3 dice 0
-order: Ghoul 29, Tank 24, Zombie 20, Mage 17, Healer 17, Trork Doctor Witch 17, Warrior 13, Ghoul 11
-round 1
-  Ghoul Bite Tank: rolls 18, needs 11: hit for 38 (59 left)
-  Tank: Grit (83)
-  Tank guards
-  Zombie Bite Tank: rolls 13/2, needs 11: a miss
-  Mage Explosion Zombie: rolls 20, needs 5: crit for 29 (101 left)
-    Zombie: burn
-  Mage Explosion Ghoul: rolls 20, needs 7: crit for 29 (57 left)
-    Ghoul: burn
-  Mage Explosion Ghoul: rolls 20, needs 7: crit for 29 (57 left)
-    Ghoul: burn
-    Mage: Afterglow, 15 more on Zombie (86 left)
-    Mage: Afterglow, 15 more on Ghoul (42 left)
-    Mage: Afterglow, 15 more on Ghoul (42 left)
-  Healer Smite Zombie: rolls 8, needs 5: hit for 27 (59 left)
-  Trork Doctor Witch Hex Healer: rolls 2, needs 12: graze for 24 (48 left)
-  Warrior: Onrush
-  Warrior Execute Zombie: rolls 20, needs 4: crit for 145 (0 left)
-  Warrior Heavy Blow Ghoul: rolls 17, needs 9: hit for 37 (5 left)
-  Ghoul burns (0 left)
-round 2
-  Ghoul burns (34 left)
-  Ghoul Rend Tank: rolls 18/1, needs 11: a miss
-  Tank Shield Bash Ghoul: rolls 16, flips a 5, needs 9: hit for 16 (18 left)
-    Ghoul: stagger
-  Mage Strike Ghoul: rolls 7, needs 7: hit for 11 (7 left)
-  Healer Smite Ghoul: rolls 13, needs 7: hit for 27 (0 left)
-  Trork Doctor Witch Dark Mend on Trork Doctor Witch (86)
-  Warrior Heavy Blow Trork Doctor Witch: rolls 13, needs 6: hit for 37 (49 left)
-round 3
-  Tank Shield Bash Trork Doctor Witch: rolls 15, needs 6: hit for 16 (33 left)
-    Trork Doctor Witch: stagger
-  Mage Frost Bolt Trork Doctor Witch: rolls 1, needs 11: graze for 13 (20 left)
-  Healer Revival (22 each)
-  Trork Doctor Witch Hex Mage: rolls 11/2 -5, needs 11: graze for 24 (36 left)
-  Warrior Heavy Blow Trork Doctor Witch: rolls 12, needs 6: hit for 37 (0 left)
--> won in 3 rounds, flips 1, downs 0
-stage 12: Tank 110/126 Warrior 84/84 Mage 36/60 Healer 70/72 | Trork Doctor Witch 86, Wolf 72, Trork Doctor Witch 86, Zombie 137 | potions 5 food 4 dice 0
-order: Mage 25, Zombie 24, Trork Doctor Witch 21, Wolf 18, Trork Doctor Witch 17, Warrior 11, Healer 8, Tank 7
-round 1
-  Mage Inferno Trork Doctor Witch: rolls 10, needs 11: graze for 16 (70 left)
-    Trork Doctor Witch: burn
-  Mage Inferno Wolf: rolls 10, needs 6: hit for 32 (40 left)
-    Wolf: burn
-  Mage Inferno Trork Doctor Witch: rolls 10, needs 11: graze for 16 (70 left)
-    Trork Doctor Witch: burn
-  Mage Inferno Zombie: rolls 10, needs 5: hit for 32 (105 left)
-    Zombie: burn
-  Zombie burns (97 left)
-  Zombie Bite Tank: rolls 18, needs 11: hit for 40 (70 left)
-  Trork Doctor Witch burns (62 left)
-  Trork Doctor Witch Hex Healer: rolls 19, needs 12: hit, sidestepped: a graze for 27 (43 left)
-  Wolf burns (32 left)
-  Wolf Pounce Healer: rolls 8/12, needs 7: hit for 46 (0 left)
-  Trork Doctor Witch burns (62 left)
-  Trork Doctor Witch Hex Mage: rolls 3, needs 11: graze for 27 (9 left)
-  Warrior Strike Zombie: rolls 19, needs 4: crit for 39 (58 left)
-  Tank Taunt
-round 2
-  Mage drinks a potion (33)
-  Mage Strike Trork Doctor Witch: rolls 12, needs 11: hit for 12 (50 left)
-  Zombie burns (50 left)
-  Zombie Bite Tank: rolls 12, needs 11: hit for 40 (30 left)
-  Trork Doctor Witch burns (54 left)
-  Trork Doctor Witch Hex Tank: rolls 3, needs 9: graze for 27 (3 left)
-  Wolf burns (24 left)
-  Wolf Bite Tank: rolls 17/17, needs 11: hit for 46 (0 left)
-  Trork Doctor Witch burns (42 left)
-  Trork Doctor Witch Hex Mage: rolls 5, needs 11: graze for 27 (6 left)
-  Warrior Shatter Wolf: rolls 8, needs 8: hit for 29 (0 left)
-round 3
-  Mage drinks a potion (30)
-  Mage Lava Wave Trork Doctor Witch: rolls 8, needs 11: graze for 7 (35 left)
-    Trork Doctor Witch: burn
-  Mage Lava Wave Trork Doctor Witch: rolls 8, needs 11: graze for 7 (47 left)
-    Trork Doctor Witch: burn
-  Mage Lava Wave Zombie: rolls 8, needs 5: hit for 14 (36 left)
-    Zombie: burn
-  Zombie burns (28 left)
-  Zombie Bite Warrior: rolls 15, needs 9: hit, sidestepped: a graze for 19 (65 left)
-  Trork Doctor Witch burns (39 left)
-  Trork Doctor Witch Dark Mend on Zombie (111)
-  Trork Doctor Witch burns (27 left)
-  Trork Doctor Witch Hex Mage: rolls 6, needs 11: graze for 27 (3 left)
-  Warrior Execute Zombie: rolls 6, needs 4: hit for 71 (40 left)
-round 4
-  Mage drinks a potion (27)
-  Mage Frost Bolt Trork Doctor Witch: rolls 6, needs 11: graze for 14 (13 left)
-  Zombie burns (32 left)
-  Zombie Bite Warrior: rolls 6, needs 9: graze for 19 (46 left)
-  Warrior: Payback
-  Warrior Strike Zombie: rolls 5, needs 4: hit for 22 (10 left)
-  Trork Doctor Witch burns (31 left)
-  Trork Doctor Witch Dark Mend on Zombie (93)
-  Trork Doctor Witch burns (5 left)
-  Trork Doctor Witch Dark Mend on Trork Doctor Witch (86)
-  Warrior Shatter Zombie: rolls 15, needs 4: hit for 29 (64 left)
-    Zombie: stagger
-round 5
-  Mage Lava Wave Trork Doctor Witch: rolls 14, needs 11: hit for 14 (72 left)
-    Trork Doctor Witch: burn
-  Mage Lava Wave Trork Doctor Witch: rolls 14, needs 11: hit for 14 (17 left)
-    Trork Doctor Witch: burn
-  Mage Lava Wave Zombie: rolls 14, needs 5: hit for 14 (50 left)
-    Zombie: burn
-  Zombie burns (42 left)
-  Zombie Bite Warrior: rolls 4/5 -5, needs 9: a miss
-  Warrior: Payback
-  Warrior Strike Zombie: rolls 16, needs 4: hit for 22 (20 left)
-  Trork Doctor Witch burns (9 left)
-  Trork Doctor Witch Dark Mend on Trork Doctor Witch (86)
-  Trork Doctor Witch burns (64 left)
-  Trork Doctor Witch Dark Mend on Zombie (103)
-  Warrior Heavy Blow Zombie: rolls 13, needs 4: hit for 40 (63 left)
-round 6
-  Mage Lava Wave Trork Doctor Witch: rolls 18, needs 11: hit for 14 (50 left)
-    Trork Doctor Witch: burn
-  Mage Lava Wave Trork Doctor Witch: rolls 18, needs 11: hit for 14 (72 left)
-    Trork Doctor Witch: burn
-  Mage Lava Wave Zombie: rolls 18, needs 5: hit for 14 (49 left)
-    Zombie: burn
-    Mage: Afterglow, 7 more on Trork Doctor Witch (43 left)
-    Mage: Afterglow, 7 more on Trork Doctor Witch (65 left)
-    Mage: Afterglow, 7 more on Zombie (42 left)
-  Zombie burns (34 left)
-  Zombie Bite Warrior: rolls 12, needs 9: hit for 39 (7 left)
-  Trork Doctor Witch burns (57 left)
-  Trork Doctor Witch Dark Mend on Zombie (117)
-  Trork Doctor Witch burns (35 left)
-  Trork Doctor Witch Hex Mage: rolls 3, needs 11: graze for 27 (0 left)
-  Warrior drinks a potion (41)
-  Warrior Heavy Blow Zombie: rolls 6, needs 4: hit for 40 (77 left)
-round 7
-  Zombie burns (69 left)
-  Zombie Bite Warrior: rolls 11, needs 9: hit for 39 (2 left)
-  Trork Doctor Witch burns (49 left)
-  Trork Doctor Witch Dark Mend on Trork Doctor Witch (86)
-  Trork Doctor Witch burns (78 left)
-  Trork Doctor Witch Dark Mend on Zombie (137)
-  Warrior drinks a potion (36)
-  Warrior guards
 round 8
-  Zombie burns (129 left)
-  Zombie Bite Warrior: rolls 4/10, needs 9: a miss
+  Trork Doctor Witch burns (51 left)
+  Trork Doctor Witch Hex Mage: rolls 1/6, needs 11: graze for 11 (24 left)
+  Healer Smite Skeleton Archer: rolls 4, needs 8: graze for 10 (9 left)
+  Aberrant Brute burns (13 left)
+  Aberrant Brute Heavy Swing Warrior: rolls 5/4, needs 9: a miss
   Warrior: Payback
-  Warrior Strike Zombie: rolls 2, needs 4: graze for 11 (118 left)
-  Trork Doctor Witch burns (41 left)
-  Trork Doctor Witch Dark Mend on Trork Doctor Witch (86)
-  Trork Doctor Witch burns (70 left)
-  Trork Doctor Witch Hex Warrior: rolls 1/14, needs 8: graze for 13 (23 left)
-  Warrior Execute Zombie: rolls 19, needs 4: crit for 124 (0 left)
+  Warrior Strike Aberrant Brute: rolls 12, needs 8: hit for 14 (0 left)
+  Skeleton Archer burns (3 left)
+  Skeleton Archer Shot Mage: rolls 16/8, needs 8: hit, guarded: a graze for 11 (13 left)
+    Healer: Vigil, Mage mended (22)
+  Tank Shield Bash Skeleton Archer: rolls 5, needs 8: graze for 10 (0 left)
+  Warrior Heavy Blow Trork Doctor Witch: rolls 18, needs 6: crit for 42 (9 left)
+  Mage Frost Bolt Trork Doctor Witch: rolls 20, needs 11: crit for 37 (0 left)
+-> won in 8 rounds, flips 2, downs 1
+stage 6: Tank 96/96 Warrior 66/66 Mage 54/54 Healer 60/60 | Trork Warrior 74, Zombie 85, Wolf (regenerating) 51 | potions 3 food 1 dice 4
+order: Zombie 24, Tank 17, Trork Warrior 15, Wolf 13, Mage 12, Warrior 10, Healer 10
+round 1
+  Zombie Bite Tank: rolls 13, needs 11: hit for 32 (64 left)
+  Tank guards
+  Trork Warrior Bite Tank: rolls 16, needs 11: hit for 19 (45 left)
+  Wolf Bite Tank: rolls 8, needs 11: graze for 10 (35 left)
+  Mage Fireball Trork Warrior: rolls 12/17, needs 9: hit for 22 (52 left)
+    Trork Warrior: burn
+    Mage: Afterglow, 11 more on Trork Warrior (41 left)
+  Warrior: Onrush
+  Warrior Cleave Trork Warrior: rolls 13/14, needs 9: hit for 12 (29 left)
+  Warrior Cleave Zombie: rolls 13/14, needs 4: hit for 12 (73 left)
+  Warrior Cleave Wolf: rolls 13/14, needs 8: hit for 12 (39 left)
+  Warrior Strike Wolf: rolls 8, needs 8: hit for 14 (25 left)
+  Healer Smite Trork Warrior: rolls 1/4, needs 9: graze for 10 (19 left)
+round 2
+  Zombie Bite Warrior: rolls 2/10, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Zombie: rolls 1, needs 4: a miss
+  Tank: Grit (54)
+  Tank guards
+  Trork Warrior burns (13 left)
+  Trork Warrior Bite Warrior: rolls 12/7, needs 9: hit, sidestepped: a graze for 19 (47 left)
+  Wolf Bite Tank: rolls 18, needs 11: hit for 19 (35 left)
+  Mage Frost Bolt Trork Warrior: rolls 15/20, needs 9: crit for 37 (0 left)
+  Warrior Heavy Blow Zombie: rolls 13, needs 4: hit for 25 (48 left)
+  Healer Revival (19 each)
+round 3
+  Zombie Bite Tank: rolls 15/20, needs 11: hit for 16 (38 left)
+  Tank: Grit (57)
+  Tank Bastion
+  Wolf regenerates (30)
+  Wolf Pounce Tank: rolls 18/14, needs 11: hit for 19 (38 left)
+  Mage: Draw Deep (31 mana)
+  Mage Fireball Zombie: rolls 3, needs 5: graze for 11 (37 left)
+  Warrior Heavy Blow Zombie: rolls 19, flips a 2, needs 4: crit for 42 (0 left)
+  Healer Mend (14 each)
+round 4
+  Tank Shield Bash Wolf: rolls 20, flips a 1, needs 8: crit for 21 (9 left)
+    Wolf: stagger
+  Wolf Bite Tank: rolls 9/20 -5, needs 11: a miss
+  Mage Inferno Wolf: rolls 15, needs 6: hit for 22 (0 left)
+-> won in 4 rounds, flips 2, downs 0
+  Tank at level 4: Iron Hide | Shield Slam | Goad, takes Iron Hide I
+  Warrior at level 4: Hot Blood | Riposte | Grudge, takes Hot Blood I
+  Mage at level 4: Spark Tap | Undertow | Scorch, takes Scorch I
+  Healer at level 4: Watchful | Kindly Light | Fortune, takes Watchful II
+stage 7: Tank 59/108 Warrior 72/72 Mage 54/54 Healer 66/66 | Trork Warrior 79, Trork Warrior 79, Ghoul 57 | potions 3 food 2 dice 4
+order: Ghoul 22, Trork Warrior 21, Warrior 10, Healer 9, Trork Warrior 8, Tank 6, Mage 6
+round 1
+  Ghoul Bite Tank: rolls 6, needs 11: a miss
+  Trork Warrior Bite Tank: rolls 9/11, needs 11: hit for 38 (21 left)
+    Healer: Vigil, Tank mended (32)
+  Warrior: Onrush
+  Warrior Strike Trork Warrior: rolls 9/6, needs 9: hit for 16 (63 left)
+  Warrior Execute Trork Warrior: rolls 14/8, needs 9: hit for 50 (29 left)
+  Healer Mend (16 each)
+  Trork Warrior Bite Tank: rolls 20/18, needs 11: crit for 80 (0 left)
+  Mage Fireball Trork Warrior: rolls 4/5, needs 9: graze for 13 (16 left)
+round 2
+  Ghoul Bite Warrior: rolls 8, needs 9: graze for 17 (55 left)
+  Trork Warrior Bite Warrior: rolls 15/12, needs 9: hit for 39 (16 left)
+    Healer: Vigil, Warrior mended (27)
+  Warrior drinks a potion (56)
+  Warrior guards
+  Healer Smite Trork Warrior: rolls 7/3, needs 9: graze for 9 (7 left)
+  Trork Warrior Bite Warrior: rolls 5, needs 9: graze for 10 (46 left)
+  Warrior: Payback
+  Warrior Strike Trork Warrior: rolls 13/13, needs 9: hit for 16 (0 left)
+  Mage Fireball Trork Warrior: rolls 19/14, flips a 2, needs 9: crit for 38 (25 left)
+    Trork Warrior: burn
+    Mage: Afterglow, 19 more on Trork Warrior (6 left)
+round 3
+  Ghoul Bite Warrior: rolls 11/15, needs 9: hit for 17 (29 left)
+  Trork Warrior burns (0 left)
+  Warrior Heavy Blow Ghoul: rolls 6, needs 9: graze for 14 (43 left)
+  Healer Daybreak Ghoul: rolls 4, needs 7: it stands
+  Mage Fireball Ghoul: rolls 19, needs 7: crit for 38 (5 left)
+    Ghoul: burn
+    Mage: Afterglow, 19 more on Ghoul (0 left)
+-> won in 3 rounds, flips 1, downs 1
+stage 8: Tank 108/108 Warrior 72/72 Mage 54/54 Healer 66/66 | Trork Doctor Witch 57, Ghoul 57, Skeleton Archer 57 | potions 5 food 1 dice 5
+order: Ghoul 28, Warrior 24, Healer 16, Mage 15, Skeleton Archer 15, Trork Doctor Witch 10, Tank 8
+round 1
+  Ghoul Bite Warrior: rolls 6/11, needs 9: graze for 17 (55 left)
+  Warrior: Onrush
+  Warrior Heavy Blow Ghoul: rolls 7, needs 9: graze for 14 (43 left)
+  Warrior Strike Ghoul: rolls 13, needs 9: hit for 16 (27 left)
+  Healer Daybreak Ghoul: rolls 18, needs 7: it cowers
+  Healer Daybreak Skeleton Archer: rolls 18, needs 8: it cowers
+  Mage Fireball Trork Doctor Witch: rolls 11, needs 11: hit for 25 (32 left)
+    Trork Doctor Witch: burn
+  Skeleton Archer cowers
+  Trork Doctor Witch burns (26 left)
+  Trork Doctor Witch Hex Mage: rolls 8, needs 11: graze for 24 (30 left)
+  Tank Shield Bash Ghoul: rolls 7, needs 9: graze for 6 (21 left)
+round 2
+  Ghoul Rend Tank: rolls 3, needs 11: a miss
+  Warrior Execute Ghoul: rolls 18, flips a 3, needs 9: crit for 85 (0 left)
+  Healer Revival (21 each)
+  Mage Frost Bolt Trork Doctor Witch: rolls 20, needs 11: crit for 42 (0 left)
+  Skeleton Archer cowers
+  Tank Shield Bash Skeleton Archer: rolls 15, needs 8: hit for 25 (32 left)
+    Skeleton Archer: stagger
+round 3
+  Warrior Heavy Blow Skeleton Archer: rolls 4, needs 8: graze for 14 (18 left)
+  Healer Smite Skeleton Archer: rolls 20, needs 8: crit for 36 (0 left)
+-> won in 3 rounds, flips 1, downs 0
+stage 9: Tank 114/114 Warrior 78/78 Mage 57/60 Healer 66/66 | Trork Chieftain (armoured) 714, Trork Warrior (armoured) 149, Zombie (swift) 96 | potions 5 food 1 dice 0
+order: Trork Chieftain 24, Tank 23, Zombie 22, Warrior 18, Healer 18, Trork Warrior 17, Mage 13
+round 1
+  Trork Chieftain Crush Tank: rolls 20, needs 11: crit for 189 (0 left)
+  Zombie Bite Warrior: rolls 1, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Zombie: rolls 4, needs 4: hit for 17 (79 left)
+  Warrior: Onrush
+  Warrior Cleave Trork Chieftain: rolls 6/9, needs 10: graze for 8 (706 left)
+  Warrior Cleave Trork Warrior: rolls 6/9, needs 9: hit for 15 (134 left)
+  Warrior Cleave Zombie: rolls 6/9, needs 4: hit for 15 (64 left)
+  Warrior Strike Trork Warrior: rolls 15/13, needs 9: hit for 17 (117 left)
+  Healer Smite Trork Warrior: rolls 2/5, needs 9: graze for 9 (108 left)
+  Trork Warrior Bite Warrior: rolls 5/7, needs 9: graze for 21 (57 left)
+  Mage Inferno Trork Chieftain: rolls 18/8, needs 10: hit for 27 (679 left)
+    Trork Chieftain: burn
+  Mage Inferno Trork Warrior: rolls 18/8, needs 9: hit for 27 (81 left)
+    Trork Warrior: burn
+  Mage Inferno Zombie: rolls 18/8, needs 5: hit for 27 (37 left)
+    Zombie: burn
+round 2
+  Trork Chieftain burns (672 left)
+  Trork Chieftain Crush Warrior: rolls 14, needs 9: hit, sidestepped: a graze for 45 (12 left)
+    Healer: Vigil, Warrior mended (23)
+  Zombie burns (30 left)
+  Zombie Bite Warrior: rolls 2, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Zombie: rolls 13, needs 4: hit for 17 (13 left)
+  Warrior drinks a potion (54)
+  Warrior guards
+  Healer Smite Zombie: rolls 6, needs 5: hit for 24 (0 left)
+  Trork Warrior burns (74 left)
+  Trork Warrior Heavy Swing Warrior: rolls 18, needs 9: hit, guarded: a graze for 17 (37 left)
+  Mage Frost Bolt Trork Warrior: rolls 13/20, flips a 1, needs 9: crit for 45 (29 left)
+    Trork Warrior: chill
+    Mage's Scorch: Trork Warrior burns for 7 now (22 left)
+    Mage: Afterglow, 23 more on Trork Warrior (0 left)
+round 3
+  Trork Chieftain burns (665 left)
+  Trork Chieftain Crush Warrior: rolls 13/14, needs 9: hit for 45 (0 left)
+  Healer guards
+  Mage Frost Bolt Trork Chieftain: rolls 1/8, needs 10: graze for 12 (653 left)
+round 4
+  Trork Chieftain Heavy Swing Healer: rolls 12/15, needs 7: hit, guarded: a graze for 18 (48 left)
+  Healer guards
+  Mage Frost Bolt Trork Chieftain: rolls 16/8, needs 10: graze for 12 (641 left)
+round 5
+  Trork Chieftain Crush Healer: rolls 9/1, needs 7: a miss
+  Healer Revival (21 each)
+  Mage Frost Bolt Trork Chieftain: rolls 1, needs 10: graze for 12 (629 left)
+round 6
+  Trork Chieftain Sweep Tank: rolls 3/6, needs 11: a miss
+  Trork Chieftain Sweep Warrior: rolls 3/6, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Trork Chieftain: rolls 15, needs 10: hit for 17 (612 left)
+  Tank: Grit (78)
+  Tank Shield Bash Trork Chieftain: rolls 8, needs 10: graze for 6 (606 left)
+  Warrior guards
+  Healer Smite Trork Chieftain: rolls 7, needs 10: graze for 9 (597 left)
+  Mage: Draw Deep (33 mana)
+  Mage Frost Bolt Trork Chieftain: rolls 14, needs 10: hit for 24 (573 left)
+    Trork Chieftain: chill
+round 7
+  Trork Chieftain Heavy Swing Warrior: rolls 11/10 -4, needs 9: graze for 18 (26 left)
+  Tank Strike Trork Chieftain: rolls 4, needs 10: a miss
+  Warrior drinks a potion (57)
+  Warrior Execute Trork Chieftain: rolls 14, needs 10: hit for 54 (519 left)
+  Healer Smite Trork Chieftain: rolls 4, needs 10: graze for 9 (510 left)
+  Mage Inferno Trork Chieftain: rolls 3, needs 10: graze for 13 (497 left)
+    Trork Chieftain: burn
+round 8
+  Trork Chieftain burns (490 left)
+  Trork Chieftain Heavy Swing Warrior: rolls 6/2, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Trork Chieftain: rolls 15, needs 10: hit for 17 (473 left)
+  Tank Bulwark
+  Warrior: Onrush
+  Warrior Shatter Trork Chieftain: rolls 19, flips a 2, needs 10: crit for 38 (435 left)
+    Trork Chieftain: stagger
+  Warrior Heavy Blow Trork Chieftain: rolls 4, needs 10: a miss
+  Healer Smite Trork Chieftain: rolls 15, needs 10: hit for 24 (411 left)
+  Mage Strike Trork Chieftain: rolls 8, needs 10: graze for 5 (406 left)
 round 9
-  Trork Doctor Witch Hex Warrior: rolls 2/4, needs 8: graze for 26 (0 left)
--> lost in 9 rounds, flips 0, downs 4
-run coop: cleared 11 lost 5,12 bought 12 mins 67.71666666666667
+  Trork Chieftain burns (399 left)
+  Trork Chieftain Crush Tank: rolls 4/5 -5, needs 11: a miss
+  Tank Bastion
+  Warrior Heavy Blow Trork Chieftain: rolls 15, needs 10: hit for 30 (369 left)
+  Healer Smite Trork Chieftain: rolls 12, needs 10: hit for 19 (350 left)
+  Mage Frost Bolt Trork Chieftain: rolls 16, needs 10: hit for 24 (326 left)
+    Trork Chieftain: chill
+    Mage: Afterglow, 12 more on Trork Chieftain (314 left)
+round 10
+  Trork Chieftain Sweep Tank: rolls 16/15 -4, needs 11: hit for 20 (78 left)
+  Trork Chieftain Sweep Warrior: rolls 16/15 -4, needs 9: hit for 41 (16 left)
+    Healer: Vigil, Warrior mended (27)
+  Tank Bulwark
+  Warrior drinks a potion (58)
+  Warrior Heavy Blow Trork Chieftain: rolls 8, needs 10: graze for 15 (299 left)
+  Healer Strike Trork Chieftain: rolls 14, needs 10: hit for 9 (290 left)
+  Mage Frost Bolt Trork Chieftain: rolls 14, needs 10: hit for 24 (266 left)
+    Trork Chieftain: chill
+  Trork Chieftain Howl
+round 11
+  Trork Chieftain Crush Tank: rolls 6 -4, needs 11: a miss
+  Tank Shield Bash Trork Chieftain: rolls 17, needs 10: hit for 12 (254 left)
+    Trork Chieftain: stagger
+  Warrior Heavy Blow Trork Chieftain: rolls 10, needs 10: hit for 30 (224 left)
+  Healer Revival (21 each)
+  Mage Frost Bolt Trork Chieftain: rolls 14, needs 10: hit for 24 (200 left)
+    Trork Chieftain: chill
+  Trork Chieftain Crush Warrior: rolls 5/2 -7, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Trork Chieftain: rolls 9, needs 10: graze for 8 (192 left)
+round 12
+  Trork Chieftain Sweep Tank: rolls 2/15 -4, needs 11: a miss
+  Trork Chieftain Sweep Warrior: rolls 2/15 -4, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Trork Chieftain: rolls 11, needs 10: hit for 17 (175 left)
+  Tank Bulwark
+  Warrior Execute Trork Chieftain: rolls 7, needs 10: graze for 27 (148 left)
+  Healer Smite Trork Chieftain: rolls 18, needs 10: hit for 19 (129 left)
+  Mage Frost Bolt Trork Chieftain: rolls 1, needs 10: graze for 12 (117 left)
+  Trork Chieftain Heavy Swing Warrior: rolls 11 -4, needs 9: graze for 36 (42 left)
+round 13
+  Trork Chieftain Heavy Swing Tank: rolls 10, needs 11: graze for 35 (99 left)
+  Tank guards
+  Warrior Heavy Blow Trork Chieftain: rolls 1, needs 10: a miss
+  Healer Smite Trork Chieftain: rolls 1, needs 10: graze for 9 (108 left)
+  Mage Strike Trork Chieftain: rolls 12, needs 10: hit for 10 (98 left)
+  Trork Chieftain Heavy Swing Tank: rolls 13/18, needs 11: hit for 35 (75 left)
+round 14
+  Trork Chieftain Sweep Tank: rolls 2/10, needs 11: a miss
+  Trork Chieftain Sweep Warrior: rolls 2/10, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Trork Chieftain: rolls 1, needs 10: a miss
+  Tank guards
+  Warrior Heavy Blow Trork Chieftain: rolls 16, needs 10: hit for 30 (68 left)
+  Healer Smite Trork Chieftain: rolls 3, needs 10: graze for 9 (59 left)
+  Mage Frost Bolt Trork Chieftain: rolls 11, needs 10: hit for 24 (35 left)
+    Trork Chieftain: chill
+  Trork Chieftain Crush Tank: rolls 6/4 -1, needs 11: a miss
+round 15
+  Trork Chieftain Crush Tank: rolls 4/5 -2, needs 11: a miss
+  Tank guards
+  Warrior Heavy Blow Trork Chieftain: rolls 14, needs 10: hit for 30 (5 left)
+  Healer Smite Trork Chieftain: rolls 9, needs 10: graze for 9 (0 left)
+-> won in 15 rounds, flips 2, downs 2
+  Tank at level 6: Shield Slam | Watchman | Buckler, takes Shield Slam II
+  Warrior at level 6: Hot Blood | Keen Edge | Heavy Hand, takes Hot Blood II
+  Mage at level 6: Scorch | Deep Well | Spark Tap, takes Spark Tap II
+  Healer at level 6: Watchful | Long Dawn | Fortune, takes Fortune I
+stage 10: Tank 120/120 Warrior 78/78 Mage 60/60 Healer 72/72 | Zombie 130, Zombie 130, Trork Doctor Witch 86, Wolf 72 | potions 5 food 2 dice 0
+order: Trork Doctor Witch 20, Warrior 15, Wolf 15, Healer 13, Zombie 13, Tank 10, Mage 8, Zombie 5
+round 1
+  Trork Doctor Witch Hex Healer: rolls 5, needs 12: graze for 24 (48 left)
+  Warrior: Onrush
+  Warrior Cleave Zombie: rolls 15, flips a 6, needs 4: hit for 17 (113 left)
+  Warrior Cleave Zombie: rolls 15, flips a 6, needs 4: hit for 17 (113 left)
+  Warrior Cleave Wolf: rolls 15, flips a 6, needs 8: hit for 17 (55 left)
+  Warrior Strike Zombie: rolls 4, needs 4: hit for 19 (94 left)
+  Wolf Bite Warrior: rolls 18, needs 9: hit, sidestepped: a graze for 22 (56 left)
+  Healer Daybreak Zombie: rolls 19, needs 5: it cowers
+  Healer Daybreak Zombie: rolls 19, needs 5: it cowers
+  Zombie cowers
+  Tank Bastion
+  Mage Inferno Zombie: rolls 20, flips a 1, needs 5: crit for 58 (36 left)
+    Zombie: burn
+  Mage Inferno Zombie: rolls 20, flips a 1, needs 5: crit for 58 (55 left)
+    Zombie: burn
+  Mage Inferno Trork Doctor Witch: rolls 20, flips a 1, needs 11: crit for 58 (28 left)
+    Trork Doctor Witch: burn
+  Mage Inferno Wolf: rolls 20, flips a 1, needs 6: crit for 58 (0 left)
+  Zombie burns (47 left)
+  Zombie Bite Tank: rolls 10, needs 11: graze for 9 (111 left)
+round 2
+  Trork Doctor Witch burns (20 left)
+  Trork Doctor Witch Hex Tank: rolls 6, needs 9: graze for 12 (99 left)
+  Warrior Execute Zombie: rolls 11, needs 4: hit for 60 (0 left)
+  Healer Revival (22 each)
+  Zombie burns (28 left)
+  Zombie Bite Tank: rolls 13, needs 11: hit for 18 (102 left)
+  Tank Strike Zombie: rolls 3, needs 4: graze for 6 (22 left)
+  Mage Frost Bolt Trork Doctor Witch: rolls 4, needs 11: graze for 13 (7 left)
+round 3
+  Trork Doctor Witch burns (0 left)
+  Warrior Shatter Zombie: rolls 11, flips a 10, needs 4: hit for 25 (0 left)
+-> won in 3 rounds, flips 3, downs 0
+stage 11: Tank 102/120 Warrior 78/78 Mage 60/60 Healer 70/72 | Trork Doctor Witch (splitting) 86, Wolf 72, Zombie 130, Zombie 130 | potions 5 food 2 dice 0
+order: Zombie 23, Mage 21, Healer 20, Warrior 19, Trork Doctor Witch 17, Zombie 14, Tank 11, Wolf 10
+round 1
+  Zombie Bite Tank: rolls 5, needs 11: a miss
+  Mage Explosion Wolf: rolls 10, needs 6: hit for 15 (57 left)
+    Wolf: burn
+  Mage Explosion Zombie: rolls 10, needs 5: hit for 15 (115 left)
+    Zombie: burn
+  Mage Explosion Zombie: rolls 10, needs 5: hit for 15 (115 left)
+    Zombie: burn
+  Healer Daybreak Zombie: rolls 5, needs 5: it cowers
+  Healer Daybreak Zombie: rolls 5, needs 5: it cowers
+  Warrior: Onrush
+  Warrior Heavy Blow Wolf: rolls 18, needs 8: crit for 59 (0 left)
+  Warrior Strike Zombie: rolls 18, needs 4: crit for 33 (82 left)
+  Trork Doctor Witch Hex Mage: rolls 6, needs 11: graze for 24 (36 left)
+  Zombie burns (74 left)
+  Zombie Bite Warrior: rolls 10/3, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Zombie: rolls 6, needs 4: hit for 19 (55 left)
+  Tank Shield Bash Zombie: rolls 20, flips a 1, needs 4: crit for 32 (23 left)
+    Zombie: stagger
+round 2
+  Zombie burns (107 left)
+  Zombie Bite Warrior: rolls 18/12, needs 9: hit for 38 (40 left)
+  Mage Frost Bolt Zombie: rolls 12, needs 5: hit for 26 (0 left)
+  Healer Strike Zombie: rolls 11, needs 5: hit for 10 (97 left)
+  Warrior Shatter Zombie: rolls 16, needs 4: hit for 25 (72 left)
+    Zombie: stagger
+  Trork Doctor Witch Hex Healer: rolls 16, needs 12: hit, sidestepped: a graze for 24 (46 left)
+  Tank Strike Zombie: rolls 20, needs 4: crit for 27 (45 left)
+round 3
+  Zombie burns (37 left)
+  Zombie Bite Tank: rolls 13/10 -5, needs 11: a miss
+  Mage: Draw Deep (36 mana)
+  Mage Frost Bolt Zombie: rolls 16, needs 5: hit for 26 (11 left)
+    Zombie: chill
+    Mage: Afterglow, 13 more on Zombie (0 left)
+  Healer Smite Trork Doctor Witch: rolls 11, needs 11: hit for 21 (65 left)
+  Warrior Heavy Blow Trork Doctor Witch: rolls 14, needs 6: hit for 34 (31 left)
+  Trork Doctor Witch Dark Mend on Trork Doctor Witch (86)
+  Tank Shield Bash Trork Doctor Witch: rolls 8, needs 6: hit for 16 (70 left)
+round 4
+  Mage Frost Bolt Trork Doctor Witch: rolls 11, needs 11: hit for 26 (44 left)
+    Trork Doctor Witch: chill
+  Healer Smite Trork Doctor Witch: rolls 7, needs 11: graze for 11 (33 left)
+  Warrior Execute Trork Doctor Witch: rolls 14, needs 6: hit for 60 (0 left)
+  Trork Doctor Witch splits in two
+  Tank Shield Bash Trork Doctor Witch: rolls 14, needs 6: hit for 16 (18 left)
+round 5
+  Mage Inferno Trork Doctor Witch: rolls 4, needs 11: graze for 15 (3 left)
+    Trork Doctor Witch: burn
+  Mage Inferno Trork Doctor Witch: rolls 4, needs 11: graze for 15 (19 left)
+    Trork Doctor Witch: burn
+  Healer Strike Trork Doctor Witch: rolls 12, needs 11: hit for 10 (0 left)
+  Warrior Shatter Trork Doctor Witch: rolls 16, needs 6: hit for 25 (0 left)
+-> won in 5 rounds, flips 1, downs 0
+stage 12: Tank 126/126 Warrior 68/84 Mage 54/60 Healer 68/72 | Ghoul 86, Skeleton Archer 86, Zombie 137, Ghoul 86 | potions 5 food 3 dice 0
+order: Mage 24, Ghoul 24, Tank 19, Zombie 18, Warrior 17, Skeleton Archer 12, Ghoul 11, Healer 8
+round 1
+  Mage Lava Wave Ghoul: rolls 1, needs 7: graze for 7 (66 left)
+    Ghoul: burn
+  Mage Lava Wave Skeleton Archer: rolls 1, needs 8: graze for 7 (66 left)
+    Skeleton Archer: burn
+  Mage Lava Wave Zombie: rolls 1, needs 5: graze for 7 (109 left)
+    Zombie: burn
+  Mage Lava Wave Ghoul: rolls 1, needs 7: graze for 7 (66 left)
+    Ghoul: burn
+  Ghoul burns (58 left)
+  Ghoul Bite Tank: rolls 20, needs 11: crit for 83 (43 left)
+  Tank: Grit (68)
+  Tank guards
+  Zombie burns (101 left)
+  Zombie Bite Tank: rolls 14/13, needs 11: hit for 19 (49 left)
+  Warrior: Onrush
+  Warrior Cleave Ghoul: rolls 5, needs 9: graze for 9 (49 left)
+  Warrior Cleave Zombie: rolls 5, needs 4: hit for 18 (83 left)
+  Warrior Cleave Ghoul: rolls 5, needs 9: graze for 9 (57 left)
+  Warrior Strike Zombie: rolls 19, needs 4: crit for 35 (48 left)
+  Skeleton Archer burns (58 left)
+  Skeleton Archer Volley Mage: rolls 11, needs 8: hit, sidestepped: a graze for 16 (38 left)
+  Skeleton Archer Volley Healer: rolls 11, needs 9: hit for 32 (36 left)
+  Ghoul burns (49 left)
+  Ghoul Bite Tank: rolls 6/15, needs 11: a miss
+  Healer guards
+round 2
+  Mage: Draw Deep (39 mana)
+  Mage Lava Wave Ghoul: rolls 6, needs 7: graze for 7 (42 left)
+    Ghoul: burn
+  Mage Lava Wave Skeleton Archer: rolls 6, needs 8: graze for 7 (51 left)
+    Skeleton Archer: burn
+  Mage Lava Wave Zombie: rolls 6, needs 5: hit for 14 (34 left)
+    Zombie: burn
+  Mage Lava Wave Ghoul: rolls 6, needs 7: graze for 7 (42 left)
+    Ghoul: burn
+  Ghoul burns (34 left)
+  Ghoul Bite Tank: rolls 1/20, needs 11: a miss
+  Tank: Grit (74)
+  Tank Bastion
+  Zombie burns (26 left)
+  Zombie Bite Tank: rolls 6, needs 11: a miss
+  Warrior Cleave Ghoul: rolls 16, needs 9: hit for 18 (16 left)
+  Warrior Cleave Zombie: rolls 16, needs 4: hit for 18 (8 left)
+  Warrior Cleave Ghoul: rolls 16, needs 9: hit for 18 (24 left)
+  Skeleton Archer burns (43 left)
+  Skeleton Archer Shot Tank: rolls 8, needs 11: graze for 13 (61 left)
+  Ghoul burns (16 left)
+  Ghoul Bite Tank: rolls 7, needs 11: graze for 10 (51 left)
+  Healer Revival (24 each)
+round 3
+  Mage Explosion Ghoul: rolls 8, needs 7: hit for 16 (0 left)
+  Mage Explosion Zombie: rolls 8, needs 5: hit for 16 (0 left)
+  Mage Explosion Ghoul: rolls 8, needs 7: hit for 16 (0 left)
+  Tank Shield Bash Skeleton Archer: rolls 18, needs 8: hit for 31 (12 left)
+    Skeleton Archer: stagger
+  Warrior Heavy Blow Skeleton Archer: rolls 10, needs 8: hit for 36 (0 left)
+-> won in 3 rounds, flips 0, downs 0
+stage 13: Tank 100/126 Warrior 84/84 Mage 60/60 Healer 72/72 | Wolf 72, Wolf 72, Ghoul 86, Trork Warrior 122 | potions 5 food 3 dice 0
+order: Mage 23, Wolf 17, Tank 16, Healer 13, Warrior 12, Ghoul 11, Wolf 10, Trork Warrior 9
+round 1
+  Mage Lava Wave Wolf: rolls 7/16, needs 6: hit for 14 (58 left)
+    Wolf: burn
+  Mage Lava Wave Wolf: rolls 7/16, needs 6: hit for 14 (58 left)
+    Wolf: burn
+  Mage Lava Wave Ghoul: rolls 7/16, needs 7: hit for 14 (72 left)
+    Ghoul: burn
+  Mage Lava Wave Trork Warrior: rolls 7/16, needs 9: hit for 14 (108 left)
+    Trork Warrior: burn
+  Wolf burns (50 left)
+  Wolf Pounce Healer: rolls 13/16, needs 7: hit for 46 (26 left)
+  Tank Slam Wolf: rolls 7/4, needs 8: graze for 5 (53 left)
+  Tank Slam Wolf: rolls 7/4, needs 8: graze for 5 (45 left)
+  Tank Slam Ghoul: rolls 7/4, needs 9: graze for 5 (67 left)
+  Tank Slam Trork Warrior: rolls 7/4, needs 9: graze for 5 (103 left)
+  Healer drinks a potion (55)
+  Healer Smite Trork Warrior: rolls 19/7, flips a 2, needs 9: hit for 29 (74 left)
+  Warrior: Onrush
+  Warrior Execute Trork Warrior: rolls 14/9, needs 9: hit for 64 (10 left)
+  Warrior Cleave Wolf: rolls 3/17, needs 8: a miss
+  Warrior Cleave Wolf: rolls 3/17, needs 8: a miss
+  Warrior Cleave Ghoul: rolls 3/17, needs 9: a miss
+  Warrior Cleave Trork Warrior: rolls 3/17, needs 9: hit for 18 (0 left)
+  Ghoul burns (59 left)
+  Ghoul Rend Warrior: rolls 9/8, needs 9: graze for 28 (56 left)
+  Wolf burns (45 left)
+  Wolf Bite Tank: rolls 18/12, needs 11: hit for 44 (56 left)
+round 2
+  Mage Strike Wolf: rolls 3, needs 6: graze for 6 (39 left)
+  Wolf burns (31 left)
+  Wolf Pounce Mage: rolls 11/9, needs 6: hit for 46 (14 left)
+    Healer: Vigil, Mage mended (27)
+  Tank Taunt
+  Healer Ward on Tank
+  Warrior Cleave Wolf: rolls 10, needs 8: hit for 18 (27 left)
+  Warrior Cleave Wolf: rolls 10, needs 8: hit for 18 (13 left)
+  Warrior Cleave Ghoul: rolls 10, needs 9: hit for 18 (41 left)
+  Ghoul burns (33 left)
+  Ghoul Rend Tank: rolls 18, needs 11: hit for 54 (26 left)
+    Tank: numb
+  Wolf burns (19 left)
+  Wolf Bite Tank: rolls 8/7, needs 11: graze for 22 (4 left)
+round 3
+  Mage Inferno Wolf: rolls 15, needs 6: hit for 32 (0 left)
+  Mage Inferno Wolf: rolls 15, needs 6: hit for 32 (0 left)
+  Mage Inferno Ghoul: rolls 15, needs 7: hit for 32 (1 left)
+    Ghoul: burn
+  Tank drinks a potion (54)
+  Tank Strike Ghoul: rolls 18, needs 9: hit for 13 (0 left)
+-> won in 3 rounds, flips 1, downs 0
+  Tank at level 8: Shield Slam | Watchman | Anchor, takes Shield Slam III
+  Warrior at level 8: Riposte | Keen Edge | Scarred Hide, takes Keen Edge II
+  Mage at level 8: Scorch | Kindle | Frostbite, takes Scorch II
+  Healer at level 8: Second Sight | Fortune | Watchful, takes Fortune II
+stage 14: Tank 132/132 Warrior 90/90 Mage 66/66 Healer 78/78 | Aberrant Brute 446, Zombie 144, Trork Doctor Witch 94 | potions 5 food 2 dice 1
+order: Zombie 23, Tank 21, Warrior 17, Healer 17, Aberrant Brute 17, Mage 15, Trork Doctor Witch 15
+round 1
+  Zombie Bite Tank: rolls 5, needs 11: a miss
+  Tank Bastion
+  Warrior: Onrush
+  Warrior Strike Aberrant Brute: rolls 18, needs 8: crit for 37 (409 left)
+  Warrior Heavy Blow Zombie: rolls 13, needs 4: hit for 38 (106 left)
+  Healer Ward on Tank
+  Aberrant Brute Heavy Swing Tank: rolls 15, needs 11: hit for 36 (122 left)
+  Mage Lava Wave Aberrant Brute: rolls 13, needs 9: hit for 15 (394 left)
+    Aberrant Brute: burn
+  Mage Lava Wave Zombie: rolls 13, needs 5: hit for 15 (91 left)
+    Zombie: burn
+  Mage Lava Wave Trork Doctor Witch: rolls 13, needs 11: hit for 15 (79 left)
+    Trork Doctor Witch: burn
+  Trork Doctor Witch burns (71 left)
+  Trork Doctor Witch Hex Tank: rolls 18, needs 9: hit for 25 (97 left)
+    Tank: chill
+round 2
+  Zombie burns (83 left)
+  Zombie Bite Tank: rolls 15, needs 11: hit for 20 (77 left)
+  Tank Strike Aberrant Brute: rolls 3 -3, needs 8: a miss
+  Warrior: Onrush
+  Warrior Shatter Zombie: rolls 10, needs 4: hit for 27 (56 left)
+    Zombie: stagger
+  Warrior Execute Zombie: rolls 20, flips a 1, needs 4: crit for 148 (0 left)
+  Healer Smite Trork Doctor Witch: rolls 16, needs 11: hit for 32 (39 left)
+  Aberrant Brute burns (386 left)
+  Aberrant Brute Sweep Tank: rolls 1/19, needs 11: a miss
+  Aberrant Brute Sweep Warrior: rolls 1/19, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Aberrant Brute: rolls 4, needs 8: graze for 11 (375 left)
+  Mage: Draw Deep (44 mana)
+  Mage Frost Bolt Trork Doctor Witch: rolls 20, needs 11: crit for 57 (0 left)
+round 3
+  Tank Bulwark
+  Warrior: Onrush
+  Warrior Shatter Aberrant Brute: rolls 12, needs 8: hit for 27 (348 left)
+  Warrior Shatter Aberrant Brute: rolls 12, needs 8: hit for 27 (321 left)
+  Healer Smite Aberrant Brute: rolls 11, needs 9: hit for 32 (289 left)
+  Aberrant Brute burns (281 left)
+  Aberrant Brute Heavy Swing Tank: rolls 7, needs 11: graze for 36 (77 left)
+  Mage Frost Bolt Aberrant Brute: rolls 10, needs 9: hit for 30 (251 left)
+    Aberrant Brute: chill
+round 4
+  Tank Strike Aberrant Brute: rolls 8, needs 8: hit for 15 (236 left)
+  Warrior Strike Aberrant Brute: rolls 16, needs 8: hit for 21 (215 left)
+  Healer Strike Aberrant Brute: rolls 13, needs 9: hit for 12 (203 left)
+  Aberrant Brute burns (195 left)
+  Aberrant Brute Heavy Swing Warrior: rolls 2/12 -3, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Aberrant Brute: rolls 13, needs 8: hit for 21 (174 left)
+  Mage Lava Wave Aberrant Brute: rolls 19, flips a 2, needs 9: crit for 23 (151 left)
+    Aberrant Brute: burn
+    Mage: Afterglow, 12 more on Aberrant Brute (139 left)
+round 5
+  Tank Shield Bash Aberrant Brute: rolls 13, needs 8: hit for 19 (120 left)
+  Warrior: Onrush
+  Warrior Heavy Blow Aberrant Brute: rolls 16, flips a 5, needs 8: hit for 38 (82 left)
+  Warrior Heavy Blow Aberrant Brute: rolls 18, needs 8: crit for 67 (15 left)
+  Healer Strike Aberrant Brute: rolls 19, needs 9: hit for 12 (3 left)
+  Aberrant Brute burns (0 left)
+-> won in 5 rounds, flips 3, downs 0
+  Tank: Shield Bash becomes Bell Ringer
+stage 15: Tank 77/132 Warrior 90/90 Mage 66/66 Healer 78/78 | Zombie 144, Trork Doctor Witch 94, Ghoul 94, Trork Doctor Witch (vengeful) 94 | potions 5 food 3 dice 1
+order: Healer 20, Warrior 19, Ghoul 19, Mage 17, Tank 16, Zombie 16, Trork Doctor Witch 16, Trork Doctor Witch 6
+round 1
+  Healer Daybreak Zombie: rolls 8, needs 5: it cowers
+  Healer Daybreak Ghoul: rolls 8, needs 7: it cowers
+  Warrior Execute Zombie: rolls 18, flips a 3, needs 4: crit for 119 (25 left)
+  Ghoul cowers
+  Mage Lava Wave Zombie: rolls 16, flips a 5, needs 5: hit for 15 (10 left)
+    Zombie: burn
+  Mage Lava Wave Trork Doctor Witch: rolls 16, flips a 5, needs 11: hit for 15 (79 left)
+    Trork Doctor Witch: burn
+  Mage Lava Wave Ghoul: rolls 16, flips a 5, needs 7: hit for 15 (79 left)
+    Ghoul: burn
+  Mage Lava Wave Trork Doctor Witch: rolls 16, flips a 5, needs 11: hit for 15 (79 left)
+    Trork Doctor Witch: burn
+    Mage: Afterglow, 8 more on Zombie (2 left)
+    Mage: Afterglow, 8 more on Trork Doctor Witch (71 left)
+    Mage: Afterglow, 8 more on Ghoul (71 left)
+    Mage: Afterglow, 8 more on Trork Doctor Witch (71 left)
+  Tank Bastion
+  Zombie burns (0 left)
+  Trork Doctor Witch burns (63 left)
+  Trork Doctor Witch Hex Tank: rolls 3, needs 9: graze for 13 (64 left)
+  Trork Doctor Witch burns (63 left)
+  Trork Doctor Witch Hex Tank: rolls 10, needs 9: hit for 25 (39 left)
+    Healer: Vigil, Tank mended (52)
+    Tank: chill
+round 2
+  Healer Smite Trork Doctor Witch: rolls 17, needs 11: hit for 32 (31 left)
+  Warrior Heavy Blow Ghoul: rolls 15, needs 9: hit for 38 (33 left)
+  Ghoul burns (25 left)
+  Ghoul Bite Tank: rolls 18, needs 11: hit for 20 (32 left)
+    Healer: Vigil, Tank mended (45)
+  Mage: Draw Deep (44 mana)
+  Mage Inferno Trork Doctor Witch: rolls 11, needs 11: hit for 34 (0 left)
+  Mage Inferno Ghoul: rolls 11, needs 7: hit for 34 (0 left)
+  Mage Inferno Trork Doctor Witch: rolls 11, needs 11: hit for 34 (29 left)
+    Trork Doctor Witch: burn
+  Tank: Grit (71)
+  Tank Strike Trork Doctor Witch: rolls 10 -4, needs 6: hit for 15 (14 left)
+  Trork Doctor Witch burns (6 left)
+  Trork Doctor Witch Dark Mend on Trork Doctor Witch (89)
+round 3
+  Healer Smite Trork Doctor Witch: rolls 8, needs 11: graze for 16 (73 left)
+  Warrior Heavy Blow Trork Doctor Witch: rolls 8, needs 6: hit for 38 (35 left)
+  Mage Frost Bolt Trork Doctor Witch: rolls 6, needs 11: graze for 15 (20 left)
+  Tank: Grit (97)
+  Tank Shield Bash Trork Doctor Witch: rolls 20, flips a 1, needs 6: crit for 40 (0 left)
+  Trork Doctor Witch, dying, hits Tank for 12 (85 left)
+-> won in 3 rounds, flips 3, downs 0
+stage 16: Tank 93/144 Warrior 96/96 Mage 66/66 Healer 78/78 | Zombie 159, Skeleton Archer 94, Trork Doctor Witch (swift) 94, Trork Doctor Witch 94 | potions 5 food 4 dice 0
+order: Trork Doctor Witch 26, Skeleton Archer 23, Healer 22, Zombie 21, Warrior 19, Tank 16, Trork Doctor Witch 16, Mage 8
+round 1
+  Trork Doctor Witch Hex Mage: rolls 8, needs 11: graze for 29 (37 left)
+  Skeleton Archer Shot Mage: rolls 3, needs 8: a miss
+  Healer Ward on Mage
+  Zombie Bite Tank: rolls 6, needs 11: a miss
+  Warrior Heavy Blow Zombie: rolls 19, needs 4: crit for 76 (83 left)
+  Tank Hold the Line
+  Trork Doctor Witch Hex Mage: rolls 6, needs 11: graze for 19 (37 left)
+  Mage Lava Wave Zombie: rolls 15, needs 5: hit for 16 (67 left)
+    Zombie: burn
+  Mage Lava Wave Skeleton Archer: rolls 15, needs 8: hit for 16 (78 left)
+    Skeleton Archer: burn
+  Mage Lava Wave Trork Doctor Witch: rolls 15, needs 11: hit for 16 (78 left)
+    Trork Doctor Witch: burn
+  Mage Lava Wave Trork Doctor Witch: rolls 15, needs 11: hit for 16 (78 left)
+    Trork Doctor Witch: burn
+    Mage: Afterglow, 8 more on Zombie (59 left)
+    Mage: Afterglow, 8 more on Skeleton Archer (70 left)
+    Mage: Afterglow, 8 more on Trork Doctor Witch (70 left)
+    Mage: Afterglow, 8 more on Trork Doctor Witch (70 left)
+round 2
+  Trork Doctor Witch burns (61 left)
+  Trork Doctor Witch Hex Healer: rolls 15, needs 12: hit, sidestepped: a graze for 19 (59 left)
+  Skeleton Archer burns (61 left)
+  Skeleton Archer Shot Mage: rolls 15, needs 8: hit, sidestepped: a graze for 29 (16 left)
+    Healer: Vigil, Mage mended (30)
+  Healer guards
+  Zombie burns (50 left)
+  Zombie Bite Tank: rolls 4, needs 11: a miss
+  Warrior Sunder Zombie: rolls 15, needs 4: hit for 35 (15 left)
+    Zombie: buffet
+  Tank Shield Bash Zombie: rolls 15 +2, needs 4: hit for 21 (0 left)
+  Trork Doctor Witch burns (61 left)
+  Trork Doctor Witch Hex Healer: rolls 15/13, needs 12: hit, guarded: a graze for 15 (44 left)
+  Mage Explosion Skeleton Archer: rolls 12, needs 8: hit for 19 (42 left)
+    Skeleton Archer: burn
+  Mage Explosion Trork Doctor Witch: rolls 12, needs 11: hit for 19 (42 left)
+    Trork Doctor Witch: burn
+  Mage Explosion Trork Doctor Witch: rolls 12, needs 11: hit for 19 (42 left)
+    Trork Doctor Witch: burn
+round 3
+  Trork Doctor Witch burns (33 left)
+  Trork Doctor Witch Dark Mend on Trork Doctor Witch (94)
+  Skeleton Archer burns (33 left)
+  Skeleton Archer Volley Mage: rolls 7/9, needs 8: graze for 17 (13 left)
+    Healer: Vigil, Mage mended (27)
+  Skeleton Archer Volley Healer: rolls 7/9, needs 9: graze for 9 (35 left)
+  Healer Revival (27 each)
+  Warrior Heavy Blow Trork Doctor Witch: rolls 6, needs 6: hit for 42 (0 left)
+  Tank Shield Bash Skeleton Archer: rolls 13, needs 8: hit for 42 (0 left)
+  Mage Frost Bolt Trork Doctor Witch: rolls 18, needs 11: hit for 33 (61 left)
+    Trork Doctor Witch: chill
+    Mage's Scorch: Trork Doctor Witch burns for 9 now (52 left)
+    Mage: Afterglow, 17 more on Trork Doctor Witch (35 left)
+round 4
+  Trork Doctor Witch Dark Mend on Trork Doctor Witch (94)
+  Healer Ward on Healer
+  Warrior Execute Trork Doctor Witch: rolls 10, needs 6: hit for 75 (19 left)
+  Tank Strike Trork Doctor Witch: rolls 9, needs 6: hit for 16 (3 left)
+  Mage Inferno Trork Doctor Witch: rolls 16, needs 11: hit for 38 (0 left)
+-> won in 4 rounds, flips 0, downs 0
+stage 17: Tank 120/144 Warrior 96/96 Mage 54/66 Healer 62/78 | Trork Warrior (armoured) 252, Trork Warrior 144, Trork Doctor Witch 94, Zombie 159 | potions 5 food 4 dice 0
+order: Tank 20, Trork Warrior 19, Trork Doctor Witch 16, Warrior 15, Zombie 14, Healer 13, Mage 7, Trork Warrior 6
+round 1
+  Tank Bastion
+  Trork Warrior Heavy Swing Tank: rolls 12/9, needs 11: hit for 37 (83 left)
+  Trork Doctor Witch Hex Tank: rolls 20, needs 9: crit for 53 (30 left)
+    Healer: Vigil, Tank mended (44)
+    Tank: chill
+  Warrior Cleave Trork Warrior: rolls 20/13, needs 9: crit for 48 (204 left)
+  Warrior Cleave Trork Warrior: rolls 20/13, needs 9: crit for 48 (96 left)
+  Warrior Cleave Zombie: rolls 20/13, needs 4: crit for 48 (111 left)
+  Zombie Bite Tank: rolls 5, needs 11: a miss
+  Healer Ward on Tank
+  Mage Lava Wave Trork Warrior: rolls 3/19, needs 9: crit for 25 (179 left)
+    Trork Warrior: burn
+  Mage Lava Wave Trork Warrior: rolls 3/19, needs 9: crit for 25 (71 left)
+    Trork Warrior: burn
+  Mage Lava Wave Trork Doctor Witch: rolls 3/19, needs 11: graze for 8 (86 left)
+    Trork Doctor Witch: burn
+  Mage Lava Wave Zombie: rolls 3/19, needs 5: graze for 8 (103 left)
+    Zombie: burn
+    Mage: Afterglow, 13 more on Trork Warrior (166 left)
+    Mage: Afterglow, 13 more on Trork Warrior (58 left)
+    Mage: Afterglow, 4 more on Trork Doctor Witch (82 left)
+    Mage: Afterglow, 4 more on Zombie (99 left)
+  Trork Warrior burns (157 left)
+  Trork Warrior Bite Tank: rolls 12/18, needs 11: hit for 23 (44 left)
+round 2
+  Tank drinks a potion (102)
+  Tank guards
+  Trork Warrior burns (49 left)
+  Trork Warrior Bite Tank: rolls 11, needs 11: hit for 23 (83 left)
+  Trork Doctor Witch burns (73 left)
+  Trork Doctor Witch Hex Tank: rolls 10/6, needs 9: graze for 14 (69 left)
+  Warrior Cleave Trork Warrior: rolls 15/7, needs 9: hit for 21 (136 left)
+  Warrior Cleave Trork Warrior: rolls 15/7, needs 9: hit for 21 (28 left)
+  Warrior Cleave Zombie: rolls 15/7, needs 4: hit for 21 (78 left)
+  Zombie burns (69 left)
+  Zombie Bite Tank: rolls 6/20, needs 11: a miss
+  Healer Smite Trork Warrior: rolls 11/16, needs 9: hit for 34 (0 left)
+  Mage Lava Wave Trork Warrior: rolls 18/12, needs 9: hit for 16 (120 left)
+    Trork Warrior: burn
+    Mage's Scorch: Trork Warrior burns for 9 now (111 left)
+  Mage Lava Wave Trork Doctor Witch: rolls 18/12, needs 11: hit for 16 (57 left)
+    Trork Doctor Witch: burn
+    Mage's Scorch: Trork Doctor Witch burns for 9 now (48 left)
+  Mage Lava Wave Zombie: rolls 18/12, needs 5: hit for 16 (53 left)
+    Zombie: burn
+    Mage's Scorch: Zombie burns for 9 now (44 left)
+    Mage: Afterglow, 8 more on Trork Warrior (103 left)
+    Mage: Afterglow, 8 more on Trork Doctor Witch (40 left)
+    Mage: Afterglow, 8 more on Zombie (36 left)
+  Trork Warrior burns (94 left)
+  Trork Warrior Heavy Swing Tank: rolls 2, needs 11: a miss
+round 3
+  Tank guards
+  Trork Doctor Witch burns (31 left)
+  Trork Doctor Witch Dark Mend on Zombie (129)
+  Warrior Strike Trork Warrior: rolls 1/7, needs 9: graze for 12 (82 left)
+  Zombie burns (120 left)
+  Zombie Bite Tank: rolls 15/12, needs 11: hit for 21 (48 left)
+  Healer Smite Trork Doctor Witch: rolls 11, needs 11: hit for 34 (0 left)
+  Mage Strike Trork Warrior: rolls 19/18, needs 9: crit for 22 (60 left)
+    Mage's Scorch: Trork Warrior burns for 9 now (51 left)
+  Trork Warrior Bite Tank: rolls 14, needs 11: hit for 23 (25 left)
+    Healer: Vigil, Tank mended (39)
+round 4
+  Tank drinks a potion (97)
+  Tank Strike Trork Warrior: rolls 15/4, needs 9: hit for 16 (35 left)
+  Warrior Sunder Trork Warrior: rolls 5/5, needs 9: graze for 18 (17 left)
+  Zombie burns (111 left)
+  Zombie Bite Warrior: rolls 2/8, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Zombie: rolls 2, needs 4: graze for 12 (99 left)
+  Healer Smite Trork Warrior: rolls 19/2, needs 9: hit for 27 (0 left)
+  Mage Frost Bolt Zombie: rolls 20, needs 5: crit for 63 (36 left)
+    Zombie: chill
+    Mage: Afterglow, 32 more on Zombie (4 left)
+round 5
+  Tank Shield Bash Zombie: rolls 13, flips a 8, needs 4: hit for 21 (0 left)
+-> won in 5 rounds, flips 1, downs 0
+  Tank at level 10: Iron Hide | Buckler | Anchor, takes Iron Hide II
+  Warrior at level 10: Riposte | Heavy Hand | Wide Swing, takes Wide Swing I
+  Mage at level 10: Scorch | Long Glow | Deep Well, takes Scorch III
+  Healer at level 10: Watchful | Second Sight | Greater Mend, takes Watchful III
+stage 18: Tank 150/150 Warrior 96/96 Mage 72/72 Healer 84/84 | Trork Chieftain 681, Zombie 166, Ghoul (swift) 101 | potions 5 food 4 dice 0
+order: Ghoul 36, Healer 17, Zombie 17, Warrior 13, Mage 8, Tank 7, Trork Chieftain 6
+round 1
+  Ghoul Rend Tank: rolls 17, needs 11: hit, sidestepped: a graze for 28 (122 left)
+  Healer Daybreak Zombie: rolls 16, flips a 5, needs 5: it cowers
+  Healer Daybreak Ghoul: rolls 16, flips a 5, needs 7: it cowers
+  Zombie cowers
+  Warrior: Onrush
+  Warrior Heavy Blow Trork Chieftain: rolls 12, needs 10: hit for 47 (634 left)
+  Warrior Execute Trork Chieftain: rolls 18, flips a 3, needs 10: crit for 151 (483 left)
+  Mage Frost Bolt Trork Chieftain: rolls 9, needs 10: graze for 18 (465 left)
+  Tank Strike Ghoul: rolls 18, needs 9: hit for 17 (84 left)
+  Trork Chieftain Howl
+round 2
+  Ghoul Bite Warrior: rolls 15/20, needs 9: hit, sidestepped: a graze for 26 (70 left)
+  Healer Strike Ghoul: rolls 14, needs 7: hit for 13 (71 left)
+  Zombie cowers
+  Warrior: Onrush
+  Warrior Cleave Trork Chieftain: rolls 14, needs 10: hit for 25 (440 left)
+  Warrior Cleave Zombie: rolls 14, needs 4: hit for 25 (141 left)
+  Warrior Cleave Ghoul: rolls 14, needs 9: hit for 25 (46 left)
+  Warrior Strike Ghoul: rolls 5, needs 9: graze for 13 (33 left)
+  Mage Inferno Trork Chieftain: rolls 14, needs 10: hit for 42 (398 left)
+    Trork Chieftain: burn
+  Mage Inferno Zombie: rolls 14, needs 5: hit for 42 (99 left)
+    Zombie: burn
+  Mage Inferno Ghoul: rolls 14, needs 7: hit for 42 (0 left)
+  Tank Bastion
+  Trork Chieftain burns (388 left)
+  Trork Chieftain Heavy Swing Tank: rolls 1, needs 11: a miss
+round 3
+  Healer Revival (27 each)
+  Zombie burns (89 left)
+  Zombie Bite Tank: rolls 7, needs 11: graze for 10 (139 left)
+  Warrior: Onrush
+  Warrior Heavy Blow Zombie: rolls 15, needs 4: hit for 47 (42 left)
+  Warrior Heavy Blow Zombie: rolls 20, needs 4: crit for 106 (0 left)
+  Mage Frost Bolt Trork Chieftain: rolls 4, needs 10: graze for 18 (370 left)
+  Tank Bulwark
+  Trork Chieftain burns (360 left)
+  Trork Chieftain Heavy Swing Tank: rolls 9, needs 11: graze for 45 (139 left)
+round 4
+  Healer Ward on Warrior
+  Warrior: Onrush
+  Warrior Shatter Trork Chieftain: rolls 12, flips a 9, needs 10: hit for 34 (326 left)
+  Warrior Execute Trork Chieftain: rolls 13, needs 10: hit for 83 (243 left)
+  Mage Frost Bolt Trork Chieftain: rolls 20, flips a 1, needs 10: crit for 70 (173 left)
+    Trork Chieftain: chill
+    Mage: Afterglow, 35 more on Trork Chieftain (138 left)
+  Tank Shield Bash Trork Chieftain: rolls 14, flips a 7, needs 10: hit for 22 (116 left)
+    Trork Chieftain: stagger
+  Trork Chieftain Sweep Tank: rolls 13/6 -7, needs 11: a miss
+  Trork Chieftain Sweep Warrior: rolls 13/6 -7, needs 9: a miss
+round 5
+  Healer Sanctuary
+  Warrior Strike Trork Chieftain: rolls 6, needs 10: graze for 13 (103 left)
+  Mage Lava Wave Trork Chieftain: rolls 5, needs 10: graze for 9 (94 left)
+    Trork Chieftain: burn
+  Tank Bulwark
+  Trork Chieftain burns (84 left)
+  Trork Chieftain Sweep Tank: rolls 5/4, needs 11: a miss
+  Trork Chieftain Sweep Warrior: rolls 5/4, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Trork Chieftain: rolls 1, needs 10: a miss
+  Trork Chieftain Crush Tank: rolls 2, needs 11: a miss
+round 6
+  Healer Smite Trork Chieftain: rolls 13, flips a 8, needs 10: hit for 36 (48 left)
+  Warrior Sunder Trork Chieftain: rolls 10, needs 10: hit for 39 (9 left)
+  Mage: Draw Deep (51 mana)
+  Mage Frost Bolt Trork Chieftain: rolls 14, needs 10: hit for 36 (0 left)
+-> won in 6 rounds, flips 6, downs 0
+stage 19: Tank 156/156 Warrior 102/102 Mage 72/72 Healer 90/90 | Zombie 213, Ghoul 133, Skeleton Archer 133, Wolf 107 | potions 5 food 5 dice 0
+order: Tank 22, Skeleton Archer 21, Mage 19, Warrior 17, Healer 16, Ghoul 13, Wolf 12, Zombie 10
+round 1
+  Tank Slam Zombie: rolls 12, needs 4: hit for 14 (199 left)
+    Zombie: stagger
+  Tank Slam Ghoul: rolls 12, needs 9: hit for 14 (119 left)
+    Ghoul: stagger
+  Tank Slam Wolf: rolls 12, needs 8: hit for 14 (93 left)
+    Wolf: stagger
+  Skeleton Archer Shot Mage: rolls 6, needs 8: graze for 31 (41 left)
+  Mage Strike Skeleton Archer: rolls 16, needs 8: hit for 16 (117 left)
+  Warrior: Onrush
+  Warrior Cleave Zombie: rolls 15, flips a 6, needs 4: hit for 27 (172 left)
+  Warrior Cleave Ghoul: rolls 15, flips a 6, needs 9: hit for 27 (92 left)
+  Warrior Cleave Wolf: rolls 15, flips a 6, needs 8: hit for 27 (66 left)
+  Warrior Heavy Blow Zombie: rolls 12, needs 4: hit for 49 (123 left)
+  Healer Ward on Mage
+  Ghoul Bite Warrior: rolls 13/2 -5, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Ghoul: rolls 5, needs 9: graze for 14 (78 left)
+  Wolf Pounce Mage: rolls 1 -5, needs 6: a miss
+  Zombie Bite Tank: rolls 7/8 -5, needs 11: a miss
+round 2
+  Tank Hold the Line
+  Skeleton Archer Shot Mage: rolls 4, needs 8: graze for 20 (41 left)
+  Mage Inferno Zombie: rolls 8, needs 5: hit for 44 (79 left)
+    Zombie: burn
+  Mage Inferno Ghoul: rolls 8, needs 7: hit for 44 (34 left)
+    Ghoul: burn
+  Mage Inferno Skeleton Archer: rolls 8, needs 8: hit for 44 (73 left)
+    Skeleton Archer: burn
+  Mage Inferno Wolf: rolls 8, needs 6: hit for 44 (22 left)
+    Wolf: burn
+  Warrior Heavy Blow Wolf: rolls 16, needs 8: hit for 49 (0 left)
+  Healer Smite Ghoul: rolls 19, needs 7: hit for 38 (0 left)
+  Zombie burns (68 left)
+  Zombie Bite Warrior: rolls 5/6, needs 9: graze for 22 (80 left)
+  Warrior: Payback
+  Warrior Strike Zombie: rolls 18, needs 4: crit for 50 (18 left)
+round 3
+  Tank Shield Bash Zombie: rolls 13, needs 4: hit for 24 (0 left)
+  Skeleton Archer burns (62 left)
+  Skeleton Archer Shot Mage: rolls 17/2, needs 8: a miss
+  Mage Black Hole Skeleton Archer: rolls 19, flips a 2, needs 8: crit for 63 (0 left)
+-> won in 3 rounds, flips 2, downs 0
+stage 20: Tank 156/156 Warrior 80/102 Mage 41/72 Healer 90/90 | Zombie 213, Trork Doctor Witch 133, Trork Warrior 195, Skeleton Archer 133 | potions 5 food 5 dice 0
+order: Trork Doctor Witch 24, Tank 22, Skeleton Archer 19, Trork Warrior 16, Warrior 13, Zombie 10, Mage 8, Healer 8
+round 1
+  Trork Doctor Witch Hex Healer: rolls 2, needs 12: graze for 31 (59 left)
+  Tank Bastion
+  Skeleton Archer Shot Tank: rolls 11, needs 11: hit for 28 (128 left)
+  Trork Warrior Bite Tank: rolls 9/6, needs 11: graze for 12 (116 left)
+  Warrior: Onrush
+  Warrior Execute Trork Warrior: rolls 12/11, needs 9: hit for 87 (108 left)
+  Warrior Cleave Zombie: rolls 10/19, flips a 2, needs 4: hit for 27 (186 left)
+  Warrior Cleave Trork Warrior: rolls 10/19, flips a 2, needs 9: crit for 49 (59 left)
+  Zombie Bite Tank: rolls 2, needs 11: a miss
+  Mage Strike Zombie: rolls 11, needs 5: hit for 16 (170 left)
+  Healer Strike Trork Warrior: rolls 4/18, needs 9: hit for 14 (45 left)
+round 2
+  Trork Doctor Witch Hex Tank: rolls 20, needs 9: crit, sidestepped: a graze for 14 (102 left)
+  Tank guards
+  Skeleton Archer Shot Tank: rolls 11/6, needs 11: a miss
+  Trork Warrior Bite Tank: rolls 2, needs 11: a miss
+  Warrior Heavy Blow Trork Warrior: rolls 19/7, flips a 2, needs 9: crit for 90 (0 left)
+  Zombie Bite Tank: rolls 5/11, needs 11: a miss
+  Mage Lava Wave Zombie: rolls 13, needs 5: hit for 19 (151 left)
+    Zombie: burn
+  Mage Lava Wave Trork Doctor Witch: rolls 13, needs 11: hit for 19 (114 left)
+    Trork Doctor Witch: burn
+  Mage Lava Wave Skeleton Archer: rolls 13, needs 8: hit for 19 (114 left)
+    Skeleton Archer: burn
+  Healer Strike Zombie: rolls 13, needs 5: hit for 14 (137 left)
+round 3
+  Trork Doctor Witch burns (103 left)
+  Trork Doctor Witch Dark Mend on Zombie (213)
+  Tank Hold the Line
+  Skeleton Archer burns (103 left)
+  Skeleton Archer Shot Mage: rolls 3, needs 8: a miss
+  Warrior Heavy Blow Zombie: rolls 16, needs 4: hit for 49 (164 left)
+  Zombie burns (153 left)
+  Zombie Bite Tank: rolls 20, needs 11: crit for 59 (43 left)
+    Healer: Vigil, Tank mended (60)
+  Mage Black Hole Zombie: rolls 16, needs 5: hit for 41 (112 left)
+    Zombie: buffet
+    Mage's Scorch: Zombie burns for 11 now (101 left)
+  Mage Black Hole Trork Doctor Witch: rolls 16, needs 11: hit for 41 (62 left)
+    Trork Doctor Witch: buffet
+    Mage's Scorch: Trork Doctor Witch burns for 11 now (51 left)
+  Mage Black Hole Skeleton Archer: rolls 16, needs 8: hit for 41 (62 left)
+    Skeleton Archer: buffet
+    Mage's Scorch: Skeleton Archer burns for 11 now (51 left)
+    Mage: Afterglow, 21 more on Zombie (80 left)
+    Mage: Afterglow, 21 more on Trork Doctor Witch (30 left)
+    Mage: Afterglow, 21 more on Skeleton Archer (30 left)
+  Healer Revival (29 each)
+round 4
+  Trork Doctor Witch burns (19 left)
+  Trork Doctor Witch Hex Mage: rolls 12, needs 11: hit, sidestepped: a graze for 31 (39 left)
+  Tank Shield Bash Zombie: rolls 15 +1, needs 4: hit for 24 (56 left)
+    Zombie: stagger
+  Skeleton Archer burns (19 left)
+  Skeleton Archer Volley Mage: rolls 17, needs 8: hit for 36 (3 left)
+    Healer: Vigil, Mage mended (20)
+  Skeleton Archer Volley Healer: rolls 17, needs 9: hit, sidestepped: a graze for 18 (70 left)
+  Warrior Heavy Blow Zombie: rolls 20 +3, needs 4: crit for 141 (0 left)
+  Mage drinks a potion (49)
+  Mage Lava Wave Trork Doctor Witch: rolls 11 +4, needs 11: hit for 19 (0 left)
+  Mage Lava Wave Skeleton Archer: rolls 11 +4, needs 8: hit for 19 (0 left)
+-> won in 4 rounds, flips 2, downs 0
+  Tank at level 12: Iron Hide | Stubborn | Watchman, takes Iron Hide III
+  Warrior at level 12: Grudge | Scarred Hide | Reaping Arc, takes Scarred Hide I
+  Mage at level 12: Spark Tap | Kindle | Long Glow, takes Kindle I
+  Healer at level 12: Long Dawn | Radiance | Kindly Light, takes Kindly Light I
+stage 21: Tank 141/162 Warrior 102/102 Mage 71/72 Healer 90/90 | Trork Warrior 204, Ghoul 133, Trork Doctor Witch 133, Skeleton Archer 133 | potions 4 food 5 dice 0
+order: Tank 18, Trork Warrior 16, Skeleton Archer 15, Healer 14, Mage 13, Ghoul 13, Warrior 11, Trork Doctor Witch 7
+round 1
+  Tank Hold the Line
+  Trork Warrior Bite Tank: rolls 11/11, needs 11: hit for 29 (112 left)
+  Skeleton Archer Volley Mage: rolls 13, needs 8: hit for 23 (48 left)
+  Skeleton Archer Volley Healer: rolls 13, needs 9: hit for 23 (67 left)
+  Healer Ward on Mage
+  Mage Inferno Trork Warrior: rolls 12/9, needs 9: hit for 53 (151 left)
+    Trork Warrior: burn
+  Mage Inferno Ghoul: rolls 12/9, needs 7: hit for 53 (80 left)
+    Ghoul: burn
+  Mage Inferno Trork Doctor Witch: rolls 12/9, needs 11: hit for 53 (80 left)
+    Trork Doctor Witch: burn
+  Mage Inferno Skeleton Archer: rolls 12/9, needs 8: hit for 53 (80 left)
+    Skeleton Archer: burn
+  Ghoul burns (68 left)
+  Ghoul Rend Warrior: rolls 7/6, needs 9: graze for 19 (83 left)
+  Warrior: Onrush
+  Warrior Heavy Blow Trork Warrior: rolls 4/15, needs 9: hit for 54 (97 left)
+  Warrior Execute Trork Warrior: rolls 2/19, needs 9: crit for 178 (0 left)
+  Trork Doctor Witch burns (68 left)
+  Trork Doctor Witch Hex Mage: rolls 9, needs 11: graze for 31 (47 left)
+round 2
+  Tank Strike Ghoul: rolls 11, needs 9: hit for 19 (49 left)
+  Skeleton Archer burns (68 left)
+  Skeleton Archer Volley Mage: rolls 10, needs 8: hit for 36 (11 left)
+    Healer: Vigil, Mage mended (29)
+  Skeleton Archer Volley Healer: rolls 10, needs 9: hit for 36 (31 left)
+  Healer drinks a potion (67)
+  Healer Daybreak Ghoul: rolls 8, needs 7: it cowers
+  Healer Daybreak Skeleton Archer: rolls 8, needs 8: it cowers
+  Mage Strike Ghoul: rolls 2, needs 7: graze for 9 (40 left)
+  Ghoul burns (28 left)
+  Ghoul Bite Tank: rolls 9, needs 11: graze for 19 (93 left)
+  Warrior Shatter Ghoul: rolls 3, needs 9: a miss
+  Trork Doctor Witch burns (56 left)
+  Trork Doctor Witch Dark Mend on Ghoul (133)
+round 3
+  Tank Bastion
+  Skeleton Archer burns (56 left)
+  Skeleton Archer Volley Mage: rolls 8, needs 8: hit for 18 (11 left)
+    Healer: Vigil, Mage mended (29)
+  Skeleton Archer Volley Healer: rolls 8, needs 9: graze for 9 (58 left)
+  Healer Smite Trork Doctor Witch: rolls 19, needs 11: hit for 34 (22 left)
+  Mage Lava Wave Ghoul: rolls 16, needs 7: hit for 23 (110 left)
+    Ghoul: burn
+  Mage Lava Wave Trork Doctor Witch: rolls 16, needs 11: hit for 23 (0 left)
+  Mage Lava Wave Skeleton Archer: rolls 16, needs 8: hit for 23 (33 left)
+    Skeleton Archer: burn
+    Mage: Afterglow, 12 more on Ghoul (98 left)
+    Mage: Afterglow, 12 more on Skeleton Archer (21 left)
+  Ghoul burns (86 left)
+  Ghoul Bite Tank: rolls 15, needs 11: hit for 19 (74 left)
+  Warrior Sunder Ghoul: rolls 5, needs 9: graze for 22 (64 left)
+round 4
+  Tank: Grit (106)
+  Tank Bulwark
+  Skeleton Archer burns (9 left)
+  Skeleton Archer Shot Tank: rolls 18, needs 11: hit for 54 (106 left)
+  Healer Smite Skeleton Archer: rolls 5, needs 8: graze for 21 (0 left)
+  Mage Black Hole Ghoul: rolls 7, needs 7: hit for 45 (19 left)
+    Ghoul: buffet
+  Ghoul burns (7 left)
+  Ghoul Bite Tank: rolls 14, needs 11: hit for 39 (78 left)
+  Warrior Shatter Ghoul: rolls 18 +4, needs 9: crit for 72 (0 left)
+-> won in 4 rounds, flips 0, downs 0
+stage 22: Tank 162/162 Warrior 102/102 Mage 72/72 Healer 90/90 | Trork Warrior 204, Ghoul 133, Zombie 231, Skeleton Archer 133 | potions 5 food 4 dice 1
+order: Healer 25, Warrior 23, Ghoul 23, Tank 19, Trork Warrior 15, Mage 12, Skeleton Archer 12, Zombie 10
+round 1
+  Healer Daybreak Ghoul: rolls 17, flips a 4, needs 7: it cowers
+  Healer Daybreak Zombie: rolls 17, flips a 4, needs 5: it cowers
+  Healer Daybreak Skeleton Archer: rolls 17, flips a 4, needs 8: it cowers
+  Warrior: Onrush
+  Warrior Heavy Blow Trork Warrior: rolls 11/20, flips a 1, needs 9: crit for 125 (79 left)
+  Warrior Heavy Blow Trork Warrior: rolls 14/17, needs 9: crit for 100 (0 left)
+  Ghoul cowers
+  Tank Shield Bash Zombie: rolls 6, needs 4: hit for 25 (206 left)
+  Mage Frost Bolt Zombie: rolls 6, needs 5: hit for 42 (164 left)
+    Zombie: chill
+  Skeleton Archer cowers
+  Zombie Bite Tank: rolls 8 -4, needs 11: a miss
+round 2
+  Healer Smite Zombie: rolls 15, needs 5: hit for 34 (130 left)
+  Warrior Strike Ghoul: rolls 18, needs 9: crit for 56 (77 left)
+  Ghoul Rend Warrior: rolls 14/9, needs 9: hit, sidestepped: a graze for 30 (72 left)
+  Tank Slam Ghoul: rolls 15, flips a 6, needs 9: hit for 15 (62 left)
+    Ghoul: stagger
+  Tank Slam Zombie: rolls 15, flips a 6, needs 4: hit for 15 (115 left)
+    Zombie: stagger
+  Mage Lava Wave Ghoul: rolls 13, needs 7: hit for 23 (39 left)
+    Ghoul: burn
+  Mage Lava Wave Zombie: rolls 13, needs 5: hit for 23 (92 left)
+    Zombie: burn
+  Mage Lava Wave Skeleton Archer: rolls 13, needs 8: hit for 23 (110 left)
+    Skeleton Archer: burn
+  Skeleton Archer burns (98 left)
+  Skeleton Archer Shot Mage: rolls 13, needs 8: hit, sidestepped: a graze for 31 (41 left)
+  Zombie burns (80 left)
+  Zombie Bite Warrior: rolls 12/18 -5, needs 9: graze for 21 (51 left)
+round 3
+  Healer Smite Ghoul: rolls 15, flips a 6, needs 7: hit for 42 (0 left)
+  Warrior Execute Zombie: rolls 14, needs 4: hit for 96 (0 left)
+  Tank Shield Bash Skeleton Archer: rolls 14, flips a 7, needs 8: hit for 50 (48 left)
+    Skeleton Archer: stagger
+  Mage: Draw Deep (57 mana)
+  Mage Inferno Skeleton Archer: rolls 10, needs 8: hit for 53 (0 left)
+-> won in 3 rounds, flips 5, downs 0
+stage 23: Tank 174/174 Warrior 108/108 Mage 78/78 Healer 90/90 | Aberrant Brute 724, Skeleton Archer 142, Zombie 240 | potions 5 food 3 dice 2
+order: Skeleton Archer 24, Aberrant Brute 22, Healer 17, Warrior 14, Zombie 8, Mage 7, Tank 6
+round 1
+  Skeleton Archer Shot Mage: rolls 16, needs 8: hit, sidestepped: a graze for 32 (46 left)
+  Aberrant Brute Sweep Tank: rolls 7/2, needs 11: graze for 21 (153 left)
+  Aberrant Brute Sweep Warrior: rolls 7/2, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Aberrant Brute: rolls 10, needs 8: hit for 30 (694 left)
+  Healer Daybreak Skeleton Archer: rolls 11, needs 8: it cowers
+  Healer Daybreak Zombie: rolls 11, needs 5: it cowers
+  Warrior: Onrush
+  Warrior Heavy Blow Aberrant Brute: rolls 18, needs 8: crit for 100 (594 left)
+  Warrior Heavy Blow Aberrant Brute: rolls 16, needs 8: hit for 54 (540 left)
+  Zombie cowers
+  Mage Frost Bolt Aberrant Brute: rolls 20, needs 9: crit for 82 (458 left)
+    Aberrant Brute: chill
+    Mage: Afterglow, 41 more on Aberrant Brute (417 left)
+  Tank Shield Bash Aberrant Brute: rolls 18, flips a 3, needs 8: hit for 27 (390 left)
+    Aberrant Brute: stagger
+    Tank's Bell Ringer: Zombie: stagger
+round 2
+  Skeleton Archer cowers
+  Aberrant Brute Bite Tank: rolls 19/3 -9, needs 11: a miss
+  Healer Revival (32 each)
+  Warrior: Onrush
+  Warrior Strike Zombie: rolls 2, needs 4: graze for 15 (225 left)
+  Warrior Strike Aberrant Brute: rolls 4, needs 8: graze for 15 (375 left)
+  Zombie Bite Tank: rolls 11/12 -5, needs 11: a miss
+  Mage Lava Wave Aberrant Brute: rolls 12, needs 9: hit for 23 (352 left)
+    Aberrant Brute: burn
+  Mage Lava Wave Skeleton Archer: rolls 12, needs 8: hit for 23 (119 left)
+    Skeleton Archer: burn
+  Mage Lava Wave Zombie: rolls 12, needs 5: hit for 23 (202 left)
+    Zombie: burn
+  Tank Bastion
+round 3
+  Skeleton Archer burns (107 left)
+  Skeleton Archer Volley Mage: rolls 19, needs 8: hit for 19 (59 left)
+  Skeleton Archer Volley Healer: rolls 19, needs 9: hit for 19 (71 left)
+  Aberrant Brute burns (340 left)
+  Aberrant Brute Heavy Swing Tank: rolls 19, needs 11: hit for 38 (136 left)
+  Healer Smite Zombie: rolls 18, needs 5: hit for 44 (158 left)
+  Warrior: Onrush
+  Warrior Cleave Aberrant Brute: rolls 20, flips a 1, needs 8: crit for 68 (272 left)
+  Warrior Cleave Zombie: rolls 20, flips a 1, needs 4: crit for 68 (90 left)
+  Warrior Execute Zombie: rolls 19, needs 4: crit for 178 (0 left)
+  Mage: Draw Deep (63 mana)
+  Mage Black Hole Aberrant Brute: rolls 16, flips a 5, needs 9: hit for 45 (227 left)
+    Aberrant Brute: buffet
+    Mage's Scorch: Aberrant Brute burns for 12 now (215 left)
+  Mage Black Hole Skeleton Archer: rolls 16, flips a 5, needs 8: hit for 45 (62 left)
+    Skeleton Archer: buffet
+    Mage's Scorch: Skeleton Archer burns for 12 now (50 left)
+    Mage: Afterglow, 23 more on Aberrant Brute (192 left)
+    Mage: Afterglow, 23 more on Skeleton Archer (27 left)
+  Tank Bulwark
+round 4
+  Skeleton Archer burns (15 left)
+  Skeleton Archer Shot Tank: rolls 16, needs 11: hit for 56 (136 left)
+  Aberrant Brute burns (180 left)
+  Aberrant Brute Bite Tank: rolls 12, needs 11: hit for 47 (103 left)
+  Healer Smite Skeleton Archer: rolls 1 +1, needs 8: graze for 18 (0 left)
+  Warrior: Onrush
+  Warrior Heavy Blow Aberrant Brute: rolls 20 +2, needs 8: crit for 157 (23 left)
+  Warrior Shatter Aberrant Brute: rolls 14 +1, needs 8: hit for 39 (0 left)
+-> won in 4 rounds, flips 3, downs 0
+stage 24: Tank 103/174 Warrior 108/108 Mage 59/78 Healer 71/90 | Trork Warrior 213, Wolf 115, Trork Doctor Witch 142, Ghoul 142 | potions 5 food 4 dice 2
+order: Mage 23, Trork Warrior 22, Healer 17, Wolf 15, Trork Doctor Witch 12, Tank 11, Ghoul 9, Warrior 8
+round 1
+  Mage Lava Wave Trork Warrior: rolls 11/20, flips a 1, needs 9: crit for 45 (168 left)
+    Trork Warrior: burn
+  Mage Lava Wave Wolf: rolls 11/20, flips a 1, needs 6: hit for 23 (92 left)
+    Wolf: burn
+  Mage Lava Wave Trork Doctor Witch: rolls 11/20, flips a 1, needs 11: hit for 23 (119 left)
+    Trork Doctor Witch: burn
+  Mage Lava Wave Ghoul: rolls 11/20, flips a 1, needs 7: hit for 23 (119 left)
+    Ghoul: burn
+    Mage: Afterglow, 23 more on Trork Warrior (145 left)
+    Mage: Afterglow, 12 more on Wolf (80 left)
+    Mage: Afterglow, 12 more on Trork Doctor Witch (107 left)
+    Mage: Afterglow, 12 more on Ghoul (107 left)
+  Trork Warrior burns (133 left)
+  Trork Warrior Bite Tank: rolls 2/7, needs 11: graze for 24 (79 left)
+  Healer Ward on Tank
+  Wolf burns (68 left)
+  Wolf Bite Tank: rolls 11/11, needs 11: hit for 47 (64 left)
+  Trork Doctor Witch burns (95 left)
+  Trork Doctor Witch Hex Healer: rolls 6, needs 12: graze for 32 (39 left)
+  Tank: Grit (99)
+  Tank Slam Trork Warrior: rolls 19/5, flips a 2, needs 9: crit for 27 (106 left)
+    Trork Warrior: stagger
+  Tank Slam Wolf: rolls 19/5, flips a 2, needs 8: crit for 27 (41 left)
+    Wolf: stagger
+  Tank Slam Ghoul: rolls 19/5, flips a 2, needs 9: crit for 27 (80 left)
+    Ghoul: stagger
+  Ghoul burns (68 left)
+  Ghoul Bite Tank: rolls 11/10 -5, needs 11: a miss
+  Warrior Cleave Trork Warrior: rolls 18/19, needs 9: crit for 54 (52 left)
+  Warrior Cleave Wolf: rolls 18/19, needs 8: crit for 54 (0 left)
+  Warrior Cleave Ghoul: rolls 18/19, needs 9: crit for 54 (14 left)
+round 2
+  Mage Black Hole Trork Warrior: rolls 17/3, needs 9: hit for 45 (7 left)
+    Trork Warrior: buffet
+    Mage's Scorch: Trork Warrior burns for 12 now (0 left)
+  Mage Black Hole Trork Doctor Witch: rolls 17/3, needs 11: hit for 45 (50 left)
+    Trork Doctor Witch: buffet
+    Mage's Scorch: Trork Doctor Witch burns for 12 now (38 left)
+  Mage Black Hole Ghoul: rolls 17/3, needs 7: hit for 45 (0 left)
+    Mage: Afterglow, 23 more on Trork Doctor Witch (15 left)
+  Healer Smite Trork Doctor Witch: rolls 2 +4, needs 11: graze for 22 (0 left)
+-> won in 2 rounds, flips 2, downs 0
+  Tank at level 14: Watchman | Anchor | Stubborn, takes Watchman I
+  Warrior at level 14: Scarred Hide | Grudge | Reaping Arc, takes Grudge I
+  Mage at level 14: Undertow | Long Glow | Kindle, takes Kindle II
+  Healer at level 14: Kindly Light | Long Dawn | Radiance, takes Kindly Light II
+stage 25: Tank 156/180 Warrior 114/114 Mage 78/78 Healer 70/96 | Trork Doctor Witch 142, Wolf 115, Zombie 249, Wolf 115 | potions 5 food 4 dice 2
+order: Wolf 27, Wolf 26, Trork Doctor Witch 25, Tank 24, Zombie 24, Healer 20, Warrior 19, Mage 18
+round 1
+  Wolf Pounce Mage: rolls 19/13, needs 6: hit for 53 (25 left)
+    Healer: Vigil, Mage mended (45)
+  Wolf Bite Tank: rolls 17/8, needs 11: hit for 46 (110 left)
+  Trork Doctor Witch Hex Healer: rolls 16, needs 12: hit, sidestepped: a graze for 32 (38 left)
+  Tank Hold the Line
+  Zombie Bite Tank: rolls 12, needs 11: hit for 26 (84 left)
+  Healer drinks a potion (76)
+  Healer Smite Zombie: rolls 18, flips a 3, needs 5: hit for 39 (210 left)
+  Warrior Strike Wolf: rolls 20, needs 8: crit for 77 (38 left)
+  Mage Inferno Trork Doctor Witch: rolls 4, needs 11: graze for 31 (111 left)
+    Trork Doctor Witch: burn
+  Mage Inferno Wolf: rolls 4, needs 6: graze for 31 (84 left)
+    Wolf: burn
+  Mage Inferno Zombie: rolls 4, needs 5: graze for 31 (179 left)
+    Zombie: burn
+  Mage Inferno Wolf: rolls 4, needs 6: graze for 31 (7 left)
+    Wolf: burn
+round 2
+  Wolf burns (71 left)
+  Wolf Bite Tank: rolls 2/1, needs 11: a miss
+  Wolf burns (0 left)
+  Trork Doctor Witch burns (98 left)
+  Trork Doctor Witch Hex Mage: rolls 9, needs 11: graze for 32 (13 left)
+    Healer: Vigil, Mage mended (33)
+  Tank: Grit (120)
+  Tank Slam Wolf: rolls 9, needs 8: hit for 17 (54 left)
+  Tank Slam Zombie: rolls 9, needs 4: hit for 17 (162 left)
+  Zombie burns (149 left)
+  Zombie Bite Warrior: rolls 5/3, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Zombie: rolls 20, needs 4: crit for 77 (72 left)
+  Healer Revival (34 each)
+  Warrior Strike Zombie: rolls 13, needs 4: hit for 33 (39 left)
+  Mage Black Hole Trork Doctor Witch: rolls 9, needs 11: graze for 24 (74 left)
+  Mage Black Hole Wolf: rolls 9, needs 6: hit for 49 (5 left)
+    Wolf: buffet
+  Mage Black Hole Zombie: rolls 9, needs 5: hit for 49 (0 left)
+    Zombie stands back up at 1
+    Zombie: buffet
+round 3
+  Wolf burns (0 left)
+  Trork Doctor Witch burns (61 left)
+  Trork Doctor Witch Dark Mend on Zombie (118)
+  Tank Shield Bash Zombie: rolls 9 +4, needs 4: hit for 28 (90 left)
+    Zombie: stagger
+  Zombie burns (77 left)
+  Zombie Bite Warrior: rolls 12/15 -5, needs 9: graze for 22 (92 left)
+  Healer Smite Trork Doctor Witch: rolls 20, flips a 1, needs 11: crit for 76 (0 left)
+  Warrior Execute Zombie: rolls 20, flips a 1 +4, needs 4: crit for 246 (0 left)
+-> won in 3 rounds, flips 3, downs 0
+stage 26: Tank 180/180 Warrior 114/114 Mage 78/78 Healer 96/96 | Skeleton Archer 142, Trork Doctor Witch 142, Trork Doctor Witch 142, Trork Warrior 222 | potions 4 food 4 dice 2
+order: Trork Warrior 24, Healer 22, Tank 21, Trork Doctor Witch 21, Skeleton Archer 17, Trork Doctor Witch 16, Mage 14, Warrior 10
+round 1
+  Trork Warrior Bite Tank: rolls 13/7, needs 11: hit for 46 (134 left)
+  Healer guards
+  Tank Bastion
+  Trork Doctor Witch Hex Tank: rolls 16, needs 9: hit for 28 (106 left)
+    Tank: chill
+  Skeleton Archer Shot Tank: rolls 12, needs 11: hit for 28 (78 left)
+  Trork Doctor Witch Hex Tank: rolls 7, needs 9: graze for 14 (64 left)
+  Mage Lava Wave Skeleton Archer: rolls 20/6, needs 8: crit for 53 (89 left)
+    Skeleton Archer: burn
+  Mage Lava Wave Trork Doctor Witch: rolls 20/6, needs 11: crit for 53 (89 left)
+    Trork Doctor Witch: burn
+  Mage Lava Wave Trork Doctor Witch: rolls 20/6, needs 11: crit for 53 (89 left)
+    Trork Doctor Witch: burn
+  Mage Lava Wave Trork Warrior: rolls 20/6, needs 9: crit for 53 (169 left)
+    Trork Warrior: burn
+    Mage: Afterglow, 27 more on Skeleton Archer (62 left)
+    Mage: Afterglow, 27 more on Trork Doctor Witch (62 left)
+    Mage: Afterglow, 27 more on Trork Doctor Witch (62 left)
+    Mage: Afterglow, 27 more on Trork Warrior (142 left)
+  Warrior Heavy Blow Trork Warrior: rolls 6/18, needs 9: crit for 111 (31 left)
+round 2
+  Trork Warrior burns (18 left)
+  Trork Warrior Bite Tank: rolls 8/2, needs 11: graze for 12 (52 left)
+    Healer: Vigil, Tank mended (72)
+  Healer Smite Trork Warrior: rolls 4/5, needs 9: graze for 24 (0 left)
+  Tank Bulwark
+  Trork Doctor Witch burns (49 left)
+  Trork Doctor Witch Hex Tank: rolls 9/17, needs 9: hit for 56 (72 left)
+    Tank: chill
+  Skeleton Archer burns (49 left)
+  Skeleton Archer Shot Tank: rolls 13/8, needs 11: graze for 28 (60 left)
+  Trork Doctor Witch burns (49 left)
+  Trork Doctor Witch Hex Tank: rolls 18/6, needs 9: graze for 28 (32 left)
+  Mage Black Hole Skeleton Archer: rolls 13, needs 8: hit for 49 (0 left)
+  Mage Black Hole Trork Doctor Witch: rolls 13, needs 11: hit for 49 (0 left)
+  Mage Black Hole Trork Doctor Witch: rolls 13, needs 11: hit for 49 (0 left)
+-> won in 2 rounds, flips 0, downs 0
+stage 27: Tank 186/186 Warrior 114/114 Mage 84/84 Healer 102/102 | Trork Chieftain 1039, Trork Doctor Witch (vengeful) 151, Ghoul (swift) 151 | potions 5 food 3 dice 0 ambush
+order: Ghoul 27, Warrior 23, Trork Doctor Witch 15, Trork Chieftain 14, Tank 11, Mage 10, Healer 9 (an ambush)
+round 1
+  Ghoul Bite Warrior: rolls 14/3, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Ghoul: rolls 13, needs 9: hit for 34 (117 left)
+  Trork Doctor Witch Hex Mage: rolls 3, needs 11: graze for 33 (51 left)
+  Trork Chieftain Crush Warrior: rolls 9/16, needs 9: hit, sidestepped: a graze for 68 (46 left)
+  Warrior: Onrush
+  Warrior Strike Ghoul: rolls 19, needs 9: crit for 65 (52 left)
+  Warrior Heavy Blow Ghoul: rolls 13, flips a 8, needs 9: hit for 61 (0 left)
+  Tank Bulwark
+  Mage Lava Wave Trork Chieftain: rolls 20, needs 10: crit for 56 (983 left)
+    Trork Chieftain: burn
+  Mage Lava Wave Trork Doctor Witch: rolls 20, needs 11: crit for 56 (95 left)
+    Trork Doctor Witch: burn
+    Mage: Afterglow, 28 more on Trork Chieftain (955 left)
+    Mage: Afterglow, 28 more on Trork Doctor Witch (67 left)
+  Healer Smite Trork Doctor Witch: rolls 16, needs 11: hit for 48 (19 left)
+round 2
+  Warrior: Onrush
+  Warrior Shatter Trork Chieftain: rolls 8, needs 10: graze for 22 (933 left)
+  Warrior Shatter Trork Chieftain: rolls 17, needs 10: crit for 84 (849 left)
+    Trork Chieftain: stagger
+  Trork Doctor Witch burns (5 left)
+  Trork Doctor Witch Hex Healer: rolls 5, needs 12: graze for 33 (69 left)
+  Trork Chieftain burns (835 left)
+  Trork Chieftain Crush Tank: rolls 12/3 -5, needs 11: a miss
+  Tank Shield Bash Trork Chieftain: rolls 13, flips a 8, needs 10: hit for 30 (805 left)
+    Trork Chieftain: stagger
+  Mage Black Hole Trork Chieftain: rolls 19, needs 10: crit for 80 (725 left)
+    Trork Chieftain: buffet
+    Mage's Scorch: Trork Chieftain burns for 14 now (711 left)
+  Mage Black Hole Trork Doctor Witch: rolls 19, needs 11: crit for 80 (0 left)
+    Mage: Afterglow, 40 more on Trork Chieftain (671 left)
+  Trork Doctor Witch, dying, hits Mage for 12 (39 left)
+  Healer Smite Trork Chieftain: rolls 19 +4, needs 10: crit for 76 (595 left)
+round 3
+  Warrior: Onrush
+  Warrior Execute Trork Chieftain: rolls 13 +1, needs 10: hit for 109 (486 left)
+  Warrior Heavy Blow Trork Chieftain: rolls 20 +4, needs 10: crit for 182 (304 left)
+  Trork Chieftain burns (290 left)
+  Trork Chieftain Howl
+  Tank Bulwark
+  Mage: Draw Deep (50 mana)
+  Mage Frost Bolt Trork Chieftain: rolls 8 +4, needs 10: hit for 48 (242 left)
+    Trork Chieftain: chill
+  Healer Revival (34 each)
+round 4
+  Warrior: Onrush
+  Warrior Heavy Blow Trork Chieftain: rolls 18 +2, needs 10: crit for 146 (96 left)
+  Warrior Heavy Blow Trork Chieftain: rolls 18, flips a 3 +1, needs 10: crit for 146 (0 left)
+-> won in 4 rounds, flips 3, downs 0
+  Mage: Lava Wave becomes Magma Tide
+run coop: cleared 27 lost - bought 22 mins 110.3266666666667
 run solo, seed 1, SET=play SEATS=1 FRONT_STAND=1 BOSS1=0.88 GUARD_SIDE=1 STRIKE_FLOW_BY.Warrior=1.5
 stage 1: Mage 48/48 Bear 90/90 Wolf 48/48 Owl 48/48 | Trork Warrior 59, Wolf 43, Wolf (vengeful) 43 | potions 0 food 2 dice 0
 order: Wolf 25, Wolf 19, Trork Warrior 18, Wolf 18, Mage 16, Owl 15, Bear 10
@@ -951,7 +1621,7 @@ round 3
 round 4
   Mage Fireball Wolf: rolls 11, needs 6: hit for 18 (0 left)
 -> won in 4 rounds, flips 0, downs 0
-  Mage at level 2: Kindle | Undertow | Long Glow, takes Undertow I
+  Mage at level 2: Kindle | Scorch | Long Glow, takes Scorch I
 stage 3: Mage 48/48 Bear 52/96 Wolf 36/54 Owl 54/54 | Ghoul 48, Skeleton Archer 48, Skeleton Archer 48 | potions 2 food 2 dice 1
 order: Bear 23, Owl 23, Skeleton Archer 23, Ghoul 19, Mage 16, Wolf 14, Skeleton Archer 12
 round 1
@@ -1079,7 +1749,7 @@ round 3
   Ghoul Bite Bear: rolls 3, needs 9: a miss
   Mage Fireball Ghoul: rolls 9, needs 7: hit for 18 (0 left)
 -> won in 3 rounds, flips 0, downs 0
-  Mage at level 2: Scorch | Undertow | Long Glow, takes Undertow I
+  Mage at level 2: Spark Tap | Scorch | Deep Well, takes Scorch I
 stage 3: Mage 48/48 Bear 73/96 Wolf 41/54 Owl 54/54 | Wolf 43, Ghoul 48, Wolf 43 | potions 2 food 2 dice 1
 order: Wolf 26, Wolf 23, Ghoul 18, Wolf 10, Bear 9, Owl 8, Mage 6
 round 1
@@ -1106,7 +1776,6 @@ round 3
   Owl guards
   Mage: Draw Deep (27 mana)
   Mage Fireball Wolf: rolls 4/7, needs 6: graze for 10 (0 left)
-    Mage's Undertow: 4 mana back
 round 4
   Ghoul Bite Owl: rolls 5/10, needs 7: graze for 6 (48 left)
   Owl Soothe (11 each)
@@ -1118,10 +1787,9 @@ round 5
   Owl Soothe (11 each)
   Mage Fireball Ghoul: rolls 19/16, needs 7: hit for 20 (13 left)
     Ghoul: burn
-    Mage: Afterglow, 10 more on Ghoul (3 left)
-round 6
-  Ghoul burns (0 left)
--> won in 6 rounds, flips 0, downs 2
+    Mage's Scorch: Ghoul burns for 5 now (8 left)
+    Mage: Afterglow, 10 more on Ghoul (0 left)
+-> won in 5 rounds, flips 0, downs 2
 stage 4: Mage 48/48 Bear 96/96 Wolf 54/54 Owl 54/54 | Ghoul 48, Wolf 43, Ghoul 48 | potions 5 food 1 dice 2
 order: Wolf 28, Mage 22, Wolf 22, Owl 20, Ghoul 16, Bear 12, Ghoul 9
 round 1
@@ -1146,14 +1814,12 @@ round 3
   Mage Fireball Ghoul: rolls 16, needs 7: hit for 20 (5 left)
     Ghoul: burn
     Mage: Afterglow, 10 more on Ghoul (0 left)
-    Mage's Undertow: 4 mana back
   Wolf Rend Ghoul: rolls 15/7, needs 9: hit for 18 (25 left)
   Owl Strike Ghoul: rolls 14, needs 7: hit for 7 (18 left)
   Ghoul Bite Bear: rolls 5, needs 9: graze for 13 (42 left)
   Bear Maul Ghoul: rolls 15, needs 9: hit for 16 (2 left)
 round 4
   Mage Fireball Ghoul: rolls 19, needs 7: hit for 20 (0 left)
-    Mage's Undertow: 4 mana back
 -> won in 4 rounds, flips 0, downs 0
 stage 5: Mage 54/54 Bear 102/102 Wolf 54/54 Owl 54/54 | Aberrant Brute 239, Wolf 48, Ghoul 53 | potions 5 food 0 dice 3
 order: Wolf 23, Bear 21, Owl 20, Mage 19, Aberrant Brute 14, Wolf 12, Ghoul 10
@@ -1176,7 +1842,6 @@ round 2
   Bear Strike Aberrant Brute: rolls 9, needs 8: hit for 12 (199 left)
   Owl Strike Ghoul: rolls 20, needs 7: crit for 14 (11 left)
   Mage Fireball Ghoul: rolls 8, needs 7: hit for 22 (0 left)
-    Mage's Undertow: 5 mana back
   Aberrant Brute burns (193 left)
   Aberrant Brute Heavy Swing Bear: rolls 18, needs 9: hit for 51 (37 left)
   Wolf Strike Aberrant Brute: rolls 12/4, needs 8: hit for 15 (178 left)
@@ -1244,7 +1909,7 @@ round 6
   Skeleton Archer Shot Owl: rolls 2/5, needs 9: a miss
   Wolf Rend Skeleton Archer: rolls 7/15, needs 8: hit for 21 (0 left)
 -> won in 6 rounds, flips 0, downs 1
-  Mage at level 4: Scorch | Long Glow | Undertow, takes Scorch I
+  Mage at level 4: Spark Tap | Long Glow | Scorch, takes Spark Tap I
 stage 7: Mage 54/54 Bear 108/108 Wolf 54/54 Owl 60/60 | Skeleton Archer 53, Trork Warrior 74, Wolf 48 | potions 5 food 1 dice 4
 order: Wolf 27, Trork Warrior 21, Wolf 21, Mage 13, Skeleton Archer 12, Bear 10, Owl 7
 round 1
@@ -1270,7 +1935,6 @@ round 2
 round 3
   Wolf Rend Trork Warrior: rolls 11/10, needs 9: hit for 22 (0 left)
   Mage Frost Bolt Skeleton Archer: rolls 16, needs 8: hit for 22 (0 left)
-    Mage's Undertow: 5 mana back
 -> won in 3 rounds, flips 0, downs 1
 stage 8: Mage 54/54 Bear 108/108 Wolf 54/54 Owl 60/60 | Ghoul 53, Trork Warrior (armoured) 130, Trork Warrior 74 | potions 5 food 0 dice 4
 order: Trork Warrior 23, Owl 21, Wolf 11, Ghoul 11, Bear 10, Mage 8, Trork Warrior 7
@@ -1294,7 +1958,6 @@ round 2
   Bear drinks a potion (75)
   Bear guards
   Mage Fireball Ghoul: rolls 10, needs 7: hit for 25 (0 left)
-    Mage's Undertow: 5 mana back
   Trork Warrior burns (53 left)
   Trork Warrior Heavy Swing Bear: rolls 4, needs 9: a miss
 round 3
@@ -1310,7 +1973,6 @@ round 4
   Wolf Rend Trork Warrior: rolls 10/13, needs 9: hit for 22 (16 left)
   Bear guards
   Mage Fireball Trork Warrior: rolls 1/12, needs 9: hit for 25 (0 left)
-    Mage's Undertow: 5 mana back
   Trork Warrior Heavy Swing Bear: rolls 1, needs 9: a miss
 round 5
   Owl Strike Trork Warrior: rolls 13/18, needs 9: hit for 8 (29 left)
@@ -1358,7 +2020,6 @@ round 2
     Mage: Afterglow, 13 more on Trork Chieftain (298 left)
     Mage: Afterglow, 13 more on Trork Warrior (55 left)
     Mage: Afterglow, 13 more on Trork Warrior (0 left)
-    Mage's Undertow: 5 mana back
   Trork Warrior, dying, hits Mage for 39 (21 left)
 round 3
   Trork Chieftain burns (291 left)
@@ -1371,7 +2032,6 @@ round 3
   Trork Warrior burns (23 left)
   Trork Warrior Bite Bear: rolls 5/2, needs 9: graze for 18 (86 left)
   Mage Frost Bolt Trork Warrior: rolls 9/4, needs 9: hit for 28 (0 left)
-    Mage's Undertow: 5 mana back
 round 4
   Trork Chieftain Sweep Bear: rolls 18, needs 9: hit for 36 (62 left)
   Trork Chieftain Sweep Wolf: rolls 18, needs 8: hit for 36 (5 left)
@@ -1384,6 +2044,7 @@ round 5
   Trork Chieftain Crush Bear: rolls 17 -3, needs 9: hit for 79 (0 left)
   Owl Soothe (14 each)
   Wolf Strike Trork Chieftain: rolls 3, needs 10: a miss
+  Mage: Draw Deep (33 mana)
   Mage Frost Bolt Trork Chieftain: rolls 4, needs 10: graze for 12 (214 left)
 round 6
   Trork Chieftain Crush Wolf: rolls 14, needs 8: hit for 79 (0 left)

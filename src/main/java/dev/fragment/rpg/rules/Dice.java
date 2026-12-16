@@ -186,9 +186,26 @@ public final class Dice {
     public static Unit stepsIn(Rules k, Unit att, Unit tgt) {
         if (att.side != Unit.ENEMIES) return null;
         for (Unit s : tgt.steppers) {
-            if (s != tgt && !s.stepped && s.hp > 0 && (Param.param(k, s, "STEP_IN") == 2 || s.style == UnitDef.Style.WARDEN || inFront(s) == inFront(tgt))) return s;
+            if (s != tgt && s.stepsRound < (int) Param.ustat(s, "step_count", 1) && s.hp > 0 && (Param.param(k, s, "STEP_IN") == 2 || s.style == UnitDef.Style.WARDEN || inFront(s) == inFront(tgt))) return s;
         }
         return null;
+    }
+
+    /**
+     * (C3) The living party member in a seat next to u's (the party's order is its seats) with the smallest share of its
+     * health; a tie, the lower seat. Null if none (the model's beside).
+     */
+    public static Unit beside(Unit u) {
+        if (u.team == null) return null;
+        int i = u.team.indexOf(u);
+        Unit best = null;
+        for (int j = 0; j < u.team.size(); j++) {
+            Unit p = u.team.get(j);
+            if (Math.abs(j - i) != 1 || p.hp <= 0 || i < 0) continue;
+            double a = p.hp / (double) p.maxHp;
+            if (best == null || a < best.hp / (double) best.maxHp || (a == best.hp / (double) best.maxHp && p.slot < best.slot)) best = p;
+        }
+        return best;
     }
 
     /** Does an Ice Mage stand on the side u fights against? A creature she has chilled then keeps the lower of two dice. */
@@ -350,6 +367,11 @@ public final class Dice {
         if (tgt.brittle && s.blunt) raw *= k.BLUNT;
         if (att.style == UnitDef.Style.BERSERKER && att.hp < Param.param(k, att, "BERSERK_AT") * att.maxHp) raw *= Param.param(k, att, "BERSERK");
         if (att.topcut >= 0) raw *= att.topcut;             // a toppled big enemy's next move (E3)
+        if (k.CARDS != 0 && tgt.side == Unit.PARTY && tgt.team != null) {     // (C3) Anchor: a guarding holder's weakest neighbour takes less
+            for (Unit h : tgt.team) {
+                if (h.guard && h.hp > 0 && Param.param(k, h, "ANCHOR") != 0 && beside(h) == tgt) raw *= 1.0 - Param.param(k, h, "ANCHOR");
+            }
+        }
         if (k.ELEMENTS != 0 && tgt.resist.contains(element(k, att, s))) raw *= k.RESIST_DMG;     // a resisted element (E2)
         return raw;
     }

@@ -18,6 +18,14 @@ public interface Player {
     /** A hero with a flip left has rolled: the index of the die to turn over, or -1 to leave the dice as they lie. */
     int flip(Fight fight, Roll roll);
 
+    /**
+     * (C3) Second Sight or Thread Turner: does the holder spend a flip turning this die of another's roll (an ally's, or an
+     * enemy's hit)? The rules offer it only when the model's simulated player would turn it; true takes it.
+     */
+    default boolean turn(Fight fight, Roll roll, Unit holder, int die) {
+        return true;
+    }
+
     /** The Warrior's turn starts: declare his Onrush, a second action this turn? Asked before the quick action. */
     boolean onrush(Fight fight, Unit member);
 

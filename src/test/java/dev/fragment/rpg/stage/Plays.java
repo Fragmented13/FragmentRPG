@@ -26,7 +26,7 @@ public final class Plays {
                 }
                 f.act(p.order(f, u));
             }
-            case FLIP -> f.flip(p.flip(f, f.roll()));
+            case FLIP -> f.answerFlip(p);
             case ONRUSH -> f.onrush(p.onrush(f, u));
             default -> throw new IllegalStateException("the fight asks nothing");
         }
