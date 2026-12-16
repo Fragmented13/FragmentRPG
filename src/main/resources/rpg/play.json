@@ -1,0 +1,9 @@
+{
+ "set": "play",
+ "keys": {
+  "CARDS": 1,
+  "NORMAL.dmg": 1.826,
+  "MINIBOSS.dmg": 1.826,
+  "BOSS.dmg": 2.091
+ }
+}

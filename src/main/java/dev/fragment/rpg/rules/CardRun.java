@@ -303,6 +303,7 @@ public final class CardRun {
         JsonObject o = new JsonObject();
         JsonObject c = new JsonObject();
         for (Map.Entry<Integer, LinkedHashMap<String, Integer>> e : cards.entrySet()) {
+            if (e.getValue().isEmpty()) continue;      // a seat looked at and holding none is written as none
             JsonArray a = new JsonArray();             // a list, so the order taken holds
             for (Map.Entry<String, Integer> x : e.getValue().entrySet()) {
                 JsonObject one = new JsonObject();

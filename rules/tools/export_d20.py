@@ -23,7 +23,7 @@ import rules_v0 as R
 HOME = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "main", "resources", "rpg")
 CHECK = "--check" in sys.argv[1:]
 OUT = tempfile.mkdtemp(prefix="export_d20_") if CHECK else HOME
-FILES = ("rules.json", "skills.json", "classes.json", "creatures.json", "cards.json")
+FILES = ("rules.json", "skills.json", "classes.json", "creatures.json", "cards.json", "play.json")
 # what the d20 rules still read of rules_v0's K
 FROM_K = """HERO_BASE ALLY_BASE ENEMY_BASE PER_LEVEL ENEMY_PER_LEVEL HP_BASE HP_PER_VIT STAT_BASE MANA_PER_SPI FLOW_BASE
 FLOW_PER_SPI CRITPOW_BASE CRITPOW_PER_MIGHT START_MANA STRIKE_FLOW GUARD_FLOW STRIKE_MAGIC SIG_PER_ACTION SIG_PER_HIT
@@ -160,6 +160,9 @@ assert list(M.ENEMIES)[:5] == M.POOL and set(ROLE) == set(M.ENEMIES)
 with open(M.CARD_FILE, encoding="utf-8") as f:
     write("cards.json", f.read())
 write("creatures.json", rows([unit(n, t, extra=ROLE[n], enemy=True) for n, t in M.ENEMIES.items()]))
+# the set the game plays (Dec 16): the model's SETS[PLAY], its keys as setting() takes them (KIND.key for an enemy
+# kind's number); Java's Rules.play() lays it over the defaults, which every test and fixture still uses
+write("play.json", json.dumps({"set": M.PLAY, "keys": M.SETS[M.PLAY]}, indent=1) + "\n")
 if CHECK:
     stale = []
     for n in FILES:

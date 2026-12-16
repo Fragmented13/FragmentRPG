@@ -238,6 +238,26 @@ public final class Rules {
     private Rules() { }
 
     /** The numbers in this jar's rules.json. Fails if the file leaves one out. */
+    /** The set the game plays (rpg/play.json, the model's SETS[PLAY], written by export_d20.py). */
+    public static final String PLAY_FILE = "rpg/play.json";
+
+    /**
+     * The rules the installed game plays (Dec 16, since 0.2.0): the defaults with the model's set "play" laid over them,
+     * key by key as the model's setting() takes them ("CARDS", or "BOSS.dmg" for an enemy kind's number). Every test
+     * and fixture still plays {@link #defaults()}.
+     */
+    public static Rules play() {
+        Rules k = defaults();
+        try (InputStream in = Rules.class.getClassLoader().getResourceAsStream(PLAY_FILE)) {
+            if (in == null) throw new IllegalStateException(PLAY_FILE + " is not in the jar");
+            JsonObject o = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+            for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("keys").entrySet()) k.set(e.getKey(), e.getValue().getAsDouble());
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("cannot read " + PLAY_FILE, e);
+        }
+        return k;
+    }
+
     public static Rules defaults() {
         Rules k = new Rules();
         try (InputStream in = Rules.class.getClassLoader().getResourceAsStream(FILE)) {

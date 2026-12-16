@@ -47,11 +47,14 @@ public final class Sim {
     private Sim() { }
 
     public static void main(String[] argv) {
-        Rules k = Rules.defaults();
+        // "play" (or SET=play): the set the game plays (Rules.play()), laid first; other KEY=value over it
+        boolean play = java.util.Arrays.asList(argv).contains("play") || java.util.Arrays.asList(argv).contains("SET=play");
+        Rules k = play ? Rules.play() : Rules.defaults();
         RulesData data = RulesData.defaults();
         List<String> args = new ArrayList<>(), kinds = new ArrayList<>();
         for (String a : argv) {
             int eq = a.indexOf('=');
+            if (a.equals("play") || a.equals("SET=play")) continue;
             if (eq > 0) k.set(a.substring(0, eq), Double.parseDouble(a.substring(eq + 1)));
             else if (a.equals("study")) kinds.addAll(Parties.study());
             else if (Parties.has(a)) kinds.add(a);
@@ -676,19 +679,20 @@ public final class Sim {
         }
     }
 
-    /** The runs of rules/tools/run_log_cards_d20.py, with CARDS=1: coop and solo on seeds 77 and 78, four subclasses, coop on 74, 85, 90. */
-    public static void runlogCards(Rules base, RulesData data, Consumer<String> out) {
-        Rules k = base.copy();
-        k.set("CARDS", 1);
+    /**
+     * The runs of rules/tools/run_log_cards_d20.py, under the set the game plays (give it Rules.play()): coop and solo on
+     * seeds 77 and 78, four subclasses, coop on 4, 12, 14 and 51.
+     */
+    public static void runlogCards(Rules k, RulesData data, Consumer<String> out) {
         SimPlayer player = new SimPlayer(k, data);
         Object[][] runs = {{"coop", 77L, java.util.Map.of()}, {"solo", 77L, java.util.Map.of()}, {"coop", 78L, java.util.Map.of()},
-                {"solo", 78L, java.util.Map.of()}, {"coop", 77L, TRADE_SETS.get(0).getValue()}, {"coop", 74L, java.util.Map.of()},
-                {"coop", 85L, java.util.Map.of()}, {"coop", 90L, java.util.Map.of()}};
+                {"solo", 78L, java.util.Map.of()}, {"coop", 77L, TRADE_SETS.get(0).getValue()}, {"coop", 4L, java.util.Map.of()},
+                {"coop", 12L, java.util.Map.of()}, {"coop", 14L, java.util.Map.of()}, {"coop", 51L, java.util.Map.of()}};
         for (Object[] x : runs) {
             String kind = (String) x[0];
             @SuppressWarnings("unchecked")
             java.util.Map<String, UnitDef.Style> start = (java.util.Map<String, UnitDef.Style>) x[2];
-            StringBuilder head = new StringBuilder("run " + kind + ", seed " + x[1] + ", CARDS=1");
+            StringBuilder head = new StringBuilder("run " + kind + ", seed " + x[1] + ", SET=play");
             for (String c : new String[]{"Tank", "Warrior", "Mage", "Healer"}) if (start.containsKey(c)) head.append(", ").append(c).append(' ').append(start.get(c).word);
             out.accept(head.toString());
             Run run = new Run(k, data, Parties.heroes(data, kind), Parties.allies(data, kind), new Rng((Long) x[1]), 2);

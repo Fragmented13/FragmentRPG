@@ -46,6 +46,7 @@ The fixtures beside the tables, in `rules/traces/d20/` (made from the repository
 |---|---|
 | `trace_NNN.txt`, N from 1 to 50 | `python3 rules/rules_d20.py trace N` (from `rules/`: `for i in $(seq 1 50); do python3 rules_d20.py trace $i > traces/d20/trace_$(printf %03d $i).txt; done`) |
 | `run_lines.txt` | `python3 rules/tools/run_lines_d20.py 300`: one line a run for each of the four parties |
+| `run_lines_cards.txt` | `python3 rules/tools/run_lines_d20.py 300 SET=play`: the same under the set the game plays (the cards, enemies 2% harder) |
 | `run_log.txt` | `python3 rules/tools/run_log_d20.py 1`: one whole run of each party, fight by fight and roll by roll |
 
 The Java simulator prints each of them too (`Sim`: `trace`, `lines`, `runlog`), so `diff` shows the first line
@@ -222,9 +223,10 @@ Dawn Priest, Warden; set B: Ice Mage, Berserker, Seer, Juggernaut), every roll p
 in its style with `Run.startIn` under `TRADES=1` and print the same, character for character (`TablesTest`,
 `Sim runlog-trades`). The prices come from the model's `TRADE`, exported as each class's `trades` in `classes.json`.
 
-**The cards that paint (`CARDS=1`, Dec 16).** `../../traces/d20/run_log_cards.txt` is
+**The cards that paint, under the set the game plays (`SET=play`, Dec 16).** `../../traces/d20/run_log_cards.txt` is
 `python3 rules/tools/run_log_cards_d20.py > rules/traces/d20/run_log_cards.txt`: a coop and a solo run on seeds 77 and
 78, a coop run of four subclasses with their prices (Fire Mage, Crusader, Dawn Priest, Warden; seed 77) and coop runs
-on seeds 74, 85 and 90 (a painted crit, a share more, a lost action and a free Strike fire there), every roll, every
+on seeds 4, 12, 14 and 51 (a lost action, a painted crit, free Strikes and a share more fire there), every roll, every
 offer and every evolution printed. The Java rules print the same, character for character (`TablesTest`,
-`Sim runlog-cards`); the cards are `rules/content/cards.json`, copied by the exporter to `rpg/cards.json`.
+`Sim runlog-cards`, given `Rules.play()`); the cards are `rules/content/cards.json`, copied by the exporter to
+`rpg/cards.json`, and the set is the model's `SETS[PLAY]`, written by the exporter to `rpg/play.json`.
