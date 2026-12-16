@@ -3281,3 +3281,45 @@ model and one on Java; the main session wrote the pool and its spec, measured, m
   (each shows the Strike's picture); the twelve other cards and eight other evolutions of the review's pools.
 
 Open: `night/m1` goes on with the elements and the balance keys in the model. `docs/status.md` has the order.
+
+## 2026-12-16, 08:25 to 10:40 Central: 0.2.1, evolutions that can be reached, installed (booted, not seen)
+
+The same word of Angel's. The usage limit stopped the session a second time at about 08:55 Central, with the build
+made and not yet staged; he wrote "Continue" at 11:33 his time (10:33 Central), read as: go on, still no questions.
+
+- **What was wrong.** Under the set `play`, four heroes reached 0.28 evolutions a run and the Mage with allies 0.01.
+  An evolution asked for a card at rank III and a deed, and Quake Blow's deed (Buffets laid by the Warrior) almost
+  never happens.
+- **The fix is data** (`rules/content/cards.json`): each of the four asks for its card at rank II; Glacier Lance
+  also for one chilled enemy killed, Noon Smite for two undead smitten, Quake Blow and Bell Ringer for no deed; the
+  four gating cards (Frostbite, Heavy Hand, Radiance, Shield Slam) weigh 2.0 in the simulated pick. Read after the
+  retune with `cards_d20.py 300 coop solo SET=play`: 1.77 and 0.26 evolutions a run, knots 1.18 and 0.31, no dead
+  offer, no empty offer.
+- **The set `play` retuned** in the Java simulator, 3,000 runs a row (four heroes, the Mage with allies): enemies at
+  1.826 / 2.091 gave 70.9 and 68.7; at 1.844 / 2.112, 67.4 and 65.7; chosen `NORMAL.dmg` and `MINIBOSS.dmg` 1.832,
+  `BOSS.dmg` 2.098 with `COOP_DMG` 0.227: 67.8 and 66.0, without a healer 68.8 and 61.7. The model's defaults are
+  untouched.
+- **Fixtures and tests.** `run_log_cards.txt` (9,756 lines, 13 evolutions in it) and `run_lines_cards.txt` remade by
+  their tools. Two tests had been bound to a seed or a length and failed on the new fixtures: `TablesTest`'s guard
+  on the cards' run log (`> 10000` lines, now `> 5000`) and `PaintCueTest` (it asked for seed 4's "Mage's
+  Frostbite"; it now plays seeds 1 to 40 until three different cards were said). Neither was a rule fault: Java
+  prints the remade fixtures line for line.
+- **0.2.1** (commit `3d551a5`): `mvn -o -q package` exit 0 with 343 tests, 0 failures; `check_d20.py` 3,773 pass,
+  0 fail; `export_d20.py --check` current for six files; `odds_d20.py` 14,688 rolls, 0 differ. Jar 6,054,409 bytes,
+  sha256 `3e3ca0073dacbc851ba00fee5b9b659aa3f071c0cbcc8c52f6d6bfc0864719d0`, the same on the PC. Validation boot
+  exit 0, no FAIL line (that log names no mod, in this build or the two before it: the full boot is what shows ours
+  loading). Full boot on a copy of RPGTEST exit 0 with `Loaded pack: Fragment:RPG from FragmentRPG-0.2.1-a.jar`,
+  `FragmentRPG 0.2.1: ...`, `Enabled plugin Fragment:RPG`, `Shutdown completed!`; its six SEVERE lines are the
+  server's own "Reallocate" notes, the same six as 0.2.0's. Every world's newest log ended closed. Installed at
+  10:37 Central as `UserData/Mods/FragmentRPG-0.2.1.jar`; 0.2.0 moved to `FragmentDev/old_versions/` beside 0.1.50
+  and 0.1.51. **Not seen in his game.**
+- **The elements in the model, second pass** (`night/m1`, head `af3c314`, not merged; `E1-REPORT.md`, "After the
+  follow-up"): second picks for weak and resist, `REACT_STRIKE` (0: a plain Strike sets nothing off), `ALLY_ANSWER`
+  0 by default, a deed counter `kills:<skill name>` for evolutions. The agent's reading at 500 runs, four heroes
+  and the Mage with allies: base 68.8 and 66.6; `ELEMENTS=1` 67.8 and 53.2; with `REACT=1` 69.2 and 49.0. The Mage
+  alone loses 17 points to resists, which is the first thing the balance pass has to mend.
+
+Open: the Java port of the elements (`night/j5`) was cut by the same stop and resumed at 10:34 Central.
+
+Lesson: a test that names what one seed does breaks at the next retune. Bind it to the rule: search seeds, with a
+bound, until the thing happens.
