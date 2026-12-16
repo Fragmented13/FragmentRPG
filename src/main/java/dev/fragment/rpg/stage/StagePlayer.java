@@ -71,6 +71,9 @@ public final class StagePlayer implements FightLog {
         int mend, mendHp, vigilMana;
         /** The Mage's Afterglow: a second landing, and the health it left. */
         int glow = -1, glowHp;
+        /** The cards that painted on this blow (Rules.CARDS): whose, and the card's name; said as a reaction's line is. */
+        final List<Unit> paintBy = new ArrayList<>();
+        final List<String> paintCard = new ArrayList<>();
         /** A vengeful elite hit its killer as it fell: whom, how hard, the health it left. */
         Unit venged;
         int venge, vengeHp;
@@ -209,6 +212,38 @@ public final class StagePlayer implements FightLog {
         lastTick = unit;
         lastTickAt = at;
         end("burn " + unit.name, unit, null, at, actions.small("burn", opt.speed), -1);
+    }
+
+    /**
+     * A card painted (Rules.CARDS): its line ("Mage's Scorch") is said over its holder where a reaction's is, at the
+     * blow's answer when a blow of the action in hand carries it, else at once.
+     */
+    @Override
+    public void painted(Unit holder, String card, String what) {
+        Act a = !queued.isEmpty() ? queued.get(queued.size() - 1) : act;
+        if (a != null && !a.hits.isEmpty()) {
+            Hit h = a.hits.get(a.hits.size() - 1);
+            h.paintBy.add(holder);
+            h.paintCard.add(card);
+            return;
+        }
+        say(begin(0), holder, holder.name + "'s " + card);
+    }
+
+    /** A card's skip: the unit loses its action, told as a cowering is. */
+    @Override
+    public void skips(Unit unit) {
+        closeTurn();
+        int at = begin(0);
+        put(at, Cue.Kind.CLIP, "dazed", unit, null, 0, NONE, NONE, null);
+        say(at, unit, "Loses its action");
+        sound(at, "stagger", 0, null);
+        sync(unit, at);
+        int length = actions.small("stagger", opt.speed);
+        put(at + length / 2, Cue.Kind.PANEL, "strip", null, null, 0, NONE, NONE, "next");
+        lastTick = unit;
+        lastTickAt = at;
+        end("loses its action " + unit.name, unit, null, at, length, -1);
     }
 
     /** A creature a Daybreak holds spends its turn cowering: its action is lost, as a Stagger's was under rules v0.3. */
@@ -848,6 +883,9 @@ public final class StagePlayer implements FightLog {
             cues.add(new Cue(up, Cue.Kind.NUMBER, "word", tgt, null, 0, NONE, NONE, null, null, "Stands back up"));
             put(up, Cue.Kind.PLATE, "hp", tgt, null, 0, sh.hp, 1, null);
             sh.hp = 1;
+        }
+        for (int i = 0; i < h.paintBy.size(); i++) {      // the cards that painted on it: "Mage's Scorch"
+            say(answer + 150 + 250 * i, h.paintBy.get(i), h.paintBy.get(i).name + "'s " + h.paintCard.get(i));
         }
         if (h.vigil != null) {          // the Healer's Vigil: a blow that left an ally low is answered with a mend
             int m = answer + 200;
