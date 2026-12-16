@@ -906,6 +906,12 @@ for _sd in range(400):
 check("a status remembers the seat that laid it (the Mage, seat 1)", (_z.chill > 0, _z.chill_by), (True, 1))
 
 # ---- weak and resist (Dec 16, E2), on loaded dice: the Chieftain is weak to ice and resists fire
+_res = {}
+for _n in M.ENEMIES:
+    for _e in M.ENEMIES[_n]["resist"]:
+        _res[_e] = _res.get(_e, 0) + 1
+check("E2's second picks: ice, fire and earth each resisted by two creatures, storm and light by none",
+      (_res, M.ENEMIES["Wolf"]["weak"], M.ENEMIES["Skeleton Archer"]["resist"]), ({"ice": 2, "fire": 2, "earth": 2}, ["fire"], ["fire"]))
 plain_fire = dealt(blow("Mage", [], "Fireball", 15, holder=False)[4])
 D["ELEMENTS"] = 1
 a, t, z, z2, lines = blow("Mage", [], "Fireball", 20, holder=False)

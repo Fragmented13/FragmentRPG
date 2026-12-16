@@ -375,9 +375,10 @@ for _n, _t in ENEMIES.items():
 ALLIES["Wolf"]["trick"] = "pack"
 # Weak and resist (E2, the review's first picks; read only with ELEMENTS): one or two elements a creature is weak to,
 # one it resists. Allies and heroes have none.
-WEAK_RESIST = {"Zombie": (("fire", "light"), ("ice",)), "Ghoul": (("light",), ("ice",)), "Wolf": (("fire",), ("ice",)),
-               "Skeleton Archer": (("earth", "light"), ("ice",)), "Trork Warrior": (("storm",), ("earth",)),
-               "Trork Doctor Witch": (("earth",), ("ice",)), "Aberrant Brute": (("light",), ("earth",)),
+# (Second picks, Dec 16: ice was resisted by five of eight; now ice, fire and earth each by two, storm and light by none.)
+WEAK_RESIST = {"Zombie": (("fire", "light"), ("ice",)), "Ghoul": (("light",), ("ice",)), "Wolf": (("fire",), ()),
+               "Skeleton Archer": (("earth", "light"), ("fire",)), "Trork Warrior": (("storm",), ("earth",)),
+               "Trork Doctor Witch": (("earth",), ()), "Aberrant Brute": (("light",), ("earth",)),
                "Trork Chieftain": (("ice",), ("fire",))}
 for _n, (_w, _r) in WEAK_RESIST.items():
     ENEMIES[_n]["weak"], ENEMIES[_n]["resist"] = list(_w), list(_r)
