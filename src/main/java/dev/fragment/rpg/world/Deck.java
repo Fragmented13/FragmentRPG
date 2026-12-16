@@ -22,7 +22,7 @@ final class Deck {
     static final int SKILLS = 5, POWER = 5, GUARD = 6, SIGNATURE = 7, POTION = 8;
     /** A class power's picture until the art pass paints its own (Art after the game, Dec 12): a piece the kit has. */
     private static final Map<UnitDef.Power, String> POWER_PIECE = Map.of(UnitDef.Power.DRAW_DEEP, "Face_Mage", UnitDef.Power.GRIT, "Skill_Grit",
-            UnitDef.Power.ONRUSH, "Skill_HeavySwing", UnitDef.Power.DAYBREAK, "Skill_Daybreak");
+            UnitDef.Power.ONRUSH, "Skill_HeavySwing", UnitDef.Power.DAYBREAK, "Skill_Daybreak", UnitDef.Power.STEADY, "Skill_Steady");
     static final String GREEN = "#9fe39a";
     private static final Map<String, String> ELEMENT = Map.of("fire", "#ff9646", "ice", "#7fd0ff", "earth", "#d8a868",
             "wind", "#a6e3c8", "light", "#ffe9a6", "arcane", "#c9a6ff", "plain", BattleHud.INK);

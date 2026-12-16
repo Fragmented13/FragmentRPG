@@ -67,6 +67,7 @@ public final class HudScenes {
         s.write("second_sight", s.turnAsk(dev.fragment.rpg.rules.TurnAsks.secondSight()));
         s.write("thread_turner", s.turnAsk(dev.fragment.rpg.rules.TurnAsks.threadTurner("Aberrant Brute")));
         for (String c : new String[]{"Tank", "Warrior", "Mage", "Healer"}) s.write("bar_" + c.toLowerCase(java.util.Locale.ROOT), s.bar(c, 1));
+        s.write("bar_ranger", s.bar("Ranger", 1));         // (K2) her switch on in this scene's own copy of the rules only
         s.write("check11", s.check11(false));
         s.write("check11_head", s.check11(true));
     }
@@ -130,7 +131,14 @@ public final class HudScenes {
      * picture its bar shows. The rules' own Unit.hero; drawn as Battle draws the player's bar.
      */
     private UICommandBuilder bar(String cls, int raised) {
-        Unit u = Unit.hero(k, data.hero(cls), 11);
+        Rules kb = k;
+        Deck deck = this.deck;
+        if (data.heroes().stream().noneMatch(h -> h.name.equals(cls))) {   // (K2) a class behind a switch: the Ranger
+            kb = k.copy();
+            kb.set(cls.toUpperCase(java.util.Locale.ROOT), 1);
+            deck = new Deck(kb, Actions.defaults(), Look.load(), kit);
+        }
+        Unit u = Unit.hero(kb, data.hero(cls), 11);
         u.mana = u.maxMana;
         u.sigc = 100;
         UICommandBuilder cmd = start();
