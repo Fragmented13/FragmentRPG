@@ -85,7 +85,7 @@ class BossesTest {
             assertFalse(k.omens());
         }
         Skill es = D.skill(Intent.EARTHSPLITTER), b = D.skill(Intent.BURST);
-        assertEquals(List.of(true, 1, 3, true, 1, 0), List.of(es.omen, es.wind, es.brace, b.omen, b.wind, b.brace));
+        assertEquals(List.of(true, 1, 3, true, 1, 2), List.of(es.omen, es.wind, es.brace, b.omen, b.wind, b.brace), "B3: Burst's brace is 2");
         assertEquals(Skill.Area.FRONT, es.area);
         assertEquals(Skill.Kind.CHANT, D.skill(Intent.CHANT).kind);
     }
@@ -170,13 +170,40 @@ class BossesTest {
         assertEquals("Heavy Swing", bru.intents.get(0).skill.name);
         f.attackNow(wr, List.of(bru), D.strike());
         Intent burst = bru.intents.get(0);
-        assertEquals(List.of("Burst", 0, 0, true), List.of(burst.skill.name, bru.bloat, burst.brace, burst.winding()),
-                "at three his next shown move becomes Burst, an Omen of wind 1 and brace 0, and the pips clear");
+        assertEquals(List.of("Burst", 0, 2, true), List.of(burst.skill.name, bru.bloat, burst.brace, burst.winding()),
+                "at three his next shown move becomes Burst, an Omen of wind 1 and brace 2 (B3), and the pips clear");
         assertTrue(LINES.contains("    Aberrant Brute bloats: Burst is coming"), LINES.toString());
         LINES.clear();
         f.enemyNow(bru);
         List<String> who = LINES.stream().filter(l -> l.startsWith("  Aberrant Brute Burst ")).map(l -> l.split(" ")[5].replace(":", "")).sorted().toList();
         assertEquals(List.of("Mage", "Warrior"), who, "Burst lands on the whole party: " + LINES);
+    }
+
+    @Test
+    void burstIsBrokenByTwoHitsOnTheBrute() {
+        Rules k = with("BLOAT=3");
+        Unit bru = foe(k, Unit.BRUTE), wr = hero(k, "Warrior");
+        Fight f = side(k, List.of(wr), List.of(bru), 15, 15, 15, 15, 15);
+        bru.intents.add(new Intent(D.skill("Heavy Swing"), wr));
+        for (int i = 0; i < 3; i++) f.attackNow(wr, List.of(bru), D.strike());
+        Intent burst = bru.intents.get(0);
+        assertEquals("Burst", burst.skill.name);
+        f.attackNow(wr, List.of(bru), D.strike());
+        assertEquals(1, burst.pips, "a hit takes one of its two pips");
+        f.attackNow(wr, List.of(bru), D.strike());
+        assertTrue(burst.broken, "two break it: " + LINES);
+        assertEquals(1, f.result.omenPips);
+    }
+
+    @Test
+    void anOmenFromTheFrontRankRollsOneDie() {
+        Rules k = with("BLOAT=3", EARTH);
+        Unit bru = foe(k, Unit.BRUTE), zc = foe(k, Unit.CHIEFTAIN), wr = hero(k, "Warrior");
+        side(k, List.of(wr), List.of(bru, zc));
+        assertTrue(Dice.inFront(bru));
+        assertEquals(List.of(0, 0, -1), List.of(Dice.rolled(k, bru, wr, D.skill(Intent.BURST), false).mode(),
+                Dice.rolled(k, zc, wr, D.skill(Intent.EARTHSPLITTER), false).mode(), Dice.rolled(k, bru, wr, D.skill("Shot"), false).mode()),
+                "B3: Burst and Earthsplitter roll one die; a Shot from the front still the lower of two");
     }
 
     @Test
@@ -304,6 +331,27 @@ class BossesTest {
         SimPlayer.Choice ch = new SimPlayer(c.k, D).choose(c.f, wr);
         assertEquals(Order.Kind.GUARD, ch.order.kind);
         assertNotNull(ch.order);
+    }
+
+    @Test
+    void theAnswerNeverOutranksSavingAMember() {
+        Chief c = chief(with(EARTH), 1, List.of("Warrior", "Healer"));
+        Unit wr = c.party.get(0), hl = c.party.get(1);
+        wr.order = 9;
+        hl.order = 10;
+        c.z.order = 1;
+        hl.mana = 40.0;
+        wr.mana = 0.0;
+        wr.hp = 5;
+        SimPlayer.Choice ch = new SimPlayer(c.k, D).choose(c.f, hl);
+        assertEquals(List.of(Skill.Kind.SHIELD, wr), List.of(ch.order.skill.kind, ch.order.target), "a shield on the Warrior about to fall");
+        wr.shield = 1.0;
+        ch = new SimPlayer(c.k, D).choose(c.f, hl);
+        assertEquals(List.of(Skill.Kind.HEAL, wr), List.of(ch.order.skill.kind, ch.order.target), "with one on him already, she mends him");
+        wr.hp = wr.maxHp;
+        wr.shield = 0.0;
+        ch = new SimPlayer(c.k, D).choose(c.f, hl);
+        assertSame(c.z, ch.order.target, "with nobody to save, she answers the Omen");
     }
 
     @Test

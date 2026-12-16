@@ -1453,13 +1453,31 @@ M.attack(wr, [bru], M.SK["Strike"], M.Rng(seed_for(15)), None, etally())
 M.attack(wr, [bru], M.SK["Strike"], M.Rng(seed_for(15)), None, etally())
 check("... blade hits add one each", (bru.bloat, bru.intents[0][0]["name"]), (2, "Heavy Swing"))
 M.attack(wr, [bru], M.SK["Strike"], M.Rng(seed_for(15)), None, etally())
-check("... at three his next shown move becomes Burst, an Omen of wind 1 and brace 0, and the pips clear",
-      (bru.intents[0][0]["name"], bru.bloat, M.omen_of(bru)[1]["brace"]), ("Burst", 0, 0))
+check("... at three his next shown move becomes Burst, an Omen of wind 1 and brace 2 (B3), and the pips clear",
+      (bru.intents[0][0]["name"], bru.bloat, M.omen_of(bru)[1]["brace"]), ("Burst", 0, 2))
 lines = []
 M.enemy_act(bru, [wr, mg], [bru], M.Rng(3), lines.append, etally())
 check("... Burst lands on the whole party", sorted(l.split()[3].rstrip(":") for l in lines if l.startswith("  Aberrant Brute Burst ")),
       ["Mage", "Warrior"])
+# (B3) Burst can be answered by any party: two hits on him while he winds break it
+bru.intents, bru.hp = [[M.SK["Heavy Swing"], wr]], bru.max_hp
+for i in range(3):                      # three blade hits: Burst is shown again
+    M.attack(wr, [bru], M.SK["Strike"], M.Rng(seed_for(15)), None, etally())
+burst_it = bru.intents[0]
+M.attack(wr, [bru], M.SK["Strike"], M.Rng(seed_for(15)), None, etally())
+one_hit = M.omen_state_of(bru, burst_it)["pips"]
+M.attack(wr, [bru], M.SK["Strike"], M.Rng(seed_for(15)), None, etally())
+check("B3: Burst's brace is 2: a hit takes one, two break it", (burst_it[0]["name"], one_hit, M.omen_state_of(bru, burst_it)["broken"]),
+      ("Burst", 1, True))
 D["BLOAT"] = 0
+# (B3) an Omen is no shot from the front rank: Burst and Earthsplitter roll one die
+D["BLOAT"], D["EARTHSPLIT"] = 3, 1
+bru, zc, wr = M.foe("Aberrant Brute", st1, 4, D["MINIBOSS"]), M.foe("Trork Chieftain", st1, 4, D["BOSS"]), M.hero("Warrior", 9)
+side([wr], [bru, zc])
+check("B3: an Omen from the front rank rolls one die (Burst, Earthsplitter), a Shot from there the lower of two",
+      (M.in_front(bru), M.rolled(bru, wr, M.SK["Burst"])[3], M.rolled(zc, wr, M.SK["Earthsplitter"])[3], M.rolled(bru, wr, M.SK["Shot"])[3]),
+      (True, 0, 0, -1))
+D["BLOAT"], D["EARTHSPLIT"] = 0, 0
 # Bloodrage
 D["CHIEF_WILD"] = 2
 wr = M.hero("Warrior", 9)
@@ -1535,6 +1553,24 @@ wr.mana, wr.hp = 0.0, 40
 z.intents[0][1] = None
 opts = [(1.0, 0, "guard", None, None)]
 check("... third: Guard, when the Omen would take a third of his health", M.omen_answer(wr, party, [z], opts), opts[0])
+# (B3) the answer never outranks saving a member: a Healer beside a Warrior about to fall mends him
+party, z, it = chief(["Warrior", "Healer"], pips=1)
+wr, hl = party
+for p, o in zip(party, (9, 10)):
+    p.order = o
+z.order = 1
+hl.mana, wr.mana = 40.0, 0.0
+wr.hp = 5
+z.intents[0][1] = None
+inc_ = M.incoming(party, [z], hl)[0]
+ans_ = M.omen_answer(hl, party, [z], [])
+pick = M.choose_action(hl, party, [z], None)
+check("B3: with a winding Chieftain and a Warrior about to fall, the Healer would answer the Omen, and shields him instead",
+      (inc_[id(wr)] >= wr.hp, ans_ is not None and ans_[4] is z, pick[2], pick[3]["kind"], pick[4] is wr), (True, True, "skill", "shield", True))
+wr.shield = 1.0                         # a shield on him already: her shield is worth nothing, and she mends
+pick = M.choose_action(hl, party, [z], None)
+check("... and with a shield on him already, she mends him", (M.incoming(party, [z], hl)[0][id(wr)] >= wr.hp + wr.shield,
+      pick[2], pick[3]["kind"], pick[4] is wr), (True, "skill", "heal", True))
 D["EARTHSPLIT"] = 0
 
 # ---- the earlier states still play the same under their named sets

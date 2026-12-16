@@ -173,14 +173,16 @@ class TablesTest {
     }
 
     /** Enemies that ask for an answer (B1, ported in B2), every key on: the Omens, Bloat, Bloodrage, Earthsplitter, the small tricks. */
-    static final String BOSSES = "OMEN=1 BLOAT=3 EARTHSPLIT=1 CHIEF_WILD=2 NUMB_ANY=1 STAND=16 AURA=2";
+    static final String BOSSES = "OMEN=1 BLOAT=3 EARTHSPLIT=1 CHIEF_WILD=2 NUMB_ANY=1";
+    /** The run log keeps the witch's told Chant too (AURA=2), the only line-for-line hold on its d4 and its round. */
+    static final String BOSSES_LOG = BOSSES + " AURA=2";
 
     /** B1: a coop and a solo run on seeds 1 and 2, roll by roll: Omens that land and break, Bursts, Earthsplitters, Chants. */
     @Test
     void runsWithTheBossesTricksAreTheModelsLineForLine() {
         List<String> want = Fixtures.lines("rules", "traces", "d20", "run_log_bosses.txt");
         assertTrue(want.size() > 5000, "the model's run log of B1 is missing or short");
-        same(want, Fixtures.collect(out -> Sim.runlogSet(playWith(BOSSES), D, BOSSES, new long[]{1, 2}, out)), "run_log_bosses.txt");
+        same(want, Fixtures.collect(out -> Sim.runlogSet(playWith(BOSSES_LOG), D, BOSSES_LOG, new long[]{1, 2}, out)), "run_log_bosses.txt");
     }
 
     /** B1: the model's first 100 runs for each of the four parties, every key on. */

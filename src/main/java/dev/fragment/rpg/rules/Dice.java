@@ -304,7 +304,7 @@ public final class Dice {
         if (!spell && tgt.style == UnitDef.Style.JUGGERNAUT && tgt.jugh > 0) number += (int) Param.param(k, tgt, "JUG_ARMOUR") * tgt.jugh;
         int mode = 0, off = 0;
         if (guarding || tgt.guard) mode--;
-        if (r != Reach.MELEE && inFront(att)) mode--;
+        if (r != Reach.MELEE && inFront(att) && !s.omen) mode--;     // (B3) an Omen is no shot from the front rank
         if (att.stag) {
             mode--;
             off = k.STAGGER_OFF;

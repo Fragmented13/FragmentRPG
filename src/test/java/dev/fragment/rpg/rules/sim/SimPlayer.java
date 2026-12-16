@@ -603,8 +603,10 @@ public final class SimPlayer implements Player {
             opt[count++] = new Choice(Order.guard(), null);
         }
         if (strikeAt >= 0) val[strikeAt] += gain(k.STRIKE_FLOW * u.flow * Param.ustat(u, "flow", 1.0) * k.STRIKE_FLOW_BY.get(u.name, 1.0), bestLocked, shortBy);
-        if (k.omens()) {                // (B1) the answer to a shown Omen comes before the usual choice
-            Choice ans = omenAnswer(u, party, foes, opt, count);
+        if (k.omens()) {                // (B1) the answer to a shown Omen comes before the usual choice, unless (B3) that
+            int usual = 0;              // choice saves a member
+            for (int i = 1; i < count; i++) if (val[i] > val[usual]) usual = i;
+            Choice ans = saves(opt[usual], u, inc) ? null : omenAnswer(u, party, foes, opt, count);
             if (ans != null) return ans;
         }
         if (k.REACT != 0 && k.ALLY_ANSWER != 0 && !u.hero && u.numb == 0) {
@@ -629,6 +631,19 @@ public final class SimPlayer implements Player {
         int best = 0;
         for (int i = 1; i < count; i++) if (val[i] > val[best]) best = i;       // the earlier option on a tie
         return opt[best];
+    }
+
+    /**
+     * (B3, the model's saves) Is this choice the saving of a member, which an answer to an Omen never outranks: a heal or
+     * a revival, or a Shield or a Bulwark on a member the shown moves would put down?
+     */
+    private static boolean saves(Choice c, Unit u, double[] inc) {
+        if (c.order.kind != Order.Kind.SKILL) return false;
+        Skill.Kind kind = c.order.skill.kind;
+        if (kind == Skill.Kind.HEAL || kind == Skill.Kind.REVIVE) return true;
+        if (kind == Skill.Kind.SHIELD) return c.order.target != null && doomed(c.order.target, inc);
+        if (kind == Skill.Kind.BULWARK) return doomed(u, inc);
+        return false;
     }
 
     /** What mana gained now is worth: a share of the skill it brings into reach. */

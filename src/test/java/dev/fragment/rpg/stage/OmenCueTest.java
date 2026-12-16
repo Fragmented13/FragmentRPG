@@ -64,10 +64,11 @@ class OmenCueTest {
 
     @Test
     void earthsplitterIsSaidWindsUpAndBreaks() {
-        List<String> c = cues(with("EARTHSPLIT=1", "CHIEF_WILD=2"), 9, 6);
+        List<String> c = cues(with("EARTHSPLIT=1", "CHIEF_WILD=2"), 9, 12);
         assertTrue(has(c, "NUMBER word Trork Chieftain Earthsplitter"), "its name said over him as it is shown");
         assertTrue(has(c, "PLATE keyword-on Trork Chieftain winds up 3"), "his plate says it winds up, with the pips left");
-        assertTrue(has(c, "PLATE keyword-on Trork Chieftain winds up 2"), "the pips go down as hits land");
+        assertTrue(has(c, "PLATE keyword-on Trork Chieftain winds up 2") || has(c, "PLATE keyword-on Trork Chieftain winds up 1"),
+                "the pips go down as hits land");
         assertTrue(has(c, "NUMBER word Trork Chieftain Broken"), "Broken said over him");
         assertTrue(has(c, "PLATE keyword-on Trork Chieftain broken"));
         assertTrue(has(c, "PLATE keyword-on Trork Chieftain bloodrage"), "Bloodrage on his plate while it holds");

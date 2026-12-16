@@ -418,7 +418,8 @@ for _sk in (S("Burst", mult=0.8, target="all", kw="buffet", turns=2), S("Earthsp
             S("Chant", kind="chant", target="self", turns=1)):
     _sk.update(FIELDS)
     SK[_sk["name"]] = _sk
-SK["Burst"].update(omen=True, wind=1, brace=0)                       # the Brute's, at BLOAT pips: the whole party
+SK["Burst"].update(omen=True, wind=1, brace=2)                       # the Brute's, at BLOAT pips: the whole party (B3:
+                                                                     # brace 2, two hits or a crit break it; was 0)
 SK["Earthsplitter"].update(omen=True, wind=1, brace=3, area="front", element="earth")    # the Chieftain's: the front
 B1_SKILLS = ("Burst", "Earthsplitter", "Chant")
 # Weak and resist (E2, the review's first picks; read only with ELEMENTS): one or two elements a creature is weak to,
@@ -1306,6 +1307,11 @@ def omen_of(e):
     return None
 
 
+def omen_state_of(e, it):
+    """An Omen's state as e shows it (for the checks), or None."""
+    return e.omen_state.get(id(it))
+
+
 def bloodrage(u):
     """CHIEF_WILD=2: the Trork Chieftain swings wild only under his enrage share of health."""
     return (D["CHIEF_WILD"] == 2 and u.side == 1 and u.name == "Trork Chieftain" and bool(D["TRICKS"])
@@ -1405,7 +1411,7 @@ def rolled(att, tgt, skl, guard=None):
     mode = off = 0
     if tgt.guard if guard is None else guard:
         mode -= 1
-    if r != "melee" and in_front(att):
+    if r != "melee" and in_front(att) and not skl["omen"]:     # (B3) an Omen is no shot from the front rank
         mode -= 1
     if att.stag and D["STAGGER_SOFT"]:
         mode -= 1
@@ -2352,6 +2358,20 @@ def omen_answer(u, party, foes, opts):
     return guard
 
 
+def saves(o, inc, u):
+    """(B3) Is this option the saving of a member, which an answer to an Omen never outranks: a heal or a revival, or a
+    shield (Shield, Bulwark) on a member the shown moves would put down (inc: their expected damage by member)?"""
+    if o[2] != "skill":
+        return False
+    k = o[3]["kind"]
+    if k in ("heal", "revive"):
+        return True
+    if k in ("shield", "bulwark"):
+        p = o[4] if k == "shield" else u
+        return p is not None and inc[id(p)] >= p.hp + p.shield
+    return False
+
+
 def choose_action(u, party, foes, state):
     """A decent player: reads the enemies' shown moves, then takes the action worth the most."""
     allies = [p for p in party if p.hp > 0]
@@ -2444,7 +2464,7 @@ def choose_action(u, party, foes, state):
     if strike_at is not None:
         v, o, kind, skl, tgt = opts[strike_at]
         opts[strike_at] = (v + gain(K["STRIKE_FLOW"] * u.flow * ustat(u, "flow", 1.0) * D["STRIKE_FLOW_BY"].get(u.name, 1.0)), o, kind, skl, tgt)
-    ans = omen_answer(u, party, foes, opts) if omen_on() else None
+    ans = omen_answer(u, party, foes, opts) if omen_on() and not saves(max(opts, key=lambda o: (o[0], o[1])), inc, u) else None
     if ans is not None:
         return ans
     if D["REACT"] and D["ALLY_ANSWER"] and not u.hero and u.numb == 0:

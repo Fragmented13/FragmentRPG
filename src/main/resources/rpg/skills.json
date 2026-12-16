@@ -41,7 +41,7 @@
  {"name": "Volley", "cost": 0, "mult": 0.7, "target": "all", "reach": "arrow", "area": "back"},
  {"name": "Pounce", "cost": 0, "mult": 1.0, "leap": true},
  {"name": "Daybreak", "cost": 0, "kind": "hold", "stat": "magic", "target": "all", "element": "light"},
- {"name": "Burst", "cost": 0, "mult": 0.8, "target": "all", "kw": "buffet", "chance": 0.0, "turns": 2, "omen": true, "wind": 1},
+ {"name": "Burst", "cost": 0, "mult": 0.8, "target": "all", "kw": "buffet", "chance": 0.0, "turns": 2, "omen": true, "wind": 1, "brace": 2},
  {"name": "Earthsplitter", "cost": 0, "mult": 1.4, "target": "all", "element": "earth", "area": "front", "omen": true, "wind": 1, "brace": 3},
  {"name": "Chant", "cost": 0, "kind": "chant", "target": "self", "turns": 1},
  {"name": "Aimed Shot", "cost": 6, "mult": 1.7, "reach": "arrow"},
