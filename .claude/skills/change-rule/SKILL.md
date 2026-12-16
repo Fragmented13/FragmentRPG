@@ -25,7 +25,8 @@ beside this file has the standing text: what the tests hold, the simulator's com
    folder, compare `runs 60` and `fights 200` under the new set with the committed model's.
 6. **Export.** `python3 rules/tools/export_d20.py` writes `src/main/resources/rpg/{rules,skills,classes,creatures}.json`.
    Those files are never edited by hand. A key with no twin in Java goes onto the script's `HELD` list with the
-   value it must keep; the export fails if such a key changes.
+   value it must keep; the export fails if such a key changes. `python3 rules/tools/export_d20.py --check` writes
+   nothing and fails when the committed files are not what the model writes (the checks on a push run it).
 7. **The Java rules**, if the change is more than a number. Plain classes: nothing under `rules` or `stage` imports
    `com.hypixel` or the `world` package. The log's lines must equal the model's.
 8. **Fixtures.** `rules/results/d20/README.md` has each command: the tables, the 50 fight logs, the run lines, the

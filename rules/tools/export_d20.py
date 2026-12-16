@@ -5,6 +5,7 @@ creatures.json (enemies), all under src/main/resources/rpg (until 0.1.34, when r
 the d20 rules took its name: src/main/resources/rpg/d20).
 
     python3 rules/tools/export_d20.py        from the repository's root; run it again whenever rules_d20.py changes
+    python3 rules/tools/export_d20.py --check    writes nothing: exit 1 if the committed files are not what it would write
 
 The Java rules play the rules as taken on 2026-12-11, with what was taken since (his ladder and the Onrush declared
 first, Dec 12; the bar's four skills, Dec 12; styles, Dec 13): the model's switches for drafts that were measured and
@@ -13,12 +14,16 @@ A field left out of a skill takes the default S() gives it in the model."""
 import json
 import os
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import rules_d20 as M
 import rules_v0 as R
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "main", "resources", "rpg")
+HOME = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "main", "resources", "rpg")
+CHECK = "--check" in sys.argv[1:]
+OUT = tempfile.mkdtemp(prefix="export_d20_") if CHECK else HOME
+FILES = ("rules.json", "skills.json", "classes.json", "creatures.json")
 # what the d20 rules still read of rules_v0's K
 FROM_K = """HERO_BASE ALLY_BASE ENEMY_BASE PER_LEVEL ENEMY_PER_LEVEL HP_BASE HP_PER_VIT STAT_BASE MANA_PER_SPI FLOW_BASE
 FLOW_PER_SPI CRITPOW_BASE CRITPOW_PER_MIGHT START_MANA STRIKE_FLOW GUARD_FLOW STRIKE_MAGIC SIG_PER_ACTION SIG_PER_HIT
@@ -28,7 +33,9 @@ SEC_PARTY_ACTION SEC_ENEMY_ACTION MIN_CAMP MIN_LEVELUP REPEAT SEC_REPEAT MIN_BRE
 # switches of the model with no twin in Java, and the value Java's one path stands for
 HELD = dict(AIM_BACK=1, STAGGER_SOFT=1, SPEED_FIXED=1, ONE_ROLL=1, CHIEF_WILD=0, AURA=0, RAISE=0.0, LEVEL_AT=0, ON_RAISES=0,
             ONRUSH_BEFORE=1,        # the Onrush declared before the first action (Dec 12): Java plays that path alone
-            JUG_DMG=0)              # the Juggernaut's second draft (a share more on his next blow): measured, not taken
+            JUG_DMG=0,              # the Juggernaut's second draft (a share more on his next blow): measured, not taken
+            RANKS=0,                # styles that grow (Dec 13): a draft, set aside
+            TRADES=0, UPGRADES=0)   # subclasses with a price and spell upgrades (Dec 13): a proposal until Java plays it
 # numbers that only those switches read (START: a hero starts a run in a style; the Java rules take that from the
 # game, Run.startIn, and not from rules.json)
 UNREAD = {"AURA_FROM", "RAISE_USES", "P_LEVEL", "P_WITCH", "START"}
@@ -146,4 +153,15 @@ for n in M.ENEMIES:
     assert got == ([TRICK[n]] if n in TRICK else []), (n, got)
     assert u.pounces == (n == "Wolf") and not u.aura
 assert M.ally("Wolf", 1).pack and not M.ally("Bear", 1).pack
-print("wrote", ", ".join(sorted(n for n in os.listdir(OUT) if n in ("rules.json", "skills.json", "classes.json", "creatures.json"))), "from the model:", M.VERSION)
+if CHECK:
+    stale = []
+    for n in FILES:
+        with open(os.path.join(OUT, n), encoding="utf-8") as new, open(os.path.join(HOME, n), encoding="utf-8") as old:
+            if new.read() != old.read():
+                stale.append(n)
+    if stale:
+        print("NOT CURRENT: the model would write another", ", ".join(stale), "(run rules/tools/export_d20.py and commit)")
+        sys.exit(1)
+    print("the data files are what the model writes:", ", ".join(FILES))
+else:
+    print("wrote", ", ".join(sorted(n for n in os.listdir(OUT) if n in FILES)), "from the model:", M.VERSION)

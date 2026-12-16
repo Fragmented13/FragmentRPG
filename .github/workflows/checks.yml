@@ -34,6 +34,8 @@ jobs:
       - name: The model's own checks
         working-directory: rules
         run: python3 tools/check_d20.py
+      - name: The data files are what the model writes
+        run: python3 rules/tools/export_d20.py --check
       - name: The d20's odds, worked out twice
         working-directory: rules
         run: |
