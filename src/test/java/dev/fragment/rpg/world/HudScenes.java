@@ -60,6 +60,8 @@ public final class HudScenes {
         s.write("cards_knot", s.road(r -> r.step() == dev.fragment.rpg.stage.Road.Step.CARDS && knot(r), -2));
         s.write("evolve", s.road(r -> r.step() == dev.fragment.rpg.stage.Road.Step.EVOLVE, 0));
         s.write("evolve_not_now", s.road(r -> r.step() == dev.fragment.rpg.stage.Road.Step.EVOLVE, 1));
+        s.write("elements_move", s.elements(false));
+        s.write("elements_foe", s.elements(true));
         s.write("check11", s.check11(false));
         s.write("check11_head", s.check11(true));
     }
@@ -197,6 +199,34 @@ public final class HudScenes {
         l.add(new BattleHud.Foe("Skeleton Archer", 3, 27, 27, 27, aimed == 1, "Skill_Shot", "Mark_Bear", null, true));
         l.add(new BattleHud.Foe("Trork Warrior", 3, 40, 40, 40, aimed == 2, "Skill_HeavySwing", "Face_Mage", null, true));
         return l;
+    }
+
+    /**
+     * The elements (EJ item 5), with Rules.ELEMENTS on: the Mage's turn with her Frost Bolt raised (the card names Ice),
+     * or the Trork Chieftain's card with its Weak and Resists lines.
+     */
+    private UICommandBuilder elements(boolean foe) {
+        Rules ke = k.copy();
+        ke.set("ELEMENTS", 1);
+        Deck de = new Deck(ke, Actions.defaults(), Look.load(), kit);
+        Unit m = Unit.hero(ke, data.hero("Mage"), 9);
+        UICommandBuilder cmd = start();
+        BattleHud.barAt(cmd, BattleHud.BAR_IN);
+        BattleHud.barShown(cmd, true);
+        BattleHud.cardShown(cmd, true);
+        int frost = 0;
+        for (int i = 0; i < BattleHud.KEYS; i++) {
+            dev.fragment.rpg.rules.Skill sk = Deck.skillAt(m, i);
+            if (sk != null && sk.name.equals("Frost Bolt")) frost = i;
+        }
+        for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, de.cell(m, i, 2), i == frost);
+        if (foe) {
+            Unit chief = Unit.enemy(ke, data.enemy("Trork Chieftain"), dev.fragment.rpg.rules.Run.plan(ke).get(8), ke.BOSS, true, 4);
+            BattleHud.card(cmd, kit, de.foeCard(chief));
+        } else {
+            BattleHud.card(cmd, kit, de.card(m, true, frost, 2));
+        }
+        return cmd;
     }
 
     /** The Mage must choose: the Fireball's key is down. */
