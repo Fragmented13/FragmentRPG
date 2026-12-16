@@ -270,6 +270,23 @@ D = dict(
                         # in place of its class, and gives something up (TRADE): 1 on
     RANKS=0,            # styles that grow (a draft for Angel's "keep these things malleable", Dec 13): 1, a style climbs a
                         # rank, II then III, each time its deed is done again in a later fight (the Seer's: a later camp)
+    # cards that paint (the review of Dec 16; docs/prompts.md "Growth as data"; rules/content/cards.json), a proposal
+    CARDS=0,            # 1: the card pool is live at every even level, in place of UPGRADES; no style is taken mid-run
+                        # (as STYLES=0) and a hero that starts in a subclass pays its price (as TRADES=1). 0: nothing
+                        # of the cards draws a die or changes a choice
+    UP_OFFER=3,         # cards offered at an even level
+    UP_LEAN=0.5,        # the chance that the first is a rank more of a card the hero holds
+    UP_TAG_W=2,         # an offered card's weight when its tag is one the hero holds, or its subclass's (1 otherwise)
+    KNOT_START=1.0 / 3, KNOT_STEP=1.0 / 3,  # the chance a knot that may be taken fills the last slot, and its step for
+                        # each offer since one first could be taken that showed none
+    UP_NEW_MIN=1,       # 1: an offer of rank-ups alone shows one card the hero does not hold, when one is left
+    PICK_KNOT=3, PICK_HELD=1.5,     # the simulated player's weights for a knot and for a rank more of a card it holds
+    EVOLVE=1,           # 1: evolutions are offered after a mini-boss or a boss is won (with CARDS)
+    EVO_MAX=2,          # the simulated player takes evolutions while it holds fewer than this
+    PAYBACK_HEAVY=0,    # the cards' switches, each read where its rule lives (a card sets them on its holder): 1, his
+    OVERHEAL_SHIELD=0,  # Payback is a Heavy Blow, unpaid; what a mend heals past full is a shield, up to this share of
+    DAWN_MEND=0,        # the ally's health; 1, Daybreak also mends each other ally by Vigil's amount; 1, once a fight
+    GRIT_FREE=0,        # Grit under a third of his health costs no use
     SEER_LOW=6, SEER_HIGH=15,       # the Seer, as the simulated player keeps her: a kept die this low goes on an
                         # enemy's shown attack, one this high on her own next roll
     # the run. The model's own numbers, all of them
@@ -308,8 +325,10 @@ SK["Daybreak"] = S("Daybreak", kind="hold", stat="magic", target="all")        #
 # until a class holds a weapon: a mace's blows will be blunt too), area (what a move on several covers: "front", "back"
 # or "rank", one of the caster's choice; None: everyone if it is a spell, the front rank if it is a blow) and leap (a
 # blow that lands in the back rank while there is one). The skill dicts are rules_v0's own, shared, so the fields are
-# set on them in place. export_d20.py writes a field only where it differs from FIELDS.
-FIELDS = dict(reach=None, element=None, blunt=False, area=None, leap=False)
+# set on them in place. export_d20.py writes a field only where it differs from FIELDS. Two more, for the cards (none
+# has them yet): graze_kw (1: its rider is read on a graze too) and rider_off (its rider is read against the number
+# plus this).
+FIELDS = dict(reach=None, element=None, blunt=False, area=None, leap=False, graze_kw=0, rider_off=0)
 _OWN = {"Shot": dict(reach="arrow"), "Volley": dict(reach="arrow", area="back"),
         "Fireball": dict(element="fire"), "Explosion": dict(element="fire", area="rank"),
         "Lava Wave": dict(element="fire"), "Inferno": dict(element="fire"), "Smite": dict(element="light"),
@@ -382,7 +401,103 @@ OWNER = {"ECHO": ("react", "Afterglow"), "AFTERGLOW": ("react", "Afterglow"), "P
          "VIGIL": ("react", "Vigil"), "VIGIL_AT": ("react", "Vigil"), "VIGIL_MANA": ("react", "Vigil"),
          "STEP_IN": ("react", "Step In"), "POWER_USES": ("power", None), "GRIT": ("power", "Grit"),
          "GRIT_BELOW": ("power", "Grit"), "DRAW": ("power", "Draw Deep"), "DRAW_BELOW": ("power", "Draw Deep"),
-         "DAYBREAK": ("power", "Daybreak"), "ONRUSH": ("power", "Onrush"), "taunt": ("kind", "taunt")}
+         "DAYBREAK": ("power", "Daybreak"), "ONRUSH": ("power", "Onrush"), "taunt": ("kind", "taunt"),
+         "PAYBACK_HEAVY": ("react", "Payback"), "OVERHEAL_SHIELD": ("kinds", ("heal", "revive")),
+         "DAWN_MEND": ("power", "Daybreak"), "GRIT_FREE": ("power", "Grit"), "heal": ("kinds", ("heal", "revive")),
+         "shield": ("kinds", ("shield", "bulwark"))}
+
+# ---- cards that paint (the review of Dec 16): rules/content/cards.json, read at import
+import json as _json
+import os as _os
+
+CARD_FILE = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "content", "cards.json")
+with open(CARD_FILE, encoding="utf-8") as _f:
+    CARD_DATA = _json.load(_f)
+CARDS = {c["id"]: c for c in CARD_DATA["cards"]}          # in the file's order
+EVOS = {e["id"]: e for e in CARD_DATA["evolutions"]}
+VERBS = ("more", "crit", "status", "tick", "end", "goad", "skip", "lose_action", "mend", "d4", "mana", "strike")
+STATUSES = ("burn", "chill", "buffet", "stagger")
+WHENS = ("any", "lands", "hit", "crit", "graze", "miss", "kill")
+IFS = ("skill", "reach", "element", "target", "tgt_status", "att_status", "tgt_kind", "afterglow", "once")
+DEEDS = ("chill_kills", "buffets", "undead_smites")
+
+
+def card_errors(data):
+    """Every name in the card file the model does not know: keys, selectors, verbs, statuses, skills."""
+    err = []
+    skills = set(SK)
+
+    def key_ok(key):
+        if key in PARAM_KEYS or key in STAT_KEYS:
+            return True
+        field, at, sel = key.partition("@")
+        if not at or field not in SKILL_FIELDS:
+            return False
+        if sel == "all" or sel in skills:
+            return True
+        kind, _, val = sel.partition(":")
+        return (kind == "element" and val in ("fire", "light")) or (kind == "kw" and val in STATUSES) or (
+            kind == "target" and val in ("one", "all")) or (kind == "kind" and val in {x["kind"] for x in SK.values()})
+
+    def rows_ok(where, rows):
+        for i, r in enumerate(rows):
+            at = "%s row %d" % (where, i)
+            if r.get("on") not in ("own", "foe_any"):
+                err.append("%s: on %r" % (at, r.get("on")))
+            if r.get("when") not in WHENS:
+                err.append("%s: when %r" % (at, r.get("when")))
+            for k, v in r.get("if", {}).items():
+                if k not in IFS:
+                    err.append("%s: if %r" % (at, k))
+                if k in ("tgt_status", "att_status") and any(x not in STATUSES for x in ([v] if isinstance(v, str) else v)):
+                    err.append("%s: status %r" % (at, v))
+                if k == "skill" and any(x not in skills for x in v):
+                    err.append("%s: skill %r" % (at, v))
+                if k == "once" and v not in ("turn", "round", "fight"):
+                    err.append("%s: once %r" % (at, v))
+            for d in r.get("do", []):
+                if d.get("verb") not in VERBS:
+                    err.append("%s: verb %r" % (at, d.get("verb")))
+                for x in ([d["s"]] if isinstance(d.get("s"), str) else d.get("s", [])):
+                    if x not in STATUSES:
+                        err.append("%s: status %r" % (at, x))
+    for c in data["cards"]:
+        if c.get("kind") not in ("up", "knot") or c.get("cls") not in HEROES:
+            err.append("%s: kind or class" % c.get("id"))
+        for m in c.get("mods", []):
+            if not key_ok(m.get("key", "")):
+                err.append("%s: key %r" % (c["id"], m.get("key")))
+            ops = [o for o in ("add", "mul", "set") if o in m]
+            if len(ops) != 1 or len(m[ops[0]]) != c["cap"]:
+                err.append("%s: %r needs one of add, mul, set with one value a rank" % (c["id"], m.get("key")))
+        for n in c.get("needs", []):
+            if n not in {x["id"] for x in data["cards"]}:
+                err.append("%s: needs %r" % (c["id"], n))
+        rows_ok(c["id"], c.get("paints", []))
+    for e in data["evolutions"]:
+        if e.get("base") not in skills:
+            err.append("%s: base %r" % (e["id"], e.get("base")))
+        for n in e.get("needs", {}):
+            if n not in {x["id"] for x in data["cards"]}:
+                err.append("%s: needs %r" % (e["id"], n))
+        if e.get("deed") and e["deed"].get("count") not in DEEDS:
+            err.append("%s: deed %r" % (e["id"], e["deed"]))
+        for k in e.get("fields", {}):
+            if e.get("base") in SK and k not in SK[e["base"]]:
+                err.append("%s: field %r" % (e["id"], k))
+        rows_ok(e["id"], e.get("paints", []))
+    return err
+
+
+def card_mods(u):
+    """The modifiers u's cards put on it, card by card in the order taken, one value a rank."""
+    out = []
+    for cid, r in u.cards.items():
+        for m in CARDS[cid]["mods"]:
+            op = next(o for o in ("add", "mul", "set") if o in m)
+            out.append({"key": m["key"], op: m[op][r - 1]})
+    return out
+
 UP = {name: e for pool in UPS.values() for name, tag, e in pool}
 UP_TAG = {name: tag for pool in UPS.values() for name, tag, e in pool}
 # the simulated player's pick among the three offered: the first of its class's list
@@ -468,6 +583,7 @@ class Unit(R0.Unit):
         self.style, self.opp, self.portent = None, [], None     # a hero's style; the other side; the Seer's kept dice
         self.srank = 1                      # its style's rank (RANKS): I, II or III
         self.ups = {}                       # its upgrades and their ranks (UPGRADES)
+        self.cards, self.evos = {}, []      # its cards (id to rank, in the order taken) and evolutions (CARDS)
         self.base_mana, self.base_flips, self.base_cp = self.max_mana, self.flips_max, self.cp_max
         self.base_armour, self.base_ward, self.base_hp, self.base_sides = self.armour, self.wardn, self.max_hp, self.sides_max
 
@@ -482,6 +598,7 @@ class Unit(R0.Unit):
         self.cower, self.numb, self.surged, self.dawned = 0, 0, False, False
         self.stepped = self.paid = self.vigiled = self.raised = False      # a reaction used: this round (three), this fight
         self.stepped2, self.smites = False, 0       # a Warden's second Step In this round, smites this fight (RANKS)
+        self.grit_free = False              # the cards' GRIT_FREE used this fight
 
 
 # ---- one parameter lookup per unit (Dec 16)
@@ -500,9 +617,13 @@ class Unit(R0.Unit):
 PARAM_KEYS = ("POWER_USES", "GRIT", "GRIT_BELOW", "ONRUSH", "DRAW", "DRAW_BELOW", "DAYBREAK", "STEP_IN", "PAYBACK",
               "AFTERGLOW", "ECHO", "VIGIL", "VIGIL_AT", "VIGIL_MANA", "RAISE", "RAISE_USES", "FIRE_FROM", "FIRE_TO",
               "ICE_LOSE", "ICE_FROM", "ICE_TO", "BERSERK", "BERSERK_AT", "BERSERK_BOTH", "SMITE", "CRUSADE_COVER",
-              "JUG_MAX", "JUG_DMG", "JUG_ARMOUR", "SEER_LOW", "SEER_HIGH")
-STAT_KEYS = ("armour", "ward", "max_hp", "max_mana", "flips", "sides", "taken", "flow", "taunt")
-SKILL_FIELDS = ("mult", "cost", "turns", "chance")
+              "JUG_MAX", "JUG_DMG", "JUG_ARMOUR", "SEER_LOW", "SEER_HIGH",
+              "PAYBACK_HEAVY", "OVERHEAL_SHIELD", "DAWN_MEND", "GRIT_FREE")
+STAT_KEYS = ("armour", "ward", "max_hp", "max_mana", "flips", "sides", "taken", "flow", "taunt",
+             "crit_face", "heal", "shield")    # crit_face: the crit starts this many faces lower (never below 17);
+#                                              heal, shield: a share more on the heals and shields the unit makes
+SKILL_FIELDS = ("mult", "cost", "turns", "chance", "graze_kw", "rider_off")
+SELECTORS = ("element:", "kw:", "target:", "kind:")     # beside a skill's name and "all"
 
 
 def parts(base, ms):
@@ -572,9 +693,12 @@ def ustat(u, key, base):
 
 
 def skill_keys(skl, field):
-    keys = ["%s@%s" % (field, skl["name"]), "%s@kind:%s" % (field, skl["kind"]), "%s@all" % field]
+    keys = ["%s@%s" % (field, skl["name"]), "%s@kind:%s" % (field, skl["kind"]), "%s@all" % field,
+            "%s@target:%s" % (field, skl["target"])]
     if skl["element"]:
         keys.append("%s@element:%s" % (field, skl["element"]))
+    if skl["kw"]:
+        keys.append("%s@kw:%s" % (field, skl["kw"]))
     return keys
 
 
@@ -585,6 +709,32 @@ def sparam(u, skl, field):
 
 def sparts(u, skl, field):
     return parts(skl[field], mods_of(u, skill_keys(skl, field)))
+
+
+def mend_more(u):
+    """A share more on the heals u makes (a card's "heal"): 1.0 with none."""
+    h = ustat(u, "heal", 0)
+    return 1.0 + h if h else 1.0
+
+
+def shield_more(u):
+    h = ustat(u, "shield", 0)
+    return 1.0 + h if h else 1.0
+
+
+def vigil_amount(h):
+    """The Vigil's mend: h's Magic times VIGIL times its muls, in that order."""
+    b, mul = pparts(h, "VIGIL")
+    return int(h.magic * b * mul + 0.5)
+
+
+def mend(h, p, amt):
+    """h mends p by amt. With h's OVERHEAL_SHIELD what heals past full is a shield, up to that share of p's health."""
+    over = p.hp + amt - p.max_hp
+    p.hp = min(p.max_hp, p.hp + amt)
+    o = param(h, "OVERHEAL_SHIELD")
+    if o and over > 0:
+        p.shield, p.shield_t = max(p.shield, min(float(over), o * p.max_hp)), max(p.shield_t, 2)
 
 
 def restat(u):
@@ -689,6 +839,9 @@ def crit_from(att):
     frm = int(D["CRIT_FROM"])
     if D["LUCK_PER_FACE"] > 0:
         frm = min(frm, 20 - min(int(D["CRIT_FACES"]), int(att.a["luck"] // D["LUCK_PER_FACE"])))
+    cf = ustat(att, "crit_face", 0)        # a card's faces lower, never below 17
+    if cf:
+        frm = max(17, frm + int(cf))
     return frm
 
 
@@ -777,7 +930,7 @@ def rolled(att, tgt, skl, guard=None):
         mode -= 1
     small = _SMALL[((tgt.buffet > 0) + (att.side == 1 and chanted(att)), att.chill > 0 and not ice)]
     rider = skl["kw"] or (att.numbs and skl["name"] == "Rend")
-    rneed = None if spell or not rider else tgt.wardn + int(D["RIDER"]) - D["BONUS"]
+    rneed = None if spell or not rider else tgt.wardn + int(D["RIDER"]) - D["BONUS"] + sparam(att, skl, "rider_off")
     return spell, number - D["BONUS"], rneed, max(-1, min(1, mode)), small, off
 
 
@@ -875,7 +1028,7 @@ def kw_lands(skl, spell, deg, face, rneed, att=None):
     """Does the move's keyword land with this roll? A sure one (Lava Wave's Burn) lands with any blow that lands."""
     if sparam(att, skl, "chance") >= 1.0:
         return deg > MISS
-    if deg < HIT:
+    if deg < HIT and not (deg == GRAZE and sparam(att, skl, "graze_kw")):
         return False
     return spell or deg == CRIT or face >= rneed
 
@@ -1044,7 +1197,7 @@ def attack(att, targets, skl, rng, log, res):
             if h is not None:
                 h.vigiled = True
                 h.mana -= param(h, "VIGIL_MANA")
-                tgt.hp = min(tgt.max_hp, tgt.hp + int(h.magic * pparts(h, "VIGIL")[0] * pparts(h, "VIGIL")[1] + 0.5))
+                mend(h, tgt, vigil_amount(h))
                 if h.style == "dawn":
                     h.dawn = True
                 res["re"]["vigil"] += 1
@@ -1113,7 +1266,7 @@ def attack(att, targets, skl, rng, log, res):
         pay.paid = True
         res["re"]["payback"] += 1
         log and log("  %s: Payback" % pay.name)
-        attack(pay, [att], SK["Strike"], rng, log, res)
+        attack(pay, [att], SK["Heavy Blow"] if param(pay, "PAYBACK_HEAVY") else SK["Strike"], rng, log, res)
 
 
 # ---- the enemies
@@ -1320,7 +1473,7 @@ def choose_action(u, party, foes, state):
                 v, tgt = max(((attack_value(u, f, s, wake), f) for f in pool), key=lambda x: (x[0], -x[1].slot))
         elif k == "heal":
             b, mul = sparts(u, s, "mult")
-            amt = u.magic * b * mul
+            amt = u.magic * b * mul * mend_more(u)
 
             def worth_heal(p):
                 return min(amt, p.max_hp - p.hp) * (2.5 if doomed(p) else 1.2 if p.hp < 0.5 * p.max_hp else 0.5)
@@ -1330,12 +1483,12 @@ def choose_action(u, party, foes, state):
                 v, tgt = max(((worth_heal(p), p) for p in allies), key=lambda x: (x[0], -x[1].slot))
         elif k == "shield":
             b, mul = sparts(u, s, "mult")
-            amt = u.magic * b * mul
+            amt = u.magic * b * mul * shield_more(u)
             v, tgt = max(((min(amt, inc[id(p)]) * (2.0 if doomed(p) else 1.0) if p.shield == 0 else 0.0, p) for p in allies),
                          key=lambda x: (x[0], -x[1].slot))
         elif k == "bulwark":
             b, mul = sparts(u, s, "mult")
-            v = min(b * u.max_hp * mul, mine) * (2.0 if doomed(u) else 1.0) if u.shield == 0 else 0.0
+            v = min(b * u.max_hp * mul * shield_more(u), mine) * (2.0 if doomed(u) else 1.0) if u.shield == 0 else 0.0
         elif k == "taunt":
             if u.taunt == 0:
                 v = sum(one[id(p)] * (2.0 if doomed(p) else 0.6) for p in allies if p is not u) * 0.7
@@ -1348,7 +1501,7 @@ def choose_action(u, party, foes, state):
                 v = 0.2 * s["turns"] * sum(1.2 * max(p.power, p.magic) for p in allies)
         elif k == "revive":
             v = sum(0.6 * p.max_hp for p in party if p.hp <= 0) + sum(
-                min(u.magic * sparts(u, s, "mult")[0] * sparts(u, s, "mult")[1], p.max_hp - p.hp) * 0.8
+                min(u.magic * sparts(u, s, "mult")[0] * sparts(u, s, "mult")[1] * mend_more(u), p.max_hp - p.hp) * 0.8
                 for p in allies)
         if sparam(u, s, "cost") <= u.mana:
             if s["name"] == "Strike":
@@ -1411,6 +1564,11 @@ def daybreak(u, targets, rng, log, res):
             res["tr"]["cowed"] += 1
         log and log("  %s Daybreak %s: rolls %s%s, needs %d: %s" % (
             u.name, t.name, "/".join(str(d) for d in dice), flipped, need, "it cowers" if held else "it stands"))
+    if param(u, "DAWN_MEND"):               # a card's knot: Daybreak also mends each other ally by Vigil's amount
+        for p in u.team:
+            if p.hp > 0 and p is not u:
+                mend(u, p, vigil_amount(u))
+        log and log("    %s's Dawnward: the party is mended" % u.name)
     spent(u, res)
 
 
@@ -1419,7 +1577,10 @@ def act(u, party, foes, rng, state, log, res, again=False):
     quick = again               # a second action from an Onrush has no quick action of its own
     if not quick and u.cp == "Grit" and u.cp_uses > 0 and D["GRIT"] > 0 and u.hp < param(u, "GRIT_BELOW") * u.max_hp:
         quick = True
-        u.cp_uses -= 1
+        if param(u, "GRIT_FREE") and not u.grit_free and u.hp < u.max_hp / 3.0:
+            u.grit_free = True              # a card's knot: once a fight, Grit under a third costs no use
+        else:
+            u.cp_uses -= 1
         u.hp = min(u.max_hp, u.hp + int(param(u, "GRIT") * u.max_hp + 0.5))
         res["power"]["Grit"] += 1
         log and log("  %s: Grit (%d)" % (u.name, u.hp))
@@ -1459,24 +1620,24 @@ def act(u, party, foes, rng, state, log, res, again=False):
             attack(u, tgt if isinstance(tgt, list) else [tgt], s, rng, log, res)
         elif k in ("heal", "revive"):
             b, mul = sparts(u, s, "mult")
-            amt = int(u.magic * b * mul + 0.5)
+            amt = int(u.magic * b * mul * mend_more(u) + 0.5)
             if k == "revive":
                 for p in party:
                     if p.hp <= 0:
                         p.hp = int(0.3 * p.max_hp + 0.5)
                 allies = [p for p in party if p.hp > 0]
             for p in (allies if s["target"] == "allies" else [tgt]):
-                p.hp = min(p.max_hp, p.hp + amt)
+                mend(u, p, amt)
             if u.style == "dawn":
                 u.dawn = True
             log and log("  %s %s (%d each)" % (u.name, s["name"], amt))
         elif k == "shield":
             b, mul = sparts(u, s, "mult")
-            tgt.shield, tgt.shield_t = max(tgt.shield, u.magic * b * mul), sparam(u, s, "turns")
+            tgt.shield, tgt.shield_t = max(tgt.shield, u.magic * b * mul * shield_more(u)), sparam(u, s, "turns")
             log and log("  %s %s on %s" % (u.name, s["name"], tgt.name))
         elif k == "bulwark":
             b, mul = sparts(u, s, "mult")
-            u.shield, u.shield_t = max(u.shield, b * u.max_hp * mul), sparam(u, s, "turns")
+            u.shield, u.shield_t = max(u.shield, b * u.max_hp * mul * shield_more(u)), sparam(u, s, "turns")
             log and log("  %s %s" % (u.name, s["name"]))
         elif k in ("cover", "bastion"):
             for p in allies:
@@ -1961,6 +2122,10 @@ def of_use(p, key, names):
             return any(SK[n]["element"] == val for n in names)
         if kind == "kind" and val:
             return any(SK[n]["kind"] == val for n in names)
+        if kind == "kw" and val:
+            return any(SK[n]["kw"] == val for n in names)
+        if kind == "target" and val:
+            return any(SK[n]["kind"] == "attack" and SK[n]["target"] == val for n in names)
         return sel in names
     what, val = OWNER.get(key, (None, None))
     if what == "react":
@@ -1969,6 +2134,8 @@ def of_use(p, key, names):
         return p.cp is not None if val is None else p.cp == val
     if what == "kind":
         return any(SK[n]["kind"] == val for n in names)
+    if what == "kinds":
+        return any(SK[n]["kind"] in val for n in names)
     return True                         # mana, flips, less damage taken, a style's number
 
 
@@ -2158,6 +2325,11 @@ def run(kind, rng, fails_allowed=2, seen=None):
         if st["kind"] != "normal":
             saved = snap(i)
     return dict(cleared=27, mins=mins, lost_at=lost_at, bought=state["bought"], tally=tally)
+
+
+_ERR = card_errors(CARD_DATA)
+if _ERR:
+    raise ValueError("rules/content/cards.json names what the model does not know: " + "; ".join(_ERR))
 
 
 # ---- the commands

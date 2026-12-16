@@ -692,6 +692,37 @@ M.restat(wall)
 check("taken, armour and flips on the unit itself", (round(M.damage(zz, wall, M.SK["Bite"]) / hit, 9), wall.armour, wall.flips_max),
       (0.75, wall.base_armour - 2, 0))
 
+# ---- cards that paint (Dec 16, prompt C1): the file, the loader and its modifiers
+import copy as _copy
+check("the card file: 28 cards and 4 evolutions, every name known to the model",
+      (len(M.CARDS), len(M.EVOS), M.card_errors(M.CARD_DATA)), (28, 4, []))
+bad = _copy.deepcopy(M.CARD_DATA)
+bad["cards"][0]["mods"][0]["key"] = "mult@colour:red"
+bad["cards"][1]["paints"][0]["do"][0]["verb"] = "push"
+bad["cards"][4]["paints"][0]["if"]["tgt_status"] = ["wet"]
+bad["evolutions"][0]["base"] = "Ice Spear"
+check("... and a file that names an unknown key, verb, status or skill is refused", len(M.card_errors(bad)), 4)
+mk = M.hero("Mage", 9)
+mk.cards = {"Kindle": 3, "Frostbite": 2}
+mk.mods = M.card_mods(mk)
+check("a card's modifiers, one value a rank, in the order taken", mk.mods,
+      [{"key": "mult@element:fire", "mul": 1.3}, {"key": "turns@element:fire", "add": 1},
+       {"key": "graze_kw@kw:chill", "set": 1}, {"key": "turns@kw:chill", "add": 1}])
+check("... @kw:chill reaches Frost Bolt's turns and graze_kw", (M.sparam(mk, M.SK["Frost Bolt"], "turns"),
+      M.sparam(mk, M.SK["Frost Bolt"], "graze_kw"), M.sparam(mk, M.SK["Fireball"], "graze_kw")), (M.SK["Frost Bolt"]["turns"] + 1, 1, 0))
+check("... a chill lands on a graze with graze_kw, not without", (M.kw_lands(M.SK["Frost Bolt"], True, GRAZE, 3, None, mk),
+      M.kw_lands(M.SK["Frost Bolt"], True, GRAZE, 3, None)), (True, False))
+wk = M.hero("Warrior", 9)
+wk.mods = [{"key": "mult@target:one", "mul": 1.2}]
+check("@target:one reaches a one-target blow and not a blow on several",
+      (M.sparam(wk, M.SK["Heavy Blow"], "mult"), M.sparam(wk, M.SK["Cleave"], "mult")), (M.SK["Heavy Blow"]["mult"] * 1.2, M.SK["Cleave"]["mult"]))
+plain_from = M.crit_from(wk)
+wk.mods = [{"key": "crit_face", "add": -2}]
+check("crit_face: the crit starts lower, never below 17", M.crit_from(wk), max(17, plain_from - 2))
+bash_need = M.rolled(wk, zz, M.SK["Shield Bash"])[2]
+wk.mods = [{"key": "rider_off@Shield Bash", "add": -3}]
+check("rider_off: the rider is read against its number less 3", M.rolled(wk, zz, M.SK["Shield Bash"])[2], bash_need - 3)
+
 # ---- the earlier states still play the same under their named sets
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for name in ("core", "slice1", "slice2", "slice3", "slice4"):
