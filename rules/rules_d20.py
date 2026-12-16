@@ -653,7 +653,7 @@ def mods_of(u, keys):
     if u is None:
         return []
     ms = u.mods
-    if D["TRADES"] and u.style in TRADE and TRADE[u.style].get("worn"):     # a style's price, on whoever wears it
+    if trades() and u.style in TRADE and TRADE[u.style].get("worn"):     # a style's price, on whoever wears it
         ms = ms + TRADE[u.style]["worn"]
     return [m for m in ms if m["key"] in keys] if ms else []
 
@@ -711,6 +711,17 @@ def sparam(u, skl, field):
 
 def sparts(u, skl, field):
     return parts(skl[field], mods_of(u, skill_keys(skl, field)))
+
+
+def trades():
+    """Is a subclass's price paid? TRADES, or CARDS (a hero that starts in a subclass pays it)."""
+    return bool(D["TRADES"] or D["CARDS"])
+
+
+def seen_turns(u, s):
+    """The turns of a skill's keyword as the simulated player values it: with CARDS its holder's (a card's longer Burn
+    or Chill), else the skill's own, as the model has always played it."""
+    return sparam(u, s, "turns") if D["CARDS"] else s["turns"]
 
 
 def mend_more(u):
@@ -1691,11 +1702,11 @@ def attack_value(u, f, s, wake=True):
         if s["kw"] == "stagger" and f.steady == 0 and not f.stag:
             v += ch * (stagger_worth(f, u.team) if D["STAGGER_SOFT"] else 1.2 * max(f.power, f.magic))
         elif s["kw"] == "burn" and f.burn_t == 0:
-            v += ch * min(f.hp, K["BURN_MULT"] * u.magic * s["turns"])
+            v += ch * min(f.hp, K["BURN_MULT"] * u.magic * seen_turns(u, s))
         elif s["kw"] == "chill" and f.chill == 0:       # a d4 off its rolls: about an eighth of what it would do
-            v += ch * s["turns"] * 0.125 * max(f.power, f.magic) * f.acts()
+            v += ch * seen_turns(u, s) * 0.125 * max(f.power, f.magic) * f.acts()
         elif s["kw"] == "buffet" and f.buffet == 0:     # about two more blows a round land on it, each a d4 better
-            v += ch * min(f.hp, s["turns"] * 2.0 * 0.125 * max(u.power, u.magic) * 1.3)
+            v += ch * min(f.hp, seen_turns(u, s) * 2.0 * 0.125 * max(u.power, u.magic) * 1.3)
     if f.aura and any(x.hp > 0 and x is not f for x in f.team):
         return v * D["P_WITCH"]         # a witch who chants for the others is the first target
     return v * (1.15 if f.t.get("heals") else 1.0)
@@ -1725,7 +1736,8 @@ def choose_action(u, party, foes, state):
             v = 0.0
             for f in und:
                 spell, c = odds(u, f, SK["Daybreak"])
-                v += (c[0] + c[1]) * D["DAYBREAK"] * 0.65 * shown(f, party)    # the class number: its upgrades unseen
+                v += (c[0] + c[1]) * (param(u, "DAYBREAK") if D["CARDS"] else D["DAYBREAK"]) * 0.65 * shown(f, party)
+                # (without CARDS the class number, the Dec 13 upgrades unseen, as the model has always played it)
             consider(v, "power", SK["Daybreak"], und)
     for s in kit:
         k = s["kind"]
@@ -2170,7 +2182,7 @@ def known(tmpl, level):
 def template(name, style=None):
     """A hero class's template; a subclass's (TRADES) without the skill it gives up, and with any it learns early."""
     t = HEROES[name]
-    tr = TRADE.get(style) if D["TRADES"] and style else None
+    tr = TRADE.get(style) if trades() and style else None
     if not tr or not (tr.get("lose") or tr.get("early")):
         return t
     kit = [(1 if n == tr.get("early") else lv, n) for lv, n in t["kit"] if n != tr.get("lose")]
@@ -2203,7 +2215,7 @@ def hero(name, level):
     if D["CARRY"]:
         u.kit = [SK[n] for n in carried(name, level, style)]
     u.style = style
-    tr = TRADE.get(style) if D["TRADES"] and style else None
+    tr = TRADE.get(style) if trades() and style else None
     if tr:                              # a subclass gives something up: kit changes, then its numbers (TRADE)
         if "react" in tr:
             u.react = tr["react"]
@@ -2672,7 +2684,7 @@ def run(kind, rng, fails_allowed=2, seen=None):
         if st["stage"] >= D["STYLE_FROM"]:
             for dd in res["deeds"]:
                 tally["deed_at"].setdefault(dd, st["stage"])
-            if D["STYLES"]:
+            if D["STYLES"] and not D["CARDS"]:     # CARDS: no style mid-run (the deeds still count, in deed_at)
                 if D["RANKS"]:          # a style worn before this fight climbs when its deed is done again
                     climb(party, state, res["deeds"], tally)
                 take_styles(party, state, res["deeds"], tally, st["stage"])
@@ -2707,7 +2719,7 @@ def run(kind, rng, fails_allowed=2, seen=None):
                 state["camps2"] += 1
                 if state["camps2"] >= 3:                        # the Seer's deed: a third camp in act 2 or later
                     tally["deed_at"].setdefault("seer", st["stage"])
-                    if D["STYLES"]:
+                    if D["STYLES"] and not D["CARDS"]:
                         if D["RANKS"]:
                             climb(party, state, {"seer"}, tally)
                         take_styles(party, state, {"seer"}, tally, st["stage"])
