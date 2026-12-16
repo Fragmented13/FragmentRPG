@@ -271,7 +271,7 @@ public final class Sim {
                         + Fmt.f(minsFull / Math.max(1, acts[2]), 5, 1) + " min, any run " + Fmt.f(minsAll / n, 5, 1) + "   losses: normal "
                         + Fmt.f(100.0 * lost[0] / tot, 2, 0) + "% mini " + Fmt.f(100.0 * lost[1] / tot, 2, 0) + "% boss "
                         + Fmt.f(100.0 * lost[2] / tot, 2, 0) + "%");
-                if (k.omens() || k.AURA == 2) {         // (B1) what the Omens did, and Guard's share of the party's actions
+                if (k.omens() || k.AURA == 2 || k.CHIEF_WILD == 2) {      // (B1) what the Omens did, and Guard's share of the party's actions
                     out.accept("        B1, a run: Omens " + Fmt.f((double) b1.omens / n, 0, 2) + " (Bursts " + Fmt.f((double) b1.bloats / n, 0, 2)
                             + "), broken by pips " + Fmt.f((double) b1.omenPips / n, 0, 2) + ", by a Stagger " + Fmt.f((double) b1.omenStaggers / n, 0, 2)
                             + ", landed " + Fmt.f((double) b1.omenLanded / n, 0, 2) + "; blows landed on a Guard " + b1.omenGuarded + " of "
