@@ -752,6 +752,224 @@ def card_mark():
     return p.finish(**f)
 
 
+# ------------------------------------------------------------------------------------------------- the Ranger (night K2)
+# Her class cell, her six skills and her power (Dec 16, night K2): wood browns, fletching greens, steel heads; Skyfall
+# dark blue and white. Her Strike keeps paint3.arrow (Skill_Shot), so none of these is one arrow on green through rings.
+FLETCH = [(6, 26, 14), (16, 62, 24), (34, 104, 30), (72, 150, 40), (126, 196, 66), (190, 232, 120), (240, 255, 210)]
+NIGHT = [(4, 6, 22), (10, 16, 46), (20, 32, 82), (40, 60, 128), (80, 108, 180), (150, 180, 232), (228, 238, 255)]
+G_FOREST = ((6, 20, 12), (30, 84, 40))
+G_NIGHT = ((3, 4, 16), (18, 28, 76))
+
+
+def shaft(p, tail, tip, seed, w=0.017, head=0.19, hw=0.085, vane=0.24, vw=0.085, fletch=FLETCH, headc=STEEL, nock=True,
+          glow_head=None, vanes=True):
+    """An arrow from its nock (tail) to its point (tip), in the manner of paint3.arrow: a wooden shaft, two cut vanes,
+    a steel head split along its spine so the light takes one half. Sizes are in the picture's units."""
+    L = math.hypot(tip[0] - tail[0], tip[1] - tail[1])
+    pt = lambda s, o: B.along(tail, tip, s, o)
+    hs = 1 - head / L                                       # where the head starts
+    sh = B.mask([pt(0.0, w), pt(hs + 0.01, w), pt(hs + 0.01, -w), pt(0.0, -w)], 0.0015, seed)
+    p.form(sh, WOOD, "pillow", r=0.02, lo=0.15, hi=0.95, seam=3.5, under=0.4)
+    if vanes:
+        v = vane / L
+        for k, sg in enumerate((1, -1)):
+            m = B.mask([pt(0.02, w * 0.7 * sg), pt(0.0, vw * sg), pt(v * 0.45, vw * 1.08 * sg), pt(v * 0.55, vw * 0.80 * sg),
+                        pt(v * 0.80, vw * 1.02 * sg), pt(v, w * 0.7 * sg)], 0.002, seed + 2 + k)
+            lit_side = toward_light(pt(v / 2, 0), pt(v / 2, vw * sg)) > 0
+            p.facet(m, fletch, 0.86 if lit_side else 0.46, 0.60 if lit_side else 0.22, 90, edge=(0.008, 0.12, -0.10), seam=3.0, under=0.3)
+            for j, s_ in enumerate((0.30, 0.62, 0.86)):
+                s_ *= v
+                p.shade(B.mask([pt(s_, w * sg), pt(s_ - 0.12 * v, vw * 0.95 * sg), pt(s_ - 0.09 * v, vw * sg), pt(s_ + 0.03 * v, w * sg)], 0,
+                               seed + 6 + j + 3 * k), 0.30, clip=m)
+    if nock:
+        p.form(B.mask([pt(-0.01, w * 1.05), pt(0.035, w * 1.05), pt(0.035, -w * 1.05), pt(-0.01, -w * 1.05)], 0.001, seed + 12), GOLD,
+               "pillow", r=0.02, lo=0.2, hi=0.9, seam=2.5)
+    tipp, neck, bl, br = pt(1.0, 0.0), pt(hs, 0.0), pt(hs - 0.05 * head / L, -hw), pt(hs - 0.05 * head / L, hw)
+    if glow_head:
+        p.behind(B.blur(B.mask(B.blob(*pt(1 - 0.45 * head / L, 0.0), head * 0.95, 10, 0.1, seed + 13), 0), 14), glow_head, 0.75)
+    hl, hd = B.mask([neck, bl, tipp], 0.002, seed + 14), B.mask([neck, tipp, br], 0.002, seed + 15)
+    hm = np.maximum(hl, hd)
+    p.under(hm, 0.4)
+    p.seam(hm, 3.5, (10, 14, 30))
+    up = toward_light(pt(hs, 0.0), pt(hs, -hw)) > 0
+    p.facet(hl, headc, 0.94 if up else 0.42, 0.70 if up else 0.18, 90, edge=(0.010, 0.10 if up else 0.0, -0.06))
+    p.facet(hd, headc, 0.42 if up else 0.94, 0.18 if up else 0.70, 90, edge=(0.010, 0.0 if up else 0.10, -0.06))
+    p.light(B.mask([pt(hs + 0.01, -0.005), pt(hs + 0.01, 0.005), tipp], 0, seed + 16), headc[6], 0.9, clip=hm)
+    p.form(B.mask([pt(hs - 0.03, w * 1.6), pt(hs + 0.012, w * 1.6), pt(hs + 0.012, -w * 1.6), pt(hs - 0.03, -w * 1.6)], 0.001, seed + 17),
+           LEATHER, "pillow", r=0.02, lo=0.1, hi=0.8, seam=2.5)
+    return hm
+
+
+def ranger_class():
+    """The Ranger: a recurve bow drawn to full, an arrow on the string aimed to the upper right, on forest green."""
+    p = ground(G_FOREST, 81, focus=(0.56, 0.44), rays=9, streak=(-45, 0.16))
+    d = (math.cos(math.radians(-45)), math.sin(math.radians(-45)))
+    G, R = (0.54, 0.46), 0.50
+    O = (G[0] - R * d[0], G[1] - R * d[1])
+    a0, a1 = -45 - 58, -45 + 58
+    tip = lambda a, r=R: (O[0] + r * math.cos(math.radians(a)), O[1] + r * math.sin(math.radians(a)))
+    t1, t2 = tip(a0), tip(a1)
+    N_ = (G[0] - 0.42 * d[0], G[1] - 0.42 * d[1])                       # the nock point, drawn back
+    for k, (a, b) in enumerate([(t1, N_), (N_, t2)]):                    # the string, behind the bow's limbs
+        m = B.mask([B.along(a, b, 0, 0.010), B.along(a, b, 1, 0.010), B.along(a, b, 1, -0.010), B.along(a, b, 0, -0.010)], 0, 5 + k)
+        p.form(m, BONE, "pillow", r=0.01, lo=0.55, hi=1.0, seam=2.5)
+    limb = B.mask(B.arc(O[0], O[1], R - 0.052, R + 0.052, a0, a1, n=16, taper=(0.70, 0.70), bulge=0.12), 0.002, 1)
+    p.behind(B.blur(limb, 9), (150, 240, 130), 0.35)
+    p.form(limb, WOOD, "pillow", r=0.03, lo=0.12, hi=0.98, seam=4.0, under=0.5, gloss=(0.975, WOOD[6]))
+    for k, a in enumerate((a0, a1)):                                     # the tips, capped in gold
+        p.form(B.mask(B.blob(*tip(a), 0.030, 7, 0.05, 20 + k), 0.001, 20 + k), GOLD, "pillow", r=0.03, lo=0.2, hi=1.0, seam=3.0, under=0.4)
+    grip = B.mask(B.arc(O[0], O[1], R - 0.066, R + 0.066, -45 - 9, -45 + 9, n=4, taper=(0, 0)), 0.001, 30)
+    p.form(grip, LEATHER, "pillow", r=0.02, lo=0.1, hi=0.85, seam=3.0, under=0.4)
+    for k, aa in enumerate((-51, -45, -39)):
+        p.shade(B.mask(B.arc(O[0], O[1], R - 0.066, R + 0.066, aa - 0.6, aa + 0.6, n=2, taper=(0, 0)), 0, 31 + k), 0.45, clip=grip)
+    shaft(p, N_, (N_[0] + 0.80 * d[0], N_[1] + 0.80 * d[1]), 40, w=0.020, head=0.17, hw=0.080, vane=0.19, vw=0.075)
+    return p.finish(edge=0.024, edge_col=(4, 16, 8), glow=((140, 240, 120), 30, 0.38), bloom=0.40, stars=[(0.86, 0.15, 0.06)])
+
+
+def aimed_shot():
+    """Aimed Shot: one arrow flying level to the right, its head lit white-gold, the air drawn in long lines behind."""
+    p = ground(G_GOLD, 82, focus=(0.80, 0.48), rays=10, streak=(0, 0.30))
+    for k, (y, x0, ww) in enumerate([(0.32, 0.06, 0.010), (0.66, 0.10, 0.010), (0.40, 0.02, 0.006), (0.58, 0.04, 0.006)]):
+        p.behind(B.mask([(x0, y - ww), (0.62, y), (x0, y + ww)], 0.001, 60 + k), (255, 224, 150), 0.55)
+    shaft(p, (0.06, 0.52), (0.88, 0.46), 10, w=0.020, head=0.24, hw=0.105, vane=0.26, vw=0.095, headc=PALE, glow_head=(255, 240, 190))
+    return p.finish(edge=0.024, edge_col=(30, 12, 6), glow=((255, 214, 120), 30, 0.42), bloom=0.55, stars=[(0.86, 0.465, 0.13)],
+                    star_col=(255, 248, 220))
+
+
+def pinning_shot():
+    """Pinning Shot: an arrow driven steeply into the ground through a foe's shadow, which is held there, dazed."""
+    p = ground(G_DUSK, 83, focus=(0.46, 0.60), rays=8)
+    floor = B.mask([(0.0, 0.60), (1.0, 0.56), (1.0, 0.90), (0.0, 0.90)], 0.004, 1)
+    p.behind(floor, (40, 22, 52), 0.65)
+    shadow = [(0.10, 0.70), (0.20, 0.62), (0.36, 0.60), (0.44, 0.54), (0.52, 0.56), (0.56, 0.62), (0.74, 0.62), (0.90, 0.68), (0.82, 0.76),
+              (0.62, 0.80), (0.40, 0.81), (0.20, 0.78)]
+    sm = B.mask(shadow, 0.004, 2)
+    p.form(sm, [(4, 2, 12), (10, 6, 24), (20, 12, 40), (34, 20, 60), (54, 34, 86), (80, 56, 116), (120, 96, 160)], "soft", r=0.08, lo=0.0,
+           hi=0.45, seam=3.0, edge=(0.010, 0.25, 0.0))
+    for k, (x, y) in enumerate([(0.30, 0.68), (0.40, 0.67)]):            # its eyes, wide
+        p.glowing(B.mask(B.blob(x, y, 0.022, 6, 0.05, 10 + k, ry=0.014), 0), AMBER, r=0.014, lo=0.55, hi=1.0)
+    for k, a in enumerate(range(0, 360, 60)):                              # the dazed ring round the pin
+        c = (0.52 + 0.20 * math.cos(math.radians(a)), 0.70 + 0.06 * math.sin(math.radians(a)))
+        p.glowing(B.mask(B.star(c[0], c[1], 0.030, 0.008, 4, rot=0.2 * k), 0), LILAC, r=0.012, lo=0.55, hi=1.0)
+    crack = B.mask(B.blob(0.52, 0.70, 0.05, 7, 0.2, 30, ry=0.022), 0.002, 30)
+    p.form(crack, [(4, 2, 10)] * 3 + [(16, 10, 24)] * 4, "soft", r=0.02, lo=0.0, hi=0.4)
+    shaft(p, (0.86, 0.04), (0.52, 0.72), 40, w=0.026, head=0.17, hw=0.095, vane=0.26, vw=0.11)
+    return p.finish(edge=0.024, edge_col=(10, 4, 24), glow=((200, 170, 255), 28, 0.34), bloom=0.42)
+
+
+def arrow_rain():
+    """Arrow Rain: five arrows coming down together on the back rank, points down, a little dust where the first land."""
+    p = ground(G_EARTH, 84, focus=(0.5, 0.82), rays=0, streak=(80, 0.22))
+    rows = [(0.18, 0.06, 0.52), (0.40, -0.02, 0.62), (0.62, 0.10, 0.70), (0.84, 0.00, 0.56), (0.50, 0.30, 0.86)]
+    for k, (x, y0, y1) in enumerate(rows):
+        tilt = 0.06
+        p.behind(B.mask([(x + tilt * 1.6 - 0.006, y0 - 0.12), (x + tilt * (y1 - y0) / 0.6 + 0.0, y1 - 0.20), (x + tilt * 1.6 + 0.006, y0 - 0.12)],
+                        0.001, 70 + k), (255, 220, 160), 0.35)
+        shaft(p, (x + tilt, y0), (x, y1), 10 + 20 * k, w=0.015, head=0.13, hw=0.058, vane=0.15, vw=0.058)
+    dots(p, [(0.44, 0.86, 0.020), (0.57, 0.85, 0.016), (0.38, 0.82, 0.012)], AMBER, 90)
+    return p.finish(edge=0.024, edge_col=(20, 10, 6), glow=((255, 200, 120), 28, 0.34), bloom=0.40)
+
+
+def quarry():
+    """Quarry: the hunter's eye opened on her mark, gold with a slit, held in the four corners of a sight."""
+    p = ground(G_MOSS, 85, focus=(0.5, 0.5), rays=10)
+    eye = [(0.12, 0.50), (0.26, 0.36), (0.42, 0.29), (0.58, 0.29), (0.74, 0.36), (0.88, 0.50), (0.74, 0.64), (0.58, 0.71), (0.42, 0.71),
+           (0.26, 0.64)]
+    em = B.mask(eye, 0.003, 1)
+    p.behind(B.blur(B.mask(B.grow(eye, 0.5, 0.5, 1.18), 0), 10), (220, 240, 150), 0.40)
+    p.form(em, BONE, "soft", r=0.10, lo=0.25, hi=0.95, seam=4.0, under=0.5, edge=(0.012, 0.18, -0.10))
+    iris = B.mask(B.blob(0.50, 0.50, 0.185, 14, 0.02, 2), 0.002, 2) * em
+    p.glowing(iris, AMBER, r=0.13, lo=0.30, hi=1.0, bands=3, soft=0.5, seam=3.0)
+    for k in range(12):                                                    # the iris's spokes
+        a = math.radians(k * 30 + 8)
+        p.shade(B.mask([(0.5 + 0.09 * math.cos(a - 0.05), 0.5 + 0.09 * math.sin(a - 0.05)), (0.5 + 0.17 * math.cos(a), 0.5 + 0.17 * math.sin(a)),
+                        (0.5 + 0.09 * math.cos(a + 0.05), 0.5 + 0.09 * math.sin(a + 0.05))], 0, 20 + k), 0.30, clip=iris)
+    pupil = B.mask(B.leaf((0.50, 0.335), (0.50, 0.665), 0.05, 0.0, fat=0.5, n=6), 0.001, 3)
+    p.lay(pupil, np.ones((N, N, 3), np.float32) * np.array([0.03, 0.02, 0.05], np.float32))
+    p.light(B.mask(B.blob(0.44, 0.43, 0.035, 7, 0.05, 4), 0.001, 4), (255, 255, 240), 0.95, clip=em, hot=0.9)
+    for k, (cx, cy, sx, sy) in enumerate([(0.10, 0.10, 1, 1), (0.90, 0.10, -1, 1), (0.10, 0.90, 1, -1), (0.90, 0.90, -1, -1)]):
+        L = [(cx, cy), (cx + 0.20 * sx, cy), (cx + 0.20 * sx, cy + 0.05 * sy), (cx + 0.05 * sx, cy + 0.05 * sy), (cx + 0.05 * sx, cy + 0.20 * sy),
+             (cx, cy + 0.20 * sy)]
+        p.glowing(B.mask(L, 0.001, 30 + k), AMBER, r=0.02, lo=0.55, hi=1.0, seam=2.5)
+    return p.finish(edge=0.024, edge_col=(6, 16, 8), glow=((230, 220, 120), 30, 0.40), bloom=0.48)
+
+
+def foe(p, cx, base, h, seed, k=1.0):
+    """A foe as a shape against the light: a round head over broad shoulders, cut in dark stone, rimmed on the lit side,
+    two red eyes."""
+    w = h * 0.58
+    body = [(cx - w, base), (cx - w * 0.96, base - h * 0.34), (cx - w * 0.70, base - h * 0.52), (cx - w * 0.22, base - h * 0.58),
+            (cx + w * 0.22, base - h * 0.58), (cx + w * 0.70, base - h * 0.52), (cx + w * 0.96, base - h * 0.34), (cx + w, base)]
+    shade_ = [(6, 8, 20), (14, 18, 38), (26, 32, 60), (40, 50, 86), (62, 76, 118), (96, 112, 156), (150, 166, 206)]
+    m = B.mask(body, 0.003, seed)
+    p.form(m, shade_, "soft", r=0.08, lo=0.05, hi=0.70 * k, seam=3.5, under=0.4, edge=(0.012, 0.40, -0.05))
+    hd = B.mask(B.blob(cx, base - h * 0.80, h * 0.21, 11, 0.04, seed + 1), 0.002, seed + 1)
+    p.form(hd, shade_, "soft", r=0.08, lo=0.05, hi=0.75 * k, seam=3.5, under=0.45, edge=(0.012, 0.40, -0.05))
+    for j, sx in enumerate((-1, 1)):
+        p.glowing(B.mask(B.blob(cx + sx * h * 0.08, base - h * 0.80, h * 0.035, 6, 0.05, seed + 3 + j, ry=h * 0.022), 0), RIP, r=0.012, lo=0.6, hi=1.0)
+    return np.maximum(m, hd)
+
+
+def piercing_shot():
+    """Piercing Shot: one arrow through two foes standing in a line, a white wake where it passed through each."""
+    p = ground(G_STEEL, 86, focus=(0.80, 0.50), streak=(0, 0.26))
+    foe(p, 0.70, 0.98, 0.56, 1, 0.8)                                       # the one behind
+    foe(p, 0.34, 1.04, 0.74, 2, 1.0)                                       # the one in front
+    shaft(p, (0.02, 0.62), (0.97, 0.56), 10, w=0.018, head=0.17, hw=0.075, vane=0.20, vw=0.08)
+    for k, (x, y) in enumerate([(0.34, 0.605), (0.70, 0.583)]):           # where it went through: a white tear
+        b = B.mask(B.star(x, y, 0.085, 0.020, 4, rot=0.785), 0.0, 20 + k)
+        p.glowing(b, PALE, r=0.02, lo=0.6, hi=1.0, hot=1.0)
+    return p.finish(edge=0.024, edge_col=(6, 8, 26), glow=((150, 200, 255), 28, 0.38), bloom=0.50)
+
+
+def skyfall():
+    """Skyfall, her Signature: a storm of white arrows falling out of a dark sky, a cloud bank over them, light where
+    they strike."""
+    p = ground(G_NIGHT, 87, focus=(0.5, 0.92), rays=12, lift=1.1)
+    rng = np.random.default_rng(87)
+    cloud = [(0.0, 0.0), (1.0, 0.0), (1.0, 0.20), (0.88, 0.26), (0.76, 0.22), (0.64, 0.28), (0.50, 0.24), (0.36, 0.29), (0.24, 0.23), (0.12, 0.27),
+             (0.0, 0.22)]
+    p.behind(B.blur(B.mask(B.grow(cloud, 0.5, 0.0, 1.0, 1.25), 0), 8), (120, 150, 230), 0.35)
+    cm = B.mask(cloud, 0.004, 1)
+    for k, x in enumerate(np.linspace(0.02, 0.98, 8)):                     # the cloud's knobs
+        cm = np.maximum(cm, B.mask(B.blob(x, 0.15 + 0.06 * (k % 2), 0.11, 9, 0.15, 10 + k), 0.003, 10 + k))
+    p.form(cm, NIGHT, "soft", r=0.10, lo=0.10, hi=0.85, seam=3.0, edge=(0.014, 0.30, -0.05))
+    p.glowing(B.mask(B.blob(0.40, 0.97, 0.26, 12, 0.1, 5, ry=0.07), 0.003, 5), PALE, r=0.05, lo=0.4, hi=1.0, hot=0.8)
+    arrows = [(0.12, 0.34, 0.18), (0.30, 0.30, 0.20), (0.70, 0.30, 0.20), (0.88, 0.34, 0.18), (0.18, 0.58, 0.18), (0.80, 0.58, 0.20),
+              (0.30, 0.80, 0.14), (0.66, 0.80, 0.14), (0.50, 0.52, 0.56)]      # the last: the great one down the middle
+    d = (-0.22, 1.0)
+    dn = math.hypot(*d)
+    d = (d[0] / dn, d[1] / dn)
+    for k, (x, y, L) in enumerate(arrows):
+        tail, tip = (x - d[0] * L * 0.5, y - d[1] * L * 0.5), (x + d[0] * L * 0.5, y + d[1] * L * 0.5)
+        p.behind(B.mask([B.along(tail, tip, -0.9, 0.004), B.along(tail, tip, 0.2, 0.0), B.along(tail, tip, -0.9, -0.004)], 0.0, 40 + k), (210, 228, 255), 0.55)
+        q = 1.8 if L > 0.4 else 1.0
+        hs = 1 - 0.10 * q / L
+        m = B.mask([B.along(tail, tip, 0.0, 0.016 * q), B.along(tail, tip, hs, 0.016 * q), B.along(tail, tip, hs, 0.042 * q), B.along(tail, tip, 1.0, 0.0),
+                    B.along(tail, tip, hs, -0.042 * q), B.along(tail, tip, hs, -0.016 * q), B.along(tail, tip, 0.0, -0.016 * q)], 0.001, 60 + k)
+        p.glowing(m, PALE, r=0.016, lo=0.55, hi=1.0, hot=0.9, seam=2.5)
+    return p.finish(edge=0.024, edge_col=(2, 4, 18), glow=((160, 200, 255), 30, 0.44), bloom=0.58,
+                    stars=[(0.86, 0.40, 0.05), (0.10, 0.66, 0.04)])
+
+
+def steady():
+    """Steady, her power: a held breath. An arrow laid dead level, and under it a level's glass with its bubble set
+    in the middle, between two marks."""
+    p = ground(G_LEAF, 88, focus=(0.5, 0.62), rays=0, streak=(0, 0.18))     # not teal: Guard, beside it on the bar, is teal
+    shaft(p, (0.18, 0.32), (0.94, 0.32), 10, w=0.020, head=0.17, hw=0.078, vane=0.21, vw=0.085)
+    tube = [(0.12, 0.60), (0.16, 0.54), (0.84, 0.54), (0.88, 0.60), (0.88, 0.70), (0.84, 0.76), (0.16, 0.76), (0.12, 0.70)]
+    frame_ = [(0.06, 0.58), (0.12, 0.48), (0.88, 0.48), (0.94, 0.58), (0.94, 0.72), (0.88, 0.82), (0.12, 0.82), (0.06, 0.72)]
+    fm = B.mask(frame_, 0.002, 1)
+    p.form(fm, WOOD, "chisel", r=0.03, lo=0.10, hi=0.92, edge=(0.012, 0.22, -0.18), seam=4.0, under=0.5)
+    tm = B.mask(tube, 0.002, 2)
+    p.glowing(tm, AMBER, r=0.10, lo=0.35, hi=0.95, seam=3.0)
+    bub = B.mask(B.blob(0.50, 0.65, 0.085, 12, 0.02, 3, ry=0.060), 0.001, 3)
+    p.form(bub, GLASS, "pillow", r=0.06, lo=0.40, hi=1.0, gloss=(0.97, (255, 255, 255)), hot=0.6)
+    for k, x in enumerate((0.385, 0.615)):
+        p.form(B.mask([(x - 0.012, 0.54), (x + 0.012, 0.54), (x + 0.012, 0.76), (x - 0.012, 0.76)], 0.0, 4 + k), WOOD, "chisel", r=0.01, lo=0.05, hi=0.5)
+    return p.finish(edge=0.024, edge_col=(4, 16, 8), glow=((255, 220, 120), 30, 0.38), bloom=0.44)
+
+
 NAMES = {"class_tank": class_tank, "class_warrior": class_warrior, "class_healer": class_healer, "blade": blade, "sceptre": sceptre,
          "heavy_blow": heavy_blow, "cleave": cleave, "shatter": shatter, "rally": rally, "sunder": sunder, "execute": execute,
          "shield_bash": shield_bash, "taunt": taunt, "bulwark": bulwark, "slam": slam, "hold_the_line": hold_the_line, "bastion": bastion,
@@ -759,7 +977,9 @@ NAMES = {"class_tank": class_tank, "class_warrior": class_warrior, "class_healer
          "explosion": explosion, "lava_wave": lava_wave, "earth_armor": earth_armor, "black_hole": black_hole, "grit": grit,
          "card_fire": card_fire, "card_ice": card_ice, "card_arcane": card_arcane, "card_blade": card_blade, "card_guard": card_guard,
          "card_mend": card_mend, "card_light": card_light, "card_fate": card_fate, "card_shield": card_shield, "card_taunt": card_taunt,
-         "card_bow": card_bow, "card_hunt": card_hunt, "card_mark": card_mark}
+         "card_bow": card_bow, "card_hunt": card_hunt, "card_mark": card_mark,
+         "class_ranger": ranger_class, "aimed_shot": aimed_shot, "pinning_shot": pinning_shot, "arrow_rain": arrow_rain, "quarry": quarry,
+         "piercing_shot": piercing_shot, "skyfall": skyfall, "steady": steady}
 P.ICONS.update(NAMES)
 
 
