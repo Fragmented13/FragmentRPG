@@ -31,19 +31,19 @@ BURN_MULT PAYOFF RALLY STEADY_TURNS TRAIT_OUT TRAIT_IN HERO_TRAIT_EVERY ALLY_TRA
 MAX_ROUNDS GEAR_LAG GETUP POTION POTIONS_START POTIONS_MAX POTION_BUY QUICK_BELOW DRINK_BELOW DRINK_KEEP
 SEC_PARTY_ACTION SEC_ENEMY_ACTION MIN_CAMP MIN_LEVELUP REPEAT SEC_REPEAT MIN_BREATHER SLIP""".split()
 # switches of the model with no twin in Java, and the value Java's one path stands for
-HELD = dict(AIM_BACK=1, STAGGER_SOFT=1, SPEED_FIXED=1, ONE_ROLL=1, CHIEF_WILD=0, AURA=0, RAISE=0.0, LEVEL_AT=0, ON_RAISES=0,
+HELD = dict(AIM_BACK=1, STAGGER_SOFT=1, SPEED_FIXED=1, ONE_ROLL=1, RAISE=0.0, LEVEL_AT=0, ON_RAISES=0,
             ONRUSH_BEFORE=1,        # the Onrush declared before the first action (Dec 12): Java plays that path alone
             JUG_DMG=0,              # the Juggernaut's second draft (a share more on his next blow): measured, not taken
             RANKS=0,                # styles that grow (Dec 13): a draft, set aside
-            OMEN=0, BLOAT=0, EARTHSPLIT=0, NUMB_ANY=0,   # enemies that ask for an answer (B1): the model's alone
             UPGRADES=0)             # spell upgrades (Dec 13): a proposal Java does not play (TRADES since Dec 16, the
                                     # cards' keys since C2, and the elements' (ELEMENTS, WEAK_MANA, RESIST_DMG, REACT,
                                     # REACT_STRIKE,
                                     # TOPPLE_BOSS, ALLY_ANSWER, DAZZLE_*) and the balance keys (SEATS, SEAT_W, SEAT_STEP,
-                                    # FRONT_*, BOSS1, GUARD_SIDE, STRIKE_FLOW_BY) since EJ, and C3's six switches since C4, Dec 16: Java plays them)
+                                    # FRONT_*, BOSS1, GUARD_SIDE, STRIKE_FLOW_BY) since EJ, and C3's six switches since C4, Dec 16; B1's (OMEN, BLOAT,
+                                    # EARTHSPLIT, NUMB_ANY, CHIEF_WILD, AURA) since B2: Java plays them)
 # numbers that only those switches read (START: a hero starts a run in a style; the Java rules take that from the
 # game, Run.startIn, and not from rules.json)
-UNREAD = {"AURA_FROM", "RAISE_USES", "P_LEVEL", "P_WITCH", "START"}
+UNREAD = {"RAISE_USES", "P_LEVEL", "START"}     # AURA_FROM and P_WITCH: read since B2 (AURA)
 # numbers the models have in their code and not in D or K
 IN_CODE = dict(
     ACTS=3, ACT_STAGES=9, MINI_AT=5, BOSS_AT=9,     # rules_v0.plan(): 27 stages, pos 5 and pos 9
@@ -55,7 +55,7 @@ IN_CODE = dict(
 # The elements (E1, Dec 16): every tag the model has is written; the Java rules read all six (Skill.Element), and
 # Dice.staysDown keeps a Zombie down for fire and light alone, as the model's stays_down
 DEFAULTS = dict(R.S(""), **M.FIELDS)     # rules_v0's S() and the d20 model's own fields (rules_d20.FIELDS)
-TIMED = ("shield", "cover", "taunt", "bulwark", "bastion", "rally", "mark")     # mark: the Ranger's Quarry (R2)
+TIMED = ("shield", "cover", "taunt", "bulwark", "bastion", "rally", "mark", "chant")     # mark: the Ranger's Quarry (R2); chant: the witch's (B1)
 USES_MULT = ("attack", "heal", "shield", "bulwark", "cover", "bastion", "revive")
 
 
@@ -133,7 +133,7 @@ for key, val in M.D.items():
     k[key] = [val[d] for d in M.DOORS] if key == "DOOR_W" else val
 k.update(IN_CODE)
 write("rules.json", "{\n" + ",\n".join(" %s: %s" % (json.dumps(key), json.dumps(val)) for key, val in k.items()) + "\n}\n")
-write("skills.json", rows([skill(s) for s in M.SK.values() if s["name"] not in M.B1_SKILLS]))   # the Ranger's six too (R2); B1's: held
+write("skills.json", rows([skill(s) for s in M.SK.values()]))     # the Ranger's six too (R2), and B1's three (B2): Java reads them
 def trade(tr):
     """A subclass's price (TRADE, played under TRADES=1): kit changes, what it gives up, its modifiers."""
     d = {}

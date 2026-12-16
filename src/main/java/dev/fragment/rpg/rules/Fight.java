@@ -93,6 +93,12 @@ public final class Fight {
          * Seer placed on enemies, burns and chills by a style's set faces, Smites on the Dawn Priest's two dice.
          */
         public int steadies, killDraws, follows, weakMana, toppled, dazzles, frozen, smites, spreads, fates, placed, faceBurns, faceChills, dawnSmites;
+        /**
+         * (B1) Omens: shown (a Burst by Bloat too), broken by pips and by a Stagger, doing nothing on their maker's turn,
+         * landing; the blows an Omen landed on a guarding member and on one that was not; the damage they did. Bloats:
+         * Bursts Bloat made; chants: Chants that held, and those a Stagger cancelled.
+         */
+        public int omens, omenPips, omenStaggers, omenFizzles, omenLanded, omenGuarded, omenEaten, omenDmg, bloats, chants, chantsCut;
         /** Reactions made (E3), by kind. */
         public final java.util.Map<React, Integer> reactions = new java.util.EnumMap<>(React.class);
 
@@ -754,6 +760,7 @@ public final class Fight {
             u.shieldT--;
             if (u.shieldT == 0) u.shield = 0.0;
         }
+        if (u.chantLeft > 0) u.chantLeft--;    // (B1) a Chant lasts until her next turn
         if (u.dazzle > 0) u.dazzle--;          // Dazzle wears off as a Chill does (E4)
         if (u.quarry > 0) u.quarry--;          // so does a Quarry (R2)
         if (u.hp < was) {
@@ -842,7 +849,7 @@ public final class Fight {
             dice = two ? new int[]{first, rng.d20()} : new int[]{first};
         }
         int chill = att.chill > 0 && !Dice.iced(att) ? rng.d4() : 0;
-        int bless = 0;
+        int bless = att.side == Unit.ENEMIES && Dice.chanted(att) ? rng.d4() : 0;     // (B1) a witch's chant, after the Chill d4
         if (att.d4Owed && s.kind != Skill.Kind.HOLD) {         // a card's d4, drawn with the roll it sits on
             att.d4Owed = false;
             bless = rng.d4();
@@ -1028,6 +1035,11 @@ public final class Fight {
         for (int idx = 0; idx < out.size(); idx++) {
             Roll.Reading o = out.get(idx);
             Unit tgt = o.target;
+            boolean wasStag = tgt.stag;         // (B1) a Stagger that lands in this blow breaks an Omen
+            if (s.omen && o.degree > Dice.MISS) {       // (B1) an Omen landing: guarded or eaten
+                if (tgt.guard) result.omenGuarded++;
+                else result.omenEaten++;
+            }
             Paint.Blow c = paints ? new Paint.Blow(att, tgt, s, o.degree, o.kept, hitList, queued, r.free, o.damage) : null;
             if (c != null) c.glows = pglow;
             result.degrees[att.side][o.degree]++;
@@ -1098,6 +1110,7 @@ public final class Fight {
             boolean burning = tgt.burnT > 0, chilled = tgt.chill > 0;
             if (tgt.side == Unit.PARTY) result.hurt[Dice.inFront(tgt) ? 0 : 1] += Math.min(dmg, tgt.hp + tgt.shield);
             int wasHp = tgt.hp;
+            if (s.omen) result.omenDmg += dmg;      // (B1) for the tables: what an Omen does, as dealt
             double soaked = deal(tgt, dmg, att);
             if (tgt.side == Unit.ENEMIES && tgt.hp > 0 && !r.follow) {     // (R2) Follow Shot: a foe left under FOLLOW_AT of its health
                 for (Unit rr : tgt.opp) {
@@ -1184,7 +1197,7 @@ public final class Fight {
                 c.kill = true;
                 paint.paint(att, c, "kill");
             }
-            if (att.numbs && s.rend && tgt.hp > 0 && deg >= Dice.HIT && (deg == Dice.CRIT || o.face >= o.terms.rneed())) {
+            if (att.numbs && s.rend && tgt.hp > 0 && deg >= Dice.HIT && (k.NUMB_ANY != 0 || deg == Dice.CRIT || o.face >= o.terms.rneed())) {     // NUMB_ANY (B1): any hit
                 tgt.numb = 1;
                 result.numbed++;
                 log.numbed(tgt);
@@ -1232,6 +1245,7 @@ public final class Fight {
                 result.faceChills++;
                 log.byFace(att, tgt, Skill.Keyword.CHILL, o.kept);
             }
+            if (tgt.side == Unit.ENEMIES && tgt.hp > 0 && k.omens()) braces(att, tgt, deg, spell, wasStag);
             if (k.ELEMENTS != 0 && att.hero && att.name.equals("Healer") && s.strike && tgt.hp > 0 && deg >= Dice.GRAZE
                     && (Dice.weakTo(k, att, tgt, s) >= 0 || k.RESIST_RIDER == 0) && (Dice.weakTo(k, att, tgt, s) > 0
                     || (deg >= Dice.HIT && (deg == Dice.CRIT || o.face >= tgt.ward + k.RIDER - k.BONUS)))) {
@@ -1414,9 +1428,59 @@ public final class Fight {
         afterTurn();
     }
 
+    /**
+     * (B1) A blow on an enemy, after its rider: a hit takes a pip from its winding Omen, a crit two, and all pips gone (when
+     * it has any) or a Stagger that landed in this blow breaks it, and it is Buffeted for its next turn. Then Bloat: a
+     * blade's hit on the Aberrant Brute adds a pip, a crit two, while no Burst is shown; at Rules.BLOAT his next shown move
+     * becomes Burst and the pips clear.
+     */
+    private void braces(Unit att, Unit tgt, int deg, boolean spell, boolean wasStag) {
+        Intent it = Intent.omenOf(tgt);
+        if (it != null) {
+            it.pips -= deg == Dice.CRIT ? 2 : deg == Dice.HIT ? 1 : 0;
+            boolean stag = tgt.stag && !wasStag;
+            if ((it.brace > 0 && it.pips <= 0) || stag) {
+                it.broken = true;
+                tgt.buffet = Math.max(tgt.buffet, 2);
+                tgt.buffetBy = att.slot;
+                if (stag) result.omenStaggers++;
+                else result.omenPips++;
+                log.omenBroken(tgt, it);
+            }
+        }
+        if (k.BLOAT != 0 && tgt.name.equals(Unit.BRUTE) && !spell && deg >= Dice.HIT) {
+            boolean shown = false;
+            for (Intent i : tgt.intents) shown |= i.skill.name.equals(Intent.BURST);
+            if (shown) return;
+            tgt.bloat += deg == Dice.CRIT ? 2 : 1;
+            if (tgt.bloat >= k.BLOAT && !tgt.intents.isEmpty()) {
+                tgt.bloat = 0;
+                Intent burst = new Intent(data.skill(Intent.BURST), null);
+                tgt.intents.set(0, burst);
+                result.omens++;
+                result.bloats++;
+                log.bloats(tgt, burst);
+            }
+        }
+    }
+
     private void enemyAct(Unit e) {
         Intent it = e.intents.remove(0);
         Skill s = it.skill;
+        if (it.told) {                      // (B1) an Omen: broken, it does nothing; still winding, it waits a turn more
+            if (it.broken) {
+                result.omenFizzles++;
+                log.omenFizzles(e, it);
+                return;
+            }
+            if (it.wind > 1) {
+                it.wind--;
+                e.intents.add(0, it);
+                log.windsUp(e, it);
+                return;
+            }
+            result.omenLanded++;
+        }
         switch (s.kind) {
             case ATTACK -> {
                 if (s.target == Skill.Target.ALL) {
@@ -1458,6 +1522,18 @@ public final class Fight {
                 for (Unit f : foes) if (f.hp > 0) f.rally = (int) Param.sparam(e, s, "turns");
                 log.used(e, s);
             }
+            case CHANT -> {                 // (B1) her side adds a d4 until her next turn; a Stagger cancels it
+                if (e.stag) {
+                    e.stag = false;
+                    e.steady = k.STEADY_TURNS;
+                    result.chantsCut++;
+                    log.chantCut(e, s);
+                } else {
+                    e.chantLeft = 1;
+                    result.chants++;
+                    log.chants(e, s);
+                }
+            }
             default -> { }
         }
     }
@@ -1471,7 +1547,8 @@ public final class Fight {
 
     /** The enemy chooses its next move and shows it. */
     private void show(Unit e) {
-        Intent it = Intent.choose(k, e, party, foes, rng);
+        Intent it = Intent.choose(k, data, e, party, foes, rng);
+        if (it.told) result.omens++;        // (B1) an Omen begins
         e.intents.add(it);
         log.shows(e, it);
     }

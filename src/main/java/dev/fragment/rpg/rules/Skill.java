@@ -13,7 +13,9 @@ public final class Skill {
     /** HOLD: a roll with no damage, read against each target's Ward (the Healer's Daybreak). */
     public enum Kind { ATTACK, HEAL, SHIELD, COVER, REVIVE, TAUNT, BULWARK, BASTION, RALLY, HOLD,
         /** The Ranger's Quarry (R2): marks an enemy; the party's crit is Rules.QUARRY_FACES lower against it. */
-        MARK }
+        MARK,
+        /** (B1) The witch's told Chant (Rules.AURA 2): her side adds a d4 to its rolls until her next turn. */
+        CHANT }
 
     public enum Target { ONE, ALL, ALLY, ALLIES, SELF,
         /** One enemy, for a move that is not an attack (the Ranger's Quarry). */
@@ -89,6 +91,13 @@ public final class Skill {
     public final boolean restBestSide;
     public final List<String> cleanse;
     public final double overheal, shareShield;
+    /**
+     * (B1) An Omen: a move shown with a wind-up of {@link #wind} turns, broken by {@link #brace} pips of hits on its maker
+     * or a Stagger landing on it. It is a spell (read against Ward, never a miss outright) whose rider is still read off
+     * the die, and it lands as one roll read by each target.
+     */
+    public final boolean omen;
+    public final int wind, brace;
     /** An evolution's id (cards.json) when this is a skill evolved from {@link #base}; null for a plain skill. */
     public final String evo;
     /** The skill it evolved from, whose name it keeps; null for a plain skill. */
@@ -129,6 +138,9 @@ public final class Skill {
         cleanse = cleanse(o, List.of());
         overheal = Json.num(o, "overheal", 0);
         shareShield = Json.num(o, "share_shield", 0);
+        omen = Json.flag(o, "omen", false);
+        wind = Json.whole(o, "wind", 0);
+        brace = Json.whole(o, "brace", 0);
         evo = null;
         base = null;
         boolean fits = switch (kind) {
@@ -139,7 +151,9 @@ public final class Skill {
             case TAUNT, BULWARK -> target == Target.SELF;
             case HOLD -> target == Target.ALL;
             case MARK -> target == Target.ENEMY;
+            case CHANT -> target == Target.SELF;
         };
+        if (omen && kind != Kind.ATTACK) throw new IllegalArgumentException(what + ": only an attack is an Omen");
         if (!fits) {
             throw new IllegalArgumentException(what + ": a " + kind.name().toLowerCase(Locale.ROOT) + " cannot have the target \""
                     + target.name().toLowerCase(Locale.ROOT) + "\"");
@@ -187,6 +201,9 @@ public final class Skill {
         cleanse = Json.has(f, "cleanse") ? cleanse(f, List.of()) : b.cleanse;
         overheal = Json.num(f, "overheal", b.overheal);
         shareShield = Json.num(f, "share_shield", b.shareShield);
+        omen = b.omen;
+        wind = b.wind;
+        brace = b.brace;
         evo = id;
         base = b.base != null ? b.base : b;
     }

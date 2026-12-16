@@ -172,4 +172,22 @@ public interface FightLog {
 
     /** (R2) A Follow Shot: her Strike at a foe a blow left under FOLLOW_AT of its health. */
     default void followShot(Unit ranger) { }
+
+    /** (B1) A blow took the last of an Omen's pips, or a Stagger landed on its maker: it is broken, and the maker Buffeted. */
+    default void omenBroken(Unit enemy, Intent omen) { }
+
+    /** (B1) A broken Omen's turn comes: its maker does nothing. */
+    default void omenFizzles(Unit enemy, Intent omen) { }
+
+    /** (B1) An Omen with more than one turn of wind-up left: it waits a turn more, still shown. */
+    default void windsUp(Unit enemy, Intent omen) { }
+
+    /** (B1) Bloat: the Aberrant Brute's pips reached Rules.BLOAT and his next shown move is now Burst (the first of his intents). */
+    default void bloats(Unit brute, Intent burst) { }
+
+    /** (B1) The witch's Chant holds: her side adds a d4 to its rolls until her next turn. */
+    default void chants(Unit witch, Skill chant) { }
+
+    /** (B1) A Stagger on the witch cancelled her Chant (the Stagger is spent). */
+    default void chantCut(Unit witch, Skill chant) { }
 }

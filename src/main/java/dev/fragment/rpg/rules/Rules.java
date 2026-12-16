@@ -116,6 +116,28 @@ public final class Rules {
     public int NUMB;
     /** The stage from which an archer may loose a Volley on the whole back rank. */
     public int VOLLEY_FROM;
+    /**
+     * The Trork Chieftain's wild swings: 0 none; 1 the whole fight (measured and left out); 2 Bloodrage (B1), only at or
+     * under his enrage share of health.
+     */
+    public int CHIEF_WILD;
+    /**
+     * The Trork Doctor Witch's chant: 0 none; 1 always on from stage AURA_FROM while she stands (the first draft); 2 a told
+     * move, Chant (B1), weight 1 from stage VOLLEY_FROM, that gives her side a d4 on its rolls until her next turn.
+     */
+    public int AURA, AURA_FROM;
+    /**
+     * Enemies that ask for an answer (B1, the enemies lane's spec, sections 0 and 1), each off by default. OMEN: the Omen
+     * engine (a told wind-up, Brace pips, broken by pips or a Stagger), on by itself or by either of the next two. BLOAT:
+     * this many blade-hit pips on the Aberrant Brute (a crit two) make his next shown move Burst (0: off). EARTHSPLIT: the
+     * Trork Chieftain may show Earthsplitter. NUMB_ANY: the Ghoul's Rend numbs on any hit, and weighs 2 of 4.
+     */
+    public int OMEN, BLOAT, EARTHSPLIT, NUMB_ANY;
+
+    /** Is the Omen engine on (the model's omen_on)? */
+    public boolean omens() {
+        return OMEN != 0 || BLOAT != 0 || EARTHSPLIT != 0;
+    }
 
     // the sidestep and the reactions
     /** A party member has one sidestep a rest for every so many points of Agility. 0: none. ALLY_SIDES 0: heroes alone. */
@@ -283,6 +305,8 @@ public final class Rules {
     public int REPEAT;
     // the simulated player (a test helper): how often it slips, when it drinks, flips, uses a power, camps
     public double SLIP, QUICK_BELOW, DRINK_BELOW, FLIP_GAIN, GRIT_BELOW, DRAW_BELOW, P_CAMP, P_BIG, P_DIRE, P_BREATHE;
+    /** ... what a blow on a witch who chants for the others is worth to it (AURA=1). */
+    public double P_WITCH;
     public int DRINK_KEEP, P_KEEP;
 
     /** The odds of a roll, by what it needs: {@link Dice#chances} keeps them here, and any change of a number empties it. */

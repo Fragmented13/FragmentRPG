@@ -87,6 +87,8 @@ public final class Unit {
 
     // a creature's trick (UnitDef.Trick), once it has it
     public boolean wild, pack, pounces, stands, brittle, numbs;
+    /** (AURA 1) A witch who chants for the others of her side while she stands. */
+    public boolean aura;
     /** Null for none. */
     public Affix affix;
     /** A mini-boss or a boss. */
@@ -127,6 +129,8 @@ public final class Unit {
     /** (R2, the Ranger) Kill Draw waiting for her next shot; Steady on this turn's shot; her Follow Shot used this round; the turns of a Quarry on this enemy. */
     public boolean killdraw, steadied, followed;
     public int quarry;
+    /** (B1) The Aberrant Brute's Bloat pips (Rules.BLOAT); the witch's told Chant: its rounds left (AURA 2). */
+    public int bloat, chantLeft;
     public boolean guard;
     public double shield;
     public int shieldT, rally;
@@ -304,7 +308,12 @@ public final class Unit {
         stands = on && k.STAND > 0 && t == UnitDef.Trick.STANDS;
         brittle = on && k.BLUNT != 1.0 && t == UnitDef.Trick.BRITTLE;
         numbs = on && k.NUMB != 0 && t == UnitDef.Trick.NUMBS;
+        if (on && k.WILD != 0 && k.CHIEF_WILD == 1 && name.equals(CHIEFTAIN)) wild = true;      // wild the whole fight (left out)
+        aura = on && k.AURA == 1 && name.equals(WITCH) && stage >= k.AURA_FROM;                // the first draft: always on
     }
+
+    /** The creatures B1 names (the model reads them by name). */
+    public static final String CHIEFTAIN = "Trork Chieftain", WITCH = "Trork Doctor Witch", BRUTE = "Aberrant Brute", GHOUL = "Ghoul";
 
     /** A fight starts: a quarter of the mana pool, and nothing left over from the last fight. */
     public void reset(Rules k) {
@@ -320,6 +329,7 @@ public final class Unit {
         stepsRound = 0;
         killdraw = steadied = followed = false;
         quarry = 0;
+        bloat = chantLeft = 0;
         allyFlipsUsed = 0;
         foeFlipRound = -1;
         dazzle = 0;

@@ -172,6 +172,25 @@ class TablesTest {
         same(want, Fixtures.collect(out -> Sim.lines(Rules.play(), D, 100, LONE, out)), "run_lines_lone.txt");
     }
 
+    /** Enemies that ask for an answer (B1, ported in B2), every key on: the Omens, Bloat, Bloodrage, Earthsplitter, the small tricks. */
+    static final String BOSSES = "OMEN=1 BLOAT=3 EARTHSPLIT=1 CHIEF_WILD=2 NUMB_ANY=1 STAND=16 AURA=2";
+
+    /** B1: a coop and a solo run on seeds 1 and 2, roll by roll: Omens that land and break, Bursts, Earthsplitters, Chants. */
+    @Test
+    void runsWithTheBossesTricksAreTheModelsLineForLine() {
+        List<String> want = Fixtures.lines("rules", "traces", "d20", "run_log_bosses.txt");
+        assertTrue(want.size() > 5000, "the model's run log of B1 is missing or short");
+        same(want, Fixtures.collect(out -> Sim.runlogSet(playWith(BOSSES), D, BOSSES, new long[]{1, 2}, out)), "run_log_bosses.txt");
+    }
+
+    /** B1: the model's first 100 runs for each of the four parties, every key on. */
+    @Test
+    void everyRunWithTheBossesTricksEndsWhereTheModelsDid() {
+        List<String> want = Fixtures.lines("rules", "traces", "d20", "run_lines_bosses.txt");
+        assertEquals(400, want.size());
+        same(want, Fixtures.collect(out -> Sim.lines(playWith(BOSSES), D, 100, Parties.names(), out)), "run_lines_bosses.txt");
+    }
+
     /** The Ranger (R2), behind her key: a company of hers and a party of four heroes with her in it. */
     static final String RANGER = "RANGER=1";
     static final List<String> RANGERS = List.of("Ranger/Bear+Wolf+Owl", "Tank+Warrior+Ranger+Healer");
