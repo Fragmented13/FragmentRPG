@@ -179,6 +179,8 @@ final class Battle {
     final Road road;
     /** The road's choice raised on the bar (-1: none yet), and whether a key or a click raised it. */
     int roadRaised = -1;
+    /** /rpg skip was used in this run: its deeds go to no profile. */
+    boolean skipped;
     boolean roadKeyed;
 
     /** An elite's word for /rpg fight (split and armored too), or null if the word is none. */
@@ -1219,6 +1221,7 @@ final class Battle {
     String skipTo(int to, long now) {
         if (road == null) return "Not in a run: /rpg run starts one.";
         if (state != State.ROAD) return "Wait for the road's question.";
+        skipped = true;                  // a run skipped through earns no unlock (review F9)
         int steps = 0;
         while (road.step() != Road.Step.OVER && road.step() != Road.Step.LEARN && road.step() != Road.Step.STYLE
                 && road.run().stage().stage < to && ++steps < 2000) {
@@ -1280,6 +1283,7 @@ final class Battle {
         roundOrder = List.of();
         for (String line : road.news()) say(line);
         RunSaves.write(plugin, player.getUuid(), road, seed, coop);
+        Profiles.record(plugin, player.getUuid(), road.run(), skipped);
         UICommandBuilder cmd = new UICommandBuilder();
         BattleHud.rail(cmd, kit, 0, List.of(), -1, null, look.pics());
         BattleHud.foes(cmd, kit, List.of());
@@ -1297,6 +1301,7 @@ final class Battle {
     void roadStepped(long now) {
         Store<EntityStore> store = store();
         for (String line : road.news()) say(line);
+        Profiles.record(plugin, player.getUuid(), road.run(), skipped);
         rebind(store, now);
         switch (road.step()) {
             case FIGHT -> beginFight(store, now);

@@ -520,6 +520,7 @@ public final class Run {
      * class has a style among these deeds is offered it ({@link #offer()}), once a run.
      */
     private void offer(java.util.Set<UnitDef.Style> deeds) {
+        for (UnitDef.Style st : UnitDef.Style.values()) if (deeds.contains(st)) deedsDone.add(st);
         if (k.STYLES == 0 || deeds.isEmpty()) return;
         for (Unit p : party) {
             if (!p.hero || p.style != null || p.def.styles.isEmpty()) continue;
@@ -529,6 +530,20 @@ public final class Run {
             offers.removeIf(o -> o.member() == p);
             offers.add(new Offer(p, List.copyOf(may)));
         }
+    }
+
+    /** Deeds done since the last {@link #takeDeeds()}, in order; not saved with the run (a profile records them). */
+    private final List<UnitDef.Style> deedsDone = new ArrayList<>();
+
+    /**
+     * The style deeds done since the last call (after a won fight from Rules.STYLE_FROM, and the Seer's camp), each
+     * once a time it was done, and forgets them: what the world writes to the player's profile at once (unlocks last
+     * between runs: Angel, Dec 10 and Dec 13). Plays no part in the rules.
+     */
+    public List<UnitDef.Style> takeDeeds() {
+        List<UnitDef.Style> out = List.copyOf(deedsDone);
+        deedsDone.clear();
+        return out;
     }
 
     /** A hero whose style's deed was done and who has no style yet: the event that asks. Null for none. */
