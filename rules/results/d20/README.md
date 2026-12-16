@@ -214,3 +214,10 @@ Beside the lists in `core/README.md`, `slice1/README.md`, `slice2/README.md` and
   stage 1 (`START`); the model keeps nothing across runs.
 
 Not played: a trick for the mini-boss and the boss; anything an enemy's Agility would feed.
+
+**Subclasses with their prices (`TRADES=1`, Dec 16).** `../../traces/d20/run_log_trades.txt` is
+`python3 rules/tools/run_log_trades_d20.py > rules/traces/d20/run_log_trades.txt` (from the repository's root): a coop
+and a solo run, seed 77, of two sets of styles worn from the run's start with their prices (set A: Fire Mage, Crusader,
+Dawn Priest, Warden; set B: Ice Mage, Berserker, Seer, Juggernaut), every roll printed. The Java rules start each hero
+in its style with `Run.startIn` under `TRADES=1` and print the same, character for character (`TablesTest`,
+`Sim runlog-trades`). The prices come from the model's `TRADE`, exported as each class's `trades` in `classes.json`.

@@ -88,6 +88,17 @@ class TablesTest {
         same(want, Fixtures.collect(out -> Sim.runlog(K, D, 1, Parties.names(), out)), "run_log.txt");
     }
 
+    /**
+     * Subclasses with their prices (TRADES=1): a coop and a solo run of two sets of styles worn from the run's start,
+     * roll by roll: rules/tools/run_log_trades_d20.py's output.
+     */
+    @Test
+    void runsOfSubclassesWithTheirPricesAreTheModelsLineForLine() {
+        List<String> want = Fixtures.lines("rules", "traces", "d20", "run_log_trades.txt");
+        assertTrue(want.size() > 3000, "the model's run log of subclasses is missing or short");
+        same(want, Fixtures.collect(out -> Sim.runlogTrades(K, D, 1, out)), "run_log_trades.txt");
+    }
+
     /** Each of the model's first 300 runs for each party, one by one: stages cleared, where it lost, potions bought, minutes. */
     @Test
     void everyRunEndsWhereTheModelsDid() {
