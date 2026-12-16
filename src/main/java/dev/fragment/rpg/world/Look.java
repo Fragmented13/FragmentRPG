@@ -407,6 +407,19 @@ final class Look {
         return move != null && m.has(move) ? m.get(move).getAsString() : null;
     }
 
+    /**
+     * A move's key in the kit for one kind of unit, by its rules' name (a class or a creature): look.json kit.unitMoves
+     * where it names one (a Warrior's Strike is a blade, the Mage's keeps her staff), else the move's own.
+     */
+    String moveKey(String unit, String move) {
+        JsonObject u = kit("unitMoves");
+        if (unit != null && move != null && u.has(unit) && u.get(unit).isJsonObject()) {
+            JsonObject m = u.getAsJsonObject(unit);
+            if (m.has(move)) return m.get(move).getAsString();
+        }
+        return moveKey(move);
+    }
+
     double num(String key, double def) {
         return stage.has(key) ? stage.get(key).getAsDouble() : def;
     }

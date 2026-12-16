@@ -1828,7 +1828,7 @@ final class Battle {
                 for (BattleUnit m : party) if (m.unit.name.equals(u.intentAt)) at = mark(m);
             }
             list.add(new BattleHud.Foe(u.unit.name, u.unit.level, u.shownHp, u.unit.maxHp, u.lossNow, u.unit == acting || u.unit == aimed,
-                    u.intent == null ? null : skillPiece(look.shown(u.unit.name, u.intent)), at, tag(u), !u.fallen));
+                    u.intent == null ? null : deck.skillPiece(u.unit, look.shown(u.unit.name, u.intent)), at, tag(u), !u.fallen));
         }
         BattleHud.foes(cmd, kit, list);
     }

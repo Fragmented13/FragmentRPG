@@ -22,7 +22,7 @@ final class Deck {
     static final int SKILLS = 5, POWER = 5, GUARD = 6, SIGNATURE = 7, POTION = 8;
     /** A class power's picture until the art pass paints its own (Art after the game, Dec 12): a piece the kit has. */
     private static final Map<UnitDef.Power, String> POWER_PIECE = Map.of(UnitDef.Power.DRAW_DEEP, "Face_Mage", UnitDef.Power.GRIT, "Skill_Guard",
-            UnitDef.Power.ONRUSH, "Skill_HeavySwing", UnitDef.Power.DAYBREAK, "Skill_Roar");
+            UnitDef.Power.ONRUSH, "Skill_HeavySwing", UnitDef.Power.DAYBREAK, "Skill_Daybreak");
     static final String GREEN = "#9fe39a";
     private static final Map<String, String> ELEMENT = Map.of("fire", "#ff9646", "ice", "#7fd0ff", "earth", "#d8a868",
             "wind", "#a6e3c8", "light", "#ffe9a6", "arcane", "#c9a6ff", "plain", BattleHud.INK);
@@ -42,6 +42,12 @@ final class Deck {
     /** A move's picture in the kit; a move with no picture yet shows the Strike's, so nothing is ever blank. */
     String skillPiece(String move) {
         String key = look.moveKey(move);
+        return key != null && kit.has("Skill_" + key) ? "Skill_" + key : "Skill_Strike";
+    }
+
+    /** A unit's move's picture: its kind's own where look.json kit.unitMoves names one (a Warrior's Strike is a blade). */
+    String skillPiece(Unit u, String move) {
+        String key = look.moveKey(u == null ? null : u.def.name, move);
         return key != null && kit.has("Skill_" + key) ? "Skill_" + key : "Skill_Strike";
     }
 
@@ -79,13 +85,13 @@ final class Deck {
         if (i == SIGNATURE) {
             if (u.sig == null) return new BattleHud.Cell("Skill_Lock", false, null, null, "", false, -1);
             boolean ready = u.sigc >= 100;
-            return new BattleHud.Cell(skillPiece(shown(u, u.sig)), ready, Math.max(0, u.sigc) + "%", BattleHud.SIG, shown(u, u.sig), !ready,
+            return new BattleHud.Cell(skillPiece(u, shown(u, u.sig)), ready, Math.max(0, u.sigc) + "%", BattleHud.SIG, shown(u, u.sig), !ready,
                     ready ? -1 : Math.max(0, u.sigc));
         }
         Skill s = skillAt(u, i);
         if (s != null) {
             boolean can = s.cost <= u.mana;
-            return new BattleHud.Cell(skillPiece(shown(u, s)), can, s.cost == 0 ? "FREE" : Integer.toString(s.cost), s.cost == 0 ? BattleHud.INK : BattleHud.BLUE,
+            return new BattleHud.Cell(skillPiece(u, shown(u, s)), can, s.cost == 0 ? "FREE" : Integer.toString(s.cost), s.cost == 0 ? BattleHud.INK : BattleHud.BLUE,
                     shown(u, s), !can, -1);
         }
         // past the skills it has: the ones it will learn, in the order it learns them, each locked under its level
@@ -249,7 +255,7 @@ final class Deck {
         Skill.Element tag = k.ELEMENTS != 0 ? dev.fragment.rpg.rules.Dice.element(k, u, s) : null;
         if (tag != null) element = tag.word();
         String kind = (slot == SIGNATURE ? "Signature" : "Skill") + (element == null || element.equals("plain") ? "" : "  \u00b7  " + cap(element));
-        return new BattleHud.Card(skillPiece(shown(u, s)), shown(u, s), kind, lines, how, note);
+        return new BattleHud.Card(skillPiece(u, shown(u, s)), shown(u, s), kind, lines, how, note);
     }
 
     /**
