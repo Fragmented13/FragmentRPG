@@ -294,7 +294,7 @@ final class Input {
         lines.add(new BattleHud.Line("Rolled", Flips.says(b.k, r, r.readings, r.dice), BattleHud.INK));
         lines.add(new BattleHud.Line("Flipped", Flips.says(b.k, r, r.read(b.k, alt), alt), Deck.GREEN));
         lines.add(new BattleHud.Line("Flips", r.actor.flips + " left until a camp", BattleHud.SIG));
-        String piece = b.deck.skillPiece(b.deck.shown(r.actor, r.skill));
+        String piece = b.deck.skillPiece(r.actor, b.deck.shown(r.actor, r.skill));
         UICommandBuilder cmd = new UICommandBuilder();
         BattleHud.card(cmd, b.kit, new BattleHud.Card(piece, "Flip", r.actor.name + "'s die", lines, "Left keeps, right flips", ""));
         b.hud.send(cmd);
@@ -324,7 +324,7 @@ final class Input {
         lines.add(new BattleHud.Line("Rolled", Flips.says(k, r, r.readings, r.dice), BattleHud.INK));
         lines.add(new BattleHud.Line("Turned", Flips.says(k, r, r.read(k, alt), alt), Deck.GREEN));
         lines.add(new BattleHud.Line("Flips", holder.flips + " left until a camp", BattleHud.SIG));
-        String piece = deck.skillPiece(deck.shown(r.actor, r.skill));
+        String piece = deck.skillPiece(r.actor, deck.shown(r.actor, r.skill));
         return new BattleHud.Card(piece, foe ? "Thread Turner" : "Second Sight", holder.name + "'s flip", lines, "Left keeps, right turns", "");
     }
 

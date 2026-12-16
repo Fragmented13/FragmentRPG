@@ -27,7 +27,7 @@ final class Roadside {
     static String piece(Kit kit, Look look, Road.Choice c) {
         String pic = c.picture();
         if (pic != null && pic.startsWith(Road.SKILL)) {
-            String key = look.moveKey(pic.substring(Road.SKILL.length()));
+            String key = look.moveKey(c.kind(), pic.substring(Road.SKILL.length()));     // a let-go's kind is its unit's name
             return key != null && kit.has("Skill_" + key) ? "Skill_" + key : "Skill_Strike";
         }
         String p = look.roadPiece(pic);

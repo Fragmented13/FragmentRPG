@@ -80,15 +80,31 @@
   "plates": "dock",
   "marks": {"Wolf": "Wolf", "Bear": "Bear", "Owl": "Wolf", "Skeleton Archer": "Skull", "Zombie": "Skull", "Ghoul": "Skull", "Aberrant Brute": "Skull",
             "Trork Warrior": "Trork", "Trork Doctor Witch": "Trork", "Trork Chieftain": "Trork"},
-  "faces": {"Mage": "Face_Mage"},
+  "faces": {"Mage": "Face_Mage", "Tank": "Face_Tank", "Warrior": "Face_Warrior", "Healer": "Face_Healer"},
   "moves": {"Strike": "Strike", "Fireball": "Fireball", "Frost Bolt": "FrostBolt", "Guard": "Guard", "Inferno": "Inferno", "Potion": "Potion",
-            "Maul": "Maul", "Roar": "Roar", "Bite": "Bite", "Shot": "Shot", "Heavy Swing": "HeavySwing", "Chop": "Chop"},
+            "Maul": "Maul", "Roar": "Roar", "Bite": "Bite", "Shot": "Shot", "Heavy Swing": "HeavySwing", "Chop": "Chop",
+            "Explosion": "Explosion", "Lava Wave": "LavaWave", "Earth Armor": "EarthArmor", "Black Hole": "BlackHole",
+            "Heavy Blow": "HeavyBlow", "Cleave": "Cleave", "Shatter": "Shatter", "Rally": "Rally", "Sunder": "Sunder", "Execute": "Execute",
+            "Mend": "Mend", "Smite": "Smite", "Circle": "Circle", "Ward": "Ward", "Sanctuary": "Sanctuary", "Revival": "Revival",
+            "Daybreak": "Daybreak", "Shield Bash": "ShieldBash", "Taunt": "Taunt", "Bulwark": "Bulwark", "Slam": "Slam",
+            "Hold the Line": "HoldTheLine", "Bastion": "Bastion",
+            "Rend": "Bite", "Soothe": "Mend", "Sweep": "Cleave", "Crush": "HeavyBlow", "Volley": "Shot", "Howl": "Roar", "Pounce": "Maul",
+            "Dark Mend": "Mend"},
+  "unitMoves": {
+    "about": "A move's picture for one kind of unit where it is not the move's own (Dec 16): the unit's rules name (a class or a creature), then the rules' or shown name of the move, then its key in the kit. A Warrior's and a Tank's Strike is a blade, the Healer's a sceptre, the Mage's keeps her staff; a wolf's Strike is claws and a bear's a bite, as look.json lands has them.",
+    "Warrior": {"Strike": "Blade"}, "Tank": {"Strike": "Blade"}, "Healer": {"Strike": "Sceptre"},
+    "Wolf": {"Strike": "Maul"}, "Bear": {"Strike": "Bite"}
+  },
   "road": {
-    "about": "The road between a run's fights (step 4, Dec 12): the kit's picture for each choice (Road.Choice.picture). The kit's own stand-ins, picked to read: a quick pass paints the road's own with the art.",
-    "door-plain": "Skill_Strike", "door-elite": "Mark_Skull", "door-treasure": "Skill_Potion", "door-trap": "Skill_Bite", "door-shrine": "Skill_Guard",
+    "about": "The road between a run's fights (step 4, Dec 12): the kit's picture for each choice (Road.Choice.picture). The kit's own stand-ins, picked to read: a quick pass paints the road's own with the art. class-<Class>: a class's cell on the run's first question; tag-<tag>: a card's cell by its tag (cards.json), for a card that does not change one skill alone (Dec 16).",
+    "door-plain": "Skill_Blade", "door-elite": "Mark_Skull", "door-treasure": "Skill_Potion", "door-trap": "Skill_Bite", "door-shrine": "Skill_Guard",
     "mini": "Mark_Trork", "boss": "Mark_Skull",
     "camp": "Skill_Inferno", "breather": "Skill_Potion", "on": "Skill_Shot",
-    "drink": "Skill_Potion", "walk": "Skill_Shot"
+    "drink": "Skill_Potion", "walk": "Skill_Shot",
+    "class-Tank": "Class_Tank", "class-Warrior": "Class_Warrior", "class-Mage": "Class_Mage", "class-Healer": "Class_Healer",
+    "tag-fire": "Card_Fire", "tag-ice": "Card_Ice", "tag-arcane": "Card_Arcane", "tag-blade": "Card_Blade", "tag-guard": "Card_Guard",
+    "tag-mend": "Card_Mend", "tag-light": "Card_Light", "tag-fate": "Card_Fate", "tag-shield": "Card_Shield", "tag-taunt": "Card_Taunt",
+    "tag-bow": "Card_Bow", "tag-hunt": "Card_Hunt", "tag-mark": "Card_Mark"
   }
  }
 }

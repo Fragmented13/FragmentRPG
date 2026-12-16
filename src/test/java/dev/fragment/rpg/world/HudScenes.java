@@ -66,6 +66,7 @@ public final class HudScenes {
         s.write("foe_card_wired", s.elements(true));
         s.write("second_sight", s.turnAsk(dev.fragment.rpg.rules.TurnAsks.secondSight()));
         s.write("thread_turner", s.turnAsk(dev.fragment.rpg.rules.TurnAsks.threadTurner("Aberrant Brute")));
+        for (String c : new String[]{"Tank", "Warrior", "Mage", "Healer"}) s.write("bar_" + c.toLowerCase(java.util.Locale.ROOT), s.bar(c, 1));
         s.write("check11", s.check11(false));
         s.write("check11_head", s.check11(true));
     }
@@ -121,6 +122,26 @@ public final class HudScenes {
         BattleHud.barShown(cmd, true);
         BattleHud.cardShown(cmd, true);
         Roadside.draw(cmd, kit, look, road, raised, null);
+        return cmd;
+    }
+
+    /**
+     * (K1) A class's skill bar at level 11, full mana and a full Signature, cell raised raised and its card: every
+     * picture its bar shows. The rules' own Unit.hero; drawn as Battle draws the player's bar.
+     */
+    private UICommandBuilder bar(String cls, int raised) {
+        Unit u = Unit.hero(k, data.hero(cls), 11);
+        u.mana = u.maxMana;
+        u.sigc = 100;
+        UICommandBuilder cmd = start();
+        BattleHud.barAt(cmd, BattleHud.BAR_IN);
+        BattleHud.barShown(cmd, true);
+        BattleHud.cardShown(cmd, true);
+        for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, deck.cell(u, i, 2), i == raised);
+        BattleHud.card(cmd, kit, deck.card(u, true, raised, 2));
+        StringBuilder b = new StringBuilder("  " + cls + ":");
+        for (int i = 0; i < BattleHud.KEYS; i++) b.append(' ').append(deck.cell(u, i, 2).piece());
+        System.out.println(b);
         return cmd;
     }
 

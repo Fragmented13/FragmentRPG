@@ -29,6 +29,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 import hud3
 import paint3
+import paint4                               # the class marks, the skills that showed the staff, the cards' tags (Dec 16)
 from hud3 import S, HEWN, OUT, panel, bar, badge, token, icon, font, fin
 
 ST = HEWN
@@ -40,8 +41,21 @@ MANIFEST = os.path.join(HERE, "..", "..", "src", "main", "resources", "rpg", "ki
 # key: the painting (paint3.py)     the test fight's moves; a move with no picture yet shows Skill_Strike
 SKILLS = {"Strike": "strike", "Fireball": "fireball", "FrostBolt": "frost", "Guard": "guard", "Inferno": "inferno",
           "Potion": "potion", "Maul": "claw", "Roar": "roar", "Bite": "bite", "Shot": "arrow", "HeavySwing": "axe",
-          "Chop": "axe", "Lock": "lock"}
-FACES = {"Mage": "mage"}                    # a hero has no picture in the game's files: its class's mark stands for it:
+          "Chop": "axe", "Lock": "lock",
+          # Dec 16 (paint4.py): a melee Strike and the Healer's, and every hero skill that showed the staff until then
+          "Blade": "blade", "Sceptre": "sceptre", "HeavyBlow": "heavy_blow", "Cleave": "cleave", "Shatter": "shatter", "Rally": "rally",
+          "Sunder": "sunder", "Execute": "execute", "ShieldBash": "shield_bash", "Taunt": "taunt", "Bulwark": "bulwark", "Slam": "slam",
+          "HoldTheLine": "hold_the_line", "Bastion": "bastion", "Mend": "mend", "Smite": "smite", "Circle": "circle", "Ward": "ward",
+          "Sanctuary": "sanctuary", "Revival": "revival", "Daybreak": "daybreak", "Explosion": "explosion", "LavaWave": "lava_wave",
+          "EarthArmor": "earth_armor", "BlackHole": "black_hole", "Grit": "grit"}
+# a class's cell on the run's first question (Class_<Class>): the Mage's is her cap, Face_Mage's painting cut as a cell
+CLASSES = {"Tank": "class_tank", "Warrior": "class_warrior", "Mage": "mage", "Healer": "class_healer"}
+# a card's cell by its tag (Card_<Tag>), for a card that does not change one skill alone (look.json kit.road "tag-<tag>")
+CARDS = {"Fire": "card_fire", "Ice": "card_ice", "Arcane": "card_arcane", "Blade": "card_blade", "Guard": "card_guard", "Mend": "card_mend",
+         "Light": "card_light", "Fate": "card_fate", "Shield": "card_shield", "Taunt": "card_taunt", "Bow": "card_bow", "Hunt": "card_hunt",
+         "Mark": "card_mark"}
+FACES = {"Mage": "mage", "Tank": "class_tank", "Warrior": "class_warrior", "Healer": "class_healer"}
+                                            # a hero has no picture in the game's files: its class's mark stands for it:
                                             # take A, the painted cap (paint3.cap), on a ground of its own
 HATS = {"Mage": "hat3d"}                    # take B, the hat as a block model (bust3.hat): kept beside A (Angel, Nov 30: "they
                                             # can serve different purposes, so save both"). Hat_<Class> on A's ground, and
@@ -125,6 +139,10 @@ def pieces():
     out["Keystone"] = (key, 0)
     for name, pic in SKILLS.items():
         out["Skill_" + name] = (icon(pic, 72, ST, dim=(pic == "lock")), 0)
+    for name, pic in CLASSES.items():
+        out["Class_" + name] = (icon(pic, 72, ST), 0)
+    for name, pic in CARDS.items():
+        out["Card_" + name] = (icon(pic, 72, ST), 0)
     for name, pic in FACES.items():                                            # 128 px, as the game's own creature pictures are
         out["Face_" + name] = (paint3.painted(pic, 128 * S), 0)
     import bust3

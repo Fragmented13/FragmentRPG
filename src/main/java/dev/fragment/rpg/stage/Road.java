@@ -816,7 +816,7 @@ public final class Road {
         return out;
     }
 
-    /** The skill whose picture stands for a card, until the art pass: its class's. */
+    /** A card's picture (Dec 16): a card that changes one skill alone shows that skill's; any other, its tag's. */
     private Choice card(CardRun.Offer o, String id) {
         Cards.Card c = Cards.defaults().card(id);
         int held = run.cards(o.seat()).getOrDefault(id, 0);
@@ -831,7 +831,7 @@ public final class Road {
             lines.add(new Line("Rank", roman(rank) + " of " + roman(c.cap()) + (rank == 1 ? ", new" : "")));
         }
         lines.addAll(wrap("Does", c.text().get(Math.min(rank, c.text().size()) - 1), 3));
-        return new Choice(classPicture(c.cls()), id, c.knot() ? "knot" : roman(rank), true, id + (c.knot() ? "" : " " + roman(rank)),
+        return new Choice(cardPicture(c), id, c.knot() ? "knot" : roman(rank), true, id + (c.knot() ? "" : " " + roman(rank)),
                 kind, lines, "Click anywhere to take it");
     }
 
@@ -854,14 +854,35 @@ public final class Road {
 
     // ---- the run's first question
 
-    /** The skill whose picture stands for a class, until the art pass. */
+    /** A choice's picture that is a class's own mark (look.json kit.road names its piece): this, then the class. */
+    public static final String CLASS = "class-";
+    /** A choice's picture that is a card tag's mark (look.json kit.road names its piece): this, then the tag. */
+    public static final String TAG = "tag-";
+
+    /** A class's picture on the run's first question: its own mark (Dec 16; until then a skill of its class). */
     private static String classPicture(String name) {
-        return SKILL + switch (name) {
-            case "Tank" -> "Shield Bash";
-            case "Warrior" -> "Heavy Blow";
-            case "Healer" -> "Mend";
-            default -> "Fireball";
-        };
+        return CLASS + name;
+    }
+
+    /**
+     * The one skill a card changes, if it changes one alone, by its own data: a number on one skill (mult@Slam) or a
+     * face that paints only when one skill rolls (if: skill). A Strike does not count: every class has one, and the
+     * tag says more. Null for a card about more skills, or about none.
+     */
+    public static String cardSkill(Cards.Card c) {
+        java.util.Set<String> skills = new java.util.TreeSet<>();
+        for (Cards.CardMod m : c.mods()) {
+            int at = m.key().indexOf('@');
+            if (at >= 0 && m.key().indexOf(':', at) < 0) skills.add(m.key().substring(at + 1));
+        }
+        for (Cards.Row r : c.paints()) if (r.skill() != null) skills.addAll(r.skill());
+        return skills.size() == 1 && !skills.contains("Strike") ? skills.iterator().next() : null;
+    }
+
+    /** A card's picture: the one skill it changes, else its tag's mark. */
+    public static String cardPicture(Cards.Card c) {
+        String one = cardSkill(c);
+        return one != null ? SKILL + one : TAG + c.tag();
     }
 
     private Choice heroClass(UnitDef d) {
@@ -877,7 +898,7 @@ public final class Road {
         List<Line> lines = new ArrayList<>();
         lines.add(new Line("Style", "none at the start"));
         lines.add(new Line("Deeds", "can still offer one, from stage " + k.STYLE_FROM));
-        return new Choice(SKILL + "Strike", d.name, null, true, "Start as a " + d.name, d.name, lines, "Click anywhere to start so");
+        return new Choice(classPicture(d.name), d.name, null, true, "Start as a " + d.name, d.name, lines, "Click anywhere to start so");
     }
 
     /** A style to start in: open once unlocked (its card the style's own rule, and under Rules.TRADES its price); else its deed. */
