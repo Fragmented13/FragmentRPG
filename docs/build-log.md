@@ -3212,3 +3212,32 @@ Central, mid-build; he wrote "Continue" at 05:13 Central (06:13 his time) and th
 
 Nothing is installed and no rule of the game changed. Open: everything under "Next" in `docs/status.md`.
 A lesson: a swarm plus two builders used a whole five-hour window; the next window goes to building first.
+
+## 2026-12-16, 05:15 to 05:50 Central: 0.1.51, the hardening, installed (booted, not seen)
+
+Angel's "Continue" (06:13 his time) restarted the work after the usage limit.
+
+- **Merged `night/j1`** (nine commits by an Opus agent in its own worktree; its report is
+  `/home/claude/review-2026-12-16/code/J1-REPORT.md`): `ExportIsCurrentTest`; saves that survive growth (the tally read
+  takes a shorter list; golden v1 and v2 saves made by the code of their day; a save shape v3 that names everything by
+  id, read through a chain of migrations; `SaveGrowthTest`); `stage/Profile` and `world/Profiles`, a file per player
+  for styles unlocked and deeds counted; `/rpg win`, `skip`, `check`, `stage`, `look` behind `fragment.rpg.admin`
+  with the group `hytale:WorldEditor`, as the fishing plugin's admin commands are; `speed` and `calm` per player; no
+  input after a fight stopped and one tick waiting at most; a fight refused within about 40 blocks of a running one;
+  `FxIdsTest` (the review's claim that an effect needs an `Id` field was wrong: the id is the file's name).
+- **Checked before the merge and the install**: the diff read for anything out of place (none); in RPGTEST's
+  `permissions.json` on the PC, Angel's user is in `hytale:Admin`, so the testers' tools stay his.
+- **0.1.51**: `mvn -o -q package` exit 0 with 261 tests, 0 failures (221 before the merge); jar 5,976,340 bytes,
+  sha256 `4a4695f35a081abd92ed5452d1ace2f11f3a5807b84b11caf8e2add9e3a93ce2`, the same on the PC. Validation boot:
+  exit 0, no FAIL. Full boot on a copy of RPGTEST: exit 0, `Loaded pack: Fragment:RPG`, the plugin's own line
+  `FragmentRPG 0.1.51: ...`, `Enabled plugin Fragment:RPG`, `Shutdown completed!` (the one warning that names us,
+  "Skipping pack at Fragment_RPG", is the plugin's data folder and was there in 0.1.50's boot too). Every world's
+  newest log ended with "Shutdown completed!". Installed as `UserData/Mods/FragmentRPG-0.1.51.jar`; 0.1.50 moved to
+  `UserData/FragmentDev/old_versions/`. **Not seen in his game.**
+- Also since the last entry: the simulator takes any party written out and `study` plays the review's 26
+  (`25b78ed`); which allies fill the seats moves a party by up to 40 points (Tank and Warrior with Bear and Owl
+  30.1%, with two Wolves 69.4%; Tank and Healer with Bear and Owl 3.7%, with two Wolves 41.2%: 1,000 runs each).
+  The first card pool is written as data with the meaning of every field (`rules/content/cards.json`,
+  `docs/prompts.md`); nothing reads it yet. Prompts for the elements and the balance pass are in `docs/prompts.md`.
+
+Open: `night/m1` (the model's refactor) is still running; then the cards. `docs/status.md` has the order.
