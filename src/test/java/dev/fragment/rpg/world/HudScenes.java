@@ -56,6 +56,10 @@ public final class HudScenes {
         s.write("first_start", s.first(1, 1));
         s.write("first_start_locked", s.first(1, 2));
         s.write("first_companions", s.first(2, 1));
+        s.write("cards", s.road(r -> r.step() == dev.fragment.rpg.stage.Road.Step.CARDS && r.stageNumber() >= 6 && !knot(r), 1));
+        s.write("cards_knot", s.road(r -> r.step() == dev.fragment.rpg.stage.Road.Step.CARDS && knot(r), -2));
+        s.write("evolve", s.road(r -> r.step() == dev.fragment.rpg.stage.Road.Step.EVOLVE, 0));
+        s.write("evolve_not_now", s.road(r -> r.step() == dev.fragment.rpg.stage.Road.Step.EVOLVE, 1));
         s.write("check11", s.check11(false));
         s.write("check11_head", s.check11(true));
     }
@@ -112,6 +116,35 @@ public final class HudScenes {
         BattleHud.cardShown(cmd, true);
         Roadside.draw(cmd, kit, look, road, raised, null);
         return cmd;
+    }
+
+    /** A card offer that shows a knot. */
+    private static boolean knot(dev.fragment.rpg.stage.Road r) {
+        for (dev.fragment.rpg.stage.Road.Choice c : r.choices()) if ("knot".equals(c.tag())) return true;
+        return false;
+    }
+
+    /**
+     * The road's CARDS or EVOLVE question (C2, Dec 16) as a coop run of the set the game plays first reaches it, seed by
+     * seed: the cell raised raised (-2: the knot's).
+     */
+    private UICommandBuilder road(java.util.function.Predicate<dev.fragment.rpg.stage.Road> at, int raised) {
+        Rules play = Rules.play();
+        for (long seed = 1; seed <= 200; seed++) {
+            dev.fragment.rpg.stage.Road r = dev.fragment.rpg.stage.SaveScenes.until(dev.fragment.rpg.stage.SaveScenes.road(play, data, "coop", seed),
+                    new dev.fragment.rpg.rules.sim.SimPlayer(play, data), at);
+            if (r == null) continue;
+            int up = raised;
+            if (up == -2) for (int i = 0; i < r.choices().size(); i++) if ("knot".equals(r.choices().get(i).tag())) up = i;
+            UICommandBuilder cmd = start();
+            BattleHud.barAt(cmd, BattleHud.BAR_IN);
+            BattleHud.barShown(cmd, true);
+            BattleHud.cardShown(cmd, true);
+            Roadside.draw(cmd, kit, look, r, up, null);
+            System.out.println("  seed " + seed + ": " + r.ask() + ", " + r.choices().get(Math.max(0, up)).title());
+            return cmd;
+        }
+        throw new IllegalStateException("no coop run of 200 reaches that question");
     }
 
     private UICommandBuilder start() {
