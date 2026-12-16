@@ -62,6 +62,8 @@ public final class Unit {
      * yet. After a change, {@link #restat()} works its own stats out again.
      */
     public final List<Mod> mods = new ArrayList<>();
+    /** Rules.TRADES was on when it was made: a style it wears brings that style's "worn" modifiers (the model's mods_of). */
+    public final boolean trades;
     /** Its own stats before any modifier: what {@link #restat()} starts from. */
     public final int baseArmour, baseWard, baseHp, baseFlips, baseSides;
     public final double baseMana;
@@ -136,6 +138,7 @@ public final class Unit {
     private Unit(Rules k, UnitDef def, int level, int side, int points, double hpMult, double dmgMult, double enrage, int traits, boolean hero) {
         this.name = def.name;
         this.def = def;
+        this.trades = k.TRADES != 0;
         this.level = level;
         this.side = side;
         int[] a = Stats.alloc(points, def.w);

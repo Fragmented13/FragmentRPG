@@ -117,7 +117,8 @@ public final class Run {
         this.rng = rng;
         this.failsAllowed = failsAllowed;
         stages = plan(k);
-        party = party(k, this.heroes, this.allies, 1);
+        started = new UnitDef.Style[this.heroes.size()];
+        party = build(1);
         supplies = new Supplies(k.POTIONS_START);
         supplies.food = k.FOOD_START;
         save();
@@ -267,7 +268,7 @@ public final class Run {
     private void grow(int to) {
         int from = level;
         level = to;
-        List<Unit> grown = party(k, heroes, allies, level);
+        List<Unit> grown = build(level);
         for (int i = 0; i < grown.size(); i++) {
             Unit u = grown.get(i), old = party.get(i);
             u.carry(old);
@@ -571,9 +572,42 @@ public final class Run {
      */
     public void startIn(Unit member, UnitDef.Style style) {
         if (begun || index > 0 || fails > 0) throw new IllegalStateException("a hero starts in a style before the first stage only");
-        if (!party.contains(member) || !member.mayBe(style)) throw new IllegalArgumentException(member.name + " has no style " + style);
+        int seat = party.indexOf(member);
+        if (seat < 0 || seat >= started.length || !member.mayBe(style)) throw new IllegalArgumentException(member.name + " has no style " + style);
+        started[seat] = style;
         member.style = style;
+        if (k.TRADES != 0) party.set(seat, build(level).get(seat));     // the subclass with its price, from the start
         save();
+    }
+
+    /** The style each hero seat started the run in (null for none), as {@link #startIn} set it. */
+    public UnitDef.Style started(int seat) {
+        return seat < started.length ? started[seat] : null;
+    }
+
+    /**
+     * The party at a level, fresh ({@link #party}), each hero that started the run in a style wearing it: under
+     * Rules.TRADES as its subclass with the price (the model's hero() with START: the kit given up and learned early,
+     * no reaction or power where it is taken, its own modifiers, then its stats again and its flips and sidesteps full).
+     */
+    private List<Unit> build(int level) {
+        List<Unit> out = party(k, heroes, allies, level);
+        for (int i = 0; i < started.length; i++) {
+            UnitDef.Style st = started[i];
+            if (st == null) continue;
+            if (k.TRADES != 0) {
+                Unit u = Unit.hero(k, heroes.get(i).priced(st), level);
+                u.style = st;
+                u.mods.addAll(heroes.get(i).trade(st).mods());
+                u.restat();
+                u.flips = u.flipsMax;
+                u.sides = u.sidesMax;
+                out.set(i, u);
+            } else {
+                out.get(i).style = st;
+            }
+        }
+        return out;
     }
 
     /** A Seer's two kept dice, rolled at a camp: they take the place of any she still kept. */
@@ -583,6 +617,9 @@ public final class Run {
         kept.add(rng.d20());
         kept.add(rng.d20());
     }
+
+    /** The styles the heroes started the run in, by seat: each hero's, or null. */
+    private final UnitDef.Style[] started;
 
     /** Camps made since styles opened (Rules.STYLE_FROM); the third is the Seer's deed. */
     public int campsForStyles() {
@@ -618,7 +655,7 @@ public final class Run {
     private void restore() {
         index = savedIndex;
         level = savedLevel;
-        party = party(k, heroes, allies, level);
+        party = build(level);
         asks.clear();
         offers.clear();
         for (int i = 0; i < party.size(); i++) {
@@ -644,10 +681,10 @@ public final class Run {
 
     /**
      * The shape of {@link #toJson()}. Every older shape is read through {@link SaveMigrations} (1: before styles, Dec 13;
-     * 2: tallies by the enums' positions, until Dec 16; 3: the Seer's kept dice as one list, until 0.1.51); a newer one
-     * is refused.
+     * 2: tallies by the enums' positions, until Dec 16; 3: the Seer's kept dice as one list, until 0.1.51; 4: no record
+     * of the style each hero started in, until 0.1.52); a newer one is refused.
      */
-    public static final int SAVE_VERSION = 4;
+    public static final int SAVE_VERSION = 5;
 
     /**
      * The run as it stands between two fights, for a file (milestone 2: a run that saves after every stage).
@@ -717,6 +754,9 @@ public final class Run {
             members.add(m);
         }
         o.add("party", members);
+        JsonArray startedIn = new JsonArray();         // v5: the style each hero started the run in ("" for none)
+        for (UnitDef.Style x : started) startedIn.add(x == null ? "" : x.word);
+        o.add("started", startedIn);
         JsonArray learning = new JsonArray();
         for (Learn l : asks) {
             JsonObject a = new JsonObject();
@@ -825,7 +865,19 @@ public final class Run {
         counts(obj(t, "doors"), doorIds, r.tally.doors, "door", notes);
         counts(obj(t, "powers"), powerIds, r.tally.powers, "power", notes);
         counts(obj(t, "styles"), styleIds, r.tally.styles, "style", notes);
-        r.party = party(k, heroes, allies, r.level);
+        if (Json.has(o, "started")) {             // the styles its heroes started the run in, by seat ("" for none)
+            JsonArray st = o.getAsJsonArray("started");
+            for (int i = 0; i < st.size() && i < r.started.length; i++) {
+                String w = st.get(i).getAsString();
+                UnitDef.Style s = w.isEmpty() ? null : known(UnitDef.Style.class, w);
+                if (!w.isEmpty() && (s == null || !heroes.get(i).styles.contains(s))) {
+                    notes.add(heroes.get(i).name + " no longer starts as \"" + w + "\": the game no longer has it for that class");
+                    s = null;
+                }
+                r.started[i] = s;
+            }
+        }
+        r.party = r.build(r.level);
         JsonArray members = o.getAsJsonArray("party");
         if (members.size() != r.party.size()) throw new IllegalArgumentException("a saved run of " + members.size() + " members for a party of " + r.party.size());
         for (int i = 0; i < members.size(); i++) {

@@ -7,7 +7,7 @@ import com.google.gson.JsonObject;
 import java.util.List;
 
 /**
- * A saved run of any older shape brought up to today's, one small step at a time ({@code v1 → v2 → v3 → v4}), before
+ * A saved run of any older shape brought up to today's, one small step at a time ({@code v1 → v2 → v3 → v4 → v5}), before
  * {@link Run#fromJson} reads it. Each step has a golden file of its version under src/test/resources/saves
  * (OldSavesTest). Older versions are read forever: a step is never removed.
  *
@@ -40,6 +40,7 @@ public final class SaveMigrations {
         if (v == 1) o = v1to2(o);
         if (Json.whole(o, "v", 0) == 2) o = v2to3(o);
         if (Json.whole(o, "v", 0) == 3) o = v3to4(o);
+        if (Json.whole(o, "v", 0) == 4) o = v4to5(o);
         return o;
     }
 
@@ -107,6 +108,21 @@ public final class SaveMigrations {
         JsonObject sup = Json.has(o, "supplies") ? o.getAsJsonObject("supplies") : null;
         if (sup != null) sup.add("kept", bySeat(sup.get("kept"), seer));
         if (cp != null) cp.add("kept", bySeat(cp.get("kept"), cpSeer));
+        return o;
+    }
+
+    /**
+     * v4 (0.1.51, and the Dec 16 builds after it that wrote "started" only when a hero had one) to v5: the style each hero
+     * started the run in, by seat ("" for none). A v4 save that has none started none.
+     */
+    static JsonObject v4to5(JsonObject o) {
+        o.addProperty("v", 5);
+        if (!Json.has(o, "started")) {
+            JsonArray st = new JsonArray();
+            JsonArray heroes = o.getAsJsonArray("heroes");
+            for (int i = 0; heroes != null && i < heroes.size(); i++) st.add("");
+            o.add("started", st);
+        }
         return o;
     }
 

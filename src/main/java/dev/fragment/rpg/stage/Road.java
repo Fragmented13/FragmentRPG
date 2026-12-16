@@ -33,7 +33,13 @@ import java.util.Locale;
  * last (Angel, Dec 13: the event asks, and "Not now" waits for the next deed).
  */
 public final class Road {
-    public enum Step { DOORS, LEARN, STYLE, FIGHT, REST, DRINKS, OVER }
+    public enum Step { DOORS, LEARN, STYLE, FIGHT, REST, DRINKS, OVER, CLASS, START, COMPANIONS }
+
+    /** The classes a hero played alone may be (CLASS), in the cells' order. */
+    public static final List<String> CLASSES = List.of("Tank", "Warrior", "Mage", "Healer");
+    /** Who may walk with a hero played alone (COMPANIONS), in the cells' order. */
+    public static final List<List<String>> COMPANIONS = List.of(List.of("Bear", "Wolf", "Owl"), List.of("Wolf", "Wolf", "Owl"),
+            List.of("Bear", "Wolf", "Wolf"), List.of("Bear", "Bear", "Owl"));
 
     /** A choice's picture that is a skill's own, as the bar shows it: this, then the rules' name of the skill. */
     public static final String SKILL = "skill:";
@@ -47,8 +53,13 @@ public final class Road {
     /** A line of a card: a label and a value. */
     public record Line(String name, String value) { }
 
-    private final Run run;
+    /** The run; made again once the run's first question has its answers, if they change the party (Run's lists are its own). */
+    private Run run;
     private final Rules k;
+    /** The run's first question while it is asked (CLASS, START, COMPANIONS); null once it is answered, or never asked. */
+    private Setup setup;
+    /** The answers changed who is in the party (a class, the companions): the world lays the party out again. Read once. */
+    private boolean recast;
     private Step step;
     /** The doors offered for the stage in hand (null: none, the way on to a mini-boss or a boss), and the one taken. */
     private Run.Door[] doors;
@@ -65,6 +76,127 @@ public final class Road {
         this.run = run;
         this.k = run.k;
         this.level = run.level();
+        toDoors();
+    }
+
+    /**
+     * The run's first question, asked before its first door (Dec 16): for a hero played alone, its class (CLASS); for
+     * each hero whose class has a style its player unlocked, as what it starts (START: the plain class, or an unlocked
+     * style; one not unlocked yet shows its deed and cannot be taken); for a hero played alone, who walks with it
+     * (COMPANIONS). The run given is made with the party the answers start from (one hero and three companions, or four
+     * heroes); if the answers change who is in it, a new run is made with the same generator, which has drawn nothing
+     * yet. A style taken starts as {@link Run#startIn}.
+     */
+    public static Road first(Run run, java.util.Set<UnitDef.Style> unlocked) {
+        Road r = new Road(run, Step.CLASS);
+        r.level = run.level();
+        Setup s = new Setup();
+        s.alone = run.heroes.size() == 1;
+        for (UnitDef d : run.heroes) s.heroes.add(d.name);
+        int pick = -1;
+        if (s.alone) for (int i = 0; i < COMPANIONS.size(); i++) {
+            List<String> names = new ArrayList<>();
+            for (UnitDef d : run.allies) names.add(d.name);
+            if (COMPANIONS.get(i).equals(names)) pick = i;
+        }
+        s.allies = Math.max(0, pick);
+        s.styles = new UnitDef.Style[s.heroes.size()];
+        if (unlocked != null) s.unlocked.addAll(unlocked);
+        r.setup = s;
+        if (s.alone) r.step = Step.CLASS;
+        else r.startFrom(0);
+        return r;
+    }
+
+    /** The answers to the run's first question so far. */
+    private static final class Setup {
+        boolean alone;
+        final List<String> heroes = new ArrayList<>();
+        int allies;
+        UnitDef.Style[] styles;
+        int seat;
+        final java.util.Set<UnitDef.Style> unlocked = java.util.EnumSet.noneOf(UnitDef.Style.class);
+
+        JsonObject toJson() {
+            JsonObject o = new JsonObject();
+            o.addProperty("alone", alone);
+            JsonArray h = new JsonArray();
+            for (String n : heroes) h.add(n);
+            o.add("heroes", h);
+            o.addProperty("allies", allies);
+            JsonArray st = new JsonArray();
+            for (UnitDef.Style x : styles) st.add(x == null ? "" : x.word);
+            o.add("styles", st);
+            o.addProperty("seat", seat);
+            JsonArray u = new JsonArray();
+            for (UnitDef.Style x : unlocked) u.add(x.word);
+            o.add("unlocked", u);
+            return o;
+        }
+
+        static Setup fromJson(JsonObject o) {
+            Setup s = new Setup();
+            s.alone = o.get("alone").getAsBoolean();
+            for (JsonElement e : o.getAsJsonArray("heroes")) s.heroes.add(e.getAsString());
+            s.allies = o.get("allies").getAsInt();
+            JsonArray st = o.getAsJsonArray("styles");
+            s.styles = new UnitDef.Style[s.heroes.size()];
+            for (int i = 0; i < st.size() && i < s.styles.length; i++) {
+                String w = st.get(i).getAsString();
+                s.styles[i] = w.isEmpty() ? null : UnitDef.Style.valueOf(w.toUpperCase(Locale.ROOT));
+            }
+            s.seat = o.get("seat").getAsInt();
+            for (JsonElement e : o.getAsJsonArray("unlocked")) {
+                for (UnitDef.Style x : UnitDef.Style.values()) if (x.word.equals(e.getAsString())) s.unlocked.add(x);
+            }
+            return s;
+        }
+    }
+
+    /** True once, after the run's first question changed who is in the party: the world lays the party out again. */
+    public boolean takeRecast() {
+        boolean r = recast;
+        recast = false;
+        return r;
+    }
+
+    /** START for the first hero from this seat whose class has an unlocked style; else COMPANIONS, or the doors. */
+    private void startFrom(int seat) {
+        for (int i = seat; i < setup.heroes.size(); i++) {
+            UnitDef d = run.data.hero(setup.heroes.get(i));
+            for (UnitDef.Style st : d.styles) {
+                if (setup.unlocked.contains(st)) {
+                    setup.seat = i;
+                    step = Step.START;
+                    return;
+                }
+            }
+        }
+        if (setup.alone && step != Step.COMPANIONS) {
+            step = Step.COMPANIONS;
+            return;
+        }
+        begin();
+    }
+
+    /** The answers are in: the run as they make it, each style taken started, then the first doors. */
+    private void begin() {
+        Setup s = setup;
+        setup = null;
+        List<UnitDef> heroes = new ArrayList<>(), allies = new ArrayList<>();
+        for (String n : s.heroes) heroes.add(run.data.hero(n));
+        if (s.alone) for (String n : COMPANIONS.get(s.allies)) allies.add(run.data.ally(n));
+        else allies.addAll(run.allies);
+        if (!heroes.equals(run.heroes) || !allies.equals(run.allies)) {
+            run = new Run(k, run.data, heroes, allies, run.rng, run.failsAllowed);
+            recast = true;
+        }
+        for (int i = 0; i < s.styles.length; i++) {
+            if (s.styles[i] == null) continue;
+            run.startIn(run.party.get(i), s.styles[i]);
+            news.add(run.party.get(i).name + " starts the run as a " + s.styles[i].label);
+        }
+        level = run.level();
         toDoors();
     }
 
@@ -96,6 +228,7 @@ public final class Road {
         o.addProperty("level", level);
         o.addProperty("drinksNext", drinksNext);
         o.addProperty("styleAfterCamp", styleAfterCamp);
+        if (setup != null) o.add("setup", setup.toJson());
         return o;
     }
 
@@ -120,6 +253,10 @@ public final class Road {
         r.level = o.get("level").getAsInt();
         r.drinksNext = o.get("drinksNext").getAsBoolean();
         r.styleAfterCamp = o.has("styleAfterCamp") && o.get("styleAfterCamp").getAsBoolean();
+        if (o.has("setup")) r.setup = Setup.fromJson(o.getAsJsonObject("setup"));
+        if (r.setup == null && (r.step == Step.CLASS || r.step == Step.START || r.step == Step.COMPANIONS)) {
+            throw new IllegalArgumentException("a road saved at the run's first question with no answers");
+        }
         return r;
     }
 
@@ -171,6 +308,9 @@ public final class Road {
         return switch (step) {
             case DOORS -> doors == null ? "Onward" : "Pick a door";
             case LEARN -> "Let one skill go";
+            case CLASS -> "Pick your class";
+            case START -> "Start as?";
+            case COMPANIONS -> "Who walks with you?";
             case STYLE -> "Take a style?";
             case REST -> "Rest?";
             case DRINKS -> "Potions";
@@ -214,8 +354,19 @@ public final class Road {
             }
             case STYLE -> {
                 Run.Offer o = run.offer();
-                for (UnitDef.Style st : o.styles()) out.add(style(o.member(), st));
+                for (UnitDef.Style st : o.styles()) out.add(style(o.member().name, st));
                 out.add(notNow(o));
+            }
+            case CLASS -> {
+                for (String n : CLASSES) out.add(heroClass(run.data.hero(n)));
+            }
+            case START -> {
+                UnitDef d = run.data.hero(setup.heroes.get(setup.seat));
+                out.add(plain(d));
+                for (UnitDef.Style st : d.styles) out.add(startAs(d, st, setup.unlocked.contains(st)));
+            }
+            case COMPANIONS -> {
+                for (List<String> c : COMPANIONS) out.add(companions(c));
             }
             default -> { }
         }
@@ -263,6 +414,21 @@ public final class Road {
                         ? ": she rolls two dice and keeps them, " + kept.get(0) + " and " + kept.get(1) : "")
                         : u.name + ": not now. The next deed of either style asks again");
                 styleOr();
+            }
+            case CLASS -> {
+                setup.heroes.set(0, CLASSES.get(i));
+                news.add("You play the " + CLASSES.get(i));
+                startFrom(0);
+            }
+            case START -> {
+                UnitDef d = run.data.hero(setup.heroes.get(setup.seat));
+                setup.styles[setup.seat] = i == 0 ? null : d.styles.get(i - 1);
+                startFrom(setup.seat + 1);
+            }
+            case COMPANIONS -> {
+                setup.allies = i;
+                news.add(String.join(", ", COMPANIONS.get(i)) + " walk with you");
+                begin();
             }
             case DRINKS -> {
                 List<Unit> d = drinkers();
@@ -496,7 +662,7 @@ public final class Road {
      * A style the hero may take: the class's other style is not given up (one a run), and the rule it brings, in the
      * rules' own numbers. Its picture, until the art pass, is a skill's of its class that reads as the style.
      */
-    private Choice style(Unit u, UnitDef.Style st) {
+    private Choice style(String who, UnitDef.Style st) {
         List<Line> lines = new ArrayList<>();
         String picture;
         switch (st) {
@@ -544,8 +710,91 @@ public final class Road {
             }
         }
         lines.add(new Line("Kept", "for the rest of the run"));
-        return new Choice(picture, st.label, null, true, "Become a " + st.label, u.name, lines.subList(0, Math.min(4, lines.size())),
+        return new Choice(picture, st.label, null, true, "Become a " + st.label, who, lines.subList(0, Math.min(4, lines.size())),
                 "Click anywhere to take it");
+    }
+
+    // ---- the run's first question
+
+    /** The skill whose picture stands for a class, until the art pass. */
+    private static String classPicture(String name) {
+        return SKILL + switch (name) {
+            case "Tank" -> "Shield Bash";
+            case "Warrior" -> "Heavy Blow";
+            case "Healer" -> "Mend";
+            default -> "Fireball";
+        };
+    }
+
+    private Choice heroClass(UnitDef d) {
+        List<Line> lines = new ArrayList<>();
+        lines.add(new Line("Rank", d.rank == UnitDef.Rank.FRONT ? "the front" : "the back"));
+        if (d.power != null) lines.add(new Line("Power", d.power.label));
+        if (d.reaction != null) lines.add(new Line("Reaction", d.reaction.label));
+        if (!d.styles.isEmpty()) lines.add(new Line("Styles", d.styles.get(0).label + " or " + d.styles.get(d.styles.size() - 1).label));
+        return new Choice(classPicture(d.name), d.name, null, true, "Play the " + d.name, "Your class", lines, "Click anywhere to pick it");
+    }
+
+    private Choice plain(UnitDef d) {
+        List<Line> lines = new ArrayList<>();
+        lines.add(new Line("Style", "none at the start"));
+        lines.add(new Line("Deeds", "can still offer one, from stage " + k.STYLE_FROM));
+        return new Choice(SKILL + "Strike", d.name, null, true, "Start as a " + d.name, d.name, lines, "Click anywhere to start so");
+    }
+
+    /** A style to start in: open once unlocked (its card the style's own rule, and under Rules.TRADES its price); else its deed. */
+    private Choice startAs(UnitDef d, UnitDef.Style st, boolean open) {
+        Choice c = style(d.name, st);
+        List<Line> lines = new ArrayList<>();
+        if (open) {
+            lines.addAll(c.lines().subList(0, Math.min(k.TRADES != 0 ? 3 : 4, c.lines().size())));
+            if (k.TRADES != 0) lines.add(new Line("Price", price(d, st)));
+            return new Choice(c.picture(), st.label, null, true, "Start as a " + st.label, d.name, lines, "Click anywhere to start so");
+        }
+        lines.add(new Line("Locked", "its deed is not done yet"));
+        lines.add(new Line("Deed", deed(st)));
+        lines.add(new Line("From", "stage " + k.STYLE_FROM + ", in any run"));
+        return new Choice(c.picture(), st.label, "locked", false, st.label, d.name, lines, "Locked: " + deed(st));
+    }
+
+    /** A style's deed in words (Fight's and Run's deeds). */
+    public static String deed(UnitDef.Style st) {
+        return switch (st) {
+            case FIRE -> "a kill with a fire spell";
+            case ICE -> "a chilled foe killed";
+            case BERSERKER -> "a fight won after falling under half health";
+            case CRUSADER -> "an undead killed by him";
+            case DAWN -> "a Daybreak that holds two undead";
+            case SEER -> "three camps";
+            case WARDEN -> "three Step Ins in a fight";
+            case JUGGERNAUT -> "five hits taken in a fight";
+        };
+    }
+
+    /** What a subclass gives up (the data's trade), in words. */
+    private static String price(UnitDef d, UnitDef.Style st) {
+        UnitDef.Trade t = d.trade(st);
+        List<String> parts = new ArrayList<>();
+        if (t.lose() != null) parts.add("no " + t.lose().name);
+        if (t.early() != null) parts.add(t.early().name + " at once");
+        if (t.noReaction() && d.reaction != null) parts.add("no " + d.reaction.label);
+        if (t.noPower() && d.power != null) parts.add("no " + d.power.label);
+        for (dev.fragment.rpg.rules.Mod m : t.mods()) parts.add(m.key() + (m.op() == dev.fragment.rpg.rules.Mod.Op.SET ? " " : " "
+                + (m.value() > 0 ? "+" : "")) + (m.value() == Math.rint(m.value()) ? Integer.toString((int) m.value()) : Double.toString(m.value())));
+        return parts.isEmpty() ? "none" : String.join(", ", parts);
+    }
+
+    private Choice companions(List<String> names) {
+        List<Line> lines = new ArrayList<>();
+        for (String n : names) {
+            UnitDef a = run.data.ally(n);
+            lines.add(new Line(n, a.rank == UnitDef.Rank.FRONT ? "the front rank" : "the back rank"));
+        }
+        lines.add(new Line("Allies", "creatures: no class power or reaction"));
+        // a short name under the cell (its 92 px hold about ten letters); the card's title names all three
+        String cell = List.of("Mixed", "Wolves", "Pack", "Bears").get(COMPANIONS.indexOf(names));
+        return new Choice(SKILL + (names.get(0).equals("Wolf") ? "Rend" : "Maul"), cell, null, true,
+                String.join(", ", names), "Who walks with you", lines, "Click anywhere to take them");
     }
 
     private Choice notNow(Run.Offer o) {

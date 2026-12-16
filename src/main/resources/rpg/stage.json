@@ -1,5 +1,5 @@
 {
- "about": "Where a fight stands in the world and how its camera sees it (P3.1). Lane coordinates, in blocks: f runs from the party to the enemies with the lane's middle at 0, r toward the camera's side (the party's right), u up from the floor. The seats are worked out for the units that are there (dev.fragment.rpg.stage.Stage; tech notes, 'The stage and the lens'): the player stands in the hero's seat wherever that falls, so the arena is laid out from where they stand and which way they face. /rpg stage shows a formation without a fight, /rpg stage set <key> <value> changes any number here until the server stops, and /rpg stage save prints this file as it then stands.",
+ "about": "Where a fight stands in the world and how its camera sees it (P3.1). Lane coordinates, in blocks: f runs from the party to the enemies with the lane's middle at 0, r toward the camera's side (the party's right), u up from the floor. The seats are worked out for the units that are there (dev.fragment.rpg.stage.Stage; tech notes, 'The stage and the lens'): the player stands in the hero's seat wherever that falls, so the arena is laid out from where they stand and which way they face. /rpg stage shows a formation without a fight, /rpg stage set <key> <value> changes any number here until the server stops, and /rpg stage save prints this file as it then stands. firstQuestion: 1, a new /rpg run first asks the run's first question (a hero alone: its class; each hero: as what it starts, from its player's unlocked styles; a hero alone: who walks with it); 0, the default, starts as before (/rpg stage set firstQuestion 1 turns it on until the server stops).",
 
  "seats": {
   "about": "The echelon: each side's front unit stands deepest with its nose at front from the lane's middle; each next one a step nearer the camera and as far out as it must to be seen clear of the others, gap blocks apart as the camera sees them. clear is what an attacker leaves between its nose and its target's.",
@@ -39,6 +39,7 @@
 
  "groundSlack": 1.6,
  "knockback": 0.55,
+ "firstQuestion": 0,
  "sidestep": 0.6,
 
  "checks": {

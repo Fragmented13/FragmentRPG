@@ -249,8 +249,20 @@ final class Battle {
             heroes.add(data.hero("Mage"));
             for (String n : new String[]{"Bear", "Wolf", "Owl"}) allies.add(data.ally(n));
         }
-        Road road = new Road(new Run(k, data, heroes, allies, new Rng(seed), RUN_LOSSES));
+        Run run = new Run(k, data, heroes, allies, new Rng(seed), RUN_LOSSES);
+        // the run's first question (class, styles, companions), when stage.json's firstQuestion is 1; off by default
+        Road road = plugin.look().num("firstQuestion", 0) != 0 ? Road.first(run, unlocked(plugin, player.getUuid())) : new Road(run);
         return start(plugin, store, ref, player, world, seed, coop, null, road);
+    }
+
+    /** The styles a player's profile has unlocked, for the run's first question. */
+    static java.util.Set<UnitDef.Style> unlocked(RpgPlugin plugin, java.util.UUID player) {
+        java.util.Set<UnitDef.Style> out = java.util.EnumSet.noneOf(UnitDef.Style.class);
+        if (Hotbars.dir == null) return out;
+        for (String w : Profiles.load(plugin, player).styles()) {
+            for (UnitDef.Style st : UnitDef.Style.values()) if (st.word.equals(w)) out.add(st);
+        }
+        return out;
     }
 
     /** The loss with this number ends a run, as the simulator plays it (Run's failsAllowed). */
@@ -1238,6 +1250,7 @@ final class Battle {
         skipped = true;                  // a run skipped through earns no unlock (review F9)
         int steps = 0;
         while (road.step() != Road.Step.OVER && road.step() != Road.Step.LEARN && road.step() != Road.Step.STYLE
+                && road.step() != Road.Step.CLASS && road.step() != Road.Step.START && road.step() != Road.Step.COMPANIONS
                 && road.run().stage().stage < to && ++steps < 2000) {
             switch (road.step()) {
                 case DOORS -> road.pick(0);
@@ -1314,6 +1327,10 @@ final class Battle {
      */
     void roadStepped(long now) {
         Store<EntityStore> store = store();
+        if (road.takeRecast()) {            // the run's first question changed who is in the party: lay it out again
+            recast(store);
+            return;
+        }
         for (String line : road.news()) say(line);
         Profiles.record(plugin, player.getUuid(), road.run(), skipped);
         rebind(store, now);
@@ -1469,6 +1486,19 @@ final class Battle {
             return;
         }
         toRoad(now);
+    }
+
+    /**
+     * The party the run's first question made is not the one standing (a class, companions): this fight setting is put
+     * back and a new one laid where the player stands, with the road as it is (its news are told there).
+     */
+    private void recast(Store<EntityStore> store) {
+        Ref<EntityStore> ref = player.getReference();
+        plugin.info("run %s for %s: the party is laid out again for the first question's answers", Long.toHexString(seed), player.getUsername());
+        stop(store, null);
+        if (ref == null || !ref.isValid()) return;
+        String why = start(plugin, store, ref, player, world, seed, coop, null, road);
+        if (why != null) player.sendMessage(Message.raw(why).color("#ff8a7a"));
     }
 
     /** The run is over, won or lost: a moment to read it, then everything is put back. */

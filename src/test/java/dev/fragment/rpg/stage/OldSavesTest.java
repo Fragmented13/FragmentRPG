@@ -55,7 +55,7 @@ class OldSavesTest {
             assertEquals(name.contains("_coop_"), o.get("coop").getAsBoolean(), name + ": coop");
             String at = name.substring(name.lastIndexOf('_') + 1, name.length() - ".json".length());
             Road.Step want = switch (at) {
-                case "door", "seer" -> Road.Step.DOORS;
+                case "door", "seer", "started" -> Road.Step.DOORS;
                 default -> Road.Step.valueOf(at.toUpperCase(Locale.ROOT));
             };
             assertEquals(want, road.step(), name + ": the question it was saved at");

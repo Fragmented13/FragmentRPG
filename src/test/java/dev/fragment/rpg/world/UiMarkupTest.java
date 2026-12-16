@@ -3,6 +3,7 @@ package dev.fragment.rpg.world;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonElement;
@@ -438,6 +439,51 @@ class UiMarkupTest {
         int n = 0;
         for (char x : s.toCharArray()) if (x == c) n++;
         return n;
+    }
+
+    /**
+     * The run's first question (Dec 16): every cell of CLASS, START (open and locked styles) and COMPANIONS, nothing
+     * raised and each raised, drawn by Roadside with the bar's own pieces and the seven properties alone.
+     */
+    @Test
+    void theFirstQuestionsCommandsHitTheMarkup() throws IOException {
+        Set<String> ids = ids();
+        Look look = Look.load();
+        Rules k = Rules.defaults();
+        RulesData d = RulesData.defaults();
+        int asked = 0;
+        java.util.Set<dev.fragment.rpg.stage.Road.Step> seen = java.util.EnumSet.noneOf(dev.fragment.rpg.stage.Road.Step.class);
+        for (String kind : List.of("solo", "coop")) {
+            for (int pick = 0; pick < 4; pick++) {
+                dev.fragment.rpg.rules.Run r = new dev.fragment.rpg.rules.Run(k, d, dev.fragment.rpg.rules.sim.Parties.heroes(d, kind),
+                        dev.fragment.rpg.rules.sim.Parties.allies(d, kind), new dev.fragment.rpg.rules.Rng(1), 2);
+                dev.fragment.rpg.stage.Road road = dev.fragment.rpg.stage.Road.first(r, java.util.EnumSet.of(
+                        dev.fragment.rpg.rules.UnitDef.Style.FIRE, dev.fragment.rpg.rules.UnitDef.Style.CRUSADER,
+                        dev.fragment.rpg.rules.UnitDef.Style.SEER, dev.fragment.rpg.rules.UnitDef.Style.WARDEN));
+                while (road.step() == dev.fragment.rpg.stage.Road.Step.CLASS || road.step() == dev.fragment.rpg.stage.Road.Step.START
+                        || road.step() == dev.fragment.rpg.stage.Road.Step.COMPANIONS) {
+                    seen.add(road.step());
+                    List<dev.fragment.rpg.stage.Road.Choice> all = road.choices();
+                    assertTrue(all.size() >= 2 && all.size() <= BattleHud.KEYS, road.ask() + ": " + all.size() + " choices");
+                    for (int raised = -1; raised < all.size(); raised++) {
+                        UICommandBuilder cmd = new UICommandBuilder();
+                        Roadside.draw(cmd, kit, look, road, raised, null);
+                        check(cmd, ids, "the first question, " + road.ask() + ", " + raised + " raised");
+                        asked++;
+                    }
+                    for (dev.fragment.rpg.stage.Road.Choice c : all) {
+                        assertTrue(kit.has(Roadside.piece(kit, look, c)), c.picture() + ": no picture of the kit");
+                        assertTrue(c.lines().size() <= BattleHud.CARD_LINES, c.title() + ": " + c.lines().size() + " lines");
+                    }
+                    int i = Math.min(pick, all.size() - 1);
+                    while (!all.get(i).open()) i--;
+                    assertNull(road.pick(i));
+                }
+            }
+        }
+        assertEquals(java.util.EnumSet.of(dev.fragment.rpg.stage.Road.Step.CLASS, dev.fragment.rpg.stage.Road.Step.START,
+                dev.fragment.rpg.stage.Road.Step.COMPANIONS), seen);
+        System.out.println("UiMarkupTest: the run's first question, " + asked + " pictures of its cells");
     }
 
     /**

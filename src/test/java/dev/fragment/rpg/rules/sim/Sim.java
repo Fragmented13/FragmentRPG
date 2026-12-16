@@ -76,6 +76,7 @@ public final class Sim {
             case "tiers" -> tiers(k, data, arg > 0 ? arg : 500, kinds.isEmpty() ? List.of("coop", "coop-nh") : kinds, out);
             case "lines" -> lines(k, data, arg > 0 ? arg : 300, kinds.isEmpty() ? Parties.names() : kinds, out);
             case "runlog" -> runlog(k, data, arg > 0 ? arg : 1, kinds.isEmpty() ? Parties.names() : kinds, out);
+            case "runlog-trades" -> runlogTrades(k, data, arg > 0 ? arg : 1, out);
             case "cues" -> cues(k, data, arg > 0 ? arg : 1, out);
             case "pace" -> pace(k, data, arg > 0 ? arg : 200, kinds.isEmpty() ? List.of("coop", "solo") : kinds, out);
             case "letsgo" -> letsGo(k, data, arg > 0 ? arg : 10000, out);
@@ -592,12 +593,42 @@ public final class Sim {
      * a line for how it ended; then the run's line. For finding where a port and the model part ways.
      */
     public static void runlog(Rules k, RulesData data, int n, List<String> kinds, Consumer<String> out) {
+        runlog(k, data, n, kinds, java.util.Map.of(), out);
+    }
+
+    /** The sets of styles rules/tools/run_log_trades_d20.py starts its heroes in, by class. */
+    static final java.util.List<java.util.Map.Entry<String, java.util.Map<String, UnitDef.Style>>> TRADE_SETS = java.util.List.of(
+            java.util.Map.entry("A", java.util.Map.of("Mage", UnitDef.Style.FIRE, "Warrior", UnitDef.Style.CRUSADER, "Healer", UnitDef.Style.DAWN, "Tank", UnitDef.Style.WARDEN)),
+            java.util.Map.entry("B", java.util.Map.of("Mage", UnitDef.Style.ICE, "Warrior", UnitDef.Style.BERSERKER, "Healer", UnitDef.Style.SEER, "Tank", UnitDef.Style.JUGGERNAUT)));
+
+    /**
+     * rules/tools/run_log_trades_d20.py's twin: with TRADES=1, a coop and a solo run of each set of styles, every hero
+     * starting the run in its set's style (Run.startIn), fight by fight.
+     */
+    public static void runlogTrades(Rules base, RulesData data, int n, Consumer<String> out) {
+        Rules k = base.copy();
+        k.set("TRADES", 1);
+        for (java.util.Map.Entry<String, java.util.Map<String, UnitDef.Style>> set : TRADE_SETS) {
+            StringBuilder head = new StringBuilder("set " + set.getKey() + ", TRADES=1:");
+            String[] order = {"Tank", "Warrior", "Mage", "Healer"};
+            for (int i = 0; i < order.length; i++) head.append(i == 0 ? " " : ", ").append(order[i]).append(' ').append(set.getValue().get(order[i]).word);
+            out.accept(head.toString());
+            runlog(k, data, n, List.of("coop", "solo"), set.getValue(), out);
+        }
+    }
+
+    /** runlog, each hero starting the run in the style its class has in start (none if absent). */
+    public static void runlog(Rules k, RulesData data, int n, List<String> kinds, java.util.Map<String, UnitDef.Style> start, Consumer<String> out) {
         SimPlayer player = new SimPlayer(k, data);
         TextLog log = new TextLog(out);
         for (String kind : kinds) {
             Rng rng = new Rng(77);
             for (int i = 1; i <= n; i++) {
                 Run run = new Run(k, data, Parties.heroes(data, kind), Parties.allies(data, kind), rng, 2);
+                for (int seat = 0; seat < run.heroes.size(); seat++) {
+                    UnitDef.Style st = start.get(run.heroes.get(seat).name);
+                    if (st != null) run.startIn(run.party.get(seat), st);
+                }
                 while (!run.over()) {
                     Run.Door[] doors = run.doors();
                     Run.Door door = doors == null ? Run.Door.PLAIN : player.door(run, doors[0], doors[1]);

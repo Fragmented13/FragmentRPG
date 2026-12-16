@@ -139,6 +139,23 @@ public final class UnitDef {
     public final Trick trick;
     /** A hero class's two styles, in the model's order (the first is taken when both deeds are done); empty for none. */
     public final List<Style> styles;
+    /** What each of its styles costs as a subclass (Rules.TRADES; the model's TRADE): empty for none. */
+    public final Map<Style, Trade> trades;
+
+    /**
+     * A subclass's price (the model's TRADE entry): a skill it never learns (lose), one it learns at level 1 (early),
+     * no reaction, no class power; its own modifiers from the run's start (mods); and those it carries on whoever
+     * wears the style while Rules.TRADES is on (worn).
+     */
+    public record Trade(Skill lose, Skill early, boolean noReaction, boolean noPower, List<Mod> mods, List<Mod> worn) {
+        static final Trade NONE = new Trade(null, null, false, false, List.of(), List.of());
+    }
+
+    /** The price of a style of this class; an empty one for none. */
+    public Trade trade(Style st) {
+        Trade t = st == null ? null : trades.get(st);
+        return t != null ? t : Trade.NONE;
+    }
 
     UnitDef(JsonObject o, Seat seat, Function<String, Skill> skills) {
         name = Json.str(o, "name", null);
@@ -201,6 +218,18 @@ public final class UnitDef {
         List<Style> st = new ArrayList<>();
         if (Json.has(o, "styles")) for (JsonElement e : o.getAsJsonArray("styles")) st.add(Json.word(Style.class, e.getAsString(), what + ": styles"));
         styles = List.copyOf(st);
+        Map<Style, Trade> tr = new java.util.EnumMap<>(Style.class);
+        if (Json.has(o, "trades")) {
+            for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("trades").entrySet()) {
+                Style s = Json.word(Style.class, e.getKey(), what + ": trades");
+                if (!styles.contains(s)) throw new IllegalArgumentException(what + ": a price for the style " + e.getKey() + ", which it does not have");
+                JsonObject t = e.getValue().getAsJsonObject();
+                tr.put(s, new Trade(Json.has(t, "lose") ? skills.apply(Json.str(t, "lose", null)) : null,
+                        Json.has(t, "early") ? skills.apply(Json.str(t, "early", null)) : null,
+                        Json.flag(t, "noReaction", false), Json.flag(t, "noPower", false), mods(t, "mods", what), mods(t, "worn", what)));
+            }
+        }
+        trades = java.util.Collections.unmodifiableMap(tr);
         if (seat != Seat.HERO && !styles.isEmpty()) throw new IllegalArgumentException(what + ": only a hero class has styles");
         if (seat != Seat.HERO && (power != null || reaction != null)) throw new IllegalArgumentException(what + ": only a hero has a class power or a reaction");
         for (Skill s : letsGo) {
@@ -215,6 +244,61 @@ public final class UnitDef {
         } else if (kit.isEmpty()) {
             throw new IllegalArgumentException(what + " has no kit");
         }
+    }
+
+    /** A list of modifiers as the data writes them: {"key": K, "add" | "mul" | "set": x}. */
+    private static List<Mod> mods(JsonObject o, String key, String what) {
+        List<Mod> out = new ArrayList<>();
+        if (!Json.has(o, key)) return out;
+        for (JsonElement e : o.getAsJsonArray(key)) {
+            JsonObject m = e.getAsJsonObject();
+            String k = Json.str(m, "key", null);
+            if (k == null) throw new IllegalArgumentException(what + ": a modifier with no key");
+            if (Json.has(m, "add")) out.add(Mod.add(k, Json.num(m, "add", 0)));
+            else if (Json.has(m, "mul")) out.add(Mod.mul(k, Json.num(m, "mul", 1)));
+            else if (Json.has(m, "set")) out.add(Mod.set(k, Json.num(m, "set", 0)));
+            else throw new IllegalArgumentException(what + ": the modifier of " + k + " neither adds, multiplies nor sets");
+        }
+        return List.copyOf(out);
+    }
+
+    /**
+     * This class as the subclass of a style with its price (the model's template(name, style) under TRADES): its kit
+     * without the skill it gives up and with any it learns early (at level 1, the kit then in order of level), and with
+     * no reaction or class power where the price takes it. The same class where the style has no kit or reaction price.
+     */
+    public UnitDef priced(Style st) {
+        Trade t = trade(st);
+        if (t.lose == null && t.early == null && !t.noReaction && !t.noPower) return this;
+        return new UnitDef(this, t);
+    }
+
+    private UnitDef(UnitDef c, Trade t) {
+        name = c.name;
+        seat = c.seat;
+        w = c.w;
+        threat = c.threat;
+        armour = c.armour;
+        ward = c.ward;
+        rank = c.rank;
+        speed = c.speed;
+        sig = c.sig;
+        List<Learn> k = new ArrayList<>();
+        for (Learn l : c.kit) if (l.skill != t.lose) k.add(l.skill == t.early ? new Learn(1, l.skill) : l);
+        k.sort(java.util.Comparator.comparingInt(l -> l.level));        // stable, as Python's sorted
+        kit = List.copyOf(k);
+        drop = c.drop;
+        letsGo = c.letsGo;
+        ai = c.ai;
+        heals = c.heals;
+        undead = c.undead;
+        role = c.role;
+        fromStage = c.fromStage;
+        power = t.noPower ? null : c.power;
+        reaction = t.noReaction ? null : c.reaction;
+        trick = c.trick;
+        styles = c.styles;
+        trades = c.trades;
     }
 
     /** The constant with this label ("Draw Deep"); null for no word; an error that lists the labels for an unknown one. */

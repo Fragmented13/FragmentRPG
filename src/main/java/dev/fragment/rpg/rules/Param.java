@@ -101,9 +101,15 @@ public final class Param {
     }
 
     private static List<Mod> of(Unit u, String... keys) {
-        if (u == null || u.mods.isEmpty()) return List.of();
+        if (u == null) return List.of();
+        List<Mod> ms = u.mods;
+        if (u.trades && u.style != null && !u.def.trade(u.style).worn().isEmpty()) {     // a style's price, on whoever wears it
+            ms = new ArrayList<>(u.mods);
+            ms.addAll(u.def.trade(u.style).worn());
+        }
+        if (ms.isEmpty()) return List.of();
         List<Mod> out = new ArrayList<>();
-        for (Mod m : u.mods) {
+        for (Mod m : ms) {
             for (String key : keys) {
                 if (m.key().equals(key)) {
                     out.add(m);

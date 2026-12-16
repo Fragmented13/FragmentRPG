@@ -105,4 +105,22 @@ class ParamTest {
         wall.mods.add(Mod.mul("ward", 1.1));
         assertThrows(IllegalArgumentException.class, wall::restat, "Java keeps Ward whole");
     }
+
+    /** The Vigil's mend takes the modifiers' mul too, in the model's order: magic * VIGIL * mul (8, printed by the model). */
+    @Test
+    void theVigilsMendTakesItsMulInTheModelsOrder() {
+        Unit tank = hero("Tank", 1), healer = hero("Healer", 1), zombie = zombie();
+        healer.mods.addAll(List.of(Mod.mul("VIGIL", 1.25), Mod.add("VIGIL", 0.03)));
+        Skill bite = D.skill("Bite");
+        Fight f = new Fight(K, D, List.of(tank, healer), List.of(zombie), new Loaded(1).d20(1, 1, 20).d20(16), new Supplies(1), null);
+        zombie.intents.clear();
+        zombie.intents.add(new Intent(bite, tank));
+        int dmg = Stats.round(Dice.damage(K, zombie, tank, bite));
+        tank.hp = Stats.round(K.VIGIL_AT * tank.maxHp) + dmg - 2;
+        int left = tank.hp - dmg;
+        f.advance();
+        assertEquals(1, f.result.vigils);
+        assertEquals(10.0, healer.magic);
+        assertEquals(left + 8, tank.hp, "int(10.0 * 0.63 * 1.25 + 0.5)");
+    }
 }

@@ -1,0 +1,228 @@
+{
+  "seed": "1",
+  "coop": false,
+  "stage": 1,
+  "road": {
+    "run": {
+      "v": 5,
+      "heroes": [
+        "Mage"
+      ],
+      "allies": [
+        "Bear",
+        "Wolf",
+        "Owl"
+      ],
+      "failsAllowed": 2,
+      "rng": "1",
+      "level": 1,
+      "index": 0,
+      "fails": 0,
+      "minutes": 0.0,
+      "lostAt": [],
+      "over": false,
+      "begun": false,
+      "resting": false,
+      "rested": false,
+      "door": "plain",
+      "spent": 0,
+      "dice": 0,
+      "breathed": false,
+      "supplies": {
+        "potions": 0,
+        "food": 2,
+        "bought": 0,
+        "kept": {}
+      },
+      "camps": 0,
+      "camped": false,
+      "tally": {
+        "counts": {
+          "camps": 0,
+          "breathers": 0,
+          "wentOn": 0,
+          "food": 0,
+          "diceGained": 0,
+          "diceSpent": 0,
+          "ambushes": 0,
+          "affixes": 0
+        },
+        "doors": {
+          "plain": 0,
+          "elite": 0,
+          "treasure": 0,
+          "trap": 0,
+          "shrine": 0
+        },
+        "powers": {
+          "Grit": 0,
+          "Onrush": 0,
+          "Draw Deep": 0,
+          "Daybreak": 0
+        },
+        "styles": {
+          "fire": 0,
+          "ice": 0,
+          "berserker": 0,
+          "crusader": 0,
+          "dawn": 0,
+          "seer": 0,
+          "warden": 0,
+          "juggernaut": 0
+        }
+      },
+      "party": [
+        {
+          "class": "Mage",
+          "hp": 48,
+          "carry": [
+            0,
+            1,
+            2,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Fireball"
+          ]
+        },
+        {
+          "class": "Bear",
+          "hp": 90,
+          "carry": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Maul"
+          ]
+        },
+        {
+          "class": "Wolf",
+          "hp": 48,
+          "carry": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "kit": [
+            "Strike",
+            "Rend"
+          ]
+        },
+        {
+          "class": "Owl",
+          "hp": 48,
+          "carry": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Soothe"
+          ]
+        }
+      ],
+      "started": [
+        ""
+      ],
+      "asks": [],
+      "offers": [],
+      "checkpoint": {
+        "index": 0,
+        "level": 1,
+        "health": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "carry": [
+          [
+            0,
+            1,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "kits": [
+          [
+            "Strike",
+            "Fireball"
+          ],
+          [
+            "Strike",
+            "Maul"
+          ],
+          [
+            "Strike",
+            "Rend"
+          ],
+          [
+            "Strike",
+            "Soothe"
+          ]
+        ],
+        "potions": 0,
+        "food": 2,
+        "dice": 0,
+        "breathed": false,
+        "styles": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "camps": 0,
+        "kept": {}
+      }
+    },
+    "step": "COMPANIONS",
+    "taken": "PLAIN",
+    "news": [],
+    "level": 1,
+    "drinksNext": false,
+    "styleAfterCamp": false,
+    "setup": {
+      "alone": true,
+      "heroes": [
+        "Mage"
+      ],
+      "allies": 0,
+      "styles": [
+        "fire"
+      ],
+      "seat": 0,
+      "unlocked": [
+        "fire",
+        "crusader",
+        "seer",
+        "warden"
+      ]
+    }
+  }
+}

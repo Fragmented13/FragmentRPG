@@ -155,6 +155,12 @@ public final class Rules {
     /** The Juggernaut: each blow that lands on him is JUG_ARMOUR more Armour for the rest of the fight, JUG_MAX blows at most. */
     public int JUG_ARMOUR, JUG_MAX;
     /**
+     * Subclasses with a price (Angel, Dec 13, late; the model's TRADE): 1, a hero that starts a run in a style
+     * ({@link Run#startIn}) gives up what classes.json's "trades" names for it, and whoever wears a style carries its
+     * "worn" modifiers. 0: a style started is the style alone.
+     */
+    public int TRADES;
+    /**
      * The Seer, as the reference model's player keeps her (the rules place her dice by these two): a kept die of
      * SEER_LOW or less goes on the enemy's shown attack that would hurt most, one of SEER_HIGH or more is her own roll.
      */
