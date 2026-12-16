@@ -1633,6 +1633,11 @@ def attack(att, targets, skl, rng, log, res, free=False):
                 log and log("    %s: numb" % tgt.name)
             if deg > MISS and weak_to(att, tgt, skl) > 0:
                 weak_hit = True
+            if D["ELEMENTS"] and att.side == 0:     # counts for the tables: party rolls on a weakness, into a resist
+                w = weak_to(att, tgt, skl)
+                res["st"]["rolls"] = res["st"].get("rolls", 0) + 1
+                if w:
+                    res["st"]["weak" if w > 0 else "resisted"] = res["st"].get("weak" if w > 0 else "resisted", 0) + 1
             if skl["kw"] and tgt.hp > 0 and kw_lands(skl, spell, deg, face, rneed, att, tgt):
                 kw = skl["kw"]
                 if kw == "burn":
