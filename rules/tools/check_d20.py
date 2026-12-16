@@ -993,8 +993,17 @@ for i, u in enumerate(solo + [foe_]):
     u.slot = i
     u.team, u.opp = (solo, [foe_]) if u.side == 0 else ([foe_], solo)
 foe_.wild, foe_.chill, foe_.chill_by = False, 2, 0
+D["ALLY_ANSWER"] = 1
 pick = M.choose_action(bear, solo, [foe_], {"potions": 0})
-check("ALLY_ANSWER: the Bear answers the Mage's Chill with his earth Maul", (pick[3]["name"], pick[4] is foe_), ("Maul", True))
+D["ALLY_ANSWER"] = 0
+check("ALLY_ANSWER=1: the Bear answers the Mage's Chill with his earth Maul", (pick[3]["name"], pick[4] is foe_), ("Maul", True))
+D["ELEMENTS"] = 1
+a, t, z, z2, lines = blow("Healer", [], "Strike", 16, primed("burn"), holder=False)
+check("REACT_STRIKE=0: the Healer's light Strike on another seat's Burn makes no Sunburst, and still dazzles",
+      (any("Sunburst" in l for l in lines), z.burn_t, z.dazzle), (False, 2, 2))
+D["REACT_STRIKE"] = 1
+check("... REACT_STRIKE=1: it does", any("Sunburst" in l for l in blow("Healer", [], "Strike", 16, primed("burn"), holder=False)[4]), True)
+D["REACT_STRIKE"], D["ELEMENTS"] = 0, 0
 D["REACT"] = 0
 M.CARDS.pop("T", None)
 

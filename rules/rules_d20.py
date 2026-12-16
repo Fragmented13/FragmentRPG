@@ -304,12 +304,15 @@ D = dict(
                         # comes back, once a move
     RESIST_DMG=0.5,     # a blow of an element the target resists does this share, and its rider never lands
     REACT=0,            # 1: reactions between seats (Icebreak, Sunburst, Topple, Wildfire); 0: none
+    REACT_STRIKE=0,     # 0: a plain Strike never makes a reaction (a move that costs mana, or an ally's or an enemy's
+                        # named move, does); 1: a Strike may too. The Healer's light Strike still lays Dazzle
     TOPPLE_BOSS=0.7,    # a toppled mini-boss or boss does this share of its next move's damage (others lose the action)
     DAZZLE_TURNS=2,     # with ELEMENTS: the Healer's light Strike's rider leaves Dazzle for this many turns; blows on a
     DAZZLE_FACE=1,      # dazzled target crit this many faces lower than the roller's own crit face (never below 16),
                         # and a dazzled Zombie cannot stand
-    ALLY_ANSWER=1,      # with REACT, an ally answers a primer when it can, unless a member is under a third of its
-                        # health and the ally can mend or guard it
+    ALLY_ANSWER=1,      # 1, with REACT: an ally answers a primer when it can, unless a member is under a third of its
+                        # health and the ally can mend or guard it; 0 (Dec 16, after measuring): it counts a
+                        # reaction's worth like any member and takes its best move
     SEER_LOW=6, SEER_HIGH=15,       # the Seer, as the simulated player keeps her: a kept die this low goes on an
                         # enemy's shown attack, one this high on her own next roll
     # the run. The model's own numbers, all of them
@@ -1339,6 +1342,8 @@ def reaction(att, tgt, skl, kept=None):
     """The reaction att's move makes on tgt (REACT), or None. kept: the die as it lies (Topple needs it to meet the
     target's Ward, as a rider does); None: the simulated player's question, the die not yet known."""
     if not D["REACT"] or att.side != 0 or tgt.side != 1:
+        return None
+    if skl["name"] == "Strike" and not D["REACT_STRIKE"]:      # a plain Strike reacts with nothing
         return None
     e = elem(att, skl)
     for name, primer, need in REACTIONS:
