@@ -211,6 +211,8 @@ public final class Rules {
      */
     public int RANGER;
     public double KILL_DRAW, FOLLOW_AT, QUARRY_FACES;
+    /** (C6, the model's C5) Chain of Kills: 1, while a Kill Draw's die waits, the shot that will spend it costs no mana. */
+    public double KILL_FREE;
     /**
      * The elements (E2): weak and resist count, the Healer's Strike is light; a weakness's mana back and its share more
      * damage (WEAK_DMG, the second draft), a resist's share; RESIST_RIDER 1: a resisted element's rider never lands (the

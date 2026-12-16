@@ -129,6 +129,9 @@ public final class Unit {
     /** (R2, the Ranger) Kill Draw waiting for her next shot; Steady on this turn's shot; her Follow Shot used this round; the turns of a Quarry on this enemy. */
     public boolean killdraw, steadied, followed;
     public int quarry;
+    /** (C6) The seat of the Ranger who laid this enemy's Quarry (-1: none); her waiting die came from a Kill Draw (not a card's edge). */
+    public int quarryBy = -1;
+    public boolean killfree;
     /** (B1) The Aberrant Brute's Bloat pips (Rules.BLOAT); the witch's told Chant: its rounds left (AURA 2). */
     public int bloat, chantLeft;
     public boolean guard;
@@ -327,8 +330,9 @@ public final class Unit {
         guardSided = false;
         marks.clear();
         stepsRound = 0;
-        killdraw = steadied = followed = false;
+        killdraw = steadied = followed = killfree = false;
         quarry = 0;
+        quarryBy = -1;
         bloat = chantLeft = 0;
         allyFlipsUsed = 0;
         foeFlipRound = -1;

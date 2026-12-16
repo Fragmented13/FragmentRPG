@@ -1,5 +1,6 @@
 package dev.fragment.rpg.rules.sim;
 
+import dev.fragment.rpg.rules.Cards;
 import dev.fragment.rpg.rules.Dice;
 import dev.fragment.rpg.rules.Fight;
 import dev.fragment.rpg.rules.Intent;
@@ -225,6 +226,49 @@ public final class SimPlayer implements Player {
         return tot;
     }
 
+    /**
+     * (C6) The model's warning_stagger: the chance one of u's own rows that asks "tgt_aims back" and lays a Stagger on its
+     * target (when hit) fires on this move at f: its faces at u's rank, a hit or a crit, its skill and reach.
+     */
+    public double warningStagger(Unit u, Unit f, Skill s) {
+        double p = 0.0;
+        for (java.util.Map.Entry<String, Integer> e : u.cards.entrySet()) {
+            int r = e.getValue();
+            for (Cards.Row row : Cards.defaults().card(e.getKey()).paints()) {
+                if (!row.on().equals("own") || r < row.from() || !"back".equals(row.tgtAims()) || !row.when().equals("hit")) continue;
+                boolean stag = false;
+                for (Cards.Verb d : row.verbs()) stag |= d.verb().equals("status") && d.s() != null && d.s().equals(List.of("stagger")) && d.who() == null;
+                if (!stag) continue;
+                if (row.skill() != null && !row.skill().contains(s.name)) continue;
+                if (row.reach() != null && !reachWord(u, s).equals(row.reach())) continue;
+                if (!Dice.aimsBack(k, f)) continue;
+                p = Math.max(p, Dice.hitIn(k, u, f, s, row.lo(r), row.hi(r)));
+            }
+        }
+        if (s.evo != null) {            // the evolution's rows of this skill, as rows_for reads them (rank 1)
+            for (Cards.Row row : Cards.defaults().evo(s.evo).paints()) {
+                if (!"back".equals(row.tgtAims()) || !row.when().equals("hit")) continue;
+                boolean stag = false;
+                for (Cards.Verb d : row.verbs()) stag |= d.verb().equals("status") && d.s() != null && d.s().equals(List.of("stagger")) && d.who() == null;
+                if (!stag) continue;
+                if (row.skill() != null && !row.skill().contains(s.name)) continue;
+                if (row.reach() != null && !reachWord(u, s).equals(row.reach())) continue;
+                if (!Dice.aimsBack(k, f)) continue;
+                p = Math.max(p, Dice.hitIn(k, u, f, s, row.lo(1), row.hi(1)));
+            }
+        }
+        return p;
+    }
+
+    /** The reach a row's "reach" names: melee counts as blade (CardRun's reachWord). */
+    private String reachWord(Unit u, Skill s) {
+        return switch (Dice.reach(k, u, s)) {
+            case SPELL -> "spell";
+            case ARROW -> "arrow";
+            case MELEE -> "blade";
+        };
+    }
+
     /** What a Stagger takes from an enemy: the damage its next shown attack loses by the weaker roll. */
     private double staggerWorth(Unit f, List<Unit> party) {
         double now = shown(f, party, true);
@@ -302,11 +346,13 @@ public final class SimPlayer implements Player {
             v += (1.0 - pm) * k.WEAK_MANA * Param.sparam(u, s, "cost") * 0.5;
         }
         if (f.cower > 0 && wake) v -= (1.0 - pm - b.kill) * f.cower * 0.7 * Math.max(f.power, f.magic);       // a blow frees it, unless it kills it
+        double ownSt = 0.0;             // (C6) the chance its own rider Staggers f, beside which a card's Stagger is counted
         if (s.kw != null) {
             int w = Dice.weakTo(k, u, f, s);
             double ch = w < 0 && k.RESIST_RIDER != 0 ? 0.0 : w > 0 || Param.sparam(u, s, "chance") >= 1.0 ? 1.0 - pm : b.spell ? pc + ph : pr;
             if (k.REACT != 0) v += layWorth(u, f, s, ch);
             if (s.kw == Skill.Keyword.STAGGER && f.steady == 0 && !f.stag) {
+                ownSt = ch;
                 v += ch * staggerWorth(f, party);
             } else if (s.kw == Skill.Keyword.BURN && f.burnT == 0) {
                 v += ch * Math.min(f.hp, k.BURN_MULT * u.magic * seenTurns(u, s));
@@ -315,6 +361,10 @@ public final class SimPlayer implements Player {
             } else if (s.kw == Skill.Keyword.BUFFET && f.buffet == 0) {         // about two more blows a round land on it, each a d4 better
                 v += ch * Math.min(f.hp, seenTurns(u, s) * 2.0 * 0.125 * Math.max(u.power, u.magic) * 1.3);
             }
+        }
+        if (!u.cards.isEmpty() && f.steady == 0 && !f.stag) {     // (C6) Warning Shot: a card's Stagger on an enemy aiming at the back
+            double ps = warningStagger(u, f, s);
+            if (ps > ownSt) v += (ps - ownSt) * staggerWorth(f, party);
         }
         if (f.aura) {                   // (AURA 1) a witch who chants for the others is the first target
             for (Unit x : f.team) if (x.hp > 0 && x != f) return v * k.P_WITCH;
@@ -585,7 +635,7 @@ public final class SimPlayer implements Player {
                     }
                 }
             }
-            if (Param.sparam(u, s, "cost") <= u.mana) {
+            if (Dice.costOf(k, u, s) <= u.mana) {      // (C6) a shot Chain of Kills makes free is within reach, and she knows it
                 if (s.strike) strikeAt = count;
                 aimed[count] = s.kind != Skill.Kind.ATTACK ? null : group != null ? group : tgt != null ? List.of(tgt) : List.of();
                 val[count] = v;
@@ -594,7 +644,7 @@ public final class SimPlayer implements Player {
                 opt[count++] = new Choice(Order.skill(s, several && s.area != Skill.Area.RANK ? null : tgt), tgt);
             } else if (v > bestLocked) {        // the best skill it cannot pay for yet
                 bestLocked = v;
-                lockedCost = Param.sparam(u, s, "cost");
+                lockedCost = Dice.costOf(k, u, s);
             }
         }
         double shortBy = lockedCost - u.mana - u.flow;      // what next turn's Flow alone leaves missing

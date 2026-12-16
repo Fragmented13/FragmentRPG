@@ -183,6 +183,12 @@ public final class CardRun {
             case "ONRUSH", "ONRUSH_SIDE" -> {
                 return p.classPower == UnitDef.Power.ONRUSH;
             }
+            case "FOLLOW_AT" -> {                   // (C6) the Ranger's reaction, and her rule (Chain of Kills)
+                return p.reaction == UnitDef.Reaction.FOLLOW_SHOT;
+            }
+            case "KILL_FREE" -> {
+                return Dice.shoots(p);
+            }
             case "taunt" -> {
                 for (Skill s : names) if (s.kind == Skill.Kind.TAUNT) return true;
                 return false;
@@ -263,6 +269,13 @@ public final class CardRun {
         for (String st : sts) if (!statusUse(p, st, names)) return false;
         if ((Boolean.TRUE.equals(row.afterglow()) || row.has("afterglow")) && p.reaction != UnitDef.Reaction.AFTERGLOW) return false;
         if (row.covered() && p.reaction != UnitDef.Reaction.STEP_IN) return false;
+        if (row.follow() && p.reaction != UnitDef.Reaction.FOLLOW_SHOT) return false;     // (C6) the Ranger's: her reaction,
+        if (row.tgtQuarry()) {                                                               // her Quarry, her die
+            boolean mark = false;
+            for (Skill s : names) mark |= s.kind == Skill.Kind.MARK;
+            if (!mark) return false;
+        }
+        if (row.has("edge") && !Dice.shoots(p)) return false;
         if (row.has("tick") && !burns(p, names)) return false;
         return true;
     }

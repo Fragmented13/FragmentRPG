@@ -38,6 +38,9 @@ final class Paint {
         final boolean free;
         int dmg;
         boolean kill, afterglow;
+        /** (C6) This blow is a Follow Shot; what its move cost (null: read the skill's cost, as an Afterglow's blow does). */
+        boolean follow;
+        Double paid;
         final Set<String> fired = new HashSet<>();
         /** (C3) The Afterglows a paint fires, played when the move is whole (the move's list; an Afterglow's own: none). */
         List<Glow> glows = new ArrayList<>();
@@ -140,6 +143,9 @@ final class Paint {
         if ("undead".equals(row.tgtKind()) && !c.tgt.undead) return false;
         if (row.tgtMarked() && !c.tgt.marks.contains(c.att.slot)) return false;
         if (row.afterglow() != null && row.afterglow() != c.afterglow) return false;
+        if ("back".equals(row.tgtAims()) && !Dice.aimsBack(k, c.tgt)) return false;       // (C6) the Ranger's conditions
+        if (row.follow() && !c.follow) return false;
+        if (row.tgtQuarry() && !(c.tgt.quarry > 0 && c.tgt.quarryBy == c.att.slot)) return false;
         return once(u, h);
     }
 
@@ -295,7 +301,7 @@ final class Paint {
                     }
                 }
                 case "mana" -> {
-                    double got = x * ("max".equals(d.of()) ? u.maxMana : Param.sparam(u, c.skl, "cost"));
+                    double got = x * ("max".equals(d.of()) ? u.maxMana : c.paid != null ? c.paid : Param.sparam(u, c.skl, "cost"));
                     u.mana = Math.min(u.maxMana, u.mana + got);
                     say(u, h.card, (int) got + " mana back");
                 }
@@ -337,6 +343,12 @@ final class Paint {
                     }
                 }
                 case "unmark" -> tgt.marks.remove(u.slot);
+                case "edge" -> {                // (C6) her next shot keeps the higher of two: Kill Draw's own state
+                    if (!u.killdraw) {
+                        u.killdraw = true;
+                        say(u, h.card, "the next shot keeps the higher of two");
+                    }
+                }
                 default -> { }      // lose_action is read on the enemy's own roll (foe)
             }
         }

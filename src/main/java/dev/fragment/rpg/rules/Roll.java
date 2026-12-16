@@ -65,6 +65,8 @@ public final class Roll {
     boolean sought;
     /** (R2) A Follow Shot: it calls no Follow Shot itself. */
     boolean follow;
+    /** (C6) What the move cost its roller, read before Kill Draw's die was spent (nothing for a shot Chain of Kills made free). */
+    double paid;
     /** The dice as they lie, read against each target. */
     public List<Reading> readings;
 
@@ -127,6 +129,8 @@ public final class Roll {
         t.free = free;
         t.steps = steps;
         t.sought = sought;
+        t.follow = follow;
+        t.paid = paid;
         return t;
     }
 

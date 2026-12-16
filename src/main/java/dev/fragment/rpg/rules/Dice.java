@@ -74,6 +74,32 @@ public final class Dice {
         return u.hero && "RANGER".equals(u.def.needs);
     }
 
+    /**
+     * (C6) What a move costs u (the model's cost_of): its cost, or nothing for a shot that will spend a Kill Draw's
+     * waiting die while u holds Chain of Kills (KILL_FREE). A die a card's edge set (Second Shaft) does not make it free.
+     */
+    public static double costOf(Rules k, Unit u, Skill s) {
+        double c = Param.sparam(u, s, "cost");
+        if (c != 0 && u.killdraw && u.killfree && Param.param(k, u, "KILL_FREE") != 0 && shoots(u) && s.kind == Skill.Kind.ATTACK
+                && reach(k, u, s) == Reach.ARROW) return 0;
+        return c;
+    }
+
+    /**
+     * (C6) Does this enemy's shown move, as the party sees it this round, aim at a back-rank member of the other side (one
+     * not in front) or take the back rank in its area? One that shows nothing, or cowers, does not (the model's aims_back).
+     */
+    public static boolean aimsBack(Rules k, Unit e) {
+        if (e.hp <= 0 || e.intents.isEmpty() || e.cower > 0) return false;
+        Intent it = e.intents.get(0);
+        if (it.skill.kind != Skill.Kind.ATTACK) return false;
+        if (it.skill.target == Skill.Target.ALL) {
+            for (Unit p : areas(k, e, it.skill, e.opp).get(0)) if (!inFront(p)) return true;
+            return false;
+        }
+        return it.target != null && it.target.hp > 0 && !inFront(it.target);
+    }
+
     /** (R2) A line's second target: the first living back-rank enemy behind a front-rank target (none behind a back one). */
     public static List<Unit> behind(Unit t) {
         if (t.rank != UnitDef.Rank.FRONT || t.team == null) return List.of();
@@ -379,6 +405,32 @@ public final class Dice {
         got = new double[]{n[CRIT] / tot, n[HIT] / tot, n[GRAZE] / tot, n[MISS] / tot, rider / tot, highHit / tot, highGraze / tot, top / tot};
         k.odds.put(key, got);
         return got;
+    }
+
+    /**
+     * (C6) The chance that att's move on tgt is a hit or a crit whose die, as it lies, shows lo to hi: a paint row's faces
+     * and its "when hit", for the simulated player (the model's hit_in).
+     */
+    public static double hitIn(Rules k, Unit att, Unit tgt, Skill s, int lo, int hi) {
+        Terms t = rolled(k, att, tgt, s, false);
+        int frm = critFrom(k, att, tgt), need = t.need + t.off;
+        int[] d4 = switch (t.small) {
+            case 0 -> D4_NONE;
+            case 1 -> D4_ON;
+            case -1 -> D4_OFF;
+            case 2 -> D4_BOTH;
+            case 3 -> D4_TWO;
+            default -> D4_TWO_OFF;
+        };
+        int n = 0, kept = 0;
+        for (int a = 1; a <= 20; a++) {
+            for (int b = 1; b <= (t.mode == 0 ? 1 : 20); b++) {
+                int die = t.mode == 0 ? a : t.mode > 0 ? Math.max(a, b) : Math.min(a, b);
+                kept++;
+                for (int x : d4) if (lo <= die && die <= hi && degree(k, die, die + x, need, t.spell, frm) >= HIT) n++;
+            }
+        }
+        return n / (double) (kept * d4.length);
     }
 
     /** The same for a die whose crit is a natural 20 alone. */
