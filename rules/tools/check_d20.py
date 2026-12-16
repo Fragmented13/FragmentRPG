@@ -464,7 +464,8 @@ check("no hero at any level carries more than CARRY beside its Strike",
 check("under CARRY every level's kit is v0.3's", all(names(M.hero(n, lv)) == M.known(M.HEROES[n], lv)
                                                     for n in M.HEROES for lv in range(1, 16) if len(M.known(M.HEROES[n], lv)) <= 1 + D["CARRY"]), True)
 check("each class lets go a skill of its own kit, never the Strike", all(
-    x != "Strike" and x in [s for lv, s in M.HEROES[n]["kit"]] for n, picks in M.LETS_GO.items() for x in picks), True)
+    x != "Strike" and x in [s for lv, s in (M.RANGER_T if n == "Ranger" else M.HEROES[n])["kit"]]
+    for n, picks in M.LETS_GO.items() for x in picks), True)
 keep = dict(M.LETS_GO)
 M.LETS_GO.clear()
 check("with no pick a class lets the new skill go", names(M.hero("Warrior", 15)), ["Strike", "Heavy Blow", "Cleave", "Shatter", "Rally"])

@@ -35,6 +35,7 @@ HELD = dict(AIM_BACK=1, STAGGER_SOFT=1, SPEED_FIXED=1, ONE_ROLL=1, CHIEF_WILD=0,
             ONRUSH_BEFORE=1,        # the Onrush declared before the first action (Dec 12): Java plays that path alone
             JUG_DMG=0,              # the Juggernaut's second draft (a share more on his next blow): measured, not taken
             RANKS=0,                # styles that grow (Dec 13): a draft, set aside
+            RANGER=0, KILL_DRAW=1.0, FOLLOW_AT=0.2, QUARRY_FACES=2,    # the Ranger (Dec 17): the model's alone so far
             UPGRADES=0)             # spell upgrades (Dec 13): a proposal Java does not play (TRADES since Dec 16, the
                                     # cards' keys since C2, and the elements' (ELEMENTS, WEAK_MANA, RESIST_DMG, REACT,
                                     # REACT_STRIKE,
@@ -132,7 +133,7 @@ for key, val in M.D.items():
     k[key] = [val[d] for d in M.DOORS] if key == "DOOR_W" else val
 k.update(IN_CODE)
 write("rules.json", "{\n" + ",\n".join(" %s: %s" % (json.dumps(key), json.dumps(val)) for key, val in k.items()) + "\n}\n")
-write("skills.json", rows([skill(s) for s in M.SK.values()]))
+write("skills.json", rows([skill(s) for s in M.SK.values() if s["name"] not in M.RANGER_SKILLS]))   # the Ranger's: held
 def trade(tr):
     """A subclass's price (TRADE, played under TRADES=1): kit changes, what it gives up, its modifiers."""
     d = {}
