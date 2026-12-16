@@ -47,6 +47,8 @@ public final class Unit {
     /** Added to the order roll. */
     public final int speed;
     public final boolean hero, undead;
+    /** What it is weak to and resists (E2): its kind's. */
+    public final java.util.Set<Skill.Element> weak, resist;
     /**
      * The bar's skills, the Strike first: an ally's and an enemy's, every one known at its level; a hero's, those it
      * carries (Rules.CARRY beside the Strike at most). A run sets it when a hero lets a skill go ({@link Run#leave}).
@@ -110,6 +112,8 @@ public final class Unit {
     public int chill, buffet, steady;
     /** Staggered: its next roll is the lower of two dice with Rules.STAGGER_OFF taken off. */
     public boolean stag;
+    /** The slot of the unit that laid each status (E1: a party member's index, or an enemy's slot); -1 for nobody yet. */
+    public int burnBy = -1, chillBy = -1, buffetBy = -1, stagBy = -1;
     public boolean guard;
     public double shield;
     public int shieldT, rally;
@@ -172,6 +176,8 @@ public final class Unit {
         speed = def.speed;
         this.hero = hero;
         undead = def.undead;
+        weak = def.weak;
+        resist = def.resist;
         kit = List.copyOf(hero ? def.carriedAt(level, k.CARRY) : def.kitAt(level));
         sig = def.sig;
         flipsMax = hero ? (int) (k.FLIP_PER_LUCK * a[Stats.LUCK]) : 0;
@@ -290,6 +296,7 @@ public final class Unit {
         chill = 0;
         buffet = 0;
         stag = false;
+        burnBy = chillBy = buffetBy = stagBy = -1;
         steady = 0;
         guard = false;
         shield = 0.0;

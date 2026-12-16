@@ -67,7 +67,7 @@ public final class Fight {
          * What styles did: enemy actions frozen, smites, Burns passed on, rolls that were a placed or kept die, dice the
          * Seer placed on enemies, burns and chills by a style's set faces, Smites on the Dawn Priest's two dice.
          */
-        public int frozen, smites, spreads, fates, placed, faceBurns, faceChills, dawnSmites;
+        public int weakMana, frozen, smites, spreads, fates, placed, faceBurns, faceChills, dawnSmites;
 
         /** The model's estimate of how long the fight takes to play. It changes no fight. */
         public double minutes(Rules k) {
@@ -639,6 +639,7 @@ public final class Fight {
         if (near == null) return;
         near.burnT = Math.max(near.burnT, dead.burnT);
         near.burnD = Math.max(near.burnD, dead.burnD);
+        near.burnBy = dead.burnBy;          // the spread Burn is still hers
         result.spreads++;
         log.spreads(dead, near);
     }
@@ -799,6 +800,7 @@ public final class Fight {
                 && out.get(0).kept >= Param.param(k, att, "AFTERGLOW");
         Unit pay = null;
         boolean paints = Paint.painter(att, s);
+        boolean weakHit = false;            // a blow of this move landed on a weakness (E2)
         List<Unit> hitList = new ArrayList<>(), queued = new ArrayList<>();
         for (Roll.Reading o : out) if (o.degree > Dice.MISS) hitList.add(o.target);
         int[] dealt = new int[out.size()];
@@ -901,21 +903,31 @@ public final class Fight {
                 result.numbed++;
                 log.numbed(tgt);
             }
-            if (s.kw != null && tgt.hp > 0 && Dice.kwLands(att, s, o.terms.spell(), deg, o.face, o.terms.rneed())) {
+            if (deg > Dice.MISS && Dice.weakTo(k, att, tgt, s) > 0) weakHit = true;
+            if (s.kw != null && tgt.hp > 0 && Dice.kwLands(k, att, tgt, s, o.terms.spell(), deg, o.face, o.terms.rneed())) {
                 boolean applied = true;
                 switch (s.kw) {         // applied again, a keyword takes the longer time and the stronger Burn
                     case BURN -> {
                         tgt.burnT = Math.max(tgt.burnT, (int) Param.sparam(att, s, "turns"));
                         tgt.burnD = Math.max(tgt.burnD, k.BURN_MULT * att.magic * att.out);
+                        tgt.burnBy = att.slot;
                     }
-                    case CHILL -> tgt.chill = Math.max(tgt.chill, (int) Param.sparam(att, s, "turns"));
+                    case CHILL -> {
+                        tgt.chill = Math.max(tgt.chill, (int) Param.sparam(att, s, "turns"));
+                        tgt.chillBy = att.slot;
+                    }
                     case BUFFET -> {
                         tgt.buffet = Math.max(tgt.buffet, (int) Param.sparam(att, s, "turns"));
+                        tgt.buffetBy = att.slot;
                         if (k.CARDS != 0 && att.hero) cdeed(att, "buffets");
                     }
                     case STAGGER -> {
-                        if (tgt.steady == 0) tgt.stag = true;
-                        else applied = false;
+                        if (tgt.steady == 0) {
+                            tgt.stag = true;
+                            tgt.stagBy = att.slot;
+                        } else {
+                            applied = false;
+                        }
                     }
                 }
                 log.keyword(tgt, s.kw, applied);
@@ -924,11 +936,13 @@ public final class Fight {
             if (att.style == UnitDef.Style.FIRE && spell && tgt.hp > 0 && Param.param(k, att, "FIRE_FROM") <= o.kept && o.kept <= Param.param(k, att, "FIRE_TO")) {
                 tgt.burnT = Math.max(tgt.burnT, data.skill(FIREBALL).turns);        // her die's set faces: this spell burns too
                 tgt.burnD = Math.max(tgt.burnD, k.BURN_MULT * att.magic * att.out);
+                tgt.burnBy = att.slot;
                 result.faceBurns++;
                 log.byFace(att, tgt, Skill.Keyword.BURN, o.kept);
             }
             if (att.style == UnitDef.Style.ICE && spell && tgt.hp > 0 && Param.param(k, att, "ICE_FROM") != 0 && Param.param(k, att, "ICE_FROM") <= o.kept && o.kept <= Param.param(k, att, "ICE_TO")) {
                 tgt.chill = Math.max(tgt.chill, data.skill(FROST_BOLT).turns);     // her die's set faces: this spell chills too
+                tgt.chillBy = att.slot;
                 result.faceChills++;
                 log.byFace(att, tgt, Skill.Keyword.CHILL, o.kept);
             }
@@ -937,6 +951,12 @@ public final class Fight {
                 c.deg = deg;
                 paint.paint(att, c, "post");
             }
+        }
+        if (weakHit && Param.sparam(att, s, "cost") > 0) {      // a weakness gives back a share of the move's cost, once a move
+            double back = k.WEAK_MANA * Param.sparam(att, s, "cost");
+            att.mana = Math.min(att.maxMana, att.mana + back);
+            result.weakMana++;
+            log.weakness(att, back);
         }
         if (att.style == UnitDef.Style.DAWN && s.smite) att.dawn = false;
         spent(att);

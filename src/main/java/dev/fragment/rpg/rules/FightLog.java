@@ -136,4 +136,7 @@ public interface FightLog {
 
     /** A card's free Strike, played when the move is whole. */
     default void freeStrike(Unit striker) { }
+
+    /** A blow on a weakness gave back this much of the move's cost (Rules.ELEMENTS, once a move). */
+    default void weakness(Unit attacker, double back) { }
 }

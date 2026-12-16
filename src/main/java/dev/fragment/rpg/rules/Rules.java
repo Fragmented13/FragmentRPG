@@ -176,6 +176,9 @@ public final class Rules {
     public double UP_LEAN, UP_TAG_W, KNOT_START, KNOT_STEP, PICK_KNOT, PICK_HELD;
     /** The cards' switches, read through Param where their rules live (a card sets them on its holder). */
     public double PAYBACK_HEAVY, OVERHEAL_SHIELD, DAWN_MEND, GRIT_FREE;
+    /** The elements (E2): weak and resist count, the Healer's Strike is light; a weakness's mana back, a resist's share. */
+    public int ELEMENTS;
+    public double WEAK_MANA, RESIST_DMG;
     /**
      * The Seer, as the reference model's player keeps her (the rules place her dice by these two): a kept die of
      * SEER_LOW or less goes on the enemy's shown attack that would hurt most, one of SEER_HIGH or more is her own roll.

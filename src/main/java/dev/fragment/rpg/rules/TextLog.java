@@ -98,6 +98,11 @@ public final class TextLog implements FightLog {
     }
 
     @Override
+    public void weakness(Unit attacker, double back) {
+        out.accept("    " + attacker.name + ": a weakness, " + (int) back + " mana back");
+    }
+
+    @Override
     public void frozen(Roll roll) {
         out.accept("  " + roll.actor.name + " " + roll.skill.name + ": rolls " + roll.diceText() + ", chilled by the Ice Mage: frozen, the action is lost");
     }

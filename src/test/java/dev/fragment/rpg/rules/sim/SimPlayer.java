@@ -232,7 +232,7 @@ public final class SimPlayer implements Player {
         boolean spell = Dice.reach(k, u, s) == Dice.Reach.SPELL;
         double pc = c[0], ph = c[1], pg = c[2];
         double full = Dice.damage(k, u, f, s), left = f.hp + f.shield;
-        boolean low = f.stands && s.element == null;            // a low die leaves a Zombie standing
+        boolean low = f.stands && s.element != Skill.Element.FIRE && s.element != Skill.Element.LIGHT;     // a low die leaves a Zombie standing
         double v = 0.0, kill = 0.0;
         double d = full * Dice.critMean(k, u, c);
         v += pc * Math.min(d, left);
@@ -277,15 +277,24 @@ public final class SimPlayer implements Player {
     }
 
     /** wake: count what it costs to free a creature that cowers (not when nothing else is in reach). */
+    /** The worth of u's move s on f, as choose reads it (for the checks). */
+    public double attackValueOf(Unit u, Unit f, Skill s) {
+        return attackValue(u, f, s, true, u.team != null ? u.team : List.of(u));
+    }
+
     private double attackValue(Unit u, Unit f, Skill s, boolean wake, List<Unit> party) {
         Blow b = blow(u, f, s);
         double[] c = b.c;
         double pc = c[0], ph = c[1], pm = c[3], pr = c[4];
         double v = b.v;
         v += b.kill * 0.8 * Math.max(f.power, f.magic);
+        if (Dice.weakTo(k, u, f, s) > 0 && Param.sparam(u, s, "cost") > 0) {    // the mana a weakness gives back, at half a point of damage each
+            v += (1.0 - pm) * k.WEAK_MANA * Param.sparam(u, s, "cost") * 0.5;
+        }
         if (f.cower > 0 && wake) v -= (1.0 - pm - b.kill) * f.cower * 0.7 * Math.max(f.power, f.magic);       // a blow frees it, unless it kills it
         if (s.kw != null) {
-            double ch = Param.sparam(u, s, "chance") >= 1.0 ? 1.0 - pm : b.spell ? pc + ph : pr;
+            int w = Dice.weakTo(k, u, f, s);
+            double ch = w < 0 ? 0.0 : w > 0 || Param.sparam(u, s, "chance") >= 1.0 ? 1.0 - pm : b.spell ? pc + ph : pr;
             if (s.kw == Skill.Keyword.STAGGER && f.steady == 0 && !f.stag) {
                 v += ch * staggerWorth(f, party);
             } else if (s.kw == Skill.Keyword.BURN && f.burnT == 0) {

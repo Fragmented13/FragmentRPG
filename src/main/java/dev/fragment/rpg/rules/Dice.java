@@ -314,6 +314,19 @@ public final class Dice {
         return chances(k, t.need + t.off, t.rneed == NO_RIDER ? NO_RIDER : t.rneed + t.off, t.mode, t.small, t.spell, critFrom(k, att));
     }
 
+    /** The element of u's move (the model's elem): the skill's own; with Rules.ELEMENTS the Healer's Strike is light. */
+    public static Skill.Element element(Rules k, Unit u, Skill s) {
+        if (k != null && k.ELEMENTS != 0 && s.strike && u != null && u.hero && u.name.equals("Healer")) return Skill.Element.LIGHT;
+        return s.element;
+    }
+
+    /** With Rules.ELEMENTS (the model's weak_to): 1 the target is weak to this move's element, -1 it resists it, 0 neither. */
+    public static int weakTo(Rules k, Unit att, Unit tgt, Skill s) {
+        if (k == null || k.ELEMENTS == 0 || tgt == null) return 0;
+        Skill.Element e = element(k, att, s);
+        return e == null ? 0 : tgt.weak.contains(e) ? 1 : tgt.resist.contains(e) ? -1 : 0;
+    }
+
     /** What a full hit does: Power or Magic times the move. Nothing is taken off for Armour or Ward. */
     public static double damage(Rules k, Unit att, Unit tgt, Skill s) {
         double stat = s.magic ? att.magic : att.power;
@@ -330,6 +343,7 @@ public final class Dice {
         if (tgt.guard) raw *= k.GUARD_CUT;
         if (tgt.brittle && s.blunt) raw *= k.BLUNT;
         if (att.style == UnitDef.Style.BERSERKER && att.hp < Param.param(k, att, "BERSERK_AT") * att.maxHp) raw *= Param.param(k, att, "BERSERK");
+        if (k.ELEMENTS != 0 && tgt.resist.contains(element(k, att, s))) raw *= k.RESIST_DMG;     // a resisted element (E2)
         return raw;
     }
 
@@ -353,7 +367,7 @@ public final class Dice {
 
     /** A Zombie brought to 0 stands at 1, unless the blow was fire, light, a crit, or its die showed Rules.STAND or more. */
     public static boolean staysDown(Rules k, Unit tgt, Skill s, int deg, int kept) {
-        return !tgt.stands || deg == CRIT || kept >= k.STAND || s.element != null;
+        return !tgt.stands || deg == CRIT || kept >= k.STAND || s.element == Skill.Element.FIRE || s.element == Skill.Element.LIGHT;
     }
 
     /** Does the move's keyword land with this roll? A sure one lands with any blow that lands. */
@@ -363,7 +377,17 @@ public final class Dice {
 
     /** kwLands with the chance as att uses the skill (the model's kw_lands with att). */
     public static boolean kwLands(Unit att, Skill s, boolean spell, int deg, int face, int rneed) {
-        if (Param.sparam(att, s, "chance") >= 1.0) return deg > MISS;
+        return kwLands(null, att, null, s, spell, deg, face, rneed);
+    }
+
+    /**
+     * The model's kw_lands with att and tgt: with Rules.ELEMENTS a resisted element's rider never lands, and one the
+     * target is weak to lands with any blow that lands, as a sure one does.
+     */
+    public static boolean kwLands(Rules k, Unit att, Unit tgt, Skill s, boolean spell, int deg, int face, int rneed) {
+        int w = weakTo(k, att, tgt, s);
+        if (w < 0) return false;
+        if (w > 0 || Param.sparam(att, s, "chance") >= 1.0) return deg > MISS;
         if (deg < HIT && !(deg == GRAZE && Param.sparam(att, s, "graze_kw") != 0)) return false;
         return spell || deg == CRIT || face >= rneed;
     }
