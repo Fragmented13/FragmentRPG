@@ -926,6 +926,72 @@ a, t, z, z2, lines = blow("Mage", [], "Frost Bolt", 5, holder=False)
 check("... and off, a graze lays no Chill and gives no mana", (z.chill, a.mana), (0, 30.0))
 M.CARDS.pop("T", None)
 
+# ---- reactions (Dec 16, E3), on loaded dice: a primer laid by seat 0 (the Tank), struck by seat 1
+D["REACT"] = 1
+
+
+def primed(st, by=0, n=2):
+    def prep(a, t, z, z2):
+        if st == "chill":
+            z.chill, z.chill_by = n, by
+        elif st == "burn":
+            z.burn_t, z.burn_d, z.burn_by = n, 10.0, by
+        elif st == "stagger":
+            z.stag, z.stag_by = True, by
+    return prep
+
+
+a, t, z, z2, lines = blow("Tank", [], "Shield Bash", 15, primed("chill"), holder=False)
+check("Icebreak: an earth hit on another seat's Chill is a crit, and the Chill is spent",
+      ("    Icebreak: Tank then Tank" in lines, z.chill, dealt(lines)),
+      (True, 0, max(1, int(M.damage(a, z, M.SK["Shield Bash"]) * M.crit_mult(a, 15) + 0.5))))
+a, t, z, z2, lines = blow("Tank", [], "Shield Bash", 15, primed("chill", by=1), holder=False)
+check("... never by the seat that laid the primer", (any("Icebreak" in l for l in lines), z.chill), (False, 2))
+a, t, z, z2, lines = blow("Tank", [], "Shield Bash", 7, primed("chill"), holder=False)
+check("... and never on a graze", ("graze" in lines[0], any("Icebreak" in l for l in lines), z.chill), (True, False, 2))
+a, t, z, z2, lines = blow("Healer", [], "Smite", 15, primed("burn"), holder=False)
+check("Sunburst: a light hit on another seat's Burn lands all of it now, and the Burn is spent",
+      (any("Sunburst" in l for l in lines), z.burn_t, z.max_hp - z.hp), (True, 0, dealt(lines) + 2 * 10))
+a, t, z, z2, lines = blow("Warrior", [], "Sunder", 16, primed("stagger"), holder=False)
+check("Topple: a storm hit on another seat's Stagger whose die meets the Ward: a boss does TOPPLE_BOSS of its next move",
+      (any("Topple" in l for l in lines), z.stag, z.topcut), (True, False, D["TOPPLE_BOSS"]))
+a, t, z, z2, lines = blow("Warrior", [], "Sunder", 16, primed("stagger"), holder=False, foe="Zombie")
+check("... any other loses its next action", (z.stag, z.skip), (False, 1))
+a, t, z, z2, lines = blow("Warrior", [], "Sunder", 8, primed("stagger"), holder=False, foe="Zombie")
+check("... a die under the Ward topples nothing, and the Stagger stays", (any("Topple" in l for l in lines), z.stag), (False, True))
+a, t, z, z2, lines = blow("Mage", [], "Black Hole", 15, primed("burn"), holder=False)
+check("Wildfire: a storm hit on another seat's Burn gives it to every other enemy in the rank; the Burn stays",
+      (any("Wildfire" in l for l in lines), z2.burn_t, z.burn_t > 0, z2.burn_by), (True, 2, True, 0))
+draws = []
+for on in (0, 1):
+    D["REACT"] = on
+    tcard([], "Tank")
+    tt, aa = M.hero("Tank", 9), M.hero("Tank", 9)
+    zz_ = M.foe("Trork Chieftain", st1, 4, D["BOSS"])
+    for u in (tt, aa, zz_):
+        u.reset()
+    tt.team = aa.team = [tt, aa]
+    zz_.team, zz_.opp, aa.opp, tt.opp = [zz_], [tt, aa], [zz_], [zz_]
+    tt.slot, aa.slot, zz_.slot, aa.flips = 0, 1, 2, 0
+    zz_.chill, zz_.chill_by = 2, 0
+    r = M.Rng(seed_for(15))
+    M.attack(aa, [zz_], M.SK["Shield Bash"], r, None, dict(blank(), st=_col.defaultdict(int), deeds=set()))
+    draws.append(r.unit())
+check("a reaction draws no die: the stream is where it is without it", draws[0], draws[1])
+D["REACT"] = 1
+solo = M.make_party("solo", 9)
+mage_, bear, wolf, owl = solo
+foe_ = M.foe("Trork Warrior", st1, 1)
+for i, u in enumerate(solo + [foe_]):
+    u.reset()
+    u.slot = i
+    u.team, u.opp = (solo, [foe_]) if u.side == 0 else ([foe_], solo)
+foe_.wild, foe_.chill, foe_.chill_by = False, 2, 0
+pick = M.choose_action(bear, solo, [foe_], {"potions": 0})
+check("ALLY_ANSWER: the Bear answers the Mage's Chill with his earth Maul", (pick[3]["name"], pick[4] is foe_), ("Maul", True))
+D["REACT"] = 0
+M.CARDS.pop("T", None)
+
 # ---- the earlier states still play the same under their named sets
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for name in ("core", "slice1", "slice2", "slice3", "slice4"):
