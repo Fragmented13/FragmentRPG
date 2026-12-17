@@ -34,7 +34,8 @@ final class Paint {
         final int kept;
         final Set<String> before;
         final List<Unit> hit;
-        final List<Unit> strikes;
+        /** The free Strikes the move's rows queued, each with the card that queued it (one a holder). */
+        final List<Free> strikes;
         final boolean free;
         int dmg;
         boolean kill, afterglow;
@@ -45,7 +46,7 @@ final class Paint {
         /** (C3) The Afterglows a paint fires, played when the move is whole (the move's list; an Afterglow's own: none). */
         List<Glow> glows = new ArrayList<>();
 
-        Blow(Unit att, Unit tgt, Skill skl, int deg, int kept, List<Unit> hit, List<Unit> strikes, boolean free, int dmg) {
+        Blow(Unit att, Unit tgt, Skill skl, int deg, int kept, List<Unit> hit, List<Free> strikes, boolean free, int dmg) {
             this.att = att;
             this.tgt = tgt;
             this.skl = skl;
@@ -58,6 +59,9 @@ final class Paint {
             this.dmg = dmg;
         }
     }
+
+    /** (R4) A free Strike a row queued: its holder, and the card (or evolution) whose row queued it, for the log. */
+    record Free(Unit unit, String card) { }
 
     /** (C3) An Afterglow a paint queued: its target, and the blow's damage, degree and kept die. */
     record Glow(Unit tgt, int dmg, int deg, int kept) { }
@@ -306,7 +310,9 @@ final class Paint {
                     say(u, h.card, (int) got + " mana back");
                 }
                 case "strike" -> {
-                    if (!c.free && !c.strikes.contains(u)) c.strikes.add(u);
+                    boolean queued = false;
+                    for (Free q : c.strikes) queued |= q.unit() == u;
+                    if (!c.free && !queued) c.strikes.add(new Free(u, h.card));
                 }
                 case "afterglow" -> {
                     if (!c.afterglow) c.glows.add(new Glow(tgt, c.dmg, c.deg, c.kept));      // fired when the move is whole
