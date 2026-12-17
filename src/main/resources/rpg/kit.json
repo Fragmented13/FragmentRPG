@@ -119,6 +119,11 @@
   "h": 72,
   "w": 72
  },
+ "Card_Jeer": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Card_Light": {
   "border": 0,
   "h": 72,
@@ -140,6 +145,16 @@
   "w": 72
  },
  "Card_Taunt": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Card_Tempo": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Card_Verse": {
   "border": 0,
   "h": 72,
   "w": 72
@@ -207,6 +222,11 @@
   "w": 72
  },
  "Class_Ranger": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Class_Skald": {
   "border": 0,
   "h": 72,
   "w": 72
@@ -292,6 +312,11 @@
   "w": 128
  },
  "Face_Ranger": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_Skald": {
   "border": 0,
   "h": 128,
   "w": 128
@@ -661,6 +686,11 @@
   "h": 72,
   "w": 72
  },
+ "Skill_Anthem": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_ArrowRain": {
   "border": 0,
   "h": 72,
@@ -711,7 +741,17 @@
   "h": 72,
   "w": 72
  },
+ "Skill_Dirge": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_EarthArmor": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Encore": {
   "border": 0,
   "h": 72,
   "w": 72
@@ -762,6 +802,11 @@
   "w": 72
  },
  "Skill_Inferno": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Jeer": {
   "border": 0,
   "h": 72,
   "w": 72
@@ -817,6 +862,11 @@
   "w": 72
  },
  "Skill_Roar": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_RousingAir": {
   "border": 0,
   "h": 72,
   "w": 72
@@ -877,6 +927,16 @@
   "w": 72
  },
  "Skill_Taunt": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Tempo": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_WarChant": {
   "border": 0,
   "h": 72,
   "w": 72

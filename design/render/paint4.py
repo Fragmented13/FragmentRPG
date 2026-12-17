@@ -970,6 +970,347 @@ def steady():
     return p.finish(edge=0.024, edge_col=(4, 16, 8), glow=((255, 220, 120), 30, 0.38), bloom=0.44)
 
 
+# ------------------------------------------------------------------------------------------------- the Skald (night K3)
+# Her class cell (a lyre), her six skills, her Signature and her power (Dec 17, night K3), with the same brush, cells and
+# grounds' recipe as K1's and K2's. Each ground is a hue no piece of the same kind uses: the class cell teal (the five
+# others are navy, blood, plum, gold, forest); on her bar at level 11 (Sceptre's dusk, then copper, spring, azure,
+# slate, wine, Guard's teal, gold, the potion) no two neighbours share one. Her Strike keeps Skill_Sceptre (the Healer's,
+# the kit's other spell Strike): the staff is the Mage's alone. Her Verses are drawn as small gold dice, cut as cubes.
+COPPER = [(28, 8, 4), (70, 24, 10), (122, 50, 18), (176, 86, 32), (220, 132, 60), (248, 186, 112), (255, 236, 200)]
+SPRING = [(10, 26, 6), (30, 64, 12), (64, 112, 22), (110, 164, 34), (164, 210, 66), (214, 240, 130), (250, 255, 222)]
+SLATE = [(4, 6, 14), (12, 18, 32), (26, 36, 56), (46, 60, 86), (76, 94, 124), (122, 142, 172), (196, 210, 232)]
+G_SEA = ((3, 22, 28), (16, 112, 112))
+G_COPPER = ((28, 8, 4), (138, 58, 18))
+G_MAGENTA = ((30, 4, 28), (138, 26, 104))
+G_SPRING = ((12, 24, 6), (88, 122, 26))
+G_AZURE = ((4, 14, 38), (20, 92, 164))
+G_SLATE = ((3, 5, 12), (36, 50, 74))
+G_WINE = ((22, 4, 16), (96, 18, 52))
+
+
+def tube(p, line, widths, stops, seed, kind="pillow", lo=0.12, hi=0.96, **o):
+    """A band along a polyline whose half-width changes point by point (a horn, a ribbon)."""
+    left, right = [], []
+    for i, (x, y) in enumerate(line):
+        a, b = line[max(0, i - 1)], line[min(len(line) - 1, i + 1)]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        ln = math.hypot(dx, dy) or 1.0
+        nx, ny = -dy / ln, dx / ln
+        left.append((x + nx * widths[i], y + ny * widths[i]))
+        right.append((x - nx * widths[i], y - ny * widths[i]))
+    m = B.mask(left + right[::-1], 0.002, seed)
+    p.form(m, stops, kind, lo=lo, hi=hi, **o)
+    return m
+
+
+def die(p, c, s, seed, stops=GOLD, rot=0.0, pip=(40, 14, 6)):
+    """A small die cut as a cube seen from above a corner: the top face takes the light, the left half of the sides the
+    middle, the right the dark; one pip on each face. s: from its middle to a corner."""
+    def q(x, y):                                                           # a point of the unturned cube, turned by rot
+        ca, sa = math.cos(rot), math.sin(rot)
+        return (c[0] + x * ca - y * sa, c[1] + x * sa + y * ca)
+    k = 0.866 * s
+    top = [q(0, -s), q(k, -s / 2), q(0, 0), q(-k, -s / 2)]
+    lft = [q(-k, -s / 2), q(0, 0), q(0, s), q(-k, s / 2)]
+    rgt = [q(0, 0), q(k, -s / 2), q(k, s / 2), q(0, s)]
+    whole = B.mask(top[:2] + rgt[2:] + lft[3:], 0.0015, seed)
+    p.under(whole, 0.45)
+    p.seam(whole, 3.0, tuple(int(v * 0.45) for v in stops[0]))
+    for j, (f, v0, v1) in enumerate([(top, 0.95, 0.78), (lft, 0.62, 0.46), (rgt, 0.34, 0.18)]):
+        p.facet(B.mask(f, 0.001, seed + 1 + j), stops, v0, v1, 60, edge=(0.006, 0.12, -0.06))
+    col = np.ones((N, N, 3), np.float32) * (np.asarray(pip, np.float32) / 255.0)
+    for j, (x, y, sx, sy) in enumerate([(0, -s / 2, 0.20, 0.11), (-k / 2, s / 4, 0.11, 0.17), (k / 2, s / 4, 0.11, 0.17)]):
+        cx, cy = q(x, y)
+        p.lay(B.mask(B.blob(cx, cy, s * sx, 8, 0.02, seed + 10 + j, ry=s * sy, rot=rot), 0.0), col)
+    return whole
+
+
+def d20(p, c, R, stops, seed, face=GOLD, lit=1.0):
+    """The d20 as Card_Fate draws it, seen face on: a hexagon of facets round a triangle face. lit < 1 dims it."""
+    hexa = [(c[0] + R * math.cos(math.radians(a)), c[1] + R * math.sin(math.radians(a))) for a in range(-90, 270, 60)]
+    tri = [(c[0] + R * 0.56 * math.cos(math.radians(a)), c[1] + R * 0.56 * math.sin(math.radians(a))) for a in (-90, 30, 150)]
+    whole = B.mask(hexa, 0.002, seed)
+    p.under(whole, 0.5)
+    p.seam(whole, 4.0, tuple(int(v * 0.45) for v in stops[0]))
+    for k in range(6):
+        a, b = hexa[k], hexa[(k + 1) % 6]
+        t = tri[((k + 1) // 2) % 3]
+        mid = ((a[0] + b[0] + t[0]) / 3, (a[1] + b[1] + t[1]) / 3)
+        v = (0.46 + 0.36 * toward_light(c, mid)) * lit
+        p.facet(B.mask([a, b, t], 0.0015, seed + 10 + k), stops, v, v - 0.18, 45)
+    for k in range(3):
+        a, t, b = hexa[(2 * k + 1) % 6], tri[k], tri[(k + 1) % 3]
+        v = (0.46 + 0.34 * toward_light(c, ((a[0] + t[0] + b[0]) / 3, (a[1] + t[1] + b[1]) / 3))) * lit
+        p.facet(B.mask([t, a, b], 0.0015, seed + 20 + k), stops, v, v - 0.14, 45)
+    p.form(B.mask(tri, 0.0015, seed + 30), face, "chisel", r=0.03, lo=0.25 * lit, hi=1.0 * lit, edge=(0.008, 0.24, -0.2), seam=3.0)
+    return whole
+
+
+def lyre(p, seed, s=1.0, cx=0.5, cy=0.5):
+    """A lyre stood upright: a round sound box, two gold arms rising from it and curling out at their tips, a yoke across
+    them, four strings. s scales it about (cx, cy)."""
+    T = lambda x, y: (cx + (x - 0.5) * s, cy + (y - 0.5) * s)
+    TL = lambda pts: [T(*q) for q in pts]
+    box = TL([(0.28, 0.66), (0.34, 0.60), (0.66, 0.60), (0.72, 0.66), (0.72, 0.78), (0.64, 0.88), (0.36, 0.88), (0.28, 0.78)])
+    for k, sg in enumerate((-1, 1)):                                       # the arms, horns of gold
+        line = [T(0.5 + sg * x, y) for x, y in [(0.17, 0.70), (0.24, 0.56), (0.28, 0.42), (0.27, 0.30), (0.22, 0.20), (0.20, 0.13),
+                                                 (0.24, 0.07), (0.30, 0.06)]]
+        wd = [0.052 * s, 0.054 * s, 0.050 * s, 0.044 * s, 0.038 * s, 0.032 * s, 0.024 * s, 0.012 * s]
+        tube(p, line, wd, GOLD, seed + k, "pillow", lo=0.14, hi=1.0, r=0.03 * s, seam=3.5, under=0.45, gloss=(0.975, GOLD[6]))
+    yoke = B.mask(TL([(0.20, 0.22), (0.80, 0.22), (0.80, 0.285), (0.20, 0.285)]), 0.002, seed + 3)
+    p.form(yoke, WOOD, "chisel", r=0.02, lo=0.14, hi=0.95, edge=(0.010, 0.22, -0.16), seam=3.5, under=0.45)
+    for k, x in enumerate((0.40, 0.467, 0.533, 0.60)):                    # the strings: yoke to bridge
+        p.form(B.mask(TL([(x - 0.007, 0.27), (x + 0.007, 0.27), (x + 0.007, 0.73), (x - 0.007, 0.73)]), 0.0, seed + 5 + k), BONE, "pillow",
+               r=0.01, lo=0.55, hi=1.0, seam=2.0)
+    bm = B.mask(box, 0.002, seed + 10)
+    p.form(bm, WOOD, "soft", r=0.10 * s, lo=0.10, hi=0.92, edge=(0.012, 0.22, -0.14), seam=4.0, under=0.5, grad=(60, -0.14))
+    p.form(B.mask(B.blob(*T(0.5, 0.80), 0.050 * s, 12, 0.03, seed + 11, ry=0.035 * s), 0.001, seed + 11), [(6, 3, 2)] * 3 + [(30, 18, 10)] * 4,
+           "soft", r=0.03, lo=0.0, hi=0.5)
+    bridge = B.mask(TL([(0.36, 0.70), (0.64, 0.70), (0.64, 0.745), (0.36, 0.745)]), 0.001, seed + 12)
+    p.form(bridge, GOLD, "chisel", r=0.012, lo=0.2, hi=1.0, seam=3.0, under=0.4)
+    for k, x in enumerate((0.40, 0.467, 0.533, 0.60)):                    # pegs on the yoke
+        p.form(B.mask(B.blob(*T(x, 0.25), 0.016 * s, 6, 0.05, seed + 20 + k), 0.0, seed + 20 + k), GOLD, "pillow", r=0.016, lo=0.3, hi=1.0)
+    return bm
+
+
+def skald_class():
+    """The Skald: a lyre stood upright, gold arms curling out, on sea teal."""
+    p = ground(G_SEA, 91, focus=(0.5, 0.42), rays=10)
+    p.behind(B.blur(B.mask(B.blob(0.5, 0.46, 0.34, 14, 0.05, 2), 0), 16), (120, 255, 220), 0.30)
+    lyre(p, 10, s=1.02, cx=0.5, cy=0.49)
+    return p.finish(edge=0.024, edge_col=(2, 18, 20), glow=((255, 226, 130), 30, 0.40), bloom=0.46, stars=[(0.86, 0.16, 0.06)])
+
+
+def sound_arcs(p, c, a0, a1, radii, th, stops, seed, hot=0.8):
+    """Sound leaving a point: bold arcs, thicker in the middle, each a little fainter outward."""
+    for k, r in enumerate(radii):
+        m = B.mask(B.arc(c[0], c[1], r - th, r + th, a0, a1, n=10, taper=(0.9, 0.9), bulge=0.25), 0.002, seed + k)
+        p.glowing(m, stops, r=th * 0.9, lo=0.45 - 0.08 * k, hi=1.0 - 0.06 * k, hot=hot, seam=2.5)
+
+
+def war_chant():
+    """War Chant: a war horn of ivory banded in gold, its mouth turned to the right and blown hard, its call going out in
+    three bold rings."""
+    p = ground(G_COPPER, 92, focus=(0.74, 0.48), rays=9)
+    C, R = (0.60, 1.06), 0.58
+    line = [(C[0] + R * math.cos(math.radians(a)), C[1] + R * math.sin(math.radians(a))) for a in np.linspace(204, 272, 11)]
+    end = line[-1]
+    mo = (end[0] + 0.03, end[1])
+    sound_arcs(p, mo, -58, 58, (0.15, 0.22, 0.29), 0.028, AMBER, 1)
+    wd = [0.024 + 0.090 * (i / (len(line) - 1)) ** 1.7 for i in range(len(line))]
+    tube(p, line + [mo], wd + [wd[-1] * 1.25], BONE, 10, "pillow", lo=0.18, hi=0.98, r=0.07, seam=4.0, under=0.5, grad=(60, -0.12))
+    for k, i in enumerate((2, 5, 8)):                                      # gold bands
+        a, b = line[i], line[i + 1]
+        w_ = wd[i] * 1.16 + 0.006
+        p.form(B.mask([B.along(a, b, -0.10, w_), B.along(a, b, 0.30, w_), B.along(a, b, 0.30, -w_), B.along(a, b, -0.10, -w_)], 0.001, 20 + k),
+               GOLD, "chisel", r=0.012, lo=0.2, hi=1.0, seam=2.5, under=0.3)
+    ry = wd[-1] * 1.30
+    p.form(B.mask(B.blob(mo[0], mo[1], 0.055, 14, 0.02, 30, ry=ry), 0.001, 30), GOLD, "chisel", r=0.03, lo=0.2, hi=1.0, edge=(0.010, 0.22, -0.16),
+           seam=3.0, under=0.4)
+    p.form(B.mask(B.blob(mo[0] + 0.008, mo[1], 0.034, 12, 0.02, 31, ry=ry * 0.74), 0.001, 31),
+           [(16, 4, 2), (34, 12, 4), (60, 24, 8)] + [(96, 44, 14)] * 4, "soft", r=0.04, lo=0.0, hi=0.55)
+    p.form(B.mask(B.blob(line[0][0] - 0.006, line[0][1] + 0.004, 0.034, 7, 0.05, 32), 0.001, 32), GOLD, "pillow", r=0.03, lo=0.2, hi=1.0, seam=2.5)
+    return p.finish(edge=0.024, edge_col=(26, 8, 4), glow=((255, 180, 90), 30, 0.38), bloom=0.48)
+
+
+def jeer_mask(p, c, s, seed):
+    """A mocking face: a pale mask, eyes squeezed shut in a laugh, mouth wide with its tongue out."""
+    T = lambda x, y: (c[0] + x * s, c[1] + y * s)
+    face = B.mask(B.blob(*T(0, 0), 0.40 * s, 16, 0.03, seed, ry=0.42 * s), 0.002, seed)
+    p.form(face, BONE, "soft", r=0.16 * s, lo=0.18, hi=0.96, wrap=0.4, edge=(0.014, 0.22, -0.12), seam=4.0, under=0.55, grad=(60, -0.16))
+    for k, sg in enumerate((-1, 1)):                                       # eyes: upturned arcs, squeezed by laughing
+        m = B.mask(B.arc(*T(sg * 0.15, -0.06), 0.085 * s, 0.125 * s, 200, 340, n=8, taper=(0.7, 0.7)), 0.001, seed + 1 + k)
+        p.form(m, [(20, 4, 16)] * 3 + [(60, 14, 40)] * 4, "pillow", r=0.02, lo=0.0, hi=0.5)
+        p.form(B.mask(B.leaf(T(sg * 0.10, -0.24), T(sg * 0.26, -0.29), 0.020 * s / 0.4 * 0.4, 0.0, n=4), 0.001, seed + 3 + k),
+               [(20, 4, 16)] * 3 + [(60, 14, 40)] * 4, "pillow", r=0.01, lo=0.0, hi=0.5)
+    mouth = [T(-0.24, 0.10), T(0.24, 0.10), T(0.18, 0.24), T(0.06, 0.30), T(-0.06, 0.30), T(-0.18, 0.24)]
+    mm = B.mask(mouth, 0.002, seed + 5)
+    p.form(mm, [(14, 2, 10), (40, 6, 22), (70, 12, 34)] + [(90, 20, 44)] * 4, "soft", r=0.05, lo=0.0, hi=0.6, seam=3.0)
+    p.form(B.mask([T(-0.21, 0.10), T(0.21, 0.10), T(0.19, 0.15), T(-0.19, 0.15)], 0.001, seed + 6) * mm, BONE, "pillow", r=0.01, lo=0.5, hi=1.0)
+    tongue = B.mask([T(-0.11, 0.20), T(0.11, 0.20), T(0.12, 0.36), T(0.06, 0.45), T(-0.06, 0.45), T(-0.12, 0.36)], 0.002, seed + 7)
+    p.form(tongue, ROSE, "pillow", r=0.06 * s, lo=0.20, hi=0.92, seam=3.0, under=0.4, gloss=(0.975, ROSE[6]))
+    p.shade(B.mask([T(-0.008, 0.24), T(0.008, 0.24), T(0.006, 0.38), T(-0.006, 0.38)], 0.0, seed + 8), 0.5, clip=tongue)
+    for k, sg in enumerate((-1, 1)):                                       # cheeks
+        p.light(B.mask(B.blob(*T(sg * 0.25, 0.08), 0.06 * s, 8, 0.05, seed + 9 + k, ry=0.04 * s), 0.0), (255, 150, 170), 0.55, clip=face, hot=0.0)
+    return face
+
+
+def jeer():
+    """Jeer: a mocking face, eyes squeezed in a laugh and tongue out, its shout hitting hard to the right."""
+    p = ground(G_MAGENTA, 93, focus=(0.42, 0.52), rays=8, streak=(0, 0.18))
+    for k, (y, L) in enumerate([(0.30, 0.20), (0.50, 0.24), (0.70, 0.20)]):    # the shout's bars, flung to the right
+        m = B.mask([(0.70, y - 0.030 + 0.01 * (k - 1)), (0.70 + L, y - 0.05 * (k - 1) - 0.012), (0.70 + L + 0.02, y - 0.05 * (k - 1)),
+                    (0.70 + L, y - 0.05 * (k - 1) + 0.012), (0.70, y + 0.030 + 0.01 * (k - 1))], 0.002, 40 + k)
+        p.glowing(m, ROSE, r=0.020, lo=0.55, hi=1.0, hot=0.9, seam=2.5)
+    jeer_mask(p, (0.42, 0.52), 0.98, 10)
+    return p.finish(edge=0.024, edge_col=(26, 2, 22), glow=((255, 140, 210), 30, 0.40), bloom=0.46)
+
+
+def plus(p, c, r, stops, seed, w=0.36):
+    m = B.masks([[(c[0] - r, c[1] - r * w), (c[0] + r, c[1] - r * w), (c[0] + r, c[1] + r * w), (c[0] - r, c[1] + r * w)],
+                 [(c[0] - r * w, c[1] - r), (c[0] + r * w, c[1] - r), (c[0] + r * w, c[1] + r), (c[0] - r * w, c[1] + r)]], 0.001, seed)
+    p.glowing(m, stops, r=r * 0.30, lo=0.50, hi=1.0, hot=0.9, seam=3.0, under=0.35)
+    return m
+
+
+def rousing_air():
+    """Rousing Air: a tune on the wind, one broad bright ribbon sweeping up across the picture, three green crosses of
+    mending lifted on it."""
+    p = ground(G_SPRING, 94, focus=(0.5, 0.56), rays=10, lift=1.05)
+    line = [(0.04 + 0.92 * t, 0.80 - 0.46 * t + 0.13 * math.sin(t * 2 * math.pi)) for t in np.linspace(0, 1, 15)]
+    wd = [0.012 + 0.065 * math.sin(math.pi * t) ** 0.8 for t in np.linspace(0, 1, 15)]
+    m = None
+    for k, (dy, kk) in enumerate([(0.10, 0.55), (0.0, 1.0)]):
+        l2 = [(x, y + dy) for x, y in line]
+        w2 = [w * (0.55 if k == 0 else 1.0) for w in wd]
+        left, right = [], []
+        for i, (x, y) in enumerate(l2):
+            a, b = l2[max(0, i - 1)], l2[min(len(l2) - 1, i + 1)]
+            ln = math.hypot(b[0] - a[0], b[1] - a[1])
+            nx, ny = -(b[1] - a[1]) / ln, (b[0] - a[0]) / ln
+            left.append((x + nx * w2[i], y + ny * w2[i]))
+            right.append((x - nx * w2[i], y - ny * w2[i]))
+        m = B.mask(left + right[::-1], 0.002, 5 + k)
+        p.glowing(m, SPRING, r=0.05 * kk, lo=0.35 + 0.15 * k, hi=1.0, bands=2, soft=0.6, hot=0.7 * kk, seam=2.5)
+    for k, (x, y, r) in enumerate([(0.30, 0.38, 0.085), (0.56, 0.22, 0.10), (0.78, 0.52, 0.075)]):
+        plus(p, (x, y), r, LEAF, 20 + k)
+    dots(p, [(0.16, 0.60, 0.014), (0.44, 0.60, 0.012), (0.88, 0.22, 0.014)], SPRING, 60)
+    return p.finish(edge=0.024, edge_col=(8, 20, 4), glow=((200, 255, 150), 30, 0.40), bloom=0.50)
+
+
+def metronome(p, seed, s=1.0, cx=0.5, cy=0.5, swing=18, ghost=True):
+    """A metronome: a tall wooden pyramid, a steel arm on a pivot low in its face, a gold weight up the arm; swing:
+    the arm's lean in degrees (to the right), and a faint arm leaning the other way."""
+    T = lambda x, y: (cx + (x - 0.5) * s, cy + (y - 0.5) * s)
+    body = [T(0.27, 0.86), T(0.42, 0.18), T(0.58, 0.18), T(0.73, 0.86)]
+    bm = B.mask(body, 0.002, seed)
+    p.form(bm, WOOD, "chisel", r=0.04 * s, lo=0.10, hi=0.94, edge=(0.012, 0.22, -0.16), seam=4.0, under=0.5, grad=(60, -0.12))
+    face = B.mask([T(0.36, 0.80), T(0.45, 0.26), T(0.55, 0.26), T(0.64, 0.80)], 0.002, seed + 1)
+    p.form(face, [(10, 6, 4), (26, 16, 10), (46, 30, 18), (70, 48, 28), (100, 72, 44), (140, 104, 66), (190, 150, 100)], "soft", r=0.04,
+           lo=0.0, hi=0.55)
+    for k in range(7):                                                     # the scale's marks
+        y = 0.34 + k * 0.06
+        w_ = 0.022 + 0.004 * k
+        p.form(B.mask([T(0.5 - w_, y), T(0.5 + w_, y), T(0.5 + w_, y + 0.010), T(0.5 - w_, y + 0.010)], 0.0, seed + 2 + k), GOLD, "pillow",
+               r=0.01, lo=0.3, hi=0.9)
+    base = B.mask([T(0.22, 0.84), T(0.78, 0.84), T(0.80, 0.92), T(0.20, 0.92)], 0.002, seed + 9)
+    p.form(base, WOOD, "chisel", r=0.02, lo=0.05, hi=0.75, edge=(0.010, 0.2, -0.16), seam=3.5, under=0.4)
+    piv = T(0.5, 0.74)
+
+    def arm(deg, faint):
+        a = math.radians(-90 + deg)
+        top = (piv[0] + 0.64 * s * math.cos(a), piv[1] + 0.64 * s * math.sin(a))
+        w_ = 0.017 * s
+        m = B.mask([B.along(piv, top, 0, w_), B.along(piv, top, 1, w_ * 0.7), B.along(piv, top, 1, -w_ * 0.7), B.along(piv, top, 0, -w_)], 0.001,
+                   seed + 20 + faint)
+        wt = B.along(piv, top, 0.62, 0.0)
+        wm = B.mask([B.along(piv, top, 0.55, 0.06 * s), B.along(piv, top, 0.70, 0.045 * s), B.along(piv, top, 0.70, -0.045 * s),
+                     B.along(piv, top, 0.55, -0.06 * s)], 0.001, seed + 22 + faint)
+        if faint:
+            p.behind(np.maximum(m, wm), (170, 220, 255), 0.30)
+            return
+        p.form(m, STEEL, "pillow", r=0.02, lo=0.2, hi=1.0, seam=3.0, under=0.45)
+        p.form(wm, GOLD, "chisel", r=0.02, lo=0.2, hi=1.0, edge=(0.008, 0.24, -0.16), seam=3.0, under=0.45)
+        return wt
+    if ghost:
+        arm(-swing, 1)
+        p.behind(B.mask(B.arc(piv[0], piv[1], 0.60 * s, 0.63 * s, -90 - swing, -90 + swing, n=10, taper=(0.6, 0.6)), 0.0), (190, 230, 255), 0.55)
+    arm(swing, 0)
+    p.form(B.mask(B.blob(*piv, 0.030 * s, 8, 0.05, seed + 30), 0.0), GOLD, "pillow", r=0.03, lo=0.3, hi=1.0, seam=2.5)
+    return bm
+
+
+def tempo():
+    """Tempo: a metronome swung over to one side, the beat she sets for one ally, a faint arm where it swings back."""
+    p = ground(G_AZURE, 95, focus=(0.5, 0.40), rays=10)
+    metronome(p, 10, s=1.0, cx=0.5, cy=0.44, swing=22)
+    return p.finish(edge=0.024, edge_col=(2, 10, 30), glow=((150, 210, 255), 30, 0.40), bloom=0.44, stars=[(0.80, 0.16, 0.05)])
+
+
+def dirge():
+    """Dirge: an iron bell tolling low, rimmed with ice, its cold ringing out to both sides."""
+    p = ground(G_SLATE, 96, focus=(0.5, 0.48), rays=8)
+    for k, sg in enumerate((-1, 1)):
+        a0, a1 = (130, 230) if sg < 0 else (-50, 50)
+        sound_arcs(p, (0.5, 0.50), a0, a1, (0.38, 0.46), 0.022, ICE, 10 + 5 * k, hot=0.6)
+    bell = [(0.20, 0.70), (0.26, 0.64), (0.31, 0.48), (0.33, 0.30), (0.40, 0.20), (0.50, 0.17), (0.60, 0.20), (0.67, 0.30), (0.69, 0.48),
+            (0.74, 0.64), (0.80, 0.70)]
+    bm = B.mask(bell, 0.002, 1)
+    p.form(bm, SLATE, "soft", r=0.14, lo=0.14, hi=0.98, wrap=0.4, edge=(0.014, 0.26, -0.10), seam=4.0, under=0.55, grad=(50, -0.12))
+    rim = B.mask([(0.17, 0.66), (0.83, 0.66), (0.85, 0.74), (0.15, 0.74)], 0.002, 2)
+    p.form(rim, SLATE, "chisel", r=0.03, lo=0.20, hi=1.0, edge=(0.012, 0.26, -0.18), seam=3.5, under=0.4)
+    p.form(B.mask(B.arc(0.5, 0.18, 0.035, 0.065, 180, 360, n=8, taper=(0, 0)), 0.001, 3), SLATE, "pillow", r=0.02, lo=0.2, hi=1.0, seam=3.0)
+    for k, x in enumerate((0.22, 0.34, 0.48, 0.62, 0.76)):                # icicles off the rim
+        L = (0.10, 0.07, 0.12, 0.08, 0.10)[k]
+        p.facet(B.mask([(x - 0.025, 0.735), (x + 0.025, 0.735), (x + 0.004, 0.735 + L), (x - 0.004, 0.735 + L)], 0.001, 10 + k), ICE, 0.95, 0.45,
+                0, seam=2.5)
+    frost = B.mask([(0.30, 0.50), (0.36, 0.44), (0.44, 0.47), (0.56, 0.43), (0.64, 0.46), (0.70, 0.52), (0.71, 0.66), (0.29, 0.66)], 0.006, 20)
+    p.light(frost, (190, 226, 255), 0.45, clip=bm, hot=0.2)
+    p.light(B.mask([(0.37, 0.26), (0.44, 0.22), (0.40, 0.44), (0.35, 0.48)], 0.003, 21), (220, 236, 255), 0.55, clip=bm)
+    return p.finish(edge=0.024, edge_col=(2, 4, 12), glow=((140, 200, 255), 30, 0.42), bloom=0.48)
+
+
+def anthem():
+    """Anthem, her Signature: two dice cast together, the higher kept: one great die lit gold and raised, the other dim
+    behind it, and the song's light pouring round the kept one. The kept die is pearl and the lost one slate, so it is
+    not Card_Fate's lilac die."""
+    p = ground(G_GOLD, 97, focus=(0.60, 0.42), rays=14, lift=1.15)
+    d20(p, (0.30, 0.66), 0.20, SLATE, 1, face=SLATE, lit=0.62)
+    sound_arcs(p, (0.60, 0.42), 200, 340, (0.36, 0.44), 0.022, GOLD, 30, hot=0.7)
+    p.behind(B.blur(B.mask(B.blob(0.60, 0.42, 0.30, 14, 0.04, 8), 0), 16), (255, 240, 190), 0.55)
+    d20(p, (0.60, 0.42), 0.29, MARBLE, 40, face=GOLD, lit=1.12)              # pearl, not Card_Fate's lilac
+    return p.finish(edge=0.024, edge_col=(30, 12, 6), glow=((255, 230, 150), 34, 0.50), bloom=0.55, stars=[(0.86, 0.14, 0.07), (0.80, 0.80, 0.04)])
+
+
+def encore():
+    """Encore, her power: the curtain drawn back for one more song, a spotlight on the stage, her pool of Verses (three
+    gold dice) full again in it."""
+    p = ground(G_WINE, 98, focus=(0.5, 0.66), rays=0, lift=1.0)
+    p.behind(B.mask([(0.40, 0.10), (0.60, 0.10), (0.84, 0.86), (0.16, 0.86)], 0.004, 1), (255, 232, 170), 0.28)
+    p.behind(B.mask(B.blob(0.5, 0.80, 0.30, 16, 0.03, 2, ry=0.08), 0.003), (255, 226, 160), 0.45)
+    for k, sg in enumerate((-1, 1)):                                       # the curtains, drawn back
+        x0, sg = (0.0, 1) if sg < 0 else (1.0, -1)                          # sg now points into the picture
+        pts = [(x0, 0.10), (x0 + sg * 0.30, 0.10), (x0 + sg * 0.20, 0.36), (x0 + sg * 0.13, 0.60), (x0 + sg * 0.16, 0.94), (x0, 0.94)]
+        cm = B.mask(pts, 0.002, 10 + k)
+        p.form(cm, CLOTH, "soft", r=0.06, lo=0.10, hi=0.90, edge=(0.012, 0.2, -0.12), seam=3.5, under=0.45, grad=(0 if sg > 0 else 180, 0.14))
+        for j, f in enumerate((0.30, 0.62)):
+            p.shade(B.mask([(x0 + sg * 0.30 * f, 0.10), (x0 + sg * (0.30 * f + 0.02), 0.10), (x0 + sg * (0.12 * f + 0.02), 0.94),
+                            (x0 + sg * 0.12 * f, 0.94)], 0.002, 20 + 2 * k + j), 0.45, clip=cm)
+        p.form(B.mask(B.blob(x0 + sg * 0.15, 0.58, 0.030, 8, 0.05, 30 + k, ry=0.045), 0.001), GOLD, "pillow", r=0.03, lo=0.2, hi=1.0, seam=2.5)
+    val = [(0.0, 0.0), (1.0, 0.0), (1.0, 0.14)]
+    for k in range(5):
+        x = 1.0 - (k + 0.5) / 5
+        val += [(x + 0.08, 0.14), (x, 0.20), (x - 0.08, 0.14)]
+    val += [(0.0, 0.14)]
+    vm = B.mask(val, 0.002, 40)
+    p.form(vm, CLOTH, "soft", r=0.05, lo=0.15, hi=0.95, seam=3.5, under=0.5, edge=(0.010, 0.22, -0.14))
+    p.form(B.mask([(0.0, 0.0), (1.0, 0.0), (1.0, 0.045), (0.0, 0.045)], 0.0, 41), GOLD, "chisel", r=0.012, lo=0.2, hi=0.95, seam=2.5)
+    for k, (x, y, s, r) in enumerate([(0.38, 0.66, 0.095, 0.2), (0.62, 0.66, 0.095, -0.25), (0.50, 0.44, 0.10, 0.05)]):
+        die(p, (x, y), s, 50 + 20 * k, rot=r)
+    return p.finish(edge=0.024, edge_col=(20, 2, 12), glow=((255, 220, 140), 30, 0.42), bloom=0.48, stars=[(0.70, 0.36, 0.05)])
+
+
+def card_verse():
+    """Verse: one of her small dice, gold, cut as a cube."""
+    p, f = _mark(G_COPPER, 73, (255, 180, 90), (26, 8, 4))
+    die(p, (0.5, 0.52), 0.24, 1, rot=0.0)
+    return p.finish(**f)
+
+
+def card_jeer():
+    """Jeer: the mocking face, tongue out."""
+    p, f = _mark(G_MAGENTA, 74, (255, 140, 210), (26, 2, 22))
+    jeer_mask(p, (0.5, 0.50), 0.74, 1)
+    return p.finish(**f)
+
+
+def card_tempo():
+    """Tempo: the metronome, smaller, in the ring."""
+    p, f = _mark(G_AZURE, 75, (150, 210, 255), (2, 10, 30))
+    metronome(p, 1, s=0.70, cx=0.5, cy=0.52, swing=18, ghost=False)
+    return p.finish(**f)
+
+
 NAMES = {"class_tank": class_tank, "class_warrior": class_warrior, "class_healer": class_healer, "blade": blade, "sceptre": sceptre,
          "heavy_blow": heavy_blow, "cleave": cleave, "shatter": shatter, "rally": rally, "sunder": sunder, "execute": execute,
          "shield_bash": shield_bash, "taunt": taunt, "bulwark": bulwark, "slam": slam, "hold_the_line": hold_the_line, "bastion": bastion,
@@ -979,7 +1320,9 @@ NAMES = {"class_tank": class_tank, "class_warrior": class_warrior, "class_healer
          "card_mend": card_mend, "card_light": card_light, "card_fate": card_fate, "card_shield": card_shield, "card_taunt": card_taunt,
          "card_bow": card_bow, "card_hunt": card_hunt, "card_mark": card_mark,
          "class_ranger": ranger_class, "aimed_shot": aimed_shot, "pinning_shot": pinning_shot, "arrow_rain": arrow_rain, "quarry": quarry,
-         "piercing_shot": piercing_shot, "skyfall": skyfall, "steady": steady}
+         "piercing_shot": piercing_shot, "skyfall": skyfall, "steady": steady,
+         "class_skald": skald_class, "war_chant": war_chant, "jeer": jeer, "rousing_air": rousing_air, "tempo": tempo, "dirge": dirge,
+         "anthem": anthem, "encore": encore, "card_verse": card_verse, "card_jeer": card_jeer, "card_tempo": card_tempo}
 P.ICONS.update(NAMES)
 
 

@@ -50,14 +50,19 @@ SKILLS = {"Strike": "strike", "Fireball": "fireball", "FrostBolt": "frost", "Gua
           "EarthArmor": "earth_armor", "BlackHole": "black_hole", "Grit": "grit",
           # Dec 16, night K2 (paint4.py): the Ranger's six skills and her power; her Strike keeps Shot
           "AimedShot": "aimed_shot", "PinningShot": "pinning_shot", "ArrowRain": "arrow_rain", "Quarry": "quarry",
-          "PiercingShot": "piercing_shot", "Skyfall": "skyfall", "Steady": "steady"}
+          "PiercingShot": "piercing_shot", "Skyfall": "skyfall", "Steady": "steady",
+          # Dec 17, night K3 (paint4.py): the Skald's five skills, her Signature and her power; her Strike keeps Sceptre
+          "WarChant": "war_chant", "Jeer": "jeer", "RousingAir": "rousing_air", "Tempo": "tempo", "Dirge": "dirge", "Anthem": "anthem",
+          "Encore": "encore"}
 # a class's cell on the run's first question (Class_<Class>): the Mage's is her cap, Face_Mage's painting cut as a cell
-CLASSES = {"Tank": "class_tank", "Warrior": "class_warrior", "Mage": "mage", "Healer": "class_healer", "Ranger": "class_ranger"}
+CLASSES = {"Tank": "class_tank", "Warrior": "class_warrior", "Mage": "mage", "Healer": "class_healer", "Ranger": "class_ranger",
+           "Skald": "class_skald"}
 # a card's cell by its tag (Card_<Tag>), for a card that does not change one skill alone (look.json kit.road "tag-<tag>")
 CARDS = {"Fire": "card_fire", "Ice": "card_ice", "Arcane": "card_arcane", "Blade": "card_blade", "Guard": "card_guard", "Mend": "card_mend",
          "Light": "card_light", "Fate": "card_fate", "Shield": "card_shield", "Taunt": "card_taunt", "Bow": "card_bow", "Hunt": "card_hunt",
-         "Mark": "card_mark"}
-FACES = {"Mage": "mage", "Tank": "class_tank", "Warrior": "class_warrior", "Healer": "class_healer", "Ranger": "class_ranger"}
+         "Mark": "card_mark", "Verse": "card_verse", "Jeer": "card_jeer", "Tempo": "card_tempo"}
+FACES = {"Mage": "mage", "Tank": "class_tank", "Warrior": "class_warrior", "Healer": "class_healer", "Ranger": "class_ranger",
+           "Skald": "class_skald"}
                                             # a hero has no picture in the game's files: its class's mark stands for it:
                                             # take A, the painted cap (paint3.cap), on a ground of its own
 HATS = {"Mage": "hat3d"}                    # take B, the hat as a block model (bust3.hat): kept beside A (Angel, Nov 30: "they

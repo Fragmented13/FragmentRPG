@@ -384,6 +384,9 @@ class LookTest {
         java.util.List<UnitDef> all = new java.util.ArrayList<>(data.heroes());
         assertTrue(all.stream().noneMatch(h -> h.name.equals("Ranger")), "the Ranger stays unoffered");
         all.add(data.hero("Ranger"));
+        // and the Skald behind hers (SKALD=0 by default; night K3), held to the same
+        assertTrue(all.stream().noneMatch(h -> h.name.equals("Skald")), "the Skald stays unoffered");
+        all.add(data.hero("Skald"));
         Deck deck = new Deck(dev.fragment.rpg.rules.Rules.defaults(), dev.fragment.rpg.stage.Actions.defaults(), look, kit);
         for (UnitDef d : all) {
             Set<String> moves = new HashSet<>();
@@ -411,6 +414,19 @@ class LookTest {
             hers.add(look.moveKey("Ranger", m));
         hers.add("Steady");
         assertEquals(8, hers.size(), "each of her moves and her power has its own picture: " + hers);
+        assertEquals("Sceptre", look.moveKey("Skald", "Strike"), "her Strike is a spell: the sceptre, as the Healer's");
+        assertEquals("Skill_Encore", deck.powerPiece(UnitDef.Power.ENCORE));
+        Set<String> skald = new HashSet<>();
+        for (String m : new String[]{"War Chant", "Jeer", "Rousing Air", "Tempo", "Dirge", "Anthem"}) skald.add(look.moveKey("Skald", m));
+        skald.add("Encore");
+        assertEquals(7, skald.size(), "each of her own moves and her power has its own picture: " + skald);
+        for (String t : new String[]{"verse", "jeer", "tempo", "fate"}) {
+            String piece = look.roadPiece(dev.fragment.rpg.stage.Road.TAG + t);
+            assertTrue(piece != null && kit.has(piece) && !piece.equals("Skill_Strike"), "her tag " + t + " shows " + piece);
+        }
+        assertEquals("Card_Verse", look.roadPiece(dev.fragment.rpg.stage.Road.TAG + "verse"));
+        assertEquals("Card_Jeer", look.roadPiece(dev.fragment.rpg.stage.Road.TAG + "jeer"));
+        assertEquals("Card_Tempo", look.roadPiece(dev.fragment.rpg.stage.Road.TAG + "tempo"));
         assertEquals("Blade", look.moveKey("Warrior", "Strike"));
         assertEquals("Blade", look.moveKey("Tank", "Strike"));
         assertEquals("Sceptre", look.moveKey("Healer", "Strike"));
