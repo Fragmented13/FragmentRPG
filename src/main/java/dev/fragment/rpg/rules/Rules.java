@@ -218,6 +218,13 @@ public final class Rules {
      */
     public int SKALD;
     public double VERSE_START, VERSE_MAX, CHANT_VERSES, TEMPO_MAX;
+    /**
+     * (S3) The Skald's second rule. REFRAIN 2: a party roll that misses or grazes is rolled again, the better of the die
+     * that stands and one more d20 standing; 1: S1's d4 on a roll 1 to 4 short. VERSE_ON_HIT: the Verses an attack of hers
+     * that hits or crits adds. SKALD_SPELL 1: her Strike is always a spell.
+     */
+    public int REFRAIN, SKALD_SPELL;
+    public double VERSE_ON_HIT;
     public double KILL_DRAW, FOLLOW_AT, QUARRY_FACES;
     /** (C6, the model's C5) Chain of Kills: 1, while a Kill Draw's die waits, the shot that will spend it costs no mana. */
     public double KILL_FREE;

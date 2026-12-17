@@ -1818,6 +1818,10 @@ except ValueError:
     refused = True
 check("SKALD=0: there is no Skald", refused, True)
 D["SKALD"] = 1
+# S1's checks play S1's rules (SET=skald1: REFRAIN 1, the d4; no Verse for her hits; War Chant's 2; the Mage's rule
+# for her Strike); S3's follow, under the defaults
+S3_KEYS = {key: D[key] for key in M.SETS["skald1"]}
+D.update(M.SETS["skald1"])
 
 
 def seed_seq(seq):
@@ -1988,7 +1992,185 @@ sg.verses = 0
 check("... War Chant's worth grows with the Verses it adds, and is nothing at a full pool",
       (M.verse_value(sg, [tk_, sg], fz, 1) > 0.0, M.verse_value(sg, [tk_, sg], fz, 2) >= M.verse_value(sg, [tk_, sg], fz, 1),
        M.verse_value(sg, [tk_, sg], fz, 0)), (True, True, 0.0))
+check("SET=skald1 is S1's rules", S3_KEYS != M.SETS["skald1"] and all(D[key] == v for key, v in M.SETS["skald1"].items()), True)
+D.update(S3_KEYS)
+M._CH.clear()
+
+# ---- the Skald's second rule (S3, REFRAIN=2): a Verse rolls a failed party roll again, on loaded dice
+check("S3's defaults: REFRAIN 2, VERSE_ON_HIT 1, CHANT_VERSES 3, SKALD_SPELL 1",
+      (D["REFRAIN"], D["VERSE_ON_HIT"], D["CHANT_VERSES"], D["SKALD_SPELL"]), (2, 1, 3, 1))
+
+
+def tank_lines(lines):
+    return [l for l in lines if l.startswith("  Tank ")]
+
+
+tk_, sg, fz, lines = tank_roll([("d20", 3), ("d20", 14)])
+check("a miss (need 10, a 3) rolled again into a hit: one Verse, one more d20, the better (14) stands, said",
+      (degs(lines), sg.verses, "    Skald's Refrain: a second die, 14, it stands (0 Verses left)" in lines,
+       "rolls 3, a Verse rolls a 14, needs 10: hit" in tank_lines(lines)[0]), (["hit"], 0, True, True))
+st_ = tally()
+tk_, sg, fz = skald_side(["Trork Chieftain"])
+fz[0].armour = 15
+M.attack(tk_, fz, M.SK["Strike"], M.Rng(seed_seq([("d20", 3), ("d20", 14)])), None, st_)
+check("... counted: a Verse spent, a miss made a hit", (st_["st"]["verse"], st_["st"]["verse_miss_hit"], st_["st"]["verse_hit"]), (1, 1, 1))
+tk_, sg, fz, lines = tank_roll([("d20", 8), ("d20", 20)])
+check("a graze (an 8) rolled again into a crit (a 20): the crit reads the die that stands", degs(lines), ["crit"])
+tk_, sg, fz, lines = tank_roll([("d20", 8), ("d20", 5)])
+check("a worse second die (a 5) leaves the first (an 8): still a graze, the Verse spent",
+      (degs(lines), sg.verses, "    Skald's Refrain: a second die, 5, the first stands (0 Verses left)" in lines), (["graze"], 0, True))
+tk_, sg, fz, lines = tank_roll([("d20", 12)])
+check("a hit: no Verse spent, no die drawn", (degs(lines), sg.verses, any("Refrain" in l for l in lines)), (["hit"], 1, False))
+tk_, sg, fz, lines = tank_roll([("d20", 3)], verses=0)
+check("no Verse left: the miss stands", (degs(lines), any("Refrain" in l for l in lines)), (["a miss"], False))
+tk_, sg, fz, lines = tank_roll([("d20", 3), ("d20", 4)], verses=2)
+check("once a roll: a second die that fails again is not rolled again (2 Verses, one spent)",
+      (degs(lines), sg.verses, sum(1 for l in lines if "Refrain" in l)), (["a miss"], 1, 1))
+tk_, sg, fz, lines = tank_roll([("d20", 3), ("d20", 15)], foe_n=2)
+check("one roll read by two targets, both missing: one Verse, one die, read by both",
+      (degs(lines), sg.verses, sum(1 for l in lines if "Refrain" in l)), (["hit", "hit"], 0, 1))
+
+
+def one_low(tk_, sg, foes_):
+    foes_[0].armour = 10                # need 5: the 8 hits it; the second (need 20) is missed
+
+
+tk_, sg, fz, lines = tank_roll([("d20", 8), ("d20", 20)], armour=25, foe_n=2, prep=one_low)
+check("a roll that hits one target and misses another fires; the new die (a 20) counts for both: a crit on each",
+      (degs(lines), sg.verses), (["crit", "crit"], 0))
+tk_, sg, fz, lines = tank_roll([("d20", 8), ("d20", 2)], armour=25, foe_n=2, prep=one_low)
+check("... and a worse one leaves each target its own reading", degs(lines), ["hit", "a miss"])
+tk_, sg, fz, lines = tank_roll([("d20", cf_tk), ("d20", 20)], armour=cf_tk + 2 + D["BONUS"])
+check("a graze on the crit face %d rolled again into a 20: a crit (S1's d4 never made one)" % cf_tk, degs(lines), ["crit"])
+tk_, sg, fz, lines = tank_roll([("d20", 9), ("d20", 16)], armour=20, skl="Shield Bash", prep=lambda a, b, c: wardn(a, b, c, 15))
+check("a rider reads the die that stands (Shield Bash: a 9 misses Armour 20; the 16 hits, and alone meets Ward 15)",
+      (degs(lines), fz[0].stag), (["hit"], True))
+tk_, sg, fz, lines = tank_roll(seq_b[:2] + [("d20", 15)], prep=buffeted)
+check("the draw's place: after the roll's Buffet d4 (a 5 and a Buffet 1 graze; the third draw, a d20 of 15, +1, hits)",
+      (degs(lines), "    Skald's Refrain: a second die, 15, it stands (0 Verses left)" in lines), (["hit"], True))
+seq_c = seq_b[:2] + [("d20", 15)]
+r1, r2 = M.Rng(seed_seq(seq_c)), M.Rng(seed_seq(seq_c))
+tk_, sg, fz = skald_side(["Trork Chieftain"])
+fz[0].armour = 15
+fz[0].buffet = 2
+M.attack(tk_, fz, M.SK["Strike"], r1, None, tally())
+check("... and nothing more: the stream stands three draws on", r1.unit() == [r2.unit() for _ in range(4)][3], True)
+# never on a heal, a shield or an enemy's roll
+tk_, sg, fz, lines = skald_acts("Rousing Air", 1, big=False)
+check("a heal (her Rousing Air) spends no Verse and draws nothing", (sg.verses, any("Refrain" in l for l in lines)), (1, False))
+hl_ = M.hero("Healer", 9)
+zc_ = M.foe("Trork Chieftain", st9, 2)
+side([hl_, sg9 := M.hero("Skald", 9)], [zc_])
+sg9.verses, hl_.mana = 1, 100.0
+keep, slip = M.choose_action, M.K["SLIP"]
+M.choose_action = lambda u, party, foes, state: (1.0, 0, "skill", M.SK["Ward"], sg9)
+M.K["SLIP"] = 0.0
+lines = []
+try:
+    M.act(hl_, [hl_, sg9], [zc_], M.Rng(1), {"potions": 0}, lines.append, tally())
+finally:
+    M.choose_action, M.K["SLIP"] = keep, slip
+check("a shield (the Healer's Ward) spends no Verse", (sg9.shield > 0, sg9.verses, any("Refrain" in l for l in lines)), (True, 1, False))
+tk_, sg, fz = skald_side(["Trork Chieftain"])
+tk_.armour = 30
+lines = []
+M.attack(fz[0], [tk_], M.SK["Strike"], M.Rng(seed_seq([("d20", 3)])), lines.append, tally())
+check("an enemy's roll that misses spends no Verse", (sg.verses, any("Refrain" in l for l in lines)), (1, False))
+tk_, sg, fz = skald_side(["Trork Chieftain"])
+tk_.wardn = 40
+lines = []
+M.attack(fz[0], [tk_, sg], M.SK["Earthsplitter"], M.Rng(seed_seq([("d20", 3)])), lines.append, tally())
+check("... nor an Omen's (Earthsplitter, a spell that grazes)", (sg.verses, any("Refrain" in l for l in lines),
+                                                                any("graze" in l for l in lines)), (1, False, True))
+# her Strike, and the pool's feed
+sk1 = M.hero("Skald", 1)
+side([sk1], [zc_])
+d_spell = M.damage(sk1, zc_, M.SK["Strike"])
+D["SKALD_SPELL"] = 0
+d_blow, r_blow = M.damage(sk1, zc_, M.SK["Strike"]), M.reach(sk1, M.SK["Strike"])
+D["SKALD_SPELL"] = 1
+check("her Strike is always a spell (SKALD_SPELL), at 0.6 of her Magic, from level 1 (a blow there with SKALD_SPELL 0)",
+      (M.reach(sk1, M.SK["Strike"]), M.reach(sk9, M.SK["Strike"]), r_blow, round(d_spell / d_blow, 9)),
+      ("spell", "spell", "melee", round(M.K["STRIKE_MAGIC"] * sk1.magic / sk1.power, 9)))
+
+
+def her_roll(seq, verses, ward=15, skl="Strike", foe_n=1):
+    tk_, sg, foes_ = skald_side(["Trork Chieftain"] * foe_n, verses=verses)
+    for f in foes_:
+        f.wardn = ward
+    lines = []
+    M.attack(sg, foes_, M.SK[skl], M.Rng(seed_seq(seq)), lines.append, tally())
+    return sg, lines
+
+
+sg, lines = her_roll([("d20", 14)], 1)
+check("her hit adds a Verse (VERSE_ON_HIT 1), said", (sg.verses, "    Skald: a Verse for the hit (2 Verses)" in lines), (2, True))
+sg, lines = her_roll([("d20", 20)], 2)
+check("... a crit too", sg.verses, 3)
+sg, lines = her_roll([("d20", 14)], 3)
+check("... never past VERSE_MAX (3), and nothing said", (sg.verses, any("for the hit" in l for l in lines)), (3, False))
+sg, lines = her_roll([("d20", 3), ("d20", 2)], 1)
+check("... a graze adds none (her bolt short, rolled again, short again)", (sg.verses, any("for the hit" in l for l in lines)), (0, False))
+sg, lines = her_roll([("d20", 3), ("d20", 16)], 1)
+check("... a hit her own Refrain made adds one: spent, then fed", sg.verses, 1)
+sg, lines = her_roll([("d20", 14)], 1, foe_n=2, skl="Dirge")
+check("... once a move, whatever it hits (Dirge on two)", sg.verses, 2)
+D["VERSE_ON_HIT"] = 0
+sg, lines = her_roll([("d20", 14)], 1)
+check("... VERSE_ON_HIT 0: none", sg.verses, 1)
+D["VERSE_ON_HIT"] = 1
+check("War Chant: CHANT_VERSES 3, the pool's size (from 0 and from 2)",
+      (skald_acts("War Chant", 0, big=False)[1].verses, skald_acts("War Chant", 2, big=False)[1].verses), (3, 3))
+D["REFRAIN"] = 1
+tk_, sg, fz, lines = tank_roll([("d20", 9), ("d4", 1)])
+check("REFRAIN 1 is still S1's d4 (a 9, 1 short, a d4 of 1: a hit)",
+      (degs(lines), "    Skald's Refrain: a d4 of 1, a hit (0 Verses left)" in lines), (["hit"], True))
+D["REFRAIN"] = 2
+# the simulated player's prices (REFRAIN=2)
+c1, c2 = M.chances(10, None, 0, 0, False, 20), M.again_chances(10, None, 0, 0, False, 20)
+check("again_chances: one die needing 10, a blade: a hit or a crit 11/20 + 9/20 x 11/20; a miss rolled again stays one if"
+      " the new die misses too",
+      (round(c2[0] + c2[1], 12), round(c2[0], 12), round(c2[3], 12)),
+      (round(11 / 20 + 9 / 20 * 11 / 20, 12), round(1 / 20 + 9 / 20 * 1 / 20, 12), round(5 / 20 * 5 / 20, 12)))
+tk_, sg, fz = skald_side(["Trork Chieftain"], verses=0)
+fz[0].hp = 10000
+g_, q_ = M.verse_gain(tk_, fz[0], M.SK["Strike"])
+co, ca = M.odds(tk_, fz[0], M.SK["Strike"])[1], M.odds_again(tk_, fz[0], M.SK["Strike"])[1]
+full_ = M.damage(tk_, fz[0], M.SK["Strike"])
+want_g = full_ * ((ca[0] * M.crit_mean(tk_, ca) + ca[1] + ca[2] * D["GRAZE_DMG"]) - (co[0] * M.crit_mean(tk_, co) + co[1] + co[2] * D["GRAZE_DMG"]))
+check("verse_gain: the Strike's worth with a second die on a failure less without; the chance to fail is a miss's and a graze's",
+      (round(g_, 9), round(q_, 12)), (round(want_g, 9), round(co[2] + co[3], 12)))
+check("verse_value, one roll before her turn, no Verse held: one Verse is worth g, and kept past the round at g/q "
+      "with the chance the roll does not fail", round(M.verse_value(sg, [tk_, sg], fz, 1), 9), round(g_ + (1 - q_) * g_ / q_, 9))
+sg.verses = 1
+check("... with one held, a new Verse answers no roll this round and is kept at the same price",
+      round(M.verse_value(sg, [tk_, sg], fz, 1), 9), round(1.0 * g_ / q_, 9))
+sg.verses = 0
+check("... two new Verses: the first answers the roll, the second is kept",
+      round(M.verse_value(sg, [tk_, sg], fz, 2), 9), round(g_ + ((1 - q_) + 1.0) * g_ / q_, 9))
+sg.verses, fz[0].big = 0, True
+turn_ = max(M.attack_value(sg, f, M.SK["Strike"]) for f in fz)
+check("Encore: a big foe standing and her pool not full, when the Verses it fills are worth her best Strike or more",
+      M.encore_pays(sg, fz, [tk_, sg]), M.verse_value(sg, [tk_, sg], fz, 3) >= turn_)
+sg.verses = 3
+check("... never at a full pool", M.encore_pays(sg, fz, [tk_, sg]), False)
+mg9 = M.hero("Mage", 9)
+zt = M.foe("Trork Chieftain", st9, 2)
+sgt = M.hero("Skald", 9)
+side([mg9, sgt], [zt])
+zt.hp = zt.max_hp = 10000
+mg9.mana = 0.0
+v_, who_ = M.tempo_value(sgt, [mg9, sgt], [zt], None)
+plain_ = M.choose_action(mg9, [mg9, sgt], [zt], None, True)[0]
+mg9.tempo = True
+freed_ = M.choose_action(mg9, [mg9, sgt], [zt], None, True)[0]
+mg9.tempo = False
+check("Tempo: on a Mage with no mana, the turn it saves her: her best option with the Tempo less without",
+      (who_ is mg9, round(v_, 9), v_ > 0), (True, round(freed_ - plain_, 9), True))
+mg9.mana = mg9.max_mana
+check("... and nothing on one who can pay for her best skill", M.tempo_value(sgt, [mg9, sgt], [zt], None), (0.0, None))
 D["SKALD"] = 0
+M._CH.clear()
 
 # ---- the earlier states still play the same under their named sets
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
