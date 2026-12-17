@@ -1188,3 +1188,54 @@ Read in the Java simulator at 2,000 runs a party, with the set as it now plays.
 Four heroes meet 6.3 Omens a run. They break 2.4 by pips and 2.0 by a Stagger, and 1.2 land. The rest end with the fight. A hero alone meets 7 to 13.
 
 Guard is 2% to 7% of the party's actions. The review hoped for 10% to 15%. The break is the answer the simulated player takes, and a Guard is what it falls back on when a member would fall.
+
+## The Ranger (Claude's call, Dec 16; yours to overrule)
+
+The Ranger is a fifth class. She stands in the back rank and shoots any enemy from there. Her rules, her cards and her pictures are built behind a key (`RANGER`). She is not offered in the game yet: her moves are being put on the stage.
+
+### Her numbers and her skills
+
+Armour 12, Ward 13, Speed 7, back rank. Her Strike is an arrow: it reaches any enemy from the back rank, and cover does not turn it.
+
+| Level | Skill | Mana | What it does |
+| --- | --- | --- | --- |
+| 1 | Aimed Shot | 6 | 1.7 on one enemy |
+| 3 | Pinning Shot | 8 | 1.1, and a Stagger where the die meets the Ward |
+| 5 | Arrow Rain | 12 | 0.7 on the enemy's back rank |
+| 7 | Quarry | 6 | No blow. For 3 turns the whole party crits 2 faces lower on that enemy, never below 16 |
+| 9 | Piercing Shot | 10 | 1.5 on the target and on the one behind it |
+| Signature | Skyfall | none | 1.3 on every enemy |
+
+### Her three rules
+
+| Rule | What it does |
+| --- | --- |
+| Kill Draw | A shot that kills gives its mana back, once a move, and her next shot keeps the higher of two dice |
+| Follow Shot, her reaction | A blow that brings an enemy under a fifth of its health calls a free Strike from her, once a round |
+| Steady, her power | Twice a rest, as a quick action: this turn's shot keeps the higher of two dice |
+
+None of them adds to a roll. Two dice are a tool she earns in the moment, as the rule under all growth allows.
+
+### Her cards
+
+| Card | Tag | Ranks | What it does |
+| --- | --- | --- | --- |
+| Keen Fletching | Bow | 3 | Aimed Shot does 10%, 20%, 30% more |
+| Barbed Heads | Bow | 3 | Pinning Shot's Stagger is read 2, 3, 4 lower; at rank III it also lands on a graze |
+| Warning Shot | Hunt | 3 | A shot that hits on 16, 15, 14 or more Staggers an enemy whose shown move aims at your back rank |
+| Deep Quiver | Hunt | 3 | 10%, 20%, 30% more mana |
+| Second Shaft | Hunt | 2 | A crit of her shot gives her next shot the higher of two dice; at rank II also half the shot's mana back |
+| Swift Nock | Hunt | 3 | Follow Shot answers an enemy brought under 25%, 30%, 35% of its health |
+| Steadier | Fate | 2 | Steady once, twice more a rest |
+| Chain of Kills, a knot of Second Shaft and Keen Fletching | Hunt | | The shot after a Kill Draw costs nothing |
+| Pinning Rain, a knot of Barbed Heads and Deep Quiver | Bow | | Arrow Rain Staggers each enemy it hits on 15 or more |
+| Marked Prey, a knot of Swift Nock and Warning Shot | Mark | | Her Follow Shot that hits her Quarry or a staggered enemy is a crit |
+
+| Evolution | Of | Needs | What it does |
+| --- | --- | --- | --- |
+| Heartseeker | Aimed Shot | Keen Fletching II and two enemies killed by Aimed Shot | A hit on 17 or more is a crit against a staggered enemy or one whose shown move aims at your back rank |
+| Hailstorm | Arrow Rain | Deep Quiver II | Every target after the first reads the better side of the die |
+
+Two rows differ from the first draft. Quarry is the skill the simulated player lets go at level 9, so a Marked Prey and a Heartseeker that read only her Quarry did nothing. Barbed Heads III was to make the Stagger last a turn longer, but a Stagger has no length in these rules.
+
+How she measures (her lone weights and her clear rates with the set that plays) is written here when she is turned on.

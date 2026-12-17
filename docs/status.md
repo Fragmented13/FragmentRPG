@@ -1,7 +1,7 @@
 # Where FragmentRPG stands
 
 Rewritten whole at the end of every session and at each big step of a long one (the `log-session` skill).
-Last written: 2026-12-16, 19:25 Angel's time (he wrote "Continue" at 17:17).
+Last written: 2026-12-16, 19:35 Angel's time (he wrote "Continue" at 17:17).
 
 ## Installed in Angel's game
 - **0.4.0**, installed Dec 16 at 19:17 his time with every world closed (sha256 `38a4c3f8...10fb`, 8,586,156
@@ -61,8 +61,18 @@ Three defaults were told to him and stand unless he says otherwise:
    "Claude's call, Dec 16" in the design doc and the old rules stay one key away in the model.
 3. Art stays basic and our own scripts. No generated art.
 
-## Agents
-None is running. A finished agent can be given more work by a message to its id while its saved transcript
+## Agents (two running since 19:27 his time; neither merged)
+| Branch | Worktree | Work | Report when done |
+|---|---|---|---|
+| `night/j10` | `/home/claude/wt/j10` | R3: the Ranger on the stage, the road and the bar with `RANGER` on (her class cell, each move a shot, Quarry's word, Kill Draw and Follow Shot told, her skills' cards), tests that play whole runs with her; no rule, no fixture, nothing new for the client. Agent `a256901df89bd4ccc` | `.../code/R3-REPORT.md` |
+| `night/m6` | `/home/claude/wt/m6` | S1 then S2: the Skald's core (the classes lane's spec, section 3: Verses, Refrain, War Chant, Tempo, Anthem, Encore) in the model behind `SKALD=0`, then in Java; no cards, nothing on the stage. Agent `a780823181a0a2093` | `.../code/S1-REPORT.md` |
+
+Mine while they run: when R3 is merged, `RANGER` 1 in `play` with her lone weights (measured at 2,000 runs: Mixed
+0.95 read 68.5%, Wolves 0.84 67.4%, Pack 1.0 64.2%, Bears 0.92 66.3%; to set 0.96, 0.845, 0.99, 0.92) and a seat of
+1.0 (in the Mage's place among four she read 68.1% at 1,000 runs), the fixtures, the d20 tab's Ranger section's last
+block, 0.5.0. Aimed Shot stays 1.7: her weights level her alone, and in a party she already clears what the Mage does.
+
+A finished agent can be given more work by a message to its id while its saved transcript
 lasts (B: `a256901df89bd4ccc`, worktree `/home/claude/wt/j10`; the Ranger's: `a780823181a0a2093`,
 `/home/claude/wt/m6`); after a long pause a new task is a new agent with a whole prompt. Reports:
 `/home/claude/review-2026-12-16/code/` (`B2-REPORT.md` holds B1 to B4, `C5-REPORT.md` C5 to C6).
