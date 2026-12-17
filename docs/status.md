@@ -8,10 +8,9 @@ Last written: 2026-12-17, 09:25 Angel's time (his last word: 07:37, below).
   bytes; 0.1.50 to 0.4.0 are kept in `UserData/FragmentDev/old_versions/`). Tested (452 tests), both boots on his
   PC, **not seen in his game**. To go back: move `Mods/FragmentRPG-0.5.0.jar` out and an old jar in (a save
   written by 0.2.x or later is read by 0.2.x and later only; a run saved as a Ranger is read by 0.5.0 only).
-- **What 0.5.0 adds: the Ranger.** `/rpg run` played alone asks five classes; she is the last cell. Back rank; her
-  Strike and shots fly the game's arrow, Arrow Rain and Skyfall land as an area, Quarry marks an enemy (the party
-  crits 2 faces lower on it for 3 turns); Kill Draw, Follow Shot, her power Steady; ten cards, two evolutions.
-  She stands as the Skeleton Archer's role (`stage.json` `standInBy`).
+- **What 0.5.0 adds: the Ranger**, the fifth class cell of `/rpg run` played alone. Back rank; her Strike and shots
+  fly the game's arrow, Arrow Rain and Skyfall land as an area, Quarry marks an enemy; Kill Draw, Follow Shot, her
+  power Steady; ten cards, two evolutions. She stands as the Skeleton Archer's role (`stage.json` `standInBy`).
 - **What 0.4.0 added: enemies that ask for an answer.** An Omen is a blow shown a whole round ahead with pips: hits
   on its maker take pips, and with the pips gone or a Stagger landed it breaks; a member who guards is only grazed.
   The Brute's Bloat and Burst, the Chieftain's Earthsplitter and Bloodrage, the Ghoul's sure Numb.
@@ -20,11 +19,9 @@ Last written: 2026-12-17, 09:25 Angel's time (his last word: 07:37, below).
   Follow Shot's action and the words Steady and Kill Draw are silent. The rules are right and nothing hangs. The
   held build mends it (next section).
 - **What it plays** is the model's set `play` (`play031` keeps what 0.3.x played, `play021` what 0.2.1 did; with
-  `RANGER=0` it plays 0.4.0's game roll for roll). Every part and number: the d20 tab's last three sections
-  (`docs/design/d20-draft.md`).
-- **In a run**: alone, the class (Tank, Warrior, Mage, Healer, Ranger), a style if one is unlocked, the company
-  (Mixed, Wolves, Pack, Bears); `/rpg run coop` asks only the style and plays the four first classes. At every even
-  level each hero picks one of three cards; after a mini-boss or boss a skill may evolve.
+  `RANGER=0` it plays 0.4.0's game roll for roll): the d20 tab's last three sections (`docs/design/d20-draft.md`).
+- **In a run**: alone, the class, a style if one is unlocked, the company (Mixed, Wolves, Pack, Bears); `/rpg run
+  coop` plays the four first classes. Every even level a card of three; after a mini-boss or boss an evolution.
 - `/rpg fight [coop]`, `/rpg stage`, `/rpg check <n>`, `/rpg skip <stage>`, `/rpg win`, `/rpg stop` as before
   (the testers' tools need `fragment.rpg.admin`, which his user holds in RPGTEST).
 - The game is Hytale 0.8.1 since Dec 12 (0.8.2 is out; the pom builds against 0.8.1). Last version seen in his
