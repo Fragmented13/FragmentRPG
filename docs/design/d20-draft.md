@@ -1118,6 +1118,8 @@ The Zombie's harder stand (`STAND` 16) is also left off.
 
 All of it uses pieces the HUD already had. The client parses nothing new.
 
+**What the installed builds leave untold (found Dec 17).** In 0.4.0 and 0.5.0 the game does not pass every fight event on to the stage. The rules apply in full and the fight plays on, but the player is not shown an Omen breaking (the word Broken and its maker's lost turn), the word Bloated on the Brute, or the turn a maker spends winding up, which passes with nothing said. The Omen's name over its maker and the words on the plate (Winds up 3) do show. 0.5.2 passes every event on, and a test holds that it does. 0.5.2 is tested and waits for the PC to be booted and installed.
+
 ### The simulated player
 
 1. A Stagger on the maker, when a skill of the member carries one and lands a quarter of the time or more.
@@ -1237,6 +1239,10 @@ None of them adds to a roll. Two dice are a tool she earns in the moment, as the
 | Hailstorm | Arrow Rain | Deep Quiver II | Every target after the first reads the better side of the die |
 
 Two rows differ from the first draft. Quarry is the skill the simulated player lets go at level 9, so a Marked Prey and a Heartseeker that read only her Quarry did nothing. Barbed Heads III was to make the Stagger last a turn longer, but a Stagger has no length in these rules.
+
+### What the installed build shows of her
+
+In 0.5.0 the rules apply her whole kit, but the game leaves four parts unshown: Quarry plays no move and puts no mark on its target's plate, her Follow Shot's action is not played, and the words Steady and Kill Draw are not said. 0.5.2 shows all four. It is tested and waits for the PC to be booted and installed.
 
 ### How she measures
 
