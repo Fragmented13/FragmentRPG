@@ -86,6 +86,12 @@ public final class StagePlayer implements FightLog {
     /** (R5) A unit a card's row mended: the card's place among the blow's card words, the health and shield it left. */
     private record Mend(int paint, Unit unit, int hp, double shield) { }
 
+    /**
+     * (R6) The Skald's Refrain on a party roll, as the rules logged it before the roll was told: who sang, the second d20
+     * (0 for S1's d4, which the game does not play), whether it stands for any target, the Verses she has left.
+     */
+    private record Refrain(Unit skald, int die, boolean stands, int left) { }
+
     private static final class Again {
         String word, element;
         int dmg, hp;
@@ -162,6 +168,8 @@ public final class StagePlayer implements FightLog {
          */
         boolean free;
         String card;
+        /** (R6) The Skald's Refrain on this move's roll: who sang, the second die (0 for S1's d4), whether it stood, Verses left. */
+        Refrain refrain;
         final List<Hit> hits = new ArrayList<>();
         final List<Unit> stood = new ArrayList<>();
         final List<Unit> showsWho = new ArrayList<>();
@@ -196,6 +204,10 @@ public final class StagePlayer implements FightLog {
     private int roundAt = -1, roundShown;
     private Unit lastTick;          // the unit of the last Burn tick or lost action, for what follows it
     private int lastTickAt;
+    /** (R6) A Refrain logged, waiting for the roll it answers to be told (the rules log it just before rolled()). */
+    private Refrain sung;
+    /** (R6) Moves whose roll a Refrain answered, not built yet: the Verse is seen spent when the move tells it. */
+    private final List<Act> singing = new ArrayList<>();
 
     public StagePlayer(Rules k, Actions actions, Options options) {
         this.k = k;
@@ -211,8 +223,16 @@ public final class StagePlayer implements FightLog {
         signed.clear();
         queued.clear();
         act = null;
+        sung = null;
+        singing.clear();
         for (Unit u : this.party) see(u);
         for (Unit u : this.foes) see(u);
+        // (R6) the Skald's Verses are on her plate from the fight's start (VERSE_START); with SKALD off nobody has any
+        for (Unit u : this.party) {
+            Set<String> sw = new LinkedHashSet<>();
+            skaldWords(u, sw);
+            if (!sw.isEmpty()) tag(u, 0, sw, false);
+        }
     }
 
     /** (R5) How many plate syncs the safety net wrote at an ask: none, when every change was told as it happened. */
@@ -568,6 +588,11 @@ public final class StagePlayer implements FightLog {
             act.power = power;
             return;
         }
+        quick(member, power);
+    }
+
+    /** A quick class power's beat: Grit, Draw Deep, an Onrush declared; (R6) the Skald's Encore. */
+    private void quick(Unit member, UnitDef.Power power) {
         int at = begin(0);
         int length = actions.small("sip", opt.speed);
         put(at, Cue.Kind.PANEL, "skill-name", member, null, length, NONE, NONE, power.label);
@@ -602,10 +627,16 @@ public final class StagePlayer implements FightLog {
 
     @Override
     public void rolled(Roll roll) {
+        Refrain rf = sung;
+        sung = null;
         Act a = forRoll(roll);
         if (a == null) return;
         a.roll = roll;
         if (a.skill == null) a.skill = roll.skill;
+        if (rf != null) {               // (R6) the Refrain logged just before: it answers this roll
+            a.refrain = rf;
+            singing.add(a);
+        }
     }
 
     @Override
@@ -882,6 +913,50 @@ public final class StagePlayer implements FightLog {
         h.sayWord.add("Kill Draw");
     }
 
+    /**
+     * (R6) The Skald's Refrain rolled a failed party roll again (REFRAIN 2). Logged before the roll is told: it is kept
+     * until rolled() gives it its move, which tells it (build): the first die failing, "Refrain" over her, the second die,
+     * and the blow read on the die that stands.
+     */
+    @Override
+    public void refrainAgain(Unit skald, int die, boolean stands, int left) {
+        sung = new Refrain(skald, die, stands, left);
+    }
+
+    /** (R6) S1's Refrain, a d4 on a roll 1 to 4 short (REFRAIN 1, which the game does not play): the same word, and no more. */
+    @Override
+    public void refrain(Unit skald, int d4, boolean hit, int left) {
+        sung = new Refrain(skald, 0, hit, left);
+    }
+
+    /** (R6) Her hit fed the pool: the blow told last takes it, so her plate's Verses move at its answer. */
+    @Override
+    public void verseFed(Unit skald, int verses) {
+        touch(null);
+    }
+
+    /**
+     * (R6) War Chant or Anthem sung, Encore taken. The rules log no action for the two songs, only this: each is played
+     * as the move it is (the party's, Anthem with its title), and her Verses move as it lands. Encore is a quick power,
+     * told as Grit and Draw Deep are.
+     */
+    @Override
+    public void verses(Unit skald, String what, int verses) {
+        if (what.equals(UnitDef.Power.ENCORE.label)) {
+            closeTurn();
+            closeActs();
+            quick(skald, UnitDef.Power.ENCORE);
+            return;
+        }
+        Skill s = skald.sig != null && skald.sig.name.equals(what) ? skald.sig : null;
+        for (Skill o : skald.kit) if (s == null && o.name.equals(what)) s = o;
+        if (s == null) {                // not hers by that name: told by the next sync
+            touch(null);
+            return;
+        }
+        action(skald, s, null);
+    }
+
     /** The Warrior answers a clumsy blow: his Strike plays after the blow, as an action of its own. */
     @Override
     public void payback(Unit warrior, Unit attacker) {
@@ -1090,14 +1165,20 @@ public final class StagePlayer implements FightLog {
         String name = x.payback ? (x.answer != null ? x.answer : "Payback") : x.free ? x.answer : x.power != null ? x.power.label : s.name;
         boolean stays = !attack;        // an attack lingers only if it leaves something behind
         for (Hit h : x.hits) stays |= h.kw != null && h.applied || h.numbed || !h.again.isEmpty();
+        // (R6) a Refrain on its roll: the first die, then "Refrain" and the second die, one short beat later; the move waits
+        // that beat before it flies, and where that would take it past its budget the beat comes out of its settle
+        Refrain rf = x.roll != null ? x.refrain : null;
+        singing.remove(x);
+        int beat = rf != null && rf.die() != 0 ? actions.small("refrain", opt.speed) : 0;
+        int settleMs = p.settle - (beat == 0 ? 0 : Math.max(0, Math.min(beat, p.length() + beat - budget(p, s, attack, signature, again))));
         int t = begin(0);
         int tWind = t + p.announce;
-        int tTravel = tWind + p.windup;
+        int tTravel = tWind + p.windup + beat;
         int tHit = tTravel + p.travel;
         int tRecoil = tHit + p.hits;
         int tStay = tRecoil + p.recoil;
         int tSettle = tStay + (stays ? p.linger : 0);
-        int length = tSettle + p.settle - t;
+        int length = tSettle + settleMs - t;
 
         // who is part of it: the unit acting and whomever it reaches
         List<Unit> involved = new ArrayList<>();
@@ -1125,12 +1206,21 @@ public final class StagePlayer implements FightLog {
         put(t, Cue.Kind.PANEL, p.title ? "title" : "skill-name", u, null, length, NONE, NONE, name);
         if (x.roll != null) {           // the die lands in the wind-up, before the move reaches anyone
             int tDie = tWind + p.windup / 2;
-            cues.add(new Cue(tDie, Cue.Kind.PANEL, "roll", u, null, Math.max(300, t + length - tDie), NONE, NONE, name, null, dice(x.roll)));
+            if (beat > 0) {             // (R6) the first die as it fell, then the Refrain's: the ribbon shows each in turn
+                int tSing = tDie + beat;
+                cues.add(new Cue(tDie, Cue.Kind.PANEL, "roll", u, null, beat, NONE, NONE, name, null, firstDice(x.roll)));
+                cues.add(new Cue(tSing, Cue.Kind.PANEL, "roll", u, null, Math.max(300, t + length - tSing), NONE, NONE, name, null, againDice(x.roll)));
+                sing(rf, tSing);
+            } else {
+                cues.add(new Cue(tDie, Cue.Kind.PANEL, "roll", u, null, Math.max(300, t + length - tDie), NONE, NONE, name, null, dice(x.roll)));
+                if (rf != null) sing(rf, tDie + 200);       // (R6) S1's d4: the word and the Verse spent, no more
+            }
         }
         if (party && !x.payback) {      // nothing over the unit acting or its targets while it plays
             put(t, Cue.Kind.PANEL, "skillbar-away", u, null, actions.steps * actions.stepMs, NONE, NONE, null);
             for (Unit o : all()) {
                 if (involved.contains(o) || !see(o).plate) continue;
+                if (rf != null && o == rf.skald()) continue;     // (R6) she sings in it: her plate and its Verses stay up
                 put(t, Cue.Kind.PLATE, "hide", o, null, 0, NONE, NONE, null);
                 hidden.add(o);
             }
@@ -1147,11 +1237,11 @@ public final class StagePlayer implements FightLog {
 
         // gather
         boolean casts = s.magic || !attack || s.strike && p.reach.equals("shot");     // a Daybreak is cast too
-        put(tWind, Cue.Kind.CLIP, casts ? "cast" : "windup", u, null, p.windup, NONE, NONE, null);
+        put(tWind, Cue.Kind.CLIP, casts ? "cast" : "windup", u, null, p.windup + beat, NONE, NONE, null);
         if (x.steadied) say(tWind, u, UnitDef.Power.STEADY.label);      // (R3) Steady, told as a class power's name is
         if (x.free && x.card != null) say(tWind + (x.steadied ? 250 : 0), u, u.name + "'s " + x.card);    // (R4) "Warrior's Reaping Arc"
-        effect(tWind, "gather", u, null, p.windup, p, null);
-        if (p.announce == 0) put(tWind, Cue.Kind.CAMERA, p.title ? "pull" : "push", u, null, p.windup, NONE, NONE, null);
+        effect(tWind, "gather", u, null, p.windup + beat, p, null);
+        if (p.announce == 0) put(tWind, Cue.Kind.CAMERA, p.title ? "pull" : "push", u, null, p.windup + beat, NONE, NONE, null);
         sound(tWind, "windup", 0, p);
         Shown me = see(u);
         int mana = (int) Math.floor(u.mana);
@@ -1259,7 +1349,7 @@ public final class StagePlayer implements FightLog {
         }
 
         // settle
-        put(tSettle, Cue.Kind.CAMERA, "return", null, null, Math.min(p.settle, actions.cameraReturn), NONE, NONE, null);
+        put(tSettle, Cue.Kind.CAMERA, "return", null, null, Math.min(settleMs, actions.cameraReturn), NONE, NONE, null);
         for (Unit o : hidden) if (see(o).plate) put(tSettle, Cue.Kind.PLATE, "show", o, null, 0, NONE, NONE, null);
         if (x.done == null) state(u, tSettle);
         else {                          // (R5) an answer is still to play (Payback, a Follow Shot, a free Strike): the plates as
@@ -1280,7 +1370,7 @@ public final class StagePlayer implements FightLog {
         int settle = tSettle;
         if (splitEnd >= 0) {            // a splitting elite fell: the hand-off waits until what it left stands
             settle = Math.max(settle, splitEnd);
-            length = Math.max(length, settle + p.settle - t);
+            length = Math.max(length, settle + settleMs - t);
             splitEnd = -1;
         }
         end(name + ": " + u.name, u, s.name, t, length, settle);
@@ -1305,6 +1395,50 @@ public final class StagePlayer implements FightLog {
         }
         if (one != null) b.append(" \u00b7 needs ").append(one.need());
         return b.toString();
+    }
+
+    /**
+     * (R6) The longest a move may play by the Motion tab's lengths (BarTest's budgets): a Signature 5.5 s, 3 s played again;
+     * an attack on one enemy 2.4 s; any other 2.7 s; never less than its own plan (a move the tab times longer keeps it).
+     */
+    private static int budget(Actions.Plan p, Skill s, boolean attack, boolean signature, boolean again) {
+        int cap = signature ? (again ? 3000 : 5500) : attack && s.target == Skill.Target.ONE ? 2400 : 2700;
+        return Math.max(cap, p.length());
+    }
+
+    /** (R6) The die a reading kept before the Refrain's: the one die, or the higher or the lower of two by its terms. */
+    private static int firstKept(Roll r, Roll.Reading o) {
+        if (r.dice.length < 2 || o.terms.mode() == 0) return r.dice[0];
+        return o.terms.mode() > 0 ? Math.max(r.dice[0], r.dice[1]) : Math.min(r.dice[0], r.dice[1]);
+    }
+
+    /** (R6) The roll as it fell, before the Refrain: "7 · needs 11", "8/13 keeps 8 · needs 11". */
+    private static String firstDice(Roll r) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < r.dice.length; i++) b.append(i == 0 ? "" : "/").append(r.dice[i]);
+        Roll.Reading one = r.readings.size() == 1 ? r.readings.get(0) : null;
+        if (one != null && r.dice.length > 1) b.append(" keeps ").append(firstKept(r, one));
+        if (r.flipped != 0) b.append(" flipped");
+        if (one != null) b.append(" \u00b7 needs ").append(one.need());
+        return b.toString();
+    }
+
+    /** (R6) The Refrain's die on the ribbon: "Refrain 14 · needs 11" (the blow then reads the better of the two). */
+    private static String againDice(Roll r) {
+        Roll.Reading one = r.readings.size() == 1 ? r.readings.get(0) : null;
+        return UnitDef.Reaction.REFRAIN.label + " " + r.again + (one != null ? " \u00b7 needs " + one.need() : "");
+    }
+
+    /** (R6) "Refrain" over the Skald, and her plate's Verses one fewer: what was spent is seen spent, whether the die stood or not. */
+    private void sing(Refrain rf, int at) {
+        Unit sk = rf.skald();
+        say(at, sk, UnitDef.Reaction.REFRAIN.label);
+        Shown sh = see(sk);
+        if (sh.down) return;
+        Set<String> want = new LinkedHashSet<>(sh.words);
+        want.removeIf(w -> w.startsWith(VERSES));
+        if (rf.left() > 0) want.add(VERSES + rf.left());
+        tag(sk, at, want, false);
     }
 
     /**
@@ -1618,6 +1752,7 @@ public final class StagePlayer implements FightLog {
         if (u.quarry > 0) w.add("quarry");              // (R3) the Ranger's Quarry, while it holds
         if (u.cower > 0) w.add("cowers");
         if (u.goadN > 0 && u.goadBy != null && u.goadBy.hp > 0) w.add("goaded");      // (R5) a card's goad
+        skaldWords(u, w);
         if (u.side == Unit.ENEMIES && b1()) {
             String omen = null;
             for (Intent it : u.intents) {
@@ -1632,6 +1767,19 @@ public final class StagePlayer implements FightLog {
             if (u.chantLeft > 0) w.add("chanting");
         }
         return w;
+    }
+
+    /** (R6) The Skald's pool's word on her plate: "verses 2" (none at 0); the plate's tag says "Verses 2". */
+    static final String VERSES = "verses ";
+
+    /**
+     * (R6) The Skald's words: her pool ("verses 2", none at none), and on any member a Tempo ("tempo") or an Anthem
+     * ("anthem") holds until the roll or the skill it frees spends it. With SKALD off nobody has any of them.
+     */
+    private static void skaldWords(Unit u, Set<String> w) {
+        if (Dice.sings(u) && u.verses > 0) w.add(VERSES + u.verses);
+        if (u.tempo) w.add("tempo");
+        if (u.anthem) w.add("anthem");
     }
 
     /** The four statuses a blow leaves behind: on the unit and on the ground as they go on (BarTest's rule 3). */
@@ -1695,6 +1843,11 @@ public final class StagePlayer implements FightLog {
             n.shield.put(except, recent.snap.shield.get(except));
             n.words.put(except, recent.snap.words.get(except));
             n.intents.put(except, recent.snap.intents.get(except));
+        }
+        // (R6) a Verse spent on a move not built yet is that move's to tell (its Refrain): a blow before it keeps her words
+        for (Act a : singing) {
+            Unit sk = a.refrain.skald();
+            if (!a.hits.contains(recent) && recent.snap != null && recent.snap.words.containsKey(sk)) n.words.put(sk, recent.snap.words.get(sk));
         }
         recent.snap = n;
     }

@@ -101,7 +101,9 @@ final class BattleUnit {
         if (unit.affix != null) all.add(affix(unit.affix));          // an elite says what it is first (0.1.34)
         // an Omen's words come before the statuses, so the pips are never the part a short tag leaves out ("+1")
         for (String m : marks) if (!m.equals(without) && omenWord(m)) all.add(Character.toUpperCase(m.charAt(0)) + m.substring(1));
-        for (String m : marks) if (!m.equals(without) && !omenWord(m)) all.add(Character.toUpperCase(m.charAt(0)) + m.substring(1));
+        // (R6) the Skald's pool leads her tag ("Verses 2"), so a short tag never leaves it out ("+1")
+        for (String m : marks) if (!m.equals(without) && m.startsWith("verses ")) all.add(Character.toUpperCase(m.charAt(0)) + m.substring(1));
+        for (String m : marks) if (!m.equals(without) && !omenWord(m) && !m.startsWith("verses ")) all.add(Character.toUpperCase(m.charAt(0)) + m.substring(1));
         if (shownShield >= 1) all.add(all.isEmpty() ? "Shield " + Math.round(shownShield) : "Shield");
         if (all.isEmpty()) return null;
         int shown = Math.min(Math.max(1, names), all.size());

@@ -639,6 +639,27 @@ final class Battle {
             stage.killDraw(ranger, back);
         }
 
+        // (R6) the Skald's: a Refrain (and S1's d4), a Verse her hit fed, War Chant, Anthem and Encore
+        @Override
+        public void refrainAgain(Unit skald, int die, boolean stands, int left) {
+            stage.refrainAgain(skald, die, stands, left);
+        }
+
+        @Override
+        public void refrain(Unit skald, int d4, boolean hit, int left) {
+            stage.refrain(skald, d4, hit, left);
+        }
+
+        @Override
+        public void verseFed(Unit skald, int verses) {
+            stage.verseFed(skald, verses);
+        }
+
+        @Override
+        public void verses(Unit skald, String what, int verses) {
+            stage.verses(skald, what, verses);
+        }
+
         @Override
         public void omenBroken(Unit enemy, Intent omen) {
             stage.omenBroken(enemy, omen);
@@ -1328,6 +1349,8 @@ final class Battle {
             return "One quick action a turn: a potion or a quick power.";
         }
         play(stage.take(), System.currentTimeMillis());
+        // (R6) the Skald's Encore: quick, her pool full; the note says so, as Steady's does
+        if (u.classPower == UnitDef.Power.ENCORE) return "Encore: your Verses are full (" + u.verses + "), and you still act";
         return null;
     }
 
@@ -1856,7 +1879,21 @@ final class Battle {
         BattleHud.partyHp(cmd, kit, i, u.shownHp, r.maxHp);
         BattleHud.partyMana(cmd, kit, i, r.mana, r.maxMana);
         if (r.sig != null) BattleHud.partyCharge(cmd, kit, i, Math.max(0, r.sigc));
-        BattleHud.partyTag(cmd, kit, i, upper(u.status(1)));
+        BattleHud.partyTag(cmd, kit, i, partyTag(u));
+    }
+
+    /**
+     * A member's tag: its first word and how many more ("BURN +1"). (R6) The Skald's pool leads her tag ("VERSES 2"); where
+     * "VERSES 3 +1" would not fit the row's tag (BattleHud.partyTagFits), the count closes up ("VERSES 3+1"). No other
+     * tag is that long, so nothing else changes.
+     */
+    static String partyTag(BattleUnit u) {
+        String st = upper(u.status(1));
+        if (st != null && !BattleHud.partyTagFits(st)) {
+            int plus = st.lastIndexOf(" +");
+            if (plus > 0) st = st.substring(0, plus) + st.substring(plus + 1);
+        }
+        return st;
     }
 
     static String upper(String s) {
