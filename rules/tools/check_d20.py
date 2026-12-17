@@ -1819,9 +1819,15 @@ except ValueError:
 check("SKALD=0: there is no Skald", refused, True)
 D["SKALD"] = 1
 # S1's checks play S1's rules (SET=skald1: REFRAIN 1, the d4; no Verse for her hits; War Chant's 2; the Mage's rule
-# for her Strike); S3's follow, under the defaults
-S3_KEYS = {key: D[key] for key in M.SETS["skald1"]}
-D.update(M.SETS["skald1"])
+# for her Strike; S4: S1's kit, Jeer 1.1 and Dirge 0.8, as skill fields "SK.<skill>.<field>"); S3's follow, then S4's,
+# under the defaults
+S1_D = {key: v for key, v in M.SETS["skald1"].items() if not key.startswith("SK.")}
+S1_SK = {key: v for key, v in M.SETS["skald1"].items() if key.startswith("SK.")}
+S3_KEYS = {key: D[key] for key in S1_D}
+S3_SK = {key: M.SK[key.split(".")[1]][key.split(".")[2]] for key in S1_SK}
+D.update(S1_D)
+for key, v in S1_SK.items():
+    M.setting(key, v)
 
 
 def seed_seq(seq):
@@ -1992,13 +1998,17 @@ sg.verses = 0
 check("... War Chant's worth grows with the Verses it adds, and is nothing at a full pool",
       (M.verse_value(sg, [tk_, sg], fz, 1) > 0.0, M.verse_value(sg, [tk_, sg], fz, 2) >= M.verse_value(sg, [tk_, sg], fz, 1),
        M.verse_value(sg, [tk_, sg], fz, 0)), (True, True, 0.0))
-check("SET=skald1 is S1's rules", S3_KEYS != M.SETS["skald1"] and all(D[key] == v for key, v in M.SETS["skald1"].items()), True)
+check("SET=skald1 is S1's rules", S3_KEYS != S1_D and all(D[key] == v for key, v in S1_D.items())
+      and (M.SK["Jeer"]["mult"], M.SK["Dirge"]["mult"]) == (1.1, 0.8), True)
 D.update(S3_KEYS)
+for key, v in S3_SK.items():
+    M.setting(key, v)
 M._CH.clear()
 
 # ---- the Skald's second rule (S3, REFRAIN=2): a Verse rolls a failed party roll again, on loaded dice
 check("S3's defaults: REFRAIN 2, VERSE_ON_HIT 1, CHANT_VERSES 3, SKALD_SPELL 1",
       (D["REFRAIN"], D["VERSE_ON_HIT"], D["CHANT_VERSES"], D["SKALD_SPELL"]), (2, 1, 3, 1))
+D["REFRAIN_GRAZE"] = 2                  # S3's checks play S3's firing rule (any miss or graze); S4's follow
 
 
 def tank_lines(lines):
@@ -2169,6 +2179,85 @@ check("Tempo: on a Mage with no mana, the turn it saves her: her best option wit
       (who_ is mg9, round(v_, 9), v_ > 0), (True, round(freed_ - plain_, 9), True))
 mg9.mana = mg9.max_mana
 check("... and nothing on one who can pay for her best skill", M.tempo_value(sgt, [mg9, sgt], [zt], None), (0.0, None))
+D["REFRAIN_GRAZE"] = 1
+M._CH.clear()
+
+# ---- the Skald's numbers and how a Verse is spent (S4): her kit, Jeer 1.4, Dirge 1.0, REFRAIN_GRAZE
+check("S4's defaults: REFRAIN_GRAZE 1, JEER_FIRST 1, Jeer 1.4, Dirge 1.0",
+      (D["REFRAIN_GRAZE"], D["JEER_FIRST"], M.SK["Jeer"]["mult"], M.SK["Dirge"]["mult"]), (1, 1, 1.4, 1.0))
+check("her kit: Jeer at level 1, War Chant at 3; at 9 War Chant is let go",
+      (M.carried("Skald", 1), M.carried("Skald", 3), M.carried("Skald", 9), [x["name"] for x in M.hero("Skald", 9).kit]),
+      (["Strike", "Jeer"], ["Strike", "Jeer", "War Chant"], ["Strike", "Jeer", "Dirge", "Rousing Air", "Tempo"],
+       ["Strike", "Jeer", "Dirge", "Rousing Air", "Tempo"]))
+D["JEER_FIRST"] = 0
+check("... JEER_FIRST 0: S1's (War Chant at 1, Jeer at 3, Jeer let go at 9)",
+      (M.carried("Skald", 1), M.carried("Skald", 3), M.carried("Skald", 9), M.lets_go("Skald")),
+      (["Strike", "War Chant"], ["Strike", "War Chant", "Jeer"], ["Strike", "War Chant", "Dirge", "Rousing Air", "Tempo"],
+       ("Jeer",)))
+D["JEER_FIRST"] = 1
+sk1 = M.hero("Skald", 1)
+zj = M.foe("Trork Chieftain", st9, 2)
+side([sk1], [zj])
+check("Jeer's blow is 1.4 of her Magic; Dirge's 1.0", (round(M.damage(sk1, zj, M.SK["Jeer"]) / sk1.magic, 9),
+                                                     round(M.damage(sk1, zj, M.SK["Dirge"]) / sk1.magic, 9)), (1.4, 1.0))
+tk_, sg, fz, lines = tank_roll([("d20", 3), ("d20", 14)], verses=1)
+check("REFRAIN_GRAZE 1: a miss (a 3) with one Verse of three is rolled again (a 14: a hit)",
+      (degs(lines), sg.verses, "    Skald's Refrain: a second die, 14, it stands (0 Verses left)" in lines), (["hit"], 0, True))
+tk_, sg, fz, lines = tank_roll([("d20", 8), ("d20", 20)], verses=2)
+check("... a graze (an 8) with two of three is not: no Verse spent, no die drawn",
+      (degs(lines), sg.verses, any("Refrain" in l for l in lines)), (["graze"], 2, False))
+tk_, sg, fz, lines = tank_roll([("d20", 8), ("d20", 20)], verses=3)
+check("... a graze with three of three (her pool full) is: a 20, a crit, one Verse spent",
+      (degs(lines), sg.verses, "    Skald's Refrain: a second die, 20, it stands (2 Verses left)" in lines), (["crit"], 2, True))
+tk_, sg, fz, lines = tank_roll([("d20", 8), ("d20", 20)], armour=25, foe_n=2, prep=one_low, verses=1)
+check("... a roll that misses one target fires below a full pool, and the new die counts for every target",
+      (degs(lines), sg.verses), (["crit", "crit"], 0))
+
+
+def two_grazes(tk_, sg, foes_):
+    foes_[0].armour = 13                # need 8: the 7 grazes it; the second (Armour 15, need 10) is grazed too
+
+
+tk_, sg, fz, lines = tank_roll([("d20", 7), ("d20", 20)], foe_n=2, prep=two_grazes, verses=2)
+check("... a roll that only grazes (two targets) with two of three: not answered", (degs(lines), sg.verses), (["graze", "graze"], 2))
+D["REFRAIN_GRAZE"] = 2
+tk_, sg, fz, lines = tank_roll([("d20", 8), ("d20", 20)], verses=1)
+check("REFRAIN_GRAZE 2 (S3): a graze with one Verse of three is rolled again", (degs(lines), sg.verses), (["crit"], 0))
+D["REFRAIN_GRAZE"] = 0
+tk_, sg, fz, lines = tank_roll([("d20", 8), ("d20", 20)], verses=3)
+check("REFRAIN_GRAZE 0: a graze is never answered, even with the pool full",
+      (degs(lines), sg.verses, any("Refrain" in l for l in lines)), (["graze"], 3, False))
+tk_, sg, fz, lines = tank_roll([("d20", 3), ("d20", 14)], verses=3)
+check("... and a miss is", (degs(lines), sg.verses), (["hit"], 2))
+D["REFRAIN_GRAZE"] = 1
+# the odds of a roll a Verse answers if it misses, and the simulated player's price under REFRAIN_GRAZE 1
+c3 = M.again_chances(10, None, 0, 0, False, 20, M.MISS)
+check("again_chances upto MISS: one die needing 10, a blade (a 1 to 5 misses, a 6 to 9 grazes): a miss rolled again; a graze"
+      " stands", (round(c3[0] + c3[1], 12), round(c3[2], 12), round(c3[3], 12)),
+      (round(11 / 20 + 5 / 20 * 11 / 20, 12), round(4 / 20 + 5 / 20 * 4 / 20, 12), round(5 / 20 * 5 / 20, 12)))
+tk_, sg, fz = skald_side(["Trork Chieftain"], verses=0)
+fz[0].hp = 10000
+co = M.odds(tk_, fz[0], M.SK["Strike"])[1]
+plain_ = M.struck(tk_, fz[0], M.SK["Strike"], co)
+gm_ = M.struck(tk_, fz[0], M.SK["Strike"], M.odds_again(tk_, fz[0], M.SK["Strike"], M.MISS)[1]) - plain_
+g_ = M.struck(tk_, fz[0], M.SK["Strike"], M.odds_again(tk_, fz[0], M.SK["Strike"])[1]) - plain_
+m_, q_ = co[3], co[2] + co[3]
+check("verse_value (REFRAIN_GRAZE 1), one roll, none held: one Verse answers the miss (gm, chance m) and is kept at gm/m"
+      " when it does not", round(M.verse_value(sg, [tk_, sg], fz, 1), 9), round(m_ * gm_ + (1 - m_) * gm_ / m_, 9))
+sg.verses = 2
+check("... two held, a third fills the pool: it answers a miss or a graze (g, chance q); kept, the difference in Verses"
+      " left at gm/m", round(M.verse_value(sg, [tk_, sg], fz, 1), 9),
+      round((q_ * g_ - m_ * gm_) + ((3 - q_) - (2 - m_)) * gm_ / m_, 9))
+sg.verses = 3
+check("... nothing at a full pool", M.verse_value(sg, [tk_, sg], fz, 0), 0.0)
+sg.verses = 0
+D["REFRAIN_GRAZE"] = 0
+check("... REFRAIN_GRAZE 0: three new Verses on one roll, a miss answered; two kept for sure, the third if it does not miss",
+      round(M.verse_value(sg, [tk_, sg], fz, 3), 9), round(m_ * gm_ + (3 - m_) * gm_ / m_, 9))
+D["REFRAIN_GRAZE"] = 2
+check("... REFRAIN_GRAZE 2 is S3's price (g, and kept at g/q)", round(M.verse_value(sg, [tk_, sg], fz, 1), 9),
+      round(g_ + (1 - q_) * g_ / q_, 9))
+D["REFRAIN_GRAZE"] = 1
 D["SKALD"] = 0
 M._CH.clear()
 
