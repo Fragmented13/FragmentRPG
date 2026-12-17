@@ -1033,3 +1033,36 @@ knows the new names. The offers over 2,000 for a Skald: no dead card, no card tw
 could show. `cards_d20.py 300 Skald/Bear+Wolf+Owl Tank+Warrior+Skald+Healer SET=play SKALD=1`: every card offered
 and taken, knots and evolutions a run by name, and beside them how many Verses a run were spent, kept (Grand
 Chorus) and carried (Lingering Note). Her cards are held from Java's exported data until C8, as the Ranger's were.
+
+## The Skald's second rule: a Verse rolls a failed blow again (prompt S3; Claude's call, Dec 16)
+
+**Why.** As the spec has her (S1, S2: `night/m6`, merged behind `SKALD=0`), she clears 0.8, 0.0, 6.6 and 0.1% alone
+and 30.4% in the Mage's seat (Java, 1,000 runs), and her Verses are worth 0 to 8 points to a party. The ceiling is
+in the rule, not her numbers: a d4 can only lift a graze (a fifth of the party's rolls, already worth half a blow)
+and does so 2 times in 3. One Verse is then worth about a twelfth of a blow. A seat has to be worth about one
+member's turn every round.
+
+**The second rule** (model first, then Java, in the change-rule order; every number a key):
+1. **Refrain rolls again.** A party member's attack roll that misses or grazes spends one Verse of the first living
+   Skald in seat order who has one: one more d20 is drawn and the better of the dice stands (the small dice stay as
+   drawn; the roll is then read once more, so a crit, a rider and every card read the die that stands). Once per
+   roll; a roll read by several targets fires if any target's reading misses or grazes, and the one new die counts
+   for all. Never on a heal, a shield or an enemy's roll. The draw: one d20 after the roll's Buffet d4s. `REFRAIN`
+   2 selects it; 1 keeps the d4 as built (for the record and the checks); the played value is 2.
+2. **Her blows feed the pool.** An attack of hers that hits or crits (Strike, Jeer, Dirge) adds a Verse
+   (`VERSE_ON_HIT` 1), up to the pool's maximum. War Chant adds 3 (`CHANT_VERSES` 3, the pool's size).
+3. **Her Strike is always a spell** (read against Ward, a bolt), whatever her Might and Mind say.
+4. **The simulated player** prices a Verse by what it does: for each party roll before her next turn, the chance
+   it misses or grazes with no Verse already answering it, times what a second die adds on average (work it out
+   from `odds()`: the better of two rolls against the roll that failed), and a Verse kept past this round at the
+   same price while the pool has room. War Chant, Encore and Anthem are priced from that; Tempo by the turn of
+   Strikes it saves an ally who cannot pay for its best skill.
+   Counterpoint's card (the pool's draft) then reads: a second Verse may follow a first that failed again.
+5. Checks on loaded dice (a miss rolled again into a hit, a graze into a crit, a worse second die leaves the first,
+   once per roll, the several-target case, nothing on a heal or an enemy's roll, the pool's feed and its cap, the
+   draw's place), her two fixtures made again, `SkaldTest` in step, every `SKALD=0` fixture byte for byte.
+6. **Readings** (Java, `tune 1000 play SKALD=1`): the eight parties of S1, and per run the Verses spent, the rolls
+   they turned (miss to graze, to hit, to crit; graze to hit, to crit) and how often each song was sung. Then
+   three more rows to show where her numbers stand: Jeer at 1.4 (1.1), Dirge at 1.0 (0.8), `VERSE_MAX` 4.
+   The aim is the Mage's seat: Tank, Warrior, Skald, Healer near what four heroes clear (67%). Alone she gets
+   her own weights from the main session, as every class did. Do not tune past those rows.
