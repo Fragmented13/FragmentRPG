@@ -3540,3 +3540,42 @@ Open: the Skald's rule (see `docs/status.md`); the cards' free Strikes on the st
 
 A lesson: a support's worth has a ceiling set by how often its tool can fire and what one firing changes. Work
 that out on paper before a class is built: a d4 on a near miss could never be worth a seat.
+
+## 2026-12-17, 06:40 to 07:20 Central: no PC; the game's listener dropped eleven events (0.4.0 and 0.5.0 told less than the tests); 0.5.1 tested and held
+
+- **Angel, 07:37 his time**: "Alright no pc for now, would that be a problem? If so let me know if not continue".
+  Read as: keep building. He was told it is no problem, and that booting, installing and reading Hytale's files
+  wait for the PC, so a finished build is tested and held.
+- The two agents given work at 20:05 on Dec 16 had stopped at once (the five-hour usage limit; their worktrees were
+  clean). The same pieces went to new agents with whole prompts: a new agent reads what it needs, and resuming one
+  with a transcript of half a million tokens costs several times more.
+- **K3 merged** (`668736f`): the Skald's twelve pictures (class cell and face a lyre; War Chant, Jeer, Rousing
+  Air, Tempo, Dirge, Anthem, Encore; the tags verse, jeer, tempo), cut into the kit and wired in `look.json`; she
+  stays unoffered. Sheet: `/home/claude/review-2026-12-16/code/k3-proofs/sheet.png`, looked at here. Jeer's face
+  reads close to a smiley at 72 px and a Verse is drawn as a cube die: both for the art pass.
+- **R4 merged** (`951090a`; report `R4-REPORT.md`): the Warrior's Reaping Arc is the one card that queues a free
+  Strike; it now plays as an action of its own after the move ("Free Strike: Warrior", the die, the number,
+  "Warrior's Reaping Arc"). The log event carries its card: arguments only, the text log and every fixture
+  unchanged. A fight's minutes on screen do not move (27.5 for four heroes before and after, `pace 200 play`).
+- **Found by R4, and the important part**: `Battle.Tee`, the game's listener, never forwarded `followShot`,
+  `quarry`, `steady`, `killDraw`, `omenBroken`, `bloats`, `omenFizzles`, `windsUp`, `chants` or `chantCut` to the
+  stage player. The tests listen with the stage player itself, so R3's and B2's "told" held only in tests. **In
+  the installed 0.4.0 and 0.5.0** a broken Omen's word and lost turn, "Bloated", the Ranger's whole Quarry (no
+  move plays, no mark shows), her Follow Shot's action, and the words Steady and Kill Draw are silent. The plate
+  tags that come with a sync still show, the rules are right, and nothing hangs: with no cue the segment is empty
+  and `Battle.afterSegment` plays on (read in the code here). The Tee forwards all eleven now, and `TeeTest` holds
+  by reflection that every event `StagePlayer` handles is forwarded. Angel was told at 08:07 his time, with what
+  is silent and that the mend waits for the PC.
+- **0.5.1** (`6cd7f8a`): 474 tests, 0 failures from fresh reports; `check_d20.py` 3,955 pass; `export_d20.py --check`
+  current; `odds_d20.py` 24,480 rolls, 0 differ. **Tested and held**: not booted, not staged, not installed. The
+  jar is `/mnt/user-data/outputs/FragmentRPG-0.5.1-a.jar`, sha256 `50849037...4122ba7` (9,164,068 bytes).
+- **Also measured by R4** over 20,021 order asks of whole runs: a plate's burn, chill or stagger word disagrees
+  with the rules 322 times with the cards on and 268 with them off; a card's Burn tick shows no number; a goaded
+  enemy's shown move keeps its old target; the Fire Mage's spread Burn is not told. Older than 0.4.0.
+- **Three agents at work** (none merged): S3, the Skald's second rule (`night/m6`); R5, the plates against the
+  rules at every order ask, a test first, then the mends (`night/j10`); E1, gold, the trader and doors that
+  promise in the model behind keys, with readings and no retune (`night/e1`, the run lane's items 1 and 3).
+
+A lesson: a test that listens the way the game does not proves less than it says. The stage's tests attach the
+stage player to the fight; the game goes through a forwarder nobody tested. One test of the forwarder by
+reflection closes it. Before saying "the player is told", check the path the game takes, not the nearest one.
