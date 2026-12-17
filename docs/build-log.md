@@ -3422,3 +3422,69 @@ Angel, 17:17 his time: "Continue". Read as: the same mandate, no questions.
   `UserData/Mods/FragmentRPG-0.3.1.jar`; 0.3.0 moved to `FragmentDev/old_versions/`. **Not seen in his game.**
 - The agents of the earlier windows could not be resumed ("no saved settings"), so two new ones were started with
   whole prompts: B2 (the bosses' tricks into Java, `night/j10`) and C5 (the Ranger's cards in the model, `night/m6`).
+
+## 2026-12-16, 16:30 to 18:20 Central: 0.4.0, enemies that ask for an answer, installed (booted, not seen); the Ranger's cards merged
+
+No new word from Angel: the mandate of 00:35 and his "Continue" at 17:17 (his time) stand, read as before.
+
+- **Merged into main** (each read as a diff, then every check run here): the Ranger's nine pictures (K2, `682ef1e`);
+  the enemies that ask for an answer, B1 to B3 (`c84ff41`) and B4 (`871b3d3`); the Ranger's ten cards and two
+  evolutions, C5, C5b and C6 (`5294f74`). The reports are `/home/claude/review-2026-12-16/code/B2-REPORT.md`
+  (B1 to B4) and `C5-REPORT.md`.
+- **What B1 to B3 built** (behind keys): the Omen (a move shown with a wind-up and Brace pips, one roll against
+  Ward, broken by pips or a Stagger), the Brute's Bloat and Burst, the Chieftain's Earthsplitter and Bloodrage, the
+  Ghoul's sure Numb, the witch's told Chant, with text-only cues through the shipped HUD's pieces. B3 mended three
+  faults B2 found: an Omen rolled the lower of two dice from the front rank, Burst could not be broken by hits, and
+  the simulated player answered an Omen before saving a dying member.
+- **What measuring then showed** (Java simulator, the four keys on, six parties, 1,000 to 2,000 runs a party):
+  as built the six averaged 53.7% (the played set without the keys 66.2%). A player never made to Guard: 55.1%.
+  Guarding more readily was worse still (the Tank's company 45.0% when it guarded every Omen). Only a third of an
+  Omen's blows could meet a Guard at all, because Bloat put Burst over a move already shown and it landed before
+  anybody acted. That also broke Angel's standing call (intent shown a turn ahead). Tried with trial switches in
+  the exploration tree before anything was built: Burst told a whole round ahead 59.4%; and an Omen only grazing a
+  Guard 62.2%.
+- **B4** (Claude's call, Dec 16): Burst is the Brute's next showing, with no draw; `OMEN_GUARD` 1, an Omen's hit or
+  crit on a guarding member is a graze; the simulated player's forced Guard is gone. The agent's row on its branch
+  read exactly what the trial read (63.7, 62.4, 64.3, 50.0), so the draws are the same.
+- **Two small changes of mine on the world side**: the enemy card's Omen line is a whole sentence ("3 hits or a
+  Stagger break Earthsplitter"), and an Omen's words lead a plate's tag so the pips are never what "+1" hides.
+- **The retune**: keys `OMEN=1 BLOAT=3 EARTHSPLIT=1 CHIEF_WILD=2 NUMB_ANY=1` (not `AURA=2`: parties clear 6 to 12
+  points more with the told Chant; not `STAND=16`). With the keys alone four heroes 61.5% at 3,000 runs (65.8%
+  before), the Healer alone 17 to 20 points less (Bloodrage alone costs her 11 to 12), the Tank with two Wolves 14
+  less. `BOSS.dmg` 2.098 to 1.95 (four heroes 65.3% at 3,000 runs); `SEAT_W.Healer` 0.94 to 0.90; the sixteen
+  `SEAT_LONE` weights measured again at four weights each, twelve moved (the Healer's by 0.04 to 0.05; the Tank's
+  two Bears 0.52 to 0.57). `play031` keeps what 0.3.x played.
+- **Read with the new set** (Java simulator; the exploration tree at main with the new `play.json`): four heroes
+  69.4% at 2,000 runs (65.2 and 66.8 at Healer seats 0.94 and 0.88, so near 67), without a healer 64.2. A hero
+  alone, Mixed, Wolves, Pack, Bears: Tank 64.0, 64.9, 65.3, 65.5; Warrior 67.2, 66.2, 66.0, 65.8; Mage 65.1, 64.5,
+  65.3, 66.3; Healer 67.3, 67.2, 67.8, 65.2; their runs 95 to 183 minutes. At 1,000 runs: two heroes with Bear and
+  Owl 63.5 to 67.8, but Tank and Warrior 79.1 and Tank and Healer 53.1 (203 minutes a run); three with a Bear 63.4
+  to 69.2, but Tank, Mage and Healer 78.9. Four heroes meet 6.3 Omens a run, break 2.4 by pips and 2.0 by a
+  Stagger, and 1.2 land. Guard is 2% to 7% of party actions (the review hoped for 10% to 15%).
+- **0.4.0** (commit `2fff941`): the eleven fixtures that play the set made again by their tools; two tests that held
+  "every B1 key is off in the played set" now hold the model's defaults off and the played set's five on. 444 tests,
+  0 failures from fresh reports; `check_d20.py` 3,928 pass; `export_d20.py --check` current; `odds_d20.py` 24,480
+  rolls, 0 differ. Jar sha256 `38a4c3f87b843e32a198b42e4820310afccf5e7b5dd8023b3bac6ab4219810fb` (8,586,156
+  bytes), the same on the PC. Validation boot exit 0, no FAIL line. Full boot on a copy of RPGTEST exit 0 with
+  `Loaded pack: Fragment:RPG from FragmentRPG-0.4.0-a.jar`, `FragmentRPG 0.4.0: ...`, `Enabled plugin Fragment:RPG`,
+  `Shutdown completed!` (the same six "Reallocate" lines and the one old warning as every boot today). Every
+  world's newest log ended closed. **Installed at 18:17 Central** as `UserData/Mods/FragmentRPG-0.4.0.jar`; 0.3.1
+  moved to `FragmentDev/old_versions/`. **Not seen in his game.** It parses nothing new: plate words, a word over
+  a creature and card lines are live text in pieces 0.1.x proved; the Ranger's nine pictures are kit textures like
+  the 46 of 0.3.1 and are shown nowhere yet.
+- **The d20 tab** has a new last section, "Enemies that ask for an answer", with the rules, why B4 changed them,
+  the keys, the numbers that changed and the readings; the older section points to it. The review tab's build
+  table says rows 6 and 7 as they stand. Copies: `docs/design/d20-draft.md`, `docs/design/review-2026-12-16.md`.
+- **The Ranger's cards** (not played by anybody yet): the pool of `docs/prompts.md`'s last section, with Barbed
+  Heads III landing its Stagger on a graze (the model's Stagger has no length), Second Shaft's refund once a turn,
+  Marked Prey's Follow Shot also a crit on a staggered enemy and Heartseeker's second row reading an enemy that
+  aims at the back rank (Quarry is let go at level 9, so both rows did nothing as first written). With her cards
+  she read 55.3% alone with Bear, Wolf and Owl in the model at 300 runs, and 67.7% with Aimed Shot at 2.0.
+
+Open: the Ranger's numbers and lone weights, `RANGER` on, a fifth cell in the class question; the simulated
+player's Omen answer reads a skill's plain cost (a free shot is never the answer; minor); Guard's share; the
+Healer alone is still slow (122 to 183 minutes); a class twice and one hero in front. `docs/status.md` has it.
+
+A lesson: a rule that asks the player for an answer has to leave a whole round to give it, and what the
+simulated player is made to do has to be measured against letting it choose. Both were cheap to try with a
+trial switch before anything was built, and the built version then matched the trial to the decimal.

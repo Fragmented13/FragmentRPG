@@ -1042,6 +1042,8 @@ On the screen, with a move raised, each enemy's plate says Weak or Resists for t
 
 ### Enemies read the party
 
+The weights and readings under this heading are 0.3.0's. Since 0.4.0 the Healer's seat is 0.90, the boss's damage is 1.95 and twelve of the sixteen lone weights have moved: the numbers that play now are in the next section, under "The numbers that changed with the keys".
+
 Enemies used to grow by the number of heroes and nothing else. Measured at 1,000 runs, that left a Tank alone with Bear, Wolf and Owl at 14.9% and a Healer at 38.6%, beside the Warrior's 58.5% and the Mage's 64.8%. Now each seat has a weight, and enemy damage grows by 26.7% for each weight past the first (`SEAT_STEP`).
 
 **Several heroes.** Tank 0.68, Warrior 1.08, Mage 1.30, Healer 0.94, an ally -0.20 (`SEAT_W`). The four classes together weigh 4.0, as four heroes did. The weights were fitted to the eleven measured parties that have no class twice.
@@ -1076,7 +1078,7 @@ The other parties of two and three heroes that were measured clear between 59.6%
 
 ## Enemies that ask for an answer (Claude's call, Dec 16; yours to overrule)
 
-Two big enemies show a blow a whole round before it lands, and the party can stop it or blunt it. The rules are in the model and in Java, each behind a key. They are not in the played set yet: the lone table is being fitted to them.
+Two big enemies show a blow a whole round before it lands, and the party can stop it or blunt it. The rules are in the model and in Java, each behind a key. 0.4.0 plays them, and to go back is one set in the model (play031).
 
 ### An Omen
 
