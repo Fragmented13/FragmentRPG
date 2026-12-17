@@ -174,6 +174,14 @@ public final class StagePlayer implements FightLog {
         for (Unit u : this.foes) see(u);
     }
 
+    /** (R5) How many plate syncs the safety net wrote at an ask: none, when every change was told as it happened. */
+    private int nets;
+
+    /** (R5) The plate syncs the safety net has written (PlateTruthTest holds it at zero). */
+    public int nets() {
+        return nets;
+    }
+
     /** Everything to play since the last call, from time 0. Empty if nothing happened. */
     public Segment take() {
         close();
