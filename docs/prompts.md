@@ -982,3 +982,54 @@ With `RANGER=0` every fixture byte for byte. Checks on loaded dice for each card
 knows the new names. The offers over 2,000 for a Ranger: no dead card, no card twice, a knot by the third offer it
 could show. `cards_d20.py 300 Ranger/Bear+Wolf+Owl Tank+Warrior+Ranger+Healer SET=play RANGER=1`: every card
 offered and taken, knots and evolutions a run by name.
+
+## The Skald's pool: ten cards and two evolutions (prompts C7 and C8; Claude's call, Dec 16; a draft until S1 is read)
+
+The Skald's core is being built in the model behind `SKALD` (prompt S1 on `night/m6`, then S2 in Java; the review's
+class spec, section 3). The spec's own upgrade table is not built as it stands: half its rows are a percentage
+only, and growth paints. This is her pool in the cards' format, written before S1's report: **read
+`/home/claude/review-2026-12-16/code/S1-REPORT.md` first and use the names the model ended with** (the kind of
+War Chant, the pool's keys) where they differ from the ones here. Names are working names and wait on Angel with
+the class's. C7 is the model's side, C8 Java's. Everything here is offered only to a Skald, so with `SKALD=0` no
+offer, draw or fixture moves.
+
+### The ten cards
+
+| Card | Kind, tag, cap | Text, one line a rank | Rows |
+|---|---|---|---|
+| Deep Lungs | up, verse, 2 | The pool holds 1 / 2 more Verses | Mod `VERSE_MAX add [1, 2]` |
+| Bright Voice | up, verse, 2 | War Chant gives 1 more Verse / and costs 3 less | Mods `CHANT_VERSES add [1, 1]`, `cost@War Chant add [0, -3]` |
+| Battle Rhythm | up, verse, 3 | A Verse that makes a hit gives her 2 / 3 / 4 mana | Paint on the roll a Verse lifted (new condition `verse`), `when hit`, verb `mana` of a plain amount (new if the verb only knows a share of a cost) |
+| Sharp Tongue | up, jeer, 3 | Jeer's Buffet is read 2 / 3 / 4 lower | Mod `rider_off@Jeer add [-2, -3, -4]` |
+| Lingering Note | up, verse, 2 | 1 / 2 unspent Verses carry into the next fight | Switch `VERSE_CARRY add [1, 2]` (new): a fight's pool starts at the larger of `VERSE_START` and what was left, up to this many |
+| Counterpoint | up, fate, 1 | When one Verse does not lift a roll, a second may follow it | Switch `VERSE_TWICE set [1]` (new): Refrain spends a second Verse on the same roll when the first d4 fell short and the two together could still meet the number |
+| Marching Beat | up, tempo, 3 | Tempo frees a skill of up to 24 / 28 / 32 mana | Mod `TEMPO_MAX add [4, 8, 12]` |
+| Grand Chorus | knot of Deep Lungs and Bright Voice, verse | A Verse whose d4 shows a 4 is not spent | Switch `VERSE_KEEP set [4]` (new): the Verse just rolled returns to the pool on this face or higher |
+| Last Stanza | knot of Counterpoint and Lingering Note, fate | Once a fight, a blow that would fell an ally grazes instead | Switch `LAST_STANZA set [1]` (new): the first hit or crit of a fight that would take a party member to 0 is a graze, as a sidestep makes one; if the graze still fells, it fells |
+| Driving Beat | knot of Marching Beat and Battle Rhythm, tempo | The skill Tempo frees keeps the higher of two dice | Switch `TEMPO_EDGE set [1]` (new): the state Kill Draw and `edge` use, laid on the ally Tempo is cast on and spent by the freed skill's roll |
+
+### What each new piece does
+
+- **`if verse`**: this roll was lifted to a hit by a Verse (the d4 met the number). The card's holder is the Skald
+  whose Verse it was, whoever rolled.
+- **`VERSE_CARRY`**, **`VERSE_TWICE`**, **`VERSE_KEEP`**: read where the pool is filled at a fight's start, where
+  Refrain fires, and where a spent Verse is taken off. `VERSE_TWICE` adds one draw, a second d4 right after the
+  first: write it into the order of draws. The simulated player needs nothing new for the three.
+- **`LAST_STANZA`**: read where a guard's sidestep is read, after it. It is the Skald's, for any party member, her
+  included. Told in the log as the sidestep is, with her card's name.
+- **`TEMPO_EDGE`**: draws nothing; the freed skill's roll reads one more reason for the higher of two dice.
+
+### The two evolutions
+
+| Skill becomes | Needs | Deed | Text | Rows |
+|---|---|---|---|---|
+| Jeer: Cutting Rhyme | Sharp Tongue II | `buffets:Jeer` at 3 (three enemies Buffeted by Jeer; a new count if none like it exists) | A Jeer that hits on 15 or more also Staggers | Paint `own`, faces 15 to 20, `when hit`, `if skill [Jeer]`, verb `status stagger 1` |
+| Dirge: Requiem | Deep Lungs II | none | Each enemy Dirge hits on 12 or more gives the pool a Verse | Paint `own`, faces 12 to 20, `when hit`, `if skill [Dirge]`, verb `verse 1` (new: one Verse into her pool, up to its maximum) |
+
+### Proof (C7, the model), then C8 as C6 was
+
+With `SKALD=0` every fixture byte for byte. Checks on loaded dice for each card and each new piece. `card_errors`
+knows the new names. The offers over 2,000 for a Skald: no dead card, no card twice, a knot by the third offer it
+could show. `cards_d20.py 300 Skald/Bear+Wolf+Owl Tank+Warrior+Skald+Healer SET=play SKALD=1`: every card offered
+and taken, knots and evolutions a run by name, and beside them how many Verses a run were spent, kept (Grand
+Chorus) and carried (Lingering Note). Her cards are held from Java's exported data until C8, as the Ranger's were.
