@@ -88,16 +88,16 @@
             "Mend": "Mend", "Smite": "Smite", "Circle": "Circle", "Ward": "Ward", "Sanctuary": "Sanctuary", "Revival": "Revival",
             "Daybreak": "Daybreak", "Shield Bash": "ShieldBash", "Taunt": "Taunt", "Bulwark": "Bulwark", "Slam": "Slam",
             "Hold the Line": "HoldTheLine", "Bastion": "Bastion",
-            "Rend": "Bite", "Soothe": "Mend", "Sweep": "Cleave", "Crush": "HeavyBlow", "Volley": "Shot", "Howl": "Roar", "Pounce": "Maul",
-            "Dark Mend": "Mend",
+            "Rend": "Bite", "Soothe": "Mend", "Sweep": "Cleave", "Crush": "HeavyBlow", "Volley": "ArrowRain", "Howl": "Roar", "Pounce": "Pounce",
+            "Dark Mend": "Mend", "Hex": "Hex", "Chant": "Chant", "Burst": "Burst", "Earthsplitter": "Earthsplitter", "Gust": "Gust",
             "Aimed Shot": "AimedShot", "Pinning Shot": "PinningShot", "Arrow Rain": "ArrowRain", "Quarry": "Quarry",
             "Piercing Shot": "PiercingShot", "Skyfall": "Skyfall",
             "War Chant": "WarChant", "Jeer": "Jeer", "Rousing Air": "RousingAir", "Tempo": "Tempo", "Dirge": "Dirge", "Anthem": "Anthem"},
   "unitMoves": {
-    "about": "A move's picture for one kind of unit where it is not the move's own (Dec 16): the unit's rules name (a class or a creature), then the rules' or shown name of the move, then its key in the kit. A Warrior's and a Tank's Strike is a blade, the Healer's a sceptre, the Mage's keeps her staff, the Ranger's is the arrow (Shot, night K2), the Skald's the sceptre (her Strike is a spell, as the Healer's is; night K3); a wolf's Strike is claws and a bear's a bite, as look.json lands has them.",
+    "about": "A move's picture for one kind of unit where it is not the move's own (Dec 16): the unit's rules name (a class or a creature), then the rules' or shown name of the move, then its key in the kit. A Warrior's and a Tank's Strike is a blade, the Healer's a sceptre, the Mage's keeps her staff, the Ranger's is the arrow (Shot, night K2), the Skald's the sceptre (her Strike is a spell, as the Healer's is; night K3); a wolf's Strike is claws and a bear's a bite, as look.json lands has them; the Owl's Strike is its talons, and the Ghoul's Rend its raking hand where the Wolf's Rend stays the bite (night K4).",
     "Warrior": {"Strike": "Blade"}, "Tank": {"Strike": "Blade"}, "Healer": {"Strike": "Sceptre"}, "Ranger": {"Strike": "Shot"},
     "Skald": {"Strike": "Sceptre"},
-    "Wolf": {"Strike": "Maul"}, "Bear": {"Strike": "Bite"}
+    "Wolf": {"Strike": "Maul"}, "Bear": {"Strike": "Bite"}, "Owl": {"Strike": "Talon"}, "Ghoul": {"Rend": "Rend"}
   },
   "road": {
     "about": "The road between a run's fights (step 4, Dec 12): the kit's picture for each choice (Road.Choice.picture). The kit's own stand-ins, picked to read: a quick pass paints the road's own with the art. class-<Class>: a class's cell on the run's first question; tag-<tag>: a card's cell by its tag (cards.json), for a card that does not change one skill alone (Dec 16).",
