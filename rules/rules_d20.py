@@ -160,8 +160,10 @@ The Ranger (RANGER=1) adds no draw to a move's own order: Kill Draw and Steady g
 above draws as its second d20. After a move is whole, in this order: Payback's Strike, then each Follow Shot it called
 (a Strike of the Ranger's, drawing as any move), then the cards' free Strikes.
 The Skald (SKALD=1) adds one draw to a party member's attack roll: when the roll, as it lies after any flip and its
-small dice, falls 1 to 4 short of a target's number and a Skald has a Verse, her Refrain's d4, after the roll's Buffet
-d4s (once a roll, whatever the number of its targets). Anthem gives a roll two dice, which the rule above draws.
+small dice, misses or grazes a target (any target, for a roll read by several) and a Skald has a Verse, her Refrain's
+second d20 (REFRAIN=2, S3), after the roll's Buffet d4s, once a roll, whatever the number of its targets; the better
+of the die that stands and the new one stands. With REFRAIN=1 (S1, SET=skald1) the draw in that place is a d4, when the
+roll falls 1 to 4 short. Anthem gives a roll two dice, which the rule above draws.
 An Omen (B1: OMEN, BLOAT, EARTHSPLIT) draws nothing new: it lands as one roll, read by each target, drawn as any move;
 its pips and its break read dice already rolled. The witch's told Chant (AURA=2) gives the chant's d4 above for a round.
 A Burst that Bloat made due (B4) is shown at the Brute's next showing with no draw at all: no pick of a move or a target.
@@ -307,7 +309,11 @@ D = dict(
     SKALD=0,            # 1: the Skald may sit in a party written out (Skald/Bear+Wolf+Owl); 0: she is not there at all
     VERSE_START=1,      # her rule, Verses: a pool of d4s, this many at a fight's start,
     VERSE_MAX=3,        # ... this many at most (her reaction Refrain spends one; 0: no Refrain)
-    CHANT_VERSES=2,     # War Chant adds this many Verses
+    CHANT_VERSES=3,     # War Chant adds this many Verses (S3: 3, the pool's size; S1 had 2)
+    REFRAIN=2,          # (S3) how Refrain answers a party roll: 2, a miss or a graze is rolled again, the better of the
+                        # standing die and one more d20 stands; 1, S1's d4 on a roll 1 to 4 short (SET=skald1)
+    VERSE_ON_HIT=1,     # (S3) an attack of hers that hits or crits adds this many Verses, never past VERSE_MAX (0: none)
+    SKALD_SPELL=1,      # (S3) 1: her Strike is always a spell (against Ward, a bolt, 0.6 of her Magic); 0: the Mage's rule
     TEMPO_MAX=20,       # Tempo: the ally's next skill that costs this much or less costs nothing
     ONRUSH_SIDE=0,      # (C3) 1: declaring Onrush gives a sidestep back, never above his most (Unbroken)
     ALLY_FLIPS=0,       # (C3) uses a fight of the holder's flip on another party member's attack roll (Second Sight)
@@ -470,7 +476,9 @@ SK["Arrow Rain"]["area"] = "back"
 SK["Piercing Shot"]["area"] = "line"   # the target and the one behind it
 RANGER_SKILLS = ("Aimed Shot", "Pinning Shot", "Arrow Rain", "Quarry", "Piercing Shot", "Skyfall")
 # The Skald (SKALD=1; the classes lane's spec, section 3): back rank, her Strike as the Mage's (STRIKE_MAGIC: her Mind
-# outweighs her Might). Her rule, Verses: a pool of d4s her reaction, Refrain, spends on a party roll short by 1 to 4.
+# outweighs her Might; S3, SKALD_SPELL: always). Her rule, Verses: a pool her reaction, Refrain, spends on a party
+# roll: S3 (REFRAIN=2) rolls a miss or a graze again; S1 (REFRAIN=1) added a d4 to a roll short by 1 to 4. S3: her own
+# hits add a Verse (VERSE_ON_HIT).
 # Her songs are kinds of their own: "verse" (War Chant; the spec's "chant", which the witch's told Chant already names
 # with other rules), "tempo" and "anthem". Her skills are in SK (inert: nobody else carries them).
 SKALD_T = dict(w=(2, 5, 3, 4, 6, 2), resolve=4, threat=1.0,
@@ -759,6 +767,10 @@ SETS = {
              "RANGER": 1, "SEAT_W.Ranger": 1.0,
              "SEAT_LONE.Ranger/Bear+Owl+Wolf": 0.96, "SEAT_LONE.Ranger/Owl+Wolf+Wolf": 0.845,
              "SEAT_LONE.Ranger/Bear+Wolf+Wolf": 0.99, "SEAT_LONE.Ranger/Bear+Bear+Owl": 0.92},
+    # (S3) the Skald as S1 built her (Dec 16), over any set: Refrain's d4 on a roll 1 to 4 short, no Verse for her
+    # hits, War Chant's 2, her Strike a spell by the Mage's rule, and S1's simulated player. With SKALD=1 it plays
+    # S1's fixtures roll for roll
+    "skald1": {"REFRAIN": 1, "VERSE_ON_HIT": 0, "CHANT_VERSES": 2, "SKALD_SPELL": 0},
 }
 PLAY = "play"
 AFFIXES = ("armoured", "swift", "regenerating", "vengeful", "splitting")
@@ -853,7 +865,7 @@ PARAM_KEYS = ("POWER_USES", "GRIT", "GRIT_BELOW", "ONRUSH", "DRAW", "DRAW_BELOW"
               "PAYBACK_HEAVY", "OVERHEAL_SHIELD", "DAWN_MEND", "GRIT_FREE",
               "ONRUSH_SIDE", "ALLY_FLIPS", "ALLY_FLIP_D4", "FOE_FLIP", "ANCHOR", "STEP_SHIELD",
               "FOLLOW_AT", "KILL_FREE",
-              "VERSE_START", "VERSE_MAX", "CHANT_VERSES", "TEMPO_MAX")        # (S1) the Skald's numbers         # (C5) the Ranger's reaction's threshold, Chain of Kills
+              "VERSE_START", "VERSE_MAX", "CHANT_VERSES", "TEMPO_MAX", "VERSE_ON_HIT")        # (S1) the Skald's numbers         # (C5) the Ranger's reaction's threshold, Chain of Kills
 STAT_KEYS = ("armour", "ward", "max_hp", "max_mana", "flips", "sides", "taken", "flow", "taunt", "step_count",
              "crit_face", "heal", "shield")    # crit_face: the crit starts this many faces lower (never below 17);
 #                                              heal, shield: a share more on the heals and shields the unit makes
@@ -1335,11 +1347,17 @@ def in_front(u):
 def reach(u, skl):
     if skl["omen"]:                     # an Omen is a spell: read against Ward, it never misses outright
         return "spell"
-    if skl["stat"] == "magic" or (skl["name"] == "Strike" and K["STRIKE_MAGIC"] * u.magic > u.power):
+    if skl["stat"] == "magic" or (skl["name"] == "Strike" and bolt(u)):
         return "spell"
     if skl["name"] == "Strike" and u.hero and STRIKE_REACH.get(u.name):     # a class whose Strike is a shot
         return STRIKE_REACH[u.name]
     return "arrow" if skl["reach"] == "arrow" else "melee"
+
+
+def bolt(u):
+    """Is u's Strike a spell (against Ward, a bolt, at STRIKE_MAGIC of its Magic)? The Mage's rule: when that share
+    of its Magic passes its Power; (S3, SKALD_SPELL) the Skald's always."""
+    return K["STRIKE_MAGIC"] * u.magic > u.power or (bool(D["SKALD_SPELL"]) and sings(u))
 
 
 def behind(t):
@@ -1600,6 +1618,41 @@ def chances(need, rneed, mode, small, spell, frm=20):
     return _CH[key]
 
 
+def again_chances(need, rneed, mode, small, spell, frm=20):
+    """(S3) The odds of one roll that a Verse answers (REFRAIN=2): as chances(), but a roll that misses or grazes is
+    rolled again, one more d20, and the better of the die as it lies and the new one stands, the small dice as drawn.
+    The same eight odds, counted face by face."""
+    key = ("again", need, rneed, mode, small, spell, frm)
+    if key not in _CH:
+        faces = range(1, 21)
+        kept = list(faces) if mode == 0 else [max(a, b) if mode > 0 else min(a, b) for a in faces for b in faces]
+        n = [0, 0, 0, 0]
+        rider = high_hit = high_graze = top = 0
+        for k0 in kept:
+            for s in _D4[small]:
+                failed = degree(k0, k0 + s, need, spell, frm) < HIT
+                for nd in faces:
+                    k = max(k0, nd) if failed else k0
+                    deg = degree(k, k + s, need, spell, frm)
+                    n[deg] += 1
+                    top += k == 20
+                    if deg >= HIT and rneed is not None and (deg == CRIT or k + s >= rneed):
+                        rider += 1
+                    if k >= D["STAND"]:
+                        high_hit += deg == HIT
+                        high_graze += deg == GRAZE
+        tot = float(len(kept) * len(_D4[small]) * 20)
+        _CH[key] = (n[CRIT] / tot, n[HIT] / tot, n[GRAZE] / tot, n[MISS] / tot, rider / tot, high_hit / tot, high_graze / tot,
+                    top / tot)
+    return _CH[key]
+
+
+def odds_again(att, tgt, skl):
+    """(S3) The odds of att's move on tgt with a Verse answering it if it fails (again_chances)."""
+    spell, need, rneed, mode, small, off = rolled(att, tgt, skl)
+    return spell, again_chances(need + off, None if rneed is None else rneed + off, mode, small, spell, crit_from(att, tgt))
+
+
 def hit_in(att, tgt, skl, lo, hi):
     """(C5) The chance that att's move on tgt is a hit or a crit whose die, as it lies, shows lo to hi: a paint row's
     faces and its "when hit", for the simulated player."""
@@ -1623,7 +1676,7 @@ def odds(att, tgt, skl, guard=None):
 def damage(att, tgt, skl):
     """What a full hit does: Power or Magic times the move. Nothing is taken off for Armour or Ward."""
     stat = att.magic if skl["stat"] == "magic" else att.power
-    if skl["name"] == "Strike" and K["STRIKE_MAGIC"] * att.magic > att.power:
+    if skl["name"] == "Strike" and bolt(att):
         stat = K["STRIKE_MAGIC"] * att.magic
     b, mul = sparts(att, skl, "mult")      # the skill's mult as att uses it: its base, then its "mul" modifiers
     raw = stat * b
@@ -1766,9 +1819,10 @@ def deal(tgt, dmg, att=None):
         tgt.killer = att
 
 
-def outcome(att, targets, skl, dice, chill, bless, buffs, terms=None):
+def outcome(att, targets, skl, dice, chill, bless, buffs, terms=None, again=0):
     """What a roll as it lies does to each target: (target, degree, damage, face, the face its rider needs, is it a
-    spell, the die kept, the face needed, does it kill)."""
+    spell, the die kept, the face needed, does it kill). again: (S3) a Refrain's second die; each target reads the
+    better of the die that stands for it and this one (0: none)."""
     out = []
     for n, (tgt, b4) in enumerate(zip(targets, buffs)):
         # terms: each target's reading as the roll was made (rolled()), so that a second reading of the same roll (a
@@ -1777,6 +1831,8 @@ def outcome(att, targets, skl, dice, chill, bless, buffs, terms=None):
         kept = dice[0] if mode == 0 or len(dice) < 2 else max(dice) if mode > 0 else min(dice)
         if n and skl["rest_best_side"]:         # (C3) Whirling Edge: the better side of the die after the first
             kept = max(kept, 21 - kept)
+        if again:                               # (S3) Refrain's second die: the better of the two stands
+            kept = max(kept, again)
         face = kept - chill + bless + b4 - off
         deg = degree(kept, face, need, spell, crit_from(att, tgt))
         dmg = damage(att, tgt, skl) * (crit_mult(att, kept) if deg == CRIT else 1.0 if deg == HIT else D["GRAZE_DMG"] if deg == GRAZE else 0.0)
@@ -1835,6 +1891,34 @@ def refrain(att, group, skl, out, rng, log, res):
     return new, v
 
 
+def refrain_again(att, group, skl, dice, chill, bless, buffs, terms, out, rng, log, res):
+    """(S3, REFRAIN=2) The Skald's reaction, Refrain: when a party member's attack roll misses or grazes a target (as
+    it lies after any flip and its small dice; a roll read by several targets fires if any reading fails), the first
+    living Skald in seat order with a Verse spends one: one more d20 is drawn (after the roll's Buffet d4s; once a
+    roll) and each target reads the better of the die that stands for it and the new one. The small dice stay as drawn
+    and the roll is read once more, so a crit, a rider and every row read the die that stands. Returns (the readings,
+    the new die or 0)."""
+    if not any(o[1] < HIT for o in out):
+        return out, 0
+    sk = next((p for p in att.team if sings(p) and p.hp > 0 and p.verses > 0), None)
+    if sk is None:
+        return out, 0
+    sk.verses -= 1
+    n = d20(rng)
+    res["st"]["verse"] = res["st"].get("verse", 0) + 1
+    new = outcome(att, group, skl, dice, chill, bless, buffs, terms, again=n)
+    for o, x in zip(out, new):          # what the Verse turned, reading by reading: "verse_<from>_<to>" (DEG's words)
+        if o[1] < HIT and x[1] > o[1]:
+            key = "verse_%s_%s" % (DEG[o[1]], DEG[x[1]])
+            res["st"][key] = res["st"].get(key, 0) + 1
+    if any(x[1] >= HIT and o[1] < HIT for o, x in zip(out, new)):
+        res["st"]["verse_hit"] = res["st"].get("verse_hit", 0) + 1
+    stands = any(x[6] != o[6] for o, x in zip(out, new))
+    log and log("    %s's Refrain: a second die, %d, %s (%d Verse%s left)" % (
+        sk.name, n, "it stands" if stands else "the first stands", sk.verses, "" if sk.verses == 1 else "s"))
+    return new, n
+
+
 def attack(att, targets, skl, rng, log, res, free=False, follow=False):
     """One move against its targets. Draws: the d20; a second one if a target makes it two dice; the attacker's
     Chill d4; then the Buffet d4 of each target that has one. A hero may then flip one of its dice."""
@@ -1847,6 +1931,7 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
     paid = cost_of(att, skl)            # what the move cost (C5: nothing when Chain of Kills made the shot free)
     weak_hit = False                    # a blow of this move landed on a weakness (E2)
     paints = painter(att, skl)
+    fed = False                         # (S3) an attack of the Skald's that hit or crit: a Verse when the move is whole
     for group in groups:
         steps = []                      # whose Step Ins stand by this roll, each once
         for t in group:
@@ -1945,10 +2030,17 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
                     if param(h, "ALLY_FLIP_D4"):
                         att.d4_owed = True
                     break
-        if att.side == 0 and out:       # (S1) Refrain: a Verse on a party roll short by 1 to 4, once a roll
+        again = 0
+        if att.side == 0 and out and D["REFRAIN"] == 2:     # (S3) Refrain: a failed party roll rolled again, once a roll
+            out, again = refrain_again(att, group, skl, dice, chill, bless, buffs, terms, out, rng, log, res)
+            if again:
+                flipped += ", a Verse rolls a %d" % again
+        elif att.side == 0 and out:     # (S1) Refrain: a Verse on a party roll short by 1 to 4, once a roll
             out, sung = refrain(att, group, skl, out, rng, log, res)
             if sung:
                 flipped += ", a Verse +%d" % sung
+        if sings(att) and any(o[1] >= HIT for o in out):
+            fed = True                  # (S3) a hit or a crit of hers, as the roll reads after any Refrain
         if ice and out and out[0][6] <= param(ice_mage(att), "ICE_LOSE") + (1 if D["RANKS"] and ice_rank(att) >= 3 else 0):     # frozen
             res["st"]["frozen"] += 1
             log and log("  %s %s: rolls %s, chilled by the Ice Mage: frozen, the action is lost" % (
@@ -1992,7 +2084,7 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
             if tgt.side == 0:
                 res["at"][0 if in_front(tgt) else 1] += 1
             roll = "%s%s%s" % ("/".join(str(d) for d in dice), flipped, (" %+d" % (face - kept)) if face != kept else "")
-            if skl["rest_best_side"] and tgt is not out[0][0] and kept not in dice:     # a turned die, marked as a flip is
+            if skl["rest_best_side"] and tgt is not out[0][0] and kept not in dice and kept != again:     # a turned die, marked as a flip is
                 roll += ", reads a %d" % kept
             if tgt.react == "Payback" and not tgt.paid and att.side == 1 and kept <= param(tgt, "PAYBACK"):
                 pay = tgt                   # a clumsy blow at the Warrior: he answers it when it is done
@@ -2197,6 +2289,10 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
             if c is not None:                   # every other row, after the damage and the model's own rider
                 c["dmg"], c["deg"] = dmg, deg
                 paint(att, c, "post", log, res)
+    if fed and param(att, "VERSE_ON_HIT") and att.verses < int(param(att, "VERSE_MAX")):     # (S3) her blows feed the pool
+        att.verses = min(int(param(att, "VERSE_MAX")), att.verses + int(param(att, "VERSE_ON_HIT")))
+        res["st"]["verse_fed"] = res["st"].get("verse_fed", 0) + 1
+        log and log("    %s: a Verse for the hit (%d Verses)" % (att.name, att.verses))
     if weak_hit and sparam(att, skl, "cost") > 0:      # a weakness gives back a share of the move's cost, once a move
         back = D["WEAK_MANA"] * sparam(att, skl, "cost")
         att.mana = min(att.max_mana, att.mana + back)
@@ -2604,12 +2700,74 @@ def refrain_chance(att, tgt, skl):
     return _CH[key]
 
 
+def struck(u, f, s, c):
+    """(S3) What a roll of u's on f with the odds c does in damage that counts (blow()'s sums, no kill or echo)."""
+    full, left = damage(u, f, s), f.hp + f.shield
+    v = 0.0
+    for p, d in ((c[0], full * crit_mean(u, c)), (c[1], full), (c[2], full * D["GRAZE_DMG"])):
+        v += p * min(d, left)
+    return v
+
+
+def verse_gain(p, f, s):
+    """(S3) What a Verse adds to p's roll on f (REFRAIN=2), and the chance the roll fails (a miss or a graze): the
+    roll's worth with a second die on a failure, less its worth without, both from the odds (odds(), odds_again())."""
+    c = odds(p, f, s)[1]
+    return struck(p, f, s, odds_again(p, f, s)[1]) - struck(p, f, s, c), c[2] + c[3]
+
+
+def turns_after(u, party):
+    """(S3) The other living party members in the order they act before u's next turn: those after u this round, then
+    those before it (the round's order: the higher order first, then the seat)."""
+    others = [p for p in party if p is not u and p.hp > 0]
+    after = sorted((p for p in others if (-p.order, p.slot) > (-u.order, u.slot)), key=lambda p: (-p.order, p.slot))
+    before = sorted((p for p in others if (-p.order, p.slot) < (-u.order, u.slot)), key=lambda p: (-p.order, p.slot))
+    return after + before
+
+
 def verse_value(u, party, foes, gained):
-    """(S1) The simulated player's worth of `gained` more Verses for the Skald u: for each other living party member,
-    the chance its Strike on the enemy where it counts most lies short and a Verse lifts it, times what a hit does
-    more than a graze; sorted from the most, the Verses she holds cover the first rolls and the new ones the next."""
+    """The simulated player's worth of `gained` more Verses for the Skald u.
+    REFRAIN=2 (S3): each other living member rolls a Strike before her next turn, in turn order, on the enemy where a
+    Verse adds most (verse_gain: g its gain, q its chance to fail). The Verses she holds answer the first failures, the
+    new ones the next: a new Verse is worth g of each roll times the chance that between H and H+gained-1 of the rolls
+    before it failed (H: the Verses she holds). A new Verse left after the round is worth the same price as one spent,
+    the round's gains over its failures (sum g / sum q), counted as the chance fewer than H+j rolls fail, j = 1..gained.
+    REFRAIN=1 (S1): for each other living party member, the chance its Strike on the enemy where it counts most lies
+    short and a Verse lifts it, times what a hit does more than a graze; sorted from the most, the Verses she holds
+    cover the first rolls and the new ones the next."""
     if gained <= 0:
         return 0.0
+    if D["REFRAIN"] == 2:
+        held = u.verses
+        rolls = []
+        for p in turns_after(u, party):
+            best = None
+            for f in cands(p, SK["Strike"], foes):
+                if f.hp > 0:
+                    g, q = verse_gain(p, f, SK["Strike"])
+                    if best is None or g > best[0]:
+                        best = (g, q)
+            if best is not None:
+                rolls.append(best)
+        dist = [1.0]                    # the chance that j of the rolls so far failed
+        spent = tot_g = tot_q = 0.0
+        for g, q in rolls:
+            room = 0.0
+            for j in range(held, min(held + gained, len(dist))):
+                room += dist[j]
+            spent += g * room
+            tot_g += g
+            tot_q += q
+            nxt = [0.0] * (len(dist) + 1)
+            for j in range(len(dist)):
+                nxt[j] += dist[j] * (1.0 - q)
+                nxt[j + 1] += dist[j] * q
+            dist = nxt
+        kept = 0.0
+        for j in range(1, gained + 1):
+            for i in range(min(held + j, len(dist))):
+                kept += dist[i]
+        return spent + (kept * (tot_g / tot_q) if tot_q > 0 else 0.0)
     w = []
     for p in party:
         if p is u or p.hp <= 0:
@@ -2621,14 +2779,42 @@ def verse_value(u, party, foes, gained):
     return sum(w[u.verses:u.verses + gained])
 
 
-def encore_pays(u, foes):
-    """(S1) The simulated player's Encore: with her pool empty, when a mini-boss or a boss stands or three enemies do."""
+def encore_pays(u, foes, party=None):
+    """The simulated player's Encore. REFRAIN=1 (S1): with her pool empty, when a mini-boss or a boss stands or three
+    enemies do. REFRAIN=2 (S3): when a mini-boss or a boss stands or three enemies do, and the Verses it fills are
+    worth at least her best Strike now (verse_value; attack_value)."""
     live = [f for f in foes if f.hp > 0]
-    return u.verses <= 0 and bool(live) and (any(f.big for f in live) or len(live) >= 3)
+    if D["REFRAIN"] != 2:
+        return u.verses <= 0 and bool(live) and (any(f.big for f in live) or len(live) >= 3)
+    room = int(param(u, "VERSE_MAX")) - u.verses
+    if room <= 0 or not live or not (any(f.big for f in live) or len(live) >= 3):
+        return False
+    turn = max((attack_value(u, f, SK["Strike"]) for f in cands(u, SK["Strike"], foes) if f.hp > 0), default=0.0)
+    return verse_value(u, party, foes, room) >= turn
 
 
-def choose_action(u, party, foes, state):
-    """A decent player: reads the enemies' shown moves, then takes the action worth the most."""
+def tempo_value(u, party, foes, state):
+    """(S3) The simulated player's Tempo (REFRAIN=2): for each other living member without one, the turn it saves,
+    its best option's worth with the Tempo less without (choose_action, worth_only): nothing for one that can already
+    pay for its best skill. Returns (the most, that member), or (0.0, None)."""
+    best = None
+    for p in party:
+        if p is u or p.hp <= 0 or p.tempo:
+            continue
+        plain = choose_action(p, party, foes, state, True)[0]
+        p.tempo = True
+        freed = choose_action(p, party, foes, state, True)[0]
+        p.tempo = False
+        w = freed - plain
+        if w > 0 and (best is None or w > best[0]):
+            best = (w, p)
+    return best if best else (0.0, None)
+
+
+def choose_action(u, party, foes, state, worth_only=False):
+    """A decent player: reads the enemies' shown moves, then takes the action worth the most. worth_only: (S3) the
+    best option by worth alone, before any answer to an Omen or a primer, and with no Tempo weighed (the Skald's
+    Tempo asks it of an ally)."""
     allies = [p for p in party if p.hp > 0]
     live = [f for f in foes if f.hp > 0]
     inc, one, grd = incoming(party, foes, u)
@@ -2702,6 +2888,9 @@ def choose_action(u, party, foes, state):
                     max(p.power, p.magic) * (p.critpow - 1.0) for p in allies)
         elif k == "verse":                  # (S1) War Chant: what the Verses it adds are worth
             v = verse_value(u, party, foes, min(int(param(u, "VERSE_MAX")) - u.verses, int(param(u, "CHANT_VERSES"))))
+        elif k == "tempo" and D["REFRAIN"] == 2:     # (S3) Tempo: the turn it saves an ally (tempo_value)
+            if not worth_only:
+                v, tgt = tempo_value(u, party, foes, state)
         elif k == "tempo":                  # (S1) Tempo: on the ally whose dearest skill it frees is worth most
             best = None
             for p in allies:
@@ -2743,6 +2932,8 @@ def choose_action(u, party, foes, state):
     if strike_at is not None:
         v, o, kind, skl, tgt = opts[strike_at]
         opts[strike_at] = (v + gain(K["STRIKE_FLOW"] * u.flow * ustat(u, "flow", 1.0) * D["STRIKE_FLOW_BY"].get(u.name, 1.0)), o, kind, skl, tgt)
+    if worth_only:
+        return max(opts, key=lambda o: (o[0], o[1]))
     ans = omen_answer(u, party, foes, opts) if omen_on() and not saves(max(opts, key=lambda o: (o[0], o[1])), inc, u) else None
     if ans is not None:
         return ans
@@ -2834,7 +3025,7 @@ def act(u, party, foes, rng, state, log, res, again=False):
         u.mana = min(u.max_mana, u.mana + param(u, "DRAW") * u.max_mana)
         res["power"]["Draw Deep"] += 1
         log and log("  %s: Draw Deep (%d mana)" % (u.name, u.mana))
-    if not quick and u.cp == "Encore" and u.cp_uses > 0 and encore_pays(u, foes):     # (S1) Encore: quick, the pool fills
+    if not quick and u.cp == "Encore" and u.cp_uses > 0 and encore_pays(u, foes, party):     # (S1) Encore: quick, the pool fills
         quick = True
         u.cp_uses -= 1
         u.verses = int(param(u, "VERSE_MAX"))

@@ -5,7 +5,8 @@ on that count. This tool works the same odds out with the icepool library (exact
 the reading rule written out again here from the design doc's words, not taken from the model. If the two ever
 differ, one of them reads the die wrongly.
 
-    python3 tools/odds_d20.py           check every roll the rules can ask for; exit 1 on any difference
+    python3 tools/odds_d20.py           check every roll the rules can ask for, and each again as a Skald's Verse
+                                        answers it (S3, again_chances); exit 1 on any difference
     python3 tools/odds_d20.py table     the chance to hit, by the face needed, for each way a roll is made
 
 Needs icepool (pip install icepool; MIT). It is a tool for the workspace and for the checks that run on a push;
@@ -75,6 +76,32 @@ def exact(need, rneed, mode, small, spell, frm):
     return tuple(Fraction(x, den) for x in (n[CRIT], n[HIT], n[GRAZE], n[MISS], rider, high_hit, high_graze, top))
 
 
+def exact_again(need, rneed, mode, small, spell, frm):
+    """(S3) The same eight odds for a roll a Skald's Verse answers (REFRAIN 2), from the doc's words: a party member's
+    roll that misses or grazes is rolled again, one more d20; the better of the die that stood and the new one stands;
+    the small dice stay as drawn; the roll is read once more."""
+    graze, stand = M.D["GRAZE"], M.D["STAND"]
+
+    def one(kept, s, new):
+        if read(kept, kept + s, need, spell, frm, graze) in (MISS, GRAZE):
+            kept = max(kept, new)
+        deg = read(kept, kept + s, need, spell, frm, graze)
+        rider = deg in (CRIT, HIT) and rneed is not None and (deg == CRIT or kept + s >= rneed)
+        return deg, rider, kept >= stand, kept == 20
+
+    die = icepool.map(one, kept_die(mode), small_die(small), D20)
+    den = die.denominator()
+    n = {CRIT: 0, HIT: 0, GRAZE: 0, MISS: 0}
+    rider = high_hit = high_graze = top = 0
+    for (deg, rid, high, twenty), q in die.items():
+        n[deg] += q
+        rider += q * rid
+        high_hit += q * (high and deg == HIT)
+        high_graze += q * (high and deg == GRAZE)
+        top += q * twenty
+    return tuple(Fraction(x, den) for x in (n[CRIT], n[HIT], n[GRAZE], n[MISS], rider, high_hit, high_graze, top))
+
+
 def check():
     """Every roll the rules can ask for: needs from far below the die to far above it, each way of rolling, each
     set of small dice, blades and spells, each crit face Luck can earn, with and without a rider."""
@@ -87,17 +114,18 @@ def check():
                         # an Omen is a spell whose rider is still read off the die against the Ward (the enemies
                         # lane's spec: Burst's Buffet "on the bare die meeting Ward"), so spells get riders too
                         for rneed in (None, need - 4, need, need + 3, need + 8):
-                            want = exact(need, rneed, mode, small, spell, frm)
-                            got = M.chances(need, rneed, mode, small, spell, frm)
-                            seen += 1
-                            if any(abs(float(w) - g) > 1e-12 for w, g in zip(want, got)):
-                                bad += 1
-                                if bad <= 10:
-                                    print("DIFFERS need=%s rider=%s mode=%s small=%s spell=%s crit from %s" % (
-                                        need, rneed, mode, small, spell, frm))
-                                    print("   icepool:", [str(w) for w in want])
-                                    print("   model:  ", ["%.6f" % g for g in got])
-    print("%d rolls worked out twice, %d differ" % (seen, bad))
+                            for again in (False, True):     # (S3) and with a Verse answering it
+                                want = (exact_again if again else exact)(need, rneed, mode, small, spell, frm)
+                                got = (M.again_chances if again else M.chances)(need, rneed, mode, small, spell, frm)
+                                seen += 1
+                                if any(abs(float(w) - g) > 1e-12 for w, g in zip(want, got)):
+                                    bad += 1
+                                    if bad <= 10:
+                                        print("DIFFERS need=%s rider=%s mode=%s small=%s spell=%s crit from %s%s" % (
+                                            need, rneed, mode, small, spell, frm, ", a Verse rolls it again" if again else ""))
+                                        print("   icepool:", [str(w) for w in want])
+                                        print("   model:  ", ["%.6f" % g for g in got])
+    print("%d rolls worked out twice (half of them answered by a Verse), %d differ" % (seen, bad))
     return bad
 
 
