@@ -211,7 +211,7 @@ above draws as its second d20. After a move is whole, in this order: Payback's S
 (a Strike of the Ranger's, drawing as any move), then the cards' free Strikes.
 The Skald (SKALD=1) adds one draw to a party member's attack roll: when the roll, as it lies after any flip and its
 small dice, misses or grazes a target (any target, for a roll read by several) and a Skald has a Verse, her Refrain's
-second d20 (REFRAIN=2, S3), after the roll's Buffet d4s, once a roll, whatever the number of its targets; the better
+second d20 (REFRAIN=2, S3; since S4, REFRAIN_GRAZE=1, a roll that only grazes draws it only while her pool is full), after the roll's Buffet d4s, once a roll, whatever the number of its targets; the better
 of the die that stands and the new one stands. With REFRAIN=1 (S1, SET=skald1) the draw in that place is a d4, when the
 roll falls 1 to 4 short. Anthem gives a roll two dice, which the rule above draws.
 An Omen (B1: OMEN, BLOAT, EARTHSPLIT) draws nothing new: it lands as one roll, read by each target, drawn as any move;
@@ -377,6 +377,10 @@ D = dict(
                         # standing die and one more d20 stands; 1, S1's d4 on a roll 1 to 4 short (SET=skald1)
     VERSE_ON_HIT=1,     # (S3) an attack of hers that hits or crits adds this many Verses, never past VERSE_MAX (0: none)
     SKALD_SPELL=1,      # (S3) 1: her Strike is always a spell (against Ward, a bolt, 0.6 of her Magic); 0: the Mage's rule
+    REFRAIN_GRAZE=1,    # (S4) which failed rolls Refrain answers (REFRAIN=2): 1, a roll that misses any target, and a roll
+                        # that only grazes while her pool is full; 2, any miss or graze (S3); 0, a miss alone
+    JEER_FIRST=1,       # (S4) 1: Jeer at level 1, War Chant at 3, and War Chant is the skill she lets go at 9; 0: S1's
+                        # kit (War Chant at 1, Jeer at 3, Jeer let go)
     TEMPO_MAX=20,       # Tempo: the ally's next skill that costs this much or less costs nothing
     ONRUSH_SIDE=0,      # (C3) 1: declaring Onrush gives a sidestep back, never above his most (Unbroken)
     ALLY_FLIPS=0,       # (C3) uses a fight of the holder's flip on another party member's attack roll (Second Sight)
@@ -553,7 +557,7 @@ REACT = {"Tank": ("Step In", "STEP_IN"), "Warrior": ("Payback", "PAYBACK"), "Mag
 # It is the simulated player's pick, and what a hero met at a level outside a run carries. Each is the skill the
 # simulated player used least from level 9 when it carried every skill (tools/lets_go_d20.py measures the others)
 LETS_GO = {"Tank": ("Taunt",), "Warrior": ("Rally",), "Mage": ("Explosion",), "Healer": ("Circle",), "Ranger": ("Quarry",),
-           "Skald": ("Jeer",)}
+           "Skald": ("War Chant",)}     # (S4; JEER_FIRST=0: Jeer, lets_go())
 # The Ranger (RANGER=1; the classes lane's spec, section 5): back rank, blows on any target from the back. Her Strike
 # is an arrow (STRIKE_REACH), her arrows ignore COVER, a kill by her shot gives its cost back (Kill Draw). Her skills
 # are in SK (inert: nobody else carries them), her template is apart from rules_v0's HEROES.
@@ -575,13 +579,17 @@ RANGER_SKILLS = ("Aimed Shot", "Pinning Shot", "Arrow Rain", "Quarry", "Piercing
 # hits add a Verse (VERSE_ON_HIT).
 # Her songs are kinds of their own: "verse" (War Chant; the spec's "chant", which the witch's told Chant already names
 # with other rules), "tempo" and "anthem". Her skills are in SK (inert: nobody else carries them).
+# (S4) Jeer at level 1 and War Chant at 3, and at 9 War Chant is let go; Jeer 1.4 and Dirge 1.0 (S1 to S3: 1.1, 0.8).
+# JEER_FIRST=0 swaps the two skills' places back (SKALD_SWAP: the kit's levels and the one let go).
 SKALD_T = dict(w=(2, 5, 3, 4, 6, 2), resolve=4, threat=1.0,
-               kit=[(1, "Strike"), (1, "War Chant"), (3, "Jeer"), (5, "Rousing Air"), (7, "Tempo"), (9, "Dirge")])
+               kit=[(1, "Strike"), (1, "Jeer"), (3, "War Chant"), (5, "Rousing Air"), (7, "Tempo"), (9, "Dirge")])
+SKALD_SWAP = {"Jeer": "War Chant", "War Chant": "Jeer"}
+SKALD_T1 = dict(SKALD_T, kit=[(lv, SKALD_SWAP.get(n, n)) for lv, n in SKALD_T["kit"]])     # S1's kit (JEER_FIRST=0)
 for _sk in (S("War Chant", 8, kind="verse", target="allies"),
-            S("Jeer", 6, stat="magic", mult=1.1, kw="buffet", chance=0.5, turns=2),
+            S("Jeer", 6, stat="magic", mult=1.4, kw="buffet", chance=0.5, turns=2),
             S("Rousing Air", 14, kind="heal", stat="magic", mult=0.5, target="allies"),
             S("Tempo", 10, kind="tempo", target="ally"),
-            S("Dirge", 14, stat="magic", mult=0.8, target="all", kw="chill", chance=0.6, turns=2),
+            S("Dirge", 14, stat="magic", mult=1.0, target="all", kw="chill", chance=0.6, turns=2),
             S("Anthem", 0, kind="anthem", target="allies", turns=1)):
     _sk.update(FIELDS)
     SK[_sk["name"]] = R0.SK[_sk["name"]] = _sk
@@ -598,7 +606,7 @@ def class_t(name):
     if name == "Skald":
         if not D["SKALD"]:
             raise ValueError("the Skald needs SKALD=1")
-        return SKALD_T
+        return SKALD_T if D["JEER_FIRST"] else SKALD_T1
     return HEROES[name]
 # Subclasses (TRADES=1): what each gives up, as measured on Dec 13 (tools/subclasses_d20.py; the first drafts that
 # were far from the plain class were the Fire Mage's Frost Bolt, the Crusader's Payback alone and the Warden's Taunt).
@@ -875,7 +883,9 @@ SETS = {
     # (S3) the Skald as S1 built her (Dec 16), over any set: Refrain's d4 on a roll 1 to 4 short, no Verse for her
     # hits, War Chant's 2, her Strike a spell by the Mage's rule, and S1's simulated player. With SKALD=1 it plays
     # S1's fixtures roll for roll
-    "skald1": {"REFRAIN": 1, "VERSE_ON_HIT": 0, "CHANT_VERSES": 2, "SKALD_SPELL": 0},
+    # (S4) and S1's kit: War Chant at 1, Jeer at 3 and let go at 9, Jeer 1.1, Dirge 0.8
+    "skald1": {"REFRAIN": 1, "VERSE_ON_HIT": 0, "CHANT_VERSES": 2, "SKALD_SPELL": 0, "REFRAIN_GRAZE": 2, "JEER_FIRST": 0,
+               "SK.Jeer.mult": 1.1, "SK.Dirge.mult": 0.8},
 }
 PLAY = "play"
 AFFIXES = ("armoured", "swift", "regenerating", "vengeful", "splitting")
@@ -1725,11 +1735,12 @@ def chances(need, rneed, mode, small, spell, frm=20):
     return _CH[key]
 
 
-def again_chances(need, rneed, mode, small, spell, frm=20):
+def again_chances(need, rneed, mode, small, spell, frm=20, upto=GRAZE):
     """(S3) The odds of one roll that a Verse answers (REFRAIN=2): as chances(), but a roll that misses or grazes is
     rolled again, one more d20, and the better of the die as it lies and the new one stands, the small dice as drawn.
-    The same eight odds, counted face by face."""
-    key = ("again", need, rneed, mode, small, spell, frm)
+    The same eight odds, counted face by face. (S4) upto: the worst reading answered, GRAZE (a miss or a graze) or MISS
+    (a miss alone: a Verse held while her pool is not full, REFRAIN_GRAZE 1, or any Verse with 0)."""
+    key = ("again", need, rneed, mode, small, spell, frm, upto)
     if key not in _CH:
         faces = range(1, 21)
         kept = list(faces) if mode == 0 else [max(a, b) if mode > 0 else min(a, b) for a in faces for b in faces]
@@ -1737,7 +1748,7 @@ def again_chances(need, rneed, mode, small, spell, frm=20):
         rider = high_hit = high_graze = top = 0
         for k0 in kept:
             for s in _D4[small]:
-                failed = degree(k0, k0 + s, need, spell, frm) < HIT
+                failed = degree(k0, k0 + s, need, spell, frm) <= upto
                 for nd in faces:
                     k = max(k0, nd) if failed else k0
                     deg = degree(k, k + s, need, spell, frm)
@@ -1754,10 +1765,12 @@ def again_chances(need, rneed, mode, small, spell, frm=20):
     return _CH[key]
 
 
-def odds_again(att, tgt, skl):
-    """(S3) The odds of att's move on tgt with a Verse answering it if it fails (again_chances)."""
+def odds_again(att, tgt, skl, upto=GRAZE):
+    """(S3) The odds of att's move on tgt with a Verse answering it if it fails (again_chances); (S4) upto MISS: if it
+    misses."""
     spell, need, rneed, mode, small, off = rolled(att, tgt, skl)
-    return spell, again_chances(need + off, None if rneed is None else rneed + off, mode, small, spell, crit_from(att, tgt))
+    return spell, again_chances(need + off, None if rneed is None else rneed + off, mode, small, spell, crit_from(att, tgt),
+                                upto)
 
 
 def hit_in(att, tgt, skl, lo, hi):
@@ -1998,17 +2011,28 @@ def refrain(att, group, skl, out, rng, log, res):
     return new, v
 
 
+def answers_graze(sk):
+    """(S4) Does the Skald sk's Refrain answer a roll that only grazes? REFRAIN_GRAZE 2: always (S3); 1: while her pool is
+    full (a Verse her next hit would otherwise waste); 0: never."""
+    g = D["REFRAIN_GRAZE"]
+    return g >= 2 or (g == 1 and sk.verses >= param(sk, "VERSE_MAX"))
+
+
 def refrain_again(att, group, skl, dice, chill, bless, buffs, terms, out, rng, log, res):
     """(S3, REFRAIN=2) The Skald's reaction, Refrain: when a party member's attack roll misses or grazes a target (as
     it lies after any flip and its small dice; a roll read by several targets fires if any reading fails), the first
     living Skald in seat order with a Verse spends one: one more d20 is drawn (after the roll's Buffet d4s; once a
     roll) and each target reads the better of the die that stands for it and the new one. The small dice stay as drawn
     and the roll is read once more, so a crit, a rider and every row read the die that stands. Returns (the readings,
-    the new die or 0)."""
+    the new die or 0).
+    (S4) REFRAIN_GRAZE says which failures she answers: 1, a roll that misses any target, and a roll that only grazes
+    while that Skald's pool is full; 2, any miss or graze (S3); 0, a miss alone."""
     if not any(o[1] < HIT for o in out):
         return out, 0
     sk = next((p for p in att.team if sings(p) and p.hp > 0 and p.verses > 0), None)
     if sk is None:
+        return out, 0
+    if not any(o[1] == MISS for o in out) and not answers_graze(sk):
         return out, 0
     sk.verses -= 1
     n = d20(rng)
@@ -2844,6 +2868,8 @@ def verse_value(u, party, foes, gained):
     cover the first rolls and the new ones the next."""
     if gained <= 0:
         return 0.0
+    if D["REFRAIN"] == 2 and D["REFRAIN_GRAZE"] != 2:
+        return verse_value_miss(u, party, foes, gained)
     if D["REFRAIN"] == 2:
         held = u.verses
         rolls = []
@@ -2884,6 +2910,58 @@ def verse_value(u, party, foes, gained):
             w.append(max(refrain_chance(p, f, SK["Strike"]) * damage(p, f, SK["Strike"]) * (1.0 - D["GRAZE_DMG"]) for f in pool))
     w.sort(reverse=True)
     return sum(w[u.verses:u.verses + gained])
+
+
+def verse_value_miss(u, party, foes, gained):
+    """(S4) verse_value under REFRAIN_GRAZE 1 or 0, where a Verse held while her pool is not full waits for a miss.
+    Each other living member rolls a Strike before her next turn, in turn order, on the enemy where a Verse that
+    answers a miss adds most: gm, that gain (odds_again upto MISS), and m, the chance it misses; g and q as verse_gain
+    (a miss or a graze answered). The pool is followed roll by roll as a chance over its counts v: with v at the pool's
+    most and REFRAIN_GRAZE 1 a Verse is spent with chance q and adds g, else (v > 0) with chance m and adds gm. The worth
+    is what the rolls gain starting from H + gained less starting from H (H: the Verses she holds), plus the Verses left
+    after the round, more by the same difference, each at the price of a Verse that waits for a miss, sum gm / sum m."""
+    s = SK["Strike"]
+    most = int(param(u, "VERSE_MAX"))
+    rolls = []
+    for p in turns_after(u, party):
+        best = None
+        for f in cands(p, s, foes):
+            if f.hp > 0:
+                c = odds(p, f, s)[1]
+                plain = struck(p, f, s, c)
+                gm = struck(p, f, s, odds_again(p, f, s, MISS)[1]) - plain
+                if best is None or gm > best[0]:
+                    best = (gm, c[3], struck(p, f, s, odds_again(p, f, s)[1]) - plain, c[2] + c[3])
+        if best is not None:
+            rolls.append(best)
+    tot_g = tot_m = 0.0
+    for gm, m, g, q in rolls:
+        tot_g += gm
+        tot_m += m
+    price = tot_g / tot_m if tot_m > 0 else 0.0
+
+    def play(start):
+        dist = [0.0] * (most + 1)
+        dist[min(start, most)] = 1.0
+        gain = 0.0
+        for gm, m, g, q in rolls:
+            nxt = [0.0] * (most + 1)
+            nxt[0] += dist[0]
+            for v in range(1, most + 1):
+                fire, worth = (q, g) if v >= most and D["REFRAIN_GRAZE"] == 1 else (m, gm)
+                gain += dist[v] * fire * worth
+                nxt[v - 1] += dist[v] * fire
+                nxt[v] += dist[v] * (1.0 - fire)
+            dist = nxt
+        left = 0.0
+        for v in range(1, most + 1):
+            left += dist[v] * v
+        return gain, left
+
+    held = u.verses
+    g1, l1 = play(held + gained)
+    g0, l0 = play(held)
+    return (g1 - g0) + price * (l1 - l0)
 
 
 def encore_pays(u, foes, party=None):
@@ -3508,6 +3586,14 @@ def template(name, style=None):
     return dict(t, kit=sorted(kit, key=lambda x: x[0]))
 
 
+def lets_go(name):
+    """What a class lets go past CARRY, by LETS_GO; (S4) the Skald's with JEER_FIRST=0 is S1's (SKALD_SWAP)."""
+    picks = LETS_GO.get(name, ())
+    if name == "Skald" and not D["JEER_FIRST"]:
+        picks = tuple(SKALD_SWAP.get(x, x) for x in picks)
+    return picks
+
+
 def carried(name, level, style=None):
     """The skills a hero carries at a level, its Strike first: learned a level at a time, and once it carries CARRY
     beside its Strike, each new one lets one go by LETS_GO and takes its place."""
@@ -3522,7 +3608,7 @@ def carried(name, level, style=None):
                 out.append(n)
                 continue
             five = [x for x in out if x != "Strike"] + [n]
-            let = next((x for x in LETS_GO.get(name, ()) if x in five), n)
+            let = next((x for x in lets_go(name) if x in five), n)
             if let != n:
                 out[out.index(let)] = n
     return out

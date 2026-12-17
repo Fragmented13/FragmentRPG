@@ -290,6 +290,12 @@ public final class SimPlayer implements Player {
         return new double[]{struck(p, f, s, Dice.oddsAgain(k, p, f, s)) - struck(p, f, s, c), c[2] + c[3]};
     }
 
+    /** (S4) What a Verse that answers p's roll on f only if it misses adds (odds_again upto MISS): {@code upto} MISS or GRAZE. */
+    public double verseGain(Unit p, Unit f, Skill s, int upto) {
+        double[] c = Dice.odds(k, p, f, s, false);
+        return struck(p, f, s, Dice.oddsAgain(k, p, f, s, upto)) - struck(p, f, s, c);
+    }
+
     /** (S3, the model's turns_after) The other living members in the order they act before u's next turn. */
     static List<Unit> turnsAfter(Unit u, List<Unit> party) {
         List<Unit> after = new ArrayList<>(), before = new ArrayList<>();
@@ -316,6 +322,7 @@ public final class SimPlayer implements Player {
      */
     public double verseValue(Unit u, List<Unit> party, List<Unit> foes, int gained) {
         if (gained <= 0) return 0.0;
+        if (k.REFRAIN == 2 && k.REFRAIN_GRAZE != 2) return verseValueMiss(u, party, foes, gained);
         if (k.REFRAIN == 2) {
             Skill strike = data.strike();
             int held = u.verses;
@@ -367,6 +374,62 @@ public final class SimPlayer implements Player {
         double[] xs = new double[Math.max(0, to - from)];
         for (int i = from; i < to; i++) xs[i - from] = w.get(i);
         return Stats.sum(xs, xs.length);
+    }
+
+    /**
+     * (S4, the model's verse_value_miss) verseValue under REFRAIN_GRAZE 1 or 0, where a Verse held while her pool is not
+     * full waits for a miss. Each other living member rolls a Strike before her next turn, in turn order, on the enemy
+     * where a Verse that answers a miss adds most (gm; m, the chance it misses; g and q as verseGain). The pool is followed
+     * roll by roll as a chance over its counts v: at the pool's most under REFRAIN_GRAZE 1 a Verse is spent with chance q
+     * and adds g, else (v > 0) with chance m and adds gm. The worth: the rolls' gain from H + gained less from H, plus the
+     * difference in Verses left after the round at sum gm / sum m.
+     */
+    double verseValueMiss(Unit u, List<Unit> party, List<Unit> foes, int gained) {
+        Skill s = data.strike();
+        int most = (int) Param.param(k, u, "VERSE_MAX");
+        List<double[]> rolls = new ArrayList<>();
+        for (Unit p : turnsAfter(u, party)) {
+            double[] best = null;
+            for (Unit e : Dice.cands(k, p, s, foes)) {
+                if (e.hp <= 0) continue;
+                double[] c = Dice.odds(k, p, e, s, false);
+                double plain = struck(p, e, s, c);
+                double gm = struck(p, e, s, Dice.oddsAgain(k, p, e, s, Dice.MISS)) - plain;
+                if (best == null || gm > best[0]) best = new double[]{gm, c[3], struck(p, e, s, Dice.oddsAgain(k, p, e, s)) - plain, c[2] + c[3]};
+            }
+            if (best != null) rolls.add(best);
+        }
+        double totG = 0.0, totM = 0.0;
+        for (double[] r : rolls) {
+            totG += r[0];
+            totM += r[1];
+        }
+        double price = totM > 0 ? totG / totM : 0.0;
+        double[] a = playPool(rolls, most, u.verses + gained), b = playPool(rolls, most, u.verses);
+        return (a[0] - b[0]) + price * (a[1] - b[1]);
+    }
+
+    /** (S4) verseValueMiss's pool from a start: {what the rolls gain, the Verses left on average}. */
+    private double[] playPool(List<double[]> rolls, int most, int start) {
+        double[] dist = new double[most + 1];
+        dist[Math.min(start, most)] = 1.0;
+        double gain = 0.0;
+        for (double[] r : rolls) {
+            double gm = r[0], m = r[1], g = r[2], q = r[3];
+            double[] next = new double[most + 1];
+            next[0] += dist[0];
+            for (int v = 1; v <= most; v++) {
+                boolean full = v >= most && k.REFRAIN_GRAZE == 1;
+                double fire = full ? q : m, worth = full ? g : gm;
+                gain += dist[v] * fire * worth;
+                next[v - 1] += dist[v] * fire;
+                next[v] += dist[v] * (1.0 - fire);
+            }
+            dist = next;
+        }
+        double left = 0.0;
+        for (int v = 1; v <= most; v++) left += dist[v] * v;
+        return new double[]{gain, left};
     }
 
     /**

@@ -22,9 +22,10 @@ import org.junit.jupiter.api.Test;
 class SkaldTest {
     static final RulesData D = RangerTest.D;
 
-    /** S1's Skald (the model's SET=skald1). */
+    /** S1's Skald (the model's SET=skald1; its Jeer 1.1 and Dirge 0.8 are skill numbers these tests do not read). */
     static Rules on() {
         Rules k = s3();
+        k.set("REFRAIN_GRAZE", 2);
         k.set("REFRAIN", 1);
         k.set("VERSE_ON_HIT", 0);
         k.set("CHANT_VERSES", 2);
@@ -32,8 +33,16 @@ class SkaldTest {
         return k;
     }
 
-    /** S3's: the defaults with her key. */
+    /** S3's: the defaults with her key, and S3's firing rule and kit (REFRAIN_GRAZE 2, JEER_FIRST 0). */
     static Rules s3() {
+        Rules k = s4();
+        k.set("REFRAIN_GRAZE", 2);
+        k.set("JEER_FIRST", 0);
+        return k;
+    }
+
+    /** S4's: the defaults with her key. */
+    static Rules s4() {
         Rules k = Rules.defaults().copy();
         k.set("SKALD", 1);
         return k;
@@ -531,5 +540,126 @@ class SkaldTest {
         mg.mana = mg.maxMana;
         assertEquals(null, sp.tempoValue(f, sk), "nothing on one who can pay for her best skill");
         assertEquals(0.0, sp.worth());
+    }
+
+    // ---- S4: her kit, Jeer 1.4, Dirge 1.0, and a Verse answers a miss first (REFRAIN_GRAZE); the model's checks
+
+    /** (S4) The Tank's Strike under k (need 10 on the die against the Chieftain's Armour 15). */
+    static Side tank4(Rules k, int verses, Dice2 dice) {
+        Side s = side(k, 0, 1, verses, x -> x.foes().get(0).armour = 15, dice);
+        s.f().act(Order.skill(D.strike(), s.foes().get(0)));
+        return s;
+    }
+
+    static List<String> names(Unit u) {
+        return u.kit.stream().map(x -> x.name).toList();
+    }
+
+    @Test
+    void s4Defaults() {
+        Rules k = Rules.defaults();
+        assertEquals(1, k.REFRAIN_GRAZE);
+        assertEquals(1, k.JEER_FIRST);
+        assertEquals(1.4, D.skill("Jeer").mult);
+        assertEquals(1.0, D.skill("Dirge").mult);
+    }
+
+    @Test
+    void jeerFirstAndWarChantLetGo() {
+        Rules k = s4();
+        assertEquals(List.of("Strike", "Jeer"), names(Unit.hero(k, D.hero("Skald"), 1)));
+        assertEquals(List.of("Strike", "Jeer", "War Chant"), names(Unit.hero(k, D.hero("Skald"), 3)));
+        assertEquals(List.of("Strike", "Jeer", "Dirge", "Rousing Air", "Tempo"), names(Unit.hero(k, D.hero("Skald"), 9)), "at 9 War Chant is let go");
+        k.set("JEER_FIRST", 0);
+        assertEquals(List.of("Strike", "War Chant"), names(Unit.hero(k, D.hero("Skald"), 1)));
+        assertEquals(List.of("Strike", "War Chant", "Jeer"), names(Unit.hero(k, D.hero("Skald"), 3)));
+        assertEquals(List.of("Strike", "War Chant", "Dirge", "Rousing Air", "Tempo"), names(Unit.hero(k, D.hero("Skald"), 9)), "S1's: Jeer let go");
+        assertEquals(List.of("Strike", "Jeer", "Dirge", "Rousing Air", "Tempo"),
+                D.hero("Skald").carriedAt(9, s4().CARRY).stream().map(x -> x.name).toList(), "the class as the data has it");
+    }
+
+    @Test
+    void aMissIsAnsweredBelowAFullPool() {
+        Side s = tank4(s4(), 1, dice(d20(3, 14)));
+        assertTrue(tankLine(s).contains("rolls 3, a Verse rolls a 14, needs 10: hit"), s.lines().toString());
+        assertEquals(0, s.sk().verses);
+        assertTrue(s.lines().contains("    Skald's Refrain: a second die, 14, it stands (0 Verses left)"), s.lines().toString());
+    }
+
+    @Test
+    void aGrazeWaitsForAFullPool() {
+        Side two = tank4(s4(), 2, dice(d20(8, 20)));
+        assertTrue(tankLine(two).contains(": graze for"), two.lines().toString());
+        assertEquals(2, two.sk().verses);
+        assertEquals(0, refrains(two), "two of three: no die drawn");
+        Side three = tank4(s4(), 3, dice(d20(8, 20)));
+        assertTrue(tankLine(three).contains(": crit for"), three.lines().toString());
+        assertEquals(2, three.sk().verses);
+        assertTrue(three.lines().contains("    Skald's Refrain: a second die, 20, it stands (2 Verses left)"), three.lines().toString());
+    }
+
+    @Test
+    void aRollThatOnlyGrazesSeveralWaitsForAFullPool() {
+        Side two = side(s4(), 1, 2, 2, x -> {
+            for (Unit z : x.foes()) z.ward = 15;
+        }, dice(d20(3, 15)));                   // her Dirge: a 3 grazes both (a spell never misses)
+        two.f().act(Order.skill(D.skill("Dirge"), two.foes().get(0)));
+        assertEquals(2, herLines(two, "Dirge").stream().filter(l -> l.contains(": graze for")).count(), two.lines().toString());
+        assertEquals(0, refrains(two));
+        assertEquals(2, two.sk().verses);
+        Side three = side(s4(), 1, 2, 3, x -> {
+            for (Unit z : x.foes()) z.ward = 15;
+        }, dice(d20(3, 15)));
+        three.f().act(Order.skill(D.skill("Dirge"), three.foes().get(0)));
+        assertEquals(2, herLines(three, "Dirge").stream().filter(l -> l.contains(": hit for")).count(), three.lines().toString());
+        assertEquals(1, refrains(three), "one Verse, one die, read by both");
+        assertEquals(3, three.sk().verses, "spent, then fed by her hit");
+    }
+
+    @Test
+    void refrainGrazeTwoAndZero() {
+        Rules two = s4();
+        two.set("REFRAIN_GRAZE", 2);
+        Side s = tank4(two, 1, dice(d20(8, 20)));
+        assertTrue(tankLine(s).contains(": crit for"), "2 (S3): a graze with one Verse is rolled again");
+        assertEquals(0, s.sk().verses);
+        Rules zero = s4();
+        zero.set("REFRAIN_GRAZE", 0);
+        Side g = tank4(zero, 3, dice(d20(8, 20)));
+        assertTrue(tankLine(g).contains(": graze for"), "0: never a graze, even with the pool full");
+        assertEquals(3, g.sk().verses);
+        assertEquals(0, refrains(g));
+        Side m = tank4(zero, 3, dice(d20(3, 14)));
+        assertTrue(tankLine(m).contains(": hit for"), "0: a miss still is");
+        assertEquals(2, m.sk().verses);
+    }
+
+    @Test
+    void theOddsOfARollAVerseAnswersIfItMisses() {
+        double[] c = Dice.againChances(s4(), 10, Dice.NO_RIDER, 0, 0, false, 20, Dice.MISS);
+        assertEquals(11 / 20.0 + 5 / 20.0 * 11 / 20.0, c[0] + c[1], 1e-12);
+        assertEquals(4 / 20.0 + 5 / 20.0 * 4 / 20.0, c[2], 1e-12);
+        assertEquals(5 / 20.0 * 5 / 20.0, c[3], 1e-12);
+    }
+
+    @Test
+    void theSimulatedPlayersPriceUnderRefrainGraze() {
+        Side s = side(s4(), 1, 1, 0, null, dice(d20()));
+        Rules k = s.k();
+        Unit tk = s.tk(), z = s.foes().get(0);
+        z.armour = 15;
+        SimPlayer sp = new SimPlayer(k, D);
+        double[] co = Dice.odds(k, tk, z, D.strike(), false);
+        double gm = sp.verseGain(tk, z, D.strike(), Dice.MISS), g = sp.verseGain(tk, z, D.strike())[0];
+        double m = co[3], q = co[2] + co[3];
+        assertEquals(m * gm + (1 - m) * gm / m, sp.verseValue(s.sk(), s.f().party, s.f().foes, 1), 1e-9, "one roll, none held");
+        s.sk().verses = 2;
+        assertEquals((q * g - m * gm) + ((3 - q) - (2 - m)) * gm / m, sp.verseValue(s.sk(), s.f().party, s.f().foes, 1), 1e-9,
+                "the third fills the pool: a miss or a graze");
+        s.sk().verses = 0;
+        k.set("REFRAIN_GRAZE", 0);
+        assertEquals(m * gm + (3 - m) * gm / m, sp.verseValue(s.sk(), s.f().party, s.f().foes, 3), 1e-9, "0: a miss alone");
+        k.set("REFRAIN_GRAZE", 2);
+        assertEquals(g + (1 - q) * g / q, sp.verseValue(s.sk(), s.f().party, s.f().foes, 1), 1e-9, "2: S3's price");
     }
 }

@@ -327,6 +327,55 @@ public final class UnitDef {
         trades = c.trades;
     }
 
+    /**
+     * (S4) This class as the rules play it: with Rules.JEER_FIRST 0 the Skald's kit is S1's, Jeer and War Chant in each
+     * other's places (War Chant at level 1, Jeer at 3 and let go at 9; the model's SKALD_T1 and lets_go). Itself otherwise.
+     */
+    public UnitDef played(Rules k) {
+        if (k.JEER_FIRST != 0 || !"SKALD".equals(needs)) return this;
+        Skill a = null, b = null;
+        for (Learn l : kit) {
+            if (l.skill.name.equals("Jeer")) a = l.skill;
+            if (l.skill.name.equals("War Chant")) b = l.skill;
+        }
+        if (a == null || b == null) return this;
+        return new UnitDef(this, a, b);
+    }
+
+    /** (S4) A copy with skills a and b in each other's places in the kit and in what it lets go. */
+    private UnitDef(UnitDef c, Skill a, Skill b) {
+        name = c.name;
+        seat = c.seat;
+        w = c.w;
+        threat = c.threat;
+        armour = c.armour;
+        ward = c.ward;
+        rank = c.rank;
+        speed = c.speed;
+        sig = c.sig;
+        List<Learn> k = new ArrayList<>();
+        for (Learn l : c.kit) k.add(new Learn(l.level, l.skill == a ? b : l.skill == b ? a : l.skill));
+        kit = List.copyOf(k);
+        drop = c.drop;
+        List<Skill> go = new ArrayList<>();
+        for (Skill s : c.letsGo) go.add(s == a ? b : s == b ? a : s);
+        letsGo = List.copyOf(go);
+        ai = c.ai;
+        heals = c.heals;
+        undead = c.undead;
+        role = c.role;
+        fromStage = c.fromStage;
+        power = c.power;
+        reaction = c.reaction;
+        trick = c.trick;
+        needs = c.needs;
+        strikeReach = c.strikeReach;
+        weak = c.weak;
+        resist = c.resist;
+        styles = c.styles;
+        trades = c.trades;
+    }
+
     /** The constant with this label ("Draw Deep"); null for no word; an error that lists the labels for an unknown one. */
     private static <E extends Enum<E>> E label(E[] all, String s, String what) {
         if (s == null) return null;

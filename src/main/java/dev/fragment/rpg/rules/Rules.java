@@ -225,6 +225,12 @@ public final class Rules {
      */
     public int REFRAIN, SKALD_SPELL;
     public double VERSE_ON_HIT;
+    /**
+     * (S4) REFRAIN_GRAZE: which failed rolls Refrain answers (REFRAIN 2). 1: a roll that misses any target, and a roll
+     * that only grazes while her pool is full; 2: any miss or graze (S3); 0: a miss alone. JEER_FIRST 1: Jeer at level 1,
+     * War Chant at 3 and let go at 9; 0: S1's kit (UnitDef.played).
+     */
+    public int REFRAIN_GRAZE, JEER_FIRST;
     public double KILL_DRAW, FOLLOW_AT, QUARRY_FACES;
     /** (C6, the model's C5) Chain of Kills: 1, while a Kill Draw's die waits, the shot that will spend it costs no mana. */
     public double KILL_FREE;
