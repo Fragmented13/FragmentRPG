@@ -53,7 +53,7 @@ and 1.2 land; Guard is 2% to 7% of party actions. On screen (`pace 200 play`, De
   split (`GOLD`, `PAY_SPLIT`), a trader, doors that promise (`DOORS=2`), fifteen events as checks on the d20
   (`EVENTS`), `rules/tools/econ_d20.py`. Readings at 300 runs: a hero with allies loses about 12 points to the
   economy at a potion of 25 and about 5 at 15; ten of the fifteen events are false choices because a check
-  almost never fails. E3 (written, not started) mends that and adds camp actions. No Java, no screen, no retune.
+  almost never fails. E3 (at work) mends that and adds camp actions. No Java, no screen, no retune.
 - **The witch's told Chant** (`AURA=2`) and the Zombie's harder stand (`STAND=16`): built, off.
 
 ## Angel's word
@@ -71,7 +71,7 @@ interface uses pieces proven in his game, the old jar kept, anything riskier sta
 and a call made without him is "Claude's call" in the design doc, the old rules one key away; (3) art stays
 basic and our own scripts. Hytale itself is not driven while he is away (the Claude window covers the game).
 
-## Agents (two at work since 09:50 on Dec 17, his time; none of these merged)
+## Agents (three at work since 09:50 to 09:55 on Dec 17, his time; none of these merged)
 New agents with whole prompts each time: resuming one with a long transcript costs several times more. Each
 commits as it goes, so a stop loses little: read its branch before starting the piece again.
 
@@ -80,8 +80,9 @@ commits as it goes, so a stop loses little: read its branch before starting the 
 | `night/m7` | `/home/claude/wt/m7` | C7 and C8 (`docs/prompts.md`, "The Skald's pool"): her ten cards and two evolutions, model then Java, then her weights with the cards in, measured and not set. Agent `aca026d63067b3160` | `.../code/C7-REPORT.md` |
 | `night/j11` | `/home/claude/wt/j11` | R6 (`docs/prompts.md`): the sixth class cell, her moves, "Verses 2" on her plate, a Refrain shown as a second die, Encore on the power button, whole-run tests; nothing changes with her key off. Agent `a3889f7f2c65343c5` | `.../code/R6-REPORT.md` |
 
-Written and not started: E3 (events that can fail, then camp actions; model) and T1 (traits; model, after E3:
-both touch the camp). Reports are in `/home/claude/review-2026-12-16/code/`. Before any merge: read the diff,
+| `night/e2` | `/home/claude/wt/e2` | E3 (`docs/prompts.md`, last section): no flip and no stacked help on an event's die, the fifteen events' answers reworked, then camp actions; model only, no retune. Agent `a9d01631dc291d0cb` | `.../code/E3RUN-REPORT.md` |
+
+Written and not started: T1 (traits; model, after E3: both touch the camp). Reports are in `/home/claude/review-2026-12-16/code/`. Before any merge: read the diff,
 `mvn -o -q package` from fresh reports, `check_d20.py`, `export_d20.py --check`, `odds_d20.py` (20 minutes;
 skipped only when no file under `rules/` changed). A change to the played set makes its eleven fixtures again
 (`rules/results/d20/README.md`), and tests that lean on `Rules.play()` may hold its old content.
