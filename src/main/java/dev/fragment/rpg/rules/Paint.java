@@ -63,8 +63,8 @@ final class Paint {
     /** (R4) A free Strike a row queued: its holder, and the card (or evolution) whose row queued it, for the log. */
     record Free(Unit unit, String card) { }
 
-    /** (C3) An Afterglow a paint queued: its target, and the blow's damage, degree and kept die. */
-    record Glow(Unit tgt, int dmg, int deg, int kept) { }
+    /** (C3) An Afterglow a paint queued: its target, and the blow's damage, degree and kept die; (R5) the card, for the log. */
+    record Glow(Unit tgt, int dmg, int deg, int kept, String card) { }
 
     /** foe(): the enemy loses this action. */
     static final Object LOSE = new Object();
@@ -254,6 +254,7 @@ final class Paint {
                         tgt.cower = 0;
                         if (tgt.hp == 0) tgt.killer = u;
                         say(u, h.card, tgt.name + " burns for " + n + " now (" + tgt.hp + " left)");
+                        log.ticked(u, h.card, tgt, n);      // (R5) for the stage: the number it lands with
                     }
                 }
                 case "end" -> {
@@ -315,7 +316,7 @@ final class Paint {
                     if (!c.free && !queued) c.strikes.add(new Free(u, h.card));
                 }
                 case "afterglow" -> {
-                    if (!c.afterglow) c.glows.add(new Glow(tgt, c.dmg, c.deg, c.kept));      // fired when the move is whole
+                    if (!c.afterglow) c.glows.add(new Glow(tgt, c.dmg, c.deg, c.kept, h.card));      // fired when the move is whole
                 }
                 case "spread" -> {
                     for (String st : d.s() != null ? d.s() : List.<String>of()) {
@@ -348,7 +349,9 @@ final class Paint {
                         say(u, h.card, tgt.name + "'s " + st + " passes to " + f.name);
                     }
                 }
-                case "unmark" -> tgt.marks.remove(u.slot);
+                case "unmark" -> {
+                    if (tgt.marks.remove(u.slot)) log.unmarked(u, h.card, tgt);      // (R5) for the stage: the word leaves with it
+                }
                 case "edge" -> {                // (C6) her next shot keeps the higher of two: Kill Draw's own state
                     if (!u.killdraw) {
                         u.killdraw = true;
