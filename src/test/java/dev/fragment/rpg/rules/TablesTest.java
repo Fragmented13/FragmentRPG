@@ -213,6 +213,26 @@ class TablesTest {
         same(want, Fixtures.collect(out -> Sim.lines(playWith(RANGER), D, 100, RANGERS, out)), "run_lines_ranger.txt");
     }
 
+    /** The Skald (S2), behind her key: a company of hers and a party of four heroes with her in it. */
+    static final String SKALD = "SKALD=1";
+    static final List<String> SKALDS = List.of("Skald/Bear+Wolf+Owl", "Tank+Warrior+Skald+Healer");
+
+    /** The Skald: her runs on seeds 1 and 2, roll by roll, every Refrain, War Chant, Tempo, Anthem and Encore. */
+    @Test
+    void runsWithTheSkaldAreTheModelsLineForLine() {
+        List<String> want = Fixtures.lines("rules", "traces", "d20", "run_log_skald.txt");
+        assertTrue(want.size() > 3000, "the model's run log of the Skald is missing or short");
+        same(want, Fixtures.collect(out -> Sim.runlogSet(playWith(SKALD), D, SKALD, new long[]{1, 2}, SKALDS, out)), "run_log_skald.txt");
+    }
+
+    /** The Skald: the model's first 100 runs of each of her two parties. */
+    @Test
+    void everyRunWithTheSkaldEndsWhereTheModelsDid() {
+        List<String> want = Fixtures.lines("rules", "traces", "d20", "run_lines_skald.txt");
+        assertEquals(200, want.size());
+        same(want, Fixtures.collect(out -> Sim.lines(playWith(SKALD), D, 100, SKALDS, out)), "run_lines_skald.txt");
+    }
+
     /** Each of the model's first 300 runs for each party, one by one: stages cleared, where it lost, potions bought, minutes. */
     @Test
     void everyRunEndsWhereTheModelsDid() {
