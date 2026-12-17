@@ -1,5 +1,915 @@
 {
  "version": 1,
  "note": "Events on the road (the run lane's spec, item 2; prompt E2, Claude's call of Dec 17). An event is a speaker, two short lines and two or three answers, one with no roll. A check names its DC (or is an opposed roll) and who fits: a class, a style or an ally by name, or any. Its four outcomes (crit, hit, graze, miss) and a sure answer's 'do' are lists of words: the model's ev_word() does each; docs/prompts.md and the model's description say what each means. Gold is the party's, split among its heroes. 'pay' is paid when the answer is taken, 'hold' must be held to take it. The model (rules_d20.py) reads this file; event_errors() checks it.",
- "events": []
+ "events": [
+  {
+   "id": "cart",
+   "name": "The Sunken Cart",
+   "speaker": "A carter",
+   "text": [
+    "My cart's sunk to the axles.",
+    "Heave it out and the load is half yours."
+   ],
+   "answers": [
+    {
+     "id": "heave",
+     "text": "Heave",
+     "check": {
+      "dc": 12,
+      "fits": [
+       "Tank",
+       "Warrior",
+       "Bear",
+       "juggernaut"
+      ]
+     },
+     "crit": [
+      {
+       "do": "gold",
+       "n": 30
+      },
+      {
+       "do": "potion",
+       "n": 1
+      }
+     ],
+     "hit": [
+      {
+       "do": "gold",
+       "n": 30
+      }
+     ],
+     "graze": [
+      {
+       "do": "gold",
+       "n": 30
+      },
+      {
+       "do": "hurt",
+       "share": 0.1,
+       "who": "roller"
+      }
+     ],
+     "miss": [
+      {
+       "do": "hurt",
+       "share": 0.15,
+       "who": "roller"
+      }
+     ]
+    },
+    {
+     "id": "leave",
+     "text": "Leave it",
+     "do": []
+    }
+   ]
+  },
+  {
+   "id": "toll",
+   "name": "The Rope Toll",
+   "speaker": "A bridge keeper",
+   "text": [
+    "This rope bridge is mine.",
+    "Fifteen gold to cross."
+   ],
+   "answers": [
+    {
+     "id": "pay",
+     "text": "Pay 15",
+     "pay": {
+      "gold": 15
+     },
+     "do": []
+    },
+    {
+     "id": "bluff",
+     "text": "Bluff",
+     "check": {
+      "dc": 15,
+      "fits": [
+       "Skald",
+       "Warrior",
+       "seer"
+      ]
+     },
+     "crit": [
+      {
+       "do": "gold",
+       "n": 10
+      }
+     ],
+     "hit": [],
+     "graze": [
+      {
+       "do": "dice",
+       "n": 1
+      }
+     ],
+     "miss": [
+      {
+       "do": "pay_or",
+       "n": 25,
+       "else": [
+        {
+         "do": "ambush"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shrine",
+   "name": "The Weeping Shrine",
+   "speaker": "A stone saint",
+   "text": [
+    "Water runs from the saint's stone eyes.",
+    "Kneel, and it may answer."
+   ],
+   "answers": [
+    {
+     "id": "kneel",
+     "text": "Kneel",
+     "check": {
+      "dc": 12,
+      "fits": [
+       "Healer",
+       "Skald",
+       "dawn"
+      ]
+     },
+     "crit": [
+      {
+       "do": "heal",
+       "share": 0.3,
+       "who": "each"
+      },
+      {
+       "do": "flip",
+       "n": 1,
+       "who": "each"
+      }
+     ],
+     "hit": [
+      {
+       "do": "heal",
+       "share": 0.2,
+       "who": "each"
+      }
+     ],
+     "graze": [
+      {
+       "do": "heal",
+       "share": 0.2,
+       "who": "each"
+      },
+      {
+       "do": "mana",
+       "share": -0.5,
+       "who": "roller"
+      }
+     ],
+     "miss": [
+      {
+       "do": "mana",
+       "share": -0.5,
+       "who": "roller"
+      }
+     ]
+    },
+    {
+     "id": "pass",
+     "text": "Walk past",
+     "do": []
+    }
+   ]
+  },
+  {
+   "id": "dicers",
+   "name": "The Trork Dicers",
+   "speaker": "A Trork dicer",
+   "text": [
+    "Two Trorks squat over a pair of bones.",
+    "Twenty gold says you roll lower."
+   ],
+   "answers": [
+    {
+     "id": "stake",
+     "text": "Stake 20",
+     "hold": {
+      "gold": 20
+     },
+     "check": {
+      "opposed": true,
+      "fits": []
+     },
+     "crit": [
+      {
+       "do": "gold",
+       "n": 60
+      }
+     ],
+     "hit": [
+      {
+       "do": "gold",
+       "n": 40
+      }
+     ],
+     "graze": [],
+     "miss": [
+      {
+       "do": "gold",
+       "n": -20
+      }
+     ]
+    },
+    {
+     "id": "walk",
+     "text": "Walk on",
+     "do": []
+    }
+   ]
+  },
+  {
+   "id": "owl",
+   "name": "The Caged Owl",
+   "speaker": "A caged owl",
+   "text": [
+    "An owl beats its wings in a trapper's cage.",
+    "Free it, and it may show you the way."
+   ],
+   "answers": [
+    {
+     "id": "free",
+     "text": "Free it",
+     "check": {
+      "dc": 13,
+      "fits": [
+       "Owl",
+       "Ranger",
+       "Mage"
+      ]
+     },
+     "crit": [
+      {
+       "do": "doors",
+       "n": 3
+      }
+     ],
+     "hit": [
+      {
+       "do": "doors",
+       "n": 2
+      }
+     ],
+     "graze": [
+      {
+       "do": "doors",
+       "n": 1
+      },
+      {
+       "do": "hurt",
+       "share": 0.1,
+       "who": "roller"
+      }
+     ],
+     "miss": [
+      {
+       "do": "ambush"
+      }
+     ]
+    },
+    {
+     "id": "leave",
+     "text": "Leave it",
+     "do": []
+    }
+   ]
+  },
+  {
+   "id": "forge",
+   "name": "The Cold Forge",
+   "speaker": "An old smith",
+   "text": [
+    "The forge is cold, the whetstone still true.",
+    "Sharpen, or sit by the ashes a while?"
+   ],
+   "answers": [
+    {
+     "id": "whet",
+     "text": "Sharpen",
+     "check": {
+      "dc": 12,
+      "fits": [
+       "Warrior",
+       "Tank",
+       "juggernaut"
+      ]
+     },
+     "crit": [
+      {
+       "do": "edge",
+       "who": "each"
+      },
+      {
+       "do": "heal",
+       "share": 0.1,
+       "who": "each"
+      }
+     ],
+     "hit": [
+      {
+       "do": "edge",
+       "who": "each"
+      }
+     ],
+     "graze": [
+      {
+       "do": "edge",
+       "who": "roller"
+      }
+     ],
+     "miss": [
+      {
+       "do": "status",
+       "s": "stagger",
+       "who": "roller"
+      }
+     ]
+    },
+    {
+     "id": "rest",
+     "text": "Rest",
+     "do": [
+      {
+       "do": "heal",
+       "share": 0.1,
+       "who": "each"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bones",
+   "name": "The Bone Heap",
+   "speaker": "A rattle in the dark",
+   "text": [
+    "A heap of bones, a satchel under it.",
+    "Something in the heap still twitches."
+   ],
+   "answers": [
+    {
+     "id": "search",
+     "text": "Search",
+     "check": {
+      "dc": 15,
+      "fits": [
+       "Healer",
+       "Wolf",
+       "Bear",
+       "crusader",
+       "dawn"
+      ]
+     },
+     "crit": [
+      {
+       "do": "food",
+       "n": 2
+      }
+     ],
+     "hit": [
+      {
+       "do": "food",
+       "n": 1
+      }
+     ],
+     "graze": [
+      {
+       "do": "food",
+       "n": 1
+      },
+      {
+       "do": "join",
+       "name": "Zombie"
+      }
+     ],
+     "miss": [
+      {
+       "do": "join",
+       "name": "Zombie"
+      },
+      {
+       "do": "join",
+       "name": "Ghoul"
+      }
+     ]
+    },
+    {
+     "id": "burn",
+     "text": "Burn it",
+     "do": []
+    }
+   ]
+  },
+  {
+   "id": "hermit",
+   "name": "The Hermit's Lesson",
+   "speaker": "A hermit",
+   "text": [
+    "Sit. I have one lesson,",
+    "and very little patience."
+   ],
+   "answers": [
+    {
+     "id": "listen",
+     "text": "Listen",
+     "check": {
+      "dc": 15,
+      "fits": [
+       "Mage",
+       "Skald",
+       "fire",
+       "ice"
+      ]
+     },
+     "crit": [
+      {
+       "do": "fourth",
+       "who": "each"
+      }
+     ],
+     "hit": [
+      {
+       "do": "reroll",
+       "who": "each"
+      }
+     ],
+     "graze": [
+      {
+       "do": "reroll",
+       "who": "each"
+      },
+      {
+       "do": "mana",
+       "share": -0.15,
+       "who": "each"
+      }
+     ],
+     "miss": [
+      {
+       "do": "mana",
+       "share": -0.25,
+       "who": "each"
+      }
+     ]
+    },
+    {
+     "id": "go",
+     "text": "Go",
+     "do": []
+    }
+   ]
+  },
+  {
+   "id": "tunnel",
+   "name": "The Fallen Tunnel",
+   "speaker": "A miner",
+   "text": [
+    "The tunnel's come down.",
+    "Dig through, or take the long way round?"
+   ],
+   "answers": [
+    {
+     "id": "dig",
+     "text": "Dig",
+     "check": {
+      "dc": 15,
+      "fits": [
+       "Tank",
+       "Bear",
+       "warden"
+      ]
+     },
+     "crit": [
+      {
+       "do": "food",
+       "n": 1
+      }
+     ],
+     "hit": [],
+     "graze": [
+      {
+       "do": "hurt",
+       "share": 0.1,
+       "who": "each"
+      }
+     ],
+     "miss": [
+      {
+       "do": "no_breather"
+      },
+      {
+       "do": "dice",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "id": "round",
+     "text": "Go round",
+     "do": [
+      {
+       "do": "no_breather"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "den",
+   "name": "The Wolf Den",
+   "speaker": "A shepherd",
+   "text": [
+    "Wolves sleep across the path.",
+    "Creep past, or wake them on your terms."
+   ],
+   "answers": [
+    {
+     "id": "slip",
+     "text": "Creep past",
+     "check": {
+      "dc": 13,
+      "fits": [
+       "Wolf",
+       "Ranger",
+       "seer"
+      ]
+     },
+     "crit": [
+      {
+       "do": "food",
+       "n": 1
+      }
+     ],
+     "hit": [],
+     "graze": [
+      {
+       "do": "join",
+       "name": "Wolf"
+      }
+     ],
+     "miss": [
+      {
+       "do": "elite"
+      },
+      {
+       "do": "join",
+       "name": "Wolf"
+      },
+      {
+       "do": "join",
+       "name": "Wolf"
+      }
+     ]
+    },
+    {
+     "id": "wake",
+     "text": "Wake them",
+     "do": [
+      {
+       "do": "join",
+       "name": "Wolf"
+      },
+      {
+       "do": "join",
+       "name": "Wolf"
+      },
+      {
+       "do": "food",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "spring",
+   "name": "The Rock Spring",
+   "speaker": "A water seller",
+   "text": [
+    "Clear water wells from the rock.",
+    "Drink your fill, or bottle it?"
+   ],
+   "answers": [
+    {
+     "id": "drink",
+     "text": "Drink",
+     "do": [
+      {
+       "do": "heal",
+       "share": 0.3,
+       "who": "each"
+      }
+     ]
+    },
+    {
+     "id": "bottle",
+     "text": "Bottle it",
+     "check": {
+      "dc": 13,
+      "fits": [
+       "Healer",
+       "Owl",
+       "Mage"
+      ]
+     },
+     "crit": [
+      {
+       "do": "potion",
+       "n": 2
+      }
+     ],
+     "hit": [
+      {
+       "do": "potion",
+       "n": 1
+      }
+     ],
+     "graze": [
+      {
+       "do": "potion",
+       "n": 1
+      },
+      {
+       "do": "hurt",
+       "share": 0.1,
+       "who": "roller"
+      }
+     ],
+     "miss": [
+      {
+       "do": "status",
+       "s": "chill",
+       "who": "roller"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "runaway",
+   "name": "The Trork Runaway",
+   "speaker": "A Trork runaway",
+   "text": [
+    "A Trork with a pack of stolen goods.",
+    "Keep quiet and I'll sell you cheap."
+   ],
+   "answers": [
+    {
+     "id": "bargain",
+     "text": "Bargain",
+     "check": {
+      "dc": 15,
+      "fits": [
+       "Skald",
+       "Ranger",
+       "Wolf"
+      ]
+     },
+     "crit": [
+      {
+       "do": "price",
+       "share": 0.5
+      },
+      {
+       "do": "food",
+       "n": 1
+      }
+     ],
+     "hit": [
+      {
+       "do": "price",
+       "share": 0.5
+      }
+     ],
+     "graze": [
+      {
+       "do": "price",
+       "share": 0.25
+      },
+      {
+       "do": "dice",
+       "n": 1
+      }
+     ],
+     "miss": [
+      {
+       "do": "ambush"
+      }
+     ]
+    },
+    {
+     "id": "drive",
+     "text": "Drive him off",
+     "do": []
+    }
+   ]
+  },
+  {
+   "id": "pot",
+   "name": "The Witch's Pot",
+   "speaker": "An empty hut",
+   "text": [
+    "A pot bubbles on a dead fire.",
+    "It smells of luck, and of something else."
+   ],
+   "answers": [
+    {
+     "id": "taste",
+     "text": "Taste it",
+     "check": {
+      "dc": 15,
+      "fits": [
+       "Healer",
+       "Mage",
+       "ice"
+      ]
+     },
+     "crit": [
+      {
+       "do": "flip",
+       "n": 2,
+       "who": "each"
+      }
+     ],
+     "hit": [
+      {
+       "do": "flip",
+       "n": 1,
+       "who": "each"
+      }
+     ],
+     "graze": [
+      {
+       "do": "flip",
+       "n": 1,
+       "who": "roller"
+      },
+      {
+       "do": "status",
+       "s": "chill",
+       "who": "roller"
+      }
+     ],
+     "miss": [
+      {
+       "do": "status",
+       "s": "chill",
+       "who": "each"
+      }
+     ]
+    },
+    {
+     "id": "tip",
+     "text": "Tip it over",
+     "do": []
+    }
+   ]
+  },
+  {
+   "id": "keeper",
+   "name": "The Hooded Keeper",
+   "speaker": "A hooded keeper",
+   "text": [
+    "Feed me, and the Dungeon forgets you.",
+    "Or dice with me for more."
+   ],
+   "answers": [
+    {
+     "id": "feed",
+     "text": "Give a food",
+     "pay": {
+      "food": 1
+     },
+     "do": [
+      {
+       "do": "dice",
+       "n": -1
+      }
+     ]
+    },
+    {
+     "id": "dice",
+     "text": "Dice with him",
+     "check": {
+      "dc": 18,
+      "fits": [
+       "Skald",
+       "Owl",
+       "seer"
+      ]
+     },
+     "crit": [
+      {
+       "do": "dice",
+       "n": -3
+      }
+     ],
+     "hit": [
+      {
+       "do": "dice",
+       "n": -2
+      }
+     ],
+     "graze": [
+      {
+       "do": "dice",
+       "n": -1
+      },
+      {
+       "do": "food",
+       "n": -1
+      }
+     ],
+     "miss": [
+      {
+       "do": "dice",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "id": "walk",
+     "text": "Walk on",
+     "do": []
+    }
+   ]
+  },
+  {
+   "id": "climber",
+   "name": "The Fallen Climber",
+   "speaker": "A climber's raven",
+   "text": [
+    "A climber lies where the rope gave way.",
+    "His pack is still full."
+   ],
+   "answers": [
+    {
+     "id": "search",
+     "text": "Search the pack",
+     "check": {
+      "dc": 12,
+      "fits": [
+       "any"
+      ]
+     },
+     "crit": [
+      {
+       "do": "gold",
+       "n": 40
+      }
+     ],
+     "hit": [
+      {
+       "do": "gold",
+       "n": 25
+      }
+     ],
+     "graze": [
+      {
+       "do": "gold",
+       "n": 25
+      },
+      {
+       "do": "join",
+       "name": "Ghoul"
+      }
+     ],
+     "miss": [
+      {
+       "do": "join",
+       "name": "Ghoul"
+      },
+      {
+       "do": "ambush"
+      }
+     ]
+    },
+    {
+     "id": "bury",
+     "text": "Bury him",
+     "do": [
+      {
+       "do": "flip",
+       "n": 1,
+       "who": "each"
+      }
+     ]
+    }
+   ]
+  }
+ ]
 }
