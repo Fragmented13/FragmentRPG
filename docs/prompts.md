@@ -1142,3 +1142,86 @@ whose failure always costs something is the draft's line). Behind `EVENTS` 1, th
 - Readings (300 runs, the four parties of E1): clear rate and minutes; events met a run; each answer's share (over
   85% is a false choice: list those events); each degree's share; gold, food, health and potions in and out by
   event; what an event costs or pays on average against the fight it stands in for. No retune.
+
+## Traits in the model: marks and scars a hero earns (prompt T1; Claude's call, Dec 17)
+
+**Why**: Angel, Dec 16: "New traits". The growth lane's spec is `docs/review-2026-12-16/growth/SPEC.md` §4 (its
+tables are the draft this prompt changes) and §0 (paint, never push; growth as data). Nothing of it is built.
+
+**What a trait is.** A lasting line on one hero: a **mark** helps, a **scar** hinders. A hero earns one from what
+happened to that hero in a run, as the log can count it. Allies hold none.
+
+**The rule, as built** (behind `TRAITS` 1; the default 0 moves no draw and keeps every fixture byte for byte;
+every new key is held from the export, as E1's are):
+- A hero holds at most `MARK_MAX` 2 marks and `SCAR_MAX` 2 scars. A new one past that replaces the oldest of its
+  kind. A hero never holds the same trait twice.
+- A trait is earned by a **deed**: a count per hero that reaches a number, over the run or inside one fight (the
+  evolutions' deed counters, `cdeeds`, are the pattern: widen them, do not build a second engine). It is given
+  at the end of a fight that was won, with a log line ("Mage earns Clear Head"). A fight that was lost gives no
+  scar and counts no deed toward one, so a loss cannot spiral; the one trait a lost fight gives is Hard Lesson.
+- A scar leaves when its own clearing deed is done (a log line), and with `GOLD` the trader sells the clearing of
+  one scar for `SCAR_PRICE` 30 of the party's gold (the simulated player buys it when no potion or food is
+  wanted first).
+- **The lock** (`LOCK` 1): once a run a hero may lock one mark. A locked mark is never replaced and is the one
+  thing that goes home: `run()` takes `kept` (seat: mark id; the tools pass none) and returns each hero's locked
+  mark. The simulated player locks the first mark a hero earns. No other trait outlasts the run.
+- Left out and said so: a scar taken by choice as a run starts for more mastery (mastery is not in the model).
+- **Traits are data.** `rules/content/traits.json` with its loader and checker, as the cards have: an id, mark or
+  scar, one line of text of eight words at most with faces as numerals, `earn` (the deed, its count, run or
+  fight), for a scar `clear`, and what it does as a card's rank says it: `mods` through `param`/`sparam` and
+  `paints` through the verbs `paint` already has. A trait's paints follow the cards' stacking (like paints on one
+  face keep the larger). Where a trait needs a word the verbs lack, add the verb once, for cards too.
+- **Paint, never push**: a trait changes what a face does once rolled, or rations a tool (a flip, a d4, a second
+  die kept), and never adds to a roll or lowers Armour or Ward. Crit faces stay capped at 17.
+
+**The twenty**, from the spec's tables with these changes. Names are our own: any name here that you know as a
+perk, quirk, feat or trait of another game or of the tabletop game gets a new plain name, listed in the report.
+
+| Mark | Earned by | Rule |
+|---|---|---|
+| Greatfeller | the killing blow on a mini-boss or boss | against a mini-boss or boss, crit one face lower |
+| First Foot | first to act in 5 fights | the order roll keeps the higher of two dice |
+| Grave-Warden | 10 undead destroyed | a blow's status lands on an undead on a graze as well |
+| Lucky Streak | three natural 20s in a run | one more flip a rest |
+| Stoic | a crit survived | the first crit on you each fight is a hit |
+| Back to the Wall | a fight won under a tenth of your health | once a fight, under a third, your next roll takes a d4 |
+| Clear Head | 3 fights ended at full mana | each fight starts with 20% more mana |
+| Shield-Friend | 5 blows meant for an ally taken by you (a Taunt, a cover, a goad) | once a fight, a blow that would fell an ally beside you is a graze |
+| Nerve | 5 sidesteps in a run | one more sidestep a rest |
+| Beastwise | 8 Wolves killed | against Wolves and Bears, crit one face lower |
+| Hard Lesson | a boss or mini-boss fight lost and tried again | against that creature a natural 1 is a graze, not a miss |
+| Iron Gut | 10 potions drunk in a run | potions heal 25% more |
+
+| Scar | Earned by | Rule | Cleared by |
+|---|---|---|---|
+| Shaken | fell twice in one fight | your first roll each fight keeps the lower of two | a fight won without falling |
+| Fumbler | three natural 1s in one fight | a 2 also reads as a natural 1 | two crits in one fight |
+| Haunted | felled by an undead | undead crit you one face lower | an undead destroyed by your crit |
+| Spent | out of mana in 3 fights | 15% less mana | 2 fights ended at half mana or more |
+| Rattled | cowered or lost a turn to a status twice | the order roll keeps the lower of two | first to act in 2 fights |
+| Limp | felled by a blow from the back rank | one sidestep fewer a rest | a camp with food |
+| Butterfingers | a potion drunk at nine tenths of health or more | potions heal 20% less | 3 fights with no potion |
+| Bitter | your class's reaction missed its chance 5 times | it fires once a fight only | it fires 3 times in one fight |
+
+A rule here that the model cannot say within about thirty lines of its own, or a deed the log cannot count, is
+replaced by one of the same theme that it can, and the swap is listed. Bitter's reaction is the class's own
+(Payback, Afterglow, Vigil, the Tank's cover or Taunt answer, the Ranger's Follow Shot, the Skald's Refrain when
+`SKALD` is on); a class with none gets no Bitter. Counts are first guesses: move a count when a trait is earned in
+under 5% or over 60% of runs, and say the count used and why.
+
+**The simulated player**: its rules for the lock, for buying a clearing, and for any trait that asks a choice,
+written down in words in the model's description.
+
+**Draws**: where each new draw sits in the description's order (a second order die, a d4, a second first roll).
+
+**Proof**: checks on loaded dice for the engine (the caps, the oldest replaced, a locked mark kept, a lost fight
+gives no scar, `kept` in and out, the trader's clearing) and one for each trait's earning, rule and clearing;
+`check_d20.py` passes; `export_d20.py --check` current with every new key held; with `TRAITS=0` the existing
+fixtures are byte for byte (run their commands); two new fixtures (`run_log_traits` seeds 1 and 2,
+`run_lines_traits` 100 runs, `SET=play TRAITS=1`, coop and solo) with their README lines; nothing under `src/`.
+
+**Readings** (a small tool, `rules/tools/traits_d20.py`; 300 runs a party; coop, solo, Tank and Healer each with
+Bear, Wolf and Owl, the Ranger with the same): traits a hero holds at a run's end (the aim: 2 to 3 earned in a
+full run, a scar held at the end in about half of runs); each trait's share of runs it is earned in, and for a
+scar how it left (its deed, gold, never); the clear rate with `TRAITS` on against off (the aim: within 3 points,
+which at 300 runs is inside the noise, so say so); the same with each hero starting with a kept mark. No retune.
