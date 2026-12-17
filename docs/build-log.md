@@ -3488,3 +3488,55 @@ Healer alone is still slow (122 to 183 minutes); a class twice and one hero in f
 A lesson: a rule that asks the player for an answer has to leave a whole round to give it, and what the
 simulated player is made to do has to be measured against letting it choose. Both were cheap to try with a
 trial switch before anything was built, and the built version then matched the trial to the decimal.
+
+## 2026-12-16, 18:20 to 19:00 Central: 0.5.0, the Ranger offered, installed (booted, not seen); the Skald's core built and far too weak
+
+No new word from Angel: the mandate of 00:35 and his "Continue" at 17:17 (his time) stand.
+
+- **R3 merged** (`967bc2b`; the agent's report is `/home/claude/review-2026-12-16/code/R3-REPORT.md`): with `RANGER`
+  on, the class question has a fifth cell (`Road.classes(k)`), and whole runs play as the Ranger through the road,
+  the stage and the HUD's command builder. Her Strike is a shot because the rules give it an arrow's reach (the
+  class's name is never tested); Aimed Shot, Pinning Shot and Piercing Shot take the bolt template and fly
+  `Arrow_Crude` as the Skeleton Archer's Shot does, landing as `Rpg_Prop_Arrow_Hit`; Piercing Shot is one flight
+  that hits two; Arrow Rain and Skyfall take the wave template; Quarry is thrown at an enemy with the ward's timing
+  and puts "quarry" on that plate. "Steady", "Kill Draw" and the Follow Shot (played as Payback's Strike is) are
+  told. `Input` aims Quarry as an attack; the Steady cell arms it for the turn's shot; `Deck` says what each of her
+  moves does. `stage.json` `standInBy` gives her the Skeleton Archer's role; every other class keeps the stand-in.
+  No rule, fixture or markup changed in R3.
+- **Read in place for it** (0.8.1's `Assets.zip`, this session): `Skeleton_Archer.json` and `Skeleton_Fighter.json`
+  both have `Parent: Skeleton` and no animation sets of their own; `Skeleton.json` has `Sleep`, `Laydown` and
+  `Death`. So her stand-in lies as the others' does. In `docs/tech-notes.md`.
+- **Her weights** (Java simulator, 0.4.0's set with `RANGER=1` and her cards): at a plain 1 she read 54.4, 20.9,
+  65.3 and 43.8% (Mixed, Wolves, Pack, Bears; 1,000 runs). Each company was measured at 0.7, 0.8, 0.9, 0.95 and 1.0;
+  set 0.96, 0.845, 0.99, 0.92. Her seat among several heroes stays a plain 1: in the Mage's seat she read 68.1% at
+  1,000 runs. Aimed Shot stays 1.7 (2.0 read 12 to 17 points better alone in the model at 300 runs, but the weights
+  level her alone and in a party she already clears what the Mage does).
+- **0.5.0** (commit `0af8743`): `RANGER` 1, `SEAT_W.Ranger` 1.0 and the four `SEAT_LONE.Ranger/...` in `play`. Of
+  the eleven fixtures made again only her two differ; with `RANGER` at 0 the set plays 0.4.0's game. Read with the
+  set: alone 67.0, 66.0, 66.5, 66.3% at 2,000 runs (116, 98, 107 and 130 minutes a run); Tank, Warrior, Ranger,
+  Healer 68.1%; Tank, Warrior, Mage, Ranger 58.4%; Tank, Ranger, Mage, Healer 39.6% (one hero in front of three);
+  with Bear and Owl beside the Warrior 75.2, the Tank 71.1, the Healer 61.1, the Mage 50.8; four heroes without her
+  69.4% as before. 452 tests, 0 failures from fresh reports; `check_d20.py` 3,928 pass; `export_d20.py --check`
+  current; `odds_d20.py` 24,480 rolls, 0 differ. Jar sha256
+  `5a60cf7c0091b24770e04c02f38bc235ab9e52d9bdc28033d0a62bda452c8a71` (8,588,601 bytes), the same on the PC.
+  Validation boot exit 0, no FAIL line. Full boot on a copy of RPGTEST exit 0 with `Loaded pack: Fragment:RPG from
+  FragmentRPG-0.5.0-a.jar`, `FragmentRPG 0.5.0: ...`, `Enabled plugin Fragment:RPG`, `Shutdown completed!`. Every
+  world's newest log ended closed. **Installed at 18:57 Central** as `UserData/Mods/FragmentRPG-0.5.0.jar`; 0.4.0
+  moved to `FragmentDev/old_versions/`. **Not seen in his game.** The client parses nothing new: five of the bar's
+  nine cells, kit textures of 0.3.1's kind, a template, a prop and a role every build has played.
+- **Found by R3, not mended**: a card's free Strike is not told on the stage at all, for any class (the damage shows
+  at the next sync); Payback's pattern, which the Follow Shot now uses, would carry it.
+- **The Skald's core** (S1 and S2 on `night/m6`, not merged: `e37b1fa`, `bc7092b`, `88c40b0`, `7db0df7`; report
+  `S1-REPORT.md`): the class behind `SKALD=0` in the model and in Java as the classes lane's spec has her, with War
+  Chant's kind named `verse` (the witch's told Chant holds `chant`). 463 tests on that branch, `check_d20.py` 3,955.
+  **She is far too weak**: alone 0.8, 0.0, 6.6 and 0.1% (Java, 1,000 runs); Tank, Warrior, Skald, Healer 30.4%;
+  the Verses themselves are worth 0 to 8 points to a party (about 2 in 3 spent make a hit). Her own damage is low,
+  and the simulated player never picks War Chant or Tempo. A graze lifted to a hit is worth half a blow on a fifth
+  of the party's rolls, so the d4 as designed has a low ceiling whatever her numbers.
+- **The Skald's pool** is written as a prompt (`docs/prompts.md`, last section, C7 and C8), a draft that waits on
+  her rule.
+
+Open: the Skald's rule (see `docs/status.md`); the cards' free Strikes on the stage; the rest of the status's list.
+
+A lesson: a support's worth has a ceiling set by how often its tool can fire and what one firing changes. Work
+that out on paper before a class is built: a d4 on a near miss could never be worth a seat.

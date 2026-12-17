@@ -1191,7 +1191,7 @@ Guard is 2% to 7% of the party's actions. The review hoped for 10% to 15%. The b
 
 ## The Ranger (Claude's call, Dec 16; yours to overrule)
 
-The Ranger is a fifth class. She stands in the back rank and shoots any enemy from there. Her rules, her cards and her pictures are built behind a key (`RANGER`). With the key on she is the fifth cell of the class question, and her moves play on the stage as shots from where she stands.
+The Ranger is a fifth class. She stands in the back rank and shoots any enemy from there. Her rules, her cards and her pictures are built behind a key (`RANGER`). Since 0.5.0 the key is on in the set that plays: she is the fifth cell of the class question, and her moves play on the stage as shots from where she stands.
 
 ### Her numbers and her skills
 
