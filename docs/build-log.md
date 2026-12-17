@@ -3695,3 +3695,34 @@ on; the design doc has no section yet for the Skald's rules or the economy (both
 A lesson: an optional roll needs a real chance to fail and a sure answer worth taking, or it is a button, not a
 choice. Three small helps (two dice, a d4, a flip) each looked fair alone and together made a check that fails
 one time in thirty. Count the stacked odds before writing the content that hangs on them.
+
+## 2026-12-17, 08:55 to 09:40 Central: the Skald plays through the stage (off); a checklist tab for his first runs back; traits started
+
+- No new word from Angel. Nothing below was booted, staged or installed, and no Hytale file was read.
+- **R6 merged** (`3196283`; report `R6-REPORT.md`): with `SKALD` on in a copy of the played rules a whole run
+  plays as her through the road, the stage and the HUD's command builder: the sixth class cell; her moves on
+  templates the game already plays (Strike and Jeer as bolts, Dirge a wave, War Chant, Rousing Air and Anthem the
+  party's, Tempo thrown to an ally); her pool as the first word of her tag ("Verses 2"; "VERSES 3+1" where the
+  row is short); a Refrain as a second die on the ribbon ("Refrain 14 · needs 11") after a beat of 400 ms with
+  "Refrain" said over her; "tempo" and "anthem" on their holders; Encore on the power button; Deck's lines; the
+  Tee's four forwards. No rule changed. **Read here on the merged tree**: 511 tests, 0 failures; export current;
+  `PlateTruthTest` reads 0 disagreements and 0 net syncs for the eleven played parties (35,417 and 34,693 asks,
+  the counts of before) and for her two companies (6,037 and 4,911 asks); `SkaldPlayTest`: 10 runs, 188 fights,
+  854 of her moves, 304 Refrains told with two dice (the second stood in 232). The agent read the pace and the
+  cues of five seeds byte for byte against main with her key off.
+- **What the whole runs say of her kit**: of her 854 moves 544 are Jeer, 157 Dirge, 95 Strike, 17 Anthem, 5
+  Rousing Air, 1 Tempo and 1 War Chant. The simulated player has no use for Tempo (its turn is worth more than
+  the mana it saves an ally) or War Chant (Encore fills the pool for nothing). **Next for her, Claude's call**:
+  Tempo also makes the ally Strike at once, so the turn is not lost; then her cards' tellings on the stage and
+  her weights. She is not offered until every button of hers is worth pressing.
+- **A new tab in the design doc, "What to try first"** (file `5a8e0c32-d9f1`, body `d717362b-c0fd`, rev 10, placed
+  third; copy `docs/design/what-to-try-first.md`): three runs of about ten minutes for his first time back on
+  0.5.3 or later, each line a box to tick. Each line was checked here against the rules or the code: `/rpg skip`
+  takes a stage from 2 to 27; level 3 is at stage 5, 5 at 9, 7 at 12, 9 at 16; Follow Shot answers a blow that
+  leaves a foe alive under a fifth of its health; an enemy's card opens by a click on its plate before a move is
+  picked.
+- **Four agents at work**: C7 and C8 (her cards, `night/m7`), E3 (events that can fail, camp actions,
+  `night/e2`), T1 (traits in the model, `night/t1`, started 10:37 his time; it touches the camp and the trader
+  with one line each, because E3 is rewriting them).
+
+Open: as the entry before, and her Tempo.

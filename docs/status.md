@@ -1,7 +1,7 @@
 # Where FragmentRPG stands
 
 Rewritten whole at the end of every session and at each big step of a long one (the `log-session` skill).
-Last written: 2026-12-17, 09:55 Angel's time (his last word: 07:37, below).
+Last written: 2026-12-17, 10:40 Angel's time (his last word: 07:37, below).
 
 ## Installed in Angel's game
 - **0.5.0**, installed Dec 16 at 19:57 his time with every world closed (sha256 `5a60cf7c...8a71`, 8,588,601
@@ -43,12 +43,13 @@ and 1.2 land; Guard is 2% to 7% of party actions. On screen (`pace 200 play`, De
   Mage's staff before); the Skald's twelve pictures are in the kit. Nothing new for the client to parse.
   Main has moved past it (the Skald's kit, behind her key). **When the PC is back: build main under a new
   version, stage, both boots, install**, and say so in the chat.
-- **The Skald**, on main behind `SKALD=0` (model and Java; main `6842cb8`: 501 tests, `check_d20.py` 4,191, odds
-  73,440 rolls 0 differ). Kit since S4: Jeer at level 1 (1.4), War Chant at 3 (let go at 9), Rousing Air, Tempo,
-  Dirge (1.0); a Verse rolls a missed party roll again, a grazed one only while her pool is full. Read Dec 17:
-  43.9% in the Mage's seat with no weight of hers, four heroes 69.4%. Fitted by the agent, not set: her seat
-  0.426 (67.1%), alone 0.786, 0.668, 0.835, 0.734 (66% to 71%, on a steep slope). Her cards and her stage are at
-  work (below). War Chant is a dead button (0.19 a run).
+- **The Skald**, on main behind `SKALD=0`: her rules (model and Java) and, since R6, her way through the stage,
+  the road and the HUD (main `3196283`: 511 tests, 0 failures; `PlateTruthTest` 0 for her two companies). Kit:
+  Jeer at level 1 (1.4), War Chant at 3 (let go at 9), Rousing Air, Tempo, Dirge (1.0); a Verse rolls a missed
+  party roll again, a grazed one only while her pool is full. 43.9% in the Mage's seat with no weight of hers,
+  four heroes 69.4%; fitted by an agent, not set: her seat 0.426, alone 0.67 to 0.84. **Not offered yet**: of 854
+  moves in ten runs 544 are Jeer, 1 is Tempo and 1 War Chant. Next: Tempo also makes the ally Strike at once
+  (Claude's call), her cards (at work), their tellings on the stage, her weights.
 - **The run's economy**, on main in the model only, every key off and held from the export: gold as the party's,
   split (`GOLD`, `PAY_SPLIT`), a trader, doors that promise (`DOORS=2`), fifteen events as checks on the d20
   (`EVENTS`), `rules/tools/econ_d20.py`. Readings at 300 runs: a hero with allies loses about 12 points to the
@@ -71,28 +72,28 @@ interface uses pieces proven in his game, the old jar kept, anything riskier sta
 and a call made without him is "Claude's call" in the design doc, the old rules one key away; (3) art stays
 basic and our own scripts. Hytale itself is not driven while he is away (the Claude window covers the game).
 
-## Agents (three at work since 09:50 to 09:55 on Dec 17, his time; none of these merged)
+## Agents (three at work since 09:50 to 10:37 on Dec 17, his time; none of these merged)
 A new agent with a whole prompt each time (resuming a long one costs more). Each commits as it goes: read its branch.
 
 | Branch | Worktree | Work | Report when done |
 |---|---|---|---|
 | `night/m7` | `/home/claude/wt/m7` | C7 and C8 (`docs/prompts.md`, "The Skald's pool"): her ten cards and two evolutions, model then Java, then her weights with the cards in, measured and not set. Agent `aca026d63067b3160` | `.../code/C7-REPORT.md` |
-| `night/j11` | `/home/claude/wt/j11` | R6 (`docs/prompts.md`): the sixth class cell, her moves, "Verses 2" on her plate, a Refrain shown as a second die, Encore on the power button, whole-run tests; nothing changes with her key off. Agent `a3889f7f2c65343c5` | `.../code/R6-REPORT.md` |
-
 | `night/e2` | `/home/claude/wt/e2` | E3 (`docs/prompts.md`, last section): no flip and no stacked help on an event's die, the fifteen events' answers reworked, then camp actions; model only, no retune. Agent `a9d01631dc291d0cb` | `.../code/E3RUN-REPORT.md` |
 
-Written and not started: T1 (traits; model, after E3: both touch the camp). Reports are in `/home/claude/review-2026-12-16/code/`. Before any merge: read the diff,
+| `night/t1` | `/home/claude/wt/t1` | T1 (`docs/prompts.md`): marks and scars a hero earns, as data, behind `TRAITS`; model only; one line each in the camp and the trader. Agent `a0799367fc5f7c03b` | `.../code/T1-REPORT.md` |
+
+Reports are in `/home/claude/review-2026-12-16/code/`. Before any merge: read the diff,
 `mvn -o -q package` from fresh reports, `check_d20.py`, `export_d20.py --check`, `odds_d20.py` (20 minutes;
 skipped only when no file under `rules/` changed). A change to the played set makes its eleven fixtures again
 (`rules/results/d20/README.md`), and tests that lean on `Rules.play()` may hold its old content.
 
 ## Next, in order
-1. **The Skald**: the two hand-backs; then what her cards ask of the stage (a second Verse on one roll, a Verse
-   kept, Last Stanza's graze), her weights set from a fresh fit, `SKALD` on in `play` with its fixtures, the d20
-   tab's section first, a build (0.6.0).
+1. **The Skald**: her cards' hand-back; then one more piece (Tempo's Strike, what her cards ask of the stage: a
+   second Verse on one roll, a Verse kept, Last Stanza's graze), her weights set from a fresh fit, `SKALD` on in
+   `play` with its fixtures, the d20 tab's section first, a build (0.6.0).
 2. **The run's economy**: E3, then the Java twin and the road's questions, one retune after all of them (a
    potion near 15 is where the readings point), and the d20 tab's section before anything is turned on.
-3. **Traits** (T1, then Java and the plate's pips): his "New traits" of Dec 16.
+3. **Traits** (T1 at work, then Java and the plate's pips): his "New traits" of Dec 16.
 4. **A class twice in a party** needs a rule, and the party question should warn of one hero in front of three.
    **The Healer alone is slow.** **Tank and Warrior with Bear and Owl** clear 79%.
 5. **Guard's share** is 2% to 7%, under the review's 10% to 15% (a heavier Earthsplitter did not move it). The
@@ -101,12 +102,10 @@ skipped only when no file under `rules/` changed). A change to the played set ma
    and Skyfall; the Trork Warrior's two axe moves share one painting; a JDK 27 in the VM before Update 9.
 
 ## Waiting on Angel
-The review tab's last table ("Waiting on you") is the list: a played and timed run, the names, Void for a class or
-not, seats by class, bounties for the nemesis, the ten looks, and the older open items. New since: everything in
-0.1.51 to 0.5.3 is unseen, so the first thing to do with him is one run alone as a Tank, one as the Mage and one
-as the Ranger, with a look at a Brute and a Chieftain fight (the Omen's words, "Broken", the Guard's card), her
-shots, her stand-in and a fall of hers, and the held build's new tellings ("Goaded" on a tight tag, a Burn tick's
-number, a card's word on a miss, the beat "vengeance <name>").
+The doc's tab "What to try first" (Dec 17) is his checklist for the first runs back: everything in 0.1.51 to
+0.5.3 is unseen (a Tank, a Mage and a Ranger run; a Brute and a Chieftain fight; the plates' new tellings). The
+review tab's last table ("Waiting on you") lists his calls: a played and timed run, the names, Void for a class
+or not, seats by class, bounties for the nemesis, the ten looks, and the older open items.
 
 ## Calls made without him (the review tab's table "The calls"; each is his to overrule)
 In the game since 0.2.0: paint never push, the cards, evolutions, subclasses at a run's start with their prices,
