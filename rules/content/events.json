@@ -1,0 +1,5 @@
+{
+ "version": 1,
+ "note": "Events on the road (the run lane's spec, item 2; prompt E2, Claude's call of Dec 17). An event is a speaker, two short lines and two or three answers, one with no roll. A check names its DC (or is an opposed roll) and who fits: a class, a style or an ally by name, or any. Its four outcomes (crit, hit, graze, miss) and a sure answer's 'do' are lists of words: the model's ev_word() does each; docs/prompts.md and the model's description say what each means. Gold is the party's, split among its heroes. 'pay' is paid when the answer is taken, 'hold' must be held to take it. The model (rules_d20.py) reads this file; event_errors() checks it.",
+ "events": []
+}

@@ -97,11 +97,33 @@ What is in it
                 potion: DOOR_PAY_W 70/15/15, in place of its gold), an elite (an affix, a food and PAY_ELITE), a
                 trader, a shrine (SHRINE2_HEAL, a third of each standing member's health, and no fight), a trap
                 (today's check, d20 + BONUS against TRAP_DC, and no fight: failed, it hurts each member TRAP_HURT;
-                passed, it pays PAY_TRAP), and with EVENTS=1 the road (an event; until events exist a room with
-                nothing in it). DOOR_W2: 40, 15, 20 (the road), 7, 9, 9; a kind never shown this run gains DOOR_PITY
+                passed, it pays PAY_TRAP), and with EVENTS=1 the road (an event, below). DOOR_W2: 40, 15, 20 (the
+                road), 7, 9, 9; a kind never shown this run gains DOOR_PITY
                 (5) for each deal that did not show it, until it shows. A room with no fight passes its stage (no
                 Dungeon die is spent there) and takes MIN_ROOM. The simulated player takes the door door_worth()
                 prices highest, the first shown on a tie.
+  events        (E2, Dec 17; Claude's call on the run lane's spec, item 2: Angel decided that an event on the road
+                stands between fights, with gold won or lost; the draft's line, a check on a visible d20 whose failure
+                always costs something.) EVENTS=1 with DOORS=2: behind the road's door, an event of
+                rules/content/events.json, never one already met this run; an event met in the run before weighs
+                EV_RECENT (a quarter; run()'s recent). An event is a speaker, two short lines and two or three answers,
+                one with no roll. A check names its DC (or is an opposed roll: the other side's d20 + BONUS is the
+                number) and who fits: a class, a style or an ally by name, never a stat. One standing member rolls a
+                d20 + BONUS; a member who fits rolls two and keeps the higher; one other standing member may help: a
+                d4 (HELP_DIE) is added, and a roller's cost on a graze or a miss lands on the helper too. A hero's
+                flip turns a die over as on any roll. The die is read as a blow is (degree): a crit (the roller's
+                crit face, hitting, or a natural 20), a hit (the DC or more), a graze (short by GRAZE or less: the
+                hit's gain with a cost), a miss (a natural 1, or shorter: the cost). Each outcome is a list of words
+                (ev_word): gold (the party's, split; lost as far as the purses go), food, a potion, health healed or
+                hurt (each member or the roller), mana at the next fight's start, a flip, the Dungeon's dice, an
+                ambush or an elite at the next fight, a creature that joins it, a door more at the next deals, two
+                dice on the first blow of the next fight (each hero, or the roller), a status at its start (a Chill of
+                EV_STATUS_TURNS, a Stagger), a reroll or a fourth card at the next card offer, a cut at the next
+                trader, no breather until the next camp, and pay or else. The simulated player takes the answer of
+                greatest worth (ev_plan, ev_worth: a check's worth is each degree's chance times its words' worth),
+                rolls with a member who fits, else the best crit face, helps with the healthiest other member when that
+                is worth more, flips when that lifts a miss or a graze, and prices the road's door at 1 and the mean
+                of what the events left are worth to it.
 
   class powers  One a hero, POWER_USES (2) uses until the next camp; going on and a breather give none back. A turn
                 has one quick action: a potion or a quick power. The Tank's Grit: quick, GRIT (a fifth) of his
@@ -179,7 +201,7 @@ What is in it
                 The run's state (styles, ranks, upgrades, the Seer's dice) and the reactions are kept per seat.
 
 What is not in it yet, by the draft's own order: trophies, dice as gear, weapon properties, rank passives,
-camp actions, events as checks (the road's door exists behind EVENTS, empty), trinkets, the nemesis, a boss that acts between turns.
+camp actions, trinkets (an event's trinket is left out), the nemesis, a boss that acts between turns.
 
 Every random draw comes from rules_v0's Rng (SplitMix64). A d20 is 1 + int(unit() * 20), a d4 is 1 + int(unit() * 4).
 A move draws in this order: its d20; a second d20 if any of its targets makes it two dice; the attacker's Chill d4;
@@ -202,6 +224,12 @@ with no fight draws no encounter, no Dungeon die and no FOOD_DROP unit. A fight'
 as today (the encounter, an elite's affix, the Dungeon's dice, the fight, the FOOD_DROP unit). Gold, the trader and
 door_worth() draw nothing. A reroll deals a card offer again: its draws are the offer's own, made a second time
 straight after the first deal and before the pick.
+Events (EVENTS=1, E2) draw only behind the road's door, in place of nothing: the event (one weighted pick); for an
+opposed roll the other side's d20; the roller's d20; a second d20 if the roller fits; the helper's die if anyone helps.
+The answer, the roller, the helper, a flip and the words draw nothing; an elite an event promised draws its affix at
+the next fight, after the elite door's and before the Dungeon's dice, and a creature that joins it is added after the
+encounter with no draw. A deal an event gave a door more draws one kind more; an offer it gave a fourth card one slot
+more.
 """
 import sys
 
@@ -443,8 +471,11 @@ D = dict(
     DOOR_PAY_W=dict(gold=70, food=15, potion=15),   # what a fight door pays: one of these, drawn with the door
     DOOR_THREE=(3, 7),  # the stages of an act that show three doors
     DOOR_PITY=5,        # a kind not yet shown this run gains this much weight each time a deal does not show it
-    EVENTS=0,           # 1: the road (an event) is dealt; until events exist it is a room with nothing in it.
-                        # 0: never dealt, and the other five share the draw
+    EVENTS=0,           # 1: the road is dealt, and behind it an event (E2: rules/content/events.json, a check on the
+                        # d20); 0: never dealt, and the other five share the draw
+    EV_RECENT=0.25,     # (E2) an event met in the run before weighs this in the draw (1 otherwise); run()'s recent
+    HELP_DIE=4,         # (E2) the die a helper adds to an event's check (a d4); the helper shares a failure's cost
+    EV_STATUS_TURNS=2,  # (E2) the turns a status an event lays at the next fight's start lasts
     SHRINE2_HEAL=1.0 / 3,   # a shrine (a room with no fight): each standing member gets this share of its health back
     MIN_ROOM=0.5,       # minutes in a room with no fight (a shrine, a trap, a trader, the road), for the estimate
     ACT_DIE=0,          # the Dungeon starts acts 2 and 3 holding this many dice (the spec's act pressure; 0: none)
@@ -646,6 +677,17 @@ DEEDS = ("chill_kills", "buffets", "undead_smites")     # and "kills:<skill name
 
 
 CLASSES = tuple(HEROES) + ("Ranger",)    # the classes a card may belong to (the Ranger's are dealt only with RANGER=1)
+
+# ---- events on the road (E2, Dec 17): rules/content/events.json, read at import; event_errors() checks it
+EVENT_FILE = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "content", "events.json")
+with open(EVENT_FILE, encoding="utf-8") as _f:
+    EVENT_DATA = _json.load(_f)
+EVENT = {e["id"]: e for e in EVENT_DATA["events"]}       # in the file's order
+EV_WORDS = ("gold", "food", "potion", "heal", "hurt", "mana", "flip", "dice", "ambush", "elite", "join", "doors", "edge",
+            "status", "reroll", "fourth", "price", "no_breather", "pay_or")
+EV_WHO = ("each", "roller")
+EV_COSTS = ("hurt", "mana", "status")   # a roller's word of these kinds lands on the helper too, on a graze or a miss
+EV_LINE = 48                            # the longest line of an event's text, for a phone
 
 
 def card_errors(data):
@@ -3281,6 +3323,8 @@ def fight(party, foes, rng, state=None, log=None, ambush=False):
     keepers = [p for p in party if p.react == "Vigil"]
     for p in party:
         p.steppers, p.keepers = steppers, keepers
+    if state.get("evstart"):            # (E2) what an event left for this fight's start; no draw
+        ev_start(party, state.pop("evstart"), log)
     for u in party + foes:              # the order: d20 + Speed, rolled once
         u.order = d20(rng) + (u.speedn if D["SPEED_FIXED"] else u.speed) + (D["SWIFT"] if u.affix == "swift" else 0)
     res = dict(win=False, rounds=0, pa=0, ra=0, ea=0, downs=0, rep=0, flips=0, eone=0, erank=0,
@@ -3674,8 +3718,13 @@ def econ_copy(state):
     """The economy's state, copied for a checkpoint (a lost fight puts it back with the rest)."""
     if "gold" not in state:
         return {}
-    return dict(gold=dict(state["gold"]), rerolls=dict(state["rerolls"]), pity=dict(state["pity"]),
-                ledger=dict(state["ledger"]))
+    out = dict(gold=dict(state["gold"]), rerolls=dict(state["rerolls"]), pity=dict(state["pity"]),
+               ledger=dict(state["ledger"]))
+    if "evnext" in state:               # (E2) events: the next fight's words, a door more, a cut, a fourth card
+        nx = state["evnext"]
+        out.update(evnext=None if nx is None else dict(nx, join=list(nx["join"]), start=list(nx["start"])),
+                   evdoors=state["evdoors"], evprice=state["evprice"], evmore=dict(state["evmore"]))
+    return out
 
 
 def purse(state):
@@ -3746,16 +3795,21 @@ def trader(party, state, where):
     reroll for each hero in seat order that holds a card and no reroll; the rest is kept. No draw."""
     got = []
     fed = False
-    if state["food"] == 0 and spend(state, D["P_FOOD"], "food"):
+    pf, pp, pr = D["P_FOOD"], D["P_POTION"], D["P_REROLL"]
+    if state.get("evprice"):            # (E2) an event's word: this visit's prices cut by a share, rounded
+        cut = 1.0 - state["evprice"]
+        pf, pp, pr = int(pf * cut + 0.5), int(pp * cut + 0.5), int(pr * cut + 0.5)
+        state["evprice"] = 0.0
+    if state["food"] == 0 and spend(state, pf, "food"):
         state["food"] += 1
         fed = True
         got.append("food")
-    while state["potions"] < min(int(D["P_POT_WANT"]), K["POTIONS_MAX"]) and spend(state, D["P_POTION"], "potion"):
+    while state["potions"] < min(int(D["P_POT_WANT"]), K["POTIONS_MAX"]) and spend(state, pp, "potion"):
         state["potions"] += 1
         state["bought"] += 1
         state["ledger"]["pots"] += 1
         got.append("potion")
-    if not fed and state["food"] < D["P_FOOD_WANT"] and state["food"] < D["FOOD_MAX"] and spend(state, D["P_FOOD"], "food"):
+    if not fed and state["food"] < D["P_FOOD_WANT"] and state["food"] < D["FOOD_MAX"] and spend(state, pf, "food"):
         state["food"] += 1
         fed = True
         got.append("food")
@@ -3763,7 +3817,7 @@ def trader(party, state, where):
     if D["CARDS"] and D["P_REROLL_BUY"]:
         for s, p in enumerate(party):
             if (p.hero and not state["rerolls"].get(s) and any(state["cards"].get(s, {}).values())
-                    and spend(state, D["P_REROLL"], "reroll")):
+                    and spend(state, pr, "reroll")):
                 state["rerolls"][s] = 1
                 state["ledger"]["rolls"] += 1
                 got.append("reroll for %s" % p.name)
@@ -3780,6 +3834,9 @@ def deal_doors(st, state, rng):
     pos = (st["stage"] - 1) % 9 + 1
     n = 3 if pos in D["DOOR_THREE"] else 2
     kinds = [k for k in DOORS2 if D["DOOR_W2"][k] > 0 and (k != "road" or D["EVENTS"])]
+    if state.get("evdoors"):            # (E2) an event's word: this deal shows a door more
+        state["evdoors"] -= 1
+        n = min(n + 1, len(kinds))
     pity = state["pity"]
     shown = []
     for _ in range(n):
@@ -3808,14 +3865,15 @@ def trap_pass():
     return max(0, min(20, 21 - int(D["TRAP_DC"] - D["BONUS"]))) / 20.0
 
 
-def door_worth(door, party, state):
+def door_worth(door, party, state, tally=None):
     """The simulated player's worth of a door (DOORS=2). Gold is worth what it can still buy: 0.6 while the purses
     hold less than wants() costs, 0.1 when they hold enough, nothing without GOLD. A fight: 1 and its pay (gold as
     above; a food 1.0 under P_FOOD_WANT, 0.3 under FOOD_MAX; a potion 0.8 under P_POT_WANT, 0.2 under POTIONS_MAX). An
     elite: today's rule (2.5 when the party is at 75% or more, nobody down and room for the food; else -1). A shrine:
     1 + 4 x the share of health missing. A trap: 1 + its pass chance x gold - its fail chance x 1.5 (0.4 when the
     party is at 60% or more and nobody down). A trader: 1.8 when the purses cover a ware it wants, else 0.5. The
-    road: 1."""
+    road: 1; with EVENTS (E2), 1 and the mean, over the events not yet met this run, of the worth of the answer the
+    simulated player would take (ev_plan; it cannot know which event waits)."""
     kind, pay = door
     sh, down = share(party), any(p.hp <= 0 for p in party)
     gold = (0.6 if purse(state) < wants(state) else 0.1) if D["GOLD"] else 0.0
@@ -3836,10 +3894,16 @@ def door_worth(door, party, state):
         cheapest = min(D["P_POTION"] if state["potions"] < D["P_POT_WANT"] else 1e9,
                        D["P_FOOD"] if state["food"] < D["P_FOOD_WANT"] else 1e9)
         return 1.8 if D["GOLD"] and purse(state) >= cheapest else 0.5
+    if kind == "road" and D["EVENTS"] and "evnext" in state:
+        met = {m["id"] for m in (tally or {}).get("events", [])}
+        left = [e for e in EVENT_DATA["events"] if e["id"] not in met]
+        if left:
+            return 1.0 + sum(max(ev_plan(a, party, state)[0] for a in e["answers"] if ev_can(a, state))
+                             for e in left) / len(left)
     return 1.0
 
 
-def room(door, party, state, rng, tally):
+def room(door, party, state, rng, tally, recent=None, stage=0):
     """DOORS=2: a room with no fight. A trap: today's check (one d20); failed, it hurts each standing member TRAP_HURT
     of its health (never under 1); passed, it pays PAY_TRAP (with GOLD; split by PAY_SPLIT). A shrine: SHRINE2_HEAL of each
     standing member's health back. A trader: the trader (with GOLD). The road: nothing yet (EVENTS)."""
@@ -3860,12 +3924,485 @@ def room(door, party, state, rng, tally):
                 p.hp = min(p.max_hp, p.hp + int(D["SHRINE2_HEAL"] * p.max_hp + 0.5))
     elif door == "trader" and D["GOLD"]:
         trader(party, state, "road")
+    elif door == "road" and D["EVENTS"]:
+        road(party, state, rng, tally, recent, stage)
 
 
-def pick_door2(shown, party, state):
+def pick_door2(shown, party, state, tally=None):
     """The door of greatest worth; the first shown on a tie."""
-    ws = [door_worth(d, party, state) for d in shown]
+    ws = [door_worth(d, party, state, tally) for d in shown]
     return ws.index(max(ws))
+
+
+# ---- events on the road (EVENTS=1 with DOORS=2; E2, Dec 17: the run lane's spec, item 2; Claude's call)
+
+_EV_FIELDS = {"gold": ("n",), "food": ("n",), "potion": ("n",), "heal": ("share", "who"), "hurt": ("share", "who"),
+              "mana": ("share", "who"), "flip": ("n", "who"), "dice": ("n",), "ambush": (), "elite": (), "join": ("name",),
+              "doors": ("n",), "edge": ("who",), "status": ("s", "who"), "reroll": ("who",), "fourth": ("who",),
+              "price": ("share",), "no_breather": (), "pay_or": ("n", "else")}
+
+
+def event_errors(data):
+    """Everything in the event file the model cannot play: an unknown word or field, a creature, a status, a fit; an
+    event without two or three answers, or without one answer that has no roll; a check without its four outcomes or
+    whose miss costs nothing; a line longer than EV_LINE; and a class (of six) or an ally kind that fits fewer than
+    three events."""
+    err = []
+    classes = tuple(HEROES) + ("Ranger", "Skald")
+    known = set(classes) | set(ALLIES) | set(STYLE_NAME) | {"any"}
+    fit_n = {n: 0 for n in classes + tuple(ALLIES)}
+    ids = set()
+
+    def words_ok(at, ws):
+        if not isinstance(ws, list):
+            err.append("%s: not a list" % at)
+            return
+        for w in ws:
+            d = w.get("do")
+            if d not in EV_WORDS:
+                err.append("%s: word %r" % (at, d))
+                continue
+            if set(w) - {"do"} != set(_EV_FIELDS[d]):
+                err.append("%s: %s takes %s" % (at, d, ", ".join(_EV_FIELDS[d]) or "nothing"))
+                continue
+            if "who" in w and w["who"] not in EV_WHO:
+                err.append("%s: who %r" % (at, w["who"]))
+            if "n" in w and (not isinstance(w["n"], int) or isinstance(w["n"], bool) or w["n"] == 0):
+                err.append("%s: %s n %r" % (at, d, w["n"]))
+            if "share" in w and not (isinstance(w["share"], (int, float)) and 0 < abs(w["share"]) <= 1):
+                err.append("%s: %s share %r" % (at, d, w["share"]))
+            if d in ("heal", "hurt", "price") and w["share"] < 0:
+                err.append("%s: %s share below 0" % (at, d))
+            if d in ("doors", "flip", "pay_or") and w["n"] < 0:
+                err.append("%s: %s n below 0" % (at, d))
+            if d == "status" and w["s"] not in ("chill", "stagger"):
+                err.append("%s: status %r" % (at, w["s"]))
+            if d == "join" and w["name"] not in ENEMIES:
+                err.append("%s: creature %r" % (at, w["name"]))
+            if d == "pay_or":
+                words_ok(at + " else", w["else"])
+    for e in data["events"]:
+        at = e.get("id")
+        if not isinstance(at, str) or at in ids:
+            err.append("event %r: id" % at)
+        ids.add(at)
+        for k in ("name", "speaker"):
+            if not isinstance(e.get(k), str) or not e[k]:
+                err.append("%s: %s" % (at, k))
+        text = e.get("text")
+        if not isinstance(text, list) or not 1 <= len(text) <= 2 or any(
+                not isinstance(t, str) or not t or len(t) > EV_LINE for t in text):
+            err.append("%s: text is one or two lines of at most %d characters" % (at, EV_LINE))
+        ans = e.get("answers", [])
+        if not 2 <= len(ans) <= 3:
+            err.append("%s: two or three answers" % at)
+        if len({a.get("id") for a in ans}) != len(ans):
+            err.append("%s: answer ids" % at)
+        if not any("check" not in a for a in ans):
+            err.append("%s: no answer without a roll" % at)
+        fits = set()
+        for a in ans:
+            aa = "%s/%s" % (at, a.get("id"))
+            if not isinstance(a.get("text"), str) or not a["text"]:
+                err.append("%s: text" % aa)
+            for k in ("pay", "hold"):
+                for x, v in a.get(k, {}).items():
+                    if x not in ("gold", "food") or not isinstance(v, int) or v <= 0:
+                        err.append("%s: %s %r" % (aa, k, x))
+            if set(a) - {"id", "text", "pay", "hold", "do", "check"} - set(DEG):
+                err.append("%s: fields" % aa)
+            if "check" in a:
+                c = a["check"]
+                if c.get("opposed") is True:
+                    if "dc" in c:
+                        err.append("%s: an opposed roll has no DC" % aa)
+                elif not isinstance(c.get("dc"), int) or not 5 <= c["dc"] <= 30:
+                    err.append("%s: dc" % aa)
+                if set(c) - {"dc", "opposed", "fits"}:
+                    err.append("%s: check's fields" % aa)
+                for f in c.get("fits", []):
+                    if f not in known:
+                        err.append("%s: fits %r" % (aa, f))
+                fits |= set(c.get("fits", []))
+                if "do" in a:
+                    err.append("%s: a check has outcomes, not do" % aa)
+                for g in DEG:
+                    if g not in a:
+                        err.append("%s: no %s" % (aa, g))
+                    else:
+                        words_ok("%s %s" % (aa, g), a[g])
+                if not a.get("miss"):
+                    err.append("%s: a miss must cost something" % aa)
+            else:
+                if any(g in a for g in DEG) or "do" not in a:
+                    err.append("%s: an answer with no roll has do and no outcomes" % aa)
+                else:
+                    words_ok(aa, a["do"])
+        for n in fit_n:
+            fit_n[n] += n in fits
+    for n, c in fit_n.items():
+        if c < 3 and data["events"]:
+            err.append("%s fits %d events (three at least)" % (n, c))
+    return err
+
+
+def ev_state():
+    """What events keep in the run's state: the next fight's words (an ambush, elites, creatures that join, what each
+    seat starts it with), deals with a door more, the next trader's cut, and the seats owed a fourth card."""
+    return dict(evnext=None, evdoors=0, evprice=0.0, evmore={})
+
+
+def ev_next(state):
+    if state["evnext"] is None:
+        state["evnext"] = dict(ambush=0, elite=0, join=[], start=[])
+    return state["evnext"]
+
+
+def ev_fits(u, fits):
+    """A member fits a check by its class, its style or its ally kind, never a stat; "any" fits everyone."""
+    return "any" in fits or u.name in fits or (u.style is not None and u.style in fits)
+
+
+def ev_roller(party, fits):
+    """The simulated player's roller: a standing member who fits, else any standing member; the best crit face
+    (crit_from, lowest), then the lower seat."""
+    up = [s for s, u in enumerate(party) if u.hp > 0]
+    pool = [s for s in up if ev_fits(party[s], fits)] or up
+    return min(pool, key=lambda s: (crit_from(party[s]), s))
+
+
+def ev_helper(party, roller):
+    """The member who may help: the standing member other than the roller with the greatest share of health (the
+    lower seat on a tie), as the one best able to share a failure's cost. None when nobody else stands."""
+    up = [s for s, u in enumerate(party) if u.hp > 0 and s != roller]
+    return max(up, key=lambda s: (party[s].hp / float(party[s].max_hp), -s)) if up else None
+
+
+def check_degree(dice, small, need, frm, flip):
+    """An event's check read as a blow is (degree(); never a spell): the die as it lies is the higher of the dice; small
+    is the help die (0: none); need is the DC less BONUS. flip: the roller has a flip, and turns one die over (a face f
+    becomes 21 - f) when that lifts a miss or a graze; of the dice, the one whose flip lifts it most, the first on a tie.
+    (degree, the index of the die flipped or None)."""
+    k = max(dice)
+    deg = degree(k, k + small, need, False, frm)
+    if not flip or deg > GRAZE:
+        return deg, None
+    best = None
+    for i in range(len(dice)):
+        alt = list(dice)
+        alt[i] = 21 - alt[i]
+        k2 = max(alt)
+        d2 = degree(k2, k2 + small, need, False, frm)
+        if d2 > deg and (best is None or d2 > best[0]):
+            best = (d2, i)
+    return best if best else (deg, None)
+
+
+def check_chances(need, two, helped, frm=20, flip=False):
+    """The odds of an event's check, counted face by face: a crit, a hit, a graze, a miss. two: the roller fits and
+    keeps the higher of two d20; helped: a HELP_DIE is added; flip: as check_degree."""
+    key = ("check", need, two, helped, frm, flip, D["HELP_DIE"])
+    if key not in _CH:
+        faces = range(1, 21)
+        rolls = [(a, b) for a in faces for b in faces] if two else [(a,) for a in faces]
+        smalls = range(1, int(D["HELP_DIE"]) + 1) if helped else (0,)
+        n = [0, 0, 0, 0]
+        for dice in rolls:
+            for s in smalls:
+                n[check_degree(dice, s, need, frm, flip)[0]] += 1
+        tot = float(len(rolls) * len(smalls))
+        _CH[key] = (n[CRIT] / tot, n[HIT] / tot, n[GRAZE] / tot, n[MISS] / tot)
+    return _CH[key]
+
+
+def opposed_chances(two, helped, frm=20, flip=False):
+    """An opposed roll's odds: the other side's d20 sets the number (its d20 + BONUS against the roller's), so the
+    roller needs the face it showed, each of the twenty alike."""
+    cs = [check_chances(t, two, helped, frm, flip) for t in range(1, 21)]
+    return tuple(sum(c[i] for c in cs) / 20.0 for i in range(4))
+
+
+def ev_can(a, state):
+    """An answer the party may take: what it pays and what it must hold, it holds (gold only with GOLD)."""
+    for k in ("pay", "hold"):
+        for x, v in a.get(k, {}).items():
+            if x == "gold" and not (D["GOLD"] and purse(state) >= v):
+                return False
+            if x == "food" and state["food"] < v:
+                return False
+    return True
+
+
+def ev_worth(words, party, state, seat=None, helper=None):
+    """The simulated player's worth of a list of words, in door_worth's units. Gold: 0.05 a gold while the purses hold
+    less than wants() costs, 0.01 when they hold enough (a fight's 12 is 0.6 or 0.1, as at the doors), nothing without
+    GOLD; a loss the same, as far as the purses go. A food: 1.0 under P_FOOD_WANT, 0.3 under FOOD_MAX (a food lost:
+    -1.0 or -0.3). A potion: 0.8 under P_POT_WANT, 0.2 under POTIONS_MAX. Health healed: 4 x what it mends of each
+    member's missing share, over the party's size (the shrine's 4). Health hurt: the trap's price, (0.4 when the party
+    is at 60% or more and nobody is down, else 1.5) for each 0.15 of a member's health, over the party's size. Mana at
+    the next start: 0.5 x the share, over the party's size. A flip: 0.15 a hero. The Dungeon's die: -0.4 (one taken
+    away: 0.4, as far as it holds). An ambush -0.5, an elite -0.6, a creature that joins -0.5. A door more: 0.15 a deal.
+    Two dice on the first blow: 0.3 for each hero, 0.1 for the roller alone. A status at the start: -0.4 on everyone,
+    -0.15 on one. A reroll 0.05 a hero and a fourth card 0.3 (with CARDS). A cut at the trader: the share x 1.0 (0.3
+    when the purses hold enough). No breather: -0.3 while one is still to take. Pay or else: the gold if the purses
+    hold it, else the rest. A roller's cost (hurt, mana lost, a status) counts again for the helper when helper is given."""
+    v = 0.0
+    sh, down = share(party), any(p.hp <= 0 for p in party)
+    up = [p for p in party if p.hp > 0]
+    n = float(len(party))
+    rate = (0.05 if purse(state) < wants(state) else 0.01) if D["GOLD"] else 0.0
+    food, pots = state["food"], state["potions"]
+    for w in words:
+        d = w["do"]
+        if w.get("who") == "each":
+            tgt = up
+        elif seat is None:
+            tgt = []
+        else:
+            tgt = [party[seat]] + ([party[helper]] if helper is not None and d in EV_COSTS and (
+                d != "mana" or w["share"] < 0) else [])
+            tgt = [u for u in tgt if u.hp > 0]
+        if d == "gold":
+            v += rate * (w["n"] if w["n"] > 0 else -min(-w["n"], purse(state)))
+        elif d == "food":
+            for _ in range(abs(w["n"])):
+                if w["n"] > 0:
+                    v += 1.0 if food < D["P_FOOD_WANT"] else 0.3 if food < D["FOOD_MAX"] else 0.0
+                    food += 1
+                elif food > 0:
+                    food -= 1
+                    v -= 1.0 if food < D["P_FOOD_WANT"] else 0.3
+        elif d == "potion":
+            for _ in range(w["n"]):
+                v += 0.8 if pots < D["P_POT_WANT"] else 0.2 if pots < K["POTIONS_MAX"] else 0.0
+                pots += 1
+        elif d == "heal":
+            v += 4.0 * sum(min(w["share"], 1.0 - u.hp / float(u.max_hp)) for u in tgt) / n
+        elif d == "hurt":
+            v -= (w["share"] / 0.15) * (0.4 if sh >= 0.6 and not down else 1.5) * len(tgt) / n
+        elif d == "mana":
+            v += 0.5 * w["share"] * len(tgt) / n
+        elif d == "flip":
+            v += 0.15 * w["n"] * sum(1 for u in tgt if u.hero)
+        elif d == "dice":
+            v += -0.4 * w["n"] if w["n"] > 0 else 0.4 * min(-w["n"], state["dice"])
+        elif d == "ambush":
+            v -= 0.5
+        elif d == "elite":
+            v -= 0.6
+        elif d == "join":
+            v -= 0.5
+        elif d == "doors":
+            v += 0.15 * w["n"]
+        elif d == "edge":
+            v += 0.3 if w["who"] == "each" else 0.1
+        elif d == "status":
+            v -= 0.4 if w["who"] == "each" else 0.15 * len(tgt)
+        elif d == "reroll":
+            v += 0.05 * sum(1 for u in tgt if u.hero) if D["CARDS"] else 0.0
+        elif d == "fourth":
+            v += 0.3 if D["CARDS"] else 0.0
+        elif d == "price":
+            v += w["share"] * (1.0 if purse(state) < wants(state) else 0.3) if D["GOLD"] else 0.0
+        elif d == "no_breather":
+            v -= 0.3 if D["BREATHER"] and not state["breathed"] else 0.0
+        elif d == "pay_or":
+            v += -rate * w["n"] if D["GOLD"] and purse(state) >= w["n"] else ev_worth(w["else"], party, state, seat, helper)
+    return v
+
+
+def ev_plan(a, party, state):
+    """The simulated player's reading of an answer: (worth, roller, helper). With no roll, its words' worth. With a
+    check: the roller (ev_roller), and the sum over the four degrees of each one's chance times its words' worth, with
+    and without the helper's die (the helper sharing the roller's costs on a graze and a miss); it takes the help when
+    that is worth more. What the answer pays counts as gold or food lost."""
+    pay = ev_worth([{"do": x, "n": -v} for x, v in a.get("pay", {}).items()], party, state)
+    if "check" not in a:
+        return pay + ev_worth(a["do"], party, state), None, None
+    c = a["check"]
+    r = ev_roller(party, c.get("fits", []))
+    h = ev_helper(party, r)
+    two = ev_fits(party[r], c.get("fits", []))
+    frm = crit_from(party[r])
+    flip = party[r].hero and party[r].flips > 0
+    best = None
+    for helper in ((None, h) if h is not None else (None,)):
+        ch = (opposed_chances(two, helper is not None, frm, flip) if c.get("opposed")
+              else check_chances(c["dc"] - D["BONUS"], two, helper is not None, frm, flip))
+        w = sum(p * ev_worth(a[g], party, state, r, helper if g in ("graze", "miss") else None)
+                for p, g in zip(ch, ("crit", "hit", "graze", "miss")))
+        if best is None or w > best[0]:
+            best = (w, r, helper)
+    return (pay + best[0],) + best[1:]
+
+
+def ev_word(w, party, state, seat, helper, tally):
+    """One word of an outcome, done. The next fight's words wait in state's evnext; the rest happen at once."""
+    d = w["do"]
+    up = [s for s, u in enumerate(party) if u.hp > 0]
+    if w.get("who") == "each":
+        seats = up
+    else:
+        seats = [s for s in [seat] + ([helper] if helper is not None and d in EV_COSTS and (
+            d != "mana" or w["share"] < 0) else []) if s is not None and party[s].hp > 0]
+    if d == "gold":
+        if D["GOLD"]:
+            if w["n"] > 0:
+                give(state, w["n"])
+            else:
+                take(state, -w["n"])
+    elif d == "food":
+        if w["n"] > 0:
+            got = min(D["FOOD_MAX"], state["food"] + w["n"]) - state["food"]
+            state["food"] += got
+            tally["food"] += got
+        else:
+            state["food"] = max(0, state["food"] + w["n"])
+    elif d == "potion":
+        state["potions"] = min(K["POTIONS_MAX"], state["potions"] + w["n"])
+    elif d == "heal":
+        for s in seats:
+            u = party[s]
+            u.hp = min(u.max_hp, u.hp + int(w["share"] * u.max_hp + 0.5))
+    elif d == "hurt":
+        for s in seats:
+            u = party[s]
+            u.hp = max(1, u.hp - int(w["share"] * u.max_hp + 0.5))
+    elif d == "flip":
+        for s in seats:
+            if party[s].hero:
+                party[s].flips += w["n"]
+    elif d == "dice":
+        state["dice"] = max(0, state["dice"] + w["n"])
+    elif d in ("ambush", "elite"):
+        ev_next(state)[d] += 1
+    elif d == "join":
+        ev_next(state)["join"].append(w["name"])
+    elif d == "doors":
+        state["evdoors"] += w["n"]
+    elif d in ("mana", "edge", "status"):
+        for s in seats:
+            if d != "edge" or party[s].hero or w["who"] == "roller":
+                ev_next(state)["start"].append((d, s, w["share"] if d == "mana" else w.get("s")))
+    elif d == "reroll":
+        for s in seats:
+            if party[s].hero:
+                state["rerolls"][s] = state["rerolls"].get(s, 0) + 1
+    elif d == "fourth":
+        for s in seats:
+            if party[s].hero:
+                state["evmore"][s] = 1
+    elif d == "price":
+        state["evprice"] = max(state["evprice"], w["share"])
+    elif d == "no_breather":
+        state["breathed"] = True
+    elif d == "pay_or":
+        if D["GOLD"] and purse(state) >= w["n"]:
+            take(state, w["n"])
+        else:
+            for x in w["else"]:
+                ev_word(x, party, state, seat, helper, tally)
+
+
+def ev_says(words):
+    """An outcome in plain words, for the log and the ribbon's line."""
+    out = []
+    for w in words:
+        d, who = w["do"], " each" if w.get("who") == "each" else " (the roller)" if w.get("who") else ""
+        out.append({"gold": lambda: "%+d gold" % w["n"], "food": lambda: "%+d food" % w["n"],
+                    "potion": lambda: "%+d potion" % w["n"], "heal": lambda: "%d%% health%s" % (round(100 * w["share"]), who),
+                    "hurt": lambda: "-%d%% health%s" % (round(100 * w["share"]), who),
+                    "mana": lambda: "%+d%% mana next fight%s" % (round(100 * w["share"]), who),
+                    "flip": lambda: "%+d flip%s" % (w["n"], who), "dice": lambda: "Dungeon %+d die" % w["n"],
+                    "ambush": lambda: "an ambush next fight", "elite": lambda: "an elite next fight",
+                    "join": lambda: "a %s joins the next fight" % w["name"], "doors": lambda: "a door more %d times" % w["n"],
+                    "edge": lambda: "two dice on the first blow%s" % who,
+                    "status": lambda: "%s next fight%s" % ("Chilled" if w["s"] == "chill" else "Staggered", who),
+                    "reroll": lambda: "a reroll of the next offer%s" % who,
+                    "fourth": lambda: "a fourth card at the next offer%s" % who,
+                    "price": lambda: "the next trader %d%% off" % round(100 * w["share"]),
+                    "no_breather": lambda: "no breather until camp",
+                    "pay_or": lambda: "pay %d gold, or %s" % (w["n"], ev_says(w["else"]))}[d]())
+    return ", ".join(out) or "nothing"
+
+
+def ev_start(party, start, log=None):
+    """The words an event left for the next fight's start, after every unit's reset: mana gained or lost (a share of
+    its most), two dice on its first roll (as Anthem's: spent by the roll it sits on), a status (a Chill of
+    EV_STATUS_TURNS turns, or a Stagger). A fallen member takes none."""
+    for d, s, x in start:
+        u = party[s]
+        if u.hp <= 0:
+            continue
+        if d == "mana":
+            u.mana = max(0.0, min(u.max_mana, u.mana + x * u.max_mana))
+        elif d == "edge":
+            u.anthem = True
+        elif x == "chill":
+            u.chill = max(u.chill, int(D["EV_STATUS_TURNS"]))
+        elif u.steady == 0:
+            u.stag = True
+        log and log("  %s starts with %s" % (u.name, "%+d%% mana" % round(100 * x) if d == "mana" else
+                                             "two dice on its first roll" if d == "edge" else "a " + x))
+
+
+def road(party, state, rng, tally, recent=None, stage=0):
+    """The road (EVENTS=1): an event. Draws, in this order: the event, one weighted pick among those not yet met this
+    run (each 1, or EV_RECENT if recent holds it); no draw for the answer, the roller or the helper (ev_plan); then
+    ev_play's. The simulated player takes the answer of greatest worth among those it can take, the first on a tie."""
+    met = tally.setdefault("events", [])
+    left = [e for e in EVENT_DATA["events"] if e["id"] not in {m["id"] for m in met}]
+    if not left:
+        NOTE and NOTE("  the road: empty (every event met)")
+        return None
+    e = left[rng.pick([D["EV_RECENT"] if recent and e["id"] in recent else 1.0 for e in left])]
+    offered = [a for a in e["answers"] if ev_can(a, state)]
+    plans = [ev_plan(a, party, state) for a in offered]
+    k = max(range(len(plans)), key=lambda i: (plans[i][0], -i))
+    rec = ev_play(e, offered[k], plans[k][1], plans[k][2], party, state, rng, tally, stage)
+    rec.update(worth=[round(p[0], 3) for p in plans], offered=[x["id"] for x in offered])
+    met.append(rec)
+    return rec
+
+
+def ev_play(e, a, r, h, party, state, rng, tally, stage=0):
+    """An answer taken: what it pays, then, with no roll, its words; with a check rolled by seat r and helped by seat h
+    (None: nobody), the draws in this order: for an opposed roll, the other side's d20; the roller's d20; a second
+    d20 if the roller fits; the helper's die (1 + int(unit x HELP_DIE)). A flip draws nothing. Then the degree's words,
+    a roller's costs landing on the helper too on a graze or a miss; they draw nothing (an elite's affix is drawn at
+    the fight). The record of what it did."""
+    before = (purse(state) if "gold" in state else 0, state["food"], state["potions"], share(party), state["dice"])
+    for x, v in a.get("pay", {}).items():
+        if x == "gold":
+            take(state, v)
+        else:
+            state["food"] -= v
+    rec = dict(id=e["id"], ans=a["id"], deg=None, stage=stage, roller=None, helper=None, flipped=False)
+    if "check" not in a:
+        for x in a["do"]:
+            ev_word(x, party, state, None, None, tally)
+        NOTE and NOTE("  the road: %s; %s -> %s" % (e["name"], a["text"], ev_says(a["do"])))
+    else:
+        c = a["check"]
+        two = ev_fits(party[r], c.get("fits", []))
+        their = d20(rng) if c.get("opposed") else None
+        dice = [d20(rng)] + ([d20(rng)] if two else [])
+        small = 1 + int(rng.unit() * D["HELP_DIE"]) if h is not None else 0
+        need = their if their is not None else c["dc"] - D["BONUS"]
+        u = party[r]
+        deg, fl = check_degree(dice, small, need, crit_from(u), u.hero and u.flips > 0)
+        if fl is not None:
+            u.flips -= 1
+        for x in a[DEG[deg]]:
+            ev_word(x, party, state, r, h if deg <= GRAZE else None, tally)
+        rec.update(deg=DEG[deg], roller=u.name, helper=party[h].name if h is not None else None, flipped=fl is not None)
+        NOTE and NOTE("  the road: %s; %s: %s rolls %s%s%s against %s: %s -> %s" % (
+            e["name"], a["text"], u.name, "/".join(str(x) for x in dice), " +%d (%s helps)" % (small, party[h].name)
+            if h is not None else "", ", flips a %d" % dice[fl] if fl is not None else "",
+            "their %d" % their if their is not None else "DC %d" % c["dc"], DEG[deg], ev_says(a[DEG[deg]])))
+    rec.update(gold=(purse(state) if "gold" in state else 0) - before[0], food=state["food"] - before[1],
+               pots=state["potions"] - before[2], hp=(before[3], share(party)), dice=state["dice"] - before[4])
+    return rec
 
 
 def wear(party, state):
@@ -4056,6 +4593,7 @@ def offer_cards(p, seat, lv, state, rng):
              and card_fits(p, c, names)]
     tags = {CARDS[i]["tag"] for i, r in got.items() if r} | ({SUB_TAG[p.style]} if p.style in SUB_TAG else set())
     wait0 = state["knotwait"].get(seat, 0)
+    more = 1 if state.get("evmore", {}).get(seat) else 0     # (E2) an event's word: a fourth card in this offer
 
     def deal():
         slots, knot = [], None
@@ -4068,7 +4606,7 @@ def offer_cards(p, seat, lv, state, rng):
                 knot = knots[rng.pick([1] * len(knots))]
             state["knotwait"][seat] = 0 if knot else wait + 1
         left = [c for c in ups if c not in slots]
-        while left and len(slots) < int(D["UP_OFFER"]) - (1 if knot else 0):
+        while left and len(slots) < int(D["UP_OFFER"]) + more - (1 if knot else 0):
             slots.append(left.pop(rng.pick([D["UP_TAG_W"] if c["tag"] in tags else 1 for c in left])))
         if D["UP_NEW_MIN"] and slots and knot is None and all(got.get(c["id"]) for c in slots):
             new = [c for c in ups if not got.get(c["id"]) and c not in slots]
@@ -4078,7 +4616,7 @@ def offer_cards(p, seat, lv, state, rng):
             slots.append(knot)
         return slots
     slots = deal()
-    if D["GOLD"] and state.get("rerolls", {}).get(seat) and builds_on_nothing(slots, got, tags):
+    if (D["GOLD"] or D["EVENTS"]) and state.get("rerolls", {}).get(seat) and builds_on_nothing(slots, got, tags):
         # a reroll bought at the trader (GOLD): the offer is dealt again, its draws as the first's, the knot's wait as
         # it stood before the first deal; only the second offer is recorded and picked from
         state["rerolls"][seat] -= 1
@@ -4086,6 +4624,8 @@ def offer_cards(p, seat, lv, state, rng):
         NOTE and NOTE("  %s at level %d: %s, rerolls" % (p.name, lv, " | ".join(c["id"] for c in slots)))
         state["knotwait"][seat] = wait0
         slots = deal()
+    if more:
+        state["evmore"][seat] = 0
     state.setdefault("offers", []).append((seat, p.name, lv, [c["id"] for c in slots],
                                            sum(1 for c in slots if not card_fits(p, c, names))))     # dead: 0
     if not slots:
@@ -4147,8 +4687,9 @@ def climb(party, state, deeds, tally):
             tally["climbs"] += 1
 
 
-def run(kind, rng, fails_allowed=2, seen=None):
-    """Plays one run. seen, if given, collects every fight as the run met it."""
+def run(kind, rng, fails_allowed=2, seen=None, recent=None):
+    """Plays one run. seen, if given, collects every fight as the run met it. recent (EVENTS): the events met in the
+    run before, each weighing EV_RECENT in the road's draw; the run's own are in its tally's "events"."""
     stages = plan()
     level = 1
     party = make_party(kind, level)
@@ -4158,6 +4699,8 @@ def run(kind, rng, fails_allowed=2, seen=None):
                  ranks={}, ups={}, cards={}, knotwait={}, evos={}, cdeeds={})     # styles, the Seer's kept dice, ranks and upgrades: by seat (an index of the party)
     if D["GOLD"] or D["DOORS"] == 2:    # gold by seat, rerolls, the doors' pity, the ledger (econ_state)
         state.update(econ_state(party))
+        if D["EVENTS"] and D["DOORS"] == 2:
+            state.update(ev_state())
     tally = dict(camp=0, breather=0, on=0, food=0, dice=0, spent=0, behind=0, plain=0, elite=0, treasure=0, trap=0,
                  shrine=0, fight=0, trader=0, road=0, shown={k: 0 for k in DOORS2}, deals=0, notfirst=0,
                  ambush=0, affix=0, pw={"Grit": 0, "Onrush": 0, "Draw Deep": 0, "Daybreak": 0},
@@ -4180,7 +4723,7 @@ def run(kind, rng, fails_allowed=2, seen=None):
         door, pay = "plain", None
         if D["DOORS"] == 2 and st["kind"] == "normal":      # doors that promise: two or three, each with its pay
             shown = deal_doors(st, state, rng)
-            k = pick_door2(shown, party, state)
+            k = pick_door2(shown, party, state, tally)
             door, pay = shown[k]
             tally["deals"] += 1
             tally["notfirst"] += k > 0
@@ -4196,12 +4739,16 @@ def run(kind, rng, fails_allowed=2, seen=None):
         tally[door] += 1
         if door in ROOMS and D["DOORS"] == 2:              # a room with no fight: the stage is passed by it
             mins += D["MIN_ROOM"]
-            room(door, party, state, rng, tally)
+            room(door, party, state, rng, tally, recent, st["stage"])
             fought = False
         else:
             fought = True
         if fought:
             foes = encounter(st, rng, party_scale(kind))
+            nx = state.get("evnext")        # (E2) an event's words for the next fight
+            if nx:
+                for name in nx["join"]:
+                    foes.append(foe(name, st, party_scale(kind)))
             if door == "elite":
                 affix(foes, rng)
                 tally["affix"] += 1
@@ -4214,7 +4761,14 @@ def run(kind, rng, fails_allowed=2, seen=None):
                 for p in party:
                     if p.hp > 0:
                         p.hp = min(p.max_hp, p.hp + int(D["SHRINE_HEAL"] * p.max_hp + 0.5))
+            if nx:
+                for _ in range(nx["elite"]):
+                    tally["affix"] += affix(foes, rng) is not None
             ambush, got = dungeon(st, foes, state, rng)
+            if nx:
+                ambush = ambush or bool(nx["ambush"])
+                state["evstart"] = nx["start"]
+                state["evnext"] = None
             tally["spent"] += len(got)
             tally["ambush"] += ambush
             tally["affix"] += sum(1 for g in got if g in AFFIXES)
@@ -4342,6 +4896,9 @@ def run(kind, rng, fails_allowed=2, seen=None):
 _ERR = card_errors(CARD_DATA)
 if _ERR:
     raise ValueError("rules/content/cards.json names what the model does not know: " + "; ".join(_ERR))
+_ERR = event_errors(EVENT_DATA)
+if _ERR:
+    raise ValueError("rules/content/events.json is not what the model can play: " + "; ".join(_ERR))
 
 
 # ---- the commands
