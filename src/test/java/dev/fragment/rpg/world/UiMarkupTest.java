@@ -2,6 +2,7 @@ package dev.fragment.rpg.world;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -929,5 +930,255 @@ class UiMarkupTest {
             }
         }
         System.out.println("UiMarkupTest: \"Winds up 3, Quarry +1\" fits under " + fit + " of " + 2 * d.enemies().size() + " plates");
+    }
+
+    // ---- the Skald (R6): her question, her bar and cards, whole runs of hers, her tag, with SKALD on in the test's own rules
+
+    /** The played set with the Skald on, a copy (the shipped play.json is not touched). */
+    static Rules skaldOn() {
+        Rules k = Rules.play().copy();
+        k.set("SKALD", 1);
+        return k;
+    }
+
+    /** The class question offers six with SKALD on, the Skald sixth; five with it off (the played set); and she can be picked. */
+    @Test
+    void theSkaldIsOfferedSixthAtTheClassQuestionWithHerKeyOn() throws IOException {
+        Set<String> ids = ids();
+        Look look = Look.load();
+        RulesData d = RulesData.defaults();
+        for (Rules k : List.of(Rules.play(), skaldOn())) {
+            dev.fragment.rpg.rules.Run r = new dev.fragment.rpg.rules.Run(k, d, dev.fragment.rpg.rules.sim.Parties.heroes(d, "solo"),
+                    dev.fragment.rpg.rules.sim.Parties.allies(d, "solo"), new dev.fragment.rpg.rules.Rng(1), 2);
+            dev.fragment.rpg.stage.Road road = dev.fragment.rpg.stage.Road.first(r, java.util.EnumSet.noneOf(UnitDef.Style.class));
+            assertEquals(dev.fragment.rpg.stage.Road.Step.CLASS, road.step());
+            List<dev.fragment.rpg.stage.Road.Choice> all = road.choices();
+            assertEquals(k.SKALD != 0 ? 6 : 5, all.size(), "the class question");
+            assertTrue(all.size() <= BattleHud.KEYS, "the bar has nine cells");
+            for (int raised = -1; raised < all.size(); raised++) {
+                UICommandBuilder cmd = new UICommandBuilder();
+                Roadside.draw(cmd, kit, look, road, raised, null);
+                check(cmd, ids, "the class question, " + raised + " raised");
+            }
+            if (k.SKALD == 0) {
+                for (dev.fragment.rpg.stage.Road.Choice c : all) assertNotEquals("Skald", c.name(), "she is not offered with her key off");
+                continue;
+            }
+            dev.fragment.rpg.stage.Road.Choice her = all.get(5);
+            assertEquals(List.of("Skald", "Class_Skald"), List.of(her.name(), look.roadPiece(her.picture())));
+            assertTrue(kit.has("Class_Skald"), "her class picture is in the kit");
+            assertEquals(List.of("Rank", "Power", "Reaction"), her.lines().stream().map(dev.fragment.rpg.stage.Road.Line::name).toList());
+            assertEquals(List.of("the back", "Encore", "Refrain"), her.lines().stream().map(dev.fragment.rpg.stage.Road.Line::value).toList());
+            assertNull(road.pick(5));
+            while (road.step() != dev.fragment.rpg.stage.Road.Step.DOORS && road.step() != dev.fragment.rpg.stage.Road.Step.FIGHT) {
+                assertNull(road.pick(0), road.ask());
+            }
+            assertEquals("Skald", road.run().party.get(0).name, "a run of hers");
+        }
+    }
+
+    /**
+     * Her bar and every card of it, level by level, from the kit and inside the card (as everyBarAndCardIsBuiltFromTheKit),
+     * with and without a Tempo on her; her moves show their own pictures (K3), never the Strike's in their place.
+     */
+    @Test
+    void theSkaldsBarAndCardsAreBuiltFromTheKit() throws IOException {
+        Rules k = skaldOn();
+        RulesData data = RulesData.defaults();
+        Look look = Look.load();
+        Deck deck = new Deck(k, Actions.defaults(), look, kit);
+        Set<String> ids = ids(BattleHud.FILES);
+        int cards = 0;
+        Set<String> said = new TreeSet<>(), cost = new TreeSet<>();
+        for (int level = 1; level <= 15; level++) {
+            Unit u = Unit.hero(k, data.hero("Skald"), level);
+            for (int state = 0; state < 4; state++) {
+                u.mana = state == 0 ? 0 : state == 1 ? u.maxMana / 2 : u.maxMana;
+                u.sigc = state == 0 ? 0 : state == 1 ? 55 : 100;
+                u.uses = state == 0 ? 0 : u.usesMax;
+                u.tempo = state == 3 || state == 0;     // a Tempo on her (she may be her own ally): with no mana, and with some
+                if (state == 3) u.mana = 0;
+                UICommandBuilder cmd = new UICommandBuilder();
+                for (int slot = -1; slot < BattleHud.KEYS; slot++) {
+                    if (slot >= 0) {
+                        BattleHud.Cell c = deck.cell(u, slot, state);
+                        assertTrue(kit.has(c.piece()), u + ": " + c.piece());
+                        assertTrue(c.name().length() <= 14, u + ": the name " + c.name());
+                        BattleHud.cell(cmd, kit, slot, c, slot == 1);
+                        Skill s = Deck.skillAt(u, slot);
+                        if (s != null && !s.strike) {
+                            assertNotEquals("Skill_Strike", c.piece(), s.name + " shows the Strike's picture: its own is in the kit");
+                            if (u.tempo && s.cost > 0 && s.cost <= k.TEMPO_MAX) cost.add(s.name + " " + c.cost());
+                        }
+                    }
+                    BattleHud.Card card = deck.card(u, true, slot, state);
+                    assertTrue(kit.has(card.piece()), u + ": " + card.piece());
+                    assertTrue(card.lines().size() <= BattleHud.CARD_LINES, card.title() + " has " + card.lines().size() + " lines");
+                    for (BattleHud.Line l : card.lines()) {
+                        assertTrue(l.name().length() <= 7, card.title() + ": the label " + l.name());
+                        assertTrue(l.value().length() <= Deck.VALUE_MAX, card.title() + ": the value \"" + l.value() + "\" runs off the card");
+                        said.add(card.title() + ": " + l.name() + " " + l.value());
+                    }
+                    assertTrue(card.todo().length() <= 30 && card.note().length() <= 22, card.title() + ": " + card.todo() + " | " + card.note());
+                    BattleHud.card(cmd, kit, card);
+                    cards++;
+                }
+                check(cmd, ids, u + "'s bar and card");
+            }
+        }
+        assertTrue(cards > 500, cards + " cards");
+        assertEquals("Skill_Encore", deck.powerPiece(UnitDef.Power.ENCORE), "Encore's picture");
+        for (String want : List.of("War Chant: Verses +3, up to 3", "Tempo: Tempo Its next skill to 20 mana is free",
+                "Anthem: Anthem Each ally's next roll: best of two", "Anthem: Verses Your pool fills to 3",
+                "Encore: Verses Your pool fills to 3", "Jeer: Cost Free: Tempo (6 mana)", "Strike: Damage 0.6 x Magic")) {
+            assertTrue(said.contains(want), want + " is not on her cards: " + said);
+        }
+        for (String c : cost) assertTrue(c.endsWith(" FREE"), "a skill her Tempo frees shows FREE on the bar: " + cost);
+        assertFalse(cost.isEmpty(), "no Tempo was shown");
+        System.out.println("UiMarkupTest: the Skald's bar, " + cards + " cards; freed by a Tempo: " + cost);
+    }
+
+    /**
+     * Whole runs of hers through the road (each of the four companies alone, and Tank+Warrior+Skald+Healer): every question
+     * drawn, and at each of her turns her whole bar and every card, and every member's tag, as the game would be sent them.
+     */
+    @Test
+    void theSkaldsRunsHitTheMarkup() throws IOException {
+        Rules k = skaldOn();
+        RulesData d = RulesData.defaults();
+        Look look = Look.load();
+        Deck deck = new Deck(k, Actions.defaults(), look, kit);
+        Set<String> ids = ids();
+        int commands = 0, turns = 0, tags = 0;
+        for (String kind : List.of("Skald/Bear+Wolf+Owl", "Skald/Wolf+Wolf+Owl", "Skald/Bear+Wolf+Wolf", "Skald/Bear+Bear+Owl",
+                "Tank+Warrior+Skald+Healer")) {
+            dev.fragment.rpg.rules.Run r = new dev.fragment.rpg.rules.Run(k, d, dev.fragment.rpg.rules.sim.Parties.heroes(d, kind),
+                    dev.fragment.rpg.rules.sim.Parties.allies(d, kind), new dev.fragment.rpg.rules.Rng(3), 2);
+            dev.fragment.rpg.rules.sim.SimPlayer sim = new dev.fragment.rpg.rules.sim.SimPlayer(k, d);
+            dev.fragment.rpg.stage.Road road = new dev.fragment.rpg.stage.Road(r);
+            while (road.step() != dev.fragment.rpg.stage.Road.Step.OVER) {
+                if (road.step() != dev.fragment.rpg.stage.Road.Step.FIGHT) {
+                    UICommandBuilder cmd = new UICommandBuilder();
+                    Roadside.draw(cmd, kit, look, road, 0, null);
+                    commands += check(cmd, ids, kind + ": the road, " + road.ask());
+                }
+                switch (road.step()) {
+                    case DOORS -> {
+                        dev.fragment.rpg.rules.Run.Door[] two = road.doors();
+                        road.pick(two == null || sim.door(r, two[0], two[1]) == two[0] ? 0 : 1);
+                    }
+                    case FIGHT -> {
+                        dev.fragment.rpg.stage.StagePlayer stage = new dev.fragment.rpg.stage.StagePlayer(k, Actions.defaults(), null);
+                        dev.fragment.rpg.rules.Fight f = road.enter(stage);
+                        stage.watch(f.party, f.foes);
+                        List<BattleUnit> rows = new java.util.ArrayList<>();
+                        for (Unit u : f.party) rows.add(new BattleUnit(u, false, null, new org.joml.Vector3d(), 0f));
+                        for (Unit u = f.advance(); ; u = f.advance()) {
+                            for (dev.fragment.rpg.stage.Cue c : stage.take().cues) {        // the tags' words, as PlateCue keeps them
+                                if (c.kind != dev.fragment.rpg.stage.Cue.Kind.PLATE || c.text == null) continue;
+                                for (BattleUnit b : rows) {
+                                    if (b.unit != c.unit) continue;
+                                    if (c.what.equals("keyword-on") || c.what.equals("keyword-again")) b.marks.add(c.text);
+                                    if (c.what.equals("keyword-off")) b.marks.remove(c.text);
+                                }
+                            }
+                            if (u == null) break;
+                            UICommandBuilder tagCmd = new UICommandBuilder();
+                            for (int i = 0; i < rows.size(); i++) {
+                                BattleUnit b = rows.get(i);
+                                b.shownShield = b.unit.shield;
+                                String tag = Battle.partyTag(b);
+                                if (tag == null) continue;
+                                assertTrue(BattleHud.partyTagFits(tag), kind + ": " + b.unit.name + "'s tag \"" + tag + "\" runs past its row");
+                                if (b.unit.name.equals("Skald") && b.unit.verses > 0) {
+                                    assertTrue(tag.startsWith("VERSES " + b.unit.verses), kind + ": her pool leads her tag: " + tag);
+                                }
+                                BattleHud.partyTag(tagCmd, kit, i, tag);
+                                tags++;
+                            }
+                            commands += check(tagCmd, ids, kind + ": the party's tags");
+                            if (u.name.equals("Skald") && f.asks() == dev.fragment.rpg.rules.Fight.Ask.ORDER) {
+                                UICommandBuilder cmd = new UICommandBuilder();
+                                for (int slot = 0; slot < BattleHud.KEYS; slot++) {
+                                    BattleHud.cell(cmd, kit, slot, deck.cell(u, slot, f.supplies.potions), false);
+                                    BattleHud.Card c = deck.card(u, true, slot, f.supplies.potions, f.foes);
+                                    assertTrue(c.lines().size() <= BattleHud.CARD_LINES, c.title());
+                                    for (BattleHud.Line l : c.lines()) assertTrue(l.value().length() <= Deck.VALUE_MAX, c.title() + ": " + l.value());
+                                    BattleHud.card(cmd, kit, c);
+                                }
+                                commands += check(cmd, ids, kind + ": her bar");
+                                turns++;
+                            }
+                            dev.fragment.rpg.stage.Plays.answer(f, sim, u);
+                        }
+                        road.done(f);
+                    }
+                    case REST -> {
+                        dev.fragment.rpg.rules.Run.Rest rest = sim.rest(r);
+                        road.pick(rest == dev.fragment.rpg.rules.Run.Rest.CAMP ? 0 : rest == dev.fragment.rpg.rules.Run.Rest.BREATHER ? 1 : 2);
+                    }
+                    case DRINKS -> {
+                        sim.drinks(r);
+                        road.pick(road.choices().size() - 1);
+                    }
+                    case STYLE -> {
+                        dev.fragment.rpg.rules.Run.Offer o = r.offer();
+                        road.pick(o.styles().indexOf(sim.style(r, o)));
+                    }
+                    case LEARN -> {
+                        dev.fragment.rpg.rules.Run.Learn l = r.learning();
+                        road.pick(l.options().indexOf(sim.leave(r, l)));
+                    }
+                    case CARDS -> road.pick(sim.card(r, r.cardOffer()));
+                    case EVOLVE -> road.pick(sim.evolve(r, r.evolution()) ? 0 : 1);
+                    default -> { }
+                }
+            }
+        }
+        assertTrue(turns > 100, turns + " of her turns");
+        System.out.println("UiMarkupTest: the Skald's runs, " + turns + " of her turns, " + tags + " party tags, " + commands + " commands");
+    }
+
+    /**
+     * Her pool's word on her plate's tag: "Verses 3, Tempo +1" (the status as an enemy's plate would write it) and every
+     * form a member's row writes (one word, and "+N" for the rest) fit the row's tag (BattleHud.partyTagFits); the
+     * longest, "VERSES 3 +1", closes up to "VERSES 3+1". With no pool word nothing is closed up: no other tag is that long.
+     */
+    @Test
+    void herPoolsWordFitsHerTag() {
+        RulesData d = RulesData.defaults();
+        Rules k = skaldOn();
+        Unit sk = Unit.hero(k, d.hero("Skald"), 5);
+        BattleUnit b = new BattleUnit(sk, false, null, new org.joml.Vector3d(), 0f);
+        int longest = 0;
+        String widest = null;
+        for (int v = 1; v <= 3; v++) {
+            for (List<String> more : List.of(List.<String>of(), List.of("tempo"), List.of("tempo", "anthem"), List.of("burn", "chill", "guard", "rally", "anthem", "tempo",
+                    "buffet", "stagger", "cover"))) {
+                b.marks.clear();
+                b.marks.addAll(more);
+                b.marks.add("verses " + v);
+                String tag = Battle.partyTag(b);
+                assertTrue(tag.startsWith("VERSES " + v), tag);
+                assertTrue(BattleHud.partyTagFits(tag), "\"" + tag + "\" runs past her row's tag");
+                if (tag.length() > longest) {
+                    longest = tag.length();
+                    widest = tag;
+                }
+                if (more.size() == 2) assertEquals("Verses " + v + ", Tempo +1", b.status(2), "as an enemy's plate would write it");
+            }
+        }
+        assertEquals("VERSES 3+1", Battle.partyTag(withMarks(b, "verses 3", "tempo")));
+        assertEquals("VERSES 2", Battle.partyTag(withMarks(b, "verses 2")));
+        assertEquals("BURN +1", Battle.partyTag(withMarks(b, "burn", "guard")), "a tag with no pool, as before");
+        assertEquals("STAGGER +1", Battle.partyTag(withMarks(b, "stagger", "dazzled")), "the longest of the others, as before");
+        assertTrue(BattleHud.partyTagFits("STAGGER +1") && !BattleHud.partyTagFits("VERSES 3 +1"));
+        System.out.println("UiMarkupTest: her tag's longest is \"" + widest + "\" (" + longest + " letters, " + (20 + 8 * longest) + " of 104 px)");
+    }
+
+    private static BattleUnit withMarks(BattleUnit b, String... marks) {
+        b.marks.clear();
+        b.marks.addAll(List.of(marks));
+        return b;
     }
 }

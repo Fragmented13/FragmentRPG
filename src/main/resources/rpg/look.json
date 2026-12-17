@@ -26,6 +26,7 @@
   "Healer": {"Strike": "Rpg_Prop_Arcane_Hit"},
   "Owl": {"Strike": "Rpg_Prop_Arcane_Hit"},
   "Skeleton Archer": {"Shot": "Rpg_Prop_Arrow_Hit", "Volley": "Rpg_Prop_Arrow_Hit"}, "Ranger": {"Strike": "Rpg_Prop_Arrow_Hit", "Aimed Shot": "Rpg_Prop_Arrow_Hit", "Pinning Shot": "Rpg_Prop_Arrow_Hit", "Piercing Shot": "Rpg_Prop_Arrow_Hit", "Arrow Rain": "Rpg_Prop_Arrow_Hit", "Skyfall": "Rpg_Prop_Arrow_Hit"},
+  "Skald": {"Strike": "Rpg_Prop_Arcane_Hit"},
   "Trork Warrior": {"Bite": "Rpg_Prop_Blade_Slash", "Heavy Swing": "Rpg_Prop_Blade_Slash"},
   "Trork Chieftain": {"Heavy Swing": "Rpg_Prop_Blade_Slash", "Sweep": "Rpg_Prop_Blade_Slash", "Crush": "Rpg_Prop_Blade_Slash"}
  },

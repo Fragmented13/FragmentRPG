@@ -228,6 +228,9 @@ class PlateTruthTest {
         if (u.quarry > 0) w.add("quarry");
         if (u.cower > 0) w.add("cowers");
         if (u.goadN > 0 && u.goadBy != null && u.goadBy.hp > 0) w.add("goaded");      // (R5) a card's goad, while it holds
+        if (Dice.sings(u) && u.verses > 0) w.add("verses " + u.verses);              // (R6) the Skald's pool
+        if (u.tempo) w.add("tempo");                                                    // (R6) a Tempo, until the skill it frees
+        if (u.anthem) w.add("anthem");                                                  // (R6) an Anthem, until the roll it sits on
         if (u.side == Unit.ENEMIES && (k.omens() || k.CHIEF_WILD == 2 || k.AURA == 2)) {
             String omen = null;
             for (Intent it : u.intents) {
@@ -249,6 +252,7 @@ class PlateTruthTest {
     /** A word's kind for the tally: an Omen's pips and a Bloat's count are one kind each. */
     static String kindOf(String word) {
         if (word.startsWith("winds up")) return "word:omen";
+        if (word.startsWith("verses ")) return "word:verses";
         if (word.startsWith("bloat ")) return "word:bloat";
         return "word:" + word;
     }
@@ -281,6 +285,12 @@ class PlateTruthTest {
             if (p.hp != u.hp) t.add("hp", at + " shows " + p.hp + ", the rules " + u.hp);
             if (Math.rint(p.shield) != Math.rint(u.shield)) t.add("shield", at + " shows " + p.shield + ", the rules " + u.shield);
             Set<String> want = words(k, u);
+            // (R6) a flip is asked on a roll the move has not shown yet: a Tempo or an Anthem that roll spent is the move's
+            // to tell, as its cost is (mana is not counted at a flip either)
+            if (flip && f.roll() != null && f.roll().actor == u) {
+                if (p.words.contains("anthem")) want.add("anthem");
+                if (p.words.contains("tempo")) want.add("tempo");
+            }
             for (String w : want) if (!p.words.contains(w)) t.add(kindOf(w), at + " lacks " + w + " (shows " + p.words + ")");
             for (String w : p.words) if (!want.contains(w)) t.add(kindOf(w), at + " still shows " + w + " (the rules " + want + ")");
             if (u.side == Unit.ENEMIES && !u.intents.isEmpty()) {
@@ -320,6 +330,36 @@ class PlateTruthTest {
         System.out.print(t.report("the played set, cards off"));
         assertTrue(t.asks > 10000, "only " + t.asks + " asks were compared");
         assertEquals(Map.of(), t.kinds, t.report("the played set, cards off"));
+        assertEquals(0, t.nets, "the stage's net wrote syncs: something it should tell when it happens is told late");
+    }
+
+    /** (R6) The Skald's companies: alone with three companions, and in the Mage's seat of four heroes. */
+    static final List<String> SKALDS = List.of("Skald/Bear+Wolf+Owl", "Tank+Warrior+Skald+Healer");
+
+    /** (R6) The played set with SKALD on, a copy (play.json is untouched); cards on or off. */
+    static Rules skaldOn(boolean cards) {
+        Rules k = Rules.play().copy();
+        k.set("SKALD", 1);
+        if (!cards) k.set("CARDS", 0);
+        return k;
+    }
+
+    /** (R6) Her pool, a Refrain's spent Verse, her fed Verses, Tempo and Anthem on every plate at every ask, as the rest. */
+    @Test
+    void andWithTheSkaldInTheParty() {
+        Tally t = runs(skaldOn(true), SKALDS, SEEDS);
+        System.out.print(t.report("the Skald's companies, the played set with SKALD on, cards on"));
+        assertTrue(t.asks > 4000, "only " + t.asks + " asks were compared");
+        assertEquals(Map.of(), t.kinds, t.report("the Skald's companies, cards on"));
+        assertEquals(0, t.nets, "the stage's net wrote syncs: something it should tell when it happens is told late");
+    }
+
+    @Test
+    void andWithTheSkaldInThePartyAndTheCardsOff() {
+        Tally t = runs(skaldOn(false), SKALDS, SEEDS);
+        System.out.print(t.report("the Skald's companies, the played set with SKALD on, cards off"));
+        assertTrue(t.asks > 4000, "only " + t.asks + " asks were compared");
+        assertEquals(Map.of(), t.kinds, t.report("the Skald's companies, cards off"));
         assertEquals(0, t.nets, "the stage's net wrote syncs: something it should tell when it happens is told late");
     }
 

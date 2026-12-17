@@ -47,11 +47,18 @@ public final class Road {
     /** (R3) The class behind its own key, offered last while the rules have it on (Rules.RANGER). */
     public static final String RANGER = "Ranger";
 
-    /** The classes the CLASS question offers under these rules, in the cells' order: the four, and the Ranger with RANGER on. */
+    /** (R6) The Skald, behind her own key, offered after the Ranger while the rules have it on (Rules.SKALD). */
+    public static final String SKALD = "Skald";
+
+    /**
+     * The classes the CLASS question offers under these rules, in the cells' order: the four, the Ranger with RANGER on,
+     * and (R6) the Skald with SKALD on (the sixth cell of the bar's nine when both are on).
+     */
     public static List<String> classes(Rules k) {
-        if (k.RANGER == 0) return CLASSES;
+        if (k.RANGER == 0 && k.SKALD == 0) return CLASSES;
         List<String> all = new ArrayList<>(CLASSES);
-        all.add(RANGER);
+        if (k.RANGER != 0) all.add(RANGER);
+        if (k.SKALD != 0) all.add(SKALD);
         return List.copyOf(all);
     }
     /** Who may walk with a hero played alone (COMPANIONS), in the cells' order. */

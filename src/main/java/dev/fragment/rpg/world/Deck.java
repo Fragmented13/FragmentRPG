@@ -91,8 +91,9 @@ final class Deck {
         }
         Skill s = skillAt(u, i);
         if (s != null) {
-            boolean can = s.cost <= u.mana;
-            return new BattleHud.Cell(skillPiece(u, shown(u, s)), can, s.cost == 0 ? "FREE" : Integer.toString(s.cost), s.cost == 0 ? BattleHud.INK : BattleHud.BLUE,
+            int cost = cost(u, s);
+            boolean can = cost <= u.mana;
+            return new BattleHud.Cell(skillPiece(u, shown(u, s)), can, cost == 0 ? "FREE" : Integer.toString(cost), cost == 0 ? BattleHud.INK : BattleHud.BLUE,
                     shown(u, s), !can, -1);
         }
         // past the skills it has: the ones it will learn, in the order it learns them, each locked under its level
@@ -103,6 +104,11 @@ final class Deck {
             if (l.level > u.level && ahead-- == 0) return new BattleHud.Cell("Skill_Lock", false, null, null, "Lv " + l.level, false, -1);
         }
         return new BattleHud.Cell("Skill_Lock", false, null, null, "", false, -1);
+    }
+
+    /** (R6) What a skill costs this member now: nothing while the Skald's Tempo frees it (Dice.tempoFrees), else its cost. */
+    int cost(Unit u, Skill s) {
+        return dev.fragment.rpg.rules.Dice.tempoFrees(k, u, s) ? 0 : s.cost;
     }
 
     private static String pct(double share) {
@@ -125,6 +131,11 @@ final class Deck {
         if (u.flipsMax > 0) parts.add("Flips " + u.flips);
         if (u.sidesMax > 0) parts.add("Sidesteps " + u.sides);
         return parts.isEmpty() ? null : String.join(" \u00b7 ", parts);
+    }
+
+    /** (R6) The most Verses the Skald's pool holds (Rules.VERSE_MAX, as the rules read it for her). */
+    int verseMax(Unit u) {
+        return (int) dev.fragment.rpg.rules.Param.param(k, u, "VERSE_MAX");
     }
 
     /**
@@ -199,6 +210,10 @@ final class Deck {
                     lines.add(new BattleHud.Line("Then", "Shoot: it rides on that shot", null));
                     if (u.uses > 0) todo = "Click, then shoot";
                 }
+                case ENCORE -> {                // (R6) quick: the Skald's pool fills
+                    lines.add(new BattleHud.Line("Verses", "Your pool fills to " + verseMax(u), BattleHud.SIG));
+                    lines.add(new BattleHud.Line("Then", "You still act", null));
+                }
             }
             lines.add(new BattleHud.Line("Uses", uses(u) + " until the next camp", BattleHud.SIG));
             return new BattleHud.Card(powerPiece(pw), pw.label, "Class power", lines, todo, note);
@@ -226,7 +241,7 @@ final class Deck {
         }
         String element = actions.plan(k, u, s, false, 1).element;
         String hex = ELEMENT.getOrDefault(element, BattleHud.INK);
-        boolean bolt = s.strike && k.STRIKE_MAGIC * u.magic > u.power;              // a caster's Strike is a bolt
+        boolean bolt = s.strike && dev.fragment.rpg.rules.Dice.bolt(k, u);         // a caster's Strike is a bolt (R6: and the Skald's)
         switch (s.kind) {
             case ATTACK -> lines.add(new BattleHud.Line("Damage", bolt ? times(k.STRIKE_MAGIC * s.mult) + "Magic"
                     : times(s.mult) + (s.magic ? "Magic" : "Power"), hex));
@@ -239,10 +254,19 @@ final class Deck {
             case REVIVE -> lines.add(new BattleHud.Line("Revive", "The fallen stand at " + pct(k.REVIVE_HP) + " health", GREEN));
             case MARK -> lines.add(new BattleHud.Line("Quarry", "Party crits " + Math.round(k.QUARRY_FACES) + " faces lower, " + s.turns
                     + " turns", hex));          // (R3) what the mark gives and for how long
+            // (R6) the Skald's songs: the Verses War Chant adds; what Tempo frees; Anthem's higher of two and the pool full
+            case VERSE -> lines.add(new BattleHud.Line("Verses", "+" + (int) dev.fragment.rpg.rules.Param.param(k, u, "CHANT_VERSES")
+                    + ", up to " + verseMax(u), BattleHud.SIG));
+            case TEMPO -> lines.add(new BattleHud.Line("Tempo", "Its next skill to " + Math.round(k.TEMPO_MAX) + " mana is free", hex));
+            case ANTHEM -> {
+                lines.add(new BattleHud.Line("Anthem", "Each ally's next roll: best of two", hex));
+                lines.add(new BattleHud.Line("Verses", "Your pool fills to " + verseMax(u), BattleHud.SIG));
+            }
             default -> { }
         }
         if (slot == SIGNATURE) lines.add(new BattleHud.Line("Charge", Math.max(0, u.sigc) + "%", BattleHud.SIG));
         else if (s.strike) lines.add(new BattleHud.Line("Mana", "+" + Math.round(k.STRIKE_FLOW * u.flow), BattleHud.BLUE));
+        else if (cost(u, s) != s.cost) lines.add(new BattleHud.Line("Cost", "Free: Tempo (" + s.cost + " mana)", BattleHud.BLUE));     // (R6)
         else lines.add(new BattleHud.Line("Cost", s.cost == 0 ? "Free" : s.cost + " mana", BattleHud.BLUE));
         lines.add(new BattleHud.Line("Target", switch (s.target) {
             case ONE, ENEMY -> s.area == Skill.Area.LINE ? "One enemy and the one behind" : "One enemy";     // (R3) Piercing Shot
@@ -260,7 +284,7 @@ final class Deck {
             default -> "Click anywhere to use it";
         };
         if (slot == SIGNATURE && u.sigc < 100) how = "Not charged yet (" + Math.max(0, u.sigc) + "%)";
-        else if (s.cost > u.mana) how = "Not enough mana";
+        else if (cost(u, s) > u.mana) how = "Not enough mana";
         // with the elements (Rules.ELEMENTS, the review of Dec 16) the card names the move's own element, as the rules read it
         // (a move the rules give no element shows none then: "arcane" was a look, and is no element a creature can be
         // weak to or resist)

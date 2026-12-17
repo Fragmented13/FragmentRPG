@@ -289,6 +289,11 @@ final class BattleHud extends CustomUIHud {
         text(cmd, id + "SigText", Math.round(Math.max(0, charge)) + "%");
     }
 
+    /** (R6) Does a member's tag hold this text: its 20 px of edge and 8 px a letter inside the 104 px before the Signature's charge? */
+    static boolean partyTagFits(String status) {
+        return 20 + 8 * status.length() <= 104;
+    }
+
     /** A status on a member's plate (TAUNT, BURN +1 ...), or none: a tag as wide as its word, after the name. */
     static void partyTag(UICommandBuilder cmd, Kit kit, int i, String status) {
         if (i >= PARTY_ROWS) return;
