@@ -235,7 +235,8 @@ public final class Actions {
         JsonObject o = new JsonObject();
         for (Map.Entry<String, JsonElement> e : merged.entrySet()) o.add(e.getKey(), e.getValue());
         String reach = Json.str(o, "reach", "none");
-        boolean bolt = s.magic || s.strike && k.STRIKE_MAGIC * actor.magic > actor.power;       // a caster's Strike is a bolt
+        // a caster's Strike is a bolt; (R6) so is the Skald's (SKALD_SPELL): the rules' own test, Dice.bolt
+        boolean bolt = s.magic || s.strike && dev.fragment.rpg.rules.Dice.bolt(k, actor);
         // a Strike the rules give an arrow's reach (the Ranger's, R2) is a shot too: read from the rules, never the class
         if (reach.equals("auto")) reach = bolt || dev.fragment.rpg.rules.Dice.reach(k, actor, s) == dev.fragment.rpg.rules.Dice.Reach.ARROW ? "shot" : "dash";
         else if (reach.equals("dash") && !ownReach && s.magic) reach = "shot";
