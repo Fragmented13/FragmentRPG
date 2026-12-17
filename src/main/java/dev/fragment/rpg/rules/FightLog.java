@@ -137,6 +137,14 @@ public interface FightLog {
     /** A card's free Strike, played when the move is whole. */
     default void freeStrike(Unit striker) { }
 
+    /**
+     * (R4) The same, with the card (or evolution) whose row queued it, for the stage, which says it over the striker. The
+     * rules call this one; by default it tells the one-word {@link #freeStrike(Unit)}, so the text log is unchanged.
+     */
+    default void freeStrike(Unit striker, String card) {
+        freeStrike(striker);
+    }
+
     /** A blow on a weakness gave back this much of the move's cost (Rules.ELEMENTS, once a move). */
     default void weakness(Unit attacker, double back) { }
 

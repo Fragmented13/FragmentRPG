@@ -46,6 +46,9 @@ public final class StagePlayer implements FightLog {
 
     private static final double NONE = Double.NaN;
 
+    /** (R4) What a card's free Strike is told by: its beat is "Free Strike: Warrior", as a Follow Shot's is "Follow Shot: Ranger". */
+    public static final String FREE_STRIKE = "Free Strike";
+
     /** What the screen shows for one unit. */
     private static final class Shown {
         int hp, mana, sig;
@@ -113,6 +116,13 @@ public final class StagePlayer implements FightLog {
         /** (R3) The name its beat is told by when it is an answer (Payback, Follow Shot); Steady taken on this shot. */
         String answer;
         boolean steadied;
+        /**
+         * (R4) A card's free Strike: played after the move that queued it is whole, as Payback's is, but in the striker's
+         * own turn, so it clears the screen as any move of the party does. The card whose row queued it is said over the
+         * striker as the Strike gathers ("Warrior's Reaping Arc"), as a card's paint is said.
+         */
+        boolean free;
+        String card;
         final List<Hit> hits = new ArrayList<>();
         final List<Unit> stood = new ArrayList<>();
         final List<Unit> showsWho = new ArrayList<>();
@@ -122,7 +132,7 @@ public final class StagePlayer implements FightLog {
 
         /** An attack or a Daybreak whose roll is not told yet: it waits for a flip. */
         boolean waits() {
-            boolean rolls = power == UnitDef.Power.DAYBREAK || skill != null && (skill.kind == Skill.Kind.ATTACK || skill.kind == Skill.Kind.HOLD) || payback;
+            boolean rolls = power == UnitDef.Power.DAYBREAK || skill != null && (skill.kind == Skill.Kind.ATTACK || skill.kind == Skill.Kind.HOLD) || payback || free;
             return rolls && roll == null;
         }
     }
@@ -618,6 +628,20 @@ public final class StagePlayer implements FightLog {
         queued.add(fs);
     }
 
+    /**
+     * (R4) A card's free Strike: the striker's Strike plays after the move is whole, as an action of its own, as Payback's
+     * and the Follow Shot do, through the striker's own Strike plan; the card is said over the striker as it gathers.
+     */
+    @Override
+    public void freeStrike(Unit striker, String card) {
+        Act fs = new Act();
+        fs.actor = striker;
+        fs.free = true;
+        fs.answer = FREE_STRIKE;
+        fs.card = card;
+        queued.add(fs);
+    }
+
     /** (R3) Quarry: no blow, a mark thrown at the enemy; its word goes on that plate as the mark lands. */
     @Override
     public void quarry(Unit ranger, Skill skill, Unit target) {
@@ -815,7 +839,7 @@ public final class StagePlayer implements FightLog {
         Actions.Plan p = actions.plan(k, u, s, again, opt.speed);
         boolean attack = s.kind == Skill.Kind.ATTACK;
         boolean holds = s.kind == Skill.Kind.HOLD;      // a Daybreak: a roll with no damage, read against each undead
-        String name = x.payback ? (x.answer != null ? x.answer : "Payback") : x.power != null ? x.power.label : s.name;
+        String name = x.payback ? (x.answer != null ? x.answer : "Payback") : x.free ? x.answer : x.power != null ? x.power.label : s.name;
         boolean stays = !attack;        // an attack lingers only if it leaves something behind
         for (Hit h : x.hits) stays |= h.kw != null && h.applied || h.numbed || h.glow >= 0;
         int t = begin(0);
@@ -877,6 +901,7 @@ public final class StagePlayer implements FightLog {
         boolean casts = s.magic || !attack || s.strike && p.reach.equals("shot");     // a Daybreak is cast too
         put(tWind, Cue.Kind.CLIP, casts ? "cast" : "windup", u, null, p.windup, NONE, NONE, null);
         if (x.steadied) say(tWind, u, UnitDef.Power.STEADY.label);      // (R3) Steady, told as a class power's name is
+        if (x.free && x.card != null) say(tWind + (x.steadied ? 250 : 0), u, u.name + "'s " + x.card);    // (R4) "Warrior's Reaping Arc"
         effect(tWind, "gather", u, null, p.windup, p, null);
         if (p.announce == 0) put(tWind, Cue.Kind.CAMERA, p.title ? "pull" : "push", u, null, p.windup, NONE, NONE, null);
         sound(tWind, "windup", 0, p);

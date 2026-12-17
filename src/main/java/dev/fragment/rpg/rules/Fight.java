@@ -146,7 +146,7 @@ public final class Fight {
     /** The cards' rows, read where the model reads them (null-free: a fight with no card held reads nothing). */
     private Paint paint;
     /** Free Strikes a paint queued, played when the move is whole (a Payback's first): the front plays first. */
-    private final java.util.ArrayDeque<Unit> strikes = new java.util.ArrayDeque<>();
+    private final java.util.ArrayDeque<Paint.Free> strikes = new java.util.ArrayDeque<>();
     /** (R2) Follow Shots called and not yet played, each {the Ranger, the foe}: played before the cards' free Strikes. */
     private final java.util.ArrayDeque<Unit[]> follows = new java.util.ArrayDeque<>();
     /** (R2) The member whose move is being played, for a Follow Shot's flip to hand the turn back to. */
@@ -1124,7 +1124,8 @@ public final class Fight {
         Unit pay = null;
         boolean paints = Paint.painter(att, s);
         boolean weakHit = false;            // a blow of this move landed on a weakness (E2)
-        List<Unit> hitList = new ArrayList<>(), queued = new ArrayList<>();
+        List<Unit> hitList = new ArrayList<>();
+        List<Paint.Free> queued = new ArrayList<>();
         List<Paint.Glow> pglow = new ArrayList<>();      // (C3) the Afterglows a paint fires, played when the move is whole
         List<Unit[]> called = new ArrayList<>();           // (R2) the Follow Shots this move calls
         for (Roll.Reading o : out) if (o.degree > Dice.MISS) hitList.add(o.target);
@@ -1435,7 +1436,7 @@ public final class Fight {
     }
 
     /** An Afterglow is a blow of its own: the rows that ask for one are read (C3), then its kill rows if it killed. */
-    private void echo(Unit att, Unit tgt, Skill s, int deg, int kept, List<Unit> queued, boolean free, int more) {
+    private void echo(Unit att, Unit tgt, Skill s, int deg, int kept, List<Paint.Free> queued, boolean free, int more) {
         Paint.Blow c = new Paint.Blow(att, tgt, s, deg, kept, List.of(tgt), queued, free, more);
         c.afterglow = true;
         paint.paint(att, c, "echo");
@@ -1484,13 +1485,14 @@ public final class Fight {
                 if (ask != Ask.NONE) return false;
                 continue;
             }
-            Unit u = strikes.poll();
+            Paint.Free q = strikes.poll();
+            Unit u = q.unit();
             if (u.hp <= 0) continue;
             List<Unit> pool = new ArrayList<>();
             for (Unit f : Dice.cands(k, u, data.strike(), u.opp)) if (f.hp > 0) pool.add(f);
             if (pool.isEmpty()) continue;
             Unit f = chooser != null ? chooser.freeStrike(this, u, pool) : Player.hardest(this, u, pool);
-            log.freeStrike(u);
+            log.freeStrike(u, q.card());
             Roll r = roll(u, List.of(f), data.strike());
             r.free = true;
             if (u.hero && u.flips > 0) {
