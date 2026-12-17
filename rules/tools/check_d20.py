@@ -464,7 +464,7 @@ check("no hero at any level carries more than CARRY beside its Strike",
 check("under CARRY every level's kit is v0.3's", all(names(M.hero(n, lv)) == M.known(M.HEROES[n], lv)
                                                     for n in M.HEROES for lv in range(1, 16) if len(M.known(M.HEROES[n], lv)) <= 1 + D["CARRY"]), True)
 check("each class lets go a skill of its own kit, never the Strike", all(
-    x != "Strike" and x in [s for lv, s in (M.RANGER_T if n == "Ranger" else M.HEROES[n])["kit"]]
+    x != "Strike" and x in [s for lv, s in ({"Ranger": M.RANGER_T, "Skald": M.SKALD_T}.get(n) or M.HEROES[n])["kit"]]
     for n, picks in M.LETS_GO.items() for x in picks), True)
 keep = dict(M.LETS_GO)
 M.LETS_GO.clear()
@@ -1809,6 +1809,186 @@ pick = M.choose_action(hl, party, [z], None)
 check("... and with a shield on him already, she mends him", (M.incoming(party, [z], hl)[0][id(wr)] >= wr.hp + wr.shield,
       pick[2], pick[3]["kind"], pick[4] is wr), (True, "skill", "heal", True))
 D["EARTHSPLIT"] = 0
+
+# ---- the Skald (SKALD=1, S1), on loaded dice: Verses, Refrain, War Chant, Anthem, Encore, Tempo
+try:
+    M.hero("Skald", 5)
+    refused = False
+except ValueError:
+    refused = True
+check("SKALD=0: there is no Skald", refused, True)
+D["SKALD"] = 1
+
+
+def seed_seq(seq):
+    """A seed whose first draws are these: ("d20", face) or ("d4", face)."""
+    for sd in range(200000):
+        r = M.Rng(sd)
+        if all((M.d20(r) if k == "d20" else M.d4(r)) == f for k, f in seq):
+            return sd
+    raise AssertionError(seq)
+
+
+sk9 = M.hero("Skald", 9)
+check("her numbers: Armour 12, Ward 15, back, Speed 5; resolve 4, threat 1.0; Encore, Refrain; Anthem; at 9 Jeer is let go",
+      ((sk9.armour, sk9.wardn, sk9.rank, sk9.speedn), M.SKALD_T["resolve"], M.SKALD_T["threat"], sk9.cp, sk9.react, sk9.sig["name"],
+       [s["name"] for s in sk9.kit]),
+      ((12, 15, "back", 5), 4, 1.0, "Encore", "Refrain", "Anthem", ["Strike", "War Chant", "Dirge", "Rousing Air", "Tempo"]))
+check("... her Strike is the Mage's: a spell once 0.6 of her Magic passes her Power (level 9), a blow before (level 1)",
+      (M.reach(sk9, M.SK["Strike"]), M.reach(M.hero("Skald", 1), M.SK["Strike"])), ("spell", "melee"))
+
+
+def skald_side(foe_names, front="Tank", verses=1):
+    party = [M.hero(front, 9), M.hero("Skald", 9)]
+    foes_ = [M.foe(n, st9, 2) for n in foe_names]
+    side(party, foes_)
+    tk_, sg = party
+    sg.verses = verses
+    for f in foes_:
+        f.hp = f.max_hp = 10000
+    return tk_, sg, foes_
+
+
+def tank_roll(seq, armour=15, foe_n=1, skl="Strike", verses=1, prep=None):
+    tk_, sg, foes_ = skald_side(["Trork Chieftain"] * foe_n, verses=verses)
+    for f in foes_:
+        f.armour = armour
+    if prep:
+        prep(tk_, sg, foes_)
+    lines = []
+    M.attack(tk_, foes_, M.SK[skl], M.Rng(seed_seq(seq)), lines.append, tally())
+    return tk_, sg, foes_, lines
+
+
+def degs(lines):
+    return [l.split(": ")[-1].split(" for ")[0] for l in lines if l.startswith("  Tank ")]
+
+
+tk_, sg, fz, lines = tank_roll([("d20", 9), ("d4", 1)])
+check("Refrain: a blow 1 short (need 10, a 9) and a d4 of 1: a hit, one Verse spent, said",
+      (degs(lines), sg.verses, "    Skald's Refrain: a d4 of 1, a hit (0 Verses left)" in lines), (["hit"], 0, True))
+check("... 4 short (a 6) and a d4 of 4: a hit", (degs(tank_roll([("d20", 6), ("d4", 4)])[3]), ), (["hit"],))
+tk_, sg, fz, lines = tank_roll([("d20", 6), ("d4", 3)])
+check("... 4 short and a d4 of 3: still a graze, and the Verse is spent", (degs(lines), sg.verses), (["graze"], 0))
+tk_, sg, fz, lines = tank_roll([("d20", 5)])
+check("... 5 short: a miss, no Verse spent, no d4 drawn", (degs(lines), sg.verses, any("Refrain" in l for l in lines)), (["a miss"], 1, False))
+tk_, sg, fz, lines = tank_roll([("d20", 12)])
+check("... a hit: no Verse spent", (degs(lines), sg.verses), (["hit"], 1))
+tk_, sg, fz, lines = tank_roll([("d20", 9), ("d4", 4)], verses=0)
+check("... with no Verse left: a graze", (degs(lines), any("Refrain" in l for l in lines)), (["graze"], False))
+cf_tk = M.crit_from(M.hero("Tank", 9), None)
+tk_, sg, fz, lines = tank_roll([("d20", cf_tk), ("d4", 4)], armour=cf_tk + 2 + D["BONUS"])
+check("never a crit: the Tank's crit face %d, 2 short, a d4 of 4 reads a hit, not a crit" % cf_tk, degs(lines), ["hit"])
+tk_, sg, fz, lines = tank_roll([("d20", 9), ("d4", 2)], foe_n=2)
+check("once a roll: one roll read by two targets, each 1 short, spends one Verse and the d4 counts for both",
+      (degs(lines), sg.verses, sum(1 for l in lines if "Refrain" in l)), (["hit", "hit"], 0, 1))
+
+
+def wardn(tk_, sg, foes_, w):
+    for f in foes_:
+        f.wardn = w
+
+
+tk_, sg, fz, lines = tank_roll([("d20", 18), ("d4", 2)], armour=25, skl="Shield Bash", prep=lambda a, b, c: wardn(a, b, c, 5))
+check("its keyword lands with the hit when the die alone meets the Ward (Shield Bash's Stagger: a 18, Ward 5)",
+      (degs(lines), fz[0].stag), (["hit"], True))
+tk_, sg, fz, lines = tank_roll([("d20", 9), ("d4", 1)], skl="Shield Bash", prep=lambda a, b, c: wardn(a, b, c, 15))
+check("... and not when the die alone does not (a 9, Ward 15): a rider still reads the die alone",
+      (degs(lines), fz[0].stag), (["hit"], False))
+
+
+def buffeted(tk_, sg, foes_):
+    foes_[0].buffet = 2
+
+
+seq_b = [("d20", 5), ("d4", 1), ("d4", 3)]      # the die, the Buffet d4 (+1: 6, 4 short), then Refrain's d4
+tk_, sg, fz, lines = tank_roll(seq_b, prep=buffeted)
+check("the draw's place: after the roll's Buffet d4 (a 5 and a Buffet 1 lie 4 short; the third draw, a 3, leaves it short)",
+      (degs(lines), "    Skald's Refrain: a d4 of 3, still short (0 Verses left)" in lines), (["graze"], True))
+r1, r2 = M.Rng(seed_seq(seq_b)), M.Rng(seed_seq(seq_b))
+tk_, sg, fz = skald_side(["Trork Chieftain"])
+fz[0].buffet = 2
+M.attack(tk_, fz, M.SK["Strike"], r1, None, tally())
+check("... and nothing more: the stream stands three draws on", r1.unit() == [r2.unit() for _ in range(4)][3], True)
+# the pool: VERSE_START at a fight's start, War Chant, Anthem, Encore
+fresh = M.hero("Skald", 9)
+fresh.reset()
+check("the pool: VERSE_START (1) at a fight's start; nobody else has one", (fresh.verses, (M.hero("Tank", 9).reset() or 0)), (1, 0))
+
+
+def skald_acts(skill, verses, prep=None, big=True):
+    tk_, sg, fz = skald_side(["Trork Chieftain"], verses=verses)
+    fz[0].big = big
+    if prep:
+        prep(tk_, sg, fz)
+    keep, slip = M.choose_action, M.K["SLIP"]
+    M.choose_action = lambda u, party, foes, state: (1.0, 0, "skill", M.SK[skill], {"ally": tk_, "one": fz[0]}.get(M.SK[skill]["target"]))
+    M.K["SLIP"] = 0.0
+    lines = []
+    try:
+        M.act(sg, [tk_, sg], fz, M.Rng(1), {"potions": 0}, lines.append, tally())
+    finally:
+        M.choose_action, M.K["SLIP"] = keep, slip
+    return tk_, sg, fz, lines
+
+
+check("War Chant: the pool grows by CHANT_VERSES (2), never past VERSE_MAX (3)",
+      (skald_acts("War Chant", 0, big=False)[1].verses, skald_acts("War Chant", 2, big=False)[1].verses), (2, 3))
+tk_, sg, fz, lines = skald_acts("Anthem", 0, lambda a, b, c: setattr(b, "sigc", 100))
+check("Anthem: each ally's next roll keeps the higher of two, and the pool fills",
+      (tk_.anthem, sg.anthem, sg.verses, M.rolled(tk_, fz[0], M.SK["Strike"])[3]), (True, True, 3, 1))
+M.attack(tk_, fz, M.SK["Strike"], M.Rng(seed_seq([("d20", 12), ("d20", 3)])), lines.append, tally())
+check("... spent by one roll, which drew two dice", (tk_.anthem, any(l.startswith("  Tank Strike") and "12/3" in l for l in lines)), (False, True))
+tk_, sg, fz, lines = skald_acts("Jeer", 0)
+check("Encore: quick, with her pool empty and a big foe standing: the pool fills and a use is spent",
+      ("  Skald: Encore (3 Verses)" in lines, sg.verses, sg.cp_uses), (True, 3, sg.cp_max - 1))
+tk_, sg, fz, lines = skald_acts("Jeer", 1)
+check("... not while a Verse is left", any("Encore" in l for l in lines), False)
+# Tempo
+mg = M.hero("Mage", 9)
+mg.reset()
+mg.tempo = True
+fb = M.SK["Fireball"]
+check("Tempo: the ally's next skill of TEMPO_MAX (20) or less costs nothing, wherever a cost is read; a Strike does not use it",
+      (M.cost_of(mg, fb), M.tempo_frees(mg, M.SK["Strike"])), (0, False))
+mg.mods = [{"key": "cost@Fireball", "set": 22}]
+check("... a costlier one is not free", M.cost_of(mg, fb), 22)
+mg.mods = []
+tk_, sg, fz, lines = skald_acts("Tempo", 1)
+check("... Tempo laid on the ally", (tk_.tempo, "  Skald Tempo on Tank" in lines), (True, True))
+
+
+def mage_casts(cost):
+    m = M.hero("Mage", 9)
+    zc = M.foe("Trork Chieftain", st9, 2)
+    side([m], [zc])
+    zc.hp = zc.max_hp = 10000
+    m.tempo, m.mana = True, 50.0
+    m.mods = [{"key": "cost@Fireball", "set": cost}]
+    keep, slip = M.choose_action, M.K["SLIP"]
+    M.choose_action = lambda u, party, foes, state: (1.0, 0, "skill", fb, zc)
+    M.K["SLIP"] = 0.0
+    try:
+        M.act(m, [m], [zc], M.Rng(3), {"potions": 0}, None, tally())
+    finally:
+        M.choose_action, M.K["SLIP"] = keep, slip
+    return m
+
+
+m10, m22 = mage_casts(10), mage_casts(22)
+check("... the Mage's Fireball (10) is free and spends the Tempo; one of 22 is paid and the Tempo waits",
+      (m10.mana, m10.tempo, m22.mana, m22.tempo), (50.0, False, 28.0, True))
+# the simulated player's reading of a Verse
+tk_, sg, fz = skald_side(["Trork Chieftain"])
+spell_, need_, rneed_, mode_, small_, off_ = M.rolled(tk_, fz[0], M.SK["Strike"])
+want = sum((5 - (need_ - f)) / 4.0 for f in range(2, 20) if 1 <= need_ - f <= 4) / 20.0
+check("the simulated player's Verse: the chance a roll lies 1 to 4 short times the chance the d4 meets it",
+      round(M.refrain_chance(tk_, fz[0], M.SK["Strike"]), 9), round(want, 9))
+sg.verses = 0
+check("... War Chant's worth grows with the Verses it adds, and is nothing at a full pool",
+      (M.verse_value(sg, [tk_, sg], fz, 1) > 0.0, M.verse_value(sg, [tk_, sg], fz, 2) >= M.verse_value(sg, [tk_, sg], fz, 1),
+       M.verse_value(sg, [tk_, sg], fz, 0)), (True, True, 0.0))
+D["SKALD"] = 0
 
 # ---- the earlier states still play the same under their named sets
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

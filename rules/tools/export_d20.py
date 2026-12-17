@@ -35,6 +35,7 @@ HELD = dict(AIM_BACK=1, STAGGER_SOFT=1, SPEED_FIXED=1, ONE_ROLL=1, RAISE=0.0, LE
             ONRUSH_BEFORE=1,        # the Onrush declared before the first action (Dec 12): Java plays that path alone
             JUG_DMG=0,              # the Juggernaut's second draft (a share more on his next blow): measured, not taken
             RANKS=0,                # styles that grow (Dec 13): a draft, set aside
+            SKALD=0, VERSE_START=1, VERSE_MAX=3, CHANT_VERSES=2, TEMPO_MAX=20,   # (S1) the Skald: in the model alone until S2
             UPGRADES=0)             # spell upgrades (Dec 13): a proposal Java does not play (TRADES since Dec 16, the
                                     # cards' keys since C2, and the elements' (ELEMENTS, WEAK_MANA, RESIST_DMG, REACT,
                                     # REACT_STRIKE,
@@ -133,7 +134,8 @@ for key, val in M.D.items():
     k[key] = [val[d] for d in M.DOORS] if key == "DOOR_W" else val
 k.update(IN_CODE)
 write("rules.json", "{\n" + ",\n".join(" %s: %s" % (json.dumps(key), json.dumps(val)) for key, val in k.items()) + "\n}\n")
-write("skills.json", rows([skill(s) for s in M.SK.values()]))     # the Ranger's six too (R2), and B1's three (B2): Java reads them
+# (S1) the Skald's six skills are held with her class until S2 ports their kinds (verse, tempo, anthem)
+write("skills.json", rows([skill(s) for s in M.SK.values() if s["name"] not in M.SKALD_SKILLS]))     # the Ranger's six too (R2), and B1's three (B2): Java reads them
 def trade(tr):
     """A subclass's price (TRADE, played under TRADES=1): kit changes, what it gives up, its modifiers."""
     d = {}

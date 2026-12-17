@@ -159,6 +159,9 @@ the d4 of its side's chant; then, target by target, the Buffet d4.
 The Ranger (RANGER=1) adds no draw to a move's own order: Kill Draw and Steady give her shot two dice, which the rule
 above draws as its second d20. After a move is whole, in this order: Payback's Strike, then each Follow Shot it called
 (a Strike of the Ranger's, drawing as any move), then the cards' free Strikes.
+The Skald (SKALD=1) adds one draw to a party member's attack roll: when the roll, as it lies after any flip and its
+small dice, falls 1 to 4 short of a target's number and a Skald has a Verse, her Refrain's d4, after the roll's Buffet
+d4s (once a roll, whatever the number of its targets). Anthem gives a roll two dice, which the rule above draws.
 An Omen (B1: OMEN, BLOAT, EARTHSPLIT) draws nothing new: it lands as one roll, read by each target, drawn as any move;
 its pips and its break read dice already rolled. The witch's told Chant (AURA=2) gives the chant's d4 above for a round.
 A Burst that Bloat made due (B4) is shown at the Brute's next showing with no draw at all: no pick of a move or a target.
@@ -300,6 +303,12 @@ D = dict(
     FOLLOW_AT=0.2,      # her reaction, Follow Shot: a blow that leaves a foe under this share of its health is answered
                         # with a Strike of hers at it, once a round (0: none)
     QUARRY_FACES=2,     # Quarry: the party's crit face is this many lower against her quarry (never below 16)
+    # the Skald (the classes lane's spec, section 3; working names, a proposal): her class exists only with SKALD=1
+    SKALD=0,            # 1: the Skald may sit in a party written out (Skald/Bear+Wolf+Owl); 0: she is not there at all
+    VERSE_START=1,      # her rule, Verses: a pool of d4s, this many at a fight's start,
+    VERSE_MAX=3,        # ... this many at most (her reaction Refrain spends one; 0: no Refrain)
+    CHANT_VERSES=2,     # War Chant adds this many Verses
+    TEMPO_MAX=20,       # Tempo: the ally's next skill that costs this much or less costs nothing
     ONRUSH_SIDE=0,      # (C3) 1: declaring Onrush gives a sidestep back, never above his most (Unbroken)
     ALLY_FLIPS=0,       # (C3) uses a fight of the holder's flip on another party member's attack roll (Second Sight)
     ALLY_FLIP_D4=0,     # (C3) 1: that member also takes a d4 on its next attack roll
@@ -435,14 +444,16 @@ WEAK_RESIST = {"Zombie": (("fire", "light"), ("ice",)), "Ghoul": (("light",), ("
                "Trork Chieftain": (("ice",), ("fire",))}
 for _n, (_w, _r) in WEAK_RESIST.items():
     ENEMIES[_n]["weak"], ENEMIES[_n]["resist"] = list(_w), list(_r)
-POWER = {"Tank": "Grit", "Warrior": "Onrush", "Mage": "Draw Deep", "Healer": "Daybreak", "Ranger": "Steady"}  # working names
+POWER = {"Tank": "Grit", "Warrior": "Onrush", "Mage": "Draw Deep", "Healer": "Daybreak", "Ranger": "Steady",
+         "Skald": "Encore"}  # working names
 REACT = {"Tank": ("Step In", "STEP_IN"), "Warrior": ("Payback", "PAYBACK"), "Mage": ("Afterglow", "AFTERGLOW"),
-         "Ranger": ("Follow Shot", "FOLLOW_AT"),
+         "Ranger": ("Follow Shot", "FOLLOW_AT"), "Skald": ("Refrain", "VERSE_MAX"),
          "Healer": ("Vigil", "VIGIL")}          # a class's first reaction and the key that turns it off
 # What a class lets go when a level brings a skill past CARRY: the first of these it carries, else the new skill.
 # It is the simulated player's pick, and what a hero met at a level outside a run carries. Each is the skill the
 # simulated player used least from level 9 when it carried every skill (tools/lets_go_d20.py measures the others)
-LETS_GO = {"Tank": ("Taunt",), "Warrior": ("Rally",), "Mage": ("Explosion",), "Healer": ("Circle",), "Ranger": ("Quarry",)}
+LETS_GO = {"Tank": ("Taunt",), "Warrior": ("Rally",), "Mage": ("Explosion",), "Healer": ("Circle",), "Ranger": ("Quarry",),
+           "Skald": ("Jeer",)}
 # The Ranger (RANGER=1; the classes lane's spec, section 5): back rank, blows on any target from the back. Her Strike
 # is an arrow (STRIKE_REACH), her arrows ignore COVER, a kill by her shot gives its cost back (Kill Draw). Her skills
 # are in SK (inert: nobody else carries them), her template is apart from rules_v0's HEROES.
@@ -458,6 +469,22 @@ for _sk in (S("Aimed Shot", 6, mult=1.7), S("Pinning Shot", 8, mult=1.1, kw="sta
 SK["Arrow Rain"]["area"] = "back"
 SK["Piercing Shot"]["area"] = "line"   # the target and the one behind it
 RANGER_SKILLS = ("Aimed Shot", "Pinning Shot", "Arrow Rain", "Quarry", "Piercing Shot", "Skyfall")
+# The Skald (SKALD=1; the classes lane's spec, section 3): back rank, her Strike as the Mage's (STRIKE_MAGIC: her Mind
+# outweighs her Might). Her rule, Verses: a pool of d4s her reaction, Refrain, spends on a party roll short by 1 to 4.
+# Her songs are kinds of their own: "verse" (War Chant; the spec's "chant", which the witch's told Chant already names
+# with other rules), "tempo" and "anthem". Her skills are in SK (inert: nobody else carries them).
+SKALD_T = dict(w=(2, 5, 3, 4, 6, 2), resolve=4, threat=1.0,
+               kit=[(1, "Strike"), (1, "War Chant"), (3, "Jeer"), (5, "Rousing Air"), (7, "Tempo"), (9, "Dirge")])
+for _sk in (S("War Chant", 8, kind="verse", target="allies"),
+            S("Jeer", 6, stat="magic", mult=1.1, kw="buffet", chance=0.5, turns=2),
+            S("Rousing Air", 14, kind="heal", stat="magic", mult=0.5, target="allies"),
+            S("Tempo", 10, kind="tempo", target="ally"),
+            S("Dirge", 14, stat="magic", mult=0.8, target="all", kw="chill", chance=0.6, turns=2),
+            S("Anthem", 0, kind="anthem", target="allies", turns=1)):
+    _sk.update(FIELDS)
+    SK[_sk["name"]] = R0.SK[_sk["name"]] = _sk
+SK["Dirge"]["area"] = "rank"
+SKALD_SKILLS = ("War Chant", "Jeer", "Rousing Air", "Tempo", "Dirge", "Anthem")
 
 
 def class_t(name):
@@ -466,6 +493,10 @@ def class_t(name):
         if not D["RANGER"]:
             raise ValueError("the Ranger needs RANGER=1")
         return RANGER_T
+    if name == "Skald":
+        if not D["SKALD"]:
+            raise ValueError("the Skald needs SKALD=1")
+        return SKALD_T
     return HEROES[name]
 # Subclasses (TRADES=1): what each gives up, as measured on Dec 13 (tools/subclasses_d20.py; the first drafts that
 # were far from the plain class were the Fire Mage's Frost Bolt, the Crusader's Payback alone and the Warden's Taunt).
@@ -651,7 +682,7 @@ AI["Wolf"] = [("Bite", 3, None), ("Pounce", 1, "pounce"), ("Howl", 1, "once")]  
 # (check_d20.py holds that), kept for good: the Wolf of the party has 9 and the enemies' Wolf 8, as there.
 NUM = {
     "Tank": (16, 14, "front", 4), "Warrior": (14, 13, "front", 6), "Mage": (11, 16, "back", 5), "Healer": (12, 17, "back", 5),
-    "Ranger": (12, 13, "back", 7),
+    "Ranger": (12, 13, "back", 7), "Skald": (12, 15, "back", 5),
     "Bear": (14, 12, "front", 4), "Wolf": (13, 11, "front", 9), "Owl": (12, 15, "back", 6),
     "Zombie": (9, 10, "front", 4), "Ghoul": (14, 12, "front", 8), "Skeleton Archer": (13, 13, "back", 6),
     "Trork Warrior": (14, 14, "front", 5), "Trork Doctor Witch": (11, 16, "back", 5),
@@ -785,6 +816,9 @@ class Unit(R0.Unit):
         self.killdraw = self.steadied = self.followed = False    # (Ranger) Kill Draw waiting; Steady this turn; Follow
         self.quarry = 0                     # Shot used this round. Turns a Ranger's Quarry has left on this enemy
         self.quarry_by = None               # (C5) the seat of the Ranger who laid it
+        self.verses = int(param(self, "VERSE_START")) if sings(self) else 0     # (Skald) her pool of Verses this fight
+        self.anthem = False                 # (Skald) Anthem: its next roll keeps the higher of two
+        self.tempo = False                  # (Skald) Tempo: its next skill that costs TEMPO_MAX or less is free
         self.killfree = False               # (C5) the waiting higher of two came from a Kill Draw (not a card's edge)
         self.painted, self.skip, self.d4_owed = {}, 0, False    # rows fired (once), actions to lose, a d4 owed
         # the seat that laid each status (E1): a party member's index, or an enemy's slot; None: nobody yet
@@ -812,7 +846,8 @@ PARAM_KEYS = ("POWER_USES", "GRIT", "GRIT_BELOW", "ONRUSH", "DRAW", "DRAW_BELOW"
               "JUG_MAX", "JUG_DMG", "JUG_ARMOUR", "SEER_LOW", "SEER_HIGH",
               "PAYBACK_HEAVY", "OVERHEAL_SHIELD", "DAWN_MEND", "GRIT_FREE",
               "ONRUSH_SIDE", "ALLY_FLIPS", "ALLY_FLIP_D4", "FOE_FLIP", "ANCHOR", "STEP_SHIELD",
-              "FOLLOW_AT", "KILL_FREE")         # (C5) the Ranger's reaction's threshold, Chain of Kills
+              "FOLLOW_AT", "KILL_FREE",
+              "VERSE_START", "VERSE_MAX", "CHANT_VERSES", "TEMPO_MAX")        # (S1) the Skald's numbers         # (C5) the Ranger's reaction's threshold, Chain of Kills
 STAT_KEYS = ("armour", "ward", "max_hp", "max_mana", "flips", "sides", "taken", "flow", "taunt", "step_count",
              "crit_face", "heal", "shield")    # crit_face: the crit starts this many faces lower (never below 17);
 #                                              heal, shield: a share more on the heals and shields the unit makes
@@ -1325,10 +1360,24 @@ def shoots(u):
     return u.hero and u.name == "Ranger"
 
 
+def sings(u):
+    """Is u a hero whose Verses its reaction, Refrain, spends (the Skald)?"""
+    return getattr(u, "hero", False) and u.name == "Skald"
+
+
+def tempo_frees(u, s):
+    """(Skald) Does a Tempo on u make this skill free: one that costs something, and no more than TEMPO_MAX of the
+    Skald's numbers (D's: the ally holds the Tempo, not her)."""
+    c = sparam(u, s, "cost")
+    return bool(u.tempo) and 0 < c <= D["TEMPO_MAX"]
+
+
 def cost_of(u, s):
     """What a move costs u: its cost, or nothing for a shot that will spend a Kill Draw's waiting die while u holds
     Chain of Kills (KILL_FREE; C5). A die a card's edge set (Second Shaft) does not make it free."""
     c = sparam(u, s, "cost")
+    if c and u.tempo and tempo_frees(u, s):     # (S1) a Tempo on it: free wherever a cost is read
+        return 0
     if c and u.killdraw and u.killfree and param(u, "KILL_FREE") and shoots(u) and s["kind"] == "attack" and (
             reach(u, s) == "arrow"):
         return 0
@@ -1491,6 +1540,8 @@ def rolled(att, tgt, skl, guard=None):
     if att.pack and mates(att):
         mode += 1
     if shoots(att) and r == "arrow" and (att.killdraw or att.steadied):     # Kill Draw or Steady: the higher of two
+        mode += 1
+    if att.anthem:                      # (Skald) her Anthem: this unit's next roll keeps the higher of two
         mode += 1
     if steps_in(att, tgt) is not None:
         mode -= 1
@@ -1740,6 +1791,44 @@ def spent(att, res):
         res["lost"][att.side] += 1
 
 
+def short_by(o):
+    """How far a reading lies short of its number (0: it met it), as it lies after any flip and the small dice. A
+    natural 1 that is no spell is a miss whatever the total: no Verse lifts it."""
+    tgt, deg, dmg, face, rneed, spell, kept, need, kill = o
+    if deg >= HIT or (kept == 1 and not spell):
+        return 0
+    return need - face
+
+
+def refrain(att, group, skl, out, rng, log, res):
+    """(S1) The Skald's reaction, Refrain: when a party member's attack roll lies 1 to 4 short of a target's number,
+    the first living Skald in seat order with a Verse spends one: a d4 is drawn (after the roll's Buffet d4s and any
+    flip) and added to that roll for every target it lies 1 to 4 short of. A total that meets the number is a hit,
+    never a crit; a spell's keyword lands with the hit, a blade's or an arrow's rider still reads the die alone (the face
+    as it was). Returns (the readings, the d4 or 0)."""
+    if not any(1 <= short_by(o) <= 4 for o in out):
+        return out, 0
+    sk = next((p for p in att.team if sings(p) and p.hp > 0 and p.verses > 0), None)
+    if sk is None:
+        return out, 0
+    sk.verses -= 1
+    v = d4(rng)
+    res["st"]["verse"] = res["st"].get("verse", 0) + 1
+    new, made = [], 0
+    for o in out:
+        tgt, deg, dmg, face, rneed, spell, kept, need, kill = o
+        if 1 <= short_by(o) <= 4 and face + v >= need:
+            dmg = max(1, int(damage(att, tgt, skl) + 0.5))
+            o = (tgt, HIT, dmg, face, rneed, spell, kept, need, dmg >= tgt.hp + tgt.shield and stays_down(tgt, skl, HIT, kept))
+            made += 1
+        new.append(o)
+    if made:
+        res["st"]["verse_hit"] = res["st"].get("verse_hit", 0) + 1
+    log and log("    %s's Refrain: a d4 of %d, %s (%d Verse%s left)" % (sk.name, v, "a hit" if made else "still short",
+                                                                         sk.verses, "" if sk.verses == 1 else "s"))
+    return new, v
+
+
 def attack(att, targets, skl, rng, log, res, free=False, follow=False):
     """One move against its targets. Draws: the d20; a second one if a target makes it two dice; the attacker's
     Chill d4; then the Buffet d4 of each target that has one. A hero may then flip one of its dice."""
@@ -1765,6 +1854,8 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
         terms = [rolled(att, t, skl) for t in group]       # the roll's terms, read once, before a Step In is spent
         if shot and att.killdraw:       # Kill Draw's higher of two is spent by the shot it sits on
             att.killdraw = att.killfree = False
+        if att.anthem:                  # (Skald) Anthem's higher of two is spent by the roll it sits on
+            att.anthem = False
         modes = [t[3] for t in terms]
         fate = att.fate
         if fate is None and att.style == "seer" and att.portent and max(att.portent) >= param(att, "SEER_HIGH"):
@@ -1848,6 +1939,10 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
                     if param(h, "ALLY_FLIP_D4"):
                         att.d4_owed = True
                     break
+        if att.side == 0 and out:       # (S1) Refrain: a Verse on a party roll short by 1 to 4, once a roll
+            out, sung = refrain(att, group, skl, out, rng, log, res)
+            if sung:
+                flipped += ", a Verse +%d" % sung
         if ice and out and out[0][6] <= param(ice_mage(att), "ICE_LOSE") + (1 if D["RANKS"] and ice_rank(att) >= 3 else 0):     # frozen
             res["st"]["frozen"] += 1
             log and log("  %s %s: rolls %s, chilled by the Ice Mage: frozen, the action is lost" % (
@@ -2484,6 +2579,48 @@ def saves(o, inc, u):
     return False
 
 
+def refrain_chance(att, tgt, skl):
+    """(S1) The chance that a Verse turns att's roll on tgt from short to a hit: it lies 1 to 4 short (a natural 1 that
+    is no spell aside) and the d4 meets it. Counted face by face, as chances() counts."""
+    spell, need, rneed, mode, small, off = rolled(att, tgt, skl)
+    key = ("verse", need + off, mode, small, spell, crit_from(att, tgt))
+    if key not in _CH:
+        faces = range(1, 21)
+        kept = list(faces) if mode == 0 else [max(a, b) if mode > 0 else min(a, b) for a in faces for b in faces]
+        n = 0.0
+        for k in kept:
+            for x in _D4[small]:
+                face = k + x
+                short = need + off - face
+                if degree(k, face, need + off, spell, crit_from(att, tgt)) < HIT and not (k == 1 and not spell) and 1 <= short <= 4:
+                    n += (5 - short) / 4.0
+        _CH[key] = n / float(len(kept) * len(_D4[small]))
+    return _CH[key]
+
+
+def verse_value(u, party, foes, gained):
+    """(S1) The simulated player's worth of `gained` more Verses for the Skald u: for each other living party member,
+    the chance its Strike on the enemy where it counts most lies short and a Verse lifts it, times what a hit does
+    more than a graze; sorted from the most, the Verses she holds cover the first rolls and the new ones the next."""
+    if gained <= 0:
+        return 0.0
+    w = []
+    for p in party:
+        if p is u or p.hp <= 0:
+            continue
+        pool = [f for f in cands(p, SK["Strike"], foes) if f.hp > 0]
+        if pool:
+            w.append(max(refrain_chance(p, f, SK["Strike"]) * damage(p, f, SK["Strike"]) * (1.0 - D["GRAZE_DMG"]) for f in pool))
+    w.sort(reverse=True)
+    return sum(w[u.verses:u.verses + gained])
+
+
+def encore_pays(u, foes):
+    """(S1) The simulated player's Encore: with her pool empty, when a mini-boss or a boss stands or three enemies do."""
+    live = [f for f in foes if f.hp > 0]
+    return u.verses <= 0 and bool(live) and (any(f.big for f in live) or len(live) >= 3)
+
+
 def choose_action(u, party, foes, state):
     """A decent player: reads the enemies' shown moves, then takes the action worth the most."""
     allies = [p for p in party if p.hp > 0]
@@ -2557,6 +2694,30 @@ def choose_action(u, party, foes, state):
                 tgt = max(live, key=lambda f: (f.hp + f.shield, -f.slot))
                 v = (D["QUARRY_FACES"] / 20.0) * sparam(u, s, "turns") * 0.5 * sum(
                     max(p.power, p.magic) * (p.critpow - 1.0) for p in allies)
+        elif k == "verse":                  # (S1) War Chant: what the Verses it adds are worth
+            v = verse_value(u, party, foes, min(int(param(u, "VERSE_MAX")) - u.verses, int(param(u, "CHANT_VERSES"))))
+        elif k == "tempo":                  # (S1) Tempo: on the ally whose dearest skill it frees is worth most
+            best = None
+            for p in allies:
+                if p is u or p.tempo:
+                    continue
+                c = max([sparam(p, x, "cost") for x in p.kit if 0 < sparam(p, x, "cost") <= D["TEMPO_MAX"]] or [0])
+                w = 0.5 * c * (2.0 if p.mana < c else 1.0)
+                if c and (best is None or w > best[0]):
+                    best = (w, p)
+            if best:
+                v, tgt = best
+        elif k == "anthem":                 # (S1) Anthem: two dice on each ally's Strike, and the pool filled
+            v = verse_value(u, party, foes, int(param(u, "VERSE_MAX")) - u.verses)
+            for p in allies:
+                live_ = [f for f in cands(p, SK["Strike"], foes) if f.hp > 0]
+                if not live_ or p.anthem:
+                    continue
+                plain = max(blow(p, f, SK["Strike"])[0] for f in live_)
+                p.anthem = True
+                two = max(blow(p, f, SK["Strike"])[0] for f in live_)
+                p.anthem = False
+                v += two - plain
         elif k == "revive":
             v = sum(0.6 * p.max_hp for p in party if p.hp <= 0) + sum(
                 min(u.magic * sparts(u, s, "mult")[0] * sparts(u, s, "mult")[1] * mend_more(u), p.max_hp - p.hp) * 0.8
@@ -2641,6 +2802,7 @@ def daybreak(u, targets, rng, log, res):
             if p.hp > 0 and p is not u:
                 mend(u, p, vigil_amount(u))
         log and log("    %s's Dawnward: the party is mended" % u.name)
+    u.anthem = False                    # (Skald) Anthem's higher of two is spent by this roll
     spent(u, res)
 
 
@@ -2666,6 +2828,12 @@ def act(u, party, foes, rng, state, log, res, again=False):
         u.mana = min(u.max_mana, u.mana + param(u, "DRAW") * u.max_mana)
         res["power"]["Draw Deep"] += 1
         log and log("  %s: Draw Deep (%d mana)" % (u.name, u.mana))
+    if not quick and u.cp == "Encore" and u.cp_uses > 0 and encore_pays(u, foes):     # (S1) Encore: quick, the pool fills
+        quick = True
+        u.cp_uses -= 1
+        u.verses = int(param(u, "VERSE_MAX"))
+        res["st"]["encore"] = res["st"].get("encore", 0) + 1     # (as Steady's: not among the four powers' tallies)
+        log and log("  %s: Encore (%d Verses)" % (u.name, u.verses))
     v, _, kind, s, tgt = choose_action(u, party, foes, state)
     live = [f for f in foes if f.hp > 0]
     allies = [p for p in party if p.hp > 0]
@@ -2684,6 +2852,7 @@ def act(u, party, foes, rng, state, log, res, again=False):
     else:
         if s is u.sig:
             u.sigc = -K["SIG_PER_ACTION"]
+        tempo_used = tempo_frees(u, s)      # (S1) a Tempo frees this skill: it is spent when the move is whole
         u.mana -= cost_of(u, s)
         if s["name"] == "Strike":
             u.mana = min(u.max_mana, u.mana + K["STRIKE_FLOW"] * u.flow * ustat(u, "flow", 1.0) * D["STRIKE_FLOW_BY"].get(u.name, 1.0))
@@ -2739,6 +2908,22 @@ def act(u, party, foes, rng, state, log, res, again=False):
             tgt.quarry = max(tgt.quarry, int(sparam(u, s, "turns")))
             tgt.quarry_by = u.slot
             log and log("  %s %s on %s" % (u.name, s["name"], tgt.name))
+        elif k == "verse":                  # (S1) War Chant: the pool grows by CHANT_VERSES, never past VERSE_MAX
+            u.verses = min(int(param(u, "VERSE_MAX")), u.verses + int(param(u, "CHANT_VERSES")))
+            res["st"]["chant"] = res["st"].get("chant", 0) + 1
+            log and log("  %s %s (%d Verses)" % (u.name, s["name"], u.verses))
+        elif k == "tempo" and tgt is not None:      # (S1) Tempo: that ally's next skill of TEMPO_MAX or less is free
+            tgt.tempo = True
+            res["st"]["tempo"] = res["st"].get("tempo", 0) + 1
+            log and log("  %s %s on %s" % (u.name, s["name"], tgt.name))
+        elif k == "anthem":                 # (S1) Anthem: each ally's next roll keeps the higher of two; the pool fills
+            for p in allies:
+                p.anthem = True
+            u.verses = int(param(u, "VERSE_MAX"))
+            res["st"]["anthem"] = res["st"].get("anthem", 0) + 1
+            log and log("  %s %s (%d Verses)" % (u.name, s["name"], u.verses))
+        if tempo_used:
+            u.tempo = False
         if k in ("taunt", "bastion"):
             u.taunt = max(u.taunt, sparam(u, s, "turns") + ustat(u, "taunt", 0))
             for f in live:
@@ -3044,6 +3229,8 @@ def hero(name, level):
         u.kit = [SK[n] for n in carried(name, level, style)]
     if name == "Ranger":
         u.sig = SK["Skyfall"]           # her Signature: one roll, read by each foe
+    if name == "Skald":
+        u.sig = SK["Anthem"]            # her Signature: each ally's next roll keeps the higher of two, the pool fills
     u.style = style
     tr = TRADE.get(style) if trades() and style else None
     if tr:                              # a subclass gives something up: kit changes, then its numbers (TRADE)
