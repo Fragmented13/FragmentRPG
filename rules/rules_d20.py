@@ -74,6 +74,31 @@ What is in it
                 affix, and a food), a treasure (a potion), a trap (a check that hurts one side), a shrine (some
                 health), or no tell. The Dungeon spends a die in a room now and then (an elite affix on one enemy,
                 or an ambush) and all it has left at the act's boss.
+  the economy   (Claude's call, Dec 17, on the run lane's spec, items 1 and 3; every number a key, off by default.
+                Angel's own calls: gold is earned and spent inside one run; potions are bought at camp.) GOLD=1: each
+                hero has its own purse (allies none). A won room pays each hero PAY_FIGHT (12), an elite PAY_ELITE
+                (25), a mini-boss PAY_MINI (30), a boss PAY_BOSS (50); a trap passed PAY_TRAP (12). The trader, at
+                every camp (the feast too) and behind a trader's door: a potion P_POTION (25), a food P_FOOD (40, one
+                a visit), a reroll of a hero's next card offer P_REROLL (30, with CARDS alone). No trinkets: none exists
+                yet. With GOLD the camp gives GOLD_FREE_POTIONS (0) free potions in place of POTION_BUY, a run starts
+                with GOLD_FOOD_START (1) food in place of FOOD_START, a mini-boss leaves GOLD_FOOD_MINI (0) food in
+                place of FOOD_BIG (a boss still leaves FOOD_BIG). The simulated player spends the party's gold
+                together, the richest purse first, and buys in this order (trader()): a food if it has none; potions
+                up to P_POT_WANT (3); a food while it holds under P_FOOD_WANT (2); a reroll for each hero who holds a
+                card and none; the rest is kept. A reroll is spent at the hero's next offer that builds on nothing
+                (no rank more of a card it holds, no knot, no card of a tag it holds): the offer is dealt again.
+                ACT_DIE: the Dungeon starts acts 2 and 3 holding this many dice (0). ACT_DMG (0) already makes each
+                later act's enemies hit harder (the spec's 0.06 is passed as ACT_DMG=0.06).
+  doors (2)     DOORS=2: doors that promise, before every normal stage: two, three at an act's stages DOOR_THREE (3
+                and 7), never one kind twice. Each shows its kind and its pay: a fight (pays gold, or a food, or a
+                potion: DOOR_PAY_W 70/15/15, in place of its gold), an elite (an affix, a food and PAY_ELITE), a
+                trader, a shrine (SHRINE2_HEAL, a third of each standing member's health, and no fight), a trap
+                (today's check, d20 + BONUS against TRAP_DC, and no fight: failed, it hurts each member TRAP_HURT;
+                passed, it pays PAY_TRAP), and with EVENTS=1 the road (an event; until events exist a room with
+                nothing in it). DOOR_W2: 40, 15, 20 (the road), 7, 9, 9; a kind never shown this run gains DOOR_PITY
+                (5) for each deal that did not show it, until it shows. A room with no fight passes its stage (no
+                Dungeon die is spent there) and takes MIN_ROOM. The simulated player takes the door door_worth()
+                prices highest, the first shown on a tie.
 
   class powers  One a hero, POWER_USES (2) uses until the next camp; going on and a breather give none back. A turn
                 has one quick action: a potion or a quick power. The Tank's Grit: quick, GRIT (a fifth) of his
@@ -151,7 +176,7 @@ What is in it
                 The run's state (styles, ranks, upgrades, the Seer's dice) and the reactions are kept per seat.
 
 What is not in it yet, by the draft's own order: trophies, dice as gear, weapon properties, rank passives,
-camp actions, events as checks, the nemesis, a boss that acts between turns.
+camp actions, events as checks (the road's door exists behind EVENTS, empty), trinkets, the nemesis, a boss that acts between turns.
 
 Every random draw comes from rules_v0's Rng (SplitMix64). A d20 is 1 + int(unit() * 20), a d4 is 1 + int(unit() * 4).
 A move draws in this order: its d20; a second d20 if any of its targets makes it two dice; the attacker's Chill d4;
@@ -167,6 +192,13 @@ roll falls 1 to 4 short. Anthem gives a roll two dice, which the rule above draw
 An Omen (B1: OMEN, BLOAT, EARTHSPLIT) draws nothing new: it lands as one roll, read by each target, drawn as any move;
 its pips and its break read dice already rolled. The witch's told Chant (AURA=2) gives the chant's d4 above for a round.
 A Burst that Bloat made due (B4) is shown at the Brute's next showing with no draw at all: no pick of a move or a target.
+The economy (GOLD, DOORS=2, EVENTS; E1, Dec 17) draws only with DOORS=2, and only before a normal stage, where today's
+two door picks stood: door by door, its kind (one weighted pick) and, for a fight, its pay (one weighted pick); then,
+for a trap, its d20 at once (there is no fight, so no encounter is drawn), and for a shrine or a trader nothing. A room
+with no fight draws no encounter, no Dungeon die and no FOOD_DROP unit. A fight's door is followed by the stage's draws
+as today (the encounter, an elite's affix, the Dungeon's dice, the fight, the FOOD_DROP unit). Gold, the trader and
+door_worth() draw nothing. A reroll deals a card offer again: its draws are the offer's own, made a second time
+straight after the first deal and before the pick.
 """
 import sys
 
@@ -385,6 +417,32 @@ D = dict(
     TRAP_HURT=0.15,     # enemy's health; failed, of each party member's
     SHRINE_HEAL=0.2,    # a shrine gives each member this share of its health back. A treasure is a potion
     MIN_DOOR=0.2,       # minutes, for the estimate only
+    # the run's economy (the run lane's spec, items 1 and 3; Claude's call of Dec 17, every number a key and Angel's
+    # to overrule; his own calls: gold is earned and spent inside one run, potions are bought at camp). Each part is
+    # off by default, and off it draws nothing and changes no choice
+    GOLD=0,             # 1: gold, counted per hero (allies carry none), paid by each won room, spent at the trader
+    PAY_FIGHT=12, PAY_ELITE=25, PAY_MINI=30, PAY_BOSS=50,  # what a won room pays each hero: a normal fight, an
+                        # elite (its door), a mini-boss, a boss
+    PAY_TRAP=12,        # ... and a trap passed (DOORS=2)
+    P_POTION=25,        # the trader's wares: a potion (the party's stock),
+    P_FOOD=40,          # a food (one a visit),
+    P_REROLL=30,        # a reroll of a hero's next card offer (with CARDS alone). No trinkets yet: none exists
+    GOLD_FREE_POTIONS=0,    # with GOLD: the potions a camp gives free (in place of rules_v0's POTION_BUY, 3)
+    GOLD_FOOD_START=1,  # with GOLD: the food a run starts with (in place of FOOD_START, 2)
+    GOLD_FOOD_MINI=0,   # with GOLD: the food a mini-boss leaves (in place of FOOD_BIG, 1; a boss still leaves FOOD_BIG)
+    P_POT_WANT=3,       # the simulated player at the trader: potions up to this stock,
+    P_FOOD_WANT=2,      # ... a food while the stock is under this (first of all when it is 0),
+    P_REROLL_BUY=1,     # ... then a reroll for each hero who holds a card and none (1; 0: never), and keeps the rest
+    # doors that promise (DOORS=2): every door shows its kind and its pay; normal stages only
+    DOOR_W2=dict(fight=40, elite=15, road=20, trader=7, shrine=9, trap=9),
+    DOOR_PAY_W=dict(gold=70, food=15, potion=15),   # what a fight door pays: one of these, drawn with the door
+    DOOR_THREE=(3, 7),  # the stages of an act that show three doors
+    DOOR_PITY=5,        # a kind not yet shown this run gains this much weight each time a deal does not show it
+    EVENTS=0,           # 1: the road (an event) is dealt; until events exist it is a room with nothing in it.
+                        # 0: never dealt, and the other five share the draw
+    SHRINE2_HEAL=1.0 / 3,   # a shrine (a room with no fight): each standing member gets this share of its health back
+    MIN_ROOM=0.5,       # minutes in a room with no fight (a shrine, a trap, a trader, the road), for the estimate
+    ACT_DIE=0,          # the Dungeon starts acts 2 and 3 holding this many dice (the spec's act pressure; 0: none)
     # the simulated player between fights
     P_CAMP=0.65,        # it camps when the party's health is under this share
     P_BIG=0.9,          # ... or under this share before a mini-boss or a boss
@@ -775,6 +833,8 @@ SETS = {
 PLAY = "play"
 AFFIXES = ("armoured", "swift", "regenerating", "vengeful", "splitting")
 DOORS = ("plain", "elite", "treasure", "trap", "shrine")
+DOORS2 = ("fight", "elite", "road", "trader", "shrine", "trap")     # DOORS=2's kinds, in the draw's order
+ROOMS = ("road", "trader", "shrine", "trap")                         # ... those with no fight behind them
 MISS, GRAZE, HIT, CRIT = 0, 1, 2, 3
 DEG = ("miss", "graze", "hit", "crit")
 
@@ -3595,6 +3655,186 @@ def rest(party, nxt, state, level, log=None):
     return "on"
 
 
+# ---- the run's economy (GOLD, DOORS=2; the run lane's spec, items 1 and 3; Claude's call of Dec 17)
+
+def econ_state(party):
+    """The run's economy as state keeps it: each hero's purse by seat (allies carry none), each hero's rerolls, the
+    doors' pity (a kind's count of deals that did not show it; None once it was shown), and the ledger."""
+    return dict(gold={s: 0 for s, p in enumerate(party) if p.hero}, rerolls={},
+                pity={k: 0 for k in DOORS2}, ledger=dict(earned=0, potion=0, food=0, reroll=0, pots=0, foods=0,
+                                                         rolls=0, used=0))
+
+
+def econ_copy(state):
+    """The economy's state, copied for a checkpoint (a lost fight puts it back with the rest)."""
+    if "gold" not in state:
+        return {}
+    return dict(gold=dict(state["gold"]), rerolls=dict(state["rerolls"]), pity=dict(state["pity"]),
+                ledger=dict(state["ledger"]))
+
+
+def purse(state):
+    return sum(state["gold"].values())
+
+
+def earn(state, each):
+    """A won room pays each hero its own share."""
+    for s in state["gold"]:
+        state["gold"][s] += each
+    state["ledger"]["earned"] += each * len(state["gold"])
+
+
+def spend(state, price, ware):
+    """The simulated player spends the party's gold together: the richest purse pays first (the lower seat on a
+    tie), the next richest any rest. False, and nothing paid, when the purses together hold less."""
+    if purse(state) < price:
+        return False
+    left = price
+    for s in sorted(state["gold"], key=lambda s: (-state["gold"][s], s)):
+        take = min(left, state["gold"][s])
+        state["gold"][s] -= take
+        left -= take
+        if not left:
+            break
+    state["ledger"][ware] += price
+    return True
+
+
+def wants(state):
+    """What the buying rules would buy now with gold enough, as a price: potions up to P_POT_WANT, a food while the
+    stock is under P_FOOD_WANT."""
+    pots = max(0, min(int(D["P_POT_WANT"]), K["POTIONS_MAX"]) - state["potions"])
+    return pots * D["P_POTION"] + (D["P_FOOD"] if state["food"] < D["P_FOOD_WANT"] and state["food"] < D["FOOD_MAX"] else 0)
+
+
+def trader(party, state, where):
+    """The simulated player at the trader (GOLD), in this order: a food if the stock is 0; potions up to P_POT_WANT;
+    a food while the stock is under P_FOOD_WANT (one food a visit in all); then, with CARDS and P_REROLL_BUY, a
+    reroll for each hero in seat order that holds a card and no reroll; the rest is kept. No draw."""
+    got = []
+    fed = False
+    if state["food"] == 0 and spend(state, D["P_FOOD"], "food"):
+        state["food"] += 1
+        fed = True
+        got.append("food")
+    while state["potions"] < min(int(D["P_POT_WANT"]), K["POTIONS_MAX"]) and spend(state, D["P_POTION"], "potion"):
+        state["potions"] += 1
+        state["bought"] += 1
+        state["ledger"]["pots"] += 1
+        got.append("potion")
+    if not fed and state["food"] < D["P_FOOD_WANT"] and state["food"] < D["FOOD_MAX"] and spend(state, D["P_FOOD"], "food"):
+        state["food"] += 1
+        fed = True
+        got.append("food")
+    state["ledger"]["foods"] += fed
+    if D["CARDS"] and D["P_REROLL_BUY"]:
+        for s, p in enumerate(party):
+            if (p.hero and not state["rerolls"].get(s) and any(state["cards"].get(s, {}).values())
+                    and spend(state, D["P_REROLL"], "reroll")):
+                state["rerolls"][s] = 1
+                state["ledger"]["rolls"] += 1
+                got.append("reroll for %s" % p.name)
+    NOTE and NOTE("  trader (%s): %s; gold %s" % (where, ", ".join(got) or "nothing",
+                                                 " ".join("%s %d" % (party[s].name, g) for s, g in state["gold"].items())))
+    return got
+
+
+def deal_doors(st, state, rng):
+    """DOORS=2: the doors before a normal stage, two (three at DOOR_THREE's stages of an act). Draws, door by door:
+    its kind, one weighted pick among the kinds not yet on the table (DOOR_W2, the road only with EVENTS, and
+    DOOR_PITY for each deal that did not show a kind never shown); then, if it is a fight, its pay, one pick of
+    DOOR_PAY_W. An elite pays food and gold and a trap gold if passed, with no draw. Then the pity is counted."""
+    pos = (st["stage"] - 1) % 9 + 1
+    n = 3 if pos in D["DOOR_THREE"] else 2
+    kinds = [k for k in DOORS2 if D["DOOR_W2"][k] > 0 and (k != "road" or D["EVENTS"])]
+    pity = state["pity"]
+    shown = []
+    for _ in range(n):
+        left = [k for k in kinds if k not in [d[0] for d in shown]]
+        k = left[rng.pick([D["DOOR_W2"][x] + D["DOOR_PITY"] * (pity[x] or 0) for x in left])]
+        pay = None
+        if k == "fight":
+            pays = list(D["DOOR_PAY_W"])
+            pay = pays[rng.pick([D["DOOR_PAY_W"][x] for x in pays])]
+        elif k == "elite":
+            pay = "food+gold"
+        elif k == "trap":
+            pay = "gold"
+        shown.append((k, pay))
+    on = [d[0] for d in shown]
+    for k in kinds:
+        if k in on:
+            pity[k] = None
+        elif pity[k] is not None:
+            pity[k] += 1
+    return shown
+
+
+def trap_pass():
+    """The chance a trap's check passes: d20 + BONUS against TRAP_DC."""
+    return max(0, min(20, 21 - int(D["TRAP_DC"] - D["BONUS"]))) / 20.0
+
+
+def door_worth(door, party, state):
+    """The simulated player's worth of a door (DOORS=2). Gold is worth what it can still buy: 0.6 while the purses
+    hold less than wants() costs, 0.1 when they hold enough, nothing without GOLD. A fight: 1 and its pay (gold as
+    above; a food 1.0 under P_FOOD_WANT, 0.3 under FOOD_MAX; a potion 0.8 under P_POT_WANT, 0.2 under POTIONS_MAX). An
+    elite: today's rule (2.5 when the party is at 75% or more, nobody down and room for the food; else -1). A shrine:
+    1 + 4 x the share of health missing. A trap: 1 + its pass chance x gold - its fail chance x 1.5 (0.4 when the
+    party is at 60% or more and nobody down). A trader: 1.8 when the purses cover a ware it wants, else 0.5. The
+    road: 1."""
+    kind, pay = door
+    sh, down = share(party), any(p.hp <= 0 for p in party)
+    gold = (0.6 if purse(state) < wants(state) else 0.1) if D["GOLD"] else 0.0
+    if kind == "fight":
+        if pay == "gold":
+            return 1.0 + gold
+        if pay == "food":
+            return 1.0 + (1.0 if state["food"] < D["P_FOOD_WANT"] else 0.3 if state["food"] < D["FOOD_MAX"] else 0.0)
+        return 1.0 + (0.8 if state["potions"] < D["P_POT_WANT"] else 0.2 if state["potions"] < K["POTIONS_MAX"] else 0.0)
+    if kind == "elite":
+        return 2.5 if sh >= 0.75 and not down and state["food"] < D["FOOD_MAX"] else -1.0
+    if kind == "shrine":
+        return 1.0 + 4.0 * (1.0 - sh)
+    if kind == "trap":
+        p = trap_pass()
+        return 1.0 + p * gold - (1.0 - p) * (0.4 if sh >= 0.6 and not down else 1.5)
+    if kind == "trader":
+        cheapest = min(D["P_POTION"] if state["potions"] < D["P_POT_WANT"] else 1e9,
+                       D["P_FOOD"] if state["food"] < D["P_FOOD_WANT"] else 1e9)
+        return 1.8 if D["GOLD"] and purse(state) >= cheapest else 0.5
+    return 1.0
+
+
+def room(door, party, state, rng, tally):
+    """DOORS=2: a room with no fight. A trap: today's check (one d20); failed, it hurts each standing member TRAP_HURT
+    of its health (never under 1); passed, it pays each hero PAY_TRAP (with GOLD). A shrine: SHRINE2_HEAL of each
+    standing member's health back. A trader: the trader (with GOLD). The road: nothing yet (EVENTS)."""
+    if door == "trap":
+        passed = d20(rng) + D["BONUS"] >= D["TRAP_DC"]
+        if passed:
+            if D["GOLD"]:
+                earn(state, int(D["PAY_TRAP"]))
+        else:
+            for u in party:
+                if u.hp > 0:
+                    u.hp = max(1, u.hp - int(D["TRAP_HURT"] * u.max_hp + 0.5))
+        tally["trap_pass"] = tally.get("trap_pass", 0) + passed
+        NOTE and NOTE("  trap: %s" % ("passed" if passed else "failed"))
+    elif door == "shrine":
+        for p in party:
+            if p.hp > 0:
+                p.hp = min(p.max_hp, p.hp + int(D["SHRINE2_HEAL"] * p.max_hp + 0.5))
+    elif door == "trader" and D["GOLD"]:
+        trader(party, state, "road")
+
+
+def pick_door2(shown, party, state):
+    """The door of greatest worth; the first shown on a tie."""
+    ws = [door_worth(d, party, state) for d in shown]
+    return ws.index(max(ws))
+
+
 def wear(party, state):
     """Each hero in the style the run holds for its seat (state's styles), or none."""
     styles = dict(state.get("styles", ()))
@@ -3760,37 +4000,59 @@ def card_fits(p, card, names):
     return any(of_use(p, m["key"], names) for m in card["mods"]) or any(row_use(p, r, names) for r in card["paints"])
 
 
+def builds_on_nothing(slots, got, tags):
+    """The simulated player's reading of an offer for a reroll (GOLD): the hero holds a card, and no slot is a rank
+    more of one it holds, a knot, or of a tag it holds."""
+    return bool(any(got.values())) and bool(slots) and not any(
+        got.get(c["id"]) or c["kind"] == "knot" or c["tag"] in tags for c in slots)
+
+
 def offer_cards(p, seat, lv, state, rng):
     """One hero's offer at an even level, and the simulated player's pick. Draws, in this order: (2) if it holds an
     up under its cap, one unit against UP_LEAN, and if under it one pick among those; (3) if a knot may be taken,
     one unit against KNOT_START + KNOT_STEP x the offers since that showed none, and if under it one pick among the
     knots; (4) one weighted pick for each open slot; (5) if every slot is a rank-up and a new up is left, one pick
-    among the new; then the pick, one weighted draw. No slot: a potion, and no draw."""
+    among the new; then the pick, one weighted draw. No slot: a potion, and no draw. With GOLD, a hero holding a
+    reroll whose offer builds on nothing (builds_on_nothing) spends it: (2) to (5) are drawn again, the knot's wait put
+    back as it stood, and the pick is made from the second offer."""
     got = state["cards"].setdefault(seat, {})
     names = carried(p.name, lv, p.style)
     mine = [c for c in CARD_DATA["cards"] if c["cls"] == p.name]
     ups = [c for c in mine if c["kind"] == "up" and got.get(c["id"], 0) < c["cap"] and card_fits(p, c, names)]
     knots = [c for c in mine if c["kind"] == "knot" and c["id"] not in got and all(got.get(n, 0) for n in c["needs"])
              and card_fits(p, c, names)]
-    slots, knot = [], None
-    held = [c for c in ups if got.get(c["id"])]
-    if held and rng.unit() < D["UP_LEAN"]:
-        slots.append(held[rng.pick([1] * len(held))])
-    if knots:
-        wait = state["knotwait"].get(seat, 0)
-        if rng.unit() < D["KNOT_START"] + D["KNOT_STEP"] * wait:
-            knot = knots[rng.pick([1] * len(knots))]
-        state["knotwait"][seat] = 0 if knot else wait + 1
     tags = {CARDS[i]["tag"] for i, r in got.items() if r} | ({SUB_TAG[p.style]} if p.style in SUB_TAG else set())
-    left = [c for c in ups if c not in slots]
-    while left and len(slots) < int(D["UP_OFFER"]) - (1 if knot else 0):
-        slots.append(left.pop(rng.pick([D["UP_TAG_W"] if c["tag"] in tags else 1 for c in left])))
-    if D["UP_NEW_MIN"] and slots and knot is None and all(got.get(c["id"]) for c in slots):
-        new = [c for c in ups if not got.get(c["id"]) and c not in slots]
-        if new:
-            slots[-1] = new[rng.pick([1] * len(new))]
-    if knot is not None:
-        slots.append(knot)
+    wait0 = state["knotwait"].get(seat, 0)
+
+    def deal():
+        slots, knot = [], None
+        held = [c for c in ups if got.get(c["id"])]
+        if held and rng.unit() < D["UP_LEAN"]:
+            slots.append(held[rng.pick([1] * len(held))])
+        if knots:
+            wait = state["knotwait"].get(seat, 0)
+            if rng.unit() < D["KNOT_START"] + D["KNOT_STEP"] * wait:
+                knot = knots[rng.pick([1] * len(knots))]
+            state["knotwait"][seat] = 0 if knot else wait + 1
+        left = [c for c in ups if c not in slots]
+        while left and len(slots) < int(D["UP_OFFER"]) - (1 if knot else 0):
+            slots.append(left.pop(rng.pick([D["UP_TAG_W"] if c["tag"] in tags else 1 for c in left])))
+        if D["UP_NEW_MIN"] and slots and knot is None and all(got.get(c["id"]) for c in slots):
+            new = [c for c in ups if not got.get(c["id"]) and c not in slots]
+            if new:
+                slots[-1] = new[rng.pick([1] * len(new))]
+        if knot is not None:
+            slots.append(knot)
+        return slots
+    slots = deal()
+    if D["GOLD"] and state.get("rerolls", {}).get(seat) and builds_on_nothing(slots, got, tags):
+        # a reroll bought at the trader (GOLD): the offer is dealt again, its draws as the first's, the knot's wait as
+        # it stood before the first deal; only the second offer is recorded and picked from
+        state["rerolls"][seat] -= 1
+        state["ledger"]["used"] += 1
+        NOTE and NOTE("  %s at level %d: %s, rerolls" % (p.name, lv, " | ".join(c["id"] for c in slots)))
+        state["knotwait"][seat] = wait0
+        slots = deal()
     state.setdefault("offers", []).append((seat, p.name, lv, [c["id"] for c in slots],
                                            sum(1 for c in slots if not card_fits(p, c, names))))     # dead: 0
     if not slots:
@@ -3857,17 +4119,21 @@ def run(kind, rng, fails_allowed=2, seen=None):
     stages = plan()
     level = 1
     party = make_party(kind, level)
-    state = dict(potions=K["POTIONS_START"], food=int(D["FOOD_START"]), dice=0, breathed=False, bought=0,
+    state = dict(potions=K["POTIONS_START"], food=int(D["GOLD_FOOD_START"] if D["GOLD"] else D["FOOD_START"]), dice=0,
+                 breathed=False, bought=0,
                  styles=tuple((i, p.style) for i, p in enumerate(party) if p.hero and p.style), portent={}, camps2=0,
                  ranks={}, ups={}, cards={}, knotwait={}, evos={}, cdeeds={})     # styles, the Seer's kept dice, ranks and upgrades: by seat (an index of the party)
+    if D["GOLD"] or D["DOORS"] == 2:    # gold by seat, rerolls, the doors' pity, the ledger (econ_state)
+        state.update(econ_state(party))
     tally = dict(camp=0, breather=0, on=0, food=0, dice=0, spent=0, behind=0, plain=0, elite=0, treasure=0, trap=0,
-                 shrine=0, ambush=0, affix=0, pw={"Grit": 0, "Onrush": 0, "Draw Deep": 0, "Daybreak": 0},
+                 shrine=0, fight=0, trader=0, road=0, shown={k: 0 for k in DOORS2}, deals=0, notfirst=0,
+                 ambush=0, affix=0, pw={"Grit": 0, "Onrush": 0, "Draw Deep": 0, "Daybreak": 0},
                  styles={st: 0 for st in STYLE_NAME}, style_at=[], deed_at={})
 
     def snap(i):
         return (i, level, [(p.hp / float(p.max_hp), p.sigc, p.flips, p.cp_uses, p.sides, p.vigils) for p in party],
                 dict(state, portent={k: list(v) for k, v in state["portent"].items()}, ranks=dict(state["ranks"]),
-                     ups={k: dict(v) for k, v in state["ups"].items()}, **cards_copy(state)))
+                     ups={k: dict(v) for k, v in state["ups"].items()}, **cards_copy(state), **econ_copy(state)))
     saved = snap(0)
     i, fails, mins, lost_at = 0, 0, 0.0, []
     while i < len(stages):
@@ -3878,73 +4144,99 @@ def run(kind, rng, fails_allowed=2, seen=None):
             party = make_party(kind, level, party, state)
             mins += K["MIN_LEVELUP"]
         tally["behind"] += level < st["level"]
-        door = "plain"
-        if D["DOORS"] and st["kind"] == "normal":
+        door, pay = "plain", None
+        if D["DOORS"] == 2 and st["kind"] == "normal":      # doors that promise: two or three, each with its pay
+            shown = deal_doors(st, state, rng)
+            k = pick_door2(shown, party, state)
+            door, pay = shown[k]
+            tally["deals"] += 1
+            tally["notfirst"] += k > 0
+            for d in shown:
+                tally["shown"][d[0]] += 1
+            mins += D["MIN_DOOR"]
+            NOTE and NOTE("stage %d doors: %s -> %s" % (st["stage"], " | ".join(
+                d[0] + (" (%s)" % d[1] if d[1] else "") for d in shown), door))
+        elif D["DOORS"] and st["kind"] == "normal":
             w = [D["DOOR_W"][d] for d in DOORS]
             door = pick_door(DOORS[rng.pick(w)], DOORS[rng.pick(w)], party, state)
             mins += D["MIN_DOOR"]
         tally[door] += 1
-        foes = encounter(st, rng, party_scale(kind))
-        if door == "elite":
-            affix(foes, rng)
-            tally["affix"] += 1
-        elif door == "trap":            # a check on a d20: the trap catches one side or the other
-            caught = party if d20(rng) + D["BONUS"] < D["TRAP_DC"] else foes
-            for u in caught:
-                if u.hp > 0:
-                    u.hp = max(1, u.hp - int(D["TRAP_HURT"] * u.max_hp + 0.5))
-        elif door == "shrine":
-            for p in party:
-                if p.hp > 0:
-                    p.hp = min(p.max_hp, p.hp + int(D["SHRINE_HEAL"] * p.max_hp + 0.5))
-        ambush, got = dungeon(st, foes, state, rng)
-        tally["spent"] += len(got)
-        tally["ambush"] += ambush
-        tally["affix"] += sum(1 for g in got if g in AFFIXES)
-        before = (share(party), state["potions"])
-        res = fight(party, foes, rng, state, ambush=ambush)
-        mins += minutes(res)
-        for k, v in res["power"].items():
-            tally["pw"][k] += v
-        if seen is not None:
-            seen.append((st, before, res, share(party), before[1] - state["potions"], door, len(got)))
-        if not res["win"]:
-            fails += 1
-            lost_at.append(st["stage"])
-            if fails >= fails_allowed:
-                return dict(cleared=i, mins=mins, lost_at=lost_at, bought=state["bought"], tally=tally, state=state)
-            i, level, shares, st0 = saved
-            party = make_party(kind, level, None, st0)
-            for p, (frac, sig, flips, uses, sides, vigils) in zip(party, shares):
-                p.hp, p.sigc, p.flips, p.cp_uses = (max(1, int(p.max_hp * frac + 0.5)) if frac > 0 else 0), sig, flips, uses
-                p.sides, p.vigils = sides, vigils
-            keep = state["bought"]
-            state = dict(st0, portent={k: list(v) for k, v in st0["portent"].items()}, ranks=dict(st0["ranks"]),
-                         ups={k: dict(v) for k, v in st0["ups"].items()}, **cards_copy(st0))
-            state["bought"] = keep
-            continue
-        if D["CARDS"]:                  # the evolutions' deeds of a won fight, by seat; then, after a mini-boss or a boss
-            for seat, got in res.get("cdeeds", {}).items():
-                mine = state["cdeeds"].setdefault(seat, {})
-                for k, v in got.items():
-                    mine[k] = mine.get(k, 0) + v
-            if st["kind"] != "normal" and D["EVOLVE"]:
-                evolve(party, state)
-        if st["stage"] >= D["STYLE_FROM"]:
-            for dd in res["deeds"]:
-                tally["deed_at"].setdefault(dd, st["stage"])
-            if D["STYLES"] and not D["CARDS"]:     # CARDS: no style mid-run (the deeds still count, in deed_at)
-                if D["RANKS"]:          # a style worn before this fight climbs when its deed is done again
-                    climb(party, state, res["deeds"], tally)
-                take_styles(party, state, res["deeds"], tally, st["stage"])
-        # what the room leaves
-        found = D["FOOD_BIG"] if st["kind"] != "normal" else (1 if rng.unit() < D["FOOD_DROP"] else 0)
-        found += int(D["FOOD_ELITE"]) if door == "elite" else 0
-        got_food = min(D["FOOD_MAX"], state["food"] + found) - state["food"]
-        state["food"] += got_food
-        tally["food"] += got_food
-        if door == "treasure":
-            state["potions"] = min(K["POTIONS_MAX"], state["potions"] + 1)
+        if door in ROOMS and D["DOORS"] == 2:              # a room with no fight: the stage is passed by it
+            mins += D["MIN_ROOM"]
+            room(door, party, state, rng, tally)
+            fought = False
+        else:
+            fought = True
+        if fought:
+            foes = encounter(st, rng, party_scale(kind))
+            if door == "elite":
+                affix(foes, rng)
+                tally["affix"] += 1
+            elif door == "trap":            # a check on a d20: the trap catches one side or the other
+                caught = party if d20(rng) + D["BONUS"] < D["TRAP_DC"] else foes
+                for u in caught:
+                    if u.hp > 0:
+                        u.hp = max(1, u.hp - int(D["TRAP_HURT"] * u.max_hp + 0.5))
+            elif door == "shrine":
+                for p in party:
+                    if p.hp > 0:
+                        p.hp = min(p.max_hp, p.hp + int(D["SHRINE_HEAL"] * p.max_hp + 0.5))
+            ambush, got = dungeon(st, foes, state, rng)
+            tally["spent"] += len(got)
+            tally["ambush"] += ambush
+            tally["affix"] += sum(1 for g in got if g in AFFIXES)
+            before = (share(party), state["potions"])
+            res = fight(party, foes, rng, state, ambush=ambush)
+            mins += minutes(res)
+            tally["sipped"] = tally.get("sipped", 0) + before[1] - state["potions"]
+            for k, v in res["power"].items():
+                tally["pw"][k] += v
+            if seen is not None:
+                seen.append((st, before, res, share(party), before[1] - state["potions"], door, len(got)))
+            if not res["win"]:
+                fails += 1
+                lost_at.append(st["stage"])
+                if fails >= fails_allowed:
+                    return dict(cleared=i, mins=mins, lost_at=lost_at, bought=state["bought"], tally=tally, state=state)
+                i, level, shares, st0 = saved
+                party = make_party(kind, level, None, st0)
+                for p, (frac, sig, flips, uses, sides, vigils) in zip(party, shares):
+                    p.hp, p.sigc, p.flips, p.cp_uses = (max(1, int(p.max_hp * frac + 0.5)) if frac > 0 else 0), sig, flips, uses
+                    p.sides, p.vigils = sides, vigils
+                keep = state["bought"]
+                state = dict(st0, portent={k: list(v) for k, v in st0["portent"].items()}, ranks=dict(st0["ranks"]),
+                             ups={k: dict(v) for k, v in st0["ups"].items()}, **cards_copy(st0), **econ_copy(st0))
+                state["bought"] = keep
+                continue
+            if D["CARDS"]:                  # the evolutions' deeds of a won fight, by seat; then, after a mini-boss or a boss
+                for seat, got in res.get("cdeeds", {}).items():
+                    mine = state["cdeeds"].setdefault(seat, {})
+                    for k, v in got.items():
+                        mine[k] = mine.get(k, 0) + v
+                if st["kind"] != "normal" and D["EVOLVE"]:
+                    evolve(party, state)
+            if st["stage"] >= D["STYLE_FROM"]:
+                for dd in res["deeds"]:
+                    tally["deed_at"].setdefault(dd, st["stage"])
+                if D["STYLES"] and not D["CARDS"]:     # CARDS: no style mid-run (the deeds still count, in deed_at)
+                    if D["RANKS"]:          # a style worn before this fight climbs when its deed is done again
+                        climb(party, state, res["deeds"], tally)
+                    take_styles(party, state, res["deeds"], tally, st["stage"])
+            # what the room leaves
+            big = D["GOLD_FOOD_MINI"] if D["GOLD"] and st["kind"] == "mini" else D["FOOD_BIG"]
+            found = big if st["kind"] != "normal" else (1 if rng.unit() < D["FOOD_DROP"] else 0)
+            found += int(D["FOOD_ELITE"]) if door == "elite" else 0
+            found += 1 if pay == "food" else 0
+            got_food = min(D["FOOD_MAX"], state["food"] + found) - state["food"]
+            state["food"] += got_food
+            tally["food"] += got_food
+            if door == "treasure" or pay == "potion":
+                state["potions"] = min(K["POTIONS_MAX"], state["potions"] + 1)
+            if D["GOLD"]:               # the room's pay, to each hero: a fight door that pays food or a potion pays no gold
+                each = {"normal": D["PAY_FIGHT"], "mini": D["PAY_MINI"], "boss": D["PAY_BOSS"]}[st["kind"]]
+                each = D["PAY_ELITE"] if door == "elite" else 0 if pay in ("food", "potion") else each
+                earn(state, int(each))
+                NOTE and NOTE("  pays %d gold each%s" % (each, ", and %s" % pay if pay in ("food", "potion") else ""))
         i += 1
         if i == len(stages):
             break
@@ -3952,9 +4244,10 @@ def run(kind, rng, fails_allowed=2, seen=None):
         choice = "camp" if st["kind"] == "boss" else rest(party, nxt, state, level)
         if choice == "camp":            # an act's boss leaves a feast: a camp that costs no food
             if st["kind"] == "boss":
-                state["dice"] = 0
+                state["dice"] = int(D["ACT_DIE"])     # the Dungeon starts the next act with these (0: none)
             else:
                 state["food"] -= 1
+                tally["ate"] = tally.get("ate", 0) + 1
                 state["dice"] += int(D["DICE_PER_CAMP"])
                 tally["dice"] += int(D["DICE_PER_CAMP"])
             tally["camp"] += 1
@@ -3977,9 +4270,11 @@ def run(kind, rng, fails_allowed=2, seen=None):
                     state["portent"][seat] = [d20(rng) for _ in range(2 + (seer.srank - 1 if D["RANKS"] else 0))]
             for p in party:
                 p.hp, p.flips, p.cp_uses, p.sides, p.vigils = p.max_hp, p.flips_max, p.cp_max, p.sides_max, p.vigils_max
-            new = min(K["POTIONS_MAX"], state["potions"] + int(K["POTION_BUY"]))
+            new = min(K["POTIONS_MAX"], state["potions"] + int(D["GOLD_FREE_POTIONS"] if D["GOLD"] else K["POTION_BUY"]))
             state["bought"] += new - state["potions"]
             state["potions"] = new
+            if D["GOLD"]:
+                trader(party, state, "camp")
             mins += K["MIN_CAMP"]
         elif choice == "breather":
             tally["breather"] += 1
@@ -4003,6 +4298,7 @@ def run(kind, rng, fails_allowed=2, seen=None):
             if p.hp >= K["DRINK_BELOW"] * p.max_hp:
                 break
             state["potions"] -= 1
+            tally["drank"] = tally.get("drank", 0) + 1
             p.hp = min(p.max_hp, p.hp + int(K["POTION"] * p.max_hp + 0.5))
         if st["kind"] != "normal":
             saved = snap(i)
@@ -4159,7 +4455,7 @@ def cmd_met(n, kinds=("coop", "solo")):
                     for k in pw:
                         pw[k] += r["tally"]["pw"][k]
                 print("  class powers used in a full run: " + ", ".join("%s %.1f" % (k, v / m) for k, v in pw.items()))
-            print("  doors taken in a full run: " + ", ".join("%s %.1f" % (d, avg(d)) for d in DOORS))
+            print("  doors taken in a full run: " + ", ".join("%s %.1f" % (d, avg(d)) for d in (DOORS2 if D["DOORS"] == 2 else DOORS)))
 
 
 def cmd_tiers(n, kinds=("coop", "coop-nh")):
