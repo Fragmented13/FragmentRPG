@@ -590,6 +590,22 @@ final class Battle {
             stage.afterglow(mage, target, damage);
         }
 
+        // (R5) a card's Afterglow with its name, a card's Burn tick with its number, a mark a card lifted
+        @Override
+        public void afterglow(Unit mage, Unit target, int damage, String card) {
+            stage.afterglow(mage, target, damage, card);
+        }
+
+        @Override
+        public void ticked(Unit holder, String card, Unit target, int damage) {
+            stage.ticked(holder, card, target, damage);
+        }
+
+        @Override
+        public void unmarked(Unit holder, String card, Unit target) {
+            stage.unmarked(holder, card, target);
+        }
+
         @Override
         public void payback(Unit warrior, Unit attacker) {
             stage.payback(warrior, attacker);

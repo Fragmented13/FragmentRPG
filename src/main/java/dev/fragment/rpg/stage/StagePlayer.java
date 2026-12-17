@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -53,11 +54,45 @@ public final class StagePlayer implements FightLog {
     private static final class Shown {
         int hp, mana, sig;
         double shield;
-        boolean burn, chill, buffet, stag, guard, cover, taunt, rally, numb, cower, dazzle, marked, quarry;
         boolean plate = true, down;
-        /** (B1) The words on an enemy's plate tag: its Omen ("winds up 3", "broken"), its Bloat ("bloat 2/3"), Bloodrage, a Chant. */
-        String omen, bloat;
-        boolean rage, chanting;
+        /**
+         * (R5) The words on its plate's tag, in the order they went on: the statuses (burn, chill, ..., cowers), the marks
+         * (marked, quarry, goaded) and (B1) an enemy's Omen ("winds up 3", "broken"), its Bloat ("bloat 2/3"), bloodrage,
+         * chanting. One set, so that a word is put on, taken off and compared with the rules the same way everywhere.
+         */
+        final Set<String> words = new LinkedHashSet<>();
+        /** (R5) The move its plate shows ("Bite > Mage"), as the last PLATE intent cue wrote it. */
+        String intent;
+    }
+
+    /**
+     * (R5) What the rules said of every plate at one moment of a blow: health, shield, the tag's words, an enemy's shown
+     * moves. A blow keeps the latest one taken while it was the last blow told, and what changed in it by the time the blow
+     * is built (a card's status, a mark laid or lifted, a goad, a mend, a Burn passed on, a cowering ended by the hurt) is
+     * told at the blow's answer, with the card's word, not at the next sync.
+     */
+    private static final class Snap {
+        final Map<Unit, Integer> hp = new IdentityHashMap<>();
+        final Map<Unit, Double> shield = new IdentityHashMap<>();
+        final Map<Unit, Set<String>> words = new IdentityHashMap<>();
+        final Map<Unit, List<String>> intents = new IdentityHashMap<>();
+    }
+
+    /**
+     * (R5) A landing after the blow's own on the same target: the Mage's Afterglow, a Sunburst, a card's Burn tick
+     * (Scorch, Magma Tide). Its number, the health and shield it left, its word over the target; a card's tick lands with
+     * the card's word (paint: its place among the blow's card words), an Afterglow a card fired says the card's name.
+     */
+    /** (R5) A unit a card's row mended: the card's place among the blow's card words, the health and shield it left. */
+    private record Mend(int paint, Unit unit, int hp, double shield) { }
+
+    private static final class Again {
+        String word, element;
+        int dmg, hp;
+        double shield;
+        int paint = -1;
+        Unit by;
+        String card;
     }
 
     private static final class Hit {
@@ -75,8 +110,12 @@ public final class StagePlayer implements FightLog {
         boolean standsBack, numbed;
         Unit vigil;
         int mend, mendHp, vigilMana;
-        /** The Mage's Afterglow: a second landing, and the health it left. */
-        int glow = -1, glowHp;
+        /** (R5) What landed again on it after the blow: a Sunburst, a card's Burn tick, an Afterglow, in the order told. */
+        final List<Again> again = new ArrayList<>();
+        /** (R5) The rules as they stood the last time this was the last blow told (Snap). */
+        Snap snap;
+        /** (R5) What a card's row mended on this blow (a mend, Dawnward, an overheal's shield): told with that card's word. */
+        final List<Mend> mends = new ArrayList<>();
         /** The cards that painted on this blow (Rules.CARDS): whose, and the card's name; said as a reaction's line is. */
         final List<Unit> paintBy = new ArrayList<>();
         final List<String> paintCard = new ArrayList<>();
@@ -92,11 +131,11 @@ public final class StagePlayer implements FightLog {
         String elementWord;
         /** (B1) Said over the target where a reaction's name is: "Broken" when the blow broke its Omen, "Bloated" when it filled his Bloat. */
         String omenWord;
-        /** What the second landing is called: the Mage's Afterglow, or a Sunburst's Burn landing at once. */
-        String glowWord = "Afterglow";
         /** A vengeful elite hit its killer as it fell: whom, how hard, the health it left. */
         Unit venged;
         int venge, vengeHp;
+        /** (R5) That blow put the killer down. */
+        boolean vengeFell;
         /** A splitting elite left two as it fell: they arrive where it fell (arrive). */
         List<Unit> split;
 
@@ -127,6 +166,8 @@ public final class StagePlayer implements FightLog {
         final List<Unit> stood = new ArrayList<>();
         final List<Unit> showsWho = new ArrayList<>();
         final List<String> showsWhat = new ArrayList<>();
+        /** (R5) The rules as this move left them, taken when an answer to it was queued (it is built before the answer). */
+        Snap done;
         /** (B1) The intents shown, beside showsWho (null for a move Bloat changed): an Omen's name is said as it is shown. */
         final List<Intent> showsIt = new ArrayList<>();
 
@@ -174,9 +215,57 @@ public final class StagePlayer implements FightLog {
         for (Unit u : this.foes) see(u);
     }
 
+    /** (R5) How many plate syncs the safety net wrote at an ask: none, when every change was told as it happened. */
+    private int nets;
+
+    /** (R5) The plate syncs the safety net has written (PlateTruthTest holds it at zero). */
+    public int nets() {
+        return nets;
+    }
+
+    /**
+     * (R5) The safety net: the fight waits for an order, so every plate must say what the rules say. Any unit whose told
+     * state still differs (health, shield, a word of its tag, the move it shows, a member's mana and Signature; one the
+     * rules have down still standing) is brought to the rules at the end of what plays, and counted. Every change is
+     * meant to be told when it happens: in the played set's whole runs this writes nothing (PlateTruthTest), so a count
+     * above zero is a gap to mend, and in the game the plates still end right. Not while a flip is asked: the move
+     * that waits on it is told once it is answered.
+     */
+    private void net() {
+        if (act != null || !queued.isEmpty()) return;
+        int at = cursor;
+        for (Unit u : all()) {
+            Shown sh = see(u);
+            int before = cues.size();
+            if (u.hp <= 0) {
+                if (!sh.down) down(u, at);
+            } else if (sh.plate && !sh.down) {
+                if (u.hp != sh.hp) {
+                    if (u.hp > sh.hp) put(at, Cue.Kind.NUMBER, "heal", u, null, 0, NONE, u.hp - sh.hp, null);
+                    put(at, Cue.Kind.PLATE, "hp", u, null, 0, sh.hp, u.hp, null);
+                    sh.hp = u.hp;
+                }
+                if (Math.rint(u.shield) != Math.rint(sh.shield)) {
+                    put(at, Cue.Kind.PLATE, "shield", u, null, 0, Math.rint(sh.shield), Math.rint(u.shield), null);
+                }
+                sh.shield = u.shield;
+                tag(u, at, words(u), false);
+                if (u.side == Unit.ENEMIES && !u.intents.isEmpty()) {
+                    boolean still = false;
+                    for (Intent i : u.intents) still |= text(i).equals(sh.intent);
+                    if (!still) put(at, Cue.Kind.PLATE, "intent", u, null, 0, NONE, NONE, text(u.intents.get(u.intents.size() - 1)));
+                }
+                mana(u, at);
+                charge(u, at);
+            }
+            if (cues.size() > before) nets++;
+        }
+    }
+
     /** Everything to play since the last call, from time 0. Empty if nothing happened. */
     public Segment take() {
         close();
+        net();
         List<Cue> sorted = new ArrayList<>(cues);
         sorted.sort(Comparator.comparingInt(c -> c.at));        // stable: cues of one moment keep the order they were written in
         int length = cursor;
@@ -203,6 +292,7 @@ public final class StagePlayer implements FightLog {
     @Override
     public void shows(Unit enemy, Intent intent) {
         String text = intent.skill.name + (intent.target == null ? "" : " > " + intent.target.name);
+        touch(null);
         if (act != null) {                      // its next move after acting, or a move a Taunt has turned
             act.showsWho.add(enemy);
             act.showsWhat.add(text);
@@ -228,6 +318,7 @@ public final class StagePlayer implements FightLog {
     /** (B1) The blow just told broke the target's Omen: "Broken" is said over it where a reaction's name is said. */
     @Override
     public void omenBroken(Unit enemy, Intent omen) {
+        touch(null);
         Hit h = lastHit(enemy);
         if (h != null) h.omenWord = "Broken";
         else say(begin(0), enemy, "Broken");
@@ -239,6 +330,7 @@ public final class StagePlayer implements FightLog {
      */
     @Override
     public void bloats(Unit brute) {
+        touch(null);
         Hit h = lastHit(brute);
         if (h != null) h.omenWord = "Bloated";
         else say(begin(0), brute, "Bloated");
@@ -336,15 +428,53 @@ public final class StagePlayer implements FightLog {
         Act a = !queued.isEmpty() ? queued.get(queued.size() - 1) : act;
         if (a != null && !a.hits.isEmpty()) {
             Hit h = a.hits.get(a.hits.size() - 1);
+            // (R5) what this row mended: the health or shield that rose since the blow's rules were last taken
+            Snap was = recent != null ? recent.snap : h.snap;
+            if (was != null) {
+                for (Unit u : all()) {
+                    Integer hp = was.hp.get(u);
+                    Double sd = was.shield.get(u);
+                    if (hp != null && (u.hp > hp || sd != null && u.shield > sd)) h.mends.add(new Mend(h.paintBy.size(), u, u.hp, u.shield));
+                }
+            }
+            touch(null);
             h.paintBy.add(holder);
             h.paintCard.add(card);
             return;
         }
-        say(begin(0), holder, holder.name + "'s " + card);
+        touch(null);
+        int at = begin(0);
+        say(at, holder, holder.name + "'s " + card);
+        // (R5) no blow to tell it with (Grudge's mark on the enemy that swings, Shield Wall's shield as the dice are cast):
+        // what it changed shows with its word
+        for (Unit u : all()) {
+            Shown sh = see(u);
+            if (sh.down || !sh.plate) continue;
+            if (u.hp > sh.hp) mended(at, u, u.hp, sh.shield);
+            if (u.shield > sh.shield) mended(at, u, sh.hp, u.shield);
+        }
+        told(snapAll(), at, a != null ? a.actor : null, true);
+    }
+
+    /** (R5) A card's mend shown: the heal with its number, a shield that rose. */
+    private void mended(int at, Unit u, int hp, double shield) {
+        Shown sh = see(u);
+        if (sh.down || !sh.plate) return;
+        if (hp > sh.hp) {
+            put(at, Cue.Kind.NUMBER, "heal", u, null, 0, NONE, hp - sh.hp, null);
+            put(at, Cue.Kind.PLATE, "hp", u, null, 0, sh.hp, hp, null);
+            sh.hp = hp;
+        }
+        if (shield > sh.shield) {
+            put(at, Cue.Kind.EFFECT, "shield", u, null, 0, NONE, NONE, null);
+            put(at, Cue.Kind.PLATE, "shield", u, null, 0, Math.rint(sh.shield), Math.rint(shield), null);
+            sh.shield = shield;
+        }
     }
 
     @Override
     public void reaction(dev.fragment.rpg.rules.React rx, String laid, Unit striker, Unit target) {
+        touch(null);
         Hit h = lastHit(target);
         if (h == null) {
             say(begin(0), striker, rx.label);
@@ -356,6 +486,7 @@ public final class StagePlayer implements FightLog {
 
     @Override
     public void element(Unit attacker, Unit target, int w) {
+        touch(null);
         Hit h = lastHit(target);
         if (h != null) h.elementWord = w > 0 ? "Weak" : "Resisted";
     }
@@ -363,15 +494,15 @@ public final class StagePlayer implements FightLog {
     /** Sunburst: the Burn left lands at once, told as a second landing. */
     @Override
     public void burst(Unit target, int damage) {
+        touch(null);
         Hit h = lastHit(target);
         if (h == null) return;
-        h.glow = damage;
-        h.glowHp = target.hp;
-        h.glowWord = "Sunburst";
+        again(h, "Sunburst", damage, target, null);
     }
 
     @Override
     public void dazzled(Unit target) {
+        touch(null);
         Hit h = lastHit(target);
         if (h != null) h.dazzled = true;
     }
@@ -488,6 +619,7 @@ public final class StagePlayer implements FightLog {
         h.kept = reading.kept;
         h.word = "Miss " + reading.kept;
         a.hits.add(h);
+        told(h);
     }
 
     @Override
@@ -506,6 +638,7 @@ public final class StagePlayer implements FightLog {
         h.hpAfter = target.hp;
         h.shieldAfter = target.shield;
         a.hits.add(h);
+        told(h);
     }
 
     /** A Crusader's smite: the hit's word says so (a quick pass: the art waits, Angel, Dec 12). */
@@ -549,6 +682,7 @@ public final class StagePlayer implements FightLog {
         h.kept = r.kept;
         h.word = "Frozen " + r.kept;
         a.hits.add(h);
+        told(h);
     }
 
     /** The Seer placed a kept die on an enemy's next roll: a word over it as her turn opens. */
@@ -563,6 +697,7 @@ public final class StagePlayer implements FightLog {
     /** A style's set faces put a keyword on: it shows as the move's own keyword does. */
     @Override
     public void byFace(Unit caster, Unit target, Skill.Keyword keyword, int face) {
+        touch(null);
         keyword(target, keyword, true);
     }
 
@@ -578,10 +713,12 @@ public final class StagePlayer implements FightLog {
         h.kept = reading.kept;
         h.word = (cowers ? "Cowers" : "Stands") + " " + reading.kept;
         a.hits.add(h);
+        told(h);
     }
 
     @Override
     public void keyword(Unit target, Skill.Keyword keyword, boolean applied) {
+        touch(null);
         Hit h = lastHit(target);
         if (h == null) return;
         h.kw = keyword;
@@ -590,18 +727,21 @@ public final class StagePlayer implements FightLog {
 
     @Override
     public void numbed(Unit member) {
+        touch(null);
         Hit h = lastHit(member);
         if (h != null) h.numbed = true;
     }
 
     @Override
     public void standsBack(Unit unit) {
+        touch(null);
         Hit h = lastHit(unit);
         if (h != null) h.standsBack = true;
     }
 
     @Override
     public void vigil(Unit healer, Unit member, int amount) {
+        touch(null);
         Hit h = lastHit(member);
         if (h == null) return;
         h.vigil = healer;
@@ -612,15 +752,83 @@ public final class StagePlayer implements FightLog {
 
     @Override
     public void afterglow(Unit mage, Unit target, int damage) {
+        afterglow(mage, target, damage, null);
+    }
+
+    /** (R5) An Afterglow a card fired (Spark Tap): it lands as the Mage's does, and the card's name is said over its holder. */
+    @Override
+    public void afterglow(Unit mage, Unit target, int damage, String card) {
+        touch(target);
         Hit h = lastHit(target);
         if (h == null) return;
-        h.glow = damage;
-        h.glowHp = target.hp;
+        Again a = again(h, "Afterglow", damage, target, null);
+        a.by = mage;
+        a.card = card;
+    }
+
+    /**
+     * (R5) A card's Burn tick (Scorch, Magma Tide): its number lands on the blow's target with the card's word, as an
+     * Afterglow's second landing does, and a tick that takes the last of its health puts it down there.
+     */
+    @Override
+    public void ticked(Unit holder, String card, Unit target, int damage) {
+        touch(null);
+        Hit h = lastHit(target);
+        if (h == null) {                // no blow to tell it with: at once, as a Burn at a turn's start is
+            Shown sh = see(target);
+            int at = begin(0);
+            say(at, holder, holder.name + "'s " + card);
+            put(at, Cue.Kind.NUMBER, "burn", target, null, 0, NONE, damage, null);
+            put(at, Cue.Kind.PLATE, "hp", target, null, 0, sh.hp, target.hp, null);
+            sh.hp = target.hp;
+            return;
+        }
+        Again a = again(h, "Burn", damage, target, "burn");
+        for (int i = h.paintBy.size() - 1; i >= 0; i--) {       // the card's word it lands with (painted() came first)
+            if (h.paintBy.get(i) == holder && h.paintCard.get(i).equals(card)) {
+                a.paint = i;
+                break;
+            }
+        }
+    }
+
+    /** (R5) A card lifted a mark (Grudge): its name is said as a painted card's is, and the word leaves the plate with it. */
+    @Override
+    public void unmarked(Unit holder, String card, Unit target) {
+        touch(null);
+        Hit h = lastHit(target);
+        if (h == null) {
+            int at = begin(0);
+            say(at, holder, holder.name + "'s " + card);
+            told(snapAll(), at, null, true);
+            return;
+        }
+        h.paintBy.add(holder);
+        h.paintCard.add(card);
+    }
+
+    /** (R5) The Fire Mage's kill passed its Burn on: it goes on the new plate with the blow that killed, as a Burn left behind. */
+    @Override
+    public void spreads(Unit from, Unit to) {
+        touch(null);
+    }
+
+    private Again again(Hit h, String word, int dmg, Unit target, String element) {
+        Again a = new Again();
+        a.word = word;
+        a.dmg = dmg;
+        a.hp = target.hp;
+        a.shield = target.shield;
+        a.element = element;
+        h.again.add(a);
+        return a;
     }
 
     /** (R3) The Ranger's Follow Shot: her Strike plays after the move is whole, as an action of its own, as Payback's does. */
     @Override
     public void followShot(Unit ranger) {
+        touch(null);
+        answered();
         Act fs = new Act();
         fs.actor = ranger;
         fs.payback = true;
@@ -634,6 +842,8 @@ public final class StagePlayer implements FightLog {
      */
     @Override
     public void freeStrike(Unit striker, String card) {
+        touch(null);
+        answered();
         Act fs = new Act();
         fs.actor = striker;
         fs.free = true;
@@ -658,6 +868,7 @@ public final class StagePlayer implements FightLog {
     /** (R3) Kill Draw: a kill readied her next shot's second die; "Kill Draw" is said over her after the blow that killed. */
     @Override
     public void killDraw(Unit ranger, double back) {
+        touch(null);
         Hit h = null;
         for (int i = queued.size() - 1; i >= -1 && h == null; i--) {
             Act a = i >= 0 ? queued.get(i) : act;
@@ -674,6 +885,8 @@ public final class StagePlayer implements FightLog {
     /** The Warrior answers a clumsy blow: his Strike plays after the blow, as an action of its own. */
     @Override
     public void payback(Unit warrior, Unit attacker) {
+        touch(null);
+        answered();
         Act pb = new Act();
         pb.actor = warrior;
         pb.target = attacker;
@@ -683,10 +896,18 @@ public final class StagePlayer implements FightLog {
 
     @Override
     public void fell(Unit unit) {
+        touch(null);
+        if (see(unit).down) return;     // (R5) told already: a vengeful elite's blow put it down
         Hit h = lastHit(unit);
         if (h != null) {
             h.fell = true;
             return;
+        }
+        for (Hit v : openHits()) {      // (R5) a vengeful elite's blow as it fell took the last of its killer's health:
+            if (v.venged == unit) {     // the killer falls after that blow, not as the move begins
+                v.vengeFell = true;
+                return;
+            }
         }
         int at = lastTick == unit ? lastTickAt : cursor;        // the Burn took it
         down(unit, at);
@@ -694,11 +915,23 @@ public final class StagePlayer implements FightLog {
 
     @Override
     public void vengeance(Unit dying, Unit killer, int damage) {
+        touch(killer);
         Hit h = lastHit(dying);
-        if (h == null) return;
+        if (h == null) {                // (R5) its fall is told on its own (a Follow Shot's flip came first): so is its blow
+            h = new Hit();
+            h.venged = killer;
+            h.venge = damage;
+            h.vengeHp = killer.hp;
+            h.vengeFell = killer.hp <= 0;
+            int at = lastTick == dying ? lastTickAt : cursor;
+            venge(h, at);
+            end("vengeance " + dying.name, dying, null, at, 400 + (h.vengeFell ? 300 + actions.small("fall", 1) : 400), -1);
+            return;
+        }
         h.venged = killer;
         h.venge = damage;
         h.vengeHp = killer.hp;
+        h.vengeFell = killer.hp <= 0;
     }
 
     /**
@@ -707,6 +940,7 @@ public final class StagePlayer implements FightLog {
      */
     @Override
     public void split(Unit dying, List<Unit> left) {
+        touch(null);
         for (Unit u : left) {
             if (!foes.contains(u)) foes.add(u);
             see(u).plate = false;
@@ -725,6 +959,7 @@ public final class StagePlayer implements FightLog {
 
     @Override
     public void stoodUp(Unit member) {
+        touch(null);
         if (act != null) act.stood.add(member);
     }
 
@@ -763,6 +998,17 @@ public final class StagePlayer implements FightLog {
     private Act ofRoll(Roll roll) {
         if (act != null && act.roll == roll) return act;
         for (Act q : queued) if (q.roll == roll) return q;
+        // (R5) a card turned the attack onto its holder (Watchman): the same dice, read against him, are the roll now
+        if (act != null && act.roll != null && act.actor == roll.actor && act.roll.dice == roll.dice) {
+            act.roll = roll;
+            return act;
+        }
+        for (Act q : queued) {
+            if (q.roll != null && q.actor == roll.actor && q.roll.dice == roll.dice) {
+                q.roll = roll;
+                return q;
+            }
+        }
         return null;
     }
 
@@ -783,6 +1029,7 @@ public final class StagePlayer implements FightLog {
      * flip) stays open, and so does whatever is queued behind it.
      */
     private void closeActs() {
+        touch(null);
         while (act != null || !queued.isEmpty()) {
             if (act == null) act = queued.remove(0);
             if (act.waits()) return;
@@ -790,6 +1037,7 @@ public final class StagePlayer implements FightLog {
             act = null;
             if (x.skill == null) buildGuard(x);
             else build(x);
+            if (recent != null && x.hits.contains(recent)) recent = null;      // (R5) told
         }
     }
 
@@ -841,7 +1089,7 @@ public final class StagePlayer implements FightLog {
         boolean holds = s.kind == Skill.Kind.HOLD;      // a Daybreak: a roll with no damage, read against each undead
         String name = x.payback ? (x.answer != null ? x.answer : "Payback") : x.free ? x.answer : x.power != null ? x.power.label : s.name;
         boolean stays = !attack;        // an attack lingers only if it leaves something behind
-        for (Hit h : x.hits) stays |= h.kw != null && h.applied || h.numbed || h.glow >= 0;
+        for (Hit h : x.hits) stays |= h.kw != null && h.applied || h.numbed || !h.again.isEmpty();
         int t = begin(0);
         int tWind = t + p.announce;
         int tTravel = tWind + p.windup;
@@ -960,7 +1208,7 @@ public final class StagePlayer implements FightLog {
                     if (!h.miss) stop = Math.max(stop, actions.stop(actions.weight(s.mult, h.crit, h.kills()), room));
                 }
                 if (hold > 0 || stop > 0) put(at, Cue.Kind.HOLD, "hit", u, j - i == 1 ? x.hits.get(i).target : null, hold, NONE, stop > 0 ? stop : NONE, null);
-                for (int m = i; m < j; m++) land(x.hits.get(m), p, s.mult, at, hold, room, stop, m, stays ? tStay : 0);
+                for (int m = i; m < j; m++) land(x.hits.get(m), p, s.mult, at, hold, room, stop, m, stays ? tStay : 0, u);
                 i = j;
             }
             if (p.reach.equals("dash")) put(tRecoil, Cue.Kind.MOVE, "home", u, null, Math.max(p.recoil, actions.knockback), NONE, NONE, null);
@@ -972,10 +1220,12 @@ public final class StagePlayer implements FightLog {
                 if (!h.held) continue;
                 put(tHit + 200, Cue.Kind.CLIP, "dazed", h.target, null, 0, NONE, NONE, null);
                 Shown sh = see(h.target);
-                put(tHit + 200, Cue.Kind.PLATE, sh.cower ? "keyword-again" : "keyword-on", h.target, null, 0, NONE, NONE, "cowers");
-                sh.cower = true;
+                put(tHit + 200, Cue.Kind.PLATE, sh.words.contains("cowers") ? "keyword-again" : "keyword-on", h.target, null, 0, NONE, NONE, "cowers");
+                sh.words.add("cowers");
             }
             sound(tHit, "hit", 0, p);
+            Hit last = x.hits.isEmpty() ? null : x.hits.get(x.hits.size() - 1);      // (R5) Dawnward's mend, told with it
+            if (last != null) told(last.snap, Math.max(tHit + 200, names(last, tHit + 250)), u, true);
         } else {
             for (Unit m : x.stood) {
                 put(tHit, Cue.Kind.CLIP, "up", m, null, 0, NONE, NONE, null);
@@ -1001,14 +1251,25 @@ public final class StagePlayer implements FightLog {
             if (x.showsIt.get(i) != null) omenShown(e, x.showsIt.get(i), e == u ? tSettle : tHit);
         }
 
+        if (u.side == Unit.ENEMIES && u.hp > 0 && !u.intents.isEmpty()) {     // (R5) the move it just made is no longer what it
+            String shown = see(u).intent;                                       // shows: a second one it showed before does
+            boolean still = false;
+            for (Intent i : u.intents) still |= text(i).equals(shown);
+            if (!still) put(tSettle, Cue.Kind.PLATE, "intent", u, null, 0, NONE, NONE, text(u.intents.get(0)));
+        }
+
         // settle
         put(tSettle, Cue.Kind.CAMERA, "return", null, null, Math.min(p.settle, actions.cameraReturn), NONE, NONE, null);
         for (Unit o : hidden) if (see(o).plate) put(tSettle, Cue.Kind.PLATE, "show", o, null, 0, NONE, NONE, null);
-        state(u, tSettle);
+        if (x.done == null) state(u, tSettle);
+        else {                          // (R5) an answer is still to play (Payback, a Follow Shot, a free Strike): the plates as
+            state(u, tSettle, x.done);  // this move left them, not with what the answer changed, which it tells itself
+            for (Hit h : x.hits) state(h.target, tSettle, x.done);
+        }
         // (R3) a Follow Shot whose flip was asked is built after the member whose move called it has finished its turn:
         // that member's charge shows with it (a Payback's comes in an enemy's turn and changes no member's)
         if (x.answer != null) for (Unit o : this.party) if (o != u) charge(o, tSettle);
-        if (b1()) {                     // (B1) the plates' words as the action left them: pips, Bloat, Bloodrage, a Chant
+        if (b1() && x.done == null) {   // (B1) the plates' words as the action left them: pips, Bloat, Bloodrage, a Chant
             tells(u, tSettle);
             for (Hit h : x.hits) tells(h.target, tSettle);
         }
@@ -1052,13 +1313,17 @@ public final class StagePlayer implements FightLog {
      * how long the camera shakes, which sounds lie under the hit's own, how far the unit is shoved and how long it
      * takes to answer. stop: for how long time stops on this instant's heaviest hit (the hold's cue carries it).
      */
-    private void land(Hit h, Actions.Plan p, double mult, int at, int hold, int room, int stop, int nth, int tStay) {
+    private void land(Hit h, Actions.Plan p, double mult, int at, int hold, int room, int stop, int nth, int tStay, Unit actor) {
         Unit tgt = h.target;
         Shown sh = see(tgt);
         if (h.miss) {
             cues.add(new Cue(at, Cue.Kind.NUMBER, "miss", tgt, null, 0, NONE, NONE, null, null, h.word));
             put(at, Cue.Kind.MOVE, "sidestep", tgt, null, actions.sidestep, NONE, NONE, null);
             sound(at, "miss", 0, p);
+            // (R5) a card that painted on the miss is said as on a hit (a row "when miss"), and what it changed shows with it
+            int answer = at + actions.answer(hold, actions.light, room);
+            int said = names(h, answer);
+            told(h.snap, Math.max(answer, said), actor, true);
             return;
         }
         // the hold, the tint, the knock-back, the number, the sound and the camera's jolt together
@@ -1089,39 +1354,48 @@ public final class StagePlayer implements FightLog {
         put(after, Cue.Kind.PLATE, "drain", tgt, null, actions.steps * actions.stepMs, NONE, NONE, null);
         int answer = at + actions.answer(hold, w, room);            // a critical and a kill hang a moment longer
         int stay = Math.max(tStay, answer);
-        // what answered the blow by name, said even when it kills: a reaction, a weakness or a resist, the cards that painted
-        if (h.reacted != null) say(answer + 100, h.reactBy, h.reacted);    // a reaction: "Icebreak" over the one who struck
-        if (h.elementWord != null) say(answer + 100, tgt, h.elementWord);  // the elements: "Weak" or "Resisted" over the target
-        if (h.omenWord != null) say(answer + (h.elementWord != null ? 350 : 100), tgt, h.omenWord);     // (B1) "Broken", "Burst"
-        for (int i = 0; i < h.paintBy.size(); i++) {      // the cards that painted on it: "Mage's Scorch"
-            say(answer + 150 + 250 * (i + (h.reacted != null ? 1 : 0)), h.paintBy.get(i), h.paintBy.get(i).name + "'s " + h.paintCard.get(i));
-        }
-        for (int i = 0; i < h.sayBy.size(); i++) {        // (R3) after them: "Kill Draw" over the Ranger
-            say(answer + 150 + 250 * (i + h.paintBy.size() + (h.reacted != null ? 1 : 0)), h.sayBy.get(i), h.sayWord.get(i));
-        }
+        int said = names(h, answer);
         if (h.kills()) {
             down(tgt, answer);
             venge(h, answer);
             arrive(tgt, h.split, answer);
+            told(h.snap, Math.max(answer, said), actor, true);
             return;
         }
         put(answer, Cue.Kind.CLIP, "hurt", tgt, null, 0, NONE, NONE, null);
         put(answer, Cue.Kind.MOVE, "knockback", tgt, null, Math.max(p.recoil, actions.knockback), NONE, w.shove(), null);
-        if (h.glow >= 0) {              // the Mage's Afterglow: her spell lands again where it struck
-            int g = Math.max(stay, answer + 250);
-            effect(g, "land", tgt, null, 0, p, null);
-            if (!opt.reduced) put(g, Cue.Kind.TINT, p.element, tgt, null, actions.tint > 0 ? actions.tint : 100, NONE, NONE, null);
-            cues.add(new Cue(g, Cue.Kind.NUMBER, "struck", tgt, null, 0, NONE, h.glow, p.element, null, h.glowWord));
-            put(g, Cue.Kind.PLATE, "hp", tgt, null, 0, sh.hp, h.glowHp, null);
-            sound(g, "hit", 0, p);
-            sh.hp = h.glowHp;
-            if (h.fell) {               // the second landing put it down
-                down(tgt, g + actions.answer(0, w, Integer.MAX_VALUE));
-                venge(h, g + actions.answer(0, w, Integer.MAX_VALUE));
-                arrive(tgt, h.split, g + actions.answer(0, w, Integer.MAX_VALUE));
+        // what lands again where it struck: a Sunburst, a card's Burn tick (with the card's word), the Mage's Afterglow
+        int g = Math.max(stay, answer + 250);
+        for (Again a : h.again) {
+            int t = a.paint >= 0 ? wordAt(h, answer, a.paint) : g;
+            effect(t, "land", tgt, null, 0, p, null);
+            if (!opt.reduced) put(t, Cue.Kind.TINT, a.element != null ? "fire" : p.element, tgt, null, actions.tint > 0 ? actions.tint : 100, NONE, NONE, null);
+            cues.add(new Cue(t, Cue.Kind.NUMBER, "struck", tgt, null, 0, NONE, a.dmg, a.element != null ? a.element : p.element, null, a.word));
+            if (a.shield != sh.shield) {
+                put(t, Cue.Kind.PLATE, "shield", tgt, null, 0, Math.rint(sh.shield), Math.rint(a.shield), null);
+                sh.shield = a.shield;
+            }
+            put(t, Cue.Kind.PLATE, "hp", tgt, null, 0, sh.hp, a.hp, null);
+            sound(t, "hit", 0, p);
+            sh.hp = a.hp;
+            if (a.card != null && a.by != null) say(t, a.by, a.by.name + "'s " + a.card);     // (R5) a card's Afterglow says its name
+            if (a.hp <= 0 && h.fell) {  // the second landing put it down
+                int fall = t + actions.answer(0, w, Integer.MAX_VALUE);
+                down(tgt, fall);
+                venge(h, fall);
+                arrive(tgt, h.split, fall);
+                told(h.snap, Math.max(fall, said), actor, true);
                 return;
             }
-            put(g + 100, Cue.Kind.CLIP, "hurt", tgt, null, 0, NONE, NONE, null);
+            if (a.hp <= 0) {            // (R5) it did not stay down: it stands back up at 1, as a Zombie the die left does
+                cues.add(new Cue(t + 350, Cue.Kind.NUMBER, "word", tgt, null, 0, NONE, NONE, null, null, "Stands back up"));
+                put(t + 350, Cue.Kind.CLIP, "up", tgt, null, 0, NONE, NONE, null);
+                put(t + 350, Cue.Kind.PLATE, "hp", tgt, null, 0, sh.hp, 1, null);
+                sh.hp = 1;
+            } else {
+                put(t + 100, Cue.Kind.CLIP, "hurt", tgt, null, 0, NONE, NONE, null);
+            }
+            g = Math.max(g, t) + 250;
         }
         if (h.standsBack) {             // a Zombie the die did not put down: it stands back up at 1
             int up = answer + 350;
@@ -1144,36 +1418,54 @@ public final class StagePlayer implements FightLog {
         }
         if (h.dazzled) {                // the Healer's light Strike (E4): a word, and the plate's tag says it
             cues.add(new Cue(stay, Cue.Kind.NUMBER, "word", tgt, null, 0, NONE, NONE, null, null, "Dazzled"));
-            put(stay, Cue.Kind.PLATE, sh.dazzle ? "keyword-again" : "keyword-on", tgt, null, 0, NONE, NONE, "dazzled");
-            sh.dazzle = true;
+            put(stay, Cue.Kind.PLATE, sh.words.contains("dazzled") ? "keyword-again" : "keyword-on", tgt, null, 0, NONE, NONE, "dazzled");
+            sh.words.add("dazzled");
         }
         if (h.numbed) {                 // a Ghoul's Rend: the member's next turn is a Strike or a Guard
             cues.add(new Cue(stay, Cue.Kind.NUMBER, "word", tgt, null, 0, NONE, NONE, null, null, "Numb"));
-            put(stay, Cue.Kind.PLATE, sh.numb ? "keyword-again" : "keyword-on", tgt, null, 0, NONE, NONE, "numb");
-            sh.numb = true;
+            put(stay, Cue.Kind.PLATE, sh.words.contains("numb") ? "keyword-again" : "keyword-on", tgt, null, 0, NONE, NONE, "numb");
+            sh.words.add("numb");
         }
-        if (h.kw == null) return;
-        if (!h.applied) {               // a Stagger on a steady target
+        if (h.kw != null && !h.applied) {       // a Stagger on a steady target
             put(stay, Cue.Kind.NUMBER, "steady", tgt, null, 0, NONE, NONE, null);
-            return;
+        } else if (h.kw != null) {
+            // something left behind: on the unit and on the ground, not only on a plate
+            boolean had = sh.words.contains(h.kw.word);
+            effect(stay, "stay-unit", tgt, null, 0, p, h.kw.word);
+            effect(stay, "stay-ground", tgt, null, 0, p, h.kw.word);
+            put(stay, Cue.Kind.PLATE, had ? "keyword-again" : "keyword-on", tgt, null, 0, NONE, NONE, h.kw.word);     // applied again, it never stacks
+            sound(stay, "keyword", 0, p, h.kw.word);
+            sh.words.add(h.kw.word);
         }
-        // something left behind: on the unit and on the ground, not only on a plate
-        boolean had = switch (h.kw) {
-            case BURN -> sh.burn;
-            case CHILL -> sh.chill;
-            case BUFFET -> sh.buffet;
-            case STAGGER -> sh.stag;
-        };
-        effect(stay, "stay-unit", tgt, null, 0, p, h.kw.word);
-        effect(stay, "stay-ground", tgt, null, 0, p, h.kw.word);
-        put(stay, Cue.Kind.PLATE, had ? "keyword-again" : "keyword-on", tgt, null, 0, NONE, NONE, h.kw.word);     // applied again, it never stacks
-        sound(stay, "keyword", 0, p, h.kw.word);
-        switch (h.kw) {
-            case BURN -> sh.burn = true;
-            case CHILL -> sh.chill = true;
-            case BUFFET -> sh.buffet = true;
-            case STAGGER -> sh.stag = true;
+        // (R5) what else changed in this blow, as the rules stood when it was told: a card's status, a mark laid or
+        // lifted, a goad and the shown move it turned, a mend, a Burn passed on, a cowering ended by the hurt
+        told(h.snap, Math.max(answer, said), actor, true);
+    }
+
+    /**
+     * What answered the blow by name, said even when it kills: a reaction, a weakness or a resist, an Omen broken, the
+     * cards that painted ("Mage's Scorch"), then Kill Draw. Returns when the last card word is said (the answer if none).
+     */
+    private int names(Hit h, int answer) {
+        Unit tgt = h.target;
+        int last = answer;
+        if (h.reacted != null) say(answer + 100, h.reactBy, h.reacted);    // a reaction: "Icebreak" over the one who struck
+        if (h.elementWord != null) say(answer + 100, tgt, h.elementWord);  // the elements: "Weak" or "Resisted" over the target
+        if (h.omenWord != null) say(answer + (h.elementWord != null ? 350 : 100), tgt, h.omenWord);     // (B1) "Broken", "Burst"
+        for (int i = 0; i < h.paintBy.size(); i++) {      // the cards that painted on it: "Mage's Scorch"
+            last = wordAt(h, answer, i);
+            say(last, h.paintBy.get(i), h.paintBy.get(i).name + "'s " + h.paintCard.get(i));
+            for (Mend m : h.mends) if (m.paint() == i) mended(last, m.unit(), m.hp(), m.shield());     // (R5) what it mended
         }
+        for (int i = 0; i < h.sayBy.size(); i++) {        // (R3) after them: "Kill Draw" over the Ranger
+            say(answer + 150 + 250 * (i + h.paintBy.size() + (h.reacted != null ? 1 : 0)), h.sayBy.get(i), h.sayWord.get(i));
+        }
+        return last;
+    }
+
+    /** When the i-th card word of a blow is said. */
+    private static int wordAt(Hit h, int answer, int i) {
+        return answer + 150 + 250 * (i + (h.reacted != null ? 1 : 0));
     }
 
     /**
@@ -1210,6 +1502,40 @@ public final class StagePlayer implements FightLog {
         put(v, Cue.Kind.CLIP, "hurt", h.venged, null, 0, NONE, NONE, null);
         put(v, Cue.Kind.PLATE, "hp", h.venged, null, 0, sh.hp, h.vengeHp, null);
         sh.hp = h.vengeHp;
+        if (h.vengeFell) down(h.venged, v + 300);
+    }
+
+    /** (R5) An answer is queued: the move it answers (the last one open) keeps the rules as it left them. */
+    private void answered() {
+        Act a = !queued.isEmpty() ? queued.get(queued.size() - 1) : act;
+        if (a != null && a.done == null) a.done = snapAll();
+    }
+
+    /** (R5) A unit's plate as a snapshot has it: a heal, its shield, its words. */
+    private void state(Unit u, int at, Snap s) {
+        Shown sh = see(u);
+        Integer hp = s.hp.get(u);
+        if (hp == null || sh.down && hp <= 0) return;
+        if (hp > sh.hp) {
+            put(at, Cue.Kind.NUMBER, "heal", u, null, 0, NONE, hp - sh.hp, null);
+            put(at, Cue.Kind.PLATE, "hp", u, null, 0, sh.hp, hp, null);
+            sh.hp = hp;
+        }
+        double shield = s.shield.get(u);
+        if (shield != sh.shield) {
+            if (shield > sh.shield) put(at, Cue.Kind.EFFECT, "shield", u, null, 0, NONE, NONE, null);
+            put(at, Cue.Kind.PLATE, "shield", u, null, 0, Math.rint(sh.shield), Math.rint(shield), null);
+            sh.shield = shield;
+        }
+        if (!sh.down) tag(u, at, s.words.get(u), false);
+    }
+
+    /** (R5) Every blow of the open action and what answers it. */
+    private List<Hit> openHits() {
+        List<Hit> out = new ArrayList<>();
+        if (act != null) out.addAll(act.hits);
+        for (Act q : queued) out.addAll(q.hits);
+        return out;
     }
 
     private void down(Unit unit, int at) {
@@ -1221,19 +1547,13 @@ public final class StagePlayer implements FightLog {
         sh.plate = false;
         sh.down = true;
         sh.hp = 0;
-        // what was on it goes with it: a fallen member's row stays, and kept its NUMB until 0.1.37 (seen Dec 12)
-        sh.burn = flag(unit, at, "burn", sh.burn, false);
-        sh.chill = flag(unit, at, "chill", sh.chill, false);
-        sh.buffet = flag(unit, at, "buffet", sh.buffet, false);
-        sh.stag = flag(unit, at, "stagger", sh.stag, false);
-        sh.guard = flag(unit, at, "guard", sh.guard, false);
-        sh.cover = flag(unit, at, "cover", sh.cover, false);
-        sh.taunt = flag(unit, at, "taunt", sh.taunt, false);
-        sh.rally = flag(unit, at, "rally", sh.rally, false);
-        sh.numb = flag(unit, at, "numb", sh.numb, false);
-        sh.cower = flag(unit, at, "cowers", sh.cower, false);
-        sh.quarry = flag(unit, at, "quarry", sh.quarry, false);
+        // what was on it goes with it: a fallen member's row stays, and kept its NUMB until 0.1.37 (seen Dec 12);
+        // (R5) every word, Dazzle, a mark and an Omen's words too
+        tag(unit, at, Set.of(), false);
         sh.shield = unit.shield;
+        for (Unit f : all()) {          // (R5) a goad toward it ends with it
+            if (f.goadBy == unit && see(f).words.contains("goaded")) flag(f, at, "goaded", false);
+        }
     }
 
     /** Brings the picture of one unit up to what the rules now say, with a cue for each thing that changed. */
@@ -1247,9 +1567,9 @@ public final class StagePlayer implements FightLog {
     private void state(Unit u, int at) {
         Shown sh = see(u);
         if (sh.down && u.hp <= 0) return;
-        if (u.hp != sh.hp) {            // a heal; damage always comes with its own cue
-            if (u.hp > sh.hp) put(at, Cue.Kind.NUMBER, "heal", u, null, 0, NONE, u.hp - sh.hp, null);
-            put(at, Cue.Kind.PLATE, "hp", u, null, 0, sh.hp, u.hp, null);
+        if (u.hp > sh.hp) {             // a heal; damage always comes with its own cue (R5: never here, where it would be told
+            put(at, Cue.Kind.NUMBER, "heal", u, null, 0, NONE, u.hp - sh.hp, null);      // late and with no number: an answer
+            put(at, Cue.Kind.PLATE, "hp", u, null, 0, sh.hp, u.hp, null);               // not built yet tells it with its own)
             sh.hp = u.hp;
         }
         if (u.shield != sh.shield) {
@@ -1257,19 +1577,7 @@ public final class StagePlayer implements FightLog {
             put(at, Cue.Kind.PLATE, "shield", u, null, 0, Math.rint(sh.shield), Math.rint(u.shield), null);
             sh.shield = u.shield;
         }
-        sh.burn = flag(u, at, "burn", sh.burn, u.burnT > 0);
-        sh.chill = flag(u, at, "chill", sh.chill, u.chill > 0);
-        sh.buffet = flag(u, at, "buffet", sh.buffet, u.buffet > 0);
-        sh.stag = flag(u, at, "stagger", sh.stag, u.stag);
-        sh.guard = flag(u, at, "guard", sh.guard, u.guard);
-        sh.cover = flag(u, at, "cover", sh.cover, u.coverT > 0);
-        sh.taunt = flag(u, at, "taunt", sh.taunt, u.taunt > 0);
-        sh.rally = flag(u, at, "rally", sh.rally, u.rally > 0);
-        sh.numb = flag(u, at, "numb", sh.numb, u.numb > 0);
-        sh.dazzle = flag(u, at, "dazzled", sh.dazzle, u.dazzle > 0);
-        sh.marked = flag(u, at, "marked", sh.marked, !u.marks.isEmpty());       // (C3) Grudge's mark, a word on its plate
-        sh.quarry = flag(u, at, "quarry", sh.quarry, u.quarry > 0);             // (R3) the Ranger's Quarry, while it holds
-        sh.cower = flag(u, at, "cowers", sh.cower, u.cower > 0);
+        tag(u, at, words(u), false);
     }
 
     /** (B1) Is any of the keys on whose words an enemy's plate may carry? With all of them off nothing here writes a cue. */
@@ -1283,28 +1591,146 @@ public final class StagePlayer implements FightLog {
      * and with Omens on, the Buffet a break leaves.
      */
     private void tells(Unit u, int at) {
-        if (u.side != Unit.ENEMIES || !b1()) return;
         Shown sh = see(u);
         if (sh.down && u.hp <= 0) return;
-        String omen = null;
-        for (Intent it : u.intents) {
-            if (!it.told) continue;
-            omen = it.broken ? "broken" : it.brace > 0 ? "winds up " + Math.max(0, it.pips) : "winds up";
-            if (!it.broken) break;
-        }
-        sh.omen = text(u, at, sh.omen, omen);
-        sh.bloat = text(u, at, sh.bloat, k.BLOAT == 0 ? null : u.burstDue ? "bloated" : u.bloat > 0 ? "bloat " + u.bloat + "/" + k.BLOAT : null);
-        sh.rage = flag(u, at, "bloodrage", sh.rage, Dice.bloodrage(k, u));
-        sh.chanting = flag(u, at, "chanting", sh.chanting, u.chantLeft > 0);
-        if (k.omens()) sh.buffet = flag(u, at, "buffet", sh.buffet, u.buffet > 0);
+        tag(u, at, words(u), false);
     }
 
-    /** A word on a plate that changes (the pips left): the old one off, the new one on. */
-    private String text(Unit u, int at, String was, String now) {
-        if (java.util.Objects.equals(was, now)) return was;
-        if (was != null) put(at, Cue.Kind.PLATE, "keyword-off", u, null, 0, NONE, NONE, was);
-        if (now != null) put(at, Cue.Kind.PLATE, "keyword-on", u, null, 0, NONE, NONE, now);
-        return now;
+    /**
+     * (R5) The words the rules put on a unit's plate now: its statuses, a Guard, a cover, a Taunt, a Rally, Numb, Dazzle,
+     * a mark (Grudge's "marked", the Ranger's "quarry"), a cowering, a card's goad while it holds; and with the bosses'
+     * keys an enemy's Omen ("winds up 3", "winds up" with no pips; "broken" while a broken one is still shown), its Bloat
+     * ("bloat 2/3", "bloated"), "bloodrage" while it holds, "chanting" while her Chant does.
+     */
+    private Set<String> words(Unit u) {
+        Set<String> w = new LinkedHashSet<>();
+        if (u.burnT > 0) w.add("burn");
+        if (u.chill > 0) w.add("chill");
+        if (u.buffet > 0) w.add("buffet");
+        if (u.stag) w.add("stagger");
+        if (u.guard) w.add("guard");
+        if (u.coverT > 0) w.add("cover");
+        if (u.taunt > 0) w.add("taunt");
+        if (u.rally > 0) w.add("rally");
+        if (u.numb > 0) w.add("numb");
+        if (u.dazzle > 0) w.add("dazzled");
+        if (!u.marks.isEmpty()) w.add("marked");        // (C3) Grudge's mark, a word on its plate
+        if (u.quarry > 0) w.add("quarry");              // (R3) the Ranger's Quarry, while it holds
+        if (u.cower > 0) w.add("cowers");
+        if (u.goadN > 0 && u.goadBy != null && u.goadBy.hp > 0) w.add("goaded");      // (R5) a card's goad
+        if (u.side == Unit.ENEMIES && b1()) {
+            String omen = null;
+            for (Intent it : u.intents) {
+                if (!it.told) continue;
+                omen = it.broken ? "broken" : it.brace > 0 ? "winds up " + Math.max(0, it.pips) : "winds up";
+                if (!it.broken) break;
+            }
+            if (omen != null) w.add(omen);
+            if (k.BLOAT != 0 && u.burstDue) w.add("bloated");
+            else if (k.BLOAT != 0 && u.bloat > 0) w.add("bloat " + u.bloat + "/" + k.BLOAT);
+            if (Dice.bloodrage(k, u)) w.add("bloodrage");
+            if (u.chantLeft > 0) w.add("chanting");
+        }
+        return w;
+    }
+
+    /** The four statuses a blow leaves behind: on the unit and on the ground as they go on (BarTest's rule 3). */
+    private static final Set<String> LEFT = Set.of("burn", "chill", "buffet", "stagger");
+
+    /**
+     * (R5) A plate's tag brought to these words: what is no longer so goes off, what is new goes on. left: what a blow or
+     * a card laid, so a status goes on as a blow's keyword does, on the unit and on the ground with its sound.
+     */
+    private void tag(Unit u, int at, Set<String> want, boolean left) {
+        Shown sh = see(u);
+        for (String w : new ArrayList<>(sh.words)) {
+            if (want.contains(w)) continue;
+            put(at, Cue.Kind.PLATE, "keyword-off", u, null, 0, NONE, NONE, w);
+            sh.words.remove(w);
+        }
+        for (String w : want) {
+            if (sh.words.contains(w)) continue;
+            if (left && LEFT.contains(w)) {
+                cues.add(new Cue(at, Cue.Kind.EFFECT, "stay-unit", u, null, 0, NONE, NONE, w, null));
+                cues.add(new Cue(at, Cue.Kind.EFFECT, "stay-ground", u, null, 0, NONE, NONE, w, null));
+                sound(at, "keyword", 0, null, w);
+            }
+            put(at, Cue.Kind.PLATE, "keyword-on", u, null, 0, NONE, NONE, w);
+            sh.words.add(w);
+        }
+    }
+
+    /** (R5) The rules now, for every unit of the fight (Snap). */
+    private Snap snapAll() {
+        Snap n = new Snap();
+        for (Unit u : all()) {
+            n.hp.put(u, u.hp);
+            n.shield.put(u, u.shield);
+            n.words.put(u, words(u));
+            if (u.side != Unit.ENEMIES) continue;
+            List<String> it = new ArrayList<>(u.intents.size());
+            for (Intent i : u.intents) it.add(text(i));
+            n.intents.put(u, it);
+        }
+        return n;
+    }
+
+    /** A shown move as its plate says it: "Bite > Mage". */
+    private static String text(Intent intent) {
+        return intent.skill.name + (intent.target == null ? "" : " > " + intent.target.name);
+    }
+
+    /** The blow told last, while its action is open: what the rules change before the next blow is told with it. */
+    private Hit recent;
+
+    /**
+     * (R5) The rules moved on: the last blow told takes the rules as they stand now (all but one unit's: the target of a
+     * blow being told, whose own hurt is that blow's to tell).
+     */
+    private void touch(Unit except) {
+        if (recent == null) return;
+        Snap n = snapAll();
+        if (except != null && recent.snap != null && recent.snap.hp.containsKey(except)) {
+            n.hp.put(except, recent.snap.hp.get(except));
+            n.shield.put(except, recent.snap.shield.get(except));
+            n.words.put(except, recent.snap.words.get(except));
+            n.intents.put(except, recent.snap.intents.get(except));
+        }
+        recent.snap = n;
+    }
+
+    /** (R5) A blow begins to be told: what came before it goes with the blow before; this one starts from the rules now. */
+    private void told(Hit h) {
+        touch(h.target);
+        h.snap = snapAll();
+        recent = h;
+    }
+
+    /**
+     * (R5) Brings every standing plate's tag to what a snapshot of the rules says, at this moment (a status laid as a
+     * blow leaves one), and an enemy's shown move a card turned (a goad) shown again with its new target. Not the actor's
+     * own shown move, which its action shows. Health and shields are not taken from it: a blow told later may have
+     * changed them since; a card's mend is told with its word (Mend).
+     */
+    private void told(Snap s, int at, Unit actor, boolean left) {
+        if (s == null) return;
+        for (Map.Entry<Unit, Integer> e : s.hp.entrySet()) {
+            Unit u = e.getKey();
+            Shown sh = see(u);
+            if (sh.down || !sh.plate || u.hp <= 0) continue;       // one a later blow puts down loses its words as it falls
+            tag(u, at, s.words.get(u), left);
+            List<String> its = s.intents.get(u);
+            if (u == actor || its == null || its.isEmpty() || sh.intent == null || its.contains(sh.intent)) continue;
+            String move = sh.intent.contains(" > ") ? sh.intent.substring(0, sh.intent.indexOf(" > ")) : sh.intent;
+            String now = its.get(its.size() - 1);
+            for (String t : its) {
+                if (t.equals(move) || t.startsWith(move + " > ")) {
+                    now = t;
+                    break;
+                }
+            }
+            put(at, Cue.Kind.PLATE, "intent", u, null, 0, NONE, NONE, now);
+        }
     }
 
     /** A party member's mana, counted in steps. */
@@ -1327,8 +1753,13 @@ public final class StagePlayer implements FightLog {
         sh.sig = sig;
     }
 
-    private boolean flag(Unit u, int at, String word, boolean was, boolean now) {
-        if (was != now) put(at, Cue.Kind.PLATE, now ? "keyword-on" : "keyword-off", u, null, 0, NONE, NONE, word);
+    private boolean flag(Unit u, int at, String word, boolean now) {
+        Shown sh = see(u);
+        if (sh.words.contains(word) != now) {
+            put(at, Cue.Kind.PLATE, now ? "keyword-on" : "keyword-off", u, null, 0, NONE, NONE, word);
+            if (now) sh.words.add(word);
+            else sh.words.remove(word);
+        }
         return now;
     }
 
@@ -1382,6 +1813,7 @@ public final class StagePlayer implements FightLog {
     }
 
     private void put(int at, Cue.Kind kind, String what, Unit unit, Unit other, int lasts, double from, double to, String text) {
+        if (kind == Cue.Kind.PLATE && what.equals("intent") && unit != null) see(unit).intent = text;      // (R5) the move it shows
         cues.add(new Cue(at, kind, what, unit, other, lasts, from, to, text, null));
     }
 

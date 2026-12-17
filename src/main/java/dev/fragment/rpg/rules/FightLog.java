@@ -94,6 +94,27 @@ public interface FightLog {
     /** The Mage's Afterglow: her spell lands again on the target; its health is what is left. */
     default void afterglow(Unit mage, Unit target, int damage) { }
 
+    /**
+     * (R5) The same, with the card (or evolution) whose row fired it (Spark Tap), for the stage, which says its name; null
+     * for the Mage's own reaction. The rules call this one; by default it tells the three-word {@link #afterglow}, so the
+     * text log is unchanged.
+     */
+    default void afterglow(Unit mage, Unit target, int damage, String card) {
+        afterglow(mage, target, damage);
+    }
+
+    /**
+     * (R5) A card's Burn tick (the paint verb "tick": Scorch, Magma Tide) took this much of the target's health at once;
+     * its health is what is left. Told after the card's own painted line; nothing is drawn and no log line is written.
+     */
+    default void ticked(Unit holder, String card, Unit target, int damage) { }
+
+    /**
+     * (R5) A card's row lifted the holder's mark from the target (the paint verb "unmark": Grudge). Nothing is drawn and
+     * no log line is written.
+     */
+    default void unmarked(Unit holder, String card, Unit target) { }
+
     /** The Warrior answers a clumsy attack: his Strike at the attacker follows. */
     default void payback(Unit warrior, Unit attacker) { }
 

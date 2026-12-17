@@ -1448,7 +1448,7 @@ public final class Fight {
                 if (k.ECHO <= 0 || tgt.hp <= 0) continue;
                 int more = Math.max(1, Stats.round(g.dmg() * Param.param(k, att, "ECHO")));
                 deal(tgt, more, att);
-                log.afterglow(att, tgt, more);
+                log.afterglow(att, tgt, more, g.card());
                 if (tgt.hp == 0 && !Dice.staysDown(k, tgt, s, g.deg(), g.kept())) {
                     tgt.hp = 1;
                     tgt.killer = null;
