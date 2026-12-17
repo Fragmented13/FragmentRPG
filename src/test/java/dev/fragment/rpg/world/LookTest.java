@@ -118,6 +118,7 @@ class LookTest {
         for (UnitDef d : data.enemies()) if (d.name.equals(name)) out.add(d);
         for (UnitDef d : data.allies()) if (d.name.equals(name)) out.add(d);
         for (UnitDef d : data.heroes()) if (d.name.equals(name)) out.add(d);
+        if (out.isEmpty() && name.equals("Ranger")) out.add(data.hero(name));     // (R3) the class behind her key
         return out;
     }
 

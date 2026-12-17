@@ -749,4 +749,178 @@ class UiMarkupTest {
             assertEquals(a.get("Height").getAsInt(), r[3], all.get(i).name() + ": height");
         }
     }
+
+    // ---- the Ranger (R3): her question, her bar and cards, whole runs of hers, with RANGER on in the test's own rules
+
+    /** The rules with the Ranger on: the played set, a copy (the shipped play.json is not touched). */
+    static Rules rangerOn() {
+        Rules k = Rules.play().copy();
+        k.set("RANGER", 1);
+        return k;
+    }
+
+    /** The class question offers five with RANGER on, the Ranger last; four with it off; and she can be picked. */
+    @Test
+    void theRangerIsOfferedAtTheClassQuestionWithHerKeyOn() throws IOException {
+        Set<String> ids = ids();
+        Look look = Look.load();
+        RulesData d = RulesData.defaults();
+        for (Rules k : List.of(Rules.play(), rangerOn())) {
+            dev.fragment.rpg.rules.Run r = new dev.fragment.rpg.rules.Run(k, d, dev.fragment.rpg.rules.sim.Parties.heroes(d, "solo"),
+                    dev.fragment.rpg.rules.sim.Parties.allies(d, "solo"), new dev.fragment.rpg.rules.Rng(1), 2);
+            dev.fragment.rpg.stage.Road road = dev.fragment.rpg.stage.Road.first(r, java.util.EnumSet.noneOf(UnitDef.Style.class));
+            assertEquals(dev.fragment.rpg.stage.Road.Step.CLASS, road.step());
+            List<dev.fragment.rpg.stage.Road.Choice> all = road.choices();
+            assertEquals(k.RANGER != 0 ? 5 : 4, all.size(), "the class question");
+            for (int raised = -1; raised < all.size(); raised++) {
+                UICommandBuilder cmd = new UICommandBuilder();
+                Roadside.draw(cmd, kit, look, road, raised, null);
+                check(cmd, ids, "the class question, " + raised + " raised");
+            }
+            if (k.RANGER == 0) continue;
+            dev.fragment.rpg.stage.Road.Choice her = all.get(4);
+            assertEquals(List.of("Ranger", "Class_Ranger"), List.of(her.name(), look.roadPiece(her.picture())));
+            assertEquals(List.of("Rank", "Power", "Reaction"), her.lines().stream().map(dev.fragment.rpg.stage.Road.Line::name).toList());
+            assertEquals(List.of("the back", "Steady", "Follow Shot"), her.lines().stream().map(dev.fragment.rpg.stage.Road.Line::value).toList());
+            assertNull(road.pick(4));
+            while (road.step() != dev.fragment.rpg.stage.Road.Step.DOORS && road.step() != dev.fragment.rpg.stage.Road.Step.FIGHT) {
+                assertNull(road.pick(0), road.ask());
+            }
+            assertEquals("Ranger", road.run().party.get(0).name, "a run of hers");
+        }
+    }
+
+    /** Her bar and every card of it, level by level, from the kit and inside the card (as everyBarAndCardIsBuiltFromTheKit). */
+    @Test
+    void herBarAndCardsAreBuiltFromTheKit() throws IOException {
+        Rules k = rangerOn();
+        RulesData data = RulesData.defaults();
+        Deck deck = new Deck(k, Actions.defaults(), Look.load(), kit);
+        Set<String> ids = ids(BattleHud.FILES);
+        int cards = 0;
+        Set<String> said = new TreeSet<>();
+        for (int level = 1; level <= 15; level++) {
+            Unit u = Unit.hero(k, data.hero("Ranger"), level);
+            for (int state = 0; state < 3; state++) {
+                u.mana = state == 0 ? 0 : state == 1 ? u.maxMana / 2 : u.maxMana;
+                u.sigc = state == 0 ? 0 : state == 1 ? 55 : 100;
+                u.uses = state == 0 ? 0 : u.usesMax;
+                UICommandBuilder cmd = new UICommandBuilder();
+                for (int slot = -1; slot < BattleHud.KEYS; slot++) {
+                    if (slot >= 0) {
+                        BattleHud.Cell c = deck.cell(u, slot, state);
+                        assertTrue(kit.has(c.piece()), u + ": " + c.piece());
+                        assertTrue(c.name().length() <= 14, u + ": the name " + c.name());
+                        BattleHud.cell(cmd, kit, slot, c, slot == 1);
+                    }
+                    BattleHud.Card card = deck.card(u, true, slot, state);
+                    assertTrue(kit.has(card.piece()), u + ": " + card.piece());
+                    assertTrue(card.lines().size() <= BattleHud.CARD_LINES, card.title() + " has " + card.lines().size() + " lines");
+                    for (BattleHud.Line l : card.lines()) {
+                        assertTrue(l.name().length() <= 7, card.title() + ": the label " + l.name());
+                        assertTrue(l.value().length() <= Deck.VALUE_MAX, card.title() + ": the value \"" + l.value() + "\" runs off the card");
+                        said.add(card.title() + ": " + l.name() + " " + l.value());
+                    }
+                    assertTrue(card.todo().length() <= 30 && card.note().length() <= 22, card.title() + ": " + card.todo() + " | " + card.note());
+                    assertFalse(card.kind().contains("Plain") || card.kind().contains("Earth"), card.title() + " names an element the rules do not give: " + card.kind());
+                    BattleHud.card(cmd, kit, card);
+                    cards++;
+                }
+                check(cmd, ids, u + "'s bar and card");
+            }
+        }
+        assertTrue(cards > 400, cards + " cards");
+        for (String want : List.of("Quarry: Quarry Party crits 2 faces lower, 3 turns", "Piercing Shot: Target One enemy and the one behind",
+                "Arrow Rain: Target The back rank", "Steady: Shot Keeps the higher of two dice")) {
+            assertTrue(said.contains(want), want + " is not on her cards: " + said);
+        }
+    }
+
+    /**
+     * Whole runs of hers through the road (each of the four companies alone, and a party of four with her in it): every
+     * question drawn, and at each of her turns her whole bar and every card, as the game would be sent them.
+     */
+    @Test
+    void herRunsHitTheMarkup() throws IOException {
+        Rules k = rangerOn();
+        RulesData d = RulesData.defaults();
+        Look look = Look.load();
+        Deck deck = new Deck(k, Actions.defaults(), look, kit);
+        Set<String> ids = ids();
+        int commands = 0, turns = 0;
+        for (String kind : List.of("Ranger/Bear+Wolf+Owl", "Ranger/Wolf+Wolf+Owl", "Ranger/Bear+Wolf+Wolf", "Ranger/Bear+Bear+Owl",
+                "Tank+Warrior+Ranger+Healer")) {
+            dev.fragment.rpg.rules.Run r = new dev.fragment.rpg.rules.Run(k, d, dev.fragment.rpg.rules.sim.Parties.heroes(d, kind),
+                    dev.fragment.rpg.rules.sim.Parties.allies(d, kind), new dev.fragment.rpg.rules.Rng(3), 2);
+            dev.fragment.rpg.rules.sim.SimPlayer sim = new dev.fragment.rpg.rules.sim.SimPlayer(k, d);
+            dev.fragment.rpg.stage.Road road = new dev.fragment.rpg.stage.Road(r);
+            while (road.step() != dev.fragment.rpg.stage.Road.Step.OVER) {
+                if (road.step() != dev.fragment.rpg.stage.Road.Step.FIGHT) {
+                    UICommandBuilder cmd = new UICommandBuilder();
+                    Roadside.draw(cmd, kit, look, road, 0, null);
+                    commands += check(cmd, ids, kind + ": the road, " + road.ask());
+                }
+                switch (road.step()) {
+                    case DOORS -> {
+                        dev.fragment.rpg.rules.Run.Door[] two = road.doors();
+                        road.pick(two == null || sim.door(r, two[0], two[1]) == two[0] ? 0 : 1);
+                    }
+                    case FIGHT -> {
+                        dev.fragment.rpg.rules.Fight f = road.enter(null);
+                        for (Unit u = f.advance(); u != null; u = f.advance()) {
+                            if (u.name.equals("Ranger") && f.asks() == dev.fragment.rpg.rules.Fight.Ask.ORDER) {
+                                UICommandBuilder cmd = new UICommandBuilder();
+                                for (int slot = 0; slot < BattleHud.KEYS; slot++) {
+                                    BattleHud.cell(cmd, kit, slot, deck.cell(u, slot, f.supplies.potions), false);
+                                    BattleHud.Card c = deck.card(u, true, slot, f.supplies.potions, f.foes);
+                                    assertTrue(c.lines().size() <= BattleHud.CARD_LINES, c.title());
+                                    for (BattleHud.Line l : c.lines()) assertTrue(l.value().length() <= Deck.VALUE_MAX, c.title() + ": " + l.value());
+                                    BattleHud.card(cmd, kit, c);
+                                }
+                                commands += check(cmd, ids, kind + ": her bar");
+                                turns++;
+                            }
+                            dev.fragment.rpg.stage.Plays.answer(f, sim, u);
+                        }
+                        road.done(f);
+                    }
+                    case REST -> {
+                        dev.fragment.rpg.rules.Run.Rest rest = sim.rest(r);
+                        road.pick(rest == dev.fragment.rpg.rules.Run.Rest.CAMP ? 0 : rest == dev.fragment.rpg.rules.Run.Rest.BREATHER ? 1 : 2);
+                    }
+                    case DRINKS -> {
+                        sim.drinks(r);
+                        road.pick(road.choices().size() - 1);
+                    }
+                    case STYLE -> {
+                        dev.fragment.rpg.rules.Run.Offer o = r.offer();
+                        road.pick(o.styles().indexOf(sim.style(r, o)));
+                    }
+                    case LEARN -> {
+                        dev.fragment.rpg.rules.Run.Learn l = r.learning();
+                        road.pick(l.options().indexOf(sim.leave(r, l)));
+                    }
+                    case CARDS -> road.pick(sim.card(r, r.cardOffer()));
+                    case EVOLVE -> road.pick(sim.evolve(r, r.evolution()) ? 0 : 1);
+                    default -> { }
+                }
+            }
+        }
+        assertTrue(turns > 100, turns + " of her turns");
+        System.out.println("UiMarkupTest: the Ranger's runs, " + turns + " of her turns, " + commands + " commands");
+    }
+
+    /** Her Quarry's word fits under every enemy's plate beside an Omen's words (BattleHud.tagFits), or Battle.tag leaves it out. */
+    @Test
+    void quarrysWordFitsBesideAnOmensWords() {
+        RulesData d = RulesData.defaults();
+        int fit = 0;
+        for (UnitDef e : d.enemies()) {
+            for (boolean aim : new boolean[]{false, true}) {
+                assertTrue(BattleHud.tagFits(e.name, aim, "Quarry"), e.name);
+                if (BattleHud.tagFits(e.name, aim, "Winds up 3, Quarry +1")) fit++;
+            }
+        }
+        System.out.println("UiMarkupTest: \"Winds up 3, Quarry +1\" fits under " + fit + " of " + 2 * d.enemies().size() + " plates");
+    }
 }

@@ -236,7 +236,8 @@ public final class Actions {
         for (Map.Entry<String, JsonElement> e : merged.entrySet()) o.add(e.getKey(), e.getValue());
         String reach = Json.str(o, "reach", "none");
         boolean bolt = s.magic || s.strike && k.STRIKE_MAGIC * actor.magic > actor.power;       // a caster's Strike is a bolt
-        if (reach.equals("auto")) reach = bolt ? "shot" : "dash";
+        // a Strike the rules give an arrow's reach (the Ranger's, R2) is a shot too: read from the rules, never the class
+        if (reach.equals("auto")) reach = bolt || dev.fragment.rpg.rules.Dice.reach(k, actor, s) == dev.fragment.rpg.rules.Dice.Reach.ARROW ? "shot" : "dash";
         else if (reach.equals("dash") && !ownReach && s.magic) reach = "shot";
         if (reach.equals("dash") && Json.whole(o, "travel", 0) < dash) o.addProperty("travel", dash);   // a run is never a blink
         // nor is a bolt: one that flies takes its flight, where the template has one (a caster's Strike: the Motion tab,

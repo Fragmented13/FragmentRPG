@@ -193,6 +193,11 @@ final class Deck {
                     lines.add(new BattleHud.Line("Undead", "Each your roll hits cowers " + k.DAYBREAK + " turns", "#ffe9a6"));
                     lines.add(new BattleHud.Line("Roll", "Against each one's Ward", null));
                 }
+                case STEADY -> {                // (R3) quick: taken with this turn's shot
+                    lines.add(new BattleHud.Line("Shot", "Keeps the higher of two dice", null));
+                    lines.add(new BattleHud.Line("Then", "Shoot: it rides on that shot", null));
+                    if (u.uses > 0) todo = "Click, then shoot";
+                }
             }
             lines.add(new BattleHud.Line("Uses", uses(u) + " until the next camp", BattleHud.SIG));
             return new BattleHud.Card(powerPiece(pw), pw.label, "Class power", lines, todo, note);
@@ -231,13 +236,16 @@ final class Deck {
             case COVER, BASTION -> lines.add(new BattleHud.Line("Cover", "The party takes " + pct(s.mult) + " less, " + s.turns + " turns", hex));
             case RALLY -> lines.add(new BattleHud.Line("Rally", "The party hits " + pct(k.RALLY - 1) + " harder, " + s.turns + " turns", hex));
             case REVIVE -> lines.add(new BattleHud.Line("Revive", "The fallen stand at " + pct(k.REVIVE_HP) + " health", GREEN));
+            case MARK -> lines.add(new BattleHud.Line("Quarry", "Party crits " + Math.round(k.QUARRY_FACES) + " faces lower, " + s.turns
+                    + " turns", hex));          // (R3) what the mark gives and for how long
+            default -> { }
         }
         if (slot == SIGNATURE) lines.add(new BattleHud.Line("Charge", Math.max(0, u.sigc) + "%", BattleHud.SIG));
         else if (s.strike) lines.add(new BattleHud.Line("Mana", "+" + Math.round(k.STRIKE_FLOW * u.flow), BattleHud.BLUE));
         else lines.add(new BattleHud.Line("Cost", s.cost == 0 ? "Free" : s.cost + " mana", BattleHud.BLUE));
         lines.add(new BattleHud.Line("Target", switch (s.target) {
-            case ONE, ENEMY -> "One enemy";
-            case ALL -> "Every enemy";
+            case ONE, ENEMY -> s.area == Skill.Area.LINE ? "One enemy and the one behind" : "One enemy";     // (R3) Piercing Shot
+            case ALL -> s.area == Skill.Area.BACK ? "The back rank" : "Every enemy";        // (R3) Arrow Rain
             case ALLY -> "One ally";
             case ALLIES -> "The party";
             case SELF -> "Yourself";
@@ -246,7 +254,7 @@ final class Deck {
                 + ", " + s.turns + " turns", hex));
         else if (s.payoff != null) lines.add(new BattleHud.Line("Bonus", "More against " + cap(s.payoff.word), null));
         String how = switch (s.target) {
-            case ONE -> "Click an enemy or its plate";
+            case ONE, ENEMY -> "Click an enemy or its plate";
             case ALLY -> "Click a member or its plate";
             default -> "Click anywhere to use it";
         };

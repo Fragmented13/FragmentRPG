@@ -50,7 +50,7 @@ public final class StagePlayer implements FightLog {
     private static final class Shown {
         int hp, mana, sig;
         double shield;
-        boolean burn, chill, buffet, stag, guard, cover, taunt, rally, numb, cower, dazzle, marked;
+        boolean burn, chill, buffet, stag, guard, cover, taunt, rally, numb, cower, dazzle, marked, quarry;
         boolean plate = true, down;
         /** (B1) The words on an enemy's plate tag: its Omen ("winds up 3", "broken"), its Bloat ("bloat 2/3"), Bloodrage, a Chant. */
         String omen, bloat;
@@ -82,6 +82,9 @@ public final class StagePlayer implements FightLog {
         String reacted;
         /** The Healer's light Strike left Dazzle on it (E4). */
         boolean dazzled;
+        /** (R3) Words said over a unit after the blow's answer, as a card's line is: Kill Draw over the Ranger. */
+        final List<Unit> sayBy = new ArrayList<>();
+        final List<String> sayWord = new ArrayList<>();
         /** With the elements: "Weak" or "Resisted", said over the target where a reaction's name is said. */
         String elementWord;
         /** (B1) Said over the target where a reaction's name is: "Broken" when the blow broke its Omen, "Bloated" when it filled his Bloat. */
@@ -106,7 +109,10 @@ public final class StagePlayer implements FightLog {
         Skill skill;            // null: a Guard, or a Daybreak until its roll is told
         UnitDef.Power power;    // a Daybreak: the class power that is the action
         Roll roll;
-        boolean payback;        // the Warrior's answer to a clumsy blow
+        boolean payback;        // the Warrior's answer to a clumsy blow; (R3) or the Ranger's Follow Shot, played as it is
+        /** (R3) The name its beat is told by when it is an answer (Payback, Follow Shot); Steady taken on this shot. */
+        String answer;
+        boolean steadied;
         final List<Hit> hits = new ArrayList<>();
         final List<Unit> stood = new ArrayList<>();
         final List<Unit> showsWho = new ArrayList<>();
@@ -602,6 +608,45 @@ public final class StagePlayer implements FightLog {
         h.glowHp = target.hp;
     }
 
+    /** (R3) The Ranger's Follow Shot: her Strike plays after the move is whole, as an action of its own, as Payback's does. */
+    @Override
+    public void followShot(Unit ranger) {
+        Act fs = new Act();
+        fs.actor = ranger;
+        fs.payback = true;
+        fs.answer = "Follow Shot";
+        queued.add(fs);
+    }
+
+    /** (R3) Quarry: no blow, a mark thrown at the enemy; its word goes on that plate as the mark lands. */
+    @Override
+    public void quarry(Unit ranger, Skill skill, Unit target) {
+        action(ranger, skill, target);
+    }
+
+    /** (R3) Steady on this shot: said over her as the shot gathers, as a class power's name is. */
+    @Override
+    public void steady(Unit ranger) {
+        if (act != null && act.actor == ranger) act.steadied = true;
+        else say(begin(0), ranger, UnitDef.Power.STEADY.label);
+    }
+
+    /** (R3) Kill Draw: a kill readied her next shot's second die; "Kill Draw" is said over her after the blow that killed. */
+    @Override
+    public void killDraw(Unit ranger, double back) {
+        Hit h = null;
+        for (int i = queued.size() - 1; i >= -1 && h == null; i--) {
+            Act a = i >= 0 ? queued.get(i) : act;
+            if (a != null && a.actor == ranger && !a.hits.isEmpty()) h = a.hits.get(a.hits.size() - 1);
+        }
+        if (h == null) {
+            say(begin(0), ranger, "Kill Draw");
+            return;
+        }
+        h.sayBy.add(ranger);
+        h.sayWord.add("Kill Draw");
+    }
+
     /** The Warrior answers a clumsy blow: his Strike plays after the blow, as an action of its own. */
     @Override
     public void payback(Unit warrior, Unit attacker) {
@@ -770,7 +815,7 @@ public final class StagePlayer implements FightLog {
         Actions.Plan p = actions.plan(k, u, s, again, opt.speed);
         boolean attack = s.kind == Skill.Kind.ATTACK;
         boolean holds = s.kind == Skill.Kind.HOLD;      // a Daybreak: a roll with no damage, read against each undead
-        String name = x.payback ? "Payback" : x.power != null ? x.power.label : s.name;
+        String name = x.payback ? (x.answer != null ? x.answer : "Payback") : x.power != null ? x.power.label : s.name;
         boolean stays = !attack;        // an attack lingers only if it leaves something behind
         for (Hit h : x.hits) stays |= h.kw != null && h.applied || h.numbed || h.glow >= 0;
         int t = begin(0);
@@ -791,6 +836,8 @@ public final class StagePlayer implements FightLog {
             if (x.target != u) involved.add(x.target);
         } else if (s.target == Skill.Target.ALLIES) {
             for (Unit o : party ? this.party : foes) if (!involved.contains(o) && (o.hp > 0 || x.stood.contains(o))) involved.add(o);
+        } else if (s.target == Skill.Target.ENEMY && x.target != null) {       // (R3) Quarry: the enemy it marks
+            involved.add(x.target);
         }
         if (!attack) {                  // a Taunt: the enemies whose shown move it turns are part of it
             for (Unit e : x.showsWho) if (!involved.contains(e)) involved.add(e);
@@ -798,6 +845,9 @@ public final class StagePlayer implements FightLog {
         Unit only = null;               // the one unit it reaches, if there is exactly one
         if (attack && involved.size() == 2) only = involved.get(1);
         if (!attack && s.target == Skill.Target.ALLY && x.target != u) only = x.target;
+        if (!attack && s.target == Skill.Target.ENEMY) only = x.target;
+        // (R3) a line (Piercing Shot): one flight, at the first target; the one behind it is hit where the shot passes
+        Unit flyTo = only != null ? only : attack && s.area == Skill.Area.LINE && involved.size() > 1 ? involved.get(1) : null;
         List<Unit> hidden = new ArrayList<>();
 
         put(t, Cue.Kind.PANEL, p.title ? "title" : "skill-name", u, null, length, NONE, NONE, name);
@@ -826,6 +876,7 @@ public final class StagePlayer implements FightLog {
         // gather
         boolean casts = s.magic || !attack || s.strike && p.reach.equals("shot");     // a Daybreak is cast too
         put(tWind, Cue.Kind.CLIP, casts ? "cast" : "windup", u, null, p.windup, NONE, NONE, null);
+        if (x.steadied) say(tWind, u, UnitDef.Power.STEADY.label);      // (R3) Steady, told as a class power's name is
         effect(tWind, "gather", u, null, p.windup, p, null);
         if (p.announce == 0) put(tWind, Cue.Kind.CAMERA, p.title ? "pull" : "push", u, null, p.windup, NONE, NONE, null);
         sound(tWind, "windup", 0, p);
@@ -848,7 +899,7 @@ public final class StagePlayer implements FightLog {
             put(tTravel, Cue.Kind.CLIP, "release", u, null, 0, NONE, NONE, null);
             if (!p.reach.equals("none")) {
                 boolean area = p.reach.equals("ground") || p.reach.equals("drop");
-                effect(tTravel, "travel", u, area ? null : only, area ? p.travel + p.hits : p.travel, p, null);
+                effect(tTravel, "travel", u, area ? null : flyTo, area ? p.travel + p.hits : p.travel, p, null);
             }
         }
         if (p.announce == 0 && involved.size() > 1 && p.travel > 0) {
@@ -929,6 +980,9 @@ public final class StagePlayer implements FightLog {
         put(tSettle, Cue.Kind.CAMERA, "return", null, null, Math.min(p.settle, actions.cameraReturn), NONE, NONE, null);
         for (Unit o : hidden) if (see(o).plate) put(tSettle, Cue.Kind.PLATE, "show", o, null, 0, NONE, NONE, null);
         state(u, tSettle);
+        // (R3) a Follow Shot whose flip was asked is built after the member whose move called it has finished its turn:
+        // that member's charge shows with it (a Payback's comes in an enemy's turn and changes no member's)
+        if (x.answer != null) for (Unit o : this.party) if (o != u) charge(o, tSettle);
         if (b1()) {                     // (B1) the plates' words as the action left them: pips, Bloat, Bloodrage, a Chant
             tells(u, tSettle);
             for (Hit h : x.hits) tells(h.target, tSettle);
@@ -1016,6 +1070,9 @@ public final class StagePlayer implements FightLog {
         if (h.omenWord != null) say(answer + (h.elementWord != null ? 350 : 100), tgt, h.omenWord);     // (B1) "Broken", "Burst"
         for (int i = 0; i < h.paintBy.size(); i++) {      // the cards that painted on it: "Mage's Scorch"
             say(answer + 150 + 250 * (i + (h.reacted != null ? 1 : 0)), h.paintBy.get(i), h.paintBy.get(i).name + "'s " + h.paintCard.get(i));
+        }
+        for (int i = 0; i < h.sayBy.size(); i++) {        // (R3) after them: "Kill Draw" over the Ranger
+            say(answer + 150 + 250 * (i + h.paintBy.size() + (h.reacted != null ? 1 : 0)), h.sayBy.get(i), h.sayWord.get(i));
         }
         if (h.kills()) {
             down(tgt, answer);
@@ -1150,6 +1207,7 @@ public final class StagePlayer implements FightLog {
         sh.rally = flag(unit, at, "rally", sh.rally, false);
         sh.numb = flag(unit, at, "numb", sh.numb, false);
         sh.cower = flag(unit, at, "cowers", sh.cower, false);
+        sh.quarry = flag(unit, at, "quarry", sh.quarry, false);
         sh.shield = unit.shield;
     }
 
@@ -1185,6 +1243,7 @@ public final class StagePlayer implements FightLog {
         sh.numb = flag(u, at, "numb", sh.numb, u.numb > 0);
         sh.dazzle = flag(u, at, "dazzled", sh.dazzle, u.dazzle > 0);
         sh.marked = flag(u, at, "marked", sh.marked, !u.marks.isEmpty());       // (C3) Grudge's mark, a word on its plate
+        sh.quarry = flag(u, at, "quarry", sh.quarry, u.quarry > 0);             // (R3) the Ranger's Quarry, while it holds
         sh.cower = flag(u, at, "cowers", sh.cower, u.cower > 0);
     }
 

@@ -365,7 +365,7 @@ final class Battle {
             Unit u = heroes.get(i);
             boolean me = i == mine;
             Look.UnitLook l = me ? look.player : look.unit(u.name);
-            if (l == null && u.hero) l = look.standInLook();      // a hero the game has no model of: a stand-in for now
+            if (l == null && u.hero) l = look.standInLook(u.name);      // a hero the game has no model of: a stand-in for now (R3: by class)
             if (l == null) return "clips.json has no look for " + u.name + ".";
             // each stands where the player does until the formation is worked out (lay): a creature's size is known
             // only once the game has spawned it
@@ -1189,6 +1189,9 @@ final class Battle {
         Input.poll(this, store());
     }
 
+    /** (R3) The Ranger's Steady, armed for the order this turn (Battle.power); the order carries it if it is a shot. */
+    boolean steadyNext;
+
     /** The waiting member's order, from the player's input. Null if it was carried out, or the reason it was not. */
     String order(Order o) {
         if (state != State.CHOOSING || flipDie >= 0) return "Wait for your turn.";
@@ -1204,6 +1207,8 @@ final class Battle {
             drawFoes(cmd);
             hud.send(cmd);
         }
+        if (steadyNext && o.kind == Order.Kind.SKILL && o.skill.kind == dev.fragment.rpg.rules.Skill.Kind.ATTACK) o = o.steadied();
+        steadyNext = false;             // (R3) Steady rides on this turn's shot, or on nothing
         lastOrders.put(fight.waiting(), o);
         fight.act(o);
         fight.advance();
@@ -1237,6 +1242,12 @@ final class Battle {
             return null;
         }
         if (u.classPower == UnitDef.Power.DAYBREAK) return order(Order.power());
+        if (u.classPower == UnitDef.Power.STEADY) {     // (R3) quick, and taken with the shot: armed now, spent by the order
+            if (u.uses <= 0) return "No use of Steady is left until the next camp.";
+            if (!fight.quickLeft()) return "One quick action a turn: a potion or a quick power.";
+            steadyNext = !steadyNext;
+            return steadyNext ? "Steady: your shot this turn keeps the higher of two" : "Steady put back";
+        }
         if (fight.asks() == Fight.Ask.ONRUSH) fight.onrush(false);
         if (!fight.power()) {
             if (u.uses <= 0) return "No use of " + u.classPower.label + " is left until the next camp.";
@@ -1842,6 +1853,8 @@ final class Battle {
         String st = u.status(2);
         // (C3) Grudge's mark is a word on the tag only where the plate has the room for it (BattleHud.tagFits)
         if (st != null && u.marks.contains("marked") && !BattleHud.tagFits(u.unit.name, u.unit == acting || u.unit == aimed, st)) st = u.status(2, "marked");
+        // (R3) so is the Ranger's Quarry, after an Omen's words and the statuses: the shown move's Omen keeps its place
+        if (st != null && u.marks.contains("quarry") && !BattleHud.tagFits(u.unit.name, u.unit == acting || u.unit == aimed, st)) st = u.status(2, "quarry");
         if (k.ELEMENTS == 0 || raised == null || raisedBy == null || u.fallen) return st;
         int w = dev.fragment.rpg.rules.Dice.weakTo(k, raisedBy, u.unit, raised);
         if (w == 0) return st;

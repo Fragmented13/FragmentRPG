@@ -35,6 +35,25 @@ import org.junit.jupiter.api.Test;
  */
 class BarTest {
     private static final Rules K = Rules.defaults();
+    /** (R3) The rules with the Ranger on, for the parties she is in; a copy, the shipped rules untouched. */
+    private static final Rules KR = Rules.defaults().copy();
+
+    static {
+        KR.set("RANGER", 1);
+    }
+
+    /** The parties every fight is played with: the model's four, and (R3) the Ranger alone with three and in a party of four. */
+    private static final List<String> KINDS = new ArrayList<>(Parties.names());
+
+    static {
+        KINDS.add("Ranger/Bear+Wolf+Owl");
+        KINDS.add("Tank+Warrior+Ranger+Healer");
+    }
+
+    /** The rules a party plays under: KR when the Ranger is in it. */
+    private static Rules rules(String kind) {
+        return kind.contains("Ranger") ? KR : K;
+    }
     private static final RulesData D = RulesData.defaults();
     private static final Actions A = Actions.defaults();
 
@@ -48,6 +67,7 @@ class BarTest {
 
     /** Plays one fight. After every segment the check is run, with the fight standing where the player would be asked. */
     private static Played play(String kind, int stageNo, long seed, StagePlayer.Options opt, Consumer<Played> afterEach) {
+        Rules K = rules(kind);
         Stage st = Run.plan(K).get(stageNo - 1);
         Rng rng = new Rng(seed);
         List<UnitDef> heroes = Parties.heroes(D, kind), allies = Parties.allies(D, kind);
@@ -69,7 +89,7 @@ class BarTest {
     }
 
     private static void everyFight(StagePlayer.Options opt, Consumer<Played> check) {
-        for (String kind : Parties.names()) {
+        for (String kind : KINDS) {
             for (int stage : STAGES) {
                 for (long seed = 1; seed <= 6; seed++) {
                     try {
@@ -365,17 +385,21 @@ class BarTest {
         List<Unit> units = new ArrayList<>();
         for (UnitDef d : D.heroes()) units.add(Unit.hero(K, d, 15));
         for (UnitDef d : D.allies()) units.add(Unit.ally(K, d, 15));
+        Unit ranger = Unit.hero(KR, D.hero("Ranger"), 15);         // (R3) and every skill she may learn, carried or not
+        units.add(ranger);
         int checked = 0;
         for (Unit u : units) {
             List<Skill> skills = new ArrayList<>(u.kit);
+            if (u == ranger) for (UnitDef.Learn l : u.def.kit) if (!skills.contains(l.skill)) skills.add(l.skill);
             if (u.sig != null) skills.add(u.sig);
             for (Skill s : skills) {
-                Actions.Plan p = A.plan(K, u, s, false, 1.0);
+                Actions.Plan p = A.plan(u == ranger ? KR : K, u, s, false, 1.0);
+                if (u == ranger) assertTrue(!p.reach.equals("dash"), "the Ranger's " + s.name + " runs");
                 String what = u.name + "'s " + s.name + " (" + p.length() + " ms)";
                 if (s == u.sig) {               // up to 5.5 s the first time in a fight, 3 s after
                     assertTrue(p.length() <= 5500, what);
                     assertTrue(p.title, what + " has no title");
-                    assertTrue(A.plan(K, u, s, true, 1.0).length() <= 3000, what + " again");
+                    assertTrue(A.plan(u == ranger ? KR : K, u, s, true, 1.0).length() <= 3000, what + " again");
                 } else if (s.strike) {          // 1.64 s as a caster's bolt (a flight of 0.36 s, Dec 9); 1.78 s when the striker runs in
                     assertEquals(p.reach.equals("dash") ? 1780 : 1640, p.length(), what);
                     assertEquals(p.reach.equals("dash") ? 500 : 360, p.travel, what + ": a run is never a blink, nor is a bolt");
@@ -431,6 +455,7 @@ class BarTest {
                     for (Cue c : cues) if (c.at == b.start && c.kind == Cue.Kind.PANEL && (c.what.equals("skill-name") || c.what.equals("title"))) actor = c.unit;
                     assertNotNull(actor, b + ": no skill name");
                     if (actor.side != Unit.PARTY || b.name.startsWith("Payback: ")) continue;       // a Payback comes in an enemy's turn
+                    if (b.name.startsWith("Follow Shot: ")) continue;       // (R3) an answer inside another's move, as a Payback is
                     assertTrue(has(seg, b.start, Cue.Kind.PANEL, "skillbar-away", actor), b + ": the skill bar stays up");
                     for (Cue c : cues) {
                         if (c.at != b.start || c.kind != Cue.Kind.PLATE || !c.what.equals("hide")) continue;
@@ -517,7 +542,7 @@ class BarTest {
 
     @Test
     void whatTheScreenShowsIsWhatTheRulesSay() {
-        for (String kind : Parties.names()) {
+        for (String kind : KINDS) {
             for (int stage : STAGES) {
                 for (long seed = 1; seed <= 6; seed++) {
                     Map<Unit, Integer> hp = new IdentityHashMap<>(), mana = new IdentityHashMap<>(), sig = new IdentityHashMap<>();
@@ -561,7 +586,9 @@ class BarTest {
                             assertEquals(u.hp, hp.get(u).intValue(), where + ": " + u.name + "'s health on screen");
                             Map<String, Boolean> f = flags.get(u);
                             if (u.hp <= 0) {        // what was on it went off as it fell (0.1.37: a fallen Tank kept NUMB)
-                                assertFalse(f.containsValue(true), where + ": " + u.name + " lies down with " + f);
+                                // (R3) unless a flip is asked first: the fall is told once the move is whole, after the answer
+                                // (a Follow Shot's flip, after the blow that killed, as a Payback's would)
+                                if (sofar.fight.asks() != Fight.Ask.FLIP) assertFalse(f.containsValue(true), where + ": " + u.name + " lies down with " + f);
                                 continue;
                             }
                             assertEquals(u.burnT > 0, f.getOrDefault("burn", false), where + ": Burn on " + u.name);
