@@ -76,8 +76,11 @@ What is in it
                 or an ambush) and all it has left at the act's boss.
   the economy   (Claude's call, Dec 17, on the run lane's spec, items 1 and 3; every number a key, off by default.
                 Angel's own calls: gold is earned and spent inside one run; potions are bought at camp.) GOLD=1: each
-                hero has its own purse (allies none). A won room pays each hero PAY_FIGHT (12), an elite PAY_ELITE
-                (25), a mini-boss PAY_MINI (30), a boss PAY_BOSS (50); a trap passed PAY_TRAP (12). The trader, at
+                hero has its own purse (allies none). A won room pays the party PAY_FIGHT (12), an elite PAY_ELITE
+                (24), a mini-boss PAY_MINI (36), a boss PAY_BOSS (48); a trap passed PAY_TRAP (12). With PAY_SPLIT (1,
+                E2) a pay, and every other gold the party gains, is split evenly among its heroes, the remainder one
+                each to the first in seat order, so a hero alone and four heroes earn the same; PAY_SPLIT=0 pays
+                each hero the whole (E1, whose pays were 12, 25, 30, 50, 12). The trader, at
                 every camp (the feast too) and behind a trader's door: a potion P_POTION (25), a food P_FOOD (40, one
                 a visit), a reroll of a hero's next card offer P_REROLL (30, with CARDS alone). No trinkets: none exists
                 yet. With GOLD the camp gives GOLD_FREE_POTIONS (0) free potions in place of POTION_BUY, a run starts
@@ -421,8 +424,10 @@ D = dict(
     # to overrule; his own calls: gold is earned and spent inside one run, potions are bought at camp). Each part is
     # off by default, and off it draws nothing and changes no choice
     GOLD=0,             # 1: gold, counted per hero (allies carry none), paid by each won room, spent at the trader
-    PAY_FIGHT=12, PAY_ELITE=25, PAY_MINI=30, PAY_BOSS=50,  # what a won room pays each hero: a normal fight, an
-                        # elite (its door), a mini-boss, a boss
+    PAY_SPLIT=1,        # (E2) 1: a room's pay is the party's, split evenly among its heroes, the remainder to the first
+                        # in seat order (a hero alone and four heroes earn the same); 0: each hero is paid it (E1)
+    PAY_FIGHT=12, PAY_ELITE=24, PAY_MINI=36, PAY_BOSS=48,  # what a won room pays: a normal fight, an elite (its
+                        # door), a mini-boss, a boss (E2: multiples of twelve, so a split is whole; E1: 12, 25, 30, 50)
     PAY_TRAP=12,        # ... and a trap passed (DOORS=2)
     P_POTION=25,        # the trader's wares: a potion (the party's stock),
     P_FOOD=40,          # a food (one a visit),
@@ -3677,8 +3682,36 @@ def purse(state):
     return sum(state["gold"].values())
 
 
+def give(state, amount):
+    """Gold the party gains (E2): split evenly among its heroes, the remainder one each to the first heroes in seat
+    order."""
+    seats = sorted(state["gold"])
+    if not seats:
+        return
+    each, rest = divmod(int(amount), len(seats))
+    for i, s in enumerate(seats):
+        state["gold"][s] += each + (1 if i < rest else 0)
+    state["ledger"]["earned"] += int(amount)
+
+
+def take(state, amount):
+    """Gold the party loses (E2): paid as spend() pays, the richest purse first, and never more than the purses hold.
+    What was taken."""
+    amount = min(int(amount), purse(state))
+    left = amount
+    for s in sorted(state["gold"], key=lambda s: (-state["gold"][s], s)):
+        t = min(left, state["gold"][s])
+        state["gold"][s] -= t
+        left -= t
+    state["ledger"]["lost"] = state["ledger"].get("lost", 0) + amount
+    return amount
+
+
 def earn(state, each):
-    """A won room pays each hero its own share."""
+    """A won room's pay: with PAY_SPLIT the party's, split (give); without it, each hero's own (E1)."""
+    if D["PAY_SPLIT"]:
+        give(state, each)
+        return
     for s in state["gold"]:
         state["gold"][s] += each
     state["ledger"]["earned"] += each * len(state["gold"])
@@ -3808,7 +3841,7 @@ def door_worth(door, party, state):
 
 def room(door, party, state, rng, tally):
     """DOORS=2: a room with no fight. A trap: today's check (one d20); failed, it hurts each standing member TRAP_HURT
-    of its health (never under 1); passed, it pays each hero PAY_TRAP (with GOLD). A shrine: SHRINE2_HEAL of each
+    of its health (never under 1); passed, it pays PAY_TRAP (with GOLD; split by PAY_SPLIT). A shrine: SHRINE2_HEAL of each
     standing member's health back. A trader: the trader (with GOLD). The road: nothing yet (EVENTS)."""
     if door == "trap":
         passed = d20(rng) + D["BONUS"] >= D["TRAP_DC"]
@@ -4232,11 +4265,12 @@ def run(kind, rng, fails_allowed=2, seen=None):
             tally["food"] += got_food
             if door == "treasure" or pay == "potion":
                 state["potions"] = min(K["POTIONS_MAX"], state["potions"] + 1)
-            if D["GOLD"]:               # the room's pay, to each hero: a fight door that pays food or a potion pays no gold
+            if D["GOLD"]:               # the room's pay (PAY_SPLIT: the party's, split): a fight door that pays food or a potion pays no gold
                 each = {"normal": D["PAY_FIGHT"], "mini": D["PAY_MINI"], "boss": D["PAY_BOSS"]}[st["kind"]]
                 each = D["PAY_ELITE"] if door == "elite" else 0 if pay in ("food", "potion") else each
                 earn(state, int(each))
-                NOTE and NOTE("  pays %d gold each%s" % (each, ", and %s" % pay if pay in ("food", "potion") else ""))
+                NOTE and NOTE("  pays %d gold%s%s" % (each, "" if D["PAY_SPLIT"] else " each",
+                                                     ", and %s" % pay if pay in ("food", "potion") else ""))
         i += 1
         if i == len(stages):
             break

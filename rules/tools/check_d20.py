@@ -2175,9 +2175,9 @@ M._CH.clear()
 # ---- the run's economy (E1, Dec 17): gold, the trader, doors that promise; each key off leaves the old rule
 check("the economy's keys are off: GOLD 0, DOORS 1 (today's doors), EVENTS 0, ACT_DIE 0, ACT_DMG 0",
       (D["GOLD"], D["DOORS"], D["EVENTS"], D["ACT_DIE"], D["ACT_DMG"]), (0, 1, 0, 0, 0.0))
-check("the prices and pays as written: fight 12, elite 25, mini 30, boss 50, trap 12; potion 25, food 40, reroll 30",
-      (D["PAY_FIGHT"], D["PAY_ELITE"], D["PAY_MINI"], D["PAY_BOSS"], D["PAY_TRAP"], D["P_POTION"], D["P_FOOD"], D["P_REROLL"]),
-      (12, 25, 30, 50, 12, 25, 40, 30))
+check("the prices and pays as written (E2: the party's, split): fight 12, elite 24, mini 36, boss 48, trap 12; potion 25, "
+      "food 40, reroll 30", (D["PAY_SPLIT"], D["PAY_FIGHT"], D["PAY_ELITE"], D["PAY_MINI"], D["PAY_BOSS"], D["PAY_TRAP"],
+                             D["P_POTION"], D["P_FOOD"], D["P_REROLL"]), (1, 12, 24, 36, 48, 12, 25, 40, 30))
 
 
 class Loaded:
@@ -2204,9 +2204,28 @@ def econ(kind="coop"):
 party, st = econ()
 check("a purse for each hero, none for an ally", sorted(st["gold"]), [0, 1, 2, 3])
 check("... and the solo party's one hero", sorted(econ("solo")[1]["gold"]), [0])
+D["PAY_SPLIT"] = 0
 M.earn(st, 12)
-check("a won room pays each hero its own share; the ledger counts the party's", (st["gold"], st["ledger"]["earned"]),
+check("PAY_SPLIT=0 (E1): a won room pays each hero the whole; the ledger counts the party's", (st["gold"], st["ledger"]["earned"]),
       ({0: 12, 1: 12, 2: 12, 3: 12}, 48))
+D["PAY_SPLIT"] = 1
+party, st = econ()
+M.earn(st, 12)
+check("PAY_SPLIT=1 (E2): the party's 12 split among four heroes, 3 each", (st["gold"], st["ledger"]["earned"]),
+      ({0: 3, 1: 3, 2: 3, 3: 3}, 12))
+M.earn(st, 14)
+check("... a remainder goes one each to the first heroes in seat order (14: 4 4 3 3)", st["gold"], {0: 7, 1: 7, 2: 6, 3: 6})
+_p1, _s1 = econ("solo")
+M.earn(_s1, 12)
+check("... a hero alone earns what four earn together", (_s1["gold"], _s1["ledger"]["earned"]), ({0: 12}, 12))
+M.written_party("Tank+Warrior+Mage/Wolf")
+_p3, _s3 = econ("Tank+Warrior+Mage/Wolf")
+M.give(_s3, 12)
+check("... three heroes and an ally: 4 each, the ally none", _s3["gold"], {0: 4, 1: 4, 2: 4})
+_s3["gold"] = {0: 10, 1: 30, 2: 5}
+check("take(): lost gold comes from the richest purse first, and never more than the purses hold",
+      (M.take(_s3, 35), dict(_s3["gold"]), M.take(_s3, 99), dict(_s3["gold"]), _s3["ledger"]["lost"]),
+      (35, {0: 5, 1: 0, 2: 5}, 10, {0: 0, 1: 0, 2: 0}, 45))
 st["gold"] = {0: 10, 1: 30, 2: 30, 3: 5}
 check("a ware is paid by the richest purse first (the lower seat on a tie), then the next",
       (M.spend(st, 40, "food"), st["gold"]), (True, {0: 10, 1: 0, 2: 20, 3: 5}))
@@ -2362,12 +2381,19 @@ def stub_run(kind, keys, seed=1):
 r0, s0, n0 = stub_run("coop", {})
 check("GOLD=0: no purse in the run's state, no new note, a camp gives POTION_BUY", ("gold" in r0["state"], n0,
       r0["state"]["bought"] > 0), (False, [], True))
-r1, s1, n1 = stub_run("coop", {"GOLD": 1, "FOOD_MAX": 99})
+r1, s1, n1 = stub_run("coop", {"GOLD": 1, "FOOD_MAX": 99, "PAY_SPLIT": 0, "PAY_ELITE": 25, "PAY_MINI": 30, "PAY_BOSS": 50})
 el = r1["tally"]["elite"]
 want = 4 * (12 * (r1["tally"]["plain"] - 6 + r1["tally"]["treasure"] + r1["tally"]["trap"] + r1["tally"]["shrine"]) + 25 * el + 30 * 3 + 50 * 3)
-check("GOLD=1: a normal fight pays 12 each, an elite 25, a mini-boss 30, a boss 50 (four heroes; the six big stages count as plain doors)", r1["state"]["ledger"]["earned"], want)
+check("GOLD=1 PAY_SPLIT=0 with E1's pays: a normal fight pays 12 each, an elite 25, a mini-boss 30, a boss 50 (four heroes; the six big stages count as plain doors)", r1["state"]["ledger"]["earned"], want)
 check("... the pays' notes say so by kind", sorted({x for x in n1 if x.startswith("  pays")}),
       ["  pays 12 gold each", "  pays 25 gold each", "  pays 30 gold each", "  pays 50 gold each"])
+r1b, s1b, n1b = stub_run("coop", {"GOLD": 1, "FOOD_MAX": 99})
+el = r1b["tally"]["elite"]
+check("GOLD=1 (E2): the party is paid 12 a fight, 24 an elite, 36 a mini-boss, 48 a boss, split",
+      r1b["state"]["ledger"]["earned"], 12 * (r1b["tally"]["plain"] - 6 + r1b["tally"]["treasure"] + r1b["tally"]["trap"]
+                                              + r1b["tally"]["shrine"]) + 24 * el + 36 * 3 + 48 * 3)
+check("... the notes name the party's pay", sorted({x for x in n1b if x.startswith("  pays")}),
+      ["  pays 12 gold", "  pays 24 gold", "  pays 36 gold", "  pays 48 gold"])
 check("... earned - spent = left", r1["state"]["ledger"]["earned"] - sum(r1["state"]["ledger"][w] for w in ("potion", "food", "reroll")),
       M.purse(r1["state"]))
 check("... the run starts with GOLD_FOOD_START (1) food", s1[0][1], 1)
