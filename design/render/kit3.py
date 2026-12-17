@@ -30,6 +30,7 @@ from PIL import Image, ImageDraw, ImageFont
 import hud3
 import paint3
 import paint4                               # the class marks, the skills that showed the staff, the cards' tags (Dec 16)
+import paint5                               # the creatures' and allies' moves that showed the staff (Dec 17, night K4)
 from hud3 import S, HEWN, OUT, panel, bar, badge, token, icon, font, fin
 
 ST = HEWN
@@ -53,7 +54,10 @@ SKILLS = {"Strike": "strike", "Fireball": "fireball", "FrostBolt": "frost", "Gua
           "PiercingShot": "piercing_shot", "Skyfall": "skyfall", "Steady": "steady",
           # Dec 17, night K3 (paint4.py): the Skald's five skills, her Signature and her power; her Strike keeps Sceptre
           "WarChant": "war_chant", "Jeer": "jeer", "RousingAir": "rousing_air", "Tempo": "tempo", "Dirge": "dirge", "Anthem": "anthem",
-          "Encore": "encore"}
+          "Encore": "encore",
+          # Dec 17, night K4 (paint5.py): the creatures' and the allies' moves that showed the staff or another idea's picture
+          "Burst": "burst", "Earthsplitter": "earthsplitter", "Hex": "hex", "Chant": "chant", "Talon": "talon", "Gust": "gust",
+          "Rend": "rend", "Pounce": "pounce"}
 # a class's cell on the run's first question (Class_<Class>): the Mage's is her cap, Face_Mage's painting cut as a cell
 CLASSES = {"Tank": "class_tank", "Warrior": "class_warrior", "Mage": "mage", "Healer": "class_healer", "Ranger": "class_ranger",
            "Skald": "class_skald"}
