@@ -72,8 +72,7 @@ and a call made without him is "Claude's call" in the design doc, the old rules 
 basic and our own scripts. Hytale itself is not driven while he is away (the Claude window covers the game).
 
 ## Agents (three at work since 09:50 to 09:55 on Dec 17, his time; none of these merged)
-New agents with whole prompts each time: resuming one with a long transcript costs several times more. Each
-commits as it goes, so a stop loses little: read its branch before starting the piece again.
+A new agent with a whole prompt each time (resuming a long one costs more). Each commits as it goes: read its branch.
 
 | Branch | Worktree | Work | Report when done |
 |---|---|---|---|
