@@ -223,9 +223,49 @@ public final class StagePlayer implements FightLog {
         return nets;
     }
 
+    /**
+     * (R5) The safety net: the fight waits for an order, so every plate must say what the rules say. Any unit whose told
+     * state still differs (health, shield, a word of its tag, the move it shows, a member's mana and Signature; one the
+     * rules have down still standing) is brought to the rules at the end of what plays, and counted. Every change is
+     * meant to be told when it happens: in the played set's whole runs this writes nothing (PlateTruthTest), so a count
+     * above zero is a gap to mend, and in the game the plates still end right. Not while a flip is asked: the move
+     * that waits on it is told once it is answered.
+     */
+    private void net() {
+        if (act != null || !queued.isEmpty()) return;
+        int at = cursor;
+        for (Unit u : all()) {
+            Shown sh = see(u);
+            int before = cues.size();
+            if (u.hp <= 0) {
+                if (!sh.down) down(u, at);
+            } else if (sh.plate && !sh.down) {
+                if (u.hp != sh.hp) {
+                    if (u.hp > sh.hp) put(at, Cue.Kind.NUMBER, "heal", u, null, 0, NONE, u.hp - sh.hp, null);
+                    put(at, Cue.Kind.PLATE, "hp", u, null, 0, sh.hp, u.hp, null);
+                    sh.hp = u.hp;
+                }
+                if (Math.rint(u.shield) != Math.rint(sh.shield)) {
+                    put(at, Cue.Kind.PLATE, "shield", u, null, 0, Math.rint(sh.shield), Math.rint(u.shield), null);
+                }
+                sh.shield = u.shield;
+                tag(u, at, words(u), false);
+                if (u.side == Unit.ENEMIES && !u.intents.isEmpty()) {
+                    boolean still = false;
+                    for (Intent i : u.intents) still |= text(i).equals(sh.intent);
+                    if (!still) put(at, Cue.Kind.PLATE, "intent", u, null, 0, NONE, NONE, text(u.intents.get(u.intents.size() - 1)));
+                }
+                mana(u, at);
+                charge(u, at);
+            }
+            if (cues.size() > before) nets++;
+        }
+    }
+
     /** Everything to play since the last call, from time 0. Empty if nothing happened. */
     public Segment take() {
         close();
+        net();
         List<Cue> sorted = new ArrayList<>(cues);
         sorted.sort(Comparator.comparingInt(c -> c.at));        // stable: cues of one moment keep the order they were written in
         int length = cursor;

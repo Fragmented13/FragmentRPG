@@ -52,6 +52,8 @@ import org.junit.jupiter.api.Test;
  *   <li>{@code mana}, {@code signature}: a member's, at an order ask (a flip is asked inside a move whose cost shows
  *       when it is built, as BarTest has it);
  *   <li>{@code hp-silent}: a bar that fell with no number on that unit at that moment (counted where it happens);
+ *       {@code hp-past-number}: a bar that fell further than the numbers shown on it at that moment (a loss told late
+ *       inside another blow's fall);
  *       {@code hp-jump}: a bar that moved from a number it was not showing.
  * </ul>
  *
@@ -170,8 +172,10 @@ class PlateTruthTest {
 
     /** Plays a segment's cues onto the picture, as the world's PlateCue and PanelCue do. */
     static void apply(Segment seg, Map<Unit, Pic> pics, Tally t, String where) {
-        Set<String> numbers = new HashSet<>();      // "unit@at" for every loss number
-        for (Cue c : seg.cues) if (c.kind == Cue.Kind.NUMBER && c.unit != null && LOSS.contains(c.what)) numbers.add(System.identityHashCode(c.unit) + "@" + c.at);
+        Map<String, Integer> numbers = new java.util.HashMap<>();      // "unit@at": the loss numbers shown there, summed
+        for (Cue c : seg.cues) {
+            if (c.kind == Cue.Kind.NUMBER && c.unit != null && LOSS.contains(c.what)) numbers.merge(System.identityHashCode(c.unit) + "@" + c.at, (int) c.to, Integer::sum);
+        }
         for (Cue c : seg.cues) {
             if (c.unit == null) continue;
             Pic p = pics.computeIfAbsent(c.unit, x -> {         // what a splitting elite left: it arrives with its bar
@@ -183,8 +187,11 @@ class PlateTruthTest {
                 switch (c.what) {
                     case "hp" -> {
                         if (!Double.isNaN(c.from) && (int) c.from != p.hp) t.add("hp-jump", where + ": " + c.unit.name + " " + p.hp + " shown, " + c);
-                        if (!Double.isNaN(c.from) && c.to < c.from && !numbers.contains(System.identityHashCode(c.unit) + "@" + c.at)) {
+                        Integer said = numbers.get(System.identityHashCode(c.unit) + "@" + c.at);
+                        if (!Double.isNaN(c.from) && c.to < c.from && said == null) {
                             t.add("hp-silent", where + ": " + c.unit.name + " " + c);
+                        } else if (said != null && !Double.isNaN(c.from) && c.from - c.to > said) {        // a loss hidden in a later blow's fall
+                            t.add("hp-past-number", where + ": " + c.unit.name + " " + c + ", the number " + said);
                         }
                         p.hp = (int) c.to;
                     }
