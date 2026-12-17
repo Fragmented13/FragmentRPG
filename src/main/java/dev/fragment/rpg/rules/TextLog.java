@@ -137,6 +137,17 @@ public final class TextLog implements FightLog {
     }
 
     @Override
+    public void refrain(Unit skald, int d4, boolean hit, int left) {
+        out.accept("    " + skald.name + "'s Refrain: a d4 of " + d4 + ", " + (hit ? "a hit" : "still short") + " (" + left + " Verse"
+                + (left == 1 ? "" : "s") + " left)");
+    }
+
+    @Override
+    public void verses(Unit skald, String what, int verses) {
+        out.accept("  " + skald.name + (what.equals("Encore") ? ": " : " ") + what + " (" + verses + " Verses)");
+    }
+
+    @Override
     public void followShot(Unit ranger) {
         out.accept("  " + ranger.name + ": Follow Shot");
     }

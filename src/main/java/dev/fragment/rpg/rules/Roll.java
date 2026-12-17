@@ -12,6 +12,8 @@ import java.util.List;
 public final class Roll {
     /** How the dice read against one target. */
     public static final class Reading {
+        /** (S2) A Verse lifted this reading to a hit (the Skald's Refrain). */
+        boolean sung;
         public final Unit target;
         public final Dice.Terms terms;
         /** The die this target reads: the one die, or the higher or the lower of two. */
@@ -67,6 +69,8 @@ public final class Roll {
     boolean follow;
     /** (C6) What the move cost its roller, read before Kill Draw's die was spent (nothing for a shot Chain of Kills made free). */
     double paid;
+    /** (S2) The Skald's Refrain's d4 on this roll (its line says so: ", a Verse +3"); 0 for none. */
+    public int verse;
     /** The dice as they lie, read against each target. */
     public List<Reading> readings;
 
@@ -131,6 +135,7 @@ public final class Roll {
         t.sought = sought;
         t.follow = follow;
         t.paid = paid;
+        t.verse = verse;
         return t;
     }
 
@@ -146,6 +151,7 @@ public final class Roll {
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < dice.length; i++) b.append(i == 0 ? "" : "/").append(dice[i]);
         if (flipped != 0) b.append(", ").append(flippedBy != null ? flippedBy.name + " flips a " : "flips a ").append(flipped);
+        if (verse != 0) b.append(", a Verse +").append(verse);
         return b.toString();
     }
 }

@@ -28,7 +28,7 @@ public final class Param {
             "ICE_LOSE", "ICE_FROM", "ICE_TO", "BERSERK", "BERSERK_AT", "BERSERK_BOTH", "SMITE", "CRUSADE_COVER", "JUG_MAX",
             "JUG_ARMOUR", "SEER_LOW", "SEER_HIGH", "PAYBACK_HEAVY", "OVERHEAL_SHIELD", "DAWN_MEND", "GRIT_FREE",
             "ONRUSH_SIDE", "ALLY_FLIPS", "ALLY_FLIP_D4", "FOE_FLIP", "ANCHOR", "STEP_SHIELD",
-            "FOLLOW_AT", "KILL_FREE");                                                                       // the Ranger's reaction (R2)      // the last six: C3
+            "FOLLOW_AT", "KILL_FREE", "VERSE_START", "VERSE_MAX", "CHANT_VERSES", "TEMPO_MAX");                                                                       // the Ranger's reaction (R2)      // the last six: C3
     /** The model's keys Java has no rule for (held drafts): never read here. */
     public static final List<String> HELD = List.of("RAISE", "RAISE_USES", "JUG_DMG");
     public static final List<String> STATS = List.of("armour", "ward", "max_hp", "max_mana", "flips", "sides", "taken", "flow", "taunt",

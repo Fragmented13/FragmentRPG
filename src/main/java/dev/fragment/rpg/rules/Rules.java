@@ -212,6 +212,12 @@ public final class Rules {
      * killing shot's cost; Follow Shot's share of a foe's health; Quarry's faces off the party's crit.
      */
     public int RANGER;
+    /**
+     * (S2; the model's S1) The Skald: 1, she may sit in a party; 0, she is not there at all. Her Verses at a fight's
+     * start and at most; the Verses War Chant adds; the dearest skill a Tempo frees.
+     */
+    public int SKALD;
+    public double VERSE_START, VERSE_MAX, CHANT_VERSES, TEMPO_MAX;
     public double KILL_DRAW, FOLLOW_AT, QUARRY_FACES;
     /** (C6, the model's C5) Chain of Kills: 1, while a Kill Draw's die waits, the shot that will spend it costs no mana. */
     public double KILL_FREE;

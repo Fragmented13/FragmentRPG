@@ -70,6 +70,7 @@ public final class SimPlayer implements Player {
         if (u.classPower == UnitDef.Power.GRIT && u.uses > 0 && k.GRIT > 0 && u.hp < Param.param(k, u, "GRIT_BELOW") * u.maxHp) return Quick.POWER;
         if (f.supplies.potions > 0 && u.hp < k.QUICK_BELOW * u.maxHp) return Quick.POTION;
         if (u.classPower == UnitDef.Power.DRAW_DEEP && u.uses > 0 && k.DRAW > 0 && u.mana < Param.param(k, u, "DRAW_BELOW") * u.maxMana) return Quick.POWER;
+        if (u.classPower == UnitDef.Power.ENCORE && u.uses > 0 && Dice.encorePays(u, f.foes)) return Quick.POWER;      // (S2)
         return Quick.NONE;
     }
 
@@ -267,6 +268,33 @@ public final class SimPlayer implements Player {
             case ARROW -> "arrow";
             case MELEE -> "blade";
         };
+    }
+
+    /**
+     * (S2) The model's verse_value: the worth of `gained` more Verses for the Skald u. For each other living party member,
+     * the chance its Strike on the enemy where it counts most lies short and a Verse lifts it, times what a hit does more
+     * than a graze; sorted from the most, the Verses she holds cover the first rolls and the new ones the next.
+     */
+    public double verseValue(Unit u, List<Unit> party, List<Unit> foes, int gained) {
+        if (gained <= 0) return 0.0;
+        Skill strike = data.strike();
+        List<Double> w = new ArrayList<>();
+        for (Unit p : party) {
+            if (p == u || p.hp <= 0) continue;
+            double best = Double.NEGATIVE_INFINITY;
+            boolean any = false;
+            for (Unit e : Dice.cands(k, p, strike, foes)) {
+                if (e.hp <= 0) continue;
+                any = true;
+                best = Math.max(best, Dice.refrainChance(k, p, e, strike) * Dice.damage(k, p, e, strike) * (1.0 - k.GRAZE_DMG));
+            }
+            if (any) w.add(best);
+        }
+        w.sort(java.util.Collections.reverseOrder());
+        int from = Math.min(u.verses, w.size()), to = Math.min(u.verses + gained, w.size());
+        double[] xs = new double[Math.max(0, to - from)];
+        for (int i = from; i < to; i++) xs[i - from] = w.get(i);
+        return Stats.sum(xs, xs.length);
     }
 
     /** What a Stagger takes from an enemy: the damage its next shown attack loses by the weaker roll. */
@@ -612,6 +640,40 @@ public final class SimPlayer implements Player {
                     v = down + Stats.sum(tmp, m);
                 }
                 case HOLD -> { }
+                case VERSE -> v = verseValue(u, party, foes, Math.min((int) Param.param(k, u, "VERSE_MAX") - u.verses,
+                        (int) Param.param(k, u, "CHANT_VERSES")));          // (S2) War Chant: what the Verses it adds are worth
+                case TEMPO -> {                 // (S2) Tempo: on the ally whose dearest skill it frees is worth most
+                    double best = 0.0;
+                    for (Unit p : allies) {
+                        if (p == u || p.tempo) continue;
+                        double c = 0;
+                        for (Skill x : p.kit) {
+                            double cx = Param.sparam(p, x, "cost");
+                            if (cx > 0 && cx <= k.TEMPO_MAX && cx > c) c = cx;
+                        }
+                        double w = 0.5 * c * (p.mana < c ? 2.0 : 1.0);
+                        if (c != 0 && (tgt == null || w > best)) {
+                            best = w;
+                            tgt = p;
+                        }
+                    }
+                    if (tgt != null) v = best;
+                }
+                case ANTHEM -> {                // (S2) Anthem: two dice on each ally's Strike, and the pool filled
+                    v = verseValue(u, party, foes, (int) Param.param(k, u, "VERSE_MAX") - u.verses);
+                    Skill strike = data.strike();
+                    for (Unit p : allies) {
+                        List<Unit> pool = new ArrayList<>();
+                        for (Unit e : Dice.cands(k, p, strike, foes)) if (e.hp > 0) pool.add(e);
+                        if (pool.isEmpty() || p.anthem) continue;
+                        double plain = Double.NEGATIVE_INFINITY, two = Double.NEGATIVE_INFINITY;
+                        for (Unit e : pool) plain = Math.max(plain, blow(p, e, strike).v);
+                        p.anthem = true;
+                        for (Unit e : pool) two = Math.max(two, blow(p, e, strike).v);
+                        p.anthem = false;
+                        v += two - plain;
+                    }
+                }
                 case MARK -> {                  // (R2) Quarry: on the enemy that will live longest, while none is marked
                     boolean marked = false;
                     for (Unit e : live) marked |= e.quarry > 0;

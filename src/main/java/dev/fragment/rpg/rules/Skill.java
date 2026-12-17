@@ -15,7 +15,12 @@ public final class Skill {
         /** The Ranger's Quarry (R2): marks an enemy; the party's crit is Rules.QUARRY_FACES lower against it. */
         MARK,
         /** (B1) The witch's told Chant (Rules.AURA 2): her side adds a d4 to its rolls until her next turn. */
-        CHANT }
+        CHANT,
+        /**
+         * (S2) The Skald's: War Chant adds Verses to her pool (the spec's "chant", named apart from the witch's); Tempo
+         * frees an ally's next skill; Anthem, her Signature, gives each ally's next roll two dice and fills the pool.
+         */
+        VERSE, TEMPO, ANTHEM }
 
     public enum Target { ONE, ALL, ALLY, ALLIES, SELF,
         /** One enemy, for a move that is not an attack (the Ranger's Quarry). */
@@ -152,6 +157,8 @@ public final class Skill {
             case HOLD -> target == Target.ALL;
             case MARK -> target == Target.ENEMY;
             case CHANT -> target == Target.SELF;
+            case VERSE, ANTHEM -> target == Target.ALLIES;      // (S2) the Skald's War Chant and Anthem
+            case TEMPO -> target == Target.ALLY;
         };
         if (omen && kind != Kind.ATTACK) throw new IllegalArgumentException(what + ": only an attack is an Omen");
         if (!fits) {
