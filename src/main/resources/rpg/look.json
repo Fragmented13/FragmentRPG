@@ -80,7 +80,7 @@
   "plates": "dock",
   "marks": {"Wolf": "Wolf", "Bear": "Bear", "Owl": "Wolf", "Skeleton Archer": "Skull", "Zombie": "Skull", "Ghoul": "Skull", "Aberrant Brute": "Skull",
             "Trork Warrior": "Trork", "Trork Doctor Witch": "Trork", "Trork Chieftain": "Trork"},
-  "faces": {"Mage": "Face_Mage", "Tank": "Face_Tank", "Warrior": "Face_Warrior", "Healer": "Face_Healer", "Ranger": "Face_Ranger"},
+  "faces": {"Mage": "Face_Mage", "Tank": "Face_Tank", "Warrior": "Face_Warrior", "Healer": "Face_Healer", "Ranger": "Face_Ranger", "Skald": "Face_Skald"},
   "moves": {"Strike": "Strike", "Fireball": "Fireball", "Frost Bolt": "FrostBolt", "Guard": "Guard", "Inferno": "Inferno", "Potion": "Potion",
             "Maul": "Maul", "Roar": "Roar", "Bite": "Bite", "Shot": "Shot", "Heavy Swing": "HeavySwing", "Chop": "Chop",
             "Explosion": "Explosion", "Lava Wave": "LavaWave", "Earth Armor": "EarthArmor", "Black Hole": "BlackHole",
@@ -91,10 +91,12 @@
             "Rend": "Bite", "Soothe": "Mend", "Sweep": "Cleave", "Crush": "HeavyBlow", "Volley": "Shot", "Howl": "Roar", "Pounce": "Maul",
             "Dark Mend": "Mend",
             "Aimed Shot": "AimedShot", "Pinning Shot": "PinningShot", "Arrow Rain": "ArrowRain", "Quarry": "Quarry",
-            "Piercing Shot": "PiercingShot", "Skyfall": "Skyfall"},
+            "Piercing Shot": "PiercingShot", "Skyfall": "Skyfall",
+            "War Chant": "WarChant", "Jeer": "Jeer", "Rousing Air": "RousingAir", "Tempo": "Tempo", "Dirge": "Dirge", "Anthem": "Anthem"},
   "unitMoves": {
-    "about": "A move's picture for one kind of unit where it is not the move's own (Dec 16): the unit's rules name (a class or a creature), then the rules' or shown name of the move, then its key in the kit. A Warrior's and a Tank's Strike is a blade, the Healer's a sceptre, the Mage's keeps her staff, the Ranger's is the arrow (Shot, night K2); a wolf's Strike is claws and a bear's a bite, as look.json lands has them.",
+    "about": "A move's picture for one kind of unit where it is not the move's own (Dec 16): the unit's rules name (a class or a creature), then the rules' or shown name of the move, then its key in the kit. A Warrior's and a Tank's Strike is a blade, the Healer's a sceptre, the Mage's keeps her staff, the Ranger's is the arrow (Shot, night K2), the Skald's the sceptre (her Strike is a spell, as the Healer's is; night K3); a wolf's Strike is claws and a bear's a bite, as look.json lands has them.",
     "Warrior": {"Strike": "Blade"}, "Tank": {"Strike": "Blade"}, "Healer": {"Strike": "Sceptre"}, "Ranger": {"Strike": "Shot"},
+    "Skald": {"Strike": "Sceptre"},
     "Wolf": {"Strike": "Maul"}, "Bear": {"Strike": "Bite"}
   },
   "road": {
@@ -104,10 +106,11 @@
     "camp": "Skill_Inferno", "breather": "Skill_Potion", "on": "Skill_Shot",
     "drink": "Skill_Potion", "walk": "Skill_Shot",
     "class-Tank": "Class_Tank", "class-Warrior": "Class_Warrior", "class-Mage": "Class_Mage", "class-Healer": "Class_Healer",
-    "class-Ranger": "Class_Ranger",
+    "class-Ranger": "Class_Ranger", "class-Skald": "Class_Skald",
     "tag-fire": "Card_Fire", "tag-ice": "Card_Ice", "tag-arcane": "Card_Arcane", "tag-blade": "Card_Blade", "tag-guard": "Card_Guard",
     "tag-mend": "Card_Mend", "tag-light": "Card_Light", "tag-fate": "Card_Fate", "tag-shield": "Card_Shield", "tag-taunt": "Card_Taunt",
-    "tag-bow": "Card_Bow", "tag-hunt": "Card_Hunt", "tag-mark": "Card_Mark"
+    "tag-bow": "Card_Bow", "tag-hunt": "Card_Hunt", "tag-mark": "Card_Mark",
+    "tag-verse": "Card_Verse", "tag-jeer": "Card_Jeer", "tag-tempo": "Card_Tempo"
   }
  }
 }

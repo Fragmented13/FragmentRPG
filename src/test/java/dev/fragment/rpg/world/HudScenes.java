@@ -68,6 +68,7 @@ public final class HudScenes {
         s.write("thread_turner", s.turnAsk(dev.fragment.rpg.rules.TurnAsks.threadTurner("Aberrant Brute")));
         for (String c : new String[]{"Tank", "Warrior", "Mage", "Healer"}) s.write("bar_" + c.toLowerCase(java.util.Locale.ROOT), s.bar(c, 1));
         s.write("bar_ranger", s.bar("Ranger", 1));         // (K2) her switch on in this scene's own copy of the rules only
+        s.write("bar_skald", s.bar("Skald", 1));           // (K3) the same, for the Skald
         s.write("check11", s.check11(false));
         s.write("check11_head", s.check11(true));
     }
@@ -133,7 +134,7 @@ public final class HudScenes {
     private UICommandBuilder bar(String cls, int raised) {
         Rules kb = k;
         Deck deck = this.deck;
-        if (data.heroes().stream().noneMatch(h -> h.name.equals(cls))) {   // (K2) a class behind a switch: the Ranger
+        if (data.heroes().stream().noneMatch(h -> h.name.equals(cls))) {   // (K2) a class behind a switch: the Ranger, the Skald
             kb = k.copy();
             kb.set(cls.toUpperCase(java.util.Locale.ROOT), 1);
             deck = new Deck(kb, Actions.defaults(), Look.load(), kit);
