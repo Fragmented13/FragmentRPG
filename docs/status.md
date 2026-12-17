@@ -61,14 +61,12 @@ keep building; he was told it is no problem and what waits for the PC. **Until t
 booted, staged or installed, and no Hytale file can be read**: a finished build is tested and held (its jar in
 `/mnt/user-data/outputs/`), and everything held is booted and installed in one go when the PC returns.
 
-Three defaults were told to him and stand unless he says otherwise:
-1. A build is tested here and booted in the PC's VM. It is installed only if its interface uses pieces already
-   proven in his game, and the old jar is kept. Anything riskier is staged.
-2. His standing calls stay unless the review shows a strong reason. A call made without him is written as
-   "Claude's call, Dec 16" in the design doc and the old rules stay one key away in the model.
-3. Art stays basic and our own scripts. No generated art.
+Three defaults were told to him and stand: (1) a build is tested here and booted in the PC's VM, installed only
+if its interface uses pieces already proven in his game, the old jar kept, anything riskier staged; (2) his standing
+calls stay unless the review shows a strong reason, and a call made without him is written as "Claude's call" in
+the design doc with the old rules one key away in the model; (3) art stays basic and our own scripts.
 
-## Agents (two started Dec 17 at 07:42 his time; neither merged)
+## Agents (three started Dec 17 between 07:42 and 07:50 his time; none merged)
 The two given work at 20:05 on Dec 16 stopped at once: the five-hour usage limit was reached. Their worktrees
 were clean, so the same two pieces went to two new agents with whole prompts (a new agent reads what it needs;
 resuming one with a long transcript costs several times more).
@@ -77,6 +75,7 @@ resuming one with a long transcript costs several times more).
 |---|---|---|---|
 | `night/m6` | `/home/claude/wt/m6` | S3: the Skald's second rule (`docs/prompts.md`, last section), model then Java, checks, her two fixtures, readings. Agent `aaaa98ee8229f7135` | a section "S3" in `.../code/S1-REPORT.md` |
 | `night/j10` | `/home/claude/wt/j10` | R4: a card's free Strike played on the stage as Payback's Strike is, the same family checked for silence, a test that counts them over whole runs, the pace before and after. Agent `a1247d2986e138c8f` | `.../code/R4-REPORT.md` |
+| `night/k3` | `/home/claude/wt/k3` | K3: the Skald's nine pictures and three tag pictures in `paint4.py`'s manner, cut into the kit and wired in `look.json`, as K2 did for the Ranger; she stays unoffered. Agent `a9e56a6e4a2bcecd4` | `.../code/K3-REPORT.md`, sheet in `.../code/k3-proofs/` |
 
 Neither is merged until its diff is read and every check run here. Reports of the earlier work:
 `/home/claude/review-2026-12-16/code/` (`B2-REPORT.md` B1 to B4, `C5-REPORT.md` C5 to C6, `R3-REPORT.md`,
@@ -98,9 +97,8 @@ commands; `rules/results/d20/README.md` has them), and tests that lean on `Rules
 5. The simulated player's Omen answer reads a skill's plain cost, so the Ranger's free shot is never the answer
    (model and Java alike; minor). The told Chant's own tuning.
 6. Traits, events as checks, gold and camp actions (`docs/review-2026-12-16/growth`, `.../run`).
-7. Housekeeping: `play` as the model's default; the fixtures named "elements", "balance" and "bosses" (lines) play
-   the same set as "cards" and can be one; pictures for the Owl's moves, Hex, Burst and Earthsplitter; a rain of
-   arrows for Arrow Rain and Skyfall (they land with no fall shown); a JDK 27 in the VM before Hytale's Update 9.
+7. Housekeeping: `play` as the model's default; one fixture for the played set; pictures for the Owl's moves,
+   Hex, Burst and Earthsplitter; a fall of arrows for Arrow Rain and Skyfall; a JDK 27 in the VM before Update 9.
 
 ## Waiting on Angel
 The review tab's last table ("Waiting on you") is the list: a played and timed run, the names, Void for a class or
