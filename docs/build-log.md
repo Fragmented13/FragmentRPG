@@ -3579,3 +3579,68 @@ that out on paper before a class is built: a d4 on a near miss could never be wo
 A lesson: a test that listens the way the game does not proves less than it says. The stage's tests attach the
 stage player to the fight; the game goes through a forwarder nobody tested. One test of the forwarder by
 reflection closes it. Before saying "the player is told", check the path the game takes, not the nearest one.
+
+## 2026-12-17, 07:20 to 08:20 Central: the Skald's second rule and the run's economy merged (both off); the plates tell the truth; 0.5.2 tested and held
+
+- No new word from Angel: his 07:37 (his time) "no pc for now ... continue" stands. Nothing below was booted,
+  staged or installed, and no Hytale file was read.
+- **S3 merged** (`6972b7a`; report `S1-REPORT.md`, section "S3"): the Skald's second rule in the model and in Java
+  behind `SKALD=0`. With `REFRAIN` 2 a party attack roll that misses or grazes spends a Verse and rolls one more
+  d20, the better die standing; her hits feed the pool (`VERSE_ON_HIT` 1), her spell rolls with her
+  (`SKALD_SPELL` 1); `SETS["skald1"]` pins S1's d4. On main after the merge: 490 tests, 0 failures;
+  `check_d20.py` 3,994; export current; `odds_d20.py` 48,960 rolls (half answered by a Verse), 0 differ.
+  **She is still far too weak**: in the Mage's seat (Tank, Warrior, Skald, Healer) 35.9% where four heroes read
+  69.4% (Java, `tune 1000 play SKALD=1`; the agent's run); alone 1.7, 0.0, 9.7 and 0.2%. Jeer at 1.4 reads 42.3%,
+  Dirge at 1.0 39.7%. My paper estimate of the second rule (a seat's worth) was wrong by half.
+- **S4 written and given to a new agent** (`docs/prompts.md`, "The Skald's numbers and how a Verse is spent";
+  Claude's call, Dec 17): Jeer at level 1 and 1.4, Dirge 1.0, War Chant the skill she lets go, a Verse answers a
+  miss before a graze (`REFRAIN_GRAZE`), then her seat and lone weights measured and fitted, not set.
+- **E1 merged** (`beafbdc`; report `E1RUN-REPORT.md`): the run's economy in the model only, every key off and held
+  from the export: gold per hero paid by won rooms (`GOLD`), a trader (potion 25, food 40, a reroll of a card
+  offer 30), doors that promise (`DOORS=2`: fight, elite, road, trader, shrine, trap, with a fight door's pay
+  shown), `rules/tools/econ_d20.py` for readings. After the merge: `check_d20.py` 4,045 pass; export current;
+  `git diff` of `src` against `6972b7a` empty, so the Java tests were not run again; odds 48,960 rolls, 0 differ.
+  The agent's readings (model, 300 runs a party, about 3 points of noise each): four heroes 70.0 → 72.7, solo
+  66.7 → 51.3, Tank with Bear, Wolf and Owl 64.7 → 50.7, Healer with the same 60.7 → 67.7; four heroes end a run
+  with 1,471 gold unspent where a lone hero ends with about 80.
+- **A flaw in E1's design, and the call** (Claude's, Dec 17; his to overrule): pay was per hero and the wares are
+  priced for the party, so four heroes earn four times what one does for the same shelf. `PAY_SPLIT`: a fight's
+  pay is the party's and is split among its heroes. It is E2's first step.
+- **E2 given to a new agent** (`docs/prompts.md`, last section): `PAY_SPLIT`, then fifteen events as checks in the
+  model, held from the export; no retune (one retune comes after camp actions, mine).
+- **R5 merged** (`bce7b31`; report `R5-REPORT.md`): `PlateTruthTest` plays whole runs of the played set (eleven
+  parties, seeds 1 to 6, with the cards and without) through the road and the stage, rebuilds every plate from
+  the cues alone, and compares it with the rules at every ask. **Read here on the tree before the mends**
+  (`a9ef793` with the final test file): 3,417 disagreements in 35,417 asks with the cards on, 1,579 in 34,693
+  with them off. **On main now: 0 and 0**, and the safety net wrote nothing (the test holds that). The largest
+  kinds before: words left on a fallen unit 1,074, a goad never told 552, cowers 383, stagger 297, an enemy
+  showing a move it had made 203, burn 189, a bar that did not match 155, a bar falling with no number 148.
+  What tells them now: one set of plate words in the stage player; a snapshot at each blow, so a card's status,
+  a spread Burn, a mark laid or lifted and a goad go on at the blow; a card's Burn tick with its number (and its
+  fall, if it fells); Afterglow says its card; a fall clears a plate's words. Three older faults went with it: a
+  blow that Watchman turned was lost on the stage; a vengeful elite's kill was shown early or not at all (it has
+  a beat of its own now, "vengeance <name>"); an enemy with two moves kept showing the one it had made. Rules
+  side: three log events gained arguments or were added (`ticked`, `unmarked`, `afterglow`'s card); no rule, draw
+  or fixture moves, and the Tee forwards them (`TeeTest`). One new plate word, "goaded" (the agent's choice of
+  word). Pace as before: `pace 200 play` reads 27.5 minutes of fights on screen for four heroes and 27.1 alone.
+- **0.5.2** (`9cce41e`): the version in its three places. From fresh reports 493 tests, 0 failures;
+  `check_d20.py` 4,045 pass; export current; odds not run again (no file under `rules/` changed since it read
+  48,960 rolls, 0 differ). **Tested and held**: `/mnt/user-data/outputs/FragmentRPG-0.5.2-a.jar`, sha256
+  `84533db98cebf7130119c6da026b96afe3e012c17e91ad1022bb9ccdd2833025`, 9,173,399 bytes. It takes 0.5.1's place as
+  the build to boot and install when the PC is back.
+- **K4 given to a new agent** (`night/k3`): pictures for the moves that still show the Mage's staff by fallback
+  (the Owl's, the witch's Hex, Burst, Earthsplitter), found from the data, with the test widened to creatures
+  and allies.
+- **My Omen words still lead a plate's tag**: the stage sends words one at a time and `BattleUnit.status` orders
+  them, which R5 did not touch (`UiMarkupTest`: "Winds up 3, Quarry +1" fits under 16 of 16 plates).
+
+To look at in his game when it can be opened: "Goaded" on a tight tag, a Burn tick's number, a card's word on a
+miss, the beat "vengeance <name>", and everything 0.5.1 was to show (a broken Omen's word, "Bloated", Quarry).
+
+Open: S4, E2 and K4 are at work and unmerged. The design doc does not yet have the Skald's rules or the economy
+(both are off), nor a line on what 0.4.0 and 0.5.0 leave untold in the game.
+
+A lesson: count before mending. R4 counted three words at order asks and found 322 disagreements (268 with the
+cards off); a test of every word, bar and shown move at every ask found 3,417 (1,579), most of them kinds nobody
+had looked for (words on the fallen, a goad, an enemy's stale move). A whole-run comparison of what is shown with
+what is so finds what a list of known gaps cannot.
