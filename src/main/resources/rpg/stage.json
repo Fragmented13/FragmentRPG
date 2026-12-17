@@ -37,6 +37,8 @@
 
  "standIn": "Skeleton_Fighter",
 
+ "standInBy": {"about": "(R3, Dec 17) A stand-in by hero class, read before standIn: the Ranger stands as the Skeleton Archer (role Skeleton_Archer, an enemy in every build; clips.json has his clips and box), the one with a bow. Every other class keeps standIn.", "Ranger": "Skeleton_Archer"},
+
  "groundSlack": 1.6,
  "knockback": 0.55,
  "firstQuestion": 2,

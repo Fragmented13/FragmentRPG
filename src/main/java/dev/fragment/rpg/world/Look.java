@@ -210,6 +210,17 @@ final class Look {
         return stage.has("standIn") ? stage.get("standIn").getAsString() : "Skeleton_Fighter";
     }
 
+    /**
+     * (R3) The stand-in for a hero of this class: stage.json's standInBy names one by class (the Ranger: the Skeleton
+     * Archer's role, the one with a bow, an enemy of every build), else standIn.
+     */
+    String standIn(String heroClass) {
+        if (heroClass != null && stage.has("standInBy") && stage.getAsJsonObject("standInBy").has(heroClass)) {
+            return stage.getAsJsonObject("standInBy").get(heroClass).getAsString();
+        }
+        return standIn();
+    }
+
     /** The engine checks' fixed seats and shot (stage.json "checks"). */
     JsonObject checks() {
         return stage.getAsJsonObject("checks");
@@ -226,15 +237,20 @@ final class Look {
      * "basic models for now just done quickly").
      */
     UnitLook standInLook() {
+        return standInLook(null);
+    }
+
+    /** standInLook for a hero of this class: its role by stage.json standInBy, the skeleton's clips, sounds and box. */
+    UnitLook standInLook(String heroClass) {
         UnitLook sk = units.get("Skeleton Archer");
-        if (sk == null) return new UnitLook(standIn(), null, Map.of(), Map.of(), 0, PERSON);
+        if (sk == null) return new UnitLook(standIn(heroClass), null, Map.of(), Map.of(), 0, PERSON);
         // a hero that falls lies until it is stood up; an enemy's look has no lying clip (the game takes its body away),
         // so the stand-in fell and stood again at 0 health (seen Dec 12). The Skeleton model, the stand-in's parent,
         // has Sleep (Server/Models/Undead/Skeleton.json, read in 0.8.1's Assets.zip): its Death clips run 50 to 70
         // frames at 60 fps, so it lies from the shortest one's end on
         Map<String, Clip> clips = new java.util.HashMap<>(sk.clips());
         clips.putIfAbsent("lie", Clip.parse("Sleep"));
-        return new UnitLook(standIn(), null, Map.copyOf(clips), sk.sounds(), STAND_IN_DOWN_MS, sk.box());
+        return new UnitLook(standIn(heroClass), null, Map.copyOf(clips), sk.sounds(), STAND_IN_DOWN_MS, sk.box());
     }
 
     /** How long the stand-in's fall plays before it lies: the shortest of the Skeleton's four Death clips, 50 frames. */

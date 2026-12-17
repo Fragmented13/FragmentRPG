@@ -44,6 +44,16 @@ public final class Road {
 
     /** The classes a hero played alone may be (CLASS), in the cells' order. */
     public static final List<String> CLASSES = List.of("Tank", "Warrior", "Mage", "Healer");
+    /** (R3) The class behind its own key, offered last while the rules have it on (Rules.RANGER). */
+    public static final String RANGER = "Ranger";
+
+    /** The classes the CLASS question offers under these rules, in the cells' order: the four, and the Ranger with RANGER on. */
+    public static List<String> classes(Rules k) {
+        if (k.RANGER == 0) return CLASSES;
+        List<String> all = new ArrayList<>(CLASSES);
+        all.add(RANGER);
+        return List.copyOf(all);
+    }
     /** Who may walk with a hero played alone (COMPANIONS), in the cells' order. */
     public static final List<List<String>> COMPANIONS = List.of(List.of("Bear", "Wolf", "Owl"), List.of("Wolf", "Wolf", "Owl"),
             List.of("Bear", "Wolf", "Wolf"), List.of("Bear", "Bear", "Owl"));
@@ -385,7 +395,7 @@ public final class Road {
                 out.add(notNow(o));
             }
             case CLASS -> {
-                for (String n : CLASSES) out.add(heroClass(run.data.hero(n)));
+                for (String n : classes(k)) out.add(heroClass(run.data.hero(n)));
             }
             case CARDS -> {
                 CardRun.Offer o = run.cardOffer();
@@ -468,8 +478,8 @@ public final class Road {
                 evolveOr();
             }
             case CLASS -> {
-                setup.heroes.set(0, CLASSES.get(i));
-                news.add("You play the " + CLASSES.get(i));
+                setup.heroes.set(0, classes(k).get(i));
+                news.add("You play the " + classes(k).get(i));
                 startFrom(0);
             }
             case START -> {

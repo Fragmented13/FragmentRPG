@@ -250,7 +250,7 @@ final class Input {
                 // in front of the enemy aimed at, or nothing on a click beside a creature: a move for one side takes a
                 // unit of that side under the point, read against the picture
                 int side = skill.target == Skill.Target.ALLY ? Unit.PARTY
-                        : skill.target == Skill.Target.ONE || skill.kind == Skill.Kind.ATTACK ? Unit.ENEMIES : -1;
+                        : skill.target == Skill.Target.ONE || skill.target == Skill.Target.ENEMY || skill.kind == Skill.Kind.ATTACK ? Unit.ENEMIES : -1;
                 if (side >= 0 && (clicked == null || clicked.unit.side != side)) {
                     BattleUnit under = unitAt(b, point, side);
                     if (under != null) clicked = under;
@@ -258,7 +258,7 @@ final class Input {
                 b.plugin.info("fight %s: a click for %s at %s: the game named %s, taken as %s", Long.toHexString(b.startedAt), skill.name,
                         point == null ? "no point" : String.format("%.3f %.3f", point[0], point[1]), named == null ? "nothing" : named.unit.name,
                         clicked == null ? "nothing" : clicked.unit.name);
-                if (skill.target == Skill.Target.ONE) {
+                if (skill.target == Skill.Target.ONE || skill.target == Skill.Target.ENEMY) {     // (R3) Quarry is aimed as an attack is
                     if (clicked == null || clicked.unit.side != Unit.ENEMIES || clicked.unit.hp <= 0) {
                         note(b, m, "Click an enemy to use " + b.deck.shown(w, skill));
                         return;
