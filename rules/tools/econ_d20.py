@@ -9,7 +9,13 @@ full runs: camps, breathers, went on; food found (every room's, the fight doors'
 spent on each ware and left at the end; the health going into normal fights (every run); doors shown and taken by
 kind, and the share of picks that were not the first door shown. Food found, eaten and drunk count every stretch
 played, a stretch lost and played again from the checkpoint too (the run's tally); gold and the wares bought count the
-path the run kept (state's ledger, which a lost fight puts back with the rest), so earned - spent = left."""
+path the run kept (state's ledger, which a lost fight puts back with the rest), so earned - spent = left.
+
+With EVENTS=1 (E2) it adds, over every run played (lost runs too, every stretch played): events met a run; for each
+event, how often it was met, each answer's share (an answer taken over 85% of the time is a false choice, listed at
+the end), each degree's share of its checks, and the mean gold, food, potions, health (the party's share) and Dungeon
+dice it moved at once (the next fight's words are not in these); and beside them, what a fight behind a fight door
+did over the same runs: the health it cost, the potions drunk in it, its minutes."""
 import os
 import sys
 
@@ -70,4 +76,37 @@ for kind in kinds:
                   100.0 * sum(r["tally"]["notfirst"] for r in full) / max(1, deals), deals, avg("trap_pass")))
     elif M.D["DOORS"]:
         print("  doors taken: " + ", ".join("%s %.2f" % (d, avg(d)) for d in M.DOORS))
+    if M.D["EVENTS"] and M.D["DOORS"] == 2:
+        evs = [x for r in runs for x in r["tally"].get("events", [])]
+        print("  events met a run %.2f (a full run %.2f); %d met in all; checks %d, rolled with help %.0f%%, with a flip %.0f%%" % (
+            len(evs) / float(n), sum(len(r["tally"].get("events", [])) for r in full) / m, len(evs),
+            sum(1 for x in evs if x["deg"]), 100.0 * sum(1 for x in evs if x["helper"]) / max(1, sum(1 for x in evs if x["deg"])),
+            100.0 * sum(1 for x in evs if x["flipped"]) / max(1, sum(1 for x in evs if x["deg"]))))
+        degs = [x["deg"] for x in evs if x["deg"]]
+        print("  degrees of all checks: " + ", ".join("%s %.1f%%" % (g, 100.0 * degs.count(g) / max(1, len(degs)))
+                                                    for g in ("crit", "hit", "graze", "miss")))
+        fd = [f for f in seen if f[5] == "fight" and f[0]["kind"] == "normal"]
+        print("  a fight door's fight (%d): health %+.1f%% of the party's, potions drunk in it %.2f, %.2f min" % (
+            len(fd), 100.0 * sum(f[3] - f[1][0] for f in fd) / max(1, len(fd)), sum(f[4] for f in fd) / max(1, len(fd)),
+            sum(M.minutes(f[2]) for f in fd) / max(1, len(fd))))
+        print("  %-20s %5s  %-28s %-31s %6s %5s %5s %6s %5s" % ("event", "met", "answers", "degrees c/h/g/m", "gold", "food",
+                                                               "pots", "health", "dice"))
+        false = []
+        for e in M.EVENT_DATA["events"]:
+            xs = [x for x in evs if x["id"] == e["id"]]
+            if not xs:
+                print("  %-20s %5d" % (e["name"], 0))
+                continue
+            k = float(len(xs))
+            ans = [(a["id"], sum(1 for x in xs if x["ans"] == a["id"]) / k) for a in e["answers"]]
+            ch = [x["deg"] for x in xs if x["deg"]]
+            dg = "/".join("%.0f" % (100.0 * ch.count(g) / len(ch)) for g in ("crit", "hit", "graze", "miss")) if ch else "-"
+            print("  %-20s %5d  %-28s %-31s %+6.1f %+5.2f %+5.2f %+5.1f%% %+5.2f" % (
+                e["name"][:20], len(xs), " ".join("%s %.0f%%" % (a, 100 * sh) for a, sh in ans), "%s (%d)" % (dg, len(ch)),
+                sum(x["gold"] for x in xs) / k, sum(x["food"] for x in xs) / k, sum(x["pots"] for x in xs) / k,
+                100.0 * sum(x["hp"][1] - x["hp"][0] for x in xs) / k, sum(x["dice"] for x in xs) / k))
+            top = max(ans, key=lambda a: a[1])
+            if top[1] > 0.85 and len(xs) >= 10:
+                false.append("%s (%s %.0f%%)" % (e["name"], top[0], 100 * top[1]))
+        print("  answers over 85%%: %s" % (", ".join(false) or "none"))
     sys.stdout.flush()
