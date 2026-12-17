@@ -595,6 +595,64 @@ final class Battle {
             stage.payback(warrior, attacker);
         }
 
+        // (R4) Every event the stage player tells is forwarded (TeeTest holds it): until R4 the ones below reached the
+        // stage in the tests, which listen with the stage player itself, and never in the game.
+
+        @Override
+        public void freeStrike(Unit striker, String card) {
+            stage.freeStrike(striker, card);
+        }
+
+        @Override
+        public void followShot(Unit ranger) {
+            stage.followShot(ranger);
+        }
+
+        @Override
+        public void quarry(Unit ranger, Skill skill, Unit target) {
+            stage.quarry(ranger, skill, target);
+        }
+
+        @Override
+        public void steady(Unit ranger) {
+            stage.steady(ranger);
+        }
+
+        @Override
+        public void killDraw(Unit ranger, double back) {
+            stage.killDraw(ranger, back);
+        }
+
+        @Override
+        public void omenBroken(Unit enemy, Intent omen) {
+            stage.omenBroken(enemy, omen);
+        }
+
+        @Override
+        public void bloats(Unit brute) {
+            stage.bloats(brute);
+        }
+
+        @Override
+        public void omenFizzles(Unit enemy, Intent omen) {
+            stage.omenFizzles(enemy, omen);
+        }
+
+        @Override
+        public void windsUp(Unit enemy, Intent omen) {
+            stage.windsUp(enemy, omen);
+        }
+
+        @Override
+        public void chants(Unit witch, Skill chant) {
+            stage.chants(witch, chant);
+        }
+
+        @Override
+        public void chantCut(Unit witch, Skill chant) {
+            stage.chantCut(witch, chant);
+        }
+
         @Override
         public void painted(Unit holder, String card, String what) {
             stage.painted(holder, card, what);
