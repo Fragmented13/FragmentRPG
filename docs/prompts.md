@@ -983,48 +983,53 @@ knows the new names. The offers over 2,000 for a Ranger: no dead card, no card t
 could show. `cards_d20.py 300 Ranger/Bear+Wolf+Owl Tank+Warrior+Ranger+Healer SET=play RANGER=1`: every card
 offered and taken, knots and evolutions a run by name.
 
-## The Skald's pool: ten cards and two evolutions (prompts C7 and C8; Claude's call, Dec 16; a draft until S1 is read)
+## The Skald's pool: ten cards and two evolutions (prompts C7 and C8; Claude's call, Dec 17, on the kit S4 left)
 
-The Skald's core is being built in the model behind `SKALD` (prompt S1 on `night/m6`, then S2 in Java; the review's
-class spec, section 3). The spec's own upgrade table is not built as it stands: half its rows are a percentage
-only, and growth paints. This is her pool in the cards' format, written before S1's report: **read
-`/home/claude/review-2026-12-16/code/S1-REPORT.md` first and use the names the model ended with** (the kind of
-War Chant, the pool's keys) where they differ from the ones here. Names are working names and wait on Angel with
-the class's. C7 is the model's side, C8 Java's. Everything here is offered only to a Skald, so with `SKALD=0` no
-offer, draw or fixture moves.
+**Where she stands** (main after S4's merge; `S1-REPORT.md`, sections S3 and S4): behind `SKALD`, in the model and
+in Java. Her kit is Strike (a spell), Jeer at level 1 (1.4, Buffet), War Chant at 3 (the skill she lets go at 9),
+Rousing Air at 5, Tempo at 7, Dirge at 9 (1.0 on a rank, Chill), the Signature Anthem, the power Encore. Her rule:
+a pool of Verses (`VERSE_START` 1, `VERSE_MAX` 3); a party attack roll that misses is rolled again for a Verse and
+the better die stands (`REFRAIN` 2), a roll that only grazes while her pool is full (`REFRAIN_GRAZE` 1); her hits
+feed the pool (`VERSE_ON_HIT` 1). This is her pool in the cards' format. Names are working names and wait on
+Angel with the class's. C7 is the model's side, C8 Java's. Everything here is offered only to a Skald, so with
+`SKALD=0` no offer, draw or fixture moves.
 
 ### The ten cards
 
 | Card | Kind, tag, cap | Text, one line a rank | Rows |
 |---|---|---|---|
 | Deep Lungs | up, verse, 2 | The pool holds 1 / 2 more Verses | Mod `VERSE_MAX add [1, 2]` |
-| Bright Voice | up, verse, 2 | War Chant gives 1 more Verse / and costs 3 less | Mods `CHANT_VERSES add [1, 1]`, `cost@War Chant add [0, -3]` |
-| Battle Rhythm | up, verse, 3 | A Verse that makes a hit gives her 2 / 3 / 4 mana | Paint on the roll a Verse lifted (new condition `verse`), `when hit`, verb `mana` of a plain amount (new if the verb only knows a share of a cost) |
+| Bright Voice | up, verse, 2 | A fight starts with 1 / 2 more Verses | Mod `VERSE_START add [1, 2]`, never past the pool's most |
+| Battle Rhythm | up, verse, 3 | A Verse that turns a roll into a hit gives her 2 / 3 / 4 mana | Paint on the roll a Verse turned (new condition `verse`: the new die stands and reads a hit or a crit), verb `mana` of a plain amount (new if the verb only knows a share of a cost) |
 | Sharp Tongue | up, jeer, 3 | Jeer's Buffet is read 2 / 3 / 4 lower | Mod `rider_off@Jeer add [-2, -3, -4]` |
-| Lingering Note | up, verse, 2 | 1 / 2 unspent Verses carry into the next fight | Switch `VERSE_CARRY add [1, 2]` (new): a fight's pool starts at the larger of `VERSE_START` and what was left, up to this many |
-| Counterpoint | up, fate, 1 | When one Verse does not lift a roll, a second may follow it | Switch `VERSE_TWICE set [1]` (new): Refrain spends a second Verse on the same roll when the first d4 fell short and the two together could still meet the number |
+| Lingering Note | up, verse, 2 | 1 / 2 unspent Verses carry into the next fight | Switch `VERSE_CARRY add [1, 2]` (new): a fight's pool starts at the larger of its start and what was left, up to this many more |
+| Counterpoint | up, fate, 1 | When a Verse's die also fails, a second Verse may roll again | Switch `VERSE_TWICE set [1]` (new): Refrain spends a second Verse on the same roll when the die that stands after the first still misses (or still grazes, where a graze is answered) |
 | Marching Beat | up, tempo, 3 | Tempo frees a skill of up to 24 / 28 / 32 mana | Mod `TEMPO_MAX add [4, 8, 12]` |
-| Grand Chorus | knot of Deep Lungs and Bright Voice, verse | A Verse whose d4 shows a 4 is not spent | Switch `VERSE_KEEP set [4]` (new): the Verse just rolled returns to the pool on this face or higher |
+| Grand Chorus | knot of Deep Lungs and Bright Voice, verse | A Verse whose die shows 15 or more is not spent | Switch `VERSE_KEEP set [15]` (new): the Verse returns to the pool when its own d20 shows this face or higher |
 | Last Stanza | knot of Counterpoint and Lingering Note, fate | Once a fight, a blow that would fell an ally grazes instead | Switch `LAST_STANZA set [1]` (new): the first hit or crit of a fight that would take a party member to 0 is a graze, as a sidestep makes one; if the graze still fells, it fells |
 | Driving Beat | knot of Marching Beat and Battle Rhythm, tempo | The skill Tempo frees keeps the higher of two dice | Switch `TEMPO_EDGE set [1]` (new): the state Kill Draw and `edge` use, laid on the ally Tempo is cast on and spent by the freed skill's roll |
 
+No card reads War Chant alone: she lets it go at level 9, and a card that reads only a skill let go is dead (the
+Ranger's first draft had two).
+
 ### What each new piece does
 
-- **`if verse`**: this roll was lifted to a hit by a Verse (the d4 met the number). The card's holder is the Skald
-  whose Verse it was, whoever rolled.
+- **`if verse`**: this roll was turned by a Verse (its new die stands and reads a hit or a crit). The card's holder
+  is the Skald whose Verse it was, whoever rolled.
 - **`VERSE_CARRY`**, **`VERSE_TWICE`**, **`VERSE_KEEP`**: read where the pool is filled at a fight's start, where
-  Refrain fires, and where a spent Verse is taken off. `VERSE_TWICE` adds one draw, a second d4 right after the
-  first: write it into the order of draws. The simulated player needs nothing new for the three.
+  Refrain fires, and where a spent Verse is taken off. `VERSE_TWICE` adds one draw, a second new d20 right after
+  the first: write it into the order of draws, and `odds_d20.py` works its chances out again. The simulated
+  player's price of a Verse (`verse_value_miss`) learns the three where they change it; say how.
 - **`LAST_STANZA`**: read where a guard's sidestep is read, after it. It is the Skald's, for any party member, her
   included. Told in the log as the sidestep is, with her card's name.
-- **`TEMPO_EDGE`**: draws nothing; the freed skill's roll reads one more reason for the higher of two dice.
+- **`TEMPO_EDGE`**: draws nothing new; the freed skill's roll reads one more reason for the higher of two dice.
 
 ### The two evolutions
 
 | Skill becomes | Needs | Deed | Text | Rows |
 |---|---|---|---|---|
 | Jeer: Cutting Rhyme | Sharp Tongue II | `buffets:Jeer` at 3 (three enemies Buffeted by Jeer; a new count if none like it exists) | A Jeer that hits on 15 or more also Staggers | Paint `own`, faces 15 to 20, `when hit`, `if skill [Jeer]`, verb `status stagger 1` |
-| Dirge: Requiem | Deep Lungs II | none | Each enemy Dirge hits on 12 or more gives the pool a Verse | Paint `own`, faces 12 to 20, `when hit`, `if skill [Dirge]`, verb `verse 1` (new: one Verse into her pool, up to its maximum) |
+| Dirge: Requiem | Deep Lungs II | none | Each enemy Dirge hits on 12 or more gives the pool a Verse | Paint `own`, faces 12 to 20, `when hit`, `if skill [Dirge]`, verb `verse 1` (new: one Verse into her pool, up to its most) |
 
 ### Proof (C7, the model), then C8 as C6 was
 
@@ -1032,7 +1037,13 @@ With `SKALD=0` every fixture byte for byte. Checks on loaded dice for each card 
 knows the new names. The offers over 2,000 for a Skald: no dead card, no card twice, a knot by the third offer it
 could show. `cards_d20.py 300 Skald/Bear+Wolf+Owl Tank+Warrior+Skald+Healer SET=play SKALD=1`: every card offered
 and taken, knots and evolutions a run by name, and beside them how many Verses a run were spent, kept (Grand
-Chorus) and carried (Lingering Note). Her cards are held from Java's exported data until C8, as the Ranger's were.
+Chorus), carried (Lingering Note) and rolled twice (Counterpoint). C8: the export with her cards, the Java port
+line for line (her two fixtures made again by their README commands must match the port), `SkaldTest` for each
+card, the simulated player. Then **her weights with the cards in**, by the Java simulator (`tune 1000 play
+SKALD=1 ...`, then each fitted weight read at 2,000 runs, and a second reading 0.01 either side of each lone
+weight, because their slope is steep: about 2 to 3 points a hundredth): `SEAT_W.Skald` for Tank, Warrior, Skald,
+Healer near 67%, and the four `SEAT_LONE.Skald/...` near 66%. Measured and fitted, not set: the set the game
+plays stays as it is.
 
 ## The Skald's second rule: a Verse rolls a failed blow again (prompt S3; Claude's call, Dec 16)
 
@@ -1225,3 +1236,42 @@ Bear, Wolf and Owl, the Ranger with the same): traits a hero holds at a run's en
 full run, a scar held at the end in about half of runs); each trait's share of runs it is earned in, and for a
 scar how it left (its deed, gold, never); the clear rate with `TRAITS` on against off (the aim: within 3 points,
 which at 300 runs is inside the noise, so say so); the same with each hero starting with a kept mark. No retune.
+
+## The Skald through the stage, the road and the HUD (prompt R6; Claude's call, Dec 17)
+
+As R3 did for the Ranger (`R3-REPORT.md` is the pattern): with `SKALD` on in a copy of the rules, a whole run
+plays as the Skald from the class question to the last boss, through the road, the stage player and the HUD's
+command builder. No rule changes (a log event may gain arguments, as R4 and R5 did). With `SKALD=0`, which is what
+the game plays, nothing a player sees changes. Nothing new for the client to parse: no markup change, no new
+`.ui` construct, no new texture (her twelve pictures are in the kit since K3), and no Hytale name that is not
+already in the repository (the PC is off: no asset can be read, so she stands as the stand-in the first four
+classes use).
+
+- **The class question**: `Road.classes(k)` gives "Skald" as the sixth cell while `k.SKALD != 0` (the bar has
+  nine). Her card: rank the back, power Encore, reaction Refrain.
+- **Her moves** (`actions.json`, hand-written; reach and area are read from the rules, never from her name): her
+  Strike and Jeer fly as a spell at one enemy; Dirge rolls over a rank; War Chant, Rousing Air and the Signature
+  Anthem are the party's (the support templates, Anthem with its title); Tempo goes to one ally. Timings inside
+  `BarTest`'s budgets.
+- **Verses, the thing to get right**: the player must see the pool and see a Verse work.
+  - Her plate's tag says "Verses 2" (nothing at none), one of the plate's words in `StagePlayer.words`, so
+    `PlateTruthTest` holds it at every ask. It moves when a Verse is spent, when her hit feeds the pool
+    (`verseFed`), and when War Chant, Encore or Anthem fills it (`verses`).
+  - A Refrain (`refrainAgain`): the roll's first die is shown failing as today; then "Refrain" is said over the
+    Skald, the die is shown again with the new face, and the blow is read on the die that stands, with one
+    outcome, one number and one bar change. The move's length grows by one short beat and stays inside the
+    budgets. If the new die does not stand, the first reading stays and the Verse is seen to be spent.
+  - `refrain` (S1's d4, which the game does not play) gets the same word and no more.
+- **Tempo and Anthem**: a plate word on each member who holds one ("tempo", "anthem") until its roll spends it,
+  from the rules' own state; the freed skill's cost shows as free on the bar if the bar can say it with pieces it
+  has, else a line on the skill's card.
+- **Encore**: her power on the power button as the four powers and Steady are (`Battle.power`): quick, the pool
+  fills, a note says so. The simulated player in the tests presses it where the rules' player does.
+- **`Deck`**: lines for her kinds (War Chant: the Verses it adds; Tempo: the ally's next skill up to its mana is
+  free; Anthem: each ally's next roll keeps the higher of two and the pool fills; Encore; Refrain on her class
+  card as the other reactions are), each within the card's width.
+- **Tests**: a whole-run test as `RangerPlayTest` (the six cells, her run, each of her moves seen, a Refrain seen
+  with its two dice, a count of each); `PlateTruthTest` gains Skald/Bear+Wolf+Owl and Tank+Warrior+Skald+Healer
+  under a copy of the played rules with `SKALD` on, cards on and off, and reads zero with no net sync;
+  `TeeTest` holds the forwards; `UiMarkupTest` holds six cells and that "Verses 3, Tempo +1" fits under every
+  plate; `BarTest` her timings. The pace: `pace 200 play SKALD=1` with her in the Mage's seat against without.
