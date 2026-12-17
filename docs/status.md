@@ -1,7 +1,7 @@
 # Where FragmentRPG stands
 
 Rewritten whole at the end of every session and at each big step of a long one (the `log-session` skill).
-Last written: 2026-12-17, 08:20 Angel's time (his last word: 07:37, below).
+Last written: 2026-12-17, 08:32 Angel's time (his last word: 07:37, below).
 
 ## Installed in Angel's game
 - **0.5.0**, installed Dec 16 at 19:57 his time with every world closed (sha256 `5a60cf7c...8a71`, 8,588,601
@@ -50,11 +50,12 @@ d20 tab and the build log hold them.
   `50849037...4122ba7`): the listener forwards the eleven events (`TeeTest` holds every event the stage player
   handles), the Warrior's free Strike from Reaping Arc plays on the stage, the Skald's twelve pictures are in the
   kit. **When the PC is back: stage, both boots, install the newest held build**, and say so in the chat.
-- **The Skald's core**, on main behind `SKALD=0` (model and Java; S1 and S2): the class as the classes lane's spec
-  has her. **She is far too weak**: alone 0.8, 0.0, 6.6, 0.1%, in the Mage's seat 30.4% (Java, 1,000 runs); her
-  Verses are worth 0 to 8 points. The ceiling is the rule (a d4 only lifts a graze). Her second rule is written as
-  `docs/prompts.md`'s last section (S3): a Verse rolls a missed or grazed blow again, her blows that hit feed the
-  pool, War Chant fills it, her Strike is a spell. Her cards (C7, C8, the section before it) wait on that rule.
+- **The Skald**, on main behind `SKALD=0` (model and Java; main `6972b7a`: 490 tests, `check_d20.py` 3,994, odds
+  48,960 rolls 0 differ). As the spec had her (a d4 on a near miss) she read 30.4% in the Mage's seat; with her
+  second rule (S3: a Verse rolls a missed or grazed party roll again, her hits feed the pool) 35.9% at 1,000 runs,
+  against 69.4% for four heroes. 27 of 34 readings a Verse turns are a graze made a hit, and her own blows are
+  small, so S4 changes her kit and how a Verse is spent, then measures her weights. Her twelve pictures are in the
+  kit. Her cards (C7, C8) and her moves on the stage wait on S4.
 - **The witch's told Chant** (`AURA=2`) and the Zombie's harder stand (`STAND=16`): built, off.
 
 ## Angel's word (Dec 16, 00:35 his time), and "Continue" at 06:13, 11:33 and 17:17
@@ -79,7 +80,7 @@ New agents with whole prompts each time: resuming one with a long transcript cos
 
 | Branch | Worktree | Work | Report when done |
 |---|---|---|---|
-| `night/m6` | `/home/claude/wt/m6` | S3: the Skald's second rule (`docs/prompts.md`, last section), model then Java, readings. Agent `aaaa98ee8229f7135` | a section "S3" in `.../code/S1-REPORT.md` |
+| `night/m6` | `/home/claude/wt/m6` | S4 (`docs/prompts.md`, last section): Jeer at level 1 and 1.4, Dirge 1.0, War Chant the skill let go, a Verse answers a miss first (`REFRAIN_GRAZE`), then her seat and lone weights measured and fitted, not set. Agent `abf10e0a6ec9241a7` | a section "S4" in `.../code/S1-REPORT.md` |
 | `night/j10` | `/home/claude/wt/j10` | R5: a test of the plates against the rules at every order ask over whole runs, then the mends (a card's status, a spread Burn, a mark, a goad, a Burn tick's number, Afterglow's card) and a net. Agent `ad9d270a89729013e` | `.../code/R5-REPORT.md` |
 | `night/e1` | `/home/claude/wt/e1` | E1: gold, the trader's prices and doors that promise (the run lane's items 1 and 3) in the model only, behind `GOLD` and `DOORS=2`, held from the export, with readings and no retune. Agent `a29744c4d0f36021f` | `.../code/E1RUN-REPORT.md` |
 

@@ -1066,3 +1066,28 @@ member's turn every round.
    three more rows to show where her numbers stand: Jeer at 1.4 (1.1), Dirge at 1.0 (0.8), `VERSE_MAX` 4.
    The aim is the Mage's seat: Tank, Warrior, Skald, Healer near what four heroes clear (67%). Alone she gets
    her own weights from the main session, as every class did. Do not tune past those rows.
+
+## The Skald's numbers and how a Verse is spent (prompt S4; Claude's call, Dec 17)
+
+**Where S3 left her** (main `6972b7a`; `S1-REPORT.md`, section "S3"): the second rule lifts the Mage's seat from 30.4%
+to 35.9% (Java, 1,000 runs; four heroes 69.4%). A run spends 47.8 Verses and 27 of every 34 readings they turn are
+a graze made a hit, so a Verse is still worth under half a blow. Her own blows are small (her Strike 0.6 of her
+Magic, Jeer 1.1 from level 3 and let go at 9, Dirge 0.8 on a rank) and until level 3 she has no blow but the
+Strike. Jeer at 1.4 read 42.3% and Dirge at 1.0 read 39.7%; a larger pool read nothing.
+
+**S4, in the change-rule order, model then Java, each number a key or a field as its kind is:**
+1. **Her kit**: Jeer at level 1 and War Chant at 3 (they swap), and the skill she lets go at 9 is War Chant, not
+   Jeer. Jeer 1.4. Dirge 1.0.
+2. **A Verse answers a miss first.** `REFRAIN_GRAZE` 1 (the played value): Refrain fires on a roll that misses
+   any target; on a roll that only grazes it fires only while her pool is full (a Verse her next hit would
+   otherwise waste). 2 keeps S3's play (any miss or graze); 0 never answers a graze. The simulated player's price
+   of a Verse follows the rule it plays under.
+3. Checks and `SkaldTest` in step, her two fixtures made again, every `SKALD=0` fixture byte for byte, `skald1`
+   still S1's play roll for roll.
+4. **Readings** (Java, `tune 1000 play SKALD=1`): S3's eight parties, with per run the Verses spent and what they
+   turned. Then her weights, measured and not set: `SEAT_W.Skald` at 0.5, 0.7 and 0.9 for Tank+Warrior+Skald+Healer,
+   Tank+Skald+Mage+Healer and Tank+Warrior+Mage+Skald; and each of her four lone parties at
+   `SEAT_LONE.Skald/<allies sorted by name>` 0.4, 0.55, 0.7 and 0.85 (a lone party's key is written as the table's
+   others are, for example `SEAT_LONE.Skald/Bear+Owl+Wolf`). From those rows give, by a straight line between the
+   two readings either side of 66%, the seat weight that puts the Mage's seat at 66% and the four lone weights,
+   then read each fitted weight once at 2,000 runs. Do not write any of them into `SETS["play"]`.
