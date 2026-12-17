@@ -140,10 +140,11 @@ class FreeStrikeCueTest {
             assertEquals(f.striker, b.unit, at + ": who struck");
             assertEquals(f.skill, b.move, at + ": the striker's own Strike");
             assertEquals(StagePlayer.FREE_STRIKE + ": " + f.striker.name, b.name, at);
-            boolean roll = false, number = false, bar = f.miss, said = false, travel = false;
+            boolean roll = false, number = false, bar = f.miss, said = false, travel = false, away = false;
             Actions.Plan plan = A.plan(k, f.striker, skill(f.striker, f.skill), false, 1.0);
             for (Cue c : in(segOf.get(i), b)) {
                 roll |= c.kind == Cue.Kind.PANEL && c.what.equals("roll") && c.unit == f.striker && c.word != null;
+                away |= c.at == b.start && c.kind == Cue.Kind.PANEL && c.what.equals("skillbar-away") && c.unit == f.striker;
                 if (c.unit == f.target && c.kind == Cue.Kind.NUMBER) {
                     if (f.miss) number |= c.what.equals("miss");
                     else number |= List.of("damage", "crit", "graze").contains(c.what) && (int) c.to == f.damage;
@@ -155,6 +156,8 @@ class FreeStrikeCueTest {
                 else travel |= c.kind == Cue.Kind.EFFECT && c.what.equals("travel") && c.unit == f.striker;
             }
             assertTrue(roll, at + ": the die is not shown");
+            // BarTest's rule 5: in the striker's own turn, it clears the screen as any move of the party does (no exemption)
+            if (f.striker.side == Unit.PARTY) assertTrue(away, at + ": the skill bar stays up");
             assertTrue(number, at + ": " + (f.miss ? "the miss" : "the " + f.damage) + " on " + f.target.name + " is not shown inside it");
             assertTrue(bar, at + ": " + f.target.name + "'s bar does not fall to " + f.hpAfter + " inside it");
             assertTrue(said, at + ": \"" + f.striker.name + "'s " + f.card + "\" is not said over the striker");
