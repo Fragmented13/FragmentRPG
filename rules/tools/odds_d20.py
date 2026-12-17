@@ -8,6 +8,7 @@ differ, one of them reads the die wrongly.
     python3 tools/odds_d20.py           check every roll the rules can ask for, and each again as a Skald's Verse
                                         answers it (S3, again_chances); exit 1 on any difference
     python3 tools/odds_d20.py table     the chance to hit, by the face needed, for each way a roll is made
+    python3 tools/odds_d20.py events    (E2) only the events' checks (also run by the first form, after the rolls)
 
 Needs icepool (pip install icepool; MIT). It is a tool for the workspace and for the checks that run on a push;
 the game and check_d20.py do not need it.
@@ -129,6 +130,65 @@ def check():
     return bad
 
 
+def exact_check(need, two, helped, frm, flip, help_sides):
+    """(E2) An event's check, from the run lane's spec and the prompt's words: the roller's d20, or two d20 keeping the
+    higher when the roller fits; a helper adds a d4 to the roll; a hero with a flip turns one of its dice over (a face f
+    becomes 21 - f) when that lifts a miss or a graze, choosing the die whose flip lifts it most (the first on a tie);
+    the die is read as a blade's blow (no spell: a natural 1 misses). need is the DC less the bonus. The four odds, as
+    fractions."""
+    graze = M.D["GRAZE"]
+    rank = {MISS: 0, GRAZE: 1, HIT: 2, CRIT: 3}
+
+    def one(a, b, s):
+        dice = (a, b) if two else (a,)
+        k = max(dice)
+        deg = read(k, k + s, need, False, frm, graze)
+        if flip and deg in (MISS, GRAZE):
+            best = deg
+            for i in range(len(dice)):
+                alt = list(dice)
+                alt[i] = 21 - alt[i]
+                d2 = read(max(alt), max(alt) + s, need, False, frm, graze)
+                if rank[d2] > rank[best]:
+                    best = d2
+            deg = best
+        return deg
+
+    help_die = icepool.d(help_sides) if helped else icepool.Die([0])
+    die = icepool.map(one, D20, D20, help_die)       # the second d20 is read only when the roller fits
+    den = die.denominator()
+    return tuple(Fraction(die.quantity(d), den) for d in (CRIT, HIT, GRAZE, MISS))
+
+
+def exact_opposed(two, helped, frm, flip, help_sides):
+    """(E2) An opposed roll: the other side's d20 + bonus is the number to meet, so the roller needs the face it shows."""
+    parts = [exact_check(t, two, helped, frm, flip, help_sides) for t in range(1, 21)]
+    return tuple(sum(p[i] for p in parts) / 20 for i in range(4))
+
+
+def check_events():
+    """(E2) Every event check the rules can ask for, against the model's check_chances and opposed_chances."""
+    bad = seen = 0
+    hs = int(M.D["HELP_DIE"])
+    for frm in (17, 18, 19, 20):
+        for two in (False, True):
+            for helped in (False, True):
+                for flip in (False, True):
+                    cases = [("need %d" % need, exact_check(need, two, helped, frm, flip, hs),
+                              M.check_chances(need, two, helped, frm, flip)) for need in range(-3, 31)]
+                    cases.append(("opposed", exact_opposed(two, helped, frm, flip, hs), M.opposed_chances(two, helped, frm, flip)))
+                    for what, want, got in cases:
+                        seen += 1
+                        if any(abs(float(w) - g) > 1e-12 for w, g in zip(want, got)):
+                            bad += 1
+                            if bad <= 10:
+                                print("DIFFERS event check %s two=%s helped=%s flip=%s crit from %s" % (what, two, helped, flip, frm))
+                                print("   icepool:", [str(w) for w in want])
+                                print("   model:  ", ["%.6f" % g for g in got])
+    print("%d event checks worked out twice (E2: the fit's two dice, the help die, a flip, opposed rolls), %d differ" % (seen, bad))
+    return bad
+
+
 def table():
     """The chance of a hit or better (a graze is not counted), a blade, crit face 20."""
     ways = (("one d20", 0, 0, 0), ("the higher of two", 1, 0, 0), ("the lower of two", -1, 0, 0),
@@ -151,5 +211,7 @@ def table():
 if __name__ == "__main__":
     if sys.argv[1:] == ["table"]:
         table()
+    elif sys.argv[1:] == ["events"]:
+        sys.exit(1 if check_events() else 0)
     else:
-        sys.exit(1 if check() else 0)
+        sys.exit(1 if check() + check_events() else 0)

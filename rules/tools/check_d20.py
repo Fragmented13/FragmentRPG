@@ -8,6 +8,7 @@ import sys, os, subprocess
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import rules_d20 as M
 from rules_d20 import D, chances, degree, MISS, GRAZE, HIT, CRIT
+DEG_NAMES = ("crit", "hit", "graze", "miss")
 
 ok = [0, 0]
 
@@ -2175,9 +2176,9 @@ M._CH.clear()
 # ---- the run's economy (E1, Dec 17): gold, the trader, doors that promise; each key off leaves the old rule
 check("the economy's keys are off: GOLD 0, DOORS 1 (today's doors), EVENTS 0, ACT_DIE 0, ACT_DMG 0",
       (D["GOLD"], D["DOORS"], D["EVENTS"], D["ACT_DIE"], D["ACT_DMG"]), (0, 1, 0, 0, 0.0))
-check("the prices and pays as written: fight 12, elite 25, mini 30, boss 50, trap 12; potion 25, food 40, reroll 30",
-      (D["PAY_FIGHT"], D["PAY_ELITE"], D["PAY_MINI"], D["PAY_BOSS"], D["PAY_TRAP"], D["P_POTION"], D["P_FOOD"], D["P_REROLL"]),
-      (12, 25, 30, 50, 12, 25, 40, 30))
+check("the prices and pays as written (E2: the party's, split): fight 12, elite 24, mini 36, boss 48, trap 12; potion 25, "
+      "food 40, reroll 30", (D["PAY_SPLIT"], D["PAY_FIGHT"], D["PAY_ELITE"], D["PAY_MINI"], D["PAY_BOSS"], D["PAY_TRAP"],
+                             D["P_POTION"], D["P_FOOD"], D["P_REROLL"]), (1, 12, 24, 36, 48, 12, 25, 40, 30))
 
 
 class Loaded:
@@ -2204,9 +2205,28 @@ def econ(kind="coop"):
 party, st = econ()
 check("a purse for each hero, none for an ally", sorted(st["gold"]), [0, 1, 2, 3])
 check("... and the solo party's one hero", sorted(econ("solo")[1]["gold"]), [0])
+D["PAY_SPLIT"] = 0
 M.earn(st, 12)
-check("a won room pays each hero its own share; the ledger counts the party's", (st["gold"], st["ledger"]["earned"]),
+check("PAY_SPLIT=0 (E1): a won room pays each hero the whole; the ledger counts the party's", (st["gold"], st["ledger"]["earned"]),
       ({0: 12, 1: 12, 2: 12, 3: 12}, 48))
+D["PAY_SPLIT"] = 1
+party, st = econ()
+M.earn(st, 12)
+check("PAY_SPLIT=1 (E2): the party's 12 split among four heroes, 3 each", (st["gold"], st["ledger"]["earned"]),
+      ({0: 3, 1: 3, 2: 3, 3: 3}, 12))
+M.earn(st, 14)
+check("... a remainder goes one each to the first heroes in seat order (14: 4 4 3 3)", st["gold"], {0: 7, 1: 7, 2: 6, 3: 6})
+_p1, _s1 = econ("solo")
+M.earn(_s1, 12)
+check("... a hero alone earns what four earn together", (_s1["gold"], _s1["ledger"]["earned"]), ({0: 12}, 12))
+M.written_party("Tank+Warrior+Mage/Wolf")
+_p3, _s3 = econ("Tank+Warrior+Mage/Wolf")
+M.give(_s3, 12)
+check("... three heroes and an ally: 4 each, the ally none", _s3["gold"], {0: 4, 1: 4, 2: 4})
+_s3["gold"] = {0: 10, 1: 30, 2: 5}
+check("take(): lost gold comes from the richest purse first, and never more than the purses hold",
+      (M.take(_s3, 35), dict(_s3["gold"]), M.take(_s3, 99), dict(_s3["gold"]), _s3["ledger"]["lost"]),
+      (35, {0: 5, 1: 0, 2: 5}, 10, {0: 0, 1: 0, 2: 0}, 45))
 st["gold"] = {0: 10, 1: 30, 2: 30, 3: 5}
 check("a ware is paid by the richest purse first (the lower seat on a tie), then the next",
       (M.spend(st, 40, "food"), st["gold"]), (True, {0: 10, 1: 0, 2: 20, 3: 5}))
@@ -2362,12 +2382,19 @@ def stub_run(kind, keys, seed=1):
 r0, s0, n0 = stub_run("coop", {})
 check("GOLD=0: no purse in the run's state, no new note, a camp gives POTION_BUY", ("gold" in r0["state"], n0,
       r0["state"]["bought"] > 0), (False, [], True))
-r1, s1, n1 = stub_run("coop", {"GOLD": 1, "FOOD_MAX": 99})
+r1, s1, n1 = stub_run("coop", {"GOLD": 1, "FOOD_MAX": 99, "PAY_SPLIT": 0, "PAY_ELITE": 25, "PAY_MINI": 30, "PAY_BOSS": 50})
 el = r1["tally"]["elite"]
 want = 4 * (12 * (r1["tally"]["plain"] - 6 + r1["tally"]["treasure"] + r1["tally"]["trap"] + r1["tally"]["shrine"]) + 25 * el + 30 * 3 + 50 * 3)
-check("GOLD=1: a normal fight pays 12 each, an elite 25, a mini-boss 30, a boss 50 (four heroes; the six big stages count as plain doors)", r1["state"]["ledger"]["earned"], want)
+check("GOLD=1 PAY_SPLIT=0 with E1's pays: a normal fight pays 12 each, an elite 25, a mini-boss 30, a boss 50 (four heroes; the six big stages count as plain doors)", r1["state"]["ledger"]["earned"], want)
 check("... the pays' notes say so by kind", sorted({x for x in n1 if x.startswith("  pays")}),
       ["  pays 12 gold each", "  pays 25 gold each", "  pays 30 gold each", "  pays 50 gold each"])
+r1b, s1b, n1b = stub_run("coop", {"GOLD": 1, "FOOD_MAX": 99})
+el = r1b["tally"]["elite"]
+check("GOLD=1 (E2): the party is paid 12 a fight, 24 an elite, 36 a mini-boss, 48 a boss, split",
+      r1b["state"]["ledger"]["earned"], 12 * (r1b["tally"]["plain"] - 6 + r1b["tally"]["treasure"] + r1b["tally"]["trap"]
+                                              + r1b["tally"]["shrine"]) + 24 * el + 36 * 3 + 48 * 3)
+check("... the notes name the party's pay", sorted({x for x in n1b if x.startswith("  pays")}),
+      ["  pays 12 gold", "  pays 24 gold", "  pays 36 gold", "  pays 48 gold"])
 check("... earned - spent = left", r1["state"]["ledger"]["earned"] - sum(r1["state"]["ledger"][w] for w in ("potion", "food", "reroll")),
       M.purse(r1["state"]))
 check("... the run starts with GOLD_FOOD_START (1) food", s1[0][1], 1)
@@ -2386,6 +2413,322 @@ check("... three doors at stages 3, 7, 12, 16, 21, 25", [int(x.split()[1]) for x
 check("... a room with no fight is not fought: fights = 27 - rooms",
       len(s4), 27 - sum(r4["tally"][k] for k in M.ROOMS))
 check("... the picks not the first door are counted", 0 <= r4["tally"]["notfirst"] <= 21, True)
+
+# ---- events on the road (E2, Dec 17): the engine on loaded dice, then each event's four outcomes
+check("the events' keys: EVENTS 0, EV_RECENT 0.25, HELP_DIE 4, EV_STATUS_TURNS 2",
+      (D["EVENTS"], D["EV_RECENT"], D["HELP_DIE"], D["EV_STATUS_TURNS"]), (0, 0.25, 4, 2))
+check("events.json holds fifteen events, and the model can play every word of it", (len(M.EVENT_DATA["events"]),
+      M.event_errors(M.EVENT_DATA)), (15, []))
+import copy as _copy
+
+
+def bad_events(change):
+    data = _copy.deepcopy(M.EVENT_DATA)
+    change(data)
+    return M.event_errors(data)
+
+
+_ev = lambda data, i: data["events"][i]
+check("the checker: an unknown word", any("word 'treasure'" in x for x in bad_events(
+    lambda d: _ev(d, 0)["answers"][0]["crit"].append({"do": "treasure"}))), True)
+check("... a miss that costs nothing", any("a miss must cost" in x for x in bad_events(
+    lambda d: _ev(d, 0)["answers"][0].update(miss=[]))), True)
+check("... an event with no answer that has no roll", any("no answer without a roll" in x for x in bad_events(
+    lambda d: _ev(d, 0)["answers"].pop(1))), True)
+check("... a line too long for a phone", any("text is one or two lines" in x for x in bad_events(
+    lambda d: _ev(d, 0).update(text=["x" * 49]))), True)
+check("... a fit that does not exist (Crusader as a class)", any("fits 'Crusader'" in x for x in bad_events(
+    lambda d: _ev(d, 0)["answers"][0]["check"]["fits"].append("Crusader"))), True)
+check("... a creature that does not exist", any("creature" in x for x in bad_events(
+    lambda d: _ev(d, 6)["answers"][0]["miss"].append({"do": "join", "name": "Dragon"}))), True)
+check("... a class or ally kind that fits under three events (the Bear out of the cart)", bad_events(
+    lambda d: _ev(d, 0)["answers"][0]["check"]["fits"].remove("Bear")), ["Bear fits 2 events (three at least)"])
+_fits = {}
+for _e in M.EVENT_DATA["events"]:
+    for _f in {f for a in _e["answers"] for f in a.get("check", {}).get("fits", [])} - {"any"}:
+        _fits[_f] = _fits.get(_f, 0) + 1
+check("each of the six classes and the three ally kinds fits three events or more (the Climber's 'any' not counted)",
+      {n: _fits.get(n, 0) >= 3 for n in ("Tank", "Warrior", "Mage", "Healer", "Ranger", "Skald", "Bear", "Wolf", "Owl")},
+      {n: True for n in ("Tank", "Warrior", "Mage", "Healer", "Ranger", "Skald", "Bear", "Wolf", "Owl")})
+# the check's reading: the spec's own odds (a check passes on a hit or a crit)
+for dc, one, two in ((12, 70.0, 91.0), (15, 55.0, 79.75), (18, 40.0, 64.0)):
+    c1, c2 = M.check_chances(dc - 5, False, False), M.check_chances(dc - 5, True, False)
+    check("DC %d passes %.2f%% on one die and %.2f%% on two (the spec's table)" % (dc, one, two),
+          (round(100 * (c1[0] + c1[1]), 6), round(100 * (c2[0] + c2[1]), 6)), (one, two))
+_c = M.check_chances(10, False, True)
+check("the help die: need 10 on one die with a d4 passes when the die shows 9, 8, 7 or 6 or more: 13.5 in 20",
+      round(_c[0] + _c[1], 9), 0.675)
+_c = M.check_chances(7, False, False)
+check("one die, DC 12: crit 5% (a 20), hit 65% (7 to 19), graze 20% (short by 4 or less: 3 to 6), miss 10% (1, 2)",
+      tuple(round(100 * x, 6) for x in _c), (5.0, 65.0, 20.0, 10.0))
+_c = M.check_chances(7, False, False, 18)
+check("... a crit face of 18: crit 15%", round(100 * _c[0], 6), 15.0)
+_o = M.opposed_chances(False, False)
+check("an opposed roll: our face meets theirs (a natural 1 always misses): 209 of 400 pass",
+      round(400 * (_o[0] + _o[1]), 6), 209.0)
+check("each degree read off the die: a 20 crits, the need hits, short by 4 grazes, short by 5 misses, a 1 misses",
+      [M.check_degree((f,), 0, 7, 20, False)[0] for f in (20, 7, 3, 2, 1)], [CRIT, HIT, GRAZE, MISS, MISS])
+check("... two dice keep the higher; the help die is added to the face, not to the die (a 19 with a d4 is no crit)",
+      (M.check_degree((2, 9), 0, 7, 20, False)[0], M.check_degree((19,), 4, 7, 20, False)[0],
+       M.check_degree((1,), 4, 2, 20, False)[0]), (HIT, HIT, MISS))
+check("a flip lifts a graze or a miss: a 5 short by 2 turns to a 16 (a hit); a hit is not flipped for a crit",
+      (M.check_degree((5,), 0, 7, 20, True), M.check_degree((7,), 0, 7, 20, True), M.check_degree((5,), 0, 7, 20, False)),
+      ((HIT, 0), (HIT, None), (GRAZE, None)))
+check("... of two dice, the one whose flip lifts most (a 3 and a 2: the 2's flip is a 19, the 3's an 18; crit face 19)",
+      M.check_degree((3, 2), 0, 14, 19, True), (CRIT, 1))
+
+
+def ev_party(kind="coop", food=1, pots=0, dice=3, gold=100):
+    D.update(GOLD=1, DOORS=2, EVENTS=1, CARDS=1)
+    party = M.make_party(kind, 1)
+    st = dict(potions=pots, food=food, bought=0, cards={}, dice=dice, breathed=False)
+    st.update(M.econ_state(party))
+    st.update(M.ev_state())
+    M.give(st, gold)
+    for p in party:
+        p.hp = p.max_hp // 2
+        p.flips = 0
+    return party, st
+
+
+def ev_off():
+    D.update(GOLD=0, DOORS=1, EVENTS=0, CARDS=0)
+
+
+def u20(face):
+    return (face - 1) / 20.0 + 0.001
+
+
+def faces_for(e, a, deg, r, party):
+    """Loaded units that give the degree: a 20, the need, one short, a 1 (an opposed roll's other side shows 10)."""
+    c = a["check"]
+    need = 10 if c.get("opposed") else c["dc"] - 5
+    f = {"crit": 20, "hit": need, "graze": need - 1, "miss": 1}[deg]
+    units = ([u20(10)] if c.get("opposed") else []) + [u20(f)]
+    if M.ev_fits(party[r], c.get("fits", [])):
+        units.append(u20(f))
+    return units
+
+
+def observe(party, st, before):
+    nx = st["evnext"] or dict(ambush=0, elite=0, join=[], start=[])
+    return dict(gold=M.purse(st) - before["gold"], food=st["food"] - before["food"], pots=st["potions"] - before["pots"],
+                dice=st["dice"] - before["dice"], hp=[p.hp - h for p, h in zip(party, before["hp"])],
+                flips=[p.flips for p in party], ambush=nx["ambush"], elite=nx["elite"], join=nx["join"],
+                start=sorted(nx["start"]), doors=st["evdoors"], price=st["evprice"], more=dict(st["evmore"]),
+                rerolls=dict(st["rerolls"]), breathed=st["breathed"])
+
+
+def play(eid, aid, deg=None, r=1, h=None, **kw):
+    party, st = ev_party(**kw)
+    e = M.EVENT[eid]
+    a = [x for x in e["answers"] if x["id"] == aid][0]
+    before = dict(gold=M.purse(st), food=st["food"], pots=st["potions"], dice=st["dice"], hp=[p.hp for p in party])
+    lr = Loaded(units=faces_for(e, a, deg, r, party) + ([0.0] if h is not None else [])) if deg else Loaded()
+    rec = M.ev_play(e, a, r, h, party, st, lr, dict(food=0))
+    out = observe(party, st, before)
+    out["deg"] = rec["deg"]
+    ev_off()
+    return out
+
+
+# the expected changes, written out by hand from the event table (the roller is seat 1, the Warrior, unless named:
+# for a check he fits, a check whose fits name the Warrior is rolled by seat 2, the Mage). Coop, every member at half
+# health, 100 gold (25 a hero), 1 food, no potion, the Dungeon holding 3 dice, no flips.
+NONE = dict(gold=0, food=0, pots=0, dice=0, hp=[0] * 4, flips=[0] * 4, ambush=0, elite=0, join=[], start=[], doors=0,
+            price=0.0, more={}, rerolls={}, breathed=False)
+
+
+def want(**kw):
+    out = dict(NONE)
+    out.update(kw)
+    return out
+
+
+MAXHP = [p.max_hp for p in M.make_party("coop", 1)]
+
+
+def pts(share, mx):
+    """A share of health as the points the model moves: int(share x most + 0.5), healed or hurt."""
+    return 0 if not share else (1 if share > 0 else -1) * int(abs(share) * mx + 0.5)
+
+
+def hp_of(roller=0.0, each=0.0, seat=1):
+    return [pts(each, mx) + (pts(roller, mx) if i == seat else 0) for i, mx in enumerate(MAXHP)]
+
+
+ROLLER = dict(cart=2, toll=2, forge=2, bones=1, hermit=1, tunnel=1, den=1, spring=1, runaway=1, pot=1, keeper=1,
+              climber=1, shrine=1, owl=1, dicers=1)
+TABLE = {
+    ("cart", "heave"): dict(crit=want(gold=30, pots=1), hit=want(gold=30), graze=want(gold=30, hp=hp_of(-0.1, seat=2)),
+                            miss=want(hp=hp_of(-0.15, seat=2))),
+    ("toll", "bluff"): dict(crit=want(gold=10), hit=want(), graze=want(dice=1), miss=want(gold=-25)),
+    ("shrine", "kneel"): dict(crit=want(hp=hp_of(each=0.3), flips=[1, 1, 1, 1]), hit=want(hp=hp_of(each=0.2)),
+                              graze=want(hp=hp_of(each=0.2), start=[("mana", 1, -0.5)]), miss=want(start=[("mana", 1, -0.5)])),
+    ("dicers", "stake"): dict(crit=want(gold=60), hit=want(gold=40), graze=want(), miss=want(gold=-20)),
+    ("owl", "free"): dict(crit=want(doors=3), hit=want(doors=2), graze=want(doors=1, hp=hp_of(-0.1)), miss=want(ambush=1)),
+    ("forge", "whet"): dict(crit=want(start=sorted(("edge", s, None) for s in range(4)), hp=hp_of(each=0.1)),
+                            hit=want(start=sorted(("edge", s, None) for s in range(4))), graze=want(start=[("edge", 2, None)]),
+                            miss=want(start=[("status", 2, "stagger")])),
+    ("bones", "search"): dict(crit=want(food=2), hit=want(food=1), graze=want(food=1, join=["Zombie"]),
+                              miss=want(join=["Zombie", "Ghoul"])),
+    ("hermit", "listen"): dict(crit=want(more={0: 1, 1: 1, 2: 1, 3: 1}), hit=want(rerolls={0: 1, 1: 1, 2: 1, 3: 1}),
+                               graze=want(rerolls={0: 1, 1: 1, 2: 1, 3: 1}, start=sorted(("mana", s, -0.15) for s in range(4))),
+                               miss=want(start=sorted(("mana", s, -0.25) for s in range(4)))),
+    ("tunnel", "dig"): dict(crit=want(food=1), hit=want(), graze=want(hp=hp_of(each=-0.1)), miss=want(breathed=True, dice=1)),
+    ("den", "slip"): dict(crit=want(food=1), hit=want(), graze=want(join=["Wolf"]), miss=want(elite=1, join=["Wolf", "Wolf"])),
+    ("spring", "bottle"): dict(crit=want(pots=2), hit=want(pots=1), graze=want(pots=1, hp=hp_of(-0.1)),
+                               miss=want(start=[("status", 1, "chill")])),
+    ("runaway", "bargain"): dict(crit=want(price=0.5, food=1), hit=want(price=0.5), graze=want(price=0.25, dice=1),
+                                 miss=want(ambush=1)),
+    ("pot", "taste"): dict(crit=want(flips=[2, 2, 2, 2]), hit=want(flips=[1, 1, 1, 1]),
+                           graze=want(flips=[0, 1, 0, 0], start=[("status", 1, "chill")]),
+                           miss=want(start=sorted(("status", s, "chill") for s in range(4)))),
+    ("keeper", "dice"): dict(crit=want(dice=-3), hit=want(dice=-2), graze=want(dice=-1, food=-1), miss=want(dice=1)),
+    ("climber", "search"): dict(crit=want(gold=40), hit=want(gold=25), graze=want(gold=25, join=["Ghoul"]),
+                                miss=want(join=["Ghoul"], ambush=1)),
+}
+for (eid, aid), outs in TABLE.items():
+    for deg in DEG_NAMES:
+        got = play(eid, aid, deg, r=ROLLER[eid])
+        check("event %s, %s on a %s: what the table says" % (M.EVENT[eid]["name"], aid, deg),
+              (got.pop("deg"), got), (deg, outs[deg]))
+SURE = {("cart", "leave"): want(), ("toll", "pay"): want(gold=-15), ("shrine", "pass"): want(), ("dicers", "walk"): want(),
+        ("owl", "leave"): want(), ("forge", "rest"): want(hp=hp_of(each=0.1)), ("bones", "burn"): want(),
+        ("hermit", "go"): want(), ("tunnel", "round"): want(breathed=True),
+        ("den", "wake"): want(join=["Wolf", "Wolf"], food=1), ("spring", "drink"): want(hp=hp_of(each=0.3)),
+        ("runaway", "drive"): want(), ("pot", "tip"): want(), ("keeper", "feed"): want(food=-1, dice=-1),
+        ("keeper", "walk"): want(), ("climber", "bury"): want(flips=[1, 1, 1, 1])}
+for (eid, aid), w in SURE.items():
+    got = play(eid, aid)
+    check("event %s, the answer with no roll (%s): what the table says" % (M.EVENT[eid]["name"], aid),
+          (got.pop("deg"), got), (None, w))
+check("every answer of every event is checked", sorted(set(TABLE) | set(SURE)),
+      sorted((e["id"], a["id"]) for e in M.EVENT_DATA["events"] for a in e["answers"]))
+# the rope toll's miss with an empty purse: the ambush
+got = play("toll", "bluff", "miss", r=2, gold=20)
+check("the Rope Toll's miss with under 25 gold: no gold taken, an ambush next", (got["gold"], got["ambush"]), (0, 1))
+# the helper: its die is added (it lifts a graze to a hit), and it shares a roller's cost on a graze or a miss
+got = play("cart", "heave", "graze", r=2, h=3)
+check("a helper's d4 is added to the face: the cart's graze (one short) is a hit with a 1 on the help die",
+      got["deg"], "hit")
+party, st = ev_party()
+lr = Loaded(units=[u20(1), 0.0])
+M.ev_play(M.EVENT["cart"], M.EVENT["cart"]["answers"][0], 2, 3, party, st, lr, dict(food=0))
+check("... a miss's cost on the roller lands on the helper too (each -15%)",
+      [p.hp - p.max_hp // 2 for p in party], [0, 0, pts(-0.15, MAXHP[2]), pts(-0.15, MAXHP[3])])
+ev_off()
+party, st = ev_party()
+M.ev_play(M.EVENT["shrine"], M.EVENT["shrine"]["answers"][0], 1, 3, party, st, Loaded(units=[u20(1), 0.0]), dict(food=0))
+check("... a mana cost too, and the roller's gains are not shared", sorted(st["evnext"]["start"]),
+      [("mana", 1, -0.5), ("mana", 3, -0.5)])
+ev_off()
+party, st = ev_party()
+M.ev_play(M.EVENT["pot"], M.EVENT["pot"]["answers"][0], 1, 3, party, st, Loaded(units=[u20(8), 0.0]), dict(food=0))
+check("... the Witch's Pot's graze: the roller's flip is his alone, the Chill is shared",
+      ([p.flips for p in party], sorted(st["evnext"]["start"])), ([0, 1, 0, 0], [("status", 1, "chill"), ("status", 3, "chill")]))
+ev_off()
+# the draws in order: an opposed roll draws theirs first; a fit draws two; the help die last
+party, st = ev_party()
+lr = Loaded(units=[u20(12), u20(11), 0.5])
+rec = M.ev_play(M.EVENT["dicers"], M.EVENT["dicers"]["answers"][0], 1, 3, party, st, lr, dict(food=0))
+check("an opposed roll: their d20 (12), the roller's (11), the help die (a 3): 14 meets 12, a hit", (rec["deg"], lr.units), ("hit", []))
+ev_off()
+party, st = ev_party()
+notes = []
+M.NOTE = notes.append
+lr = Loaded(units=[u20(4), u20(12), 0.99])
+rec = M.ev_play(M.EVENT["cart"], M.EVENT["cart"]["answers"][0], 0, 1, party, st, lr, dict(food=0))
+M.NOTE = None
+check("a roller who fits rolls two d20 and keeps the higher, then the helper's die: the note says so",
+      (rec["deg"], notes), ("hit", ["  the road: The Sunken Cart; Heave: Tank rolls 4/12 +4 (Warrior helps) against DC 12: hit -> +30 gold"]))
+ev_off()
+# a flip on the event's die
+party, st = ev_party()
+party[1].flips = 2
+rec = M.ev_play(M.EVENT["spring"], M.EVENT["spring"]["answers"][1], 1, None, party, st, Loaded(units=[u20(6)]), dict(food=0))
+check("a flip: the Warrior's 6 (short of DC 13 by 2, a graze) turned to a 15, a hit; one flip spent",
+      (rec["deg"], rec["flipped"], party[1].flips, st["potions"]), ("hit", True, 1, 1))
+ev_off()
+# the road: the event's draw, no repeat in a run, the recent weight
+party, st = ev_party()
+tl = dict(food=0)
+lr = Loaded(picks=[0])
+M.road(party, st, lr, tl, recent={"toll", "owl"})
+check("the road's draw: one pick among the fifteen, 0.25 for each met in the run before, 1 for the rest",
+      lr.seen[0], [M.D["EV_RECENT"] if e["id"] in ("toll", "owl") else 1.0 for e in M.EVENT_DATA["events"]])
+lr = Loaded(picks=[0] * 20, units=[0.5] * 60)
+for _ in range(16):
+    M.road(party, st, lr, tl)
+check("no event twice in a run: the next draws leave out those met, and a sixteenth road is empty",
+      ([len(w) for w in lr.seen], len(tl["events"]), len({x["id"] for x in tl["events"]})), (list(range(14, 0, -1)), 15, 15))
+ev_off()
+# the simulated player's answer: the roll's worth against the sure answer's
+party, st = ev_party()
+for p in party:
+    p.hp = p.max_hp
+w = [M.ev_plan(a, party, st)[0] for a in M.EVENT["spring"]["answers"]]
+check("at full health the Rock Spring's drink is worth nothing and the bottle more", (w[0], w[1] > 0), (0.0, True))
+for p in party:
+    p.hp = p.max_hp // 3
+w = [M.ev_plan(a, party, st)[0] for a in M.EVENT["spring"]["answers"]]
+check("... at a third of its health the drink is worth more than the bottle", w[0] > w[1], True)
+r_, h_ = M.ev_plan(M.EVENT["bones"]["answers"][0], party, st)[1:]
+check("the roller: a member who fits (the Healer, for the Bone Heap)", party[r_].name, "Healer")
+check("... with nobody who fits, the best crit face, then the lower seat",
+      M.ev_roller(party, ["Owl"]), min(range(4), key=lambda s: (M.crit_from(party[s]), s)))
+party[0].hp = party[0].max_hp
+check("the helper: the healthiest other standing member", M.ev_helper(party, 3), 0)
+party[0].hp = 0
+check("... a fallen member neither rolls nor helps", (M.ev_helper(party, 3) != 0, M.ev_roller(party, ["Tank"]) != 0), (True, True))
+ev_off()
+# a fight after an event: what it left is played there, then gone
+party, st = ev_party()
+lr = Loaded()
+M.ev_word({"do": "join", "name": "Wolf"}, party, st, 1, None, dict(food=0))
+M.ev_word({"do": "status", "s": "chill", "who": "each"}, party, st, 1, None, dict(food=0))
+M.ev_word({"do": "edge", "who": "roller"}, party, st, 1, None, dict(food=0))
+M.ev_word({"do": "mana", "share": 0.5, "who": "roller"}, party, st, 1, None, dict(food=0))
+_start = st["evnext"]["start"]
+for p in party:
+    p.reset()
+M.ev_start(party, _start)
+check("the next fight's start: each member Chilled for EV_STATUS_TURNS, the roller's two dice (Anthem's flag), his mana",
+      ([p.chill for p in party], [p.anthem for p in party], round(party[1].mana / party[1].max_mana, 6)),
+      ([2, 2, 2, 2], [False, True, False, False], round(M.K["START_MANA"] + 0.5, 6)))
+ev_off()
+# a deal with a door more; the trader's cut; the fourth card
+party, st = ev_party()
+st["evdoors"] = 1
+_d = M.deal_doors(dict(stage=1), st, M.Rng(5))
+check("a door more: the deal after shows three at a stage that shows two, and the word is spent", (len(_d), st["evdoors"]), (3, 0))
+st["evprice"] = 0.5
+_g0 = M.purse(st)
+st["food"] = 0
+M.trader(party, st, "camp")
+check("the trader's cut: half price (a food 20, potions 13 each, rounded) for one visit",
+      (_g0 - M.purse(st), st["evprice"]), (20 + 13 * 3, 0.0))
+ev_off()
+D["CARDS"] = 1
+_tk = M.hero("Tank", 4)
+_s4 = dict(cards={0: {}}, knotwait={0: 0}, rerolls={}, ledger=dict(used=0), potions=0, evmore={0: 1})
+M.offer_cards(_tk, 0, 4, _s4, M.Rng(11))
+_s5 = dict(cards={0: {}}, knotwait={0: 0}, rerolls={}, ledger=dict(used=0), potions=0)
+M.offer_cards(_tk, 0, 4, _s5, M.Rng(11))
+check("a fourth card: the offer shows one more than UP_OFFER, once", (len(_s4["offers"][0][3]), len(_s5["offers"][0][3]),
+      _s4["evmore"][0]), (4, 3, 0))
+D["CARDS"] = 0
+# whole runs: EVENTS=0 deals no road; EVENTS=1 meets events, never one twice, and a road passes its stage
+r5, s5, n5 = stub_run("coop", {"GOLD": 1, "DOORS": 2})
+check("EVENTS=0: no road, no event", (r5["tally"]["road"], "events" in r5["tally"], "evnext" in r5["state"]), (0, False, False))
+_met, _n = [], 0
+for seed in range(1, 9):
+    r6, s6, n6 = stub_run("coop", {"GOLD": 1, "DOORS": 2, "EVENTS": 1, "CARDS": 1}, seed)
+    ids = [x["id"] for x in r6["tally"].get("events", [])]
+    _n += len(ids)
+    _met.append((len(ids) == len(set(ids)), len(ids) == r6["tally"]["road"], len(s6) == 27 - sum(r6["tally"][k] for k in M.ROOMS)))
+check("EVENTS=1, eight whole runs: no event twice, one event a road taken, a road is no fight", _met, [(True, True, True)] * 8)
+check("... and the runs met events (%d in eight)" % _n, _n > 8, True)
 
 # ---- the earlier states still play the same under their named sets
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

@@ -44,11 +44,14 @@ HELD = dict(AIM_BACK=1, STAGGER_SOFT=1, SPEED_FIXED=1, ONE_ROLL=1, RAISE=0.0, LE
 # the run's economy (E1, Dec 17; the run lane's spec, items 1 and 3): gold, the trader, the GOLD-time food and potion
 # values, the doors that promise (DOORS=2), the road behind EVENTS and the act's die are in the model alone until a
 # Java step ports them. DOORS itself stays exported (1, today's doors); its value 2 is the model's only
-HELD.update(GOLD=0, PAY_FIGHT=12, PAY_ELITE=25, PAY_MINI=30, PAY_BOSS=50, PAY_TRAP=12, P_POTION=25, P_FOOD=40,
+HELD.update(GOLD=0, PAY_SPLIT=1, PAY_FIGHT=12, PAY_ELITE=24, PAY_MINI=36, PAY_BOSS=48, PAY_TRAP=12, P_POTION=25, P_FOOD=40,
             P_REROLL=30, GOLD_FREE_POTIONS=0, GOLD_FOOD_START=1, GOLD_FOOD_MINI=0, P_POT_WANT=3, P_FOOD_WANT=2,
             P_REROLL_BUY=1, DOOR_W2=dict(fight=40, elite=15, road=20, trader=7, shrine=9, trap=9),
             DOOR_PAY_W=dict(gold=70, food=15, potion=15), DOOR_THREE=(3, 7), DOOR_PITY=5, EVENTS=0,
             SHRINE2_HEAL=1.0 / 3, MIN_ROOM=0.5, ACT_DIE=0)
+# events on the road (E2, Dec 17): the keys below and rules/content/events.json are the model's alone (the file is not
+# copied to the Java data) until a Java step ports the road's events
+HELD.update(EV_RECENT=0.25, HELP_DIE=4, EV_STATUS_TURNS=2)
 assert M.D["DOORS"] in (0, 1), "the Java rules play today's doors (DOORS 1) or none; DOORS=2 is the model's alone"
 # numbers that only those switches read (START: a hero starts a run in a style; the Java rules take that from the
 # game, Run.startIn, and not from rules.json)
