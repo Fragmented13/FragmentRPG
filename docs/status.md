@@ -1,7 +1,7 @@
 # Where FragmentRPG stands
 
 Rewritten whole at the end of every session and at each big step of a long one (the `log-session` skill).
-Last written: 2026-12-16, 20:02 Angel's time (he wrote "Continue" at 17:17).
+Last written: 2026-12-17, 07:45 Angel's time (his last word: 07:37, below).
 
 ## Installed in Angel's game
 - **0.5.0**, installed Dec 16 at 19:57 his time with every world closed (sha256 `5a60cf7c...8a71`, 8,588,601
@@ -56,6 +56,11 @@ Can't gointo hytale cause of that overlay you pop up with I wont be there to min
 for perms cause I wont be awake". At 14:11: "Can you get to a good stopping point, usage limit is avout to be
 reached. I will let you know when to continue"; at 17:17 he wrote "Continue".
 
+**Dec 17, 07:37**: "Alright no pc for now, would that be a problem? If so let me know if not continue". Read as:
+keep building; he was told it is no problem and what waits for the PC. **Until the PC is back nothing can be
+booted, staged or installed, and no Hytale file can be read**: a finished build is tested and held (its jar in
+`/mnt/user-data/outputs/`), and everything held is booted and installed in one go when the PC returns.
+
 Three defaults were told to him and stand unless he says otherwise:
 1. A build is tested here and booted in the PC's VM. It is installed only if its interface uses pieces already
    proven in his game, and the old jar is kept. Anything riskier is staged.
@@ -63,12 +68,17 @@ Three defaults were told to him and stand unless he says otherwise:
    "Claude's call, Dec 16" in the design doc and the old rules stay one key away in the model.
 3. Art stays basic and our own scripts. No generated art.
 
-## Agents
-Two are given work at about 20:05 (the build log says more if this file is the last thing written): S3, the
-Skald's second rule, to `a780823181a0a2093` in `/home/claude/wt/m6` (`night/m6`); R4, a card's free Strike told on
-the stage as Payback's is, to `a256901df89bd4ccc` in `/home/claude/wt/j10` (`night/j10`). Neither is merged until
-its diff is read and every check run here. A finished agent can be given more work by a message to its id while
-its saved transcript lasts; after a long pause a new task is a new agent with a whole prompt. Reports:
+## Agents (two started Dec 17 at 07:42 his time; neither merged)
+The two given work at 20:05 on Dec 16 stopped at once: the five-hour usage limit was reached. Their worktrees
+were clean, so the same two pieces went to two new agents with whole prompts (a new agent reads what it needs;
+resuming one with a long transcript costs several times more).
+
+| Branch | Worktree | Work | Report when done |
+|---|---|---|---|
+| `night/m6` | `/home/claude/wt/m6` | S3: the Skald's second rule (`docs/prompts.md`, last section), model then Java, checks, her two fixtures, readings. Agent `aaaa98ee8229f7135` | a section "S3" in `.../code/S1-REPORT.md` |
+| `night/j10` | `/home/claude/wt/j10` | R4: a card's free Strike played on the stage as Payback's Strike is, the same family checked for silence, a test that counts them over whole runs, the pace before and after. Agent `a1247d2986e138c8f` | `.../code/R4-REPORT.md` |
+
+Neither is merged until its diff is read and every check run here. Reports of the earlier work:
 `/home/claude/review-2026-12-16/code/` (`B2-REPORT.md` B1 to B4, `C5-REPORT.md` C5 to C6, `R3-REPORT.md`,
 `S1-REPORT.md`).
 
