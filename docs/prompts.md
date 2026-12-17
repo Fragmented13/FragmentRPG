@@ -1091,3 +1091,54 @@ Strike. Jeer at 1.4 read 42.3% and Dirge at 1.0 read 39.7%; a larger pool read n
    others are, for example `SEAT_LONE.Skald/Bear+Owl+Wolf`). From those rows give, by a straight line between the
    two readings either side of 66%, the seat weight that puts the Mage's seat at 66% and the four lone weights,
    then read each fitted weight once at 2,000 runs. Do not write any of them into `SETS["play"]`.
+
+## The run's economy, second step: the party's pay, then events as checks (prompt E2; Claude's call, Dec 17)
+
+**Where E1 left it** (`E1RUN-REPORT.md`; main after its merge): gold, the trader and doors that promise are in the
+model behind `GOLD` and `DOORS=2`, off and held from the export. Its readings showed the pay is wrong in kind:
+gold is paid to each hero while a potion or a food is priced for the party's stock, so four heroes end a run with
+about 1,471 gold unspent and a hero alone spends everything (the Mage alone 66.7% to 51.3%, four heroes 70.0% to
+72.7%, 300 runs).
+
+**Step 0, the party's pay** (`PAY_SPLIT` 1 the new default under `GOLD`; 0 keeps E1's pay to each hero): a fight's
+pay is the party's, split evenly among its heroes, the remainder to the first heroes in seat order; an ally
+carries none. So a hero alone and four heroes earn the same. Pays become multiples of twelve so every split is
+whole: `PAY_FIGHT` 12, `PAY_ELITE` 24, `PAY_MINI` 36, `PAY_BOSS` 48, `PAY_TRAP` 12. Every later amount of gold in
+this prompt is the party's and is split the same way. Read the four parties again with `econ_d20.py`, then at
+`P_POTION` 15 and 20, and say which price leaves each party within about 8 points of its rate without the keys.
+
+**Events on the road, as checks on the d20** (the run lane's item 2: `docs/review-2026-12-16/run/SPEC.md`; Angel
+decided long ago that an event on the road stands between fights, with gold won or lost; a check on a visible d20
+whose failure always costs something is the draft's line). Behind `EVENTS` 1, the road's door that E1 left empty:
+- An event is data (`rules/content/events.json`, a new file with its loader and a checker of its own, as the
+  cards have): a name, one line of what is seen, two or three answers, one of them with no roll. An answer with a
+  roll names its DC and who fits.
+- The check: one member rolls a d20 and adds `BONUS`; a member who fits (a class, a style or an ally by name,
+  never a stat) rolls two dice and keeps the higher; one other member may help: a d4 is added (`HELP_DIE` 4) and
+  the helper shares a failure's cost. A hero's flips work as on any die. The die is read as a blow is: a crit
+  (the roller's crit face or a natural 20), a hit (the DC or more), a graze (short by `GRAZE` or less: the hit's
+  gain with a cost), a miss (the cost).
+- No event twice in a run. Across runs an event's weight falls to `EV_RECENT` 0.25 once seen and comes back after
+  a run without it: the model's `run()` takes the seen list as an argument, and the tools pass none.
+- The outcomes use a short vocabulary, each word a function: gold (the party's), food, a potion, a share of health
+  healed or hurt (each member or the roller), a share of mana, a flip each, the Dungeon gains or loses a die, an
+  ambush or an elite at the next fight, a named creature joins the next fight, the next doors shown for what they
+  are, two dice on each hero's first blow of the next fight, a status on the party or the roller at the next
+  fight's start, a reroll or a fourth card at the next level's offer, the next trader's prices cut. A word the
+  model cannot do yet (a trinket) is left out of the event that names it, and said so.
+- The fifteen events of the spec's table, with these changes: every "gold each" is the party's gold as Step 0
+  splits it; fits that name a style or a class that does not exist (Crusader, Dawn Priest, Juggernaut, Ice Mage,
+  "Luck 6+") are replaced by what exists, so that each of the six classes and each of the three ally kinds fits
+  at least three events; names are our own.
+- The simulated player: which answer it takes (the roll's expected gain against the sure answer, by the party's
+  state), who rolls (a member who fits, else the best crit face), who helps (the member with the most health to
+  share a cost). Written down as rules.
+- Draws: each new draw's place in the description's order. With `EVENTS=0` no draw moves and every fixture is
+  byte for byte.
+- Checks on loaded dice for the engine (each degree's outcome, the fit's two dice, the help die and the shared
+  cost, a flip, no repeat, the recent weight) and one for each event's four outcomes; two fixtures (`run_log_events`
+  seeds 1 and 2, `run_lines_events` 100 runs, both `SET=play GOLD=1 DOORS=2 EVENTS=1`, coop and solo) with their
+  README lines; everything new held from the export; nothing under `src/`.
+- Readings (300 runs, the four parties of E1): clear rate and minutes; events met a run; each answer's share (over
+  85% is a false choice: list those events); each degree's share; gold, food, health and potions in and out by
+  event; what an event costs or pays on average against the fight it stands in for. No retune.
