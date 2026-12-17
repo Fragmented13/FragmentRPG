@@ -42,17 +42,26 @@ class BarTest {
         KR.set("RANGER", 1);
     }
 
+    /** (R6) The rules with the Skald on, for the parties she is in; a copy. */
+    private static final Rules KS = Rules.defaults().copy();
+
+    static {
+        KS.set("SKALD", 1);
+    }
+
     /** The parties every fight is played with: the model's four, and (R3) the Ranger alone with three and in a party of four. */
     private static final List<String> KINDS = new ArrayList<>(Parties.names());
 
     static {
         KINDS.add("Ranger/Bear+Wolf+Owl");
         KINDS.add("Tank+Warrior+Ranger+Healer");
+        KINDS.add("Skald/Bear+Wolf+Owl");       // (R6) and the Skald alone with three and in the Mage's seat
+        KINDS.add("Tank+Warrior+Skald+Healer");
     }
 
     /** The rules a party plays under: KR when the Ranger is in it. */
     private static Rules rules(String kind) {
-        return kind.contains("Ranger") ? KR : K;
+        return kind.contains("Ranger") ? KR : kind.contains("Skald") ? KS : K;
     }
     private static final RulesData D = RulesData.defaults();
     private static final Actions A = Actions.defaults();
@@ -387,19 +396,23 @@ class BarTest {
         for (UnitDef d : D.allies()) units.add(Unit.ally(K, d, 15));
         Unit ranger = Unit.hero(KR, D.hero("Ranger"), 15);         // (R3) and every skill she may learn, carried or not
         units.add(ranger);
+        Unit skald = Unit.hero(KS, D.hero("Skald"), 15);           // (R6) and hers, carried or not (War Chant is let go at 9)
+        units.add(skald);
         int checked = 0;
         for (Unit u : units) {
             List<Skill> skills = new ArrayList<>(u.kit);
-            if (u == ranger) for (UnitDef.Learn l : u.def.kit) if (!skills.contains(l.skill)) skills.add(l.skill);
+            if (u == ranger || u == skald) for (UnitDef.Learn l : u.def.kit) if (!skills.contains(l.skill)) skills.add(l.skill);
             if (u.sig != null) skills.add(u.sig);
             for (Skill s : skills) {
-                Actions.Plan p = A.plan(u == ranger ? KR : K, u, s, false, 1.0);
+                Rules ku = u == ranger ? KR : u == skald ? KS : K;
+                Actions.Plan p = A.plan(ku, u, s, false, 1.0);
+                if (u == skald) assertTrue(!p.reach.equals("dash"), "the Skald's " + s.name + " runs");
                 if (u == ranger) assertTrue(!p.reach.equals("dash"), "the Ranger's " + s.name + " runs");
                 String what = u.name + "'s " + s.name + " (" + p.length() + " ms)";
                 if (s == u.sig) {               // up to 5.5 s the first time in a fight, 3 s after
                     assertTrue(p.length() <= 5500, what);
                     assertTrue(p.title, what + " has no title");
-                    assertTrue(A.plan(u == ranger ? KR : K, u, s, true, 1.0).length() <= 3000, what + " again");
+                    assertTrue(A.plan(ku, u, s, true, 1.0).length() <= 3000, what + " again");
                 } else if (s.strike) {          // 1.64 s as a caster's bolt (a flight of 0.36 s, Dec 9); 1.78 s when the striker runs in
                     assertEquals(p.reach.equals("dash") ? 1780 : 1640, p.length(), what);
                     assertEquals(p.reach.equals("dash") ? 500 : 360, p.travel, what + ": a run is never a blink, nor is a bolt");
@@ -431,6 +444,46 @@ class BarTest {
     }
 
     /** What every plan has to be, whatever the skill: a readable wind-up, and hits that fit their window and their holds. */
+    /**
+     * (R6) A move a Refrain answers grows by one short beat (actions.json small.refrain) and stays inside the tab's budget:
+     * a Signature 5.5 s, an attack on one enemy 2.4 s, any other 2.7 s, or its own plan where that is longer; the beat
+     * comes out of the settle where it would pass. Over every fight of the Skald's two parties.
+     */
+    @Test
+    void aRefrainAddsOneShortBeatInsideTheBudget() {
+        int[] seen = {0};
+        int beat = A.small("refrain", 1.0);
+        assertTrue(beat >= 300 && beat <= 500, "a short beat: " + beat);
+        for (String kind : List.of("Skald/Bear+Wolf+Owl", "Tank+Warrior+Skald+Healer")) {
+            for (int stage : STAGES) {
+                for (long seed = 1; seed <= 6; seed++) {
+                    Played p = play(kind, stage, seed, null, null);
+                    for (Segment seg : p.segments) {
+                        for (Beat b : seg.beats) {
+                            int rolls = 0;
+                            for (Cue c : in(seg, b)) if (c.kind == Cue.Kind.PANEL && c.what.equals("roll")) rolls++;
+                            if (rolls < 2) continue;
+                            Skill s = null;
+                            for (Skill k : b.unit.kit) if (k.name.equals(b.move)) s = k;
+                            if (b.unit.sig != null && b.unit.sig.name.equals(b.move)) s = b.unit.sig;
+                            if (s == null && b.move.equals("Strike")) s = D.strike();
+                            if (s == null) continue;        // an enemy's (no Refrain answers one) or a move by another name
+                            Actions.Plan plan = A.plan(KS, b.unit, s, false, 1.0);
+                            boolean sig = s == b.unit.sig;
+                            int cap = Math.max(sig ? 5500 : s.kind == Skill.Kind.ATTACK && s.target == Skill.Target.ONE ? 2400 : 2700, plan.length());
+                            String what = kind + ", stage " + stage + ", seed " + seed + ": " + b + " (plan " + plan.length() + ")";
+                            assertTrue(b.length <= cap, what + ": past its budget of " + cap);
+                            assertTrue(b.length <= plan.length() + beat, what + ": more than one beat longer than its plan");
+                            seen[0]++;
+                        }
+                    }
+                }
+            }
+        }
+        assertTrue(seen[0] > 50, "only " + seen[0] + " Refrains in these fights");
+        System.out.println("BarTest: " + seen[0] + " moves a Refrain answered, each inside its budget");
+    }
+
     private static void shape(Actions.Plan p, String what) {
         assertTrue(p.windup >= 300, what + ": wind-up " + p.windup);
         for (int n = 1; n <= 6; n++) {
