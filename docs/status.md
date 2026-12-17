@@ -25,10 +25,10 @@ Last written: 2026-12-17, 09:25 Angel's time (his last word: 07:37, below).
 - **In a run**: alone, the class (Tank, Warrior, Mage, Healer, Ranger), a style if one is unlocked, the company
   (Mixed, Wolves, Pack, Bears); `/rpg run coop` asks only the style and plays the four first classes. At every even
   level each hero picks one of three cards; after a mini-boss or boss a skill may evolve.
-- `/rpg fight [coop]`, `/rpg stage`, `/rpg check <n>`, `/rpg skip <stage>`, `/rpg win`, `/rpg stop` as before; the
-  testers' tools need `fragment.rpg.admin`, which his user holds in RPGTEST.
-- The game is Hytale 0.8.1 since Dec 12. 0.8.2 is out; the pom builds against 0.8.1.
-- Last version seen in his game by Claude: 0.1.49 (Dec 13). Seven builds since are booted and not seen.
+- `/rpg fight [coop]`, `/rpg stage`, `/rpg check <n>`, `/rpg skip <stage>`, `/rpg win`, `/rpg stop` as before
+  (the testers' tools need `fragment.rpg.admin`, which his user holds in RPGTEST).
+- The game is Hytale 0.8.1 since Dec 12 (0.8.2 is out; the pom builds against 0.8.1). Last version seen in his
+  game by Claude: 0.1.49 (Dec 13); seven builds since are booted and not seen.
 
 ## Measured, what is installed (Java simulator, 0.5.0's `play.json`; Dec 16 evening)
 `tune 2000 play`: four heroes 69.4% in 104 simulated minutes, without a healer 64.2%. A hero alone, in the order
@@ -70,10 +70,10 @@ keep building; he was told it is no problem and what waits for the PC. **Until t
 booted, staged or installed, and no Hytale file can be read**: a finished build is tested and held, and the
 newest held build is booted and installed when the PC returns.
 
-Three defaults were told to him and stand: (1) a build is tested here and booted in the PC's VM, installed only
-if its interface uses pieces already proven in his game, the old jar kept, anything riskier staged; (2) his standing
-calls stay unless the review shows a strong reason, and a call made without him is written as "Claude's call" in
-the design doc with the old rules one key away in the model; (3) art stays basic and our own scripts.
+Three defaults told to him stand: (1) a build is tested here and booted in the PC's VM, installed only if its
+interface uses pieces proven in his game, the old jar kept, anything riskier staged; (2) his standing calls stay,
+and a call made without him is written as "Claude's call" in the design doc with the old rules one key away;
+(3) art stays basic and our own scripts.
 
 ## Agents (three at work on Dec 17; none of these merged)
 New agents with whole prompts each time: resuming one with a long transcript costs several times more.
@@ -84,11 +84,10 @@ New agents with whole prompts each time: resuming one with a long transcript cos
 | `night/e1` | `/home/claude/wt/e1` | E2 (`docs/prompts.md`, last section): `PAY_SPLIT`, then fifteen events as checks, model only, held from the export, no retune. Agent `adb8cd43393d85e5b` | `.../code/E2RUN-REPORT.md` |
 | `night/k3` | `/home/claude/wt/k3` | K4: pictures for every creature's and ally's move that shows the Mage's staff by fallback (Burst and Earthsplitter first), wired in `look.json`, the fallback test widened. Agent `a8059a52833e5e122` | `.../code/K4-REPORT.md` |
 
-Reports of the earlier work are in `/home/claude/review-2026-12-16/code/`. Before any merge: read the diff,
-`mvn -o -q package` from fresh reports, `check_d20.py`, `export_d20.py --check`, `odds_d20.py` (15 minutes or
-more under load; skip it only when no file under `rules/` changed). A change to the played set makes its eleven
-fixtures again (`rules/results/d20/README.md` has the commands), and tests that lean on `Rules.play()` may hold
-its old content.
+Reports are in `/home/claude/review-2026-12-16/code/`. Before any merge: read the diff, `mvn -o -q package` from
+fresh reports, `check_d20.py`, `export_d20.py --check`, `odds_d20.py` (15 minutes or more under load; skipped
+only when no file under `rules/` changed). A change to the played set makes its eleven fixtures again
+(`rules/results/d20/README.md`), and tests that lean on `Rules.play()` may hold its old content.
 
 ## Next, in order
 1. **The Skald**: S4's hand-back, then her numbers decided, her cards (C7, C8), her moves on the stage (a class
