@@ -3615,6 +3615,29 @@ def door_worth(door, party, state):
     return 1.0
 
 
+def room(door, party, state, rng, tally):
+    """DOORS=2: a room with no fight. A trap: today's check (one d20); failed, it hurts each standing member TRAP_HURT
+    of its health (never under 1); passed, it pays each hero PAY_TRAP (with GOLD). A shrine: SHRINE2_HEAL of each
+    standing member's health back. A trader: the trader (with GOLD). The road: nothing yet (EVENTS)."""
+    if door == "trap":
+        passed = d20(rng) + D["BONUS"] >= D["TRAP_DC"]
+        if passed:
+            if D["GOLD"]:
+                earn(state, int(D["PAY_TRAP"]))
+        else:
+            for u in party:
+                if u.hp > 0:
+                    u.hp = max(1, u.hp - int(D["TRAP_HURT"] * u.max_hp + 0.5))
+        tally["trap_pass"] = tally.get("trap_pass", 0) + passed
+        NOTE and NOTE("  trap: %s" % ("passed" if passed else "failed"))
+    elif door == "shrine":
+        for p in party:
+            if p.hp > 0:
+                p.hp = min(p.max_hp, p.hp + int(D["SHRINE2_HEAL"] * p.max_hp + 0.5))
+    elif door == "trader" and D["GOLD"]:
+        trader(party, state, "road")
+
+
 def pick_door2(shown, party, state):
     """The door of greatest worth; the first shown on a tie."""
     ws = [door_worth(d, party, state) for d in shown]
@@ -3949,23 +3972,7 @@ def run(kind, rng, fails_allowed=2, seen=None):
         tally[door] += 1
         if door in ROOMS and D["DOORS"] == 2:              # a room with no fight: the stage is passed by it
             mins += D["MIN_ROOM"]
-            if door == "trap":          # today's check; failed, it hurts the party, passed, it pays gold
-                passed = d20(rng) + D["BONUS"] >= D["TRAP_DC"]
-                if passed:
-                    if D["GOLD"]:
-                        earn(state, int(D["PAY_TRAP"]))
-                else:
-                    for u in party:
-                        if u.hp > 0:
-                            u.hp = max(1, u.hp - int(D["TRAP_HURT"] * u.max_hp + 0.5))
-                tally["trap_pass"] = tally.get("trap_pass", 0) + passed
-                NOTE and NOTE("  trap: %s" % ("passed" if passed else "failed"))
-            elif door == "shrine":
-                for p in party:
-                    if p.hp > 0:
-                        p.hp = min(p.max_hp, p.hp + int(D["SHRINE2_HEAL"] * p.max_hp + 0.5))
-            elif door == "trader" and D["GOLD"]:
-                trader(party, state, "road")
+            room(door, party, state, rng, tally)
             fought = False
         else:
             fought = True

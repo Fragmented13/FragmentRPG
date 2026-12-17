@@ -1990,6 +1990,221 @@ check("... War Chant's worth grows with the Verses it adds, and is nothing at a 
        M.verse_value(sg, [tk_, sg], fz, 0)), (True, True, 0.0))
 D["SKALD"] = 0
 
+# ---- the run's economy (E1, Dec 17): gold, the trader, doors that promise; each key off leaves the old rule
+check("the economy's keys are off: GOLD 0, DOORS 1 (today's doors), EVENTS 0, ACT_DIE 0, ACT_DMG 0",
+      (D["GOLD"], D["DOORS"], D["EVENTS"], D["ACT_DIE"], D["ACT_DMG"]), (0, 1, 0, 0, 0.0))
+check("the prices and pays as written: fight 12, elite 25, mini 30, boss 50, trap 12; potion 25, food 40, reroll 30",
+      (D["PAY_FIGHT"], D["PAY_ELITE"], D["PAY_MINI"], D["PAY_BOSS"], D["PAY_TRAP"], D["P_POTION"], D["P_FOOD"], D["P_REROLL"]),
+      (12, 25, 30, 50, 12, 25, 40, 30))
+
+
+class Loaded:
+    """Loaded dice for the economy: unit() gives the next of units (0.0 when none is left) and pick() records its
+    weights and gives the next of picks."""
+    def __init__(self, units=(), picks=()):
+        self.units, self.picks, self.seen = list(units), list(picks), []
+
+    def unit(self):
+        return self.units.pop(0) if self.units else 0.0
+
+    def pick(self, weights):
+        self.seen.append(list(weights))
+        return self.picks.pop(0)
+
+
+def econ(kind="coop"):
+    party = M.make_party(kind, 1)
+    st = dict(potions=0, food=1, bought=0, cards={}, dice=0)
+    st.update(M.econ_state(party))
+    return party, st
+
+
+party, st = econ()
+check("a purse for each hero, none for an ally", sorted(st["gold"]), [0, 1, 2, 3])
+check("... and the solo party's one hero", sorted(econ("solo")[1]["gold"]), [0])
+M.earn(st, 12)
+check("a won room pays each hero its own share; the ledger counts the party's", (st["gold"], st["ledger"]["earned"]),
+      ({0: 12, 1: 12, 2: 12, 3: 12}, 48))
+st["gold"] = {0: 10, 1: 30, 2: 30, 3: 5}
+check("a ware is paid by the richest purse first (the lower seat on a tie), then the next",
+      (M.spend(st, 40, "food"), st["gold"]), (True, {0: 10, 1: 0, 2: 20, 3: 5}))
+check("... and not at all when the purses together hold less", (M.spend(st, 99, "food"), st["gold"]),
+      (False, {0: 10, 1: 0, 2: 20, 3: 5}))
+# the trader: the three wares, their prices, the one food a visit, the order
+party, st = econ("solo")
+st["gold"][0], st["food"] = 1000, 0
+got = M.trader(party, st, "camp")
+check("the trader with gold enough and no food: a food first, potions up to three, no second food, no reroll without CARDS",
+      (got, st["potions"], st["food"], st["gold"][0], st["bought"]), (["food", "potion", "potion", "potion"], 3, 1, 1000 - 40 - 75, 3))
+check("... the ledger by ware", (st["ledger"]["food"], st["ledger"]["potion"], st["ledger"]["reroll"], st["ledger"]["foods"]),
+      (40, 75, 0, 1))
+party, st = econ("solo")
+st["gold"][0], st["food"], st["potions"] = 1000, 1, 3
+check("a food while the stock is under two, one a visit", (M.trader(party, st, "camp"), st["food"]), (["food"], 2))
+check("... and none at two", (M.trader(party, st, "camp"), st["food"]), ([], 2))
+party, st = econ("solo")
+st["gold"][0], st["food"], st["potions"] = 60, 0, 0
+check("short of gold: the food first (40), then a potion it cannot pay (20 left)",
+      (M.trader(party, st, "camp"), st["gold"][0]), (["food"], 20))
+D["CARDS"] = 1
+party, st = econ("coop")
+st["gold"] = {0: 100, 1: 0, 2: 0, 3: 0}
+st["food"], st["potions"] = 2, 3
+st["cards"] = {0: {"x": 1}, 2: {"y": 1}}
+check("with CARDS: a reroll (30) for each hero who holds a card and none, while the purses pay",
+      (M.trader(party, st, "camp"), st["rerolls"], st["gold"][0]), (["reroll for Tank", "reroll for Mage"], {0: 1, 2: 1}, 40))
+check("... and no second for a hero who holds one", M.trader(party, st, "camp"), [])
+D["CARDS"] = 0
+# a card offer that builds on nothing is dealt again with a reroll
+check("an offer builds on nothing: the hero holds a card, no slot is a rank more, a knot or of a held tag",
+      [M.builds_on_nothing(sl, gt, tg) for sl, gt, tg in (
+          ([{"id": "a", "kind": "up", "tag": "t1"}], {"b": 1}, {"t2"}),
+          ([{"id": "a", "kind": "up", "tag": "t1"}], {}, set()),
+          ([{"id": "b", "kind": "up", "tag": "t1"}], {"b": 1}, {"t2"}),
+          ([{"id": "a", "kind": "knot", "tag": "t1"}], {"b": 1}, {"t2"}),
+          ([{"id": "a", "kind": "up", "tag": "t2"}], {"b": 1}, {"t2"}))], [True, False, False, False, False])
+D["CARDS"] = D["GOLD"] = 1
+keep_bon = M.builds_on_nothing
+M.builds_on_nothing = lambda slots, got, tags: True
+_tk = M.hero("Tank", 4)
+_mine = [c for c in M.CARD_DATA["cards"] if c["cls"] == "Tank" and c["kind"] == "up"]
+_st = dict(cards={0: {_mine[0]["id"]: 1}}, knotwait={0: 0}, rerolls={0: 1}, ledger=dict(used=0), potions=0)
+_r1 = M.Rng(11)
+M.offer_cards(_tk, 0, 4, _st, _r1)
+_st2 = dict(cards={0: {_mine[0]["id"]: 1}}, knotwait={0: 0}, rerolls={0: 0}, ledger=dict(used=0), potions=0)
+_r2 = M.Rng(11)
+M.offer_cards(_tk, 0, 4, _st2, _r2)
+check("a reroll is spent once, the offer recorded once, and its deal draws again (the dice run on further)",
+      (_st["rerolls"][0], _st["ledger"]["used"], len(_st["offers"]), len(_st2["offers"]), _r1.s != _r2.s), (0, 1, 1, 1, True))
+M.builds_on_nothing = keep_bon
+D["CARDS"] = D["GOLD"] = 0
+# the doors that promise: kinds, pays, never twice, a third at stages 3 and 7, the pity, the road behind EVENTS
+_party, _st = econ("solo")
+_rng = M.Rng(3)
+pairs = [M.deal_doors(dict(stage=s), _st, _rng) for s in range(1, 2001)]
+check("a deal never shows one kind twice", all(len({d[0] for d in sh}) == len(sh) for sh in pairs), True)
+check("three doors at an act's stages 3 and 7, two elsewhere",
+      sorted({((s - 1) % 9 + 1, len(sh)) for s, sh in zip(range(1, 2001), pairs)}),
+      [(1, 2), (2, 2), (3, 3), (4, 2), (5, 2), (6, 2), (7, 3), (8, 2), (9, 2)])
+check("EVENTS=0: the road is never dealt", any(d[0] == "road" for sh in pairs for d in sh), False)
+check("... the five kinds each show", sorted({d[0] for sh in pairs for d in sh}), ["elite", "fight", "shrine", "trader", "trap"])
+check("each kind shows its pay: a fight gold, food or a potion, an elite food and gold, a trap gold, the rest none",
+      sorted({(d[0], d[1]) for sh in pairs for d in sh}, key=str),
+      sorted({("fight", "gold"), ("fight", "food"), ("fight", "potion"), ("elite", "food+gold"), ("trap", "gold"),
+              ("trader", None), ("shrine", None)}, key=str))
+D["EVENTS"] = 1
+_party, _st = econ("solo")
+check("EVENTS=1: the road is dealt", any(d[0] == "road" for s in range(1, 300) for d in M.deal_doors(dict(stage=s), _st, _rng)), True)
+D["EVENTS"] = 0
+_party, _st = econ("solo")
+lr = Loaded(picks=[0, 0, 0])            # a fight (whose pay is the next pick: gold) and then an elite
+shown = M.deal_doors(dict(stage=1), _st, lr)
+check("draws, door by door: a kind among five (40 15 7 9 9), a fight's pay (70 15 15), the next kind among the four left",
+      (shown, lr.seen), ([("fight", "gold"), ("elite", "food+gold")], [[40, 15, 7, 9, 9], [70, 15, 15], [15, 7, 9, 9]]))
+check("the pity: a kind not shown counts a deal, a kind shown is seen for the run",
+      _st["pity"], dict(fight=None, elite=None, road=0, trader=1, shrine=1, trap=1))
+lr = Loaded(picks=[1, 1])
+check("... and weighs DOOR_PITY (5) more for each: trader 7+5, shrine 9+5, trap 9+5 (an elite, then a trader)",
+      (M.deal_doors(dict(stage=2), _st, lr), lr.seen),
+      ([("elite", "food+gold"), ("trader", None)], [[40, 15, 12, 14, 14], [40, 12, 14, 14]]))
+check("... the trader shown at last stops counting; the others go on",
+      _st["pity"], dict(fight=None, elite=None, road=0, trader=None, shrine=2, trap=2))
+# a trap: today's check, and gold only when passed
+D["GOLD"] = 1
+for face, want in ((7, True), (6, False)):        # d20 + 5 against 12: a 7 passes, a 6 fails
+    _party, _st = econ("solo")
+    lr = Loaded(units=[(face - 1) / 20.0 + 0.001])
+    hp0 = [p.hp for p in _party]
+    tl = {}
+    M.room("trap", _party, _st, lr, tl)
+    check("a trap on a %d: %s" % (face, "passed, PAY_TRAP to each hero, nobody hurt" if want else "failed, no gold, each member hurt"),
+          (tl["trap_pass"], _st["gold"][0], [p.hp for p in _party] == hp0),
+          (1, 12, True) if want else (0, 0, False))
+check("a trap's pass chance read by the simulated player: d20 + 5 against 12 is 70%", M.trap_pass(), 0.7)
+_party, _st = econ("solo")
+for p in _party:
+    p.hp = p.max_hp // 2
+M.room("shrine", _party, _st, Loaded(), {})
+check("a shrine: a third of each member's health back, no draw",
+      [p.hp for p in _party], [p.max_hp // 2 + int(p.max_hp / 3.0 + 0.5) for p in _party])
+_party, _st = econ("solo")
+_st["gold"][0] = 50
+M.room("trader", _party, _st, Loaded(), {})
+check("a trader on the road sells as at camp", (_st["potions"], _st["food"], _st["gold"][0]), (2, 1, 0))
+D["GOLD"] = 0
+# the simulated player's door
+_party, _st = econ("solo")
+check("door worth: a shrine by missing health; at full health 1", M.door_worth(("shrine", None), _party, _st), 1.0)
+for p in _party:
+    p.hp = p.max_hp // 2
+check("... at half health about 3", round(M.door_worth(("shrine", None), _party, _st), 1), 3.0, 0.1)
+check("... a trap by its pass chance and the party's health (hurt: 1 - 0.3 x 1.5)", M.door_worth(("trap", "gold"), _party, _st),
+      1.0 - 0.3 * 1.5, 1e-9)
+check("... an elite only when the party is at 75% or more", M.door_worth(("elite", "food+gold"), _party, _st), -1.0)
+check("... the first door on a tie", M.pick_door2([("fight", "gold"), ("fight", "gold")], _party, _st), 0)
+D["GOLD"] = 1
+_st["gold"][0] = 0
+check("... gold short of the wants is worth 0.6 on a fight, a trader with an empty purse 0.5",
+      (M.door_worth(("fight", "gold"), _party, _st), M.door_worth(("trader", None), _party, _st)), (1.6, 0.5))
+_st["gold"][0] = 1000
+check("... gold beyond them 0.1, a trader that can sell a want 1.8",
+      (M.door_worth(("fight", "gold"), _party, _st), M.door_worth(("trader", None), _party, _st)), (1.1, 1.8))
+D["GOLD"] = 0
+
+
+# whole runs with every fight won at once (a real fight's result, kept): what each room pays, what a camp gives
+def stub_run(kind, keys, seed=1):
+    keep = {k: D[k] for k in keys}
+    keepK = dict(M.K)
+    D.update(keys)
+    real = M.fight
+    proto = real(M.make_party("solo", 1), M.encounter(M.plan()[0], M.Rng(1), 1), M.Rng(1), {"potions": 0})
+    seen_st = []
+
+    def won(party, foes, rng, state=None, log=None, ambush=False):
+        seen_st.append((foes[0].stage, state["food"], state["dice"], state["potions"]))
+        return dict(proto, win=True, deeds=set(), cdeeds={})
+    M.fight = won
+    notes = []
+    M.NOTE = notes.append
+    try:
+        r = M.run(kind, M.Rng(seed), 2)
+    finally:
+        M.fight, M.NOTE = real, None
+        D.update(keep)
+        M.K.clear()
+        M.K.update(keepK)
+    return r, seen_st, notes
+
+
+r0, s0, n0 = stub_run("coop", {})
+check("GOLD=0: no purse in the run's state, no new note, a camp gives POTION_BUY", ("gold" in r0["state"], n0,
+      r0["state"]["bought"] > 0), (False, [], True))
+r1, s1, n1 = stub_run("coop", {"GOLD": 1, "FOOD_MAX": 99})
+el = r1["tally"]["elite"]
+want = 4 * (12 * (r1["tally"]["plain"] - 6 + r1["tally"]["treasure"] + r1["tally"]["trap"] + r1["tally"]["shrine"]) + 25 * el + 30 * 3 + 50 * 3)
+check("GOLD=1: a normal fight pays 12 each, an elite 25, a mini-boss 30, a boss 50 (four heroes; the six big stages count as plain doors)", r1["state"]["ledger"]["earned"], want)
+check("... the pays' notes say so by kind", sorted({x for x in n1 if x.startswith("  pays")}),
+      ["  pays 12 gold each", "  pays 25 gold each", "  pays 30 gold each", "  pays 50 gold each"])
+check("... earned - spent = left", r1["state"]["ledger"]["earned"] - sum(r1["state"]["ledger"][w] for w in ("potion", "food", "reroll")),
+      M.purse(r1["state"]))
+check("... the run starts with GOLD_FOOD_START (1) food", s1[0][1], 1)
+check("... a camp gives no free potion: every potion bought was paid for", r1["state"]["bought"], r1["state"]["ledger"]["pots"])
+check("... a mini-boss leaves no food, a boss FOOD_BIG, an elite FOOD_ELITE", r1["tally"]["food"], el + 3)
+r2, s2, n2 = stub_run("coop", {"GOLD": 1, "GOLD_FOOD_MINI": 1, "FOOD_MAX": 99})
+check("GOLD_FOOD_MINI=1: the mini-bosses' food is back", r2["tally"]["food"], r2["tally"]["elite"] + 6)
+r3, s3, n3 = stub_run("solo", {"ACT_DIE": 1})
+check("ACT_DIE=1: the Dungeon holds a die at the first fight of acts 2 and 3; ACT_DIE=0 none",
+      ([x[2] for x in s3 if x[0] in (10, 19)], [x[2] for x in stub_run("solo", {})[1] if x[0] in (10, 19)]), ([1, 1], [0, 0]))
+r4, s4, n4 = stub_run("solo", {"GOLD": 1, "DOORS": 2})
+deals = [x for x in n4 if " doors: " in x]
+check("DOORS=2: a deal before each of the 21 normal stages, the pick named", (len(deals), r4["tally"]["deals"],
+      all(" -> " in x for x in deals)), (21, 21, True))
+check("... three doors at stages 3, 7, 12, 16, 21, 25", [int(x.split()[1]) for x in deals if x.count(" | ") == 2], [3, 7, 12, 16, 21, 25])
+check("... a room with no fight is not fought: fights = 27 - rooms",
+      len(s4), 27 - sum(r4["tally"][k] for k in M.ROOMS))
+check("... the picks not the first door are counted", 0 <= r4["tally"]["notfirst"] <= 21, True)
+
 # ---- the earlier states still play the same under their named sets
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for name in ("core", "slice1", "slice2", "slice3", "slice4"):

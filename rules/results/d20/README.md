@@ -58,6 +58,8 @@ The fixtures beside the tables, in `rules/traces/d20/` (made from the repository
 | `run_lines_bosses.txt` | `python3 rules/tools/run_lines_d20.py 100 SET=play OMEN=1 BLOAT=3 EARTHSPLIT=1 CHIEF_WILD=2 NUMB_ANY=1` |
 | `run_log_skald.txt` | `python3 rules/tools/run_log_set_d20.py SKALD=1 seeds=1,2 parties=Skald/Bear+Wolf+Owl,Tank+Warrior+Skald+Healer`: the Skald behind her key (S1), roll by roll, with every Refrain, War Chant, Tempo, Anthem and Encore (Java, after S2: `Sim runlog-set play SKALD=1 seeds=1,2 Skald/Bear+Wolf+Owl Tank+Warrior+Skald+Healer`) |
 | `run_lines_skald.txt` | `python3 rules/tools/run_lines_d20.py 100 SET=play SKALD=1 parties=Skald/Bear+Wolf+Owl,Tank+Warrior+Skald+Healer` |
+| `run_log_econ.txt` | `python3 rules/tools/run_log_set_d20.py GOLD=1 DOORS=2 seeds=1,2`: the run's economy behind its keys (E1, Dec 17), roll by roll: each deal of doors and the door taken, each room with no fight (a trap's check, a shrine, a trader on the road), each room's pay, each visit to the trader and each card reroll. The model's alone until a Java step ports gold and the doors |
+| `run_lines_econ.txt` | `python3 rules/tools/run_lines_d20.py 100 SET=play GOLD=1 DOORS=2 parties=coop,solo` (the potions column counts potions bought, free or paid) |
 | `run_log.txt` | `python3 rules/tools/run_log_d20.py 1`: one whole run of each party, fight by fight and roll by roll |
 
 The Java simulator prints each of them too (`Sim`: `trace`, `lines`, `runlog`), so `diff` shows the first line
