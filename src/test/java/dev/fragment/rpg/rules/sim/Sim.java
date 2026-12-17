@@ -260,6 +260,14 @@ public final class Sim {
                     b1.chantsCut += t.chantsCut;
                     b1.partyActions += t.partyActions;
                     b1.guards += t.guards;
+                    b1.verses += t.verses;
+                    b1.verseHits += t.verseHits;
+                    b1.versesFed += t.versesFed;
+                    b1.warChants += t.warChants;
+                    b1.tempos += t.tempos;
+                    b1.anthems += t.anthems;
+                    b1.encores += t.encores;
+                    for (int a = 0; a < 4; a++) for (int c = 0; c < 4; c++) b1.verseTurned[a][c] += t.verseTurned[a][c];
                     for (int a = 0; a < 3; a++) if (run.cleared() >= k.ACT_STAGES * (a + 1)) acts[a]++;
                     minsAll += run.minutes();
                     if (run.cleared() == total) minsFull += run.minutes();
@@ -271,6 +279,15 @@ public final class Sim {
                         + Fmt.f(minsFull / Math.max(1, acts[2]), 5, 1) + " min, any run " + Fmt.f(minsAll / n, 5, 1) + "   losses: normal "
                         + Fmt.f(100.0 * lost[0] / tot, 2, 0) + "% mini " + Fmt.f(100.0 * lost[1] / tot, 2, 0) + "% boss "
                         + Fmt.f(100.0 * lost[2] / tot, 2, 0) + "%");
+                if (k.SKALD != 0) {             // (S3) the Skald's, a run (Java's alone: the model's runs print no such line)
+                    int[][] t = b1.verseTurned;
+                    out.accept("        S3, a run: Verses spent " + Fmt.f((double) b1.verses / n, 0, 2) + " (a hit made " + Fmt.f((double) b1.verseHits / n, 0, 2)
+                            + "), fed by her hits " + Fmt.f((double) b1.versesFed / n, 0, 2) + "; turned miss>graze " + Fmt.f((double) t[0][1] / n, 0, 2)
+                            + " miss>hit " + Fmt.f((double) t[0][2] / n, 0, 2) + " miss>crit " + Fmt.f((double) t[0][3] / n, 0, 2)
+                            + " graze>hit " + Fmt.f((double) t[1][2] / n, 0, 2) + " graze>crit " + Fmt.f((double) t[1][3] / n, 0, 2)
+                            + "; War Chants " + Fmt.f((double) b1.warChants / n, 0, 2) + " Tempos " + Fmt.f((double) b1.tempos / n, 0, 2)
+                            + " Anthems " + Fmt.f((double) b1.anthems / n, 0, 2) + " Encores " + Fmt.f((double) b1.encores / n, 0, 2));
+                }
                 if (k.omens() || k.AURA == 2 || k.CHIEF_WILD == 2) {      // (B1) what the Omens did, and Guard's share of the party's actions
                     out.accept("        B1, a run: Omens " + Fmt.f((double) b1.omens / n, 0, 2) + " (Bursts " + Fmt.f((double) b1.bloats / n, 0, 2)
                             + "), broken by pips " + Fmt.f((double) b1.omenPips / n, 0, 2) + ", by a Stagger " + Fmt.f((double) b1.omenStaggers / n, 0, 2)

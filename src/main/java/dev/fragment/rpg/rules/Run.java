@@ -68,6 +68,12 @@ public final class Run {
          * not; Bloat's Bursts; Chants that held and that were cancelled; and the party's actions and Guards.
          */
         public int omens, omenPips, omenStaggers, omenLanded, omenGuarded, omenEaten, bloats, chants, chantsCut, partyActions, guards;
+        /**
+         * (S3) The Skald's, summed over the run's fights (Fight.Result's): Verses spent, those that made a hit, those her hits
+         * added; what each turned [before][after]; War Chants, Tempos, Anthems, Encores.
+         */
+        public int verses, verseHits, versesFed, warChants, tempos, anthems, encores;
+        public final int[][] verseTurned = new int[4][4];
     }
 
     public final Rules k;
@@ -435,6 +441,14 @@ public final class Run {
         tally.chantsCut += r.chantsCut;
         tally.partyActions += r.partyActions;
         tally.guards += r.guards;
+        tally.verses += r.verses;
+        tally.verseHits += r.verseHits;
+        tally.versesFed += r.versesFed;
+        tally.warChants += r.warChants;
+        tally.tempos += r.tempos;
+        tally.anthems += r.anthems;
+        tally.encores += r.encores;
+        for (int a = 0; a < 4; a++) for (int b = 0; b < 4; b++) tally.verseTurned[a][b] += r.verseTurned[a][b];
         if (!f.result.win) {
             fails++;
             lostAt.add(st.stage);

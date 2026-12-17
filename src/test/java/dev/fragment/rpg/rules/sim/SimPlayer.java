@@ -70,7 +70,8 @@ public final class SimPlayer implements Player {
         if (u.classPower == UnitDef.Power.GRIT && u.uses > 0 && k.GRIT > 0 && u.hp < Param.param(k, u, "GRIT_BELOW") * u.maxHp) return Quick.POWER;
         if (f.supplies.potions > 0 && u.hp < k.QUICK_BELOW * u.maxHp) return Quick.POTION;
         if (u.classPower == UnitDef.Power.DRAW_DEEP && u.uses > 0 && k.DRAW > 0 && u.mana < Param.param(k, u, "DRAW_BELOW") * u.maxMana) return Quick.POWER;
-        if (u.classPower == UnitDef.Power.ENCORE && u.uses > 0 && Dice.encorePays(u, f.foes)) return Quick.POWER;      // (S2)
+        if (u.classPower == UnitDef.Power.ENCORE && u.uses > 0
+                && (k.REFRAIN == 2 ? encorePays(u, f.foes, f.party) : Dice.encorePays(u, f.foes))) return Quick.POWER;      // (S2, S3)
         return Quick.NONE;
     }
 
@@ -270,13 +271,84 @@ public final class SimPlayer implements Player {
         };
     }
 
+    /** (S3, the model's struck) What a roll of u's on f with the odds c does in damage that counts (blow's sums, no kill). */
+    private double struck(Unit u, Unit f, Skill s, double[] c) {
+        double full = Dice.damage(k, u, f, s), left = f.hp + f.shield;
+        double v = 0.0;
+        v += c[0] * Math.min(full * Dice.critMean(k, u, c), left);
+        v += c[1] * Math.min(full, left);
+        v += c[2] * Math.min(full * k.GRAZE_DMG, left);
+        return v;
+    }
+
     /**
-     * (S2) The model's verse_value: the worth of `gained` more Verses for the Skald u. For each other living party member,
-     * the chance its Strike on the enemy where it counts most lies short and a Verse lifts it, times what a hit does more
-     * than a graze; sorted from the most, the Verses she holds cover the first rolls and the new ones the next.
+     * (S3, the model's verse_gain) What a Verse adds to p's roll on f (REFRAIN 2): the roll's worth with a second die on a
+     * failure less its worth without; and the chance the roll fails (a miss or a graze). Returns {gain, chance}.
+     */
+    public double[] verseGain(Unit p, Unit f, Skill s) {
+        double[] c = Dice.odds(k, p, f, s, false);
+        return new double[]{struck(p, f, s, Dice.oddsAgain(k, p, f, s)) - struck(p, f, s, c), c[2] + c[3]};
+    }
+
+    /** (S3, the model's turns_after) The other living members in the order they act before u's next turn. */
+    static List<Unit> turnsAfter(Unit u, List<Unit> party) {
+        List<Unit> after = new ArrayList<>(), before = new ArrayList<>();
+        for (Unit p : party) {
+            if (p == u || p.hp <= 0) continue;
+            boolean later = p.order < u.order || (p.order == u.order && p.slot > u.slot);
+            (later ? after : before).add(p);
+        }
+        java.util.Comparator<Unit> turn = (a, b) -> a.order != b.order ? Integer.compare(b.order, a.order) : Integer.compare(a.slot, b.slot);
+        after.sort(turn);
+        before.sort(turn);
+        after.addAll(before);
+        return after;
+    }
+
+    /**
+     * The model's verse_value: the worth of `gained` more Verses for the Skald u. REFRAIN 2 (S3): each other living member
+     * rolls a Strike before her next turn, in turn order, on the enemy where a Verse adds most (verseGain: g, q); a new
+     * Verse is worth g of each roll times the chance that between H and H+gained-1 of the rolls before it failed (H: the
+     * Verses she holds), and one left after the round the round's gains over its failures (sum g / sum q), counted as the
+     * chance fewer than H+j rolls fail, j = 1..gained. REFRAIN 1 (S2): for each other living party member, the chance its
+     * Strike on the enemy where it counts most lies short and a Verse lifts it, times what a hit does more than a graze;
+     * sorted from the most, the Verses she holds cover the first rolls and the new ones the next.
      */
     public double verseValue(Unit u, List<Unit> party, List<Unit> foes, int gained) {
         if (gained <= 0) return 0.0;
+        if (k.REFRAIN == 2) {
+            Skill strike = data.strike();
+            int held = u.verses;
+            List<double[]> rolls = new ArrayList<>();
+            for (Unit p : turnsAfter(u, party)) {
+                double[] best = null;
+                for (Unit e : Dice.cands(k, p, strike, foes)) {
+                    if (e.hp <= 0) continue;
+                    double[] gq = verseGain(p, e, strike);
+                    if (best == null || gq[0] > best[0]) best = gq;
+                }
+                if (best != null) rolls.add(best);
+            }
+            double[] dist = {1.0};          // the chance that j of the rolls so far failed
+            double spent = 0.0, totG = 0.0, totQ = 0.0;
+            for (double[] gq : rolls) {
+                double g = gq[0], q = gq[1];
+                double room = 0.0;
+                for (int j = held; j < Math.min(held + gained, dist.length); j++) room += dist[j];
+                spent += g * room;
+                totG += g;
+                totQ += q;
+                double[] next = new double[dist.length + 1];
+                for (int j = 0; j < dist.length; j++) {
+                    next[j] += dist[j] * (1.0 - q);
+                    next[j + 1] += dist[j] * q;
+                }
+                dist = next;
+            }
+            double kept = 0.0;
+            for (int j = 1; j <= gained; j++) for (int i = 0; i < Math.min(held + j, dist.length); i++) kept += dist[i];
+            return spent + (totQ > 0 ? kept * (totG / totQ) : 0.0);
+        }
         Skill strike = data.strike();
         List<Double> w = new ArrayList<>();
         for (Unit p : party) {
@@ -295,6 +367,66 @@ public final class SimPlayer implements Player {
         double[] xs = new double[Math.max(0, to - from)];
         for (int i = from; i < to; i++) xs[i - from] = w.get(i);
         return Stats.sum(xs, xs.length);
+    }
+
+    /**
+     * (S3, the model's encore_pays at REFRAIN 2) Encore when a mini-boss or a boss stands or three enemies do, her pool is
+     * not full, and the Verses it fills are worth at least her best Strike now.
+     */
+    public boolean encorePays(Unit u, List<Unit> foes, List<Unit> party) {
+        List<Unit> live = Dice.living(foes);
+        int room = (int) Param.param(k, u, "VERSE_MAX") - u.verses;
+        if (room <= 0 || live.isEmpty() || !(anyBig(live) || live.size() >= 3)) return false;
+        Skill strike = data.strike();
+        double turn = 0.0;
+        boolean first = true;
+        for (Unit e : Dice.cands(k, u, strike, foes)) {
+            if (e.hp <= 0) continue;
+            double x = attackValue(u, e, strike, true, party);
+            if (first || x > turn) turn = x;
+            first = false;
+        }
+        return verseValue(u, party, foes, room) >= turn;
+    }
+
+    /** (S3) choose(f, u, true)'s answer: the best option's worth. */
+    private double worth;
+
+    /** (S3) The worth tempoValue found, or choose(f, u, true)'s. */
+    public double worth() {
+        return worth;
+    }
+
+    /** (S3) u's best option by worth alone (choose's worthOnly), for the checks. */
+    public double worthOf(Fight f, Unit u) {
+        choose(f, u, true);
+        return worth;
+    }
+
+    /**
+     * (S3, the model's tempo_value) Tempo (REFRAIN 2): for each other living member without one, the turn it saves, its best
+     * option's worth with the Tempo less without (nothing for one that can already pay for its best skill). The member it
+     * saves most, or null; its worth in {@link #worth}.
+     */
+    public Unit tempoValue(Fight f, Unit u) {
+        Unit who = null;
+        double most = 0.0;
+        for (Unit p : f.party) {
+            if (p == u || p.hp <= 0 || p.tempo) continue;
+            choose(f, p, true);
+            double plain = worth;
+            p.tempo = true;
+            choose(f, p, true);
+            double freed = worth;
+            p.tempo = false;
+            double w = freed - plain;
+            if (w > 0 && (who == null || w > most)) {
+                who = p;
+                most = w;
+            }
+        }
+        worth = who == null ? 0.0 : most;
+        return who;
     }
 
     /** What a Stagger takes from an enemy: the damage its next shown attack loses by the weaker roll. */
@@ -494,6 +626,14 @@ public final class SimPlayer implements Player {
 
     /** A decent player: reads the enemies' shown moves, then takes the action worth the most. */
     public Choice choose(Fight f, Unit u) {
+        return choose(f, u, false);
+    }
+
+    /**
+     * worthOnly: (S3) the best option by worth alone, before any answer to an Omen or a primer, with no Tempo weighed (the
+     * Skald's Tempo asks it of an ally); its worth goes to {@link #worth}.
+     */
+    private Choice choose(Fight f, Unit u, boolean worthOnly) {
         List<Unit> party = f.party, foes = f.foes;
         List<Unit> allies = Dice.living(party), live = Dice.living(foes);
         int n = party.size();
@@ -643,6 +783,13 @@ public final class SimPlayer implements Player {
                 case VERSE -> v = verseValue(u, party, foes, Math.min((int) Param.param(k, u, "VERSE_MAX") - u.verses,
                         (int) Param.param(k, u, "CHANT_VERSES")));          // (S2) War Chant: what the Verses it adds are worth
                 case TEMPO -> {                 // (S2) Tempo: on the ally whose dearest skill it frees is worth most
+                    if (k.REFRAIN == 2) {       // (S3) the turn it saves an ally (tempoValue)
+                        if (!worthOnly) {
+                            tgt = tempoValue(f, u);
+                            v = worth;
+                        }
+                        break;
+                    }
                     double best = 0.0;
                     for (Unit p : allies) {
                         if (p == u || p.tempo) continue;
@@ -705,6 +852,12 @@ public final class SimPlayer implements Player {
             opt[count++] = new Choice(Order.guard(), null);
         }
         if (strikeAt >= 0) val[strikeAt] += gain(k.STRIKE_FLOW * u.flow * Param.ustat(u, "flow", 1.0) * k.STRIKE_FLOW_BY.get(u.name, 1.0), bestLocked, shortBy);
+        if (worthOnly) {
+            int top = 0;
+            for (int i = 1; i < count; i++) if (val[i] > val[top]) top = i;
+            worth = val[top];
+            return opt[top];
+        }
         if (k.omens()) {                // (B1) the answer to a shown Omen comes before the usual choice, unless (B3) that
             int usual = 0;              // choice saves a member
             for (int i = 1; i < count; i++) if (val[i] > val[usual]) usual = i;

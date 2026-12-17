@@ -71,6 +71,11 @@ public final class Roll {
     double paid;
     /** (S2) The Skald's Refrain's d4 on this roll (its line says so: ", a Verse +3"); 0 for none. */
     public int verse;
+    /**
+     * (S3) The Skald's Refrain's second d20 on this roll (REFRAIN 2; its line says so: ", a Verse rolls a 14"); 0 for none.
+     * Each target reads the better of the die that stands for it and this one.
+     */
+    public int again;
     /** The dice as they lie, read against each target. */
     public List<Reading> readings;
 
@@ -110,6 +115,7 @@ public final class Roll {
             Dice.Terms t = terms[i];
             int kept = t.mode() == 0 || dice.length < 2 ? dice[0] : t.mode() > 0 ? Math.max(dice[0], dice[1]) : Math.min(dice[0], dice[1]);
             if (i > 0 && skill.restBestSide) kept = Math.max(kept, 21 - kept);     // (C3) Whirling Edge: the better side after the first
+            if (again != 0) kept = Math.max(kept, again);       // (S3) Refrain's second die: the better of the two stands
             int face = kept - chill + bless + buffs[i] - t.off();
             int deg = Dice.degree(k, kept, face, t.need(), t.spell(), holds() ? 20 : Dice.critFrom(k, actor, tgt));
             if (holds()) {
@@ -136,12 +142,13 @@ public final class Roll {
         t.follow = follow;
         t.paid = paid;
         t.verse = verse;
+        t.again = again;
         return t;
     }
 
     /** Is the kept die of this reading a turned one (Whirling Edge), for the roll's line: ", reads a N". */
     public boolean readsTurned(Reading r) {
-        if (!skill.restBestSide || readings.isEmpty() || r.target == readings.get(0).target) return false;
+        if (!skill.restBestSide || readings.isEmpty() || r.target == readings.get(0).target || r.kept == again) return false;
         for (int d : dice) if (d == r.kept) return false;
         return true;
     }
@@ -152,6 +159,7 @@ public final class Roll {
         for (int i = 0; i < dice.length; i++) b.append(i == 0 ? "" : "/").append(dice[i]);
         if (flipped != 0) b.append(", ").append(flippedBy != null ? flippedBy.name + " flips a " : "flips a ").append(flipped);
         if (verse != 0) b.append(", a Verse +").append(verse);
+        if (again != 0) b.append(", a Verse rolls a ").append(again);
         return b.toString();
     }
 }

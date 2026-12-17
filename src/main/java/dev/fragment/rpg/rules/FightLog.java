@@ -176,6 +176,15 @@ public interface FightLog {
     /** (S2) The Skald's Refrain: her d4 on a party roll, whether it made a hit, the Verses she has left. */
     default void refrain(Unit skald, int d4, boolean hit, int left) { }
 
+    /**
+     * (S3) The Skald's Refrain rolls a party roll again (REFRAIN 2): the second die, whether it stands for any target,
+     * the Verses she has left.
+     */
+    default void refrainAgain(Unit skald, int die, boolean stands, int left) { }
+
+    /** (S3) A hit or a crit of hers adds a Verse (VERSE_ON_HIT): her pool as it stands after. */
+    default void verseFed(Unit skald, int verses) { }
+
     /** (S2) War Chant or Anthem sung, Encore taken: her pool as it stands after. */
     default void verses(Unit skald, String what, int verses) { }
 

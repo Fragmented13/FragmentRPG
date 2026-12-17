@@ -94,6 +94,9 @@ public final class Fight {
          */
         /** (S2) The Skald's: Verses spent, those that made a hit, War Chants, Tempos, Anthems, Encores. */
         public int verses, verseHits, warChants, tempos, anthems, encores;
+        /** (S3) Verses her hits added; what each Verse turned, reading by reading: [the degree before][the degree after]. */
+        public int versesFed;
+        public final int[][] verseTurned = new int[4][4];
         public int steadies, killDraws, follows, weakMana, toppled, dazzles, frozen, smites, spreads, fates, placed, faceBurns, faceChills, dawnSmites;
         /**
          * (B1) Omens: shown (a Burst by Bloat too), broken by pips and by a Stagger, doing nothing on their maker's turn,
@@ -1026,7 +1029,10 @@ public final class Fight {
     /** The roll is told; a frozen swing ends it; Thread Turner may be asked (C3); then it lands. */
     private void rolled(Roll r, Key key, Unit enemy) {
         Unit att = r.actor;
-        if (att.side == Unit.PARTY && !r.holds() && !r.readings.isEmpty()) refrain(r);      // (S2) the Skald's Refrain
+        if (att.side == Unit.PARTY && !r.holds() && !r.readings.isEmpty()) {
+            if (k.REFRAIN == 2) refrainAgain(r);        // (S3) the Skald's Refrain: a failed roll rolled again
+            else refrain(r);                            // (S2) the Skald's Refrain: a d4 on a roll 1 to 4 short
+        }
         log.rolled(r);
         List<Roll.Reading> out = r.readings;
         if (Dice.iced(att) && !out.isEmpty() && out.get(0).kept <= Param.param(k, Dice.iceMage(att), "ICE_LOSE")) {      // frozen in its swing: the action is lost
@@ -1102,6 +1108,41 @@ public final class Fight {
         log.refrain(sk, v, made > 0, sk.verses);
     }
 
+    /**
+     * (S3, REFRAIN 2; the model's refrain_again) The Skald's Refrain: when a party member's attack roll misses or grazes
+     * a target (any target of a roll read by several), the first living Skald in seat order with a Verse spends one; one
+     * more d20 is drawn, once a roll, and each target reads the better of the die that stands for it and the new one. The
+     * small dice stay as drawn and the roll is read once more, so a crit, a rider and every row read the die that stands.
+     */
+    private void refrainAgain(Roll r) {
+        boolean any = false;
+        for (Roll.Reading o : r.readings) any |= o.degree < Dice.HIT;
+        if (!any) return;
+        Unit sk = null;
+        for (Unit p : r.actor.team) {
+            if (Dice.sings(p) && p.hp > 0 && p.verses > 0) {
+                sk = p;
+                break;
+            }
+        }
+        if (sk == null) return;
+        sk.verses--;
+        int n = rng.d20();
+        result.verses++;
+        List<Roll.Reading> was = r.readings;
+        r.again = n;
+        r.readings = r.read(k, r.dice);
+        boolean made = false, stands = false;
+        for (int i = 0; i < was.size(); i++) {
+            Roll.Reading o = was.get(i), x = r.readings.get(i);
+            if (o.degree < Dice.HIT && x.degree > o.degree) result.verseTurned[o.degree][x.degree]++;
+            made |= o.degree < Dice.HIT && x.degree >= Dice.HIT;
+            stands |= x.kept != o.kept;
+        }
+        if (made) result.verseHits++;
+        log.refrainAgain(sk, n, stands, sk.verses);
+    }
+
     /** The foe rows, then the blows (the rest of the model's attack()). */
     private void land(Roll r) {
         Unit att = r.actor;
@@ -1128,6 +1169,8 @@ public final class Fight {
         List<Paint.Glow> pglow = new ArrayList<>();      // (C3) the Afterglows a paint fires, played when the move is whole
         List<Unit[]> called = new ArrayList<>();           // (R2) the Follow Shots this move calls
         for (Roll.Reading o : out) if (o.degree > Dice.MISS) hitList.add(o.target);
+        boolean fed = false;                // (S3) an attack of the Skald's that hit or crit, as the roll reads after any Refrain
+        if (Dice.sings(att)) for (Roll.Reading o : out) fed |= o.degree >= Dice.HIT;
         int[] dealt = new int[out.size()];
         for (int idx = 0; idx < out.size(); idx++) {
             Roll.Reading o = out.get(idx);
@@ -1364,6 +1407,11 @@ public final class Fight {
                 c.deg = deg;
                 paint.paint(att, c, "post");
             }
+        }
+        if (fed && Param.param(k, att, "VERSE_ON_HIT") != 0 && att.verses < (int) Param.param(k, att, "VERSE_MAX")) {     // (S3) her blows feed the pool
+            att.verses = Math.min((int) Param.param(k, att, "VERSE_MAX"), att.verses + (int) Param.param(k, att, "VERSE_ON_HIT"));
+            result.versesFed++;
+            log.verseFed(att, att.verses);
         }
         if (weakHit && Param.sparam(att, s, "cost") > 0) {      // a weakness gives back a share of the move's cost, once a move
             double back = k.WEAK_MANA * Param.sparam(att, s, "cost");

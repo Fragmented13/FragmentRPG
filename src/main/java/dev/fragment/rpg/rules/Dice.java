@@ -64,9 +64,17 @@ public final class Dice {
 
     public static Reach reach(Rules k, Unit u, Skill s) {
         if (s.omen) return Reach.SPELL;                 // (B1) an Omen is a spell: read against Ward, it never misses outright
-        if (s.magic || (s.strike && k.STRIKE_MAGIC * u.magic > u.power)) return Reach.SPELL;     // a caster's Strike is a bolt
+        if (s.magic || (s.strike && bolt(k, u))) return Reach.SPELL;     // a caster's Strike is a bolt
         if (s.strike && u.hero && u.def.strikeReach != null) return Reach.ARROW;     // (R2) a class whose Strike is a shot
         return s.arrow ? Reach.ARROW : Reach.MELEE;
+    }
+
+    /**
+     * Is u's Strike a spell (against Ward, a bolt, at STRIKE_MAGIC of its Magic; the model's bolt)? The Mage's rule: when
+     * that share of its Magic passes its Power; (S3, Rules.SKALD_SPELL) the Skald's always.
+     */
+    public static boolean bolt(Rules k, Unit u) {
+        return k.STRIKE_MAGIC * u.magic > u.power || (k.SKALD_SPELL != 0 && sings(u));
     }
 
     /** (S2) Is u a hero whose Verses Refrain spends (the Skald; the model's sings)? */
@@ -491,6 +499,58 @@ public final class Dice {
         return u.verses <= 0 && !live.isEmpty() && (big || live.size() >= 3);
     }
 
+    /**
+     * (S3, the model's again_chances) The odds of one roll a Verse answers (REFRAIN 2): as {@link #chances}, but a roll
+     * that misses or grazes is rolled again, one more d20, and the better of the die as it lies and the new one stands,
+     * the small dice as drawn. The same eight odds, counted face by face.
+     */
+    public static double[] againChances(Rules k, int need, int rneed, int mode, int small, boolean spell, int frm) {
+        long key = (1L << 61) | ((long) frm << 40) | ((long) (need + 512) << 24) | ((long) (rneed == NO_RIDER ? 0 : rneed + 512) << 8)
+                | ((mode + 1) << 5) | ((small + 1) << 1) | (spell ? 1 : 0);
+        double[] got = k.odds.get(key);
+        if (got != null) return got;
+        int[] d4 = switch (small) {
+            case 0 -> D4_NONE;
+            case 1 -> D4_ON;
+            case -1 -> D4_OFF;
+            case 2 -> D4_BOTH;
+            case 3 -> D4_TWO;
+            default -> D4_TWO_OFF;
+        };
+        int[] n = new int[4];
+        int rider = 0, highHit = 0, highGraze = 0, top = 0, kept = 0;
+        for (int a = 1; a <= 20; a++) {
+            for (int b = 1; b <= (mode == 0 ? 1 : 20); b++) {
+                int first = mode == 0 ? a : mode > 0 ? Math.max(a, b) : Math.min(a, b);
+                kept++;
+                for (int s : d4) {
+                    boolean failed = degree(k, first, first + s, need, spell, frm) < HIT;
+                    for (int nd = 1; nd <= 20; nd++) {
+                        int die = failed ? Math.max(first, nd) : first;
+                        int deg = degree(k, die, die + s, need, spell, frm);
+                        n[deg]++;
+                        if (die == 20) top++;
+                        if (deg >= HIT && rneed != NO_RIDER && (deg == CRIT || die + s >= rneed)) rider++;
+                        if (die >= k.STAND) {
+                            if (deg == HIT) highHit++;
+                            if (deg == GRAZE) highGraze++;
+                        }
+                    }
+                }
+            }
+        }
+        double tot = (double) (kept * d4.length * 20);
+        got = new double[]{n[CRIT] / tot, n[HIT] / tot, n[GRAZE] / tot, n[MISS] / tot, rider / tot, highHit / tot, highGraze / tot, top / tot};
+        k.odds.put(key, got);
+        return got;
+    }
+
+    /** (S3, the model's odds_again) The odds of att's move on tgt with a Verse answering it if it fails. */
+    public static double[] oddsAgain(Rules k, Unit att, Unit tgt, Skill s) {
+        Terms t = rolled(k, att, tgt, s, false);
+        return againChances(k, t.need + t.off, t.rneed == NO_RIDER ? NO_RIDER : t.rneed + t.off, t.mode, t.small, t.spell, critFrom(k, att, tgt));
+    }
+
     /** The same for a die whose crit is a natural 20 alone. */
     public static double[] chances(Rules k, int need, int rneed, int mode, int small, boolean spell) {
         return chances(k, need, rneed, mode, small, spell, 20);
@@ -518,7 +578,7 @@ public final class Dice {
     /** What a full hit does: Power or Magic times the move. Nothing is taken off for Armour or Ward. */
     public static double damage(Rules k, Unit att, Unit tgt, Skill s) {
         double stat = s.magic ? att.magic : att.power;
-        if (s.strike && k.STRIKE_MAGIC * att.magic > att.power) stat = k.STRIKE_MAGIC * att.magic;
+        if (s.strike && bolt(k, att)) stat = k.STRIKE_MAGIC * att.magic;
         double[] mult = Param.sparts(att, s, "mult");     // the skill's mult as att uses it: its base, then its muls
         double raw = stat * mult[0];
         if (mult[1] != 1.0) raw *= mult[1];
