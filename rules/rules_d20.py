@@ -682,7 +682,7 @@ SETS = {
     # at 3,000 runs: four heroes 67.8%, the Mage with allies 66.0%, without a healer 68.8% and 61.7%. (The pool has
     # grown since, so this set no longer plays those builds roll for roll.)
     "play021": {"CARDS": 1, "NORMAL.dmg": 1.832, "MINIBOSS.dmg": 1.832, "BOSS.dmg": 2.098, "COOP_DMG": 0.227},
-    # what the installed game plays since 0.3.0 (Dec 16), over play021's numbers: the full pools; the elements in their
+    # what 0.3.0 and 0.3.1 played (Dec 16), over play021's numbers: the full pools; the elements in their
     # second draft with the four reactions; a Guard that readies a sidestep; the Warrior's Strike bringing half again
     # as much mana; the first boss 12% softer; a party with nobody in front standing its sturdiest there; and enemies
     # that read the party (SEATS). For parties of several heroes: weights by class, fitted to the eleven measured
@@ -690,18 +690,38 @@ SETS = {
     # heroes' weights say). For a hero alone: a number for each of the sixteen parties the companions question
     # offers, with enemies that lose health in step with the weight under 1 (SEAT_HP_LOW 1.0), each found by
     # measuring that party at several strengths. The readings are in docs/design/d20-draft.md and the build log.
-    "play": {"CARDS": 1, "NORMAL.dmg": 1.832, "MINIBOSS.dmg": 1.832, "BOSS.dmg": 2.098, "COOP_DMG": 0.227,
+    "play031": {"CARDS": 1, "NORMAL.dmg": 1.832, "MINIBOSS.dmg": 1.832, "BOSS.dmg": 2.098, "COOP_DMG": 0.227,
+                "ELEMENTS": 1, "REACT": 1, "GUARD_SIDE": 1, "FRONT_STAND": 1, "STRIKE_FLOW_BY.Warrior": 1.5, "BOSS1": 0.88,
+                "SEATS": 1, "SEAT_STEP": 0.267, "SEAT_HP_LOW": 1.0,
+                "SEAT_W.Tank": 0.68, "SEAT_W.Warrior": 1.08, "SEAT_W.Mage": 1.3, "SEAT_W.Healer": 0.94, "SEAT_W.ally": -0.2,
+                "SEAT_LONE.Tank/Bear+Owl+Wolf": 0.79, "SEAT_LONE.Tank/Owl+Wolf+Wolf": 0.91,
+                "SEAT_LONE.Tank/Bear+Wolf+Wolf": 0.89, "SEAT_LONE.Tank/Bear+Bear+Owl": 0.52,
+                "SEAT_LONE.Warrior/Bear+Owl+Wolf": 1.05, "SEAT_LONE.Warrior/Owl+Wolf+Wolf": 0.97,
+                "SEAT_LONE.Warrior/Bear+Wolf+Wolf": 1.11, "SEAT_LONE.Warrior/Bear+Bear+Owl": 0.91,
+                "SEAT_LONE.Mage/Bear+Owl+Wolf": 1.02, "SEAT_LONE.Mage/Owl+Wolf+Wolf": 0.88,
+                "SEAT_LONE.Mage/Bear+Wolf+Wolf": 1.0, "SEAT_LONE.Mage/Bear+Bear+Owl": 1.02,
+                "SEAT_LONE.Healer/Bear+Owl+Wolf": 0.94, "SEAT_LONE.Healer/Owl+Wolf+Wolf": 0.82,
+                "SEAT_LONE.Healer/Bear+Wolf+Wolf": 0.93, "SEAT_LONE.Healer/Bear+Bear+Owl": 0.8},
+    # what the installed game plays since 0.4.0 (Dec 16), over play031: the enemies that ask for an answer (the Omen
+    # with OMEN_GUARD at its 1; the Brute's Bloat and Burst; the Chieftain's Earthsplitter and Bloodrage; the Ghoul's
+    # sure Numb). With those keys alone four heroes read 61.5% at 3,000 runs in the Java simulator (65.8% before),
+    # the Healer alone 17 to 20 points less and the Tank with two Wolves 14 less. So the boss's damage is 1.95 (four
+    # heroes 65.3% at 3,000 runs), the Healer's seat 0.90 (parties with a Healer lost most: the bosses reward damage
+    # now), and each of the sixteen lone weights was measured again at four weights. The witch's told Chant (AURA 2)
+    # and STAND 16 stay off. The readings are in docs/design/d20-draft.md and the build log.
+    "play": {"CARDS": 1, "NORMAL.dmg": 1.832, "MINIBOSS.dmg": 1.832, "BOSS.dmg": 1.95, "COOP_DMG": 0.227,
              "ELEMENTS": 1, "REACT": 1, "GUARD_SIDE": 1, "FRONT_STAND": 1, "STRIKE_FLOW_BY.Warrior": 1.5, "BOSS1": 0.88,
+             "OMEN": 1, "BLOAT": 3, "EARTHSPLIT": 1, "CHIEF_WILD": 2, "NUMB_ANY": 1,
              "SEATS": 1, "SEAT_STEP": 0.267, "SEAT_HP_LOW": 1.0,
-             "SEAT_W.Tank": 0.68, "SEAT_W.Warrior": 1.08, "SEAT_W.Mage": 1.3, "SEAT_W.Healer": 0.94, "SEAT_W.ally": -0.2,
-             "SEAT_LONE.Tank/Bear+Owl+Wolf": 0.79, "SEAT_LONE.Tank/Owl+Wolf+Wolf": 0.91,
-             "SEAT_LONE.Tank/Bear+Wolf+Wolf": 0.89, "SEAT_LONE.Tank/Bear+Bear+Owl": 0.52,
-             "SEAT_LONE.Warrior/Bear+Owl+Wolf": 1.05, "SEAT_LONE.Warrior/Owl+Wolf+Wolf": 0.97,
-             "SEAT_LONE.Warrior/Bear+Wolf+Wolf": 1.11, "SEAT_LONE.Warrior/Bear+Bear+Owl": 0.91,
-             "SEAT_LONE.Mage/Bear+Owl+Wolf": 1.02, "SEAT_LONE.Mage/Owl+Wolf+Wolf": 0.88,
-             "SEAT_LONE.Mage/Bear+Wolf+Wolf": 1.0, "SEAT_LONE.Mage/Bear+Bear+Owl": 1.02,
-             "SEAT_LONE.Healer/Bear+Owl+Wolf": 0.94, "SEAT_LONE.Healer/Owl+Wolf+Wolf": 0.82,
-             "SEAT_LONE.Healer/Bear+Wolf+Wolf": 0.93, "SEAT_LONE.Healer/Bear+Bear+Owl": 0.8},
+             "SEAT_W.Tank": 0.68, "SEAT_W.Warrior": 1.08, "SEAT_W.Mage": 1.3, "SEAT_W.Healer": 0.9, "SEAT_W.ally": -0.2,
+             "SEAT_LONE.Tank/Bear+Owl+Wolf": 0.8, "SEAT_LONE.Tank/Owl+Wolf+Wolf": 0.895,
+             "SEAT_LONE.Tank/Bear+Wolf+Wolf": 0.9, "SEAT_LONE.Tank/Bear+Bear+Owl": 0.57,
+             "SEAT_LONE.Warrior/Bear+Owl+Wolf": 1.06, "SEAT_LONE.Warrior/Owl+Wolf+Wolf": 0.97,
+             "SEAT_LONE.Warrior/Bear+Wolf+Wolf": 1.11, "SEAT_LONE.Warrior/Bear+Bear+Owl": 0.95,
+             "SEAT_LONE.Mage/Bear+Owl+Wolf": 1.03, "SEAT_LONE.Mage/Owl+Wolf+Wolf": 0.88,
+             "SEAT_LONE.Mage/Bear+Wolf+Wolf": 0.99, "SEAT_LONE.Mage/Bear+Bear+Owl": 1.05,
+             "SEAT_LONE.Healer/Bear+Owl+Wolf": 0.9, "SEAT_LONE.Healer/Owl+Wolf+Wolf": 0.77,
+             "SEAT_LONE.Healer/Bear+Wolf+Wolf": 0.88, "SEAT_LONE.Healer/Bear+Bear+Owl": 0.8},
 }
 PLAY = "play"
 AFFIXES = ("armoured", "swift", "regenerating", "vengeful", "splitting")

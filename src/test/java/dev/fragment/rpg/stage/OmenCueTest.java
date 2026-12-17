@@ -96,8 +96,9 @@ class OmenCueTest {
 
     @Test
     void withEveryKeyOffNoneOfItsWordsIsWritten() {
-        List<String> c = cues(Rules.play(), 9, 4);
-        c.addAll(cues(Rules.play(), 5, 4));
+        Rules off = with("OMEN=0", "BLOAT=0", "EARTHSPLIT=0", "CHIEF_WILD=0", "NUMB_ANY=0");     // the played set has them on since 0.4.0
+        List<String> c = cues(off, 9, 4);
+        c.addAll(cues(off, 5, 4));
         for (String x : c) {
             for (String w : List.of("winds up", "broken", "Broken", "bloat", "Bloated", "bloodrage", "chanting", "Earthsplitter", "Burst")) {
                 assertTrue(!x.contains(w), x);

@@ -1073,3 +1073,116 @@ Since every class now clears about what the Mage does alone, a run played alone 
 | The Healer alone is slow | 129 to 187 minutes a run against the Mage's 96 to 118 | Her kit has one attacking skill beside the Strike. Her cards and a second attack are the cure, not softer enemies |
 
 The other parties of two and three heroes that were measured clear between 59.6% and 79.2%.
+
+## Enemies that ask for an answer (Claude's call, Dec 16; yours to overrule)
+
+Two big enemies show a blow a whole round before it lands, and the party can stop it or blunt it. The rules are in the model and in Java, each behind a key. They are not in the played set yet: the lone table is being fitted to them.
+
+### An Omen
+
+An Omen is a move shown like any other, a turn ahead, with pips beside its name.
+
+| Part | Rule |
+| --- | --- |
+| The roll | One roll, read by every target against Ward. It never misses outright. From the front rank it still rolls one die. |
+| Pips | Each hit on its maker takes one pip, a crit two, a graze none. |
+| The break | With every pip gone, or when a Stagger lands on its maker, the Omen breaks. Its maker's turn does nothing and it is Buffeted. |
+| A Guard | A member who guards is only grazed by it: a quarter of what a hit would do, and no rider. |
+
+### The two Omens
+
+| Omen | Whose | When it is shown | The blow | Pips |
+| --- | --- | --- | --- | --- |
+| Burst | Aberrant Brute | Three blade hits on him fill his Bloat (a crit counts two, a spell none). The next move he shows is Burst. | 0.8 on the whole party, and a Buffet where the die meets Ward | 2 |
+| Earthsplitter | Trork Chieftain | One of his moves: weight 1 beside Crush 2, Sweep 2 and Heavy Swing 1 | 1.4, earth, on the front rank | 3 |
+
+No Bloat is added while Burst is due or shown. A move already shown is never replaced, so every Omen gives the party a whole round.
+
+### Three smaller changes
+
+| Enemy | Change | Key |
+| --- | --- | --- |
+| Trork Chieftain | Bloodrage: at or under half his health he swings wild. His attacks and attacks on him keep the higher of two dice. A Guard cancels his edge on that member. | `CHIEF_WILD` 2 |
+| Ghoul | Rend numbs on any hit, and Rend is two of his four moves. | `NUMB_ANY` 1 |
+| Trork Doctor Witch | Built and left off: a Chant shown a turn ahead gives her side a d4 for a round, and a Stagger on her cancels it. Parties clear 6 to 12 points more with it, so it waits for a tuning of its own. | `AURA` 2 |
+
+The Zombie's harder stand (`STAND` 16) is also left off.
+
+### What the player is shown
+
+- The Omen's name over its maker as it is shown, and "Winds up 3" on its plate, counting down.
+- "Broken" over it when it breaks. "Bloat 2/3", then "Bloated". "Bloodrage" while it holds.
+- A line on the enemy's card, such as "3 hits or a Stagger break Earthsplitter", and on the Guard's own card "Only grazes you while you guard".
+
+All of it uses pieces the HUD already had. The client parses nothing new.
+
+### The simulated player
+
+1. A Stagger on the maker, when a skill of the member carries one and lands a quarter of the time or more.
+2. Else a blow on the maker, when the members still to act can take the pips left.
+3. Neither comes before saving a member: a heal, a revival, a shield on one about to fall.
+
+It is never made to Guard. Its ordinary choice weighs a Guard, and that weighing knows the graze.
+
+### Why the rules changed after the first build
+
+Java simulator, the four keys on, the mean of six parties (four heroes with and without a healer, and the Mage, Tank, Healer and Warrior each with Bear, Wolf and Owl).
+
+| Play | Mean clear rate | Runs a party |
+| --- | --- | --- |
+| As first built: Burst replaces a move already shown, and the player is made to Guard a blow worth a third of its health | 53.7% | 1,000 |
+| The player is never made to Guard | 55.1% | 2,000 |
+| And Burst is told a whole round ahead | 59.4% | 1,000 |
+| And an Omen only grazes a Guard | 62.2% | 1,000 |
+| The played set without the keys | 66.2% | 1,000 |
+
+A forced Guard cost the party more turns than it saved. A Burst that replaced a shown move landed before anybody could answer, which also broke the rule that an enemy's intent is shown a turn ahead.
+
+### The keys
+
+| Key | Set to | What it turns on |
+| --- | --- | --- |
+| `OMEN` | 1 | The Omen's rules |
+| `BLOAT` | 3 | The Brute's Bloat and Burst, at this many pips |
+| `EARTHSPLIT` | 1 | The Chieftain's Earthsplitter |
+| `CHIEF_WILD` | 2 | Bloodrage (1 is the old draft: wild all fight) |
+| `NUMB_ANY` | 1 | The Ghoul's sure Numb |
+| `OMEN_GUARD` | 1 | An Omen only grazes a Guard (0: it lands on a Guard as any blow) |
+
+Burst's and Earthsplitter's own numbers are fields of the two skills: `mult`, `brace` (the pips) and `wind` (the turns it winds up, 1).
+
+### The numbers that changed with the keys
+
+With the keys on and nothing else changed, four heroes cleared 61.5% (3,000 runs) against 65.8% before. The Healer alone lost 17 to 20 points and the Tank with two Wolves 14. Three numbers answer that. The model's set `play031` keeps the old ones.
+
+| Number | Was | Is | Why |
+| --- | --- | --- | --- |
+| `BOSS.dmg` | 2.098 | 1.95 | The Chieftain has Earthsplitter and Bloodrage now |
+| `SEAT_W.Healer` | 0.94 | 0.90 | Parties with a Healer lost most: these bosses reward damage |
+| `SEAT_LONE` | the 0.3.0 table | the table below | Every lone party was measured again at four weights; twelve of sixteen moved |
+
+| Alone with | Tank | Warrior | Mage | Healer |
+| --- | --- | --- | --- | --- |
+| Mixed: the weight | 0.80 | 1.06 | 1.03 | 0.90 |
+| Mixed: clears, and a full run | 64.0%, 141 min | 67.2%, 116 min | 65.1%, 107 min | 67.3%, 154 min |
+| Wolves: the weight | 0.895 | 0.97 | 0.88 | 0.77 |
+| Wolves: clears, and a full run | 64.9%, 132 min | 66.2%, 105 min | 64.5%, 95 min | 67.2%, 122 min |
+| Pack: the weight | 0.90 | 1.11 | 0.99 | 0.88 |
+| Pack: clears, and a full run | 65.3%, 133 min | 66.0%, 106 min | 65.3%, 100 min | 67.8%, 127 min |
+| Bears: the weight | 0.57 | 0.95 | 1.05 | 0.80 |
+| Bears: clears, and a full run | 65.5%, 134 min | 65.8%, 126 min | 66.3%, 116 min | 65.2%, 183 min |
+
+Read in the Java simulator at 2,000 runs a party, with the set as it now plays.
+
+| Party | Clears | Runs |
+| --- | --- | --- |
+| Four heroes | 69.4%, in 104 min. The two readings either side of this Healer seat were 65.2% and 66.8%, so the true rate is near 67% | 2,000 |
+| Four heroes without a healer | 64.2% | 2,000 |
+| Two heroes with Bear and Owl | 63.5% to 67.8%, but Tank and Warrior 79.1% and Tank and Healer 53.1% | 1,000 |
+| Three heroes with a Bear | 63.4% to 69.2%, but Tank, Mage and Healer 78.9% | 1,000 |
+
+### What the party does with an Omen
+
+Four heroes meet 6.3 Omens a run. They break 2.4 by pips and 2.0 by a Stagger, and 1.2 land. The rest end with the fight. A hero alone meets 7 to 13.
+
+Guard is 2% to 7% of the party's actions. The review hoped for 10% to 15%. The break is the answer the simulated player takes, and a Guard is what it falls back on when a member would fall.
