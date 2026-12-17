@@ -49,5 +49,11 @@
  {"name": "Arrow Rain", "cost": 12, "mult": 0.7, "target": "all", "reach": "arrow", "area": "back"},
  {"name": "Quarry", "cost": 6, "kind": "mark", "target": "enemy", "turns": 3, "reach": "arrow"},
  {"name": "Piercing Shot", "cost": 10, "mult": 1.5, "reach": "arrow", "area": "line"},
- {"name": "Skyfall", "cost": 0, "mult": 1.3, "target": "all", "reach": "arrow"}
+ {"name": "Skyfall", "cost": 0, "mult": 1.3, "target": "all", "reach": "arrow"},
+ {"name": "War Chant", "cost": 8, "kind": "verse", "target": "allies"},
+ {"name": "Jeer", "cost": 6, "stat": "magic", "mult": 1.1, "kw": "buffet", "chance": 0.5, "turns": 2},
+ {"name": "Rousing Air", "cost": 14, "kind": "heal", "stat": "magic", "mult": 0.5, "target": "allies"},
+ {"name": "Tempo", "cost": 10, "kind": "tempo", "target": "ally"},
+ {"name": "Dirge", "cost": 14, "stat": "magic", "mult": 0.8, "target": "all", "kw": "chill", "chance": 0.6, "turns": 2, "area": "rank"},
+ {"name": "Anthem", "cost": 0, "kind": "anthem", "target": "allies", "turns": 1}
 ]
