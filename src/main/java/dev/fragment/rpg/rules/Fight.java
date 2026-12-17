@@ -92,6 +92,8 @@ public final class Fight {
          * What styles did: enemy actions frozen, smites, Burns passed on, rolls that were a placed or kept die, dice the
          * Seer placed on enemies, burns and chills by a style's set faces, Smites on the Dawn Priest's two dice.
          */
+        /** (S2) The Skald's: Verses spent, those that made a hit, War Chants, Tempos, Anthems, Encores. */
+        public int verses, verseHits, warChants, tempos, anthems, encores;
         public int steadies, killDraws, follows, weakMana, toppled, dazzles, frozen, smites, spreads, fates, placed, faceBurns, faceChills, dawnSmites;
         /**
          * (B1) Omens: shown (a Burst by Bloat too), broken by pips and by a Stagger, doing nothing on their maker's turn,
@@ -352,7 +354,8 @@ public final class Fight {
     public boolean canPower() {
         Unit u = waiting;
         if (!quickLeft() || u.uses <= 0) return false;
-        return (u.classPower == UnitDef.Power.GRIT && k.GRIT > 0) || (u.classPower == UnitDef.Power.DRAW_DEEP && k.DRAW > 0);     // the switches: plain Rules
+        return (u.classPower == UnitDef.Power.GRIT && k.GRIT > 0) || (u.classPower == UnitDef.Power.DRAW_DEEP && k.DRAW > 0)     // the switches: plain Rules
+                || u.classPower == UnitDef.Power.ENCORE;      // (S2) the Skald's Encore
     }
 
     /**
@@ -363,6 +366,13 @@ public final class Fight {
         if (!canPower()) return false;
         Unit u = waiting;
         quicked = true;
+        if (u.classPower == UnitDef.Power.ENCORE) {     // (S2) Encore: the pool fills, a use is spent
+            u.uses--;
+            u.verses = (int) Param.param(k, u, "VERSE_MAX");
+            result.encores++;
+            log.verses(u, "Encore", u.verses);
+            return true;
+        }
         if (u.classPower == UnitDef.Power.GRIT && Param.param(k, u, "GRIT_FREE") != 0 && !u.gritFree && u.hp < u.maxHp / 3.0) {
             u.gritFree = true;              // a card's knot: once a fight, Grit under a third costs no use
         } else {
@@ -476,6 +486,7 @@ public final class Fight {
         Unit tgt = o.target;
         List<Unit> live = Dice.living(foes), allies = Dice.living(party);
         if (s == u.sig) u.sigc = -k.SIG_PER_ACTION;
+        boolean tempoUsed = Dice.tempoFrees(k, u, s);     // (S2) a Tempo frees this skill: it is spent when the move is whole
         u.mana -= Dice.costOf(k, u, s);
         if (s.strike) u.mana = Math.min(u.maxMana, u.mana + k.STRIKE_FLOW * u.flow * Param.ustat(u, "flow", 1.0) * k.STRIKE_FLOW_BY.get(u.name, 1.0));
         int slot = tgt != null ? tgt.slot : -1;
@@ -496,6 +507,7 @@ public final class Fight {
                     log.steady(u);
                 }
                 Roll r = roll(u, targets, s);
+                if (tempoUsed) u.tempo = false;     // (S2) spent: its cost was read (paid) as the roll was made
                 Key key = new Key(Order.Kind.SKILL, s, slot);
                 if (u.hero && u.flips > 0) {
                     wait(r, key, null, u);
@@ -563,6 +575,24 @@ public final class Fight {
                 log.used(u, s);
             }
             case TAUNT -> log.action(u, s, null);
+            case VERSE -> {                     // (S2) War Chant: the pool grows by CHANT_VERSES, never past VERSE_MAX
+                u.verses = Math.min((int) Param.param(k, u, "VERSE_MAX"), u.verses + (int) Param.param(k, u, "CHANT_VERSES"));
+                result.warChants++;
+                log.verses(u, s.name, u.verses);
+            }
+            case TEMPO -> {                     // (S2) Tempo: that ally's next skill of TEMPO_MAX or less costs nothing
+                if (tgt != null) {
+                    tgt.tempo = true;
+                    result.tempos++;
+                    log.quarry(u, s, tgt);      // the line "<Skald> Tempo on <ally>", as Quarry's
+                }
+            }
+            case ANTHEM -> {                    // (S2) Anthem: each ally's next roll keeps the higher of two; the pool fills
+                for (Unit p : allies) p.anthem = true;
+                u.verses = (int) Param.param(k, u, "VERSE_MAX");
+                result.anthems++;
+                log.verses(u, s.name, u.verses);
+            }
             case MARK -> {                      // (R2) Quarry: the party's crit is QUARRY_FACES lower against it
                 tgt.quarry = Math.max(tgt.quarry, (int) Param.sparam(u, s, "turns"));
                 tgt.quarryBy = u.slot;          // (C6) Marked Prey's "tgt_quarry"
@@ -582,6 +612,7 @@ public final class Fight {
             }
             if (s.kind == Skill.Kind.TAUNT) log.used(u, s);
         }
+        if (tempoUsed) u.tempo = false;
         memberTail(u, new Key(Order.Kind.SKILL, s, slot));
     }
 
@@ -847,6 +878,7 @@ public final class Fight {
             two |= terms[i].mode() != 0;
         }
         if (att.killdraw && Dice.shoots(att) && Dice.reach(k, att, s) == Dice.Reach.ARROW) att.killdraw = att.killfree = false;     // (R2) spent by the shot it sits on
+        att.anthem = false;             // (S2) Anthem's higher of two is spent by the roll it sits on
         int fate = att.fate;
         if (fate == 0 && s.kind != Skill.Kind.HOLD && att.style == UnitDef.Style.SEER && att.kept != null && !att.kept.isEmpty()
                 && Collections.max(att.kept) >= Param.param(k, att, "SEER_HIGH")) {
@@ -994,6 +1026,7 @@ public final class Fight {
     /** The roll is told; a frozen swing ends it; Thread Turner may be asked (C3); then it lands. */
     private void rolled(Roll r, Key key, Unit enemy) {
         Unit att = r.actor;
+        if (att.side == Unit.PARTY && !r.holds() && !r.readings.isEmpty()) refrain(r);      // (S2) the Skald's Refrain
         log.rolled(r);
         List<Roll.Reading> out = r.readings;
         if (Dice.iced(att) && !out.isEmpty() && out.get(0).kept <= Param.param(k, Dice.iceMage(att), "ICE_LOSE")) {      // frozen in its swing: the action is lost
@@ -1018,6 +1051,55 @@ public final class Fight {
             }
         }
         land(r);
+    }
+
+    /** How far a reading lies short of its number (0: it met it); a natural 1 that is no spell is a miss whatever the total. */
+    private static int shortBy(Roll.Reading o) {
+        if (o.degree >= Dice.HIT || (o.kept == 1 && !o.terms.spell())) return 0;
+        return o.need() - o.face;
+    }
+
+    /**
+     * (S2) The Skald's Refrain (the model's refrain): when a party member's attack roll lies 1 to 4 short of a target's
+     * number, the first living Skald in seat order with a Verse spends one; a d4 is drawn and added for every target the
+     * roll lies 1 to 4 short of. A total that meets the number is a hit, never a crit; the face (and so a rider) is the
+     * die's as it was.
+     */
+    private void refrain(Roll r) {
+        boolean any = false;
+        for (Roll.Reading o : r.readings) any |= shortBy(o) >= 1 && shortBy(o) <= 4;
+        if (!any) return;
+        Unit sk = null;
+        for (Unit p : r.actor.team) {
+            if (Dice.sings(p) && p.hp > 0 && p.verses > 0) {
+                sk = p;
+                break;
+            }
+        }
+        if (sk == null) return;
+        sk.verses--;
+        int v = rng.d4();
+        result.verses++;
+        List<Roll.Reading> out = new ArrayList<>(r.readings.size());
+        int made = 0;
+        for (Roll.Reading o : r.readings) {
+            int sb = shortBy(o);
+            if (sb >= 1 && sb <= 4 && o.face + v >= o.need()) {
+                Unit tgt = o.target;
+                int dmg = Math.max(1, Stats.round(Dice.damage(k, r.actor, tgt, r.skill)));
+                Roll.Reading n = new Roll.Reading(tgt, o.terms, o.kept, o.face, Dice.HIT, dmg,
+                        dmg >= tgt.hp + tgt.shield && Dice.staysDown(k, tgt, r.skill, Dice.HIT, o.kept));
+                n.sung = true;
+                out.add(n);
+                made++;
+            } else {
+                out.add(o);
+            }
+        }
+        if (made > 0) result.verseHits++;
+        r.readings = out;
+        r.verse = v;
+        log.refrain(sk, v, made > 0, sk.verses);
     }
 
     /** The foe rows, then the blows (the rest of the model's attack()). */

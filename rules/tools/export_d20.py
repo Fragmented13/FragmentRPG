@@ -55,7 +55,7 @@ IN_CODE = dict(
 # The elements (E1, Dec 16): every tag the model has is written; the Java rules read all six (Skill.Element), and
 # Dice.staysDown keeps a Zombie down for fire and light alone, as the model's stays_down
 DEFAULTS = dict(R.S(""), **M.FIELDS)     # rules_v0's S() and the d20 model's own fields (rules_d20.FIELDS)
-TIMED = ("shield", "cover", "taunt", "bulwark", "bastion", "rally", "mark", "chant")     # mark: the Ranger's Quarry (R2); chant: the witch's (B1)
+TIMED = ("shield", "cover", "taunt", "bulwark", "bastion", "rally", "mark", "chant", "anthem")     # mark: the Ranger's Quarry (R2); chant: the witch's (B1); anthem: the Skald's (S2)
 USES_MULT = ("attack", "heal", "shield", "bulwark", "cover", "bastion", "revive")
 
 
@@ -133,7 +133,7 @@ for key, val in M.D.items():
     k[key] = [val[d] for d in M.DOORS] if key == "DOOR_W" else val
 k.update(IN_CODE)
 write("rules.json", "{\n" + ",\n".join(" %s: %s" % (json.dumps(key), json.dumps(val)) for key, val in k.items()) + "\n}\n")
-write("skills.json", rows([skill(s) for s in M.SK.values()]))     # the Ranger's six too (R2), and B1's three (B2): Java reads them
+write("skills.json", rows([skill(s) for s in M.SK.values()]))     # the Skald's six too (S2): Java reads them, behind SKALD     # the Ranger's six too (R2), and B1's three (B2): Java reads them
 def trade(tr):
     """A subclass's price (TRADE, played under TRADES=1): kit changes, what it gives up, its modifiers."""
     d = {}
@@ -164,6 +164,11 @@ heroes = [unit(n, t, "hero", dict(power=M.POWER[n], reaction=M.REACT[n][0], lets
 heroes.append(unit("Ranger", dict(M.RANGER_T, sig="Skyfall"), "hero", dict(
     power=M.POWER["Ranger"], reaction=M.REACT["Ranger"][0], letsGo=list(M.LETS_GO["Ranger"]), styles=[], trades={},
     strikeReach=M.STRIKE_REACH["Ranger"], needs="RANGER")))
+# the Skald (S2): her class with "needs": "SKALD", which the Java rules read only with SKALD=1 (the model's class_t);
+# her Signature is set in the model's hero()
+heroes.append(unit("Skald", dict(M.SKALD_T, sig="Anthem"), "hero", dict(
+    power=M.POWER["Skald"], reaction=M.REACT["Skald"][0], letsGo=list(M.LETS_GO["Skald"]), styles=[], trades={},
+    needs="SKALD")))
 allies = [unit(n, t, "ally", dict(trick=t["trick"]) if t.get("trick") else None) for n, t in M.ALLIES.items()]
 write("classes.json", rows(heroes + allies))
 # encounter(): the pool of normal enemies in the model's order, the witch from stage 4, one mini-boss and one boss

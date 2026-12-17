@@ -132,6 +132,9 @@ public final class Unit {
     /** (C6) The seat of the Ranger who laid this enemy's Quarry (-1: none); her waiting die came from a Kill Draw (not a card's edge). */
     public int quarryBy = -1;
     public boolean killfree;
+    /** (S2, the Skald) Her Verses this fight; Anthem's higher of two on this unit's next roll; a Tempo on its next skill. */
+    public int verses;
+    public boolean anthem, tempo;
     /** (B1) The Aberrant Brute's Bloat pips (Rules.BLOAT); the witch's told Chant: its rounds left (AURA 2). */
     public int bloat, chantLeft;
     /** (B4) Bloat filled: the Brute's next showing is Burst, with no draw. */
@@ -215,6 +218,7 @@ public final class Unit {
                 case AFTERGLOW -> Param.param(k, this, "AFTERGLOW") != 0;
                 case VIGIL -> Param.param(k, this, "VIGIL") != 0;
                 case FOLLOW_SHOT -> Param.param(k, this, "FOLLOW_AT") != 0;
+                case REFRAIN -> Param.param(k, this, "VERSE_MAX") != 0;
             };
             if (!on) r = null;
         }
@@ -261,6 +265,7 @@ public final class Unit {
 
     public static Unit hero(Rules k, UnitDef def, int level) {
         if ("RANGER".equals(def.needs) && k.RANGER == 0) throw new IllegalArgumentException("the " + def.name + " needs RANGER=1");     // the model's class_t
+        if ("SKALD".equals(def.needs) && k.SKALD == 0) throw new IllegalArgumentException("the " + def.name + " needs SKALD=1");
         return new Unit(k, def, level, PARTY, k.HERO_BASE + k.PER_LEVEL * (level - 1) + gear(k, level), 1.0, 1.0, 0.0,
                 level / k.HERO_TRAIT_EVERY, true);
     }
@@ -335,6 +340,8 @@ public final class Unit {
         killdraw = steadied = followed = killfree = false;
         quarry = 0;
         quarryBy = -1;
+        verses = Dice.sings(this) ? (int) Param.param(k, this, "VERSE_START") : 0;
+        anthem = tempo = false;
         bloat = chantLeft = 0;
         burstDue = false;
         allyFlipsUsed = 0;

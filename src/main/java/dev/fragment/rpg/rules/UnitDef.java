@@ -38,7 +38,9 @@ public final class UnitDef {
     public enum Power {
         GRIT("Grit"), ONRUSH("Onrush"), DRAW_DEEP("Draw Deep"), DAYBREAK("Daybreak"),
         /** The Ranger's (RANGER=1): quick, this turn's shot keeps the higher of two. Counted apart (Fight.Result.steadies). */
-        STEADY("Steady");
+        STEADY("Steady"),
+        /** The Skald's (SKALD=1): quick, her pool of Verses fills. Counted apart (Fight.Result.encores). */
+        ENCORE("Encore");
 
         /** The four that the tallies, the saves and the simulator's tables count (the Ranger's Steady is counted apart). */
         public static final List<Power> COUNTED = List.of(GRIT, ONRUSH, DRAW_DEEP, DAYBREAK);
@@ -54,7 +56,9 @@ public final class UnitDef {
     public enum Reaction {
         STEP_IN("Step In"), PAYBACK("Payback"), AFTERGLOW("Afterglow"), VIGIL("Vigil"),
         /** The Ranger's: a blow that leaves a foe under FOLLOW_AT of its health is answered with her Strike at it. */
-        FOLLOW_SHOT("Follow Shot");
+        FOLLOW_SHOT("Follow Shot"),
+        /** The Skald's: a party roll short by 1 to 4 spends a Verse, a d4 added. */
+        REFRAIN("Refrain");
 
         public final String label;
 

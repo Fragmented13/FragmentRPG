@@ -173,6 +173,12 @@ public interface FightLog {
     /** (R2) A Follow Shot: her Strike at a foe a blow left under FOLLOW_AT of its health. */
     default void followShot(Unit ranger) { }
 
+    /** (S2) The Skald's Refrain: her d4 on a party roll, whether it made a hit, the Verses she has left. */
+    default void refrain(Unit skald, int d4, boolean hit, int left) { }
+
+    /** (S2) War Chant or Anthem sung, Encore taken: her pool as it stands after. */
+    default void verses(Unit skald, String what, int verses) { }
+
     /** (B1) A blow took the last of an Omen's pips, or a Stagger landed on its maker: it is broken, and the maker Buffeted. */
     default void omenBroken(Unit enemy, Intent omen) { }
 

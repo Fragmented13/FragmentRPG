@@ -69,6 +69,17 @@ public final class Dice {
         return s.arrow ? Reach.ARROW : Reach.MELEE;
     }
 
+    /** (S2) Is u a hero whose Verses Refrain spends (the Skald; the model's sings)? */
+    public static boolean sings(Unit u) {
+        return u.hero && "SKALD".equals(u.def.needs);
+    }
+
+    /** (S2) Does a Tempo on u free this skill: one that costs something and no more than Rules.TEMPO_MAX? */
+    public static boolean tempoFrees(Rules k, Unit u, Skill s) {
+        double c = Param.sparam(u, s, "cost");
+        return u.tempo && c > 0 && c <= k.TEMPO_MAX;
+    }
+
     /** (R2) Is u a hero whose shots ignore COVER and carry Kill Draw (the Ranger; the model's shoots)? */
     public static boolean shoots(Unit u) {
         return u.hero && "RANGER".equals(u.def.needs);
@@ -80,6 +91,7 @@ public final class Dice {
      */
     public static double costOf(Rules k, Unit u, Skill s) {
         double c = Param.sparam(u, s, "cost");
+        if (c != 0 && u.tempo && tempoFrees(k, u, s)) return 0;     // (S2) a Tempo on it: free wherever a cost is read
         if (c != 0 && u.killdraw && u.killfree && Param.param(k, u, "KILL_FREE") != 0 && shoots(u) && s.kind == Skill.Kind.ATTACK
                 && reach(k, u, s) == Reach.ARROW) return 0;
         return c;
@@ -339,6 +351,7 @@ public final class Dice {
         if (tgt.wild || bloodrage(k, tgt)) mode++;
         if (att.pack && mates(att)) mode++;
         if (shoots(att) && r == Reach.ARROW && (att.killdraw || att.steadied)) mode++;     // (R2) Kill Draw or Steady: the higher of two
+        if (att.anthem) mode++;             // (S2) the Skald's Anthem: this unit's next roll keeps the higher of two
         if (stepsIn(k, att, tgt) != null) mode--;
         if (att.style == UnitDef.Style.BERSERKER) mode++;
         if (wildAgainst(k, tgt)) mode++;
@@ -431,6 +444,51 @@ public final class Dice {
             }
         }
         return n / (double) (kept * d4.length);
+    }
+
+    /**
+     * (S2) The chance that a Verse turns att's roll on tgt from short to a hit (the model's refrain_chance): it lies 1 to
+     * 4 short, a natural 1 that is no spell aside, and the d4 meets it. Counted face by face, as {@link #chances} counts.
+     */
+    public static double refrainChance(Rules k, Unit att, Unit tgt, Skill s) {
+        Terms t = rolled(k, att, tgt, s, false);
+        int frm = critFrom(k, att, tgt), need = t.need + t.off;
+        long key = (1L << 62) | ((long) frm << 40) | ((long) (need + 512) << 24) | ((t.mode + 1) << 5) | ((t.small + 1) << 1) | (t.spell ? 1 : 0);
+        double[] got = k.odds.get(key);
+        if (got != null) return got[0];
+        int[] d4 = switch (t.small) {
+            case 0 -> D4_NONE;
+            case 1 -> D4_ON;
+            case -1 -> D4_OFF;
+            case 2 -> D4_BOTH;
+            case 3 -> D4_TWO;
+            default -> D4_TWO_OFF;
+        };
+        double n = 0.0;
+        int kept = 0;
+        for (int a = 1; a <= 20; a++) {
+            for (int b = 1; b <= (t.mode == 0 ? 1 : 20); b++) {
+                int die = t.mode == 0 ? a : t.mode > 0 ? Math.max(a, b) : Math.min(a, b);
+                kept++;
+                for (int x : d4) {
+                    int face = die + x, shortBy = need - face;
+                    if (degree(k, die, face, need, t.spell, frm) < HIT && !(die == 1 && !t.spell) && shortBy >= 1 && shortBy <= 4) {
+                        n += (5 - shortBy) / 4.0;
+                    }
+                }
+            }
+        }
+        double v = n / (double) (kept * d4.length);
+        k.odds.put(key, new double[]{v});
+        return v;
+    }
+
+    /** (S2) The simulated player's Encore (the model's encore_pays): her pool empty, a mini-boss or a boss or three enemies standing. */
+    public static boolean encorePays(Unit u, List<Unit> foes) {
+        List<Unit> live = living(foes);
+        boolean big = false;
+        for (Unit f : live) big |= f.big;
+        return u.verses <= 0 && !live.isEmpty() && (big || live.size() >= 3);
     }
 
     /** The same for a die whose crit is a natural 20 alone. */
