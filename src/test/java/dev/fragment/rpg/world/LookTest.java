@@ -455,5 +455,65 @@ class LookTest {
             String key = look.moveKey(e.cls(), e.base());
             assertTrue(key != null && !key.equals("Strike") && kit.has("Skill_" + key), e.id() + "'s base " + e.base() + " has no picture");
         }
+        noCreatureOrAllyMoveShowsTheStaff(data);
+    }
+
+    /**
+     * The moves left on the staff on purpose, by unit and move, each with its reason (night K4, Dec 17). None: every
+     * creature's and ally's move has a picture of its own idea. A move put here is let through the checks below.
+     */
+    private static final Map<String, String> LEFT_ON_THE_STAFF = Map.of();
+
+    /**
+     * No creature's or ally's move shows the Mage's staff (night K4, Dec 17): an enemy's shown move (its plate and its
+     * card) and an ally's cell read a move's picture as Deck.skillPiece does (look.json names, then kit.unitMoves, then
+     * kit.moves), and every move on a creature's list, every move the rules add by key (the Aberrant Brute's Burst, the
+     * Trork Chieftain's Earthsplitter, the witch's told Chant: Intent.choose), and every ally's kit move has a piece of
+     * its own that is not the staff; no unit shows two of its moves with one picture; the two boss blows have their own.
+     */
+    private void noCreatureOrAllyMoveShowsTheStaff(RulesData data) {
+        Map<String, java.util.List<String>> added = Map.of(dev.fragment.rpg.rules.Unit.BRUTE, java.util.List.of(dev.fragment.rpg.rules.Intent.BURST),
+                dev.fragment.rpg.rules.Unit.CHIEFTAIN, java.util.List.of(dev.fragment.rpg.rules.Intent.EARTHSPLITTER),
+                dev.fragment.rpg.rules.Unit.WITCH, java.util.List.of(dev.fragment.rpg.rules.Intent.CHANT));
+        java.util.List<UnitDef> units = new java.util.ArrayList<>(data.enemies());
+        units.addAll(data.allies());
+        assertTrue(data.enemies().size() >= 8 && data.allies().size() >= 3, "the creatures and the allies are read");
+        int moves = 0;
+        for (UnitDef d : units) {
+            java.util.List<String> ms = new java.util.ArrayList<>();
+            if (d.seat == UnitDef.Seat.ENEMY) {
+                for (UnitDef.Move mv : d.ai) ms.add(mv.skill.name);
+                for (String a : added.getOrDefault(d.name, java.util.List.of())) {
+                    assertTrue(data.has(a), "the rules add " + a + " to the " + d.name);
+                    ms.add(a);
+                }
+            } else {
+                for (UnitDef.Learn l : d.kit) ms.add(l.skill.name);
+                if (d.sig != null) ms.add(d.sig.name);
+            }
+            Map<String, String> seen = new java.util.HashMap<>();
+            for (String m : ms) {
+                if (LEFT_ON_THE_STAFF.containsKey(d.name + "/" + m)) continue;
+                String key = look.moveKey(d.name, look.shown(d.name, m));
+                assertNotNull(key, d.seat + " " + d.name + "'s " + m + " has no picture");
+                assertTrue(kit.has("Skill_" + key), d.name + "'s " + m + ": no Skill_" + key);
+                assertTrue(!key.equals("Strike"), d.seat + " " + d.name + "'s " + m + " shows the staff");
+                String other = seen.put(key, m);
+                assertTrue(other == null || other.equals(m), d.name + " shows " + other + " and " + m + " with one picture, Skill_" + key);
+                moves++;
+            }
+        }
+        assertTrue(moves >= 30, "only " + moves + " moves read");
+        assertEquals("Burst", look.moveKey(dev.fragment.rpg.rules.Unit.BRUTE, dev.fragment.rpg.rules.Intent.BURST));
+        assertEquals("Earthsplitter", look.moveKey(dev.fragment.rpg.rules.Unit.CHIEFTAIN, dev.fragment.rpg.rules.Intent.EARTHSPLITTER));
+        assertEquals("Talon", look.moveKey("Owl", "Strike"), "the Owl's Strike is its talons");
+        assertEquals("Rend", look.moveKey(dev.fragment.rpg.rules.Unit.GHOUL, "Rend"), "the Ghoul's Rend is its own");
+        assertEquals("Bite", look.moveKey("Wolf", "Rend"), "the Wolf's Rend stays the bite");
+        Set<String> mine = new HashSet<>();
+        for (String k : new String[]{"Burst", "Earthsplitter", "Hex", "Chant", "Talon", "Gust", "Rend", "Pounce"}) {
+            assertTrue(kit.has("Skill_" + k), "Skill_" + k);
+            mine.add(k);
+        }
+        assertEquals(8, mine.size());
     }
 }

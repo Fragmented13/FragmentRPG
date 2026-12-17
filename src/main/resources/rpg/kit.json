@@ -721,6 +721,16 @@
   "h": 72,
   "w": 72
  },
+ "Skill_Burst": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Chant": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_Chop": {
   "border": 0,
   "h": 72,
@@ -747,6 +757,11 @@
   "w": 72
  },
  "Skill_EarthArmor": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Earthsplitter": {
   "border": 0,
   "h": 72,
   "w": 72
@@ -786,12 +801,22 @@
   "h": 72,
   "w": 72
  },
+ "Skill_Gust": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_HeavyBlow": {
   "border": 0,
   "h": 72,
   "w": 72
  },
  "Skill_HeavySwing": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Hex": {
   "border": 0,
   "h": 72,
   "w": 72
@@ -846,12 +871,22 @@
   "h": 72,
   "w": 72
  },
+ "Skill_Pounce": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_Quarry": {
   "border": 0,
   "h": 72,
   "w": 72
  },
  "Skill_Rally": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Rend": {
   "border": 0,
   "h": 72,
   "w": 72
@@ -922,6 +957,11 @@
   "w": 72
  },
  "Skill_Sunder": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Talon": {
   "border": 0,
   "h": 72,
   "w": 72
