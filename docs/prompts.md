@@ -1275,3 +1275,52 @@ classes use).
   under a copy of the played rules with `SKALD` on, cards on and off, and reads zero with no net sync;
   `TeeTest` holds the forwards; `UiMarkupTest` holds six cells and that "Verses 3, Tempo +1" fits under every
   plate; `BarTest` her timings. The pace: `pace 200 play SKALD=1` with her in the Mage's seat against without.
+
+## The run's economy, third step: events that can fail, then camp actions (prompt E3; Claude's call, Dec 17)
+
+**Where E2 left it** (`E2RUN-REPORT.md`; main after its merge): events on the road are in the model behind
+`EVENTS` 1 with `DOORS=2`, fifteen of them as data. Its readings: ten of the fifteen are false choices for every
+party (one answer taken over 85% of the time), because a check almost never fails (misses 1% to 4%, grazes 3% to
+9%): a member who fits rolls two dice, a helper adds a d4 on top, and a flip lifts nearly every graze or miss
+(a natural 1 turns into a 20). And in nine events the answer with no roll is "nothing".
+
+**Step 1, a check that can fail** (two rule changes, each a key that keeps E2's rule one value away):
+- `EV_FLIP` 0: no flip is spent on an event's die. The die is read as it falls; a flip belongs to a fight.
+  (1 is E2's rule.)
+- `EV_HELP` 1: a helper's d4 is offered only when the roller does not fit, so two dice and the d4 never stack.
+  (2 is E2's rule; 0 is no help.)
+- Read the four parties again (`econ_d20.py`, 300 runs each): each degree's share, and which events are still
+  false choices. `check_chances` and `odds_d20.py events` follow the two keys.
+
+**Step 2, two answers worth taking** (content: `rules/content/events.json`, with its checker and the table of
+outcomes in the checks): go through the fifteen and change what the first step left false, by these rules.
+- The answer with no roll pays something small and sure, in another coin than the roll's gain (health, mana, a
+  flip, a potion, a food, a little gold), worth about a third of the roll's hit: a sure sip against a gamble.
+  "Nothing" stays only where walking away is the story (the Dicers, the Keeper).
+- A miss costs about what a hit pays, and a graze gives the gain with about half the miss's cost. A cost may be
+  the next fight's (an ambush, a creature that joins, a status at its start) so that it is felt.
+- Where a third answer fits the story, add one that rolls for another member's fit (a second way in for another
+  class or ally), so that who is in the party changes which answer is best.
+- DCs stay on the three steps 12, 15, 18. Move an event a step only when its answers cannot be made even.
+- Aims, read at 300 runs a party over coop, solo, Tank and Healer each with Bear, Wolf and Owl: at most three of
+  the fifteen with one answer over 85% in every party; no answer under 5% in every party; of all checks rolled,
+  misses 10% to 25% and grazes 10% to 20%; an event still costs or pays less than the fight it stands in for.
+- Each of the six classes and three ally kinds still fits at least three events.
+
+**Step 3, camp actions** (the run lane's item 4: `docs/review-2026-12-16/run/SPEC.md` §4; behind `CAMP_ACTS` 1,
+default 0, held from the export): a camp costs a food and heals as today; then each standing member, allies
+too, takes one action, and no action is taken twice at one camp (`CAMP_ONCE` 1), so a party of four picks four of
+the ten. The ten as the spec has them, with these changes: Track shows a door more at each deal until the next
+camp (every door is already shown under `DOORS=2`); Tell tales and Haggle exist only with `EVENTS` and `GOLD`;
+Forage's check is an event's check (its DC 13, no flip, a fit for the Ranger, the Wolf and the Bear). The
+simulated player's pick is a rule in words (what the party lacks: health, food, dice held by the Dungeon, a boss
+ahead), not a table by class. Draws in the description's order; with `CAMP_ACTS=0` every fixture is byte for
+byte. Checks on loaded dice for each action. Readings: each action's share by party (under 5% or over 50% is
+flagged, with what would mend it), and the clear rate with the key on against off. No retune: one retune of the
+whole economy comes after this step, and it is the main session's.
+
+**Proof**: `check_d20.py` passes; `odds_d20.py` 0 differ with the two keys covered; `export_d20.py --check`
+current with every new key held; every fixture with the new keys off is byte for byte (the two events fixtures
+are made again, because their defaults moved: say so in the README rows); two new fixtures for camp actions
+(`run_log_camp` seeds 1 and 2, `run_lines_camp` 100 runs, `SET=play GOLD=1 DOORS=2 EVENTS=1 CAMP_ACTS=1`, coop
+and solo); nothing under `src/`.

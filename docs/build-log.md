@@ -3644,3 +3644,54 @@ A lesson: count before mending. R4 counted three words at order asks and found 3
 cards off); a test of every word, bar and shown move at every ask found 3,417 (1,579), most of them kinds nobody
 had looked for (words on the fallen, a goad, an enemy's stale move). A whole-run comparison of what is shown with
 what is so finds what a list of known gaps cannot.
+
+## 2026-12-17, 08:20 to 08:55 Central: pictures for every creature's move (0.5.3 held); the party's pay and events in the model; the Skald's kit settled; her cards and her stage given out
+
+- No new word from Angel. Nothing below was booted, staged or installed, and no Hytale file was read.
+- **K4 merged** (`501d24d`; report `K4-REPORT.md`, sheet `k4-proofs/sheet.png`, looked at here): eight paintings
+  (`design/render/paint5.py`) cut into the kit: Burst, Earthsplitter, Hex, Chant, the Owl's talons and Gust, the
+  Ghoul's Rend, the Wolf's Pounce; the Skeleton Archer's Volley shows the fall of arrows. Six moves fell to the
+  Mage's staff before and none does now; `LookTest` holds that no creature's or ally's move resolves to the staff
+  or shares a picture with another move of the same unit. Left for the art pass: the Trork Warrior's Chop and
+  Heavy Swing are one painting under two keys; Pounce reads like a fox at 72 px.
+- **0.5.3** (`2c0e947`): the version in its three places on the K4 merge. 493 tests, 0 failures; export current.
+  **Tested and held**: `/mnt/user-data/outputs/FragmentRPG-0.5.3-a.jar`, sha256
+  `a928b9d16ddad4e09b2d41504c4c1b78a1d4f8874d3d5402c6b7cdc5a7de5cc7`, 9,511,405 bytes. Main has moved past it
+  (the Skald's kit below, behind her key), so the build to boot when the PC is back is made from main then.
+- **E2 merged** (`306d02f`; report `E2RUN-REPORT.md`), model only, every key off and held from the export:
+  - `PAY_SPLIT` 1 under `GOLD`: a room's gold is the party's, split among its heroes; pays 12, 24, 36, 48. One
+    hero and four now earn about the same (500 to 540 gold a run), and nobody ends with 1,471 unspent.
+  - Events behind `EVENTS` 1: fifteen as data (`rules/content/events.json`), a check on a visible d20 read as a
+    blow is, two dice for a member who fits, a helper's d4 who shares the cost, no event twice in a run.
+  - The agent's readings (300 runs a party; coop, solo, Tank and Healer each with Bear, Wolf and Owl): without
+    the economy 70.0, 66.7, 64.7, 60.7; with gold and doors at a potion of 25: 69.3, 54.7, 51.3, 63.7; at 15:
+    67.0, 62.3, 55.3, 68.3; with events too, at 25: 73.3, 46.7, 57.0, 64.7. Events met a run: 4.72, 2.81, 3.53,
+    3.47. **Ten of the fifteen events are false choices** (one answer over 85% in every party): a check almost
+    never fails (misses 1% to 4%), because two dice, the help die and a flip stack, and nine sure answers are
+    "nothing".
+- **The call on events** (Claude's, Dec 17; his to overrule), written as prompt E3: no flip on an event's die;
+  the helper's d4 only when the roller does not fit; then each event's answers reworked so the sure one pays a
+  little in another coin and a miss costs what a hit pays; then camp actions, one a member, none twice a camp.
+- **S4 merged** (`6842cb8`; `S1-REPORT.md`, section S4), the Skald behind `SKALD=0`, model and Java: Jeer at
+  level 1 and 1.4, War Chant at 3 and let go at 9 (`JEER_FIRST`), Dirge 1.0, and a Verse answers a miss, a graze
+  only while her pool is full (`REFRAIN_GRAZE` 1). **Read here** (Java, `tune 1000 play SKALD=1`): Tank, Warrior,
+  Skald, Healer 43.9% with no weight of hers, four heroes 69.4%; a run spends 32.1 Verses, 14.2 of them still on
+  a graze made a hit (Encore fills the pool 15.4 times a run), and War Chant is sung 0.19 times a run. The
+  agent's fitted weights, not set: her seat 0.426 reads 67.1% (2,000 runs) in the Mage's seat, but 39.1% in the
+  Warrior's and 55.2% in the Healer's, as the Ranger's spread is; alone 0.786, 0.668, 0.835, 0.734 read 70.7,
+  69.3, 68.8, 66.0, on a slope of 2 to 3 points a hundredth.
+- **On main after the three merges** (`6842cb8`): 501 tests, 0 failures; `check_d20.py` 4,191 pass; export
+  current; `odds_d20.py` 73,440 rolls, 0 differ, and 1,120 event checks, 0 differ (it now runs 20 minutes).
+- **Prompts written** (`docs/prompts.md`): the Skald's pool rewritten for the kit she ended with (C7, C8); her
+  way through the stage, the road and the HUD (R6); traits in the model (T1); the economy's third step (E3).
+- **Two agents at work**: C7 and C8 on `night/m7` (her ten cards and two evolutions, then her weights with the
+  cards in, measured and not set); R6 on `night/j11` (the sixth class cell, her moves, "Verses 2" on her plate,
+  a Refrain shown as a second die, Encore on the power button, whole-run tests). Each commits as it goes.
+
+Open: War Chant is a dead button from level 3 to 9 (a power that fills the pool leaves it nothing to do); one
+seat weight cannot fit her in every seat; the economy needs E3, its Java twin and one retune before it is turned
+on; the design doc has no section yet for the Skald's rules or the economy (both off).
+
+A lesson: an optional roll needs a real chance to fail and a sure answer worth taking, or it is a button, not a
+choice. Three small helps (two dice, a d4, a flip) each looked fair alone and together made a check that fails
+one time in thirty. Count the stacked odds before writing the content that hangs on them.
