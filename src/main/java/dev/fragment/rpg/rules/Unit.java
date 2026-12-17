@@ -266,6 +266,7 @@ public final class Unit {
     public static Unit hero(Rules k, UnitDef def, int level) {
         if ("RANGER".equals(def.needs) && k.RANGER == 0) throw new IllegalArgumentException("the " + def.name + " needs RANGER=1");     // the model's class_t
         if ("SKALD".equals(def.needs) && k.SKALD == 0) throw new IllegalArgumentException("the " + def.name + " needs SKALD=1");
+        def = def.played(k);            // (S4) the Skald's kit with JEER_FIRST 0 is S1's
         return new Unit(k, def, level, PARTY, k.HERO_BASE + k.PER_LEVEL * (level - 1) + gear(k, level), 1.0, 1.0, 0.0,
                 level / k.HERO_TRAIT_EVERY, true);
     }

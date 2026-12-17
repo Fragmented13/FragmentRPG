@@ -505,7 +505,15 @@ public final class Dice {
      * the small dice as drawn. The same eight odds, counted face by face.
      */
     public static double[] againChances(Rules k, int need, int rneed, int mode, int small, boolean spell, int frm) {
-        long key = (1L << 61) | ((long) frm << 40) | ((long) (need + 512) << 24) | ((long) (rneed == NO_RIDER ? 0 : rneed + 512) << 8)
+        return againChances(k, need, rneed, mode, small, spell, frm, GRAZE);
+    }
+
+    /**
+     * (S4) The same with upto, the worst reading answered: GRAZE (a miss or a graze, S3's) or MISS (a miss alone: a Verse
+     * held while her pool is not full under REFRAIN_GRAZE 1, or any under 0).
+     */
+    public static double[] againChances(Rules k, int need, int rneed, int mode, int small, boolean spell, int frm, int upto) {
+        long key = (1L << 61) | (upto == MISS ? 1L << 62 : 0L) | ((long) frm << 40) | ((long) (need + 512) << 24) | ((long) (rneed == NO_RIDER ? 0 : rneed + 512) << 8)
                 | ((mode + 1) << 5) | ((small + 1) << 1) | (spell ? 1 : 0);
         double[] got = k.odds.get(key);
         if (got != null) return got;
@@ -524,7 +532,7 @@ public final class Dice {
                 int first = mode == 0 ? a : mode > 0 ? Math.max(a, b) : Math.min(a, b);
                 kept++;
                 for (int s : d4) {
-                    boolean failed = degree(k, first, first + s, need, spell, frm) < HIT;
+                    boolean failed = degree(k, first, first + s, need, spell, frm) <= upto;
                     for (int nd = 1; nd <= 20; nd++) {
                         int die = failed ? Math.max(first, nd) : first;
                         int deg = degree(k, die, die + s, need, spell, frm);
@@ -547,8 +555,14 @@ public final class Dice {
 
     /** (S3, the model's odds_again) The odds of att's move on tgt with a Verse answering it if it fails. */
     public static double[] oddsAgain(Rules k, Unit att, Unit tgt, Skill s) {
+        return oddsAgain(k, att, tgt, s, GRAZE);
+    }
+
+    /** (S4) The same, a Verse answering it if it fails no worse than upto (MISS: if it misses). */
+    public static double[] oddsAgain(Rules k, Unit att, Unit tgt, Skill s, int upto) {
         Terms t = rolled(k, att, tgt, s, false);
-        return againChances(k, t.need + t.off, t.rneed == NO_RIDER ? NO_RIDER : t.rneed + t.off, t.mode, t.small, t.spell, critFrom(k, att, tgt));
+        return againChances(k, t.need + t.off, t.rneed == NO_RIDER ? NO_RIDER : t.rneed + t.off, t.mode, t.small, t.spell,
+                critFrom(k, att, tgt), upto);
     }
 
     /** The same for a die whose crit is a natural 20 alone. */

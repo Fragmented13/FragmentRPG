@@ -823,7 +823,7 @@ public final class Run {
             if (lv % 2 != 0) continue;
             for (int seat = 0; seat < heroes.size(); seat++) {
                 Unit p = party.get(seat);
-                UnitDef def = started[seat] != null && k.trades() ? heroes.get(seat).priced(started[seat]) : heroes.get(seat);
+                UnitDef def = (started[seat] != null && k.trades() ? heroes.get(seat).priced(started[seat]) : heroes.get(seat)).played(k);
                 CardRun.Offer o = cards.offer(k, pool(), p, seat, lv, def.carriedAt(lv, k.CARRY), rng);
                 if (o == null) {
                     supplies.potions = Math.min(k.POTIONS_MAX, supplies.potions + 1);

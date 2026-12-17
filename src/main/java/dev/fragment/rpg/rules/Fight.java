@@ -1109,10 +1109,23 @@ public final class Fight {
     }
 
     /**
+     * (S4; the model's answers_graze) Does the Skald sk's Refrain answer a roll that only grazes? REFRAIN_GRAZE 2: always
+     * (S3); 1: while her pool is full (a Verse her next hit would otherwise waste); 0: never.
+     */
+    static boolean answersGraze(Rules k, Unit sk) {
+        return k.REFRAIN_GRAZE >= 2 || (k.REFRAIN_GRAZE == 1 && sk.verses >= Param.param(k, sk, "VERSE_MAX"));
+    }
+
+    private boolean answersGraze(Unit sk) {
+        return answersGraze(k, sk);
+    }
+
+    /**
      * (S3, REFRAIN 2; the model's refrain_again) The Skald's Refrain: when a party member's attack roll misses or grazes
      * a target (any target of a roll read by several), the first living Skald in seat order with a Verse spends one; one
      * more d20 is drawn, once a roll, and each target reads the better of the die that stands for it and the new one. The
      * small dice stay as drawn and the roll is read once more, so a crit, a rider and every row read the die that stands.
+     * (S4) A roll that only grazes is answered as REFRAIN_GRAZE says (answersGraze).
      */
     private void refrainAgain(Roll r) {
         boolean any = false;
@@ -1126,6 +1139,9 @@ public final class Fight {
             }
         }
         if (sk == null) return;
+        boolean miss = false;
+        for (Roll.Reading o : r.readings) miss |= o.degree == Dice.MISS;
+        if (!miss && !answersGraze(sk)) return;     // (S4) REFRAIN_GRAZE
         sk.verses--;
         int n = rng.d20();
         result.verses++;
