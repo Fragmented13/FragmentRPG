@@ -759,13 +759,20 @@ class UiMarkupTest {
         return k;
     }
 
+    /** The same with her key off (the played set has it on since 0.5.0): the game as 0.4.0 offered it. */
+    static Rules rangerOff() {
+        Rules k = Rules.play().copy();
+        k.set("RANGER", 0);
+        return k;
+    }
+
     /** The class question offers five with RANGER on, the Ranger last; four with it off; and she can be picked. */
     @Test
     void theRangerIsOfferedAtTheClassQuestionWithHerKeyOn() throws IOException {
         Set<String> ids = ids();
         Look look = Look.load();
         RulesData d = RulesData.defaults();
-        for (Rules k : List.of(Rules.play(), rangerOn())) {
+        for (Rules k : List.of(rangerOff(), rangerOn())) {
             dev.fragment.rpg.rules.Run r = new dev.fragment.rpg.rules.Run(k, d, dev.fragment.rpg.rules.sim.Parties.heroes(d, "solo"),
                     dev.fragment.rpg.rules.sim.Parties.allies(d, "solo"), new dev.fragment.rpg.rules.Rng(1), 2);
             dev.fragment.rpg.stage.Road road = dev.fragment.rpg.stage.Road.first(r, java.util.EnumSet.noneOf(UnitDef.Style.class));

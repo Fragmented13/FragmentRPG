@@ -40,6 +40,12 @@
   "SEAT_LONE.Healer/Bear+Owl+Wolf": 0.9,
   "SEAT_LONE.Healer/Owl+Wolf+Wolf": 0.77,
   "SEAT_LONE.Healer/Bear+Wolf+Wolf": 0.88,
-  "SEAT_LONE.Healer/Bear+Bear+Owl": 0.8
+  "SEAT_LONE.Healer/Bear+Bear+Owl": 0.8,
+  "RANGER": 1,
+  "SEAT_W.Ranger": 1.0,
+  "SEAT_LONE.Ranger/Bear+Owl+Wolf": 0.96,
+  "SEAT_LONE.Ranger/Owl+Wolf+Wolf": 0.845,
+  "SEAT_LONE.Ranger/Bear+Wolf+Wolf": 0.99,
+  "SEAT_LONE.Ranger/Bear+Bear+Owl": 0.92
  }
 }

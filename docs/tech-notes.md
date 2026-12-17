@@ -3015,3 +3015,10 @@ Read in place on the PC with Python's `zipfile` (`~/game/Assets.zip`, 64,657 ent
 - **Saves**: run saves are shape 3 (by id; `SaveMigrations` reads 1 and 2); profiles (`profiles/<uuid>.json`, shape 1)
   hold styles unlocked and deeds counted. Golden saves under `src/test/resources/saves`; `WriteSaveGoldens` writes a
   new version's (by hand, `WRITE_SAVES=<dir>`).
+- **The Ranger's stand-in** (0.8.1, read in place from `Assets.zip` on Dec 16 evening): `Server/Models/Undead/Skeleton_Archer.json`
+  and `Skeleton_Fighter.json` both have `Parent: Skeleton` and no `AnimationSets` of their own; `Skeleton.json`
+  (`Parent: Player`) has 47 sets, `Sleep`, `Laydown` and `Death` among them. So a hero standing as the Skeleton
+  Archer's role (`stage.json` `standInBy`, R3) has exactly the clips the `Skeleton_Fighter` stand-in has, the lying
+  `Sleep` included. The role holds `Weapon_Shortbow_Iron_Rusty` (line "Skeleton_Archer holds" above). What flies for
+  her shots is `Arrow_Crude` (`look.json` `flight.plain`) and what lands is our prop `Rpg_Prop_Arrow_Hit`, both the
+  Skeleton Archer's Shot's, which every build since 0.1.x has played. Her own fights are not seen in his game.

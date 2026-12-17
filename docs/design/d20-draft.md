@@ -1191,7 +1191,7 @@ Guard is 2% to 7% of the party's actions. The review hoped for 10% to 15%. The b
 
 ## The Ranger (Claude's call, Dec 16; yours to overrule)
 
-The Ranger is a fifth class. She stands in the back rank and shoots any enemy from there. Her rules, her cards and her pictures are built behind a key (`RANGER`). She is not offered in the game yet: her moves are being put on the stage.
+The Ranger is a fifth class. She stands in the back rank and shoots any enemy from there. Her rules, her cards and her pictures are built behind a key (`RANGER`). With the key on she is the fifth cell of the class question, and her moves play on the stage as shots from where she stands.
 
 ### Her numbers and her skills
 
@@ -1238,4 +1238,27 @@ None of them adds to a roll. Two dice are a tool she earns in the moment, as the
 
 Two rows differ from the first draft. Quarry is the skill the simulated player lets go at level 9, so a Marked Prey and a Heartseeker that read only her Quarry did nothing. Barbed Heads III was to make the Stagger last a turn longer, but a Stagger has no length in these rules.
 
-How she measures (her lone weights and her clear rates with the set that plays) is written here when she is turned on.
+### How she measures
+
+Java simulator, the set that plays with her key on. Her skills keep the review's numbers.
+
+| Alone with | Her weight | Clears | A full run | Runs |
+| --- | --- | --- | --- | --- |
+| Mixed | 0.96 | 67.0% | 116 min | 2,000 |
+| Wolves | 0.845 | 66.0% | 98 min | 2,000 |
+| Pack | 0.99 | 66.5% | 107 min | 2,000 |
+| Bears | 0.92 | 66.3% | 130 min | 2,000 |
+
+At a plain weight of 1 she cleared 54.4%, 20.9%, 65.3% and 43.8% (1,000 runs each), so each company has its own weight, as the four classes have.
+
+| With other heroes (1,000 runs) | Clears |
+| --- | --- |
+| Tank, Warrior, Ranger, Healer: she takes the Mage's seat | 68.1% |
+| Tank, Warrior, Mage, Ranger: she takes the Healer's seat | 58.4% |
+| Tank, Ranger, Mage, Healer: she takes the Warrior's seat | 39.6% |
+| Two heroes with Bear and Owl: with the Warrior, the Tank, the Healer, the Mage | 75.2%, 71.1%, 61.1%, 50.8% |
+| Tank, Ranger, Healer and a Bear | 67.3% |
+
+Her seat weighs a plain 1 among several heroes. In the Mage's seat she clears what four heroes do. In the Warrior's seat the party has one hero in front of three, the weak shape named under "Still off" above.
+
+Aimed Shot stays at 1.7. At 2.0 she read 12 to 17 points better alone in the model (300 runs), but her weights already level her alone, and in a party she needs no help.

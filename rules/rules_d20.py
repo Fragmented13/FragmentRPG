@@ -721,7 +721,13 @@ SETS = {
              "SEAT_LONE.Mage/Bear+Owl+Wolf": 1.03, "SEAT_LONE.Mage/Owl+Wolf+Wolf": 0.88,
              "SEAT_LONE.Mage/Bear+Wolf+Wolf": 0.99, "SEAT_LONE.Mage/Bear+Bear+Owl": 1.05,
              "SEAT_LONE.Healer/Bear+Owl+Wolf": 0.9, "SEAT_LONE.Healer/Owl+Wolf+Wolf": 0.77,
-             "SEAT_LONE.Healer/Bear+Wolf+Wolf": 0.88, "SEAT_LONE.Healer/Bear+Bear+Owl": 0.8},
+             "SEAT_LONE.Healer/Bear+Wolf+Wolf": 0.88, "SEAT_LONE.Healer/Bear+Bear+Owl": 0.8,
+             # since 0.5.0 the Ranger is offered (RANGER 1; with it at 0 this set plays 0.4.0's game roll for roll).
+             # Her skills' numbers are the review's (Aimed Shot 1.7): in the Mage's seat among four she read 68.1% at
+             # 1,000 runs, so her seat weighs a plain 1; alone, each company was measured at five weights
+             "RANGER": 1, "SEAT_W.Ranger": 1.0,
+             "SEAT_LONE.Ranger/Bear+Owl+Wolf": 0.96, "SEAT_LONE.Ranger/Owl+Wolf+Wolf": 0.845,
+             "SEAT_LONE.Ranger/Bear+Wolf+Wolf": 0.99, "SEAT_LONE.Ranger/Bear+Bear+Owl": 0.92},
 }
 PLAY = "play"
 AFFIXES = ("armoured", "swift", "regenerating", "vengeful", "splitting")
