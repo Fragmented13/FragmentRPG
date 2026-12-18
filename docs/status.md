@@ -1,14 +1,15 @@
 # Where FragmentRPG stands
 
 Rewritten whole at the end of every session and at each big step of a long one (the `log-session` skill).
-Last written: 2026-12-17, 20:30 Angel's time (his last word: 20:08, below).
+Last written: 2026-12-17, 20:40 Angel's time (his last word: 20:30, below).
 
 ## Installed in Angel's game
-- **0.5.4**, installed Dec 17 at 20:15 his time with every world closed (sha256 `c1b813b8...67fa9c3bd`, 9,517,313
-  bytes; staged as `FragmentDev/FragmentRPG-0.5.4-a.jar`; 0.1.0 to 0.5.0 are kept in
-  `UserData/FragmentDev/old_versions/`). Main at `e99c512` built against Server 0.8.1: 511 tests, 0 failures;
-  validation boot exit 0 with no FAIL; full boot on a copy of RPGTEST exit 0. **Not seen in his game yet: he is
-  about to test it.** To go back: move `Mods/FragmentRPG-0.5.4.jar` out and an old jar in.
+- **0.5.5**, installed Dec 17 at 20:33 his time with every world closed (sha256 `e39d7a9a...164bf568`, 9,517,312
+  bytes; staged as `FragmentDev/FragmentRPG-0.5.5-a.jar`; 0.1.0 to 0.5.4 are kept in
+  `UserData/FragmentDev/old_versions/`). Main at `688b9f6`, built against Server 0.8.3: 511 tests, 0 failures;
+  on the updated game the 99 game names it uses are all found, the validation boot is exit 0 with no FAIL and
+  the full boot on a copy of RPGTEST exit 0. **Not seen in his game yet: he is testing it now.** To go back:
+  move `Mods/FragmentRPG-0.5.5.jar` out and an old jar in (0.5.4 is the same tree built against 0.8.1).
 - **Over 0.5.0 it adds**: the game's listener forwards every event (a broken Omen's word and lost turn,
   "Bloated", the Ranger's Quarry, Follow Shot, Steady and Kill Draw are told now); a card's free Strike plays;
   the plates say what the rules say at every ask (`PlateTruthTest`); every creature's and ally's move has its
@@ -18,9 +19,8 @@ Last written: 2026-12-17, 20:30 Angel's time (his last word: 20:08, below).
 - **In a run**: alone, the class, a style if one is unlocked, the company (Mixed, Wolves, Pack, Bears); `/rpg run
   coop` plays the four first classes. Every even level a card of three; after a mini-boss or boss an evolution.
   `/rpg fight [coop]`, `/rpg stage`, `/rpg check <n>`, `/rpg skip <stage>`, `/rpg win`, `/rpg stop` as before.
-- **The game** on his disk is Hytale 0.8.1 (launcher build 41). **An update to build 42 (taken to be 0.8.3) is
-  waiting**: his launcher began it at 20:07 and went offline at 20:17 with it unapplied (tech notes, last
-  section). Last version seen in his game by Claude: 0.1.49 (Dec 13).
+- **The game** is Hytale 0.8.3 since Dec 17, 20:28 his time (tech notes, last section); the pom builds against
+  0.8.3 and the VM's `~/game/HytaleServer.jar` is 0.8.3's. Last version seen in his game by Claude: 0.1.49.
 
 ## Measured, what is installed (Java simulator, 0.5.0's `play.json`; Dec 16 evening)
 `tune 2000 play`: four heroes 69.4% in 104 simulated minutes, without a healer 64.2%. A hero alone, in the order
@@ -32,10 +32,6 @@ Healer's 58.4, in the Warrior's 39.6. Four heroes meet 6.3 Omens a run, break 2.
 and 1.2 land; Guard is 2% to 7% of party actions. On screen (`pace 200 play`, Dec 17): 27.5 minutes, 27.1 alone.
 
 ## Built and not installed
-- **0.5.5, staged for the game's update** (main `688b9f6`: the same tree with the pom on Server 0.8.3; 511
-  tests, 0 failures; `FragmentDev/FragmentRPG-0.5.5-a.jar`, sha256 `e39d7a9a...164bf568`, 9,517,312 bytes). **When
-  build 42 is on his disk**: copy the new `HytaleServer.jar` into `~/game`, run `~/game_names.py`, both boots
-  of 0.5.5, install it with every world closed, and say so. 0.5.4 on the new game is untried.
 - **The Skald**, on main behind `SKALD=0`: rules (model and Java) and her way through the stage, the road and
   the HUD. 43.9% in the Mage's seat with no weight of hers, four heroes 69.4%. Not offered: of 854 moves in ten
   runs 544 are Jeer, 1 is Tempo, 1 War Chant. Her cards are on `night/m7` (below), unread.
@@ -46,10 +42,13 @@ and 1.2 land; Guard is 2% to 7% of party actions. On screen (`pace 200 play`, De
 ## Angel's word
 **Dec 17, 20:08 his time**: "alright pc back on, continue and apply the updates, i want to test it out, and 2 mroe
 things hytale had an update so chatch up on that, and also do you think thats enough for now and we should work
-on the art/animation/etc now?" Read as: install the newest build now (done, 0.5.4); catch up with the game's
-update (begun: the build is on 0.8.3, the boots wait for the patch on his disk); and my view on turning to the
-art. **My answer, given in the chat**: yes, after his three test runs; no new system is started; what is
-half-built stays behind its keys. **His decision on it is awaited.** He is back, so the night's rule of no
+on the art/animation/etc now?" My answer in the chat: yes, after his test runs; no new system; the Skald, the
+economy and traits parked behind their keys.
+
+**Dec 17, 20:30**: "yes but wait, just update the file the update is done and after ill see and let you know when
+to start". Read as: **yes to the art and animation pass with the three systems parked, but it does not start
+until he says so**; first put the mod in for the updated game (done: 0.5.5 at 20:33), then he looks at it.
+**So nothing is built, merged or started now. Wait for his word.** He is back, so the night's rule of no
 questions is over: at most one question, as a reply's last paragraph.
 
 Standing defaults: a build is tested here and booted in the PC's VM, the old jar kept; a build that changes what
@@ -70,22 +69,21 @@ before them are in `/home/claude/review-2026-12-16/code/`. A new agent gets a wh
 costs more.
 
 ## Next, in order
-1. **His test of 0.5.4** (the doc's tab "What to try first"): read RPGTEST's newest server log after it, mend
-   what he reports before anything else.
-2. **The game's update**: when build 42 is on his disk, the steps under 0.5.5 above; then the tech notes.
-3. **His call on art and animation.** If yes: one look at a time, each seen in his game before the next. The
-   order proposed in the chat: a hit's four beats on the eight most used moves, creatures' stances and clips,
-   statuses on bodies, the boss moments (an Omen's wind-up, Burst, Earthsplitter), the HUD's density, sound.
-   Note for it: since 0.8.1 the client drops one-shot effects sent by a server when the particle limit is full.
-4. **Parked, behind keys**: the Skald (her cards' branch, Tempo's Strike, her weights), the economy (E3's
-   branch, the Java twin, one retune; a potion near 15), traits (T1's prompt is written). None is started again
-   without his word.
-5. Older open items: a class twice in a party; the Healer alone is slow; Tank and Warrior with Bear and Owl
+1. **Wait for his word.** He is testing 0.5.5 (the doc's tab "What to try first"). When he reports: read
+   RPGTEST's newest server log first, and mend what he found before anything else.
+2. **The art and animation pass, when he says start** (his yes of 20:30). One look at a time, each seen in his
+   game before the next. The order proposed in the chat, his to change: a hit's beats on the eight most used
+   moves, creatures' stances and clips, statuses on bodies, the boss moments (an Omen's wind-up, Burst,
+   Earthsplitter), the HUD's density, sound. Note for it: since 0.8.1 the client drops one-shot effects sent by
+   a server when the particle limit is full.
+3. **Parked, behind keys, not to be started without his word**: the Skald (her cards' branch, Tempo's Strike,
+   her weights), the economy (E3's branch, the Java twin, one retune; a potion near 15), traits (T1's prompt).
+4. Older open items: a class twice in a party; the Healer alone is slow; Tank and Warrior with Bear and Owl
    clear 79%; Guard's share is 2% to 7%; `play` as the model's default; a JDK 27 in the VM before Update 9.
 
 ## Waiting on Angel
 The doc's tab "What to try first" (Dec 17) is his checklist for the first runs back: everything in 0.1.51 to
-0.5.4 is unseen (a Tank, a Mage and a Ranger run; a Brute and a Chieftain fight; the plates' new tellings). The
+0.5.5 is unseen (a Tank, a Mage and a Ranger run; a Brute and a Chieftain fight; the plates' new tellings). The
 review tab's last table ("Waiting on you") lists his calls: a played and timed run, the names, Void for a class
 or not, seats by class, bounties for the nemesis, the ten looks, and the older open items.
 

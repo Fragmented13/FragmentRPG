@@ -3023,7 +3023,7 @@ Read in place on the PC with Python's `zipfile` (`~/game/Assets.zip`, 64,657 ent
   her shots is `Arrow_Crude` (`look.json` `flight.plain`) and what lands is our prop `Rpg_Prop_Arrow_Hit`, both the
   Skeleton Archer's Shot's, which every build since 0.1.x has played. Her own fights are not seen in his game.
 
-## The game's update of 2026-12-17: 0.8.3 (launcher build 42), not yet on his disk
+## The game's update of 2026-12-17: 0.8.3 (on his disk since 20:28 his time; the plugin booted on it)
 
 Read on Dec 17, 20:10 to 20:20 his time. Nothing here was seen in the game.
 
@@ -3049,3 +3049,17 @@ Read on Dec 17, 20:10 to 20:20 his time. Nothing here was seen in the game.
   ARM64. Update 8's own notes for plugin developers are the changes the plugin has run on since Dec 12 (tasks
   through `TaskRegistry`, NPC data in `NPCComponent`, a nesting limit of 256 levels in custom UI, images sent
   by a server must be real PNG files). Update 9 is said to come in January.
+
+- **Done at 20:28 to 20:34 his time** (he restarted the launcher at 20:22): the launcher's log ends "setting
+  dependency game version=0.8.3"; `sig/` holds `build-43` (the first try's patch was named 41/42, so a
+  launcher build is not a version: read the version from the log's own line or from the server's boot line).
+  `game/latest`: Assets.zip 4,021,461,829 bytes, `Server/HytaleServer.jar` 127,146,902 bytes (0.8.1's was
+  116,230,780). In the VM `~/game/HytaleServer.jar` is the new jar (sha256 begins `a19541c24e1fc13f`) and the
+  old one is kept as `~/game/HytaleServer-0.8.1.jar`. The server's boot line: "Booting up HytaleServer -
+  Version: 0.8.3, Revision: 0c94466872bb0b6b4f570054d8d13a35d69f7cc0".
+- **The game's names we use** (`~/game_names.py` with the 0.5.5 jar and the Java names of today, 96 lines):
+  99 found in 0.8.3's Assets.zip, the same 99 at the same paths as in 0.8.1's (`~/names_083.txt` against
+  `~/names_081.txt`); nothing removed, nothing moved.
+- **Both boots of 0.5.5 on 0.8.3**: validation exit 0 with no FAIL line; the full boot on a copy of RPGTEST
+  exit 0 with the pack loaded, the plugin's own line, "Enabled plugin Fragment:RPG" and "Shutdown completed!"
+  (six SEVERE lines, all the server's own "Reallocate"). The server still runs on the VM's JDK 25.

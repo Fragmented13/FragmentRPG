@@ -3761,3 +3761,27 @@ Open: as the entry before, and her Tempo.
 
 Open: his test of 0.5.4; the boots of 0.5.5 when the patch lands; his decision on the art pass; the two
 branches unread.
+
+## 2026-12-17, 19:30 to 19:40 Central: the game is on 0.8.3; 0.5.5 booted on it and installed; the art pass is a yes that waits for his word
+
+- **Angel, 20:30 his time**: "yes but wait, just update the file the update is done and after ill see and let you
+  know when to start". Read as: yes to the art and animation pass with the Skald, the economy and traits parked,
+  but it does not start until he says so; first put the mod in for the updated game.
+- **The game's update landed at 20:28** (he restarted the launcher at 20:22): the launcher's log says "setting
+  dependency game version=0.8.3", `sig/` holds `build-43`. The VM's `~/game/HytaleServer.jar` is the new jar
+  (127,146,902 bytes), the old kept beside it as `HytaleServer-0.8.1.jar` (tech notes, last section).
+- **0.5.5 on 0.8.3**: `~/game_names.py` finds the same 99 game names at the same paths as on 0.8.1. Validation
+  boot: exit 0, 0 FAIL lines. Full boot on a copy of RPGTEST: exit 0, "Booting up HytaleServer - Version:
+  0.8.3", "Loaded pack: Fragment:RPG from FragmentRPG-0.5.5-a.jar", "FragmentRPG 0.5.5: ...", "Enabled plugin
+  Fragment:RPG", "Shutdown completed!", six SEVERE lines that are all the server's own "Reallocate".
+- **Installed at 20:33 his time**, every world closed (RPGTEST's newest log still Dec 13):
+  `Mods/FragmentRPG-0.5.4.jar` went to `old_versions`, the new jar in as `Mods/FragmentRPG-0.5.5.jar` (sha256
+  `e39d7a9a84287f3799b73cd883cf3dfebe22fe805400292d6aba642e164bf568`). **Tested, booted on the updated game and
+  installed; not seen in his game.** 0.5.4 was installed for eighteen minutes and never played.
+- The check-in I had set for 20:53 was removed, as the work was done at once.
+
+Open: his look at 0.5.5; his word to start the art pass; the two branches of the morning, unread and parked.
+
+A lesson: a launcher's build number is not the game's version. The first patch was named 41/42 and the disk ended
+at build 43 and version 0.8.3; the version is read from the launcher's own "version=" line or the server's boot
+line, never counted from the patch's name.
