@@ -26,7 +26,7 @@ import java.util.concurrent.TimeUnit;
  * checks (the Motion tab's eight, and 11: what that interface is built from). /rpg fight, /rpg check.
  */
 public final class RpgPlugin extends JavaPlugin {
-    public static final String VERSION = "0.5.5";
+    public static final String VERSION = "0.5.6";
     /** About 30 a second, the server's own tick rate. */
     static final long TICK_MS = 33;
 
@@ -94,7 +94,7 @@ public final class RpgPlugin extends JavaPlugin {
         getEventRegistry().registerGlobal(PlayerReadyEvent.class, this::onPlayerReady);
         // a player who leaves mid-fight is saved with their own hotbar
         getEntityStoreRegistry().registerSystem(new PlayerGuard());
-        getLogger().atInfo().log("FragmentRPG %s: /rpg fight starts a fight, /rpg run a whole run, /rpg stage stands a formation, /rpg check 1 to 11, 14 and 16 to 20 try the engine; %d kit pieces, portraits %s",
+        getLogger().atInfo().log("FragmentRPG %s: /rpg fight starts a fight, /rpg run a whole run, /rpg stage stands a formation, /rpg check 1 to 11, 14 and 16 to 21 try the engine; %d kit pieces, portraits %s",
                 VERSION, kit.size(), switch (look.pics()) {
                     case NONE -> "our marks";
                     case WHOLE -> "the game's own, whole";

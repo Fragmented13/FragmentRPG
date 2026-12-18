@@ -58,6 +58,8 @@ final class Look {
     private final Map<String, UnitLook> units = new HashMap<>();
     final UnitLook player;
     final List<String> check1 = new ArrayList<>();
+    /** Check 21's reels (clips.json check21): a name to lines of "Role clip clip ...", each a creature and the clips to try on it. */
+    final Map<String, List<String>> check21 = new java.util.LinkedHashMap<>();
 
     private Look(JsonObject stage, JsonObject clips, JsonObject look) {
         this.stage = stage;
@@ -68,6 +70,12 @@ final class Look {
         }
         player = unit(clips.getAsJsonObject("player"));
         for (JsonElement e : clips.getAsJsonArray("check1")) check1.add(e.getAsString());
+        if (clips.has("check21")) for (Map.Entry<String, JsonElement> e : clips.getAsJsonObject("check21").entrySet()) {
+            if (!e.getValue().isJsonArray()) continue;      // its "about"
+            List<String> lines = new ArrayList<>();
+            for (JsonElement l : e.getValue().getAsJsonArray()) lines.add(l.getAsString());
+            check21.put(e.getKey(), lines);
+        }
     }
 
     private static UnitLook unit(JsonObject o) {

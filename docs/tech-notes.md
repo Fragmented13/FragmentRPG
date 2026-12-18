@@ -3063,3 +3063,59 @@ Read on Dec 17, 20:10 to 20:20 his time. Nothing here was seen in the game.
 - **Both boots of 0.5.5 on 0.8.3**: validation exit 0 with no FAIL line; the full boot on a copy of RPGTEST
   exit 0 with the pack loaded, the plugin's own line, "Enabled plugin Fragment:RPG" and "Shutdown completed!"
   (six SEVERE lines, all the server's own "Reallocate"). The server still runs on the VM's JDK 25.
+
+## The game's own effects, clips, camera, sound and interface, measured (read 2026-12-17 in Assets.zip 0.8.3)
+
+Read in place in the VM (`~/refs_vanilla/*.py`; the fuller report and the sheets are outside the repository, in
+the workspace's `refs-2026-12-17/vanilla`). Nothing here was tried in the game: a name is a candidate to be seen.
+
+- **Particles**: 802 systems, 2,470 spawners. Render modes: `Erosion` 1,429 (the shape is eaten away by a
+  threshold), `BlendAdd` 540, `BlendLinear` 409, `Distortion` 85. A spawner's key fields: `ParticleLifeSpan`,
+  `TotalParticles`, `SpawnRate`, `SpawnBurst`, `Particle.Texture`, `Particle.FrameSize`, `Particle.Animation`
+  (keys 0 to 100 of the life, each with `Scale`, `Opacity`, `Color`, `FrameIndex`), `UVMotion`.
+- **How long a particle lives**, median and middle half, by folder: Combat 0.20 s (0.12 to 0.30; 319 spawners),
+  Abilities 0.40, Explosion 0.45, Weapon 0.50, Status_Effect 0.70, Spell 1.21. Colours over a life: 3 at the
+  median. Spawners in a system: Combat 3 (up to 15), Spell 6, Explosion 11.
+- **Cells and textures**: flipbook cells 32 px (573 spawners), 64 (292), 128 (160). The 426 textures under
+  `Common/Particles/Textures` are 128 square (109), 64 (97), 32 (51), 256 (42); nearly all are grey and are
+  tinted by the spawner's colours. Most used: `Basic/Glow` (240 spawners), `Glow_Direction` (99), `Ball3`,
+  `Spark`, `Smoke_Cartoon`, `Fire_Small`, `Ray`, `LightningArch`, the `Flash_Spritesheet`s, `Star`, `Ring3`.
+- **The sword's impact** (`Impact_Sword_Basic_New`, nine spawners, all bursts): sparks 0.08 to 0.15 s (`#82e8ff`,
+  `#ffff75`, white, `#a9a9a9`), a slash shape 0.1 s, directional sparks 0.12 to 0.3 s, a white star 0.1 s (scale
+  3 to 2), a distortion 0.1 s, two spikes 0.1 and 0.2 s (scale 1 to 3), six small flashes 0.3 s, a glow 0.5 s.
+  The mace's (`Impact_Mace_Basic`, five): a star 0.065 s, 5 to 7 sparks 0.15 to 0.35 s, a flash 0.12 s, a glow
+  0.16 s, a ring 0.1 s. A critical (`Impact_Critical`): a red flash `#ff3636` 0.08 s, sparks white, `#ed2626`,
+  `#9b0101`, `#480505`, and 20 to 30 small ones. A block (`Shield_Block`, five) and `Shield_Shatter`.
+- **A threat on a creature**: `Combat_Unblockable` (four looping spawners in `#870000`, `#ff0000`, `#ff00a1`,
+  `#22000f`: mist, sparks, a ring growing a quarter in 0.5 s) and `Buff_Enrage` (the same build).
+- **Statuses**: `Effect_Fire` (four: 30 sparks at once, glow sparks 60 to 80 a second, flames in 32 px cells 20
+  to 30 a second, smoke after 1.6 s; fire's ramp `#fffbde`, `#fff072`, `#ff9432`, `#e8411b`), `Effect_Poison`
+  (a face, bubbles, a cloud; `#417930`, `#00ff22`, `#00ffbc`, `#0d6a41`), `Effect_Snow`, `Hazard_Electric_Stun`
+  (arcs of 0.33 to 0.5 s), `Effect_Heal` (plus signs and rays), `Aura_Heal`, `Void_Shield`, `Effect_Death` and
+  six kin. The whole catalogue by folder: 90 Combat, 25 Status_Effect, 22 Abilities, 23 Weapon, 42 Spell.
+- **Camera** (`Server/Camera/CameraShake`, 54, third person): `Impact_Light` 0.125 degrees at 40 Hz, in 0.01 s,
+  out 0.05; `Impact` 0.25 degrees, out 0.1; `Impact_Strong` 0.75 degrees, out 0.15; `Damage` 1 degree, out 0.1;
+  swings 0.05 to 0.5 degrees at 20 Hz, in 0.05 to 0.1, out 0.15 to 0.25; a boss's roar 0.75 degrees for 2 to 3 s.
+- **Clips** (60 frames a second): the wolf's `Bite` 30 frames with its reach at frame 15; sword, club and axe
+  swings 25, `SwingDownStrong` 45, mace and battleaxe swings 60; `Hurt` 20 to 30 with four or five variants,
+  `HurtHeavy` 30 with four (skeletons, zombie); deaths 30 to 120; idles 60 to 120 with `IdlePassive` variants.
+  Sets our units do not play yet: wolf `Threaten` (30), `Howl`, `Greet`, `SniffAir`; bear `Roar` (150); Trorks
+  `Taunt` (50), `Growl`, `Roar`, `Enraged` (two of 120), `Rally`, `Cheer`, `Knockedout` (90) with
+  `KnockedoutLaydown` and `KnockedoutWake`, `KneelShaman`, `KneelStaff`; zombie two `Alerted`, `Search`; owl
+  `Curious`, `LookAround`. The big zombie has only Alerted, Hurt, Idle, Spawn, Despawn, Death.
+- **Item sets** (`Server/Item/Animations`, 160; an NPC's set names a parent, as `Skeleton_Bow` names `Bow`): Bow
+  `ShootCharging` 60, `ShootCharged` 15, `Shoot` 75; Staff `CastSummonCharging` 60, `CastSummonCharged` 30,
+  `CastSummon` 90; Wand `CastLeftCharging` 60, `CastLeft` 50; Spellbook `CastHurlCharging`, `CastPushCharging`;
+  Sword `SwingDownStrong` 45, `Stab` 25, `CastEnrage` 60; Battleaxe `Whirlwind` 50, `Downstrike*`; Shield `Guard`
+  10, `GuardBash` 35, `GuardHurt` 20; Item `Consume` 150, `Throw` 25. Zombie_Default: `SwingLeft`, `SwingRight`,
+  `SwingDouble`, `Bite` (30 each). The Gobliterator's club slam: three `ClubSlamCharging` of 90, `ClubSlamSwing`
+  30, `ClubSlamRecover` 60: a boss winds up 1.5 s, swings 0.5, recovers 1.
+- **Sound events** (1,576): one layer 1,141, two 292, three 88; a layer has 4 files at the median and its
+  pitch spans 3.5 semitones; layers start 0.1 to 0.4 s apart. A sword's impact is a shared blunt layer under the
+  sword's own; its swing is the swing at 0.1 s and cloth at 0.35 s.
+- **Interface** (`Common/UI`: 306 textures, 166 `.ui` files): font sizes 12, 13, 14 most (59, 49, 46 uses), 16
+  to 20 for titles; nine-slice borders 16 px (27 uses), 4, 6, 8; colours `#b7cedd`, `#5e512c`, `#96a9be`,
+  `#4274a5`, `#101925`, `#ff6b6b`; every piece at one size and at twice that (`@2x`). Status icons (burn, poison,
+  hearts, stamina) are 512 px masters in three flat tones a hue.
+- **`/rpg check 21`** (0.5.6) plays any of these clips on any role, by name or as a reel from `clips.json`'s
+  `check21`; `/rpg check 9 <system>` plays any of these particle systems at a wolf.

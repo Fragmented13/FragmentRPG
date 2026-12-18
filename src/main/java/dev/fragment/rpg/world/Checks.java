@@ -159,8 +159,9 @@ final class Checks {
             case 18 -> eighteen(r, arg, more);
             case 19 -> nineteen(r, store, ref);
             case 20 -> twenty(r, store, ref);
+            case 21 -> twentyOne(r, arg, more);
             case STAGE -> stage(r, store, ref, arg, more);
-            default -> "The checks are 1 to 11 (12 and 13 are not built), 14 and 16 to 20.";
+            default -> "The checks are 1 to 11 (12 and 13 are not built), 14 and 16 to 21.";
         };
     }
 
@@ -341,6 +342,71 @@ final class Checks {
             r.after(7000, () -> play(r, wolf, "Death", "death"));
         });
         r.at(t + 10000, () -> ask(r, "Did it stand still before? Did each clip play on cue? Did Death stay down, or stand back up?"));
+        return null;
+    }
+
+    // ---- 21. any role's clips by name (the art pass, Dec 17: which of the game's own clips a unit could play)
+
+    /**
+     * /rpg check 21 <role> <clip> [clip ...]: a held creature of that role, 4 blocks ahead, plays each clip named,
+     * 2.5 s apart, with the clip's name over it. A clip is a set of the role's model (Threaten, HurtHeavy) or
+     * Set:Clip of an item animation set (Skeleton_Bow:ShootCharging). The log names the model's sets first, and for
+     * each clip whether its set was loaded: a clip that was sent and did not show is one the role cannot play.
+     */
+    private static String twentyOne(Run r, String role, String more) {
+        Look look = RpgPlugin.get().look();
+        String usage = "/rpg check 21 <role> <clip> [clip ...], as: 21 Wolf_Black Threaten Howl; or 21 reel <" + String.join(" | ", look.check21.keySet())
+                + ">: a list of creatures and clips from clips.json, one after another";
+        if (role == null || role.isBlank()) return usage;
+        List<String> lines;
+        if (role.equalsIgnoreCase("reel")) {
+            lines = more == null ? null : look.check21.get(more.trim());
+            if (lines == null || lines.isEmpty()) return usage;
+        } else {
+            if (more == null || more.isBlank()) return usage;
+            lines = List.of(role + " " + more.trim());
+        }
+        long t = 0;
+        for (String line : lines) {
+            String[] w = line.trim().split("\\s+");
+            if (w.length < 2) continue;
+            String who = w[0];
+            String[] clips = java.util.Arrays.copyOfRange(w, 1, w.length);
+            long at = t;
+            Ref<?>[] held = new Ref<?>[1];
+            r.at(at, () -> {
+                Ref<EntityStore> u = spawn(r, who, front(r, 4, 0), r.arena.enemyYaw, "check 21: " + who);
+                held[0] = u;
+                if (u == null) {
+                    ask(r, "no creature of the role " + who + " could be spawned: the log says why");
+                    return;
+                }
+                ModelComponent mc = r.store().getComponent(u, ModelComponent.getComponentType());
+                log(21, "%s: %s", who, mc == null || mc.getModel() == null ? "no model"
+                        : String.join(" ", new TreeMap<>(mc.getModel().getAnimationSetMap()).keySet()));
+                ask(r, who + ", 4 blocks in front of you, plays " + clips.length + " clip" + (clips.length == 1 ? "" : "s")
+                        + ", 2.5 s apart; each one's name shows over it");
+            });
+            for (int i = 0; i < clips.length; i++) {
+                String clip = clips[i];
+                r.at(at + 1000 + i * 2500L, () -> {
+                    @SuppressWarnings("unchecked") Ref<EntityStore> u = (Ref<EntityStore>) held[0];
+                    if (u == null || !u.isValid()) return;
+                    Nameplate n = r.store().getComponent(u, Nameplate.getComponentType());
+                    if (n != null) n.setText(clip);
+                    play(r, u, clip, who + " clip");
+                });
+            }
+            t = at + 1000 + clips.length * 2500L + 1000;
+            if (lines.size() > 1) r.at(t - 200, () -> {      // a reel: this one leaves before the next stands in its place
+                @SuppressWarnings("unchecked") Ref<EntityStore> u = (Ref<EntityStore>) held[0];
+                if (u != null && u.isValid()) {
+                    r.store().removeEntity(u, RemoveReason.REMOVE);
+                    r.spawned.remove(u);
+                }
+            });
+        }
+        r.at(t + 500, () -> ask(r, "Which of them showed, and which reads as the move it would stand for?"));
         return null;
     }
 
@@ -2013,7 +2079,9 @@ final class Checks {
                 + "creature]: how a hit feels: its flash six ways, then a whole hit in four weights (light, heavy, critical, a kill); glide: a shake "
                 + "that comes while the camera is on a glide; stop [world] [still]: time stopped or slowed on a hit, seven ways (world: for the whole "
                 + "world, not you alone; still: no camera throw); hero: your own character's body answering a hit, six ways; 19 where a click lands on the skill bar (a numbered move is to be clicked as well as pressed): click its nine cells; "
-                + "20 FragmentRPG's own key bindings (0.8.1): press the number keys, each twice, and every press the server sees is logged";
+                + "20 FragmentRPG's own key bindings (0.8.1): press the number keys, each twice, and every press the server sees is logged; "
+                + "21 <role> <clip> [clip ...]: a held creature of that role plays each of the game's clips named, 2.5 s apart, its name over it "
+                + "(a set of the model, as Threaten or HurtHeavy, or Set:Clip of an item set, as Skeleton_Bow:ShootCharging)";
     }
 
     static void tell(PlayerRef p, String s) {

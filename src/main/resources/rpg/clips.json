@@ -29,5 +29,22 @@
             "about": "down and lie are the player model's own sets (Server/Models/Human/Player.json, read Nov 30): Death is one of two clips of 40 and 30 frames at 60 fps, Sleep loops. The hero falls and lies as an ally does, until it is revived or the fight ends."},
 
  "check1": ["Bear_Grizzly", "Wolf_Black", "Trork_Brawler", "Trork_Chieftain", "Trork_Doctor_Witch", "Trork_Guard", "Trork_Hunter", "Trork_Mauler",
-            "Trork_Warrior", "Ghoul", "Skeleton_Archer", "Skeleton_Fighter", "Zombie", "Zombie_Aberrant", "Zombie_Aberrant_Big", "Zombie_Aberrant_Small"]
+            "Trork_Warrior", "Ghoul", "Skeleton_Archer", "Skeleton_Fighter", "Zombie", "Zombie_Aberrant", "Zombie_Aberrant_Big", "Zombie_Aberrant_Small"],
+
+ "check21": {
+  "about": "Reels for /rpg check 21 reel <name> (the art pass, Dec 17): each line is a role and the game's own clips to try on it, read from Assets.zip 0.8.3 (a set of the role's model, or Set:Clip of an item animation set). A clip here is a candidate to be seen, not one a fight plays: 'units' above decides that.",
+  "beasts": ["Wolf_Black Threaten Howl Greet SniffAir Sit Hurt",
+             "Bear_Grizzly Roar Bear_Grizzly_Default:Stomp Bear_Grizzly_Default:SwipeLeft Bear_Grizzly_Default:SwipeRight Eat Search",
+             "Owl_Brown Alerted Curious LookAround Eat IdlePassive"],
+  "undead": ["Skeleton_Archer Skeleton_Bow:ShootCharging Skeleton_Bow:ShootCharged Skeleton_Bow:Shoot Skeleton_Bow:GuardBash HurtHeavy IdlePassive",
+             "Zombie Zombie_Default:SwingDouble Zombie_Default:SwingLeft Zombie_Default:Bite HurtHeavy Search",
+             "Zombie_Aberrant_Big Alerted Hurt Spawn Despawn",
+             "Ghoul Alerted IdlePassive Spawn Hurt"],
+  "trorks": ["Trork_Warrior Taunt Growl Roar Enraged Acknowledge Cheer Knockedout",
+             "Trork_Chieftain Enraged Roar BrawlTaunt Rally Knockedout KnockedoutWake",
+             "Trork_Doctor_Witch KneelShaman KneelStaff DanceTribal Rally Growl"],
+  "heroes": ["Skeleton_Fighter Sword:SwingDownStrong Sword:Stab Sword:SpinRightCharged Shield:Guard Shield:GuardBash Shield:GuardHurt",
+             "Skeleton_Fighter Staff:CastSummonCharging Staff:CastSummonCharged Staff:CastSummon Wand:CastLeftCharging Wand:CastLeft Spellbook:CastHurlCharging Spellbook:CastHurlCharged",
+             "Skeleton_Fighter Battleaxe:SwingDown Battleaxe:Whirlwind Battleaxe:DownstrikeCharging Battleaxe:DownstrikeCharged Mace:SwingDownCharged Item:Consume HurtHeavy"]
+ }
 }

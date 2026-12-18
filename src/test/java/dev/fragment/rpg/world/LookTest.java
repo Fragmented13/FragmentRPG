@@ -1,5 +1,6 @@
 package dev.fragment.rpg.world;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -13,6 +14,7 @@ import dev.fragment.rpg.stage.Stage;
 
 import java.util.HashSet;
 import org.joml.Vector3d;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -516,5 +518,31 @@ class LookTest {
             mine.add(k);
         }
         assertEquals(8, mine.size());
+    }
+
+    /**
+     * Check 21's reels (the art pass, Dec 17) are data a tester types by name: each line is a role the game spawns and
+     * at least one clip, a clip is one word that parses, and a reel repeats no line. Whether the game has the clip is
+     * what the check is for; this holds only that a reel cannot be malformed.
+     */
+    @Test
+    void theClipReelsAreWellFormed() {
+        assertFalse(look.check21.isEmpty(), "clips.json has no check21 reels");
+        for (Map.Entry<String, List<String>> e : look.check21.entrySet()) {
+            assertFalse(e.getValue().isEmpty(), e.getKey() + " is an empty reel");
+            assertEquals(e.getValue().size(), new java.util.HashSet<>(e.getValue()).size(), e.getKey() + " repeats a line");
+            for (String line : e.getValue()) {
+                String[] w = line.trim().split("\\s+");
+                assertTrue(w.length >= 2, e.getKey() + ": \"" + line + "\" names no clip");
+                assertTrue(w[0].matches("[A-Z][A-Za-z0-9_]*"), e.getKey() + ": \"" + w[0] + "\" is no role's name");
+                assertTrue(w.length <= 9, e.getKey() + ": \"" + line + "\" is over 20 seconds of clips");
+                for (int i = 1; i < w.length; i++) {
+                    Look.Clip c = Look.Clip.parse(w[i]);
+                    assertNotNull(c, w[i]);
+                    assertTrue(c.name().matches("[A-Z][A-Za-z0-9]*") && (c.set() == null || c.set().matches("[A-Z][A-Za-z0-9_]*")),
+                            e.getKey() + ": \"" + w[i] + "\" is not a set or Set:Clip");
+                }
+            }
+        }
     }
 }
