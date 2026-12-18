@@ -3785,3 +3785,44 @@ Open: his look at 0.5.5; his word to start the art pass; the two branches of the
 A lesson: a launcher's build number is not the game's version. The first patch was named 41/42 and the disk ended
 at build 43 and version 0.8.3; the version is read from the launcher's own "version=" line or the server's boot
 line, never counted from the patch's name.
+
+## 2026-12-17, 19:54 to 20:25 Central: his word to start; references by the hundred; check 21; 0.5.6 installed
+
+**His words** (his time): 20:54 "alright it seems decent enough, go before doing the art.animation/etc look for
+more skills/ repos/ githubs. like atleast 5 you think would help and get lots of references lots and lots, not
+just 20, a lot alright", then "then start"; 21:17 "Get to a good string point usage is almost out". Read as: 0.5.5
+passed his look; research first, then the art pass with no further word; and at 21:17, stop.
+
+**The research** is in the workspace at `/home/claude/refs-2026-12-17`, outside every repository (`BRIEF.md` is
+what each lane was told). Five Opus agents (he asked for swarms for this kind of work on Dec 15 and 16) and one
+lane of Claude's own:
+- `tools`: finished. 50 candidates judged, 16 picks, none of Dec 16's. Claude checked every pick's licence file
+  and last commit date in the clones: they match the report's table. To adopt first: ColorAide (OKLCh ramps),
+  PyFastNoiseLite, GregTJ's stable-fluids, our own page that plays a `.blockyanim` (three.js, loader after
+  blockymodel-web; the clip rules rewritten, since the skin viewer is GPL), Bfxr2's synths ported to numpy, a
+  damper and easings table, the ffmpeg GIF recipe. Read only: a way to push an asset into a running server
+  (`CommonAssetModule.addCommonAsset`, untried in his game), an example mod's squash and stretch timings.
+- `vanilla` (Claude): Hytale 0.8.3's own particles (802 systems), clips, 54 camera shakes, 1,576 sound events
+  and its interface, measured in place; in the tech notes' new section.
+- `hud` 209 reference lines, `hits` 110, `sound` 76, `motion` 64: **stopped at 21:18 on his word, before their
+  reports**. Every line is marked as looked at by its agent and carries its lesson; Claude has read none of
+  them yet. 509 lines in all with the tools lane's 50.
+
+**Check 21** (`943dd29`): `/rpg check 21 <role> <clip> [clip ...]` stands a creature 4 blocks ahead and plays
+each clip named, 2.5 s apart, the clip's name over it; `/rpg check 21 reel <beasts | undead | trorks | heroes>`
+plays the lines of `clips.json`'s new `check21`, one creature after another. The log lists each model's
+animation sets. It is the art pass's first tool: today most roles play `Alerted` for wind-up, attack and cast,
+and the game has a bow's draw and loose, a double swing, a bite, taunts, roars and knock-outs that nobody plays.
+Whether a role can play each item clip is untried; that is what the check is for.
+
+**0.5.6**: 512 tests, 0 failures (55 suites; `LookTest` holds the reels well formed). sha256
+`c39daf74dc141c98e22d4e5cc152b3d4d0c607235f3efff683f4a015ae8e1a9c`, 9,519,578 bytes, the same on the PC.
+Validation boot on 0.8.3: exit 0, no FAIL. Full boot on a copy of RPGTEST: exit 0, the pack loaded, the plugin's
+line naming checks "16 to 21", enabled, "Shutdown completed!", six SEVERE lines all the server's own
+"Reallocate". Every world's newest log ended "Shutdown completed!" (RPGTEST's at 20:54:17 his time), so it was
+**installed at 21:17 his time** as `Mods/FragmentRPG-0.5.6.jar`; 0.5.5's jar is in `FragmentDev/old_versions/`.
+Tested, booted, installed: yes. Seen in his game: no.
+
+Open: the four stopped lanes to write up from their lines; the research into the doc's "Tools and research"
+tab; check 21's reels in his game, then the clips that show into `clips.json` (the art pass's first look); his
+log of the 20:34 session is unread. The doc's tab "What to try first" still says the build is not installed.

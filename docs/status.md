@@ -1,15 +1,17 @@
 # Where FragmentRPG stands
 
 Rewritten whole at the end of every session and at each big step of a long one (the `log-session` skill).
-Last written: 2026-12-17, 20:40 Angel's time (his last word: 20:30, below).
+Last written: 2026-12-17, 21:25 Angel's time (his last word: 21:17, below).
 
 ## Installed in Angel's game
-- **0.5.5**, installed Dec 17 at 20:33 his time with every world closed (sha256 `e39d7a9a...164bf568`, 9,517,312
-  bytes; staged as `FragmentDev/FragmentRPG-0.5.5-a.jar`; 0.1.0 to 0.5.4 are kept in
-  `UserData/FragmentDev/old_versions/`). Main at `688b9f6`, built against Server 0.8.3: 511 tests, 0 failures;
-  on the updated game the 99 game names it uses are all found, the validation boot is exit 0 with no FAIL and
-  the full boot on a copy of RPGTEST exit 0. **Not seen in his game yet: he is testing it now.** To go back:
-  move `Mods/FragmentRPG-0.5.5.jar` out and an old jar in (0.5.4 is the same tree built against 0.8.1).
+- **0.5.6**, installed Dec 17 at 21:17 his time with every world closed (sha256 `c39daf74...ae8e1a9c`, 9,519,578
+  bytes; staged as `FragmentDev/FragmentRPG-0.5.6-a.jar`; 0.1.0 to 0.5.5 are kept in
+  `UserData/FragmentDev/old_versions/`). Main at `943dd29`: 512 tests, 0 failures; validation boot on 0.8.3 exit
+  0 with no FAIL; full boot on a copy of RPGTEST exit 0. **It is 0.5.5 plus one thing: `/rpg check 21`**, which
+  plays any of the game's clips on any creature (by name, or `/rpg check 21 reel beasts | undead | trorks |
+  heroes`). Nothing a fight plays changed. Check 21 itself is not seen in his game. To go back: 0.5.5's jar.
+- **0.5.5 he tested** (Dec 17, 20:34 to 20:54 on Hytale 0.8.3): "it seems decent enough". His log of that
+  session is not read yet.
 - **Over 0.5.0 it adds**: the game's listener forwards every event (a broken Omen's word and lost turn,
   "Bloated", the Ranger's Quarry, Follow Shot, Steady and Kill Draw are told now); a card's free Strike plays;
   the plates say what the rules say at every ask (`PlateTruthTest`); every creature's and ally's move has its
@@ -40,16 +42,30 @@ and 1.2 land; Guard is 2% to 7% of party actions. On screen (`pace 200 play`, De
 - **The witch's told Chant** (`AURA=2`) and the Zombie's harder stand (`STAND=16`): built, off.
 
 ## Angel's word
-**Dec 17, 20:08 his time**: "alright pc back on, continue and apply the updates, i want to test it out, and 2 mroe
-things hytale had an update so chatch up on that, and also do you think thats enough for now and we should work
-on the art/animation/etc now?" My answer in the chat: yes, after his test runs; no new system; the Skald, the
-economy and traits parked behind their keys.
+**Dec 17, 20:54 his time**: "alright it seems decent enough, go before doing the art.animation/etc look for more
+skills/ repos/ githubs. like atleast 5 you think would help and get lots of references lots and lots, not just
+20, a lot alright", and "then start". Read as: 0.5.5 passed his look; first the research (five or more new tools,
+references by the hundred), **then the art and animation pass starts with no further word**.
 
-**Dec 17, 20:30**: "yes but wait, just update the file the update is done and after ill see and let you know when
-to start". Read as: **yes to the art and animation pass with the three systems parked, but it does not start
-until he says so**; first put the mod in for the updated game (done: 0.5.5 at 20:33), then he looks at it.
-**So nothing is built, merged or started now. Wait for his word.** He is back, so the night's rule of no
-questions is over: at most one question, as a reply's last paragraph.
+**Dec 17, 21:17**: "Get to a good string point usage is almost out". Read as a stop: the four research agents
+still running were stopped, what they saved was counted, this file and the log written. **Nothing runs now.**
+He is here, so at most one question, as a reply's last paragraph. The Skald, the economy and traits stay parked.
+
+## The research of Dec 17 night (in the workspace at `/home/claude/refs-2026-12-17`, outside every repository)
+| Lane | Saved | State |
+|---|---|---|
+| `tools` | 50 candidates judged, **16 picks**, `REPORT.md` | Done. Licences and dates checked against the clones |
+| `vanilla` | Hytale 0.8.3's own effects, clips, shakes, sounds, interface; `REPORT.md` | Done, by Claude; in the tech notes |
+| `hud` | 209 references, 103 sheets | **Stopped, no report**: each line of `refs.jsonl` has its lesson |
+| `hits` | 110 references, 15 sheets | Stopped, no report |
+| `sound` | 76 references, 179 sheets | Stopped, no report |
+| `motion` | 64 references, 46 sheets | Stopped, no report |
+
+509 reference lines, each marked as looked at by its agent; none of the four stopped lanes is read by Claude
+yet. `BRIEF.md` there is the brief every lane had. Other people's pictures are study only: never committed,
+never shown. The picks to adopt first (report, table): OKLCh ramps (ColorAide), cellular noise
+(PyFastNoiseLite), a small fluid solver for puffs, our own page that plays a `.blockyanim`, Bfxr2's synths
+ported for sound, a damper and easings table, the ffmpeg GIF recipe.
 
 Standing defaults: a build is tested here and booted in the PC's VM, the old jar kept; a build that changes what
 the client parses and was not seen in his game is staged, not installed, unless he asks; a call made without
@@ -69,23 +85,25 @@ before them are in `/home/claude/review-2026-12-16/code/`. A new agent gets a wh
 costs more.
 
 ## Next, in order
-1. **Wait for his word.** He is testing 0.5.5 (the doc's tab "What to try first"). When he reports: read
-   RPGTEST's newest server log first, and mend what he found before anything else.
-2. **The art and animation pass, when he says start** (his yes of 20:30). One look at a time, each seen in his
-   game before the next. The order proposed in the chat, his to change: a hit's beats on the eight most used
-   moves, creatures' stances and clips, statuses on bodies, the boss moments (an Omen's wind-up, Burst,
-   Earthsplitter), the HUD's density, sound. Note for it: since 0.8.1 the client drops one-shot effects sent by
-   a server when the particle limit is full.
+1. **Write the four stopped lanes up** from their `refs.jsonl` (read the lines, look at a sample of sheets, check
+   counts), then the research into the design doc's "Tools and research" tab and a short report to him: the
+   picks table and the strongest lessons with numbers. A new agent is not needed for this.
+2. **The art pass's first look: creatures play their own clips** (task 154). Today most roles play `Alerted` for
+   wind-up, attack and cast. With 0.5.6 in his game: `/rpg check 21 reel undead` (the archer's draw and loose,
+   the zombie's double swing and bite), then `beasts`, `trorks`, `heroes`; his log lists each model's sets. What
+   shows goes into `clips.json`, seen in a fight before the next look. It needs him at the game or his word to
+   take control. Then, his to change: a hit's beats on the eight most used moves, statuses on bodies, the boss
+   moments, the HUD's density, sound. Since 0.8.1 the client drops a server's one-shot effects when the
+   particle limit is full.
 3. **Parked, behind keys, not to be started without his word**: the Skald (her cards' branch, Tempo's Strike,
    her weights), the economy (E3's branch, the Java twin, one retune; a potion near 15), traits (T1's prompt).
 4. Older open items: a class twice in a party; the Healer alone is slow; Tank and Warrior with Bear and Owl
    clear 79%; Guard's share is 2% to 7%; `play` as the model's default; a JDK 27 in the VM before Update 9.
 
 ## Waiting on Angel
-The doc's tab "What to try first" (Dec 17) is his checklist for the first runs back: everything in 0.1.51 to
-0.5.5 is unseen (a Tank, a Mage and a Ranger run; a Brute and a Chieftain fight; the plates' new tellings). The
-review tab's last table ("Waiting on you") lists his calls: a played and timed run, the names, Void for a class
-or not, seats by class, bounties for the nemesis, the ten looks, and the older open items.
+Nothing blocks the next step but usage. When he is at the game: the reels of check 21 (above). The review tab's
+last table ("Waiting on you") lists his older calls: a played and timed run, the names, Void for a class or not,
+seats by class, bounties for the nemesis, the ten looks.
 
 ## Calls made without him (the review tab's table "The calls"; each is his to overrule)
 In the game since 0.2.0: paint never push, the cards, evolutions, subclasses at a run's start with their prices,
