@@ -85,7 +85,7 @@ costs more.
 
 ## Waiting on Angel
 The doc's tab "What to try first" (Dec 17) is his checklist for the first runs back: everything in 0.1.51 to
-0.5.3 is unseen (a Tank, a Mage and a Ranger run; a Brute and a Chieftain fight; the plates' new tellings). The
+0.5.4 is unseen (a Tank, a Mage and a Ranger run; a Brute and a Chieftain fight; the plates' new tellings). The
 review tab's last table ("Waiting on you") lists his calls: a played and timed run, the names, Void for a class
 or not, seats by class, bounties for the nemesis, the ten looks, and the older open items.
 
