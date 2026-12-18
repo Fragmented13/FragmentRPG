@@ -3726,3 +3726,38 @@ one time in thirty. Count the stacked odds before writing the content that hangs
   with one line each, because E3 is rewriting them).
 
 Open: as the entry before, and her Tempo.
+
+## 2026-12-17, 19:08 to 19:30 Central: he is back with the PC; 0.5.4 installed; the game's update not yet on his disk, 0.5.5 staged for it
+
+- **Angel, 20:08 his time**: "alright pc back on, continue and apply the updates, i want to test it out, and 2
+  mroe things hytale had an update so chatch up on that, and also do you think thats enough for now and we should
+  work on the art/animation/etc now?" Read as: install the newest build now; catch up with the game's update;
+  and my view on turning to the art. The night's rule of no questions ends with his return.
+- **What stopped at about 10:40**: the usage limit ended three agents. `night/m7` holds C7 and C8 in four commits
+  (the Skald's cards: model, export, Java port, tests) and `night/e2` holds E3 in six (events that can fail,
+  the fifteen reworked, camp actions, readings, fixtures); `night/t1` has nothing. None is read or merged.
+- **0.5.4 installed at 20:15 his time.** Main at `e99c512` with the version in its three places, built against
+  Server 0.8.1: 511 tests, 0 failures; export current; no file under `rules/` changed since the full checks of
+  the morning. Staged as `FragmentDev/FragmentRPG-0.5.4-a.jar` (sha256
+  `c1b813b89125fa154cb2bbd1bc00a45fedc4260b3cb221b1bd1369867fa9c3bd`, 9,517,313 bytes, the same on the PC).
+  Validation boot: exit 0, 0 FAIL lines. Full boot on a copy of RPGTEST: exit 0, "Loaded pack: Fragment:RPG from
+  FragmentRPG-0.5.4-a.jar", "FragmentRPG 0.5.4: ... 212 kit pieces", "Enabled plugin Fragment:RPG", "Shutdown
+  completed!", six SEVERE lines that are all the server's own "Reallocate". Every world's newest log ended
+  "Shutdown completed!"; `Mods/FragmentRPG-0.5.0.jar` went to `old_versions`, the new jar in as
+  `Mods/FragmentRPG-0.5.4.jar`. **Tested, booted and installed; not seen in his game.** Over 0.5.0 it carries
+  R4, R5, K3, K4 and the Skald's rules and stage behind her key.
+- **The game's update** (tech notes, new last section): his launcher began the patch from build 41 to 42 at
+  20:07 and went offline at 20:17 with it unapplied, so the game on his disk is still 0.8.1. Hypixel's Maven
+  repository lists Server 0.8.3 since today, which build 42 is taken to be. The pom is on 0.8.3: the sources
+  compile unchanged and 511 tests pass. **0.5.5** (`688b9f6`) is that build: staged as
+  `FragmentDev/FragmentRPG-0.5.5-a.jar` (sha256
+  `e39d7a9a84287f3799b73cd883cf3dfebe22fe805400292d6aba642e164bf568`, 9,517,312 bytes), **not booted and not
+  installed**: the boots need the patched game. He was told to say so before opening a world on the new version.
+- **Patch notes read**: Update 8's and its hotfixes' (0.8.1 and 0.8.2; 0.8.3's own were not in the copy read).
+  One line matters to the art pass: since 0.8.1 the client drops a server's one-shot effects when the particle
+  limit is full.
+- **My answer to his question** (given in the chat, his to decide): yes, turn to the art and animation after his
+  three test runs; start no new system; the Skald, the economy and traits stay parked behind their keys.
+
+Open: his test of 0.5.4; the boots of 0.5.5 when the patch lands; his decision on the art pass; the two
+branches unread.
