@@ -2,7 +2,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>dev.fragment</groupId>
   <artifactId>FragmentRPG</artifactId>
-  <version>0.5.3</version>
+  <version>0.5.5</version>
   <packaging>jar</packaging>
   <properties>
     <maven.compiler.release>25</maven.compiler.release>
@@ -15,7 +15,7 @@
     <!-- Only dev.fragment.rpg.world uses it: the rules and the stage player import nothing of the game (DataTest).
          The server jar also carries Gson, JOML and fastutil; plugins see them at run time. -->
     <dependency>
-      <groupId>com.hypixel.hytale</groupId><artifactId>Server</artifactId><version>0.8.1</version><scope>provided</scope>
+      <groupId>com.hypixel.hytale</groupId><artifactId>Server</artifactId><version>0.8.3</version><scope>provided</scope>
     </dependency>
     <dependency>
       <groupId>com.google.code.gson</groupId><artifactId>gson</artifactId><version>2.11.0</version><scope>provided</scope>

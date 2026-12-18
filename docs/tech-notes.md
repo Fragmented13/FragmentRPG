@@ -3022,3 +3022,30 @@ Read in place on the PC with Python's `zipfile` (`~/game/Assets.zip`, 64,657 ent
   `Sleep` included. The role holds `Weapon_Shortbow_Iron_Rusty` (line "Skeleton_Archer holds" above). What flies for
   her shots is `Arrow_Crude` (`look.json` `flight.plain`) and what lands is our prop `Rpg_Prop_Arrow_Hit`, both the
   Skeleton Archer's Shot's, which every build since 0.1.x has played. Her own fights are not seen in his game.
+
+## The game's update of 2026-12-17: 0.8.3 (launcher build 42), not yet on his disk
+
+Read on Dec 17, 20:10 to 20:20 his time. Nothing here was seen in the game.
+
+- **The launcher** (`hytale-launcher.log`, read in place): at 20:07 it found an update for the game and began
+  the patch `release/41/42.pwr` (177,075,611 bytes needed); at 20:17:19 it lost its connection ("no network
+  connectivity detected", mode offline) with the patch not applied. `install/release/package/sig/` still holds
+  only `build-41`, and `game/latest` still has the files of Dec 12 (Assets.zip 4,021,458,469 bytes,
+  `Server/HytaleServer.jar` 116,230,780 bytes): **the game on his disk is still 0.8.1**.
+- **The server artifact**: `https://maven.hytale.com/release/com/hypixel/hytale/Server/maven-metadata.xml`
+  lists 0.5.10, 0.6.9, 0.7.7, 0.8.2 and 0.8.3, latest 0.8.3, last updated 2026-12-17 14:58 UTC (0.8.1 is no
+  longer listed; `~/.m2` keeps it). So build 42 is taken to be 0.8.3: the launcher's log names builds, not
+  versions, and this pairing is by date only.
+- **Our build against it**: the pom names Server 0.8.3 since 0.5.5. Main and test sources compile with no
+  change, and all 511 tests pass. 0.5.4 is the same tree built against 0.8.1.
+- **Not done until the patch is on his disk**: the copy of the new `HytaleServer.jar` into `~/game`,
+  `game_names.py` against the new Assets.zip, and both boots of 0.5.5 on it. Until then 0.5.5 is staged, not
+  installed, and 0.5.4 (booted on 0.8.1) is what is in `Mods`.
+- **Patch notes read** (hytale.com/news, `2026/12/update-8-patch-notes` and `2026/12/hotfixes-update-8`; the
+  hotfix page as stored on Dec 17 06:10 UTC, which ends at 0.8.2, so 0.8.3's own notes were not read):
+  0.8.1 (Dec 10) is particles only, and one line of it matters to us: when nearby effects fill the particle
+  system's limit, the client skips one-shot effects sent by a server instead of playing them late. A hit
+  effect of ours is such an effect: in a busy place it can be dropped. 0.8.2 (Dec 14) mends dedicated servers on
+  ARM64. Update 8's own notes for plugin developers are the changes the plugin has run on since Dec 12 (tasks
+  through `TaskRegistry`, NPC data in `NPCComponent`, a nesting limit of 256 levels in custom UI, images sent
+  by a server must be real PNG files). Update 9 is said to come in January.
