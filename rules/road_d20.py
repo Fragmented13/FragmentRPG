@@ -7,11 +7,9 @@ land, places, finds, words) is content/road.json, its events are the "road" list
 rules_d20's D["RD"] (RD.KEY=value on a command line). The Java twin is dev.fragment.rpg.rules.Journey: the class here has
 its steps and its calls under the same names, so that a run plays draw for draw the same.
 
-    python3 road_d20.py runs [n=300] [party ...] [KEY=value ...]    clear rates, losses, minutes
-    python3 road_d20.py days [n=300] [party ...] [KEY=value ...]    each stop's fights and health, forks, places, events, nights
-    python3 road_d20.py log [seed ...] [party ...] [KEY=value ...]  whole runs in words, a line a step (rolls=1: every roll too)
+    python3 rules_d20.py runs 1000 SET=play ROAD=2      clear rates, losses, minutes
 
-SET=play ROAD=2 are laid first. python3 rules_d20.py runs 1000 SET=play ROAD=2 works too.
+To come (not written yet): commands of its own for a run's log in words and for the tables of stops, forks, places and nights.
 
 The shape   A land is ten stops: three days of three, and the boss at the fourth dawn (road.json "stops"). Every stop comes
             into sight first (WALK), then the band arrives. A fight stands on the road; a fork shows two ways (three from
@@ -1074,8 +1072,8 @@ class Journey:
 
 # ---- the simulated player
 #
-# It weighs everything in one unit: 1 is the band's whole health. The worths (W_), costs (C_) and habits (S_) are RD's, set
-# from what the simulator says each thing is worth to a run (REPORT of the journey lane, "What a thing is worth"). Sums are
+# It weighs everything in one unit: 1 is the band's whole health. The worths (W_), costs (C_) and habits (S_) are RD's. They
+# are first guesses: none has been measured yet. Sums are
 # plain running sums in the order written, and the first of equals wins, so that the Java's test player chooses alike.
 
 def left_today(j):

@@ -15,10 +15,19 @@ public final class TextLog implements FightLog {
     }
 
     @Override
-    public void begins(List<Unit> order, boolean ambush) {
+    public void starts(Unit member, Opening.Start with) {
+        out.accept("  " + member.name + " starts with " + switch (with.what()) {
+            case MANA -> String.format(java.util.Locale.ROOT, "%+d%% mana", Math.round(100 * with.share()));
+            case EDGE -> "two dice on its first roll";
+            default -> "a " + with.what().name().toLowerCase(java.util.Locale.ROOT);
+        });
+    }
+
+    @Override
+    public void begins(List<Unit> order, Met met) {
         StringBuilder b = new StringBuilder("order: ");
         for (int i = 0; i < order.size(); i++) b.append(i == 0 ? "" : ", ").append(order.get(i).name).append(' ').append(order.get(i).order);
-        out.accept(b + (ambush ? " (an ambush)" : ""));
+        out.accept(b + (met == Met.CAUGHT ? " (an ambush)" : met == Met.AMBUSH ? " (you strike first)" : ""));
     }
 
     @Override
