@@ -483,6 +483,13 @@ D = dict(
     SHRINE2_HEAL=1.0 / 3,   # a shrine (a room with no fight): each standing member gets this share of its health back
     MIN_ROOM=0.5,       # minutes in a room with no fight (a shrine, a trap, a trader, the road), for the estimate
     ACT_DIE=0,          # the Dungeon starts acts 2 and 3 holding this many dice (the spec's act pressure; 0: none)
+    # growth, the second version (Claude's call, Dec 21; growth_d20.py and rules/content/growth.json): forms, cards, knots
+    GROWTH=0,           # 2: the second version, in place of CARDS' pool and evolutions; 0: today's play, roll for roll
+    GROW_FORMS=1,       # with GROWTH: 0, no form is ever taken (a measuring switch)
+    GROW_CARDS=1,       # ... 0, no card
+    GROW_PLAIN=1,       # ... 0, no plain growth
+    FORCE="",           # ... "Fireball:Meteor,Twin Flame:3,Cleave:plain": the simulated player's forms and cards, for measuring
+    CRIT_LEAST=14,      # ... the lowest a crit's face may go, everything counted
     # the simulated player between fights
     P_CAMP=0.65,        # it camps when the party's health is under this share
     P_BIG=0.9,          # ... or under this share before a mini-boss or a boss
@@ -900,11 +907,13 @@ class Unit(R0.Unit):
     def __init__(self, name, tmpl, level, side, base, gear=0, mods=None, traits=0, per=None, hero=False):
         self.mods = []                      # its own modifiers (param): upgrades, a subclass's price, traits
         self.price = []                     # a subclass's own modifiers (TRADE's mods), from the run's start
+        self.grown, self.ev = None, {}      # (GROWTH) its forms and cards; its rows of the fight's moments
         self.style = None
         R0.Unit.__init__(self, name, tmpl, level, side, base, gear=gear, mods=mods, traits=traits, per=per)
         self.armour, self.wardn, self.rank, self.speedn = NUM[name]
         if side == 1:
             self.speedn = ENEMY_SPEED.get(name, self.speedn)
+        self.at = None                      # (GROWTH) the rank it was moved into; None: it stands in its own
         self.hero = hero
         self.flips_max = int(D["FLIP_PER_LUCK"] * self.a["luck"]) if hero else 0
         self.flips = self.flips_max         # kept from fight to fight, as health and Signature charge are
@@ -960,6 +969,9 @@ class Unit(R0.Unit):
         self.burn_by = self.chill_by = self.buffet_by = self.stag_by = self.dazzle_by = None
         self.dazzle, self.topcut = 0, None      # Dazzle's turns (E4); a Topple's cut on a big enemy's next move (E3)
         self.goad_by, self.goad_n = None, 0     # whose goad its next attacks go at, and how many
+        # growth's second version (GROWTH=2; growth_d20.py): the rank it was moved into, the marks it wears by name, its
+        # shield's traits, what it has laid (delayed blows, ground, stances, beasts, walls), and the fight's own counters
+        self.at, self.worn, self.aegis, self.things, self.gn, self.f, self.told = None, {}, None, [], {}, None, False
 
 
 # ---- one parameter lookup per unit (Dec 16)
@@ -1444,21 +1456,26 @@ def d4(rng):
 
 # ---- ranks
 
+def rank_of(u):
+    """The rank u stands in now: the one it was moved into (GROWTH), else its own."""
+    return u.at or u.rank
+
+
 def front(team):
     """The units melee can reach: the living front rank, or everyone left once it is empty."""
-    f = [u for u in team if u.hp > 0 and u.rank == "front"]
+    f = [u for u in team if u.hp > 0 and (u.at or u.rank) == "front"]
     return f or [u for u in team if u.hp > 0]
 
 
 def back(team):
     """The living back rank, while a front stands before it."""
-    if not any(u.hp > 0 and u.rank == "front" for u in team):
+    if not any(u.hp > 0 and (u.at or u.rank) == "front" for u in team):
         return []
-    return [u for u in team if u.hp > 0 and u.rank == "back"]
+    return [u for u in team if u.hp > 0 and (u.at or u.rank) == "back"]
 
 
 def in_front(u):
-    return u.rank == "front" or not any(x.hp > 0 and x.rank == "front" for x in u.team)
+    return (u.at or u.rank) == "front" or not any(x.hp > 0 and (x.at or x.rank) == "front" for x in u.team)
 
 
 def reach(u, skl):
@@ -1468,7 +1485,7 @@ def reach(u, skl):
         return "spell"
     if skl["name"] == "Strike" and u.hero and STRIKE_REACH.get(u.name):     # a class whose Strike is a shot
         return STRIKE_REACH[u.name]
-    return "arrow" if skl["reach"] == "arrow" else "melee"
+    return "arrow" if skl["reach"] == "arrow" else "thrown" if skl["reach"] == "thrown" else "melee"
 
 
 def bolt(u):
@@ -1479,9 +1496,9 @@ def bolt(u):
 
 def behind(t):
     """A line's second target: the first living enemy of the back rank behind a front-rank target (none behind a back)."""
-    if t.rank != "front":
+    if (t.at or t.rank) != "front":
         return []
-    return [f for f in t.team if f.hp > 0 and f.rank == "back"][:1]
+    return [f for f in t.team if f.hp > 0 and (f.at or f.rank) == "back"][:1]
 
 
 def steady_pays(u, s, t):
@@ -1535,9 +1552,9 @@ def cands(u, skl, team):
 def mates(u):
     """Does another living unit of its side share its rank? (When no front stands, everyone left is the front.)"""
     others = [x for x in u.team if x.hp > 0 and x is not u]
-    if u.rank == "back" and not any(x.rank == "front" for x in others):
+    if (u.at or u.rank) == "back" and not any((x.at or x.rank) == "front" for x in others):
         return bool(others)
-    return any(x.rank == u.rank for x in others)
+    return any((x.at or x.rank) == (u.at or u.rank) for x in others)
 
 
 def chanted(u):
@@ -1547,6 +1564,8 @@ def chanted(u):
 
 def live_intents(e):
     """e's shown moves the simulated player reads: a broken Omen (B1) is no longer a threat."""
+    if D["GROWTH"]:
+        return G.will(e)
     if not e.omen_state:
         return e.intents
     return [it for it in e.intents if not e.omen_state.get(id(it), {}).get("broken")]
@@ -1592,8 +1611,9 @@ def areas(u, skl, team):
 
 # ---- the die
 
-def crit_from(att, tgt=None):
-    """The lowest face of att's die that is a crit when it hits: 20, unless Angel's ladder is on."""
+def crit_from(att, tgt=None, skl=None):
+    """The lowest face of att's die that is a crit when it hits: 20, unless Angel's ladder is on. skl: the move, for what
+    growth gives one move alone."""
     if att.side == 1:
         return int(D["CRIT_FROM_FOE"])
     frm = int(D["CRIT_FROM"])
@@ -1606,6 +1626,8 @@ def crit_from(att, tgt=None):
         frm = max(16, frm - int(D["QUARRY_FACES"]))
     if tgt is not None and tgt.dazzle > 0:  # a dazzled target (E4): a face lower, never below 16
         frm = max(16, frm - int(D["DAZZLE_FACE"]))
+    if D["GROWTH"]:
+        frm = max(int(D["CRIT_LEAST"]), frm - G.faces(att, tgt, skl))
     return frm
 
 
@@ -1657,7 +1679,7 @@ def rolled(att, tgt, skl, guard=None):
     r = reach(att, skl)
     spell = r == "spell"
     number = tgt.wardn if spell else tgt.armour
-    if r == "arrow" and tgt.rank == "back" and any(x.hp > 0 and x.rank == "front" for x in tgt.team) and not shoots(att):
+    if r == "arrow" and (tgt.at or tgt.rank) == "back" and any(x.hp > 0 and (x.at or x.rank) == "front" for x in tgt.team) and not shoots(att):
         number += D["COVER"]
     if not spell and tgt.side == 0 and guarded_by_crusader(tgt):
         number += crusade_cover(tgt)
@@ -1669,7 +1691,7 @@ def rolled(att, tgt, skl, guard=None):
     mode = off = 0
     if tgt.guard if guard is None else guard:
         mode -= 1
-    if r != "melee" and in_front(att) and not skl["omen"]:     # (B3) an Omen is no shot from the front rank
+    if r not in ("melee", "thrown") and in_front(att) and not skl["omen"]:     # (B3) an Omen is no shot from the front rank
         mode -= 1
     if att.stag and D["STAGGER_SOFT"]:
         mode -= 1
@@ -1697,6 +1719,8 @@ def rolled(att, tgt, skl, guard=None):
     ice = att.chill > 0 and att.side == 1 and icy(att)      # the Ice Mage's Chill: the lower die, not a d4 off
     if ice:
         mode -= 1
+    if D["GROWTH"]:
+        number, mode = G.terms(att, tgt, skl, r, number, mode)
     small = _SMALL[((tgt.buffet > 0) + (att.side == 1 and chanted(att)), att.chill > 0 and not ice)]
     rider = skl["kw"] or (att.numbs and skl["name"] == "Rend")
     rneed = None if (spell and not skl["omen"]) or not rider else tgt.wardn + int(D["RIDER"]) - D["BONUS"] + sparam(att, skl, "rider_off")
@@ -1790,7 +1814,7 @@ def hit_in(att, tgt, skl, lo, hi):
 def odds(att, tgt, skl, guard=None):
     """Is att's move on tgt a spell, and the odds of its roll (a Stagger's 5 off is 5 more to meet)."""
     spell, need, rneed, mode, small, off = rolled(att, tgt, skl, guard)
-    return spell, chances(need + off, None if rneed is None else rneed + off, mode, small, spell, crit_from(att, tgt))
+    return spell, chances(need + off, None if rneed is None else rneed + off, mode, small, spell, crit_from(att, tgt, skl))
 
 
 def damage(att, tgt, skl):
@@ -1820,6 +1844,8 @@ def damage(att, tgt, skl):
         raw *= param(att, "BERSERK") + (0.10 * (att.srank - 1) if D["RANKS"] else 0.0)
     if att.style == "juggernaut" and att.jugd:
         raw *= 1.0 + param(att, "JUG_DMG") * att.jugd
+    if D["GROWTH"] and att.side == 0:
+        raw *= G.swelled(att, tgt, skl)
     if att.topcut is not None:                  # a toppled big enemy's next move (E3)
         raw *= att.topcut
     if D["CARDS"] and tgt.side == 0:            # (C3) Anchor: a guarding holder's weakest neighbour takes less
@@ -1939,10 +1965,10 @@ def deal(tgt, dmg, att=None):
         tgt.killer = att
 
 
-def outcome(att, targets, skl, dice, chill, bless, buffs, terms=None, again=0):
+def outcome(att, targets, skl, dice, chill, bless, buffs, terms=None, again=0, shares=None):
     """What a roll as it lies does to each target: (target, degree, damage, face, the face its rider needs, is it a
     spell, the die kept, the face needed, does it kill). again: (S3) a Refrain's second die; each target reads the
-    better of the die that stands for it and this one (0: none)."""
+    better of the die that stands for it and this one (0: none). shares: (GROWTH) each body's share of the blow, by id."""
     out = []
     for n, (tgt, b4) in enumerate(zip(targets, buffs)):
         # terms: each target's reading as the roll was made (rolled()), so that a second reading of the same roll (a
@@ -1954,8 +1980,12 @@ def outcome(att, targets, skl, dice, chill, bless, buffs, terms=None, again=0):
         if again:                               # (S3) Refrain's second die: the better of the two stands
             kept = max(kept, again)
         face = kept - chill + bless + b4 - off
-        deg = degree(kept, face, need, spell, crit_from(att, tgt))
+        deg = degree(kept, face, need, spell, crit_from(att, tgt, skl))
+        if deg == MISS and skl.get("sure"):     # (GROWTH) a blow that cannot miss
+            deg = GRAZE
         dmg = damage(att, tgt, skl) * (crit_mult(att, kept) if deg == CRIT else 1.0 if deg == HIT else D["GRAZE_DMG"] if deg == GRAZE else 0.0)
+        if shares is not None:
+            dmg *= shares.get(id(tgt), 1.0)
         dmg = max(1, int(dmg + 0.5)) if deg > MISS else 0
         out.append((tgt, deg, dmg, face, rneed, spell, kept, need, dmg >= tgt.hp + tgt.shield and stays_down(tgt, skl, deg, kept)))
     return out
@@ -2050,9 +2080,17 @@ def refrain_again(att, group, skl, dice, chill, bless, buffs, terms, out, rng, l
     return new, n
 
 
-def attack(att, targets, skl, rng, log, res, free=False, follow=False):
+def attack(att, targets, skl, rng, log, res, free=False, follow=False, cast=None):
     """One move against its targets. Draws: the d20; a second one if a target makes it two dice; the attacker's
-    Chill d4; then the Buffet d4 of each target that has one. A hero may then flip one of its dice."""
+    Chill d4; then the Buffet d4 of each target that has one. A hero may then flip one of its dice. cast: (GROWTH) the
+    use of a move this roll belongs to: each body's share, which are splashes, what counts once a cast."""
+    gf = shares = None                  # (GROWTH) the fight in hand, for growth's hooks; None: none of them is called
+    if D["GROWTH"]:
+        gf = G.field(att, rng, log, res)
+        if cast is None and att.hero:
+            cast = G.Cast(att, skl, free or follow)
+            cast.mains = {id(t) for t in targets}
+        shares = cast.shares if cast is not None and cast.shares else None
     groups = [targets] if D["ONE_ROLL"] or skl["omen"] else [[t] for t in targets]
     pay = glow = None
     strikes = []                        # free Strikes a paint queued, played when the move is whole
@@ -2109,7 +2147,9 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
             att.d4_owed = False
             bless += d4(rng)
         buffs = [d4(rng) if t.buffet > 0 else 0 for t in group]
-        out = outcome(att, group, skl, dice, chill, bless, buffs, terms)
+        out = outcome(att, group, skl, dice, chill, bless, buffs, terms, 0, shares)
+        if gf is not None:
+            G.spent(att)
         for step in steps:              # the round's first attack on another party member: read, and so used
             if step.stepped:
                 step.stepped2 = True
@@ -2126,7 +2166,7 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
             for i in range(len(dice)):
                 alt = list(dice)
                 alt[i] = 21 - alt[i]
-                o = outcome(att, group, skl, alt, chill, bless, buffs, terms)
+                o = outcome(att, group, skl, alt, chill, bless, buffs, terms, 0, shares)
                 gain = worth(o) - base
                 kills = gain >= 1000.0
                 if (kills or (gain >= D["FLIP_GAIN"] * full and (sparam(att, skl, "cost") > 0 or skl is att.sig))) and (
@@ -2146,7 +2186,7 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
                 for i in range(len(dice)):
                     alt = list(dice)
                     alt[i] = 21 - alt[i]
-                    o = outcome(att, group, skl, alt, chill, bless, buffs, terms)
+                    o = outcome(att, group, skl, alt, chill, bless, buffs, terms, 0, shares)
                     gain = worth(o) - base
                     if (gain >= 1000.0 or (gain >= D["FLIP_GAIN"] * full and (sparam(att, skl, "cost") > 0 or skl is att.sig))) and (
                             best is None or gain > best[0]):
@@ -2200,7 +2240,8 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
             if fp is not None:                  # Watchman: the attack turns on the holder, read off the same die
                 group, buffs = [fp], [0]
                 out = outcome(att, group, skl, dice, chill, bless, buffs)
-        if att.react == "Afterglow" and glow is None and sparam(att, skl, "cost") > 0 and out and out[0][5]:
+        if (att.react == "Afterglow" and glow is None and sparam(att, skl, "cost") > 0 and out and out[0][5]
+                and not (cast is not None and cast.glowed)):
             glow = out[0][6] >= param(att, "AFTERGLOW")    # her spell's die, as it lies
         hit = [o[0] for o in out if o[1] > MISS]
         for tgt, deg, dmg, face, rneed, spell, kept, need, kill in out:
@@ -2211,6 +2252,13 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
                     "omen_guarded" if tgt.guard else "omen_eaten", 0) + 1
             c = dict(att=att, tgt=tgt, skl=skl, deg=deg, kept=kept, before=statuses(tgt), hit=hit, strikes=strikes,
                      free=free, dmg=dmg, glows=pglow, follow=follow, paid=paid) if paints else None
+            sh, gb = 1.0, None                  # (GROWTH) this body's share of the blow, and its reading as growth reads it
+            if gf is not None:
+                sh = shares.get(id(tgt), 1.0) if shares is not None else 1.0
+                gb = G.blow(att, tgt, skl, deg, kept, dmg, cast, sh, paid)
+                if deg > MISS and cast is not None:
+                    cast.hit.append(tgt)
+                    cast.hits += deg >= HIT
             res["deg"][att.side][deg] += 1
             if tgt.side == 0:
                 res["at"][0 if in_front(tgt) else 1] += 1
@@ -2223,20 +2271,28 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
                 log and log("  %s %s %s: rolls %s, needs %d: a miss" % (att.name, skl["name"], tgt.name, roll, need))
                 if c is not None:
                     paint(att, c, "post", log, res)
+                if gb is not None:
+                    G.missed(att, gb, gf)
                 continue
             word = DEG[deg]
+            g_more = 0.0
+            if gb is not None:                  # (GROWTH) what makes a hit a crit or adds a share, read before damage
+                g_more, g_crit = G.before(att, gb, gf)
+                if g_crit and deg == HIT:
+                    deg, word = CRIT, "crit"
+                    dmg = max(1, int(damage(att, tgt, skl) * crit_mult(att, kept) * sh + 0.5))
             if c is not None:                   # the rows that make a hit a crit or add a share, read before damage
                 c_more, c_crit = paint(att, c, "pre", log, res)
                 if c_crit and deg == HIT:
                     deg, word = CRIT, "crit (painted)"
                     dmg = max(1, int(damage(att, tgt, skl) * crit_mult(att, kept) + 0.5))
-            rx = reaction(att, tgt, skl, kept) if deg >= HIT else None     # E3: decided on the blow as it is read
+            rx = reaction(att, tgt, skl, kept) if deg >= HIT and (gb is None or gb.main) else None     # E3: decided on the blow as it is read
             if rx:
                 laid = seat_name(att.team, getattr(tgt, _BY[dict((r[0], r[1]) for r in REACTIONS)[rx]]))
                 res.setdefault("rx", {})[rx] = res.setdefault("rx", {}).get(rx, 0) + 1
                 if rx == "Icebreak":                # the hit is read as a crit; the Chill is spent
                     if deg == HIT:
-                        deg, dmg = CRIT, max(1, int(damage(att, tgt, skl) * crit_mult(att, kept) + 0.5))
+                        deg, dmg = CRIT, max(1, int(damage(att, tgt, skl) * crit_mult(att, kept) * sh + 0.5))
                         word = "crit"
                     tgt.chill = 0
             if skl["omen"] and D["OMEN_GUARD"] and deg >= HIT and tgt.side == 0 and tgt.guard:
@@ -2266,6 +2322,12 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
             if c is not None and c_more:        # after every other factor; two keep the larger
                 dmg = max(1, int(dmg * (1.0 + c_more) + 0.5))
                 word += ", %d%% more" % int(round(100 * c_more))
+            if gb is not None:
+                if g_more:
+                    dmg = max(1, int(dmg * (1.0 + g_more) + 0.5))
+                gb.deg, gb.dmg = deg, dmg
+                if not gb.main:
+                    word += ", a splash"
             if tgt.style == "juggernaut" and deg >= HIT:
                 if param(tgt, "JUG_ARMOUR"):
                     tgt.jugh = min(int(param(tgt, "JUG_MAX")) + (tgt.srank - 1 if D["RANKS"] else 0), tgt.jugh + 1)
@@ -2282,7 +2344,10 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
                 res["hurt"][0 if in_front(tgt) else 1] += min(dmg, tgt.hp + tgt.shield)
             if skl["omen"]:                     # (B1) for the tables: what an Omen does, as dealt
                 res["st"]["omen_dmg"] = res["st"].get("omen_dmg", 0) + dmg
-            deal(tgt, dmg, att)
+            if gb is None:
+                deal(tgt, dmg, att)
+            elif not G.land(tgt, dmg, att, gb, gf):
+                word += ", thrown back"
             if tgt.side == 1 and tgt.hp > 0 and not follow:      # Follow Shot: a foe left under FOLLOW_AT of its health
                 for r in tgt.opp:
                     fa = param(r, "FOLLOW_AT")
@@ -2311,7 +2376,7 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
                         res["st"]["toppled"] = res["st"].get("toppled", 0) + 1
                 elif rx == "Wildfire":                  # every other enemy in its rank gets the same Burn
                     for o in tgt.team:
-                        if o is not tgt and o.hp > 0 and o.rank == tgt.rank:
+                        if o is not tgt and o.hp > 0 and rank_of(o) == rank_of(tgt):
                             o.burn_t, o.burn_d, o.burn_by = max(o.burn_t, tgt.burn_t), max(o.burn_d, tgt.burn_d), tgt.burn_by
             # a Healer's Vigil: a blow that leaves an ally low is answered with a mend, by the first in seat order
             # whose Vigil is ready (each has her own, once a round)
@@ -2338,7 +2403,7 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
                 if att.name == "Warrior" and tgt.undead:
                     res["deeds"].add("crusader")
                 if att.style == "fire" and burning:     # the fire spreads: its Burn goes on to the next in its rank
-                    near = [f for f in tgt.team if f.hp > 0 and f.rank == tgt.rank] or [f for f in tgt.team if f.hp > 0]
+                    near = [f for f in tgt.team if f.hp > 0 and rank_of(f) == rank_of(tgt)] or [f for f in tgt.team if f.hp > 0]
                     if near:
                         n = near[0]
                         n.burn_t, n.burn_d = max(n.burn_t, tgt.burn_t), max(n.burn_d, tgt.burn_d)
@@ -2356,6 +2421,8 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
             if c is not None and tgt.hp == 0:
                 c["dmg"], c["kill"] = dmg, True
                 paint(att, c, "kill", log, res)
+            if gb is not None and tgt.hp == 0:
+                G.killed(att, gb, gf)
             if att.numbs and skl["name"] == "Rend" and tgt.hp > 0 and deg >= HIT and (D["NUMB_ANY"] or deg == CRIT or face >= rneed):
                 tgt.numb = 1
                 res["tr"]["numb"] += 1
@@ -2367,7 +2434,8 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
                 res["st"]["rolls"] = res["st"].get("rolls", 0) + 1
                 if w:
                     res["st"]["weak" if w > 0 else "resisted"] = res["st"].get("weak" if w > 0 else "resisted", 0) + 1
-            if skl["kw"] and tgt.hp > 0 and kw_lands(skl, spell, deg, face, rneed, att, tgt):
+            if skl["kw"] and tgt.hp > 0 and kw_lands(skl, spell, deg, face, rneed, att, tgt) and (
+                    gb is None or G.brings(gb, gf)):
                 kw = skl["kw"]
                 if kw == "burn":
                     tgt.burn_t, tgt.burn_d = max(tgt.burn_t, sparam(att, skl, "turns")), max(tgt.burn_d, K["BURN_MULT"] * att.magic * att.out)
@@ -2384,6 +2452,9 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
                 elif kw == "stagger" and tgt.steady == 0:
                     tgt.stag, tgt.stag_by = True, att.slot
                 log and log("    %s: %s" % (tgt.name, kw))
+            if gb is not None and not gb.main:      # (GROWTH) a splash brings no style's status and takes no pip
+                G.after(att, gb, gf)
+                continue
             if att.style == "fire" and spell and tgt.hp > 0 and param(att, "FIRE_FROM") - widen(att) <= kept <= param(att, "FIRE_TO"):
                 turns = SK["Fireball"]["turns"]         # her die's set faces: this spell burns too
                 tgt.burn_t, tgt.burn_d = max(tgt.burn_t, turns), max(tgt.burn_d, K["BURN_MULT"] * att.magic * att.out)
@@ -2399,7 +2470,11 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
                 o = omen_of(tgt)
                 if o is not None:               # (B1) a hit takes a pip, a crit two; all gone or a Stagger: it breaks
                     it, st = o
-                    st["pips"] -= 2 if deg == CRIT else 1 if deg == HIT else 0
+                    took = 2 if deg == CRIT else 1 if deg == HIT else 0
+                    if cast is not None:        # (GROWTH) one cast takes two at the most, however many its rolls
+                        took = min(took, 2 - cast.pips)
+                        cast.pips += took
+                    st["pips"] -= took
                     if (st["brace"] > 0 and st["pips"] <= 0) or (tgt.stag and not was_stag):
                         st["broken"] = True
                         tgt.buffet, tgt.buffet_by = max(tgt.buffet, 2), att.slot
@@ -2420,11 +2495,15 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
             if c is not None:                   # every other row, after the damage and the model's own rider
                 c["dmg"], c["deg"] = dmg, deg
                 paint(att, c, "post", log, res)
+            if gb is not None:
+                G.after(att, gb, gf)
     if fed and param(att, "VERSE_ON_HIT") and att.verses < int(param(att, "VERSE_MAX")):     # (S3) her blows feed the pool
         att.verses = min(int(param(att, "VERSE_MAX")), att.verses + int(param(att, "VERSE_ON_HIT")))
         res["st"]["verse_fed"] = res["st"].get("verse_fed", 0) + 1
         log and log("    %s: a Verse for the hit (%d Verses)" % (att.name, att.verses))
-    if weak_hit and sparam(att, skl, "cost") > 0:      # a weakness gives back a share of the move's cost, once a move
+    if weak_hit and sparam(att, skl, "cost") > 0 and not (cast is not None and cast.fed):      # a weakness gives back a share of the move's cost, once a move
+        if cast is not None:
+            cast.fed = True
         back = D["WEAK_MANA"] * sparam(att, skl, "cost")
         att.mana = min(att.max_mana, att.mana + back)
         res["st"]["weak_mana"] = res["st"].get("weak_mana", 0) + 1
@@ -2435,6 +2514,8 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
     spent(att, res)
     if glow:
         res["re"]["afterglow"] += 1
+        if cast is not None:
+            cast.glowed = True
         if D["ECHO"] > 0:               # (a switch: 0 is the first draft) the spell lands again on whom it struck, at a share of what it did
             for tgt, deg, dmg, face, rneed, spell, kept, need, kill in out:
                 if deg > MISS and tgt.hp > 0:
@@ -2450,6 +2531,8 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
                         paint(att, ec, "echo", log, res)
                         if tgt.hp == 0:
                             paint(att, dict(ec, kill=True), "kill", log, res)
+                    if gf is not None:
+                        G.echoed(att, tgt, skl, deg, kept, more, cast, gf)
         else:
             att.mana = min(att.max_mana, att.mana + sparam(att, skl, "cost"))
             log and log("    %s: Afterglow, %d mana back" % (att.name, sparam(att, skl, "cost")))
@@ -2473,8 +2556,13 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
         pay.paid = True
         res["re"]["payback"] += 1
         log and log("  %s: Payback" % pay.name)
-        attack(pay, [att], SK["Heavy Blow"] if param(pay, "PAYBACK_HEAVY") else SK["Strike"], rng, log, res)
-    if shot and any(t.hp == 0 and t.killer is att for t in targets):     # Kill Draw: the shot's cost back, and the next
+        attack(pay, [att], SK["Heavy Blow"] if param(pay, "PAYBACK_HEAVY") else SK["Strike"] if gf is None else G.strike_of(pay),
+               rng, log, res)
+        if gf is not None:
+            G.reacted(pay, att, gf)
+    if shot and any(t.hp == 0 and t.killer is att for t in targets) and not (cast is not None and cast.drawn):     # Kill Draw: the shot's cost back, and the next
+        if cast is not None:
+            cast.drawn = True
         back = D["KILL_DRAW"] * paid                                         # shot keeps the higher of two
         att.mana = min(att.max_mana, att.mana + back)                        # (what it cost: a free shot gives none)
         att.killdraw = att.killfree = True
@@ -2484,7 +2572,9 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False):
         if r.hp > 0 and f.hp > 0 and f in cands(r, SK["Strike"], r.opp):
             res["re"]["follow"] = res["re"].get("follow", 0) + 1
             log and log("  %s: Follow Shot" % r.name)
-            attack(r, [f], SK["Strike"], rng, log, res, follow=True)
+            attack(r, [f], SK["Strike"] if gf is None else G.strike_of(r), rng, log, res, follow=True)
+            if gf is not None:
+                G.reacted(r, f, gf)
     for u in strikes:                   # a paint's free Strike at another living enemy: the simulated player's pick
         pool = [f for f in cands(u, SK["Strike"], u.opp) if f.hp > 0] if u.hp > 0 else []
         if pool:
@@ -2551,6 +2641,8 @@ def choose_intent(e, party, foes, rng):
 
 
 def enemy_act(e, party, foes, rng, log, res):
+    if D["GROWTH"] and G.holds_back(e, G.field(e, rng, log, res)):      # shut in ice, or walking back to its rank
+        return
     it = e.intents.pop(0)
     skl, tgt = it
     k = skl["kind"]
@@ -2577,7 +2669,9 @@ def enemy_act(e, party, foes, rng, log, res):
         if skl["target"] == "all":
             tg = areas(e, skl, party)[0]
             res["erank"] += 1
-            if tg:
+            if tg and D["GROWTH"]:
+                G.enemy_blow(e, tg, skl, rng, log, res)
+            elif tg:
                 attack(e, tg, skl, rng, log, res)
         else:
             taunters = [p for p in party if p.hp > 0 and p.taunt > 0]
@@ -2590,7 +2684,10 @@ def enemy_act(e, party, foes, rng, log, res):
                 tgt = pick_target(e, skl, party, rng)
             if tgt is not None:
                 res["eone"] += 1
-                attack(e, [tgt], skl, rng, log, res)
+                if D["GROWTH"]:
+                    G.enemy_blow(e, [tgt], skl, rng, log, res)
+                else:
+                    attack(e, [tgt], skl, rng, log, res)
     elif k == "heal":
         hurt = [f for f in foes if f.hp > 0]
         f = min(hurt, key=lambda f: (f.hp / f.max_hp, f.slot))
@@ -2748,7 +2845,7 @@ def react_worth(u, f, s, pc, ph):
         return (pc + ph) * meet * shown(f, u.team) * ((1.0 - D["TOPPLE_BOSS"]) if f.big else 1.0)
     if rx == "Wildfire":
         return (pc + ph) * sum(min(o.hp, f.burn_t * f.burn_d) for o in f.team
-                               if o is not f and o.hp > 0 and o.rank == f.rank and o.burn_t == 0)
+                               if o is not f and o.hp > 0 and rank_of(o) == rank_of(f) and o.burn_t == 0)
     return 0.0
 
 
@@ -3000,6 +3097,8 @@ def choose_action(u, party, foes, state, worth_only=False):
     """A decent player: reads the enemies' shown moves, then takes the action worth the most. worth_only: (S3) the
     best option by worth alone, before any answer to an Omen or a primer, and with no Tempo weighed (the Skald's
     Tempo asks it of an ally)."""
+    if D["GROWTH"] and u.hero and u.grown is not None:
+        return G.choose(u, party, foes, state, worth_only)
     allies = [p for p in party if p.hp > 0]
     live = [f for f in foes if f.hp > 0]
     inc, one, grd = incoming(party, foes, u)
@@ -3210,27 +3309,39 @@ def act(u, party, foes, rng, state, log, res, again=False):
         u.mana = min(u.max_mana, u.mana + param(u, "DRAW") * u.max_mana)
         res["power"]["Draw Deep"] += 1
         log and log("  %s: Draw Deep (%d mana)" % (u.name, u.mana))
+        quick = True
     if not quick and u.cp == "Encore" and u.cp_uses > 0 and encore_pays(u, foes, party):     # (S1) Encore: quick, the pool fills
         quick = True
         u.cp_uses -= 1
         u.verses = int(param(u, "VERSE_MAX"))
         res["st"]["encore"] = res["st"].get("encore", 0) + 1     # (as Steady's: not among the four powers' tallies)
         log and log("  %s: Encore (%d Verses)" % (u.name, u.verses))
+    grown = bool(D["GROWTH"]) and u.hero and u.grown is not None
+    if grown:
+        quick = G.quick(u, party, foes, state, quick, G.field(u, rng, log, res))
+        if u.hp <= 0 or not any(f.hp > 0 for f in foes):
+            return ("quick", None, None)
     v, _, kind, s, tgt = choose_action(u, party, foes, state)
     live = [f for f in foes if f.hp > 0]
     allies = [p for p in party if p.hp > 0]
     if K["SLIP"] > 0 and rng.unit() < K["SLIP"]:        # a slip: a plain Strike on a random enemy in reach
         pool = cands(u, SK["Strike"], foes)
-        kind, s, tgt = "skill", SK["Strike"], pool[rng.pick([1] * len(pool))]
+        kind, s, tgt = "skill", G.strike_of(u) if grown else SK["Strike"], pool[rng.pick([1] * len(pool))]
     if kind == "guard":
         u.guard, u.guard_sided = True, False
         u.mana = min(u.max_mana, u.mana + K["GUARD_FLOW"] * u.flow)
         log and log("  %s guards" % u.name)
+        if grown:
+            G.event(u, "guard", G.Blow(u, None), u.f)
     elif kind == "power":
         u.cp_uses -= 1
         u.dawned = True
         res["power"]["Daybreak"] += 1
         daybreak(u, tgt, rng, log, res)
+        if grown:
+            G.powered(u, u.f)
+    elif grown:
+        G.play(u, s, tgt, quick, G.field(u, rng, log, res))
     else:
         if s is u.sig:
             u.sigc = -K["SIG_PER_ACTION"]
@@ -3342,6 +3453,8 @@ def upkeep(u, log):
         log and log("  %s regenerates (%d)" % (u.name, u.hp))
     u.unhurt = True
     was = u.hp
+    if D["GROWTH"] and u.f is not None:
+        G.upkeep_before(u)
     R0.upkeep(u, log)
     if u.chant_left > 0:                # (B1) a Chant lasts until her next turn
         u.chant_left -= 1
@@ -3397,6 +3510,10 @@ def fight(party, foes, rng, state=None, log=None, ambush=False):
         u.team = party if u.side == 0 else foes
         u.opp = foes if u.side == 0 else party
         u.portent = (state.get("portent") or {}).get(i) if u.style == "seer" else None
+    if D["GROWTH"]:
+        field = G.Field(party, foes, state)
+        for u in party + foes:
+            u.f = field
     steppers = [p for p in party if p.react == "Step In"]
     keepers = [p for p in party if p.react == "Vigil"]
     for p in party:
@@ -3413,6 +3530,8 @@ def fight(party, foes, rng, state=None, log=None, ambush=False):
                re=dict(side=0, step=0, payback=0, afterglow=0, vigil=0, **{"raise": 0}),
                deeds=set(), st=dict(frozen=0, smite=0, spread=0, fate=0, burn=0, placed=0, dawn=0, jug=0))
     last = {}
+    if D["GROWTH"]:
+        field.rng, field.log, field.res = rng, log, res
     if log:
         log("order: " + ", ".join("%s %d" % (u.name, u.order) for u in sorted(
             (u for u in party + foes if u.hp > 0), key=lambda u: (-u.order, u.side, u.slot))) + (" (an ambush)" if ambush else ""))
@@ -3429,12 +3548,27 @@ def fight(party, foes, rng, state=None, log=None, ambush=False):
                 e.intents.append(choose_intent(e, party, foes, rng))
         order = [u for u in party + foes if u.hp > 0]
         order.sort(key=lambda u: (-(u.order + (1000 if ambush and rnd == 1 and u.side == 1 else 0)), u.side, u.slot))
+        if D["GROWTH"]:
+            order = G.ordered(order)
         turns = [(u, True) for u in order] + [(u, False) for u in order if u.acts() > 1]
         for u, first in turns:
             if u.hp <= 0:
                 continue
             if first:
                 upkeep(u, log)
+                if D["GROWTH"]:             # what waits for a unit's turn to start: ground, charges, delayed blows, beasts
+                    stood = [p.hp > 0 or p is u for p in party]
+                    G.turn_starts(u, field)
+                    the_fallen(foes, party, log)
+                    for b, p in zip(stood, party):
+                        if b and p.hp <= 0 and p is not u:
+                            res["downs"] += 1
+                            res["fell"][0 if rank_of(p) == "front" else 1] += 1
+                    if u.hp > 0 and not any(f.hp > 0 for f in foes):
+                        res["win"] = True
+                        if any(p.name == "Warrior" and p.hero and p.lowest < 0.5 for p in party):
+                            res["deeds"].add("berserker")
+                        return res
                 if u.hp <= 0:
                     res["downs"] += u.side == 0
                     if u.side == 0:
@@ -3523,7 +3657,7 @@ def fight(party, foes, rng, state=None, log=None, ambush=False):
             for b, p in zip(before, party):
                 if b and p.hp <= 0:
                     res["downs"] += 1
-                    res["fell"][0 if p.rank == "front" else 1] += 1
+                    res["fell"][0 if rank_of(p) == "front" else 1] += 1
                     raise_up(p, party, log, res)
             if not any(f.hp > 0 for f in foes):
                 res["win"] = True
@@ -3614,6 +3748,9 @@ def carried(name, level, style=None):
     return out
 
 
+SIG_OF = {"Ranger": "Skyfall"}      # a class whose Signature is not in its template
+
+
 def hero(name, level):
     style = started(name)
     u = Unit(name, template(name, style), level, 0, K["HERO_BASE"], gear=R0.gear(level), traits=level // K["HERO_TRAIT_EVERY"], hero=True)
@@ -3634,6 +3771,8 @@ def hero(name, level):
         u.mods = list(u.price)
         restat(u)
         u.flips, u.sides = u.flips_max, u.sides_max
+    if D["GROWTH"] and name != "Skald":
+        G.grow(u, None)
     return u
 
 
@@ -4500,7 +4639,9 @@ def wear(party, state):
         if p.hero:
             p.style = styles.get(seat)
             p.srank = ranks.get(seat, 1)
-            if D["CARDS"]:                  # the cards: the price stays paid across a level-up (CARDS only)
+            if D["GROWTH"]:
+                G.grow(p, state.get("grown", {}).get(seat))
+            elif D["CARDS"]:                  # the cards: the price stays paid across a level-up (CARDS only)
                 p.cards = dict(state.get("cards", {}).get(seat, {}))
                 p.evos = list(state.get("evos", {}).get(seat, []))
                 p.mods = list(p.price) + card_mods(p)
@@ -4572,7 +4713,15 @@ def fits(p, e, names):
 def pick_ups(party, state, frm, to, rng):
     """UPGRADES: at each even level past frm up to to, each hero is offered three of its class's upgrades (below their
     last rank, of use to it at that level), each twice as likely if its tag is one the hero holds or its subclass's,
-    and takes the first of UP_PICK's order among them (the simulated player's pick). With CARDS: the cards' offer."""
+    and takes the first of UP_PICK's order among them (the simulated player's pick). With CARDS: the cards' offer; with
+    GROWTH: the second version's."""
+    if D["GROWTH"]:
+        for lv in range(frm + 1, to + 1):
+            if lv % 2 == 0:
+                for seat, p in enumerate(party):
+                    if p.hero and p.grown is not None:
+                        G.offer(p, seat, lv, state, rng)
+        return
     if D["CARDS"]:
         for lv in range(frm + 1, to + 1):
             if lv % 2 == 0:
@@ -4730,7 +4879,7 @@ def offer_cards(p, seat, lv, state, rng):
 def evolve(party, state):
     """After a mini-boss or a boss is won: for each hero in seat order, each evolution of its class in the file's order
     that it may take (it carries the base skill, holds the cards in needs at those ranks, its deed count is reached),
-    while it holds fewer than EVO_MAX. The simulated player takes every one offered. No draw."""
+    while it holds fewer than EVO_MAX. The simulated player takes every one offered. No draw. (GROWTH: G.evolve.)"""
     for seat, p in enumerate(party):
         if not p.hero:
             continue
@@ -4759,8 +4908,11 @@ def evolve_kit(p):
 
 def cards_copy(state):
     """The run's card state, copied for a checkpoint."""
-    return dict(cards={k: dict(v) for k, v in state["cards"].items()}, knotwait=dict(state["knotwait"]),
-                evos={k: list(v) for k, v in state["evos"].items()}, cdeeds={k: dict(v) for k, v in state["cdeeds"].items()})
+    out = dict(cards={k: dict(v) for k, v in state["cards"].items()}, knotwait=dict(state["knotwait"]),
+               evos={k: list(v) for k, v in state["evos"].items()}, cdeeds={k: dict(v) for k, v in state["cdeeds"].items()})
+    if "grown" in state:                # (GROWTH) each seat's forms by spell and cards by step
+        out["grown"] = {k: {"forms": dict(v["forms"]), "cards": dict(v["cards"])} for k, v in state["grown"].items()}
+    return out
 
 
 def climb(party, state, deeds, tally):
@@ -4782,7 +4934,7 @@ def run(kind, rng, fails_allowed=2, seen=None, recent=None):
     state = dict(potions=K["POTIONS_START"], food=int(D["GOLD_FOOD_START"] if D["GOLD"] else D["FOOD_START"]), dice=0,
                  breathed=False, bought=0,
                  styles=tuple((i, p.style) for i, p in enumerate(party) if p.hero and p.style), portent={}, camps2=0,
-                 ranks={}, ups={}, cards={}, knotwait={}, evos={}, cdeeds={})     # styles, the Seer's kept dice, ranks and upgrades: by seat (an index of the party)
+                 ranks={}, ups={}, cards={}, knotwait={}, evos={}, cdeeds={}, grown={})     # styles, the Seer's kept dice, ranks and upgrades: by seat (an index of the party)
     if D["GOLD"] or D["DOORS"] == 2:    # gold by seat, rerolls, the doors' pity, the ledger (econ_state)
         state.update(econ_state(party))
         if D["EVENTS"] and D["DOORS"] == 2:
@@ -4886,8 +5038,10 @@ def run(kind, rng, fails_allowed=2, seen=None, recent=None):
                     mine = state["cdeeds"].setdefault(seat, {})
                     for k, v in got.items():
                         mine[k] = mine.get(k, 0) + v
-                if st["kind"] != "normal" and D["EVOLVE"]:
+                if st["kind"] != "normal" and D["EVOLVE"] and not D["GROWTH"]:
                     evolve(party, state)
+            if D["GROWTH"] and st["kind"] != "normal":      # a form for each hero after a mini-boss and a boss
+                G.evolve(party, state, rng)
             if st["stage"] >= D["STYLE_FROM"]:
                 for dd in res["deeds"]:
                     tally["deed_at"].setdefault(dd, st["stage"])
@@ -5167,7 +5321,10 @@ def cmd_trace(seed):
 
 def setting(key, val):
     """KEY=value or KIND.key=value: a number of D, or of rules_v0's K. SET=name: a named set of them (SETS)."""
-    if key == "SET":
+    G.forget()
+    if key == "FORCE":                  # a word, not a number
+        D["FORCE"] = val
+    elif key == "SET":
         for k, v in SETS[val].items():
             setting(k, v)
     elif key.startswith("SK."):
@@ -5185,10 +5342,13 @@ def setting(key, val):
     _CH.clear()
 
 
+import growth_d20 as G                  # growth's second version; it reads this file as M
+G.bind(sys.modules[__name__])
+
 if __name__ == "__main__":
     for a in sys.argv[1:]:
         if "=" in a:
-            setting(*a.split("="))
+            setting(*a.split("=", 1))
     for a in sys.argv[1:]:              # a party written out: Ranger/Bear+Wolf+Owl, Tank+Warrior+Ranger+Healer
         if "=" not in a and ("/" in a or "+" in a):
             written_party(a)

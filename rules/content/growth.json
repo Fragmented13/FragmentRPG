@@ -1,0 +1,31 @@
+{
+ "version": 2,
+ "note": "Growth, the second version (GROWTH=2): forms, cards and knots as data. rules/growth_d20.py says what each word does.",
+ "plain": {},
+ "base": [],
+ "forms": [
+  {"id": "Meteor", "cls": "Mage", "base": "Fireball", "line": "Falls next turn on a whole rank. The ground burns.", "rule": "Falls next turn on a whole rank. The ground burns.", "fields": {"target": "all", "area": "rank", "mult": 1.5, "later": 1, "ground": "fire", "ground_t": 2, "ground_x": 1}, "rows": []},
+  {"id": "Ember Swarm", "cls": "Mage", "base": "Fireball", "line": "Five small bolts, each with its own die.", "rule": "Five small bolts, each with its own die.", "fields": {"dice": 5, "each": 0.36}, "rows": []},
+  {"id": "Phoenix", "cls": "Mage", "base": "Fireball", "line": "Fells one, flies on to the next, again and again.", "rule": "Fells one, flies on to the next, again and again.", "fields": {}, "rows": [{"when": "kill", "do": [{"verb": "again", "who": "another"}]}]},
+  {"id": "Ice Coffin", "cls": "Mage", "base": "Frost Bolt", "line": "Shuts it in ice: it loses its turn, or the next hit crits.", "rule": "Shuts it in ice: it loses its turn, or the next hit crits.", "fields": {"mult": 0.9}, "rows": [{"when": "hit", "do": [{"verb": "freeze"}]}]},
+  {"id": "Black Ice", "cls": "Mage", "base": "Frost Bolt", "line": "The rank's ground freezes. Whoever rolls low there slips.", "rule": "The rank's ground freezes. Whoever rolls low there slips.", "fields": {"ground": "ice", "ground_t": 2, "ground_x": 7, "mult": 1.1}, "rows": []},
+  {"id": "Splinterfrost", "cls": "Mage", "base": "Frost Bolt", "line": "A chilled target shatters. Shards hit its rank.", "rule": "A chilled target shatters. Shards hit its rank.", "fields": {}, "rows": [{"when": "hit", "do": [{"verb": "harm", "who": "rank", "x": 0.6}], "if": {"tgt_status": ["chill"]}}]},
+  {"id": "Powder Keg", "cls": "Mage", "base": "Explosion", "line": "A charge on one enemy goes off after its next turn.", "rule": "A charge on one enemy goes off after its next turn.", "fields": {"target": "one", "area": null, "mult": 0.5, "kw": null}, "rows": [{"when": "lands", "do": [{"verb": "fuse", "x": 1.2, "of": "magic", "turns": 1}]}]},
+  {"id": "Backdraft", "cls": "Mage", "base": "Explosion", "line": "Every burning enemy blows up for the Burn it has left.", "rule": "Every burning enemy blows up for the Burn it has left.", "fields": {}, "rows": [{"when": "lands", "do": [{"verb": "detonate"}], "if": {"tgt_status": ["burn"]}}]},
+  {"id": "Chain Reaction", "cls": "Mage", "base": "Explosion", "line": "Each enemy it fells blows up too.", "rule": "Each enemy it fells blows up too.", "fields": {}, "rows": [{"when": "kill", "do": [{"verb": "harm", "who": "others", "x": 0.8, "of": "magic"}]}]},
+  {"id": "Ashfall", "cls": "Mage", "base": "Lava Wave", "line": "Everyone hit keeps the lower of two dice next turn.", "rule": "Everyone hit keeps the lower of two dice next turn.", "fields": {"mult": 0.5}, "rows": [{"when": "lands", "do": [{"verb": "ash"}]}]},
+  {"id": "Devourer", "cls": "Mage", "base": "Black Hole", "line": "Swallows whoever it leaves nearly dead.", "rule": "Swallows whoever it leaves nearly dead.", "fields": {}, "rows": [{"when": "lands", "do": [{"verb": "swallow", "x": 0.25}]}]},
+  {"id": "Event Horizon", "cls": "Mage", "base": "Black Hole", "line": "Drags them all into the front rank.", "rule": "Drags them all into the front rank.", "fields": {"mult": 1.0}, "rows": [{"when": "lands", "do": [{"verb": "pull"}]}]},
+  {"id": "Endless Fire", "cls": "Mage", "base": "Inferno", "line": "The Burn it lays never goes out.", "rule": "The Burn it lays never goes out.", "fields": {"turns": 99}, "rows": []},
+  {"id": "Sunfall", "cls": "Mage", "base": "Inferno", "line": "Each enemy it fells sets it off again.", "rule": "Each enemy it fells sets it off again.", "fields": {}, "rows": [{"when": "kill", "do": [{"verb": "again", "max": 3}]}]},
+  {"id": "Thornstone", "cls": "Mage", "base": "Earth Armor", "line": "Whoever strikes it is struck back.", "rule": "Whoever strikes it is struck back.", "fields": {"thorns": 0.5}, "rows": []},
+  {"id": "Landslide", "cls": "Mage", "base": "Earth Armor", "line": "When it breaks it bursts over their front.", "rule": "When it breaks it bursts over their front.", "fields": {"burst": 0.8}, "rows": []}
+ ],
+ "cards": [
+  {"id": "Twin Flame", "cls": "Mage", "kind": "card", "tag": "fire", "cap": 3, "on": ["Fireball"], "steps": ["Fireball throws a second bolt, for half", "The second bolt strikes in full", "A third bolt, for half"], "rule": "Fireball throws a second bolt, for half; The second bolt strikes in full; A third bolt, for half", "mods": [{"key": "extra@Fireball", "set": [[0.5], [1.0], [1.0, 0.5]]}], "rows": []},
+  {"id": "Blast", "cls": "Mage", "kind": "card", "tag": "fire", "cap": 3, "on": ["Fireball"], "steps": ["The enemy beside the target takes half", "The target's whole rank takes half", "The splash can burn"], "rule": "The enemy beside the target takes half; The target's whole rank takes half; The splash can burn", "mods": [{"key": "splash@Fireball", "set": [0.5, 0.5, 0.5]}, {"key": "splash_to@Fireball", "set": ["beside", "rank", "rank"]}, {"key": "splash_kw@Fireball", "set": [0, 0, 1]}], "rows": []},
+  {"id": "Wildfire", "cls": "Mage", "kind": "card", "tag": "fire", "cap": 3, "on": [], "steps": ["A falling enemy's Burn jumps to a neighbour", "It jumps to the whole rank", "And bites at once"], "rule": "A falling enemy's Burn jumps to a neighbour; It jumps to the whole rank; And bites at once", "mods": [], "rows": [{"when": "falls", "to": 1, "do": [{"verb": "spread", "s": "burn", "to": "beside"}]}, {"when": "falls", "from": 2, "do": [{"verb": "spread", "s": "burn", "to": "rank"}]}]},
+  {"id": "Long Burn", "cls": "Mage", "kind": "card", "tag": "fire", "cap": 3, "on": [], "steps": ["Your Burn lasts a turn longer", "Two turns longer", "Three turns longer"], "rule": "Your Burn lasts a turn longer; Two turns longer; Three turns longer", "mods": [{"key": "turns@kw:burn", "add": [1, 2, 3]}], "rows": []}
+ ],
+ "knots": []
+}
