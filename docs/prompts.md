@@ -1324,3 +1324,24 @@ current with every new key held; every fixture with the new keys off is byte for
 are made again, because their defaults moved: say so in the README rows); two new fixtures for camp actions
 (`run_log_camp` seeds 1 and 2, `run_lines_camp` 100 runs, `SET=play GOLD=1 DOORS=2 EVENTS=1 CAMP_ACTS=1`, coop
 and solo); nothing under `src/`.
+
+## H1 and U1 (Dec 21): the handover, and cards that change what a move does
+
+**H1.** `docs/handover-2026-12-21.md` is the brief for the session that takes the project on: Angel's words of
+Dec 21, the seven standing instructions read from them, where things stand, four lanes of work each delivered as
+one large group, and the first session's plan. A prompt for that session needs three lines: read `CLAUDE.md`, read
+the brief, carry it out.
+
+**U1.** Build the d20 tab's last section, "Cards that change what a move does" (`docs/design/d20-draft.md`), in
+the order of the `change-rule` skill. Behind a key (`CARDS2`), so today's set plays roll for roll with it off.
+1. The model first: the five new rule pieces (a second target for a single-target move; a splash to a neighbour or
+   a rank; a status that jumps when its bearer falls; ground that burns for a count of turns; damage carried over
+   from a kill), each with a check in `check_d20.py`, then the cards and the five evolutions as rows of
+   `rules/content/cards.json`.
+2. Fold the fourteen flat bumps into the level curve and retune (`tune`), until four heroes and each hero alone
+   clear within a point of today's rates on 2,000 runs. Print which cards the simulated player takes: a card
+   taken in over 70% of offers, or under 5%, is mended or cut.
+3. The export, the Java rules line for line, the fixtures, `mvn -q test`, `odds_d20.py`.
+4. Each new thing is told on the plates and the cards (`PlateTruthTest`) and gets its beat on the stage, at first
+   with the picture of the move it belongs to.
+

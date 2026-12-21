@@ -1268,3 +1268,78 @@ At a plain weight of 1 she cleared 54.4%, 20.9%, 65.3% and 43.8% (1,000 runs eac
 Her seat weighs a plain 1 among several heroes. In the Mage's seat she clears what four heroes do. In the Warrior's seat the party has one hero in front of three, the weak shape named under "Still off" above.
 
 Aimed Shot stays at 1.7. At 2.0 she read 12 to 17 points better alone in the model (300 runs), but her weights already level her alone, and in a party she needs no help.
+
+## Cards that change what a move does (designed Dec 21, not built)
+
+Every upgrade changes what a move does, and none only raises a number. This is your pattern of Dec 21 ("it could be +1 fireball or bigger fireball, or fire spreads, more aoe damage, longer lasting fire tick damage ... and then evolution could take that a step further"), worked through the five classes by Claude at your word ("do what you think would be best/fun no need to ask me"). Every card below is Claude's call of Dec 21 and yours to overrule. Nothing here is in the model or the game yet.
+
+### The five rules
+
+1. **A card adds a thing you can see**: a count (one more bolt, target or use), a shape (the neighbour, the rank, a line), a spread (a status jumps), whole turns, or a trigger with its own result.
+2. **Three ranks are three steps.** Each rank does something the last did not.
+3. **Plain growth comes with the level, unasked.** The fourteen flat bumps of today are folded into the level curve, so no pick is ever spent on one.
+4. **An evolution takes one move a step past its last rank** and changes its picture.
+5. **Every card shows on the stage.** A second bolt is a second bolt. The art pass draws what the cards add.
+
+### Mage
+
+| Card | I | II | III |
+| --- | --- | --- | --- |
+| Twin Flame, for Kindle | Fireball throws a second bolt at another enemy, for half | The second bolt strikes in full | A third bolt, for half |
+| Blast, for Spark Tap | The enemy beside Fireball's target takes half | The target's whole rank takes half | The splash can Burn |
+| Wildfire, for Deep Well | When a burning enemy falls, its Burn jumps to a neighbour | It jumps to the whole rank | A Burn that jumps starts over |
+| Long Burn, new | Burn lasts a turn longer | Two turns longer | Its last tick strikes twice |
+| Afterglow's Reach, for Long Glow | Afterglow also fires when your spell fells an enemy, on another | Its echo leaps on to a second enemy | The echo carries the spell's status |
+
+Frostbite, Scorch and the three knots stay. Undertow stays as whole mana back on a kill. New evolution, **Meteor**: Fireball becomes one great bolt on a whole rank and leaves burning ground there for two turns.
+
+### Warrior
+
+| Card | I | II | III |
+| --- | --- | --- | --- |
+| Follow Through, for Heavy Hand | What is left of a killing Heavy Blow goes into the enemy beside it | And into the one behind it | A kill with it gives a free Strike |
+| Wide Arc, for Wide Swing | Cleave reaches one enemy of the back rank | Cleave strikes both ranks | Each enemy it fells adds one more swing |
+| Stand Fast, for Scarred Hide | No Stagger or Buffet lands on you while you guard | Nor in the round of an Onrush | What you shrug off Buffets the attacker |
+| Grudge, reworked | An enemy that hits you on 15 or more is marked: your next blow that hits it is a crit | The mark waits until you use it | You hold two marks |
+| Bloodletter, for Keen Edge | Your crit Buffets its target | A crit on a buffeted target Staggers it | A crit gives back your sidestep |
+
+Riposte, Hot Blood and the knots stay. New evolution, **Avalanche**: a Heavy Blow's carried damage Buffets everyone it reaches, and it goes on for as long as enemies fall.
+
+### Healer
+
+| Card | I | II | III |
+| --- | --- | --- | --- |
+| Twin Mend, for Greater Mend | Mend also mends the ally beside its target, for half | For the same | It also ends one status on each |
+| Long Vigil, for Watchful | Vigil answers twice a round | It also answers a status landing on an ally, and ends it | Its mend costs nothing |
+
+Radiance, Kindly Light, Long Dawn, Fortune, Second Sight and the knots stay. New evolution, **Chorus**: Mend reaches the whole party for half and ends one status on each.
+
+### Tank
+
+| Card | I | II | III |
+| --- | --- | --- | --- |
+| Ringing Blow, for Shield Slam | A Shield Bash that Staggers also Buffets | Slam reaches the back rank | A Stagger you land lasts a turn longer |
+| Spiked Shield, for Buckler | When your Bulwark stops a blow, you Shield Bash the attacker at once, once a round | Twice a round | That Bash Staggers on any hit |
+| Shared Grit, for Stubborn | Grit also mends the ally beside you, for half | It also ends a status on you | It also leaves you a shield |
+| Unbowed, for Iron Hide | The first blow of a fight cannot crit you | No blow crits you while you guard | An enemy that crits you is Dazzled |
+| Anchor, reworked | While you guard, the ally beside you with the least health cannot be Staggered or Buffeted | Nor take a crit | And attacks on them roll at a disadvantage |
+
+Goad, Watchman and the knots stay. New evolution, **Bastion**: Bulwark covers the ally beside you too, and every blow it stops is answered.
+
+### Ranger
+
+| Card | I | II | III |
+| --- | --- | --- | --- |
+| Split Shaft, for Keen Fletching | Aimed Shot's arrow passes into the enemy behind its target, for half | In full | A kill with it nocks a second Aimed Shot at once, free |
+| Volley, for Deep Quiver | Arrow Rain falls on both ranks | It falls twice on the rank you choose | Enemies it hits cannot sidestep next round |
+| Swift Nock, reworked | Follow Shot answers a foe brought under a quarter of its health | It also answers when an ally fells a foe, at another | It answers twice a round |
+
+Barbed Heads, Warning Shot, Second Shaft, Steadier and the knots stay. New evolution, **Stormshaft**: Aimed Shot passes through every enemy in a line, in full.
+
+### What building it takes
+
+- **Cards that shift a die face** (Long Glow, Keen Edge, Riposte, Barbed Heads) are small numbers in other clothes. At most two stay in a class, in steps of two faces or more.
+- **The rules gain five things**: a second target for a single-target move, a splash to a neighbour or a rank, a status that jumps when its bearer falls, ground that burns for a count of turns, and damage carried over from a kill. Each is told on the plates before it is drawn.
+- **The numbers** (half, a rank, a turn) are first guesses. The simulator sets them so four heroes and a hero alone clear as often as today.
+- **Order**: this tab, then the model and its checks, the export, the Java rules, the fixtures and the tests, as every rule change goes.
+- **Allies get no cards here.** Their picks wait: the work is on heroes and enemies first (your word of Dec 21).

@@ -3164,3 +3164,49 @@ candidate: its first use in the game is a trial, with Angel told where the clien
 - **The skills CLI** (vercel-labs/skills 1.12.1, MIT, Node 22.20 or later): `npx -y skills@1.12.1 find "<words>"`
   lists skills from skills.sh with their install counts; run it in a scratch folder with `DISABLE_TELEMETRY=1`.
   It lists and installs; it does not vet.
+
+## The game's own clips on our creatures, filmed in his game (2026-12-21, Hytale 0.8.3, build 0.5.6, check 21)
+
+Four reels, 74 clips on 11 creatures, filmed with the Game Bar and cut into strips (the film, the strips and the
+motion table are outside the repository: the workspace's `look1-2026-12-21/`, and `Captures` on his PC). "Shows"
+means the strip shows the body doing it. Lengths are read off the strips, good to 0.1 s.
+
+- **Item-set clips play on a creature spawned by its role**, whatever it holds: `Skeleton_Bow:*` on the archer,
+  `Zombie_Default:*` on the zombie, `Bear_Grizzly_Default:*` on the bear, and `Sword:`, `Shield:`, `Staff:`,
+  `Wand:`, `Spellbook:`, `Battleaxe:`, `Mace:` and `Item:` clips on a Skeleton Fighter that holds a sword.
+- **A clip sent within a second of a spawn does not show.** The first clip of each of the 13 lines (sent 1.0 s
+  after the spawn) showed nothing or nearly nothing, among them the chieftain's `Enraged`, which the warrior played
+  in full as its fourth clip. Check 21 waits 3 s since 0.5.7. For a fight it means: no clip is cued on a unit in
+  the second after it is spawned (a split's newcomers, a fight's first beat).
+- **A short clip ends and the body snaps back to its idle**; a hold (`Shield:Guard`, `KneelStaff`, `Knockedout`,
+  `Wand:CastLeftCharging`, `Spellbook:CastHurlCharging`) stays until the next clip.
+
+| Creature | Shows, and what it reads as | Did not show, or too soon to tell |
+|---|---|---|
+| Skeleton Archer | `Skeleton_Bow:Shoot` raises, draws and looses in about 1.3 s; `ShootCharged` a quick bow snap, 0.25 s; `GuardBash` a swipe with the bow, 0.65 s; `HurtHeavy` a long stagger back, 0.4 s; `IdlePassive` looks about | `ShootCharging` (first clip) |
+| Zombie | `Zombie_Default:SwingLeft` a lunging swipe, 0.45 s; `Bite` a head lunge, 0.35 s; `HurtHeavy` head thrown back; `Search` turns its head | `SwingDouble` (first clip) |
+| Zombie_Aberrant_Big | `Hurt` a great recoil; `Spawn` digs out of the ground in about 1 s; `Despawn` sinks into it in 1.35 s | `Alerted` (first clip). It has no attack set of its own |
+| Ghoul | `Spawn` an arm first, then it crawls out, 2 s; `Hurt` 0.65 s | `Alerted` (first), `IdlePassive` hardly moves. No attack set of its own |
+| Wolf_Black | `Howl` head down, then up to the sky, 2.35 s; `Greet` a bark, 1 s; `SniffAir` 1.3 s; `Hurt` 0.55 s | `Threaten` (first clip), `Sit` |
+| Bear_Grizzly | `Bear_Grizzly_Default:Stomp` rears and slams down, 1.2 s; `SwipeLeft` and `SwipeRight` rear and swipe, 0.9 s | `Roar` (first clip); `Eat` and `Search` are small |
+| Owl_Brown | `LookAround` turns, 0.7 s | `Alerted`, `Curious` are tiny; `Eat` folds it into a block. Its `FlyIdle`, `Fly` and `HurtFly` are untried |
+| Trork_Warrior | `Growl` a lean forward; `Roar` bends and roars, 2.1 s; `Enraged` both arms and the weapon overhead, shaking, 1.9 s; `Cheer` the weapon raised; `Knockedout` drops to its knees and stays | `Taunt` (first clip); `Acknowledge` a nod |
+| Trork_Chieftain | `Roar` 2.15 s; `BrawlTaunt` great arm swings, 2 s; `Rally` the arm up, 1.45 s; `Knockedout` kneels and stays; `KnockedoutWake` rises from the ground, 2.2 s | `Enraged` (first clip) |
+| Trork_Doctor_Witch | `KneelStaff` kneels with the staff planted and its flame lit, and stays; `DanceTribal` a wild dance, over 2.4 s; `Rally` the staff raised, mouth open, 2.4 s; `Growl` | `KneelShaman` (first clip) |
+| Skeleton_Fighter (weapon clips) | `Sword:Stab`, `Sword:SpinRightCharged`; `Shield:Guard` a held guard; `Shield:GuardBash`; `Staff:CastSummonCharged` the weapon raised, 0.55 s; `Staff:CastSummon` overhead and down, 1.5 s; `Wand:CastLeftCharging` a held aim; `Wand:CastLeft` 0.9 s; `Spellbook:CastHurlCharging` a held arm; `Spellbook:CastHurlCharged` a throw, 0.4 s; by the motion table also `Battleaxe:Whirlwind`, `Battleaxe:Downstrike*`, `Mace:SwingDownCharged`, `Item:Consume`, `HurtHeavy` | `Sword:SwingDownStrong`, `Staff:CastSummonCharging`, `Battleaxe:SwingDown` (each a first clip); `Shield:GuardHurt` is small |
+
+**In `clips.json` since 0.5.7** (not seen in a fight yet): the Trork warrior winds up with `Growl` and casts with
+`Roar`; the chieftain winds up with `Enraged` and casts with `Roar`; the witch winds up with `Growl` and casts with
+`Rally`; the zombie attacks with `Zombie_Default:SwingLeft`; the archer casts with `Skeleton_Bow:ShootCharging`
+(unverified) and releases with `Skeleton_Bow:ShootCharged`; a dazed zombie or archer plays `HurtHeavy`.
+
+**Open for the next large check** (`/rpg check 21 reel retest`, 0.5.7): every first clip again; the zombie's
+attack set on the Ghoul and the big zombie, which have none; the owl's flying sets; the Trorks' own swings. Then
+timing: a clip's contact must meet the hit (the bow's loose comes about 1 s into `Shoot`; the bear's stomp lands
+about 0.9 s in), which `BlockyAnimationCache` can give a test. Pieces for boss moments: `Enraged` or `Roar` as a
+told blow's wind-up, `Knockedout` and `KnockedoutWake` for a broken one, `Spawn` for a creature that comes in.
+
+**Two lessons of the session.** The command took a role and two clips at most, and the game refused longer lines
+without a word of ours in the log: a second film of 285 s shows an empty lawn. Its screenshots showed that lawn
+each time and were not read as a result. And the Game Bar's first Win+Alt+R after control is taken may not start:
+look for its timer before a take.

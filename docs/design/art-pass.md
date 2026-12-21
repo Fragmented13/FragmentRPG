@@ -6,7 +6,7 @@ The game gets its look before any more work on its rules (your call of Dec 21). 
 
 ## The looks, in order
 
-Six looks, one at a time. The order is Claude’s proposal of Dec 17 and yours to change.
+Six looks, built and tested in two or three large groups and not one at a time (your word of Dec 21: test a whole group, never one animation). The order is Claude’s proposal of Dec 17 and yours to change.
 
 | # | Look | What changes | Seen in your game with |
 | --- | --- | --- | --- |
@@ -17,7 +17,7 @@ Six looks, one at a time. The order is Claude’s proposal of Dec 17 and yours t
 | 5 | The interface | Thinner plates, a rail that shows side and round, intent as a glyph and a number, larger damage numbers, flat panels with one gold accent | Mocks over your screenshots first, then the game |
 | 6 | Sound | Each hit built in layers by its weight, a swish for a miss, several takes of each sound | A fight with sound on |
 
-No rule and no number of the game changes during these six. Look 1 needs you at the game, or your word for Claude to take control: build 0.5.6 with the clip check is installed.
+Look 1 was filmed in your game on Dec 21: 74 of the game’s clips on 11 creatures. Most show and read well: the archer draws and looses, the zombie swings and bites, the bear rears and stomps, the wolf howls, the Trorks roar, rage and fall to their knees, the witch kneels with her staff lit, the Ghoul crawls out of the ground. Build 0.5.7 puts the surest of them into fights for the Trorks, the zombie and the archer; it is installed and not yet seen in a fight. A clip sent in a creature’s first second does not show, so thirteen clips are tried again in the next large check, with the owl’s flying and attacks for the Ghoul and the big zombie, which have none of their own.
 
 ## The numbers each look is held to
 

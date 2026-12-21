@@ -3827,7 +3827,7 @@ Open: the four stopped lanes to write up from their lines; the research into the
 tab; check 21's reels in his game, then the clips that show into `clips.json` (the art pass's first look); his
 log of the 20:34 session is unread. The doc's tab "What to try first" still says the build is not installed.
 
-## 2026-12-21, 15:20 to 16:35 Central: the look before the rules; the skills search; the references written up
+## 2026-12-21, 15:20 to 15:41 Central: the look before the rules; the skills search; the references written up
 
 **His words** (Central, where his clock now is): 15:20 "before we start that real quick get this
 https://github.com/vercel-labs/skills and do it and see if anything pops up, a few more things i feel like we
@@ -3882,3 +3882,51 @@ readers 362 and 427 thousand).
 Open: look 1 (the reels of check 21) needs him at the game or his word to take control; the additions that
 need no game; the trials that need him told (the flash's length, a told blow's wind-up, the folder-pack reload,
 a status on a bone). The doc's tab "What to try first" now says 0.5.6 is in his game.
+
+## 2026-12-21, 15:42 to 16:40 Central: the clips filmed in his game; 0.5.7 installed; his new direction; the handover
+
+**His words.** 15:42 "go ahead" (to "Do you want me to take control for it"). 16:02 and 16:06: he plans to hand
+the project to an Opus model, wants a brief for it that tells it to swarm, to test in large groups ("we shouldn't
+test one animation or something and instead test a whole group"), to gather references, with full access to his
+PC; more on Grimwilds; "eventually" free movement at camp and in areas as Grimwilds has it, "and more and
+better"; upgrades on his pattern ("+1 fireball or bigger fireball, or fire spreads, more aoe damage, longer
+lasting fire tick damage", evolutions a step further); "You do what you think would be best/fun no need to ask
+me"; "we have battle --> battle but nothing else"; perhaps "forgetting the 'allies' for now"; and quality over the
+engine's defaults. Both messages are whole in `docs/handover-2026-12-21.md`.
+
+**In his game** (control from 15:43; RPGTEST opened and left twice; the Claude window was to be minimized by him).
+- Take 1, 15:46 to 15:51: `/time midday`, then the four reels of check 21 under one Game Bar recording (281.9 s,
+  2,480 by 1,440). All 74 clips logged as sent. Cut into one strip a clip (13 frames, 0.2 s apart) with a motion
+  number each; every sheet but one was looked at. What each clip showed is the tech notes' last section. The first
+  Win+Alt+R had started nothing, so the undead reel ran once unfilmed and again filmed.
+- **Found**: item-set clips play on creatures spawned by role; the first clip of all 13 lines, sent 1.0 s after
+  the spawn, did not show.
+- Take 2, 16:02 to 16:07: eleven single-line checks to try those first clips again. **Nothing ran**: the command
+  took a role and two clips at most and the game refused the longer lines with no line of ours in the log. The
+  film (285 s) shows an empty lawn. My screenshots showed that lawn and I filmed on: a result not read.
+- Left at the main menu, control released, both times.
+
+**0.5.7** (`00f4c87`): check 21 waits 3 s before a line's first clip, takes a role and up to nine clips, and has
+a reel `retest`; `clips.json` gives the Trork warrior Growl and Roar, the chieftain Enraged and Roar, the witch
+Growl and Rally, the zombie its swing, the archer the bow's ShootCharging (unverified) and ShootCharged, and a
+dazed zombie or archer HurtHeavy. 512 tests, 0 failures. sha256
+`eb5cf8899fe92095d63f9766bca9ef504671a6b544575a7d3d7e4d2c38384f42`, 9,520,012 bytes, the same on the PC.
+Validation boot exit 0, no FAIL; full boot on a copy of RPGTEST exit 0 (pack loaded, the plugin's line, enabled,
+"Shutdown completed!", six SEVERE all "Reallocate"). Every world closed, so **installed at 16:15 Central**.
+Tested, booted, installed: yes. Seen in a fight: no.
+
+**Grimwilds** is a Roblox game (Goated Industries, out Dec 12): read from its page and two guides, noted in the
+handover. The earlier searches for it on Steam found other games.
+
+**Design, in the doc.** Main tab: four more rows of Dec 21 (More than fights, Large checks and Quality over the
+engine's defaults Decided; Heroes and enemies first Proposed, since he said "could be", and taken as the working
+rule), and the two rows of 15:20 brought up to his 16:02 words. d20 tab: a last section, "Cards that change what
+a move does": five rules, 20 cards across the five classes in place of the flat bumps and the reworked ones, five
+new evolutions, what building it takes; Claude's call at his word, not built. Art pass tab: the looks are grouped
+into large checks, and what look 1's film showed.
+
+**The handover**: `docs/handover-2026-12-21.md` (his words, seven standing instructions, where things stand, four
+lanes each delivered as one large group, how to work, the day's lessons, the first session), with prompts H1 and
+U1 in `docs/prompts.md`.
+
+Open: everything in the handover's "first session". 0.5.7's clips are unseen in a fight. The retest reel is unrun.
