@@ -1,0 +1,17 @@
+{
+ "about": "One row a picture: a card's or an evolved spell's painting, put together by forms5.py from shared parts (its first lines say what every field is and what each may be). Adding a row and running kit3.py is all a new picture takes. The names and rules are the d20 tab's of Dec 21.",
+ "pictures": [
+  {"key": "TwinFlame", "name": "Twin Flame", "kind": "card", "cls": "Mage", "of": "Fireball", "motif": "ball", "ramp": "fire", "how": "two"},
+  {"key": "Blast", "name": "Blast", "kind": "card", "cls": "Mage", "of": "Fireball", "motif": "ball", "ramp": "fire", "how": "rank"},
+  {"key": "Wildfire", "name": "Wildfire", "kind": "card", "cls": "Mage", "of": null, "motif": "flame", "ramp": "fire", "how": "jump"},
+  {"key": "LongBurn", "name": "Long Burn", "kind": "card", "cls": "Mage", "of": null, "motif": "flame", "ramp": "fire", "how": "waits"},
+  {"key": "Undertow", "name": "Undertow", "kind": "card", "cls": "Mage", "of": null, "motif": "drop", "ramp": "mana", "how": "pull"},
+  {"key": "Meteor", "name": "Meteor", "kind": "form", "cls": "Mage", "of": "Fireball", "motif": "ball", "ramp": "fire", "how": "ground"},
+  {"key": "Avalanche", "name": "Avalanche", "kind": "form", "cls": "Warrior", "of": "Heavy Blow", "motif": "hammer", "ramp": "steel", "ground": "earth", "how": "push"},
+  {"key": "TwinMend", "name": "Twin Mend", "kind": "card", "cls": "Healer", "of": "Mend", "motif": "sprig", "ramp": "nature", "how": "two"},
+  {"key": "Chorus", "name": "Chorus", "kind": "form", "cls": "Healer", "of": "Mend", "motif": "sprig", "ramp": "nature", "how": "rank", "side": "friend"},
+  {"key": "SpikedShield", "name": "Spiked Shield", "kind": "card", "cls": "Tank", "of": "Bulwark", "motif": "shield", "ramp": "teal", "how": "shield", "opts": {"spikes": true}},
+  {"key": "SplitShaft", "name": "Split Shaft", "kind": "card", "cls": "Ranger", "of": "Aimed Shot", "motif": "arrow", "ramp": "green", "how": "line"},
+  {"key": "Stormshaft", "name": "Stormshaft", "kind": "form", "cls": "Ranger", "of": "Aimed Shot", "motif": "arrow", "ramp": "storm", "how": "line", "n": 3}
+ ]
+}
