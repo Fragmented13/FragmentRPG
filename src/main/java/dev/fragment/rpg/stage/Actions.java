@@ -37,6 +37,8 @@ public final class Actions {
         /** From the first hit to the end of the last hit's hold. */
         public final int hits;
         public final int recoil, linger, settle;
+        /** How much of the recoil the attacker stays where it struck before it goes home: a heavy blow has to be got over. */
+        public final int rest;
         private final int[] hold, spread;
         private final JsonObject effects, sounds;
 
@@ -51,6 +53,7 @@ public final class Actions {
             travel = Json.whole(o, "travel", 0);
             hits = Json.whole(o, "hits", 0);
             recoil = Json.whole(o, "recoil", 0);
+            rest = Math.min(recoil, Json.whole(o, "rest", 0));
             linger = scaled(Json.whole(o, "linger", 0), speed);
             settle = scaled(Json.whole(o, "settle", 0), speed);
             hold = Json.has(o, "hold") ? Json.wholes(o.get("hold"), "hold") : new int[]{0, 0};
@@ -201,7 +204,7 @@ public final class Actions {
         return new Actions(root.getAsJsonObject());
     }
 
-    /** A short beat's length (round, turn, burn, stagger, sip, guard, fall, end), or the gap between shown moves (intent). */
+    /** A short beat's length (round, turn, burn, stagger, sip, guard, fall, end, broken, fresh), or the gap between shown moves (intent). */
     public int small(String name, double speed) {
         int ms = Json.whole(small, name, 0);
         return name.equals("burn") || name.equals("fall") || name.equals("intent") ? ms : scaled(ms, speed);
@@ -267,7 +270,8 @@ public final class Actions {
         } else {
             String side = party ? "party" : "enemy";
             key = switch (s.target) {
-                case ONE, ENEMY -> party ? side + ".one." + (s.magic ? "magic" : "power") : side + ".one";      // ENEMY: Quarry (R2), until her art
+                case ONE, ENEMY -> party ? side + ".one." + (s.magic ? "magic" : "power")      // ENEMY: Quarry (R2), until her art
+                        : side + (s.mult >= heavyFrom && Json.has(shapes, side + ".one.heavy") ? ".one.heavy" : ".one");      // a heavy blow is wound up longer
                 case ALL -> party ? side + ".all." + (s.magic ? "magic" : "power") : side + ".all";
                 case ALLY -> side + ".ally";
                 case ALLIES -> side + ".allies";
