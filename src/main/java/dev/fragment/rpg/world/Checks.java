@@ -355,7 +355,7 @@ final class Checks {
      */
     private static String twentyOne(Run r, String role, String more) {
         Look look = RpgPlugin.get().look();
-        String usage = "/rpg check 21 <role> <clip> [clip ...], as: 21 Wolf_Black Threaten Howl; or 21 reel <" + String.join(" | ", look.check21.keySet())
+        String usage = "/rpg check 21 <role> <clip> [clip ...] (up to nine clips), as: 21 Wolf_Black Threaten Howl; or 21 reel <" + String.join(" | ", look.check21.keySet())
                 + ">: a list of creatures and clips from clips.json, one after another";
         if (role == null || role.isBlank()) return usage;
         List<String> lines;
@@ -366,6 +366,9 @@ final class Checks {
             if (more == null || more.isBlank()) return usage;
             lines = List.of(role + " " + more.trim());
         }
+        // A creature shows no clip sent in its first second (seen Dec 21: 13 first clips of 13 stood still, the same
+        // clip played when it came later), so the first clip waits SETTLE ms after the spawn.
+        final long SETTLE = 3000;
         long t = 0;
         for (String line : lines) {
             String[] w = line.trim().split("\\s+");
@@ -385,11 +388,11 @@ final class Checks {
                 log(21, "%s: %s", who, mc == null || mc.getModel() == null ? "no model"
                         : String.join(" ", new TreeMap<>(mc.getModel().getAnimationSetMap()).keySet()));
                 ask(r, who + ", 4 blocks in front of you, plays " + clips.length + " clip" + (clips.length == 1 ? "" : "s")
-                        + ", 2.5 s apart; each one's name shows over it");
+                        + ", 2.5 s apart from 3 s after it stands; each one's name shows over it");
             });
             for (int i = 0; i < clips.length; i++) {
                 String clip = clips[i];
-                r.at(at + 1000 + i * 2500L, () -> {
+                r.at(at + SETTLE + i * 2500L, () -> {
                     @SuppressWarnings("unchecked") Ref<EntityStore> u = (Ref<EntityStore>) held[0];
                     if (u == null || !u.isValid()) return;
                     Nameplate n = r.store().getComponent(u, Nameplate.getComponentType());
@@ -397,7 +400,7 @@ final class Checks {
                     play(r, u, clip, who + " clip");
                 });
             }
-            t = at + 1000 + clips.length * 2500L + 1000;
+            t = at + SETTLE + clips.length * 2500L + 1000;
             if (lines.size() > 1) r.at(t - 200, () -> {      // a reel: this one leaves before the next stands in its place
                 @SuppressWarnings("unchecked") Ref<EntityStore> u = (Ref<EntityStore>) held[0];
                 if (u != null && u.isValid()) {

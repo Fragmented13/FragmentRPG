@@ -176,7 +176,7 @@ final class RpgCommand extends AbstractCommandCollection {
                     w.length > 2 ? String.join(" ", java.util.Arrays.copyOfRange(w, 2, w.length)) : null);
             ctx.sendMessage(why != null ? Message.raw(why).color("#ff8a7a")
                     : Message.raw("Check " + n + " is running; its lines go to the server log. /rpg stop ends it.").color("#9fe39a"));
-        }, "n", "what", "more", "last"));
+        }, "n", "what", "more", "last", "w5", "w6", "w7", "w8", "w9", "w10", "w11"));     // check 21: a role and up to nine clips
         addSubCommand(Simple.admin("stage", "Stand a formation without a fight: /rpg stage [test|solo|coop|boss|wolves|duel], or a party and enemies; echelon, line or columns [formation]; set <key> <number>; save", (ctx, store, ref, player, world, w) -> {
             Look look = plugin.look();
             if (w.length > 0 && w[0].equalsIgnoreCase("save")) {
