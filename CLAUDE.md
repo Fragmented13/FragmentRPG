@@ -17,6 +17,7 @@ session in full is `docs/build-log.md`; where things stand now is `docs/status.m
 3. Load the skill for the task (next table). A skill is `.claude/skills/<name>/SKILL.md`, most with a
    `reference.md` beside it that holds the standing text; if a skill is not offered by name, read the file.
 4. Read the doc for the task (the table after it; `docs/index.md` is the long index).
+5. Read `docs/handover-2026-12-21.md`: Angel's direction of Dec 21 and the four lanes of work it sets.
 
 ## The project's skills
 
@@ -85,11 +86,15 @@ session in full is `docs/build-log.md`; where things stand now is `docs/status.m
   be written down.
 - **Our own names.** No name borrowed from another game or the tabletop game goes into a doc or a file. Mocks use
   original stand-in creatures, never Hytale's art.
-- **The game comes first and its art after** (Angel, Dec 12; main tab, "Art after the game"). Anything new (a move,
-  a creature, an effect, a screen) gets a basic model or drawing in one quick pass, and it must still read in the
-  game: who acted, the die, hit or miss. What is built stays. The layout and the controls are not art and are done
-  properly. The Motion tab's bar (wind-up, hit, something left behind, length, nothing covering it, a calm version)
-  is the art pass's bar, held when that pass comes; `BarTest` still holds a skill's timings.
+- **The look now, in large groups** (Angel, Dec 21; main tab, "Look before rules", "Large checks"). What exists is
+  made to look good: motion, hits, statuses, boss moments, the interface, sound. One build and one filmed session
+  cover a whole group of changes, never one animation or one effect. The cards are reworked alongside on his
+  pattern (no upgrade is a small percentage; the d20 tab's last section); balancing waits. Quality comes before
+  the engine's defaults: add or change what it takes. The layout and the controls are done properly, as ever. The
+  Motion tab's bar (wind-up, hit, something left behind, length, nothing covering it, a calm version) is the bar,
+  and `BarTest` holds a skill's timings.
+- **Heroes and enemies first** (his word of Dec 21, taken as the working rule): the allies stay as they are and
+  get no new art, cards or picks until he says.
 - **Builds.** A build is installed into his game without asking, with every world closed, and the chat says what
   went in (Angel, Dec 12). Every staged file gets a new name. A build that changes what the client parses and was
   not seen in his game is staged, not installed, unless he said otherwise.
@@ -114,7 +119,8 @@ session in full is `docs/build-log.md`; where things stand now is `docs/status.m
 
 ## Working with Angel
 - He reads on a phone: lead with the answer, short sections, tables, plain words. A board for him is a tall
-  picture in the chat. At most one question, as its own last paragraph.
+  picture in the chat. Since Dec 21 he asks not to be asked ("do what you think would be best/fun no need to ask
+  me"): make the call, write it down as Claude's call with its date, and stop only for what cannot be undone.
 - Quote his words with their time when they decide something, and say how they were read. His clock is Eastern;
   the build log's headings are Central (his time less one hour).
 - His bar: innovative and high quality; Hytale itself made into an RPG; interfaces praised for clarity and style;
@@ -125,6 +131,8 @@ session in full is `docs/build-log.md`; where things stand now is `docs/status.m
   against the target's Armour or Ward and no stat of the attacker moves it.
 
 ## The working split
-Fable designs and polishes; Opus implements from written prompts (`docs/prompts.md`). Agents are for wide work a
-machine can check (the simulator, research, batches of drawings), never for steps that wait on his game or his
-word. A swarm costs usage: seven research agents used about 1.6 million tokens on Dec 16.
+Angel hands the building to an Opus model (Dec 21) and wants swarms used ("dont worry"). Agents are for wide work
+a machine can check (the simulator, research, references, batches of drawings, reading code), never for steps that
+wait on his game. What a swarm costs is still said: seven research agents used about 1.6 million tokens on Dec 16,
+six agents 1.48 million on Dec 21. Design calls are written into the design doc before they are built
+(`docs/prompts.md` has the prompts).
