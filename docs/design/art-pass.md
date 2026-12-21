@@ -41,7 +41,7 @@ Clips our creatures have and do not play yet: the wolf’s Threaten and Howl; th
 | Rule | Numbers | Ours today |
 | --- | --- | --- |
 | Up fast, down slow | Full size within 1 to 3 ticks; leaving takes at least 1.5 times the rise | Held by the bar |
-| The target’s body goes white, briefly | 1 to 3 ticks in most references, up to 6 for a heavy blow | 0.10 s, longer with a stop. Two skill sets say 0.03 to 0.05 s: to try side by side in check 18 |
+| The target’s body goes white, briefly | 1 to 3 ticks in most references, up to 6 for a heavy blow | 0.10 s, longer with a stop. Three skill sets say 0.05 s at most: to try at 0.03 and 0.05 s beside today’s in check 18 |
 | Stop and shake grow with the blow | Stop: light none to 0.05 s, heavy 0.10 to 0.18 s. Shake: 1% to 3% of the screen’s short side, still within a second | Stops of 0, 0.066, 0.10 and 0.133 s; throws of 10 to 38 px on a 1,440 px picture (0.7% to 2.7%). In range |
 | No more than three white flashes in any second over a large area | An accessibility guideline two skill sets cite | Not measured. A wave whitens up to four bodies in quick order: to measure, then hold in a test |
 | A slash is one crescent, and it dies by breaking | 1.2 to 1.4 times the body, white on its leading edge; then pieces, slivers and dots over 4 to 9 ticks, never a plain fade | Hytale’s most used particle mode erodes a shape this way (1,429 of its 2,470 spawners) |
