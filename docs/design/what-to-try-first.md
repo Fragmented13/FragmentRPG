@@ -2,7 +2,7 @@
 
 As of 2026-12-17. A copy of the design doc's tab "What to try first" (file `5a8e0c32-d9f1`, body `d717362b-c0fd`, rev 10).
 
-Three short runs show everything built since you last played (0.1.49, Dec 13). The list is for build 0.5.3 or later, which is tested and not yet installed: the chat says when it is in your game. Tick a line when you have seen it, and comment on any line that looks wrong.
+Three short runs show everything built since you last played (0.1.49, Dec 13). The list is for build 0.5.3 or later. Build 0.5.6 is in your game since Dec 17; you played 0.5.5 that evening, a Mage run through stage 8. Tick a line when you have seen it, and comment on any line that looks wrong.
 
 ## Before you start
 

@@ -77,8 +77,7 @@ the library and what it lacks. Each lane has a `REPORT.md`.
 | `skills-2026-12-21/hytale` | 6 Hytale skill sets | Mostly invented; four server facts found, in the tech notes |
 
 The skills tool he pointed at (`npx skills find`, run in a scratch folder with telemetry off) listed 2,830
-skills over 36 searches; nothing is installed. Agents of Dec 21: four on Sonnet at 165 to 187 thousand tokens,
-two on Opus at 362 and 427 thousand.
+skills over 36 searches; nothing is installed. The six agents of Dec 21 used 1.48 million tokens.
 
 ## Stopped work (the usage limit ended three agents on Dec 17 at about 10:40; nothing of it is merged)
 `night/m7` (`/home/claude/wt/m7`): the Skald's ten cards and two evolutions in four commits, stopped while

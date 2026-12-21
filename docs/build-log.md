@@ -3881,4 +3881,4 @@ readers 362 and 427 thousand).
 
 Open: look 1 (the reels of check 21) needs him at the game or his word to take control; the additions that
 need no game; the trials that need him told (the flash's length, a told blow's wind-up, the folder-pack reload,
-a status on a bone). The doc's tab "What to try first" still says the build is not installed.
+a status on a bone). The doc's tab "What to try first" now says 0.5.6 is in his game.
