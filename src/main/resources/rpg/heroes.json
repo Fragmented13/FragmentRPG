@@ -1,0 +1,165 @@
+{
+ "about": "The band's people: how each class looks, stands and moves where no player plays it (Dec 21, 2026). Written by hand; tools/heroes_rpg.py makes one model asset and one NPC role of ours from each person below (assets/Server/Models/FragmentRPG/Heroes, assets/Server/NPC/Roles/FragmentRPG/Heroes, and the names in fragmentrpg.lang), and world/Heroes.java reads this file for the fight. A person is Hytale's own player body dressed the way the game dresses its Temple guard: the parent model Player, a skin tone, and worn pieces as DefaultAttachments. 'skin' is written as the game writes a PlayerSkin: a part's Id.Colour[.Variant] from the character creator (Cosmetics/CharacterCreator, read in 0.8.3), and only parts every player owns are used. 'armour' names the game's armour items by what follows Armor_. 'back' is a cape of the game's (Items/Back). 'ours' names pieces of our own (design/render/gear3.py): a model with its paint, or paint alone on a cape of the game's. 'right' and 'left' are the items held; an NPC that holds an item stands in that item's own idle.",
+
+ "dress": 0,
+ "dressAbout": "0: a player keeps the look they chose. 1: for the length of a fight the player's own face, hair and skin wear the class's clothes and hold its weapon, and play its clips; their own look comes back when it ends (world/Heroes.java, dress). Off until it has been seen in the game.",
+
+ "model": {
+  "about": "The parent of every hero's model (Rpg_Hero): the player's, with the sets below added. Each is one or more clips of the game's, by path, at a speed, once or as a loop. HeroFall is the player's Death2 alone, because the player's Death set picks one of two and the other falls on its face, while the lying pose lies on its back. HeroHeavy are the skeleton's heavy hurts: its body has the player's nodes, and the player has none.",
+  "sets": {
+   "HeroHeavy":   [{"clip": "NPC/Undead/Skeleton/Animations/Damage/Hurt_Heavy.blockyanim", "sound": "SFX_Player_Hurt", "blend": 0.1},
+                   {"clip": "NPC/Undead/Skeleton/Animations/Damage/Hurt_Heavy2.blockyanim", "sound": "SFX_Player_Hurt", "blend": 0.1}],
+   "HeroReel":    [{"clip": "NPC/Undead/Skeleton/Animations/Damage/Hurt_Heavy3.blockyanim", "sound": "SFX_Player_Hurt", "blend": 0.1},
+                   {"clip": "NPC/Undead/Skeleton/Animations/Damage/Hurt_Heavy4.blockyanim", "sound": "SFX_Player_Hurt", "blend": 0.1}],
+   "HeroFall":    [{"clip": "Characters/Animations/Damage/Default/Death2.blockyanim", "sound": "SFX_Player_Death"}],
+   "HeroRise":    [{"clip": "Characters/Animations/Default/Wake.blockyanim", "speed": 1.7}],
+   "HeroKneel":   [{"clip": "NPC/Intelligent/Trork/Animations/Flavor/Kneel.blockyanim", "loop": true}],
+   "HeroLean":    [{"clip": "NPC/Intelligent/Trork/Animations/Flavor/Kneel_Staff.blockyanim", "loop": true}],
+   "HeroCheer":   [{"clip": "NPC/Human/Animations/Cheer.blockyanim", "loop": true}],
+   "HeroSalute":  [{"clip": "Characters/Animations/Emote/Salute_Chest.blockyanim"}],
+   "HeroTriumph": [{"clip": "Characters/Animations/Poses/Strong.blockyanim", "loop": true}],
+   "HeroShoulder":[{"clip": "Characters/Animations/Poses/BattleAxe.blockyanim", "loop": true}],
+   "HeroSit":     [{"clip": "NPC/Human/Animations/Sit Ground2.blockyanim", "loop": true}],
+   "HeroSitWarm": [{"clip": "NPC/Human/Animations/Sit Ground4.blockyanim", "loop": true}],
+   "HeroSitLong": [{"clip": "NPC/Human/Animations/Sit Ground.blockyanim", "loop": true}],
+   "HeroTalk":    [{"clip": "NPC/Human/Animations/Talk.blockyanim", "loop": true}, {"clip": "NPC/Human/Animations/Talk2.blockyanim", "loop": true},
+                   {"clip": "NPC/Human/Animations/Talk3.blockyanim", "loop": true}],
+   "HeroWatch":   [{"clip": "NPC/Human/Animations/Watch.blockyanim", "loop": true}]
+  }
+ },
+
+ "clipsAbout": "By role, as clips.json has them: a plain name is a set of the hero's own model (the player's, or one added above), Set:Clip a clip of an item animation set. A list is taken in turn. Under 'moves' a move's own clips come before the class's. The clips were chosen by eye from strips of each on the dressed body, drawn from the fight camera's side; their lengths and moments of contact are clip_times.json's and are not repeated here. Roles beyond a fight's: victory (the fight is won), low (on one knee, below a quarter of its health), sit, talk, watch and lie for a camp.",
+
+ "heroes": {
+
+  "Mage": {
+   "box": [0.23, 0.20, 0.39, 1.89], "downMs": 500,
+   "clips": {"idle": "Staff:Idle", "windup": "Battleaxe:CastLeftCharging", "attack": "Staff:SwingLeft", "cast": "Staff:CastSummonCharging", "release": "Staff:CastSummonCharged",
+             "hurt": "Hurt", "hurt-burn": "HurtBurn", "hurt-heavy": "HeroHeavy", "hurt-guard": "Hurt", "hurt-told": "HeroReel", "break": "HeroReel", "dazed": "HeroHeavy",
+             "guard": "Spear:Guard", "drink": "Default:Guard", "down": "HeroFall", "lie": "Sleep", "up": "HeroRise",
+             "victory": "Battleaxe:CastLeftCharging", "low": "HeroLean", "sit": "HeroSitWarm", "talk": "HeroTalk", "watch": "HeroWatch"},
+   "moves": {"Strike":      {"cast": "Battleaxe:CastLeftCharging", "release": "Battleaxe:CastLeftCharged"},
+             "Fireball":    {"cast": "Battleaxe:CastLeftCharging", "release": "Battleaxe:CastLeftCharged"},
+             "Earth Armor": {"cast": "Sword:CastEnchant"}},
+   "sounds": {"down": "SFX_Player_Death"},
+   "people": [
+    {"name": "Cirra", "words": "ash-grey hair to the shoulders under the blue star hat, a night-blue coat trimmed with gold, a staff of ice",
+     "skin": {"bodyCharacteristic": "Default.10", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Large_Eyes.Purple", "eyebrows": "Medium.GreyAsh",
+              "haircut": "GenericLong.GreyAsh", "undertop": "LongSleeveShirt.Purple", "overtop": "GoldtrimJacket.BlueDark", "pants": "DesertDress.Blue", "shoes": "LeatherBoots.BlueDark"},
+     "ours": ["StarHat"], "right": "Weapon_Staff_Crystal_Ice"},
+    {"name": "Wick", "words": "short black hair, round spectacles, a blue robe over violet, a staff with a flame in it",
+     "skin": {"bodyCharacteristic": "Default.16", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Large_Eyes.Honey", "eyebrows": "Medium.Black",
+              "haircut": "GenericShort.Black", "undertop": "LongSleeveShirt.Purple", "overtop": "MageShirt.Blue", "pants": "DesertDress.Purple", "shoes": "LeatherBoots.Brown",
+              "faceAccessory": "RoundGlasses.Brown"},
+     "ours": ["StarHat"], "right": "Weapon_Staff_Crystal_Flame"},
+    {"name": "Tallow", "words": "old, a white beard to the belt, silk over a long blue dress, a gnarled staff",
+     "skin": {"bodyCharacteristic": "Default.01", "face": "Face_Older2", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Medium_Eyes.Blue", "eyebrows": "Bushy.White",
+              "haircut": "GenericMedium.White", "facialHair": "WavyLongBeard.White", "pants": "Long_Dress.Blue"},
+     "armour": ["Cloth_Silk_Chest", "Cloth_Silk_Legs"], "ours": ["StarHat"], "right": "Weapon_Staff_Wizard"}
+   ]},
+
+  "Warrior": {
+   "box": [0.23, 0.20, 0.39, 1.89], "downMs": 500,
+   "clips": {"idle": "Battleaxe:Idle", "windup": "Battleaxe:DownstrikeCharging", "attack": ["Battleaxe:SwingDownLeft", "Battleaxe:SwingDownRight"], "cast": "Sword:CastEnrage", "release": "",
+             "hurt": "Hurt", "hurt-burn": "HurtBurn", "hurt-heavy": "HeroHeavy", "hurt-guard": "Hurt", "hurt-told": "HeroReel", "break": "HeroReel", "dazed": "HeroHeavy",
+             "guard": "Battleaxe:Guard", "drink": "Default:Guard", "down": "HeroFall", "lie": "Sleep", "up": "HeroRise",
+             "victory": "HeroShoulder", "low": "HeroLean", "sit": "HeroSitLong", "talk": "HeroTalk", "watch": "HeroWatch"},
+   "moves": {"Heavy Blow": {"attack": "Battleaxe:SwingDown"},
+             "Cleave":     {"windup": "Battleaxe:SwingLeftCharging", "attack": "Battleaxe:SwingLeft"},
+             "Sunder":     {"attack": "Battleaxe:SwingUpLeft"},
+             "Execute":    {"attack": "Battleaxe:SwingDown"}},
+   "sounds": {"down": "SFX_Player_Death"},
+   "people": [
+    {"name": "Rasp", "words": "a mane and a beard of red, a scar, a red pelt over red and gold plate, a great axe to match",
+     "skin": {"bodyCharacteristic": "Muscular.05", "face": "Face_Scar", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Medium_Eyes.Green", "eyebrows": "Thick.Red",
+              "haircut": "VikingWarrior.Red", "facialHair": "VikingBeard.Red", "undertop": "LongSleeveShirt.Black"},
+     "armour": ["Adamantite_Chest", "Adamantite_Hands", "Adamantite_Legs"], "back": "Cape_Borean", "right": "Weapon_Battleaxe_Adamantite"},
+    {"name": "Barb", "words": "two fair braids, red plate, a torn red cape with three claw strokes, a longsword as tall as the shoulder",
+     "skin": {"bodyCharacteristic": "Muscular.03", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Medium_Eyes.Blue", "eyebrows": "Thick.Blond",
+              "haircut": "BraidDouble.Blond", "undertop": "VikingShirt.Red"},
+     "armour": ["Adamantite_Chest", "Adamantite_Hands", "Adamantite_Legs"], "ours": [{"paint": "RedCape", "on": "Cape_Long"}], "right": "Weapon_Longsword_Iron"},
+    {"name": "Haft", "words": "a black crest of hair, red cloth under straps of hide, an iron axe",
+     "skin": {"bodyCharacteristic": "Muscular.16", "face": "Face_Stubble", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Large_Eyes.Brown", "eyebrows": "Thick.Black",
+              "haircut": "Mohawk.Black", "undertop": "CatacombCrawler_Undertop.Red", "overtop": "Cheststrap.Brown", "pants": "LeatherPants.BrownDark", "shoes": "Boots_Long.Brown"},
+     "armour": ["Leather_Heavy_Chest"], "right": "Weapon_Battleaxe_Iron"}
+   ]},
+
+  "Healer": {
+   "box": [0.23, 0.20, 0.39, 1.89], "downMs": 500,
+   "clips": {"idle": "Staff:Idle", "windup": "Battleaxe:CastLeftCharging", "attack": "Staff:SwingLeft", "cast": "Battleaxe:CastLeftCharging", "release": "Staff:CastSummonCharged",
+             "hurt": "Hurt", "hurt-burn": "HurtBurn", "hurt-heavy": "HeroHeavy", "hurt-guard": "Hurt", "hurt-told": "HeroReel", "break": "HeroReel", "dazed": "HeroHeavy",
+             "guard": "Spear:Guard", "drink": "Default:Guard", "down": "HeroFall", "lie": "Sleep", "up": "HeroRise",
+             "victory": "HeroSalute", "low": "HeroLean", "sit": "HeroSit", "talk": "HeroTalk", "watch": "HeroWatch"},
+   "moves": {"Strike":    {"release": "Battleaxe:CastLeftCharged"},
+             "Smite":     {"release": "Battleaxe:CastLeftCharged"},
+             "Ward":      {"cast": "Sword:CastEnchant"},
+             "Sanctuary": {"cast": "Staff:CastSummonCharging"},
+             "Circle":    {"cast": "Staff:CastSummonCharging"}},
+   "sounds": {"down": "SFX_Player_Death"},
+   "people": [
+    {"name": "Linnet", "words": "a white hood, a white robe and a white cape hemmed with gold, gold at the wrists, a winged staff",
+     "skin": {"bodyCharacteristic": "Default.03", "face": "Face_Neutral", "mouth": "Mouth_Default", "eyes": "Large_Eyes.Honey", "eyebrows": "Thin.Blond",
+              "headAccessory": "Hoodie.White", "undertop": "LongSleeveShirt.White", "overtop": "BulkyShirt_RoyalRobe.White", "pants": "DesertDress.White", "shoes": "LeatherBoots.White",
+              "gloves": "GoldenBracelets.Gold_Red"},
+     "back": "Cape_Long", "right": "Weapon_Staff_Mithril"},
+    {"name": "Merle", "words": "black hair in knots, a white robe open at the neck, tan boots, a winged staff",
+     "skin": {"bodyCharacteristic": "Default.14", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Large_Eyes.Brown", "eyebrows": "Medium.Black",
+              "haircut": "BantuKnot.Black", "undertop": "LongSleeveShirt.White", "overtop": "MageShirt.White", "pants": "DesertDress.White", "shoes": "LeatherBoots.Orange_Tan"},
+     "right": "Weapon_Staff_Mithril"},
+    {"name": "Pipit", "words": "wrapped in linen to the eyes, a long white dress, a bronze staff",
+     "skin": {"bodyCharacteristic": "Default.05", "face": "Face_Neutral", "mouth": "Mouth_Default", "eyes": "Large_Eyes.Brown", "eyebrows": "Medium.Brown",
+              "pants": "Long_Dress.White", "shoes": "LeatherBoots.White"},
+     "armour": ["Cloth_Linen_Head", "Cloth_Linen_Chest"], "right": "Weapon_Staff_Bronze"}
+   ]},
+
+  "Tank": {
+   "box": [0.23, 0.20, 0.39, 1.89], "downMs": 500,
+   "clips": {"idle": "Sword:Idle", "windup": "Shield:Guard", "attack": "Sword:SwingDownStrong", "cast": "Sword:CastEnrage", "release": "",
+             "hurt": "Hurt", "hurt-burn": "HurtBurn", "hurt-heavy": "HeroHeavy", "hurt-guard": "Shield:GuardHurt", "hurt-told": "HeroReel", "break": "HeroReel", "dazed": "HeroHeavy",
+             "guard": "Shield:Guard", "drink": "Default:Guard", "down": "HeroFall", "lie": "Sleep", "up": "HeroRise",
+             "victory": "HeroTriumph", "low": "HeroKneel", "sit": "HeroSit", "talk": "HeroTalk", "watch": "HeroWatch"},
+   "moves": {"Shield Bash":   {"attack": "Shield:GuardBash"},
+             "Slam":          {"windup": "Sword:SwingLeftCharging", "attack": "Sword:SwingDownStrong"},
+             "Bulwark":       {"cast": "Shield:Guard"},
+             "Hold the Line": {"cast": "Shield:Guard"}},
+   "sounds": {"down": "SFX_Player_Death"},
+   "people": [
+    {"name": "Tor", "words": "blue steel from helm to heel, a pale plume, a blue cape with two gold chevrons, a blue shield and a blade to match",
+     "skin": {"bodyCharacteristic": "Muscular.10", "face": "Face_Neutral", "mouth": "Mouth_Default", "eyes": "Large_Eyes.Brown", "eyebrows": "Medium.Brown", "undertop": "LongSleeveShirt.Blue"},
+     "armour": ["Cobalt_Head", "Cobalt_Chest", "Cobalt_Hands", "Cobalt_Legs"], "ours": [{"paint": "ShieldCape", "on": "Cape_Long"}], "right": "Weapon_Sword_Cobalt", "left": "Weapon_Shield_Cobalt"},
+    {"name": "Marl", "words": "bare-headed, long black locks, blue steel, a studded club and a blue shield",
+     "skin": {"bodyCharacteristic": "Muscular.14", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Large_Eyes.Brown", "eyebrows": "Thick.Black",
+              "haircut": "Dreadlocks.Black", "undertop": "LongSleeveShirt.Blue"},
+     "armour": ["Cobalt_Chest", "Cobalt_Hands", "Cobalt_Legs"], "right": "Weapon_Club_Cobalt", "left": "Weapon_Shield_Cobalt"},
+    {"name": "Cobb", "words": "grey and balding, a great beard, plain steel, the blue cape with two gold chevrons, an iron shield that has been hit before",
+     "skin": {"bodyCharacteristic": "Muscular.02", "face": "Face_Aged", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Large_Eyes.Brown", "eyebrows": "Bushy.GreyAsh",
+              "haircut": "Balding.GreyAsh", "facialHair": "Beard_Large.GreyAsh", "undertop": "LongSleeveShirt.Blue"},
+     "armour": ["Steel_Chest", "Steel_Hands", "Steel_Legs"], "ours": [{"paint": "ShieldCape", "on": "Cape_Long"}], "right": "Weapon_Sword_Steel", "left": "Weapon_Shield_Iron"}
+   ]},
+
+  "Ranger": {
+   "box": [0.23, 0.20, 0.39, 1.89], "downMs": 500,
+   "clips": {"idle": "Bow:Idle", "windup": "Bow:Guard", "attack": "Bow:GuardBash", "cast": "Bow:ShootCharging", "release": "Bow:ShootCharged",
+             "hurt": "Hurt", "hurt-burn": "HurtBurn", "hurt-heavy": "HeroHeavy", "hurt-guard": "Hurt", "hurt-told": "HeroReel", "break": "HeroReel", "dazed": "HeroHeavy",
+             "guard": "Bow:Guard", "drink": "Default:Guard", "down": "HeroFall", "lie": "Sleep", "up": "HeroRise",
+             "victory": "HeroCheer", "low": "HeroKneel", "sit": "HeroSit", "talk": "HeroTalk", "watch": "HeroWatch"},
+   "moves": {"Quarry": {"release": "Bow:Interact"}},
+   "sounds": {"down": "SFX_Player_Death"},
+   "people": [
+    {"name": "Reed", "words": "a green hood, leather over green, long boots, a quiver at the shoulder, an iron bow",
+     "skin": {"bodyCharacteristic": "Default.12", "face": "Face_Neutral", "mouth": "Mouth_Default", "eyes": "Large_Eyes.Green", "eyebrows": "Medium.Copper",
+              "headAccessory": "Hoodie.Green", "undertop": "LongSleeveShirt.Green", "pants": "LeatherPants.Brown", "shoes": "Boots_Long.Brown"},
+     "armour": ["Leather_Light_Chest", "Leather_Light_Hands"], "ours": ["Quiver"], "right": "Weapon_Shortbow_Iron"},
+    {"name": "Yarrow", "words": "a long black braid, a shawl and a cloak of leaves, a green bow",
+     "skin": {"bodyCharacteristic": "Default.16", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Large_Eyes.Honey", "eyebrows": "Medium.Black",
+              "haircut": "Braid.Black", "undertop": "Forest_Guardian_LongShirt.Green", "overtop": "FantasyShawl.Green", "pants": "Forest_Guardian.Green", "shoes": "Forest_Guardian_Boots.Brown",
+              "gloves": "Straps_Leather.Brown"},
+     "ours": ["Quiver"], "right": "Weapon_Shortbow_Thorium"},
+    {"name": "Sorrel", "words": "copper hair under a green felt hat, a brown vest over green, a quiver, an iron bow",
+     "skin": {"bodyCharacteristic": "Default.05", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Large_Eyes.Brown", "eyebrows": "Medium.Red",
+              "haircut": "Rustic.Copper", "headAccessory": "CowboyHat_Felt.Green", "undertop": "LongSleeveShirt.Green", "overtop": "ForestVest.Brown", "pants": "LeatherPants.Brown",
+              "shoes": "Boots_Long.Brown"},
+     "ours": ["Quiver"], "right": "Weapon_Shortbow_Iron"}
+   ]}
+ }
+}
