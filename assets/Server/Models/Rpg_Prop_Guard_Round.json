@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Guard_Round.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Guard_Round_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -0.93,
+      "Y": 0.0,
+      "Z": -0.9
+    },
+    "Max": {
+      "X": 0.93,
+      "Y": 3.14,
+      "Z": 0.9
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guard_Round/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

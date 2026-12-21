@@ -1,0 +1,196 @@
+{
+ "Shape": "Sphere",
+ "TotalParticles": {
+  "Min": 1,
+  "Max": 1
+ },
+ "MaxConcurrentParticles": 2,
+ "ParticleLifeSpan": {
+  "Min": 1.033,
+  "Max": 1.033
+ },
+ "SpawnRate": {
+  "Min": 1.0,
+  "Max": 1.0
+ },
+ "SpawnBurst": true,
+ "InitialVelocity": {
+  "Yaw": {
+   "Min": 0.0,
+   "Max": 0.0
+  },
+  "Pitch": {
+   "Min": 0.0,
+   "Max": 0.0
+  },
+  "Speed": {
+   "Min": 0.0,
+   "Max": 0.0
+  }
+ },
+ "ParticleRotationInfluence": "Billboard",
+ "RenderMode": "BlendLinear",
+ "LightInfluence": 0.0,
+ "LinearFiltering": false,
+ "CameraOffset": -0.7,
+ "Particle": {
+  "Texture": "Particles/FragmentRPG/Trial_Light_Hit.png",
+  "SoftParticles": "Disable",
+  "UVOption": "None",
+  "ScaleRatioConstraint": "OneToOne",
+  "FrameSize": {
+   "Width": 88,
+   "Height": 92
+  },
+  "InitialAnimationFrame": {
+   "Scale": {
+    "X": {
+     "Min": 1.0,
+     "Max": 1.0
+    }
+   },
+   "Opacity": 1.0,
+   "Color": "#ffffff",
+   "FrameIndex": {
+    "Min": 0,
+    "Max": 0
+   }
+  },
+  "Animation": {
+   "0": {
+    "FrameIndex": {
+     "Min": 0,
+     "Max": 0
+    },
+    "Opacity": 1.0,
+    "Color": "#ffffff",
+    "Scale": {
+     "X": {
+      "Min": 1.0,
+      "Max": 1.0
+     }
+    }
+   },
+   "3": {
+    "FrameIndex": {
+     "Min": 1,
+     "Max": 1
+    }
+   },
+   "6": {
+    "FrameIndex": {
+     "Min": 2,
+     "Max": 2
+    }
+   },
+   "10": {
+    "FrameIndex": {
+     "Min": 3,
+     "Max": 3
+    }
+   },
+   "13": {
+    "FrameIndex": {
+     "Min": 4,
+     "Max": 4
+    }
+   },
+   "18": {
+    "FrameIndex": {
+     "Min": 5,
+     "Max": 5
+    }
+   },
+   "23": {
+    "FrameIndex": {
+     "Min": 6,
+     "Max": 6
+    }
+   },
+   "27": {
+    "FrameIndex": {
+     "Min": 7,
+     "Max": 7
+    }
+   },
+   "32": {
+    "FrameIndex": {
+     "Min": 8,
+     "Max": 8
+    }
+   },
+   "37": {
+    "FrameIndex": {
+     "Min": 9,
+     "Max": 9
+    }
+   },
+   "42": {
+    "FrameIndex": {
+     "Min": 10,
+     "Max": 10
+    }
+   },
+   "47": {
+    "FrameIndex": {
+     "Min": 11,
+     "Max": 11
+    }
+   },
+   "52": {
+    "FrameIndex": {
+     "Min": 12,
+     "Max": 12
+    }
+   },
+   "56": {
+    "FrameIndex": {
+     "Min": 13,
+     "Max": 13
+    }
+   },
+   "61": {
+    "FrameIndex": {
+     "Min": 14,
+     "Max": 14
+    }
+   },
+   "68": {
+    "FrameIndex": {
+     "Min": 15,
+     "Max": 15
+    }
+   },
+   "74": {
+    "FrameIndex": {
+     "Min": 16,
+     "Max": 16
+    }
+   },
+   "81": {
+    "FrameIndex": {
+     "Min": 17,
+     "Max": 17
+    }
+   },
+   "87": {
+    "FrameIndex": {
+     "Min": 18,
+     "Max": 18
+    }
+   },
+   "94": {
+    "FrameIndex": {
+     "Min": 19,
+     "Max": 19
+    }
+   },
+   "96": {
+    "Opacity": 1.0
+   },
+   "100": {
+    "Opacity": 0.0
+   }
+  }
+ }
+}

@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Earth_Hit.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Earth_Hit_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.02,
+      "Y": 0.0,
+      "Z": -0.9
+    },
+    "Max": {
+      "X": 1.02,
+      "Y": 3.25,
+      "Z": 0.9
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Earth_Hit/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

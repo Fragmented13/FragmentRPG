@@ -1068,7 +1068,16 @@ final class Checks {
     static final String[][] DRAWN = {{"fire", "Rpg_Prop_Fire_Burst", "fire", "a fire burst", "Impact_Fire"},
             {"blade", "Rpg_Prop_Blade_Slash", "plain", "a blade's slash", "Impact_Mace_Basic"},
             {"arrow", "Rpg_Prop_Arrow_Hit", "plain", "an arrow's hit", "Impact_Mace_Basic"},
-            {"arcane", "Rpg_Prop_Arcane_Hit", "arcane", "an arcane hit", "Magic_Hit"}};
+            {"arcane", "Rpg_Prop_Arcane_Hit", "arcane", "an arcane hit", "Magic_Hit"},
+            // Dec 21, the art pass's landings: the element a fight lands them with, and what it played until 0.5.7
+            {"blunt", "Rpg_Prop_Blunt_Blow", "plain", "a blunt blow", "Impact_Mace_Basic"},
+            {"earth", "Rpg_Prop_Earth_Hit", "earth", "an earth bolt's hit", "Impact_Battleaxe_Bash"},
+            {"storm", "Rpg_Prop_Storm_Hit", "wind", "the storm's hit", "Ability_Windstrikes"},
+            {"light", "Rpg_Prop_Light_Hit", "light", "a blow of light", "Effect_Heal"},
+            {"crit", "Rpg_Prop_Crit", "plain", "a critical's star", "Impact_Critical"},
+            {"kill", "Rpg_Prop_Kill", "plain", "the blow that ends a life", "Effect_Death"},
+            {"swish", "Rpg_Prop_Swish", "plain", "a miss", null},
+            {"guard", "Rpg_Prop_Guard_Round", "plain", "a guard's answer", "Void_Shield"}};
 
     /** The hit of DRAWN a check's words name (the words with a space at each end), or null. */
     private static String[] trial(String words) {
@@ -1084,22 +1093,16 @@ final class Checks {
         // one of the four hits of Dec 6 (DRAWN): at the far one plays the game's system a fight used for it before
         String[] trial = trial(" " + words + " ");
         Prop.Def own = Prop.def(trial != null ? trial[1] : bite ? "Rpg_Prop_Bite" : slash ? "Rpg_Prop_Claw_Swipe" : "Rpg_Prop_Ice_Impact");
-        // what plays at the far one: the same drawings as particles; or another prop, to hold a trial beside what a
-        // fight uses today (the bite stood beside the claws so on Dec 5, before Angel took it: beside names that prop)
+        // what plays at the far one: the same drawings as particles, or what a fight played for that hit before
         String old = trial != null ? trial[4] : bite ? "Rpg_Trial_Bite" : slash ? "Rpg_Trial_Claw" : "Rpg_Trial_FrostBurst";
-        Prop.Def beside = null;
         if (own == null) return "props.json has no such prop.";
         List<Prop.Lamp> tried = null;
         for (String w : words.trim().split("\\s+")) if (tried == null) tried = Prop.lamp(w);
         if (tried == null && words.matches(".*\\d\\..*")) {
             return "A lamp is one word, its steps joined by _, each ms.rgb.radius or ms.off, later and later: 0.39f.3_83.28c.3_417.off";
         }
-        List<Prop.Def> needed = new ArrayList<>(Prop.copies(own));
-        if (beside != null) needed.addAll(Prop.copies(beside));
-        for (Prop.Def d : needed) {
-            if (com.hypixel.hytale.server.core.asset.type.model.config.ModelAsset.getAssetMap().getAsset(d.id()) == null) {
-                return "The pack's model " + d.id() + " is not loaded (the server log says why).";
-            }
+        if (com.hypixel.hytale.server.core.asset.type.model.config.ModelAsset.getAssetMap().getAsset(own.id()) == null) {
+            return "The pack's model " + own.id() + " is not loaded (the server log says why).";
         }
         Arena a = r.arena;
         Look look = RpgPlugin.get().look();
@@ -1118,17 +1121,13 @@ final class Checks {
             return "Could not bring in the two of " + target.role() + ".";
         }
         Vector3d mid = new Vector3d(near).add(far).mul(0.5).add(0, 0.9, 0);
-        Vector3d eye = new Vector3d(mid).add(a.rx * 8.2, 1.3, a.rz * 8.2);
-        // fitted as a fight fits it: to the creature's box at the scale the game gave it (one size, and the copy of
-        // the prop that hangs nearest its chest), and for the eye that sees it (this check's stands three blocks
-        // along the lane from each of the two: 20 degrees off)
+        // from above, as a fight's eye looks (since Dec 21; until then this check looked nearly level)
+        Vector3d eye = new Vector3d(mid).add(a.rx * 8.2, 8.2 * look.hit().slope(), a.rz * 8.2);
+        // fitted as a fight fits it: to the creature's box at the scale the game gave it, and for the eye that sees it
+        // (this check's stands three blocks along the lane from each of the two: 20 degrees off)
         Stage.Size box = target.box().scaled(Lineup.scale(r.store(), hit));
-        Prop.Def copy = Prop.level(own, box, special, look.hit());
-        Prop.Def def = tried != null ? copy.withLamp(tried) : words.contains("dark") ? copy.withLamp(List.of()) : copy;
+        Prop.Def def = tried != null ? own.withLamp(tried) : words.contains("dark") ? own.withLamp(List.of()) : own;
         Prop.Placed fit = Prop.place(def, a, near, box, true, special, eye, look.hit());
-        Stage.Size farBox = target.box().scaled(Lineup.scale(r.store(), other));
-        Prop.Def second = beside == null ? null : Prop.level(beside, farBox, special, look.hit());
-        Prop.Placed farFit = second == null ? null : Prop.place(second, a, far, farBox, true, special, eye, look.hit());
         Vector3d floor = fit.floor();
         BattleCamera cam = new BattleCamera(r.player);
         cam.lens((float) look.fov());
@@ -1137,8 +1136,9 @@ final class Checks {
         float yaw = fit.yaw();
         List<Prop.Standing> standing = new ArrayList<>();
         int rounds = 10;
+        double up = floor.y - near.y + def.chest() * fit.scale();
         log(17, "%s at a %s%s: scale %.2f, its middle %.2f up, stood %.2f blocks from its feet, turned %.0f degrees from square to the lane", def.id(), kind,
-                special ? " (as a special enemy)" : "", fit.scale(), def.chest() * fit.scale(),
+                special ? " (as a special enemy)" : "", fit.scale(), up,
                 Math.hypot(floor.x - near.x, floor.z - near.z), Math.toDegrees(Math.atan2(Math.sin(yaw - Prop.yaw(a)), Math.cos(yaw - Prop.yaw(a)))));
         for (int i = 0; i < rounds; i++) {
             int round = i + 1;
@@ -1155,18 +1155,9 @@ final class Checks {
                     if (old != null) particle(r, old, new Vector3d(far).add(0, 0.9, 0));
                     log(17, "%d: the prop %s (its clip %s; lamp %s) at the near one and %s at the far one, %d ms after the stand", round, def.id(),
                             atSpawn ? "on it when it was added" : "sent", def.lamp().isEmpty() ? "none" : def.lamp(),
-                            old != null ? "the particle system " + old : "the prop " + second.id(), System.currentTimeMillis() - now);
+                            old != null ? "the particle system " + old : "nothing", System.currentTimeMillis() - now);
                 };
                 standing.add(p);
-                if (second != null) {
-                    Prop.Standing q = Prop.stand(r.store(), second, farFit.floor(), farFit.yaw(), farFit.scale(), atSpawn, now);
-                    if (q == null) {
-                        log(17, "%d: the prop %s could NOT be stood", round, second.id());
-                    } else {
-                        r.spawned.add(q.ref);
-                        standing.add(q);
-                    }
-                }
             });
         }
         r.everyTick = () -> {
@@ -1174,13 +1165,10 @@ final class Checks {
             standing.removeIf(p -> !p.run(now));
         };
         String it = kind.equals("Wolf") ? "wolf" : "one";
-        String fitted = String.format("on a %s it is %s: scale %.2f, its middle %.2f up", kind, def.id(), fit.scale(), def.chest() * fit.scale());
-        if (second != null) {
-            ask(r, "at the " + it + " called new " + def.id() + " (" + fitted + "); at the " + it + " called old " + second.id() + ", as in a fight today. "
-                    + rounds + " times, three seconds apart. Which is the better of the two?");
-        } else if (trial != null) {
-            ask(r, "at the " + it + " called new " + trial[3] + " as a model of ours (" + fitted + "); at the " + it + " called old what a fight "
-                    + "played for that hit until 0.1.26 (the game's " + old + "). " + rounds + " times, three seconds apart. Does the new one read as "
+        String fitted = String.format("on a %s it is %s: scale %.2f, its middle %.2f up", kind, def.id(), fit.scale(), up);
+        if (trial != null) {
+            ask(r, "at the " + it + " called new " + trial[3] + " as a model of ours (" + fitted + "); at the " + it + " called old "
+                    + (old == null ? "nothing: a fight had no picture for it" : "what a fight played for it before (the game's " + old + ")") + ". " + rounds + " times, three seconds apart. Does the new one read as "
                     + trial[3] + ", and is it the better of the two?");
         } else {
             ask(r, "at the " + it + " called new the " + (bite ? "bite" : slash ? "claw swipe" : "ice impact") + " plays as a model of ours (its drawings on quads, "
@@ -1252,7 +1240,7 @@ final class Checks {
         cam.lens((float) look.fov());
         cam.shot(eye, mid, 1f);
         r.eye = eye;
-        Prop.Def copy = Prop.level(own, box, false, look.hit()).withLamp(List.of());
+        Prop.Def copy = own.withLamp(List.of());
         Prop.Placed fit = Prop.place(copy, a, feet, box, true, false, eye, look.hit());
         List<Prop.Standing> standing = new ArrayList<>();
         // a shove: the creature out along the lane and back, as MoveCue's knock-back {from the start, ms, how far}
@@ -1452,7 +1440,7 @@ final class Checks {
         cam.lens((float) look.fov());
         cam.shot(eye, mid, 1f);
         r.eye = eye;
-        Prop.Def copy = Prop.level(h.own(), box, false, look.hit()).withLamp(List.of());
+        Prop.Def copy = h.own().withLamp(List.of());
         Prop.Placed fit = Prop.place(copy, a, feet, box, true, false, eye, look.hit());
         List<Prop.Standing> standing = new ArrayList<>();
         long[] shoveAt = {-1};
@@ -1574,7 +1562,7 @@ final class Checks {
         cam.shot(eye, mid, 1f);
         r.eye = eye;
         r.home = home;
-        Prop.Def copy = Prop.level(h.own(), hero, false, look.hit()).withLamp(List.of());
+        Prop.Def copy = h.own().from(true).withLamp(List.of());        // struck by an enemy: from the picture's right
         Prop.Placed fit = Prop.place(copy, a, home, hero, false, false, eye, look.hit());
         List<Prop.Standing> standing = new ArrayList<>();
         double full = look.num("knockback", 0.55);

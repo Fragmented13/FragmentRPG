@@ -33,6 +33,8 @@ import sys
 
 from PIL import Image
 
+import fx_draw
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SERVER = os.path.join(REPO, "assets", "Server", "Particles", "FragmentRPG")
 COMMON = os.path.join(REPO, "assets", "Common", "Particles", "FragmentRPG")
@@ -647,6 +649,13 @@ OWN = {
 }
 
 
+# Dec 21, the art pass's landings: drawn by tools/fx_draw.py at the world's own density (32 px a block), each with the
+# sixtieth of a second its drawings come at, which the prop that shows them reads from here (design/render/prop3.py)
+for _name, (_draw, _times, _ends, _mid) in fx_draw.TIMES.items():
+    OWN[_name] = dict(draw=_draw, take=[t / 2 for t in _times], total=_ends / 2 + 1, centre="box", camera=-0.7, ppb=32, mid=_mid, times=_times, ends=_ends,
+                      what=" ".join(_draw.__doc__.split()))
+
+
 def cut_own(name, spec):
     """A flipbook drawn here, laid out as the game reads one: its frames as they are, four to a row."""
     frames = spec["draw"]()
@@ -661,7 +670,10 @@ def cut_own(name, spec):
         k = round(100 * i / (spec["total"] - 1))
         keys.append(k if not keys or k > keys[-1] else keys[-1] + 1)
     keys[0] = 0
-    return {"frame": [w, h], "frames": len(frames), "keys": keys, "seconds": round((spec["total"] - 1) / 30, 3), "upPx": 0}
+    out = {"frame": [w, h], "frames": len(frames), "keys": keys, "seconds": round((spec["total"] - 1) / 30, 3), "upPx": 0}
+    if spec.get("mid"):                               # the effect's own middle, from the frame's: right and up, px
+        out.update(upPx=spec["mid"][1] - h / 2, mid=[spec["mid"][0] - w / 2, h / 2 - spec["mid"][1]], times=spec["times"], ends=spec["ends"])
+    return out
 
 
 def cut(name, spec, frames, total, pivot):

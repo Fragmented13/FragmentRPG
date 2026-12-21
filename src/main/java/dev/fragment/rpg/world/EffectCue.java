@@ -92,21 +92,21 @@ final class EffectCue {
      * it away.
      *
      * <p>Since 0.1.19 (Angel, Dec 5) the picture is one size on every ordinary unit and larger only on a special
-     * enemy (a mini-boss, a boss: the rules' role); a taller unit gets a copy of the prop that hangs higher
-     * (Prop.level), so the hit sits on an upright unit's chest; and it has no lamp. A prop that still carries a lamp
-     * (a trial) loses it with motion reduced.
+     * enemy (a mini-boss, a boss: the rules' role); the model is lifted until its middle is where the unit is hit; and
+     * it has no lamp. A prop that still carries a lamp (a trial) loses it with motion reduced. A blow that comes from
+     * one side has a model for each (Def.from): what lands on one of the party was struck by an enemy.
      */
     static void stand(Battle b, Prop.Def def, BattleUnit u, long now) {
         Stage.Size box = u.place != null ? u.place.size() : u.look != null ? u.look.box() : Look.PERSON;
         boolean special = u.unit.def.role != UnitDef.Role.NORMAL;
-        Prop.Def copy = Prop.level(def, box, special, b.look.hit());
-        Prop.Def lit = b.options.reduced ? copy.withLamp(List.of()) : copy;
+        Prop.Def own = def.from(u.unit.side != Unit.ENEMIES);
+        Prop.Def lit = b.options.reduced ? own.withLamp(List.of()) : own;
         Prop.Standing s;
         if (b.arena == null) {
-            s = Prop.stand(b.store(), lit, new Vector3d(u.pos), 0f, copy.fit(box, special, b.look.hit()).scale(), true, now);
+            s = Prop.stand(b.store(), lit, new Vector3d(u.pos), 0f, own.fit(box, special, b.look.hit()).scale(), true, now);
         } else {
             Vector3d eye = b.camera.eye() != null ? b.camera.eye() : b.overEye;
-            Prop.Placed p = Prop.place(copy, b.arena, u.pos, box, u.unit.side == Unit.ENEMIES, special, eye, b.look.hit());
+            Prop.Placed p = Prop.place(own, b.arena, u.pos, box, u.unit.side == Unit.ENEMIES, special, eye, b.look.hit());
             s = Prop.stand(b.store(), lit, p.floor(), p.yaw(), p.scale(), true, now);
         }
         if (s != null) {

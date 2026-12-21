@@ -964,18 +964,27 @@ public final class Stage {
      * A hit's fit (stage.json "hit"). least: how small the picture gets on a unit shorter than the one it was drawn
      * for; most: how large on an ordinary unit (1 since Dec 5: Angel, "sizes can be normal"); special: how large on a
      * special enemy (a mini-boss, a boss); clear: what its drawing keeps clear of the unit's near side; chest and
-     * flank: the share of an upright unit's height, and of a beast's, at which the picture's middle is wanted.
+     * flank: the share of an upright unit's height, and of a beast's, at which the picture's middle is wanted; slope: how
+     * steeply the fight's eye looks down where no eye is known (its height over its distance along the ground).
      */
-    public record HitNumbers(double least, double most, double special, double clear, double chest, double flank) { }
+    public record HitNumbers(double least, double most, double special, double clear, double chest, double flank, double slope) { }
 
     /** How a hit's picture is stood for one unit seen side on: its scale, and how far toward the camera from the unit's feet. */
     public record Hit(double scale, double out) { }
 
     /**
-     * How a hit's picture is stood for one unit and one eye: its scale; where it stands in the lane, {f, r}; and the
-     * way its painted side faces, a unit vector {toF, toR} toward the eye.
+     * What Stage.hit needs to know of a picture, in blocks at scale 1: the height of the unit it was drawn for (fits), how
+     * far toward the eye its drawing hangs from its place (front), where the middle of its ink lies to one side (lean) and
+     * how high its middle hangs above its own floor (chest).
      */
-    public record HitPlace(double scale, double f, double r, double toF, double toR) { }
+    public record Picture(double fits, double front, double lean, double chest) { }
+
+    /**
+     * How a hit's picture is stood for one unit and one eye: its scale; where it stands in the lane, {f, r}, and how
+     * far its own floor is above the unit's feet (up); and the way its painted side faces, a unit vector {toF, toR}
+     * toward the eye.
+     */
+    public record HitPlace(double scale, double f, double r, double up, double toF, double toR) { }
 
     /**
      * A hit's size on a unit. The picture was drawn for a unit {@code fits} tall, and every ordinary unit gets it at
@@ -996,21 +1005,6 @@ public final class Stage {
     /** How high above its feet the middle of a hit's picture is wanted on a unit: its chest if it stands upright, its flank if it is a beast. */
     public static double want(Size unit, HitNumbers n) {
         return (upright(unit) ? n.chest() : n.flank()) * unit.tall();
-    }
-
-    /**
-     * Which copy of a hit's picture is stood. A picture is one size on every ordinary unit, so a taller unit is not
-     * reached by scaling: the picture has copies hung at several heights (chests: each copy's middle above its feet
-     * at scale 1), whose blocks all fall to the floor, and the one whose middle, at the unit's scale, is nearest what
-     * is wanted is taken; of two as near, the lower.
-     */
-    public static int level(double[] chests, double scale, double want) {
-        int best = 0;
-        for (int i = 1; i < chests.length; i++) {
-            double d = Math.abs(chests[i] * scale - want), b = Math.abs(chests[best] * scale - want);
-            if (d < b - 1e-9 || (Math.abs(d - b) <= 1e-9 && chests[i] < chests[best])) best = i;
-        }
-        return best;
     }
 
     /**
@@ -1038,39 +1032,56 @@ public final class Stage {
      * Fits a hit's picture to a unit as one eye sees it (0.1.18). The overview's eye stands near the middle of the
      * lane and sees the units at its ends from up to 36 degrees off: a drawing hung toward the lane's side is then
      * seen beside its unit, not on it (0.1.17 in the game: a bear's Maul lay a block behind a Trork Warrior). So the
-     * picture faces the eye and stands on the line from the unit to the eye, as far along it as the unit's box
-     * reaches that way, and clear more, less what the drawing already hangs in front of its place.
+     * picture faces the eye and hangs on the line from the eye to the point that is hit.
      *
-     * <p>The line starts at the middle of the unit's box, not at its feet (0.1.27, after the first fight with a fire
+     * <p>That point is over the middle of the unit's box, not over its feet (0.1.27, after the first fight with a fire
      * burst in it): a creature's feet are not under its middle. A Trork Warrior stands hunched, its box 0.84 ahead of
      * its feet and 0.21 behind, so its body is 0.32 ahead of them; seen from the far end of the lane a burst hung
-     * over its feet began at its back. For a box that is even about its feet nothing changes.
+     * over its feet began at its back. Its height is {@link #want}.
+     *
+     * <p>Since Dec 21 the line is the eye's own, down as well as across: the fight is seen from some 33 degrees above, and
+     * a picture hung at the chest's height a block nearer the eye was seen half a block lower, on the legs. So the
+     * picture goes up the line as it comes nearer, until it is clear of the box's near upper edge, and clear more
+     * (the picture leans back to face the eye: its plane is square to the line). The model is lifted by what that asks
+     * (up), so one model serves every height, and what stands in its place is the same picture on a wolf and on a brute.
      *
      * <p>lean: where the middle of the picture's ink lies from its place, to the eye's right, at scale 1 (a claw's
      * three marks lean to one side of their drawing); the picture is stood that much to the other side, so that the
-     * ink's middle is on the unit. feet and eye are {f, r} in the lane (no eye, null: one square on to the unit, from
-     * the camera's side); enemy: the unit faces the party (-f); special: a mini-boss or a boss, whose hits may be
-     * larger (scale).
+     * ink's middle is on the unit. feet: {f, r} in the lane; eye: {f, r, how high above the unit's feet}, or null for one
+     * square on to the unit, from the camera's side, that looks down by the numbers' slope; enemy: the unit faces the
+     * party (-f); special: a mini-boss or a boss, whose hits may be larger (scale).
      */
-    public static HitPlace hit(Size unit, boolean enemy, boolean special, double[] feet, double[] eye, double fits, double front, double lean, HitNumbers n) {
+    public static HitPlace hit(Size unit, boolean enemy, boolean special, double[] feet, double[] eye, Picture p, HitNumbers n) {
         // the box's middle along the way the unit faces (an enemy faces -f): the line to the eye starts there
-        double middle = feet[0] + (enemy ? -1 : 1) * middle(unit);
+        double middle = feet[0] + (enemy ? -1 : 1) * middle(unit), want = want(unit, n);
         // no eye: one square on to the unit, from the camera's side of the lane
         double df = eye == null ? 0 : eye[0] - middle, dr = eye == null ? 1 : eye[1] - feet[1];
         double far = Math.hypot(df, dr);
+        double slope = n.slope();
         if (far < 1e-9) {                               // an eye over the unit: as from the camera's side of the lane
             df = 0;
             dr = 1;
         } else {
+            if (eye != null && eye.length > 2) slope = Math.max(0, (eye[2] - want) / far);
             df /= far;
             dr /= far;
         }
-        double scale = scale(unit, special, fits, n);
-        double out = Math.max(0, reachFromMiddle(unit, enemy ? -df : df, dr) + n.clear() - front * scale);
+        double scale = scale(unit, special, p.fits(), n);
+        double out = out(reachFromMiddle(unit, enemy ? -df : df, dr), unit.tall() - want, slope, n.clear());
+        double back = out - p.front() * scale;
         // the eye's right, when it looks at the unit: toward +f for an eye on the +r side
         double rightF = dr, rightR = -df;
-        double side = -lean * scale;
-        return new HitPlace(scale, middle + df * out + rightF * side, feet[1] + dr * out + rightR * side, df, dr);
+        double side = -p.lean() * scale;
+        return new HitPlace(scale, middle + df * back + rightF * side, feet[1] + dr * back + rightR * side, want + out * slope - p.chest() * scale, df, dr);
+    }
+
+    /**
+     * How far along the ground from a body's middle a picture stands that hangs on a line of sight and is square to it, so
+     * that its plane is clear of the body's near upper edge: reach is how far the body reaches that way, above how far
+     * its top is over the point the line goes through, slope the line's rise over its run.
+     */
+    public static double out(double reach, double above, double slope, double clear) {
+        return (reach + clear + above * slope) / (1 + slope * slope);
     }
 
     /** How far ahead of its feet the middle of a unit's box lies, along the way it faces (behind them: negative). */
