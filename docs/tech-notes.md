@@ -3119,3 +3119,48 @@ the workspace's `refs-2026-12-17/vanilla`). Nothing here was tried in the game: 
   hearts, stamina) are 512 px masters in three flat tones a hue.
 - **`/rpg check 21`** (0.5.6) plays any of these clips on any role, by name or as a reel from `clips.json`'s
   `check21`; `/rpg check 9 <system>` plays any of these particle systems at a wolf.
+
+## Read in the 0.8.3 server on 2026-12-21 (found while checking third-party skills; none of it tried in the game)
+
+Read with `javap` on `Server-0.8.3.jar` by an agent and, where it says so, again by Claude. A name here is a
+candidate: its first use in the game is a trial, with Angel told where the client parses something new.
+
+- **A folder pack is watched and reloaded; a jar or zip is not.** `server.core.asset.AssetModule` holds the
+  strings `.jar`, `.zip`, `CommonAssetsIndex.hashes` and "Not running asset watcher because --disable-file-watcher
+  was set", and the methods `isAssetPathImmutable(Path)` and `registerPack(String, Path, PluginManifest,
+  AssetPack.PackSource)` (Claude). The agent's reading of the code: a zip or jar pack is immutable, a folder only
+  if it holds `CommonAssetsIndex.hashes`; `asset.common.CommonAssetModule` watches `Common/` of a pack that is not
+  immutable and on a change sends the files and the packet `protocol.packets.setup.RequestCommonAssetsRebuild`
+  (the class exists; `CommonAssetModule` holds "Failed to reload asset: %s" and the icon
+  `Icons/AssetNotifications/AssetReloaded.png`: Claude). **Untried**: whether a world's built-in server runs the
+  watcher, and whether the client redraws a particle, a clip or a texture at once. Our boots pass
+  `--disable-file-watcher`. The first trial changes one colour of one spawner in a test world's folder pack.
+- **A particle system on one entity's bone by one packet**:
+  `protocol.packets.entities.SpawnModelParticles(int entityId, ModelParticle[] modelParticles)`, a to-client
+  packet (Claude). The server sends it from `DamageSystems$ApplyParticles`, `npc.role.SpawnEffect` and
+  `ActionSpawnParticles` (Claude: each names it twice). `protocol.ModelParticle` is the record these notes already
+  have. How such a system is ended is unsettled: `CancelParticleSystems`, or a timed entity effect.
+- **A clip's length on the server**: `server.core.asset.common.BlockyAnimationCache.get(String)` (a future) and
+  `getNow(String)` give a `BlockyAnimation` with `getDurationFrames()`, `getDurationMillis()`,
+  `getDurationSeconds()` and `FRAMES_PER_SECOND` (Claude). A test or a start-up check can hold `clips.json`'s
+  timings to the real clips with it.
+- **Folders `CommonAssetValidator` names** (Claude): Beams, BlockTextures, Blocks, Characters, Cosmetics,
+  Equipment, Icons/EntityStats (and six more Icons folders), Items, Music, NPC, Particles, Resources,
+  ScreenEffects, Sky, Sounds, Trails. Which kind may sit where is the agent's reading: item-set clips under
+  Characters or NPC (as these notes say), a model's own clips also under Equipment, VFX and Items.
+- **Sound**: a `SoundEventLayer`'s `Volume` is validated to -100 to +10 dB (Claude); the event's `Pitch` to -12 to
+  +12 semitones and `.ogg` only (the agent).
+- **Pages**: `PageManager.updateCustomPage` is `updateLegacyCustomPage` in 0.8.3, beside
+  `clearLegacyCustomPageAcknowledgements` and `handleLegacyCustomPageEvent` (Claude): the old page route is
+  marked legacy.
+- **From Hypixel's UI reference, by the agent, untried**: `MaskTexturePath`, `OutlineColor` and `OutlineSize` are
+  listed for every element, `Group` included (these notes had the mask on pictures, text and round bars only): a
+  check 11 trial with Angel told before any use. A button style's `Sounds` has `Activate`, `Context` and
+  `MouseHover`, each with `SoundPath`, `Volume`, `MinPitch`, `MaxPitch`.
+- **Third-party Hytale skills are not sources.** Of the sets the skills search listed, `z3nlotus/hytale-agent-skills`
+  names 13 Java methods of which none exists, and `mnkyarts/hytale-skills` invents asset formats (its `.ui`
+  reference alone matches Hypixel's, 98 names of 98). `jasonjgardner/blockbench-mcp-project`'s Hytale page held
+  9 of 9. No name is ever copied from one. Reports: the workspace's `skills-2026-12-21/`.
+- **The skills CLI** (vercel-labs/skills 1.12.1, MIT, Node 22.20 or later): `npx -y skills@1.12.1 find "<words>"`
+  lists skills from skills.sh with their install counts; run it in a scratch folder with `DISABLE_TELEMETRY=1`.
+  It lists and installs; it does not vet.

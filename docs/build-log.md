@@ -3826,3 +3826,59 @@ Tested, booted, installed: yes. Seen in his game: no.
 Open: the four stopped lanes to write up from their lines; the research into the doc's "Tools and research"
 tab; check 21's reels in his game, then the clips that show into `clips.json` (the art pass's first look); his
 log of the 20:34 session is unread. The doc's tab "What to try first" still says the build is not installed.
+
+## 2026-12-21, 15:20 to 16:35 Central: the look before the rules; the skills search; the references written up
+
+**His words** (Central, where his clock now is): 15:20 "before we start that real quick get this
+https://github.com/vercel-labs/skills and do it and see if anything pops up, a few more things i feel like we
+should focus less on combat and Game Balance, Asymmetric Balance, etc. like one thing i saw while playing was
+like 10% fire damage; we talked about this how i dont like that seems like its just a waste, you know, or course
+the evolutions are the grand design but i really dont like really like small % increases, and that goes for like
+almost upgrade i saw, and i also saw level ups but you didnt choose upgrades for your allies?. so am kind of in
+the mindset of well we got something right now lets try and make it look good and then come back and fix up all
+of that. what do you think?"; 15:24 "run agents, if it helps".
+
+**Answered: yes.** The game plays end to end, the upgrades are to be redone anyway, so balancing now would be
+thrown away. What he saw was checked in the rules: the card is Kindle ("Fire spells do 10% more"); of the 50
+cards in `rules/content/cards.json` 18 open with a percentage and 14 of those are a plain always-on bump of 4% to
+20% with three ranks each; `pick_ups` offers cards only to a unit that is a hero, so an ally grows with its
+level and nothing is chosen for it. The main tab's table has three new rows: "Look before rules" and "No small
+percentages" Decided on his words, "Picks for allies" Proposed (his was a question). His earlier word on small
+increases was not found in the table, the log or a search of past chats. Nothing of the rules changes during
+the art pass.
+
+**His log of Dec 17** (RPGTEST, 0.5.5, 20:34 to 20:54 Eastern), read now: a Mage run with Bear, Wolf and Owl;
+stages 1 to 8 won in 47 to 192 s each; `/rpg skip 5` and `/rpg win` from 20:51; three picks, all Long Glow. Of
+123 aimed clicks the game named nothing for 31, read against the picture instead. Eight clicks for Soothe within
+two seconds changed nothing: an order was refused and its reason is shown on the bar with a miss sound, but
+not logged. RPGTEST was not opened again, so 0.5.6's check 21 is unseen.
+
+**The skills tool** (vercel-labs/skills 1.12.1, MIT): `npx -y skills@1.12.1 find` run in a scratch folder with
+telemetry off, 36 searches, 2,830 distinct skills listed. Nothing installed. Two Opus agents read what bears
+on the art pass (`/home/claude/skills-2026-12-21`):
+- `craft`: 21 sets. Best: abagames' screen audit, opengame's measured faults, bindaksu's feel and HUD tables.
+  Conflicts with ours, each checked in `actions.json` by Claude: our white flash is 0.10 s against 0.03 to 0.05;
+  Burst and Earthsplitter have no timing of their own and play the ordinary sweep (announce 0.3 s, wind-up 0.5 s)
+  against 0.9 s or more for a told blow. Ten additions to our own skills proposed; two need no game (a word stays
+  0.4 s plus 0.05 s a letter; `hud_proof.py` fails overlapping pieces).
+- `hytale`: 6 sets, most of it invented (one set names 13 Java methods of which none exists). Checking the wrong
+  claims in the 0.8.3 server found what matters: a folder pack is watched and reloaded while the server runs; a
+  particle system can be sent onto one entity's bone (`SpawnModelParticles`); the server can tell a clip's
+  length (`BlockyAnimationCache`). Claude read each name again with `javap`; all are in the tech notes, untried.
+
+**The four stopped lanes are written up** by four Sonnet agents from their saved lines (no network): `hud` 209,
+`hits` 110, `sound` 76, `motion` 64. They reopened 67 pictures and sheets and corrected 38 lines (sizes, frame
+counts; one sound lesson thrown out). Each lane has a `REPORT.md` with its strongest lessons, a table for our
+game, its best sources and what it lacks.
+
+**The design doc has a new tab, "The art pass"** (file 47448c15-cab6, body e64843e6-df6a, placed fourth; copy
+`docs/design/art-pass.md`): the six looks in order, the numbers each is held to beside what the game plays
+today, the sixteen tools of Dec 17, the skills search, the library, what the references lack, sources. Every
+rule in it is a proposal until it is in the Motion tab or a test.
+
+Cost: the six agents used 1.48 million tokens (four Sonnet write-ups 165 to 187 thousand each, the two Opus
+readers 362 and 427 thousand).
+
+Open: look 1 (the reels of check 21) needs him at the game or his word to take control; the additions that
+need no game; the trials that need him told (the flash's length, a told blow's wind-up, the folder-pack reload,
+a status on a bone). The doc's tab "What to try first" still says the build is not installed.

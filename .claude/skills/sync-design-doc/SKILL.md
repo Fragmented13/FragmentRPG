@@ -20,6 +20,7 @@ Doc: https://claude.ai/artifact/HT4z6yHfVeFph3org1xaAr, container `{"kind":"proj
 | Tools and research | 5081fd9e-c578 | e1d0d08e-57d7 | `docs/design/tools-and-research.md` |
 | The review (Dec 16), placed second | 7b41f8c2-3a38 | a421a696-b515 | `docs/design/review-2026-12-16.md` |
 | What to try first (Dec 17), placed third: his checklist for the first runs back | 5a8e0c32-d9f1 | d717362b-c0fd | `docs/design/what-to-try-first.md` |
+| The art pass (Dec 21), placed fourth: the six looks, the numbers each is held to, the new tools, the reference library | 47448c15-cab6 | e64843e6-df6a | `docs/design/art-pass.md` |
 
 A tab added later gets its row here and in `docs/index.md`.
 
