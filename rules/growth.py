@@ -76,6 +76,7 @@ FIELDS = dict(
     # the whole band
     stance=None,        # a word that holds for the band until the caster's turns-th next turn (STANCES)
     stance_x=0.0,       # ... how strong
+    stance_t=0,         # ... its turns, for an attack that leaves one (0: the move's turns)
     leaves=None,        # what stays beside the band: {"what", "turns", "n", "x", ...} (LEAVES)
     rows=(),            # the form's own rows
     form=None,          # the form's id
@@ -104,7 +105,7 @@ STATIC_IFS = ("skill", "reach", "element", "target")      # read once, as the he
 ONCE = ("cast", "turn", "round", "fight")
 STATUSES = ("burn", "chill", "buffet", "stagger", "dazzle")
 WHO = ("beside", "rank", "behind", "others", "all_hit", "another", "all", "self", "hurt", "neighbour", "band", "allies",
-       "att")
+       "ally")
 VERBS = {}                          # name -> (the function, the arguments it takes)
 ARGS = ("verb", "who", "x", "of", "turns", "n", "s", "big", "max", "kind", "to", "src")
 
@@ -279,7 +280,7 @@ def errors(data):
 
 
 ELEMENTS = ("fire", "ice", "earth", "storm", "light", "void")
-LEAVE_ARGS = {"what", "turns", "n", "x", "name", "kw", "element", "stat"}
+LEAVE_ARGS = {"what", "turns", "n", "x", "name", "kw", "kw_turns", "element", "stat"}
 PLAIN_KEYS = ()                     # numbers of a hero that only growth reads, by name (filled as the parts need them)
 
 
@@ -522,14 +523,15 @@ class Cast:
 class Blow:
     """One reading of a roll on one body, as the rows and the verbs read it; for an event of the fight, what it is about."""
     __slots__ = ("u", "tgt", "skl", "deg", "kept", "dmg", "before", "main", "share", "cast", "kill", "fired", "follow",
-                 "echo", "took", "paid")
+                 "echo", "took", "paid", "ally", "back")
 
-    def __init__(self, u, tgt, skl=None, deg=HIT, kept=20, dmg=0, cast=None, before=None, main=True, share=1.0):
+    def __init__(self, u, tgt, skl=None, deg=HIT, kept=20, dmg=0, cast=None, before=None, main=True, share=1.0, ally=None):
         self.u, self.tgt, self.skl, self.deg, self.kept, self.dmg, self.cast = u, tgt, skl, deg, kept, dmg, cast
+        self.ally = ally            # the member of the band an event is about (who was struck, who fell); None: nobody
         self.before = M.statuses(tgt) if before is None and tgt is not None else before or set()
         self.main, self.share, self.kill, self.fired = main, share, False, set()
         self.follow = self.echo = False
-        self.took, self.paid = 0.0, 0.0
+        self.took, self.paid, self.back = 0.0, 0.0, 0
 
 
 class Thing:
@@ -706,13 +708,13 @@ def fallen(t, by, b, f):
     if t.side == 1:
         for h in t.opp:
             if h.hp > 0:
-                event(h, "falls", Blow(h, t, b.skl if b else None, cast=b.cast if b else None), f, by=by)
+                event(h, "falls", Blow(h, t, b.skl if b else None, cast=b.cast if b else None), f)
     else:
         for th in list(t.things):
             ends(th, f)
         for h in t.team:
             if h.hp > 0 and h is not t:
-                event(h, "ally_falls", Blow(h, t), f)
+                event(h, "ally_falls", Blow(h, None, ally=t), f)
 
 
 def up(p):
@@ -755,7 +757,7 @@ def shield_ends(t, f):
             f.count("wander")
             f.tell(u, src, "the shield goes on to %s" % p.name)
     if u.hp > 0:
-        event(u, "shield_ends", Blow(u, None), f, who=t)
+        event(u, "shield_ends", Blow(u, None, ally=t), f)
 
 
 # ---- 6. a move's shape
@@ -861,6 +863,10 @@ def throw(u, s, place, c, f):
     repeats(u, s, c, f)
     if s["ground"] and u.hp > 0:
         leave_ground(u, s["ground"], rank, s["ground_t"], s["ground_x"], f, s["by"].get("ground", s["name"]))
+    if s["leaves"] and u.hp > 0:
+        leave(u, s, f)
+    if s["stance"] and u.hp > 0:
+        lay(u, Thing("stance", u, int(s["stance_t"] or s["turns"]), s["by"].get("stance", s["name"]), name=s["stance"], x=s["stance_x"]), f)
     strikers(c, f)
 
 
@@ -1083,7 +1089,7 @@ def read(u, b, phase, f):
     return more, crit
 
 
-def event(u, when, b, f, **x):
+def event(u, when, b, f):
     """A moment of the fight (not of a roll of u's): the hero's rows of it, its cards' in the order taken, then its forms'."""
     if not u.hero or not u.ev:
         return
@@ -1138,8 +1144,8 @@ def whom(u, who, b, f, v):
     if who == "neighbour":
         p = M.beside(u)
         return [p] if p is not None else []
-    if who == "att":                        # the enemy whose blow this is about
-        return [b.u] if b.u is not None and b.u.side != u.side and b.u.hp > 0 else []
+    if who == "ally":                       # the member of the band the event is about
+        return [b.ally] if b.ally is not None else []
     live = [e for e in u.opp if e.hp > 0]
     if who == "all":
         return live
@@ -1485,6 +1491,11 @@ def moved_or(u, t, rank, f, src):
         put(u, t, rank, f, src)
 
 
+@verb("provoke")
+def _provoke(u, t, d, b, f, src):
+    provoked(t, u, f, src)
+
+
 @verb("fuse", "x", "of", "turns")
 def _fuse(u, t, d, b, f, src):
     if t.hp > 0:
@@ -1641,10 +1652,27 @@ def before(att, b, f):
 def land(t, dmg, att, b, f):
     """A blow's damage meets what stands before t. False if the blow was thrown back."""
     ag = t.aegis
-    if t.side == 0 and att.side == 1 and ag is not None and t.shield > 0 and ag["mirror"] > 0:
-        ag["mirror"] -= 1
-        b.took = float(dmg)
-        return False
+    if t.side == 0 and att.side == 1:
+        if ag is not None and t.shield > 0 and ag["mirror"] > 0:
+            ag["mirror"] -= 1
+            b.took = float(dmg)
+            b.back = dmg
+            return False
+        th = stance(t.team, "shared")
+        if th is not None:                      # the band takes the blow together, each its part
+            up_ = [p for p in t.team if p.hp > 0]
+            if len(up_) > 1:
+                part = dmg / float(len(up_))
+                f.count("shared")
+                f.tell(th.by, th.src, "%d is split %d ways" % (dmg, len(up_)))
+                for p in up_:
+                    x = lower(p, part, att, f)
+                    if p is t:
+                        b.took = x
+                for p in up_:
+                    if p is not t:
+                        fallen(p, att, b, f)
+                return True
     b.took = lower(t, dmg, att, f)
     return True
 
@@ -1653,8 +1681,8 @@ def missed(att, b, f):
     """A roll that missed a body: the hero's rows of a miss; an enemy's: the moment "spared" of the hero it was at."""
     if att.side == 0 and b.cast is not None:
         read(att, b, "post", f)
-    elif att.side == 1 and b.tgt.hero and b.tgt.hp > 0:
-        event(b.tgt, "spared", b, f)
+    elif att.side == 1:
+        told_of(att, b, f)
 
 
 def killed(att, b, f):
@@ -1691,14 +1719,41 @@ def after(att, b, f):
                 harm(w["by"], o, b.dmg * w["x"], f, w["src"], b, "suffers %d with it")
         return
     ag = t.aegis
+    if b.back and ag is not None:               # thrown back whole: its sender takes what it did
+        f.count("mirrored")
+        harm(ag["by"], att, b.back, f, ag["src"], b)
     if ag is not None and ag["thorns"] and att.hp > 0 and b.deg >= GRAZE:
         f.count("thorns")
         harm(ag["by"], att, b.dmg * ag["thorns"], f, ag["src"], b)
+    told_of(att, b, f)
+
+
+def told_of(att, b, f):
+    """See seen()."""
+    t = b.tgt
+    if b.deg >= GRAZE:
+        t.gn["hit now"] = True      # the stance "answer" is read when the attack is whole
+    seen_by_band(att, b, f)
+
+
+def seen_by_band(att, b, f):
+    """An enemy's blow at a member of the band, as the heroes' rows read it: struck (a hit or a crit) or spared (a graze or a
+    miss) for the one it was at, then, for a blow that landed, ally_struck for the others, in seat order. The enemy the row is
+    about is the one who struck."""
+    t = b.tgt
+
+    def seen(h):
+        x = Blow(h, att, b.skl, b.deg, b.kept, b.dmg, ally=t)
+        x.took = b.took
+        return x
+    if b.deg >= HIT:
+        t.gn["struck"] = t.gn.get("struck", 0) + 1
     if t.hero and t.hp > 0:
-        event(t, "struck" if b.deg >= HIT else "spared", b, f)
-    for h in t.team:
-        if h is not t and h.hero and h.hp > 0:
-            event(h, "ally_struck", b, f)
+        event(t, "struck" if b.deg >= HIT else "spared", seen(t), f)
+    if b.deg >= GRAZE:
+        for h in t.team:
+            if h is not t and h.hero and h.hp > 0:
+                event(h, "ally_struck", seen(h), f)
 
 
 def upkeep_before(u):
@@ -1834,8 +1889,10 @@ def holds_back(e, f):
 
 
 def on_its_way(e, skl, tg, f):
-    """What an enemy's attack meets before it is rolled. Returns the move and the bodies it is rolled against, or None if
-    it comes to nothing. In this order: hushed; disarmed (a weak plain blow); turned on its own side."""
+    """What an enemy's attack meets before it is rolled. Returns the move, the bodies it is rolled against and, when they
+    are not all 1, their shares; or None if it comes to nothing. In this order: hushed; disarmed (a weak plain blow); turned
+    on its own side; bent back (the stance: an arrow or a spell lands on its sender); a snare before the band (the first
+    blade that comes); a wall before the front rank; one who takes every blow meant for the others (the stance)."""
     if "hush" in e.worn and hushed(e, skl):
         f.count("hushed")
         w = e.worn["hush"]
@@ -1853,8 +1910,47 @@ def on_its_way(e, skl, tg, f):
             f.count("turned")
             t = ring(own[0], own)[0]
             f.tell(w["by"], w["src"], "%s turns on %s" % (e.name, t.name))
-            return dict(skl, mult=skl["mult"] * w["x"], omen=False), [t]
-    return skl, tg
+            return dict(skl, mult=skl["mult"] * w["x"], omen=False), [t], None
+    r = M.reach(e, skl)
+    band = e.opp
+    if r != "melee" and not skl["omen"]:
+        th = stance(band, "bent")
+        if th is not None:
+            f.count("bent")
+            f.tell(th.by, th.src, "%s's %s bends back" % (e.name, skl["name"]))
+            return skl, [e], None
+    if r == "melee" and not skl["omen"]:
+        for th in things(band, "snare"):
+            sprung(th, e, f)
+            return None
+    if any(standing(p) == "front" for p in tg):
+        for th in things(band, "wall"):
+            th.n -= th.n if skl["omen"] else 1      # a told blow breaks it whole
+            f.count("walled")
+            f.tell(th.by, th.src, "takes %s's %s (%d left)" % (e.name, skl["name"], th.n))
+            if th.n <= 0:
+                ends(th, f)
+                f.say("    %s's %s ends" % (th.by.name, th.src))
+            return None
+    th = stance(band, "behind_me")
+    if th is not None and th.by.hp > 0 and any(p is not th.by for p in tg):
+        sh = sum(1.0 if p is th.by else th.x for p in tg)
+        f.count("behind")
+        f.tell(th.by, th.src, "%s takes it" % th.by.name)
+        return skl, [th.by], {id(th.by): sh}
+    return skl, tg, None
+
+
+def sprung(th, e, f):
+    """A snare catches the first enemy that comes with a blade: hurt for its share of the owner's Power, its turn lost (a
+    big one's next move is weaker), Staggered. Then the snare is gone."""
+    ends(th, f)
+    f.count("sprung")
+    f.tell(th.by, th.src, "%s is caught" % e.name)
+    if th.x:
+        harm(th.by, e, th.x * th.by.power * th.by.out, f, th.src)
+    if e.hp > 0 and e.steady == 0:
+        give(th.by, e, "stagger", 1, f, th.src)
 
 
 def bled(e, f):
@@ -1879,7 +1975,20 @@ def terms(att, tgt, skl, r, number, mode):
             mode -= 1
         if r == "melee" and ground_under(att, "broken") is not None:
             mode -= 1
+        th = stance(tgt.team, "phalanx") if tgt.side == 0 else None
+        if th is not None:                      # the whole band behind one shield: his Armour and Ward, where they are more
+            number = max(number, th.by.wardn if r == "spell" else th.by.armour)
     return number, mode
+
+
+def slips(att, kept, f):
+    """Ice under an enemy's rank: when the die of its attack shows the ice's face or less, it slips and the attack is lost."""
+    th = ground_under(att, "ice") if att.side == 1 else None
+    if th is None or kept > th.x:
+        return False
+    f.count("slipped")
+    f.tell(th.by, th.src, "%s slips on a %d: its attack is lost" % (att.name, kept))
+    return True
 
 
 def spent(att):
@@ -1955,8 +2064,49 @@ def enemy_blow(e, tg, skl, rng, log, res):
     f = field(e, rng, log, res)
     got = on_its_way(e, skl, tg, f)
     if got is not None:
-        M.attack(e, got[1], got[0], rng, log, res)
+        c = None
+        if got[2] is not None:
+            c = Cast(e, got[0])
+            c.shares, c.mains = got[2], {id(t) for t in got[1]}
+        M.attack(e, got[1], got[0], rng, log, res, cast=c)
+        th = stance(e.opp, "hallowed")
+        if th is not None and e.hp > 0:         # whoever strikes at a band on hallowed ground is burned by its light
+            f.count("hallowed")
+            harm(th.by, e, th.x * th.by.magic * th.by.out, f, th.src)
+        answers(e, f)
     bled(e, f)
+
+
+def answers(e, f):
+    """The stance "answer": each member of the band this attack landed on strikes back, in seat order, if it can reach."""
+    th = stance(e.opp, "answer")
+    todo = [p for p in e.opp if p.gn.pop("hit now", None)]
+    for p in todo:
+        if th is not None and p.hp > 0 and e.hp > 0 and e in M.cands(p, strike_of(p), p.opp):
+            f.count("answered")
+            f.tell(p, th.src, "strikes back")
+            s = strike_of(p)
+            roll(p, s, [e], th.x or 1.0, Cast(p, s, free=True), f)
+
+
+def provoked(e, u, f, src):
+    """An enemy strikes at once at the one who called it, keeping the lower die, and that was its turn: its shown blow if that
+    is one (a told blow, a mend or a cry is not hurried: its plain first move comes instead); then it loses its next
+    action. A big one strikes too, and only its next move is weaker."""
+    if e.hp <= 0 or u.hp <= 0 or idle(e):
+        return
+    it = next((it for it in e.intents[:1] if it[0]["kind"] == "attack" and not it[0]["omen"]), None)
+    skl = it[0] if it else SK[M.AI[e.name][0][0]]
+    if it is not None:
+        e.intents.remove(it)
+    if skl["kind"] != "attack":
+        skl = SK["Bite"]
+    e.worn["ash"] = dict(turns=99, by=u, src=src)
+    f.count("provoked")
+    f.tell(u, src, "%s comes at %s" % (e.name, u.name))
+    enemy_blow(e, [u], skl, f.rng, f.log, f.res)
+    if e.hp > 0:
+        lose_turn(u, e, f, src)
 
 
 def quick(u, party, foes, state, used, f):
@@ -2003,6 +2153,27 @@ def play(u, s, tgt, used, f):
         in_a_row(u, t0 if not isinstance(tgt, list) else None)
     else:
         play_support(u, s, tgt, f)
+
+
+def leave(u, s, f):
+    """What a move leaves beside the band: a beast that strikes as its owner's turn starts, a wall, a banner, a snare. A
+    second of the kind from the same hero takes the first one's place."""
+    w = s["leaves"]
+    src = s["by"].get("leaves", s["name"])
+    for th in list(u.things):
+        if th.kind == w["what"]:
+            ends(th, f)
+    th = Thing(w["what"], u, int(w.get("turns", 3)), src, n=int(w.get("n", 1)), x=w.get("x", 0.0), name=w.get("name"))
+    if w["what"] == "beast":
+        th.s = dict(FIELDS, **SK["Strike"])
+        th.s.update(name=w.get("name", "Beast"), mult=w.get("x", 0.5), stat=w.get("stat", "magic"), element=w.get("element"),
+                    kw=w.get("kw"), chance=1.0 if w.get("kw") else 0.0, turns=w.get("kw_turns", 1), rows=[], ev=[], by={}, form=None)
+    lay(u, th, f)
+    f.tell(u, src, "%s, %d turns" % (LEFT_WORD[w["what"]], th.turns))
+
+
+LEFT_WORD = {"beast": "a beast stands beside the band", "wall": "a wall stands before the front rank",
+             "banner": "a banner is planted", "snare": "a snare lies before the band"}
 
 
 def in_a_row(u, t):
@@ -2076,6 +2247,11 @@ def play_support(u, s, tgt, f):
         for th in things(u.team, "stance", s["stance"]):
             ends(th, f)
         lay(u, Thing("stance", u, int(s["turns"]), src, name=s["stance"], x=s["stance_x"]), f)
+        if s["stance"] == "guarded":
+            for p in allies:
+                p.guard, p.guard_sided = True, False
+    if s["leaves"]:
+        leave(u, s, f)
     b = Blow(u, tgt if tgt is not None else u, s, cast=Cast(u, s))
     b.paid = M.cost_of(u, s)
     for r in s["rows"]:

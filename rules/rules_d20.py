@@ -483,7 +483,7 @@ D = dict(
     SHRINE2_HEAL=1.0 / 3,   # a shrine (a room with no fight): each standing member gets this share of its health back
     MIN_ROOM=0.5,       # minutes in a room with no fight (a shrine, a trap, a trader, the road), for the estimate
     ACT_DIE=0,          # the Dungeon starts acts 2 and 3 holding this many dice (the spec's act pressure; 0: none)
-    # growth, the second version (Claude's call, Dec 21; growth_d20.py and rules/content/growth.json): forms, cards, knots
+    # growth, the second version (Claude's call, Dec 21; rules/growth.py and rules/content/growth.json): forms, cards, knots
     GROWTH=0,           # 2: the second version, in place of CARDS' pool and evolutions; 0: today's play, roll for roll
     GROW_FORMS=1,       # with GROWTH: 0, no form is ever taken (a measuring switch)
     GROW_CARDS=1,       # ... 0, no card
@@ -969,7 +969,7 @@ class Unit(R0.Unit):
         self.burn_by = self.chill_by = self.buffet_by = self.stag_by = self.dazzle_by = None
         self.dazzle, self.topcut = 0, None      # Dazzle's turns (E4); a Topple's cut on a big enemy's next move (E3)
         self.goad_by, self.goad_n = None, 0     # whose goad its next attacks go at, and how many
-        # growth's second version (GROWTH=2; growth_d20.py): the rank it was moved into, the marks it wears by name, its
+        # growth's second version (GROWTH=2; rules/growth.py): the rank it was moved into, the marks it wears by name, its
         # shield's traits, what it has laid (delayed blows, ground, stances, beasts, walls), and the fight's own counters
         self.at, self.worn, self.aegis, self.things, self.gn, self.f, self.told = None, {}, None, [], {}, None, False
 
@@ -1023,6 +1023,11 @@ def combine(base, ms):
     return b if all("mul" not in m for m in ms) or any("set" in m for m in ms) else b * mul
 
 
+def bare(u):
+    """Has u no modifier at all, neither its own nor its style's price? Then every number of it is the plain one."""
+    return u is None or (not u.mods and not (u.style in TRADE and TRADE[u.style].get("worn") and trades()))
+
+
 def mods_of(u, keys):
     if u is None:
         return []
@@ -1055,6 +1060,8 @@ def up_mods(u):
 
 def param(u, key):
     """D[key] changed by u's modifiers (u None: D[key])."""
+    if bare(u):
+        return D[key]
     return combine(D[key], mods_of(u, (key,)))
 
 
@@ -1065,6 +1072,8 @@ def pparts(u, key):
 
 def ustat(u, key, base):
     """One of u's own stats (STAT_KEYS), from its base."""
+    if bare(u):
+        return base
     return combine(base, mods_of(u, (key,)))
 
 
@@ -1079,11 +1088,16 @@ def skill_keys(skl, field):
 
 
 def sparam(u, skl, field):
-    """A field of a skill as u uses it: the skill's own value changed by u's modifiers on it."""
+    """A field of a skill as u uses it: the skill's own value changed by u's modifiers on it. (A move made by growth has
+    them folded in already: it says by whom.)"""
+    if "by" in skl or bare(u):
+        return skl[field]
     return combine(skl[field], mods_of(u, skill_keys(skl, field)))
 
 
 def sparts(u, skl, field):
+    if "by" in skl or bare(u):
+        return skl[field], 1.0
     return parts(skl[field], mods_of(u, skill_keys(skl, field)))
 
 
@@ -2217,6 +2231,8 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False, cast=None
             log and log("  %s %s: rolls %s, chilled by the Ice Mage: frozen, the action is lost" % (
                 att.name, skl["name"], "/".join(str(d) for d in dice)))
             continue
+        if gf is not None and out and att.side == 1 and G.slips(att, out[0][6], gf):      # ice under its feet
+            continue
         if att.side == 1 and out and D["CARDS"]:
             for h in att.opp:                   # Thread Turner: a holder's flip on an enemy's hit, once a round (C3)
                 o0 = out[0]
@@ -2268,7 +2284,7 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False, cast=None
             if tgt.react == "Payback" and not tgt.paid and att.side == 1 and kept <= param(tgt, "PAYBACK"):
                 pay = tgt                   # a clumsy blow at the Warrior: he answers it when it is done
             if deg == MISS:
-                log and log("  %s %s %s: rolls %s, needs %d: a miss" % (att.name, skl["name"], tgt.name, roll, need))
+                log and log("  %s %s %s: rolls %s, needs %d: a miss" % (att.name, skl.get("form") or skl["name"], tgt.name, roll, need))
                 if c is not None:
                     paint(att, c, "post", log, res)
                 if gb is not None:
@@ -2358,7 +2374,7 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False, cast=None
                         break
             tgt.sigc = min(100, tgt.sigc + K["SIG_PER_HIT"])
             log and log("  %s %s %s: rolls %s, needs %d: %s for %d (%d left)" % (
-                att.name, skl["name"], tgt.name, roll, need, word, dmg, tgt.hp))
+                att.name, skl.get("form") or skl["name"], tgt.name, roll, need, word, dmg, tgt.hp))
             if rx:
                 log and log("    %s: %s then %s" % (rx, laid, att.name))
                 if rx == "Sunburst" and tgt.hp > 0:     # all the Burn that is left lands now; the Burn is spent
@@ -5342,7 +5358,7 @@ def setting(key, val):
     _CH.clear()
 
 
-import growth_d20 as G                  # growth's second version; it reads this file as M
+import growth as G                      # growth's second version (rules/growth.py); it reads this file as M
 G.bind(sys.modules[__name__])
 
 if __name__ == "__main__":
