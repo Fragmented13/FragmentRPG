@@ -96,6 +96,27 @@ Four of ours clash with theirs:
 
 Berserker and Smite are common words and can stay. The d20 draft's rule is "our own names", so these four need new names before they reach the game's text.
 
+## How it is doing (read Dec 21)
+
+Nine days after its release on Dec 12, Grimwilds had 5 million visits and 14,400 people playing at once. It stood 19th on a list of Roblox's 60 trending games, 96% liked.
+
+| Read | Visits | Playing at once | Source |
+| --- | --- | --- | --- |
+| Dec 21, 19:00 UTC | 5 million | 14,400 | [BLOXG's trending list](https://bloxg.com/games/trending) |
+| Dec 15 | 913,851 | 4,397 | [grimwilds.org](https://grimwilds.org/), a fan guide reading Roblox's public record |
+
+Its [Roblox page](https://www.roblox.com/games/131265944306448/Grimwilds) carried a Christmas title on Dec 21 and showed no counts when opened. Patches came the day after release: loot, reworks and balance, then interface fixes (grimwilds.org).
+
+What the guides add to the run played here on Dec 13:
+
+- Each road offers a fight, an event or a camp. After waves a player picks one of three boons that last the run.
+- A fallen party keeps its class experience and its runes, spent between runs.
+- A run starts in the first forest, meets two bosses together at its heart, and can go on down an optional, harder descent.
+- The guides disagree on counts (six classes or seven, sixteen races or seventeen): the game changes week by week.
+- No guide read describes the camp or the areas on foot. The next play session films them.
+
+Angel's call of Dec 21 asks for its camp and its areas walked freely, "and more and better" (main tab, "More than fights").
+
 ## Open
 
 1. Which items on the list go into the d20 draft, and in what order?

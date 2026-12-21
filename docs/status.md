@@ -1,7 +1,7 @@
 # Where FragmentRPG stands
 
 Rewritten whole at the end of every session and at each big step of a long one (the `log-session` skill).
-Last written: 2026-12-21, 16:35 Central, where Angel's clock is now (his last word: 16:06 Central, below).
+Last written: 2026-12-21, 16:25 Central, where Angel's clock is now (his last word: 16:06 Central, below).
 
 ## Installed in Angel's game
 - **0.5.7**, installed Dec 21 at 16:15 Central with every world closed (sha256 `eb5cf889...2c38384f42`, 9,520,012

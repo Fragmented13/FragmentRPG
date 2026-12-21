@@ -3883,7 +3883,7 @@ Open: look 1 (the reels of check 21) needs him at the game or his word to take c
 need no game; the trials that need him told (the flash's length, a told blow's wind-up, the folder-pack reload,
 a status on a bone). The doc's tab "What to try first" now says 0.5.6 is in his game.
 
-## 2026-12-21, 15:42 to 16:40 Central: the clips filmed in his game; 0.5.7 installed; his new direction; the handover
+## 2026-12-21, 15:42 to 16:25 Central: the clips filmed in his game; 0.5.7 installed; his new direction; the handover
 
 **His words.** 15:42 "go ahead" (to "Do you want me to take control for it"). 16:02 and 16:06: he plans to hand
 the project to an Opus model, wants a brief for it that tells it to swarm, to test in large groups ("we shouldn't
@@ -3916,7 +3916,10 @@ Validation boot exit 0, no FAIL; full boot on a copy of RPGTEST exit 0 (pack loa
 Tested, booted, installed: yes. Seen in a fight: no.
 
 **Grimwilds** is a Roblox game (Goated Industries, out Dec 12): read from its page and two guides, noted in the
-handover. The earlier searches for it on Steam found other games.
+handover. The earlier searches for it on Steam found other games. How it is doing, from pages opened: 913,851
+visits and 4,397 playing on Dec 15 (grimwilds.org); 5 million visits and 14,400 playing on Dec 21 at 19:00 UTC,
+19th of the 60 on BLOXG's trending list, 96% liked. Its Roblox page shows no counts when fetched. No guide read
+describes the camp or the areas on foot. In the Grimwilds study tab as "How it is doing (read Dec 21)".
 
 **Design, in the doc.** Main tab: four more rows of Dec 21 (More than fights, Large checks and Quality over the
 engine's defaults Decided; Heroes and enemies first Proposed, since he said "could be", and taken as the working
@@ -3928,5 +3931,9 @@ into large checks, and what look 1's film showed.
 **The handover**: `docs/handover-2026-12-21.md` (his words, seven standing instructions, where things stand, four
 lanes each delivered as one large group, how to work, the day's lessons, the first session), with prompts H1 and
 U1 in `docs/prompts.md`.
+
+**Also**: `CLAUDE.md` carries his direction of Dec 21 (the look in large groups, heroes and enemies first, not to
+be asked, swarms) and names the handover in the session's start; the try-first tab says 0.5.7. Times here are read
+off the clock tool (Central); the PC stamped the installed jar 16:14:58.
 
 Open: everything in the handover's "first session". 0.5.7's clips are unseen in a fight. The retest reel is unrun.
