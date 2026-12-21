@@ -34,6 +34,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -443,11 +444,220 @@ def m_fist(p, at, ramp):
     p.form(B.mask(q.pts((-0.54, -0.56), (-0.36, -0.58), (-0.36, 0.56), (-0.54, 0.54)), 0.001, q.seed + 8), ramp if ramp is not STEEL else GOLD, "chisel", r=0.02, lo=0.15, hi=0.95, seam=3.0, under=0.3)
 
 
+def m_snow(p, at, ramp):
+    """A flake of six arms, each with two barbs."""
+    c = at(0, 0)
+    for k in range(6):
+        a = math.radians(60 * k + 30 + at.deg)
+        u, v = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
+        q = lambda f, o: (c[0] + at.r * (u[0] * f + v[0] * o), c[1] + at.r * (u[1] * f + v[1] * o))
+        arm = B.masks([[q(0.0, 0.10), q(0.86, 0.085), q(1.04, 0.0), q(0.86, -0.085), q(0.0, -0.10)], [q(0.44, 0.0), q(0.76, 0.32), q(0.84, 0.22), q(0.58, 0.0)],
+                       [q(0.44, 0.0), q(0.76, -0.32), q(0.84, -0.22), q(0.58, 0.0)]], 0.001, at.seed + k)
+        p.under(arm, 0.35)
+        p.seam(arm, 3.0, tuple(int(x * 0.45) for x in ramp[0]))
+        lit = 0.78 + 0.16 * toward_light(c, q(1.0, 0.0))
+        p.facet(arm, ramp, lit, lit - 0.16, 45, edge=(0.008, 0.12, -0.10), hot=0.4)
+    p.glowing(B.mask(B.blob(c[0], c[1], 0.22 * at.r, 6, 0.02, at.seed + 9), 0, at.seed + 9), ramp, r=0.14 * at.r, lo=0.62, hi=1.0, seam=2.5)
+
+
+def m_gust(p, at, ramp):
+    """Wind: three bands that curl over at their ends."""
+    for k, (y, ln, rr) in enumerate([(-0.52, 1.05, 0.34), (0.02, 1.30, 0.40), (0.56, 0.85, 0.28)]):
+        x1 = -1.05 + ln * 1.35
+        c = at(x1, y - rr * 0.86)
+        band = B.masks([at.pts((-1.10, y - 0.045), (x1, y - 0.10), (x1, y + 0.10), (-1.10, y + 0.045))], 0.001, at.seed + k)
+        hook = B.mask(B.arc(c[0], c[1], (rr - 0.09) * at.r, (rr + 0.11) * at.r, at.deg + 92, at.deg - 190, n=16, taper=(0.0, 0.8)), 0.001, at.seed + 5 + k)
+        m = np.maximum(band, hook)
+        p.under(m, 0.35)
+        p.glowing(m, ramp, r=0.09 * at.r, lo=0.48, hi=1.0, bands=2, soft=0.5, seam=3.0, hot=0.6)
+
+
+def m_stars(p, at, ramp):
+    """Three stars going round a head."""
+    c = at(0, 0.0)
+    p.glowing(B.mask(B.arc(c[0], c[1], 0.80 * at.r, 0.90 * at.r, 0, 360, n=26, taper=(0.0, 0.0), ry=0.42), 0.001, at.seed), ramp, r=0.03, lo=0.36, hi=0.76, hot=0.4)
+    for k, (a, r) in enumerate([(205, 0.36), (335, 0.42), (86, 0.54)]):
+        a = math.radians(a)
+        m_star(p, At(c[0] + 0.85 * at.r * math.cos(a), c[1] + 0.36 * at.r * math.sin(a), r * at.r, 16 * k, at.seed + 7 * k + 1), ramp)
+
+
+def m_target(p, at, ramp):
+    """Rings to aim at."""
+    c = at(0, 0)
+    for k, (r, st, lo, hi) in enumerate([(1.0, ramp, 0.22, 0.66), (0.74, BONE, 0.45, 1.0), (0.48, ramp, 0.26, 0.70), (0.22, BONE, 0.50, 1.0)]):
+        m = B.mask(B.blob(c[0], c[1], r * at.r, 16, 0.012, at.seed + k), 0.002, at.seed + k)
+        p.form(m, st, "chisel" if k == 0 else "soft", r=0.03, lo=lo, hi=hi, edge=(0.012, 0.20, -0.12), seam=3.5, under=0.45 if k == 0 else 0.25)
+
+
+def m_daze(p, at, ramp):
+    """A spiral: a head that swims."""
+    n, L, R = 60, [], []
+    c = at(0, 0)
+    for i in range(n + 1):
+        t = i / n
+        a, r = math.radians(at.deg + 860 * t), at.r * (0.06 + 0.92 * t)
+        w = at.r * (0.05 + 0.10 * t) * min(1.0, (1 - t) * 7)
+        L.append((c[0] + (r + w) * math.cos(a), c[1] + (r + w) * math.sin(a)))
+        R.append((c[0] + (r - w) * math.cos(a), c[1] + (r - w) * math.sin(a)))
+    m = np.zeros((N, N), np.float32)
+    for i in range(n):                                          # (piece by piece: a spiral crosses itself as one polygon)
+        m = np.maximum(m, B.mask([L[i], L[i + 1], R[i + 1], R[i]], 0))
+    p.under(m, 0.35)
+    p.glowing(m, ramp, r=0.09 * at.r, lo=0.46, hi=1.0, bands=2, soft=0.5, seam=3.0, hot=0.7)
+
+
+def m_crack(p, at, ramp):
+    """A thing broken across: two halves of a round shield sprung apart, light in the break."""
+    c = at(0, 0)
+    disc = B.blob(c[0], c[1], 0.95 * at.r, 14, 0.02, at.seed)
+    zig = [(-0.10, -1.2), (0.14, -0.52), (-0.14, -0.10), (0.16, 0.30), (-0.08, 1.2)]
+    left = B.mask(at.pts(*([(-1.6, -1.2)] + zig + [(-1.6, 1.2)])), 0.001, at.seed + 1)
+    whole = B.mask(disc, 0.002, at.seed + 2)
+    p.glowing(B.mask(at.pts(*([(x - 0.16, y) for x, y in zig] + [(x + 0.16, y) for x, y in zig[::-1]])), 0.001, at.seed + 3) * B.mask(B.grow(disc, c[0], c[1], 1.08), 0.0), AMBER, r=0.05, lo=0.5, hi=1.0)
+    for k, (half, dx) in enumerate(((left, -0.13), (1 - left, 0.13))):
+        m = B.shift(whole * half, dx * at.r, 0.03 * (1 if k else -1))
+        p.form(m, ramp, "chisel", r=0.12 * at.r, lo=0.10, hi=0.92, seam=3.5, under=0.45, edge=(0.014, 0.22, -0.14))
+
+
+def m_chevrons(p, at, ramp):
+    """Two chevrons going the way it faces: quickness."""
+    for k, x in enumerate((-0.62, 0.16)):
+        m = B.mask(at.pts((x, -0.86), (x + 0.40, -0.86), (x + 1.02, 0.0), (x + 0.40, 0.86), (x, 0.86), (x + 0.58, 0.0)), 0.002, at.seed + k)
+        p.under(m, 0.4)
+        p.glowing(m, ramp, r=0.16 * at.r, lo=0.42 + 0.14 * k, hi=0.90 + 0.10 * k, bands=3, soft=0.4, seam=3.5, hot=0.6)
+
+
+def m_plus(p, at, ramp):
+    Q.plus(p, at(0, 0), at.r * 0.95, ramp, at.seed + 1, w=0.40)
+
+
+def m_moon(p, at, ramp):
+    """A moon a third full, two stars in its arms: sleep."""
+    c, r = at(0, 0), at.r
+    full = B.mask(B.blob(c[0], c[1], 0.98 * r, 18, 0.008, at.seed), 0.002, at.seed)
+    bite = B.mask(B.blob(*at(0.46, -0.20), 0.80 * r, 18, 0.008, at.seed + 1), 0.002, at.seed + 1)
+    m = full * (1 - bite)
+    p.form(m, GOLD, "pillow", r=0.30 * r, lo=0.34, hi=1.0, wrap=0.4, seam=4.0, under=0.4, edge=(0.014, 0.18, -0.10), soften=5.0)
+    for x, y, q in ((0.48, -0.36, 0.34), (0.86, 0.30, 0.20)):
+        m_star(p, at.but(x=at(x, y)[0], y=at(x, y)[1], r=q * r, seed=at.seed + 4), PALE)
+
+
+def m_pot(p, at, ramp):
+    """A black pot over its fire, steam off it."""
+    for k, (x, tip, w, bend) in enumerate([(-0.52, (-0.46, 0.20), 0.26, -0.06), (0.0, (0.05, 0.06), 0.34, 0.05), (0.52, (0.50, 0.22), 0.26, 0.06)]):
+        tongue(p, at(x, 1.10), at(tip[0], tip[1]), w * at.r, ramp, at.seed + 10 * k, bend * at.r)
+    body = [(-0.86, -0.42), (0.86, -0.42), (0.92, 0.02), (0.72, 0.46), (0.36, 0.70), (-0.36, 0.70), (-0.72, 0.46), (-0.92, 0.02)]
+    m = B.mask(at.pts(*body), 0.003, at.seed + 40)
+    p.form(m, STEEL, "pillow", r=0.44 * at.r, lo=0.02, hi=0.52, wrap=0.4, seam=4.0, under=0.45, soften=5.0, edge=(0.012, 0.18, -0.10))
+    p.form(B.mask(at.pts((-1.0, -0.58), (1.0, -0.58), (1.0, -0.38), (-1.0, -0.38)), 0.002, at.seed + 41), STEEL, "chisel", r=0.05 * at.r, lo=0.08, hi=0.74, seam=3.5, under=0.4, edge=(0.010, 0.2, -0.14))
+    p.glowing(B.mask(at.pts((-0.80, -0.70), (-0.30, -0.80), (0.34, -0.76), (0.80, -0.70), (0.74, -0.56), (-0.74, -0.56)), 0.004, at.seed + 42), AMBER, r=0.05, lo=0.50, hi=0.98, seam=3.0)
+    for k, x in enumerate((-0.34, 0.26)):
+        p.light(B.mask(B.leaf(at(x, -0.84), at(x + 0.12, -1.36), 0.10 * at.r, (0.10 if k else -0.10) * at.r, fat=0.5, n=7), 0.002, at.seed + 43 + k), PALE[5], 0.65, hot=0.3)
+
+
+def m_anvil(p, at, ramp):
+    """An anvil with a blow's sparks on it."""
+    A = [(-1.10, -0.40), (-0.62, -0.54), (0.92, -0.54), (0.92, -0.16), (0.40, 0.00), (0.30, 0.34), (0.66, 0.66), (0.66, 0.90), (-0.60, 0.90), (-0.60, 0.66), (-0.24, 0.34), (-0.34, 0.00), (-0.72, -0.12)]
+    m = B.mask(at.pts(*A), 0.003, at.seed + 1)
+    p.form(m, STEEL, "chisel", r=0.12 * at.r, lo=0.08, hi=0.84, seam=4.0, under=0.55, edge=(0.014, 0.24, -0.14))
+    p.light(B.mask(at.pts((-0.90, -0.44), (-0.60, -0.51), (0.88, -0.51), (0.88, -0.42), (-0.60, -0.40)), 0.001, at.seed + 2), STEEL[6], 0.8, clip=m)
+    c = at(0.18, -0.56)
+    p.glowing(B.mask(B.star(c[0], c[1], 0.62 * at.r, 0.15 * at.r, 4, rot=math.radians(20)), 0.001, at.seed + 3), ramp, r=0.06, lo=0.55, hi=1.0, hot=0.9)
+    for k, (x, y) in enumerate([(-0.44, -0.92), (0.72, -1.00), (0.98, -0.70), (-0.12, -1.10)]):
+        e = at(x, y)
+        p.glowing(B.mask(B.leaf(B.along(c, e, 0.62), e, 0.05 * at.r, 0.0, n=4), 0, at.seed + 4 + k), ramp, r=0.02, lo=0.6, hi=1.0)
+
+
+def m_lantern(p, at, ramp):
+    """A lantern held up, its flame behind glass."""
+    p.form(B.mask(B.arc(*at(0, -0.78), 0.26 * at.r, 0.36 * at.r, 180, 360, n=12, taper=(0.0, 0.0)), 0.001, at.seed + 1), STEEL, "pillow", r=0.03, lo=0.15, hi=0.92, seam=3.0)
+    glass = B.mask(at.pts((-0.44, -0.46), (0.44, -0.46), (0.52, 0.58), (-0.52, 0.58)), 0.002, at.seed + 2)
+    p.glowing(glass, ramp, r=0.40 * at.r, lo=0.22, hi=0.72, bands=3, soft=0.5, seam=3.0)
+    tongue(p, at(0.0, 0.46), at(0.0, -0.34), 0.30 * at.r, ramp if ramp is not GOLD else FIRE, at.seed + 3)
+    for x in (-0.48, 0.40):
+        p.form(B.mask(at.pts((x, -0.48), (x + 0.08, -0.48), (x + 0.10, 0.60), (x - 0.02, 0.60)), 0.001, at.seed + 7), STEEL, "pillow", r=0.03, lo=0.06, hi=0.80, seam=3.0)
+    for k, (y0, y1, w0, w1) in enumerate([(-0.78, -0.44, 0.26, 0.62), (0.54, 0.80, 0.66, 0.60)]):
+        p.form(B.mask(at.pts((-w0, y0), (w0, y0), (w1, y1), (-w1, y1)), 0.002, at.seed + 8 + k), STEEL, "chisel", r=0.07 * at.r, lo=0.08, hi=0.86, seam=3.5, under=0.4, edge=(0.010, 0.22, -0.14))
+
+
+def m_loaf(p, at, ramp):
+    """A loaf, three cuts across its crust."""
+    L = [(-1.02, 0.30), (-0.98, -0.10), (-0.66, -0.48), (-0.10, -0.62), (0.52, -0.52), (0.96, -0.16), (1.02, 0.28), (0.78, 0.56), (-0.80, 0.58)]
+    m = B.mask(at.pts(*L), 0.003, at.seed + 1)
+    p.form(m, AMBER, "pillow", r=0.42 * at.r, lo=0.14, hi=0.84, wrap=0.4, seam=4.0, under=0.55, soften=5.0, edge=(0.014, 0.16, -0.12))
+    for k, x in enumerate((-0.56, -0.04, 0.48)):
+        cut = B.mask(B.leaf(at(x - 0.16, -0.42), at(x + 0.20, 0.10), 0.12 * at.r, 0.03 * at.r, fat=0.5, n=6), 0.002, at.seed + 2 + k)
+        p.form(cut * m, BONE, "soft", r=0.05, lo=0.55, hi=1.0, seam=2.5, under=0.2)
+
+
+def m_cards(p, at, ramp):
+    """Three cards fanned, a star on the one in front."""
+    for k, (x, a) in enumerate([(-0.46, -20), (0.46, 20), (0.0, 0)]):
+        q = at.but(x=at(x, 0.10 if k < 2 else 0.0)[0], y=at(x, 0.10 if k < 2 else 0.0)[1], deg=at.deg + a, seed=at.seed + 20 * k)
+        m = B.mask(q.pts((-0.48, -0.78), (0.48, -0.78), (0.48, 0.78), (-0.48, 0.78)), 0.002, q.seed + 1)
+        p.form(m, BONE, "chisel", r=0.05 * q.r, lo=0.30, hi=0.96, seam=4.0, under=0.55, edge=(0.012, 0.2, -0.12))
+        inner = B.mask(q.pts((-0.36, -0.66), (0.36, -0.66), (0.36, 0.66), (-0.36, 0.66)), 0.001, q.seed + 2)
+        p.facet(inner, ramp, 0.42 if k < 2 else 0.52, 0.20 if k < 2 else 0.26, 70, seam=2.5)
+        m_star(p, q.but(r=0.36 * q.r), GOLD)
+
+
+def m_boot(p, at, ramp):
+    """A walker's boot, mid step."""
+    b = [(-0.46, -0.96), (0.26, -0.96), (0.28, 0.06), (0.62, 0.26), (1.02, 0.40), (1.06, 0.72), (-0.52, 0.72), (-0.54, 0.10)]
+    m = B.mask(at.pts(*b), 0.003, at.seed + 1)
+    p.form(m, LEATHER, "soft", r=0.26 * at.r, lo=0.16, hi=1.0, seam=4.0, under=0.5, edge=(0.014, 0.26, -0.12))
+    p.form(B.mask(at.pts((-0.60, 0.66), (1.12, 0.66), (1.12, 0.86), (-0.60, 0.86)), 0.002, at.seed + 2), WOOD, "chisel", r=0.04 * at.r, lo=0.04, hi=0.62, seam=3.5, under=0.4)
+    p.form(B.mask(at.pts((-0.58, -1.06), (0.36, -1.06), (0.36, -0.74), (-0.58, -0.74)), 0.002, at.seed + 3), BONE, "soft", r=0.08 * at.r, lo=0.30, hi=0.96, seam=3.5, under=0.35)
+    for k, y in enumerate((-0.44, -0.16, 0.12)):
+        p.form(B.mask(at.pts((-0.02, y), (0.34 + 0.05 * k, y + 0.05), (0.34 + 0.05 * k, y + 0.15), (-0.02, y + 0.10)), 0.001, at.seed + 4 + k), GOLD, "chisel", r=0.012, lo=0.2, hi=0.96, seam=2.5)
+    for k, (y, ln) in enumerate([(-0.30, 0.46), (0.12, 0.62), (0.52, 0.42)]):
+        p.light(B.mask(at.pts((-0.70 - ln, y), (-0.70, y - 0.04), (-0.70, y + 0.04)), 0, at.seed + 8 + k), PALE[5], 0.65)
+
+
+def m_chest(p, at, ramp):
+    """A chest just open, light coming out of it."""
+    p.glowing(B.mask(at.pts((-0.84, -0.22), (0.84, -0.22), (0.96, -0.02), (-0.96, -0.02)), 0.002, at.seed), ramp, r=0.05, lo=0.6, hi=1.0, hot=0.9)
+    lid = B.mask(at.pts((-1.0, -0.30), (-0.94, -0.72), (-0.60, -0.98), (0.60, -0.98), (0.94, -0.72), (1.0, -0.30)), 0.003, at.seed + 1)
+    box = B.mask(at.pts((-1.0, -0.04), (1.0, -0.04), (0.94, 0.86), (-0.94, 0.86)), 0.003, at.seed + 2)
+    for m in (lid, box):
+        p.form(m, WOOD, "chisel", r=0.10 * at.r, lo=0.12, hi=0.90, seam=4.0, under=0.55, edge=(0.014, 0.22, -0.14))
+    for k, x in enumerate((-0.74, 0.54)):
+        for m, y0, y1 in ((lid, -1.0, -0.28), (box, -0.06, 0.88)):
+            p.form(B.mask(at.pts((x, y0), (x + 0.20, y0), (x + 0.20, y1), (x, y1)), 0.001, at.seed + 3 + k) * m, GOLD, "chisel", r=0.03, lo=0.12, hi=0.95, seam=3.0)
+    p.form(B.mask(at.pts((-0.18, -0.36), (0.18, -0.36), (0.18, 0.22), (0.0, 0.34), (-0.18, 0.22)), 0.001, at.seed + 9), GOLD, "chisel", r=0.05 * at.r, lo=0.15, hi=1.0, seam=3.0, under=0.4)
+
+
+def m_tower(p, at, ramp):
+    """A watchtower with a light at its top."""
+    body = B.mask(at.pts((-0.44, -0.34), (0.44, -0.34), (0.60, 1.06), (-0.60, 1.06)), 0.003, at.seed + 1)
+    p.form(body, MARBLE, "chisel", r=0.14 * at.r, lo=0.04, hi=0.72, seam=4.0, under=0.5, edge=(0.014, 0.2, -0.14))
+    for k, y in enumerate((0.0, 0.32, 0.66)):
+        p.shade(B.mask(at.pts((-0.70, y), (0.70, y), (0.70, y + 0.035), (-0.70, y + 0.035)), 0, at.seed + 2 + k), 0.45, clip=body)
+    p.glowing(B.mask(at.pts((-0.36, -0.86), (0.36, -0.86), (0.36, -0.36), (-0.36, -0.36)), 0.001, at.seed + 6), ramp, r=0.22 * at.r, lo=0.50, hi=1.0, bands=2, hot=0.9)
+    for x in (-0.46, 0.34):
+        p.form(B.mask(at.pts((x, -0.88), (x + 0.12, -0.88), (x + 0.12, -0.34), (x, -0.34)), 0.001, at.seed + 7), WOOD, "pillow", r=0.03, lo=0.1, hi=0.8, seam=3.0)
+    p.form(B.mask(at.pts((-0.66, -0.46), (0.66, -0.46), (0.66, -0.26), (-0.66, -0.26)), 0.002, at.seed + 8), WOOD, "chisel", r=0.04 * at.r, lo=0.12, hi=0.88, seam=3.5, under=0.45)
+    p.form(B.mask(at.pts((0.0, -1.34), (0.72, -0.84), (-0.72, -0.84)), 0.002, at.seed + 9), RIP, "chisel", r=0.10 * at.r, lo=0.10, hi=0.72, seam=3.5, under=0.45, edge=(0.012, 0.2, -0.12))
+
+
+def m_sign(p, at, ramp):
+    """A signpost with two arms."""
+    p.form(B.mask(at.pts((-0.10, -1.05), (0.10, -1.05), (0.12, 1.10), (-0.12, 1.10)), 0.002, at.seed + 1), WOOD, "pillow", r=0.05, lo=0.08, hi=0.80, seam=3.5, under=0.45)
+    for k, (d, y) in enumerate(((1, -0.64), (-1, -0.02))):
+        m = B.mask(at.pts((-0.52 * d, y - 0.25), (0.66 * d, y - 0.25), (1.06 * d, y), (0.66 * d, y + 0.25), (-0.52 * d, y + 0.25)), 0.003, at.seed + 2 + k)
+        p.form(m, WOOD, "chisel", r=0.05 * at.r, lo=0.30, hi=1.0, seam=4.0, under=0.5, edge=(0.012, 0.22, -0.12))
+        for j, x in enumerate((-0.28, 0.06, 0.40)):
+            p.shade(B.mask(at.pts((x * d - 0.10, y - 0.05), (x * d + 0.12, y - 0.05), (x * d + 0.12, y + 0.05), (x * d - 0.10, y + 0.05)), 0, at.seed + 6 + j), 0.55, clip=m)
+
+
 MOTIFS = {"flame": m_flame, "ball": m_ball, "lance": m_lance, "orb": m_orb, "bolt": m_bolt, "arrow": m_arrow, "sword": m_sword, "hammer": m_hammer,
           "axe": m_axe, "shield": m_shield, "sprig": m_sprig, "sun": m_sun, "drop": m_drop, "rock": m_rock, "spikes": m_spikes, "star": m_star,
           "heart": m_heart, "glass": m_glass, "bell": m_bell, "eye": m_eye, "die": m_die, "claw": m_claw, "banner": m_banner, "wall": m_wall,
-          "skull": m_skull, "cut": m_cut, "fist": m_fist}
-UPRIGHT = {"flame", "shield", "sprig", "sun", "drop", "rock", "spikes", "star", "heart", "glass", "bell", "eye", "die", "banner", "wall", "skull", "orb"}
+          "skull": m_skull, "cut": m_cut, "fist": m_fist, "snow": m_snow, "gust": m_gust, "stars": m_stars, "target": m_target, "daze": m_daze,
+          "crack": m_crack, "chevrons": m_chevrons, "plus": m_plus, "moon": m_moon, "pot": m_pot, "anvil": m_anvil, "lantern": m_lantern, "loaf": m_loaf,
+          "cards": m_cards, "boot": m_boot, "chest": m_chest, "tower": m_tower, "sign": m_sign}
+UPRIGHT = {"flame", "shield", "sprig", "sun", "drop", "rock", "spikes", "star", "heart", "glass", "bell", "eye", "die", "banner", "wall", "skull", "orb", "snow", "gust", "stars",
+           "target", "daze", "crack", "chevrons", "plus", "moon", "pot", "anvil", "lantern", "loaf", "cards", "boot", "chest", "tower", "sign"}
 
 
 # --------------------------------------------------------------------------------- the ones it is done to, or done for
@@ -754,7 +964,7 @@ def h_rain(p, w, ramp):
 HOW = {"one": h_one, "two": h_two, "three": h_three, "rank": h_rank, "line": h_line, "jump": h_jump, "ground": h_ground, "waits": h_waits, "shield": h_shield,
        "pull": h_pull, "push": h_push, "again": h_again, "grow": h_grow, "rain": h_rain}
 FOCUS = {"rank": (0.5, 0.42), "line": (0.62, 0.52), "jump": (0.5, 0.40), "ground": (0.5, 0.66), "push": (0.34, 0.60)}
-FIELDS = ("key", "name", "kind", "cls", "of", "motif", "ramp", "how", "ground", "side", "mark", "turn", "size", "seed", "n", "opts", "text")
+FIELDS = ("key", "name", "kind", "cls", "of", "motif", "ramp", "how", "ground", "side", "mark", "turn", "size", "seed", "n", "opts")
 
 
 def row(d):
@@ -793,24 +1003,58 @@ def picture(d):
     return p.finish(edge=0.022, edge_col=edge, glow=(glow, 30, 0.42), bloom=0.44, tex=0.04)
 
 
-def rows():
-    return json.load(open(ROWS))["pictures"]
+def rows(which="pictures"):
+    return json.load(open(ROWS))[which]
+
+
+def status(d, size):
+    """A status' icon: its motif large on its ground, cut to a small tile with a dark edge. Read by its shape first."""
+    e = dict(d, how=d.get("how", "one"), size=d.get("size", 1.18))
+    e.pop("word", None)
+    im = painted(e, size * 4)
+    import thin5
+    m = thin5.mask(im.size, thin5.steps(0, 0, im.width - 1, im.height - 1, size * 4 // 7))
+    k = max(4, size * 4 // 18)
+    inner = thin5.mask(im.size, thin5.steps(k, k, im.width - 1 - k, im.height - 1 - k, size * 4 // 7))
+    out = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    out.paste((6, 8, 14, 255), (0, 0), m)
+    out.paste(im, (0, 0), inner)
+    return out.resize((size, size), Image.LANCZOS)
+
+
+def fewer(im, n=128):
+    """The same picture in n flat colours: smaller on the wire by a third, and nearer the game's own icons, which are flat
+    tones with firm edges. It stays an RGBA PNG."""
+    a = im.getchannel("A")
+    q = im.convert("RGB").quantize(n, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGBA")
+    q.putalpha(a)
+    return q
 
 
 _CODE = None
 
 
-def painted(d, size=N):
-    """A row's painting at a size. Kept in a cache outside the repository by the row and the painters' own code, so that a
-    change to one row paints one picture again."""
+def code_of(motif):
+    """What a picture's paint depends on: the brushes, this file but its motifs, and the motifs it can hold."""
     global _CODE
+    src = open(os.path.join(HERE, "forms5.py")).read()
     if _CODE is None:
         h = hashlib.sha1()
-        for f in ("forms5.py", "brush3.py", "paint3.py", "paint4.py"):
+        for f in ("brush3.py", "paint3.py", "paint4.py"):
             h.update(open(os.path.join(HERE, f), "rb").read())
+        a, b = src.index("def m_flame"), src.index("def rows(")
+        rest = src[:a] + src[a:b][src[a:b].index("\nMOTIFS = "):]
+        h.update(re.sub(r'(?s)""".*?"""|#[^\n]*|\nMOTIFS = .*?}\n|\nUPRIGHT = .*?}\n', "", rest).encode())
         _CODE = h.hexdigest()
+    mine = "".join(re.search(r"(?s)\ndef m_%s\(.*?(?=\n\n\n)" % m, src).group(0) for m in sorted({motif, "flame", "star", "shield"}))
+    return _CODE + mine
+
+
+def painted(d, size=N):
+    """A row's painting at a size. Kept in a cache outside the repository by the row and the code that paints it, so that a
+    new row, or a motif bettered, paints only what it touches."""
     look = {k: v for k, v in d.items() if k not in ("name", "text", "cls", "of", "kind")}
-    name = hashlib.sha1((_CODE + json.dumps(look, sort_keys=True)).encode()).hexdigest()[:20]
+    name = hashlib.sha1((code_of(d["motif"]) + json.dumps(look, sort_keys=True)).encode()).hexdigest()[:20]
     path = os.path.join(CACHE, name + ".png")
     if os.path.exists(path):
         im = Image.open(path).convert("RGBA")
@@ -845,10 +1089,22 @@ if __name__ == "__main__":
         k = args.index("--out")
         out = args[k + 1]
         del args[k:k + 2]
-    if args == ["motifs"]:
+    if args in (["statuses"], ["things"]):
+        ds = rows(args[0])
+        im = Image.new("RGB", (8 * 150 + 10, ((len(ds) + 7) // 8) * 130 + 10), (60, 88, 66))
+        dr = ImageDraw.Draw(im)
+        for i, d in enumerate(ds):
+            x, y = 10 + (i % 8) * 150, 10 + (i // 8) * 130
+            a, b = status(d, 84), status(d, 37)                 # large to look at, and as 28 units stand on a 1440 px screen
+            im.paste(a, (x, y), a)
+            im.paste(b, (x + 92, y + 24), b)
+            dr.text((x, y + 90), d["key"], fill=(255, 255, 255))
+        im.save(out)
+    elif args == ["motifs"]:
         natural = {"flame": "fire", "ball": "fire", "lance": "ice", "orb": "arcane", "bolt": "storm", "arrow": "green", "sprig": "nature", "sun": "light", "drop": "mana",
                    "rock": "earth", "spikes": "ice", "star": "gold", "heart": "blood", "glass": "fire", "bell": "gold", "eye": "gold", "die": "arcane", "claw": "blood",
-                   "banner": "blood", "wall": "teal", "skull": "venom", "shield": "teal", "cut": "storm", "fist": "steel"}
+                   "banner": "blood", "wall": "teal", "skull": "venom", "shield": "teal", "cut": "storm", "fist": "steel", "moon": "mana", "pot": "fire", "anvil": "gold", "lantern": "gold", "loaf": "gold",
+                   "cards": "arcane", "boot": "nature", "chest": "gold", "tower": "gold", "sign": "nature", "snow": "ice", "gust": "storm", "plus": "nature"}
         sheet([dict(key="M" + m, name=m, motif=m, ramp=natural.get(m, "steel"), how="one") for m in MOTIFS], out, cols=6, big=200)
     elif args == ["hows"]:
         sheet([dict(key="H" + h, name=h, motif="ball" if h not in ("shield", "pull") else "shield" if h == "shield" else "orb", ramp="fire" if h != "pull" else "arcane", how=h) for h in HOW], out, cols=5, big=220)
