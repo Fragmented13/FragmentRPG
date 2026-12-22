@@ -492,17 +492,40 @@ public final class Journey {
             case TRADER -> lines.add("A cart: all wares " + pct(n("CART_CUT")) + " cheaper");
             default -> lines.add("Kneel: a third of your health. Or rob the bowl");
         }
-        if (shown && w.foes != null) lines.add(names(w.foes) + ", " + doing);
+        if (shown && w.foes != null) {
+            List<String> all = names(w.foes);
+            all.add(doing);
+            lines.addAll(wrap(all));
+        }
         return new Way(w.kind, sign, m.mouth(), pay, shown && w.foes != null ? List.copyOf(w.foes) : null, doing, find,
                 w.kind == Kind.PLACE || shown ? w.id : null, List.copyOf(lines));
     }
 
-    private static String names(List<Unit> foes) {
+    private static List<String> names(List<Unit> foes) {
         Map<String, Integer> count = new LinkedHashMap<>();
         for (Unit f : foes) count.merge((f.affix == null ? "" : f.affix.word + " ") + f.name, 1, Integer::sum);
         List<String> out = new ArrayList<>();
         for (Map.Entry<String, Integer> e : count.entrySet()) out.add(e.getValue() > 1 ? e.getValue() + " " + e.getKey() + "s" : e.getKey());
-        return String.join(", ", out);
+        return out;
+    }
+
+    /** The longest line of a way's, a place's or an event's own words (the model's LINE). */
+    static final int TEXT = 48;
+
+    /** Things one after another, as many to a line as fit. */
+    private static List<String> wrap(List<String> all) {
+        List<String> out = new ArrayList<>();
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < all.size(); i++) {
+            String x = all.get(i) + (i + 1 < all.size() ? "," : "");
+            if (b.length() > 0 && b.length() + 1 + x.length() > TEXT) {
+                out.add(b.toString());
+                b.setLength(0);
+            }
+            b.append(b.length() == 0 ? "" : " ").append(x);
+        }
+        out.add(b.toString());
+        return out;
     }
 
     private static String pct(double share) {
@@ -721,7 +744,31 @@ public final class Journey {
             if (was[i] == now[i]) continue;
             changes.add(i < 8 ? new Change(OWN[i], -1, was[i], now[i]) : new Change(EACH[(i - 8) % 4], (i - 8) / 4, was[i], now[i]));
         }
-        return new Told(List.copyOf(lines), die, List.copyOf(changes));
+        return new Told(fit(lines), die, List.copyOf(changes));
+    }
+
+    /** The longest line a call gives back, in letters. */
+    static final int LINE = 60;
+
+    /** Four lines at most: while there are more, the two neighbours that are shortest together become one line. */
+    private static List<String> fit(List<String> all) {
+        List<String> out = new ArrayList<>(all);
+        while (out.size() > 4) {
+            int at = 0;
+            for (int i = 1; i + 1 < out.size(); i++) {
+                if (out.get(i).length() + out.get(i + 1).length() < out.get(at).length() + out.get(at + 1).length()) at = i;
+            }
+            if (out.get(at).length() + 1 + out.get(at + 1).length() > LINE) break;
+            out.set(at, out.get(at) + " " + out.remove(at + 1));
+        }
+        return List.copyOf(out);
+    }
+
+    /** On the end of the last line, where it still fits; else a line of its own. */
+    private void tail(String s) {
+        int last = lines.size() - 1;
+        if (last >= 0 && lines.get(last).length() + 1 + s.length() <= LINE) lines.set(last, lines.get(last) + " " + s);
+        else line(s);
     }
 
     private void line(String s) {
@@ -923,6 +970,7 @@ public final class Journey {
     /** FIGHT: the fight, made with its enemies and how they were met; the world plays it. */
     public Fight fight(FightLog log) {
         at(Step.FIGHT);
+        if (fight != null) throw new IllegalStateException("this fight is being played: hand it back with fought()");
         before = toJson();
         List<Opening.Start> start = new ArrayList<>(r.start);
         r.start.clear();
@@ -971,14 +1019,11 @@ public final class Journey {
             int pay = (int) n(p.kind == Kind.ELITE ? "PAY_ELITE" : p.kind == Kind.MINI ? "PAY_MINI" : p.kind == Kind.BOSS ? "PAY_BOSS" : "PAY_FIGHT");
             r.gold += pay;
             say("  gold +" + pay);
-            line("Won. " + pay + " gold.");
+            int food = !big ? 0 : (int) n(p.kind == Kind.MINI ? "FOOD_MINI" : "FOOD_BOSS");
+            line("Won. " + pay + " gold" + (food == 0 ? "" : food == 1 ? " and a food" : " and " + food + " food") + ".");
             if (!up.isEmpty()) line("Helped up: " + String.join(", ", up) + ".");
             payMore(p);
-            if (big) {
-                int food = (int) n(p.kind == Kind.MINI ? "FOOD_MINI" : "FOOD_BOSS");
-                word(Word.of("food", food), -1, -1);
-                line(food + " food.");
-            }
+            if (big) word(Word.of("food", food), -1, -1);
             for (Word w : p.spoils) word(w, -1, -1);
             picks(Then.PASSED);
         });
@@ -1117,7 +1162,7 @@ public final class Journey {
         for (int s = 0; s < flips.length; s++) party().get(s).flips = flips[s];
         minutes += k.MIN_LEVELUP;
         notes();
-        line("Level " + level + ".");
+        tail("Level " + level + ".");
     }
 
     // ================================================================================= the picks
