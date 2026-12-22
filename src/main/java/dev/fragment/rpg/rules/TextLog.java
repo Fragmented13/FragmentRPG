@@ -67,7 +67,7 @@ public final class TextLog implements FightLog {
 
     @Override
     public void miss(Roll roll, Roll.Reading r) {
-        out.accept("  " + roll.actor.name + " " + roll.skill.name + " " + r.target.name + ": rolls " + rolls(roll, r) + ", needs " + r.need() + ": a miss");
+        out.accept("  " + roll.actor.name + " " + roll.skill.label() + " " + r.target.name + ": rolls " + rolls(roll, r) + ", needs " + r.need() + ": a miss");
     }
 
     @Override
@@ -77,7 +77,7 @@ public final class TextLog implements FightLog {
 
     @Override
     public void hit(Roll roll, Roll.Reading r, int damage, double soaked, boolean sidestepped, boolean smitten, boolean paintedCrit, double more) {
-        out.accept("  " + roll.actor.name + " " + roll.skill.name + " " + r.target.name + ": rolls " + rolls(roll, r) + ", needs " + r.need() + ": "
+        out.accept("  " + roll.actor.name + " " + roll.skill.label() + " " + r.target.name + ": rolls " + rolls(roll, r) + ", needs " + r.need() + ": "
                 + (paintedCrit ? "crit (painted)" : Dice.WORD[r.degree]) + (sidestepped ? ", sidestepped: a graze" : "") + (smitten ? ", smitten" : "")
                 + (more != 0 ? ", " + Math.round(100 * more) + "% more" : "") + " for " + damage + " (" + r.target.hp + " left)");
     }
@@ -100,9 +100,9 @@ public final class TextLog implements FightLog {
     @Override
     public void hit(Roll roll, Roll.Reading r, int damage, double soaked, boolean sidestepped, boolean smitten, boolean paintedCrit,
                     double more, boolean reactedCrit, boolean guarded) {
-        out.accept("  " + roll.actor.name + " " + roll.skill.name + " " + r.target.name + ": rolls " + rolls(roll, r) + ", needs " + r.need() + ": "
-                + (paintedCrit ? "crit (painted)" : reactedCrit ? "crit" : Dice.WORD[r.degree]) + (guarded ? ", guarded: a graze" : "")
-                + (sidestepped ? ", sidestepped: a graze" : "") + (smitten ? ", smitten" : "")
+        out.accept("  " + roll.actor.name + " " + roll.skill.label() + " " + r.target.name + ": rolls " + rolls(roll, r) + ", needs " + r.need() + ": "
+                + (paintedCrit ? "crit (painted)" : reactedCrit ? "crit" : Dice.WORD[r.degree]) + (r.haven ? ", in the haven: a graze" : guarded ? ", guarded: a graze" : "")
+                + (sidestepped ? ", sidestepped: a graze" : "") + (smitten ? ", smitten" : "") + (r.splash ? ", a splash" : "")
                 + (more != 0 ? ", " + Math.round(100 * more) + "% more" : "") + " for " + damage + " (" + r.target.hp + " left)");
     }
 
@@ -170,7 +170,7 @@ public final class TextLog implements FightLog {
 
     @Override
     public void frozen(Roll roll) {
-        out.accept("  " + roll.actor.name + " " + roll.skill.name + ": rolls " + roll.diceText() + ", chilled by the Ice Mage: frozen, the action is lost");
+        out.accept("  " + roll.actor.name + " " + roll.skill.label() + ": rolls " + roll.diceText() + ", chilled by the Ice Mage: frozen, the action is lost");
     }
 
     @Override
@@ -190,7 +190,7 @@ public final class TextLog implements FightLog {
 
     @Override
     public void held(Roll roll, Roll.Reading r, boolean cowers) {
-        out.accept("  " + roll.actor.name + " " + roll.skill.name + " " + r.target.name + ": rolls " + roll.diceText() + ", needs " + r.need() + ": "
+        out.accept("  " + roll.actor.name + " " + roll.skill.label() + " " + r.target.name + ": rolls " + roll.diceText() + ", needs " + r.need() + ": "
                 + (cowers ? "it cowers" : "it stands"));
     }
 
@@ -282,5 +282,10 @@ public final class TextLog implements FightLog {
     @Override
     public void chantCut(Unit witch, Skill chant) {
         out.accept("  " + witch.name + "'s Chant is cancelled");
+    }
+
+    @Override
+    public void grew(dev.fragment.rpg.rules.growth.Grew e) {
+        if (e.line() != null) out.accept(e.line());
     }
 }

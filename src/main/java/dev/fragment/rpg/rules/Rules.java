@@ -282,6 +282,19 @@ public final class Rules {
      */
     public int SEER_LOW, SEER_HIGH;
 
+    /**
+     * Growth, the second version ({@link dev.fragment.rpg.rules.growth.Growth}; Claude's call of Dec 21): 2, forms, cards, knots
+     * and trophies in place of CARDS' pool and evolutions; 0, nothing of it is called. GROW_FORMS, GROW_CARDS, GROW_PLAIN 0:
+     * none is taken, for measuring. FORCE: the simulated player's forms and cards ("Fireball:Meteor,Twin Flame:3").
+     */
+    public int GROWTH, GROW_FORMS, GROW_CARDS, GROW_PLAIN;
+    public String FORCE;
+
+    /** Is growth's second version played? */
+    public boolean grows() {
+        return GROWTH != 0;
+    }
+
     // enemies
     public EnemyKind NORMAL, MINIBOSS, BOSS;
     /** ACT_STEP: more health each act after the first; ACT_HP on top of it; ACT_DMG: more damage each act. */
@@ -402,6 +415,11 @@ public final class Rules {
         if (!put(name.substring(0, dot), o)) throw new IllegalArgumentException("no rule is named " + name);
     }
 
+    /** ... and a rule that is a word (FORCE). */
+    public void set(String name, String word) {
+        if (!put(name, new com.google.gson.JsonPrimitive(word))) throw new IllegalArgumentException("no rule is named " + name);
+    }
+
     public Rules copy() {
         Rules c = new Rules();
         try {
@@ -432,6 +450,7 @@ public final class Rules {
             if (t == int.class) f.setInt(this, Json.whole(v, name));
             else if (t == double.class) f.setDouble(this, v.getAsDouble());
             else if (t == int[].class) f.set(this, Json.wholes(v, name));
+            else if (t == String.class) f.set(this, v.getAsString());
             else if (t == EnemyKind.class) {
                 if (!v.isJsonObject()) throw new IllegalArgumentException(name + " must be an object with hp, dmg, enrage");
                 EnemyKind kind = f.get(this) == null ? new EnemyKind() : (EnemyKind) f.get(this);
