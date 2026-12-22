@@ -555,7 +555,7 @@ class UiMarkupTest {
         ids.add("RpgXTryIn");
         int seen = 0;
         try (Stream<Path> files = Files.list(JAVA)) {
-            for (Path p : (Iterable<Path>) files.filter(f -> f.toString().endsWith(".java"))::iterator) {
+            for (Path p : (Iterable<Path>) files.filter(f -> f.toString().endsWith(".java") && !f.endsWith("WayHud.java"))::iterator) {       // the walk's own panels: WayHudTest
                 Matcher m = Pattern.compile("\"#(Rpg[A-Za-z0-9]*)[.\"]").matcher(Files.readString(p, StandardCharsets.UTF_8));
                 while (m.find()) {
                     String name = m.group(1);

@@ -515,7 +515,7 @@ final class OnFoot implements Questions.Host {
 
     /** He has come to what waits: true if that moved the journey on. What asks for more than coming (enemies, a chest) is walking's. */
     private boolean came(Guide.Out g) {
-        if (g.way() >= 0 && journey.step() == Journey.Step.FORK && g.way() < journey.fork().ways().size()) {
+        if (g.way() >= 0 && journey.step() == Journey.Step.FORK && site != null && g.way() < journey.fork().ways().size()) {     // its signs stand: a mouth is a way
             card(null);
             log("takes way %d, %s", g.way() + 1, journey.fork().ways().get(g.way()).sign());
             mouthWay = guide.routeWay(g.way());

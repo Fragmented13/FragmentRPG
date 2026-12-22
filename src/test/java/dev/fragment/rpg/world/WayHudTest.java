@@ -37,10 +37,28 @@ class WayHudTest {
     private static final Set<String> PROPERTIES = Set.of("Anchor", "Visible", "Text", "Background");
     /** The constructs of our files the client has been seen to take: elements, their keys, the keys of a style and of a 9-slice (tech notes, check 11; Ribbon.ui, Rail.ui). */
     private static final Set<String> SEEN = Set.of("Group", "Label", "Anchor", "LayoutMode", "Full", "Background", "Visible", "Style", "Text", "Left", "Top", "Right", "Bottom", "Width", "Height",
-            "TexturePath", "Border", "FontSize", "TextColor", "OutlineColor", "RenderBold", "HorizontalAlignment", "VerticalAlignment", "Center", "Start", "true", "false");
+            "TexturePath", "Border", "FontSize", "TextColor", "OutlineColor", "RenderBold", "HorizontalAlignment", "VerticalAlignment", "Center", "true", "false");
 
     private static String markup() throws IOException {
-        return Files.readString(DIR.resolve(WayHud.FILE), StandardCharsets.UTF_8).replaceAll("//[^\n]*", "");
+        StringBuilder all = new StringBuilder();
+        for (String f : WayHud.FILES) all.append(Files.readString(DIR.resolve(f), StandardCharsets.UTF_8).replaceAll("//[^\n]*", ""));
+        return all.toString();
+    }
+
+    /** Every panel the client has been seen to take has one element at its root; a file with two is a thing nobody has tried. */
+    @Test
+    void aFileHasOneRoot() throws IOException {
+        for (String f : WayHud.FILES) {
+            int depth = 0, roots = 0;
+            for (char c : Files.readString(DIR.resolve(f), StandardCharsets.UTF_8).replaceAll("//[^\n]*", "").toCharArray()) {
+                if (c == '{' && depth++ == 0) roots++;
+                if (c == '}') depth--;
+            }
+            assertEquals(1, roots, f);
+        }
+        try (java.util.stream.Stream<Path> s = Files.list(DIR)) {
+            assertEquals(Set.of(WayHud.FILES), s.map(p -> p.getFileName().toString()).filter(n -> n.endsWith(".ui")).collect(java.util.stream.Collectors.toSet()));
+        }
     }
 
     @Test

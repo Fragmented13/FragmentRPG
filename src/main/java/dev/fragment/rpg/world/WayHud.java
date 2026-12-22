@@ -22,7 +22,9 @@ import java.util.List;
  * changed is sent, once a tick at the most.
  */
 final class WayHud extends CustomUIHud {
-    static final String KEY = "FragmentRPG:Way", DIR = "Hud/FragmentRPG/Way/", FILE = "Way.ui";
+    static final String KEY = "FragmentRPG:Way", DIR = "Hud/FragmentRPG/Way/";
+    /** One root a file, as in every panel the client has been seen to take. */
+    static final String[] FILES = {"Mark.ui", "Line.ui", "Told.ui", "Hand.ui"};
     /** The client draws its text this much wider than the face's own measure (the interface lane, measured on five labels). */
     private static final double WIDER = 1.02;
     /** How long a new line's plate is lit, ms. */
@@ -70,7 +72,7 @@ final class WayHud extends CustomUIHud {
 
     @Override
     protected void build(UICommandBuilder b) {
-        b.append(DIR + FILE);
+        for (String f : FILES) b.append(DIR + f);
     }
 
     /** How wide a text is drawn at a size. */
