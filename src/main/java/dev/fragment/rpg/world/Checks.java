@@ -67,6 +67,8 @@ final class Checks {
         boolean lit;
         /** The run slowed time (check 18 stop), for the player alone or for the world: it runs at 1 again when the run ends. */
         boolean slowed, slowedWorld;
+        /** What gives back what the run shows by itself (check 23: the ground), as it ends or is stopped. */
+        Runnable end;
         /** The run moved the player's own character (check 18 hero): where it stood, to be put back there. */
         Vector3d home;
 
@@ -161,8 +163,10 @@ final class Checks {
             case 20 -> twenty(r, store, ref);
             case 21 -> twentyOne(r, arg, more);
             case 22 -> twentyTwo(r, arg);
+            case StageCheck.N -> StageCheck.run(r, arg, more);
+            case PageCheck.N -> PageCheck.run(r, store, ref);
             case STAGE -> stage(r, store, ref, arg, more);
-            default -> "The checks are 1 to 11 (12 and 13 are not built), 14 and 16 to 22.";
+            default -> "The checks are 1 to 11 (12 and 13 are not built), 14, 16 to 23, 25, 26 and 30.";
         };
     }
 
@@ -231,11 +235,8 @@ final class Checks {
 
     /** The bar's cell a place of a picture 1920 by 1080 is on, as the markup lays the bar: "cell 3", or "no cell". */
     static String cellAt(double px, double py) {
-        int top = 1080 - BattleHud.BAR_H + BattleHud.CELL_TOP;
-        for (int i = 0; i < BattleHud.KEYS; i++) {
-            int left = (1920 - BattleHud.BAR_W) / 2 + BattleHud.cellLeft(i);
-            if (px >= left && px < left + BattleHud.CELL && py >= top && py < top + BattleHud.CELL) return "cell " + (i + 1);
-        }
+        Kit kit = Kit.load();
+        for (int i = 0; i < BattleHud.KEYS; i++) if (Input.in(kit.places.screen("RpgK" + i), px, py)) return "cell " + (i + 1);
         return "no cell";
     }
 
@@ -245,6 +246,11 @@ final class Checks {
             if (ref != null && ref.isValid()) store.removeEntity(ref, RemoveReason.REMOVE);
         }
         r.spawned.clear();
+        if (r.end != null) {
+            Runnable end = r.end;
+            r.end = null;
+            end.run();
+        }
         if (r.hud != null) r.hud.remove(store);
         if (r.eye != null) new BattleCamera(r.player).reset();
         if (r.slowed) {
@@ -287,7 +293,9 @@ final class Checks {
     static Ref<EntityStore> spawn(Run r, String role, Vector3d at, float yaw, String label) {
         Store<EntityStore> store = r.store();
         // dressed as a fight dresses it (Battle.spawnAs: the Ghoul in its stand)
-        Ref<EntityStore> ref = Battle.spawnAs(store, role, RpgPlugin.get().look().modelOf(role), new Vector3d(at), new Rotation3f(0f, yaw, 0f));
+        Look.UnitLook worn = RpgPlugin.get().look().dressed(role);
+        Ref<EntityStore> ref = Battle.spawnAs(store, role, worn == null ? null : worn.model(), worn == null ? 0 : worn.scale(),
+                new Vector3d(at).add(0, worn == null ? 0 : worn.lift(), 0), new Rotation3f(0f, yaw, 0f));
         if (ref == null) {
             log(r.n, "could not spawn %s", role);
             return null;
@@ -732,7 +740,7 @@ final class Checks {
         if (p == null) return "Could not find you as a player.";
         Look look = RpgPlugin.get().look();
         Kit kit = RpgPlugin.get().kit();
-        BattleHud hud = new BattleHud(r.player, kit);
+        BattleHud hud = new BattleHud(r.player, kit, false);
         r.hud = CheckHud.battle(p, r.player, hud);
         Vector3d[] o = CameraCue.overviewShot(r.arena, look);
         r.eye = o[0];
@@ -741,20 +749,20 @@ final class Checks {
         UICommandBuilder cmd = new UICommandBuilder();
         List<BattleHud.Pennant> order = new ArrayList<>();
         for (String mark : new String[]{"Face_Mage", "Mark_Bear", "Mark_Wolf", "Mark_Skull"}) order.add(new BattleHud.Pennant(BattleHud.Face.piece(mark), !mark.equals("Face_Mage") && !mark.equals("Mark_Bear"), false));
-        BattleHud.rail(cmd, kit, 1, order, 0, "YOUR TURN", BattleHud.Pics.NONE);
-        BattleHud.partyRow(cmd, kit, 0, 1, true, true, "check 19", "Hero", 3, BattleHud.Face.piece("Face_Mage"), true, BattleHud.Pics.NONE);
+        BattleHud.rail(cmd, kit, 1, order, 0, "check 19", BattleHud.Pics.NONE);
+        BattleHud.partyRow(cmd, kit, 0, 1, true, true, "check 19", "", BattleHud.Face.piece("Face_Mage"), true, BattleHud.Pics.NONE);
         BattleHud.partyHp(cmd, kit, 0, 54, 54);
         BattleHud.partyMana(cmd, kit, 0, 64, 64);
-        BattleHud.barAt(cmd, BattleHud.BAR_IN);
+        BattleHud.barAt(cmd, kit, BattleHud.BAR_IN);
         BattleHud.barShown(cmd, true);
         for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, CHECK8[i], false);
         hud.send(cmd);
         r.clicks = true;
         r.self = ref;
         StringBuilder lefts = new StringBuilder();
-        for (int i = 0; i < BattleHud.KEYS; i++) lefts.append(i == 0 ? "" : ", ").append((1920 - BattleHud.BAR_W) / 2 + BattleHud.cellLeft(i));
+        for (int i = 0; i < BattleHud.KEYS; i++) lefts.append(i == 0 ? "" : ", ").append(kit.places.screen("RpgK" + i)[0]);
         log(19, "the bar as the markup lays it in a picture 1920 by 1080: nine cells %d px square, their tops at row %d, their lefts at columns %s",
-                BattleHud.CELL, 1080 - BattleHud.BAR_H + BattleHud.CELL_TOP, lefts);
+                kit.places.at("RpgK0").w(), kit.places.screen("RpgK0")[1], lefts);
         long[] last = {0};
         r.everyTick = () -> {
             long now = System.currentTimeMillis();
@@ -845,7 +853,7 @@ final class Checks {
             if (u != null) units.add(u);
         }
         Kit kit = RpgPlugin.get().kit();
-        BattleHud hud = new BattleHud(r.player, kit);
+        BattleHud hud = new BattleHud(r.player, kit, false);
         p.getHudManager().addCustomHud(r.player, hud);
         r.hud = CheckHud.wrap(hud);
         // the pennants the rail turns over every tick: the Mage's mark and seven plain marks (no AssetImage here, so a
@@ -866,14 +874,13 @@ final class Checks {
             List<BattleHud.Pennant> order = new ArrayList<>();
             for (int i = 0; i < marks.length; i++) order.add(new BattleHud.Pennant(BattleHud.Face.piece(marks[i]), i >= 2, i < (tick / 10) % 8));
             BattleHud.rail(cmd, kit, 1 + tick / 80, order, (tick / 10) % 8, "ACTING", BattleHud.Pics.NONE);
-            BattleHud.partyRow(cmd, kit, 0, 1, true, tick % 20 < 10, "check 8", "Hero", 3, BattleHud.Face.piece("Face_Mage"), true,
-                    BattleHud.Pics.NONE);
+            BattleHud.partyRow(cmd, kit, 0, 1, true, tick % 20 < 10, "check 8", "", BattleHud.Face.piece("Face_Mage"), true, BattleHud.Pics.NONE);
             BattleHud.partyLoss(cmd, kit, 0, 60, 60);
             BattleHud.partyHp(cmd, kit, 0, tick % 60, 60);
             BattleHud.partyMana(cmd, kit, 0, (tick * 3) % 64, 64);
-            BattleHud.partyCharge(cmd, kit, 0, (tick * 2) % 100);
+            BattleHud.partyCharge(cmd, 0, (tick * 2) % 100);
             if (tick == 0) {
-                BattleHud.barAt(cmd, BattleHud.BAR_IN);
+                BattleHud.barAt(cmd, kit, BattleHud.BAR_IN);
                 BattleHud.barShown(cmd, true);
                 for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, CHECK8[i], false);
             }
@@ -1920,7 +1927,7 @@ final class Checks {
         try {
             com.hypixel.hytale.server.core.entity.entities.Player p = store.getComponent(ref, com.hypixel.hytale.server.core.entity.entities.Player.getComponentType());
             if (p != null) {
-                BattleHud hud = new BattleHud(r.player, RpgPlugin.get().kit());
+                BattleHud hud = new BattleHud(r.player, RpgPlugin.get().kit(), false);
                 r.hud = CheckHud.battle(p, r.player, hud);
                 UICommandBuilder cmd = new UICommandBuilder();
                 StagePicture.turn(cmd, RpgPlugin.get().kit(), look, names, classes, hero);
@@ -2147,7 +2154,10 @@ final class Checks {
                 + "20 FragmentRPG's own key bindings (0.8.1): press the number keys, each twice, and every press the server sees is logged; "
                 + "21 <role> <clip> [clip ...]: a held creature of that role plays each of the game's clips named, 2.5 s apart, its name over it "
                 + "(a set of the model, as Threaten or HurtHeavy, or Set:Clip of an item set, as Skeleton_Bow:ShootCharging); "
-                + "22 [a class | a name | band]: the band's people side by side, each beat of a fight in turn, its clip over their heads";
+                + "22 [a class | a name | band]: the band's people side by side, each beat of a fight in turn, its clip over their heads; 23 ground [word] | worn [word] | mote [word]: the stage's parts without a fight, each named: what the ground can be shown as, what a body can wear, what flies from body to body; "
+                + "25 [brute | chieftain] [enters | told | half | falls | won | lost | opens ...]: a boss's moments one after another, nothing fought; "
+                + "26 <an evolution | a spell | a class | all>: the evolutions one after another, each in a short take on enemies that stand there for it"
+                + PageCheck.ABOUT;
     }
 
     static void tell(PlayerRef p, String s) {

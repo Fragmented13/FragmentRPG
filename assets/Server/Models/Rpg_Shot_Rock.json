@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Shot_Rock.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Shot_Rock_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.6,
+      "Y": -1.6,
+      "Z": -1.6
+    },
+    "Max": {
+      "X": 1.6,
+      "Y": 2.4,
+      "Z": 1.6
+    }
+  },
+  "AnimationSets": {
+    "Loop": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Shot_Rock/Loop.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

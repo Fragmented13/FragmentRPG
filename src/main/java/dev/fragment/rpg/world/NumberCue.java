@@ -40,6 +40,10 @@ final class NumberCue {
             default -> null;
         };
         if (shown == null) return;
+        if (b.look.ownNumbers()) {
+            ours(b, c, u, amount, said, now);
+            return;
+        }
         boolean hurt = c.what.equals("damage") || c.what.equals("graze") || c.what.equals("crit") || c.what.equals("burn") || c.what.equals("struck");
         if (u.player || !u.live() || !hurt) {
             int row = b.partyIndex(u);
@@ -60,6 +64,45 @@ final class NumberCue {
             DamageSystems.executeDamage(u.ref, b.store(), new Damage(source(b.player.getReference()), cause, amount));
         } catch (RuntimeException e) {
             Quiet.once("a damage number", e);
+        }
+        if (c.what.equals("crit")) EffectCue.particle(b, b.look.effect("crit", null), EffectCue.chest(u), 0f);
+    }
+
+    /**
+     * look.json kit.numbers "hud": the interface draws the number and its word over the body, larger than the game's own (Pops).
+     * An enemy still takes the damage for real, so that its body answers it, but from nobody: the game shows a number only to
+     * the player who caused the damage, so it shows none.
+     */
+    private static void ours(Battle b, Cue c, BattleUnit u, int amount, String said, long now) {
+        boolean mine = b.partyIndex(u) >= 0;
+        // "Crit 19" is a word and the die: the die stands on the ribbon, so the word alone stands over the body
+        String word = said == null ? null : said.replaceAll("\\s+\\d+$", "");
+        Pops.Tone tone = switch (c.what) {
+            case "crit" -> mine ? Pops.Tone.HURT_CRIT : Pops.Tone.CRIT;
+            case "damage", "struck" -> mine ? Pops.Tone.HURT : Pops.Tone.HIT;
+            case "graze" -> mine ? Pops.Tone.HURT_GRAZE : Pops.Tone.GRAZE;
+            case "burn" -> mine ? Pops.Tone.HURT_GRAZE : Pops.Tone.BURN;
+            case "heal" -> Pops.Tone.HEAL;
+            default -> null;
+        };
+        String number = tone == null || amount <= 0 ? null : c.what.equals("heal") ? "+" + amount : c.what.equals("crit") ? amount + "!" : Integer.toString(amount);
+        String hex = c.what.equals("crit") ? BattleHud.SIG : c.what.equals("heal") ? BattleHud.GREEN : BattleHud.INK;
+        if (word == null) word = switch (c.what) {
+            case "crit" -> "Critical hit";
+            case "miss" -> "Miss";
+            case "steady" -> "Steady";
+            case "burn" -> "Burn";
+            default -> null;
+        };
+        if (number == null && word == null) return;
+        b.pops.show(u, tone == null ? Pops.Tone.HIT : tone, number, word == null ? null : Deck.cap(word), hex, now, c.lasts > 0 && number == null ? Math.max(POP_MS, c.lasts) : POP_MS);
+        if (u.live() && !u.player && c.what.equals("heal")) EffectCue.particle(b, b.look.effect("heal", null), EffectCue.chest(u), 0.8f);
+        if (mine || !u.live() || number == null || c.what.equals("heal")) return;
+        try {
+            DamageCause cause = DamageCause.getAssetMap().getAsset(b.look.cause(c.what.equals("burn") ? "burn" : c.text));
+            DamageSystems.executeDamage(u.ref, b.store(), new Damage(Damage.NULL_SOURCE, cause == null ? DamageCause.PHYSICAL : cause, amount));
+        } catch (RuntimeException e) {
+            Quiet.once("a blow on a body", e);
         }
         if (c.what.equals("crit")) EffectCue.particle(b, b.look.effect("crit", null), EffectCue.chest(u), 0f);
     }
@@ -105,18 +148,8 @@ final class NumberCue {
         }
     }
 
-    /** A number on a party member's row, gone again a moment later. */
+    /** A number over a party member whose own body the game shows none for, gone again a moment later (kit.numbers "game"). */
     static void pop(Battle b, int row, String text, String hex, long now) {
-        UICommandBuilder cmd = new UICommandBuilder();
-        BattleHud.partyPop(cmd, row, text, hex);
-        b.hud.send(cmd);
-        long until = now + POP_MS;
-        b.runners.add(t -> {
-            if (t < until) return true;
-            UICommandBuilder off = new UICommandBuilder();
-            BattleHud.partyPop(off, row, "", null);
-            b.hud.send(off);
-            return false;
-        });
+        b.pops.show(b.party.get(row), Pops.Tone.HURT, null, text, hex, now, POP_MS);
     }
 }

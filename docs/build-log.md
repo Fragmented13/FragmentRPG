@@ -4027,3 +4027,80 @@ stand-in is the fall-back. `/rpg check 22 [name | class | band]`. Six pieces of 
 9,760,288 bytes, the same on the PC. Validation boot exit 0, no FAIL (one SEVERE of the server's own chunk storage as it closed); full boot on a
 copy of RPGTEST exit 0. Every world closed, so **installed at 21:12 Central**, 0.6.0 moved to `old_versions/`. Tested, booted, installed: yes. The
 band in a fight: not seen by anyone yet.
+
+## 2026-12-21, 21:12 to 22:20 Central: he plays the first run on foot; a stop at the usage limit
+
+**His words.** 21:17, with six screenshots of 0.6.1 (the ten in check 22, Otto's swing, a coop fight), and 21:20: "if you could also work on
+updating the ui and all that, also a thing i would like to note is i dont like how you wrote the descriptions, for me it seems to little or too
+much. not enough explain or over complicating". 21:26: "could you swarm i dont mind the usage it actually lets me do other things". 21:41: "i
+think something i would like is that the characters are on the younger side, and the females more "attractive" the the guys also on the younger
+side maybe some in 30s. i was thinking more of the heros kind of just meeting each other for the first time hense they start lvl 1 maybe meet up a
+few times but i was thinking more they that the opportunity was right and fate led them together. sense this is like more fantasy i was thinking
+older times where people didnt live as long you know. i left world you can now". 22:10: "usage almost out if you want to get to a good stopping
+point".
+
+**Installed in his game.** 0.6.2 at 21:44 (`4cff0c5`, sha256 `161c337b...`, 535 tests: ten landings of our own, the lands' edge). **0.7.0 at 21:57**
+(`783ef2b`, sha256 `4b0f1087...1a744f0322`, 565 tests, both boots clean): `/rpg journey [new | back]`, the first slice of a run on foot, with the
+journey's rules in Java held to the model on 50 seeds.
+
+**He played it at once** (21:58 to 22:05, `Saves/RPGTEST/logs/2026-12-21_21-58-25_server.log`), and it worked for a real player on the first try:
+gate, three sleepers ahead, an ambush (the Ghoul staggered), a fight won in 4 rounds and 92 s, the fork, the Cold Forge event, the Watch Ruin with
+two finds, level 2, four cards, the night. **There it lost him**: he walked past the camp and through five more clearings, then left. A step that
+waits must show where: a goal line that names it, a mark seen from afar, the road closed ahead, the band walking to the fire. That is the first
+thing to mend (the message to `onfoot` is in its lane; the work had just begun). Before that he lost a coop fight in 3 rounds (106 s).
+
+**Calls made (Claude's, Dec 21).** Every description says in one or two plain sentences what happens, with the real number (`rpg/words.json`,
+332 texts, written by hand; the rule stands in the swarm's BRIEF.md); the status `buffet` is called Exposed, ranks are front row and back row. An
+evolution keeps its spell's full strength and adds something. The band is ten grown people of 22 to 34 who meet as strangers at the gate; all looks
+and all texts redone. No skipping a card, one "look again" a land. Growth's Java runs a fight on a thread that hands over. The last boss is
+freed, not killed.
+
+**The machine went down once** (21:43, too many Mavens at once on 8 GB): `mvn` in this workspace is a wrapper now that lets two run at a time.
+
+**Stopped at 22:11**, thirteen agents at once, everything they had committed as it stood (commits "wip: saved as it stood", not compiled or tested).
+
+**0.7.1, installed at 22:22 Central**: over 0.7.0 the young band (`lane/d-heroes` 29d3cff) and the stage's ground, worn things and motes
+(`lane/a2-hits` 217f311, `/rpg check 23 ground | worn | mote`). 586 tests, 0 failures; sha256
+`cfcfc6e50ed7a53f82e81eff8b51b93db5f5dda189a3e3b25148d59cd5fdb72a`, 10,677,020 bytes, the same on the PC; validation boot exit 0, no FAIL; full
+boot exit 0. Not seen in his game.
+
+**A mistake of mine**: `lane/c-road` was merged at a commit marked wip (c2ab8e7), whose texts had changed and whose fixtures had not: five tests
+failed. The merge is taken back out (`e9ef14a`, a revert). When that lane is finished, its merge needs the revert reverted first
+(`git revert e9ef14a`), or git will think its work is already in.
+
+## 2026-12-22, 06:12 to 09:08 Central: the lanes come home while he flies; his words on the first run on foot
+
+**His words.** 06:12: "Alright continue, but no pc so do what you can, how do you feel, think its going good? Need to do more research more references?
+Anything you need go ahead and do that. You can swarm am abou too take off in airplane so I wont be available". 08:04, after 0.7.0: "the map was great
+visualy and all that the path I think could be a few blocks wider and the areas that have events/fights could be more flat I've seen some where they are
+on a kind of hily area. The flights are also pretty hard like I did taunt and my guy was killed in 3 hits, the enemy archer also seemed kind if io
+always targeting my mage and healer and in like 2 shots they would die." 08:08: Claude Duet should help too (his tab "hytale rpg"): there is no way
+from here into Duet; he was given a text to paste, and the branch `duet/loot` holds a page for it (`docs/duet/README.md`): the loot's rules, Python only.
+
+**He is right about the fights, and it was measured**: on the journey as he played it one plain arrow took 77% of a Mage's full health in the first
+land, a Heavy Swing 90% of a Warrior's; the archer aimed at the Mage or the Healer three times out of four (`AIM_BACK`: the weakest of the back row).
+The clear rate (86% simulated) had hidden it, since the simulated player guards perfectly. **The target is new** (Claude's call): sizes first (a plain
+blow 28 to 33% of the Mage, 13 to 16% of the Tank; from full to down in one round in under 2% of fights; 4.5 to 6 rounds), then 85 to 90% of
+whole journeys for four heroes in the simulator. No enemy aims at the same hero twice running (`AIM_SPREAD`).
+
+**Research** (his question; two topics, one page in the design doc's "Tools and research"): what waits must be said by several cues at once, warm tall
+light means "this is next" and nothing else, a prompt has eight words at most.
+
+**Merged into `main`** (`ef6e4d1`, whole suite with TablesTest: 898 tests, 0 failures):
+
+| Lane | What came |
+|---|---|
+| `lane/c-road` | The journey's texts, a line that says what to do at every step (`Journey.todo()`); growth 2 on the journey in the model; **the enemies of three lands in Java** (`rules.foes`, `FOES=2`, off): 36 creatures, 30 tricks, 42 rooms, equal to the model on 68 scenes and 194,513 log lines |
+| `lane/b-cards` | Growth 2 closed: 92 evolutions, 50 cards, 15 pairs, 8 trophies; every sentence of `words.json` held to the data (`check_words.py`); 47 sentences shortened by the lead |
+| `lane/b-java` | **Growth 2 in Java**: all five classes in fights (410 scenes), whole runs (50 seeds) and journeys, equal to the model line for line; off (`GROWTH`) |
+| `lane/d-enemies` | The enemies' model (36 creatures, two sentences each, `docs/design/enemies.md`) |
+| `lane/e-voice` | Three strangers at the gate, first talks at the fire, a caption with a face in fights and on foot (`/rpg voice`) |
+| `lane/a3-hud` | **The new fight interface**: thinned kit, the ten faces drawn by us, the move card in plain sentences, marks over the enemies (what, how hard, at whom); 40 scenes at three sizes, 0 faults |
+
+Not merged yet: `lane/c-foot` (230f08b, done: a light, a mark with the steps to go, a line, the road held shut, the band leading; waits for the land),
+`lane/c-land` (wider road and flat stops in hand), `lane/a5-bosses`, `lane/a6-forms` (new: the evolutions' own looks), `lane/a3-hud-part2` (the picks).
+
+**The machine**: two cores for nine agents (load 17). `mvn` here serves first come, first served since 08:05, and leaves `TablesTest` (60% of the suite) to the
+lead (`RPG_FULL=1`). The old agents could not be resumed after the night; new ones were started from written prompts (`prompts/dec22/`). The usage window
+closed at 09:08; everything in hand was saved as wip commits; a check-in woke the session at 11:20 and the agents went on.
+

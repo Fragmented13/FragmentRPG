@@ -28,7 +28,7 @@ class InputActionsTest {
             words.put("fragmentrpg." + line.substring(0, eq).trim(), line.substring(eq + 1).trim());
         }
         try (var files = Files.list(Path.of("assets/Server/InputActions"))) {
-            assertEquals(BattleHud.KEYS, files.count(), "a binding for each cell and no other");
+            assertEquals(BattleHud.KEYS + 1, files.count(), "a binding for each cell, the one that uses what is near on a journey, and no other");
         }
         for (int n = 1; n <= BattleHud.KEYS; n++) {
             String id = RpgPlugin.INPUT + "Cell" + n;

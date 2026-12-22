@@ -62,7 +62,11 @@ The fixtures beside the tables, in `rules/traces/d20/` (made from the repository
 | `run_lines_econ.txt` | `python3 rules/tools/run_lines_d20.py 100 SET=play GOLD=1 DOORS=2 parties=coop,solo` (the potions column counts potions bought, free or paid; made again at E2's Step 0, as the row above) |
 | `run_log_events.txt` | `python3 rules/tools/run_log_set_d20.py GOLD=1 DOORS=2 EVENTS=1 seeds=1,2`: events on the road behind their key (E2, Dec 17), roll by roll: each event met, the answer taken, the roller, the helper and the help die, a flip, the degree and what it did (one line, `the road:`), and the next fight's words played there (a creature that joins, an elite, an ambush, `starts with` lines). The model's alone until a Java step ports the events (`rules/content/events.json`) |
 | `run_lines_events.txt` | `python3 rules/tools/run_lines_d20.py 100 SET=play GOLD=1 DOORS=2 EVENTS=1 parties=coop,solo` |
+| `run_log_foes.txt` | `python3 rules/tools/run_log_foes_d20.py`: every room of the enemies of three lands (`FOES=2`, Dec 22) played whole from full health, four heroes and one with allies, roll by roll, and what each trick did, counted (Java: `Sim foes play seeds=1`) |
+| `run_lines_foes.txt` | `python3 rules/tools/run_lines_d20.py 100 SET=play FOES=2 parties=coop,solo` |
 | `run_log.txt` | `python3 rules/tools/run_log_d20.py 1`: one whole run of each party, fight by fight and roll by roll |
+| `run_log_journey.txt` | `python3 rules/tools/run_log_journey_d20.py seeds=1-50`: fifty whole journeys on foot (`ROAD=2`, the set the game plays), four heroes, a line a step: what is in sight, how it was met, each fight's outcome, forks, places, events, each hero's night, picks and pay (Java: `Sim journey log seeds=1-50`; its `JourneyTest` holds it line for line). Written again on Dec 22: the numbers of Dec 21's last evening (pays, the pot, the anvil, the weight of a pack), and two who talk turn one die for each other in every fight, as the design has it (`RD.TALK=1`) |
+| `run_log_journey_rolls.txt` | `python3 rules/tools/run_log_journey_d20.py seeds=1,2 rolls=1`: two of them roll by roll (Java: `Sim journey log seeds=1,2 rolls=1`) |
 
 The Java simulator prints each of them too (`Sim`: `trace`, `lines`, `runlog`), so `diff` shows the first line
 where a port and the model part ways; `runlog 3` against `run_log_d20.py 3` is the quickest wide check (about
@@ -245,3 +249,31 @@ on seeds 4, 12, 14 and 51 (a lost action, a painted crit, free Strikes and a sha
 offer and every evolution printed. The Java rules print the same, character for character (`TablesTest`,
 `Sim runlog-cards`, given `Rules.play()`); the cards are `rules/content/cards.json`, copied by the exporter to
 `rpg/cards.json`, and the set is the model's `SETS[PLAY]`, written by the exporter to `rpg/play.json`.
+
+**Growth's second version, for the Java twin (`GROWTH=2`, Dec 22).** Four files, each written by a tool that also compares (`--check`);
+the Java rules (`rules.growth`) play them to the same result:
+
+| File | Written by | Holds | Java |
+|---|---|---|---|
+| `growth_scenes.jsonl` | `python3 rules/tools/growth_scenes_d20.py` | 412 scenes of the model's own checks (`check_growth_d20.py`), step by step: what was set by hand, the step, its dice, the log's lines, how every body stands after it | `GrowthScenesTest` |
+| `growth_runs.txt` | `python3 rules/tools/growth_runs_d20.py` | 160 whole runs, a line each: the party, the seed, how many lines the log has, the log's sha256 (16 digits), how it ended | `GrowthRunTest` |
+| `growth_journeys.txt` | the same | 80 whole journeys, roll by roll, in the same way (the lines of forms and trophies taken put last) | `GrowthRunTest` |
+| `growth_offers.jsonl` | the same | 600 offers of cards to heroes made by lot: the deal, two looks again, the wait for a knot, the simulated player's pick | `GrowthRunTest` |
+
+A run whose sum differs is read line by line: `python3 rules/tools/run_log_set_d20.py GROWTH=2 seeds=<n> parties=<party>` against
+`Sim runlog-set play GROWTH=2`; a journey with `run_log_journey_d20.py GROWTH=2 rolls=1` against `Sim journey log GROWTH=2 rolls=1`.
+
+**The enemies of three lands, scene by scene (`FOES=2`, Dec 22).** `foes_scenes.jsonl` is `python3 rules/tools/foes_scenes_d20.py`
+(`--check` compares): every scene of the model's own checks (`rules/tools/check_foes_d20.py`) written down step by step, on laid-out
+dice: what was set by hand, the step, its dice, the lines of the log, how every body stands after it with the state of its trick and the
+word on its plate, and whom each member reaches at what odds; its last lines are every creature's sentences at the first stage and the
+last. The Java rules play the same steps to the same lines and bodies (`rules.foes`, `FoesScenesTest`).
+
+**... and in whole runs and journeys against bands that grow (`GROWTH=2 FOES=2`, Dec 22).** `foes_runs.txt` and `foes_journeys.txt` are
+`python3 rules/tools/foes_runs_d20.py` (`--check` compares): 36 whole runs and 36 whole journeys of every four of the five classes, of a Mage
+alone and of a Ranger alone, every roll, each kept as its number of lines and its hash (`FoesRunTest`). A run whose hash differs is read line by
+line with the two commands that tool names.
+`foes_hits.txt`, from the same command, is `rules/tools/hits_d20.py`'s table on six journeys (what a plain and a told blow takes of each class,
+rounds, falls, from full to down in one round), move by move, with `AIM_SPREAD=1`: the Java table the enemies' numbers are set by is held to it.
+That table, for the five bands of four different classes, with the clear rate, the minutes and where journeys end:
+`mvn -o -q test-compile exec:java -Dexec.args="journey tune 2000 GROWTH=2 FOES=2 short"` (without `short`: land by land; `moves`: each move).

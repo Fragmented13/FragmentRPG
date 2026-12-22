@@ -1,13 +1,24 @@
 #!/usr/bin/env python3
-"""Lays out and paints the fight's interface from what the client would be sent: the .ui files tools/hud_ui.py wrote and
-the commands the Java sends (a scene written by src/test/.../world/HudScenes.java), at 1920 by 1080.
+"""Lays out and paints the interface from what the client would be sent, and FAILS what a player could not read: the .ui files
+tools/hud_ui.py wrote and the commands the Java sends (a scene written by src/test/.../world/HudScenes.java).
 
-    python3 tools/hud_proof.py <scene.json> <out.png> [backdrop.png] [--pics <folder>] [--boxes]
+    python3 tools/hud_proof.py <scene.json> [<out.png>] [backdrop.png] [--size 2560x1440] [--pics <folder>] [--boxes]
+    python3 tools/hud_proof.py <folder of scenes>            the checks alone, on every scene in it
 
-A proof of our own arithmetic (is every piece where the mock has it, does a name run into a bar), never of the client:
-the client's own rules for text, 9-slices and @2x files are only seen in the game. It reads the subset of the markup the
-generator writes: Group, Label and AssetImage; Anchor, LayoutMode Full and Left, Background as a colour, a texture or a
-9-slice, Visible, Text and Style. Anything else stops it, so a construct added to the generator is added here too.
+A unit of the markup is the window's height over 1080 (measured in his game, Dec 21), so a window of another shape is wider or
+narrower in units: --size 2559x1461 is his. Over 1080 the @2x textures are drawn, as the client draws them there.
+
+What fails a scene (exit 1), each with the element's name:
+    overlap     two of the things a screen is made of (rpg/hud.json pieces) lie over one another
+    covered     something drawn later lies over a text (a page's dark layers and a veil do so on purpose)
+    off         a piece leaves the screen
+    small       a text under 16 px
+    wide        a text wider than its box (the client's letters are 2 in a hundred wider than this font's: counted)
+    frame       a text's ink on the rim of the slab it stands in, or within two units of it
+A proof of our own arithmetic, never of the client: its own rules for text, 9-slices and @2x files are only seen in the game.
+It reads the subset of the markup the generator writes: Group, Label, AssetImage and Sprite (its first frame, or the one at
+--at seconds); Anchor, LayoutMode Full and Left, Background as a colour, a texture or a 9-slice, Visible, Text and Style.
+Anything else stops it, so a construct added to the generator is added here too.
 
 --pics: a folder OUTSIDE the repository holding the game's own pictures by file name (Wolf_Black.png ...), for the
 AssetImages; without it they show their fallback texture. A picture made with --pics shows Hytale's art: it is for
@@ -23,9 +34,17 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COMMON = os.path.join(ROOT, "assets", "Common")
 CUSTOM = os.path.join(COMMON, "UI", "Custom")
+RPG = os.path.join(ROOT, "src", "main", "resources", "rpg")
+KIT = json.load(open(os.path.join(RPG, "kit.json"), encoding="utf-8"))
+HUD = json.load(open(os.path.join(RPG, "hud.json"), encoding="utf-8"))
 W, H = 1920, 1080
 FONTS = ["/home/claude/fragment-fishing/fishlab/fonts/NunitoSans-Bold.ttf", "/usr/share/fonts/opentype/inter/Inter-Bold.otf"]
 FONT = next((f for f in FONTS if os.path.exists(f)), None)
+# a label without RenderBold: the same face's Regular, which lies outside the repository (OFL; npm's @fontsource/nunito-sans); else the bold
+PLAIN = next((f for f in ["/home/claude/.cache/fragment-rpg/fonts/NunitoSans-400.ttf"] if os.path.exists(f)), FONT)
+WIDER = 1.02                                                # the client's letters against this font's (five labels measured in his game)
+AIR = 2                                                     # units between a text's ink and the rim of its slab
+RIM = {"Slab": 4, "SlabGold": 4, "SlabFoe": 4, "SlabFoeOn": 4, "SlabAlly": 4, "SlabDim": 4, "Pill": 2, "PillWarn": 3, "Row": 1, "RowOn": 2, "Countdown": 4}
 
 
 # ----------------------------------------------------------------------------------------------------- the markup
@@ -82,7 +101,7 @@ def parse(text, base):
         if not m:
             raise SystemExit("not an element at: " + text[pos:pos + 60].replace("\n", " "))
         el = El(m.group(1), m.group(2), base)
-        if el.kind not in ("Group", "Label", "AssetImage"):
+        if el.kind not in ("Group", "Label", "AssetImage", "Sprite"):
             raise SystemExit("an element this proof does not know: " + el.kind)
         pos = m.end()
         while True:
@@ -155,8 +174,8 @@ def build(commands):
 
 # ----------------------------------------------------------------------------------------------------- the layout
 
-def font(px):
-    return ImageFont.truetype(FONT, max(6, int(round(px)))) if FONT else ImageFont.load_default()
+def font(px, bold=True):
+    return ImageFont.truetype(FONT if bold else PLAIN, max(6, int(round(px)))) if FONT else ImageFont.load_default()
 
 
 def shown_text(el):
@@ -166,9 +185,21 @@ def shown_text(el):
 
 def text_width(el):
     st = el.props.get("Style", {})
-    f = font(st.get("FontSize", 14))
+    f = font(st.get("FontSize", 14), st.get("RenderBold", False))
     t = shown_text(el)
-    return int(round(f.getlength(t) + st.get("LetterSpacing", 0) * max(0, len(t) - 1))) if t else 0
+    return int(round(f.getlength(t) * WIDER + st.get("LetterSpacing", 0) * max(0, len(t) - 1))) if t else 0
+
+
+def ink(el):
+    """Where a label's letters are, in units: {x0, y0, x1, y1}. The client centres the cap height in the box, as this does."""
+    st = el.props.get("Style", {})
+    f, t, (x, y, w, h) = font(st.get("FontSize", 14), st.get("RenderBold", False)), shown_text(el), el.rect
+    tw = text_width(el)
+    tx = x + {"Center": (w - tw) / 2, "End": w - tw}.get(st.get("HorizontalAlignment"), 0)
+    asc, desc = f.getmetrics()
+    ty = y + ((h - (asc + desc)) / 2 if st.get("VerticalAlignment") == "Center" else 0)
+    b = f.getbbox(t)
+    return tx, ty + b[1], tx + tw, ty + b[3]
 
 
 def span(lo, size, near, far, length):
@@ -230,14 +261,13 @@ def colour(s):
     return (v >> 16, (v >> 8) & 255, v & 255, int(round(255 * float(m.group(2) or 1))))
 
 
-def nine(im, border, w, h):
-    """im drawn w by h, its border kept and the rest stretched."""
-    b = min(border, w // 2, h // 2)
+def nine(im, border, w, h, k):
+    """im (k source px to a screen px at its border) drawn w by h, its border kept and the rest stretched."""
+    b = min(int(round(border * k[1])), w // 2, h // 2)
+    bs = int(round(border * k[0]))
     out = Image.new("RGBA", (max(1, w), max(1, h)), (0, 0, 0, 0))
-    sx = [0, border, im.width - border, im.width]
-    sy = [0, border, im.height - border, im.height]
-    dx = [0, b, w - b, w]
-    dy = [0, b, h - b, h]
+    sx, sy = [0, bs, im.width - bs, im.width], [0, bs, im.height - bs, im.height]
+    dx, dy = [0, b, w - b, w], [0, b, h - b, h]
     for i in range(3):
         for j in range(3):
             if dx[i + 1] <= dx[i] or dy[j + 1] <= dy[j] or sx[i + 1] <= sx[i] or sy[j + 1] <= sy[j]:
@@ -247,122 +277,217 @@ def nine(im, border, w, h):
     return out
 
 
-def texture(path):
-    if not os.path.exists(path):
-        raise SystemExit("no such texture: " + path)
-    return Image.open(path).convert("RGBA")
+_TEX = {}
 
 
-def paint(el, canvas, pics, boxes):
-    if el.props.get("Visible") is False:
-        return
-    x, y, w, h = el.rect
-    bg = el.props.get("Background")
-    if w > 0 and h > 0:
-        if isinstance(bg, dict):
-            canvas.alpha_composite(nine(texture(os.path.join(el.base, bg["TexturePath"])), bg.get("Border", 0), w, h), (x, y)) if in_view(x, y, w, h) else None
-        elif isinstance(bg, str) and bg.startswith("#"):
-            canvas.alpha_composite(Image.new("RGBA", (w, h), colour(bg)), (x, y)) if in_view(x, y, w, h) else None
-        elif isinstance(bg, str):
-            stamp(canvas, texture(os.path.join(el.base, bg)).resize((w, h), Image.LANCZOS), x, y)
-        if el.kind == "AssetImage":
-            asset = el.props.get("AssetPath")
-            src = os.path.join(pics, os.path.basename(asset)) if pics and asset else None
-            if src and os.path.exists(src):
-                pic = Image.open(src).convert("RGBA").resize((w, h), Image.LANCZOS)
-            else:
-                pic = texture(os.path.join(COMMON, el.props["FallbackTexturePath"])).resize((w, h), Image.LANCZOS)
-            mask = el.props.get("MaskTexturePath")
-            if mask:                                # the client draws a picture times its mask (check 11, 0.1.3): here its alpha
-                m = texture(os.path.join(CUSTOM, mask)).resize((w, h), Image.BILINEAR).getchannel("A")
-                pic.putalpha(Image.composite(pic.getchannel("A"), Image.new("L", (w, h), 0), m.point(lambda v: 255 if v > 127 else 0)))
-            stamp(canvas, pic, x, y)
-    if el.kind == "Label" and shown_text(el):
+def texture(path, big=False):
+    """A texture and how many of its px stand for a unit."""
+    two = path[:-4] + "@2x.png"
+    n = 2 if big and os.path.exists(two) else 1
+    p = two if n == 2 else path
+    if p not in _TEX:
+        if not os.path.exists(p):
+            raise SystemExit("no such texture: " + p)
+        _TEX[p] = Image.open(p).convert("RGBA")
+    return _TEX[p], n
+
+
+class Screen:
+    """A window: its size in px, a unit in px, and what has been drawn on it, in order."""
+
+    def __init__(self, w, h, back, pics, at=0.0):
+        self.w, self.h, self.u, self.pics, self.at = w, h, h / 1080.0, pics, at
+        self.units = (int(round(w / self.u)), 1080)
+        self.im = Image.open(back).convert("RGBA").resize((w, h), Image.LANCZOS) if back else Image.new("RGBA", (w, h), (74, 92, 66, 255))
+        self.drawn = []
+
+    def px(self, r):
+        x0, y0, x1, y1 = (int(round(v * self.u)) for v in (r[0], r[1], r[0] + r[2], r[1] + r[3]))
+        return x0, y0, x1 - x0, y1 - y0
+
+    def stamp(self, im, x, y):
+        if x >= self.w or y >= self.h or x + im.width <= 0 or y + im.height <= 0:
+            return
+        box = (max(0, -x), max(0, -y), min(im.width, self.w - x), min(im.height, self.h - y))
+        self.im.alpha_composite(im.crop(box), (max(0, x), max(0, y)))
+
+    def paint(self, el, boxes=False):
+        if el.props.get("Visible") is False:
+            return
+        x, y, w, h = self.px(el.rect)
+        bg, big, pic = el.props.get("Background"), self.u > 1.001, None
+        if w > 0 and h > 0:
+            if isinstance(bg, dict):
+                src, n = texture(os.path.join(el.base, bg["TexturePath"]), big)
+                pic = nine(src, bg.get("Border", 0), w, h, (n, self.u))
+            elif isinstance(bg, str) and bg.startswith("#"):
+                pic = Image.new("RGBA", (w, h), colour(bg))
+            elif isinstance(bg, str):
+                pic = texture(os.path.join(el.base, bg), big)[0].resize((w, h), Image.BILINEAR if big else Image.LANCZOS)
+            if el.kind == "AssetImage":
+                asset = el.props.get("AssetPath")
+                src = os.path.join(self.pics, os.path.basename(asset)) if self.pics and asset else None
+                pic = Image.open(src).convert("RGBA") if src and os.path.exists(src) else texture(os.path.join(COMMON, el.props["FallbackTexturePath"]))[0]
+                pic = pic.resize((w, h), Image.LANCZOS)
+                mask = el.props.get("MaskTexturePath")
+                if mask:                            # the client draws a picture times its mask (check 11, 0.1.3): here its alpha
+                    m = texture(os.path.join(CUSTOM, mask))[0].resize((w, h), Image.BILINEAR).getchannel("A")
+                    pic.putalpha(Image.composite(pic.getchannel("A"), Image.new("L", (w, h), 0), m.point(lambda v: 255 if v > 127 else 0)))
+            if el.kind == "Sprite":
+                f = el.props["Frame"]
+                i = int(self.at * el.props.get("FramesPerSecond", 30)) % f["Count"]
+                src = texture(os.path.join(el.base, el.props["TexturePath"]))[0]
+                cx, cy = (i % f["PerRow"]) * f["Width"], (i // f["PerRow"]) * f["Height"]
+                pic = src.crop((cx, cy, cx + f["Width"], cy + f["Height"])).resize((w, h), Image.BILINEAR)
+        if pic is not None:
+            self.stamp(pic, x, y)
+            self.drawn.append((el, pic, x, y))
+        if el.kind == "Label" and shown_text(el):
+            self.words(el)
+            self.drawn.append((el, None, x, y))
+        if boxes and el.id and el.kind != "Label":
+            ImageDraw.Draw(self.im).rectangle((x, y, x + w - 1, y + h - 1), outline=(0, 255, 255, 90))
+        for k in el.kids:
+            if k.rect is not None:
+                self.paint(k, boxes)
+
+    def words(self, el):
         st = el.props.get("Style", {})
-        f, t, sp = font(st.get("FontSize", 14)), shown_text(el), st.get("LetterSpacing", 0)
-        tw = text_width(el)
-        tx = x + {"Center": (w - tw) / 2, "End": w - tw}.get(st.get("HorizontalAlignment"), 0)
+        px = st.get("FontSize", 14)
+        f, t = ImageFont.truetype(FONT if st.get("RenderBold") else PLAIN, px * self.u) if FONT else ImageFont.load_default(), shown_text(el)
+        x0, _y0, _x1, _y1 = ink(el)
+        x, y, w, h = el.rect
         asc, desc = f.getmetrics()
-        ty = y + ((h - (asc + desc)) / 2 if st.get("VerticalAlignment") == "Center" else 0)
-        d = ImageDraw.Draw(canvas)
+        ty = (y + h / 2) * self.u - (asc + desc) / 2 if st.get("VerticalAlignment") == "Center" else y * self.u
+        d, sp = ImageDraw.Draw(self.im), st.get("LetterSpacing", 0) * self.u
 
         def run(ox, oy, fill):
-            cx = tx + ox
-            for ch in (t if sp else [t]):
+            cx = x0 * self.u + ox
+            for ch in t:                                    # letter by letter, each a little wider, as the client sets them
                 d.text((cx, ty + oy), ch, font=f, fill=fill)
-                cx += f.getlength(ch) + sp
+                cx += f.getlength(ch) * WIDER + sp
         if "OutlineColor" in st:
             oc = colour(st["OutlineColor"])
-            for ox, oy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            for ox, oy in ((-1, 0), (1, 0), (0, -1), (0, 1), (0, 2)):
                 run(ox, oy, oc)
         run(0, 0, colour(st.get("TextColor", "#ffffff")))
-        if boxes and tw > w + 1:
-            d.rectangle((x, y, x + w, y + h), outline=(255, 0, 255, 255))      # text wider than its label
-    if boxes and el.id and el.kind != "Label":
-        ImageDraw.Draw(canvas).rectangle((x, y, x + w - 1, y + h - 1), outline=(0, 255, 255, 90))
-    for k in el.kids:
-        if k.rect is not None:
-            paint(k, canvas, pics, boxes)
 
 
-def in_view(x, y, w, h):
-    return x < W and y < H and x + w > 0 and y + h > 0
+# ----------------------------------------------------------------------------------------------------- the checks
+
+def meet(a, b):
+    """How far two places {x, y, w, h} reach into each other, or 0."""
+    w, h = min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0]), min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1])
+    return min(w, h) if w > 0 and h > 0 else 0
 
 
-def stamp(canvas, im, x, y):
-    """alpha_composite that lets a piece hang off the canvas (a bar on its way off the screen)."""
-    if not in_view(x, y, im.width, im.height):
-        return
-    box = (max(0, -x), max(0, -y), min(im.width, W - x), min(im.height, H - y))
-    canvas.alpha_composite(im.crop(box), (max(0, x), max(0, y)))
+DIMS = re.compile(r"Rpg\w*Dim\d$")
 
 
-def wide_labels(roots):
-    """Labels whose text is wider than the place the markup gives them (by the stand-in font: a warning, not a fact)."""
+def faults(screen, roots):
     out = []
-    for e in walk(roots):
-        if e.kind == "Label" and e.rect and e.props.get("Visible") is not False and shown_text(e):
-            if text_width(e) > e.rect[2] + 1 and e.rect[2] > 0:
-                out.append("%s: \"%s\" is %d px in %d" % (e.id, shown_text(e), text_width(e), e.rect[2]))
+    seen = {id(d[0]) for d in screen.drawn}
+    up = {}
+
+    def kin(e, over):
+        up[id(e)] = over
+        for k in e.kids:
+            kin(k, over + [e])
+    for r in roots:
+        kin(r, [])
+    on = [e for e in walk(roots) if e.id in HUD["pieces"] and e.rect and e.props.get("Visible") is not False and all(p.props.get("Visible") is not False for p in up[id(e)])]
+    # a page puts the whole screen back in dark steps (RpgDim0 ...): what lies behind them is seen, not read
+    last = max([i for i, d in enumerate(screen.drawn) if DIMS.match(d[0].id or "")] or [-1])
+    behind = {id(d[0]) for d in screen.drawn[:last]}
+    on = [e for e in on if id(e) not in behind]
+    wide_, high = screen.units
+    for i, a in enumerate(on):
+        for b in on[i + 1:]:
+            if a in up[id(b)] or b in up[id(a)]:
+                continue
+            if meet(a.rect, b.rect) > 1:
+                out.append("overlap: #%s and #%s, by %d units" % (a.id, b.id, meet(a.rect, b.rect)))
+        x, y, w, h = a.rect
+        if x < -1 or y < -1 or x + w > wide_ + 1 or y + h > high + 1:
+            out.append("off: #%s at %d, %d, %d by %d leaves the screen" % (a.id, x, y, w, h))
+    for i, (el, pic, _x, _y) in enumerate(screen.drawn):
+        if el.kind != "Label" or id(el) in behind:
+            continue
+        px, name = el.props.get("Style", {}).get("FontSize", 14), "#%s \"%s\"" % (el.id, shown_text(el))
+        if px < 16:
+            out.append("small: %s is %d px" % (name, px))
+        if el.rect[2] > 0 and text_width(el) > el.rect[2] + 1:
+            out.append("wide: %s is %d units in %d" % (name, text_width(el), el.rect[2]))
+        x0, y0, x1, y1 = ink(el)
+        slab = None
+        for o, p, _a, _b in screen.drawn[:i]:
+            bg = o.props.get("Background")
+            path = bg["TexturePath"] if isinstance(bg, dict) else bg if isinstance(bg, str) else ""
+            piece = os.path.basename(path)[:-4] if path.endswith(".png") else None
+            if piece not in RIM:
+                continue
+            pad = KIT[piece].get("pad", 0)
+            r = (o.rect[0] + pad, o.rect[1] + pad, o.rect[2] - 2 * pad, o.rect[3] - 2 * pad)
+            if r[0] <= (x0 + x1) / 2 <= r[0] + r[2] and r[1] <= (y0 + y1) / 2 <= r[1] + r[3] and (slab is None or r[2] * r[3] < slab[0][2] * slab[0][3]):
+                slab = (r, RIM[piece] + (AIR if piece.startswith("Slab") else 0), o.id)
+        if slab:
+            (rx, ry, rw, rh), m, who = slab
+            over = max(rx + m - x0, ry + m - y0, x1 - (rx + rw - m), y1 - (ry + rh - m))
+            if over > 0.5:
+                out.append("frame: %s runs %.1f units into the rim of #%s" % (name, over, who))
+        ix0, iy0, ix1, iy1 = (int(round(v * screen.u)) for v in (x0, y0, x1, y1))
+        for o, p, ox, oy in screen.drawn[i + 1:]:
+            if p is None or o in up[id(el)] or (o.id or "").endswith("Veil"):        # (a veil darkens the cards beside the raised one)
+                continue
+            bx = (max(ix0, ox), max(iy0, oy), min(ix1, ox + p.width), min(iy1, oy + p.height))
+            if bx[2] - bx[0] < 3 or bx[3] - bx[1] < 3:
+                continue
+            a = p.getchannel("A").crop((bx[0] - ox, bx[1] - oy, bx[2] - ox, bx[3] - oy))
+            hid = sum(i_ * n for i_, n in enumerate(a.histogram())) / 255.0 / max(1, (ix1 - ix0) * (iy1 - iy0))
+            if hid > 0.06:
+                out.append("covered: %s, %d%% of it by #%s" % (name, round(100 * hid), o.id))
     return out
 
 
-def hidden_parent(roots):
-    hid = set()
-
-    def mark(e, off):
-        off = off or e.props.get("Visible") is False
-        if off:
-            hid.add(id(e))
-        for k in e.kids:
-            mark(k, off)
+def show(scene, size=(1920, 1080), back=None, pics=None, boxes=False, at=0.0):
+    """A scene on a window: the picture, and what is wrong with it."""
+    roots = build(json.load(open(scene)))
+    s = Screen(size[0], size[1], back, pics, at)
     for r in roots:
-        mark(r, False)
-    return hid
+        layout(r, place(r, (0, 0) + s.units))
+        s.paint(r, boxes)
+    return s.im, faults(s, roots)
 
 
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    pics = sys.argv[sys.argv.index("--pics") + 1] if "--pics" in sys.argv else None
-    if pics:
-        args.remove(pics)
-        if os.path.abspath(pics).startswith(ROOT + os.sep):
-            raise SystemExit("the game's own pictures stay outside the repository")
-    scene, out = args[0], args[1]
-    back = args[2] if len(args) > 2 else None
-    roots = build(json.load(open(scene)))
-    canvas = Image.open(back).convert("RGBA").resize((W, H), Image.LANCZOS) if back else Image.new("RGBA", (W, H), (58, 74, 66, 255))
-    for r in roots:
-        layout(r, place(r, (0, 0, W, H)))
-        paint(r, canvas, pics, "--boxes" in sys.argv)
-    hid = hidden_parent(roots)
-    for line in wide_labels([r for r in roots]):
-        e_id = line.split(":")[0]
-        el = next(e for e in walk(roots) if e.id == e_id)
-        if id(el) not in hid:
-            print("  wide:", line)
-    canvas.convert("RGB").save(out, quality=92)
-    print("wrote", out)
+    argv, opt = sys.argv[1:], {}
+    for name in ("--pics", "--size", "--at"):
+        if name in argv:
+            i = argv.index(name)
+            opt[name] = argv[i + 1]
+            del argv[i:i + 2]
+    boxes = "--boxes" in argv
+    args = [a for a in argv if not a.startswith("--")]
+    if "--pics" in opt and os.path.abspath(opt["--pics"]).startswith(ROOT + os.sep):
+        raise SystemExit("the game's own pictures stay outside the repository")
+    size = tuple(int(v) for v in opt.get("--size", "1920x1080").split("x"))
+    if os.path.isdir(args[0]):
+        bad = 0
+        for f in sorted(os.listdir(args[0])):
+            if f.endswith(".json"):
+                _im, wrong = show(os.path.join(args[0], f), size)
+                bad += len(wrong)
+                for line in wrong:
+                    print(f[:-5] + ": " + line)
+        print("faults:", bad)
+        sys.exit(1 if bad else 0)
+    im, wrong = show(args[0], size, args[2] if len(args) > 2 else None, opt.get("--pics"), boxes, float(opt.get("--at", 0)))
+    for line in wrong:
+        print("  " + line)
+    if len(args) > 1:
+        im.convert("RGB").save(args[1], quality=92)
+        print("wrote", args[1])
+    sys.exit(1 if wrong else 0)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,41 @@
+{
+ "Parent": "Wolf_Black_Default",
+ "Animations": {
+  "Hurt1": {
+   "ThirdPerson": "NPC/Beast/Wolf/Animations/Damage/Hurt.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.1
+  },
+  "Hurt2": {
+   "ThirdPerson": "NPC/Beast/Wolf/Animations/Damage/Hurt2.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.1
+  },
+  "Hurt3": {
+   "ThirdPerson": "NPC/Beast/Wolf/Animations/Damage/Hurt3.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.1
+  },
+  "Hurt4": {
+   "ThirdPerson": "NPC/Beast/Wolf/Animations/Damage/Hurt4.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.1
+  },
+  "Hurt5": {
+   "ThirdPerson": "NPC/Beast/Wolf/Animations/Damage/Hurt5.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.1
+  },
+  "HurtHeavy": {
+   "ThirdPerson": "NPC/Beast/Wolf/Animations/Damage/Hurt3.blockyanim",
+   "Looping": false,
+   "Speed": 0.7,
+   "BlendingDuration": 0.1
+  }
+ }
+}

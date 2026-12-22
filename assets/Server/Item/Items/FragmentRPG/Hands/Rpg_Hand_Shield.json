@@ -1,0 +1,14 @@
+{
+ "TranslationProperties": {
+  "Name": "fragmentrpg.item.hand.name"
+ },
+ "Quality": "Common",
+ "MaxStack": 1,
+ "Icon": "Icons/ItemsGenerated/Weapon_Shield_Praetorian.png",
+ "Model": "NPC/Undead/Skeleton_Elite/Models/Weapons/Shield/Praetorian.blockymodel",
+ "Texture": "NPC/Undead/Skeleton_Elite/Models/Weapons/Shield/Praetorian_Texture.png",
+ "PlayerAnimationsId": "Shield",
+ "Utility": {
+  "Usable": true
+ }
+}

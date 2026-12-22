@@ -14,12 +14,13 @@ final class BattleUnit {
     final Unit unit;
     /** The player's own character, in the first party seat. Everyone else is an NPC the fight spawns and holds. */
     final boolean player;
-    /** How it looks and moves. A hero whose person could not be brought in gets the stand-in's (Battle.stoodIn). */
+    /** How it looks and moves. A hero whose person could not be brought in gets the stand-in's (Battle.bringInOr). */
     Look.UnitLook look;
     /** Which of the band's people stands here; null for the player's own character, a creature, a stand-in. */
     Heroes.Person person;
     final Vector3d seat;
-    final float yaw;
+    /** The way it faces in its seat; a journey's bodies turn from the road to the fight and back. */
+    float yaw;
     Ref<EntityStore> ref;
     /** Where it is drawn now: its seat, or on its way somewhere (a dash, a knock-back). */
     final Vector3d pos;
@@ -27,6 +28,51 @@ final class BattleUnit {
     Stage.Seat place;
     /** Standing back for an attacker: it goes home when the attacker does. */
     boolean madeWay;
+    /** It has dug itself in (MOVE under): it stands as deep under the floor as it is tall. */
+    boolean under;
+    /** The rank it stands in on the stage once a form has moved it (MOVE cues; the rules are ahead of the stage), or null: its own. */
+    dev.fragment.rpg.rules.UnitDef.Rank row;
+    /** The way of a form it goes, or hangs or stands at the end of (MoveCue.Way); null: it is a body in its seat. */
+    MoveCue.Way way;
+    /** Where it is being slid to (MoveCue.Slide), the last one begun; null when it stands. */
+    MoveCue.Slide slide;
+    /** It turns about itself (MoveCue.Spin); null: it does not. */
+    MoveCue.Spin spin;
+    /** It has run or leapt to a target and has not gone home yet. */
+    boolean struckOut;
+
+    /** Its seat as the formation has it, where that is not {@link #place}: it stands somewhere else for now, or is not its own size. */
+    Stage.Seat laid;
+    /** Where it stands for now, {f, r}, or null for its seat; and how many times its own size it is. */
+    double[] elsewhere;
+    double grown = 1;
+
+    /** It stands somewhere else for now ({f, r}; null: in its seat again), or is so many times its own size: its place is worked out anew. */
+    void stands(double[] now, double size) {
+        if (place == null) return;
+        if (laid == null) laid = place;
+        elsewhere = now;
+        grown = size;
+        if (now == null && size == 1) {
+            place = laid;
+            laid = null;
+        } else {
+            place = new Stage.Seat(now == null ? laid.f() : now[0], now == null ? laid.r() : now[1], laid.size().scaled(size), laid.enemy());
+        }
+    }
+
+    /** Its side stands again: this is its seat now. */
+    void seated(Stage.Seat s) {
+        place = s;
+        if (laid == null) return;
+        laid = null;
+        stands(elsewhere, grown);
+    }
+
+    /** The rank it stands in as the stage has it. */
+    dev.fragment.rpg.rules.UnitDef.Rank row() {
+        return row != null ? row : unit.rank;
+    }
 
     // what its plate shows (PLATE cues keep it up to date)
     boolean plateShown = true;
@@ -61,8 +107,30 @@ final class BattleUnit {
         this.lossNow = unit.hp;
     }
 
+    /** The same body for another unit of the rules: the party's after a level, a night or a lost fight. */
+    BattleUnit as(Unit now) {
+        BattleUnit u = new BattleUnit(now, player, look, seat, yaw);
+        u.person = person;
+        u.ref = ref;
+        u.pos.set(pos);
+        u.place = place;
+        u.down = down;
+        u.clipped = clipped;
+        return u;
+    }
+
     boolean live() {
         return ref != null && ref.isValid();
+    }
+
+    /** Where its entity is to stand for its feet to be here: some bodies hang below their own origin (clips.json "lift"). */
+    Vector3d origin(Vector3d feet) {
+        return new Vector3d(feet).add(0, player ? 0 : look.lift(), 0);
+    }
+
+    /** Where its feet are at a spot of the arena, whose floor is so high: on it or, dug in, as far below it as the body is tall. */
+    Vector3d feet(Vector3d spot, double floor) {
+        return new Vector3d(spot.x, under ? floor - (place != null ? place.size() : look.box()).tall() - 0.2 : floor, spot.z);
     }
 
     /**
@@ -81,8 +149,9 @@ final class BattleUnit {
         return person != null ? person.name() : unit.name;
     }
 
-    /** What stands beside its name on its row: its style once it has one; one of the band's class; else Hero or Ally. */
+    /** What stands beside its name on its row: You, on the player's own; its style once it has one; one of the band's class; else Hero or Ally. */
     String calling() {
+        if (player) return "You";
         if (unit.style != null) return unit.style.label;
         if (person != null) return person.cls();
         return unit.def.seat == dev.fragment.rpg.rules.UnitDef.Seat.HERO ? "Hero" : "Ally";

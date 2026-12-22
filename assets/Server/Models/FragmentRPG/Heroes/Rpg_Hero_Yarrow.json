@@ -3,27 +3,27 @@
   "Model": "Characters/Player.blockymodel",
   "Texture": "Characters/Player_Textures/Player_Greyscale.png",
   "GradientSet": "Skin",
-  "GradientId": "01",
-  "MinScale": 0.98,
-  "MaxScale": 0.98,
+  "GradientId": "02",
+  "MinScale": 1.01,
+  "MaxScale": 1.01,
   "DefaultAttachments": [
     {
       "Model": "Characters/Body_Attachments/Faces/Player_Face_Detached.blockymodel",
-      "Texture": "Characters/Body_Attachments/Faces/Faces_Detached_Textures/Tired_Eyes.png",
+      "Texture": "Characters/Body_Attachments/Faces/Faces_Detached_Textures/MakeUp_Face10.png",
       "GradientSet": "Skin",
-      "GradientId": "01"
+      "GradientId": "02"
     },
     {
       "Model": "Characters/Body_Attachments/Ears/Ears1.blockymodel",
       "Texture": "Characters/Body_Attachments/Ears/Ears.png",
       "GradientSet": "Skin",
-      "GradientId": "01"
+      "GradientId": "02"
     },
     {
       "Model": "Characters/Body_Attachments/Mouths/Mouth1.blockymodel",
-      "Texture": "Characters/Body_Attachments/Mouths/Mouth1_Textures/Default_Greyscale.png",
+      "Texture": "Characters/Body_Attachments/Mouths/Mouth1_Textures/Makeup_Greyscale.png",
       "GradientSet": "Skin",
-      "GradientId": "01"
+      "GradientId": "02"
     },
     {
       "Model": "Characters/Body_Attachments/Eyes/Eyes.blockymodel",
@@ -35,19 +35,19 @@
       "Model": "Characters/Body_Attachments/Eyebrows/Eyebrows_Medium.blockymodel",
       "Texture": "Characters/Body_Attachments/Eyebrows/Thin_Greyscale.png",
       "GradientSet": "Hair",
-      "GradientId": "BrownDark"
+      "GradientId": "GreyAsh"
     },
     {
-      "Model": "Characters/Haircuts/BraidedPonytail.blockymodel",
-      "Texture": "Characters/Haircuts/BraidedPonytail_Greyscale.png",
+      "Model": "Characters/Haircuts/LongStrand.blockymodel",
+      "Texture": "Characters/Haircuts/LongStrand.png",
       "GradientSet": "Hair",
-      "GradientId": "BrownDark"
+      "GradientId": "White"
     },
     {
       "Model": "Cosmetics/Undertops/LongSleeveShirt.blockymodel",
-      "Texture": "Cosmetics/Undertops/LongSleeveShirt_Textures/Peasant_Long_Greyscale.png",
-      "GradientSet": "Colored_Cotton",
-      "GradientId": "Blue"
+      "Texture": "Cosmetics/Undertops/LongSleeveShirt_Textures/Goldtrim_Greyscale.png",
+      "GradientSet": "Fantasy_Cotton_Dark",
+      "GradientId": "BlueDark"
     },
     {
       "Model": "Cosmetics/Overpants/Dress.blockymodel",
@@ -56,20 +56,20 @@
       "GradientId": "Blue"
     },
     {
-      "Model": "Cosmetics/Shoes/QuiltedBoots.blockymodel",
-      "Texture": "Cosmetics/Shoes/QuiltedBoots_Textures/SheepskinBoots.png"
+      "Model": "Cosmetics/Shoes/TallHeeledBoots.blockymodel",
+      "Texture": "Cosmetics/Shoes/TallHeeledBootsLeather.png",
+      "GradientSet": "Faded_Leather",
+      "GradientId": "Black"
     },
     {
-      "Model": "Cosmetics/Overtops/TrenchCoat.blockymodel",
-      "Texture": "Cosmetics/Overtops/TrenchCoat_Greyscale.png",
-      "GradientSet": "Faded_Leather",
+      "Model": "Cosmetics/Overtops/Overtops_Long_Waist_Sleeve.blockymodel",
+      "Texture": "Cosmetics/Overtops/Overtops_Long_Sleeve_Waist_Sleeve/Gold_Trim_Greyscale.png",
+      "GradientSet": "Fantasy_Cotton_Dark",
       "GradientId": "BlueDark"
     },
     {
-      "Model": "Cosmetics/Head/PomPomBeanie.blockymodel",
-      "Texture": "Cosmetics/Head/PomPomBeanie.png",
-      "GradientSet": "Pastel_Cotton",
-      "GradientId": "White"
+      "Model": "Cosmetics/Head/Tiara.blockymodel",
+      "Texture": "Cosmetics/Head/Tiara_Silver.png"
     }
   ]
 }

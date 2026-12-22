@@ -138,7 +138,7 @@ public final class Rules {
 
     /** Is the Omen engine on (the model's omen_on)? */
     public boolean omens() {
-        return OMEN != 0 || BLOAT != 0 || EARTHSPLIT != 0;
+        return OMEN != 0 || BLOAT != 0 || EARTHSPLIT != 0 || FOES != 0;
     }
 
     // the sidestep and the reactions
@@ -282,6 +282,45 @@ public final class Rules {
      */
     public int SEER_LOW, SEER_HIGH;
 
+    /**
+     * Growth, the second version ({@link dev.fragment.rpg.rules.growth.Growth}; Claude's call of Dec 21): 2, forms, cards, knots
+     * and trophies in place of CARDS' pool and evolutions; 0, nothing of it is called. GROW_FORMS, GROW_CARDS, GROW_PLAIN 0:
+     * none is taken, for measuring. FORCE: the simulated player's forms and cards ("Fireball:Meteor,Twin Flame:3").
+     */
+    public int GROWTH, GROW_FORMS, GROW_CARDS, GROW_PLAIN;
+    public String FORCE;
+
+    /** Is growth's second version played? */
+    public boolean grows() {
+        return GROWTH != 0;
+    }
+
+    /**
+     * The enemies of three lands ({@link dev.fragment.rpg.rules.foes.Tricks}; Claude's call of Dec 21): 2, each new creature with its
+     * trick, in rooms chosen by hand; 0, nothing of it is called. Their own numbers are in {@link #foes()}.
+     */
+    public int FOES;
+    private dev.fragment.rpg.rules.foes.Foes foes;
+
+    /**
+     * 1: no enemy goes at the same member twice running while another its move can reach stands (Dec 22, after Angel's play: an
+     * archer had the Mage down in two shots). A Taunt, a goad and a trick's own aim still win. 0: as drawn.
+     */
+    public int AIM_SPREAD;
+
+    /** (FOES) The lands' creatures as these rules play them: the jar's own, but for a number that was set ("FO.Goblin_Mace.hp"). */
+    public dev.fragment.rpg.rules.foes.Foes foes() {
+        return foes != null ? foes : dev.fragment.rpg.rules.foes.Foes.defaults();
+    }
+
+    /**
+     * The journey (the lead's design of Dec 21; {@link Journey}): 2, a run is walked, land by land, and its nights are spent
+     * hero by hero; 0, the 27 stages of {@link Run}. RD: every number of it, by the name the model gives it (road_d20.py says
+     * what each does; the W_, C_, M_, R_, S_ and DAY ones are the simulated player's, no rule).
+     */
+    public int ROAD;
+    public Table RD;
+
     // enemies
     public EnemyKind NORMAL, MINIBOSS, BOSS;
     /** ACT_STEP: more health each act after the first; ACT_HP on top of it; ACT_DMG: more damage each act. */
@@ -335,6 +374,13 @@ public final class Rules {
     /** The odds of a roll, by what it needs: {@link Dice#chances} keeps them here, and any change of a number empties it. */
     final Map<Long, double[]> odds = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /** (GROWTH) ... and of a roll growth reads another way than its number, by what is odd about it. */
+    private final Map<Object, double[]> odd = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public Map<Object, double[]> odd() {
+        return odd;
+    }
+
     private final Set<String> seen = new HashSet<>();
 
     private Rules() { }
@@ -357,7 +403,18 @@ public final class Rules {
         } catch (java.io.IOException e) {
             throw new IllegalStateException("cannot read " + PLAY_FILE, e);
         }
+        over.forEach(k::set);
         return k;
+    }
+
+    /** What this server lays over that set, by its own file: key to value. Nothing of it is laid but by {@link #over}. */
+    private static volatile Map<String, Double> over = Map.of();
+
+    /** Lays these keys over the set the game plays, from the next {@link #play()} on, in the place of what was laid before. */
+    public static void over(Map<String, Double> keys) {
+        Rules k = defaults();
+        keys.forEach(k::set);           // refuses a name that is no rule
+        over = Map.copyOf(keys);
     }
 
     public static Rules defaults() {
@@ -389,8 +446,15 @@ public final class Rules {
         return unknown;
     }
 
-    /** Changes one number by name, as the model's command line does: "SLIP", or "BOSS.dmg" for an enemy kind's field. */
+    /**
+     * Changes one number by name, as the model's command line does: "SLIP", "BOSS.dmg" for an enemy kind's field, or
+     * "FO.Goblin_Mace.hp" and "FM.Great_Mace.mult" for a number of the lands' creatures and their moves (FOES).
+     */
     public void set(String name, double value) {
+        if (name.startsWith("FO.") || name.startsWith("FM.")) {
+            foes = foes().with(name, value);
+            return;
+        }
         JsonElement v = new com.google.gson.JsonPrimitive(value);
         int dot = name.indexOf('.');
         if (dot < 0) {
@@ -400,6 +464,11 @@ public final class Rules {
         JsonObject o = new JsonObject();
         o.add(name.substring(dot + 1), v);
         if (!put(name.substring(0, dot), o)) throw new IllegalArgumentException("no rule is named " + name);
+    }
+
+    /** ... and a rule that is a word (FORCE). */
+    public void set(String name, String word) {
+        if (!put(name, new com.google.gson.JsonPrimitive(word))) throw new IllegalArgumentException("no rule is named " + name);
     }
 
     public Rules copy() {
@@ -416,6 +485,7 @@ public final class Rules {
             throw new IllegalStateException(e);
         }
         c.seen.addAll(seen);
+        c.foes = foes;
         return c;
     }
 
@@ -432,6 +502,7 @@ public final class Rules {
             if (t == int.class) f.setInt(this, Json.whole(v, name));
             else if (t == double.class) f.setDouble(this, v.getAsDouble());
             else if (t == int[].class) f.set(this, Json.wholes(v, name));
+            else if (t == String.class) f.set(this, v.getAsString());
             else if (t == EnemyKind.class) {
                 if (!v.isJsonObject()) throw new IllegalArgumentException(name + " must be an object with hp, dmg, enrage");
                 EnemyKind kind = f.get(this) == null ? new EnemyKind() : (EnemyKind) f.get(this);
@@ -461,6 +532,7 @@ public final class Rules {
         }
         seen.add(name);
         odds.clear();
+        odd.clear();
         return true;
     }
 

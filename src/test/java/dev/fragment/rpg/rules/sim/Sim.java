@@ -36,6 +36,8 @@ import java.util.function.Consumer;
  *   lines [n=300]       one line a run for each party: stages cleared, where it lost, potions bought, minutes
  *   runlog [n=1]        whole runs fight by fight, every roll printed (rules/tools/run_log_d20.py is its twin)
  *   letsgo [n=10000]    which skill a hero lets go when a level brings one past the bar (rules/tools/lets_go_d20.py)
+ *   foes                every room of the lands' enemies played whole (rules/tools/run_log_foes_d20.py); seeds=1,2 and party names
+ *   journey ...         the journey (ROAD=2): {@link JourneySim}'s commands
  * </pre>
  *
  * Party names choose the parties (coop solo coop-nh solo-nh). A trailing KEY=value, or KIND.key=value as in BOSS.dmg=1.9,
@@ -47,6 +49,10 @@ public final class Sim {
     private Sim() { }
 
     public static void main(String[] argv) {
+        if (argv.length > 0 && argv[0].equals("journey")) {       // the journey's own commands: journey runs 1000, journey log seeds=1-50
+            JourneySim.main(java.util.Arrays.copyOfRange(argv, 1, argv.length));
+            return;
+        }
         // "play" (or SET=play): the set the game plays (Rules.play()), laid first; other KEY=value over it
         boolean play = java.util.Arrays.asList(argv).contains("play") || java.util.Arrays.asList(argv).contains("SET=play");
         Rules k = play ? Rules.play() : Rules.defaults();
@@ -56,12 +62,13 @@ public final class Sim {
         for (String a : argv) {
             int eq = a.indexOf('=');
             if (a.equals("play") || a.equals("SET=play")) continue;
-            if (a.startsWith("seeds=")) {           // runlog-set's seeds: seeds=1,2,3
-                seeds = java.util.Arrays.stream(a.substring(6).split(",")).mapToLong(Long::parseLong).toArray();
+            if (a.startsWith("seeds=")) {           // runlog-set's and foes' seeds: seeds=1,2,3 or 1-40
+                seeds = JourneySim.seeds(a.substring(6)).stream().mapToLong(Long::longValue).toArray();
                 continue;
             }
             if (eq > 0) {                           // KEY=value, KIND.key=value or TABLE.name=value, as the model's setting()
-                k.set(a.substring(0, eq), Double.parseDouble(a.substring(eq + 1)));
+                if (a.startsWith("FORCE=")) k.set("FORCE", a.substring(6));     // (GROWTH) the one rule that is a word
+                else k.set(a.substring(0, eq), Double.parseDouble(a.substring(eq + 1)));
                 keys.add(a);
             }
             else if (a.equals("study")) kinds.addAll(Parties.study());
@@ -90,6 +97,7 @@ public final class Sim {
             case "runlog-trades" -> runlogTrades(k, data, arg > 0 ? arg : 1, out);
             case "runlog-cards" -> runlogCards(k, data, out);
             case "runlog-set" -> runlogSet(k, data, String.join(" ", keys), seeds, kinds.isEmpty() ? List.of("coop", "solo") : kinds, out);
+            case "foes" -> foes(k, data, String.join(" ", keys), seeds, kinds.isEmpty() ? List.of("coop", "solo") : kinds, out);
             case "cues" -> cues(k, data, arg > 0 ? arg : 1, out);
             case "pace" -> pace(k, data, arg > 0 ? arg : 200, kinds.isEmpty() ? List.of("coop", "solo") : kinds, out);
             case "letsgo" -> letsGo(k, data, arg > 0 ? arg : 10000, out);
@@ -149,8 +157,9 @@ public final class Sim {
                 while (!run.over()) {           // Run.play, with a stage player listening to every fight
                     Stage st = run.stage();
                     dev.fragment.rpg.stage.StagePlayer stage = new dev.fragment.rpg.stage.StagePlayer(k, actions, null);
-                    Run.Door[] two = run.doors();
+                    run.arrive();
                     run.settle(player);
+                    Run.Door[] two = run.doors();
                     Fight f = run.enter(two == null ? Run.Door.PLAIN : player.door(run, two[0], two[1]), stage);
                     stage.watch(f.party, f.foes);
                     f.play(player);
@@ -419,8 +428,9 @@ public final class Sim {
                 Run run = new Run(k, data, heroes, allies, rng, 2);
                 while (!run.over()) {
                     Stage st = run.stage();
-                    Run.Door[] doors = run.doors();
+                    run.arrive();
                     run.settle(player);
+                    Run.Door[] doors = run.doors();
                     Fight f = run.enter(doors == null ? Run.Door.PLAIN : player.door(run, doors[0], doors[1]), null);
                     double in = Run.share(run.party);
                     int pots = run.supplies.potions;
@@ -618,6 +628,56 @@ public final class Sim {
                 + ", 'downs': " + r.downs + ", 'flips': " + r.flips + "}");
     }
 
+    /**
+     * Every room of the lands' enemies (FOES) played whole from full health at the level it is met, roll by roll:
+     * rules/tools/run_log_foes_d20.py's lines (give it Rules.play()).
+     */
+    public static void foes(Rules base, RulesData data, String keys, long[] seeds, List<String> kinds, Consumer<String> out) {
+        Rules k = base.copy();
+        k.set("FOES", 2);
+        for (dev.fragment.rpg.rules.foes.Foes.Room r : k.foes().rooms()) {
+            Stage st = roomStage(k, r);
+            for (long seed : seeds) {
+                for (String kind : kinds) {
+                    out.accept("room " + r.id() + ", " + kind + ", seed " + seed + (keys.isEmpty() ? "" : " " + keys));
+                    Fight f = roomFight(k, data, r, kind, seed, new TextLog(out));
+                    Fight.Result res = f.play(new SimPlayer(k, data));
+                    StringBuilder left = new StringBuilder(), did = new StringBuilder();
+                    for (Unit p : f.party) left.append(left.length() == 0 ? "" : "/").append(p.hp);
+                    res.tricks.forEach((what, n) -> did.append(did.length() == 0 ? "" : ", ").append(what).append(' ').append(n));
+                    out.accept("-> " + (res.win ? "won" : "lost") + " in " + res.rounds + " rounds, flips " + res.flips + ", downs " + res.downs + ", potions " + f.supplies.potions
+                            + ", health " + left + "; " + (did.length() == 0 ? "no trick" : did));
+                }
+            }
+        }
+    }
+
+    /** The stage a room is met at (foes_d20.py's stage_of): a day's first in its land, 1, 4 or 7; the mini-boss 5, the boss 9. */
+    static Stage roomStage(Rules k, dev.fragment.rpg.rules.foes.Foes.Room r) {
+        int at = switch (r.day()) {
+            case "1" -> 0;
+            case "2" -> 3;
+            case "3" -> 6;
+            case "mini" -> 4;
+            default -> 8;
+        };
+        return Run.plan(k).get(9 * (r.land() - 1) + at);
+    }
+
+    static Fight roomFight(Rules k, RulesData data, dev.fragment.rpg.rules.foes.Foes.Room r, String kind, long seed, dev.fragment.rpg.rules.FightLog log) {
+        Stage st = roomStage(k, r);
+        List<UnitDef> heroes = Parties.heroes(data, kind), allies = Parties.allies(data, kind);
+        List<Unit> party = Run.party(k, heroes, allies, st.level);
+        if (k.grows()) for (Unit p : party) {       // (GROWTH) a hero met outside a run has its moves' plain growth
+            if (p.hero) dev.fragment.rpg.rules.growth.Grown.put(k, data.growth(), p, null);
+        }
+        Run.stand(k, party);
+        for (Unit p : party) p.sigc = st.kind == Stage.Kind.BOSS ? 50 : 0;
+        int potions = st.kind == Stage.Kind.BOSS ? 5 : st.kind == Stage.Kind.MINI ? 4 : 3;
+        List<Unit> foes = dev.fragment.rpg.rules.foes.Foes.stand(k, data, r.foes(), st, Run.scale(k, heroes, allies));
+        return new Fight(k, data, party, foes, new Rng(seed), new Supplies(potions), log);
+    }
+
     /** Python's repr of a float: the shortest digits that read back as the same number, which is Java's too. */
     private static String repr(double x) {
         return Double.toString(x);
@@ -693,12 +753,13 @@ public final class Sim {
     /** A whole run fight by fight, with the cards' lines where the model's run log prints them. */
     static void playRunLogged(Run run, SimPlayer player, Consumer<String> out) {
         while (!run.over()) {
+            run.arrive();
+            run.settle(player);
             Run.Door[] doors = run.doors();
             Run.Door door = doors == null ? Run.Door.PLAIN : player.door(run, doors[0], doors[1]);
             Stage st = run.stage();
             // the fight is made inside enter(), and its first line (the order) comes with it: head it first
             List<String> held = new ArrayList<>();
-            run.settle(player);
             for (String line : run.notes()) out.accept(line);     // the cards' offers at the level-up (CARDS)
             Fight f = run.enter(door, new TextLog(held::add));
             f.chooser = player;
@@ -778,6 +839,12 @@ public final class Sim {
 
     /** Plays a fight whose log collects in held, passing each line on as it comes. */
     private static Fight.Result playLogged(Fight f, SimPlayer player, List<String> held, Consumer<String> out) {
+        if (f.k.grows()) {              // (GROWTH) at once: stepped, it plays the same (GrowthFightTest)
+            f.play(player);
+            for (String line : held) out.accept(line);
+            held.clear();
+            return f.result;
+        }
         for (Unit u = f.advance(); ; u = f.advance()) {
             for (String line : held) out.accept(line);
             held.clear();

@@ -1,0 +1,48 @@
+{
+  "Model": "Items/FragmentRPG/Props/Worn_Ward_Beast.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Worn_Ward_Beast_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -2.55,
+      "Y": -0.5,
+      "Z": -2.55
+    },
+    "Max": {
+      "X": 2.55,
+      "Y": 2.6,
+      "Z": 2.55
+    }
+  },
+  "AnimationSets": {
+    "On": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Ward_Beast/On.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Off": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Ward_Beast/Off.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Ward_Beast/Loop.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

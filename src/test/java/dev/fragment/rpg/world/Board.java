@@ -1,0 +1,517 @@
+package dev.fragment.rpg.world;
+
+import dev.fragment.rpg.rules.Unit;
+import dev.fragment.rpg.rules.UnitDef;
+import dev.fragment.rpg.stage.Cue;
+import dev.fragment.rpg.stage.Extras;
+import dev.fragment.rpg.stage.Forms;
+import dev.fragment.rpg.stage.Going;
+import dev.fragment.rpg.stage.Grounds;
+import dev.fragment.rpg.stage.Motes;
+import dev.fragment.rpg.stage.Paths;
+import dev.fragment.rpg.stage.Segment;
+import dev.fragment.rpg.stage.Stage;
+import dev.fragment.rpg.stage.Wear;
+
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+
+/**
+ * A fight's cues played on a board with no game: where every body stands at a moment, what it wears, what lies on the ground, flies,
+ * hangs or stands there, tick by tick as the server plays them. The states are the stage's own (Wear, Motes, Grounds, Extras, Going);
+ * how a body is run, thrown and brought home is world/MoveCue's, said again here in lane coordinates. For tests and for pictures of a form
+ * (the picture's own renderer reads what stands here); game code never calls it.
+ */
+public final class Board implements Extras.Where {
+    /** A body on the board. */
+    public static final class Body {
+        public final Unit unit;
+        public Stage.Seat laid, place;
+        public double f, r, u, turns, grown = 1, hp;
+        public boolean down, gone, struckOut;
+        public UnitDef.Rank row;
+        public String clip;
+        public long clipAt;
+        double[] elsewhere;
+        Going way, then;
+        Unit other;
+        double[] stand;
+        double edge;
+        double[] from, to;
+        long start;
+        int ms;
+        boolean sliding, back, home;
+        int homeMs;
+        double spun, spins;
+        long spinAt;
+        int spinMs;
+
+        Body(Unit unit) {
+            this.unit = unit;
+            this.hp = unit.hp;
+        }
+
+        boolean away() {
+            return way != null && way.stays() && !way.way.equals("lifted");
+        }
+
+        void stands(double[] now, double size) {
+            elsewhere = now;
+            grown = size;
+            place = new Stage.Seat(now == null ? laid.f() : now[0], now == null ? laid.r() : now[1], laid.size().scaled(size), laid.enemy());
+        }
+
+        UnitDef.Rank row() {
+            return row != null ? row : unit.rank;
+        }
+    }
+
+    /** Something that was struck a moment ago: which picture lands on whom. */
+    public record Landed(String what, String look, String element, Unit on, long at) { }
+
+    public static final int TICK = 50;
+    /** The lawn: flat, no plants. */
+    private static final Grounds.Floor LAWN = new Grounds.Floor() {
+        @Override
+        public int top(int x, int z) {
+            return -1;
+        }
+
+        @Override
+        public boolean plant(int x, int z) {
+            return false;
+        }
+    };
+    /** f runs along x and r along z: the lane's middle is the corner of four cells, as good as any. */
+    public static final Grounds.Lane LANE = new Grounds.Lane(0.0, 0.0, 1, 0, 0, 1);
+
+    public final Look look;
+    public final Map<Unit, Body> bodies = new IdentityHashMap<>();
+    public final List<Unit> party, foes;
+    public final Wear wear;
+    public final Motes motes = Motes.load();
+    public final Grounds grounds = Grounds.load();
+    public final Extras extras;
+    public final List<Landed> landed = new ArrayList<>();
+    /** The plain spells' own bolts and waves (EFFECT travel), and when each set out. */
+    public final List<Cue> flying = new ArrayList<>();
+    public final Map<Cue, Long> flewAt = new IdentityHashMap<>();
+    public Stage.Shot shot;
+    public double[] eye;
+    public long now;
+    private final double partySpread;
+    private double enemySpread;
+    private final List<Cue> due = new ArrayList<>();
+    /** The words and shields of the plates: they are worn until the fight is put away, as ever. */
+    private final java.util.Set<String> statuses = new java.util.HashSet<>();
+    private long began;
+    private Segment playing;
+
+    public Board(Look look, List<Unit> party, List<Unit> foes, boolean calm) {
+        this.look = look;
+        this.party = party;
+        this.foes = new ArrayList<>(foes);
+        this.wear = Wear.load(calm);
+        this.extras = new Extras(Forms.defaults(), calm);
+        List<Unit> order = new ArrayList<>(party);
+        order.sort((a, b) -> Double.compare(b.def.threat, a.def.threat));
+        List<Stage.Size> mine = new ArrayList<>(), theirs = new ArrayList<>();
+        List<Boolean> mineBack = new ArrayList<>(), theirsBack = new ArrayList<>();
+        for (Unit x : order) {
+            mine.add(size(x));
+            mineBack.add(x.rank == UnitDef.Rank.BACK);
+        }
+        for (Unit x : foes) {
+            theirs.add(size(x));
+            theirsBack.add(x.rank == UnitDef.Rank.BACK);
+        }
+        Stage.Columns c = Stage.columns(mine, mineBack, theirs, theirsBack, look.numbers(), look.rankNumbers(), look.lens(Stage.Ranks.COLUMNS), Lineup.ASPECT);
+        partySpread = c.partySpread();
+        enemySpread = c.enemySpread();
+        order.addAll(foes);
+        for (int i = 0; i < order.size(); i++) {
+            Body b = new Body(order.get(i));
+            b.laid = b.place = c.seats().get(i);
+            b.f = b.place.f();
+            b.r = b.place.r();
+            bodies.put(b.unit, b);
+        }
+        see(c.shot());
+    }
+
+    private void see(Stage.Shot s) {
+        shot = s;
+        eye = s.eye();
+    }
+
+    private Stage.Size size(Unit x) {
+        Look.UnitLook l = look.unit(x.name);
+        return l == null || l.box() == null ? look.player.box() : l.box().scaled(x.side == Unit.ENEMIES || !x.hero ? StageTable.scale(x.name) : 1);
+    }
+
+    // ---- where the bodies are
+
+    @Override
+    public double[] feet(Unit u) {
+        Body b = bodies.get(u);
+        return b == null || b.gone ? null : new double[]{b.f, b.r, b.u};
+    }
+
+    @Override
+    public double[] middle(Unit u) {
+        double[] at = feet(u);
+        if (at == null) return null;
+        Stage.Size box = box(u);
+        return new double[]{at[0] + (u.side == Unit.ENEMIES ? -1 : 1) * Stage.middle(box), at[1], at[2] + Stage.want(box, look.hit())};
+    }
+
+    /** ... for what flies in small pieces (Motes.Where). */
+    public double[] middleOf(Object who) {
+        return middle((Unit) who);
+    }
+
+    @Override
+    public Stage.Size box(Unit u) {
+        Body b = bodies.get(u);
+        return b == null ? Look.PERSON : b.place.size();
+    }
+
+    @Override
+    public List<Unit> side(int side) {
+        List<Unit> out = new ArrayList<>();
+        for (Unit u : side == Unit.ENEMIES ? foes : party) if (!bodies.get(u).down && !bodies.get(u).gone) out.add(u);
+        return out;
+    }
+
+    @Override
+    public boolean back(Unit u) {
+        Body b = bodies.get(u);
+        return (b == null ? u.rank : b.row()) == UnitDef.Rank.BACK;
+    }
+
+    // ---- played
+
+    /** A segment to be played from the moment the board stands at. */
+    public void begin(Segment seg) {
+        while (!due.isEmpty()) cue(due.remove(0));          // a segment of no length: its cues are played all the same
+        due.addAll(seg.cues);
+        playing = seg;
+        began = now;
+    }
+
+    /** Runs the board on to a moment after its segment's start, tick by tick. tick: told after each. */
+    public void to(long ms, Consumer<Board> tick) {
+        while (now < began + ms || !due.isEmpty() && due.get(0).at <= now - began) {
+            now += TICK;
+            while (!due.isEmpty() && due.get(0).at <= now - began) cue(due.remove(0));
+            for (Body b : bodies.values()) move(b);
+            if (tick != null) tick.accept(this);
+        }
+    }
+
+    private void cue(Cue c) {
+        Body b = c.unit == null ? null : bodies.get(c.unit);
+        switch (c.kind) {
+            case MOVE -> {
+                if (c.what.equals("arrive")) arrive(c);
+                else if (b != null && !b.gone) goes(b, c);
+            }
+            case CLIP -> {
+                if (b == null) return;
+                if (c.what.equals("down")) {
+                    b.down = true;
+                    if (b.unit.side == Unit.ENEMIES) wear.offAll(b.unit, now);
+                } else if (c.what.equals("up")) {
+                    b.down = false;
+                }
+                b.clip = c.what;
+                b.clipAt = now;
+            }
+            case EFFECT -> {
+                if (b != null && (c.what.equals("land") || c.what.equals("crit") || c.what.equals("kill") || c.what.equals("miss") || c.what.equals("guard"))) {
+                    dev.fragment.rpg.stage.Beat act = playing == null ? null : playing.action(c.at);
+                    String look = c.what.equals("land") ? this.look.landing(c.asset, act, c.text, act != null && act.unit != null && act.unit.side == c.unit.side) : this.look.effect(c.what, null);
+                    if (!Look.NOTHING.equals(look)) landed.add(new Landed(c.what, look, c.text, c.unit, now));
+                }
+                if (b != null && c.what.equals("travel")) {
+                    flying.add(c);
+                    flewAt.put(c, now);
+                }
+                if (b != null && c.what.equals("stay-ground") && grounds.left(c.text) != null) lay(c.text + "/" + System.identityHashCode(b), grounds.left(c.text), Grounds.Place.spot(Grounds.Foot.of(b.place).f(), b.place.r()), 0, 1);
+            }
+            case PLATE -> {
+                if (b == null) return;
+                if (c.what.equals("hp")) b.hp = c.to;
+                if (c.what.startsWith("keyword-") || c.what.equals("shield")) {
+                    statuses.add(c.what.equals("shield") ? "shield" : c.text);
+                    wear.plate(c.unit, c, null, now);
+                }
+                if (c.what.equals("keyword-off")) grounds.lift(c.text + "/" + System.identityHashCode(b), now);
+            }
+            case WORN -> {
+                if (!wear.cue(c.unit, c, now)) throw new IllegalStateException("a worn cue nobody knows: " + c);
+            }
+            case MOTE -> {
+                if (!motes.send(c.text, c.unit, c.other, Math.max(1, (int) c.to), c.lasts, now, null)) throw new IllegalStateException("nothing flies named " + c.text);
+            }
+            case GROUND -> {
+                switch (c.what) {
+                    case "lay" -> {
+                        Grounds.Place p = place(c);
+                        if (p != null && !lay(c.asset, c.text, p, Double.isNaN(c.to) ? 0 : (int) c.to, Double.isNaN(c.from) ? 1 : c.from)) throw new IllegalStateException("no ground for " + c);
+                    }
+                    case "rows" -> grounds.rows(c.asset, (int) c.to, now);
+                    default -> grounds.lift(c.asset, now);
+                }
+            }
+            case SHOT, GUEST, LINK, BODY, SKY -> {
+                if (!extras.play(c, now, 0)) throw new IllegalStateException("a form's cue with nothing to show for it: " + c);
+            }
+            default -> { }
+        }
+    }
+
+    private boolean lay(String key, String word, Grounds.Place at, int rows, double size) {
+        List<Grounds.Foot> feet = new ArrayList<>();
+        for (Body b : bodies.values()) if (!b.gone && !b.down) feet.add(Grounds.Foot.of(b.place));
+        return grounds.lay(key, word, at, rows, size, now, LANE, LAWN, feet);
+    }
+
+    private Grounds.Place place(Cue c) {
+        Body u = bodies.get(c.unit), to = c.other == null ? null : bodies.get(c.other);
+        if (u == null) return null;
+        UnitDef.Rank which = "front".equals(c.word) ? UnitDef.Rank.FRONT : "back".equals(c.word) ? UnitDef.Rank.BACK : u.row();
+        List<Stage.Seat> rank = new ArrayList<>(), side = new ArrayList<>(), were = new ArrayList<>();
+        for (Unit o : c.unit.side == Unit.ENEMIES ? foes : party) {
+            Body b = bodies.get(o);
+            if (b.row() == which) were.add(b.place);
+            if (b.gone || b.down) continue;
+            side.add(b.place);
+            if (b.row() == which) rank.add(b.place);
+        }
+        if (rank.isEmpty()) rank = were;
+        boolean named = "front".equals(c.word) || "back".equals(c.word);
+        if (rank.isEmpty() && named) return null;
+        if (side.isEmpty()) side.add(u.place);
+        return GroundCue.place(named ? "rank" : c.word == null ? "spot" : c.word, u.place, to == null ? null : to.place, rank, side);
+    }
+
+    // ---- moved, as world/MoveCue moves them
+
+    private void slide(Body b, double[] to, int ms, boolean outAndBack, boolean home) {
+        b.from = outAndBack && !b.struckOut ? new double[]{b.laid.f(), b.laid.r()} : new double[]{b.f, b.r, b.u};
+        b.to = to;
+        b.start = now;
+        b.ms = Math.max(1, ms);
+        b.back = outAndBack;
+        b.home = home;
+        b.sliding = true;
+    }
+
+    private double[] stance(Body b, Body t) {
+        double[] st = Stage.stance(b.place, t.place, new double[]{eye[0], eye[1]}, look.clear());
+        if (b.away()) st[0] = t.place.f0() + t.place.f1() - st[0];
+        return st;
+    }
+
+    private void goes(Body b, Cue c) {
+        int ms = Math.max(1, c.lasts);
+        Body t = c.other == null ? null : bodies.get(c.other);
+        switch (c.what) {
+            case "dash" -> {
+                if (t == null) return;
+                if (b.way != null && !b.way.stays()) b.way = b.then;
+                b.struckOut = true;
+                slide(b, stance(b, t), ms, false, false);
+                return;
+            }
+            case "spins" -> {
+                b.spun = spun(b);
+                b.spins++;
+                b.spinAt = now;
+                b.spinMs = ms;
+                return;
+            }
+            case "home" -> {
+                if (b.way != null && Paths.returns(b.way.way)) {
+                    b.homeMs = ms;
+                    return;
+                }
+                slide(b, b.away() ? b.elsewhere != null ? b.elsewhere : new double[]{b.f, b.r} : new double[]{b.laid.f(), b.laid.r()}, ms, false, true);
+                return;
+            }
+            case "knockback", "sidestep" -> {
+                boolean shove = c.what.equals("knockback");
+                double d = shove ? look.num("knockback", 0.55) * (Double.isNaN(c.to) ? 1 : c.to) * (b.unit.side == Unit.PARTY ? -1 : 1) : look.num("sidestep", 0.6);
+                if (b.way != null) {
+                    if (shove) b.way.shove(d, now, ms);
+                    return;
+                }
+                if (b.sliding && b.home) return;
+                double f = b.struckOut ? b.f : b.laid.f(), r = b.struckOut ? b.r : b.laid.r();
+                slide(b, shove ? new double[]{f + d, r} : new double[]{f, r + d}, ms, true, false);
+                return;
+            }
+            default -> { }
+        }
+        if (!Paths.WAYS.contains(c.what)) throw new IllegalStateException("a move cue with no move: " + c);
+        if (c.what.equals("leap") && b.away()) {
+            b.struckOut = true;
+            slide(b, stance(b, t), ms, false, false);
+            return;
+        }
+        if ("front".equals(c.text) || "back".equals(c.text)) {
+            b.row = c.text.equals("front") ? UnitDef.Rank.FRONT : UnitDef.Rank.BACK;
+            for (Cue o : due) {
+                if (o.at > c.at + 700) break;
+                if (o.kind == Cue.Kind.MOVE && o.unit != c.unit && ("front".equals(o.text) || "back".equals(o.text)) && bodies.containsKey(o.unit)) bodies.get(o.unit).row = o.text.equals("front") ? UnitDef.Rank.FRONT : UnitDef.Rank.BACK;
+            }
+            regroup(Math.max(400, ms), b);
+        }
+        b.stand = null;
+        if (c.what.equals("leap")) {
+            if (t == null) return;
+            b.stand = stance(b, t);
+            b.struckOut = true;
+        } else {
+            if (c.what.equals("swallowed") && t == null) {
+                double f = 0, r = 0;
+                List<Unit> all = side(Unit.ENEMIES);
+                for (Unit o : all) {
+                    f += bodies.get(o).place.f() / all.size();
+                    r += bodies.get(o).place.r() / all.size();
+                }
+                if (!all.isEmpty()) b.stand = new double[]{f, r};
+            }
+            if (c.what.equals("charges") || c.what.equals("pit")) {
+                double nose = -1e9, r0 = 1e9, r1 = -1e9;
+                for (Unit o : side(Unit.PARTY)) {
+                    Body x = bodies.get(o);
+                    if (x.away()) continue;
+                    nose = Math.max(nose, x.place.f1());
+                    r0 = Math.min(r0, x.place.r());
+                    r1 = Math.max(r1, x.place.r());
+                }
+                b.stand = r0 > r1 ? null : Paths.before(nose, r0, r1, b.place.r(), c.what.equals("pit") ? 0 : 0.6 + b.place.size().nose());
+            }
+            if (!Paths.returns(c.what)) b.struckOut = false;
+        }
+        Going was = b.way;
+        Going way = new Going(c.what, new double[]{b.f, b.r, b.u}, c.to, b.unit.side == Unit.ENEMIES, now, ms);
+        b.then = was != null && was.stays() && Paths.returns(c.what) ? was : null;
+        if (b.away() && b.then == null && !(way.stays() && !c.what.equals("lifted"))) b.stands(null, b.grown);
+        b.way = way;
+        b.other = c.other;
+        b.edge = 0;
+        for (Body o : bodies.values()) if (o.unit.side != b.unit.side && !o.gone) b.edge = Math.max(b.edge, o.place.outer());
+        b.sliding = false;
+    }
+
+    private void arrive(Cue c) {
+        Body from = bodies.get(c.other), b = new Body(c.unit);
+        b.laid = b.place = new Stage.Seat(from.place.f(), from.place.r(), size(c.unit), true);
+        b.f = from.f;
+        b.r = from.r;
+        bodies.put(c.unit, b);
+        foes.add(c.unit);
+        regroup(Math.max(1, c.lasts), null);
+    }
+
+    private void regroup(int ms, Body own) {
+        List<Body> standing = new ArrayList<>();
+        List<Stage.Size> sizes = new ArrayList<>();
+        List<Boolean> back = new ArrayList<>();
+        for (Unit x : foes) {
+            Body b = bodies.get(x);
+            if (b.down || b.gone) continue;
+            standing.add(b);
+            sizes.add(size(x));
+            back.add(b.row() == UnitDef.Rank.BACK);
+        }
+        List<Stage.Seat> mine = new ArrayList<>();
+        for (Unit x : party) mine.add(bodies.get(x).laid);
+        Stage.Columns c = Stage.enemiesAgain(mine, partySpread, sizes, back, look.numbers(), look.rankNumbers(), look.lens(Stage.Ranks.COLUMNS), Lineup.ASPECT);
+        enemySpread = c.enemySpread();
+        for (int i = 0; i < standing.size(); i++) {
+            Body b = standing.get(i);
+            b.laid = c.seats().get(mine.size() + i);
+            b.stands(b.elsewhere, b.grown);
+            if (b == own || b.way != null || Math.hypot(b.f - b.laid.f(), b.r - b.laid.r()) < 0.01) continue;
+            slide(b, new double[]{b.laid.f(), b.laid.r()}, ms, false, true);
+        }
+        see(c.shot());
+    }
+
+    private void move(Body b) {
+        if (b.gone) return;
+        double size = extras.size(b.unit, now, (int) look.form("grow"));
+        if (Math.abs(size - b.grown) > 0.004) b.stands(b.elsewhere, size);
+        if (b.sliding) {
+            double p = Math.max(0, Math.min(1, (now - b.start) / (double) b.ms)), w = b.back ? Math.sin(Math.PI * p) : 1 - (1 - p) * (1 - p);
+            b.f = b.from[0] + (b.to[0] - b.from[0]) * w;
+            b.r = b.from[1] + (b.to[1] - b.from[1]) * w;
+            if (p >= 1) {
+                b.sliding = false;
+                if (b.home) b.struckOut = false;
+            }
+            return;
+        }
+        b.turns = spun(b);
+        if (b.way == null || b.struckOut && b.way.stays()) return;
+        if (b.down && b.way.way.equals("lifted")) {
+            b.u = Math.max(0, b.u - 0.4);
+            if (b.u == 0) b.way = null;
+            return;
+        }
+        double[] seat = Paths.returns(b.way.way) && (b.struckOut || b.then != null) ? null : new double[]{b.laid.f(), b.laid.r()}, to = b.stand;
+        if (to == null && b.other != null && bodies.containsKey(b.other) && !bodies.get(b.other).gone) to = new double[]{bodies.get(b.other).f, bodies.get(b.other).r};
+        double[] p = b.way.at(now, seat, to, b.edge);
+        b.f = p[0];
+        b.r = p[1];
+        b.u = p[2];
+        b.turns += b.way.way.equals("behind") && b.way.over(now) ? 0.5 : p[3];
+        if (!b.way.over(now)) return;
+        if (b.away() && b.elsewhere == null) b.stands(new double[]{p[0], p[1]}, b.grown);
+        if (b.way.stays()) return;
+        if (Paths.leaves(b.way.way)) b.gone = true;
+        b.turns = 0;
+        b.way = b.then;
+        b.then = null;
+        if (b.homeMs > 0) slide(b, b.away() ? b.elsewhere : new double[]{b.laid.f(), b.laid.r()}, b.homeMs, false, true);
+        b.homeMs = 0;
+    }
+
+    private double spun(Body b) {
+        return b.spins == 0 || now >= b.spinAt + b.spinMs ? b.spins : b.spun + (b.spins - b.spun) * (now - b.spinAt) / b.spinMs;
+    }
+
+    /** Whether one of the band stands behind the enemies now, who have turned to him. */
+    public boolean behindThem() {
+        for (Unit u : party) {
+            Body b = bodies.get(u);
+            if (b.way != null && b.way.way.equals("behind") && b.way.over(now)) return true;
+        }
+        return false;
+    }
+
+    /** What is still there that a fight that is over should not leave: for a test. */
+    public List<String> left() {
+        List<String> out = new ArrayList<>();
+        for (Extras.Shown s : extras.shown(now, this)) out.add("shown " + s.model());
+        for (Wear.Worn w : wear.worn(now)) if (!statuses.contains(w.key)) out.add("worn " + w.look.word());
+        if (motes.any()) out.add("something flies");
+        for (Grounds.Standing l : grounds.standing(now)) if (!l.leaving() && l.key().indexOf('/') < 0 || l.key().startsWith("left ") && !l.leaving()) out.add("ground " + l.key());
+        for (Body b : bodies.values()) {
+            if (b.gone || b.down) continue;
+            if (Math.hypot(b.f - b.laid.f(), b.r - b.laid.r()) > 0.02 || Math.abs(b.u) > 0.01) out.add(b.unit.name + " is not in its seat but at " + String.format("%.2f %.2f %.2f, seat %.2f %.2f", b.f, b.r, b.u, b.laid.f(), b.laid.r()));
+            if (b.grown != 1) out.add(b.unit.name + " is " + b.grown + " times its size");
+            if (extras.tint(b.unit) != null) out.add(b.unit.name + " is " + extras.tint(b.unit));
+            if (b.struckOut) out.add(b.unit.name + " has not come home");
+        }
+        if (!Double.isNaN(extras.hour(now, 12))) out.add("the sky");
+        return out;
+    }
+}

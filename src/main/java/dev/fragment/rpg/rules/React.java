@@ -32,7 +32,7 @@ public enum React {
     }
 
     /** The slot that laid its primer on the unit (-1 for nobody). */
-    int by(Unit u) {
+    public int by(Unit u) {
         return switch (this) {
             case ICEBREAK -> u.chillBy;
             case SUNBURST, WILDFIRE -> u.burnBy;
@@ -46,19 +46,20 @@ public enum React {
      */
     public static React of(Rules k, Unit att, Unit tgt, Skill s, Integer kept) {
         if (k.REACT == 0 || att.side != Unit.PARTY || tgt.side != Unit.ENEMIES) return null;
-        if (s.strike && k.REACT_STRIKE == 0) return null;      // a plain Strike reacts with nothing
+        if (s.strike && k.REACT_STRIKE == 0 && !(k.GROWTH != 0 && dev.fragment.rpg.rules.growth.Hooks.strikeReacts(att))) return null;      // a plain Strike reacts with nothing
         Skill.Element e = Dice.element(k, att, s);
         for (React r : values()) {
             int by = r.by(tgt);
-            if (e != r.element || !r.primed(tgt) || by < 0 || by == att.slot) continue;
+            if ((e != r.element && !(k.GROWTH != 0 && dev.fragment.rpg.rules.growth.Hooks.answers(att, e, r))) || !r.primed(tgt) || by < 0 || by == att.slot) continue;
             if (r == TOPPLE && kept != null && kept < tgt.ward + k.RIDER - k.BONUS) continue;
+            if (r == TOPPLE && tgt.worn.containsKey(dev.fragment.rpg.rules.growth.Mark.TOPPLED)) continue;      // (GROWTH) its Stagger was kept: once until it has acted
             return r;
         }
         return null;
     }
 
     /** The name of the seat that laid it, among the team (the model's seat_name). */
-    static String seatName(List<Unit> team, int seat) {
+    public static String seatName(List<Unit> team, int seat) {
         for (Unit p : team) if (p.slot == seat) return p.name;
         return "seat " + seat;
     }

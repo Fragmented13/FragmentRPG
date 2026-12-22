@@ -49,7 +49,7 @@ final class PlateCue {
             int row = b.partyIndex(u);
             if (row >= 0) {
                 BattleHud.partyHp(cmd, b.kit, row, u.shownHp, u.unit.maxHp);
-                BattleHud.partyTag(cmd, b.kit, row, Battle.partyTag(u));      // (R6) as partyBars writes it
+                BattleHud.partyStatuses(cmd, row, Statuses.of(b.kit, u));
             } else {
                 b.drawFoes(cmd);
             }

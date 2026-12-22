@@ -1,238 +1,293 @@
 # Cards and evolutions
 
-Every spell can become one of three other things, and every card changes how a hero plays: 92 evolutions, 50 cards of three steps and 15 pairs over the five classes. They are being built now (Dec 21) and are not in the game yet.
-
-- **An evolution** comes after every mini-boss and boss. Each hero picks one of its spells, then one of the three ways it can go. One evolution a spell for the run.
-- **A card** comes at every even level, one of three offered. Taking the same card again gives its next step.
-- **A card stays on its spell** whatever the spell has become: Twin Flame on a Meteor is a second meteor.
-- **A pair** opens when a hero holds both cards it needs.
-- **Nothing here is only a bigger number.** Plain strength comes with the level.
+The copy of the doc's tab (rev 11). The numbers are what a level 5 hero does; the texts are `rpg/words.json`.
 
 ## The Mage
 
-| Spell | It can become | What it does | When you want it |
-| --- | --- | --- | --- |
-| **Fireball** | **Meteor** | Falls next turn on a whole rank. The ground burns. | Three stand in one rank and nobody will clear them this round. |
-|  | **Ember Swarm** | Five small bolts, five dice. Doubles crit. | A told blow must break, or several enemies are nearly down. |
-|  | **Fire Hawk** | Sits on its prey. When that falls, it dives on the next. | Several enemies are hurt and the band acts after her. |
-| **Frost Bolt** | **Ice Coffin** | Shut in ice: it loses its turn, or the next hit crits. | One enemy shows a blow you cannot take. Then the band chooses: leave it, or break it. |
-|  | **Black Ice** | Their ground freezes. Who rolls low there slips and falls. | Three blades share a rank and will swing twice before you clear them. |
-|  | **Splinterfrost** | A chilled enemy shatters. The shards hit its whole rank. | A chilled enemy stands in a full rank. Every second cast is a burst. |
-| **Explosion** | **Slow Fuse** | A bomb on one enemy. Every hit on it makes it bigger. | One big enemy, and three friends who act before your next turn. |
-|  | **Up in Flames** | Every burning enemy blows up with all the Burn it has left. | The turn after a Lava Wave, when they all burn. |
-|  | **Heads or Tails** | Both ranks: one reads the die, one its other side. | Both ranks are full, or your luck is bad: no roll is a bad one. |
-| **Lava Wave** | **Obsidian Wall** | The lava cools to a wall that takes the next three blows. | Your front rank would not live through the next round. |
-|  | **Ashfall** | Ash in their eyes: each rolls two dice next, keeps the low. | They all show attacks, or one great sweep or volley is coming. |
-|  | **Lava Wolf** | A wolf of lava fights beside you for three turns. | A long fight, a boss above all. |
-| **Earth Armor** | **Landslide** | When it breaks, the stones crash down on their front rank. | You can see who will be hit, and you want them to. |
-|  | **Standing Stones** | A stone for each of you. Nothing staggers or moves you. | A sweep or a volley is told, or many attack at once. |
-|  | **Stone Fists** | The ally it covers hits with stone: its blows stagger. | Your Warrior is about to strike, best at an enemy you chilled. |
-| **Black Hole** | **Sinkhole** | Drags their back rank to the front. They must walk back. | Archers and casters hide in the back, and a Cleave or a Slam comes next. |
-|  | **Hungry Dark** | Swallows whoever it leaves nearly dead. | Half the room is hurt. |
-|  | **Weightless** | They float off the ground. No blade reaches you next turn. | Three blades are aimed at your front. |
-| **Inferno** | **Endless Fire** | The Burn it lays never goes out. | A boss with a long way to go. |
-|  | **Home Fire** | Burns them, warms you: each bite of its Burn mends a hero. | The band is worn down, or walks without a healer. |
-|  | **Ablaze** | For three turns, every spell of yours lands twice. | Your mana is full and your best spells are still to come. |
+**Fireball.** Throws a ball of fire at one enemy for 27 damage. It burns for 7 more each turn, for 2 turns.
 
-| Card | First | Second | Third |
-| --- | --- | --- | --- |
-| **Twin Flame** | Fireball throws a second bolt, for half | The second bolt strikes in full | A third bolt, for half |
-| **Blast** | The enemy beside your target takes half | Its whole rank takes half | The splash carries the status too |
-| **Spreading Fire** | A burning enemy falls: its Burn jumps on | It jumps to its whole rank | And bites at once where it lands |
-| **Long Burn** | Burn lasts a turn longer | Burn on Burn stacks, up to two flames | Up to three flames |
-| **Frozen Die** | You see the next roll of whoever you chill | You may take that die for your own roll | Or hand it to an ally |
-| **Quickstone** | Earth Armor is quick once a fight | Twice a fight | Cast so, it covers you too, at half |
-| **Echo** | Afterglow strikes a second enemy too | It carries the spell’s status | It fires on a 1, 2 or 3 as well |
-| **Odds and Evens** | Your Strike burns on even, chills on odd | The one beside it gets the other | Your Strike throws two bolts |
-| **Lucky Number** | Your number on a hero’s die: a free bolt | An enemy’s die counts too | The faces beside it are lucky too |
-| **Overdraw** | Once a fight, pay for a spell with health | As often as you dare | Paid in health, it keeps the higher die |
+- **Meteor**: Calls a meteor down on one row. It lands at the start of your next turn: 27 damage to the enemy you picked, half to the rest of the row. Then the ground burns for 2 turns.
+- **Ember Swarm**: Throws five small fireballs at one enemy, each with its own die, for 5 damage each. Two dice with the same number are both critical hits and set it on fire.
+- **Fire Hawk**: A hawk of fire hits one enemy for 27 damage, sets it on fire and stays on it until your next turn. If that enemy dies, the hawk attacks the next one for free.
 
-| Pair | Needs | What it does |
-| --- | --- | --- |
-| **Steam Burst** | Odds and Evens and Long Burn | Strike fire and frost at once: it is hurled |
-| **Jackpot** | Lucky Number and Echo | Roll it yourself: the spell is cast again |
-| **Stone Blood** | Overdraw and Quickstone | Health you pay stands round you as stone |
+**Frost Bolt.** Hits one enemy with ice for 24 damage. It's chilled for 2 turns: its rolls are up to 4 lower.
+
+- **Ice Coffin**: Hits one enemy for 24 damage and freezes it solid. It misses its next turn, unless someone hits it first: that hit is a critical and breaks the ice.
+- **Black Ice**: Hits one enemy for 24 damage, chills it, and freezes the ground under its row for 2 turns. An enemy there that rolls 5 or less slips and loses its attack.
+- **Splinterfrost**: Hits one enemy for 29 damage and chills it. If it was already chilled it shatters, and the rest of its row takes the same damage.
+
+**Explosion.** Blows up one whole row for 13 damage each. Everyone you hit burns for 7 a turn, for 2 turns.
+
+- **Slow Fuse**: Sticks a bomb on one enemy. It blows up at the start of your next turn: 17 damage, 13 to the rest of its row. Every hit your band lands on that enemy until then makes it bigger.
+- **Up in Flames**: Every burning enemy blows up and takes all the fire it had left at once; the ones beside it take half. Then one row takes a normal Explosion for 13.
+- **Heads or Tails**: Hits both rows for 13 damage with one die. One row gets the number you rolled, the other gets the opposite side, so a 1 is as good as a 20.
+
+**Lava Wave.** Lava washes over every enemy for 12 damage. They all burn for 7 a turn, for 3 turns.
+
+- **Obsidian Wall**: Lava Wave for 12 damage and Burn, then the lava cools into a wall in front of you. It stops the next 3 melee attacks on your front row.
+- **Ashfall**: Lava Wave for 12 damage and Burn, with ash in their eyes. On their next attack they all roll two dice and keep the worse one.
+- **Lava Wolf**: Lava Wave for 12 damage and Burn. A wolf made of lava joins you for 3 turns and bites the weakest enemy each turn for 12.
+
+**Earth Armor.** Puts a shield of stone on one friend. It soaks up the next 34 damage, for 3 turns.
+
+- **Landslide**: Puts a shield of 34 on one friend for 3 turns. When it ends, the stones crash down on the enemies' front row: the more it soaked up, the harder they hit.
+- **Standing Stones**: Puts a shield of 34 on one friend and 10 on everyone else, for 3 turns. While yours holds, nothing can stagger or move you.
+- **Stone Fists**: Puts a shield of 34 on one friend for 3 turns. While it holds, every hit they land staggers the enemy, so its next attack will probably miss.
+
+**Black Hole.** Pulls at every enemy for 20 damage. They are exposed for 2 turns: easier to hit. Burning ones burn once more right away.
+
+- **Sinkhole**: Black Hole for 20 damage. It drags the back row to the front, where your swords can reach them, and they spend their next turn walking back.
+- **Hungry Dark**: Black Hole for 20 damage. Any enemy left with less than a fifth of its health is swallowed and gone.
+- **Weightless**: Black Hole for 22 damage. It lifts them all off the ground, and the ones that fight up close lose their next attack.
+
+**Inferno.** Your big move. Sets everything on fire: 27 damage to every enemy, and they burn for 7 a turn, for 2 turns.
+
+- **Endless Fire**: Hits every enemy for 29 damage and sets them on fire for the rest of the fight: 7 damage every turn.
+- **Home Fire**: Hits every enemy for 27 damage and sets them on fire for 3 turns. Every time the fire hurts one of them, your most hurt friend heals as much.
+- **Ablaze**: Hits every enemy for 27 damage and burns them, then you catch fire yourself. On your next 2 turns every spell you cast hits twice.
+
+### Cards
+
+- **Twin Flame**: Fireball also throws a second ball at another enemy, for half damage. *Then:* The second ball does full damage. *Then:* Fireball throws a third ball too, for half damage.
+- **Blast**: Fireball and Frost Bolt also hit the enemy next to your target, for half damage. *Then:* They hit your target's whole row, for half damage. *Then:* Everyone caught in it also burns or gets chilled.
+- **Spreading Fire**: When a burning enemy dies, its fire jumps to the enemy next to it. *Then:* The fire jumps to its whole row. *Then:* The fire also hurts them the moment it jumps.
+- **Long Burn**: Everything you set on fire burns for one more turn. *Then:* Setting a burning enemy on fire again makes it burn twice as hard. *Then:* And a third time: three times as hard.
+- **Frozen Die**: When you chill an enemy, you see the number it will roll next. *Then:* You can take that number and use it as your own roll. *Then:* You can also give it to a friend.
+- **Quickstone**: Once a fight, Earth Armor doesn't use up your turn. *Then:* Twice a fight. *Then:* When you cast it that way, you get half the shield too.
+- **Echo**: When Afterglow repeats a spell (on a roll of 15 or more), the repeat also hits a second enemy. *Then:* The repeat burns or chills too, like the spell. *Then:* Afterglow also happens on a 1, 2 or 3.
+- **Odds and Evens**: When your Strike hits, an even roll sets the enemy on fire and an odd roll chills it. *Then:* The enemy next to it gets the other one. *Then:* Your Strike shoots two bolts, the second for half damage.
+- **Lucky Number**: The first number you roll in a fight is your lucky number. When anyone in the band rolls it again, you shoot a free bolt for 13. *Then:* It counts when an enemy rolls it too. *Then:* The numbers right above and below it count too.
+- **Overdraw**: Once a fight you can cast a spell you can't afford. The missing mana costs half as much health. *Then:* You can do it as often as you like. *Then:* A spell you pay for with health rolls two dice and keeps the better one.
+
+### Pairs
+
+- **Steam Burst** (Odds and Evens + Long Burn): When you hit an enemy that is burning and chilled, steam throws it into its other row, and it spends its next turn walking back.
+- **Jackpot** (Lucky Number + Echo): When you roll your lucky number on a spell, the whole spell is cast again for free.
+- **Stone Blood** (Overdraw + Quickstone): Health you spend on spells comes back as a shield twice that big, for 2 turns.
 
 ## The Warrior
 
-| Spell | It can become | What it does | When you want it |
-| --- | --- | --- | --- |
-| **Heavy Blow** | **Avalanche** | What is left of a killing blow rolls over its whole rank. | Two or more stand side by side and one of them is nearly down. |
-|  | **Coiled Blow** | Roll now, strike later. Each turn you wait, the die climbs. | A boss, or the first turn of a fight nobody wins this round: bank the blow and let it climb. |
-|  | **Rodeo** | Leap onto any enemy, in any rank. Its next blow is clumsy. | The one you must stop stands in the back rank, or a boss is about to strike hard. |
-| **Cleave** | **Whirlwind** | Spins again for as long as each die beats the last. | Many enemies in both ranks, and you feel lucky. |
-|  | **Red Harvest** | Each enemy it hits gives back half its last wound. | They have just struck your band hard and stand in front of you. |
-|  | **Cross Cut** | Two swings cross on one enemy. If both hit, it is a crit. | One or two enemies are left, or a boss stands alone. |
-| **Shatter** | **Clash** | Your die against its die. Win: a crit, and its blow breaks. | It shows a blow that would hurt, and you would rather gamble than guard. |
-|  | **Broken Die** | Its die cracks: for two blows, its high rolls are lost. | A dangerous enemy that will strike twice more: a boss, an elite. |
-|  | **Breaking Point** | Every ill on it breaks at once, each as a blow of its own. | Your band has laid two, three or more ills on one sturdy enemy. |
-| **Rally** | **War Banner** | A banner in the ground. The die it lends grows each turn. | The first turn of a long fight. |
-|  | **Battle Cry** | Every other hero Strikes at once. | Something must fall before it acts. |
-|  | **One Die** | Roll one die for the whole band. Anyone may use it. | A great turn is coming: the Mage has a rank to burn, your Signature is full. |
-| **Sunder** | **Thunderclap** | Leaps on to every enemy with an ill on it, in any rank. | Your band has spread its ills over a room: a burning rank, a front the Tank has staggered. |
-|  | **Stolen Thunder** | Take the blow it shows, and strike with it yourself. | It shows something worth having: a Crush, a Volley, an Earthsplitter, a Dark Mend. |
-|  | **Crackplate** | Each hit breaks a plate off it, and you wear the plate. | A boss, or any enemy your blades and arrows keep grazing. |
-| **Execute** | **Trophy** | Whoever it fells leaves you its trick, for the run. | The creature with the trick you want is nearly down, a fight or two before the boss. |
-|  | **Old Wounds** | Every wound your band gave it this round opens again. | A boss that all four have just struck, as late in the round as you can. |
-|  | **Dread** | When it fells one, the rest roll. A 5 or lower runs away. | A room of three or more, and one of them is weak enough to fall. |
+**Heavy Blow.** One hard swing at an enemy in the front row for 30 damage. An exposed enemy takes even more.
 
-| Card | First | Second | Third |
-| --- | --- | --- | --- |
-| **Painted Die** | Heavy Blow, low die: the ground bursts | High die: it Staggers | A die between: its mana comes back |
-| **Torn Ground** | Cleave hurls a stone at one behind | Stones hit the whole rank behind | The stones are earth, and they Stagger |
-| **Aftershock** | Shatter strikes again next turn, for half | The aftershock hits its neighbour too | It comes again for as long as it hits |
-| **Tag Team** | A reaction you set off costs no mana | Who set it up adds a d6 to its next roll | The ill it used stays on the enemy |
-| **Never Twice** | A miss turns three faces gold: they crit | A graze turns its own face gold too | Gold stays until the next camp |
-| **Crowd Pleaser** | Your crit: each ally adds a d4 next roll | It fills your Signature by a quarter too | Felling an enemy counts as a crit for this |
-| **Riposte** | Payback also answers for your neighbour | It answers twice a round | It reaches either rank |
-| **Hot Blood** | An Onrush that fells one is not used up | Its kill gives you a third action | And one more, for as long as they fall |
-| **Last Straw** | Brought under half health, you act at once | Half of what you deal then mends you | Once more, when you are nearly down |
-| **One-Two** | After a spell, your Strike swings twice | After a Strike, your spell costs half | The fourth beat in a row is a crit |
+- **Avalanche**: One hard swing for 34 damage. If it kills, the damage left over hits everyone else in that row.
+- **Coiled Blow**: Roll your die now and hold the swing. Let it go on any later turn for 37 damage. Each turn you wait, your number goes up by 3.
+- **Rodeo**: Jump on any enemy, even in the back row, for 30 damage and ride it. On its next attack it rolls two dice and keeps the worse one.
 
-| Pair | Needs | What it does |
-| --- | --- | --- |
-| **Counterweight** | Riposte and Painted Die | Your Payback is your Heavy Blow |
-| **Unbroken** | Hot Blood and Last Straw | When you snap, it is a free Onrush |
-| **Pass It On** | Never Twice and Crowd Pleaser | Your last gold faces crit for all the band |
+**Cleave.** Swings through the whole front row for 15 damage each.
+
+- **Whirlwind**: Spin through the front row for 15 damage each. If your next roll is higher you spin again, for 6 to both rows, up to 6 spins.
+- **Red Harvest**: Swing through the front row for 15 damage each. Every enemy you hit gives back the health it last took from one of you.
+- **Cross Cut**: Two crossing swings at one enemy for 8 damage each. Each one also catches an enemy beside it. If both hit, the second is a critical.
+
+**Shatter.** Hits one enemy in the front row for 22 damage. A good roll staggers it, so its next attack will probably miss.
+
+- **Clash**: You and one enemy roll against each other. If yours is higher, you land a critical hit for 24 and it loses the attack it was about to make.
+- **Broken Die**: Hits one enemy for 22 damage and cracks its die. On its next attack, any roll above 10 does nothing.
+- **Breaking Point**: Hits one enemy for 23 damage. Then every bad effect on it, like burning, chilled or staggered, bursts for 13 more.
+
+**Rally.** Shout to the band: everyone adds up to 6 to their attack rolls for 2 turns. Doesn't use up your turn.
+
+- **War Banner**: Plant a banner for 2 turns. Everyone adds a bonus die to their attack rolls: up to 6 the first turn, up to 8 the second. Doesn't use up your turn.
+- **Battle Cry**: Everyone else in the band attacks right now, for free. Doesn't use up your turn.
+- **One Die**: Roll two dice and leave the better one on the table. Until the end of your next turn, each of you can use that number once instead of rolling. Doesn't use up your turn.
+
+**Sunder.** Strikes one enemy in the front row with lightning for 25 damage. A good roll leaves it exposed for 2 turns: easier to hit.
+
+- **Thunderclap**: Lightning hits one enemy for 25 damage, then jumps to every enemy with a bad effect on it for 13.
+- **Stolen Thunder**: Hits one enemy for 25 damage and steals the attack it was about to make. You can use that attack yourself, once, for free.
+- **Crackplate**: Hits one enemy for 27 damage and knocks a plate off its armour. For the rest of the fight it's easier to hit, and you're harder to hit.
+
+**Execute.** Your big move. One huge swing at an enemy in the front row for 54 damage.
+
+- **Trophy**: A huge swing for 54 damage. If it kills, you take that creature's trick and have it from the next fight on, until you take another.
+- **Old Wounds**: A huge swing for 54 damage, plus extra for everything your band did to that enemy since your last turn.
+- **Dread**: A huge swing for 54 damage. If it kills, every other enemy rolls a die, and on a 5 or less it gets scared and runs away.
+
+### Cards
+
+- **Painted Die**: When Heavy Blow rolls 1 to 7, the ground bursts and the whole row takes a quarter of the damage. *Then:* When it rolls 15 to 20 and hits, it also staggers the enemy, so its next attack will probably miss. *Then:* When it rolls 8 to 14, you get its mana back.
+- **Torn Ground**: Cleave also throws a rock at one enemy in the back row, for half damage. *Then:* It throws rocks at the whole back row. *Then:* The rocks can stagger them, so their next attack will probably miss.
+- **Aftershock**: At the start of your next turn, Shatter hits the same enemy again for half damage. *Then:* The aftershock also hits the enemy next to it. *Then:* It comes back every turn for as long as it keeps hitting.
+- **Tag Team**: When your Shatter or Sunder sets off a combo with a friend's effect, you get its mana back. *Then:* The friend who set it up adds up to 6 to their next roll. *Then:* The friend's effect stays on the enemy, so you can do it again.
+- **Never Twice**: When you miss, that number and the two next to it turn gold on your die. A gold number is always a critical hit. *Then:* A graze turns its number gold too. *Then:* Gold numbers last until the next camp.
+- **Crowd Pleaser**: When you land a critical hit, every friend adds up to 4 to their next roll. *Then:* It also fills a quarter of your big move. *Then:* Killing an enemy counts as a critical hit for this.
+- **Riposte**: Payback (you hit back when an attack rolls 5 or less) also covers the friends next to you. *Then:* You can hit back twice a round. *Then:* You can hit back at archers and casters too.
+- **Hot Blood**: If you kill an enemy during Onrush, you get that Onrush back. *Then:* That kill also gives you a third action. *Then:* Every kill gives you one more action, for as long as they keep falling.
+- **Last Straw**: Once a fight, when a hit drops you below half health, you get an extra turn right away. *Then:* In that turn, half the damage you do heals you. *Then:* It happens a second time when you're almost dead.
+- **One-Two**: A Strike right after a spell hits twice, the second time for half damage. *Then:* A spell right after a Strike costs half the mana. *Then:* Keep switching between the two: the fourth in a row is a critical hit.
+
+### Pairs
+
+- **Counterweight** (Riposte + Painted Die): When you hit back with Payback, you use Heavy Blow instead of a Strike, for free.
+- **Unbroken** (Hot Blood + Last Straw): The extra turn from Last Straw is also a free Onrush: two actions.
+- **Pass It On** (Never Twice + Crowd Pleaser): The numbers your last miss turned gold are critical hits for the whole band.
 
 ## The Tank
 
-| Spell | It can become | What it does | When you want it |
-| --- | --- | --- | --- |
-| **Shield Bash** | **Battering Ram** | Throws it into the back rank. It has to walk back. | Two or more stand in front and one shows a heavy blow. |
-|  | **Body Shield** | Holds it before him. The next blow at him hits it. | Several enemies, and a heavy blow is on its way to you. |
-|  | **Shield Throw** | Hits two in any rank, shields two friends on the way. | Archers or a witch stand behind, out of your reach. |
-| **Taunt** | **Red Rag** | They all charge him now, in haste. That was their turn. | They show heavy swings, a volley or a heal, or your Bulwark stands with spikes on it. |
-|  | **Laughing Stock** | Whoever swings at him and misses is left staggered. | Three or four of them can strike, and somebody after you has a storm blow for whoever reels. |
-|  | **Leap Behind** | Leaps behind them. They turn their backs to your band. | One big enemy, or a sweep at your front rank is shown. |
-| **Bulwark** | **Beat That** | Each die at him must beat the one before. | Many blows are coming at him: a pack, or the turn after a Red Rag. |
-|  | **Living Stone** | Stone grows on him each turn until it is broken off. | The first turns of a long fight, or a boss that is looking at somebody else. |
-|  | **Wide Shield** | One great shield stands before the whole band. | They aim at your soft friends, or somebody has little health left. |
-| **Slam** | **Tremor** | Shakes both ranks. A told blow stumbles. | Both ranks are full, or a told blow has two pips left. |
-|  | **Upheaval** | Their front rank goes back, their back rank front. | Archers and a witch hide behind fighters, and your Warrior acts next. |
-|  | **Broken Ground** | Breaks their ground. Whoever staggers there falls. | Others in your band stagger too, and that front rank will stand for some turns. |
-| **Hold the Line** | **Unbroken Line** | The wall stands until a die beats it. | One big enemy with few dice. Turn a low roll over with your flip. |
-|  | **Answer in Kind** | Whoever breaks on the wall is struck back. | Many blows are coming, and your Warrior or Ranger stands in their way. |
-|  | **Through Me** | Every blow this round is his alone to take. | A sweep, a volley or a told blow on all of you is shown, or a friend would fall. |
-| **Bastion** | **Fortress** | A wall for three turns. It loses rows each turn. | A full room, early: three turns in which nobody else is looked at. |
-|  | **Falling Wall** | When it ends, it falls on their front rank. | A boss, or a front rank that is nearly down. |
-|  | **Giant** | Grows huge for three turns. His Bash hits a whole rank. | A pack stands in front of him, and he has mana for two Bashes. |
+**Shield Bash.** Bashes one enemy in the front row for 11 damage. A good roll staggers it, so its next attack will probably miss.
 
-| Card | First | Second | Third |
-| --- | --- | --- | --- |
-| **Ringing Blow** | Bash rings on to the enemy beside it | It rings through the whole rank | Whoever it rings is Buffeted too |
-| **Loud Voice** | Taunt holds them a turn longer | Blows on a rank come at you alone too | Whoever strikes at you is Buffeted |
-| **Spiked Shield** | Once a round, Bash who hits your Bulwark | Bash everyone who hits it | Archers and casters get it too |
-| **Loose Stones** | A Slam that hits leaves you a loose stone | You start each fight with one | A stone that breaks flies at its sender |
-| **Close Ranks** | Roll two dice for the wall, keep the best | Behind it each of you gets mana back | The first to break on it is thrown back |
-| **Goad** | Who your Strike hits must strike you next | So must the enemy beside it | Their blows at you keep the lower die |
-| **Watchman** | Step In covers two attacks a round | It covers you as well | If the covered blow misses, Bash its sender |
-| **Anchor** | While you guard, your rank has your Armour | So has your back rank, and your Ward too | After a Guard your next blow has two dice |
-| **Shared Grit** | Grit mends the ally beside you too | It ends one ill on each it mends | It mends your whole band |
-| **Scarred Shield** | A number that hit you can’t hit you again | Nor anyone else in your rank | Nor any of your band |
+- **Battering Ram**: Bashes one enemy for 15 damage. A good roll throws it into the back row, and it spends its next turn walking back.
+- **Body Shield**: Bashes one enemy for 11 damage. A good roll lets you grab it: the next attack on you hits that enemy instead, for half.
+- **Shield Throw**: Throws your shield at two enemies in any row for 7 damage each. On the way it leaves a small shield on two friends.
 
-| Pair | Needs | What it does |
-| --- | --- | --- |
-| **Old Scars** | Scarred Shield and Spiked Shield | A scarred number that comes up gets a Bash |
-| **Come On, Then** | Goad and Anchor | A goaded enemy that misses your Guard falls |
-| **Rockfall** | Loose Stones and Ringing Blow | A Bash can throw all your stones as well |
+**Taunt.** Until your next turn enemies have to attack you, and they roll two dice and keep the worse one.
+
+- **Red Rag**: Every enemy runs at you and attacks right now, with a worse roll and a softer hit. That was their next turn.
+- **Laughing Stock**: Until your next turn enemies have to attack you, with the worse of two dice. Anyone who misses is staggered, so its next attack will probably miss too.
+- **Leap Behind**: Jump behind the enemies until your next turn. They turn around and attack only you, with the worse of two dice, and your friends add up to 4 to their next roll.
+
+**Bulwark.** Raise a shield that soaks up the next 46 damage to you, for 2 turns.
+
+- **Beat That**: A shield of 46 for 2 turns. Each attack on you has to roll higher than the one before, or it does nothing.
+- **Living Stone**: A stone shield of 46 that never wears off. It grows by 17 every turn until the enemies break it.
+- **Wide Shield**: One big shield of 46 in front of the whole band until your next turn. Damage to anyone hits the shield first.
+
+**Slam.** Slams the ground: 7 damage to the whole front row. A good roll staggers them, so their next attacks will probably miss.
+
+- **Tremor**: Shakes both rows: 7 damage in front, 3 in the back. If an enemy is winding up a big attack, it counts as an extra hit against it.
+- **Upheaval**: Hits the front row for 10 damage and swaps them with the back row. Your swords can reach the archers, and the others spend a turn walking back.
+- **Broken Ground**: Hits the front row for 7 damage and breaks the ground under it for 3 turns. An enemy that gets staggered there falls down and loses its turn.
+
+**Hold the Line.** Roll a die and leave it on the table. Until your next turn, enemy attacks that don't roll higher do nothing to anyone.
+
+- **Unbroken Line**: Roll a die. Enemy attacks that don't roll higher do nothing to anyone, and your number stays up until one of them beats it.
+- **Answer in Kind**: Roll a die. Until your next turn, enemy attacks that don't roll higher do nothing, and whoever they were aimed at hits back for free.
+- **Through Me**: Roll two dice and keep the better one. Until your next turn every enemy attack goes at you alone, and does nothing unless it rolls higher.
+
+**Bastion.** Your big move. Until your next turn enemies have to attack you, and only a 20 can hurt you.
+
+- **Fortress**: Your big move. For 3 turns enemies have to attack you. They need a 20 to hurt you on the first turn, a 15 on the second and a 10 on the third.
+- **Falling Wall**: Your big move. Until your next turn enemies have to attack you, and only a 20 can hurt you. Then the wall falls on their front row for 14 damage each.
+- **Giant**: Your big move. Grow to twice your size for 3 turns. Enemies have to attack you, and your Shield Bash and Strike hit a whole row, harder than before.
+
+### Cards
+
+- **Ringing Blow**: When Shield Bash hits, it can stagger the enemy next to your target too. *Then:* It can stagger the whole row. *Then:* They are also exposed for 2 turns: easier to hit.
+- **Loud Voice**: Taunt lasts one turn longer. *Then:* Attacks on a whole row hit only you. *Then:* Every enemy that attacks you while you taunt is exposed for 2 turns: easier to hit.
+- **Spiked Shield**: Once a round, when an enemy hits your Bulwark, you Bash it back for free. *Then:* You Bash back every time. *Then:* You can Bash back at archers and casters too.
+- **Loose Stones**: When Slam hits, a stone starts circling you, up to 3. The next big hit on you breaks a stone and only does half damage. *Then:* You start every fight with one stone. *Then:* When a stone breaks, it flies at whoever hit you.
+- **Close Ranks**: Hold the Line rolls one more die and keeps the best. *Then:* Everyone also gets a turn's worth of mana back. *Then:* The first enemy each round that can't beat your number is thrown into the back row, and spends its next turn walking back.
+- **Goad**: An enemy you Strike has to attack you next. *Then:* So does the enemy next to it. *Then:* Those attacks roll two dice and keep the worse one.
+- **Watchman**: Step In (the first attack on a friend in your row rolls worse) works on two attacks a round. *Then:* It works on attacks on you too. *Then:* When one of those attacks misses, you Bash the attacker for free.
+- **Anchor**: While you guard, friends in your row are as hard to hit as you are. *Then:* So is your back row, against spells too. *Then:* Your first attack after a Guard rolls two dice and keeps the better one.
+- **Shared Grit**: When you use Grit to heal yourself, the friend next to you heals half as much. *Then:* It also removes one bad effect from each friend it heals. *Then:* It heals the whole band.
+- **Scarred Shield**: When an enemy hits you, the number it rolled is carved into your shield. That number can't hurt you again this fight. *Then:* It can't hurt anyone else in your row either. *Then:* It can't hurt anyone in the band.
+
+### Pairs
+
+- **Old Scars** (Scarred Shield + Spiked Shield): When an enemy rolls a number carved into your shield, you Bash it for free.
+- **Come On, Then** (Goad + Anchor): When an enemy you goaded misses you while you guard, it falls down and loses its turn.
+- **Rockfall** (Loose Stones + Ringing Blow): When you Bash, you can throw all your circling stones too, for 6 damage each.
 
 ## The Healer
 
-| Spell | It can become | What it does | When you want it |
-| --- | --- | --- | --- |
-| **Mend** | **Firefly** | A small light stays and mends the most hurt each turn. | The first turn of a fight or any quiet turn, before anyone is badly hurt. |
-|  | **High Hopes** | Roll for it: the higher the die, the more it mends. | You hold a flip, a d4 or two dice, or only a great roll will do. |
-|  | **Undo** | The last blow on it never happened. | Right after one terrible blow, above all one that felled somebody. |
-| **Smite** | **Change of Heart** | Its next blow lands on its own side, at half. | One enemy shows a heavy blow and has company. |
-|  | **Lantern** | Lights it up: whoever strikes it is mended. | The band is going to gang up on one enemy: a boss. |
-|  | **Reckoning** | Falls harder for every blow your band took. | Everyone has just been hit: the turn you want to mend is the turn it hits hardest. |
-| **Circle** | **Even Hands** | Shares the band’s health out evenly, then mends. | One is nearly gone while the others are fine. |
-|  | **Ripple** | The ring runs on over the enemies and sears them all. | Both sides are hurt and they are many, or they burn. |
-|  | **Sunny Spot** | Lights one rank’s ground: mends yours, sears theirs. | A long fight, a full rank, or friends who push enemies onto it. |
-| **Ward** | **Not Yet** | Its wounds wait a turn. Fell their maker and they go. | One ally is about to take a killing round and you can fell whoever deals it. |
-|  | **Soak** | What it stops comes back as health. | A hurt ally is about to be struck. |
-|  | **Brave Face** | While it holds, the bearer keeps the best of two dice. | Nobody is in danger: put it on whoever hits hardest and is not aimed at. |
-| **Sanctuary** | **Truce** | Enemies you leave alone leave you alone. | Many enemies, and the band can agree on one. |
-|  | **Veil** | Hides one rank. Every blow must go at the other. | Archers and witches all aim at your back rank, or the Tank is ready. |
-|  | **Shared Burden** | Every blow is split among the whole band. | One huge blow is told, or one ally is everybody’s target. |
-| **Revival** | **Undying Light** | For two turns nobody can fall below 1. | The boss’s worst round is coming. |
-|  | **New Friend** | The last enemy that fell fights for you. | Something big has just fallen and more still stand. |
-|  | **Noon** | As much as it mends, it sears off your enemies. | The band is at its worst and the enemies are nearly done. |
+**Mend.** Heals one friend for 17 health.
 
-| Card | First | Second | Third |
-| --- | --- | --- | --- |
-| **Twin Mend** | The ally beside it is mended too, for half | One ill leaves each ally it mends | It reaches both neighbours, in full |
-| **Heads Up** | The next blow at whom you mend rolls low | If it falls short, the striker is dazzled | Your Circle and your Vigil warn them too |
-| **Radiance** | A Smite that hits mends your most hurt | It mends the two most hurt | A crit mends the whole band |
-| **Prism** | Smite crits a chilled enemy | Smite topples a staggered enemy | Your Strike sets off reactions too |
-| **Layered Ward** | No ill can land on a warded ally | What is left of it at the end mends | Broken, half of it jumps to the most hurt |
-| **Long Vigil** | Vigil answers twice a round | It also gives that ally a sidestep | It wakes as soon as they are under half |
-| **No Bad Roll** | A Strike that grazes mends your most hurt | One that hits gives that ally a d4 | One that crits gives you back a flip |
-| **Long Dawn** | Daybreak is your quick action | It also mends the whole band | It hushes spells and arrows for a turn |
-| **Fortune** | One flip each fight is free | You may flip an ally’s die too | And an enemy’s, once a fight |
-| **Herbalist** | Throw an ally a potion as a quick action | Or an enemy: it sears as much as it mends | The first one each fight is not spent |
+- **Firefly**: Heals one friend for 17 health. The little light stays for 3 turns and heals whoever is hurt most for 4 each turn.
+- **High Hopes**: Roll a die: the higher it is, the more it heals. A 10 heals 22, a 20 heals 44, and a critical heals the whole band.
+- **Undo**: Takes back the last hit a friend took. They get that health back, and they stand up again if it knocked them out.
 
-| Pair | Needs | What it does |
-| --- | --- | --- |
-| **Spillover** | Twin Mend and Layered Ward | What you mend past full becomes a shield |
-| **Rainbow** | Prism and Radiance | Each reaction you set off mends the whole band |
-| **Keep the Change** | Fortune and No Bad Roll | The low face you flip away is an enemy’s next roll |
+**Smite.** Burns one enemy with holy light for 19 damage. If a friend set it on fire, it takes all the fire that's left at once.
+
+- **Change of Heart**: Hits one enemy for 19 damage. On a good roll, its next attack hits one of its own friends, for half damage.
+- **Lantern**: Hits one enemy for 19 damage and lights it up for 2 turns. Whoever hits it is healed for 7.
+- **Reckoning**: Hits one enemy for 19 damage, and 5 more for every hit your band took since your last turn, up to 5.
+
+**Circle.** Heals everyone for 9 health.
+
+- **Even Hands**: Evens out the band's health so everyone is equally hurt, then heals each of you for 9.
+- **Ripple**: Heals everyone for 9, then rolls on over the enemies for 5 damage each. Burning ones take all the fire that's left at once.
+- **Sunny Spot**: Heals everyone for 9, then lights up one row for 3 turns. Each turn it heals your people there for 2, or hurts enemies there as much.
+
+**Ward.** Puts a shield of light on one friend. It soaks up the next 23 damage, for 3 turns.
+
+- **Not Yet**: Until the end of your next turn one friend takes no damage: the hits are saved up instead. Then half of it lands, but not from enemies that have died by then.
+- **Soak**: Puts a shield of 23 on one friend for 3 turns. The damage it stops heals them.
+- **Brave Face**: Puts a shield of 23 on one friend for 3 turns. While it holds they roll two dice for their moves and keep the better one.
+
+**Sanctuary.** For 2 turns, the first hit on each of you every round only does half damage.
+
+- **Truce**: Until your next turn, enemies you don't hurt won't attack. Each enemy falls for it once a fight.
+- **Veil**: Hides one of your rows in mist for 2 turns. Enemies can't aim at anyone in it.
+- **Shared Burden**: For 2 turns, damage to one of you is split between all of you, and the light takes a share too.
+
+**Revival.** Your big move. Fallen friends stand up again, and everyone is healed for 23 health.
+
+- **Undying Light**: Your big move. Fallen friends stand up and everyone heals 23. For 2 turns nobody can drop below 1 health.
+- **New Friend**: Your big move. Fallen friends stand up and everyone heals 23. The last enemy that died gets up too and fights for you for 3 turns.
+- **Noon**: Your big move. Fallen friends stand up and everyone heals 23. Then half of all that healing hits the enemies as damage, split between them.
+
+### Cards
+
+- **Twin Mend**: Mend also heals the friend next to them, for half. *Then:* It also removes one bad effect from everyone it heals. *Then:* It heals the friends on both sides, in full.
+- **Heads Up**: After you Mend a friend, the next attack on them rolls two dice and keeps the worse one. *Then:* If that attack misses or grazes, the attacker is dazzled: easier to land critical hits on. *Then:* Your Circle and Vigil protect friends the same way.
+- **Radiance**: When Smite hits, your most hurt friend heals half of the damage. *Then:* Your two most hurt friends do. *Then:* On a critical hit, everyone does.
+- **Prism**: Smite is always a critical hit on an enemy a friend has chilled. *Then:* Smite can knock down an enemy a friend has staggered, so it loses its turn. *Then:* Your Strike can do all of this too.
+- **Layered Ward**: While your Ward holds, no bad effect can land on that friend. *Then:* When it wears off, what's left of it heals them. *Then:* When it breaks, half of it jumps to your most hurt friend.
+- **Long Vigil**: Vigil (a quick heal when a friend is almost dead) works twice a round. *Then:* It also lets that friend dodge one big hit. *Then:* It already works when a hit leaves a friend below half health.
+- **No Bad Roll**: When your Strike only grazes, your most hurt friend heals 7. *Then:* When it hits, your most hurt friend adds up to 4 to their next roll. *Then:* When it's a critical hit, you get a flip back.
+- **Long Dawn**: Daybreak doesn't use up your turn any more. *Then:* It also heals everyone for 9. *Then:* Enemies it hits can't shoot or cast on their next turn.
+- **Fortune**: You get one extra flip every fight. A flip turns a die over: a 3 becomes an 18. *Then:* You can flip a friend's die too. *Then:* Once a fight you can flip an enemy's die.
+- **Herbalist**: You can give a friend a potion without using up your turn. *Then:* You can throw a potion at an enemy: it hurts as much as it would heal you. *Then:* The first potion you throw each fight is free.
+
+### Pairs
+
+- **Spillover** (Twin Mend + Layered Ward): When you heal someone past full, the rest becomes a shield for 2 turns.
+- **Rainbow** (Prism + Radiance): When one of your moves sets off a combo, everyone heals 6.
+- **Keep the Change** (Fortune + No Bad Roll): When you flip a low number away (1 to 10), it becomes the next roll of your most dangerous enemy.
 
 ## The Ranger
 
-| Spell | It can become | What it does | When you want it |
-| --- | --- | --- | --- |
-| **Aimed Shot** | **Bullseye** | Each shot in a row at the same enemy crits more easily. | One enemy that will stand for many turns: a boss, an armoured elite. |
-|  | **Long Shot** | The high half of the die crits. The low half misses. | With a flip or two dice in hand: a 3 turned over is a crit for sure. |
-|  | **Ricochet** | A miss or a graze flies on to another, with a new die. | Three or more enemies, and no flip to spare: no shot is wasted. |
-| **Pinning Shot** | **Harpoon** | Drags one out of the back rank, within reach of blades. | An archer or a witch behind a wall of fighters, best when your blades act next. |
-|  | **Pitfall** | Digs a pit before your band. The first to charge falls in. | A heavy blow is shown and its owner is the next to charge. |
-|  | **Dead Last** | Nails it to the end of the turn order. It acts last. | The dangerous one is next to act and your band is not ready. |
-| **Arrow Rain** | **Long Rain** | It goes on raining on that rank for three turns. | The fight has just begun and a full rank will stand for a while. |
-|  | **Borrowed Fire** | The arrows carry the last spell your band cast. | Right after the Mage’s fire or the Tank’s earth: one status becomes a rank’s. |
-|  | **Pincushion** | One enemy. As many arrows hit it as the die shows. | One big enemy, high Armour, or a flip in hand: a 3 becomes eighteen arrows. |
-| **Quarry** | **Pack Hunt** | Each time an ally hits it, she shoots it too. | The whole band is on one enemy and it must fall this round. |
-|  | **Blood Trail** | Whoever strikes it gets mana back. | A long fight, when the Mage and the Healer run dry. |
-|  | **Bounty** | Whoever fells it gets a flip back. | One is about to fall and somebody’s flips are spent. |
-| **Piercing Shot** | **There and Back** | It flies back too, and on the way back the die turns over. | No flip left and no bad roll allowed; a line of hurt enemies. |
-|  | **Skewer** | Nails two together. Half of what hits one hits the other. | Your heavy hitters act next, and the one you want stands behind. |
-|  | **Stormshaft** | The next ally to hit it calls lightning on its whole rank. | The Tank has just staggered their front rank, or the Mage lit one. |
-| **Skyfall** | **Night Watch** | Night falls. Until her next turn, whoever moves is shot. | Several enemies are about to strike and the band is hurt. |
-|  | **Every Arrow** | Falls on all. Every arrow already in them strikes again. | A boss she has shot at all fight. |
+**Aimed Shot.** One careful arrow at any enemy for 23 damage.
 
-| Card | First | Second | Third |
-| --- | --- | --- | --- |
-| **Even Odds** | An even die looses a second arrow, for half | That arrow’s even die looses another | The arrows after the first strike in full |
-| **Barbed Heads** | Pinning Shot: it bleeds when it attacks | Piercing Shot’s arrows are barbed too | Barbs add up, three to a body |
-| **Cloudburst** | Half the rain falls on the other rank too | An enemy alone in its rank is hit twice | Her next shot after it costs no mana |
-| **Open Season** | Quarry marks the one beside it too | When one falls, its mark jumps on | Each fight starts with a quarry marked |
-| **Warning Shot** | Hit one aiming at your back: it staggers | A graze is warning enough | And its blow turns to your front rank |
-| **Swift Nock** | Follow Shot also answers an ally’s kill | It answers twice a round | A Follow Shot that kills calls another |
-| **Both Dice** | On Steady the lower die is an arrow too | So it is whenever she rolls two dice | If both hit, Steady’s use comes back |
-| **Next Time** | A shot that misses costs no mana | After a miss her next shot rolls two dice | A graze counts as a miss for this |
-| **Light Feet** | When she sidesteps, she shoots back | Then no one aims at her till her next turn | Her sidestep can save an ally beside her |
-| **Opening Shot** | Her Strike crits an enemy nobody has hurt | So does any shot of hers that hits it | Each fight opens with a free Strike |
+- **Bullseye**: Shoots one enemy for 23 damage. Each shot in a row at the same enemy makes a critical hit much more likely.
+- **Long Shot**: Shoots one enemy for 23 damage. Roll 11 or more and it's a critical hit. Roll 10 or less and it misses.
+- **Ricochet**: Shoots one enemy for 23 damage. If it misses or only grazes, the arrow bounces to another enemy and rolls again, up to 4 times.
 
-| Pair | Needs | What it does |
-| --- | --- | --- |
-| **Odd and Even** | Even Odds and Next Time | An odd die on Aimed Shot costs no mana |
-| **Marked Prey** | Open Season and Swift Nock | A crit on your quarry calls a Follow Shot |
-| **Thorn Rain** | Barbed Heads and Cloudburst | Arrow Rain’s arrows are barbed too |
+**Pinning Shot.** An arrow in the foot of any enemy for 15 damage. A good roll staggers it, so its next attack will probably miss.
 
-## Plain spells that change with this
+- **Harpoon**: Shoots one enemy for 15 damage. If it stands in the back row, you drag it to the front where your swords can reach it, and it spends its next turn walking back.
+- **Pitfall**: Digs a hidden pit in front of the band. The first enemy that runs at you falls in: it takes 12 damage and loses that attack.
+- **Dead Last**: Shoots one enemy for 15 damage. If it lands, that enemy goes last every round for the rest of the fight.
 
-Eight plain spells gave a percentage nobody could see. Each now does something you can watch.
+**Arrow Rain.** Arrows fall on one row, your pick, for 12 damage each.
 
-| Spell | Now | Before |
-| --- | --- | --- |
-| **Taunt** (Tank) | Every single blow comes at him, and keeps the lower of two dice, until his next turn | Two turns, no die |
-| **Hold the Line** (Tank) | He rolls and sets the die down. Enemy dice that do not beat it do nothing until his next turn | 35% less damage |
-| **Bastion** (Tank) | Every single blow comes at him, and only a 20 gets through | Half damage for all |
-| **Rally** (Warrior) | Quick: he shouts and strikes in one turn. The band adds a d6 to its rolls for two turns | A fifth more damage, and it cost him his blow |
-| **Sanctuary** (Healer) | For two turns the first blow at each of you each turn only grazes | A quarter less damage |
-| **Daybreak** (Healer) | An enemy her roll hits is dazzled | It did nothing to beasts and Trorks |
-| **Quarry** (Ranger) | A 1 or a 2 against her quarry is a crit, for the whole band | Crits two faces lower |
-| **Arrow Rain** (Ranger) | Falls on the rank she picks | Only the back rank |
+- **Long Rain**: Arrows fall on one row for 12 damage each, and keep falling: 4 more on each of your next 2 turns.
+- **Borrowed Fire**: Arrows fall on one row for 12 damage each and carry the last element a friend used: fire burns them, ice chills them, and so on.
+- **Pincushion**: Roll a die. That's how many arrows hit one enemy, for 2 damage each, and its armour doesn't help.
 
-The exact rules, with their numbers, go into the repository with the build that plays them. The numbers are first guesses until the simulator has played them.
+**Quarry.** Marks one enemy for 3 turns. Against it, a roll of 1 or 2 is a critical hit for the whole band.
+
+- **Pack Hunt**: Marks one enemy for 3 turns. Every time a friend hits it, you shoot it too for 13, for free.
+- **Blood Trail**: Marks one enemy for 3 turns. Everyone who hits it gets a turn's worth of mana back.
+- **Bounty**: Marks one enemy for 3 turns. Whoever kills it gets a flip back: one more time to turn a die over.
+
+**Piercing Shot.** The arrow goes through one enemy and into the one behind it: 20 damage each.
+
+- **There and Back**: Goes through an enemy and the one behind it for 12 damage each, then flies back through both. On the way back your die is turned over, so a 1 becomes a 20.
+- **Skewer**: Goes through an enemy and the one behind it for 20 damage each and pins them together. Until your next turn, half of what hurts one hurts the other.
+- **Stormshaft**: Goes through an enemy and the one behind it for 20 damage each. The next friend to hit the first one sets off lightning on its whole row for 7.
+
+**Skyfall.** Your big move. The sky fills with arrows: 17 damage to every enemy.
+
+- **Night Watch**: Your big move. Night falls until your next turn. Every enemy gets shot for 16 the moment it moves, and if you hit, its own attack only does half.
+- **Every Arrow**: Your big move. Arrows hit every enemy for 17 damage, and every arrow you've already stuck in them this fight hurts them again.
+
+### Cards
+
+- **Even Odds**: When Aimed Shot rolls an even number, you shoot a second arrow at another enemy for half damage. *Then:* If that one is even too you shoot again, up to 4 times. *Then:* The extra arrows do full damage.
+- **Barbed Heads**: Pinning Shot leaves a barb. The enemy takes 4 damage each time it attacks, 3 times. *Then:* Piercing Shot leaves barbs too. *Then:* An enemy can have up to 3 barbs, and each one hurts.
+- **Cloudburst**: Arrow Rain also hits the other row, for half damage. *Then:* If only one enemy stands in the row you pick, it gets hit twice. *Then:* Your next move after Arrow Rain costs no mana.
+- **Open Season**: Quarry marks the enemy next to it too. *Then:* When a marked enemy dies, the mark jumps to another one. *Then:* Every fight starts with one enemy already marked.
+- **Warning Shot**: When you hit an enemy that is about to attack your back row, it is staggered, so that attack will probably miss. *Then:* A graze is enough. *Then:* It also has to attack your front row instead.
+- **Swift Nock**: Follow Shot (a free arrow at an enemy that is almost dead) also happens when a friend kills an enemy. *Then:* It can happen twice a round. *Then:* If that arrow kills, you shoot one more.
+- **Both Dice**: When you use Steady and roll two dice, the worse die is an arrow too, for half damage. *Then:* It works every time you roll two dice. *Then:* If both arrows hit, you get Steady back.
+- **Next Time**: A shot that hits nobody gives its mana back. *Then:* After a miss, your next shot rolls two dice and keeps the better one. *Then:* A graze counts as a miss for this.
+- **Light Feet**: When you dodge a big hit, you shoot back for free. *Then:* And no enemy aims at you until your next turn. *Then:* You can use your dodge to save the friend next to you.
+- **Opening Shot**: Your Strike is a critical hit on an enemy at full health. *Then:* So is every other shot of yours. *Then:* Every fight starts with a free shot.
+
+### Pairs
+
+- **Odd and Even** (Even Odds + Next Time): When Aimed Shot rolls an odd number, you get its mana back.
+- **Marked Prey** (Open Season + Swift Nock): When anyone lands a critical hit on your marked enemy, you shoot it for free.
+- **Thorn Rain** (Barbed Heads + Cloudburst): Arrow Rain leaves a barb in everyone it hits: 4 damage each time they attack, 3 times.

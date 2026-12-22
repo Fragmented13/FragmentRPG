@@ -4,14 +4,13 @@ A worn piece is a .blockymodel whose root carries a node name of the player's bo
 hangs it from that node (Head, Chest, L-Attachment for what the left hand holds) and it follows every clip. A cloth piece
 names its joints as the game's capes do (Cape1, Cape2, Cape3), because 543 of the game's clips move those.
 
-Six are here, each somebody's (rpg/heroes.json):
+Five are here, each somebody's (rpg/heroes.json):
   StarHat      Quince's: the Mage's own mark (bust3.hat), worn. A brim cut in steps, a cone that crooks over, a gold
                band with a star, a moon and a patch sewn on.
   Quiver       the Rangers': leather, a brass lip and five arrows in cream and red at the right shoulder. From the
                fight's camera a bow at rest is seen from its end; the arrows say what they are.
   DaisyShield  Nell's: round, as big as a cartwheel, a steel rim and boss outside; inside, where only she sees it, a daisy.
                The fight's camera stands on her right and looks at the inside.
-  IronHat      Otto's: a wide brim, a low crown, rivets, rust, and the dent of forty years ago.
   WatchCape    Otto's: a long navy cape with a gold hem and the two gold chevrons of the Tank's mark.
   ShortCape    Kit's: orange, to the small of the back.
 The two capes are paint alone: they are worn on the game's own long cape (Items/Back/Cape_Long.blockymodel, named, not
@@ -67,50 +66,6 @@ def star_hat():
     root.name = "Head"
     brim = root.children[0]
     brim.pivot = (0, 9.5, 0)
-    return root
-
-
-# ---------------------------------------------------------------------------------------------- the iron hat
-
-def iron_hat():
-    """A watchman's hat of beaten iron: a brim in three boxes, as a block circle, a band with rivets, a low crown."""
-    sc = S.Sculpt(light=(-0.40, 0.85, 0.45), ambient=0.56, diffuse=0.50, noise_seed=3, noise_amp=0.0, spot=0.12, ao=0.34, ao_range=2.6)
-
-    def worn(ctx, rgb):
-        """Rust low on the crown, a pale worn edge on top, the dent on the right of the brow where the eye meets it."""
-        s = bust3.shade_of(ctx)
-        x, y, z = ctx.P[..., 0], ctx.P[..., 1], ctx.P[..., 2]
-        rust = np.clip(0.55 * np.sin(x * 0.5 + 1.3) * np.sin(z * 0.6) + 0.35 * np.sin(y * 1.9 + x * 0.2), 0, 1) * 0.5
-        rgb = rgb * (1 - rust[..., None]) + P["d2"] * rust[..., None] * s
-        d = np.hypot((y - 13.5) / 3.6, np.hypot(x + 17, z - 9) / 6.5)
-        return np.where((d < 1)[..., None], rgb * 0.55, np.where((d < 1.35)[..., None], rgb * 0.6 + P["m4"] * 0.4, rgb))
-
-    def rivets(ctx, rgb):
-        if ctx.face in ("front", "back", "left", "right"):
-            s = bust3.shade_of(ctx)
-            for i in range(3, ctx.w - 1, 6):
-                rgb[1, i] = P["m5"] * s[1, i]
-                rgb[2, i] = P["m0"]
-        return rgb
-
-    iron = M3.painted(P, ("m0", "m1", "m2", "m3"), contrast=1.3, bias=-0.16, values=[bust3.mottle(4.0, 0.10, 5)], decorate=[worn])
-    band = M3.painted(P, STEEL, contrast=1.4, bias=-0.28, decorate=[rivets])
-
-    def piece(parent, name, pivot, size, material, p=5.0):
-        n = sc.rounded(parent, name, pivot, size, bevel=0, p=p, material=material)
-        n.shape.shading = "flat"
-        return n
-
-    root = Node("Head")
-    brim = piece(root, "Brim", (0, 7.5, 0), (42, 3, 40), iron, p=8.0)
-    brim.rot = q_axis("x", 3)
-    piece(brim, "BrimWide", (0, -0.1, 0), (48, 3, 28), iron, p=8.0)
-    piece(brim, "BrimDeep", (0, -0.2, 0), (28, 3, 46), iron, p=8.0)
-    piece(brim, "Band", (0, 3, 0), (35, 4, 33), band, p=8.0)
-    crown = piece(brim, "Crown", (0, 7.5, 0), (34, 7, 32), iron, p=3.6)
-    piece(crown, "Top", (0, 5, 0), (26, 3, 24), iron, p=3.0)
-    piece(crown, "Knob", (0, 7.5, 0), (5, 3, 5), iron, p=2.5)
-    sc.finalize([root])
     return root
 
 
@@ -330,7 +285,7 @@ def chevrons(x, y):
 
 PAINTS = {"WatchCape": lambda: cape(("t0", "t1", "t2", "t3", "t4", "t5"), BRASS, chevrons, 6, 21),
           "ShortCape": lambda: cape(("o0", "o1", "o2", "o3", "o4", "o5"), ("h0", "h1", "h2", "h3"), lambda x, y: None, 5, 9, foot=58)}
-MODELS = {"StarHat": star_hat, "IronHat": iron_hat, "Quiver": quiver, "DaisyShield": daisy_shield}
+MODELS = {"StarHat": star_hat, "Quiver": quiver, "DaisyShield": daisy_shield}
 # what is worn lies with the people's own models, what is held with the items
 FOLDERS = {"DaisyShield": "Items/FragmentRPG/Heroes"}
 WORN = "NPC/FragmentRPG/Heroes"
@@ -367,7 +322,7 @@ if __name__ == "__main__":
     out = os.environ.get("GEAR3_OUT", bust3.OUT)
     os.makedirs(out, exist_ok=True)
     sheet = Image.new("RGBA", (1500, 520), (74, 92, 84, 255))
-    for i, (what, az, at) in enumerate((("Quiver", 200, (0, 6, -12)), ("DaisyShield", -75, (3, 0, 0)), ("IronHat", -60, (0, 8, 0)))):
+    for i, (what, az, at) in enumerate((("Quiver", 200, (0, 6, -12)), ("DaisyShield", -75, (3, 0, 0)), ("StarHat", -60, (0, 26, 0)))):
         model, atlas = build(what)
         a, e = math.radians(az), math.radians(18)
         d = 190

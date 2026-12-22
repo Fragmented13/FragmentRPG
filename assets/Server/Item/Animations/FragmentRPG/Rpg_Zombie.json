@@ -1,0 +1,53 @@
+{
+ "Parent": "Zombie_Default",
+ "Animations": {
+  "Hurt1": {
+   "ThirdPerson": "NPC/Undead/Zombie/Animations/Damage/Hurt.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.1
+  },
+  "Hurt2": {
+   "ThirdPerson": "NPC/Undead/Zombie/Animations/Damage/Hurt2.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.1
+  },
+  "Hurt3": {
+   "ThirdPerson": "NPC/Undead/Zombie/Animations/Damage/Hurt3.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.1
+  },
+  "Hurt4": {
+   "ThirdPerson": "NPC/Undead/Zombie/Animations/Damage/Hurt4.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.1
+  },
+  "HurtHeavy1": {
+   "ThirdPerson": "NPC/Undead/Zombie/Animations/Damage/Hurt_Heavy.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.1
+  },
+  "HurtHeavy2": {
+   "ThirdPerson": "NPC/Undead/Zombie/Animations/Damage/Hurt_Heavy2.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.1
+  },
+  "HurtHeavy3": {
+   "ThirdPerson": "NPC/Undead/Zombie/Animations/Damage/Hurt_Heavy3.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.1
+  },
+  "HurtHeavy4": {
+   "ThirdPerson": "NPC/Undead/Zombie/Animations/Damage/Hurt_Heavy4.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.1
+  }
+ }
+}

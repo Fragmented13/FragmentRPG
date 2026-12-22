@@ -1,0 +1,51 @@
+{
+ "about": "What a move does to the ground (Dec 21; dev.fragment.rpg.stage.Grounds). A look by its word: it is laid somewhere, shown to the players only, and goes back the way it came; the world's own blocks are never written. shape: patch (a rounded field, along and across are its half lengths in blocks), round (a radius: along), ring (a radius and half its band's width: across), line (from a place to another, across is half its width), cross (two lines through a place). bands: from the middle out, the first whose 'to' (1 is the look's edge) the column lies in and whose share (of 1, by chance) it draws. A band's floor is what the column's top block is shown as (one of several, 'same' for its own); high raises the column by so many blocks (under names what they are made of, floor their top) and, under 0, sinks it; walls: what the sides of a hole deeper than a block are shown as, below the top. rows: the column stands as high as the look is told, and loses its top row as that goes down. over: what stands on some of the columns, share of them, never at a body's feet. grow and fade: ms a block from the middle, coming and going. hold: a wave, each column up for so long as it passes. open: what stands of it is one row high toward the camera, so the body inside is seen. body: it may move what stands on it (a pit, a sinking floor); any other look leaves the ground under a body at its height. rough: how far the edge wanders. Every block's name was read in Assets.zip 0.8.3 (Server/Item/Items).",
+ "looks": {
+  "fire":     {"shape": "patch", "along": 1.9, "across": 3.0, "rough": 0.34, "grow": 55, "fade": 45,
+               "bands": [{"to": 0.62, "share": 0.55, "floor": ["Rock_Volcanic_Cracked_Lava", "Rock_Volcanic_Cracked_Incandescent"]}, {"to": 0.85, "floor": ["Rock_Magma_Cooled", "Soil_Ash"]}, {"to": 1.12, "share": 0.8, "floor": ["Soil_Grass_Burnt", "Soil_Ash"]}],
+               "over": {"share": 0.05, "to": 0.9, "blocks": ["Rubble_Magma_Cooled"]}},
+  "frost":    {"shape": "patch", "along": 1.9, "across": 3.0, "rough": 0.30, "grow": 45, "fade": 40,
+               "bands": [{"to": 0.72, "floor": ["Rock_Ice"]}, {"to": 0.95, "floor": ["Rock_Ice", "Rock_Ice_Permafrost", "Soil_Grass_Cold"]}, {"to": 1.15, "share": 0.75, "floor": ["Soil_Grass_Cold"]}],
+               "over": {"share": 0.07, "to": 1.0, "blocks": ["Rubble_Ice", "Plant_Grass_Snowy_Short"]}},
+  "light":    {"shape": "patch", "along": 1.9, "across": 3.0, "rough": 0.22, "grow": 60, "fade": 60,
+               "bands": [{"to": 0.5, "share": 0.4, "floor": ["Rock_Crystal_Yellow_Block"]}, {"to": 1.0, "floor": ["Soil_Grass_Sunny", "Rock_Gold_Brick_Smooth"]}],
+               "over": {"share": 0.16, "to": 1.15, "blocks": ["Plant_Flower_Common_White", "Plant_Flower_Common_Yellow", "Plant_Petals_Yellow"]}},
+  "broken":   {"shape": "patch", "along": 1.9, "across": 3.0, "rough": 0.30, "grow": 40, "fade": 35,
+               "bands": [{"to": 0.95, "share": 0.24, "high": -1, "floor": ["Rock_Stone_Cobble", "Soil_Gravel"]}, {"to": 0.9, "share": 0.10, "high": 1, "under": "Rock_Stone", "floor": ["Rock_Stone_Cobble_Half"]}, {"to": 1.0, "share": 0.8, "floor": ["Rock_Stone_Cobble", "Soil_Gravel", "Soil_Dirt"]}],
+               "over": {"share": 0.10, "to": 1.1, "blocks": ["Rubble_Stone"]}},
+  "wet":      {"shape": "round", "along": 1.6, "rough": 0.3, "grow": 45, "fade": 45, "bands": [{"to": 1.0, "floor": ["Soil_Grass_Wet"]}]},
+
+  "scorch":   {"shape": "round", "along": 1.5, "rough": 0.36, "grow": 45, "fade": 40, "bands": [{"to": 0.42, "floor": ["Rock_Volcanic_Cracked_Lava", "Rock_Magma_Cooled"]}, {"to": 1.0, "share": 0.85, "floor": ["Soil_Grass_Burnt", "Soil_Ash"]}]},
+  "ice":      {"shape": "round", "along": 1.5, "rough": 0.32, "grow": 40, "fade": 40, "bands": [{"to": 0.66, "floor": ["Rock_Ice"]}, {"to": 1.05, "share": 0.8, "floor": ["Soil_Grass_Cold"]}], "over": {"share": 0.10, "to": 1.0, "blocks": ["Rubble_Ice"]}},
+  "cracked":  {"shape": "round", "along": 1.8, "rough": 0.40, "grow": 35, "fade": 35, "bands": [{"to": 1.0, "share": 0.7, "floor": ["Rock_Stone_Cobble", "Soil_Gravel"]}], "over": {"share": 0.14, "to": 1.2, "blocks": ["Rubble_Stone"]}},
+  "blown":    {"shape": "round", "along": 1.8, "rough": 0.30, "grow": 30, "fade": 40, "bands": [{"to": 1.0, "share": 0.8, "floor": ["Soil_Dirt"]}]},
+  "bloom":    {"shape": "ring", "along": 1.8, "across": 0.8, "rough": 0.15, "grow": 70, "fade": 60, "bands": [{"to": 1.0, "share": 0.6, "floor": ["Soil_Grass_Sunny"]}], "over": {"share": 0.5, "to": 1.0, "blocks": ["Plant_Flower_Common_White", "Plant_Flower_Common_Yellow"]}},
+
+  "crater":   {"shape": "round", "along": 2.6, "rough": 0.16, "grow": 28, "fade": 60,
+               "bands": [{"to": 0.38, "high": -2, "floor": ["Rock_Volcanic_Cracked_Lava", "Rock_Magma_Cooled"]}, {"to": 0.66, "high": -1, "floor": ["Rock_Magma_Cooled", "Soil_Ash"]}, {"to": 0.95, "share": 0.72, "high": 1, "under": "Soil_Dirt", "floor": ["Soil_Dirt_Burnt", "Soil_Ash"]}, {"to": 1.45, "share": 0.8, "floor": ["Soil_Grass_Burnt", "Soil_Ash"]}],
+               "over": {"share": 0.05, "to": 1.5, "blocks": ["Rubble_Magma_Cooled"]}},
+  "pit":      {"shape": "round", "along": 1.5, "rough": 0.10, "grow": 30, "fade": 60, "body": true, "bands": [{"to": 1.0, "high": -3, "floor": ["Rock_Volcanic"], "walls": ["Soil_Dirt_Burnt", "Rock_Volcanic"]}, {"to": 1.5, "share": 0.6, "floor": ["Soil_Dirt", "Soil_Gravel"]}]},
+  "sink":     {"shape": "patch", "along": 1.9, "across": 3.0, "rough": 0.12, "grow": 30, "fade": 50, "body": true, "bands": [{"to": 1.0, "high": -1, "floor": ["same"]}]},
+  "wall":     {"shape": "line", "across": 0.5, "rough": 0.0, "grow": 40, "fade": 30, "rows": 3, "bands": [{"to": 1.0, "rows": true, "under": "Rock_Volcanic", "floor": ["Rock_Volcanic", "Rock_Volcanic_Cracked_Incandescent"]}, {"to": 2.6, "share": 0.5, "floor": ["Soil_Ash", "Rock_Magma_Cooled"]}]},
+  "bricks":   {"shape": "line", "across": 0.5, "rough": 0.0, "grow": 40, "fade": 30, "rows": 1, "bands": [{"to": 1.0, "rows": true, "under": "Rock_Stone_Cobble", "floor": ["Rock_Stone_Cobble", "Rock_Stone"]}]},
+  "tower":    {"shape": "ring", "along": 1.75, "across": 0.55, "rough": 0.0, "grow": 25, "fade": 30, "rows": 3, "open": true, "bands": [{"to": 1.0, "rows": true, "share": 0.82, "under": "Rock_Stone", "floor": ["Rock_Stone_Cobble", "Rock_Stone"]}]},
+  "stones":   {"shape": "round", "along": 0.62, "rough": 0.0, "grow": 25, "fade": 30, "rows": 2, "bands": [{"to": 1.0, "rows": true, "under": "Rock_Stone", "floor": ["Rock_Stone_Mossy"]}, {"to": 2.6, "share": 0.5, "floor": ["Rock_Stone_Cobble", "Soil_Gravel"]}]},
+  "coffin":   {"shape": "ring", "along": 1.4, "across": 0.55, "rough": 0.0, "grow": 20, "fade": 25, "rows": 3, "open": true, "bands": [{"to": 1.0, "rows": true, "share": 0.86, "under": "Rock_Ice", "floor": ["Rock_Ice"]}, {"to": 2.4, "share": 0.6, "floor": ["Soil_Grass_Cold", "Rock_Ice"]}]},
+  "furrow":   {"shape": "line", "across": 1.3, "rough": 0.12, "grow": 34, "fade": 30, "bands": [{"to": 0.5, "high": -1, "floor": ["Soil_Dirt"]}, {"to": 1.0, "share": 0.55, "high": 1, "under": "Soil_Dirt", "floor": ["Soil_Dirt_Half"]}, {"to": 1.25, "share": 0.5, "floor": ["Soil_Dirt"]}]},
+  "split":    {"shape": "line", "across": 0.9, "rough": 0.42, "grow": 22, "fade": 45, "bands": [{"to": 0.7, "high": -3, "floor": ["Rock_Volcanic_Cracked_Lava", "Rock_Volcanic"], "walls": ["Rock_Volcanic"]}, {"to": 1.5, "share": 0.55, "floor": ["Rock_Stone_Cobble", "Soil_Gravel"]}]},
+  "swept":    {"shape": "ring", "along": 2.6, "across": 0.6, "rough": 0.12, "grow": 40, "fade": 40, "bands": [{"to": 1.0, "share": 0.85, "floor": ["Soil_Dirt", "Soil_Gravel"]}]},
+  "burnt":    {"shape": "ring", "along": 3.4, "across": 0.55, "rough": 0.16, "grow": 45, "fade": 40, "bands": [{"to": 1.0, "share": 0.9, "floor": ["Soil_Grass_Burnt", "Soil_Ash"]}]},
+  "cross":    {"shape": "cross", "along": 3.0, "across": 0.6, "rough": 0.10, "grow": 35, "fade": 40, "bands": [{"to": 1.0, "floor": ["Soil_Grass_Burnt", "Soil_Ash", "Rock_Magma_Cooled"]}]},
+  "shadow":   {"shape": "patch", "along": 2.2, "across": 3.0, "rough": 0.10, "grow": 30, "fade": 20, "bands": [{"to": 0.80, "share": 0.88, "floor": ["Soil_Grass_Burnt", "Soil_Ash", "Rock_Magma_Cooled"]}, {"to": 1.08, "share": 0.9, "floor": ["Rock_Volcanic_Cracked_Incandescent", "Rock_Volcanic_Cracked_Lava"]}]},
+  "ash":      {"shape": "patch", "along": 1.9, "across": 3.0, "rough": 0.26, "grow": 60, "fade": 50, "bands": [{"to": 1.2, "share": 0.84, "floor": ["Soil_Ash", "Soil_Ash", "Soil_Ash", "Rock_Magma_Cooled"]}, {"to": 1.55, "share": 0.5, "floor": ["Soil_Ash"]}]},
+  "calm":     {"shape": "ring", "along": 1.7, "across": 0.55, "rough": 0.0, "grow": 40, "fade": 25, "bands": [{"to": 1.0, "floor": ["Soil_Grass_Sunny"]}], "over": {"share": 0.75, "to": 1.0, "blocks": ["Plant_Flower_Common_White"]}},
+  "cover":    {"shape": "line", "across": 1.1, "rough": 0.25, "grow": 45, "fade": 30, "bands": [{"to": 0.85, "share": 0.9, "floor": ["Soil_Dirt", "Soil_Grass_Burnt", "Soil_Dirt"]}], "over": {"share": 0.3, "to": 1.0, "blocks": ["Rubble_Stone"]}},
+  "hop":      {"shape": "round", "along": 5.0, "rough": 0.0, "grow": 90, "fade": 0, "hold": 190, "bands": [{"to": 1.0, "high": 1, "under": "Soil_Dirt", "floor": ["same"]}]},
+
+  "spores":   {"shape": "patch", "along": 1.9, "across": 3.0, "rough": 0.3, "grow": 70, "fade": 45, "bands": [{"to": 0.55, "share": 0.5, "floor": ["Rock_Stone_Mossy"]}, {"to": 1.1, "share": 0.9, "floor": ["Soil_Grass_Wet"]}], "over": {"share": 0.2, "to": 1.05, "blocks": ["Plant_Petals_Yellow"]}},
+  "mound":    {"shape": "ring", "along": 1.35, "across": 0.65, "rough": 0.25, "grow": 45, "fade": 35, "bands": [{"to": 1.0, "share": 0.75, "high": 1, "under": "Soil_Dirt", "floor": ["Soil_Dirt_Half"]}, {"to": 1.5, "share": 0.6, "floor": ["Soil_Dirt", "Soil_Gravel"]}]},
+  "track":    {"shape": "line", "across": 0.8, "rough": 0.35, "grow": 30, "fade": 30, "bands": [{"to": 1.0, "share": 0.65, "floor": ["Soil_Dirt", "Soil_Gravel"]}]}
+ },
+
+ "left": {"about": "What a status leaves under whoever wears it (the plate's word, then a look).", "burn": "scorch", "chill": "ice", "stagger": "cracked", "buffet": "blown"}
+}

@@ -1,0 +1,397 @@
+package dev.fragment.rpg.world;
+
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.RemoveReason;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.protocol.AnimationSlot;
+import com.hypixel.hytale.protocol.MovementStates;
+import com.hypixel.hytale.server.core.entity.AnimationUtils;
+import com.hypixel.hytale.server.core.entity.movement.MovementStatesComponent;
+import com.hypixel.hytale.server.core.entity.nameplate.Nameplate;
+import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.hypixel.hytale.math.vector.Rotation3f;
+import dev.fragment.rpg.foot.Route;
+import dev.fragment.rpg.foot.Trailing;
+import dev.fragment.rpg.rules.Unit;
+import org.joml.Vector3d;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The band on the road: the player's own character in its seat and a body for every other hero, the same body for walking and
+ * for fighting. They are held (Frozen) all the time and moved here a little every tick, as a fight moves its own: ahead of him
+ * toward what waits, where they stand and look back until he comes (foot.Leading); along the steps he left, strung out one
+ * behind the other, when he is to go first; or to a place each was sent to.
+ */
+final class Band {
+    /** Each follower's place on the march: how far behind along the way, how far to its right. */
+    private static final double[][] PLACES = {{2.1, -1.0}, {3.3, 1.1}, {4.7, -0.7}, {5.9, 0.9}};
+
+    /** One of the band on its feet. */
+    private static final class Walker {
+        final Trailing.Follower feet;
+        /** Where it was sent (a station, a seat by the fire), and what it does there; null: it follows. */
+        Spot sent;
+        Look.Clip there;
+        boolean arrived;
+        float yaw;
+        int gait = -1;
+        long lookNext;
+
+        Walker(Vector3d at, float yaw) {
+            feet = new Trailing.Follower(at.x, at.y, at.z);
+            this.yaw = yaw;
+        }
+    }
+
+    private final OnFoot o;
+    final List<BattleUnit> members = new ArrayList<>();
+    private final List<Walker> walkers = new ArrayList<>();
+    private final Trailing trail = new Trailing();
+    /** The seat the player walks as. */
+    int mine;
+
+    Band(OnFoot o) {
+        this.o = o;
+    }
+
+    /** Brings the others in round a point. False if one could not be. */
+    boolean stand(Store<EntityStore> store, Vector3d at, float yaw) {
+        List<Unit> party = o.journey.party();
+        mine = Battle.playerSeat(party);
+        trail.clear();
+        int k = 0;
+        for (int i = 0; i < party.size(); i++) {
+            BattleUnit u = Battle.member(o.look, party.get(i), i == mine, o.seed, at, yaw);
+            if (u == null) return false;
+            Vector3d p = new Vector3d(at);
+            if (i == mine) {
+                u.ref = o.player.getReference();
+            } else {
+                double side = k % 2 == 0 ? -1.6 : 1.6, back = 1.2 + k * 0.8;
+                double fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+                p.set(at.x - fx * back - fz * side, at.y, at.z - fz * back + fx * side);
+                k++;
+                double y = Feet.floor(o.world, p.x, at.y, p.z, 2, 3);
+                if (Double.isNaN(y)) p.set(at);
+                else p.y = y;
+                u.pos.set(p);
+                u.seat.set(p);
+                if (!Battle.bringInOr(o.look, store, u)) return false;
+            }
+            u.pos.set(p);
+            members.add(u);
+            walkers.add(new Walker(p, yaw));
+            lies(store, i);
+        }
+        return true;
+    }
+
+    /** The rules may have made new units (a level, a night, a lost fight): each body takes its new one, and stands or lies as that does. */
+    void bind(Store<EntityStore> store) {
+        List<Unit> party = o.journey.party();
+        for (int i = 0; i < members.size() && i < party.size(); i++) {
+            BattleUnit old = members.get(i);
+            if (old.unit != party.get(i)) {
+                BattleUnit u = old.as(party.get(i));
+                members.set(i, u);
+            }
+            BattleUnit u = members.get(i);
+            u.shownHp = u.unit.hp;
+            u.lossShown = u.unit.hp;
+            u.lossNow = u.unit.hp;
+            u.shownShield = 0;
+            u.marks.clear();
+            lies(store, i);
+        }
+    }
+
+    /** Nobody walks about dead: on the road the fallen are helped up (the rules do it after a won fight); one still at 0 limps along standing. */
+    private void lies(Store<EntityStore> store, int i) {
+        BattleUnit u = members.get(i);
+        u.down = false;
+        Ref<EntityStore> ref = u.player ? o.player.getReference() : u.ref;
+        if (ref == null || !ref.isValid()) return;
+        ClipCue.release(store, ref);
+        if (!u.player) store.ensureAndGetComponent(ref, Nameplate.getComponentType()).setText(u.plate());
+    }
+
+    /** After a fight: its bodies, where they stand now, and the trail begins anew. */
+    void back(Store<EntityStore> store, List<BattleUnit> party) {
+        for (int i = 0; i < members.size() && i < party.size(); i++) {
+            BattleUnit u = party.get(i);
+            members.set(i, u);
+            Walker w = walkers.get(i);
+            w.feet.x = u.pos.x;
+            w.feet.y = u.pos.y;
+            w.feet.z = u.pos.z;
+            w.feet.speed = 0;
+            w.feet.walking = false;
+            w.gait = -1;
+            w.yaw = u.yaw;
+        }
+        trail.clear();
+        bind(store);
+    }
+
+    /** Sends one to a place, to do something there until it is called back. */
+    void send(int seat, Spot to, Look.Clip there) {
+        if (seat == mine || to == null) return;
+        Walker w = walkers.get(seat);
+        if (w.sent != null && w.sent.at().distance(to.at()) < 0.1) return;
+        w.sent = to;
+        w.there = there;
+        w.arrived = false;
+        ClipCue.release(o.world.getEntityStore().getStore(), members.get(seat).ref);
+    }
+
+    /** Everyone follows again. */
+    void call(Store<EntityStore> store) {
+        for (int i = 0; i < walkers.size(); i++) {
+            Walker w = walkers.get(i);
+            if (w.sent == null) continue;
+            w.sent = null;
+            w.there = null;
+            w.arrived = false;
+            if (i != mine && members.get(i).live()) ClipCue.release(store, members.get(i).ref);
+        }
+    }
+
+    // ---- for whoever speaks, and for the meeting at the gate (Voices)
+
+    /** Whoever says something while they stand about turns to the player and speaks with their hands, for so long. One who walks, sits or does something goes on with it. */
+    void speaks(Store<EntityStore> store, int seat, long now, int ms) {
+        if (seat < 0 || seat == mine || seat >= members.size() || !members.get(seat).live()) return;
+        Walker w = walkers.get(seat);
+        Look.Clip hands = clip(seat, "talk");
+        if (w.feet.walking || w.sent != null || hands == null) return;
+        Vector3d me = members.get(mine).pos;
+        w.yaw = Realm.yaw(me.x - w.feet.x, me.z - w.feet.z);
+        w.lookNext = now + ms;
+        move(store, seat, w);
+        ClipCue.play(store, members.get(seat).ref, hands);
+        o.runners.add(t -> {
+            if (t < now + ms) return true;
+            if (seat < members.size() && members.get(seat).live() && walkers.get(seat).sent == null) ClipCue.release(store, members.get(seat).ref);
+            return false;
+        });
+    }
+
+    /** One stands at a place at once, doing something there, until called. */
+    void wait(Store<EntityStore> store, int seat, Spot at, Look.Clip there) {
+        if (seat == mine) return;
+        Walker w = walkers.get(seat);
+        w.feet.x = at.at().x;
+        w.feet.y = at.at().y;
+        w.feet.z = at.at().z;
+        w.feet.speed = 0;
+        w.feet.walking = false;
+        w.yaw = at.yaw();
+        w.sent = at;
+        w.there = there;
+        w.arrived = false;
+        move(store, seat, w);
+    }
+
+    /** One who waits somewhere turns there, and does this instead (null: nothing). */
+    void turn(Store<EntityStore> store, int seat, float yaw, Look.Clip does) {
+        if (seat == mine || !members.get(seat).live()) return;
+        Walker w = walkers.get(seat);
+        w.yaw = yaw;
+        w.arrived = true;
+        ClipCue.release(store, members.get(seat).ref);
+        move(store, seat, w);
+        if (does != null) ClipCue.play(store, members.get(seat).ref, does);
+    }
+
+    /** One follows again. */
+    void call(Store<EntityStore> store, int seat) {
+        if (seat == mine) return;
+        Walker w = walkers.get(seat);
+        w.sent = null;
+        w.there = null;
+        w.arrived = false;
+        if (members.get(seat).live()) ClipCue.release(store, members.get(seat).ref);
+    }
+
+    /** The player stands here now, on the ground or in the air. */
+    void lead(Vector3d at, boolean ground) {
+        BattleUnit me = members.get(mine);
+        me.pos.set(at);
+        Walker w = walkers.get(mine);
+        w.feet.x = at.x;
+        w.feet.y = at.y;
+        w.feet.z = at.z;
+        if (ground || trail.empty()) trail.lead(at.x, at.y, at.z);
+    }
+
+    /** Puts everyone round the player at once (he was taken somewhere). */
+    void gather(Store<EntityStore> store, Vector3d at, float yaw) {
+        trail.clear();
+        trail.lead(at.x, at.y, at.z);
+        int k = 0;
+        for (int i = 0; i < members.size(); i++) {
+            if (i == mine) continue;
+            Walker w = walkers.get(i);
+            double side = k % 2 == 0 ? -1.6 : 1.6, back = 1.2 + k * 0.8, fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+            k++;
+            w.feet.x = at.x - fx * back - fz * side;
+            w.feet.z = at.z - fz * back + fx * side;
+            double y = Feet.floor(o.world, w.feet.x, at.y, w.feet.z, 2, 3);
+            w.feet.y = Double.isNaN(y) ? at.y : y;
+            w.yaw = yaw;
+            w.feet.speed = 0;
+            w.feet.walking = false;
+            move(store, i, w);
+        }
+    }
+
+    /** How long a call stands over the head of whoever calls, ms. */
+    private static final long CALL = 4200;
+
+    /** The nearest of the others says something: it turns to him and beckons, and its words stand over its head. Its seat, or -1 for nobody. */
+    int calls(Store<EntityStore> store, String text, long now) {
+        int best = -1;
+        double d = Double.MAX_VALUE;
+        Vector3d me = members.get(mine).pos;
+        for (int i = 0; i < members.size(); i++) {
+            double x = members.get(i).pos.distance(me);
+            if (i == mine || !members.get(i).live() || x >= d) continue;
+            d = x;
+            best = i;
+        }
+        if (best < 0) return -1;
+        BattleUnit u = members.get(best);
+        Walker w = walkers.get(best);
+        store.ensureAndGetComponent(u.ref, Nameplate.getComponentType()).setText(text);
+        Look.Clip beckons = clip(best, "wave", "talk");
+        boolean stands = !w.feet.walking && w.sent == null;
+        if (stands) {
+            w.yaw = Realm.yaw(me.x - w.feet.x, me.z - w.feet.z);
+            w.lookNext = now + CALL;
+            move(store, best, w);
+            if (beckons != null) ClipCue.play(store, u.ref, beckons);
+        }
+        int seat = best;
+        o.runners.add(t -> {
+            if (t < now + CALL) return true;
+            BattleUnit v = seat < members.size() ? members.get(seat) : null;
+            if (v == null || !v.live()) return false;
+            store.ensureAndGetComponent(v.ref, Nameplate.getComponentType()).setText(v.plate());
+            if (stands && beckons != null && walkers.get(seat).sent == null) ClipCue.release(store, v.ref);
+            return false;
+        });
+        return best;
+    }
+
+    void tick(Store<EntityStore> store, long now, double dt) {
+        int k = 0;
+        boolean ahead = o.state == OnFoot.State.WALK && o.lead.leads(o.guide);
+        for (int i = 0; i < members.size(); i++) {
+            if (i == mine) continue;
+            int place = k;
+            double[] p = PLACES[Math.min(k++, PLACES.length - 1)];
+            BattleUnit u = members.get(i);
+            Walker w = walkers.get(i);
+            if (!u.live()) continue;
+            Route.Pose goes = ahead && w.sent == null ? o.lead.place(o.guide, place) : null;
+            Trailing.Point to = w.sent != null ? new Trailing.Point(w.sent.at().x, w.sent.at().y, w.sent.at().z)
+                    : goes != null ? new Trailing.Point(goes.x(), goes.y(), goes.z()) : trail.place(p[0], p[1]);
+            if (to == null) continue;
+            double x = w.feet.x, z = w.feet.z;
+            boolean on = w.feet.toward(to, dt);
+            if (on) {
+                double y = Feet.floor(o.world, w.feet.x, w.feet.y, w.feet.z, 1.3, 2.6);
+                if (Double.isNaN(y)) y = to.y();
+                w.feet.y += Math.max(-9 * dt, Math.min(9 * dt, y - w.feet.y));
+                float want = Realm.yaw(w.feet.x - x, w.feet.z - z);
+                w.yaw = turn(w.yaw, want, (float) (9 * dt));
+                gait(store, u, w, w.feet.speed > Trailing.RUN ? 2 : 1);
+                move(store, i, w);
+                w.arrived = false;
+                continue;
+            }
+            if (w.gait != 0) {
+                gait(store, u, w, 0);
+                double y = Feet.floor(o.world, w.feet.x, w.feet.y, w.feet.z, 1.3, 2.6);
+                if (!Double.isNaN(y)) w.feet.y = y;
+                move(store, i, w);
+                w.lookNext = now + (goes != null ? 250 + 300L * place : 1500 + (long) (Math.random() * 2500));
+            }
+            if (w.sent != null) {
+                if (!w.arrived) {
+                    w.arrived = true;
+                    w.yaw = w.sent.yaw();
+                    move(store, i, w);
+                    if (w.there != null) ClipCue.play(store, u.ref, w.there);
+                }
+            } else if (now > w.lookNext) {              // a halt: they look about, or at whoever leads
+                w.lookNext = now + 2200 + (long) (Math.random() * 4200);
+                Vector3d me = members.get(mine).pos;
+                float at = Realm.yaw(me.x - w.feet.x, me.z - w.feet.z);
+                // who went ahead looks back for him, and now and then on to where they are going
+                if (goes != null) w.yaw = Math.random() < 0.75 ? at : Realm.yaw(goes.dx(), goes.dz());
+                else w.yaw = Math.random() < 0.45 ? at : at + (float) ((Math.random() - 0.5) * 2.6);
+                move(store, i, w);
+            }
+        }
+    }
+
+    private void move(Store<EntityStore> store, int i, Walker w) {
+        BattleUnit u = members.get(i);
+        u.pos.set(w.feet.x, w.feet.y, w.feet.z);
+        TransformComponent tc = store.getComponent(u.ref, TransformComponent.getComponentType());
+        if (tc == null) return;
+        tc.setPosition(new Vector3d(u.pos));
+        Battle.turn(store, u.ref, w.yaw);
+    }
+
+    /** 0 stands, 1 walks, 2 runs. */
+    private static void gait(Store<EntityStore> store, BattleUnit u, Walker w, int g) {
+        if (w.gait == g) return;
+        w.gait = g;
+        gait(store, u.ref, g);
+    }
+
+    static void gait(Store<EntityStore> store, Ref<EntityStore> ref, int g) {
+        if (ref == null || !ref.isValid()) return;
+        MovementStatesComponent m = store.getComponent(ref, MovementStatesComponent.getComponentType());
+        if (m == null) return;
+        MovementStates s = new MovementStates();
+        s.onGround = true;
+        s.idle = g == 0;
+        s.horizontalIdle = g == 0;
+        s.walking = g == 1;
+        s.running = g == 2;
+        m.setMovementStates(s);
+    }
+
+    /** A yaw brought nearer another by at most so much, the short way round. */
+    static float turn(float from, float to, float most) {
+        double d = Math.atan2(Math.sin(to - from), Math.cos(to - from));
+        return (float) (from + Math.max(-most, Math.min(most, d)));
+    }
+
+    void remove(Store<EntityStore> store) {
+        for (BattleUnit u : members) {
+            if (u.player || !u.live()) continue;
+            try {
+                store.removeEntity(u.ref, RemoveReason.REMOVE);
+            } catch (RuntimeException e) {
+                Quiet.once("taking the band away", e);
+            }
+            u.ref = null;
+        }
+    }
+
+    /** What one of them does at a place, by its own clips (heroes.json), or nothing. */
+    Look.Clip clip(int seat, String... names) {
+        for (String n : names) {
+            Look.Clip c = members.get(seat).look.clips().get(n);
+            if (c != null) return c;
+        }
+        return null;
+    }
+}

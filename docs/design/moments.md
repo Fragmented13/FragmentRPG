@@ -1,0 +1,100 @@
+# The moments round a fight (Claude's call of Dec 21 and 22, 2026, on Angel's word that the look comes first)
+
+A boss comes in, does the thing it is feared for, turns at half its health, falls; a fight opens, is won, is lost. The scenes are data:
+`src/main/resources/rpg/moments.json`, whose first lines name every verb. The stage writes them among the fight's cues (`StagePlayer`), `world/SceneCue`
+plays them, `/rpg check 25 [brute | chieftain] [enters | told | half | falls | won | lost | opens ...]` shows them without a fight. **Not seen in the game yet.**
+
+## What a scene may never do
+| Rule | Who holds it | Test (`MomentsTest`) |
+|---|---|---|
+| Keep the player for longer than its length | The clock: what a scene took and did not give back is given back two ticks after its end, whatever failed (`stage/Held`) | `aSceneIsOverWhenItsTimeIsUp`: each cue lost, all of them lost from any moment on |
+| Leave the sky, the camera, time, the title, the panels, broken ground or the boss's place behind when he leaves, dies or the plugin stops | `SceneCue.leave`, `handOver`, `cut` give back what `Held` says is out | `whoLeavesInTheMiddleHasEverythingBack`: left at every tick of every scene |
+| Come twice for the same boss in a run | The profile keeps what each run has shown (`Profile.shown`); the second time the fight opens as any does, the fall is an ordinary one | `noBossComesTwiceInARun` |
+| Hide who acts next | Panels, camera, title, sky and time are back before a round, a turn or a question opens; a title never stands on the turn rail | `whoActsNextIsNeverHidden` |
+| Tell a player with motion reduced less | Only shake, creep, orbit, slowed time and the running sky are left out | `theCalmVersionTellsTheSame` |
+| Promise what the rules do not do | The lines take their numbers from the rules; eight words at the most | `theLinesSayTheRulesNumbers`, `theFileIsWhole` |
+
+A click cuts a scene short; a boss's first coming in ever, for this player, cannot be cut. A scene tells something about **that** boss: how it moves, what it does to
+the place, what the band does. One that is only a name over a picture is not worth its seconds.
+
+## A new boss
+Its name in the rules under `bosses`: a line for each moment, its voice; then scenes of its own under `scenes` and its clips in `clips.json` (enters, glares, rages; its
+company's hail and dread). Until then it plays the scenes of its rank (`enters-boss`, `enters-mini` ...). A moment of its own rules (`FOES=2`: the kneel, the blade drawn, the
+goblin thrown) is one call where the rules tell it: `StagePlayer.moment(unit, "kneels")`, and a scene of that name. The plan for the five that wait is in the swarm's
+`clips/SCENES.md`; the kneel's is below.
+
+## Where the camera stands
+`stage/Shots`, plain maths over the seats that are there: before one body (low, belly, near, wide), or over the shoulder of the one of the front row the enemies look at most.
+The eye is over the grass (1.35 blocks), inside nobody, on the side the fight is watched from; nobody stands before the one a shot is about, and its head is in the picture
+(`ShotsTest`, over the formations a boss's fight has). Where a name comes up over it (belly, near) the head stays under the upper quarter of the picture. In the world a tree or a rise behind the eye brings it nearer; with too little room the shot is left out.
+
+# The scenes, one line a second
+
+## Trork Chieftain comes in: 5.4 s
+*What it tells: he is heavy, he is their chief, and his axe reaches everyone who stands in front.*
+
+| s | He sees | He hears |
+|---|---|---|
+| 0 | The panels go, the light sinks to dusk. The camera stands low between the two sides and looks up the lane at the gap where the Chieftain's place is | A war horn begins, far off |
+| 0.3 | He walks out of the dark toward the camera (on the road: from where he was seen standing). At each of three steps the ground under his foot breaks to stone and the picture jumps, each time harder | Three deep thuds, each louder; the horn swells |
+| 1.6 | He is there and fills the picture from the belt up. He brings the axe up over his head. His Trork Warrior lifts its weapon, the witch her staff | His growl; the horn is at its loudest |
+| 2.5 | Cut: from behind the shoulder of the one who stands in front (Nell), small against him | |
+| 2.7 | The axe comes down. **The ground splits from his feet to hers**, three blocks deep, lava at the bottom; the picture shakes | A boom and stone tearing |
+| 2.8 | Her shield is up. Behind her the others ready themselves one after another: axe raised, staff raised, hand out | |
+| 3 | TRORK CHIEFTAIN, under it "His axe hits your whole front row". He leans over his axe at them | The boom rolls away |
+| 4 | The name still stands | |
+| 4.5 | The crack closes, the day comes back, the camera rises to the fight's own place | |
+| 5.1 | The panels are back, the name is gone. At 5.4 the first round begins | |
+
+## The Aberrant Brute comes in: 4.5 s
+*What it tells: the belly. He shows, as a joke, what he will do in earnest after three sword hits.*
+
+| s | He sees | He hears |
+|---|---|---|
+| 0 | The panels go, the light sinks a little. The camera is level with a belly's height, close to his place | |
+| 0.5 | He shambles into the picture until he fills it from the knees up, the belly in the middle: two slow steps, the grass under them goes wet | Two dull thuds, a second apart |
+| 1.6 | He leans back, tongue out, and his belly swells and swells. ABERRANT BRUTE, "3 sword hits and he bursts over you" | A long, low growl of a stomach |
+| 2.4 | Cut: over the shoulder of the one in front. He holds it, quite still, for a third of a second | Nothing |
+| 2.6 | It gives: he doubles over, the grass flies off the ground round him, the picture jumps. It was only wind | A wet splash |
+| 2.7 | All four start and ready themselves (shield, axe, staff, hand), a moment late, one after another | |
+| 3.6 | The day comes back, the grass too, the camera goes to the fight's place | |
+| 4.1 | The panels are back, the name is gone. At 4.5 the first round begins | |
+
+## The Brute is full (the first time he shows Burst, after the move that filled him): 2.3 s
+
+| s | He sees | He hears |
+|---|---|---|
+| 0 | The panels go, the camera glides to his belly: swollen, beating twice a second (the pose he keeps until he bursts) | The stomach's growl |
+| 0.2 | ABERRANT BRUTE, "His belly is full. 2 hits stop it" (the number is the blow's own) | |
+| 1.7 | The camera goes back, the panels follow; his plate says "winds up 2" and the red rims lie under everyone | |
+
+## The Chieftain at half his health: 2.7 s
+
+| s | He sees | He hears |
+|---|---|---|
+| 0 | The move that did it is over. The panels go, dusk falls in half a second, the camera glides to his chest | |
+| 0.2 | He throws both arms and the axe over his head and shakes | His roar |
+| 0.5 | TRORK CHIEFTAIN, "He attacks twice a turn now" | |
+| 1 | The ground round him breaks to stone in a ring and **stays broken for the rest of the fight**; his company answers him with weapons raised | A boom |
+| 1.9 | The light and the camera come back, at 2.3 the panels; his plate says "bloodrage" | |
+
+## Their falls
+- **Chieftain, 3.4 s**: the last blow stops time for 0.4 s; then it runs at a third for a second while the camera stands wide and he goes over under a dark sky; he hits
+  the ground (boom, jolt) and leaves it broken; what is left of his company looks about for him; **the daylight comes back over the band**; the panels follow.
+- **Brute, 2.3 s**: the same stop, time at half for 0.7 s, he goes over on his back; the ground cracks under him; a moment later the last of it leaves him (the splash).
+
+## Round every fight
+| Moment | Length | He sees |
+|---|---|---|
+| An ordinary fight opens | 1.3 s | The dead climb out of the ground, beasts and Trorks run in from behind their places one after another; the band readies itself, each in his own way |
+| Won | 3.0 s | Each of the band does his own thing (axe on the shoulder, fist to the chest, staff up); the camera comes in and goes a third of the way round them |
+| Won, a boss | 5.0 s | The same without panels, nearly the whole way round |
+| Lost | 3.0 s | The picture stays on the last who fell; night falls, time runs at half; the enemies raise their weapons over them. Then the light comes back, as to one who wakes: on the road you wake at last night's fire |
+
+## The Chieftain's kneel (rules of `FOES=2`, event FALLS_TO_HIS_KNEES), 2.4 s, in place of the scene at half
+| s | He sees | He hears |
+|---|---|---|
+| 0 | He drops to his knees (`KnockedoutLaydown`), the axe falls out of his hand; the ground cracks under them | Everything stops: no drum, no wind |
+| 0.8 | TRORK CHIEFTAIN, "On his knees. Every hit is critical now" | His breath |
+| 1.6 | The camera goes back over the band: it is their round | |
+| then | As he rises (`KnockedoutWake`): the scene above, "He attacks twice a turn now" | |

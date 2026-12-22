@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * /rpg: fight [seed], run [coop] [seed] (a whole run, step 4), stop [hit], check 1..11, 14 and 16..18, stage (a formation without a fight; set, save), look (a stand-in by
+ * /rpg: fight [seed], run [coop] [seed] (a whole run, step 4), stop [hit], check 1..11, 14, 16..23 and 25, stage (a formation without a fight; set, save), look (a stand-in by
  * name), speed 1|1.5|2, calm on|off, quiet. Each "[word]" is a usage
  * variant with a positional word: Hytale's optional arguments are "--name=value", which nobody types (the fishing
  * plugin's finding). What a player needs to play is open to everyone (fight, run, walk, stop, speed, calm, quiet; speed and
@@ -115,6 +115,8 @@ final class RpgCommand extends AbstractCommandCollection {
             String why = Battle.startRun(plugin, store, ref, player, world, seed, coop);
             if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
         }, "how", "coop", "seed"));
+        addSubCommand(new Simple("voice", "What the band and the road's keeper say: /rpg voice all, bosses or off; again: you are new to the road, and at the next gate they are strangers", (ctx, store, ref, player, world, w) ->
+                ctx.sendMessage(Message.raw(Voices.command(player, w)).color("#ffcf7a")), "what"));
         addSubCommand(Simple.admin("win", "A tester's tool: the fight you are in is won at once (in a run, the road goes on)", (ctx, store, ref, player, world, w) -> {
             Battle b = Battles.get(player.getUuid());
             if (b == null) {
@@ -144,6 +146,11 @@ final class RpgCommand extends AbstractCommandCollection {
             if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
         }, "stage"));
         addSubCommand(new Simple("stop", "End the fight or the check you are in, and put everything back (stop hit: a quarter second after the fight's next hit)", (ctx, store, ref, player, world, w) -> {
+            OnFoot walks = Journeys.get(player.getUuid());
+            if (walks != null && w.length == 0) {
+                walks.stop(store, "The journey is saved: /rpg journey goes on with it.");
+                return;
+            }
             Battle b = Battles.get(player.getUuid());
             if (w.length > 0 && w[0].equalsIgnoreCase("hit")) {
                 // a stop in the middle of a hit, for sure: the fight stops itself once its next hit's picture stands
@@ -164,16 +171,40 @@ final class RpgCommand extends AbstractCommandCollection {
             Checks.stop(player.getUuid());
             if (b == null && !check) ctx.sendMessage(Message.raw("You are not in a fight or a check.").color("#9fc4ff"));
         }, "when"));
-        addSubCommand(Simple.admin("check", "Run engine check 1 to 11, 14 or 16 to 22 (each logs lines starting [FragmentRPG check N])", (ctx, store, ref, player, world, w) -> {
+        addSubCommand(Simple.admin("check", "Run engine check 1 to 11, 14, 16 to 23, 25 or 26 (each logs lines starting [FragmentRPG check N])", (ctx, store, ref, player, world, w) -> {
             if (w.length == 0) {
-                ctx.sendMessage(Message.raw("/rpg check <1-11, 14 or 16-22>: " + Checks.list()).color("#9fc4ff"));
+                ctx.sendMessage(Message.raw("/rpg check <1-11, 14, 16-23, 25 or 26>: " + Checks.list()).color("#9fc4ff"));
+                return;
+            }
+            if (w[0].equalsIgnoreCase("forms")) {       // every evolution through a whole fight, with nobody looking (off the world's thread)
+                String of = String.join(" ", java.util.Arrays.copyOfRange(w, 1, w.length));
+                plugin.getTaskRegistry().schedule(() -> {
+                    int bad = FormsCheck.run(s -> plugin.info("%s", s), of);
+                    player.sendMessage(Message.raw(bad == 0 ? "Every evolution played through a whole fight. A line each is in the server log." : bad + " evolutions failed: the server log says which and why.").color(bad == 0 ? "#9fe39a" : "#ff8a7a"));
+                }, 0, java.util.concurrent.TimeUnit.MILLISECONDS);
+                ctx.sendMessage(Message.raw("The evolutions are being played, a line each in the server log.").color("#9fc4ff"));
                 return;
             }
             int n;
             try {
                 n = Integer.parseInt(w[0]);
             } catch (NumberFormatException e) {
-                ctx.sendMessage(Message.raw("The checks are numbered 1 to 11, 14 and 16 to 22.").color("#ff8a7a"));
+                ctx.sendMessage(Message.raw("The checks are numbered 1 to 11, 14, 16 to 23, 25 and 26; /rpg check forms plays every evolution.").color("#ff8a7a"));
+                return;
+            }
+            if (n == 25) {                  // the moments round a fight, on a fight's own stage (moments.json)
+                List<String> words = new java.util.ArrayList<>(List.of(w).subList(1, w.length));
+                String boss = words.remove("chieftain") ? dev.fragment.rpg.rules.Unit.CHIEFTAIN : dev.fragment.rpg.rules.Unit.BRUTE;
+                words.remove("brute");
+                String said = Battle.moments(plugin, store, ref, player, world, boss, words.isEmpty() ? List.of("enters", "told", "half", "falls", "won") : words);
+                if (said != null) ctx.sendMessage(Message.raw(said).color("#ff8a7a"));
+                return;
+            }
+            if (n == 26) {                  // the evolutions on film, each in a short take on bodies that stand there for it (takes.json)
+                List<dev.fragment.rpg.stage.Takes.Take> which = dev.fragment.rpg.stage.Takes.load().find(String.join(" ", java.util.Arrays.copyOfRange(w, 1, w.length)));
+                String said = which.isEmpty() ? "Say what to show: an evolution (/rpg check 26 Fire Hawk), a spell (Fireball), a class (Mage) or all." : Battle.film(plugin, store, ref, player, world, which);
+                ctx.sendMessage(Message.raw(said != null ? said : which.size() + (which.size() == 1 ? " evolution, " : " evolutions, ") + Math.max(1, which.stream().mapToInt(t -> t.ms() + 2700).sum() / 1000)
+                        + " seconds. /rpg stop ends it.").color(said != null ? "#ff8a7a" : "#9fe39a"));
                 return;
             }
             // a check's own words: the first, and whatever follows it as one string (check 17 takes up to three)
@@ -238,6 +269,10 @@ final class RpgCommand extends AbstractCommandCollection {
             String why = Walk.go(store, ref, player, world, w);
             if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
         }, "land", "seed"));
+        addSubCommand(new Simple("journey", "A whole run on foot with your band: /rpg journey goes on with the saved one or begins, new begins another, back goes home; for testers jump <land> <day> <stop> and night <land> <day>", (ctx, store, ref, player, world, w) -> {
+            String why = Journeys.go(plugin, store, ref, player, world, w);
+            if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
+        }, "what", "land", "day", "stop", "seed"));
         addSubCommand(new Simple("speed", "How fast fights play: 1, 1.5 or 2 (hits never get shorter)", (ctx, store, ref, player, world, w) -> {
             double s = w.length == 0 ? 1 : parse(w[0]);
             if (s != 1 && s != 1.5 && s != 2) {
@@ -256,6 +291,19 @@ final class RpgCommand extends AbstractCommandCollection {
             if (b != null) b.options.reduced = on;
             ctx.sendMessage(Message.raw("Reduced motion " + (on ? "on" : "off") + ".").color("#9fc4ff"));
         }, "on"));
+        addSubCommand(Simple.admin("rules", "Which parts of the game play: /rpg rules lists them, /rpg rules growth on (or off) turns one on for the fights and runs begun after it",
+                (ctx, store, ref, player, world, w) -> {
+            if (w.length > 0) {
+                boolean on = w.length < 2 || !w[1].equalsIgnoreCase("off");
+                String why = Switches.set(w[0].toLowerCase(java.util.Locale.ROOT), on);
+                if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
+                else ctx.sendMessage(Message.raw(Switches.holds(on)).color("#9fc4ff"));
+            }
+            for (String s : Switches.told()) {
+                ctx.sendMessage(Message.raw(s).color("#9fc4ff"));
+                plugin.info("rules: %s", s);
+            }
+        }, "part", "on"));
         addSubCommand(new Simple("quiet", "List what has failed quietly (a clip or a sound that is not in the game)", (ctx, store, ref, player, world, w) ->
                 ctx.sendMessage(Message.raw(Quiet.report()).color("#9fc4ff"))));
     }

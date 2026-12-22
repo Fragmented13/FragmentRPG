@@ -27,10 +27,17 @@ public final class LandMap {
         Arrays.fill(cover, UNKNOWN);
     }
 
+    /** A part of this map as it is now, on its own: what lies round it is not known there. */
+    public LandMap part(int x, int z, int w, int d) {
+        LandMap m = new LandMap(x, z, w, d);
+        for (int c = z; c < z + d; c++) for (int a = x; a < x + w; a++) if (in(a, c)) m.put(a, c, y(a, c), cover(a, c));
+        return m;
+    }
+
     /** How far each column lies from the nearest VOID one, at most 99; null until edges() was called. */
     private byte[] brink;
 
-    /** Works out where the land ends, from what is read so far. */
+    /** Works out where the land ends and how rough it is, from what is read so far. */
     public void edges() {
         byte[] b = new byte[w * d];
         for (int i = 0; i < b.length; i++) b[i] = (byte) (cover[i] == VOID ? 0 : 99);
@@ -47,6 +54,25 @@ public final class LandMap {
             b[i] = (byte) n;
         }
         brink = b;
+        byte[] r = new byte[w * d];
+        for (int z = 0; z < d; z++) for (int x = 0; x < w; x++) {
+            int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
+            for (int c = Math.max(0, z - 3); c <= Math.min(d - 1, z + 3); c++) for (int a = Math.max(0, x - 3); a <= Math.min(w - 1, x + 3); a++) {
+                int g = ground[c * w + a];
+                if (g == NONE) continue;
+                lo = Math.min(lo, g);
+                hi = Math.max(hi, g);
+            }
+            r[z * w + x] = (byte) Math.min(99, hi < lo ? 99 : hi - lo);
+        }
+        rough = r;
+    }
+
+    /** How much the ground rises and falls within three blocks of each column; null until edges() was called. */
+    private byte[] rough;
+
+    int rough(int x, int z) {
+        return rough == null || !in(x, z) ? 0 : rough[i(x, z)];
     }
 
     /** Steps from a column to where the land ends, 99 for far or not known. */
@@ -77,40 +103,41 @@ public final class LandMap {
     }
 
     /**
-     * What a square of ground round a column is like and what it takes to make it level: its middle height, its lowest
-     * and highest, how many of its columns are wet or have something standing on them, and the blocks to cut and fill.
+     * What a round piece of ground is like and what it takes to make it level: its middle height, its lowest and highest,
+     * how many of its columns are wet or have something standing on them, and the blocks to cut and fill.
      */
     public record Spot(int x, int z, int y, int low, int high, int wet, int blocked, int cut, int fill) {
         public int rise() {
             return high - low;
         }
 
-        /** Blocks to move before a fight can stand here; a trunk or a boulder counts as eight. */
-        public int work() {
-            return cut + fill + 8 * blocked;
+        /** What it costs to stand here instead of on a meadow: every block that must be moved, trees at a few each. */
+        double work() {
+            return cut + fill + 2.0 * blocked;
         }
     }
 
-    /** The square of 2r + 1 columns round (x, z), or null where the land is not known. */
+    /** The columns within r blocks of (x, z), or null where the land is not known. */
     public Spot spot(int x, int z, int r) {
-        int n = (2 * r + 1) * (2 * r + 1), k = 0, wet = 0, blocked = 0;
-        int[] h = new int[n];
-        for (int a = x - r; a <= x + r; a++) {
-            for (int b = z - r; b <= z + r; b++) {
-                if (!in(a, b)) return null;
-                int i = i(a, b);
+        int k = 0, wet = 0, blocked = 0;
+        int[] h = new int[(2 * r + 1) * (2 * r + 1)];
+        for (int a = -r; a <= r; a++) {
+            for (int b = -r; b <= r; b++) {
+                if (a * a + b * b > r * r + r) continue;
+                if (!in(x + a, z + b)) return null;
+                int i = i(x + a, z + b);
                 if (ground[i] == NONE || cover[i] == UNKNOWN) return null;
                 h[k++] = ground[i];
                 if (cover[i] == WATER) wet++;
                 if (cover[i] == BLOCKED) blocked++;
             }
         }
-        Arrays.sort(h);
-        int m = h[n / 2], cut = 0, fill = 0;
-        for (int v : h) {
-            if (v > m) cut += v - m;
-            else fill += m - v;
+        Arrays.sort(h, 0, k);
+        int m = h[k / 2], cut = 0, fill = 0;
+        for (int q = 0; q < k; q++) {
+            if (h[q] > m) cut += h[q] - m;
+            else fill += m - h[q];
         }
-        return new Spot(x, z, m, h[0], h[n - 1], wet, blocked, cut, fill);
+        return new Spot(x, z, m, h[0], h[k - 1], wet, blocked, cut, fill);
     }
 }

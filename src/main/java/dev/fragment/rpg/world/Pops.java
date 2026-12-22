@@ -1,0 +1,143 @@
+package dev.fragment.rpg.world;
+
+import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
+
+/**
+ * A blow's number and its word where it lands (Pops.ui), in digits cut as pictures: larger than the game's own, and larger still
+ * for a crit. Each comes in small, swells past its size and settles, stands, then rises and is gone, in steps the server sends;
+ * it follows the body it belongs to while the camera moves. Eight can stand at once; a second one on the same body stands over
+ * the first. look.json kit.numbers says who draws a number: "hud" this, "game" Hytale's own damage number.
+ */
+final class Pops {
+    static final int SLOTS = 8, DIGITS = 5;
+    /** How far two digits' outlines reach into each other (design/render/thin5.py DIGIT_OUT, both sides). */
+    static final int LAP = 6;
+    static final long STEP_MS = 45, STAY_MS = 900;
+
+    /** The colours a number is cut in (the kit's Num<tone>_ digits). */
+    enum Tone {
+        HIT("Hit", 1.0), GRAZE("Hit", 0.72), BURN("Hit", 0.72), CRIT("Crit", 1.4), HURT("Hurt", 1.0), HURT_GRAZE("Hurt", 0.72), HURT_CRIT("Hurt", 1.4), HEAL("Heal", 0.9), SHIELD("Shield", 0.85);
+
+        final String cut;
+        final double size;
+
+        Tone(String cut, double size) {
+            this.cut = cut;
+            this.size = size;
+        }
+    }
+
+    private final Battle b;
+    private final long[] until = new long[SLOTS];
+    private final BattleUnit[] who = new BattleUnit[SLOTS];
+    private long turn;
+
+    Pops(Battle b) {
+        this.b = b;
+    }
+
+    /** A number (null: none) and a word (null: none) over a body, for a moment. */
+    void show(BattleUnit u, Tone tone, String number, String word, String hex, long now, long ms) {
+        if (b.hud == null) return;
+        int slot = 0, over = 0;
+        for (int i = 1; i < SLOTS; i++) if (until[i] < until[slot]) slot = i;           // the one that ends first gives its place up
+        for (int i = 0; i < SLOTS; i++) if (i != slot && who[i] == u && until[i] > now) over++;
+        long id = ++turn, end = now + ms;
+        until[slot] = end;
+        who[slot] = u;
+        int mine = slot, rise = over * 62;
+        b.runners.add(new Runner() {
+            int step = -1, lastX = Integer.MIN_VALUE, lastY;
+
+            @Override
+            public boolean run(long t) {
+                if (who[mine] != u || until[mine] != end || id <= 0) return false;       // a newer one took the place
+                if (t >= end) {
+                    until[mine] = 0;
+                    who[mine] = null;
+                    UICommandBuilder off = new UICommandBuilder();
+                    BattleHud.show(off, "#RpgO" + mine, false);
+                    b.hud.send(off);
+                    return false;
+                }
+                int s = (int) ((t - now) / STEP_MS);
+                double[] at = where(u, t);
+                int x = (int) Math.round(at[0]), y = (int) Math.round(at[1]) - rise - lift(t - now, ms);
+                boolean moved = Math.abs(x - lastX) > 2 || Math.abs(y - lastY) > 2;
+                if (s == step || s > 3 && !moved) return true;
+                UICommandBuilder cmd = new UICommandBuilder();
+                draw(cmd, b.kit, mine, x, y, tone, number, word, hex, swell(s), step < 0);
+                b.hud.send(cmd);
+                step = s;
+                lastX = x;
+                lastY = y;
+                return true;
+            }
+        });
+    }
+
+    /** Small, past its size, back to it: what makes a number land. */
+    static double swell(int step) {
+        return step <= 0 ? 0.7 : step == 1 ? 1.22 : step == 2 ? 1.08 : 1.0;
+    }
+
+    /** It stands still while it is read, and rises over its last fifth. */
+    static int lift(long t, long ms) {
+        double p = (t - 0.8 * ms) / (0.2 * ms);
+        return p <= 0 ? 0 : (int) Math.round(34 * Math.min(1, p));
+    }
+
+    /** Over the upper third of the body; where no picture says where it stands, beside its plate. */
+    private double[] where(BattleUnit u, long t) {
+        double[] box = Sight.box(b, u, Sight.eye(b, t));
+        if (box != null) return new double[]{(box[0] + box[2]) / 2, box[1] + 0.28 * (box[3] - box[1])};
+        int row = b.partyIndex(u);
+        int[] p = row >= 0 ? BattleHud.partyRect(b.kit, row, b.party.size()) : b.kit.places.screen("RpgF0");
+        return new double[]{row >= 0 ? p[0] + p[2] + 90 : p[0] - 90, p[1] + p[3]};
+    }
+
+    /** One pop laid with its number's middle at x and the number's foot at y. */
+    static void draw(UICommandBuilder cmd, Kit kit, int slot, int x, int y, Tone tone, String number, String word, String hex, double swell, boolean whole) {
+        String id = "#RpgO" + slot;
+        Places.At size = kit.places.at("RpgO" + slot), w0 = kit.places.at("RpgO" + slot + "Word");
+        String n = number == null ? "" : number.length() > DIGITS ? number.substring(0, DIGITS) : number;
+        double k = tone.size * swell;
+        double w = LAP * k;
+        int h = 0;
+        for (char c : n.toCharArray()) {
+            Kit.Piece p = kit.get(digit(tone, c));
+            w += (p.w() - LAP) * k;
+            h = Math.max(h, (int) Math.round(p.h() * k));
+        }
+        int foot = 92;                                          // the number stands on this line of its group, its word under it
+        BattleHud.place(cmd, id, x - size.w() / 2, y - foot, size.w(), size.h());
+        double left = size.w() / 2.0 - w / 2;
+        for (int i = 0; i < DIGITS; i++) {
+            String d = id + "D" + i;
+            if (whole || i < n.length()) BattleHud.show(cmd, d, i < n.length());
+            if (i >= n.length()) continue;
+            String piece = digit(tone, n.charAt(i));
+            Kit.Piece p = kit.get(piece);
+            if (whole) BattleHud.tex(cmd, d, piece);
+            BattleHud.place(cmd, d, (int) Math.round(left), foot - (int) Math.round(p.h() * k), (int) Math.round(p.w() * k), (int) Math.round(p.h() * k));
+            left += (p.w() - LAP) * k;
+        }
+        if (!whole) return;
+        BattleHud.show(cmd, id + "Word", word != null);
+        if (word != null) {
+            BattleHud.place(cmd, id + "Word", w0.left(), n.isEmpty() ? foot - w0.h() : w0.top(), w0.w(), w0.h());
+            BattleHud.text(cmd, id + "Word", word);
+            BattleHud.colour(cmd, id + "Word", hex == null ? BattleHud.INK : hex);
+        }
+        BattleHud.show(cmd, id, true);
+    }
+
+    private static String digit(Tone tone, char c) {
+        return "Num" + tone.cut + "_" + switch (c) {
+            case '-' -> "Minus";
+            case '+' -> "Plus";
+            case '!' -> "Bang";
+            default -> Character.toString(c);
+        };
+    }
+}

@@ -23,9 +23,19 @@ public final class Plays {
                     Player.Quick q = p.quick(f, u);
                     if (q == Player.Quick.POTION) f.sip();
                     else if (q == Player.Quick.POWER) f.power();
+                    if (f.k.grows()) {          // (GROWTH) or a quick move; what it set off may ask something before the order does
+                        dev.fragment.rpg.rules.Order m = q == Player.Quick.NONE ? p.quickMove(f, u) : null;
+                        if (m != null) f.quick(m);
+                        if (m != null || q != Player.Quick.NONE) return;
+                    }
                 }
-                f.act(p.order(f, u));
+                dev.fragment.rpg.rules.Order o = p.order(f, u);
+                // (GROWTH) the model's player answers an Omen with a second Coiled Blow while the first waits (omen_answer does not look), and the
+                // model lays both; no hand can order that, so here it guards
+                if (o.skill instanceof dev.fragment.rpg.rules.growth.Move m && m.coil != 0 && f.problem(o) != null) o = dev.fragment.rpg.rules.Order.guard();
+                f.act(o);
             }
+            case CHOICE -> f.choose(p.choose(f, f.choice()));
             case FLIP -> f.answerFlip(p);
             case ONRUSH -> f.onrush(p.onrush(f, u));
             default -> throw new IllegalStateException("the fight asks nothing");

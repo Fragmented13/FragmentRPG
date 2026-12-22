@@ -3,6 +3,7 @@ package dev.fragment.rpg.stage;
 import dev.fragment.rpg.rules.Dice;
 import dev.fragment.rpg.rules.FightLog;
 import dev.fragment.rpg.rules.Intent;
+import dev.fragment.rpg.rules.Json;
 import dev.fragment.rpg.rules.Roll;
 import dev.fragment.rpg.rules.Rules;
 import dev.fragment.rpg.rules.Skill;
@@ -44,6 +45,8 @@ public final class StagePlayer implements FightLog {
         public double speed = 1.0;
         /** Reduced motion: no camera jolt and no tint. The holds stay. */
         public boolean reduced;
+        /** The bosses' moments this run has shown already ({@link Moments#key}): none is shown a second time. The world keeps it. */
+        public Set<String> seen = Set.of();
     }
 
     private static final double NONE = Double.NaN;
@@ -52,7 +55,7 @@ public final class StagePlayer implements FightLog {
     public static final String FREE_STRIKE = "Free Strike";
 
     /** What the screen shows for one unit. */
-    private static final class Shown {
+    static final class Shown {
         int hp, mana, sig;
         double shield;
         boolean plate = true, down;
@@ -74,11 +77,13 @@ public final class StagePlayer implements FightLog {
      * is built (a card's status, a mark laid or lifted, a goad, a mend, a Burn passed on, a cowering ended by the hurt) is
      * told at the blow's answer, with the card's word, not at the next sync.
      */
-    private static final class Snap {
+    static final class Snap {
         final Map<Unit, Integer> hp = new IdentityHashMap<>();
         final Map<Unit, Double> shield = new IdentityHashMap<>();
         final Map<Unit, Set<String>> words = new IdentityHashMap<>();
         final Map<Unit, List<String>> intents = new IdentityHashMap<>();
+        /** (GROWTH) What stood then of all that was laid and put on ({@link Holds#want}). */
+        Map<String, Holds.Hold> holds;
     }
 
     /**
@@ -104,7 +109,7 @@ public final class StagePlayer implements FightLog {
         String card;
     }
 
-    private static final class Hit {
+    static final class Hit {
         Unit target;
         boolean miss, crit, fell, applied;
         int damage, hpAfter;
@@ -147,6 +152,10 @@ public final class StagePlayer implements FightLog {
         boolean vengeFell;
         /** A splitting elite left two as it fell: they arrive where it fell (arrive). */
         List<Unit> split;
+        /** (GROWTH) What growth told of this blow: as it was read, before it landed, and after ({@link Evolved}). */
+        final List<Evolved.Note> before = new ArrayList<>(0), after = new ArrayList<>(0);
+        /** (GROWTH) How long after it the next blow of the same move lands on the same body, ms: what comes after this one is told by then. */
+        int next = Integer.MAX_VALUE;
 
         /** This hit itself put the unit down (not the Afterglow that lands after it). */
         boolean kills() {
@@ -155,7 +164,7 @@ public final class StagePlayer implements FightLog {
     }
 
     /** One action while the fight is still telling it. */
-    private static final class Act {
+    static final class Act {
         Unit actor, target;
         Skill skill;            // null: a Guard, or a Daybreak until its roll is told
         UnitDef.Power power;    // a Daybreak: the class power that is the action
@@ -182,6 +191,9 @@ public final class StagePlayer implements FightLog {
         /** (B1) The intents shown, beside showsWho (null for a move Bloat changed): an Omen's name is said as it is shown. */
         final List<Intent> showsIt = new ArrayList<>();
 
+        /** (GROWTH) What growth told while this move was open, the rolls it was told more than one of among it ({@link Evolved}); null: a move as ever. */
+        Evolved.Told grown;
+
         /** An attack or a Daybreak whose roll is not told yet: it waits for a flip. */
         boolean waits() {
             boolean rolls = power == UnitDef.Power.DAYBREAK || skill != null && (skill.kind == Skill.Kind.ATTACK || skill.kind == Skill.Kind.HOLD) || payback || free;
@@ -189,26 +201,32 @@ public final class StagePlayer implements FightLog {
         }
     }
 
-    private final Rules k;
-    private final Actions actions;
-    private final Clips clips;
-    private final Options opt;
+    final Rules k;
+    final Actions actions;
+    final Clips clips;
+    private final Moments moments = Moments.defaults();
+    /** The moments bosses have had in this fight, by key, and those that wait for the move in play to be over. */
+    private final Set<String> had = new LinkedHashSet<>();
+    private final List<Due> due = new ArrayList<>();
+    /** When the stop of the blow being told ends, and until when nothing may begin (a boss's fall): both on the segment's clock. */
+    private int stopEnds, hush;
+    final Options opt;
     /** What every body holds between its blows (a wound-up blow, a broken one, a guard), written as each segment is taken. */
     private final Bodies bodies;
     /** The fight has only just been stood up: nothing of its first segment is taken yet. */
     private boolean fresh;
     /** Whom each wound-up blow is shown to reach: the marks under them, by the one that winds it up. */
     private final Map<Unit, List<Unit>> threats = new IdentityHashMap<>();
-    private final List<Cue> cues = new ArrayList<>();
-    private final List<Beat> beats = new ArrayList<>();
+    final List<Cue> cues = new ArrayList<>();
+    final List<Beat> beats = new ArrayList<>();
     private final Map<Unit, Shown> shown = new IdentityHashMap<>();
     private final Set<Unit> signed = Collections.newSetFromMap(new IdentityHashMap<>());
-    private List<Unit> party = List.of(), foes = List.of();
-    private int cursor;
+    List<Unit> party = List.of(), foes = List.of();
+    int cursor;
     private int settleAt = -1;
-    private Act act;
+    Act act;
     /** Actions that answer the one in {@link #act} and play after it: a Payback. */
-    private final List<Act> queued = new ArrayList<>();
+    final List<Act> queued = new ArrayList<>();
     private Unit turnUnit;          // a turn whose opening cues are not written yet
     private int turnAt, turnOpenedAt;
     private int roundAt = -1, roundShown;
@@ -216,6 +234,8 @@ public final class StagePlayer implements FightLog {
     private int lastTickAt;
     /** (R6) A Refrain logged, waiting for the roll it answers to be told (the rules log it just before rolled()). */
     private Refrain sung;
+    /** (GROWTH) What cards, forms and trophies do, played; null with Rules.GROWTH off: then nothing here is another than it was. */
+    final Evolved evolved;
     /** (R6) Moves whose roll a Refrain answered, not built yet: the Verse is seen spent when the move tells it. */
     private final List<Act> singing = new ArrayList<>();
 
@@ -229,6 +249,7 @@ public final class StagePlayer implements FightLog {
         this.clips = clips;
         this.opt = options != null ? options : new Options();
         this.bodies = new Bodies(clips, actions.small("fresh", 1));
+        this.evolved = k.GROWTH != 0 ? new Evolved(this, Forms.defaults()) : null;
     }
 
     /** The units of the fight, once it is built, so that the first bars start from the right numbers. */
@@ -239,18 +260,58 @@ public final class StagePlayer implements FightLog {
         signed.clear();
         queued.clear();
         threats.clear();
+        had.clear();
+        due.clear();
+        hush = 0;
         fresh = true;
+        over = false;
         act = null;
         sung = null;
         singing.clear();
+        if (evolved != null) evolved.begin();
         for (Unit u : this.party) see(u);
         for (Unit u : this.foes) see(u);
         bodies.begin(all());
+        if (evolved != null) evolved.stands();          // what a card has laid before the first round
         // (R6) the Skald's Verses are on her plate from the fight's start (VERSE_START); with SKALD off nobody has any
         for (Unit u : this.party) {
             Set<String> sw = new LinkedHashSet<>();
             skaldWords(u, sw);
             if (!sw.isEmpty()) tag(u, 0, sw, false);
+        }
+    }
+
+    /** These stand in loops of their own, so that no two of a band stand alike (Idles.apart); told before the first segment is taken. */
+    public void stand(Map<Unit, String> stances) {
+        stances.forEach(bodies::stand);
+    }
+
+    /** Does this one stand and do nothing, so many ms after the last segment was over? */
+    public boolean rests(Unit u, long since) {
+        return u.hp > 0 && !see(u).down && bodies.rests(u, since);
+    }
+
+    /** The loop this one stands in now by a stance of its own, or null (Bodies.stance). */
+    public String stance(Unit u) {
+        return u.hp > 0 && !see(u).down ? bodies.stance(u) : null;
+    }
+
+    /** The loop this one's own stance is to be taken up in now, or null (Bodies.takesUp). */
+    public String takesUp(Unit u, long since) {
+        return u.hp > 0 && !see(u).down ? bodies.takesUp(u, since) : null;
+    }
+
+    /** Every plate shows what the rules say now, and nothing of it is told: a test's own hand has changed them. */
+    void seen() {
+        for (Unit u : all()) {
+            Shown sh = see(u);
+            sh.hp = u.hp;
+            sh.shield = u.shield;
+            sh.mana = (int) Math.floor(u.mana);
+            sh.sig = Math.max(0, u.sigc);
+            sh.words.clear();
+            sh.words.addAll(words(u));
+            sh.intent = u.intents.isEmpty() ? null : text(u.intents.get(u.intents.size() - 1));
         }
     }
 
@@ -271,8 +332,9 @@ public final class StagePlayer implements FightLog {
      * that waits on it is told once it is answered.
      */
     private void net() {
-        if (act != null || !queued.isEmpty()) return;
+        if (act != null || !queued.isEmpty() || evolved != null && evolved.midway()) return;
         int at = cursor;
+        if (evolved != null) evolved.pays(at);         // (GROWTH) mana and Signatures count up as the fight waits, whatever filled them
         for (Unit u : all()) {
             Shown sh = see(u);
             int before = cues.size();
@@ -297,18 +359,26 @@ public final class StagePlayer implements FightLog {
                 mana(u, at);
                 charge(u, at);
             }
-            if (cues.size() > before) nets++;
+            if (cues.size() > before) {
+                nets++;
+                netted = cues.get(before).toString();
+            }
         }
     }
 
+    /** What the safety net put right last, for whoever has to mend the gap. */
+    String netted;
+
     /** Everything to play since the last call, from time 0. Empty if nothing happened. */
     public Segment take() {
+        if (evolved != null) evolved.asked();
         close();
         net();
+        if (evolved != null) evolved.net(cursor);
         threaten();
         List<Cue> sorted = new ArrayList<>(cues);
         sorted.sort(Comparator.comparingInt(c -> c.at));        // stable: cues of one moment keep the order they were written in
-        int length = cursor;
+        int length = Math.max(cursor, hush);                        // a boss's fall may be the last there is
         for (Cue c : sorted) length = Math.max(length, c.at);       // a plate that hides after a fall may come last
         sorted = bodies.pass(sorted, length);                       // the poses the bodies hold, told by their plates' words
         for (Cue c : sorted) length = Math.max(length, c.at);
@@ -316,16 +386,28 @@ public final class StagePlayer implements FightLog {
         cues.clear();
         beats.clear();
         fresh = false;
+        stopEnds = 0;
+        hush = 0;
         cursor = 0;
         settleAt = -1;
+        if (evolved != null) evolved.taken();
         return seg;
     }
 
     // ---- what the fight reports
 
+    /** (GROWTH) What a card, a form or a trophy did ({@link Evolved}). */
+    @Override
+    public void grew(dev.fragment.rpg.rules.growth.Grew e) {
+        if (evolved != null) evolved.told(e);
+    }
+
     @Override
     public void round(int number) {
+        if (evolved != null) evolved.whole();
         close();
+        if (fresh && number == 1) open();
+        if (evolved != null) evolved.round(number, cursor);
         roundAt = begin(0);
         roundShown = 0;
         put(roundAt, Cue.Kind.PANEL, "strip", null, null, 0, NONE, number, "round " + number);
@@ -356,6 +438,7 @@ public final class StagePlayer implements FightLog {
         if (!intent.told) return;
         say(at, enemy, intent.skill.name);
         tells(enemy, at);
+        moment(enemy, Moments.TOLD);
     }
 
     /** (B1) The blow just told broke the target's Omen: "Broken" is said over it where a reaction's name is said. */
@@ -426,6 +509,7 @@ public final class StagePlayer implements FightLog {
     /** A turn that does nothing, told as a lost action is: dazed, a word over it, the strip on. */
     private void lost(Unit unit, String word, String beat) {
         closeTurn();
+        if (evolved != null) closeActs();
         int at = begin(0);
         int length = actions.small("stagger", opt.speed);
         // what it does with its turn: up from its knees when its blow was broken, wound up still while it winds up; else dazed
@@ -448,7 +532,9 @@ public final class StagePlayer implements FightLog {
 
     @Override
     public void turn(Unit unit, boolean first) {
+        if (evolved != null) evolved.whole();
         close();
+        if (evolved != null) evolved.turn(unit, cursor);
         turnUnit = unit;
         turnAt = begin(actions.turnLead);
     }
@@ -457,6 +543,7 @@ public final class StagePlayer implements FightLog {
     public void regenerates(Unit unit) {
         boolean opening = turnUnit == unit;
         closeTurn();                    // the turn's opening shows the health it gained
+        if (evolved != null) closeActs();
         int at = opening ? turnOpenedAt : cursor;
         say(at, unit, "Regenerates");
     }
@@ -464,9 +551,13 @@ public final class StagePlayer implements FightLog {
     @Override
     public void burn(Unit unit, int damage) {
         Shown sh = see(unit);
+        if (evolved != null) {
+            closeActs();                        // (GROWTH) the ground it stands on bit it first
+            evolved.burns(unit);
+        }
         int from = sh.hp;
-        sh.hp = unit.hp;
         closeTurn();
+        sh.hp = unit.hp;
         int at = begin(0);
         put(at, Cue.Kind.NUMBER, "burn", unit, null, 0, NONE, damage, null);
         if (!opt.reduced) put(at, Cue.Kind.TINT, "fire", unit, null, actions.tint > 0 ? actions.tint : 100, NONE, NONE, null);
@@ -477,6 +568,7 @@ public final class StagePlayer implements FightLog {
         lastTick = unit;
         lastTickAt = at;
         end("burn " + unit.name, unit, null, at, actions.small("burn", opt.speed), -1);
+        half(unit, unit.hp);
     }
 
     /**
@@ -571,6 +663,7 @@ public final class StagePlayer implements FightLog {
     @Override
     public void skips(Unit unit) {
         closeTurn();
+        if (evolved != null) closeActs();
         int at = begin(0);
         clip(at, "dazed", unit, null, 0);
         say(at, unit, "Loses its action");
@@ -587,6 +680,7 @@ public final class StagePlayer implements FightLog {
     @Override
     public void cowers(Unit unit) {
         closeTurn();
+        if (evolved != null) closeActs();
         int at = begin(0);
         clip(at, "dazed", unit, null, 0);
         say(at, unit, "Cowers");
@@ -657,19 +751,22 @@ public final class StagePlayer implements FightLog {
 
     @Override
     public void action(Unit actor, Skill skill, Unit target) {
+        if (evolved != null && evolved.within(actor, skill, target)) return;       // (GROWTH) an enemy called out, inside his move
         closeTurn();
+        List<Evolved.Note> foreword = evolved == null ? null : evolved.foreword(actor);
         closeActs();                    // an Onrush's first action, told before its second
         act = new Act();
         act.actor = actor;
         act.skill = skill;
         act.target = target;
+        if (evolved != null) evolved.opens(act, foreword);
     }
 
     @Override
     public void rolled(Roll roll) {
         Refrain rf = sung;
         sung = null;
-        Act a = forRoll(roll);
+        Act a = evolved != null ? evolved.forRoll(roll, forRoll(roll)) : forRoll(roll);
         if (a == null) return;
         a.roll = roll;
         if (a.skill == null) a.skill = roll.skill;
@@ -761,6 +858,7 @@ public final class StagePlayer implements FightLog {
     public void placed(Unit seer, int die, Unit enemy, Intent shown) {
         boolean opening = turnUnit == seer;
         closeTurn();
+        if (evolved != null) closeActs();
         int at = opening ? turnOpenedAt : cursor;
         say(at, enemy, "Seer's " + die);
     }
@@ -886,6 +984,10 @@ public final class StagePlayer implements FightLog {
 
     private Again again(Hit h, String word, int dmg, Unit target, String element) {
         Again a = new Again();
+        if (evolved != null) {          // (GROWTH) told in its place among what cards and forms did
+            evolved.again(word, dmg, target, element);
+            return a;
+        }
         a.word = word;
         a.dmg = dmg;
         a.hp = target.hp;
@@ -898,6 +1000,7 @@ public final class StagePlayer implements FightLog {
     /** (R3) The Ranger's Follow Shot: her Strike plays after the move is whole, as an action of its own, as Payback's does. */
     @Override
     public void followShot(Unit ranger) {
+        if (evolved != null) return;    // (GROWTH) it is a free blow there, told as one: a throw of the move it answers
         touch(null);
         answered();
         Act fs = new Act();
@@ -945,6 +1048,7 @@ public final class StagePlayer implements FightLog {
             Act a = i >= 0 ? queued.get(i) : act;
             if (a != null && a.actor == ranger && !a.hits.isEmpty()) h = a.hits.get(a.hits.size() - 1);
         }
+        if (evolved != null) h = evolved.lastBy(ranger);
         if (h == null) {
             say(begin(0), ranger, "Kill Draw");
             return;
@@ -1000,6 +1104,7 @@ public final class StagePlayer implements FightLog {
     /** The Warrior answers a clumsy blow: his Strike plays after the blow, as an action of its own. */
     @Override
     public void payback(Unit warrior, Unit attacker) {
+        if (evolved != null) return;    // (GROWTH) as a Follow Shot is
         touch(null);
         answered();
         Act pb = new Act();
@@ -1013,6 +1118,7 @@ public final class StagePlayer implements FightLog {
     public void fell(Unit unit) {
         touch(null);
         if (see(unit).down) return;     // (R5) told already: a vengeful elite's blow put it down
+        if (evolved != null && evolved.fell(unit)) return;         // (GROWTH) what growth told last of it took it
         Hit h = lastHit(unit);
         if (h != null) {
             h.fell = true;
@@ -1030,6 +1136,10 @@ public final class StagePlayer implements FightLog {
 
     @Override
     public void vengeance(Unit dying, Unit killer, int damage) {
+        if (evolved != null) {          // (GROWTH) told in its place among what cards and forms did
+            evolved.venges(dying, killer, damage);
+            return;
+        }
         touch(killer);
         Hit h = lastHit(dying);
         if (h == null) {                // (R5) its fall is told on its own (a Follow Shot's flip came first): so is its blow
@@ -1060,6 +1170,11 @@ public final class StagePlayer implements FightLog {
             if (!foes.contains(u)) foes.add(u);
             see(u).plate = false;
         }
+        Evolved.Note by = evolved == null ? null : evolved.took(dying);
+        if (by != null) {
+            by.split = List.copyOf(left);
+            return;
+        }
         Hit h = lastHit(dying);
         if (h != null) {
             h.split = List.copyOf(left);
@@ -1080,14 +1195,221 @@ public final class StagePlayer implements FightLog {
 
     @Override
     public void ended(boolean win) {
+        if (evolved != null) evolved.whole();
         close();
         int at = begin(0);
+        if (evolved != null) evolved.over(at);
+        over = true;
         put(at, Cue.Kind.MARK, "clear", null, null, 0, NONE, NONE, null);
         put(at, Cue.Kind.CAMERA, "overview", null, null, actions.cameraReturn, NONE, NONE, null);
         put(at, Cue.Kind.PANEL, "skillbar-away", null, null, 0, NONE, NONE, null);
         put(at, Cue.Kind.PANEL, "result", null, null, 0, NONE, NONE, win ? "won" : "lost");
         sound(at, win ? "won" : "lost", 0, null);
+        Unit fallen = null;
+        for (Unit m : party) if (m.hp <= 0 || see(m).down) fallen = m;
         end("end", null, null, at, actions.small("end", opt.speed), -1);
+        cursor = at;                    // the scene plays under the banner, from the same moment
+        play(moments.scene(win ? Moments.starOf(foes) != null ? "won-boss" : "won" : "lost"), win ? null : fallen, null);
+        cursor = Math.max(cursor, at + actions.small("end", opt.speed));
+    }
+
+    // ---- the moments round a fight (rpg/moments.json)
+
+    /** What the name of a beat that is a scene begins with ({@link Beat#scene}). */
+    public static final String SCENE = "scene ";
+
+    /** A boss's moment that waits until the move that brought it on is over. */
+    private record Due(Unit star, String moment) { }
+
+    /** The fight opens: its boss comes in, or an ordinary fight's few seconds. */
+    private void open() {
+        Unit star = Moments.starOf(foes);
+        Moments.Scene sc = moments.opening(star, opt.seen);
+        if (sc == null) return;
+        boolean own = !sc.name().equals("opens");
+        if (own) had.add(Moments.key(star, Moments.ENTERS));
+        play(sc, own ? star : null, own ? Moments.ENTERS : null);
+    }
+
+    /** A boss has come to one of its moments: its scene is played when what brought it there is over, once a fight and once a run. */
+    private void moment(Unit u, String moment) {
+        if (moments.of(u, moment) == null || !had.add(Moments.key(u, moment)) || opt.seen.contains(Moments.key(u, moment))) return;
+        due.add(new Due(u, moment));
+    }
+
+    /** Is this one at half its health? */
+    private void half(Unit u, int hp) {
+        if (Moments.star(u) && hp > 0 && hp * 2 <= u.maxHp) moment(u, Moments.HALF);
+    }
+
+    /** The first of the moments that wait; one at a time, so that no two scenes stand between two moves. One on its knees gets up first. */
+    private void moments() {
+        if (roundAt >= 0) return;                   // the round's opening is told first
+        boolean stands = false;
+        for (Unit m : party) stands |= m.hp > 0;
+        due.removeIf(d -> d.star.hp <= 0 || see(d.star).down);
+        if (!stands) due.clear();                   // the fight is lost: nothing of it matters any more
+        for (Due d : due) {
+            if (see(d.star).words.contains("broken")) continue;
+            due.remove(d);
+            play(moments.of(d.star, d.moment), d.star, d.moment);
+            return;
+        }
+    }
+
+    /**
+     * Moments of a fight one after another, each a segment, with nothing fought (/rpg check 25): enters or opens, told, half,
+     * falls, won, lost. Whoever a moment is about does what it does in a fight, by the same cues; the rules know nothing of it.
+     */
+    public List<Segment> reel(List<String> which) {
+        List<Segment> out = new ArrayList<>();
+        Unit star = Moments.starOf(foes);
+        for (String m : which) {
+            switch (m) {
+                case "opens" -> play(moments.scene("opens"), null, null);
+                case Moments.ENTERS, Moments.TOLD, Moments.HALF -> {
+                    if (star == null || see(star).down || moments.of(star, m) == null) continue;
+                    play(moments.of(star, m), star, m);
+                }
+                case Moments.FALLS -> {
+                    if (star == null || see(star).down) continue;
+                    int at = begin(0) + 300;
+                    put(at, Cue.Kind.HOLD, "hit", null, star, 100, NONE, actions.last.stop(), null);
+                    put(at, Cue.Kind.CAMERA, "jolt", star, null, actions.last.shake(), NONE, actions.last.jolt(), null);
+                    if (!opt.reduced) put(at, Cue.Kind.TINT, "plain", star, null, actions.tint, NONE, actions.flash + actions.last.stop(), null);
+                    cues.add(new Cue(at, Cue.Kind.SOUND, "hit-kill", null, null, 0, NONE, NONE, null, null));
+                    stopEnds = at + actions.stopAfter + actions.last.stop() + Actions.TICK;
+                    down(star, at + 180);
+                    end("falls", star, null, at, Math.max(hush - at, 600), -1);
+                }
+                case "won" -> ended(true);
+                case "lost" -> {
+                    int at = begin(0), i = 0;
+                    for (Unit u : party) if (!see(u).down) down(u, at + 250 * i++);
+                    end("the party falls", null, null, at, 250 * i + 400, -1);
+                    ended(false);
+                }
+                default -> {
+                    continue;
+                }
+            }
+            out.add(take());
+        }
+        return out;
+    }
+
+    /** A scene as a beat of its own, after everything told so far. */
+    private void play(Moments.Scene sc, Unit star, String moment) {
+        int at = begin(0);
+        write(sc, star, moment, at);
+        cursor = Math.max(cursor, at + sc.length());
+        settleAt = -1;
+    }
+
+    /** Whom of the band a scene picks for its enemy to come at: who stands in the front row and is looked at most; null if nobody stands. */
+    private Unit him() {
+        Unit best = null;
+        for (Unit m : party) {
+            if (m.hp <= 0 || see(m).down) continue;
+            boolean front = m.rank == UnitDef.Rank.FRONT, was = best != null && best.rank == UnitDef.Rank.FRONT;
+            if (best == null || front && !was || front == was && m.def.threat > best.def.threat) best = m;
+        }
+        return best;
+    }
+
+    /**
+     * Writes a scene's cues and its beat, from at on. star: whom it is about, or null for the band alone; moment: which of its
+     * moments this is, or null. With motion reduced nothing shakes, creeps, circles or slows and the sky stays as it is: all
+     * that a scene tells, it tells just the same.
+     */
+    private void write(Moments.Scene sc, Unit star, String moment, int at) {
+        int from = cues.size();
+        Unit him = him();
+        boolean calm = opt.reduced;
+        for (Moments.Beat b : sc.beats()) {
+            int t = at + b.at();
+            String role = b.str("role");
+            switch (b.does()) {
+                case "comes" -> {
+                    if (star == null) continue;
+                    put(t, Cue.Kind.MOVE, "comes", star, null, b.ms(), NONE, NONE, null);
+                    for (int i = 0; i < b.many("steps"); i++) {
+                        int s = t + (int) b.nth("steps", i, 0);
+                        put(s, Cue.Kind.SCENE, "step", star, null, 0, NONE, i, b.str("leaves"));
+                        noise(s, star, "step", b.nth("loud", i, 1));
+                        if (!calm) put(s, Cue.Kind.CAMERA, "jolt", star, null, 66, NONE, b.nth("jolt", i, 0.5), null);
+                    }
+                }
+                case "clip" -> {
+                    if (star == null || clips.of(star, role, null, 0) == null) continue;
+                    int lead = b.flag("lands") ? clips.of(star, role, null, 0).contact() : 0;
+                    clip(Math.max(at, t - lead), role, star, null, b.ms());
+                }
+                case "company" -> {
+                    int i = 0;
+                    for (Unit e : foes) {
+                        if (e == star || e.hp <= 0 || see(e).down || !see(e).plate || !clips.has(e, role, null)) continue;
+                        clip(t + i++ * (int) b.num("gap", 0), role, e, null, b.ms());
+                    }
+                }
+                case "band" -> {
+                    int i = 0;
+                    String who = b.str("who");
+                    for (Unit m : party) {
+                        if (m.hp <= 0 || see(m).down || "him".equals(who) && m != him || "others".equals(who) && m == him || clips.of(m, role, null, 0) == null) continue;
+                        clip(t + i++ * (int) b.num("gap", 0), role, m, null, b.ms());
+                    }
+                }
+                case "sound" -> noise(t, star, b.str("as"), b.num("loud", 1));
+                case "lay" -> {
+                    if (star != null) cues.add(Cue.lay(t, (b.flag("keep") ? Moments.KEPT : Moments.OURS) + sc.name() + "/" + b.at(), b.str("look"), b.str("where"), star, him, 0));
+                }
+                case "title" -> {
+                    if (star != null) put(t, Cue.Kind.SCENE, "title", star, null, b.ms(), NONE, NONE, line(star, moment));
+                }
+                case "shot" -> {
+                    if (star != null) put(t, Cue.Kind.SCENE, "shot", star, him, 0, NONE, b.num("speed", 0.12), b.str("shot"));
+                }
+                case "panels" -> put(t, Cue.Kind.SCENE, "panels", null, null, 0, NONE, b.flag("show") ? 1 : 0, null);
+                case "overview" -> put(t, Cue.Kind.SCENE, "overview", null, null, 0, NONE, b.num("speed", 0.12), null);
+                case "lift" -> put(t, Cue.Kind.SCENE, "lift", null, null, 0, NONE, NONE, null);
+                case "shake" -> {
+                    if (!calm) put(t, Cue.Kind.CAMERA, "jolt", star, null, b.ms(), NONE, b.num("jolt", 1), null);
+                }
+                case "light" -> {
+                    if (!calm) put(t, Cue.Kind.SCENE, "light", null, null, b.ms(), NONE, b.num("hour", 18.5), null);
+                }
+                case "light-back" -> {
+                    if (!calm) put(t, Cue.Kind.SCENE, "light-back", null, null, b.ms(), NONE, NONE, null);
+                }
+                case "creep" -> {
+                    if (!calm) put(t, Cue.Kind.SCENE, "creep", star, null, 0, b.num("share", 0.25), b.num("speed", 0.01), null);
+                }
+                case "orbit" -> {
+                    if (!calm) put(t, Cue.Kind.SCENE, "orbit", null, null, b.ms(), NONE, b.num("turns", 0.5), null);
+                }
+                case "slow" -> {
+                    if (!calm) put(t, Cue.Kind.SCENE, "slow", null, null, b.ms(), NONE, b.num("speed", 0.5), null);
+                }
+                default -> throw new IllegalArgumentException(Moments.FILE + ", " + sc.name() + ": nothing does \"" + b.does() + "\"");
+            }
+        }
+        for (int i = from; i < cues.size(); i++) cues.set(i, cues.get(i).ofScene());
+        beats.add(new Beat(SCENE + sc.name() + (star == null ? "" : " " + star.name), star, null, at, sc.length(), -1, star == null || moment == null ? null : Moments.key(star, moment)));
+    }
+
+    /** One of a scene's sounds, so loud. */
+    private void noise(int at, Unit star, String as, double loud) {
+        String id = moments.sound(star, as);
+        if (id != null) cues.add(new Cue(at, Cue.Kind.SOUND, as, star, null, 0, loud, NONE, null, id));
+    }
+
+    /** The line under a boss's name in one of its moments, its numbers the rules'; null for none. */
+    private String line(Unit star, String moment) {
+        String l = moment == null ? null : moments.about(star).lines().get(moment);
+        if (l == null || l.contains("{bloat}") && k.BLOAT == 0) return null;         // the rule it speaks of is off
+        Intent omen = Intent.omenOf(star);
+        return l.replace("{bloat}", Integer.toString(k.BLOAT)).replace("{pips}", Integer.toString(omen == null ? 2 : Math.max(1, omen.pips)));
     }
 
     private static String word(int degree) {
@@ -1111,6 +1433,7 @@ public final class StagePlayer implements FightLog {
 
     /** The action a told roll belongs to. */
     private Act ofRoll(Roll roll) {
+        if (evolved != null) return evolved.ofRoll(roll);
         if (act != null && act.roll == roll) return act;
         for (Act q : queued) if (q.roll == roll) return q;
         // (R5) a card turned the attack onto its holder (Watchman): the same dice, read against him, are the roll now
@@ -1146,13 +1469,17 @@ public final class StagePlayer implements FightLog {
         touch(null);
         while (act != null || !queued.isEmpty()) {
             if (act == null) act = queued.remove(0);
-            if (act.waits()) return;
+            if (evolved != null) evolved.uncalled(act);
+            if (evolved != null ? evolved.waits(act) : act.waits()) return;
             Act x = act;
             act = null;
-            if (x.skill == null) buildGuard(x);
-            else build(x);
-            if (recent != null && x.hits.contains(recent)) recent = null;      // (R5) told
+            if (x.grown != null && x.grown.loose) evolved.build(x);
+            else if (x.skill == null) {
+                if (!x.payback && !x.free && x.power == null) buildGuard(x);
+            } else build(x);
+            if (recent != null && (x.hits.contains(recent) || x.grown != null && x.grown.has(recent))) recent = null;      // (R5) told
         }
+        moments();
     }
 
     /**
@@ -1162,11 +1489,11 @@ public final class StagePlayer implements FightLog {
      */
     private int roundLength() {
         int length = Math.max(actions.small("round", opt.speed), roundShown * actions.small("intent", 1) + 200);
-        return fresh ? Math.max(length, actions.small("fresh", 1)) : length;
+        return fresh ? Math.max(length, actions.small("fresh", 1) - Math.max(0, roundAt)) : length;
     }
 
     /** The opening of a turn, written once its upkeep is done: the ring, the mana that flowed in, keywords that ran out. */
-    private void closeTurn() {
+    void closeTurn() {
         if (turnUnit == null) return;
         Unit u = turnUnit;
         int at = turnAt;
@@ -1174,6 +1501,7 @@ public final class StagePlayer implements FightLog {
         if (roundAt >= 0) {             // the round's banner and shown moves come first
             end("round", null, null, roundAt, roundLength(), -1);
             roundAt = -1;
+            moments();                  // and a boss that shows its great blow as the round opens
             at = Math.max(at, cursor);
         }
         turnOpenedAt = at;
@@ -1196,10 +1524,19 @@ public final class StagePlayer implements FightLog {
         clip(at, "guard", u, null, length);
         put(at, Cue.Kind.EFFECT, "guard", u, null, 0, NONE, NONE, null);
         sound(at, "guard", 0, null);
+        if (evolved != null) {          // (GROWTH) what a Guard calls: a mark, a wound that comes due, a blow of his own
+            evolved.guards(x, at + length / 3, length / 2, at + length);
+            for (int i = 0; i < x.showsWho.size(); i++) put(at + length / 3, Cue.Kind.PLATE, "intent", x.showsWho.get(i), null, 0, NONE, NONE, x.showsWhat.get(i));
+        }
         sync(u, at + length / 3);
+        if (evolved != null && x.grown.extra > 0) length += x.grown.extra;
         put(at + length / 2, Cue.Kind.PANEL, "strip", null, null, 0, NONE, NONE, "next");
         sound(at + length / 2, "settle", 0, null);
         end("Guard: " + u.name, u, "Guard", at, length, at + length / 2);
+        if (evolved != null) {
+            evolved.closing(x, at + length / 2);
+            evolved.beats();
+        }
     }
 
     private void build(Act x) {
@@ -1208,11 +1545,11 @@ public final class StagePlayer implements FightLog {
         boolean party = u.side == Unit.PARTY;
         boolean signature = u.sig == s;
         boolean again = signature && !signed.add(u);
-        Actions.Plan p = actions.plan(k, u, s, again, opt.speed);
+        Actions.Plan p = evolved == null ? actions.plan(k, u, s, again, opt.speed) : evolved.plan(x, s, again);
         boolean attack = s.kind == Skill.Kind.ATTACK;
         boolean holds = s.kind == Skill.Kind.HOLD;      // a Daybreak: a roll with no damage, read against each undead
-        String name = x.payback ? (x.answer != null ? x.answer : "Payback") : x.free ? x.answer : x.power != null ? x.power.label : s.name;
-        boolean stays = !attack;        // an attack lingers only if it leaves something behind
+        String name = x.payback ? (x.answer != null ? x.answer : "Payback") : x.free ? x.answer : x.power != null ? x.power.label : evolved != null ? s.label() : s.name;
+        boolean stays = !attack || evolved != null;        // an attack lingers only if it leaves something behind
         for (Hit h : x.hits) stays |= h.kw != null && h.applied || h.numbed || !h.again.isEmpty();
         // (R6) a Refrain on its roll: the first die, then "Refrain" and the second die, one short beat later; the move waits
         // that beat before it flies, and where that would take it past its budget the beat comes out of its settle
@@ -1221,18 +1558,19 @@ public final class StagePlayer implements FightLog {
         int beat = rf != null && rf.die() != 0 ? actions.small("refrain", opt.speed) : 0;
         // the body: the clip that strikes begins so that its contact falls on the hit (or on the moment a bolt leaves the
         // hand), however long it is; where the wind-up is too short for that it grows by what is missing, out of the settle
-        boolean dash = attack && p.reach.equals("dash");
+        boolean dash = attack && (p.reach.equals("dash") || evolved != null && Evolved.runs(p));
         boolean casts = s.magic || !attack || !dash;    // a Daybreak is cast too, a bow is drawn, a Burst breathes in where it stands
         String move = x.power != null ? x.power.label : s.name;         // the name its clips go by
         Clips.Motion body = clips.motion(u, move, casts, dash, p, beat, r -> see(u).turns.merge(r, 1, Integer::sum) - 1);
         int more = body.windup() - p.windup;
-        int settleMs = p.settle - (more == 0 ? 0 : Math.max(0, Math.min(more, p.length() + more - budget(p, s, party, attack, signature, again))));
+        if (evolved != null) p = evolved.fits(x, p, more);
+        int settleMs = p.settle - (more == 0 || evolved != null ? 0 : Math.max(0, Math.min(more, p.length() + more - budget(p, s, party, attack, signature, again))));
         settleMs = Math.max(settleMs, Math.min(p.settle, MIN_SETTLE));
         int t = begin(0);
         int tWind = t + p.announce;
         int tTravel = tWind + p.windup + more;
         int tHit = tTravel + p.travel;
-        int tRecoil = tHit + p.hits;
+        int tRecoil = tHit + p.hits + (evolved == null ? 0 : x.grown.extra);
         int tStay = tRecoil + p.recoil;
         int tSettle = tStay + (stays ? p.linger : 0);
         int length = tSettle + settleMs - t;
@@ -1248,6 +1586,11 @@ public final class StagePlayer implements FightLog {
             for (Unit o : party ? this.party : foes) if (!involved.contains(o) && (o.hp > 0 || x.stood.contains(o))) involved.add(o);
         } else if (s.target == Skill.Target.ENEMY && x.target != null) {       // (R3) Quarry: the enemy it marks
             involved.add(x.target);
+        }
+        if (evolved != null) {
+            evolved.involve(x, involved);
+            evolved.release(t, tTravel);
+            evolved.opening(x, t + length);
         }
         if (!attack) {                  // a Taunt: the enemies whose shown move it turns are part of it
             for (Unit e : x.showsWho) if (!involved.contains(e)) involved.add(e);
@@ -1269,7 +1612,8 @@ public final class StagePlayer implements FightLog {
                 cues.add(new Cue(tSing, Cue.Kind.PANEL, "roll", u, null, Math.max(300, t + length - tSing), NONE, NONE, name, null, againDice(x.roll)));
                 sing(rf, tSing);
             } else {
-                cues.add(new Cue(tDie, Cue.Kind.PANEL, "roll", u, null, Math.max(300, t + length - tDie), NONE, NONE, name, null, dice(x.roll)));
+                if (evolved != null) evolved.roll(x, tDie, Math.max(300, t + length - tDie));
+                else cues.add(new Cue(tDie, Cue.Kind.PANEL, "roll", u, null, Math.max(300, t + length - tDie), NONE, NONE, name, null, dice(x.roll)));
                 if (rf != null) sing(rf, tDie + 200);       // (R6) S1's d4: the word and the Verse spent, no more
             }
         }
@@ -1299,6 +1643,10 @@ public final class StagePlayer implements FightLog {
         if (x.steadied) say(tWind, u, UnitDef.Power.STEADY.label);      // (R3) Steady, told as a class power's name is
         if (x.free && x.card != null) say(tWind + (x.steadied ? 250 : 0), u, u.name + "'s " + x.card);    // (R4) "Warrior's Reaping Arc"
         effect(tWind, "gather", u, null, p.windup + more, p, null);
+        if (evolved != null) {
+            evolved.slot(x, "gather", x.target != null ? x.target : u, tWind);
+            evolved.early(x, tWind, tWind + p.windup / 2, tHit);
+        }
         if (p.announce == 0) put(tWind, Cue.Kind.CAMERA, p.title ? "pull" : "push", u, null, p.windup + more, NONE, NONE, null);
         sound(tWind, "windup", 0, p);
         Shown me = see(u);
@@ -1313,14 +1661,15 @@ public final class StagePlayer implements FightLog {
         }
 
         // travel
+        boolean flown = evolved != null && evolved.flies(x, p, tTravel, tHit);
         if (dash) {
-            put(tTravel, Cue.Kind.MOVE, "dash", u, involved.size() > 1 ? involved.get(1) : null, p.travel, NONE, NONE, null);
+            put(tTravel, Cue.Kind.MOVE, p.reach, u, involved.size() > 1 ? involved.get(1) : null, p.travel, NONE, NONE, null);
             // its wind-up would hold its legs still while it runs: it lets go of it, unless the legs run under it
             if (body.run()) put(tTravel, Cue.Kind.CLIP, "run", u, null, 0, NONE, NONE, "");
             put(tStrike, Cue.Kind.CLIP, "attack", u, null, 0, NONE, NONE, strike);
         } else {
             put(tStrike, Cue.Kind.CLIP, "release", u, null, 0, NONE, NONE, strike);
-            if (!p.reach.equals("none")) {
+            if (!p.reach.equals("none") && !flown) {
                 boolean area = p.reach.equals("ground") || p.reach.equals("drop");
                 effect(tTravel, "travel", u, area ? null : flyTo, area ? p.travel + p.hits : p.travel, p, null);
             }
@@ -1355,11 +1704,25 @@ public final class StagePlayer implements FightLog {
                 int stop = 0;                       // time stops for the heaviest hit of the instant
                 for (int m = i; m < j; m++) {
                     Hit h = x.hits.get(m);
-                    if (!h.miss) stop = Math.max(stop, actions.stop(actions.weight(s.mult, h.crit, h.kills()), room));
+                    if (!h.miss) stop = Math.max(stop, actions.stop(actions.weight(s.mult, h.crit, h.kills(), Moments.star(h.target)), room));
                 }
+                stopEnds = stop > 0 ? at + actions.stopAfter + stop + Actions.TICK : 0;
                 if (hold > 0 || stop > 0) put(at, Cue.Kind.HOLD, "hit", u, j - i == 1 ? x.hits.get(i).target : null, hold, NONE, stop > 0 ? stop : NONE, null);
-                for (int m = i; m < j; m++) land(x.hits.get(m), p, s.mult, at, hold, room, stop, m, stays ? tStay : 0, u);
+                for (int m = i; m < j; m++) {
+                    Hit h = x.hits.get(m);
+                    if (evolved != null) evolved.before(x, x, h, at, evolved.nextOn(x, h.target, p.spread(n - 1) - p.spread(m)));
+                    land(h, p, s.mult, at, hold, room, stop, m, stays && evolved == null ? tStay : 0, u);
+                    if (evolved != null) {
+                        int answer = at + actions.answer(hold, actions.weight(s.mult, h.crit, h.kills()), room), leg = evolved.nextLeg(x);
+                        evolved.after(x, x, h, at, answer, j < n ? tHit + p.spread(j) : leg == Integer.MAX_VALUE ? leg : at + leg, x.hits.subList(m + 1, j));
+                    }
+                }
                 i = j;
+            }
+            if (evolved != null) {
+                if (n == 0) for (Evolved.Note o : x.grown.read) evolved.moment(o, tHit, x);
+                if (n == 0) evolved.lands(x, tHit, p.recoil + p.linger);
+                evolved.whole(x, evolved.legs(x, n == 0 ? tHit : tHit + p.spread(n - 1)));
             }
             if (dash) put(tRecoil + p.rest, Cue.Kind.MOVE, "home", u, null, Math.max(p.recoil - p.rest, actions.knockback), NONE, NONE, null);
             if (p.recoil > 0) sound(tRecoil + p.rest, "recoil", 0, p);
@@ -1373,6 +1736,10 @@ public final class StagePlayer implements FightLog {
                 Shown sh = see(h.target);
                 put(tHit + 200, Cue.Kind.PLATE, sh.words.contains("cowers") ? "keyword-again" : "keyword-on", h.target, null, 0, NONE, NONE, "cowers");
                 sh.words.add("cowers");
+            }
+            if (evolved != null) {
+                for (Hit h : x.hits) evolved.after(x, x, h, tHit, tHit + 200, Integer.MAX_VALUE, List.of());
+                evolved.legs(x, tHit);
             }
             sound(tHit, "hit", 0, p);
             Hit last = x.hits.isEmpty() ? null : x.hits.get(x.hits.size() - 1);      // (R5) Dawnward's mend, told with it
@@ -1393,9 +1760,16 @@ public final class StagePlayer implements FightLog {
             }
             if (alone) effect(tHit, "land", u, null, 0, p, null);
             sound(tHit, "hit", 0, p);
-            for (Unit o : all()) state(o, tHit);                    // what it did shows as it lands: health, shields, cover
+            if (evolved != null) {
+                evolved.lands(x, tHit, p.hits + p.recoil + p.linger);
+                evolved.whole(x, evolved.legs(x, tHit));
+            } else for (Unit o : all()) state(o, tHit);             // what it did shows as it lands: health, shields, cover
         }
         if (stays && p.linger > 0) sound(tStay, "linger", 0, p);
+        if (hush > tSettle) {           // a boss fell: nothing moves on until its moment is over
+            tSettle = hush;
+            length = tSettle + settleMs - t;
+        }
         for (int i = 0; i < x.showsWho.size(); i++) {               // a Taunt turns the shown moves as it lands; a new move waits for the settle
             Unit e = x.showsWho.get(i);
             put(e == u ? tSettle : tHit, Cue.Kind.PLATE, "intent", e, null, 0, NONE, NONE, x.showsWhat.get(i));
@@ -1426,6 +1800,7 @@ public final class StagePlayer implements FightLog {
         }
         mana(u, tSettle);
         charge(u, tSettle);
+        if (evolved != null) evolved.closing(x, tSettle);
         put(tSettle, Cue.Kind.PANEL, "strip", null, null, 0, NONE, NONE, "next");
         sound(tSettle, "settle", 0, p);
         int settle = tSettle;
@@ -1435,6 +1810,7 @@ public final class StagePlayer implements FightLog {
             splitEnd = -1;
         }
         end(name + ": " + u.name, u, s.name, t, length, settle);
+        if (evolved != null) evolved.beats();
     }
 
     /** A roll's dice as the ribbon shows them: "17", "7 / 15", and what it needed when it is one target's. */
@@ -1442,7 +1818,7 @@ public final class StagePlayer implements FightLog {
      * A roll as the ribbon shows it: "7 · needs 6", "8/13 keeps 13 · needs 11", "8/18 keeps 18 flipped · needs 6"; a
      * move on many targets has no need of its own. Kept short since 0.1.33: the first fights in the game cut its end off.
      */
-    private static String dice(Roll r) {
+    static String dice(Roll r) {
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < r.dice.length; i++) b.append(i == 0 ? "" : "/").append(r.dice[i]);
         Roll.Reading one = r.readings.size() == 1 ? r.readings.get(0) : null;
@@ -1511,7 +1887,7 @@ public final class StagePlayer implements FightLog {
      * how long the camera shakes, which sounds lie under the hit's own, how far the unit is shoved and how long it
      * takes to answer. stop: for how long time stops on this instant's heaviest hit (the hold's cue carries it).
      */
-    private void land(Hit h, Actions.Plan p, double mult, int at, int hold, int room, int stop, int nth, int tStay, Unit actor) {
+    void land(Hit h, Actions.Plan p, double mult, int at, int hold, int room, int stop, int nth, int tStay, Unit actor) {
         Unit tgt = h.target;
         Shown sh = see(tgt);
         if (h.miss) {
@@ -1526,12 +1902,13 @@ public final class StagePlayer implements FightLog {
             return;
         }
         // the hold, the tint, the knock-back, the number, the sound and the camera's jolt together
-        Actions.Weight w = actions.weight(mult, h.crit, h.kills());
+        Actions.Weight w = actions.weight(mult, h.crit, h.kills(), Moments.star(tgt));
         if (!opt.reduced) {
             // the server times the flash and the colour, and time stops on the player's machine: each lasts as much
             // longer as the stop, so the creature is white through it
             int tint = actions.tint > 0 ? actions.tint : Math.max(hold, 66);
-            put(at, Cue.Kind.TINT, p.element, tgt, null, tint + stop, NONE, actions.flash > 0 ? Math.min(actions.flash, tint) + stop : NONE, null);
+            boolean white = actions.flash > 0 && (evolved == null || evolved.flash(at));
+            put(at, Cue.Kind.TINT, p.element, tgt, null, tint + stop, NONE, white ? Math.min(actions.flash, tint) + stop : NONE, null);
             put(at, Cue.Kind.CAMERA, "jolt", tgt, null, w.shake(), NONE, w.jolt(), null);
         }
         effect(at, "land", tgt, null, 0, p, null);
@@ -1549,6 +1926,8 @@ public final class StagePlayer implements FightLog {
         }
         put(at, Cue.Kind.PLATE, "hp", tgt, null, 0, sh.hp, h.hpAfter, null);
         sh.hp = h.hpAfter;
+        half(tgt, h.hpAfter);
+        if (evolved != null) evolved.moves(tgt, at);
         charge(tgt, at);                // a hit charges the Signature of whoever takes it
         int after = at + hold;
         put(after, Cue.Kind.PLATE, "drain", tgt, null, actions.steps * actions.stepMs, NONE, NONE, null);
@@ -1570,9 +1949,9 @@ public final class StagePlayer implements FightLog {
         if (BROKEN.equals(h.omenWord)) safe(tgt, answer);
         put(answer, Cue.Kind.MOVE, "knockback", tgt, null, Math.max(p.recoil, actions.knockback), NONE, w.shove(), null);
         // what lands again where it struck: a Sunburst, a card's Burn tick (with the card's word), the Mage's Afterglow
-        int g = Math.max(stay, answer + 250);
+        int g = Math.max(stay, answer + 250), by = h.next == Integer.MAX_VALUE ? h.next : at + h.next;
         for (Again a : h.again) {
-            int t = a.paint >= 0 ? wordAt(h, answer, a.paint) : g;
+            int t = Math.min(by, a.paint >= 0 ? wordAt(h, answer, a.paint) : g);
             effect(t, "land", tgt, null, 0, p, null);
             if (!opt.reduced) put(t, Cue.Kind.TINT, a.element != null ? "fire" : p.element, tgt, null, actions.tint > 0 ? actions.tint : 100, NONE, NONE, null);
             cues.add(new Cue(t, Cue.Kind.NUMBER, "struck", tgt, null, 0, NONE, a.dmg, a.element != null ? a.element : p.element, null, a.word));
@@ -1604,14 +1983,14 @@ public final class StagePlayer implements FightLog {
         }
         if (h.standsBack) {             // a Zombie the die did not put down: it stands back up at 1
             // it falls first, where it has a fall to play, and gets up from there
-            int up = answer + Math.max(350, clips.has(tgt, "fall", null) && took != null ? took.ms() - Actions.TICK : 0);
+            int up = Math.min(by, answer + Math.max(350, clips.has(tgt, "fall", null) && took != null ? took.ms() - Actions.TICK : 0));
             clip(up, "stand", tgt, null, 0);
             cues.add(new Cue(up, Cue.Kind.NUMBER, "word", tgt, null, 0, NONE, NONE, null, null, "Stands back up"));
             put(up, Cue.Kind.PLATE, "hp", tgt, null, 0, sh.hp, 1, null);
             sh.hp = 1;
         }
         if (h.vigil != null) {          // the Healer's Vigil: a blow that left an ally low is answered with a mend
-            int m = answer + 200;
+            int m = Math.min(by, answer + 200);
             say(m, h.vigil, "Vigil");
             Shown hs = see(h.vigil);
             if (h.vigilMana != hs.mana) {       // the mend's mana
@@ -1683,7 +2062,7 @@ public final class StagePlayer implements FightLog {
      * Stage, as it laid the fight). The action's hand-off waits until they stand (build), so the next turn's ring and
      * camera never come in while they slide.
      */
-    private void arrive(Unit dying, List<Unit> left, int downAt) {
+    void arrive(Unit dying, List<Unit> left, int downAt) {
         if (left == null || left.isEmpty()) return;
         int at = downAt + actions.small("arrive", 1);
         int ms = actions.small("regroup", 1);
@@ -1701,6 +2080,13 @@ public final class StagePlayer implements FightLog {
 
     /** Where the last arrival's regroup ends in the action being built; -1 for none. */
     private int splitEnd = -1;
+
+    /** (GROWTH) ... for what is no action: read once, then it is nobody's; -1 for none. */
+    int arrived() {
+        int end = splitEnd;
+        splitEnd = -1;
+        return end;
+    }
 
     /** A vengeful elite, falling, hits whoever killed it. */
     private void venge(Hit h, int at) {
@@ -1721,7 +2107,7 @@ public final class StagePlayer implements FightLog {
     }
 
     /** (R5) A unit's plate as a snapshot has it: a heal, its shield, its words. */
-    private void state(Unit u, int at, Snap s) {
+    void state(Unit u, int at, Snap s) {
         Shown sh = see(u);
         Integer hp = s.hp.get(u);
         if (hp == null || sh.down && hp <= 0) return;
@@ -1741,17 +2127,24 @@ public final class StagePlayer implements FightLog {
 
     /** (R5) Every blow of the open action and what answers it. */
     private List<Hit> openHits() {
+        if (evolved != null) return evolved.openHits();
         List<Hit> out = new ArrayList<>();
         if (act != null) out.addAll(act.hits);
         for (Act q : queued) out.addAll(q.hits);
         return out;
     }
 
-    private void down(Unit unit, int at) {
+    void down(Unit unit, int at) {
         Shown sh = see(unit);
         clip(at, "down", unit, null, 0);
         if (unit.side == Unit.ENEMIES) put(at, Cue.Kind.EFFECT, "kill", unit, null, 0, NONE, NONE, null);     // a member may stand up again
         safe(unit, at);
+        Moments.Scene falls = opt.seen.contains(Moments.key(unit, Moments.FALLS)) ? null : moments.of(unit, Moments.FALLS);
+        if (falls != null) {            // a boss's fall is a moment of its own, once the stop is over
+            int fall = Math.max(at, stopEnds);
+            write(falls, unit, Moments.FALLS, fall);
+            hush = Math.max(hush, fall + falls.length());
+        }
         for (Map.Entry<Unit, List<Unit>> t : threats.entrySet()) {       // and it is under no blow any more
             if (t.getValue().remove(unit)) put(at, Cue.Kind.MARK, "safe", unit, t.getKey(), 0, NONE, NONE, null);
         }
@@ -1772,6 +2165,7 @@ public final class StagePlayer implements FightLog {
 
     /** Brings the picture of one unit up to what the rules now say, with a cue for each thing that changed. */
     private void sync(Unit u, int at) {
+        if (evolved != null) evolved.stand(evolved.want(), at);        // (GROWTH) a shield whose time is over, and the like
         state(u, at);
         mana(u, at);
         charge(u, at);
@@ -1833,6 +2227,7 @@ public final class StagePlayer implements FightLog {
         if (u.cower > 0) w.add("cowers");
         if (u.goadN > 0 && u.goadBy != null && u.goadBy.hp > 0) w.add("goaded");      // (R5) a card's goad
         skaldWords(u, w);
+        if (evolved != null) evolved.words(u, w);
         if (u.side == Unit.ENEMIES && b1()) {
             String omen = null;
             for (Intent it : u.intents) {
@@ -1889,8 +2284,9 @@ public final class StagePlayer implements FightLog {
     }
 
     /** (R5) The rules now, for every unit of the fight (Snap). */
-    private Snap snapAll() {
+    Snap snapAll() {
         Snap n = new Snap();
+        if (evolved != null) n.holds = evolved.want();
         for (Unit u : all()) {
             n.hp.put(u, u.hp);
             n.shield.put(u, u.shield);
@@ -1911,11 +2307,44 @@ public final class StagePlayer implements FightLog {
     /** The blow told last, while its action is open: what the rules change before the next blow is told with it. */
     private Hit recent;
 
+    /** (GROWTH) What the last blow changed is told with it as it was known; what changes from here on is somebody else's to tell. */
+    void settled() {
+        recent = null;
+    }
+
+    /** (GROWTH) The fight is over, and what stood went with it. */
+    private boolean over;
+
+    boolean over() {
+        return over;
+    }
+
+    /** (GROWTH) A move without a roll has done its own part (a shield, a mend, a stance): cards and forms tell the rest. */
+    @Override
+    public void used(Unit unit, Skill skill) {
+        if (evolved != null) evolved.landed();
+    }
+
+    @Override
+    public void shield(Unit member, Skill skill, Unit target) {
+        if (evolved != null) evolved.landed();
+    }
+
+    @Override
+    public void heal(Unit member, Skill skill, int amount) {
+        if (evolved != null) evolved.landed();
+    }
+
+    @Override
+    public void enemyHeal(Unit enemy, Skill skill, Unit target) {
+        if (evolved != null) evolved.landed();
+    }
+
     /**
      * (R5) The rules moved on: the last blow told takes the rules as they stand now (all but one unit's: the target of a
      * blow being told, whose own hurt is that blow's to tell).
      */
-    private void touch(Unit except) {
+    void touch(Unit except) {
         if (recent == null) return;
         Snap n = snapAll();
         if (except != null && recent.snap != null && recent.snap.hp.containsKey(except)) {
@@ -1945,8 +2374,12 @@ public final class StagePlayer implements FightLog {
      * own shown move, which its action shows. Health and shields are not taken from it: a blow told later may have
      * changed them since; a card's mend is told with its word (Mend).
      */
-    private void told(Snap s, int at, Unit actor, boolean left) {
+    void told(Snap s, int at, Unit actor, boolean left) {
         if (s == null) return;
+        if (evolved != null) {
+            at = evolved.later(at);
+            if (s.holds != null) evolved.stand(s.holds, at);
+        }
         for (Map.Entry<Unit, Integer> e : s.hp.entrySet()) {
             Unit u = e.getKey();
             Shown sh = see(u);
@@ -1967,7 +2400,7 @@ public final class StagePlayer implements FightLog {
     }
 
     /** A party member's mana, counted in steps. */
-    private void mana(Unit u, int at) {
+    void mana(Unit u, int at) {
         if (u.side != Unit.PARTY) return;
         Shown sh = see(u);
         int mana = (int) Math.floor(u.mana);
@@ -1977,7 +2410,7 @@ public final class StagePlayer implements FightLog {
     }
 
     /** A party member's Signature charge, counted in steps. */
-    private void charge(Unit u, int at) {
+    void charge(Unit u, int at) {
         if (u.side != Unit.PARTY) return;
         Shown sh = see(u);
         int sig = Math.max(0, u.sigc);
@@ -1996,7 +2429,7 @@ public final class StagePlayer implements FightLog {
         return now;
     }
 
-    private Shown see(Unit u) {
+    Shown see(Unit u) {
         Shown sh = shown.get(u);
         if (sh == null) {
             sh = new Shown();
@@ -2011,7 +2444,7 @@ public final class StagePlayer implements FightLog {
         return sh;
     }
 
-    private List<Unit> all() {
+    List<Unit> all() {
         List<Unit> out = new ArrayList<>(party);
         out.addAll(foes);
         return out;
@@ -2019,6 +2452,7 @@ public final class StagePlayer implements FightLog {
 
     /** The last hit on this unit in the open action or what answers it: a Payback's blow comes last. */
     private Hit lastHit(Unit target) {
+        if (evolved != null) return evolved.lastHit(target);
         for (int j = queued.size() - 1; j >= 0; j--) {
             Act q = queued.get(j);
             for (int i = q.hits.size() - 1; i >= 0; i--) if (q.hits.get(i).target == target) return q.hits.get(i);
@@ -2029,19 +2463,23 @@ public final class StagePlayer implements FightLog {
     }
 
     /** Where the next beat starts. With a lead it may start inside the settle of the action before it. */
-    private int begin(int lead) {
+    int begin(int lead) {
+        if (hush > cursor) {            // a Burn took a boss: its fall is waited for
+            cursor = hush;
+            settleAt = -1;
+        }
         return lead > 0 && settleAt >= 0 ? Math.max(settleAt, cursor - lead) : cursor;
     }
 
     /** Closes a beat. move: the action's name in the rules, or null for a beat that is no action. */
-    private void end(String name, Unit unit, String move, int start, int length, int settle) {
+    void end(String name, Unit unit, String move, int start, int length, int settle) {
         beats.add(new Beat(name, unit, move, start, length, settle));
         cursor = Math.max(cursor, start + length);
         settleAt = settle;
     }
 
     /** A word over a unit for a moment: Cowers, Regenerates, Onrush, ... */
-    private void say(int at, Unit unit, String word) {
+    void say(int at, Unit unit, String word) {
         say(at, unit, word, 0);
     }
 
@@ -2053,25 +2491,25 @@ public final class StagePlayer implements FightLog {
     // ---- the bodies
 
     /** The clip a unit plays for a role in this move, the next of its own in turn (clips.json); null if it has none. */
-    private Clips.Clip pick(Unit u, String role, String move) {
+    Clips.Clip pick(Unit u, String role, String move) {
         return clips.of(u, role, move, see(u).turns.merge(role, 1, Integer::sum) - 1);
     }
 
     /** A clip cue with the unit's own clip for the role in its text; no text where it has none. */
-    private void clip(int at, String role, Unit u, String move, int lasts) {
+    void clip(int at, String role, Unit u, String move, int lasts) {
         Clips.Clip c = pick(u, role, move);
         put(at, Cue.Kind.CLIP, role, u, null, lasts, NONE, NONE, c == null ? null : c.name());
     }
 
     /** What a unit's body answers a blow with (hurt), played as this role of its own; nothing where it takes blows without a stir. */
-    private Clips.Clip hurt(int at, String cue, String role, Unit u) {
+    Clips.Clip hurt(int at, String cue, String role, Unit u) {
         Clips.Clip c = pick(u, role, null);
         put(at, Cue.Kind.CLIP, cue, u, null, 0, NONE, NONE, c != null ? c.name() : role.equals("hurt-broken") ? "" : null);
         return c;
     }
 
     /** The hurt that fits what the body holds: on its knees it stays there, wound up or guarding it has one of its own. */
-    private String hurtRole(Unit u, String role) {
+    String hurtRole(Unit u, String role) {
         String pose = bodies.pose(u, see(u).words);
         if (pose == null) return role;
         String own = "hurt-" + pose;
@@ -2113,17 +2551,21 @@ public final class StagePlayer implements FightLog {
     }
 
     /** The marks of this unit's wound-up blow go, if there are any. */
-    private void safe(Unit e, int at) {
+    void safe(Unit e, int at) {
         List<Unit> was = threats.remove(e);
         if (was != null) for (Unit m : was) put(at, Cue.Kind.MARK, "safe", m, e, 0, NONE, NONE, null);
     }
 
-    private void put(int at, Cue.Kind kind, String what, Unit unit, Unit other, int lasts, double from, double to, String text) {
+    void put(int at, Cue.Kind kind, String what, Unit unit, Unit other, int lasts, double from, double to, String text) {
         if (kind == Cue.Kind.PLATE && what.equals("intent") && unit != null) see(unit).intent = text;      // (R5) the move it shows
-        cues.add(new Cue(at, kind, what, unit, other, lasts, from, to, text, null));
+        String own = null;                                  // (GROWTH) a form shows it by a look of its own, and the plain one stays away
+        if (evolved != null && kind == Cue.Kind.PLATE && unit != null) {
+            if (what.equals("shield") && to > 0 && evolved.own(unit, "shield") || (what.equals("keyword-on") || what.equals("keyword-again")) && evolved.own(unit, text)) own = Cue.OWN;
+        }
+        cues.add(new Cue(at, kind, what, unit, other, lasts, from, to, text, own));
     }
 
-    private void effect(int at, String role, Unit unit, Unit other, int lasts, Actions.Plan p, String keyword) {
+    void effect(int at, String role, Unit unit, Unit other, int lasts, Actions.Plan p, String keyword) {
         cues.add(new Cue(at, Cue.Kind.EFFECT, role, unit, other, lasts, NONE, NONE, keyword != null ? keyword : p.element, p.effect(role)));
     }
 
@@ -2131,11 +2573,11 @@ public final class StagePlayer implements FightLog {
      * A sound for a beat of the action, with the action's element in its text so the world side can pick the sound
      * that fits (a fire hit, a plain blow). The step raises the pitch on a run of hits.
      */
-    private void sound(int at, String role, int step, Actions.Plan p) {
+    void sound(int at, String role, int step, Actions.Plan p) {
         sound(at, role, step, p, p == null ? null : p.element);
     }
 
-    private void sound(int at, String role, int step, Actions.Plan p, String text) {
+    void sound(int at, String role, int step, Actions.Plan p, String text) {
         for (int i = cues.size() - 1; i >= 0 && i >= cues.size() - 40; i--) {      // one of a kind at one moment
             Cue c = cues.get(i);
             if (c.kind == Cue.Kind.SOUND && c.at == at && c.what.equals(role)) return;

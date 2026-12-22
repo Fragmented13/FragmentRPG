@@ -5,6 +5,7 @@ they use (the models, textures, sounds and particle systems below are the game's
 import json, os
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "Server")
+OFF = {"Particles": [], "Light": {"Color": "#000"}}
 
 
 def write(path, data):
@@ -54,6 +55,9 @@ NOTHING = ("Items/Projectiles/Projectile.blockymodel", "Items/Projectiles/Tornad
 # the camp's fire: the game's, without the burn on whoever steps into it, and a wider light
 block("Fragment_Rpg_Fire", "Blocks/Benches/Campfire.blockymodel", "Blocks/Benches/Campfire_Texture.png", "Campfire", light={"Color": "#fc9", "Radius": 14},
       particles=FLAME, hitbox="Brazier_Small", sound="SFX_Campfire_Default_Loop", extra=BURN)
+# an enemy's fire: the same with a cold flame, for gold means "come here" in every land and nothing else may say it
+block("Fragment_Rpg_Coldfire", "Blocks/Benches/Campfire.blockymodel", "Blocks/Benches/Campfire_Texture.png", "Cold fire", light={"Color": "#4ac", "Radius": 9},
+      particles=[{"SystemId": "Fire_Teal", "Scale": 0.8, "PositionOffset": {"Y": 0.25}}], hitbox="Brazier_Small", sound="SFX_Campfire_Default_Loop", extra=BURN)
 # the pot: cold until somebody cooks ("On")
 block("Fragment_Rpg_Pot", "Blocks/Benches/Campfire_Billycan.blockymodel", "Blocks/Benches/Campfire_Billycan_Texture.png", "Pot", hitbox="Bench_Campfire",
       extra={"BlockSoundSetId": "Wood", "PhysicalMaterialId": "Wood", "BlockParticleSetId": "Wood"},
@@ -61,6 +65,34 @@ block("Fragment_Rpg_Pot", "Blocks/Benches/Campfire_Billycan.blockymodel", "Block
                      "CustomModelAnimation": BURN["CustomModelAnimation"], "Looping": True}})
 # a glow on the ground where one stands to use a station, and the glint of something worth a look; "Off" when it is done with
 block("Fragment_Rpg_Glow", *NOTHING, "Glow", solid=False, light={"Color": "#432"}, particles=[{"SystemId": "Lore_Note_Glow", "Color": "#ffd890"}],
-      states={"Off": {"Particles": [], "Light": {"Color": "#000"}}})
+      states={"Off": OFF})
 block("Fragment_Rpg_Glint", *NOTHING, "Glint", solid=False, particles=[{"SystemId": "Block_Treasure_Sparks", "Color": "#ffce76"}],
       states={"Off": {"Particles": []}})
+
+# what is seen from far: the smoke over a beacon by day, and the mist in the mouth of a way that is not open yet
+block("Fragment_Rpg_Smoke", *NOTHING, "Smoke", solid=False, particles=[{"SystemId": "Rpg_Way_Smoke"}])
+block("Fragment_Rpg_Mist", *NOTHING, "Mist", solid=False, particles=[{"SystemId": "Rpg_Way_Mist"}])
+
+
+def wisps(name, life, rate, speed, emit, scale, grow, opacity, colour, cull, bound, pull):
+    """A system of slow wisps, written as the fishing plugin's chimney is (Fragment_Sig_Chimney, seen in his game): one spawner without end.
+    scale: blocks across at birth; grow: how many times that at the end; pull: what lifts it and carries it off, blocks a second a second."""
+    r = lambda a, b: {"Min": float(a), "Max": float(b)}
+    key = lambda k, o: {"Scale": {"X": r(k, k)}, "Opacity": o}
+    write("Particles/Land/%s.particlespawner" % name, {
+        "Shape": "Sphere", "EmitOffset": {k: r(*v) for k, v in emit.items()}, "MaxConcurrentParticles": int(life[1] * rate[1]) + 8,
+        "ParticleLifeSpan": r(*life), "SpawnRate": r(*rate), "InitialVelocity": {"Yaw": r(0, 360), "Pitch": r(80, 90), "Speed": r(*speed)},
+        "ParticleRotationInfluence": "Billboard", "TrailSpawnerPositionMultiplier": 1.0, "TrailSpawnerRotationMultiplier": 1.0,
+        "Attractors": [{"LinearAcceleration": dict(zip("XYZ", map(float, pull)))}, {"DampingMultiplier": {"X": 0.98, "Y": 0.98, "Z": 0.98}}],
+        "RenderMode": "BlendLinear", "LightInfluence": 1.0, "LinearFiltering": True,
+        "Particle": {"Texture": "Particles/FragmentRPG/Rpg_Wisp.png", "SoftParticles": "Enable", "UVOption": "RandomFlipU", "ScaleRatioConstraint": "OneToOne",
+                     "FrameSize": {"Width": 32, "Height": 32},
+                     "InitialAnimationFrame": {"Scale": {"X": r(scale[0], scale[1])}, "Rotation": {"Z": r(0, 360)}, "Color": colour, "Opacity": 0.0, "FrameIndex": {"Min": 0, "Max": 1}},
+                     "Animation": {"0": key(0.6, 0.0), "15": key(1.0, opacity), "60": key((1 + grow) / 2, opacity * 0.8), "100": key(grow, 0.0)}}})
+    write("Particles/Land/%s.particlesystem" % name, {"Spawners": [{"SpawnerId": name}], "LifeSpan": 0.0, "CullDistance": cull, "BoundingRadius": float(bound), "IsImportant": False})
+
+
+# the smoke over a camp's beacon: some twenty blocks of it, leaning with the wind, drawn from far off
+wisps("Rpg_Way_Smoke", (8, 11), (2.0, 2.6), (1.2, 1.7), {"X": (0, 0.3), "Z": (0, 0.3)}, (0.9, 1.3), 4.5, 0.5, "#b9b2a8", 170, 26, (0.05, 0.12, 0.03))
+# low mist in the mouth of a way that is not open yet
+wisps("Rpg_Way_Mist", (5, 7), (1.0, 1.4), (0.02, 0.06), {"X": (0, 1.6), "Y": (0, 0.4), "Z": (0, 2.2)}, (1.6, 2.4), 1.6, 0.32, "#c9d3d8", 60, 6, (0.01, 0.0, 0.01))
