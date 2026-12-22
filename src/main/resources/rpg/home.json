@@ -2,9 +2,10 @@
   "about": "Home, the Near End, as tools/home.py writes it: change that and run it again. y 0 is the ground, x grows east, z south.",
   "stages": [
     {"key": "gate", "name": "The gate and the fire", "line": "A gate, a fire, and a shelf with nothing on it yet.", "steps": 0},
-    {"key": "ship", "name": "The ship", "line": "A lost ship has tied up at the quay. There are bunks for everybody.", "steps": 2}
+    {"key": "ship", "name": "The ship", "line": "A lost ship has tied up at the quay. There are bunks for everybody.", "steps": 2},
+    {"key": "light", "name": "The lighthouse", "line": "A lighthouse has come in on its own rock. Somebody has lit it.", "steps": 5}
   ],
-  "spots": {"arrive": [0.5, 3, -13.5, 0.5, 4], "gate": [0.5, 3, -16.5, 0.5, -37], "fire": [0.5, 1, -2.5, 0.5, 0], "arrive:2": [-1.5, 3, -12.5, -26, 4], "sign:gate": [0.5, 5.4, -16.5, 0.5, 0], "sign:shelf": [10.0, 7.2, 2.0, 10, -4], "sign:quay": [-21.5, 2.8, 1.5, -30, 1.5]},
+  "spots": {"arrive": [0.5, 3, -13.5, 0.5, 4], "gate": [0.5, 3, -16.5, 0.5, -37], "fire": [0.5, 1, -2.5, 0.5, 0], "arrive:2": [-1.5, 3, -12.5, -26, 4], "arrive:3": [1.5, 3, -12.5, 29, 14], "sign:gate": [0.5, 5.4, -16.5, 0.5, 0], "sign:shelf": [10.0, 7.2, 2.0, 10, -4], "sign:quay": [-21.5, 2.8, 1.5, -30, 1.5]},
   "seats": [[-2.7, 1, -5.0, 0.5, -2.5], [-2.7, 1, -2.0, 0.5, -2.5], [3.7, 1, -5.0, 0.5, -2.5], [3.7, 1, -2.0, 0.5, -2.5]],
   "band": ["Otto", "Barnaby", "Quince", "Cobb"],
   "things": {"Otto": ["Rock_Stone_Brick_Ornate", 0], "Cobb": ["Deco_Mug", 0], "Barnaby": ["Furniture_Feran_Pot", 0], "Quince": ["Cloth_Block_Wool_Purple_Half", 0], "Kit": ["Deco_Map", 0], "Hester": ["Deco_Scroll", 0], "Yarrow": ["Deco_Penguin_Plush", 2], "Amos": ["Deco_Coral_Shell_Swirly", 0], "Nell": ["Deco_Bone_Skulls", 2], "Linnet": ["Furniture_Royal_Magic_Potion_Glow", 0], "Tally": ["Furniture_Village_Sign", 2]},
@@ -12,17 +13,22 @@
   "shelf": [[7, 5, 3], [8, 5, 3], [9, 5, 3], [10, 5, 3], [11, 5, 3], [12, 5, 3], [7, 3, 3], [8, 3, 3], [9, 3, 3], [11, 3, 3], [12, 3, 3]],
   "pieces": [
     {"key": "tree", "prefab": "Trees/Amber/Stage_00/Amber_Stage00_001", "at": [3, 5, 13], "turn": 0, "leave": [], "from": 1, "to": 1},
-    {"key": "far fir", "prefab": "Trees/Fir_Snow/Stage_0/Trees_Fir_Stage_0_New_001", "at": [47, -9, -34], "turn": 0, "leave": [], "from": 1, "to": 2},
-    {"key": "ship", "cells": "ship", "at": [-28, 0, 2], "drift": [-27, -5, 7], "from": 2, "to": 2},
-    {"key": "tree", "prefab": "Trees/Amber/Stage_0/Amber_Stage0_001", "at": [3, 5, 13], "turn": 0, "leave": [], "from": 2, "to": 2}
+    {"key": "far fir", "prefab": "Trees/Fir_Snow/Stage_0/Trees_Fir_Stage_0_New_001", "at": [47, -9, -34], "turn": 0, "leave": [], "from": 1, "to": 3},
+    {"key": "ship", "cells": "ship", "at": [-28, 0, 2], "drift": [-27, -5, 7], "from": 2, "to": 3},
+    {"key": "tree", "prefab": "Trees/Amber/Stage_0/Amber_Stage0_001", "at": [3, 5, 13], "turn": 0, "leave": [], "from": 2, "to": 2},
+    {"key": "light", "cells": "light", "at": [30, 1, 15], "drift": [13, -3, 7], "from": 3, "to": 3},
+    {"key": "tree", "prefab": "Trees/Amber/Stage_1/Amber_Stage1_001", "at": [3, 5, 13], "turn": 0, "leave": [], "from": 3, "to": 3}
   ],
   "people": [
-    {"who": "Tally", "at": [-7.6, 3, -13.3], "looks": [0, -13.3], "does": "dice", "arms": false, "from": 1, "to": 2, "lines": ["There you are. Somebody has to be at the gate when you get back.", "I played both sides while you were out. I lost.", "The road goes out through there. It comes back too. Mostly."]},
-    {"who": "Otto", "at": [3.5, 3, -15.4], "looks": [3.5, -30], "does": "guard", "arms": true, "from": 1, "to": 2, "lines": ["Nothing came through while you were gone.", "I like this gate. It has only the one door, but I brought mine.", "Go on. I will have an eye on it."]},
-    {"who": "Cobb", "at": [-5.5, 1, -6.5], "looks": [-6.5, -6.5], "does": "cook", "arms": false, "from": 1, "to": 2, "lines": ["It has been about to boil since noon.", "Sit down. No, not on that one, that one is mine.", "You are bleeding on my clean floor. It is grass, but it was clean."]},
-    {"who": "Barnaby", "at": [-8.4, 1, 7.6], "looks": [-10, 7.5], "does": "chop", "arms": true, "from": 1, "to": 2, "lines": ["I do beg its pardon, but we need the wood.", "Would you mind standing back a little? Thank you so much.", "I have split enough for a year. I keep saying sorry and starting again."]},
-    {"who": "Quince", "at": [7.6, 2, 0.6], "looks": [5, 0.6], "does": "read", "arms": false, "from": 1, "to": 2, "lines": ["Ah! I was just about to say. It was about... no.", "This page starts very well. It is the same page as yesterday.", "Eleven places on that shelf. One of them is for the end of this sentence."]},
-    {"who": "Kit", "at": [-26.3, 6, 16.4], "looks": [-27.5, -28], "does": "watch", "arms": false, "from": 2, "to": 2, "lines": ["The signs all point here now. I checked. Twice.", "She steers fine. She's tied up, that's all.", "Next stop is over there. Or there. Give me a minute."]},
-    {"who": "Hester", "at": [-24.5, 2, 6.5], "looks": [-25.5, 9.5], "does": "talk", "arms": true, "from": 2, "to": 2, "lines": ["You can sit there. My sister isn't using it.", "I had the better argument. I have it written down now.", "She'll come. She never could leave a thing unsaid."]}
-  ]
+    {"who": "Tally", "at": [-7.6, 3, -13.3], "looks": [0, -13.3], "does": "dice", "arms": false, "from": 1, "to": 3, "lines": ["There you are. Somebody has to be at the gate when you get back.", "I played both sides while you were out. I lost.", "The road goes out through there. It comes back too. Mostly."]},
+    {"who": "Otto", "at": [3.5, 3, -15.4], "looks": [3.5, -30], "does": "guard", "arms": true, "from": 1, "to": 3, "lines": ["Nothing came through while you were gone.", "I like this gate. It has only the one door, but I brought mine.", "Go on. I will have an eye on it."]},
+    {"who": "Cobb", "at": [-5.5, 1, -6.5], "looks": [-6.5, -6.5], "does": "cook", "arms": false, "from": 1, "to": 3, "lines": ["It has been about to boil since noon.", "Sit down. No, not on that one, that one is mine.", "You are bleeding on my clean floor. It is grass, but it was clean."]},
+    {"who": "Barnaby", "at": [-8.4, 1, 7.6], "looks": [-10, 7.5], "does": "chop", "arms": true, "from": 1, "to": 3, "lines": ["I do beg its pardon, but we need the wood.", "Would you mind standing back a little? Thank you so much.", "I have split enough for a year. I keep saying sorry and starting again."]},
+    {"who": "Quince", "at": [7.6, 2, 0.6], "looks": [5, 0.6], "does": "read", "arms": false, "from": 1, "to": 3, "lines": ["Ah! I was just about to say. It was about... no.", "This page starts very well. It is the same page as yesterday.", "Eleven places on that shelf. One of them is for the end of this sentence."]},
+    {"who": "Kit", "at": [-26.3, 6, 16.4], "looks": [-27.5, -28], "does": "watch", "arms": false, "from": 2, "to": 3, "lines": ["The signs all point here now. I checked. Twice.", "She steers fine. She's tied up, that's all.", "Next stop is over there. Or there. Give me a minute."]},
+    {"who": "Hester", "at": [-24.5, 2, 6.5], "looks": [-25.5, 9.5], "does": "talk", "arms": true, "from": 2, "to": 3, "lines": ["You can sit there. My sister isn't using it.", "I had the better argument. I have it written down now.", "She'll come. She never could leave a thing unsaid."]},
+    {"who": "Yarrow", "at": [25.7, 24, 15.5], "looks": [0, 0], "does": "watch", "arms": false, "from": 3, "to": 3, "lines": ["I was up anyway.", "It went out once. I slept through it. That was somebody's ship.", "You can see all of it from here. Even the parts that are not here yet."]},
+    {"who": "Amos", "at": [30.5, 2, 30.4], "looks": [30.5, 75], "does": "watch", "arms": false, "from": 3, "to": 3, "lines": ["My brother's ship is late. Not very late.", "I count the days on a stick. I am on the second stick.", "Sit, if you like. It is a good place for it."]}
+  ],
+  "lamp": {"from": 3, "lit": "Rock_Crystal_Yellow_Block", "dark": "Metal_Bronze_Decorative", "round": [[[31, 29, 16], [31, 30, 16], [31, 31, 16]], [[31, 29, 15], [31, 30, 15], [31, 31, 15]], [[31, 29, 14], [31, 30, 14], [31, 31, 14]], [[30, 29, 14], [30, 30, 14], [30, 31, 14]], [[29, 29, 14], [29, 30, 14], [29, 31, 14]], [[29, 29, 15], [29, 30, 15], [29, 31, 15]], [[29, 29, 16], [29, 30, 16], [29, 31, 16]], [[30, 29, 16], [30, 30, 16], [30, 31, 16]]]}
 }

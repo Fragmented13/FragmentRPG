@@ -45,7 +45,7 @@ final class JourneyCheck {
     private static final long TICK = 50, LIMIT_MS = Long.getLong("fragment.rpg.limit", 140_000);
 
     private final RpgPlugin plugin;
-    private final Robot bot = new Robot(new UUID(0x4652414752504700L, 7L), "Robot");
+    private final Robot bot;
     private final long began = System.currentTimeMillis();
     private OnFoot was;
     private boolean asked, leaving, done;
@@ -62,7 +62,13 @@ final class JourneyCheck {
     private double strayFar;
 
     private JourneyCheck(RpgPlugin plugin) {
+        this(plugin, new Robot(new UUID(0x4652414752504700L, 7L), "Robot"));
+    }
+
+    /** For whoever drives a robot of their own and wants a journey played by it ({@link #play}). */
+    JourneyCheck(RpgPlugin plugin, Robot bot) {
         this.plugin = plugin;
+        this.bot = bot;
     }
 
     private static void say(String f, Object... a) {
@@ -179,6 +185,12 @@ final class JourneyCheck {
             o.stop(store, "The robot goes home.");
             return;
         }
+        play(o, store, ref, now);
+    }
+
+    /** One look at a journey, and what the robot does about it. */
+    void play(OnFoot o, Store<EntityStore> store, Ref<EntityStore> ref, long now) {
+        if (now < busy) return;
         switch (o.state) {
             case FIGHT -> fights(now);
             case ASK -> chooses(o, now);

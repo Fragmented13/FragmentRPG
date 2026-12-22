@@ -103,7 +103,7 @@ final class HomeCheck {
     }
 
     /** Every block as the world has it against what was meant, who is there, and who can be walked up to. */
-    private static void look(Home h, String name) {
+    static void look(Home h, String name) {
         World w = h.world;
         Cells c = new Cells(w);
         int wrong = 0, turned = 0;
@@ -161,6 +161,40 @@ final class HomeCheck {
             }
         }
         return seen;
+    }
+
+    /** The points of a way for feet from a place to within a step of another, one block up or down at a time; empty where there is none. */
+    static List<Vector3d> way(Home h, Cells c, Vector3d from, Vector3d to) {
+        Map<Long, Long> before = new HashMap<>();
+        ArrayDeque<int[]> open = new ArrayDeque<>();
+        int[] a = {(int) Math.floor(from.x), (int) Math.floor(from.y + 0.01), (int) Math.floor(from.z)};
+        long start = HomeBlocks.at(a[0], a[1], a[2]), end = 0, near = 0;
+        double best = 1e9;
+        before.put(start, start);
+        open.add(a);
+        while (!open.isEmpty() && end == 0 && before.size() < 60000) {
+            int[] p = open.poll();
+            long k = HomeBlocks.at(p[0], p[1], p[2]);
+            double d = Math.hypot(p[0] + 0.5 - to.x, p[2] + 0.5 - to.z);
+            if (d < best && Math.abs(p[1] - to.y) < 2) {
+                best = d;
+                near = k;
+            }
+            if (d < 1.1 && Math.abs(p[1] - to.y) < 1.6) end = k;
+            for (int[] q : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) for (int up = 1; up >= -2; up--) {
+                int x = p[0] + q[0], y = p[1] + up, z = p[2] + q[1];
+                if (free(c, x, y, z) && free(c, x, y + 1, z) && !free(c, x, y - 1, z) && (up < 1 || free(c, p[0], p[1] + 2, p[2]))) {
+                    if (before.putIfAbsent(HomeBlocks.at(x, y, z), k) == null) open.add(new int[]{x, y, z});
+                    break;
+                }
+            }
+        }
+        if (end == 0 && best < 2.6) end = near;                     // somebody stands behind a table: one speaks over it
+        List<Vector3d> out = new java.util.LinkedList<>();
+        if (end == 0) return out;
+        for (long k = end; k != start; k = before.get(k)) out.addFirst(new Vector3d(HomeBlocks.x(k) + 0.5, HomeBlocks.y(k), HomeBlocks.z(k) + 0.5));
+        out.add(new Vector3d(HomeBlocks.x(end) + 0.5, HomeBlocks.y(end), HomeBlocks.z(end) + 0.5));
+        return new java.util.ArrayList<>(out);
     }
 
     private static boolean free(Cells c, int x, int y, int z) {

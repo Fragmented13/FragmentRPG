@@ -12,6 +12,7 @@ import math
 import os
 import sys
 
+from home_light import DARK, LIT, bridge, lighthouse
 from home_ship import ship
 from homekit import (EAST, NORTH, SOUTH, WEST, Isle, Land, Place, boulder, cell, grow, hump, line, noise, oval, pick, runs, trail)
 
@@ -117,7 +118,7 @@ class Home:
 def main_isle(h):
     i = Land([(0, -2, 15.5, 13), (0, -16, 9.6, 7), (3, 12.5, 13.5, 10.5), (-14.5, 2, 7.5, 9), (13, 1.5, 8.5, 8.5)], 17, 243)
     i.lifts = [hump(TREE[0], TREE[1], 2.6, 9.0, 5.2, lambda x, z: 1.45 if z < TREE[1] - 1 and x > -2 else 1.0), hump(-11, 15, 0.5, 6, 2.2), hump(17, -6, 0.5, 5, 2.0)]
-    i.floors = [(oval(FIRE[0], FIRE[1], 8.2, 6.8), 0, 3.0), (lambda x, z: max(0.0, z + 12.4 + (noise(7, x, z, 4) - 0.5) * (0 if abs(x) < 4 else 2.6)), HIGH, 2.4), (oval(10.6, 0.8, 7.8, 5.6), 1, 2.0), (oval(-8, -13, 4.4, 3.2), HIGH, 1.6), (oval(-15.5, 1.5, 5.5, 7.5), 0, 3.0), (oval(-9.5, 7.5, 3.6, 2.6), 0, 2.0), (oval(FIRE[0], FIRE[1], 5.6, 5.2), 0, 1.2)]
+    i.floors = [(oval(FIRE[0], FIRE[1], 8.2, 6.8), 0, 3.0), (lambda x, z: max(0.0, z + 12.4 + (noise(7, x, z, 4) - 0.5) * (0 if abs(x) < 4 else 2.6)), HIGH, 2.4), (oval(10.6, 0.8, 7.8, 5.6), 1, 2.0), (oval(-8, -13, 4.4, 3.2), HIGH, 1.6), (oval(-15.5, 1.5, 5.5, 7.5), 0, 3.0), (oval(-9.5, 7.5, 3.6, 2.6), 0, 2.0), (oval(FIRE[0], FIRE[1], 5.6, 5.2), 0, 1.2), (oval(14.5, 15.6, 3.4, 2.2), 1, 1.8)]
     # the way up to the tree, round its west side
     i.ramp([(-3.6, 3.6, 0.0), (-4.8, 7.2, 1.2), (-4.0, 11.2, 2.8), (-1.6, 14.4, 4.2), (0.6, 15.0, 5.0)], 0.75)
     i.build(h.own, GRASS, DIRT, STONE, DEEP, HANG)
@@ -601,7 +602,42 @@ def grown(h, n):
                 h.own.pop((x + a, g + 1, z + b), None)
 
 
-STAGES = [stage1, stage2]
+def tread(h, pts, half, seed, of=TROD, edge=VERGE):
+    """A way worn later on: what grew on it is gone."""
+    was = set(h.keep)
+    trail(h.own, h.isles['main'], pts, half, seed, of, edge, h.keep)
+    for x, z in h.keep - was:
+        y = h.top(x, z) + 1
+        if h.own.get((x, y, z), ('',))[0].startswith(('Plant_', 'Rubble_')):
+            h.own.pop((x, y, z))
+
+
+# ---------------------------------------------------------------- stage 3: the lighthouse
+
+LIGHT = (30, 1, 15)
+
+
+def stage3():
+    h = stage2()
+    p, (x, y, z), i = h.own, LIGHT, h.isles['main']
+    cells, h.panes, land = lighthouse()
+    h.panes = [[(a + x, b + y, c + z) for a, b, c in column] for column in h.panes]
+    h.moor('light', cells, x, y, z, (13, -3, 7))
+    x0 = min(max(a for a, b in i.tops if b == q) for q in (z, z + 1))          # from shore to shore
+    x1 = min(a for a, b in land.tops if b in (0, 1)) + x
+    tread(h, [(13, -2), (17, 0.5), (17.4, 6), (15.6, 11), (14.5, 15.5), (x0, 15.5)], 0.8, 21)
+    for a in range(x0 - 1, x0 + 1):
+        for q in (z, z + 1):
+            for b in (1, 2, 3):
+                p.pop((a, i.tops[(a, q)] + b, q), None)
+    bridge(p, x0 + 1, x1 - 1, z, y)
+    grown(h, 2)
+    h.who('Yarrow', x - 4.3, y + 23, z + 0.5, (0, 0), 'watch')
+    h.who('Amos', x + 0.5, y + 1, z + 15.4, (x + 0.5, z + 60), 'watch')
+    return h
+
+
+STAGES = [stage1, stage2, stage3]
 
 
 def homes():
@@ -610,17 +646,20 @@ def homes():
 
 # what a stage is called, what a player is told of it, and how many steps lead to it (a lost run is one, a won run two)
 NAMES = [('gate', 'The gate and the fire', 'A gate, a fire, and a shelf with nothing on it yet.', 0),
-         ('ship', 'The ship', 'A lost ship has tied up at the quay. There are bunks for everybody.', 2)]
+         ('ship', 'The ship', 'A lost ship has tied up at the quay. There are bunks for everybody.', 2),
+         ('light', 'The lighthouse', 'A lighthouse has come in on its own rock. Somebody has lit it.', 5)]
 
 # where one comes in and looks; the gate's middle; both as x, y, z, and the column looked at
 SPOTS = {'arrive': [0.5, HIGH + 1, -13.5, 0.5, 4], 'gate': [0.5, HIGH + 1, GATE + 0.5, 0.5, GATE - 20], 'fire': [FIRE[0] + 0.5, 1, FIRE[1] + 0.5, 0.5, 0],
          # where one looks coming in while something new is put up
-         'arrive:2': [-1.5, HIGH + 1, -12.5, -26, 4],
+         'arrive:2': [-1.5, HIGH + 1, -12.5, -26, 4], 'arrive:3': [1.5, HIGH + 1, -12.5, 29, 14],
          # where a word hangs for whoever comes near
          'sign:gate': [0.5, HIGH + 3.4, GATE + 0.5, 0.5, 0], 'sign:shelf': [10.0, 7.2, 2.0, 10, -4], 'sign:quay': [-21.5, 2.8, 1.5, -30, 1.5]}
 
 SAYS = {
     'Kit': ["The signs all point here now. I checked. Twice.", "She steers fine. She's tied up, that's all.", 'Next stop is over there. Or there. Give me a minute.'],
+    'Yarrow': ['I was up anyway.', "It went out once. I slept through it. That was somebody's ship.", 'You can see all of it from here. Even the parts that are not here yet.'],
+    'Amos': ["My brother's ship is late. Not very late.", 'I count the days on a stick. I am on the second stick.', 'Sit, if you like. It is a good place for it.'],
     'Hester': ["You can sit there. My sister isn't using it.", 'I had the better argument. I have it written down now.', "She'll come. She never could leave a thing unsaid."],
     'Tally': ['There you are. Somebody has to be at the gate when you get back.', 'I played both sides while you were out. I lost.', 'The road goes out through there. It comes back too. Mostly.'],
     'Otto': ['Nothing came through while you were gone.', 'I like this gate. It has only the one door, but I brought mine.', 'Go on. I will have an eye on it.'],
@@ -706,6 +745,9 @@ def data():
     plan = {'about': 'Home, the Near End, as tools/home.py writes it: change that and run it again. y 0 is the ground, x grows east, z south.',
             'stages': [dict(key=k, name=a, line=b, steps=s) for k, a, b, s in NAMES[:len(hs)]],
             'spots': SPOTS, 'seats': SEATS, 'band': BAND, 'things': {k: list(v) for k, v in THINGS.items()}, 'path': stones(hs[-1]), 'shelf': shelf_places(), 'pieces': pieces, 'people': people}
+    lamp = next((h for h in hs if hasattr(h, 'panes')), None)
+    if lamp:                                                              # the light that turns: its columns in their order, two of them open at a time
+        plan['lamp'] = {'from': hs.index(lamp) + 1, 'lit': LIT, 'dark': DARK, 'round': [[list(c) for c in column] for column in lamp.panes]}
     return plan, {'about': 'Written by tools/home.py. A stage holds only what differs from the one before; runs are x, y, z, how many along x, which of the palette.', 'stages': cells, 'pieces': moving}
 
 

@@ -34,7 +34,13 @@ final class HomeBlocks {
     }
 
     /** What a run's stone is cut from: slate for a lost one, marble for a won one, gold for one walked with a burden. */
-    static final String LOST = "Rock_Slate_Brick", WON = "Rock_Marble_Brick", BURDEN = "Rock_Gold_Brick", WATER = "water";
+    private static final String[] LOST = {"Rock_Slate_Brick_Smooth", "Rock_Slate_Brick_Stairs"}, WON = {"Rock_Marble_Brick_Smooth", "Rock_Marble_Brick_Stairs"},
+            BURDEN = {"Rock_Gold_Brick_Smooth", "Rock_Gold_Brick_Stairs"};
+    private static final String WATER = "water";
+
+    static String stone(HomeBook.Walked w, boolean step) {
+        return (w.burden() ? BURDEN : w.won() ? WON : LOST)[step ? 1 : 0];
+    }
 
     static long at(int x, int y, int z) {
         return ((long) x & 0x3ffffff) << 38 | ((long) z & 0x3ffffff) << 12 | y & 0xfff;
@@ -66,7 +72,7 @@ final class HomeBlocks {
         for (int i = 0; i < Math.min(runs.size(), plan.path().size()); i++) {
             HomeBook.Walked w = runs.get(i);
             HomePlan.Stone s = plan.path().get(i);
-            stones.put(s.at(), new HomePlan.Block((w.burden() ? BURDEN : w.won() ? WON : LOST) + (s.step() ? "_Stairs" : "_Smooth"), 0));
+            stones.put(s.at(), new HomePlan.Block(stone(w, s.step()), 0));
         }
         for (HomeBook.Walked w : runs) {
             HomePlan.Block thing = w.brought().isEmpty() ? null : plan.thing(w.brought());

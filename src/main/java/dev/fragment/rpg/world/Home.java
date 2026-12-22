@@ -44,19 +44,20 @@ final class Home {
     static final double WON_HOUR = 17.6, LOST_HOUR = 21.6;
     /** How far below the ground a fall ends, back at the gate. */
     static final int DEEP = 26;
-    /** Something that moors is put up in so many layers, one every so many ms. */
-    static final int LAYERS = 44;
-    static final long LAYER_MS = 180;
+    /** Something that moors is put up in so many layers at the most, in so many ms, lowest first. */
+    static final int LAYERS = 50;
+    static final long MOORS_MS = 8000;
     /** So long an empty home stays: long enough to be made while the last page of a journey is read. */
-    static final double EMPTY_S = 180;
+    static final double EMPTY_S = Double.parseDouble(System.getProperty("fragment.rpg.homeempty", "180"));
 
     final UUID owner;
     final World world;
     final HomePlan plan;
     final HomeBook book;
     final HomePeople people;
-    /** The stage and the steps still to go that stand now, and how many of the runs lie on its path. */
-    private int stage, left, laid;
+    /** The stage and the steps still to go that stand now, and the runs that lie on its path. */
+    private int stage, left;
+    private List<HomeBook.Walked> path = List.of();
     private Map<Long, HomeBlocks.Put> stands = new HashMap<>();
     private boolean building;
     private double hour;
@@ -112,7 +113,7 @@ final class Home {
 
     /** How many runs' stones lie on the path. */
     int laid() {
-        return laid;
+        return Math.min(path.size(), plan.path().size());
     }
 
     double hour() {
@@ -145,20 +146,37 @@ final class Home {
             int first = at > 0 ? at : plan.reached(book.steps(book.seen()));
             h.stage = first;
             h.left = at > 0 ? 1 : plan.left(book.steps(book.seen()));
-            h.laid = book.seen();
+            h.path = List.copyOf(book.runs().subList(0, book.seen()));
             h.hour = hour;
-            return CompletableFuture.supplyAsync(() -> HomeBlocks.cells(plan, h.stage, h.left, book.runs().subList(0, h.laid)), w).thenCompose(cells -> h.load(cells).thenApplyAsync(v -> {
+            return CompletableFuture.supplyAsync(() -> HomeBlocks.cells(plan, h.stage, h.left, h.path), w).thenCompose(cells -> h.load(cells).thenApplyAsync(v -> {
                 double loaded = ms(t);
                 long u = System.nanoTime();
                 HomeBlocks.put(w, HomeBlocks.whole(cells));
                 h.stands = cells;
-                h.people.stand(w.getEntityStore().getStore(), plan.people(h.stage, h.walked()), h::later);
                 w.getWorldConfig().setSpawnProvider(new GlobalSpawnProvider(h.arrival()));
-                info("stage %d is up after %.0f ms as %s: %d cells put down in %.0f ms, %d people", h.stage, ms(t), w.getName(), cells.size(), ms(u), h.people.all().size());
-                if (loaded > 3000) info("its world took %.0f ms", loaded);
+                info("stage %d is up after %.0f ms as %s: its world %.0f ms, %d cells put down in %.0f ms", h.stage, ms(t), w.getName(), loaded, cells.size(), ms(u));
+                return h.plan.people(h.stage, h.walked());
+            }, w)).thenCompose(all -> h.live(all).thenApplyAsync(v -> {
+                h.people.stand(w.getEntityStore().getStore(), all, h::later);
+                info("%d of %d people are home", h.people.all().size(), all.size());
                 return h;
             }, w));
         });
+    }
+
+    /** The ground round everybody who is at home lives, though no player is near: a body stood where it does not is not taken by the world (Realm.live). */
+    private CompletableFuture<Void> live(List<HomePlan.Person> all) {
+        Map<Long, int[]> columns = new HashMap<>();
+        for (HomePlan.Person p : all) for (int dx = -14; dx <= 14; dx += 14) for (int dz = -14; dz <= 14; dz += 14) {
+            int cx = (int) Math.floor(p.x() + dx) >> 5, cz = (int) Math.floor(p.z() + dz) >> 5;
+            columns.put(ChunkUtil.indexChunk(cx, cz), new int[]{cx, cz});
+        }
+        List<CompletableFuture<?>> asked = new ArrayList<>();
+        for (int[] c : columns.values()) {
+            asked.add(world.getChunkStore().getChunkReferenceAsync(ChunkUtil.indexChunk(c[0], c[1]), GetChunkFlags.SET_TICKING));
+            for (int y = 2; y <= 4; y++) asked.add(world.getChunkStore().getChunkSectionReferenceAsync(c[0], y, c[1], GetChunkFlags.SET_TICKING));
+        }
+        return CompletableFuture.allOf(asked.toArray(new CompletableFuture[0]));
     }
 
     /** Every column the cells lie in, loaded: a block put into a chunk that is not there is lost. */
@@ -181,7 +199,7 @@ final class Home {
 
     /** The four who walked last, or nobody yet. */
     List<String> walked() {
-        return laid == 0 ? List.of() : book.runs().get(laid - 1).band();
+        return path.isEmpty() ? List.of() : path.getLast().band();
     }
 
     private void later(long ms, Runnable what) {
@@ -232,7 +250,7 @@ final class Home {
         later(1200, () -> {
             if (ref.isValid()) EventTitleUtil.showEventTitleToPlayer(player, Message.raw("The Near End"), Message.raw(his ? plan.stage(stage).line() : "Somebody else's home. Look all you like."), true, null, 4.5f, 1.2f, 1.2f);
         });
-        info("%s is home: stage %d, %d of %d runs on the path", player.getUsername(), stage, laid, book.runs().size());
+        info("%s is home: stage %d, %d of %d runs on the path", player.getUsername(), stage, path.size(), book.runs().size());
         if (news) {
             people.news(book.runs().getLast().won() ? "won" : "lost");
             later(6000, () -> settle(true));
@@ -268,8 +286,8 @@ final class Home {
 
     /** Brings the place up to its record, in front of whoever is here. */
     void settle(boolean slowly) {
-        if (building || book.seen() >= book.runs().size() && laid >= book.runs().size()) return;
-        List<HomeBook.Walked> fresh = book.runs().subList(Math.min(laid, book.runs().size()), book.runs().size());
+        if (building || path.size() >= book.runs().size()) return;
+        List<HomeBook.Walked> fresh = book.runs().subList(path.size(), book.runs().size());
         List<String> brought = new ArrayList<>();
         for (HomeBook.Walked w : fresh) if (!w.brought().isEmpty()) brought.add(w.brought());
         int steps = book.steps(), n = plan.reached(steps);
@@ -303,21 +321,21 @@ final class Home {
         Store<EntityStore> store = world.getEntityStore().getStore();
         stage = to;
         left = toGo;
-        laid = Math.min(runs.size(), plan.path().size());
+        path = List.copyOf(runs);
         stands = next;
         building = true;
         load(next).thenRunAsync(() -> {
-            long wait = 0;
+            long wait = 0, each = Math.min(400, MOORS_MS / Math.max(1, layers.size()));
             for (BlockSelection s : layers) {
                 if (wait == 0) HomeBlocks.put(world, s);
                 else later(wait, () -> HomeBlocks.put(world, s));
-                wait += LAYER_MS;
+                wait += each;
             }
-            later(slowly ? wait : 0, () -> {
-                building = false;
+            later(slowly ? wait : 0, () -> live(plan.people(stage, walked())).thenRunAsync(() -> {
                 people.stand(store, plan.people(stage, walked()), this::later);
                 unhang(store);
-            });
+                building = false;
+            }, world));
         }, world);
         info("turns into stage %d, %d steps to go: %d layers worked out in %.0f ms", to, toGo, layers.size(), worked);
     }
@@ -393,10 +411,10 @@ final class Home {
                 default -> next();
             });
         }
-        for (int i = 0; i < laid; i++) {
+        for (int i = 0; i < laid(); i++) {
             HomePlan.Cell c = plan.path().get(i).at();
             if (Math.abs(c.x() + 0.5 - at.x) > ON || Math.abs(c.z() + 0.5 - at.z) > ON || Math.abs(c.y() + 1 + HomeBlocks.GROUND - at.y) > 1.2) continue;
-            HomeBook.Walked w = book.runs().get(i);
+            HomeBook.Walked w = path.get(i);
             want.put("stone", new Vector3d(c.x() + 0.5, c.y() + 1.15 + HomeBlocks.GROUND, c.z() - 0.9));
             say.put("stone", "Run " + (i + 1) + (w.won() ? ", won" : ", lost") + (w.stops() > 0 ? w.won() ? "" : " at stop " + w.stops() : "") + (w.band().isEmpty() ? "" : ": " + String.join(", ", w.band())));
             break;

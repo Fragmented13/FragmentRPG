@@ -123,6 +123,7 @@ public final class RpgPlugin extends JavaPlugin {
         ticker.scheduleAtFixedRate(Homes::sweep, 10, 10, TimeUnit.SECONDS);
         if (System.getProperty(LandCheck.ASK) != null) LandCheck.start(this);
         if (System.getProperty(HomeCheck.ASK) != null) HomeCheck.start(this);
+        if (System.getProperty(HomeWalk.ASK) != null) HomeWalk.start(this);
         if (System.getProperty(JourneyCheck.ASK) != null) JourneyCheck.start(this);
         if (System.getProperty(FormsCheck.ASK) != null) FormsCheck.start(this);
     }

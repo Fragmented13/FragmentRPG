@@ -122,6 +122,10 @@ final class Homes {
         return null;
     }
 
+    static java.util.Collection<Home> all() {
+        return OPEN.values();
+    }
+
     static void open(Home h) {
         OPEN.put(h.world.getName(), h);
     }

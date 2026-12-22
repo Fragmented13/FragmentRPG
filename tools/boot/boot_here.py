@@ -408,8 +408,8 @@ def main():
         print("\n".join(l[:300] for l in lines(log) if "FORMSCHECK DONE" in l or "FAILED" in l) or "it never came to its end")
         return 0 if "FORMSCHECK DONE" in log else 1
     if a.what in ("home", "homewalk"):
-        ask = ["fragment.rpg.home=" + (a.words[0] if a.words else "1")] if a.what == "home" else ["fragment.rpg.homewalk=" + (a.words[0] if a.words else "1")]
-        code, log = whole(a, ask + ["fragment.rpg.out=" + HOME], a.limit, a.what + ".log")
+        ask = ["fragment.rpg.home=" + (a.words[0] if a.words else "1")] if a.what == "home" else ["fragment.rpg.homewalk=" + (a.words[0] if a.words else "1"), "fragment.rpg.homeempty=15", f"fragment.rpg.limit={a.limit * 1000}"]
+        code, log = whole(a, ask + ["fragment.rpg.out=" + HOME], a.limit + 120, a.what + ".log")
         print("\n".join(l[:420] for l in lines(log) if "HOMECHECK" in l or "home:" in l))
         faults = [l for l in lines(log, True) if re.search(r"FAILED|Exception|\tat dev\.fragment", l)]
         print(f"{len(faults)} lines that speak of a fault" + "".join("\n  " + l[:240] for l in faults[:20]), "\nexit", code)
