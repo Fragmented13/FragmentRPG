@@ -129,6 +129,9 @@ final class Battle {
     final List<Runner> runners = new ArrayList<>();
     /** What stays round the bodies while a blow is wound up or broken. */
     final AuraCue auras = new AuraCue(this);
+    private GroundCue ground;
+    private WornCue worn;
+    private MoteCue motes;
     private CueSchedule schedule;
     private Segment playing;
     private long segmentStart;
@@ -2051,6 +2054,35 @@ final class Battle {
      */
     Beat action(Cue c) {
         return playing == null ? null : playing.action(c.at);
+    }
+
+    /** What each body wears: made when it is first asked for, run and dropped with the fight's runners. */
+    WornCue worn() {
+        if (worn == null) worn = new WornCue(dev.fragment.rpg.stage.Wear.load(options.reduced), this::store, () -> arena, () -> overEye, look.hit());
+        if (!runners.contains(worn)) runners.add(worn);
+        return worn;
+    }
+
+    /** What flies from body to body: made when it is first asked for, run and dropped with the fight's runners. */
+    MoteCue motes() {
+        if (motes == null) {
+            motes = new MoteCue(dev.fragment.rpg.stage.Motes.load(), this::store, () -> arena, () -> overEye, who -> {
+                BattleUnit u = (BattleUnit) who;
+                if (!u.live() || arena == null) return null;
+                Stage.Size box = u.place != null ? u.place.size() : Look.PERSON;
+                double[] at = arena.lane(u.pos);
+                return new double[]{at[0] + (u.unit.side == Unit.ENEMIES ? -1 : 1) * Stage.middle(box), at[1], u.pos.y - arena.middle.y + Stage.want(box, look.hit())};
+            });
+        }
+        if (!runners.contains(motes)) runners.add(motes);
+        return motes;
+    }
+
+    /** What the ground of this arena is shown as: made when it is first asked for (a run's next fight has its own), run and dropped with the fight's runners. */
+    GroundCue ground() {
+        if (ground == null || ground.arena != arena) ground = new GroundCue(world, arena, dev.fragment.rpg.stage.Grounds.load(), () -> List.of(player));
+        if (!runners.contains(ground)) runners.add(ground);
+        return ground;
     }
 
     private void tearDown(Store<EntityStore> store) {

@@ -67,6 +67,8 @@ final class Checks {
         boolean lit;
         /** The run slowed time (check 18 stop), for the player alone or for the world: it runs at 1 again when the run ends. */
         boolean slowed, slowedWorld;
+        /** What gives back what the run shows by itself (check 23: the ground), as it ends or is stopped. */
+        Runnable end;
         /** The run moved the player's own character (check 18 hero): where it stood, to be put back there. */
         Vector3d home;
 
@@ -161,8 +163,9 @@ final class Checks {
             case 20 -> twenty(r, store, ref);
             case 21 -> twentyOne(r, arg, more);
             case 22 -> twentyTwo(r, arg);
+            case StageCheck.N -> StageCheck.run(r, arg, more);
             case STAGE -> stage(r, store, ref, arg, more);
-            default -> "The checks are 1 to 11 (12 and 13 are not built), 14 and 16 to 22.";
+            default -> "The checks are 1 to 11 (12 and 13 are not built), 14 and 16 to 23.";
         };
     }
 
@@ -242,6 +245,11 @@ final class Checks {
             if (ref != null && ref.isValid()) store.removeEntity(ref, RemoveReason.REMOVE);
         }
         r.spawned.clear();
+        if (r.end != null) {
+            Runnable end = r.end;
+            r.end = null;
+            end.run();
+        }
         if (r.hud != null) r.hud.remove(store);
         if (r.eye != null) new BattleCamera(r.player).reset();
         if (r.slowed) {
@@ -2143,7 +2151,7 @@ final class Checks {
                 + "20 FragmentRPG's own key bindings (0.8.1): press the number keys, each twice, and every press the server sees is logged; "
                 + "21 <role> <clip> [clip ...]: a held creature of that role plays each of the game's clips named, 2.5 s apart, its name over it "
                 + "(a set of the model, as Threaten or HurtHeavy, or Set:Clip of an item set, as Skeleton_Bow:ShootCharging); "
-                + "22 [a class | a name | band]: the band's people side by side, each beat of a fight in turn, its clip over their heads";
+                + "22 [a class | a name | band]: the band's people side by side, each beat of a fight in turn, its clip over their heads; 23 ground [word] | worn [word] | mote [word]: the stage's parts without a fight, each named: what the ground can be shown as, what a body can wear, what flies from body to body";
     }
 
     static void tell(PlayerRef p, String s) {

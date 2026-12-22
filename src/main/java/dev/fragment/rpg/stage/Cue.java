@@ -34,10 +34,17 @@ import dev.fragment.rpg.rules.Unit;
  * <li>PLATE: show, hide, hp (from, to), drain, shield, intent-fire, intent, keyword-on, keyword-again, keyword-off.
  * <li>PANEL: skillbar-up, skillbar-away, skill-name, title, roll (the move's name in {@link #text} and its dice in
  * {@link #word}: the die lands, for {@link #lasts}), strip, corner, mana, signature, potions, power, result.
+ * <li>GROUND: lay (a look of ground.json in {@link #text}, under the key in {@link #asset}, where {@link #word} says: spot, around,
+ * rank, side or before, of {@link #unit}, or line, to {@link #other}; so many rows in {@link #to}), rows (so many are left
+ * of it), lift ({@link Grounds}).
+ * <li>WORN: on (a look of worn.json in {@link #text}, so many of it in {@link #to}, under the key in {@link #asset}, else its
+ * word), count, off, on {@link #unit} ({@link Wear}). A keyword and a shield need none: their PLATE cues put them on.
+ * <li>MOTE: fly (a look of motes.json in {@link #text}, so many of it in {@link #to}, from {@link #unit} to {@link #other}, each in
+ * {@link #lasts} ms, 0 for its own time) ({@link Motes}).
  * </ul>
  */
 public final class Cue {
-    public enum Kind { CAMERA, CLIP, MOVE, EFFECT, TINT, SOUND, NUMBER, HOLD, MARK, PLATE, PANEL }
+    public enum Kind { CAMERA, CLIP, MOVE, EFFECT, TINT, SOUND, NUMBER, HOLD, MARK, PLATE, PANEL, GROUND, WORN, MOTE }
 
     /** Milliseconds from the start of the segment. */
     public final int at;
@@ -74,6 +81,31 @@ public final class Cue {
         this.text = text;
         this.asset = asset;
         this.word = word;
+    }
+
+    /** A look laid on the ground: see GROUND. rows: 0 for the look's own, or for one with none. */
+    public static Cue lay(int at, String key, String look, String where, Unit unit, Unit other, int rows) {
+        return new Cue(at, Kind.GROUND, "lay", unit, other, 0, Double.NaN, rows > 0 ? rows : Double.NaN, look, key, where);
+    }
+
+    /** What stands of a look goes down to so many rows; 0 takes it away. */
+    public static Cue rows(int at, String key, int rows) {
+        return new Cue(at, Kind.GROUND, rows > 0 ? "rows" : "lift", null, null, 0, Double.NaN, rows > 0 ? rows : Double.NaN, null, key, null);
+    }
+
+    /** Something put on a body (count 1 or more), or, at 0, taken off: see WORN. */
+    public static Cue worn(int at, Unit unit, String key, String look, int count) {
+        return new Cue(at, Kind.WORN, count > 0 ? "on" : "off", unit, null, 0, Double.NaN, count > 0 ? count : Double.NaN, look, key, null);
+    }
+
+    /** How many of a worn thing there are now. */
+    public static Cue count(int at, Unit unit, String key, int count) {
+        return new Cue(at, Kind.WORN, count > 0 ? "count" : "off", unit, null, 0, Double.NaN, count > 0 ? count : Double.NaN, null, key, null);
+    }
+
+    /** So many small things that fly from one body to another: see MOTE. */
+    public static Cue fly(int at, String look, Unit from, Unit to, int count, int ms) {
+        return new Cue(at, Kind.MOTE, "fly", from, to, ms, Double.NaN, count, look, null, null);
     }
 
     /**
