@@ -134,6 +134,15 @@ final class HomeCheck {
             who.append(' ').append(b.is.who()).append(at == null ? " (NOT HERE)" : String.format(" %.1f %.1f %.1f on '%s', %s steps from the gate;", at.x, at.y - HomeBlocks.GROUND, at.z, Cells.name(under), near == null ? "NO WAY, not" : near));
         }
         say("stage %s: %d of %d people here, %d cut off, %d columns can be walked to:%s", name, h.people.all().size(), h.plan.people(h.stage(), h.walked()).size(), cut, reach.size(), who);
+        Map<String, HomePlan.Goal> goals = h.plan.goals(h.stage());
+        StringBuilder far = new StringBuilder();
+        goals.forEach((k, g) -> {
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) for (int dy = -1; dy <= 1; dy++) {
+                if (reach.containsKey(HomeBlocks.at((int) Math.floor(g.x()) + dx, (int) Math.floor(g.y() + HomeBlocks.GROUND) + dy, (int) Math.floor(g.z()) + dz))) return;
+            }
+            far.append(' ').append(k).append(';');
+        });
+        say("stage %s: %d places to walk to, out of reach:%s", name, goals.size(), far.isEmpty() ? " none" : far);
         try {
             write(h, c, name);
         } catch (Exception e) {

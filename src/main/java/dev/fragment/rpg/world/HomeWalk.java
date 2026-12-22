@@ -158,7 +158,9 @@ final class HomeWalk {
                     return;
                 }
                 for (HomePeople.Body b : in.people.all()) goals.add("person:" + b.is.who());
-                goals.addAll(List.of("fire", "shelf", "tree", "quay", "arrive"));
+                goals.add("fire");
+                goals.addAll(in.plan.goals(in.stage()).keySet());
+                goals.add("arrive");
                 wanted = goals.size();
                 next(now);
             }
@@ -290,12 +292,9 @@ final class HomeWalk {
     /** Where a goal of the walk lies. */
     private static Vector3d place(Home h, String goal) {
         if (goal.startsWith("person:")) for (HomePeople.Body b : h.people.all()) if (b.is.who().equals(goal.substring(7))) return new Vector3d(b.at);
-        HomePlan.Spot s = switch (goal) {
-            case "shelf" -> new HomePlan.Spot(9.5, 2, 1.5, 0, 0);
-            case "tree" -> new HomePlan.Spot(1.5, 6, 14.5, 0, 0);
-            case "quay" -> new HomePlan.Spot(-20.5, 1, 3.5, 0, 0);
-            default -> h.plan.spot(goal);
-        };
+        HomePlan.Goal g = h.plan.goals(h.stage()).get(goal);
+        if (g != null) return new Vector3d(g.x(), g.y() + HomeBlocks.GROUND, g.z());
+        HomePlan.Spot s = h.plan.spot(goal);
         return new Vector3d(s.x(), s.y() + HomeBlocks.GROUND, s.z());
     }
 

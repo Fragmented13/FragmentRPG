@@ -62,6 +62,12 @@ public final class HomePlan {
     /** Where a run's stone lies; step: it is one of the stairs up to the gate. */
     public record Stone(Cell at, boolean step) { }
 
+    /** A place somebody must be able to walk to, from a stage on: feet at (x, y, z). For the tests. */
+    public record Goal(double x, double y, double z, int from) { }
+
+    /** A light that turns, from a stage on: its columns in the order the opening goes round them, and what stands in one that is open, and shut. */
+    public record Lamp(int from, String lit, String dark, List<List<Cell>> round) { }
+
     /** A place with a direction to look in. */
     public record Spot(double x, double y, double z, double lookX, double lookZ) { }
 
@@ -75,6 +81,8 @@ public final class HomePlan {
     private final List<Spot> seats = new ArrayList<>();
     private final List<String> band = new ArrayList<>(), all = new ArrayList<>();
     private final Map<String, Block> things = new LinkedHashMap<>();
+    private final Map<String, Goal> goals = new LinkedHashMap<>();
+    private Lamp lamp;
 
     private HomePlan() { }
 
@@ -141,6 +149,20 @@ public final class HomePlan {
             h.things.put(e.getKey(), new Block(a.get(0).getAsString(), a.get(1).getAsInt()));
         }
         for (JsonElement e : plan.getAsJsonArray("shelf")) h.shelf.add(cell(e.getAsJsonArray()));
+        for (Map.Entry<String, JsonElement> e : plan.getAsJsonObject("goals").entrySet()) {
+            JsonArray a = e.getValue().getAsJsonArray();
+            h.goals.put(e.getKey(), new Goal(a.get(0).getAsDouble(), a.get(1).getAsDouble(), a.get(2).getAsDouble(), a.get(3).getAsInt()));
+        }
+        if (plan.has("lamp")) {
+            JsonObject l = plan.getAsJsonObject("lamp");
+            List<List<Cell>> round = new ArrayList<>();
+            for (JsonElement e : l.getAsJsonArray("round")) {
+                List<Cell> column = new ArrayList<>();
+                for (JsonElement c : e.getAsJsonArray()) column.add(cell(c.getAsJsonArray()));
+                round.add(List.copyOf(column));
+            }
+            h.lamp = new Lamp(l.get("from").getAsInt(), l.get("lit").getAsString(), l.get("dark").getAsString(), List.copyOf(round));
+        }
         return h;
     }
 
@@ -259,6 +281,20 @@ public final class HomePlan {
     /** Where the stones of the runs lie, the first run's first. */
     public List<Stone> path() {
         return List.copyOf(path);
+    }
+
+    /** The places one must be able to walk to at a stage, by name. */
+    public Map<String, Goal> goals(int stage) {
+        Map<String, Goal> out = new LinkedHashMap<>();
+        goals.forEach((k, g) -> {
+            if (stage >= g.from) out.put(k, g);
+        });
+        return out;
+    }
+
+    /** The light that turns at a stage, or null. */
+    public Lamp lamp(int stage) {
+        return lamp == null || stage < lamp.from ? null : lamp;
     }
 
     /** The places on the shelf. */

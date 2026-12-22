@@ -47,8 +47,9 @@ final class Home {
     /** Something that moors is put up in so many layers at the most, in so many ms, lowest first. */
     static final int LAYERS = 50;
     static final long MOORS_MS = 8000;
-    /** So long an empty home stays: long enough to be made while the last page of a journey is read. */
+    /** So long an empty home stays, s; and so long it is kept for somebody who is on the way to it, ms. */
     static final double EMPTY_S = Double.parseDouble(System.getProperty("fragment.rpg.homeempty", "180"));
+    private static final long KEPT_MS = 120_000;
 
     final UUID owner;
     final World world;
@@ -140,7 +141,7 @@ final class Home {
             c.setCanSaveChunks(false);
             c.setDeleteOnRemove(true);
             c.setDeleteOnUniverseStart(true);
-            InstanceWorldConfig.ensureAndGet(c).setRemovalConditions(new WorldEmptyCondition(EMPTY_S));     // it is put up again from the record: nothing is lost with it
+            InstanceWorldConfig.ensureAndGet(c).setRemovalConditions(new WorldEmptyCondition(3600));     // (Homes.sweep takes it away long before that, and never while somebody is on the way)
         }).thenCompose(w -> {
             Home h = new Home(owner, w, plan, book, look);
             int first = at > 0 ? at : plan.reached(book.steps(book.seen()));
@@ -202,6 +203,28 @@ final class Home {
         return path.isEmpty() ? List.of() : path.getLast().band();
     }
 
+    private long keptUntil, emptySince;
+    private boolean closed;
+
+    /** Somebody is on the way here: it stays. False if it is being taken away already; then another has to be put up. */
+    synchronized boolean expect() {
+        if (closed || !world.isAlive()) return false;
+        keptUntil = System.currentTimeMillis() + KEPT_MS;
+        return true;
+    }
+
+    /** Whether it can go: nobody has been here for so long, and nobody is on the way. Once true, nobody comes here any more. */
+    synchronized boolean spent(long now) {
+        if (closed || !world.isAlive()) return true;
+        if (now < keptUntil || world.getPlayerCount() > 0) {
+            emptySince = 0;
+            return false;
+        }
+        if (emptySince == 0) emptySince = now;
+        closed = now - emptySince >= EMPTY_S * 1000;
+        return closed;
+    }
+
     private void later(long ms, Runnable what) {
         Compat.after(world, () -> {
             if (world.isAlive()) what.run();
@@ -222,6 +245,7 @@ final class Home {
     /** Takes a player in. They come back, when they leave, to where they stand now. */
     CompletableFuture<Void> enter(PlayerRef player) {
         CompletableFuture<Void> there = new CompletableFuture<>();
+        if (!expect()) return CompletableFuture.failedFuture(new IllegalStateException("this home is being taken away"));
         Ref<EntityStore> ref = player.getReference();
         if (ref == null || !ref.isValid()) return CompletableFuture.failedFuture(new IllegalStateException("the player is gone"));
         World from = ref.getStore().getExternalData().getWorld();
@@ -245,6 +269,9 @@ final class Home {
     /** A player's game is ready here: the walk in, and then whatever the runs since the last visit have brought. */
     void ready(Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player) {
         Modes.adventure(store, ref, player.getUuid());
+        synchronized (this) {
+            keptUntil = 0;
+        }
         walkers.put(player.getUuid(), new Walker(new SoundWalk(player, RpgPlugin.get().look())));
         boolean his = player.getUuid().equals(owner), news = his && book.seen() < book.runs().size();
         later(1200, () -> {
@@ -391,7 +418,31 @@ final class Home {
                 w.out = false;
             }
         }
-        if (first != null && !building) words(store, first);
+        if (first == null || building) return;
+        words(store, first);
+        turn(now);
+    }
+
+    /** So long the lamp's opening stays at one column, ms: once round in about seven seconds. */
+    private static final long TURNS = 900;
+    private long turned;
+    private int side;
+
+    /** The lighthouse's lamp: two columns of its drum are open; the one behind shuts, the one before opens. Kept in stands, so that what grows later knows what is there. */
+    private void turn(long now) {
+        HomePlan.Lamp l = plan.lamp(stage);
+        if (l == null || now - turned < TURNS) return;
+        turned = now;
+        int n = l.round().size(), lit = Cells.find(l.lit()), dark = Cells.find(l.dark());
+        if (lit <= 0 || dark <= 0) return;
+        BlockSelection s = new BlockSelection();
+        side = (side + 1) % n;
+        for (int k : new int[]{side, (side + n - 2) % n}) for (HomePlan.Cell c : l.round().get(k)) {
+            int id = k == side ? lit : dark;
+            s.addBlockAtWorldPos(c.x(), c.y() + HomeBlocks.GROUND, c.z(), id, 0, 0, 0);
+            stands.put(HomeBlocks.at(c.x(), c.y() + HomeBlocks.GROUND, c.z()), new HomeBlocks.Put(id, 0, 0, 0, null, false));
+        }
+        HomeBlocks.put(world, s);
     }
 
     /** How near a word is read from, and how near one stands to a stone to read it. */

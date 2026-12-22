@@ -190,8 +190,17 @@ final class Homes {
         HomeBook b = h != null ? h.book : book(id);
         ran(id, new HomeBook.Walked(won, false, won ? b.brings(band, plan().everybody()) : "", band, stops, run));
         Ref<EntityStore> ref = player.getReference();
-        if (ref == null || !ref.isValid() || ref.getStore() != store || ownedBy(id) != null) return;
-        COMING.put(id, make(id, 0, outside(store, ref)));
+        if (ref == null || !ref.isValid() || ref.getStore() != store || h != null && h.expect()) return;
+        COMING.put(id, make(id, 0, outside(store, ref)).thenApply(x -> {
+            x.expect();
+            return x;
+        }));
+    }
+
+    /** His home as it stands, kept for him, or another one put up. */
+    private static CompletableFuture<Home> home(UUID id, Outside from) {
+        Home there = ownedBy(id);
+        return there != null && there.expect() ? CompletableFuture.completedFuture(there) : make(id, 0, from);
     }
 
     private static CompletableFuture<Home> make(UUID id, int stage, Outside from) {
@@ -223,10 +232,9 @@ final class Homes {
             back(player, land);
             return;
         }
-        Home there = ownedBy(id);
-        if (coming == null) coming = there != null ? CompletableFuture.completedFuture(there) : make(id, 0, outside(ref.getStore(), ref));
+        Outside from = outside(ref.getStore(), ref);
         WAITING.add(id);
-        coming.thenCompose(h -> h.enter(player)).whenComplete((v, ex) -> {
+        (coming == null ? home(id, from) : coming.thenCompose(h -> h.expect() ? CompletableFuture.completedFuture(h) : make(id, 0, from))).thenCompose(h -> h.enter(player)).whenComplete((v, ex) -> {
             WAITING.remove(id);
             if (ex == null) return;
             Quiet.once("coming home from a journey", ex);
@@ -313,12 +321,9 @@ final class Homes {
         if (Checks.running(id)) return "A check is running: /rpg stop ends it first.";
         if (!WAITING.add(id)) return "The way home is opening already.";
         Home there = ownedBy(id);
-        if (there != null && stage == 0) {                       // it still stands from the last visit
-            there.enter(player).whenComplete((v, ex) -> WAITING.remove(id));
-            return null;
-        }
-        if (there != null) close(there);
-        make(id, stage, outside(store, ref)).thenCompose(h -> h.enter(player)).whenComplete((v, ex) -> {
+        if (there != null && stage > 0) close(there);           // a tester wants another stage: this one goes
+        Outside from = outside(store, ref);
+        (stage > 0 ? make(id, stage, from) : home(id, from)).thenCompose(h -> h.enter(player)).whenComplete((v, ex) -> {
             WAITING.remove(id);
             if (ex == null) return;
             Quiet.once("going home", ex);
@@ -358,8 +363,10 @@ final class Homes {
         }
     }
 
-    /** Forgets the homes whose worlds are gone. */
+    /** Takes away the homes nobody has been in for a while, and forgets those whose worlds are gone. */
     static void sweep() {
+        long now = System.currentTimeMillis();
+        for (Home h : List.copyOf(OPEN.values())) if (h.spent(now)) close(h);
         OPEN.values().removeIf(h -> !h.world.isAlive() || Universe.get().getWorld(h.world.getName()) == null);
     }
 }
