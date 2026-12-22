@@ -1,0 +1,268 @@
+package dev.fragment.rpg.world;
+
+import com.google.gson.JsonParser;
+import dev.fragment.rpg.home.HomeBook;
+import dev.fragment.rpg.home.HomePlan;
+import dev.fragment.rpg.rules.sim.Fixtures;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+
+/** Home, the Near End, on paper: the record of runs it grows by, and its five stages as tools/home.py drew them. How it stands in a world is HomeCheck's (tools/boot/boot_here.py home). */
+class HomeTest {
+    private static final HomePlan PLAN = HomePlan.load();
+    /** What has no body that would stop a foot, by its name: the same guess the boot here makes of the game's blocks. */
+    private static final Pattern OPEN = Pattern.compile("^(Empty|water)$|Plant|Grass_|Flower|Torch|Candle|Lamp|Lantern|Rubble|Deco|Fire|Smoke|Vine|Bush|Banner|Fence|Sign|Fragment_Rpg_Gl|Food|_Flap");
+    private static final List<List<String>> BANDS = List.of(List.of(), List.of("Otto", "Hester", "Quince", "Cobb"), List.of("Nell", "Barnaby", "Yarrow", "Linnet"), List.of("Kit", "Amos", "Otto", "Cobb"));
+
+    /** Everything of ours at a stage, the game's own prefabs left out: a cell that was cleared is not in it. */
+    private static Map<HomePlan.Cell, HomePlan.Block> cells(int stage) {
+        Map<HomePlan.Cell, HomePlan.Block> all = new HashMap<>();
+        for (HomePlan.Piece p : PLAN.pieces()) {
+            HomePlan.Cell at = p.where(stage, 0);
+            if (at != null) p.cells().forEach((c, b) -> all.put(new HomePlan.Cell(c.x() + at.x(), c.y() + at.y(), c.z() + at.z()), b));
+        }
+        all.putAll(PLAN.own(stage));
+        all.values().removeIf(HomePlan.Block::nothing);
+        return all;
+    }
+
+    private static boolean solid(Map<HomePlan.Cell, HomePlan.Block> all, int x, int y, int z) {
+        HomePlan.Block b = all.get(new HomePlan.Cell(x, y, z));
+        return b != null && (!OPEN.matcher(b.name()).find() || b.name().startsWith("Soil_") || b.name().endsWith("_Full"));
+    }
+
+    /** Where feet get to from the gate, a block up or two down at a time. */
+    private static Set<HomePlan.Cell> walked(Map<HomePlan.Cell, HomePlan.Block> all) {
+        HomePlan.Spot s = PLAN.spot("arrive");
+        HomePlan.Cell a = new HomePlan.Cell((int) Math.floor(s.x()), (int) s.y(), (int) Math.floor(s.z()));
+        Set<HomePlan.Cell> seen = new HashSet<>(Set.of(a));
+        ArrayDeque<HomePlan.Cell> open = new ArrayDeque<>(seen);
+        while (!open.isEmpty()) {
+            HomePlan.Cell p = open.poll();
+            for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) for (int up = 1; up >= -2; up--) {
+                int x = p.x() + d[0], y = p.y() + up, z = p.z() + d[1];
+                if (solid(all, x, y, z) || solid(all, x, y + 1, z) || !solid(all, x, y - 1, z) || up == 1 && solid(all, p.x(), p.y() + 2, p.z())) continue;
+                HomePlan.Cell n = new HomePlan.Cell(x, y, z);
+                if (seen.add(n)) open.add(n);
+                break;
+            }
+        }
+        return seen;
+    }
+
+    private static boolean near(Set<HomePlan.Cell> seen, double x, double y, double z, int reach) {
+        for (int dx = -reach; dx <= reach; dx++) for (int dz = -reach; dz <= reach; dz++) for (int dy = -1; dy <= 1; dy++) {
+            if (seen.contains(new HomePlan.Cell((int) Math.floor(x) + dx, (int) Math.floor(y) + dy, (int) Math.floor(z) + dz))) return true;
+        }
+        return false;
+    }
+
+    // ---- the record
+
+    @Test
+    void aLostRunIsAStepAWonOneTwoAndNoneCountsTwice() {
+        HomeBook b = new HomeBook();
+        assertTrue(b.add(new HomeBook.Walked(false, false, "", List.of("Otto", "Hester"), 7, 11)));
+        assertFalse(b.add(new HomeBook.Walked(false, false, "", List.of("Otto", "Hester"), 7, 11)), "the same run again");
+        assertTrue(b.add(new HomeBook.Walked(true, true, "Otto", List.of("Otto", "Kit"), 30, 12)));
+        assertEquals(3, b.steps());
+        assertEquals(1, b.steps(1));
+        assertEquals(1, b.won());
+        assertEquals(List.of("Otto", "Kit"), b.band());
+        assertEquals(0, b.seen());
+        b.seeAll();
+        HomeBook r = HomeBook.read(JsonParser.parseString(b.write().toString()).getAsJsonObject());
+        assertEquals(b.runs(), r.runs(), "written down and read back");
+        assertEquals(2, r.seen());
+        assertEquals(List.of("Otto"), r.brought());
+        assertEquals(new HomeBook().runs(), HomeBook.read(JsonParser.parseString("{}").getAsJsonObject()).runs(), "an empty file is a home on its first day");
+    }
+
+    @Test
+    void aWonRunBringsTheThingOfSomebodyWhoWalkedUntilTheShelfIsFull() {
+        HomeBook b = new HomeBook();
+        List<String> all = PLAN.everybody();
+        assertEquals("Nell", b.brings(List.of("Nell", "Kit"), all));
+        for (int i = 0; i < all.size(); i++) {
+            String who = b.brings(List.of("Nell", "Kit"), all);
+            assertFalse(who.isEmpty());
+            assertFalse(b.brought().contains(who), who + " twice");
+            b.add(new HomeBook.Walked(true, false, who));
+        }
+        assertEquals("Kit", b.runs().get(1).brought());
+        assertEquals("Tally", b.runs().getLast().brought(), "his name comes last");
+        assertEquals("", b.brings(List.of("Nell", "Kit"), all), "the shelf is full");
+    }
+
+    @Test
+    void theStagesComeByTheirSteps() {
+        assertEquals(5, PLAN.stages().size());
+        assertEquals(List.of(0, 2, 5, 10, 16), PLAN.stages().stream().map(HomePlan.Stage::steps).toList());
+        assertEquals(1, PLAN.reached(0));
+        assertEquals(2, PLAN.left(0));
+        assertEquals(1, PLAN.reached(1));
+        assertEquals(1, PLAN.left(1));
+        assertEquals(2, PLAN.reached(2));
+        assertEquals(3, PLAN.left(2));
+        assertEquals(5, PLAN.reached(99));
+        assertEquals(0, PLAN.left(99));
+        for (int s = 1; s < 5; s++) {
+            int next = s + 1, left = 1;
+            List<HomePlan.Piece> comes = PLAN.pieces().stream().filter(p -> p.drift() != null && p.from() == next).toList();
+            assertEquals(1, comes.size(), "one large thing moors at stage " + next);
+            HomePlan.Cell far = comes.getFirst().where(s, 3), near = comes.getFirst().where(s, left), there = comes.getFirst().where(next, 0);
+            assertNotNull(near, "it is seen before it comes");
+            assertTrue(away(far, there) > away(near, there) && away(near, there) > 9, "and nearer with each run");
+            assertNull(comes.getFirst().where(s - 1, left), "but not two stages before");
+        }
+    }
+
+    private static double away(HomePlan.Cell a, HomePlan.Cell b) {
+        return Math.hypot(a.x() - b.x(), a.z() - b.z());
+    }
+
+    // ---- the place
+
+    @Test
+    void thePlanIsWhatItsScriptWrites() throws Exception {
+        Process p;
+        try {
+            p = new ProcessBuilder("python3", "tools/home.py", "check").directory(Fixtures.root().toFile()).redirectErrorStream(true).start();
+        } catch (IOException e) {
+            assumeTrue(false, "no python3 on the path");
+            return;
+        }
+        p.getOutputStream().close();
+        String out = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        assertTrue(p.waitFor(180, TimeUnit.SECONDS));
+        assertEquals(0, p.exitValue(), out);
+    }
+
+    @Test
+    void whoeverWalkedLastSitsAtTheFireAndNobodyIsThereTwice() {
+        for (int s = 1; s <= 5; s++) for (List<String> band : BANDS) {
+            List<HomePlan.Person> all = PLAN.people(s, band);
+            assertEquals(all.size(), all.stream().map(HomePlan.Person::who).distinct().count(), "nobody twice at stage " + s);
+            List<String> sit = all.stream().filter(p -> p.does().equals("sit")).map(HomePlan.Person::who).toList();
+            assertEquals(Set.copyOf(band.isEmpty() ? PLAN.band() : band), Set.copyOf(sit), "stage " + s);
+            assertTrue(all.stream().anyMatch(p -> p.who().equals("Tally") && !p.does().equals("sit")), "Tally keeps the gate");
+            for (HomePlan.Person p : all) assertTrue(p.lines().size() >= 3, p.who() + " has something to say");
+        }
+        assertEquals(11, PLAN.people(5, List.of()).size(), "in the end everybody is home");
+        Set<String> names = new HashSet<>(PLAN.everybody());
+        for (HomePlan.Person p : PLAN.people(5, List.of())) assertTrue(names.remove(p.who()), p.who());
+        assertTrue(names.isEmpty(), names::toString);
+    }
+
+    @Test
+    void everybodyStandsOnGroundAndEverythingCanBeWalkedTo() {
+        List<String> out = new ArrayList<>();
+        for (int s = 1; s <= 5; s++) {
+            Map<HomePlan.Cell, HomePlan.Block> all = cells(s);
+            Set<HomePlan.Cell> seen = walked(all);
+            for (List<String> band : BANDS) for (HomePlan.Person p : PLAN.people(s, band)) {
+                int x = (int) Math.floor(p.x()), y = (int) Math.floor(p.y()), z = (int) Math.floor(p.z());
+                if (!solid(all, x, y - 1, z)) out.add("stage " + s + ": " + p.who() + " stands over nothing");
+                if (solid(all, x, y, z) || solid(all, x, y + 1, z)) out.add("stage " + s + ": " + p.who() + " stands in something");
+                if (!near(seen, p.x(), p.y(), p.z(), 2)) out.add("stage " + s + ": nobody gets to " + p.who());
+            }
+            for (Map.Entry<String, HomePlan.Goal> g : PLAN.goals(s).entrySet()) if (!near(seen, g.getValue().x(), g.getValue().y(), g.getValue().z(), 1)) out.add("stage " + s + ": nobody gets to the " + g.getKey());
+            HomePlan.Spot gate = PLAN.spot("gate");
+            if (!near(seen, gate.x(), gate.y(), gate.z() - 8, 1)) out.add("stage " + s + ": nobody gets out through the gate");
+            for (int n = 2; n <= 5; n++) {
+                HomePlan.Spot a = PLAN.maybe("arrive:" + n);
+                assertNotNull(a, "one looks at what comes in");
+                if (!near(seen, a.x(), a.y(), a.z(), 0)) out.add("stage " + s + ": nobody can stand where one comes in to see stage " + n);
+            }
+        }
+        assertTrue(PLAN.goals(5).size() >= 16);
+        assertTrue(out.isEmpty(), () -> String.join("\n", out));
+    }
+
+    @Test
+    void theStonesLieInTheGroundFromTheFireToTheGateAndOnOutAlongTheRoad() {
+        List<HomePlan.Stone> path = PLAN.path();
+        assertTrue(path.size() >= 60, "room for many runs: " + path.size());
+        assertEquals(path.size(), path.stream().map(HomePlan.Stone::at).distinct().count());
+        assertTrue(Math.hypot(path.getFirst().at().x() - PLAN.spot("fire").x(), path.getFirst().at().z() - PLAN.spot("fire").z()) < 4.5, "the first lies at the fire");
+        for (int s = 1; s <= 5; s++) {
+            Map<HomePlan.Cell, HomePlan.Block> all = cells(s);
+            for (HomePlan.Stone p : path) {
+                HomePlan.Cell c = p.at();
+                assertNotNull(all.get(c), "stage " + s + ": a stone at " + c + " would lie on nothing");
+                assertEquals(p.step(), all.get(c).name().endsWith("_Stairs"), "a stair where there is a stair: " + c);
+                assertFalse(solid(all, c.x(), c.y() + 1, c.z()), "something stands on the stone at " + c);
+            }
+        }
+        assertEquals("Rock_Slate_Brick_Smooth", HomeBlocks.stone(new HomeBook.Walked(false, false, ""), false));
+        assertEquals("Rock_Marble_Brick_Stairs", HomeBlocks.stone(new HomeBook.Walked(true, false, ""), true));
+        assertEquals("Rock_Gold_Brick_Smooth", HomeBlocks.stone(new HomeBook.Walked(true, true, ""), false));
+    }
+
+    @Test
+    void theShelfHasAnEmptyPlaceForEverybodysThing() {
+        assertEquals(11, PLAN.shelf().size());
+        assertEquals(11, PLAN.everybody().size());
+        Set<String> empty = new HashSet<>();
+        for (int s = 1; s <= 5; s++) for (String who : PLAN.everybody()) {
+            HomePlan.Cell c = PLAN.place(who);
+            assertNotNull(PLAN.thing(who), who);
+            assertTrue(solid(cells(s), c.x(), c.y() - 1, c.z()), "a board under " + who + "'s");
+            assertTrue(solid(cells(s), c.x(), c.y(), c.z() + 1), "a wall behind it");
+            empty.add(PLAN.own(s).get(c).name());
+        }
+        assertEquals(1, empty.size(), "every empty place looks the same: " + empty);
+    }
+
+    @Test
+    void theLampTurnsInItsOwnPlace() {
+        assertNull(PLAN.lamp(2));
+        HomePlan.Lamp l = PLAN.lamp(3);
+        assertNotNull(l);
+        assertEquals(8, l.round().size());
+        for (int s = 3; s <= 5; s++) for (List<HomePlan.Cell> column : l.round()) for (HomePlan.Cell c : column) {
+            assertEquals(l.dark(), cells(s).get(c).name(), "the drum is shut until it turns");
+        }
+        for (int i = 0; i < 8; i++) assertEquals(1, Math.abs(l.round().get(i).getFirst().x() - l.round().get((i + 1) % 8).getFirst().x()) + Math.abs(l.round().get(i).getFirst().z() - l.round().get((i + 1) % 8).getFirst().z()), "side by side");
+    }
+
+    @Test
+    void everyNameIsTheGames() {
+        assumeTrue(Kept.folder() != null && Kept.drawn() != null, "the game's names are not kept here");
+        Kept b = Paper.of(Paper.kept().getFirst()).b;
+        Set<String> names = new HashSet<>(), wrong = new HashSet<>();
+        for (int s = 1; s <= 5; s++) for (HomePlan.Block k : cells(s).values()) names.add(k.name());
+        for (String who : PLAN.everybody()) names.add(PLAN.thing(who).name());
+        names.addAll(List.of(PLAN.lamp(3).lit(), PLAN.lamp(3).dark()));
+        for (boolean won : new boolean[]{true, false}) for (boolean step : new boolean[]{true, false}) names.add(HomeBlocks.stone(new HomeBook.Walked(won, false, ""), step));
+        for (boolean step : new boolean[]{true, false}) names.add(HomeBlocks.stone(new HomeBook.Walked(true, true, ""), step));
+        for (String n : names) if (!n.equals("water") && !n.startsWith("Fragment_Rpg_") && b.index(n) < 0) wrong.add(n);
+        assertTrue(wrong.isEmpty(), wrong::toString);
+    }
+
+    @Test
+    void itFitsIntoAWorld() {
+        for (int s = 1; s <= 5; s++) for (HomePlan.Cell c : cells(s).keySet()) {
+            assertTrue(c.y() + HomeBlocks.GROUND > 40 && c.y() + HomeBlocks.GROUND < 260, "too deep or too high: " + c);
+            assertTrue(Math.abs(c.x()) < 120 && Math.abs(c.z()) < 120, "too far out: " + c);
+        }
+    }
+}

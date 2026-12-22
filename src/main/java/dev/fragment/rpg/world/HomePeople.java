@@ -5,6 +5,7 @@ import com.hypixel.hytale.component.RemoveReason;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.math.vector.Rotation3f;
 import com.hypixel.hytale.server.core.entity.nameplate.Nameplate;
+import com.hypixel.hytale.server.core.modules.entity.component.Intangible;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
@@ -29,16 +30,18 @@ final class HomePeople {
     static final double NEAR = 3.2, GONE = 5.5;
     static final long QUIET = 20_000;
 
-    /** What someone does, in the order it is looked for: the band's clips by their role (heroes.json). */
+    /** What someone does there, one after another: the band's clips by their role (heroes.json). */
     private static final Map<String, String[]> DOES = Map.of(
             "guard", new String[]{"watch", "idle"},
-            "watch", new String[]{"watch", "idle"},
-            "dice", new String[]{"talk", "idle"},
-            "cook", new String[]{"stir", "watch"},
-            "chop", new String[]{"watch", "idle"},
+            "watch", new String[]{"watch"},
+            "dice", new String[]{"talk", "watch"},
+            "cook", new String[]{"watch", "talk"},
+            "chop", new String[]{"idle", "watch"},
             "read", new String[]{"talk", "watch"},
             "sit", new String[]{"sit"},
-            "talk", new String[]{"talk"});
+            "talk", new String[]{"talk", "watch"});
+    /** So long somebody goes on with one of them, ms, and up to so much longer. */
+    private static final long GOES_ON = 9000, MORE = 7000;
 
     /** One of them, as they stand in the world. */
     static final class Body {
@@ -46,8 +49,8 @@ final class HomePeople {
         final Vector3d at;
         final float yaw;
         Ref<EntityStore> ref;
-        private int line;
-        private long spoke;
+        private int line, turn;
+        private long spoke, next;
         private boolean turned;
 
         Body(HomePlan.Person is) {
@@ -117,6 +120,7 @@ final class HomePeople {
             return false;
         }
         Battle.hold(store, b.ref);
+        store.putComponent(b.ref, Intangible.getComponentType(), Intangible.INSTANCE);       // no blow finds them, as in a fight
         Battle.turn(store, b.ref, b.yaw);
         store.ensureAndGetComponent(b.ref, Nameplate.getComponentType()).setText(b.is.who());
         return true;
@@ -131,9 +135,11 @@ final class HomePeople {
         return null;
     }
 
-    /** Back to what they do there. */
+    /** Back to what they do there, or on to the next of it. */
     private void busy(Store<EntityStore> store, Body b) {
-        Look.Clip c = clip(b, DOES.getOrDefault(b.is.does(), new String[]{b.is.does()}));
+        String[] does = DOES.getOrDefault(b.is.does(), new String[]{b.is.does()});
+        Look.Clip c = clip(b, does[b.turn++ % does.length], does[0]);
+        b.next = System.currentTimeMillis() + GOES_ON + (long) (Math.random() * MORE);
         if (c != null) ClipCue.play(store, b.ref, c);
     }
 
@@ -182,6 +188,8 @@ final class HomePeople {
                 b.turned = false;
                 if (b.sits()) continue;
                 Battle.turn(store, b.ref, b.yaw);
+                busy(store, b);
+            } else if (!b.turned && !b.sits() && b.next > 0 && now > b.next) {
                 busy(store, b);
             }
         }

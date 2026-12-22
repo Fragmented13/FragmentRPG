@@ -1,0 +1,61 @@
+{
+  "Parent": "Rpg_Hero",
+  "Model": "Characters/Player.blockymodel",
+  "Texture": "Characters/Player_Textures/Player_Muscular_Greyscale.png",
+  "GradientSet": "Skin",
+  "GradientId": "16",
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "DefaultAttachments": [
+    {
+      "Model": "Characters/Body_Attachments/Faces/Player_Face_Detached.blockymodel",
+      "Texture": "Characters/Body_Attachments/Faces/Faces_Detached_Textures/Face.png",
+      "GradientSet": "Skin",
+      "GradientId": "16"
+    },
+    {
+      "Model": "Characters/Body_Attachments/Ears/Ears1.blockymodel",
+      "Texture": "Characters/Body_Attachments/Ears/Ears.png",
+      "GradientSet": "Skin",
+      "GradientId": "16"
+    },
+    {
+      "Model": "Characters/Body_Attachments/Mouths/Mouth1.blockymodel",
+      "Texture": "Characters/Body_Attachments/Mouths/Mouth1_Textures/Default_Greyscale.png",
+      "GradientSet": "Skin",
+      "GradientId": "16"
+    },
+    {
+      "Model": "Cosmetics/Undertops/LongSleeveShirt.blockymodel",
+      "Texture": "Cosmetics/Undertops/LongSleeveShirt_Textures/Goldtrim_Greyscale.png",
+      "GradientSet": "Fantasy_Cotton_Dark",
+      "GradientId": "BlueDark"
+    },
+    {
+      "Model": "Cosmetics/Overpants/Dress.blockymodel",
+      "Texture": "Cosmetics/Overpants/Dress_Textures/Tribal_Dress_Greyscale.png",
+      "GradientSet": "Fantasy_Cotton",
+      "GradientId": "Blue"
+    },
+    {
+      "Model": "Cosmetics/Shoes/Boots_Long.blockymodel",
+      "Texture": "Cosmetics/Shoes/Boots_Long_Textures/Leather_Greyscale.png",
+      "GradientSet": "Faded_Leather",
+      "GradientId": "BrownDark"
+    },
+    {
+      "Model": "Cosmetics/Overtops/Overtops_Long_Waist_Sleeve.blockymodel",
+      "Texture": "Cosmetics/Overtops/Overtops_Long_Sleeve_Waist_Sleeve/Gold_Trim_Greyscale.png",
+      "GradientSet": "Fantasy_Cotton_Dark",
+      "GradientId": "BlueDark"
+    },
+    {
+      "Model": "NPC/FragmentRPG/Heroes/KeeperHood.blockymodel",
+      "Texture": "NPC/FragmentRPG/Heroes/KeeperHood.png"
+    },
+    {
+      "Model": "Items/Back/Cape_Long.blockymodel",
+      "Texture": "NPC/FragmentRPG/Heroes/KeeperCape.png"
+    }
+  ]
+}

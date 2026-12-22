@@ -20,9 +20,12 @@ import com.hypixel.hytale.server.core.universe.world.spawn.GlobalSpawnProvider;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.universe.world.storage.GetChunkFlags;
 import com.hypixel.hytale.server.core.util.EventTitleUtil;
+import com.hypixel.hytale.protocol.InteractionType;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import dev.fragment.rpg.home.HomeBook;
 import dev.fragment.rpg.home.HomePlan;
 import org.joml.Vector3d;
+import org.joml.Vector3i;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -322,6 +325,7 @@ final class Home {
         become(n, plan.left(steps), book.runs(), slowly);
         book.seeAll();
         Homes.keep(owner, book);
+        if (slowly) heard(higher ? "wall up" : null);
         if (higher) {
             people.news("grown");
             tell("The Near End has grown", plan.stage(n).line());
@@ -329,6 +333,18 @@ final class Home {
             tell("Something has come home", brought.getLast().equals("Tally") ? "It is Tally's name. It stands on the shelf." : "It is " + brought.getLast() + "'s. It stands on the shelf.");
         } else if (left > 0) {
             tell(fresh.isEmpty() || !fresh.getLast().won() ? "A stone for this run" : "A white stone for this run", next());
+        }
+    }
+
+    /** What is heard of it: a stone set down, a thing put on the shelf, or something large that comes in and ties up. The sounds are the fight's own (look.json, sounds). */
+    private void heard(String form) {
+        for (Walker w : walkers.values()) {
+            if (form == null) {
+                w.ears.role("stations", "sharpen");
+                continue;
+            }
+            for (long ms : new long[]{0, 2600, 5200}) later(ms, () -> w.ears.role("forms", form));
+            later(MOORS_MS + 200, () -> w.ears.role("level"));
         }
     }
 
@@ -487,6 +503,28 @@ final class Home {
     private void unhang(Store<EntityStore> store) {
         for (Ref<EntityStore> l : words.values()) Label.take(store, l);
         words.clear();
+    }
+
+    /** What the game itself may do with a block here: one sits on a chair and opens a door. Anything else would keep something in a place that is not kept (a chest, a bench, a bed). */
+    private static final java.util.Set<String> LEFT = java.util.Set.of("Block_Seat", "Door", "Door_Horizontal");
+
+    boolean leaves(Vector3i at) {
+        int id = new Cells(world).id(at.x, at.y, at.z);
+        BlockType t = id <= 0 ? null : BlockType.getAssetMap().getAsset(id);
+        if (t == null) return true;
+        String use = t.getInteractions().get(InteractionType.Use);
+        return use == null || LEFT.contains(use);
+    }
+
+    /** F on something that is only looked at here: whose it is, the keeper knows. */
+    void used(PlayerRef player, Vector3i at) {
+        String name = Cells.name(new Cells(world).id(at.x, at.y, at.z));
+        if (name == null || !walkers.containsKey(player.getUuid())) return;
+        List<String> all = plan.everybody();
+        String whose = all.get(Math.floorMod(at.x * 31 + at.z * 17 + at.y, all.size()));
+        boolean his = whose.equals("Tally");
+        if (name.contains("Chest")) Speech.of(player).say("Tally", his ? "That one is mine. There is nothing in it. I looked." : "That one is " + whose + "'s. I keep the keys.", 0);
+        else if (name.contains("Bed")) Speech.of(player).say("Tally", his ? "That is my bed. I am never in it." : "That is " + whose + "'s bed. Ask first.", 0);
     }
 
     /** The hour of the day, at once, for everybody here. */

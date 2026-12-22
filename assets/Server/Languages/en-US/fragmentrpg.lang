@@ -26,6 +26,7 @@ hero.nell.name = Nell
 hero.otto.name = Otto
 hero.kit.name = Kit
 hero.amos.name = Amos
+hero.tally.name = Tally
 item.rpg_shield_daisy.name = Nell's shield
 # end of the band's people
 input.use.name = FragmentRPG: use

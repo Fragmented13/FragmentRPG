@@ -100,13 +100,16 @@ class HeroesTest {
         JsonObject pieces = json(Path.of("tools/heroes_wardrobe.json")).getAsJsonObject("pieces");
         Set<String> made = new HashSet<>(Set.of("Rpg_Hero.json"));
         assertEquals("Player", json(MODELS.resolve("Rpg_Hero.json")).get("Parent").getAsString());
-        for (Map.Entry<String, JsonElement> cls : DATA.getAsJsonObject("heroes").entrySet()) {
+        List<Map.Entry<String, JsonElement>> all = new ArrayList<>(DATA.getAsJsonObject("heroes").entrySet());
+        all.addAll(DATA.getAsJsonObject("others").entrySet());
+        for (Map.Entry<String, JsonElement> cls : all) {
+            boolean other = DATA.getAsJsonObject("others").has(cls.getKey());
             for (JsonElement e : cls.getValue().getAsJsonObject().getAsJsonArray("people")) {
                 JsonObject p = e.getAsJsonObject(), skin = p.getAsJsonObject("skin");
                 String name = p.get("name").getAsString(), tone = skin.get("bodyCharacteristic").getAsString().split("\\.")[1];
                 made.add(Heroes.role(name) + ".json");
                 int age = p.get("age").getAsInt();
-                assertTrue(age >= 21 && age <= 35, name + " is " + age + ": grown people, on the younger side (Angel, Dec 21)");
+                if (!other) assertTrue(age >= 21 && age <= 35, name + " is " + age + ": grown people, on the younger side (Angel, Dec 21)");
                 JsonObject model = json(MODELS.resolve(Heroes.role(name) + ".json")), role = json(ROLES.resolve(Heroes.role(name) + ".json"));
                 assertEquals("Rpg_Hero", model.get("Parent").getAsString());
                 assertEquals(tone, model.get("GradientId").getAsString(), name + "'s skin");
@@ -132,7 +135,9 @@ class HeroesTest {
                 assertEquals(want, worn, name + " wears what heroes.json says (run tools/heroes_rpg.py)");
                 assertEquals(Heroes.role(name), role.get("Appearance").getAsString());
                 assertEquals("fragmentrpg.hero." + name.toLowerCase() + ".name", role.get("NameTranslationKey").getAsString());
-                assertEquals(p.get("right").getAsString(), role.getAsJsonArray("HotbarItems").get(0).getAsString());
+                assertEquals(p.has("right"), role.has("HotbarItems"), name);
+                if (p.has("right")) assertEquals(p.get("right").getAsString(), role.getAsJsonArray("HotbarItems").get(0).getAsString());
+                else assertTrue(other, name + " of the band holds nothing");
                 assertEquals(p.has("left"), role.has("OffHandItems"), name);
                 if (p.has("left")) {
                     assertEquals(p.get("left").getAsString(), role.getAsJsonArray("OffHandItems").get(0).getAsString());
@@ -147,6 +152,7 @@ class HeroesTest {
         }
         String lang = Files.readString(Path.of("assets/Server/Languages/en-US/fragmentrpg.lang"));
         for (Heroes.Person p : BAND.all()) assertTrue(lang.contains("\nhero." + p.name().toLowerCase() + ".name = " + p.name() + "\n"), p.name());
+        assertTrue(lang.contains("\nhero.tally.name = Tally\n"));
     }
 
     private static JsonElement piece(JsonObject pieces, String key) {
@@ -162,6 +168,7 @@ class HeroesTest {
             JsonArray a = json(MODELS.resolve(p.look().role() + ".json")).getAsJsonArray("DefaultAttachments");
             for (JsonElement e : a) named.add(e.getAsJsonObject());
         }
+        for (JsonElement e : json(MODELS.resolve(Heroes.role("Tally") + ".json")).getAsJsonArray("DefaultAttachments")) named.add(e.getAsJsonObject());
         for (Map.Entry<String, JsonElement> i : DATA.getAsJsonObject("items").entrySet()) if (i.getValue().isJsonObject()) named.add(json(ITEMS.resolve(i.getKey() + ".json")));
         Set<String> models = new HashSet<>();
         for (JsonObject o : named) {
@@ -172,7 +179,7 @@ class HeroesTest {
                 if (f.equals("Model")) models.add(path);
             }
         }
-        assertEquals(3, models.size(), "a hat, a quiver and a shield: " + models);
+        assertEquals(4, models.size(), "a hat, a quiver, a shield and the keeper's hood: " + models);
         for (String m : models) {
             JsonObject root = json(Path.of("assets/Common", m)).getAsJsonArray("nodes").get(0).getAsJsonObject();
             assertTrue(Set.of("Head", "Chest", "L-Attachment").contains(root.get("name").getAsString()), m);
