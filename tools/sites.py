@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""Draws what stands at each kind of stop and writes it to src/main/resources/rpg/sites.json, a step a line: python3 tools/sites.py.
+Every clearing lies the same way: the road comes in from the west and leaves by the east, a fight is seen from the south. put(what,
+right, ahead, face): right is south, ahead is east, in blocks from the middle; "@role" is the land's own dress (rpg/lands.json), "#name"
+one of the builds drawn in letters below (rows from north to south, layers from the ground up). world/SitePlans.java reads it."""
+import json, os
+
+import tower
+
+B, S = {}, {}
+
+
+def build(name, middle, keys, layers, low=1):
+    B[name] = {"middle": middle, "low": low, "keys": keys, "layers": layers}
+
+
+def put(what, r, a, face=None, **k):
+    s = {"put": what, "at": [r, a]}
+    if face:
+        s["face"] = face
+    s.update(k)
+    return s
+
+
+def scatter(what, n, near, far, r=0, a=0, high=None):
+    s = {"scatter": what, "n": n, "at": [r, a], "use": [near, far]}
+    if high is not None:
+        s["high"] = high
+    return s
+
+
+def site(name, steps, like=None, stand=None, **places):
+    o = {}
+    if like:
+        o["like"] = like
+    if stand:
+        o["stand"] = stand
+    o["steps"] = steps
+    if places:
+        o["places"] = {k.replace("__", ":"): v for k, v in places.items()}
+    S[name] = o
+
+
+FIRE, POT, GLOW, GLINT = "Fragment_Rpg_Fire", "Fragment_Rpg_Pot", "Fragment_Rpg_Glow", "Fragment_Rpg_Glint"
+
+# ------------------------------------------------------------------------------------------------ builds
+build("felled", [1, 6], {"B": "@bark", "m": "@moss", "f": "@mushroom", "r": "@bark"}, [
+    ["r BBBBBBBBBBBB", "BBBBBBBBBBBBBB", "rr            "],
+    ["BBBBBBBBBBBBB ", "BBBBBBBBBBBB  ", " r            "],
+    ["BBmm fm  m    ", "BB  m   mf    "],
+    [" r            ", "r             "]])
+build("blocked", [4, 0], {"B": "@bark", "m": "@moss", "f": "@mushroom"}, [
+    ["B ", "BB", "BB", "BB", "BB", "BB", "BB", "BB", " B"],
+    ["B ", "BB", "BB", "BB", "BB", "BB", "BB", "B ", "  "],
+    ["  ", "m ", " B", "fm", " m", "Bm", "m ", "  ", "  "],
+    ["  ", "  ", " B", "  ", "  ", "  ", "  ", "  ", "  "]])
+build("ruinwall", [0, 8], {"W": "@brick", "H": "@half", "S": "@smooth", "v": "@moss"}, [
+    ["WWWWWWWWWWWWWWWWW", "H   W    H  H W  "],
+    ["WWWWW  WWWWW WWWW", "    W         W  "],
+    ["WWWWW  WWWWW  WWW", "    W         H  "],
+    ["WWWWWSSWWWW    WW", "    H            "],
+    [" WWWWWWWWH      W", ""],
+    ["  WWWv WH       v", ""],
+    ["  vWv  v         ", ""]])
+build("lookrock", [1, 2], {"W": "@wild", "h": "@half", "m": "@moss"}, [
+    [" WWW ", "WWWWW", "WWWW ", " hW  "],
+    [" WWW ", " WWWW", "  W  "],
+    [" m   ", "     "]])
+build("lookout", [1, 1], {"P": "@plank", "b": "@beam", "F": "@fence", "L": "@ladder@S", "x": "Furniture_Flag_Small_Red", "l": "@lantern", "B": "@barrel"}, [
+    ["b b", "   ", "bbb", " L "], ["b b", "   ", "bbb", " L "], ["b b", "   ", "bbb", " L "],
+    ["PPP", "PPP", "PPP", " L "], ["FFF", "  F", "   "], ["x l", "   ", "   "]])
+build("post", [0, 0], {"b": "@beam", "l": "@lantern", "S": "@brick"}, [["S"], ["b"], ["b"], ["l"]])
+build("lamppost", [0, 0], {"F": "@fence", "l": "@lantern"}, [["F"], ["F"], ["l"]])
+build("banner", [0, 0], {"b": "@beam", "F": "@fence", "R": "Furniture_Human_Ruins_Banner@S"}, [["F"], ["F"], ["F"], ["F"], ["x"]] and [["b"], ["b"], ["b"], ["b"]])
+build("stall", [1, 2], {"b": "@beam", "P": "@plank", "R": "Cloth_Roof_Hide_Flat", "l": "@lantern", "B": "@barrel", "C": "@crate"}, [
+    ["b B b", "     ", "PPPPP"], ["b   b", "     ", "     "], ["b l b", "     ", "     "], ["RRRRR", "RRRRR", "RRRRR"]])
+build("brazier", [1, 1], {"S": "@brick", "h": "@half", "f": FIRE}, [[" h ", "hSh", " h "], ["   ", " S ", "   "], ["   ", " f ", "   "]])
+build("mineframe", [1, 2], {"b": "@beam", "l": "@lantern", "P": "@plankhalf"}, [
+    ["b   b", "b   b"], ["b   b", "b   b"], ["b   b", "b   b"], ["bbbbb", "bbbbb"], ["     ", "l   l"]])
+build("prop", [0, 1], {"b": "@beam"}, [["b b"], ["b b"], ["b b"], ["bbb"]])
+build("tower", [4, 4], {"W": "@brick", "S": "@smooth", "R": "@brick", "H": "@half", "P": "@plank", "N": "@stair@S", "s": "@stair@N", "B": "@brick", "L": "@lantern", "F": "Furniture_Flag_Orange"},
+      json.loads(tower.LAYERS))
+build("cairn", [1, 1], {"S": "@wild", "h": "@half", "c": "@candle"}, [[" S ", "SSS", " S "], [" h ", " Sh", "   "], ["   ", " c ", "   "]])
+build("dolmen", [1, 3], {"S": "@wild", "m": "@moss"}, [["SS   SS", "SS   SS", "SS   SS"], ["SS   SS", "SS   SS", "SS   SS"], ["SS   SS", " S   SS", "SS   S "], ["SSSSSSS", "SSSSSSS", "SSSSSS "], [" m  m  ", "  mm   ", ""]])
+build("hut", [2, 2], {"b": "@beam", "P": "@plank", "R": "Cloth_Roof_Hide_Flat", "h": "@plankhalf"}, [
+    ["bPPPb", "P   P", "P   P", "P   P", "b   b"], ["bPPPb", "P    ", "P   P", "P   P", "b   b"], ["bPPPb", "P   P", "P   P", "P   P", "bPPPb"], ["RRRRR", "RRRRR", "RRRRR", "RRRRR", "RRRRR"], ["     ", " RRR ", " RRR ", " RRR ", "     "]])
+
+# ------------------------------------------------------------------------------------------------ the gate
+site("gate", [
+    put("@gate.0", -6, 13, "S"), put("@gate.1", 6, 13, "S"), put("@lantern", -3, 11), put("@lantern", 3, 11),
+    put("@stone.0", -9, 6, "S"), put("@stone.1", 9, 6, "N"), put("@small.0", -10, 0, "S"), put("@small.1", 10, 0, "N"),
+    put("@small.2", -8, -6, "E"), put("@small.3", 8, -6, "W"), put("@small.4", -4, -10, "E"), put("@small.2", 4, -10, "N"),
+    scatter("@flower|@tuft|@flower", 16, 4, 9)], stand=[0, -6, "E"])
+
+# ------------------------------------------------------------------------------------------------ where a fight may be: open to the south, its scenery to the north
+OPEN = {"open": "", "at": [-7, -10, 17, 10], "high": 12}
+site("fight.log", [OPEN, put("#felled", -10, 0), put("@stump", -9, 9), put("@rocklet", 9, 9), put("@log", 8, -8, "S"),
+                   scatter("@fern|@bush|@mushroom", 12, 2, 7, -10, 0, -7), scatter("@flower|@tuft", 10, 7, 10)])
+site("fight.stones", [OPEN, put("@stone.0", -10, -7, "S"), put("@stone.1", -12, 0, "S"), put("@stone.2", -10, 7, "S"), put("@small.0", -8, -11, "E"), put("@small.1", -8, 11, "W"),
+                      put("@lantern", -9, 1), put("@small.2", 9, -9, "N"), scatter("@fern|@flower", 12, 2, 8, -10, 0, -7), scatter("@flower|@tuft", 10, 7, 10)])
+site("fight.wall", [OPEN, put("@ruin", -11, 0, "S"), scatter("@rubble", 8, 2, 7, -8, 0, -6), put("@rocklet", 9, 8), scatter("@fern|@tuft", 10, 7, 11)])
+site("fight.stream", [OPEN, {"water": "", "at": [-10, -13, -7, 13], "as": "@reed|@rubble|@reed"}, put("@log", -12, -5, "S"), put("@sapling", -13, 3), put("@rock", -15, 9), put("@rocklet", -6, 10),
+                      scatter("@fern|@flower|@bush", 14, 2, 7, -13, 0, -11), scatter("@flower|@tuft", 8, 7, 10)])
+site("fight.rocks", [OPEN, put("@rock", -13, -5, "S"), put("@mossrock", -12, 5, "S"), put("@rocklet", -8, 0), put("@rocklet", 9, -8), put("@sapling", -10, 11),
+                     scatter("@fern|@bush|@mushroom", 14, 3, 9, -12, 0, -7), scatter("@tuft|@flower", 8, 7, 10)])
+site("fight.graves", [OPEN] + [put("@grave", -9 + (k % 2), -8 + 3 * k, "S") for k in range(6)] + [put("@grave", -12, -6 + 4 * k, "S") for k in range(4)]
+     + [put("@dead", -13, 10), put("@lantern", -8, 0), put("#cairn", -11, -10), scatter("@fern|@mushroom|@bones", 10, 2, 8, -10, 0, -7), scatter("@tuft", 8, 7, 10)])
+
+# what the enemies are at: between the scenery and the seats
+site("doing.waiting", [], foe=[[0, 5, "W"], [-2.4, 4.2, "W"], [2.4, 4.2, "W"], [-1.2, 6.8, "W"], [1.6, 6.8, "W"], [-4, 6, "W"]])
+site("doing.eating", [put(FIRE, -6, 4), put("@log", -8, 4, "S"), put("@barrel", -7, 1), put("@crate", -7, 7), put("Deco_Trash_Eaten_Fish", -4, 6), put("@bones", -5, 2), put("Deco_Plate", -7, 7, up=1), put("Deco_Mug", -7, 1, up=1)],
+     foe=[[-4.3, 4.8, [-6, 4]], [-4.4, 2.6, [-6, 4]], [-5.6, 6, [-6, 4]], [-2.6, 5.8, [-6, 4]], [-2.4, 3, "W"], [-3.4, 1.2, [-6, 4]]])
+site("doing.asleep", [put("Deco_Campfire_Off", -5, 4), put("Furniture_Crude_Bed", -4, 1, "W"), put("Furniture_Crude_Bed", -6, 6, "E"), put("Furniture_Crude_Bed", -7, 2, "W"), put("Furniture_Crude_Bed", -3, 6, "E"),
+                      put("@barrel", -8, 5), put("@sack", -8, 4), put("@bones", -4, 3), {"scatter": "Wood_Sticks", "n": 5, "at": [-1, 0], "use": [2, 6], "high": 5}],
+     foe=[[-4, 0.5, "W"], [-6, 6.5, "E"], [-7, 1.5, "W"], [-3, 6.5, "E"], [-6.6, 4.4, "S"], [-2, 3.6, "S"]])
+site("doing.sharpening", [put("Bench_Weapon", -6, 5, "S"), put("@barrel", -7, 2), put("@crate", -7, 8), put("@stool", -5, 7), put("Deco_Iron_Stack", -7, 3), put("@lantern", -7, 8, up=1)],
+     foe=[[-4.4, 4.6, "N"], [-3.4, 7, [-6, 5]], [-2, 3.4, "W"], [-1, 6, "W"], [1.6, 5, "W"], [-5, 2, [-7, 3]]])
+site("doing.watching", [put("#lookrock", -7, 5), put("Furniture_Flag_Small_Red", -9, 8), put("@lantern", -5, 2)],
+     foe=[[-7, 5, "W", 2], [-2, 5, "W"], [1.4, 6.4, "W"], [2.6, 3.8, "W"], [-3.6, 7.4, "W"], [0, 3.4, "W"]])
+site("elite", [put("@warpost", -9, -9, "E"), put("@bones", -5, -5), put("@bones", 6, -7), put("@bigchest", -8, 9, "S", id="thing:find"), put(GLINT, -7, 9)])
+
+# ------------------------------------------------------------------------------------------------ the third stop of the second day, and the last of the third
+site("mini", [OPEN, put("@wonder", -19, 2, "S"), put("@rock", -10, -9), scatter("@fern|@bush|@mushroom", 18, 3, 10, -12, 0, -7), put("@lantern", -7, -7), put("@lantern", -7, 9), scatter("@flower|@tuft", 12, 7, 10)])
+site("mini.steppe", [OPEN, put("@wonder", -17, 0, "S"), scatter("@bones|Deco_Bone_Ribs|@rubble", 12, 2, 9, -9, 0, -6), put("@lantern", -8, -8), put("@lantern", -8, 8), scatter("@tuft|@flower", 14, 7, 10)])
+site("mini.stones", [OPEN, put("@great.0", -13, -9, "S"), put("@great.1", -15, 2, "S"), put("@great.2", -11, 12, "S"), scatter("@rubble", 14, 3, 9, -10, 0, -6), put("@lantern", -7, -4), put("@lantern", -7, 5)])
+site("boss", [{"open": "", "at": [-9, -13, 19, 13], "high": 14}, put("@great.0", -14, -9, "S"), put("@great.1", -17, 0, "S"), put("@great.2", -14, 9, "S"), put("@gate.0", -7, 17, "S"), put("@gate.1", 7, 17, "S"),
+              put("#brazier", -9, -5), put("#brazier", -9, 5), put("#brazier", 9, -10), put("#brazier", 9, 10), put("@small.0", 10, -14, "N"), put("@small.1", 11, 14, "N"),
+              {"ground": "@smooth|@brick|@brick|@worn", "at": [-7, -8, 7, 8], "n": 34}, scatter("@bones|@rubble", 14, 7, 12)], stand=[0, -6, "E"])
+
+# ------------------------------------------------------------------------------------------------ a fork: on the level place where the ways part
+FORK = [put("#post", -3, 0, over=True), put("@rocklet", 5, -4), scatter("@fern|@tuft|@flower", 12, 4, 8), put("@thicket", -4, 11), put("@thicket", 4, 11), put("@rock", -9, 13), put("@rock", 9, 14)]
+site("fork.2", FORK + [put("#blocked", 0, 8, over=True)], stand=[0, -3, "E"], way=[[-6, 6, "E"], [6, 6, "E"]])
+site("fork.3", FORK, stand=[0, -3, "E"], way=[[-6, 6, "E"], [0, 8, "E"], [6, 6, "E"]])
+site("fork.4", FORK, stand=[0, -3, "E"], way=[[-6, 6, "E"], [0, 8, "E"], [6, 6, "E"], [7, 0, "S"]])
+site("mouth.fight", [put("@fence", -3, 0), put("@fence", -3, 0, up=1), put("@fence", -3, 0, up=2), put("Furniture_Flag_Small_Red", -3, 0, up=3), put("@bones", 3, 1)])
+site("mouth.elite", [put("Deco_Bone_Pile", 0, 1, over=True), put("Deco_Bone_Skulls", -1, 0, over=True), put("@fence", 3, 0), put("Deco_Bone_Skulls", 3, 0, up=1), put("Deco_Bone_Spine", 1, 2, over=True)])
+site("mouth.place", [scatter("@fern|@bush|@tuft", 7, 1, 3.5)])
+site("mouth.event", [put("#lamppost", -3, 0), put("@stool", 3, 0, "W")])
+site("mouth.trader", [put("@barrel", -3, 0), put("@crate", -3, 1), put("@lantern", -3, 1, up=1), put("@sack", 3, 0), {"ground": "@dirt", "at": [-1, -2, -1, 4]}, {"ground": "@dirt", "at": [1, -2, 1, 4]}])
+site("mouth.shrine", [put("#cairn", -3, 0), put("#cairn", 3, 1), put("@candle", -2, 2), put("@candle", 2, -1)])
+
+# ------------------------------------------------------------------------------------------------ somebody on the road
+ROADSIDE = {"open": "", "at": [-10, -9, 10, 9], "high": 10}
+site("event", [ROADSIDE, put(FIRE, -5, 2), put("@log", -7, 2, "S"), put("@lantern", -4, -2), scatter("@fern|@flower|@tuft", 12, 5, 10)], stand=[0, -1, "N"], thing__speaker=[[-3.6, 3.6, [0, 0]]])
+site("event.cart", [ROADSIDE, put("Halloween_Wagon", -4, 2, "S"), {"ground": "Soil_Mud|@dirt", "at": [-6, 0, -2, 6], "n": 70}, put("@barrel", -2, 5), put("@barrel", -6, 6), put("@crate", -5, 0), put("@crate", -5, 0, up=1), put("@sack", -3, 0), put("@lantern", -2, -2),
+                    scatter("@reed|@fern", 10, 4, 9, -4, 3, -3)], stand=[0, -1, "N"], thing__speaker=[[-2.4, 0.4, [0, -1]]])
+site("event.toll", [ROADSIDE, put("#post", -3, 3), put("#post", 3, 3), put("Deco_Rope@1", -2, 3, up=1, over=True), put("Deco_Rope@1", -1, 3, up=1, over=True), put("Deco_Rope@1", 0, 3, up=1, over=True), put("Deco_Rope@1", 1, 3, up=1, over=True), put("Deco_Rope@1", 2, 3, up=1, over=True),
+                    put("#hut", -8, 3), put("@barrel", -4, 0), put("@stool", -4, 1, "S"), {"water": "", "at": [-12, 6, -4, 9], "as": "@reed"}], stand=[0, -2, "E"], thing__speaker=[[-1.6, 1.4, "W"]])
+site("event.shrine", [ROADSIDE, put("@arch", -10, 0, "S"), put("@statue", -6, 0, "S"), put("@candle", -5, -2), put("@candle", -5, 2), put("@candle", -4, -1), put("Furniture_Human_Ruins_Pot", -5, 0), scatter("@flower|@moss|@flower", 16, 2, 6, -6, 0, -2)],
+     stand=[0, 0, "N"], thing__speaker=[[-4, 0, "S"]])
+site("event.dicers", [ROADSIDE, put("@table", -5, 1), put("@stool", -6, 0, "S"), put("@stool", -3, 2, "N"), put("Deco_Mug", -5, 1, up=1), put("Deco_Treasure", -4, 2, up=1), put(FIRE, -7, 5), put("@barrel", -7, -2), put("@foetent", -11, 1, "S"), put("@lantern", -3, -2)],
+     stand=[-1.6, 1, "N"], thing__speaker=[[-6, 2.2, "S"]])
+site("event.owl", [ROADSIDE, put("Deco_Trork_Cage", -5, 1, "S"), put("@tree", -10, -3), put("@bones", -3, 3), put("@crate", -6, 4), put("@lantern", -6, 4, up=1), scatter("@fern|@bush", 12, 3, 8, -6, 0, -3)], stand=[0, 0.5, "N"], thing__speaker=[[-3.4, 1, "S"]])
+site("event.forge", [ROADSIDE, put("Bench_Furnace", -7, 1, "S"), put("Bench_Weapon", -5, 4, "S"), put("@ruin", -11, 0, "S"), put("Deco_Iron_Stack", -6, -1), put("@barrel", -4, -2), put("@crate", -7, 5), put("@lantern", -4, 6)], stand=[0, 2, "N"], thing__speaker=[[-3.4, 2, "S"]])
+site("event.bones", [ROADSIDE] + [put("Deco_Bone_Pile", -5 - k % 3, -2 + k) for k in range(6)] + [put("Deco_Bone_Skulls", -6, 1, up=0), put("@ring", -8, 1), put("@dead", -11, 5), put("@candle", -4, 3), scatter("@bones|Deco_Bone_Ribs", 9, 1, 5, -6, 1, -3)], stand=[0, 1, "N"], thing__speaker=[[-4.4, 1, "S"]])
+site("event.hermit", [ROADSIDE, put("@tent.0", -10, 1, "S"), put(FIRE, -4, 1), put(POT, -4, 3), put("@log", -6, -2, "S"), put("Deco_Book_Pile_Small", -6, 4), put("@stool", -5, 4, "S"), scatter("@mushroom|@fern", 12, 3, 8, -7, 1, -3)], stand=[-1.4, 1, "N"], thing__speaker=[[-5.6, 1, "S"]])
+site("event.tunnel", [ROADSIDE, {"mound": "@wild", "as": "@turf", "at": [-13, 0], "use": [8, 9], "high": 7}, {"carve": "", "at": [-10, -1, -5, 1], "high": 3, "as": "@dirt"}, put("#mineframe", -6, 0), put("@rubble", -8, 0), put("@wild", -9, 0), put("@wild", -9, 1), put("@wild", -9, 0, up=1), put("Rail_Kart", -4, 3, "E"), put("@crate", -4, -3)],
+     stand=[0, 0, "N"], thing__speaker=[[-3.4, 0, "S"]])
+site("event.den", [ROADSIDE, put("#dolmen", -8, 1), put("@rock", -13, 0), put("@bones", -5, 0), put("@bones", -4, 3), scatter("@fern|@bush|@rubble", 12, 3, 8, -8, 0, -3)], stand=[0, 0, "N"], thing__speaker=[[-2.4, -2, "E"]])
+site("event.spring", [ROADSIDE, put("@mossrock", -10, 1), {"water": "", "at": [-7, -3, -4, 4], "as": "@reed|@flower"}, put("@barrel", -3, 5), put("Deco_Bucket", -3, 4), put("@lantern", -3, -3), scatter("@flower|@fern", 14, 3, 7, -6, 0, -3)], stand=[0, 1, "N"], thing__speaker=[[-2.2, 2.6, [0, 1]]])
+site("event.runaway", [ROADSIDE, put("@thicket", -6, 1), put("@thicket", -7, 5), put("@log", -4, -3, "E"), put("@sack", -3, 3), scatter("@bush|@fern|@fern", 18, 2, 7, -7, 1, -3)], stand=[0, 1, "N"], thing__speaker=[[-3.4, 1.4, "S"]])
+site("event.pot", [ROADSIDE, put("#hut", -8, 1), put(POT, -4, 1), put("@table", -5, 5), put("Deco_Potion", -5, 5, up=1), put("@candle", -4, 6, up=1), scatter("@mushroom|@fern", 16, 2, 8, -7, 1, -3)], stand=[-1.4, 1, "N"], thing__speaker=[[-3, 2.4, "N"]])
+site("event.keeper", [ROADSIDE, put("#post", -4, -2), put("#post", -4, 4), put("@statue", -8, 1, "S"), put("@candle", -5, 0), put("@candle", -5, 2), put("@arch", -11, 1, "S"), scatter("@moss|@flower", 10, 2, 6, -7, 1, -3)], stand=[0, 1, "N"], thing__speaker=[[-4, 1, "S"]])
+site("event.climber", [ROADSIDE, put("@rock", -10, 2), put("@mossrock", -13, -4), put("Deco_Rope", -5, 2), put("@sack", -4, 3), put("@bones", -5, 0), put("Deco_Nest", -4, -2), scatter("@rubble|@fern", 12, 2, 7, -7, 1, -3)], stand=[0, 1, "N"], thing__speaker=[[-3.4, 1, "S"]])
+
+site("trader", [ROADSIDE, put("@stall", -9, 0, "S"), put("Halloween_Wagon", -5, 6, "S"), put("@crate", -4, -2), put("Deco_Potion", -4, -2, up=1, id="thing:potion", use=[-2.6, -2]), put("@crate", -4, 0), put("Food_Bread|Deco_Plate", -4, 0, up=1, id="thing:food", use=[-2.6, 0]),
+                put("@crate", -4, 2), put("Deco_Scroll", -4, 2, up=1, id="thing:redraw", use=[-2.6, 2]), put("@barrel", -6, 3), put("@barrel", -6, 4), put("@sack", -4, 4), put("#lamppost", -3, -5), put("#lamppost", -3, 9), put("@lantern", -6, 3, up=1),
+                scatter("@tuft|@flower", 10, 5, 10)], stand=[-1.4, 0, "N"], thing__speaker=[[-5.4, 0, "S"]], foe=[[-5.4, 0, "S"]])
+site("shrine", [ROADSIDE, put("@stone.0", -9, -5, "S"), put("@stone.1", -11, 0, "S"), put("@stone.2", -9, 5, "S"), put("@small.0", -5, -7, "E"), put("@small.1", -5, 7, "W"), put("@statue", -7, 0, "S", id="thing:kneel", use=[-4.8, 0]),
+                {"ground": "@smooth|@brick", "at": [-8, -3, -3, 3], "n": 70}, put("Furniture_Human_Ruins_Pot", -5, 2, id="thing:bowl", use=[-3.8, 2]), put("@candle", -6, -2), put("@candle", -5, -2), put("@candle", -6, 2), put("@candle", -4, 3), put("@candle", -7, -1), put("@candle", -7, 1),
+                put(GLOW, -5, 0), scatter("@flower|@moss|@flower", 18, 3, 8, -6, 0, -2)], stand=[-1, 0, "N"])
+
+# ------------------------------------------------------------------------------------------------ the first three places
+site("place.camp", [{"open": "", "at": [-12, -11, 12, 11], "high": 10}, put("@foetent", -11, 7, "S"), put("@tent.0", -10, -6, "S"), put("Deco_Campfire_Off", -5, 1), put("@log", -7, 1, "S"), put("@foework.0", -12, -14, "E"), put("@warpost", 9, -9, "E"),
+                    put("Furniture_Crude_Bed", -4, 3, "E"), put("Furniture_Crude_Bed", -6, -1, "W"), put("Furniture_Crude_Bed", -8, 5, "N"),
+                    put("@chest", 6, -4, "W", id="thing:near", use=[4.8, -4.6]), put("@bigchest", -3, 0, "S", id="thing:middle", use=[-1.8, 0]), put("@bigchest", -8, 8, "S", id="thing:far", use=[-6.8, 8]),
+                    put(GLINT, 6, -5), put(GLINT, -2, 1), put(GLINT, -7, 9), put("@barrel", 6, -2), put("@crate", 7, -3), put("@bones", -4, -1), put("@bones", -6, 3), put("Deco_Mug", -5, 3), put("@barrel", -9, 3), put("@lantern", -9, 3, up=1), put("@fence", 5, 5), put("@fence", 5, 6), put("@fence", 5, 7), put("@fence", 5, 8),
+                    put("Wood_Sticks", -2, -4), put("Wood_Sticks", -3, -2, over=True), put("Wood_Sticks", -2, 4), put("Wood_Sticks", -5, 5), put("Wood_Sticks", -6, 6), put("Wood_Sticks", 3, -3), scatter("@tuft|@fern", 10, 7, 11)],
+     stand=[0, -8, "E"], foe=[[-4, 3.5, "E"], [-6, -1.5, "W"], [-8.5, 5, "N"]], noise=[[-2, -4, "N"], [-3, -2, "N"], [-2, 4, "N"], [-5, 5, "N"], [-6, 6, "N"], [3, -3, "S"]])
+site("place.seam", [{"open": "", "at": [-22, -12, 8, 12], "high": 16}, {"mound": "@wild", "as": "@turf", "at": [-12, 0], "use": [10, 12.5], "high": 10},
+                    {"carve": "", "at": [-16, -6, -8, 6], "high": 4, "as": "@dirt|@wild|@dirt"}, {"carve": "", "at": [-7, -1, -2, 1], "high": 3, "as": "@dirt"}, put("#mineframe", -4, 0, over=True),
+                    put("#prop", -10, -3), put("#prop", -10, 3), put("#prop", -14, 0), {"put": "Rail", "at": [-3, 0]}, *[put("Rail", -4 - k, 0) for k in range(9)], put("Rail_Kart", -9, 0, "S", up=0), put("@lantern", -8, -5), put("@lantern", -15, 5), put("@crate", -8, 5), put("@barrel", -8, 6), put("@torch", -2, 3),
+                    put("Ore_Gold_Stone|Ore_Gold_Basalt", -7, -4, up=1, id="thing:thin", use=[-8.2, -4]), put(GLINT, -8, -4, up=1), put("Ore_Gold_Stone", -11, 7, up=1, id="thing:thick", use=[-11, 5.6]), put("Ore_Gold_Stone", -12, 7, up=1), put(GLINT, -11, 6, up=1),
+                    put("Ore_Gold_Stone", -17, -1, up=1, id="thing:deep", use=[-15.6, -1]), put("Ore_Gold_Stone", -17, 0, up=1), put("Ore_Gold_Stone", -17, -1, up=2), put(GLINT, -16, -1, up=1), put("Deco_Bone_Pile", -14, 4), put("Deco_Bone_Skulls", -15, -4), scatter("@rubble", 8, 1, 6, -12, 0),
+                    scatter("@fern|@bush", 8, 3, 8, -3, 0, -2)], stand=[0, 0, "N"], foe=[[-14.5, 3, "S"], [-14.5, -4.5, "S"], [-12.6, 4.6, "W"]], roof=[[-10, 0, "N"], [-12, -4, "N"], [-13, 2, "N"], [-9, 4, "N"]])
+site("place.ruin", [{"open": "", "at": [-18, -10, 6, 14], "high": 18}, put("#tower", -9, 1), scatter("@rubble", 12, 5, 9, -8, 1), put("@small.0", -4, -8, "S"), put("@lantern", -3, 4), scatter("@fern|@tuft", 12, 6, 11)],
+     stand=[0, -5, "E"], foe=[[-3, 2.6, "S"], [-2.6, 5, "W"], [-3.4, -1.6, "W"]], thing__ledge=[[-11, 0.5, "S", 4]], thing__loft=[[-6.5, -1, "N", 8]], thing__top=[[-11.5, 1, "E", 12]], thing__long=[[-3.6, 0.5, "N"]], thing__short=[[-3, 6.4, "N"]])
+
+# ------------------------------------------------------------------------------------------------ the night
+site("camp", [{"open": "", "at": [-13, -13, 13, 13], "high": 12},
+              put(FIRE, 0, 0, over=True, id="station:TALK", use=[1.8, 0]), put("@seat", -3, -1), put("@seat", -3, 0), put("@seat", -3, 1), put("@seat", 3, -1), put("@seat", 3, 0), put("@seat", 3, 1),
+              put(POT, -2, 4, "S", id="station:COOK", use=[-3.3, 3.4]), put("@barrel", -4, 5), put("@crate", -3, 6), put("Deco_Plate", -3, 6, up=1), put("@lantern", -4, 5, up=1),
+              put("@tent.0", -10, -5, "S"), put("@tent.1", -11, 2, "S"), put("Furniture_Crude_Bed", -5, -6, "N", id="station:SLEEP", use=[-3.8, -5.6]), put("Furniture_Crude_Bed", -5, -4, "N"), put("Furniture_Crude_Bed", -6, -2, "N"), put("Furniture_Crude_Bed", -6, 0, "N"),
+              put("Deco_Target", 7, -4, "N", id="station:TRAIN", use=[4.8, -4]), put("Tinkering_Target_Dummy", 6, -8, "N", id="station:dummy", use=[4.6, -7.6]), put("#lamppost", 8, -6), put("@fence", 9, -8), put("@fence", 9, -7), put("@fence", 9, -5), put("@fence", 9, -4), put("@fence", 9, -3),
+              put("Bench_Weapon", 6, 4, "N", id="station:SHARPEN", use=[4.4, 3.6]), put("@barrel", 7, 1), put("Deco_Iron_Stack", 7, 2), put("@lantern", 6, 1),
+              put("Halloween_Wagon", 6, 9, "N", id="station:trader", use=[3.8, 8.6]), put("@crate", 5, 7), put("@lantern", 5, 7, up=1), put("@sack", 8, 8),
+              put("#lookout", -8, 9, id="station:SCOUT", use=[-5.2, 9]), put("@torch", -5, 10),
+              put("#lamppost", -3, -9, id="station:WATCH", use=[-1.8, -9.8]), put("@seatns", -5, -10), put("@seatns", -4, -11),
+              put("@bigchest", 3, -3, "N", id="station:pack", use=[1.9, -3.4]), put("@sack", 4, -5),
+              put("#post", -3, 12), put("#post", 3, 12), put("@sign", 4, 11, "W"),
+              put(GLOW, -3, 3, over=True), put(GLOW, -4, -6, over=True), put(GLOW, 5, -4), put(GLOW, 5, -7), put(GLOW, 4, 4), put(GLOW, 4, 9), put(GLOW, -5, 9), put(GLOW, -2, -10, over=True),
+              scatter("@thicket", 4, 12, 15), scatter("@bush|@rocklet|@fern", 16, 11, 14), scatter("@tuft|@flower", 14, 4, 11)], stand=[0, -7, "E"],
+     seat=[[-2, -1.2, [0, 0]], [-2, 1.2, [0, 0]], [2, -1.2, [0, 0]], [2, 1.2, [0, 0]]], station__road=[[0, 12, "E"]], bed=[[-5.5, -6, "S"], [-5.5, -4, "S"], [-6.5, -2, "S"], [-6.5, 0, "S"]])
+
+
+def dump():
+    j = lambda v: json.dumps(v, ensure_ascii=False)
+    o = ['{', '  "about": "What stands at each kind of stop (world/SitePlans.java, Sites.java). Every clearing lies the same way: the road comes in from the west and leaves by the east, so at is [right = south, ahead = east] from the middle in blocks. put: a prefab, a block, @role of the land\'s dress (lands.json) or #build; face: which way its front looks; up: blocks over the ground; id: how it is found again; use: where one stands to use it; over: it may stand on the road. A place is [right, ahead, the wind it looks to or the place it looks at, how far up].",', '  "builds": {']
+    L = []
+    for k, b in B.items():
+        lay = ",\n".join("      " + j(l) for l in b["layers"])
+        L.append('    %s: {"middle": %s, "low": %d, "keys": %s, "layers": [\n%s\n    ]}' % (j(k), j(b["middle"]), b["low"], j(b["keys"]), lay))
+    o.append(",\n".join(L))
+    o += ['  },', '  "sites": {']
+    L = []
+    for k, s in S.items():
+        parts = []
+        for f in ("like", "stand"):
+            if f in s:
+                parts.append('      "%s": %s' % (f, j(s[f])))
+        parts.append('      "steps": [%s]' % ("\n" + ",\n".join("        " + j(q) for q in s["steps"]) + "\n      " if s["steps"] else ""))
+        if "places" in s:
+            parts.append('      "places": {%s}' % ", ".join("%s: %s" % (j(a), j(b)) for a, b in s["places"].items()))
+        L.append("    %s: {\n%s\n    }" % (j(k), ",\n".join(parts)))
+    o.append(",\n".join(L))
+    o += ['  }', '}', '']
+    return "\n".join(o)
+
+
+if __name__ == "__main__":
+    t = dump()
+    json.loads(t)
+    open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "main", "resources", "rpg", "sites.json"), "w", encoding="utf-8", newline="\n").write(t)
+    print(len(B), "builds,", len(S), "sites,", len(t), "bytes")

@@ -30,13 +30,23 @@ final class Waiting {
     /** Whose a waiting body is, for a blow that lands on it (FirstStrike). */
     static final Map<Ref<EntityStore>, OnFoot> BODIES = new ConcurrentHashMap<>();
 
-    /** What a body can play while it waits, best first, by its model's own animation sets. */
-    private static final Map<Notice.Doing, List<String>> IDLES = Map.of(
-            Notice.Doing.ASLEEP, List.of("Sleep", "Laydown", "Lay", "Rest", "Sit", "Crouch"),
-            Notice.Doing.EATING, List.of("Eat", "Feed", "Sit", "Crouch"),
-            Notice.Doing.SHARPENING, List.of("Sharpen", "Work", "Craft", "Sit"),
-            Notice.Doing.WATCHING, List.of("Watch", "Alerted", "Search", "LookAround"),
-            Notice.Doing.BIG, List.of());
+    /** The clip a body lies or sits in while it waits, best first, by its model's own animation sets (read in 0.8.3's models; they loop). */
+    private static final Map<Notice.Doing, List<String>> POSES = Map.of(
+            Notice.Doing.ASLEEP, List.of("Sleep", "Laydown"),
+            Notice.Doing.EATING, List.of("Eat", "SitGround", "Crouch", "Sit"),
+            Notice.Doing.SHARPENING, List.of("SitGround2", "SitGround", "Crouch", "Sit"),
+            Notice.Doing.WATCHING, List.of(), Notice.Doing.BIG, List.of());
+    /** What one on its feet does now and then, and for how long, ms: it looks about, yawns, sniffs the air. */
+    private static final Map<String, Integer> STIRS = new java.util.LinkedHashMap<>();
+    /** What it does when it is sure: the first its model has. */
+    private static final List<String> STARTS = List.of("Alerted", "Threaten", "Taunt");
+
+    static {
+        STIRS.put("Search", 2600);
+        STIRS.put("IdleYawn", 2800);
+        STIRS.put("SniffAir", 1300);
+        STIRS.put("IdlePassive", 2600);
+    }
 
     private final OnFoot o;
     final Notice.Doing doing;
@@ -80,21 +90,51 @@ final class Waiting {
         return s.isEmpty() && doing == Notice.Doing.ASLEEP ? "z z z" : s;
     }
 
-    /** What it does until it is met: the first of its doing's clips that its model has; its own idle if it has none. */
+    private static boolean has(Store<EntityStore> store, BattleUnit u, String set) {
+        ModelComponent m = store.getComponent(u.ref, ModelComponent.getComponentType());
+        return m != null && m.getModel() != null && m.getModel().getAnimationSetMap() != null && m.getModel().getAnimationSetMap().containsKey(set);
+    }
+
+    private static boolean plays(Store<EntityStore> store, BattleUnit u, List<String> sets) {
+        for (String set : sets) if (has(store, u, set)) return ClipCue.play(store, u.ref, new Look.Clip(null, set));
+        return false;
+    }
+
+    /** What it does until it is met: it lies or sits in its pose; one on its feet looks about by turns, never all at once. */
     private void idle(Store<EntityStore> store, BattleUnit u) {
-        long at = System.currentTimeMillis() + Battle.SETTLE_MS + 60;
-        o.runners.add(now -> {
-            if (now < at) return true;
-            if (!u.live() || !foes.contains(u) || notice.sure()) return false;
-            Battle.settle(store, u.ref);
-            ModelComponent m = store.getComponent(u.ref, ModelComponent.getComponentType());
-            if (m == null || m.getModel() == null || m.getModel().getAnimationSetMap() == null) return false;
-            for (String set : IDLES.get(doing)) {
-                if (!m.getModel().getAnimationSetMap().containsKey(set)) continue;
+        long first = System.currentTimeMillis() + Battle.SETTLE_MS + 60;
+        float home = u.yaw;
+        o.runners.add(new Runner() {
+            long at = first, until = -1;
+            boolean posed;
+
+            @Override
+            public boolean run(long now) {
+                if (!u.live() || !foes.contains(u) || notice.sure()) return false;
+                if (now < at) {
+                    if (until >= 0 && now >= until) {
+                        until = -1;
+                        Battle.settle(store, u.ref);
+                    }
+                    return true;
+                }
+                if (!posed) {
+                    posed = true;
+                    Battle.settle(store, u.ref);
+                    if (plays(store, u, POSES.get(doing))) return false;
+                }
+                at = now + 3200 + (long) (Math.random() * 5200);
+                if (notice.level() > 0.04) return true;                 // it has pricked up its ears: it looks where it looks
+                u.yaw = Math.random() < 0.5 ? home : home + (float) ((Math.random() - 0.5) * (doing == Notice.Doing.WATCHING ? 1.9 : 0.8));
+                Battle.turn(store, u.ref, u.yaw);
+                List<String> can = new ArrayList<>();
+                for (String set : STIRS.keySet()) if (has(store, u, set)) can.add(set);
+                if (can.isEmpty() || Math.random() < 0.4) return true;
+                String set = can.get((int) (Math.random() * can.size()));
                 ClipCue.play(store, u.ref, new Look.Clip(null, set));
-                return false;
+                until = now + STIRS.get(set);
+                return true;
             }
-            return false;
         });
     }
 
@@ -133,6 +173,7 @@ final class Waiting {
             Battle.settle(store, u.ref);
             u.yaw = Battle.yawToward(u.pos, player);
             Battle.turn(store, u.ref, u.yaw);
+            plays(store, u, doing == Notice.Doing.ASLEEP ? List.of("WakeAlerted", "Alerted") : STARTS);
         }
         say(store, "!");
         SoundCue.sound(o.player, o.look.sound("miss", null), 0.9f, 0.7f);

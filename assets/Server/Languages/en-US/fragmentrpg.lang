@@ -26,3 +26,7 @@ item.rpg_shield_daisy.name = Nell's shield
 # end of the band's people
 input.use.name = FragmentRPG: use
 input.use.description = On a journey: uses what is near (a chest, a station of the camp), or strikes first.
+items.Fragment_Rpg_Fire.name = Campfire
+items.Fragment_Rpg_Pot.name = Pot on the fire
+items.Fragment_Rpg_Glow.name = A glow
+items.Fragment_Rpg_Glint.name = A glint

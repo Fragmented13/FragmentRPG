@@ -15,6 +15,7 @@ public final class Corridor {
         near = new int[m.w * m.d];
         Arrays.fill(near, -1);
         for (RoadFinder.Leg l : t.legs) for (int[] p : l.way()) near[m.i(p[0], p[1])] = m.i(p[0], p[1]);
+        for (java.util.List<RoadFinder.Leg> o : t.ways.values()) for (RoadFinder.Leg l : o) for (int[] p : l.way()) near[m.i(p[0], p[1])] = m.i(p[0], p[1]);
         // each column asks its neighbours for their nearest: down the land and back up it, both ways across
         for (int pass = 0; pass < 2; pass++) {
             for (int z = 0; z < m.d; z++) {
@@ -58,7 +59,7 @@ public final class Corridor {
 
     /** Whose level floor a place is on: a clearing's index, or -1. */
     public int clearing(double x, double z) {
-        for (int i = 0; i < t.stops.size(); i++) if (Math.hypot(x - t.stops.get(i).x() - 0.5, z - t.stops.get(i).z() - 0.5) <= Trail.FLOOR) return i;
+        for (int i = 0; i < t.stops.size(); i++) if (Math.hypot(x - t.stops.get(i).x() - 0.5, z - t.stops.get(i).z() - 0.5) <= t.half(i)) return i;
         return -1;
     }
 }

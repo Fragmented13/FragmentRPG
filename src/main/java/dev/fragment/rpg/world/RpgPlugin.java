@@ -257,7 +257,10 @@ public final class RpgPlugin extends JavaPlugin {
         world.execute(() -> {
             if (!ref.isValid()) return;
             PlayerRef pref = ref.getStore().getComponent(ref, PlayerRef.getComponentType());
-            if (pref != null) Realm.ready(ref.getStore(), ref, pref);
+            if (pref != null) {
+                Realm.ready(ref.getStore(), ref, pref);
+                Journeys.remind(pref, world);
+            }
             if (pref == null || Battles.get(pref.getUuid()) != null) return;
             if (Hotbars.giveBack(ref.getStore(), ref, pref.getUuid())) {
                 pref.sendMessage(Message.raw("FragmentRPG: your hotbar from a fight that never ended is back.").color("#ffcf7a"));
