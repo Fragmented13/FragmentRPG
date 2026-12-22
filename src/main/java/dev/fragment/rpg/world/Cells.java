@@ -2,6 +2,7 @@ package dev.fragment.rpg.world;
 
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.protocol.BlockMaterial;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection;
@@ -12,7 +13,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /** Reads many cells of a world quickly: a section is looked up once. For one piece of work on the world's own thread, then thrown away. */
-final class Cells {
+final class Cells implements Blocks {
     private final ChunkStore chunks;
     private final Store<ChunkStore> store;
     private final Map<Long, BlockSection> blocks = new HashMap<>();
@@ -30,7 +31,8 @@ final class Cells {
     }
 
     /** The block id of a cell: 0 for air, -1 where nothing is loaded. */
-    int id(int x, int y, int z) {
+    @Override
+    public int id(int x, int y, int z) {
         if (y < 0 || y > 319) return -1;
         long k = key(x, y, z);
         if (k != at) {
@@ -55,11 +57,13 @@ final class Cells {
     }
 
     /** The same, 0 for air. */
-    int turn(int x, int y, int z) {
+    @Override
+    public int turn(int x, int y, int z) {
         return id(x, y, z) <= 0 ? 0 : here.getRotationIndex(x, y, z);
     }
 
-    boolean wet(int x, int y, int z) {
+    @Override
+    public boolean wet(int x, int y, int z) {
         if (y < 0 || y > 319) return false;
         long k = key(x, y, z);
         FluidSection f = fluids.computeIfAbsent(k, q -> {
@@ -83,5 +87,60 @@ final class Cells {
         int i = BlockType.getAssetMap().getIndex(name);
         if (i < 0) Quiet.note("no block named " + name);
         return i;
+    }
+
+    @Override
+    public String called(int id) {
+        return name(id);
+    }
+
+    @Override
+    public int index(String name) {
+        return find(name);
+    }
+
+    /** By a block's id; the ids stay as long as the server runs. A kind is kept as its bits + 1, a dark twin as its id + 1. */
+    private static byte[] kinds = new byte[0];
+    private static final Map<Integer, Integer> DARK = new java.util.concurrent.ConcurrentHashMap<>();
+
+    static int kindOf(int id) {
+        if (id <= 0) return 0;
+        byte[] k = kinds;
+        if (id >= k.length) kinds = k = java.util.Arrays.copyOf(k, Math.max(id + 1, BlockType.getAssetMap().getNextIndex()));
+        if (k[id] == 0) {
+            BlockType t = BlockType.getAssetMap().getAsset(id);
+            k[id] = (byte) (1 + (t == null ? 0 : Blocks.kindOf(t.getId(), t.getMaterial() == BlockMaterial.Solid)));
+        }
+        return k[id] - 1;
+    }
+
+    @Override
+    public int kind(int id) {
+        return kindOf(id);
+    }
+
+    @Override
+    public int dark(int id) {
+        return darkOf(id);
+    }
+
+    static int darkOf(int id) {
+        return id <= 0 ? -1 : DARK.computeIfAbsent(id, q -> {
+            BlockType t = BlockType.getAssetMap().getAsset(q);
+            if (t != null && t.isState() && t.getDefaultStateKey() != null) t = BlockType.getAssetMap().getAsset(t.getDefaultStateKey());
+            BlockType off = t == null ? null : t.getBlockForState("Off");
+            int i = off == null ? -1 : BlockType.getAssetMap().getIndex(off.getId());
+            return i < 0 || i == q ? -1 : i;
+        });
+    }
+
+    @Override
+    public int[][] feet(String prefab, int quarters) {
+        return Ground.feet(prefab, quarters);
+    }
+
+    @Override
+    public int[][] lamps(String prefab, int quarters) {
+        return Ground.lamps(prefab, quarters);
     }
 }

@@ -1,0 +1,607 @@
+package dev.fragment.rpg.world;
+
+import dev.fragment.rpg.land.LandMap;
+import dev.fragment.rpg.land.Noise;
+import dev.fragment.rpg.land.Trail;
+import org.joml.Vector3d;
+import org.joml.Vector3i;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Builds a plan of rpg/sites.json at a place of the land, in the land's own dress, and knows afterwards where everything
+ * is. Every clearing lies the same way (Trail): the road comes in from the west and leaves by the east, so ahead is east
+ * and right is south. The work is a queue of small steps, for whoever does it to share out over the ticks. Plain (Blocks).
+ */
+final class Dresser {
+    /** What a dresser has done to the land, in this order; the world's side keeps what was there before. */
+    interface Hands {
+        void lay(Patch cells);
+
+        /** Sets a prefab of the game's down with its ground block there, turned by quarters. */
+        void put(String prefab, int x, int y, int z, int quarters);
+    }
+
+    /** The four winds a thing can face, in the order a quarter turn takes them (a prefab's +z is the south). */
+    static final String WINDS = "SENW";
+
+    private final Blocks b;
+    private final Hands hands;
+    private final Trail t;
+    private final Lands.Def def;
+    /** The middle's column and the y feet stand at. */
+    private final int cx, cz, cy;
+    private final long salt;
+    /** Whether lamps are set down lit. */
+    private final boolean lit;
+    /** Where one stands to look for what is raised here (Works.sight), or null. */
+    private double[] eye;
+
+    private final Set<Long> taken = new HashSet<>();
+    private final Map<String, int[]> blocks = new LinkedHashMap<>();
+    private final Map<String, SitePlans.Step> used = new HashMap<>();
+    /** Every lamp that was set down. */
+    final List<Lights.Switch> lamps = new ArrayList<>();
+    final ArrayDeque<Runnable> work = new ArrayDeque<>();
+    private Patch cells = new Patch();
+    /** Where the head of what was raised here is, or null. */
+    private double[] top;
+
+    Dresser(Blocks b, Hands hands, Trail t, Lands.Def def, int cx, int cy, int cz, long salt, boolean lit) {
+        this.b = b;
+        this.hands = hands;
+        this.t = t;
+        this.def = def;
+        this.cx = cx;
+        this.cy = cy;
+        this.cz = cz;
+        this.salt = salt;
+        this.lit = lit;
+    }
+
+    /** What is raised here should be seen from there. */
+    Dresser seen(double[] eye) {
+        this.eye = eye;
+        return this;
+    }
+
+    double[] top() {
+        return top;
+    }
+
+    /** The yaw that looks along (dx, dz). */
+    static float yaw(double dx, double dz) {
+        return (float) Math.atan2(-dx, -dz);
+    }
+
+    // ---- where things are
+
+    private int x(double a) {
+        return cx + (int) Math.round(a);
+    }
+
+    private int z(double right) {
+        return cz + (int) Math.round(right);
+    }
+
+    /** The y of the ground block of a column once the road's earthworks are done. */
+    private int ground(int x, int z) {
+        return t.floor(x, z);
+    }
+
+    private static long col(int x, int z) {
+        return ((long) x << 32) ^ (z & 0xffffffffL);
+    }
+
+    private double chance(int x, int z, int n) {
+        return Noise.cell(salt + n * 104729L, x, z);
+    }
+
+    /** What a plan names, as it is in this land and turned as it should stand. */
+    private record Thing(String name, int turn) {
+        boolean prefab() {
+            return name.contains("/");
+        }
+    }
+
+    /**
+     * "@role" is one of the land's things of that role ("@role.2" its third), "a|b" one of several, anything else itself;
+     * "@N" at the end says which way it faces (else face does), a digit how its block is turned. Null for nothing.
+     */
+    private Thing thing(String what, char face, int x, int z) {
+        String[] any = what.split("\\|");
+        String s = any.length == 1 ? any[0] : any[(int) (chance(x, z, 3) * any.length)];
+        int cut = s.lastIndexOf('@');
+        Integer turn = null;
+        if (cut > 0) {
+            char c = s.charAt(cut + 1);
+            if (Character.isDigit(c)) turn = c - '0';
+            else face = c;
+            s = s.substring(0, cut);
+        }
+        if (s.startsWith("@")) {
+            int dot = s.indexOf('.');
+            List<String> list = def.dress().get(dot < 0 ? s.substring(1) : s.substring(1, dot));
+            if (list == null || list.isEmpty()) {
+                Quiet.note("the land " + def.key() + " has no " + s);
+                return null;
+            }
+            s = dot < 0 ? list.get((int) (chance(x, z, 7) * list.size())) : list.get(Integer.parseInt(s.substring(dot + 1)) % list.size());
+        }
+        if (s.isEmpty()) return null;
+        char front = 'S';
+        cut = s.lastIndexOf('@');
+        if (cut > 0) {
+            char c = s.charAt(cut + 1);
+            if (Character.isDigit(c)) turn = c - '0';
+            else front = c;
+            s = s.substring(0, cut);
+        }
+        return new Thing(s, turn != null ? turn : Math.floorMod(WINDS.indexOf(face) - WINDS.indexOf(front), 4));
+    }
+
+    /** A single block of a plan into the cells that are gathered. */
+    private void lay(String what, int x, int y, int z, char face) {
+        Thing h = thing(what, face, x, z + y * 31);
+        if (h != null && !h.prefab()) set(h.name(), x, y, z, h.turn());
+    }
+
+    /** One block by its name; a lamp is remembered, "lit>dark" one of two blocks. quarters: 0 to 3 faces it south, east, north or west; 4 and 5 lay a trunk along z or x. */
+    private void set(String name, int x, int y, int z, int quarters) {
+        int pair = name.indexOf('>'), id = b.index(pair < 0 ? name : name.substring(0, pair));
+        if (id < 0) return;
+        int off = pair < 0 ? b.dark(id) : pair == name.length() - 1 ? 0 : b.index(name.substring(pair + 1));
+        if (off >= 0) lamps.add(new Lights.Switch(x, y, z, id, off, quarters));
+        cells.set(x, y, z, off >= 0 && !lit ? off : id, quarters);
+    }
+
+    /** One of the game's prefabs, after whatever was gathered; its lamps are remembered. */
+    private void prefab(Thing h, int x, int y, int z) {
+        flushNow();
+        hands.put(h.name(), x, y, z, h.turn());
+        for (int[] l : b.lamps(h.name(), h.turn())) {
+            Lights.Switch s = new Lights.Switch(x + l[0], y + l[1], z + l[2], l[3], b.dark(l[3]), l[4]);
+            lamps.add(s);
+            if (!lit) cells.set(s.x(), s.y(), s.z(), s.off(), s.turn());
+        }
+    }
+
+    // ---- the steps
+
+    void queue(SitePlans.Plan p) {
+        if (p != null) for (SitePlans.Step s : p.steps()) queue(s);
+    }
+
+    private void queue(SitePlans.Step s) {
+        work.add(() -> {
+            switch (s.what()) {
+                case "put" -> put(s);
+                case "mound" -> mound(s);
+                case "carve" -> carve(s);
+                case "water" -> water(s);
+                case "ground" -> soil(s);
+                case "scatter" -> scatter(s);
+                case "open" -> open(s);
+                case "raise" -> raise(s);
+                case "sight" -> sight(s);
+                case "shot" -> shot();
+                default -> Quiet.note("a step that is not known: " + s.what());
+            }
+        });
+    }
+
+    /** What single blocks were gathered goes into the land, before a step that must see it and at the end. */
+    void flush() {
+        work.add(this::flushNow);
+    }
+
+    private void flushNow() {
+        if (cells.isEmpty()) return;
+        Patch p = cells;
+        cells = new Patch();
+        hands.lay(p);
+    }
+
+    private void put(SitePlans.Step s) {
+        int x = x(s.a()), z = z(s.r());
+        Thing h = thing(s.of(), s.face(), x, z);
+        if (h == null) return;
+        if (h.name().startsWith("#")) {
+            build(h.name().substring(1), x, z, s);
+            return;
+        }
+        int[][] feet = h.prefab() ? b.feet(h.name(), h.turn()) : new int[][]{{0, 0}};
+        if (!s.over()) {                                    // off the road, straight away from it
+            int step = z >= cz ? 1 : -1, tries = 0;
+            while (onRoad(feet, x, z) && ++tries <= 6) z += step;
+            if (tries > 6) return;
+        }
+        int y = ground(x, z);
+        if (y == LandMap.NONE) return;
+        if (h.prefab()) prefab(h, x, y + s.up(), z);
+        else set(h.name(), x, y + 1 + s.up(), z, h.turn());
+        for (int[] f : feet) taken.add(col(x + f[0], z + f[1]));
+        if (s.id() != null) {
+            blocks.put(s.id(), new int[]{x, y + 1 + s.up(), z});
+            used.put(s.id(), s);
+        }
+    }
+
+    private boolean onRoad(int[][] feet, int x, int z) {
+        for (int[] f : feet) if (t.trodden(x + f[0], z + f[1])) return true;
+        return false;
+    }
+
+    /** One of our own drawings in letters: north is up, a blank leaves the cell, "." clears it. */
+    private void build(String key, int x, int z, SitePlans.Step s) {
+        SitePlans.Build d = SitePlans.build(key);
+        int base = ground(x, z);
+        if (d == null) Quiet.note("no build named " + key + " in sites.json");
+        if (d == null || base == LandMap.NONE) return;
+        draw(d, key, x, base + d.low() + s.up(), z);
+        if (s.id() != null) {
+            blocks.put(s.id(), new int[]{x, base + 1 + s.up(), z});
+            used.put(s.id(), s);
+        }
+    }
+
+    /** The layers of a drawing from y up. */
+    private void draw(SitePlans.Build d, String key, int x, int y, int z) {
+        for (int l = 0; l < d.layers().size(); l++) {
+            List<String> rows = d.layers().get(l);
+            for (int row = 0; row < rows.size(); row++) {
+                for (int c = 0; c < rows.get(row).length(); c++) {
+                    char ch = rows.get(row).charAt(c);
+                    if (ch == ' ') continue;
+                    int px = x + c - d.col(), pz = z + row - d.row(), py = y + l;
+                    taken.add(col(px, pz));
+                    if (ch == '.') {
+                        cells.set(px, py, pz, 0, 0);
+                        continue;
+                    }
+                    String name = d.keys().get(ch);
+                    if (name == null) {
+                        Quiet.note("the build " + key + " has no key " + ch);
+                        continue;
+                    }
+                    String id = null;
+                    int is = name.indexOf('=');
+                    if (is > 0) {
+                        id = name.substring(0, is);
+                        name = name.substring(is + 1);
+                    }
+                    lay(name, px, py, pz, 'S');
+                    if (id != null) blocks.put(id, new int[]{px, py, pz});
+                }
+            }
+        }
+    }
+
+    /**
+     * Something tall that is to be seen from the stop before: three drawings of one name, its foot, its shaft as often as
+     * it takes, its head. It becomes as tall as it must to be seen from the eye over the land and the wood (n to high
+     * blocks up to its head), and what still stands before it is cut away.
+     */
+    private void raise(SitePlans.Step s) {
+        SitePlans.Build foot = SitePlans.build(s.of() + ".foot"), shaft = SitePlans.build(s.of() + ".shaft"), head = SitePlans.build(s.of() + ".head");
+        if (foot == null || shaft == null || head == null) {
+            Quiet.note("nothing named " + s.of() + " can be raised: it needs a foot, a shaft and a head");
+            return;
+        }
+        int x = x(s.a()), z = z(s.r()), step = z >= cz ? 1 : -1;
+        for (int tries = 0; tries < 6 && under(foot, x, z); tries++) z += step;
+        int base = ground(x, z);
+        if (base == LandMap.NONE) return;
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (ground(x + dx, z + dz) != LandMap.NONE) base = Math.min(base, ground(x + dx, z + dz));      // its foot stands in the slope, not over it
+        flushNow();
+        int least = Math.max(0, (s.n() - foot.layers().size()) / shaft.layers().size()), most = Math.max(least, (s.high() - foot.layers().size()) / shaft.layers().size()), best = least;
+        double cost = Double.POSITIVE_INFINITY;
+        for (int k = least; eye != null && k <= most; k++) {
+            double y = base + foot.low() + foot.layers().size() + k * shaft.layers().size() + head.layers().size() / 2.0, c = 1.2 * k * shaft.layers().size();
+            for (int[] q : Works.line(eye[0], eye[1], eye[2], x + 0.5, y, z + 0.5)) {
+                if (Math.hypot(q[0] - x, q[2] - z) < 4 || !Works.blind(b, q[0], q[1], q[2])) continue;
+                int what = b.kind(b.id(q[0], q[1], q[2]));
+                c += (what & (Blocks.WOOD | Blocks.CROWN)) == 0 ? 60 : (what & Blocks.WOOD) != 0 ? 6 : 1;
+            }
+            if (c < cost) {
+                cost = c;
+                best = k;
+            }
+        }
+        int y = base + foot.low(), neck = y + foot.layers().size() + best * shaft.layers().size();
+        top = new double[]{x + 0.5, neck + head.layers().size() / 2.0, z + 0.5};
+        Patch room = Works.open(b, t, x - 3, x + 3, z - 3, z + 3, neck + head.layers().size() + 2);
+        if (!room.isEmpty()) hands.lay(room);
+        if (eye != null) {
+            Patch lane = Works.sight(b, t, eye, top, 2, 0);
+            if (!lane.isEmpty()) hands.lay(lane);
+        }
+        for (int[] c : cells(foot)) for (int k = ground(x + c[0], z + c[1]) + 1; k < y; k++) lay("@dirt", x + c[0], k, z + c[1], 'S');
+        draw(foot, s.of() + ".foot", x, y, z);
+        for (int k = 0; k < best; k++) draw(shaft, s.of() + ".shaft", x, y + foot.layers().size() + k * shaft.layers().size(), z);
+        draw(head, s.of() + ".head", x, neck, z);
+        flushNow();
+    }
+
+    /** What stands so high at a place of the plan is to be seen from the clearing before: a lane is cut to it. */
+    private void sight(SitePlans.Step s) {
+        int x = x(s.a()), z = z(s.r()), y = ground(x, z);
+        if (y == LandMap.NONE) return;
+        top = new double[]{x + 0.5, y + 1 + s.high(), z + 0.5};
+        if (eye == null) return;
+        Patch lane = Works.sight(b, t, eye, top, 2, 0);
+        if (!lane.isEmpty()) hands.lay(lane);
+    }
+
+    /**
+     * How a fight is seen (stage.json, camera.columns): from the south, looking at a point over the middle of the floor,
+     * from an eye that backs off along one line the more room the bodies take. {right, ahead, up} of that point and of
+     * the eye from it; the farthest it goes (1.46 times was the most of 2,199 formations of Dec 22, and a fall takes a
+     * little more); and the room the bodies stand in: so far to either side ahead and right, so high.
+     */
+    static final double[] SHOT_AT = {0, 0, 0.7}, SHOT_FROM = {10.65, -1.2, 6.92}, SEATS = {5.5, 8, 3.2};
+    static final double SHOT_BACK = 1.7;
+
+    /** Nothing grown stands between the eye and the bodies of a fight, however far the eye goes: trees in the way are felled, leaves taken. */
+    private void shot() {
+        flushNow();
+        double er = SHOT_AT[0] + SHOT_FROM[0] * SHOT_BACK, ea = SHOT_AT[1] + SHOT_FROM[1] * SHOT_BACK, eu = SHOT_AT[2] + SHOT_FROM[2] * SHOT_BACK;
+        Patch out = new Patch();
+        for (int x = cx - 11; x <= cx + 11; x++) for (int z = cz - 7; z <= cz + (int) er + 3; z++) for (int y = cy; y <= cy + (int) eu + 3; y++) {
+            int id = b.id(x, y, z);
+            if (id <= 0 || out.holds(x, y, z) || !wedge(z - cz, x - cx, y + 0.5 - cy, er, ea, eu)) continue;
+            int k = b.kind(id);
+            if ((k & Blocks.WOOD) != 0) Works.fell(b, t, out, x, y, z);
+            else if ((k & Blocks.CROWN) != 0 || (k & (Blocks.PLANT | Blocks.LOW)) == Blocks.PLANT && y > ground(x, z) + 1) out.clear(x, y, z);
+        }
+        if (!out.isEmpty()) hands.lay(out);
+    }
+
+    /** Whether a point lies between the eye and the room the bodies stand in (a block's width to spare), or in that room, or close about the eye. */
+    private static boolean wedge(double r, double a, double u, double er, double ea, double eu) {
+        if (Math.sqrt((r - er) * (r - er) + (a - ea) * (a - ea) + (u - eu) * (u - eu)) < 2.5) return true;
+        double[] lo = {-SEATS[0] - 0.7, -SEATS[1] - 0.7, 0}, hi = {SEATS[0] + 0.7, SEATS[1] + 0.7, SEATS[2] + 0.7}, e = {er, ea, eu}, p = {r - er, a - ea, u - eu};
+        double in = 0, out = Double.POSITIVE_INFINITY;                 // the ray from the eye through the point: where it is in that room
+        for (int k = 0; k < 3; k++) {
+            if (Math.abs(p[k]) < 1e-9) {
+                if (e[k] < lo[k] || e[k] > hi[k]) return false;
+                continue;
+            }
+            double q = (lo[k] - e[k]) / p[k], w = (hi[k] - e[k]) / p[k];
+            in = Math.max(in, Math.min(q, w));
+            out = Math.min(out, Math.max(q, w));
+        }
+        return in <= out && out >= 1;
+    }
+
+    /** The columns a drawing's lowest layer covers, {dx, dz}. */
+    private static List<int[]> cells(SitePlans.Build d) {
+        List<int[]> out = new ArrayList<>();
+        List<String> rows = d.layers().getFirst();
+        for (int row = 0; row < rows.size(); row++) for (int c = 0; c < rows.get(row).length(); c++) if (rows.get(row).charAt(c) != ' ') out.add(new int[]{c - d.col(), row - d.row()});
+        return out;
+    }
+
+    private boolean under(SitePlans.Build d, int x, int z) {
+        for (int[] c : cells(d)) if (t.trodden(x + c[0], z + c[1])) return true;
+        return false;
+    }
+
+    /** A hill of rock with the land's own turf on it: use gives how far it reaches right and ahead, high its top. */
+    private void mound(SitePlans.Step s) {
+        double rr = s.use()[0], ra = s.use()[1];
+        for (int x = x(s.a() - ra); x <= x(s.a() + ra); x++) {
+            for (int z = z(s.r() - rr); z <= z(s.r() + rr); z++) {
+                double dx = (x - cx - s.a()) / ra, dz = (z - cz - s.r()) / rr, d = dx * dx + dz * dz;
+                int y = ground(x, z);
+                if (d >= 1 || y == LandMap.NONE || !s.over() && t.trodden(x, z)) continue;
+                int top = cy - 1 + (int) Math.round(s.high() * Math.pow(1 - d, 0.55) - 1.1 * Noise.hills(salt, x, z, 4));
+                if (top <= y) continue;
+                for (int k = y; k < top; k++) lay(s.of(), x, k, z, 'S');
+                lay(s.as() == null ? s.of() : s.as(), x, top, z, 'S');
+                if (s.as() != null && chance(x, z, 11) < 0.4) lay("@tuft", x, top + 1, z, 'S');
+                taken.add(col(x, z));
+            }
+        }
+    }
+
+    /** Clears a box of cells, from up to high blocks over the floor; as: what its floor is laid with. */
+    private void carve(SitePlans.Step s) {
+        for (int x = x(s.a()); x <= x(s.a2()); x++) {
+            for (int z = z(s.r()); z <= z(s.r2()); z++) {
+                for (int k = 0; k < s.high(); k++) cells.set(x, cy + s.up() + k, z, 0, 0);
+                if (s.as() != null) lay(s.as(), x, cy + s.up() - 1, z, 'S');
+            }
+        }
+    }
+
+    /** Lays the ground of a box with something, n columns in a hundred (0: all). */
+    private void soil(SitePlans.Step s) {
+        for (int x = x(s.a()); x <= x(s.a2()); x++) {
+            for (int z = z(s.r()); z <= z(s.r2()); z++) {
+                int y = ground(x, z);
+                if (y == LandMap.NONE || s.n() > 0 && chance(x, z, 13) * 100 >= s.n()) continue;
+                lay(s.of(), x, y, z, 'S');
+            }
+        }
+    }
+
+    /** A runnel of still water let into the ground, a block deep, wherever its banks hold it. as: what grows or lies on its banks. */
+    private void water(SitePlans.Step s) {
+        Set<Long> wet = new HashSet<>();
+        for (int x = x(s.a()); x <= x(s.a2()); x++) {
+            double mid = s.r() + (s.r2() - s.r()) / 2 + 1.6 * (Noise.hills(salt, x, 3, 6) - 0.5) * 2, half = (s.r2() - s.r()) / 2;
+            for (int z = z(s.r() - 2); z <= z(s.r2() + 2); z++) {
+                if (Math.abs(z - cz - mid) > half || ground(x, z) != cy - 1 || t.trodden(x, z) || taken.contains(col(x, z))) continue;
+                if (ground(x + 1, z) < cy - 1 || ground(x - 1, z) < cy - 1 || ground(x, z + 1) < cy - 1 || ground(x, z - 1) < cy - 1) continue;
+                wet.add(col(x, z));
+            }
+        }
+        for (long k : wet) {
+            int x = (int) (k >> 32), z = (int) k;
+            cells.set(x, cy, z, 0, 0);
+            cells.water(x, cy - 1, z);
+            lay("@bed", x, cy - 2, z, 'S');
+            taken.add(col(x, z));
+            for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                int bx = x + d[0], bz = z + d[1];
+                if (s.as() == null || wet.contains(col(bx, bz)) || t.trodden(bx, bz) || chance(bx, bz, 17) > 0.3 || !taken.add(col(bx, bz))) continue;
+                lay(s.as(), bx, ground(bx, bz) + 1, bz, WINDS.charAt((int) (chance(bx, bz, 19) * 4)));
+            }
+        }
+    }
+
+    /** Sets n small things about by chance, between two distances from the place (use), off the road and clear of what stands there; high: only as far south as this. */
+    private void scatter(SitePlans.Step s) {
+        int set = 0;
+        for (int k = 0; k < s.n() * 8 && set < s.n(); k++) {
+            double turn = Noise.cell(salt + 31, k, s.of().length()) * 2 * Math.PI, far = s.use()[0] + (s.use()[1] - s.use()[0]) * Math.sqrt(Noise.cell(salt + 37, k, s.of().length()));
+            int x = x(s.a() + Math.cos(turn) * far), z = z(s.r() + Math.sin(turn) * far), y = ground(x, z);
+            if (y == LandMap.NONE || s.high() != 0 && z - cz > s.high() || t.trodden(x, z) || t.map.cover(x, z) == LandMap.WATER) continue;
+            Thing h = thing(s.of(), WINDS.charAt(k % 4), x, z);
+            int[][] feet = h != null && h.prefab() ? b.feet(h.name(), h.turn()) : new int[][]{{0, 0}};
+            if (h == null || onRoad(feet, x, z)) continue;
+            boolean free = true;
+            for (int[] f : feet) if (taken.contains(col(x + f[0], z + f[1]))) free = false;
+            if (!free) continue;
+            for (int[] f : feet) taken.add(col(x + f[0], z + f[1]));
+            set++;
+            if (h.prefab()) prefab(h, x, y, z);
+            else set(h.name(), x, y + 1, z, h.turn());
+        }
+    }
+
+    /** Fells what stands in a box up to high blocks over the floor: nothing between the eye and the fight, open sky over a camp. */
+    private void open(SitePlans.Step s) {
+        flushNow();
+        Patch air = Works.open(b, t, x(s.a()), x(s.a2()), z(s.r()), z(s.r2()), cy + s.high());
+        if (!air.isEmpty()) hands.lay(air);
+    }
+
+    // ---- the way to a clearing
+
+    /** Lamps along the ways to a camp stand low and on both sides, so many blocks apart and so far from the middle. */
+    private static final int CAMP_EVERY = 6, CAMP_ASIDE = 3;
+
+    /**
+     * The lamps along the way to clearing i and what shuts it, set down dark and shut, and told to the lights: tall lamps
+     * now on one side and now on the other; to a camp low ones on both. Gives how many lamps.
+     */
+    int way(Lights lights, int i) {
+        boolean camp = Trail.CAMPS.contains(i);
+        int leg = i - 1, n = 0;
+        for (int road = 0; t.way(leg, road) != null; road++) {
+            int k = i + road;
+            List<String> of = def.dress().get(camp ? "waylamp" : "roadlamp");
+            for (int[] p : t.beside(leg, road, camp ? CAMP_EVERY : def.lampEvery(), camp ? CAMP_ASIDE : def.lampAside(), camp)) {
+                if (road > 0 && nearer(leg, road, p[0], p[1])) continue;
+                Thing h = new Thing(of.get(k++ % of.size()), p[2] == 1 ? 1 : p[2] == -1 ? 3 : p[3] == 1 ? 0 : 2);
+                int y = t.floor(p[0], p[1]), from = lamps.size();
+                if (h.prefab()) prefab(h, p[0], y, p[1]);
+                else if (h.name().startsWith("#")) draw(SitePlans.build(h.name().substring(1)), h.name(), p[0], y + 1, p[1]);
+                else set(h.name(), p[0], y + 1, p[1], h.turn());
+                for (Lights.Switch l : lamps.subList(from, lamps.size())) lights.way(i, road, l);
+                n++;
+            }
+            if (t.way(leg, 1) != null) shut(lights, i, road, road == 0 ? t.half(leg) + Trail.GATE + 2 * Trail.PARTING + 2 : Trail.PARTING + 2);
+        }
+        shut(lights, i, Lights.ALL, t.half(leg) + 2);
+        flushNow();
+        return n;
+    }
+
+    /** Whether another way of the same fork, or its trunk, is as near to a column: its own lamps stand there. */
+    private boolean nearer(int leg, int road, int x, int z) {
+        for (int other = 0; other < road; other++) for (int[] q : t.way(leg, other).way()) if (Math.hypot(q[0] - x, q[1] - z) < 6) return true;
+        return false;
+    }
+
+    /** Growth without a body across a way at its k-th column and the next, and mist in it. */
+    private void shut(Lights lights, int i, int road, int k) {
+        List<int[]> way = t.way(i - 1, Math.max(0, road)).way();
+        if (k + 3 >= way.size()) return;
+        for (int n = 0; n < 2; n++) {
+            int[] a = way.get(k + n - 1), c = way.get(k + n + 1), p = way.get(k + n);
+            double dx = c[0] - a[0], dz = c[1] - a[1], len = Math.max(1e-6, Math.hypot(dx, dz));
+            for (int s = -2; s <= 2; s++) {
+                int x = (int) Math.round(p[0] - dz / len * s), z = (int) Math.round(p[1] + dx / len * s), y = t.floor(x, z);
+                if (y == LandMap.NONE || !taken.add(col(x, z))) continue;
+                Thing h = thing(n == 1 && s == 0 ? "@mist" : "@bramble", WINDS.charAt((s + 2) % 4), x, z);
+                int id = h == null ? -1 : b.index(h.name()), was = Math.max(0, b.id(x, y + 1, z));
+                if (id < 0 || (b.kind(was) & Blocks.BODY) != 0) continue;
+                cells.set(x, y + 1, z, id, h.turn());
+                lights.shut(i, road, new Lights.Switch(x, y + 1, z, id, was, 0));
+            }
+        }
+    }
+
+    // ---- what it says
+
+    private Vector3d feet(double right, double ahead, int up) {
+        int x = x(Math.floor(ahead + 0.5)), z = z(Math.floor(right + 0.5)), y = ground(x, z);
+        return new Vector3d(cx + 0.5 + ahead, (y == LandMap.NONE ? cy - 1 : y) + 1 + up, cz + 0.5 + right);
+    }
+
+    private Spot spot(String id, SitePlans.Place p) {
+        Vector3d at = feet(p.r(), p.a(), p.up());
+        double yaw = p.at() != null ? yaw(p.at()[1] - p.a(), p.at()[0] - p.r()) : p.yaw() != null ? p.yaw() : 0;
+        return new Spot(id, at, (float) yaw, 2.5, null);
+    }
+
+    /** The spot of a block with a name: one stands where the plan says, or a step from it towards the middle, and looks at it. */
+    private Spot spot(String id, String name) {
+        int[] c = blocks.get(name);
+        SitePlans.Step s = used.get(name);
+        double right = c[2] - cz, ahead = c[0] - cx, len = Math.max(1, Math.hypot(right, ahead));
+        double ur = s != null && s.use() != null ? s.use()[0] : right - right / len * 1.4, ua = s != null && s.use() != null ? s.use()[1] : ahead - ahead / len * 1.4;
+        Vector3d at = feet(ur, ua, 0);
+        return new Spot(id, at, yaw(c[0] + 0.5 - at.x, c[2] + 0.5 - at.z), 2.6, new Vector3i(c[0], c[1], c[2]));
+    }
+
+    /** Where everything of these plans is, once the work is done. foes: one entry a body, its width first. */
+    Site site(String kind, String id, List<SitePlans.Plan> plans, List<double[]> foes) {
+        Map<String, Spot> things = new LinkedHashMap<>(), stations = new LinkedHashMap<>();
+        List<Spot> seats = new ArrayList<>(), ways = new ArrayList<>(), all = new ArrayList<>();
+        SitePlans.Place stand = null;
+        for (SitePlans.Plan p : plans) {
+            if (p == null) continue;
+            if (p.stand() != null) stand = p.stand();
+            for (Map.Entry<String, List<SitePlans.Place>> e : p.places().entrySet()) {
+                String k = e.getKey();
+                int n = 0;
+                for (SitePlans.Place q : e.getValue()) {
+                    if (k.equals("foe")) all.add(spot("foe" + n++, q));
+                    else if (k.equals("seat")) seats.add(spot("seat" + n++, q));
+                    else if (k.equals("way")) ways.add(spot("way" + n++, q));
+                    else if (k.startsWith("station:")) stations.put(k.substring(8), spot(k.substring(8), q));
+                    else if (k.startsWith("thing:")) things.put(k.substring(6), spot(k.substring(6), q));
+                    else things.put(k + ":" + ++n, spot(k + ":" + n, q));
+                }
+            }
+        }
+        for (String k : blocks.keySet()) {
+            if (k.startsWith("station:")) stations.put(k.substring(8), spot(k.substring(8), k));
+            else if (k.startsWith("thing:")) things.put(k.substring(6), spot(k.substring(6), k));
+        }
+        // the widest body gets the first place, which has the most room
+        Integer[] order = new Integer[foes.size()];
+        for (int k = 0; k < order.length; k++) order[k] = k;
+        Arrays.sort(order, (p, q) -> Double.compare(foes.get(q)[0], foes.get(p)[0]));
+        Spot[] wait = new Spot[foes.size()];
+        for (int k = 0; k < order.length; k++) {
+            Spot s = k < all.size() ? all.get(k) : new Spot("foe" + k, feet(-3 + k, 5, 0), (float) (Math.PI / 2), 2.5, null);
+            wait[order[k]] = new Spot("foe" + order[k], s.at(), s.yaw(), s.reach(), null);
+        }
+        Vector3d at = stand == null ? feet(0, -4, 0) : feet(stand.r(), stand.a(), stand.up());
+        float face = stand == null || stand.yaw() == null ? (float) (-Math.PI / 2) : stand.yaw().floatValue();
+        return new Site(kind, id, at, face, List.of(wait), things, stations, seats, ways, new Vector3d(cx + 0.5, cy, cz + 0.5), (float) (-Math.PI / 2));
+    }
+}

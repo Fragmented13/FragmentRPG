@@ -14,8 +14,8 @@ import java.util.Set;
  * seed give the same road.
  */
 public final class Trail {
-    /** What a clearing must be: how far from the one before it, how many level blocks from its middle to its edge, and whether the one before should see it. */
-    public record Wish(double min, double max, int half, boolean seen) { }
+    /** What a clearing must be: how far from the one before it, how many level blocks from its middle to its edge, whether the one before should see it, and whether a fight may be fought there. */
+    public record Wish(double min, double max, int half, boolean seen, boolean fought) { }
 
     /** The clearings of LAND a fork leads to: the road before each is longer, with room for four ways to part and to meet again. */
     public static final List<Integer> FORKS = List.of(2, 6, 11);
@@ -24,7 +24,7 @@ public final class Trail {
     /** Beyond the level floor the ground eases into the land over this many columns. */
     public static final int EASE = 4;
     /** The road runs straight this far beyond a floor's edge before it may bend. */
-    static final int GATE = 3;
+    public static final int GATE = 3;
     /** The half width of the level place where the ways of a fork part. */
     public static final int PARTING = 6;
     /** How much a road bends over open ground (RoadFinder.walk). */
@@ -50,7 +50,7 @@ public final class Trail {
         List<Wish> w = new ArrayList<>();
         for (int i = 0; i < LEAST.length; i++) {
             boolean camp = CAMPS.contains(i), fork = FORKS.contains(i);
-            w.add(new Wish(LEAST[i], i == 0 ? 0 : LEAST[i] + (camp ? 12 : 18), i == LEAST.length - 1 ? 12 : camp ? 11 : 10, i > 0 && !camp && !fork));
+            w.add(new Wish(LEAST[i], i == 0 ? 0 : LEAST[i] + (camp ? 12 : 18), i == LEAST.length - 1 ? 12 : camp ? 11 : 10, i > 0 && !camp && !fork, i > 0 && !camp));
         }
         return List.copyOf(w);
     }
@@ -237,6 +237,12 @@ public final class Trail {
                 wear(l);
             }
         }
+        for (int i = done; i < stops.size(); i++) if (fought(i)) Shaper.slope(plan, stops.get(i));
+    }
+
+    /** Whether a fight may be fought at clearing i: everywhere but at the gate and at a camp. */
+    public boolean fought(int i) {
+        return wishes.get(i).fought();
     }
 
     private void wear(RoadFinder.Leg l) {
@@ -256,7 +262,17 @@ public final class Trail {
     public int floor(int x, int z) {
         if (!map.in(x, z)) return LandMap.NONE;
         int i = map.i(x, z);
-        return plan.want[i] != LandMap.NONE ? plan.want[i] : map.ground[i];
+        return plan.want[i] != LandMap.NONE ? plan.want[i] : plan.healed[i] != LandMap.NONE ? plan.healed[i] : map.ground[i];
+    }
+
+    /** Whether something grown or fallen stands on a column still: a trunk, a boulder. */
+    public boolean blocked(int x, int z) {
+        return map.cover(x, z) == LandMap.BLOCKED && plan.healed[map.i(x, z)] == LandMap.NONE;
+    }
+
+    /** A tree was taken away here: the ground is filled again up to y. */
+    public void heal(int x, int z, int y) {
+        if (map.in(x, z)) plan.healed[map.i(x, z)] = (short) y;
     }
 
     /** What the plan marks a column as (Shaper.Plan.FLOOR, ROAD and so on). */
@@ -307,25 +323,44 @@ public final class Trail {
         return way.getFirst();
     }
 
+    /** The way from clearing leg to the next: 0 the leg itself, 1 and on a fork's others (ways); null if there is none of that number. */
+    public RoadFinder.Leg way(int leg, int road) {
+        if (road == 0) return legs.get(leg);
+        List<RoadFinder.Leg> o = ways.getOrDefault(leg, List.of());
+        return road <= o.size() ? o.get(road - 1) : null;
+    }
+
     /**
      * Places beside a leg: every so many columns, first on one side and then on the other, off the road and off the
      * floors. Each is {x, z, fx, fz}: the column, and the way to the road from there (one of the four winds).
      */
     public List<int[]> beside(int leg, int every, int aside) {
-        List<int[]> way = legs.get(leg).way(), out = new ArrayList<>();
+        return beside(leg, 0, every, aside, false);
+    }
+
+    /** The same along any of the ways to the next clearing; both: on both sides at once. */
+    public List<int[]> beside(int leg, int road, int every, int aside, boolean both) {
+        List<int[]> way = way(leg, road).way(), out = new ArrayList<>();
         int side = leg % 2 == 0 ? 1 : -1, last = -every / 2;
         for (int k = 3; k < way.size() - 3; k++) {
             if (k - last < every) continue;
-            int[] a = way.get(k - 3), b = way.get(k + 3), p = way.get(k);
-            double dx = b[0] - a[0], dz = b[1] - a[1], len = Math.max(1e-6, Math.hypot(dx, dz)), rx = -dz / len * side, rz = dx / len * side;
-            int x = (int) Math.round(p[0] + rx * aside), z = (int) Math.round(p[1] + rz * aside);
-            if (!map.in(x, z) || mark(x, z) != Shaper.Plan.NOTHING || map.cover(x, z) != LandMap.FREE) continue;      // the next column may do
-            if (Math.abs(floor(x, z) - floor(p[0], p[1])) > 2 || map.brink(x, z) < 6) continue;
-            boolean wide = Math.abs(rx) >= Math.abs(rz);
-            out.add(new int[]{x, z, wide ? (int) -Math.signum(rx) : 0, wide ? 0 : (int) -Math.signum(rz)});
+            boolean set = place(way, k, side, aside, out);
+            if (both) set |= place(way, k, -side, aside, out);
+            if (!set) continue;                                     // the next column may do
             last = k;
             side = -side;
         }
         return out;
+    }
+
+    private boolean place(List<int[]> way, int k, int side, int aside, List<int[]> out) {
+        int[] a = way.get(k - 3), b = way.get(k + 3), p = way.get(k);
+        double dx = b[0] - a[0], dz = b[1] - a[1], len = Math.max(1e-6, Math.hypot(dx, dz)), rx = -dz / len * side, rz = dx / len * side;
+        int x = (int) Math.round(p[0] + rx * aside), z = (int) Math.round(p[1] + rz * aside);
+        if (!map.in(x, z) || mark(x, z) != Shaper.Plan.NOTHING || map.cover(x, z) == LandMap.WATER || blocked(x, z)) return false;
+        if (Math.abs(floor(x, z) - floor(p[0], p[1])) > 2 || map.brink(x, z) < 6) return false;
+        boolean wide = Math.abs(rx) >= Math.abs(rz);
+        out.add(new int[]{x, z, wide ? (int) -Math.signum(rx) : 0, wide ? 0 : (int) -Math.signum(rz)});
+        return true;
     }
 }

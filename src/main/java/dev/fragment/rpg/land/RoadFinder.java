@@ -95,6 +95,7 @@ public final class RoadFinder {
             from[step] = new int[s.size()];
             Arrays.fill(cost[step], Double.POSITIVE_INFINITY);
         }
+        Map<Spot, Integer> hills = new HashMap<>();
         double mid = m.z0 + m.d / 2.0;
         int west = at.getFirst().isEmpty() ? 0 : at.getFirst().getFirst().x();          // the land may begin with nothing
         for (int j = 0; j < at.getFirst().size(); j++) {
@@ -120,12 +121,11 @@ public final class RoadFinder {
                     if (Math.abs(b.y() - a.y()) > Math.hypot(b.x() - a.x() - floors, b.z() - a.z()) - 1) continue;      // room to climb between the two floors
                     double c = cost[step - 1][i] + b.work() / 40.0 + Math.abs(b.z() - mid) / 60;
                     if (c >= cost[step][j] || !not.isEmpty() && not.contains(new Pair(a, b))) continue;
-                    c += straight(m, a, b) + (w.seen() ? 1.5 * hidden(m, a, b) : 0);
-                    if (c < cost[step][j]) {
-                        cost[step][j] = c;
-                        from[step][j] = i;
-                        reached = step;
-                    }
+                    c += straight(m, a, b) + (w.seen() ? 1.5 * hidden(m, a, b) : 0) + (w.fought() ? hills.computeIfAbsent(b, q -> Shaper.hill(m, q.x(), q.z(), q.y())) / 40.0 : 0);
+                    if (c >= cost[step][j]) continue;
+                    cost[step][j] = c;
+                    from[step][j] = i;
+                    reached = step;
                 }
             }
             if (reached < step) break;

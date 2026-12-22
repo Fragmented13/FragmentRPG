@@ -21,7 +21,9 @@ import java.util.Map;
 final class SitePlans {
     private SitePlans() { }
 
-    /** One step. what: put (a prefab, a block, "@role" of the land's dress or "#build" of ours), mound, carve, water, scatter, open. */
+    /**
+     * One step. what: put (a prefab, a block, "@role" of the land's dress or "#build" of ours), mound, carve, water, scatter, open, ground, raise (a build of three
+     * drawings, .foot, .shaft and .head, n to high blocks tall), sight (a lane to a point so high, from the clearing before), shot (what the fight's camera sees). */
     record Step(String what, String of, double r, double a, double r2, double a2, int up, int high, char face, String id, double[] use, boolean over, int n, String as) { }
 
     /** A named place: right, ahead, up; face: the way one looks, a letter of the four winds or a place looked at. */
@@ -32,7 +34,7 @@ final class SitePlans {
     /** A thing of ours drawn in letters: layers from the ground up, rows from north to south, letters from west to east. middle: the letter's row and column that stands on the spot. */
     record Build(Map<Character, String> keys, List<List<String>> layers, int row, int col, int low) { }
 
-    private static final List<String> VERBS = List.of("put", "mound", "carve", "water", "scatter", "open", "ground");
+    private static final List<String> VERBS = List.of("put", "mound", "carve", "water", "scatter", "open", "ground", "raise", "sight", "shot");
     private static final Map<String, Plan> PLANS = new LinkedHashMap<>();
     private static final Map<String, Build> BUILDS = new LinkedHashMap<>();
 
@@ -53,6 +55,64 @@ final class SitePlans {
         List<Plan> out = new ArrayList<>();
         for (Plan p : PLANS.values()) if (p.key().startsWith(prefix)) out.add(p);
         return out;
+    }
+
+    /**
+     * The plans a stop is made of, in their order. kind: as Sites.dress has it, in small letters; id: a place's, an
+     * event's, a fork's number of ways; doing: what the enemies are at, or null.
+     */
+    static List<Plan> stop(String kind, String id, String doing, String land, long seed, int i) {
+        List<Plan> out = new ArrayList<>();
+        switch (kind) {
+            case "fight" -> {
+                out.add(one("fight.", seed, i));
+                out.add(plan("doing." + (doing == null ? "waiting" : doing)));
+            }
+            case "elite" -> {
+                out.add(one("fight.", seed, i));
+                out.add(plan("elite"));
+                out.add(plan("doing." + (doing == null ? "waiting" : doing)));
+            }
+            case "mini", "boss" -> {
+                out.add(either("fight.log", kind + "." + land, kind));
+                out.add(plan("doing.waiting"));
+            }
+            case "place" -> out.add(either("place.camp", "place." + id));
+            case "event" -> out.add(either("event", "event." + id));
+            case "fork" -> out.add(either("fork.3", "fork." + id));
+            default -> out.add(either("fight.log", kind));
+        }
+        out.removeIf(java.util.Objects::isNull);
+        return out;
+    }
+
+    /** What is raised over a stop to be seen from the one before, or null. */
+    static Plan tall(String kind, String id, String land) {
+        for (String k : List.of(kind + "." + id + "." + land, kind + "." + id, kind + "." + land, kind)) if (PLANS.containsKey("tall." + k)) return PLANS.get("tall." + k);
+        return null;
+    }
+
+    /** What stands at a mouth to say what waits beyond it. */
+    static Plan mouth(String kind) {
+        return either("mouth.place", "mouth." + kind);
+    }
+
+    private static Plan plan(String key) {
+        Plan p = get(key);
+        if (p == null) Quiet.note("no plan named " + key + " in sites.json");
+        return p;
+    }
+
+    private static Plan either(String or, String... first) {
+        for (String k : first) if (PLANS.containsKey(k)) return PLANS.get(k);
+        return plan(or);
+    }
+
+    /** One of the plans under a prefix, never the same as at the clearing before. */
+    private static Plan one(String prefix, long seed, int i) {
+        List<Plan> all = all(prefix);
+        int start = (int) (dev.fragment.rpg.land.Noise.cell(seed, prefix.length(), 5) * all.size());
+        return all.get(Math.floorMod(start + i * 2 + i / all.size(), all.size()));
     }
 
     static Iterable<String> keys() {

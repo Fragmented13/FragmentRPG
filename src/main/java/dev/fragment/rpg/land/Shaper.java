@@ -16,6 +16,8 @@ public final class Shaper {
         /** What has been written into the world so far (the world side keeps it here): the height, and mark + 8 * worn + 1; 0 where nothing was. */
         public final short[] wrote;
         public final byte[] wroteAs;
+        /** The height of the ground where a tree was taken away with its roots (NONE elsewhere). Kept here and not in the map: a road is searched on the land as it grew. */
+        public final short[] healed;
         public static final byte NOTHING = 0, FLOOR = 1, EDGE = 2, ROAD = 3, BRIDGE = 4;
 
         public Plan(LandMap m) {
@@ -30,6 +32,8 @@ public final class Shaper {
             walked = new boolean[want.length];
             wrote = before == null ? new short[want.length] : before.wrote;
             wroteAs = before == null ? new byte[want.length] : before.wroteAs;
+            healed = before == null ? new short[want.length] : before.healed;
+            if (before == null) java.util.Arrays.fill(healed, LandMap.NONE);
             java.util.Arrays.fill(want, LandMap.NONE);
         }
 
@@ -64,6 +68,38 @@ public final class Shaper {
                 if (d <= r + 0.5) p.put(x, z, s.y(), Plan.FLOOR);
                 else p.put(x, z, (int) Math.round(s.y() + (y - s.y()) * (d - r) / (ease + 1.0)), Plan.EDGE);
             }
+        }
+    }
+
+    /** Where the eye of a fight goes at most, seen from the middle of its floor: so far south, so far west, so high; and how far from the middle the room it looks at reaches south, and to either side (world.Dresser has the same shot). */
+    static final double EYE_R = 18.1, EYE_A = -2.04, EYE_U = 12.4, SEATS_R = 6.2, SEATS_A = 8.7;
+
+    /** The highest ground a column may have for the eye of a fight to see over it, seen from the floor's own height; or a very high one where it does not stand in the way. */
+    static int under(int right, int ahead) {
+        double s = (right - SEATS_R) / (EYE_R - SEATS_R);
+        if (s <= 0 || s > 1.12 || Math.abs(ahead - EYE_A * s) > SEATS_A * Math.max(0, 1 - s) + 1.5) return 1 << 20;
+        return Math.max(0, (int) Math.floor(EYE_U * Math.min(1, s)) - 1);
+    }
+
+    /** How much of a hill stands south of a floor between it and the eye that looks at a fight on it, in blocks. */
+    static int hill(LandMap m, int x, int z, int y) {
+        int n = 0;
+        for (int r = (int) SEATS_R; r <= EYE_R + 2; r++) for (int a = -(int) SEATS_A - 2; a <= SEATS_A + 2; a++) {
+            int g = m.y(x + a, z + r);
+            if (g != LandMap.NONE) n += Math.max(0, g - y - under(r, a));
+        }
+        return n;
+    }
+
+    /** Takes that hill down to a slope the eye sees over. */
+    static void slope(Plan p, LandMap.Spot s) {
+        for (int r = (int) SEATS_R; r <= EYE_R + 2; r++) for (int a = -(int) SEATS_A - 2; a <= SEATS_A + 2; a++) {
+            int x = s.x() + a, z = s.z() + r;
+            if (!p.m.in(x, z) || p.m.y(x, z) == LandMap.NONE) continue;
+            int i = p.m.i(x, z), is = p.want[i] != LandMap.NONE ? p.want[i] : p.m.ground[i], may = s.y() + under(r, a);
+            if (is <= may || p.mark[i] == Plan.FLOOR || p.mark[i] >= Plan.ROAD) continue;
+            p.want[i] = (short) may;
+            p.mark[i] = Plan.EDGE;
         }
     }
 

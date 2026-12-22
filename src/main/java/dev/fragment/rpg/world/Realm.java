@@ -76,6 +76,10 @@ final class Realm {
     private final List<CompletableFuture<Void>> stands = new ArrayList<>();
     /** The land seen from its road, for whoever leaves it; made anew when the road has grown. */
     volatile Corridor corridor;
+    /** Which way is open and lit (Sites.next); on the land's thread. */
+    final Lights lights;
+    /** Only shown (/rpg walk): no journey says what is next, so the walker's own steps do. */
+    volatile boolean shown;
 
     private Realm(Lands.Def def, long seed, World world, Trail trail) {
         this.def = def;
@@ -84,6 +88,7 @@ final class Realm {
         this.trail = trail;
         for (int i = 0; i < trail.wishes.size(); i++) stands.add(new CompletableFuture<>());
         corridor = new Corridor(trail);
+        lights = new Lights(trail.wishes.size());
         found(STAND);
     }
 
@@ -297,7 +302,7 @@ final class Realm {
         long t = System.nanoTime();
         LandMap.Spot s = trail.stops.get(i);
         int far = trail.half(i) + Trail.EASE + 1, x0 = s.x() - far, x1 = s.x() + far, z0 = s.z() - far, z1 = s.z() + far;
-        if (i > 0) for (int[] p : trail.legs.get(i - 1).way()) {
+        for (int road = 0; i > 0 && trail.way(i - 1, road) != null; road++) for (int[] p : trail.way(i - 1, road).way()) {
             x0 = Math.min(x0, p[0] - 1);
             x1 = Math.max(x1, p[0] + 1);
             z0 = Math.min(z0, p[1] - 1);
@@ -306,7 +311,7 @@ final class Realm {
         BlockSelection works = Ground.works(world, trail, def, seed, x0, x1, z0, z1);
         double made = ms(t);
         works.placeNoReturn(world, new org.joml.Vector3i(), world.getEntityStore().getStore());
-        int things = i == 0 ? 0 : Sites.leg(this, i - 1);
+        int things = i == 0 ? 0 : Sites.leg(this, i);
         info("clearing %d and the way there: %d cells in %.1f ms (worked out in %.1f), %d lights", i, works.getBlockCount(), ms(t), made, things);
         stands.get(i).complete(null);
     }

@@ -1,5 +1,5 @@
 {
-  "about": "The lands a run walks through (world/Lands.java). A land takes what it does not say from base, its dress role by role. A prefab is one of the game's own by its name under Server/Prefabs, _[1-9] stands for _001 to _009; a name without slashes is a block; # is a build of ours in sites.json. @E after a name: its front looks east as it comes, not south; @4 and @5 lay a trunk down north to south and west to east.",
+  "about": "The lands a run walks through (world/Lands.java). A land takes what it does not say from base, its dress role by role. A prefab is one of the game's own by its name under Server/Prefabs, _[1-9] stands for _001 to _009; a name without slashes is a block; # is a build of ours in sites.json. @E after a name: its front looks east as it comes, not south; @4 and @5 lay a trunk down north to south and west to east. Gold light means come here: lamps burn only where the road goes on (world/Lights.java), so a land's lamps are warm ones that can be put out.",
   "base": {
     "length": 768, "width": 160, "hour": 6.7, "sunHeight": 33, "sunAngle": 130,
     "path": ["Soil_Pathway"], "side": ["Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Dirt", ""], "fill": "Soil_Dirt", "planks": "Wood_Softwood_Planks",
@@ -7,6 +7,8 @@
     "dress": {
       "roadlamp": ["Npc/Kweebec/Autumn/Lampposts/Kweebec_Autumn_Lampposts_007", "Npc/Kweebec/Autumn/Lampposts/Kweebec_Autumn_Lampposts_003", "Npc/Kweebec/Autumn/Lampposts/Kweebec_Autumn_Lampposts_009", "Npc/Kweebec/Autumn/Lampposts/Kweebec_Autumn_Lampposts_006"],
       "lantern": ["Furniture_Kweebec_Lantern"], "lamp": ["Furniture_Lumberjack_Lamp"], "torch": ["Furniture_Crude_Torch"], "candle": ["Furniture_Crude_Candle", "Furniture_Tavern_Candle"],
+      "waylamp": ["Furniture_Kweebec_Lantern"], "hang": ["Furniture_Kweebec_Lantern_Ceiling"], "bramble": ["Plant_Bush_Bramble", "Plant_Bramble_Dead_Twisted", "Plant_Bush_Bramble", "Plant_Bramble_Moss_Twisted"], "mist": ["Fragment_Rpg_Mist"],
+      "jamb": ["Rock_Formations/Rocks/Quartzite/Moss_Large/Rocks_Quartzite_Moss_Large_[1-2]", "Rock_Formations/Rocks/Stone/Large/Rocks_Stone_Large_[1-9]"],
       "gate": ["Monuments/Unique/Elemental_Circles/Earth/05/Unique_Earth_05_Druid_Circles_5_009", "Monuments/Unique/Elemental_Circles/Earth/04/Unique_Earth_04_Druid_Circles_4_009"],
       "great": ["Monuments/Unique/Elemental_Circles/Earth/05/Unique_Earth_05_Druid_Circles_5_002", "Monuments/Unique/Elemental_Circles/Earth/06/Unique_Earth_06_Druid_Circles_6_010", "Monuments/Unique/Elemental_Circles/Earth/05/Unique_Earth_05_Druid_Circles_5_013"],
       "stone": ["Monuments/Unique/Elemental_Circles/Earth/03/Unique_Earth_03_Druid_Circles_3_004", "Monuments/Unique/Elemental_Circles/Earth/03/Unique_Earth_03_Druid_Circles_3_006", "Monuments/Unique/Elemental_Circles/Earth/03/Unique_Earth_03_Druid_Circles_3_011", "Monuments/Unique/Elemental_Circles/Earth/03/Unique_Earth_03_Druid_Circles_3_007"],
@@ -33,6 +35,7 @@
       "side": ["Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Dirt_Dry", ""], "fill": "Soil_Dirt_Dry", "lampEvery": 13,
       "dress": {
         "roadlamp": ["Furniture_Desert_Lantern_Tall"], "lantern": ["Furniture_Desert_Lantern"], "lamp": ["Furniture_Desert_Lantern_Tall"], "torch": ["Furniture_Desert_Torch"],
+        "waylamp": ["Furniture_Desert_Torch"], "hang": ["Furniture_Desert_Lantern_Ceiling"], "bramble": ["Plant_Bramble_Dry_Sandthorn", "Plant_Bramble_Dry_Twisted"], "jamb": ["Rock_Formations/Rocks/Sandstone/Large_Tall/001_Tall", "Rock_Formations/Rocks/Sandstone/Large/Rocks_Sandstone_Large_[1-9]"],
         "gate": ["Monuments/Unique/Elemental_Circles/Sand/Pillars/Unique_Sand_Pillars_Stone_Circles_Sand_Pillar_003", "Monuments/Unique/Elemental_Circles/Sand/Pillars/Unique_Sand_Pillars_Stone_Circles_Sand_Pillar_009"],
         "great": ["Monuments/Unique/Elemental_Circles/Sand/Pillars/Unique_Sand_Pillars_Stone_Circles_Sand_Pillar_006", "Monuments/Unique/Elemental_Circles/Sand/Pillars/Unique_Sand_Pillars_Stone_Circles_Sand_Pillar_012", "Monuments/Unique/Elemental_Circles/Sand/Pillars/Unique_Sand_Pillars_Stone_Circles_Sand_Pillar_007"],
         "stone": ["Monuments/Unique/Elemental_Circles/Sand/Pillars/Unique_Sand_Pillars_Stone_Circles_Sand_Pillar_004"], "small": ["Monuments/Unique/Elemental_Circles/Sand/Pillars/Unique_Sand_Pillars_Stone_Circles_Sand_Pillar_002", "Rock_Formations/Rocks/Sandstone/Small/Rocks_Sandstone_Small_[1-4]"],
@@ -48,7 +51,8 @@
       "name": "The Standing Cold", "line": "The road climbs into the snow.", "instance": "Portals/Portals_Henges", "from": [-480, -128], "weather": "Zone3_Cloudy_Light", "hour": 7.0,
       "path": ["Soil_Pebbles_Frozen", "Soil_Gravel"], "side": ["Soil_Pebbles_Frozen", "Soil_Pebbles_Frozen", "Soil_Gravel", "Soil_Snow", ""], "lampEvery": 13,
       "dress": {
-        "roadlamp": ["Furniture_Frozen_Castle_Lamp"], "lantern": ["Furniture_Frozen_Castle_Secondary_Lamp"], "lamp": ["Furniture_Frozen_Castle_Lamp"], "torch": ["Furniture_Crude_Torch"],
+        "roadlamp": ["#lamppost"], "lantern": ["Deco_Lantern"], "lamp": ["Furniture_Lumberjack_Lamp"], "torch": ["Furniture_Crude_Torch"],
+        "waylamp": ["Deco_Lantern"], "hang": ["Deco_Lantern_Ceiling"], "bramble": ["Plant_Bramble_Winter", "Plant_Bramble_Dead_Twisted"], "jamb": ["Rock_Formations/Rocks/Basalt/Snowy/Rocks_Basalt_Snowy_[1-6]"],
         "gate": ["Monuments/Unique/Elemental_Circles/Frost/02/Unique_Frost_02_Stone_Circle_Frost_02_003", "Monuments/Unique/Elemental_Circles/Frost/05/Unique_Frost_05_Stone_Circle_Frost_05_003"],
         "great": ["Monuments/Unique/Elemental_Circles/Frost/01/Unique_Frost_01_Stone_Circle_Frost_01_004", "Monuments/Unique/Elemental_Circles/Frost/03/Unique_Frost_03_Stone_Circle_Frost_03_002", "Monuments/Unique/Elemental_Circles/Frost/04/Unique_Frost_04_Stone_Circle_Frost_04_002"],
         "stone": ["Monuments/Unique/Elemental_Circles/Frost/05/Unique_Frost_05_Stone_Circle_Frost_05_002"],

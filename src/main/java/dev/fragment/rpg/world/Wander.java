@@ -157,6 +157,7 @@ final class Wander {
                 (now - k.began) / 1000.0, k.walked, k.strayed);
         k.clearing = c;
         k.strayed = 0;
+        dev.fragment.rpg.world.Walk.entered(r, c);
     }
 
     private static void turn(Store<EntityStore> store, Ref<EntityStore> ref, Vector3d to, int[] look) {

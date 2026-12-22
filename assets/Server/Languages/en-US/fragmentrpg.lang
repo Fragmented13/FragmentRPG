@@ -32,3 +32,6 @@ items.Fragment_Rpg_Fire.name = Campfire
 items.Fragment_Rpg_Pot.name = Pot on the fire
 items.Fragment_Rpg_Glow.name = A glow
 items.Fragment_Rpg_Glint.name = A glint
+items.Fragment_Rpg_Coldfire.name = Cold fire
+items.Fragment_Rpg_Smoke.name = Smoke
+items.Fragment_Rpg_Mist.name = Mist
