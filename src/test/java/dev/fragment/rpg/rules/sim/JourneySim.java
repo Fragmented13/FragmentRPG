@@ -16,6 +16,10 @@ import java.util.function.Consumer;
  *
  * <pre>
  *   runs [n=1000]                     clear rate, the land and kind of each loss, minutes
+ *   tune [n=400] [bands] [moves] [short]   how hard the game is, for the five bands of four different classes or those named
+ *                                     (Tank+Warrior+Mage+Healer): what a blow takes of each class, rounds, falls, clear rate, minutes,
+ *                                     where journeys end; then a table, a line a band (short: the table alone)
+ *   hits [n=60] [bands] [moves]       rules/tools/hits_d20.py's own lines, on its seeds
  *   log seeds=1-50 [rolls=1]          whole journeys in words: rules/tools/run_log_journey_d20.py prints the same
  *   told seeds=1                      every call of a journey as the world gets it: the step, the lines, the die, the changes
  *   stream [n=1000]                   n journeys' logs from one Rng(77), for rules/tools/journey_d20.py's tables
@@ -33,12 +37,14 @@ public final class JourneySim {
         Rules k = Rules.play();
         List<String> args = new ArrayList<>(), kinds = new ArrayList<>(), keys = new ArrayList<>();
         List<Long> seeds = new ArrayList<>(List.of(1L));
-        boolean rolls = false;
+        boolean rolls = false, moves = false, brief = false;
         String gift = null, shut = "";
         for (String a : argv) {
             int eq = a.indexOf('=');
             if (a.startsWith("seeds=")) seeds = seeds(a.substring(6));
             else if (a.startsWith("rolls=")) rolls = true;
+            else if (a.equals("moves")) moves = true;
+            else if (a.equals("short")) brief = true;
             else if (a.startsWith("gift=")) gift = a.substring(5);
             else if (a.startsWith("shut=")) shut = a.substring(5);
             else if (eq > 0) {
@@ -47,7 +53,8 @@ public final class JourneySim {
             } else if (Parties.has(a)) kinds.add(a);
             else args.add(a);
         }
-        if (kinds.isEmpty()) kinds.add("coop");
+        boolean tunes = args.contains("tune");
+        if (kinds.isEmpty()) kinds.addAll(tunes ? FIVE : List.of("coop"));
         StringBuilder buf = new StringBuilder();
         Consumer<String> out = line -> {
             buf.append(line).append('\n');
@@ -60,6 +67,8 @@ public final class JourneySim {
         switch (args.isEmpty() ? "runs" : args.get(0)) {
             case "log" -> log(k, RulesData.defaults(), seeds, kinds, keys, rolls, out);
             case "told" -> told(k, RulesData.defaults(), seeds, kinds, out);
+            case "tune" -> tune(k, RulesData.defaults(), args.size() > 1 ? n : 400, kinds, keys, moves, brief, out);
+            case "hits" -> hits(k, RulesData.defaults(), args.size() > 1 ? n : 60, kinds, moves, out);
             case "stream" -> stream(k, RulesData.defaults(), n, kinds, out);
             default -> runs(k, RulesData.defaults(), n, kinds, gift, shut, out);
         }
@@ -127,6 +136,75 @@ public final class JourneySim {
                 out.accept(String.join(" ", j[0].end().lines()));
             }
         }
+    }
+
+    // ---- how hard it is
+
+    /** Every four of the five classes. */
+    static final List<String> FIVE = List.of("Tank+Warrior+Mage+Healer", "Tank+Warrior+Ranger+Healer", "Tank+Ranger+Mage+Healer", "Warrior+Ranger+Mage+Healer", "Tank+Warrior+Ranger+Mage");
+    /** The seed of the first journey measured (hits_d20.py's). */
+    private static final long FIRST = 4000;
+
+    /** So many journeys of one band, one seed each, measured. */
+    private static Hits measure(Rules k, RulesData data, int n, String kind, Consumer<Journey.End> end) {
+        Hits h = new Hits(k);
+        SimTraveller t = new SimTraveller(k, data);
+        t.rolls = h::fight;
+        for (int i = 0; i < n; i++) {
+            Journey.End e = t.play(journey(k, data, kind, new Rng(FIRST + i), null)).end();
+            h.ran(e.won());
+            end.accept(e);
+        }
+        return h;
+    }
+
+    public static void hits(Rules k, RulesData data, int n, List<String> kinds, boolean moves, Consumer<String> out) {
+        for (String kind : kinds) measure(k, data, n, kind, e -> { }).show(kind, moves, out);
+    }
+
+    /** What tuning reads, for each band and then in a table: the share of a hero's health one blow takes is the middle of all of them (the 95th of 100). */
+    public static void tune(Rules k, RulesData data, int n, List<String> kinds, List<String> keys, boolean moves, boolean brief, Consumer<String> out) {
+        List<String> table = new ArrayList<>();
+        out.accept(n + " journeys a band, seeds " + FIRST + " to " + (FIRST + n - 1) + ", the set the game plays" + (keys.isEmpty() ? "" : " with " + String.join(" ", keys)));
+        for (String kind : kinds) {
+            int[] won = new int[1], ends = new int[27];
+            double[] minutes = new double[2];
+            Hits h = measure(k, data, n, kind, e -> {
+                minutes[1] += e.minutes();
+                if (e.won()) {
+                    won[0]++;
+                    minutes[0] += e.minutes();
+                } else {
+                    ends[e.lostAt().get(e.lostAt().size() - 1) - 1]++;
+                }
+            });
+            double p = won[0] / (double) n;
+            String cleared = Fmt.f(100 * p, 5, 1) + "%", noise = Fmt.f(100 * Math.sqrt(p * (1 - p) / n), 0, 1), min = Fmt.f(minutes[0] / Math.max(1, won[0]), 0, 0);
+            String[] land = new String[3];
+            for (int i = 0; i < 3; i++) land[i] = Fmt.f(100.0 * java.util.Arrays.stream(ends, 9 * i, 9 * i + 9).sum() / n, 0, 1);
+            if (!brief) {
+                h.show(kind, moves, out);
+                List<String> at = new ArrayList<>();
+                List<Integer> stops = new ArrayList<>();
+                for (int s = 0; s < 27; s++) if (ends[s] > 0) stops.add(s);
+                stops.sort((a, b) -> ends[b] - ends[a]);
+                for (int s : stops) at.add((s / 9 + 1) + "." + (s % 9 + 1) + (s % 9 + 1 == k.BOSS_AT ? " boss" : s % 9 + 1 == k.MINI_AT ? " mini" : "") + " " + Fmt.f(100.0 * ends[s] / (n - won[0]), 0, 0) + "%");
+                out.accept("  cleared " + cleared.strip() + " (noise " + noise + "); a cleared journey " + min + " min, any " + Fmt.f(minutes[1] / n, 0, 0) + "; " + Fmt.f(h.fightsARun(), 0, 1)
+                        + " fights a journey, " + Fmt.f(h.fellAFight(), 0, 2) + " falls a fight; ends in land 1/2/3: " + String.join("/", land) + "%"
+                        + (at.isEmpty() ? "" : "; ends at " + String.join(", ", at.subList(0, Math.min(6, at.size())))));
+            }
+            StringBuilder mage = new StringBuilder(), least = new StringBuilder();
+            String soft = kind.contains("Mage") || kind.equals("coop") ? "Mage" : "Healer";
+            for (int i = 1; i <= 3; i++) {
+                mage.append(i == 1 ? "" : "/").append(Fmt.f(h.blow(i, false, soft, 0.5), 0, 0));
+                least.append(i == 1 ? "" : "/").append(Fmt.f(h.blow(i, true, soft, 0.5), 0, 0));
+            }
+            table.add("%s %s \u00b1%s  %s  %s  %s  %s  %s  %s  %s".formatted(Fmt.pad(kind, -28), cleared, noise, Fmt.pad(min, 4), Fmt.pad(String.join("/", land), 13), Fmt.pad(mage + " " + soft, 15),
+                    Fmt.pad(least.toString(), 10), Fmt.pad(Fmt.f(h.quick(), 0, 1) + "%", 9), Fmt.pad(Fmt.f(h.fellAFight(), 0, 2), 6),
+                    Fmt.f(h.rounds(0), 0, 1) + "/" + Fmt.f(h.rounds(1), 0, 1) + "/" + Fmt.f(h.rounds(2), 0, 1)));
+        }
+        out.accept(Fmt.pad("band", -28) + " cleared        min  ends 1/2/3 %   a plain blow %  a told one  full-down  falls  rounds day/mini/boss");
+        table.forEach(out);
     }
 
     public static void stream(Rules k, RulesData data, int n, List<String> kinds, Consumer<String> out) {

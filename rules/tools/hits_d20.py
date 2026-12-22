@@ -158,6 +158,7 @@ def main():
         else:
             kinds.append(a)
     for kind in kinds or ["coop"]:
+        M.written_party(kind)
         ends, fights = measure(kind, runs)
         print(show(kind, runs, ends, fights, moves), flush=True)
 
