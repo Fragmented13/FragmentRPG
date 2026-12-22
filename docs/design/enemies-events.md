@@ -346,18 +346,18 @@ Health and blows are beside a plain enemy's of that stage (1.0 is today's); Armo
 |---|---|---|---|---|---|---|---|---|
 | Wolf | front | 1.0 | 1.0 | 13 | 11 | 9 | fire | - |
 | Trork Warrior | front | 1.0 | 1.0 | 14 | 14 | 5 | storm | earth |
-| Aberrant Brute | front | 1.1 | 1.1 | 13 | 14 | 4 | light | earth |
+| Aberrant Brute | front | 1.15 | 1.25 | 13 | 14 | 4 | light | earth |
 | Zombie | front | 1.0 | 1.0 | 9 | 10 | 4 | fire, light | ice |
 | Ghoul | front | 1.0 | 1.0 | 14 | 12 | 8 | light | ice |
 | Skeleton Archer | back | 1.0 | 1.0 | 13 | 13 | 6 | earth, light | fire |
 | Trork Doctor Witch | back | 1.0 | 1.0 | 11 | 16 | 5 | earth | - |
-| Trork Chieftain | front | 1.1 | 1.1 | 15 | 15 | 5 | ice | fire |
+| Trork Chieftain | front | 1.25 | 1.4 | 15 | 15 | 5 | ice | fire |
 | Trork Sentry | back | 0.95 | 0.8 | 12 | 13 | 6 | ice | - |
 | Spider | front | 1.0 | 1.0 | 12 | 10 | 7 | fire | - |
 | Fen Stalker | front | 1.1 | 0.95 | 12 | 11 | 9 | ice | - |
 | Mosshorn | front | 1.1 | 0.9 | 12 | 11 | 3 | storm | ice |
 | Root Spirit | back | 1.0 | 1.0 | 10 | 14 | 5 | fire | earth |
-| Hedera | front | 1.3 | 1.15 | 13 | 14 | 4 | fire | earth |
+| Hedera | front | 1.35 | 1.25 | 13 | 14 | 4 | fire | earth |
 | Goblin Scrapper | front | 0.95 | 0.95 | 12 | 10 | 8 | - | - |
 | Goblin Thief | front | 1.1 | 0.8 | 13 | 11 | 9 | light | - |
 | Goblin Lobber | back | 0.85 | 1.0 | 11 | 12 | 6 | fire | - |
@@ -367,7 +367,7 @@ Health and blows are beside a plain enemy's of that stage (1.0 is today's); Armo
 | Goblin Mace | front | 1.5 | 1.2 | 12 | 12 | 2 | ice | earth |
 | Magma Toad | front | 1.1 | 0.9 | 12 | 12 | 5 | ice | fire |
 | Firesteel Golem | front | 1.1 | 1.0 | 14 | 13 | 3 | ice | - |
-| Feastmaster | front | 1.15 | 1.65 | 13 | 14 | 4 | storm | - |
+| Feastmaster | front | 1.15 | 1.8 | 13 | 14 | 4 | storm | - |
 | Goblin Food Bearer | back | 0.7 | 0.5 | 10 | 10 | 6 | - | - |
 | Void Larva | front | 0.8 | 1.0 | 10 | 10 | 6 | fire | - |
 | Void Crawler | front | 1.4 | 1.3 | 13 | 12 | 7 | storm | - |
