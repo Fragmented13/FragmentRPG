@@ -1,0 +1,936 @@
+{
+ "about": "What every move, evolution, card, pair and word does, as the player reads it. Hand-written. One to three plain sentences, real numbers of the hero who acts, no formula, no percentage, no riddle. {magic*1.4} is that many times this hero's Magic, {power*x}, {hp*x} (full health), {mana*x} (full mana), {dmg}, {heal}, {shield} (this move's own), {burn} (one bite of this hero's Burn), {flow} (mana a turn brings).",
+ "words": {
+  "Burn": "On fire: it loses health every turn while it burns.",
+  "Chill": "Chilled: its rolls are up to 4 lower.",
+  "Buffet": "Exposed: easier to hit. Attacks on it roll up to 4 higher.",
+  "Stagger": "Staggered: its next attack rolls two dice, keeps the worse one and takes 5 off. It will probably miss.",
+  "Dazzle": "Dazzled: easier to land critical hits on.",
+  "Clumsy": "Clumsy: its next attack rolls two dice and keeps the worse one.",
+  "Numb": "Numb: on its next turn it can only Strike or Guard.",
+  "Graze": "A half hit: half the damage and nothing else.",
+  "Critical": "A great hit: about half as much damage again.",
+  "Flip": "Turn your die over: a 3 becomes an 18, a 1 becomes a 20.",
+  "Shield": "Soaks up damage before your health does.",
+  "Steady": "Can't be staggered again for a moment.",
+  "Dodge": "A hit that would take a third of your health or more only does half damage.",
+  "WindsUp": "A big attack is coming. Hit it this many more times, or stagger it, and it can't.",
+  "Taunted": "Must attack whoever taunted it."
+ },
+ "moves": {
+  "Strike": {
+   "say": "Hits one enemy for {dmg} damage. You get {flow} mana back."
+  },
+  "Guard": {
+   "say": "Raise your guard until your next turn. Attacks on you roll worse and do half damage. You get {flow} mana."
+  },
+  "Potion": {
+   "say": "Drink a potion and heal {hp*0.4} health."
+  },
+  "Fireball": {
+   "say": "Throws a ball of fire at one enemy for {dmg} damage. It burns for {burn} more each turn, for 2 turns."
+  },
+  "Frost Bolt": {
+   "say": "Hits one enemy with ice for {dmg} damage. It's chilled for 2 turns: its rolls are up to 4 lower."
+  },
+  "Explosion": {
+   "say": "Blows up one whole row for {dmg} damage each. Everyone you hit burns for {burn} a turn, for 2 turns."
+  },
+  "Lava Wave": {
+   "say": "Lava washes over every enemy for {dmg} damage. They all burn for {burn} a turn, for 3 turns."
+  },
+  "Earth Armor": {
+   "say": "Puts a shield of stone on one friend. It soaks up the next {shield} damage, for 3 turns."
+  },
+  "Black Hole": {
+   "say": "Pulls at every enemy for {dmg} damage. They are exposed for 2 turns: easier to hit."
+  },
+  "Inferno": {
+   "say": "Your big move. Sets everything on fire: {dmg} damage to every enemy, and they burn for {burn} a turn, for 2 turns."
+  },
+  "Draw Deep": {
+   "say": "Take a breath and get {mana*0.25} mana back. Doesn't use up your turn."
+  },
+  "Heavy Blow": {
+   "say": "One hard swing at an enemy in the front row for {dmg} damage. An exposed enemy takes even more."
+  },
+  "Cleave": {
+   "say": "Swings through the whole front row for {dmg} damage each."
+  },
+  "Shatter": {
+   "say": "Hits one enemy in the front row for {dmg} damage. A good roll staggers it, so its next attack will probably miss."
+  },
+  "Rally": {
+   "say": "Shout to the band. Everyone hits harder for 2 turns."
+  },
+  "Sunder": {
+   "say": "Strikes one enemy in the front row with lightning for {dmg} damage. A good roll leaves it exposed for 2 turns: easier to hit."
+  },
+  "Execute": {
+   "say": "Your big move. One huge swing at an enemy in the front row for {dmg} damage."
+  },
+  "Onrush": {
+   "say": "Call it before you act: you get two actions this turn."
+  },
+  "Shield Bash": {
+   "say": "Bashes one enemy in the front row for {dmg} damage. A good roll staggers it, so its next attack will probably miss."
+  },
+  "Taunt": {
+   "say": "For 2 turns, enemies that pick one target have to pick you."
+  },
+  "Bulwark": {
+   "say": "Raise a shield that soaks up the next {shield} damage to you, for 2 turns."
+  },
+  "Slam": {
+   "say": "Slams the ground: {dmg} damage to the whole front row. A good roll staggers them, so their next attacks will probably miss."
+  },
+  "Hold the Line": {
+   "say": "Everyone takes about a third less damage until your next turn."
+  },
+  "Bastion": {
+   "say": "Your big move. Everyone takes half damage until your next turn, and enemies have to pick you."
+  },
+  "Grit": {
+   "say": "Grit your teeth and heal {hp*0.2} health. Doesn't use up your turn."
+  },
+  "Mend": {
+   "say": "Heals one friend for {heal} health."
+  },
+  "Smite": {
+   "say": "Burns one enemy with holy light for {dmg} damage. If a friend set it on fire, it takes all the fire that's left at once."
+  },
+  "Circle": {
+   "say": "Heals everyone for {heal} health."
+  },
+  "Ward": {
+   "say": "Puts a shield of light on one friend. It soaks up the next {shield} damage, for 3 turns."
+  },
+  "Sanctuary": {
+   "say": "Everyone takes a quarter less damage for 2 turns."
+  },
+  "Revival": {
+   "say": "Your big move. Fallen friends stand up again, and everyone is healed for {heal} health."
+  },
+  "Daybreak": {
+   "say": "A flash of light. Undead enemies it hits cower for 2 turns and do nothing until someone hurts them."
+  },
+  "Aimed Shot": {
+   "say": "One careful arrow at any enemy for {dmg} damage."
+  },
+  "Pinning Shot": {
+   "say": "An arrow in the foot of any enemy for {dmg} damage. A good roll staggers it, so its next attack will probably miss."
+  },
+  "Arrow Rain": {
+   "say": "Arrows fall on the whole back row for {dmg} damage each."
+  },
+  "Quarry": {
+   "say": "Marks one enemy for 3 turns. The whole band lands critical hits on it more often."
+  },
+  "Piercing Shot": {
+   "say": "The arrow goes through one enemy and into the one behind it: {dmg} damage each."
+  },
+  "Skyfall": {
+   "say": "Your big move. The sky fills with arrows: {dmg} damage to every enemy."
+  },
+  "Steady": {
+   "say": "Your shot this turn rolls two dice and keeps the better one."
+  },
+  "Afterglow": {
+   "say": "When a spell rolls 15 or more, it hits again at half strength."
+  },
+  "Payback": {
+   "say": "When an attack on you rolls 5 or less, you hit back for free. Once a round."
+  },
+  "Step In": {
+   "say": "The first attack each round on a friend in your row rolls two dice and keeps the worse one."
+  },
+  "Vigil": {
+   "say": "When a hit leaves a friend almost dead, you heal them right away for {magic*0.6}. Once a round, 5 mana."
+  },
+  "Follow Shot": {
+   "say": "When a hit leaves an enemy almost dead, you shoot it for free. Once a round."
+  },
+  "Bite": {
+   "say": "Bites one of you for {dmg} damage."
+  },
+  "Rend": {
+   "say": "Claws one of you for {dmg} damage. A good roll leaves you numb: next turn you can only Strike or Guard."
+  },
+  "Heavy Swing": {
+   "say": "A heavy swing at one of you for {dmg} damage."
+  },
+  "Shot": {
+   "say": "Shoots one of you for {dmg} damage."
+  },
+  "Volley": {
+   "say": "Arrows fall on your whole back row for {dmg} damage each."
+  },
+  "Hex": {
+   "say": "A curse on one of you for {dmg} damage. You're chilled for 2 turns: your rolls are up to 4 lower."
+  },
+  "Dark Mend": {
+   "say": "Heals one of its friends for {heal} health."
+  },
+  "Howl": {
+   "say": "Howls. The enemies hit harder for 2 turns."
+  },
+  "Sweep": {
+   "say": "Swings through your whole front row for {dmg} damage each."
+  },
+  "Crush": {
+   "say": "Crushes one of you for {dmg} damage."
+  },
+  "Pounce": {
+   "say": "Leaps over your front row at someone in the back for {dmg} damage."
+  },
+  "Burst": {
+   "say": "Its belly bursts over all of you for {dmg} damage each. Hit it twice before then, or stagger it, and it can't."
+  },
+  "Earthsplitter": {
+   "say": "Splits the ground under your whole front row for {dmg} damage each. Hit it 3 times before then, or stagger it, and it can't."
+  },
+  "Chant": {
+   "say": "Chants. Until her next turn the other enemies' rolls are up to 4 higher."
+  }
+ },
+ "bases": {
+  "Taunt": {
+   "say": "Until your next turn enemies have to attack you, and they roll two dice and keep the worse one."
+  },
+  "Hold the Line": {
+   "say": "Roll a die and leave it on the table. Until your next turn, enemy attacks that don't roll higher do nothing to anyone."
+  },
+  "Bastion": {
+   "say": "Your big move. Until your next turn enemies have to attack you, and only a 20 can hurt you."
+  },
+  "Rally": {
+   "say": "Shout to the band: everyone adds up to 6 to their attack rolls for 2 turns. Doesn't use up your turn."
+  },
+  "Sanctuary": {
+   "say": "For 2 turns, the first hit on each of you every round only does half damage."
+  },
+  "Daybreak": {
+   "say": "A flash of light on every enemy. Undead cower and do nothing until someone hurts them. The others are dazzled: easier to land critical hits on."
+  },
+  "Quarry": {
+   "say": "Marks one enemy for 3 turns. Against it, a roll of 1 or 2 is a critical hit for the whole band."
+  },
+  "Arrow Rain": {
+   "say": "Arrows fall on one row, your pick, for {dmg} damage each."
+  },
+  "Black Hole": {
+   "say": "Pulls at every enemy for {dmg} damage. They are exposed for 2 turns: easier to hit. Burning ones burn once more right away."
+  }
+ },
+ "forms": {
+  "Meteor": {
+   "say": "Calls a meteor down on one row. It lands at the start of your next turn: {magic*1.4} damage to the enemy you picked, half to the rest of the row. Then the ground burns for 2 turns."
+  },
+  "Ember Swarm": {
+   "say": "Throws five small fireballs, each with its own die, for {magic*0.4} damage each. Two dice with the same number are both critical hits."
+  },
+  "Fire Hawk": {
+   "say": "A hawk of fire hits one enemy for {magic*1.15} damage and stays on it. When that enemy dies, the hawk attacks the next one for free."
+  },
+  "Ice Coffin": {
+   "say": "Hits one enemy for {magic*1.1} damage and freezes it solid. It misses its next turn, unless someone hits it first: that hit is a critical and breaks the ice."
+  },
+  "Black Ice": {
+   "say": "Hits one enemy for {magic*1.2} damage and freezes the ground under its row for 2 turns. An enemy there that rolls 7 or less slips and loses its turn."
+  },
+  "Splinterfrost": {
+   "say": "Hits one enemy for {magic*1.5} damage and chills it. If it was already chilled it shatters, and the rest of its row takes the same damage."
+  },
+  "Slow Fuse": {
+   "say": "Sticks a bomb on one enemy. It blows up at the start of your next turn for {magic*1.0} damage, and every hit your band lands on that enemy until then makes it bigger."
+  },
+  "Up in Flames": {
+   "say": "Every burning enemy blows up and takes all the fire it had left at once; the ones beside it take half. Then one row takes a normal Explosion for {magic*0.8}."
+  },
+  "Heads or Tails": {
+   "say": "Hits both rows for {magic*0.55} damage with one die. One row gets the number you rolled, the other gets the opposite side, so a 1 is as good as a 20."
+  },
+  "Obsidian Wall": {
+   "say": "Burns every enemy for {magic*0.4} damage, then the lava cools into a wall in front of you. It stops the next 3 melee attacks on your front row."
+  },
+  "Ashfall": {
+   "say": "Burns every enemy for {magic*0.6} damage and gets ash in their eyes. On their next attack they roll two dice and keep the worse one."
+  },
+  "Lava Wolf": {
+   "say": "Burns every enemy for {magic*0.5} damage. A wolf made of lava joins you for 3 turns and bites the weakest enemy each turn for {magic*0.8}."
+  },
+  "Landslide": {
+   "say": "Puts a shield of {magic*1.6} on one friend for 3 turns. When it ends, the stones crash down on the enemies' front row: the more it soaked up, the harder they hit."
+  },
+  "Standing Stones": {
+   "say": "Puts a shield of {magic*1.2} on one friend and half as much on everyone else, for 3 turns. While yours holds, nothing can stagger or move you."
+  },
+  "Stone Fists": {
+   "say": "Puts a shield of {magic*2.0} on one friend for 3 turns. While it holds, every hit they land staggers the enemy, so its next attack will probably miss."
+  },
+  "Sinkhole": {
+   "say": "Hits every enemy for {magic*1.2} damage and drags the back row to the front, where your swords can reach them. They spend their next turn walking back."
+  },
+  "Hungry Dark": {
+   "say": "Hits every enemy for {magic*1.2} damage. Any enemy left with less than a quarter of its health is swallowed and gone."
+  },
+  "Weightless": {
+   "say": "Hits every enemy for {magic*0.9} damage and lifts them off the ground. The ones that fight up close lose their next attack."
+  },
+  "Endless Fire": {
+   "say": "Hits every enemy for {magic*1.3} damage and sets them on fire for the rest of the fight: {burn} damage every turn."
+  },
+  "Home Fire": {
+   "say": "Hits every enemy for {magic*1.0} damage and sets them on fire for 3 turns. Every time the fire hurts one of them, your most hurt friend heals as much."
+  },
+  "Ablaze": {
+   "say": "Hits every enemy for {magic*0.8} damage, then you catch fire yourself. For 3 turns every spell you cast hits twice."
+  },
+  "Avalanche": {
+   "say": "One hard swing for {power*1.9} damage. If it kills, the damage left over hits everyone else in that row."
+  },
+  "Coiled Blow": {
+   "say": "Roll your die now and hold the swing. Let it go on any later turn for {power*2.1} damage. Each turn you wait, your number goes up by 3."
+  },
+  "Rodeo": {
+   "say": "Jump on any enemy, even in the back row, for {power*1.9} damage and ride it. On its next attack it rolls two dice and keeps the worse one."
+  },
+  "Whirlwind": {
+   "say": "Spin through the front row for {power*0.54} damage each. If your next roll is higher you spin again and hit both rows, up to 6 spins."
+  },
+  "Red Harvest": {
+   "say": "Swing through the front row for {power*0.9} damage each. Every enemy you hit gives back half the health it last took from one of you."
+  },
+  "Cross Cut": {
+   "say": "Two crossing swings at one enemy for {power*0.6} damage each. Each one also catches an enemy beside it. If both hit, the second is a critical."
+  },
+  "Clash": {
+   "say": "You and one enemy roll against each other. If yours is higher, you land a critical hit for {power*1.4} and it loses the attack it was about to make."
+  },
+  "Broken Die": {
+   "say": "Hits one enemy for {power*1.3} damage and cracks its die. On its next 2 attacks, any roll above 10 does nothing."
+  },
+  "Breaking Point": {
+   "say": "Hits one enemy for {power*1.35} damage. Then every bad effect on it, like burning, chilled or staggered, bursts for {power*0.65} more."
+  },
+  "War Banner": {
+   "say": "Plant a banner for 3 turns. Everyone adds a bonus die to their attack rolls: up to 6, then up to 8, then up to 10. Doesn't use up your turn."
+  },
+  "Battle Cry": {
+   "say": "Everyone else in the band attacks right now, for free, a bit softer than usual. Doesn't use up your turn."
+  },
+  "One Die": {
+   "say": "Roll two dice and leave the better one on the table. Until the end of your next turn, each of you can use that number once instead of rolling. Doesn't use up your turn."
+  },
+  "Thunderclap": {
+   "say": "Lightning hits one enemy for {power*1.5} damage, then jumps to every enemy with a bad effect on it for {power*0.8}."
+  },
+  "Stolen Thunder": {
+   "say": "Hits one enemy for {power*1.1} damage and steals the attack it was about to make. You can use that attack yourself, once, for free."
+  },
+  "Crackplate": {
+   "say": "Hits one enemy for {power*1.6} damage and knocks a plate off its armour. For the rest of the fight it's easier to hit, and you're harder to hit."
+  },
+  "Trophy": {
+   "say": "A huge swing for {power*2.6} damage. If it kills, you take that creature's trick and keep it for the rest of the run, or until you take another."
+  },
+  "Old Wounds": {
+   "say": "A huge swing for {power*2.8} damage, plus extra for everything your band did to that enemy since your last turn."
+  },
+  "Dread": {
+   "say": "A huge swing for {power*3.2} damage. If it kills, every other enemy rolls a die, and on a 5 or less it gets scared and runs away."
+  },
+  "Battering Ram": {
+   "say": "Bashes one enemy for {power*1.0} damage. A good roll throws it into the back row, and it spends its next turn walking back."
+  },
+  "Body Shield": {
+   "say": "Bashes one enemy for {power*1.0} damage. A good roll lets you grab it: the next attack on you hits that enemy instead."
+  },
+  "Shield Throw": {
+   "say": "Throws your shield at two enemies in any row for {power*0.5} damage each. On the way it leaves a small shield on two friends."
+  },
+  "Red Rag": {
+   "say": "Every enemy runs at you and attacks right now, with a worse roll and a softer hit. That was their next turn."
+  },
+  "Laughing Stock": {
+   "say": "Until your next turn enemies have to attack you, with the worse of two dice. Anyone who misses is staggered, so its next attack will probably miss too."
+  },
+  "Leap Behind": {
+   "say": "Jump behind the enemies until your next turn. They turn around and attack only you, with the worse of two dice, and your friends add up to 4 to their next roll."
+  },
+  "Beat That": {
+   "say": "A shield of {hp*0.35} for 2 turns. Each attack on you has to roll higher than the one before, or it does nothing."
+  },
+  "Living Stone": {
+   "say": "A stone shield of {hp*0.35} that never wears off. It grows by {hp*0.1} every turn until the enemies break it."
+  },
+  "Wide Shield": {
+   "say": "One big shield of {hp*0.25} in front of the whole band, for 2 turns. Damage to anyone hits the shield first."
+  },
+  "Tremor": {
+   "say": "Shakes both rows: {power*0.6} damage in front, {power*0.3} in the back. If an enemy is winding up a big attack, it counts as an extra hit against it."
+  },
+  "Upheaval": {
+   "say": "Hits the front row for {power*0.5} damage and swaps them with the back row. Your swords can reach the archers, and the others spend a turn walking back."
+  },
+  "Broken Ground": {
+   "say": "Hits the front row for {power*0.6} damage and breaks the ground under it for 3 turns. An enemy that gets staggered there falls down and loses its turn."
+  },
+  "Unbroken Line": {
+   "say": "Roll a die. Enemy attacks that don't roll higher do nothing to anyone, and your number stays up until one of them beats it."
+  },
+  "Answer in Kind": {
+   "say": "Roll a die. Until your next turn, enemy attacks that don't roll higher do nothing, and whoever they were aimed at hits back for free."
+  },
+  "Through Me": {
+   "say": "Roll two dice and keep the better one. Until your next turn every enemy attack goes at you alone, and does nothing unless it rolls higher."
+  },
+  "Fortress": {
+   "say": "Your big move. For 3 turns enemies have to attack you. They need a 20 to hurt you on the first turn, a 15 on the second and a 10 on the third."
+  },
+  "Falling Wall": {
+   "say": "Your big move. Until your next turn enemies have to attack you, and only a 20 can hurt you. Then the wall falls on their front row for {hp*0.12} damage each."
+  },
+  "Giant": {
+   "say": "Your big move. Grow to twice your size for 3 turns. Enemies have to attack you, and your Shield Bash and Strike hit a whole row, harder than before."
+  },
+  "Firefly": {
+   "say": "Heals one friend for {magic*0.42} health. The little light stays for 3 turns and heals whoever is hurt most, each turn."
+  },
+  "High Hopes": {
+   "say": "Roll a die: the higher it is, the more it heals. A 10 heals {magic*1.4}, a 20 heals {magic*2.8}, and a critical heals the whole band."
+  },
+  "Undo": {
+   "say": "Takes back the last hit a friend took. They get that health back, and they stand up again if it knocked them out."
+  },
+  "Change of Heart": {
+   "say": "Hits one enemy for {magic*0.4} damage. If it lands, that enemy's next attack hits one of its own friends, for half damage."
+  },
+  "Lantern": {
+   "say": "Hits one enemy for {magic*1.1} damage and lights it up for 2 turns. Whoever hits it is healed for {magic*0.4}."
+  },
+  "Reckoning": {
+   "say": "Hits one enemy for {magic*1.2} damage, and {magic*0.3} more for every hit your band took since your last turn, up to 5."
+  },
+  "Even Hands": {
+   "say": "Evens out the band's health so everyone is equally hurt, then heals each of you for {magic*0.4}."
+  },
+  "Ripple": {
+   "say": "Heals everyone for {magic*0.4}, then rolls on over the enemies for {magic*0.25} damage each. Burning ones take all the fire that's left at once."
+  },
+  "Sunny Spot": {
+   "say": "Lights up one row for 3 turns. On your side, everyone in it heals {magic*0.36} each turn. On theirs, everyone in it takes that much damage."
+  },
+  "Not Yet": {
+   "say": "Until the end of your next turn one friend takes no damage: the hits are saved up instead. Then half of it lands, but not from enemies that have died by then."
+  },
+  "Soak": {
+   "say": "Puts a shield of {magic*1.2} on one friend for 3 turns. The damage it stops heals them."
+  },
+  "Brave Face": {
+   "say": "Puts a shield of {magic*1.25} on one friend for 3 turns. While it holds they roll two dice for their moves and keep the better one."
+  },
+  "Truce": {
+   "say": "Until your next turn, enemies you don't hurt won't attack. Each enemy falls for it once a fight."
+  },
+  "Veil": {
+   "say": "Hides one of your rows in mist for 2 turns. Enemies can't aim at anyone in it."
+  },
+  "Shared Burden": {
+   "say": "For 2 turns, damage to one of you is split between all of you, and the light takes a share too."
+  },
+  "Undying Light": {
+   "say": "Your big move. Fallen friends stand up and everyone heals {magic*1.0}. For 2 turns nobody can drop below 1 health."
+  },
+  "New Friend": {
+   "say": "Your big move. Fallen friends stand up and everyone heals {magic*1.2}. The last enemy that died gets up too and fights for you for 3 turns."
+  },
+  "Noon": {
+   "say": "Your big move. Fallen friends stand up and everyone heals {magic*0.8}. Then all of that healing hits the enemies as damage, split between them."
+  },
+  "Bullseye": {
+   "say": "Shoots one enemy for {power*1.7} damage. Each shot in a row at the same enemy makes a critical hit much more likely."
+  },
+  "Long Shot": {
+   "say": "Shoots one enemy for {power*1.7} damage. Roll 11 or more and it's a critical hit. Roll 10 or less and it misses."
+  },
+  "Ricochet": {
+   "say": "Shoots one enemy for {power*1.7} damage. If it misses or only grazes, the arrow bounces to another enemy and rolls again, up to 4 times."
+  },
+  "Harpoon": {
+   "say": "Shoots an enemy in the back row for {power*0.8} damage and drags it to the front, where your swords can reach it. It spends its next turn walking back."
+  },
+  "Pitfall": {
+   "say": "Digs a hidden pit in front of the band. The first enemy that runs at you falls in: it takes {power*0.3} damage and loses that attack."
+  },
+  "Dead Last": {
+   "say": "Shoots one enemy for {power*1.1} damage. If it lands, that enemy goes last every round for the rest of the fight."
+  },
+  "Long Rain": {
+   "say": "Arrows fall on one row for {power*0.4} damage each, now and on each of your next 2 turns."
+  },
+  "Borrowed Fire": {
+   "say": "Arrows fall on one row for {power*0.75} damage each and carry the last element a friend used: fire burns them, ice chills them, and so on."
+  },
+  "Pincushion": {
+   "say": "Roll a die. That's how many arrows hit one enemy, for {power*0.17} damage each, and its armour doesn't help."
+  },
+  "Pack Hunt": {
+   "say": "Marks one enemy for 3 turns. Every time a friend hits it, you shoot it too for {power*0.6}, for free."
+  },
+  "Blood Trail": {
+   "say": "Marks one enemy for 3 turns. Everyone who hits it gets a turn's worth of mana back."
+  },
+  "Bounty": {
+   "say": "Marks one enemy for 3 turns. Whoever kills it gets a flip back: one more time to turn a die over."
+  },
+  "There and Back": {
+   "say": "Goes through an enemy and the one behind it for {power*0.8} damage each, then flies back through both. On the way back your die is turned over, so a 1 becomes a 20."
+  },
+  "Skewer": {
+   "say": "Goes through an enemy and the one behind it for {power*1.15} damage each and pins them together. Until your next turn, half of what hurts one hurts the other."
+  },
+  "Stormshaft": {
+   "say": "Goes through an enemy and the one behind it for {power*1.1} damage each. The next friend to hit the first one sets off lightning on its whole row for {power*0.6}."
+  },
+  "Night Watch": {
+   "say": "Your big move. Night falls until your next turn. Every enemy gets shot for {power*1.0} the moment it moves, and if you hit, its own attack only does half."
+  },
+  "Every Arrow": {
+   "say": "Your big move. Arrows hit every enemy for {power*1.3} damage, and every arrow you've already stuck in them this fight hurts them again."
+  }
+ },
+ "cards": {
+  "Twin Flame": {
+   "steps": [
+    "Fireball also throws a second ball at another enemy, for half damage.",
+    "The second ball does full damage.",
+    "Fireball throws a third ball too, for half damage."
+   ]
+  },
+  "Blast": {
+   "steps": [
+    "Fireball and Frost Bolt also hit the enemy next to your target, for half damage.",
+    "They hit your target's whole row, for half damage.",
+    "Everyone caught in it also burns or gets chilled."
+   ]
+  },
+  "Spreading Fire": {
+   "steps": [
+    "When a burning enemy dies, its fire jumps to the enemy next to it.",
+    "The fire jumps to its whole row.",
+    "The fire also hurts them the moment it jumps."
+   ]
+  },
+  "Long Burn": {
+   "steps": [
+    "Everything you set on fire burns for one more turn.",
+    "Setting a burning enemy on fire again makes it burn twice as hard.",
+    "And a third time: three times as hard."
+   ]
+  },
+  "Frozen Die": {
+   "steps": [
+    "When you chill an enemy, you see the number it will roll next.",
+    "You can take that number and use it as your own roll.",
+    "You can also give it to a friend."
+   ]
+  },
+  "Quickstone": {
+   "steps": [
+    "Once a fight, Earth Armor doesn't use up your turn.",
+    "Twice a fight.",
+    "When you cast it that way, you get half the shield too."
+   ]
+  },
+  "Echo": {
+   "steps": [
+    "When Afterglow repeats a spell (on a roll of 15 or more), the repeat also hits a second enemy.",
+    "The repeat burns or chills too, like the spell.",
+    "Afterglow also happens on a 1, 2 or 3."
+   ]
+  },
+  "Odds and Evens": {
+   "steps": [
+    "When your Strike hits, an even roll sets the enemy on fire and an odd roll chills it.",
+    "The enemy next to it gets the other one.",
+    "Your Strike shoots two bolts, the second for half damage."
+   ]
+  },
+  "Lucky Number": {
+   "steps": [
+    "The first number you roll in a fight is your lucky number. When anyone in the band rolls it again, you shoot a free bolt for {magic*0.8}.",
+    "It counts when an enemy rolls it too.",
+    "The numbers right above and below it count too."
+   ]
+  },
+  "Overdraw": {
+   "steps": [
+    "Once a fight you can cast a spell you can't afford. The missing mana costs half as much health.",
+    "You can do it as often as you like.",
+    "A spell you pay for with health rolls two dice and keeps the better one."
+   ]
+  },
+  "Painted Die": {
+   "steps": [
+    "When Heavy Blow rolls 1 to 7, the ground bursts and the whole row takes a quarter of the damage.",
+    "When it rolls 15 to 20 and hits, it also staggers the enemy, so its next attack will probably miss.",
+    "When it rolls 8 to 14, you get its mana back."
+   ]
+  },
+  "Torn Ground": {
+   "steps": [
+    "Cleave also throws a rock at one enemy in the back row, for half damage.",
+    "It throws rocks at the whole back row.",
+    "The rocks can stagger them, so their next attack will probably miss."
+   ]
+  },
+  "Aftershock": {
+   "steps": [
+    "At the start of your next turn, Shatter hits the same enemy again for half damage.",
+    "The aftershock also hits the enemy next to it.",
+    "It comes back every turn for as long as it keeps hitting."
+   ]
+  },
+  "Tag Team": {
+   "steps": [
+    "When your Shatter or Sunder sets off a combo with a friend's effect, you get its mana back.",
+    "The friend who set it up adds up to 6 to their next roll.",
+    "The friend's effect stays on the enemy, so you can do it again."
+   ]
+  },
+  "Never Twice": {
+   "steps": [
+    "When you miss, that number and the two next to it turn gold on your die. A gold number is always a critical hit.",
+    "A graze turns its number gold too.",
+    "Gold numbers last until the next camp."
+   ]
+  },
+  "Crowd Pleaser": {
+   "steps": [
+    "When you land a critical hit, every friend adds up to 4 to their next roll.",
+    "It also fills a quarter of your big move.",
+    "Killing an enemy counts as a critical hit for this."
+   ]
+  },
+  "Riposte": {
+   "steps": [
+    "Payback (you hit back when an attack rolls 5 or less) also covers the friends next to you.",
+    "You can hit back twice a round.",
+    "You can hit back at archers and casters too."
+   ]
+  },
+  "Hot Blood": {
+   "steps": [
+    "If you kill an enemy during Onrush, you get that Onrush back.",
+    "That kill also gives you a third action.",
+    "Every kill gives you one more action, for as long as they keep falling."
+   ]
+  },
+  "Last Straw": {
+   "steps": [
+    "Once a fight, when a hit drops you below half health, you get an extra turn right away.",
+    "In that turn, half the damage you do heals you.",
+    "It happens a second time when you're almost dead."
+   ]
+  },
+  "One-Two": {
+   "steps": [
+    "A Strike right after a spell hits twice, the second time for half damage.",
+    "A spell right after a Strike costs half the mana.",
+    "Keep switching between the two: the fourth in a row is a critical hit."
+   ]
+  },
+  "Ringing Blow": {
+   "steps": [
+    "When Shield Bash hits, it can stagger the enemy next to your target too.",
+    "It can stagger the whole row.",
+    "They are also exposed for 2 turns: easier to hit."
+   ]
+  },
+  "Loud Voice": {
+   "steps": [
+    "Taunt lasts one turn longer.",
+    "Attacks on a whole row hit only you.",
+    "Every enemy that attacks you while you taunt is exposed for 2 turns: easier to hit."
+   ]
+  },
+  "Spiked Shield": {
+   "steps": [
+    "Once a round, when an enemy hits your Bulwark, you Bash it back for free.",
+    "You Bash back every time.",
+    "You can Bash back at archers and casters too."
+   ]
+  },
+  "Loose Stones": {
+   "steps": [
+    "When Slam hits, a stone starts circling you, up to 3. The next big hit on you breaks a stone and only does half damage.",
+    "You start every fight with one stone.",
+    "When a stone breaks, it flies at whoever hit you."
+   ]
+  },
+  "Close Ranks": {
+   "steps": [
+    "Hold the Line rolls one more die and keeps the best.",
+    "Everyone also gets a turn's worth of mana back.",
+    "The first enemy each round that can't beat your number is thrown into the back row, and spends its next turn walking back."
+   ]
+  },
+  "Goad": {
+   "steps": [
+    "An enemy you Strike has to attack you next.",
+    "So does the enemy next to it.",
+    "Those attacks roll two dice and keep the worse one."
+   ]
+  },
+  "Watchman": {
+   "steps": [
+    "Step In (the first attack on a friend in your row rolls worse) works on two attacks a round.",
+    "It works on attacks on you too.",
+    "When one of those attacks misses, you Bash the attacker for free."
+   ]
+  },
+  "Anchor": {
+   "steps": [
+    "While you guard, friends in your row are as hard to hit as you are.",
+    "So is your back row, against spells too.",
+    "Your first attack after a Guard rolls two dice and keeps the better one."
+   ]
+  },
+  "Shared Grit": {
+   "steps": [
+    "When you use Grit to heal yourself, the friend next to you heals half as much.",
+    "It also removes one bad effect from each of you.",
+    "It heals the whole band."
+   ]
+  },
+  "Scarred Shield": {
+   "steps": [
+    "When an enemy hits you, the number it rolled is carved into your shield. That number can't hurt you again this fight.",
+    "It can't hurt anyone else in your row either.",
+    "It can't hurt anyone in the band."
+   ]
+  },
+  "Twin Mend": {
+   "steps": [
+    "Mend also heals the friend next to them, for half.",
+    "It also removes one bad effect from everyone it heals.",
+    "It heals the friends on both sides, in full."
+   ]
+  },
+  "Heads Up": {
+   "steps": [
+    "After you Mend a friend, the next attack on them rolls two dice and keeps the worse one.",
+    "If that attack misses or grazes, the attacker is dazzled: easier to land critical hits on.",
+    "Your Circle and Vigil protect friends the same way."
+   ]
+  },
+  "Radiance": {
+   "steps": [
+    "When Smite hits, your most hurt friend heals half of the damage.",
+    "Your two most hurt friends do.",
+    "On a critical hit, everyone does."
+   ]
+  },
+  "Prism": {
+   "steps": [
+    "Smite is always a critical hit on an enemy a friend has chilled.",
+    "Smite can knock down an enemy a friend has staggered, so it loses its turn.",
+    "Your Strike can do all of this too."
+   ]
+  },
+  "Layered Ward": {
+   "steps": [
+    "While your Ward holds, no bad effect can land on that friend.",
+    "When it wears off, what's left of it heals them.",
+    "When it breaks, half of it jumps to your most hurt friend."
+   ]
+  },
+  "Long Vigil": {
+   "steps": [
+    "Vigil (a quick heal when a friend is almost dead) works twice a round.",
+    "It also lets that friend dodge one big hit.",
+    "It already works when a hit leaves a friend below half health."
+   ]
+  },
+  "No Bad Roll": {
+   "steps": [
+    "When your Strike only grazes, your most hurt friend heals {magic*0.5}.",
+    "When it hits, your most hurt friend adds up to 4 to their next roll.",
+    "When it's a critical hit, you get a flip back."
+   ]
+  },
+  "Long Dawn": {
+   "steps": [
+    "Daybreak doesn't use up your turn any more.",
+    "It also heals everyone for {magic*0.6}.",
+    "Enemies it hits can't shoot or cast on their next turn."
+   ]
+  },
+  "Fortune": {
+   "steps": [
+    "You get one extra flip every fight. A flip turns a die over: a 3 becomes an 18.",
+    "You can flip a friend's die too.",
+    "Once a fight you can flip an enemy's die."
+   ]
+  },
+  "Herbalist": {
+   "steps": [
+    "You can give a friend a potion without using up your turn.",
+    "You can throw a potion at an enemy: it hurts as much as it would heal you.",
+    "The first potion you throw each fight is free."
+   ]
+  },
+  "Even Odds": {
+   "steps": [
+    "When Aimed Shot rolls an even number, you shoot a second arrow at another enemy for half damage.",
+    "If that one is even too you shoot again, up to 4 times.",
+    "The extra arrows do full damage."
+   ]
+  },
+  "Barbed Heads": {
+   "steps": [
+    "Pinning Shot leaves a barb. The enemy takes {power*0.3} damage each time it attacks, 3 times.",
+    "Piercing Shot leaves barbs too.",
+    "An enemy can have up to 3 barbs, and each one hurts."
+   ]
+  },
+  "Cloudburst": {
+   "steps": [
+    "Arrow Rain also hits the other row, for half damage.",
+    "An enemy standing alone in its row gets hit twice.",
+    "Your next move after Arrow Rain costs no mana."
+   ]
+  },
+  "Open Season": {
+   "steps": [
+    "Quarry marks the enemy next to it too.",
+    "When a marked enemy dies, the mark jumps to another one.",
+    "Every fight starts with one enemy already marked."
+   ]
+  },
+  "Warning Shot": {
+   "steps": [
+    "When you hit an enemy that is about to attack your back row, it is staggered, so that attack will probably miss.",
+    "A graze is enough.",
+    "It also has to attack your front row instead."
+   ]
+  },
+  "Swift Nock": {
+   "steps": [
+    "Follow Shot (a free arrow at an enemy that is almost dead) also happens when a friend kills an enemy.",
+    "It can happen twice a round.",
+    "If that arrow kills, you shoot one more."
+   ]
+  },
+  "Both Dice": {
+   "steps": [
+    "When you use Steady and roll two dice, the worse die is an arrow too, for half damage.",
+    "It works every time you roll two dice.",
+    "If both arrows hit, you get Steady back."
+   ]
+  },
+  "Next Time": {
+   "steps": [
+    "A shot that hits nobody gives its mana back.",
+    "After a miss, your next shot rolls two dice and keeps the better one.",
+    "A graze counts as a miss for this."
+   ]
+  },
+  "Light Feet": {
+   "steps": [
+    "When you dodge a big hit, you shoot back for free.",
+    "And no enemy aims at you until your next turn.",
+    "You can use your dodge to save the friend next to you."
+   ]
+  },
+  "Opening Shot": {
+   "steps": [
+    "Your Strike is a critical hit on an enemy at full health.",
+    "So is every other shot of yours.",
+    "Every fight starts with a free shot."
+   ]
+  }
+ },
+ "knots": {
+  "Steam Burst": {
+   "say": "When you hit an enemy that is burning and chilled, steam throws it into its other row, and it spends its next turn walking back."
+  },
+  "Jackpot": {
+   "say": "When you roll your lucky number on a spell, the whole spell is cast again for free."
+  },
+  "Stone Blood": {
+   "say": "Health you spend on spells comes back as a shield twice that big, for 2 turns."
+  },
+  "Counterweight": {
+   "say": "When you hit back with Payback, you use Heavy Blow instead of a Strike, for free."
+  },
+  "Unbroken": {
+   "say": "The extra turn from Last Straw is also a free Onrush: two actions."
+  },
+  "Pass It On": {
+   "say": "The numbers your last miss turned gold are critical hits for the whole band."
+  },
+  "Old Scars": {
+   "say": "When an enemy rolls a number carved into your shield, you Bash it for free."
+  },
+  "Come On, Then": {
+   "say": "When an enemy you goaded misses you while you guard, it falls down and loses its turn."
+  },
+  "Rockfall": {
+   "say": "When you Bash, you can throw all your circling stones too, for {power*0.5} damage each."
+  },
+  "Spillover": {
+   "say": "When you heal someone past full, the rest becomes a shield for 2 turns."
+  },
+  "Rainbow": {
+   "say": "Every combo you set off heals everyone for {magic*0.4}."
+  },
+  "Keep the Change": {
+   "say": "When you flip a die, the number you got rid of becomes the next roll of your most dangerous enemy."
+  },
+  "Odd and Even": {
+   "say": "When Aimed Shot rolls an odd number, you get its mana back."
+  },
+  "Marked Prey": {
+   "say": "When anyone lands a critical hit on your marked enemy, you shoot it for free."
+  },
+  "Thorn Rain": {
+   "say": "Arrow Rain leaves a barb in everyone it hits: {power*0.3} damage each time they attack, 3 times."
+  }
+ },
+ "trophies": {
+  "Zombie": {
+   "name": "Grave Grip",
+   "say": "Once a fight, a hit that would kill you leaves you with 1 health."
+  },
+  "Ghoul": {
+   "name": "Numbing Claw",
+   "say": "The first enemy you hit each fight makes its next attack at half strength."
+  },
+  "Wolf": {
+   "name": "Pack Fang",
+   "say": "On your first two turns you roll two dice and keep the better one."
+  },
+  "Trork Warrior": {
+   "name": "Wild Tusk",
+   "say": "For your first two turns you roll two dice and keep the better one, but so do enemies that attack you."
+  },
+  "Skeleton Archer": {
+   "name": "Bone Quiver",
+   "say": "Your Strike reaches the back row."
+  },
+  "Trork Doctor Witch": {
+   "name": "Witch's Rattle",
+   "say": "On your first turn everyone adds up to 4 to their next roll."
+  },
+  "Aberrant Brute": {
+   "name": "Bursting Hide",
+   "say": "The third time you're hit in a fight, it bursts over every enemy for {power*0.8} damage."
+  },
+  "Trork Chieftain": {
+   "name": "Chief's Rage",
+   "say": "While you're below half health you roll two dice each turn and keep the better one."
+  }
+ }
+}

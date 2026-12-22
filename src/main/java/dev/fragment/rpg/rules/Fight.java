@@ -127,8 +127,10 @@ public final class Fight {
     public final List<Unit> foes;
     public final Rng rng;
     public final Supplies supplies;
-    /** The enemies all act before the party in round 1. */
+    /** The enemies all act before the party in round 1 ({@link #met} CAUGHT). */
     public final boolean ambush;
+    /** How the band met them: who opens round 1. */
+    public final Met met;
     public final Result result = new Result();
 
     private final FightLog log;
@@ -212,6 +214,11 @@ public final class Fight {
      * uses and sidesteps are kept. Then the order: d20 + Speed for everyone, rolled once.
      */
     public Fight(Rules k, RulesData data, List<Unit> party, List<Unit> foes, Rng rng, Supplies supplies, FightLog log, boolean ambush) {
+        this(k, data, party, foes, rng, supplies, log, Opening.of(ambush));
+    }
+
+    /** ... and what it begins with: how the enemies were met, whom the first blow struck, what waits for each member. */
+    public Fight(Rules k, RulesData data, List<Unit> party, List<Unit> foes, Rng rng, Supplies supplies, FightLog log, Opening opening) {
         this.k = k;
         this.data = data;
         this.party = List.copyOf(party);
@@ -219,7 +226,8 @@ public final class Fight {
         this.rng = rng;
         this.supplies = supplies != null ? supplies : new Supplies();
         this.log = log != null ? log : FightLog.NONE;
-        this.ambush = ambush;
+        this.met = opening.met();
+        this.ambush = met == Met.CAUGHT;
         this.paint = new Paint(k, Cards.defaults(), this.log);
         wire(this.paint);
         List<Unit> all = new ArrayList<>(this.party);
@@ -240,10 +248,32 @@ public final class Fight {
             p.steppers = st;
             p.keepers = kp;
         }
+        begin(opening);
         for (Unit u : all) u.order = rng.d20() + u.speed + (u.affix == Unit.Affix.SWIFT ? k.SWIFT : 0);
         last = new Key[this.party.size()];
         stood = new boolean[this.party.size()];
-        this.log.begins(order(false), ambush);
+        this.log.begins(order(false), met);
+    }
+
+    /** What waits at the fight's start, after every unit's reset and before the order is rolled; no draw (the model's ev_start). */
+    private void begin(Opening o) {
+        for (Opening.Start x : o.starts()) {
+            Unit u = party.get(x.seat());
+            if (u.hp <= 0) continue;
+            switch (x.what()) {
+                case MANA -> u.mana = Math.max(0.0, Math.min(u.maxMana, u.mana + x.share() * u.maxMana));
+                case EDGE -> u.anthem = true;               // two dice, the higher, on its first roll: spent by the roll it sits on
+                case CHILL -> u.chill = Math.max(u.chill, (int) k.RD.get("CHILL", 2));
+                case STAGGER -> {
+                    if (u.steady == 0) u.stag = true;
+                }
+            }
+            log.starts(u, x);
+        }
+        if (o.met() == Met.AMBUSH && o.struck() >= 0) {
+            foes.get(o.struck()).stag = true;
+            foes.get(o.struck()).stagBy = o.seat();
+        }
     }
 
     public boolean over() {
@@ -745,13 +775,22 @@ public final class Fight {
         return result;
     }
 
-    /** Who stands, first to last by the order roll; ties go to the party, then to the earlier seat. */
+    /** Who stands, first to last by the order roll; ties go to the party, then to the earlier seat. ambushed: the enemies first. */
     public List<Unit> order(boolean ambushed) {
+        return order(ambushed ? Unit.ENEMIES : -1);
+    }
+
+    /** The order of a round as it is played: round 1 opens with the side that surprised the other, if one did. */
+    public List<Unit> orderOf(int round) {
+        return order(round != 1 ? -1 : met == Met.CAUGHT ? Unit.ENEMIES : met == Met.AMBUSH ? Unit.PARTY : -1);
+    }
+
+    private List<Unit> order(int opens) {
         List<Unit> order = new ArrayList<>();
         for (Unit u : party) if (u.hp > 0) order.add(u);
         for (Unit u : foes) if (u.hp > 0) order.add(u);
         order.sort((a, b) -> {
-            int ka = a.order + (ambushed && a.side == Unit.ENEMIES ? 1000 : 0), kb = b.order + (ambushed && b.side == Unit.ENEMIES ? 1000 : 0);
+            int ka = a.order + (a.side == opens ? 1000 : 0), kb = b.order + (b.side == opens ? 1000 : 0);
             if (ka != kb) return kb - ka;
             if (a.side != b.side) return a.side - b.side;
             return a.slot - b.slot;
@@ -774,7 +813,7 @@ public final class Fight {
         for (Unit e : foes) {
             while (e.hp > 0 && e.intents.size() < e.acts()) show(e);
         }
-        List<Unit> order = order(ambush && round == 1);
+        List<Unit> order = orderOf(round);
         List<Turn> t = new ArrayList<>(order.size() + 1);
         for (Unit u : order) t.add(new Turn(u, true));
         for (Unit u : order) if (u.acts() > 1) t.add(new Turn(u, false));     // a second action, at the end, with no upkeep

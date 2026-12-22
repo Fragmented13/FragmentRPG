@@ -14,6 +14,14 @@ public interface FightLog {
     /** The order is rolled: those who stand, first to last. In an ambush the enemies all act first in round 1. */
     default void begins(List<Unit> order, boolean ambush) { }
 
+    /** The same, told with how the enemies were met (the journey). The rules call this one; by default it tells the other. */
+    default void begins(List<Unit> order, Met met) {
+        begins(order, met == Met.CAUGHT);
+    }
+
+    /** A member starts the fight with something that waited for it (the journey): it already has it. Told before {@link #begins}. */
+    default void starts(Unit member, Opening.Start with) { }
+
     default void round(int number) { }
 
     /** An enemy shows a move: a new one, or one a Taunt has turned onto the taunter. */

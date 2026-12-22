@@ -24,3 +24,5 @@ hero.kit.name = Kit
 hero.amos.name = Amos
 item.rpg_shield_daisy.name = Nell's shield
 # end of the band's people
+input.use.name = FragmentRPG: use
+input.use.description = On a journey: uses what is near (a chest, a station of the camp), or strikes first.

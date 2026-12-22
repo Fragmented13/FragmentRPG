@@ -295,6 +295,14 @@ public final class Rules {
         return GROWTH != 0;
     }
 
+    /**
+     * The journey (the lead's design of Dec 21; {@link Journey}): 2, a run is walked, land by land, and its nights are spent
+     * hero by hero; 0, the 27 stages of {@link Run}. RD: every number of it, by the name the model gives it (road_d20.py says
+     * what each does; the W_, C_, M_, R_, S_ and DAY ones are the simulated player's, no rule).
+     */
+    public int ROAD;
+    public Table RD;
+
     // enemies
     public EnemyKind NORMAL, MINIBOSS, BOSS;
     /** ACT_STEP: more health each act after the first; ACT_HP on top of it; ACT_DMG: more damage each act. */

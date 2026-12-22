@@ -19,7 +19,8 @@ final class BattleUnit {
     /** Which of the band's people stands here; null for the player's own character, a creature, a stand-in. */
     Heroes.Person person;
     final Vector3d seat;
-    final float yaw;
+    /** The way it faces in its seat; a journey's bodies turn from the road to the fight and back. */
+    float yaw;
     Ref<EntityStore> ref;
     /** Where it is drawn now: its seat, or on its way somewhere (a dash, a knock-back). */
     final Vector3d pos;
@@ -59,6 +60,18 @@ final class BattleUnit {
         this.shownHp = unit.hp;
         this.lossShown = unit.hp;
         this.lossNow = unit.hp;
+    }
+
+    /** The same body for another unit of the rules: the party's after a level, a night or a lost fight. */
+    BattleUnit as(Unit now) {
+        BattleUnit u = new BattleUnit(now, player, look, seat, yaw);
+        u.person = person;
+        u.ref = ref;
+        u.pos.set(pos);
+        u.place = place;
+        u.down = down;
+        u.clipped = clipped;
+        return u;
     }
 
     boolean live() {
