@@ -111,6 +111,12 @@ def offers():
     check("a torn page turns an offer over once more, after the land's own look", (len(shown), j.r["looks"], j.r["redraws"]), (3, 0, 0))
     check("the three that were on the table are not dealt again", [len(shown[0] & shown[1]), len(shown[1] & shown[2])], [0, 0])
 
+    hand = Hand(1)
+    j = journey(hand=hand)
+    j.r["redraws"] = 1
+    j._offers(2)
+    check("the land's own look goes before a torn page", (j.r["looks"], j.r["redraws"]), (0, 1))
+
     # few cards left: every other card comes first, then what was on the table; the offer is never empty
     j = journey(hand=Hand(0))
     u = j.party[2]
@@ -131,7 +137,7 @@ def offers():
         u = j.party[2]
         slots = G.deal(u, 2, 4, j.state, Dice(0.99, unit))
         check("a knot %s at its first chance" % ("comes" if comes else "waits"), (knot in slots, j.state["knotwait"][2]), (comes, 0 if comes else 1))
-        again = G.deal(u, 2, 4, j.state, Dice(0.99, 0.999), slots)
+        again = G.deal(u, 2, 4, j.state, Dice(0.99, 0.0 if comes else 0.999), slots)       # 0.0: it would come, were it not on the table
         check("... and after a look again", (knot in again, j.state["knotwait"][2]), (False, 0 if comes else 1))
 
 
