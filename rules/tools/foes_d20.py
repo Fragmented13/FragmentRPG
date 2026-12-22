@@ -146,7 +146,7 @@ def cmd_tricks(n, kinds):
 
 def main():
     args = [a for a in sys.argv[1:] if "=" not in a]
-    for a in ["SET=play", "FOES=2"] + [a for a in sys.argv[1:] if "=" in a]:
+    for a in ["SET=play070", "FOES=2"] + [a for a in sys.argv[1:] if "=" in a]:
         M.setting(*a.split("=", 1))
     cmd = args[0] if args else "rooms"
     kinds = [a for a in args[1:] if a in M.PARTIES or "/" in a or (a.count("+") and a.split("+")[0] in M.CLASSES)]

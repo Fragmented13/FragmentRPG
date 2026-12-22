@@ -137,7 +137,7 @@ class SkaldTest {
         assertThrows(IllegalArgumentException.class, () -> Unit.hero(Rules.defaults(), D.hero("Skald"), 5), "SKALD=0 refuses her");
         assertTrue(D.heroes().stream().noneMatch(h -> h.name.equals("Skald")), "nor is she among the classes offered");
         assertEquals(0, Rules.defaults().SKALD);
-        assertEquals(0, Rules.play().SKALD);
+        assertEquals(0, Rules.before().SKALD);
     }
 
     @Test

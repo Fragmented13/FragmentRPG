@@ -60,7 +60,7 @@ class FoesScenesTest {
     /** Every creature as two stages make it: its numbers, and the sentences a player reads, the numbers filled in. */
     @Test
     void everyCreatureIsMadeAndReadAsInTheModel() {
-        Rules k = Rules.play();
+        Rules k = Rules.before();
         k.set("FOES", 2);
         RulesData data = RulesData.defaults();
         for (JsonObject o : TEXTS) {

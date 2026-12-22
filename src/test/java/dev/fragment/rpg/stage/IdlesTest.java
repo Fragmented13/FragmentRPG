@@ -31,7 +31,7 @@ import java.util.Set;
 
 /** A band that waits looks alive: nobody stands as another does, and one after another they stir (stage.Idles, Bodies.stand). */
 class IdlesTest {
-    private static final Rules K = Rules.play();
+    private static final Rules K = Rules.before();
     private static final RulesData D = RulesData.defaults();
     private static final Clips C = Clips.defaults();
 

@@ -53,7 +53,7 @@ class MomentsTest {
     }
 
     private static Played fight(int stageNo, long seed, StagePlayer.Options opt) {
-        Rules k = Rules.play().copy();
+        Rules k = Rules.before().copy();
         dev.fragment.rpg.rules.Stage st = Run.plan(k).get(stageNo - 1);
         Rng rng = new Rng(seed);
         String kind = "Tank+Warrior+Mage+Healer";
@@ -77,7 +77,7 @@ class MomentsTest {
 
     /** Every moment of a boss's fight as a segment of its own, before the whole band, with company of its own. */
     private static List<Segment> reel(String boss, boolean reduced, List<String> which) {
-        Rules k = Rules.play();
+        Rules k = Rules.before();
         dev.fragment.rpg.rules.Stage st = Run.plan(k).get(12);
         List<Unit> party = new ArrayList<>(), foes = new ArrayList<>();
         for (String h : List.of("Tank", "Warrior", "Mage", "Healer")) party.add(Unit.hero(k, D.hero(h), 9));
@@ -444,7 +444,7 @@ class MomentsTest {
     /** The line under a boss's name says what the rules say: how many sword hits fill the Brute, how many stop him, that a boss at half health has two moves a turn. */
     @Test
     void theLinesSayTheRulesNumbers() {
-        Rules k = Rules.play();
+        Rules k = Rules.before();
         int lines = 0;
         for (long seed = 1; seed <= 6; seed++) {
             for (int stage : new int[]{5, 9, 14}) {
@@ -494,7 +494,7 @@ class MomentsTest {
             System.out.println("Moments of the " + boss + ": " + ms + " ms");
             assertEquals(1, reel(boss, false, List.of("lost", "no such moment")).size());
         }
-        Rules k = Rules.play();
+        Rules k = Rules.before();
         assertNull(M.of(Unit.enemy(k, D.enemy("Zombie"), Run.plan(k).get(12), k.NORMAL, false, 1), Moments.ENTERS), "an ordinary enemy has no moment");
     }
 

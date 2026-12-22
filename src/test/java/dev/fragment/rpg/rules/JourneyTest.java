@@ -46,13 +46,13 @@ class JourneyTest {
     @Test
     void theRunLogIsTheModels() {
         same(Fixtures.lines("rules", "traces", "d20", "run_log_journey.txt"),
-                Fixtures.collect(out -> JourneySim.log(Rules.play(), D, JourneySim.seeds("1-50"), List.of("coop"), List.of(), false, out)));
+                Fixtures.collect(out -> JourneySim.log(Rules.before(), D, JourneySim.seeds("1-50"), List.of("coop"), List.of(), false, out)));
     }
 
     @Test
     void everyRollIsTheModels() {
         same(Fixtures.lines("rules", "traces", "d20", "run_log_journey_rolls.txt"),
-                Fixtures.collect(out -> JourneySim.log(Rules.play(), D, JourneySim.seeds("1,2"), List.of("coop"), List.of(), true, out)));
+                Fixtures.collect(out -> JourneySim.log(Rules.before(), D, JourneySim.seeds("1,2"), List.of("coop"), List.of(), true, out)));
     }
 
     // ================================================================================= whole journeys
@@ -67,7 +67,7 @@ class JourneyTest {
 
     /** The set the game plays, with growth's second version. */
     private static Rules grown() {
-        Rules k = Rules.play();
+        Rules k = Rules.before();
         k.set("GROWTH", 2);
         return k;
     }
@@ -75,7 +75,7 @@ class JourneyTest {
     /** One journey is played through; its twin is written to a string and read back after every single call, and in the middle of every fight. */
     @Test
     void savedAfterEveryCallItIsTheSameJourney() {
-        savedAfterEveryCall(Rules.play(), 6);
+        savedAfterEveryCall(Rules.before(), 6);
     }
 
     /** With growth too: its cards, its looks, its forms, a fight on a thread of its own. */
@@ -111,7 +111,7 @@ class JourneyTest {
     /** The picks answered as the player answers them, cell by cell, are the same journey; and every cell has its words. */
     @Test
     void thePicksThroughTheRoadAreTheSamePicks() {
-        throughTheRoad(Rules.play());
+        throughTheRoad(Rules.before());
     }
 
     @Test
@@ -151,7 +151,7 @@ class JourneyTest {
     /** What the screens are given fits them: seven lines of sixty letters at most from a call (one or two as a rule), and no record without its words. */
     @Test
     void everyWordFitsTheScreen() {
-        fits(Rules.play());
+        fits(Rules.before());
     }
 
     /** (GROWTH) A tester's jump gives each hero what the road would have: a card an even level, a form a mini-boss and boss passed. */
@@ -289,7 +289,7 @@ class JourneyTest {
 
     private static Here journey(String kind, long seed) {
         Loaded dice = new Loaded(seed);
-        return new Here(new Journey(Rules.play(), D, Parties.heroes(D, kind), Parties.allies(D, kind), dice, 2), dice);
+        return new Here(new Journey(Rules.before(), D, Parties.heroes(D, kind), Parties.allies(D, kind), dice, 2), dice);
     }
 
     /** The first seed whose journey, set down at a stop, is as wanted. */
@@ -869,7 +869,7 @@ class JourneyTest {
     /** The run's first question comes before the journey: a hero that starts in a style keeps it through levels, saves and a loss. */
     @Test
     void aJourneyBeginsFromTheRunsFirstQuestion() {
-        Rules k = Rules.play();
+        Rules k = Rules.before();
         Run run = new Run(k, D, Parties.heroes(D, "coop"), Parties.allies(D, "coop"), new Rng(8), 2);
         Road road = Road.first(run, EnumSet.of(UnitDef.Style.FIRE), 2);
         while (road.step() != Road.Step.DOORS) assertNull(road.pick(road.step() == Road.Step.START ? 1 : 0));

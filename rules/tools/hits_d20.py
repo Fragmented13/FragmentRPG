@@ -152,14 +152,14 @@ def show(kind, runs, ends, fights, moves=False):
 
 def main():
     runs, kinds, moves = 60, [], False
-    M.setting("SET", M.PLAY)
+    M.lay_set(sys.argv[1:])
     M.setting("ROAD", "2")
     for a in sys.argv[1:]:
         if a.isdigit():
             runs = int(a)
         elif a == "moves":
             moves = True
-        elif "=" in a:
+        elif "=" in a and not a.startswith("SET="):
             M.setting(*a.split("=", 1))
     for a in sys.argv[1:]:              # parties last: a class behind a key needs its key first
         if not a.isdigit() and a != "moves" and "=" not in a:

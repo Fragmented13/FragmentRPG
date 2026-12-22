@@ -47,7 +47,7 @@ class FoesTest {
     }
 
     private static Rules lands() {
-        Rules k = Rules.play();
+        Rules k = Rules.before();
         k.set("FOES", 2);
         return k;
     }
@@ -195,7 +195,7 @@ class FoesTest {
     /** With FOES 0, the default everywhere, a creature is today's: no trick, no state, today's numbers. */
     @Test
     void withTheSwitchOffNothingIsGiven() {
-        for (Rules k : List.of(Rules.defaults(), Rules.play())) {
+        for (Rules k : List.of(Rules.defaults(), Rules.before())) {
             assertEquals(0, k.FOES, "off until the lead turns it on");
             Stage st = Run.plan(k).get(8);
             Unit chief = Unit.enemy(k, D.enemy("Trork Chieftain"), st, k.BOSS, true, 1);
@@ -247,7 +247,7 @@ class FoesTest {
             while (!b.over()) stage(b, player);
             assertEquals(a.toJson(), b.toJson(), "seed " + seed);
         }
-        assertTrue(!run(Rules.play(), 1).toJson().has("rooms"), "a run with today's enemies saves nothing new");
+        assertTrue(!run(Rules.before(), 1).toJson().has("rooms"), "a run with today's enemies saves nothing new");
     }
 
     /** One stage of a run, its fight and the rest after it (as {@link Run#play} goes round). */
@@ -269,32 +269,18 @@ class FoesTest {
         return new Run(k, D, List.of(D.hero("Tank"), D.hero("Warrior"), D.hero("Mage"), D.hero("Healer")), List.of(), new Rng(seed), 2);
     }
 
-    /** Growth and the lands' enemies were set together (the model's set "lands"): a server that turns both on plays their numbers, but for one it names itself. */
+    /** The game plays growth with today's enemies at fair sizes; the lands' come by one word, with every number that belongs to them. */
     @Test
-    void theirNumbersComeWithBothSwitches() {
-        Rules today = Rules.play(), set = Rules.play();
-        set.lands();
-        try {
-            Rules.over(Map.of("GROWTH", 2.0, "FOES", 2.0));
-            Rules k = Rules.play();
-            assertEquals(1, k.AIM_SPREAD);
-            assertEquals(1.0, k.WOUNDS);
-            assertTrue(rd(k, "FOEHP2") > rd(today, "FOEHP2") && rd(k, "FOE2") < rd(today, "FOE2"));
-            for (String key : List.of("FOE1", "FOE2", "FOE3", "FOEHP1", "FOEHP2", "FOEHP3", "FOE_Tank", "FOEHP_Mage", "FOE_ally", "FOEHP_ally")) assertEquals(rd(set, key), rd(k, key), key);
-            Rules.over(Map.of("GROWTH", 2.0, "FOES", 2.0, "WOUNDS", 0.0, "RD.FOE1", 0.7));
-            k = Rules.play();
-            assertEquals(0.0, k.WOUNDS);
-            assertEquals(0.7, rd(k, "FOE1"));
-            assertEquals(1, k.AIM_SPREAD);
-            for (Map<String, Double> one : List.of(Map.of("GROWTH", 2.0), Map.of("FOES", 2.0), Map.<String, Double>of())) {
-                Rules.over(one);
-                k = Rules.play();
-                assertEquals(0, k.AIM_SPREAD, one.toString());
-                assertEquals(rd(today, "FOEHP2"), rd(k, "FOEHP2"), one.toString());
-            }
-        } finally {
-            Rules.over(Map.of());
-        }
+    void theirNumbersComeWithTheirWord() {
+        Rules before = Rules.before(), play = Rules.play(), foes = Rules.play();
+        foes.lay("foes");
+        assertEquals("0 0 0 0.0", before.GROWTH + " " + before.FOES + " " + before.AIM_SPREAD + " " + before.WOUNDS);
+        assertEquals("2 0 1 0.0", play.GROWTH + " " + play.FOES + " " + play.AIM_SPREAD + " " + play.WOUNDS);
+        assertEquals("2 2 1 1.0", foes.GROWTH + " " + foes.FOES + " " + foes.AIM_SPREAD + " " + foes.WOUNDS);
+        for (String key : List.of("FOE1", "FOE2", "FOE3")) assertTrue(rd(play, key) < rd(before, key) && rd(foes, key) > rd(play, key), key);
+        for (String key : List.of("FOEHP1", "FOEHP2", "FOEHP3")) assertTrue(rd(play, key) > rd(before, key) && rd(foes, key) > rd(play, key), key);
+        assertTrue(rd(foes, "FOEHP_ally") < 0 && rd(before, "FOEHP_ally") == 0);
+        assertThrows(IllegalArgumentException.class, () -> Rules.switched("fireworks", true));
     }
 
     private static double rd(Rules k, String key) {

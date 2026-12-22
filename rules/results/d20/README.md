@@ -46,27 +46,27 @@ The fixtures beside the tables, in `rules/traces/d20/` (made from the repository
 |---|---|
 | `trace_NNN.txt`, N from 1 to 50 | `python3 rules/rules_d20.py trace N` (from `rules/`: `for i in $(seq 1 50); do python3 rules_d20.py trace $i > traces/d20/trace_$(printf %03d $i).txt; done`) |
 | `run_lines.txt` | `python3 rules/tools/run_lines_d20.py 300`: one line a run for each of the four parties |
-| `run_lines_cards.txt` | `python3 rules/tools/run_lines_d20.py 300 SET=play`: the same under the set the game plays (the cards, enemies 2% harder) |
-| `run_lines_lone.txt` | `python3 rules/tools/run_lines_d20.py 100 SET=play parties=Tank/Bear+Wolf+Owl,Tank/Bear+Bear+Owl,Warrior/Wolf+Wolf+Owl,Healer/Bear+Wolf+Owl,Healer/Bear+Bear+Owl`: a hero alone under the set that plays, where its weight is under 1 (SEAT_LONE, SEAT_HP_LOW); `parties=` names parties written out as the Java simulator writes them |
-| `run_log_elements.txt` | `python3 rules/tools/run_log_set_d20.py ELEMENTS=1 REACT=1 seeds=1,2,3`: the set that plays with the elements, a coop and a solo run on each seed, roll by roll (Java: `Sim runlog-set play ELEMENTS=1 REACT=1 seeds=1,2,3`) |
-| `run_lines_elements.txt` | `python3 rules/tools/run_lines_d20.py 300 SET=play ELEMENTS=1 REACT=1` |
-| `run_log_balance.txt` | `python3 rules/tools/run_log_set_d20.py SEATS=1 FRONT_STAND=1 BOSS1=0.88 GUARD_SIDE=1 STRIKE_FLOW_BY.Warrior=1.5 seeds=1`: the balance keys at their starting values, before any tuning |
-| `run_lines_balance.txt` | `python3 rules/tools/run_lines_d20.py 100 SET=play` with the same keys |
-| `run_log_ranger.txt` | `python3 rules/tools/run_log_set_d20.py RANGER=1 seeds=1,2 parties=Ranger/Bear+Wolf+Owl,Tank+Warrior+Ranger+Healer`: the Ranger behind her key, roll by roll, with every Steady, Kill Draw, Follow Shot and Quarry, and since C5 (Dec 17) her own cards' offers, paints and evolutions (until C6 Java does not deal her cards, and `TablesTest` fails on this and the next) (Java: `Sim runlog-set play RANGER=1 seeds=1,2 Ranger/Bear+Wolf+Owl Tank+Warrior+Ranger+Healer`) |
-| `run_lines_ranger.txt` | `python3 rules/tools/run_lines_d20.py 100 SET=play RANGER=1 parties=Ranger/Bear+Wolf+Owl,Tank+Warrior+Ranger+Healer` |
-| `run_log_bosses.txt` | `python3 rules/tools/run_log_set_d20.py OMEN=1 BLOAT=3 EARTHSPLIT=1 CHIEF_WILD=2 NUMB_ANY=1 AURA=2 seeds=1,2`: enemies that ask for an answer (B1, B3), roll by roll, the keys that are to ship and the witch's told Chant (its only line-for-line hold): Omens that land and break (pips and a Stagger), Bursts broken by hits, Earthsplitters, Chants (Java: `Sim runlog-set play OMEN=1 BLOAT=3 EARTHSPLIT=1 CHIEF_WILD=2 NUMB_ANY=1 AURA=2 seeds=1,2`) |
-| `run_lines_bosses.txt` | `python3 rules/tools/run_lines_d20.py 100 SET=play OMEN=1 BLOAT=3 EARTHSPLIT=1 CHIEF_WILD=2 NUMB_ANY=1` |
-| `run_log_skald.txt` | `python3 rules/tools/run_log_set_d20.py SKALD=1 seeds=1,2 parties=Skald/Bear+Wolf+Owl,Tank+Warrior+Skald+Healer`: the Skald behind her key, roll by roll, with every Refrain, War Chant, Tempo, Anthem and Encore; since S3 (Dec 17) her second rule: a Verse rolls a failed roll again, her hits feed the pool, War Chant's 3, her Strike a spell, and S3's simulated player; since S4 (Dec 17) Jeer at level 1 and War Chant at 3 (War Chant let go at 9), Jeer 1.4, Dirge 1.0, a Verse answers a miss first (`REFRAIN_GRAZE` 1: a roll that only grazes only while her pool is full) and the player's price under that rule (`SET=skald1` added to the same command plays S1's file roll for roll) (Java: `Sim runlog-set play SKALD=1 seeds=1,2 Skald/Bear+Wolf+Owl Tank+Warrior+Skald+Healer`) |
-| `run_lines_skald.txt` | `python3 rules/tools/run_lines_d20.py 100 SET=play SKALD=1 parties=Skald/Bear+Wolf+Owl,Tank+Warrior+Skald+Healer` (S3's rules since Dec 17; S4's since the same day) |
-| `run_log_econ.txt` | `python3 rules/tools/run_log_set_d20.py GOLD=1 DOORS=2 seeds=1,2`: the run's economy behind its keys (E1, Dec 17; made again at E2's Step 0, Dec 17: a pay is the party's, split among its heroes, PAY_SPLIT 1 and pays 12, 24, 36, 48; `PAY_SPLIT=0 PAY_ELITE=25 PAY_MINI=30 PAY_BOSS=50` plays E1's file roll for roll), roll by roll: each deal of doors and the door taken, each room with no fight (a trap's check, a shrine, a trader on the road), each room's pay, each visit to the trader and each card reroll. The model's alone until a Java step ports gold and the doors |
-| `run_lines_econ.txt` | `python3 rules/tools/run_lines_d20.py 100 SET=play GOLD=1 DOORS=2 parties=coop,solo` (the potions column counts potions bought, free or paid; made again at E2's Step 0, as the row above) |
-| `run_log_events.txt` | `python3 rules/tools/run_log_set_d20.py GOLD=1 DOORS=2 EVENTS=1 seeds=1,2`: events on the road behind their key (E2, Dec 17), roll by roll: each event met, the answer taken, the roller, the helper and the help die, a flip, the degree and what it did (one line, `the road:`), and the next fight's words played there (a creature that joins, an elite, an ambush, `starts with` lines). The model's alone until a Java step ports the events (`rules/content/events.json`) |
-| `run_lines_events.txt` | `python3 rules/tools/run_lines_d20.py 100 SET=play GOLD=1 DOORS=2 EVENTS=1 parties=coop,solo` |
+| `run_lines_cards.txt` | `python3 rules/tools/run_lines_d20.py 300 SET=play070`: the same under the set the game plays (the cards, enemies 2% harder) |
+| `run_lines_lone.txt` | `python3 rules/tools/run_lines_d20.py 100 SET=play070 parties=Tank/Bear+Wolf+Owl,Tank/Bear+Bear+Owl,Warrior/Wolf+Wolf+Owl,Healer/Bear+Wolf+Owl,Healer/Bear+Bear+Owl`: a hero alone under the set that plays, where its weight is under 1 (SEAT_LONE, SEAT_HP_LOW); `parties=` names parties written out as the Java simulator writes them |
+| `run_log_elements.txt` | `python3 rules/tools/run_log_set_d20.py SET=play070 ELEMENTS=1 REACT=1 seeds=1,2,3`: the set that plays with the elements, a coop and a solo run on each seed, roll by roll (Java: `Sim runlog-set play ELEMENTS=1 REACT=1 seeds=1,2,3`) |
+| `run_lines_elements.txt` | `python3 rules/tools/run_lines_d20.py 300 SET=play070 ELEMENTS=1 REACT=1` |
+| `run_log_balance.txt` | `python3 rules/tools/run_log_set_d20.py SET=play070 SEATS=1 FRONT_STAND=1 BOSS1=0.88 GUARD_SIDE=1 STRIKE_FLOW_BY.Warrior=1.5 seeds=1`: the balance keys at their starting values, before any tuning |
+| `run_lines_balance.txt` | `python3 rules/tools/run_lines_d20.py 100 SET=play070` with the same keys |
+| `run_log_ranger.txt` | `python3 rules/tools/run_log_set_d20.py SET=play070 RANGER=1 seeds=1,2 parties=Ranger/Bear+Wolf+Owl,Tank+Warrior+Ranger+Healer`: the Ranger behind her key, roll by roll, with every Steady, Kill Draw, Follow Shot and Quarry, and since C5 (Dec 17) her own cards' offers, paints and evolutions (until C6 Java does not deal her cards, and `TablesTest` fails on this and the next) (Java: `Sim runlog-set play RANGER=1 seeds=1,2 Ranger/Bear+Wolf+Owl Tank+Warrior+Ranger+Healer`) |
+| `run_lines_ranger.txt` | `python3 rules/tools/run_lines_d20.py 100 SET=play070 RANGER=1 parties=Ranger/Bear+Wolf+Owl,Tank+Warrior+Ranger+Healer` |
+| `run_log_bosses.txt` | `python3 rules/tools/run_log_set_d20.py SET=play070 OMEN=1 BLOAT=3 EARTHSPLIT=1 CHIEF_WILD=2 NUMB_ANY=1 AURA=2 seeds=1,2`: enemies that ask for an answer (B1, B3), roll by roll, the keys that are to ship and the witch's told Chant (its only line-for-line hold): Omens that land and break (pips and a Stagger), Bursts broken by hits, Earthsplitters, Chants (Java: `Sim runlog-set play OMEN=1 BLOAT=3 EARTHSPLIT=1 CHIEF_WILD=2 NUMB_ANY=1 AURA=2 seeds=1,2`) |
+| `run_lines_bosses.txt` | `python3 rules/tools/run_lines_d20.py 100 SET=play070 OMEN=1 BLOAT=3 EARTHSPLIT=1 CHIEF_WILD=2 NUMB_ANY=1` |
+| `run_log_skald.txt` | `python3 rules/tools/run_log_set_d20.py SET=play070 SKALD=1 seeds=1,2 parties=Skald/Bear+Wolf+Owl,Tank+Warrior+Skald+Healer`: the Skald behind her key, roll by roll, with every Refrain, War Chant, Tempo, Anthem and Encore; since S3 (Dec 17) her second rule: a Verse rolls a failed roll again, her hits feed the pool, War Chant's 3, her Strike a spell, and S3's simulated player; since S4 (Dec 17) Jeer at level 1 and War Chant at 3 (War Chant let go at 9), Jeer 1.4, Dirge 1.0, a Verse answers a miss first (`REFRAIN_GRAZE` 1: a roll that only grazes only while her pool is full) and the player's price under that rule (`SET=skald1` added to the same command plays S1's file roll for roll) (Java: `Sim runlog-set play SKALD=1 seeds=1,2 Skald/Bear+Wolf+Owl Tank+Warrior+Skald+Healer`) |
+| `run_lines_skald.txt` | `python3 rules/tools/run_lines_d20.py 100 SET=play070 SKALD=1 parties=Skald/Bear+Wolf+Owl,Tank+Warrior+Skald+Healer` (S3's rules since Dec 17; S4's since the same day) |
+| `run_log_econ.txt` | `python3 rules/tools/run_log_set_d20.py SET=play070 GOLD=1 DOORS=2 seeds=1,2`: the run's economy behind its keys (E1, Dec 17; made again at E2's Step 0, Dec 17: a pay is the party's, split among its heroes, PAY_SPLIT 1 and pays 12, 24, 36, 48; `PAY_SPLIT=0 PAY_ELITE=25 PAY_MINI=30 PAY_BOSS=50` plays E1's file roll for roll), roll by roll: each deal of doors and the door taken, each room with no fight (a trap's check, a shrine, a trader on the road), each room's pay, each visit to the trader and each card reroll. The model's alone until a Java step ports gold and the doors |
+| `run_lines_econ.txt` | `python3 rules/tools/run_lines_d20.py 100 SET=play070 GOLD=1 DOORS=2 parties=coop,solo` (the potions column counts potions bought, free or paid; made again at E2's Step 0, as the row above) |
+| `run_log_events.txt` | `python3 rules/tools/run_log_set_d20.py SET=play070 GOLD=1 DOORS=2 EVENTS=1 seeds=1,2`: events on the road behind their key (E2, Dec 17), roll by roll: each event met, the answer taken, the roller, the helper and the help die, a flip, the degree and what it did (one line, `the road:`), and the next fight's words played there (a creature that joins, an elite, an ambush, `starts with` lines). The model's alone until a Java step ports the events (`rules/content/events.json`) |
+| `run_lines_events.txt` | `python3 rules/tools/run_lines_d20.py 100 SET=play070 GOLD=1 DOORS=2 EVENTS=1 parties=coop,solo` |
 | `run_log_foes.txt` | `python3 rules/tools/run_log_foes_d20.py`: every room of the enemies of three lands (`FOES=2`, Dec 22) played whole from full health, four heroes and one with allies, roll by roll, and what each trick did, counted (Java: `Sim foes play seeds=1`) |
-| `run_lines_foes.txt` | `python3 rules/tools/run_lines_d20.py 100 SET=play FOES=2 parties=coop,solo` |
+| `run_lines_foes.txt` | `python3 rules/tools/run_lines_d20.py 100 SET=play070 FOES=2 parties=coop,solo` |
 | `run_log.txt` | `python3 rules/tools/run_log_d20.py 1`: one whole run of each party, fight by fight and roll by roll |
-| `run_log_journey.txt` | `python3 rules/tools/run_log_journey_d20.py seeds=1-50`: fifty whole journeys on foot (`ROAD=2`, the set the game plays), four heroes, a line a step: what is in sight, how it was met, each fight's outcome, forks, places, events, each hero's night, picks and pay (Java: `Sim journey log seeds=1-50`; its `JourneyTest` holds it line for line). Written again on Dec 22: the numbers of Dec 21's last evening (pays, the pot, the anvil, the weight of a pack), and two who talk turn one die for each other in every fight, as the design has it (`RD.TALK=1`) |
-| `run_log_journey_rolls.txt` | `python3 rules/tools/run_log_journey_d20.py seeds=1,2 rolls=1`: two of them roll by roll (Java: `Sim journey log seeds=1,2 rolls=1`) |
+| `run_log_journey.txt` | `python3 rules/tools/run_log_journey_d20.py SET=play070 seeds=1-50`: fifty whole journeys on foot (`ROAD=2`, the set the game plays), four heroes, a line a step: what is in sight, how it was met, each fight's outcome, forks, places, events, each hero's night, picks and pay (Java: `Sim journey log seeds=1-50`; its `JourneyTest` holds it line for line). Written again on Dec 22: the numbers of Dec 21's last evening (pays, the pot, the anvil, the weight of a pack), and two who talk turn one die for each other in every fight, as the design has it (`RD.TALK=1`) |
+| `run_log_journey_rolls.txt` | `python3 rules/tools/run_log_journey_d20.py SET=play070 seeds=1,2 rolls=1`: two of them roll by roll (Java: `Sim journey log seeds=1,2 rolls=1`) |
 
 The Java simulator prints each of them too (`Sim`: `trace`, `lines`, `runlog`), so `diff` shows the first line
 where a port and the model part ways; `runlog 3` against `run_log_d20.py 3` is the quickest wide check (about
@@ -242,13 +242,14 @@ Dawn Priest, Warden; set B: Ice Mage, Berserker, Seer, Juggernaut), every roll p
 in its style with `Run.startIn` under `TRADES=1` and print the same, character for character (`TablesTest`,
 `Sim runlog-trades`). The prices come from the model's `TRADE`, exported as each class's `trades` in `classes.json`.
 
-**The cards that paint, under the set the game plays (`SET=play`, Dec 16).** `../../traces/d20/run_log_cards.txt` is
+**The cards that paint, under the set the game played before growth (`SET=play070`, Dec 16).** `../../traces/d20/run_log_cards.txt` is
 `python3 rules/tools/run_log_cards_d20.py > rules/traces/d20/run_log_cards.txt`: a coop and a solo run on seeds 77 and
 78, a coop run of four subclasses with their prices (Fire Mage, Crusader, Dawn Priest, Warden; seed 77) and coop runs
 on seeds 4, 12, 14 and 51 (a lost action, a painted crit, free Strikes and a share more fire there), every roll, every
 offer and every evolution printed. The Java rules print the same, character for character (`TablesTest`,
-`Sim runlog-cards`, given `Rules.play()`); the cards are `rules/content/cards.json`, copied by the exporter to
-`rpg/cards.json`, and the set is the model's `SETS[PLAY]`, written by the exporter to `rpg/play.json`.
+`Sim runlog-cards`, given `Rules.before()`); the cards are `rules/content/cards.json`, copied by the exporter to
+`rpg/cards.json`, and the set is the model's `SETS[BEFORE]` (`play070`: what 0.5.0 to 0.7.0 played), written by the exporter to `rpg/play.json`
+beside what the game plays since 0.8.0 (`SETS[PLAY]`: the same with growth, the enemies of three lands and their numbers).
 
 **Growth's second version, for the Java twin (`GROWTH=2`, Dec 22).** Four files, each written by a tool that also compares (`--check`);
 the Java rules (`rules.growth`) play them to the same result:
@@ -260,8 +261,8 @@ the Java rules (`rules.growth`) play them to the same result:
 | `growth_journeys.txt` | the same | 80 whole journeys, roll by roll, in the same way (the lines of forms and trophies taken put last) | `GrowthRunTest` |
 | `growth_offers.jsonl` | the same | 600 offers of cards to heroes made by lot: the deal, two looks again, the wait for a knot, the simulated player's pick | `GrowthRunTest` |
 
-A run whose sum differs is read line by line: `python3 rules/tools/run_log_set_d20.py GROWTH=2 seeds=<n> parties=<party>` against
-`Sim runlog-set play GROWTH=2`; a journey with `run_log_journey_d20.py GROWTH=2 rolls=1` against `Sim journey log GROWTH=2 rolls=1`.
+A run whose sum differs is read line by line: `python3 rules/tools/run_log_set_d20.py SET=play070 GROWTH=2 seeds=<n> parties=<party>` against
+`Sim runlog-set SET=play070 GROWTH=2`; a journey with `run_log_journey_d20.py SET=play070 GROWTH=2 rolls=1` against `Sim journey log SET=play070 GROWTH=2 rolls=1`.
 
 **The enemies of three lands, scene by scene (`FOES=2`, Dec 22).** `foes_scenes.jsonl` is `python3 rules/tools/foes_scenes_d20.py`
 (`--check` compares): every scene of the model's own checks (`rules/tools/check_foes_d20.py`) written down step by step, on laid-out
@@ -269,12 +270,13 @@ dice: what was set by hand, the step, its dice, the lines of the log, how every 
 word on its plate, and whom each member reaches at what odds; its last lines are every creature's sentences at the first stage and the
 last. The Java rules play the same steps to the same lines and bodies (`rules.foes`, `FoesScenesTest`).
 
-**... and in whole runs and journeys against bands that grow, with the numbers both were set with (`SET=play SET=lands`, Dec 22).**
-`foes_runs.txt` and `foes_journeys.txt` are `python3 rules/tools/foes_runs_d20.py` (`--check` compares): 36 whole runs and 36 whole journeys
-of every four of the five classes, of a Mage alone and of a Ranger alone, every roll, each kept as its number of lines and its hash
-(`FoesRunTest`). A run whose hash differs is read line by line with the two commands that tool names. `foes_hits.txt`, from the same command,
-is `rules/tools/hits_d20.py`'s table on six journeys (what a plain and a told blow takes of each class, rounds, falls, from full to down in one
-round), move by move: the Java table the enemies' numbers are set by is held to it. That table, for the five bands of four different classes, with
-the clear rate, the minutes and where journeys end:
-`mvn -o -q test-compile exec:java -Dexec.args="journey tune 2000 SET=lands short"` (without `short`: land by land; `moves`: each move;
+**The game as it is played (Dec 22), in whole runs and journeys**: growth against today's enemies (`SET=play`) and against the new enemies of
+the three lands (`SET=foes`, `/rpg rules foes on`). `play_runs.txt`, `play_journeys.txt`, `foes_runs.txt` and `foes_journeys.txt` are
+`python3 rules/tools/foes_runs_d20.py` (`--check` compares): 36 whole runs and 36 whole journeys each, of every four of the five classes, of a
+Mage alone and of a Ranger alone, every roll, each kept as its number of lines and its hash (`FoesRunTest`). A run whose hash differs is read
+line by line with the two commands that tool names. `play_hits.txt` and `foes_hits.txt`, from the same command, are `rules/tools/hits_d20.py`'s
+table on six journeys (what a plain and a told blow takes of each class, rounds, falls, from full to down in one round), move by move: the Java
+table the enemies' numbers are set by is held to them. That table, for the five bands of four different classes, with the clear rate, the
+minutes and where journeys end:
+`mvn -o -q test-compile exec:java -Dexec.args="journey tune 2000 SET=foes short"` (without `short`: land by land; `moves`: each move;
 `from=6000`: other journeys).

@@ -171,7 +171,7 @@ class RunSaveTest {
     @Test
     void aRunWithGrowthReadBackAtEveryQuestionEndsAsTheRulesRun() {
         int[] questions = {0};
-        rk = Rules.play();
+        rk = Rules.before();
         rk.set("GROWTH", 2);
         try {
             for (String kind : List.of("coop", "solo", "Tank+Warrior+Ranger+Healer")) {
@@ -208,7 +208,7 @@ class RunSaveTest {
             for (int growth : new int[]{0, 2}) {
                 for (String kind : List.of("coop", "solo")) {
                     for (long seed = 1; seed <= 24; seed++) {
-                        rk = Rules.play();
+                        rk = Rules.before();
                         rk.set("GROWTH", growth);
                         Road road = new Road(run(kind, seed));
                         SimPlayer sim = new SimPlayer(rk, D);
@@ -216,7 +216,7 @@ class RunSaveTest {
                         if (road.step() == Road.Step.OVER) continue;
                         from.merge(road.step(), 1, Integer::sum);
                         String at = kind + " seed " + seed + ", growth " + growth + " to " + (2 - growth) + " at " + road.step() + ", level " + road.run().level() + ": ";
-                        rk = Rules.play();
+                        rk = Rules.before();
                         rk.set("GROWTH", 2 - growth);
                         try {
                             road = Road.fromJson(rk, D, JsonParser.parseString(road.toJson().toString()).getAsJsonObject());

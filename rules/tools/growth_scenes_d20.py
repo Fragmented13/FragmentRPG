@@ -249,7 +249,7 @@ BASE_D = {}
 def play():
     """Every check's scenes, as they were played."""
     was = dict(M.D)
-    M.setting("SET", "play")
+    M.setting("SET", M.BEFORE)
     M.setting("GROWTH", "2")
     BASE_D.clear()
     BASE_D.update(M.D)

@@ -1111,7 +1111,7 @@ NUMBERS = {     # a number a sentence says in words or figures, and where the da
 @check("texts: the numbers in them are the data's; nothing of the workshop in them; filled in, they still fit")
 def _():
     import re
-    M.setting("SET", "play")
+    M.setting("SET", M.BEFORE)
     try:
         for name, x in F.T.items():
             all_ = " ".join(x.get(k, "") for k in ("text", "then", "more"))
@@ -1397,7 +1397,7 @@ def whole_fights(n=2):
 
 def CLEAN():
     """The scenes' own keys: the set that plays, with nothing in it that a line worked by hand would have to count too."""
-    M.setting("SET", "play")
+    M.setting("SET", M.BEFORE)
     D["CARDS"] = 0
     D["FOES"], D["ELEMENTS"], D["REACT"], D["CHIEF_WILD"], D["BLOAT"], D["FRONT_STAND"], D["GUARD_SIDE"] = 2, 1, 0, 0, 0, 0, 0
 
@@ -1415,7 +1415,7 @@ def main():
             finally:
                 D["GROWTH"] = 0
     if not want:
-        M.setting("SET", "play")
+        M.setting("SET", M.BEFORE)
         whole_fights()
     print("%d checks, %d failed" % (DONE[0] + len(FAILED), len(FAILED)))
     for x in FAILED:

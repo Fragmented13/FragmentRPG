@@ -44,7 +44,7 @@ class RangerPlayTest {
             "Tank+Warrior+Ranger+Healer");
 
     static Rules on() {
-        Rules k = Rules.play().copy();
+        Rules k = Rules.before().copy();
         k.set("RANGER", 1);
         return k;
     }
@@ -114,7 +114,7 @@ class RangerPlayTest {
     @Test
     void herWholeRunsPlayOnTheStageAsTheOthersDo() {
         List<Segment> hers = runs(on(), HERS, 1, 2);
-        List<Segment> four = runs(Rules.play(), List.of("coop", "solo"), 1, 2);
+        List<Segment> four = runs(Rules.before(), List.of("coop", "solo"), 1, 2);
         Set<String> knownClips = new TreeSet<>(), knownEffects = new TreeSet<>();
         for (Segment seg : four) {
             for (Cue c : seg.cues) {

@@ -40,7 +40,7 @@ class FoesFightTest {
     private static final int EACH = Integer.getInteger("foes.fights", 3);
 
     private static Rules rules(int growth) {
-        Rules k = Rules.play();
+        Rules k = Rules.before();
         k.set("GROWTH", growth);
         k.set("FOES", 2);
         return k;

@@ -28,20 +28,21 @@ import java.util.function.Consumer;
  *                                     the stations the player never uses itself; against the same without the gift
  * </pre>
  *
- * Party names and KEY=value (RD.KEY=value too) as {@link Sim}'s; SET=lands: growth and the enemies of three lands, with their numbers. {@code mvn -o -q test-compile exec:java
+ * Party names and KEY=value (RD.KEY=value too) as {@link Sim}'s; SET=foes: the game with the new enemies, SET=play070: as it was before growth. {@code mvn -o -q test-compile exec:java
  * -Dexec.args="journey runs 1000"}.
  */
 public final class JourneySim {
     private JourneySim() { }
 
     public static void main(String[] argv) {
-        Rules k = Rules.play();
+        Rules k = Sim.laid(List.of(argv).stream().filter(a -> a.startsWith("SET=")).map(a -> a.substring(4)).findFirst().orElse("play"));
         List<String> args = new ArrayList<>(), kinds = new ArrayList<>(), keys = new ArrayList<>();
         List<Long> seeds = new ArrayList<>(List.of(1L));
         boolean rolls = false, moves = false, brief = false;
         String gift = null, shut = "";
         for (String a : argv) {
             int eq = a.indexOf('=');
+            if (a.startsWith("SET=")) continue;
             if (a.startsWith("seeds=")) seeds = seeds(a.substring(6));
             else if (a.startsWith("rolls=")) rolls = true;
             else if (a.equals("moves")) moves = true;
@@ -50,8 +51,7 @@ public final class JourneySim {
             else if (a.startsWith("gift=")) gift = a.substring(5);
             else if (a.startsWith("shut=")) shut = a.substring(5);
             else if (eq > 0) {
-                if (a.equals("SET=lands")) k.lands();
-                else k.set(a.substring(0, eq), Double.parseDouble(a.substring(eq + 1)));
+                k.set(a.substring(0, eq), Double.parseDouble(a.substring(eq + 1)));
                 keys.add(a);
             } else if (Parties.has(a)) kinds.add(a);
             else args.add(a);

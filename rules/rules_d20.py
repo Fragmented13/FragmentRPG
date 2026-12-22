@@ -902,14 +902,14 @@ SETS = {
                 "SEAT_LONE.Mage/Bear+Wolf+Wolf": 1.0, "SEAT_LONE.Mage/Bear+Bear+Owl": 1.02,
                 "SEAT_LONE.Healer/Bear+Owl+Wolf": 0.94, "SEAT_LONE.Healer/Owl+Wolf+Wolf": 0.82,
                 "SEAT_LONE.Healer/Bear+Wolf+Wolf": 0.93, "SEAT_LONE.Healer/Bear+Bear+Owl": 0.8},
-    # what the installed game plays since 0.4.0 (Dec 16), over play031: the enemies that ask for an answer (the Omen
+    # what 0.4.0 to 0.7.0 played (Dec 16), over play031: the enemies that ask for an answer (the Omen
     # with OMEN_GUARD at its 1; the Brute's Bloat and Burst; the Chieftain's Earthsplitter and Bloodrage; the Ghoul's
     # sure Numb). With those keys alone four heroes read 61.5% at 3,000 runs in the Java simulator (65.8% before),
     # the Healer alone 17 to 20 points less and the Tank with two Wolves 14 less. So the boss's damage is 1.95 (four
     # heroes 65.3% at 3,000 runs), the Healer's seat 0.90 (parties with a Healer lost most: the bosses reward damage
     # now), and each of the sixteen lone weights was measured again at four weights. The witch's told Chant (AURA 2)
     # and STAND 16 stay off. The readings are in docs/design/d20-draft.md and the build log.
-    "play": {"CARDS": 1, "NORMAL.dmg": 1.832, "MINIBOSS.dmg": 1.832, "BOSS.dmg": 1.95, "COOP_DMG": 0.227,
+    "play070": {"CARDS": 1, "NORMAL.dmg": 1.832, "MINIBOSS.dmg": 1.832, "BOSS.dmg": 1.95, "COOP_DMG": 0.227,
              "ELEMENTS": 1, "REACT": 1, "GUARD_SIDE": 1, "FRONT_STAND": 1, "STRIKE_FLOW_BY.Warrior": 1.5, "BOSS1": 0.88,
              "OMEN": 1, "BLOAT": 3, "EARTHSPLIT": 1, "CHIEF_WILD": 2, "NUMB_ANY": 1,
              "SEATS": 1, "SEAT_STEP": 0.267, "SEAT_HP_LOW": 1.0,
@@ -934,19 +934,30 @@ SETS = {
     # (S4) and S1's kit: War Chant at 1, Jeer at 3 and let go at 9, Jeer 1.1, Dirge 0.8
     "skald1": {"REFRAIN": 1, "VERSE_ON_HIT": 0, "CHANT_VERSES": 2, "SKALD_SPELL": 0, "REFRAIN_GRAZE": 2, "JEER_FIRST": 0,
                "SK.Jeer.mult": 1.1, "SK.Dirge.mult": 0.8},
-    # growth and the enemies of three lands together, over the set the game plays (Dec 22): SET=play SET=lands. The numbers the two were
-    # set with after Angel's play ("pretty hard": killed in three hits, his Mage and Healer down in two shots): sizes first (a plain
-    # blow takes 28 to 33% of the Mage, nobody goes from full to down in one round in more than 2% of fights), then the rate (85 to 90%
-    # of journeys for four heroes). The readings are in rules/results/d20/README.md.
-    "lands": {"GROWTH": 2, "FOES": 2, "AIM_SPREAD": 1, "WOUNDS": 1,
-              "RD.FOE1": 0.38, "RD.FOE2": 0.48, "RD.FOE3": 0.5, "RD.FOEHP1": 1.9, "RD.FOEHP2": 2.7, "RD.FOEHP3": 2.7,
-              "RD.FOE_Tank": 0.24, "RD.FOE_Warrior": -0.08, "RD.FOE_Mage": -0.2, "RD.FOE_Healer": 0.04,
-              "RD.FOE_Ranger": -0.05,
-              "RD.FOEHP_Tank": -0.11, "RD.FOEHP_Warrior": 0.01, "RD.FOEHP_Mage": 0.14, "RD.FOEHP_Healer": -0.06,
-              "RD.FOEHP_Ranger": -0.04,
-              "RD.FOE_ally": -0.09, "RD.FOEHP_ally": -0.152},       # without these a hero alone with three allies cleared 0 to 6%
 }
-PLAY, LANDS = "play", "lands"
+# what the game plays since 0.8.0 (Dec 22), over play070: growth, no enemy at the same hero twice running, and today's enemies at fair
+# sizes on a journey (after Angel's play, "pretty hard": killed in three hits, his Mage and Healer down in two shots)
+SETS["play"] = dict(SETS["play070"], **{
+    "GROWTH": 2, "AIM_SPREAD": 1,
+    "RD.FOE1": 0.35, "RD.FOE2": 0.38, "RD.FOE3": 0.41, "RD.FOEHP1": 1.8, "RD.FOEHP2": 2.3, "RD.FOEHP3": 2.4})
+# ... and with the enemies of three lands in their place ("/rpg rules foes on"): their numbers were set for sizes first (a plain blow
+# takes 28 to 33% of the Mage, nobody goes from full to down in one round in more than 2% of fights), then for the rate (85 to 90% of
+# journeys for four heroes). The readings are in rules/results/d20/README.md
+SETS["foes"] = dict(SETS["play"], **{
+    "FOES": 2, "WOUNDS": 1,
+    "RD.FOE1": 0.38, "RD.FOE2": 0.48, "RD.FOE3": 0.5, "RD.FOEHP1": 1.9, "RD.FOEHP2": 2.7, "RD.FOEHP3": 2.7,
+    "RD.FOE_Tank": 0.24, "RD.FOE_Warrior": -0.08, "RD.FOE_Mage": -0.2, "RD.FOE_Healer": 0.04, "RD.FOE_Ranger": -0.05,
+    "RD.FOEHP_Tank": -0.11, "RD.FOEHP_Warrior": 0.01, "RD.FOEHP_Mage": 0.14, "RD.FOEHP_Healer": -0.06, "RD.FOEHP_Ranger": -0.04,
+    "RD.FOE_ally": -0.09, "RD.FOEHP_ally": -0.152})         # without these a hero alone with three allies cleared 0 to 6%
+# play070 is what the fixtures older than growth are made on
+PLAY, FOES_SET, BEFORE = "play", "foes", "play070"
+
+
+def lay_set(args):
+    """For a tool: the set its command names (SET=play070), or else the one the game plays, laid; its name."""
+    name = next((a[4:] for a in args if a.startswith("SET=")), PLAY)
+    setting("SET", name)
+    return name
 AFFIXES = ("armoured", "swift", "regenerating", "vengeful", "splitting")
 DOORS = ("plain", "elite", "treasure", "trap", "shrine")
 DOORS2 = ("fight", "elite", "road", "trader", "shrine", "trap")     # DOORS=2's kinds, in the draw's order

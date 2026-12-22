@@ -165,7 +165,7 @@ BASE_D = {}
 
 def texts():
     """The sentences of every creature, as a player reads them at the first stage and the last."""
-    M.setting("SET", "play")
+    M.setting("SET", M.BEFORE)
     out = []
     for st in (M.plan()[0], M.plan()[26]):
         for name in F.T:

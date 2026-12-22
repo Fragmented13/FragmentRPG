@@ -100,27 +100,27 @@ class TablesTest {
     }
 
     /**
-     * The cards that paint, under the set the game plays (SET=play, Rules.play()): coop and solo runs on two seeds, four subclasses, and three seeds where the rarer
+     * The cards that paint, under what the game played before growth (SET=play070, Rules.before()): coop and solo runs on two seeds, four subclasses, and three seeds where the rarer
      * verbs fire, roll by roll with every offer and evolution: rules/tools/run_log_cards_d20.py's output.
      */
     @Test
     void runsWithTheCardsAreTheModelsLineForLine() {
         List<String> want = Fixtures.lines("rules", "traces", "d20", "run_log_cards.txt");
         assertTrue(want.size() > 5000, "the model's run log of the cards is missing or short");
-        same(want, Fixtures.collect(out -> Sim.runlogCards(Rules.play(), D, out)), "run_log_cards.txt");
+        same(want, Fixtures.collect(out -> Sim.runlogCards(Rules.before(), D, out)), "run_log_cards.txt");
     }
 
-    /** The set the game plays (SET=play): each of the model's first 300 runs for each of the four parties, line for line. */
+    /** What the game played before growth (SET=play070): each of the model's first 300 runs for each of the four parties, line for line. */
     @Test
     void everyRunOfTheSetThatPlaysEndsWhereTheModelsDid() {
         List<String> want = Fixtures.lines("rules", "traces", "d20", "run_lines_cards.txt");
         assertEquals(1200, want.size());
-        same(want, Fixtures.collect(out -> Sim.lines(Rules.play(), D, 300, Parties.names(), out)), "run_lines_cards.txt");
+        same(want, Fixtures.collect(out -> Sim.lines(Rules.before(), D, 300, Parties.names(), out)), "run_lines_cards.txt");
     }
 
     /** The set that plays with these keys laid over it, KEY=value as the model's setting() takes them. */
     static Rules playWith(String keys) {
-        Rules k = Rules.play().copy();
+        Rules k = Rules.before().copy();
         for (String kv : keys.split(" ")) k.set(kv.substring(0, kv.indexOf('=')), Double.parseDouble(kv.substring(kv.indexOf('=') + 1)));
         return k;
     }
@@ -133,7 +133,7 @@ class TablesTest {
     void everyRoomOfTheLandsPlaysAsInTheModel() {
         List<String> want = Fixtures.lines("rules", "traces", "d20", "run_log_foes.txt");
         assertTrue(want.size() > 5000, "the model's log of the rooms is missing or short");
-        same(want, Fixtures.collect(out -> Sim.foes(Rules.play(), D, "", new long[]{1}, List.of("coop", "solo"), out)), "run_log_foes.txt");
+        same(want, Fixtures.collect(out -> Sim.foes(Rules.before(), D, "", new long[]{1}, List.of("coop", "solo"), out)), "run_log_foes.txt");
     }
 
     /** ... and the model's first 100 runs through them for the two parties: no room comes twice while another is left. */
@@ -185,7 +185,7 @@ class TablesTest {
     void everyRunOfAHeroAloneEndsWhereTheModelsDid() {
         List<String> want = Fixtures.lines("rules", "traces", "d20", "run_lines_lone.txt");
         assertEquals(500, want.size());
-        same(want, Fixtures.collect(out -> Sim.lines(Rules.play(), D, 100, LONE, out)), "run_lines_lone.txt");
+        same(want, Fixtures.collect(out -> Sim.lines(Rules.before(), D, 100, LONE, out)), "run_lines_lone.txt");
     }
 
     /** Enemies that ask for an answer (B1, ported in B2), every key on: the Omens, Bloat, Bloodrage, Earthsplitter, the small tricks. */
@@ -218,7 +218,7 @@ class TablesTest {
     void runsWithTheRangerAreTheModelsLineForLine() {
         List<String> want = Fixtures.lines("rules", "traces", "d20", "run_log_ranger.txt");
         assertTrue(want.size() > 3000, "the model's run log of the Ranger is missing or short");
-        same(want, Fixtures.collect(out -> Sim.runlogSet(playWith(RANGER), D, RANGER, new long[]{1, 2}, RANGERS, out)), "run_log_ranger.txt");
+        same(want, Fixtures.collect(out -> Sim.runlogSet(playWith(RANGER), D, Sim.BEFORE, RANGER, new long[]{1, 2}, RANGERS, out)), "run_log_ranger.txt");
     }
 
     /** The Ranger: the model's first 100 runs of each of her two parties. */
@@ -238,7 +238,7 @@ class TablesTest {
     void runsWithTheSkaldAreTheModelsLineForLine() {
         List<String> want = Fixtures.lines("rules", "traces", "d20", "run_log_skald.txt");
         assertTrue(want.size() > 3000, "the model's run log of the Skald is missing or short");
-        same(want, Fixtures.collect(out -> Sim.runlogSet(playWith(SKALD), D, SKALD, new long[]{1, 2}, SKALDS, out)), "run_log_skald.txt");
+        same(want, Fixtures.collect(out -> Sim.runlogSet(playWith(SKALD), D, Sim.BEFORE, SKALD, new long[]{1, 2}, SKALDS, out)), "run_log_skald.txt");
     }
 
     /** The Skald: the model's first 100 runs of each of her two parties. */
