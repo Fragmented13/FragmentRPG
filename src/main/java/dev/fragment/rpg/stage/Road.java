@@ -7,6 +7,7 @@ import dev.fragment.rpg.rules.CardRun;
 import dev.fragment.rpg.rules.Cards;
 import dev.fragment.rpg.rules.Fight;
 import dev.fragment.rpg.rules.FightLog;
+import dev.fragment.rpg.rules.Journey;
 import dev.fragment.rpg.rules.Rules;
 import dev.fragment.rpg.rules.RulesData;
 import dev.fragment.rpg.rules.Run;
@@ -38,9 +39,12 @@ import java.util.Locale;
  * at each even level for each hero in seat order: its three cards as cells, the simulated player's pick raised by
  * nothing (the rules drew it; another cell takes that card instead). EVOLVE comes after a mini-boss or a boss, before
  * the rest: the evolution's card, then "Not now". Styles are not offered mid-run with the cards (Run.offer).
+ *
+ * <p>A journey (Rules.ROAD 2, {@link Journey}) asks its picks here too: {@link #picks}. LESSON is its own question: who
+ * learns, then which of that hero's cards goes a step further.
  */
 public final class Road {
-    public enum Step { DOORS, LEARN, STYLE, FIGHT, REST, DRINKS, OVER, CLASS, START, COMPANIONS, CARDS, EVOLVE }
+    public enum Step { DOORS, LEARN, STYLE, FIGHT, REST, DRINKS, OVER, CLASS, START, COMPANIONS, CARDS, EVOLVE, LESSON }
 
     /** The classes a hero played alone may be (CLASS), in the cells' order. */
     public static final List<String> CLASSES = List.of("Tank", "Warrior", "Mage", "Healer");
@@ -95,6 +99,11 @@ public final class Road {
     private boolean drinksNext;
     /** Where the road goes once the styles offered have their answers: the potions (after a camp), or the rest (after a win). */
     private boolean styleAfterCamp;
+    /** The journey whose picks this road asks ({@link #picks}); null for a run's own road. */
+    private Journey journey;
+    /** LESSON: the seat of the hero who will learn, once picked; -1 while that is asked. */
+    private int learner = -1;
+    private Journey.Told told;
 
     public Road(Run run) {
         this.run = run;
@@ -107,8 +116,78 @@ public final class Road {
      * The journey's PICK as the road asks it: a form, a lesson, a card or a skill to let go, each in this road's own cells and words
      * ({@link #choices}, {@link #pick}). When its last question is answered the journey has gone on (its step says where).
      */
-    public static Road picks(dev.fragment.rpg.rules.Journey journey) {
-        throw new UnsupportedOperationException("the journey's rules are being written");
+    public static Road picks(Journey journey) {
+        if (journey.step() != Journey.Step.PICK) throw new IllegalStateException("the journey has nothing to pick at " + journey.step());
+        Road r = new Road(journey.run(), Step.OVER);
+        r.journey = journey;
+        r.level = r.run.level();
+        r.asks();
+        return r;
+    }
+
+    /** Of a journey's picks: what the last answer did, with the numbers it changed (its lines are in {@link #news} too); null before one. */
+    public Journey.Told told() {
+        return told;
+    }
+
+    /** Of a journey's picks: an answer is in, and the journey goes on, to its next question or past the last. */
+    private void answered(Journey.Told t) {
+        told = t;
+        news.addAll(t.lines());
+        asks();
+    }
+
+    /** Of a journey's picks: the question the journey stands at, said once; OVER when none is left. */
+    private void asks() {
+        learner = -1;
+        if (journey.step() != Journey.Step.PICK) {
+            step = Step.OVER;
+            return;
+        }
+        switch (journey.pick()) {
+            case EVOLUTION -> {
+                CardRun.Evolved e = run.evolution();
+                step = e != null ? Step.EVOLVE : Step.STYLE;
+                if (e != null) news.add(canBecome(e));
+                else news.add(run.offer().member().name + "'s deed is done: " + offered(run.offer()));
+            }
+            case LESSON -> {
+                step = Step.LESSON;
+                if (learners().size() == 1) learner = learners().get(0);
+                news.add("A lesson: one hero takes a card a step further");
+            }
+            case CARD -> {
+                step = Step.CARDS;
+                news.add(reached(run.cardOffer()));
+            }
+            case SKILL -> {
+                step = Step.LEARN;
+                news.add(tooMany(run.learning()));
+            }
+        }
+    }
+
+    private String canBecome(CardRun.Evolved e) {
+        return run.party.get(e.seat()).name + "'s " + Cards.defaults().evo(e.evo()).base() + " can become " + e.evo();
+    }
+
+    private String reached(CardRun.Offer o) {
+        return run.party.get(o.seat()).name + " reached level " + o.level() + ": pick a card";
+    }
+
+    private String tooMany(Run.Learn l) {
+        return l.member().name + " learns " + l.learned().name + ", and the bar holds " + k.CARRY + " skills: pick one to let go";
+    }
+
+    /** LESSON: the heroes who hold a card with a next step, in seat order; and one hero's cards. */
+    private List<Integer> learners() {
+        List<Integer> out = new ArrayList<>();
+        for (Journey.Lesson l : journey.lessons()) if (!out.contains(l.seat())) out.add(l.seat());
+        return out;
+    }
+
+    private List<Journey.Lesson> lessons(int seat) {
+        return journey.lessons().stream().filter(l -> l.seat() == seat).toList();
     }
 
     /**
@@ -259,6 +338,7 @@ public final class Road {
      * back with {@link #fromJson} asks the same question and goes on as this one would.
      */
     public JsonObject toJson() {
+        if (journey != null) throw new IllegalStateException("a journey saves itself, its picks with it");
         if (step == Step.FIGHT) throw new IllegalStateException("a road is saved at a question, not in a fight");
         JsonObject o = new JsonObject();
         o.add("run", run.toJson());
@@ -312,6 +392,7 @@ public final class Road {
 
     /** The stage the road stands at, for a saved run's line ("stage 16"); the last one once the run is over. */
     public int stageNumber() {
+        if (journey != null) return Math.min(journey.where().passed() + 1, journey.where().stops());
         dev.fragment.rpg.rules.Stage st = run.over() ? null : run.resting() ? run.ahead() : run.stage();
         return st == null ? run.stages.size() : st.stage;
     }
@@ -343,6 +424,7 @@ public final class Road {
 
     /** The stage the party is on its way to (or in), its words for the ribbon: "Stage 4 of 27". Null once the run is over. */
     public String where() {
+        if (journey != null) return journey.where().line();
         dev.fragment.rpg.rules.Stage st = run.over() ? null : run.resting() ? run.ahead() : run.stage();
         if (st == null) return null;
         String kind = switch (st.kind) {
@@ -367,17 +449,20 @@ public final class Road {
             case REST -> "Rest?";
             case DRINKS -> "Potions";
             case FIGHT -> "Fight";
-            case OVER -> run.won() ? "The run is won" : "The run is over";
+            case LESSON -> learner < 0 ? "Who learns?" : "Which card?";
+            case OVER -> journey != null ? "Onward" : run.won() ? "The run is won" : "The run is over";
         };
     }
 
     /** What the party carries, for the card's foot: food, potions, the Dungeon's dice. */
     public String carried() {
+        if (journey != null) return "Gold " + journey.purse().gold() + " · Food " + run.supplies.food + " · Potions " + run.supplies.potions + " · Dice " + run.dice();
         return "Food " + run.supplies.food + " · Potions " + run.supplies.potions + " · Dice " + run.dice();
     }
 
     /** Losses the run can still take before the next one ends it. */
     public int lossesLeft() {
+        if (journey != null) return journey.lossesLeft();
         return Math.max(0, run.failsAllowed - run.fails() - 1);
     }
 
@@ -415,6 +500,14 @@ public final class Road {
             case CARDS -> {
                 CardRun.Offer o = run.cardOffer();
                 for (String id : o.slots()) out.add(card(o, id));
+                if (journey != null && journey.purse().redraws() > 0) out.add(again());
+            }
+            case LESSON -> {
+                if (learner < 0) for (int s : learners()) out.add(who(s));
+                else {
+                    for (Journey.Lesson l : lessons(learner)) out.add(lesson(l));
+                    if (learners().size() > 1) out.add(back());
+                }
             }
             case EVOLVE -> {
                 CardRun.Evolved e = run.evolution();
@@ -478,6 +571,10 @@ public final class Road {
             }
             case CARDS -> {
                 CardRun.Offer o = run.cardOffer();
+                if (i == o.slots().size()) {
+                    answered(journey.redraw());
+                    return null;
+                }
                 run.pickCard(i);
                 String id = o.slots().get(i);
                 news.add(run.party.get(o.seat()).name + " takes " + id + " " + roman(run.cards(o.seat()).get(id)));
@@ -491,6 +588,15 @@ public final class Road {
                 news.add(i == 0 ? who + "'s " + evo.base() + " becomes " + evo.id()
                         : who + ": not now. " + evo.base() + " stays as it is, and asks again after the next mini-boss or boss");
                 evolveOr();
+            }
+            case LESSON -> {
+                if (learner < 0) {
+                    learner = learners().get(i);
+                    return null;
+                }
+                List<Journey.Lesson> steps = lessons(learner);
+                if (i < steps.size()) answered(journey.learn(learner, steps.get(i).card()));
+                else learner = -1;
             }
             case CLASS -> {
                 setup.heroes.set(0, classes(k).get(i));
@@ -575,6 +681,10 @@ public final class Road {
      * at once); after a camp, the potions.
      */
     private void styleOr() {
+        if (journey != null) {
+            answered(journey.picked());
+            return;
+        }
         Run.Offer o = run.offer();
         if (o != null) {
             if (step != Step.STYLE) news.add(o.member().name + "'s deed is done: " + offered(o));
@@ -596,10 +706,13 @@ public final class Road {
 
     /** EVOLVE while an evolution waits for its answer (after a mini-boss or a boss); else the styles, then the rest. */
     private void evolveOr() {
+        if (journey != null) {
+            answered(journey.picked());
+            return;
+        }
         CardRun.Evolved e = run.evolution();
         if (e != null) {
-            Cards.Evo evo = Cards.defaults().evo(e.evo());
-            news.add(run.party.get(e.seat()).name + "'s " + evo.base() + " can become " + evo.id());
+            news.add(canBecome(e));
             step = Step.EVOLVE;
             return;
         }
@@ -609,10 +722,14 @@ public final class Road {
 
     /** CARDS while a hero is offered cards (a level reached); else the skills to let go, then the potions or the doors. */
     private void cardsOr(boolean drinks) {
+        if (journey != null) {
+            answered(journey.picked());
+            return;
+        }
         CardRun.Offer o = run.cardOffer();
         drinksNext = drinks;
         if (o != null) {
-            if (step != Step.CARDS) news.add(run.party.get(o.seat()).name + " reached level " + o.level() + ": pick a card");
+            if (step != Step.CARDS) news.add(reached(o));
             step = Step.CARDS;
             return;
         }
@@ -643,10 +760,13 @@ public final class Road {
 
     /** LEARN while a hero has a skill to let go; else the potions (after a rest) or the doors. */
     private void learnOr(boolean drinks) {
+        if (journey != null) {
+            answered(journey.picked());
+            return;
+        }
         Run.Learn l = run.learning();
         if (l != null) {
-            if (step != Step.LEARN || drinksNext != drinks) news.add(l.member().name + " learns " + l.learned().name
-                    + ", and the bar holds " + k.CARRY + " skills: pick one to let go");
+            if (step != Step.LEARN || drinksNext != drinks) news.add(tooMany(l));
             else news.add(l.member().name + " learns " + l.learned().name + ": pick one to let go");
             drinksNext = drinks;
             step = Step.LEARN;
@@ -875,6 +995,37 @@ public final class Road {
         lines.add(new Line("Skill", evo.base() + " stays as it is"));
         lines.add(new Line("Asks again", "after the next mini-boss or boss"));
         return new Choice("on", "Not now", null, true, "Not now", run.party.get(e.seat()).name, lines, "Click anywhere to wait");
+    }
+
+    // ---- a journey's own
+
+    private Choice again() {
+        int left = journey.purse().redraws();
+        return new Choice("on", "Draw again", "x" + left, true, "Draw again", run.party.get(run.cardOffer().seat()).name, List.of(new Line("Costs", "1 redraw (" + left + " left)"),
+                new Line("Deals", "three cards anew")), "Click anywhere to draw again");
+    }
+
+    /** A hero who could learn: how many of its cards have a next step. */
+    private Choice who(int seat) {
+        Unit u = run.party.get(seat);
+        List<Journey.Lesson> steps = lessons(seat);
+        List<Line> lines = new ArrayList<>();
+        lines.add(new Line("Learns", "one card, a step further"));
+        lines.addAll(wrap("Holds", steps.size() == 1 ? steps.get(0).card() : steps.size() + " cards with a next step", 2));
+        return new Choice(classPicture(u.name), u.name, "x" + steps.size(), true, u.name, "A lesson", lines, "Click anywhere to see its cards");
+    }
+
+    /** The next step of a card its hero holds, with the text it will have. */
+    private Choice lesson(Journey.Lesson l) {
+        Cards.Card c = Cards.defaults().card(l.card());
+        List<Line> lines = new ArrayList<>();
+        lines.add(new Line("Rank", roman(l.to() - 1) + " becomes " + roman(l.to()) + " of " + roman(c.cap())));
+        lines.addAll(wrap("Does", c.text().get(Math.min(l.to(), c.text().size()) - 1), 3));
+        return new Choice(cardPicture(c), l.card(), roman(l.to()), true, l.card() + " " + roman(l.to()), run.party.get(l.seat()).name + "'s lesson", lines, "Click anywhere to learn it");
+    }
+
+    private Choice back() {
+        return new Choice("walk", "Someone else", null, true, "Someone else", "A lesson", List.of(new Line("Learns", "another hero")), "Click anywhere to pick again");
     }
 
     // ---- the run's first question

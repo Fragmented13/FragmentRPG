@@ -1,5 +1,6 @@
 package dev.fragment.rpg.rules.sim;
 
+import dev.fragment.rpg.rules.CardRun;
 import dev.fragment.rpg.rules.Cards;
 import dev.fragment.rpg.rules.Dice;
 import dev.fragment.rpg.rules.Events;
@@ -14,6 +15,7 @@ import dev.fragment.rpg.rules.Run;
 import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.rules.UnitDef;
 import dev.fragment.rpg.rules.Word;
+import dev.fragment.rpg.stage.Road;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -21,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 /**
  * The simulated player of a journey, a port of the model's (road_d20.py, "the simulated player"): what a thing is worth to it,
@@ -37,6 +40,10 @@ public final class SimTraveller {
     /** The run's log (the model's lines), or null; every roll's listener, a new one a fight, or null. */
     public Consumer<String> log;
     public Supplier<FightLog> rolls;
+    /** Laid on the journey after every single call, for the tests: what it gives back is played on (a journey saved and read back, say). */
+    public UnaryOperator<Journey> each;
+    /** The picks go through the stage's road, as the player's do (Road.picks). */
+    public boolean byRoad;
     private Journey j;
 
     public SimTraveller(Rules k, RulesData data) {
@@ -52,23 +59,24 @@ public final class SimTraveller {
 
     /** From where the journey stands to its end. */
     public Journey play(Journey journey) {
-        while (journey.step() != Journey.Step.OVER) step(journey);
-        return journey;
+        j = journey;
+        while (j.step() != Journey.Step.OVER) step(j);
+        return j;
     }
 
-    /** One answer to the step the journey is at. */
-    public void step(Journey journey) {
+    /** What the step the journey is at asks, all of it (a whole night, a whole stay in a place); the journey to go on with. */
+    public Journey step(Journey journey) {
         j = journey;
         switch (j.step()) {
             case WALK -> {
                 drinks();
                 meet();
             }
-            case FORK -> j.take(pickWay());
+            case FORK -> did(j.take(pickWay()));
             case FIGHT -> {
                 Fight f = j.fight(rolls == null ? null : rolls.get());
                 f.play(fights);
-                j.fought(f);
+                did(j.fought(f));
             }
             case PLACE -> place();
             case EVENT -> answer();
@@ -76,7 +84,17 @@ public final class SimTraveller {
             case NIGHT -> night();
             default -> throw new IllegalStateException();
         }
+        return j;
     }
+
+    /** A call was made. */
+    private void did(Journey.Told t) {
+        if (told != null) told.accept(t);
+        if (each != null) j = each.apply(j);
+    }
+
+    /** Every call's answer, for the tests; or null. */
+    public Consumer<Journey.Told> told;
 
     // ---- worth
 
@@ -263,7 +281,7 @@ public final class SimTraveller {
             int best = -1;
             for (int s : standing()) if (best < 0 || share(s) < share(best)) best = s;
             if (j.party().get(best).hp >= k.DRINK_BELOW * j.party().get(best).maxHp) break;
-            j.drink(best);
+            did(j.drink(best));
         }
     }
 
@@ -282,18 +300,18 @@ public final class SimTraveller {
     private void meet() {
         Journey.Ahead a = j.ahead();
         if (!a.kind().pack()) {
-            j.arrive();
+            did(j.arrive());
             return;
         }
-        if (a.may().equals(List.of(Met.CAUGHT))) j.arrive(Met.CAUGHT, -1, -1);
-        else if (a.unseen()) j.arrive(Met.AMBUSH, hardest(a.foes()), standing().get(0));
-        else if (!a.may().contains(Met.AMBUSH)) j.arrive(Met.SEEN, -1, -1);
+        if (a.may().equals(List.of(Met.CAUGHT))) did(j.arrive(Met.CAUGHT, -1, -1));
+        else if (a.unseen()) did(j.arrive(Met.AMBUSH, hardest(a.foes()), standing().get(0)));
+        else if (!a.may().contains(Met.AMBUSH)) did(j.arrive(Met.SEEN, -1, -1));
         else {
             RoadBook.Doing d = book.doing(a.doing());
             double[] c = metCost(a.kind() == Journey.Kind.ELITE, a.foes(), d, a.weak() ? gold(n("SCATTER_PAY") * n("PAY_FIGHT")) - gold(n("PAY_FIGHT")) : null);
-            if (c[0] >= c[1]) j.arrive(Met.SEEN, -1, -1);
-            else if (j.rng.unit() < d.creep()) j.arrive(Met.AMBUSH, hardest(a.foes()), standing().get(0));
-            else j.arrive(j.rng.unit() < n("S_SPOT") ? Met.CAUGHT : Met.SEEN, -1, -1);
+            if (c[0] >= c[1]) did(j.arrive(Met.SEEN, -1, -1));
+            else if (j.rng.unit() < d.creep()) did(j.arrive(Met.AMBUSH, hardest(a.foes()), standing().get(0)));
+            else did(j.arrive(j.rng.unit() < n("S_SPOT") ? Met.CAUGHT : Met.SEEN, -1, -1));
         }
     }
 
@@ -504,19 +522,19 @@ public final class SimTraveller {
         Journey.Place pl = j.place();
         if (pl.id().equals("trader")) {
             shop(true);
-            j.leave();
+            did(j.leave());
             return;
         }
         if (pl.id().equals("shrine")) {
-            j.touch(shrine("kneel") >= shrine("bowl") ? "kneel" : "bowl", 0);
-            j.leave();
+            did(j.touch(shrine("kneel") >= shrine("bowl") ? "kneel" : "bowl", 0));
+            did(j.leave());
             return;
         }
         Plan plan = new Plan(pl.id(), pl.foes());
         double fall = 0.0;
         if (pl.id().equals("ruin")) {
             double low = plan.ruin(0, 0, n("SHORT")), high = plan.ruin(0, 0, n("LONG")) - late();
-            j.wayUp(high > low);
+            did(j.wayUp(high > low));
             fall = high > low ? n("LONG") : n("SHORT");
         }
         while (j.step() == Journey.Step.PLACE) {
@@ -529,17 +547,17 @@ public final class SimTraveller {
             else ways = plan.seamWays(pl.swings(), pl.meter(), pl.things().stream().mapToInt(Journey.Thing::have).toArray());
             int c = 0;
             for (int i = 1; i < ways.length; i++) if (ways[i] > ways[c]) c = i;
-            if (c == 0) j.leave();
-            else if (c == 1) j.strike(hardest(pl.foes()), standing().get(0));
+            if (c == 0) did(j.leave());
+            else if (c == 1) did(j.strike(hardest(pl.foes()), standing().get(0)));
             else if (pl.id().equals("camp")) {
                 if (j.rng.unit() < book.places.get("camp").things().get(open).slip()) {
-                    j.slip(plan.hand);
+                    did(j.slip(plan.hand));
                     if (j.step() != Journey.Step.PLACE) return;
                 }
-                j.touch(pl.things().get(open).id(), plan.hand);
-            } else if (pl.id().equals("seam")) j.touch(pl.things().get(c - 2).id(), plan.hand);
-            else if (j.rng.unit() < fall) j.slip(plan.hand);
-            else j.touch(pl.things().get(open).id(), plan.hand);
+                did(j.touch(pl.things().get(open).id(), plan.hand));
+            } else if (pl.id().equals("seam")) did(j.touch(pl.things().get(c - 2).id(), plan.hand));
+            else if (j.rng.unit() < fall) did(j.slip(plan.hand));
+            else did(j.touch(pl.things().get(open).id(), plan.hand));
         }
     }
 
@@ -614,7 +632,7 @@ public final class SimTraveller {
                 pick = i;
             }
         }
-        j.answer(pick, best.roller(), best.helper());
+        did(j.answer(pick, best.roller(), best.helper()));
     }
 
     // ---- the picks
@@ -627,39 +645,84 @@ public final class SimTraveller {
     }
 
     private void pick() {
+        if (byRoad) {
+            pickByRoad();
+            return;
+        }
         Run run = j.run();
         switch (j.pick()) {
             case EVOLUTION -> {
                 if (run.evolution() != null) run.evolve(true);
                 else run.become(run.offer().styles().get(0));
-                j.picked();
+                did(j.picked());
             }
             case LESSON -> {
-                int seat = -1;
-                for (int s : heroes()) if (nextCard(s) != null && (seat < 0 || cards.card(nextCard(s)).w() > cards.card(nextCard(seat)).w())) seat = s;
-                j.learn(seat, nextCard(seat));
+                int seat = learner();
+                did(j.learn(seat, nextCard(seat)));
             }
             case CARD -> {
                 var o = run.cardOffer();
-                if (j.purse().redraws() > 0 && !drawn && buildsOnNothing(run, o)) {
-                    drawn = true;           // the model draws an offer again once, then takes what it gets
-                    j.redraw();
+                if (drawsAgain(run, o)) {
+                    did(j.redraw());
                     return;
                 }
-                drawn = false;
                 run.pickCard(o.slots().indexOf(o.taken()));
-                j.picked();
+                did(j.picked());
             }
             case SKILL -> {
                 run.leave(fights.leave(run, run.learning()));
-                j.picked();
+                did(j.picked());
             }
         }
     }
 
     private boolean drawn;
 
-    private boolean buildsOnNothing(Run run, dev.fragment.rpg.rules.CardRun.Offer o) {
+    /** The model draws an offer again once, then takes what it gets. */
+    private boolean drawsAgain(Run run, CardRun.Offer o) {
+        drawn = j.purse().redraws() > 0 && !drawn && buildsOnNothing(run, o);
+        return drawn;
+    }
+
+    private int learner() {
+        int seat = -1;
+        for (int s : heroes()) if (nextCard(s) != null && (seat < 0 || cards.card(nextCard(s)).w() > cards.card(nextCard(seat)).w())) seat = s;
+        return seat;
+    }
+
+    /** The same answers, given as the player gives them: cells of the road's questions. */
+    private void pickByRoad() {
+        Run run = j.run();
+        Road road = Road.picks(j);
+        if (questions != null) questions.accept(road);
+        int cell = switch (j.pick()) {
+            case EVOLUTION -> 0;
+            case LESSON -> {
+                int seat = learner();
+                List<Integer> who = new ArrayList<>();
+                List<String> its = new ArrayList<>();
+                for (Journey.Lesson l : j.lessons()) {
+                    if (!who.contains(l.seat())) who.add(l.seat());
+                    if (l.seat() == seat) its.add(l.card());
+                }
+                if (who.size() > 1) {
+                    if (road.pick(who.indexOf(seat)) != null || j.pick() != Journey.Pick.LESSON) throw new IllegalStateException("who learns");
+                    if (questions != null) questions.accept(road);
+                }
+                yield its.indexOf(nextCard(seat));
+            }
+            case CARD -> drawsAgain(run, run.cardOffer()) ? run.cardOffer().slots().size() : run.cardOffer().slots().indexOf(run.cardOffer().taken());
+            case SKILL -> run.learning().options().indexOf(fights.leave(run, run.learning()));
+        };
+        String no = road.pick(cell);
+        if (no != null) throw new IllegalStateException(no);
+        did(road.told());
+    }
+
+    /** Every question of the picks as the road asks it, for the tests; or null. */
+    public Consumer<Road> questions;
+
+    private boolean buildsOnNothing(Run run, CardRun.Offer o) {
         Map<String, Integer> got = new HashMap<>(run.cards(o.seat()));
         got.merge(o.taken(), -1, Integer::sum);
         got.values().removeIf(x -> x <= 0);
@@ -679,8 +742,8 @@ public final class SimTraveller {
     // ---- the night
 
     private void buy(Journey.Ware w, boolean cart) {
-        if (cart) j.touch(w.word, 0);
-        else j.buy(w);
+        if (cart) did(j.touch(w.word, 0));
+        else did(j.buy(w));
     }
 
     private void shop(boolean cart) {
@@ -791,11 +854,11 @@ public final class SimTraveller {
         shop(false);
         for (Act a : plan()) {
             switch (a.task()) {
-                case TRAIN -> j.train(a.seat(), nextCard(a.seat()));
-                case TALK -> j.talk(a.seat(), a.other());
-                default -> j.send(a.seat(), a.task());
+                case TRAIN -> did(j.train(a.seat(), nextCard(a.seat())));
+                case TALK -> did(j.talk(a.seat(), a.other()));
+                default -> did(j.send(a.seat(), a.task()));
             }
         }
-        j.dawn();
+        did(j.dawn());
     }
 }

@@ -300,6 +300,22 @@ public final class Journey {
         sight();
     }
 
+    /**
+     * For a run whose first question was asked (Road.first: the class, the styles the heroes start in, who walks with a hero alone): the run as
+     * its answers made it, before any stage.
+     */
+    public Journey(Run run, Set<String> recent) {
+        this(run.k, run.data, fresh(run), recent, null);
+        run.supplies.food = (int) n("FOOD_START");
+        mark(false);
+        sight();
+    }
+
+    private static Run fresh(Run run) {
+        if (run.over() || run.fails() > 0 || run.resting() || run.stage() != run.stages.get(0)) throw new IllegalArgumentException("a journey begins with a run that has not");
+        return run;
+    }
+
     /** As the first, its log heard from its first line (the simulator's). */
     Journey(Rules k, RulesData data, List<UnitDef> heroes, List<UnitDef> allies, Rng rng, int failsAllowed, Set<String> recent, Consumer<String> log) {
         this(k, data, new Run(k, data, heroes, allies, rng, failsAllowed), recent, log);
@@ -394,6 +410,11 @@ public final class Journey {
     /** The band's growth: its cards, forms and skills, as the road's questions read them. */
     public Run run() {
         return run;
+    }
+
+    /** Lost fights the run can still take before the next one ends it. */
+    public int lossesLeft() {
+        return Math.max(0, allowed - fails - 1);
     }
 
     public double minutes() {
@@ -1638,7 +1659,7 @@ public final class Journey {
     // ================================================================================= the words
 
     /** One word, done. who: each (every standing member), or roller (and the helper, for a cost). */
-    private void word(Word w, int seat, int helper) {
+    void word(Word w, int seat, int helper) {
         List<Integer> seats = new ArrayList<>();
         if ("each".equals(w.who())) seats = standing();
         else for (int s : new int[]{seat, w.cost() ? helper : -1}) if (s >= 0 && party().get(s).hp > 0) seats.add(s);

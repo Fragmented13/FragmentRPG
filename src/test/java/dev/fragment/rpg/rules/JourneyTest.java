@@ -1,0 +1,687 @@
+package dev.fragment.rpg.rules;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.JsonParser;
+import dev.fragment.rpg.rules.sim.Fixtures;
+import dev.fragment.rpg.rules.sim.JourneySim;
+import dev.fragment.rpg.rules.sim.Parties;
+import dev.fragment.rpg.rules.sim.SimPlayer;
+import dev.fragment.rpg.rules.sim.SimTraveller;
+import dev.fragment.rpg.stage.Road;
+
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.function.Predicate;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The journey (ROAD 2) is the model's, line for line; it can be saved after any call and comes back the same; its picks through the road's
+ * cells are its picks; every word fits the screen; and each place's hand, each station and each way to meet a pack does what it says, on
+ * dice loaded for it.
+ */
+class JourneyTest {
+    private static final RulesData D = RulesData.defaults();
+    private static final String RANGER = "Tank+Warrior+Ranger+Healer";
+    private static final int TANK = 0, WARRIOR = 1, MAGE = 2, HEALER = 3;
+
+    // ================================================================================= the model's journeys
+
+    private static void same(List<String> want, List<String> have) {
+        for (int i = 0; i < Math.min(want.size(), have.size()); i++) assertEquals(want.get(i), have.get(i), "line " + (i + 1));
+        assertEquals(want.size(), have.size());
+    }
+
+    /** Fifty whole journeys in words: rules/tools/run_log_journey_d20.py's output. */
+    @Test
+    void theRunLogIsTheModels() {
+        same(Fixtures.lines("rules", "traces", "d20", "run_log_journey.txt"),
+                Fixtures.collect(out -> JourneySim.log(Rules.play(), D, JourneySim.seeds("1-50"), List.of("coop"), List.of(), false, out)));
+    }
+
+    @Test
+    void everyRollIsTheModels() {
+        same(Fixtures.lines("rules", "traces", "d20", "run_log_journey_rolls.txt"),
+                Fixtures.collect(out -> JourneySim.log(Rules.play(), D, JourneySim.seeds("1,2"), List.of("coop"), List.of(), true, out)));
+    }
+
+    // ================================================================================= whole journeys
+
+    private static Journey read(Rules k, Journey j) {
+        List<String> notes = new ArrayList<>();
+        Journey out = Journey.fromJson(k, D, JsonParser.parseString(j.toJson().toString()).getAsJsonObject(), notes);
+        assertEquals(List.of(), notes);
+        assertEquals(j.toJson().toString(), out.toJson().toString());
+        return out;
+    }
+
+    /** One journey is played through; its twin is written to a string and read back after every single call, and in the middle of every fight. */
+    @Test
+    void savedAfterEveryCallItIsTheSameJourney() {
+        Rules k = Rules.play();
+        for (String kind : List.of("coop", RANGER, "solo")) {
+            for (long seed = 1; seed <= 6; seed++) {
+                SimTraveller one = new SimTraveller(k, D), two = new SimTraveller(k, D);
+                two.each = j -> read(k, j);
+                Journey a = JourneySim.journey(k, D, kind, new Rng(seed), null), b = JourneySim.journey(k, D, kind, new Rng(seed), null);
+                while (a.step() != Journey.Step.OVER) {
+                    if (b.step() == Journey.Step.FIGHT) {
+                        String was = b.toJson().toString();
+                        Fight f = b.fight(null);
+                        for (int i = 0; i < 25 && !f.over() && f.asks() == Fight.Ask.NONE; i++) f.advance();
+                        assertEquals(was, b.toJson().toString(), "a fight in hand is saved as before its first roll");
+                        b = read(k, b);
+                    }
+                    a = one.step(a);
+                    b = two.step(b);
+                    assertEquals(a.toJson().toString(), b.toJson().toString(), kind + " seed " + seed + " " + a.step());
+                }
+                assertEquals(a.end(), b.end());
+            }
+        }
+    }
+
+    /** The picks answered as the player answers them, cell by cell, are the same journey; and every cell has its words. */
+    @Test
+    void thePicksThroughTheRoadAreTheSamePicks() {
+        Rules k = Rules.play();
+        Map<Road.Step, Integer> asked = new EnumMap<>(Road.Step.class);
+        for (String kind : List.of("coop", RANGER)) {
+            for (long seed = 1; seed <= 12; seed++) {
+                List<String> direct = new ArrayList<>(), roads = new ArrayList<>();
+                SimTraveller one = new SimTraveller(k, D), two = new SimTraveller(k, D);
+                one.play(JourneySim.journey(k, D, kind, new Rng(seed), direct::add));
+                two.byRoad = true;
+                two.questions = road -> {
+                    asked.merge(road.step(), 1, Integer::sum);
+                    List<Road.Choice> all = road.choices();
+                    assertTrue(all.size() >= 1 && all.size() <= 9, road.step() + " has " + all.size() + " cells");
+                    for (Road.Choice c : all) {
+                        assertTrue(c.open() && !c.name().isEmpty() && !c.title().isEmpty() && !c.todo().isEmpty(), c.toString());
+                        assertTrue(c.lines().size() <= 4, c.toString());
+                        for (Road.Line l : c.lines()) assertTrue(l.value().length() <= Road.CARD_TEXT, l.toString());
+                    }
+                    assertTrue(road.carried().length() <= Road.CARD_TEXT, road.carried());
+                    for (String s : road.news()) assertTrue(s.length() <= 110, s);
+                    assertFalse(road.ask().isEmpty() || road.where().isEmpty());
+                    assertThrows(IllegalStateException.class, road::toJson);
+                };
+                two.play(JourneySim.journey(k, D, kind, new Rng(seed), roads::add));
+                same(direct, roads);
+            }
+        }
+        assertTrue(asked.keySet().containsAll(EnumSet.of(Road.Step.CARDS, Road.Step.EVOLVE, Road.Step.LESSON)), asked.toString());
+    }
+
+    /** What the screens are given fits them: four lines of sixty letters at most from a call, and no record without its words. */
+    @Test
+    void everyWordFitsTheScreen() {
+        Rules k = Rules.play();
+        TreeMap<Integer, String> longest = new TreeMap<>();
+        for (String kind : List.of("coop", RANGER, "solo")) {
+            for (long seed = 101; seed <= 140; seed++) {
+                SimTraveller t = new SimTraveller(k, D);
+                t.told = told -> {
+                    assertTrue(told.lines().size() <= 4, told.toString());
+                    for (String s : told.lines()) longest.put(s.length(), s);
+                    for (Journey.Change c : told.changes()) assertTrue(c.from() != c.to(), c.toString());
+                };
+                Journey j = JourneySim.journey(k, D, kind, new Rng(seed), null);
+                while (j.step() != Journey.Step.OVER) {
+                    look(j, longest);
+                    j = t.step(j);
+                }
+                for (String s : j.end().lines()) longest.put(s.length(), s);
+            }
+        }
+        assertTrue(longest.lastKey() <= 60, longest.lastEntry().toString());
+    }
+
+    private static void look(Journey j, TreeMap<Integer, String> longest) {
+        List<String> all = new ArrayList<>(List.of(j.where().line(), j.where().name()));
+        switch (j.step()) {
+            case WALK -> {
+                Journey.Ahead a = j.ahead();
+                all.addAll(List.of(a.name(), a.look()));
+                if (a.kind().pack()) {
+                    assertFalse(a.foes().isEmpty() || a.may().isEmpty());
+                    if (a.doing() != null) all.add(a.doingLine());
+                }
+            }
+            case FORK -> {
+                Journey.Fork f = j.fork();
+                assertTrue(f.ways().size() >= 2 && f.ways().size() <= 4, f.ways().size() + " ways");
+                Set<Journey.Kind> kinds = EnumSet.noneOf(Journey.Kind.class);
+                for (Journey.Way w : f.ways()) {
+                    assertTrue(kinds.add(w.kind()), "two ways of a kind");
+                    all.addAll(List.of(w.sign(), w.mouth()));
+                    all.addAll(w.lines());
+                    assertEquals(f.shown() && w.kind().pack(), w.foes() != null);
+                }
+            }
+            case PLACE -> {
+                Journey.Place p = j.place();
+                all.addAll(List.of(p.name(), p.line(), p.ask()));
+                for (Journey.Thing t : p.things()) {
+                    all.addAll(List.of(t.name(), t.touch()));
+                    if (!t.may()) all.add(t.why());
+                }
+            }
+            case EVENT -> {
+                Journey.Scene s = j.event();
+                all.add(s.name());
+                all.addAll(s.lines());
+                assertTrue(s.answers().stream().anyMatch(Journey.Answer::open), s.id());
+                for (Journey.Answer a : s.answers()) {
+                    all.add(a.text());
+                    if (!a.open()) all.add(a.why());
+                }
+            }
+            case NIGHT -> {
+                Journey.Night n = j.night();
+                assertEquals(6, n.stations().size());
+                for (Journey.Station s : n.stations()) {
+                    all.addAll(List.of(s.name(), s.line()));
+                    if (!s.open()) all.add(s.why());
+                    for (Journey.Seat x : s.seats()) all.add(x.may() ? x.line() : x.why());
+                }
+            }
+            default -> { }
+        }
+        for (String s : all) {
+            assertNotNull(s);
+            assertFalse(s.isBlank(), j.step() + " " + all);
+            longest.put(s.length(), s);
+        }
+    }
+
+    // ================================================================================= loaded dice
+
+    /** A journey and the dice it rolls. */
+    private record Here(Journey j, Loaded dice) { }
+
+    private static Here journey(String kind, long seed) {
+        Loaded dice = new Loaded(seed);
+        return new Here(new Journey(Rules.play(), D, Parties.heroes(D, kind), Parties.allies(D, kind), dice, 2), dice);
+    }
+
+    /** The first seed whose journey, set down at a stop, is as wanted. */
+    private static Here find(String kind, int land, int day, int stop, Predicate<Journey> wanted) {
+        for (long seed = 1; seed < 4000; seed++) {
+            Here h = journey(kind, seed);
+            h.j.jump(land, day, stop);
+            if (wanted.test(h.j)) return h;
+        }
+        throw new IllegalStateException("no such journey");
+    }
+
+    private static Here place(String id, String kind) {
+        Here h = find(kind, 1, 1, 3, j -> id.equals(j.ahead().id()));
+        h.j.arrive();
+        assertEquals(id, h.j.place().id());
+        return h;
+    }
+
+    private static Unit p(Here h, int seat) {
+        return h.j.party().get(seat);
+    }
+
+    private static int gold(Here h) {
+        return h.j.purse().gold();
+    }
+
+    /** A pack beaten: the fight handed back as won (its enemies struck down by hand). */
+    private static Journey.Told win(Journey j) {
+        Fight f = j.fight(null);
+        for (Unit u : f.foes) {
+            u.hp = u.maxHp = 1;
+            u.power = u.magic = 0;
+        }
+        f.play(new SimPlayer(j.k, D));
+        assertTrue(f.over() && f.result.win);
+        return j.fought(f);
+    }
+
+    private static Journey.Told lose(Journey j) {
+        Fight f = j.fight(null);
+        for (Unit u : f.foes) {
+            u.hp = u.maxHp = 99999;
+            u.power = u.magic = 9999;
+        }
+        f.play(new SimPlayer(j.k, D));
+        assertTrue(f.over() && !f.result.win);
+        return j.fought(f);
+    }
+
+    // ---- the Sleeping Camp
+
+    @Test
+    void aChestUnderFifteenIsHeardAndTheThirdNoiseWakesThem() {
+        Here h = place("camp", "coop");
+        int g = gold(h);
+        h.dice.d20(15);
+        Journey.Told t = h.j.touch("near", TANK);
+        assertEquals(List.of(List.of(15), "quiet"), List.of(t.die().faces(), t.die().degree()));
+        assertEquals(0, h.j.place().meter());
+        assertEquals(g + 10, gold(h));
+        h.dice.d20(14);
+        t = h.j.touch("middle", TANK);
+        assertEquals("heard", t.die().degree());
+        assertEquals(1, h.j.place().meter());
+        h.j.slip(TANK);
+        assertEquals(2, h.j.place().meter());
+        assertEquals(Journey.Step.PLACE, h.j.step());
+        g = gold(h);
+        h.dice.d20(1);
+        h.j.touch("far", TANK);
+        assertEquals(Journey.Step.FIGHT, h.j.step());
+        assertTrue(gold(h) >= g + 12, "the chest in hand is taken all the same");
+        assertEquals(Met.CAUGHT, h.j.meeting().met());
+        assertEquals(List.of("Trork Warrior", "Trork Warrior", "Trork Doctor Witch"), h.j.meeting().foes().stream().map(u -> u.name).toList());
+        assertEquals(0, h.dice.left());
+    }
+
+    @Test
+    void lightHandsKeepTheHigherOfTwo() {
+        Here h = place("camp", RANGER);
+        h.dice.d20(3, 17);
+        Journey.Told t = h.j.touch("near", MAGE);           // the Ranger sits there
+        assertEquals(List.of(3, 17), t.die().faces());
+        assertEquals(17, t.die().kept());
+        assertEquals("quiet", t.die().degree());
+        assertEquals(0, h.j.place().meter());
+    }
+
+    @Test
+    void whoStrikesTheCampFirstTakesWhatIsLeft() {
+        Here h = place("camp", "coop");
+        h.dice.d20(20);
+        h.j.touch("near", WARRIOR);
+        int g = gold(h);
+        assertTrue(h.j.place().mayStrike());
+        h.j.strike(2, WARRIOR);
+        assertEquals(Met.AMBUSH, h.j.meeting().met());
+        Fight f = h.j.fight(null);
+        assertTrue(f.foes.get(2).stag, "the one struck staggers");
+        for (Unit u : f.foes) u.hp = u.maxHp = 1;
+        f.play(new SimPlayer(h.j.k, D));
+        h.j.fought(f);
+        assertTrue(gold(h) >= g + 12 + (int) h.j.n("PAY_FIGHT"), "the chief's chest and the fight's pay");
+    }
+
+    @Test
+    void whoLeavesTheCampKeepsWhatWasTaken() {
+        Here h = place("camp", "coop");
+        h.dice.d20(20);
+        h.j.touch("near", TANK);
+        int g = gold(h);
+        h.j.leave();
+        assertEquals(g, gold(h));
+        assertEquals(Journey.Step.WALK, h.j.step());
+        assertEquals(3, h.j.where().passed());
+    }
+
+    // ---- the Old Seam
+
+    @Test
+    void fiveSwingsAndTheRoofAnswersTwice() {
+        Here h = place("seam", "coop");
+        int g = gold(h);
+        h.dice.d20(6, 14);
+        Journey.Told t = h.j.touch("thin", MAGE);
+        assertEquals("good", t.die().degree());
+        assertEquals(1, h.j.place().things().get(0).have());
+        assertEquals(4, h.j.place().swings());
+        h.j.touch("thin", MAGE);
+        assertEquals(g + 8, gold(h));
+        assertTrue(h.j.place().things().get(0).open());
+        h.dice.d20(15);
+        t = h.j.touch("thick", TANK);
+        assertEquals("rich", t.die().degree());
+        assertEquals(3, h.j.place().things().get(1).have(), "a strong hero digs for two, and one more from fifteen");
+        int hp = p(h, TANK).hp;
+        h.dice.d20(5);
+        t = h.j.touch("thick", TANK);
+        assertEquals("roof", t.die().degree());
+        assertEquals(hp - Stats.round(0.1 * p(h, TANK).maxHp), p(h, TANK).hp);
+        assertEquals(1, h.j.place().meter());
+        h.dice.d20(2);
+        h.j.touch("thick", TANK);
+        assertEquals(Met.CAUGHT, h.j.meeting().met());
+        assertEquals(List.of("Zombie", "Skeleton Archer", "Ghoul"), h.j.meeting().foes().stream().map(u -> u.name).toList());
+    }
+
+    @Test
+    void afterFiveSwingsTheSeamIsDone() {
+        Here h = place("seam", "coop");
+        h.dice.d20(10, 10, 10, 10, 10);
+        for (int i = 0; i < 5; i++) h.j.touch("deep", MAGE);
+        assertEquals(0, h.j.place().swings());
+        assertEquals(5, h.j.place().things().get(2).have());
+        assertFalse(h.j.place().things().get(2).may());
+        assertThrows(IllegalArgumentException.class, () -> h.j.touch("deep", MAGE));
+        h.j.leave();
+        assertEquals(Journey.Step.WALK, h.j.step());
+    }
+
+    // ---- the Watch Ruin
+
+    @Test
+    void theRuinsWaysItsFallsAndItsView() {
+        Here h = place("ruin", "coop");
+        assertTrue(h.j.place().choosesWay());
+        h.j.wayUp(false);
+        int g = gold(h);
+        h.j.touch("ledge", WARRIOR);
+        assertEquals(g + 8, gold(h));
+        assertFalse(h.j.place().mayStrike(), "the patrol is out of reach from here");
+        int hp = p(h, WARRIOR).hp;
+        h.j.slip(WARRIOR);
+        assertEquals(hp - Stats.round(0.15 * p(h, WARRIOR).maxHp), p(h, WARRIOR).hp);
+        assertEquals(1, h.j.place().meter());
+        assertThrows(IllegalArgumentException.class, () -> h.j.touch("top", WARRIOR), "one ledge after the other");
+        h.j.touch("loft", WARRIOR);
+        h.j.touch("top", WARRIOR);
+        assertTrue(h.j.place().mayStrike());
+        h.j.leave();
+        // the next pack knows nothing of the band, and the next fork shows all
+        assertEquals(Journey.Kind.FIGHT, h.j.ahead().kind());
+        assertTrue(h.j.ahead().unseen());
+        assertEquals(List.of(Met.SEEN, Met.AMBUSH), h.j.ahead().may());
+    }
+
+    @Test
+    void theLongWayUpMakesTheBandLateAtItsFire() {
+        Here a = place("ruin", "coop"), b = place("ruin", "coop");
+        a.j.wayUp(false);
+        b.j.wayUp(true);
+        for (Here h : List.of(a, b)) {
+            h.j.party().forEach(u -> u.hp = u.maxHp / 2);
+            h.j.leave();
+        }
+        // the ruin is day 1's last stop: the dusk mends half of what is lacking, or a quarter
+        Journey ja = picked(a.j), jb = picked(b.j);
+        assertEquals(Journey.Step.NIGHT, ja.step());
+        assertTrue(ja.party().get(TANK).hp > jb.party().get(TANK).hp, ja.party().get(TANK).hp + " against " + jb.party().get(TANK).hp);
+    }
+
+    /** Past any pick, by the simulated player. */
+    private static Journey picked(Journey j) {
+        SimTraveller t = new SimTraveller(j.k, D);
+        while (j.step() == Journey.Step.PICK) j = t.step(j);
+        return j;
+    }
+
+    // ---- a cart, a shrine
+
+    private static Here way(Journey.Kind kind) {
+        Here h = find("coop", 1, 1, 2, j -> {
+            j.arrive();
+            return j.fork().ways().stream().anyMatch(w -> w.kind() == kind);
+        });
+        int i = 0;
+        while (h.j.fork().ways().get(i).kind() != kind) i++;
+        h.j.take(i);
+        assertEquals(kind, h.j.ahead().kind());
+        h.j.arrive();
+        return h;
+    }
+
+    @Test
+    void theCartSellsFortyPercentCheaper() {
+        Here h = way(Journey.Kind.TRADER);
+        assertEquals("Not enough gold", h.j.sells(Journey.Ware.POTION));
+        h.j.word(Word.of("gold", 100), -1, -1);
+        int before = gold(h);
+        assertEquals(15, h.j.price(Journey.Ware.POTION));
+        h.j.touch("potion", TANK);
+        assertEquals(before - 15, gold(h));
+        assertEquals(1, h.j.purse().potions());
+        h.j.touch("redraw", TANK);
+        assertEquals(1, h.j.purse().redraws());
+        h.j.leave();
+        assertEquals(2, h.j.where().passed());
+    }
+
+    @Test
+    void theShrineIsKneltAtOrRobbedOnce() {
+        Here h = way(Journey.Kind.SHRINE);
+        p(h, TANK).hp = 30;
+        int lack = p(h, TANK).maxHp - 30;
+        h.j.touch("kneel", TANK);
+        assertEquals(30 + Stats.round(h.j.n("SHRINE") * p(h, TANK).maxHp), p(h, TANK).hp, "a third of the whole, of " + lack);
+        assertThrows(IllegalArgumentException.class, () -> h.j.touch("bowl", TANK));
+        Here o = way(Journey.Kind.SHRINE);
+        int g = gold(o), dice = o.j.purse().dice();
+        o.j.touch("bowl", TANK);
+        assertEquals(List.of(g + 20, dice + 1), List.of(gold(o), o.j.purse().dice()));
+    }
+
+    // ---- the night
+
+    private static Here night() {
+        Here h = journey("coop", 5);
+        h.j.jumpNight(1, 1);
+        assertEquals(Journey.Step.NIGHT, h.j.step());
+        assertEquals(6, h.j.night().stations().size());
+        return h;
+    }
+
+    @Test
+    void whoSleepsMendsAndHasAFlipMore() {
+        Here h = night();
+        p(h, MAGE).hp = 7;
+        int flips = p(h, MAGE).flips;
+        h.j.sleep(MAGE);
+        assertEquals(p(h, MAGE).maxHp, p(h, MAGE).hp);
+        assertEquals(flips + 1, p(h, MAGE).flips);
+        assertThrows(IllegalArgumentException.class, () -> h.j.sleep(MAGE), "one thing a night");
+    }
+
+    @Test
+    void whoWorksDoesNotMendAndTheRestSleepAtDawn() {
+        Here h = night();
+        for (Unit u : h.j.party()) u.hp = 9;
+        h.j.send(TANK, Journey.Task.SCOUT);
+        assertThrows(IllegalArgumentException.class, () -> h.j.send(WARRIOR, Journey.Task.SCOUT), "one hero a station");
+        int dice = h.j.purse().dice();
+        h.j.dawn();
+        assertEquals(9, p(h, TANK).hp);
+        for (int s : new int[]{WARRIOR, MAGE, HEALER}) assertEquals(p(h, s).maxHp, p(h, s).hp);
+        assertEquals(dice + 1, h.j.purse().dice(), "nobody watched: the road gains a die");
+        // scouted: the first pack is met unseen, and the day's fork shows all
+        assertTrue(h.j.ahead().unseen());
+        h.j.arrive(Met.AMBUSH, 0, WARRIOR);
+        win(h.j);
+        Journey j = picked(h.j);
+        j.arrive();
+        assertTrue(j.fork().shown());
+        assertTrue(j.fork().ways().stream().filter(w -> w.kind().pack()).allMatch(w -> w.foes() != null && w.doingLine() != null));
+    }
+
+    @Test
+    void aWatchKeepsTheRoadsDieAway() {
+        Here h = night();
+        int dice = h.j.purse().dice();
+        h.j.send(TANK, Journey.Task.WATCH);
+        h.j.dawn();
+        assertEquals(dice, h.j.purse().dice());
+    }
+
+    @Test
+    void theSoupIsAFoodAndAQuarterMoreMana() {
+        double[] mana = new double[2];
+        for (int cooks = 0; cooks < 2; cooks++) {
+            Here h = night();
+            int food = h.j.purse().food();
+            if (cooks == 1) h.j.send(HEALER, Journey.Task.COOK);
+            assertEquals(food - cooks, h.j.purse().food());
+            h.j.dawn();
+            h.j.arrive(Met.SEEN, -1, -1);
+            Fight f = h.j.fight(null);
+            mana[cooks] = f.party.get(MAGE).mana;
+            if (cooks == 1) assertEquals(0.25 * f.party.get(MAGE).maxMana, mana[1] - mana[0], 1e-9);
+        }
+    }
+
+    @Test
+    void withoutFoodThePotStaysCold() {
+        Here h = night();
+        h.j.run().supplies.food = 0;
+        Journey.Station pot = h.j.night().stations().stream().filter(s -> s.task() == Journey.Task.COOK).findFirst().orElseThrow();
+        assertFalse(pot.open());
+        assertNotNull(pot.why());
+        assertThrows(IllegalArgumentException.class, () -> h.j.send(TANK, Journey.Task.COOK));
+    }
+
+    @Test
+    void aSharpenedBladeKeepsTheHigherOfTwoOnItsFirstRollOfEveryFight() {
+        Here h = night();
+        h.j.send(WARRIOR, Journey.Task.SHARPEN);
+        h.j.dawn();
+        h.j.arrive(Met.SEEN, -1, -1);
+        Fight f = h.j.fight(null);
+        assertTrue(f.party.get(WARRIOR).anthem);
+        assertFalse(f.party.get(TANK).anthem);
+        for (Unit u : f.foes) u.hp = u.maxHp = 1;
+        f.play(new SimPlayer(h.j.k, D));
+        h.j.fought(f);
+        Journey j = picked(h.j);
+        j.jump(1, 2, 3);                                      // the day's mini-boss: a jump keeps no word of last night
+        j.arrive(Met.SEEN, -1, -1);
+        assertFalse(j.fight(null).party.get(WARRIOR).anthem);
+    }
+
+    @Test
+    void twoWhoTalkTurnADieForEachOtherAllDay() {
+        Here h = night();
+        h.j.talk(MAGE, HEALER);
+        assertEquals(1, h.j.bond(MAGE, HEALER));
+        assertEquals(1, h.j.bond(HEALER, MAGE));
+        h.j.dawn();
+        int mage = p(h, MAGE).flips, warrior = p(h, WARRIOR).flips;
+        h.j.arrive(Met.SEEN, -1, -1);
+        Fight f = h.j.fight(null);
+        assertEquals(mage + 1, f.party.get(MAGE).flips);
+        assertEquals(warrior, f.party.get(WARRIOR).flips);
+        f.party.get(MAGE).flips--;                           // the friend's flip is spent first: none of its own is gone
+        for (Unit u : f.foes) u.hp = u.maxHp = 1;
+        int left = f.party.get(MAGE).flips;
+        h.dice.d20();
+        f.play(new SimPlayer(h.j.k, D));
+        h.j.fought(f);
+        assertTrue(p(h, MAGE).flips <= mage && p(h, MAGE).flips <= left, "the friend's flip does not stay");
+    }
+
+    @Test
+    void theTrainingPostTakesACardAStepFurther() {
+        Here h = find("coop", 1, 3, 1, j -> true);
+        Journey j = picked(h.j);
+        SimTraveller t = new SimTraveller(j.k, D);
+        while (j.step() != Journey.Step.NIGHT || j.lessons().isEmpty()) {
+            if (j.step() == Journey.Step.FIGHT) {
+                win(j);
+                continue;
+            }
+            j = t.step(j);
+        }
+        Journey.Lesson l = j.lessons().get(0);
+        assertEquals(l.to() - 1, j.run().cards(l.seat()).get(l.card()));
+        j.train(l.seat(), l.card());
+        assertEquals(l.to(), j.run().cards(l.seat()).get(l.card()));
+    }
+
+    // ---- meeting a pack; losing
+
+    @Test
+    void whoIsMetHowActsFirst() {
+        for (Met met : Met.values()) {
+            Here h = journey("coop", 11);
+            if (h.j.ahead().hidden()) continue;
+            h.j.arrive(met, met == Met.AMBUSH ? 1 : -1, met == Met.AMBUSH ? WARRIOR : -1);
+            Fight f = h.j.fight(null);
+            assertEquals(met, f.met);
+            List<Unit> order = f.orderOf(1);
+            if (met != Met.SEEN) assertEquals(met == Met.AMBUSH, order.get(0).side == f.party.get(0).side, met + " " + order);
+            assertEquals(met == Met.AMBUSH, f.foes.get(1).stag);
+        }
+    }
+
+    @Test
+    void aLossWakesAtTheLastFireAndTheSecondEndsTheRun() {
+        Here h = journey("coop", 3);
+        h.j.jumpNight(1, 1);
+        h.j.word(Word.of("gold", 40), -1, -1);
+        h.j.send(TANK, Journey.Task.WATCH);
+        h.j.dawn();
+        int food = h.j.purse().food();
+        h.j.arrive(Met.SEEN, -1, -1);
+        Journey.Told t = lose(h.j);
+        assertEquals("The band falls. You wake at your last fire.", t.lines().get(0));
+        assertEquals(Journey.Step.NIGHT, h.j.step());
+        assertEquals(6, h.j.night().stations().stream().filter(s -> s.open() || s.task() == Journey.Task.TRAIN).count(), "every task is there to choose again");
+        assertEquals(food, h.j.purse().food());
+        assertEquals(0, gold(h), "gold found since the fire was lit is gone with the day");
+        for (Unit u : h.j.party()) assertTrue(u.hp > 0);
+        assertEquals(0, h.j.lossesLeft());
+        h.j.dawn();
+        h.j.arrive(Met.SEEN, -1, -1);
+        lose(h.j);
+        assertEquals(Journey.Step.OVER, h.j.step());
+        assertFalse(h.j.end().won());
+        assertEquals(2, h.j.end().losses());
+        assertNull(h.j.pick());
+    }
+
+    @Test
+    void aLossBeforeAnyFireWakesAtTheLandsGate() {
+        Here h = journey("coop", 4);
+        h.j.arrive(Met.SEEN, -1, -1);
+        if (h.j.step() == Journey.Step.FIGHT) lose(h.j);
+        assertEquals(Journey.Step.WALK, h.j.step());
+        assertEquals(0, h.j.where().passed());
+    }
+
+    /** The run's first question comes before the journey: a hero that starts in a style keeps it through levels, saves and a loss. */
+    @Test
+    void aJourneyBeginsFromTheRunsFirstQuestion() {
+        Rules k = Rules.play();
+        Run run = new Run(k, D, Parties.heroes(D, "coop"), Parties.allies(D, "coop"), new Rng(8), 2);
+        Road road = Road.first(run, EnumSet.of(UnitDef.Style.FIRE), 2);
+        while (road.step() != Road.Step.DOORS) assertNull(road.pick(road.step() == Road.Step.START ? 1 : 0));
+        Journey j = new Journey(road.run(), Set.of());
+        assertEquals(UnitDef.Style.FIRE, j.party().get(MAGE).style);
+        j.jumpNight(1, 2);
+        assertEquals(UnitDef.Style.FIRE, j.party().get(MAGE).style);
+        j = read(k, j);
+        j.dawn();
+        SimTraveller t = new SimTraveller(k, D);
+        while (j.step() != Journey.Step.FIGHT) j = t.step(j);
+        lose(j);
+        assertEquals(UnitDef.Style.FIRE, j.party().get(MAGE).style);
+        Journey fresh = new Journey(k, D, Parties.heroes(D, "coop"), Parties.allies(D, "coop"), new Rng(8), 2);
+        while (fresh.step() != Journey.Step.FIGHT) fresh = t.step(fresh);
+        lose(fresh);
+        assertThrows(IllegalArgumentException.class, () -> new Journey(spent(k), Set.of()));
+    }
+
+    private static Run spent(Rules k) {
+        Run r = new Run(k, D, Parties.heroes(D, "coop"), Parties.allies(D, "coop"), new Rng(1), 2);
+        Run.Door[] two = r.doors();
+        Fight f = r.enter(two == null ? Run.Door.PLAIN : two[0], null);
+        for (Unit u : f.foes) u.hp = u.maxHp = 1;
+        f.play(new SimPlayer(k, D));
+        r.done(f);
+        return r;
+    }
+}
