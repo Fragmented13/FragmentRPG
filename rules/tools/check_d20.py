@@ -2832,5 +2832,9 @@ check("the first boss fight has Onrushes", len(at) > 0, True)
 check("each is declared before his first action, and two of his actions follow",
       all(lines[i + 1].startswith("  Warrior ") for i in at) and all(
           sum(1 for x in lines[i + 1:i + 6] if x.startswith("  Warrior ") and ": " in x and "Payback" not in x) >= 2 for i in at[:-1]), True)
+# ---- growth's second version (GROWTH=2): its own hand-worked checks on loaded dice, every form and card of its content
+out = subprocess.run([sys.executable, os.path.join("tools", "check_growth_d20.py")], cwd=here, capture_output=True, text=True)
+print(out.stdout.rstrip() or out.stderr[-2000:])
+check("growth's own checks (tools/check_growth_d20.py)", out.returncode, 0)
 print("%d checks pass, %d fail" % tuple(ok))
 sys.exit(1 if ok[1] else 0)

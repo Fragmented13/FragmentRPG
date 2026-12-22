@@ -1,31 +1,388 @@
 {
- "version": 2,
- "note": "Growth, the second version (GROWTH=2): forms, cards and knots as data. rules/growth_d20.py says what each word does.",
- "plain": {},
- "base": [],
+ "about": "Growth, the second version (GROWTH=2): every hero's forms, cards, knots and trophies as data; rules/growth.py says what each word means and refuses one it does not know.",
+ "base": [
+  {
+   "spell": "Black Hole",
+   "change": "No more payoff on burning enemies: each Burn bites once at once instead.",
+   "fields": {"payoff": null},
+   "rows": [
+    {"when": "lands", "if": {"tgt_status": "burn"}, "do": [{"verb": "tick"}]}]
+  }
+ ],
  "forms": [
-  {"id": "Meteor", "cls": "Mage", "base": "Fireball", "line": "Falls next turn on a whole rank. The ground burns.", "rule": "Falls next turn on a whole rank. The ground burns.", "fields": {"target": "all", "area": "rank", "mult": 1.5, "later": 1, "ground": "fire", "ground_t": 2, "ground_x": 1}, "rows": []},
-  {"id": "Ember Swarm", "cls": "Mage", "base": "Fireball", "line": "Five small bolts, each with its own die.", "rule": "Five small bolts, each with its own die.", "fields": {"dice": 5, "each": 0.36}, "rows": []},
-  {"id": "Phoenix", "cls": "Mage", "base": "Fireball", "line": "Fells one, flies on to the next, again and again.", "rule": "Fells one, flies on to the next, again and again.", "fields": {}, "rows": [{"when": "kill", "do": [{"verb": "again", "who": "another"}]}]},
-  {"id": "Ice Coffin", "cls": "Mage", "base": "Frost Bolt", "line": "Shuts it in ice: it loses its turn, or the next hit crits.", "rule": "Shuts it in ice: it loses its turn, or the next hit crits.", "fields": {"mult": 0.9}, "rows": [{"when": "hit", "do": [{"verb": "freeze"}]}]},
-  {"id": "Black Ice", "cls": "Mage", "base": "Frost Bolt", "line": "The rank's ground freezes. Whoever rolls low there slips.", "rule": "The rank's ground freezes. Whoever rolls low there slips.", "fields": {"ground": "ice", "ground_t": 2, "ground_x": 7, "mult": 1.1}, "rows": []},
-  {"id": "Splinterfrost", "cls": "Mage", "base": "Frost Bolt", "line": "A chilled target shatters. Shards hit its rank.", "rule": "A chilled target shatters. Shards hit its rank.", "fields": {}, "rows": [{"when": "hit", "do": [{"verb": "harm", "who": "rank", "x": 0.6}], "if": {"tgt_status": ["chill"]}}]},
-  {"id": "Powder Keg", "cls": "Mage", "base": "Explosion", "line": "A charge on one enemy goes off after its next turn.", "rule": "A charge on one enemy goes off after its next turn.", "fields": {"target": "one", "area": null, "mult": 0.5, "kw": null}, "rows": [{"when": "lands", "do": [{"verb": "fuse", "x": 1.2, "of": "magic", "turns": 1}]}]},
-  {"id": "Backdraft", "cls": "Mage", "base": "Explosion", "line": "Every burning enemy blows up for the Burn it has left.", "rule": "Every burning enemy blows up for the Burn it has left.", "fields": {}, "rows": [{"when": "lands", "do": [{"verb": "detonate"}], "if": {"tgt_status": ["burn"]}}]},
-  {"id": "Chain Reaction", "cls": "Mage", "base": "Explosion", "line": "Each enemy it fells blows up too.", "rule": "Each enemy it fells blows up too.", "fields": {}, "rows": [{"when": "kill", "do": [{"verb": "harm", "who": "others", "x": 0.8, "of": "magic"}]}]},
-  {"id": "Ashfall", "cls": "Mage", "base": "Lava Wave", "line": "Everyone hit keeps the lower of two dice next turn.", "rule": "Everyone hit keeps the lower of two dice next turn.", "fields": {"mult": 0.5}, "rows": [{"when": "lands", "do": [{"verb": "ash"}]}]},
-  {"id": "Devourer", "cls": "Mage", "base": "Black Hole", "line": "Swallows whoever it leaves nearly dead.", "rule": "Swallows whoever it leaves nearly dead.", "fields": {}, "rows": [{"when": "lands", "do": [{"verb": "swallow", "x": 0.25}]}]},
-  {"id": "Event Horizon", "cls": "Mage", "base": "Black Hole", "line": "Drags them all into the front rank.", "rule": "Drags them all into the front rank.", "fields": {"mult": 1.0}, "rows": [{"when": "lands", "do": [{"verb": "pull"}]}]},
-  {"id": "Endless Fire", "cls": "Mage", "base": "Inferno", "line": "The Burn it lays never goes out.", "rule": "The Burn it lays never goes out.", "fields": {"turns": 99}, "rows": []},
-  {"id": "Sunfall", "cls": "Mage", "base": "Inferno", "line": "Each enemy it fells sets it off again.", "rule": "Each enemy it fells sets it off again.", "fields": {}, "rows": [{"when": "kill", "do": [{"verb": "again", "max": 3}]}]},
-  {"id": "Thornstone", "cls": "Mage", "base": "Earth Armor", "line": "Whoever strikes it is struck back.", "rule": "Whoever strikes it is struck back.", "fields": {"thorns": 0.5}, "rows": []},
-  {"id": "Landslide", "cls": "Mage", "base": "Earth Armor", "line": "When it breaks it bursts over their front.", "rule": "When it breaks it bursts over their front.", "fields": {"burst": 0.8}, "rows": []}
+  {
+   "id": "Meteor",
+   "cls": "Mage",
+   "base": "Fireball",
+   "line": "Falls next turn on a whole rank. The ground burns.",
+   "rule": "Choose an enemy; nothing is rolled yet. At the start of her next turn the meteor falls on that enemy's rank: one d20 against each Ward. The chosen enemy takes 1.4 x Magic on a hit, half on a graze, the usual more on a crit; every other enemy of its rank takes half as much off the same die. If the chosen one is gone, the next in its rank takes the full share; if the rank is empty it falls on the other. It lays no Burn itself: the ground burns under that rank for her next 2 turns, and an enemy that starts its turn there takes 0.4 x Magic, beside any Burn it has (a weakness and a resistance to fire count). Afterglow reads the die as it lands. It is lost if she falls first.",
+   "fields": {"mult": 1.4, "kw": null, "splash": 0.5, "splash_to": "rank", "later": 1, "ground": "fire", "ground_t": 2, "ground_x": 0.4},
+   "rows": []
+  },
+  {
+   "id": "Ember Swarm",
+   "cls": "Mage",
+   "base": "Fireball",
+   "line": "Five small bolts, five dice. Doubles crit.",
+   "rule": "Five d20 are rolled at once, one a bolt; each bolt does 0.4 x Magic, half on a graze. Every bolt whose die shows the same face as another of the five is a crit, whatever the face, and lays Burn for 2 turns; other bolts lay none. All fly at the enemy chosen; when it falls, the rest fly at the next in its rank, then in the other. Afterglow answers the first bolt whose die calls it, for that bolt alone. The cast takes at most two pips off a told blow. A flip turns one of the five dice, and may make a pair.",
+   "fields": {"mult": 1.6, "dice": 5, "each": 0.25, "spread": "one", "pairs": 1, "kw": null},
+   "rows": [
+    {"when": "lands", "faces": "pair", "do": [{"verb": "status", "s": "burn", "turns": 2}]}]
+  },
+  {
+   "id": "Fire Hawk",
+   "cls": "Mage",
+   "base": "Fireball",
+   "line": "Sits on its prey. When that falls, it dives on the next.",
+   "rule": "A bird of fire strikes one enemy: 1.15 x Magic, Burn 2 turns on a hit, half on a graze. It then sits on that enemy until the start of her next turn. Whenever the enemy it sits on falls, by anyone's hand, it dives at once on the next (its own rank first) with a new d20, the same blow in full, free, and sits there; a dive may bring the next dive, without limit. At the start of her next turn it pecks its prey for half of what its last blow did, with no roll, and is gone. Dives fire no Afterglow. On a big enemy it sits and pecks the same.",
+   "fields": {"mult": 1.15, "kw": "burn", "turns": 2, "perch": 0.5},
+   "rows": []
+  },
+  {
+   "id": "Ice Coffin",
+   "cls": "Mage",
+   "base": "Frost Bolt",
+   "line": "Shut in ice: it loses its turn, or the next hit crits.",
+   "rule": "1.1 x Magic on one enemy. On a hit it is shut in ice: it loses its next action (the move it showed waits), or the next hit on it by anyone is a crit and frees it, whichever comes first. Grazes and misses leave the ice whole; a Burn's bite does not break it. On a graze it is only Chilled for 2 turns. A big enemy is never held: the next hit on it crits, and its next move does 0.7 of its damage, both.",
+   "fields": {"mult": 1.1, "kw": null},
+   "rows": [
+    {"when": "hit", "do": [{"verb": "freeze"}]},
+    {"when": "graze", "do": [{"verb": "status", "s": "chill", "turns": 2}]}]
+  },
+  {
+   "id": "Black Ice",
+   "cls": "Mage",
+   "base": "Frost Bolt",
+   "line": "Their ground freezes. Who rolls low there slips and falls.",
+   "rule": "1.2 x Magic on one enemy, and the ground under its whole rank is ice for her next 2 turns. An enemy that attacks from the ice and whose die, as it lies, shows 7 or less slips: that move is lost and it loses its next action getting up. The die is read after its own two dice, before small dice. The bolt itself does not Chill. A big enemy that slips loses that move only.",
+   "fields": {"mult": 1.2, "kw": null, "ground": "ice", "ground_t": 2, "ground_x": 7},
+   "rows": []
+  },
+  {
+   "id": "Splinterfrost",
+   "cls": "Mage",
+   "base": "Frost Bolt",
+   "line": "A chilled enemy shatters. The shards hit its whole rank.",
+   "rule": "1.5 x Magic on one enemy; it Chills for 2 turns on a graze too. If the enemy was already Chilled, by anyone, it shatters: that Chill ends, and every other enemy in its rank takes as much as the bolt just did, with no roll, and is Chilled for 2 turns. With nobody beside it the shards come back into it for half. A big enemy shatters like any other.",
+   "fields": {"mult": 1.5, "kw": "chill", "turns": 2, "graze_kw": 1},
+   "rows": [
+    {"when": "lands", "if": {"tgt_status": "chill"}, "do": [{"verb": "harm", "x": 1.0, "who": "rank"}, {"verb": "end", "s": "chill"}, {"verb": "status", "s": "chill", "turns": 2, "who": "rank"}]},
+    {"when": "lands", "if": {"tgt_status": "chill", "lone_rank": true}, "do": [{"verb": "harm", "x": 0.5}]}]
+  },
+  {
+   "id": "Slow Fuse",
+   "cls": "Mage",
+   "base": "Explosion",
+   "line": "A bomb on one enemy. Every hit on it makes it bigger.",
+   "rule": "A bomb is set on one enemy, with no roll. Every hit or crit that lands on that enemy adds 0.3, four at most. It goes off at the start of her next turn, or at once when its bearer falls: one d20 against each Ward, 1.0 x Magic plus what was added on the bearer, half of that on the others in its rank, Burn 2 turns on a hit. If the bearer has fallen only the half reaches the others; if its rank is empty, the other rank. Afterglow reads this die. The same on a big enemy, which is hit most and so feeds it best.",
+   "fields": {"target": "one", "area": null, "mult": 1.0, "later": 1, "early": 1, "splash": 0.5, "splash_to": "rank", "splash_kw": 1, "kw": "burn", "turns": 2, "swell": {"by": "hits", "x": 0.3, "max": 4}},
+   "rows": []
+  },
+  {
+   "id": "Up in Flames",
+   "cls": "Mage",
+   "base": "Explosion",
+   "line": "Every burning enemy blows up with all the Burn it has left.",
+   "rule": "First every burning enemy in both ranks bursts: it takes all the Burn it had left at once, the Burn ends, and each other enemy in its rank takes half as much. Then the blast strikes the rank she chose as a plain Explosion does (0.8 x Magic, one die), and lays Burn for 2 turns on a hit only on those who had not just burst. With nobody burning it is a plain Explosion. A big enemy bursts the same.",
+   "fields": {"mult": 0.8, "area": "rank", "kw": "burn", "turns": 2},
+   "rows": [
+    {"when": "cast", "do": [{"verb": "detonate", "x": 0.5, "who": "burning"}]}]
+  },
+  {
+   "id": "Heads or Tails",
+   "cls": "Mage",
+   "base": "Explosion",
+   "line": "Both ranks: one reads the die, one its other side.",
+   "rule": "One d20 for both ranks. One rank reads the face f, the other its other side, 21 - f; when the die lies there, the caster chooses which rank takes which. 0.55 x Magic to every enemy, half on a graze, Burn 2 turns on a hit. So a 20 and a 1 are the same good roll: a crit on one rank. With one rank left it takes the better side. A flip changes nothing here and is not offered. A big enemy alone always takes the better side.",
+   "fields": {"mult": 0.55, "area": "both", "other_side": 1, "kw": "burn", "turns": 2},
+   "rows": []
+  },
+  {
+   "id": "Obsidian Wall",
+   "cls": "Mage",
+   "base": "Lava Wave",
+   "line": "The lava cools to a wall that takes the next three blows.",
+   "rule": "0.4 x Magic to every enemy, one die, and Burn for 1 turn, sure. Then a wall stands before your front rank for her next 3 turns or until broken: the next three blade moves aimed at your front rank do nothing, and each takes a layer (a Sweep is one move). Arrows, spells and leaps pass over it. A big enemy's blade breaks what is left of it and comes through for half. A second cast sets it whole again; two never stand.",
+   "fields": {"mult": 0.4, "kw": "burn", "turns": 1, "chance": 1.0, "leaves": {"what": "wall", "turns": 3, "n": 3}},
+   "rows": []
+  },
+  {
+   "id": "Ashfall",
+   "cls": "Mage",
+   "base": "Lava Wave",
+   "line": "Ash in their eyes: each rolls two dice next, keeps the low.",
+   "rule": "0.6 x Magic to every enemy, one die, Burn 3 turns, sure. Every enemy it touches, graze too, makes its next roll with one reason more for the lower of two dice; a reason for the higher cancels it as always. It waits for that roll however long it takes. Big enemies too.",
+   "fields": {"mult": 0.6, "kw": "burn", "turns": 3, "chance": 1.0},
+   "rows": [
+    {"when": "lands", "do": [{"verb": "status", "s": "clumsy", "turns": 1}]}]
+  },
+  {
+   "id": "Lava Wolf",
+   "cls": "Mage",
+   "base": "Lava Wave",
+   "line": "A wolf of lava fights beside you for three turns.",
+   "rule": "0.5 x Magic to every enemy, one die, Burn 2 turns, sure. Then a wolf of lava stands beside the band. At the start of each of her next 3 turns it bites the enemy with the least health in either rank: its own d20 against Ward, 0.8 x her Magic, fire. It cannot be struck and takes no blows. One at a time: a new cast starts its three turns over.",
+   "fields": {"mult": 0.5, "kw": "burn", "turns": 2, "chance": 1.0, "leaves": {"what": "beast", "turns": 3, "x": 0.8}},
+   "rows": []
+  },
+  {
+   "id": "Landslide",
+   "cls": "Mage",
+   "base": "Earth Armor",
+   "line": "When it breaks, the stones crash down on their front rank.",
+   "rule": "A shield of 1.6 x Magic on one ally for 3 turns. When it ends, broken or run out, each enemy in their front rank takes 0.3 of all it had soaked, with no roll, as earth. A Guard and a sidestep come before the shield as always, so it soaks less. Big enemies too.",
+   "fields": {"mult": 1.6, "turns": 3, "burst": 0.3},
+   "rows": []
+  },
+  {
+   "id": "Standing Stones",
+   "cls": "Mage",
+   "base": "Earth Armor",
+   "line": "A stone for each of you. Nothing staggers or moves you.",
+   "rule": "The ally chosen gets a shield of 1.2 x Magic for 3 turns, every other hero half as much. While a hero's stone holds, no Stagger or Buffet lands on it and it cannot be moved.",
+   "fields": {"mult": 1.2, "turns": 3, "share_shield": 0.5, "share_to": "band", "stead": 1},
+   "rows": []
+  },
+  {
+   "id": "Stone Fists",
+   "cls": "Mage",
+   "base": "Earth Armor",
+   "line": "The ally it covers hits with stone: its blows stagger.",
+   "rule": "A shield of 2.0 x Magic on one ally for 3 turns. While it holds, every blow of that ally counts as earth, its plain Strike too: a hit Staggers an enemy that is not steady, and a hit on an enemy somebody else Chilled is a crit and ends the Chill, as the reaction does. A big enemy is Staggered the same.",
+   "fields": {"mult": 2.0, "turns": 3, "brand": "earth"},
+   "rows": []
+  },
+  {
+   "id": "Sinkhole",
+   "cls": "Mage",
+   "base": "Black Hole",
+   "line": "Drags their back rank to the front. They must walk back.",
+   "rule": "1.2 x Magic to every enemy, one die, no Buffet. Then every enemy of the back rank, struck or grazed, is dragged into the front rank: blades reach it, and its next action is its walk back (the shown move waits). With nobody else in front there is no walk. A big enemy is not moved: it is Staggered if it is not steady.",
+   "fields": {"mult": 1.2, "kw": null, "payoff": null},
+   "rows": [
+    {"when": "lands", "do": [{"verb": "pull", "big": [{"verb": "status", "s": "stagger", "turns": 1}]}]}]
+  },
+  {
+   "id": "Hungry Dark",
+   "cls": "Mage",
+   "base": "Black Hole",
+   "line": "Swallows whoever it leaves nearly dead.",
+   "rule": "1.2 x Magic to every enemy, one die, no Buffet. Then every enemy it struck or grazed that is left under a quarter of its full health is gone at once; a Zombie does not stand back up. A big enemy is never swallowed: on a hit its next move does 0.7 of its damage.",
+   "fields": {"mult": 1.2, "kw": null, "payoff": null},
+   "rows": [
+    {"when": "lands", "do": [{"verb": "swallow", "x": 0.25}]},
+    {"when": "hit", "if": {"tgt_big": true}, "do": [{"verb": "skip"}]}]
+  },
+  {
+   "id": "Weightless",
+   "cls": "Mage",
+   "base": "Black Hole",
+   "line": "They float off the ground. No blade reaches you next turn.",
+   "rule": "0.9 x Magic to every enemy, one die, no Buffet. Every enemy it struck or grazed floats until the end of its next turn: if the move it shows then is a blade's, that move is lost. Arrows and spells still come. A big enemy only stumbles: its next blade keeps the lower of two dice.",
+   "fields": {"mult": 0.9, "kw": null, "payoff": null},
+   "rows": [
+    {"when": "lands", "do": [{"verb": "float"}]}]
+  },
+  {
+   "id": "Endless Fire",
+   "cls": "Mage",
+   "base": "Inferno",
+   "line": "The Burn it lays never goes out.",
+   "rule": "1.3 x Magic to every enemy, one die, and a sure Burn that lasts until its bearer falls or the fight ends. Nothing shortens it; a new Burn does not replace it. Where all that is left of a Burn lands at once, four bites of it are left, and it is spent.",
+   "fields": {"mult": 1.3, "kw": "burn", "turns": 99, "chance": 1.0},
+   "rows": []
+  },
+  {
+   "id": "Home Fire",
+   "cls": "Mage",
+   "base": "Inferno",
+   "line": "Burns them, warms you: each bite of its Burn mends a hero.",
+   "rule": "1.0 x Magic to every enemy, one die, and a sure Burn for 3 turns. Each time that Burn bites, the hero with the least share of health is mended by as much as the bite did.",
+   "fields": {"mult": 1.0, "kw": "burn", "turns": 3, "chance": 1.0},
+   "rows": [
+    {"when": "lands", "do": [{"verb": "hearth"}]},
+    {"when": "bite", "if": {"worn": "hearth"}, "do": [{"verb": "mend", "x": 1.0, "who": "hurt"}]}]
+  },
+  {
+   "id": "Ablaze",
+   "cls": "Mage",
+   "base": "Inferno",
+   "line": "For three turns, every spell of yours lands twice.",
+   "rule": "0.8 x Magic to every enemy, one die, Burn 2 turns, sure. Then she burns: until the end of her third next turn every spell she pays for lands a second time at once on whom it struck, in full, off the same die, whatever the face. Afterglow does not fire beside it. Shields are laid once.",
+   "fields": {"mult": 0.8, "kw": "burn", "turns": 2, "chance": 1.0, "stance": "ablaze", "stance_t": 4},
+   "rows": []
+  }
  ],
  "cards": [
-  {"id": "Twin Flame", "cls": "Mage", "kind": "card", "tag": "fire", "cap": 3, "on": ["Fireball"], "steps": ["Fireball throws a second bolt, for half", "The second bolt strikes in full", "A third bolt, for half"], "rule": "Fireball throws a second bolt, for half; The second bolt strikes in full; A third bolt, for half", "mods": [{"key": "extra@Fireball", "set": [[0.5], [1.0], [1.0, 0.5]]}], "rows": []},
-  {"id": "Blast", "cls": "Mage", "kind": "card", "tag": "fire", "cap": 3, "on": ["Fireball"], "steps": ["The enemy beside the target takes half", "The target's whole rank takes half", "The splash can burn"], "rule": "The enemy beside the target takes half; The target's whole rank takes half; The splash can burn", "mods": [{"key": "splash@Fireball", "set": [0.5, 0.5, 0.5]}, {"key": "splash_to@Fireball", "set": ["beside", "rank", "rank"]}, {"key": "splash_kw@Fireball", "set": [0, 0, 1]}], "rows": []},
-  {"id": "Wildfire", "cls": "Mage", "kind": "card", "tag": "fire", "cap": 3, "on": [], "steps": ["A falling enemy's Burn jumps to a neighbour", "It jumps to the whole rank", "And bites at once"], "rule": "A falling enemy's Burn jumps to a neighbour; It jumps to the whole rank; And bites at once", "mods": [], "rows": [{"when": "falls", "to": 1, "do": [{"verb": "spread", "s": "burn", "to": "beside"}]}, {"when": "falls", "from": 2, "do": [{"verb": "spread", "s": "burn", "to": "rank"}]}]},
-  {"id": "Long Burn", "cls": "Mage", "kind": "card", "tag": "fire", "cap": 3, "on": [], "steps": ["Your Burn lasts a turn longer", "Two turns longer", "Three turns longer"], "rule": "Your Burn lasts a turn longer; Two turns longer; Three turns longer", "mods": [{"key": "turns@kw:burn", "add": [1, 2, 3]}], "rows": []}
+  {
+   "id": "Twin Flame",
+   "cls": "Mage",
+   "tag": "fire",
+   "cap": 3,
+   "on": ["Fireball"],
+   "steps": ["Fireball throws a second bolt, for half", "The second bolt strikes in full", "A third bolt, for half"],
+   "rule": "The Fireball comes again at once at another enemy with its own d20, at 0.5, then 1.0, then 1.0 and 0.5 of itself. With nobody else standing it strikes the same enemy. A second Meteor falls on the other rank; an Ember Swarm throws the more bolts, two a step, in the same throw.",
+   "mods": [
+    {"key": "extra@Fireball", "set": [[0.5], [1.0], [1.0, 0.5]]}],
+   "rows": []
+  },
+  {
+   "id": "Blast",
+   "cls": "Mage",
+   "tag": "fire",
+   "cap": 3,
+   "on": ["Fireball", "Frost Bolt"],
+   "steps": ["The enemy beside your target takes half", "Its whole rank takes half", "The splash carries the status too"],
+   "rule": "Fireball and Frost Bolt splash half their blow off the same die, read against each one's own Ward: the next in the rank, then all of it, then with the spell's status on a hit. A Meteor reaches the other rank as well, then the ground burns under both, then it burns whom it hits; Black Ice spreads under both ranks; an Ember Swarm's pairs burn whom they splash; what an Ice Coffin or Black Ice splashes is Chilled.",
+   "mods": [
+    {"key": "splash@Fireball", "set": [0.5, 0.5, 0.5]},
+    {"key": "splash_to@Fireball", "set": ["beside", "rank", "rank"]},
+    {"key": "splash_kw@Fireball", "set": [0, 0, 1]},
+    {"key": "splash@Frost Bolt", "set": [0.5, 0.5, 0.5]},
+    {"key": "splash_to@Frost Bolt", "set": ["beside", "rank", "rank"]},
+    {"key": "splash_kw@Frost Bolt", "set": [0, 0, 1]}],
+   "rows": [],
+   "as": {"Meteor": {"mods": [{"key": "splash_to@Fireball", "set": ["all", "all", "all"]}, {"key": "ground_both@Fireball", "set": [0, 1, 1]}, {"key": "kw@Fireball", "set": [null, null, "burn"]}, {"key": "splash_kw@Fireball", "set": [0, 0, 1]}]}, "Ember Swarm": {"mods": [{"key": "splash@Fireball", "set": [0.5, 0.5, 0.5]}, {"key": "splash_to@Fireball", "set": ["beside", "rank", "rank"]}], "rows": [{"when": "lands", "faces": "pair", "if": {"splash": true}, "do": [{"verb": "status", "s": "burn", "turns": 2}], "from": 3}]}, "Black Ice": {"mods": [{"key": "splash@Frost Bolt", "set": [0.5, 0.5, 0.5]}, {"key": "splash_to@Frost Bolt", "set": ["beside", "rank", "rank"]}, {"key": "ground_both@Frost Bolt", "set": [0, 1, 1]}, {"key": "splash_kw@Frost Bolt", "set": [0, 0, "chill"]}]}, "Ice Coffin": {"mods": [{"key": "splash@Frost Bolt", "set": [0.5, 0.5, 0.5]}, {"key": "splash_to@Frost Bolt", "set": ["beside", "rank", "rank"]}, {"key": "splash_kw@Frost Bolt", "set": [0, 0, "chill"]}]}}
+  },
+  {
+   "id": "Spreading Fire",
+   "cls": "Mage",
+   "tag": "fire",
+   "cap": 3,
+   "of": {"lays": "burn"},
+   "steps": ["A burning enemy falls: its Burn jumps on", "It jumps to its whole rank", "And bites at once where it lands"],
+   "rule": "When an enemy burning with her Burn falls, by anyone, the next in its rank gets that Burn, at least 2 turns of it; then its whole rank; then it also bites once at once. An empty rank: the other one.",
+   "mods": [],
+   "rows": [
+    {"when": "falls", "if": {"tgt_status": "burn", "mine": true}, "do": [{"verb": "spread", "turns": 2, "who": "next"}], "to": 1},
+    {"when": "falls", "if": {"tgt_status": "burn", "mine": true}, "do": [{"verb": "spread", "turns": 2, "who": "nearrank"}], "from": 2},
+    {"when": "falls", "if": {"tgt_status": "burn", "mine": true}, "do": [{"verb": "tick", "who": "nearrank"}], "from": 3}]
+  },
+  {
+   "id": "Long Burn",
+   "cls": "Mage",
+   "tag": "fire",
+   "cap": 3,
+   "of": {"lays": "burn"},
+   "steps": ["Burn lasts a turn longer", "Burn on Burn stacks, up to two flames", "Up to three flames"],
+   "rule": "Her Burns last a turn more. From step 2 a Burn laid on a burning enemy adds a flame instead of only renewing it: each flame bites for a full Burn, all on one clock, two flames at most, then three.",
+   "mods": [
+    {"key": "turns@kw:burn", "add": [1, 1, 1]},
+    {"key": "BURN_MORE", "set": [1, 1, 1]},
+    {"key": "BURN_FLAMES", "set": [1, 2, 3]},
+    {"key": "ground_t@ground:fire", "add": [1, 1, 1]}],
+   "rows": []
+  },
+  {
+   "id": "Frozen Die",
+   "cls": "Mage",
+   "tag": "ice",
+   "cap": 3,
+   "on": ["Frost Bolt"],
+   "steps": ["You see the next roll of whoever you chill", "You may take that die for your own roll", "Or hand it to an ally"],
+   "rule": "When a Chill of hers lands, that enemy's next d20 is rolled at once and hangs over it in ice for all to see; its next roll is that die (one die, no second; its small dice still count). From step 2 she may take it before she rolls: it is her roll, and the enemy rolls afresh. At step 3 any hero may take it. One die an enemy; it goes when the enemy falls.",
+   "mods": [
+    {"key": "HELD_DIE", "set": [1, 2, 3]}],
+   "rows": [],
+   "as": {"Ice Coffin": {"rows": [{"when": "lands", "do": [{"verb": "hold_die"}]}]}, "Black Ice": {"rows": [{"when": "whole", "do": [{"verb": "hold_die"}, {"verb": "hold_die", "who": "rank"}]}]}}
+  },
+  {
+   "id": "Quickstone",
+   "cls": "Mage",
+   "tag": "stone",
+   "cap": 3,
+   "on": ["Earth Armor"],
+   "steps": ["Earth Armor is quick once a fight", "Twice a fight", "Cast so, it covers you too, at half"],
+   "rule": "So many times a fight Earth Armor may be the turn's quick action, for its full mana. At step 3 a quick cast also lays half the shield on her.",
+   "mods": [
+    {"key": "quick@Earth Armor", "set": [1, 2, 2]},
+    {"key": "QUICK_SELF", "set": [0, 0, 1]}],
+   "rows": []
+  },
+  {
+   "id": "Echo",
+   "cls": "Mage",
+   "tag": "arcane",
+   "cap": 3,
+   "of": {"react": "Afterglow"},
+   "steps": ["Afterglow strikes a second enemy too", "It carries the spell's status", "It fires on a 1, 2 or 3 as well"],
+   "rule": "Her reaction also lands, at the same half, on another enemy the spell did not strike (none left: nobody more); then it lays the spell's status; then faces 1 to 3 fire it as 15 or more do.",
+   "mods": [
+    {"key": "ECHO_MORE", "set": [1, 1, 1]},
+    {"key": "ECHO_KW", "set": [0, 1, 1]},
+    {"key": "ECHO_LOW", "set": [0, 0, 3]}],
+   "rows": []
+  },
+  {
+   "id": "Odds and Evens",
+   "cls": "Mage",
+   "tag": "arcane",
+   "cap": 3,
+   "steps": ["Your Strike burns on even, chills on odd", "The one beside it gets the other", "Your Strike throws two bolts"],
+   "rule": "A Strike of hers that hits lays Burn (2 turns) when the die shows an even face, Chill (2 turns) on an odd one. Then the next enemy in the rank gets the other of the two. Then the Strike is two bolts, two dice, the second for half.",
+   "mods": [
+    {"key": "extra@Strike", "set": [null, null, [0.5]]}],
+   "rows": [
+    {"when": "hit", "faces": "even", "if": {"skill": ["Strike"]}, "do": [{"verb": "status", "s": "burn", "turns": 2}]},
+    {"when": "hit", "faces": "odd", "if": {"skill": ["Strike"]}, "do": [{"verb": "status", "s": "chill", "turns": 2}]},
+    {"when": "hit", "if": {"skill": ["Strike"]}, "do": [{"verb": "status", "s": "other", "turns": 2, "who": "beside"}], "from": 2}]
+  },
+  {
+   "id": "Lucky Number",
+   "cls": "Mage",
+   "tag": "arcane",
+   "cap": 3,
+   "steps": ["Your number on a hero's die: a free bolt", "An enemy's die counts too", "The faces beside it are lucky too"],
+   "rule": "The first face she rolls in a fight is her number and stands on her plate. Each time a die of the band shows it again as it is read, a free bolt of 0.8 x Magic, fire, flies at the enemy with the least health and reads that same face as its roll. Then enemies' dice call it too, then the face above and below. Once a roll; a free bolt calls no other.",
+   "mods": [
+    {"key": "LUCKY", "set": [1, 2, 3]}],
+   "rows": []
+  },
+  {
+   "id": "Overdraw",
+   "cls": "Mage",
+   "tag": "arcane",
+   "cap": 3,
+   "steps": ["Once a fight, pay for a spell with health", "As often as you dare", "Paid in health, it keeps the higher die"],
+   "rule": "A spell she cannot pay for may be cast: the missing mana costs half as much health, never her last point. Once a fight, then always; then such a spell rolls two dice and keeps the higher.",
+   "mods": [
+    {"key": "OVERDRAW", "set": [1, 2, 3]}],
+   "rows": []
+  }
  ],
- "knots": []
+ "knots": [
+  {
+   "id": "Steam Burst",
+   "cls": "Mage",
+   "needs": ["Odds and Evens", "Long Burn"],
+   "steps": ["Strike fire and frost at once: it is hurled"],
+   "rule": "When a blow of hers hits an enemy that both burns and is Chilled, both end and steam hurls it into its other rank: its next action is its walk back. A big enemy is Staggered instead, and so is one that cannot be thrown.",
+   "mods": [],
+   "rows": [
+    {"when": "hit", "if": {"tgt_status": ["burn", "chill"]}, "do": [{"verb": "end", "s": ["burn", "chill"]}, {"verb": "hurl", "big": [{"verb": "status", "s": "stagger", "turns": 1}], "alone": [{"verb": "status", "s": "stagger", "turns": 1}]}]}]
+  },
+  {
+   "id": "Jackpot",
+   "cls": "Mage",
+   "needs": ["Lucky Number", "Echo"],
+   "steps": ["Roll it yourself: the spell is cast again"],
+   "rule": "When the kept die of a spell she pays for shows her lucky number, the whole spell is cast again at once, free, with a new die, in place of the free bolt. The second cast cannot bring a third.",
+   "mods": [
+    {"key": "LUCKY_SPELL", "set": [1]}],
+   "rows": []
+  },
+  {
+   "id": "Stone Blood",
+   "cls": "Mage",
+   "needs": ["Overdraw", "Quickstone"],
+   "steps": ["Health you pay stands round you as stone"],
+   "rule": "Health spent through Overdraw comes back at once as a shield on her of twice that much, for 2 turns; it adds to one she has.",
+   "mods": [
+    {"key": "STONE_BLOOD", "set": [2.0]}],
+   "rows": []
+  }
+ ],
+ "trophies": [
+ ],
+ "plain": {"Tank": {"health": [2, 1], "power": [1, 5]}, "Warrior": {"health": [1, 1], "power": [1, 4]}, "Mage": {"health": [1, 1], "magic": [1, 4], "mana": [1, 1]}, "Healer": {"health": [1, 1], "magic": [1, 4], "mana": [1, 1]}, "Ranger": {"health": [1, 1], "power": [1, 4], "mana": [1, 1]}}
 }
