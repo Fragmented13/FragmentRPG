@@ -1,0 +1,327 @@
+package dev.fragment.rpg.world;
+
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.protocol.MovementStates;
+import com.hypixel.hytale.server.core.HytaleServer;
+import com.hypixel.hytale.server.core.entity.entities.Player;
+import com.hypixel.hytale.server.core.inventory.InventoryComponent;
+import com.hypixel.hytale.server.core.inventory.ItemStack;
+import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
+import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.events.AllWorldsLoadedEvent;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import dev.fragment.rpg.foot.Stops;
+import dev.fragment.rpg.rules.Fight;
+import dev.fragment.rpg.rules.Journey;
+import dev.fragment.rpg.rules.Order;
+import dev.fragment.rpg.rules.Skill;
+import dev.fragment.rpg.rules.Unit;
+import org.joml.Vector3d;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * A journey that drives itself, in a boot with no client (the PC's VM): -Dfragment.rpg.journey=&lt;words of /rpg journey&gt;. A
+ * Robot joins the world, asks for a journey, walks its road by the client's own packets, strikes, is seen, chooses by the same keys
+ * and clicks, spends the night, and goes home; every step is logged by the journey itself. fragment.rpg.until: a day and a stop to
+ * reach (2.2), after which it goes home, sees that all of its own is back, and the server stops. Without the property nothing of this runs.
+ */
+final class JourneyCheck {
+    static final String ASK = "fragment.rpg.journey", UNTIL = "fragment.rpg.until";
+    private static final long TICK = 50, LIMIT_MS = Long.getLong("fragment.rpg.limit", 140_000);
+
+    private final RpgPlugin plugin;
+    private final Robot bot = new Robot(new UUID(0x4652414752504700L, 7L), "Robot");
+    private final long began = System.currentTimeMillis();
+    private OnFoot was;
+    private boolean asked, leaving, done;
+    private long busy, told;
+    private int orders, meets, picks;
+    private final Set<String> stations = new HashSet<>();
+    private String touched;
+    private List<Vector3d> way = List.of();
+    private int wayAt;
+    private String wayTo = "";
+    private World home;
+
+    private JourneyCheck(RpgPlugin plugin) {
+        this.plugin = plugin;
+    }
+
+    private static void say(String f, Object... a) {
+        RpgPlugin.get().info("JOURNEYCHECK " + f, a);
+    }
+
+    static void start(RpgPlugin plugin) {
+        plugin.getEventRegistry().register(AllWorldsLoadedEvent.class, e -> plugin.getTaskRegistry().schedule(() -> new JourneyCheck(plugin).run(), 2, TimeUnit.SECONDS));
+    }
+
+    private void run() {
+        plugin.speed(bot.id, 2);
+        // the server's hub would take a newcomer in: the robot stays in the world that is the default
+        plugin.getEventRegistry().registerGlobal(com.hypixel.hytale.event.EventPriority.LAST, com.hypixel.hytale.server.core.event.events.player.PlayerConnectEvent.class,
+                e -> e.setWorld(com.hypixel.hytale.server.core.universe.Universe.get().getDefaultWorld()));
+        bot.join().whenComplete((p, ex) -> {
+            if (ex != null || p == null) {
+                say("FAILED: the robot could not join: %s %s", ex, bot.closed);
+                for (Throwable t = ex; t != null; t = t.getCause()) for (int i = 0; i < Math.min(2, t.getStackTrace().length); i++) say("  at %s", t.getStackTrace()[i]);
+                finish();
+                return;
+            }
+            say("the robot has joined after %d ms", System.currentTimeMillis() - began);
+            plugin.getTaskRegistry().scheduleAtFixedRate(this::turn, 1500, TICK, TimeUnit.MILLISECONDS);
+        });
+    }
+
+    private void finish() {
+        if (done) return;
+        done = true;
+        synchronized (bot.sent) {
+            say("packets it was sent: %s", bot.sent);
+        }
+        say("quiet: %s", Quiet.report().replace('\n', ';'));
+        plugin.getTaskRegistry().schedule(() -> HytaleServer.get().shutdownServer(), 1500, TimeUnit.MILLISECONDS);
+    }
+
+    private void turn() {
+        if (done) return;
+        if (bot.closed != null) {
+            say("FAILED: the robot was sent away: %s", bot.closed);
+            finish();
+            return;
+        }
+        if (System.currentTimeMillis() - began > LIMIT_MS) {
+            say("the time is up at %s", was == null ? "no journey" : was.where() + ", step " + was.journey.step() + ", " + was.state);
+            finish();
+            return;
+        }
+        Ref<EntityStore> ref = bot.ref.getReference();
+        if (ref == null || !ref.isValid()) return;
+        World w = ref.getStore().getExternalData().getWorld();
+        w.execute(() -> {
+            try {
+                if (!done && ref.isValid()) act(ref.getStore(), ref, w);
+            } catch (RuntimeException e) {
+                say("FAILED: %s", e);
+                e.printStackTrace();
+                finish();
+            }
+        });
+    }
+
+    private void act(Store<EntityStore> store, Ref<EntityStore> ref, World w) {
+        long now = System.currentTimeMillis();
+        if (now < busy) return;
+        OnFoot o = Journeys.get(bot.id);
+        if (o != null && now > told) {
+            told = now + 10_000;
+            Vector3d p = store.getComponent(ref, TransformComponent.getComponentType()).getPosition();
+            say("at %.1f %.1f %.1f, clearing %d, %s, step %s, %d teleports unanswered", p.x, p.y, p.z, o.atClearing(), o.state, o.journey.step(), bot.ref.getTeleportAckTracker().isEmpty() ? 0 : 1);
+        }
+        if (!asked) {
+            asked = true;
+            home = w;
+            Hotbars.hotbar(store, ref).getInventory().setItemStackForSlot((short) 2, new ItemStack("Weapon_Sword_Iron", 1));
+            String[] words = System.getProperty(ASK).isBlank() || System.getProperty(ASK).equals("1") ? new String[0] : System.getProperty(ASK).split("[ ,]+");
+            say("at home in %s, mode %s; asks /rpg journey %s", w.getName(), store.getComponent(ref, Player.getComponentType()).getGameMode(), String.join(" ", words));
+            String why = Journeys.go(plugin, store, ref, bot.ref, w, words);
+            if (why != null) {
+                say("FAILED: refused: %s", why);
+                finish();
+            }
+            return;
+        }
+        if (leaving) {
+            if (w != home) return;
+            leaving = false;
+            busy = now + 1500;
+            plugin.getTaskRegistry().schedule(() -> home.execute(() -> {
+                InventoryComponent.Hotbar hb = Hotbars.hotbar(store, ref);
+                ItemStack s = hb == null ? null : hb.getInventory().getItemStack((short) 2), first = hb == null ? null : hb.getInventory().getItemStack((short) 0);
+                say("home again: slot 3 holds %s, slot 1 %s, mode %s, a journey saved: %s, lands open %d", s == null ? "nothing" : s.getItemId(), first == null || first.isEmpty() ? "nothing" : first.getItemId(),
+                        store.getComponent(ref, Player.getComponentType()).getGameMode(), FootSaves.any(bot.id), Realm.all().size());
+                say("DONE after %.1f s", (System.currentTimeMillis() - began) / 1000.0);
+                finish();
+            }), 1500, TimeUnit.MILLISECONDS);
+            return;
+        }
+        if (o == null) {
+            if (was != null) {
+                say("the journey has ended by itself");
+                leaving = true;
+            }
+            return;
+        }
+        if (was != o) say("on foot after %.1f s, mode %s", (now - began) / 1000.0, store.getComponent(ref, Player.getComponentType()).getGameMode());
+        was = o;
+        String[] until = System.getProperty(UNTIL, "2.2").split("\\.");
+        Journey.Where at = o.journey.where();
+        if (o.state == OnFoot.State.WALK && (at.land() > 1 || at.day() > Integer.parseInt(until[0]) || at.day() == Integer.parseInt(until[0]) && at.stop() >= Integer.parseInt(until[1]))) {
+            say("reached %s after %.1f s: goes home", o.where(), (now - began) / 1000.0);
+            leaving = true;
+            o.stop(store, "The robot goes home.");
+            return;
+        }
+        switch (o.state) {
+            case FIGHT -> fights(now);
+            case ASK -> chooses(o, now);
+            case WALK -> walks(o, store, ref, now);
+            default -> { }
+        }
+    }
+
+    /** Two orders of its own in every fight, the first aimed by a real order, then the fight is won at once. */
+    private void fights(long now) {
+        Battle b = Battles.get(bot.id);
+        if (b == null || b.state != Battle.State.CHOOSING || b.fight == null) return;
+        if (b.flipDie >= 0) {
+            b.flip(false);
+            return;
+        }
+        busy = now + 150;
+        if (++orders % 3 == 0) {
+            String why = b.winNow();
+            if (why != null) say("could not win now: %s", why);
+            return;
+        }
+        Unit u = b.fight.waiting();
+        if (b.fight.asks() == Fight.Ask.ONRUSH) b.fight.onrush(false);
+        for (int i = 0; i < 5; i++) {
+            Skill s = Input.skillAt(u, i);
+            if (s == null || s.kind != Skill.Kind.ATTACK) continue;
+            Unit aim = null;
+            for (Unit f : b.fight.foes) if (f.hp > 0 && b.fight.problem(Order.skill(s, s.target == Skill.Target.ALL ? null : f)) == null) aim = f;
+            if (aim == null) continue;
+            String why = b.order(Order.skill(s, s.target == Skill.Target.ALL ? null : aim));
+            say("%s orders %s on %s%s", u.name, s.name, aim.name, why == null ? "" : ": " + why);
+            if (why == null) return;
+        }
+        b.order(Order.guard());
+    }
+
+    private void chooses(OnFoot o, long now) {
+        busy = now + 450;
+        int n = o.asking.what.choices().size(), i = 0;
+        while (i < n && !o.asking.what.choices().get(i).open()) i++;
+        if (i >= n) i = n - 1;
+        picks++;
+        o.key(i);
+        o.click(true, null);
+    }
+
+    private void walks(OnFoot o, Store<EntityStore> store, Ref<EntityStore> ref, long now) {
+        if (o.cursor() || o.at() == null) return;
+        Site s = o.at();
+        Vector3d me = new Vector3d(store.getComponent(ref, TransformComponent.getComponentType()).getPosition());
+        switch (o.journey.step()) {
+            case WALK -> {
+                Vector3d to = s.fightAt();
+                boolean pack = o.journey.ahead().kind().pack() && !o.journey.ahead().hidden();
+                double d = OnFoot.flat(me, to);
+                if (pack && !o.waits()) {
+                    if (d < 22) return;         // they do not stand yet
+                }
+                boolean creep = pack && meets % 2 == 0;
+                if (pack && !s.foes().isEmpty()) {
+                    Vector3d foe = s.foes().getFirst().at();
+                    if (creep && OnFoot.flat(me, foe) < 2.8) {
+                        meets++;
+                        say("strikes (F) from %.1f blocks", OnFoot.flat(me, foe));
+                        o.use();
+                        busy = now + 300;
+                        return;
+                    }
+                    if (d < 9) to = foe;
+                }
+                go(o, store, me, to, creep && d < 16 ? 2.6 : 8, creep && d < 16);
+                if (pack && !creep && o.state == OnFoot.State.FIGHT) meets++;
+            }
+            case FORK -> go(o, store, me, s.ways().get(o.journey.where().passed() % s.ways().size()).at(), 5, false);
+            case PLACE -> {
+                Journey.Place p = o.journey.place();
+                Journey.Thing next = null;
+                if (p.meter() < Math.max(1, p.meterMax() - 1)) for (Journey.Thing t : p.things()) if (next == null && !t.open() && t.may()) next = t;
+                if (next == null) {
+                    Clearing c = o.realm.clearings().get(o.atClearing());
+                    go(o, store, me, new Vector3d(c.middle().x - Math.sin(c.yawOut()) * 13, c.middle().y, c.middle().z - Math.cos(c.yawOut()) * 13), 4, false);
+                    return;
+                }
+                Spot t = s.things().get(next.id());
+                if (OnFoot.flat(me, t.at()) < t.reach() - 0.3) {
+                    say("uses %s (F)", next.id());
+                    o.use();
+                    busy = now + 1200;
+                } else go(o, store, me, t.at(), 3, true);
+            }
+            case NIGHT -> {
+                String next = null;
+                Journey.Night n = o.journey.night();
+                for (String x : List.of("cook", "talk", "watch", "sleep", "sleep2")) {
+                    if (next == null && !stations.contains(o.journey.where().passed() + x) && !n.free().isEmpty()) next = x;
+                }
+                String at = next == null ? "road" : next.replace("2", "");
+                Spot t = s.stations().get(at);
+                if (t == null) {
+                    stations.add(o.journey.where().passed() + next);
+                    return;
+                }
+                if (OnFoot.flat(me, t.at()) < t.reach() - 0.3) {
+                    if (next != null) stations.add(o.journey.where().passed() + next);
+                    say("uses the station %s (F)", at);
+                    if (t.block() != null) o.used(t.block());
+                    else o.use();
+                    busy = now + 700;
+                } else go(o, store, me, t.at(), 5, false);
+            }
+            default -> { }
+        }
+    }
+
+    /** One step toward a point, along the road where that is far. */
+    private void go(OnFoot o, Store<EntityStore> store, Vector3d me, Vector3d to, double speed, boolean crouch) {
+        Vector3d next = to;
+        if (OnFoot.flat(me, to) > 11) {
+            String key = o.atClearing() + "";
+            if (!key.equals(wayTo)) {
+                wayTo = key;
+                List<Vector3d> all = new ArrayList<>();
+                int goal = o.atClearing();
+                int from = 0;
+                double best = Double.MAX_VALUE;
+                List<Clearing> c = o.realm.clearings();
+                for (int i = 0; i < c.size(); i++) if (OnFoot.flat(me, c.get(i).middle()) < best) {
+                    best = OnFoot.flat(me, c.get(i).middle());
+                    from = i;
+                }
+                for (int i = from; i < goal; i++) all.addAll(o.realm.leg(i));
+                way = all;
+                wayAt = 0;
+                double near = Double.MAX_VALUE;
+                for (int i = 0; i < all.size(); i++) if (OnFoot.flat(me, all.get(i)) < near) {
+                    near = OnFoot.flat(me, all.get(i));
+                    wayAt = i;
+                }
+            }
+            while (wayAt < way.size() && OnFoot.flat(me, way.get(wayAt)) < 1.2) wayAt++;
+            if (wayAt < way.size()) next = way.get(wayAt);
+        }
+        double dx = next.x - me.x, dz = next.z - me.z, d = Math.hypot(dx, dz), step = Math.min(d, speed * TICK / 1000.0);
+        if (d < 1e-6) return;
+        double x = me.x + dx / d * step, z = me.z + dz / d * step, y = Feet.floor(o.world, x, me.y, z, 1.6, 4);
+        synchronized (bot.at) {
+            bot.at.set(x, Double.isNaN(y) ? me.y : y, z);
+        }
+        bot.yaw = Realm.yaw(dx, dz);
+        MovementStates legs = new MovementStates();
+        legs.walking = !crouch;
+        legs.running = !crouch;
+        legs.crouching = crouch;
+        bot.move(legs, null);
+    }
+}

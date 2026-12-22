@@ -1,0 +1,80 @@
+{
+ "version": 1,
+ "note": "The journey (ROAD=2; rules/road_d20.py): what a land is made of. Names, looks and lines are the screen's words; stops, doings, finds and places are read by the rules, here and in Java (rpg/road.json is this file, copied by export_d20.py). Numbers that are tuned live in the model's RD, not here. road_errors() checks it. The lands' names are working names.",
+ "lands": [
+  {"name": "The Low Woods", "gate": "The road runs into the trees."},
+  {"name": "The Grey Moor", "gate": "The trees end. Mist lies on the moor."},
+  {"name": "The High Pass", "gate": "The road climbs into the snow."}
+ ],
+ "stops": [
+  {"day": 1, "stop": "fight", "level": 1, "stage": 1},
+  {"day": 1, "stop": "fork", "level": 1, "stage": 2},
+  {"day": 1, "stop": "place", "level": 1, "stage": 3},
+  {"day": 2, "stop": "fight", "level": 2, "stage": 4},
+  {"day": 2, "stop": "fork", "level": 2, "stage": 4},
+  {"day": 2, "stop": "mini", "level": 3, "stage": 5},
+  {"day": 3, "stop": "scene", "level": 4, "stage": 6},
+  {"day": 3, "stop": "fight", "level": 4, "stage": 7},
+  {"day": 3, "stop": "fork", "level": 4, "stage": 8},
+  {"day": 4, "stop": "boss", "level": 5, "stage": 9}
+ ],
+ "doings": [
+  {"id": "asleep", "w": 2, "creep": 0.75, "line": "asleep round a cold fire"},
+  {"id": "eating", "w": 3, "creep": 0.55, "line": "eating, heads down"},
+  {"id": "sharpening", "w": 3, "creep": 0.4, "line": "sharpening their blades"},
+  {"id": "watching", "w": 2, "creep": 0.2, "line": "on watch"}
+ ],
+ "ways": {
+  "fight": {"signs": ["Broken Fence", "Stony Ford", "Wolf's Rest", "The Old Yard"], "mouth": "a war banner by the path"},
+  "elite": {"signs": ["Red Hollow", "The Bone Gate", "Hunter's End"], "mouth": "fresh bones across the path"},
+  "place": {"signs": [], "mouth": "a side path, barely walked"},
+  "event": {"signs": ["Lantern Bend", "The Crossing", "Milestone Nine"], "mouth": "a lantern, and somebody waiting"},
+  "trader": {"signs": ["Peddler's Loop"], "mouth": "cart tracks, still wet"},
+  "shrine": {"signs": ["Quiet Spring"], "mouth": "candles between the stones"}
+ },
+ "pays": [
+  {"id": "gold", "name": "a purse"},
+  {"id": "food", "name": "a side of meat"},
+  {"id": "potion", "name": "a potion"},
+  {"id": "lesson", "name": "a lesson"}
+ ],
+ "finds": [
+  {"id": "potion", "w": 30, "name": "a potion", "do": [{"do": "potion", "n": 1}]},
+  {"id": "food", "w": 25, "name": "dried meat", "do": [{"do": "food", "n": 1}]},
+  {"id": "purse", "w": 25, "name": "a purse", "do": [{"do": "gold", "n": 18}]},
+  {"id": "page", "w": 20, "name": "a torn page", "do": [{"do": "redraw", "n": 1}]}
+ ],
+ "stations": [
+  {"id": "cook", "name": "The pot"},
+  {"id": "train", "name": "The training post"},
+  {"id": "sharpen", "name": "The anvil"},
+  {"id": "scout", "name": "The lookout"},
+  {"id": "watch", "name": "The edge of the light"},
+  {"id": "talk", "name": "The fire"}
+ ],
+ "places": [
+  {"id": "camp", "name": "The Sleeping Camp", "look": "a cold fire, and snoring", "line": "They sleep round three chests.",
+   "ask": "One more chest?", "meter": "heard", "at": 3, "foes": ["Trork Warrior", "Trork Warrior", "Trork Doctor Witch"],
+   "light": ["Ranger"],
+   "things": [
+    {"id": "near", "name": "The small chest", "where": "at the edge", "slip": 0.1, "holds": [{"do": "gold", "n": 10}]},
+    {"id": "middle", "name": "The bound chest", "where": "by the fire", "slip": 0.25, "holds": [{"do": "find"}]},
+    {"id": "far", "name": "The chief's chest", "where": "under his arm", "slip": 0.4, "holds": [{"do": "gold", "n": 12}, {"do": "find"}]}
+   ], "box": []},
+  {"id": "seam", "name": "The Old Seam", "look": "a dark hole, and a cart on rails", "line": "Three seams glint. Five swings are left.",
+   "ask": "One more swing?", "meter": "roof", "at": 2, "swings": 5, "foes": ["Zombie", "Skeleton Archer", "Ghoul"],
+   "strong": ["Tank", "Warrior"],
+   "things": [
+    {"id": "thin", "name": "The thin seam", "where": "by the door", "need": 2, "holds": [{"do": "gold", "n": 8}]},
+    {"id": "thick", "name": "The thick seam", "where": "past the cart", "need": 4, "holds": [{"do": "gold", "n": 20}]},
+    {"id": "deep", "name": "The deep seam", "where": "at the end", "need": 6, "holds": [{"do": "gold", "n": 20}, {"do": "find"}]}
+   ], "box": [{"do": "find"}]},
+  {"id": "ruin", "name": "The Watch Ruin", "look": "a broken tower against the sky", "line": "From the top you see tomorrow.",
+   "ask": "Higher?", "meter": "heard", "at": 3, "foes": ["Skeleton Archer", "Ghoul", "Wolf"], "light": ["Ranger", "Warrior"],
+   "things": [
+    {"id": "ledge", "name": "The first ledge", "where": "a satchel", "holds": [{"do": "gold", "n": 8}]},
+    {"id": "loft", "name": "The loft", "where": "a locked chest", "holds": [{"do": "find"}]},
+    {"id": "top", "name": "The top", "where": "the whole road", "holds": [{"do": "view"}]}
+   ], "box": [{"do": "gold", "n": 12}]}
+ ]
+}
