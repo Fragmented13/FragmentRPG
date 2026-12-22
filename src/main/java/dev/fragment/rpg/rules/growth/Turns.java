@@ -234,7 +234,7 @@ final class Turns {
             f.tell(What.WOUNDS_LAND, u, w.src).on(p).n(lands).m(p.hp).say(lands + " lands on " + p.name + " (" + p.hp + " left)");
             Harm.fallen(p, null, f, null);
             Unit o = null;
-            if (w.wander != 0) for (Unit x : u.team) if (x != p && x.hp > 0 && (o == null || Bodies.hurt(x, o) < 0)) o = x;
+            if (w.wander != 0) for (Unit x : u.team) if (x != p && x.hp > 0 && (o == null || Bodies.needs(x, o) < 0)) o = x;
             if (o != null) {
                 double amt = 0.8 * u.magic * Harm.shieldMore(u);
                 Harm.shield(u, o, amt, 2, w.src, null);

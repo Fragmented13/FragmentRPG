@@ -110,7 +110,7 @@ public final class Weigh {
     /** What a mend of the most hurt member is worth. */
     private double mendWorth(Unit u, double amt) {
         Unit p = Bodies.mostHurt(u.team);
-        return p == null ? 0.0 : Math.min(amt, p.maxHp - p.hp) * (p.hp < 0.5 * p.maxHp ? 1.2 : 0.5);
+        return p == null ? 0.0 : Math.min(amt, p.top() - p.hp) * (p.hp < 0.5 * p.maxHp ? 1.2 : 0.5);
     }
 
     // ---- rows
@@ -448,7 +448,7 @@ public final class Weigh {
 
     private static double on(Unit p, double a, Worth.Incoming in) {
         if (p.hp <= 0) return 0.0;
-        return Math.min(a, p.maxHp - p.hp) * (doomed(p, in) ? 2.5 : p.hp < 0.5 * p.maxHp ? 1.2 : 0.5);
+        return Math.min(a, p.top() - p.hp) * (doomed(p, in) ? 2.5 : p.hp < 0.5 * p.maxHp ? 1.2 : 0.5);
     }
 
     /** What a mend is worth, and on whom. */
@@ -471,10 +471,10 @@ public final class Weigh {
             return best;
         }
         if (s.kind == Skill.Kind.REVIVE) {
-            double v = sum(where(party, p -> p.hp <= 0), p -> 0.6 * p.maxHp) + sum(allies, p -> Math.min(amt, p.maxHp - p.hp) * 0.8);
+            double v = sum(where(party, p -> p.hp <= 0), p -> 0.6 * p.maxHp) + sum(allies, p -> Math.min(amt, p.top() - p.hp) * 0.8);
             if (s.stance == Words.Stance.UNDYING) v += 0.3 * s.turns * sum(where(allies, p -> doomed(p, in)), p -> p.maxHp);
             if (s.leaves != null) v += leaves(u, s, List.of());
-            if (s.sears != 0) v += 0.7 * s.sears * sum(allies, p -> Math.min(amt, p.maxHp - p.hp));
+            if (s.sears != 0) v += 0.7 * s.sears * sum(allies, p -> Math.min(amt, p.top() - p.hp));
             return new At(v, null, null);
         }
         if (s.target == Skill.Target.ALLIES) {

@@ -99,11 +99,17 @@ final class Bodies {
         return n;
     }
 
-    /** The member with the smallest share of its health, the lower seat on a tie; null if nobody stands. */
+    /** The member with the smallest share of the health it can have now, the lower seat on a tie; null if nobody stands. */
     static Unit mostHurt(List<Unit> team) {
         Unit best = null;
-        for (Unit p : team) if (p.hp > 0 && (best == null || hurt(p, best) < 0)) best = p;
+        for (Unit p : team) if (p.hp > 0 && (best == null || needs(p, best) < 0)) best = p;
         return best;
+    }
+
+    /** Orders by who needs a mend most: the share left of what each can be mended to ({@link Unit#top}), then by seat. */
+    static int needs(Unit a, Unit b) {
+        double x = a.hp / (double) a.top(), y = b.hp / (double) b.top();
+        return x != y ? Double.compare(x, y) : Integer.compare(a.slot, b.slot);
     }
 
     /** Orders by the share of health left, then by seat. */

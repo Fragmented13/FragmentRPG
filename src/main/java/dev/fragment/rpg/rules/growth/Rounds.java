@@ -359,7 +359,7 @@ public final class Rounds {
 
     private void sip(Unit u) {
         fight.supplies.potions--;
-        u.hp = Math.min(u.maxHp, u.hp + Stats.round(k.POTION * u.maxHp));
+        u.hp = Math.min(u.top(), u.hp + Stats.round(k.POTION * u.maxHp));
         log.potion(u);
     }
 
@@ -367,7 +367,7 @@ public final class Rounds {
     private void power(Unit u) {
         if (u.classPower == UnitDef.Power.GRIT && Param.param(k, u, "GRIT_FREE") != 0 && !u.gritFree && u.hp < u.maxHp / 3.0) u.gritFree = true;
         else u.uses--;
-        if (u.classPower == UnitDef.Power.GRIT) u.hp = Math.min(u.maxHp, u.hp + Stats.round(Param.param(k, u, "GRIT") * u.maxHp));
+        if (u.classPower == UnitDef.Power.GRIT) u.hp = Math.min(u.top(), u.hp + Stats.round(Param.param(k, u, "GRIT") * u.maxHp));
         else u.mana = Math.min(u.maxMana, u.mana + Param.param(k, u, "DRAW") * u.maxMana);
         res.powers[u.classPower.ordinal()]++;
         log.power(u, u.classPower);
@@ -463,7 +463,7 @@ public final class Rounds {
                 if (s.kind == Skill.Kind.REVIVE) {
                     for (Unit p : party) {
                         if (p.hp > 0) continue;
-                        p.hp = Stats.round(k.REVIVE_HP * p.maxHp);
+                        p.stand(Stats.round(k.REVIVE_HP * p.maxHp));
                         Harm.up(p);
                         log.stoodUp(p);
                     }

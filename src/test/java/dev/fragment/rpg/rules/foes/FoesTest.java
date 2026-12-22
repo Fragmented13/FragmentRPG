@@ -22,6 +22,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Consumer;
@@ -266,5 +267,37 @@ class FoesTest {
 
     private static Run run(Rules k, long seed) {
         return new Run(k, D, List.of(D.hero("Tank"), D.hero("Warrior"), D.hero("Mage"), D.hero("Healer")), List.of(), new Rng(seed), 2);
+    }
+
+    /** Growth and the lands' enemies were set together (the model's set "lands"): a server that turns both on plays their numbers, but for one it names itself. */
+    @Test
+    void theirNumbersComeWithBothSwitches() {
+        Rules today = Rules.play(), set = Rules.play();
+        set.lands();
+        try {
+            Rules.over(Map.of("GROWTH", 2.0, "FOES", 2.0));
+            Rules k = Rules.play();
+            assertEquals(1, k.AIM_SPREAD);
+            assertEquals(1.0, k.WOUNDS);
+            assertTrue(rd(k, "FOEHP2") > rd(today, "FOEHP2") && rd(k, "FOE2") < rd(today, "FOE2"));
+            for (String key : List.of("FOE1", "FOE2", "FOE3", "FOEHP1", "FOEHP2", "FOEHP3", "FOE_Tank", "FOEHP_Mage")) assertEquals(rd(set, key), rd(k, key), key);
+            Rules.over(Map.of("GROWTH", 2.0, "FOES", 2.0, "WOUNDS", 0.0, "RD.FOE1", 0.7));
+            k = Rules.play();
+            assertEquals(0.0, k.WOUNDS);
+            assertEquals(0.7, rd(k, "FOE1"));
+            assertEquals(1, k.AIM_SPREAD);
+            for (Map<String, Double> one : List.of(Map.of("GROWTH", 2.0), Map.of("FOES", 2.0), Map.<String, Double>of())) {
+                Rules.over(one);
+                k = Rules.play();
+                assertEquals(0, k.AIM_SPREAD, one.toString());
+                assertEquals(rd(today, "FOEHP2"), rd(k, "FOEHP2"), one.toString());
+            }
+        } finally {
+            Rules.over(Map.of());
+        }
+    }
+
+    private static double rd(Rules k, String key) {
+        return k.RD.get(key, Double.NaN);
     }
 }

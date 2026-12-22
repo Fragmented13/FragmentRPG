@@ -204,7 +204,7 @@ final class Band {
         u.anthem = u.d4Owed = false;
         Attack.spent(f, u);
         double amt = s.pip * u.magic * Harm.mendMore(u);
-        if (kept <= 10 && Faces.turns(f, u, s.form, null, kept, kept <= 6 && p.maxHp - p.hp > amt * kept)) {
+        if (kept <= 10 && Faces.turns(f, u, s.form, null, kept, kept <= 6 && p.top() - p.hp > amt * kept)) {
             f.tell(What.FLIPPED, u, s.form).n(kept).m(21 - kept).say("flips a " + kept);
             kept = 21 - kept;
         }
@@ -233,7 +233,7 @@ final class Band {
         Notes.Last last = p.notes.last;
         boolean fresh = fresh(u, p);
         if (p.hp <= 0) {
-            p.hp = Math.max(1, fresh ? last.before() : 1);
+            p.stand(Math.max(1, fresh ? last.before() : 1));
             Harm.up(p);
             f.count("undone");
             f.tell(What.STANDS_UP, u, s.form).on(p).n(p.hp).say(p.name + " stands up as if it never fell (" + p.hp + ")");
@@ -258,7 +258,7 @@ final class Band {
         if (s.kind == Skill.Kind.REVIVE) {
             for (Unit p : u.team) {
                 if (p.hp > 0) continue;
-                p.hp = Stats.round(f.k.REVIVE_HP * p.maxHp);
+                p.stand(Stats.round(f.k.REVIVE_HP * p.maxHp));
                 Harm.up(p);
                 f.log.stoodUp(p);
                 f.note("    " + p.name + " stands up (" + p.hp + ")");
@@ -285,7 +285,7 @@ final class Band {
                 for (Unit p : band) most += p.maxHp;
                 double x = was / (double) most;
                 f.count("evened");
-                for (Unit p : band) p.hp = Math.max(1, Math.min(p.maxHp, Stats.round(x * p.maxHp)));
+                for (Unit p : band) p.hp = Math.max(1, Math.min(p.top(), Stats.round(x * p.maxHp)));
                 int share = (int) Math.rint(100 * x);
                 f.tell(What.EVENED, u, src).n(share).say("the band's health is shared out: " + share + "% each");
             }

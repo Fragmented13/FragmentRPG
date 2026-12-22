@@ -216,7 +216,8 @@ with open(M.F.FILE, encoding="utf-8") as f:       # the lands' creatures (Dec 21
 write("creatures.json", rows([unit(n, t, extra=ROLE[n], enemy=True) for n, t in M.ENEMIES.items()]))
 # the set the game plays (Dec 16): the model's SETS[PLAY], its keys as setting() takes them (KIND.key for an enemy
 # kind's number); Java's Rules.play() lays it over the defaults, which every test and fixture still uses
-write("play.json", json.dumps({"set": M.PLAY, "keys": M.SETS[M.PLAY]}, indent=1) + "\n")
+# lands: what Rules.play lays over it while growth and the enemies of three lands play together
+write("play.json", json.dumps({"set": M.PLAY, "keys": M.SETS[M.PLAY], "lands": M.SETS[M.LANDS]}, indent=1) + "\n")
 # the journey (Dec 21): its content as it is, and the events' "road" list, which is all of that file the Java rules play
 with open(os.path.join(os.path.dirname(M.CARD_FILE), "road.json"), encoding="utf-8") as f:
     write("road.json", f.read())

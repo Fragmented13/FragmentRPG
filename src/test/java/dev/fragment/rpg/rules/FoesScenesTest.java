@@ -90,7 +90,7 @@ class FoesScenesTest {
 
     @Test
     void theScenesAreThere() {
-        if (System.getProperty("foes.only") == null) assertEquals(56, CHECKS.size(), "checks of the model with a scene");
+        if (System.getProperty("foes.only") == null) assertEquals(58, CHECKS.size(), "checks of the model with a scene");
         assertTrue(TEXTS.size() > 60);
     }
 }

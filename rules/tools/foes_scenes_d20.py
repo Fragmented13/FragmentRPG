@@ -185,6 +185,9 @@ def texts():
     return out
 
 
+STOPPED = []        # checks whose own numbers no longer hold (check_foes_d20.py fails on them): their scenes are kept up to there
+
+
 def play():
     """Every check's scenes, as they were played."""
     was = dict(D)
@@ -195,7 +198,10 @@ def play():
     try:
         for name, fn in C.CHECKS:
             NOW[0] = name
-            fn()
+            try:
+                fn()
+            except Exception as e:      # what the scene did until then is the model's all the same
+                STOPPED.append("%s: %s" % (name, e))
             D["GROWTH"] = 0
         last = texts()
     finally:
@@ -212,6 +218,8 @@ def play():
 if __name__ == "__main__":
     lines = play()
     text = "\n".join(lines) + "\n"
+    if STOPPED:
+        print("%d checks stopped on a number of their own, their scenes end there:\n  %s" % (len(STOPPED), "\n  ".join(STOPPED)))
     if "--check" in sys.argv:
         same = os.path.exists(OUT) and open(OUT, encoding="utf-8").read() == text
         print("foes_scenes.jsonl: %s" % ("as the model plays them" if same else "NOT what the model plays: run this without --check"))

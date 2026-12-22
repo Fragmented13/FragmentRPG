@@ -68,6 +68,7 @@ public final class Sim {
             }
             if (eq > 0) {                           // KEY=value, KIND.key=value or TABLE.name=value, as the model's setting()
                 if (a.startsWith("FORCE=")) k.set("FORCE", a.substring(6));     // (GROWTH) the one rule that is a word
+                else if (a.equals("SET=lands")) k.lands();                      // (FOES) growth and the lands' enemies, with their numbers
                 else k.set(a.substring(0, eq), Double.parseDouble(a.substring(eq + 1)));
                 keys.add(a);
             }

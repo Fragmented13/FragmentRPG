@@ -308,6 +308,12 @@ public final class Rules {
      */
     public int AIM_SPREAD;
 
+    /**
+     * 1: what an enemy's told blow takes of a member's health is a deep wound, which nothing mends before the fight is over (Dec 22). A
+     * share: 0.5 is half of it; 0: none.
+     */
+    public double WOUNDS;
+
     /** (FOES) The lands' creatures as these rules play them: the jar's own, but for a number that was set ("FO.Goblin_Mace.hp"). */
     public dev.fragment.rpg.rules.foes.Foes foes() {
         return foes != null ? foes : dev.fragment.rpg.rules.foes.Foes.defaults();
@@ -392,19 +398,41 @@ public final class Rules {
     /**
      * The rules the installed game plays (Dec 16, since 0.2.0): the defaults with the model's set "play" laid over them,
      * key by key as the model's setting() takes them ("CARDS", or "BOSS.dmg" for an enemy kind's number). Every test
-     * and fixture still plays {@link #defaults()}.
+     * and fixture still plays {@link #defaults()}. Where a server has turned on growth and the enemies of three lands
+     * ({@link #over}), the numbers the two were set with come with them (Dec 22, the model's set "lands"), but for a
+     * number the server names itself.
      */
     public static Rules play() {
         Rules k = defaults();
+        numbers("keys").forEach(k::set);
+        Map<String, Double> mine = over;
+        mine.forEach(k::set);
+        if (k.GROWTH == 2 && k.FOES == 2) k.lands(mine.keySet());
+        return k;
+    }
+
+    /** Growth and the enemies of three lands with the numbers they were set with, over these rules (the model's SET=lands). */
+    public void lands() {
+        lands(Set.of());
+    }
+
+    private void lands(Set<String> but) {
+        numbers("lands").forEach((key, v) -> {
+            if (!but.contains(key)) set(key, v);
+        });
+    }
+
+    /** One of the played set's lists of numbers, in the model's order. */
+    private static Map<String, Double> numbers(String of) {
         try (InputStream in = Rules.class.getClassLoader().getResourceAsStream(PLAY_FILE)) {
             if (in == null) throw new IllegalStateException(PLAY_FILE + " is not in the jar");
             JsonObject o = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
-            for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("keys").entrySet()) k.set(e.getKey(), e.getValue().getAsDouble());
+            Map<String, Double> out = new java.util.LinkedHashMap<>();
+            for (Map.Entry<String, JsonElement> e : o.getAsJsonObject(of).entrySet()) out.put(e.getKey(), e.getValue().getAsDouble());
+            return out;
         } catch (java.io.IOException e) {
             throw new IllegalStateException("cannot read " + PLAY_FILE, e);
         }
-        over.forEach(k::set);
-        return k;
     }
 
     /** What this server lays over that set, by its own file: key to value. Nothing of it is laid but by {@link #over}. */
