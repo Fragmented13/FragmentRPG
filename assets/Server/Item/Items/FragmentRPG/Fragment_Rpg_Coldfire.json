@@ -1,0 +1,51 @@
+{
+  "TranslationProperties": {
+    "Name": "fragmentrpg.items.Fragment_Rpg_Coldfire.name"
+  },
+  "Icon": "Icons/ItemsGenerated/Furniture_Crude_Brazier.png",
+  "Categories": [
+    "Blocks.Deco"
+  ],
+  "MaxStack": 1,
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/Benches/Campfire.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/Benches/Campfire_Texture.png",
+        "Weight": 1
+      }
+    ],
+    "VariantRotation": "NESW",
+    "Flags": {
+      "IsStackable": false
+    },
+    "HitboxType": "Brazier_Small",
+    "Light": {
+      "Color": "#4ac",
+      "Radius": 9
+    },
+    "Particles": [
+      {
+        "SystemId": "Fire_Teal",
+        "Scale": 0.8,
+        "PositionOffset": {
+          "Y": 0.25
+        }
+      }
+    ],
+    "AmbientSoundEventId": "SFX_Campfire_Default_Loop",
+    "CustomModelAnimation": "Blocks/Animations/Fire/Fire_Burn.blockyanim",
+    "Looping": true,
+    "BlockSoundSetId": "Campfire",
+    "PhysicalMaterialId": "Wood",
+    "BlockParticleSetId": "Dust"
+  }
+}

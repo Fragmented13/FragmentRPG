@@ -63,7 +63,7 @@ class SitesTest {
         assertTrue(SitePlans.all("fight.").size() >= 5);
         for (int n = 2; n <= 4; n++) assertEquals(n, SitePlans.get("fork." + n).places().get("way").size());
         for (String mouth : List.of("fight", "elite", "place", "event", "trader", "shrine")) assertNotNull(SitePlans.get("mouth." + mouth), mouth);
-        ids("camp", "station:", "COOK", "TRAIN", "SHARPEN", "SCOUT", "WATCH", "TALK", "SLEEP", "trader", "pack", "dummy", "road");
+        ids("camp", "station:", "cook", "train", "sharpen", "scout", "watch", "talk", "sleep", "trader", "pack", "dummy", "road");
         assertEquals(4, SitePlans.get("camp").places().get("seat").size());
         ids("place.camp", "thing:", "near", "middle", "far");
         ids("place.seam", "thing:", "thin", "thick", "deep");
