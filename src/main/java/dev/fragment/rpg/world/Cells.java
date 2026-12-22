@@ -50,6 +50,11 @@ final class Cells {
         return id(x, y, z) <= 0 ? 0 : here.getRotationIndex(x, y, z);
     }
 
+    /** Not 0 in a cell that a larger block only reaches into. */
+    int filler(int x, int y, int z) {
+        return id(x, y, z) <= 0 ? 0 : here.getFiller(x, y, z);
+    }
+
     boolean wet(int x, int y, int z) {
         if (y < 0 || y > 319) return false;
         long k = key(x, y, z);

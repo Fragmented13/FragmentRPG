@@ -43,6 +43,8 @@ final class Sites {
     private static final class Dressed {
         final ArrayDeque<BlockSelection> before = new ArrayDeque<>();
         final List<Ref<EntityStore>> captions = new ArrayList<>();
+        /** What else is put right once the blocks are back (Places: the heights the road knows). */
+        Runnable after;
         Site site;
     }
 
@@ -92,12 +94,22 @@ final class Sites {
             LandMap.Spot s = realm.trail.stops.get(i);
             int[] at = fork ? realm.trail.parting(i) : new int[]{s.x(), s.y(), s.z()};
             String which = fork && id == null ? realm.land().equals(Lands.keys().getFirst()) ? "2" : "3" : id;
+            if (Places.has(realm, k, which)) return Places.dress(realm, i, k, which, foes == null ? List.of() : foes, now.before, q -> now.after = q).thenApply(s2 -> now.site = s2);      // drawn whole: tools/places
             return new Sites(realm, at[0], at[1] + 1, at[2], realm.seed() * 31 + i * 7919L + (fork ? 13 : 0), now).dress(i, k, which, doing, foes == null ? List.of() : foes);
+        }, realm.world());
+    }
+
+    /** Takes away what stands at clearing i: it is as it was before it was dressed. */
+    static CompletableFuture<Void> clear(Realm realm, int i) {
+        return CompletableFuture.runAsync(() -> {
+            Dressed old = DONE.getOrDefault(realm, Map.of()).remove(i);
+            if (old != null) undo(realm, old);
         }, realm.world());
     }
 
     private static void undo(Realm r, Dressed d) {
         while (!d.before.isEmpty()) d.before.pollLast().placeNoReturn(r.world(), new Vector3i(), r.world().getEntityStore().getStore());
+        if (d.after != null) d.after.run();
         Store<EntityStore> store = r.world().getEntityStore().getStore();
         for (Ref<EntityStore> c : d.captions) if (c.isValid()) store.removeEntity(c, RemoveReason.REMOVE);
     }

@@ -80,7 +80,7 @@ final class Ground {
     }
 
     /** Low growth that may stay on a clearing's floor, and be set again where the ground was moved. */
-    private static boolean low(String name) {
+    static boolean low(String name) {
         return (name.startsWith("Plant_Grass") || name.startsWith("Plant_Flower") || name.startsWith("Plant_Fern") || name.startsWith("Plant_Moss_Rug")) && !name.contains("Giant");
     }
 
@@ -169,16 +169,16 @@ final class Ground {
         return ((long) x & 0x3ffffff) << 38 | ((long) z & 0x3ffffff) << 12 | y & 0xfff;
     }
 
-    private static void gone(BlockSelection s, Set<Long> gone, int x, int y, int z) {
+    static void gone(BlockSelection s, Set<Long> gone, int x, int y, int z) {
         if (gone.add(at(x, y, z))) s.addBlockAtWorldPos(x, y, z, BlockType.EMPTY_ID, 0, 0, 0);
     }
 
     /** A living tree's own wood, not a house's. */
-    private static boolean tree(String n) {
+    static boolean tree(String n) {
         return n.startsWith("Wood_") && (n.contains("_Trunk") || n.contains("_Branch") || n.contains("_Roots"));
     }
 
-    private static boolean crown(String n) {
+    static boolean crown(String n) {
         return n.startsWith("Plant_Leaves") || n.startsWith("Plant_Vine") || n.startsWith("Plant_Fruit") || n.startsWith("Plant_Moss");
     }
 
@@ -196,7 +196,7 @@ final class Ground {
      * Takes away the whole tree this piece of wood belongs to: all wood that touches it within reach, and the leaves that
      * hang on that wood and on no other. A trunk cut at head height would leave its crown in the air.
      */
-    private static void fell(Cells c, BlockSelection s, Set<Long> gone, int sx, int sy, int sz) {
+    static void fell(Cells c, BlockSelection s, Set<Long> gone, int sx, int sy, int sz) {
         if (gone.contains(at(sx, sy, sz))) return;
         Map<Long, Integer> wood = new HashMap<>(), leaves = new HashMap<>(), kept = new HashMap<>();
         ArrayDeque<int[]> open = new ArrayDeque<>(), edge = new ArrayDeque<>(), others = new ArrayDeque<>();
