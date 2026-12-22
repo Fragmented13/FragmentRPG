@@ -330,9 +330,10 @@ public final class SimTraveller {
                 double v;
                 if (elite) {
                     v = gold(n("PAY_ELITE")) + find(shown ? idOf(book.finds, RoadBook.Find::name, w.find()) : null);
+                    if (n("E_LESSON") > 0) v += worth(List.of(word("lesson", (int) n("E_LESSON"))), -1, -1);
                 } else {
                     String pay = idOf(book.pays, x -> x, w.pay());
-                    v = gold(n("PAY_FIGHT")) + worth(List.of(pay.equals("gold") ? word("gold", (int) n("X_PURSE")) : word(pay, 1)), -1, -1);
+                    v = gold(n("PAY_FIGHT")) + worth(List.of(word(pay, (int) n("N_" + pay.toUpperCase(java.util.Locale.ROOT)))), -1, -1);
                 }
                 RoadBook.Doing d = null;
                 if (shown) for (RoadBook.Doing x : book.doings) if (x.line().equals(w.doingLine())) d = x;
@@ -778,21 +779,16 @@ public final class SimTraveller {
         boolean big = stop(at()).stop().equals("boss");
         Map<Journey.Task, Map<Integer, Double>> out = new HashMap<>();
         for (Journey.Task x : Journey.Task.values()) out.put(x, new HashMap<>());
-        double mean = 0.0;
         List<Integer> heroes = heroes();
-        for (int s : heroes) {
-            Unit p = j.party().get(s);
-            mean += Math.max(p.power, p.magic) * p.out / heroes.size();
-        }
         for (int s : heroes) {
             Unit p = j.party().get(s);
             double mend = n("SLEEP") * lacks(p) * part(s);
             out.get(Journey.Task.SLEEP).put(s, mend * (1.0 + n("W_LOW") * lacks(p)) + n("W_FLIP") * n("SLEEP_FLIP"));
-            out.get(Journey.Task.COOK).put(s, n("W_MANA") * n("COOK") / 0.25 * t[0] - (j.purse().food() <= n("S_FOOD") ? n("W_FOOD") : n("W_SPARE")));
+            out.get(Journey.Task.COOK).put(s, n("W_MEAL") - (j.purse().food() <= n("S_FOOD") ? n("W_FOOD") : n("W_SPARE")));
             String c = nextCard(s);
             out.get(Journey.Task.TRAIN).put(s, c != null ? stepWorth() * cards.card(c).w() : -9.0);
-            out.get(Journey.Task.SHARPEN).put(s, n("W_EDGE") * t[0] * Math.max(p.power, p.magic) * p.out / mean);
-            out.get(Journey.Task.SCOUT).put(s, n("W_UNSEEN") * (big ? n("S_BOSS") : 1.0) + n("W_SHOWN") * t[1]);
+            out.get(Journey.Task.SHARPEN).put(s, n("W_EDGE") * t[0] * heroes.size());
+            out.get(Journey.Task.SCOUT).put(s, n("W_UNSEEN") + n("W_SHOWN") * t[1]);
             out.get(Journey.Task.WATCH).put(s, n("W_DIE") * (big ? n("S_BOSS") : 1.0));
             out.get(Journey.Task.TALK).put(s, n("W_FLIP") * n("TALK") * t[0] + n("W_BOND"));
         }

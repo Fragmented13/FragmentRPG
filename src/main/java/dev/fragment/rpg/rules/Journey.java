@@ -102,15 +102,19 @@ public final class Journey {
     /** An event: who speaks, what is said, what may be answered. */
     public record Scene(String id, String name, String speaker, List<String> lines, List<Answer> answers) { }
 
-    /** An answer: open, or why not; rolls: a check at dc (opposed: against their roll); fits: seats that roll two; canHelp; best: a good roller. */
-    public record Answer(String text, boolean open, String why, boolean rolls, int dc, boolean opposed, List<Integer> fits,
-                         List<Integer> canHelp, int best) { }
+    /**
+     * An answer: open, or why not; does: what it does, in one or two plain sentences, with best rolling; more: the second look at a roll (the
+     * best, a near miss, who rolls two, what help is); rolls: a check at dc (opposed: against their roll); fits: seats that roll two;
+     * canHelp; best: a good roller. For another roller: {@link #does}, {@link #more}.
+     */
+    public record Answer(String text, boolean open, String why, String does, List<String> more, boolean rolls, int dc, boolean opposed,
+                         List<Integer> fits, List<Integer> canHelp, int best) { }
 
     /** The camp: heroes still free, the stations, what each did, the trader's goods; last: the boss is in sight. */
     public record Night(List<Sleeper> free, List<Station> stations, List<Done> done, List<Good> goods, int dice, boolean last) { }
 
-    /** What sleeping would make of a hero. */
-    public record Sleeper(int seat, int health, int mended, int flips) { }
+    /** What sleeping would make of a hero, and in words. */
+    public record Sleeper(int seat, int health, int mended, int flips, String line) { }
 
     public record Station(Task task, String name, boolean open, String why, String line, List<Seat> seats) { }
 
@@ -119,7 +123,8 @@ public final class Journey {
 
     public record Done(int seat, Task task, int other, String card) { }
 
-    public record Good(Ware ware, int price, boolean may, String why) { }
+    /** A ware of the trader's: line says what it does. */
+    public record Good(Ware ware, int price, boolean may, String why, String line) { }
 
     /** A lesson's choice: this hero takes a card it holds to rank to. */
     public record Lesson(int seat, String card, int to) { }
@@ -131,7 +136,8 @@ public final class Journey {
     public final Rules k;
     public final RulesData data;
     public final Rng rng;
-    private final RoadBook book = RoadBook.defaults();
+    final RoadBook book = RoadBook.defaults();
+    private final Plain plain = new Plain(this);
     private final Events events = Events.defaults();
     private final Run run;
     private final double scale;
@@ -217,12 +223,12 @@ public final class Journey {
 
     /** What the road keeps: gold and redraws, the deal's pity (-1: that kind was shown), places and events met, bonds, tomorrow's words. */
     private static final class Memory {
-        int gold, redraws, ways, shown, elite, edge = -1;
+        int gold, redraws, ways, shown, elite;
         int[] pity = new int[6];
         final List<String> places = new ArrayList<>(), met = new ArrayList<>(), join = new ArrayList<>();
         final Map<String, Integer> bonds = new LinkedHashMap<>();
         final List<Opening.Start> start = new ArrayList<>();
-        boolean fed, scouted, unseen, caught, late;
+        boolean fed, sharp, scouted, unseen, caught, late;
         int[] pair;
         double price;
 
@@ -232,7 +238,7 @@ public final class Journey {
 
         JsonObject toJson() {
             JsonObject o = new JsonObject();
-            int[] xs = {gold, redraws, ways, shown, elite, edge};
+            int[] xs = {gold, redraws, ways, shown, elite};
             o.add("numbers", wholes(xs));
             o.add("pity", wholes(pity));
             o.add("places", strings(places));
@@ -251,6 +257,7 @@ public final class Journey {
             }
             o.add("start", st);
             o.addProperty("fed", fed);
+            o.addProperty("sharp", sharp);
             o.addProperty("scouted", scouted);
             o.addProperty("unseen", unseen);
             o.addProperty("caught", caught);
@@ -268,7 +275,6 @@ public final class Journey {
             m.ways = xs[2];
             m.shown = xs[3];
             m.elite = xs[4];
-            m.edge = xs[5];
             m.pity = Json.wholes(o.get("pity"), "pity");
             m.places.addAll(RoadBook.strings(o, "places"));
             m.met.addAll(RoadBook.strings(o, "events"));
@@ -278,6 +284,7 @@ public final class Journey {
                 m.start.add(new Opening.Start(Opening.What.valueOf(Json.str(s, "what", "MANA")), Json.whole(s, "seat", 0), Json.num(s, "share", 0)));
             }
             m.fed = Json.flag(o, "fed", false);
+            m.sharp = Json.flag(o, "sharp", false);
             m.scouted = Json.flag(o, "scouted", false);
             m.unseen = Json.flag(o, "unseen", false);
             m.caught = Json.flag(o, "caught", false);
@@ -483,54 +490,46 @@ public final class Journey {
         String sign = w.kind == Kind.PLACE ? book.places.get(w.id).name() : m.signs().get((at + i) % m.signs().size());
         String pay = w.pay == null ? null : book.pays.get(w.pay), find = shown && w.find != null ? book.finds.get(w.find).name() : null;
         String doing = shown && w.doing != null ? book.doing(w.doing).line() : null;
-        List<String> lines = new ArrayList<>();
-        switch (w.kind) {
-            case FIGHT -> lines.add("A fight: " + (int) n("PAY_FIGHT") + " gold and " + pay);
-            case ELITE -> lines.add("A hard fight: " + (int) n("PAY_ELITE") + " gold and " + (find == null ? "a find" : find));
-            case PLACE -> lines.add(book.places.get(w.id).line());
-            case EVENT -> lines.add(shown ? events.event(w.id).name() : "Somebody waits there");
-            case TRADER -> lines.add("A cart: all wares " + pct(n("CART_CUT")) + " cheaper");
-            default -> lines.add("Kneel: a third of your health. Or rob the bowl");
-        }
-        if (shown && w.foes != null) {
-            List<String> all = names(w.foes);
-            all.add(doing);
-            lines.addAll(wrap(all));
-        }
+        String text = switch (w.kind) {
+            case FIGHT -> plain.fight(w.pay);
+            case ELITE -> plain.elite(shown ? w.find : null);
+            case PLACE -> book.places.get(w.id).line();
+            case EVENT -> shown ? events.event(w.id).name() + ". " + String.join(" ", events.event(w.id).text()) : "Somebody waits there and wants something of you.";
+            case TRADER -> plain.cart();
+            default -> plain.shrine();
+        };
         return new Way(w.kind, sign, m.mouth(), pay, shown && w.foes != null ? List.copyOf(w.foes) : null, doing, find,
-                w.kind == Kind.PLACE || shown ? w.id : null, List.copyOf(lines));
-    }
-
-    private static List<String> names(List<Unit> foes) {
-        Map<String, Integer> count = new LinkedHashMap<>();
-        for (Unit f : foes) count.merge((f.affix == null ? "" : f.affix.word + " ") + f.name, 1, Integer::sum);
-        List<String> out = new ArrayList<>();
-        for (Map.Entry<String, Integer> e : count.entrySet()) out.add(e.getValue() > 1 ? e.getValue() + " " + e.getKey() + "s" : e.getKey());
-        return out;
+                w.kind == Kind.PLACE || shown ? w.id : null, broken(text, TEXT));
     }
 
     /** The longest line of a way's, a place's or an event's own words (the model's LINE). */
     static final int TEXT = 48;
 
-    /** Things one after another, as many to a line as fit. */
-    private static List<String> wrap(List<String> all) {
-        List<String> out = new ArrayList<>();
-        StringBuilder b = new StringBuilder();
-        for (int i = 0; i < all.size(); i++) {
-            String x = all.get(i) + (i + 1 < all.size() ? "," : "");
-            if (b.length() > 0 && b.length() + 1 + x.length() > TEXT) {
-                out.add(b.toString());
-                b.setLength(0);
-            }
-            b.append(b.length() == 0 ? "" : " ").append(x);
+    /** A text in lines of this many letters at most, broken between its words, the lines about as long as each other. */
+    private static List<String> broken(String text, int most) {
+        List<String> out = filled(text, most);
+        for (int less = most - 1; out.size() > 1 && less > 20; less--) {
+            List<String> closer = filled(text, less);
+            if (closer.size() > out.size()) break;
+            out = closer;
         }
-        out.add(b.toString());
         return out;
     }
 
-    private static String pct(double share) {
-        return Math.round(share * 100) + "%";
+    private static List<String> filled(String text, int most) {
+        List<String> out = new ArrayList<>();
+        StringBuilder b = new StringBuilder();
+        for (String w : text.split(" ")) {
+            if (b.length() > 0 && b.length() + 1 + w.length() > most) {
+                out.add(b.toString());
+                b.setLength(0);
+            }
+            b.append(b.length() == 0 ? "" : " ").append(w);
+        }
+        out.add(b.toString());
+        return List.copyOf(out);
     }
+
 
     public Meeting meeting() {
         if (step != Step.FIGHT) throw new IllegalStateException("no enemies are met");
@@ -543,14 +542,14 @@ public final class Journey {
         if (stay.id.equals("trader")) {
             for (Ware w : Ware.values()) {
                 String why = sells(w);
-                things.add(new Thing(w.word, wareName(w), "", false, why == null, why, "Buy it for " + price(w) + " gold", 0, 0, price(w)));
+                things.add(new Thing(w.word, wareName(w), "", false, why == null, why, plain.ware(w), 0, 0, price(w)));
             }
-            return new Place(stay.id, "A trader's cart", "All wares are cheaper here.", "What will you take?", "", 0, 0, 0, List.copyOf(things), List.of(), false, false);
+            return new Place(stay.id, "A trader's cart", plain.cart(), "What will you take?", "", 0, 0, 0, List.copyOf(things), List.of(), false, false);
         }
         if (stay.id.equals("shrine")) {
             String why = stay.over ? "The shrine is silent" : null;
-            things.add(new Thing("kneel", "The stone", "", stay.over, !stay.over, why, "Everyone mends " + pct(n("SHRINE")) + " of their health", 0, 0, 0));
-            things.add(new Thing("bowl", "The bowl", "", stay.over, !stay.over, why, (int) n("BOWL") + " gold, and the road gains a die", 0, 0, 0));
+            things.add(new Thing("kneel", "The stone", "", stay.over, !stay.over, why, plain.kneel(), 0, 0, 0));
+            things.add(new Thing("bowl", "The bowl", "", stay.over, !stay.over, why, plain.bowl(), 0, 0, 0));
             return new Place(stay.id, "A shrine", "Kneel, or take what others left.", "Which?", "", 0, 0, 0, List.copyOf(things), List.of(), false, false);
         }
         RoadBook.Place p = book.places.get(stay.id);
@@ -558,11 +557,7 @@ public final class Journey {
             Item it = stay.items.get(i);
             RoadBook.Thing t = p.things().get(i);
             String why = touchable(i);
-            String touch = switch (stay.id) {
-                case "camp" -> "d20: under " + (int) n("QUIET") + " is heard";
-                case "seam" -> "d20: " + (int) n("ROOF") + " or less and the roof answers";
-                default -> i == stay.items.size() - 1 ? "See the road ahead" : "Take what lies here";
-            };
+            String touch = plain.thing(stay.id, t.holds(), Math.max(1, t.need() - it.dug));
             things.add(new Thing(it.id, t.name(), t.where(), it.open, why == null, why, touch, Math.min(it.dug, t.need()), stay.id.equals("seam") ? t.need() : 0, 0));
         }
         return new Place(p.id(), p.name(), p.line(), p.ask(), p.meter(), stay.meter, p.at(), stay.swings, List.copyOf(things), List.copyOf(stay.foes),
@@ -592,7 +587,7 @@ public final class Journey {
         for (Events.Answer a : e.answers()) {
             String why = answerable(a);
             if (a.check() == null) {
-                out.add(new Answer(a.text(), why == null, why, false, 0, false, List.of(), List.of(), -1));
+                out.add(new Answer(a.text(), why == null, why, plain.answer(a, -1), List.of(), false, 0, false, List.of(), List.of(), -1));
                 continue;
             }
             List<Integer> fits = new ArrayList<>(), up = standing();
@@ -600,9 +595,20 @@ public final class Journey {
             int best = roller(a.check());
             List<Integer> help = new ArrayList<>(up);
             help.remove((Integer) best);
-            out.add(new Answer(a.text(), why == null, why, true, a.check().dc(), a.check().opposed(), List.copyOf(fits), fits.contains(best) ? List.of() : List.copyOf(help), best));
+            out.add(new Answer(a.text(), why == null, why, plain.answer(a, best), plain.more(a, best), true, a.check().dc(), a.check().opposed(), List.copyOf(fits), fits.contains(best) ? List.of() : List.copyOf(help), best));
         }
         return new Scene(e.id(), e.name(), e.speaker(), e.text(), List.copyOf(out));
+    }
+
+    /** EVENT: what an answer does if this hero rolls for it, and the second look at it. */
+    public String does(int answer, int roller) {
+        at(Step.EVENT);
+        return plain.answer(events.event(event).answers().get(answer), roller);
+    }
+
+    public List<String> more(int answer, int roller) {
+        at(Step.EVENT);
+        return plain.more(events.event(event).answers().get(answer), roller);
     }
 
     /** A good roller: who fits, with the lowest crit face, the first of equals (the model's ev_roller). */
@@ -627,7 +633,7 @@ public final class Journey {
         return null;
     }
 
-    private List<Integer> standing() {
+    List<Integer> standing() {
         List<Integer> out = new ArrayList<>();
         for (int s = 0; s < party().size(); s++) if (party().get(s).hp > 0) out.add(s);
         return out;
@@ -638,7 +644,7 @@ public final class Journey {
         List<Sleeper> free = new ArrayList<>();
         for (int s : camp.free) {
             Unit u = party().get(s);
-            free.add(new Sleeper(s, u.hp, Math.min(u.maxHp, u.hp + Stats.round(n("SLEEP") * (u.maxHp - u.hp))), u.flips + (int) n("SLEEP_FLIP")));
+            free.add(new Sleeper(s, u.hp, Math.min(u.maxHp, u.hp + Stats.round(n("SLEEP") * (u.maxHp - u.hp))), u.flips + (int) n("SLEEP_FLIP"), plain.task(Task.SLEEP, s)));
         }
         List<Station> stations = new ArrayList<>();
         for (Map.Entry<String, String> e : book.stations.entrySet()) {
@@ -650,32 +656,16 @@ public final class Journey {
                 String not = can(s, t);
                 any |= not == null;
                 if (not != null) why = not;
-                seats.add(new Seat(s, not == null, not, seatLine(s, t), t == Task.TRAIN ? List.copyOf(run.learnable(s)) : List.of()));
+                seats.add(new Seat(s, not == null, not, plain.task(t, s), t == Task.TRAIN ? List.copyOf(run.learnable(s)) : List.of()));
             }
-            stations.add(new Station(t, e.getValue(), any, any ? null : camp.open.contains(t) ? why : "Taken tonight", taskLine(t), List.copyOf(seats)));
+            stations.add(new Station(t, e.getValue(), any, any ? null : camp.open.contains(t) ? why : "Taken tonight", plain.task(t), List.copyOf(seats)));
         }
         List<Good> goods = new ArrayList<>();
-        for (Ware w : Ware.values()) goods.add(new Good(w, price(w), sells(w) == null, sells(w)));
+        for (Ware w : Ware.values()) goods.add(new Good(w, price(w), sells(w) == null, sells(w), plain.ware(w)));
         return new Night(List.copyOf(free), List.copyOf(stations), List.copyOf(camp.done), List.copyOf(goods), run.dice(), stop().stop().equals("boss"));
     }
 
-    private String taskLine(Task t) {
-        return switch (t) {
-            case COOK -> "Every fight tomorrow starts with " + pct(k.START_MANA + n("COOK")) + " mana";
-            case TRAIN -> "The next step of a card this hero holds";
-            case SHARPEN -> "First blow of each fight: the higher of two dice";
-            case SCOUT -> "Forks show all. The first enemies do not see you";
-            case WATCH -> "The road gains no die tonight";
-            case TALK -> "Each turns one of the other's dice in every fight";
-            default -> "Mend, and one flip more tomorrow";
-        };
-    }
 
-    private String seatLine(int s, Task t) {
-        if (t == Task.TRAIN) return run.learnable(s).isEmpty() ? "No card with a next step" : String.join(", ", run.learnable(s));
-        if (t == Task.COOK) return "Costs a food (" + run.supplies.food + " left)";
-        return taskLine(t);
-    }
 
     /** May this hero take this task now? Null, or why not. */
     private String can(int seat, Task t) {
@@ -736,12 +726,13 @@ public final class Journey {
         lines.clear();
         die = null;
         int[] was = visible();
+        Stay here = stay;
         call.run();
         notes();
         int[] now = visible();
         List<Change> changes = new ArrayList<>();
         for (int i = 0; i < now.length; i++) {
-            if (was[i] == now[i]) continue;
+            if (was[i] == now[i] || (i == 6 || i == 7) && (here == null || stay != here)) continue;    // a place's meter and swings: within one stay
             changes.add(i < 8 ? new Change(OWN[i], -1, was[i], now[i]) : new Change(EACH[(i - 8) % 4], (i - 8) / 4, was[i], now[i]));
         }
         return new Told(fit(lines), die, List.copyOf(changes));
@@ -752,7 +743,8 @@ public final class Journey {
 
     /** Four lines at most: while there are more, the two neighbours that are shortest together become one line. */
     private static List<String> fit(List<String> all) {
-        List<String> out = new ArrayList<>(all);
+        List<String> out = new ArrayList<>();
+        for (String s : all) out.addAll(broken(s, LINE));
         while (out.size() > 4) {
             int at = 0;
             for (int i = 1; i + 1 < out.size(); i++) {
@@ -762,6 +754,12 @@ public final class Journey {
             out.set(at, out.get(at) + " " + out.remove(at + 1));
         }
         return List.copyOf(out);
+    }
+
+    /** How many noises were heard with this one, while there is one to spare. */
+    private String noise() {
+        int most = book.places.get(stay.id).at();
+        return stay.meter + 1 < most ? " " + (stay.meter + 1) + " of " + most + " noises." : "";
     }
 
     /** On the end of the last line, where it still fits; else a line of its own. */
@@ -782,7 +780,7 @@ public final class Journey {
     // ================================================================================= what comes into sight
 
     /** The stop the band walks to comes into sight. */
-    private void sight() {
+    void sight() {
         String s = stop().stop();
         if (s.equals("scene")) {                // day 3's first: a place, or an event while one is left
             boolean place = rng.unit() < n("SCENE_PLACE");
@@ -865,11 +863,13 @@ public final class Journey {
         for (int i = 0; i < r.elite; i++) Run.affix(k, p.foes, rng, 0);
         boolean die = run.dungeon(st, p.foes);
         p.doing = doing == null && (kind == Kind.FIGHT || kind == Kind.ELITE) ? doing() : doing;
-        p.unseen = r.unseen;
-        p.caught = (r.caught || die) && !p.unseen;
+        // both words wait for the road's next pack: a mini-boss and a boss always stand in sight and see the band come
+        boolean big = kind == Kind.MINI || kind == Kind.BOSS;
+        p.unseen = r.unseen && !big;
+        p.caught = (r.caught || die) && !p.unseen && !big;
         r.join.clear();
         r.elite = 0;
-        r.unseen = r.caught = false;
+        if (!big) r.unseen = r.caught = false;
         boolean plain = kind == Kind.FIGHT;
         for (Unit f : p.foes) plain &= f.affix == null;
         p.weak = plain && weight(p.foes, party()) < n("SCATTER");
@@ -946,7 +946,7 @@ public final class Journey {
                 int pay = Stats.round(n("SCATTER_PAY") * n("PAY_FIGHT"));
                 r.gold += pay;
                 say("  they scatter: gold +" + pay);
-                line("They scatter. " + pay + " gold.");
+                line("They run, and leave " + pay + " gold.");
                 payMore(p);
                 picks(Then.PASSED);
                 return;
@@ -961,8 +961,8 @@ public final class Journey {
         struck = how == Met.AMBUSH ? foe : -1;
         striker = how == Met.AMBUSH ? seat : -1;
         step = Step.FIGHT;
-        if (how == Met.AMBUSH) line("You strike first." + (foe >= 0 ? " The " + p.foes.get(foe).name + " staggers." : ""));
-        else line(how == Met.CAUGHT ? p.caught ? "They were waiting. They act first." : "They have you. They act first." : "They see you.");
+        if (how == Met.AMBUSH) line("You strike first." + (foe >= 0 ? " The " + p.foes.get(foe).name + " reels: its next roll is weak." : ""));
+        else line(how == Met.CAUGHT ? p.caught ? "They were lying in wait. They strike first." : "They are awake, and strike first." : "They see you. Everyone rolls for who goes first.");
     }
 
     // ================================================================================= a fight
@@ -975,8 +975,7 @@ public final class Journey {
         List<Opening.Start> start = new ArrayList<>(r.start);
         r.start.clear();
         List<Unit> p = party();
-        if (r.fed) for (int s : standing()) start.add(new Opening.Start(Opening.What.MANA, s, n("COOK")));
-        if (r.edge >= 0) start.add(new Opening.Start(Opening.What.EDGE, r.edge, 0));
+        if (r.sharp) for (int s : standing()) if (p.get(s).hero) start.add(new Opening.Start(Opening.What.EDGE, s, 0));
         flipsBefore = new int[p.size()];
         for (int s = 0; s < flipsBefore.length; s++) flipsBefore[s] = p.get(s).flips;
         if (r.pair != null) for (int s : r.pair) {      // the friend turns one of its dice: a flip that lasts this fight
@@ -1010,9 +1009,16 @@ public final class Journey {
             for (Unit u : party()) {                // the fallen are helped up, and that is all
                 if (u.hp > 0) continue;
                 u.hp = Stats.round(k.GETUP * u.maxHp);
-                up.add(u.name);
+                up.add("the " + u.name);
             }
             boolean big = p.kind == Kind.MINI || p.kind == Kind.BOSS;
+            String meal = null;
+            if (r.fed && p.kind != Kind.BOSS) {         // a boss leaves a feast: the meal keeps for the day after
+                r.fed = false;
+                meal = plain.mends(n("COOK"), standing());
+                for (Unit u : party()) u.hp = Math.min(u.maxHp, u.hp + Stats.round(n("COOK") * u.maxHp));
+                if (log != null) say("  the meal: " + health());
+            }
             run.teach(f, big);
             notes();
             if (k.CARDS != 0 && big && k.EVOLVE != 0) minutes += n("T_EVOLVE");
@@ -1020,22 +1026,27 @@ public final class Journey {
             r.gold += pay;
             say("  gold +" + pay);
             int food = !big ? 0 : (int) n(p.kind == Kind.MINI ? "FOOD_MINI" : "FOOD_BOSS");
-            line("Won. " + pay + " gold" + (food == 0 ? "" : food == 1 ? " and a food" : " and " + food + " food") + ".");
-            if (!up.isEmpty()) line("Helped up: " + String.join(", ", up) + ".");
+            List<String> won = new ArrayList<>(List.of(pay + ("gold".equals(p.pay) ? (int) n("N_GOLD") : 0) + " gold"));
+            if ("food".equals(p.pay)) food += (int) n("N_FOOD");
+            if (food > 0) won.add(food + " food");
+            if ("potion".equals(p.pay)) won.add((int) n("N_POTION") + " potions");
+            line("You win " + Plain.all(won) + ".");
+            if (!up.isEmpty()) line(Plain.capital(Plain.all(up)) + (up.size() == 1 ? " gets" : " get") + " up again.");
+            if (meal != null) line("The meal: " + Character.toLowerCase(meal.charAt(0)) + meal.substring(1));
             payMore(p);
-            if (big) word(Word.of("food", food), -1, -1);
+            if (big) word(Word.of("food", (int) n(p.kind == Kind.MINI ? "FOOD_MINI" : "FOOD_BOSS")), -1, -1);
             for (Word w : p.spoils) word(w, -1, -1);
             picks(Then.PASSED);
         });
     }
 
-    /** What was shown at the mouth: a fork's fight's one thing more, an elite's find. */
+    /** What was shown at the mouth: a fork's fight's one thing more, an elite's find and its lesson. */
     private void payMore(Pack p) {
         if (p.pay != null) {
-            word(p.pay.equals("gold") ? Word.of("gold", (int) n("X_PURSE")) : Word.of(p.pay, 1), -1, -1);
-            if (!p.pay.equals("lesson")) line("And " + book.pays.get(p.pay) + ".");
+            word(Word.of(p.pay, (int) n("N_" + p.pay.toUpperCase(java.util.Locale.ROOT))), -1, -1);
         }
         if (p.find != null) word(Word.of("find", 0).drawn(p.find), -1, -1);
+        if (p.kind == Kind.ELITE && n("E_LESSON") > 0) word(Word.of("lesson", (int) n("E_LESSON")), -1, -1);
     }
 
     private void lost() {
@@ -1118,20 +1129,22 @@ public final class Journey {
         if (at >= stops()) {
             step = Step.OVER;
             won = true;
-            line("The last boss is down.");
+            line("The last boss is down. The run is won.");
         } else if (was.stop().equals("boss")) {     // its hall is the band's: a rest that costs nothing, then the next land's gate
             back(n("FEAST"));
             run.dice(0);
             if (log != null) say("  a feast: " + health());
-            line("A feast. Everyone is whole again.");
+            line("A feast: everyone is whole again, flips and all.");
             line(book.lands.get(land() - 1).gate());
             grow();
             picks(Then.GATE);
         } else if (was.day() != stop().day()) {     // dusk
-            back(n(r.late ? "LATE" : "DUSK"));
-            line(r.late ? "Late, the fire is lit." : "Dusk. The fire is lit.");
-            r.late = r.fed = r.scouted = false;
-            r.edge = -1;
+            double share = n(r.late ? "LATE" : "DUSK");
+            int mend = 0;
+            for (Unit u : party()) mend += Stats.round(share * (u.maxHp - u.hp));
+            back(share);
+            line((r.late ? "You reach the fire late." : "Dusk.") + (mend == 0 ? " The fire is lit." : " The fire gives " + (r.late ? "only " : "") + mend + " health back between you."));
+            r.late = r.fed = r.sharp = r.scouted = false;
             r.pair = null;
             grow();
             picks(Then.NIGHT);
@@ -1162,7 +1175,7 @@ public final class Journey {
         for (int s = 0; s < flips.length; s++) party().get(s).flips = flips[s];
         minutes += k.MIN_LEVELUP;
         notes();
-        tail("Level " + level + ".");
+        tail("You reach level " + level + ".");
     }
 
     // ================================================================================= the picks
@@ -1267,28 +1280,29 @@ public final class Journey {
         String more = "", what = null;
         switch (task) {
             case SLEEP -> {
+                int was = p.hp;
                 p.hp = Math.min(p.maxHp, p.hp + Stats.round(n("SLEEP") * (p.maxHp - p.hp)));
                 p.flips += (int) n("SLEEP_FLIP");
+                what = p.hp > was ? " sleeps and gets " + (p.hp - was) + " health back." : " sleeps.";
                 more = " (" + p.hp + "/" + p.maxHp + ", flips " + p.flips + ")";
-                what = " sleeps.";
             }
             case COOK -> {
                 run.supplies.food--;
                 r.fed = true;
-                what = " cooks. Tomorrow you start with more mana.";
+                what = " cooks a meal for tomorrow's road.";
             }
             case TRAIN -> learned(seat, card);
             case SHARPEN -> {
-                r.edge = seat;
-                what = " sharpens a blade.";
+                r.sharp = true;
+                what = " sharpens every blade.";
             }
             case SCOUT -> {
                 r.scouted = r.unseen = true;
-                what = " goes to look at tomorrow's road.";
+                what = " goes ahead to look at tomorrow's road.";
             }
             case WATCH -> {
                 camp.watched = true;
-                what = " keeps watch. The road gains no die.";
+                what = " keeps watch, so the road gains no die.";
             }
             case TALK -> {
                 camp.free.remove((Integer) other);
@@ -1310,8 +1324,8 @@ public final class Journey {
             for (int s : List.copyOf(camp.free)) sent(s, Task.SLEEP, -1, null);
             for (Unit p : party()) if (!p.hero) p.hp = Math.min(p.maxHp, p.hp + Stats.round(n("SLEEP") * (p.maxHp - p.hp)));
             if (!camp.watched) run.dice(run.dice() + (int) n("DIE"));
+            line(camp.watched ? "Dawn. Thanks to the watch the road gains no die." : "Dawn. " + Plain.dice((int) n("DIE")));
             camp = null;
-            line("Dawn.");
             sight();
         });
     }
@@ -1319,7 +1333,7 @@ public final class Journey {
     // ================================================================================= the trader, the potions
 
     private static String wareName(Ware w) {
-        return w == Ware.POTION ? "A potion" : w == Ware.FOOD ? "A food" : "A new draw";
+        return w == Ware.POTION ? "A potion" : w == Ware.FOOD ? "A food" : "A torn page";
     }
 
     /** What a ware costs here and now: the cart's are CART_CUT cheaper, and an event's word cuts one visit's prices. */
@@ -1368,9 +1382,10 @@ public final class Journey {
         if (run.supplies.potions <= 0 || p.hp <= 0) throw new IllegalArgumentException("nothing to drink");
         return tell(() -> {
             run.supplies.potions--;
+            int was = p.hp;
             p.hp = Math.min(p.maxHp, p.hp + Stats.round(k.POTION * p.maxHp));
             say("  " + p.name + " drinks (" + p.hp + "/" + p.maxHp + ")");
-            line(the(seat) + " drinks a potion.");
+            line(the(seat) + " drinks a potion and gets " + (p.hp - was) + " health back.");
         });
     }
 
@@ -1517,7 +1532,7 @@ public final class Journey {
             stay.up = longWay;
             if (longWay) r.late = true;
             say("    the " + (longWay ? "long" : "short") + " way up");
-            line(longWay ? "The long way. You will be late at the fire." : "The short way. Mind the gaps.");
+            line(longWay ? "The long way is safe, but you reach tonight's fire late." : "The short way is quick. Mind the gaps.");
         });
     }
 
@@ -1528,11 +1543,12 @@ public final class Journey {
         return tell(() -> {
             boolean ruin = stay.id.equals("ruin");
             Unit p = party().get(seat);
+            int was = p.hp;
             if (ruin) {
                 p.hp = Math.max(1, p.hp - Stats.round(n("FALL") * p.maxHp));
                 say("    " + p.name + " falls (" + p.hp + "/" + p.maxHp + ")");
             }
-            line(the(seat) + (ruin ? " falls." : " steps on a branch."));
+            line(the(seat) + (ruin ? " falls and loses " + (was - p.hp) + " health." : " steps on a branch.") + noise());
             heard(ruin ? "a fall" : "a careless step");
         });
     }
@@ -1565,7 +1581,7 @@ public final class Journey {
                 die = new Die(seat, List.copyOf(faces), kept, 0, 0, 0, kept < n("QUIET") ? "heard" : "quiet");
                 opened(it);
                 if (kept < n("QUIET")) {
-                    line("The lid creaks.");
+                    line("The lid creaks." + noise());
                     heard("the lid");
                 }
             }
@@ -1575,9 +1591,10 @@ public final class Journey {
                 if (d <= n("ROOF")) {
                     say("    " + u.name + " strikes " + it.id + ": rolls " + d);
                     die = new Die(seat, List.of(d), d, 0, 0, 0, "roof");
-                    line("The roof answers.");
                     if (!heard("the roof")) {
+                        int was = u.hp;
                         u.hp = Math.max(1, u.hp - Stats.round(n("STONES") * u.maxHp));
+                        line("Stones fall, and " + the(seat).replace("The ", "the ") + " loses " + (was - u.hp) + " health.");
                         say("    stones on " + u.name + " (" + u.hp + "/" + u.maxHp + ")");
                     }
                     return;
@@ -1598,20 +1615,20 @@ public final class Journey {
         say("    " + it.id + ": " + Word.told(it.holds));
         for (Word w : it.holds) {
             word(w, -1, -1);
-            if (w.d().equals("gold")) line(w.n() + " gold.");
-            else if (w.d().equals("view")) line("You see the road ahead. The next enemies will not see you.");
+            if (w.d().equals("gold")) line("You take " + w.n() + " gold.");
+            else if (w.d().equals("view")) line("You see the next fork. The next pack will not see you.");
         }
     }
 
     private void shrine(String thing) {
         stay.over = true;
         if (thing.equals("kneel")) {
+            line(plain.kneel());
             word(new Word("heal", 0, n("SHRINE"), "each", null, List.of()), -1, -1);
-            line("Everyone mends " + pct(n("SHRINE")) + ".");
         } else {
             word(Word.of("gold", (int) n("BOWL")), -1, -1);
             word(Word.of("dice", (int) n("BOWL_DIE")), -1, -1);
-            line((int) n("BOWL") + " gold. The road gains a die.");
+            line(plain.bowl());
         }
         if (log != null) say("  shrine: " + thing + " | " + health());
     }
@@ -1662,8 +1679,8 @@ public final class Journey {
             for (Map.Entry<String, Integer> x : a.pay().entrySet()) word(Word.of(x.getKey(), -x.getValue()), -1, -1);
             if (c == null) {
                 say("  " + e.id() + ": " + a.id() + " -> " + Word.told(a.does()));
+                plain.does(a.does(), -1, -1, true).forEach(this::line);
                 for (Word w : a.does()) word(w, -1, -1);
-                told(a.does(), "Done. ");
                 picks(Then.PASSED);
                 return;
             }
@@ -1676,43 +1693,11 @@ public final class Journey {
             say("  " + e.id() + ": " + a.id() + ", " + party().get(roller).name + " rolls " + faces.stream().map(String::valueOf).collect(java.util.stream.Collectors.joining("/"))
                     + (helper >= 0 ? " +" + small + " (" + party().get(helper).name + ")" : "") + ", needs " + need + ": " + Events.DEGREES.get(deg) + " -> " + Word.told(words));
             die = new Die(roller, List.copyOf(faces), kept, k.BONUS, small, need + k.BONUS, Events.DEGREES.get(deg));
+            line(List.of("It goes badly.", "It only just works.", "It works.", "It could not go better.").get(deg));
+            plain.does(words, roller, deg <= Dice.GRAZE ? helper : -1, true).forEach(this::line);
             for (Word w : words) word(w, roller, deg <= Dice.GRAZE ? helper : -1);
-            told(words, List.of("It goes badly. ", "It just works. ", "It works. ", "It could not go better. ").get(deg));
             picks(Then.PASSED);
         });
-    }
-
-    /** What words did, for the screen. */
-    private void told(List<Word> words, String first) {
-        List<String> out = new ArrayList<>();
-        for (Word w : words) {
-            String who = "each".equals(w.who()) ? " for all" : "";
-            out.add(switch (w.d()) {
-                case "gold" -> (w.n() > 0 ? "+" : "") + w.n() + " gold";
-                case "food" -> (w.n() > 0 ? "+" : "") + w.n() + " food";
-                case "potion" -> "+" + w.n() + (w.n() == 1 ? " potion" : " potions");
-                case "heal" -> "+" + pct(w.share()) + " health" + who;
-                case "hurt" -> "-" + pct(w.share()) + " health" + who;
-                case "mana" -> pct(w.share()) + " mana next fight" + who;
-                case "flip" -> "+" + w.n() + (w.n() == 1 ? " flip" : " flips") + who;
-                case "dice" -> w.n() > 0 ? "the road gains " + (w.n() == 1 ? "a die" : w.n() + " dice") : "the road loses " + (w.n() == -1 ? "a die" : -w.n() + " dice");
-                case "ways" -> "the next " + w.n() + " forks show a way more";
-                case "caught" -> "the next enemies lie in wait";
-                case "unseen" -> "the next enemies will not see you";
-                case "elite" -> "an elite waits ahead";
-                case "join" -> "a " + w.name() + " will join your enemies";
-                case "edge" -> "the first blow next fight: two dice" + who;
-                case "status" -> ("chill".equals(w.name()) ? "chilled" : "staggered") + " next fight" + who;
-                case "redraw" -> "+1 new draw";
-                case "lesson" -> "a lesson";
-                case "price" -> "the next trader is " + pct(w.share()) + " cheaper";
-                case "late" -> "you will be late at the fire";
-                default -> null;
-            });
-        }
-        out.removeIf(java.util.Objects::isNull);
-        line(first.strip());
-        for (String s : out) line(Character.toUpperCase(s.charAt(0)) + s.substring(1) + ".");
     }
 
     // ================================================================================= the words
@@ -1730,7 +1715,7 @@ public final class Journey {
             case "find" -> {
                 RoadBook.Find f = book.finds.get(w.name() != null ? w.name() : find());
                 say("    a find: " + f.id());
-                line("You find " + f.name() + ".");
+                line("You find " + plain.found(f.id()) + ".");
                 for (Word x : f.does()) word(x, -1, -1);
             }
             case "view" -> {
@@ -1768,7 +1753,7 @@ public final class Journey {
             case "lesson" -> {
                 if (lessons().isEmpty()) {          // nobody holds a card with a next step: a potion instead
                     word(Word.of("potion", 1), -1, -1);
-                    line("Nobody can learn yet: a potion instead.");
+                    line("Nobody holds a card that can grow yet: a potion instead.");
                 } else {
                     lessons += w.n();
                 }
@@ -1777,10 +1762,11 @@ public final class Journey {
             case "pay_or" -> {
                 if (r.gold >= w.n()) {
                     r.gold -= w.n();
-                    line("It costs you " + w.n() + " gold.");
+                    line("You lose " + w.n() + " gold.");
                 } else {
-                    for (Word x : w.orElse()) word(x, seat, helper);
                     line("You cannot pay.");
+                    plain.does(w.orElse(), seat, helper, true).forEach(this::line);
+                    for (Word x : w.orElse()) word(x, seat, helper);
                 }
             }
             default -> throw new IllegalStateException("no word is " + w.d());
