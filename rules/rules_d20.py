@@ -1144,7 +1144,9 @@ def trades():
 
 def seen_turns(u, s):
     """The turns of a skill's keyword as the simulated player values it: with CARDS its holder's (a card's longer Burn
-    or Chill), else the skill's own, as the model has always played it."""
+    or Chill), else the skill's own, as the model has always played it. (GROWTH: of an endless one, four.)"""
+    if D["GROWTH"]:
+        return min(G.BURN_LEFT, sparam(u, s, "turns"))
     return sparam(u, s, "turns") if D["CARDS"] else s["turns"]
 
 
