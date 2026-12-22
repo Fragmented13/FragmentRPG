@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.fragment.rpg.rules.growth.Growth;
+import dev.fragment.rpg.rules.growth.Grown;
 import dev.fragment.rpg.rules.sim.Fixtures;
 import dev.fragment.rpg.stage.Words;
 
@@ -25,9 +27,17 @@ import org.junit.jupiter.api.Test;
  * written by tools/words_fixture.py from rules/tools/check_words.py).
  */
 class WordsNumbersTest {
-    private final Rules k = Rules.play();
+    private final Rules k = played();
     private final RulesData data = RulesData.defaults();
+    private final Growth growth = Growth.defaults(data);
     private final Words words = Words.defaults();
+
+    /** The played set with growth's second version on, as the model's tool has it. */
+    private static Rules played() {
+        Rules k = Rules.play().copy();
+        k.set("GROWTH", 2);
+        return k;
+    }
 
     private static JsonObject fixture() throws IOException {
         return JsonParser.parseString(Files.readString(Fixtures.root().resolve("rules/results/words_level5.json"), StandardCharsets.UTF_8)).getAsJsonObject();
@@ -35,41 +45,49 @@ class WordsNumbersTest {
 
     private Map<String, Unit> heroes(int level) {
         Map<String, Unit> out = new LinkedHashMap<>();
-        for (String c : new String[]{"Tank", "Warrior", "Mage", "Healer", "Ranger"}) out.put(c, Unit.hero(k, data.hero(c), level));
-        return out;
-    }
-
-    /**
-     * The fixture's heroes: this Java's own at that level, given the model's four numbers of a hero (Power, Magic, health and mana, which
-     * are held to the model elsewhere, line for line, and may be a merge behind here). What every hit is times must be the same.
-     */
-    private Map<String, Unit> theirs(JsonObject f) {
-        Map<String, Unit> out = heroes(f.get("level").getAsInt());
-        for (Map.Entry<String, JsonElement> e : f.getAsJsonObject("heroes").entrySet()) {
-            JsonObject h = e.getValue().getAsJsonObject();
-            Unit u = out.get(e.getKey());
-            u.maxHp = h.get("hp").getAsInt();
-            u.maxMana = h.get("mana").getAsDouble();
-            u.power = h.get("power").getAsDouble();
-            u.magic = h.get("magic").getAsDouble();
-            assertEquals(h.get("out").getAsDouble(), u.out, 1e-6, e.getKey() + ": what its level adds to a hit");
-            assertEquals(h.get("flow").getAsDouble(), u.flow, 1e-6, e.getKey() + ": a turn's mana");
+        for (String c : new String[]{"Tank", "Warrior", "Mage", "Healer", "Ranger"}) {
+            Unit u = Unit.hero(k, data.hero(c), level);
+            Grown.put(k, growth, u, null);                      // what its level gives it with growth on, and no form or card yet
+            out.put(c, u);
         }
         return out;
     }
 
-    /** The move a text's own numbers are of: the evolution's, as the model has it; null where these rules have no such kind of move (its text then has no number of a move's). */
-    private static Skill move(JsonElement m) {
-        if (m.isJsonNull()) return null;
-        String kind = m.getAsJsonObject().get("kind").getAsString();
-        for (Skill.Kind k : Skill.Kind.values()) if (k.name().equalsIgnoreCase(kind)) return new Skill(m.getAsJsonObject());
-        return null;
+    /** The heroes the texts are filled for are the model's, number for number. */
+    @Test
+    void theHeroesAreTheModels() throws IOException {
+        JsonObject f = fixture();
+        Map<String, Unit> mine = heroes(f.get("level").getAsInt());
+        for (Map.Entry<String, JsonElement> e : f.getAsJsonObject("heroes").entrySet()) {
+            JsonObject h = e.getValue().getAsJsonObject();
+            Unit u = mine.get(e.getKey());
+            assertEquals(h.get("power").getAsDouble(), u.power, 1e-6, e.getKey() + ": Power");
+            assertEquals(h.get("magic").getAsDouble(), u.magic, 1e-6, e.getKey() + ": Magic");
+            assertEquals(h.get("hp").getAsInt(), u.maxHp, e.getKey() + ": health");
+            assertEquals(h.get("mana").getAsDouble(), u.maxMana, 1e-6, e.getKey() + ": mana");
+            assertEquals(h.get("out").getAsDouble(), u.out, 1e-6, e.getKey() + ": what its level adds to a hit");
+            assertEquals(h.get("flow").getAsDouble(), u.flow, 1e-6, e.getKey() + ": a turn's mana");
+        }
+    }
+
+    /**
+     * The move a text's own numbers are of, as this Java makes it: an evolution's own, never the plain spell's; what growth makes of a
+     * plain spell; today's move; null for a text that belongs to none.
+     */
+    private Skill move(String section, String name, JsonObject t) {
+        if (t.get("move").isJsonNull()) return null;
+        String base = t.getAsJsonObject("move").get("name").getAsString(), cls = t.get("cls").getAsString();
+        return switch (section) {
+            case "forms" -> growth.move(base, Map.of(base, name), Map.of(), cls);
+            case "bases" -> growth.move(base, Map.of(), Map.of(), cls);
+            default -> data.skill(base);
+        };
     }
 
     @Test
     void everyTextHasTheModelsNumbers() throws IOException {
         JsonObject f = fixture();
-        Map<String, Unit> heroes = theirs(f);
+        Map<String, Unit> heroes = heroes(f.get("level").getAsInt());
         List<String> off = new ArrayList<>();
         int n = 0;
         for (JsonElement e : f.getAsJsonArray("texts")) {
@@ -88,7 +106,7 @@ class WordsNumbersTest {
             n++;
             if (t.get("cls").isJsonNull()) continue;                                            // an enemy's: the model fills none
             Unit u = heroes.get(t.get("cls").getAsString());
-            Skill s = move(t.get("move"));
+            Skill s = move(section, name, t);
             String mine = name.equals("Guard") ? Words.plain(words.guard(k, u)) : words.fill(k, u, s, text), theirs = t.get("filled").getAsString();
             if (!mine.equals(theirs)) off.add(section + " " + name + ":\n   ours  " + mine + "\n   model " + theirs);
             assertEquals(mine, name.equals("Guard") ? mine : Words.plain(words.marked(k, u, s, text)), name + ": marked, it reads the same");

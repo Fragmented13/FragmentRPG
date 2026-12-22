@@ -741,9 +741,7 @@ class UiMarkupTest {
     /** The journey's picks (a card and its new draw, an evolution, a lesson's hero and card) are drawn as the road's questions are. */
     @Test
     void theJourneysPicksAreDrawn() throws Exception {
-        Kit kit = Kit.load();
         Set<String> ids = ids();
-        Look look = Look.load();
         Rules k = Rules.play();
         RulesData d = RulesData.defaults();
         java.util.Set<String> asked = new java.util.TreeSet<>();
@@ -760,7 +758,7 @@ class UiMarkupTest {
                     check(cmd, ids, "the journey's picks, " + road.ask() + ", " + raised + " raised");
                 }
                 for (dev.fragment.rpg.stage.Road.Choice c : road.choices()) {
-                    assertTrue(c.lines().size() <= BattleHud.CARD_LINES, c.title() + ": " + c.lines().size() + " lines");
+                    assertFalse(Roadside.says(c).isEmpty(), c.title() + " says nothing");
                     assertTrue(kit.has(c.picture().startsWith(dev.fragment.rpg.stage.Road.SKILL) ? Roadside.piece(kit, look, c) : look.roadPiece(c.picture())), c.picture());
                 }
             };

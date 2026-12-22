@@ -330,6 +330,7 @@ final class Deck {
             case CHILL -> "chilled";
             case STAGGER -> "staggered";
             case BUFFET -> "exposed";
+            case DAZZLE -> "dazzled";
         };
     }
 

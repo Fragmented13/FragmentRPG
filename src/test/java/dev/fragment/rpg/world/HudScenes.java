@@ -66,6 +66,10 @@ public final class HudScenes {
         String[] band = {"Tank", "Warrior", "Mage", "Healer"}, four = {"Zombie", "Ghoul", "Trork Warrior", "Skeleton Archer"};
         l.add(new Named("turn_mage", turn("turn_mage", band, four, 3, "Mage", 1, false)));
         l.add(new Named("turn_healer", turn("turn_healer", band, four, 3, "Healer", 0, false)));
+        l.add(new Named("turn_four", four()));
+        l.add(new Named("card_plain", spell(null, true)));
+        l.add(new Named("card_poor", spell(null, false)));
+        for (String[] f : new String[][]{{"Mage", "Fireball", "Meteor"}, {"Mage", "Frost Bolt", "Avalanche"}, {"Ranger", "Piercing Shot", "Stormshaft"}}) l.add(new Named("card_" + f[2].toLowerCase(java.util.Locale.ROOT), evolved(f[0], f[1], f[2])));
         l.add(new Named("small_print", turn("small_print", band, four, 9, "Mage", 3, true)));
         l.add(new Named("turn_high", turn("turn_high", band, new String[]{"Aberrant Brute", "Trork Chieftain", "Trork Doctor Witch", "Skeleton Archer", "Wolf"}, 13, "Warrior", 2, false)));
         l.add(new Named("refused", refused()));
@@ -116,6 +120,11 @@ public final class HudScenes {
         Skill raised;
 
         Moment(String scene, String[] band, String[] enemies, int level, String who, int seed) {
+            this(scene, band, enemies, level, who, seed, 4);
+        }
+
+        /** after: how many turns are played before it. */
+        Moment(String scene, String[] band, String[] enemies, int level, String who, int seed, int after) {
             List<Unit> mine = new ArrayList<>(), theirs = new ArrayList<>();
             for (String c : band) mine.add(Unit.hero(k, data.hero(c), level));
             dev.fragment.rpg.rules.Stage at = dev.fragment.rpg.rules.Run.plan(k).get(Math.min(26, Math.max(0, 2 * level - 5)));
@@ -124,14 +133,14 @@ public final class HudScenes {
             SimPlayer sim = new SimPlayer(k, data);
             Unit u = fight.advance();
             int turns = 0;
-            while (u != null && (!u.name.equals(who) || fight.asks() != Fight.Ask.ORDER || turns < 4)) {
+            while (u != null && (!u.name.equals(who) || fight.asks() != Fight.Ask.ORDER || turns < after)) {
                 turns++;
                 Plays.answer(fight, sim, u);
                 u = fight.advance();
             }
             if (u == null) throw new IllegalStateException(scene + ": the fight ended before " + who + " had to choose again");
             acting = u;
-            round = 2;
+            round = after == 0 ? 1 : 2;
             StageTable.Stood st = StageTable.stand(look, band, enemies, look.ranks());
             List<Unit> mineLeft = new ArrayList<>(mine);
             JsonArray bodies = new JsonArray();
@@ -254,6 +263,58 @@ public final class HudScenes {
         m.over(cmd);
         m.choose(cmd, cell, small, null);
         BattleHud.ribbon(cmd, kit, null, null, null);
+        return cmd;
+    }
+
+    /** The first round of a fight, everybody up: what each enemy has shown, one of them alight and one shielded; a spell raised that is good against some. */
+    private UICommandBuilder four() {
+        Moment m = new Moment("turn_four", new String[]{"Tank", "Warrior", "Mage", "Healer"}, new String[]{"Zombie", "Ghoul", "Trork Warrior", "Skeleton Archer"}, 5, "Mage", 4, 0);
+        m.acting.mana = Math.max(m.acting.mana, 30);
+        m.foes.get(1).marks.add("burn");
+        m.foes.get(2).marks.add("stagger");
+        m.foes.get(2).marks.add("chill");
+        UICommandBuilder cmd = start();
+        m.raised = Deck.skillAt(m.acting, 1);
+        m.panels(cmd, null);
+        m.over(cmd);
+        m.choose(cmd, 1, false, null);
+        BattleHud.ribbon(cmd, kit, null, null, null);
+        return cmd;
+    }
+
+    /** A level 5 Mage's Fireball on the card alone, with the mana for it or without. */
+    private UICommandBuilder spell(String form, boolean mana) {
+        Rules k = Rules.play();
+        Unit u = Unit.hero(k, data.hero("Mage"), 5);
+        u.mana = mana ? 40 : 6;
+        return raised(k, u, 1);
+    }
+
+    /** A spell evolved: its form's picture, name and words, with the numbers of the form's own move (growth 2, as Growth makes it). */
+    private UICommandBuilder evolved(String cls, String spell, String form) {
+        Rules k = Rules.play().copy();
+        k.set("GROWTH", 2);
+        if (cls.equals("Ranger")) k.set("RANGER", 1);
+        Unit u = Unit.hero(k, data.hero(cls), 9);
+        dev.fragment.rpg.rules.growth.Grown.Taken taken = new dev.fragment.rpg.rules.growth.Grown.Taken();
+        taken.forms.put(spell, form);
+        dev.fragment.rpg.rules.growth.Grown.put(k, dev.fragment.rpg.rules.growth.Growth.defaults(data), u, taken);
+        u.mana = u.maxMana;
+        for (int i = 0; i < u.kit.size(); i++) if (u.kit.get(i).name.equals(spell)) return raised(k, u, i);
+        throw new IllegalStateException(cls + " has no " + spell);
+    }
+
+    private UICommandBuilder raised(Rules k, Unit u, int cell) {
+        Deck deck = new Deck(k, Actions.defaults(), look, kit);
+        List<Unit> foes = new ArrayList<>();
+        for (String e : new String[]{"Zombie", "Trork Warrior"}) foes.add(Unit.enemy(k, data.enemy(e), dev.fragment.rpg.rules.Run.plan(k).get(8), k.NORMAL, false, 1));
+        UICommandBuilder cmd = start();
+        BattleHud.barAt(cmd, kit, BattleHud.BAR_IN);
+        BattleHud.barShown(cmd, true);
+        BattleHud.cardShown(cmd, true);
+        for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, deck.cell(u, i, 2), i == cell);
+        BattleHud.Card c = deck.card(u, "Mage", cell, 2, foes);
+        BattleHud.card(cmd, kit, c.more().isEmpty() ? c : c.with(c.todo(), "Right-click: more"), false);
         return cmd;
     }
 
