@@ -268,7 +268,7 @@ def stick():
     """Taller than he is: root wood, notched, a crook at its head and a lantern hung from it."""
     k = Kit("R-Attachment", 6)
     w = lambda b, seed, dec=None: wood("bark", b, seed, dec)
-    k.add(k.root, (0, -47, 0), (5, 34, 5), w(-0.06, 2), offset=(0, 17, 0), rot=q_axis("z", 1), p=5.0)
+    k.add(k.root, (0, -52, 0), (5, 39, 5), w(-0.06, 2), offset=(0, 19.5, 0), rot=q_axis("z", 1), p=5.0)
     k.add(k.root, (-0.6, -14, 0), (5, 44, 5), w(0.02, 3, notches), offset=(0, 22, 0), rot=q_axis("z", -2), p=5.0)
     top = k.add(k.root, (0.9, 29, 0), (5, 40, 5), w(0.06, 4, notches), offset=(0, 20, 0), rot=q_axis("z", 2), p=5.0)
     k.add(k.root, (0, 0, 0), (7, 11, 7), mat("rope", 1.3, 0.02, [grain(2.0, 0.10, 3)]), p=5.0)
@@ -480,9 +480,9 @@ def hermit_beard():
     k.add(low, (0, -14, 0), (8, 3, 7), mat("red", 1.4, 0.06), p=3.0)
     k.add(low, (0, -16, 0), (9, 8, 5), w(0.05, 36, 5), offset=(0, -4, 0), p=3.0)
     k.add(k.root, (0, -15, 5), (30, 9, 24), w(-0.10, 33, 3), offset=(0, -1, 0), p=3.4)
-    # the mushroom, and its small brother
-    for x, y, n in ((7, -7, 1), (-4, -17, 0)):
-        stem = k.add(fall, (x, y, 4), (2 + n, 6 + n, 2 + n), mat("linen", 1.2, 0.1), offset=(0, 3, 0), rot=q_axis("x", 34), p=5.0)
+    # a mushroom and its small brother, at the side, where nobody takes them for a tongue
+    for parent, x, y, n, lean in ((fall, 9, -19, 1, -30), (low, -7, -5, 0, 34)):
+        stem = k.add(parent, (x, y, 2), (2 + n, 6 + n, 2 + n), mat("linen", 1.2, 0.1), offset=(0, 3, 0), rot=q_mul(q_axis("z", lean), q_axis("x", 20)), p=5.0)
         k.add(stem, (0, 6 + n, 0), (6 + 2 * n, 3, 6 + 2 * n), mat("red", 1.3, -0.10, dec=[dots]), p=2.8)
         k.add(stem, (0, 8 + n, 0), (3 + 2 * n, 2, 3 + 2 * n), mat("red", 1.3, -0.04), p=2.8)
     return k.done()
@@ -526,7 +526,7 @@ def pick():
 def crook():
     k = Kit("R-Attachment", 9)
     w = lambda b, s: wood("oak", b, s)
-    k.add(k.root, (0, -47, 0), (4, 58, 4), w(-0.04, 2), offset=(0, 29, 0), rot=q_axis("z", 1), p=6.0)
+    k.add(k.root, (0, -52, 0), (4, 63, 4), w(-0.04, 2), offset=(0, 31.5, 0), rot=q_axis("z", 1), p=6.0)
     k.add(k.root, (0, 9, 0), (4, 52, 4), w(0.02, 3), offset=(0, 26, 0), rot=q_axis("z", -1), p=6.0)
     k.add(k.root, (0, 0, 0), (6, 10, 6), mat("rope", 1.3, 0.02, [grain(2.0, 0.10, 3)]), p=5.0)
     bend = ((60, 0, 26), (69, 4, 66), (72, 12, 108), (67, 20, 152), (59, 22, 196))
@@ -604,7 +604,7 @@ def hollow(ctx, rgb):
 
 def boat_hook():
     k = Kit("R-Attachment", 19)
-    k.add(k.root, (0, -47, 0), (4, 64, 4), wood("bark", 0.0, 2), offset=(0, 32, 0), p=6.0)
+    k.add(k.root, (0, -52, 0), (4, 69, 4), wood("bark", 0.0, 2), offset=(0, 34.5, 0), p=6.0)
     k.add(k.root, (0, 15, 0), (4, 62, 4), wood("bark", 0.05, 3), offset=(0, 31, 0), p=6.0)
     k.add(k.root, (0, 70, 0), (7, 13, 7), metal("iron", 0.0, 3), p=4.0)
     k.add(k.root, (0, 76, 0), (4, 14, 4), metal("iron", 0.08, 4), offset=(0, 6, 0), p=4.0)
@@ -680,12 +680,41 @@ def bone_hand():
     return k.done()
 
 
+PIPS = {1: ((3, 3),), 2: ((1, 1), (5, 5)), 3: ((1, 1), (3, 3), (5, 5)), 4: ((1, 1), (1, 5), (5, 1), (5, 5)), 5: ((1, 1), (1, 5), (3, 3), (5, 1), (5, 5)), 6: ((1, 1), (3, 1), (5, 1), (1, 5), (3, 5), (5, 5))}
+
+
+def pipped(first):
+    """The six faces of a die: opposite ones add to seven."""
+    a = first
+    face = {"top": a, "bottom": 7 - a, "front": (a % 6) + 1, "back": 6 - (a % 6), "left": ((a + 1) % 6) + 1, "right": 6 - ((a + 1) % 6)}
+
+    def f(ctx, rgb):
+        k = ctx.w / 7.0
+        for y, x in PIPS[face[ctx.face]]:
+            y0, x0 = int(round((y + 0.5) * k - 1)), int(round((x + 0.5) * k - 1))
+            rgb[y0:y0 + 2, x0:x0 + 2] = P["wine0"]
+        rgb[0] = rgb[0] * 0.5 + P["bone5"] * 0.5
+        rgb[-1] = rgb[-1] * 0.7
+        return rgb
+    return f
+
+
+def bone_dice():
+    """Two knuckles cut square, as large as fists, for a board seen from the road."""
+    k = Kit("Root", 23)
+    for name, x, z, turn, n in (("DieA", 5.5, -3, 18, 5), ("DieB", -6.5, 4, -27, 3)):
+        at = Node(name + "At", pivot=(x, 5.5, z), rot=q_axis("y", turn))
+        k.root.add(at)
+        k.add(at, (0, 0, 0), (11, 11, 11), mat("bone", 1.4, 0.06, [mottle(4.0, 0.08, n)], [pipped(n)]), p=3.4, name=name)
+    return k.done()
+
+
 MODELS = {
     "TallyHood": tally_hood, "TallyFace": tally_face, "TallyMantle": tally_mantle, "TallyBelt": tally_belt, "TallyGlove": tally_glove,
     "PocketsHat": wide_hat("plum", "mustard", 31, ticket=True), "PocketsPack": pockets_pack,
     "SmithBeard": smith_beard, "SmithApron": smith_apron, "HermitBeard": hermit_beard, "MinerHelm": miner_helm,
     "StrawHat": wide_hat("straw", "red", 41, brim=47, crown=30, tall=10), "Yoke": yoke, "RopeCoil": rope_coil, "KeyRing": key_ring,
-    "CarterCap": carter_cap, "HatOverFace": hat_over_face, "BoneHand": bone_hand,
+    "CarterCap": carter_cap, "HatOverFace": hat_over_face, "BoneHand": bone_hand, "BoneDice": bone_dice,
 }
 ITEMS = {"TallyStick": stick, "SmithHammer": hammer, "MinerPick": pick, "Crook": crook, "BoatHook": boat_hook}
 PAINTS = {"TallyCape": lambda: cape()}
@@ -702,7 +731,7 @@ def build(name):
     area = sum(1 for r in roots for _ in walk(r))
     atlas, _w, _h = B.pack_atlas(roots, width=256 if area > 26 or name in ("PocketsHat", "StrawHat", "TallyHood", "TallyMantle", "HatOverFace", "Yoke") else 128)
     model = B.to_json(roots)
-    if name != "BoneHand":
+    if name not in ("BoneHand", "BoneDice"):
         for n in model["nodes"]:
             n["shape"]["settings"] = {"isPiece": True}
     return model, atlas

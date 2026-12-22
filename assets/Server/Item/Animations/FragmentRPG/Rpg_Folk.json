@@ -1,0 +1,143 @@
+{
+  "Parent": "Default",
+  "Animations": {
+    "Lean": {
+      "ThirdPerson": "NPC/FragmentRPG/Folk/Clips/Lean.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.35
+    },
+    "Sit": {
+      "ThirdPerson": "NPC/FragmentRPG/Folk/Clips/Sit.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.3
+    },
+    "Keep": {
+      "ThirdPerson": "NPC/FragmentRPG/Folk/Clips/Keep.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.35
+    },
+    "KeepHail": {
+      "ThirdPerson": "NPC/FragmentRPG/Folk/Clips/KeepHail.blockyanim",
+      "Looping": false,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "KeepOut": {
+      "ThirdPerson": "NPC/FragmentRPG/Folk/Clips/KeepOut.blockyanim",
+      "Looping": false,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "KeepThump": {
+      "ThirdPerson": "NPC/FragmentRPG/Folk/Clips/KeepThump.blockyanim",
+      "Looping": false,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "Cross": {
+      "ThirdPerson": "NPC/FragmentRPG/Folk/Clips/Cross.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.4
+    },
+    "CrossTell": {
+      "ThirdPerson": "NPC/FragmentRPG/Folk/Clips/CrossTell.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "CrossShoo": {
+      "ThirdPerson": "NPC/FragmentRPG/Folk/Clips/CrossShoo.blockyanim",
+      "Looping": false,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "CrossNod": {
+      "ThirdPerson": "NPC/FragmentRPG/Folk/Clips/CrossNod.blockyanim",
+      "Looping": false,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "Slump": {
+      "ThirdPerson": "NPC/FragmentRPG/Folk/Clips/Slump.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.4
+    },
+    "SlumpUp": {
+      "ThirdPerson": "NPC/FragmentRPG/Folk/Clips/SlumpUp.blockyanim",
+      "Looping": false,
+      "Speed": 1.0,
+      "BlendingDuration": 0.3
+    },
+    "Wave": {
+      "ThirdPerson": "NPC/FragmentRPG/Folk/Clips/Wave.blockyanim",
+      "Looping": false,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "Give": {
+      "ThirdPerson": "NPC/FragmentRPG/Folk/Clips/Give.blockyanim",
+      "Looping": false,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "Scold": {
+      "ThirdPerson": "NPC/FragmentRPG/Folk/Clips/Scold.blockyanim",
+      "Looping": false,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "Sigh": {
+      "ThirdPerson": "NPC/FragmentRPG/Folk/Clips/Sigh.blockyanim",
+      "Looping": false,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "Clap": {
+      "ThirdPerson": "NPC/FragmentRPG/Folk/Clips/Clap.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "Nod": {
+      "ThirdPerson": "NPC/FragmentRPG/Folk/Clips/Nod.blockyanim",
+      "Looping": false,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "Thump": {
+      "ThirdPerson": "NPC/FragmentRPG/Folk/Clips/Thump.blockyanim",
+      "Looping": false,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "Hammer": {
+      "ThirdPerson": "NPC/FragmentRPG/Folk/Clips/Hammer.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "Pick": {
+      "ThirdPerson": "NPC/FragmentRPG/Folk/Clips/Pick.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "Push": {
+      "ThirdPerson": "NPC/FragmentRPG/Folk/Clips/Push.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "Laid": {
+      "ThirdPerson": "NPC/FragmentRPG/Folk/Clips/Laid.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.01
+    }
+  }
+}

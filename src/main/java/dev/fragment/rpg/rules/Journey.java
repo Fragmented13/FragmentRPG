@@ -1796,6 +1796,16 @@ public final class Journey {
 
     // ================================================================================= an event
 
+    /** An answer as it was given: its event, its own id, and how its die went (null: it rolled none). For whoever stands there and hears it (foot/Folks). */
+    public record Answered(String event, String answer, String degree) { }
+
+    private Answered answered;
+
+    /** The last answer of this sitting; null before the first. Not saved: it changes nothing. */
+    public Answered answered() {
+        return answered;
+    }
+
     /** EVENT: an answer; for one that rolls, who rolls and who helps (-1: nobody). */
     public Told answer(int answer, int roller, int helper) {
         at(Step.EVENT);
@@ -1809,6 +1819,7 @@ public final class Journey {
         if (c != null && helper >= 0 && (two || helper == roller || party().get(helper).hp <= 0)) throw new IllegalArgumentException("no help here");
         return tell(() -> {
             for (Map.Entry<String, Integer> x : a.pay().entrySet()) word(Word.of(x.getKey(), -x.getValue()), -1, -1);
+            answered = new Answered(e.id(), a.id(), null);
             if (c == null) {
                 say("  " + e.id() + ": " + a.id() + " -> " + Word.told(a.does()));
                 plain.does(a.does(), -1, -1, true).forEach(this::line);
@@ -1822,6 +1833,7 @@ public final class Journey {
             int small = helper >= 0 ? rng.die((int) n("HELP")) : 0, need = c.opposed() ? their : c.dc() - k.BONUS, kept = java.util.Collections.max(faces);
             int deg = Dice.degree(k, kept, kept + small, need, false, Dice.critFrom(k, party().get(roller)));
             List<Word> words = a.outcomes().get(deg);
+            answered = new Answered(e.id(), a.id(), Events.DEGREES.get(deg));
             say("  " + e.id() + ": " + a.id() + ", " + party().get(roller).name + " rolls " + faces.stream().map(String::valueOf).collect(java.util.stream.Collectors.joining("/"))
                     + (helper >= 0 ? " +" + small + " (" + party().get(helper).name + ")" : "") + ", needs " + need + ": " + Events.DEGREES.get(deg) + " -> " + Word.told(words));
             die = new Die(roller, List.copyOf(faces), kept, k.BONUS, small, need + k.BONUS, Events.DEGREES.get(deg));
