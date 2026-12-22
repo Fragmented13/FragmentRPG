@@ -1943,11 +1943,11 @@ public final class Journey {
         return u;
     }
 
-    /** One for all enemies, their land's own beside it (FOE1, FOE2, FOE3), and what each hero of the band adds (FOE_Tank ...). */
+    /** One for all enemies, their land's own beside it (FOE1, FOE2, FOE3), and what each of the band adds: a hero by its class (FOE_Tank ...), an ally of any kind the same. */
     private double factor(String key) {
         double more = 0.0;
         for (UnitDef h : run.heroes) more += n(key + "_" + h.name);
-        return n(key) * n(key + stage().act) * (1.0 + more);
+        return n(key) * n(key + stage().act) * (1.0 + more + run.allies.size() * n(key + "_ally"));
     }
 
     private List<Unit> harder(List<Unit> foes) {

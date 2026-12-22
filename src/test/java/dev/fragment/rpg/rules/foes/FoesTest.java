@@ -280,7 +280,7 @@ class FoesTest {
             assertEquals(1, k.AIM_SPREAD);
             assertEquals(1.0, k.WOUNDS);
             assertTrue(rd(k, "FOEHP2") > rd(today, "FOEHP2") && rd(k, "FOE2") < rd(today, "FOE2"));
-            for (String key : List.of("FOE1", "FOE2", "FOE3", "FOEHP1", "FOEHP2", "FOEHP3", "FOE_Tank", "FOEHP_Mage")) assertEquals(rd(set, key), rd(k, key), key);
+            for (String key : List.of("FOE1", "FOE2", "FOE3", "FOEHP1", "FOEHP2", "FOEHP3", "FOE_Tank", "FOEHP_Mage", "FOE_ally", "FOEHP_ally")) assertEquals(rd(set, key), rd(k, key), key);
             Rules.over(Map.of("GROWTH", 2.0, "FOES", 2.0, "WOUNDS", 0.0, "RD.FOE1", 0.7));
             k = Rules.play();
             assertEquals(0.0, k.WOUNDS);

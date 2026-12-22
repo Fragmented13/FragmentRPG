@@ -1239,10 +1239,8 @@ def _():
     import road_d20 as R
 
     class On:
-        kind = "coop"
-
-        def __init__(self, act):
-            self.act = act
+        def __init__(self, act, kind="coop"):
+            self.act, self.kind = act, kind
 
         def stage(self):
             return dict(act=self.act)
@@ -1259,6 +1257,11 @@ def _():
         c = F.join(s.ring, "Goblin Food Bearer", big)
         eq("who joins", c.max_hp, 2 * M.foe("Goblin Food Bearer", *big.made).max_hp)
         eq("and its health", c.hp, c.max_hp)
+        D["RD"].update(FOEHP2=1.0, FOE_Mage=0.1, FOE_ally=-0.2, FOEHP_Mage=0.3, FOEHP_ally=-0.1)
+        one = M.foe("Goblin Miner", *big.made)
+        was_hp, power = one.max_hp, one.power
+        R.Journey._harder(On(2, "solo"), [one])
+        eq("a Mage alone with three allies", (one.max_hp, round(one.power / power, 6)), (was_hp, 0.25))
     finally:
         D["RD"].clear()
         D["RD"].update(was)

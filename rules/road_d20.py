@@ -388,9 +388,10 @@ class Journey:
 
     def _harder(self, foes):
         """The journey's own factors on its enemies, as each is made: on their blows FOE for all and their land's own (FOE1, FOE2,
-        FOE3), on their health FOEHP and FOEHP1 to FOEHP3; and on both what each hero of the band adds (FOE_Tank, FOEHP_Tank ...)."""
-        land, heroes = self.stage()["act"], M.PARTIES[self.kind][0]
-        f, h = (n(k) * n("%s%d" % (k, land)) * (1.0 + sum(n("%s_%s" % (k, c)) for c in heroes)) for k in ("FOE", "FOEHP"))
+        FOE3), on their health FOEHP and FOEHP1 to FOEHP3; and on both what each of the band adds: a hero by its class (FOE_Tank,
+        FOEHP_Tank ...), an ally of any kind the same (FOE_ally, FOEHP_ally)."""
+        land, (heroes, allies) = self.stage()["act"], M.PARTIES[self.kind]
+        f, h = (n(k) * n("%s%d" % (k, land)) * (1.0 + sum(n("%s_%s" % (k, c)) for c in heroes) + len(allies) * n(k + "_ally")) for k in ("FOE", "FOEHP"))
         for u in foes:
             u.power *= f
             u.magic *= f

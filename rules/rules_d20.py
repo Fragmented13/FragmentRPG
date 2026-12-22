@@ -519,6 +519,7 @@ D = dict(
         # what each hero of the band adds to both (a share, on top of SEAT_W's): a band without a Tank meets smaller blows ...
         FOE_Tank=0.0, FOE_Warrior=0.0, FOE_Mage=0.0, FOE_Healer=0.0, FOE_Ranger=0.0, FOE_Skald=0.0,
         FOEHP_Tank=0.0, FOEHP_Warrior=0.0, FOEHP_Mage=0.0, FOEHP_Healer=0.0, FOEHP_Ranger=0.0, FOEHP_Skald=0.0,
+        FOE_ally=0.0, FOEHP_ally=0.0,   # ... and each ally: a hero alone with three of them meets smaller ones
         SCATTER=0, SCATTER_PAY=0.5,     # a weak pack met unseen scatters: SCATTER is how weak (0: none does), its pay
         # the night
         DUSK=0.5, LATE=0.25, SLEEP=1.0, SLEEP_FLIP=1, COOK=0.2, TALK=1, DIE=1, FEAST=1.0,
@@ -942,7 +943,8 @@ SETS = {
               "RD.FOE_Tank": 0.24, "RD.FOE_Warrior": -0.08, "RD.FOE_Mage": -0.2, "RD.FOE_Healer": 0.04,
               "RD.FOE_Ranger": -0.05,
               "RD.FOEHP_Tank": -0.11, "RD.FOEHP_Warrior": 0.01, "RD.FOEHP_Mage": 0.14, "RD.FOEHP_Healer": -0.06,
-              "RD.FOEHP_Ranger": -0.04},
+              "RD.FOEHP_Ranger": -0.04,
+              "RD.FOE_ally": -0.09, "RD.FOEHP_ally": -0.152},       # without these a hero alone with three allies cleared 0 to 6%
 }
 PLAY, LANDS = "play", "lands"
 AFFIXES = ("armoured", "swift", "regenerating", "vengeful", "splitting")

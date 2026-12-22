@@ -68,6 +68,8 @@
   "RD.FOEHP_Warrior": 0.01,
   "RD.FOEHP_Mage": 0.14,
   "RD.FOEHP_Healer": -0.06,
-  "RD.FOEHP_Ranger": -0.04
+  "RD.FOEHP_Ranger": -0.04,
+  "RD.FOE_ally": -0.09,
+  "RD.FOEHP_ally": -0.152
  }
 }
