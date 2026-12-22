@@ -43,7 +43,7 @@
                         "downMs": 500}
  },
 
- "player": {"clips": {"windup": "Sword:SwingLeftCharging", "attack": ["Sword:SwingLeft", "Sword:SwingRight"], "cast": "Staff:CastSummonCharging", "release": "Staff:CastSummonCharged", "guard": "Shield:Guard", "hurt": "Hurt", "hurt-heavy": "HurtFall", "hurt-guard": "Shield:GuardHurt", "hurt-burn": "HurtBurn", "dazed": "HurtFall", "drink": "Item:Consume", "down": "Death", "lie": "Sleep"},
+ "player": {"clips": {"windup": "Sword:SwingLeftCharging", "attack": ["Sword:SwingLeft", "Sword:SwingRight"], "cast": "Staff:CastSummonCharging", "release": "Staff:CastSummonCharged", "guard": "Shield:Guard", "hurt": "Hurt", "hurt-heavy": "HurtFall", "hurt-guard": "Shield:GuardHurt", "hurt-burn": "HurtBurn", "dazed": "HurtFall", "drink": "Item:Consume", "down": "Death", "lie": "Sleep"}, "sounds": {"hurt": "SFX_Player_Hurt"},
             "downMs": 500, "box": [0.23, 0.20, 0.39, 1.89],
             "about": "down and lie are the player model's own sets (Server/Models/Human/Player.json, read Nov 30): Death is one of two clips of 40 and 30 frames at 60 fps, Sleep loops. The hero falls and lies as an ally does, until it is revived or the fight ends."},
 

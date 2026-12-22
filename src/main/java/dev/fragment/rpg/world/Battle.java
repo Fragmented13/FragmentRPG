@@ -447,6 +447,10 @@ final class Battle {
         if (p == null) return "Could not find you as a player.";
         hotbarTaken = Hotbars.take(store, ref, player);
         if (!hotbarTaken) return "Could not keep your hotbar safe, so the fight did not start.";
+        for (BattleUnit u : party) {
+            List<String> hands = u.player && u.unit.hero ? Hands.of(look.heroes, u.unit.def.name) : null;
+            if (hands != null) camera.armed = Hands.arm(store, ref, player.getUuid(), hands.get(0), hands.size() > 1 ? hands.get(1) : null);
+        }
         HudManager hm = p.getHudManager();
         savedHud = EnumSet.noneOf(HudComponent.class);
         savedHud.addAll(hm.getVisibleHudComponents());
@@ -502,10 +506,10 @@ final class Battle {
         return null;
     }
 
-    /** The clips of a fight: the band's own, and the bare hands' for the hero the player's character is. */
+    /** The clips of a fight: the band's own, and for the hero the player's character is, its class's with its weapon in the hand (Hands), or by hand. */
     private dev.fragment.rpg.stage.Clips clips() {
         dev.fragment.rpg.stage.Clips all = dev.fragment.rpg.stage.Clips.defaults();
-        for (BattleUnit u : party) if (u.player && u.unit.hero) return all.barehanded(u.unit.def.name);
+        for (BattleUnit u : party) if (u.player && u.unit.hero) return camera.armed ? all.armed(u.unit.def.name) : all.barehanded(u.unit.def.name);
         return all;
     }
 
@@ -2004,6 +2008,7 @@ final class Battle {
         }
         if (hotbarTaken) {
             Hotbars.giveBack(store, me, id);
+            Hands.giveBack(store, me, id);
             hotbarTaken = false;
         }
     }
@@ -2027,6 +2032,7 @@ final class Battle {
             }
             Hotbars.delete(id);
         }
+        Hands.giveBack(holder, id);
         world.execute(() -> {
             Store<EntityStore> store = store();
             for (BattleUnit u : all()) {

@@ -25,7 +25,19 @@ final class Heroes {
     /** 1: the player's own character is dressed as its class for a fight (heroes.json dress). Not built: 0. */
     final int dress;
 
+    /** What the player's own hero holds in a fight, by class: the right hand's item, then the off hand's (heroes.json hands; empty: bare hands). */
+    final Map<String, List<String>> hands = new LinkedHashMap<>();
+
     Heroes(JsonObject o) {
+        JsonObject h = o.has("hands") ? o.getAsJsonObject("hands") : new JsonObject();
+        if (h.has("on") && h.get("on").getAsInt() != 0) {
+            for (Map.Entry<String, JsonElement> e : h.entrySet()) {
+                if (!e.getValue().isJsonArray()) continue;
+                List<String> of = new ArrayList<>();
+                for (JsonElement i : e.getValue().getAsJsonArray()) of.add(i.getAsString());
+                hands.put(e.getKey(), List.copyOf(of));
+            }
+        }
         dress = o.has("dress") ? o.get("dress").getAsInt() : 0;
         for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("heroes").entrySet()) {
             if (!e.getValue().isJsonObject()) continue;                 // an "about"

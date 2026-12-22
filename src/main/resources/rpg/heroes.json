@@ -28,6 +28,12 @@
   }
  },
 
+ "hands": {
+  "about": "What the player's own hero holds while a fight lasts, by class: the right hand, then the off hand (world/Hands; the items are tools/hands_rpg.py's). Their own look stays theirs. With on 0 the hand is empty, as it was until Dec 21.",
+  "on": 1,
+  "Mage": ["Rpg_Hand_Staff_Flame"], "Warrior": ["Rpg_Hand_Battleaxe"], "Healer": ["Rpg_Hand_Staff_Winged"], "Tank": ["Rpg_Hand_Sword", "Rpg_Hand_Shield"], "Ranger": ["Rpg_Hand_Bow"]
+ },
+
  "items": {
   "about": "What is held that is ours: a model of gear3.py's, and the game's item it behaves as.",
   "Rpg_Shield_Daisy": {"model": "DaisyShield", "like": "Template_Weapon_Shield", "name": "Nell's shield"}

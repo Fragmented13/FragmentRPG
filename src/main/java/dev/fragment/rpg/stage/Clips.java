@@ -112,6 +112,40 @@ public final class Clips {
         return new Clips(this, cls);
     }
 
+    /**
+     * The same clips for a fight in which that player holds the weapon of the class (world.Hands): what heroes.json names for
+     * the band's people. The clips their model adds to the player's (Hero...) are not on the player's own body, so they are
+     * played from the item set that has the same files (Rpg_Band, tools/clips_rpg.py).
+     */
+    public Clips armed(String cls) {
+        Kit band = heroes.get(cls);
+        if (band == null) return barehanded(cls);
+        Clips c = new Clips(this, cls);
+        Map<String, Map<String, List<String>>> moves = new LinkedHashMap<>();
+        for (Map.Entry<String, Map<String, List<String>>> m : band.moves.entrySet()) moves.put(m.getKey(), onThePlayer(m.getValue()));
+        c.own = new Kit("Player", onThePlayer(band.clips), moves);
+        return c;
+    }
+
+    private Map<String, List<String>> onThePlayer(Map<String, List<String>> roles) {
+        Map<String, List<String>> out = new LinkedHashMap<>();
+        for (Map.Entry<String, List<String>> e : roles.entrySet()) {
+            List<String> names = new ArrayList<>();
+            for (String n : e.getValue()) {
+                if (!n.startsWith("Hero")) names.add(n);
+                else if (times.containsKey(BAND + n)) names.add(BAND + n);
+                else for (int i = 1; times.containsKey(BAND + n + i); i++) names.add(BAND + n + i);
+            }
+            if (!names.isEmpty()) out.put(e.getKey(), List.copyOf(names));
+        }
+        return out;
+    }
+
+    /** The item set with the band's own clips, for a body that has the player's own model. */
+    private static final String BAND = "Rpg_Band:";
+    /** The clips of the player's own hero when it holds its weapon; null: by hand. */
+    private Kit own;
+
     private static Kit kit(JsonObject o, String model) {
         Map<String, Map<String, List<String>>> moves = new LinkedHashMap<>();
         if (Json.has(o, "moves")) {
@@ -160,6 +194,7 @@ public final class Clips {
     }
 
     private Kit kit(Unit u) {
+        if (own != null && u.hero && u.def.name.equals(mine)) return own;
         if (u.hero) return (u.def.name.equals(mine) ? bare : heroes).getOrDefault(u.def.name, player);
         return units.getOrDefault(u.name, units.getOrDefault(u.def.name, NOBODY));
     }

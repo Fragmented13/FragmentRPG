@@ -41,6 +41,8 @@ final class BattleCamera {
     private float lerp;
     /** The lens: ServerCameraSettings.baseFov, in degrees; null leaves the client's own. What the number measures is check 10's question. */
     private Float fov;
+    /** The player's own hero holds a weapon (world/Hands): the picture shows what is in their hand. */
+    boolean armed;
     /** Where the shot's glide ends, and where the client's picture is by now: x, y, z, yaw, pitch. */
     private final double[] goal = new double[5], shown = new double[5];
     private long shownAt = -1;
@@ -217,7 +219,7 @@ final class BattleCamera {
         c.positionLerpSpeed = speed;
         c.rotationLerpSpeed = speed;
         c.isFirstPerson = false;
-        c.hideHeldItem = true;
+        c.hideHeldItem = !armed;
         c.displayCursor = true;
         c.sendMouseMotion = true;
         c.displayReticle = false;
