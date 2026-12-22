@@ -30,7 +30,7 @@ public final class SaveScenes {
     }
 
     /** (GROWTH) The two questions of a form: which spell, which form. */
-    static String form(Road road, SimPlayer sim) {
+    public static String form(Road road, SimPlayer sim) {
         var e = road.run().evolving();
         var f = sim.form(road.run(), e);
         String err = road.pick(e.spells().indexOf(f.spell()));                                                  // the spell: its forms stand after the spells

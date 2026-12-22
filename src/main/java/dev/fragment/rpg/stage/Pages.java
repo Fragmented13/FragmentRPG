@@ -106,8 +106,9 @@ public final class Pages {
     }
 
     /**
-     * What a spell can become. can: the hero's spells that may take a form, each with its forms; spell: the one whose forms are shown (its
-     * first, where that is null); taken: the forms its other spells have.
+     * What a spell can become. can: the hero's spells that may take a form, each with its forms; spell: the one picked, whose forms are
+     * shown (null: none is yet, and its first one's are); taken: the forms its other spells have. Once a spell is picked, or there is only
+     * one, the line under it all names the keys that answer: the page does not move on by the spell's own key.
      */
     public Page.Cards evolve(Unit u, int seat, int level, Map<String, List<String>> can, String spell, Map<String, String> taken, Map<String, Integer> held) {
         List<String> spells = new ArrayList<>(can.keySet());
@@ -116,7 +117,9 @@ public final class Pages {
         for (String s : spells) tabs.add(new Page.Tab(Road.SKILL + s, s));
         List<Page.Big> cards = new ArrayList<>();
         for (String f : can.get(spells.get(on))) cards.add(form(u, spells.get(on), f, taken, held));
-        return new Page.Cards(seat, level, EVOLVE, tabs, on, cards, null, held(held), "Pick a spell, then what it becomes");
+        String keys = (spells.size() + 1) + (cards.size() > 1 ? " to " + (spells.size() + cards.size()) : "");
+        String hint = spells.size() == 1 ? "Pick what it becomes: " + keys : spells.contains(spell) ? "Now pick what it becomes: " + keys : "Pick a spell, then what it becomes";
+        return new Page.Cards(seat, level, EVOLVE, tabs, on, cards, null, held(held), hint);
     }
 
     /** A form as the hero would have it now: its words, its numbers, what it costs and whom it reaches. */

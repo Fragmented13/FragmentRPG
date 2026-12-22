@@ -191,9 +191,16 @@ class PageTest {
                         Page.Cards next = (Page.Cards) road.page();
                         assertEquals(t, next.tab());
                         assertEquals(road.run().evolving().forms().get(spells.get(t)), next.cards().stream().map(Page.Big::name).toList());
+                        String keys = spells.size() + 1 + " to " + (spells.size() + next.cards().size());
+                        assertEquals((spells.size() == 1 ? "Pick" : "Now pick") + " what it becomes: " + keys, next.hint(), "a spell picked, the line says which keys answer");
+                        assertEquals("What does " + spells.get(t) + " become?", road.ask());
+                        assertTrue(words(next.hint()) <= 8 && words(road.ask()) <= 8, next.hint() + " | " + road.ask());
                     }
                     assertFalse(Roadside.turns(p, spells.size()), "a form is taken, not turned to");
                 }
+                int one = JourneyCheck.first(road);
+                assertEquals(p.tabs().size(), one, "the boot's robot answers, and turns no page for ever");
+                assertEquals(List.of(Roadside.Does.RAISE, Roadside.Does.TAKE), List.of(Roadside.does(p, one, -1, 450), Roadside.does(p, one, one, 450)), "its key, pressed twice, takes it");
                 for (String s : List.of(p.hint(), p.side() == null ? "" : p.side(), road.ask())) assertTrue(words(s) <= 8, s);
                 if (first) reads(road.ask() + ", level " + p.level(), p, asked.size() % 4 - 1, S.band(), wrong);
                 asked.merge(p.title(), 1, Integer::sum);
@@ -392,6 +399,62 @@ class PageTest {
         assertEquals(1, done[0]);
         for (Growth.Form f : S.growth.forms()) assertTrue(words(f.base + " is " + f.id + " now") <= 8, f.id);
         for (Growth.Card c : S.growth.cards()) assertTrue(words(c.id + " goes a step further") <= 8, c.id);
+        none(wrong);
+    }
+
+    /**
+     * What a number does: it raises a choice, takes the one that is raised, turns to another spell's forms, and on the spell whose forms
+     * stand there already points them out, however often it is pressed. One press that is told twice (the key, then the hotbar's slot) counts once.
+     */
+    @Test
+    void whatANumberDoesToAPage() {
+        Page.Cards evo = S.evolve("Mage", 9, "Frost Bolt", Map.of(), Map.of());
+        int on = evo.tab(), other = on == 0 ? 1 : 0, form = evo.tabs().size();
+        assertEquals(Roadside.Does.TURN, Roadside.does(evo, other, -1, 0));
+        for (int raised : new int[]{-1, form}) {
+            assertEquals(Roadside.Does.POINT, Roadside.does(evo, on, raised, Roadside.AGAIN + 1));
+            assertEquals(Roadside.Does.NOTHING, Roadside.does(evo, on, raised, 30));
+        }
+        assertEquals(Roadside.Does.RAISE, Roadside.does(evo, form, -1, 0));
+        assertEquals(Roadside.Does.RAISE, Roadside.does(evo, form + 1, form, 0));
+        assertEquals(Roadside.Does.NOTHING, Roadside.does(evo, form, form, 30));
+        assertEquals(Roadside.Does.TAKE, Roadside.does(evo, form, form, Roadside.AGAIN + 1));
+        Page rows = PageScenes.at(PageScenes.evening(Rules.play(), S.data)).getFirst().page();
+        assertEquals(Roadside.Does.RAISE, Roadside.does(rows, 0, -1, 0));
+        assertEquals(Roadside.Does.TAKE, Roadside.does(rows, 0, 0, Roadside.AGAIN + 1));
+        assertEquals("Pick a spell, then what it becomes", S.evolve("Mage", 9, null, Map.of(), Map.of()).hint());
+    }
+
+    /** What is asked for shows itself: each card is lifted into its frame once, its number lit, one after the other; a row's number lights if it can be pressed. It ends as the page lay. */
+    @Test
+    void whatIsAskedForShowsItself() throws Exception {
+        Page.Cards evo = S.evolve("Mage", 5, "Frost Bolt", Map.of(), Map.of());
+        Page rows = PageScenes.at(PageScenes.evening(Rules.play(), S.data)).getFirst().page();
+        Set<String> ids = UiCommands.ids(BattleHud.PAGES);
+        List<String> wrong = new ArrayList<>();
+        for (Page p : List.of(evo, rows)) {
+            UiScreen lay = new UiScreen(S.kit, S.page(p, -1, null, S.band()));
+            List<UICommandBuilder> sent = new ArrayList<>();
+            Runner wave = PageCue.point(S.kit, p, 1000, sent::add, () -> true);
+            long t = 1000;
+            for (; wave.run(t); t += 33) assertTrue(t < 1000 + 2 * PageCue.POINT, "it never ends");
+            assertTrue(t - 1000 >= PageCue.POINT * (PageCue.WAVE - 1) / PageCue.WAVE, t - 1000 + " ms");
+            assertTrue(sent.size() >= 10 && sent.size() <= PageCue.WAVE, sent.size() + " steps");
+            for (UICommandBuilder x : sent) UiCommands.check(S.kit, x, IDS, "what is asked for shows itself");
+            List<String> lit = new ArrayList<>(), all = new ArrayList<>();
+            if (p instanceof Page.Cards c) for (int i = 0; i < c.cards().size(); i++) all.add("RpgC" + i);
+            else for (int i = 0; i < ((Page.Rows) p).rows().size(); i++) if (((Page.Rows) p).rows().get(i).open()) all.add("RpgT" + i);
+            UICommandBuilder cmd = S.page(p, -1, null, S.band());
+            for (int i = 1; i <= PageCue.WAVE; i++) {
+                PageView.point(cmd, S.kit, p, i / (double) PageCue.WAVE);
+                UiScreen now = new UiScreen(S.kit, cmd);
+                for (String id : all) if (String.valueOf(now.at(id + "Key").props).contains("KeyOn_") && !lit.contains(id)) lit.add(id);
+                if (i == PageCue.WAVE / 2) reads("what is asked for shows itself", cmd, wrong);
+            }
+            assertEquals(all, lit, "each in its turn");
+            UiScreen end = new UiScreen(S.kit, cmd);
+            for (String id : ids) assertEquals(lay.at(id).props, end.at(id).props, id + " lies as it lay");
+        }
         none(wrong);
     }
 

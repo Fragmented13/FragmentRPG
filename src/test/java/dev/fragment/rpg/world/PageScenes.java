@@ -220,7 +220,11 @@ final class PageScenes {
         IntFunction<PageView.Seat> mage = i -> seat("Mage"), warrior = i -> seat("Warrior"), healer = i -> seat("Healer");
         l.add(new HudScenes.Named("pick_mage", page(offer("Mage", 6, List.of("Twin Flame", "Overdraw", "Lucky Number"), held("Twin Flame", 1, "Long Burn", 2), Map.of()), -1, null, mage)));
         l.add(new HudScenes.Named("pick_raised", page(offer("Warrior", 8, List.of("Painted Die", "Hot Blood", "Unbroken"), held("Last Straw", 3, "One-Two", 1, "Crowd Pleaser", 2), Map.of("Heavy Blow", "Avalanche")), 1, null, warrior)));
-        l.add(new HudScenes.Named("evolve_mage", page(evolve("Mage", 5, "Fireball", Map.of(), held("Twin Flame", 1)), -1, null, mage)));
+        l.add(new HudScenes.Named("evolve_mage", page(evolve("Mage", 5, null, Map.of(), held("Twin Flame", 1)), -1, null, mage)));
+        Page.Cards again = evolve("Mage", 5, "Fireball", Map.of(), held("Twin Flame", 1));
+        UICommandBuilder pointed = page(again, -1, null, mage);
+        PageView.point(pointed, kit, again, 0.45);
+        l.add(new HudScenes.Named("evolve_again", pointed));
         l.add(new HudScenes.Named("evolve_raised", page(evolve("Healer", 9, "Smite", Map.of("Mend", "Undo"), held("Radiance", 1, "Prism", 1)), 6, null, healer)));
         Page.Cards evo = evolve("Mage", 5, "Frost Bolt", Map.of(), held("Twin Flame", 1));
         UICommandBuilder now = page(evo, evo.tabs().size(), null, mage);

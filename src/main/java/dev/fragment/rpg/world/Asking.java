@@ -31,37 +31,52 @@ final class Asking {
     }
 
     void show() {
+        show(drawn == 0);
+    }
+
+    /** opens: a page that was not there comes in, card after card. */
+    private void show(boolean opens) {
         int n = Math.min(what.choices().size(), BattleHud.KEYS);
         if (raised >= n) raised = -1;
         UICommandBuilder cmd = new UICommandBuilder();
         Roadside.ask(cmd, o.kit, o.look, what, raised, note, i -> i < o.band.members.size() ? PageView.seat(o.look, o.kit, o.band.members.get(i)) : null);
         note = null;
-        boolean first = drawn++ == 0;
         Page page = Roadside.page(o.look, what);
-        long now = System.currentTimeMillis();
-        int mine = drawn;
-        if (first && page != null) PageView.enter(cmd, o.kit, page, 0);
+        int mine = ++drawn;
+        if (opens && page != null) PageView.enter(cmd, o.kit, page, 0);
         o.hud.send(cmd);
-        if (first && page != null) o.runners.add(PageCue.enter(o.kit, page, now, o.hud::send, () -> o.asking == this && drawn == mine && !taking));
+        if (opens && page != null) o.runners.add(PageCue.enter(o.kit, page, System.currentTimeMillis(), o.hud::send, () -> o.asking == this && drawn == mine && !taking));
+    }
+
+    /** Nothing is raised, and what the page asks for shows itself: a click beside it all, or the number of the spell whose forms stand there. */
+    private void point() {
+        raised = -1;
+        show(false);
+        int mine = drawn;
+        o.runners.add(PageCue.point(o.kit, Roadside.page(o.look, what), System.currentTimeMillis(), o.hud::send, () -> o.asking == this && drawn == mine && !taking));
     }
 
     void key(int cell) {
         if (taking || cell < 0 || cell >= Math.min(what.choices().size(), BattleHud.KEYS)) return;
         Page page = Roadside.page(o.look, what);
         long now = System.currentTimeMillis();
-        if (Roadside.turns(page, cell)) {               // another spell's forms: the page is turned, nothing is taken
-            raised = cell;
-            take();
-            return;
-        }
-        if (page != null && cell == raised) {
-            if (now - at > Roadside.AGAIN) take();
-            return;
-        }
-        raised = cell;
-        keyed = true;
+        Roadside.Does does = page == null ? Roadside.Does.RAISE : Roadside.does(page, cell, raised, now - at);
+        if (does == Roadside.Does.NOTHING) return;
         at = now;
-        show();
+        switch (does) {
+            case TAKE -> take();
+            case TURN, POINT -> {                       // a spell's forms: nothing is taken yet
+                note = what.pick(cell);
+                raised = -1;
+                if (does == Roadside.Does.TURN) show(true);
+                else point();
+            }
+            default -> {
+                raised = cell;
+                keyed = true;
+                show();
+            }
+        }
     }
 
     /** The hotbar slot in the client's hand: a change is a key, where the key binding did not tell of it. */
@@ -78,10 +93,7 @@ final class Asking {
         int n = Math.min(what.choices().size(), BattleHud.KEYS), cell = Roadside.at(o.kit, o.look, what, point);
         if (Roadside.page(o.look, what) != null) {
             if (cell >= 0) key(cell);
-            else if (raised >= 0) {                      // beside them all: the raised one goes back
-                raised = -1;
-                show();
-            }
+            else point();                                // beside them all: the raised one goes back
             return;
         }
         if (cell >= 0 && (cell != raised || !keyed)) {

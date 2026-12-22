@@ -236,7 +236,7 @@ final class OnFoot implements Questions.Host {
     /** The clearing the band stands at for the step in hand. */
     private int startAt() {
         int i = index(), n = realm.size();
-        return switch (journey.step()) {
+        return switch (journey.stands()) {
             case WALK, FORK -> Stops.before(i, n);
             case NIGHT -> Stops.night(i, n);
             default -> Stops.stop(i, n);
@@ -955,8 +955,9 @@ final class OnFoot implements Questions.Host {
 
             @Override
             public String pick(int i) {
+                boolean turns = Roadside.turns(Roadside.page(look, this), i);       // a spell's forms are looked at: the question stands
                 String why = r.pick(i);
-                if (why != null) return why;
+                if (why != null || turns) return why;
                 for (String l : r.news()) chat(l);
                 bind();
                 save();

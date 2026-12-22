@@ -403,6 +403,8 @@ public final class Road implements Asks {
         if (r.setup == null && (r.step == Step.CLASS || r.step == Step.START || r.step == Step.COMPANIONS)) {
             throw new IllegalArgumentException("a road saved at the run's first question with no answers");
         }
+        // (GROWTH) turned off between a level's cards: the doors that waited for the last of them are drawn
+        if (r.step == Step.CARDS && r.run.growth() == null && r.doors == null && !r.drinksNext) r.doors = r.run.doors();
         // a road saved at a card or an evolution the run no longer holds (a card gone from the game, the cards off): on
         if (r.step == Step.CARDS && r.run.cardOffer() == null && r.run.growthOffer() == null) r.cardsOr(r.drinksNext);
         if (r.step == Step.EVOLVE && r.run.evolution() == null && r.run.evolving() == null) r.evolveOr();
@@ -464,7 +466,7 @@ public final class Road implements Asks {
             case COMPANIONS -> "Who walks with you?";
             case STYLE -> "Take a style?";
             case CARDS -> "Pick a card";
-            case EVOLVE -> run.evolving() == null ? "Evolve?" : "What does it become?";
+            case EVOLVE -> run.evolving() == null ? "Evolve?" : spell == null ? "What does it become?" : "What does " + changing(run.evolving()) + " become?";
             case REST -> "Rest?";
             case DRINKS -> "Potions";
             case FIGHT -> "Fight";
@@ -1071,8 +1073,28 @@ public final class Road implements Asks {
         if (c.knot()) lines.add(new Line("Ties", String.join(" and ", c.needs)));
         else lines.add(new Line("Step", (lesson ? roman(to - 1) + " becomes " : "") + roman(to) + " of " + roman(c.cap) + (to == 1 ? ", new" : "")));
         lines.addAll(wrap("Does", c.steps.get(to - 1), 3));
-        return new Choice(c.on.size() == 1 ? SKILL + c.on.get(0) : TAG + c.tag, id, c.knot() ? "pair" : roman(to), true, id + (c.knot() ? "" : " " + roman(to)),
+        return new Choice(picture(c), id, c.knot() ? "pair" : roman(to), true, id + (c.knot() ? "" : " " + roman(to)),
                 who + (lesson ? "'s lesson" : c.knot() ? "'s pair" : "'s card"), lines, lesson ? "Click anywhere to learn it" : "Click anywhere to take it");
+    }
+
+    /** Tags of the new cards that have no mark in the kit yet, and the one that stands in. */
+    private static String nearest(String tag) {
+        return switch (tag) {
+            case "bleed", "fury" -> "blade";
+            case "die" -> "fate";
+            case "earth", "stone", "watch" -> "guard";
+            case "feet" -> "hunt";
+            case "mana", "storm" -> "arcane";
+            case "rain" -> "bow";
+            case "ward" -> "light";
+            default -> tag;
+        };
+    }
+
+    /** A card's picture: the one spell it is on, else its tag's mark; a pair's is its first card's. */
+    private String picture(Growth.Card c) {
+        Growth.Card of = c.knot() ? growth().card(c.needs.get(0)) : c;
+        return of.on.size() == 1 ? SKILL + of.on.get(0) : TAG + nearest(of.tag);
     }
 
     private Choice lookAgain() {
@@ -1155,7 +1177,7 @@ public final class Road implements Asks {
         Picks.Evolving g = run.evolving();
         if (g != null) {
             Unit u = run.party.get(g.seat());
-            return pages().evolve(u, g.seat(), u.level, g.forms(), changing(g), run.growth().forms(g.seat()), run.cards(g.seat()));
+            return pages().evolve(u, g.seat(), u.level, g.forms(), spell, run.growth().forms(g.seat()), run.cards(g.seat()));
         }
         CardRun.Evolved e = run.evolution();
         Cards.Evo evo = Cards.defaults().evo(e.evo());
