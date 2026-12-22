@@ -318,8 +318,9 @@ public final class SimTraveller {
         }
     }
 
-    private <V> String idOf(Map<String, V> all, java.util.function.Function<V, String> name, String wanted) {
-        for (Map.Entry<String, V> e : all.entrySet()) if (name.apply(e.getValue()).equals(wanted)) return e.getKey();
+    /** Which pay or find a way's words name ("35 gold", "2 potions", "a torn page (...)"): the id whose sign stands in them. */
+    private static String idOf(String words, String... signs) {
+        for (String s : signs) if (words != null && words.contains(s.substring(0, s.indexOf('=')))) return s.substring(s.indexOf('=') + 1);
         return null;
     }
 
@@ -329,10 +330,10 @@ public final class SimTraveller {
                 boolean elite = w.kind() == Journey.Kind.ELITE;
                 double v;
                 if (elite) {
-                    v = gold(n("PAY_ELITE")) + find(shown ? idOf(book.finds, RoadBook.Find::name, w.find()) : null);
+                    v = gold(n("PAY_ELITE")) + find(shown ? idOf(w.find(), "gold=purse", "food=food", "potion=potion", "page=page") : null);
                     if (n("E_LESSON") > 0) v += worth(List.of(word("lesson", (int) n("E_LESSON"))), -1, -1);
                 } else {
-                    String pay = idOf(book.pays, x -> x, w.pay());
+                    String pay = idOf(w.pay(), "gold=gold", "food=food", "potion=potion", "lesson=lesson");
                     v = gold(n("PAY_FIGHT")) + worth(List.of(word(pay, (int) n("N_" + pay.toUpperCase(java.util.Locale.ROOT)))), -1, -1);
                 }
                 RoadBook.Doing d = null;

@@ -1,18 +1,17 @@
 # Where FragmentRPG stands
 
 Rewritten whole at the end of every session and at each big step of a long one (the `log-session` skill).
-Last written: 2026-12-21, 21:15 Central, where Angel's clock is now (his last word: 20:22 Central, "continue").
+Last written: 2026-12-21, 22:20 Central, where Angel's clock is now (his last word: 22:10 Central, "usage almost out if you want to get to a good stopping point").
 
 ## Installed in Angel's game
-- **0.6.1**, installed Dec 21 at 21:12 Central (sha256 `235754b8...79a55972`, 9,760,288 bytes; 0.1.0 to 0.6.0 are in
-  `FragmentDev/old_versions/`). Code at `8d0e920`: 533 tests, both boots clean on 0.8.3.
-- **New in 0.6.0**: `/rpg walk [woods | steppe | stones | oaks] [seed]` and `/rpg walk back`; every blow's clip timed to its
-  hit; told and broken blows of the Brute and the Chieftain (`/rpg fight brute | chieftain`); `/rpg check 21 reel fights`.
-  **Seen in his game**: the walk, three lands, by him (20:57 to 21:03). Not seen: any fight on it.
-- **New in 0.6.1**: the story's ten people in the heroes' seats; `/rpg check 22 [name | class | band]`. Not seen yet.
-- **What a run plays** is still the model's set `play`: 27 stages, `/rpg run [coop]`, a card every even level, an evolution
-  after a mini-boss or boss.
-- **Known fault in it**: the Henges (`/rpg walk stones`) has an edge one can fall off. Being mended on `lane/c-land`.
+- **0.7.1**, installed Dec 21 at 22:22 Central (sha256 `cfcfc6e5...5fdb72a`, 10,677,020 bytes; older jars in `FragmentDev/old_versions/`).
+  586 tests, both boots clean on 0.8.3. Over 0.7.0, which he played: the young band, and the ground, statuses and motes on the stage.
+- **What is in it since 0.5.7**: blows timed to the hit, told and broken blows, ten landings of our own, the story's ten people in the seats,
+  `/rpg walk [woods | steppe | stones | oaks] [seed]`, and **`/rpg journey [new | back]`**, the first slice of a run on foot (land 1 only).
+- **Seen in his game by him**: three lands walked; the ten in check 22; a coop fight; the journey from the gate to the first night.
+- **Known faults**: the night's camp does not say where it is (he walked past it); clearings are bare; the heads of the interface's plates ride on
+  their frames.
+- `/rpg run [coop]` still plays the old 27 stages (the model's set `play`).
 - **The game** is Hytale 0.8.3; the pom builds against it and the VM's `~/game/HytaleServer.jar` is 0.8.3's.
 
 ## Angel's word: Claude leads
@@ -26,27 +25,33 @@ engine's defaults, and "no need to ask me". Each call Claude makes is written as
 The plan is four large changes, each a build of its own. Working folder `/home/claude/swarm-2026-12-21/` (one folder a
 lane, `STATE.md` first), worktrees `/home/claude/wt/`.
 
-| Lane, branch | What it is | State, 21:15 |
+| Lane, branch (agent id) | What it is | State at the stop, 22:11 |
 |---|---|---|
-| `lane/c-land` | The walked lands | First step merged (0.6.0); fourteen clearings, slices, sites, the edge in work |
-| `lane/a1-clips`, `lane/d-heroes` | Clips on their hits; the ten people | Merged (0.6.0, 0.6.1) |
-| `lane/c-road` | The journey's rules | Plays whole in Java, 50 seeds equal the model line for line; tests being finished |
-| `lane/c-foot` | The run played on foot, `/rpg journey` | Being written on the two above |
-| `lane/b-cards` | Growth 2 in the model (`GROWTH=2`) | Mage and Warrior in with checks; Tank, Healer, Ranger next; then the Java twin |
-| `lane/a2-hits` | Ten landings, then ground, worn things, motes | Landings wired, being tested |
-| `lane/a3-hud`, `a4-sound` | Interface, sound | Started; not mergeable |
-| `lane/d-enemies` | Three lands of new enemies | Roster picked and measured (`creatures/REPORT.md`); no code |
-| loot, story, home | Dice with runes, the band's people, a home | Drafts in the working folder; the story's ten and its keeper Tally are taken |
-| First ten minutes, boss moments, co-op | | Not started |
+| `lane/c-foot` (af116dfc0136f21c1) | The run on foot | Slice merged (0.7.0). In hand, uncompiled: the camp shown from afar, the road closed while a step waits, `land`'s real sites |
+| `lane/c-land` (a3ecd97b882ca7285) | The lands | Edge merged. On the branch: fourteen clearings in two halves, forks that meet again, every kind of stop dressed (3717e4f, booted, not looked at; a felled tree leaves a pit) |
+| `lane/c-sites` (af4df73a21ad40d79) | Camps, the three places | Begun on c-land's machinery |
+| `lane/c-road` (ae332a51473358ef4) | The journey's rules | Merged up to 922c86c. Its texts (c2ab8e7, de2ff12) are half done: merged by mistake and reverted; **run `git revert e9ef14a` before merging it again** |
+| `lane/b-cards` (a7eab8de148ad86cb) | Growth 2 in the model | Done: 92 forms, 50 cards, 15 knots, 838 checks (d79d694); measuring in fights in hand |
+| `lane/b-java` (ac494b702fd306529) | Growth 2 in Java | `growth/EVENTS.md` stands; data and fixtures begun |
+| `lane/a3-hud` (a84b1355f391bb389) | The new interface, asked for by him | Kit and markup generated, Java begun, not run |
+| `lane/a4-sound` (a602bdabec7a60c7d) | Our own sounds | 115 files and 53 events; wiring in hand |
+| `lane/a5-bosses` (a240b7e5a1e3d5513) | Boss entrances, the player's own weapon, idles, camera | In hand, uncompiled |
+| `lane/d-enemies` (af1ee22fec3de9c21) | Enemies of three lands | `foes/SPEC.md` whole (24 kinds, 6 bosses, 41 rooms); model begun |
+| `lane/e-voice` (a226144bc7ea7a536) | The band and Tally speak | All texts redone for a young band of strangers (9e32db3); the game side begun |
+| `lane/e-home` (a8e22fb5900369ca9) | Home between runs | Spec and generator; not booted |
+| `lane/b-loot` (a647101956da5f7fc) | Dice with runes, charms | Rules in the model (`LOOT=1`); checks next |
+| `lane/a1-clips`, `d-heroes`, `a2-hits` | | Merged |
+
+An agent goes on when it is sent a message to its id. Where each stopped is its last commit and its folder's `REPORT.md`. The files of
+agents that were cut off are read before they are used.
 
 **Usage**: nineteen agents at once spent a five-hour allowance in 40 minutes. About five at a time from now on.
 
 ## Next, in order
-1. The journey's first slice (`/rpg journey`): gate, walk, enemies in sight, a fight, a fork, a place, a camp's night, dawn.
-2. The landings and the stage's parts (`growth/STAGE.md`), growth 2 in the model, then its Java twin and the picks' screen.
-3. The enemies by land. One retune to about 67% when cards, journey and enemies are in.
-4. Interface and sound as the second look build; then loot, story, home, the first ten minutes.
-5. A film of 0.6.1 when he gives control: `/rpg check 21 reel fights`, `22 band`, the Brute and the Chieftain.
+1. `onfoot`: the camp and every waiting step shown from afar, the road closed ahead, the band leading to the fire; then `land`'s dressed clearings.
+2. `hud`: the new interface with faces and `words.json` (he asked for it on Dec 21, 21:20).
+3. `growth-java`, then the picks' screens: the evolutions in the game. `sound`, `bosses`, `voice` as each becomes mergeable.
+4. `enemies`, `sites`, `home`, `loot`. One retune to about 67% when cards, journey and enemies are in.
 
 ## Measured, what is installed (Java simulator, Dec 16 evening)
 `tune 2000 play`: four heroes 69.4% in 104 simulated minutes, without a healer 64.2%. A hero alone, by company: 64.0 to
