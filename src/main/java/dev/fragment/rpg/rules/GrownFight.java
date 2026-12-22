@@ -57,7 +57,8 @@ final class GrownFight implements Asks {
         if (rounds.over()) return;
         if (!started) {
             started = true;
-            thread = Thread.ofVirtual().name("a fight").start(this::run);
+            thread = Thread.ofVirtual().name("a fight").unstarted(this::run);
+            thread.start();
         } else {
             theirs.release();
         }
@@ -82,6 +83,7 @@ final class GrownFight implements Asks {
 
     /** On the fight's thread: hands over, and sleeps until it is stepped again. */
     private void hand() {
+        if (Thread.currentThread() != thread) throw new IllegalStateException("only a fight that is stepped can wait for an answer");
         ours.release();
         theirs.acquireUninterruptibly();
         if (closed) throw new Closed();

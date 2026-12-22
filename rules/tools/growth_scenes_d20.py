@@ -34,6 +34,12 @@ def number(x):
     return int(x) if isinstance(x, bool) or (isinstance(x, float) and x == int(x) and abs(x) < 1e15) else x
 
 
+def shown(u, it):
+    """A shown move: its name, at whom; and of a told one its pips, what it had, its turns, is it broken."""
+    st = u.omen_state.get(id(it)) if u.omen_state else None
+    return [it[0]["name"], slot(it[1])] + ([[st["pips"], st["brace"], st["wind"], int(st["broken"])]] if st else [])
+
+
 def body(u):
     """How a body stands, in the words both sides use."""
     g = u.gn
@@ -53,7 +59,7 @@ def body(u):
         worn={k: [w["turns"], number(w.get("x", 0)), w.get("n", 0), w["src"]] for k, w in u.worn.items()},
         aegis=None if u.aegis is None else [u.aegis["src"], number(u.aegis["took"]), number(u.aegis["full"])],
         things=[[t.kind, t.turns, t.n, number(t.x), number(t.amt), t.src, slot(t.body), slot(t.other), t.rank] for t in u.things],
-        intents=[[it[0]["name"], slot(it[1])] for it in u.intents], trophy=u.grown.get("trophy") if u.grown else None)
+        intents=[shown(u, it) for it in u.intents], trophy=u.grown.get("trophy") if u.grown else None)
     return {k: number(v) if isinstance(v, (float, bool)) else v for k, v in out.items()}
 
 
@@ -108,6 +114,8 @@ class Told(_Scene):
         after = self.snap()
         d["after"] = [[i, k, b[k]] for i, (a, b) in enumerate(zip(now, after)) for k in b if a[k] != b[k]]
         self.was = after
+        if isinstance(got, (bool, int)):
+            d["got"] = int(got)
         self.steps.append(d)
         return got
 

@@ -36,7 +36,6 @@ public final class Rounds {
     private final FightLog log;
     private final Fight.Result res;
     private final List<Unit> party, foes;
-    private final Asks asks;
     /** What each member did last, for a Repeat. */
     private final Key[] last;
     private int round;
@@ -56,7 +55,6 @@ public final class Rounds {
         this.foes = foes;
         this.rng = rng;
         this.log = log;
-        this.asks = asks;
         res = fight.result;
         last = new Key[party.size()];
         field = new Field(fight, party, foes, rng, log);
@@ -197,7 +195,7 @@ public final class Rounds {
         theFallen();
         fell(stood, null);
         ends();
-        if (u.side == Unit.PARTY && !over) asks.pause();
+        if (u.side == Unit.PARTY && !over) field.asks.pause();
     }
 
     /** The fight ends the moment one side has nobody standing. */
@@ -279,7 +277,7 @@ public final class Rounds {
 
     private void memberTurn(Unit u) {
         int more = 0;                           // the turn's actions still to come after the one in hand
-        boolean declared = canOnrush(u) && asks.onrush(u), again = false;
+        boolean declared = canOnrush(u) && field.asks.onrush(u), again = false;
         if (declared) {
             u.uses--;
             u.surged = true;
@@ -331,7 +329,7 @@ public final class Rounds {
     private Key act(Unit u, boolean again) {
         boolean quick = !again;
         while (true) {
-            Asks.Act a = asks.act(u, quick);
+            Asks.Act a = field.asks.act(u, quick);
             switch (a.kind()) {
                 case SIP -> sip(u);
                 case POWER -> power(u);
