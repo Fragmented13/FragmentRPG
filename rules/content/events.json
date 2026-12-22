@@ -1137,7 +1137,7 @@
    "speaker": "A stone saint",
    "text": [
     "Water runs from the saint's stone eyes.",
-    "They say it heals those who kneel."
+    "Kneel, and it may answer."
    ],
    "answers": [
     {
@@ -1827,7 +1827,7 @@
    "speaker": "An empty hut",
    "text": [
     "A pot bubbles on a dead fire.",
-    "It may bring luck. It may be poison."
+    "It smells of luck, and of something else."
    ],
    "answers": [
     {
@@ -1892,8 +1892,8 @@
    "name": "The Hooded Keeper",
    "speaker": "A hooded keeper",
    "text": [
-    "Give me food, and I take 2 dice off the road.",
-    "Or play me for 3."
+    "Feed me, and the road forgets you.",
+    "Or dice with me for more."
    ],
    "answers": [
     {

@@ -1,10 +1,10 @@
 {
  "version": 1,
- "note": "The journey (ROAD=2; rules/road_d20.py): what a land is made of. Names, looks and lines are the screen's words; stops, doings, finds and places are read by the rules, here and in Java (rpg/road.json is this file, copied by export_d20.py). Numbers that are tuned live in the model's RD, not here. road_errors() checks it. The lands' names are the lead's of Dec 21.",
+ "note": "The journey (ROAD=2; rules/road_d20.py): what a land is made of. Names, looks and lines are the screen's words; stops, doings, finds and places are read by the rules, here and in Java (rpg/road.json is this file, copied by export_d20.py). Numbers that are tuned live in the model's RD, not here. road_errors() checks it. The lands' names are working names.",
  "lands": [
-  {"name": "The Waking Wood", "gate": "The road runs into the trees."},
-  {"name": "The Golden Reach", "gate": "The trees end. Dry golden grass goes on for ever."},
-  {"name": "The Standing Cold", "gate": "Snow lies between old standing stones."}
+  {"name": "The Low Woods", "gate": "The road runs into the trees."},
+  {"name": "The Grey Moor", "gate": "The trees end. Mist lies on the moor."},
+  {"name": "The High Pass", "gate": "The road climbs into the snow."}
  ],
  "stops": [
   {"day": 1, "stop": "fight", "level": 1, "stage": 1},
@@ -34,8 +34,8 @@
  },
  "pays": [
   {"id": "gold", "name": "a purse"},
-  {"id": "food", "name": "meat for two days"},
-  {"id": "potion", "name": "two potions"},
+  {"id": "food", "name": "a side of meat"},
+  {"id": "potion", "name": "a potion"},
   {"id": "lesson", "name": "a lesson"}
  ],
  "finds": [
@@ -53,28 +53,28 @@
   {"id": "talk", "name": "The fire"}
  ],
  "places": [
-  {"id": "camp", "name": "The Sleeping Camp", "look": "a cold fire, and snoring", "line": "They sleep round three chests. Open what you dare: at the third noise they wake and strike first.",
+  {"id": "camp", "name": "The Sleeping Camp", "look": "a cold fire, and snoring", "line": "They sleep round three chests.",
    "ask": "One more chest?", "meter": "heard", "at": 3, "foes": ["Trork Warrior", "Trork Warrior", "Trork Doctor Witch"],
    "light": ["Ranger"],
    "things": [
     {"id": "near", "name": "The small chest", "where": "at the edge", "slip": 0.1, "holds": [{"do": "gold", "n": 10}]},
     {"id": "middle", "name": "The bound chest", "where": "by the fire", "slip": 0.25, "holds": [{"do": "find"}]},
-    {"id": "far", "name": "The chief's chest", "where": "under his arm", "slip": 0.4, "holds": [{"do": "gold", "n": 20}, {"do": "find"}]}
+    {"id": "far", "name": "The chief's chest", "where": "under his arm", "slip": 0.4, "holds": [{"do": "gold", "n": 12}, {"do": "find"}]}
    ], "box": []},
-  {"id": "seam", "name": "The Old Seam", "look": "a dark hole, and a cart on rails", "line": "You have five swings to free three seams. On a 5 or less the roof shakes; the second time, the dead wake and strike first.",
+  {"id": "seam", "name": "The Old Seam", "look": "a dark hole, and a cart on rails", "line": "Three seams glint. Five swings are left.",
    "ask": "One more swing?", "meter": "roof", "at": 2, "swings": 5, "foes": ["Zombie", "Skeleton Archer", "Ghoul"],
    "strong": ["Tank", "Warrior"],
    "things": [
     {"id": "thin", "name": "The thin seam", "where": "by the door", "need": 2, "holds": [{"do": "gold", "n": 8}]},
     {"id": "thick", "name": "The thick seam", "where": "past the cart", "need": 4, "holds": [{"do": "gold", "n": 20}]},
-    {"id": "deep", "name": "The deep seam", "where": "at the end", "need": 6, "holds": [{"do": "gold", "n": 30}, {"do": "find"}]}
+    {"id": "deep", "name": "The deep seam", "where": "at the end", "need": 6, "holds": [{"do": "gold", "n": 20}, {"do": "find"}]}
    ], "box": [{"do": "find"}]},
-  {"id": "ruin", "name": "The Watch Ruin", "look": "a broken tower against the sky", "line": "Climb a broken tower for what lies on its ledges. After three falls the patrol hears you and strikes first.",
+  {"id": "ruin", "name": "The Watch Ruin", "look": "a broken tower against the sky", "line": "From the top you see tomorrow.",
    "ask": "Higher?", "meter": "heard", "at": 3, "foes": ["Skeleton Archer", "Ghoul", "Wolf"], "light": ["Ranger", "Warrior"],
    "things": [
     {"id": "ledge", "name": "The first ledge", "where": "a satchel", "holds": [{"do": "gold", "n": 8}]},
     {"id": "loft", "name": "The loft", "where": "a locked chest", "holds": [{"do": "find"}]},
     {"id": "top", "name": "The top", "where": "the whole road", "holds": [{"do": "view"}]}
-   ], "box": [{"do": "gold", "n": 12}, {"do": "find"}]}
+   ], "box": [{"do": "gold", "n": 12}]}
  ]
 }

@@ -17,10 +17,7 @@ import java.util.function.Consumer;
  * <pre>
  *   runs [n=1000]                     clear rate, the land and kind of each loss, minutes
  *   log seeds=1-50 [rolls=1]          whole journeys in words: rules/tools/run_log_journey_d20.py prints the same
- *   told seeds=1                      every call of a journey as the world gets it: the step, the lines, the die, the changes
  *   stream [n=1000]                   n journeys' logs from one Rng(77), for rules/tools/journey_d20.py's tables
- *   runs ... gift=train shut=train    what a thing is worth: laid on every night for nothing (a task, or a word as hurt:0.1),
- *                                     the stations the player never uses itself; against the same without the gift
  * </pre>
  *
  * Party names and KEY=value (RD.KEY=value too) as {@link Sim}'s. {@code mvn -o -q test-compile exec:java
@@ -34,13 +31,10 @@ public final class JourneySim {
         List<String> args = new ArrayList<>(), kinds = new ArrayList<>(), keys = new ArrayList<>();
         List<Long> seeds = new ArrayList<>(List.of(1L));
         boolean rolls = false;
-        String gift = null, shut = "";
         for (String a : argv) {
             int eq = a.indexOf('=');
             if (a.startsWith("seeds=")) seeds = seeds(a.substring(6));
             else if (a.startsWith("rolls=")) rolls = true;
-            else if (a.startsWith("gift=")) gift = a.substring(5);
-            else if (a.startsWith("shut=")) shut = a.substring(5);
             else if (eq > 0) {
                 k.set(a.substring(0, eq), Double.parseDouble(a.substring(eq + 1)));
                 keys.add(a);
@@ -59,9 +53,8 @@ public final class JourneySim {
         int n = args.size() > 1 ? Integer.parseInt(args.get(1)) : 1000;
         switch (args.isEmpty() ? "runs" : args.get(0)) {
             case "log" -> log(k, RulesData.defaults(), seeds, kinds, keys, rolls, out);
-            case "told" -> told(k, RulesData.defaults(), seeds, kinds, out);
             case "stream" -> stream(k, RulesData.defaults(), n, kinds, out);
-            default -> runs(k, RulesData.defaults(), n, kinds, gift, shut, out);
+            default -> runs(k, RulesData.defaults(), n, kinds, out);
         }
         System.out.print(buf);
         System.out.flush();
@@ -101,34 +94,6 @@ public final class JourneySim {
         }
     }
 
-    /** Every call's answer, as the world's side gets it. */
-    public static void told(Rules k, RulesData data, List<Long> seeds, List<String> kinds, Consumer<String> out) {
-        for (long seed : seeds) {
-            for (String kind : kinds) {
-                SimTraveller t = new SimTraveller(k, data);
-                Journey[] j = {journey(k, data, kind, new Rng(seed), null)};
-                String[] from = {null};
-                t.told = told -> {
-                    StringBuilder b = new StringBuilder(from[0] + " -> " + j[0].step() + " | " + String.join(" ", told.lines()));
-                    if (told.die() != null) b.append(" | die ").append(told.die().faces()).append(' ').append(told.die().degree());
-                    for (Journey.Change c : told.changes()) {
-                        b.append(c == told.changes().get(0) ? " | " : ", ").append(c.seat() < 0 ? "" : j[0].party().get(c.seat()).name + " ")
-                                .append(c.what().name().toLowerCase(java.util.Locale.ROOT)).append(' ').append(c.from()).append(" to ").append(c.to());
-                    }
-                    out.accept(b.toString());
-                    from[0] = j[0].step().toString();
-                };
-                out.accept("run " + kind + ", seed " + seed);
-                while (j[0].step() != Journey.Step.OVER) {
-                    out.accept("  " + j[0].where().line() + ", stop " + (j[0].where().passed() + 1) + " of " + j[0].where().stops() + ", " + j[0].step());
-                    from[0] = j[0].step().toString();
-                    t.step(j[0]);
-                }
-                out.accept(String.join(" ", j[0].end().lines()));
-            }
-        }
-    }
-
     public static void stream(Rules k, RulesData data, int n, List<String> kinds, Consumer<String> out) {
         SimTraveller t = new SimTraveller(k, data);
         t.log = out;
@@ -141,10 +106,8 @@ public final class JourneySim {
         }
     }
 
-    public static void runs(Rules k, RulesData data, int n, List<String> kinds, String gift, String shut, Consumer<String> out) {
+    public static void runs(Rules k, RulesData data, int n, List<String> kinds, Consumer<String> out) {
         SimTraveller t = new SimTraveller(k, data);
-        t.gift = gift;
-        for (String s : shut.split(",")) if (!s.isEmpty()) t.shut.add(Journey.Task.valueOf(s.toUpperCase(java.util.Locale.ROOT)));
         for (String kind : kinds) {
             Rng rng = new Rng(77);
             int won = 0;
