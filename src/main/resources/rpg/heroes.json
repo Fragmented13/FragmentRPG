@@ -62,12 +62,13 @@
 
   "Warrior": {
    "box": [0.23, 0.20, 0.39, 1.89], "downMs": 500,
-   "clips": {"idle": "Battleaxe:Idle", "windup": "Battleaxe:DownstrikeCharging", "attack": ["Battleaxe:SwingDownLeft", "Battleaxe:SwingDownRight"], "cast": "Battleaxe:CastLeftCharging", "release": "Sword:CastEnrage",
+   "clips": {"idle": "Battleaxe:Idle", "windup": "Battleaxe:DownstrikeCharging", "attack": ["Battleaxe:SwingLeft", "Battleaxe:SwingRight"], "cast": "Battleaxe:CastLeftCharging", "release": "Sword:CastEnrage",
              "hurt": "Hurt", "hurt-burn": "HurtBurn", "hurt-heavy": "HeroHeavy", "hurt-guard": "Hurt", "hurt-told": "HeroReel", "break": "HeroReel", "dazed": "HeroHeavy",
              "guard": "Battleaxe:Guard", "drink": "Default:Guard", "down": "HeroFall", "lie": "Sleep", "up": "HeroRise",
              "victory": "HeroShoulder", "low": "HeroLean", "sit": "HeroSitLong", "talk": "HeroTalk", "watch": "HeroWatch"},
    "moves": {"Heavy Blow": {"attack": "Battleaxe:SwingDown"},
-             "Cleave":     {"windup": "Battleaxe:SwingLeftCharging", "attack": "Battleaxe:SwingLeft"},
+             "Cleave":     {"attack": "Battleaxe:Whirlwind"},
+             "Shatter":    {"attack": "Battleaxe:SwingDownRight"},
              "Sunder":     {"attack": "Battleaxe:SwingUpLeft"},
              "Execute":    {"attack": "Battleaxe:SwingDown"}},
    "sounds": {"down": "SFX_Player_Death"},
