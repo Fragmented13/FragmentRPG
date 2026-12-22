@@ -50,6 +50,8 @@ final class Realm {
      * from one after it, on all of it.
      */
     static final int NEAR = 256, FIRST = 4, STAND = 3;
+    /** (Trials) The next lands have no road beyond their beginning. */
+    static volatile boolean endless = true;
     /** How many seeds are tried before a land is given up. */
     static final int TRIES = 4;
 
@@ -243,7 +245,7 @@ final class Realm {
                 rest.thenApplyAsync(v -> {
                     long t = System.nanoTime();
                     LandCheck.keep(m, d.key() + "-" + seed);
-                    Trail whole = trail.goOn(STAND);
+                    Trail whole = endless ? trail.goOn(STAND) : null;
                     info("the rest of the land made after %.0f ms, its road searched in %.0f ms: %s", ms(t0), ms(t), whole == null ? "none" : whole.stops.size() + " clearings");
                     if (whole == null) throw new IllegalStateException("the land ran out of road");
                     return new Whole(whole, new Corridor(whole));

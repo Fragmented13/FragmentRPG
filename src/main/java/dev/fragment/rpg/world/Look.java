@@ -321,6 +321,11 @@ final class Look {
     /** How long the stand-in's fall plays before it lies: the shortest of the Skeleton's four Death clips, 50 frames. */
     static final int STAND_IN_DOWN_MS = 830;
 
+    /** (Trials) A creature looks otherwise from now on (null: nobody has given it a look); how it looked before. */
+    UnitLook looks(String rulesName, UnitLook now) {
+        return now == null ? units.remove(rulesName) : units.put(rulesName, now);
+    }
+
     /** The rules' names of the units clips.json has a look for. */
     java.util.Set<String> unitNames() {
         return java.util.Collections.unmodifiableSet(units.keySet());

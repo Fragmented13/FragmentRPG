@@ -154,6 +154,16 @@ final class OnFoot implements Questions.Host {
         return waiting != null;
     }
 
+    /** The clearing the band stands at for the step in hand (Trials). */
+    int startClearing() {
+        return startAt();
+    }
+
+    /** Whether he has come to tonight's fire (Trials). */
+    boolean byFire() {
+        return atFire;
+    }
+
     /** The body of the i-th enemy that waits (JourneyCheck). */
     Ref<EntityStore> body(int i) {
         return waiting.foes.get(i).ref;
