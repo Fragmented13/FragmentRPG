@@ -1,0 +1,411 @@
+{
+  "seed": "1",
+  "coop": true,
+  "stage": 10,
+  "road": {
+    "run": {
+      "v": 7,
+      "heroes": [
+        "Tank",
+        "Warrior",
+        "Mage",
+        "Healer"
+      ],
+      "allies": [],
+      "failsAllowed": 2,
+      "rng": "-4733823318723731558",
+      "level": 5,
+      "index": 9,
+      "fails": 0,
+      "minutes": 27.983333333333327,
+      "lostAt": [],
+      "over": false,
+      "begun": false,
+      "resting": true,
+      "rested": false,
+      "door": "plain",
+      "spent": 2,
+      "dice": 0,
+      "breathed": false,
+      "supplies": {
+        "potions": 5,
+        "food": 3,
+        "bought": 6,
+        "kept": {}
+      },
+      "camps": 0,
+      "camped": false,
+      "tally": {
+        "counts": {
+          "camps": 3,
+          "breathers": 1,
+          "wentOn": 4,
+          "food": 4,
+          "diceGained": 3,
+          "diceSpent": 3,
+          "ambushes": 0,
+          "affixes": 5
+        },
+        "doors": {
+          "plain": 4,
+          "elite": 2,
+          "treasure": 1,
+          "trap": 1,
+          "shrine": 1
+        },
+        "powers": {
+          "Grit": 5,
+          "Onrush": 7,
+          "Draw Deep": 0,
+          "Daybreak": 3
+        },
+        "styles": {
+          "fire": 0,
+          "ice": 0,
+          "berserker": 0,
+          "crusader": 0,
+          "dawn": 0,
+          "seer": 0,
+          "warden": 0,
+          "juggernaut": 0
+        }
+      },
+      "party": [
+        {
+          "class": "Tank",
+          "hp": 70,
+          "carry": [
+            100,
+            1,
+            2,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Shield Bash",
+            "Taunt",
+            "Bulwark"
+          ]
+        },
+        {
+          "class": "Warrior",
+          "hp": 34,
+          "carry": [
+            100,
+            0,
+            0,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Heavy Blow",
+            "Cleave",
+            "Shatter"
+          ]
+        },
+        {
+          "class": "Mage",
+          "hp": 62,
+          "carry": [
+            80,
+            0,
+            2,
+            1
+          ],
+          "kit": [
+            "Strike",
+            "Fireball",
+            "Frost Bolt",
+            "Explosion"
+          ]
+        },
+        {
+          "class": "Healer",
+          "hp": 68,
+          "carry": [
+            40,
+            0,
+            1,
+            1
+          ],
+          "kit": [
+            "Strike",
+            "Mend",
+            "Smite",
+            "Circle"
+          ]
+        }
+      ],
+      "started": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "asks": [],
+      "offers": [],
+      "growth": {
+        "taken": {
+          "0": {
+            "forms": {
+              "Shield Bash": "Body Shield"
+            },
+            "cards": [
+              {
+                "id": "Watchman",
+                "step": 1
+              },
+              {
+                "id": "Scarred Shield",
+                "step": 1
+              }
+            ],
+            "bar": [
+              "Strike",
+              "Shield Bash",
+              "Taunt",
+              "Bulwark"
+            ]
+          },
+          "1": {
+            "forms": {
+              "Cleave": "Whirlwind"
+            },
+            "cards": [
+              {
+                "id": "Crowd Pleaser",
+                "step": 1
+              },
+              {
+                "id": "Torn Ground",
+                "step": 1
+              }
+            ],
+            "bar": [
+              "Strike",
+              "Heavy Blow",
+              "Cleave",
+              "Shatter"
+            ]
+          },
+          "2": {
+            "forms": {
+              "Inferno": "Ablaze"
+            },
+            "cards": [
+              {
+                "id": "Odds and Evens",
+                "step": 1
+              },
+              {
+                "id": "Frozen Die",
+                "step": 1
+              }
+            ],
+            "bar": [
+              "Strike",
+              "Fireball",
+              "Frost Bolt",
+              "Explosion"
+            ]
+          },
+          "3": {
+            "forms": {
+              "Smite": "Lantern"
+            },
+            "cards": [
+              {
+                "id": "Twin Mend",
+                "step": 1
+              },
+              {
+                "id": "Fortune",
+                "step": 1
+              }
+            ],
+            "bar": [
+              "Strike",
+              "Mend",
+              "Smite",
+              "Circle"
+            ]
+          }
+        },
+        "knotWait": {},
+        "looks": 1,
+        "cardsDue": [],
+        "formsDue": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "rising": 0,
+      "campWaits": false,
+      "flipsStay": false,
+      "checkpoint": {
+        "index": 5,
+        "level": 3,
+        "health": [
+          0.5918367346938775,
+          0.7313432835820896,
+          1.0,
+          1.0
+        ],
+        "carry": [
+          [
+            70,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            80,
+            0,
+            2,
+            0
+          ],
+          [
+            20,
+            0,
+            0,
+            0
+          ]
+        ],
+        "kits": [
+          [
+            "Strike",
+            "Shield Bash",
+            "Taunt"
+          ],
+          [
+            "Strike",
+            "Heavy Blow",
+            "Cleave"
+          ],
+          [
+            "Strike",
+            "Fireball",
+            "Frost Bolt"
+          ],
+          [
+            "Strike",
+            "Mend",
+            "Smite"
+          ]
+        ],
+        "potions": 2,
+        "food": 4,
+        "dice": 1,
+        "breathed": true,
+        "styles": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "camps": 0,
+        "kept": {},
+        "cards": {
+          "cards": {},
+          "knotWait": {},
+          "evos": {},
+          "deeds": {}
+        },
+        "growth": {
+          "taken": {
+            "0": {
+              "forms": {
+                "Shield Bash": "Body Shield"
+              },
+              "cards": [
+                {
+                  "id": "Watchman",
+                  "step": 1
+                }
+              ],
+              "bar": [
+                "Strike",
+                "Shield Bash",
+                "Taunt"
+              ]
+            },
+            "1": {
+              "forms": {
+                "Cleave": "Whirlwind"
+              },
+              "cards": [
+                {
+                  "id": "Crowd Pleaser",
+                  "step": 1
+                }
+              ],
+              "bar": [
+                "Strike",
+                "Heavy Blow",
+                "Cleave"
+              ]
+            },
+            "2": {
+              "forms": {
+                "Inferno": "Ablaze"
+              },
+              "cards": [
+                {
+                  "id": "Odds and Evens",
+                  "step": 1
+                }
+              ],
+              "bar": [
+                "Strike",
+                "Fireball",
+                "Frost Bolt"
+              ]
+            },
+            "3": {
+              "forms": {
+                "Smite": "Lantern"
+              },
+              "cards": [
+                {
+                  "id": "Twin Mend",
+                  "step": 1
+                }
+              ],
+              "bar": [
+                "Strike",
+                "Mend",
+                "Smite"
+              ]
+            }
+          },
+          "knotWait": {},
+          "looks": 1,
+          "cardsDue": [],
+          "formsDue": []
+        }
+      },
+      "cards": {
+        "cards": {},
+        "knotWait": {},
+        "evos": {},
+        "deeds": {}
+      },
+      "cardOffers": [],
+      "evolving": []
+    },
+    "step": "EVOLVE",
+    "taken": "PLAIN",
+    "news": [],
+    "level": 5,
+    "drinksNext": false,
+    "styleAfterCamp": false
+  }
+}

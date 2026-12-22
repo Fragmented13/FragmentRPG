@@ -266,6 +266,8 @@ def play():
         raise SystemExit("the model's own checks fail: " + "; ".join(C.FAILED[:5]))
     out = []
     for s in SCENES:
+        if any(e.name != "Trork Warrior" for e in s.e):     # a check that gives a body another name is the model's alone
+            continue
         s.doc["tally"] = dict(sorted(s.res.get("g", {}).items()))
         s.doc["result"] = dict(flips=s.res["flips"], **{k: s.res["re"][k] for k in ("side", "step", "payback", "afterglow", "vigil")})
         out.append(json.dumps(s.doc, ensure_ascii=False, separators=(",", ":")))

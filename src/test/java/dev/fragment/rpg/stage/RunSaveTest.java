@@ -71,8 +71,8 @@ class RunSaveTest {
                     Run.Learn l = r.learning();
                     assertNull(road.pick(l.options().indexOf(sim.leave(r, l))));
                 }
-                case CARDS -> assertNull(road.pick(sim.card(r, r.cardOffer())));
-                case EVOLVE -> assertNull(road.pick(sim.evolve(r, r.evolution()) ? 0 : 1));
+                case CARDS -> assertNull(road.pick(r.growthOffer() != null ? sim.card(r, r.growthOffer()) : sim.card(r, r.cardOffer())));
+                case EVOLVE -> assertNull(r.evolving() != null ? SaveScenes.form(road, sim) : road.pick(sim.evolve(r, r.evolution()) ? 0 : 1));
                 case FIGHT -> {
                     Fight f = road.enter(null);
                     for (Unit u = f.advance(); u != null; u = f.advance()) Plays.answer(f, sim, u);
@@ -158,6 +158,39 @@ class RunSaveTest {
             rk = K;
         }
         assertTrue(questions[0] > 300, questions[0] + " questions read back");
+    }
+
+    /** With growth's second version: the same, its cards, forms, knots and looks among what is read back. */
+    @Test
+    void aRunWithGrowthReadBackAtEveryQuestionEndsAsTheRulesRun() {
+        int[] questions = {0};
+        rk = Rules.play();
+        rk.set("GROWTH", 2);
+        try {
+            for (String kind : List.of("coop", "solo", "Tank+Warrior+Ranger+Healer")) {
+                for (long seed = 1; seed <= 4; seed++) {
+                    Run a = run(kind, seed);
+                    a.play(new SimPlayer(rk, D));
+                    Run b = savedAtEveryQuestion(kind, seed, questions);
+                    String where = kind + ", seed " + seed;
+                    assertEquals(a.won(), b.won(), where + ": won");
+                    assertEquals(a.cleared(), b.cleared(), where + ": cleared");
+                    assertEquals(a.level(), b.level(), where + ": level");
+                    assertEquals(a.minutes(), b.minutes(), 1e-9, where + ": minutes");
+                    assertEquals(a.supplies.potions, b.supplies.potions, where + ": potions");
+                    for (int i = 0; i < a.heroes.size(); i++) {
+                        assertEquals(a.growth().cards(i), b.growth().cards(i), where + ": seat " + i + "'s cards");
+                        assertEquals(a.growth().knotWait(i), b.growth().knotWait(i), where + ": seat " + i + "'s knot wait");
+                        assertEquals(a.growth().trophy(i), b.growth().trophy(i), where + ": seat " + i + "'s trophy");
+                    }
+                    if (!a.won()) for (int i = 0; i < a.heroes.size(); i++) assertEquals(a.growth().forms(i), b.growth().forms(i), where + ": seat " + i + "'s forms");
+                    for (int i = 0; i < a.party.size(); i++) assertEquals(a.party.get(i).hp, b.party.get(i).hp, where + ": member " + i + "'s health");
+                }
+            }
+        } finally {
+            rk = K;
+        }
+        assertTrue(questions[0] > 500, questions[0] + " questions read back");
     }
 
     private static List<String> bar(Unit u) {

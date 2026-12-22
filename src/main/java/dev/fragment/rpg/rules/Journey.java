@@ -486,9 +486,9 @@ public final class Journey {
             case PLACE -> here();
             case EVENT -> "Pick an answer.";
             case PICK -> switch (pick()) {
-                case EVOLUTION -> run.evolution() != null ? "Pick the skill's new form, or keep it as it is." : "Pick a style, or stay as you are.";
+                case EVOLUTION -> run.evolving() != null ? "Pick a spell, then what it becomes." : run.evolution() != null ? "Pick the skill's new form, or keep it as it is." : "Pick a style, or stay as you are.";
                 case LESSON -> "Pick who learns, and which card.";
-                case CARD -> "Pick a card.";
+                case CARD -> k.grows() && looks() > 0 ? "Pick a card, or look again." : "Pick a card.";
                 case SKILL -> "Pick a skill to let go.";
             };
             case NIGHT -> camp.free.isEmpty() ? "Everyone has a task. Take the road out: it is dawn." : "Each hero does one thing before dawn: sleep, or one of these.";
@@ -737,7 +737,8 @@ public final class Journey {
     /** Which question a PICK is; null at any other step. The stage's Road.picks(journey) asks it in the road's own cells. */
     public Pick pick() {
         if (step != Step.PICK) return null;
-        return run.evolution() != null || run.offer() != null ? Pick.EVOLUTION : lessons > 0 ? Pick.LESSON : run.cardOffer() != null ? Pick.CARD : Pick.SKILL;
+        if (run.evolving() != null || run.evolution() != null || run.offer() != null) return Pick.EVOLUTION;       // (evolving, growthOffer: GROWTH's)
+        return lessons > 0 ? Pick.LESSON : run.growthOffer() != null || run.cardOffer() != null ? Pick.CARD : Pick.SKILL;
     }
 
     /** The choices of a LESSON. */
@@ -886,7 +887,13 @@ public final class Journey {
     }
 
     private String pursed() {
-        return "gold " + r.gold + " food " + run.supplies.food + " potions " + run.supplies.potions + " dice " + run.dice() + " redraws " + r.redraws;
+        return "gold " + r.gold + " food " + run.supplies.food + " potions " + run.supplies.potions + " dice " + run.dice() + " redraws " + r.redraws
+                + (k.grows() ? " looks " + run.growth().looks() : "");
+    }
+
+    /** (GROWTH) How often the band may still turn an offer of cards over ({@link #redraw}): this land's own look, then its torn pages. */
+    public int looks() {
+        return k.grows() ? run.growth().looks() + r.redraws : r.redraws;
     }
 
     /** How heavy a pack is for a band: the pack's health times its blows over the band's full health times its own. */
@@ -1079,9 +1086,10 @@ public final class Journey {
                 for (Unit u : party()) u.hp = Math.min(u.maxHp, u.hp + Stats.round(n("COOK") * u.maxHp));
                 if (log != null) say("  the meal: " + health());
             }
-            run.teach(f, big);
+            boolean forms = big && (k.grows() ? at < stops() - 1 : k.CARDS != 0 && k.EVOLVE != 0);      // (GROWTH) none after the last boss: the run is won
+            run.teach(f, k.grows() ? forms : big);
             notes();
-            if (k.CARDS != 0 && big && k.EVOLVE != 0) minutes += n("T_EVOLVE");
+            if (forms) minutes += n("T_EVOLVE");
             int pay = (int) n(p.kind == Kind.ELITE ? "PAY_ELITE" : p.kind == Kind.MINI ? "PAY_MINI" : p.kind == Kind.BOSS ? "PAY_BOSS" : "PAY_FIGHT");
             r.gold += pay;
             say("  gold +" + pay);
@@ -1155,6 +1163,7 @@ public final class Journey {
     }
 
     private void go() {
+        notes();                        // (GROWTH) what the last pick said, before what comes of it
         while (lessons > 0 && lessons().isEmpty()) {    // nobody holds a card with a next step any more
             lessons--;
             word(Word.of("potion", 1), -1, -1);
@@ -1202,6 +1211,7 @@ public final class Journey {
         } else if (was.stop().equals("boss")) {     // its hall is the band's: a rest that costs nothing, then the next land's gate
             back(n("FEAST"));
             run.dice(0);
+            if (k.grows()) run.growth().land();
             if (log != null) say("  a feast: " + health());
             line("A feast: everyone is whole again, flips and all.");
             line(book.lands.get(land() - 1).gate());
@@ -1232,6 +1242,7 @@ public final class Journey {
             p.flips = p.flipsMax;
             p.uses = p.usesMax;
             p.sides = p.sidesMax;
+            p.gold.clear();             // (GROWTH) gold faces last from fire to fire at the most
         }
         for (int s = 0; s < party().size(); s++) if (party().get(s).style == UnitDef.Style.SEER) run.rollKept(s);
     }
@@ -1269,9 +1280,20 @@ public final class Journey {
         line(the(seat) + " learns " + card + " " + rank + ".");
     }
 
-    /** PICK, a CARD: the offer is dealt again, for a redraw. */
+    /** PICK, a CARD: the offer is dealt again, for a redraw. (GROWTH) The cards are turned over for others: the land's own look, then a torn page. */
     public Told redraw() {
         at(Step.PICK);
+        if (k.grows()) {
+            if (run.growthOffer() == null || looks() < 1) throw new IllegalStateException("no look again is left");
+            return tell(() -> {
+                if (run.growth().looks() < 1) {
+                    r.redraws--;
+                    run.growth().moreLooks(1);
+                }
+                run.lookAgain();
+                go();
+            });
+        }
         if (run.cardOffer() == null || r.redraws < 1) throw new IllegalStateException("nothing to draw again");
         return tell(() -> {
             r.redraws--;
@@ -2130,13 +2152,33 @@ public final class Journey {
         int to = -1, c = 0;
         for (int i = 0; i < book.stops.size() && to < 0; i++) if (book.stops.get(i).day() == day && ++c == stop) to = i;
         if (to < 0 || land < 1 || land > book.lands.size()) throw new IllegalArgumentException("no land " + land + " day " + day + " stop " + stop);
-        at = (land - 1) * book.stops.size() + to;
+        int goal = (land - 1) * book.stops.size() + to;
+        if (k.grows()) for (; at < goal; at++) {        // (GROWTH) the levels on the way, and the forms of the big ones passed, by lot
+            run.levelTo(stage().level);
+            byLot();
+            if (stop().stop().equals("mini") || stop().stop().equals("boss")) run.growth().big();
+            byLot();
+            if (stop().stop().equals("boss")) run.growth().land();
+        }
+        at = goal;
         for (int lv = run.level() + 1; lv <= stage().level; lv++) {
             run.levelTo(lv);
+            byLot();
             while (run.cardOffer() != null) run.pickCard(run.cardOffer().slots().indexOf(run.cardOffer().taken()));
             for (Run.Learn l = run.learning(); l != null; l = run.learning()) run.leave(l.member().def.letGo(l.member().kit, l.learned()));
         }
         for (Unit u : party()) u.rest();
         notes();
+    }
+
+    /** (GROWTH) A jump answers for the heroes: any form, any card; what their class lets go. */
+    private void byLot() {
+        while (run.evolving() != null) {
+            var e = run.evolving();
+            String spell = e.spells().get(run.rng.pick(e.spells().size()));
+            run.takeForm(spell, e.forms().get(spell).get(run.rng.pick(e.forms().get(spell).size())));
+        }
+        while (run.growthOffer() != null) run.takeCard(run.rng.pick(run.growthOffer().cards().size()));
+        if (k.grows()) for (Run.Learn l = run.learning(); l != null; l = run.learning()) run.leave(run.growth().wiseGone(l.member(), party().indexOf(l.member()), l.learned()));
     }
 }
