@@ -1370,24 +1370,17 @@ def climber(j, pid):
     return best[1]
 
 
-def spoils_worth(j, pid, met, left, foes=None):
-    """A place's fight: its pay and what is left there, less its cost."""
-    return gold_worth(j, n("PAY_FIGHT")) + words_worth(j, left) - fight_cost(j, "fight", met, foes)
-
-
 class Plan:
     """What a place is worth to it from any point on, worked out once: at each point the best of going, striking first and
-    one thing more. holds: the things' words (as drawn, or as the book has them before the band went in)."""
+    one thing more. It knows what the book says each thing holds, never which find lies in it, and sees the enemies inside."""
 
     def __init__(self, j, pid, place=None):
         self.j, self.pid, self.book = j, pid, PLACE[pid]
-        self.place = place
-        self.things = [(t["id"], (next(x for x in place["things"] if x["id"] == t["id"])["holds"] if place else t["holds"])) for t in self.book["things"]]
-        self.box = place["box"] if place else self.book["box"]
-        self.gains = [words_worth(j, h) for _, h in self.things]
+        self.things = self.book["things"]
+        self.gains = [words_worth(j, t["holds"]) for t in self.things]
         self.memo = {}
         foes = place["foes"] if place else None
-        base = gold_worth(j, n("PAY_FIGHT")) + words_worth(j, self.box)
+        base = gold_worth(j, n("PAY_FIGHT")) + words_worth(j, self.book["box"])
         self.first = base - fight_cost(j, "fight", "ambush", foes)
         self.caught = base - fight_cost(j, "fight", "caught", foes)
         self.hand = climber(j, pid) if pid != "seam" else digger(j)
