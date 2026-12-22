@@ -1147,7 +1147,7 @@ class Journey:
 # ---- the simulated player
 #
 # It weighs everything in one unit: 1 is the band's whole health. The worths (W_), costs (C_) and habits (S_) are RD's. They
-# are first guesses: none has been measured yet. Sums are
+# began as guesses; some were changed on Dec 21 (c2ab8e7) with JourneySim's gift= and today's cards, and no table of it is left. Sums are
 # plain running sums in the order written, and the first of equals wins, so that the Java's test player chooses alike.
 
 def left_today(j):
