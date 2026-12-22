@@ -15,8 +15,8 @@ import java.util.Random;
  * What the way on foot sounds like beside its fights: the camp's fire, heard from afar and louder the nearer he comes; the
  * night, while the journey holds the sky at it; the interface under his hand, and what he wins. Nothing in here goes round for
  * ever: a breath of the fire or of the night lasts a few seconds and is played again while he is there for it, so what he walks
- * away from is silent a moment later. Close to the fire its own block is heard (the game's loop, which ends with the block); a
- * step's sound is the game's own too.
+ * away from is silent a moment later. The fire's own block has the game's loop, which ends with the block and is very soft
+ * (-46.6 LUFS, measured): ours lies over it at the camp too. A step's sound is the game's own.
  *
  * <p>Silent as a whole while look.json's sounds.ours is false, or where the server has not taken our events in.
  */
@@ -24,7 +24,7 @@ final class SoundWalk {
     /** The fire is first heard from this far, and from this near on it is as loud as it gets, blocks. */
     static final double FAR = 72, NEAR = 8;
     /** How much quieter it is where it is first heard, dB. */
-    static final double FADES = 15;
+    static final double FADES = 11;
     /** A breath of the fire and of the night comes again after so long, ms: shorter than it lasts, so the two run into each other. */
     static final long FIRE = 2300, NIGHT = 4700;
     /** Something calls in the dark after so long at the least, and within so much more, ms. */
@@ -58,7 +58,7 @@ final class SoundWalk {
         return !Double.isNaN(hour) && (hour >= DUSK || hour < DAWN);
     }
 
-    /** Every tick on the way. fire: where the camp's fire burns; null while it is not what he is on his way to, nor where he is. hour: the hour the journey holds the sky at; NaN: the land's own. */
+    /** Every tick on the way. fire: where the camp's fire burns; null while he is neither on his way to it nor at it. hour: the hour the journey holds the sky at; NaN: the land's own. */
     void tick(Store<EntityStore> store, Ref<EntityStore> me, Vector3d ears, Vector3d fire, double hour, long now) {
         if (!ours) return;
         if (fire != null && now >= this.fire) {

@@ -1231,10 +1231,15 @@ final class OnFoot implements Questions.Host {
         }
     }
 
-    /** Where the camp's fire burns that he is on his way to; null while another thing waits, and once he is there: from there on its block is heard. */
+    /** Where the camp's fire burns: known once he is on his way to it, and kept while he is at the camp; null on the rest of the road. */
     private Vector3d fire() {
-        return guide.next() != null && guide.next().kind() == dev.fragment.rpg.foot.Next.Kind.FIRE ? spot(guide.aim()) : null;
+        dev.fragment.rpg.foot.Next.Kind k = guide.next() == null ? null : guide.next().kind();
+        if (k == dev.fragment.rpg.foot.Next.Kind.FIRE) burns = spot(guide.aim());
+        else if (k != null && k != dev.fragment.rpg.foot.Next.Kind.CAMP) burns = null;
+        return burns;
     }
+
+    private Vector3d burns;
 
     static double flat(Vector3d a, Vector3d b) {
         return Math.hypot(a.x - b.x, a.z - b.z);

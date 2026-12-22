@@ -177,6 +177,53 @@ class SoundTest {
         }
     }
 
+    /**
+     * The server's own code reads every event and every channel of ours: no key it does not know, no value out of its range. What it
+     * looks up in the running server's stores (that a file is there, that a channel is) a test has not: the test above holds those.
+     */
+    @Test
+    void theServersOwnCodeReadsEveryEvent() throws IOException {
+        int n = 0;
+        try (var all = Files.list(AUDIO.resolve("SoundEvents/FragmentRPG"))) {
+            for (Path p : all.sorted().toList()) {
+                JsonObject o = parse(p);
+                assertNotNull(o.remove("AudioCategory"));
+                for (JsonElement l : o.getAsJsonArray("Layers")) assertNotNull(l.getAsJsonObject().remove("Files"));
+                read(com.hypixel.hytale.server.core.asset.type.soundevent.config.SoundEvent.CODEC, com.hypixel.hytale.server.core.asset.type.soundevent.config.SoundEvent.class, p, o);
+                n++;
+            }
+        }
+        assertTrue(n > 150, n + " events read");
+        // a channel looks its parents up in that store as it is read, so here its keys and ranges are held to what the server's code has (AudioCategory, 0.8.3)
+        try (var all = Files.list(AUDIO.resolve("AudioCategories/FragmentRPG"))) {
+            for (Path p : all.toList()) {
+                JsonObject o = parse(p);
+                assertTrue(Set.of("Parent", "Volume", "DuckingRules").containsAll(o.keySet()), p + " " + o.keySet());
+                assertTrue(o.get("Volume").getAsDouble() >= -100 && o.get("Volume").getAsDouble() <= 10, p.toString());
+                if (!o.has("DuckingRules")) continue;
+                Set<String> down = new TreeSet<>();
+                for (JsonElement x : o.getAsJsonArray("DuckingRules")) {
+                    JsonObject r = x.getAsJsonObject();
+                    assertTrue(Set.of("TargetCategory", "DuckingVolumeDb", "AttackMs", "HoldMs", "ReleaseMs", "Curve", "ReleaseCurve").containsAll(r.keySet()), p + " " + r.keySet());
+                    assertTrue(down.add(r.get("TargetCategory").getAsString()), p + " turns one channel down twice");
+                    double db = r.get("DuckingVolumeDb").getAsDouble();
+                    assertTrue(db >= com.hypixel.hytale.server.core.asset.type.audiocategory.config.AudioCategoryDuckingRuleConfig.MIN_DUCKING_DB
+                            && db <= com.hypixel.hytale.server.core.asset.type.audiocategory.config.AudioCategoryDuckingRuleConfig.MAX_DUCKING_DB, p + ": " + db + " dB");
+                    for (String k : List.of("AttackMs", "HoldMs", "ReleaseMs"))
+                        assertTrue(r.get(k).getAsDouble() >= 0 && r.get(k).getAsDouble() <= com.hypixel.hytale.server.core.asset.type.audiocategory.config.AudioCategoryDuckingRuleConfig.MAX_PHASE_MS, p + " " + k);
+                }
+            }
+        }
+    }
+
+    private static <T extends com.hypixel.hytale.assetstore.JsonAsset<String>> void read(com.hypixel.hytale.assetstore.codec.AssetBuilderCodec<String, T> codec, Class<T> of, Path p, JsonObject o) throws IOException {
+        String id = p.getFileName().toString().replace(".json", "");
+        com.hypixel.hytale.assetstore.AssetExtraInfo<String> info = new com.hypixel.hytale.assetstore.AssetExtraInfo<>(p, new com.hypixel.hytale.assetstore.AssetExtraInfo.Data(of, id, null));
+        assertNotNull(codec.decodeJsonAsset(new com.hypixel.hytale.codec.util.RawJsonReader(o.toString().toCharArray()), info), id);
+        assertEquals(List.of(), info.getUnknownKeys(), id + ": keys the server does not know");
+        assertFalse(info.getValidationResults().hasFailed(), id + ": " + info.getValidationResults().getResults());
+    }
+
     // ---- the names
 
     /** What a sound of ours may last, ms, by its group in the list: longer, and it lies over what comes after it. */

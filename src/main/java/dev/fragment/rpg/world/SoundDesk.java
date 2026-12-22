@@ -90,7 +90,7 @@ final class SoundDesk {
 
     /** Every tick: the sounds whose moment has come, and what the player changed since the last one. */
     void tick(long now) {
-        while (next < notes.size() && b.state == Battle.State.PLAYING) {
+        while (next < notes.size()) {               // (what rings on past a segment's end is still played, until the next one begins)
             SoundSheet.Note n = notes.get(next);
             long when = b.when(n.at());
             if (when > now) break;

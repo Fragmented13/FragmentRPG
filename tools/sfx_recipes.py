@@ -1221,7 +1221,7 @@ def form_rope():
 def form_rain():
     """Arrows out of the sky: a hiss of many, falling, and they strike the ground one over the other."""
     d = 1.05
-    y = mix(d, (air(d, lines(d, (0, 5200), (.34, 2300), (d, 1500)), .8, lines(d, (0, .1), (.32, 1), (.6, .3), (d, 0))), 0, -4))
+    y = .30 * mix(d, (air(d, lines(d, (0, 5200), (.34, 2300), (d, 1500)), .8, lines(d, (0, .1), (.32, 1), (.6, .3), (d, 0))), 0, 0))
     for i in range(11):
         k = rnd(.18, .26)
         at = rnd(0, .42)

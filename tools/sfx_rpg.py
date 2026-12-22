@@ -220,7 +220,7 @@ for n, what in (("Cook", "the pot"), ("Anvil", "the anvil"), ("Train", "the trai
     event(n, "camp", what, -28.0, UI, [(n, 0)] + ([("@Blocks/Coins/Coins_Hit_{1-5}", -5)] if n == "Trade" else []), (0, 0))
 
 PLACE = "AudioCat_Rpg_Place"        # the way on foot: under the player's slider for what surrounds him
-event("Fire_Far", "way", "a fire, some way off", -30.0, PLACE, [("Fire_Far", 0)], (0.6, 0.5), most=4)
+event("Fire_Far", "way", "a fire, some way off", -36.0, PLACE, [("Fire_Far", 0)], (0.6, 0.5), most=4)
 event("Night", "way", "the night round a camp", -40.0, PLACE, [("Night", 0)], (0.5, 0.3), most=3)
 event("Night_Call", "way", "something calls, far off", -38.0, PLACE, [("Night_Call", 0)], (1.0, 0.8), most=1)
 
