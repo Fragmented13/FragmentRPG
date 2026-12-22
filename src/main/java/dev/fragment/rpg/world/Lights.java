@@ -57,10 +57,15 @@ final class Lights {
         all.get(i).shut.add(new Lamp(bramble, road));
     }
 
-    /** How many ways the fork before clearing i has, and so which roads they are, left to right; what lamps stood at an earlier one there are forgotten. */
+    /** Which roads the ways of a fork are, in the order one sees them: left to right, the narrow one last. */
+    static int[] roads(int ways) {
+        return ways == 2 ? new int[]{LEFT, RIGHT} : ways == 3 ? new int[]{LEFT, MIDDLE, RIGHT} : ways == 4 ? new int[]{LEFT, MIDDLE, RIGHT, NARROW} : new int[]{};
+    }
+
+    /** How many ways the fork before clearing i has; what lamps stood at an earlier one there are forgotten. */
     void fork(int i, int ways) {
         all.get(i).fork.clear();
-        all.get(i).ways = ways == 2 ? new int[]{LEFT, RIGHT} : ways == 3 ? new int[]{LEFT, MIDDLE, RIGHT} : ways == 4 ? new int[]{LEFT, MIDDLE, RIGHT, NARROW} : new int[]{};
+        all.get(i).ways = roads(ways);
     }
 
     /** A lamp of the fork before clearing i: at the mouth of its way n, or where the ways part (-1). */

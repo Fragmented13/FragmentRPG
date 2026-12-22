@@ -24,6 +24,8 @@ final class Paper {
     final Map<Integer, Site> sites = new HashMap<>(), forks = new HashMap<>();
     final Map<Integer, double[]> tops = new HashMap<>();
     final Map<Integer, String> kinds = new HashMap<>();
+    /** The land before anything stood in it, where a test keeps it. */
+    Object[] bare;
 
     private Paper(String name, Kept b, Trail t, Lands.Def def, long seed) {
         this.name = name;

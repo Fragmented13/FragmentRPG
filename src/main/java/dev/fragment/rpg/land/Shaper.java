@@ -112,6 +112,42 @@ public final class Shaper {
     /** So near a field no step is higher than one block. */
     static final int SOFT = 8;
 
+    /** So much of a hill is taken at most to see over it. */
+    static final int BROW = 5;
+
+    /**
+     * Takes the brow off a hill that hides the next clearing: along the line from the eyes of one who leaves a field to a
+     * point over the next, no land stands into the line; to either side it rises again a block a column. Gives how many
+     * blocks deep it is cut at the deepest, 0 where the view is free, and cuts nothing where that would be more than BROW.
+     * dry: only looks.
+     */
+    static int brow(Plan p, double[] eye, double[] to, boolean dry) {
+        double dx = to[0] - eye[0], dz = to[2] - eye[2], far = Math.hypot(dx, dz);
+        int most = 0;
+        for (int k = 1; k < far - 6; k++) {
+            int x = (int) Math.floor(eye[0] + dx * k / far), z = (int) Math.floor(eye[2] + dz * k / far);
+            if (p.m.y(x, z) == LandMap.NONE || p.m.cover(x, z) == LandMap.WATER) continue;
+            int i = p.m.i(x, z);
+            most = Math.max(most, p.is(i) - line(eye, to, k / far));
+        }
+        if (dry || most <= 0 || most > BROW) return most;
+        int wide = BROW + 3;
+        for (int z = (int) Math.floor(Math.min(eye[2], to[2])) - wide; z <= Math.max(eye[2], to[2]) + wide; z++) for (int x = (int) Math.floor(Math.min(eye[0], to[0])) - wide; x <= Math.max(eye[0], to[0]) + wide; x++) {
+            double px = x + 0.5 - eye[0], pz = z + 0.5 - eye[2], along = (px * dx + pz * dz) / far, aside = Math.abs(px * dz - pz * dx) / far;
+            if (along < 1 || along > far - 4 || aside > wide || p.m.y(x, z) == LandMap.NONE || p.m.cover(x, z) == LandMap.WATER) continue;
+            int i = p.m.i(x, z), may = line(eye, to, along / far) + (int) Math.max(0, Math.ceil(aside - 2));
+            if (firm(p, i) || p.is(i) <= may) continue;
+            p.want[i] = (short) may;
+            p.mark[i] = Plan.RIM;
+        }
+        return most;
+    }
+
+    /** The highest ground block that stays under a line of sight, so far along it (0 to 1). */
+    private static int line(double[] eye, double[] to, double along) {
+        return (int) Math.floor(eye[1] + (to[1] - eye[1]) * along - 1.5);
+    }
+
     /** Leaves no step over one block in the land that lies within SOFT columns of a field, where a road or another field comes through it. The field, the roads and what is wet stay as they are. */
     static void soften(Plan p, Field f) {
         int far = f.half + SOFT + 1;

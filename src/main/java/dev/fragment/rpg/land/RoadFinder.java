@@ -134,7 +134,7 @@ public final class RoadFinder {
                     if (climb > (more < 40 ? 0.6 * room : room - 1)) continue;                // room to climb between the two floors, and to climb gently wherever the land allows it
                     double c = cost[step - 1][i] + digs.computeIfAbsent(b, q -> dig(m, q, w.half())) + Math.abs(b.z() - mid) / 60 + 2 * Math.max(0, climb - room / 4);
                     if (c >= cost[step][j] || !not.isEmpty() && not.contains(new Pair(a, b))) continue;
-                    c += straight(m, a, b) + (w.tall() > 0 ? 3 * hidden(m, a, wishes.get(step - 1).half(), b, w.tall()) : 0);
+                    c += straight(m, a, b) + (w.tall() > 0 ? 5 * hidden(m, a, wishes.get(step - 1).half(), b, w.tall()) : 0);
                     if (c >= cost[step][j]) continue;
                     cost[step][j] = c;
                     from[step][j] = i;

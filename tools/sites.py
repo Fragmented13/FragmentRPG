@@ -94,6 +94,18 @@ build("pole.head", [0, 1], {"b": "@beam", "f": "@fence@E", "l": "@hang", "L": "@
 build("needle.foot", [1, 1], {"S": "@brick", "s": "@smooth"}, [["SSS", "SSS", "SSS"], [" S ", "SsS", " S "]])
 build("needle.shaft", [0, 0], {"s": "@smooth", "S": "@brick"}, [["S"], ["s"]])
 build("needle.head", [1, 1], {"s": "@smooth", "g": GOLD, "h": "@half"}, [["   ", " s ", "   "], [" h ", "hgh", " h "], ["   ", " g ", "   "], ["   ", " h ", "   "]])
+def banner(name, cloth, sign, wide):
+    """A mast with a cloth across the way, its face to the west where one comes from: so many blocks wide, a sign in its middle, two tails."""
+    n, mid = wide, wide // 2
+    row = lambda cells: [("C" if c == "C" else "E" if c == "E" else " ") + ("b" if k == mid else " ") for k, c in enumerate(cells)]
+    tails, full, mark = ["C" if k != mid else " " for k in range(n)], ["C"] * n, ["E" if k == mid else "C" for k in range(n)]
+    build(name + ".foot", [1, 1], {"S": "@wild", "b": "@beam"}, [["SSS", "SbS", "SSS"], [" S ", "Sb ", " S "]])
+    build(name + ".shaft", [0, 0], {"b": "@beam"}, [["b"], ["b"]])
+    build(name + ".head", [mid, 1], {"b": "@beam", "C": cloth, "E": sign}, [row(tails), row(full), row(mark), row(mark) if wide > 3 else row(full), row(full), [" b"] * n, [" b" if k == mid else "  " for k in range(n)]])
+
+
+banner("warmast", "Cloth_Block_Wool_Red", "Cloth_Block_Wool_White", 3)
+banner("dreadmast", "Cloth_Block_Wool_Black", "Cloth_Block_Wool_Red", 5)
 build("menhir", [1, 1], {"W": "@wild", "s": "@turf"}, [["WWW", "WWW", " W "], ["WWW", "WWW", "   "], ["WWW", "WWW", "   "], ["WWW", " WW", "   "], [" WW", " WW", "   "], [" WW", " W ", "   "], [" Ws", "   ", "   "], [" s ", "   ", "   "]])
 build("menhirlow", [0, 1], {"W": "@wild", "s": "@turf"}, [["WWW", " WW"], ["WW ", " W "], ["WW ", "   "], ["Ws ", "   "], ["s  ", "   "]])
 build("trilith", [0, 3], {"W": "@wild", "s": "@turf"}, [["WW   WW", "WW   WW"], ["WW   WW", "WW   WW"], ["WW   WW", " W   WW"], ["WW   WW", " W   W "], ["WW   WW", " W   W "], ["WW   WW", " W   W "], ["WWWWWWW", "WWWWWWW"], [" WWWWW ", "ssssWWs"], [" s sss ", "       "]])
@@ -150,33 +162,34 @@ site("boss", [OPEN, put("@great.0", -14, -9, "S"), put("@great.1", -17, 0, "S"),
               {"ground": "@smooth|@brick|@brick|@worn", "at": [-7, -8, 7, 8], "n": 34}, scatter("@bones|@rubble", 14, 7, 12)], stand=[0, -6, "E"])
 
 # ------------------------------------------------------------------------------------------------ a fork: on the level place where the ways part
-FORK = [put("#post", -5, 10, over=True), put("@rocklet", -9, -7), put("@rocklet", 9, -7), scatter("@fern|@tuft|@flower", 14, 6, 11), put("@thicket", 0, 15), put("@rock", -14, 14), put("@rock", 14, 15)]
+FORK = [put("#post", -5, 13), put("@rocklet", -9, -7), put("@rocklet", 9, -7), scatter("@fern|@tuft|@flower", 14, 6, 11), put("@thicket", -5, 17), put("@rock", -16, 12), put("@rock", 16, 13)]
 site("fork.2", FORK + [{"block": "#blocked"}], stand=[0, -3, "E"], way=[[-8, 9, "E"], [8, 9, "E"]])
-site("fork.3", FORK + [put("#post", 5, 10, over=True)], stand=[0, -3, "E"], way=[[-8, 9, "E"], [0, 11, "E"], [8, 9, "E"]])
-site("fork.4", FORK + [put("#post", 5, 10, over=True)], stand=[0, -3, "E"], way=[[-8, 9, "E"], [0, 11, "E"], [8, 9, "E"], [10, 0, "S"]])
-site("mouth.fight", [put("@fence", -3, 0), put("@fence", -3, 0, up=1), put("@fence", -3, 0, up=2), put("Furniture_Flag_Small_Red", -3, 0, up=3), put("@bones", 3, 1)])
-site("mouth.elite", [put("Deco_Bone_Pile", -2, 1), put("Deco_Bone_Skulls", -3, 0), put("@fence", 3, 0), put("@fence", 3, 0, up=1), put("Deco_Bone_Skulls", 3, 0, up=2), put("Deco_Bone_Spine", 2, 2), put("@bones", -3, 2)])
-site("mouth.place", [scatter("@fern|@bush|@tuft", 7, 1, 3.5)])
-site("mouth.event", [put("#lamppost", -3, 0), put("@stool", 3, 0, "W")])
-site("mouth.trader", [put("@barrel", -3, 0), put("@crate", -3, 1), put("@lantern", -3, 1, up=1), put("@sack", 3, 0), {"ground": "@dirt", "at": [-1, -2, -1, 4]}, {"ground": "@dirt", "at": [1, -2, 1, 4]}])
-site("mouth.mini", [put("#coldpost", -4, 0), put("Deco_Bone_Skulls", 3, 0), put("@bones", 4, 1), put("@bones", 3, 2), put("Deco_Bone_Spine", 4, -1)])
-site("mouth.boss", [put("#coldpost", -4, 0), put("#coldpost", 4, 0), put("Deco_Bone_Skulls", -3, 2), put("Deco_Bone_Skulls", 3, 2), put("@bones", 5, 1), put("@bones", -5, 1)])
-site("mouth.camp", [put("#lamppost", -3, 0), put("#lamppost", 3, 0), put("@sign", 4, 1, "W")])
-site("mouth.shrine", [put("#cairn", -3, 0), put("#cairn", 3, 1), put("@candle", -2, 2), put("@candle", 2, -1)])
+site("fork.3", FORK + [put("#post", 5, 13)], stand=[0, -3, "E"], way=[[-8, 9, "E"], [0, 11, "E"], [8, 9, "E"]])
+site("fork.4", FORK + [put("#post", 5, 13)], stand=[0, -3, "E"], way=[[-8, 9, "E"], [0, 11, "E"], [8, 9, "E"], [10, 0, "S"]])
+# beside a mouth: a road is seven wide and a block to either side of it stays free, so the nearest a thing stands to its middle is five
+site("mouth.fight", [put("@fence", -5, 0), put("@fence", -5, 0, up=1), put("@fence", -5, 0, up=2), put("Furniture_Flag_Small_Red", -5, 0, up=3), put("@bones", 5, 1), put("@fence", 6, 0), put("@fence", 6, 0, up=1)])
+site("mouth.elite", [put("Deco_Bone_Pile", -5, 1), put("Deco_Bone_Skulls", -6, 0), put("@fence", 5, 0), put("@fence", 5, 0, up=1), put("Deco_Bone_Skulls", 5, 0, up=2), put("Deco_Bone_Spine", 5, 2), put("@bones", -5, 2)])
+site("mouth.place", [scatter("@fern|@bush|@tuft", 9, 4.5, 7)])
+site("mouth.event", [put("#lamppost", -5, 0), put("@stool", 5, 0, "W")])
+site("mouth.trader", [put("@barrel", -5, 0), put("@crate", -5, 1), put("@lantern", -5, 1, up=1), put("@sack", 5, 0), {"ground": "@dirt", "at": [-1, -2, -1, 4]}, {"ground": "@dirt", "at": [1, -2, 1, 4]}])
+site("mouth.mini", [put("#coldpost", -5, 0), put("Deco_Bone_Skulls", 5, 0), put("@bones", 5, 1), put("@bones", 6, 2), put("Deco_Bone_Spine", 5, -1)])
+site("mouth.boss", [put("#coldpost", -5, 0), put("#coldpost", 5, 0), put("Deco_Bone_Skulls", -5, 2), put("Deco_Bone_Skulls", 5, 2), put("@bones", 6, 1), put("@bones", -6, 1)])
+site("mouth.camp", [put("#lamppost", -5, 0), put("#lamppost", 5, 0), put("@sign", 6, 1, "W")])
+site("mouth.shrine", [put("#cairn", -6, 0), put("#cairn", 6, 1), put("@candle", -5, 2), put("@candle", 5, -1)])
 
 # ------------------------------------------------------------------------------------------------ the frame of a mouth: where the road comes in it is narrow, then the place opens
-site("frame", [put("@jamb", -6, -15), put("@jamb", 6, -16), put("@thicket", -4, -12), put("@thicket", 5, -12), scatter("@bush|@fern|@tuft", 10, 3, 7, 0, -15)])
+site("frame", [put("@jamb", -7, -15), put("@jamb", 7, -16), put("@thicket", -6, -12), put("@thicket", 6, -12), scatter("@bush|@fern|@tuft", 10, 3, 7, 0, -15)])
 
 # ------------------------------------------------------------------------------------------------ what is seen of a stop from the one before it, over the wood
-FAR = lambda r, a, high: {"sight": "", "at": [r, a], "high": high}
+FAR = lambda r, a, high, mast: {"sight": mast, "at": [r, a], "high": high}          # mast: what is raised beside it where a hill hides it
 site("tall.camp", [{"raise": "beacon", "at": [-8, -14], "n": 14, "high": 30}])
-site("tall.fight", [FAR(-8, -13, 9), put("@warpost", -8, -13, "W")])
-site("tall.elite", [FAR(-9, -13, 11), put("@tower", -9, -13, "W")])
-site("tall.mini", [FAR(-13, 0, 12)])
-site("tall.boss", [FAR(-14, -9, 9)])
-site("tall.place.camp", [FAR(9, -9, 9)])
+site("tall.fight", [FAR(-8, -13, 9, "warmast"), put("@warpost", -8, -13, "W")])
+site("tall.elite", [FAR(-9, -13, 11, "dreadmast"), put("@tower", -9, -13, "W")])
+site("tall.mini", [FAR(-13, 0, 12, "dreadmast")])
+site("tall.boss", [FAR(-14, -9, 9, "dreadmast")])
+site("tall.place.camp", [FAR(9, -9, 9, "warmast")])
 site("tall.place.seam", [{"raise": "mast", "at": [-9, -13], "n": 8, "high": 18}])
-site("tall.place.ruin", [FAR(-9, -4, 12)])
+site("tall.place.ruin", [FAR(-9, -4, 12, "needle")])
 site("tall.event", [{"raise": "pole", "at": [-5, -9], "n": 6, "high": 14}])
 site("tall.trader", [{"raise": "mast", "at": [-7, -8], "n": 8, "high": 18}])
 site("tall.shrine", [{"raise": "needle", "at": [-8, -9], "n": 8, "high": 18}])

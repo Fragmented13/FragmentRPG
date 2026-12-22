@@ -262,8 +262,20 @@ public final class Trail {
             Shaper.roads(plan, roads, java.util.stream.IntStream.range(0, roads.size()).map(Trail::wide).toArray(), stops.get(leg).y(), stops.get(leg + 1).y(), all);
             for (int road = 0; road < roads.size(); road++) wear(way(leg, road), wide(road));
         }
+        for (int i = first; i + 1 < stops.size(); i++) view(i);
         for (Shaper.Field f : news) Shaper.soften(plan, f);
         if (done > 0) Shaper.soften(plan, stand.get(done - 1));                // the new road leaves by its east
+    }
+
+    /** What shows a stop to the one before it stands about here: so far to the side of its middle, so far before it and so high. */
+    private static final int MARK_ASIDE = 8, MARK_BEFORE = 13, MARK_HIGH = 8;
+
+    /** Opens the view from where the road leaves clearing i to what will stand at the next, to its north or its south, whichever takes less. */
+    private void view(int i) {
+        LandMap.Spot b = stops.get(i + 1);
+        int[] m = mouth(i);
+        double[] eye = {m[0] + 0.5, stops.get(i).y() + 2.6, m[1] + 0.5}, north = {b.x() - MARK_BEFORE, b.y() + 1 + MARK_HIGH, b.z() - MARK_ASIDE}, south = {north[0], north[1], b.z() + MARK_ASIDE};
+        Shaper.brow(plan, eye, Shaper.brow(plan, eye, north, true) <= Shaper.brow(plan, eye, south, true) ? north : south, false);
     }
 
     /** So many blocks from its middle to its edge: every road is seven wide, but a fork's narrow way is a footpath of three. */

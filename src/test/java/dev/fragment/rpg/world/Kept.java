@@ -141,6 +141,11 @@ final class Kept implements Blocks, Dresser.Hands {
         System.arraycopy(was[1], 0, turns, 0, turns.length);
     }
 
+    /** Whether a cell is another than it was then. */
+    boolean since(Object[] then, int x, int y, int z) {
+        return in(x, y, z) && ((char[]) then[0])[i(x, y, z)] != cells[i(x, y, z)];
+    }
+
     boolean in(int x, int y, int z) {
         return x >= x0 && y >= y0 && z >= z0 && x < x0 + w && y < y0 + h && z < z0 + d;
     }

@@ -64,6 +64,7 @@ final class Standing {
     static Dresser mouth(Blocks b, Dresser.Hands hands, Trail t, Lands.Def def, long seed, Site fork, int n, String kind) {
         Spot at = fork.ways().get(n);
         Dresser d = new Dresser(b, hands, t, def, (int) Math.floor(at.at().x), (int) Math.round(at.at().y), (int) Math.floor(at.at().z), seed + n * 131L, false);
+        if (n == 3) d.south();                                  // the narrow one turns off to the right
         d.queue(SitePlans.mouth(kind));
         d.flush();
         return d;
