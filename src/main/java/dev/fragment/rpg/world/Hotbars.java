@@ -117,7 +117,7 @@ final class Hotbars {
         List<ItemStack> more = new ArrayList<>();
         for (short i = 0; i < inv.getCapacity(); i++) {
             ItemStack s = inv.getItemStack(i);
-            if (s != null && !s.isEmpty() && !Hands.ours(s) && !OnFoot.carries(s) && !(i < saved.length && s.equals(saved[i]))) more.add(s);
+            if (s != null && !s.isEmpty() && !Hands.ours(s) && !OnFoot.carries(s) && !java.util.Arrays.asList(saved).contains(s)) more.add(s);        // (after a crash his last writing down may still have his own there)
         }
         inv.clear();
         for (short i = 0; i < saved.length && i < inv.getCapacity(); i++) {
@@ -136,7 +136,9 @@ final class Hotbars {
             for (ItemStack s : items) arr.add(s == null || s.isEmpty() ? BsonNull.VALUE : ItemStack.CODEC.encode(s));
             Path f = file(id);
             Files.createDirectories(f.getParent());
-            Files.writeString(f, new BsonDocument("Hotbar", arr).toJson(), StandardCharsets.UTF_8);
+            Path tmp = f.resolveSibling(f.getFileName() + ".tmp");             // whole or not at all: a game that dies in the middle leaves no half of it
+            Files.writeString(tmp, new BsonDocument("Hotbar", arr).toJson(), StandardCharsets.UTF_8);
+            Files.move(tmp, f, java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
             return true;
         } catch (Exception e) {
             Quiet.once("saving the hotbar of " + id, e);
