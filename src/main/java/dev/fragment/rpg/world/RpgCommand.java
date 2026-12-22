@@ -203,7 +203,7 @@ final class RpgCommand extends AbstractCommandCollection {
             if (n == 26) {                  // the evolutions on film, each in a short take on bodies that stand there for it (takes.json)
                 List<dev.fragment.rpg.stage.Takes.Take> which = dev.fragment.rpg.stage.Takes.load().find(String.join(" ", java.util.Arrays.copyOfRange(w, 1, w.length)));
                 String said = which.isEmpty() ? "Say what to show: an evolution (/rpg check 26 Fire Hawk), a spell (Fireball), a class (Mage) or all." : Battle.film(plugin, store, ref, player, world, which);
-                ctx.sendMessage(Message.raw(said != null ? said : which.size() + (which.size() == 1 ? " evolution, " : " evolutions, ") + Math.max(1, which.stream().mapToInt(t -> t.ms() + 2100).sum() / 1000)
+                ctx.sendMessage(Message.raw(said != null ? said : which.size() + (which.size() == 1 ? " evolution, " : " evolutions, ") + Math.max(1, which.stream().mapToInt(t -> t.ms() + 2700).sum() / 1000)
                         + " seconds. /rpg stop ends it.").color(said != null ? "#ff8a7a" : "#9fe39a"));
                 return;
             }

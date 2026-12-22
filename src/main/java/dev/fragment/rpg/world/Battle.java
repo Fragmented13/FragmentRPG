@@ -627,7 +627,7 @@ final class Battle {
         for (BattleUnit u : foes) if (u.unit.affix != null) elites += ", " + BattleUnit.affix(u.unit.affix).toLowerCase(java.util.Locale.ROOT) + " " + u.unit.name;
         plugin.info("fight %s for %s: seed %d%s%s", Long.toHexString(startedAt), player.getUsername(), seed, coop ? ", coop" : "", elites);
         if (take != null) {
-            rolls(System.currentTimeMillis() + 900);
+            rolls(System.currentTimeMillis() + 1700);           // its enemies have run in by then
             return null;
         }
         if (reelOf != null) {
@@ -2438,6 +2438,7 @@ final class Battle {
             for (BattleUnit x : was) if (b == null && x.unit.name.equals(u.name)) b = x;
             if (b != null) was.remove(b);
             else if ((b = joins(store, u)) == null) {
+                party.addAll(was);              // (so that they are taken away with the rest)
                 stop(store, "Could not bring in the " + u.name + ", so the film ends here.");
                 return;
             }
@@ -2459,7 +2460,10 @@ final class Battle {
             byUnit.put(u, b);
         }
         lay(store);
+        String why = seated();
+        if (why != null) Quiet.note("a seat of the film " + why);           // (it held the take before: whoever has no floor there stands at the arena's height)
         for (BattleUnit u : all()) {
+            if (!u.player) u.seat.y = arena.middle.y;
             u.pos.set(u.seat);
             if (u.player) {
                 placeFacing(store, player.getReference(), u.seat, arena.partyYaw);
@@ -2467,11 +2471,8 @@ final class Battle {
             }
             TransformComponent tc = store.getComponent(u.ref, TransformComponent.getComponentType());
             if (tc != null) tc.setPosition(u.origin(u.seat));
-            if (u.unit.side == Unit.ENEMIES) enter(u, now + 200);
-            else {
-                face(store, u);
-                settleSoon(u);
-            }
+            face(store, u);
+            settleSoon(u);                      // (they stand there at once: only the first take's enemies run in)
         }
         startedAt = now;
         segments = 0;
