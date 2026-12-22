@@ -121,6 +121,15 @@ public final class RulesData {
         return strike;
     }
 
+    private volatile dev.fragment.rpg.rules.growth.Growth growth;
+
+    /** (GROWTH) The forms, cards, knots and trophies: read, and checked, the first time they are asked for. */
+    public dev.fragment.rpg.rules.growth.Growth growth() {
+        dev.fragment.rpg.rules.growth.Growth g = growth;
+        if (g == null) growth = g = dev.fragment.rpg.rules.growth.Growth.defaults(this);
+        return g;
+    }
+
     /** The roll of the Healer's class power: the first skill of the kind "hold"; null if the data has none. */
     public Skill daybreak() {
         return daybreak;

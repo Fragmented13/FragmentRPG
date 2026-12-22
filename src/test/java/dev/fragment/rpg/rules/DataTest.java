@@ -116,8 +116,8 @@ class DataTest {
     @Test
     void theRulesTouchNoHytale() throws Exception {
         java.nio.file.Path dir = dev.fragment.rpg.rules.sim.Fixtures.root().resolve("src/main/java/dev/fragment/rpg/rules");
-        try (java.util.stream.Stream<java.nio.file.Path> files = java.nio.file.Files.list(dir)) {
-            for (java.nio.file.Path p : (Iterable<java.nio.file.Path>) files::iterator) {
+        try (java.util.stream.Stream<java.nio.file.Path> files = java.nio.file.Files.walk(dir)) {
+            for (java.nio.file.Path p : (Iterable<java.nio.file.Path>) files.filter(java.nio.file.Files::isRegularFile)::iterator) {
                 // the code alone: a comment may name the game or another package
                 String code = java.nio.file.Files.readString(p).replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("//[^\n]*", "");
                 assertFalse(code.contains("com.hypixel"), p.getFileName() + " uses the game");

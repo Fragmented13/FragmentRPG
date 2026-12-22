@@ -9,7 +9,7 @@ import java.util.Locale;
  * One skill or enemy move, as {@code rpg/skills.json} gives it. A field the file leaves out takes the model's
  * default: no cost, a blow with Power × 1.0 on one target, no keyword, 2 turns.
  */
-public final class Skill {
+public class Skill {
     /** HOLD: a roll with no damage, read against each target's Ward (the Healer's Daybreak). */
     public enum Kind { ATTACK, HEAL, SHIELD, COVER, REVIVE, TAUNT, BULWARK, BASTION, RALLY, HOLD,
         /** The Ranger's Quarry (R2): marks an enemy; the party's crit is Rules.QUARRY_FACES lower against it. */
@@ -20,14 +20,18 @@ public final class Skill {
          * (S2) The Skald's: War Chant adds Verses to her pool (the spec's "chant", named apart from the witch's); Tempo
          * frees an ally's next skill; Anthem, her Signature, gives each ally's next roll two dice and fills the pool.
          */
-        VERSE, TEMPO, ANTHEM }
+        VERSE, TEMPO, ANTHEM,
+        /** (GROWTH) Faces of the enemies' dice are shut; the enemies are called out; a watch is kept; a pit is dug. */
+        SHUT, PROVOKE, WATCH, SNARE }
 
     public enum Target { ONE, ALL, ALLY, ALLIES, SELF,
         /** One enemy, for a move that is not an attack (the Ranger's Quarry). */
         ENEMY }
 
     public enum Keyword {
-        BURN, CHILL, STAGGER, BUFFET;
+        BURN, CHILL, STAGGER, BUFFET,
+        /** (GROWTH) A move's own only when it borrowed another hero's light (Borrowed Fire). */
+        DAZZLE;
 
         /** The word the data files and the fight log use. */
         public final String word = name().toLowerCase(Locale.ROOT);
@@ -36,7 +40,9 @@ public final class Skill {
     /** What a move on several targets covers: the enemy's front rank, its back rank, or one rank of the caster's choice. */
     public enum Area { FRONT, RANK, BACK,
         /** (R2) The target and the first living back-rank enemy behind a front-rank one (the Ranger's Piercing Shot). */
-        LINE }
+        LINE,
+        /** (GROWTH) Everyone, both ranks. */
+        BOTH }
 
     /**
      * A move's element (the review of Dec 16, E1): fire and light put a Zombie down for good (Dice.staysDown); with
@@ -72,6 +78,8 @@ public final class Skill {
     public final boolean aimWeak;
     /** Loosed from afar with Power: it reaches anyone, and a back-rank target has cover from it. */
     public final boolean arrow;
+    /** (GROWTH) A thrown blade: it reaches either rank, with no cover against it and no lower die from the front. */
+    public final boolean thrown;
     /** A blow that lands in the back rank while there is one (a Wolf's Pounce). */
     public final boolean leap;
     /** A blunt blow counts double on a brittle creature. */
@@ -129,6 +137,7 @@ public final class Skill {
         String reach = Json.str(o, "reach", null);
         if (reach != null && !reach.equals("arrow")) throw new IllegalArgumentException(what + ": reach is \"" + reach + "\"; it can be: arrow");
         arrow = reach != null;
+        thrown = false;
         if (arrow && magic) throw new IllegalArgumentException(what + ": an arrow is loosed with Power; a spell reaches anyone as it is");
         leap = Json.flag(o, "leap", false);
         blunt = Json.flag(o, "blunt", false);
@@ -159,6 +168,7 @@ public final class Skill {
             case CHANT -> target == Target.SELF;
             case VERSE, ANTHEM -> target == Target.ALLIES;      // (S2) the Skald's War Chant and Anthem
             case TEMPO -> target == Target.ALLY;
+            case SHUT, PROVOKE, WATCH, SNARE -> false;           // (GROWTH) only growth makes one
         };
         if (omen && kind != Kind.ATTACK) throw new IllegalArgumentException(what + ": only an attack is an Omen");
         if (!fits) {
@@ -178,6 +188,98 @@ public final class Skill {
         return new Skill(this, id, fields);
     }
 
+    /** (GROWTH) A skill to be, every field open: growth makes a hero's moves from one ({@link dev.fragment.rpg.rules.growth.Move}). */
+    public static class Draft {
+        public String name;
+        public int cost, turns, wind, brace;
+        public Kind kind;
+        public boolean magic, aimWeak, arrow, thrown, leap, blunt, restBestSide, omen;
+        public double mult, chance, grazeKw, riderOff, overheal, shareShield;
+        public Target target;
+        public Keyword kw, payoff;
+        public Element element;
+        public Area area;
+        public List<String> cleanse;
+
+        protected Draft(Skill s) {
+            name = s.name;
+            cost = s.cost;
+            kind = s.kind;
+            magic = s.magic;
+            mult = s.mult;
+            target = s.target;
+            kw = s.kw;
+            chance = s.chance;
+            turns = s.turns;
+            payoff = s.payoff;
+            aimWeak = s.aimWeak;
+            arrow = s.arrow;
+            thrown = s.thrown;
+            leap = s.leap;
+            blunt = s.blunt;
+            element = s.element;
+            area = s.area;
+            grazeKw = s.grazeKw;
+            riderOff = s.riderOff;
+            restBestSide = s.restBestSide;
+            cleanse = s.cleanse;
+            overheal = s.overheal;
+            shareShield = s.shareShield;
+            omen = s.omen;
+            wind = s.wind;
+            brace = s.brace;
+        }
+    }
+
+    protected Skill(Draft d) {
+        name = d.name;
+        cost = d.cost;
+        kind = d.kind;
+        magic = d.magic;
+        mult = d.mult;
+        target = d.target;
+        kw = d.kw;
+        chance = d.chance;
+        turns = d.turns;
+        payoff = d.payoff;
+        aimWeak = d.aimWeak;
+        arrow = d.arrow;
+        thrown = d.thrown;
+        leap = d.leap;
+        blunt = d.blunt;
+        element = d.element;
+        area = d.area;
+        strike = name.equals(STRIKE);
+        rend = name.equals(REND);
+        smite = name.equals(SMITE);
+        grazeKw = d.grazeKw;
+        riderOff = d.riderOff;
+        restBestSide = d.restBestSide;
+        cleanse = d.cleanse;
+        overheal = d.overheal;
+        shareShield = d.shareShield;
+        omen = d.omen;
+        wind = d.wind;
+        brace = d.brace;
+        evo = null;
+        base = null;
+    }
+
+    /** (GROWTH) Is it a move growth made: its hero's cards are folded in already, and no modifier changes it again? */
+    public boolean grown() {
+        return false;
+    }
+
+    /** (GROWTH) Does one rank read the die and the other its other side? */
+    public boolean readsBothSides() {
+        return false;
+    }
+
+    /** What the log and the stage call it: its name; a form's own name in place of its spell's (GROWTH). */
+    public String label() {
+        return name;
+    }
+
     private Skill(Skill b, String id, JsonObject f) {
         String what = "evolution " + id;
         for (String key : f.keySet()) {
@@ -195,6 +297,7 @@ public final class Skill {
         payoff = b.payoff;
         aimWeak = b.aimWeak;
         arrow = b.arrow;
+        thrown = b.thrown;
         leap = b.leap;
         blunt = b.blunt;
         element = b.element;

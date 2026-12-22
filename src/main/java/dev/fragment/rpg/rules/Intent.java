@@ -16,7 +16,7 @@ public final class Intent {
     public boolean told, broken;
     public int pips, brace, wind;
 
-    Intent(Skill skill, Unit target) {
+    public Intent(Skill skill, Unit target) {
         this.skill = skill;
         this.target = target;
         if (skill.omen) tell();
@@ -50,6 +50,7 @@ public final class Intent {
 
     /** (B1) e's shown moves the simulated player reads: a broken Omen is no longer a threat (the model's live_intents). */
     public static List<Intent> live(Unit e) {
+        if (e.field != null) return dev.fragment.rpg.rules.growth.Hooks.will(e);       // (GROWTH) nor one its next action will not come to
         boolean any = false;
         for (Intent it : e.intents) any |= it.told && it.broken;
         if (!any) return e.intents;
@@ -62,7 +63,7 @@ public final class Intent {
      * The enemy's next move: one draw among the moves on its list right now, then the target (one more draw, unless a
      * Taunt or the move's aim decides it).
      */
-    static Intent choose(Rules k, RulesData data, Unit e, List<Unit> party, List<Unit> foes, Rng rng) {
+    public static Intent choose(Rules k, RulesData data, Unit e, List<Unit> party, List<Unit> foes, Rng rng) {
         if (e.burstDue) {                   // (B4) Bloat filled: this showing is Burst, told a whole round ahead; no draw
             e.burstDue = false;
             return new Intent(data.skill(BURST), null);
@@ -109,10 +110,14 @@ public final class Intent {
      * a leap) for the back rank while there is one. Within the rank the move keeps its own aim: the member with the
      * lowest share of health, or one draw by Threat, counted double for anyone Guarding. Null if nobody stands.
      */
-    static Unit pickTarget(Rules k, Unit e, Skill s, List<Unit> party, Rng rng) {
+    public static Unit pickTarget(Rules k, Unit e, Skill s, List<Unit> party, Rng rng) {
         List<Unit> alive = Dice.living(party);
         if (alive.isEmpty()) return null;
         for (Unit p : alive) if (p.taunt > 0) return p;
+        if (k.GROWTH != 0) {                // (GROWTH) who is veiled or away is not aimed at
+            party = dev.fragment.rpg.rules.growth.Hooks.seen(party);
+            alive = Dice.living(party);
+        }
         List<Unit> pool;
         if (s.leap || Dice.reach(k, e, s) != Dice.Reach.MELEE) {
             pool = Dice.back(party);
