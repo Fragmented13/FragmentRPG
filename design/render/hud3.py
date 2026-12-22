@@ -1005,8 +1005,9 @@ def badge(label, px, st, tone=None, f=None):
     return out
 
 
-def token(name, w, h, st, side, number=None, now=False, done=False, kind=None, part=None):
-    """A unit's place in the turn order: its head in a pennant, its side's colour on the rim. part cuts a rich
+def token(name, w, h, st, side, number=None, now=False, done=False, kind=None, part=None, tail=False):
+    """A unit's place in the turn order: its head in a pennant, its side's colour on the rim. tail cuts its foot in two
+    points, as a foe's is (Dec 21), so that the sides differ by shape as well as by colour. part cuts a rich
     look's pennant in the two layers the game lays it in: "well", the light behind the face, and "cloth", the pennant
     with a hole where the face shows and the gold ring round it. The face goes between them, so a square picture
     ends at the ring."""
@@ -1016,6 +1017,8 @@ def token(name, w, h, st, side, number=None, now=False, done=False, kind=None, p
     kind = None if bare else kind
     tone = st["accent"] if now else (st["ally"] if side == 0 else st["enemy"])
     pts = [(0, 0), (W2 - 1, 0), (W2 - 1, H2 * 0.74), (W2 / 2, H2 - 1), (0, H2 * 0.74)]
+    if tail:
+        pts = [(0, 0), (W2 - 1, 0), (W2 - 1, H2 - 1), (W2 / 2, H2 * 0.83), (0, H2 - 1)]
     m = mask_of((W2, H2), pts)
     out = Image.new("RGBA", (W2, H2), (0, 0, 0, 0))
     if st.get("rich") and W2 >= 96:
@@ -1035,6 +1038,8 @@ def token(name, w, h, st, side, number=None, now=False, done=False, kind=None, p
         d = ImageDraw.Draw(out)
         q = 5 * S
         hem = [(q, q), (W2 - 1 - q, q), (W2 - 1 - q, H2 * 0.74 - q * 0.45), (W2 / 2, H2 - 1 - q * 1.5), (q, H2 * 0.74 - q * 0.45)]
+        if tail:
+            hem = [(q, q), (W2 - 1 - q, q), (W2 - 1 - q, H2 - 1 - q * 2.2), (W2 / 2, H2 * 0.83 - q * 1.25), (q, H2 - 1 - q * 2.2)]
         d.line(hem + [hem[0]], fill=tuple(int(v * 0.5) for v in st["line"]) + (255,), width=3 * S, joint="curve")
         d.line(hem + [hem[0]], fill=st["line"] + (255,), width=2 * S, joint="curve")
         cx, cy, r = W2 / 2, H2 * 0.41, W2 * 0.37

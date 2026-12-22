@@ -1,0 +1,277 @@
+{
+  "seed": "1",
+  "coop": false,
+  "stage": 10,
+  "road": {
+    "run": {
+      "v": 7,
+      "heroes": [
+        "Mage"
+      ],
+      "allies": [
+        "Bear",
+        "Wolf",
+        "Owl"
+      ],
+      "failsAllowed": 2,
+      "rng": "-2192463072623062050",
+      "level": 6,
+      "index": 9,
+      "fails": 0,
+      "minutes": 34.963333333333324,
+      "lostAt": [],
+      "over": false,
+      "begun": false,
+      "resting": true,
+      "rested": true,
+      "door": "plain",
+      "spent": 3,
+      "dice": 0,
+      "breathed": false,
+      "supplies": {
+        "potions": 5,
+        "food": 3,
+        "bought": 14,
+        "kept": {}
+      },
+      "camps": 0,
+      "camped": true,
+      "tally": {
+        "counts": {
+          "camps": 5,
+          "breathers": 1,
+          "wentOn": 3,
+          "food": 5,
+          "diceGained": 4,
+          "diceSpent": 4,
+          "ambushes": 0,
+          "affixes": 7
+        },
+        "doors": {
+          "plain": 5,
+          "elite": 3,
+          "treasure": 0,
+          "trap": 0,
+          "shrine": 1
+        },
+        "powers": {
+          "Grit": 0,
+          "Onrush": 0,
+          "Draw Deep": 6,
+          "Daybreak": 0
+        },
+        "styles": {
+          "fire": 0,
+          "ice": 0,
+          "berserker": 0,
+          "crusader": 0,
+          "dawn": 0,
+          "seer": 0,
+          "warden": 0,
+          "juggernaut": 0
+        }
+      },
+      "party": [
+        {
+          "class": "Mage",
+          "hp": 60,
+          "carry": [
+            100,
+            1,
+            2,
+            1
+          ],
+          "kit": [
+            "Strike",
+            "Frost Bolt",
+            "Explosion"
+          ]
+        },
+        {
+          "class": "Bear",
+          "hp": 126,
+          "carry": [
+            100,
+            0,
+            0,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Maul",
+            "Roar",
+            "Bulwark"
+          ]
+        },
+        {
+          "class": "Wolf",
+          "hp": 60,
+          "carry": [
+            100,
+            0,
+            0,
+            2
+          ],
+          "kit": [
+            "Strike",
+            "Rend",
+            "Rally"
+          ]
+        },
+        {
+          "class": "Owl",
+          "hp": 60,
+          "carry": [
+            100,
+            0,
+            0,
+            1
+          ],
+          "kit": [
+            "Strike",
+            "Soothe",
+            "Circle",
+            "Gust"
+          ]
+        }
+      ],
+      "started": [
+        ""
+      ],
+      "asks": [],
+      "offers": [],
+      "checkpoint": {
+        "index": 5,
+        "level": 3,
+        "health": [
+          1.0,
+          0.6666666666666666,
+          0.7592592592592593,
+          1.0
+        ],
+        "carry": [
+          [
+            20,
+            0,
+            1,
+            0
+          ],
+          [
+            100,
+            0,
+            0,
+            0
+          ],
+          [
+            100,
+            0,
+            0,
+            0
+          ],
+          [
+            100,
+            0,
+            0,
+            1
+          ]
+        ],
+        "kits": [
+          [
+            "Strike",
+            "Fireball",
+            "Frost Bolt"
+          ],
+          [
+            "Strike",
+            "Maul",
+            "Roar"
+          ],
+          [
+            "Strike",
+            "Rend"
+          ],
+          [
+            "Strike",
+            "Soothe"
+          ]
+        ],
+        "potions": 0,
+        "food": 4,
+        "dice": 1,
+        "breathed": false,
+        "styles": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "camps": 0,
+        "kept": {},
+        "cards": {
+          "cards": {
+            "0": [
+              {
+                "id": "Scorch",
+                "rank": 1
+              }
+            ]
+          },
+          "knotWait": {},
+          "evos": {
+            "0": []
+          },
+          "deeds": {
+            "0": {
+              "kills:Fireball": 7,
+              "kills:Inferno": 2
+            }
+          }
+        }
+      },
+      "cards": {
+        "cards": {
+          "0": [
+            {
+              "id": "Scorch",
+              "rank": 2
+            },
+            {
+              "id": "Undertow",
+              "rank": 1
+            }
+          ]
+        },
+        "knotWait": {},
+        "evos": {
+          "0": []
+        },
+        "deeds": {
+          "0": {
+            "kills:Fireball": 8,
+            "kills:Inferno": 5,
+            "kills:Frost Bolt": 1
+          }
+        }
+      },
+      "cardOffers": [
+        {
+          "seat": 0,
+          "level": 6,
+          "slots": [
+            "Undertow",
+            "Long Glow",
+            "Kindle"
+          ],
+          "taken": "Undertow"
+        }
+      ],
+      "evolving": []
+    },
+    "step": "CARDS",
+    "taken": "PLAIN",
+    "news": [],
+    "level": 6,
+    "drinksNext": true,
+    "styleAfterCamp": false
+  }
+}

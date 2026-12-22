@@ -65,12 +65,28 @@ class JourneyTest {
         return out;
     }
 
+    /** The set the game plays, with growth's second version. */
+    private static Rules grown() {
+        Rules k = Rules.play();
+        k.set("GROWTH", 2);
+        return k;
+    }
+
     /** One journey is played through; its twin is written to a string and read back after every single call, and in the middle of every fight. */
     @Test
     void savedAfterEveryCallItIsTheSameJourney() {
-        Rules k = Rules.play();
+        savedAfterEveryCall(Rules.play(), 6);
+    }
+
+    /** With growth too: its cards, its looks, its forms, a fight on a thread of its own. */
+    @Test
+    void savedAfterEveryCallAJourneyWithGrowthIsTheSame() {
+        savedAfterEveryCall(grown(), 4);
+    }
+
+    private static void savedAfterEveryCall(Rules k, int seeds) {
         for (String kind : List.of("coop", RANGER, "solo")) {
-            for (long seed = 1; seed <= 6; seed++) {
+            for (long seed = 1; seed <= seeds; seed++) {
                 SimTraveller one = new SimTraveller(k, D), two = new SimTraveller(k, D);
                 two.each = j -> read(k, j);
                 Journey a = JourneySim.journey(k, D, kind, new Rng(seed), null), b = JourneySim.journey(k, D, kind, new Rng(seed), null);
@@ -80,6 +96,7 @@ class JourneyTest {
                         Fight f = b.fight(null);
                         for (int i = 0; i < 25 && !f.over() && f.asks() == Fight.Ask.NONE; i++) f.advance();
                         assertEquals(was, b.toJson().toString(), "a fight in hand is saved as before its first roll");
+                        f.close();
                         b = read(k, b);
                     }
                     a = one.step(a);
@@ -94,7 +111,15 @@ class JourneyTest {
     /** The picks answered as the player answers them, cell by cell, are the same journey; and every cell has its words. */
     @Test
     void thePicksThroughTheRoadAreTheSamePicks() {
-        Rules k = Rules.play();
+        throughTheRoad(Rules.play());
+    }
+
+    @Test
+    void growthsPicksThroughTheRoadAreTheSamePicks() {
+        throughTheRoad(grown());
+    }
+
+    private static void throughTheRoad(Rules k) {
         Map<Road.Step, Integer> asked = new EnumMap<>(Road.Step.class);
         for (String kind : List.of("coop", RANGER)) {
             for (long seed = 1; seed <= 12; seed++) {
@@ -126,7 +151,33 @@ class JourneyTest {
     /** What the screens are given fits them: seven lines of sixty letters at most from a call (one or two as a rule), and no record without its words. */
     @Test
     void everyWordFitsTheScreen() {
-        Rules k = Rules.play();
+        fits(Rules.play());
+    }
+
+    /** (GROWTH) A tester's jump gives each hero what the road would have: a card an even level, a form a mini-boss and boss passed. */
+    @Test
+    void aJumpWithGrowthGivesItsCardsAndForms() {
+        for (long seed = 1; seed <= 10; seed++) {
+            Journey j = JourneySim.journey(grown(), D, "coop", new Rng(seed), null);
+            j.jump(3, 1, 1);
+            assertEquals(Journey.Step.WALK, j.step());
+            assertEquals(11, j.run().level());
+            assertEquals(1, j.looks(), "this land's look");
+            for (int s = 0; s < 4; s++) {
+                assertEquals(5, j.run().cards(s).values().stream().mapToInt(x -> x).sum(), "levels 2 to 10");
+                assertEquals(4, j.run().growth().forms(s).size(), "two lands' mini-bosses and bosses");
+                assertEquals(j.run().growth().forms(s), j.party().get(s).grown.taken.forms);
+                assertEquals(5, j.party().get(s).kit.size());
+            }
+        }
+    }
+
+    @Test
+    void everyWordFitsTheScreenWithGrowth() {
+        fits(grown());
+    }
+
+    private static void fits(Rules k) {
         TreeMap<Integer, String> longest = new TreeMap<>();
         for (String kind : List.of("coop", RANGER, "solo")) {
             for (long seed = 101; seed <= 140; seed++) {

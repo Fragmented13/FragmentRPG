@@ -298,4 +298,9 @@ public final class TextLog implements FightLog {
     public void grew(dev.fragment.rpg.rules.growth.Grew e) {
         if (e.line() != null) out.accept(e.line());
     }
+
+    @Override
+    public void tricked(dev.fragment.rpg.rules.foes.Tricked e) {
+        out.accept(e.line());
+    }
 }

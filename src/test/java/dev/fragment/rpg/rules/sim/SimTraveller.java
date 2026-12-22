@@ -645,8 +645,13 @@ public final class SimTraveller {
     /** The card this hero would take a step of: the greatest weight in its pick, the first of equals. */
     private String nextCard(int seat) {
         String best = null;
-        for (Journey.Lesson l : j.lessons()) if (l.seat() == seat && (best == null || cards.card(l.card()).w() > cards.card(best).w())) best = l.card();
+        for (Journey.Lesson l : j.lessons()) if (l.seat() == seat && (best == null || weight(l.card()) > weight(best))) best = l.card();
         return best;
+    }
+
+    /** How much the simulated player wants a card. */
+    private double weight(String card) {
+        return k.grows() ? j.run().data.growth().card(card).weight : cards.card(card).w();
     }
 
     private void pick() {
@@ -657,7 +662,10 @@ public final class SimTraveller {
         Run run = j.run();
         switch (j.pick()) {
             case EVOLUTION -> {
-                if (run.evolution() != null) run.evolve(true);
+                if (run.evolving() != null) {
+                    var f = fights.form(run, run.evolving());
+                    run.takeForm(f.spell(), f.form());
+                } else if (run.evolution() != null) run.evolve(true);
                 else run.become(run.offer().styles().get(0));
                 did(j.picked());
             }
@@ -666,6 +674,15 @@ public final class SimTraveller {
                 did(j.learn(seat, nextCard(seat)));
             }
             case CARD -> {
+                if (run.growthOffer() != null) {
+                    if (looksAgain(run)) {
+                        did(j.redraw());
+                        return;
+                    }
+                    run.takeCard(fights.card(run, run.growthOffer()));
+                    did(j.picked());
+                    return;
+                }
                 var o = run.cardOffer();
                 if (drawsAgain(run, o)) {
                     did(j.redraw());
@@ -681,6 +698,18 @@ public final class SimTraveller {
         }
     }
 
+    /** (GROWTH) It turns an offer over when that builds on nothing: the hero holds a card, and none of these is a step more of one it holds, a knot, or of a tag it holds. */
+    private boolean looksAgain(Run run) {
+        var o = run.growthOffer();
+        var pool = run.data.growth();
+        Map<String, Integer> got = run.cards(o.seat());
+        if (j.looks() < 1 || got.isEmpty()) return false;
+        List<String> tags = new ArrayList<>();
+        for (String c : got.keySet()) tags.add(pool.card(c).tag);
+        for (String c : o.cards()) if (got.containsKey(c) || pool.card(c).knot() || tags.contains(pool.card(c).tag)) return false;
+        return true;
+    }
+
     private boolean drawn;
 
     /** The model draws an offer again once, then takes what it gets. */
@@ -691,7 +720,7 @@ public final class SimTraveller {
 
     private int learner() {
         int seat = -1;
-        for (int s : heroes()) if (nextCard(s) != null && (seat < 0 || cards.card(nextCard(s)).w() > cards.card(nextCard(seat)).w())) seat = s;
+        for (int s : heroes()) if (nextCard(s) != null && (seat < 0 || weight(nextCard(s)) > weight(nextCard(seat)))) seat = s;
         return seat;
     }
 
@@ -701,7 +730,14 @@ public final class SimTraveller {
         Road road = Road.picks(j);
         if (questions != null) questions.accept(road);
         int cell = switch (j.pick()) {
-            case EVOLUTION -> 0;
+            case EVOLUTION -> {
+                if (run.evolving() == null) yield 0;
+                var e = run.evolving();
+                var f = fights.form(run, e);
+                if (road.pick(e.spells().indexOf(f.spell())) != null) throw new IllegalStateException("which spell");
+                if (questions != null) questions.accept(road);
+                yield e.forms().get(f.spell()).indexOf(f.form());
+            }
             case LESSON -> {
                 int seat = learner();
                 List<Integer> who = new ArrayList<>();
@@ -716,7 +752,7 @@ public final class SimTraveller {
                 }
                 yield its.indexOf(nextCard(seat));
             }
-            case CARD -> drawsAgain(run, run.cardOffer()) ? run.cardOffer().slots().size() : run.cardOffer().slots().indexOf(run.cardOffer().taken());
+            case CARD -> run.growthOffer() != null ? looksAgain(run) ? run.growthOffer().cards().size() : fights.card(run, run.growthOffer()) : drawsAgain(run, run.cardOffer()) ? run.cardOffer().slots().size() : run.cardOffer().slots().indexOf(run.cardOffer().taken());
             case SKILL -> run.learning().options().indexOf(fights.leave(run, run.learning()));
         };
         String no = road.pick(cell);
@@ -787,7 +823,7 @@ public final class SimTraveller {
             out.get(Journey.Task.SLEEP).put(s, mend * (1.0 + n("W_LOW") * lacks(p)) + n("W_FLIP") * n("SLEEP_FLIP"));
             out.get(Journey.Task.COOK).put(s, n("W_MEAL") - (j.purse().food() <= n("S_FOOD") ? n("W_FOOD") : n("W_SPARE")));
             String c = nextCard(s);
-            out.get(Journey.Task.TRAIN).put(s, c != null ? stepWorth() * cards.card(c).w() : -9.0);
+            out.get(Journey.Task.TRAIN).put(s, c != null ? stepWorth() * weight(c) : -9.0);
             out.get(Journey.Task.SHARPEN).put(s, n("W_EDGE") * t[0] * heroes.size());
             out.get(Journey.Task.SCOUT).put(s, n("W_UNSEEN") + n("W_SHOWN") * t[1]);
             out.get(Journey.Task.WATCH).put(s, n("W_DIE") * (big ? n("S_BOSS") : 1.0));
@@ -866,7 +902,7 @@ public final class SimTraveller {
             if (t == Journey.Task.TRAIN && nextCard(s) == null) continue;
             if (best < 0 || switch (t) {
                 case SLEEP -> lacks(j.party().get(s)) * part(s) > lacks(j.party().get(best)) * part(best);
-                case TRAIN -> cards.card(nextCard(s)).w() > cards.card(nextCard(best)).w();
+                case TRAIN -> weight(nextCard(s)) > weight(nextCard(best));
                 case SHARPEN -> Math.max(j.party().get(s).power, j.party().get(s).magic) * j.party().get(s).out > Math.max(j.party().get(best).power, j.party().get(best).magic) * j.party().get(best).out;
                 default -> false;
             }) best = s;

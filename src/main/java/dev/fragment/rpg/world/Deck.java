@@ -1,18 +1,25 @@
 package dev.fragment.rpg.world;
 
+import dev.fragment.rpg.rules.Dice;
+import dev.fragment.rpg.rules.Intent;
 import dev.fragment.rpg.rules.Rules;
 import dev.fragment.rpg.rules.Skill;
 import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.rules.UnitDef;
 import dev.fragment.rpg.stage.Actions;
+import dev.fragment.rpg.stage.Words;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
- * What the skill bar and its card say for a unit, read from the rules and the look alone (no fight, no world), so a
- * test can read every class's at every level. Every number is the rules' own (the d20 rules since 0.1.32).
+ * What the skill bar and the move's card say for a unit, read from the rules, the look and the words alone (no fight, no world),
+ * so a test can read every class's at every level. A card says what happens in sentences with this hero's own numbers
+ * (rpg/words.json through stage.Words): no formula and no percentage (Angel, Dec 21, 21:20). Its first sentence is what the
+ * move does, in a dozen words; what follows explains it; a hint is eight words at most (the research of Dec 22).
  */
 final class Deck {
     /**
@@ -20,18 +27,16 @@ final class Deck {
      * Signature, 9 a potion.
      */
     static final int SKILLS = 5, POWER = 5, GUARD = 6, SIGNATURE = 7, POTION = 8;
-    /** A class power's picture until the art pass paints its own (Art after the game, Dec 12): a piece the kit has. */
-    private static final Map<UnitDef.Power, String> POWER_PIECE = Map.of(UnitDef.Power.DRAW_DEEP, "Face_Mage", UnitDef.Power.GRIT, "Skill_Grit",
-            UnitDef.Power.ONRUSH, "Skill_HeavySwing", UnitDef.Power.DAYBREAK, "Skill_Daybreak", UnitDef.Power.STEADY, "Skill_Steady",
+    /** A class power's picture: a piece the kit has. */
+    private static final Map<UnitDef.Power, String> POWER_PIECE = Map.of(UnitDef.Power.DRAW_DEEP, "Skill_DrawDeep", UnitDef.Power.GRIT, "Skill_Grit",
+            UnitDef.Power.ONRUSH, "Skill_Onrush", UnitDef.Power.DAYBREAK, "Skill_Daybreak", UnitDef.Power.STEADY, "Skill_Steady",
             UnitDef.Power.ENCORE, "Skill_Encore");
-    static final String GREEN = "#9fe39a";
-    private static final Map<String, String> ELEMENT = Map.of("fire", "#ff9646", "ice", "#7fd0ff", "earth", "#d8a868",
-            "wind", "#a6e3c8", "light", "#ffe9a6", "arcane", "#c9a6ff", "plain", BattleHud.INK);
 
     final Rules k;
     final Actions actions;
     final Look look;
     final Kit kit;
+    final Words words = Words.defaults();
 
     Deck(Rules k, Actions actions, Look look, Kit kit) {
         this.k = k;
@@ -40,21 +45,46 @@ final class Deck {
         this.kit = kit;
     }
 
+    // ------------------------------------------------------------------------------------------------ pictures and names
+
     /** A move's picture in the kit; a move with no picture yet shows the Strike's, so nothing is ever blank. */
     String skillPiece(String move) {
-        String key = look.moveKey(move);
-        return key != null && kit.has("Skill_" + key) ? "Skill_" + key : "Skill_Strike";
+        return piece("Skill_", look.moveKey(move));
     }
 
     /** A unit's move's picture: its kind's own where look.json kit.unitMoves names one (a Warrior's Strike is a blade). */
     String skillPiece(Unit u, String move) {
-        String key = look.moveKey(u == null ? null : u.def.name, move);
-        return key != null && kit.has("Skill_" + key) ? "Skill_" + key : "Skill_Strike";
+        return piece("Skill_", look.moveKey(u == null ? null : u.def.name, move));
+    }
+
+    /** The same picture small: for a row, a mark over a body, the ribbon. */
+    String miniPiece(Unit u, String move) {
+        return piece("Mini_", look.moveKey(u == null ? null : u.def.name, move));
+    }
+
+    private String piece(String size, String key) {
+        return key != null && kit.has(size + key) ? size + key : size + "Strike";
+    }
+
+    /** The form a spell has evolved into, by its name; null for a plain one (growth's moves say it themselves, the first cards' skills by evo). */
+    static String form(Skill s) {
+        return s instanceof dev.fragment.rpg.rules.growth.Move m && m.form != null ? m.form : s.evo;
+    }
+
+    /** A move's picture as it is now: an evolved spell shows its form's, if the kit has it, else the spell's it came from. */
+    String now(String size, Unit u, Skill s) {
+        String form = form(s) == null ? null : size + Kit.key(form(s));
+        return form != null && kit.has(form) ? form : piece(size, look.moveKey(u == null ? null : u.def.name, shown(u, s)));
     }
 
     /** The name a unit's move is shown by (look.json names); the rules keep their own. */
     String shown(Unit u, Skill s) {
         return look.shown(u.name, s.name);
+    }
+
+    /** What a move is called now: an evolved spell by its form's name. */
+    String title(Unit u, Skill s) {
+        return form(s) != null ? form(s) : shown(u, s);
     }
 
     static Skill skillAt(Unit u, int slot) {
@@ -69,285 +99,288 @@ final class Deck {
         return piece != null && kit.has(piece) ? piece : "Skill_Strike";
     }
 
-    /** "2/2": a power's uses left of its uses until the next camp. */
-    static String uses(Unit u) {
-        return u.uses + "/" + u.usesMax;
-    }
+    // ------------------------------------------------------------------------------------------------------ the bar
 
-    /** What a cell of the bar shows for this member: a skill it knows, one it will learn (locked), Guard, its Signature, a potion. */
+    private static final BattleHud.Cell EMPTY = new BattleHud.Cell("Skill_Lock", false, null, null, "", null, -1);
+
+    /** What a cell of the bar shows for this member: a skill it knows, one it will learn (dark, with its level), Guard, its Signature, a potion. */
     BattleHud.Cell cell(Unit u, int i, int potions) {
         if (i == POWER) {
-            if (u.classPower == null) return new BattleHud.Cell("Skill_Lock", false, null, null, "", false, -1);
+            if (u.classPower == null) return EMPTY;
             boolean can = u.uses > 0;
-            return new BattleHud.Cell(powerPiece(u.classPower), can, uses(u), BattleHud.SIG, u.classPower.label, !can, -1);
+            return new BattleHud.Cell(powerPiece(u.classPower), can, can ? "x" + u.uses : null, BattleHud.SIG, u.classPower.label, can ? null : "Used up", -1);
         }
-        if (i == GUARD) return new BattleHud.Cell("Skill_Guard", true, "+" + Math.round(k.GUARD_FLOW * u.flow), BattleHud.BLUE, "Guard", false, -1);
-        if (i == POTION) return new BattleHud.Cell("Skill_Potion", potions > 0, "x" + potions, BattleHud.INK, "Potion", potions <= 0, -1);
+        if (i == GUARD) return new BattleHud.Cell("Skill_Guard", true, "+" + Math.round(k.GUARD_FLOW * u.flow), BattleHud.BLUE, "Guard", null, -1);
+        if (i == POTION) return new BattleHud.Cell("Skill_Potion", potions > 0, potions > 0 ? "x" + potions : null, BattleHud.INK, "Potion", potions > 0 ? null : "None", -1);
         if (i == SIGNATURE) {
-            if (u.sig == null) return new BattleHud.Cell("Skill_Lock", false, null, null, "", false, -1);
-            boolean ready = u.sigc >= 100;
-            return new BattleHud.Cell(skillPiece(u, shown(u, u.sig)), ready, Math.max(0, u.sigc) + "%", BattleHud.SIG, shown(u, u.sig), !ready,
-                    ready ? -1 : Math.max(0, u.sigc));
+            if (u.sig == null) return EMPTY;
+            return new BattleHud.Cell(now("Skill_", u, u.sig), u.sigc >= 100, null, null, title(u, u.sig), null, Math.max(0, Math.min(100, u.sigc)));
         }
         Skill s = skillAt(u, i);
         if (s != null) {
             int cost = cost(u, s);
             boolean can = cost <= u.mana;
-            return new BattleHud.Cell(skillPiece(u, shown(u, s)), can, cost == 0 ? "FREE" : Integer.toString(cost), cost == 0 ? BattleHud.INK : BattleHud.BLUE,
-                    shown(u, s), !can, -1);
+            return new BattleHud.Cell(now("Skill_", u, s), can, cost == 0 ? null : Integer.toString(cost), can ? BattleHud.BLUE : BattleHud.RED, title(u, s),
+                    can ? null : (int) Math.ceil(cost - u.mana) + " more", -1);
         }
-        // past the skills it has: the ones it will learn, in the order it learns them, each locked under its level
+        // past the skills it has: the ones it will learn, in the order it learns them, each dark under its level
         // (never def.kit by the cell's number: a skill learned later can take an earlier one's place)
-        if (i >= SKILLS) return new BattleHud.Cell("Skill_Lock", false, null, null, "", false, -1);
         int ahead = i - u.kit.size();
         for (UnitDef.Learn l : u.def.kit) {
-            if (l.level > u.level && ahead-- == 0) return new BattleHud.Cell("Skill_Lock", false, null, null, "Lv " + l.level, false, -1);
+            if (l.level > u.level && ahead-- == 0) {
+                return new BattleHud.Cell(skillPiece(u, shown(u, l.skill)), false, null, null, shown(u, l.skill), "Lv " + l.level, -1);
+            }
         }
-        return new BattleHud.Cell("Skill_Lock", false, null, null, "", false, -1);
+        return EMPTY;
     }
 
     /** (R6) What a skill costs this member now: nothing while the Skald's Tempo frees it (Dice.tempoFrees), else its cost. */
     int cost(Unit u, Skill s) {
-        return dev.fragment.rpg.rules.Dice.tempoFrees(k, u, s) ? 0 : s.cost;
+        return Dice.tempoFrees(k, u, s) ? 0 : s.cost;
     }
 
-    private static String pct(double share) {
-        return Math.round(share * 100) + "%";
-    }
+    // ------------------------------------------------------------------------------------------------------ the card
 
-    private static String cap(String s) {
-        return s == null || s.isEmpty() ? "" : Character.toUpperCase(s.charAt(0)) + s.substring(1);
-    }
-
-    private static String times(double m) {
-        double r = Math.round(m * 100) / 100.0;                 // 0.6 x 1.0 is 0.6, not 0.6000000000000001
-        return (r == Math.rint(r) ? Long.toString(Math.round(r)) : Double.toString(r)) + " x ";
-    }
-
-    /** The card for a slot: what it is, what it does as lines of label and value, and what to do now. */
-    /** What a member carries for the d20 rules, for its card's note: "Flips 2 \u00b7 Sidesteps 1"; null for nothing. */
+    /** What a member carries for the d20 rules, for its card's note: "Flips 2 \u00b7 Sidesteps 1"; "" for nothing. */
     static String carries(Unit u) {
         List<String> parts = new ArrayList<>();
         if (u.flipsMax > 0) parts.add("Flips " + u.flips);
         if (u.sidesMax > 0) parts.add("Sidesteps " + u.sides);
-        return parts.isEmpty() ? null : String.join(" \u00b7 ", parts);
-    }
-
-    /** (R6) The most Verses the Skald's pool holds (Rules.VERSE_MAX, as the rules read it for her). */
-    int verseMax(Unit u) {
-        return (int) dev.fragment.rpg.rules.Param.param(k, u, "VERSE_MAX");
+        return String.join(" \u00b7 ", parts);
     }
 
     /**
-     * The card with the elements (Rules.ELEMENTS): an attack's card says which enemies alive in this fight are weak to its
-     * element ("Weak") and which resist it ("Resists"), each line only when there is one. The shipped card holds
-     * BattleHud.CARD_LINES lines: these take the place of the Target line first; with both and still no room, one line
-     * counts them ("Foes": "2 weak, 1 resists"). Names that do not fit a line's value become a count ("3 enemies").
+     * The card for a slot: what it is, what it does in sentences, what it costs, whom it reaches, its element, which of these foes it is
+     * good against, and what to do now. who: the member's name as the player knows it.
      */
-    BattleHud.Card card(Unit u, boolean player, int slot, int potions, List<Unit> foes) {
-        BattleHud.Card c = card(u, player, slot, potions);
-        Skill s = skillAt(u, slot);
-        if (k.ELEMENTS == 0 || s == null || s.kind != Skill.Kind.ATTACK || foes == null || slot == POWER) return c;
-        List<String> weak = new ArrayList<>(), resist = new ArrayList<>();
-        for (Unit f : foes) {
-            if (f.hp <= 0) continue;
-            int w = dev.fragment.rpg.rules.Dice.weakTo(k, u, f, s);
-            if (w > 0) weak.add(f.name);
-            else if (w < 0) resist.add(f.name);
-        }
-        if (weak.isEmpty() && resist.isEmpty()) return c;
-        List<BattleHud.Line> lines = new ArrayList<>(c.lines());
-        List<BattleHud.Line> more = new ArrayList<>();
-        if (!weak.isEmpty()) more.add(new BattleHud.Line("Weak", names(weak), GREEN));
-        if (!resist.isEmpty()) more.add(new BattleHud.Line("Resists", names(resist), null));
-        if (lines.size() + more.size() > BattleHud.CARD_LINES) lines.removeIf(l -> l.name().equals("Target"));
-        if (lines.size() + more.size() > BattleHud.CARD_LINES) {
-            more.clear();
-            more.add(new BattleHud.Line("Foes", weak.size() + " weak, " + resist.size() + " resists", null));
-        }
-        lines.addAll(more);
-        return new BattleHud.Card(c.piece(), c.title(), c.kind(), lines, c.todo(), c.note());
-    }
-
-    /** The widest a card line's value may be (the card's value label, 300 px of the game's 15 pt font; UiMarkupTest). */
-    static final int VALUE_MAX = 34;
-
-    /** Enemies' names for a card line, the same name once ("Zombie, Wolf"); a count where they do not fit. */
-    static String names(List<String> all) {
-        List<String> once = new ArrayList<>();
-        for (String n : all) if (!once.contains(n)) once.add(n);
-        String joined = String.join(", ", once);
-        return joined.length() <= VALUE_MAX ? joined : all.size() + (all.size() == 1 ? " enemy" : " enemies");
-    }
-
-    BattleHud.Card card(Unit u, boolean player, int slot, int potions) {
-        String carried = carries(u);
-        String note = carried != null ? carried : "Right-click repeats";
-        List<BattleHud.Line> lines = new ArrayList<>();
+    BattleHud.Card card(Unit u, String who, int slot, int potions, List<Unit> foes) {
+        String note = carries(u);
         if (slot == POWER && u.classPower != null) {
-            UnitDef.Power pw = u.classPower;
-            String todo = u.uses > 0 ? "Click anywhere to use it" : "No use left until a camp";
-            switch (pw) {
-                case GRIT -> {
-                    lines.add(new BattleHud.Line("Heals", pct(k.GRIT) + " of your health", GREEN));
-                    lines.add(new BattleHud.Line("Then", "You still act", null));
-                }
-                case DRAW_DEEP -> {
-                    lines.add(new BattleHud.Line("Mana", pct(k.DRAW) + " of yours back", BattleHud.BLUE));
-                    lines.add(new BattleHud.Line("Then", "You still act", null));
-                }
-                case ONRUSH -> {
-                    lines.add(new BattleHud.Line("Actions", "Two this turn", null));
-                    lines.add(new BattleHud.Line("When", "As your turn starts", null));
-                    if (u.uses > 0) todo = "Click at your turn's start";
-                }
-                case DAYBREAK -> {
-                    lines.add(new BattleHud.Line("Undead", "Each your roll hits cowers " + k.DAYBREAK + " turns", "#ffe9a6"));
-                    lines.add(new BattleHud.Line("Roll", "Against each one's Ward", null));
-                }
-                case STEADY -> {                // (R3) quick: taken with this turn's shot
-                    lines.add(new BattleHud.Line("Shot", "Keeps the higher of two dice", null));
-                    lines.add(new BattleHud.Line("Then", "Shoot: it rides on that shot", null));
-                    if (u.uses > 0) todo = "Click, then shoot";
-                }
-                case ENCORE -> {                // (R6) quick: the Skald's pool fills
-                    lines.add(new BattleHud.Line("Verses", "Your pool fills to " + verseMax(u), BattleHud.SIG));
-                    lines.add(new BattleHud.Line("Then", "You still act", null));
-                }
-            }
-            lines.add(new BattleHud.Line("Uses", uses(u) + " until the next camp", BattleHud.SIG));
-            return new BattleHud.Card(powerPiece(pw), pw.label, "Class power", lines, todo, note);
+            UnitDef.Power p = u.classPower;
+            Words.Text t = words.move(p.label, growth());
+            String todo = u.uses <= 0 ? "Used up until you camp" : p == UnitDef.Power.ONRUSH ? "Click as your turn starts" : p == UnitDef.Power.STEADY ? "Click, then shoot" : "Click anywhere";
+            return new BattleHud.Card(powerPiece(p), p.label, say(u, null, t.say(), power(p)), BattleHud.BLOW,
+                    List.of(new BattleHud.Fact("Charge", u.uses + " left", u.uses > 0 ? BattleHud.SIG : BattleHud.RED), p == UnitDef.Power.DAYBREAK ? reach("All") : reach("Self")),
+                    null, null, words.fill(k, u, null, t.more()), todo, u.uses <= 0, note);
         }
         if (slot == GUARD) {
-            lines.add(new BattleHud.Line("Takes", pct(1 - k.GUARD_CUT) + " less damage", null));
-            lines.add(new BattleHud.Line("Mana", "+" + Math.round(k.GUARD_FLOW * u.flow), BattleHud.BLUE));
-            lines.add(new BattleHud.Line("Lasts", "Until your next turn", null));
-            if (k.omens()) lines.add(new BattleHud.Line("Omen", "Only grazes you while you guard", null));    // (B4) the fourth line
-            return new BattleHud.Card("Skill_Guard", "Guard", "Action", lines, "Click anywhere to guard", note);
+            return new BattleHud.Card("Skill_Guard", "Guard", words.guard(k, u), BattleHud.BLOW, List.of(FREE, reach("Self")), null, null,
+                    words.fill(k, u, null, words.move("Guard", growth()).more()), "Click anywhere", false, note);
         }
         if (slot == POTION) {
-            lines.add(new BattleHud.Line("Heals", pct(k.POTION) + " of your health", GREEN));
-            lines.add(new BattleHud.Line("Left", Integer.toString(potions), null));
-            lines.add(new BattleHud.Line("Then", "You still act", null));
-            return new BattleHud.Card("Skill_Potion", "Potion", "Item", lines, potions > 0 ? "Click anywhere to drink" : "No potions left", note);
+            Words.Text t = words.move("Potion", growth());
+            return new BattleHud.Card("Skill_Potion", "Potion", say(u, null, t.say(), "Drink a potion and heal."), BattleHud.BLOW,
+                    List.of(new BattleHud.Fact("Flask", potions + " left", potions > 0 ? BattleHud.INK : BattleHud.RED), reach("Self")), null, null,
+                    words.fill(k, u, null, t.more()), potions > 0 ? "Click anywhere" : "No potions left", potions <= 0, note);
         }
         Skill s = skillAt(u, slot);
-        if (s == null) {
-            lines.add(new BattleHud.Line("1 to 5", "Skills", null));
-            lines.add(new BattleHud.Line("6", "Class power", null));
-            lines.add(new BattleHud.Line("7, 8, 9", "Guard, Signature, Potion", null));
-            lines.add(new BattleHud.Line("Or", "Click a cell", null));
-            return new BattleHud.Card("Skill_Lock", player ? "Your turn" : u.name, "Choose with the keys", lines, "Pick a key", note);
-        }
-        String element = actions.plan(k, u, s, false, 1).element;
-        String hex = ELEMENT.getOrDefault(element, BattleHud.INK);
-        boolean bolt = s.strike && dev.fragment.rpg.rules.Dice.bolt(k, u);         // a caster's Strike is a bolt (R6: and the Skald's)
-        switch (s.kind) {
-            case ATTACK -> lines.add(new BattleHud.Line("Damage", bolt ? times(k.STRIKE_MAGIC * s.mult) + "Magic"
-                    : times(s.mult) + (s.magic ? "Magic" : "Power"), hex));
-            case HEAL -> lines.add(new BattleHud.Line("Heals", times(s.mult) + "Magic", GREEN));
-            case SHIELD -> lines.add(new BattleHud.Line("Shield", times(s.mult) + "Magic, " + s.turns + " turns", hex));
-            case BULWARK -> lines.add(new BattleHud.Line("Shield", pct(s.mult) + " of your health, " + s.turns + " turns", hex));
-            case TAUNT -> lines.add(new BattleHud.Line("Taunt", "Draws single attacks, " + s.turns + " turns", hex));
-            case COVER, BASTION -> lines.add(new BattleHud.Line("Cover", "The party takes " + pct(s.mult) + " less, " + s.turns + " turns", hex));
-            case RALLY -> lines.add(new BattleHud.Line("Rally", "The party hits " + pct(k.RALLY - 1) + " harder, " + s.turns + " turns", hex));
-            case REVIVE -> lines.add(new BattleHud.Line("Revive", "The fallen stand at " + pct(k.REVIVE_HP) + " health", GREEN));
-            case MARK -> lines.add(new BattleHud.Line("Quarry", "Party crits " + Math.round(k.QUARRY_FACES) + " faces lower, " + s.turns
-                    + " turns", hex));          // (R3) what the mark gives and for how long
-            // (R6) the Skald's songs: the Verses War Chant adds; what Tempo frees; Anthem's higher of two and the pool full
-            case VERSE -> lines.add(new BattleHud.Line("Verses", "+" + (int) dev.fragment.rpg.rules.Param.param(k, u, "CHANT_VERSES")
-                    + ", up to " + verseMax(u), BattleHud.SIG));
-            case TEMPO -> lines.add(new BattleHud.Line("Tempo", "Its next skill to " + Math.round(k.TEMPO_MAX) + " mana is free", hex));
-            case ANTHEM -> {
-                lines.add(new BattleHud.Line("Anthem", "Each ally's next roll: best of two", hex));
-                lines.add(new BattleHud.Line("Verses", "Your pool fills to " + verseMax(u), BattleHud.SIG));
-            }
-            default -> { }
-        }
-        if (slot == SIGNATURE) lines.add(new BattleHud.Line("Charge", Math.max(0, u.sigc) + "%", BattleHud.SIG));
-        else if (s.strike) lines.add(new BattleHud.Line("Mana", "+" + Math.round(k.STRIKE_FLOW * u.flow), BattleHud.BLUE));
-        else if (cost(u, s) != s.cost) lines.add(new BattleHud.Line("Cost", "Free: Tempo (" + s.cost + " mana)", BattleHud.BLUE));     // (R6)
-        else lines.add(new BattleHud.Line("Cost", s.cost == 0 ? "Free" : s.cost + " mana", BattleHud.BLUE));
-        lines.add(new BattleHud.Line("Target", switch (s.target) {
-            case ONE, ENEMY -> s.area == Skill.Area.LINE ? "One enemy and the one behind" : "One enemy";     // (R3) Piercing Shot
-            case ALL -> s.area == Skill.Area.BACK ? "The back rank" : "Every enemy";        // (R3) Arrow Rain
-            case ALLY -> "One ally";
-            case ALLIES -> "The party";
-            case SELF -> "Yourself";
-        }, null));
-        if (s.kw != null) lines.add(new BattleHud.Line(cap(s.kw.word), (s.chance >= 1 ? "Sure" : s.magic ? "On a hit" : "As a rider")
-                + ", " + s.turns + " turns", hex));
-        else if (s.payoff != null) lines.add(new BattleHud.Line("Bonus", "More against " + cap(s.payoff.word), null));
-        String how = switch (s.target) {
-            case ONE, ENEMY -> "Click an enemy or its plate";
-            case ALLY -> "Click a member or its plate";
-            default -> "Click anywhere to use it";
+        if (s == null) return BattleHud.Card.plain("Skill_Strike", who + "'s turn", "Pick a move. Keys 1 to 9, or click a picture.", "Pick a move", note);
+        int cost = cost(u, s);
+        boolean sig = slot == SIGNATURE, poor = !sig && cost > u.mana;
+        String todo = sig && u.sigc < 100 ? "Fills as you fight" : poor ? "Needs " + (int) Math.ceil(cost - u.mana) + " more mana" : switch (s.target) {
+            case ONE, ENEMY -> "Click an enemy";
+            case ALLY -> "Click a friend";
+            case ALL -> s.kind == Skill.Kind.ATTACK && s.area != null ? "Click a row" : "Click anywhere";
+            default -> "Click anywhere";
         };
-        if (slot == SIGNATURE && u.sigc < 100) how = "Not charged yet (" + Math.max(0, u.sigc) + "%)";
-        else if (cost(u, s) > u.mana) how = "Not enough mana";
-        // with the elements (Rules.ELEMENTS, the review of Dec 16) the card names the move's own element, as the rules read it
-        // (a move the rules give no element shows none then: "arcane" was a look, and is no element a creature can be
-        // weak to or resist)
-        Skill.Element tag = k.ELEMENTS != 0 ? dev.fragment.rpg.rules.Dice.element(k, u, s) : null;
-        if (k.ELEMENTS != 0) element = tag == null ? null : tag.word();
-        String kind = (slot == SIGNATURE ? "Signature" : "Skill") + (element == null || element.equals("plain") ? "" : "  \u00b7  " + cap(element));
-        return new BattleHud.Card(skillPiece(u, shown(u, s)), shown(u, s), kind, lines, how, note);
+        List<BattleHud.Fact> facts = new ArrayList<>();
+        facts.add(sig ? new BattleHud.Fact("Charge", "Full charge", BattleHud.SIG) : cost == 0 ? FREE : new BattleHud.Fact("Drop", cost + " mana", poor ? BattleHud.RED : BattleHud.BLUE));
+        facts.add(reach(s));
+        Skill.Element e = Dice.element(k, u, s);
+        if (e != null) facts.add(new BattleHud.Fact("El_" + cap(e.word()), cap(e.word()), BattleHud.tint(e)));
+        return new BattleHud.Card(now("Skill_", u, s), title(u, s), said(u, s), BattleHud.tint(e), facts, good(u, s, foes), form(s) != null ? "Evolved from " + shown(u, s) : null, more(u, s), todo,
+                poor || sig && u.sigc < 100, note);
     }
 
-    /**
-     * An enemy's card (the review of Dec 16, E2): its health, Armour and Ward, and with the elements what it is weak to and
-     * resists, in words. Plain lines of the shipped card, no new texture or property.
-     */
-    BattleHud.Card foeCard(Unit e) {
-        List<BattleHud.Line> lines = new ArrayList<>();
-        lines.add(new BattleHud.Line("Health", e.hp + " / " + e.maxHp, null));
-        lines.add(new BattleHud.Line("Armour", e.armour + ", Ward " + e.ward, null));
-        BattleHud.Line told = told(e);
-        if (k.ELEMENTS != 0 && told != null) {      // (B1) four lines at most: weak and resists share one, the trick has the last
-            lines.add(new BattleHud.Line("Weak", words(e.weak) + "; resists " + words(e.resist).toLowerCase(java.util.Locale.ROOT), null));
-        } else if (k.ELEMENTS != 0) {
-            lines.add(new BattleHud.Line("Weak", words(e.weak), null));
-            lines.add(new BattleHud.Line("Resists", words(e.resist), null));
+    private static final BattleHud.Fact FREE = new BattleHud.Fact("Drop", "Free", BattleHud.INK);
+
+    /** Whom a move reaches, as figures and in two words; an evolved one that is aimed at one and reaches more says so. */
+    static BattleHud.Fact reach(Skill s) {
+        if (s instanceof dev.fragment.rpg.rules.growth.Move m && m.kind == Skill.Kind.ATTACK && m.target == Skill.Target.ONE && m.splash > 0 && m.splashTo != null) {
+            switch (m.splashTo) {
+                case RANK: return reach("Row");
+                case BEHIND: return reach("Line");
+                case BESIDE: return reach("Two");
+                case OTHER, ALL: return reach("All");
+                default: break;
+            }
         }
-        if (told != null) lines.add(told);
-        String kind = "Enemy  \u00b7  " + (e.rank == UnitDef.Rank.FRONT ? "Front" : "Back") + (e.big ? "  \u00b7  Boss" : "");
-        return new BattleHud.Card("Skill_Lock", e.name, kind, lines, "Click it to aim", "");
+        return switch (s.target) {
+            case ONE, ENEMY -> reach(s.area == Skill.Area.LINE ? "Line" : "One");
+            case ALL -> reach(s.area == Skill.Area.FRONT ? "Front" : s.area == Skill.Area.BACK ? "Back" : s.area == Skill.Area.RANK ? "Row" : "All");
+            case ALLY -> reach("Friend");
+            case ALLIES -> reach("Friends");
+            case SELF -> reach("Self");
+        };
+    }
+
+    static BattleHud.Fact reach(String kind) {
+        return new BattleHud.Fact("Reach_" + (kind.equals("Two") ? "Line" : kind), switch (kind) {
+            case "One" -> "One enemy";
+            case "Two" -> "Two enemies";
+            case "Line" -> "Two in line";
+            case "Row" -> "One row";
+            case "Front" -> "Front row";
+            case "Back" -> "Back row";
+            case "All" -> "All enemies";
+            case "Friend" -> "One friend";
+            case "Friends" -> "The band";
+            default -> "Yourself";
+        }, BattleHud.INK);
+    }
+
+    private boolean growth() {
+        return Words.growth(k);
+    }
+
+    /** What a move does, in sentences with this unit's numbers, marked: its form's words, or its own, or a plain line made from the rules. */
+    String said(Unit u, Skill s) {
+        String form = form(s) == null ? "" : words.marked(k, u, s, words.form(form(s)).say());
+        if (!form.isEmpty()) return form;
+        return say(u, s, words.move(s.name, growth()).say(), plain(u, s));
+    }
+
+    private String say(Unit u, Skill s, String text, String otherwise) {
+        String f = words.marked(k, u, s, text);
+        return f.isEmpty() ? otherwise : f;
+    }
+
+    /** The small print of a move: its own lines, and what the word it brings means. */
+    List<String> more(Unit u, Skill s) {
+        List<String> out = new ArrayList<>(words.fill(k, u, s, (form(s) != null && !words.form(form(s)).say().isEmpty() ? words.form(form(s)) : words.move(s.name, growth())).more()));
+        if (s.kw != null) {
+            String w = words.word(cap(s.kw.word));
+            if (w != null && !out.contains(w)) out.add(w);
+        }
+        return out;
     }
 
     /**
-     * (B1) The one line an enemy's card gives what B1 made of it, or null (every key off): a winding Omen and how it
-     * breaks, or that it broke; the Brute's Bloat; the Chieftain's Bloodrage; the witch's Chant; a Zombie that stands; a
-     * Ghoul's Rend.
+     * A line from the rules' own data for a move nobody has written words for (a beast's, the Skald's): plain, and with its number.
      */
-    BattleHud.Line told(Unit e) {
-        for (dev.fragment.rpg.rules.Intent it : e.intents) {
+    String plain(Unit u, Skill s) {
+        String whole = switch (s.target) {
+            case ONE, ENEMY -> s.area == Skill.Area.LINE ? "one enemy and the one behind it" : "one enemy";
+            case ALL -> s.area == Skill.Area.BACK ? "everyone in the back row" : s.area == Skill.Area.FRONT ? "everyone in the front row" : "every enemy";
+            case ALLY -> "one friend";
+            case ALLIES -> "everyone";
+            case SELF -> "yourself";
+        };
+        String line = switch (s.kind) {
+            case ATTACK -> words.marked(k, u, s, "Hits " + whole + " for {dmg} damage.");
+            case HEAL, REVIVE -> words.marked(k, u, s, "Heals " + whole + " for {heal} health.");
+            case SHIELD, BULWARK -> words.marked(k, u, s, "Puts a shield on " + whole + " that soaks up {shield} damage.");
+            case TAUNT -> "Enemies have to attack you.";
+            case COVER, BASTION, HOLD -> "Everyone takes less damage.";
+            case RALLY -> "Everyone hits harder.";
+            case MARK -> "Marks one enemy: easier to land critical hits on.";
+            case CHANT -> "Its side rolls higher until its next turn.";
+            default -> "Helps the whole band.";
+        };
+        String w = s.kw == null ? null : words.word(cap(s.kw.word));
+        return w == null ? line : line + " " + w;
+    }
+
+    private static String power(UnitDef.Power p) {
+        return p == UnitDef.Power.ENCORE ? "Your verses fill up. Doesn't use up your turn." : "Doesn't use up your turn.";
+    }
+
+    /** "Good against Zombie, Ghoul", of the foes that stand; "Good against 3 of them" where the names do not fit; null for none. */
+    String good(Unit u, Skill s, List<Unit> foes) {
+        if (foes == null || s.kind != Skill.Kind.ATTACK) return null;
+        List<String> weak = new ArrayList<>();
+        int n = 0;
+        for (Unit f : foes) {
+            if (f.hp <= 0 || Dice.weakTo(k, u, f, s) <= 0) continue;
+            n++;
+            if (!weak.contains(f.name)) weak.add(f.name);
+        }
+        if (n == 0) return null;
+        String names = "Good against " + String.join(", ", weak);
+        Places.At chip = kit.places.at("RpgCardGood"), text = kit.places.at("RpgCardGoodText");
+        int room = kit.places.at("RpgCardAll").w() - chip.left() - 14 - text.left() - 12;
+        return BattleHud.roomy(kit, names, BattleHud.CHIP_PX) <= room ? names : "Good against " + n + " of them";
+    }
+
+    // ------------------------------------------------------------------------------------------------ an enemy's card
+
+    /**
+     * An enemy's card, where a click on its plate aims nothing: what it does next and to whom, the one thing to know about it, what it is
+     * weak to, and in the small print the numbers a die has to reach. at: whom its shown move is meant for, by the name on their plate.
+     */
+    BattleHud.Card foeCard(Unit e, String at) {
+        Intent it = null;
+        for (Intent x : e.intents) if (!(x.told && x.broken)) {
+            it = x;
+            break;
+        }
+        String told = told(e), say = next(e, it, at) + (told == null ? "" : " " + told);
+        List<String> more = new ArrayList<>();
+        if (it != null && it.skill.kw != null && words.word(cap(it.skill.kw.word)) != null) more.add(shown(e, it.skill) + " can leave you " + left(it.skill.kw) + ".");
+        more.add("Weapons need " + e.armour + " or more on the die to hit it, spells " + e.ward + " or more.");
+        if (k.ELEMENTS != 0 && !e.resist.isEmpty()) more.add("Shrugs off " + words(e.resist) + ".");
+        String weak = k.ELEMENTS != 0 && !e.weak.isEmpty() ? "Weak to " + words(e.weak) : null;
+        boolean front = e.rank == UnitDef.Rank.FRONT;
+        return new BattleHud.Card(it == null ? "Skill_Strike" : now("Skill_", e, it.skill), e.name, say, BattleHud.RED, List.of(new BattleHud.Fact(front ? "Reach_Front" : "Reach_Back", front ? "Front row" : "Back row", BattleHud.INK)),
+                weak, null, more, "Pick a move first", false, "");
+    }
+
+    /** What an enemy does next, in a sentence with its number: "Next, Bite hits Nell for 16 damage." */
+    private String next(Unit e, Intent it, String at) {
+        if (it == null) return "It has nothing planned.";
+        Skill s = it.skill;
+        String what = "Next, " + shown(e, s);
+        return switch (s.kind) {
+            case ATTACK -> words.marked(k, e, s, what + " hits " + (s.target == Skill.Target.ONE ? at == null ? "one of you" : at : s.area == Skill.Area.FRONT ? "your front row" : s.area == Skill.Area.BACK ? "your back row" : "all of you")
+                    + " for {dmg} damage.");
+            case HEAL, REVIVE -> words.marked(k, e, s, what + " heals its side for {heal} health.");
+            case SHIELD, BULWARK -> words.marked(k, e, s, what + " puts a shield of {shield} on its side.");
+            default -> what + " helps its side.";
+        };
+    }
+
+    private static String left(Skill.Keyword w) {
+        return switch (w) {
+            case BURN -> "burning";
+            case CHILL -> "chilled";
+            case STAGGER -> "staggered";
+            case BUFFET -> "exposed";
+            case DAZZLE -> "dazzled";
+        };
+    }
+
+    /** The one thing to know about an enemy now, in a sentence, or null: a told blow and what stops it, or its own trick. */
+    String told(Unit e) {
+        for (Intent it : e.intents) {
             if (!it.told) continue;
-            if (it.broken) return new BattleHud.Line("Omen", it.skill.name + ": broken", null);
-            int pips = Math.max(0, it.pips);        // a whole sentence within the value's 300 px at 15 px (about 40 letters)
-            return new BattleHud.Line("Omen", it.brace <= 0 ? "A Stagger breaks " + it.skill.name
-                    : pips == 1 ? "1 hit or a Stagger breaks " + it.skill.name : pips + " hits or a Stagger break " + it.skill.name, null);
+            if (it.broken) return "You broke it: its next turn does nothing.";
+            int pips = Math.max(0, it.pips);
+            return it.brace <= 0 ? "Stagger it to stop it." : pips == 1 ? "One more hit stops it, or a stagger." : pips + " more hits stop it, or a stagger.";
         }
         if (k.BLOAT != 0 && e.name.equals(Unit.BRUTE)) {
-            return new BattleHud.Line("Bloat", e.burstDue ? "Bloated: Burst is his next move" : e.bloat + " of " + k.BLOAT + " blade hits: then Burst", null);
+            return e.burstDue ? "It is swollen up: it bursts next." : "Every weapon hit swells it. After " + k.BLOAT + " it bursts (" + e.bloat + " so far).";
         }
         if (k.CHIEF_WILD == 2 && e.name.equals(Unit.CHIEFTAIN)) {
-            return new BattleHud.Line("Bloodrage", dev.fragment.rpg.rules.Dice.bloodrage(k, e) ? "Wild now: two dice, both ways"
-                    : "Wild at " + Math.round(100 * e.enrage) + "% health", null);
+            return Dice.bloodrage(k, e) ? "It has gone wild: it hits more often, and so do you." : "When it is badly hurt it goes wild: it hits more often, and so do you.";
         }
         if (k.AURA == 2 && e.name.equals(Unit.WITCH)) {
             boolean shows = !e.intents.isEmpty() && e.intents.get(0).skill.kind == Skill.Kind.CHANT;
-            return new BattleHud.Line("Chant", e.chantLeft > 0 ? "Her side adds a d4 now" : shows ? "Shown: her side adds a d4" : "Told a turn ahead", null);
+            return e.chantLeft > 0 ? "Its chant helps its side roll higher now." : shows ? "Its chant will help its side roll higher." : "It chants to help its side roll higher.";
         }
-        if (k.STAND >= 16 && e.stands) return new BattleHud.Line("Stands", "Unless fire, light, a crit or " + k.STAND + "+", null);
-        if (k.NUMB_ANY != 0 && e.numbs) return new BattleHud.Line("Rend", "Numbs on any hit", null);
+        if (k.STAND >= 16 && e.stands) return "It stands up again unless fire, light or a critical hit finishes it.";
+        if (k.NUMB_ANY != 0 && e.numbs) return "Its claws leave you numb.";
         return null;
     }
 
-    /** Elements in words: "Fire and light", "Ice"; "Nothing" for none. */
-    static String words(java.util.Set<Skill.Element> es) {
+    /** Elements in words: "fire and light", "ice"; "nothing" for none. */
+    static String words(Set<Skill.Element> es) {
         List<String> w = new ArrayList<>();
-        for (Skill.Element x : es) w.add(w.isEmpty() ? cap(x.word()) : x.word());
-        if (w.isEmpty()) return "Nothing";
+        for (Skill.Element x : es) w.add(x.word());
+        if (w.isEmpty()) return "nothing";
         return w.size() == 1 ? w.get(0) : String.join(", ", w.subList(0, w.size() - 1)) + " and " + w.get(w.size() - 1);
+    }
+
+    static String cap(String s) {
+        return s == null || s.isEmpty() ? "" : s.substring(0, 1).toUpperCase(Locale.ROOT) + s.substring(1);
     }
 }

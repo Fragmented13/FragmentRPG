@@ -439,23 +439,27 @@ public final class Growth {
      * Explosion stands beside her Fireball). d: the class as it is played (a subclass's price is in its kit).
      */
     public static List<String> carried(UnitDef d, int level, Map<String, String> formOf, int carry) {
-        List<String> out = new ArrayList<>();
-        for (int lv = 1; lv <= level; lv++) {
+        return learn(d, new ArrayList<>(), 0, level, formOf, carry);
+    }
+
+    /** ... from the bar it had at level {@code from}, which is changed and returned. */
+    static List<String> learn(UnitDef d, List<String> bar, int from, int level, Map<String, String> formOf, int carry) {
+        for (int lv = from + 1; lv <= level; lv++) {
             for (UnitDef.Learn l : d.kit) {
                 String n = l.skill.name;
-                if (l.level != lv || out.contains(n)) continue;
-                if (out.size() < 1 + carry) {
-                    out.add(n);
+                if (l.level != lv || bar.contains(n)) continue;
+                if (bar.size() < 1 + carry) {
+                    bar.add(n);
                     continue;
                 }
-                List<String> five = new ArrayList<>(out);
+                List<String> five = new ArrayList<>(bar);
                 five.remove(Skill.STRIKE);
                 five.add(n);
                 String let = letGo(d.name, five, n, formOf);
-                if (!let.equals(n)) out.set(out.indexOf(let), n);
+                if (!let.equals(n)) bar.set(bar.indexOf(let), n);
             }
         }
-        return out;
+        return bar;
     }
 
     // ---- the validator

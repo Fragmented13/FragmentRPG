@@ -2848,5 +2848,7 @@ check("the texts hold the rules' numbers (tools/check_words.py)", out.returncode
 out = subprocess.run([sys.executable, os.path.join("tools", "check_foes_d20.py")], cwd=here, capture_output=True, text=True)
 print("enemies: " + (out.stdout.rstrip() or out.stderr[-2000:]))
 check("the enemies' own checks (tools/check_foes_d20.py)", out.returncode, 0)
+out = subprocess.run([sys.executable, os.path.join("tools", "foes_scenes_d20.py"), "--check"], cwd=here, capture_output=True, text=True)
+check("the enemies' scenes on file, which the Java twin plays, are the model's (tools/foes_scenes_d20.py)", out.returncode, 0)
 print("%d checks pass, %d fail" % tuple(ok))
 sys.exit(1 if ok[1] else 0)

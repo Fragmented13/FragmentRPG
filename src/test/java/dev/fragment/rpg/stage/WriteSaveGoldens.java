@@ -55,6 +55,14 @@ class WriteSaveGoldens {
             one(dir, "coop", "evolved", r -> r.step() == Road.Step.DOORS && r.doors() != null && evolved(r));
             rules = K;
         }
+        if (Run.SAVE_VERSION >= 7) {        // growth's second version (Dec 22): a card on the table, a form due, a band with both
+            rules = OldSavesTest.growth();
+            one(dir, "coop", "growth", r -> r.step() == Road.Step.CARDS && r.run().knotWait(r.run().growthOffer().seat()) > 0);
+            one(dir, "solo", "growth", r -> r.step() == Road.Step.CARDS && r.stageNumber() >= 8);
+            one(dir, "coop", "form", r -> r.step() == Road.Step.EVOLVE && r.stageNumber() >= 8);
+            one(dir, "coop", "formed", r -> r.step() == Road.Step.DOORS && r.doors() != null && r.stageNumber() >= 15 && r.run().growth().looks() == 1);
+            rules = K;
+        }
     }
 
     private static Rules rules = K;
