@@ -41,6 +41,8 @@ final class PlayerGuard extends HolderSystem<EntityStore> {
         try {
             PlayerRef pref = holder.getComponent(PlayerRef.getComponentType());
             if (pref == null) return;
+            OnFoot o = Journeys.get(pref.getUuid());
+            if (o != null && store == o.world.getEntityStore().getStore()) o.leftWorld(holder);
             Battle b = Battles.get(pref.getUuid());
             if (b != null) b.leftWorld(holder);
         } catch (RuntimeException e) {

@@ -1,0 +1,14 @@
+{
+ "Volume": -9.4,
+ "AudioCategory": "AudioCat_Rpg_Interface",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Train_1.ogg"
+   ]
+  }
+ ]
+}

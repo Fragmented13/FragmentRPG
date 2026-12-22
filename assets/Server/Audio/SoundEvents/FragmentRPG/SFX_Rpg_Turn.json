@@ -1,0 +1,14 @@
+{
+ "Volume": -19.6,
+ "AudioCategory": "AudioCat_Rpg_Interface",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Ui_Turn_1.ogg"
+   ]
+  }
+ ]
+}

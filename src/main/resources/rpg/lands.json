@@ -1,63 +1,70 @@
 {
-  "about": "The lands a run walks through (world/Lands.java). Each takes what it does not say from base. Prefabs are the game's own, by name under Server/Prefabs; blocks are the game's own.",
-  "base": {"length": 640, "width": 160, "hour": 6.7, "sunHeight": 33, "sunAngle": 130, "path": ["Soil_Pathway"], "side": ["Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Dirt", ""], "fill": "Soil_Dirt", "planks": "Wood_Softwood_Planks", "lampEvery": 15, "lampAside": 3},
+  "about": "The lands a run walks through (world/Lands.java). A land takes what it does not say from base, its dress role by role. A prefab is one of the game's own by its name under Server/Prefabs, _[1-9] stands for _001 to _009; a name without slashes is a block; # is a build of ours in sites.json. @E after a name: its front looks east as it comes, not south; @4 and @5 lay a trunk down north to south and west to east. Gold light means come here: lamps burn only where the road goes on (world/Lights.java), so a land's lamps are warm ones that can be put out.",
+  "base": {
+    "length": 896, "width": 160, "wide": 224, "hour": 6.7, "sunHeight": 33, "sunAngle": 130,
+    "path": ["Soil_Pathway"], "side": ["Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Dirt", ""], "fill": "Soil_Dirt", "planks": "Wood_Softwood_Planks",
+    "lampEvery": 15, "lampAside": 6,
+    "dress": {
+      "roadlamp": ["Npc/Kweebec/Autumn/Lampposts/Kweebec_Autumn_Lampposts_007", "Npc/Kweebec/Autumn/Lampposts/Kweebec_Autumn_Lampposts_003", "Npc/Kweebec/Autumn/Lampposts/Kweebec_Autumn_Lampposts_009", "Npc/Kweebec/Autumn/Lampposts/Kweebec_Autumn_Lampposts_006"],
+      "lantern": ["Furniture_Kweebec_Lantern"], "lamp": ["Furniture_Lumberjack_Lamp"], "torch": ["Furniture_Crude_Torch"], "candle": ["Furniture_Crude_Candle", "Furniture_Tavern_Candle"],
+      "waylamp": ["Furniture_Kweebec_Lantern"], "hang": ["Furniture_Kweebec_Lantern_Ceiling"], "bramble": ["Plant_Bush_Bramble", "Plant_Bramble_Dead_Twisted", "Plant_Bush_Bramble", "Plant_Bramble_Moss_Twisted"], "mist": ["Fragment_Rpg_Mist"],
+      "jamb": ["Rock_Formations/Rocks/Quartzite/Moss_Large/Rocks_Quartzite_Moss_Large_[1-2]", "Rock_Formations/Rocks/Stone/Large/Rocks_Stone_Large_[1-9]"],
+      "gate": ["Monuments/Unique/Elemental_Circles/Earth/05/Unique_Earth_05_Druid_Circles_5_009", "Monuments/Unique/Elemental_Circles/Earth/04/Unique_Earth_04_Druid_Circles_4_009"],
+      "great": ["Monuments/Unique/Elemental_Circles/Earth/05/Unique_Earth_05_Druid_Circles_5_002", "Monuments/Unique/Elemental_Circles/Earth/06/Unique_Earth_06_Druid_Circles_6_010", "Monuments/Unique/Elemental_Circles/Earth/05/Unique_Earth_05_Druid_Circles_5_013"],
+      "stone": ["Monuments/Unique/Elemental_Circles/Earth/03/Unique_Earth_03_Druid_Circles_3_004", "Monuments/Unique/Elemental_Circles/Earth/03/Unique_Earth_03_Druid_Circles_3_006", "Monuments/Unique/Elemental_Circles/Earth/03/Unique_Earth_03_Druid_Circles_3_011", "Monuments/Unique/Elemental_Circles/Earth/03/Unique_Earth_03_Druid_Circles_3_007"],
+      "small": ["Monuments/Unique/Elemental_Circles/Earth/02/Unique_Earth_02_Druid_Circles_2_001", "Monuments/Unique/Elemental_Circles/Earth/02/Unique_Earth_02_Druid_Circles_2_006", "Monuments/Unique/Elemental_Circles/Earth/02/Unique_Earth_02_Druid_Circles_2_005", "Monuments/Unique/Elemental_Circles/Earth/02/Unique_Earth_02_Druid_Circles_2_002", "Monuments/Unique/Elemental_Circles/Earth/01/Unique_Earth_01_Druid_Circles_1_004"],
+      "rock": ["Rock_Formations/Rocks/Stone/Large/Rocks_Stone_Large_[1-9]"], "mossrock": ["Rock_Formations/Rocks/Quartzite/Moss_Large/Rocks_Quartzite_Moss_Large_[1-2]"], "rocklet": ["Rock_Formations/Rocks/Stone/Small/Rocks_Stone_Small_[1-9]", "Rock_Formations/Rocks/Quartzite/Moss_Small/Rocks_Quartzite_Moss_Small_[1-3]"],
+      "log": ["Trees/Logs/Oak/Moss/Logs_Oak_Moss_001", "Trees/Logs/Oak/Mushroom_Cap_Brown/Logs_Oak_Mushroom_Cap_Brown_001", "Trees/Logs/Beech/Moss/Logs_Beech_Moss_001"], "stump": ["Trees/Maple_Stumps/Maple_Stumps_[1-4]", "Trees/Autumn_Stumps/Autumn_Stumps_004"], "seat": ["Wood_Oak_Trunk@5"], "seatns": ["Wood_Oak_Trunk@4"],
+      "bark": ["Wood_Oak_Trunk_Full"], "tree": ["Trees/Oak/Stage_3/Oak_Stage3_[1-9]"], "sapling": ["Trees/Oak/Stage_00/Oak_Stage00_[1-9]", "Trees/Birch/Stage_00/Birch_Stage00_001"], "dead": ["Trees/Dry_Dead/Dry_Dead_[1-4]"], "twisted": ["Plants/Twisted_Wood/Ash/Twisted_Wood_Ash_[1-4]"],
+      "thicket": ["Plants/Bush/Green/Bush_Green_[1-4]"], "bush": ["Plant_Bush_Green", "Plant_Bush"], "fern": ["Plant_Fern", "Plant_Fern_Forest", "Plant_Fern_Tall"], "tuft": ["Plant_Grass_Sharp", "Plant_Grass_Lush", "Plant_Grass_Lush_Short"], "flower": ["Plant_Flower_Common_Violet", "Plant_Flower_Common_White", "Plant_Flower_Common_Yellow", "Plant_Flower_Bushy_Purple"], "mushroom": ["Plant_Crop_Mushroom_Cap_Red", "Plant_Crop_Mushroom_Cap_Brown", "Plant_Crop_Mushroom_Common_Brown"], "reed": ["Plant_Reeds_Marsh", "Plant_Fern", "Rubble_Stone_Mossy"], "rubble": ["Rubble_Quartzite", "Rubble_Quartzite_Medium", "Rubble_Stone_Mossy"], "moss": ["Plant_Moss_Rug_Green"], "vine": ["Plant_Vine"],
+      "turf": ["Soil_Grass"], "bed": ["Soil_Pebbles"], "dirt": ["Soil_Dirt"], "worn": ["Soil_Pathway"], "wild": ["Rock_Stone"], "brick": ["Rock_Quartzite_Brick", "Rock_Quartzite_Brick", "Rock_Quartzite_Cobble"], "smooth": ["Rock_Quartzite_Brick_Smooth"], "half": ["Rock_Quartzite_Brick_Half"], "stair": ["Rock_Quartzite_Brick_Stairs"], "pillar": ["Rock_Quartzite_Brick_Pillar_Middle"],
+      "plank": ["Wood_Softwood_Planks"], "plankhalf": ["Wood_Softwood_Planks_Half"], "beam": ["Wood_Softwood_Beam"], "fence": ["Wood_Softwood_Fence"], "ladder": ["Furniture_Crude_Ladder"],
+      "tent": ["Monuments/Incidental/Softwood/Tent/Incidental_Softwood_003", "Monuments/Incidental/Softwood/Tent/Incidental_Softwood_004", "Monuments/Incidental/Softwood/Tent/Incidental_Softwood_002"],
+      "foetent": ["Npc/Trork/Tent/Trork_Tent_001"], "foefire": ["Npc/Trork/Bonfire/Trork_Bonfire_Trork_Bonfire_002", "Npc/Trork/Bonfire/Trork_Bonfire_Trork_Bonfire_001"], "foework": ["Npc/Trork/Misc/Large/Trork_Misc_Large_001", "Npc/Trork/Misc/Large/Trork_Misc_Large_002", "Npc/Trork/Misc/Large/Trork_Misc_Large_004"], "warpost": ["Npc/Trork/Warning/Trork_Warning_Trork_Warning_001", "Npc/Trork/Warning/Trork_Warning_Trork_Warning_002"], "tower": ["Npc/Trork/Tier_1/Watchtower/Trork_Tier_1_Watchtower_001"],
+      "barrel": ["Furniture_Tavern_Barrel"], "crate": ["Furniture_Village_Crate"], "sack": ["Furniture_Ancient_Sack"], "stool": ["Furniture_Crude_Stool"], "table": ["Furniture_Crude_Table"], "chest": ["Furniture_Crude_Chest_Small"], "bigchest": ["Furniture_Crude_Chest_Large"], "bones": ["Deco_Bone_Pile", "Deco_Bone_Skulls"], "statue": ["Furniture_Human_Ruins_Statue"], "sign": ["Furniture_Lumberjack_Sign"], "grave": ["Furniture_Village_Tombstone"],
+      "ruin": ["Monuments/Incidental/Quartzite/Ruins/Incidental_Quartzite_002@E", "Monuments/Incidental/Quartzite/Ruins/Incidental_Quartzite_005@E"], "arch": ["Monuments/Incidental/Quartzite/Ruins/Incidental_Quartzite_Monuments_Incidental_Quartzite_007@E"],
+      "wonder": ["Trees/Oak/Stage_7/Oak_Stage7_001"], "stall": ["Npc/Kweebec/Autumn/Shops/Kweebec_Autumn_Shops_006@E"], "ring": ["Plants/Mushroom_Rings/Mushroom_Rings_001"]
+    }
+  },
   "lands": {
     "woods": {
-      "name": "The Waking Wood",
-      "line": "First light. Follow the lanterns.",
-      "instance": "Regions/Zone1_Seedling_Woods",
-      "weather": "Zone1_Sunny_Fireflies",
-      "lamps": ["Npc/Kweebec/Autumn/Lampposts/Kweebec_Autumn_Lampposts_007", "Npc/Kweebec/Autumn/Lampposts/Kweebec_Autumn_Lampposts_003", "Npc/Kweebec/Autumn/Lampposts/Kweebec_Autumn_Lampposts_009", "Npc/Kweebec/Autumn/Lampposts/Kweebec_Autumn_Lampposts_006"],
-      "gate": ["Monuments/Unique/Elemental_Circles/Earth/05/Unique_Earth_05_Druid_Circles_5_009", "Monuments/Unique/Elemental_Circles/Earth/04/Unique_Earth_04_Druid_Circles_4_009"],
-      "stones": ["Monuments/Unique/Elemental_Circles/Earth/03/Unique_Earth_03_Druid_Circles_3_004", "Monuments/Unique/Elemental_Circles/Earth/03/Unique_Earth_03_Druid_Circles_3_006", "Monuments/Unique/Elemental_Circles/Earth/03/Unique_Earth_03_Druid_Circles_3_011", "Monuments/Unique/Elemental_Circles/Earth/03/Unique_Earth_03_Druid_Circles_3_007"],
-      "small": ["Monuments/Unique/Elemental_Circles/Earth/02/Unique_Earth_02_Druid_Circles_2_001", "Monuments/Unique/Elemental_Circles/Earth/02/Unique_Earth_02_Druid_Circles_2_006", "Monuments/Unique/Elemental_Circles/Earth/02/Unique_Earth_02_Druid_Circles_2_005", "Monuments/Unique/Elemental_Circles/Earth/02/Unique_Earth_02_Druid_Circles_2_002", "Monuments/Unique/Elemental_Circles/Earth/01/Unique_Earth_01_Druid_Circles_1_004"],
-      "lantern": "Furniture_Kweebec_Lantern"
-    },
-    "oaks": {
-      "name": "The Oak Downs",
-      "line": "First light. Follow the lanterns.",
-      "instance": "Debug/Debug_Oak",
-      "weather": "Zone1_Sunny_Fireflies",
-      "lamps": ["Npc/Kweebec/Autumn/Lampposts/Kweebec_Autumn_Lampposts_007", "Npc/Kweebec/Autumn/Lampposts/Kweebec_Autumn_Lampposts_003", "Npc/Kweebec/Autumn/Lampposts/Kweebec_Autumn_Lampposts_009", "Npc/Kweebec/Autumn/Lampposts/Kweebec_Autumn_Lampposts_006"],
-      "gate": ["Monuments/Unique/Elemental_Circles/Earth/05/Unique_Earth_05_Druid_Circles_5_009", "Monuments/Unique/Elemental_Circles/Earth/04/Unique_Earth_04_Druid_Circles_4_009"],
-      "stones": ["Monuments/Unique/Elemental_Circles/Earth/03/Unique_Earth_03_Druid_Circles_3_004", "Monuments/Unique/Elemental_Circles/Earth/03/Unique_Earth_03_Druid_Circles_3_006", "Monuments/Unique/Elemental_Circles/Earth/03/Unique_Earth_03_Druid_Circles_3_011", "Monuments/Unique/Elemental_Circles/Earth/03/Unique_Earth_03_Druid_Circles_3_007"],
-      "small": ["Monuments/Unique/Elemental_Circles/Earth/02/Unique_Earth_02_Druid_Circles_2_001", "Monuments/Unique/Elemental_Circles/Earth/02/Unique_Earth_02_Druid_Circles_2_006", "Monuments/Unique/Elemental_Circles/Earth/02/Unique_Earth_02_Druid_Circles_2_005", "Monuments/Unique/Elemental_Circles/Earth/02/Unique_Earth_02_Druid_Circles_2_002", "Monuments/Unique/Elemental_Circles/Earth/01/Unique_Earth_01_Druid_Circles_1_004"],
-      "lantern": "Furniture_Kweebec_Lantern"
+      "name": "The Waking Wood", "line": "The road runs into the trees.", "instance": "Regions/Zone1_Seedling_Woods", "weather": "Zone1_Sunny_Fireflies"
     },
     "steppe": {
-      "name": "The Golden Reach",
-      "line": "Dry grass and long shadows.",
-      "instance": "Regions/Zone2_Golden_Steppes",
-      "weather": "Zone2_Sunny",
-      "hour": 7.2,
-      "side": ["Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Dirt_Dry", ""],
-      "fill": "Soil_Dirt_Dry",
-      "lamps": ["Furniture_Desert_Lantern_Tall"],
-      "lampEvery": 12,
-      "lampAside": 3,
-      "gate": ["Monuments/Unique/Elemental_Circles/Sand/Pillars/Unique_Sand_Pillars_Stone_Circles_Sand_Pillar_003", "Monuments/Unique/Elemental_Circles/Sand/Pillars/Unique_Sand_Pillars_Stone_Circles_Sand_Pillar_009"],
-      "stones": ["Monuments/Unique/Elemental_Circles/Sand/Pillars/Unique_Sand_Pillars_Stone_Circles_Sand_Pillar_004"],
-      "small": ["Monuments/Unique/Elemental_Circles/Sand/Pillars/Unique_Sand_Pillars_Stone_Circles_Sand_Pillar_002"],
-      "lantern": "Furniture_Desert_Lantern"
+      "name": "The Golden Reach", "line": "The trees end. Dry grass to the edge of the sky.", "instance": "Regions/Zone2_Golden_Steppes", "weather": "Zone2_Sunny", "hour": 7.2,
+      "side": ["Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Dirt_Dry", ""], "fill": "Soil_Dirt_Dry", "lampEvery": 13, "lampAside": 5,
+      "dress": {
+        "roadlamp": ["Furniture_Desert_Lantern_Tall"], "lantern": ["Furniture_Desert_Lantern"], "lamp": ["Furniture_Desert_Lantern_Tall"], "torch": ["Furniture_Desert_Torch"],
+        "waylamp": ["Furniture_Desert_Torch"], "hang": ["Furniture_Desert_Lantern_Ceiling"], "bramble": ["Plant_Bramble_Dry_Sandthorn", "Plant_Bramble_Dry_Twisted"], "jamb": ["Rock_Formations/Rocks/Sandstone/Large_Tall/001_Tall", "Rock_Formations/Rocks/Sandstone/Large/Rocks_Sandstone_Large_[1-9]"],
+        "gate": ["Monuments/Unique/Elemental_Circles/Sand/Pillars/Unique_Sand_Pillars_Stone_Circles_Sand_Pillar_003", "Monuments/Unique/Elemental_Circles/Sand/Pillars/Unique_Sand_Pillars_Stone_Circles_Sand_Pillar_009"],
+        "great": ["Monuments/Unique/Elemental_Circles/Sand/Pillars/Unique_Sand_Pillars_Stone_Circles_Sand_Pillar_006", "Monuments/Unique/Elemental_Circles/Sand/Pillars/Unique_Sand_Pillars_Stone_Circles_Sand_Pillar_012", "Monuments/Unique/Elemental_Circles/Sand/Pillars/Unique_Sand_Pillars_Stone_Circles_Sand_Pillar_007"],
+        "stone": ["Monuments/Unique/Elemental_Circles/Sand/Pillars/Unique_Sand_Pillars_Stone_Circles_Sand_Pillar_004"], "small": ["Monuments/Unique/Elemental_Circles/Sand/Pillars/Unique_Sand_Pillars_Stone_Circles_Sand_Pillar_002", "Rock_Formations/Rocks/Sandstone/Small/Rocks_Sandstone_Small_[1-4]"],
+        "rock": ["Rock_Formations/Rocks/Sandstone/Large/Rocks_Sandstone_Large_[1-9]"], "mossrock": ["Rock_Formations/Rocks/Sandstone/Large_Tall/001_Tall"], "rocklet": ["Rock_Formations/Rocks/Sandstone/Small/Rocks_Sandstone_Small_[5-12]"],
+        "log": ["Trees/Cedar_Logs/Small/Cedar_Logs_003"], "stump": ["Trees/Dry/Stage_00/Dry_Stage00_001"], "seat": ["Wood_Dry_Trunk@5"], "seatns": ["Wood_Dry_Trunk@4"], "bark": ["Wood_Dry_Trunk_Full"], "tree": ["Trees/Dry/Stage_1/Dry_Stage1_001", "Trees/Dry/Stage_1/Dry_Stage1_002"], "sapling": ["Trees/Dry/Stage_00/Dry_Stage00_001"], "dead": ["Trees/Dry/Stage_1_Dead/Dry_Dead_Stage1_[1-2]"], "twisted": ["Trees/Dry/Stage_1_Dead/Dry_Dead_Stage1_[1-2]"],
+        "thicket": ["Plants/Bush/Arid/Bush_Arid_[1-4]"], "bush": ["Plant_Bush_Arid", "Plant_Bush_Arid_Sharp"], "fern": ["Plant_Fern_Arid", "Plant_Bush_Arid"], "tuft": ["Plant_Grass_Dry", "Plant_Grass_Arid", "Plant_Grass_Arid_Short"], "flower": ["Plant_Flower_Common_Orange", "Plant_Flower_Common_Red", "Plant_Flower_Common_Yellow"], "mushroom": ["Plant_Grass_Dry_Tall"], "reed": ["Plant_Reeds_Arid", "Rubble_Sandstone"], "rubble": ["Rubble_Sandstone", "Rubble_Sandstone_Medium"], "moss": [""], "vine": ["Plant_Vine_Wall_Dry"],
+        "turf": ["Soil_Grass_Dry"], "bed": ["Soil_Sand"], "dirt": ["Soil_Dirt_Dry"], "wild": ["Rock_Sandstone"], "brick": ["Rock_Sandstone_Brick", "Rock_Sandstone_Brick", "Rock_Sandstone_Cobble"], "smooth": ["Rock_Sandstone_Brick_Smooth"], "half": ["Rock_Sandstone_Brick_Half"], "stair": ["Rock_Sandstone_Brick_Stairs"], "pillar": ["Rock_Sandstone_Brick_Pillar_Middle"],
+        "tent": ["Monuments/Incidental/Sandstone/Grass/Camp/Incidental_Grass_Camp_004@N", "Monuments/Incidental/Sandstone/Grass/Camp/Incidental_Grass_Camp_002@N"], "ruin": ["#ruinwall"], "arch": ["#ruinwall"],
+        "wonder": ["Rock_Formations/Fossils/Large/Normal/Fossils_Large_Normal_010"], "stall": ["Monuments/Incidental/Sandstone/Oasis/Tent/Incidental_Sandstone_Oasis_001@E"], "ring": ["Rock_Formations/Fossils/Small/Fossils_Small_001"]
+      }
     },
     "stones": {
-      "name": "The Standing Cold",
-      "line": "Snow, and stones older than the road.",
-      "instance": "Portals/Portals_Henges",
-      "weather": "Zone3_Cloudy_Light",
-      "hour": 7.0,
-      "path": ["Soil_Pebbles_Frozen", "Soil_Gravel"],
-      "side": ["Soil_Pebbles_Frozen", "Soil_Pebbles_Frozen", "Soil_Gravel", "Soil_Snow", ""],
-      "fill": "Soil_Dirt",
-      "lamps": ["Furniture_Frozen_Castle_Lamp"],
-      "lampEvery": 13,
-      "lampAside": 3,
-      "gate": ["Monuments/Unique/Elemental_Circles/Frost/02/Unique_Frost_02_Stone_Circle_Frost_02_003", "Monuments/Unique/Elemental_Circles/Frost/05/Unique_Frost_05_Stone_Circle_Frost_05_003"],
-      "stones": ["Monuments/Unique/Elemental_Circles/Frost/01/Unique_Frost_01_Stone_Circle_Frost_01_004"],
-      "small": ["Monuments/Unique/Elemental_Circles/Earth/02/Unique_Earth_02_Druid_Circles_2_006", "Monuments/Unique/Elemental_Circles/Earth/02/Unique_Earth_02_Druid_Circles_2_001"],
-      "lantern": "Furniture_Frozen_Castle_Secondary_Lamp",
-      "from": [-480, -128],
-      "length": 576
+      "name": "The Standing Cold", "line": "The road climbs into the snow.", "instance": "Portals/Portals_Henges", "from": [-480, -128], "weather": "Zone3_Cloudy_Light", "hour": 7.0,
+      "path": ["Soil_Pebbles_Frozen", "Soil_Gravel"], "side": ["Soil_Pebbles_Frozen", "Soil_Pebbles_Frozen", "Soil_Gravel", "Soil_Snow", ""], "lampEvery": 13, "lampAside": 5,
+      "dress": {
+        "roadlamp": ["#lamppost"], "lantern": ["Deco_Lantern"], "lamp": ["Furniture_Lumberjack_Lamp"], "torch": ["Furniture_Crude_Torch"],
+        "waylamp": ["Deco_Lantern"], "hang": ["Deco_Lantern_Ceiling"], "bramble": ["Plant_Bramble_Winter", "Plant_Bramble_Dead_Twisted"], "jamb": ["Rock_Formations/Rocks/Basalt/Snowy/Rocks_Basalt_Snowy_[1-6]"],
+        "gate": ["Monuments/Unique/Elemental_Circles/Frost/02/Unique_Frost_02_Stone_Circle_Frost_02_003", "Monuments/Unique/Elemental_Circles/Frost/05/Unique_Frost_05_Stone_Circle_Frost_05_003"],
+        "great": ["Monuments/Unique/Elemental_Circles/Frost/01/Unique_Frost_01_Stone_Circle_Frost_01_004", "Monuments/Unique/Elemental_Circles/Frost/03/Unique_Frost_03_Stone_Circle_Frost_03_002", "Monuments/Unique/Elemental_Circles/Frost/04/Unique_Frost_04_Stone_Circle_Frost_04_002"],
+        "stone": ["#menhir", "#menhirlow"], "small": ["#menhirlow"],
+        "rock": ["Rock_Formations/Rocks/Frozenstone/Snowy/Rocks_Frozenstone_Snowy_[1-6]"], "mossrock": ["Rock_Formations/Rocks/Basalt/Snowy/Rocks_Basalt_Snowy_[1-6]"], "rocklet": ["Rock_Formations/Rocks/Basalt/Small/Rocks_Basalt_Small_[1-6]"],
+        "log": ["Trees/Fir_Logs/Small/Fir_Logs_003"], "stump": ["Trees/Fir_Logs/Small/Fir_Logs_001"], "seat": ["Wood_Fir_Trunk@5"], "seatns": ["Wood_Fir_Trunk@4"], "bark": ["Wood_Fir_Trunk_Full"], "tree": ["Trees/Fir_Snow/Stage_0/Trees_Fir_Stage_0_New_[1-9]"], "sapling": ["Trees/Fir_Snow/Stage_00/Trees_Fir_Stage_0_New_[2-9]"], "dead": ["Plants/Twisted_Wood/Fir/Twisted_Wood_Fir_[1-4]"], "twisted": ["Plants/Twisted_Wood/Fir/Twisted_Wood_Fir_[1-4]"],
+        "thicket": ["Plants/Bush/Winter/Bush_Winter_[1-4]"], "bush": ["Plant_Bush_Winter", "Plant_Bush_Winter_Snow"], "fern": ["Plant_Bush_Winter_Snow", "Plant_Grass_Snowy_Tall"], "tuft": ["Plant_Grass_Snowy", "Plant_Grass_Snowy_Short"], "flower": ["Plant_Grass_Winter_Short"], "mushroom": ["Rubble_Ice"], "reed": ["Rubble_Ice", "Plant_Grass_Snowy_Tall"], "rubble": ["Rubble_Basalt", "Rubble_Basalt_Medium", "Rubble_Ice"], "moss": [""], "vine": [""],
+        "turf": ["Soil_Snow"], "bed": ["Soil_Pebbles_Frozen"], "worn": ["Soil_Gravel"], "wild": ["Rock_Basalt", "Rock_Basalt", "Rock_Ice"], "brick": ["Rock_Basalt_Brick", "Rock_Basalt_Brick", "Rock_Basalt_Cobble"], "smooth": ["Rock_Basalt_Brick_Smooth"], "half": ["Rock_Basalt_Brick_Half"], "stair": ["Rock_Basalt_Brick_Stairs"], "pillar": ["Rock_Basalt_Brick_Pillar_Middle"],
+        "ruin": ["#ruinwall"], "arch": ["#ruinwall"], "wonder": ["Monuments/Unique/Elemental_Circles/Frost/02/Unique_Frost_02_Stone_Circle_Frost_02_005"], "stall": ["#stall"], "ring": ["Rock_Formations/Fossils/Small/Fossils_Small_002"]
+      }
+    },
+    "oaks": {
+      "name": "The Oak Downs", "line": "First light. Follow the lanterns.", "instance": "Debug/Debug_Oak", "weather": "Zone1_Sunny_Fireflies"
     }
   }
 }

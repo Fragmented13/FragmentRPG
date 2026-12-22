@@ -1,0 +1,14 @@
+{
+ "Volume": -11.1,
+ "AudioCategory": "AudioCat_Rpg_Spells",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Form_Dark_1.ogg"
+   ]
+  }
+ ]
+}

@@ -37,17 +37,24 @@ final class Look {
 
     /**
      * One unit's look: its NPC role, its clips and its own sounds by cue role, how long its Death clip lasts, and its
-     * box at scale 1 (clips.json "boxes").
+     * box at scale 1 (clips.json "boxes"). model: the model it is dressed in, ours or one of the game's, null for its role's
+     * own; scale: how large that is drawn, 0 for as the game draws it; lift: how far its origin stands over the floor, in
+     * blocks, for a body that hangs below its own origin (the Void Eye); weight: beside a person's.
      */
-    record UnitLook(String role, String model, Map<String, Clip> clips, Map<String, String> sounds, int downMs, Stage.Size box) { }
+    record UnitLook(String role, String model, Map<String, Clip> clips, Map<String, String> sounds, int downMs, Stage.Size box, double scale, double lift, double weight) {
+        UnitLook(String role, String model, Map<String, Clip> clips, Map<String, String> sounds, int downMs, Stage.Size box) {
+            this(role, model, clips, sounds, downMs, box, 0, 0, 1);
+        }
 
-    /**
-     * The model of ours a creature of this role wears in place of its own (clips.json "model"), or null. The
-     * Ghoul's (0.1.34): the game's Ghoul with a standing idle of ours (tools/stand_rpg.py).
-     */
-    String modelOf(String role) {
-        if (role == null) return null;
-        for (UnitLook u : units.values()) if (role.equals(u.role()) && u.model() != null) return u.model();
+        /** How far a blow moves this body, beside a person: one of four times the weight goes half as far. */
+        double shove() {
+            return Math.min(1, 1 / Math.sqrt(weight));
+        }
+    }
+
+    /** How a check that names a role is to dress it: the first unit of clips.json with that role that wears a model, or null. */
+    UnitLook dressed(String role) {
+        for (UnitLook u : units.values()) if (u.role() != null && u.role().equals(role) && u.model() != null) return u;
         return null;
     }
 
@@ -96,12 +103,48 @@ final class Look {
             var b = o.getAsJsonArray("box");
             box = new Stage.Size(b.get(0).getAsDouble(), b.get(1).getAsDouble(), b.get(2).getAsDouble(), b.get(3).getAsDouble());
         }
-        return new UnitLook(o.has("role") ? o.get("role").getAsString() : null, o.has("model") ? o.get("model").getAsString() : null,
-                c, s, o.has("downMs") ? o.get("downMs").getAsInt() : 1000, box);
+        // a model of ours (model), or one of the game's (wears: at a size of our choosing, or on another creature's role)
+        String model = o.has("model") ? o.get("model").getAsString() : o.has("wears") ? o.get("wears").getAsString() : null;
+        return new UnitLook(o.has("role") ? o.get("role").getAsString() : null, model, c, s, o.has("downMs") ? o.get("downMs").getAsInt() : 1000, box,
+                o.has("scale") ? o.get("scale").getAsDouble() : 0, o.has("lift") ? o.get("lift").getAsDouble() : 0,
+                o.has("weight") ? o.get("weight").getAsDouble() : 1);
     }
 
     static Look load() {
         return new Look(read("rpg/stage.json"), read("rpg/clips.json"), read("rpg/look.json"), read(Heroes.FILE));
+    }
+
+    /** What the fight sounds like (look.json sounds, rpg/sounds.json). */
+    SoundBook book() {
+        if (book == null) book = SoundBook.of(this);
+        return book;
+    }
+
+    private SoundBook book;
+
+    /** Whether the sounds of ours are played (look.json, sounds.ours): false is one word that brings back what was heard until Dec 22, 2026. */
+    boolean ours() {
+        return ours == null ? ours = ourSounds().get("ours").getAsBoolean() : ours;
+    }
+
+    private Boolean ours;
+
+    /** The server has not taken our events in: the game's own are played as before. */
+    void before() {
+        ours = false;
+    }
+
+    JsonObject ourSounds() {
+        return look.getAsJsonObject("sounds");
+    }
+
+    /** The table of sounds that holds now: ours, or the one from before them. */
+    private JsonObject sounds() {
+        return ours() ? ourSounds() : look.getAsJsonObject("soundsBefore");
+    }
+
+    static JsonObject json(String file) {
+        return read(file);
     }
 
     private static JsonObject read(String file) {
@@ -156,6 +199,11 @@ final class Look {
         return new Stage.Lens(fov(), at.get("f").getAsDouble(), at.get("r").getAsDouble(), at.get("u").getAsDouble(),
                 from.get("f").getAsDouble(), from.get("r").getAsDouble(), from.get("u").getAsDouble(),
                 o.get("left").getAsDouble(), o.get("right").getAsDouble(), Math.max(1, o.get("back").getAsDouble()));
+    }
+
+    /** A part of the walk that is new to the client, and can be left out by look.json's "walk" should it ever be refused: "screen" (WayHud), "light" (Beacon). */
+    boolean walk(String part) {
+        return !look.has("walk") || !look.getAsJsonObject("walk").has(part) || look.getAsJsonObject("walk").get(part).getAsBoolean();
     }
 
     /** The fight's lens: the picture's vertical angle in degrees (check 10). */
@@ -302,6 +350,12 @@ final class Look {
         return f != null && f.has("lead") ? f.get("lead").getAsInt() : 0;
     }
 
+    /** How a unit comes into a fight (clips.json enter): climb, out of the ground; null: it runs in from behind its seat. */
+    String enter(String unit) {
+        JsonObject u = clips.getAsJsonObject("units").getAsJsonObject(unit);
+        return u != null && u.has("enter") ? u.get("enter").getAsString() : null;
+    }
+
     /** What stays round a body in one of the auras (look.json auras: told, now, broken, threat); null for none. */
     JsonObject aura(String name) {
         JsonObject a = look.has("auras") ? look.getAsJsonObject("auras") : null;
@@ -341,6 +395,9 @@ final class Look {
         return by.has(move) ? by.get(move).getAsString() : null;
     }
 
+    /** The landing of a move that has none: what comes of it shows by itself (a wall that rises, slabs that come round a body). */
+    static final String NOTHING = "none";
+
     /**
      * What a hit lands as: the system or prop actions.json names for the skill (a cue's asset); else this file's for
      * the unit that strikes and its move, which the action the cue belongs to names; else the element's. aid: the move
@@ -365,21 +422,21 @@ final class Look {
 
     /** The sound of a hit that lands as this system or prop (look.json sounds.lands); null: its element's. */
     String landSound(String landing) {
-        JsonObject snd = look.getAsJsonObject("sounds");
+        JsonObject snd = sounds();
         JsonObject by = snd.has("lands") ? snd.getAsJsonObject("lands") : null;
         return by != null && landing != null && !landing.equals("about") && by.has(landing) ? by.get(landing).getAsString() : null;
     }
 
     /** How loud a role's sound plays, 1 as authored (look.json sounds.volume). */
     float volume(String role) {
-        JsonObject snd = look.getAsJsonObject("sounds");
+        JsonObject snd = sounds();
         JsonObject by = snd.has("volume") ? snd.getAsJsonObject("volume") : null;
         return by != null && role != null && !role.equals("about") && by.has(role) ? by.get(role).getAsFloat() : 1f;
     }
 
     /** A sound for a cue's role, by element or keyword; null for none. */
     String sound(String role, String key) {
-        JsonObject snd = look.getAsJsonObject("sounds");
+        JsonObject snd = sounds();
         if (role.equals("lands") || role.equals("volume") || !snd.has(role)) return null;
         JsonElement e = snd.get(role);
         if (e.isJsonPrimitive()) return e.getAsString();
@@ -416,6 +473,24 @@ final class Look {
         if (role == null || !h.has(role) || !h.get(role).isJsonArray()) return null;
         var a = h.getAsJsonArray(role);
         return new int[]{a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt()};
+    }
+
+    /** Who draws a blow's number: the interface, over the body (kit.numbers "hud"), or the game itself ("game"). */
+    boolean ownNumbers() {
+        JsonObject kit = look.has("kit") ? look.getAsJsonObject("kit") : null;
+        return kit != null && kit.has("numbers") && "hud".equals(kit.get("numbers").getAsString());
+    }
+
+    /** Where an enemy's next move is shown while the player chooses: over its head (kit.intents "heads"), or first on its row of the list ("list"). */
+    boolean intentsOverHeads() {
+        JsonObject kit = look.has("kit") ? look.getAsJsonObject("kit") : null;
+        return kit == null || !kit.has("intents") || !"list".equals(kit.get("intents").getAsString());
+    }
+
+    /** Whether a pick, an event and a night's station are shown as pages (kit.pages), or on the bar's cells as they were until 0.7. */
+    boolean pages() {
+        JsonObject kit = look.has("kit") ? look.getAsJsonObject("kit") : null;
+        return kit == null || !kit.has("pages") || kit.get("pages").getAsBoolean();
     }
 
     /** How the game's own pictures are shown: not at all, whole, or cut to the head where look.json names one. */
@@ -467,6 +542,11 @@ final class Look {
 
     double num(String key, double def) {
         return stage.has(key) ? stage.get(key).getAsDouble() : def;
+    }
+
+    /** One of the switches of what the evolutions bring (stage.json forms). */
+    double form(String key) {
+        return stage.has("forms") && stage.getAsJsonObject("forms").has(key) ? stage.getAsJsonObject("forms").get(key).getAsDouble() : 0;
     }
 
     JsonObject camera() {

@@ -1,0 +1,66 @@
+{
+  "Model": "Items/FragmentRPG/Props/Guest_Great_Shield.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Guest_Great_Shield_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.8,
+      "Y": -0.5,
+      "Z": -1.8
+    },
+    "Max": {
+      "X": 1.8,
+      "Y": 3.2,
+      "Z": 1.8
+    }
+  },
+  "AnimationSets": {
+    "On": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Shield/On.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Off": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Shield/Off.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop1": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Shield/Loop1.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop2": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Shield/Loop2.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop3": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Shield/Loop3.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

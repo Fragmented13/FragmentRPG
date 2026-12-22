@@ -4,8 +4,11 @@ import dev.fragment.rpg.land.LandMap.Spot;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.PriorityQueue;
+import java.util.Set;
 
 /**
  * A road through a stretch of land: clearings a fight can stand in, one after another along the land's long side (x),
@@ -14,19 +17,17 @@ import java.util.PriorityQueue;
 public final class RoadFinder {
     private RoadFinder() { }
 
-    /** The radius of a clearing's floor (Shaper.floor), which the climb from one to the next must leave alone. */
-    static final int FLOOR = 9;
-
     /** Nothing of a road stands nearer than this to where the land ends, beyond a clearing's own floor. */
-    static final int BRINK = 10;
+    static final int BRINK = 9;
 
-    /** Every clearing worth having: dry, not on a cliff, few trunks, well away from the land's end; looked for every step blocks. */
-    public static List<Spot> clearings(LandMap m, int r, int step, int maxRise, int maxBlocked) {
+    /** Every clearing worth having, looked for every step blocks: not on a cliff, few trunks, no more water than maxWet columns, well away from the land's end and from what was not read of it. */
+    public static List<Spot> clearings(LandMap m, int r, int step, int maxRise, int maxBlocked, int maxWet) {
         List<Spot> out = new ArrayList<>();
-        for (int x = m.x0 + r; x < m.x0 + m.w - r; x += step) {
-            for (int z = m.z0 + r; z < m.z0 + m.d - r; z += step) {
+        int in = r + Shaper.SOFT + 2;                       // the land round a field is brought to meet it: it must have been read
+        for (int x = m.x0 + in; x < m.x0 + m.w - in; x += step) {
+            for (int z = m.z0 + in; z < m.z0 + m.d - in; z += step) {
                 Spot s = m.brink(x, z) < r + BRINK ? null : m.spot(x, z, r);
-                if (s != null && s.wet() == 0 && s.rise() <= maxRise && s.blocked() <= maxBlocked) out.add(s);
+                if (s != null && s.wet() <= maxWet && s.rise() <= maxRise && s.blocked() <= maxBlocked) out.add(s);
             }
         }
         return out;
@@ -48,43 +49,104 @@ public final class RoadFinder {
         return cost;
     }
 
-    /** The cheapest chain of up to n clearings going up in x, each min to max blocks from the one before. Shorter if the land gives no more. */
-    public static List<Spot> chain(LandMap m, List<Spot> spots, int n, double min, double max) {
-        List<Spot> s = new ArrayList<>(spots);
-        s.sort((a, b) -> a.x() != b.x() ? Integer.compare(a.x(), b.x()) : Integer.compare(a.z(), b.z()));
-        int k = s.size();
-        double[][] cost = new double[n][k];
-        int[][] from = new int[n][k];
-        for (double[] c : cost) Arrays.fill(c, Double.POSITIVE_INFINITY);
-        for (int j = 0; j < k; j++) {
-            if (s.get(j).x() < m.x0 + max) cost[0][j] = s.get(j).work() / 40.0;
+    /** The best spot of every patch of size blocks: enough to choose from, and few enough to choose quickly. */
+    static List<Spot> thin(List<Spot> spots, int size) {
+        Map<Long, Spot> best = new HashMap<>();
+        for (Spot s : spots) best.merge((long) Math.floorDiv(s.x(), size) << 32 ^ Math.floorDiv(s.z(), size) & 0xffffffffL, s, (p, q) -> q.work() + 20 * q.rise() < p.work() + 20 * p.rise() ? q : p);
+        return new ArrayList<>(best.values());
+    }
+
+    /** What the ground hides: how far the land rises over the line from the eyes of one who leaves a clearing by its east (so many blocks from its middle) to something so high over another's floor. */
+    static double hidden(LandMap m, Spot a, int half, Spot b, int tall) {
+        double ax = a.x() + half + 1, dist = Math.hypot(b.x() - ax, b.z() - a.z()), over = 0;
+        int n = Math.max(1, (int) dist);
+        for (int k = 2; k < n - 4; k++) {
+            int x = (int) Math.round(ax + (b.x() - ax) * k / n), z = (int) Math.round(a.z() + (b.z() - a.z()) * k / (double) n);
+            int y = m.y(x, z);
+            if (y != LandMap.NONE) over = Math.max(over, y - (a.y() + 1.6 + (b.y() + tall - a.y() - 1.6) * k / (double) n));
+        }
+        return over;
+    }
+
+    /**
+     * What it costs to have a field here: the blocks to move, trees at a few each; more for ground that rises by more than
+     * a man's height; and what must be taken from the hills round it, or filled up to it, for the land to meet it softly. A
+     * bowl dug into a slope costs more than a walk to the next meadow.
+     */
+    static double dig(LandMap m, Spot s, int half) {
+        double c = s.work() / 15 + 5.0 * Math.max(0, s.rise() - 2), round = 0;
+        int far = half + Shaper.MEETS;
+        for (int dx = -far; dx <= far; dx += 2) for (int dz = -far; dz <= far; dz += 2) {
+            double over = Math.hypot(dx, dz) - half - 0.5;
+            int y = m.y(s.x() + dx, s.z() + dz);
+            if (over <= 0 || over > Shaper.MEETS || y == LandMap.NONE || m.cover(s.x() + dx, s.z() + dz) == LandMap.WATER) continue;
+            round += Math.max(0, Math.abs(y - s.y()) - Shaper.lift(over));
+        }
+        return c + round / 5;
+    }
+
+    /** Two clearings, one after the other. */
+    record Pair(Spot a, Spot b) { }
+
+    /**
+     * The cheapest chain of clearings going up in x, one for each wish: as far from the one before as it says, on a floor
+     * as wide as it says, and with room between the two floors to leave the one by its east and reach the other by its
+     * west. spots: the candidates by the half width of their floor. start: where the chain begins (its own wish, the
+     * first, is then done), or null to begin near the land's low end. more: how much farther than wished the next may
+     * lie. not: pairs that no way joins. digs: what is known already of what a field costs (dig). Shorter than the wishes if the land gives no more.
+     */
+    static List<Spot> chain(LandMap m, Map<Integer, List<Spot>> spots, List<Trail.Wish> wishes, Spot start, int more, Set<Pair> not, Map<Spot, Double> digs) {
+        int n = wishes.size();
+        List<List<Spot>> at = new ArrayList<>();
+        double[][] cost = new double[n][];
+        int[][] from = new int[n][];
+        for (int step = 0; step < n; step++) {
+            List<Spot> s = step == 0 && start != null ? List.of(start) : new ArrayList<>(spots.get(wishes.get(step).half()));
+            if (s.size() > 1) s.sort((a, b) -> a.x() != b.x() ? Integer.compare(a.x(), b.x()) : Integer.compare(a.z(), b.z()));
+            at.add(s);
+            cost[step] = new double[s.size()];
+            from[step] = new int[s.size()];
+            Arrays.fill(cost[step], Double.POSITIVE_INFINITY);
+        }
+        double mid = m.z0 + m.d / 2.0;
+        int west = at.getFirst().isEmpty() ? 0 : at.getFirst().getFirst().x();          // the land may begin with nothing
+        for (int j = 0; j < at.getFirst().size(); j++) {
+            Spot s = at.getFirst().get(j);
+            if (start != null || s.x() < west + 40) cost[0][j] = dig(m, s, wishes.getFirst().half()) + Math.abs(s.z() - mid) / 40;
             from[0][j] = -1;
         }
         int reached = 0;
         for (int step = 1; step < n; step++) {
-            for (int i = 0; i < k; i++) {
+            Trail.Wish w = wishes.get(step);
+            List<Spot> next = at.get(step);
+            int low = 0;
+            for (int i = 0; i < at.get(step - 1).size(); i++) {
+                Spot a = at.get(step - 1).get(i);
+                while (low < next.size() && next.get(low).x() <= a.x()) low++;
                 if (cost[step - 1][i] == Double.POSITIVE_INFINITY) continue;
-                Spot a = s.get(i);
-                for (int j = i + 1; j < k; j++) {
-                    Spot b = s.get(j);
-                    if (b.x() - a.x() > max) break;
+                for (int j = low; j < next.size(); j++) {
+                    Spot b = next.get(j);
+                    if (b.x() - a.x() > w.max() + more) break;
                     double dist = Math.hypot(b.x() - a.x(), b.z() - a.z());
-                    if (dist < min || dist > max || b.x() - a.x() < dist * 0.5) continue;      // on along the land, not across it
-                    if (Math.abs(b.y() - a.y()) > dist - 2 * FLOOR - 4) continue;                  // room to climb between the two floors
-                    double c = cost[step - 1][i] + b.work() / 40.0 + straight(m, a, b);
-                    if (c < cost[step][j]) {
-                        cost[step][j] = c;
-                        from[step][j] = i;
-                        reached = step;
-                    }
+                    int floors = wishes.get(step - 1).half() + w.half() + 2 * Trail.GATE;
+                    if (dist < w.min() || dist > w.max() + more || b.x() - a.x() < floors + 0.4 * Math.abs(b.z() - a.z())) continue;      // on along the land, not across it
+                    double climb = Math.abs(b.y() - a.y()), room = Math.hypot(b.x() - a.x() - floors, b.z() - a.z());
+                    if (climb > (more < 40 ? 0.6 * room : room - 1)) continue;                // room to climb between the two floors, and to climb gently wherever the land allows it
+                    double c = cost[step - 1][i] + digs.computeIfAbsent(b, q -> dig(m, q, w.half())) + Math.abs(b.z() - mid) / 60 + 2 * Math.max(0, climb - room / 4);
+                    if (c >= cost[step][j] || !not.isEmpty() && not.contains(new Pair(a, b))) continue;
+                    c += straight(m, a, b) + (w.tall() > 0 ? 5 * hidden(m, a, wishes.get(step - 1).half(), b, w.tall()) : 0);
+                    if (c >= cost[step][j]) continue;
+                    cost[step][j] = c;
+                    from[step][j] = i;
+                    reached = step;
                 }
             }
             if (reached < step) break;
         }
         int best = -1;
-        for (int j = 0; j < k; j++) if (best < 0 || cost[reached][j] < cost[reached][best]) best = j;
+        for (int j = 0; j < cost[reached].length; j++) if (cost[reached][j] < Double.POSITIVE_INFINITY && (best < 0 || cost[reached][j] < cost[reached][best])) best = j;
         List<Spot> out = new ArrayList<>();
-        for (int step = reached, j = best; step >= 0 && j >= 0; j = from[step][j], step--) out.add(0, s.get(j));
+        for (int step = reached, j = best; step >= 0 && j >= 0; j = from[step][j], step--) out.add(0, at.get(step).get(j));
         return out;
     }
 
@@ -96,17 +158,19 @@ public final class RoadFinder {
 
     /** The easiest way on foot with no bends of its own. */
     public static Leg walk(LandMap m, int ax, int az, int bx, int bz, int margin) {
-        return walk(m, ax, az, bx, bz, margin, 0, 0);
+        return walk(m, ax, az, bx, bz, margin, 0, 0, null);
     }
 
     /**
      * The easiest way on foot between two clearings: A star over the columns, eight ways, within margin blocks of their
      * box. bend: how much dearer the dearest ground is than the cheapest where all is level (0: a straight line); the
-     * dear and the cheap lie in patches by the seed, so a road over open ground winds as a trodden one does. Null: none.
+     * dear and the cheap lie in patches by the seed, so a road over open ground winds as a trodden one does; ground that is
+     * rough within a road's width is dearer than smooth. off: ground to keep off if there is any other. Null: none.
      */
-    public static Leg walk(LandMap m, int ax, int az, int bx, int bz, int margin, double bend, long seed) {
+    public static Leg walk(LandMap m, int ax, int az, int bx, int bz, int margin, double bend, long seed, Off off) {
         int x0 = Math.max(m.x0, Math.min(ax, bx) - margin), x1 = Math.min(m.x0 + m.w - 1, Math.max(ax, bx) + margin);
-        int z0 = Math.max(m.z0, Math.min(az, bz) - margin), z1 = Math.min(m.z0 + m.d - 1, Math.max(az, bz) + margin);
+        int side = Shaper.WIDE + 4;                          // what lies beyond the land that was read is not shaped
+        int z0 = Math.min(Math.min(az, bz), Math.max(m.z0 + side, Math.min(az, bz) - margin)), z1 = Math.max(Math.max(az, bz), Math.min(m.z0 + m.d - 1 - side, Math.max(az, bz) + margin));
         int w = x1 - x0 + 1, n = w * (z1 - z0 + 1);
         double[] g = new double[n];
         int[] from = new int[n];
@@ -132,7 +196,7 @@ public final class RoadFinder {
                     int dh = Math.abs(ny - y);
                     byte c = m.cover(nx, nz);
                     double cost = Math.hypot(dx, dz) * (bend == 0 ? 1 : 1 + bend * Noise.hills(seed, nx, nz, 9)) + (dh == 0 ? 0 : dh == 1 ? 0.5 : dh <= 3 ? 5.0 * dh : 25.0 * dh)
-                            + (c == LandMap.WATER ? 7 : c == LandMap.BLOCKED ? 4 : c == LandMap.UNKNOWN ? 50 : 0) + 4 * Math.max(0, BRINK - m.brink(nx, nz));
+                            + 0.35 * m.rough(nx, nz) + (c == LandMap.WATER ? 7 : c == LandMap.BLOCKED ? 4 : c == LandMap.UNKNOWN ? 50 : 0) + (off != null && off.at(nx, nz) ? 60 : 0) + 4 * Math.max(0, BRINK - m.brink(nx, nz));
                     if (g[at] + cost < g[to]) {
                         g[to] = g[at] + cost;
                         from[to] = at;
@@ -144,6 +208,16 @@ public final class RoadFinder {
         if (g[goal] == Double.POSITIVE_INFINITY) return null;
         List<int[]> way = new ArrayList<>();
         for (int at = goal; at >= 0; at = from[at]) way.add(0, new int[]{x0 + at % w, z0 + at / w});
+        return leg(m, way, g[goal]);
+    }
+
+    /** Ground to keep off. */
+    interface Off {
+        boolean at(int x, int z);
+    }
+
+    /** A way with what it needs counted. */
+    static Leg leg(LandMap m, List<int[]> way, double cost) {
         int steep = 0, wet = 0, blocked = 0, rise = 0;
         for (int k = 0; k < way.size(); k++) {
             int[] p = way.get(k);
@@ -154,6 +228,6 @@ public final class RoadFinder {
             rise = Math.max(rise, dh);
             if (dh > 1) steep++;
         }
-        return new Leg(way, steep, wet, blocked, rise, g[goal]);
+        return new Leg(way, steep, wet, blocked, rise, cost);
     }
 }

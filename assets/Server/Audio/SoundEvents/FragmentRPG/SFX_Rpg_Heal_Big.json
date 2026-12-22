@@ -1,0 +1,14 @@
+{
+ "Volume": -15.2,
+ "AudioCategory": "AudioCat_Rpg_Status",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Heal_Big_1.ogg"
+   ]
+  }
+ ]
+}

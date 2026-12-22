@@ -36,6 +36,36 @@
    "Looping": false,
    "Speed": 1.0,
    "BlendingDuration": 0.1
+  },
+  "Hurt1": {
+   "ThirdPerson": "NPC/Undead/Zombie_Aberrant_Big/Animations/Damage/Hurt.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.1
+  },
+  "Hurt2": {
+   "ThirdPerson": "NPC/Undead/Zombie_Aberrant_Big/Animations/Damage/Hurt2.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.1
+  },
+  "Hurt3": {
+   "ThirdPerson": "NPC/Undead/Zombie_Aberrant_Big/Animations/Damage/Hurt3.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.1
+  },
+  "HurtHeavy": {
+   "ThirdPerson": "NPC/Undead/Zombie_Aberrant_Big/Animations/Damage/Hurt2.blockyanim",
+   "Looping": false,
+   "Speed": 0.7,
+   "BlendingDuration": 0.1
+  },
+  "Getup": {
+   "ThirdPerson": "NPC/Undead/Zombie_Aberrant_Big/Animations/Default/Spawn.blockyanim",
+   "Looping": false,
+   "Speed": 1.15,
+   "BlendingDuration": 0.3
   }
  }
 }

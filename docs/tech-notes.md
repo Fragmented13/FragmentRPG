@@ -3382,3 +3382,142 @@ models, textures and clips put together by a script), not in the game.
 - The game has no leather apron, no iron brimmed hat and no round shield among what a person can wear or hold.
 - Hair that stays under a hat is one of `GenericShort`, `GenericMedium`, `GenericLong`, `GenericPuffy`.
 - `HeadAccessory`, tints and so on: `tools/heroes_rpg.py read <Assets.zip>` names every piece or tint that is not there, with the tints there are.
+
+## Shown to one player only: blocks, worn models, motes (2026-12-21, Hytale 0.8.3, build 0.7.1)
+
+From the lane `hits` (its `TECH.md`). Built as `world/GroundCue`, `WornCue`, `MoteCue` and booted; **not seen in his game**.
+
+**A model's mirrored texture.** `mirror.x: true` on a face: the offset is the rect's right edge and it reads leftward. Counted over 1,540
+of the game's models: of the mirrored faces that fit only one way, 1,686 fit so and 2 the other way.
+
+**A looping clip changed while people watch.** `ActiveAnimationComponent.setPlayingAnimation` reaches new viewers only. Those already watching
+need `AnimationUtils.playAnimation(ref, slot, null, name, true, store)`. A prop that changes clip needs both.
+
+**Particles on a bone.** `SpawnModelParticles(entityId, ModelParticle[])` is one shot. It ends by its own lifespan or by `CancelParticleSystems`
+(the server's own use: `builtin/triggervolumes/effect/builtin/CancelParticlesEffect.java`, not read). An entity effect's `Particles` live as
+long as the effect; the game names the bones Head, Chest, Hip.
+
+**Entity effects.** `EffectControllerComponent.addEffect(ref, effect, seconds, OverlapBehavior.OVERWRITE, store)`, `removeEffect(ref, index, store)`; new
+viewers get them. They are **saved with a player**: on the hero use short ones, renewed, never infinite. A second ModelVFX does not show
+while one is on, so a worn status must not carry one (the hit's white flash would be lost).
+`ModelAttachments` on an effect: "Each attachment model node with the same name as a bone of the entity model follows that bone and its
+animations." Worth a trial.
+
+**Beams** (seen working in the fishing plugin): `BeamComponent` on the source, `AttachedBeam.toEntity(...)`, asset
+`Server/Entity/Beams/<Id>.json` `{"TexturePath": "Trails/<file>.png"}`, 32 by 32.
+
+**Blocks shown to a player without changing the world** (built: `world/GroundCue.java`; booted, not seen in the game). `ServerSetBlocks(chunkGridNetworkId,
+sectionX, sectionY, sectionZ, SetBlockCmd[])`; a command is `(short index, int blockId, short filler, byte rotation)` with
+`ChunkUtil.indexBlock(x, y, z)`. A world's own grid has network id 0 (`ChunkGrid.MAIN_CHUNK_GRID_NETWORK_ID`). Sent with
+`player.getPacketHandler().writeNoCache(packet)` to whoever `getChunkTracker().isLoaded(sx, sy, sz)`, as `ChunkSystems` does for a real change.
+The server knows nothing of it: creatures stand and light falls as before, and a section the game sends anew shows the true ground, so
+everything shown is sent again every 2.5 s. A player's own character is moved by their machine, which takes the shown blocks for
+real: nothing is raised or sunk under a body. A real change (`BlockOperations.setBlock`) resets the block's support value, marks the chunk for
+saving, and grass ticks at random: hard to restore exactly.
+
+**Which blocks are full cubes** (BlockType with its parents, Assets.zip 0.8.3): the 19 names in `GroundsTest.CUBES`; halves and what may stand on a
+block are the two sets beside it. `BlockType.isCubeDrawType()`, `getMaterial()`, `getBlockEntity()` tell it at run time.
+
+**A model worn by a body** (built: `world/WornCue.java`): a display entity moved with the body each tick. The clip it plays is on it as an
+`ActiveAnimationComponent` for new viewers and sent with `AnimationUtils.playAnimation` to present ones. It carries a
+`DespawnComponent` of 20 s that is set forward every 5 s (`setDespawn(Instant)`), and the non-serialized marker.
+
+**The hour.** `UpdateEditorTimeOverride` sets it for one player with no easing: to run the hour, send one a tick.
+
+**Where creatures' heads are** (blocks ahead, up; top), read off rest poses: Player .02 1.61 (1.89) · Wolf 1.10 1.23 (1.76) · Bear 1.07 1.06
+(1.60) · Skeleton Archer .19 1.61 (1.87) · Trork .52 1.96 (2.31) · Zombie .25 1.57 (1.81) · Aberrant Big .46 2.25 (2.67) · Owl .05 .69 (.92) ·
+Ghoul .47 2.19. Else: upright, ahead nose x 0.6, up tall x 0.86; a beast, nose x 0.72 and tall x 0.6.
+
+## The interface, measured (2026-12-21, Hytale 0.8.3)
+
+From the lane `hud` (its `TECH.md`).
+
+**Measured on frames of his game** (`/mnt/user-data/uploads/Hytale/UserData/FragmentDev/p3study/`)
+- One `.ui` unit is the window's height over 1080: a plate of 392 units is 526 px in a 2480 by 1440 frame, so 1.333 px on
+  his screen. This settles the art pass's open question.
+- The client's text is about 2% wider than Nunito Sans Bold in `tools/hud_proof.py` (five labels of `p32/t_6.0.jpg`); its cap
+  height is centred in the label's box to within 0.5 unit. So the proof is right on height and 2% short on width.
+- Names on today's party plates touch the frame's gold line in the game too: not a fault of the proof.
+- A texture drawn at about a third of its size crawls (the 144 px cell at 26 units is speckled): the client keeps no
+  smaller copies. Each size a picture is shown at needs its own texture.
+- Units stand on the screen between y 250 and 790 (of 1080) in the two-rank shot (`StageTable`).
+
+**Read in Server-0.8.3 (javap and the sources jar), untried**
+- The game's combat text is an asset: `server.core.modules.entityui.asset.CombatTextUIComponent` (assets `Entity/UI`, type
+  `CombatText`; fields RandomPositionOffsetRange, ViewportMargin 0 to 200, Duration 0.1 to 10, HitAngleModifierStrength 0 to
+  10, FontSize (default 68), TextColor, AnimationEvents Scale / Position / Opacity with StartAt and EndAt 0 to 1).
+- Its packet is `protocol.CombatTextUpdate(float hitAngleDeg, String text, Color color)`, queued by
+  `DamageSystems.EntityUIEvents` with `viewer.queueUpdate(ref, update)`: any word can be said by it at any entity.
+- An entity whose `UIComponentList` has no list shows ALL components, so a second CombatText asset of ours would double every
+  number in his world. Never add one without naming lists.
+
+**Known from the fishing plugin (its tech plan and build log), seen in his game there**
+- `Sprite { TexturePath; Frame: (Width, Height, PerRow, Count); FramesPerSecond }` plays in a HUD, also when appended inline
+  from the code (starts at frame 0, loops); sheets up to 2,048 px a side, 1x only.
+- Several custom HUDs at once under different keys work, which is how this lane means to open its pages (a HUD each).
+
+**Sizes** (one picture, KB, at full / 256 / 128 / 64 colours)
+320 px 103 / 76 / 64 / 51; 160 px 36 / 31 / 27 / 22; 72 px 10 / 9.6 / 8.9 / 7.8; 40 px 3.8 / 3.7 / 3.5 / 3.3.
+
+## Sound, music, ambience (read 2026-12-21 in the 0.8.3 sources jar and Assets.zip)
+
+From the lane `sound` (its `TECH.md`). Nothing here was tried in the game.
+
+### A pack's own sounds
+- Files: `Common/Sounds/...`, Ogg Vorbis, 48000 or 44100 Hz. Mono is required only for a sound on a model's animation. Music: `Common/Music/...`.
+- Event: `Server/Audio/SoundEvents/**.json`, id = file name. Keys: Volume dB (-100..10), Pitch semitones (-12..12), StartAttenuationDistance (2), MaxDistance (16), SpatialBlend (0.6), MaxInstance (50), PreventSoundInterruption, AudioCategory, StateBindings, DuckingRules, BypassDucking, Parent (SFX_Attn_VeryQuiet/_Quiet/_Moderate 8..25/_Loud 15..45), Layers (1 to 8).
+- Layer: Volume, StartDelay s, FadeIn s, Looping, Probability %, ProbabilityRerollDelay s, RandomSettings {MinVolume <= 0, MaxVolume 0..10, MinPitch -12..0, MaxPitch 0..12, MaxStartOffset}, Files (each `Sounds/....ogg`, one picked at random), RoundRobinHistorySize 0..32 (the same file does not come again within so many plays).
+- A pack's event may name the game's own files by path, so nothing is copied. The fishing mod's own files and events work this way in the game (0.7.x).
+
+### Playing one
+- `SoundUtil.playSoundEvent2dToPlayer(PlayerRef, int, SoundCategory, float volume, float pitch)`; `playSoundEvent3d(int, SoundCategory, x, y, z, volume, pitch, [Predicate], accessor)` (players within MaxDistance); `playSoundEventEntity(int, networkId, volume, pitch, accessor)`; `playSoundEvent2dToWorld`. SoundCategory: Music, Ambient, SFX, UI, Voice.
+- **No packet stops or fades a sound that was started.** What can be stopped: an entity with an `AudioComponent` (`addSound(index)`), which ends with the entity (the game's own emitter: TransformComponent, AudioComponent, NetworkId, Intangible, NonSerialized; `AmbientEmitterSystems`); or an event with a StateBinding that mutes with a fade.
+- So a looping event must never be played as a one-shot. 176 of the game's events loop (`events_measured.json`, key `loop`).
+
+### Mixing
+- `AudioCategory` (`Server/Audio/AudioCategories`): roots AudioCat_Music, _Ambient, _SFX, _Voice, _UI; volumes add along Parent; DuckingRules {TargetCategory, DuckingVolumeDb, AttackMs, HoldMs, ReleaseMs, Curve, ReleaseCurve, Priority}, MaxDuckingDb. Volumes: Music_In_Game -14; Sword, Daggers, Mace, Shield, Shortbow -6; Battleaxe -4; Discovery -6; Inventory -4; NPC_Skeleton -5; Footsteps +6; Abilities, Magic_Staff, BlockSounds, UI, NPC, Ambient 0.
+- `AudioState` (`Server/Audio/AudioStates`): Authority Server or Client, Values, DefaultValue, DefaultSyncTo {Point Immediate|NextBeat|NextBar|ExitMarker|NextMarker, Offset, BarMultiple}, DefaultTransition {Duration {Bars, Beats, Ms}, Curve, SyncTo, Delay, PostEvent}, Transitions. For one player: `store.getComponent(ref, AudioStateComponent.getComponentType()).setValue(AudioState.getAssetMap().getIndex(id), value, transitionOrNull)`.
+
+### Music for one player
+- `ForcedMusicTracker` component: `setCurrentContainerIndex(MusicContainer.getAssetMap().getIndex(id))`; 0 gives the world's own music back. The game's encounters do exactly this. By hand: `/audio music force <id>`, `/audio music clear`, `/audio state set`.
+- `MusicContainer` (`Server/Audio/MusicContainers`): SingleTrack, Random, Sequence, Horizontal (phases on an AudioState), Segment (tempo, layers that a state fades in and out, entry and exit markers).
+- What fits, LUFS as on the disk (the category takes 14 dB off):
+
+| Use | The game's | Length, start |
+|---|---|---|
+| Fight, two layers made for it | `Z1D_The_Deepworks_Explore/Combat_Loop_120_4-4` (-18.2 / -15.8, A minor) | 180 s |
+| Fight | `Z1C_Guttering_Hollows_Explore/Combat_74_4-4_S1_E65` (-21.6 / -18.8, G minor; exit at bar 64, clip start -1 bar) | 218 s |
+| Fight | `Event_The_Veil_Draws_In_Explore/Combat_75_6-4_E40` (-30.6 / -26.9, G minor; exit at bar 40) | 192 s |
+| Boss | container `Track_Z1D_Goblin_Boss`: Phase1, Interlude, Phase2, Phase3, Ending on `AudioState_Goblin_Boss_Phase` (168 bpm, 3/4) | 118, 17, 126, 73, 14 s |
+| Mini-boss | `Z1D_Goblin_Ogre` | 68 s |
+| Camp | `Track_Z3AN_Stars_Above_The_Campfire`, `Track_Z2AN_Embers_Of_The_Campfire` (not `Track_Z1AN_By_The_Campfire`: in B, it clashes with our notes) | 325, 226 s |
+| Road | `Track_Z1AD_Journeymans_Quest` | 279 s, at once |
+| Crypt | `Track_Z2D_Ancient_Tombs` | 291 s, 0.4 s in |
+| Victory | the boss's Ending; `Music/zUnused/` has a 10.9 s sting (used by nothing, may vanish) | |
+| Loss | none in the game | |
+
+### Ambience
+- `AmbienceFX` is chosen by the client from environment, weather, shelter and time; no packet sets one for a player. A place's bed is therefore an emitter entity with a looping event.
+- Beds: fire `Sounds/Items/Campfire/Campfire.ogg` (event SFX_Campfire_Default_Loop); night woods `Sounds/Environments/Zone1/Environments/Forest/Night/Z1_Forest_Night_Stereo_LOOP.ogg`; crypt `Sounds/Environments/Global/Temple/Env_Temple_Stereo_LOOP.ogg` or `.../Zone1/Environments/Dungeon/Z1_Dng_Stereo_LOOP.ogg`; height `.../Zone1/Environments/Mountain/Z1_Mountain_Wind_Stereo_LOOP.ogg`.
+
+### The game's files that start at once (good as layers under ours)
+Bone_Hit_01..05, Metal_Hit_01..03, Stone_Hit_01..15 and Stone_Hit_Debris_01..04, Wood_Hit_01,02,04,05, Branch_Break_01..03, Ice_Hit_01..05, Glass_Break_01..05, Crystal_Magic_Sweetener_01..05, Mushroom_Hit_01..05, Cocoon_Hit_01..02, Coins_Hit_01..05 (all `Sounds/Blocks/...`), Shield_T1_Impact_01..03, Mace_T1_Impact_01..05, Sword_T2_Impact_01..03, Battleaxe_T2_Impact_01..03. Late, not for a hit: Arrow_Impact_03/04 (100 ms), Skeleton_Spellbook_Impact (154 ms), Staff_Flame_Fireball_Impact (top at 260 ms).
+
+## A boot without the game, and from one land into the next (2026-12-22, Hytale 0.8.3, no PC)
+
+`tools/boot/boot_here.py` starts the server's own jar (`~/.m2/.../Server-0.8.3.jar`, `com.hypixel.hytale.Main`, Java 25) in the workspace.
+
+- **What the server wants before it boots at all**, found one refusal after another. Base pack: `manifest.json` with group and name `Hytale`; pictures `BlockTextures/Unknown.png`,
+  `Items/Unknown.png`; the 24 lists under `Cosmetics/CharacterCreator` (empty ones do, but for `GradientSets`, whose sets our heroes' models name). Assets by name:
+  environment `Env_Zone1_Plains` with a weather for each hour (an empty list throws in `WeatherSystem` at the first tick); damage causes `Physical, Projectile, Command, Drowning, Environment,
+  Fall, OutOfWorld, Suffocation`; stats `Health, Oxygen, Stamina, Mana, SignatureEnergy, Ammo`; models `NPC_Spawn_Marker, NPC_Path_Marker, Objective_Location_Marker, Warp`;
+  sounds `SFX_Sleep_{Success,Fail,Notification,Notification_Loop}`; particle systems `Item`, `Effect_Death`; attitude group and drop list `Empty`.
+- **What its validators hold, by their own words**: a model's files lie under `Characters/`, `NPC/`, `Items/` or `VFX/`; an item quality's pictures under `UI/ItemQualities/`; a sound a block plays for as long as it stands
+  has a layer that loops; `WiggleWeights` in an animation set, `Boxes` in a hitbox and `Particles` in a block's particle set are not empty.
+- **A world that needs no generator**: `"WorldGen": {"Type": "Flat", "Layers": [{"From", "To", "BlockType", "Environment"}]}` in the world's `config.json`; an instance is
+  `Server/Instances/<name>/instance.bson`, the same in JSON text. A default world without `WorldGen` asks for the asset `Default` of the game's generator and stops the boot.
+- `--mods ./mods` loads a jar twice when the folder is the server's own `mods`: "Tried to load duplicate plugin". Another folder's name does.
+- **A robot walked the first land whole** (GROWTH 2, easy numbers, Dec 22, 15:49): gate, ten stops, two forks, three nights, boss, home again, 665 s, no fault in the log.
+- **From one land into the next** (`OnFoot.beyond`, `cross`): the next one is made while the band still picks after the boss. `InstancesPlugin.teleportPlayerToLoadingInstance` with no return of its own takes the
+  land's return point, which `spawnInstance` was given: the player's own from the first land (`InstanceEntityConfig.getReturnPoint`: a world's uuid and a place). With a return of its own he would come "home" into the last land.
+  The last land goes when he has left it (`safeRemoveInstance`).

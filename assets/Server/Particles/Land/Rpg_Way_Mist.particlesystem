@@ -1,0 +1,11 @@
+{
+  "Spawners": [
+    {
+      "SpawnerId": "Rpg_Way_Mist"
+    }
+  ],
+  "LifeSpan": 0.0,
+  "CullDistance": 60,
+  "BoundingRadius": 6.0,
+  "IsImportant": false
+}

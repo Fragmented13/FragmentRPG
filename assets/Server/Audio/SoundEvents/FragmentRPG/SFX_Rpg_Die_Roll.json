@@ -1,0 +1,23 @@
+{
+ "Volume": -19.6,
+ "AudioCategory": "AudioCat_Rpg_Die",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Die_Roll_1.ogg",
+    "Sounds/FragmentRPG/Die_Roll_2.ogg",
+    "Sounds/FragmentRPG/Die_Roll_3.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.8,
+    "MaxVolume": 0.8,
+    "MinPitch": -0.8,
+    "MaxPitch": 0.8
+   },
+   "RoundRobinHistorySize": 1
+  }
+ ]
+}

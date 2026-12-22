@@ -24,10 +24,9 @@ final class PanelCue {
                 slide(b, now, Math.max(1, c.lasts), BattleHud.BAR_OUT, BattleHud.BAR_IN, true);
             }
             case "skillbar-away" -> slide(b, now, Math.max(1, c.lasts), BattleHud.BAR_IN, BattleHud.BAR_OUT, false);
-            case "skill-name", "title" -> ribbon(b, b.look.shown(c.unit == null ? null : c.unit.name, c.text), now, Math.max(600, c.lasts - 300));
-            // the die lands: the move's name and its dice on the ribbon (a basic look: the d20 board's die in the ribbon
-            // waits for the art pass)
-            case "roll" -> ribbon(b, b.look.shown(c.unit == null ? null : c.unit.name, c.text), c.word, now, Math.max(600, c.lasts - 300));
+            case "skill-name", "title" -> move(b, c, null, now);
+            // the die lands: the move's name and its dice on the ribbon
+            case "roll" -> move(b, c, c.word, now);
             case "strip" -> {
                 UICommandBuilder cmd = new UICommandBuilder();
                 if (c.text != null && c.text.startsWith("round")) {
@@ -73,21 +72,37 @@ final class PanelCue {
                 b.drawActing(cmd);
                 b.drawFoes(cmd);
                 b.hud.send(cmd);
-                ribbon(b, "won".equals(c.text) ? "Victory" : "Defeat", now, 2400);
+                String[] lost = b.foot == null ? new String[]{"Defeat", null} : b.foot.lost();
+                if ("won".equals(c.text)) ribbon(b, null, "Victory", null, now, 2400);
+                else ribbon(b, null, lost[0], lost[1], now, 2400);
             }
             default -> Quiet.note("a panel cue with no panel: " + c.what);
         }
     }
 
-    /** A move's name on the ribbon for ms, then away (unless a newer one took its place). */
-    static void ribbon(Battle b, String text, long now, long ms) {
-        ribbon(b, text, null, now, ms);
+    /** The move a cue names, on the ribbon with its picture, and its die: an evolved spell by its form's name and picture. */
+    private static void move(Battle b, Cue c, String die, long now) {
+        String said = b.look.shown(c.unit == null ? null : c.unit.name, c.text), piece = null;
+        dev.fragment.rpg.rules.Skill s = c.unit == null ? null : named(c.unit, c.text);
+        if (s != null) {
+            piece = b.deck.now("Mini_", c.unit, s);
+            said = b.deck.title(c.unit, s);
+        } else if (c.text != null && b.look.moveKey(c.unit == null ? null : c.unit.def.name, said) != null) {
+            piece = b.deck.miniPiece(c.unit, said);
+        }
+        ribbon(b, piece, said, die, now, Math.max(600, c.lasts - 300));
     }
 
-    /** The ribbon with a move's name and its die (BattleHud.ribbon), for ms. */
-    static void ribbon(Battle b, String text, String die, long now, long ms) {
+    /** A unit's own move by the name a cue has for it; null for what is none of its moves (a power, a reaction, a title). */
+    static dev.fragment.rpg.rules.Skill named(Unit u, String name) {
+        for (dev.fragment.rpg.rules.Skill s : u.kit) if (s.name.equals(name)) return s;
+        return u.sig != null && u.sig.name.equals(name) ? u.sig : null;
+    }
+
+    /** The ribbon with a picture (or null), a name and its die (or null: BattleHud.ribbon), for ms, then away (unless a newer one took its place). */
+    static void ribbon(Battle b, String piece, String said, String die, long now, long ms) {
         UICommandBuilder cmd = new UICommandBuilder();
-        BattleHud.ribbon(cmd, b.kit, text, die);
+        BattleHud.ribbon(cmd, b.kit, piece, said, die);
         b.hud.send(cmd);
         long until = now + ms;
         b.bannerUntil = until;
@@ -95,7 +110,7 @@ final class PanelCue {
             if (t < until) return true;
             if (b.bannerUntil == until) {
                 UICommandBuilder off = new UICommandBuilder();
-                BattleHud.ribbon(off, b.kit, null);
+                BattleHud.ribbon(off, b.kit, null, null, null);
                 b.hud.send(off);
             }
             return false;
@@ -119,7 +134,7 @@ final class PanelCue {
                 done = want;
                 UICommandBuilder cmd = new UICommandBuilder();
                 double v = start + (to - start) * done / STEPS;
-                if (charge) BattleHud.partyCharge(cmd, b.kit, row, v);
+                if (charge) BattleHud.partyCharge(cmd, row, v);
                 else BattleHud.partyMana(cmd, b.kit, row, v, max);
                 b.hud.send(cmd);
                 return done < STEPS;
@@ -144,9 +159,10 @@ final class PanelCue {
         b.barUp = in;
         if (in) {
             UICommandBuilder cmd = new UICommandBuilder();
-            BattleHud.barAt(cmd, from);
-            BattleHud.barShown(cmd, true);
-            BattleHud.cardShown(cmd, true);
+            BattleHud.barAt(cmd, b.kit, from);
+            boolean page = b.state == Battle.State.ROAD && Roadside.page(b.look, b.road) != null;       // the road's question is a page: the bar stays away
+            BattleHud.barShown(cmd, !page);
+            BattleHud.cardShown(cmd, !page);
             b.hud.send(cmd);
         }
         b.runners.add(new Runner() {
@@ -159,8 +175,11 @@ final class PanelCue {
                 if (want <= done) return true;
                 done = want;
                 UICommandBuilder cmd = new UICommandBuilder();
-                BattleHud.barAt(cmd, from + (to - from) * done / STEPS);
-                if (!in && done == 1) BattleHud.cardShown(cmd, false);
+                BattleHud.barAt(cmd, b.kit, from + (to - from) * done / STEPS);
+                if (!in && done == 1) {
+                    BattleHud.cardShown(cmd, false);
+                    if (b.hud.pages) PageView.hide(cmd);
+                }
                 if (!in && done == STEPS) BattleHud.barShown(cmd, false);
                 b.hud.send(cmd);
                 return done < STEPS;

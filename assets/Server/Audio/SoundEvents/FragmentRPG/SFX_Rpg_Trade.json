@@ -1,0 +1,25 @@
+{
+ "Volume": -16.4,
+ "AudioCategory": "AudioCat_Rpg_Interface",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Trade_1.ogg"
+   ]
+  },
+  {
+   "Files": [
+    "Sounds/Blocks/Coins/Coins_Hit_01.ogg",
+    "Sounds/Blocks/Coins/Coins_Hit_02.ogg",
+    "Sounds/Blocks/Coins/Coins_Hit_03.ogg",
+    "Sounds/Blocks/Coins/Coins_Hit_04.ogg",
+    "Sounds/Blocks/Coins/Coins_Hit_05.ogg"
+   ],
+   "Volume": 3.8,
+   "RoundRobinHistorySize": 3
+  }
+ ]
+}

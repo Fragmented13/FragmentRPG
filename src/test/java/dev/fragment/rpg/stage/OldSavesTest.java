@@ -37,8 +37,16 @@ class OldSavesTest {
         return k;
     }
 
-    /** Saves named for the cards (cards, evolve, evolved) are read with the cards on. */
+    /** The rules a save with growth's second version is written and read with: the set the game plays, with Rules.GROWTH on. */
+    static Rules growth() {
+        Rules k = Rules.play();
+        k.set("GROWTH", 2);
+        return k;
+    }
+
+    /** Saves named for the cards (cards, evolve, evolved) are read with the cards on; for growth (growth, form, formed), with growth. */
     static Rules rulesFor(String name) {
+        if (name.contains("_growth") || name.contains("_form")) return growth();
         return name.contains("_cards") || name.contains("_evolve") ? cards() : K;
     }
 
@@ -68,7 +76,9 @@ class OldSavesTest {
             assertEquals(name.contains("_coop_"), o.get("coop").getAsBoolean(), name + ": coop");
             String at = name.substring(name.lastIndexOf('_') + 1, name.length() - ".json".length());
             Road.Step want = switch (at) {
-                case "door", "seer", "started", "evolved" -> Road.Step.DOORS;
+                case "door", "seer", "started", "evolved", "formed" -> Road.Step.DOORS;
+                case "growth" -> Road.Step.CARDS;
+                case "form" -> Road.Step.EVOLVE;
                 default -> Road.Step.valueOf(at.toUpperCase(Locale.ROOT));
             };
             assertEquals(want, road.step(), name + ": the question it was saved at");

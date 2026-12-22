@@ -1,0 +1,1660 @@
+{
+ "about": "Growth, the second version (GROWTH=2): every hero's forms, cards, knots and trophies as data; rules/growth.py says what each word means and refuses one it does not know. The player's texts are not here but in words.json; line and steps are short names for whoever reads this file.",
+ "base": [
+  {
+   "spell": "Black Hole",
+   "change": "No more payoff on burning enemies: each Burn bites once at once instead.",
+   "fields": {"payoff": null},
+   "rows": [
+    {"when": "lands", "if": {"tgt_status": "burn"}, "do": [{"verb": "tick"}]}]
+  },
+  {
+   "spell": "Rally",
+   "change": "Quick: it takes the turn's quick action, not the turn. Each of the band adds a d6 to its attack rolls for two turns of its own, his two starting with this one. A second Rally starts the two turns again and adds no second die.",
+   "fields": {"kind": "rally", "quick": 99, "mult": 6, "turns": 2, "cost": 8}
+  },
+  {
+   "spell": "Taunt",
+   "line": "Every single blow comes at you, with the lower die.",
+   "change": "Until his next turn every enemy blow at one target comes at him, the shown ones and new ones, and keeps the lower of two dice.",
+   "fields": {"turns": 1, "jeer": 1}
+  },
+  {
+   "spell": "Hold the Line",
+   "line": "Roll. Enemy dice that do not beat yours do nothing.",
+   "change": "He rolls his d20 and sets it down before the band. Until his next turn an enemy die that shows that number or less does nothing to any of you. A natural 20 always gets through. He may turn his die over with a flip.",
+   "fields": {"kind": "shut", "shut": "roll", "shut_who": "band", "turns": 1}
+  },
+  {
+   "spell": "Bastion",
+   "line": "Every single blow comes at you. Only a 20 gets through.",
+   "change": "Until his next turn every enemy blow at one target comes at him, and an enemy die does nothing to him unless it is a natural 20. A blow on a rank still strikes the others in it.",
+   "fields": {"kind": "shut", "shut": 19, "shut_who": "self", "turns": 1, "taunts": 1}
+  },
+  {
+   "spell": "Sanctuary",
+   "line": "Two turns: the first blow at each of you only grazes.",
+   "change": "For two turns the first blow at each member each round that would hit or crit only grazes. It goes before a sidestep or a Guard's.",
+   "fields": {"mult": 0, "stance": "haven", "turns": 2}
+  },
+  {
+   "spell": "Circle",
+   "change": "Costs 14 mana, not 18.",
+   "fields": {"cost": 14}
+  },
+  {
+   "spell": "Daybreak",
+   "change": "A living enemy its roll hits is dazzled until the end of her next turn.",
+   "fields": {}
+  },
+  {
+   "spell": "Quarry",
+   "line": "Three turns: a 1 or a 2 at it is a crit, for the whole band.",
+   "change": "6 mana, one quarry at a time, for three of its own turns: every die the band rolls at it that shows a 1 or a 2 (as it lies after a flip) is a crit, a natural 1 too.",
+   "fields": {"turns": 3, "mark": "low"}
+  },
+  {
+   "spell": "Arrow Rain",
+   "change": "0.9 on the rank she picks, still 12 mana.",
+   "fields": {"area": "rank", "mult": 0.9}
+  }
+ ],
+ "forms": [
+  {
+   "id": "Meteor",
+   "cls": "Mage",
+   "base": "Fireball",
+   "line": "Falls next turn on a whole rank. The ground burns.",
+   "fields": {"mult": 1.6, "kw": null, "splash": 0.5, "splash_to": "rank", "later": 1, "ground": "fire", "ground_t": 2, "ground_x": 0.5},
+   "rows": []
+  },
+  {
+   "id": "Ember Swarm",
+   "cls": "Mage",
+   "base": "Fireball",
+   "line": "Five small bolts, five dice. Doubles crit.",
+   "fields": {"mult": 1.6, "dice": 5, "each": 0.2, "spread": "one", "pairs": 1, "kw": null},
+   "rows": [
+    {"when": "lands", "faces": "pair", "do": [{"verb": "status", "s": "burn", "turns": 2}]}]
+  },
+  {
+   "id": "Fire Hawk",
+   "cls": "Mage",
+   "base": "Fireball",
+   "line": "Sits on its prey. When that falls, it dives on the next.",
+   "fields": {"perch": 1},
+   "rows": []
+  },
+  {
+   "id": "Ice Coffin",
+   "cls": "Mage",
+   "base": "Frost Bolt",
+   "line": "Shut in ice: it loses its turn, or the next hit crits.",
+   "fields": {},
+   "rows": [
+    {"when": "hit", "do": [{"verb": "freeze"}]}]
+  },
+  {
+   "id": "Black Ice",
+   "cls": "Mage",
+   "base": "Frost Bolt",
+   "line": "Their ground freezes. Who rolls low there slips and falls.",
+   "fields": {"ground": "ice", "ground_t": 2, "ground_x": 5},
+   "rows": []
+  },
+  {
+   "id": "Splinterfrost",
+   "cls": "Mage",
+   "base": "Frost Bolt",
+   "line": "A chilled enemy shatters. The shards hit its whole rank.",
+   "fields": {"mult": 1.7, "kw": "chill", "turns": 2, "graze_kw": 1},
+   "rows": [
+    {"when": "lands", "if": {"tgt_status": "chill"}, "do": [{"verb": "harm", "x": 1.0, "who": "rank"}, {"verb": "end", "s": "chill"}, {"verb": "status", "s": "chill", "turns": 2, "who": "rank"}]},
+    {"when": "lands", "if": {"tgt_status": "chill", "lone_rank": true}, "do": [{"verb": "harm", "x": 0.5}]}]
+  },
+  {
+   "id": "Slow Fuse",
+   "cls": "Mage",
+   "base": "Explosion",
+   "line": "A bomb on one enemy. Every hit on it makes it bigger.",
+   "fields": {"target": "one", "area": null, "mult": 1.0, "later": 1, "early": 1, "splash": 0.8, "splash_to": "rank", "splash_kw": 1, "kw": "burn", "turns": 2, "swell": {"by": "hits", "x": 0.2, "max": 4}},
+   "rows": []
+  },
+  {
+   "id": "Up in Flames",
+   "cls": "Mage",
+   "base": "Explosion",
+   "line": "Every burning enemy blows up with all the Burn it has left.",
+   "fields": {},
+   "rows": [
+    {"when": "cast", "do": [{"verb": "detonate", "x": 0.5, "who": "burning"}]}]
+  },
+  {
+   "id": "Heads or Tails",
+   "cls": "Mage",
+   "base": "Explosion",
+   "line": "Both ranks: one reads the die, one its other side.",
+   "fields": {"area": "both", "other_side": 1},
+   "rows": []
+  },
+  {
+   "id": "Obsidian Wall",
+   "cls": "Mage",
+   "base": "Lava Wave",
+   "line": "The lava cools to a wall that takes the next two blows.",
+   "fields": {"leaves": {"what": "wall", "turns": 3, "n": 2}},
+   "rows": []
+  },
+  {
+   "id": "Ashfall",
+   "cls": "Mage",
+   "base": "Lava Wave",
+   "line": "Ash in their eyes: each rolls two dice next, keeps the low.",
+   "fields": {},
+   "rows": [
+    {"when": "lands", "do": [{"verb": "status", "s": "clumsy", "turns": 1}]}]
+  },
+  {
+   "id": "Lava Wolf",
+   "cls": "Mage",
+   "base": "Lava Wave",
+   "line": "A wolf of lava fights beside you for three turns.",
+   "fields": {"leaves": {"what": "beast", "turns": 3, "x": 0.7}},
+   "rows": []
+  },
+  {
+   "id": "Landslide",
+   "cls": "Mage",
+   "base": "Earth Armor",
+   "line": "When it breaks, the stones crash down on their front rank.",
+   "fields": {"burst": 0.3},
+   "rows": []
+  },
+  {
+   "id": "Standing Stones",
+   "cls": "Mage",
+   "base": "Earth Armor",
+   "line": "A stone for each of you. Nothing staggers or moves you.",
+   "fields": {"share_shield": 0.3, "share_to": "band", "stead": 1},
+   "rows": []
+  },
+  {
+   "id": "Stone Fists",
+   "cls": "Mage",
+   "base": "Earth Armor",
+   "line": "The ally it covers hits with stone: its blows stagger.",
+   "fields": {"brand": "earth"},
+   "rows": []
+  },
+  {
+   "id": "Sinkhole",
+   "cls": "Mage",
+   "base": "Black Hole",
+   "line": "Drags their back rank to the front. They must walk back.",
+   "fields": {},
+   "rows": [
+    {"when": "lands", "if": {"tgt_status": "burn"}, "do": [{"verb": "tick"}]},
+    {"when": "lands", "do": [{"verb": "pull", "big": [{"verb": "status", "s": "stagger", "turns": 1}]}]}]
+  },
+  {
+   "id": "Hungry Dark",
+   "cls": "Mage",
+   "base": "Black Hole",
+   "line": "Swallows whoever it leaves nearly dead.",
+   "fields": {},
+   "rows": [
+    {"when": "lands", "if": {"tgt_status": "burn"}, "do": [{"verb": "tick"}]},
+    {"when": "lands", "do": [{"verb": "swallow", "x": 0.2}]},
+    {"when": "hit", "if": {"tgt_big": true}, "do": [{"verb": "skip"}]}]
+  },
+  {
+   "id": "Weightless",
+   "cls": "Mage",
+   "base": "Black Hole",
+   "line": "They float off the ground. No blade reaches you next turn.",
+   "fields": {"mult": 1.3},
+   "rows": [
+    {"when": "lands", "if": {"tgt_status": "burn"}, "do": [{"verb": "tick"}]},
+    {"when": "lands", "do": [{"verb": "float"}]}]
+  },
+  {
+   "id": "Endless Fire",
+   "cls": "Mage",
+   "base": "Inferno",
+   "line": "The Burn it lays never goes out.",
+   "fields": {"mult": 1.7, "turns": 99},
+   "rows": []
+  },
+  {
+   "id": "Home Fire",
+   "cls": "Mage",
+   "base": "Inferno",
+   "line": "Burns them, warms you: each bite of its Burn mends a hero.",
+   "fields": {"turns": 3},
+   "rows": [
+    {"when": "lands", "do": [{"verb": "hearth"}]},
+    {"when": "bite", "if": {"worn": "hearth"}, "do": [{"verb": "mend", "x": 1.0, "who": "hurt"}]}]
+  },
+  {
+   "id": "Ablaze",
+   "cls": "Mage",
+   "base": "Inferno",
+   "line": "For two turns, every spell of yours lands twice.",
+   "fields": {"stance": "ablaze", "stance_t": 3},
+   "rows": []
+  },
+  {
+   "id": "Avalanche",
+   "cls": "Warrior",
+   "base": "Heavy Blow",
+   "line": "What is left of a killing blow rolls over its whole rank.",
+   "fields": {"mult": 2.0},
+   "rows": [
+    {"when": "kill", "do": [{"verb": "carry"}]}]
+  },
+  {
+   "id": "Coiled Blow",
+   "cls": "Warrior",
+   "base": "Heavy Blow",
+   "line": "Roll now, strike later. Each turn you wait, the die climbs.",
+   "fields": {"mult": 2.2, "coil": 3},
+   "rows": []
+  },
+  {
+   "id": "Rodeo",
+   "cls": "Warrior",
+   "base": "Heavy Blow",
+   "line": "Leap onto any enemy, in any rank. Its next blow is clumsy.",
+   "fields": {"reach": "thrown"},
+   "rows": [
+    {"when": "lands", "do": [{"verb": "status", "s": "clumsy", "turns": 1}]}]
+  },
+  {
+   "id": "Whirlwind",
+   "cls": "Warrior",
+   "base": "Cleave",
+   "line": "Spins again for as long as each die beats the last.",
+   "fields": {"spin": 6, "spin_x": 0.4},
+   "rows": []
+  },
+  {
+   "id": "Red Harvest",
+   "cls": "Warrior",
+   "base": "Cleave",
+   "line": "Each enemy it hits gives back half its last wound.",
+   "fields": {},
+   "rows": [
+    {"when": "hit", "do": [{"verb": "reap", "x": 0.5}]}]
+  },
+  {
+   "id": "Cross Cut",
+   "cls": "Warrior",
+   "base": "Cleave",
+   "line": "Two swings cross on one enemy. If both hit, it is a crit.",
+   "fields": {"target": "one", "area": null, "mult": 0.5, "dice": 2, "spread": "sides", "splash": 1.0, "splash_to": "beside"},
+   "rows": [
+    {"when": "hit", "if": {"hit_before": true}, "do": [{"verb": "crit"}]}]
+  },
+  {
+   "id": "Clash",
+   "cls": "Warrior",
+   "base": "Shatter",
+   "line": "Your die against its die. Win: a crit, and its blow breaks.",
+   "fields": {"mult": 1.4, "kw": null, "against": "die"},
+   "rows": [
+    {"when": "hit", "do": [{"verb": "void"}]}]
+  },
+  {
+   "id": "Broken Die",
+   "cls": "Warrior",
+   "base": "Shatter",
+   "line": "Its die cracks: on its next blow its high rolls are lost.",
+   "fields": {"kw": null},
+   "rows": [
+    {"when": "hit", "do": [{"verb": "crack", "turns": 1}]}]
+  },
+  {
+   "id": "Breaking Point",
+   "cls": "Warrior",
+   "base": "Shatter",
+   "line": "Every ill on it breaks at once, each as a blow of its own.",
+   "fields": {"mult": 1.35},
+   "rows": [
+    {"when": "lands", "if": {"tgt_status": "any"}, "do": [{"verb": "ills", "x": 0.8}]}]
+  },
+  {
+   "id": "War Banner",
+   "cls": "Warrior",
+   "base": "Rally",
+   "line": "A banner in the ground. The die it lends grows each turn.",
+   "fields": {"kind": "rally", "quick": 99, "mult": 0, "leaves": {"what": "banner", "turns": 2, "n": 6}},
+   "rows": []
+  },
+  {
+   "id": "Battle Cry",
+   "cls": "Warrior",
+   "base": "Rally",
+   "line": "Every other hero Strikes at once.",
+   "fields": {"kind": "rally", "quick": 99, "mult": 0},
+   "rows": [
+    {"when": "whole", "do": [{"verb": "strike", "who": "allies", "x": 1.0}]}]
+  },
+  {
+   "id": "One Die",
+   "cls": "Warrior",
+   "base": "Rally",
+   "line": "Roll one die for the whole band. Anyone may use it.",
+   "fields": {"kind": "rally", "quick": 99, "mult": 0, "leaves": {"what": "die", "turns": 2, "n": 2}},
+   "rows": []
+  },
+  {
+   "id": "Thunderclap",
+   "cls": "Warrior",
+   "base": "Sunder",
+   "line": "Leaps on to every enemy with an ill on it, in any rank.",
+   "fields": {"splash": 0.6, "splash_to": "ill", "splash_kw": 1, "splash_reacts": 1},
+   "rows": []
+  },
+  {
+   "id": "Stolen Thunder",
+   "cls": "Warrior",
+   "base": "Sunder",
+   "line": "Take the blow it shows, and strike with it yourself.",
+   "fields": {"kw": null},
+   "rows": [
+    {"when": "hit", "do": [{"verb": "steal", "x": 0.5}]}]
+  },
+  {
+   "id": "Crackplate",
+   "cls": "Warrior",
+   "base": "Sunder",
+   "line": "Each hit breaks a plate off it, and you wear the plate.",
+   "fields": {"mult": 1.6, "kw": null},
+   "rows": [
+    {"when": "hit", "do": [{"verb": "plate", "n": 3, "max": 2}]}]
+  },
+  {
+   "id": "Trophy",
+   "cls": "Warrior",
+   "base": "Execute",
+   "line": "Whoever it fells leaves you its trick, for the run.",
+   "fields": {},
+   "rows": [
+    {"when": "kill", "do": [{"verb": "trophy"}]}]
+  },
+  {
+   "id": "Old Wounds",
+   "cls": "Warrior",
+   "base": "Execute",
+   "line": "Every wound your band gave it this round opens again.",
+   "fields": {},
+   "rows": [
+    {"when": "lands", "do": [{"verb": "harm", "x": 0.25, "of": "round", "graze": 0.5}]}]
+  },
+  {
+   "id": "Dread",
+   "cls": "Warrior",
+   "base": "Execute",
+   "line": "When it fells one, the rest roll. A 5 or lower runs away.",
+   "fields": {},
+   "rows": [
+    {"when": "kill", "do": [{"verb": "rout", "who": "others", "n": 5, "big": [{"verb": "status", "s": "stagger", "turns": 1}]}]}]
+  },
+  {
+   "id": "Battering Ram",
+   "cls": "Tank",
+   "base": "Shield Bash",
+   "line": "Throws it into the back rank. It has to walk back.",
+   "fields": {"mult": 1.3, "kw": null},
+   "rows": [
+    {"when": "hit", "if": {"rider": 1}, "do": [{"verb": "shove", "big": [{"verb": "status", "s": "stagger", "turns": 1}], "alone": [{"verb": "status", "s": "stagger", "turns": 1}]}]}]
+  },
+  {
+   "id": "Body Shield",
+   "cls": "Tank",
+   "base": "Shield Bash",
+   "line": "Holds it before him. The next blow at him hits it.",
+   "fields": {},
+   "rows": [
+    {"when": "hit", "if": {"rider": 1}, "do": [{"verb": "hold", "x": 0.5, "big": []}]}]
+  },
+  {
+   "id": "Shield Throw",
+   "cls": "Tank",
+   "base": "Shield Bash",
+   "line": "Hits two in any rank, shields two friends on the way.",
+   "fields": {"reach": "thrown", "dice": 2, "each": 0.6, "spread": "round", "kw": null},
+   "rows": [
+    {"when": "whole", "do": [{"verb": "shield", "who": "threatened", "n": 2, "x": 0.06, "of": "health", "turns": 2}]},
+    {"when": "hit", "if": {"alone": true, "rider": 1}, "do": [{"verb": "status", "s": "stagger", "turns": 1}]}]
+  },
+  {
+   "id": "Red Rag",
+   "cls": "Tank",
+   "base": "Taunt",
+   "line": "They all charge him now, in haste. That was their turn.",
+   "fields": {"kind": "provoke", "mult": 0.5},
+   "rows": []
+  },
+  {
+   "id": "Laughing Stock",
+   "cls": "Tank",
+   "base": "Taunt",
+   "line": "Whoever swings at him and misses is left staggered.",
+   "fields": {},
+   "rows": [
+    {"when": "spared", "if": {"missed": true, "taunts": true}, "do": [{"verb": "status", "s": "stagger", "turns": 1}]}]
+  },
+  {
+   "id": "Leap Behind",
+   "cls": "Tank",
+   "base": "Taunt",
+   "line": "Leaps behind them. They turn their backs to your band.",
+   "fields": {"stance": "away"},
+   "rows": [
+    {"when": "whole", "do": [{"verb": "owe", "n": 4, "who": "allies"}]}]
+  },
+  {
+   "id": "Beat That",
+   "cls": "Tank",
+   "base": "Bulwark",
+   "line": "Each die at him must beat the one before.",
+   "fields": {"shut": "highest"},
+   "rows": []
+  },
+  {
+   "id": "Living Stone",
+   "cls": "Tank",
+   "base": "Bulwark",
+   "line": "Stone grows on him each turn until it is broken off.",
+   "fields": {"grow": 0.15, "grow_max": 0.7},
+   "rows": []
+  },
+  {
+   "id": "Wide Shield",
+   "cls": "Tank",
+   "base": "Bulwark",
+   "line": "One great shield stands before the whole band.",
+   "fields": {"share_to": "pool", "turns": 1},
+   "rows": []
+  },
+  {
+   "id": "Tremor",
+   "cls": "Tank",
+   "base": "Slam",
+   "line": "Shakes both ranks. A told blow stumbles.",
+   "fields": {"area": "both", "back": 0.4, "kw_on": "front"},
+   "rows": [
+    {"when": "hit", "if": {"tgt_told": true}, "do": [{"verb": "pips", "n": 1}]}]
+  },
+  {
+   "id": "Upheaval",
+   "cls": "Tank",
+   "base": "Slam",
+   "line": "Their front rank goes back, their back rank front.",
+   "fields": {"mult": 0.9, "kw": null},
+   "rows": [
+    {"when": "hit", "if": {"rider": 1}, "do": [{"verb": "swap", "big": [{"verb": "status", "s": "stagger", "turns": 1}], "alone": [{"verb": "status", "s": "stagger", "turns": 1}]}]}]
+  },
+  {
+   "id": "Broken Ground",
+   "cls": "Tank",
+   "base": "Slam",
+   "line": "Breaks their ground. Whoever staggers there falls.",
+   "fields": {"ground": "broken", "ground_t": 3},
+   "rows": []
+  },
+  {
+   "id": "Unbroken Line",
+   "cls": "Tank",
+   "base": "Hold the Line",
+   "line": "The wall stands until a die beats it.",
+   "fields": {"shut_end": "beaten"},
+   "rows": []
+  },
+  {
+   "id": "Answer in Kind",
+   "cls": "Tank",
+   "base": "Hold the Line",
+   "line": "Whoever breaks on the wall is struck back.",
+   "fields": {"stance": "answer"},
+   "rows": []
+  },
+  {
+   "id": "Through Me",
+   "cls": "Tank",
+   "base": "Hold the Line",
+   "line": "Every blow this round is his alone to take.",
+   "fields": {"shut_dice": 3, "shut_who": "self", "stance": "behind_me"},
+   "rows": []
+  },
+  {
+   "id": "Fortress",
+   "cls": "Tank",
+   "base": "Bastion",
+   "line": "A wall for three turns. It loses rows each turn.",
+   "fields": {"turns": 3, "taunts": 3, "shut": [19, 14, 9]},
+   "rows": []
+  },
+  {
+   "id": "Falling Wall",
+   "cls": "Tank",
+   "base": "Bastion",
+   "line": "When it ends, it falls on their front rank.",
+   "fields": {"crash": 0.12},
+   "rows": []
+  },
+  {
+   "id": "Giant",
+   "cls": "Tank",
+   "base": "Bastion",
+   "line": "Grows huge for three turns. His Bash hits a whole rank.",
+   "fields": {"turns": 3, "taunts": 3, "shut": [19, 0, 0], "stance": "giant"},
+   "rows": []
+  },
+  {
+   "id": "Firefly",
+   "cls": "Healer",
+   "base": "Mend",
+   "line": "A small light stays and mends the most hurt each turn.",
+   "fields": {"lasts": 3, "lasts_x": 0.25},
+   "rows": []
+  },
+  {
+   "id": "High Hopes",
+   "cls": "Healer",
+   "base": "Mend",
+   "line": "Roll for it: the higher the die, the more it mends.",
+   "fields": {"pip": 0.15},
+   "rows": []
+  },
+  {
+   "id": "Undo",
+   "cls": "Healer",
+   "base": "Mend",
+   "line": "The last blow on it never happened.",
+   "fields": {"undo": 1, "cost": 16},
+   "rows": []
+  },
+  {
+   "id": "Change of Heart",
+   "cls": "Healer",
+   "base": "Smite",
+   "line": "Its next blow lands on its own side, at half.",
+   "fields": {},
+   "rows": [
+    {"when": "hit", "if": {"rider": 1}, "do": [{"verb": "turncoat", "x": 0.5, "big": [{"verb": "status", "s": "stagger", "turns": 1}]}]}]
+  },
+  {
+   "id": "Lantern",
+   "cls": "Healer",
+   "base": "Smite",
+   "line": "Lights it up: whoever strikes it is mended.",
+   "fields": {},
+   "rows": [
+    {"when": "hit", "do": [{"verb": "lantern", "x": 0.5, "turns": 2}]}]
+  },
+  {
+   "id": "Reckoning",
+   "cls": "Healer",
+   "base": "Smite",
+   "line": "Falls harder for every blow your band took.",
+   "fields": {"swell": {"by": "struck", "x": 0.25, "max": 5}},
+   "rows": []
+  },
+  {
+   "id": "Even Hands",
+   "cls": "Healer",
+   "base": "Circle",
+   "line": "Shares the band's health out evenly, then mends.",
+   "fields": {"even": 1},
+   "rows": []
+  },
+  {
+   "id": "Ripple",
+   "cls": "Healer",
+   "base": "Circle",
+   "line": "The ring runs on over the enemies and sears them all.",
+   "fields": {"then": {"mult": 0.35, "element": "light"}},
+   "rows": []
+  },
+  {
+   "id": "Sunny Spot",
+   "cls": "Healer",
+   "base": "Circle",
+   "line": "Lights one rank's ground: mends yours, sears theirs.",
+   "fields": {"ground": "light", "ground_t": 3, "ground_x": 0.15},
+   "rows": []
+  },
+  {
+   "id": "Not Yet",
+   "cls": "Healer",
+   "base": "Ward",
+   "line": "Its wounds wait a turn. Fell their maker and they go.",
+   "fields": {"hold": 0.5, "turns": 2},
+   "rows": []
+  },
+  {
+   "id": "Soak",
+   "cls": "Healer",
+   "base": "Ward",
+   "line": "Half of what it stops comes back as health.",
+   "fields": {"soak": 0.5},
+   "rows": []
+  },
+  {
+   "id": "Brave Face",
+   "cls": "Healer",
+   "base": "Ward",
+   "line": "While it holds, the bearer keeps the best of two dice.",
+   "fields": {"brave": 1},
+   "rows": []
+  },
+  {
+   "id": "Truce",
+   "cls": "Healer",
+   "base": "Sanctuary",
+   "line": "Enemies you leave alone leave you alone.",
+   "fields": {"turns": 1},
+   "rows": [
+    {"when": "whole", "do": [{"verb": "cower", "who": "all"}]}]
+  },
+  {
+   "id": "Veil",
+   "cls": "Healer",
+   "base": "Sanctuary",
+   "line": "Hides one rank: no blow finds it.",
+   "fields": {"stance": "veil", "haven": 1, "area": "rank", "turns": 2},
+   "rows": []
+  },
+  {
+   "id": "Shared Burden",
+   "cls": "Healer",
+   "base": "Sanctuary",
+   "line": "Every blow is split among the whole band and the light.",
+   "fields": {"stance": "shared", "stance_x": 1, "haven": 1, "turns": 2},
+   "rows": []
+  },
+  {
+   "id": "Undying Light",
+   "cls": "Healer",
+   "base": "Revival",
+   "line": "For three turns nobody can fall below 1.",
+   "fields": {"stance": "undying", "turns": 3},
+   "rows": []
+  },
+  {
+   "id": "New Friend",
+   "cls": "Healer",
+   "base": "Revival",
+   "line": "The last enemy that fell fights for you.",
+   "fields": {"leaves": {"what": "friend", "turns": 3, "x": 0.5}},
+   "rows": []
+  },
+  {
+   "id": "Noon",
+   "cls": "Healer",
+   "base": "Revival",
+   "line": "Half of what it mends, it sears off your enemies.",
+   "fields": {"sears": 0.5},
+   "rows": []
+  },
+  {
+   "id": "Bullseye",
+   "cls": "Ranger",
+   "base": "Aimed Shot",
+   "line": "Each shot in a row at the same enemy crits more easily.",
+   "fields": {"rings": 4},
+   "rows": []
+  },
+  {
+   "id": "Long Shot",
+   "cls": "Ranger",
+   "base": "Aimed Shot",
+   "line": "The high half of the die crits. The low half misses.",
+   "fields": {"read": "halves"},
+   "rows": []
+  },
+  {
+   "id": "Ricochet",
+   "cls": "Ranger",
+   "base": "Aimed Shot",
+   "line": "A miss or a graze flies on to another, with a new die.",
+   "fields": {},
+   "rows": [
+    {"when": "miss", "do": [{"verb": "again", "who": "another", "max": 3}]},
+    {"when": "graze", "do": [{"verb": "again", "who": "another", "max": 3}]},
+    {"when": "miss", "if": {"alone": true, "once": "cast"}, "do": [{"verb": "again", "x": 0.5}]}]
+  },
+  {
+   "id": "Harpoon",
+   "cls": "Ranger",
+   "base": "Pinning Shot",
+   "line": "Drags one out of the back rank, within reach of blades.",
+   "fields": {"kw": null},
+   "rows": [
+    {"when": "hit", "do": [{"verb": "pull", "big": [{"verb": "status", "s": "stagger", "turns": 1}], "alone": [{"verb": "status", "s": "stagger", "turns": 1, "ward": 1}]}]}]
+  },
+  {
+   "id": "Pitfall",
+   "cls": "Ranger",
+   "base": "Pinning Shot",
+   "line": "Digs a pit before your band. The first to charge falls in.",
+   "fields": {"kind": "snare", "mult": 0, "kw": null, "target": "self", "reach": null, "leaves": {"what": "snare", "turns": 3, "n": 1, "x": 0.9}},
+   "rows": []
+  },
+  {
+   "id": "Dead Last",
+   "cls": "Ranger",
+   "base": "Pinning Shot",
+   "line": "Nails it to the end of the turn order. It acts last.",
+   "fields": {},
+   "rows": [
+    {"when": "lands", "do": [{"verb": "last"}]}]
+  },
+  {
+   "id": "Long Rain",
+   "cls": "Ranger",
+   "base": "Arrow Rain",
+   "line": "It goes on raining on that rank for three turns.",
+   "fields": {"lasts": 2, "lasts_x": 0.33},
+   "rows": []
+  },
+  {
+   "id": "Borrowed Fire",
+   "cls": "Ranger",
+   "base": "Arrow Rain",
+   "line": "The arrows carry the last spell your band cast.",
+   "fields": {"element": "borrowed", "kw": "borrowed"},
+   "rows": []
+  },
+  {
+   "id": "Pincushion",
+   "cls": "Ranger",
+   "base": "Arrow Rain",
+   "line": "One enemy. As many arrows hit it as the die shows.",
+   "fields": {"target": "one", "area": null, "mult": 0.145, "read": "count"},
+   "rows": []
+  },
+  {
+   "id": "Pack Hunt",
+   "cls": "Ranger",
+   "base": "Quarry",
+   "line": "Each time an ally hits it, she shoots it too.",
+   "fields": {"mark": "pack", "mult": 1.0},
+   "rows": []
+  },
+  {
+   "id": "Blood Trail",
+   "cls": "Ranger",
+   "base": "Quarry",
+   "line": "Whoever strikes it gets mana back.",
+   "fields": {"mark": "trail"},
+   "rows": []
+  },
+  {
+   "id": "Bounty",
+   "cls": "Ranger",
+   "base": "Quarry",
+   "line": "Whoever fells it gets a flip back.",
+   "fields": {"mark": "bounty"},
+   "rows": []
+  },
+  {
+   "id": "There and Back",
+   "cls": "Ranger",
+   "base": "Piercing Shot",
+   "line": "It flies back too, and on the way back the die turns over.",
+   "fields": {"mult": 0.9, "passes": 2},
+   "rows": []
+  },
+  {
+   "id": "Skewer",
+   "cls": "Ranger",
+   "base": "Piercing Shot",
+   "line": "Nails two together. Half of what hits one hits the other.",
+   "fields": {},
+   "rows": [
+    {"when": "whole", "do": [{"verb": "link", "x": 0.5}]}]
+  },
+  {
+   "id": "Stormshaft",
+   "cls": "Ranger",
+   "base": "Piercing Shot",
+   "line": "The next ally to hit it calls lightning on its whole rank.",
+   "fields": {},
+   "rows": [
+    {"when": "whole", "do": [{"verb": "shaft", "x": 0.5}]}]
+  },
+  {
+   "id": "Night Watch",
+   "cls": "Ranger",
+   "base": "Skyfall",
+   "line": "Night falls. Until her next turn, whoever moves is shot.",
+   "fields": {"kind": "watch", "mult": 1.2, "target": "self", "leaves": {"what": "watch", "turns": 1, "n": 1, "x": 1.0}},
+   "rows": []
+  },
+  {
+   "id": "Every Arrow",
+   "cls": "Ranger",
+   "base": "Skyfall",
+   "line": "Falls on all. Every arrow already in them strikes again.",
+   "fields": {},
+   "rows": [
+    {"when": "lands", "do": [{"verb": "harm", "x": 0.15, "of": "arrows"}]}]
+  }
+ ],
+ "cards": [
+  {
+   "id": "Twin Flame",
+   "cls": "Mage",
+   "tag": "fire",
+   "cap": 3,
+   "on": ["Fireball"],
+   "steps": ["Fireball throws a second bolt, for half", "The second bolt strikes in full", "A third bolt, for half"],
+   "mods": [
+    {"key": "extra@Fireball", "set": [[0.5], [1.0], [1.0, 0.5]]}],
+   "rows": []
+  },
+  {
+   "id": "Blast",
+   "cls": "Mage",
+   "tag": "fire",
+   "cap": 3,
+   "on": ["Fireball", "Frost Bolt"],
+   "steps": ["The enemy beside your target takes half", "Its whole rank takes half", "The splash carries the status too"],
+   "mods": [
+    {"key": "splash@Fireball", "set": [0.5, 0.5, 0.5]},
+    {"key": "splash_to@Fireball", "set": ["beside", "rank", "rank"]},
+    {"key": "splash_kw@Fireball", "set": [0, 0, 1]},
+    {"key": "splash@Frost Bolt", "set": [0.5, 0.5, 0.5]},
+    {"key": "splash_to@Frost Bolt", "set": ["beside", "rank", "rank"]},
+    {"key": "splash_kw@Frost Bolt", "set": [0, 0, 1]}],
+   "rows": [],
+   "as": {"Meteor": {"mods": [{"key": "splash_to@Fireball", "set": ["all", "all", "all"]}, {"key": "ground_both@Fireball", "set": [0, 1, 1]}, {"key": "kw@Fireball", "set": [null, null, "burn"]}, {"key": "splash_kw@Fireball", "set": [0, 0, 1]}]}, "Ember Swarm": {"mods": [{"key": "splash@Fireball", "set": [0.5, 0.5, 0.5]}, {"key": "splash_to@Fireball", "set": ["beside", "rank", "rank"]}], "rows": [{"when": "lands", "faces": "pair", "if": {"splash": true}, "do": [{"verb": "status", "s": "burn", "turns": 2}], "from": 3}]}, "Black Ice": {"mods": [{"key": "splash@Frost Bolt", "set": [0.5, 0.5, 0.5]}, {"key": "splash_to@Frost Bolt", "set": ["beside", "rank", "rank"]}, {"key": "ground_both@Frost Bolt", "set": [0, 1, 1]}, {"key": "splash_kw@Frost Bolt", "set": [0, 0, "chill"]}]}, "Ice Coffin": {"mods": [{"key": "splash@Frost Bolt", "set": [0.5, 0.5, 0.5]}, {"key": "splash_to@Frost Bolt", "set": ["beside", "rank", "rank"]}, {"key": "splash_kw@Frost Bolt", "set": [0, 0, "chill"]}]}}
+  },
+  {
+   "id": "Spreading Fire",
+   "cls": "Mage",
+   "tag": "fire",
+   "cap": 3,
+   "of": {"lays": "burn"},
+   "steps": ["A burning enemy falls: its Burn jumps on", "It jumps to its whole rank", "And bites at once where it lands"],
+   "mods": [],
+   "rows": [
+    {"when": "falls", "if": {"tgt_status": "burn", "mine": true}, "do": [{"verb": "spread", "turns": 2, "who": "next"}], "to": 1},
+    {"when": "falls", "if": {"tgt_status": "burn", "mine": true}, "do": [{"verb": "spread", "turns": 2, "who": "nearrank"}], "from": 2},
+    {"when": "falls", "if": {"tgt_status": "burn", "mine": true}, "do": [{"verb": "tick", "who": "nearrank"}], "from": 3}]
+  },
+  {
+   "id": "Long Burn",
+   "cls": "Mage",
+   "tag": "fire",
+   "cap": 3,
+   "of": {"lays": "burn"},
+   "steps": ["Burn lasts a turn longer", "Burn on Burn stacks, up to two flames", "Up to three flames"],
+   "mods": [
+    {"key": "turns@kw:burn", "add": [1, 1, 1]},
+    {"key": "BURN_MORE", "set": [1, 1, 1]},
+    {"key": "BURN_FLAMES", "set": [1, 2, 3]},
+    {"key": "ground_t@ground:fire", "add": [1, 1, 1]}],
+   "rows": []
+  },
+  {
+   "id": "Frozen Die",
+   "cls": "Mage",
+   "tag": "ice",
+   "cap": 3,
+   "on": ["Frost Bolt"],
+   "steps": ["You see the next roll of whoever you chill", "You may take that die for your own roll", "Or hand it to an ally"],
+   "mods": [
+    {"key": "HELD_DIE", "set": [1, 2, 3]}],
+   "rows": [],
+   "as": {"Ice Coffin": {"rows": [{"when": "lands", "do": [{"verb": "hold_die"}]}]}, "Black Ice": {"rows": [{"when": "whole", "do": [{"verb": "hold_die"}, {"verb": "hold_die", "who": "rank"}]}]}}
+  },
+  {
+   "id": "Quickstone",
+   "cls": "Mage",
+   "tag": "stone",
+   "cap": 3,
+   "on": ["Earth Armor"],
+   "steps": ["Earth Armor is quick once a fight", "Twice a fight", "Cast so, it covers you too, at half"],
+   "mods": [
+    {"key": "quick@Earth Armor", "set": [1, 2, 2]},
+    {"key": "QUICK_SELF", "set": [0, 0, 1]}],
+   "rows": []
+  },
+  {
+   "id": "Echo",
+   "cls": "Mage",
+   "tag": "arcane",
+   "cap": 3,
+   "of": {"react": "Afterglow"},
+   "steps": ["Afterglow strikes a second enemy too", "It carries the spell's status", "It fires on a 1, 2 or 3 as well"],
+   "mods": [
+    {"key": "ECHO_MORE", "set": [1, 1, 1]},
+    {"key": "ECHO_KW", "set": [0, 1, 1]},
+    {"key": "ECHO_LOW", "set": [0, 0, 3]}],
+   "rows": []
+  },
+  {
+   "id": "Odds and Evens",
+   "cls": "Mage",
+   "tag": "arcane",
+   "cap": 3,
+   "steps": ["Your Strike burns on even, chills on odd", "The one beside it gets the other", "Your Strike throws two bolts"],
+   "mods": [
+    {"key": "extra@Strike", "set": [null, null, [0.5]]}],
+   "rows": [
+    {"when": "hit", "faces": "even", "if": {"skill": ["Strike"]}, "do": [{"verb": "status", "s": "burn", "turns": 2}]},
+    {"when": "hit", "faces": "odd", "if": {"skill": ["Strike"]}, "do": [{"verb": "status", "s": "chill", "turns": 2}]},
+    {"when": "hit", "if": {"skill": ["Strike"]}, "do": [{"verb": "status", "s": "other", "turns": 2, "who": "beside"}], "from": 2}]
+  },
+  {
+   "id": "Lucky Number",
+   "cls": "Mage",
+   "tag": "arcane",
+   "cap": 3,
+   "steps": ["Your number on a hero's die: a free bolt", "An enemy's die counts too", "The faces beside it are lucky too"],
+   "mods": [
+    {"key": "LUCKY", "set": [1, 2, 3]}],
+   "rows": []
+  },
+  {
+   "id": "Overdraw",
+   "cls": "Mage",
+   "tag": "arcane",
+   "cap": 3,
+   "steps": ["Once a fight, pay for a spell with health", "As often as you dare", "Paid in health, it keeps the higher die"],
+   "mods": [
+    {"key": "OVERDRAW", "set": [1, 2, 3]}],
+   "rows": []
+  },
+  {
+   "id": "Painted Die",
+   "cls": "Warrior",
+   "tag": "die",
+   "cap": 3,
+   "on": ["Heavy Blow"],
+   "steps": ["Heavy Blow, low die: the ground bursts", "High die: it Staggers", "A die between: its mana comes back"],
+   "mods": [],
+   "rows": [
+    {"when": "any", "faces": [1, 7], "if": {"skill": ["Heavy Blow"]}, "do": [{"verb": "harm", "x": 0.25, "of": "full"}, {"verb": "harm", "x": 0.25, "of": "full", "who": "rank"}]},
+    {"when": "hit", "faces": [15, 20], "if": {"skill": ["Heavy Blow"]}, "do": [{"verb": "status", "s": "stagger", "turns": 1}], "from": 2},
+    {"when": "any", "faces": [8, 14], "if": {"skill": ["Heavy Blow"]}, "do": [{"verb": "mana", "x": 1.0}], "from": 3}]
+  },
+  {
+   "id": "Torn Ground",
+   "cls": "Warrior",
+   "tag": "blade",
+   "cap": 3,
+   "on": ["Cleave"],
+   "steps": ["Cleave hurls a stone at one behind", "Stones hit the whole rank behind", "The stones Stagger where they hit hard"],
+   "mods": [
+    {"key": "splash@Cleave", "set": [0.5, 0.5, 0.5]},
+    {"key": "splash_to@Cleave", "set": ["behind", "other", "other"]},
+    {"key": "splash_kw@Cleave", "set": [0, 0, "stagger"]}],
+   "rows": [
+    {"when": "lands", "if": {"skill": ["Cleave"], "no_back": true, "once": "cast"}, "do": [{"verb": "harm", "x": 0.5}]}],
+   "as": {"Red Harvest": {"rows": [{"when": "lands", "if": {"skill": ["Cleave"], "no_back": true, "once": "cast"}, "do": [{"verb": "harm", "x": 0.5}]}, {"when": "hit", "if": {"skill": ["Cleave"], "splash": true}, "do": [{"verb": "reap", "x": 0.5}]}]}, "Cross Cut": {"mods": [], "rows": [{"when": "lands", "if": {"skill": ["Cleave"], "no_back": true}, "do": [{"verb": "harm", "x": 0.5}]}, {"when": "lands", "if": {"skill": ["Cleave"]}, "do": [{"verb": "harm", "x": 0.5, "who": "behind"}], "to": 1}, {"when": "lands", "if": {"skill": ["Cleave"]}, "do": [{"verb": "harm", "x": 0.5, "who": "otherrank"}], "from": 2}, {"when": "hit", "if": {"skill": ["Cleave"]}, "do": [{"verb": "status", "s": "stagger", "turns": 1, "who": "otherrank", "ward": 1}], "from": 3}]}}
+  },
+  {
+   "id": "Aftershock",
+   "cls": "Warrior",
+   "tag": "earth",
+   "cap": 3,
+   "on": ["Shatter"],
+   "steps": ["Shatter strikes again next turn, for half", "The aftershock hits its neighbour too", "It comes again for as long as it hits"],
+   "mods": [
+    {"key": "shock@Shatter", "set": [0.5, 0.5, 0.5]},
+    {"key": "shock_side@Shatter", "set": [0, 1, 2]}],
+   "rows": []
+  },
+  {
+   "id": "Tag Team",
+   "cls": "Warrior",
+   "tag": "storm",
+   "cap": 3,
+   "on": ["Shatter", "Sunder"],
+   "steps": ["A reaction you set off costs no mana", "Who set it up adds a d6 to its next roll", "The ill it used stays on the enemy"],
+   "mods": [
+    {"key": "KEEP_ILL", "set": [0, 0, 1]}],
+   "rows": [
+    {"when": "combo", "if": {"once": "cast"}, "do": [{"verb": "mana", "x": 1.0}]},
+    {"when": "combo", "do": [{"verb": "owe", "n": 6, "who": "layer"}], "from": 2}]
+  },
+  {
+   "id": "Never Twice",
+   "cls": "Warrior",
+   "tag": "die",
+   "cap": 3,
+   "steps": ["A miss turns three faces gold: they crit", "A graze turns its own face gold too", "Gold stays until the next camp"],
+   "mods": [
+    {"key": "GOLD", "set": [1, 2, 3]}],
+   "rows": []
+  },
+  {
+   "id": "Crowd Pleaser",
+   "cls": "Warrior",
+   "tag": "fury",
+   "cap": 3,
+   "steps": ["Your crit: each ally adds a d4 next roll", "It fills your Signature by a quarter too", "Felling an enemy counts as a crit for this"],
+   "mods": [],
+   "rows": [
+    {"when": "crit", "if": {"once": "cast", "same": "cheer"}, "do": [{"verb": "owe", "n": 4, "who": "allies"}], "to": 1},
+    {"when": "crit", "if": {"once": "cast", "same": "cheer"}, "do": [{"verb": "owe", "n": 4, "who": "allies"}, {"verb": "sig", "n": 25}], "from": 2},
+    {"when": "kill", "if": {"once": "cast", "same": "cheer"}, "do": [{"verb": "owe", "n": 4, "who": "allies"}, {"verb": "sig", "n": 25}], "from": 3}]
+  },
+  {
+   "id": "Riposte",
+   "cls": "Warrior",
+   "tag": "guard",
+   "cap": 3,
+   "of": {"react": "Payback"},
+   "steps": ["Payback also answers for your neighbour", "It answers twice a round", "It reaches either rank"],
+   "mods": [
+    {"key": "PAYBACK_BESIDE", "set": [1, 1, 1]},
+    {"key": "PAYBACK_COUNT", "set": [1, 2, 2]},
+    {"key": "PAYBACK_REACH", "set": [0, 0, 1]}],
+   "rows": []
+  },
+  {
+   "id": "Hot Blood",
+   "cls": "Warrior",
+   "tag": "fury",
+   "cap": 3,
+   "of": {"power": "Onrush"},
+   "steps": ["An Onrush that fells one is not used up", "Its kill gives you a third action", "And one more, for as long as they fall"],
+   "mods": [
+    {"key": "HOT_BLOOD", "set": [1, 2, 3]}],
+   "rows": []
+  },
+  {
+   "id": "Last Straw",
+   "cls": "Warrior",
+   "tag": "fury",
+   "cap": 3,
+   "steps": ["Brought under half health, you act at once", "Half of what you deal then mends you", "Once more, when you are nearly down"],
+   "mods": [
+    {"key": "LAST_STRAW", "set": [1, 2, 3]}],
+   "rows": []
+  },
+  {
+   "id": "One-Two",
+   "cls": "Warrior",
+   "tag": "blade",
+   "cap": 3,
+   "steps": ["After a spell, your Strike swings twice", "After a Strike, your spell costs half", "The fourth beat in a row is a crit"],
+   "mods": [
+    {"key": "BEATS", "set": [1, 2, 3]}],
+   "rows": []
+  },
+  {
+   "id": "Ringing Blow",
+   "cls": "Tank",
+   "tag": "shield",
+   "cap": 3,
+   "on": ["Shield Bash"],
+   "steps": ["Bash rings on to the enemy beside it", "It rings through the whole rank", "Whoever it rings is Buffeted too"],
+   "mods": [],
+   "rows": [
+    {"when": "hit", "if": {"skill": ["Shield Bash"]}, "do": [{"verb": "status", "s": "stagger", "turns": 1, "who": "beside", "ward": 1}], "to": 1},
+    {"when": "hit", "if": {"skill": ["Shield Bash"]}, "do": [{"verb": "status", "s": "stagger", "turns": 1, "who": "rank", "ward": 1}], "from": 2},
+    {"when": "hit", "if": {"skill": ["Shield Bash"]}, "do": [{"verb": "status", "s": "buffet", "turns": 2, "who": "rank", "ward": 1}], "from": 3}]
+  },
+  {
+   "id": "Loud Voice",
+   "cls": "Tank",
+   "tag": "taunt",
+   "cap": 3,
+   "on": ["Taunt"],
+   "steps": ["Taunt holds them a turn longer", "Blows on a rank come at you alone too", "Whoever strikes at you is Buffeted"],
+   "mods": [
+    {"key": "turns@Taunt", "add": [1, 1, 1]},
+    {"key": "TAUNT_RANKS", "set": [0, 1, 1]}],
+   "rows": [
+    {"when": "struck", "if": {"taunts": true}, "do": [{"verb": "status", "s": "buffet", "turns": 2}], "from": 3},
+    {"when": "spared", "if": {"taunts": true}, "do": [{"verb": "status", "s": "buffet", "turns": 2}], "from": 3}],
+   "as": {"Red Rag": {"mods": [{"key": "taunts@Taunt", "set": [1, 1, 1]}, {"key": "TAUNT_RANKS", "set": [0, 1, 1]}]}}
+  },
+  {
+   "id": "Spiked Shield",
+   "cls": "Tank",
+   "tag": "shield",
+   "cap": 3,
+   "on": ["Bulwark"],
+   "steps": ["Once a round, Bash who hits your Bulwark", "Bash everyone who hits it", "Archers and casters get it too"],
+   "mods": [],
+   "rows": [
+    {"when": "struck", "if": {"shield_took": true, "once": "round"}, "do": [{"verb": "strike", "who": "self", "skill": "Shield Bash", "at": "foe"}], "to": 1},
+    {"when": "struck", "if": {"shield_took": true}, "do": [{"verb": "strike", "who": "self", "skill": "Shield Bash", "at": "foe"}], "from": 2, "to": 2},
+    {"when": "struck", "if": {"shield_took": true}, "do": [{"verb": "strike", "who": "self", "skill": "Shield Bash", "at": "foe", "reach": "thrown"}], "from": 3}]
+  },
+  {
+   "id": "Loose Stones",
+   "cls": "Tank",
+   "tag": "shield",
+   "cap": 3,
+   "on": ["Slam"],
+   "steps": ["A Slam that hits leaves you a loose stone", "You start each fight with one", "A stone that breaks flies at its sender"],
+   "mods": [
+    {"key": "STONES", "set": [0, 1, 1]}],
+   "rows": [
+    {"when": "hit", "if": {"skill": ["Slam"], "once": "cast"}, "do": [{"verb": "stone", "who": "self"}]},
+    {"when": "stone", "do": [{"verb": "strike", "who": "self", "at": "foe", "element": "earth", "reach": "thrown"}], "from": 3}]
+  },
+  {
+   "id": "Close Ranks",
+   "cls": "Tank",
+   "tag": "guard",
+   "cap": 3,
+   "on": ["Hold the Line"],
+   "steps": ["Roll two dice for the wall, keep the best", "Behind it each of you gets mana back", "The first to break on it is thrown back"],
+   "mods": [
+    {"key": "WALL_DICE", "set": [1, 1, 1]}],
+   "rows": [
+    {"when": "whole", "if": {"skill": ["Hold the Line"]}, "do": [{"verb": "mana", "who": "band", "x": 1.0, "of": "flow"}], "from": 2},
+    {"when": "spared", "if": {"closed": true, "once": "round", "same": "thrown back"}, "do": [{"verb": "shove", "big": [{"verb": "status", "s": "stagger", "turns": 1}], "alone": [{"verb": "status", "s": "stagger", "turns": 1}]}], "from": 3},
+    {"when": "ally_spared", "if": {"closed": true, "once": "round", "same": "thrown back"}, "do": [{"verb": "shove", "big": [{"verb": "status", "s": "stagger", "turns": 1}], "alone": [{"verb": "status", "s": "stagger", "turns": 1}]}], "from": 3}]
+  },
+  {
+   "id": "Goad",
+   "cls": "Tank",
+   "tag": "taunt",
+   "cap": 3,
+   "steps": ["Who your Strike hits must strike you next", "So must the enemy beside it", "Their blows at you keep the lower die"],
+   "mods": [
+    {"key": "GOAD_CLUMSY", "set": [0, 0, 1]}],
+   "rows": [
+    {"when": "hit", "if": {"skill": ["Strike"]}, "do": [{"verb": "goad"}]},
+    {"when": "hit", "if": {"skill": ["Strike"]}, "do": [{"verb": "goad", "who": "beside"}], "from": 2}]
+  },
+  {
+   "id": "Watchman",
+   "cls": "Tank",
+   "tag": "guard",
+   "cap": 3,
+   "of": {"react": "Step In"},
+   "steps": ["Step In covers two attacks a round", "It covers you as well", "If the covered blow misses, Bash its sender"],
+   "mods": [
+    {"key": "step_count", "add": [1, 1, 1]},
+    {"key": "STEP_SELF", "set": [0, 1, 1]}],
+   "rows": [
+    {"when": "react", "if": {"missed": true, "once": "round"}, "do": [{"verb": "strike", "who": "self", "skill": "Shield Bash", "at": "foe"}], "from": 3}]
+  },
+  {
+   "id": "Anchor",
+   "cls": "Tank",
+   "tag": "guard",
+   "cap": 3,
+   "steps": ["While you guard, your rank has your Armour", "So has your back rank, and your Ward too", "After a Guard your next blow has two dice"],
+   "mods": [
+    {"key": "GUARD_PHALANX", "set": [1, 2, 2]}],
+   "rows": [
+    {"when": "guard", "do": [{"verb": "keen", "who": "self"}], "from": 3}]
+  },
+  {
+   "id": "Shared Grit",
+   "cls": "Tank",
+   "tag": "guard",
+   "cap": 3,
+   "of": {"power": "Grit"},
+   "steps": ["Grit mends the ally beside you too", "It ends one ill on each it mends", "It mends your whole band"],
+   "mods": [],
+   "rows": [
+    {"when": "power", "do": [{"verb": "mend", "who": "neighbour", "x": 0.5, "of": "grit"}], "to": 1},
+    {"when": "power", "do": [{"verb": "mend", "who": "neighbour", "x": 0.5, "of": "grit", "cleanse": "one"}], "from": 2, "to": 2},
+    {"when": "power", "do": [{"verb": "mend", "who": "allies", "x": 0.5, "of": "grit", "cleanse": "one"}], "from": 3}]
+  },
+  {
+   "id": "Scarred Shield",
+   "cls": "Tank",
+   "tag": "shield",
+   "cap": 3,
+   "steps": ["A number that hit you can't hit you again", "Nor anyone else in your rank", "Nor any of your band"],
+   "mods": [
+    {"key": "SCARS", "set": [1, 2, 3]}],
+   "rows": [
+    {"when": "struck", "do": [{"verb": "scar", "who": "self"}]}]
+  },
+  {
+   "id": "Twin Mend",
+   "cls": "Healer",
+   "tag": "mend",
+   "cap": 3,
+   "on": ["Mend"],
+   "steps": ["The ally beside it is mended too, for half", "One ill leaves each ally it mends", "It reaches both neighbours, in full"],
+   "mods": [
+    {"key": "splash@Mend", "set": [0.5, 0.5, 1.0]},
+    {"key": "splash_n@Mend", "set": [1, 1, 2]},
+    {"key": "cleanse@Mend", "set": [null, "one", "one"]}],
+   "rows": []
+  },
+  {
+   "id": "Heads Up",
+   "cls": "Healer",
+   "tag": "mend",
+   "cap": 3,
+   "on": ["Mend"],
+   "steps": ["The next blow at whom you mend rolls low", "If it falls short, the striker is dazzled", "Your Circle and your Vigil warn them too"],
+   "mods": [
+    {"key": "WARY", "set": [1, 2, 3]}],
+   "rows": []
+  },
+  {
+   "id": "Radiance",
+   "cls": "Healer",
+   "tag": "light",
+   "cap": 3,
+   "on": ["Smite"],
+   "steps": ["A Smite that hits mends your most hurt", "It mends the two most hurt", "A crit mends the whole band"],
+   "mods": [],
+   "rows": [
+    {"when": "crit", "if": {"skill": ["Smite"], "once": "cast", "same": "radiance"}, "do": [{"verb": "mend", "who": "band", "x": 0.5}], "from": 3},
+    {"when": "hit", "if": {"skill": ["Smite"], "once": "cast", "same": "radiance"}, "do": [{"verb": "mend", "who": "hurt", "n": [1, 2, 2], "x": 0.5}]}]
+  },
+  {
+   "id": "Prism",
+   "cls": "Healer",
+   "tag": "light",
+   "cap": 3,
+   "steps": ["Smite crits a chilled enemy", "Smite topples a staggered enemy", "Your Strike sets off reactions too"],
+   "mods": [
+    {"key": "PRISM", "set": [1, 2, 3]}],
+   "rows": []
+  },
+  {
+   "id": "Layered Ward",
+   "cls": "Healer",
+   "tag": "ward",
+   "cap": 3,
+   "on": ["Ward"],
+   "steps": ["No ill can land on a warded ally", "What is left of it at the end mends", "Broken, half of it jumps to the most hurt"],
+   "mods": [
+    {"key": "stead@Ward", "set": [2, 2, 2]},
+    {"key": "leftover@Ward", "set": [0, 1, 1]},
+    {"key": "wander@Ward", "set": [0, 0, 0.5]}],
+   "rows": []
+  },
+  {
+   "id": "Long Vigil",
+   "cls": "Healer",
+   "tag": "mend",
+   "cap": 3,
+   "of": {"react": "Vigil"},
+   "steps": ["Vigil answers twice a round", "It also gives that ally a sidestep", "It wakes as soon as they are under half"],
+   "mods": [
+    {"key": "VIGIL_COUNT", "set": [2, 2, 2]},
+    {"key": "VIGIL_AT", "set": [null, null, 0.5]}],
+   "rows": [
+    {"when": "react", "do": [{"verb": "side", "who": "ally"}], "from": 2}]
+  },
+  {
+   "id": "No Bad Roll",
+   "cls": "Healer",
+   "tag": "fate",
+   "cap": 3,
+   "steps": ["A Strike that grazes mends your most hurt", "One that hits gives that ally a d4", "One that crits gives you back a flip"],
+   "mods": [],
+   "rows": [
+    {"when": "graze", "if": {"skill": ["Strike"]}, "do": [{"verb": "mend", "who": "hurt", "x": 0.5, "of": "magic"}]},
+    {"when": "hit", "if": {"skill": ["Strike"]}, "do": [{"verb": "owe", "n": 4, "who": "hurt_other"}], "from": 2},
+    {"when": "crit", "if": {"skill": ["Strike"]}, "do": [{"verb": "flip", "who": "self", "max": 2}], "from": 3}]
+  },
+  {
+   "id": "Long Dawn",
+   "cls": "Healer",
+   "tag": "light",
+   "cap": 3,
+   "of": {"power": "Daybreak"},
+   "steps": ["Daybreak is your quick action", "It also mends the whole band", "It hushes spells and arrows for a turn"],
+   "mods": [
+    {"key": "DAWN_QUICK", "set": [1, 1, 1]}],
+   "rows": [
+    {"when": "power", "do": [{"verb": "mend", "who": "band", "x": 0.6, "of": "magic"}], "from": 2},
+    {"when": "power", "do": [{"verb": "hush", "who": "all_hit"}], "from": 3}]
+  },
+  {
+   "id": "Fortune",
+   "cls": "Healer",
+   "tag": "fate",
+   "cap": 3,
+   "steps": ["One flip each fight is free", "You may flip an ally's die too", "And an enemy's, once a fight"],
+   "mods": [
+    {"key": "FLIP_FREE", "set": [1, 1, 1]},
+    {"key": "ALLY_FLIPS", "set": [0, 9, 9]},
+    {"key": "FOE_FLIP", "set": [0, 0, 1]}],
+   "rows": []
+  },
+  {
+   "id": "Herbalist",
+   "cls": "Healer",
+   "tag": "mend",
+   "cap": 3,
+   "steps": ["Throw an ally a potion as a quick action", "Or an enemy: it sears as much as it mends", "The first one each fight is not spent"],
+   "mods": [
+    {"key": "THROW_POTION", "set": [1, 2, 3]}],
+   "rows": []
+  },
+  {
+   "id": "Even Odds",
+   "cls": "Ranger",
+   "tag": "bow",
+   "cap": 3,
+   "on": ["Aimed Shot"],
+   "steps": ["An even die looses a second arrow, for half", "That arrow's even die looses another", "The arrows after the first strike in full"],
+   "mods": [],
+   "rows": [
+    {"when": "any", "faces": "even", "if": {"skill": ["Aimed Shot"]}, "do": [{"verb": "again", "who": "next", "x": [0.5, 0.5, 1.0], "max": [1, 4, 4]}]}],
+   "as": {"Bullseye": {"rows": [{"when": "any", "faces": "even", "if": {"skill": ["Aimed Shot"]}, "do": [{"verb": "again", "x": [0.5, 0.5, 1.0], "max": [1, 4, 4]}]}]}}
+  },
+  {
+   "id": "Barbed Heads",
+   "cls": "Ranger",
+   "tag": "bleed",
+   "cap": 3,
+   "on": ["Pinning Shot", "Piercing Shot"],
+   "steps": ["Pinning Shot: it bleeds when it attacks", "Piercing Shot's arrows are barbed too", "Barbs add up, three to a body"],
+   "mods": [],
+   "rows": [
+    {"when": "hit", "if": {"skill": ["Pinning Shot"]}, "do": [{"verb": "barb", "x": 0.3, "max": [1, 1, 3]}]},
+    {"when": "hit", "if": {"skill": ["Piercing Shot"]}, "do": [{"verb": "barb", "x": 0.3, "max": [1, 1, 3]}], "from": 2},
+    {"when": "sprung", "do": [{"verb": "barb", "x": 0.3, "max": [1, 1, 3]}]}]
+  },
+  {
+   "id": "Cloudburst",
+   "cls": "Ranger",
+   "tag": "rain",
+   "cap": 3,
+   "on": ["Arrow Rain"],
+   "steps": ["Half the rain falls on the other rank too", "An enemy alone in its rank is hit twice", "Her next shot after it costs no mana"],
+   "mods": [
+    {"key": "splash@Arrow Rain", "set": [0.5, 0.5, 0.5]},
+    {"key": "splash_to@Arrow Rain", "set": ["other", "other", "other"]},
+    {"key": "splash_kw@Arrow Rain", "set": [1, 1, 1]}],
+   "rows": [
+    {"when": "any", "if": {"skill": ["Arrow Rain"], "lone_rank": true}, "do": [{"verb": "again", "solo": 1}], "from": 2},
+    {"when": "whole", "if": {"skill": ["Arrow Rain"]}, "do": [{"verb": "free"}], "from": 3}],
+   "as": {"Pincushion": {"mods": [{"key": "splash@Arrow Rain", "set": [0.5, 0.5, 0.5]}, {"key": "splash_to@Arrow Rain", "set": ["all", "all", "all"]}, {"key": "splash_n@Arrow Rain", "set": [1, 1, 1]}]}}
+  },
+  {
+   "id": "Open Season",
+   "cls": "Ranger",
+   "tag": "hunt",
+   "cap": 3,
+   "on": ["Quarry"],
+   "steps": ["Quarry marks the one beside it too", "When one falls, its mark jumps on", "Each fight starts with a quarry marked"],
+   "mods": [
+    {"key": "MARK_COUNT", "set": [2, 2, 2]},
+    {"key": "MARK_JUMPS", "set": [0, 1, 1]},
+    {"key": "MARK_OPENS", "set": [0, 0, 1]}],
+   "rows": []
+  },
+  {
+   "id": "Warning Shot",
+   "cls": "Ranger",
+   "tag": "watch",
+   "cap": 3,
+   "steps": ["Hit one aiming at your back: it staggers", "A graze is warning enough", "And its blow turns to your front rank"],
+   "mods": [],
+   "rows": [
+    {"when": "hit", "if": {"reach": "arrow", "tgt_aims": "back"}, "do": [{"verb": "status", "s": "stagger", "turns": 1}], "to": 1},
+    {"when": "lands", "if": {"reach": "arrow", "tgt_aims": "back"}, "do": [{"verb": "status", "s": "stagger", "turns": 1}], "from": 2},
+    {"when": "lands", "if": {"reach": "arrow", "tgt_aims": "back"}, "do": [{"verb": "turn_front"}], "from": 3}]
+  },
+  {
+   "id": "Swift Nock",
+   "cls": "Ranger",
+   "tag": "hunt",
+   "cap": 3,
+   "of": {"react": "Follow Shot"},
+   "steps": ["Follow Shot also answers an ally's kill", "It answers twice a round", "A Follow Shot that kills calls another"],
+   "mods": [
+    {"key": "FOLLOW_KILLS", "set": [1, 1, 1]},
+    {"key": "FOLLOW_COUNT", "set": [1, 2, 2]},
+    {"key": "FOLLOW_CHAIN", "set": [0, 0, 1]}],
+   "rows": []
+  },
+  {
+   "id": "Both Dice",
+   "cls": "Ranger",
+   "tag": "fate",
+   "cap": 3,
+   "of": {"power": "Steady"},
+   "steps": ["On Steady the lower die is an arrow too", "So it is whenever she rolls two dice", "If both hit, Steady's use comes back"],
+   "mods": [
+    {"key": "BOTH_DICE", "set": [1, 2, 3]}],
+   "rows": []
+  },
+  {
+   "id": "Next Time",
+   "cls": "Ranger",
+   "tag": "mana",
+   "cap": 3,
+   "steps": ["A shot that misses costs no mana", "After a miss her next shot rolls two dice", "A graze counts as a miss for this"],
+   "mods": [
+    {"key": "NEXT_TIME", "set": [1, 2, 3]}],
+   "rows": []
+  },
+  {
+   "id": "Light Feet",
+   "cls": "Ranger",
+   "tag": "feet",
+   "cap": 3,
+   "steps": ["When she sidesteps, she shoots back", "Then no one aims at her till her next turn", "Her sidestep can save an ally beside her"],
+   "mods": [
+    {"key": "LIGHT_FEET", "set": [1, 2, 3]}],
+   "rows": [
+    {"when": "sidestep", "do": [{"verb": "strike", "who": "self", "at": "foe"}]}]
+  },
+  {
+   "id": "Opening Shot",
+   "cls": "Ranger",
+   "tag": "bow",
+   "cap": 3,
+   "steps": ["Her Strike crits an enemy nobody has hurt", "So does any shot of hers that hits it", "Each fight opens with a free Strike"],
+   "mods": [
+    {"key": "OPENING", "set": [0, 0, 1]}],
+   "rows": [
+    {"when": "hit", "if": {"skill": ["Strike"], "tgt_full": true}, "do": [{"verb": "crit"}], "to": 1},
+    {"when": "hit", "if": {"reach": "arrow", "tgt_full": true}, "do": [{"verb": "crit"}], "from": 2}]
+  }
+ ],
+ "knots": [
+  {
+   "id": "Steam Burst",
+   "cls": "Mage",
+   "needs": ["Odds and Evens", "Long Burn"],
+   "steps": ["Strike fire and frost at once: it is hurled"],
+   "mods": [],
+   "rows": [
+    {"when": "hit", "if": {"tgt_status": ["burn", "chill"]}, "do": [{"verb": "end", "s": ["burn", "chill"]}, {"verb": "hurl", "big": [{"verb": "status", "s": "stagger", "turns": 1}], "alone": [{"verb": "status", "s": "stagger", "turns": 1}]}]}]
+  },
+  {
+   "id": "Jackpot",
+   "cls": "Mage",
+   "needs": ["Lucky Number", "Echo"],
+   "steps": ["Roll it yourself: the spell is cast again"],
+   "mods": [
+    {"key": "LUCKY_SPELL", "set": [1]}],
+   "rows": []
+  },
+  {
+   "id": "Stone Blood",
+   "cls": "Mage",
+   "needs": ["Overdraw", "Quickstone"],
+   "steps": ["Health you pay stands round you as stone"],
+   "mods": [
+    {"key": "STONE_BLOOD", "set": [2.0]}],
+   "rows": []
+  },
+  {
+   "id": "Counterweight",
+   "cls": "Warrior",
+   "needs": ["Riposte", "Painted Die"],
+   "steps": ["Your Payback is your Heavy Blow"],
+   "mods": [
+    {"key": "PAYBACK_HEAVY", "set": [1]}],
+   "rows": []
+  },
+  {
+   "id": "Unbroken",
+   "cls": "Warrior",
+   "needs": ["Hot Blood", "Last Straw"],
+   "steps": ["When you snap, it is a free Onrush"],
+   "mods": [
+    {"key": "LAST_RUSH", "set": [1]}],
+   "rows": []
+  },
+  {
+   "id": "Pass It On",
+   "cls": "Warrior",
+   "needs": ["Never Twice", "Crowd Pleaser"],
+   "steps": ["Your last gold faces crit for all the band"],
+   "mods": [
+    {"key": "GOLD_SHARED", "set": [1]}],
+   "rows": []
+  },
+  {
+   "id": "Old Scars",
+   "cls": "Tank",
+   "needs": ["Scarred Shield", "Spiked Shield"],
+   "steps": ["A scarred number that comes up gets a Bash"],
+   "mods": [],
+   "rows": [
+    {"when": "spared", "if": {"scar": true}, "do": [{"verb": "strike", "who": "self", "skill": "Shield Bash", "at": "foe"}]},
+    {"when": "ally_spared", "if": {"scar": true}, "do": [{"verb": "strike", "who": "self", "skill": "Shield Bash", "at": "foe"}]}]
+  },
+  {
+   "id": "Come On, Then",
+   "cls": "Tank",
+   "needs": ["Goad", "Anchor"],
+   "steps": ["A goaded enemy that misses your Guard falls"],
+   "mods": [],
+   "rows": [
+    {"when": "spared", "if": {"missed": true, "goaded": true, "guards": true}, "do": [{"verb": "skip"}]}]
+  },
+  {
+   "id": "Rockfall",
+   "cls": "Tank",
+   "needs": ["Loose Stones", "Ringing Blow"],
+   "steps": ["A Bash can throw all your stones as well"],
+   "mods": [],
+   "rows": [
+    {"when": "whole", "if": {"skill": ["Shield Bash"]}, "do": [{"verb": "rockfall", "x": 0.5}]}]
+  },
+  {
+   "id": "Spillover",
+   "cls": "Healer",
+   "needs": ["Twin Mend", "Layered Ward"],
+   "steps": ["What you mend past full becomes a shield."],
+   "mods": [
+    {"key": "OVERHEAL_SHIELD", "set": [0.2]}],
+   "rows": []
+  },
+  {
+   "id": "Rainbow",
+   "cls": "Healer",
+   "needs": ["Prism", "Radiance"],
+   "steps": ["Each reaction of yours mends the whole band"],
+   "mods": [],
+   "rows": [
+    {"when": "combo", "if": {"once": "cast"}, "do": [{"verb": "mend", "who": "band", "x": 0.4, "of": "magic"}]}]
+  },
+  {
+   "id": "Keep the Change",
+   "cls": "Healer",
+   "needs": ["Fortune", "No Bad Roll"],
+   "steps": ["A low die you flip is an enemy's next roll"],
+   "mods": [
+    {"key": "FLIP_FATE", "set": [1]}],
+   "rows": []
+  },
+  {
+   "id": "Odd and Even",
+   "cls": "Ranger",
+   "needs": ["Even Odds", "Next Time"],
+   "steps": ["An odd die on Aimed Shot costs no mana"],
+   "mods": [],
+   "rows": [
+    {"when": "whole", "faces": "odd", "if": {"skill": ["Aimed Shot"]}, "do": [{"verb": "mana", "x": 1.0}]}]
+  },
+  {
+   "id": "Marked Prey",
+   "cls": "Ranger",
+   "needs": ["Open Season", "Swift Nock"],
+   "steps": ["A crit on your quarry calls a Follow Shot"],
+   "mods": [
+    {"key": "FOLLOW_CRIT", "set": [1]}],
+   "rows": []
+  },
+  {
+   "id": "Thorn Rain",
+   "cls": "Ranger",
+   "needs": ["Barbed Heads", "Cloudburst"],
+   "steps": ["Arrow Rain's arrows are barbed too"],
+   "mods": [],
+   "rows": [
+    {"when": "hit", "if": {"skill": ["Arrow Rain"]}, "do": [{"verb": "barb", "x": 0.3, "max": [3]}]}]
+  }
+ ],
+ "trophies": [
+  {
+   "id": "Zombie",
+   "name": "Grave Grip",
+   "line": "The first blow that would fell you leaves you at 1.",
+   "mods": [
+    {"key": "CLING", "set": [1]}]
+  },
+  {
+   "id": "Ghoul",
+   "name": "Numbing Claw",
+   "line": "The first enemy you hit strikes next with bare hands.",
+   "rows": [
+    {"when": "hit", "if": {"once": "fight"}, "do": [{"verb": "disarm", "x": 0.5}]}]
+  },
+  {
+   "id": "Wolf",
+   "name": "Pack Fang",
+   "line": "Your next roll is keen on your first two turns.",
+   "rows": [
+    {"when": "turn", "if": {"times": 2}, "do": [{"verb": "keen"}]}]
+  },
+  {
+   "id": "Trork Warrior",
+   "name": "Wild Tusk",
+   "line": "Two turns: your rolls are keen, blows at you too.",
+   "rows": [
+    {"when": "turn", "if": {"times": 2}, "do": [{"verb": "wild"}]}]
+  },
+  {
+   "id": "Skeleton Archer",
+   "name": "Bone Quiver",
+   "line": "Your Strike reaches any rank.",
+   "mods": [
+    {"key": "reach@Strike", "set": ["thrown"]}]
+  },
+  {
+   "id": "Trork Doctor Witch",
+   "name": "Witch's Rattle",
+   "line": "On your first turn the band adds a d4 to its next roll.",
+   "rows": [
+    {"when": "turn", "if": {"times": 1}, "do": [{"verb": "owe", "n": 4, "who": "band"}]}]
+  },
+  {
+   "id": "Aberrant Brute",
+   "name": "Bursting Hide",
+   "line": "The third hit on you bursts over every enemy.",
+   "rows": [
+    {"when": "struck", "if": {"nth": 3}, "do": [{"verb": "burst_out", "x": 0.8}]}]
+  },
+  {
+   "id": "Trork Chieftain",
+   "name": "Chief's Rage",
+   "line": "Under half health your next roll is keen each turn.",
+   "rows": [
+    {"when": "turn", "if": {"self_under": 0.5}, "do": [{"verb": "keen"}]}]
+  }
+ ],
+ "plain": {"Tank": {"health": [1, 1]}, "Warrior": {"health": [1, 2], "power": [1, 7]}, "Mage": {"health": [1, 2], "mana": [1, 2]}, "Healer": {"health": [1, 2], "mana": [1, 2]}, "Ranger": {"health": [1, 2], "mana": [1, 2]}}
+}

@@ -68,14 +68,12 @@ final class EffectCue {
             case "crit", "kill", "miss", "guard" -> {
                 if (u != null) land(b, b.look.effect(role, null), u, now);
             }
-            case "shield" -> {
-                if (u != null) particle(b, b.look.effect("shield", null), chest(u), b.look.seconds("shield"));
+            case "shield" -> { }                    // worn: its PLATE cue has the plates come, or answer a blow (WornCue)
+            case "stay-unit" -> {                   // worn as well; what has nothing to wear plays as a system
+                if (u != null && b.worn().state.of(key) == null) particle(b, b.look.effect("stay-unit", key), new Vector3d(u.pos).add(0, 0.6, 0), b.look.seconds("stay-unit"));
             }
-            case "stay-unit" -> {
-                if (u != null) particle(b, b.look.effect("stay-unit", key), new Vector3d(u.pos).add(0, 0.6, 0), b.look.seconds("stay-unit"));
-            }
-            case "stay-ground" -> {
-                if (u != null) particle(b, b.look.effect("stay-ground", key), new Vector3d(u.pos).add(0, 0.05, 0), b.look.seconds("stay-ground"));
+            case "stay-ground" -> {                 // for as long as the status is worn (its PLATE keyword-off lifts it)
+                if (u != null) b.ground().left(b, u, key, now);
             }
             default -> Quiet.note("an effect cue with no system: " + role);
         }
@@ -83,6 +81,7 @@ final class EffectCue {
 
     /** What a name of look.json plays on a unit: a prop is stood for it, anything else is a particle system at its chest. */
     static void land(Battle b, String id, BattleUnit u, long now) {
+        if (Look.NOTHING.equals(id)) return;            // what comes of it shows by itself (a wall, a shield of slabs)
         Prop.Def prop = Prop.def(id);
         if (prop == null) particle(b, id, chest(u), 0f);
         else stand(b, prop, u, now);

@@ -1,0 +1,24 @@
+{
+ "Volume": -2.2,
+ "AudioCategory": "AudioCat_Rpg_Hits",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Swing_Blade_1.ogg",
+    "Sounds/FragmentRPG/Swing_Blade_2.ogg",
+    "Sounds/FragmentRPG/Swing_Blade_3.ogg",
+    "Sounds/FragmentRPG/Swing_Blade_4.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -1.0,
+    "MaxVolume": 1.0,
+    "MinPitch": -1.0,
+    "MaxPitch": 1.0
+   },
+   "RoundRobinHistorySize": 2
+  }
+ ]
+}

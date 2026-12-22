@@ -1,5 +1,6 @@
 # FragmentRPG: the names its key bindings show in the game's Controls settings (Server/InputActions)
 
+item.hand.name = Held for the fight
 input.cell1.name = FragmentRPG: move 1
 input.cell2.name = FragmentRPG: move 2
 input.cell3.name = FragmentRPG: move 3
@@ -27,3 +28,14 @@ hero.kit.name = Kit
 hero.amos.name = Amos
 item.rpg_shield_daisy.name = Nell's shield
 # end of the band's people
+input.use.name = FragmentRPG: use
+input.use.description = On a journey: uses what is near (a chest, a station of the camp), or strikes first.
+
+# what stands in the lands (tools/walk_assets.py)
+items.Fragment_Rpg_Fire.name = Campfire
+items.Fragment_Rpg_Pot.name = Pot on the fire
+items.Fragment_Rpg_Glow.name = A glow
+items.Fragment_Rpg_Glint.name = A glint
+items.Fragment_Rpg_Coldfire.name = Cold fire
+items.Fragment_Rpg_Smoke.name = Smoke
+items.Fragment_Rpg_Mist.name = Mist

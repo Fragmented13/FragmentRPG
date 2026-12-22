@@ -1,0 +1,223 @@
+package dev.fragment.rpg.stage;
+
+import java.util.Set;
+
+/**
+ * The ways things and bodies go when a form sends them (Dec 22): an arrow out of the sky, a shield that swings round, a body that
+ * is thrown over its friends' heads, dragged along the floor, lifted, swallowed. Plain maths with no game in it: places are
+ * {f, r, u} in the lane (along it toward the enemies, across it, up), a share of the time goes in, a place comes out.
+ * {@link Extras} and {@link Going} take what is there along them; world/FormCue and world/MoveCue show it.
+ */
+public final class Paths {
+    private Paths() { }
+
+    /**
+     * How something shot goes (Cue SHOT). straight; arc: lobbed; low: a flat hop; curve: swung out to a side; sky: down onto it;
+     * up: away over whoever sent it; through: on past the one it hits; over: past its head and into the ground behind; back: on
+     * round behind the one it comes from and home.
+     */
+    public static final Set<String> SHOTS = Set.of("straight", "arc", "low", "curve", "sky", "up", "through", "over", "back");
+
+    /**
+     * How a body goes (Cue MOVE), beside the runs and shoves of old. thrown: high over its side, turning; dragged: along the floor;
+     * steps, walks: on its feet; leap: a high arc to one side of whom it strikes; behind: over the enemies to their far side;
+     * lifted: up, and there until it drops; sinks: into the ground and out again; slips: its feet go from under it; out, back: out
+     * of reach and home; flees: off, for good; swallowed: down a hole, for good; held: before another; free: home from there; spins:
+     * round where it stands; knockback: a shove. charges: it runs at the band, meets a wall before it (or nobody) and goes home; pit: it
+     * runs, falls into the ground before the band, climbs out and goes home.
+     */
+    public static final Set<String> WAYS = Set.of("thrown", "dragged", "steps", "walks", "leap", "behind", "lifted", "drops", "sinks", "slips", "out", "back", "flees",
+            "swallowed", "held", "free", "spins", "knockback", "charges", "pit");
+
+    /** How high over the ground the sky is, for what falls out of it, blocks. */
+    static final double SKY = 9;
+
+    private static double ease(double p) {
+        return p * p * (3 - 2 * p);
+    }
+
+    private static double[] along(double[] a, double[] b, double p) {
+        return new double[]{a[0] + (b[0] - a[0]) * p, a[1] + (b[1] - a[1]) * p, a[2] + (b[2] - a[2]) * p};
+    }
+
+    /** For how many times the way to its mark something flies: what goes on past it does. */
+    public static double flies(String way) {
+        return switch (way) {
+            case "through" -> 1.5;
+            case "over" -> 1.35;
+            default -> 1;
+        };
+    }
+
+    /**
+     * Where something shot from a to b is, at a share of the time it has to get there (past 1 for what goes on, up to
+     * {@link #flies}). nth: which of several sent together, so that they do not fly in each other.
+     */
+    public static double[] shot(String way, double[] a, double[] b, double p, int nth) {
+        double df = b[0] - a[0], dr = b[1] - a[1], far = Math.hypot(df, dr);
+        double nf = far < 1e-9 ? 0 : -dr / far, nr = far < 1e-9 ? 1 : df / far;            // to its side
+        double ff = far < 1e-9 ? 1 : df / far, fr = far < 1e-9 ? 0 : dr / far;              // ahead
+        double fan = nth == 0 ? 0 : (nth % 2 == 1 ? 1 : -1) * 0.34 * ((nth + 1) / 2);
+        switch (way) {
+            case "arc", "low" -> {
+                double[] at = along(a, b, p);
+                double bow = Math.sin(Math.PI * Math.min(1, p));
+                at[2] += bow * (way.equals("arc") ? 0.6 + 0.22 * far : 0.5);
+                at[0] += nf * fan * bow;
+                at[1] += nr * fan * bow;
+                return at;
+            }
+            case "curve" -> {
+                double[] at = along(a, b, p);
+                double bow = Math.sin(Math.PI * Math.min(1, p)), out = (0.5 + 0.2 * far) * (nth % 2 == 0 ? 1 : -1);
+                return new double[]{at[0] + nf * out * bow, at[1] + nr * out * bow, at[2] + 0.35 * bow};
+            }
+            case "sky" -> {                         // out of the sky a little on the sender's side, faster and faster
+                double q = Math.pow(p, 1.7);
+                double[] from = {b[0] - ff * 2.2 + nf * fan, b[1] - fr * 2.2 + nr * fan, SKY + 0.4 * nth};
+                return along(from, new double[]{b[0] + nf * fan, b[1] + nr * fan, b[2]}, q);
+            }
+            case "up" -> {
+                double q = 1 - (1 - p) * (1 - p);
+                return new double[]{a[0] + 0.6 * ff * q, a[1] + 0.6 * fr * q, a[2] + (SKY - a[2]) * q};
+            }
+            case "over" -> {                        // a hand over its head, then down into the ground behind it
+                double[] top = {b[0], b[1], b[2] + 1.0};
+                if (p <= 1) return along(a, top, p);
+                double q = (p - 1) / (flies(way) - 1);
+                return new double[]{b[0] + ff * 2.6 * q, b[1] + fr * 2.6 * q, top[2] * (1 - q * q) + 0.15 * q * q};
+            }
+            case "through" -> {
+                return along(a, b, p);
+            }
+            case "back" -> {                        // on behind the last one, round, and home past the side they do not stand on
+                double[] far1 = {a[0] + (a[0] >= b[0] ? 4.2 : -4.2), a[1] + 1.4, a[2] + 0.5}, side = {(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 2.2, a[2] + 0.6};
+                double x = 1 - p;                   // a curve through both, from a to b
+                double w0 = x * x * x, w1 = 3 * x * x * p, w2 = 3 * x * p * p, w3 = p * p * p;
+                double[] at = new double[3];
+                for (int i = 0; i < 3; i++) at[i] = w0 * a[i] + w1 * far1[i] + w2 * side[i] + w3 * b[i];
+                return at;
+            }
+            default -> {
+                double[] at = along(a, b, p);
+                double bow = Math.sin(Math.PI * Math.min(1, p));
+                return new double[]{at[0] + nf * fan * bow, at[1] + nr * fan * bow, at[2] + 0.12 * nth * bow};
+            }
+        }
+    }
+
+    /** Whether a way ends where it began, or stays where it ends. */
+    public static boolean returns(String way) {
+        return way.equals("sinks") || way.equals("slips") || way.equals("spins") || way.equals("knockback") || way.equals("charges") || way.equals("pit");
+    }
+
+    /**
+     * Where one that charges the band is stopped: nose, how far out along the lane the band's front reaches; r0, r1: its ends across the lane;
+     * r: where the other comes from; clear: how far from what stands or opens there (a block and a half before the front:
+     * GroundCue's before) its feet stay.
+     */
+    public static double[] before(double nose, double r0, double r1, double r, double clear) {
+        return new double[]{nose + 1.5 + clear, Math.max(r0, Math.min(r1, r))};
+    }
+
+    /** Whether whoever goes this way is gone at its end. */
+    public static boolean leaves(String way) {
+        return way.equals("flees") || way.equals("swallowed");
+    }
+
+    /**
+     * Where a body goes to on its way: from its place now, its own seat as it stands, the place of the other body (or null), whether it is
+     * an enemy, what its way is told (how high it is lifted), how far out along the lane the last body of the other side reaches. Its
+     * feet, {f, r, u}. seat null: it is not in it now (it stands before its target, or hangs somewhere), and what ends where it began ends there.
+     */
+    public static double[] end(String way, double[] now, double[] seat, double[] other, boolean enemy, double size, double edge) {
+        double ahead = enemy ? -1 : 1;              // the way it faces
+        double[] own = seat == null ? new double[]{now[0], now[1], 0} : new double[]{seat[0], seat[1], 0};
+        return switch (way) {
+            case "lifted" -> new double[]{own[0], own[1], size};
+            case "behind" -> new double[]{ahead * (Math.abs(edge) + 1.4), Math.max(0.3, own[1]), 0};
+            case "out" -> new double[]{own[0] - ahead * 4.5, own[1], 0};
+            case "flees" -> new double[]{now[0] - ahead * 9, now[1] + 1.5, 0};
+            case "swallowed" -> other == null ? new double[]{now[0], now[1], -2.4} : new double[]{other[0], other[1], -2.4};
+            case "held" -> other == null ? own : new double[]{other[0] - ahead * 1.35, other[1], 0};
+            case "leap", "charges", "pit" -> other == null ? own : new double[]{other[0], other[1], 0};
+            case "sinks", "slips", "spins" -> seat == null ? now.clone() : new double[]{seat[0], seat[1], now[2]};
+            default -> own;                         // thrown, dragged, on its feet: into its seat as the rules have it now
+        };
+    }
+
+    /**
+     * Where a body is on its way from a to b at a share of the time, and how far it has turned about itself: {f, r, u, turns}.
+     * size: what its way is told (how high it is lifted), else 1.
+     */
+    public static double[] body(String way, double[] a, double[] b, double p, double size) {
+        p = Math.max(0, Math.min(1, p));
+        double far = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        switch (way) {
+            case "thrown" -> {                      // up over their heads, turning over, and down hard
+                double[] at = along(a, b, p);
+                at[2] = Math.max(0, at[2]) + 2.4 * Math.sin(Math.PI * Math.pow(p, 0.9));
+                return new double[]{at[0], at[1], at[2], p < 1 ? 1.5 * p : 0};
+            }
+            case "leap", "behind" -> {
+                double[] at = along(a, b, ease(p));
+                at[2] += (way.equals("leap") ? 1.7 + 0.12 * far : 2.6 + 0.1 * far) * Math.sin(Math.PI * p);
+                return new double[]{at[0], at[1], at[2], 0};
+            }
+            case "dragged", "held" -> {             // a jerk, then along the floor
+                double[] at = along(a, b, 1 - Math.pow(1 - p, 2.4));
+                return new double[]{at[0], at[1], at[2], 0};
+            }
+            case "lifted" -> {
+                double[] at = along(a, b, ease(p));
+                return new double[]{at[0], at[1], at[2], 0.12 * ease(p)};
+            }
+            case "drops" -> {
+                double[] at = along(a, b, p * p);
+                return new double[]{at[0], at[1], at[2], 0};
+            }
+            case "sinks" -> {                       // gone to the shoulders, a while, and climbs out
+                double u = p < 0.16 ? -1.35 * ease(p / 0.16) : p < 0.66 ? -1.35 : -1.35 * (1 - ease((p - 0.66) / 0.34));
+                double[] at = along(a, b, ease(Math.min(1, p / 0.3)));
+                return new double[]{at[0], at[1], at[2] + u, 0};
+            }
+            case "slips" -> {                       // its feet shoot forward, it lies, it gets up where it stood
+                double out = p < 0.2 ? ease(p / 0.2) : p < 0.7 ? 1 : 1 - ease((p - 0.7) / 0.3);
+                double[] at = along(a, b, ease(Math.min(1, p / 0.3)));
+                return new double[]{at[0], at[1] + 0.35 * out, at[2], 0.18 * out};
+            }
+            case "charges" -> {                     // there in 0.26 of its time, held up, and home
+                double q = p < 0.26 ? ease(p / 0.26) : p < 0.52 ? 1 : 1 - ease((p - 0.52) / 0.48), jar = p > 0.26 && p < 0.36 ? 0.35 * Math.sin(Math.PI * (p - 0.26) / 0.10) : 0;
+                double[] at = along(a, b, q);
+                return new double[]{at[0] + (a[0] > b[0] ? jar : -jar), at[1], a[2], 0};
+            }
+            case "pit" -> {                         // it runs, drops to the shoulders, stays, climbs out, goes home
+                double q = p < 0.19 ? ease(p / 0.19) : p < 0.80 ? 1 : 1 - ease((p - 0.80) / 0.20);
+                double u = p < 0.19 ? 0 : p < 0.27 ? -1.45 * ease((p - 0.19) / 0.08) : p < 0.66 ? -1.45 : p < 0.80 ? -1.45 * (1 - ease((p - 0.66) / 0.14)) : 0;
+                double[] at = along(a, b, q);
+                return new double[]{at[0], at[1], a[2] + u, 0};
+            }
+            case "swallowed" -> {                   // drawn in slowly, then down
+                double[] at = along(a, b, Math.pow(p, 1.4));
+                double u = p < 0.45 ? 0 : -2.4 * Math.pow((p - 0.45) / 0.55, 1.5);
+                return new double[]{at[0], at[1], u, 1.6 * p * p};
+            }
+            case "spins" -> {
+                return new double[]{a[0], a[1], a[2], ease(p)};
+            }
+            case "knockback" -> {
+                double out = Math.sin(Math.PI * p);
+                return new double[]{a[0] + (b[0] - a[0]) * out, a[1] + (b[1] - a[1]) * out, a[2], 0};
+            }
+            default -> {                            // on its feet
+                double[] at = along(a, b, 1 - (1 - p) * (1 - p));
+                return new double[]{at[0], at[1], Math.max(0, at[2]), 0};
+            }
+        }
+    }
+
+    /** What floats is never quite still: how far over its height it is, so many ms after it came there. */
+    public static double bob(long ms) {
+        return 0.12 * Math.sin(ms / 1000.0 * 2.1);
+    }
+}
