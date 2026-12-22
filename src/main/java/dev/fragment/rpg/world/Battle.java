@@ -1004,8 +1004,9 @@ final class Battle {
             String why = arena.floor(u.seat);
             if (why != null) Quiet.note("a regrouped seat of the " + u.unit.name + " " + why);
             Battle.pose(store(), u.ref, true);
-            if (u.pos.distanceSquared(u.seat) > 0.01) Battle.turn(store(), u.ref, Battle.yawToward(u.pos, u.seat));
-            runners.add(new MoveCue.Slide(this, u, new Vector3d(u.pos), new Vector3d(u.seat), now, Math.max(1, ms), false, true, null));
+            Vector3d to = u.feet(u.seat, arena.middle.y);
+            if (u.pos.distanceSquared(to) > 0.01) Battle.turn(store(), u.ref, Battle.yawToward(u.pos, to));
+            runners.add(new MoveCue.Slide(this, u, new Vector3d(u.pos), to, now, Math.max(1, ms), false, true, null));
             line.append(String.format(" %s %.2f %.2f", u.unit.name, s.f(), s.r()));
         }
         reframe();

@@ -28,6 +28,8 @@ final class BattleUnit {
     Stage.Seat place;
     /** Standing back for an attacker: it goes home when the attacker does. */
     boolean madeWay;
+    /** It has dug itself in (MOVE under): it stands as deep under the floor as it is tall. */
+    boolean under;
 
     // what its plate shows (PLATE cues keep it up to date)
     boolean plateShown = true;
@@ -81,6 +83,11 @@ final class BattleUnit {
     /** Where its entity is to stand for its feet to be here: some bodies hang below their own origin (clips.json "lift"). */
     Vector3d origin(Vector3d feet) {
         return new Vector3d(feet).add(0, player ? 0 : look.lift(), 0);
+    }
+
+    /** Where its feet are at a spot of the arena, whose floor is so high: on it or, dug in, as far below it as the body is tall. */
+    Vector3d feet(Vector3d spot, double floor) {
+        return new Vector3d(spot.x, under ? floor - (place != null ? place.size() : look.box()).tall() - 0.2 : floor, spot.z);
     }
 
     /**

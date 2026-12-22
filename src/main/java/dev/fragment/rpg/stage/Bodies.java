@@ -24,8 +24,12 @@ import java.util.Set;
  * rise or ease where it ends. A unit with no looping clip for a pose has none, and nothing is written for it.
  */
 final class Bodies {
-    /** A word on a plate and the pose it means (the clip role that holds it), the strongest first. A word may go on ("winds up 3"). */
-    private static final String[][] POSES = {{"broken", "broken"}, {"winds up", "told"}, {"chanting", "chant"}, {"cowers", "cower"}, {"guard", "guard"}};
+    /**
+     * A word on a plate and the pose it means (the clip role that holds it), the strongest first. A word may go on ("winds up 3").
+     * Those with a capital are the lands' creatures' (rules/foes.py word): their tricks' own words.
+     */
+    static final String[][] POSES = {{"broken", "broken"}, {"On his knees", "broken"}, {"Pick stuck", "stuck"}, {"winds up", "told"}, {"chanting", "chant"},
+            {"Chants", "chant"}, {"cowers", "cower"}, {"guard", "guard"}};
 
     /** A pose does not come back for less than this before the next clip, ms: it would only flicker. */
     static final int FLICKER = 150;

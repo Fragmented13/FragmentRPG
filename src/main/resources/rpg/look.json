@@ -65,7 +65,7 @@
   "guard":       "Rpg_Prop_Guard_Round",
   "shield":      "Void_Shield",
   "heal":        "Effect_Heal",
-  "stay-unit":   {"burn": "Effect_Fire", "chill": "Rpg_Chill", "buffet": "Buff_Windstrikes", "stagger": "Hazard_Electric_Stun"},
+  "stay-unit":   {"burn": "Effect_Fire", "chill": "Rpg_Chill", "buffet": "Buff_Windstrikes", "stagger": "Hazard_Electric_Stun", "spores": "Effect_Poison"},
   "stay-ground": {"burn": "Fire_AoE", "chill": "Rings_Rings_Ice", "buffet": "Ability_Windstrikes", "stagger": "Ability_GroundSlam_Line"},
   "down":        "Effect_Death",
   "ring":        "Rings_Rings",
