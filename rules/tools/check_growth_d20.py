@@ -1843,6 +1843,12 @@ def herbalist():
     eq("then it is", throw(2, 1, 200, 70, 10), (True, 0, 200, 0))
     eq("not with an empty pack", throw(2, 0, 50), (False, 0, 50, 1000))
     eq("the first of a fight costs none", throw(3, 0, 50), (True, 0, 50 + heal, 1000))
+    s = Scene("Healer Tank", "f f", "Herbalist:2").dice(10)
+    s.e[0].hp = s.e[1].hp = 70
+    s.e[1].name, s.e[1].power = "Zombie", 60.0
+    G.quick(s.p[0], s.p, s.e, {"potions": 1}, False, s.f)
+    eq("at the strongest it would fell, and the log says whom", ([e.hp for e in s.done().e], [x for x in s.log if "a potion at" in x]),
+       ([70, 0], ["    Healer's Herbalist: a potion at Zombie"]))
 
 
 @check
@@ -2147,6 +2153,12 @@ def both_dice():
     s.p[0].cp_max = s.p[0].cp_uses = 1
     s.cast(0, "Aimed Shot", 0, 10, 9, used=False)
     eq("both hit: Steady is back", (s.lost(), s.p[0].cp_uses), ([170 + 85], 1))
+    s = Scene("Ranger Tank Mage", "f f", "Borrowed Fire, Both Dice:2").cast(2, "Fireball", 1, 4)
+    s.p[0].killdraw = True
+    s.cast(0, "Arrow Rain", "front", 10, 9)
+    eq("with a borrowed fire both arrows carry it, and it burns as its lender's", (
+        [x.split(": ")[1] for x in s.log if x.endswith((": burn", ": borrowed"))], s.lost(), [e.burn_d for e in s.e]),
+       (["burn"] * 3, [90 + 45, 80 + 90], [40.0, 40.0]))
 
 
 @check
@@ -2256,6 +2268,11 @@ def the_run():
     w.grown["trophy"] = "Wolf"
     G.after_fight([w], state)
     eq("a trophy is kept for the run", (state["grown"][0]["trophy"], "turn" in w.ev), ("Wolf", True))
+    band = M.make_party(M.written_party("Mage+Mage+Healer+Healer"), 5, None, dict(grown={}, styles=()))
+    s = next(p for p in band if p.rank == "front")
+    was = s.armour
+    G.evolve(band, {"grown": {}, "knotwait": {}}, Rolls())
+    eq("whoever stands in for a front that has nobody keeps that Armour after an evolution", (s.armour, was - s.base_armour), (was, M.D["FRONT_ARMOUR"]))
 
 
 # ---- the content, and today's play

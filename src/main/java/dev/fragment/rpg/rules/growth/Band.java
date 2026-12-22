@@ -125,7 +125,7 @@ final class Band {
         u.notes.nextRing = true;
     }
 
-    /** The die she did not keep flies as an arrow of its own, for half, at the same enemy (BOTH_DICE: on Steady; then on any two dice; if both arrows hit, Steady's use comes back). */
+    /** The die she did not keep flies as an arrow of its own, for half, at the same enemy (BOTH_DICE: on Steady; then on any two dice; if both arrows hit, Steady's use comes back): the shot as it was cast, with a borrowed light. */
     private static void bothDice(Unit u, Move s, Cast c, Field f) {
         int w = Grown.step(u, Own.BOTH_DICE);
         if (s.rings != 0 && u.notes.nextRing) {
@@ -138,9 +138,9 @@ final class Band {
         f.count("both dice");
         String src = Grown.cardOf(u, Own.BOTH_DICE);
         f.tell(What.BOTH_DICE, u, src).n(c.other).on(tg.get(0)).say("the " + c.other + " flies too");
-        Cast c2 = new Cast(u, s, true);
+        Cast c2 = new Cast(u, c.s, true);
         c2.die = c.other;
-        Move bare = s.with(d -> {
+        Move bare = c.s.with(d -> {
             d.splash = 0.0;
             d.rows = List.of();
         });

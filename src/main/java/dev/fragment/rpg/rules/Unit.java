@@ -464,6 +464,8 @@ public final class Unit {
         flips = Math.min(flipsMax, old.flips);
         uses = Math.min(usesMax, old.uses);
         sides = Math.min(sidesMax, old.sides);
+        gold.clear();                   // (GROWTH)
+        gold.addAll(old.gold);
     }
 
     /** What a camp gives back: full health (the fallen stand), flips, class power uses, sidesteps. */
@@ -472,6 +474,7 @@ public final class Unit {
         flips = flipsMax;
         uses = usesMax;
         sides = sidesMax;
+        gold.clear();                   // (GROWTH) gold faces last from camp to camp at the most
     }
 
     /** Actions a round: a boss acts twice once its health is at or under its enrage share. */

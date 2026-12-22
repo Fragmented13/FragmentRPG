@@ -3,6 +3,7 @@ package dev.fragment.rpg.rules;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import dev.fragment.rpg.rules.growth.Picks;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -131,6 +132,7 @@ public final class Run {
         this.failsAllowed = failsAllowed;
         stages = plan(k);
         started = new UnitDef.Style[this.heroes.size()];
+        growth = k.grows() ? new Picks(k, data.growth(), rng, () -> party) : null;
         party = build(1);
         supplies = new Supplies(k.POTIONS_START);
         supplies.food = k.FOOD_START;
@@ -172,11 +174,9 @@ public final class Run {
             if (!Double.isNaN(lone)) return lone;
             if (!k.SEAT_LONE.isEmpty()) return 1.0;     // the table is in use and does not name this company: a plain 1
         }
-        double w = 0.0, a = 0.0;
-        for (UnitDef d : heroes) w += k.SEAT_W.get(d.name, 1.0);
-        double any = k.SEAT_W.get("ally", 0.5);
-        for (UnitDef d : allies) a += k.SEAT_W.get(d.name, any);
-        return w + a;
+        double any = k.SEAT_W.get("ally", 0.5);         // added up as the model adds them (Stats.sum), to the last digit
+        double[] w = heroes.stream().mapToDouble(d -> k.SEAT_W.get(d.name, 1.0)).toArray(), a = allies.stream().mapToDouble(d -> k.SEAT_W.get(d.name, any)).toArray();
+        return Stats.sum(w, w.length) + Stats.sum(a, a.length);
     }
 
     /**
@@ -315,19 +315,39 @@ public final class Run {
         spent = 0;
     }
 
+    /** ... said by itself, for a loop that answers what a level asks before it looks at the doors ({@link #settle}). */
+    public void arrive() {
+        if (!over && !resting && fight == null) begin();
+    }
+
     /**
      * The party a level up: each member as it was (its share of health and what it carries) and each hero with the
      * skills it carried, less any an upgrade replaced, and what it learns: onto the bar while there is room, else asked.
      */
     private void grow(int to) {
+        if (growth != null) {           // (GROWTH) its cards first; the party is a level up once the last of them is taken
+            growth.levels(level, to);
+            if (growth.offer() != null) rising = to;
+            else rise(to);
+            return;
+        }
+        if (k.CARDS != 0) offerCards(level, to);     // before the party grows, as the model's pick_ups
+        rise(to);
+    }
+
+    private void rise(int to) {
         int from = level;
-        if (k.CARDS != 0) offerCards(from, to);     // before the party grows, as the model's pick_ups
         level = to;
         List<Unit> grown = build(level);
         for (int i = 0; i < grown.size(); i++) {
             Unit u = grown.get(i), old = party.get(i);
             u.carry(old);
+            if (growth != null && flipsStay) u.flips = old.flips;
             if (!u.hero) continue;
+            if (growth != null) {
+                for (Skill s : growth.learns(u, i, from)) asks.add(new Learn(u, s));
+                continue;
+            }
             List<Skill> now = u.def.kitAt(to), bar = new ArrayList<>();
             for (Skill s : old.kit) if (now.contains(s.plain())) bar.add(s.plain());
             for (Skill s : u.def.learned(from, to)) {
@@ -341,6 +361,7 @@ public final class Run {
         }
         party = grown;
         minutes += k.MIN_LEVELUP;
+        if (campWaits) camp();
     }
 
     /** A hero that has learned a skill past the bar and must let one go before the party goes on; null for none. */
@@ -354,6 +375,10 @@ public final class Run {
         if (l == null) throw new IllegalStateException("no hero has a skill to let go");
         if (!l.options().contains(gone)) throw new IllegalArgumentException(l.member().name + " cannot let " + (gone == null ? "nothing" : gone.name) + " go");
         asks.poll();
+        if (growth != null) {
+            growth.letsGo(l.member(), party.indexOf(l.member()), l.learned().name, gone.name);
+            return;
+        }
         List<Skill> bar = new ArrayList<>(l.member().kit);
         UnitDef.carry(bar, l.learned(), gone, k.CARRY);
         l.member().kit = List.copyOf(bar);
@@ -364,6 +389,7 @@ public final class Run {
         if (over) throw new IllegalStateException("the run is over");
         if (resting || fight != null) throw new IllegalStateException("the last stage is not finished");
         begin();
+        if (rising != 0) return null;       // (GROWTH) not drawn before the level's cards are taken
         if (k.DOORS == 0 || stages.get(index).kind != Stage.Kind.NORMAL) return null;
         if (offered == null) {
             double[] w = new double[k.DOOR_W.length];
@@ -381,6 +407,7 @@ public final class Run {
      */
     public Fight enter(Door taken, FightLog log) {
         Door[] two = doors();
+        answered();
         if (!asks.isEmpty()) throw new IllegalStateException(asks.peek().member().name + " has a skill to let go first");
         if (!offers.isEmpty()) throw new IllegalStateException(offers.peek().member().name + " has a style to take or leave first");
         if (!cardOffers.isEmpty()) throw new IllegalStateException("a card offer waits for its answer first");
@@ -506,6 +533,7 @@ public final class Run {
 
     /** The party's rest after a win. A camp is also where a level-up for the next stage comes. */
     public void rest(Rest rest) {
+        answered();
         if (!evolved.isEmpty()) throw new IllegalStateException("an evolution waits for its answer first");
         if (!offers.isEmpty()) throw new IllegalStateException(offers.peek().member().name + " has a style to take or leave first");
         if (!may(rest)) throw new IllegalArgumentException("the party cannot " + rest.name().toLowerCase(java.util.Locale.ROOT) + " here");
@@ -521,17 +549,10 @@ public final class Run {
                 }
                 tally.camps++;
                 breathed = false;
+                if (growth != null && feast()) growth.land();       // the next act's look again
                 if (level != nxt.level) grow(nxt.level);
-                camped = true;
-                if (stages.get(index - 1).stage >= k.STYLE_FROM && ++camps >= 3) offer(java.util.EnumSet.of(UnitDef.Style.SEER));      // the Seer's deed
-                for (int seat = 0; seat < party.size(); seat++) {         // each Seer's two kept dice, in seat order
-                    if (party.get(seat).style == UnitDef.Style.SEER) rollKept(seat);
-                }
-                for (Unit p : party) p.rest();
-                int now = Math.min(k.POTIONS_MAX, supplies.potions + k.POTION_BUY);
-                supplies.bought += now - supplies.potions;
-                supplies.potions = now;
-                minutes += k.MIN_CAMP;
+                if (rising != 0) campWaits = true;      // (GROWTH) the camp goes on once the level's cards are taken
+                else camp();
             }
             case BREATHER -> {
                 tally.breathers++;
@@ -547,6 +568,21 @@ public final class Run {
         rested = true;
     }
 
+    /** What a camp gives, after its level. */
+    private void camp() {
+        campWaits = false;
+        camped = true;
+        if (stages.get(index - 1).stage >= k.STYLE_FROM && ++camps >= 3) offer(java.util.EnumSet.of(UnitDef.Style.SEER));      // the Seer's deed
+        for (int seat = 0; seat < party.size(); seat++) {         // each Seer's two kept dice, in seat order
+            if (party.get(seat).style == UnitDef.Style.SEER) rollKept(seat);
+        }
+        for (Unit p : party) p.rest();
+        int now = Math.min(k.POTIONS_MAX, supplies.potions + k.POTION_BUY);
+        supplies.bought += now - supplies.potions;
+        supplies.potions = now;
+        minutes += k.MIN_CAMP;
+    }
+
     private boolean rested;
 
     /** One potion between fights, for a member who stands: POTION of its health back. False if there is none. */
@@ -560,6 +596,7 @@ public final class Run {
     /** The rest is over: the party walks on. After a mini-boss or a boss this is the checkpoint. */
     public void walk() {
         if (!resting || !rested) throw new IllegalStateException("the party has not rested");
+        answered();
         if (!asks.isEmpty()) throw new IllegalStateException(asks.peek().member().name + " has a skill to let go first");
         if (!offers.isEmpty()) throw new IllegalStateException(offers.peek().member().name + " has a style to take or leave first");
         if (!cardOffers.isEmpty()) throw new IllegalStateException("a card offer waits for its answer first");
@@ -573,8 +610,9 @@ public final class Run {
     /** Plays the run to its end with a player who answers at once. */
     public void play(Player player) {
         while (!over) {
-            Door[] two = doors();
+            arrive();
             settle(player);
+            Door[] two = doors();
             Fight f = enter(two == null ? Door.PLAIN : player.door(this, two[0], two[1]), null);
             f.play(player);
             done(f);
@@ -593,6 +631,17 @@ public final class Run {
      * over a run's steps calls after {@link #doors()} and after {@link #rest}, as {@link #play} does.
      */
     public void settle(Player player) {
+        if (growth != null) {
+            while (evolving() != null) {
+                Player.Form f = player.form(this, evolving());
+                takeForm(f.spell(), f.form());
+            }
+            while (growthOffer() != null) {
+                int slot = player.card(this, growthOffer());
+                if (slot < 0) lookAgain();
+                else takeCard(slot);
+            }
+        }
         for (Learn l = learning(); l != null; l = learning()) leave(player.leave(this, l));
         for (Offer o = offer(); o != null; o = offer()) become(player.style(this, o));
         for (CardRun.Offer o = cardOffer(); o != null; o = cardOffer()) pickCard(player.card(this, o));
@@ -691,7 +740,8 @@ public final class Run {
                 out.get(i).style = st;
             }
         }
-        if (k.CARDS != 0) for (int i = 0; i < heroes.size(); i++) wear(out.get(i), i);
+        if (growth != null) for (int i = 0; i < heroes.size(); i++) growth.dress(out.get(i), i);
+        else if (k.CARDS != 0) for (int i = 0; i < heroes.size(); i++) wear(out.get(i), i);
         stand(k, out);
         return out;
     }
@@ -744,13 +794,69 @@ public final class Run {
 
     /** The lines the cards left since the last call (offers, evolutions), for a run's log; then gone. */
     public List<String> notes() {
-        List<String> out = List.copyOf(notes);
+        List<String> out = new ArrayList<>(notes);
+        if (growth != null) out.addAll(growth.notes());
         notes.clear();
         return out;
     }
 
+    // ---- (GROWTH) growth's second version: its forms, cards and knots in the place of the cards above
+
+    /** (GROWTH) What the heroes have taken and what is asked of them between the fights; null while Rules.GROWTH is 0. */
+    private Picks growth, savedGrowth;
+    /** The level the party is on its way to while the cards of it are not all taken; 0: none. */
+    private int rising;
+    /** A camp waits for that level; and the flips a member holds over its most stay across it ({@link #levelTo}). */
+    private boolean campWaits, flipsStay;
+
+    /** (GROWTH) What the heroes have taken so far ({@link Picks#cards}, {@link Picks#forms}); null while Rules.GROWTH is 0. */
+    public Picks growth() {
+        return growth;
+    }
+
+    /** (GROWTH) A card is due: the hero whose turn it is and the cards on the table; null for none. */
+    public Picks.Offer growthOffer() {
+        return growth == null ? null : growth.offer();
+    }
+
+    /** (GROWTH) The card in this slot of {@link #growthOffer} is taken. With the last of a level's the party is a level up. */
+    public void takeCard(int slot) {
+        growth.take(slot);
+        risen();
+    }
+
+    /** (GROWTH) The cards on the table are turned over for others, while the band has a look left ({@link Picks#looks}). */
+    public void lookAgain() {
+        growth.lookAgain();
+        risen();
+    }
+
+    private void risen() {
+        if (rising == 0 || growth.offer() != null) return;
+        int to = rising;
+        rising = 0;
+        rise(to);
+    }
+
+    /** (GROWTH) A form is due after a mini-boss or a boss: the hero, its spells that may take one, their forms; null for none. */
+    public Picks.Evolving evolving() {
+        return growth == null ? null : growth.evolving();
+    }
+
+    /** (GROWTH) The hero of {@link #evolving} takes this form for this spell, for the run. */
+    public void takeForm(String spell, String form) {
+        growth.become(spell, form);
+    }
+
+    /** (GROWTH) Nothing goes on while one of the two questions is open. */
+    private void answered() {
+        if (evolving() != null) throw new IllegalStateException(party.get(evolving().seat()).name + " has a form to take first");
+        if (growthOffer() != null) throw new IllegalStateException(party.get(growthOffer().seat()).name + " has a card to take first");
+    }
+
     /** The cards a hero in this seat holds, id to rank, in the order taken. */
     public java.util.Map<String, Integer> cards(int seat) {
+        if (growth != null) return growth.cards(seat);
         return java.util.Collections.unmodifiableMap(cards.held(seat));
     }
 
@@ -766,6 +872,7 @@ public final class Run {
 
     /** The offers since a knot first could be taken that showed none, for the hero in this seat. */
     public int knotWait(int seat) {
+        if (growth != null) return growth.knotWait(seat);
         return cards.knotWait.getOrDefault(seat, 0);
     }
 
@@ -844,6 +951,11 @@ public final class Run {
 
     /** What a won fight teaches: the evolutions' deeds, by seat; then, after a mini-boss or a boss, the evolutions. */
     void teach(Fight f, boolean evolve) {
+        if (growth != null) {
+            growth.won();
+            if (evolve) growth.big();
+            return;
+        }
         if (k.CARDS == 0) return;
         cards.count(f.result.cdeeds);
         if (!evolve || k.EVOLVE == 0) return;
@@ -858,11 +970,12 @@ public final class Run {
 
     /** Does a question of the band's growth wait: an evolution, a style, a card, a skill to let go? */
     boolean picking() {
-        return !evolved.isEmpty() || !offers.isEmpty() || !cardOffers.isEmpty() || !asks.isEmpty();
+        return growth != null && growth.asks() || !evolved.isEmpty() || !offers.isEmpty() || !cardOffers.isEmpty() || !asks.isEmpty();
     }
 
     /** The band at a level ({@link Journey}'s table says when): the offers, then the party a level up. */
     void levelTo(int to) {
+        flipsStay = true;
         if (to != level) grow(to);
     }
 
@@ -881,6 +994,7 @@ public final class Run {
 
     /** The cards this hero holds that have a next step, in the order it took them. */
     List<String> learnable(int seat) {
+        if (growth != null) return growth.learnable(seat);
         List<String> out = new ArrayList<>();
         for (java.util.Map.Entry<String, Integer> e : cards.held(seat).entrySet()) {
             if (e.getValue() > 0 && e.getValue() < pool().card(e.getKey()).cap()) out.add(e.getKey());
@@ -890,6 +1004,10 @@ public final class Run {
 
     /** The next step of a card this hero holds. */
     void step(int seat, String card) {
+        if (growth != null) {
+            growth.step(seat, card);
+            return;
+        }
         cards.held(seat).merge(card, 1, Integer::sum);
         worn(seat);
     }
@@ -949,6 +1067,7 @@ public final class Run {
         savedCamps = camps;
         savedKept = supplies.keptCopy();
         savedCards = cards.copy();
+        if (growth != null) savedGrowth = growth.copy();
     }
 
     /**
@@ -959,6 +1078,9 @@ public final class Run {
         index = savedIndex;
         level = savedLevel;
         cards = savedCards.copy();
+        if (growth != null) growth = savedGrowth.copy();
+        rising = 0;
+        campWaits = false;
         cardOffers.clear();
         evolved.clear();
         party = build(level);
@@ -967,8 +1089,8 @@ public final class Run {
         for (int i = 0; i < party.size(); i++) {
             Unit p = party.get(i);
             p.style = savedStyles[i];
-            p.kit = savedKits.get(i);
-            if (k.CARDS != 0 && i < heroes.size()) evolveKit(p);     // a kit read from a save names its skills plain
+            if (growth == null || i >= heroes.size()) p.kit = savedKits.get(i);      // (GROWTH) build made a hero's, of the bar growth keeps
+            if (k.CARDS != 0 && growth == null && i < heroes.size()) evolveKit(p);     // a kit read from a save names its skills plain
             p.hp = savedHealth[i] > 0 ? Math.max(1, Stats.round(p.maxHp * savedHealth[i])) : 0;
             p.sigc = savedCarry[i][0];
             p.flips = savedCarry[i][1];
@@ -989,9 +1111,10 @@ public final class Run {
     /**
      * The shape of {@link #toJson()}. Every older shape is read through {@link SaveMigrations} (1: before styles, Dec 13;
      * 2: tallies by the enums' positions, until Dec 16; 3: the Seer's kept dice as one list, until 0.1.51; 4: no record
-     * of the style each hero started in, until 0.1.52; 5: no cards, until C2 of Dec 16); a newer one is refused.
+     * of the style each hero started in, until 0.1.52; 5: no cards, until C2 of Dec 16; 6: no growth of the second kind,
+     * until Dec 22); a newer one is refused.
      */
-    public static final int SAVE_VERSION = 6;
+    public static final int SAVE_VERSION = 7;
 
     /**
      * The run as it stands between two fights, for a file (milestone 2: a run that saves after every stage).
@@ -1063,6 +1186,7 @@ public final class Run {
             m.add("carry", wholes(new int[]{p.sigc, p.flips, p.uses, p.sides}));
             m.add("kit", skillNames(p.kit));
             if (p.style != null) m.addProperty("style", p.style.word);
+            if (!p.gold.isEmpty()) m.add("gold", wholes(p.gold.stream().mapToInt(x -> x).toArray()));      // (GROWTH) v7
             members.add(m);
         }
         o.add("party", members);
@@ -1109,6 +1233,13 @@ public final class Run {
         cp.addProperty("camps", savedCamps);
         cp.add("kept", keptJson(savedKept));
         cp.add("cards", savedCards.toJson());
+        if (growth != null) {           // v7 (GROWTH): what the heroes took, the questions open, and the level that waits for them
+            cp.add("growth", savedGrowth.toJson());
+            o.add("growth", growth.toJson());
+            o.addProperty("rising", rising);
+            o.addProperty("campWaits", campWaits);
+            o.addProperty("flipsStay", flipsStay);
+        }
         o.add("checkpoint", cp);
         // v6: the cards by seat (Rules.CARDS), the offers and evolutions waiting for the player's word
         o.add("cards", cards.toJson());
@@ -1215,6 +1346,8 @@ public final class Run {
         }
         Cards pool = pool();
         r.cards = CardRun.fromJson(Json.has(o, "cards") ? o.getAsJsonObject("cards") : null, pool, notes);
+        if (r.growth != null) r.growthFrom(o, notes);
+        else if (Json.has(o, "growth")) notes.add("this game plays without the evolutions: what the heroes took is not worn");
         r.party = r.build(r.level);
         JsonArray members = o.getAsJsonArray("party");
         if (members.size() != r.party.size()) throw new IllegalArgumentException("a saved run of " + members.size() + " members for a party of " + r.party.size());
@@ -1231,9 +1364,13 @@ public final class Run {
             p.sides = c[3];
             p.kit = skills(data, m.getAsJsonArray("kit"), p.name, notes);
             if (Json.has(m, "style")) p.style = style(p, Json.str(m, "style", null), notes);
-            if (k.CARDS != 0 && i < heroes.size()) r.evolveKit(p);      // a saved bar names an evolved skill by its base's name
+            if (Json.has(m, "gold")) for (int face : Json.wholes(m.get("gold"), "gold")) p.gold.add(face);
+            if (r.growth != null && i < heroes.size()) r.growth.dress(p, i);      // (GROWTH) the bar growth keeps
+            else if (k.CARDS != 0 && i < heroes.size()) r.evolveKit(p);      // a saved bar names an evolved skill by its base's name
         }
-        if (k.CARDS != 0) {
+        if (r.growth != null) {
+            r.growth.resume();
+        } else if (k.CARDS != 0) {
             if (Json.has(o, "cardOffers")) for (JsonElement e : o.getAsJsonArray("cardOffers")) {
                 JsonObject a = e.getAsJsonObject();
                 List<String> slots = new ArrayList<>();
@@ -1260,7 +1397,7 @@ public final class Run {
             JsonObject a = e.getAsJsonObject();
             Unit p = r.party.get(Json.whole(a, "member", 0));
             Skill learned = skill(data, Json.str(a, "learned", null), p.name, notes);
-            if (learned != null) r.asks.add(new Learn(p, learned));
+            if (learned != null) r.asks.add(new Learn(p, r.growth != null ? r.growth.move(Json.whole(a, "member", 0), p, learned.name) : learned));
         }
         if (Json.has(o, "offers")) for (JsonElement e : o.getAsJsonArray("offers")) {
             JsonObject a = e.getAsJsonObject();
@@ -1299,6 +1436,18 @@ public final class Run {
         r.savedKept = Json.has(cp, "kept") ? keptFrom(cp.getAsJsonObject("kept"), r.party.size()) : new java.util.TreeMap<>();
         r.savedCards = CardRun.fromJson(Json.has(cp, "cards") ? cp.getAsJsonObject("cards") : null, pool, new ArrayList<>());
         return r;
+    }
+
+    /** (GROWTH) What a save holds of growth; one written before it holds none, and its heroes begin it at their next level. */
+    private void growthFrom(JsonObject o, List<String> notes) {
+        JsonObject cp = o.getAsJsonObject("checkpoint");
+        if (Json.has(o, "growth")) growth.read(o.getAsJsonObject("growth"), notes);
+        else notes.add("this run began before the cards and evolutions of today: its heroes take them from their next level on");
+        savedGrowth = new Picks(k, data.growth(), rng, () -> party);
+        if (Json.has(cp, "growth")) savedGrowth.read(cp.getAsJsonObject("growth"), new ArrayList<>());
+        rising = Json.whole(o, "rising", 0);
+        campWaits = Json.flag(o, "campWaits", false);
+        flipsStay = Json.flag(o, "flipsStay", false);
     }
 
     /** A saved style by its word, one of the member's class's; none, with a note, for one the game or the class no longer has. */

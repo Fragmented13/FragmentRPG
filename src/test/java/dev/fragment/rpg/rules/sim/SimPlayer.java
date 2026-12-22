@@ -63,6 +63,29 @@ public final class SimPlayer implements Player {
     public SimPlayer(Rules k, RulesData data) {
         this.k = k;
         this.data = data;
+        growth = k.grows() ? new dev.fragment.rpg.rules.growth.Weigh(k, data) : null;
+    }
+
+    /** (GROWTH) A hero's side of growth: its moves weighed, its quick moves, its picks between the fights. Null while Rules.GROWTH is 0. */
+    private final dev.fragment.rpg.rules.growth.Weigh growth;
+
+    private boolean grown(Unit u) {
+        return growth != null && u.hero && u.grown != null;
+    }
+
+    @Override
+    public Order quickMove(Fight f, Unit u) {
+        return grown(u) ? growth.quick(f, u) : null;
+    }
+
+    @Override
+    public int card(Run run, dev.fragment.rpg.rules.growth.Picks.Offer offer) {
+        return growth.card(run, offer);
+    }
+
+    @Override
+    public Form form(Run run, dev.fragment.rpg.rules.growth.Picks.Evolving e) {
+        return growth.form(run, e);
     }
 
     /** Grit under GRIT_BELOW of his health; else a potion under QUICK_BELOW; else Draw Deep under DRAW_BELOW of her mana. */
@@ -79,11 +102,10 @@ public final class SimPlayer implements Player {
     /** The best action, then the slip: one draw for whether, and on a slip one more for the enemy it Strikes. */
     @Override
     public Order order(Fight f, Unit u) {
-        Choice best = choose(f, u);
-        Order o = best.order;
+        Order o = grown(u) ? growth.choose(f, u).order() : choose(f, u).order;
         if (k.SLIP > 0 && f.rng.unit() < k.SLIP) {
             List<Unit> pool = Dice.cands(k, u, data.strike(), f.foes);
-            o = Order.skill(data.strike(), pool.get(f.rng.pick(pool.size())));
+            o = Order.skill(grown(u) ? u.kit.get(0) : data.strike(), pool.get(f.rng.pick(pool.size())));
         }
         // (R2) the Ranger's Steady, as the model's act() takes it: quick, on the shot it makes the higher of two
         if (o.kind == Order.Kind.SKILL && o.skill.kind == Skill.Kind.ATTACK && u.classPower == UnitDef.Power.STEADY && u.uses > 0
@@ -116,6 +138,7 @@ public final class SimPlayer implements Player {
      */
     @Override
     public int flip(Fight f, Roll roll) {
+        if (growth != null) return growth.flip(roll);
         int best = -1;
         if (roll.holds()) {
             int base = held(roll.readings), bestGain = 0;
@@ -149,6 +172,7 @@ public final class SimPlayer implements Player {
      */
     @Override
     public boolean onrush(Fight f, Unit u) {
+        if (grown(u)) return growth.onrush(f, u);
         List<Unit> live = Dice.living(f.foes);
         if (live.isEmpty() || (u.surged && !anyBig(live))) return false;
         Choice c = choose(f, u);
@@ -561,6 +585,7 @@ public final class SimPlayer implements Player {
     }
 
     private double attackValue(Unit u, Unit f, Skill s, boolean wake, List<Unit> party) {
+        if (growth != null) return dev.fragment.rpg.rules.growth.Weigh.attackValue(k, u, f, s, wake);
         Blow b = blow(u, f, s);
         double[] c = b.c;
         double pc = c[0], ph = c[1], pm = c[3], pr = c[4];

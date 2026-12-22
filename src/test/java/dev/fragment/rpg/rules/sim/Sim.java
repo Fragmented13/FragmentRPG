@@ -67,7 +67,8 @@ public final class Sim {
                 continue;
             }
             if (eq > 0) {                           // KEY=value, KIND.key=value or TABLE.name=value, as the model's setting()
-                k.set(a.substring(0, eq), Double.parseDouble(a.substring(eq + 1)));
+                if (a.startsWith("FORCE=")) k.set("FORCE", a.substring(6));     // (GROWTH) the one rule that is a word
+                else k.set(a.substring(0, eq), Double.parseDouble(a.substring(eq + 1)));
                 keys.add(a);
             }
             else if (a.equals("study")) kinds.addAll(Parties.study());
@@ -156,8 +157,9 @@ public final class Sim {
                 while (!run.over()) {           // Run.play, with a stage player listening to every fight
                     Stage st = run.stage();
                     dev.fragment.rpg.stage.StagePlayer stage = new dev.fragment.rpg.stage.StagePlayer(k, actions, null);
-                    Run.Door[] two = run.doors();
+                    run.arrive();
                     run.settle(player);
+                    Run.Door[] two = run.doors();
                     Fight f = run.enter(two == null ? Run.Door.PLAIN : player.door(run, two[0], two[1]), stage);
                     stage.watch(f.party, f.foes);
                     f.play(player);
@@ -426,8 +428,9 @@ public final class Sim {
                 Run run = new Run(k, data, heroes, allies, rng, 2);
                 while (!run.over()) {
                     Stage st = run.stage();
-                    Run.Door[] doors = run.doors();
+                    run.arrive();
                     run.settle(player);
+                    Run.Door[] doors = run.doors();
                     Fight f = run.enter(doors == null ? Run.Door.PLAIN : player.door(run, doors[0], doors[1]), null);
                     double in = Run.share(run.party);
                     int pots = run.supplies.potions;
@@ -747,12 +750,13 @@ public final class Sim {
     /** A whole run fight by fight, with the cards' lines where the model's run log prints them. */
     static void playRunLogged(Run run, SimPlayer player, Consumer<String> out) {
         while (!run.over()) {
+            run.arrive();
+            run.settle(player);
             Run.Door[] doors = run.doors();
             Run.Door door = doors == null ? Run.Door.PLAIN : player.door(run, doors[0], doors[1]);
             Stage st = run.stage();
             // the fight is made inside enter(), and its first line (the order) comes with it: head it first
             List<String> held = new ArrayList<>();
-            run.settle(player);
             for (String line : run.notes()) out.accept(line);     // the cards' offers at the level-up (CARDS)
             Fight f = run.enter(door, new TextLog(held::add));
             f.chooser = player;
@@ -832,6 +836,12 @@ public final class Sim {
 
     /** Plays a fight whose log collects in held, passing each line on as it comes. */
     private static Fight.Result playLogged(Fight f, SimPlayer player, List<String> held, Consumer<String> out) {
+        if (f.k.grows()) {              // (GROWTH) at once: stepped, it plays the same (GrowthFightTest)
+            f.play(player);
+            for (String line : held) out.accept(line);
+            held.clear();
+            return f.result;
+        }
         for (Unit u = f.advance(); ; u = f.advance()) {
             for (String line : held) out.accept(line);
             held.clear();
