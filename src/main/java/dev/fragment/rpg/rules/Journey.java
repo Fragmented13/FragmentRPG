@@ -1249,6 +1249,11 @@ public final class Journey {
         return Stats.round(n(w == Ware.POTION ? "P_POTION" : w == Ware.FOOD ? "P_FOOD" : "P_REDRAW") * (1.0 - cut));
     }
 
+    /** The share an event's word takes off the next trader's prices; 0: none waits. */
+    public double priceCut() {
+        return r.price;
+    }
+
     /** Can the band buy this now? Null, or why not. */
     public String sells(Ware w) {
         if (step != Step.NIGHT && !(step == Step.PLACE && stay.id.equals("trader"))) return "No trader here";
