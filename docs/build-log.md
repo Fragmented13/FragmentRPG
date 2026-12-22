@@ -4027,3 +4027,34 @@ stand-in is the fall-back. `/rpg check 22 [name | class | band]`. Six pieces of 
 9,760,288 bytes, the same on the PC. Validation boot exit 0, no FAIL (one SEVERE of the server's own chunk storage as it closed); full boot on a
 copy of RPGTEST exit 0. Every world closed, so **installed at 21:12 Central**, 0.6.0 moved to `old_versions/`. Tested, booted, installed: yes. The
 band in a fight: not seen by anyone yet.
+
+## 2026-12-21, 21:12 to 22:20 Central: he plays the first run on foot; a stop at the usage limit
+
+**His words.** 21:17, with six screenshots of 0.6.1 (the ten in check 22, Otto's swing, a coop fight), and 21:20: "if you could also work on
+updating the ui and all that, also a thing i would like to note is i dont like how you wrote the descriptions, for me it seems to little or too
+much. not enough explain or over complicating". 21:26: "could you swarm i dont mind the usage it actually lets me do other things". 21:41: "i
+think something i would like is that the characters are on the younger side, and the females more "attractive" the the guys also on the younger
+side maybe some in 30s. i was thinking more of the heros kind of just meeting each other for the first time hense they start lvl 1 maybe meet up a
+few times but i was thinking more they that the opportunity was right and fate led them together. sense this is like more fantasy i was thinking
+older times where people didnt live as long you know. i left world you can now". 22:10: "usage almost out if you want to get to a good stopping
+point".
+
+**Installed in his game.** 0.6.2 at 21:44 (`4cff0c5`, sha256 `161c337b...`, 535 tests: ten landings of our own, the lands' edge). **0.7.0 at 21:57**
+(`783ef2b`, sha256 `4b0f1087...1a744f0322`, 565 tests, both boots clean): `/rpg journey [new | back]`, the first slice of a run on foot, with the
+journey's rules in Java held to the model on 50 seeds.
+
+**He played it at once** (21:58 to 22:05, `Saves/RPGTEST/logs/2026-12-21_21-58-25_server.log`), and it worked for a real player on the first try:
+gate, three sleepers ahead, an ambush (the Ghoul staggered), a fight won in 4 rounds and 92 s, the fork, the Cold Forge event, the Watch Ruin with
+two finds, level 2, four cards, the night. **There it lost him**: he walked past the camp and through five more clearings, then left. A step that
+waits must show where: a goal line that names it, a mark seen from afar, the road closed ahead, the band walking to the fire. That is the first
+thing to mend (the message to `onfoot` is in its lane; the work had just begun). Before that he lost a coop fight in 3 rounds (106 s).
+
+**Calls made (Claude's, Dec 21).** Every description says in one or two plain sentences what happens, with the real number (`rpg/words.json`,
+332 texts, written by hand; the rule stands in the swarm's BRIEF.md); the status `buffet` is called Exposed, ranks are front row and back row. An
+evolution keeps its spell's full strength and adds something. The band is ten grown people of 22 to 34 who meet as strangers at the gate; all looks
+and all texts redone. No skipping a card, one "look again" a land. Growth's Java runs a fight on a thread that hands over. The last boss is
+freed, not killed.
+
+**The machine went down once** (21:43, too many Mavens at once on 8 GB): `mvn` in this workspace is a wrapper now that lets two run at a time.
+
+**Stopped at 22:11**, thirteen agents at once, everything they had committed as it stood (commits "wip: saved as it stood", not compiled or tested).
