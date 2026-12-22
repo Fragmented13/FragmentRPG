@@ -82,8 +82,11 @@ public final class Story {
     /** Everything a voice may say to one thing. */
     public record Lines(Rule rule, List<Line> lines) { }
 
-    /** One of the ten: their class, pronoun, what they lost, the line that says who they are, their colour, their barks by what they answer. */
-    public record Hero(String name, String cls, String pronoun, String lost, String line, String colour, Map<String, List<Line>> barks) { }
+    /**
+     * One of the ten: their class, pronoun, what they lost, the line that says who they are, their colour, what they do at the gate before they are
+     * met and which way they look (a clip of heroes.json; you, road, aside, away), their barks by what they answer.
+     */
+    public record Hero(String name, String cls, String pronoun, String lost, String line, String colour, List<String> waits, Map<String, List<Line>> barks) { }
 
     /** One line of a talk: who says it, and what. */
     public record Speech(String who, String text) { }
@@ -131,7 +134,7 @@ public final class Story {
             Map<String, List<Line>> by = new LinkedHashMap<>();
             for (Map.Entry<String, JsonElement> b : h.getAsJsonObject("barks").entrySet()) by.put(b.getKey(), lines(e.getKey(), b.getKey(), b.getValue().getAsJsonArray()));
             heroes.put(e.getKey(), new Hero(e.getKey(), h.get("cls").getAsString(), h.get("pronoun").getAsString(), h.get("lost").getAsString(),
-                    h.get("line").getAsString(), h.get("colour").getAsString(), Collections.unmodifiableMap(by)));
+                    h.get("line").getAsString(), h.get("colour").getAsString(), words(h, "waits"), Collections.unmodifiableMap(by)));
         }
         for (JsonElement e : o.getAsJsonArray("talks")) {
             JsonObject t = e.getAsJsonObject();

@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import dev.fragment.rpg.rules.Dice;
+import dev.fragment.rpg.rules.Fight;
 import dev.fragment.rpg.rules.FightLog;
 import dev.fragment.rpg.rules.Intent;
 import dev.fragment.rpg.rules.Journey;
@@ -218,6 +219,11 @@ public final class Voice implements FightLog {
     // ---- a journey, as it stood at the last look
     private Journey.Step step;
     private int land, passed, losses, nights;
+    /** His dice as the last night ended (at dawn they are spent on what waits), and whether somebody kept watch over them. */
+    private int jar;
+    private boolean watched;
+    /** Whoever lies in wait at the stop ahead was bought by him. */
+    private boolean hidden;
     /** What has happened since dawn ("fell:Hester", "one:Quince", "elite"), and in this run ("lost_once"): what a talk likes. */
     private final Set<String> today = new HashSet<>(), ever = new HashSet<>();
 
@@ -327,6 +333,20 @@ public final class Voice implements FightLog {
         }
         Unit one = somebody(null);
         moments.add(new Moment(START, 700, any, big && one != null ? list(bark(one, "boss", "boss")) : List.of()));
+    }
+
+    /** What each land of a journey is called where he speaks of the ground (place_...). */
+    private static final String[] GROUND = {null, "forest", "steppe", "snow"};
+
+    /** A fight of a journey is about to begin: what it is stands in the journey. */
+    public void opens(Journey j, Fight f, long now) {
+        Journey.Meeting m = j.meeting();
+        Stage.Kind kind = m.kind() == Journey.Kind.BOSS ? Stage.Kind.BOSS : m.kind() == Journey.Kind.MINI ? Stage.Kind.MINI : Stage.Kind.NORMAL;
+        List<String> spent = new ArrayList<>();
+        if (m.kind() != Journey.Kind.ELITE) for (Unit u : f.foes) if (u.affix != null) spent.add(u.affix.name().toLowerCase(Locale.ROOT));
+        if (hidden) spent.add("ambush");
+        look(j);
+        opens(kind, stage, kind == Stage.Kind.BOSS ? jar : dice, spent, land > 0 && land < GROUND.length ? GROUND[land] : null, m.kind() == Journey.Kind.ELITE, f.foes, now);
     }
 
     /** One of the band who stands and has a name, drawn; not this one. Null for nobody. */
@@ -658,6 +678,12 @@ public final class Voice implements FightLog {
         return spoke.getOrDefault(who(c), LONG_AGO) + story.pace.speaker();
     }
 
+    /** Somebody speaks who was not asked here (the band says where to go): they and everybody else keep the rules after it. */
+    public void takes(String who, long now, int ms) {
+        spoke.put(who, now);
+        busy = Math.max(busy, now + ms);
+    }
+
     /** From when on this one may speak again, null the keeper: for a scene somebody else directs. */
     public long rested(Unit by) {
         return spoke.getOrDefault(by == null ? story.keeper : names.get(by), LONG_AGO) + story.pace.speaker();
@@ -922,9 +948,15 @@ public final class Voice implements FightLog {
         inFight = false;
         List<Said> out = new ArrayList<>();
         Journey.Step was = step, is = j.step();
-        int landWas = land, passedWas = passed, lossesWas = losses, diceWas = dice;
+        int landWas = land, passedWas = passed, lossesWas = losses;
         step = is;
         look(j);
+        hidden = is == Journey.Step.WALK && j.ahead().hidden() || is == Journey.Step.FIGHT && hidden;
+        if (is == Journey.Step.NIGHT) {
+            watched = false;
+            for (Journey.Done d : j.night().done()) watched |= d.task() == Journey.Task.WATCH;
+            jar = dice + (watched ? 0 : 1);
+        }
         boolean fresh = is != was || passed != passedWas, first = was == null, justWon = won;
         won = false;
         List<Cand> any = new ArrayList<>(), then = new ArrayList<>();
@@ -949,7 +981,7 @@ public final class Voice implements FightLog {
             any.add(keeper("camp", facts()));
         } else if (was == Journey.Step.NIGHT) {
             today.clear();
-            any.add(keeper(dice > diceWas ? "gain_die" : "watched", facts()));
+            any.add(keeper(watched ? "watched" : "gain_die", facts().set("dice", jar)));
         } else if (land != landWas) {
             any.add(keeper("act" + land, facts()));
         } else if (is == Journey.Step.PICK && j.pick() == Journey.Pick.EVOLUTION) {

@@ -157,6 +157,45 @@ final class Band {
         }
     }
 
+    // ---- for the meeting at the gate (Voices)
+
+    /** One stands at a place at once, doing something there, until called. */
+    void wait(Store<EntityStore> store, int seat, Spot at, Look.Clip there) {
+        if (seat == mine) return;
+        Walker w = walkers.get(seat);
+        w.feet.x = at.at().x;
+        w.feet.y = at.at().y;
+        w.feet.z = at.at().z;
+        w.feet.speed = 0;
+        w.feet.walking = false;
+        w.yaw = at.yaw();
+        w.sent = at;
+        w.there = there;
+        w.arrived = false;
+        move(store, seat, w);
+    }
+
+    /** One who waits somewhere turns there, and does this instead (null: nothing). */
+    void turn(Store<EntityStore> store, int seat, float yaw, Look.Clip does) {
+        if (seat == mine || !members.get(seat).live()) return;
+        Walker w = walkers.get(seat);
+        w.yaw = yaw;
+        w.arrived = true;
+        ClipCue.release(store, members.get(seat).ref);
+        move(store, seat, w);
+        if (does != null) ClipCue.play(store, members.get(seat).ref, does);
+    }
+
+    /** One follows again. */
+    void call(Store<EntityStore> store, int seat) {
+        if (seat == mine) return;
+        Walker w = walkers.get(seat);
+        w.sent = null;
+        w.there = null;
+        w.arrived = false;
+        if (members.get(seat).live()) ClipCue.release(store, members.get(seat).ref);
+    }
+
     /** The player stands here now, on the ground or in the air. */
     void lead(Vector3d at, boolean ground) {
         BattleUnit me = members.get(mine);

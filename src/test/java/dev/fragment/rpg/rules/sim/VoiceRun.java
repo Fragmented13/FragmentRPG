@@ -230,8 +230,6 @@ public final class VoiceRun {
         return new VoiceRun(who, memory, seed, out).journey(kind, seed);
     }
 
-    private static final Map<Integer, String> LANDS = Map.of(1, "forest", 2, "steppe", 3, "snow");
-
     private Whole journey(String kind, long seed) {
         Journey j = new Journey(k, data, Parties.heroes(data, kind), Parties.allies(data, kind), new Rng(seed), 2);
         SimTraveller hands = new SimTraveller(k, data);
@@ -334,11 +332,10 @@ public final class VoiceRun {
         Stage.Kind kind = m.kind() == Journey.Kind.MINI ? Stage.Kind.MINI : m.kind() == Journey.Kind.BOSS ? Stage.Kind.BOSS : Stage.Kind.NORMAL;
         StagePlayer sp = new StagePlayer(k, actions, null);
         Blows blows = new Blows();
-        int had = j.purse().dice();
         Fight f = j.fight(both(both(sp, voice), blows));
         sp.watch(f.party, f.foes);
         voice.band(f.party, who);
-        voice.opens(kind, stage, had, List.of(), LANDS.get(j.where().land()), m.kind() == Journey.Kind.ELITE, f.foes, clock);
+        voice.opens(j, f, clock);
         gate.cut(clock);
         saying.cut(clock);
         title(kind, f.foes, m.met().word.equals("caught"));

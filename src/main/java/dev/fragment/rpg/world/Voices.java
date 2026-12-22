@@ -1,0 +1,428 @@
+package dev.fragment.rpg.world;
+
+import com.google.gson.JsonParser;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import dev.fragment.rpg.foot.Meeting;
+import dev.fragment.rpg.rules.FightLog;
+import dev.fragment.rpg.rules.Journey;
+import dev.fragment.rpg.rules.Run;
+import dev.fragment.rpg.rules.Unit;
+import dev.fragment.rpg.rules.UnitDef;
+import dev.fragment.rpg.stage.Segment;
+import dev.fragment.rpg.stage.Story;
+import dev.fragment.rpg.stage.Voice;
+import org.joml.Vector3d;
+
+import java.io.IOException;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Proxy;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
+
+/**
+ * The story in a player's fights and on his journey: tells the speaker (stage/Voice) what happens, hands what it says to the
+ * screen ({@link Speech}), and plays the meeting at the gate and the talks at the fire with the band's bodies. {@link Battle} and
+ * {@link OnFoot} call it at a few places marked "voice" and know nothing of it. A fault in here is noted once and costs a line,
+ * never a fight or a step. What a player has heard is kept between runs ({@code voices/<uuid>.json} in the plugin's data folder).
+ */
+final class Voices implements JourneyEar {
+    private static final Map<UUID, Voices> ALL = new ConcurrentHashMap<>();
+
+    private final PlayerRef player;
+    final Voice.Memory memory;
+    final Voice voice;
+    final Speech speech;
+    /** The journey it listens to; null for a fight or the older run. */
+    private OnFoot foot;
+    private Meeting gate;
+    /** What a run of the older kind was at when it was last looked at. */
+    private boolean begun;
+    /** At the fire: who has had a word for him tonight, whether they have talked among themselves, who was sent to talk. */
+    private final Set<Integer> greeted = new HashSet<>();
+    private final Set<Journey.Done> talked = new HashSet<>();
+    private boolean fire;
+    private long nextStroll, sat;
+
+    private Voices(PlayerRef player, long seed) {
+        this.player = player;
+        memory = load(player.getUuid());
+        voice = new Voice(Story.defaults(), memory, seed);
+        speech = Speech.of(player);
+    }
+
+    static Voices get(UUID player) {
+        return ALL.get(player);
+    }
+
+    /** Whoever listens to this player's journey. */
+    static JourneyEar on(PlayerRef player, long seed) {
+        Voices v = guarded("a voice for a journey", () -> new Voices(player, seed), null);
+        if (v == null) return new JourneyEar() { };
+        ALL.put(player.getUuid(), v);
+        return v;
+    }
+
+    private static <T> T guarded(String what, Supplier<T> does, T or) {
+        try {
+            return does.get();
+        } catch (RuntimeException e) {
+            Quiet.once(what, e);
+            return or;
+        }
+    }
+
+    private static void guarded(String what, Runnable does) {
+        guarded(what, () -> {
+            does.run();
+            return null;
+        }, null);
+    }
+
+    // ================================================================================= a fight (called by Battle)
+
+    private static Voices of(Battle b) {
+        Voices v = ALL.get(b.player.getUuid());
+        if (v == null) ALL.put(b.player.getUuid(), v = new Voices(b.player, b.seed));
+        return v;
+    }
+
+    /** A fight's listener that lets the voice hear what the stage hears; the stage first, and whatever the voice does wrong is its own. */
+    static FightLog hears(Battle b, FightLog stage) {
+        Voices v = guarded("a voice for a fight", () -> of(b), null);
+        return v == null ? stage : both(stage, v.voice);
+    }
+
+    /** Two listeners as one: the first is the fight's own and its faults are the fight's; the second hears every event after it, and its faults are noted. */
+    static FightLog both(FightLog first, FightLog second) {
+        return (FightLog) Proxy.newProxyInstance(Voices.class.getClassLoader(), new Class<?>[]{FightLog.class}, (proxy, method, args) -> {
+            if (method.getDeclaringClass() == Object.class) return method.invoke(first, args);
+            Object out;
+            try {
+                out = method.invoke(first, args);
+            } catch (InvocationTargetException e) {
+                throw e.getCause();
+            }
+            try {
+                method.invoke(second, args);
+            } catch (InvocationTargetException e) {
+                Quiet.once("the voice hears " + method.getName(), e.getCause());
+            }
+            return out;
+        });
+    }
+
+    /** The fight's units stand and its first round is about to be told. */
+    static void opens(Battle b) {
+        guarded("a fight opens for the voice", () -> {
+            Voices v = of(b);
+            long now = System.currentTimeMillis();
+            v.speech.cut(now);
+            if (v.gate != null) v.gate.cut(now);
+            v.band(b.party);
+            if (b.foot != null) {
+                v.voice.opens(b.foot.journey, b.fight, now);
+                return;
+            }
+            Run run = b.road == null ? null : b.road.run();
+            dev.fragment.rpg.rules.Stage.Kind kind = dev.fragment.rpg.rules.Stage.Kind.NORMAL;
+            List<String> spent = new ArrayList<>();
+            boolean elite = run != null && b.road.door() == Run.Door.ELITE;
+            for (Unit f : b.fight.foes) {
+                if (f.def.role == UnitDef.Role.BOSS) kind = dev.fragment.rpg.rules.Stage.Kind.BOSS;
+                else if (f.def.role == UnitDef.Role.MINI && kind != dev.fragment.rpg.rules.Stage.Kind.BOSS) kind = dev.fragment.rpg.rules.Stage.Kind.MINI;
+                if (f.affix != null && !elite) spent.add(f.affix.name().toLowerCase(java.util.Locale.ROOT));
+            }
+            if (b.fight.ambush) spent.add("ambush");
+            v.voice.opens(kind, run == null ? 1 : run.stage().stage, run == null ? 0 : run.dice() + run.spent(), spent, null, elite, b.fight.foes, now);
+        });
+    }
+
+    /** A segment of the fight begins to play at this time. */
+    static void plays(Battle b, Segment seg, long at) {
+        guarded("the voice over a fight", () -> {
+            Voices v = of(b);
+            v.speech.lay(v.voice.speak(seg, at));
+        });
+    }
+
+    /** The older run is at a question of its road. */
+    static void road(Battle b) {
+        guarded("the voice on a run's road", () -> {
+            Voices v = of(b);
+            long now = System.currentTimeMillis();
+            v.band(b.party);
+            Run run = b.road.run();
+            if (!v.begun) {
+                v.begun = true;
+                v.speech.lay(v.voice.begins(run, !run.over() && run.stage().stage > 1, now));
+            } else {
+                v.speech.lay(v.voice.road(run, now));
+            }
+            v.save();
+        });
+    }
+
+    /** Every tick of a fight: what is said comes and goes. */
+    static void tick(Battle b, long now) {
+        guarded("the caption in a fight", () -> {
+            Speech s = Speech.get(b.player.getUuid());
+            if (s != null) s.tick(b.store(), now);
+        });
+    }
+
+    /** A fight that is no journey's is over and everything is put back. */
+    static void lets(Battle b, Store<EntityStore> store) {
+        guarded("the voice after a fight", () -> {
+            if (b.foot != null) return;
+            Voices v = ALL.remove(b.player.getUuid());
+            if (v == null) return;
+            v.save();
+            v.speech.close(store);
+        });
+    }
+
+    /** Who of the band is who: a person of the story by their name, the player's own hero by none. */
+    private void band(List<BattleUnit> all) {
+        List<Unit> units = new ArrayList<>();
+        List<String> who = new ArrayList<>();
+        for (BattleUnit u : all) {
+            units.add(u.unit);
+            who.add(u.player || u.person == null ? null : u.person.name());
+        }
+        voice.band(units, who);
+    }
+
+    // ================================================================================= a journey (called by OnFoot)
+
+    @Override
+    public void begins(OnFoot o) {
+        foot = o;
+        guarded("the gate", () -> {
+            long now = System.currentTimeMillis();
+            band(o.band.members);
+            boolean goneOn = o.journey.where().passed() > 0 || o.journey.step() != Journey.Step.WALK;
+            voice.begins(o.journey, goneOn, now);
+            if (goneOn) return;
+            gate = new Meeting(voice, o.journey.party(), o.band.mine, o.seed);
+            Store<EntityStore> store = o.world.getEntityStore().getStore();
+            Clearing g = o.realm.clearings().getFirst();
+            for (int i = 0; i < o.band.members.size(); i++) {
+                Meeting.Place p = gate.place(i);
+                if (p == null) continue;
+                Story.Hero h = Story.defaults().hero(voice.name(o.band.members.get(i).unit));
+                Vector3d at = at(o, g, p.on(), p.right());
+                String does = h == null ? "watch" : h.waits().get(0), faces = h == null ? "you" : h.waits().get(1);
+                float yaw = switch (faces) {
+                    case "road" -> g.yawOut();
+                    case "away" -> g.yawOut() + (float) (p.right() > 0 ? -1.9 : 1.9);
+                    case "aside" -> g.yawOut() + (float) (p.right() > 0 ? 1.4 : -1.4);
+                    default -> (float) (g.yawOut() + Math.PI);
+                };
+                o.band.wait(store, i, new Spot("gate:" + i, at, yaw, 0, null), o.band.clip(i, does, "watch"));
+            }
+            o.log("the gate: %s", gate.goal());
+        });
+    }
+
+    /** A place of the gate's clearing on the ground: so far on along the road, so far to the right of it. */
+    private static Vector3d at(OnFoot o, Clearing g, double on, double right) {
+        double fx = -Math.sin(g.yawOut()), fz = -Math.cos(g.yawOut());
+        Vector3d at = new Vector3d(g.middle().x + fx * on - fz * right, g.middle().y, g.middle().z + fz * on + fx * right);
+        double y = Feet.floor(o.world, at.x, at.y, at.z, 3, 4);
+        if (!Double.isNaN(y)) at.y = y;
+        return at;
+    }
+
+    @Override
+    public void step(OnFoot o) {
+        guarded("the voice on a journey", () -> {
+            long now = System.currentTimeMillis();
+            band(o.band.members);
+            if (gate != null) gate.band(o.journey.party());
+            Journey.Step was = o.journey.step();
+            if (was != Journey.Step.NIGHT) {
+                fire = false;
+                greeted.clear();
+                talked.clear();
+                sat = 0;
+            } else {
+                talks(o, now);
+            }
+            speech.lay(voice.step(o.journey, now));
+            save();
+        });
+    }
+
+    /** Two were sent to talk by the fire: they do. */
+    private void talks(OnFoot o, long now) {
+        for (Journey.Done d : o.journey.night().done()) {
+            if (d.task() != Journey.Task.TALK || !talked.add(d)) continue;
+            List<Unit> party = o.journey.party(), awake = new ArrayList<>(List.of(party.get(d.seat()), party.get(d.other())));
+            for (Journey.Sleeper s : o.journey.night().free()) awake.add(party.get(s.seat()));
+            voice.cut(now);                                 // whatever else was being told at the fire makes way
+            speech.cut(now);
+            speech.lay(voice.talk(party.get(d.seat()), party.get(d.other()), awake, now + 1200));
+            fire = true;
+        }
+    }
+
+    /** How near the fire one hears what is said there, how near one of them has a word for him, and how far off a talk is lost. */
+    private static final double HEARS = 11, BESIDE = 3.2, LOST = 20;
+
+    @Override
+    public void tick(OnFoot o, Store<EntityStore> store, long now, Vector3d at, boolean calm) {
+        guarded("the voice on foot", () -> {
+            if (gate != null) meeting(o, store, now, at, calm);
+            Journey.Step step = o.journey.step();
+            if (step == Journey.Step.NIGHT && calm) night(o, now, at);
+            else if (step == Journey.Step.WALK && calm && (gate == null || gate.over()) && now >= nextStroll) {
+                nextStroll = now + 3000;
+                speech.lay(voice.strolls(now));
+            }
+        });
+        guarded("the caption on foot", () -> speech.tick(store, now));
+    }
+
+    private void meeting(OnFoot o, Store<EntityStore> store, long now, Vector3d at, boolean calm) {
+        if (gate.over()) {
+            gate = null;
+            save();
+            return;
+        }
+        Clearing g = o.realm.clearings().getFirst();
+        double fx = -Math.sin(g.yawOut()), fz = -Math.cos(g.yawOut()), dx = at.x - g.middle().x, dz = at.z - g.middle().z;
+        for (Meeting.Act a : gate.tick(now, dx * fx + dz * fz, -dx * fz + dz * fx, calm)) {
+            switch (a.what()) {
+                case TURN -> {
+                    BattleUnit u = o.band.members.get(a.seat());
+                    o.band.turn(store, a.seat(), Battle.yawToward(u.pos, at), o.band.clip(a.seat(), "talk"));
+                }
+                case JOIN -> {
+                    o.band.call(store, a.seat());
+                    o.log("%s walks with you", o.band.members.get(a.seat()).shown());
+                }
+                case CUT -> speech.cut(now);
+                case SAY -> speech.lay(a.said());
+            }
+        }
+    }
+
+    /** By the fire: whoever he comes up to has a word for him, and those who sit there fall to talking. */
+    private void night(OnFoot o, long now, Vector3d at) {
+        if (o.at() == null || !o.at().kind().equals("camp")) return;
+        double off = OnFoot.flat(at, o.at().fightAt());
+        if (speech.busy()) {
+            if (off > LOST && speech.speaks(now) != null && speech.speaks(now).kind() == Voice.Kind.TALK) {      // he has walked away from it
+                voice.cut(now);
+                speech.cut(now);
+            }
+            return;
+        }
+        if (off > HEARS) return;
+        if (sat == 0) sat = now;
+        Journey.Night n = o.journey.night();
+        List<Integer> free = new ArrayList<>();
+        for (Journey.Sleeper s : n.free()) free.add(s.seat());
+        if (!fire && now - sat > 6000) {
+            fire = true;
+            List<Unit> awake = new ArrayList<>();
+            for (int s : free) awake.add(o.journey.party().get(s));
+            List<Voice.Said> talk = voice.fire(awake, now);
+            if (!talk.isEmpty()) {
+                speech.lay(talk);
+                return;
+            }
+        }
+        for (int s : free) {
+            if (s == o.band.mine || greeted.contains(s) || o.band.members.get(s).pos.distance(at) > BESIDE) continue;
+            greeted.add(s);
+            speech.lay(voice.bark(o.journey.party().get(s), "camp", now));
+            return;
+        }
+    }
+
+    @Override
+    public boolean use(OnFoot o) {
+        return guarded("reading on", () -> speech.next(System.currentTimeMillis()), false);
+    }
+
+    @Override
+    public String goal(OnFoot o) {
+        return gate == null ? null : gate.goal();
+    }
+
+    @Override
+    public void ends(OnFoot o) {
+        guarded("the voice at a journey's end", () -> {
+            ALL.remove(player.getUuid(), this);
+            save();
+            speech.close(o.world.getEntityStore().getStore());
+        });
+    }
+
+    // ================================================================================= what a player has heard
+
+    private static Path file(UUID player) {
+        return Hotbars.dir.resolve("voices").resolve(player + ".json");
+    }
+
+    static Voice.Memory load(UUID player) {
+        if (Hotbars.dir == null || !Files.exists(file(player))) return new Voice.Memory();
+        try {
+            return Voice.Memory.fromJson(JsonParser.parseString(Files.readString(file(player), StandardCharsets.UTF_8)).getAsJsonObject());
+        } catch (IOException | RuntimeException e) {
+            Quiet.once("reading what " + player + " has heard", e);
+            return new Voice.Memory();
+        }
+    }
+
+    private void save() {
+        save(player.getUuid(), memory);
+    }
+
+    static void save(UUID player, Voice.Memory m) {
+        if (Hotbars.dir == null) return;
+        try {
+            Path f = file(player), tmp = f.resolveSibling(f.getFileName() + ".tmp");
+            Files.createDirectories(f.getParent());
+            Files.writeString(tmp, m.toJson().toString(), StandardCharsets.UTF_8);
+            Files.move(tmp, f, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (IOException | RuntimeException e) {
+            Quiet.once("keeping what a player has heard", e);
+        }
+    }
+
+    // ================================================================================= /rpg voice
+
+    static final String USAGE = "/rpg voice all | bosses | off: who speaks on the road and in the fights. /rpg voice again forgets what you have heard.";
+
+    /** /rpg voice: the setting, or a word on it. */
+    static String command(PlayerRef player, String[] w) {
+        Voices v = ALL.get(player.getUuid());
+        Voice.Memory m = v != null ? v.memory : load(player.getUuid());
+        if (w.length == 0) return "The voices are " + (m.mode == Voice.Mode.ALL ? "on" : m.mode == Voice.Mode.OFF ? "off" : "on for bosses only") + ". " + USAGE;
+        if (w[0].equalsIgnoreCase("again")) {
+            if (v != null) return "You are on a journey: the next one can begin as your first, /rpg voice again asks for it at home.";
+            save(player.getUuid(), new Voice.Memory());
+            return "You are new to the road again: at the next gate they are strangers.";
+        }
+        Voice.Mode mode = Voice.Mode.of(w[0]);
+        if (mode == null) return USAGE;
+        m.mode = mode;
+        save(player.getUuid(), m);
+        if (v != null && mode != Voice.Mode.ALL) v.speech.cut(System.currentTimeMillis());
+        return mode == Voice.Mode.ALL ? "The band and the keeper speak." : mode == Voice.Mode.OFF ? "Nobody speaks any more." : "They speak at bosses, and when a run is won or lost.";
+    }
+}
