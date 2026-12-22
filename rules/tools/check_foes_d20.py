@@ -380,16 +380,30 @@ def _():
     eq("gone with it", F.in_spores(s.p[1]), False)
 
 
-@check("fed: 7 in a hundred of her health from each spirit as her turn starts; nothing while she burns")
+@check("fed: 6 in a hundred of her health from each spirit as her turn starts; nothing while she burns")
 def _():
     s = Scene("Warrior Mage", "Hedera!, Root Spirit, Root Spirit", 0, 0, ("pick", 0), ("pick", 0))
     s.e[0].hp = 600
     s.shows(0, "Thorn Rake", 0).acts(0, 10, ("pick", 0), ("pick", 0))
-    eq("fed", s.e[0].hp, 740)
+    eq("fed", s.e[0].hp, 720)
     s.does(1, "Fireball", 0, 10)
     hp = s.e[0].hp
     s.shows(0, "Thorn Rake", 0).acts(0, 10, ("pick", 0), ("pick", 0))
     eq("burning: only the fire bites, 0.4 of 100", s.e[0].hp, hp - 40)
+
+
+@check("fed: a root feeds her three times, then it is dry; one that grows later has its own three")
+def _():
+    s = Scene("Warrior Mage", "Hedera!, Root Spirit, Root Spirit", 0, 0, ("pick", 0), ("pick", 0))
+    hp = []
+    for i in range(5):
+        s.e[0].hp = 500
+        s.starts(s.e[0])
+        hp.append(s.e[0].hp)
+        if i == 1:
+            s.e[2].hp = 0
+    eq("two roots, then one, then none", hp, [620, 620, 560, 500, 500])
+    eq("said once for each that went dry", s.log.count("    Root Spirit's root is dry"), 1)
 
 
 @check("fed: she calls a small one while under two stand; a Stagger stops that")
@@ -405,6 +419,10 @@ def _():
     s.e[0].stag = True
     s.acts(0)
     eq("stopped, the Stagger spent, and she tries again", (len(s.e), s.e[0].stag, s.said("Sprout is stopped"), s.next(0)), (3, False, True, "Sprout"))
+    s.acts(0, ("pick", 0), ("pick", 0))
+    s.e[3].hp = 0
+    s.shows(0, "Thorn Rake", 0).acts(0, 10, ("pick", 0), ("pick", 0))
+    eq("twice a fight, no more", (len(s.e), s.e[0].tk.left, s.next(0) != "Sprout"), (4, 0, True))
 
 
 @check("kneel: at half he drops to his knees and hits are crits, till each of the band has had a turn; then he rises, and the rage")
@@ -1122,6 +1140,10 @@ def whole_fights(n=2):
 
                     def settle(foes, party):
                         old(foes, party)
+                        for f in foes:
+                            own = F.T[f.name].get("moves")
+                            for it in f.intents:
+                                eq("%s shows %s, a move of its own" % (f.name, it[0]["name"]), own is None or it[0]["name"] in own, True)
                         most[0] = max(most[0], sum(1 for f in foes if f.hp > 0))
                     F.settle = settle
                     try:
