@@ -35,6 +35,7 @@ final class Between {
         double harder = like.power0 > 0 ? like.power / like.power0 : 1.0;       // the journey's own factor on its enemies' blows
         c.power *= harder;
         c.magic *= harder;
+        if (like.hpx != 1.0) c.sturdier(like.hpx);                              // ... and on their health
         if (share != 1.0) c.hp = Math.max(1, Stats.round(share * c.maxHp));
         c.team = ring.side;
         c.opp = ring.party;

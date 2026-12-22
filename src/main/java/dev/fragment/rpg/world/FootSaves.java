@@ -23,7 +23,8 @@ import java.util.UUID;
 final class FootSaves {
     private FootSaves() { }
 
-    record Saved(Journey journey, long seed, String land, long landSeed) { }
+    /** mouth, way: the mouth of the fork he has gone into and the way of the road it opens to, while he is on it; else -1 and 0. */
+    record Saved(Journey journey, long seed, String land, long landSeed, int mouth, int way) { }
 
     private static Path file(UUID player) {
         return Hotbars.dir.resolve("journeys").resolve(player + ".json");
@@ -33,7 +34,7 @@ final class FootSaves {
         return Hotbars.dir != null && Files.exists(file(player));
     }
 
-    static void write(UUID player, Journey j, long seed, String land, long landSeed) {
+    static void write(UUID player, Journey j, long seed, String land, long landSeed, int mouth, int way) {
         if (Hotbars.dir == null) return;
         if (j.step() == Journey.Step.OVER) {
             delete(player);
@@ -47,6 +48,10 @@ final class FootSaves {
             o.addProperty("seed", Long.toString(seed));
             o.addProperty("land", land);
             o.addProperty("landSeed", Long.toString(landSeed));
+            if (mouth >= 0) {
+                o.addProperty("mouth", mouth);
+                o.addProperty("way", way);
+            }
             o.add("journey", j.toJson());
             Files.createDirectories(f.getParent());
             Path tmp = f.resolveSibling(f.getFileName() + ".tmp");
@@ -66,7 +71,8 @@ final class FootSaves {
             List<String> notes = new ArrayList<>();
             Journey j = Journey.fromJson(Rules.play(), RulesData.defaults(), o.getAsJsonObject("journey"), notes);
             for (String n : notes) Quiet.note("a saved journey: " + n);
-            return new Saved(j, Long.parseLong(o.get("seed").getAsString()), o.get("land").getAsString(), Long.parseLong(o.get("landSeed").getAsString()));
+            return new Saved(j, Long.parseLong(o.get("seed").getAsString()), o.get("land").getAsString(), Long.parseLong(o.get("landSeed").getAsString()),
+                    o.has("mouth") ? o.get("mouth").getAsInt() : -1, o.has("way") ? o.get("way").getAsInt() : 0);
         } catch (IOException | RuntimeException e) {
             Quiet.once("reading the journey of " + player + ": set aside", e);
             try {

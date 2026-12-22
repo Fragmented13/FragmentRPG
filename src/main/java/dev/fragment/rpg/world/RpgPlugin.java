@@ -98,10 +98,11 @@ public final class RpgPlugin extends JavaPlugin {
         getEventRegistry().registerGlobal(PlayerReadyEvent.class, this::onPlayerReady);
         // a player who leaves mid-fight is saved with their own hotbar
         getEntityStoreRegistry().registerSystem(new PlayerGuard());
+        getEntityStoreRegistry().registerSystem(new Hands.Keeper());
         // a journey on foot: the first blow on a waiting enemy, F on a block of its sites
         getEntityStoreRegistry().registerSystem(new FirstStrike());
         getEntityStoreRegistry().registerSystem(new UseSpot());
-        getLogger().atInfo().log("FragmentRPG %s: /rpg fight starts a fight, /rpg run a whole run, /rpg stage stands a formation, /rpg check 1 to 11, 14 and 16 to 22 try the engine; %d kit pieces, portraits %s",
+        getLogger().atInfo().log("FragmentRPG %s: /rpg fight starts a fight, /rpg run a whole run, /rpg stage stands a formation, /rpg check 1 to 11, 14, 16 to 23 and 25 try the engine; %d kit pieces, portraits %s",
                 VERSION, kit.size(), switch (look.pics()) {
                     case NONE -> "our marks";
                     case WHOLE -> "the game's own, whole";
@@ -261,9 +262,14 @@ public final class RpgPlugin extends JavaPlugin {
         world.execute(() -> {
             if (!ref.isValid()) return;
             PlayerRef pref = ref.getStore().getComponent(ref, PlayerRef.getComponentType());
-            if (pref != null) Realm.ready(ref.getStore(), ref, pref);
+            if (pref != null) {
+                Realm.ready(ref.getStore(), ref, pref);
+                Journeys.remind(pref, world);
+            }
             if (pref == null || Battles.get(pref.getUuid()) != null) return;
-            if (Hotbars.giveBack(ref.getStore(), ref, pref.getUuid())) {
+            boolean back = Hotbars.giveBack(ref.getStore(), ref, pref.getUuid());
+            Hands.giveBack(ref.getStore(), ref, pref.getUuid());        // and nothing a fight had put in their hand is left about them
+            if (back) {
                 pref.sendMessage(Message.raw("FragmentRPG: your hotbar from a fight that never ended is back.").color("#ffcf7a"));
                 info("gave %s back the hotbar from a fight that never ended", pref.getUsername());
             }

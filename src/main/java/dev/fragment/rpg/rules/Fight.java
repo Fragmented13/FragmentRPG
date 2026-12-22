@@ -1855,8 +1855,9 @@ public final class Fight {
                     else if (e.goadN > 0 && e.goadBy != null && e.goadBy.hp > 0 && Dice.cands(k, e, s, party).contains(e.goadBy)) {
                         tgt = e.goadBy;                 // a card's goad: its next attack goes at him
                         e.goadN--;
-                    } else if (tgt == null || tgt.hp <= 0 || !Dice.cands(k, e, s, party).contains(tgt)) tgt = Intent.pickTarget(k, e, s, party, rng);     // chosen again
+                    } else if (tgt == null || tgt.hp <= 0 || !Dice.cands(k, e, s, party).contains(tgt)) tgt = Intent.pickTarget(k, e, s, party, rng, true);     // chosen again
                     if (tgt != null) {
+                        e.aimed = tgt;
                         List<Unit> tg = ring != null ? Tricks.along(e, s, tgt) : List.of(tgt);        // (FOES) down a line, the one behind too
                         log.action(e, s, tgt);
                         finish(roll(e, tg, s), null, e);

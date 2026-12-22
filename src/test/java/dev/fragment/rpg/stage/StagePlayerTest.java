@@ -111,7 +111,7 @@ class StagePlayerTest {
         assertEquals(tank, f.advance());
         Segment seg = stage.take();
 
-        assertEquals(List.of("round", "turn Zombie", "Bite: Zombie", "turn Tank"), names(seg));
+        assertEquals(List.of("scene opens", "round", "turn Zombie", "Bite: Zombie", "turn Tank"), names(seg));
         Beat bite = seg.beat("Bite: Zombie");
         assertEquals(2500, bite.length);
         assertEquals(bite.start + 1840, bite.settleAt);
@@ -153,7 +153,7 @@ class StagePlayerTest {
                 "1300 PLATE hp Tank",                               // the bar drops at once
                 "1300 PANEL signature Tank 0..5 225ms",             // a hit charges the Signature by 5
                 "1400 PLATE drain Tank 225ms",                     // and its white part drains in five steps
-                "1400 CLIP hurt Tank \"Hurt\"",
+                "1400 CLIP hurt Tank \"Rpg_Band:Hurt1\"",
                 "1400 MOVE knockback Tank 0.6 440ms",              // knocked back a little, and returns
                 "1400 MOVE home Zombie 440ms",                     // the enemy hops home
                 "1400 SOUND recoil \"plain\"",
@@ -222,7 +222,7 @@ class StagePlayerTest {
                 "600 SOUND hit \"fire\"",
                 "600 PLATE hp Zombie",
                 "680 PLATE drain Zombie 225ms",
-                "680 CLIP hurt Zombie \"Hurt\"",
+                "680 CLIP hurt Zombie \"Rpg_Zombie:Hurt1\"",
                 "680 MOVE knockback Zombie 0.6 300ms",
                 "810 TINT fire Ghoul 50 267ms",                    // the one between does not hold
                 "810 CAMERA jolt Ghoul 0.6 66ms",
@@ -241,7 +241,7 @@ class StagePlayerTest {
                 "930 SOUND hit 2 \"fire\"",
                 "930 PLATE hp Trork Warrior",
                 "990 PLATE drain Trork Warrior 225ms",
-                "990 CLIP hurt Trork Warrior \"Hurt\"",
+                "990 CLIP hurt Trork Warrior \"Rpg_Trork:Hurt1\"",
                 "990 MOVE knockback Trork Warrior 0.6 300ms",
                 "1000 EFFECT stay-unit Zombie \"burn\"",            // flames stay on all three
                 "1000 EFFECT stay-ground Zombie \"burn\"",          // and the ground stays scorched
@@ -355,7 +355,7 @@ class StagePlayerTest {
                 "800 SOUND hit \"plain\"",
                 "800 PLATE hp Zombie",
                 "880 PLATE drain Zombie 225ms",
-                "880 CLIP hurt Zombie \"Hurt\"",
+                "880 CLIP hurt Zombie \"Rpg_Zombie:Hurt1\"",
                 "880 MOVE knockback Zombie 0.6 300ms",
                 "880 MOVE home Warrior 300ms",
                 "880 SOUND recoil \"plain\"",

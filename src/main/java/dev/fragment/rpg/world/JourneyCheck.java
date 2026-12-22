@@ -35,6 +35,9 @@ import java.util.concurrent.TimeUnit;
  */
 final class JourneyCheck {
     static final String ASK = "fragment.rpg.journey", UNTIL = "fragment.rpg.until", WHOLE = "fragment.rpg.whole";
+    /** -Dfragment.rpg.stray=true: at every step the robot first walks on past what waits for so long, as a player does who has missed it. */
+    private static final boolean STRAYS = Boolean.getBoolean("fragment.rpg.stray");
+    private static final long STRAY_MS = 7000;
     private static final long TICK = 50, LIMIT_MS = Long.getLong("fragment.rpg.limit", 140_000);
 
     private final RpgPlugin plugin;
@@ -50,6 +53,9 @@ final class JourneyCheck {
     private int wayAt;
     private String wayTo = "";
     private World home;
+    private String strays = "";
+    private long strayUntil;
+    private double strayFar;
 
     private JourneyCheck(RpgPlugin plugin) {
         this.plugin = plugin;
@@ -256,6 +262,26 @@ final class JourneyCheck {
         if (o.cursor() || o.at() == null) return;
         Site s = o.at();
         Vector3d me = new Vector3d(store.getComponent(ref, TransformComponent.getComponentType()).getPosition());
+        if (STRAYS && o.guide.next() != null && !o.guide.next().kind().out() && o.guide.next().kind() != dev.fragment.rpg.foot.Next.Kind.FORK) {
+            String step = o.guide.next().kind() + " at clearing " + o.guide.next().clearing();
+            Clearing c = o.realm.clearings().get(Math.min(o.realm.clearings().size() - 1, o.guide.next().clearing()));
+            double past = o.guide.at() == null ? 0 : o.guide.at().steps() - o.guide.road().steps(c.index()) - c.half();
+            if (!step.equals(strays)) {
+                strays = step;
+                strayUntil = 0;
+                strayFar = 0;
+            }
+            if (past > -6 && strayUntil == 0) strayUntil = now + STRAY_MS;
+            if (strayUntil > now) {
+                strayFar = Math.max(strayFar, past);
+                go(o, store, me, new Vector3d(c.middle().x - Math.sin(c.yawOut()) * 60, c.middle().y, c.middle().z - Math.cos(c.yawOut()) * 60), 6, false);
+                return;
+            }
+            if (strayUntil > 0) {
+                say("strayed past %s: never more than %.1f blocks beyond its edge (10 at the most is right)", step, strayFar);
+                strayUntil = -1;
+            }
+        }
         switch (o.journey.step()) {
             case WALK -> {
                 Vector3d to = s.fightAt();
@@ -269,8 +295,15 @@ final class JourneyCheck {
                     Vector3d foe = s.foes().getFirst().at();
                     if (creep && OnFoot.flat(me, foe) < 2.8) {
                         meets++;
-                        say("strikes (F) from %.1f blocks", OnFoot.flat(me, foe));
-                        o.use();
+                        if (meets % 4 == 2) {
+                            say("strikes (F) from %.1f blocks", OnFoot.flat(me, foe));
+                            o.use();
+                        } else {                // a real blow, as a weapon's hit is dealt
+                            Ref<EntityStore> body = o.body(0);
+                            say("strikes with 5 damage from %.1f blocks", OnFoot.flat(me, foe));
+                            com.hypixel.hytale.server.core.modules.entity.damage.DamageSystems.executeDamage(body, store, new com.hypixel.hytale.server.core.modules.entity.damage.Damage(
+                                    new com.hypixel.hytale.server.core.modules.entity.damage.Damage.EntitySource(ref), com.hypixel.hytale.server.core.modules.entity.damage.DamageCause.PHYSICAL, 5f));
+                        }
                         busy = now + 300;
                         return;
                     }

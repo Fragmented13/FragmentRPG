@@ -1,0 +1,45 @@
+{
+ "Spawners": [
+  {
+   "SpawnerId": "Rpg_Way_FlareShaft",
+   "PositionOffset": {
+    "X": 0.0,
+    "Y": 30.0,
+    "Z": 0.0
+   },
+   "FixedRotation": true
+  },
+  {
+   "SpawnerId": "Rpg_Way_FlareCore",
+   "PositionOffset": {
+    "X": 0.0,
+    "Y": 30.0,
+    "Z": 0.0
+   },
+   "FixedRotation": true
+  },
+  {
+   "SpawnerId": "Rpg_Way_FlareRing",
+   "PositionOffset": {
+    "X": 0.0,
+    "Y": 0.14,
+    "Z": 0.0
+   },
+   "FixedRotation": true
+  },
+  {
+   "SpawnerId": "Rpg_Way_FlareSparks",
+   "PositionOffset": {
+    "X": 0.0,
+    "Y": 0.4,
+    "Z": 0.0
+   },
+   "FixedRotation": true,
+   "StartDelay": 0.08
+  }
+ ],
+ "LifeSpan": 3.0,
+ "CullDistance": 260,
+ "BoundingRadius": 40.0,
+ "IsImportant": true
+}

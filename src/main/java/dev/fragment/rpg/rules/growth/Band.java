@@ -276,9 +276,9 @@ final class Band {
             if (s.ground != null) {
                 Unit at = group.get(0);
                 for (Thing th : Field.things(u.team, Thing.Kind.GROUND)) if (th.ground == s.ground) f.ends(th, 0);
-                Thing th = Throws.ground(u, s, at.stands(), at.side);
+                Thing th = Throws.ground(u, s, Bodies.row(at), at.side);
                 f.lay(u, th);
-                f.tell(What.LAID, u, src).thing(th).rank(th.rank).n(th.turns).say(s.ground.word + " on " + (at.side == Unit.PARTY ? "your " : "their ") + at.stands().word + " rank");
+                f.tell(What.LAID, u, src).thing(th).rank(th.rank).n(th.turns).say(s.ground.word + " on " + (at.side == Unit.PARTY ? "your " : "their ") + Bodies.row(at).word + " rank");
             }
             if (s.even) {
                 int most = 0;
@@ -310,7 +310,7 @@ final class Band {
             f.tell(What.LAID, u, src).thing(th).n(th.turns).quiet();
         }
         f.note("  " + u.name + " " + src);
-        List<Unit> live = Dice.living(u.opp);
+        List<Unit> live = Bodies.above(u);
         if (s.then != null && !live.isEmpty()) Throws.then(u, s, f);
         int now = 0;
         for (Unit p : band) now += p.hp;
@@ -380,7 +380,7 @@ final class Band {
                 if (s.kind == Skill.Kind.RALLY && s.mult != 0 && s.leaves == null) {
                     for (Unit p : allies) f.wears(p, Mark.LENT, s.turns + (p != u ? 1 : 0), u, src).x((int) s.mult);
                 }
-                if (s.kind == Skill.Kind.PROVOKE) for (Unit e : Dice.living(u.opp)) {
+                if (s.kind == Skill.Kind.PROVOKE) for (Unit e : Bodies.above(u)) {
                     if (e.big) goadedByAll(u, s, f);
                     else Turns.hasty(e, u, s.mult, f, src);
                 }
@@ -464,7 +464,7 @@ final class Band {
         for (Unit e : u.opp) if (e.quarryBy == u.slot) e.quarry = 0;
         Hits.setMark(u, t, s.turns, s.mark, s.label(), f);
         if (Grown.own(u, Own.MARK_COUNT) < 2) return;
-        List<Unit> others = Dice.living(u.opp);
+        List<Unit> others = Bodies.above(u);
         others.remove(t);
         Unit near = null, best = null;
         for (Unit e : Bodies.ring(t, others)) {

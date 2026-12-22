@@ -302,6 +302,12 @@ public final class Rules {
     public int FOES;
     private dev.fragment.rpg.rules.foes.Foes foes;
 
+    /**
+     * 1: no enemy goes at the same member twice running while another its move can reach stands (Dec 22, after Angel's play: an
+     * archer had the Mage down in two shots). A Taunt, a goad and a trick's own aim still win. 0: as drawn.
+     */
+    public int AIM_SPREAD;
+
     /** (FOES) The lands' creatures as these rules play them: the jar's own, but for a number that was set ("FO.Goblin_Mace.hp"). */
     public dev.fragment.rpg.rules.foes.Foes foes() {
         return foes != null ? foes : dev.fragment.rpg.rules.foes.Foes.defaults();

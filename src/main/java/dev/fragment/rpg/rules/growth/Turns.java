@@ -367,6 +367,7 @@ final class Turns {
             Mark w = f.shed(e, Mark.TURNCOAT, 1);
             List<Unit> others = Dice.living(e.team), near = new ArrayList<>();
             others.remove(e);
+            others.removeIf(x -> x.at == UnitDef.Rank.UNDER);            // (FOES)
             for (Unit x : others) if (x.stands() == e.stands()) near.add(x);
             if (near.isEmpty()) near = others.isEmpty() ? List.of(e) : others;
             f.count("turned");
