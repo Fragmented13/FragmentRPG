@@ -56,6 +56,8 @@ final class Holds {
         age.clear();
         stands.clear();
         left.clear();
+        lasts.clear();
+        most.clear();
         next = 0;
     }
 
@@ -89,6 +91,11 @@ final class Holds {
         return out;
     }
 
+    /** What stands for a thing now (the first of it), or null. */
+    Hold of(Thing th) {
+        return stands.get(th.kind.word + id(th));
+    }
+
     /** Has this thing a look of its own while it stands? */
     boolean shows(Thing th) {
         return !lines(th.src, kind(th)).isEmpty();
@@ -102,6 +109,19 @@ final class Holds {
             case SHUT -> th.band ? "wall of faces" : "shut to him";
             default -> th.kind.word;
         };
+    }
+
+    /** Every state a line may stand for ({@code while} in forms.json). */
+    static java.util.Set<String> states() {
+        java.util.Set<String> out = new java.util.TreeSet<>(java.util.Set.of("wall of faces", "shut to him", "arrows", "stones", "scars", "bared", "plates", "flames", "die held", "rings", "shield", "moved",
+                "loot", "endless burn"));
+        for (Thing.Kind k : Thing.Kind.values()) if (k != Thing.Kind.GROUND && k != Thing.Kind.STANCE && k != Thing.Kind.SHUT) out.add(k.word);
+        for (dev.fragment.rpg.rules.growth.Words.Ground g : dev.fragment.rpg.rules.growth.Words.Ground.values()) out.add(g.word);
+        for (dev.fragment.rpg.rules.growth.Words.Stance s : dev.fragment.rpg.rules.growth.Words.Stance.values()) out.add(s.word);
+        for (dev.fragment.rpg.rules.growth.Words.Quarry q : dev.fragment.rpg.rules.growth.Words.Quarry.values()) out.add("quarry " + q.word);
+        for (String m : new String[]{Mark.CLUMSY, Mark.FROZEN, Mark.FLOAT, Mark.HUSH, Mark.VOID, Mark.CRACKED, Mark.TURNCOAT, Mark.BARE, Mark.BARB, Mark.HEARTH, Mark.GOADED, Mark.PINNED, Mark.NAILED,
+                Mark.BRACED, Mark.STANDS_IN, Mark.TOPPLED, Mark.LENT, Mark.WARY, Mark.JEER, Mark.UNSEEN, Mark.WILD, Mark.WAITS}) out.add("mark " + m);
+        return out;
     }
 
     /** Is it the band's: laid before it, beside it, over it? Else it lies on theirs. */
@@ -122,7 +142,9 @@ final class Holds {
             int count = switch (l.count() == null ? "" : l.count()) {
                 case "n" -> th.kind == Thing.Kind.SHUT ? rows(th.n) : Math.max(1, th.n);
                 case "left" -> th.amt > 0 ? (int) Math.max(1, Math.ceil(3 * th.amt / Math.max(1, full(th)))) : 1;
+                case "face" -> Math.max(0, th.n);
                 case "turns" -> Math.max(1, th.turns);
+                case "aged" -> 1 + Math.max(0, laidFor(th) - th.turns);
                 case "told" -> 1 + (int) Math.max(0, th.amt);
                 default -> l.n() > 1 ? l.n() : 0;
             };
@@ -140,6 +162,13 @@ final class Holds {
     private static Unit next(List<Unit> of, Unit u) {
         return of.size() < 2 ? null : of.get((of.indexOf(u) + 1) % of.size());
     }
+
+    /** For how many turns a thing was laid: the most it was ever seen to have. */
+    private int laidFor(Thing th) {
+        return lasts.merge(th, th.turns, Math::max);
+    }
+
+    private final Map<Thing, Integer> lasts = new IdentityHashMap<>();
 
     /** How large the great shield was as it was laid: the most it was ever seen to have. */
     private final Map<Thing, Double> most = new IdentityHashMap<>();
@@ -223,7 +252,7 @@ final class Holds {
 
     // ---- what stands, set against it
 
-    /** Brings what stands to this; every change is written at a moment. How many there were. */
+    /** Brings what stands to this; every change is written at a moment. How many came or went: a count may move by itself, as a die that lies open climbs. */
     int sync(Map<String, Hold> want, int at, List<Cue> cues) {
         int changes = 0;
         for (Hold h : List.copyOf(stands.values())) {
@@ -235,11 +264,10 @@ final class Holds {
         for (Hold h : want.values()) {
             Hold was = stands.get(h.key);
             if (was != null && was.same(h)) {
-                if (was.count == h.count && Math.abs(was.size - h.size) < 1e-9) continue;
-                counts(h, was, at, cues);
-            } else {
-                comes(h, at, cues);
+                if (was.count != h.count || Math.abs(was.size - h.size) > 1e-9) counts(h, was, at, cues);
+                continue;
             }
+            comes(h, at, cues);
             changes++;
         }
         stands = new LinkedHashMap<>(want);
@@ -284,6 +312,7 @@ final class Holds {
             case "body" -> cues.add(Cue.body(at, "off", h.on, h.key, null, 1, 400));
             case "move" -> {                    // what was lifted comes down
                 if ("lifted".equals(h.line.where())) cues.add(new Cue(at, Cue.Kind.MOVE, "drops", h.on, null, 260, Double.NaN, Double.NaN, null, null));
+                if ("held".equals(h.line.where())) cues.add(new Cue(at, Cue.Kind.MOVE, "free", h.on, null, 500, Double.NaN, Double.NaN, null, null));
             }
             default -> { }
         }

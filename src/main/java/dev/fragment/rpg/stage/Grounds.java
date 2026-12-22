@@ -208,13 +208,25 @@ public final class Grounds {
      * unless the look moves bodies. False if there is no such look or no ground for it.
      */
     public boolean lay(String key, String word, Place at, int rows, long now, Lane lane, Floor floor, List<Foot> feet) {
+        return lay(key, word, at, rows, 1, now, lane, floor, feet);
+    }
+
+    /**
+     * ... at so large a share of its full size (1: whole). A look that grows (what is about to land) is laid again, larger, under
+     * its key: what it showed already stays, and only what is new comes.
+     */
+    public boolean lay(String key, String word, Place at, int rows, double size, long now, Lane lane, Floor floor, List<Foot> feet) {
         Look look = looks.get(word);
         if (look == null) return false;
+        Laid was = laid.get(key);
+        if (size != 1) at = new Place(at.f, at.r, at.toF, at.toR, (at.along > 0 ? at.along : look.along) * size, (at.across > 0 ? at.across : look.across) * size);
+        boolean grows = was != null && was.look == look && was.left < 0;
+        long since = grows ? now - was.last : now;
         int high = look.rows > 0 ? rows > 0 ? rows : look.rows : 0;
         List<Change> changes = plan(look, at, high, seed(key), lane, floor, feet);
         if (changes.isEmpty()) return false;
         laid.remove(key);
-        laid.put(key, new Laid(key, look, at, changes, high, now));
+        laid.put(key, new Laid(key, look, at, changes, high, since));
         return true;
     }
 

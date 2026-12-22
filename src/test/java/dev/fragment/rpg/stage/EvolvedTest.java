@@ -158,7 +158,7 @@ public class EvolvedTest {
                 });
                 silent.addAll(stage.evolved.silent);
                 assertEquals(Map.of(), up.stands, o + ": what still stands after the end");
-                assertEquals(0, stage.evolved.nets, o + ": something stood or went and nobody told");
+                assertEquals(0, stage.evolved.nets, o + ": something stood or went and nobody told: " + stage.evolved.netted);
             } catch (AssertionError | RuntimeException e) {
                 wrong.add(o + " " + o.forms() + o.cards() + ": " + e + (e instanceof RuntimeException ? " at " + java.util.Arrays.toString(java.util.Arrays.copyOf(e.getStackTrace(), 5)) : ""));
             }
@@ -195,7 +195,7 @@ public class EvolvedTest {
                     up.play(seg);
                     plates(hp, seg, f, l.stage.act != null || l.stage.evolved.midway(), where + ", segment " + n[0]);
                     assertEquals(0, l.stage.nets(), where + ", segment " + n[0] + ": a plate that nobody told: " + l.stage.netted);
-                    assertEquals(0, l.stage.evolved.nets, where + ", segment " + n[0] + ": something stood or went and nobody told");
+                    assertEquals(0, l.stage.evolved.nets, where + ", segment " + n[0] + ": something stood or went and nobody told: " + l.stage.evolved.netted);
                     n[0]++;
                     for (Beat b : seg.beats) {
                         if (b.unit == null || b.unit.side != Unit.PARTY || !b.action) continue;

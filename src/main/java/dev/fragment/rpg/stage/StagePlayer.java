@@ -1312,7 +1312,7 @@ public final class StagePlayer implements FightLog {
         int beat = rf != null && rf.die() != 0 ? actions.small("refrain", opt.speed) : 0;
         // the body: the clip that strikes begins so that its contact falls on the hit (or on the moment a bolt leaves the
         // hand), however long it is; where the wind-up is too short for that it grows by what is missing, out of the settle
-        boolean dash = attack && p.reach.equals("dash");
+        boolean dash = attack && (p.reach.equals("dash") || evolved != null && Evolved.runs(p));
         boolean casts = s.magic || !attack || !dash;    // a Daybreak is cast too, a bow is drawn, a Burst breathes in where it stands
         String move = x.power != null ? x.power.label : s.name;         // the name its clips go by
         Clips.Motion body = clips.motion(u, move, casts, dash, p, beat, r -> see(u).turns.merge(r, 1, Integer::sum) - 1);
@@ -1343,6 +1343,7 @@ public final class StagePlayer implements FightLog {
         }
         if (evolved != null) {
             evolved.involve(x, involved);
+            evolved.release(t, tTravel);
             evolved.opening(x, t + length);
         }
         if (!attack) {                  // a Taunt: the enemies whose shown move it turns are part of it
@@ -1416,7 +1417,7 @@ public final class StagePlayer implements FightLog {
         // travel
         boolean flown = evolved != null && evolved.flies(x, p, tTravel, tHit);
         if (dash) {
-            put(tTravel, Cue.Kind.MOVE, "dash", u, involved.size() > 1 ? involved.get(1) : null, p.travel, NONE, NONE, null);
+            put(tTravel, Cue.Kind.MOVE, p.reach, u, involved.size() > 1 ? involved.get(1) : null, p.travel, NONE, NONE, null);
             // its wind-up would hold its legs still while it runs: it lets go of it, unless the legs run under it
             if (body.run()) put(tTravel, Cue.Kind.CLIP, "run", u, null, 0, NONE, NONE, "");
             put(tStrike, Cue.Kind.CLIP, "attack", u, null, 0, NONE, NONE, strike);
@@ -1906,6 +1907,7 @@ public final class StagePlayer implements FightLog {
 
     /** Brings the picture of one unit up to what the rules now say, with a cue for each thing that changed. */
     private void sync(Unit u, int at) {
+        if (evolved != null) evolved.stand(evolved.want(), at);        // (GROWTH) a shield whose time is over, and the like
         state(u, at);
         mana(u, at);
         charge(u, at);

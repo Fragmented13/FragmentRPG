@@ -65,7 +65,7 @@ final class GroundCue implements Runner, Grounds.Floor {
         switch (c.what) {
             case "lay" -> {
                 Grounds.Place at = place(b, c);
-                if (at != null) lay(c.asset, c.text, at, Double.isNaN(c.to) ? 0 : (int) c.to, feet(b), now);
+                if (at != null) lay(c.asset, c.text, at, Double.isNaN(c.to) ? 0 : (int) c.to, Double.isNaN(c.from) ? 1 : c.from, feet(b), now);
             }
             case "rows" -> rows(c.asset, (int) c.to, now);
             case "lift" -> lift(c.asset, now);
@@ -75,18 +75,24 @@ final class GroundCue implements Runner, Grounds.Floor {
 
     /**
      * Where a cue's look lies: spot (under the cue's unit), around (a ring clear of its body), rank (under its whole rank), side (under both of its side's ranks),
-     * before (a line across the lane before its rank), line (from the unit to the other).
+     * before (a line across the lane before its rank), line (from the unit to the other), ahead (a step and a half before the
+     * unit), beside (a step behind its shoulder, the far one from the camera), front and back (under that rank of its side as it stands now; where nobody is left of it, where it stood).
      */
     static Grounds.Place place(Battle b, Cue c) {
         BattleUnit u = b.of(c.unit), to = b.of(c.other);
         if (u == null || u.place == null) return null;
-        List<Stage.Seat> rank = new ArrayList<>(), side = new ArrayList<>();
+        List<Stage.Seat> rank = new ArrayList<>(), side = new ArrayList<>(), gone = new ArrayList<>();
+        dev.fragment.rpg.rules.UnitDef.Rank which = "front".equals(c.word) ? dev.fragment.rpg.rules.UnitDef.Rank.FRONT : "back".equals(c.word) ? dev.fragment.rpg.rules.UnitDef.Rank.BACK : u.unit.rank;
         for (BattleUnit o : b.all()) {
-            if (o.place == null || !o.live() || o.unit.side != u.unit.side) continue;
+            if (o.place == null || o.unit.side != u.unit.side) continue;
+            if (o.unit.rank == which) gone.add(o.place);
+            if (!o.live()) continue;
             side.add(o.place);
-            if (o.unit.rank == u.unit.rank) rank.add(o.place);
+            if (o.unit.rank == which) rank.add(o.place);
         }
-        return place(c.word == null ? "spot" : c.word, u.place, to == null ? null : to.place, rank, side);
+        if (rank.isEmpty()) rank = gone;
+        if (rank.isEmpty() && ("front".equals(c.word) || "back".equals(c.word))) return null;
+        return place("front".equals(c.word) || "back".equals(c.word) ? "rank" : c.word == null ? "spot" : c.word, u.place, to == null ? null : to.place, rank, side);
     }
 
     static Grounds.Place place(String where, Stage.Seat u, Stage.Seat to, List<Stage.Seat> rank, List<Stage.Seat> side) {
@@ -98,6 +104,8 @@ final class GroundCue implements Runner, Grounds.Floor {
             }
             case "rank" -> Grounds.Place.under(rank);
             case "side" -> Grounds.Place.under(side);
+            case "ahead" -> Grounds.Place.spot(u.f() + (u.enemy() ? -1 : 1) * (u.size().nose() + 0.9), u.r());
+            case "beside" -> Grounds.Place.spot(u.f() + (u.enemy() ? 1.4 : -1.4), u.r() - 0.9);
             case "line" -> to == null ? null : Grounds.Place.line(f, u.r(), Grounds.Foot.of(to).f(), to.r());
             case "before" -> {                          // across the lane, a block and a half before the rank's foremost
                 Grounds.Place all = Grounds.Place.under(rank);
@@ -131,9 +139,13 @@ final class GroundCue implements Runner, Grounds.Floor {
     // ---- the state, changed and shown
 
     boolean lay(String key, String look, Grounds.Place at, int rows, List<Grounds.Foot> feet, long now) {
+        return lay(key, look, at, rows, 1, feet, now);
+    }
+
+    boolean lay(String key, String look, Grounds.Place at, int rows, double size, List<Grounds.Foot> feet, long now) {
         cells = new Cells(world);
         changed = true;
-        return state.lay(key, look, at, rows, now, lane, this, feet);
+        return state.lay(key, look, at, rows, size, now, lane, this, feet);
     }
 
     void rows(String key, int rows, long now) {

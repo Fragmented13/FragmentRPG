@@ -33,13 +33,13 @@ public final class Forms {
 
     /** What a line can do. Each is a cue the stage has ({@link Evolved#line}). */
     static final Set<String> DOES = Set.of("ground", "worn", "mote", "shot", "move", "body", "guest", "sky", "link", "hit", "clip", "sound", "jolt", "say");
-    /** The moments of a move a row may have lines for: as it gathers, as it lets go, at a body it hits, beside one, misses, crits, fells; when it is whole. */
-    static final Set<String> SLOTS = Set.of("gather", "fly", "hit", "beside", "miss", "crit", "kill", "whole");
+    /** The moments of a move a row may have lines for: as it gathers, as a cast that waits is laid, as it lets go, at a body it hits, beside one, misses, crits, fells; when it is whole. */
+    static final Set<String> SLOTS = Set.of("gather", "lay", "fly", "hit", "beside", "miss", "crit", "kill", "whole");
 
     /**
      * One thing a row does. does: what ({@link #DOES}); look: with which look, clip, model, sound or word. on: whom it is about
-     * (target, by, other, band, allies, foes, rank, rest, line; none: whom its moment is about); from: where it comes from,
-     * for what flies. where: how a look lies on the ground, or the way something goes. at: how long after its moment, ms;
+     * ({@link Evolved#whom}; none: whom its moment is about); from: where it comes from, for what flies or lies between two;
+     * several: one from each. where: how a look lies on the ground, or the way something goes. at: how long after its moment, ms, or before it under 0;
      * each: how much later for every further body; ms: how long it takes, or 0. n: how many; count: "n" when as many as the
      * event or what stands says. size: 1 as it was made. stays: how long what is laid or put on stays: "fight", "round",
      * "turn" (until its bearer's turn starts), or null: a hold's stays for as long as it holds. holds: what of the rules
@@ -50,8 +50,8 @@ public final class Forms {
 
     /**
      * One form, card, pair or trophy. of: the spell it is a form of, or null. tells: by what it is known at a glance with the sound
-     * off, in words. plan: what of its spell's timings is other (the names of actions.json; "again" for a Signature played before),
-     * or null. slots: lines by moment of the move. holds: what stands while it holds. on: lines by the kind of event ({@code Grew.What}).
+     * off, in words. plan: what of its spell's timings is other (the names of actions.json; "again" for a Signature played before,
+     * "lay" for a cast that waits as it is laid), or null. slots: lines by moment of the move. holds: what stands while it holds. on: lines by the kind of event ({@code Grew.What}).
      * gap: ms between two throws of one cast, 0 for the stage's own. die: how its die is thrown (split, painted), or null. calm: with
      * motion reduced these moments are left out.
      */

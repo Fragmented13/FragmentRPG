@@ -49,9 +49,10 @@ import dev.fragment.rpg.rules.Unit;
  * <li>MOVE, beside the ones above: thrown and dragged (into the rank in {@link #text}), steps (a stride into it), walks (back to
  * its own), leap (onto {@link #other}), behind (over {@link #other} to the far side of its rank), lifted (so many blocks up in
  * {@link #to}, and there until it drops), drops, sinks (into the ground and out), slips, out and back (behind the enemies and home
- * again), flees, swallowed (into the ground where {@link #other} stands; both are gone after), spins ({@link Paths} has the way of each).
+ * again), flees, swallowed (into the ground where {@link #other} stands; both are gone after), held (before {@link #other}, until it is
+ * free and walks back), spins ({@link Paths} has the way of each).
  * <li>SHOT: something flies whole from {@link #unit} to {@link #other}: the way it goes is its name (straight, arc, sky, curve,
- * low, through, back), what it is stands in {@link #text} ({@link Forms#shot}), its size in {@link #to}, its time in {@link #lasts}.
+ * low, through, over, up, back), what it is stands in {@link #text} ({@link Forms#shot}), its size in {@link #to}, its time in {@link #lasts}.
  * <li>BODY: how a body looks, under the key in {@link #asset}: grow (to so many times its size in {@link #to}, over
  * {@link #lasts}), tint (a colour in {@link #text}, that stays), off.
  * <li>GUEST: somebody beside the band, under the key in {@link #asset}: comes (who, in {@link #text}; where, in {@link #word};
