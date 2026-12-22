@@ -250,6 +250,8 @@ public final class RpgPlugin extends JavaPlugin {
         PlayerRef pref = event.getPlayerRef();
         if (pref == null) return;
         Checks.stop(pref.getUuid());
+        Journeys.left(pref.getUuid());
+        Realm.lost(pref.getUuid(), "he has quit on the way");
         Battle b = Battles.get(pref.getUuid());
         if (b != null && b.world.isAlive()) b.world.execute(() -> b.stop(b.store(), null));
     }

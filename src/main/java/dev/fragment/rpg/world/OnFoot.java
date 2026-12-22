@@ -185,7 +185,10 @@ final class OnFoot implements Questions.Host {
                 if (ex == null) begin();
                 else {
                     Quiet.once("the road to clearing " + from, ex);
-                    player.sendMessage(Message.raw("The road could not be laid; the journey is saved. /rpg walk back goes home.").color("#ff8a7a"));
+                    elsewhere();
+                    player.sendMessage(Message.raw(NO_ROAD).color("#ffcf7a"));
+                    Journeys.told(id);
+                    realm.leave(player);
                 }
             }));
             return;
@@ -689,11 +692,14 @@ final class OnFoot implements Questions.Host {
         log("goes on into %s", r.land());
         r.enter(player).whenComplete((v, x) -> {
             Journeys.waits(id, false);
-            realm.remove();
-            if (x != null) {
+            if (x != null) {                        // he still stands in the old land, or nowhere: home it is
                 Quiet.once("walking into the next land", x);
+                r.remove();
+                player.sendMessage(Message.raw("The way into the next land did not open, so you are home. The journey is saved: /rpg journey goes on with it.").color("#ffcf7a"));
+                realm.leave(player).whenComplete((q, xx) -> realm.remove());
                 return;
             }
+            realm.remove();
             r.world().execute(() -> new OnFoot(plugin, player, r, journey, seed).begin());
         });
     }
@@ -755,7 +761,8 @@ final class OnFoot implements Questions.Host {
             if (state == State.DONE || n != asked) return;
             if ((ex != null || s == null) && clearing >= realm.clearings().size()) {         // no ground at all: there is no road there
                 Quiet.once("dressing clearing " + clearing + " for " + kind, ex);
-                stop(world.getEntityStore().getStore(), "The road ahead could not be made; the journey is saved.");
+                elsewhere();
+                stop(world.getEntityStore().getStore(), NO_ROAD);
                 return;
             }
             if (ex != null || s == null) {                  // its things could not be put up: the stop is played on the bare ground, nobody is sent home for it

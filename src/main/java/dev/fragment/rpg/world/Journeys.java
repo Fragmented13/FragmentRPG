@@ -73,6 +73,11 @@ final class Journeys {
         TOLD.put(player, System.currentTimeMillis());
     }
 
+    /** He has left the game: whoever comes back is told again, his chat is empty. */
+    static void left(UUID player) {
+        TOLD.remove(player);
+    }
+
     /** Whoever comes home, or logs in there, with a journey saved is told how to go on with it: quitting in the middle of one looks like losing it. */
     static void remind(PlayerRef player, World world) {
         UUID id = player.getUuid();
@@ -155,7 +160,9 @@ final class Journeys {
         long asked = System.nanoTime();
         Realm.make(land, landSeed, world, new Transform(tc.getTransform()), s -> tell(player, s, false)).thenCompose(r -> {
             plugin.info("journey: %s made for %s in %.1f s", d.name(), player.getUsername(), (System.nanoTime() - asked) / 1e9);
-            return r.enter(player).thenApply(v -> r);
+            return r.enter(player).whenComplete((v, ex) -> {
+                if (ex != null) r.remove();             // he is gone meanwhile: nobody will ever walk in it
+            }).thenApply(v -> r);
         }).whenComplete((r, ex) -> {
             WAITING.remove(id);
             if (ex != null) {
