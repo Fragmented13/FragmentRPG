@@ -1744,7 +1744,7 @@ final class OnFoot implements Questions.Host {
         heard.told(t, big != null && big.big() ? Tablet.ROLL : 0, runners, System.currentTimeMillis());
         if (big != null && big.big()) {         // the die in sight, and what the band won, on the tablet (look.json kit.pages)
             if (t.die() != null) log("die: %s", t.die());
-            for (String l : t.lines()) chat(named(l));
+            if (!t.lines().isEmpty()) chat(named(String.join(" ", t.lines())));
             if (!t.changes().isEmpty()) log("changes: %s", t.changes().stream().map(c -> c.what() + (c.seat() < 0 ? "" : " " + c.seat()) + " " + c.from() + ">" + c.to()).toList());
             bind();
             return tablet.show(big, i -> i < band.members.size() ? PageView.seat(look, kit, band.members.get(i)) : null);
@@ -1757,11 +1757,8 @@ final class OnFoot implements Questions.Host {
             say(name(d.seat()) + " rolls " + faces, b);
             log("die: %s", d);
         }
-        for (String told : t.lines()) {
-            String l = named(told);
-            chat(l);
-            say(l, null);
-        }
+        if (!t.lines().isEmpty()) chat(named(String.join(" ", t.lines())));       // the rules cut their lines for the screen; the chat has them whole
+        for (String told : t.lines()) say(named(told), null);
         for (Say s : says) ms += s.ms();
         if (!t.changes().isEmpty()) log("changes: %s", t.changes().stream().map(c -> c.what() + (c.seat() < 0 ? "" : " " + c.seat()) + " " + c.from() + ">" + c.to()).toList());
         bind();
