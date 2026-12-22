@@ -28,8 +28,8 @@ Last written: 2026-12-22, 17:31 Central. His last word: 08:08 Central (from the 
 - **Better wait for 0.8.1**: the robot found faults that lose a hotbar or block a journey after a quit or a crash; they are mended on `lane/t-robot` and are not in 0.8.0-a.
 
 ## A real server without his PC
-`python3 tools/boot/boot_here.py pack | forms | journey` (tech notes, "A boot without the game"). `pack`: 0 faults. `forms`: 92 of 92. `journey`: the robot has won a
-journey through to the last boss with easy numbers, and no line of the log speaks of a fault. It proves nothing about looks, the client, or whether a name of the game's is right.
+`python3 tools/boot/boot_here.py pack | forms | journey` (tech notes, "A boot without the game"). The jar of 0.8.0: `pack` 0 faults, `forms` 92 of 92,
+`journey` to the second day with the numbers the game plays, 0 faults. A build of the same afternoon was walked from the gate to the last boss with easy numbers. It proves nothing about looks, the client, or whether a name of the game's is right.
 
 ## Angel's word: Claude leads
 Dec 21, 16:30 to 16:39: "do what you think is best. Swarm all areas"; "2-3 evolutions per spell"; "changing a rule, removing a rule go ahead your in charge now". The same day: the look
