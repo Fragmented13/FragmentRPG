@@ -62,16 +62,16 @@ You know the road now. So it moved. It does.
 The door's shut again. One thing at a time.
 Welcome back. The dice asked after you.
 The shelf's still full. Somebody has to.
-@act1 7 100 1 0
+@act1 8 100 1 0
 The first stretch. People grow proud here.
 It's pretty, this part. It's meant to be.
 It starts gently. Most things do.
-@act2 7 100 1 0
+@act2 8 100 1 0
 The second stretch. The road stops being kind.
 From here on, the lost things bite.
 You came in as four. Stay four. [band=4]
 Most bands turn back here. There is no back.
-@act3 7 100 1 0
+@act3 8 100 1 0
 The last stretch. I walk quicker here.
 Mind the dark up ahead. It's hungry.
 From here, what nobody claims gets eaten.

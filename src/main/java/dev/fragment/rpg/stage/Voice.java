@@ -196,7 +196,7 @@ public final class Voice implements FightLog {
     private final List<Unit> lowAtAction = new ArrayList<>();
 
     // ---- the road, as it stood at the last look
-    private int camps, breathers, wentOn, gained, fails, evolved, act;
+    private int camps, breathers, wentOn, gained, fails, evolved, act, actSaid;
     /** The fight that has just ended was won. */
     private boolean won;
 
@@ -738,6 +738,7 @@ public final class Voice implements FightLog {
     public List<Said> begins(Run run, boolean goneOnWith, long now) {
         inFight = false;
         if (run != null) look(run);
+        if (goneOnWith) actSaid = act;
         List<Said> out = new ArrayList<>();
         if (memory.mode == Mode.OFF) return out;
         if (run != null && !goneOnWith && memory.runs > 0) {
@@ -754,35 +755,48 @@ public final class Voice implements FightLog {
         return out;
     }
 
-    /** What this player has still to be told: the keeper's first words, who each of the band is, and off they go. */
+    /**
+     * What this player has still to be told. In their first run it is a scene: the keeper says what the road is, and between
+     * two lines of his one of the four comes in, with a line and a card; then they are off. Later it is the cards alone.
+     */
     private void introduce(List<Said> out, boolean road, long now) {
         if (memory.mode != Mode.ALL) return;
         long t = Math.max(now, busy + story.pace.soon());
+        List<Story.Line> words = new ArrayList<>();
         boolean first = road && memory.runs == 0;
-        if (first) {
-            for (Story.Line l : story.told("first").lines()) if (l.holds(facts()) && !memory.said.contains(l.id())) t = lay(out, keeper("first", facts()), l, t);
-        }
+        if (first) for (Story.Line l : story.told("first").lines()) if (l.holds(facts()) && !memory.said.contains(l.id())) words.add(l);
         for (Unit u : party) {
             Story.Hero h = story.hero(names.get(u));
-            if (h == null || memory.met.getOrDefault(h.name(), 0) >= CARDS || !carded.add(h.name())) continue;
-            int ms = Math.max(story.pace.cardMs(), reads(h.line()));
-            if (memory.met.merge(h.name(), 1, Integer::sum) == 1) {
-                Cand c = bark(u, "meet", "meet");
-                Story.Line l = pick(lines(c), c.facts);
-                if (l != null) ms = Math.max(ms, (int) (lay(out, c, l, t) - t));
-            }
-            Said card = new Said(Kind.CARD, h.name(), u, h.line(), ms, "card", t);
-            out.add(card);
-            laid.add(card);
-            t += ms + 250;
+            if (h == null || memory.met.getOrDefault(h.name(), 0) >= CARDS || carded.contains(h.name())) continue;
+            if (!words.isEmpty()) t = lay(out, keeper("first", facts()), words.remove(0), t);
+            t = card(out, u, h, t);
         }
+        while (!words.isEmpty()) t = lay(out, keeper("first", facts()), words.remove(0), t);
         if (first && memory.once.add("first_walk")) {
             Cand c = keeper("first_walk", facts());
             Story.Line l = pick(lines(c), c.facts);
             if (l != null) t = lay(out, c, l, t);
         }
-        busy = Math.max(busy, t - 250);
+        busy = Math.max(busy, t - BETWEEN);
     }
+
+    /** One of the band comes in: who they are in one line, and to somebody they have never met a word of their own over it. */
+    private long card(List<Said> out, Unit u, Story.Hero h, long t) {
+        carded.add(h.name());
+        int ms = Math.max(story.pace.cardMs(), reads(h.line()));
+        if (memory.met.merge(h.name(), 1, Integer::sum) == 1) {
+            Cand c = bark(u, "meet", "meet");
+            Story.Line l = pick(lines(c), c.facts);
+            if (l != null) ms = Math.max(ms, (int) (lay(out, c, l, t) - t));
+        }
+        Said card = new Said(Kind.CARD, h.name(), u, h.line(), ms, "card", t);
+        out.add(card);
+        laid.add(card);
+        return t + ms + BETWEEN;
+    }
+
+    /** Between two lines of an introduction, in ms. */
+    private static final int BETWEEN = 250;
 
     /** This line at this time, whatever else is going on; when the next may come. */
     private long lay(List<Said> out, Cand c, Story.Line l, long t) {
@@ -790,7 +804,7 @@ public final class Voice implements FightLog {
         Said s = said(c, l, t, ms);
         out.add(s);
         laid.add(s);
-        return t + ms + 250;
+        return t + ms + BETWEEN;
     }
 
     /** A fight begins: of what was laid for the road, what has not been heard counts as never said. */
@@ -839,7 +853,7 @@ public final class Voice implements FightLog {
         boolean boss = big;
         inFight = false;
         List<Said> out = new ArrayList<>();
-        int campsWere = camps, breathersWere = breathers, wentOnWere = wentOn, gainedWere = gained, failsWere = fails, evolvedWere = evolved, actWas = act;
+        int campsWere = camps, breathersWere = breathers, wentOnWere = wentOn, gainedWere = gained, failsWere = fails, evolvedWere = evolved;
         look(run);
         List<Cand> any = new ArrayList<>(), then = new ArrayList<>();
         if (run.over()) {
@@ -874,7 +888,8 @@ public final class Voice implements FightLog {
                 Cand c = run.evolutions(i).isEmpty() ? null : bark(party.get(i), "evolve", "evolve");
                 if (c != null) any.add(c);
             }
-        } else if (act != actWas) {
+        } else if (act != actSaid) {
+            actSaid = act;
             any.add(keeper("act" + act, facts()));
         }
         won = false;

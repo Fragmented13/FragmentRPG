@@ -107,11 +107,11 @@
     ]
    },
    "act1": {
-    "rule": [7, 100, 1, 0],
+    "rule": [8, 100, 1, 0],
     "lines": ["The first stretch. People grow proud here.", "It's pretty, this part. It's meant to be.", "It starts gently. Most things do."]
    },
    "act2": {
-    "rule": [7, 100, 1, 0],
+    "rule": [8, 100, 1, 0],
     "lines": [
      "The second stretch. The road stops being kind.",
      "From here on, the lost things bite.",
@@ -120,7 +120,7 @@
     ]
    },
    "act3": {
-    "rule": [7, 100, 1, 0],
+    "rule": [8, 100, 1, 0],
     "lines": ["The last stretch. I walk quicker here.", "Mind the dark up ahead. It's hungry.", "From here, what nobody claims gets eaten.", "I should tell you to turn back. I won't."]
    },
    "nat20": {

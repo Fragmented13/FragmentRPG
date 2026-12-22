@@ -60,6 +60,7 @@ public final class VoiceRun {
         long clock = 0;
         int fights = 0;
         voice.band(run.party, who);
+        LAID.clear();
         clock = says(heard, out, voice.begins(run, false, clock), 0, clock, LOOKS);
         while (!run.over()) {
             Run.Door[] two = run.doors();
@@ -71,6 +72,7 @@ public final class VoiceRun {
             Fight f = run.enter(door, both(stage, voice));
             stage.watch(f.party, f.foes);
             voice.band(f.party, who);
+            LAID.clear();
             voice.opens(st.kind, st.stage, had, spent(f, run, door), null, door == Run.Door.ELITE, f.foes, clock);
             if (out != null) out.accept(String.format("%n%s  stage %d%s: %s%s", time(clock), st.stage, st.kind == Stage.Kind.NORMAL ? "" : ", " + st.kind.word,
                     String.join(", ", f.foes.stream().map(u -> (u.affix != null ? u.affix.name().toLowerCase() + " " : "") + u.name).toList()), f.ambush ? " (an ambush)" : ""));
@@ -130,9 +132,16 @@ public final class VoiceRun {
         return says(heard, out, voice.road(run, clock), stage, clock, ROAD);
     }
 
-    /** What is said on the road until the player has chosen: the rest is never heard here (the speaker takes it back when a fight opens). */
+    /** What the road has laid and nobody has heard yet, as the game holds it: a line is heard when the clock reaches it, and a fight drops the rest. */
+    private static final List<Voice.Said> LAID = new ArrayList<>();
+
     private static long says(List<Heard> heard, Consumer<String> out, List<Voice.Said> all, int stage, long clock, int chooses) {
-        for (Voice.Said s : all) if (s.at() <= clock + chooses) hear(heard, out, s, stage, 0);
+        LAID.addAll(all);
+        LAID.removeIf(s -> {
+            if (s.at() > clock + chooses) return false;
+            hear(heard, out, s, stage, 0);
+            return true;
+        });
         return clock + chooses;
     }
 
