@@ -287,7 +287,7 @@ class JourneyTest {
         h.dice.d20(1);
         h.j.touch("far", TANK);
         assertEquals(Journey.Step.FIGHT, h.j.step());
-        assertTrue(gold(h) >= g + 12, "the chest in hand is taken all the same");
+        assertTrue(gold(h) >= g + 20, "the chest in hand is taken all the same");
         assertEquals(Met.CAUGHT, h.j.meeting().met());
         assertEquals(3, h.j.meeting().foes().size());
         for (Unit u : h.j.meeting().foes()) assertTrue(RoadBook.defaults().places.get("camp").foes().contains(u.name), u.name);
@@ -319,7 +319,7 @@ class JourneyTest {
         for (Unit u : f.foes) u.hp = u.maxHp = 1;
         f.play(new SimPlayer(h.j.k, D));
         h.j.fought(f);
-        assertTrue(gold(h) >= g + 12 + (int) h.j.n("PAY_FIGHT"), "the chief's chest and the fight's pay");
+        assertTrue(gold(h) >= g + 20 + (int) h.j.n("PAY_FIGHT"), "the chief's chest and the fight's pay");
     }
 
     @Test
@@ -453,9 +453,10 @@ class JourneyTest {
         assertEquals("Not enough gold", h.j.sells(Journey.Ware.POTION));
         h.j.word(Word.of("gold", 100), -1, -1);
         int before = gold(h);
-        assertEquals(15, h.j.price(Journey.Ware.POTION));
+        int cost = Stats.round(h.j.n("P_POTION") * 0.6);
+        assertEquals(cost, h.j.price(Journey.Ware.POTION));
         h.j.touch("potion", TANK);
-        assertEquals(before - 15, gold(h));
+        assertEquals(before - cost, gold(h));
         assertEquals(1, h.j.purse().potions());
         h.j.touch("redraw", TANK);
         assertEquals(1, h.j.purse().redraws());
@@ -469,7 +470,7 @@ class JourneyTest {
         p(h, TANK).hp = 30;
         int lack = p(h, TANK).maxHp - 30;
         h.j.touch("kneel", TANK);
-        assertEquals(30 + Stats.round(h.j.n("SHRINE") * p(h, TANK).maxHp), p(h, TANK).hp, "a third of the whole, of " + lack);
+        assertEquals(30 + Math.min(lack, Stats.round(h.j.n("SHRINE") * p(h, TANK).maxHp)), p(h, TANK).hp);
         assertThrows(IllegalArgumentException.class, () -> h.j.touch("bowl", TANK));
         Here o = way(Journey.Kind.SHRINE);
         int g = gold(o), dice = o.j.purse().dice();
@@ -529,19 +530,45 @@ class JourneyTest {
     }
 
     @Test
-    void theSoupIsAFoodAndAQuarterMoreMana() {
-        double[] mana = new double[2];
-        for (int cooks = 0; cooks < 2; cooks++) {
-            Here h = night();
-            int food = h.j.purse().food();
-            if (cooks == 1) h.j.send(HEALER, Journey.Task.COOK);
-            assertEquals(food - cooks, h.j.purse().food());
-            h.j.dawn();
-            h.j.arrive(Met.SEEN, -1, -1);
-            Fight f = h.j.fight(null);
-            mana[cooks] = f.party.get(MAGE).mana;
-            if (cooks == 1) assertEquals(0.25 * f.party.get(MAGE).maxMana, mana[1] - mana[0], 1e-9);
+    void theMealIsAFoodAndMendsAllAfterTheFirstWonFight() {
+        Here h = night();
+        int food = h.j.purse().food();
+        h.j.send(HEALER, Journey.Task.COOK);
+        assertEquals(food - 1, h.j.purse().food());
+        h.j.dawn();
+        for (int fight = 0; fight < 2; fight++) {
+            Journey j = fight == 0 ? h.j : to(picked(h.j), 5);
+            if (fight == 0) j.arrive(Met.SEEN, -1, -1);
+            Fight f = j.fight(null);
+            for (Unit u : f.foes) {
+                u.hp = u.maxHp = 1;
+                u.power = u.magic = 0;
+            }
+            f.play(new SimPlayer(j.k, D));
+            for (Unit u : j.party()) u.hp = 10;
+            j.fought(f);
+            Unit tank = j.party().get(TANK);
+            if (j.step() == Journey.Step.WALK) assertEquals(10 + (fight == 0 ? Stats.round(j.n("COOK") * tank.maxHp) : 0), tank.hp, "fight " + fight);
         }
+    }
+
+    @Test
+    void aBossLeavesAFeastAndTheMealKeeps() {
+        Here h = journey("coop", 6);
+        h.j.jumpNight(1, 3);
+        h.j.send(TANK, Journey.Task.COOK);
+        h.j.dawn();
+        h.j.arrive(Met.SEEN, -1, -1);
+        win(h.j);
+        Journey j = picked(h.j);
+        assertEquals(10, j.where().passed());
+        j = to(j, 11);
+        Fight f = j.fight(null);
+        for (Unit u : f.foes) u.hp = u.maxHp = 1;
+        f.play(new SimPlayer(j.k, D));
+        for (Unit u : j.party()) u.hp = 10;
+        j.fought(f);
+        assertEquals(10 + Stats.round(j.n("COOK") * j.party().get(TANK).maxHp), j.party().get(TANK).hp);
     }
 
     @Test
@@ -555,14 +582,13 @@ class JourneyTest {
     }
 
     @Test
-    void aSharpenedBladeKeepsTheHigherOfTwoOnItsFirstRollOfEveryFight() {
+    void sharpenedBladesKeepTheHigherOfTwoOnTheFirstRollOfEveryFightThatDay() {
         Here h = night();
         h.j.send(WARRIOR, Journey.Task.SHARPEN);
         h.j.dawn();
         h.j.arrive(Met.SEEN, -1, -1);
         Fight f = h.j.fight(null);
-        assertTrue(f.party.get(WARRIOR).anthem);
-        assertFalse(f.party.get(TANK).anthem);
+        assertTrue(f.party.stream().allMatch(u -> u.anthem), "every hero's, whoever sharpened");
         for (Unit u : f.foes) u.hp = u.maxHp = 1;
         f.play(new SimPlayer(h.j.k, D));
         h.j.fought(f);
@@ -627,6 +653,52 @@ class JourneyTest {
     }
 
     // ---- meeting a pack; losing
+
+    /** A mini-boss and a boss stand in sight and see the band come; what makes the next pack blind to it waits for a pack of the road. */
+    @Test
+    void aBossAlwaysStandsInSight() {
+        for (long seed = 1; seed <= 20; seed++) {
+            Journey mini = journey("coop", seed).j;
+            mini.jump(1, 2, 3);
+            mini.word(Word.of("caught", 0), -1, -1);
+            mini.sight();
+            Journey boss = journey("coop", seed).j;
+            boss.jumpNight(1, 3);
+            boss.send(TANK, Journey.Task.SCOUT);
+            boss.dawn();
+            for (Journey j : List.of(mini, boss)) {
+                assertEquals(j == mini ? Journey.Kind.MINI : Journey.Kind.BOSS, j.ahead().kind());
+                assertEquals(List.of(Met.SEEN), j.ahead().may());
+                assertFalse(j.ahead().hidden() || j.ahead().unseen() || j.ahead().foes().isEmpty());
+            }
+            if (seed > 3) continue;
+            boss.arrive(Met.SEEN, -1, -1);
+            win(boss);
+            boss = picked(boss);
+            assertEquals(Journey.Kind.FIGHT, boss.ahead().kind());
+            assertTrue(boss.ahead().unseen(), "the scout's word served the next land's first pack");
+        }
+    }
+
+    @Test
+    void anElitePaysAFindAndALesson() {
+        Here h = find("coop", 1, 2, 2, j -> {
+            j.arrive();
+            return j.fork().ways().stream().anyMatch(w -> w.kind() == Journey.Kind.ELITE) && !j.lessons().isEmpty();
+        });
+        int i = 0;
+        while (h.j.fork().ways().get(i).kind() != Journey.Kind.ELITE) i++;
+        int g = gold(h);
+        h.j.take(i);
+        assertTrue(h.j.ahead().foes().stream().anyMatch(u -> u.affix != null));
+        h.j.arrive(h.j.ahead().may().get(0), -1, -1);
+        win(h.j);
+        assertTrue(gold(h) >= g + (int) h.j.n("PAY_ELITE"));
+        assertEquals(Journey.Pick.LESSON, h.j.pick());
+        Journey.Lesson l = h.j.lessons().get(0);
+        h.j.learn(l.seat(), l.card());
+        assertEquals(l.to(), h.j.run().cards(l.seat()).get(l.card()));
+    }
 
     @Test
     void whoIsMetHowActsFirst() {
