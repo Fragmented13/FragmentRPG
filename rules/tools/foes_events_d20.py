@@ -139,25 +139,11 @@ def const(k):
 
 
 def owner():
-    """Whose each move is: read off the rhythms in foes.py and today's lists."""
-    src = open(F.__file__, encoding="utf-8").read()
+    """Whose each move is."""
     out = {}
-    named = {"_witch": "chant", "_spider": "thread", "_stalker": "among", "_spirit": "spores", "_hedera": "fed", "_toad": "pulls", "_feastmaster": "feast",
-             "_crawler": "under", "_necromancer": "calls", "_great_eye": "within"}
-    parts = {}
-    for fn, trick in named.items():
-        m = re.search(r"def %s\(.*?(?=\n\n\n)" % fn, src, re.S)
-        parts[trick] = m[0]
-    table = re.sub(r"\s+#.*", "", src[src.index("CHOOSE = {"):src.index("TRICKS = tuple")])
-    for m in re.finditer(r'"(\w+)": (lambda.*?)(?=,\n\s+"|,\n\})', table, re.S):
-        parts[m[1]] = m[2]
-    parts["chant"] += ' "Gets Up"'
-    parts["kneel"] = '"Stays Down" "Rises"'
-    who = {x["trick"]: n for n, x in F.T.items() if x.get("trick")}
-    for trick, text in parts.items():
-        for n in re.findall(r'"([^"]+)"', text):
-            if n in F.MOVES and who[trick] not in out.setdefault(n, []):
-                out[n].append(who[trick])
+    for n, x in F.T.items():
+        for m in x.get("moves", ()):
+            out.setdefault(m, []).append(n)
     return out
 
 

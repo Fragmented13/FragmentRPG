@@ -1140,6 +1140,10 @@ def whole_fights(n=2):
 
                     def settle(foes, party):
                         old(foes, party)
+                        for f in foes:
+                            own = F.T[f.name].get("moves")
+                            for it in f.intents:
+                                eq("%s shows %s, a move of its own" % (f.name, it[0]["name"]), own is None or it[0]["name"] in own, True)
                         most[0] = max(most[0], sum(1 for f in foes if f.hp > 0))
                     F.settle = settle
                     try:

@@ -61,7 +61,7 @@ KINDS = ("attack", "kneel", "chants", "rest", "spores", "sprout", "rise", "pack"
          "drift", "call", "reach")
 MOVE_FIELDS = ("id", "kind", "stat", "mult", "target", "reach", "element", "area", "leap", "omen", "wind", "brace", "kw", "turns",
                "firm", "close")
-OWN = ("name", "land", "trick", "text", "then", "more", "old", "only", "w", "resolve", "armour", "ward", "rank", "speed", "hp", "dmg", "weak",
+OWN = ("name", "land", "trick", "moves", "text", "then", "more", "old", "only", "w", "resolve", "armour", "ward", "rank", "speed", "hp", "dmg", "weak",
        "resist", "undead", "rooted", "enrage", "n")
 DAYS = ("1", "2", "3", "mini", "boss")
 
@@ -149,6 +149,9 @@ def errors(data):
             if e not in ("fire", "ice", "earth", "storm", "light"):
                 err.append("%s: element %r" % (at, e))
         names.add(at)
+    whose = {m for x in data["creatures"] for m in x.get("moves", ())}
+    err.extend("nobody has the move %s" % x["id"] for x in data["moves"] if x["id"] not in whose)
+    err.extend("no move %s" % m for m in whose if m not in M.SK and all(m != x["id"] for x in data["moves"]))
     for x in data["moves"]:
         if set(x) - set(MOVE_FIELDS) or x.get("kind", "attack") not in KINDS or x["id"] in ids or x["id"] in M.SK:
             err.append("move %r" % x)

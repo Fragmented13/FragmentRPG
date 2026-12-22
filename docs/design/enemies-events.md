@@ -262,7 +262,7 @@ does (LOOT_BACK, THE_BAND_EATS, JOINS, SCARED); as his turn ends STEPS_BACK, OUT
 | From Below | Void Crawler | the hero it feels | thrown, x1.6 |  |
 | Cold Hand | Void Spectre | one hero, the back row first | a spell, x1.6, chill |  |
 | Drift | Void Spectre | - | does nothing |  |
-| Void Ray | Great Void Eye, Void Eye | the hero it stares at | a spell, x1.1 |  |
+| Void Ray | Void Eye, Great Void Eye | the hero it stares at | a spell, x1.1 |  |
 | Grave Bolt | Void Necromancer | one hero, the back row first | a spell, x1.1 |  |
 | Call Back | Void Necromancer | - | calls back the last that fell | 2 hits, or a Stagger |
 | Lash | Void Tentacle | one hero of the front row | a blow, x0.9 |  |
