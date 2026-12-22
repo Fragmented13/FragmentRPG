@@ -397,7 +397,7 @@ hello: Morning. Mind the step.
 again: Same gate. Still no door. Morning.
 again: There you are. I stood here.
 who: Who goes there?
-what: And what's it cost?
+what: And what's behind the last gate?
 fall: And if one of us goes down?
 road: Good road. Somebody looks after it.
 road: I looked at one road fifteen years.
@@ -455,7 +455,7 @@ hello: Oh good. More people. Stay close.
 again: You came back! Oh good. Oh no.
 again: I'm ready. I'm not. Let's go.
 who: Who said that? WHO said that?
-what: What do we have to do?
+what: Against you? What for?
 fall: And if I get it wrong?
 road: Does anybody else hear that? No? Good.
 road: If something jumps out, I'll scream. Sorry.

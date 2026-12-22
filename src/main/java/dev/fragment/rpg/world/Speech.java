@@ -31,7 +31,7 @@ final class Speech {
     /** The world the caption's HUD was put into: another world's client has none. */
     private Store<EntityStore> in;
     private Voice.Said shown;
-    private boolean more;
+    private boolean more, foot;
     private int step = RISE.length;
 
     private Speech(PlayerRef player) {
@@ -98,11 +98,18 @@ final class Speech {
         return saying.at(now);
     }
 
-    /** Every tick: the line whose time has come shows, the one that is over goes. */
-    void tick(Store<EntityStore> store, long now) {
+    /** A question is open: a talk waits where it is. ms: since the last call. */
+    void hold(long now, long ms) {
+        saying.hold(now, ms);
+    }
+
+    /** Every tick: the line whose time has come shows, the one that is over goes. onFoot: the player walks (the caption then keeps clear of what his hand can do). */
+    void tick(Store<EntityStore> store, long now, boolean onFoot) {
         Voice.Said s = saying.at(now);
         boolean on = s != null && saying.goesOn(now) && s.kind() == Voice.Kind.TALK;
-        if (s == shown && on == more && step >= RISE.length) return;
+        if (s == shown && on == more && step >= RISE.length && (s == null || foot == onFoot)) return;
+        boolean moved = foot != onFoot;
+        foot = onFoot;
         if (s == null) {
             if (shown == null || hud == null) return;
             shown = null;
@@ -115,15 +122,16 @@ final class Speech {
         }
         if (!stands(store)) return;
         UICommandBuilder cmd = new UICommandBuilder();
-        if (s != shown || on != more) {
+        if (s != shown || on != more || moved) {
             if (shown == null) step = 0;            // it comes up; one line after another only changes
+            if (s != shown && RpgPlugin.get() != null) RpgPlugin.get().info("says %s: %s", s.by(), s.text());
             shown = s;
             more = on;
             SpeechHud.line(cmd, line(s, on));
-            if (step >= RISE.length) SpeechHud.at(cmd, 0);
+            if (step >= RISE.length) SpeechHud.at(cmd, foot, 0);
         }
         if (step < RISE.length) {
-            SpeechHud.at(cmd, RISE[step]);
+            SpeechHud.at(cmd, foot, RISE[step]);
             if (step++ == 0) SpeechHud.shown(cmd, true);
         }
         hud.send(cmd);

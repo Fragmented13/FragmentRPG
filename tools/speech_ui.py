@@ -30,6 +30,7 @@ S = 2                                                       # everything is draw
 
 # ---- places, in units: the caption's own box is W by H, centred, its top at TOP; the plate begins under the face
 W, H, TOP = 1040, 92, 822
+TOP_FOOT = 784                                              # on foot, where the hand's words (what F does) begin at 892
 FACE, PLATE_H, PLATE_TOP, UNDER = 84, 72, 10, 40            # the face, the plate beside it, how far the plate reaches under the face
 TEXT_LEFT, TEXT_RIGHT = 62, 30                              # from the plate's left edge to the words, and after them
 NAME_PX, TAG_PX, TEXT_PX, KEY = 18, 16, 25, 30
@@ -172,7 +173,7 @@ def markup():
 def measures():
     f = ImageFont.truetype(BOLD, 1000)
     return {"about": "The caption's measures, written by tools/speech_ui.py: places in units (a screen is 1080 high), the widths of the letters from space to ~ at 1000 an em. world/SpeechHud.java reads it.",
-            "w": W, "h": H, "top": TOP, "face": FACE, "plateH": PLATE_H, "plateTop": PLATE_TOP, "under": UNDER, "textLeft": TEXT_LEFT, "textRight": TEXT_RIGHT, "pad": 6,
+            "w": W, "h": H, "top": TOP, "topFoot": TOP_FOOT, "face": FACE, "plateH": PLATE_H, "plateTop": PLATE_TOP, "under": UNDER, "textLeft": TEXT_LEFT, "textRight": TEXT_RIGHT, "pad": 6,
             "name": NAME_PX, "tag": TAG_PX, "text": TEXT_PX, "key": KEY, "margin": MARGIN, "letters": [round(f.getlength(chr(c))) for c in range(32, 127)]}
 
 

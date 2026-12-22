@@ -276,6 +276,18 @@ class VoiceTest {
         assertTrue(s.empty());
     }
 
+    @Test
+    void aTalkWaitsWhileAQuestionIsOpen() {
+        Saying s = new Saying();
+        s.lay(List.of(new Said(Kind.TALK, "Nell", null, "One.", null, 2000, "talk", 0), new Said(Kind.TALK, "Otto", null, "Two.", null, 2000, "talk", 2250)));
+        long t = 1000;
+        for (; t < 21_000; t += 33) s.hold(t, 33);          // twenty seconds of choosing
+        assertNull(s.at(t), "the first is over");
+        assertTrue(s.goesOn(t));
+        assertNotNull(s.at(t + 1500), "and the second comes when it would have");
+        assertEquals("Two.", s.at(t + 1500).text());
+    }
+
     // ---- over the runs
 
     @Test

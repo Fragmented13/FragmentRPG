@@ -28,6 +28,14 @@ interface JourneyEar {
         return null;
     }
 
+    /** One of the band has something else to do for now (they wait at the gate to be met): nobody sends them anywhere. */
+    default boolean holds(OnFoot o, int seat) {
+        return false;
+    }
+
+    /** The one of this seat calls out to the player where to go: whoever listens may show it. */
+    default void calls(OnFoot o, int seat, String line) { }
+
     /** The journey is put away. */
     default void ends(OnFoot o) { }
 }

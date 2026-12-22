@@ -122,8 +122,8 @@ class SpeechTest {
         Set<String> ids = ids(SAY.resolve("Say.ui"));
         UICommandBuilder cmd = new UICommandBuilder();
         for (SpeechHud.Line l : everything().keySet()) SpeechHud.line(cmd, l);
-        SpeechHud.at(cmd, 14);
-        SpeechHud.at(cmd, 0);
+        SpeechHud.at(cmd, false, 14);
+        SpeechHud.at(cmd, true, 0);
         SpeechHud.shown(cmd, true);
         SpeechHud.shown(cmd, false);
         for (CustomUICommand c : cmd.getCommands()) {

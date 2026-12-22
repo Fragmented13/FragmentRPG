@@ -4,6 +4,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.hypixel.hytale.server.core.entity.entities.player.hud.CustomUIHud;
+import com.hypixel.hytale.server.core.ui.Anchor;
+import com.hypixel.hytale.server.core.ui.Value;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 
@@ -23,7 +25,7 @@ final class SpeechHud extends CustomUIHud {
     static final String INK = "#f2ead6", CHALK = "#eef2f0", DRAWN = "#a9b7b4";
 
     /** The caption's measures, as its generator wrote them; letters: the widths of space to ~, 1000 an em. */
-    record Measures(int w, int h, int top, int face, int plateH, int plateTop, int under, int textLeft, int textRight, int pad, int name, int tag, int text, int key,
+    record Measures(int w, int h, int top, int topFoot, int face, int plateH, int plateTop, int under, int textLeft, int textRight, int pad, int name, int tag, int text, int key,
                     double margin, int[] letters) {
         /** How wide the client draws these words at this size. */
         int width(String s, int px) {
@@ -49,7 +51,7 @@ final class SpeechHud extends CustomUIHud {
             JsonArray a = o.getAsJsonArray("letters");
             int[] letters = new int[a.size()];
             for (int i = 0; i < letters.length; i++) letters[i] = a.get(i).getAsInt();
-            return new Measures(n(o, "w"), n(o, "h"), n(o, "top"), n(o, "face"), n(o, "plateH"), n(o, "plateTop"), n(o, "under"), n(o, "textLeft"), n(o, "textRight"), n(o, "pad"),
+            return new Measures(n(o, "w"), n(o, "h"), n(o, "top"), n(o, "topFoot"), n(o, "face"), n(o, "plateH"), n(o, "plateTop"), n(o, "under"), n(o, "textLeft"), n(o, "textRight"), n(o, "pad"),
                     n(o, "name"), n(o, "tag"), n(o, "text"), n(o, "key"), o.get("margin").getAsDouble(), letters);
         } catch (java.io.IOException e) {
             throw new IllegalStateException("cannot read rpg/speech.json", e);
@@ -122,12 +124,12 @@ final class SpeechHud extends CustomUIHud {
         if (l.more) BattleHud.place(cmd, "#SpeechKey", p[1] + p[2] - M.key - 16, M.plateTop + (M.plateH - M.key) / 2, M.key, M.key);
     }
 
-    /** The whole caption's place: so many units under where it rests (it rises into it as it comes). */
-    static void at(UICommandBuilder cmd, int below) {
-        com.hypixel.hytale.server.core.ui.Anchor a = new com.hypixel.hytale.server.core.ui.Anchor();
-        a.setTop(com.hypixel.hytale.server.core.ui.Value.of(M.top + below));
-        a.setWidth(com.hypixel.hytale.server.core.ui.Value.of(M.w));
-        a.setHeight(com.hypixel.hytale.server.core.ui.Value.of(M.h));
+    /** The whole caption's place: over a fight's bar, or higher over what the hand can do on foot; so many units under where it rests (it rises into it as it comes). */
+    static void at(UICommandBuilder cmd, boolean foot, int below) {
+        Anchor a = new Anchor();
+        a.setTop(Value.of((foot ? M.topFoot : M.top) + below));
+        a.setWidth(Value.of(M.w));
+        a.setHeight(Value.of(M.h));
         cmd.setObject("#Speech.Anchor", a);
     }
 

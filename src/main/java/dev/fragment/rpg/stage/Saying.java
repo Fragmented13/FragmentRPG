@@ -60,6 +60,11 @@ public final class Saying {
         return true;
     }
 
+    /** What is still to come of a talk comes so much later. */
+    public void hold(long now, long ms) {
+        laid.replaceAll(s -> s.kind() == Voice.Kind.TALK && s.at() > now - ms ? new Voice.Said(s.kind(), s.by(), s.unit(), s.text(), s.tag(), s.ms(), s.trigger(), s.at() + ms) : s);
+    }
+
     /** What has not begun by now never comes ({@link Voice#cut}). */
     public void cut(long now) {
         laid.removeIf(s -> s.kind() != Voice.Kind.HUSH && s.at() > now);

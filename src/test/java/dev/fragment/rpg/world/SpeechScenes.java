@@ -15,7 +15,8 @@ import java.util.List;
 
 /**
  * The caption (SpeechHud) as the commands a client would be sent, for tools/hud_proof.py to paint: a line of each kind, alone and over the
- * fight's panels. A picture of our own arithmetic, never of the client. {@code SpeechScenes <folder>}
+ * fight's panels. A picture of our own arithmetic, never of the client. {@code SpeechScenes <folder> [a file of lines: who|tag|words, + at
+ * its end where another follows]}
  */
 final class SpeechScenes {
     private SpeechScenes() { }
@@ -44,7 +45,7 @@ final class SpeechScenes {
         UICommandBuilder cmd = new UICommandBuilder();
         cmd.append(SpeechHud.FILE);
         SpeechHud.line(cmd, l);
-        SpeechHud.at(cmd, 0);
+        SpeechHud.at(cmd, false, 0);
         SpeechHud.shown(cmd, true);
         return cmd;
     }
@@ -55,7 +56,16 @@ final class SpeechScenes {
         Kit kit = Kit.load();
         Look look = Look.load();
         int i = 0;
-        for (SpeechHud.Line l : lines(kit, look)) {
+        List<SpeechHud.Line> lines = lines(kit, look);
+        if (args.length > 1) {
+            lines = new java.util.ArrayList<>();
+            for (String s : Files.readAllLines(Path.of(args[1]))) {
+                String[] w = s.split("\\|");
+                boolean more = w[2].endsWith("+");
+                lines.add(line(kit, look, w[0], w[1].isEmpty() ? null : w[1], more ? w[2].substring(0, w[2].length() - 1) : w[2], more));
+            }
+        }
+        for (SpeechHud.Line l : lines) {
             JsonArray a = new JsonArray();
             for (CustomUICommand c : shown(l).getCommands()) {
                 JsonObject o = new JsonObject();

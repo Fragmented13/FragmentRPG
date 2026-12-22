@@ -53,7 +53,9 @@ final class Voices implements JourneyEar {
     private final Set<Integer> greeted = new HashSet<>();
     private final Set<Journey.Done> talked = new HashSet<>();
     private boolean fire;
-    private long nextStroll, sat;
+    private long nextStroll, sat, last;
+    /** The line that showed at the last tick: whoever begins another turns to him. */
+    private Voice.Said said;
 
     private Voices(PlayerRef player, long seed) {
         this.player = player;
@@ -178,7 +180,7 @@ final class Voices implements JourneyEar {
     static void tick(Battle b, long now) {
         guarded("the caption in a fight", () -> {
             Speech s = Speech.get(b.player.getUuid());
-            if (s != null) s.tick(b.store(), now);
+            if (s != null) s.tick(b.store(), now, false);
         });
     }
 
@@ -292,7 +294,14 @@ final class Voices implements JourneyEar {
                 speech.lay(voice.strolls(now));
             }
         });
-        guarded("the caption on foot", () -> speech.tick(store, now));
+        guarded("the caption on foot", () -> {
+            if (last > 0 && (o.state == OnFoot.State.ASK || o.state == OnFoot.State.TELL)) speech.hold(now, now - last);
+            last = now;
+            speech.tick(store, now, o.state != OnFoot.State.ASK);
+            Voice.Said s = speech.speaks(now);
+            if (s != null && s != said && s.unit() != null) o.band.speaks(store, o.journey.party().indexOf(s.unit()), now, s.ms());
+            said = s;
+        });
     }
 
     private void meeting(OnFoot o, Store<EntityStore> store, long now, Vector3d at, boolean calm) {
@@ -361,6 +370,16 @@ final class Voices implements JourneyEar {
     @Override
     public String goal(OnFoot o) {
         return gate == null ? null : gate.goal();
+    }
+
+    @Override
+    public boolean holds(OnFoot o, int seat) {
+        return gate != null && gate.place(seat) != null;
+    }
+
+    @Override
+    public void calls(OnFoot o, int seat, String line) {
+        guarded("somebody calls", () -> speech.say(o.band.members.get(seat).shown(), line, 0));
     }
 
     @Override
