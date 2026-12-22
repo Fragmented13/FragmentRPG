@@ -514,6 +514,7 @@ D = dict(
         SCATTER=0, SCATTER_PAY=0.5,     # a weak pack met unseen scatters: SCATTER is how weak (0: none does), its pay
         # the night
         DUSK=0.5, LATE=0.25, SLEEP=1.0, SLEEP_FLIP=1, COOK=0.2, TALK=1, DIE=1, FEAST=1.0,
+        LOOKS=1,        # (GROWTH) how often a land lets the band turn an offer of cards over for three others
         # the trader (at every camp), his cart on the road, a shrine
         P_POTION=30, P_FOOD=40, P_REDRAW=30, CART_CUT=0.4, SHRINE=0.25, BOWL=20, BOWL_DIE=1,
         # the places

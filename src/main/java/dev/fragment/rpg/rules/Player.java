@@ -47,6 +47,7 @@ public interface Player {
      * its class lets go ({@link UnitDef#letGo}), which is also the simulated player's pick.
      */
     default Skill leave(Run run, Run.Learn learn) {
+        if (run.growth() != null) return run.growth().wiseGone(learn.member(), run.party.indexOf(learn.member()), learn.learned());
         return learn.member().def.letGo(learn.member().kit, learn.learned());
     }
 
@@ -83,6 +84,38 @@ public interface Player {
     /** A hero's card offer at an even level ({@link Run#cardOffer}): the slot it takes. By default the simulated player's pick, drawn with the offer. */
     default int card(Run run, CardRun.Offer offer) {
         return offer.slots().indexOf(offer.taken());
+    }
+
+    /**
+     * (GROWTH) A quick move before the action, when neither a potion nor a class power was the turn's quick action: one of
+     * {@link Fight#quicks}, aimed; null for none.
+     */
+    default Order quickMove(Fight fight, Unit member) {
+        return null;
+    }
+
+    /** (GROWTH) Something else to decide in the middle of a move. By default what the simulated player would do. */
+    default int choose(Fight fight, dev.fragment.rpg.rules.growth.Choice c) {
+        return c.wise();
+    }
+
+    /** (GROWTH) At whom a free blow goes that names nobody. By default where it is worth most, as the simulated player counts. */
+    default Unit freeBlow(Fight f, Unit p, dev.fragment.rpg.rules.growth.Move s, java.util.List<Unit> pool) {
+        return dev.fragment.rpg.rules.growth.Rounds.best(f.k, p, s, pool);
+    }
+
+    /** (GROWTH) The form a hero takes, and the spell that takes it. */
+    record Form(String spell, String form) { }
+
+    /** (GROWTH) A hero's three cards at an even level ({@link Run#growthOffer}): the slot it takes, or -1 to look again. By default the first. */
+    default int card(Run run, dev.fragment.rpg.rules.growth.Picks.Offer offer) {
+        return 0;
+    }
+
+    /** (GROWTH) A form after a mini-boss or a boss ({@link Run#evolving}). By default the first spell's first. */
+    default Form form(Run run, dev.fragment.rpg.rules.growth.Picks.Evolving e) {
+        String spell = e.spells().get(0);
+        return new Form(spell, e.forms().get(spell).get(0));
     }
 
     /** An evolution after a mini-boss or a boss ({@link Run#evolution}): take it, or "Not now". By default taken, as the model's player does. */

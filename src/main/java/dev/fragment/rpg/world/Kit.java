@@ -24,6 +24,10 @@ final class Kit {
     record Piece(int w, int h, int border, int pad, int[] face) { }
 
     private final Map<String, Piece> pieces = new HashMap<>();
+    /** A status' icon by the word the stage writes on a plate ("winds up" is St_Omen). */
+    private final Map<String, String> statuses = new HashMap<>();
+    /** Where the markup lays everything, and how wide the game's letters are. */
+    final Places places = Places.load();
 
     private Kit(JsonObject o) {
         for (Map.Entry<String, JsonElement> e : o.entrySet()) {
@@ -35,6 +39,7 @@ final class Kit {
             }
             pieces.put(e.getKey(), new Piece(p.get("w").getAsInt(), p.get("h").getAsInt(), p.has("border") ? p.get("border").getAsInt() : 0,
                     p.has("pad") ? p.get("pad").getAsInt() : 0, face));
+            if (p.has("word")) statuses.put(p.get("word").getAsString(), e.getKey());
         }
     }
 
@@ -64,6 +69,16 @@ final class Kit {
         Piece p = pieces.get(name);
         if (p == null) throw new IllegalArgumentException("the kit has no piece " + name);
         return p;
+    }
+
+    /** The icon of a status by the stage's word for it; null for a word with no icon. */
+    String status(String word) {
+        return statuses.get(word);
+    }
+
+    /** The words that have an icon. */
+    java.util.Set<String> statusWords() {
+        return java.util.Collections.unmodifiableSet(statuses.keySet());
     }
 
     /** A piece's texture, as the Java names it. */

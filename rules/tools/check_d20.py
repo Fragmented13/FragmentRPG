@@ -2836,6 +2836,10 @@ check("each is declared before his first action, and two of his actions follow",
 out = subprocess.run([sys.executable, os.path.join("tools", "check_growth_d20.py")], cwd=here, capture_output=True, text=True)
 print(out.stdout.rstrip() or out.stderr[-2000:])
 check("growth's own checks (tools/check_growth_d20.py)", out.returncode, 0)
+# ---- the journey (ROAD=2): its content, its run logs on file, growth on it, whole journeys
+out = subprocess.run([sys.executable, os.path.join("tools", "check_road_d20.py")], cwd=here, capture_output=True, text=True)
+print(out.stdout.rstrip()[-2000:] or out.stderr[-2000:])
+check("the journey's own checks (tools/check_road_d20.py)", out.returncode, 0)
 # ---- what a player reads (words.json, by hand) says the numbers of the content
 out = subprocess.run([sys.executable, os.path.join("tools", "check_words.py")], cwd=here, capture_output=True, text=True)
 print(out.stdout.rstrip()[-2000:] or out.stderr[-2000:])
@@ -2844,5 +2848,7 @@ check("the texts hold the rules' numbers (tools/check_words.py)", out.returncode
 out = subprocess.run([sys.executable, os.path.join("tools", "check_foes_d20.py")], cwd=here, capture_output=True, text=True)
 print("enemies: " + (out.stdout.rstrip() or out.stderr[-2000:]))
 check("the enemies' own checks (tools/check_foes_d20.py)", out.returncode, 0)
+out = subprocess.run([sys.executable, os.path.join("tools", "foes_scenes_d20.py"), "--check"], cwd=here, capture_output=True, text=True)
+check("the enemies' scenes on file, which the Java twin plays, are the model's (tools/foes_scenes_d20.py)", out.returncode, 0)
 print("%d checks pass, %d fail" % tuple(ok))
 sys.exit(1 if ok[1] else 0)

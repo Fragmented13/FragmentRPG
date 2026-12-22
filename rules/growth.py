@@ -3758,7 +3758,7 @@ def faces(att, tgt, skl):
 
 def both_dice(u, s, t, c, f):
     """The die she did not keep flies as an arrow of its own, for half, at the same enemy (BOTH_DICE: on Steady; then on any
-    two dice; if both arrows hit, Steady's use comes back, once a turn)."""
+    two dice; if both arrows hit, Steady's use comes back, once a turn). It is the shot as it was cast: with a borrowed light."""
     w = own(u, "BOTH_DICE")
     if s["rings"] and u.gn.pop("next ring", None):
         u.gn["rings"] = min(3, u.gn.get("rings", 0) + 1)
@@ -3769,9 +3769,9 @@ def both_dice(u, s, t, c, f):
         return
     f.count("both dice")
     f.tell(u, card_of(u, "BOTH_DICE"), "the %d flies too" % c.other)
-    c2 = Cast(u, s, True)
+    c2 = Cast(u, c.s, True)
     c2.die = c.other
-    roll(u, dict(s, splash=0.0, rows=[], _at={}), tg[:1], 0.5, c2, f)
+    roll(u, dict(c.s, splash=0.0, rows=[], _at={}), tg[:1], 0.5, c2, f)
     if w >= 3 and u.steadied and c.hits and c2.hits and u.cp_uses < u.cp_max:
         u.cp_uses += 1
         f.tell(u, card_of(u, "BOTH_DICE"), "Steady is ready again")
@@ -3865,8 +3865,9 @@ def throw_potion(u, party, foes, state, f):
         p = M.most_hurt(low)
         restore(u, p, int(K["POTION"] * p.max_hp + 0.5), f, card_of(u, "THROW_POTION"))
     else:
-        f.tell(u, card_of(u, "THROW_POTION"), "a potion at %s" % prey[0].name)
-        roll(u, s, [max(prey, key=lambda e: (e.power + e.magic, -e.slot))], 1.0, Cast(u, s, True), f)
+        t = max(prey, key=lambda e: (e.power + e.magic, -e.slot))
+        f.tell(u, card_of(u, "THROW_POTION"), "a potion at %s" % t.name)
+        roll(u, s, [t], 1.0, Cast(u, s, True), f)
         whole(f)
     return True
 
@@ -4764,7 +4765,9 @@ def forced():
 
 def grow(u, g):
     """A hero's forms, cards and trophy put on it: g from the run's state (None: none yet), and the cards FORCE gives from
-    the start. Its moves, its numbers and its rows are made again."""
+    the start. Its moves, its numbers and its rows are made again; the Armour it has for standing in a front that had nobody
+    (FRONT_STAND) stays."""
+    stood = u.armour - M.ustat(u, "armour", u.base_armour)
     if u.grown is None:
         plain(u)
     g = g or {}
@@ -4775,6 +4778,7 @@ def grow(u, g):
     u.grown = {"forms": forms, "cards": cards, "trophy": g.get("trophy")}
     regrow(u)
     M.restat(u)
+    u.armour += stood
     most = u.cp_max
     u.cp_max = int(M.param(u, "POWER_USES")) if u.cp else 0
     u.cp_uses = min(u.cp_max, u.cp_uses + max(0, u.cp_max - most))
@@ -4807,45 +4811,62 @@ def of_use(u, card, names):
 
 
 def offer(u, seat, lv, state, rng):
-    """One hero's card at an even level: three offered, one taken. Draws as today's offer (rules_d20's offer_cards), without a
+    """One hero's card at an even level: three offered (deal), one taken (take)."""
+    slots = deal(u, seat, lv, state, rng)
+    return take(u, seat, lv, slots, state, rng) if slots else None
+
+
+def deal(u, seat, lv, state, rng, but=()):
+    """The cards offered to one hero at an even level, by name. Draws as today's offer (rules_d20's offer_cards), without a
     potion or a reroll: if the hero holds a card with a step left, one unit against UP_LEAN, and under it one pick among
     those; if a knot may be taken (it holds both its cards), one unit against KNOT_START + KNOT_STEP x the offers since that
     showed none, and under it one pick among the knots; one weighted pick for each open slot (UP_TAG_W for a tag held); if
-    every slot is a step more and a new card is left, one pick among the new; then the simulated player's own weighted pick."""
+    every slot is a step more and a new card is left, one pick among the new.
+    but: a look again: the cards that were on the table, turned over for others. A slot takes one of them again only when nothing else is
+    left, a knot never; and the wait for a knot, which counts offers, does not grow."""
     if not D["GROW_CARDS"]:
-        return None
+        return []
     g = state["grown"].setdefault(seat, {"forms": {}, "cards": {}, "trophy": None})
     got, given = g["cards"], forced()[1]
     names = carried(u.name, lv, u.style, g["forms"])
     mine = [CARDS[c] for c in OF_CLASS.get(u.name, ()) if c not in given]
     cards = [c for c in mine if "needs" not in c and got.get(c["id"], 0) < c.get("cap", 3) and of_use(u, c, names)]
     knots = [c for c in mine if "needs" in c and c["id"] not in got and all(got.get(n, 0) for n in c["needs"])]
+    knots = [c for c in knots if c["id"] not in but]
+    others = [c for c in cards if c["id"] not in but]
     tags = {CARDS[c].get("tag") for c in got}
     slots, knot = [], None
-    held = [c for c in cards if c["id"] in got]
+    held = [c for c in others if c["id"] in got]
     if held and rng.unit() < D["UP_LEAN"]:
         slots.append(held[rng.pick([1] * len(held))])
     if knots:
         wait = state["knotwait"].get(seat, 0)
         if rng.unit() < D["KNOT_START"] + D["KNOT_STEP"] * wait:
             knot = knots[rng.pick([1] * len(knots))]
-        state["knotwait"][seat] = 0 if knot else wait + 1
-    left = [c for c in cards if c not in slots]
-    while left and len(slots) < int(D["UP_OFFER"]) - (1 if knot else 0):
+        state["knotwait"][seat] = 0 if knot else wait if but else wait + 1
+    left = [c for c in others if c not in slots]
+    while len(slots) < int(D["UP_OFFER"]) - (1 if knot else 0):
+        left = left or [c for c in cards if c not in slots]
+        if not left:
+            break
         slots.append(left.pop(rng.pick([D["UP_TAG_W"] if c["tag"] in tags else 1 for c in left])))
     if D["UP_NEW_MIN"] and slots and knot is None and all(c["id"] in got for c in slots):
-        new = [c for c in cards if c["id"] not in got and c not in slots]
+        new = [c for c in others if c["id"] not in got and c not in slots] or [c for c in cards if c["id"] not in got and c not in slots]
         if new:
             slots[-1] = new[rng.pick([1] * len(new))]
     if knot is not None:
         slots.append(knot)
-    if not slots:
-        return None
-    take = slots[rng.pick([(D["PICK_KNOT"] if "needs" in c else 1) * (D["PICK_HELD"] if c["id"] in got else 1) * c.get("w", 1)
-                           for c in slots])]["id"]
-    got[take] = got.get(take, 0) + 1
-    M.NOTE and M.NOTE("  %s at level %d: %s, takes %s %d" % (u.name, lv, " | ".join(c["id"] for c in slots), take, got[take]))
-    return take
+    return [c["id"] for c in slots]
+
+
+def take(u, seat, lv, slots, state, rng):
+    """One of the cards offered is taken, by the simulated player's own weighted pick."""
+    got = state["grown"][seat]["cards"]
+    one = slots[rng.pick([(D["PICK_KNOT"] if "needs" in CARDS[c] else 1) * (D["PICK_HELD"] if c in got else 1) * CARDS[c].get("w", 1)
+                          for c in slots])]
+    got[one] = got.get(one, 0) + 1
+    M.NOTE and M.NOTE("  %s at level %d: %s, takes %s %d" % (u.name, lv, " | ".join(slots), one, got[one]))
+    return one
 
 
 def evolve(party, state, rng):

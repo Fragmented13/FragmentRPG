@@ -550,4 +550,22 @@ class MomentsTest {
         p.clear();
         assertEquals(1, p.speed());
     }
+
+    /** A click cuts a scene short: what somebody was to say after it comes as much sooner, and the quiet kept for the scene is over. */
+    @Test
+    void whatWaitsForACutSceneIsSaidSooner() {
+        Saying says = new Saying();
+        says.lay(List.of(said(Voice.Kind.HUSH, "", 1000, 5400), said(Voice.Kind.KEEPER, "after the scene", 6700, 1500), said(Voice.Kind.HUSH, "", 9000, 3000)));
+        says.sooner(2000, 4400);
+        assertNull(says.at(2200), "it still waits its moment after the scene");
+        assertEquals("after the scene", says.at(2400).text(), "300 ms after the cut, as it was to come 300 ms after the scene");
+        says.lay(said(Voice.Kind.KEEPER, "over the told blow", 5000, 900));
+        assertNull(says.at(5100), "a told blow later in the same moves keeps its quiet, sooner too");
+        says.lay(said(Voice.Kind.KEEPER, "after it", 7700, 900));
+        assertEquals("after it", says.at(7800).text());
+    }
+
+    private static Voice.Said said(Voice.Kind kind, String text, long at, int ms) {
+        return new Voice.Said(kind, null, null, text, null, ms, "test", at);
+    }
 }

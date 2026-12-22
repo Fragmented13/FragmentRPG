@@ -23,13 +23,16 @@ public final class Dice {
     /** In {@link Terms#rneed}: the move has no rider, or is a spell. */
     public static final int NO_RIDER = Integer.MIN_VALUE;
 
-    /** How a move reaches: a blow reaches the enemy's front rank only; an arrow and a spell reach anyone. */
-    public enum Reach { MELEE, ARROW, SPELL }
+    /**
+     * How a move reaches: a blow reaches the enemy's front rank only; an arrow and a spell reach anyone; so does a thrown
+     * blade (GROWTH), with no cover against it and no lower die from the front.
+     */
+    public enum Reach { MELEE, ARROW, SPELL, THROWN }
 
     /**
      * How one unit's move is rolled against one target. need: the face the die must show, the bonus already taken off.
      * rneed: the face a blade's rider needs (NO_RIDER for none). mode: +1 the higher of two dice, -1 the lower, 0 one
-     * die. small: the small dice (0 none, 1 a d4 on, -1 a d4 off, 2 one of each, 3 two on, 4 two on and one off). off: what a Stagger takes off.
+     * die. small: the small dice (0 none, 1 a d4 on, -1 a d4 off, 2 one of each, 3 two on, 4 two on and one off; GROWTH: and 100 x the sides of a die the band is lent). off: what a Stagger takes off.
      */
     public record Terms(boolean spell, int need, int rneed, int mode, int small, int off) { }
 
@@ -38,7 +41,9 @@ public final class Dice {
     /** The units melee can reach: the living front rank, or everyone left once it is empty. */
     public static List<Unit> front(List<Unit> team) {
         List<Unit> f = new ArrayList<>();
-        for (Unit u : team) if (u.hp > 0 && u.rank == UnitDef.Rank.FRONT) f.add(u);
+        for (Unit u : team) if (u.hp > 0 && u.stands() == UnitDef.Rank.FRONT) f.add(u);
+        if (!f.isEmpty()) return f;
+        for (Unit u : team) if (u.hp > 0 && u.at != UnitDef.Rank.AWAY && u.at != UnitDef.Rank.UNDER) f.add(u);
         if (!f.isEmpty()) return f;
         for (Unit u : team) if (u.hp > 0) f.add(u);
         return f;
@@ -48,25 +53,25 @@ public final class Dice {
     public static List<Unit> back(List<Unit> team) {
         List<Unit> b = new ArrayList<>();
         if (!frontStands(team)) return b;
-        for (Unit u : team) if (u.hp > 0 && u.rank == UnitDef.Rank.BACK) b.add(u);
+        for (Unit u : team) if (u.hp > 0 && u.stands() == UnitDef.Rank.BACK) b.add(u);
         return b;
     }
 
     public static boolean frontStands(List<Unit> team) {
-        for (Unit u : team) if (u.hp > 0 && u.rank == UnitDef.Rank.FRONT) return true;
+        for (Unit u : team) if (u.hp > 0 && u.stands() == UnitDef.Rank.FRONT) return true;
         return false;
     }
 
     /** Does the unit stand where melee reaches it: in the front rank, or behind a front that is gone? */
     public static boolean inFront(Unit u) {
-        return u.rank == UnitDef.Rank.FRONT || !frontStands(u.team);
+        return u.stands() == UnitDef.Rank.FRONT || !frontStands(u.team);
     }
 
     public static Reach reach(Rules k, Unit u, Skill s) {
         if (s.omen) return Reach.SPELL;                 // (B1) an Omen is a spell: read against Ward, it never misses outright
         if (s.magic || (s.strike && bolt(k, u))) return Reach.SPELL;     // a caster's Strike is a bolt
         if (s.strike && u.hero && u.def.strikeReach != null) return Reach.ARROW;     // (R2) a class whose Strike is a shot
-        return s.arrow ? Reach.ARROW : Reach.MELEE;
+        return s.arrow ? Reach.ARROW : s.thrown ? Reach.THROWN : Reach.MELEE;
     }
 
     /**
@@ -99,6 +104,7 @@ public final class Dice {
      */
     public static double costOf(Rules k, Unit u, Skill s) {
         double c = Param.sparam(u, s, "cost");
+        if (k.GROWTH != 0 && u.hero && u.grown != null) c = dev.fragment.rpg.rules.growth.Hooks.cost(u, s, c);      // (GROWTH) freed, or half after a Strike
         if (c != 0 && u.tempo && tempoFrees(k, u, s)) return 0;     // (S2) a Tempo on it: free wherever a cost is read
         if (c != 0 && u.killdraw && u.killfree && Param.param(k, u, "KILL_FREE") != 0 && shoots(u) && s.kind == Skill.Kind.ATTACK
                 && reach(k, u, s) == Reach.ARROW) return 0;
@@ -122,8 +128,8 @@ public final class Dice {
 
     /** (R2) A line's second target: the first living back-rank enemy behind a front-rank target (none behind a back one). */
     public static List<Unit> behind(Unit t) {
-        if (t.rank != UnitDef.Rank.FRONT || t.team == null) return List.of();
-        for (Unit f : t.team) if (f.hp > 0 && f.rank == UnitDef.Rank.BACK) return List.of(f);
+        if (t.stands() != UnitDef.Rank.FRONT || t.team == null) return List.of();
+        for (Unit f : t.team) if (f.hp > 0 && f.stands() == UnitDef.Rank.BACK) return List.of(f);
         return List.of();
     }
 
@@ -146,7 +152,9 @@ public final class Dice {
             List<Unit> b = back(team);
             return b.isEmpty() ? front(team) : b;
         }
-        return reach(k, u, s) == Reach.MELEE ? front(team) : living(team);
+        boolean melee = reach(k, u, s) == Reach.MELEE;
+        List<Unit> pool = melee ? front(team) : living(team);
+        return k.FOES != 0 ? dev.fragment.rpg.rules.foes.Tricks.reached(u, pool, melee) : pool;       // (FOES) a thread, a Tentacle, a door, the ground
     }
 
     /** Does another living unit of its side share its rank? (When no front stands, everyone left is the front.) */
@@ -155,10 +163,10 @@ public final class Dice {
         for (Unit x : u.team) {
             if (x.hp <= 0 || x == u) continue;
             others = true;
-            front |= x.rank == UnitDef.Rank.FRONT;
-            same |= x.rank == u.rank;
+            front |= x.stands() == UnitDef.Rank.FRONT;
+            same |= x.stands() == u.stands();
         }
-        if (u.rank == UnitDef.Rank.BACK && !front) return others;
+        if (u.stands() == UnitDef.Rank.BACK && !front) return others;
         return same;
     }
 
@@ -167,7 +175,7 @@ public final class Dice {
         Skill.Area a = s.area;
         if (a == null && reach(k, u, s) == Reach.MELEE) a = Skill.Area.FRONT;
         List<List<Unit>> out = new ArrayList<>(2);
-        if (a == null) {
+        if (a == null || a == Skill.Area.BOTH) {
             out.add(living(team));
         } else if (a == Skill.Area.FRONT) {
             out.add(front(team));
@@ -179,7 +187,7 @@ public final class Dice {
             if (!f.isEmpty()) out.add(f);
             if (!b.isEmpty()) out.add(b);
         }
-        return out;
+        return k.FOES != 0 ? dev.fragment.rpg.rules.foes.Tricks.covered(u, out, reach(k, u, s) == Reach.MELEE) : out;      // (FOES)
     }
 
     /** Those of the list still standing, in the list's order. */
@@ -231,13 +239,19 @@ public final class Dice {
 
     /** critFrom on this target: a dazzled one (E4) is crit DAZZLE_FACE faces lower, never below 16. */
     public static int critFrom(Rules k, Unit att, Unit tgt) {
+        return critFrom(k, att, tgt, null);
+    }
+
+    /** ... with this move, for what growth gives one move alone. */
+    public static int critFrom(Rules k, Unit att, Unit tgt, Skill s) {
         if (att.side == Unit.ENEMIES) return k.CRIT_FROM_FOE;
         int frm = k.CRIT_FROM;
         if (k.LUCK_PER_FACE > 0) frm = Math.min(frm, 20 - Math.min(k.CRIT_FACES, att.attrs[Stats.LUCK] / k.LUCK_PER_FACE));
         double cf = Param.ustat(att, "crit_face", 0);      // a card's faces lower, never below 17
         if (cf != 0) frm = Math.max(17, frm + (int) cf);
-        if (tgt != null && tgt.quarry > 0) frm = Math.max(16, frm - (int) k.QUARRY_FACES);     // (R2) a Ranger's quarry
+        if (tgt != null && tgt.quarry > 0 && k.GROWTH == 0) frm = Math.max(16, frm - (int) k.QUARRY_FACES);     // (R2) a Ranger's quarry
         if (tgt != null && tgt.dazzle > 0) frm = Math.max(16, frm - k.DAZZLE_FACE);
+        if (k.GROWTH != 0) frm = Math.max(2, frm - dev.fragment.rpg.rules.growth.Hooks.faces(att, tgt, s));
         return frm;
     }
 
@@ -260,7 +274,7 @@ public final class Dice {
     public static Unit stepsIn(Rules k, Unit att, Unit tgt) {
         if (att.side != Unit.ENEMIES) return null;
         for (Unit s : tgt.steppers) {
-            if (s != tgt && s.stepsRound < (int) Param.ustat(s, "step_count", 1) && s.hp > 0 && (Param.param(k, s, "STEP_IN") == 2 || s.style == UnitDef.Style.WARDEN || inFront(s) == inFront(tgt))) return s;
+            if ((s != tgt || (k.GROWTH != 0 && dev.fragment.rpg.rules.growth.Hooks.stepsInForHimself(s))) && s.at != UnitDef.Rank.AWAY && s.stepsRound < (int) Param.ustat(s, "step_count", 1) && s.hp > 0 && (Param.param(k, s, "STEP_IN") == 2 || s.style == UnitDef.Style.WARDEN || inFront(s) == inFront(tgt))) return s;
         }
         return null;
     }
@@ -323,7 +337,7 @@ public final class Dice {
     /** (B1) CHIEF_WILD 2, Bloodrage: the Trork Chieftain swings wild only at or under his enrage share of health. */
     public static boolean bloodrage(Rules k, Unit u) {
         return k.CHIEF_WILD == 2 && u.side == Unit.ENEMIES && u.name.equals(Unit.CHIEFTAIN) && k.TRICKS != 0 && u.stage >= k.TRICKS_FROM
-                && u.enrage > 0 && u.hp <= u.enrage * u.maxHp;
+                && u.enrage > 0 && u.hp <= u.enrage * u.maxHp && !(k.FOES != 0 && dev.fragment.rpg.rules.foes.Tricks.kneels(u));      // (FOES) not on his knees
     }
 
     /** Whoever strikes the Berserker rolls two dice: while he is under BERSERK_AT of his health (or always, or never). */
@@ -344,13 +358,13 @@ public final class Dice {
         Reach r = reach(k, att, s);
         boolean spell = r == Reach.SPELL;
         int number = spell ? tgt.ward : tgt.armour;
-        if (r == Reach.ARROW && tgt.rank == UnitDef.Rank.BACK && frontStands(tgt.team) && !shoots(att)) number += k.COVER;
+        if (r == Reach.ARROW && tgt.stands() == UnitDef.Rank.BACK && frontStands(tgt.team) && !shoots(att)) number += k.COVER;
         Unit crusader = !spell && tgt.side == Unit.PARTY ? crusaderBy(tgt) : null;
         if (crusader != null) number += (int) Param.param(k, crusader, "CRUSADE_COVER");
         if (!spell && tgt.style == UnitDef.Style.JUGGERNAUT && tgt.jugh > 0) number += (int) Param.param(k, tgt, "JUG_ARMOUR") * tgt.jugh;
         int mode = 0, off = 0;
         if (guarding || tgt.guard) mode--;
-        if (r != Reach.MELEE && inFront(att) && !s.omen) mode--;     // (B3) an Omen is no shot from the front rank
+        if (r != Reach.MELEE && r != Reach.THROWN && inFront(att) && !s.omen) mode--;     // (B3) an Omen is no shot from the front rank
         if (att.stag) {
             mode--;
             off = k.STAGGER_OFF;
@@ -366,9 +380,15 @@ public final class Dice {
         if (att.style == UnitDef.Style.DAWN && att.dawn && s.smite) mode++;
         boolean ice = iced(att);
         if (ice) mode--;
+        if (k.GROWTH != 0) {                // (GROWTH) plates off and on, a phalanx; brave, wild, Clumsy, wary
+            number = dev.fragment.rpg.rules.growth.Hooks.number(att, tgt, r, number);
+            mode += dev.fragment.rpg.rules.growth.Hooks.reasons(att, tgt, s);
+        }
+        if (k.FOES != 0) mode += dev.fragment.rpg.rules.foes.Tricks.reasons(att, tgt, s, r);      // (FOES) a stare, a crowded rank, a stuck pick
         boolean chill = att.chill > 0 && !ice;
         int on = (tgt.buffet > 0 ? 1 : 0) + (att.side == Unit.ENEMIES && chanted(att) ? 1 : 0);     // a witch's chant: a d4 on (B1)
         int small = on == 0 ? (chill ? -1 : 0) : on == 1 ? (chill ? 2 : 1) : (chill ? 4 : 3);
+        if (k.GROWTH != 0) small += 100 * dev.fragment.rpg.rules.growth.Hooks.standingDie(att);     // (GROWTH) a Rally's or a banner's die
         boolean rider = s.kw != null || (att.numbs && s.rend);
         int rneed = (spell && !s.omen) || !rider ? NO_RIDER : tgt.ward + k.RIDER - k.BONUS + (int) Param.sparam(att, s, "rider_off");
         return new Terms(spell, number - k.BONUS, rneed, Math.max(-1, Math.min(1, mode)), small, off);
@@ -386,17 +406,16 @@ public final class Dice {
         }
     }
 
-    /**
-     * The odds of one roll, counted face by face: a crit, a hit, a graze, a miss, that a blade's rider lands, a hit and
-     * a graze whose die as it lies shows Rules.STAND or more (what puts a Zombie down for good), and a natural 20. frm:
-     * the lowest die that is a crit when it hits. Do not change the array: it is kept.
-     */
-    public static double[] chances(Rules k, int need, int rneed, int mode, int small, boolean spell, int frm) {
-        long key = ((long) frm << 40) | ((long) (need + 512) << 24) | ((long) (rneed == NO_RIDER ? 0 : rneed + 512) << 8)
-                | ((mode + 1) << 5) | ((small + 1) << 1) | (spell ? 1 : 0);
-        double[] got = k.odds.get(key);
-        if (got != null) return got;
-        int[] d4 = switch (small) {
+    /** What the small dice of this code ({@link Terms#small}) may add up to, each way once. */
+    public static int[] small(int code) {
+        if (code > 4) {                     // (GROWTH) a die the band is lent, beside the others
+            int sides = (code + 1) / 100;
+            int[] base = small(code - 100 * sides), out = new int[base.length * sides];
+            int i = 0;
+            for (int a : base) for (int b = 1; b <= sides; b++) out[i++] = a + b;
+            return out;
+        }
+        return switch (code) {
             case 0 -> D4_NONE;
             case 1 -> D4_ON;
             case -1 -> D4_OFF;
@@ -404,6 +423,20 @@ public final class Dice {
             case 3 -> D4_TWO;
             default -> D4_TWO_OFF;
         };
+    }
+
+    /**
+     * The odds of one roll, counted face by face: a crit, a hit, a graze, a miss, that a blade's rider lands, a hit and
+     * a graze whose die as it lies shows Rules.STAND or more (what puts a Zombie down for good), and a natural 20. frm:
+     * the lowest die that is a crit when it hits. Do not change the array: it is kept.
+     */
+    public static double[] chances(Rules k, int need, int rneed, int mode, int small, boolean spell, int frm) {
+        int lent = small > 4 ? (small + 1) / 100 : 0;       // (GROWTH) the sides of a die the band is lent
+        long key = ((long) lent << 48) | ((long) frm << 40) | ((long) (need + 512) << 24) | ((long) (rneed == NO_RIDER ? 0 : rneed + 512) << 8)
+                | ((mode + 1) << 5) | ((small - 100 * lent + 1) << 1) | (spell ? 1 : 0);
+        double[] got = k.odds.get(key);
+        if (got != null) return got;
+        int[] d4 = small(small);
         int[] n = new int[4];
         int rider = 0, highHit = 0, highGraze = 0, top = 0, kept = 0;
         for (int a = 1; a <= 20; a++) {
@@ -435,14 +468,7 @@ public final class Dice {
     public static double hitIn(Rules k, Unit att, Unit tgt, Skill s, int lo, int hi) {
         Terms t = rolled(k, att, tgt, s, false);
         int frm = critFrom(k, att, tgt), need = t.need + t.off;
-        int[] d4 = switch (t.small) {
-            case 0 -> D4_NONE;
-            case 1 -> D4_ON;
-            case -1 -> D4_OFF;
-            case 2 -> D4_BOTH;
-            case 3 -> D4_TWO;
-            default -> D4_TWO_OFF;
-        };
+        int[] d4 = small(t.small);
         int n = 0, kept = 0;
         for (int a = 1; a <= 20; a++) {
             for (int b = 1; b <= (t.mode == 0 ? 1 : 20); b++) {
@@ -464,14 +490,7 @@ public final class Dice {
         long key = (1L << 62) | ((long) frm << 40) | ((long) (need + 512) << 24) | ((t.mode + 1) << 5) | ((t.small + 1) << 1) | (t.spell ? 1 : 0);
         double[] got = k.odds.get(key);
         if (got != null) return got[0];
-        int[] d4 = switch (t.small) {
-            case 0 -> D4_NONE;
-            case 1 -> D4_ON;
-            case -1 -> D4_OFF;
-            case 2 -> D4_BOTH;
-            case 3 -> D4_TWO;
-            default -> D4_TWO_OFF;
-        };
+        int[] d4 = small(t.small);
         double n = 0.0;
         int kept = 0;
         for (int a = 1; a <= 20; a++) {
@@ -517,14 +536,7 @@ public final class Dice {
                 | ((mode + 1) << 5) | ((small + 1) << 1) | (spell ? 1 : 0);
         double[] got = k.odds.get(key);
         if (got != null) return got;
-        int[] d4 = switch (small) {
-            case 0 -> D4_NONE;
-            case 1 -> D4_ON;
-            case -1 -> D4_OFF;
-            case 2 -> D4_BOTH;
-            case 3 -> D4_TWO;
-            default -> D4_TWO_OFF;
-        };
+        int[] d4 = small(small);
         int[] n = new int[4];
         int rider = 0, highHit = 0, highGraze = 0, top = 0, kept = 0;
         for (int a = 1; a <= 20; a++) {
@@ -572,12 +584,22 @@ public final class Dice {
 
     /** The odds of att's move on tgt as it would be rolled now ({@link #chances}); a Stagger's 5 off is 5 more to meet. */
     public static double[] odds(Rules k, Unit att, Unit tgt, Skill s, boolean guarding) {
+        double[] c = plainOdds(k, att, tgt, s, guarding);
+        return k.FOES != 0 ? dev.fragment.rpg.rules.foes.Tricks.odds(k, att, tgt, s, c) : c;       // (FOES) on his knees a hit is a crit; mist takes a graze
+    }
+
+    private static double[] plainOdds(Rules k, Unit att, Unit tgt, Skill s, boolean guarding) {
         Terms t = rolled(k, att, tgt, s, guarding);
-        return chances(k, t.need + t.off, t.rneed == NO_RIDER ? NO_RIDER : t.rneed + t.off, t.mode, t.small, t.spell, critFrom(k, att, tgt));
+        if (k.GROWTH != 0) {                // (GROWTH) a die read another way than its number: counted by growth's reading
+            double[] odd = dev.fragment.rpg.rules.growth.Hooks.odds(k, att, tgt, s, t);
+            if (odd != null) return odd;
+        }
+        return chances(k, t.need + t.off, t.rneed == NO_RIDER ? NO_RIDER : t.rneed + t.off, t.mode, t.small, t.spell, critFrom(k, att, tgt, s));
     }
 
     /** The element of u's move (the model's elem): the skill's own; with Rules.ELEMENTS the Healer's Strike is light. */
     public static Skill.Element element(Rules k, Unit u, Skill s) {
+        if (u != null && u.aegis != null && u.shield > 0 && u.aegis.brand != null) return u.aegis.brand;       // (GROWTH) stone fists
         if (k != null && k.ELEMENTS != 0 && s.strike && u != null && u.hero && u.name.equals("Healer")) return Skill.Element.LIGHT;
         return s.element;
     }
@@ -605,6 +627,8 @@ public final class Dice {
         if (tgt.guard) raw *= k.GUARD_CUT;
         if (tgt.brittle && s.blunt) raw *= k.BLUNT;
         if (att.style == UnitDef.Style.BERSERKER && att.hp < Param.param(k, att, "BERSERK_AT") * att.maxHp) raw *= Param.param(k, att, "BERSERK");
+        if (k.GROWTH != 0 && att.side == Unit.PARTY) raw *= dev.fragment.rpg.rules.growth.Hooks.swelled(att, s);     // (GROWTH) for each of a count
+        if (k.FOES != 0) raw *= dev.fragment.rpg.rules.foes.Tricks.factor(att, tgt);             // (FOES) a door, iron, stone
         if (att.topcut >= 0) raw *= att.topcut;             // a toppled big enemy's next move (E3)
         if (k.CARDS != 0 && tgt.side == Unit.PARTY && tgt.team != null) {     // (C3) Anchor: a guarding holder's weakest neighbour takes less
             for (Unit h : tgt.team) {

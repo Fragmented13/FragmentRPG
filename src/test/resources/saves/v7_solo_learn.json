@@ -1,0 +1,246 @@
+{
+  "seed": "1",
+  "coop": false,
+  "stage": 19,
+  "road": {
+    "run": {
+      "v": 7,
+      "heroes": [
+        "Mage"
+      ],
+      "allies": [
+        "Bear",
+        "Wolf",
+        "Owl"
+      ],
+      "failsAllowed": 2,
+      "rng": "-144817735528302715",
+      "level": 11,
+      "index": 18,
+      "fails": 0,
+      "minutes": 79.16166666666668,
+      "lostAt": [],
+      "over": false,
+      "begun": false,
+      "resting": true,
+      "rested": true,
+      "door": "plain",
+      "spent": 3,
+      "dice": 0,
+      "breathed": false,
+      "supplies": {
+        "potions": 5,
+        "food": 4,
+        "bought": 29,
+        "kept": {}
+      },
+      "camps": 5,
+      "camped": true,
+      "tally": {
+        "counts": {
+          "camps": 10,
+          "breathers": 4,
+          "wentOn": 4,
+          "food": 10,
+          "diceGained": 8,
+          "diceSpent": 8,
+          "ambushes": 1,
+          "affixes": 13
+        },
+        "doors": {
+          "plain": 9,
+          "elite": 6,
+          "treasure": 1,
+          "trap": 0,
+          "shrine": 2
+        },
+        "powers": {
+          "Grit": 0,
+          "Onrush": 0,
+          "Draw Deep": 11,
+          "Daybreak": 0
+        },
+        "styles": {
+          "fire": 1,
+          "ice": 0,
+          "berserker": 0,
+          "crusader": 0,
+          "dawn": 0,
+          "seer": 0,
+          "warden": 0,
+          "juggernaut": 0
+        }
+      },
+      "party": [
+        {
+          "class": "Mage",
+          "hp": 72,
+          "carry": [
+            80,
+            2,
+            2,
+            1
+          ],
+          "kit": [
+            "Strike",
+            "Frost Bolt",
+            "Explosion",
+            "Lava Wave",
+            "Earth Armor"
+          ],
+          "style": "fire"
+        },
+        {
+          "class": "Bear",
+          "hp": 168,
+          "carry": [
+            100,
+            0,
+            0,
+            1
+          ],
+          "kit": [
+            "Strike",
+            "Maul",
+            "Roar",
+            "Bulwark"
+          ]
+        },
+        {
+          "class": "Wolf",
+          "hp": 78,
+          "carry": [
+            100,
+            0,
+            0,
+            3
+          ],
+          "kit": [
+            "Strike",
+            "Rend",
+            "Rally"
+          ]
+        },
+        {
+          "class": "Owl",
+          "hp": 78,
+          "carry": [
+            100,
+            0,
+            0,
+            2
+          ],
+          "kit": [
+            "Strike",
+            "Soothe",
+            "Circle",
+            "Gust"
+          ]
+        }
+      ],
+      "started": [
+        ""
+      ],
+      "asks": [
+        {
+          "member": 0,
+          "learned": "Black Hole"
+        }
+      ],
+      "offers": [],
+      "checkpoint": {
+        "index": 14,
+        "level": 8,
+        "health": [
+          1.0,
+          0.7847222222222222,
+          0.803030303030303,
+          1.0
+        ],
+        "carry": [
+          [
+            20,
+            0,
+            1,
+            1
+          ],
+          [
+            100,
+            0,
+            0,
+            0
+          ],
+          [
+            100,
+            0,
+            0,
+            1
+          ],
+          [
+            100,
+            0,
+            0,
+            1
+          ]
+        ],
+        "kits": [
+          [
+            "Strike",
+            "Frost Bolt",
+            "Explosion",
+            "Lava Wave"
+          ],
+          [
+            "Strike",
+            "Maul",
+            "Roar",
+            "Bulwark"
+          ],
+          [
+            "Strike",
+            "Rend",
+            "Rally"
+          ],
+          [
+            "Strike",
+            "Soothe",
+            "Circle",
+            "Gust"
+          ]
+        ],
+        "potions": 2,
+        "food": 4,
+        "dice": 2,
+        "breathed": false,
+        "styles": [
+          "fire",
+          "",
+          "",
+          ""
+        ],
+        "camps": 2,
+        "kept": {},
+        "cards": {
+          "cards": {},
+          "knotWait": {},
+          "evos": {},
+          "deeds": {}
+        }
+      },
+      "cards": {
+        "cards": {},
+        "knotWait": {},
+        "evos": {},
+        "deeds": {}
+      },
+      "cardOffers": [],
+      "evolving": []
+    },
+    "step": "LEARN",
+    "taken": "PLAIN",
+    "news": [],
+    "level": 11,
+    "drinksNext": true,
+    "styleAfterCamp": false
+  }
+}

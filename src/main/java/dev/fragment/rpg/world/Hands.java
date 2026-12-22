@@ -74,12 +74,21 @@ final class Hands {
         }
     }
 
-    /** What the off hand's slots hold, safe on disk before anything takes their place; what is there already is from a fight that never ended, and stays. */
+    /**
+     * What the off hand's slots hold, safe on disk before anything takes their place. What is on disk already is from a fight that never
+     * ended, and stays: then only an off hand with nothing of the player's in it is taken. False: it is left alone.
+     */
     private static boolean keep(UUID id, InventoryComponent.Utility off) {
-        if (Files.exists(file(id))) return true;
+        ItemContainer inv = off.getInventory();
+        if (Files.exists(file(id))) {
+            for (short i = 0; i < inv.getCapacity(); i++) {
+                ItemStack s = inv.getItemStack(i);
+                if (s != null && !s.isEmpty() && !ours(s)) return false;
+            }
+            return true;
+        }
         try {
             BsonArray arr = new BsonArray();
-            ItemContainer inv = off.getInventory();
             for (short i = 0; i < inv.getCapacity(); i++) {
                 ItemStack s = inv.getItemStack(i);
                 arr.add(s == null || s.isEmpty() ? BsonNull.VALUE : ItemStack.CODEC.encode(s));

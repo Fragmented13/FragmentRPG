@@ -23,9 +23,15 @@ public final class Plays {
                     Player.Quick q = p.quick(f, u);
                     if (q == Player.Quick.POTION) f.sip();
                     else if (q == Player.Quick.POWER) f.power();
+                    if (f.k.grows()) {          // (GROWTH) or a quick move; what it set off may ask something before the order does
+                        dev.fragment.rpg.rules.Order m = q == Player.Quick.NONE ? p.quickMove(f, u) : null;
+                        if (m != null) f.quick(m);
+                        if (m != null || q != Player.Quick.NONE) return;
+                    }
                 }
                 f.act(p.order(f, u));
             }
+            case CHOICE -> f.choose(p.choose(f, f.choice()));
             case FLIP -> f.answerFlip(p);
             case ONRUSH -> f.onrush(p.onrush(f, u));
             default -> throw new IllegalStateException("the fight asks nothing");

@@ -242,4 +242,10 @@ public interface FightLog {
 
     /** (B1) A Stagger on the witch cancelled her Chant (the Stagger is spent). */
     default void chantCut(Unit witch, Skill chant) { }
+
+    /** (GROWTH) What a card, a form or a trophy did, beside what is told above. */
+    default void grew(dev.fragment.rpg.rules.growth.Grew e) { }
+
+    /** (FOES) What one of the lands' creatures did, or what was done to its trick, beside what is told above. */
+    default void tricked(dev.fragment.rpg.rules.foes.Tricked e) { }
 }
