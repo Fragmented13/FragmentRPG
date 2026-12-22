@@ -83,6 +83,9 @@ final class OnFoot implements Questions.Host {
     /** What the rules show ahead (WALK), its site and clearing, and who waits there. */
     private Journey.Ahead ahead;
     private Site site;
+    /** The site as Sites made it: what its own calls know it by; and what has been changed at it. */
+    private Site raw;
+    private final Set<String> changed = new java.util.HashSet<>();
     private int siteAt = -1;
     private Waiting waiting;
     private long standNext;
@@ -146,6 +149,18 @@ final class OnFoot implements Questions.Host {
             log("the player is not in the land any more");
             return;
         }
+        int from = startAt();
+        if (from >= realm.clearings().size()) {         // the far half of the land is still being found: he waits at the gate
+            player.sendMessage(Message.raw("The road to your camp is still being laid...").color("#9fe39a"));
+            realm.ready(from).whenComplete((v, ex) -> world.execute(() -> {
+                if (ex == null) begin();
+                else {
+                    Quiet.once("the road to clearing " + from, ex);
+                    player.sendMessage(Message.raw("The road could not be laid; the journey is saved. /rpg walk back goes home.").color("#ff8a7a"));
+                }
+            }));
+            return;
+        }
         Journeys.put(this);
         String why;
         try {
@@ -196,7 +211,7 @@ final class OnFoot implements Questions.Host {
 
     /** The clearing the band stands at for the step in hand. */
     private int startAt() {
-        int i = index(), n = realm.clearings().size();
+        int i = index(), n = realm.size();
         return switch (journey.step()) {
             case WALK, FORK -> Stops.before(i, n);
             case NIGHT -> Stops.night(i, n);
@@ -375,7 +390,7 @@ final class OnFoot implements Questions.Host {
             return;
         }
         goal(ahead.look());
-        int c = Stops.stop(index(), realm.clearings().size());
+        int c = Stops.stop(index(), realm.size());
         log("ahead at clearing %d: %s%s, %s", c, ahead.kind(), ahead.id() == null ? "" : " " + ahead.id(), ahead.hidden() ? "hidden" : ahead.foes().isEmpty() ? ahead.look() : names(ahead.foes()) + " " + ahead.doing());
         clearSite(store);
         dress(c, ahead.kind().pack() ? ahead.kind().word : ahead.kind() == Journey.Kind.PLACE ? "place" : ahead.kind().word, ahead.id(), ahead.doing(), ahead.foes(), s -> {
@@ -392,6 +407,9 @@ final class OnFoot implements Questions.Host {
     private void clearSite(Store<EntityStore> store) {
         site = null;
         siteAt = -1;
+        raw = null;
+        changed.clear();
+        trodden.clear();
         if (waiting != null) waiting.remove(store);
         waiting = null;
         unlabel(store);
@@ -405,16 +423,17 @@ final class OnFoot implements Questions.Host {
             Look.UnitLook l = look.unit(u.name);
             sizes.add(l == null ? new double[]{1, 2} : new double[]{2 * l.box().halfWide(), l.box().tall()});
         }
-        PlainSites.dress(realm, clearing, kind, id, doing, sizes).whenComplete((s, ex) -> world.execute(() -> {
+        realm.ready(clearing).thenComposeAsync(v -> Sites.dress(realm, clearing, kind, id, doing, sizes), world).whenComplete((s, ex) -> world.execute(() -> {
             if (state == State.DONE || n != asked) return;
             if (ex != null || s == null) {
                 Quiet.once("dressing clearing " + clearing + " for " + kind, ex);
                 stop(world.getEntityStore().getStore(), "The road ahead could not be made; the journey is saved.");
                 return;
             }
-            site = s;
+            raw = s;
+            site = SiteGaps.fill(realm, realm.clearings().get(clearing), s);
             siteAt = clearing;
-            then.accept(s);
+            then.accept(site);
         }));
     }
 
@@ -480,7 +499,7 @@ final class OnFoot implements Questions.Host {
     }
 
     private void fight(Store<EntityStore> store) {
-        int c = Stops.stop(index(), realm.clearings().size());
+        int c = Stops.stop(index(), realm.size());
         if (site == null || siteAt != c) {              // come back to in the middle of a fight: its clearing is dressed first
             Journey.Meeting m = journey.meeting();
             clearSite(store);
@@ -542,7 +561,7 @@ final class OnFoot implements Questions.Host {
         shut();
         fork = journey.fork();
         wayShown = -1;
-        int c = Stops.before(index(), realm.clearings().size());
+        int c = Stops.before(index(), realm.size());
         goal("Walk into the way you choose");
         StringBuilder b = new StringBuilder();
         for (Journey.Way w : fork.ways()) b.append(b.isEmpty() ? "" : " | ").append(w.sign()).append(": ").append(String.join(", ", w.lines()));
@@ -551,8 +570,7 @@ final class OnFoot implements Questions.Host {
         dress(c, "fork", String.valueOf(fork.ways().size()), null, List.of(), s -> {
             for (int i = 0; i < fork.ways().size() && i < s.ways().size(); i++) {
                 Journey.Way w = fork.ways().get(i);
-                label("way" + i, new Vector3d(s.ways().get(i).at()).add(0, 2.4, 0), w.sign());
-                label("mouth" + i, new Vector3d(s.ways().get(i).at()).add(0, 2.05, 0), w.mouth());
+                Sites.way(realm, raw, i, w.sign(), w.mouth(), w.kind().word);
             }
         });
     }
@@ -582,12 +600,14 @@ final class OnFoot implements Questions.Host {
 
     // ---- a place
 
-    private int noise;
     private long quietUntil;
+    /** The branches of this place that have snapped already, and how high he stood before his feet left the ground. */
+    private final Set<String> trodden = new java.util.HashSet<>();
+    private double highest = Double.NEGATIVE_INFINITY;
 
     private void place(Store<EntityStore> store) {
         Journey.Place p = journey.place();
-        int c = Stops.stop(index(), realm.clearings().size());
+        int c = Stops.stop(index(), realm.size());
         boolean stall = p.id().equals("trader") || p.id().equals("shrine");
         if (site == null || siteAt != c) {              // come back to
             clearSite(store);
@@ -598,9 +618,17 @@ final class OnFoot implements Questions.Host {
             ask(Questions.wares(journey, this));
             return;
         }
-        if (p.choosesWay()) {
+        boolean feet = site.things().containsKey("short") && site.things().containsKey("long");
+        if (p.choosesWay() && !feet) {
             ask(Questions.wayUp(journey, this));
             return;
+        }
+        if (p.choosesWay()) {
+            label("short", new Vector3d(site.things().get("short").at()).add(0, 2.2, 0), "The short way");
+            label("long", new Vector3d(site.things().get("long").at()).add(0, 2.2, 0), "The long way");
+        } else {
+            label("short", new Vector3d(), "");
+            label("long", new Vector3d(), "");
         }
         shut();
         goal(p.meterMax() > 0 ? p.ask() + "  " + p.meterWord() + " " + p.meter() + " of " + p.meterMax() : p.ask());
@@ -609,22 +637,64 @@ final class OnFoot implements Questions.Host {
             Spot s = site.things().get(t.id());
             if (s != null) label(t.id(), new Vector3d(s.at()).add(0, 1.4, 0), t.open() ? "" : t.name() + (t.need() > 0 ? " " + t.have() + "/" + t.need() : ""));
         }
-        noise = p.meter();
+        for (Journey.Thing t : p.things()) if (t.open()) change(t.id(), p.id().equals("seam") ? "Off" : "OpenWindow");
     }
 
-    private void inPlace(Vector3d at, boolean sprinting, long now) {
-        Journey.Place p = journey.place();
+    /** Shows once that something here was used: its block takes one of its own states. */
+    private void change(String id, String state) {
+        if (raw == null || !changed.add(id + state)) return;
+        for (Map<String, Spot> all : List.of(raw.things(), raw.stations())) {
+            for (String k : all.keySet()) if (k.equalsIgnoreCase(id) && all.get(k).block() != null) {
+                Sites.changed(realm, raw, k, state);
+                return;
+            }
+        }
+    }
+
+    /** Out by the road: at the site's own way out, or past the clearing's far edge where it names none. */
+    private boolean out(Vector3d at) {
+        Spot s = site.things().get("out");
+        if (s != null) return flat(at, s.at()) <= Math.max(1.5, s.reach());
         Clearing c = realm.clearings().get(siteAt);
         double fx = -Math.sin(c.yawOut()), fz = -Math.cos(c.yawOut()), dx = at.x - c.middle().x, dz = at.z - c.middle().z;
-        if (Math.hypot(dx, dz) > c.half() + 1.5 && dx * fx + dz * fz > 0) {          // out by the road
-            log("leaves %s", p.id());
+        return Math.hypot(dx, dz) > c.half() + 1.5 && dx * fx + dz * fz > 0;
+    }
+
+    /** What a foot has done here that is heard: a dry branch stepped on, sleepers run past, a fall in the ruin. Null for nothing. */
+    private String careless(Journey.Place p, Vector3d at, boolean crouched, boolean sprinting, boolean ground, long now) {
+        double fell = highest - at.y;
+        if (ground) highest = at.y;
+        else highest = Math.max(highest, at.y);
+        if (now < quietUntil || p.id().equals("seam") || p.foes().isEmpty()) return null;
+        if (p.id().equals("ruin")) return ground && fell > 2.6 && !p.choosesWay() ? "a fall of " + Math.round(fell) + " blocks" : null;
+        for (Map.Entry<String, Spot> e : site.things().entrySet()) {
+            if (!e.getKey().startsWith("twig:") && !e.getKey().startsWith("noise:") || trodden.contains(e.getKey())) continue;
+            if (crouched || flat(at, e.getValue().at()) > 0.8) continue;
+            trodden.add(e.getKey());
+            return "a branch (" + e.getKey() + ")";
+        }
+        return sprinting && waiting != null && waiting.within(at, 6.5) >= 0 ? "running past sleepers" : null;
+    }
+
+    private void inPlace(Vector3d at, boolean crouched, boolean sprinting, boolean ground, long now) {
+        Journey.Place p = journey.place();
+        if (p.choosesWay()) {
+            for (String way : new String[]{"short", "long"}) {
+                Spot s = site.things().get(way);
+                if (flat(at, s.at()) > Math.max(1.6, s.reach())) continue;
+                hint(way.equals("short") ? "The short way" : "The long way", way.equals("short") ? "F: broken ledges, a fall is heard" : "F: safe, but you come late");
+                return;
+            }
+        }
+        if (out(at)) {            log("leaves %s", p.id());
             note(journey.leave());
             onward();
             return;
         }
-        if (waiting != null && sprinting && now > quietUntil && waiting.within(at, 6.5) >= 0) {     // feet that run past sleepers are heard
+        String heard = careless(p, at, crouched, sprinting, ground, now);
+        if (heard != null) {
             quietUntil = now + 4000;
-            log("runs past sleepers: heard");
+            log("careless: %s", heard);
             told(journey.slip(band.mine));
             return;
         }
@@ -700,7 +770,7 @@ final class OnFoot implements Questions.Host {
 
     private void night(Store<EntityStore> store) {
         Journey.Night n = journey.night();
-        int c = Stops.night(index(), realm.clearings().size());
+        int c = Stops.night(index(), realm.size());
         if (site == null || siteAt != c || !site.kind().equals("camp")) {
             clearSite(store);
             seated = -1;
@@ -736,12 +806,17 @@ final class OnFoot implements Questions.Host {
         boolean near = flat(band.members.get(band.mine).pos, site.fightAt()) < 14;
         if (!near && seated < 0) return;
         seated = n.done().size();
-        int seat = 0;
+        int seat = 0, beds = 0;
         Set<Integer> busy = new java.util.HashSet<>();
         for (Journey.Done d : n.done()) {
             Spot s = site.stations().get(d.task().word);
             if (s == null) continue;
             busy.add(d.seat());
+            if (d.task() == Journey.Task.COOK) change("cook", "On");
+            if (d.task() == Journey.Task.SLEEP) {
+                Spot bed = site.things().get("bed:" + ++beds);
+                if (bed != null) s = bed;
+            }
             band.send(d.seat(), s, d.task() == Journey.Task.SLEEP ? band.clip(d.seat(), "lie") : d.task() == Journey.Task.WATCH || d.task() == Journey.Task.SCOUT ? band.clip(d.seat(), "watch") : band.clip(d.seat(), "talk"));
             if (d.other() >= 0) {
                 busy.add(d.other());
@@ -856,7 +931,7 @@ final class OnFoot implements Questions.Host {
         standDue(store, now);
         switch (state) {
             case WALK -> {
-                if (site != null && !out) walking(store, now, dt, at, m != null && m.crouching, m != null && m.sprinting, m == null || !m.horizontalIdle);
+                if (site != null && !out) walking(store, now, dt, at, m != null && m.crouching, m != null && m.sprinting, m == null || !m.horizontalIdle, m == null || m.onGround);
             }
             case ASK -> {
                 if (asking != null) asking.poll(store);
@@ -866,7 +941,7 @@ final class OnFoot implements Questions.Host {
         if (state != State.DONE && state != State.ASK && state != State.FIGHT) ribbon(now);
     }
 
-    private void walking(Store<EntityStore> store, long now, double dt, Vector3d at, boolean crouched, boolean sprinting, boolean moving) {
+    private void walking(Store<EntityStore> store, long now, double dt, Vector3d at, boolean crouched, boolean sprinting, boolean moving, boolean ground) {
         switch (journey.step()) {
             case WALK -> {
                 double off = flat(at, site.fightAt());
@@ -892,7 +967,7 @@ final class OnFoot implements Questions.Host {
                 }
             }
             case FORK -> atFork(at);
-            case PLACE -> inPlace(at, sprinting, now);
+            case PLACE -> inPlace(at, crouched, sprinting, ground, now);
             case NIGHT -> atCamp(at);
             default -> { }
         }
@@ -927,6 +1002,14 @@ final class OnFoot implements Questions.Host {
             }
             case PLACE -> {
                 Journey.Place p = journey.place();
+                if (p.choosesWay() && site.things().containsKey("short")) {
+                    for (String way : new String[]{"short", "long"}) {
+                        if (flat(at, site.things().get(way).at()) > Math.max(1.6, site.things().get(way).reach())) continue;
+                        log("takes the %s way up", way);
+                        told(journey.wayUp(way.equals("long")));
+                        return;
+                    }
+                }
                 Journey.Thing t = thing(p, at);
                 if (t != null) touch(t);
                 else {

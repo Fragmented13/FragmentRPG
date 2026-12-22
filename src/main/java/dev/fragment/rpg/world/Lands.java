@@ -20,15 +20,15 @@ final class Lands {
     /**
      * instance: the game's land by name. from: where the stretch begins that is searched for a road (x, z), or nothing: round
      * the land's own spawn point. hour, sunHeight, sunAngle, weather: the light one arrives in. path, side: the
-     * road's middle and its edges, one picked a block ("" lets the land's own ground show). lamps: what lights the road,
-     * every so many blocks, aside so many from its middle. stones: the standing stones, by size. lantern: a small light.
+     * road's middle and its edges, one picked a block ("" lets the land's own ground show). lampEvery, lampAside: a light
+     * every so many blocks, so many from its middle. dress: what a site's "@role" is in this land (a prefab with slashes, a
+     * block or one of our "#builds"; "@N" after it if its front looks north and not south).
      */
     record Def(String key, String name, String line, String instance, List<Integer> from, int length, int width, boolean island, double hour, float sunHeight, float sunAngle,
-               String weather, List<String> path, List<String> side, String fill, String planks, List<String> lamps, int lampEvery, int lampAside,
-               List<String> gate, List<String> stones, List<String> small, String lantern) {
+               String weather, List<String> path, List<String> side, String fill, String planks, int lampEvery, int lampAside, Map<String, List<String>> dress) {
         Def as(String instance) {
             return new Def(instance, name(instance), line, instance, List.of(), length, width, instance.startsWith("Portals/"), hour, sunHeight, sunAngle, weather, path, side, fill, planks,
-                    lamps, lampEvery, lampAside, gate, stones, small, lantern);
+                    lampEvery, lampAside, dress);
         }
 
         private static String name(String instance) {
@@ -36,6 +36,8 @@ final class Lands {
         }
     }
 
+    /** "Name_[1-9]": the prefabs Name_001 to Name_009. */
+    private static final java.util.regex.Pattern RANGE = java.util.regex.Pattern.compile("(.*)\\[(\\d+)-(\\d+)](.*)");
     private static final Map<String, Def> ALL = load();
 
     static List<String> keys() {
@@ -55,15 +57,32 @@ final class Lands {
             JsonObject base = all.getAsJsonObject("base");
             for (Map.Entry<String, JsonElement> e : all.getAsJsonObject("lands").entrySet()) {
                 JsonObject o = base.deepCopy();
-                for (Map.Entry<String, JsonElement> f : e.getValue().getAsJsonObject().entrySet()) o.add(f.getKey(), f.getValue());
+                for (Map.Entry<String, JsonElement> f : e.getValue().getAsJsonObject().entrySet()) {
+                    if (f.getKey().equals("dress")) for (Map.Entry<String, JsonElement> d : f.getValue().getAsJsonObject().entrySet()) o.getAsJsonObject("dress").add(d.getKey(), d.getValue());
+                    else o.add(f.getKey(), f.getValue());
+                }
                 String instance = o.get("instance").getAsString();
                 out.put(e.getKey(), new Def(e.getKey(), o.get("name").getAsString(), o.get("line").getAsString(), instance, from(o), o.get("length").getAsInt(), o.get("width").getAsInt(),
                         instance.startsWith("Portals/"), o.get("hour").getAsDouble(), o.get("sunHeight").getAsFloat(), o.get("sunAngle").getAsFloat(), o.get("weather").getAsString(),
-                        list(o, "path"), list(o, "side"), o.get("fill").getAsString(), o.get("planks").getAsString(), list(o, "lamps"), o.get("lampEvery").getAsInt(),
-                        o.get("lampAside").getAsInt(), list(o, "gate"), list(o, "stones"), list(o, "small"), o.get("lantern").getAsString()));
+                        list(o, "path"), list(o, "side"), o.get("fill").getAsString(), o.get("planks").getAsString(), o.get("lampEvery").getAsInt(),
+                        o.get("lampAside").getAsInt(), dress(o)));
             }
         } catch (Exception e) {
             throw new IllegalStateException("rpg/lands.json cannot be read", e);
+        }
+        return out;
+    }
+
+    private static Map<String, List<String>> dress(JsonObject o) {
+        Map<String, List<String>> out = new LinkedHashMap<>();
+        for (String k : o.getAsJsonObject("dress").keySet()) {
+            List<String> all = new ArrayList<>();
+            for (String s : list(o.getAsJsonObject("dress"), k)) {
+                java.util.regex.Matcher m = RANGE.matcher(s);
+                if (!m.matches()) all.add(s);
+                else for (int n = Integer.parseInt(m.group(2)); n <= Integer.parseInt(m.group(3)); n++) all.add(m.group(1) + String.format("%03d", n) + m.group(4));
+            }
+            out.put(k, List.copyOf(all));
         }
         return out;
     }

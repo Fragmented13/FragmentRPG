@@ -13,7 +13,9 @@ import dev.fragment.rpg.land.Trail;
 import java.io.DataOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -56,7 +58,10 @@ final class LandCheck {
         long t = System.nanoTime();
         return Realm.make(p[0], Long.parseLong(p[1]), Universe.get().getDefaultWorld(), new Transform(0.5, 100, 0.5), s -> say("says: %s", s)).thenComposeAsync(r -> CompletableFuture.supplyAsync(() -> {
             say("%s seed %s: ready to enter after %.1f s, %d clearings", p[0], p[1], (System.nanoTime() - t) / 1e9, r.clearings().size());
-            look(r, p[0] + "-" + p[1]);
+            return r;
+        }, r.world())).thenCompose(r -> r.ready(r.size() - 1).thenApply(v -> r)).thenCompose(r -> dressed(r, p.length > 2 ? p[2] : "walk").thenApplyAsync(v -> {
+            say("%s seed %s: the whole road stands and is dressed after %.1f s", p[0], p[1], (System.nanoTime() - t) / 1e9);
+            look(r, p[0] + "-" + p[1] + (p.length > 2 ? "-" + p[2] : ""));
             return r;
         }, r.world())).thenCompose(r -> {
             String name = r.world().getName();
@@ -66,6 +71,33 @@ final class LandCheck {
             wait(name, u, gone);
             return gone;
         });
+    }
+
+    /** "walk": as /rpg walk shows a land. "all1", "all2"...: every plan of sites.json, thirteen a land, one line each. */
+    private static CompletableFuture<Void> dressed(Realm r, String how) {
+        if (!how.startsWith("all")) return Walk.show(r);
+        List<String[]> stops = new ArrayList<>();
+        for (String k : SitePlans.keys()) {
+            if (k.equals("gate") || k.startsWith("doing.") || k.startsWith("mouth.") || k.startsWith("fork.") || k.equals("elite")) continue;
+            int dot = k.indexOf('.');
+            stops.add(new String[]{dot < 0 ? k : k.substring(0, dot), dot < 0 ? null : k.substring(dot + 1)});
+        }
+        String[] doing = {"eating", "asleep", "sharpening", "watching", "waiting"};
+        int from = 13 * (Integer.parseInt(how.substring(3)) - 1);
+        CompletableFuture<Void> all = Sites.dress(r, 0, "gate", null, null, List.of()).thenAccept(s -> told(0, s, 0));
+        for (int k = from; k < Math.min(from + 13, stops.size()); k++) {
+            String[] s = stops.get(k);
+            int i = k - from + 1, n = k;
+            all = all.thenCompose(v -> {
+                long t = System.nanoTime();
+                return Sites.dress(r, i, s[0], s[1], s[0].equals("fight") ? doing[n % 5] : null, List.of(new double[]{0.9}, new double[]{0.5}, new double[]{0.4})).thenAccept(q -> told(i, q, (System.nanoTime() - t) / 1e6));
+            });
+        }
+        return all;
+    }
+
+    private static void told(int i, Site s, double ms) {
+        say("site %d: %s %s in %.0f ms: %d foes, things %s, stations %s, %d seats, %d ways", i, s.kind(), s.id(), ms, s.foes().size(), s.things().keySet(), s.stations().keySet(), s.seats().size(), s.ways().size());
     }
 
     private static void wait(String name, long since, CompletableFuture<Void> gone) {
@@ -167,6 +199,6 @@ final class LandCheck {
                 for (int[] p : l.way()) for (int v : new int[]{p[0], r.trail.floor(p[0], p[1]), p[1]}) o.writeInt(v);
             }
         }
-        say("written down: %s, %d kinds of block", f.getFileName(), of.size());
+        say("written down: %s, %d kinds of block; quietly failed: %s", f.getFileName(), of.size(), Quiet.report().replace('\n', ';'));
     }
 }
