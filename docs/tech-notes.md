@@ -3210,3 +3210,175 @@ told blow's wind-up, `Knockedout` and `KnockedoutWake` for a broken one, `Spawn`
 without a word of ours in the log: a second film of 285 s shows an empty lawn. Its screenshots showed that lawn
 each time and were not read as a result. And the Game Bar's first Win+Alt+R after control is taken may not start:
 look for its timer before a take.
+
+## Clips measured and timed to the hit (2026-12-21, Hytale 0.8.3, build 0.6.0)
+
+Read in the server's sources and Assets.zip; "film" is the film of Dec 21. In 0.6.0 every blow starts at its hit less its
+clip's contact time (`stage/Clips`), a body holds the pose its plate's word says (`stage/Bodies`), and no clip is cued in a
+creature's first second. **Not seen in a fight yet.** Every length and contact: `src/main/resources/rpg/clip_times.json`.
+
+- `AnimationUtils.playAnimation` checks a clip against the model's sets for every slot but Action and Emote. Slots: Movement, Status, Action, Face, Emote, ServerAction.
+- Item animation sets (`Server/Item/Animations`): a child's `Animations` are combined over its `Parent`'s; camera and `WiggleWeights` come from the parent (they must not be null, so a set of ours needs a `Parent`). Entry keys: ThirdPerson, ThirdPersonMoving, ThirdPersonFace, FirstPerson, FirstPersonOverride, KeepPreviousFirstPersonAnimation, Speed, BlendingDuration (default 0.2), Looping (default false). Clip files must lie under `Characters/` or `NPC/`.
+- Model `AnimationSets`: Looping defaults to true, BlendingDuration 0.2 (hurts use 0.1, spawns 0); several entries are variants the client picks from: Wolf Hurt 5, Skeleton and Zombie Hurt 4 + HurtHeavy 4, Trork Hurt 2 + HurtFall 2, Brute Hurt 3, Player Hurt 4 + HurtFall 2; Bear, Ghoul, Owl Hurt 1. SniffAir of the wolf is its Howl at speed 2. The zombie's Wake is its Idle for 2 s (it does not rise). The big zombie has Laydown, Sleep and Wake (2 s each).
+- `holdLastKeyframe` does not hold a one-shot on the Action slot (film: `Battleaxe:DownstrikeCharging` went back to idle). A held pose needs `Looping: true`.
+- `ThirdPersonMoving` (legs left out) exists on 301 of the 500 measured clips: the Trorks', the zombie's, the archer's and the heroes'; not on the wolf's Bite or the bear's three.
+- The Ghoul's `Spawn` set loops: it has to be stopped when it ends. `Default:Guard` on the player lasts 167 ms and does not hold; `Shield:Guard` loops and holds.
+- `Model.createScaledModel` draws random and conditional attachments, so a child model of ours keeps a Trork's armour.
+- The Brute has a left arm only (the right arm's nodes are empty).
+- Particle systems usable for told and broken blows: `Combat_Unblockable` (one red pulse on a body), `Stunned` (stars round a head, 5 s), `Buff_Enrage` (endless), the spawner `Feastmaster_Slam_Indicator_Edge` (a red rim alone, 1.5 s).
+- Every length and contact: `src/main/resources/rpg/clip_times.json` (tool `tools/clip_times.py`).
+- `Feastmaster_Slam_Indicator_Edge` is one flat ring (its particle turned 90 on X, scale 0.55), red, orange in its last quarter, 1.51 s; the game's `Feastmaster_Slam_Warning` lays it with two filled circles and says to scale the system to the radius.
+- The rules' `Fight` clears `burstDue` as it is made: set it after, before `advance()`.
+
+## Places to walk in: instances, generated land, prefabs, waiting creatures (2026-12-21, Hytale 0.8.3)
+
+Read in `Server-0.8.3-sources.jar` (maven.hytale.com, 200, 11,573,157 bytes), checked with `javap` on
+`Server-0.8.3.jar`, read in place in `Assets.zip`, and proven by eight boots of a throwaway plugin in the PC's VM on a
+copy of RPGTEST ("boot" below). **Nothing here was seen in the game.** VM times are the VM's (4 cores, a 2.4 GB heap),
+not his PC's.
+
+### A world of its own
+- `builtin.instances.InstancesPlugin.get().spawnInstance(String name, String worldNameOrNull, World home, Transform
+  returnPoint, Consumer<WorldConfig>)` makes a world from the template `Server/Instances/<name>/instance.bson` of any
+  pack and gives a `CompletableFuture<World>`. The consumer changes the config before the world starts. Boot: a
+  template **inside our own jar**, that one file and nothing else, was up after 39 ms (this answers the open question
+  in the fishing tech plan).
+- A template is a `WorldConfig` as JSON. What a run wants: `WorldGen {"Type":"Void"}`, `ChunkStorage {"Type":"Empty"}`,
+  `GameMode`, `GameplayConfig`, `GameTime` with `IsGameTimePaused`, `ForcedWeather`, `ClientEffects`
+  (`SunHeightPercent`, `SunAngleDegrees`), `IsFallDamageEnabled`, `IsSpawningNPC`, `IsSpawnMarkersEnabled`,
+  `IsSavingChunks`, `DeleteOnRemove`, `DeleteOnUniverseStart`, `Plugin.Instance {PreventReconnection,
+  RemovalConditions [{"Type":"WorldEmpty"}], Discovery {TitleKey, SubtitleKey}}`. Boot: every rule read back in force.
+- `teleportPlayerToLoadingInstance(ref, store, CompletableFuture<World>, overrideReturn, arrival)` sends a player in;
+  `exitInstance(ref, store)` sends them back to the return point; `safeRemoveInstance(world)` removes it when empty.
+  Boot: removed after 252 ms with its folder. With a player: not tried.
+- `WorldEmptyCondition` removes a world as soon as its last player has left, and after 300 s if none ever came;
+  `new WorldEmptyCondition(double seconds)` sets that wait. Spectators do not count as players (read).
+- A player who reconnects goes to the return point when `PreventReconnection` is on, and to it or the default world's
+  spawn when the instance is gone (`onPlayerConnect`: read).
+- **A player keeps their game mode across worlds** (`Player.initGameMode` asks the world's config only when the player
+  has none). RPGTEST is Creative. A creative player is invulnerable, may fly, and NPC sensors skip them (the fishing
+  notes). `Player.setGameMode(ref, GameMode.Adventure, store)` on arrival, the old one back on leaving.
+- A gameplay config of ours (`Server/GameplayConfigs/<Id>.json`, `"Parent": "Default"`): `World {AllowBlockBreaking,
+  AllowBlockGathering, AllowBlockPlacement, BlockedRootInteractionTags}`, `Death {ItemsLossMode, RespawnController
+  {"Type":"WorldSpawnPoint"}}`, `Combat {DisablePlayerIncomingDamage, DisableNPCIncomingDamage}`, `Player
+  {MovementConfig}`, `Plugin {"WorldEvents": {}}` (Default starts the goblin breach events). Boot: in force.
+
+### The game's own generated lands
+- 68 templates under `Server/Instances`. Generated lands: nine `Regions/*`, eight `Portals/*`, 27 `Debug/Debug_*` of
+  one biome each. 49 world structures and 89 biomes under `Server/HytaleGenerator`. Their WorldGen is `{"Type":
+  "HytaleGenerator", "WorldStructure": "<name>"}`; `HandleProvider.setWorldStructureName(String)` sets it from Java.
+- `WorldConfig.setSeed(long)` in the consumer gives the seed (no `SeedOverride` in these templates; `Basic` has one).
+  **The same seed gives the same land**: 92,160 columns in two boots, none different.
+- A portal's time limit and void event come from `PortalWorldConfig` or a portal device, not from the template
+  (`PortalsPlugin.initPortalWorldFromWorldConfig`): a land spawned by name has neither.
+- The generator makes **one chunk at a time** (`Handle.ChunkWorkItem` gives the plugin as its serial key) and predicts
+  no surface (`predictSurfaceTops` is only in the void, flat and test generators). Boot, 15 lands: up in 9 to 62 ms, 75
+  to 157 ms a chunk.
+- A column loads **without its sections**: `getChunkReferenceAsync(index, flags)`, then
+  `getChunkSectionReferenceAsync(x, y, z, flags)` for each section wanted (0 to 9 is y 0 to 319).
+- `GetChunkFlags.SET_TICKING`: creatures spawn, and a block's own state becomes an entity, only in ticking sections
+  (`spawnNPC` gave null without it). Without a player the chunks unload and take unsaved creatures along:
+  `WorldConfig.setCanUnloadChunks(false)`, or `WorldChunk.addKeepLoaded()` a column.
+- A land's own spawn point depends on the player's id (`getSpawnPointAsync(world, uuid)`), so two players may differ.
+- `IsBlockSpawnersEnabled: false` leaves `Block_Spawner_Block`, which has a model, standing in the ruins: leave it on.
+
+### Prefabs
+- Format, `<Name>.prefab.json` under `Server/Prefabs/` of any pack: `{"version": 8, "blockIdVersion": 11, "anchorX",
+  "anchorY", "anchorZ", "blocks": [{"x","y","z","name","rotation"?,"filler"?,"support"?,"components"?}], "fluids"?,
+  "entities"?}`. `rotation` 0 to 3 are quarter turns of the yaw. `Empty` clears a cell; an unlisted cell stays.
+- `PrefabStore.get().getAssetPrefabFromAnyPack("<path>.prefab.json")` gives a `BlockSelection` out of a **shared
+  cache**: `cloneSelection()` before changing it. `tryFixFiller(true)` adds the cells of blocks larger than one.
+- `selection.place(null, world, new Vector3i(x, y, z), null)` puts the anchor there and **returns the undo**, itself a
+  selection to place. Boot, ours of 60 x 60 x 20: 72,000 cells in 285 ms cold and 70 ms warm, undone in 122 and 24 ms;
+  without its air 32,412 cells in 44 ms, undone in 20 ms; every cell read back. `PrefabUtil.paste` took 193 to 230 ms
+  for the same and has no undo.
+- `selection.rotate(Axis.Y, 90)` takes (x, z) from the anchor to (z, -x).
+- `place` gives a block the state in the prefab **or none**: a chest without `components` has no container. Give it
+  `BlockType.getBlockEntity().clone()`.
+- The light is worked out later by the light thread, and only once the neighbouring sections are loaded.
+- The game's prefabs: 10,083. The anchor's y is the ground block itself (a tent has six layers under it), so
+  they stand on uneven land. `entities` are spawn markers (`SpawnMarkerComponent`), `Block_Spawner_Block` a random
+  block or chest, `Prefab_Spawner_Block` a child by pattern (`Npc.Trork.Tent.*`), which no paste resolves.
+
+### Creatures before a fight, followers, a first strike
+- A follower: a `Generic` role whose instructions are `Sensor {"Type":"Target","TargetSlot":"Leader","Range":40}` with
+  `BodyMotion {"Type":"Seek","SlowDownDistance":5,"StopDistance":3}` and `HeadMotion {"Type":"Watch"}`, and
+  `MarkedEntitySupport.get(ref, store).setMarkedEntity("Leader", leaderRef)`. Boot: it kept 1.1 to 3.1 blocks from a
+  walking NPC. A player as the leader: not tried.
+- A patrol of its own: action `MakePath` with `Waypoints [{"Rotation","Distance"}]` once, then sensor `Path`
+  (`"PathType": "TransientPath"`) with body motion `Path` (`"Shape": "Loop"`). Boot: it walked its square.
+- `Frozen` put on a walking NPC holds it on the spot, taken off it walks on. Boot: no movement in the two seconds held.
+- A `DamageEventSystem` in `DamageModule.get().getFilterDamageGroup()` sees a blow and `damage.setCancelled(true)`
+  voids it. Boot: 12 damage cancelled, health 100 before and after. `ProjectileSource` is an `EntitySource`.
+- Seats are blocks with `Seats` and `"Use": "Block_Seat"` (stools, chairs): a player sits down with F. The Player model
+  has `Sit`, `Sit2`, `SitGround`, `SitGround2`, `Sleep`; a model whose parent is Player inherits them.
+
+### Air, sound, marks, movement
+- One player's weather: `WeatherTracker.setOverrideWeatherIndex(int)` with `sendWeatherIndex(PlayerRef, int, float)`,
+  back with `clearOverrideWeatherIndex()`. The world's: `WeatherResource.setForcedWeather(String)`. 108 weathers; a
+  weather asset holds `FogColors` by hour, `FogDistance`, `SunColors`, `SkyTopColors`, so fog is a weather of ours.
+- One player's music: `ForcedMusicTracker.setCurrentContainerIndex(MusicContainer index)`. 259 tracks, 16 playlists,
+  148 ambiences, among them `Track_Z1AN_By_The_Campfire` and `AmbFX_Zone1_Trork_Camp`.
+- Marks on the compass and map: `world.getWorldMapManager().addMarkerProvider(key, (world, player, collector) -> ...)`,
+  `MapMarkerBuilder(id, image, transform)`; pictures among others `Campfire.png`, `Portal.png`, `Home.png`.
+- A light that moves: the component `DynamicLight(ColorLight)`.
+- Movement, `Server/Entity/MovementConfig/Default.json`: base speed 5.5, sprint x1.273, crouch x0.55, jump force 11.8.
+  One player's: `MovementManager.applyConfigAndUpdate(config, ref, store)`, back with `resetDefaultsAndUpdate`. A
+  world's: the gameplay config's `Player.MovementConfig`. Boot: ours (jump 13.5, sprint 1.45) read back in force.
+- Ledge climbing, crouch slide, safety roll and sprint force are built-in plugins that switch a client feature on for
+  everybody (`MantlingPlugin` and its neighbours). Gliding needs an item (`Glider_Scrap`).
+
+## People as creatures: the band's bodies (2026-12-21, Hytale 0.8.3, build 0.6.1)
+
+Read in the 0.8.3 server sources and Assets.zip, unless a line says otherwise. "Drawn" means seen in my own renderer in the VM (the game's
+models, textures and clips put together by a script), not in the game.
+
+### A person as an NPC: two ways
+- **By model asset (the way taken).** `Server/Models/Instances/Forgotten_Temple/Temple_Mithril_Guard.json` is a human in plate:
+  `"Parent": "Player"`, a body texture, `"GradientSet": "Skin"` with a `GradientId` (the skin tone), and `DefaultAttachments`: face, mouth, ears,
+  eyes, eyebrows, trousers and the four mithril armour models. A child's `DefaultAttachments` replace its parent's whole list; its `AnimationSets`
+  are added to its parent's. Attachments may come from Characters, NPC, Items, Cosmetics, Resources; clips from Characters, NPC, Equipment, VFX, Items.
+- **By skin.** `CosmeticsModule.get().createModel(PlayerSkin)` for the model and `new PlayerSkinComponent(skin)` on the entity, as the game's own
+  `/npc spawn <role> --randomModel` does. `PlayerSkin` has 20 text fields written `Id.Colour[.Variant]`; face, ears and mouth are plain ids; bodyCharacteristic,
+  underwear, face, ears, mouth and eyes are required. The server does not check that the player owns a part. This is the way an absent
+  friend's hero could wear that friend's own face.
+- A player's own look comes back as `PlayerUtil.resetPlayerModel` does it: `setNetworkOutdated()` on the skin component, then
+  `new ModelComponent(createModel(skin))`. `/model set` only puts a ModelComponent on the player.
+- Character creator parts with `Entitlements` lacking `game.base` are locked (editions, events). None of ours is.
+- `Items/Back/` holds capes and a quiver as models of their own (Cape_Long, Cape_Borean, Cape_Raven, Cape_Short, FurCape, Quiver).
+
+### Attachments
+- A root node marked `isPiece: true` with a body node's name (Head, Chest, R-Attachment) hangs from that node and takes its shape's offset.
+- An item's model has `R-Attachment` or `L-Attachment` as its root (bow and shield left; sword, axe, staff right).
+- Cloth moves by joint name: 543 of 1,398 third-person clips key `Cape1`, `Cape2`, `Cape3`; skirts have `Front/Back_Cloth_1/2`, `L/R_Side_Cloth_1/2`.
+- Cape_Long's texture is 96 by 96; the places its faces take texels from are `CAPE_UV` in `design/render/gear3.py`.
+
+### Hands
+- Role fields: `HotbarItems`, `OffHandItems` with `OffHandSlots: 1` and `DefaultOffHandSlot: 0`, `Armor` (as `Test_Combat_Knight` has them).
+  `InventorySystems.SyncEquipmentSystem` sends what is held and worn for any visible entity.
+- **An NPC that holds an item stands in that item set's Idle**, not in its model's own (drawn, and compared with the Dec 21 film of the
+  Skeleton_Fighter stand-in: it is `Sword:Idle`).
+
+### Clips a person can play
+- The player model has Hurt (4 variants), HurtBurn, HurtFall, Death (two: Death falls on its face, Death2 on its back), Sleep (on its back), Sit,
+  SitGround, IdlePassive (19 blinks and looks). No Alerted, no heavy hurt.
+- The skeleton's `Hurt_Heavy` to `Hurt_Heavy4`, the Trork's `Kneel`, `Kneel_Staff`, `KnockedOut`, `KnockedOut_Wake`, and `NPC/Human/Animations/*` read right on the
+  player's body (drawn). `Characters/Animations/Default/Wake` stands a lying person up in 120 frames.
+- The battleaxe set's swings read right with a longsword in the hands too (drawn).
+- A set in our own model asset can retime a clip: `Speed`, `Looping`, `BlendingDuration`, `SoundEventId` per animation.
+- Lengths and moments of contact of 264 clips: `CONTACT.tsv` here (measured on the clips).
+
+### Proven on a real server (0.8.3, in the VM, a copy of RPGTEST, a throwaway plugin beside ours; no client)
+- A role of ours (`Type: Generic`, no mind, `Appearance` a model asset of ours) comes in by `NPCPlugin.spawnNPC`. Each of the ten had its own model id, scale, 10 to
+  13 attachments, its skin tone, 121 animation sets (the player's 106 and our 15) and the right items in both hands
+  (`InventoryUtils.createEquipmentUpdate`: `rightHandItemId`, `leftHandItemId`).
+- `spawnNPC` with a role that does not exist gives null and no exception.
+- An item of ours with `"Parent": "Template_Weapon_Shield"` and our own model works as an off-hand item (`Rpg_Shield_Daisy`).
+- A model attachment may take the game's model with a texture of ours (`Items/Back/Cape_Long.blockymodel` with `NPC/FragmentRPG/Heroes/WatchCape.png`);
+  the validation boot takes it. How it looks was only drawn.
+
+### Pieces worth knowing
+- `Weapon_Shield_Scrap` is a small door with a heart cut in it, `Weapon_Shield_Praetorian` a door as tall as a person, `Weapon_Staff_Scrap_Lightbulb` a stick with a lamp.
+- The game has no leather apron, no iron brimmed hat and no round shield among what a person can wear or hold.
+- Hair that stays under a hat is one of `GenericShort`, `GenericMedium`, `GenericLong`, `GenericPuffy`.
+- `HeadAccessory`, tints and so on: `tools/heroes_rpg.py read <Assets.zip>` names every piece or tint that is not there, with the tints there are.

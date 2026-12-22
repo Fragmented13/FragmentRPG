@@ -45,7 +45,16 @@ final class Cells {
         return here == null ? -1 : here.get(x, y, z);
     }
 
-    /** Which way the block in a cell is turned (its rotation index). */
+    /** Which cell of a block larger than one cell this is (0: its own), and how the block is turned. Of a cell id() found. */
+    int filler(int x, int y, int z) {
+        return id(x, y, z) < 0 ? 0 : here.getFiller(x, y, z);
+    }
+
+    int turned(int x, int y, int z) {
+        return id(x, y, z) < 0 ? 0 : here.getRotationIndex(x, y, z);
+    }
+
+    /** The same, 0 for air. */
     int turn(int x, int y, int z) {
         return id(x, y, z) <= 0 ? 0 : here.getRotationIndex(x, y, z);
     }

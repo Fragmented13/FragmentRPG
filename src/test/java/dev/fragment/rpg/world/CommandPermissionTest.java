@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
  */
 class CommandPermissionTest {
     private static final Set<String> ADMIN = Set.of("win", "skip", "check", "stage", "look");
-    private static final Set<String> OPEN = Set.of("fight", "run", "stop", "speed", "calm", "quiet");
+    private static final Set<String> OPEN = Set.of("fight", "run", "stop", "speed", "calm", "quiet", "walk", "journey");
 
     @Test
     void theTestersToolsNeedThePermissionAndPlayStaysOpen() {

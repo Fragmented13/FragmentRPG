@@ -32,7 +32,7 @@ class FxAssetsTest {
 
     /** The game's own spawners our systems name: each read from Assets.zip of 0.7.7 on Dec 4 (tech notes, "Our own particles"). */
     static final Set<String> THE_GAMES = Set.of("Ability_Ice_Impact_Shockwave", "StatusSnow_IceShard", "StatusSnow_Flash", "StatusSnow_Sparks",
-            "StatusSnow_Fragment", "StatusSnow_Snow", "Weapon_Frost_Specks");
+            "StatusSnow_Fragment", "StatusSnow_Snow", "Weapon_Frost_Specks", "Feastmaster_Slam_Indicator_Edge");
 
     private static List<Path> files(String ending) throws IOException {
         try (Stream<Path> s = Files.list(SERVER)) {
@@ -102,7 +102,11 @@ class FxAssetsTest {
                 last = i;
                 shown++;
             }
-            assertEquals(frames, shown, id(p) + ": every frame of the sheet is played");
+            assertTrue(frames - shown < sheet.getWidth() / w, id(p) + ": " + shown + " of the sheet's " + frames + " frames are played");
+            for (int i = shown; i < frames; i++) {                  // the last row may have room left over: it is blank
+                int x = i % (sheet.getWidth() / w) * w, y = i / (sheet.getWidth() / w) * h;
+                for (int k = 0; k < w * h; k++) assertEquals(0, sheet.getRGB(x + k % w, y + k / w) >>> 24, id(p) + ": frame " + i + " is drawn and never played");
+            }
             assertEquals(1, o.getAsJsonObject("TotalParticles").get("Max").getAsInt(), id(p) + ": a flipbook is one particle");
         }
     }

@@ -99,7 +99,7 @@ FACE_DIMS = {  # (width axis, height axis) of each face's texture rect, by box s
 
 class Shape:
     def __init__(self, kind="none", size=(0, 0, 0), offset=(0, 0, 0), stretch=(1, 1, 1),
-                 painter=None, shading="flat", double_sided=False, transparent=False, faces=None, frames=1):
+                 painter=None, shading="flat", double_sided=False, transparent=False, faces=None, frames=1, mirror=False):
         self.kind = kind
         self.frames = int(frames)  # >1: each face gets a vertical strip of frames; the layout points at the middle one
         self.size = tuple(int(round(s)) for s in size)
@@ -109,6 +109,7 @@ class Shape:
         self.shading = shading
         self.double_sided = double_sided
         self.transparent = transparent
+        self.mirror = mirror                    # its texture the other way round (a quad's, or every face of a box)
         if faces is None:
             faces = ["front"] if kind == "quad" else (list(FACE_DIMS) if kind == "box" else [])
         self.faces = faces
@@ -145,6 +146,40 @@ class Node:
 
 def count_nodes(roots):
     return sum(1 for r in roots for _ in r.walk())
+
+
+def mirrored(model, clip):
+    """A model and its clip the other way round (left for right), on the same texture: places and turns across the
+    model's middle, every face's texture read from its other side, a box's left face for its right. Both as JSON."""
+    def turn(q):
+        return {"x": q["x"], "y": -q["y"], "z": -q["z"], "w": q["w"]}
+
+    def flip(node):
+        n = dict(node)
+        n["position"] = dict(node["position"], x=-node["position"]["x"] + 0.0)
+        n["orientation"] = turn(node["orientation"])
+        sh = dict(node["shape"])
+        sh["offset"] = dict(sh["offset"], x=-sh["offset"]["x"] + 0.0)
+        lay = {}
+        size = (sh.get("settings") or {}).get("size") or {}
+        for face, at in sh.get("textureLayout", {}).items():
+            other = {"left": "right", "right": "left"}.get(face, face)
+            wide = size.get("z", 0) if face in ("left", "right") else size.get("x", 0)
+            on = at["mirror"]["x"]
+            lay[other] = dict(at, offset=dict(at["offset"], x=at["offset"]["x"] + (-wide if on else wide)), mirror=dict(at["mirror"], x=not on))
+        sh["textureLayout"] = lay
+        n["shape"] = sh
+        if node.get("children"):
+            n["children"] = [flip(c) for c in node["children"]]
+        return n
+    out = dict(model, nodes=[flip(n) for n in model["nodes"]])
+    tracks = {}
+    for name, tr in clip["nodeAnimations"].items():
+        t = dict(tr)
+        t["position"] = [dict(k, delta=dict(k["delta"], x=-k["delta"]["x"] + 0.0)) for k in tr["position"]]
+        t["orientation"] = [dict(k, delta=turn(k["delta"])) for k in tr["orientation"]]
+        tracks[name] = t
+    return out, dict(clip, nodeAnimations=tracks)
 
 
 def pack_atlas(roots, width=512, pad=1):
@@ -261,7 +296,9 @@ def to_json(roots, fmt="character"):
         elif s.kind == "quad":
             shape["settings"] = {"isPiece": False, "size": {"x": s.size[0], "y": s.size[1]}, "normal": "+Z"}
         for f, (ox, oy) in s.layout.items():
-            face = {"offset": {"x": ox, "y": oy}, "mirror": {"x": False, "y": False}, "angle": 0}
+            # a mirrored face starts at its rect's right edge and reads leftward (1,686 of the game's own mirrored faces
+            # can only be read so, 2 only the other way; Assets.zip 0.8.3, Dec 21)
+            face = {"offset": {"x": ox + (s.face_rect(f)[0] if s.mirror else 0), "y": oy}, "mirror": {"x": s.mirror, "y": False}, "angle": 0}
             if s.transparent:
                 face["transparent"] = True
             shape["textureLayout"][f] = face
@@ -497,8 +534,12 @@ def _face(final, verts, nrm, sh, fname, dims, tex):
     n3 = final[:3, :3] @ np.array(nrm, float)
     n3 = n3 / (np.linalg.norm(n3) or 1)
     lay = sh["textureLayout"][fname]
-    return {"verts": wv, "uvs": np.array(_QUAD_UV, float), "normal": n3,
-            "layout": (lay["offset"]["x"], lay["offset"]["y"], dims[0], dims[1]),
+    uvs, ox = np.array(_QUAD_UV, float), lay["offset"]["x"]
+    if (lay.get("mirror") or {}).get("x"):
+        uvs[:, 0] = 1 - uvs[:, 0]
+        ox -= dims[0]
+    return {"verts": wv, "uvs": uvs, "normal": n3,
+            "layout": (ox, lay["offset"]["y"], dims[0], dims[1]),
             "shading": sh.get("shadingMode", "flat"), "double": sh.get("doubleSided", False), "tex": tex}
 
 

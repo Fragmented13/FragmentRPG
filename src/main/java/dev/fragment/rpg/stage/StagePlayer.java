@@ -12,6 +12,7 @@ import dev.fragment.rpg.rules.UnitDef;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -63,6 +64,8 @@ public final class StagePlayer implements FightLog {
         final Set<String> words = new LinkedHashSet<>();
         /** (R5) The move its plate shows ("Bite > Mage"), as the last PLATE intent cue wrote it. */
         String intent;
+        /** How often it has played each clip role, for the roles with several clips: they are taken in turn. */
+        final Map<String, Integer> turns = new HashMap<>();
     }
 
     /**
@@ -188,7 +191,14 @@ public final class StagePlayer implements FightLog {
 
     private final Rules k;
     private final Actions actions;
+    private final Clips clips;
     private final Options opt;
+    /** What every body holds between its blows (a wound-up blow, a broken one, a guard), written as each segment is taken. */
+    private final Bodies bodies;
+    /** The fight has only just been stood up: nothing of its first segment is taken yet. */
+    private boolean fresh;
+    /** Whom each wound-up blow is shown to reach: the marks under them, by the one that winds it up. */
+    private final Map<Unit, List<Unit>> threats = new IdentityHashMap<>();
     private final List<Cue> cues = new ArrayList<>();
     private final List<Beat> beats = new ArrayList<>();
     private final Map<Unit, Shown> shown = new IdentityHashMap<>();
@@ -210,9 +220,15 @@ public final class StagePlayer implements FightLog {
     private final List<Act> singing = new ArrayList<>();
 
     public StagePlayer(Rules k, Actions actions, Options options) {
+        this(k, actions, Clips.defaults(), options);
+    }
+
+    public StagePlayer(Rules k, Actions actions, Clips clips, Options options) {
         this.k = k;
         this.actions = actions;
+        this.clips = clips;
         this.opt = options != null ? options : new Options();
+        this.bodies = new Bodies(clips, actions.small("fresh", 1));
     }
 
     /** The units of the fight, once it is built, so that the first bars start from the right numbers. */
@@ -222,11 +238,14 @@ public final class StagePlayer implements FightLog {
         shown.clear();
         signed.clear();
         queued.clear();
+        threats.clear();
+        fresh = true;
         act = null;
         sung = null;
         singing.clear();
         for (Unit u : this.party) see(u);
         for (Unit u : this.foes) see(u);
+        bodies.begin(all());
         // (R6) the Skald's Verses are on her plate from the fight's start (VERSE_START); with SKALD off nobody has any
         for (Unit u : this.party) {
             Set<String> sw = new LinkedHashSet<>();
@@ -286,13 +305,17 @@ public final class StagePlayer implements FightLog {
     public Segment take() {
         close();
         net();
+        threaten();
         List<Cue> sorted = new ArrayList<>(cues);
         sorted.sort(Comparator.comparingInt(c -> c.at));        // stable: cues of one moment keep the order they were written in
         int length = cursor;
         for (Cue c : sorted) length = Math.max(length, c.at);       // a plate that hides after a fall may come last
+        sorted = bodies.pass(sorted, length);                       // the poses the bodies hold, told by their plates' words
+        for (Cue c : sorted) length = Math.max(length, c.at);
         Segment seg = new Segment(sorted, beats, length);
         cues.clear();
         beats.clear();
+        fresh = false;
         cursor = 0;
         settleAt = -1;
         return seg;
@@ -340,8 +363,14 @@ public final class StagePlayer implements FightLog {
     public void omenBroken(Unit enemy, Intent omen) {
         touch(null);
         Hit h = lastHit(enemy);
-        if (h != null) h.omenWord = "Broken";
-        else say(begin(0), enemy, "Broken");
+        if (h != null) {
+            h.omenWord = BROKEN;
+            return;
+        }
+        int at = begin(0);              // broken with no blow: it falls to its knees all the same
+        clip(at, "break", enemy, null, 0);
+        say(at, enemy, BROKEN, actions.small("broken", 1));
+        safe(enemy, at);
     }
 
     /**
@@ -359,14 +388,18 @@ public final class StagePlayer implements FightLog {
     /** (B1) A broken Omen's turn: its maker does nothing, told as a lost action is ("Broken"). */
     @Override
     public void omenFizzles(Unit enemy, Intent omen) {
-        lost(enemy, "Broken", "breaks " + enemy.name);
+        lost(enemy, BROKEN, "breaks " + enemy.name);
     }
 
     /** (B1) An Omen still winding waits a turn more. */
     @Override
     public void windsUp(Unit enemy, Intent omen) {
-        lost(enemy, "Winds up", "winds up " + enemy.name);
+        lost(enemy, WINDS_UP, "winds up " + enemy.name);
     }
+
+    private static final String BROKEN = "Broken", WINDS_UP = "Winds up";
+    /** How long the fight waits for one that gets up from its knees, ms at most: the rest of it plays on under what follows. */
+    private static final int RISE = 1200;
 
     /** (B1) A Stagger cancelled the witch's Chant. */
     @Override
@@ -382,7 +415,7 @@ public final class StagePlayer implements FightLog {
         int at = begin(0);
         int length = actions.small("sip", opt.speed);
         put(at, Cue.Kind.PANEL, "skill-name", witch, null, length, NONE, NONE, chant.name);
-        put(at, Cue.Kind.CLIP, "cast", witch, null, 0, NONE, NONE, null);
+        clip(at, "cast", witch, chant.name, 0);
         say(at, witch, chant.name);
         sound(at, "windup", 0, null);
         sync(witch, at + 300);
@@ -394,12 +427,19 @@ public final class StagePlayer implements FightLog {
     private void lost(Unit unit, String word, String beat) {
         closeTurn();
         int at = begin(0);
-        put(at, Cue.Kind.CLIP, "dazed", unit, null, 0, NONE, NONE, null);
+        int length = actions.small("stagger", opt.speed);
+        // what it does with its turn: up from its knees when its blow was broken, wound up still while it winds up; else dazed
+        Clips.Clip own = word.equals(BROKEN) ? pick(unit, "rise", null) : null;
+        if (own != null) {
+            put(at, Cue.Kind.CLIP, "rise", unit, null, 0, NONE, NONE, own.name());
+            length = Math.max(length, Math.min(own.ms(), RISE));
+        } else if (!word.equals(WINDS_UP) || bodies.pose(unit, words(unit)) == null) {
+            clip(at, "dazed", unit, null, 0);
+        }
         say(at, unit, word);
         sound(at, "stagger", 0, null);
         sync(unit, at);
         tells(unit, at);
-        int length = actions.small("stagger", opt.speed);
         put(at + length / 2, Cue.Kind.PANEL, "strip", null, null, 0, NONE, NONE, "next");
         lastTick = unit;
         lastTickAt = at;
@@ -430,7 +470,7 @@ public final class StagePlayer implements FightLog {
         int at = begin(0);
         put(at, Cue.Kind.NUMBER, "burn", unit, null, 0, NONE, damage, null);
         if (!opt.reduced) put(at, Cue.Kind.TINT, "fire", unit, null, actions.tint > 0 ? actions.tint : 100, NONE, NONE, null);
-        if (unit.hp > 0) put(at, Cue.Kind.CLIP, "hurt-burn", unit, null, 0, NONE, NONE, null);
+        if (unit.hp > 0) hurt(at, "hurt-burn", hurtRole(unit, "hurt-burn"), unit);
         sound(at, "burn", 0, null);
         put(at, Cue.Kind.PLATE, "hp", unit, null, 0, from, unit.hp, null);
         put(at, Cue.Kind.PLATE, "drain", unit, null, actions.steps * actions.stepMs, NONE, NONE, null);
@@ -532,7 +572,7 @@ public final class StagePlayer implements FightLog {
     public void skips(Unit unit) {
         closeTurn();
         int at = begin(0);
-        put(at, Cue.Kind.CLIP, "dazed", unit, null, 0, NONE, NONE, null);
+        clip(at, "dazed", unit, null, 0);
         say(at, unit, "Loses its action");
         sound(at, "stagger", 0, null);
         sync(unit, at);
@@ -548,7 +588,7 @@ public final class StagePlayer implements FightLog {
     public void cowers(Unit unit) {
         closeTurn();
         int at = begin(0);
-        put(at, Cue.Kind.CLIP, "dazed", unit, null, 0, NONE, NONE, null);
+        clip(at, "dazed", unit, null, 0);
         say(at, unit, "Cowers");
         sound(at, "stagger", 0, null);
         sync(unit, at);
@@ -565,7 +605,7 @@ public final class StagePlayer implements FightLog {
         closeActs();
         Shown sh = see(member);
         int at = begin(0);
-        put(at, Cue.Kind.CLIP, "drink", member, null, 0, NONE, NONE, null);
+        clip(at, "drink", member, null, 0);
         sound(at, "sip", 0, null);
         put(at + 300, Cue.Kind.NUMBER, "heal", member, null, 0, NONE, member.hp - sh.hp, null);
         put(at + 300, Cue.Kind.PLATE, "hp", member, null, 0, sh.hp, member.hp, null);
@@ -596,11 +636,11 @@ public final class StagePlayer implements FightLog {
         int at = begin(0);
         int length = actions.small("sip", opt.speed);
         put(at, Cue.Kind.PANEL, "skill-name", member, null, length, NONE, NONE, power.label);
-        put(at, Cue.Kind.CLIP, switch (power) {
+        clip(at, switch (power) {
             case GRIT -> "guard";
             case ONRUSH -> "windup";
             default -> "cast";
-        }, member, null, 0, NONE, NONE, null);
+        }, member, power.label, length);
         say(at, member, power.label);
         sound(at, power == UnitDef.Power.GRIT ? "guard" : "windup", 0, null);
         sync(member, at + 300);         // Grit's health, Draw Deep's mana
@@ -1093,8 +1133,7 @@ public final class StagePlayer implements FightLog {
         closeTurn();
         closeActs();
         if (roundAt >= 0) {
-            int length = Math.max(actions.small("round", opt.speed), roundShown * actions.small("intent", 1) + 200);
-            end("round", null, null, roundAt, length, -1);
+            end("round", null, null, roundAt, roundLength(), -1);
             roundAt = -1;
         }
     }
@@ -1116,6 +1155,16 @@ public final class StagePlayer implements FightLog {
         }
     }
 
+    /**
+     * How long a round's opening is: its banner and the moves shown, one after another. A fight's first is no shorter
+     * than the time a creature needs before it shows a clip at all (small.fresh: none sent in its first second showed,
+     * the film of Dec 21), so whoever acts first is seen to act.
+     */
+    private int roundLength() {
+        int length = Math.max(actions.small("round", opt.speed), roundShown * actions.small("intent", 1) + 200);
+        return fresh ? Math.max(length, actions.small("fresh", 1)) : length;
+    }
+
     /** The opening of a turn, written once its upkeep is done: the ring, the mana that flowed in, keywords that ran out. */
     private void closeTurn() {
         if (turnUnit == null) return;
@@ -1123,8 +1172,7 @@ public final class StagePlayer implements FightLog {
         int at = turnAt;
         turnUnit = null;
         if (roundAt >= 0) {             // the round's banner and shown moves come first
-            int length = Math.max(actions.small("round", opt.speed), roundShown * actions.small("intent", 1) + 200);
-            end("round", null, null, roundAt, length, -1);
+            end("round", null, null, roundAt, roundLength(), -1);
             roundAt = -1;
             at = Math.max(at, cursor);
         }
@@ -1145,7 +1193,8 @@ public final class StagePlayer implements FightLog {
         int length = actions.small("guard", opt.speed);
         put(at, Cue.Kind.PANEL, "skillbar-away", u, null, actions.steps * actions.stepMs, NONE, NONE, null);
         put(at, Cue.Kind.PANEL, "skill-name", u, null, length, NONE, NONE, "Guard");
-        put(at, Cue.Kind.CLIP, "guard", u, null, 0, NONE, NONE, null);
+        clip(at, "guard", u, null, length);
+        put(at, Cue.Kind.EFFECT, "guard", u, null, 0, NONE, NONE, null);
         sound(at, "guard", 0, null);
         sync(u, at + length / 3);
         put(at + length / 2, Cue.Kind.PANEL, "strip", null, null, 0, NONE, NONE, "next");
@@ -1170,10 +1219,18 @@ public final class StagePlayer implements FightLog {
         Refrain rf = x.roll != null ? x.refrain : null;
         singing.remove(x);
         int beat = rf != null && rf.die() != 0 ? actions.small("refrain", opt.speed) : 0;
-        int settleMs = p.settle - (beat == 0 ? 0 : Math.max(0, Math.min(beat, p.length() + beat - budget(p, s, attack, signature, again))));
+        // the body: the clip that strikes begins so that its contact falls on the hit (or on the moment a bolt leaves the
+        // hand), however long it is; where the wind-up is too short for that it grows by what is missing, out of the settle
+        boolean dash = attack && p.reach.equals("dash");
+        boolean casts = s.magic || !attack || !dash;    // a Daybreak is cast too, a bow is drawn, a Burst breathes in where it stands
+        String move = x.power != null ? x.power.label : s.name;         // the name its clips go by
+        Clips.Motion body = clips.motion(u, move, casts, dash, p, beat, r -> see(u).turns.merge(r, 1, Integer::sum) - 1);
+        int more = body.windup() - p.windup;
+        int settleMs = p.settle - (more == 0 ? 0 : Math.max(0, Math.min(more, p.length() + more - budget(p, s, party, attack, signature, again))));
+        settleMs = Math.max(settleMs, Math.min(p.settle, MIN_SETTLE));
         int t = begin(0);
         int tWind = t + p.announce;
-        int tTravel = tWind + p.windup + beat;
+        int tTravel = tWind + p.windup + more;
         int tHit = tTravel + p.travel;
         int tRecoil = tHit + p.hits;
         int tStay = tRecoil + p.recoil;
@@ -1235,13 +1292,14 @@ public final class StagePlayer implements FightLog {
             sound(t, "announce", 0, p);
         }
 
-        // gather
-        boolean casts = s.magic || !attack || s.strike && p.reach.equals("shot");     // a Daybreak is cast too
-        put(tWind, Cue.Kind.CLIP, casts ? "cast" : "windup", u, null, p.windup + beat, NONE, NONE, null);
+        // gather: a clip of its own until the strike's begins, unless that one takes the whole wind-up itself
+        int tStrike = tWind + body.starts();
+        String strike = body.strike() == null ? null : body.strike().name();
+        put(tWind, Cue.Kind.CLIP, casts ? "cast" : "windup", u, null, p.windup + more, NONE, NONE, body.whole() ? "" : body.gather() == null ? null : body.gather().name());
         if (x.steadied) say(tWind, u, UnitDef.Power.STEADY.label);      // (R3) Steady, told as a class power's name is
         if (x.free && x.card != null) say(tWind + (x.steadied ? 250 : 0), u, u.name + "'s " + x.card);    // (R4) "Warrior's Reaping Arc"
-        effect(tWind, "gather", u, null, p.windup + beat, p, null);
-        if (p.announce == 0) put(tWind, Cue.Kind.CAMERA, p.title ? "pull" : "push", u, null, p.windup + beat, NONE, NONE, null);
+        effect(tWind, "gather", u, null, p.windup + more, p, null);
+        if (p.announce == 0) put(tWind, Cue.Kind.CAMERA, p.title ? "pull" : "push", u, null, p.windup + more, NONE, NONE, null);
         sound(tWind, "windup", 0, p);
         Shown me = see(u);
         int mana = (int) Math.floor(u.mana);
@@ -1255,11 +1313,13 @@ public final class StagePlayer implements FightLog {
         }
 
         // travel
-        if (attack && p.reach.equals("dash")) {
+        if (dash) {
             put(tTravel, Cue.Kind.MOVE, "dash", u, involved.size() > 1 ? involved.get(1) : null, p.travel, NONE, NONE, null);
-            put(tTravel, Cue.Kind.CLIP, "attack", u, null, 0, NONE, NONE, null);
+            // its wind-up would hold its legs still while it runs: it lets go of it, unless the legs run under it
+            if (body.run()) put(tTravel, Cue.Kind.CLIP, "run", u, null, 0, NONE, NONE, "");
+            put(tStrike, Cue.Kind.CLIP, "attack", u, null, 0, NONE, NONE, strike);
         } else {
-            put(tTravel, Cue.Kind.CLIP, "release", u, null, 0, NONE, NONE, null);
+            put(tStrike, Cue.Kind.CLIP, "release", u, null, 0, NONE, NONE, strike);
             if (!p.reach.equals("none")) {
                 boolean area = p.reach.equals("ground") || p.reach.equals("drop");
                 effect(tTravel, "travel", u, area ? null : flyTo, area ? p.travel + p.hits : p.travel, p, null);
@@ -1301,14 +1361,15 @@ public final class StagePlayer implements FightLog {
                 for (int m = i; m < j; m++) land(x.hits.get(m), p, s.mult, at, hold, room, stop, m, stays ? tStay : 0, u);
                 i = j;
             }
-            if (p.reach.equals("dash")) put(tRecoil, Cue.Kind.MOVE, "home", u, null, Math.max(p.recoil, actions.knockback), NONE, NONE, null);
-            if (p.recoil > 0) sound(tRecoil, "recoil", 0, p);
+            if (dash) put(tRecoil + p.rest, Cue.Kind.MOVE, "home", u, null, Math.max(p.recoil - p.rest, actions.knockback), NONE, NONE, null);
+            if (p.recoil > 0) sound(tRecoil + p.rest, "recoil", 0, p);
+            safe(u, tHit);              // a wound-up blow has landed: the ground under them is marked no more
         } else if (holds) {             // each undead reads the roll: it cowers, or it stands
             for (Hit h : x.hits) {
                 effect(tHit, "land", h.target, null, 0, p, null);
                 say(tHit, h.target, h.word);
                 if (!h.held) continue;
-                put(tHit + 200, Cue.Kind.CLIP, "dazed", h.target, null, 0, NONE, NONE, null);
+                clip(tHit + 200, "dazed", h.target, null, 0);
                 Shown sh = see(h.target);
                 put(tHit + 200, Cue.Kind.PLATE, sh.words.contains("cowers") ? "keyword-again" : "keyword-on", h.target, null, 0, NONE, NONE, "cowers");
                 sh.words.add("cowers");
@@ -1318,7 +1379,7 @@ public final class StagePlayer implements FightLog {
             if (last != null) told(last.snap, Math.max(tHit + 200, names(last, tHit + 250)), u, true);
         } else {
             for (Unit m : x.stood) {
-                put(tHit, Cue.Kind.CLIP, "up", m, null, 0, NONE, NONE, null);
+                clip(tHit, "up", m, null, 0);
                 put(tHit, Cue.Kind.PLATE, "show", m, null, 0, NONE, NONE, null);
                 Shown sh = see(m);
                 sh.down = false;
@@ -1401,10 +1462,13 @@ public final class StagePlayer implements FightLog {
      * (R6) The longest a move may play by the Motion tab's lengths (BarTest's budgets): a Signature 5.5 s, 3 s played again;
      * an attack on one enemy 2.4 s; any other 2.7 s; never less than its own plan (a move the tab times longer keeps it).
      */
-    private static int budget(Actions.Plan p, Skill s, boolean attack, boolean signature, boolean again) {
-        int cap = signature ? (again ? 3000 : 5500) : attack && s.target == Skill.Target.ONE ? 2400 : 2700;
+    private static int budget(Actions.Plan p, Skill s, boolean party, boolean attack, boolean signature, boolean again) {
+        int cap = !party ? 2500 : signature ? (again ? 3000 : 5500) : attack && s.target == Skill.Target.ONE ? 2400 : 2700;
         return Math.max(cap, p.length());
     }
+
+    /** What a wind-up that grew leaves of the settle at least, ms: the camera's way back. */
+    private static final int MIN_SETTLE = 200;
 
     /** (R6) The die a reading kept before the Refrain's: the one die, or the higher or the lower of two by its terms. */
     private static int firstKept(Roll r, Roll.Reading o) {
@@ -1453,6 +1517,7 @@ public final class StagePlayer implements FightLog {
         if (h.miss) {
             cues.add(new Cue(at, Cue.Kind.NUMBER, "miss", tgt, null, 0, NONE, NONE, null, null, h.word));
             put(at, Cue.Kind.MOVE, "sidestep", tgt, null, actions.sidestep, NONE, NONE, null);
+            effect(at, "miss", tgt, null, 0, p, null);
             sound(at, "miss", 0, p);
             // (R5) a card that painted on the miss is said as on a hit (a row "when miss"), and what it changed shows with it
             int answer = at + actions.answer(hold, actions.light, room);
@@ -1470,6 +1535,7 @@ public final class StagePlayer implements FightLog {
             put(at, Cue.Kind.CAMERA, "jolt", tgt, null, w.shake(), NONE, w.jolt(), null);
         }
         effect(at, "land", tgt, null, 0, p, null);
+        if (h.crit) effect(at, "crit", tgt, null, 0, p, null);
         String number = h.crit ? "crit" : h.degree == Dice.GRAZE ? "graze" : "damage";
         cues.add(new Cue(at, Cue.Kind.NUMBER, number, tgt, null, 0, NONE, h.damage, p.element, null, h.word));
         sound(at, "hit", nth, p);
@@ -1496,7 +1562,12 @@ public final class StagePlayer implements FightLog {
             told(h.snap, Math.max(answer, said), actor, true);
             return;
         }
-        put(answer, Cue.Kind.CLIP, "hurt", tgt, null, 0, NONE, NONE, null);
+        // how its body takes it: down to its knees when this blow broke what it wound up; down altogether when it will stand
+        // back up; hard for a critical and a Stagger; else one of its hurts, the next in turn
+        boolean hard = h.crit || h.kw == Skill.Keyword.STAGGER && h.applied;
+        Clips.Clip took = hurt(answer, "hurt", BROKEN.equals(h.omenWord) ? "break" : h.standsBack && clips.has(tgt, "fall", null) ? "fall"
+                : hurtRole(tgt, hard ? "hurt-heavy" : "hurt"), tgt);
+        if (BROKEN.equals(h.omenWord)) safe(tgt, answer);
         put(answer, Cue.Kind.MOVE, "knockback", tgt, null, Math.max(p.recoil, actions.knockback), NONE, w.shove(), null);
         // what lands again where it struck: a Sunburst, a card's Burn tick (with the card's word), the Mage's Afterglow
         int g = Math.max(stay, answer + 250);
@@ -1523,17 +1594,18 @@ public final class StagePlayer implements FightLog {
             }
             if (a.hp <= 0) {            // (R5) it did not stay down: it stands back up at 1, as a Zombie the die left does
                 cues.add(new Cue(t + 350, Cue.Kind.NUMBER, "word", tgt, null, 0, NONE, NONE, null, null, "Stands back up"));
-                put(t + 350, Cue.Kind.CLIP, "up", tgt, null, 0, NONE, NONE, null);
+                clip(t + 350, "stand", tgt, null, 0);
                 put(t + 350, Cue.Kind.PLATE, "hp", tgt, null, 0, sh.hp, 1, null);
                 sh.hp = 1;
             } else {
-                put(t + 100, Cue.Kind.CLIP, "hurt", tgt, null, 0, NONE, NONE, null);
+                hurt(t + 100, "hurt", hurtRole(tgt, "hurt"), tgt);
             }
             g = Math.max(g, t) + 250;
         }
         if (h.standsBack) {             // a Zombie the die did not put down: it stands back up at 1
-            int up = answer + 350;
-            put(up, Cue.Kind.CLIP, "up", tgt, null, 0, NONE, NONE, null);
+            // it falls first, where it has a fall to play, and gets up from there
+            int up = answer + Math.max(350, clips.has(tgt, "fall", null) && took != null ? took.ms() - Actions.TICK : 0);
+            clip(up, "stand", tgt, null, 0);
             cues.add(new Cue(up, Cue.Kind.NUMBER, "word", tgt, null, 0, NONE, NONE, null, null, "Stands back up"));
             put(up, Cue.Kind.PLATE, "hp", tgt, null, 0, sh.hp, 1, null);
             sh.hp = 1;
@@ -1585,7 +1657,9 @@ public final class StagePlayer implements FightLog {
         int last = answer;
         if (h.reacted != null) say(answer + 100, h.reactBy, h.reacted);    // a reaction: "Icebreak" over the one who struck
         if (h.elementWord != null) say(answer + 100, tgt, h.elementWord);  // the elements: "Weak" or "Resisted" over the target
-        if (h.omenWord != null) say(answer + (h.elementWord != null ? 350 : 100), tgt, h.omenWord);     // (B1) "Broken", "Burst"
+        if (h.omenWord != null) {                                           // (B1) "Broken" stays, "Bloated" is a word as any
+            say(answer + (h.elementWord != null ? 350 : 100), tgt, h.omenWord, BROKEN.equals(h.omenWord) ? actions.small("broken", 1) : 0);
+        }
         for (int i = 0; i < h.paintBy.size(); i++) {      // the cards that painted on it: "Mage's Scorch"
             last = wordAt(h, answer, i);
             say(last, h.paintBy.get(i), h.paintBy.get(i).name + "'s " + h.paintCard.get(i));
@@ -1621,7 +1695,8 @@ public final class StagePlayer implements FightLog {
             sh.plate = true;
             sh.down = false;
         }
-        splitEnd = Math.max(splitEnd, at + ms);
+        // nothing is asked of them, nor of anyone, until they show clips (small.fresh): they rise out of where it fell
+        splitEnd = Math.max(splitEnd, at + Math.max(ms, actions.small("fresh", 1)));
     }
 
     /** Where the last arrival's regroup ends in the action being built; -1 for none. */
@@ -1633,7 +1708,7 @@ public final class StagePlayer implements FightLog {
         int v = at + 400;
         Shown sh = see(h.venged);
         cues.add(new Cue(v, Cue.Kind.NUMBER, "struck", h.venged, null, 0, NONE, h.venge, null, null, "Vengeance"));
-        put(v, Cue.Kind.CLIP, "hurt", h.venged, null, 0, NONE, NONE, null);
+        hurt(v, "hurt", hurtRole(h.venged, "hurt"), h.venged);
         put(v, Cue.Kind.PLATE, "hp", h.venged, null, 0, sh.hp, h.vengeHp, null);
         sh.hp = h.vengeHp;
         if (h.vengeFell) down(h.venged, v + 300);
@@ -1674,7 +1749,12 @@ public final class StagePlayer implements FightLog {
 
     private void down(Unit unit, int at) {
         Shown sh = see(unit);
-        put(at, Cue.Kind.CLIP, "down", unit, null, 0, NONE, NONE, null);
+        clip(at, "down", unit, null, 0);
+        if (unit.side == Unit.ENEMIES) put(at, Cue.Kind.EFFECT, "kill", unit, null, 0, NONE, NONE, null);     // a member may stand up again
+        safe(unit, at);
+        for (Map.Entry<Unit, List<Unit>> t : threats.entrySet()) {       // and it is under no blow any more
+            if (t.getValue().remove(unit)) put(at, Cue.Kind.MARK, "safe", unit, t.getKey(), 0, NONE, NONE, null);
+        }
         sound(at, "fall", 0, null);
         put(at, Cue.Kind.MARK, "clear", unit, null, 0, NONE, NONE, null);
         put(at + actions.small("fall", 1), Cue.Kind.PLATE, "hide", unit, null, 0, NONE, NONE, null);
@@ -1962,7 +2042,80 @@ public final class StagePlayer implements FightLog {
 
     /** A word over a unit for a moment: Cowers, Regenerates, Onrush, ... */
     private void say(int at, Unit unit, String word) {
-        cues.add(new Cue(at, Cue.Kind.NUMBER, "word", unit, null, 0, NONE, NONE, null, null, word));
+        say(at, unit, word, 0);
+    }
+
+    /** A word that stays for ms (0: as long as any word does). */
+    private void say(int at, Unit unit, String word, int ms) {
+        cues.add(new Cue(at, Cue.Kind.NUMBER, "word", unit, null, ms, NONE, NONE, null, null, word));
+    }
+
+    // ---- the bodies
+
+    /** The clip a unit plays for a role in this move, the next of its own in turn (clips.json); null if it has none. */
+    private Clips.Clip pick(Unit u, String role, String move) {
+        return clips.of(u, role, move, see(u).turns.merge(role, 1, Integer::sum) - 1);
+    }
+
+    /** A clip cue with the unit's own clip for the role in its text; no text where it has none. */
+    private void clip(int at, String role, Unit u, String move, int lasts) {
+        Clips.Clip c = pick(u, role, move);
+        put(at, Cue.Kind.CLIP, role, u, null, lasts, NONE, NONE, c == null ? null : c.name());
+    }
+
+    /** What a unit's body answers a blow with (hurt), played as this role of its own; nothing where it takes blows without a stir. */
+    private Clips.Clip hurt(int at, String cue, String role, Unit u) {
+        Clips.Clip c = pick(u, role, null);
+        put(at, Cue.Kind.CLIP, cue, u, null, 0, NONE, NONE, c != null ? c.name() : role.equals("hurt-broken") ? "" : null);
+        return c;
+    }
+
+    /** The hurt that fits what the body holds: on its knees it stays there, wound up or guarding it has one of its own. */
+    private String hurtRole(Unit u, String role) {
+        String pose = bodies.pose(u, see(u).words);
+        if (pose == null) return role;
+        String own = "hurt-" + pose;
+        return pose.equals("broken") || clips.has(u, own, null) ? own : role;
+    }
+
+    /**
+     * The ground under everyone a wound-up blow will reach is marked as long as it winds up (MARK threat, under one member
+     * and from one enemy), and let go when it lands, is broken or its maker falls (MARK safe). Whom it reaches is the
+     * rules' (Dice.areas), read as each segment is taken: a member that steps into the front rank is marked as it does.
+     */
+    private void threaten() {
+        for (Unit e : new ArrayList<>(foes)) {
+            Intent omen = e.hp > 0 && !see(e).down ? Intent.omenOf(e) : null;
+            if (omen == null) {
+                safe(e, cursor);
+                continue;
+            }
+            List<Unit> was = threats.computeIfAbsent(e, x -> new ArrayList<>());
+            List<Unit> now = omen.target != null ? List.of(omen.target) : Dice.areas(k, e, omen.skill, party).get(0);
+            int at = was.isEmpty() ? told(e) : cursor;
+            for (Unit m : new ArrayList<>(was)) {
+                if (now.contains(m)) continue;
+                was.remove(m);
+                put(cursor, Cue.Kind.MARK, "safe", m, e, 0, NONE, NONE, null);
+            }
+            for (Unit m : now) {
+                if (m.hp <= 0 || was.contains(m)) continue;
+                was.add(m);
+                put(at, Cue.Kind.MARK, "threat", m, e, 0, NONE, NONE, null);
+            }
+        }
+    }
+
+    /** When in this segment a unit's plate came to say that it winds up; its end if it said so before. */
+    private int told(Unit e) {
+        for (Cue c : cues) if (c.unit == e && c.kind == Cue.Kind.PLATE && c.what.equals("keyword-on") && c.text != null && c.text.startsWith("winds up")) return c.at;
+        return cursor;
+    }
+
+    /** The marks of this unit's wound-up blow go, if there are any. */
+    private void safe(Unit e, int at) {
+        List<Unit> was = threats.remove(e);
+        if (was != null) for (Unit m : was) put(at, Cue.Kind.MARK, "safe", m, e, 0, NONE, NONE, null);
     }
 
     private void put(int at, Cue.Kind kind, String what, Unit unit, Unit other, int lasts, double from, double to, String text) {

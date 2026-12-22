@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Blunt_Blow.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Blunt_Blow_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -0.91,
+      "Y": 0.0,
+      "Z": -0.9
+    },
+    "Max": {
+      "X": 0.91,
+      "Y": 2.09,
+      "Z": 0.9
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Blunt_Blow/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

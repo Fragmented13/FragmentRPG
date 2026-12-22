@@ -1,0 +1,12 @@
+{
+ "Spawners": [
+  {
+   "SpawnerId": "Rpg_Trial_Swish",
+   "FixedRotation": true
+  }
+ ],
+ "LifeSpan": 0.55,
+ "CullDistance": 96,
+ "BoundingRadius": 4.0,
+ "IsImportant": false
+}

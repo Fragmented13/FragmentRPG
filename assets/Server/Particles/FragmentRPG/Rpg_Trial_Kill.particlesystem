@@ -1,0 +1,15 @@
+{
+ "Spawners": [
+  {
+   "SpawnerId": "Rpg_Trial_Kill",
+   "FixedRotation": true,
+   "PositionOffset": {
+    "Y": 0.5
+   }
+  }
+ ],
+ "LifeSpan": 1.3,
+ "CullDistance": 96,
+ "BoundingRadius": 4.0,
+ "IsImportant": false
+}
