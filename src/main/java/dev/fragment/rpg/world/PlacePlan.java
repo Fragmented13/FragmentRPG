@@ -115,11 +115,25 @@ final class PlacePlan {
         return out;
     }
 
-    /** Whether a land is wide enough round a stop for all that is drawn; where it ends too near, the small plan of sites.json stands there instead. */
-    boolean fits(Trail t, int stop) {
+    /** A tree of more wood than this is a wonder of the land: nobody fells it for a camp. */
+    private static final int GIANT = 1800;
+
+    /** Whether there is room for all that is drawn round a stop: the land does not end there and no giant of a tree stands there. Where there is none the small plan of sites.json is built instead. */
+    boolean fits(dev.fragment.rpg.world.Blocks b, Trail t, int stop) {
         LandMap.Spot s = t.stops.get(stop);
         int w = box[2] - box[0] + 1;
-        for (int k = 0; k < parts.length; k++) if (parts[k] != Lie.NOT && t.floor(s.x() + box[0] + k % w, s.z() + box[1] + k / w) == LandMap.NONE) return false;
+        java.util.Set<Long> seen = new java.util.HashSet<>();
+        for (int k = 0; k < parts.length; k++) {
+            if (parts[k] == Lie.NOT) continue;
+            int x = s.x() + box[0] + k % w, z = s.z() + box[1] + k / w, y = t.floor(x, z);
+            if (y == LandMap.NONE) return false;
+            for (int up = 0; up <= 6; up++) {
+                if ((b.kind(Math.max(0, b.id(x, y + up, z))) & dev.fragment.rpg.world.Blocks.WOOD) == 0 || seen.contains(Patch.key(x, y + up, z))) continue;
+                java.util.Set<Long> tree = Works.wood(b, t, x, y + up, z).keySet();
+                if (tree.size() > GIANT) return false;
+                seen.addAll(tree);
+            }
+        }
         return true;
     }
 

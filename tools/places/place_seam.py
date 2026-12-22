@@ -4,7 +4,7 @@ swing may bring the roof an answer, and the dead who dug here lie at the end. Th
 north, past the winch; the last vein lies where the two meet. For any land, in the land's own rock."""
 from kit import *
 
-ROCK, PROP, PLANK, BEAM = "@wild", "Wood_Hardwood_Beam", "@plank", "@beam"
+ROCK, PROP, PLANK, BEAM = "@wild.0", "Wood_Hardwood_Beam", "@plank", "@beam"
 CX, CZ = 0, -17                               # the crag's middle
 
 
@@ -122,8 +122,8 @@ def draw():
 
     # ---- before the mouth: the yard, a winch, a heap of what was brought out
     p.on_piece("0")
-    p.path([(-9, 0), (-5.5, -4), (-5.5, -8)], 2.0, core="@dirt", edge=("@dirt", "Soil_Gravel", None))
-    p.path([(9, 0), (12, -5), (12.5, -9)], 1.4, core="@dirt", edge=("@dirt", None, None))
+    p.path([(-9, 0), (-5.5, -4), (-5.5, -8)], 2.0, core="@worn", edge=("@worn", "Soil_Gravel", None))
+    p.path([(9, 0), (12, -5), (12.5, -9)], 1.4, core="@worn", edge=("@worn", None, None))
     p.patch(["Soil_Gravel", "@dirt", None], -4, -6, 6, 3.4, full=0.3)
     for (x, z, h) in ((-1, -8, 1), (0, -8, 2), (1, -8, 1), (0, -9, 2), (1, -9, 2), (0, -7, 1), (2, -9, 1)):
         for y in range(1, h + 1):

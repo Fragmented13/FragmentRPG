@@ -42,7 +42,7 @@ final class Standing {
             order.add(tall);                                    // first of all: the wood is cut before anything of ours stands in it
         }
         PlacePlan whole = PlacePlan.of(def.key(), kind, id);
-        if (whole != null && !whole.fits(t, i)) whole = null;
+        if (whole != null && !whole.fits(b, t, i)) whole = null;
         drawn = whole == null ? null : new Drawn(b, hands, t, def, at, whole, i);
         if (drawn != null) drawn.queue();
         else for (SitePlans.Plan p : plans) at.queue(p);

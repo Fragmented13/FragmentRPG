@@ -261,7 +261,7 @@ final class Works {
     private static final int REACH = 16, MOST = 5000, DEEP = 9;
 
     /** All wood that touches a piece of wood within reach of it, by its cells. */
-    private static Map<Long, Integer> wood(Blocks b, Trail t, int sx, int sy, int sz) {
+    static Map<Long, Integer> wood(Blocks b, Trail t, int sx, int sy, int sz) {
         Map<Long, Integer> wood = new HashMap<>(Map.of(Patch.key(sx, sy, sz), 0));
         ArrayDeque<int[]> open = new ArrayDeque<>(List.of(new int[]{sx, sy, sz}));
         while (!open.isEmpty()) {

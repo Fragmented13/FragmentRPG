@@ -41,7 +41,7 @@ def draw():
                 h = high - (1 if dx + dz == 2 and high != 8 else 0)
                 for y in range(0, h + 1):
                     p.put(BRICK if rng.random() < 0.25 else ROCK, cx + dx, y, cz + dz)
-                if high != 8:
+                if high not in (8, 9):
                     p.put(SNOWTOP, cx + dx, h + 1, cz + dz)
         # an old sign glows in it at the height of a face, towards the fire
         sx, sz = cx + (0 if x > FX else 1), cz + (0 if z > FZ else 1)

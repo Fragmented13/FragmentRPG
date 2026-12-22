@@ -71,7 +71,7 @@ class DrawnTest {
         List<String> out = new ArrayList<>();
         int laid = 0;
         for (int i : stops(p.t, key)) {
-            if (!PlacePlan.get(key).fits(p.t, i)) continue;                 // the land ends there: the small plan of sites.json stands in for it
+            if (!PlacePlan.get(key).fits(p.b, p.t, i)) continue;                 // no room there: the small plan of sites.json stands in for it
             laid++;
             Object[] bare = p.b.now();
             LandMap.Spot m = p.t.stops.get(i);
@@ -160,6 +160,61 @@ class DrawnTest {
             }
         }
         return out;
+    }
+
+    /** Every cell feet can come to by steps, drops of three and leaps of a block up over a gap of two at the most; not: cells nobody may touch. */
+    private static Set<Long> leaps(Kept b, int x, int y, int z, java.util.function.LongPredicate not) {
+        Set<Long> seen = new HashSet<>(Set.of(Patch.key(x, y, z)));
+        java.util.ArrayDeque<int[]> open = new java.util.ArrayDeque<>(List.of(new int[]{x, y, z}));
+        while (!open.isEmpty()) {
+            int[] c = open.poll();
+            for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) for (int far = 1; far <= 3; far++) {
+                if (Math.abs(c[0] + d[0] * far - x) > 45 || Math.abs(c[2] + d[1] * far - z) > 45) break;
+                boolean free = b.high(c[0], c[1] + 2, c[2]) <= Kept.LOW_THING;                         // room for the head over where one stands and over the gap
+                for (int k = 1; k < far; k++) for (int up = 0; up <= 2; up++) free &= b.high(c[0] + d[0] * k, c[1] + up, c[2] + d[1] * k) <= Kept.LOW_THING;
+                for (int up = 1; up >= (far == 1 ? -3 : -1); up--) {
+                    int[] n = {c[0] + d[0] * far, c[1] + up, c[2] + d[1] * far};
+                    if (!b.stands(n[0], n[1], n[2]) || (up == 1 || far > 1) && !free) continue;
+                    if (up < 0 && b.high(n[0], n[1] + 2, n[2]) > Kept.LOW_THING) continue;
+                    long key = Patch.key(n[0], n[1], n[2]);
+                    if (!not.test(key) && seen.add(key)) open.add(n);
+                    break;
+                }
+            }
+        }
+        return seen;
+    }
+
+    /** Each place has two ways through: with one of them shut the last find is still come to by the other. */
+    @Test
+    void thereAreTwoWays() {
+        Paper p = LandOnPaperTest.land("by hand 3");
+        Object[] bare = p.b.now();
+        for (String key : List.of("place.camp", "place.ruin", "place.seam")) {
+            Laid l = lay(p, 5, key);
+            LandMap.Spot m = p.t.stops.get(5);
+            int[] in = p.t.entry(5);
+            int from = p.t.floor(in[0], in[1]) + 1;
+            for (int shut = 0; shut < 3; shut++) {
+                int which = shut;
+                java.util.function.LongPredicate not = c -> {
+                    int x = Patch.x(c) - m.x(), y = Patch.y(c) - m.y(), z = Patch.z(c) - m.z();
+                    if (which == 0) return false;
+                    return switch (key) {
+                        case "place.camp" -> z <= -15 && x > -13 && x < 11 && (which == 1 ? y < 6 : y >= 6);                 // the hall's floor, and the spine over it
+                        case "place.ruin" -> which == 1 ? x >= 3 && z >= -17 && z <= -11 && y <= 8 : x <= -7 && z >= -20 && z <= -7;     // the first flight of the stair, and the broken edge
+                        default -> which == 1 ? x < 0 && z == -10 : x > 7 && z == -10;                                         // the mouth, and the crawl in the east
+                    };
+                };
+                Set<Long> come = leaps(p.b, in[0], from, in[1], not);
+                for (String t : key.endsWith("camp") ? List.of("far") : key.endsWith("ruin") ? List.of("ledge", "loft", "top") : List.of("thin", "thick", "deep")) {
+                    Vector3d at = l.site.things().get(t).at();
+                    assertTrue(come.contains(Patch.key((int) Math.floor(at.x), (int) Math.floor(at.y + 0.01), (int) Math.floor(at.z))), key + ": " + t + " is not come to with way " + which + " shut (0: none)");
+                }
+            }
+            p.b.back(bare);
+            undo(l);
+        }
     }
 
     /** A camp has all its stations and four seats and beds; a place its three finds, and foes enough. */

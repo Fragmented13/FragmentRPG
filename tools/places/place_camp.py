@@ -17,9 +17,9 @@ def draw():
     rng = random.Random(5)
 
     # ---- the ground: trodden where they come and go, burnt round the embers
-    p.path([(-9, -1), (-10, -8), (-15.5, -15), (-14.5, CZ + 0.5), (-6, CZ + 1.5), (2, CZ + 0.5), (9, CZ + 0.5)], 1.9, core="@dirt", edge=("@dirt", None, None))
-    p.path([(-3, -1), (-3, -9), (-3.5, -16)], 1.5, core="@dirt", edge=("@dirt", None, None))
-    p.path([(23, CZ + 0.5), (21, -14), (13, -6), (9, 0)], 1.3, core="@dirt", edge=("@dirt", None, None))
+    p.path([(-9, -1), (-10, -8), (-15.5, -15), (-14.5, CZ + 0.5), (-6, CZ + 1.5), (2, CZ + 0.5), (9, CZ + 0.5)], 1.9, core="@worn", edge=("@worn", None, None))
+    p.path([(-3, -1), (-3, -9), (-3.5, -16)], 1.5, core="@worn", edge=("@worn", None, None))
+    p.path([(23, CZ + 0.5), (21, -14), (13, -6), (9, 0)], 1.3, core="@worn", edge=("@worn", None, None))
     p.patch(["Soil_Dirt_Burnt", "Soil_Dirt_Burnt", "Soil_Ash"], -1.5, CZ + 0.5, 3.6, 3.0, full=0.75)
 
     # ---- the beast

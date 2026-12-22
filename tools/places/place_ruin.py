@@ -19,7 +19,7 @@ def draw():
 
     # ---- the ground: flags where the yard was, a path to the door and one to the heap
     p.path([(-9, 0), (-2, -3), (1.9, -8), (1.9, -13)], 1.8, core="@worn", edge=("@worn", None, None))
-    p.path([(-9, 0), (-11, -4), (-10.4, -7)], 1.2, core="@dirt", edge=("@dirt", None, None))
+    p.path([(-9, 0), (-11, -4), (-10.4, -7)], 1.2, core="@worn", edge=("@worn", None, None))
     p.patch([SMOOTH, "@worn", None], 0, -8, 7.5, 3.2, full=0.2)
     for x in range(X0 + 1, X1):
         for z in range(Z0 + 1, Z1):
