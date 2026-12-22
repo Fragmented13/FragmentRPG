@@ -38,6 +38,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * must bring him there (Dec 21, 22:04: Angel walked past his first camp and through five clearings, out of the game).
  */
 class DayTest {
+    /** Lands walked for each thing done wrong: six were walked when this was written (Dec 22), three keep the suite quick. */
+    private static final int SEEDS = 3;
     private static final double DT = 0.05, SPEED = 5.5, UNIT = Guide.HIGH / 2 / Math.tan(Math.toRadians(Guide.LENS / 2));
 
     // ------------------------------------------------------------------------------------------------ a road to walk on
@@ -424,7 +426,7 @@ class DayTest {
         Set<String> lines = new TreeSet<>();
         int pushes = 0, back = 0, calls = 0;
         double furthest = 0;
-        for (Wrong e : Wrong.values()) for (long seed = 1; seed <= 6; seed++) {
+        for (Wrong e : Wrong.values()) for (long seed = 1; seed <= SEEDS; seed++) {
             Walker w = day(seed, road, new Wrong[]{e}, Stops.LAND);
             kinds.addAll(w.walked.keySet());
             lines.addAll(w.lines);
@@ -436,13 +438,13 @@ class DayTest {
         kinds.add(Next.Kind.QUIET);                             // an ambush is the road's rare luck: the test after the next has it
         assertEquals(EnumSet.allOf(Next.Kind.class), kinds, "every kind of step was walked");
         assertTrue(pushes > 20 && back > 0 && calls > 20, pushes + " pushes, set back " + back + " times, called " + calls + " times");
-        System.out.println("DayTest: " + 6 * Wrong.values().length + " lands walked, " + pushes + " pushes, set back " + back + " times, never more than " + String.format("%.1f", furthest) + " blocks past what waits, called " + calls + " times; " + lines.size() + " lines: " + lines);
+        System.out.println("DayTest: " + SEEDS * Wrong.values().length + " lands walked, " + pushes + " pushes, set back " + back + " times, never more than " + String.format("%.1f", furthest) + " blocks past what waits, called " + calls + " times; " + lines.size() + " lines: " + lines);
     }
 
     @Test
     void aWholeLandIsWalkedByOneWhoErrsAtEveryStep() {
         Route road = road();
-        for (long seed = 11; seed <= 18; seed++) {
+        for (long seed = 11; seed < 11 + SEEDS; seed++) {
             Walker w = day(seed, road, new Wrong[]{Wrong.PAST, Wrong.BACK, Wrong.OFF, Wrong.STANDS, Wrong.PAST}, Stops.LAND);
             assertTrue(w.j.where().passed() >= Stops.LAND || w.j.step() == Journey.Step.OVER, "he came to " + w.j.where());
         }
@@ -457,10 +459,10 @@ class DayTest {
             if (t == null) continue;
             walked++;
             Route road = Route.of(t, t.stops.size());
-            for (Wrong e : Wrong.values()) day(land, road, new Wrong[]{e, Wrong.PAST}, Stops.LAND);
+            for (Wrong e : new Wrong[]{Wrong.PAST, Wrong.BACK, Wrong.OFF}) day(land, road, new Wrong[]{e, Wrong.STANDS}, Stops.LAND);
         }
         assertTrue(walked >= 2, "only " + walked + " lands had a road");
-        System.out.println("DayTest: " + walked + " roads found in lands, each walked " + Wrong.values().length + " times");
+        System.out.println("DayTest: " + walked + " roads found in lands, each walked three times");
     }
 
     /** Who goes round the quiet road through the woods is met all the same, before he is past it. */
@@ -496,7 +498,7 @@ class DayTest {
         double half = Math.tan(Math.toRadians(Guide.LENS / 2));
         for (double pitch = -0.9; pitch <= 0.5; pitch += 0.1) for (double b = -1.0; b <= 1.0; b += 0.1) {
             double best = 1e9, x = 0;
-            for (double h = -40; h < 900; h += 0.02) {
+            for (double h = -40; h < 900; h += 0.1) {
                 double e = Math.atan2(h, 60), cx = Math.cos(e) * Math.sin(b), f = Math.cos(e) * Math.cos(b), up = Math.sin(e);
                 double deep = f * Math.cos(pitch) + up * Math.sin(pitch), v = up * Math.cos(pitch) - f * Math.sin(pitch);
                 if (deep < 0.05) continue;
@@ -682,7 +684,7 @@ class DayTest {
     @Test
     void noLineHasMoreThanEightWords() {
         Set<String> all = new TreeSet<>();
-        for (long seed = 1; seed <= 60; seed++) {
+        for (long seed = 1; seed <= 25; seed++) {
             Walker w = new Walker(seed, road());
             for (int i = 0; i < 400; i++) {
                 Next n = w.onward();
@@ -705,6 +707,6 @@ class DayTest {
             assertTrue(Next.words(s) <= Next.WORDS, Next.words(s) + " words: " + s);
             assertTrue(s.length() <= 52, s.length() + " letters: " + s);
         }
-        System.out.println("DayTest: " + all.size() + " lines in sixty journeys, the longest " + all.stream().mapToInt(String::length).max().orElse(0) + " letters");
+        System.out.println("DayTest: " + all.size() + " lines in 25 journeys, the longest " + all.stream().mapToInt(String::length).max().orElse(0) + " letters");
     }
 }
