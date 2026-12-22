@@ -38,6 +38,8 @@ final class BattleHud extends CustomUIHud {
     static final String BRIGHT = "#fbf6e8", CALM = "#ccd4e2";
     /** A blow's number that has no element, a Burn's, and a shield's. */
     static final String BLOW = "#ffc56a", BURN = "#ff9a4a", SHIELD = "#a8d4ff";
+    /** What a member can still be brought to, beside its health, while a deep wound holds the rest. */
+    static final String SCAR = "#e0aca0";
 
     /** The colour an element's numbers and word have; a blow with none is amber. */
     static String tint(dev.fragment.rpg.rules.Skill.Element e) {
@@ -122,8 +124,15 @@ final class BattleHud extends CustomUIHud {
         }
     }
 
-    /** An enemy's plate. against: 1 the raised move is good against it, -1 poor, 0 neither. */
-    record Foe(String name, int hp, int maxHp, double loss, boolean lit, List<Status> on, int against, boolean shown) { }
+    /**
+     * An enemy's plate. against: 1 the raised move is good against it, -1 poor, 0 neither. trick: the word of its trick ("Door: 3 hits"),
+     * "" while it has none to say; null with today's enemies, whose rows are laid as the markup has them.
+     */
+    record Foe(String name, int hp, int maxHp, double loss, boolean lit, List<Status> on, int against, boolean shown, String trick) {
+        Foe(String name, int hp, int maxHp, double loss, boolean lit, List<Status> on, int against, boolean shown) {
+            this(name, hp, maxHp, loss, lit, on, against, shown, null);
+        }
+    }
 
     final Kit kit;
     /** Whether this one has the pages: a journey's has (its fights play on the same HUD), and a run's; a single fight's has none, for nothing is asked beside it. */
@@ -429,6 +438,23 @@ final class BattleHud extends CustomUIHud {
         text(cmd, id + "HpNow", Integer.toString(hp));
         text(cmd, id + "HpMax", "/" + max);
         colour(cmd, id + "HpNow", hp * 5 <= max ? RED : INK);
+    }
+
+    /**
+     * (WOUNDS) The end of a member's bar that stays empty till the fight is over: hatched, behind a pale mark, and what stands beside the
+     * health is what it can still be brought to.
+     */
+    static void partyWound(UICommandBuilder cmd, Kit kit, int i, int wound, int max) {
+        if (i >= PARTY_ROWS) return;
+        String id = "#RpgP" + i;
+        boolean on = wound > 0;
+        show(cmd, id + "HpWound", on);
+        if (on) {
+            int full = kit.places.at("RpgP" + i + "HpBack").w() - 2;            // however small, it is seen
+            fill(cmd, kit, id + "HpRoom", id + "HpBack", Math.min(max - wound, max * (full - 5.0) / full), max);
+        } else show(cmd, id + "HpRoom", false);
+        text(cmd, id + "HpMax", "/" + (max - Math.max(0, wound)));
+        colour(cmd, id + "HpMax", on ? SCAR : DIM);
     }
 
     /** What a member has just lost, draining behind its health. */
@@ -748,6 +774,35 @@ final class BattleHud extends CustomUIHud {
         int[] row = rows(all);
         int[][] out = new int[all.size()][];
         for (int i = 0; i < row.length; i++) if (row[i] >= 0) out[i] = kit.places.screen("RpgF" + row[i]);
+        if (tells(all)) {
+            int[][] lies = column(kit, row, all);
+            int top = kit.places.screen("RpgF0")[1] - kit.places.at("RpgF0").top();
+            for (int i = 0; i < row.length; i++) if (row[i] >= 0) out[i] = new int[]{out[i][0], top + lies[row[i]][0], out[i][2], lies[row[i]][1]};
+        }
+        return out;
+    }
+
+    /** How much taller the row of an enemy is that says its trick's word under its bar. */
+    static final int TRICK_H = 20;
+
+    /** (FOES) Whether these enemies have tricks: then their rows are laid one by one, each as tall as what it says. */
+    private static boolean tells(List<Foe> all) {
+        for (Foe f : all) if (f.trick() != null) return true;
+        return false;
+    }
+
+    /** Where each row of the column lies, {top, height}, with those taller that say a trick. */
+    private static int[][] column(Kit kit, int[] row, List<Foe> all) {
+        Places.At first = kit.places.at("RpgF0");
+        int gap = kit.places.at("RpgF1").top() - first.top() - first.h(), y = first.top();
+        int[][] out = new int[FOES][];
+        for (int j = 0; j < FOES; j++) {
+            boolean says = false;
+            for (int i = 0; i < row.length; i++) if (row[i] == j) says = all.get(i).trick() != null && !all.get(i).trick().isEmpty();
+            int h = first.h() + (says ? TRICK_H : 0);
+            out[j] = new int[]{y, h};
+            y += h + gap;
+        }
         return out;
     }
 
@@ -766,11 +821,21 @@ final class BattleHud extends CustomUIHud {
         int[] row = rows(all);
         Foe[] at = new Foe[FOES];
         for (int i = 0; i < row.length; i++) if (row[i] >= 0) at[row[i]] = all.get(i);
+        int[][] lies = tells(all) ? column(kit, row, all) : null;
         for (int j = 0; j < FOES; j++) {
             String id = "#RpgF" + j;
             Foe f = at[j];
             show(cmd, id, f != null);
             if (f == null) continue;
+            if (lies != null) {
+                Places.At own = kit.places.at("RpgF" + j);
+                place(cmd, id, own.left(), lies[j][0], own.w(), lies[j][1]);
+                slab(cmd, kit, id + "Plate", "SlabFoe", 0, 0, own.w(), lies[j][1]);
+                slab(cmd, kit, id + "On", "SlabFoeOn", 0, 0, own.w(), lies[j][1]);
+                boolean says = f.trick() != null && !f.trick().isEmpty();
+                show(cmd, id + "Trick", says);
+                if (says) text(cmd, id + "Trick", f.trick());
+            }
             show(cmd, id + "Plate", !f.lit());
             show(cmd, id + "On", f.lit());
             show(cmd, id + "Good", f.against() > 0);

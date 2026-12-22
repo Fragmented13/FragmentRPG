@@ -25,9 +25,56 @@ public final class Paths {
      * of reach and home; flees: off, for good; swallowed: down a hole, for good; held: before another; free: home from there; spins:
      * round where it stands; knockback: a shove. charges: it runs at the band, meets a wall before it (or nobody) and goes home; pit: it
      * runs, falls into the ground before the band, climbs out and goes home.
+     * <p>The lands' creatures (Dec 22): among: a hop over the band's heads to their backs, and there until it is thrown out; pulled: a hero is
+     * dragged into the front line, and there until he may go; aloft: up over another's head and held there; tossed: from there in an arc at
+     * somebody, turning; crosses: over to the other side on its feet, and there from now on.
      */
     public static final Set<String> WAYS = Set.of("thrown", "dragged", "steps", "walks", "leap", "behind", "lifted", "drops", "sinks", "slips", "out", "back", "flees",
-            "swallowed", "held", "free", "spins", "knockback", "charges", "pit");
+            "swallowed", "held", "free", "spins", "knockback", "charges", "pit", "among", "pulled", "aloft", "tossed", "crosses");
+
+    /** Whether whoever stands at the end of this way looks back the way it came: at the backs it leapt over, or at those it has left. */
+    public static boolean turned(String way) {
+        return way.equals("behind") || way.equals("among") || way.equals("crosses");
+    }
+
+    /**
+     * Where one of theirs stands among the band: at the back of the one it struck, clear of any other that is there already (taken: {f, r}).
+     * edge: how far out the band's last one reaches; nose: how far its own body reaches ahead.
+     */
+    public static double[] among(double r, double edge, double nose, java.util.List<double[]> taken) {
+        double at = r;
+        for (int k = 0; k < 6; k++) {
+            at = r + (k % 2 == 1 ? -1.4 : 1.4) * ((k + 1) / 2);
+            boolean free = true;
+            for (double[] t : taken) free &= Math.abs(t[1] - at) >= 1.3;
+            if (free) break;
+        }
+        return new double[]{-(Math.abs(edge) + 0.5 + nose), at};
+    }
+
+    /** Where a hero strikes one of theirs that stands among the band: between it and the backs it looks at. */
+    public static double[] atAmong(Stage.Seat attacker, Stage.Seat target, double clear) {
+        return new double[]{target.f() + target.size().nose() + clear + attacker.size().nose(), target.r() - 0.35};
+    }
+
+    /** Where a hero who is pulled out of the back row stands: in the line of those in front ({f, r} of each), at the free place nearest his own; f, r: his own. */
+    public static double[] pulled(double f, double r, java.util.List<double[]> front) {
+        if (front.isEmpty()) return new double[]{f / 2, r};
+        double line = 0;
+        for (double[] x : front) line += x[0] / front.size();
+        for (int k = 0; k < 120; k++) {
+            double at = r + (k % 2 == 1 ? -0.1 : 0.1) * ((k + 1) / 2);
+            boolean free = true;
+            for (double[] x : front) free &= Math.abs(x[1] - at) >= 1.2;
+            if (free) return new double[]{line, at};
+        }
+        return new double[]{line + 0.9, r};
+    }
+
+    /** Where a giant that changes sides stands: behind the band, on the side away from the camera, so that it covers none of them. */
+    public static double[] crosses(double edge, double nose) {
+        return new double[]{-(Math.abs(edge) + 1.0 + nose), -2.4};
+    }
 
     /** How high over the ground the sky is, for what falls out of it, blocks. */
     static final double SKY = 9;
@@ -140,7 +187,8 @@ public final class Paths {
             case "flees" -> new double[]{now[0] - ahead * 9, now[1] + 1.5, 0};
             case "swallowed" -> other == null ? new double[]{now[0], now[1], -2.4} : new double[]{other[0], other[1], -2.4};
             case "held" -> other == null ? own : new double[]{other[0] - ahead * 1.35, other[1], 0};
-            case "leap", "charges", "pit" -> other == null ? own : new double[]{other[0], other[1], 0};
+            case "leap", "charges", "pit", "among", "pulled", "tossed", "crosses" -> other == null ? own : new double[]{other[0], other[1], 0};
+            case "aloft" -> other == null ? own : new double[]{other[0], other[1], size};
             case "sinks", "slips", "spins" -> seat == null ? now.clone() : new double[]{seat[0], seat[1], now[2]};
             default -> own;                         // thrown, dragged, on its feet: into its seat as the rules have it now
         };
@@ -164,7 +212,21 @@ public final class Paths {
                 at[2] += (way.equals("leap") ? 1.7 + 0.12 * far : 2.6 + 0.1 * far) * Math.sin(Math.PI * p);
                 return new double[]{at[0], at[1], at[2], 0};
             }
-            case "dragged", "held" -> {             // a jerk, then along the floor
+            case "among" -> {                       // a hop over their shoulders
+                double[] at = along(a, b, ease(p));
+                at[2] += (1.5 + 0.1 * far) * Math.sin(Math.PI * p);
+                return new double[]{at[0], at[1], at[2], 0};
+            }
+            case "aloft" -> {
+                double[] at = along(a, b, ease(p));
+                return new double[]{at[0], at[1], at[2], 0};
+            }
+            case "tossed" -> {                      // from over his head in an arc, head over heels, and down before whom it hits
+                double[] at = along(a, b, p);
+                at[2] = Math.max(0, a[2] * (1 - p * p) + (0.8 + 0.1 * far) * Math.sin(Math.PI * p));
+                return new double[]{at[0], at[1], at[2], p < 1 ? 2 * p : 0};
+            }
+            case "dragged", "held", "pulled" -> {   // a jerk, then along the floor
                 double[] at = along(a, b, 1 - Math.pow(1 - p, 2.4));
                 return new double[]{at[0], at[1], at[2], 0};
             }

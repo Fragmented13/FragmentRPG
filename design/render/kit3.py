@@ -239,6 +239,16 @@ def write(im, name, path):
         small.save(path, optimize=True, **({"transparency": small.info["transparency"]} if "transparency" in small.info else {}))
 
 
+def scar(w, h):
+    """The hatching of a deep wound: stripes of old bone on dried blood, leaning, in the bar's own light from above."""
+    y, x = np.mgrid[0:h * S, 0:w * S].astype(np.float32)
+    k = ((x + y) / S) % 7.0
+    stripe = np.clip(1.6 - np.abs(k - 3.5), 0, 1)[..., None]
+    rgb = np.array([58, 20, 34], np.float32) * (1 - stripe) + np.array([176, 150, 142], np.float32) * stripe
+    rgb = rgb * (1.12 - 0.42 * (y / (h * S - 1)))[..., None]
+    return Image.fromarray(np.dstack([np.clip(rgb, 0, 255), np.full((h * S, w * S), 255)]).astype(np.uint8), "RGBA")
+
+
 def cell_of(im):
     """An evolved spell's painting in the bar's cell, as hud3.painted_cell lays a hand-painted one."""
     n, _pts, m = hud3.cell_shape(72, ST)
@@ -308,6 +318,12 @@ def pieces():
         out["Track" + name] = (bar(24, h, ST, 0.0, colours), min(3, (h - 1) // 2))
         out["Fill" + name] = (bar(24, h, ST, 1.0, colours).crop((S, S, 23 * S, (h - 1) * S)), min(2, (h - 3) // 2))
     out["FillLost"] = (bar(24, 12, ST, 0.0, ST["hp"], ghost=1.0).crop((S, S, 23 * S, 11 * S)), 2)
+    # a deep wound (Dec 22): the end of a member's bar that stays empty until the fight is over. The hatching is drawn once, as long as
+    # the whole bar, so that no stripe is ever stretched; the room that is left, with a pale mark at its end, is laid over it
+    out["WoundHp"] = (scar(132, 10), 0)
+    left = bar(24, 12, ST, 0.0, ST["hp"]).crop((S, S, 23 * S, 11 * S))
+    ImageDraw.Draw(left).rectangle([left.width - 2 * S, 0, left.width - 1, left.height - 1], fill=(236, 224, 200, 255))
+    out["FillRoom"] = (left, 2)
     out["FillTake"] = (thin5.fill(24, 5, (255, 232, 168), (244, 178, 78)), 1)                  # what the raised move would take of an enemy's health
     # ---- the pictures
     for name, pic in SKILLS.items():

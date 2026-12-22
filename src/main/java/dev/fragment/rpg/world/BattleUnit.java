@@ -38,6 +38,8 @@ final class BattleUnit {
     MoveCue.Slide slide;
     /** It turns about itself (MoveCue.Spin); null: it does not. */
     MoveCue.Spin spin;
+    /** (FOES) How it comes in, till its seat is worked out: seat, runs; null: from the place of whoever brought it. */
+    String comes;
     /** It has run or leapt to a target and has not gone home yet. */
     boolean struckOut;
 
@@ -117,6 +119,18 @@ final class BattleUnit {
         u.down = down;
         u.clipped = clipped;
         return u;
+    }
+
+    /** (WOUNDS) How much of its health cannot come back in this fight, as its plate has been told ("wound 12"). */
+    int wound() {
+        for (String m : marks) if (m.startsWith(dev.fragment.rpg.stage.StagePlayer.WOUND)) return Integer.parseInt(m.substring(dev.fragment.rpg.stage.StagePlayer.WOUND.length()));
+        return 0;
+    }
+
+    /** (FOES) The word of its trick, as its plate has been told ("Door: 3 hits"): the one word that starts with a capital; "" for none. */
+    String trick() {
+        for (String m : marks) if (!m.isEmpty() && Character.isUpperCase(m.charAt(0))) return m;
+        return "";
     }
 
     boolean live() {

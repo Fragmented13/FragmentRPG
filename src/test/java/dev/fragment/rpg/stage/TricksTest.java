@@ -43,7 +43,7 @@ class TricksTest {
             "SFX_Skeleton_Mage_Spellbook_Charge", "SFX_Skeleton_Spawn_1", "SFX_Spider_Alerted_Web", "SFX_Spirit_Root_Spawn", "SFX_Stone_Break", "SFX_Stone_Hit",
             "SFX_Tentacle_Void_Spawn", "SFX_Toad_Rhino_Magma_Tongue_Impact", "SFX_Trork_Chieftain_Alerted", "SFX_Trork_Exertion", "SFX_Wood_Break", "SFX_Wood_Hit");
     /** What world/MoveCue does with a body. */
-    private static final Set<String> MOVES = Set.of("dash", "home", "knockback", "sidestep", "arrive", "regroup", "under", "up", "leave");
+    private static final Set<String> MOVES = Set.of("dash", "home", "knockback", "sidestep", "arrive", "regroup", "under", "up", "leave", "thrown", "pulled", "steps", "crosses");
     private static final Set<String> WHOM = Set.of("it", "other", "who", "aim", "mates", "party", "row"), WHERE = Set.of("spot", "around", "rank", "side", "before", "line");
 
     private static final JsonObject FOES = read("rules/content/foes.json"), FILE = read("src/main/resources/rpg/tricks.json");
@@ -143,7 +143,7 @@ class TricksTest {
 
     private static void check(Tricks.Line l, List<String> whose, String at) {
         assertTrue(WHOM.contains(l.on()) && WHOM.contains(l.from()) && (l.to() == null || WHOM.contains(l.to())), at);
-        assertTrue(l.at() >= 0 && l.at() <= 900 && l.ms() >= 0 && l.ms() <= 1000, at + " takes too long");
+        assertTrue(l.at() >= 0 && l.at() <= 900 && l.ms() >= 0 && l.ms() <= ("crosses".equals(l.what()) ? 2400 : 1000), at + " takes too long");
         switch (l.does()) {
             case "worn" -> {
                 Wear.Look look = Wear.load(false).looks().get(l.what());

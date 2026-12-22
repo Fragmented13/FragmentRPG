@@ -137,10 +137,12 @@ def flat(id_, name, left, top, w, h, visible=None):
     return group(id_, at(left, top, w, h), bg=tex(name), visible=visible)
 
 
-def track(id_, name, left, top, w, extras=(), visible=None):
-    """A bar: its sunk track, and inside it the fill (and what was lost, draining behind it, or what would be taken), 1 px in."""
+def track(id_, name, left, top, w, extras=(), visible=None, scar=False):
+    """A bar: its sunk track, and inside it the fill (and what was lost, draining behind it, or what would be taken), 1 px in.
+    scar: a deep wound can take its end (Dec 22): the hatching as long as the whole bar, and over it the room that is left."""
     th, fh = KIT["Track" + name]["h"], KIT["Fill" + name]["h"]
-    body = [group(id_ + e, at(1, 1, w - 2, fh), bg=patch("FillTake" if e == "Take" else "FillLost")) for e in extras]
+    body = [flat(id_ + "Wound", "WoundHp", 1, 1, w - 2, fh, visible=False), group(id_ + "Room", at(1, 1, w - 2, fh), bg=patch("FillRoom"), visible=False)] if scar else []
+    body += [group(id_ + e, at(1, 1, w - 2, fh), bg=patch("FillTake" if e == "Take" else "FillLost")) for e in extras]
     body.append(group(id_, at(1, 1, w - 2, fh), bg=patch("Fill" + name)))
     return group(id_ + "Back", at(left, top, w, th), *body, bg=patch("Track" + name), visible=visible)
 
@@ -218,7 +220,7 @@ def party():
                           sliced(p + "Lip", "Lip", 6, 6, 58, 58),
                           group(p + "NameRow", at(PBAR_X, 4, 146, 24), label(p + "Name", None, 19, INK), group(None, at(w=6, h=24)), label(p + "Kind", at(top=2), 16, DIM, shade=None, bold=False), layout="Left"),
                           *[group("%sC%d" % (p, j), at(PLATE_W - 12 - 14 * (CHARGES - j), 11, 12, 12), bg=tex("ChargeOff"), visible=False) for j in range(CHARGES)],
-                          track(p + "Hp", "Hp", PBAR_X, 31, PBAR_W, extras=("Loss",)),
+                          track(p + "Hp", "Hp", PBAR_X, 31, PBAR_W, extras=("Loss",), scar=True),
                           track(p + "Mp", "Mp", PBAR_X, 52, PBAR_W),
                           group(p + "HpRow", at(PBAR_X + PBAR_W + 9, 25, 80, 24),
                                 label(p + "HpNow", None, 21, INK),
@@ -340,7 +342,8 @@ FOES_W, FOES_H, FOES_TOP, FOE_W, FOE_H, FOE_PITCH, FOE_RIGHT = 460, 540, 10, 316
 
 def foes():
     """A row each: a name, its health as a number and a bar, and at the row's right end what is on it. The Java shortens the bar and
-    moves the number to make room for them, so that a row with nothing on it has no hole."""
+    moves the number to make room for them, so that a row with nothing on it has no hole. A creature with a trick says it in a word
+    under its bar, and its row is as much taller (Dec 22)."""
     plates = []
     for j in range(FOES):
         f = "RpgF%d" % j
@@ -355,6 +358,7 @@ def foes():
                             label(f + "Name", at(14, 5, 210, 26), 19, INK),
                             label(f + "HpNow", at(FOE_W - 78, 5, 64, 26), 19, INK, "", "End"),
                             track(f + "Hp", "FoeHp", 14, 33, FOE_W - 28, extras=("Loss",)),
+                            label(f + "Trick", at(14, 44, FOE_W - 28, 22), 17, GOLD, visible=False),
                             *sts, visible=False, piece=True))
     # in the top right corner, beside the rail: under it the column lay over the head of whoever stands at the far end
     return group("RpgFoes", at(right=0, top=FOES_TOP, w=FOES_W, h=FOES_H), *plates)

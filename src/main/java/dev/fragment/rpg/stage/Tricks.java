@@ -27,8 +27,8 @@ import java.util.Objects;
  *
  * <p>{@link #moment}: what is seen and heard once, as the rules tell of it: the thread snaps, the door breaks.
  *
- * <p>Plain: units and words in, cues out. Nothing calls it yet, since the rules do not play these creatures: where the stage is to
- * call it, and what the stage cannot do yet, is docs/design/enemies-stage.md, which is made from the same file.
+ * <p>Plain: units and words in, cues out. {@link StagePlayer#tricked} calls it: with the blow an event answers, or in a beat of its own.
+ * The page made from the same file is docs/design/enemies-stage.md.
  */
 public final class Tricks {
     public static final String FILE = "rpg/tricks.json";
@@ -54,14 +54,17 @@ public final class Tricks {
 
     final Map<String, List<Line>> holds;
     final Map<String, Moment> moments;
+    /** How a creature that joins comes in, by its name: seat, it is there in its own seat; runs, it runs in from behind its side. */
+    final Map<String, String> comes;
     private final Clips clips;
     private final Map<Unit, Map<String, Held>> standing = new IdentityHashMap<>();
     /** A number for each creature, for the keys of what it lays. */
     private final Map<Unit, Integer> numbers = new IdentityHashMap<>();
 
-    private Tricks(Map<String, List<Line>> holds, Map<String, Moment> moments, Clips clips) {
+    private Tricks(Map<String, List<Line>> holds, Map<String, Moment> moments, Map<String, String> comes, Clips clips) {
         this.holds = holds;
         this.moments = moments;
+        this.comes = comes;
         this.clips = clips;
     }
 
@@ -81,7 +84,9 @@ public final class Tricks {
                 if (o.has("by")) for (Map.Entry<String, JsonElement> b : o.getAsJsonObject("by").entrySet()) by.put(b.getKey(), lines(b.getValue(), e.getKey()));
                 moments.put(e.getKey(), new Moment(str(o, "over", "it"), lines(o.get("do"), e.getKey()), by));
             }
-            return new Tricks(holds, moments, Clips.defaults());
+            Map<String, String> comes = new LinkedHashMap<>();
+            for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("comes").entrySet()) comes.put(e.getKey(), e.getValue().getAsString());
+            return new Tricks(holds, moments, comes, Clips.defaults());
         } catch (IOException e) {
             throw new IllegalStateException("cannot read " + FILE, e);
         }
@@ -102,6 +107,11 @@ public final class Tricks {
 
     private static String str(JsonObject o, String key, String def) {
         return o.has(key) ? o.get(key).getAsString() : def;
+    }
+
+    /** How this one comes in: seat, runs; null: from the place of whoever brought it. */
+    public String comes(Unit u) {
+        return comes.get(u.name);
     }
 
     // ---- what stands

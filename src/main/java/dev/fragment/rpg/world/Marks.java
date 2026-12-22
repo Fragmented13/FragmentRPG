@@ -126,11 +126,18 @@ final class Marks {
 
     /** The panels a mark may not lie on: the turn rail's row and the docked plates that are up. */
     static List<int[]> panels(Kit kit, int foes) {
+        int[][] rows = new int[Math.min(foes, BattleHud.FOES)][];
+        for (int j = 0; j < rows.length; j++) rows[j] = kit.places.screen("RpgF" + j);
+        return panels(kit, rows);
+    }
+
+    /** The same, with the plates where they lie (null: one that is not shown). */
+    static List<int[]> panels(Kit kit, int[][] rows) {
         List<int[]> out = new ArrayList<>();
         int[] rail = kit.places.screen("RpgRail");
         out.add(new int[]{rail[0], rail[1], rail[2], 158});
-        for (int j = 0; j < Math.min(foes, BattleHud.FOES); j++) {
-            int[] r = kit.places.screen("RpgF" + j);
+        for (int[] r : rows) {
+            if (r == null) continue;
             out.add(new int[]{r[0] - NARROW, r[1], r[2] + NARROW, r[3] + 6});
         }
         return out;
@@ -204,7 +211,7 @@ final class Marks {
             if (e.fallen || e.unit.hp <= 0) continue;
             for (Intent it : e.unit.intents) {
                 if (it.told && (it.broken || it.wind > 0) || it.skill.kind != Skill.Kind.ATTACK) continue;
-                List<Unit> hit = it.skill.target == Skill.Target.ONE ? it.target == null ? List.of() : List.of(it.target) : reached(party, it.skill);
+                List<Unit> hit = it.skill.target == Skill.Target.ONE ? it.target == null ? List.of() : k.FOES == 0 ? List.of(it.target) : dev.fragment.rpg.stage.StagePlayer.along(it) : reached(party, it.skill);
                 for (int i = 0; i < out.length; i++) if (hit.contains(party.get(i).unit)) out[i] += whole(Dice.damage(k, e.unit, party.get(i).unit, it.skill));
             }
         }

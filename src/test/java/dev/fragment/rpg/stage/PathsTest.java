@@ -49,8 +49,8 @@ class PathsTest {
     void aBodyGoesItsWay() {
         double[] seat = {5, -1, 0}, tank = {-2, 0, 0};
         for (String way : Paths.WAYS) {
-            double size = way.equals("lifted") ? 1.5 : 1;
-            double[] a = way.equals("drops") ? new double[]{5, -1, 1.5} : way.equals("walks") || way.equals("free") || way.equals("back") ? new double[]{8, 1, 0} : seat;
+            double size = way.equals("lifted") || way.equals("aloft") ? 1.5 : 1;
+            double[] a = way.equals("drops") || way.equals("tossed") ? new double[]{5, -1, 1.5} : way.equals("walks") || way.equals("free") || way.equals("back") ? new double[]{8, 1, 0} : seat;
             double[] b = way.equals("knockback") ? new double[]{5.5, -1, 0}
                     : Paths.end(way, a, way.equals("thrown") || way.equals("dragged") || way.equals("steps") ? new double[]{8, -1} : seat, tank, true, size, 8);
             double[] first = Paths.body(way, a, b, 0, size), last = Paths.body(way, a, b, 1, size);

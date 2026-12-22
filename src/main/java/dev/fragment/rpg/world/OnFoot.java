@@ -1705,6 +1705,7 @@ final class OnFoot implements Questions.Host {
             if (u.unit.sig != null) BattleHud.partyCharge(cmd, i, Math.max(0, u.unit.sigc));
             BattleHud.partyLoss(cmd, kit, i, u.unit.hp, u.unit.maxHp);
             BattleHud.partyHp(cmd, kit, i, u.unit.hp, u.unit.maxHp);
+            BattleHud.partyWound(cmd, kit, i, 0, u.unit.maxHp);         // what a fight left of a deep wound is over with it
             BattleHud.partyMana(cmd, kit, i, u.unit.mana, u.unit.maxMana);
             BattleHud.partyStatuses(cmd, i, List.of());
         }
