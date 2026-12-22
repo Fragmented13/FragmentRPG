@@ -230,6 +230,10 @@ def base():
             for v in o:
                 role(v)
     role(clips)
+    stage = json.load(open(RPG + "/stage.json", encoding="utf-8"))
+    for v in [stage.get("standIn")] + [r for k, r in stage.get("standInBy", {}).items() if k != "about"]:
+        if v:
+            roles.add(v)
     hero = json.load(open(glob.glob(ROOT + "/assets/Server/NPC/Roles/FragmentRPG/Heroes/*.json")[0], encoding="utf-8"))
     for k in ("HotbarItems", "OffHandItems", "OffHandSlots", "DefaultOffHandSlot"):
         hero.pop(k, None)

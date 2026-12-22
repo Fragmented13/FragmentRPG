@@ -80,7 +80,7 @@ final class Kept {
         }
     }
 
-    private static void forget(Path f) {
+    static void forget(Path f) {
         try {
             Files.deleteIfExists(aside(f));
         } catch (IOException e) {
@@ -89,6 +89,7 @@ final class Kept {
     }
 
     private static void later(Path f) {
+        if (RpgPlugin.get() == null) return;            // (a test: no server)
         try {
             RpgPlugin.get().getTaskRegistry().schedule(() -> forget(f), 15, TimeUnit.SECONDS);
         } catch (RejectedExecutionException ignored) {

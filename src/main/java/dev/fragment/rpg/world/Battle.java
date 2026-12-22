@@ -1280,10 +1280,15 @@ final class Battle {
     static boolean bringInAny(Look look, Store<EntityStore> store, BattleUnit u) {
         if (bringIn(store, u)) return true;
         String role = u.look.role();
-        u.look = look.standInLook();
-        if (!bringIn(store, u)) return false;
-        Quiet.note("no " + u.unit.name + " (role " + role + ") could be brought in: a stand-in takes its place");
-        return true;
+        Heroes.Person one = look.heroes.pick("Warrior", 0);
+        for (Look.UnitLook l : new Look.UnitLook[]{look.standInLook(), one == null ? null : one.look()}) {        // the last a body of our own, which no update of the game can take away
+            if (l == null) continue;
+            u.look = l;
+            if (!bringIn(store, u)) continue;
+            Quiet.note("no " + u.unit.name + " (role " + role + ") could be brought in: a stand-in (" + l.role() + ") takes its place");
+            return true;
+        }
+        return false;
     }
 
     /** Spawns a unit's NPC at its seat and holds it: no AI, no saving, and health the shown numbers cannot use up. */

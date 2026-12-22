@@ -32,7 +32,7 @@ final class Own {
     private Own() { }
 
     /** What comes and goes on a player by itself: no sign of ours. */
-    private static final Set<String> PASSING = Set.of("Teleport", "PendingTeleport", "KnockbackComponent", "InstanceEntityConfig", "TeleportHistory", "ChunkUnloadingInfo");
+    private static final Set<String> PASSING = Set.of("Teleport", "PendingTeleport", "KnockbackComponent", "InstanceEntityConfig", "TeleportHistory", "TeleportRecord", "ChunkUnloadingInfo");
 
     static Map<String, String> of(Store<EntityStore> store, Ref<EntityStore> ref) {
         Map<String, String> out = new TreeMap<>();

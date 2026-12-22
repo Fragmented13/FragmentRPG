@@ -79,8 +79,11 @@ final class Trials {
         TRIALS.put("meet", Trials::meets);
         TRIALS.put("two", Trials::two);
         TRIALS.put("onway", Trials::onTheWay);
+        TRIALS.put("home", Trials::atHome);
         TRIALS.put("dies", Trials::dies);
         TRIALS.put("broken", Trials::broken);
+        TRIALS.put("old", Trials::old);
+        TRIALS.put("foes", Trials::foes);
     }
 
     private final RpgPlugin plugin;
@@ -269,7 +272,7 @@ final class Trials {
                 hb.setItemStackForSlot((short) 8, new ItemStack("Soil_Dirt", 7));
                 store.getComponent(ref, InventoryComponent.Storage.getComponentType()).getInventory().setItemStackForSlot((short) 4, new ItemStack("Rock_Stone", 12));
                 var off = store.getComponent(ref, InventoryComponent.Utility.getComponentType());
-                if (off != null) off.getInventory().setItemStackForSlot((short) 1, new ItemStack("Soil_Dirt", 1));
+                if (off != null) off.getInventory().setItemStackForSlot((short) 1, new ItemStack("Soil_Dirt", 1), false);
                 Player.setGameMode(ref, GameMode.Creative, store);
                 return null;
             });
@@ -537,6 +540,82 @@ final class Trials {
         landsGone("at the end");
     }
 
+    // ================================================================================= a fight and a run in his own world
+
+    /** /rpg fight and /rpg run where he stands: he quits in the middle of either, he stops them, he walks off; the run goes on where it was. */
+    private void atHome() {
+        Guest a = new Guest(18, "Homebody");
+        a.comes();
+        a.dresses();
+        for (Battle.State at : new Battle.State[]{Battle.State.PLAYING, Battle.State.CHOOSING}) for (boolean quits : new boolean[]{true, false}) {
+            String when = (quits ? "quit" : "stopped") + " in a fight at home, " + at;
+            a.says("rpg fight 7");
+            if (!waits(() -> a.fight() != null && a.fight().state == at, 30)) {
+                fault("%s: it never came to that", when);
+                return;
+            }
+            sleep(300);
+            if (quits) {
+                a.goes();
+                sleep(800);
+                if (a.fight() != null) fault("%s: the fight goes on without him", when);
+                a.comes();
+            } else a.says("rpg stop");
+            a.isHome(when);
+        }
+        a.says("rpg run new coop 7");
+        for (int turn = 0; turn < 4; turn++) {
+            Battle.State at = turn % 2 == 0 ? Battle.State.ROAD : Battle.State.CHOOSING;
+            String when = "quit in a run at home, " + at + " (" + (turn + 1) + ")";
+            long end = System.currentTimeMillis() + 60_000;
+            while (a.fight() != null && a.fight().state != at && System.currentTimeMillis() < end) {
+                a.on((store, ref, w) -> {
+                    runs(a.fight());
+                    return null;
+                });
+                sleep(200);
+            }
+            if (a.fight() == null || a.fight().state != at) {
+                fault("%s: it never came to that", when);
+                return;
+            }
+            sleep(1200);
+            if (at == Battle.State.ROAD && turn > 0) a.on((store, ref, w) -> {      // a door is taken, or whatever is asked
+                runs(a.fight());
+                return null;
+            });
+            int stage = RunSaves.stage(a.id);
+            a.goes();
+            sleep(800);
+            if (a.fight() != null) fault("%s: the run goes on without him", when);
+            a.comes();
+            a.isHome(when);
+            if (stage < 1) fault("%s: no run is saved", when);
+            List<String> told = a.says("rpg run");
+            if (!waits(() -> a.fight() != null, 10)) {
+                fault("%s: the run does not go on: %s", when, told);
+                return;
+            }
+            sleep(1500);
+            if (a.fight() != null && a.fight().road != null && a.fight().road.run().stage().stage != stage) fault("%s: it goes on at stage %d, not at %d", when, a.fight().road.run().stage().stage, stage);
+        }
+        a.says("rpg stop");
+        a.isHome("at the end");
+    }
+
+    /** One step of a run at home: the first answer that may be taken, or the fight won. */
+    private static void runs(Battle b) {
+        if (b == null) return;
+        if (b.state == Battle.State.CHOOSING) {
+            if (b.flipDie >= 0) b.flip(false);
+            else if (b.fight.asks() == dev.fragment.rpg.rules.Fight.Ask.CHOICE) b.choice(b.fight.choice().wise());
+            else b.winNow();
+        } else if (b.state == Battle.State.ROAD) {
+            Input.key(b, JourneyCheck.first(b.road), b.store());
+            if (b.state == Battle.State.ROAD && Roadside.page(b.look, b.road) == null) Input.click(b, true, null, b.store(), null);
+        }
+    }
+
     // ================================================================================= he quits on the way from one world into another
 
     private void onTheWay() {
@@ -682,6 +761,27 @@ final class Trials {
             if (a.bot.chat.stream().noneMatch(s -> s.contains("saved"))) fault("%s: nobody tells him: %s", when, a.bot.chat);
             if (!a.sets("rpg journey")) return;
         }
+        a.hands.quick = false;
+        if (a.plays(200, Moment.FIGHT_TURN.now)) {
+            say("the rules of a fight break at his order");
+            a.on((store, ref, w) -> {
+                for (dev.fragment.rpg.rules.Unit u : a.fight().fight.foes) u.kit = null;
+                return null;
+            });
+            for (int i = 0; i < 60 && a.fight() != null; i++) {
+                a.bot.presses(RpgPlugin.INPUT + "Cell" + (1 + i % 5));
+                sleep(200);
+                a.bot.clicks(true, 0.5f, 0.5f, a.slot());
+                sleep(300);
+            }
+            if (!waits(() -> a.fight() == null && a.foot() == null, 5)) {
+                fault("a fight whose rules are broken stands for ever: %s", a.where());
+                return;
+            }
+            a.isHome("a fight whose rules broke");
+            if (!a.sets("rpg journey")) return;
+        }
+        a.hands.quick = true;
         a.goesOn("after all that broke", 1, 200);
         a.says("rpg journey back");
         a.isHome("home after all that broke");
@@ -724,6 +824,42 @@ final class Trials {
     private static long landSeed(String save) {
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"landSeed\":\"(\\d+)\"").matcher(save);
         return m.find() ? Long.parseLong(m.group(1)) : -1;
+    }
+
+    // ================================================================================= a journey saved by an older version
+
+    /** Every save in a folder (trial old /a/folder: journeys/&lt;player&gt;.json files, whatever their names) is gone on with: each stands where it was and leads on. */
+    private void old() throws Exception {
+        if (words.length == 0) throw new Ends("say where the old saves lie");
+        List<Path> all;
+        try (var in = Files.list(Path.of(words[0]))) {
+            all = in.filter(f -> f.toString().endsWith(".json")).sorted().toList();
+        }
+        Guest a = new Guest(16, "Veteran");
+        a.comes();
+        a.dresses();
+        a.hands.quick = true;
+        a.hands.pace = 2;
+        for (Path f : all) {
+            String when = "the save " + f.getFileName();
+            Path to = Hotbars.dir.resolve("journeys").resolve(a.id + ".json");
+            Files.createDirectories(to.getParent());
+            Files.copy(f, to, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            com.google.gson.JsonObject o = com.google.gson.JsonParser.parseString(Files.readString(f)).getAsJsonObject();
+            String had = o.get("version").getAsString() + ", step " + (o.getAsJsonObject("journey").has("step") ? o.getAsJsonObject("journey").get("step") : "?") + ", at " + (o.getAsJsonObject("journey").has("at") ? o.getAsJsonObject("journey").get("at") : "?");
+            if (!a.sets("rpg journey")) {
+                fault("%s (%s) cannot be gone on with", when, had);
+                Files.deleteIfExists(to);
+                a.isHome(when);
+                continue;
+            }
+            say("%s (%s): now %s", when, had, a.where());
+            a.sane(when);
+            a.goesOn(when, 1, 200);
+            a.says("rpg journey back");
+            a.isHome(when);
+        }
+        landsGone("at the end");
     }
 
     // ================================================================================= the server dies, or is stopped
@@ -1221,6 +1357,73 @@ final class Trials {
 
     private static long stops(long day) {
         return day == 1 ? 0 : day == 2 ? 3 : day == 3 ? 6 : 9;
+    }
+
+    // ================================================================================= every enemy
+
+    /** Every enemy of the three lands in a fight played to its end by all the band can do: trial foes (the new ones, /rpg rules foes on), trial foes off (today's). */
+    private void foes() {
+        boolean on = words.length == 0 || !words[0].equals("off");
+        String why = Switches.set("foes", on);
+        if (why != null) throw new Ends(why);
+        Guest a = new Guest(17, "Fighter");
+        a.comes();
+        a.dresses();
+        a.hands.pace = 3;
+        a.hands.quick = false;
+        a.hands.whole = true;
+        Map<Set<String>, long[]> packs = new LinkedHashMap<>();
+        Set<String> all = new java.util.TreeSet<>();
+        int[][] at = {{1, 1}, {2, 1}, {2, 3}, {3, 2}, {4, 1}};
+        for (int land = 1; land <= 3; land++) for (long seed = 1; seed <= 120; seed++) for (int[] d : at) {
+            Journey j = Journeys.fresh(seed);
+            j.jump(land, d[0], d[1]);
+            if (j.step() != Journey.Step.WALK || !j.ahead().kind().pack() || j.ahead().foes().isEmpty()) continue;
+            Set<String> names = new java.util.TreeSet<>();
+            for (dev.fragment.rpg.rules.Unit u : j.ahead().foes()) names.add(land + " " + u.name + (u.affix == null ? "" : ", " + u.affix.word));
+            packs.putIfAbsent(names, new long[]{land, d[0], d[1], seed});
+            all.addAll(names);
+        }
+        say("%d enemies to meet (rules foes %s): %s", all.size(), on ? "on" : "off", all);
+        Set<String> left = new java.util.TreeSet<>(all);
+        int won = 0, lost = 0;
+        for (int land = 1; land <= 3; land++) while (true) {
+            int in = land;
+            Map.Entry<Set<String>, long[]> best = packs.entrySet().stream().filter(e -> e.getValue()[0] == in)
+                    .max(java.util.Comparator.comparingLong(e -> e.getKey().stream().filter(left::contains).count())).orElse(null);
+            if (best == null || best.getKey().stream().noneMatch(left::contains)) break;
+            left.removeAll(best.getKey());
+            long[] w = best.getValue();
+            String line = "rpg journey jump " + w[0] + " " + w[1] + " " + w[2] + " " + w[3], when = best.getKey() + " (/" + line + ")";
+            if (a.foot() != null && !a.foot().realm.land().equals(Lands.keys().get(land - 1))) {
+                a.says("rpg journey back");
+                a.isHome(when);
+            }
+            if (a.foot() == null ? !a.sets(line) : a.says(line) == null) return;
+            sleep(500);
+            if (!a.plays(90, (o, b) -> b != null && b.fight != null)) {
+                fault("%s: the fight never begins: %s", when, a.where());
+                continue;
+            }
+            Battle b = a.fight();
+            long from = System.currentTimeMillis();
+            if (!a.plays(600, (o, f) -> f != b)) {
+                fault("%s: the fight does not end within ten minutes: %s, round %d", when, a.where(), b.roundNo);
+                a.says("rpg journey back");
+                a.isHome(when);
+                continue;
+            }
+            boolean win = b.fight.over() && b.fight.result != null && b.fight.result.win;
+            if (!b.fight.over()) fault("%s: the fight went away before it was over", when);
+            if (win) won++;
+            else lost++;
+            say("%s: %s in %d rounds, %d s", best.getKey(), win ? "won" : "lost", b.fight.result == null ? -1 : b.fight.result.rounds, (System.currentTimeMillis() - from) / 1000);
+            sleep(300);
+            a.sane(when);
+        }
+        say("%d won, %d lost", won, lost);
+        if (a.foot() != null) a.says("rpg journey back");
+        a.isHome("at the end");
     }
 
     // ================================================================================= two at once
