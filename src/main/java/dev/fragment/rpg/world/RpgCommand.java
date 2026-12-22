@@ -115,6 +115,8 @@ final class RpgCommand extends AbstractCommandCollection {
             String why = Battle.startRun(plugin, store, ref, player, world, seed, coop);
             if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
         }, "how", "coop", "seed"));
+        addSubCommand(new Simple("voice", "What the band and the road's keeper say: /rpg voice all, bosses or off; again: you are new to the road, and at the next gate they are strangers", (ctx, store, ref, player, world, w) ->
+                ctx.sendMessage(Message.raw(Voices.command(player, w)).color("#ffcf7a")), "what"));
         addSubCommand(Simple.admin("win", "A tester's tool: the fight you are in is won at once (in a run, the road goes on)", (ctx, store, ref, player, world, w) -> {
             Battle b = Battles.get(player.getUuid());
             if (b == null) {
