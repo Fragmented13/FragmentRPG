@@ -238,6 +238,10 @@ final class RpgCommand extends AbstractCommandCollection {
             String why = Walk.go(store, ref, player, world, w);
             if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
         }, "land", "seed"));
+        addSubCommand(new Simple("home", "Go home, to the island between two journeys: /rpg home takes you there, /rpg home back brings you where you were", (ctx, store, ref, player, world, w) -> {
+            String why = Homes.go(plugin, store, ref, player, world, w, player.hasPermission(ADMIN));
+            if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
+        }, "what", "which", "how"));
         addSubCommand(new Simple("speed", "How fast fights play: 1, 1.5 or 2 (hits never get shorter)", (ctx, store, ref, player, world, w) -> {
             double s = w.length == 0 ? 1 : parse(w[0]);
             if (s != 1 && s != 1.5 && s != 2) {

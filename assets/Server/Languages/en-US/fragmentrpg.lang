@@ -11,6 +11,9 @@ input.cell8.name = FragmentRPG: move 8
 input.cell9.name = FragmentRPG: move 9
 input.cell.description = Picks that move of the skill bar in a FragmentRPG fight, even when its hotbar slot is already in hand.
 
+# home, the world between two journeys (Server/Instances/Fragment_Rpg_Home)
+home.name = The Near End
+
 # the band's people (written by tools/heroes_rpg.py from rpg/heroes.json)
 hero.quince.name = Quince
 hero.yarrow.name = Yarrow

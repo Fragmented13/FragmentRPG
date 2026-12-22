@@ -45,6 +45,11 @@ final class Cells {
         return here == null ? -1 : here.get(x, y, z);
     }
 
+    /** Which way a block lies: its rotation's index, 0 to 63. */
+    int turn(int x, int y, int z) {
+        return id(x, y, z) <= 0 ? 0 : here.getRotationIndex(x, y, z);
+    }
+
     boolean wet(int x, int y, int z) {
         if (y < 0 || y > 319) return false;
         long k = key(x, y, z);
