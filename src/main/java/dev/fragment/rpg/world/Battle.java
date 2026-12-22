@@ -1774,9 +1774,27 @@ final class Battle {
             Quiet.once("a fight's tick", e);
             if (state == State.DONE || ++broken < OnFoot.BROKEN) return;
             plugin.info("fight %s: %d ticks have broken one after another: %s", Long.toHexString(startedAt), broken, e);
-            stop(store(), foot != null ? OnFoot.BROKE : "Something in this fight is broken, so it is stopped. Everything of yours is back.");
+            stop(store(), foot != null ? OnFoot.BROKE : BROKE);
         }
     }
+
+    /**
+     * A key or a click of his does something. What breaks at it is passed over as long as the rules still wait for his answer; a fight whose
+     * rules broke off would take no order ever again: it is stopped, and says so.
+     */
+    void hands(Runnable what) {
+        if (state == State.DONE) return;
+        try {
+            what.run();
+        } catch (RuntimeException e) {
+            Quiet.once("a key or a click in a fight", e);
+            if (state != State.CHOOSING || fight == null || fight.asks() != Fight.Ask.NONE) return;
+            plugin.info("fight %s: its rules broke off at an order: %s", Long.toHexString(startedAt), e);
+            stop(store(), foot != null ? OnFoot.BROKE : BROKE);
+        }
+    }
+
+    private static final String BROKE = "Something in this fight is broken, so it is stopped. Everything of yours is back.";
 
     private void looks() {
         if (state == State.DONE) return;

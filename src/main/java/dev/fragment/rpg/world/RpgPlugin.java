@@ -185,13 +185,13 @@ public final class RpgPlugin extends JavaPlugin {
         OnFoot o = b == null ? Journeys.get(pref.getUuid()) : null;
         if (o != null && o.cursor()) {                  // a question of a journey has the cursor; on the road the click is the game's
             event.setCancelled(true);
-            if (pressed) o.world.execute(() -> o.click(left, point));
+            if (pressed) o.world.execute(() -> o.hands(() -> o.click(left, point)));
             return;
         }
         if (b == null) return;
         event.setCancelled(true);
         if (!pressed) return;
-        b.world.execute(() -> {
+        b.world.execute(() -> b.hands(() -> {
             if (!Input.listens(b.state)) return;            // the fight stopped while the click waited (F6)
             // every click a fight is sent, while clicks on far creatures go missing (0.1.45): which ones reach us
             BattleUnit on = b.at(target);
@@ -199,7 +199,7 @@ public final class RpgPlugin extends JavaPlugin {
                     point == null ? "no point" : String.format("%.3f %.3f", point[0], point[1]), on != null ? on.unit.name : target == null ? "nothing" : "another entity",
                     Hotbars.activeSlot(b.store(), pref.getReference()), b.state);
             Input.click(b, left, target, b.store(), point);
-        });
+        }));
     }
 
     /**
@@ -219,18 +219,18 @@ public final class RpgPlugin extends JavaPlugin {
         Battle b = Battles.get(pref.getUuid());
         OnFoot o = b == null ? Journeys.get(pref.getUuid()) : null;
         if (o != null) {
-            o.world.execute(() -> {
+            o.world.execute(() -> o.hands(() -> {
                 if (id.equals(INPUT + "Use")) o.use();
                 else if (cell >= 0) o.key(cell);
-            });
+            }));
             return;
         }
         if (b == null || cell < 0) return;
-        b.world.execute(() -> {
+        b.world.execute(() -> b.hands(() -> {
             if (!Input.listens(b.state)) return;            // the fight stopped while the key waited (F6)
             info("fight %s: key %d, slot %d in hand, %s", Long.toHexString(b.startedAt), cell + 1, Hotbars.activeSlot(b.store(), pref.getReference()), b.state);
             Input.key(b, cell, b.store());
-        });
+        }));
     }
 
     /** The prefix of our key bindings' ids. */

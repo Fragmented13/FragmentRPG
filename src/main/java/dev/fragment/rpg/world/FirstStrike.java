@@ -30,6 +30,6 @@ final class FirstStrike extends DamageEventSystem {
         OnFoot o = Waiting.BODIES.get(target);
         if (o == null) return;
         damage.setCancelled(true);
-        if (damage.getSource() instanceof Damage.EntitySource) o.world.execute(() -> o.struck(target));
+        if (damage.getSource() instanceof Damage.EntitySource) o.world.execute(() -> o.hands(() -> o.struck(target)));
     }
 }

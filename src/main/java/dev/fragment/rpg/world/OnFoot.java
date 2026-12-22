@@ -1503,6 +1503,22 @@ final class OnFoot implements Questions.Host {
         }
     }
 
+    private int fumbles;
+
+    /** A key, a click or a blow of his does something. What breaks at it is passed over; when nothing else has come of five of them he is brought home, not left before a question that takes no answer. */
+    void hands(Runnable what) {
+        if (state == State.DONE) return;
+        try {
+            what.run();
+            fumbles = 0;
+        } catch (RuntimeException e) {
+            Quiet.once("a key or a click on a journey", e);
+            if (state == State.DONE || ++fumbles < 5) return;
+            log("%d keys have broken one after another at %s: %s", fumbles, where(), e);
+            stop(world.getEntityStore().getStore(), BROKE);
+        }
+    }
+
     void key(int cell) {
         if (state == State.ASK && asking != null) asking.key(cell);
         else if (state == State.TELL) tablet.read();
