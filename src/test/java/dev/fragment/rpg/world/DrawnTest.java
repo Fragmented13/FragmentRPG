@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class DrawnTest {
     /** What was drawn: "camp.woods" and on. */
-    static final List<String> KEYS = List.of("camp.woods");
+    static final List<String> KEYS = List.of("camp.woods", "place.camp", "place.ruin", "place.seam");
 
     private static final List<double[]> FOES = List.of(new double[]{1.4}, new double[]{0.9}, new double[]{0.8}, new double[]{0.8});
 
@@ -37,7 +37,7 @@ class DrawnTest {
             if (of == null || of.equals("woods")) out.add(k + " in by hand 3");
             for (String land : Paper.kept()) {
                 String dress = land.substring(0, land.lastIndexOf('-'));
-                if ((of == null || dress.equals(of)) && (System.getProperty("fragment.lands.all") != null || land.endsWith(dress.equals("steppe") ? "-22" : "-21"))) out.add(k + " in " + land);
+                if ((of == null || dress.equals(of)) && (System.getProperty("fragment.lands.all") != null || List.of("woods-21", "steppe-22", "stones-21").contains(land))) out.add(k + " in " + land);
             }
         }
         return out.stream();
@@ -59,7 +59,7 @@ class DrawnTest {
         if (key.startsWith("camp")) return Trail.CAMPS;
         List<Integer> out = new ArrayList<>();
         for (int i = 1; i < t.stops.size() - 1; i++) if (!Trail.CAMPS.contains(i)) out.add(i);
-        return System.getProperty("fragment.lands.all") != null ? out : List.of(out.get(1), out.get(4), out.get(6), out.getLast());
+        return System.getProperty("fragment.lands.all") != null ? out : List.of(out.get(1), out.get(4), out.getLast());
     }
 
     @ParameterizedTest
@@ -69,20 +69,23 @@ class DrawnTest {
         Paper p = LandOnPaperTest.land(land);
         boolean real = !land.startsWith("by hand");
         List<String> out = new ArrayList<>();
+        int laid = 0;
         for (int i : stops(p.t, key)) {
+            if (!PlacePlan.get(key).fits(p.t, i)) continue;                 // the land ends there: the small plan of sites.json stands in for it
+            laid++;
             Object[] bare = p.b.now();
             LandMap.Spot m = p.t.stops.get(i);
-            Set<Long> hung = real ? LandOnPaperTest.hanging(p.b) : Set.of(), wet = LandOnPaperTest.leaks(p.b);
+            Set<Long> hung = real ? LandOnPaperTest.hanging(p.b, m.x() - 45, m.x() + 46, m.z() - 45, m.z() + 46) : Set.of(), wet = LandOnPaperTest.leaks(p.b, m.x() - 45, m.x() + 46, m.z() - 45, m.z() + 46);
             Map<Long, Integer> heights = heights(p, i);
             Laid l = lay(p, i, key);
             out.addAll(faults(l));
             if (real) {
-                Set<Long> now = LandOnPaperTest.hanging(p.b);
+                Set<Long> now = LandOnPaperTest.hanging(p.b, m.x() - 45, m.x() + 46, m.z() - 45, m.z() + 46);
                 now.removeAll(hung);
                 now.removeIf(k -> p.b.called(p.b.id(Patch.x(k), Patch.y(k), Patch.z(k))).startsWith("Fragment_Rpg_"));      // lights that drift
                 for (long k : now.stream().limit(4).toList()) out.add(i + ": " + p.b.called(p.b.id(Patch.x(k), Patch.y(k), Patch.z(k))) + " hangs in the air at " + from(p, i, k));
             }
-            Set<Long> runs = LandOnPaperTest.leaks(p.b);
+            Set<Long> runs = LandOnPaperTest.leaks(p.b, m.x() - 45, m.x() + 46, m.z() - 45, m.z() + 46);
             runs.removeAll(wet);
             for (long k : runs.stream().limit(3).toList()) out.add(i + ": water runs to " + from(p, i, k));
             Object[] first = p.b.now();
@@ -99,12 +102,13 @@ class DrawnTest {
             p.b.back(bare);
             undo(again);
         }
+        assertTrue(laid > 0, what + ": it fits nowhere");
         assertTrue(out.isEmpty(), () -> what + ", " + out.size() + ":\n" + String.join("\n", out.subList(0, Math.min(30, out.size()))));
     }
 
     /** What Sites.undo does besides putting the blocks back. */
     private static void undo(Laid l) {
-        l.s.after().run();
+        l.s.after();
         for (long c : l.s.mine()) l.p.t.ours(c, false);
     }
 

@@ -876,6 +876,7 @@ final class OnFoot implements Questions.Host {
         else highest = Math.max(highest, at.y);
         if (now < quietUntil || p.id().equals("seam") || p.foes().isEmpty()) return null;
         if (p.id().equals("ruin")) return ground && fell > 2.6 && !p.choosesWay() ? "a fall of " + Math.round(fell) + " blocks" : null;
+        if (ground && fell > 2.6) return "a fall of " + Math.round(fell) + " blocks";                  // from the bones over the sleepers
         for (Map.Entry<String, Spot> e : site.things().entrySet()) {
             if (!e.getKey().startsWith("twig:") && !e.getKey().startsWith("noise:") || trodden.contains(e.getKey())) continue;
             if (crouched || flat(at, e.getValue().at()) > 0.8) continue;
@@ -908,12 +909,15 @@ final class OnFoot implements Questions.Host {
         else hint(null, null, true);
     }
 
+    /** What lies farther above or below him than this is on another storey (a tower's loft, a deck over the beds). */
+    private static final double STOREY = 2.4;
+
     private Journey.Thing thing(Journey.Place p, Vector3d at) {
         Journey.Thing best = null;
         double d = Double.MAX_VALUE;
         for (Journey.Thing t : p.things()) {
             Spot s = site.things().get(t.id());
-            if (s == null || t.open()) continue;
+            if (s == null || t.open() || Math.abs(s.at().y - at.y) > STOREY) continue;
             double x = flat(at, s.at());
             if (x <= s.reach() && x < d) {
                 d = x;
@@ -1073,7 +1077,7 @@ final class OnFoot implements Questions.Host {
         double d = Double.MAX_VALUE;
         for (Map.Entry<String, Spot> e : site.stations().entrySet()) {
             double x = flat(at, e.getValue().at());
-            if (x <= e.getValue().reach() && x < d) {
+            if (x <= e.getValue().reach() && x < d && Math.abs(e.getValue().at().y - at.y) <= STOREY) {
                 d = x;
                 best = e.getKey();
             }

@@ -79,11 +79,11 @@ def draw():
 
     # ---- the fire and those round it
     p.on("Fragment_Rpg_Fire>Deco_Campfire_Off", 0, -4)
-    for (x, z, n) in [(-1, -5, "Rubble_Stone_Medium"), (1, -5, "Rubble_Stone"), (1, -3, "Rubble_Stone_Medium"), (-1, -3, "Rubble_Stone")]:
+    for (x, z, n) in [(-1, -5, "Rubble_Stone_Medium"), (1, -5, "Rubble_Stone"), (1, -3, "Rubble_Stone_Medium"), (-1, -3, "Rubble_Stone")][:3]:
         p.on(n, x, z, (x + z) % 4)
-    for z in (-5, -4, -3):
+    for z in (-6, -5, -4):                                  # whoever comes in from the west sees the flames past this one's end
         p.on("Wood_Oak_Trunk", -4, z, 4)
-        p.on("Wood_Oak_Trunk", 4, z, 4)
+        p.on("Wood_Oak_Trunk", 4, z + 1, 4)
     p.on("Furniture_Ancient_Chair", 0, -8, S)
     p.on("Furniture_Crude_Chest_Large", -3, -8, S)
     p.on("Furniture_Ancient_Sack", -4, -8)
@@ -162,18 +162,18 @@ def draw():
     p.on("Wood_Oak_Trunk", 2, 13, 5)
 
     # ---- the way in: an arch of oak with lamps at three heights; the way out: two posts with a lamp each
-    for z in (-5, 5):
+    for z in (-6, 6):
         for k in range(6):
             p.on(TRUNK, -12, z, up=k)
-        p.on("Wood_Oak_Trunk_Full", -12, z + (1 if z > 0 else -1))
+        inner = z - (1 if z > 0 else -1)
         for k in range(4):
-            p.on(TRUNK if k < 1 else BEAM, 12, z, up=k)
-        p.put(BEAM, 12, 5, z - (1 if z > 0 else -1), 4)
-        p.put(BEAM, 12, 5, z, 4)
-        p.put(LAMP, 12, 4, z - (1 if z > 0 else -1))
-    for z in range(-6, 7):
+            p.on(TRUNK if k < 1 else BEAM, 11, z, up=k)
+        p.put(BEAM, 11, 5, inner, 4)
+        p.put(BEAM, 11, 5, z, 4)
+        p.put(LAMP, 11, 4, inner)
+    for z in range(-7, 8):
         p.put("Wood_Oak_Trunk", -12, 7, z, 4)
-    for z in range(-3, 4):
+    for z in range(-4, 5):
         p.put(BEAM, -12, 8, z, 4)
     p.hang(LAMP, -12, 7, -3, 1)
     p.hang(LAMP, -12, 7, 1, 0)
@@ -199,7 +199,7 @@ def draw():
     p.spot("pack", -2.0, -6.6, (-2.5, -8), block=(-3, 1, -8))
     p.spot("road", 11.2, 0.5, E, reach=2.4)
     p.spot("keeper", 0.5, -6.6, (0.5, -3.5))
-    for k, (x, z) in enumerate([(-2.5, -5.1), (-2.5, -2.8), (3.5, -5.1), (3.5, -2.8)]):
+    for k, (x, z) in enumerate([(-2.5, -5.6), (-2.5, -4.1), (3.5, -4.9), (3.5, -2.7)]):
         p.spot("seat:%d" % (k + 1), x, z, (0.5, -3.5))
     for k, (x, z, w) in enumerate([(0.5, -15.5, W), (1.4, -18.5, W), (1.6, -17.5, E), (1.6, -14.5, E)]):
         p.spot("bed:%d" % (k + 1), x, z, w)

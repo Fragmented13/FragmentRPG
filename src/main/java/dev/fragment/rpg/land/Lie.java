@@ -11,8 +11,12 @@ import java.util.List;
  * everywhere in it is moved. The first piece is the stop's own floor, which stays as it is. Plain: heights alone.
  */
 public final class Lie {
-    /** What a column is to the place: not its own, its own and lying as the land does, or (0 and on) one of its level pieces. */
-    public static final int NOT = -2, FREE = -1;
+    /**
+     * What a column is to the place: not its own; its own and lying as the land does; filled up to the floor where the land is
+     * lower and left where it is higher (something of ours stands on it, and nobody walks there); or, 0 and on, one of its
+     * level pieces.
+     */
+    public static final int FILLED = -3, NOT = -2, FREE = -1;
     /** So many columns round it the land is brought to meet it. */
     static final int MEETS = 9;
 
@@ -70,7 +74,7 @@ public final class Lie {
     private void solve(Trail t, int floor, int[] rel) {
         int n = lift.length;
         int[] node = new int[had.length];
-        for (int k = 0; k < had.length; k++) node[k] = part[k] == NOT || part[k] == 0 ? -1 : part[k] > 0 ? part[k] : n++;
+        for (int k = 0; k < had.length; k++) node[k] = part[k] <= NOT || part[k] == 0 ? -1 : part[k] > 0 ? part[k] : n++;
         Heights h = new Heights(n);
         for (int p = 0; p < lift.length; p++) {
             List<Integer> lies = new ArrayList<>();
@@ -90,12 +94,15 @@ public final class Lie {
                 if (part[j] == NOT) {
                     if (t.map.cover(x0 + a, z0 + c) == LandMap.WATER) h.over(node[k], had[j]);
                     else if (fixed[j] || t.mark(x0 + a, z0 + c) == Shaper.Plan.FLOOR || t.mark(x0 + a, z0 + c) >= Shaper.Plan.ROAD) h.hold(node[k], had[j] - 1, had[j] + 1);
+                } else if (part[j] == FILLED) {
+                    continue;
                 } else if (node[j] != node[k] && j > k || part[j] == 0) h.touch(node[k], part[j] == 0 ? 0 : node[j]);
             }
         }
-        int[] y = h.gentlest();
+        int[] y = h.climbing(1, 1);                                   // as steep as feet can walk: a gentler place would cost a hill
+        if (y == null) y = h.gentlest();
         for (int p = 0; p < lift.length; p++) lift[p] = p == 0 ? 0 : y[p] - floor;
-        for (int k = 0; k < had.length; k++) if (part[k] != NOT) gets[k] = part[k] == FREE ? y[node[k]] : floor + lift[part[k]] + rel[k];
+        for (int k = 0; k < had.length; k++) if (part[k] != NOT) gets[k] = part[k] == FILLED ? Math.max(had[k], floor) : part[k] == FREE ? y[node[k]] : floor + lift[part[k]] + rel[k];
     }
 
     /** The land round the place: no farther above or below the nearest column of it than a slope one can walk; water, roads and other floors stay. */

@@ -627,7 +627,7 @@
     },
     "tall.place.camp": {
       "steps": [
-        {"sight": "warmast", "at": [9, -9], "high": 9}
+        {"raise": "warmast", "at": [-10, -15], "n": 10, "high": 28}
       ]
     },
     "tall.place.seam": {
@@ -637,7 +637,7 @@
     },
     "tall.place.ruin": {
       "steps": [
-        {"sight": "needle", "at": [-9, -4], "high": 12}
+        {"raise": "needle", "at": [10, -14], "n": 10, "high": 28}
       ]
     },
     "tall.event": {

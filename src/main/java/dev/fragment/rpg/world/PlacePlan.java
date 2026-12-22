@@ -4,7 +4,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.fragment.rpg.land.LandMap;
 import dev.fragment.rpg.land.Lie;
+import dev.fragment.rpg.land.Trail;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -92,9 +94,9 @@ final class PlacePlan {
 
     private static final String LETTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
-    /** ' ' is not the place's, '.' lies as the land does, '0' is the stop's own floor, 'A' and on are its other level pieces. */
+    /** ' ' is not the place's, '.' lies as the land does, '+' is filled up to the floor and never cut, '0' is the stop's own floor, 'A' and on are its other level pieces. */
     private static int piece(char c) {
-        return c == ' ' ? Lie.NOT : c == '.' ? Lie.FREE : c == '0' ? 0 : c - 'A' + 1;
+        return c == ' ' ? Lie.NOT : c == '.' ? Lie.FREE : c == '+' ? Lie.FILLED : c == '0' ? 0 : c - 'A' + 1;
     }
 
     private static short height(char c) {
@@ -111,6 +113,19 @@ final class PlacePlan {
         List<String> out = new ArrayList<>();
         for (JsonElement e : a) out.add(e.getAsString());
         return out;
+    }
+
+    /** Whether a land is wide enough round a stop for all that is drawn; where it ends too near, the small plan of sites.json stands there instead. */
+    boolean fits(Trail t, int stop) {
+        LandMap.Spot s = t.stops.get(stop);
+        int w = box[2] - box[0] + 1;
+        for (int k = 0; k < parts.length; k++) if (parts[k] != Lie.NOT && t.floor(s.x() + box[0] + k % w, s.z() + box[1] + k / w) == LandMap.NONE) return false;
+        return true;
+    }
+
+    /** What a column was drawn as (Lie). */
+    int part(int x, int z) {
+        return x < box[0] || x > box[2] || z < box[1] || z > box[3] ? Lie.NOT : parts[(z - box[1]) * (box[2] - box[0] + 1) + x - box[0]];
     }
 
     /** What a column is topped with, or null for the land's own. */

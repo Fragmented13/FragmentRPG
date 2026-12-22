@@ -42,6 +42,7 @@ final class Standing {
             order.add(tall);                                    // first of all: the wood is cut before anything of ours stands in it
         }
         PlacePlan whole = PlacePlan.of(def.key(), kind, id);
+        if (whole != null && !whole.fits(t, i)) whole = null;
         drawn = whole == null ? null : new Drawn(b, hands, t, def, at, whole, i);
         if (drawn != null) drawn.queue();
         else for (SitePlans.Plan p : plans) at.queue(p);
@@ -88,6 +89,18 @@ final class Standing {
 
     /** Does the next small step. False when all is built. */
     boolean step() {
+        t.logging(healed);
+        try {
+            return next();
+        } finally {
+            t.logging(null);
+        }
+    }
+
+    /** The columns whose trees were felled for this stop. */
+    private final List<int[]> healed = new ArrayList<>();
+
+    private boolean next() {
         for (Dresser d : order) {
             if (d.work.isEmpty()) continue;
             d.work.poll().run();
@@ -106,9 +119,10 @@ final class Standing {
         return drawn != null ? drawn.site(kind, id, foes) : at.site(kind, id, plans, foes);
     }
 
-    /** What must be put right once its blocks are taken away again, or null. */
-    Runnable after() {
-        return drawn == null ? null : drawn::undo;
+    /** What must be put right once its blocks are taken away again: its trees stand, and the land has its own heights. */
+    void after() {
+        for (int[] c : healed) t.heal(c[0], c[1], LandMap.NONE);
+        if (drawn != null) drawn.undo();
     }
 
     /** The cells of its prefabs a tree could be made of: when it is taken away again they are the land's (Trail.ours). */

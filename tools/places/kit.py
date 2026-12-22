@@ -81,6 +81,14 @@ class Place:
                 if (x, z) not in self.part and f(x, z):
                     self.part[(x, z)] = "."
 
+    def filled(self, where):
+        """Ground something of ours stands on whole (a crag, a mound): filled up to the floor where the land is lower, left where it is higher."""
+        f = self._where(where)
+        for x in range(-34, 35):
+            for z in range(-34, 35):
+                if (x, z) not in self.part and f(x, z):
+                    self.part[(x, z)] = "+"
+
     @staticmethod
     def _where(w):
         if callable(w):
@@ -187,7 +195,7 @@ class Place:
                 continue
             if clear and any((x + a, z + b) in self.held for a in range(-clear, clear + 1) for b in range(-clear, clear + 1)):
                 continue
-            self.base = self.part[(x, z)]
+            self.base = "." if self.part[(x, z)] == "+" else self.part[(x, z)]
             self.on(names[self.rng.randrange(len(names))], x, z, self.rng.randrange(4))
             done += 1
         self.base = was

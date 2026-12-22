@@ -350,7 +350,16 @@ public final class Trail {
 
     /** A tree was taken away here: the ground is filled again up to y. */
     public void heal(int x, int z, int y) {
-        if (map.in(x, z)) plan.healed[map.i(x, z)] = (short) y;
+        if (!map.in(x, z)) return;
+        if (log != null && plan.healed[map.i(x, z)] == LandMap.NONE) log.add(new int[]{x, z});
+        plan.healed[map.i(x, z)] = (short) y;
+    }
+
+    private List<int[]> log;
+
+    /** Every column healed from now on, {x, z}, is written down here (null: no more), so that a tree that comes back is a tree again. */
+    public void logging(List<int[]> to) {
+        log = to;
     }
 
     /**

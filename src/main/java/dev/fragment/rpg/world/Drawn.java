@@ -75,18 +75,10 @@ final class Drawn {
         d.flush();
     }
 
-    /** What is put right once its blocks are taken away again: the heights the road knows, and where trees stand. */
+    /** What is put right once its blocks are taken away again: the heights the road knows. */
     void undo() {
-        if (lie == null) return;
-        for (int x = lie.x0; x < lie.x0 + lie.w; x++) for (int z = lie.z0; z < lie.z0 + lie.d; z++) if (lie.gets(x, z) != LandMap.NONE) t.draw(x, z, LandMap.NONE);
-        for (int x = lie.x0 - TREE; x < lie.x0 + lie.w + TREE; x++) for (int z = lie.z0 - TREE; z < lie.z0 + lie.d + TREE; z++) {
-            int y = t.map.in(x, z) && t.map.cover(x, z) == LandMap.BLOCKED ? t.map.y(x, z) : LandMap.NONE;
-            if (y != LandMap.NONE && (b.kind(Math.max(0, b.id(x, y + 1, z))) & Blocks.WOOD) != 0) t.heal(x, z, LandMap.NONE);      // it stands again
-        }
+        if (lie != null) for (int x = lie.x0; x < lie.x0 + lie.w; x++) for (int z = lie.z0; z < lie.z0 + lie.d; z++) if (lie.gets(x, z) != LandMap.NONE) t.draw(x, z, LandMap.NONE);
     }
-
-    /** As far as a felled tree's roots reach. */
-    private static final int TREE = 16;
 
     private void claim() {
         for (int x = lie.x0; x < lie.x0 + lie.w; x++) for (int z = lie.z0; z < lie.z0 + lie.d; z++) if (lie.gets(x, z) != LandMap.NONE) t.draw(x, z, lie.gets(x, z));
@@ -137,19 +129,20 @@ final class Drawn {
             int put = soil == null ? top : named(soil);
             if (put < 0) put = top;
             if (gets != had || put != b.id(x, had, z)) out.lay(x, gets, z, put);
-            boolean bare = put != top;                                       // nothing grows on what was worn
+            boolean bare = put != top || lie.part(x, z) >= 0;                // on a level piece only what was drawn grows: tall grass would hide what lies there
             for (int y = gets + 1; y <= Math.max(had, gets) + (own ? p.sky : 5); y++) {
                 int id = b.id(x, y, z);
                 if (id <= 0 || t.ours(Patch.key(x, y, z))) continue;
                 int k = b.kind(id);
-                if (y > had && (k & (Blocks.WOOD | Blocks.CROWN)) != 0 && (k & Blocks.LOW) == 0) continue;      // of a tree that stays
-                if (y <= had || y > gets + 1 || (k & Blocks.LOW) == 0 || own && bare) out.clear(x, y, z);
+                if (y > had + (own ? EAVES : 0) && (k & (Blocks.WOOD | Blocks.CROWN)) != 0 && (k & Blocks.LOW) == 0) continue;      // of a tree that stays
+                if (y <= had || y > gets + 1 || (k & Blocks.LOW) == 0 || bare) out.clear(x, y, z);
             }
             if (gets != had && !bare && (b.kind(grown) & Blocks.LOW) != 0 && !b.called(grown).contains("Tall")) {
                 out.set(x, gets + 1, z, grown, 0);
                 out.hold(x, gets + 1, z);
             }
         }
+        Works.loose(b, t, out);                                         // what lay on ground that was cut away
         if (!out.isEmpty()) hands.lay(out);
     }
 
@@ -175,6 +168,7 @@ final class Drawn {
     private void blocks(PlacePlan.Blocks g) {
         for (int k = 0; k < g.cells().length; k += 3) {
             int x = g.cells()[k], z = g.cells()[k + 2];
+            if (p.part(x, z) != Lie.NOT && lie.part(cx + x, cz + z) == Lie.NOT) continue;       // a stretch of the road, or a mast of ours, has this column
             d.block(g.name(), cx + x, y(g.piece(), x, z, g.cells()[k + 1]), cz + z, g.turn());
         }
     }
