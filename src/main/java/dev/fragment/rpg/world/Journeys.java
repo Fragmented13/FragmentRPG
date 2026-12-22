@@ -156,7 +156,7 @@ final class Journeys {
         if (!WAITING.add(id)) return "A land is being made for you already.";
         TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
         Lands.Def d = Lands.get(land);
-        tell(player, d.name() + " is being made: some ten seconds. Your band is waiting there.", false);
+        tell(player, d.name() + " is being made: some ten seconds. Your band is waiting there. Your hotbar and your bag stay shut until you are home again.", false);
         long asked = System.nanoTime();
         Realm.make(land, landSeed, world, new Transform(tc.getTransform()), s -> tell(player, s, false)).thenCompose(r -> {
             plugin.info("journey: %s made for %s in %.1f s", d.name(), player.getUsername(), (System.nanoTime() - asked) / 1e9);

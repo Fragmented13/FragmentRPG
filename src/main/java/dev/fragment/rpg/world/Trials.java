@@ -69,6 +69,7 @@ final class Trials {
         TRIALS.put("quit", Trials::quits);
         TRIALS.put("crash", Trials::crashes);
         TRIALS.put("stop", Trials::stops);
+        TRIALS.put("leave", Trials::leaves);
         TRIALS.put("lose", Trials::loses);
         TRIALS.put("won", Trials::wins);
         TRIALS.put("bag", Trials::bag);
@@ -84,6 +85,7 @@ final class Trials {
         TRIALS.put("broken", Trials::broken);
         TRIALS.put("old", Trials::old);
         TRIALS.put("foes", Trials::foes);
+        TRIALS.put("switch", Trials::switches);
     }
 
     private final RpgPlugin plugin;
@@ -446,12 +448,15 @@ final class Trials {
         }
     }
 
-    /** A saved journey without what may differ between two saves of the same moment. */
+    /** What a save says of the journey itself: not which version wrote it, nor the land it stood in as it was written (between two lands that is the old one). */
     private static String same(String save) {
-        return save == null ? null : save.replaceAll("\"version\":\"[^\"]*\",?", "");
+        try {
+            com.google.gson.JsonObject o = com.google.gson.JsonParser.parseString(save).getAsJsonObject();
+            return o.get("seed") + " " + o.get("journey");
+        } catch (RuntimeException e) {
+            return save;
+        }
     }
-
-    private static final UUID NOBODY = new UUID(0, 0);
 
     private boolean landsGone(String when) {
         if (waits(() -> Realm.all().isEmpty() && Universe.get().getWorlds().keySet().stream().noneMatch(n -> n.startsWith("instance-")), 20)) return true;
@@ -497,13 +502,14 @@ final class Trials {
             Moment[] at = {null};
             String[] where = {null};
             a.hands.quick = !left.contains(Moment.FIGHT_TURN) && !left.contains(Moment.FIGHT_BLOW);
-            boolean came = a.plays(120, (o, b) -> {
+            a.hands.pace = 2;
+            boolean came = a.plays(300, (o, b) -> {
                 for (Moment m : left) if (at[0] == null && m.now.is(o, b)) at[0] = m;
                 if (at[0] != null) where[0] = a.where();
                 return at[0] != null || o == null && !Journeys.waits(a.id);
             });
             if (!came) {
-                fault("two minutes without anything new at %s", a.where());
+                fault("five minutes without anything new at %s", a.where());
                 break;
             }
             if (at[0] == null) {
@@ -899,18 +905,33 @@ final class Trials {
 
     /** The moments a server dies at, one a start; then it starts again on the same world. The tool that started it does the killing (it reads this word in the log). */
     private void crashes() throws Exception {
-        ends(false);
+        ends(End.DIES);
     }
 
-    /** The same with a server that is stopped in good order, he still in it: as closing the game's window does. */
+    /** The same with a server that is stopped in good order, he still in it. */
     private void stops() throws Exception {
-        ends(true);
+        ends(End.STOPS);
+    }
+
+    /** The same as the game's own menu does it: he leaves, and a server with nobody left in it stops at once. */
+    private void leaves() throws Exception {
+        ends(End.LEAVES);
+    }
+
+    private enum End {
+        DIES("the server died"), STOPS("the server stopped"), LEAVES("he left the game");
+
+        final String says;
+
+        End(String says) {
+            this.says = says;
+        }
     }
 
     private static final Moment[] DEATHS = {Moment.GATE, Moment.FIGHT_BEGINS, Moment.FIGHT_TURN, Moment.PLACE, Moment.FIRE, Moment.PICK};
 
-    private void ends(boolean good) throws Exception {
-        Guest a = new Guest(2, good ? "Stopper" : "Crasher");
+    private void ends(End how) throws Exception {
+        Guest a = new Guest(2, how == End.DIES ? "Crasher" : how == End.STOPS ? "Stopper" : "Leaver");
         a.comes();
         if (again == 0) a.dresses();
         else {
@@ -944,8 +965,8 @@ final class Trials {
             waits(() -> a.fight() == null || a.fight().state == Battle.State.CHOOSING, 30);
             boolean over = again > DEATHS.length;
             if (over) a.says("rpg stop");
-            writes(a, "fight", "yes", "when", over ? "the server died just after a fight" : "the server died in a fight at home");
-            end(good);
+            writes(a, "fight", "yes", "when", how.says + (over ? " just after a fight at home" : " in a fight at home"));
+            end(a, how);
             return;
         }
         Moment m = DEATHS[again];
@@ -955,17 +976,21 @@ final class Trials {
             fault("never came to %s: %s", m, a.where());
             return;
         }
-        writes(a, "save", a.save(), "when", (good ? "the server stopped at " : "the server died at ") + m);
+        writes(a, "save", a.save(), "when", how.says + " at " + m);
         say("at %s: %s", m, a.where());
-        end(good);
+        end(a, how);
     }
 
-    private void end(boolean good) {
-        if (good) {
+    private void end(Guest a, End how) {
+        if (how == End.DIES) say("KILL AND START AGAIN");
+        else {
             say("STOP AND START AGAIN");
-            sleep(200);
+            if (how == End.LEAVES) {
+                a.goes();
+                waits(() -> Universe.get().getPlayer(a.id) == null, 5);
+            }
             HytaleServer.get().shutdownServer();
-        } else say("KILL AND START AGAIN");
+        }
         sleep(120_000);
     }
 
@@ -975,7 +1000,7 @@ final class Trials {
     private void lost(Guest a, String when) {
         a.hands.loses = true;
         int left = a.foot().journey.lossesLeft();
-        boolean came = a.plays(240, (o, b) -> o == null || o.journey.lossesLeft() < left && o.state != OnFoot.State.FIGHT);
+        boolean came = a.plays(240, (o, b) -> o == null || o.journey.step() == Journey.Step.OVER || o.journey.lossesLeft() < left && o.state != OnFoot.State.FIGHT);
         a.hands.loses = false;
         if (!came) {
             fault("%s: the fight never ended: %s", when, a.where());
@@ -1423,6 +1448,42 @@ final class Trials {
         }
         say("%d won, %d lost", won, lost);
         if (a.foot() != null) a.says("rpg journey back");
+        a.isHome("at the end");
+    }
+
+    // ================================================================================= a part of the rules is turned on or off in the middle
+
+    /** /rpg rules foes on (off), growth off (on) typed on a journey, at a question, in a fight, at the fire: he goes home, comes back, and it goes on. */
+    private void switches() {
+        Guest a = new Guest(19, "Switcher");
+        a.comes();
+        a.dresses();
+        com.hypixel.hytale.server.core.permissions.PermissionsModule.get().addUserPermission(a.id, Set.of("*"));
+        a.hands.pace = 2;
+        String[] lines = {"rpg rules foes on", "rpg rules growth off", "rpg rules growth on", "rpg rules foes off", "rpg rules growth off", "rpg rules foes on", "rpg rules growth on", "rpg rules foes off"};
+        Moment[] at = {Moment.GATE, Moment.PICK, Moment.FIGHT_TURN, Moment.FIRE};
+        if (!a.sets("rpg journey new 7")) return;
+        for (int i = 0; i < lines.length; i++) {
+            Moment m = at[i % at.length];
+            String when = "/" + lines[i] + " at " + m;
+            a.hands.quick = m != Moment.FIGHT_TURN;
+            if (!a.plays(240, (o, b) -> o == null || m.now.is(o, b)) || a.foot() == null) {
+                fault("%s: never came there: %s", when, a.where());
+                if (a.foot() == null && !a.sets("rpg journey")) return;
+                continue;
+            }
+            say("%s: %s", when, a.says(lines[i]));
+            sleep(500);
+            a.sane(when + ", staying");
+            if (i % 2 == 1 && !a.goesOn(when + ", staying", 1, 240)) return;
+            a.says("rpg journey back");
+            a.isHome(when);
+            if (!a.sets("rpg journey")) return;
+            say("%s, home and back: %s", when, a.where());
+            a.sane(when + ", home and back");
+            if (!a.goesOn(when + ", home and back", 2, 240)) return;
+        }
+        a.says("rpg journey back");
         a.isHome("at the end");
     }
 
