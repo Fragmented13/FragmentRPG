@@ -10,3 +10,8 @@ input.cell7.name = FragmentRPG: move 7
 input.cell8.name = FragmentRPG: move 8
 input.cell9.name = FragmentRPG: move 9
 input.cell.description = Picks that move of the skill bar in a FragmentRPG fight, even when its hotbar slot is already in hand.
+
+items.Fragment_Rpg_Fire.name = Campfire
+items.Fragment_Rpg_Pot.name = Pot on the fire
+items.Fragment_Rpg_Glow.name = A glow
+items.Fragment_Rpg_Glint.name = A glint
