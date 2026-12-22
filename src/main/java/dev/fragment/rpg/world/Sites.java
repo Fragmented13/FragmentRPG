@@ -40,6 +40,8 @@ final class Sites {
         Site site;
         /** The head of what is raised over it, or null. */
         double[] top;
+        /** The cells of its prefabs a tree could be made of (Trail.ours). */
+        final List<Long> mine = new ArrayList<>();
     }
 
     /** By realm: clearing i's under i, the fork's at its way out under -1 - i. */
@@ -90,6 +92,7 @@ final class Sites {
             run(realm.world(), s::step, () -> {
                 now.site = s.done(lights, foes == null ? List.of() : foes);
                 now.top = s.top();
+                now.mine.addAll(s.mine());
                 show(realm, lights.led || i == 0 ? lights.next() : next, lights.led ? lights.taken() : -1);
                 made.complete(now.site);
             }, made);
@@ -100,6 +103,7 @@ final class Sites {
     private static void undo(Realm r, Dressed d) {
         while (!d.before.isEmpty()) d.before.pollLast().placeNoReturn(r.world(), new Vector3i(), r.world().getEntityStore().getStore());
         if (d.after != null) d.after.run();
+        for (long c : d.mine) r.trail.ours(c, false);
         Store<EntityStore> store = r.world().getEntityStore().getStore();
         for (Ref<EntityStore> c : d.captions) if (c.isValid()) store.removeEntity(c, RemoveReason.REMOVE);
     }
@@ -192,6 +196,7 @@ final class Sites {
                 m.work.poll().run();
                 return true;
             }, () -> {
+                d.mine.addAll(m.mine);
                 for (Map.Entry<Integer, Dressed> e : DONE.getOrDefault(r, Map.of()).entrySet()) if (e.getValue() == d) for (Lights.Switch l : m.lamps) r.lights.fork(-e.getKey(), n, l);
                 Patch p = r.lights.now(new Cells(r.world()));
                 if (!p.isEmpty()) light(r, p);

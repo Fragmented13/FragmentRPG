@@ -46,7 +46,8 @@ final class Dresser {
     /** Where one stands to look for what is raised here (Works.sight), or null. */
     private double[] eye;
 
-    private final Set<Long> taken = new HashSet<>();
+    /** The columns something stands on; the dressers of one stop share them (beside). */
+    private Set<Long> taken = new HashSet<>();
     private final Map<String, int[]> blocks = new LinkedHashMap<>();
     private final Map<String, SitePlans.Step> used = new HashMap<>();
     /** Every lamp that was set down. */
@@ -95,6 +96,12 @@ final class Dresser {
             if (along > 0 && Math.abs(px * dz - pz * dx) / len < 1.3 && (e[1] - from[1]) * along / len < 4) return true;
         }
         return false;
+    }
+
+    /** What another one of the same stop sets down is left standing, and the other way round. */
+    Dresser beside(Dresser other) {
+        taken = other.taken;
+        return this;
     }
 
     /** What is raised here should be seen from there. */
@@ -207,13 +214,17 @@ final class Dresser {
         int off = pair < 0 ? b.dark(id) : pair == name.length() - 1 ? 0 : b.index(name.substring(pair + 1));
         if (off >= 0) lamps.add(new Lights.Switch(x, y, z, id, off, quarters));
         cells.set(x, y, z, off >= 0 && !lit ? off : id, quarters);
+        if ((b.kind(id) & (Blocks.WOOD | Blocks.CROWN)) != 0) mine(x, y, z);
     }
 
     /** One of the game's prefabs, after whatever was gathered; its lamps are remembered. */
     private void prefab(Thing h, int x, int y, int z) {
         int[][] growth = b.growth(h.name(), h.turn());
-        for (int[] c : growth) if ((b.kind(Math.max(0, b.id(x + c[0], y + c[1], z + c[2]))) & Blocks.BODY) == 0) cells.set(x + c[0], y + c[1], z + c[2], c[3], c[4]);      // a bush grows round a slope, not into it
-        if (growth.length > 0) return;
+        if (growth.length > 0) {
+            grow(growth, x, y, z);
+            return;
+        }
+        for (int[] c : b.timber(h.name(), h.turn())) mine(x + c[0], y + c[1], z + c[2]);
         flushNow();
         hands.put(h.name(), x, y, z, h.turn());
         bare(b.feet(h.name(), h.turn()), x, z);
@@ -221,6 +232,35 @@ final class Dresser {
             Lights.Switch s = new Lights.Switch(x + l[0], y + l[1], z + l[2], l[3], b.dark(l[3]), l[4]);
             lamps.add(s);
             if (!lit) cells.set(s.x(), s.y(), s.z(), s.off(), s.turn());
+        }
+    }
+
+    /** The cells of what was set down which a tree could be made of (Trail.ours). */
+    final List<Long> mine = new ArrayList<>();
+
+    private void mine(int x, int y, int z) {
+        long k = Patch.key(x, y, z);
+        t.ours(k, true);
+        mine.add(k);
+    }
+
+    /** A bush or a ring of mushrooms, cell by cell: it goes up and down a slope with the ground, not into it, and no piece of it is set that would hang in the air. */
+    private void grow(int[][] growth, int x, int y, int z) {
+        boolean lies = y == ground(x, z);
+        Map<Long, int[]> at = new LinkedHashMap<>();
+        ArrayDeque<long[]> open = new ArrayDeque<>();
+        for (int[] c : growth) {
+            int px = x + c[0], pz = z + c[2], g = lies ? ground(px, pz) : y;
+            if (g == LandMap.NONE || Math.abs(g - y) > 3 || (b.kind(Math.max(0, b.id(px, g + c[1], pz))) & Blocks.BODY) != 0) continue;
+            at.put(Patch.key(px, g + c[1], pz), c);
+            if ((b.kind(Math.max(0, b.id(px, g + c[1] - 1, pz))) & Blocks.BODY) != 0) open.add(new long[]{px, g + c[1], pz});
+        }
+        while (!open.isEmpty()) {
+            long[] p = open.poll();
+            int[] c = at.remove(Patch.key((int) p[0], (int) p[1], (int) p[2]));
+            if (c == null) continue;
+            cells.set((int) p[0], (int) p[1], (int) p[2], c[3], c[4]);
+            for (int d = 0; d < 27; d++) open.add(new long[]{p[0] + d % 3 - 1, p[1] + d / 3 % 3 - 1, p[2] + d / 9 - 1});
         }
     }
 
@@ -539,12 +579,12 @@ final class Dresser {
         Patch out = new Patch();
         for (int x = cx - 11; x <= cx + 11; x++) for (int z = cz - 7; z <= cz + (int) er + 3; z++) for (int y = cy; y <= cy + (int) eu + 3; y++) {
             int id = b.id(x, y, z);
-            if (id <= 0 || out.holds(x, y, z) || !wedge(z - cz, x - cx, y + 0.5 - cy, er, ea, eu)) continue;
+            if (id <= 0 || t.ours(Patch.key(x, y, z)) || out.holds(x, y, z) || !wedge(z - cz, x - cx, y + 0.5 - cy, er, ea, eu)) continue;
             int k = b.kind(id);
             if ((k & Blocks.WOOD) != 0) Works.fell(b, t, out, x, y, z);
             else if ((k & Blocks.CROWN) != 0 || (k & (Blocks.PLANT | Blocks.LOW)) == Blocks.PLANT && y > ground(x, z) + 1) out.clear(x, y, z);
         }
-        Works.loose(b, out);
+        Works.loose(b, t, out);
         if (!out.isEmpty()) hands.lay(out);
     }
 

@@ -327,6 +327,12 @@ final class Kept implements Blocks, Dresser.Hands {
     }
 
     @Override
+    public int[][] timber(String prefab, int quarters) {
+        Piece p = piece(prefab, quarters);
+        return p == null ? new int[0][] : p.cells.stream().filter(c -> (kind(c[3]) & (WOOD | CROWN)) != 0).toArray(int[][]::new);
+    }
+
+    @Override
     public int[][] growth(String prefab, int quarters) {
         Piece p = piece(prefab, quarters);
         return p == null || p.cells.stream().anyMatch(c -> (kind(c[3]) & BODY) != 0) ? new int[0][] : p.cells.stream().filter(c -> c[3] != 0).toArray(int[][]::new);

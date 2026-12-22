@@ -7,8 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * One stop as it is being built, a small step at a time: what stands at its clearing and frames its mouth, then what is raised over it to be
- * seen from the clearing before, then the mark at that one's way out which says what waits here (a fork's mouths have marks of
+ * One stop as it is being built, a small step at a time: what is raised over it to be seen from the clearing before, then what stands
+ * at it and frames its mouth, then the mark at that one's way out which says what waits here (a fork's mouths have marks of
  * their own). Plain (Blocks): the game and a land on paper build a stop by the same steps.
  */
 final class Standing {
@@ -31,21 +31,24 @@ final class Standing {
         int[] m = fork ? t.parting(i) : new int[]{s.x(), s.y(), s.z()};
         plans = SitePlans.stop(kind, id, doing, def.key(), seed, i);
         at = new Dresser(b, hands, t, def, m[0], m[1] + 1, m[2], salt(seed, i, fork ? 13 : 0), lit);
+        boolean seen = !fork && i > 0;
+        Dresser tall = new Dresser(b, hands, t, def, s.x(), s.y() + 1, s.z(), salt(seed, i, 29), lit).seen(seen ? eye(t, i) : null), frame = new Dresser(b, hands, t, def, s.x() + 10 - t.half(i), s.y() + 1, s.z(), salt(seed, i, 37), lit).beside(tall);
+        at.beside(tall);
+        if (seen) {
+            tall.queue(SitePlans.tall(kind, id, def.key()));
+            tall.flush();
+            order.add(tall);                                    // first of all: the wood is cut before anything of ours stands in it
+        }
         for (SitePlans.Plan p : plans) at.queue(p);
         at.flush();
         order.add(at);
-        if (fork || i == 0) return;
-        Dresser frame = new Dresser(b, hands, t, def, s.x() + 10 - t.half(i), s.y() + 1, s.z(), salt(seed, i, 37), lit);
+        if (!seen) return;
         frame.queue(SitePlans.get("frame"));
         frame.flush();
         order.add(frame);
-        Dresser tall = new Dresser(b, hands, t, def, s.x(), s.y() + 1, s.z(), salt(seed, i, 29), lit).seen(eye(t, i));
-        tall.queue(SitePlans.tall(kind, id, def.key()));
-        tall.flush();
-        order.add(tall);
         if (Trail.FORKS.contains(i)) return;
         int[] q = t.legs.get(i - 1).way().get(t.half(i - 1) + 3);
-        Dresser mark = new Dresser(b, hands, t, def, q[0], t.floor(q[0], q[1]) + 1, q[1], salt(seed, i, 31), lit).open(eye(t, i), tall::top);
+        Dresser mark = new Dresser(b, hands, t, def, q[0], t.floor(q[0], q[1]) + 1, q[1], salt(seed, i, 31), lit).beside(tall).open(eye(t, i), tall::top);
         mark.queue(SitePlans.mouth(kind));
         mark.flush();
         order.add(mark);
@@ -94,6 +97,13 @@ final class Standing {
         }
         if (!fork && i > 0) lights.stop(i, lamps());
         return at.site(kind, id, plans, foes);
+    }
+
+    /** The cells of its prefabs a tree could be made of: when it is taken away again they are the land's (Trail.ours). */
+    List<Long> mine() {
+        List<Long> out = new ArrayList<>();
+        for (Dresser d : order) out.addAll(d.mine);
+        return out;
     }
 
     private List<Lights.Switch> lamps() {

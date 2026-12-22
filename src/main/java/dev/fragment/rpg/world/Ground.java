@@ -203,6 +203,22 @@ final class Ground {
         });
     }
 
+    private static final Map<String, int[][]> TIMBER = new HashMap<>();
+
+    /** The cells of a turned prefab that are trunk, branch or leaves, {x, y, z} from its ground block. */
+    static synchronized int[][] timber(String key, int quarters) {
+        int q = Math.floorMod(quarters, 4);
+        return TIMBER.computeIfAbsent(key + "@" + q, k -> {
+            BlockSelection s = turned(key, q);
+            if (s == null) return new int[0][];
+            List<int[]> at = new ArrayList<>();
+            s.forEachBlock((x, y, z, b) -> {
+                if (b.blockId() != BlockType.EMPTY_ID && (Cells.kindOf(b.blockId()) & (Blocks.WOOD | Blocks.CROWN)) != 0) at.add(new int[]{x - s.getAnchorX(), y - s.getAnchorY(), z - s.getAnchorZ()});
+            });
+            return at.toArray(new int[0][]);
+        });
+    }
+
     private static final Map<String, int[][]> LAMPS = new HashMap<>();
 
     /** The lamps in a turned prefab that can be put out: {x, y, z from its ground block, id, turn}. */

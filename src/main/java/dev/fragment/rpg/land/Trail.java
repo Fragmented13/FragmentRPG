@@ -328,6 +328,16 @@ public final class Trail {
         return map.cover(x, z) == LandMap.BLOCKED && plan.healed[map.i(x, z)] == LandMap.NONE;
     }
 
+    /** A cell holds wood or leaves of something we set down, or no longer does: nobody takes it for a tree. cell: a key of the world side's own. */
+    public void ours(long cell, boolean stands) {
+        if (stands) plan.ours.add(cell);
+        else plan.ours.remove(cell);
+    }
+
+    public boolean ours(long cell) {
+        return plan.ours.contains(cell);
+    }
+
     /** A tree was taken away here: the ground is filled again up to y. */
     public void heal(int x, int z, int y) {
         if (map.in(x, z)) plan.healed[map.i(x, z)] = (short) y;

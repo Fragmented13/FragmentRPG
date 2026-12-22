@@ -90,7 +90,7 @@ class LandOnPaperTest {
                 out.add(what + "nothing of it shows from the stop before");
             } else {
                 int[] c = p.b.meets(eye[0], eye[1], eye[2], top[0], top[1], top[2]);
-                if (c != null && Math.hypot(c[0] + 0.5 - top[0], c[2] + 0.5 - top[2]) > (p.b.since(p.bare, c[0], c[1], c[2]) ? 8 : 4)) out.add(what + "hidden from the stop before by " + p.b.called(p.b.id(c[0], c[1], c[2])) + " " + Math.round(Math.hypot(c[0] - eye[0], c[2] - eye[2])) + " blocks from the eye");
+                if (c != null && Math.hypot(c[0] + 0.5 - top[0], c[2] + 0.5 - top[2]) > (p.b.since(p.bare, c[0], c[1], c[2]) && Math.hypot(c[0] - m.x(), c[2] - m.z()) < p.t.half(i) + 12 ? 20 : 4)) out.add(what + "hidden from the stop before by " + p.b.called(p.b.id(c[0], c[1], c[2])) + " " + Math.round(Math.hypot(c[0] - eye[0], c[2] - eye[2])) + " blocks from the eye");
             }
         }
         if (List.of("fight", "elite", "mini", "boss", "place").contains(p.kinds.get(i).split(" ")[0])) out.addAll(shot(p, i, s, what));

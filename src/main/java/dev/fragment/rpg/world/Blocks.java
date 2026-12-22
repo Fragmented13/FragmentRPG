@@ -32,6 +32,9 @@ interface Blocks {
     /** The columns the body of a block covers when turned by quarters, {x, z} from its own cell: a sign or a bed is wider than that. */
     int[][] wide(int id, int quarters);
 
+    /** The cells of a prefab that are made of what trees are made of, {x, y, z} from its ground block: posts of trunks and branches, a crown. */
+    int[][] timber(String prefab, int quarters);
+
     /** The columns a prefab of the game's stands on when turned by quarters, {x, z} from its ground block: those with anything up to three blocks above it. */
     int[][] feet(String prefab, int quarters);
 
