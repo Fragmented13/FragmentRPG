@@ -828,7 +828,7 @@ final class OnFoot implements Questions.Host {
             for (int i = 0; i < band.members.size(); i++) four.add(PageView.walker(PageView.seat(look, kit, band.members.get(i)), band.members.get(i).unit, journey.run().cards(i).size()));
             UICommandBuilder cmd = new UICommandBuilder();
             BattleHud.ribbon(cmd, kit, null, null, null);
-            PageView.end(cmd, kit, look, new PageView.Ending(e.won(), e.lines().isEmpty() ? "" : e.lines().getFirst(), four, PageView.numbers(e), "You go home in a moment"));
+            PageView.end(cmd, kit, look, new PageView.Ending(e.won(), PageView.line(e), four, PageView.numbers(e), "You go home in a moment"));
             hud.send(cmd);
             shown = null;
             long home = System.currentTimeMillis() + 15000;

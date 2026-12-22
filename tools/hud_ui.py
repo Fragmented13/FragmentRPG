@@ -540,7 +540,7 @@ def tell():
 
 
 # ---------------------------------------------------------------------------------------------------- the end of a run
-END_W, END_H, END_COL = 1240, 664, 290
+END_W, END_H, END_COL, BECAME = 1240, 708, 290, 5
 
 
 def ending():
@@ -549,21 +549,21 @@ def ending():
     x0 = (END_W - (4 * END_COL + 3 * 10)) // 2
     for i in range(PARTY_ROWS):
         e = "RpgE%d" % i
-        cols.append(group(e, at(x0 + (END_COL + 10) * i, 152, END_COL, 356), sliced(e + "Row", "Row", 0, 0, END_COL, 356),
+        cols.append(group(e, at(x0 + (END_COL + 10) * i, 152, END_COL, 400), sliced(e + "Row", "Row", 0, 0, END_COL, 400),
                           *framed(e, 14, 14, 92, "Face_Mage"),
                           label(e + "Name", at(120, 20, END_COL - 130, 32), 22, INK), label(e + "Kind", at(120, 50, END_COL - 130, 22), 16, DIM, shade=None, bold=False),
                           label(e + "Cards", at(120, 74, END_COL - 130, 22), 16, GOLD, shade=None),
                           *[group("%sF%d" % (e, k), at(14, 122 + 54 * k, END_COL - 28, 48), flat("%sF%dPic" % (e, k), "Mini_Meteor", 0, 4, 40, 40), label("%sF%dName" % (e, k), at(52, 2, END_COL - 84, 24), 18, NUM),
-                                  label("%sF%dFrom" % (e, k), at(52, 25, END_COL - 84, 20), 16, DIM, shade=None, bold=False), visible=False) for k in range(4)],
+                                  label("%sF%dFrom" % (e, k), at(52, 25, END_COL - 84, 20), 16, DIM, shade=None, bold=False), visible=False) for k in range(BECAME)],
                           label(e + "None", at(16, 124, END_COL - 32, 24), 16, DIM, "No spell evolved", shade=None, bold=False, visible=False), visible=False))
     for k in range(4):
         q = "RpgEn%d" % k
-        stats.append(group(q, at(x0 + (END_COL + 10) * k, 522, END_COL, 70), label(q + "No", at(0, 0, END_COL, 42), 30, NUM, "", "Center"), label(q + "Word", at(0, 40, END_COL, 24), 16, DIM, "", "Center", shade=None), visible=False))
+        stats.append(group(q, at(x0 + (END_COL + 10) * k, 566, END_COL, 70), label(q + "No", at(0, 0, END_COL, 42), 30, NUM, "", "Center"), label(q + "Word", at(0, 40, END_COL, 24), 16, DIM, "", "Center", shade=None), visible=False))
     return group("RpgEnd", at(0, 0, right=0, bottom=0), *dims("RpgEndDim"),
-                 group("RpgEndAll", at(top=0, w=W, h=H), group("RpgEndPage", at((W - END_W) // 2, 170, END_W, END_H), sliced("RpgEndPlate", "Slab", 0, 0, END_W, END_H), whole("RpgEndStud", "Stud", END_W // 2 - 20, -3),
+                 group("RpgEndAll", at(top=0, w=W, h=H), group("RpgEndPage", at((W - END_W) // 2, 150, END_W, END_H), sliced("RpgEndPlate", "Slab", 0, 0, END_W, END_H), whole("RpgEndStud", "Stud", END_W // 2 - 20, -3),
                        group("RpgEndWord", at(400, 26, 440, 60), bg=tex("Big_Victory")),
                        label("RpgEndLine", at(60, 96, END_W - 120, 30), 20, INK, "", "Center"),
-                       *cols, *stats, rule("RpgEndRule", 18, 604, END_W - 36), label("RpgEndDo", at(60, 614, END_W - 120, 32), 20, GOLD, "", "Center"), piece=True)),
+                       *cols, *stats, rule("RpgEndRule", 18, 648, END_W - 36), label("RpgEndDo", at(60, 658, END_W - 120, 32), 20, GOLD, "", "Center"), piece=True)),
                  visible=False)
 
 

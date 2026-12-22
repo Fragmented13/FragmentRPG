@@ -273,34 +273,52 @@ final class PageScenes {
         UICommandBuilder who = page(Questions.dawn(night, new Silent()).page(), 0, null, band());
         PageView.evenings(who, kit, PageView.evenings(kit, look, night.night(), BAND.length, s -> NAMES[s]));
         l.add(new HudScenes.Named("page_night", who));
-        UICommandBuilder one = page(Questions.evening(night, new Silent(), night.night().free().getFirst().seat()).page(), 1, null, band());
+        UICommandBuilder one = page(Questions.evening(night, new Silent(), night.night().free().getFirst().seat()).page(), 2, null, band());
         PageView.evenings(one, kit, PageView.evenings(kit, look, night.night(), BAND.length, s -> NAMES[s]));
         l.add(new HudScenes.Named("page_evening", one));
         UICommandBuilder rolls = start();
         PageView.tell(rolls, kit, tells.getFirst(), 13, band());
         l.add(new HudScenes.Named("tell_rolling", rolls));
         UICommandBuilder gold = start();
-        PageView.tell(gold, kit, new Telling(-1, List.of(), Telling.Mood.PLAIN, null, "The chief's chest", 0, null, List.of("You find 20 gold and a potion under his arm."),
-                List.of(new Telling.Chip("gold", -1, 20), new Telling.Chip("potions", -1, 1))), 0, band());
+        PageView.tell(gold, kit, find(), 0, band());
         l.add(new HudScenes.Named("found", gold));
-        l.add(new HudScenes.Named("end_won", end(true)));
-        l.add(new HudScenes.Named("end_lost", end(false)));
+        l.add(new HudScenes.Named("end_won", end(true, 0)));
+        l.add(new HudScenes.Named("end_lost", end(false, 10)));
         return l;
     }
 
-    /** The end of a run: four heroes with the forms and cards they could have by then. */
-    UICommandBuilder end(boolean won) {
-        String[][] took = {{"Shield Bash", "Battering Ram", "Slam", "Upheaval", "Bastion", "Giant"}, {"Heavy Blow", "Avalanche", "Execute", "Dread"},
-                {"Fireball", "Meteor", "Frost Bolt", "Ice Coffin", "Inferno", "Home Fire"}, {"Mend", "Undo", "Smite", "Lantern"}};
-        List<PageView.Walker> four = new ArrayList<>();
-        for (int i = 0; i < BAND.length; i++) {
-            List<PageView.Became> b = new ArrayList<>();
-            for (int f = 0; f < took[i].length && (won || f < 2); f += 2) b.add(new PageView.Became(Page.FORM + took[i][f + 1], took[i][f + 1], took[i][f]));
-            four.add(new PageView.Walker(seat(BAND[i]), won ? 15 : 6, won ? 7 : i == 3 ? 1 : 2, i == 3 && !won ? List.of() : b));
+    /** What a journey really found at a stop where no die fell: three things at least. */
+    Telling find() {
+        Telling[] out = new Telling[1];
+        for (long seed = 1; seed <= 20 && out[0] == null; seed++) {
+            walk(k, data, seed, (j, a) -> { }, t -> {
+                if (out[0] == null && t.big() && t.faces().isEmpty() && t.word() != null && t.chips().size() >= 3) out[0] = t;
+            });
         }
-        UICommandBuilder cmd = start();
-        PageView.end(cmd, kit, look, new PageView.Ending(won, won ? "The last of them fell, and the road lies open behind you." : "They found you at the edge of the light, and brought you back.", four,
-                List.of(new String[]{won ? "27" : "11", "stops behind you"}, new String[]{won ? "1" : "3", won ? "fight lost" : "fights lost"}, new String[]{won ? "94" : "38", "minutes on the road"}), "You go home in a moment"));
-        return cmd;
+        return out[0];
+    }
+
+    List<PageView.Walker> walkers(Journey j) {
+        List<PageView.Walker> four = new ArrayList<>();
+        for (int i = 0; i < BAND.length; i++) four.add(PageView.walker(seat(BAND[i]), j.party().get(i), j.run().cards(i).size()));
+        return four;
+    }
+
+    /** The end of a journey the rules played through, won or lost, so many stops along at least, with growth: its own words and numbers, its heroes as they were. */
+    UICommandBuilder end(boolean won, int stops) {
+        for (long seed = 1; seed <= 200; seed++) {
+            Journey j = played(seed);
+            if (j.end().won() != won || j.end().stops() < stops) continue;
+            List<PageView.Walker> four = walkers(j);
+            UICommandBuilder cmd = start();
+            PageView.end(cmd, kit, look, new PageView.Ending(won, PageView.line(j.end()), four, PageView.numbers(j.end()), "You go home in a moment"));
+            return cmd;
+        }
+        throw new IllegalStateException("no journey of 200 was " + (won ? "won" : "lost") + " after " + stops + " stops");
+    }
+
+    Journey played(long seed) {
+        SimTraveller t = new SimTraveller(k, data);
+        return t.play(JourneySim.journey(k, data, "coop", new Rng(seed), null));
     }
 }

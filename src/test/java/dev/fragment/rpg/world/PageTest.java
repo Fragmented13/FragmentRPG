@@ -444,9 +444,15 @@ class PageTest {
     @Test
     void theEndOfARunReads() {
         List<String> wrong = new ArrayList<>();
-        for (boolean won : new boolean[]{true, false}) reads(won ? "won" : "lost", S.end(won), wrong);
-        // the most there can be: four forms each, the longest of them, and every number at three digits
-        String[] longest = S.growth.forms().stream().map(f -> f.id).sorted((a, b) -> S.kit.places.width(b, 18) - S.kit.places.width(a, 18)).limit(4).toArray(String[]::new);
+        reads("won", S.end(true, 0), wrong);
+        reads("lost early", S.end(false, 0), wrong);
+        reads("lost late", S.end(false, 10), wrong);
+        // nothing a hero has become is left out: played through, a run gives each as many forms as the page has room for at most
+        int most = 0;
+        for (long seed = 1; seed <= 12; seed++) for (PageView.Walker w : S.walkers(S.played(seed))) most = Math.max(most, w.became().size());
+        assertTrue(most >= 4 && most <= PageView.BECAME, most + " forms on one hero, room for " + PageView.BECAME);
+        // the most there can be: as many forms each as there is room for, the longest of them, and every number at three digits
+        String[] longest = S.growth.forms().stream().map(f -> f.id).sorted((a, b) -> S.kit.places.width(b, 18) - S.kit.places.width(a, 18)).limit(PageView.BECAME).toArray(String[]::new);
         List<PageView.Walker> four = new ArrayList<>();
         for (String cls : PageScenes.BAND) four.add(new PageView.Walker(S.seat(cls), 15, 14, Arrays.stream(longest).map(f -> new PageView.Became(Page.FORM + f, f, "Pinning Shot")).toList()));
         UICommandBuilder cmd = S.start();

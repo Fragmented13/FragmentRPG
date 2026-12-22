@@ -521,8 +521,9 @@ final class PageView {
             x += g.w() + 6 + w + 16;
         }
         BattleHud.place(cmd, "#RpgStnDo", foot.left(), foot.top() + down, foot.w(), foot.h());
-        BattleHud.text(cmd, "#RpgStnDo", note != null ? note : raised < 0 ? "Press a number, or click" : page.doing());
-        BattleHud.colour(cmd, "#RpgStnDo", note != null ? BattleHud.RED : BattleHud.GOLD);
+        boolean shut = raised >= 0 && raised < page.rows().size() && !page.rows().get(raised).open();
+        BattleHud.text(cmd, "#RpgStnDo", note != null ? note : raised < 0 ? "Press a number, or click" : shut ? "Pick another one" : page.doing());
+        BattleHud.colour(cmd, "#RpgStnDo", note != null || shut ? BattleHud.RED : BattleHud.GOLD);
     }
 
     private static void row(UICommandBuilder cmd, Kit kit, Look look, Page.Row row, int i, int top, int high, List<String> lines, boolean raised, IntFunction<Seat> seats) {
@@ -722,7 +723,7 @@ final class PageView {
 
     // ================================================================================= the end of a run
 
-    static final int BECAME = 4, NUMBERS = 4;
+    static final int BECAME = 5, NUMBERS = 4;
 
     /** A spell and what it became. */
     record Became(String picture, String form, String spell) { }
@@ -740,6 +741,12 @@ final class PageView {
         if (u.sig != null) all.add(u.sig);
         for (Skill s : all) if (Deck.form(s) != null) became.add(new Became(Page.FORM + Deck.form(s), Deck.form(s), s.name));
         return new Walker(seat, u.level, cards, List.copyOf(became));
+    }
+
+    /** What the end's title says already, where the journey's own last line ends with it. */
+    static String line(Journey.End e) {
+        String s = e.lines().isEmpty() ? "" : e.lines().getFirst(), title = e.won() ? "The road is yours." : "Carried home.";
+        return s.endsWith(title) ? s.substring(0, s.length() - title.length()).strip() : s;
     }
 
     /** A journey in four numbers. */
