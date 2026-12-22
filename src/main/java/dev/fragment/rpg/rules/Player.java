@@ -85,6 +85,24 @@ public interface Player {
         return offer.slots().indexOf(offer.taken());
     }
 
+    /**
+     * (GROWTH) A quick move before the action, when neither a potion nor a class power was the turn's quick action: one of
+     * {@link Fight#quicks}, aimed; null for none.
+     */
+    default Order quickMove(Fight fight, Unit member) {
+        return null;
+    }
+
+    /** (GROWTH) Something else to decide in the middle of a move. By default what the simulated player would do. */
+    default int choose(Fight fight, dev.fragment.rpg.rules.growth.Choice c) {
+        return c.wise();
+    }
+
+    /** (GROWTH) At whom a free blow goes that names nobody. By default where it is worth most, as the simulated player counts. */
+    default Unit freeBlow(Fight f, Unit p, dev.fragment.rpg.rules.growth.Move s, java.util.List<Unit> pool) {
+        return dev.fragment.rpg.rules.growth.Rounds.best(f.k, p, s, pool);
+    }
+
     /** An evolution after a mini-boss or a boss ({@link Run#evolution}): take it, or "Not now". By default taken, as the model's player does. */
     default boolean evolve(Run run, CardRun.Evolved e) {
         return true;
