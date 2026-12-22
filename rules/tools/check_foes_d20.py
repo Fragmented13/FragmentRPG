@@ -930,6 +930,43 @@ def _():
     eq("160 and a graze of 80", s.e[0].hp, 760)
 
 
+@check("told: whatever a trick has on a hero, on the ground or over a head ends with a line of its own")
+def _():
+    s = Scene("Tank Warrior Mage", "Spider, Spider", 0, 0)
+    s.shows(0, "Silk Thread", 1).acts(0, 10, ("pick", 0))
+    s.shows(1, "Silk Thread", 1).acts(1, 10, ("pick", 0))
+    eq("another's thread takes its place", s.log.count("    Spider's thread is cut"), 1)
+    s.p[1].hp = 0
+    s.does(0, "Guard")
+    eq("the tied one falls", s.log.count("    Spider's thread is cut"), 2)
+    s = Scene("Warrior Mage", "Firesteel Golem!", 0, 0, ("pick", 0))
+    s.e[0].tk.n = 3
+    s.shows(0, "Furnace Spin").acts(0, 10, ("pick", 0))
+    eq("cold again", s.said("is cold again"), True)
+    s = Scene("Warrior Mage", "Void Spectre", 0, 0, ("pick", 0))
+    s.acts(0, 10)
+    s.e[0].skip = 1
+    s.acts(0)
+    eq("mist again, though it lost its turn", (s.said("fades into mist"), F.word(s.e[0])), (True, "Mist"))
+    s = Scene("Tank Mage", "Void Fiend")
+    s.shows(0, "Headsman", 0)
+    s.p[1].hp = 100
+    s.does(0, "Guard").does(0, "Guard")
+    eq("the sword moves, told once", (s.at(0), s.log.count("    Void Fiend's sword hangs over Mage")), ("Mage", 1))
+    s = Scene("Warrior Mage", "Magma Toad, Trork Warrior", 0, 0, ("pick", 0), ("pick", 0), ("pick", 0))
+    s.shows(1, "Bite", 0).acts(0, 10, ("pick", 0))
+    eq("a blade turns", s.said("Trork Warrior goes for Mage now"), True)
+    s = Scene("Tank Mage", "Void Eye")
+    s.p[0].hp = 0
+    s.does(1, "Guard")
+    eq("the stare moves on", s.said("Void Eye stares at Mage"), True)
+    s = Scene("Warrior Mage", "Root Spirit, Trork Warrior", 0, 0, ("pick", 0), ("pick", 0))
+    s.acts(0, ("pick", 0))
+    s.e[0].hp = 40
+    s.does(1, "Strike", 0, 10)
+    eq("the spores go with the Spirit", s.said("Root Spirit's spores settle"), True)
+
+
 @check("words: every trick has a creature, every creature a text; plates of 22 letters")
 def _():
     eq("tricks without a creature", sorted(set(F.TRICKS) - {x.get("trick") for x in F.T.values()}), [])
@@ -937,6 +974,10 @@ def _():
     eq("longest name on a plate", max(len(n) for n in F.T) <= 18, True)
     lines = [x for x in F.SAY.values()]
     eq("lines", len(lines) == len(set(lines)), True)
+    import re
+    with open(F.__file__, encoding="utf-8") as fh:
+        told = set(re.findall(r'"([^"]+)"', " ".join(re.findall(r"tell\((.*)", fh.read()))))
+    eq("lines nobody says", sorted(set(F.SAY) - told - {"own hurt", "helps"}), [])        # those two: lose() is given them
 
 
 NUMBERS = {     # a number a sentence says in words or figures, and where the data has it

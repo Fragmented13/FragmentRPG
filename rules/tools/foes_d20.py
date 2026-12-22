@@ -3,6 +3,8 @@
 FOES=2 and whatever KEY=value follows (GROWTH=2, FO.Goblin_Mace.hp=1.3, FM.Great_Mace.mult=1.2, SET=...).
 
   trace ROOM [SEED] [PARTY]   one fight in a room, every line of its log (a room's id, 1-2-3, or creatures: "Spider+Wolf")
+  lands N [PARTY ...]         N whole runs with today's enemies and N with these, on the same seeds: by land, each kind of fight side by side,
+                              and how the runs end (add ROAD=2 for the journey)
   rooms N [PARTY ...]         every room from full health at the levels it is met: won, rounds, health left, falls
   worth N [PARTY ...]         each creature's worth beside a plain one: what a room of two Trork Warriors and it costs the band, less
                               what the two cost, over what a Zombie, a Ghoul, a Wolf, an Archer and a third Warrior cost on average
@@ -80,6 +82,39 @@ def cmd_worth(n, kinds):
             print("\n".join(rows))
 
 
+def cmd_lands(n, kinds):
+    """cost: the share of its health a fight takes off the band, a lost fight all it came with, a potion drunk as its worth."""
+    for kind in kinds:
+        table, ends = {}, {}
+        for foes in (0, 2):
+            M.D["FOES"] = foes
+            seen, runs = [], []
+            for i in range(n):
+                runs.append(M.run(kind, M.Rng(4000 + i), 2, seen))
+            full = 100.0 * sum(r["cleared"] == 27 for r in runs) / n
+            lost = {}
+            for f in seen:
+                if not f[2]["win"]:
+                    lost[(f[0]["act"], f[0]["kind"])] = lost.get((f[0]["act"], f[0]["kind"]), 0) + 1
+            ends[foes] = "%.1f%% cleared, %.2f fights lost a run" % (full, sum(lost.values()) / float(n))
+            size = len(M.make_party(kind, 1))
+            for act in (1, 2, 3):
+                for k in ("normal", "mini", "boss"):
+                    fs = [f for f in seen if f[0]["act"] == act and f[0]["kind"] == k]
+                    m = float(max(1, len(fs)))
+                    cost = sum(f[1][0] - (f[3] if f[2]["win"] else 0.0) + f[4] * M.K["POTION"] / size for f in fs) / m
+                    table[(foes, act, k)] = (cost, 100.0 * sum(f[2]["win"] for f in fs) / m, sum(f[2]["rounds"] for f in fs) / m,
+                                             sum(f[2]["downs"] for f in fs) / m, sum(M.minutes(f[2]) for f in fs) / m)
+        M.D["FOES"] = 2
+        print("%s, %d runs each: today's enemies %s; the lands' %s" % (kind, n, ends[0], ends[2]))
+        print("  land fight   cost: today, lands'  (x)     won%%: today, lands'   rounds         falls a fight  minutes")
+        for act in (1, 2, 3):
+            for k in ("normal", "mini", "boss"):
+                a, b = table[(0, act, k)], table[(2, act, k)]
+                print("  %d    %-6s        %.2f   %.2f  (%.2f)         %5.1f  %5.1f   %4.1f  %4.1f     %.2f  %.2f     %.1f  %.1f" % (
+                    act, k, a[0], b[0], b[0] / max(0.01, a[0]), a[1], b[1], a[2], b[2], a[3], b[3], a[4], b[4]))
+
+
 def cmd_tricks(n, kinds):
     for kind in kinds:
         met, seen = {}, {}
@@ -120,7 +155,7 @@ def main():
                 print("    more: " + F.says(u, "more"))
         return
     n = int(rest[0]) if rest else 40
-    {"rooms": cmd_rooms, "worth": cmd_worth, "tricks": cmd_tricks}[cmd](n, kinds or ["coop"])
+    {"lands": cmd_lands, "rooms": cmd_rooms, "worth": cmd_worth, "tricks": cmd_tricks}[cmd](n, kinds or ["coop"])
 
 
 if __name__ == "__main__":

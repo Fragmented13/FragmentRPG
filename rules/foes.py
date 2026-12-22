@@ -160,6 +160,11 @@ def errors(data):
         err.extend("room %s: %r" % (r["id"], n) for n in r["foes"] if n not in names)
         if len(r["foes"]) > MOST:
             err.append("room %s: %d stand at most" % (r["id"], MOST))
+    fields = re.compile(r"{(.*?)}")
+    for k, line in data["say"].items():
+        err.extend("say %s: %r" % (k, w) for w in fields.findall(line + data["over"].get(k, "")) if w not in ("u", "v", "n", "k", "m"))
+    if set(data["say"]) != set(data["over"]) or any(len(x) > 22 for x in data["over"].values()):
+        err.append("say and over: %r, or a word of more than 22 letters" % sorted(set(data["say"]) ^ set(data["over"])))
     for land in (1, 2, 3):
         err.extend("land %d has no room for day %s" % (land, d) for d in DAYS if not any(
             r["land"] == land and r["day"] == d for r in data["rooms"]))
@@ -228,7 +233,7 @@ def starts(party, foes, state, log, res):
         flows_again(u)
     for e in foes:
         e.tk = fresh(e)
-        look(e)
+        look(e, False)
     return ring
 
 
@@ -240,11 +245,13 @@ def ring_of(u):
     return u.ring
 
 
-def look(e):
+def look(e, told=True):
     """An Eye that stares at nobody, or at one who fell, looks at whoever has most Threat."""
     if e.trk in ("stare", "within") and (e.tk.who is None or e.tk.who.hp <= 0):
         live = [p for p in e.ring.party if p.hp > 0]
         e.tk.who = max(live, key=lambda p: (p.threat, -p.slot)) if live else None
+        if told and live:
+            e.ring.tell("stares", e, e.tk.who)
 
 
 # ---- who joins and who leaves
@@ -518,7 +525,7 @@ def begins(e, s, tgt, k, party, foes, rng, res):
         ring.tell("kneels", e)
     elif k == "chants":
         ring.tell("chants", e)
-    elif k == "rest":
+    elif k in ("rest", "drift"):
         ring.tell("rests", e, m=n)
     elif k == "spores":
         t.left = int(nums(e)["turns"])
@@ -551,15 +558,12 @@ def begins(e, s, tgt, k, party, foes, rng, res):
         ring.tell("leaves", e)
     elif k == "hatch":
         leave(e, ring)
-        ring.tell("hatches", e)
-        join(ring, "Void Crawler", e, by=False)
+        ring.tell("hatches", e, join(ring, "Void Crawler", e, by=False))
     elif k == "burrow":
         e.at, t.on = "under", True
         ring.tell("goes under", e)
         t.who = ring.mover if ring.mover is not None and ring.mover.hp > 0 else None
         ring.tell("feels" if t.who is not None else "feels nobody", e, t.who)
-    elif k == "drift":
-        ring.tell("fades", e)
     elif k == "reach":
         join(ring, "Void Tentacle", e)
     elif k == "call":
@@ -613,8 +617,8 @@ def ends(e, s, party, foes):
         step(e, "back")
         ring.tell("armed", e)
     elif n == "Silk Thread" and p is not None:
-        if p.tied is not None and p.tied is not e:      # another Spider's thread gives way
-            p.tied.tk.who = None
+        if tied(p) not in (None, e):    # another Spider's thread gives way
+            cut(p.tied, ring)
         t.who, p.tied = p, e
         ring.tell("ties", e, p)
     elif n == "Long Leap" and p is not None and not M.in_front(p):
@@ -633,7 +637,7 @@ def ends(e, s, party, foes):
         else:
             return
         t.left, t.who = 2, p
-        ring.tell("steals", e, p, m=t.what)
+        ring.tell("steals", e, p, m="a potion" if t.what == "potion" else "%d mana" % t.n)
     elif n == "Downstrike" and p is None and not any(v >= HIT for v in t.read.values()):
         t.on = True
         ring.tell("sticks", e)
@@ -646,10 +650,9 @@ def ends(e, s, party, foes):
         ring.tell("pulled", e, p)
         for x in others(e):             # every blade still to come goes for him
             for it in x.intents[:1]:
-                if it[0]["kind"] == "attack" and it[0]["target"] == "one" and it[1] is not None and M.reach(x, it[0]) == "melee":
+                if it[0]["kind"] == "attack" and it[0]["target"] == "one" and it[1] not in (None, p) and M.reach(x, it[0]) == "melee":
                     it[1] = p
-    elif n == "Furnace Spin":
-        t.n = 0
+                    ring.tell("turns to", x, p)
     elif n == "Goblin Toss" and t.who is not None:
         x, t.who = t.who, None
         if x.hp > 0:
@@ -672,7 +675,9 @@ def acted(e, s):
     if e.trk == "hatches":
         t.left = max(0, t.left - 1)
     elif s["name"] == "Furnace Spin":
-        t.n = 0                         # broken or not, it is cold again
+        if t.n > 0:                     # broken or not, it is cold again (ice may have been before)
+            t.n = 0
+            e.ring.tell("cools", e)
     elif t.n < 3:
         t.n += 1
         e.ring.tell("heats", e, n=t.n)
@@ -928,13 +933,14 @@ def settle(foes, party):
             out_of_the_wound(e, ring)
         elif e.trk == "weakest":
             for it in e.intents:
-                if it[0]["name"] == "Headsman":
+                if it[0]["name"] == "Headsman" and it[1] is not (taunter(party) or weakest(party)):
                     it[1] = taunter(party) or weakest(party)
+                    if it[1] is not None:
+                        ring.tell("hangs over", e, it[1])
         elif e.trk in ("stare", "within"):
             look(e)
         elif e.trk == "thread" and t.who is not None and t.who.hp <= 0:
-            t.who.tied = None
-            t.who = None
+            cut(e, ring)
 
 
 def out_of_the_wound(e, ring):
@@ -950,6 +956,9 @@ def fell(f, foes, party):
     ring.fallen.append(f)
     if f.trk == "thread" and t.who is not None:
         cut(f, ring)
+    elif f.trk == "spores" and t.left > 0:
+        t.left = 0
+        ring.tell("settled", f)
     elif f.trk == "pulls" and t.who is not None and t.who.pulled:
         let_go(t.who, ring)
     elif f.trk == "loot" and t.what is not None:
@@ -960,7 +969,7 @@ def fell(f, foes, party):
             ring.state["potions"] = had + n
         elif t.who.hp > 0:
             t.who.mana = min(t.who.max_mana, t.who.mana + n)
-        ring.tell("loot back", f, m=t.what, n=n)
+        ring.tell("loot back", f, m=many(n, "potion") if t.what == "potion" else "%d mana" % n)
     elif f.trk == "dish":
         m = next((x for x in foes if x.trk == "feast"), None)
         share = nums(m)["share"] if m is not None else 0.0
@@ -1014,8 +1023,9 @@ def turn_starts(u):
     elif u.trk == "stone" and t.on:
         t.on = False
         u.ring.tell("straightens", u)
-    elif u.trk == "mist":
+    elif u.trk == "mist" and t.on:
         t.on = False
+        u.ring.tell("fades", u)
 
 
 def flows_again(u):
