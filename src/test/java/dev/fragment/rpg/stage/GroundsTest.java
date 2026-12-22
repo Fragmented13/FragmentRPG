@@ -58,6 +58,7 @@ class GroundsTest {
             for (Grounds.Band b : l.bands()) {
                 for (String n : b.floor()) assertTrue(n.equals("same") || CUBES.contains(n) || HALVES.contains(n) && b.high() == 1, l.word() + ": " + n + " is no full block");
                 assertTrue(b.under() == null || CUBES.contains(b.under()), l.word() + ": " + b.under());
+                for (String n : b.walls()) assertTrue(CUBES.contains(n) && b.high() < -1, l.word() + ": " + n + " is no wall of a hole");
                 assertTrue(b.high() >= -3 && b.high() <= 1, l.word() + " is " + b.high() + " high");
                 assertTrue(!b.rows() || l.rows() > 0, l.word() + " has rows and does not say how many");
             }
@@ -122,12 +123,38 @@ class GroundsTest {
                         Grounds.Cell c = e.getKey();
                         if (!feet.get(0).holds(lane.f(c.x() + 0.5, c.z() + 0.5), lane.r(c.x() + 0.5, c.z() + 0.5), 0.45)) continue;
                         if (l.body() && c.y() <= TOP) continue;             // a pit and a sinking floor take what stands on them down
+                        if (c.y() < TOP && !e.getValue().isEmpty()) continue; // the side of a hole next to it, below the block it stands on
                         if (c.y() == TOP) assertTrue(e.getValue().startsWith("=") || CUBES.contains(e.getValue()), l.word() + " shows " + e.getValue() + " under a wolf");
                         else assertTrue(c.y() == TOP + 1 && e.getValue().isEmpty(), l.word() + " puts " + e.getValue() + " at " + c + ", where a wolf stands");
                     }
                 }
             }
         }
+    }
+
+    @Test
+    void aHoleIsDarkOnEverySideBelowItsTop() {
+        int holes = 0;
+        for (Grounds.Look l : Grounds.load().looks().values()) {
+            if (l.bands().stream().allMatch(b -> b.walls().isEmpty())) continue;
+            holes++;
+            Grounds g = Grounds.load();
+            g.lay("a", l.word(), place(l), 0, 0, lane(37), LAWN, List.of());
+            Map<Grounds.Cell, String> full = g.at(2600);
+            int sides = 0;
+            for (Map.Entry<Grounds.Cell, String> e : full.entrySet()) {
+                Grounds.Cell c = e.getKey();
+                if (!e.getValue().isEmpty() || c.y() >= TOP) continue;
+                for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                    if (c.x() + d[0] == 3 && c.z() + d[1] == 3) continue;       // (the chest's column is left alone)
+                    String beside = full.get(new Grounds.Cell(c.x() + d[0], c.y(), c.z() + d[1]));
+                    assertTrue(beside != null, l.word() + " leaves the world's own block beside its hole at " + c);
+                    if (!beside.isEmpty()) sides++;
+                }
+            }
+            assertTrue(sides >= 8, l.word() + " has " + sides + " sides");
+        }
+        assertEquals(2, holes);
     }
 
     @Test

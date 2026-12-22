@@ -930,7 +930,8 @@ def export():
 if __name__ == "__main__":
     os.makedirs(P.OUT, exist_ok=True)
     if "export" in sys.argv[1:]:
-        export()
+        import worn4                    # rpg/worn.json and rpg/motes.json hold the forms' things too: one export writes them all
+        worn4.export()
     elif "motes" in sys.argv[1:]:
         motes_picture(P.OUT + "motes.png")
     elif "sprites" in sys.argv[1:]:

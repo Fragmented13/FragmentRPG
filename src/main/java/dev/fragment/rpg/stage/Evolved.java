@@ -509,6 +509,11 @@ final class Evolved {
         holds.passes(round, null, later(at), p.cues);
     }
 
+    /** A body burns: it is its own turn, whatever told of it. */
+    void burns(Unit u) {
+        turn = u;
+    }
+
     void turn(Unit u, int at) {
         turn = u;
         holds.passes(round, u, later(at), p.cues);
@@ -764,7 +769,10 @@ final class Evolved {
      * seen as it is laid. True if nothing of the spell's own flies: the row says what does, if anything.
      */
     boolean flies(Act t, Actions.Plan own, int at, int hit) {
-        Forms.Row row = row(t.skill);
+        return flies(t, row(t.skill), own, at, hit);
+    }
+
+    private boolean flies(Act t, Forms.Row row, Actions.Plan own, int at, int hit) {
         boolean laid = t.roll == null && t.hits.isEmpty();
         if (row == null) return laid && t.skill.kind == Skill.Kind.ATTACK;
         String slot = laid ? "lay" : "fly";
@@ -947,7 +955,8 @@ final class Evolved {
         if (dice == null && l.roll != null && !lg.goesOn) roll(l, launch, 500);
         Clips.Clip c = guest || sky ? null : p.pick(u, dash ? "attack" : "release", s.name);
         if (!guest && !sky) p.put(Math.max(launch - (dash ? 0 : 60), hit - Math.max(way, c == null ? 0 : c.contact() + (dash ? 0 : way))), Cue.Kind.CLIP, dash ? "attack" : "release", u, null, 0, NONE, NONE, c == null ? null : c.name());
-        boolean own1 = flies(l, own, launch, hit);
+        // a throw the rules make up for the move itself (the light that comes back down at noon) flies as the move does
+        boolean own1 = flies(l, row(s) == null && lg.call == null && u == x.actor ? row(x.skill) : row(s), own, launch, hit);
         if (dash && first != null) {
             p.put(launch, Cue.Kind.MOVE, own.reach, u, first, way, NONE, NONE, null);
         } else if (!own1 && !guest && !sky && first != null && !own.reach.equals("none")) {

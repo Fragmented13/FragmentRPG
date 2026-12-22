@@ -234,7 +234,7 @@ public final class Board implements Extras.Where {
                 if (b != null && (c.what.equals("land") || c.what.equals("crit") || c.what.equals("kill") || c.what.equals("miss") || c.what.equals("guard"))) {
                     dev.fragment.rpg.stage.Beat act = playing == null ? null : playing.action(c.at);
                     String look = c.what.equals("land") ? this.look.landing(c.asset, act, c.text, act != null && act.unit != null && act.unit.side == c.unit.side) : this.look.effect(c.what, null);
-                    landed.add(new Landed(c.what, look, c.text, c.unit, now));
+                    if (!Look.NOTHING.equals(look)) landed.add(new Landed(c.what, look, c.text, c.unit, now));
                 }
                 if (b != null && c.what.equals("travel")) {
                     flying.add(c);

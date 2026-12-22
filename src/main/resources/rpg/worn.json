@@ -350,6 +350,16 @@
    "loop": 2000,
    "off": 333,
    "steps": 0
+  },
+  "bomb": {
+   "what": "A round black bomb that sits on a head, in three sizes: the more it was struck, the larger, and the redder its seams.",
+   "model": "Rpg_Worn_Bomb",
+   "beast": false,
+   "at": "head",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 3
   }
  },
  "same": {

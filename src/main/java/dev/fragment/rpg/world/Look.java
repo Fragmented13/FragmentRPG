@@ -362,6 +362,9 @@ final class Look {
         return by.has(move) ? by.get(move).getAsString() : null;
     }
 
+    /** The landing of a move that has none: what comes of it shows by itself (a wall that rises, slabs that come round a body). */
+    static final String NOTHING = "none";
+
     /**
      * What a hit lands as: the system or prop actions.json names for the skill (a cue's asset); else this file's for
      * the unit that strikes and its move, which the action the cue belongs to names; else the element's. aid: the move

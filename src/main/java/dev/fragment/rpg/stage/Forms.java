@@ -87,8 +87,8 @@ public final class Forms {
         }
     }
 
-    /** A line between two bodies (a LINK cue): beads of one model gap blocks apart, hanging down sag blocks in its middle; clip and painted as a shot's. */
-    public record Rope(String word, String model, String clip, boolean painted, double size, double gap, double sag) { }
+    /** A line between two bodies (a LINK cue): beads of one model gap blocks apart, hanging down sag blocks in its middle and standing out past blocks beyond each of the two; clip and painted as a shot's. */
+    public record Rope(String word, String model, String clip, boolean painted, double size, double gap, double sag, double past) { }
 
     /** A mark the rules put on a body (the names of {@code Mark}): the word on its plate, or null; what is said over it as it is put on, and as it is used up; null for nothing. */
     public record Sign(String word, String on, String used) { }
@@ -150,7 +150,7 @@ public final class Forms {
             for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("links").entrySet()) {
                 if (e.getKey().equals("about")) continue;
                 JsonObject o = e.getValue().getAsJsonObject();
-                between.put(e.getKey(), new Rope(e.getKey(), Json.str(o, "model", null), Json.str(o, "clip", null), Json.flag(o, "painted", false), Json.num(o, "size", 1), Math.max(0.1, Json.num(o, "gap", 0.5)), Json.num(o, "sag", 0)));
+                between.put(e.getKey(), new Rope(e.getKey(), Json.str(o, "model", null), Json.str(o, "clip", null), Json.flag(o, "painted", false), Json.num(o, "size", 1), Math.max(0.1, Json.num(o, "gap", 0.5)), Json.num(o, "sag", 0), Math.max(0, Json.num(o, "past", 0))));
             }
         }
         ropes = Collections.unmodifiableMap(between);

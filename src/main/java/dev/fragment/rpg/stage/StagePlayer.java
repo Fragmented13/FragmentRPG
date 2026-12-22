@@ -551,7 +551,10 @@ public final class StagePlayer implements FightLog {
     @Override
     public void burn(Unit unit, int damage) {
         Shown sh = see(unit);
-        if (evolved != null) closeActs();       // (GROWTH) the ground it stands on bit it first
+        if (evolved != null) {
+            closeActs();                        // (GROWTH) the ground it stands on bit it first
+            evolved.burns(unit);
+        }
         int from = sh.hp;
         closeTurn();
         sh.hp = unit.hp;

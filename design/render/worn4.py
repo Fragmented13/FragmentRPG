@@ -1,8 +1,8 @@
-"""What the forms bring (Dec 22): twenty more things a body wears, a shard of ice, the lines between two bodies, who stands beside
+"""What the forms bring (Dec 22): twenty-one more things a body wears, a shard of ice, the lines between two bodies, who stands beside
 the band, and what flies whole. Drawn as worn3 draws (Rig, Piece: On, Loop, Off), written into the pack with worn3's.
 
     worn        ash, slabs, fists, dizzy, die, cracked die, plates, bared, turned, wounds, face, mist, stoneskin, ribbon, trail, nail, copper,
-                deep burn, hearth, petals
+                deep burn, hearth, petals, bomb
     motes       ice
     lines       thread, red thread, rope, shaft: one bead, a stick along the line; the stage lays them end to end (stage/Extras.Rope)
     guests      banner, great die, firefly, sun, great shield, standing arrows
@@ -667,7 +667,7 @@ def copper(body):
 def shard(body):
     """A splinter of ice, end over end."""
     r = Rig("Mote_Ice")
-    r.blocks(W.crystal(22, 10, 7, (0, 0)), still(0, -8, 0), turn=lambda t: q_mul(q_axis("z", -360 * 2 * t), q_axis("y", 30)), step=5)
+    r.blocks(W.crystal(40, 17, 11, (0, 0)), still(0, -14, 0), turn=lambda t: q_mul(q_axis("z", -360 * 2 * t), q_axis("y", 30)), step=5)
     return r
 
 
@@ -713,9 +713,35 @@ def shaft(body):
     r = Rig("Line_Shaft")
 
     def one(node, sc):
-        node.add(Node(node.name + "_a", shape=Shape("box", (8, 8, 32), painter=plain((164, 112, 58)))))
-        node.add(Node(node.name + "_b", pivot=(0, 0, 11), shape=Shape("box", (10, 10, 4), painter=plain((112, 72, 34)))))
+        node.add(Node(node.name + "_a", shape=Shape("box", (11, 11, 32), painter=plain((186, 130, 70)))))
+        node.add(Node(node.name + "_b", pivot=(0, 0, 11), shape=Shape("box", (14, 14, 5), painter=plain((112, 72, 34)))))
     r.blocks(one, still(0, 0, 0), pop=1.4, step=LOOP)
+    return r
+
+
+def bomb_worn(body):
+    """A round black bomb that sits on a head, in three sizes: the more it was struck, the larger, and the redder its seams."""
+    r = Rig("Bomb", steps=3)
+    dark = S.pal(c0="121016", c1="1e1a25", c2="2e2838", c3="443c50", c4="645a72", c5="9a8fab")
+    keys = ("c0", "c1", "c2", "c3", "c4", "c5")
+    for step, big in ((1, 36), (2, 47), (3, 60)):
+        y = 10 + big / 2
+
+        def ball(node, sc, big=big, step=step):
+            sc.rounded(node, node.name + "_0", (0, 0, 0), (big, big, big), bevel=round(big * 0.24), p=4.0, material=M3.painted(dark, keys, contrast=1.05, bias=-0.46, rim="c4", rim_amt=0.4))
+            k = big / 36
+            node.add(Node(node.name + "_c", pivot=(0, big * 0.53, 0), shape=Shape("box", (12 * k, 6 * k, 12 * k), painter=plain((104, 98, 116)))))
+            node.add(Node(node.name + "_f", pivot=(3 * k, big * 0.53 + 8 * k, 0), rot=q_axis("z", -24), shape=Shape("box", (4 * k, 13 * k, 4 * k), painter=plain((202, 166, 112)))))
+            for x, yy, w, h in ((-0.24, 0.24, 0.20, 0.10), (-0.32, 0.12, 0.08, 0.10)):      # a gleam, so that it reads as round and black
+                node.add(Node("%s_g%d" % (node.name, int(-100 * x)), pivot=(x * big, yy * big, big * 0.505), shape=Shape("box", (w * big, h * big, 1.5), painter=plain((226, 220, 236)), shading="fullbright")))
+            if step > 1:
+                for j, (x, yy, w, h, turn) in enumerate(((0.10, -0.10, 0.44, 0.07, 18), (-0.12, -0.24, 0.30, 0.06, -26), (0.24, 0.10, 0.07, 0.30, 12))[:step]):
+                    node.add(Node("%s_h%d" % (node.name, j), pivot=(x * big, yy * big, big * 0.505), rot=q_axis("z", turn), shape=Shape("box", (w * big, h * big, 1.5), painter=plain((255, 120, 44)), shading="fullbright")))
+        p = r.blocks(ball, lambda t, y=y, s=step: (0, y + 1.2 * math.sin(TAU * (1, 2, 4)[s - 1] * t), 0), size=lambda t, s=step: 1 + (0.02, 0.04, 0.08)[s - 1] * math.sin(TAU * (1, 2, 4)[s - 1] * t), late=0.0, pop=1.5, comes=(0, 40, 0))
+        p.only = step
+        k = big / 36
+        f = r.flat(W.star(D.HOT, 8, 7, 0.4), lambda t, y=y, big=big, k=k: (8 * k + 1.5 * math.sin(TAU * 5 * t), y + big * 0.53 + 16 * k + 1.5 * math.sin(TAU * 4 * t), 3), k=2.2, size=lambda t: 0.8 + 0.35 * math.sin(TAU * 7 * t), step=4, late=0.15)
+        f.only = step
     return r
 
 
@@ -809,8 +835,8 @@ def standing_arrows(body):
         turn = q_mul(q_axis("y", 250 + 40 * D.rnd(i, 202, -1, 1)), q_axis("x", -D.rnd(i, 203, 58, 78)))
 
         def one(node, sc, turn=turn, i=i):
-            arrow_parts(node, 60 + 8 * (i % 3), turn, 5)
-        p = r.blocks(one, still(x, -6, z), late=0.0, pop=1.0, comes=(-30, 130, 0), goes=(0, -40, 0), step=LOOP)
+            arrow_parts(node, 92 + 12 * (i % 3), turn, 8)
+        p = r.blocks(one, still(x, -8, z), late=0.0, pop=1.0, comes=(-30, 130, 0), goes=(0, -40, 0), step=LOOP)
         p.least = i // 2 + 1
     return r
 
@@ -884,7 +910,7 @@ WORN = {
     "ash": (ash, "feet", True), "slabs": (slabs, "feet", True), "fists": (fists, "feet", True), "dizzy": (dizzy, "head", False), "die": (die, "head", False), "cracked die": (cracked_die, "head", False),
     "plates": (plates, "feet", False), "bared": (bared, "body", False), "turned": (turned, "head", False), "wounds": (wounds, "feet", True), "face": (face, "feet", True), "mist": (mist, "feet", True),
     "stoneskin": (stoneskin, "feet", False), "ribbon": (ribbon, "feet", True), "trail": (trail, "feet", True), "nail": (nail, "feet", True), "copper": (copper, "body", False),
-    "deep burn": (deep_burn, "feet", True), "hearth": (hearth, "head", False), "petals": (petals, "feet", True),
+    "deep burn": (deep_burn, "feet", True), "hearth": (hearth, "head", False), "petals": (petals, "feet", True), "bomb": (bomb_worn, "head", False),
 }
 MOTES = {"ice": (shard, 420, 60, 0.6, 0.7, 0)}
 # what stands in rpg/forms.json by its own name: the model is Rpg_<rig's name>

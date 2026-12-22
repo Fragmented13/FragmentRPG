@@ -363,6 +363,12 @@ public final class Extras {
             if (y != null) to = y.clone();
             if (from == null || to == null) return;
             double df = to[0] - from[0], dr = to[1] - from[1], du = to[2] - from[2], far = Math.sqrt(df * df + dr * dr + du * du);
+            double past = far < 1e-6 ? 0 : look.past() / far;               // (what goes through both stands out behind each)
+            double[] from = {this.from[0] - df * past, this.from[1] - dr * past, this.from[2] - du * past};
+            df *= 1 + 2 * past;
+            dr *= 1 + 2 * past;
+            du *= 1 + 2 * past;
+            far *= 1 + 2 * past;
             int n = Math.max(2, Math.min(MOST, (int) Math.round(far / look.gap())));
             double there = Math.min(1, (now - born) / 200.0 + 0.001);       // it runs from the one to the other as it is made
             while (beads.size() < n) beads.add(new Object());
