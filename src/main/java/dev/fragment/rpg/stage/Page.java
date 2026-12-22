@@ -60,7 +60,7 @@ public sealed interface Page {
 
     /**
      * A thing to do. seat: the hero whose face it shows in place of a picture, or {@link #NOBODY}; say: what it does, in a sentence; price and
-     * its word; by: who rolls for it, or {@link #NOBODY}; open: it can be done now, or why not.
+     * its word; by: who rolls for it, or {@link #NOBODY}; open: it can be done now, or why not; closed with no reason, it is there to be read.
      */
     record Row(String picture, int seat, String name, String say, Price price, String word, int by, boolean open, String why) {
         public static Row of(String picture, String name, String say) {
@@ -79,6 +79,11 @@ public sealed interface Page {
         /** Whose die it is. */
         public Row by(int seat) {
             return new Row(picture, this.seat, name, say, price, word, seat, open, why);
+        }
+
+        /** There to be read: nothing to do about it. */
+        public Row shut() {
+            return new Row(picture, seat, name, say, price, word, by, false, null);
         }
 
         /** Open where there is no reason against it. */

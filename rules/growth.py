@@ -3758,7 +3758,7 @@ def faces(att, tgt, skl):
 
 def both_dice(u, s, t, c, f):
     """The die she did not keep flies as an arrow of its own, for half, at the same enemy (BOTH_DICE: on Steady; then on any
-    two dice; if both arrows hit, Steady's use comes back, once a turn)."""
+    two dice; if both arrows hit, Steady's use comes back, once a turn). It is the shot as it was cast: with a borrowed light."""
     w = own(u, "BOTH_DICE")
     if s["rings"] and u.gn.pop("next ring", None):
         u.gn["rings"] = min(3, u.gn.get("rings", 0) + 1)
@@ -3769,9 +3769,9 @@ def both_dice(u, s, t, c, f):
         return
     f.count("both dice")
     f.tell(u, card_of(u, "BOTH_DICE"), "the %d flies too" % c.other)
-    c2 = Cast(u, s, True)
+    c2 = Cast(u, c.s, True)
     c2.die = c.other
-    roll(u, dict(s, splash=0.0, rows=[], _at={}), tg[:1], 0.5, c2, f)
+    roll(u, dict(c.s, splash=0.0, rows=[], _at={}), tg[:1], 0.5, c2, f)
     if w >= 3 and u.steadied and c.hits and c2.hits and u.cp_uses < u.cp_max:
         u.cp_uses += 1
         f.tell(u, card_of(u, "BOTH_DICE"), "Steady is ready again")
@@ -3865,8 +3865,9 @@ def throw_potion(u, party, foes, state, f):
         p = M.most_hurt(low)
         restore(u, p, int(K["POTION"] * p.max_hp + 0.5), f, card_of(u, "THROW_POTION"))
     else:
-        f.tell(u, card_of(u, "THROW_POTION"), "a potion at %s" % prey[0].name)
-        roll(u, s, [max(prey, key=lambda e: (e.power + e.magic, -e.slot))], 1.0, Cast(u, s, True), f)
+        t = max(prey, key=lambda e: (e.power + e.magic, -e.slot))
+        f.tell(u, card_of(u, "THROW_POTION"), "a potion at %s" % t.name)
+        roll(u, s, [t], 1.0, Cast(u, s, True), f)
         whole(f)
     return True
 
@@ -4764,7 +4765,9 @@ def forced():
 
 def grow(u, g):
     """A hero's forms, cards and trophy put on it: g from the run's state (None: none yet), and the cards FORCE gives from
-    the start. Its moves, its numbers and its rows are made again."""
+    the start. Its moves, its numbers and its rows are made again; the Armour it has for standing in a front that had nobody
+    (FRONT_STAND) stays."""
+    stood = u.armour - M.ustat(u, "armour", u.base_armour)
     if u.grown is None:
         plain(u)
     g = g or {}
@@ -4775,6 +4778,7 @@ def grow(u, g):
     u.grown = {"forms": forms, "cards": cards, "trophy": g.get("trophy")}
     regrow(u)
     M.restat(u)
+    u.armour += stood
     most = u.cp_max
     u.cp_max = int(M.param(u, "POWER_USES")) if u.cp else 0
     u.cp_uses = min(u.cp_max, u.cp_uses + max(0, u.cp_max - most))

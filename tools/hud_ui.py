@@ -39,7 +39,7 @@ SHADE = "#000000(0.6)"
 
 PENNANTS, PARTY_ROWS, KEYS, FOES, SAY_LINES, WHY_LINES, MORE_LINES = 13, 4, 9, 9, 3, 5, 7
 STATUSES, FOE_STATUSES, CHARGES, INTENTS, POPS = 4, 4, 5, 9, 8
-PICKS, TABS, HELD, STATIONS, SAID, CHIPS, ROW_LINES, OTHER_LINES = 3, 6, 8, 9, 5, 6, 3, 3
+PICKS, TABS, HELD, STATIONS, SAID, CHIPS, ROW_LINES, OTHER_LINES, BIG_SAYS = 3, 6, 8, 9, 5, 6, 4, 4, 4
 
 
 # --------------------------------------------------------------------------------------------------- elements as they are
@@ -441,8 +441,8 @@ def big(i):
                  label(c + "From", at(m, y, w - 2 * m, 22), 17, GOLD, visible=False),
                  group(c + "Word", at(m, y + 22, 260, 40), bg=tex("Word_Strike"), visible=False), label(c + "Title", at(m, y + 20, w - 2 * m, 42), 30, NUM, visible=False),
                  *[group("%sP%d" % (c, k), at(w - m - 16 - 20 * (2 - k), y + 34, 16, 16), bg=tex("PipOff"), visible=False) for k in range(3)],
-                 *[runs("%sS%d" % (c, k), m, y + 72 + 30 * k, w - 2 * m, 30, BIG_SAY, BRIGHT) for k in range(SAY_LINES)],
-                 *[runs("%sW%d" % (c, k), m, y + 166 + 25 * k, w - 2 * m, 25, BIG_WHY, CALM, bold=False) for k in range(BIG_LINES)],
+                 *[runs("%sS%d" % (c, k), m, y + 72 + 30 * k, w - 2 * m, 30, BIG_SAY, BRIGHT) for k in range(BIG_SAYS)],
+                 *[runs("%sW%d" % (c, k), m, y + 196 + 25 * k, w - 2 * m, 25, BIG_WHY, CALM, bold=False) for k in range(BIG_LINES)],
                  fact(c + "Cost", m, "Drop", 20), fact(c + "Reach", 150, "Reach_One", 24), fact(c + "El", 280, "El_Fire", 24),
                  rule(c + "Rule", 18, 530, w - 36), *others,
                  group(c + "Veil", at(2, 2, w - 4, BIG_H - 4), bg="#06090f(0.44)", visible=False),
@@ -466,9 +466,9 @@ def pick():
                           label(v + "Name", at(-2, 84, TAB_W + 4, 24), 18, INK, "", "Center"), visible=False, piece=True))
     for i in range(HELD):
         h = "RpgH%d" % i
-        held.append(group(h, at(160 + 122 * i, 6, 118, 66), flat(h + "Pic", "Mini_Fireball", 36, 0, 40, 40),
-                          *[group("%sP%d" % (h, k), at(81, 26 - 13 * k, 12, 12), bg=tex("PipOff"), visible=False) for k in range(3)],
-                          label(h + "Name", at(0, 43, 118, 20), 16, DIM, "", "Center", shade=None, bold=False), visible=False))
+        held.append(group(h, at(160 + 136 * i, 6, 132, 66), flat(h + "Pic", "Mini_Fireball", 43, 0, 40, 40),
+                          *[group("%sP%d" % (h, k), at(88, 26 - 13 * k, 12, 12), bg=tex("PipOff"), visible=False) for k in range(3)],
+                          label(h + "Name", at(0, 43, 132, 20), 16, DIM, "", "Center", shade=None, bold=False), visible=False))
     halo = El("Sprite", "RpgHalo", at(W // 2 - 560, 566 - 560, 1120, 1120), ['TexturePath: %s;' % tex("Halo"), "Frame: (Width: %d, Height: %d, PerRow: %d, Count: %d);" % tuple(sheet),
                                                                               "FramesPerSecond: 12;", "Visible: false;"])
     return group("RpgPick", at(0, 0, right=0, bottom=0), *dims("RpgDim"),

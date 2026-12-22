@@ -90,7 +90,16 @@ final class PageScenes {
 
     /** A pick of cards as it could stand on the table: steps of the cards held, and what else the class has. */
     Page.Cards offer(String cls, int level, List<String> ids, Map<String, Integer> held, Map<String, String> forms) {
-        return pages.offer(hero(cls, level), 0, level, ids, held, forms, 1);
+        return pages.offer(hero(cls, level), 0, level, ids, held, forms, Pages.again(1, 1));
+    }
+
+    /** Every spell of a class that has forms, its Signature among them. */
+    List<String> spells(String cls) {
+        var d = data.hero(cls);
+        List<String> out = new ArrayList<>();
+        for (var l : d.kit) out.add(l.skill.name);
+        if (d.sig != null) out.add(d.sig.name);
+        return out.stream().filter(s -> !growth.formsOf(s).isEmpty()).toList();
     }
 
     /** The forms of a hero's spells that have none yet. */
@@ -104,6 +113,7 @@ final class PageScenes {
             List<String> f = growth.formsOf(s).stream().map(x -> x.id).toList();
             if (!f.isEmpty() && !taken.containsKey(s)) can.put(s, f);
         }
+        for (String s : List.copyOf(can.keySet())) if (can.size() > PageView.TABS && !s.equals(spell)) can.remove(s);          // (a hero carries five and the Signature)
         return pages.evolve(u, 0, level, can, spell, taken, held);
     }
 
@@ -186,6 +196,23 @@ final class PageScenes {
         return out;
     }
 
+    /** A journey at its first night with two of the band given something to do. */
+    static Journey evening(Rules k, RulesData d) {
+        for (long seed = 1; seed <= 40; seed++) {
+            SimTraveller t = new SimTraveller(k, d);
+            Journey j = JourneySim.journey(k, d, "coop", new Rng(seed), null);
+            while (j.step() != Journey.Step.NIGHT && j.step() != Journey.Step.OVER) j = t.step(j);
+            if (j.step() == Journey.Step.OVER) continue;
+            for (Journey.Station st : j.night().stations()) {
+                if (st.task() != Journey.Task.COOK && st.task() != Journey.Task.WATCH || !st.open()) continue;
+                int want = st.task() == Journey.Task.COOK ? 1 : 3;
+                if (j.night().free().stream().anyMatch(s -> s.seat() == want) && st.seats().stream().anyMatch(s -> s.seat() == want && s.may())) j.send(want, st.task());
+            }
+            if (j.night().done().size() == 2) return j;
+        }
+        throw new IllegalStateException("no night of forty with a pot and a watch");
+    }
+
     // ------------------------------------------------------------------------------------------------- the scenes
 
     List<HudScenes.Named> all() {
@@ -197,9 +224,8 @@ final class PageScenes {
         l.add(new HudScenes.Named("evolve_raised", page(evolve("Healer", 9, "Smite", Map.of("Mend", "Undo"), held("Radiance", 1, "Prism", 1)), 6, null, healer)));
         Asks[] found = new Asks[6];
         int[] raise = {1, -1, 0, 1, -1, 0};
-        String[] names = {"event", "helper", "shrine", "station", "road_out", "trader"};
+        String[] names = {"event", "helper", "shrine", "station", "beds", "trader"};
         List<Telling> tells = new ArrayList<>();
-        PageView.Evening[][] eve = new PageView.Evening[1][];
         for (long seed = 1; seed <= 40 && (java.util.Arrays.asList(found).contains(null) || tells.size() < 6); seed++) {
             walk(Rules.play(), data, seed, (j, a) -> {
                 switch (j.step()) {
@@ -218,9 +244,8 @@ final class PageScenes {
                     case NIGHT -> {
                         String title = ((Page.Rows) a.page()).title();
                         if (found[3] == null && title.equals("The training post") && a.choices().size() > 3) found[3] = a;
-                        if (found[4] == null && title.equals("The road out") && j.night().free().size() >= 1) {
+                        if (found[4] == null && title.equals("The beds")) {
                             found[4] = a;
-                            eve[0] = PageView.evenings(kit, look, j.night(), BAND.length, s -> NAMES[s]).toArray(new PageView.Evening[0]);
                         }
                         if (found[5] == null && title.equals("The trader")) found[5] = a;
                     }
@@ -233,7 +258,6 @@ final class PageScenes {
         for (int i = 0; i < found.length; i++) {
             if (found[i] == null) continue;
             UICommandBuilder cmd = page(found[i].page(), raise[i], null, band());
-            if (names[i].equals("road_out")) PageView.evenings(cmd, kit, java.util.Arrays.asList(eve[0]));
             l.add(new HudScenes.Named("page_" + names[i], cmd));
         }
         for (int i = 0; i < Math.min(5, tells.size()); i++) {
@@ -241,6 +265,13 @@ final class PageScenes {
             PageView.tell(cmd, kit, tells.get(i), 0, band());
             l.add(new HudScenes.Named("tell_" + tells.get(i).mood().name().toLowerCase(java.util.Locale.ROOT) + "_" + tells.get(i).faces().size(), cmd));
         }
+        Journey night = evening(Rules.play(), data);
+        UICommandBuilder who = page(Questions.dawn(night, new Silent()).page(), 0, null, band());
+        PageView.evenings(who, kit, PageView.evenings(kit, look, night.night(), BAND.length, s -> NAMES[s]));
+        l.add(new HudScenes.Named("page_night", who));
+        UICommandBuilder one = page(Questions.evening(night, new Silent(), night.night().free().getFirst().seat()).page(), 1, null, band());
+        PageView.evenings(one, kit, PageView.evenings(kit, look, night.night(), BAND.length, s -> NAMES[s]));
+        l.add(new HudScenes.Named("page_evening", one));
         UICommandBuilder rolls = start();
         PageView.tell(rolls, kit, tells.getFirst(), 13, band());
         l.add(new HudScenes.Named("tell_rolling", rolls));

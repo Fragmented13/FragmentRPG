@@ -3,7 +3,9 @@ package dev.fragment.rpg.foot;
 import dev.fragment.rpg.rules.Journey;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.IntFunction;
 import java.util.function.UnaryOperator;
 
@@ -21,16 +23,25 @@ public record Telling(int seat, List<Integer> faces, Mood mood, String who, Stri
     /** What the die's colour says: as good as it can be, as bad as it can be, or neither. */
     public enum Mood { PLAIN, BEST, WORST }
 
-    /** A thing won or lost. what: gold, food, potions, redraws, dice, level, health or flips; seat: whose, or -1 for the band's; by how much. */
-    public record Chip(String what, int seat, int by) {
+    /**
+     * A thing won or lost. what: gold, food, potions, redraws, dice, level, health or flips; seat: whose, or -1 for the band's; by how much;
+     * each: health or flips that more than one of them got, added up.
+     */
+    public record Chip(String what, int seat, int by, boolean each) {
+        public Chip(String what, int seat, int by) {
+            this(what, seat, by, false);
+        }
+
         /** "+30", "-6 health"; a level by its number. */
         public String text() {
             if (what.equals("level")) return "Level " + by;
-            return (by > 0 ? "+" : "") + by + (seat < 0 ? "" : what.equals("flips") && Math.abs(by) == 1 ? " flip" : " " + what);
+            if (what.equals("dice")) return (by > 0 ? "+" : "") + by + (Math.abs(by) == 1 ? " road die" : " road dice");
+            return (by > 0 ? "+" : "") + by + (seat < 0 && !each ? "" : what.equals("flips") && Math.abs(by) == 1 ? " flip" : " " + what);
         }
 
+        /** Good for the band. (The road's dice are not: each makes an enemy ahead stronger.) */
         public boolean gain() {
-            return by > 0;
+            return what.equals("dice") ? by < 0 : by > 0;
         }
     }
 
@@ -39,8 +50,17 @@ public record Telling(int seat, List<Integer> faces, Mood mood, String who, Stri
         return faces.isEmpty() ? 0 : faces.getFirst();
     }
 
-    /** A line is a word where it is this short. */
-    private static final int WORD = 28;
+    /** The longest first sentence that stands as a word of its own, where no die gives one. */
+    private static final int WORD = 38;
+
+    /**
+     * Whether it is worth the tablet: a die fell, or the band won something. All else (a first blow, a night's task, a ware bought) is a
+     * line on the ribbon, and the plates show whose health it was.
+     */
+    public boolean big() {
+        if (!faces.isEmpty()) return true;
+        return chips.stream().anyMatch(c -> c.seat() < 0 && c.gain() && !c.each() && !c.what().equals("dice")) && chips.stream().noneMatch(c -> c.what().equals("gold") && !c.gain());
+    }
 
     /** What a call told, or null where it told nothing to show. name: what a hero of the band is called; say: a line as it is read ({@link Questions#named}). */
     public static Telling of(Journey.Told t, IntFunction<String> name, UnaryOperator<String> say) {
@@ -62,8 +82,15 @@ public record Telling(int seat, List<Integer> faces, Mood mood, String who, Stri
             who = name.apply(d.seat()) + (faces.size() > 1 ? " rolls two dice" : " rolls") + (d.help() > 0 ? ", with help" : "");
             needs = Math.max(0, d.needs() - d.bonus());
             if (d.needs() > 0) sum = (d.help() > 0 ? d.kept() + " + " + d.help() + " = " + (d.kept() + d.help()) : "Rolled " + d.kept()) + ", needed " + needs;
-        } else if (!lines.isEmpty() && lines.getFirst().length() <= WORD) {
-            word = lines.removeFirst();
+        } else if (!lines.isEmpty()) {
+            String first = String.join(" ", lines);
+            int end = first.indexOf(". ");
+            String head = end < 0 ? first : first.substring(0, end + 1);
+            if (head.length() <= WORD) {
+                word = head;
+                lines.clear();
+                if (head.length() < first.length()) lines.add(first.substring(head.length()).strip());
+            }
         }
         Mood mood = d == null ? Mood.PLAIN : switch (d.degree()) {
             case "crit", "rich" -> Mood.BEST;
@@ -89,20 +116,26 @@ public record Telling(int seat, List<Integer> faces, Mood mood, String who, Stri
         };
     }
 
-    /** The numbers that changed, what the band shares first; what only a place counts is left out. */
+    /** The numbers that changed, what the band shares first; health and flips by hero, or in one where several got some; what only a place counts is left out. */
     private static List<Chip> chips(List<Journey.Change> changes) {
-        List<Chip> band = new ArrayList<>(), own = new ArrayList<>();
+        List<Chip> out = new ArrayList<>();
+        Map<String, List<Chip>> own = new LinkedHashMap<>();
         for (Journey.Change c : changes) {
             int by = c.to() - c.from();
             if (by == 0) continue;
+            String what = c.what().name().toLowerCase(java.util.Locale.ROOT);
             switch (c.what()) {
-                case GOLD, FOOD, POTIONS, REDRAWS, DICE -> band.add(new Chip(c.what().name().toLowerCase(java.util.Locale.ROOT), -1, by));
-                case LEVEL -> band.add(new Chip("level", -1, c.to()));
-                case HEALTH, FLIPS -> own.add(new Chip(c.what().name().toLowerCase(java.util.Locale.ROOT), c.seat(), by));
+                case GOLD, FOOD, POTIONS, REDRAWS, DICE -> out.add(new Chip(what, -1, by));
+                case LEVEL -> out.add(new Chip(what, -1, c.to()));
+                case HEALTH, FLIPS -> own.computeIfAbsent(what, x -> new ArrayList<>()).add(new Chip(what, c.seat(), by));
                 default -> { }
             }
         }
-        band.addAll(own);
-        return List.copyOf(band);
+        for (Map.Entry<String, List<Chip>> e : own.entrySet()) {
+            int sum = e.getValue().stream().mapToInt(Chip::by).sum();
+            if (e.getValue().size() == 1) out.add(e.getValue().getFirst());
+            else if (sum != 0) out.add(new Chip(e.getKey(), -1, sum, true));
+        }
+        return List.copyOf(out);
     }
 }

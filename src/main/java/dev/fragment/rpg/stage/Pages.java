@@ -34,18 +34,18 @@ public final class Pages {
     }
 
     /**
-     * The cards on the table. ids: the cards; held: the steps the hero has of its cards; forms: spell to the form it has taken; looks: how
-     * often the cards may still be turned over for others in this land.
+     * The cards on the table. ids: the cards; held: the steps the hero has of its cards; forms: spell to the form it has taken; again: what
+     * the button that turns them over for others says ({@link #again}), or null where the band has no look left.
      */
-    public Page.Cards offer(Unit u, int seat, int level, List<String> ids, Map<String, Integer> held, Map<String, String> forms, int looks) {
+    public Page.Cards offer(Unit u, int seat, int level, List<String> ids, Map<String, Integer> held, Map<String, String> forms, String again) {
         List<Page.Big> cards = new ArrayList<>();
         for (String id : ids) cards.add(card(u, id, held, forms));
-        return new Page.Cards(seat, level, PICK, List.of(), -1, cards, looks > 0 ? again(looks) : null, held(held), CHOOSE);
+        return new Page.Cards(seat, level, PICK, List.of(), -1, cards, again, held(held), CHOOSE);
     }
 
-    /** The button that turns the cards over: "Look again: 1 left in this land". */
-    static String again(int looks) {
-        return "Look again: " + looks + " left in this land";
+    /** The button that turns the cards over for others: the land's own look costs nothing, after it a torn page each; null for none left. */
+    public static String again(int own, int left) {
+        return left <= 0 ? null : own > 0 ? "Look again, once in this land" : "Look again for a torn page (" + left + " left)";
     }
 
     /** A card as it would be taken now: the step it gives, large; small, the steps the hero has of it and the ones still to come. */
@@ -76,7 +76,12 @@ public final class Pages {
     }
 
     private static boolean has(Unit u, String spell) {
-        return u.def.sig != null && u.def.sig.name.equals(spell) || u.def.kit.stream().anyMatch(l -> l.skill.name.equals(spell) && l.level <= u.level);
+        return u.sig != null && u.sig.name.equals(spell) || u.kit.stream().anyMatch(s -> s.name.equals(spell));
+    }
+
+    /** What a step of a card does for this hero, as it is read. */
+    public String step(Unit u, String id, int to, Map<String, Integer> held, Map<String, String> forms) {
+        return Words.plain(words.marked(k, u, changed(u, growth.card(id), held, forms), words.step(id, to)));
     }
 
     /** The hero's own move a card's numbers are read from: the spell it is on, in the form it has now; null: the hero's own numbers. */

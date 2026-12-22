@@ -495,8 +495,55 @@ Group #RpgPick {
         }
       }
 
+      Group #RpgC0S3 {
+        Anchor: (Left: 24, Top: 430, Width: 392, Height: 30);
+        LayoutMode: Left;
+        Visible: false;
+
+        Label #RpgC0S3A {
+          Style: (FontSize: 23, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+          Text: "";
+        }
+
+        Group {
+          Anchor: (Width: 6, Height: 30);
+        }
+
+        Label #RpgC0S3B {
+          Style: (FontSize: 23, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+          Text: "";
+        }
+
+        Group {
+          Anchor: (Width: 6, Height: 30);
+        }
+
+        Label #RpgC0S3C {
+          Style: (FontSize: 23, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+          Text: "";
+        }
+
+        Group {
+          Anchor: (Width: 6, Height: 30);
+        }
+
+        Label #RpgC0S3D {
+          Style: (FontSize: 23, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+          Text: "";
+        }
+
+        Group {
+          Anchor: (Width: 6, Height: 30);
+        }
+
+        Label #RpgC0S3E {
+          Style: (FontSize: 23, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+          Text: "";
+        }
+      }
+
       Group #RpgC0W0 {
-        Anchor: (Left: 24, Top: 434, Width: 392, Height: 25);
+        Anchor: (Left: 24, Top: 464, Width: 392, Height: 25);
         LayoutMode: Left;
         Visible: false;
 
@@ -543,7 +590,7 @@ Group #RpgPick {
       }
 
       Group #RpgC0W1 {
-        Anchor: (Left: 24, Top: 459, Width: 392, Height: 25);
+        Anchor: (Left: 24, Top: 489, Width: 392, Height: 25);
         LayoutMode: Left;
         Visible: false;
 
@@ -590,7 +637,7 @@ Group #RpgPick {
       }
 
       Group #RpgC0W2 {
-        Anchor: (Left: 24, Top: 484, Width: 392, Height: 25);
+        Anchor: (Left: 24, Top: 514, Width: 392, Height: 25);
         LayoutMode: Left;
         Visible: false;
 
@@ -637,7 +684,7 @@ Group #RpgPick {
       }
 
       Group #RpgC0W3 {
-        Anchor: (Left: 24, Top: 509, Width: 392, Height: 25);
+        Anchor: (Left: 24, Top: 539, Width: 392, Height: 25);
         LayoutMode: Left;
         Visible: false;
 
@@ -684,7 +731,7 @@ Group #RpgPick {
       }
 
       Group #RpgC0W4 {
-        Anchor: (Left: 24, Top: 534, Width: 392, Height: 25);
+        Anchor: (Left: 24, Top: 564, Width: 392, Height: 25);
         LayoutMode: Left;
         Visible: false;
 
@@ -731,7 +778,7 @@ Group #RpgPick {
       }
 
       Group #RpgC0W5 {
-        Anchor: (Left: 24, Top: 559, Width: 392, Height: 25);
+        Anchor: (Left: 24, Top: 589, Width: 392, Height: 25);
         LayoutMode: Left;
         Visible: false;
 
@@ -864,6 +911,13 @@ Group #RpgPick {
           Text: "";
           Visible: false;
         }
+
+        Label #RpgC0N0L3 {
+          Anchor: (Left: 64, Top: 66, Width: 328, Height: 22);
+          Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+          Text: "";
+          Visible: false;
+        }
       }
 
       Group #RpgC0N1 {
@@ -893,6 +947,13 @@ Group #RpgPick {
 
         Label #RpgC0N1L2 {
           Anchor: (Left: 64, Top: 44, Width: 328, Height: 22);
+          Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+          Text: "";
+          Visible: false;
+        }
+
+        Label #RpgC0N1L3 {
+          Anchor: (Left: 64, Top: 66, Width: 328, Height: 22);
           Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
           Text: "";
           Visible: false;
@@ -1138,8 +1199,55 @@ Group #RpgPick {
         }
       }
 
+      Group #RpgC1S3 {
+        Anchor: (Left: 24, Top: 430, Width: 392, Height: 30);
+        LayoutMode: Left;
+        Visible: false;
+
+        Label #RpgC1S3A {
+          Style: (FontSize: 23, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+          Text: "";
+        }
+
+        Group {
+          Anchor: (Width: 6, Height: 30);
+        }
+
+        Label #RpgC1S3B {
+          Style: (FontSize: 23, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+          Text: "";
+        }
+
+        Group {
+          Anchor: (Width: 6, Height: 30);
+        }
+
+        Label #RpgC1S3C {
+          Style: (FontSize: 23, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+          Text: "";
+        }
+
+        Group {
+          Anchor: (Width: 6, Height: 30);
+        }
+
+        Label #RpgC1S3D {
+          Style: (FontSize: 23, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+          Text: "";
+        }
+
+        Group {
+          Anchor: (Width: 6, Height: 30);
+        }
+
+        Label #RpgC1S3E {
+          Style: (FontSize: 23, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+          Text: "";
+        }
+      }
+
       Group #RpgC1W0 {
-        Anchor: (Left: 24, Top: 434, Width: 392, Height: 25);
+        Anchor: (Left: 24, Top: 464, Width: 392, Height: 25);
         LayoutMode: Left;
         Visible: false;
 
@@ -1186,7 +1294,7 @@ Group #RpgPick {
       }
 
       Group #RpgC1W1 {
-        Anchor: (Left: 24, Top: 459, Width: 392, Height: 25);
+        Anchor: (Left: 24, Top: 489, Width: 392, Height: 25);
         LayoutMode: Left;
         Visible: false;
 
@@ -1233,7 +1341,7 @@ Group #RpgPick {
       }
 
       Group #RpgC1W2 {
-        Anchor: (Left: 24, Top: 484, Width: 392, Height: 25);
+        Anchor: (Left: 24, Top: 514, Width: 392, Height: 25);
         LayoutMode: Left;
         Visible: false;
 
@@ -1280,7 +1388,7 @@ Group #RpgPick {
       }
 
       Group #RpgC1W3 {
-        Anchor: (Left: 24, Top: 509, Width: 392, Height: 25);
+        Anchor: (Left: 24, Top: 539, Width: 392, Height: 25);
         LayoutMode: Left;
         Visible: false;
 
@@ -1327,7 +1435,7 @@ Group #RpgPick {
       }
 
       Group #RpgC1W4 {
-        Anchor: (Left: 24, Top: 534, Width: 392, Height: 25);
+        Anchor: (Left: 24, Top: 564, Width: 392, Height: 25);
         LayoutMode: Left;
         Visible: false;
 
@@ -1374,7 +1482,7 @@ Group #RpgPick {
       }
 
       Group #RpgC1W5 {
-        Anchor: (Left: 24, Top: 559, Width: 392, Height: 25);
+        Anchor: (Left: 24, Top: 589, Width: 392, Height: 25);
         LayoutMode: Left;
         Visible: false;
 
@@ -1507,6 +1615,13 @@ Group #RpgPick {
           Text: "";
           Visible: false;
         }
+
+        Label #RpgC1N0L3 {
+          Anchor: (Left: 64, Top: 66, Width: 328, Height: 22);
+          Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+          Text: "";
+          Visible: false;
+        }
       }
 
       Group #RpgC1N1 {
@@ -1536,6 +1651,13 @@ Group #RpgPick {
 
         Label #RpgC1N1L2 {
           Anchor: (Left: 64, Top: 44, Width: 328, Height: 22);
+          Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+          Text: "";
+          Visible: false;
+        }
+
+        Label #RpgC1N1L3 {
+          Anchor: (Left: 64, Top: 66, Width: 328, Height: 22);
           Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
           Text: "";
           Visible: false;
@@ -1781,8 +1903,55 @@ Group #RpgPick {
         }
       }
 
+      Group #RpgC2S3 {
+        Anchor: (Left: 24, Top: 430, Width: 392, Height: 30);
+        LayoutMode: Left;
+        Visible: false;
+
+        Label #RpgC2S3A {
+          Style: (FontSize: 23, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+          Text: "";
+        }
+
+        Group {
+          Anchor: (Width: 6, Height: 30);
+        }
+
+        Label #RpgC2S3B {
+          Style: (FontSize: 23, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+          Text: "";
+        }
+
+        Group {
+          Anchor: (Width: 6, Height: 30);
+        }
+
+        Label #RpgC2S3C {
+          Style: (FontSize: 23, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+          Text: "";
+        }
+
+        Group {
+          Anchor: (Width: 6, Height: 30);
+        }
+
+        Label #RpgC2S3D {
+          Style: (FontSize: 23, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+          Text: "";
+        }
+
+        Group {
+          Anchor: (Width: 6, Height: 30);
+        }
+
+        Label #RpgC2S3E {
+          Style: (FontSize: 23, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+          Text: "";
+        }
+      }
+
       Group #RpgC2W0 {
-        Anchor: (Left: 24, Top: 434, Width: 392, Height: 25);
+        Anchor: (Left: 24, Top: 464, Width: 392, Height: 25);
         LayoutMode: Left;
         Visible: false;
 
@@ -1829,7 +1998,7 @@ Group #RpgPick {
       }
 
       Group #RpgC2W1 {
-        Anchor: (Left: 24, Top: 459, Width: 392, Height: 25);
+        Anchor: (Left: 24, Top: 489, Width: 392, Height: 25);
         LayoutMode: Left;
         Visible: false;
 
@@ -1876,7 +2045,7 @@ Group #RpgPick {
       }
 
       Group #RpgC2W2 {
-        Anchor: (Left: 24, Top: 484, Width: 392, Height: 25);
+        Anchor: (Left: 24, Top: 514, Width: 392, Height: 25);
         LayoutMode: Left;
         Visible: false;
 
@@ -1923,7 +2092,7 @@ Group #RpgPick {
       }
 
       Group #RpgC2W3 {
-        Anchor: (Left: 24, Top: 509, Width: 392, Height: 25);
+        Anchor: (Left: 24, Top: 539, Width: 392, Height: 25);
         LayoutMode: Left;
         Visible: false;
 
@@ -1970,7 +2139,7 @@ Group #RpgPick {
       }
 
       Group #RpgC2W4 {
-        Anchor: (Left: 24, Top: 534, Width: 392, Height: 25);
+        Anchor: (Left: 24, Top: 564, Width: 392, Height: 25);
         LayoutMode: Left;
         Visible: false;
 
@@ -2017,7 +2186,7 @@ Group #RpgPick {
       }
 
       Group #RpgC2W5 {
-        Anchor: (Left: 24, Top: 559, Width: 392, Height: 25);
+        Anchor: (Left: 24, Top: 589, Width: 392, Height: 25);
         LayoutMode: Left;
         Visible: false;
 
@@ -2150,6 +2319,13 @@ Group #RpgPick {
           Text: "";
           Visible: false;
         }
+
+        Label #RpgC2N0L3 {
+          Anchor: (Left: 64, Top: 66, Width: 328, Height: 22);
+          Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+          Text: "";
+          Visible: false;
+        }
       }
 
       Group #RpgC2N1 {
@@ -2179,6 +2355,13 @@ Group #RpgPick {
 
         Label #RpgC2N1L2 {
           Anchor: (Left: 64, Top: 44, Width: 328, Height: 22);
+          Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+          Text: "";
+          Visible: false;
+        }
+
+        Label #RpgC2N1L3 {
+          Anchor: (Left: 64, Top: 66, Width: 328, Height: 22);
           Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
           Text: "";
           Visible: false;
@@ -2237,280 +2420,280 @@ Group #RpgPick {
       }
 
       Group #RpgH0 {
-        Anchor: (Left: 160, Top: 6, Width: 118, Height: 66);
+        Anchor: (Left: 160, Top: 6, Width: 132, Height: 66);
         LayoutMode: Full;
         Visible: false;
 
         Group #RpgH0Pic {
-          Anchor: (Left: 36, Top: 0, Width: 40, Height: 40);
+          Anchor: (Left: 43, Top: 0, Width: 40, Height: 40);
           Background: "Kit/Mini_Fireball.png";
         }
 
         Group #RpgH0P0 {
-          Anchor: (Left: 81, Top: 26, Width: 12, Height: 12);
+          Anchor: (Left: 88, Top: 26, Width: 12, Height: 12);
           Background: "Kit/PipOff.png";
           Visible: false;
         }
 
         Group #RpgH0P1 {
-          Anchor: (Left: 81, Top: 13, Width: 12, Height: 12);
+          Anchor: (Left: 88, Top: 13, Width: 12, Height: 12);
           Background: "Kit/PipOff.png";
           Visible: false;
         }
 
         Group #RpgH0P2 {
-          Anchor: (Left: 81, Top: 0, Width: 12, Height: 12);
+          Anchor: (Left: 88, Top: 0, Width: 12, Height: 12);
           Background: "Kit/PipOff.png";
           Visible: false;
         }
 
         Label #RpgH0Name {
-          Anchor: (Left: 0, Top: 43, Width: 118, Height: 20);
+          Anchor: (Left: 0, Top: 43, Width: 132, Height: 20);
           Style: (FontSize: 16, TextColor: #a4aec0, HorizontalAlignment: Center, VerticalAlignment: Center);
           Text: "";
         }
       }
 
       Group #RpgH1 {
-        Anchor: (Left: 282, Top: 6, Width: 118, Height: 66);
+        Anchor: (Left: 296, Top: 6, Width: 132, Height: 66);
         LayoutMode: Full;
         Visible: false;
 
         Group #RpgH1Pic {
-          Anchor: (Left: 36, Top: 0, Width: 40, Height: 40);
+          Anchor: (Left: 43, Top: 0, Width: 40, Height: 40);
           Background: "Kit/Mini_Fireball.png";
         }
 
         Group #RpgH1P0 {
-          Anchor: (Left: 81, Top: 26, Width: 12, Height: 12);
+          Anchor: (Left: 88, Top: 26, Width: 12, Height: 12);
           Background: "Kit/PipOff.png";
           Visible: false;
         }
 
         Group #RpgH1P1 {
-          Anchor: (Left: 81, Top: 13, Width: 12, Height: 12);
+          Anchor: (Left: 88, Top: 13, Width: 12, Height: 12);
           Background: "Kit/PipOff.png";
           Visible: false;
         }
 
         Group #RpgH1P2 {
-          Anchor: (Left: 81, Top: 0, Width: 12, Height: 12);
+          Anchor: (Left: 88, Top: 0, Width: 12, Height: 12);
           Background: "Kit/PipOff.png";
           Visible: false;
         }
 
         Label #RpgH1Name {
-          Anchor: (Left: 0, Top: 43, Width: 118, Height: 20);
+          Anchor: (Left: 0, Top: 43, Width: 132, Height: 20);
           Style: (FontSize: 16, TextColor: #a4aec0, HorizontalAlignment: Center, VerticalAlignment: Center);
           Text: "";
         }
       }
 
       Group #RpgH2 {
-        Anchor: (Left: 404, Top: 6, Width: 118, Height: 66);
+        Anchor: (Left: 432, Top: 6, Width: 132, Height: 66);
         LayoutMode: Full;
         Visible: false;
 
         Group #RpgH2Pic {
-          Anchor: (Left: 36, Top: 0, Width: 40, Height: 40);
+          Anchor: (Left: 43, Top: 0, Width: 40, Height: 40);
           Background: "Kit/Mini_Fireball.png";
         }
 
         Group #RpgH2P0 {
-          Anchor: (Left: 81, Top: 26, Width: 12, Height: 12);
+          Anchor: (Left: 88, Top: 26, Width: 12, Height: 12);
           Background: "Kit/PipOff.png";
           Visible: false;
         }
 
         Group #RpgH2P1 {
-          Anchor: (Left: 81, Top: 13, Width: 12, Height: 12);
+          Anchor: (Left: 88, Top: 13, Width: 12, Height: 12);
           Background: "Kit/PipOff.png";
           Visible: false;
         }
 
         Group #RpgH2P2 {
-          Anchor: (Left: 81, Top: 0, Width: 12, Height: 12);
+          Anchor: (Left: 88, Top: 0, Width: 12, Height: 12);
           Background: "Kit/PipOff.png";
           Visible: false;
         }
 
         Label #RpgH2Name {
-          Anchor: (Left: 0, Top: 43, Width: 118, Height: 20);
+          Anchor: (Left: 0, Top: 43, Width: 132, Height: 20);
           Style: (FontSize: 16, TextColor: #a4aec0, HorizontalAlignment: Center, VerticalAlignment: Center);
           Text: "";
         }
       }
 
       Group #RpgH3 {
-        Anchor: (Left: 526, Top: 6, Width: 118, Height: 66);
+        Anchor: (Left: 568, Top: 6, Width: 132, Height: 66);
         LayoutMode: Full;
         Visible: false;
 
         Group #RpgH3Pic {
-          Anchor: (Left: 36, Top: 0, Width: 40, Height: 40);
+          Anchor: (Left: 43, Top: 0, Width: 40, Height: 40);
           Background: "Kit/Mini_Fireball.png";
         }
 
         Group #RpgH3P0 {
-          Anchor: (Left: 81, Top: 26, Width: 12, Height: 12);
+          Anchor: (Left: 88, Top: 26, Width: 12, Height: 12);
           Background: "Kit/PipOff.png";
           Visible: false;
         }
 
         Group #RpgH3P1 {
-          Anchor: (Left: 81, Top: 13, Width: 12, Height: 12);
+          Anchor: (Left: 88, Top: 13, Width: 12, Height: 12);
           Background: "Kit/PipOff.png";
           Visible: false;
         }
 
         Group #RpgH3P2 {
-          Anchor: (Left: 81, Top: 0, Width: 12, Height: 12);
+          Anchor: (Left: 88, Top: 0, Width: 12, Height: 12);
           Background: "Kit/PipOff.png";
           Visible: false;
         }
 
         Label #RpgH3Name {
-          Anchor: (Left: 0, Top: 43, Width: 118, Height: 20);
+          Anchor: (Left: 0, Top: 43, Width: 132, Height: 20);
           Style: (FontSize: 16, TextColor: #a4aec0, HorizontalAlignment: Center, VerticalAlignment: Center);
           Text: "";
         }
       }
 
       Group #RpgH4 {
-        Anchor: (Left: 648, Top: 6, Width: 118, Height: 66);
+        Anchor: (Left: 704, Top: 6, Width: 132, Height: 66);
         LayoutMode: Full;
         Visible: false;
 
         Group #RpgH4Pic {
-          Anchor: (Left: 36, Top: 0, Width: 40, Height: 40);
+          Anchor: (Left: 43, Top: 0, Width: 40, Height: 40);
           Background: "Kit/Mini_Fireball.png";
         }
 
         Group #RpgH4P0 {
-          Anchor: (Left: 81, Top: 26, Width: 12, Height: 12);
+          Anchor: (Left: 88, Top: 26, Width: 12, Height: 12);
           Background: "Kit/PipOff.png";
           Visible: false;
         }
 
         Group #RpgH4P1 {
-          Anchor: (Left: 81, Top: 13, Width: 12, Height: 12);
+          Anchor: (Left: 88, Top: 13, Width: 12, Height: 12);
           Background: "Kit/PipOff.png";
           Visible: false;
         }
 
         Group #RpgH4P2 {
-          Anchor: (Left: 81, Top: 0, Width: 12, Height: 12);
+          Anchor: (Left: 88, Top: 0, Width: 12, Height: 12);
           Background: "Kit/PipOff.png";
           Visible: false;
         }
 
         Label #RpgH4Name {
-          Anchor: (Left: 0, Top: 43, Width: 118, Height: 20);
+          Anchor: (Left: 0, Top: 43, Width: 132, Height: 20);
           Style: (FontSize: 16, TextColor: #a4aec0, HorizontalAlignment: Center, VerticalAlignment: Center);
           Text: "";
         }
       }
 
       Group #RpgH5 {
-        Anchor: (Left: 770, Top: 6, Width: 118, Height: 66);
+        Anchor: (Left: 840, Top: 6, Width: 132, Height: 66);
         LayoutMode: Full;
         Visible: false;
 
         Group #RpgH5Pic {
-          Anchor: (Left: 36, Top: 0, Width: 40, Height: 40);
+          Anchor: (Left: 43, Top: 0, Width: 40, Height: 40);
           Background: "Kit/Mini_Fireball.png";
         }
 
         Group #RpgH5P0 {
-          Anchor: (Left: 81, Top: 26, Width: 12, Height: 12);
+          Anchor: (Left: 88, Top: 26, Width: 12, Height: 12);
           Background: "Kit/PipOff.png";
           Visible: false;
         }
 
         Group #RpgH5P1 {
-          Anchor: (Left: 81, Top: 13, Width: 12, Height: 12);
+          Anchor: (Left: 88, Top: 13, Width: 12, Height: 12);
           Background: "Kit/PipOff.png";
           Visible: false;
         }
 
         Group #RpgH5P2 {
-          Anchor: (Left: 81, Top: 0, Width: 12, Height: 12);
+          Anchor: (Left: 88, Top: 0, Width: 12, Height: 12);
           Background: "Kit/PipOff.png";
           Visible: false;
         }
 
         Label #RpgH5Name {
-          Anchor: (Left: 0, Top: 43, Width: 118, Height: 20);
+          Anchor: (Left: 0, Top: 43, Width: 132, Height: 20);
           Style: (FontSize: 16, TextColor: #a4aec0, HorizontalAlignment: Center, VerticalAlignment: Center);
           Text: "";
         }
       }
 
       Group #RpgH6 {
-        Anchor: (Left: 892, Top: 6, Width: 118, Height: 66);
+        Anchor: (Left: 976, Top: 6, Width: 132, Height: 66);
         LayoutMode: Full;
         Visible: false;
 
         Group #RpgH6Pic {
-          Anchor: (Left: 36, Top: 0, Width: 40, Height: 40);
+          Anchor: (Left: 43, Top: 0, Width: 40, Height: 40);
           Background: "Kit/Mini_Fireball.png";
         }
 
         Group #RpgH6P0 {
-          Anchor: (Left: 81, Top: 26, Width: 12, Height: 12);
+          Anchor: (Left: 88, Top: 26, Width: 12, Height: 12);
           Background: "Kit/PipOff.png";
           Visible: false;
         }
 
         Group #RpgH6P1 {
-          Anchor: (Left: 81, Top: 13, Width: 12, Height: 12);
+          Anchor: (Left: 88, Top: 13, Width: 12, Height: 12);
           Background: "Kit/PipOff.png";
           Visible: false;
         }
 
         Group #RpgH6P2 {
-          Anchor: (Left: 81, Top: 0, Width: 12, Height: 12);
+          Anchor: (Left: 88, Top: 0, Width: 12, Height: 12);
           Background: "Kit/PipOff.png";
           Visible: false;
         }
 
         Label #RpgH6Name {
-          Anchor: (Left: 0, Top: 43, Width: 118, Height: 20);
+          Anchor: (Left: 0, Top: 43, Width: 132, Height: 20);
           Style: (FontSize: 16, TextColor: #a4aec0, HorizontalAlignment: Center, VerticalAlignment: Center);
           Text: "";
         }
       }
 
       Group #RpgH7 {
-        Anchor: (Left: 1014, Top: 6, Width: 118, Height: 66);
+        Anchor: (Left: 1112, Top: 6, Width: 132, Height: 66);
         LayoutMode: Full;
         Visible: false;
 
         Group #RpgH7Pic {
-          Anchor: (Left: 36, Top: 0, Width: 40, Height: 40);
+          Anchor: (Left: 43, Top: 0, Width: 40, Height: 40);
           Background: "Kit/Mini_Fireball.png";
         }
 
         Group #RpgH7P0 {
-          Anchor: (Left: 81, Top: 26, Width: 12, Height: 12);
+          Anchor: (Left: 88, Top: 26, Width: 12, Height: 12);
           Background: "Kit/PipOff.png";
           Visible: false;
         }
 
         Group #RpgH7P1 {
-          Anchor: (Left: 81, Top: 13, Width: 12, Height: 12);
+          Anchor: (Left: 88, Top: 13, Width: 12, Height: 12);
           Background: "Kit/PipOff.png";
           Visible: false;
         }
 
         Group #RpgH7P2 {
-          Anchor: (Left: 81, Top: 0, Width: 12, Height: 12);
+          Anchor: (Left: 88, Top: 0, Width: 12, Height: 12);
           Background: "Kit/PipOff.png";
           Visible: false;
         }
 
         Label #RpgH7Name {
-          Anchor: (Left: 0, Top: 43, Width: 118, Height: 20);
+          Anchor: (Left: 0, Top: 43, Width: 132, Height: 20);
           Style: (FontSize: 16, TextColor: #a4aec0, HorizontalAlignment: Center, VerticalAlignment: Center);
           Text: "";
         }

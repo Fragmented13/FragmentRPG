@@ -1,6 +1,7 @@
 package dev.fragment.rpg.world;
 
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
+import dev.fragment.rpg.foot.Questions;
 import dev.fragment.rpg.foot.Telling;
 import dev.fragment.rpg.rules.Journey;
 import dev.fragment.rpg.rules.Skill;
@@ -34,7 +35,7 @@ final class PageView {
     /** The sizes the texts are set at and how high their lines are (tools/hud_ui.py). */
     static final int SAY_PX = 23, SAY_LINE = 30, WHY_PX = 19, WHY_LINE = 25, OTHER_PX = 17, OTHER_LINE = 22, ROW_PX = 17, ROW_LINE = 23, SAID_PX = 18, SAID_LINE = 25;
     /** How many of each the markup has. */
-    static final int PICKS = 3, TABS = 6, HELD = 8, ROWS = 9, SAYS = 3, WHYS = 6, OTHERS = 2, OTHER_LINES = 3, SAID = 5, ROW_LINES = 3, PIPS = 3, DIMS = 3;
+    static final int PICKS = 3, TABS = 6, HELD = 8, ROWS = 9, SAYS = 4, WHYS = 6, OTHERS = 2, OTHER_LINES = 4, SAID = 5, ROW_LINES = 4, PIPS = 3, DIMS = 3;
     /** How far a raised card stands up. */
     static final int UP = 12;
 
@@ -46,6 +47,7 @@ final class PageView {
     static void draw(UICommandBuilder cmd, Kit kit, Look look, Page page, int raised, String note, IntFunction<Seat> seats) {
         BattleHud.show(cmd, "#RpgPick", page instanceof Page.Cards);
         BattleHud.show(cmd, "#RpgStn", page instanceof Page.Rows);
+        BattleHud.show(cmd, "#RpgParty", !(page instanceof Page.Cards));        // (behind large cards the four plates would only be in the way)
         switch (page) {
             case Page.Cards c -> cards(cmd, kit, look, c, raised, note, seats);
             case Page.Rows r -> rows(cmd, kit, look, r, raised, note, seats);
@@ -56,6 +58,7 @@ final class PageView {
     static void hide(UICommandBuilder cmd) {
         BattleHud.show(cmd, "#RpgPick", false);
         BattleHud.show(cmd, "#RpgStn", false);
+        BattleHud.show(cmd, "#RpgParty", true);
     }
 
     /** Where each choice of a page lies on a screen of 1920 by 1080, in the order of the question's choices: {left, top, width, height}. */
@@ -64,6 +67,30 @@ final class PageView {
             case Page.Cards c -> new Table(kit, c).rects();
             case Page.Rows r -> new Sheet(kit, r).rects();
         };
+    }
+
+    /** What of a page there is no room for: a text of more lines than the markup has, more parts than it holds. Empty for every page there is (PageTest). */
+    static List<String> cut(Kit kit, Page page) {
+        List<String> out = new ArrayList<>();
+        switch (page) {
+            case Page.Cards c -> {
+                Table t = new Table(kit, c);
+                if (c.cards().size() > PICKS || c.tabs().size() > TABS || c.held().size() > HELD) out.add(c.title() + ": " + c.tabs().size() + " spells, " + c.cards().size() + " cards, " + c.held().size() + " held");
+                for (int i = 0; i < c.cards().size(); i++) {
+                    String who = c.cards().get(i).name();
+                    if (t.says.get(i).size() > SAYS) out.add(who + ": its first sentence takes " + t.says.get(i).size() + " lines");
+                    if (t.whys.get(i).size() > WHYS) out.add(who + ": what explains it takes " + t.whys.get(i).size() + " lines");
+                    if (t.others.get(i).size() > OTHERS || t.others.get(i).stream().anyMatch(l -> l.size() > OTHER_LINES)) out.add(who + ": its other steps take " + t.others.get(i).stream().map(List::size).toList() + " lines");
+                }
+            }
+            case Page.Rows r -> {
+                Sheet t = new Sheet(kit, r);
+                if (r.rows().size() > ROWS) out.add(r.title() + ": " + r.rows().size() + " rows");
+                if (t.says.size() > SAID) out.add(r.title() + ": what is said takes " + t.says.size() + " lines");
+                for (int i = 0; i < t.lines.size(); i++) if (t.lines.get(i).size() > ROW_LINES) out.add(r.title() + ", " + r.rows().get(i).name() + ": " + t.lines.get(i).size() + " lines");
+            }
+        }
+        return out;
     }
 
     /** The choice a point of that screen is on, or -1. */
@@ -377,7 +404,7 @@ final class PageView {
             rowHigh = new int[n];
             for (int i = 0; i < n; i++) {
                 Page.Row row = page.rows().get(i);
-                String s = row.open() ? row.say() : row.why();
+                String s = row.open() || row.why() == null ? row.say() : row.why();
                 List<String> broken = s == null || s.isEmpty() ? List.of() : p.wrap(s, ROW_PX, (int) (p.at("RpgT0L0").w() / 1.04));
                 lines.add(broken);
                 rowTop[i] = y;
@@ -457,7 +484,7 @@ final class PageView {
         BattleHud.place(cmd, id + "Pic", pic.left(), pic.top() + off, pic.w(), pic.h());
         BattleHud.place(cmd, id + "Lip", lip.left(), lip.top() + off, lip.w(), lip.h());
         BattleHud.place(cmd, id + "Veil", veil.left(), veil.top() + off, veil.w(), veil.h());
-        BattleHud.show(cmd, id + "Veil", !row.open());
+        BattleHud.show(cmd, id + "Veil", !row.open() && row.why() != null);
         BattleHud.place(cmd, id + "Key", key.left(), (high - key.h()) / 2, key.w(), key.h());
         BattleHud.tex(cmd, id + "Key", (raised ? "KeyOn_" : row.open() ? "Key_" : "KeyOff_") + (i + 1));
         Seat s = row.seat() < 0 ? null : seats.apply(row.seat());
@@ -492,7 +519,7 @@ final class PageView {
             BattleHud.show(cmd, id + "L" + k, k < lines.size());
             if (k >= lines.size()) continue;
             BattleHud.text(cmd, id + "L" + k, lines.get(k));
-            BattleHud.colour(cmd, id + "L" + k, row.open() ? BattleHud.CALM : BattleHud.RED);
+            BattleHud.colour(cmd, id + "L" + k, row.open() ? BattleHud.CALM : row.why() == null ? BattleHud.DIM : BattleHud.RED);
         }
     }
 
@@ -557,7 +584,7 @@ final class PageView {
             BattleHud.place(cmd, id + "Pic", pic.left(), pic.top(), pic.w(), pic.h());
             BattleHud.place(cmd, id + "Text", text.left(), text.top(), words, text.h());
             BattleHud.text(cmd, id + "Text", s);
-            BattleHud.colour(cmd, id + "Text", c.gain() ? c.seat() >= 0 ? BattleHud.GREEN : BattleHud.NUM : BattleHud.RED);
+            BattleHud.colour(cmd, id + "Text", c.gain() ? c.seat() >= 0 || c.each() ? BattleHud.GREEN : BattleHud.NUM : BattleHud.RED);
             x += cw + CHIP_GAP;
         }
         if (n > 0) y += chip.h();
@@ -575,6 +602,17 @@ final class PageView {
         return y + h;
     }
 
+    /** What of a telling there is no room for on the tablet; empty for every one there is (PageTest). */
+    static List<String> cut(Kit kit, Telling t) {
+        Places p = kit.places;
+        int left = t.faces().isEmpty() ? 30 : p.at("RpgTellWho").left(), w = p.at("RpgTellAll").w() - left - 24;
+        int lines = t.lines().isEmpty() ? 0 : p.wrap(String.join(" ", t.lines()), SAID_PX, (int) (w / 1.04)).size();
+        List<String> out = new ArrayList<>();
+        if (lines > TELLS) out.add(t.lines() + ": " + lines + " lines");
+        if (t.chips().size() > CHIPS) out.add(t.chips().size() + " chips");
+        return out;
+    }
+
     static void untell(UICommandBuilder cmd) {
         BattleHud.show(cmd, "#RpgTell", false);
     }
@@ -586,8 +624,9 @@ final class PageView {
             case "food" -> "Food";
             case "potions" -> "Flask";
             case "redraws" -> "Cards";
-            case "dice" -> "Dice";
+            case "dice" -> "RoadDie";
             case "level" -> "Star";
+            case "flips" -> "Flip";
             default -> "Heart";
         };
     }
@@ -622,22 +661,10 @@ final class PageView {
         for (Journey.Sleeper s : n.free()) if (s.seat() < seats) out.set(s.seat(), new Evening(null, "Still free", true));
         for (Journey.Done d : n.done()) {
             String piece = piece(kit, look, "Skill_", "foot-" + d.task().word);
-            if (d.seat() < seats) out.set(d.seat(), new Evening(piece, does(d, d.other(), name), false));
-            if (d.other() >= 0 && d.other() < seats) out.set(d.other(), new Evening(piece, does(d, d.seat(), name), false));
+            if (d.seat() < seats) out.set(d.seat(), new Evening(piece, Questions.doing(d, d.other(), name), false));
+            if (d.other() >= 0 && d.other() < seats) out.set(d.other(), new Evening(piece, Questions.doing(d, d.seat(), name), false));
         }
         return out;
-    }
-
-    private static String does(Journey.Done d, int with, IntFunction<String> name) {
-        return switch (d.task()) {
-            case SLEEP -> "Sleeps";
-            case TRAIN -> d.card() == null ? "Trains" : "Trains " + d.card();
-            case TALK -> with < 0 ? "Talks by the fire" : "Talks with " + name.apply(with);
-            case COOK -> "Cooks for everyone";
-            case SCOUT -> "Looks out for tomorrow";
-            case WATCH -> "Keeps watch";
-            case SHARPEN -> "Sharpens the weapons";
-        };
     }
 
     // ================================================================================= the end of a run
@@ -671,6 +698,7 @@ final class PageView {
     static void end(UICommandBuilder cmd, Kit kit, Look look, Ending e) {
         Places p = kit.places;
         BattleHud.show(cmd, "#RpgEnd", true);
+        BattleHud.show(cmd, "#RpgParty", false);
         for (int i = 0; i < DIMS; i++) BattleHud.show(cmd, "#RpgEndDim" + i, true);
         String title = e.won() ? "Big_RoadIsYours" : "Big_CarriedHome";
         Places.At t = p.at("RpgEndWord"), page = p.at("RpgEndPage"), one = p.at("RpgE0");

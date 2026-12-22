@@ -23,12 +23,15 @@ public final class Grown {
         public final Map<String, Integer> cards = new LinkedHashMap<>();
         /** The creature whose trick he wears (Trophy); null for none. */
         public String trophy;
+        /** The spells on the bar, the Strike first, as the player chose when one came past it; null: as the class lets go. */
+        public List<String> bar;
 
         public Taken copy() {
             Taken t = new Taken();
             t.forms.putAll(forms);
             t.cards.putAll(cards);
             t.trophy = trophy;
+            t.bar = bar == null ? null : List.copyOf(bar);
             return t;
         }
     }
@@ -93,7 +96,7 @@ public final class Grown {
     /** A hero's moves, Signature, numbers and event rows, made from its forms, its cards and its trophy. */
     static void make(Rules k, Growth g, Unit u, Taken t) {
         List<Move> kit = new ArrayList<>();
-        for (String n : Growth.carried(u.def, u.level, t.forms, k.CARRY)) kit.add(g.move(n, t.forms, t.cards, u.name));
+        for (String n : t.bar != null ? t.bar : Growth.carried(u.def, u.level, t.forms, k.CARRY)) kit.add(g.move(n, t.forms, t.cards, u.name));
         make(g, u, t, kit);
     }
 

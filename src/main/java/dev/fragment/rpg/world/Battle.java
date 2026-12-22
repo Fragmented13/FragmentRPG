@@ -573,8 +573,9 @@ final class Battle {
         for (BattleUnit u : party) rulesParty.add(u.unit);
         for (BattleUnit u : foes) rulesFoes.add(u.unit);
         stage = new StagePlayer(k, actions, clips(), options);
-        fight = new Fight(k, data, rulesParty, rulesFoes, new Rng(seed), supplies, new Tee());
+        fight = new Fight(k, data, rulesParty, rulesFoes, new Rng(seed), supplies, Voices.hears(this, new Tee()));     // voice
         if (Unit.BRUTE.equals(against)) rulesFoes.get(0).burstDue = true;       // his first showing is the Burst
+        Voices.opens(this);                         // voice
         stage.watch(fight.party, fight.foes);
         String elites = "";
         for (BattleUnit u : foes) if (u.unit.affix != null) elites += ", " + BattleUnit.affix(u.unit.affix).toLowerCase(java.util.Locale.ROOT) + " " + u.unit.name;
@@ -823,6 +824,11 @@ final class Battle {
         @Override
         public void chantCut(Unit witch, Skill chant) {
             stage.chantCut(witch, chant);
+        }
+
+        @Override
+        public void tricked(dev.fragment.rpg.rules.foes.Tricked e) {
+            stage.tricked(e);
         }
 
         @Override
@@ -1350,6 +1356,7 @@ final class Battle {
     void play(Segment seg, long at) {
         playing = seg;
         schedule = new CueSchedule(seg);
+        Voices.plays(this, seg, at);                // voice
         segmentStart = at;
         segments++;
         state = State.PLAYING;
@@ -1391,6 +1398,7 @@ final class Battle {
             return;
         }
         camera.tick(now);
+        Voices.tick(this, now);                     // voice
         keepDown(store, me, now);
         for (int i = runners.size() - 1; i >= 0; i--) {
             boolean more;
@@ -1687,6 +1695,7 @@ final class Battle {
         drawActing(cmd);
         hud.send(cmd);
         Roadside.show(this);
+        Voices.road(this);                          // voice
         PanelCue.slideBar(this, now, true);
         if (!first) CameraCue.overview(this, look.camera().get("glide").getAsFloat());     // the first: the launch's glide
     }
@@ -1712,6 +1721,7 @@ final class Battle {
                 roadRaised = -1;
                 roadKeyed = false;
                 Roadside.show(this);
+                Voices.road(this);                  // voice
             }
         }
     }
@@ -1747,7 +1757,7 @@ final class Battle {
         raised = null;
         raisedBy = null;
         stage = new StagePlayer(k, actions, clips(), options);
-        fight = foot != null ? foot.journey.fight(new Tee()) : road.enter(new Tee());
+        fight = foot != null ? foot.journey.fight(Voices.hears(this, new Tee())) : road.enter(Voices.hears(this, new Tee()));        // voice
         if (road != null) for (String line : road.news()) say(line);           // a trap, a shrine, the Dungeon's dice spent here
         rebind(store, now);
         for (BattleUnit u : party) {                            // a trap or a shrine changed the party's health
@@ -1835,6 +1845,7 @@ final class Battle {
         BattleHud.cardShown(cmd, false);
         BattleHud.ribbon(cmd, kit, null, null, null);
         hud.send(cmd);
+        Voices.opens(this);                         // voice
         stage.watch(fight.party, fight.foes);
         String elites = "";
         for (BattleUnit u : foes) if (u.unit.affix != null) elites += ", " + BattleUnit.affix(u.unit.affix).toLowerCase(java.util.Locale.ROOT) + " " + u.unit.name;
@@ -1927,6 +1938,7 @@ final class Battle {
     /** The run is over, won or lost: a moment to read it, then everything is put back. */
     private void endRun(long now) {
         Run r = road.run();
+        Voices.road(this);                          // voice
         RunSaves.delete(plugin, player.getUuid());
         plugin.info("run %s for %s: %s, %d stages cleared, %d losses, level %d", Long.toHexString(runStarted), player.getUsername(),
                 r.won() ? "won" : "lost", r.cleared(), r.fails(), r.level());
@@ -2101,6 +2113,7 @@ final class Battle {
 
     private void tearDown(Store<EntityStore> store) {
         state = State.DONE;
+        Voices.lets(this, store);                   // voice
         for (Runner r : runners) {                  // a prop with its lamp lit, a bolt on its way: gone with the fight
             try {
                 r.drop();

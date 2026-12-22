@@ -26,6 +26,8 @@ final class Kit {
     private final Map<String, Piece> pieces = new HashMap<>();
     /** A large picture and what lies over it so that it fills a wide place (Art_Meteor under Mat_Fire). */
     private final Map<String, String> mats = new HashMap<>();
+    /** The pieces shown large at one size alone: one file, at twice its units (design/render/kit3.py ONCE). */
+    private final java.util.Set<String> once = new java.util.HashSet<>();
     /** A status' icon by the word the stage writes on a plate ("winds up" is St_Omen). */
     private final Map<String, String> statuses = new HashMap<>();
     /** Where the markup lays everything, and how wide the game's letters are. */
@@ -41,6 +43,7 @@ final class Kit {
             }
             pieces.put(e.getKey(), new Piece(p.get("w").getAsInt(), p.get("h").getAsInt(), p.has("border") ? p.get("border").getAsInt() : 0,
                     p.has("pad") ? p.get("pad").getAsInt() : 0, face));
+            if (p.has("once")) once.add(e.getKey());
             if (p.has("mat")) mats.put(e.getKey(), p.get("mat").getAsString());
             if (p.has("word")) statuses.put(p.get("word").getAsString(), e.getKey());
         }
@@ -72,6 +75,11 @@ final class Kit {
         Piece p = pieces.get(name);
         if (p == null) throw new IllegalArgumentException("the kit has no piece " + name);
         return p;
+    }
+
+    /** Whether a piece has one file alone, twice as large as it is shown. */
+    boolean once(String name) {
+        return once.contains(name);
     }
 
     /** What a large picture lies under in a card's head; null for a piece that has none. */

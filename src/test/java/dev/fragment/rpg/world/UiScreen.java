@@ -199,6 +199,16 @@ final class UiScreen {
     private double wide;            // how much wider a letter is set here than hud.json says: a small window rounds each to a whole pixel
 
     /** Everything laid out in a window of w by h pixels; what a player could not read in it. */
+    /** Where an element lies in units on a window, {left, top, width, height}; null where it does not show. */
+    double[] rect(String id, int w, int h) {
+        double units = w * 1080.0 / h;
+        for (El r : roots) lay(r, place(r, new double[]{0, 0, units, 1080}));
+        List<El> drawn = new ArrayList<>();
+        for (El r : roots) walk(r, List.of(), drawn, new HashMap<>());
+        for (El e : drawn) if (id.equals(e.id)) return e.rect;
+        return null;
+    }
+
     List<String> faults(int w, int h) {
         double units = w * 1080.0 / h;
         wide = h < 1000 ? 1.03 : 1;

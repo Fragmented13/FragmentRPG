@@ -4,6 +4,7 @@ import dev.fragment.rpg.rules.Journey;
 import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.stage.Asks;
 import dev.fragment.rpg.stage.Page;
+import dev.fragment.rpg.stage.Pages;
 import dev.fragment.rpg.stage.Road;
 import dev.fragment.rpg.stage.Words;
 
@@ -182,10 +183,19 @@ public final class Questions {
         List<Question.Option> all = new ArrayList<>();
         for (String c : s.cards()) {
             all.add(option("foot-train", c, null, true, c, h.name(s.seat()) + " trains", List.of(line("Learns", "the next step of this card")), "Click anywhere to train",
-                    Page.Row.of(Page.CARD + c, c, Words.defaults().steps(c) > 0 ? "Goes one step further." : "Learns its next step."), () -> h.told(j.train(s.seat(), c))));
+                    training(j, s.seat(), c), () -> h.told(j.train(s.seat(), c))));
         }
         all.add(back(h));
         return named(j, h, new Question("The training post", "Which card?", carried(j), cap(all), h.name(s.seat()) + " trains", List.of(s.line()), "Which card?", purse(j), "Click again to train it"));
+    }
+
+    /** A card a hero could train tonight, with what its next step does. */
+    private static Page.Row training(Journey j, int seat, String card) {
+        var run = j.run();
+        if (run.growth() == null) return Page.Row.of("foot-train", card, "Goes one step further.");
+        int to = run.cards(seat).getOrDefault(card, 0) + 1;
+        String does = new Pages(run.k, run.data.growth(), Words.defaults()).step(j.party().get(seat), card, to, run.cards(seat), run.growth().forms(seat));
+        return Page.Row.of(Page.CARD + card, card, does).price(Page.Price.WORD, "Step " + to);
     }
 
     private static Question friend(Journey j, Host h, int seat) {
@@ -236,22 +246,43 @@ public final class Questions {
         return named(j, h, new Question("The pack", "Who drinks a potion?", carried(j), cap(all), null, List.of(), "Who drinks a potion?", purse(j), "Click again to drink it"));
     }
 
-    /** The road out: the night ends. Whoever is still free can be given something to do first; else they sleep. */
+    /** The road out, and the night's own page: who does what until dawn. Whoever is free can still be given something; else they sleep. */
     public static Question dawn(Journey j, Host h) {
         List<Question.Option> all = new ArrayList<>();
+        Journey.Night night = j.night();
         List<String> left = new ArrayList<>();
-        for (Journey.Sleeper s : j.night().free()) left.add(h.name(s.seat()));
+        for (int s = 0; s < j.party().size(); s++) {
+            int seat = s;
+            String name = h.name(seat), picture = face(j, seat);
+            boolean free = night.free().stream().anyMatch(x -> x.seat() == seat);
+            String does = night.done().stream().filter(d -> d.seat() == seat || d.other() == seat).findFirst().map(d -> doing(d, d.seat() == seat ? d.other() : d.seat(), h::name)).orElse(null);
+            if (free) {
+                left.add(name);
+                all.add(option(picture, name, null, true, name, "Still free tonight", List.of(line("Now", "sleeps, if nothing else")), "Click anywhere to choose",
+                        Page.Row.of(picture, name, "Has nothing to do tonight yet.").face(seat), () -> h.ask(evening(j, h, seat))));
+            } else if (does != null) {
+                all.add(option(picture, name, null, false, name, "Tonight", List.of(line("Tonight", does)), "Has had their night", Page.Row.of(picture, name, does + ".").face(seat).shut(), () -> { }));
+            }
+        }
         List<Road.Line> lines = left.isEmpty() ? List.of(line("Ready", "everyone has had their night")) : wrap("Sleep", String.join(", ", left), 3);
         all.add(option("foot-dawn", "Dawn", null, true, "Until dawn", "The road out", lines, "Click anywhere for dawn",
                 Page.Row.of("foot-dawn", "Until dawn", left.isEmpty() ? "The night is over, and the road goes on." : "Whoever is still free sleeps."), () -> h.told(j.dawn())));
-        for (Journey.Sleeper s : j.night().free()) {
-            int seat = s.seat();
-            all.add(option(face(j, seat), h.name(seat), null, true, h.name(seat), "Still free tonight", List.of(line("Now", "sleeps, if nothing else")), "Click anywhere to choose",
-                    Page.Row.of(face(j, seat), h.name(seat), "Is still free tonight. Choose something else than sleep.").face(seat), () -> h.ask(evening(j, h, seat))));
-        }
         all.add(back(h));
-        return named(j, h, new Question("The road out", "Break camp?", carried(j), cap(all), "Tonight", List.of(left.isEmpty() ? "Everyone has had their night." : left.size() == 1 ? "One of you is still free tonight." : left.size() + " of you are still free tonight."),
-                "Break camp?", purse(j), "Click again to go on"));
+        String free = left.isEmpty() ? "Everyone has had their night." : left.size() == 1 ? left.getFirst() + " is still free tonight." : left.size() == j.party().size() ? "All of you are still free tonight." : (left.size() == 2 ? "Two" : "Three") + " of you are still free tonight.";
+        return named(j, h, new Question("Who does what tonight", "Break camp?", carried(j), cap(all), "The road out", List.of(free), null, purse(j), "Click again to choose"));
+    }
+
+    /** What one of the band does tonight, in a few words. with: whom they talk with, or -1. */
+    public static String doing(Journey.Done d, int with, IntFunction<String> name) {
+        return switch (d.task()) {
+            case SLEEP -> "Sleeps until dawn";
+            case TRAIN -> d.card() == null ? "Trains" : "Trains " + d.card();
+            case TALK -> with < 0 ? "Talks by the fire" : "Talks with " + name.apply(with);
+            case COOK -> "Cooks for everyone";
+            case SCOUT -> "Looks out for tomorrow";
+            case WATCH -> "Keeps watch";
+            case SHARPEN -> "Sharpens the weapons";
+        };
     }
 
     // ---- parts

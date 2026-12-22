@@ -137,6 +137,13 @@ Group #RpgStn {
         Visible: false;
       }
 
+      Label #RpgT0L3 {
+        Anchor: (Left: 118, Top: 105, Width: 454, Height: 23);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Text: "";
+        Visible: false;
+      }
+
       Group #RpgT0By {
         Anchor: (Left: 438, Top: 9, Width: 28, Height: 28);
         Background: "Kit/FaceR_Mage.png";
@@ -225,6 +232,13 @@ Group #RpgStn {
 
       Label #RpgT1L2 {
         Anchor: (Left: 118, Top: 82, Width: 454, Height: 23);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Text: "";
+        Visible: false;
+      }
+
+      Label #RpgT1L3 {
+        Anchor: (Left: 118, Top: 105, Width: 454, Height: 23);
         Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
         Text: "";
         Visible: false;
@@ -323,6 +337,13 @@ Group #RpgStn {
         Visible: false;
       }
 
+      Label #RpgT2L3 {
+        Anchor: (Left: 118, Top: 105, Width: 454, Height: 23);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Text: "";
+        Visible: false;
+      }
+
       Group #RpgT2By {
         Anchor: (Left: 438, Top: 9, Width: 28, Height: 28);
         Background: "Kit/FaceR_Mage.png";
@@ -411,6 +432,13 @@ Group #RpgStn {
 
       Label #RpgT3L2 {
         Anchor: (Left: 118, Top: 82, Width: 454, Height: 23);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Text: "";
+        Visible: false;
+      }
+
+      Label #RpgT3L3 {
+        Anchor: (Left: 118, Top: 105, Width: 454, Height: 23);
         Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
         Text: "";
         Visible: false;
@@ -509,6 +537,13 @@ Group #RpgStn {
         Visible: false;
       }
 
+      Label #RpgT4L3 {
+        Anchor: (Left: 118, Top: 105, Width: 454, Height: 23);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Text: "";
+        Visible: false;
+      }
+
       Group #RpgT4By {
         Anchor: (Left: 438, Top: 9, Width: 28, Height: 28);
         Background: "Kit/FaceR_Mage.png";
@@ -597,6 +632,13 @@ Group #RpgStn {
 
       Label #RpgT5L2 {
         Anchor: (Left: 118, Top: 82, Width: 454, Height: 23);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Text: "";
+        Visible: false;
+      }
+
+      Label #RpgT5L3 {
+        Anchor: (Left: 118, Top: 105, Width: 454, Height: 23);
         Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
         Text: "";
         Visible: false;
@@ -695,6 +737,13 @@ Group #RpgStn {
         Visible: false;
       }
 
+      Label #RpgT6L3 {
+        Anchor: (Left: 118, Top: 105, Width: 454, Height: 23);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Text: "";
+        Visible: false;
+      }
+
       Group #RpgT6By {
         Anchor: (Left: 438, Top: 9, Width: 28, Height: 28);
         Background: "Kit/FaceR_Mage.png";
@@ -788,6 +837,13 @@ Group #RpgStn {
         Visible: false;
       }
 
+      Label #RpgT7L3 {
+        Anchor: (Left: 118, Top: 105, Width: 454, Height: 23);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Text: "";
+        Visible: false;
+      }
+
       Group #RpgT7By {
         Anchor: (Left: 438, Top: 9, Width: 28, Height: 28);
         Background: "Kit/FaceR_Mage.png";
@@ -876,6 +932,13 @@ Group #RpgStn {
 
       Label #RpgT8L2 {
         Anchor: (Left: 118, Top: 82, Width: 454, Height: 23);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Text: "";
+        Visible: false;
+      }
+
+      Label #RpgT8L3 {
+        Anchor: (Left: 118, Top: 105, Width: 454, Height: 23);
         Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
         Text: "";
         Visible: false;

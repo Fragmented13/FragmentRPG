@@ -185,7 +185,7 @@ def die(stops, px, front, lit=1.0):
 
 # What is a painting is written in so many flat colours: under half the bytes, and nearer the game's own icons, which are flat
 # tones with firm edges. Everything else keeps every colour it has.
-FLAT = {"Heart": 96, "Cards": 96, "Star": 96, "Art": 128, "Mini": 96, "Skill": 160, "Class": 160, "Card": 160, "Thing": 160, "St": 96, "El": 96, "Face": 160, "FaceS": 96, "FaceR": 0, "Hat": 200}
+FLAT = {"Heart": 96, "Cards": 96, "Star": 96, "Flip": 96, "RoadDie": 96, "Art": 128, "Mini": 96, "Skill": 160, "Class": 160, "Card": 160, "Thing": 160, "St": 96, "El": 96, "Face": 160, "FaceS": 96, "FaceR": 0, "Hat": 200}
 
 
 def indexed(im, n):
@@ -353,7 +353,8 @@ def pieces():
         out["FaceR_" + name] = (ringed(near), 0)
     for d in forms5.rows("elements"):
         out["El_" + d["key"]] = (forms5.status(d, 24 * S), 0)
-    for name, motif, ramp in (("Heart", "heart", "blood"), ("Cards", "cards", "arcane"), ("Star", "star", "gold")):      # health, a look again, a level: beside a number
+    for name, motif, ramp in (("Heart", "heart", "blood"), ("Cards", "cards", "arcane"), ("Star", "star", "gold"), ("Flip", "die", "gold"), ("RoadDie", "die", "blood")):
+        # beside a number: health, a look again, a level, a flip, a die the road has against the band
         out[name] = (forms5.status({"key": name, "motif": motif, "ramp": ramp}, 24 * S), 0)
     import bust3
     for name, pic in HATS.items():
@@ -440,15 +441,16 @@ def export(folder, only=None):
             manifest[name]["face"] = list(FACE[name])
         if name in words:
             manifest[name]["word"] = words[name]              # the stage's word for it (StagePlayer.words)
+    if not only or "Halo".startswith(only):
+        n, k, frames, per = 320, 9, 24, 6                           # the wheel of light behind an evolution: a sheet a Sprite plays, at 1x alone
+        halo = thin5.halo(n, k, frames, per)
+        halo.save(os.path.join(folder, "Halo.png"), optimize=True)
+        manifest["Halo"] = {"w": halo.width, "h": halo.height, "border": 0, "sheet": [n, n, per, frames]}
     if only and not "HeadMask_".startswith(only):
         json.dump(manifest, open(manifest_of(folder), "w"), indent=1, sort_keys=True)
         print(len(ps), "pieces written of", len(manifest))
         return
     if not only:
-        n, k, frames, per = 320, 9, 24, 6                           # the wheel of light behind an evolution: a sheet a Sprite plays, at 1x alone
-        halo = thin5.halo(n, k, frames, per)
-        halo.save(os.path.join(folder, "Halo.png"), optimize=True)
-        manifest["Halo"] = {"w": halo.width, "h": halo.height, "border": 0, "sheet": [n, n, per, frames]}
         probe(True).save(os.path.join(folder, "Probe@2x.png"))
         probe(False).save(os.path.join(folder, "Probe.png"))
         manifest["Probe"] = {"w": 96, "h": 48, "border": 0}

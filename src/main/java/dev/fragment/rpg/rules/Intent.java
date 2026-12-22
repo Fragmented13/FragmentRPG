@@ -19,7 +19,7 @@ public final class Intent {
     public Intent(Skill skill, Unit target) {
         this.skill = skill;
         this.target = target;
-        if (skill.omen) tell();
+        if (skill.omen && !skill.firm()) tell();       // (FOES) a firm one cannot be broken
     }
 
     /** Shown with its wind-up and its Brace pips (the model's choose_intent and Bloat). */
@@ -67,6 +67,10 @@ public final class Intent {
         if (e.burstDue) {                   // (B4) Bloat filled: this showing is Burst, told a whole round ahead; no draw
             e.burstDue = false;
             return new Intent(data.skill(BURST), null);
+        }
+        if (k.FOES != 0) {                  // (FOES) a creature with a trick has its own rhythm; null: it chooses as below
+            Intent own = dev.fragment.rpg.rules.foes.Tricks.shows(e, party, foes, rng);
+            if (own != null) return own;
         }
         List<UnitDef.Move> ai = e.def.ai;
         if (k.EARTHSPLIT != 0 && e.name.equals(Unit.CHIEFTAIN) || k.AURA == 2 && e.name.equals(Unit.WITCH)) {

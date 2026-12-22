@@ -71,6 +71,8 @@ final class OnFoot implements Questions.Host {
     final Look look;
     final Kit kit;
     final BattleCamera camera;
+    /** Who listens to the journey (the band and the keeper speak). */
+    final JourneyEar ear;
     final Band band = new Band(this);
     final List<Runner> runners = new ArrayList<>();
     private final Tablet tablet = new Tablet(this);
@@ -107,6 +109,7 @@ final class OnFoot implements Questions.Host {
         this.look = plugin.look();
         this.kit = plugin.kit();
         this.camera = new BattleCamera(player);
+        this.ear = Voices.on(player, seed);         // voice
     }
 
     /** The site in hand, or null while it is made; its clearing; whether its enemies stand. */
@@ -154,6 +157,7 @@ final class OnFoot implements Questions.Host {
             return;
         }
         log("begins for %s in %s (seed %d), %s, step %s", player.getUsername(), realm.land(), realm.seed(), where(), journey.step());
+        ear.begins(this);                           // voice
         onward();
     }
 
@@ -265,6 +269,7 @@ final class OnFoot implements Questions.Host {
     }
 
     private void clear(Store<EntityStore> store) {
+        ear.ends(this);                             // voice
         runners.clear();
         if (waiting != null) waiting.remove(store);
         waiting = null;
@@ -331,6 +336,7 @@ final class OnFoot implements Questions.Host {
             nextLand();
             return;
         }
+        ear.step(this);                             // voice
         evenings();
         switch (journey.step()) {
             case WALK -> walk(store);
@@ -879,6 +885,7 @@ final class OnFoot implements Questions.Host {
         band.tick(store, now, dt);
         light(store, dt);
         standDue(store, now);
+        ear.tick(this, store, now, at, state == State.WALK && !out && (waiting == null || site == null || flat(at, site.fightAt()) > 24));      // voice
         switch (state) {
             case WALK -> {
                 if (site != null && !out) walking(store, now, dt, at, m != null && m.crouching, m != null && m.sprinting, m == null || !m.horizontalIdle);
@@ -944,6 +951,7 @@ final class OnFoot implements Questions.Host {
     /** F, or key 1 on the road: what is near is used. */
     void use() {
         if (state != State.WALK || out || site == null) return;
+        if (hintA == null && ear.use(this)) return;     // voice
         Vector3d at = band.members.get(band.mine).pos;
         switch (journey.step()) {
             case WALK -> {
@@ -1192,7 +1200,7 @@ final class OnFoot implements Questions.Host {
             b = hintB;
         } else {
             a = journey.where().line();
-            b = goal;
+            b = ear.goal(this) != null ? ear.goal(this) : goal;     // voice
         }
         put(a, b);
     }
@@ -1214,13 +1222,13 @@ final class OnFoot implements Questions.Host {
     /** Shows what a call did: the die first, then its lines; the band's plates as they are now. How long that takes, ms. */
     private long note(Journey.Told t) {
         long ms = 0;
-        if (hud.pages) {                        // the die in sight, and what came of it, on the tablet (look.json kit.pages)
-            Telling told = Telling.of(t, this::name, l -> Questions.named(journey, this::name, l));
+        Telling told = hud.pages ? Telling.of(t, this::name, l -> Questions.named(journey, this::name, l)) : null;
+        if (told != null && told.big()) {       // the die in sight, and what the band won, on the tablet (look.json kit.pages)
             if (t.die() != null) log("die: %s", t.die());
             for (String l : t.lines()) chat(Questions.named(journey, this::name, l));
             if (!t.changes().isEmpty()) log("changes: %s", t.changes().stream().map(c -> c.what() + (c.seat() < 0 ? "" : " " + c.seat()) + " " + c.from() + ">" + c.to()).toList());
             bind();
-            return told == null ? 0 : tablet.show(told, i -> i < band.members.size() ? PageView.seat(look, kit, band.members.get(i)) : null);
+            return tablet.show(told, i -> i < band.members.size() ? PageView.seat(look, kit, band.members.get(i)) : null);
         }
         if (t.die() != null) {
             Journey.Die d = t.die();

@@ -29,6 +29,14 @@ public final class SaveScenes {
         return Road.first(new Run(k, d, Parties.heroes(d, kind), Parties.allies(d, kind), new Rng(seed), 2), unlocked);
     }
 
+    /** (GROWTH) The two questions of a form: which spell, which form. */
+    static String form(Road road, SimPlayer sim) {
+        var e = road.run().evolving();
+        var f = sim.form(road.run(), e);
+        String err = road.pick(e.spells().indexOf(f.spell()));                                                  // the spell: its forms stand after the spells
+        return err != null ? err : road.pick(e.spells().size() + e.forms().get(f.spell()).indexOf(f.form()));
+    }
+
     /** One answer to the road's question (or the fight played through), as the simulated player gives it. */
     public static void step(Road road, SimPlayer sim) {
         Run r = road.run();
@@ -46,8 +54,8 @@ public final class SaveScenes {
                 Run.Learn l = r.learning();
                 yield road.pick(l.options().indexOf(sim.leave(r, l)));
             }
-            case CARDS -> road.pick(sim.card(r, r.cardOffer()));
-            case EVOLVE -> road.pick(sim.evolve(r, r.evolution()) ? 0 : 1);
+            case CARDS -> road.pick(r.growthOffer() != null ? sim.card(r, r.growthOffer()) : sim.card(r, r.cardOffer()));
+            case EVOLVE -> r.evolving() != null ? form(road, sim) : road.pick(sim.evolve(r, r.evolution()) ? 0 : 1);
             case FIGHT -> {
                 Fight f = road.enter(null);
                 for (Unit u = f.advance(); u != null; u = f.advance()) Plays.answer(f, sim, u);

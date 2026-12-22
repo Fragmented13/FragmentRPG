@@ -22,7 +22,9 @@ public class Skill {
          */
         VERSE, TEMPO, ANTHEM,
         /** (GROWTH) Faces of the enemies' dice are shut; the enemies are called out; a watch is kept; a pit is dug. */
-        SHUT, PROVOKE, WATCH, SNARE }
+        SHUT, PROVOKE, WATCH, SNARE,
+        /** (FOES) Something only the trick of its maker knows ({@link dev.fragment.rpg.rules.foes.Act#doing}). */
+        TRICK }
 
     public enum Target { ONE, ALL, ALLY, ALLIES, SELF,
         /** One enemy, for a move that is not an attack (the Ranger's Quarry). */
@@ -168,7 +170,7 @@ public class Skill {
             case CHANT -> target == Target.SELF;
             case VERSE, ANTHEM -> target == Target.ALLIES;      // (S2) the Skald's War Chant and Anthem
             case TEMPO -> target == Target.ALLY;
-            case SHUT, PROVOKE, WATCH, SNARE -> false;           // (GROWTH) only growth makes one
+            case SHUT, PROVOKE, WATCH, SNARE, TRICK -> false;    // (GROWTH, FOES) only growth, and the lands' own file, make one
         };
         if (omen && kind != Kind.ATTACK) throw new IllegalArgumentException(what + ": only an attack is an Omen");
         if (!fits) {
@@ -272,6 +274,11 @@ public class Skill {
 
     /** (GROWTH) Does one rank read the die and the other its other side? */
     public boolean readsBothSides() {
+        return false;
+    }
+
+    /** (FOES) A told blow that nothing breaks: it is told, and nothing is counted down. */
+    public boolean firm() {
         return false;
     }
 

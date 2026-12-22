@@ -9,6 +9,7 @@ import dev.fragment.rpg.rules.Skill;
 import dev.fragment.rpg.rules.Stats;
 import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.rules.UnitDef;
+import dev.fragment.rpg.rules.foes.Tricks;
 
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -47,9 +48,14 @@ public final class Worth {
                     in.merge(it.target, x, Double::sum);
                     one.merge(it.target, x, Double::sum);
                     if (it.target == me) grd += Dice.expect(k, e, it.target, s, true);
+                    if (s.area == Skill.Area.LINE) for (Unit p : Dice.behind(it.target)) {      // (FOES) a charge: the one behind too
+                        in.merge(p, Dice.expect(k, e, p, s, false), Double::sum);
+                        if (p == me) grd += Dice.expect(k, e, p, s, true);
+                    }
                 }
             }
         }
+        if (k.FOES != 0 && me != null) grd = Tricks.guarding(me, foes, in::get, grd);        // (FOES) a charge that crashes into it, a fire that goes out
         return new Incoming(in, one, grd);
     }
 
@@ -66,6 +72,7 @@ public final class Worth {
                 tot += Stats.sum(xs, xs.length);
             } else if (it.target != null && it.target.hp > 0) {
                 tot += Dice.expect(k, e, it.target, s, false);
+                if (s.area == Skill.Area.LINE) for (Unit p : Dice.behind(it.target)) tot += Dice.expect(k, e, p, s, false);      // (FOES)
             }
             if (first) break;
         }
@@ -136,6 +143,7 @@ public final class Worth {
                 v += ch * Math.min(f.hp, turns(u, s) * 2.0 * 0.125 * Math.max(u.power, u.magic) * 1.3);
             }
         }
+        if (k.FOES != 0) v += Tricks.more(k, u, f, s, c);         // (FOES) what a hit does to a trick beside its damage
         if (f.aura) {                   // a witch who chants for the others is the first target
             for (Unit x : f.team) if (x.hp > 0 && x != f) return v * k.P_WITCH;
         }
