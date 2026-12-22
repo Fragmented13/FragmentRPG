@@ -140,6 +140,11 @@ final class Cells implements Blocks {
     }
 
     @Override
+    public int[][] growth(String prefab, int quarters) {
+        return Ground.growth(prefab, quarters);
+    }
+
+    @Override
     public int[][] lamps(String prefab, int quarters) {
         return Ground.lamps(prefab, quarters);
     }

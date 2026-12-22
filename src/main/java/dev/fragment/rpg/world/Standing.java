@@ -44,7 +44,7 @@ final class Standing {
         tall.flush();
         order.add(tall);
         if (Trail.FORKS.contains(i)) return;
-        int[] q = t.legs.get(i - 1).way().get(t.half(i - 1) + 2);
+        int[] q = t.legs.get(i - 1).way().get(t.half(i - 1) + 3);
         Dresser mark = new Dresser(b, hands, t, def, q[0], t.floor(q[0], q[1]) + 1, q[1], salt(seed, i, 31), lit).open(eye(t, i), tall::top);
         mark.queue(SitePlans.mouth(kind));
         mark.flush();

@@ -1,9 +1,9 @@
 {
   "about": "The lands a run walks through (world/Lands.java). A land takes what it does not say from base, its dress role by role. A prefab is one of the game's own by its name under Server/Prefabs, _[1-9] stands for _001 to _009; a name without slashes is a block; # is a build of ours in sites.json. @E after a name: its front looks east as it comes, not south; @4 and @5 lay a trunk down north to south and west to east. Gold light means come here: lamps burn only where the road goes on (world/Lights.java), so a land's lamps are warm ones that can be put out.",
   "base": {
-    "length": 768, "width": 160, "hour": 6.7, "sunHeight": 33, "sunAngle": 130,
+    "length": 896, "width": 160, "wide": 224, "hour": 6.7, "sunHeight": 33, "sunAngle": 130,
     "path": ["Soil_Pathway"], "side": ["Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Dirt", ""], "fill": "Soil_Dirt", "planks": "Wood_Softwood_Planks",
-    "lampEvery": 15, "lampAside": 3,
+    "lampEvery": 15, "lampAside": 6,
     "dress": {
       "roadlamp": ["Npc/Kweebec/Autumn/Lampposts/Kweebec_Autumn_Lampposts_007", "Npc/Kweebec/Autumn/Lampposts/Kweebec_Autumn_Lampposts_003", "Npc/Kweebec/Autumn/Lampposts/Kweebec_Autumn_Lampposts_009", "Npc/Kweebec/Autumn/Lampposts/Kweebec_Autumn_Lampposts_006"],
       "lantern": ["Furniture_Kweebec_Lantern"], "lamp": ["Furniture_Lumberjack_Lamp"], "torch": ["Furniture_Crude_Torch"], "candle": ["Furniture_Crude_Candle", "Furniture_Tavern_Candle"],
@@ -32,7 +32,7 @@
     },
     "steppe": {
       "name": "The Golden Reach", "line": "The trees end. Dry grass to the edge of the sky.", "instance": "Regions/Zone2_Golden_Steppes", "weather": "Zone2_Sunny", "hour": 7.2,
-      "side": ["Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Dirt_Dry", ""], "fill": "Soil_Dirt_Dry", "lampEvery": 13,
+      "side": ["Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Dirt_Dry", ""], "fill": "Soil_Dirt_Dry", "lampEvery": 13, "lampAside": 5,
       "dress": {
         "roadlamp": ["Furniture_Desert_Lantern_Tall"], "lantern": ["Furniture_Desert_Lantern"], "lamp": ["Furniture_Desert_Lantern_Tall"], "torch": ["Furniture_Desert_Torch"],
         "waylamp": ["Furniture_Desert_Torch"], "hang": ["Furniture_Desert_Lantern_Ceiling"], "bramble": ["Plant_Bramble_Dry_Sandthorn", "Plant_Bramble_Dry_Twisted"], "jamb": ["Rock_Formations/Rocks/Sandstone/Large_Tall/001_Tall", "Rock_Formations/Rocks/Sandstone/Large/Rocks_Sandstone_Large_[1-9]"],
@@ -49,7 +49,7 @@
     },
     "stones": {
       "name": "The Standing Cold", "line": "The road climbs into the snow.", "instance": "Portals/Portals_Henges", "from": [-480, -128], "weather": "Zone3_Cloudy_Light", "hour": 7.0,
-      "path": ["Soil_Pebbles_Frozen", "Soil_Gravel"], "side": ["Soil_Pebbles_Frozen", "Soil_Pebbles_Frozen", "Soil_Gravel", "Soil_Snow", ""], "lampEvery": 13,
+      "path": ["Soil_Pebbles_Frozen", "Soil_Gravel"], "side": ["Soil_Pebbles_Frozen", "Soil_Pebbles_Frozen", "Soil_Gravel", "Soil_Snow", ""], "lampEvery": 13, "lampAside": 5,
       "dress": {
         "roadlamp": ["#lamppost"], "lantern": ["Deco_Lantern"], "lamp": ["Furniture_Lumberjack_Lamp"], "torch": ["Furniture_Crude_Torch"],
         "waylamp": ["Deco_Lantern"], "hang": ["Deco_Lantern_Ceiling"], "bramble": ["Plant_Bramble_Winter", "Plant_Bramble_Dead_Twisted"], "jamb": ["Rock_Formations/Rocks/Basalt/Snowy/Rocks_Basalt_Snowy_[1-6]"],

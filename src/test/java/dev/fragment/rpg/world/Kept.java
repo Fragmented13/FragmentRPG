@@ -284,6 +284,12 @@ final class Kept implements Blocks, Dresser.Hands {
             if (o == null) return null;
             JsonArray n = o.getAsJsonArray("n"), c = o.getAsJsonArray("c");
             List<int[]> out = new ArrayList<>();
+            int low = Integer.MAX_VALUE;
+            for (int i = 0; i < c.size(); i += 5) {
+                String name = n.get(c.get(i + 3).getAsInt()).getAsString();
+                if (!name.equals("Empty") && !name.endsWith("_Spawner_Block")) low = Math.min(low, c.get(i + 1).getAsInt());
+            }
+            int lift = low >= 0 ? 1 : 0;                                // as Ground.tidy
             for (int i = 0; i < c.size(); i += 5) {
                 int dx = c.get(i).getAsInt(), dz = c.get(i + 2).getAsInt(), r = c.get(i + 4).getAsInt();
                 String name = n.get(c.get(i + 3).getAsInt()).getAsString();
@@ -295,7 +301,7 @@ final class Kept implements Blocks, Dresser.Hands {
                     dx = dz;
                     dz = -was;
                 }
-                out.add(new int[]{dx, c.get(i + 1).getAsInt(), dz, id, r < 4 ? r + q & 3 : q % 2 == 1 && (r == 4 || r == 5) ? 9 - r : r});
+                out.add(new int[]{dx, c.get(i + 1).getAsInt() + lift, dz, id, r < 4 ? r + q & 3 : q % 2 == 1 && (r == 4 || r == 5) ? 9 - r : r});
             }
             return new Piece(out);
         });
@@ -305,8 +311,14 @@ final class Kept implements Blocks, Dresser.Hands {
     public int[][] feet(String prefab, int quarters) {
         Piece p = piece(prefab, quarters);
         Map<Long, int[]> at = new HashMap<>();
-        if (p != null) for (int[] c : p.cells) if (c[1] >= 1 && c[1] <= 3 && (kind(c[3]) & BODY) != 0) at.put(Patch.key(c[0], 0, c[2]), new int[]{c[0], c[2]});
+        if (p != null) for (int[] c : p.cells) if (c[1] >= 1 && c[1] <= 3 && c[3] != 0) at.put(Patch.key(c[0], 0, c[2]), new int[]{c[0], c[2]});
         return p == null ? new int[][]{{0, 0}} : at.values().toArray(new int[0][]);
+    }
+
+    @Override
+    public int[][] growth(String prefab, int quarters) {
+        Piece p = piece(prefab, quarters);
+        return p == null || p.cells.stream().anyMatch(c -> (kind(c[3]) & BODY) != 0) ? new int[0][] : p.cells.stream().filter(c -> c[3] != 0).toArray(int[][]::new);
     }
 
     @Override

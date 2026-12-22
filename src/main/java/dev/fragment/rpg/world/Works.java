@@ -6,7 +6,6 @@ import dev.fragment.rpg.land.Shaper;
 import dev.fragment.rpg.land.Trail;
 
 import java.util.ArrayDeque;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -70,11 +69,13 @@ final class Works {
         int[] path = ids(b, def.path()), side = ids(b, def.side());
         for (int x = Math.max(x0, m.x0); x <= Math.min(x1, m.x0 + m.w - 1); x++) {
             for (int z = Math.max(z0, m.z0); z <= Math.min(z1, m.z0 + m.d - 1); z++) {
-                int i = m.i(x, z), want = p.want[i], have = p.wroteAs[i] != 0 ? p.wrote[i] : p.healed[i] != LandMap.NONE ? p.healed[i] : m.ground[i];
+                int i = m.i(x, z), want = p.want[i] == LandMap.NONE && p.wroteAs[i] != 0 ? m.ground[i] : p.want[i], have = p.wroteAs[i] != 0 ? p.wrote[i] : p.healed[i] != LandMap.NONE ? p.healed[i] : m.ground[i];
                 byte k = p.mark[i], as = (byte) (k + 8 * t.worn[i] + 1);
                 if (want == LandMap.NONE || have == LandMap.NONE || p.wroteAs[i] == as && p.wrote[i] == want) continue;
-                boolean road = t.worn[i] > 0 && k != Shaper.Plan.BRIDGE;         // it goes on across a floor
-                int top = b.id(x, have, z), soil = p.wroteAs[i] == 0 && t.blocked(x, z) ? turf(b, t, x, z) : top;       // under a tree's roots lies bare dirt
+                boolean road = k != Shaper.Plan.BRIDGE && (t.worn[i] == 1 || t.worn[i] == 2 || t.worn[i] == 3 && Noise.hills(seed + 5, x, z, 2.2) < 0.5);         // it goes on across a floor; at its edge it frays
+                boolean wet = m.cover(x, z) == LandMap.WATER && k != Shaper.Plan.BRIDGE && p.wroteAs[i] == 0;
+                int top = b.id(x, have, z), soil = p.wroteAs[i] == 0 && t.blocked(x, z) || wet ? turf(b, t, x, z) : top;       // under a tree's roots lies bare dirt, and a pool is filled
+                for (int y = have - 4; wet && y < Math.min(have + 1, want); y++) if ((b.kind(Math.max(0, b.id(x, y, z))) & Blocks.BODY) == 0) out.lay(x, y, z, dirt);
                 if (road) {
                     int[] of = t.worn[i] == 2 ? path : side;
                     int pick = of[(int) (Noise.cell(seed, x, z) * of.length)];
@@ -82,10 +83,10 @@ final class Works {
                 }
                 int grown = Math.max(0, b.id(x, have + 1, z));
                 if (k == Shaper.Plan.BRIDGE) {
-                    out.set(x, want, z, plank, 0);
+                    out.lay(x, want, z, plank);
                 } else {
-                    for (int y = have + 1; y < want; y++) out.set(x, y, z, dirt, 0);
-                    if (want != have || soil != top) out.set(x, want, z, soil, 0);
+                    for (int y = have + 1; y < want; y++) out.lay(x, y, z, dirt);
+                    if (want != have || soil != top) out.lay(x, want, z, soil);
                 }
                 p.wrote[i] = (short) want;
                 p.wroteAs[i] = as;
@@ -103,6 +104,7 @@ final class Works {
                 }
             }
         }
+        loose(b, out);
         return out;
     }
 
@@ -125,6 +127,7 @@ final class Works {
                 }
             }
         }
+        loose(b, out);
         return out;
     }
 
@@ -177,7 +180,48 @@ final class Works {
                 else if ((q & Blocks.CROWN) != 0 || (q & Blocks.PLANT) != 0 && y > t.floor(x, z) + 1) out.clear(x, y, z);
             }
         }
+        loose(b, out);
         return out;
+    }
+
+    /** A clump of more cells than this belongs to something that stands. */
+    private static final int HANG = 2500;
+
+    /** Where a tree or some leaves were taken, what is left of a crown may hang on nothing any more: every clump of leaves and branches that touches neither the ground nor anything else that stands goes too. */
+    static void loose(Blocks b, Patch out) {
+        List<int[]> cut = new java.util.ArrayList<>();
+        out.each((x, y, z, id, turn) -> {
+            if (id == 0) cut.add(new int[]{x, y, z});
+        });
+        Set<Long> firm = new HashSet<>();                 // what is known to hold
+        for (int[] c : cut) for (int[] d : AROUND) {
+            int sx = c[0] + d[0], sy = c[1] + d[1], sz = c[2] + d[2];
+            if (!grown(b, out, sx, sy, sz) || firm.contains(Patch.key(sx, sy, sz))) continue;
+            ArrayDeque<int[]> open = new ArrayDeque<>(List.of(new int[]{sx, sy, sz}));
+            Set<Long> clump = new HashSet<>(Set.of(Patch.key(sx, sy, sz)));
+            boolean held = false;
+            while (!open.isEmpty() && !held) {
+                int[] p = open.poll();
+                for (int[] e : AROUND) {
+                    int x = p[0] + e[0], y = p[1] + e[1], z = p[2] + e[2];
+                    long k = Patch.key(x, y, z);
+                    if (grown(b, out, x, y, z)) {
+                        if (firm.contains(k) || clump.size() > HANG) held = true;
+                        else if (clump.add(k)) open.add(new int[]{x, y, z});
+                    } else if ((kind(b, x, y, z) & (Blocks.BODY | Blocks.WOOD | Blocks.CROWN)) == Blocks.BODY) {
+                        held = true;
+                    }
+                }
+            }
+            if (held) firm.addAll(clump);
+            else for (long k : clump) out.clear(Patch.x(k), Patch.y(k), Patch.z(k));
+        }
+    }
+
+    /** Wood or leaves of a tree that are not taken. */
+    private static boolean grown(Blocks b, Patch out, int x, int y, int z) {
+        int k = kind(b, x, y, z);
+        return ((k & Blocks.WOOD) != 0 || (k & Blocks.CROWN) != 0 && (k & Blocks.LOW) == 0) && !out.holds(x, y, z) && out.at(x, y, z) == null;
     }
 
     /** The 26 cells round a cell: a birch's leaves touch only at their corners. */
@@ -188,7 +232,24 @@ final class Works {
         for (int d = 0; d < 27; d++) if (d != 13) AROUND[k++] = new int[]{d % 3 - 1, d / 3 % 3 - 1, d / 9 - 1};
     }
 
-    private static final int REACH = 15, MOST = 1600, DEEP = 9;
+    private static final int REACH = 16, MOST = 5000, DEEP = 9;
+
+    /** All wood that touches a piece of wood within reach of it, by its cells. */
+    private static Map<Long, Integer> wood(Blocks b, int sx, int sy, int sz) {
+        Map<Long, Integer> wood = new HashMap<>(Map.of(Patch.key(sx, sy, sz), 0));
+        ArrayDeque<int[]> open = new ArrayDeque<>(List.of(new int[]{sx, sy, sz}));
+        while (!open.isEmpty()) {
+            int[] p = open.poll();
+            for (int[] d : AROUND) {
+                int x = p[0] + d[0], y = p[1] + d[1], z = p[2] + d[2];
+                long k = Patch.key(x, y, z);
+                if (wood.containsKey(k) || wood.size() >= MOST || Math.abs(x - sx) > REACH || Math.abs(z - sz) > REACH || (kind(b, x, y, z) & Blocks.WOOD) == 0) continue;
+                wood.put(k, 0);
+                open.add(new int[]{x, y, z});
+            }
+        }
+        return wood;
+    }
 
     /**
      * Takes away the whole tree this piece of wood belongs to: all wood that touches it within reach, and the leaves that
@@ -197,22 +258,13 @@ final class Works {
      */
     static void fell(Blocks b, Trail t, Patch out, int sx, int sy, int sz) {
         if (out.holds(sx, sy, sz)) return;
-        Map<Long, Integer> wood = new HashMap<>(), leaves = new HashMap<>(), kept = new HashMap<>();
-        ArrayDeque<int[]> open = new ArrayDeque<>(), edge = new ArrayDeque<>(), others = new ArrayDeque<>();
-        open.add(new int[]{sx, sy, sz});
-        wood.put(Patch.key(sx, sy, sz), 0);
-        while (!open.isEmpty()) {
-            int[] p = open.poll();
-            edge.add(new int[]{p[0], p[1], p[2], 0});
-            for (int[] d : AROUND) {
-                int x = p[0] + d[0], y = p[1] + d[1], z = p[2] + d[2];
-                long k = Patch.key(x, y, z);
-                if (wood.containsKey(k) || wood.size() >= MOST || Math.abs(x - sx) > REACH || Math.abs(z - sz) > REACH) continue;
-                if ((kind(b, x, y, z) & Blocks.WOOD) == 0) continue;
-                wood.put(k, 0);
-                open.add(new int[]{x, y, z});
-            }
-        }
+        Map<Long, Integer> wood = wood(b, sx, sy, sz), leaves = new HashMap<>(), kept = new HashMap<>();
+        long foot = Patch.key(sx, sy, sz);
+        for (long k : wood.keySet()) if (Patch.y(k) < Patch.y(foot) || Patch.y(k) == Patch.y(foot) && k < foot) foot = k;
+        Map<Long, Integer> whole = wood(b, Patch.x(foot), Patch.y(foot), Patch.z(foot));        // a great tree is met at one end of a branch: all of it is what stands round its foot
+        if (whole.containsKey(Patch.key(sx, sy, sz))) wood = whole;
+        ArrayDeque<int[]> edge = new ArrayDeque<>(), others = new ArrayDeque<>();
+        for (long k : wood.keySet()) edge.add(new int[]{Patch.x(k), Patch.y(k), Patch.z(k), 0});
         while (!edge.isEmpty()) {
             int[] p = edge.poll();
             if (p[3] >= DEEP) continue;
@@ -242,14 +294,13 @@ final class Works {
         }
         Set<Long> stands = new HashSet<>();
         for (Long k : wood.keySet()) stands.add(Patch.key(Patch.x(k), 0, Patch.z(k)));
-        Map<Long, Integer> tops = new HashMap<>();
-        for (Long k : stands) tops.put(k, t == null ? LandMap.NONE : surface(t, Patch.x(k), Patch.z(k)));
+        Map<Long, Integer> tops = surface(t, stands);
         for (Long k : wood.keySet()) {
             int x = Patch.x(k), y = Patch.y(k), z = Patch.z(k), top = tops.get(Patch.key(x, 0, z));
             if (y > top) out.clear(x, y, z);
             else if (t.map.in(x, z) && t.plan.want[t.map.i(x, z)] == LandMap.NONE && out.hold(x, y, z)) out.set(x, y, z, y == top ? turf(b, t, x, z) : b.index("Soil_Dirt"), 0);
         }
-        if (t != null) for (Map.Entry<Long, Integer> e : tops.entrySet()) if (t.blocked(Patch.x(e.getKey()), Patch.z(e.getKey()))) t.heal(Patch.x(e.getKey()), Patch.z(e.getKey()), e.getValue());
+        if (t != null) for (Map.Entry<Long, Integer> e : tops.entrySet()) if (t.blocked(Patch.x(e.getKey()), Patch.z(e.getKey())) && t.mark(Patch.x(e.getKey()), Patch.z(e.getKey())) == Shaper.Plan.NOTHING) t.heal(Patch.x(e.getKey()), Patch.z(e.getKey()), e.getValue());
         for (Long k : leaves.keySet()) if (!kept.containsKey(k)) out.clear(Patch.x(k), Patch.y(k), Patch.z(k));
     }
 
@@ -259,29 +310,42 @@ final class Works {
 
     private static final int[][] WINDS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
-    /** The y of the ground of a column a tree is taken from: as it is where only a branch hangs over it; under a trunk as it lies a few steps off in the four winds, the lower of the middle two. */
-    private static int surface(Trail t, int x, int z) {
-        if (!t.blocked(x, z) || t.plan.want[t.map.i(x, z)] != LandMap.NONE) return t.floor(x, z) == LandMap.NONE ? 0 : t.floor(x, z);
-        int[] h = new int[4];
-        int n = 0;
-        for (int[] d : WINDS) {
-            for (int k = 1; k <= 7; k++) {
-                int a = x + d[0] * k, c = z + d[1] * k;
-                if (!t.map.in(a, c) || t.blocked(a, c) || t.floor(a, c) == LandMap.NONE) continue;
-                h[n++] = t.floor(a, c);
-                break;
-            }
+    /** The y of the ground of the columns a tree is taken from: as it is where only a branch hangs over it; under the trunk it runs on from the ground round it, from its rim inwards. t null: no ground is known. */
+    private static Map<Long, Integer> surface(Trail t, Set<Long> columns) {
+        Map<Long, Integer> out = new HashMap<>();
+        List<Long> under = new java.util.ArrayList<>();
+        for (long k : columns) {
+            int x = Patch.x(k), z = Patch.z(k), y = t == null ? LandMap.NONE : t.floor(x, z);
+            if (t != null && t.blocked(x, z) && t.plan.want[t.map.i(x, z)] == LandMap.NONE) under.add(k);
+            else out.put(k, y == LandMap.NONE && t != null ? 0 : y);
         }
-        if (n == 0) return t.map.y(x, z);
-        Arrays.sort(h, 0, n);
-        return h[(n - 1) / 2];
+        under.sort(null);
+        while (!under.isEmpty()) {
+            Map<Long, Integer> ring = new HashMap<>();
+            for (long k : under) {
+                int sum = 0, n = 0, low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
+                for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+                    int x = Patch.x(k) + dx, z = Patch.z(k) + dz, y = under.contains(Patch.key(x, 0, z)) || t.blocked(x, z) && !out.containsKey(Patch.key(x, 0, z)) ? LandMap.NONE : out.getOrDefault(Patch.key(x, 0, z), t.floor(x, z));
+                    if (y == LandMap.NONE) continue;
+                    sum += y;
+                    n++;
+                    low = Math.min(low, y);
+                    high = Math.max(high, y);
+                }
+                if (n > 0) ring.put(k, high - low > 2 ? Math.round(sum / (float) n) : Math.max(high - 1, Math.min(low + 1, Math.round(sum / (float) n))));      // no step beside it, if that can be
+            }
+            if (ring.isEmpty()) for (long k : under) ring.put(k, t.map.y(Patch.x(k), Patch.z(k)));      // it stands among rocks
+            out.putAll(ring);
+            under.removeAll(ring.keySet());
+        }
+        return out;
     }
 
     /** What the ground beside a trunk is covered with. */
     private static int turf(Blocks b, Trail t, int x, int z) {
-        for (int k = 1; k <= 7; k++) for (int[] d : WINDS) {
+        for (int k = 1; k <= 24; k++) for (int[] d : WINDS) {
             int a = x + d[0] * k, c = z + d[1] * k;
-            if (!t.map.in(a, c) || t.map.cover(a, c) != LandMap.FREE || t.trodden(a, c)) continue;
+            if (!t.map.in(a, c) || t.map.cover(a, c) != LandMap.FREE || t.open(a, c)) continue;
             int id = b.id(a, t.map.y(a, c), c);
             if (id > 0 && (b.kind(id) & Blocks.SOIL) != 0) return id;
         }

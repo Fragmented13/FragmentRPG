@@ -2,6 +2,7 @@ package dev.fragment.rpg.world;
 
 import dev.fragment.rpg.land.LandMap;
 import dev.fragment.rpg.land.Noise;
+import dev.fragment.rpg.land.Shaper;
 import dev.fragment.rpg.land.Trail;
 import org.joml.Vector3d;
 import org.joml.Vector3i;
@@ -195,6 +196,9 @@ final class Dresser {
 
     /** One of the game's prefabs, after whatever was gathered; its lamps are remembered. */
     private void prefab(Thing h, int x, int y, int z) {
+        int[][] growth = b.growth(h.name(), h.turn());
+        for (int[] c : growth) if ((b.kind(Math.max(0, b.id(x + c[0], y + c[1], z + c[2]))) & Blocks.BODY) == 0) cells.set(x + c[0], y + c[1], z + c[2], c[3], c[4]);      // a bush grows round a slope, not into it
+        if (growth.length > 0) return;
         flushNow();
         hands.put(h.name(), x, y, z, h.turn());
         for (int[] l : b.lamps(h.name(), h.turn())) {
@@ -232,6 +236,7 @@ final class Dresser {
                 case "raise" -> raise(s);
                 case "sight" -> sight(s);
                 case "shot" -> shot();
+                case "block" -> block(s);
                 default -> Quiet.note("a step that is not known: " + s.what());
             }
         });
@@ -254,18 +259,18 @@ final class Dresser {
         Thing h = thing(s.of(), s.face(), x, z);
         if (h == null) return;
         boolean built = h.name().startsWith("#");
-        SitePlans.Build d = built ? SitePlans.build(h.name().substring(1)) : null;
-        int[][] feet = built && d != null ? cells(d).toArray(new int[0][]) : h.prefab() ? b.feet(h.name(), h.turn()) : new int[][]{{0, 0}};
+        int[][] feet = feet(h);
         if (!s.over()) {                                    // off the road and out of the line, straight away from it
             int step = z >= cz ? 1 : -1, tries = 0;
-            while ((!built && onRoad(feet, x, z) || inLine(feet, x, z)) && ++tries <= 6) z += step;
+            boolean stands = built || h.prefab() && b.growth(h.name(), h.turn()).length == 0 || !h.prefab() && (b.kind(Math.max(0, b.index(h.name().split(">")[0]))) & Blocks.BODY) != 0;
+            while ((onRoad(feet, x, z, stands) || inLine(feet, x, z)) && ++tries <= 6) z += step;
             if (tries > 6) return;
         }
         if (built) {
             build(h.name().substring(1), x, z, s);
             return;
         }
-        int y = ground(x, z);
+        int y = s.level() ? cy - 1 : ground(x, z);
         if (y == LandMap.NONE) return;
         if (h.prefab()) prefab(h, x, y + s.up(), z);
         else set(h.name(), x, y + 1 + s.up(), z, h.turn());
@@ -276,8 +281,45 @@ final class Dresser {
         }
     }
 
-    private boolean onRoad(int[][] feet, int x, int z) {
-        for (int[] f : feet) if (t.trodden(x + f[0], z + f[1])) return true;
+    /** Lays a build across the middle one of a fork's ways, as near to where they part as it lies clear of the others; what of it would still lie on one of those is left out. */
+    private void block(SitePlans.Step s) {
+        SitePlans.Build d = SitePlans.build(s.of().substring(1));
+        int leg = -1;
+        for (int i = 0; i < t.legs.size(); i++) if (t.way(i, 1) != null && t.parting(i)[0] == cx && t.parting(i)[2] == cz) leg = i;
+        if (d == null || leg < 0) return;
+        Set<Long> others = new HashSet<>();
+        for (int road = 1; t.way(leg, road) != null; road++) for (int[] q : t.way(leg, road).way()) for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) others.add(col(q[0] + dx, q[1] + dz));
+        List<int[]> way = t.way(leg, 0).way(), cells = cells(d);
+        int best = -1, least = Integer.MAX_VALUE;
+        for (int k = 1; k < way.size() - 1; k++) {
+            int[] p = way.get(k);
+            if (p[0] < cx + Trail.PARTING + 1 || p[0] > cx + 26 || way.get(k + 1)[0] == way.get(k - 1)[0]) continue;         // it lies from north to south, so the way must go on east there
+            int n = 0;
+            for (int[] c : cells) if (others.contains(col(p[0] + c[0], p[1] + c[1]))) n++;
+            if (n >= least) continue;
+            least = n;
+            best = k;
+        }
+        if (best < 0) return;
+        int[] p = way.get(best);
+        Patch kept = this.cells;
+        this.cells = new Patch();
+        draw(d, s.of(), p[0], t.floor(p[0], p[1]) + d.low(), p[1]);
+        this.cells.each((x, y, z, id, turn) -> {
+            if (!others.contains(col(x, z))) kept.set(x, y, z, id, turn);
+        });
+        this.cells = kept;
+    }
+
+    /** The columns a thing stands on, from the one it is set on. */
+    private int[][] feet(Thing h) {
+        SitePlans.Build d = h.name().startsWith("#") ? SitePlans.build(h.name().substring(1)) : null;
+        return d != null ? cells(d).toArray(new int[0][]) : h.prefab() ? b.feet(h.name(), h.turn()) : new int[][]{{0, 0}};
+    }
+
+    /** Whether any of these columns lies on a road, or, for what stands there with a body, within a block of its edge. */
+    private boolean onRoad(int[][] feet, int x, int z, boolean stands) {
+        for (int[] f : feet) if (stands ? t.open(x + f[0], z + f[1]) : t.trodden(x + f[0], z + f[1])) return true;
         return false;
     }
 
@@ -347,7 +389,7 @@ final class Dresser {
             int px = x(s.a()), pz = z(s.r()), step = pz >= cz ? 1 : -1;
             for (int tries = 0; tries < 6 && under(foot, px, pz); tries++) pz += step;
             int low = ground(px, pz);
-            if (low == LandMap.NONE) continue;
+            if (low == LandMap.NONE || under(foot, px, pz)) continue;
             for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (ground(px + dx, pz + dz) != LandMap.NONE) low = Math.min(low, ground(px + dx, pz + dz));      // its foot stands in the slope, not over it
             for (int k = least; k <= (eye == null ? least : most); k++) {
                 double c = 1.2 * k * shaft.layers().size() + (way < 0 ? 3 : 0) + Math.abs(n) + hidden(new double[]{px + 0.5, low + foot.low() + foot.layers().size() + k * shaft.layers().size() + head.layers().size() / 2.0, pz + 0.5});
@@ -437,6 +479,7 @@ final class Dresser {
             if ((k & Blocks.WOOD) != 0) Works.fell(b, t, out, x, y, z);
             else if ((k & Blocks.CROWN) != 0 || (k & (Blocks.PLANT | Blocks.LOW)) == Blocks.PLANT && y > ground(x, z) + 1) out.clear(x, y, z);
         }
+        Works.loose(b, out);
         if (!out.isEmpty()) hands.lay(out);
     }
 
@@ -466,7 +509,7 @@ final class Dresser {
     }
 
     private boolean under(SitePlans.Build d, int x, int z) {
-        for (int[] c : cells(d)) if (t.trodden(x + c[0], z + c[1])) return true;
+        for (int[] c : cells(d)) if (t.open(x + c[0], z + c[1])) return true;
         return false;
     }
 
@@ -546,7 +589,7 @@ final class Dresser {
             if (y == LandMap.NONE || s.high() != 0 && z - cz > s.high() || t.trodden(x, z) || t.map.cover(x, z) == LandMap.WATER) continue;
             Thing h = thing(s.of(), WINDS.charAt(k % 4), x, z);
             int[][] feet = h != null && h.prefab() ? b.feet(h.name(), h.turn()) : new int[][]{{0, 0}};
-            if (h == null || onRoad(feet, x, z)) continue;
+            if (h == null || onRoad(feet, x, z, h.prefab())) continue;
             boolean free = true;
             for (int[] f : feet) if (taken.contains(col(x + f[0], z + f[1]))) free = false;
             if (!free) continue;
@@ -567,7 +610,7 @@ final class Dresser {
     // ---- the way to a clearing
 
     /** Lamps along the ways to a camp stand low and on both sides, so many blocks apart and so far from the middle. */
-    private static final int CAMP_EVERY = 6, CAMP_ASIDE = 3;
+    private static final int CAMP_EVERY = 6, CAMP_ASIDE = 5;
 
     /**
      * The lamps along the way to clearing i and what shuts it, set down dark and shut, and told to the lights: tall lamps
@@ -579,13 +622,21 @@ final class Dresser {
         for (int road = 0; t.way(leg, road) != null; road++) {
             int k = i + road;
             List<String> of = def.dress().get(camp ? "waylamp" : "roadlamp");
-            for (int[] p : t.beside(leg, road, camp ? CAMP_EVERY : def.lampEvery(), camp ? CAMP_ASIDE : def.lampAside(), camp)) {
+            for (int[] p : t.beside(leg, road, camp ? CAMP_EVERY : def.lampEvery(), (camp ? CAMP_ASIDE : def.lampAside()) - Shaper.WIDE + Trail.wide(road), camp)) {
                 if (road > 0 && nearer(leg, road, p[0], p[1])) continue;
                 Thing h = new Thing(of.get(k++ % of.size()), p[2] == 1 ? 1 : p[2] == -1 ? 3 : p[3] == 1 ? 0 : 2);
-                int y = t.floor(p[0], p[1]), from = lamps.size();
-                if (h.prefab()) prefab(h, p[0], y, p[1]);
-                else if (h.name().startsWith("#")) draw(SitePlans.build(h.name().substring(1)), h.name(), p[0], y + 1, p[1]);
-                else set(h.name(), p[0], y + 1, p[1], h.turn());
+                int x = p[0], z = p[1], y = t.floor(x, z), tries = 0;
+                int[][] feet = feet(h);
+                while (onRoad(feet, x, z, true) && ++tries <= 3) {                 // its arms and its foot stay off the strip beside the road too
+                    x -= p[2];
+                    z -= p[3];
+                }
+                if (tries > 3 || t.floor(x, z) == LandMap.NONE || tries > 0 && (Math.abs(t.floor(x, z) - y) > 1 || t.blocked(x, z) || t.mark(x, z) == Shaper.Plan.FLOOR)) continue;
+                y = t.floor(x, z);
+                int from = lamps.size();
+                if (h.prefab()) prefab(h, x, y, z);
+                else if (h.name().startsWith("#")) draw(SitePlans.build(h.name().substring(1)), h.name(), x, y + 1, z);
+                else set(h.name(), x, y + 1, z, h.turn());
                 for (Lights.Switch l : lamps.subList(from, lamps.size())) lights.way(i, road, l);
                 n++;
             }
@@ -609,10 +660,10 @@ final class Dresser {
         for (int n = 0; n < 2; n++) {
             int[] a = way.get(k + n - 1), c = way.get(k + n + 1), p = way.get(k + n);
             double dx = c[0] - a[0], dz = c[1] - a[1], len = Math.max(1e-6, Math.hypot(dx, dz));
-            for (int s = -2; s <= 2; s++) {
+            for (int s = -4; s <= 4; s++) {
                 int x = (int) Math.round(p[0] - dz / len * s), z = (int) Math.round(p[1] + dx / len * s), y = t.floor(x, z);
                 if (y == LandMap.NONE || !taken.add(col(x, z))) continue;
-                Thing h = thing(n == 1 && s == 0 ? "@mist" : "@bramble", WINDS.charAt((s + 2) % 4), x, z);
+                Thing h = thing(n == 1 && Math.abs(s) == 2 ? "@mist" : "@bramble", WINDS.charAt((s + 4) % 4), x, z);
                 int id = h == null ? -1 : b.index(h.name()), was = Math.max(0, b.id(x, y + 1, z));
                 if (id < 0 || (b.kind(was) & Blocks.BODY) != 0) continue;
                 cells.set(x, y + 1, z, id, h.turn());

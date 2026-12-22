@@ -126,8 +126,7 @@ final class Ground {
     private static Tidied tidy(BlockSelection src) {
         if (src == null) return null;
         BlockSelection out = new BlockSelection(src.getBlockCount(), 0);
-        out.setAnchor(src.getAnchorX(), src.getAnchorY(), src.getAnchorZ());
-        int[] n = new int[2];
+        int[] n = new int[2], low = {Integer.MAX_VALUE};
         List<String> children = new ArrayList<>();
         src.forEachBlock((x, y, z, b) -> {
             BlockType t = BlockType.getAssetMap().getAsset(b.blockId());
@@ -140,6 +139,7 @@ final class Ground {
                 n[0]++;
                 return;
             }
+            if (b.blockId() != BlockType.EMPTY_ID) low[0] = Math.min(low[0], y - src.getAnchorY());
             Holder<ChunkStore> state = b.holder();
             if (state != null && t != null && t.getBlockEntity() != null) {      // its own state, as a freshly placed block has it: a chest is empty
                 state = t.getBlockEntity().clone();
@@ -150,6 +150,8 @@ final class Ground {
             out.addBlockAtLocalPos(x, y, z, b.blockId(), b.rotation(), b.filler(), b.supportValue(), state);
         });
         src.forEachFluid((x, y, z, id, level) -> out.addFluidAtLocalPos(x, y, z, id, level));
+        // seen from the ground block: what has a footing below its anchor stands in the ground, what begins at it (a bush, a young tree) the game sets on top
+        out.setAnchor(src.getAnchorX(), src.getAnchorY() - (low[0] >= 0 && low[0] < Integer.MAX_VALUE ? 1 : 0), src.getAnchorZ());
         return new Tidied(out, src.getEntityCount(), n[0], n[1], children);
     }
 
@@ -168,7 +170,7 @@ final class Ground {
         });
     }
 
-    /** The columns a turned prefab stands on, seen from its ground block: those with something solid up to three blocks above it. */
+    /** The columns a turned prefab stands on, seen from its ground block: those with anything up to three blocks above it. */
     static synchronized int[][] feet(String key, int quarters) {
         int q = Math.floorMod(quarters, 4);
         return FEET.computeIfAbsent(key + "@" + q, k -> {
@@ -177,9 +179,27 @@ final class Ground {
             Map<Long, int[]> at = new HashMap<>();
             s.forEachBlock((x, y, z, b) -> {
                 int dx = x - s.getAnchorX(), dy = y - s.getAnchorY(), dz = z - s.getAnchorZ();
-                if (dy >= 1 && dy <= 3 && solid(b.blockId())) at.put(Patch.key(dx, 0, dz), new int[]{dx, dz});
+                if (dy >= 1 && dy <= 3 && b.blockId() != BlockType.EMPTY_ID) at.put(Patch.key(dx, 0, dz), new int[]{dx, dz});
             });
             return at.values().toArray(new int[0][]);
+        });
+    }
+
+    private static final Map<String, int[][]> GROWTH = new HashMap<>();
+
+    /** The cells of a turned prefab that is nothing but growth without a body, {x, y, z, id, turn} from its ground block; none for any other. */
+    static synchronized int[][] growth(String key, int quarters) {
+        int q = Math.floorMod(quarters, 4);
+        return GROWTH.computeIfAbsent(key + "@" + q, k -> {
+            BlockSelection s = turned(key, q);
+            if (s == null) return new int[0][];
+            List<int[]> at = new ArrayList<>();
+            boolean[] body = {false};
+            s.forEachBlock((x, y, z, b) -> {
+                body[0] |= solid(b.blockId());
+                if (b.blockId() != BlockType.EMPTY_ID && b.filler() == 0) at.add(new int[]{x - s.getAnchorX(), y - s.getAnchorY(), z - s.getAnchorZ(), b.blockId(), b.rotation()});
+            });
+            return body[0] ? new int[0][] : at.toArray(new int[0][]);
         });
     }
 

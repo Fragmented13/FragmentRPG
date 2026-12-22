@@ -29,8 +29,11 @@ interface Blocks {
     /** The same block with its light out, or -1 if it has no such state. */
     int dark(int id);
 
-    /** The columns a prefab of the game's stands on when turned by quarters, {x, z} from its ground block: those with a body up to three blocks above it. */
+    /** The columns a prefab of the game's stands on when turned by quarters, {x, z} from its ground block: those with anything up to three blocks above it. */
     int[][] feet(String prefab, int quarters);
+
+    /** All cells of a prefab that is nothing but growth without a body (a bush), {x, y, z, id, turn} from its ground block; none for any other. */
+    int[][] growth(String prefab, int quarters);
 
     /** The lamps in a prefab turned by quarters: {x, y, z from its ground block, id, turn}, those alone that have a dark state. */
     int[][] lamps(String prefab, int quarters);

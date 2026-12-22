@@ -150,12 +150,12 @@ site("boss", [OPEN, put("@great.0", -14, -9, "S"), put("@great.1", -17, 0, "S"),
               {"ground": "@smooth|@brick|@brick|@worn", "at": [-7, -8, 7, 8], "n": 34}, scatter("@bones|@rubble", 14, 7, 12)], stand=[0, -6, "E"])
 
 # ------------------------------------------------------------------------------------------------ a fork: on the level place where the ways part
-FORK = [put("#post", -3, 0, over=True), put("@rocklet", 5, -4), scatter("@fern|@tuft|@flower", 12, 4, 8), put("@thicket", -4, 11), put("@thicket", 4, 11), put("@rock", -9, 13), put("@rock", 9, 14)]
-site("fork.2", FORK + [put("#blocked", 0, 8, over=True)], stand=[0, -3, "E"], way=[[-6, 6, "E"], [6, 6, "E"]])
-site("fork.3", FORK, stand=[0, -3, "E"], way=[[-6, 6, "E"], [0, 8, "E"], [6, 6, "E"]])
-site("fork.4", FORK, stand=[0, -3, "E"], way=[[-6, 6, "E"], [0, 8, "E"], [6, 6, "E"], [7, 0, "S"]])
+FORK = [put("#post", -5, 10, over=True), put("@rocklet", -9, -7), put("@rocklet", 9, -7), scatter("@fern|@tuft|@flower", 14, 6, 11), put("@thicket", 0, 15), put("@rock", -14, 14), put("@rock", 14, 15)]
+site("fork.2", FORK + [{"block": "#blocked"}], stand=[0, -3, "E"], way=[[-8, 9, "E"], [8, 9, "E"]])
+site("fork.3", FORK + [put("#post", 5, 10, over=True)], stand=[0, -3, "E"], way=[[-8, 9, "E"], [0, 11, "E"], [8, 9, "E"]])
+site("fork.4", FORK + [put("#post", 5, 10, over=True)], stand=[0, -3, "E"], way=[[-8, 9, "E"], [0, 11, "E"], [8, 9, "E"], [10, 0, "S"]])
 site("mouth.fight", [put("@fence", -3, 0), put("@fence", -3, 0, up=1), put("@fence", -3, 0, up=2), put("Furniture_Flag_Small_Red", -3, 0, up=3), put("@bones", 3, 1)])
-site("mouth.elite", [put("Deco_Bone_Pile", 0, 1, over=True), put("Deco_Bone_Skulls", -1, 0, over=True), put("@fence", 3, 0), put("Deco_Bone_Skulls", 3, 0, up=1), put("Deco_Bone_Spine", 1, 2, over=True)])
+site("mouth.elite", [put("Deco_Bone_Pile", -2, 1), put("Deco_Bone_Skulls", -3, 0), put("@fence", 3, 0), put("@fence", 3, 0, up=1), put("Deco_Bone_Skulls", 3, 0, up=2), put("Deco_Bone_Spine", 2, 2), put("@bones", -3, 2)])
 site("mouth.place", [scatter("@fern|@bush|@tuft", 7, 1, 3.5)])
 site("mouth.event", [put("#lamppost", -3, 0), put("@stool", 3, 0, "W")])
 site("mouth.trader", [put("@barrel", -3, 0), put("@crate", -3, 1), put("@lantern", -3, 1, up=1), put("@sack", 3, 0), {"ground": "@dirt", "at": [-1, -2, -1, 4]}, {"ground": "@dirt", "at": [1, -2, 1, 4]}])
@@ -221,9 +221,9 @@ site("place.camp", [OPEN, {"open": "", "at": [-12, -11, 6, 11], "high": 10}, put
      stand=[0, -8, "E"], foe=[[-4, 3.5, "E"], [-6, -1.5, "W"], [-8.5, 5, "N"]], noise=[[-2, -4, "N"], [-3, -2, "N"], [-2, 4, "N"], [-5, 5, "N"], [-6, 6, "N"], [3, -3, "S"]])
 site("place.seam", [OPEN, {"open": "", "at": [-22, -12, 6, 12], "high": 16}, {"mound": "@wild", "as": "@turf", "at": [-12, 0], "use": [10, 12.5], "high": 10},
                     {"carve": "", "at": [-16, -6, -8, 6], "high": 4, "as": "@dirt|@wild|@dirt"}, {"carve": "", "at": [-7, -1, -2, 1], "high": 3, "as": "@dirt"}, put("#mineframe", -4, 0, over=True),
-                    put("#prop", -10, -3), put("#prop", -10, 3), put("#prop", -14, 0), {"put": "Rail", "at": [-3, 0]}, *[put("Rail", -4 - k, 0) for k in range(9)], put("Rail_Kart", -9, 0, "S", up=0), put("@lantern", -8, -5), put("@lantern", -15, 5), put("@crate", -8, 5), put("@barrel", -8, 6), put("@torch", -2, 3),
-                    put("Ore_Gold_Stone|Ore_Gold_Basalt", -7, -4, up=1, id="thing:thin", use=[-8.2, -4]), put(GLINT, -8, -4, up=1), put("Ore_Gold_Stone", -11, 7, up=1, id="thing:thick", use=[-11, 5.6]), put("Ore_Gold_Stone", -12, 7, up=1), put(GLINT, -11, 6, up=1),
-                    put("Ore_Gold_Stone", -17, -1, up=1, id="thing:deep", use=[-15.6, -1]), put("Ore_Gold_Stone", -17, 0, up=1), put("Ore_Gold_Stone", -17, -1, up=2), put(GLINT, -16, -1, up=1), put("Deco_Bone_Pile", -14, 4), put("Deco_Bone_Skulls", -15, -4), scatter("@rubble", 8, 1, 6, -12, 0),
+                    put("#prop", -10, -3, level=True), put("#prop", -10, 3, level=True), put("#prop", -14, 0, level=True), {"put": "Rail", "at": [-3, 0]}, *[put("Rail", -4 - k, 0, level=True) for k in range(9)], put("Rail_Kart", -9, 0, "S", up=0, level=True), put("@lantern", -8, -5, level=True), put("@lantern", -15, 5, level=True), put("@crate", -8, 5, level=True), put("@barrel", -8, 6, level=True), put("@torch", -2, 3),
+                    put("Ore_Gold_Stone|Ore_Gold_Basalt", -7, -4, up=1, id="thing:thin", use=[-8.2, -4], level=True), put(GLINT, -8, -4, up=1, level=True), put("Ore_Gold_Stone", -11, 7, up=1, id="thing:thick", use=[-11, 5.6], level=True), put("Ore_Gold_Stone", -12, 7, up=1, level=True), put(GLINT, -11, 6, up=1, level=True),
+                    put("Ore_Gold_Stone", -17, -1, up=1, id="thing:deep", use=[-15.6, -1], level=True), put("Ore_Gold_Stone", -17, 0, up=1, level=True), put("Ore_Gold_Stone", -17, -1, up=2, level=True), put(GLINT, -16, -1, up=1, level=True), put("Deco_Bone_Pile", -14, 4, level=True), put("Deco_Bone_Skulls", -15, -4, level=True), scatter("@rubble", 8, 1, 6, -12, 0),
                     scatter("@fern|@bush", 8, 3, 8, -3, 0, -2)], stand=[0, 0, "N"], foe=[[-14.5, 3, "S"], [-14.5, -4.5, "S"], [-12.6, 4.6, "W"]], roof=[[-10, 0, "N"], [-12, -4, "N"], [-13, 2, "N"], [-9, 4, "N"]])
 site("place.ruin", [OPEN, {"open": "", "at": [-18, -10, 6, 14], "high": 18}, put("#tower", -9, 1), scatter("@rubble", 12, 5, 9, -8, 1), put("@small.0", -4, -8, "S"), put("@lantern", -3, 4), scatter("@fern|@tuft", 12, 6, 11)],
      stand=[0, -5, "E"], foe=[[-3, 2.6, "S"], [-2.6, 5, "W"], [-3.4, -1.6, "W"]], thing__ledge=[[-11, 0.5, "S", 4]], thing__loft=[[-6.5, 0, "N", 8]], thing__top=[[-11.5, 1, "E", 12]], thing__long=[[-3.6, 0.5, "N"]], thing__short=[[-3, 6.4, "N"]])

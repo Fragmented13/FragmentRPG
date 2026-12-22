@@ -21,27 +21,29 @@ public final class Trail {
     public static final List<Integer> FORKS = List.of(2, 6, 11);
     /** The clearings of LAND that are camps. */
     public static final List<Integer> CAMPS = List.of(4, 8, 12);
-    /** Beyond the level floor the ground eases into the land over this many columns. */
-    public static final int EASE = 4;
     /** The road runs straight this far beyond a floor's edge before it may bend. */
     public static final int GATE = 3;
     /** The half width of the level place where the ways of a fork part. */
-    public static final int PARTING = 6;
+    public static final int PARTING = 8;
+    /** The ways of a fork keep their middles so far apart: two roads and two blocks of the land between them. */
+    private static final int APART = 2 * Shaper.WIDE + 3;
     /** How much a road bends over open ground (RoadFinder.walk). */
     static final double BEND = 1.4;
+    /** Level blocks from the middle of a stop to its edge: both ranks of both sides, the ground between and what the fight's camera sees round them; the gate's, and the last fight's. */
+    public static final int HALF = 13, GATE_HALF = 10, LAST_HALF = 15;
     /**
      * What a clearing may be before the work on it, from the best land to the worst that still will do: its rise, how
-     * many columns have something on them, how many are water (a deck of planks then), and how much farther than wished
-     * it may lie. The last two are for a land that gives nothing better.
+     * many columns have something on them, how many are water, and how much farther than wished it may lie. A land is
+     * looked through for level places first; the last ones are for a land that gives nothing better.
      */
-    private static final int[][] WORTH = {{7, 70, 0, 0}, {10, 130, 0, 0}, {14, 220, 0, 6}, {20, 400, 24, 16}, {34, 700, 120, 34}};
+    private static final int[][] WORTH = {{3, 130, 0, 0}, {4, 200, 0, 8}, {6, 320, 0, 16}, {9, 450, 0, 28}, {20, 700, 60, 44}, {40, 1000, 200, 70}};
     /** How many of them a road is begun on while there are other lands to try. */
     private static final int GOOD = 3;
     /** How often the road is looked for again round two clearings that no way joins. */
     private static final int AGAIN = 10;
 
-    /** The least from each clearing to the one before it: a place reaches 20 blocks round its middle, a camp 15, a fork's ways need 54 to part and meet. */
-    private static final int[] LEAST = {0, 36, 54, 42, 44, 38, 54, 42, 38, 42, 42, 54, 44, 40};
+    /** The least from each clearing to the one before it: two floors, and a walk of twenty blocks or more between them; a fork's ways need room to part and meet. */
+    private static final int[] LEAST = {0, 42, 72, 48, 48, 46, 72, 48, 46, 46, 48, 72, 48, 50};
 
     /** A land's road: 0 the gate, then three days of three stops and a camp, and the boss in sight of the last camp. */
     public static final List<Wish> LAND = land();
@@ -50,7 +52,7 @@ public final class Trail {
         List<Wish> w = new ArrayList<>();
         for (int i = 0; i < LEAST.length; i++) {
             boolean camp = CAMPS.contains(i), fork = FORKS.contains(i);
-            w.add(new Wish(LEAST[i], i == 0 ? 0 : LEAST[i] + (camp ? 12 : 18), i == LEAST.length - 1 ? 12 : camp ? 11 : 10, i == 0 || fork ? 0 : camp ? 22 : 9, i > 0 && !camp));
+            w.add(new Wish(LEAST[i], i == 0 ? 0 : LEAST[i] + (camp ? 14 : 22), i == 0 ? GATE_HALF : i == LEAST.length - 1 ? LAST_HALF : HALF, i == 0 || fork ? 0 : camp ? 22 : 9, i > 0 && !camp));
         }
         return List.copyOf(w);
     }
@@ -64,8 +66,10 @@ public final class Trail {
     /** The other ways of a fork, by the leg they part from: to the left (north), to the right, and the narrow one farther right. The leg itself is the middle way. */
     public final Map<Integer, List<RoadFinder.Leg>> ways = new HashMap<>();
     public final Shaper.Plan plan;
-    /** 2: a column the road's own middle goes over, 1: one beside it, 0: none; floors included. */
+    /** How a column is trodden: 2 along the road's middle, 1 to either side, 3 at its ragged edge, 0 not at all; across a floor the road is a path. */
     public final byte[] worn;
+    /** What may stand on a column: 0 anything, 1 nothing that is in the way (the strip beside a road), 2 nothing at all (the road). */
+    private final byte[] free;
     private final long seed;
 
     /** An empty road, or the first clearings of another one, with what was written of it. */
@@ -75,6 +79,7 @@ public final class Trail {
         this.seed = seed;
         plan = new Shaper.Plan(map, of == null ? null : of.plan);
         worn = new byte[map.w * map.d];
+        free = new byte[worn.length];
         if (keep == 0) return;
         stops.addAll(of.stops.subList(0, keep));
         legs.addAll(of.legs.subList(0, keep - 1));
@@ -84,19 +89,27 @@ public final class Trail {
 
     /** The whole road in one go, or null. */
     public static Trail find(LandMap m, List<Wish> wishes, long seed) {
-        return begin(m, m.x0 + m.w, wishes, wishes.size(), seed, true);
+        return begin(m, m, wishes, wishes.size(), seed, true);
     }
 
     /**
-     * The first clearings of a road, from the columns west of until alone; null if they hold no such road. any: on
-     * whatever ground there is, rather than none.
+     * The first clearings of a road on a land of which only a part is known yet: they are looked for on that part alone,
+     * whatever else has been read by now, so that a land and a seed always begin the same way. Null if it holds no such
+     * road. any: on whatever ground there is, rather than none.
      */
-    public static Trail begin(LandMap m, int until, List<Wish> wishes, int first, long seed, boolean any) {
-        Trail none = new Trail(m, wishes, seed, null, 0);
-        m.edges();
+    public static Trail begin(LandMap m, LandMap part, List<Wish> wishes, int first, long seed, boolean any) {
+        Trail none = new Trail(part, wishes, seed, null, 0);
+        part.edges();
         for (int k = 0; k < (any ? WORTH.length : GOOD); k++) {
-            Trail t = none.with(none.spots(until, 0, first, k), until, first, k, 0);
-            if (t != null) return t;
+            Trail t = none.with(none.spots(0, first, k), first, k, 0);
+            if (t == null) continue;
+            if (m == part) return t;
+            Trail on = new Trail(m, wishes, seed, null, 0);
+            on.stops.addAll(t.stops);
+            on.legs.addAll(t.legs);
+            on.ways.putAll(t.ways);
+            on.shape(0);
+            return on;
         }
         return null;
     }
@@ -106,38 +119,45 @@ public final class Trail {
      * an earlier one where that leads to a better road; the first built stay as they are. Null if there is none.
      */
     public Trail goOn(int built) {
-        int all = wishes.size(), until = map.x0 + map.w;
+        int all = wishes.size();
         if (stops.size() >= all) return this;
         map.edges();
+        places.clear();
+        digs.clear();
         for (int k = 0; k < WORTH.length; k++) {
-            Map<Integer, List<LandMap.Spot>> spots = spots(until, Math.max(0, built - 1), all, k);
+            Map<Integer, List<LandMap.Spot>> spots = spots(Math.max(0, built - 1), all, k);
             for (int keep = stops.size(); keep >= Math.max(1, Math.min(built, stops.size())); keep--) {
-                Trail t = with(spots, until, all, k, keep);
+                Trail t = with(spots, all, k, keep);
                 if (t != null) return t;
             }
         }
         return null;
     }
 
+    /** Every place of the land there could be a field, by its half width, and what each would cost: worked out once for a search. */
+    private final Map<Integer, List<LandMap.Spot>> places = new HashMap<>();
+    private final Map<LandMap.Spot, Double> digs = new HashMap<>();
+
     /** Where the clearings from one to another may lie, by the half width of their floors. */
-    private Map<Integer, List<LandMap.Spot>> spots(int until, int from, int to, int worth) {
-        int[] may = WORTH[worth];
+    private Map<Integer, List<LandMap.Spot>> spots(int from, int to, int worth) {
+        int[] may = WORTH[worth], most = WORTH[WORTH.length - 1];
         Map<Integer, List<LandMap.Spot>> out = new HashMap<>();
-        for (Wish w : wishes.subList(from, to)) out.computeIfAbsent(w.half(), r -> RoadFinder.thin(RoadFinder.clearings(map, until, r, 4, may[0], may[1], may[2]), 7));
+        for (Wish w : wishes.subList(from, to)) out.computeIfAbsent(w.half(), r -> RoadFinder.thin(places.computeIfAbsent(r, q -> RoadFinder.clearings(map, q, 4, most[0], most[1], most[2])).stream()
+                .filter(s -> s.rise() <= may[0] && s.blocked() <= may[1] && s.wet() <= may[2]).toList(), 7));
         return out;
     }
 
     /** The first keep clearings of this road and new ones up to upTo; where two of them cannot be joined, others are taken. Null if there are none. */
-    private Trail with(Map<Integer, List<LandMap.Spot>> spots, int until, int upTo, int worth, int keep) {
+    private Trail with(Map<Integer, List<LandMap.Spot>> spots, int upTo, int worth, int keep) {
         List<Wish> ask = wishes.subList(Math.max(0, keep - 1), upTo);
         Set<RoadFinder.Pair> not = new HashSet<>();
         Map<Object, List<RoadFinder.Leg>> known = new HashMap<>();
         for (int n = 0; n < AGAIN; n++) {
-            List<LandMap.Spot> found = RoadFinder.chain(map, spots, ask, keep == 0 ? null : stops.get(keep - 1), WORTH[worth][3], not);
+            List<LandMap.Spot> found = RoadFinder.chain(map, spots, ask, keep == 0 ? null : stops.get(keep - 1), WORTH[worth][3], not, digs);
             if (found.size() < ask.size()) return null;
             Trail t = new Trail(map, wishes, seed, this, keep);
             t.stops.addAll(keep == 0 ? found : found.subList(1, found.size()));
-            int bad = t.lay(keep, until, known);
+            int bad = t.lay(keep, known);
             if (bad == 0) return t;
             not.add(new RoadFinder.Pair(t.stops.get(bad - 1), t.stops.get(bad)));
         }
@@ -145,11 +165,11 @@ public final class Trail {
     }
 
     /** The ways to the clearings from done on, and their earthworks. Gives the first clearing no way leads to without a step over one block, or 0 if all is well. */
-    private int lay(int done, int until, Map<Object, List<RoadFinder.Leg>> known) {
+    private int lay(int done, Map<Object, List<RoadFinder.Leg>> known) {
         for (int i = Math.max(1, done); i < stops.size(); i++) {
             Object key = List.of(i, stops.get(i - 1), stops.get(i));
             List<RoadFinder.Leg> l = known.get(key);
-            if (l == null) known.put(key, l = to(i, until));
+            if (l == null) known.put(key, l = to(i));
             if (l.isEmpty()) return i;
             legs.add(l.getFirst());
             if (l.size() > 1) ways.put(i - 1, l.subList(1, l.size()));
@@ -164,22 +184,22 @@ public final class Trail {
     }
 
     /** The way to clearing i, and the three others where it is a fork's; none if there is no way. */
-    private List<RoadFinder.Leg> to(int i, int until) {
+    private List<RoadFinder.Leg> to(int i) {
         boolean fork = wishes == LAND && FORKS.contains(i);
         LandMap.Spot a = stops.get(i - 1), b = stops.get(i);
-        RoadFinder.Leg l = between(a, half(i - 1) + (fork ? 2 * PARTING + 4 : 0), b, half(i), seed + i, until);
+        RoadFinder.Leg l = between(a, half(i - 1) + (fork ? 2 * PARTING + 4 : 0), b, half(i), seed + i);
         if (l == null) return List.of();
         if (!fork) return List.of(l);
-        List<RoadFinder.Leg> others = part(a, half(i - 1), b, half(i), l, seed + i, until), all = new ArrayList<>(List.of(l));
+        List<RoadFinder.Leg> others = part(a, half(i - 1), b, half(i), l, seed + i), all = new ArrayList<>(List.of(l));
         if (others == null) return List.of();
         all.addAll(others);
         return all;
     }
 
     /** Straight out of one clearing by its east, the easiest way over the land, and straight into the next by its west. */
-    private RoadFinder.Leg between(LandMap.Spot a, int ha, LandMap.Spot b, int hb, long seed, int until) {
+    private RoadFinder.Leg between(LandMap.Spot a, int ha, LandMap.Spot b, int hb, long seed) {
         int ox = a.x() + ha + GATE, ix = b.x() - hb - GATE;
-        RoadFinder.Leg over = RoadFinder.walk(map, ox, a.z(), ix, b.z(), 30, BEND, seed, until,
+        RoadFinder.Leg over = RoadFinder.walk(map, ox, a.z(), ix, b.z(), 30, BEND, seed,
                 (x, z) -> Math.hypot(x - a.x(), z - a.z()) < ha + GATE - 0.5 || Math.hypot(x - b.x(), z - b.z()) < hb + GATE - 0.5);
         if (over == null) return null;
         List<int[]> way = new ArrayList<>();
@@ -190,25 +210,27 @@ public final class Trail {
     }
 
     /** The other ways of a fork: each leaves the parting's middle on its own side, keeps well off the others and comes into the next clearing by the same west; the fourth joins the third. */
-    private List<RoadFinder.Leg> part(LandMap.Spot a, int ha, LandMap.Spot b, int hb, RoadFinder.Leg middle, long seed, int until) {
+    private List<RoadFinder.Leg> part(LandMap.Spot a, int ha, LandMap.Spot b, int hb, RoadFinder.Leg middle, long seed) {
         int px = a.x() + ha + GATE + PARTING, ix = b.x() - hb - GATE;
         Set<Long> near = new HashSet<>();
-        for (int[] q : middle.way()) if (q[0] > px + PARTING && q[0] < ix - 6) for (int dx = -5; dx <= 5; dx++) for (int dz = -5; dz <= 5; dz++) near.add(key(q[0] + dx, q[1] + dz));
+        for (int[] q : middle.way()) if (q[0] > px + PARTING && q[0] < ix - APART - 2) for (int dx = -APART; dx <= APART; dx++) for (int dz = -APART; dz <= APART; dz++) near.add(key(q[0] + dx, q[1] + dz));
         RoadFinder.Off off = (x, z) -> near.contains(key(x, z)) || Math.hypot(x - px, z - a.z()) < PARTING + 1.5
                 || Math.hypot(x - a.x(), z - a.z()) < ha + GATE || Math.hypot(x - b.x(), z - b.z()) < hb + GATE - 0.5;
         List<RoadFinder.Leg> out = new ArrayList<>();
         for (int side = -1; side <= 1; side += 2) {
             List<int[]> way = new ArrayList<>();
-            for (int k = 0; k < PARTING; k++) way.add(new int[]{px + k, a.z() + side * k});
-            RoadFinder.Leg over = RoadFinder.walk(map, px + PARTING, a.z() + side * PARTING, ix, b.z(), 34, BEND, seed + side, until, off);
+            for (int k = 0; k < PARTING + 1; k++) way.add(new int[]{px + k, a.z() + side * k});
+            RoadFinder.Leg over = RoadFinder.walk(map, px + PARTING + 1, a.z() + side * (PARTING + 1), ix, b.z(), 38, BEND, seed + side, off);
             if (over == null) return null;
             way.addAll(over.way());
             out.add(RoadFinder.leg(map, way, over.cost()));
         }
         List<int[]> third = out.get(1).way(), way = new ArrayList<>();
-        int[] join = third.get(Math.min(third.size() - 1, 2 * PARTING + 7));
-        for (int k = 0; k < PARTING + 2; k++) way.add(new int[]{px, a.z() + k});
-        RoadFinder.Leg over = RoadFinder.walk(map, px, a.z() + PARTING + 2, join[0], join[1], 20, BEND, seed + 5, until, off);
+        int at = Math.min(third.size() - 1, 3 * PARTING + 2);
+        int[] join = third.get(at);
+        for (int[] q : third.subList(PARTING + 2, Math.max(PARTING + 2, at - 5))) for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) near.add(key(q[0] + dx, q[1] + dz));
+        for (int k = 0; k < PARTING + 3; k++) way.add(new int[]{px, a.z() + k});
+        RoadFinder.Leg over = RoadFinder.walk(map, px, a.z() + PARTING + 3, join[0], join[1], 24, BEND, seed + 5, off);
         if (over == null) return null;
         way.addAll(over.way());
         out.add(RoadFinder.leg(map, way, over.cost()));
@@ -219,39 +241,55 @@ public final class Trail {
         return ((long) x << 32) ^ (z & 0xffffffffL);
     }
 
-    /** The earthworks of the clearings from done on and of the ways to them, into the plan. */
+    /** The earthworks of the clearings from done on and of the ways to them, into the plan: the level places first, each with the land round it, then the roads. */
     private void shape(int done) {
-        for (int i = done; i < stops.size(); i++) Shaper.floor(plan, stops.get(i), half(i), EASE);
+        List<Shaper.Field> stand = new ArrayList<>(), all = new ArrayList<>();
+        for (int i = 0; i < stops.size(); i++) stand.add(new Shaper.Field(stops.get(i).x(), stops.get(i).z(), stops.get(i).y(), half(i), Shaper.MEETS));
+        all.addAll(stand);
         int first = Math.max(0, done - 1);
-        for (int leg = first; leg < legs.size(); leg++) {
+        for (int leg = 0; leg < legs.size(); leg++) {
             if (!ways.containsKey(leg)) continue;
             int[] at = parting(leg);
-            Shaper.floor(plan, new LandMap.Spot(at[0], at[2], at[1], at[1], at[1], 0, 0, 0, 0), PARTING, 3);
+            Shaper.Field f = new Shaper.Field(at[0], at[2], at[1], PARTING, PARTING);
+            all.add(f);
+            if (leg >= first) stand.add(f);
         }
+        List<Shaper.Field> news = stand.subList(done, stand.size());
+        for (Shaper.Field f : news) Shaper.field(plan, f, all);
         for (int leg = first; leg < legs.size(); leg++) {
-            Shaper.road(plan, legs.get(leg).way(), stops.get(leg).y(), stops.get(leg + 1).y());
-            wear(legs.get(leg));
-            for (RoadFinder.Leg l : ways.getOrDefault(leg, List.of())) {
-                int[] end = l.way().getLast();
-                Shaper.road(plan, l.way(), stops.get(leg).y(), floor(end[0], end[1]));
-                wear(l);
-            }
+            List<List<int[]>> roads = new ArrayList<>();
+            for (int road = 0; way(leg, road) != null; road++) roads.add(way(leg, road).way());
+            Shaper.roads(plan, roads, java.util.stream.IntStream.range(0, roads.size()).map(Trail::wide).toArray(), stops.get(leg).y(), stops.get(leg + 1).y(), all);
+            for (int road = 0; road < roads.size(); road++) wear(way(leg, road), wide(road));
         }
-        for (int leg = first; leg < legs.size(); leg++) for (int road = 0; way(leg, road) != null; road++) Shaper.banks(plan, way(leg, road).way());
-        for (int i = done; i < stops.size(); i++) if (fought(i)) Shaper.slope(plan, stops.get(i));
+        for (Shaper.Field f : news) Shaper.soften(plan, f);
+        if (done > 0) Shaper.soften(plan, stand.get(done - 1));                // the new road leaves by its east
+    }
+
+    /** So many blocks from its middle to its edge: every road is seven wide, but a fork's narrow way is a footpath of three. */
+    public static int wide(int road) {
+        return road == 3 ? 1 : Shaper.WIDE;
+    }
+
+    private void wear(RoadFinder.Leg l, int wide) {
+        double edge = Shaper.edge(wide);
+        for (Map.Entry<Integer, double[]> e : Shaper.along(map, l.way(), edge + 1).entrySet()) {
+            int i = e.getKey();
+            double far = e.getValue()[0];
+            boolean floor = plan.mark[i] == Shaper.Plan.FLOOR;
+            int how = far <= edge - 2 ? 2 : far <= (floor ? 2 : edge - 1) ? 1 : far <= (floor ? 2.4 : edge) ? 3 : 0;
+            if (rank(how) > rank(worn[i])) worn[i] = (byte) how;
+            free[i] = (byte) Math.max(free[i], far <= (floor ? 1.5 : edge) ? 2 : floor ? 0 : 1);
+        }
+    }
+
+    private static int rank(int worn) {
+        return worn == 3 ? 1 : worn == 1 ? 2 : worn == 2 ? 3 : 0;
     }
 
     /** Whether a fight may be fought at clearing i: everywhere but at the gate and at a camp. */
     public boolean fought(int i) {
         return wishes.get(i).fought();
-    }
-
-    private void wear(RoadFinder.Leg l) {
-        for (int[] p : l.way()) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
-            if (!map.in(p[0] + dx, p[1] + dz) || dx != 0 && dz != 0) continue;
-            int i = map.i(p[0] + dx, p[1] + dz);
-            worn[i] = (byte) Math.max(worn[i], dx == 0 && dz == 0 ? 2 : 1);
-        }
     }
 
     /** Level blocks from clearing i's middle to its edge. */
@@ -276,6 +314,20 @@ public final class Trail {
         if (map.in(x, z)) plan.healed[map.i(x, z)] = (short) y;
     }
 
+    /** The columns the earthworks of clearing i and of the ways that lead to it reach: {x from, x to, z from, z to}. */
+    public int[] box(int i) {
+        LandMap.Spot s = stops.get(i);
+        int far = half(i) + Shaper.MEETS + 1, beside = Shaper.WIDE + Shaper.BANK + 2;
+        int[] b = {s.x() - far, s.x() + far, s.z() - far, s.z() + far};
+        for (int road = 0; i > 0 && way(i - 1, road) != null; road++) for (int[] p : way(i - 1, road).way()) {
+            b[0] = Math.min(b[0], p[0] - beside);
+            b[1] = Math.max(b[1], p[0] + beside);
+            b[2] = Math.min(b[2], p[1] - beside);
+            b[3] = Math.max(b[3], p[1] + beside);
+        }
+        return b;
+    }
+
     /** What the plan marks a column as (Shaper.Plan.FLOOR, ROAD and so on). */
     public byte mark(int x, int z) {
         return map.in(x, z) ? plan.mark[map.i(x, z)] : Shaper.Plan.NOTHING;
@@ -287,9 +339,14 @@ public final class Trail {
         return new int[]{a.x() + half(i) + GATE + PARTING, a.y(), a.z()};
     }
 
-    /** Whether the road goes over a column, its edges included. */
+    /** Whether the road goes over a column, its edges included; across a floor only the path itself. */
     public boolean trodden(int x, int z) {
-        return map.in(x, z) && worn[map.i(x, z)] > 0;
+        return map.in(x, z) && free[map.i(x, z)] == 2;
+    }
+
+    /** Whether a column belongs to a road or to the strip beside it in which no trunk, rock or fence may stand. */
+    public boolean open(int x, int z) {
+        return map.in(x, z) && free[map.i(x, z)] > 0;
     }
 
     /** Steps over one block on the way from end to end: 0, or the road was not taken. */
@@ -358,7 +415,7 @@ public final class Trail {
         int[] a = way.get(k - 3), b = way.get(k + 3), p = way.get(k);
         double dx = b[0] - a[0], dz = b[1] - a[1], len = Math.max(1e-6, Math.hypot(dx, dz)), rx = -dz / len * side, rz = dx / len * side;
         int x = (int) Math.round(p[0] + rx * aside), z = (int) Math.round(p[1] + rz * aside);
-        if (!map.in(x, z) || mark(x, z) != Shaper.Plan.NOTHING || map.cover(x, z) == LandMap.WATER || blocked(x, z)) return false;
+        if (!map.in(x, z) || mark(x, z) == Shaper.Plan.FLOOR || open(x, z) || map.cover(x, z) == LandMap.WATER || blocked(x, z)) return false;
         if (Math.abs(floor(x, z) - floor(p[0], p[1])) > 2 || map.brink(x, z) < 6) return false;
         boolean wide = Math.abs(rx) >= Math.abs(rz);
         out.add(new int[]{x, z, wide ? (int) -Math.signum(rx) : 0, wide ? 0 : (int) -Math.signum(rz)});

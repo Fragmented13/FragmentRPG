@@ -415,42 +415,44 @@
     "fork.2": {
       "stand": [0, -3, "E"],
       "steps": [
-        {"put": "#post", "at": [-3, 0], "over": true},
-        {"put": "@rocklet", "at": [5, -4]},
-        {"scatter": "@fern|@tuft|@flower", "n": 12, "at": [0, 0], "use": [4, 8]},
-        {"put": "@thicket", "at": [-4, 11]},
-        {"put": "@thicket", "at": [4, 11]},
-        {"put": "@rock", "at": [-9, 13]},
-        {"put": "@rock", "at": [9, 14]},
-        {"put": "#blocked", "at": [0, 8], "over": true}
+        {"put": "#post", "at": [-5, 10], "over": true},
+        {"put": "@rocklet", "at": [-9, -7]},
+        {"put": "@rocklet", "at": [9, -7]},
+        {"scatter": "@fern|@tuft|@flower", "n": 14, "at": [0, 0], "use": [6, 11]},
+        {"put": "@thicket", "at": [0, 15]},
+        {"put": "@rock", "at": [-14, 14]},
+        {"put": "@rock", "at": [14, 15]},
+        {"block": "#blocked"}
       ],
-      "places": {"way": [[-6, 6, "E"], [6, 6, "E"]]}
+      "places": {"way": [[-8, 9, "E"], [8, 9, "E"]]}
     },
     "fork.3": {
       "stand": [0, -3, "E"],
       "steps": [
-        {"put": "#post", "at": [-3, 0], "over": true},
-        {"put": "@rocklet", "at": [5, -4]},
-        {"scatter": "@fern|@tuft|@flower", "n": 12, "at": [0, 0], "use": [4, 8]},
-        {"put": "@thicket", "at": [-4, 11]},
-        {"put": "@thicket", "at": [4, 11]},
-        {"put": "@rock", "at": [-9, 13]},
-        {"put": "@rock", "at": [9, 14]}
+        {"put": "#post", "at": [-5, 10], "over": true},
+        {"put": "@rocklet", "at": [-9, -7]},
+        {"put": "@rocklet", "at": [9, -7]},
+        {"scatter": "@fern|@tuft|@flower", "n": 14, "at": [0, 0], "use": [6, 11]},
+        {"put": "@thicket", "at": [0, 15]},
+        {"put": "@rock", "at": [-14, 14]},
+        {"put": "@rock", "at": [14, 15]},
+        {"put": "#post", "at": [5, 10], "over": true}
       ],
-      "places": {"way": [[-6, 6, "E"], [0, 8, "E"], [6, 6, "E"]]}
+      "places": {"way": [[-8, 9, "E"], [0, 11, "E"], [8, 9, "E"]]}
     },
     "fork.4": {
       "stand": [0, -3, "E"],
       "steps": [
-        {"put": "#post", "at": [-3, 0], "over": true},
-        {"put": "@rocklet", "at": [5, -4]},
-        {"scatter": "@fern|@tuft|@flower", "n": 12, "at": [0, 0], "use": [4, 8]},
-        {"put": "@thicket", "at": [-4, 11]},
-        {"put": "@thicket", "at": [4, 11]},
-        {"put": "@rock", "at": [-9, 13]},
-        {"put": "@rock", "at": [9, 14]}
+        {"put": "#post", "at": [-5, 10], "over": true},
+        {"put": "@rocklet", "at": [-9, -7]},
+        {"put": "@rocklet", "at": [9, -7]},
+        {"scatter": "@fern|@tuft|@flower", "n": 14, "at": [0, 0], "use": [6, 11]},
+        {"put": "@thicket", "at": [0, 15]},
+        {"put": "@rock", "at": [-14, 14]},
+        {"put": "@rock", "at": [14, 15]},
+        {"put": "#post", "at": [5, 10], "over": true}
       ],
-      "places": {"way": [[-6, 6, "E"], [0, 8, "E"], [6, 6, "E"], [7, 0, "S"]]}
+      "places": {"way": [[-8, 9, "E"], [0, 11, "E"], [8, 9, "E"], [10, 0, "S"]]}
     },
     "mouth.fight": {
       "steps": [
@@ -463,11 +465,13 @@
     },
     "mouth.elite": {
       "steps": [
-        {"put": "Deco_Bone_Pile", "at": [0, 1], "over": true},
-        {"put": "Deco_Bone_Skulls", "at": [-1, 0], "over": true},
+        {"put": "Deco_Bone_Pile", "at": [-2, 1]},
+        {"put": "Deco_Bone_Skulls", "at": [-3, 0]},
         {"put": "@fence", "at": [3, 0]},
-        {"put": "Deco_Bone_Skulls", "at": [3, 0], "up": 1},
-        {"put": "Deco_Bone_Spine", "at": [1, 2], "over": true}
+        {"put": "@fence", "at": [3, 0], "up": 1},
+        {"put": "Deco_Bone_Skulls", "at": [3, 0], "up": 2},
+        {"put": "Deco_Bone_Spine", "at": [2, 2]},
+        {"put": "@bones", "at": [-3, 2]}
       ]
     },
     "mouth.place": {
@@ -912,36 +916,36 @@
         {"carve": "", "at": [-16, -6, -8, 6], "high": 4, "as": "@dirt|@wild|@dirt"},
         {"carve": "", "at": [-7, -1, -2, 1], "high": 3, "as": "@dirt"},
         {"put": "#mineframe", "at": [-4, 0], "over": true},
-        {"put": "#prop", "at": [-10, -3]},
-        {"put": "#prop", "at": [-10, 3]},
-        {"put": "#prop", "at": [-14, 0]},
+        {"put": "#prop", "at": [-10, -3], "level": true},
+        {"put": "#prop", "at": [-10, 3], "level": true},
+        {"put": "#prop", "at": [-14, 0], "level": true},
         {"put": "Rail", "at": [-3, 0]},
-        {"put": "Rail", "at": [-4, 0]},
-        {"put": "Rail", "at": [-5, 0]},
-        {"put": "Rail", "at": [-6, 0]},
-        {"put": "Rail", "at": [-7, 0]},
-        {"put": "Rail", "at": [-8, 0]},
-        {"put": "Rail", "at": [-9, 0]},
-        {"put": "Rail", "at": [-10, 0]},
-        {"put": "Rail", "at": [-11, 0]},
-        {"put": "Rail", "at": [-12, 0]},
-        {"put": "Rail_Kart", "at": [-9, 0], "face": "S", "up": 0},
-        {"put": "@lantern", "at": [-8, -5]},
-        {"put": "@lantern", "at": [-15, 5]},
-        {"put": "@crate", "at": [-8, 5]},
-        {"put": "@barrel", "at": [-8, 6]},
+        {"put": "Rail", "at": [-4, 0], "level": true},
+        {"put": "Rail", "at": [-5, 0], "level": true},
+        {"put": "Rail", "at": [-6, 0], "level": true},
+        {"put": "Rail", "at": [-7, 0], "level": true},
+        {"put": "Rail", "at": [-8, 0], "level": true},
+        {"put": "Rail", "at": [-9, 0], "level": true},
+        {"put": "Rail", "at": [-10, 0], "level": true},
+        {"put": "Rail", "at": [-11, 0], "level": true},
+        {"put": "Rail", "at": [-12, 0], "level": true},
+        {"put": "Rail_Kart", "at": [-9, 0], "face": "S", "up": 0, "level": true},
+        {"put": "@lantern", "at": [-8, -5], "level": true},
+        {"put": "@lantern", "at": [-15, 5], "level": true},
+        {"put": "@crate", "at": [-8, 5], "level": true},
+        {"put": "@barrel", "at": [-8, 6], "level": true},
         {"put": "@torch", "at": [-2, 3]},
-        {"put": "Ore_Gold_Stone|Ore_Gold_Basalt", "at": [-7, -4], "up": 1, "id": "thing:thin", "use": [-8.2, -4]},
-        {"put": "Fragment_Rpg_Glint", "at": [-8, -4], "up": 1},
-        {"put": "Ore_Gold_Stone", "at": [-11, 7], "up": 1, "id": "thing:thick", "use": [-11, 5.6]},
-        {"put": "Ore_Gold_Stone", "at": [-12, 7], "up": 1},
-        {"put": "Fragment_Rpg_Glint", "at": [-11, 6], "up": 1},
-        {"put": "Ore_Gold_Stone", "at": [-17, -1], "up": 1, "id": "thing:deep", "use": [-15.6, -1]},
-        {"put": "Ore_Gold_Stone", "at": [-17, 0], "up": 1},
-        {"put": "Ore_Gold_Stone", "at": [-17, -1], "up": 2},
-        {"put": "Fragment_Rpg_Glint", "at": [-16, -1], "up": 1},
-        {"put": "Deco_Bone_Pile", "at": [-14, 4]},
-        {"put": "Deco_Bone_Skulls", "at": [-15, -4]},
+        {"put": "Ore_Gold_Stone|Ore_Gold_Basalt", "at": [-7, -4], "up": 1, "id": "thing:thin", "use": [-8.2, -4], "level": true},
+        {"put": "Fragment_Rpg_Glint", "at": [-8, -4], "up": 1, "level": true},
+        {"put": "Ore_Gold_Stone", "at": [-11, 7], "up": 1, "id": "thing:thick", "use": [-11, 5.6], "level": true},
+        {"put": "Ore_Gold_Stone", "at": [-12, 7], "up": 1, "level": true},
+        {"put": "Fragment_Rpg_Glint", "at": [-11, 6], "up": 1, "level": true},
+        {"put": "Ore_Gold_Stone", "at": [-17, -1], "up": 1, "id": "thing:deep", "use": [-15.6, -1], "level": true},
+        {"put": "Ore_Gold_Stone", "at": [-17, 0], "up": 1, "level": true},
+        {"put": "Ore_Gold_Stone", "at": [-17, -1], "up": 2, "level": true},
+        {"put": "Fragment_Rpg_Glint", "at": [-16, -1], "up": 1, "level": true},
+        {"put": "Deco_Bone_Pile", "at": [-14, 4], "level": true},
+        {"put": "Deco_Bone_Skulls", "at": [-15, -4], "level": true},
         {"scatter": "@rubble", "n": 8, "at": [-12, 0], "use": [1, 6]},
         {"scatter": "@fern|@bush", "n": 8, "at": [-3, 0], "use": [3, 8], "high": -2}
       ],

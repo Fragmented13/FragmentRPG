@@ -49,7 +49,7 @@ final class Realm {
      * The rest of the land is made while they set out, and the road is then searched again from the last one built, or
      * from one after it, on all of it.
      */
-    static final int NEAR = 256, FIRST = 5, STAND = 3;
+    static final int NEAR = 256, FIRST = 4, STAND = 3;
     /** How many seeds are tried before a land is given up. */
     static final int TRIES = 4;
 
@@ -222,13 +222,15 @@ final class Realm {
             boolean fixed = d.from().size() == 2;
             int cx0 = fixed ? d.from().getFirst() >> 5 : ChunkUtil.chunkCoordinate((int) (d.island() ? s.x - d.length() / 2.0 : s.x - 32));
             int cz0 = fixed ? d.from().getLast() >> 5 : ChunkUtil.chunkCoordinate((int) (s.z - d.width() / 2.0));
-            int nx = d.length() / 32, nz = d.width() / 32, near = NEAR / 32;
-            LandMap m = new LandMap(cx0 << 5, cz0 << 5, nx << 5, nz << 5);
-            CompletableFuture<Void> first = read(w, m, cx0, cx0 + near, cz0, nz, says), rest = read(w, m, cx0 + near, cx0 + nx, cz0, nz, null);      // asked for in order, made in order
+            int nx = d.length() / 32, nz = d.width() / 32, all = Math.max(nz, d.wide() / 32), near = NEAR / 32, side = (all - nz) / 2;
+            LandMap m = new LandMap(cx0 << 5, cz0 - side << 5, nx << 5, all << 5);
+            List<int[]> begin = new ArrayList<>(), beyond = new ArrayList<>();          // asked for in order, made in order: the beginning, then on along the land
+            for (int cx = cx0; cx < cx0 + nx; cx++) for (int cz = cz0 - side; cz < cz0 - side + all; cz++) (cx < cx0 + near && cz >= cz0 && cz < cz0 + nz ? begin : beyond).add(new int[]{cx, cz});
+            CompletableFuture<Void> first = read(w, m, begin, says), rest = read(w, m, beyond, null);
             return first.thenApplyAsync(v -> {
                 info("the first %d chunks made and read after %.0f ms", near * nz, ms(t0));
                 long t = System.nanoTime();
-                Trail trail = Trail.begin(m, m.x0 + NEAR, Trail.LAND, FIRST, seed, last);
+                Trail trail = Trail.begin(m, m.part(cx0 << 5, cz0 << 5, NEAR, nz << 5), Trail.LAND, FIRST, seed, last);
                 info("the road's beginning was searched in %.0f ms: %s", ms(t), trail == null ? "none" : trail.stops.size() + " clearings");
                 return trail;
             }, SEARCH).thenApplyAsync(trail -> {
@@ -254,20 +256,17 @@ final class Realm {
         }, w);
     }
 
-    /** A block of chunks into the map, each read on the land's thread as it comes. */
-    private static CompletableFuture<Void> read(World w, LandMap m, int cx0, int cx1, int cz0, int nz, Consumer<String> says) {
+    /** Chunks into the map, each read on the land's thread as it comes. */
+    private static CompletableFuture<Void> read(World w, LandMap m, List<int[]> chunks, Consumer<String> says) {
         List<CompletableFuture<?>> all = new ArrayList<>();
         AtomicInteger done = new AtomicInteger();
-        int of = (cx1 - cx0) * nz;
-        for (int cx = cx0; cx < cx1; cx++) {
-            for (int cz = cz0; cz < cz0 + nz; cz++) {
-                int x = cx, z = cz;
-                all.add(load(w, x, z).thenRunAsync(() -> {
-                    Ground.read(w, m, x, z);
-                    int n = done.incrementAndGet();
-                    if (says != null && (n == of / 3 || n == 2 * of / 3)) says.accept(n == of / 3 ? "The land takes shape..." : "Hills, trees, a way through...");
-                }, w));
-            }
+        int of = chunks.size();
+        for (int[] c : chunks) {
+            all.add(load(w, c[0], c[1]).thenRunAsync(() -> {
+                Ground.read(w, m, c[0], c[1]);
+                int n = done.incrementAndGet();
+                if (says != null && (n == of / 3 || n == 2 * of / 3)) says.accept(n == of / 3 ? "The land takes shape..." : "Hills, trees, a way through...");
+            }, w));
         }
         return CompletableFuture.allOf(all.toArray(new CompletableFuture[0]));
     }
@@ -300,15 +299,8 @@ final class Realm {
     /** The earthworks of clearing i and of the leg before it, and the road's own lights: then it can be stood on. */
     private void shape(int i) {
         long t = System.nanoTime();
-        LandMap.Spot s = trail.stops.get(i);
-        int far = trail.half(i) + Trail.EASE + 1, x0 = s.x() - far, x1 = s.x() + far, z0 = s.z() - far, z1 = s.z() + far;
-        for (int road = 0; i > 0 && trail.way(i - 1, road) != null; road++) for (int[] p : trail.way(i - 1, road).way()) {
-            x0 = Math.min(x0, p[0] - 1);
-            x1 = Math.max(x1, p[0] + 1);
-            z0 = Math.min(z0, p[1] - 1);
-            z1 = Math.max(z1, p[1] + 1);
-        }
-        BlockSelection works = Ground.works(world, trail, def, seed, x0, x1, z0, z1);
+        int[] b = trail.box(i);
+        BlockSelection works = Ground.works(world, trail, def, seed, b[0], b[1], b[2], b[3]);
         double made = ms(t);
         works.placeNoReturn(world, new org.joml.Vector3i(), world.getEntityStore().getStore());
         int things = i == 0 ? 0 : Sites.leg(this, i);

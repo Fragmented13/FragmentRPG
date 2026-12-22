@@ -40,6 +40,12 @@ final class Patch {
         if (id >= 0) cells.put(key(x, y, z), new int[]{id, turn});
     }
 
+    /** Ground that is laid here: no tree that is taken later takes it along. */
+    void lay(int x, int y, int z, int id) {
+        set(x, y, z, id, 0);
+        hold(x, y, z);
+    }
+
     void water(int x, int y, int z) {
         cells.put(key(x, y, z), new int[]{WATER, 0});
     }

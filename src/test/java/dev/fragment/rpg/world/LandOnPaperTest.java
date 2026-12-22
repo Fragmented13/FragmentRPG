@@ -33,7 +33,7 @@ class LandOnPaperTest {
     private static Paper land(String name) {
         if (!name.startsWith("by hand")) return Paper.of(name);
         long seed = Long.parseLong(name.substring(8));
-        LandMap m = Lands.wooded(832, 160, seed);
+        LandMap m = Lands.wooded(896, 224, seed);
         return Paper.make(name, Kept.grown(m, seed), dev.fragment.rpg.world.Lands.get("woods"), seed);
     }
 
@@ -138,6 +138,30 @@ class LandOnPaperTest {
             for (int i = 0; i <= round.size(); i++) out.addAll(faults(p, i));
         }
         return out;
+    }
+
+    /** Every way of a land as /rpg walk shows it, from mouth to mouth on foot: lamps, marks and frames stand beside it, and a shut mouth can be stepped through. */
+    @ParameterizedTest
+    @MethodSource("lands")
+    void everyWayCanBeWalked(String name) {
+        Paper p = land(name).show();
+        p.next(-1, -1);
+        List<String> out = new ArrayList<>();
+        for (int leg = 0; leg < p.t.legs.size(); leg++) {
+            boolean two = p.forks.containsKey(leg + 1) && p.forks.get(leg + 1).ways().size() == 2;
+            for (int road = 0; p.t.way(leg, road) != null; road++) {
+                if (road == 0 && two || road == 3) continue;                     // a trunk lies across the middle one of two
+                List<int[]> way = p.t.way(leg, road).way();
+                for (int[] q : way) {
+                    int y = p.t.floor(q[0], q[1]) + 1;
+                    if (Trail.CAMPS.stream().anyMatch(c -> Math.hypot(q[0] - p.t.stops.get(c).x(), q[1] - p.t.stops.get(c).z()) < 5)) continue;         // round the fire
+                    if (!p.b.stands(q[0], y, q[1])) out.add("way " + road + " from " + leg + " at " + q[0] + " " + q[1] + " is stopped by " + p.b.called(Math.max(p.b.id(q[0], y, q[1]), p.b.id(q[0], y + 1, q[1]))) + " on " + p.b.called(p.b.id(q[0], y - 1, q[1])) + (p.b.wet(q[0], y - 1, q[1]) ? " (water)" : ""));
+                }
+            }
+            int[] a = p.t.mouth(leg), b = p.t.entry(leg + 1);
+            if (!two && !p.walk(a[0], p.t.floor(a[0], a[1]) + 1, a[1], 90).containsKey(Patch.key(b[0], p.t.floor(b[0], b[1]) + 1, b[1]))) out.add("from " + leg + " one does not come to " + (leg + 1));
+        }
+        assertTrue(out.isEmpty(), () -> name + ":\n" + String.join("\n", out.subList(0, Math.min(20, out.size()))));
     }
 
     @ParameterizedTest

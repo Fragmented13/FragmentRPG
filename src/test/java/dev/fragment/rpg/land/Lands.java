@@ -8,7 +8,7 @@ public final class Lands {
 
     /** Rolling ground with a river and a wood whose trees stand some nine blocks apart, and no cliff. */
     public static LandMap wooded(int w, int d, long seed) {
-        LandMap m = rolling(w, d, seed);
+        LandMap m = rolling(-64, 32, w, d, seed);
         Random r = new Random(seed * 7);
         for (int x = 0; x < w; x++) for (int z = 0; z < d; z++) {
             byte c = m.cover(m.x0 + x, m.z0 + z);
@@ -18,7 +18,11 @@ public final class Lands {
     }
 
     static LandMap rolling(int w, int d, long seed) {
-        LandMap m = new LandMap(-40, 24, w, d);
+        return rolling(-40, 24, w, d, seed);
+    }
+
+    private static LandMap rolling(int x0, int z0, int w, int d, long seed) {
+        LandMap m = new LandMap(x0, z0, w, d);
         Random r = new Random(seed);
         double p = r.nextDouble() * 6, q = r.nextDouble() * 6;
         for (int x = 0; x < w; x++) {
