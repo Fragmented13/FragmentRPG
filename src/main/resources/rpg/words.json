@@ -251,7 +251,7 @@
    "say": "Hits both rows for {dmg} damage and sets them on fire. One row gets your number, the other gets its opposite side: a 1 counts as 20."
   },
   "Obsidian Wall": {
-   "say": "Lava Wave for {dmg} damage and Burn. Then the lava cools into a wall that stops the next 3 melee attacks on your front row."
+   "say": "Lava Wave for {dmg} damage and Burn. Then the lava cools into a wall that stops the next 2 melee attacks on your front row."
   },
   "Ashfall": {
    "say": "Lava Wave for {dmg} damage and Burn, with ash in their eyes. On their next attack they all roll two dice and keep the worse one."
@@ -299,7 +299,7 @@
    "say": "Spin through the front row for {dmg} damage each. If your next roll is higher you spin again, for {dmg*0.4} to both rows, up to 6 spins."
   },
   "Red Harvest": {
-   "say": "Swing through the front row for {dmg} damage each. Every enemy you hit gives back the health it last took from one of you."
+   "say": "Swing through the front row for {dmg} damage each. Every enemy you hit gives back half the health it last took from one of you."
   },
   "Cross Cut": {
    "say": "Two crossing swings at one enemy for {dmg} damage each. Each one also catches an enemy beside it. If both hit, the second is a critical."
@@ -323,7 +323,7 @@
    "say": "Roll two dice and leave the better one. Until your next turn ends, each of you can use it once instead of rolling. Costs no turn."
   },
   "Thunderclap": {
-   "say": "Lightning hits one enemy for {dmg} damage. It jumps to every enemy with a bad effect on it for {dmg*0.533}. A good roll leaves them exposed."
+   "say": "Lightning hits one enemy for {dmg} damage. It jumps to every enemy with a bad effect on it for {dmg*0.6}. A good roll leaves them exposed."
   },
   "Stolen Thunder": {
    "say": "Hits one enemy for {dmg} damage and steals the attack it was about to make. You can use that attack yourself, once, for free."
@@ -383,7 +383,7 @@
    "say": "Roll a die. Until your next turn, enemy attacks that don't roll higher do nothing, and whoever they were aimed at hits back for free."
   },
   "Through Me": {
-   "say": "Roll two dice and keep the better one. Until your next turn every enemy attack goes at you alone, and does nothing unless it rolls higher."
+   "say": "Roll 3 dice and keep the best. Until your next turn every enemy attack goes at you alone, and does nothing unless it rolls higher."
   },
   "Fortress": {
    "say": "Your big move. For 3 turns enemies have to attack you. To hurt you they need a 20 on the first turn, a 15 on the second, then a 10."
@@ -425,7 +425,7 @@
    "say": "One friend takes no damage until the end of your next turn. Then half of it lands, but nothing from enemies that have died."
   },
   "Soak": {
-   "say": "Puts a shield of {shield} on one friend for 3 turns. The damage it stops heals them."
+   "say": "Puts a shield of {shield} on one friend for 3 turns. Half of the damage it stops heals them."
   },
   "Brave Face": {
    "say": "Puts a shield of {shield} on one friend for 3 turns. While it holds they roll two dice for their moves and keep the better one."
@@ -434,13 +434,13 @@
    "say": "Until your next turn, enemies you don't hurt won't attack. Each enemy falls for it once a fight."
   },
   "Veil": {
-   "say": "Hides one of your rows in mist for 2 turns. Enemies can't aim at anyone in it."
+   "say": "Hides one of your rows in mist for 2 turns. Attacks already aimed at them miss, and nobody can aim at them."
   },
   "Shared Burden": {
-   "say": "For 2 turns the whole band shares every hit. The light takes a share too."
+   "say": "For 2 turns the whole band shares every hit. The light takes 2 shares of it."
   },
   "Undying Light": {
-   "say": "Your big move. Fallen friends stand up and everyone heals {heal}. For 2 turns nobody can drop below 1 health."
+   "say": "Your big move. Fallen friends stand up and everyone heals {heal}. For 3 turns nobody can drop below 1 health."
   },
   "New Friend": {
    "say": "Your big move. Fallen friends stand up and everyone heals {heal}. The last enemy that died gets up too and fights for you for 3 turns."

@@ -3473,8 +3473,9 @@ def seen_only(party):
 def on_its_way(e, skl, tg, f):
     """What an enemy's attack meets before it is rolled: the move, the bodies it is rolled against, their shares (None: all
     1); or None if it comes to nothing. In this order: bare hands (a plain blow at its share); turned on its own side; a veil
-    (who is hidden gives its place to the one of the other rank who draws most, and the blow is Clumsy); a pit before the
-    band, for the first blade that charges; one who takes every blow; a held body; a wall of stone before the front rank."""
+    (a blow aimed at one it hides strikes at nothing; a big one's, and any at one nobody may aim at, turns to who else can be
+    seen and draws most, and is Clumsy); a pit before the band, for the first blade that charges; one who takes every blow; a
+    held body; a wall of stone before the front rank."""
     if "bare" in e.worn:
         w = e.worn.pop("bare")
         skl = plain_move(skl["name"], mult=w["x"], stat=skl["stat"], reach="thrown" if M.reach(e, skl) != "melee" else None)
@@ -3490,6 +3491,11 @@ def on_its_way(e, skl, tg, f):
         f.tell(w["by"], w["src"], "%s turns on %s" % (e.name, " and ".join(x.name for x in t)))
         return dict(skl, omen=False), t, {id(x): w["x"] for x in t}
     band, melee = e.opp, M.reach(e, skl) == "melee"
+    if skl["target"] == "one" and hidden(tg[0]) and tg[0].taunt <= 0 and not e.big:
+        th = stance(band, "veil")
+        f.count("lost in the mist")
+        f.tell(th.by, th.src, "%s strikes at nothing" % e.name)
+        return None
     if skl["target"] == "one" and not in_sight(band, tg[0]) and tg[0].taunt <= 0:
         pool = [p for p in band if p.hp > 0 and in_sight(band, p)]
         pool = [p for p in pool if not melee or M.in_front(p)] or pool
@@ -4381,6 +4387,8 @@ def worth_at(u, e, s, share, wake):
     """What a blow of this move on an enemy is worth at a share of its size: rules_d20's attack_value, and what growth adds: a
     contest's odds, a die of its own, ice that the hit would break."""
     x = scaled(s, share)
+    if s["kw_on"] == "front" and standing(e) != "front":
+        x = dict(x, kw=None)
     if s["against"]:
         v = 0.55 * (min(e.hp, M.damage(u, e, x) * u.critpow) + (0.8 * max(e.power, e.magic) if M.damage(u, e, x) * u.critpow >= e.hp else 0.0))
     else:
@@ -4437,7 +4445,7 @@ def attack_worth(u, s, place, per):
         r = standing(place[1]) if place[0] == "body" else place[1]
         on = [e for e in live if r is None or s["ground_both"] or standing(e) == r]
         v += 0.8 * s["ground_t"] * sum(min(e.hp, s["ground_x"] * u.magic * u.out) if s["ground"] == "fire" else
-                                       (s["ground_x"] / 20.0 if s["ground"] == "ice" else 0.15) * turn_worth(e) for e in on)
+                                       (s["ground_x"] / 20.0 if s["ground"] == "ice" else 0.1) * turn_worth(e) for e in on)
     if s["then"]:
         v += sum(0.7 * s["then"]["mult"] * u.magic * u.out for e in live)
     if s["leaves"]:
@@ -4530,7 +4538,7 @@ def heal_worth(u, s, party, foes, inc):
     if s["kind"] == "revive":
         v = sum(0.6 * p.max_hp for p in party if p.hp <= 0) + sum(min(amt, p.max_hp - p.hp) * 0.8 for p in allies)
         if s["stance"] == "undying":
-            v += sum(0.6 * p.max_hp for p in allies if inc[id(p)] >= p.hp + p.shield)
+            v += 0.3 * s["turns"] * sum(p.max_hp for p in allies if inc[id(p)] >= p.hp + p.shield)
         if s["leaves"]:
             v += leaves_worth(u, s, [])
         if s["sears"]:
@@ -4648,14 +4656,14 @@ def support_worth(u, s, party, foes, inc=None, one=None):
     if k == "cover":
         if any(th.by is u and th.kind == "stance" for th in u.things):
             return 0.0, None
-        if s["stance"] == "shared":
-            return 0.45 * due * (1.8 if any(doomed(p) for p in allies) else 1.0), None
-        if s["stance"] == "veil":
-            best = max(("front", "back"), key=lambda r: sum(inc[id(p)] * (2.0 if doomed(p) else 1.0) for p in allies if standing(p) == r))
+        if s["stance"] == "shared":                     # what the light takes, and that no one body takes a whole blow
+            return (0.25 + s["stance_x"] / (len(allies) + s["stance_x"])) * due * (1.8 if any(doomed(p) for p in allies) else 1.0), None
+        if s["stance"] == "veil":                       # the blows at one that would strike at nothing
+            best = max(("front", "back"), key=lambda r: sum(one[id(p)] * (2.0 if doomed(p) else 1.0) for p in allies if standing(p) == r))
             g = [p for p in allies if standing(p) == best]
             if len(g) == len(allies) or not g:
                 return 0.0, None
-            return 0.5 * sum(inc[id(p)] * (2.0 if doomed(p) else 1.0) for p in g), g
+            return 0.9 * sum(one[id(p)] * (2.0 if doomed(p) else 1.0) for p in g), g
         v = 0.4 * due * (1.5 if any(doomed(p) for p in allies) else 1.0)
         for r in s["rows"]:
             for d in r.do:

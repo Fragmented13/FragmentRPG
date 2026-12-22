@@ -137,6 +137,8 @@ def field(f, name, v, s):
         f.put(name, turns=v)
     elif name == "lasts":
         f.put(name, turns=(v, v + 1))
+    elif name == "stance_x":
+        f.put(name, count=v)
     elif name == "stance_t":
         f.put(name, turns=(v, v - 1))
     elif name == "ground":
