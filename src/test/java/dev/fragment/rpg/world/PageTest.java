@@ -395,6 +395,30 @@ class PageTest {
         none(wrong);
     }
 
+    /** /rpg check 30 shows every page there is, in order, and nothing the client is not known to take. */
+    @Test
+    void theCheckShowsEveryPage() {
+        List<String> wrong = new ArrayList<>();
+        List<PageCheck.Shown> all = PageCheck.shows(S.kit, S.look);
+        long before = 0;
+        UICommandBuilder cmd = S.start();
+        Set<String> roots = new HashSet<>();
+        for (PageCheck.Shown s : all) {
+            assertTrue(s.at() >= before, s.what() + " comes before what stands before it");
+            before = s.at();
+            UICommandBuilder one = new UICommandBuilder();
+            s.draw().accept(one);
+            UiCommands.check(S.kit, one, IDS, s.what());
+            s.draw().accept(cmd);                       // one after the other on the same screen, as the client has them
+            if (!s.what().matches(".*, \\d")) reads(s.what(), cmd, wrong);
+            for (String r : List.of("RpgPickAll", "RpgStnAll", "RpgTellAll", "RpgEndPage", "RpgP1Eve")) if (new UiScreen(S.kit, cmd).rect(r, 1920, 1080) != null) roots.add(r);
+        }
+        assertEquals(5, roots.size(), roots.toString());
+        assertTrue(before > 40_000 && before < 90_000, before + " ms");
+        assertTrue(Checks.list().contains("30 the pages"), "/rpg check lists it");
+        none(wrong);
+    }
+
     // ------------------------------------------------------------------------------------------------- the night and the end
 
     @Test

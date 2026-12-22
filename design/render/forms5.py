@@ -813,6 +813,17 @@ def m_coin(p, at, ramp):
     p.light(B.mask(B.arc(c[0], c[1], r * 0.80, r * 0.94, 200, 268, n=8, taper=(1.0, 1.0), bulge=0.2), 0.001, at.seed + 3), (255, 252, 226), 0.95, clip=rim)
 
 
+def m_rainbow(p, at, ramp):
+    """A bow of colours, its feet in light."""
+    c = at(0.0, 0.62)
+    for k, st in enumerate((RIP, AMBER, GOLD, LEAF, ICE, VIOLET)):
+        r = at.r * (1.12 - 0.105 * k)
+        p.glowing(B.mask(B.arc(c[0], c[1], r - at.r * 0.105, r, 183, 357, n=26, taper=(1.0, 1.0), ry=0.98), 0.002, at.seed + k), st, r=0.03, lo=0.52, hi=0.92, bands=2, soft=0.4, seam=2.5 if k == 0 else 0.0)
+    for k, sx in enumerate((-1, 1)):
+        q = at(sx * 0.80, 0.62)
+        p.glowing(B.mask(B.star(q[0], q[1], 0.42 * at.r, 0.09 * at.r, 4), 0.001, at.seed + 10 + k), PALE, r=0.03, lo=0.62, hi=1.0, hot=0.8)
+
+
 def m_anchor(p, at, ramp):
     """An anchor."""
     q = at
@@ -834,10 +845,10 @@ MOTIFS = {"flame": m_flame, "ball": m_ball, "lance": m_lance, "orb": m_orb, "bol
           "skull": m_skull, "cut": m_cut, "fist": m_fist, "snow": m_snow, "gust": m_gust, "stars": m_stars, "target": m_target, "daze": m_daze,
           "crack": m_crack, "chevrons": m_chevrons, "plus": m_plus, "moon": m_moon, "pot": m_pot, "anvil": m_anvil, "lantern": m_lantern, "loaf": m_loaf,
           "cards": m_cards, "boot": m_boot, "chest": m_chest, "tower": m_tower, "sign": m_sign, "hawk": m_hawk, "wolf": m_wolf, "bomb": m_bomb, "foe": m_foe, "friend": m_friend,
-          "ride": m_ride, "frozen": m_frozen, "brokendie": m_brokendie, "mask": m_mask, "hook": m_hook, "chain": m_chain, "coin": m_coin, "anchor": m_anchor}
+          "ride": m_ride, "frozen": m_frozen, "brokendie": m_brokendie, "mask": m_mask, "hook": m_hook, "chain": m_chain, "coin": m_coin, "anchor": m_anchor, "rainbow": m_rainbow}
 UPRIGHT = {"flame", "shield", "sprig", "sun", "drop", "rock", "spikes", "star", "heart", "glass", "bell", "eye", "die", "banner", "wall", "skull", "orb", "snow", "gust", "stars",
            "target", "daze", "crack", "chevrons", "plus", "moon", "pot", "anvil", "lantern", "loaf", "cards", "boot", "chest", "tower", "sign", "hawk", "wolf", "bomb", "foe", "friend", "ride",
-           "frozen", "brokendie", "mask", "coin", "anchor"}
+           "frozen", "brokendie", "mask", "coin", "anchor", "rainbow"}
 
 
 # --------------------------------------------------------------------------------- the ones it is done to, or done for
