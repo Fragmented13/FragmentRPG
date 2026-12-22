@@ -29,6 +29,9 @@ interface Blocks {
     /** The same block with its light out, or -1 if it has no such state. */
     int dark(int id);
 
+    /** The columns the body of a block covers when turned by quarters, {x, z} from its own cell: a sign or a bed is wider than that. */
+    int[][] wide(int id, int quarters);
+
     /** The columns a prefab of the game's stands on when turned by quarters, {x, z} from its ground block: those with anything up to three blocks above it. */
     int[][] feet(String prefab, int quarters);
 
@@ -47,5 +50,13 @@ interface Blocks {
         if ((n.startsWith("Plant_Grass") || n.startsWith("Plant_Flower") || n.startsWith("Plant_Fern") || n.startsWith("Plant_Moss_Rug")) && !n.contains("Giant")) k |= LOW;
         if (n.startsWith("Plant_")) k |= PLANT;
         return k;
+    }
+
+    /** The columns a body from (x0, z0) to (x1, z1) covers, {x, z}, its own cell always among them. */
+    static int[][] columns(double x0, double z0, double x1, double z1) {
+        java.util.List<int[]> out = new java.util.ArrayList<>();
+        for (int x = Math.min(0, (int) Math.floor(x0 + 0.05)); x <= Math.max(0, (int) Math.ceil(x1 - 0.05) - 1); x++)
+            for (int z = Math.min(0, (int) Math.floor(z0 + 0.05)); z <= Math.max(0, (int) Math.ceil(z1 - 0.05) - 1); z++) out.add(new int[]{x, z});
+        return out.toArray(new int[0][]);
     }
 }

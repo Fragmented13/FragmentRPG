@@ -288,11 +288,18 @@ public final class Trail {
         for (Map.Entry<Integer, double[]> e : Shaper.along(map, l.way(), edge + 1).entrySet()) {
             int i = e.getKey();
             double far = e.getValue()[0];
-            boolean floor = plan.mark[i] == Shaper.Plan.FLOOR;
+            boolean floor = plan.mark[i] == Shaper.Plan.FLOOR, path = floor && !gate(i);
             int how = far <= edge - 2 ? 2 : far <= (floor ? 2 : edge - 1) ? 1 : far <= (floor ? 2.4 : edge) ? 3 : 0;
             if (rank(how) > rank(worn[i])) worn[i] = (byte) how;
-            free[i] = (byte) Math.max(free[i], far <= (floor ? 1.5 : edge) ? 2 : floor ? 0 : 1);
+            free[i] = (byte) Math.max(free[i], far <= (path ? 1.5 : edge) ? 2 : path ? 0 : 1);
         }
+    }
+
+    /** Whether a column of a floor lies where a road comes into it: there the whole width stays free. */
+    private boolean gate(int i) {
+        int x = i % map.w, z = i / map.w;
+        for (int c = Math.max(0, z - 3); c <= Math.min(map.d - 1, z + 3); c++) for (int a = Math.max(0, x - 3); a <= Math.min(map.w - 1, x + 3); a++) if (plan.mark[c * map.w + a] >= Shaper.Plan.ROAD) return true;
+        return false;
     }
 
     private static int rank(int worn) {
@@ -324,6 +331,34 @@ public final class Trail {
     /** A tree was taken away here: the ground is filled again up to y. */
     public void heal(int x, int z, int y) {
         if (map.in(x, z)) plan.healed[map.i(x, z)] = (short) y;
+    }
+
+    /**
+     * Heights for ground that is filled again where trees stood, by the map's column: as near to these as it goes without a
+     * step of more than one block between them or to the ground beside them.
+     */
+    public Map<Integer, Integer> even(Map<Integer, Integer> wish) {
+        List<Integer> at = new ArrayList<>(wish.keySet());
+        at.sort(null);
+        Heights h = new Heights(at.size());
+        Map<Integer, Integer> n = new HashMap<>();
+        for (int k = 0; k < at.size(); k++) n.put(at.get(k), k);
+        for (int k = 0; k < at.size(); k++) {
+            int i = at.get(k);
+            h.wish(k, wish.get(i));
+            for (int o : Shaper.beside(map, i)) {
+                int x = map.x0 + o % map.w, z = map.z0 + o / map.w;
+                if (n.containsKey(o)) {
+                    if (o > i) h.touch(k, n.get(o));
+                } else if (!blocked(x, z) && floor(x, z) != LandMap.NONE) {
+                    h.hold(k, floor(x, z) - 1, floor(x, z) + 1);
+                }
+            }
+        }
+        int[] y = h.gentlest();
+        Map<Integer, Integer> out = new HashMap<>();
+        for (int k = 0; k < y.length; k++) out.put(at.get(k), y[k]);
+        return out;
     }
 
     /** The columns the earthworks of clearing i and of the ways that lead to it reach: {x from, x to, z from, z to}. */

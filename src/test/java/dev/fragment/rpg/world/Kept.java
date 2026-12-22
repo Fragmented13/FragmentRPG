@@ -313,6 +313,12 @@ final class Kept implements Blocks, Dresser.Hands {
     }
 
     @Override
+    public int[][] wide(int id, int quarters) {
+        double[] b = id <= 1 || bodies.get(id) == null ? null : turn(bodies.get(id), quarters & 3);
+        return b == null ? new int[][]{{0, 0}} : Blocks.columns(b[0], b[2], b[3], b[5]);
+    }
+
+    @Override
     public int[][] feet(String prefab, int quarters) {
         Piece p = piece(prefab, quarters);
         Map<Long, int[]> at = new HashMap<>();

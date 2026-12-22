@@ -554,7 +554,7 @@
       "steps": [
         {"put": "#lamppost", "at": [-5, 0]},
         {"put": "#lamppost", "at": [5, 0]},
-        {"put": "@sign", "at": [6, 1], "face": "W"}
+        {"put": "@sign", "at": [7, 1], "face": "W"}
       ]
     },
     "mouth.shrine": {
@@ -1045,9 +1045,9 @@
         {"put": "@seatns", "at": [-4, -11]},
         {"put": "@bigchest", "at": [3, -3], "face": "N", "id": "station:pack", "use": [1.9, -3.4]},
         {"put": "@sack", "at": [4, -5]},
-        {"put": "#post", "at": [-3, 12]},
-        {"put": "#post", "at": [3, 12]},
-        {"put": "@sign", "at": [4, 11], "face": "W"},
+        {"put": "#post", "at": [-5, 12]},
+        {"put": "#post", "at": [5, 12]},
+        {"put": "@sign", "at": [7, 11], "face": "W"},
         {"put": "Fragment_Rpg_Glow", "at": [-3, 3], "over": true},
         {"put": "Fragment_Rpg_Glow", "at": [-4, -6], "over": true},
         {"put": "Fragment_Rpg_Glow", "at": [5, -4]},

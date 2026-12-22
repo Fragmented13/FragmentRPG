@@ -3,6 +3,7 @@ package dev.fragment.rpg.world;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.protocol.BlockMaterial;
+import com.hypixel.hytale.server.core.asset.type.blockhitbox.BlockBoundingBoxes;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection;
@@ -132,6 +133,14 @@ final class Cells implements Blocks {
             int i = off == null ? -1 : BlockType.getAssetMap().getIndex(off.getId());
             return i < 0 || i == q ? -1 : i;
         });
+    }
+
+    @Override
+    public int[][] wide(int id, int quarters) {
+        BlockType t = id <= 0 ? null : BlockType.getAssetMap().getAsset(id);
+        BlockBoundingBoxes b = t == null ? null : BlockBoundingBoxes.getAssetMap().getAsset(t.getHitboxTypeIndex());
+        BlockBoundingBoxes.RotatedVariantBoxes r = b == null || quarters < 0 || quarters > 3 ? null : b.get(quarters);
+        return r == null ? new int[][]{{0, 0}} : Blocks.columns(r.getBoundingBox().min.x, r.getBoundingBox().min.z, r.getBoundingBox().max.x, r.getBoundingBox().max.z);
     }
 
     @Override

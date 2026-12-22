@@ -174,7 +174,7 @@ site("mouth.event", [put("#lamppost", -5, 0), put("@stool", 5, 0, "W")])
 site("mouth.trader", [put("@barrel", -5, 0), put("@crate", -5, 1), put("@lantern", -5, 1, up=1), put("@sack", 5, 0), {"ground": "@dirt", "at": [-1, -2, -1, 4]}, {"ground": "@dirt", "at": [1, -2, 1, 4]}])
 site("mouth.mini", [put("#coldpost", -5, 0), put("Deco_Bone_Skulls", 5, 0), put("@bones", 5, 1), put("@bones", 6, 2), put("Deco_Bone_Spine", 5, -1)])
 site("mouth.boss", [put("#coldpost", -5, 0), put("#coldpost", 5, 0), put("Deco_Bone_Skulls", -5, 2), put("Deco_Bone_Skulls", 5, 2), put("@bones", 6, 1), put("@bones", -6, 1)])
-site("mouth.camp", [put("#lamppost", -5, 0), put("#lamppost", 5, 0), put("@sign", 6, 1, "W")])
+site("mouth.camp", [put("#lamppost", -5, 0), put("#lamppost", 5, 0), put("@sign", 7, 1, "W")])
 site("mouth.shrine", [put("#cairn", -6, 0), put("#cairn", 6, 1), put("@candle", -5, 2), put("@candle", 5, -1)])
 
 # ------------------------------------------------------------------------------------------------ the frame of a mouth: where the road comes in it is narrow, then the place opens
@@ -252,7 +252,7 @@ site("camp", [{"open": "", "at": [-13, -13, 13, 13], "high": 12},
               put("#lookout", -8, 9, id="station:scout", use=[-5.2, 9]), put("@torch", -5, 10),
               put("#lamppost", -3, -9, id="station:watch", use=[-1.8, -9.8]), put("@seatns", -5, -10), put("@seatns", -4, -11),
               put("@bigchest", 3, -3, "N", id="station:pack", use=[1.9, -3.4]), put("@sack", 4, -5),
-              put("#post", -3, 12), put("#post", 3, 12), put("@sign", 4, 11, "W"),
+              put("#post", -5, 12), put("#post", 5, 12), put("@sign", 7, 11, "W"),
               put(GLOW, -3, 3, over=True), put(GLOW, -4, -6, over=True), put(GLOW, 5, -4), put(GLOW, 5, -7), put(GLOW, 4, 4), put(GLOW, 4, 9), put(GLOW, -5, 9), put(GLOW, -2, -10, over=True),
               scatter("@thicket", 4, 12, 15), scatter("@bush|@rocklet|@fern", 16, 11, 14), scatter("@tuft|@flower", 14, 4, 11)], stand=[0, -7, "E"],
      seat=[[-2, -1.2, [0, 0]], [-2, 1.2, [0, 0]], [2, -1.2, [0, 0]], [2, 1.2, [0, 0]]], station__road=[[0, 12, "E"]], bed=[[-5.5, -6, "S"], [-5.5, -4, "S"], [-6.5, -2, "S"], [-6.5, 0, "S"]])

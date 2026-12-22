@@ -2,6 +2,7 @@ package dev.fragment.rpg.world;
 
 import dev.fragment.rpg.land.LandMap;
 import dev.fragment.rpg.land.Lands;
+import dev.fragment.rpg.land.Shaper;
 import dev.fragment.rpg.land.Trail;
 import dev.fragment.rpg.stage.Stage;
 import org.joml.Vector3d;
@@ -30,11 +31,14 @@ class LandOnPaperTest {
         return Stream.concat(Stream.of("by hand 3", "by hand 5"), kept.stream());
     }
 
-    private static Paper land(String name) {
+    static Paper land(String name) {
         if (!name.startsWith("by hand")) return Paper.of(name);
-        long seed = Long.parseLong(name.substring(8));
-        LandMap m = Lands.wooded(896, 224, seed);
-        return Paper.make(name, Kept.grown(m, seed), dev.fragment.rpg.world.Lands.get("woods"), seed);
+        return byHand(Long.parseLong(name.substring(8)), "woods");
+    }
+
+    /** A land by hand in the dress of one of the game's. None of the game's own prefabs stand in it. */
+    static Paper byHand(long seed, String dress) {
+        return Paper.make("by hand " + seed, Kept.grown(Lands.wooded(896, 224, seed), seed), dev.fragment.rpg.world.Lands.get(dress), seed);
     }
 
     /** Every plan that makes a stop, thirteen at a time: kind, id, what the enemies are at. */
@@ -138,6 +142,73 @@ class LandOnPaperTest {
             for (int i = 0; i <= round.size(); i++) out.addAll(faults(p, i));
         }
         return out;
+    }
+
+    /** The y of the ground of a column as its blocks lie now, looked for near a height; -1 for none. */
+    private static int ground(Kept b, int x, int z, int near) {
+        for (int y = near + 8; y >= near - 8; y--) if ((b.kind(Math.max(0, b.id(x, y, z))) & Blocks.SOIL) != 0) return y;
+        return -1;
+    }
+
+    /**
+     * What Angel asked for on Dec 22 ("the path I think could be a few blocks wider and the areas that have events/fights
+     * could be more flat"): the ground of a stop is one height from edge to edge, 27 blocks across (the gate 21, the last
+     * fight 31), and the land round it rises and falls by single blocks; a road is seven blocks wide, no step in it is
+     * higher than one, and beside it one block more is free of anything that stands.
+     */
+    @ParameterizedTest
+    @MethodSource("lands")
+    void everyStopIsLevelAndEveryRoadIsWide(String name) {
+        Paper p = land(name);
+        Trail t = p.t;
+        List<String> out = new ArrayList<>();
+        for (int i = 0; i < t.stops.size(); i++) {
+            LandMap.Spot s = t.stops.get(i);
+            int half = t.half(i), low = Integer.MAX_VALUE, high = Integer.MIN_VALUE, soft = half + 8;
+            assertEquals(i == 0 ? 10 : i == t.stops.size() - 1 ? 15 : 13, half);
+            for (int x = -soft; x <= soft; x++) for (int z = -soft; z <= soft; z++) {
+                double d = Math.hypot(x, z);
+                if (d <= half + 0.5) {
+                    int y = ground(p.b, s.x() + x, s.z() + z, s.y());
+                    low = Math.min(low, y);
+                    high = Math.max(high, y);
+                }
+                if (d > soft || t.map.cover(s.x() + x, s.z() + z) == LandMap.WATER) continue;
+                for (int[] o : new int[][]{{1, 0}, {0, 1}}) {
+                    int a = s.x() + x + o[0], c = s.z() + z + o[1];
+                    if (Math.hypot(x + o[0], z + o[1]) > soft || t.map.cover(a, c) == LandMap.WATER) continue;
+                    if (Math.abs(t.floor(a, c) - t.floor(s.x() + x, s.z() + z)) > (d <= half + 4 ? 1 : 2)) out.add("a step of " + Math.abs(t.floor(a, c) - t.floor(s.x() + x, s.z() + z)) + " beside stop " + i + " at " + z + " " + x);
+                }
+            }
+            if (low != s.y() || high != s.y()) out.add("stop " + i + " lies from " + (low - s.y()) + " to " + (high - s.y()));
+        }
+        p.show().next(-1, -1);
+        int all = 0, tilted = 0;
+        for (int leg = 0; leg < t.legs.size(); leg++) for (int road = 0; t.way(leg, road) != null; road++) {
+            if (road == 0 && p.forks.containsKey(leg + 1) && p.forks.get(leg + 1).ways().size() == 2) continue;                    // a trunk lies across it
+            List<int[]> way = t.way(leg, road).way();
+            for (int k = 2; k < way.size() - 2; k++) {
+                int[] q = way.get(k), a = way.get(k - 2), c = way.get(k + 2);
+                if (t.mark(q[0], q[1]) == Shaper.Plan.FLOOR) continue;
+                double dx = c[0] - a[0], dz = c[1] - a[1], len = Math.hypot(dx, dz);
+                int wide = Trail.wide(road), y = t.floor(q[0], q[1]);
+                boolean level = true;
+                for (int s = -wide - 1; s <= wide + 1; s++) {
+                    int x = (int) Math.round(q[0] - dz / len * s), z = (int) Math.round(q[1] + dx / len * s), f = t.floor(x, z);
+                    String where = "way " + road + " from " + leg + " at " + q[0] + " " + q[1] + ", " + s + " from its middle: ";
+                    if (!t.open(x, z)) continue;                                            // a cell farther off than that, by the rounding
+                    if (p.b.high(x, f + 1, z) > Kept.LOW_THING || p.b.high(x, f + 2, z) > Kept.LOW_THING) out.add(where + p.b.called(Math.max(p.b.id(x, f + 1, z), p.b.id(x, f + 2, z))) + " stands there");
+                    if (Math.abs(s) > wide) continue;
+                    if (Math.abs(f - y) > Math.max(1, Math.abs(x - q[0]) + Math.abs(z - q[1]))) out.add(where + (f - y) + " higher");
+                    level &= Math.abs(f - y) <= 1;
+                    if (!p.b.stands(x, f + 1, z)) out.add(where + "nobody can walk there");
+                }
+                all++;
+                if (!level) tilted++;
+            }
+        }
+        assertTrue(tilted * 20 <= all, tilted + " of " + all + " places on the ways of " + name + " are not level across to within a block");
+        assertTrue(out.isEmpty(), () -> name + ", " + out.size() + ":\n" + String.join("\n", out.subList(0, Math.min(20, out.size()))));
     }
 
     /** Every way of a land as /rpg walk shows it, from mouth to mouth on foot: lamps, marks and frames stand beside it, and a shut mouth can be stepped through. */

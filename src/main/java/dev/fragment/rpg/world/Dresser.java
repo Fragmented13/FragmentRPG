@@ -286,7 +286,7 @@ final class Dresser {
         int[][] feet = feet(h);
         if (!s.over()) {                                    // off the road and out of the line, straight away from it
             int step = south ? (x >= cx ? 1 : -1) : z >= cz ? 1 : -1, tries = 0;
-            boolean stands = s.up() > 0 || built || h.prefab() && b.growth(h.name(), h.turn()).length == 0 || !h.prefab() && (b.kind(Math.max(0, b.index(h.name().split(">")[0]))) & Blocks.BODY) != 0;      // what lies on another goes where that goes
+            boolean stands = s.up() > 0 || built || h.prefab() && b.growth(h.name(), h.turn()).length == 0 || !h.prefab() && (b.kind(Math.max(0, b.index(h.name().split(">")[0]))) & Blocks.LOW) == 0;      // what lies on another goes where that goes
             boolean large = h.prefab() && feet.length > 1;                            // a tent's poles are not where somebody will stand
             while ((onRoad(feet, x, z, stands) || inLine(feet, x, z) || large && onSomebody(feet, x, z)) && ++tries <= 6) {
                 if (south) x += step;
@@ -342,7 +342,7 @@ final class Dresser {
     /** The columns a thing stands on, from the one it is set on. */
     private int[][] feet(Thing h) {
         SitePlans.Build d = h.name().startsWith("#") ? SitePlans.build(h.name().substring(1)) : null;
-        return d != null ? cells(d).toArray(new int[0][]) : h.prefab() ? b.feet(h.name(), h.turn()) : new int[][]{{0, 0}};
+        return d != null ? cells(d).toArray(new int[0][]) : h.prefab() ? b.feet(h.name(), h.turn()) : b.wide(b.index(h.name().split(">")[0]), h.turn());
     }
 
     /** Whether any of these columns lies on a road, or, for what stands there with a body, within a block of its edge. */
@@ -569,7 +569,7 @@ final class Dresser {
             for (int z = z(s.r() - rr); z <= z(s.r() + rr); z++) {
                 double dx = (x - cx - s.a()) / ra, dz = (z - cz - s.r()) / rr, d = dx * dx + dz * dz;
                 int y = ground(x, z);
-                if (d >= 1 || y == LandMap.NONE || !s.over() && t.trodden(x, z)) continue;
+                if (d >= 1 || y == LandMap.NONE || !s.over() && t.open(x, z)) continue;
                 int top = cy - 1 + (int) Math.round(s.high() * Math.pow(1 - d, 0.55) - 1.1 * Noise.hills(salt, x, z, 4));
                 if (top <= y) continue;
                 for (int k = y; k < top; k++) lay(s.of(), x, k, z, 'S');

@@ -181,7 +181,7 @@ public final class Shaper {
     }
 
     /** The columns to the four sides of one. */
-    private static int[] beside(LandMap m, int i) {
+    static int[] beside(LandMap m, int i) {
         int x = i % m.w, z = i / m.w, n = 0;
         int[] out = new int[(x > 0 ? 1 : 0) + (x < m.w - 1 ? 1 : 0) + (z > 0 ? 1 : 0) + (z < m.d - 1 ? 1 : 0)];
         if (x > 0) out[n++] = i - 1;

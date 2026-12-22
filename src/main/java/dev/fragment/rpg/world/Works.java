@@ -320,24 +320,28 @@ final class Works {
             else out.put(k, y == LandMap.NONE && t != null ? 0 : y);
         }
         under.sort(null);
+        List<Long> filled = List.copyOf(under);
         while (!under.isEmpty()) {
             Map<Long, Integer> ring = new HashMap<>();
             for (long k : under) {
-                int sum = 0, n = 0, low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
+                int sum = 0, n = 0;
                 for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
                     int x = Patch.x(k) + dx, z = Patch.z(k) + dz, y = under.contains(Patch.key(x, 0, z)) || t.blocked(x, z) && !out.containsKey(Patch.key(x, 0, z)) ? LandMap.NONE : out.getOrDefault(Patch.key(x, 0, z), t.floor(x, z));
                     if (y == LandMap.NONE) continue;
                     sum += y;
                     n++;
-                    low = Math.min(low, y);
-                    high = Math.max(high, y);
                 }
-                if (n > 0) ring.put(k, high - low > 2 ? Math.round(sum / (float) n) : Math.max(high - 1, Math.min(low + 1, Math.round(sum / (float) n))));      // no step beside it, if that can be
+                if (n > 0) ring.put(k, Math.round(sum / (float) n));
             }
             if (ring.isEmpty()) for (long k : under) ring.put(k, t.map.y(Patch.x(k), Patch.z(k)));      // it stands among rocks
             out.putAll(ring);
             under.removeAll(ring.keySet());
         }
+        if (filled.isEmpty()) return out;
+        Map<Integer, Integer> wish = new HashMap<>();
+        for (long k : filled) if (t.map.in(Patch.x(k), Patch.z(k))) wish.put(t.map.i(Patch.x(k), Patch.z(k)), out.get(k));
+        Map<Integer, Integer> even = t.even(wish);
+        for (long k : filled) if (t.map.in(Patch.x(k), Patch.z(k))) out.put(k, even.get(t.map.i(Patch.x(k), Patch.z(k))));
         return out;
     }
 
