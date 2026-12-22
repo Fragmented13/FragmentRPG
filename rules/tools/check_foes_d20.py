@@ -923,6 +923,29 @@ def _():
     eq("it walks", G.walks(s.e[3]), True)
 
 
+@check("growth: an aim of a trick's own passes over who is unseen or away, while somebody else stands")
+def _():
+    s = Scene("Tank Warrior Mage", "Void Fiend, Spider, Void Eye", 0, 2)
+    s.p[1].power, s.p[1].hp = 150.0, 50
+    eq("seen", [F.aim(s.e[i], F.MOVES[n], s.p, s.rng).name for i, n in ((0, "Headsman"), (1, "Silk Thread"))], ["Warrior", "Warrior"])
+    s.p[1].worn["unseen"] = dict(by=s.p[1], src="x", turns=1)
+    eq("unseen", [F.aim(s.e[i], F.MOVES[n], s.p, s.rng).name for i, n in ((0, "Headsman"), (1, "Silk Thread"))], ["Tank", "Tank"])
+    s.p[1].worn.clear()
+    s.p[1].at = "away"
+    eq("away", F.weakest(s.p).name, "Tank")
+    s.p[0].hp = s.p[2].hp = 0
+    eq("nobody else", F.weakest(s.p).name, "Warrior")
+
+
+@check("today's visitors keep the trick they have, and their own way to choose")
+def _():
+    st = M.plan()[6]
+    got = {n: M.foe(n, st, 1.0) for n in ("Wolf", "Trork Warrior", "Zombie", "Ghoul", "Skeleton Archer")}
+    eq("their tricks", [got["Wolf"].pack, got["Trork Warrior"].wild, got["Zombie"].stands, got["Ghoul"].numbs, got["Skeleton Archer"].brittle], [True] * 5)
+    eq("none of these", [u.trk for u in got.values()], [None] * 5)
+    eq("no word on the plate", [F.word(u) for u in got.values()], [None] * 5)
+
+
 @check("growth: the tricks play with it: a door, a hide, the knees")
 def _():
     s = Scene("Tank Mage", "Voidtaken Bear!", 0, 2, ("pick", 0))

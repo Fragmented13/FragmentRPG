@@ -3922,7 +3922,7 @@ def foe(name, st, heroes, mods=None):
         m["dmg"] *= D["BOSS1"]
     tmpl = F.template(name) if D["FOES"] else ENEMIES[name]
     if D["FOES"]:                       # a creature's own size beside a plain enemy's
-        m["hp"], m["dmg"] = m["hp"] * tmpl.get("hp", 1.0), m["dmg"] * tmpl.get("dmg", 1.0)
+        m["hp"], m["dmg"] = m["hp"] * F.T[name].get("hp", 1.0), m["dmg"] * F.T[name].get("dmg", 1.0)
     u = Unit(name, tmpl, st["level"], 1, K["ENEMY_BASE"], mods=m, per=K["ENEMY_PER_LEVEL"])
     u.stage, u.big = st["stage"], mods is not None
     if D["FOES"]:

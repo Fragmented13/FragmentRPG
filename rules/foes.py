@@ -248,7 +248,7 @@ def ring_of(u):
 def look(e, told=True):
     """An Eye that stares at nobody, or at one who fell, looks at whoever has most Threat."""
     if e.trk in ("stare", "within") and (e.tk.who is None or e.tk.who.hp <= 0):
-        live = [p for p in e.ring.party if p.hp > 0]
+        live = seen(e.ring.party)
         e.tk.who = max(live, key=lambda p: (p.threat, -p.slot)) if live else None
         if told and live:
             e.ring.tell("stares", e, e.tk.who)
@@ -447,9 +447,15 @@ def intent(e, party, foes, rng):
     return it
 
 
+def seen(party):
+    """Whom an enemy may aim at: who stands, but nobody growth has veiled, unseen or away while there is somebody else."""
+    live = [p for p in (M.G.seen_only(party) if D["GROWTH"] else party) if p.hp > 0]
+    return [p for p in live if p.at != "away"] or live
+
+
 def weakest(party):
     """Who has the smallest share of health, the lower seat of two."""
-    live = [p for p in party if p.hp > 0]
+    live = seen(party)
     return min(live, key=lambda p: (p.hp / float(p.max_hp), p.slot)) if live else None
 
 
@@ -459,12 +465,11 @@ def taunter(party):
 
 def aim(e, s, party, rng):
     """At whom a move on one member goes. Taunt pulls every one; else some have an aim of their own, which draws nothing."""
-    live = [p for p in party if p.hp > 0]
+    if taunter(party) is not None:
+        return taunter(party)
+    live, n = seen(party), s["name"]
     if not live:
         return None
-    if taunter(live) is not None:
-        return taunter(live)
-    n = s["name"]
     if n == "Silk Thread":              # the one who hits hardest
         return max(live, key=lambda p: (strength(p), -p.slot))
     if n == "Headsman":
