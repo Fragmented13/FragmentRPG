@@ -251,6 +251,8 @@ D = dict(
     CRIT_FACES=3,       # points of Luck (0: no), by this many faces at the most (17 to 20)
     COVER=2,            # more Armour for a back-rank target against arrows, while its front holds
     AIM_BACK=1,         # 1: an enemy with range aims at the back rank; 0: at anyone, by its move's own aim
+    AIM_SPREAD=0,       # 1: no enemy goes at the same member twice running while another its move can reach stands (Dec 22, after
+                        # Angel's play: an archer had the Mage down in two shots). Taunt, a goad and a trick's own aim still win
     RIDER=5,            # a blade's rider lands when the roll meets the target's Ward and this much more: at 5 (the
                         # bonus) that is the die alone meeting the Ward. The draft had 0; what that does is in results/d20
     GUARD_CUT=0.5,      # the share of a blow's damage a guarding target takes, beside the lower die (Angel,
@@ -511,6 +513,7 @@ D = dict(
         N_GOLD=35, N_FOOD=2, N_POTION=2, N_LESSON=1, E_LESSON=1,        # how much of each; an elite's lesson beside its find
         FOOD_START=1, FOOD_MINI=1, FOOD_BOSS=1,
         FOE=1.0, FOE1=0.85, FOE2=1.2, FOE3=1.8,         # the enemies' blows on a journey: one factor for all, and each land's own beside it
+        FOEHP=1.0, FOEHP1=1.0, FOEHP2=1.0, FOEHP3=1.0,  # ... and their health, the same way (Dec 22)
         SCATTER=0, SCATTER_PAY=0.5,     # a weak pack met unseen scatters: SCATTER is how weak (0: none does), its pay
         # the night
         DUSK=0.5, LATE=0.25, SLEEP=1.0, SLEEP_FLIP=1, COOK=0.2, TALK=1, DIE=1, FEAST=1.0,
@@ -977,8 +980,12 @@ class Unit(R0.Unit):
         self.base_mana, self.base_flips, self.base_cp = self.max_mana, self.flips_max, self.cp_max
         self.base_armour, self.base_ward, self.base_hp, self.base_sides = self.armour, self.wardn, self.max_hp, self.sides_max
 
+    aimed = None                            # (AIM_SPREAD) an enemy's: whom its last move on one member went at
+    hpx = 1.0                               # (ROAD) the journey's factor on this enemy's health, for whoever joins it
+
     def reset(self):
         R0.Unit.reset(self)
+        self.aimed = None
         self.smote = self.dawn = False      # the Crusader's smite used this fight; the Dawn Priest's two dice owed
         self.jug, self.fate, self.steps, self.blows, self.lowest = 0, None, 0, 0, 1.0    # the Juggernaut's d4s owed; a
         # die the Seer placed on this unit's next roll; Step Ins fired, blows taken and the lowest share of health this fight
@@ -2735,7 +2742,18 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False, cast=None
 
 # ---- the enemies
 
-def pick_target(e, skl, party, rng):
+def spread(e, pool, acting=False):
+    """(AIM_SPREAD) The pool without whom e's move before this one goes at, while anybody else is in it; for a move that is aimed anew
+    as it acts, without whom the next one shows as well."""
+    if not D["AIM_SPREAD"]:
+        return pool
+    ahead = [it[1] for it in e.intents if it[1] is not None]
+    for x in [e.aimed] + ahead[:1] if acting else ahead[-1:] or [e.aimed]:
+        pool = [p for p in pool if p is not x] or pool
+    return pool
+
+
+def pick_target(e, skl, party, rng, acting=False):
     alive = [p for p in party if p.hp > 0]
     if not alive:
         return None
@@ -2751,6 +2769,7 @@ def pick_target(e, skl, party, rng):
         pool = back(party) or front(party)
     else:
         pool = front(party) if reach(e, skl) == "melee" else ((D["AIM_BACK"] and back(party)) or alive)
+    pool = spread(e, pool, acting)
     if skl["aim"] == "weak":
         return min(pool, key=lambda p: (p.hp / p.max_hp, p.slot))
     return pool[rng.pick([p.threat * (2.0 if p.guard else 1.0) for p in pool])]
@@ -2845,9 +2864,10 @@ def enemy_act(e, party, foes, rng, log, res):
                 tgt = e.goad_by                 # a card's goad: its next attack goes at him
                 e.goad_n -= 1
             elif tgt is None or tgt.hp <= 0 or tgt not in cands(e, skl, party):
-                tgt = pick_target(e, skl, party, rng)
+                tgt = pick_target(e, skl, party, rng, True)
             if tgt is not None:
                 res["eone"] += 1
+                e.aimed = tgt
                 tg = F.along(e, skl, tgt) if D["FOES"] else [tgt]
                 if gf is not None:
                     G.enemy_blow(e, tg, skl, rng, log, res)
@@ -3931,6 +3951,11 @@ def foe(name, st, heroes, mods=None):
     if D["FOES"]:
         u.made, u.power0, u.enrage = (st, heroes), u.power, tmpl.get("enrage", u.enrage)
     return tricks(u)
+
+
+def sturdier(u, x):
+    """An enemy with x times the health it was made with (the journey's FOEHP), for whoever joins it later as well."""
+    u.max_hp, u.hp, u.hpx = max(1, int(u.max_hp * x + 0.5)), max(1, int(u.hp * x + 0.5)), u.hpx * x
 
 
 def encounter(st, rng, heroes=1, met=None):

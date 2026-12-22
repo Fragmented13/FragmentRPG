@@ -56,6 +56,9 @@ HELD.update(EV_RECENT=0.25, HELP_DIE=4, EV_STATUS_TURNS=2)
 # rules/content/growth.json as it is
 # the enemies of three lands (Dec 21; rules/foes.py, rules/content/foes.json): the model's alone until their Java twin
 HELD.update(FOES=0)
+# an enemy that spreads its blows, and the journey's factor on its enemies' health (Dec 22): the model's alone until Java has them
+HELD.update(AIM_SPREAD=0)
+RD_HELD = dict(FOEHP=1.0, FOEHP1=1.0, FOEHP2=1.0, FOEHP3=1.0)
 assert M.D["DOORS"] in (0, 1), "the Java rules play today's doors (DOORS 1) or none; DOORS=2 is the model's alone"
 # numbers that only those switches read (START: a hero starts a run in a style; the Java rules take that from the
 # game, Run.startIn, and not from rules.json)
@@ -139,6 +142,8 @@ def unit(name, t, seat=None, extra=None, enemy=False):
 
 for key, val in HELD.items():
     assert M.D[key] == val, "the Java rules stand for %s=%r, and the model now has %r" % (key, val, M.D[key])
+for key, val in RD_HELD.items():
+    assert M.D["RD"][key] == val, "the Java rules stand for RD.%s=%r, and the model now has %r" % (key, val, M.D["RD"][key])
 assert not any(M.D["START"].values()), "the Java rules start no hero in a style"
 assert M.D["JUG_ARMOUR"] >= 1, "the Java rules play the Juggernaut's Armour (Angel, Dec 13); 0 is the model's first draft, d4s"
 k = {key: R.K[key] for key in FROM_K}
@@ -146,7 +151,7 @@ for key, val in M.D.items():
     if key in HELD or key in UNREAD:
         continue
     assert key not in k, key
-    k[key] = [val[d] for d in M.DOORS] if key == "DOOR_W" else val
+    k[key] = ([val[d] for d in M.DOORS] if key == "DOOR_W" else {x: v for x, v in val.items() if x not in RD_HELD} if key == "RD" else val)
 k.update(IN_CODE)
 write("rules.json", "{\n" + ",\n".join(" %s: %s" % (json.dumps(key), json.dumps(val)) for key, val in k.items()) + "\n}\n")
 write("skills.json", rows([skill(s) for s in M.SK.values()]))     # the Skald's six too (S2): Java reads them, behind SKALD     # the Ranger's six too (R2), and B1's three (B2): Java reads them

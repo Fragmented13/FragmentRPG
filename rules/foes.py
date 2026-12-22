@@ -61,7 +61,7 @@ KINDS = ("attack", "kneel", "chants", "rest", "spores", "sprout", "rise", "pack"
          "drift", "call", "reach")
 MOVE_FIELDS = ("id", "kind", "stat", "mult", "target", "reach", "element", "area", "leap", "omen", "wind", "brace", "kw", "turns",
                "firm", "close")
-OWN = ("name", "land", "trick", "moves", "text", "then", "more", "old", "only", "w", "resolve", "armour", "ward", "rank", "speed", "hp", "dmg", "weak",
+OWN = ("name", "land", "trick", "moves", "text", "then", "more", "spread", "old", "only", "w", "resolve", "armour", "ward", "rank", "speed", "hp", "dmg", "weak",
        "resist", "undead", "rooted", "enrage", "n")
 DAYS = ("1", "2", "3", "mini", "boss")
 
@@ -140,7 +140,7 @@ def errors(data):
             err.append("%s: old is for today's creatures alone" % at)
         if not x.get("old") and any(k not in x for k in ("w", "resolve", "armour", "ward", "rank", "speed", "hp", "dmg")):
             err.append("%s: numbers missing" % at)
-        for k in ("text", "then", "more"):
+        for k in ("text", "then", "more", "spread"):
             line = x.get(k, "" if k == "text" else "-")
             if not 0 < len(line) <= LONG:
                 err.append("%s: %s has %d letters, 1 to %d can be read" % (at, k, len(line), LONG))
@@ -275,6 +275,8 @@ def join(ring, name, like, share=1.0, big=None, by=True):
     c = M.foe(name, st, heroes, big)
     harder = like.power / like.power0 if like.power0 > 0 else 1.0     # the journey's own factor on its enemies' blows
     c.power, c.magic = c.power * harder, c.magic * harder
+    if like.hpx != 1.0:                 # ... and on their health
+        M.sturdier(c, like.hpx)
     if share != 1.0:
         c.hp = max(1, int(share * c.max_hp + 0.5))
     c.team, c.opp, c.ring, c.f = ring.foes, ring.party, ring, like.f
@@ -469,8 +471,9 @@ def taunter(party):
     return next((p for p in party if p.hp > 0 and p.taunt > 0), None)
 
 
-def aim(e, s, party, rng):
-    """At whom a move on one member goes. Taunt pulls every one; else some have an aim of their own, which draws nothing."""
+def aim(e, s, party, rng, acting=False):
+    """At whom a move on one member goes. Taunt pulls every one; else some have an aim of their own, which draws nothing. acting: it
+    is aimed as it acts, not as it is shown (rules_d20's spread)."""
     if taunter(party) is not None:
         return taunter(party)
     live, n = seen(party), s["name"]
@@ -486,9 +489,9 @@ def aim(e, s, party, rng):
         look(e)
         return e.tk.who
     if n == "Stampede":                 # a told blow is read as a spell, but this one runs: at the front rank
-        pool = M.front(party)
+        pool = M.spread(e, M.front(party), acting)
         return pool[rng.pick([p.threat * (2.0 if p.guard else 1.0) for p in pool])]
-    return M.pick_target(e, s, party, rng)
+    return M.pick_target(e, s, party, rng, acting)
 
 
 def down(e):
@@ -519,7 +522,7 @@ def begins(e, s, tgt, k, party, foes, rng, res):
         t.read = {}
         if n == "Headsman" or (n == "Stampede" and (tgt is None or tgt.hp <= 0 or not M.in_front(tgt))) or (
                 n == "Void Ray" and (tgt is None or tgt.hp <= 0)):
-            tgt = aim(e, s, party, rng)
+            tgt = aim(e, s, party, rng, True)
         elif n == "From Below":
             e.at, t.on = None, False
             if (tgt is None or tgt.hp <= 0) and taunter(party) is None:
@@ -1167,6 +1170,8 @@ def says(u, what="text"):
     x = T.get(u.name, {})
     if what == "text" and "then" in x and ((u.trk == "kneel" and u.tk.n == 2) or (u.trk == "feast" and u.tk.on)):
         what = "then"
+    elif what == "text" and "spread" in x and D["AIM_SPREAD"]:
+        what = "spread"
     if what not in x:
         return None
     of, n = u, dict(x.get("n", {}))

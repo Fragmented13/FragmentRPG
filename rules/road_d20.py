@@ -387,11 +387,15 @@ class Journey:
         return BOOK["doings"][self.rng.pick([d["w"] for d in BOOK["doings"]])]["id"]
 
     def _harder(self, foes):
-        """The journey's own factor on its enemies' blows, as each is made: FOE for all, and their land's own (FOE1, FOE2, FOE3)."""
-        f = n("FOE") * n("FOE%d" % self.stage()["act"])
+        """The journey's own factors on its enemies, as each is made: on their blows FOE for all and their land's own (FOE1, FOE2,
+        FOE3), on their health FOEHP and FOEHP1 to FOEHP3."""
+        land = self.stage()["act"]
+        f, h = n("FOE") * n("FOE%d" % land), n("FOEHP") * n("FOEHP%d" % land)
         for u in foes:
             u.power *= f
             u.magic *= f
+            if h != 1.0:
+                M.sturdier(u, h)
         return foes
 
     def _pack(self, kind, foes=None, doing=None, pay=None, find=None):
