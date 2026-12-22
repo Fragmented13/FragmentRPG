@@ -1,7 +1,7 @@
 # The enemies of three lands (Claude's call of Dec 21, 2026, on Angel's word of that day: enemies first, beside the heroes)
 
 Behind the key `FOES=2` (0: today's enemies, roll for roll). The model is `rules/foes.py`, its data `rules/content/foes.json`; where a
-sentence here and the code differ, the code is right. Numbers marked (m) are read off the model's tool, the rest are first numbers. What a fight tells, what the stage shows, every number and move: `enemies-events.md`.
+sentence here and the code differ, the code is right. What a fight tells, what the stage shows, every number and move: `enemies-events.md`.
 
 ## 1. What holds for every trick
 - **One trick a creature, no two alike.** It is seen before it matters: on its body, over a head or on the ground, and as a word on its plate.
@@ -37,7 +37,7 @@ Words the player learns once and meets everywhere: *two dice, the higher* / *the
 |---|---|---|---|---|
 | **Goblin Scrapper**, front, small | Club 0.9 | *Nerve.* When another enemy falls, each Scrapper cowers for its next turn, once a fight each; hurt, it finds its nerve again at once | One at a time, and leave the scared ones alone | shakes; "Scared" |
 | **Goblin Thief**, front, small | Light Fingers (a roll, no damage), Slip Away | *Loot.* A hit takes a potion from the bag, or with none all the mana of that hero. It packs for a turn and is gone the turn after | Fell it in time and it comes back, with one potion more; or let it go | the potion on its back; "Gone in 2 turns" |
-| **Goblin Lobber**, back | Lit Bomb 0.8 on a rank (told, 1 pip, fire), Stone 0.7 | *Lit fuse.* One hit while the fuse burns and the bomb drops: everybody in its own rank loses a quarter of their health | Hit it that turn; or guard | the fuse in its hand, the rank marked |
+| **Goblin Lobber**, back | Lit Bomb 0.8 on a rank (told, 1 pip, fire), Stone 0.7 | *Lit fuse.* One hit while the fuse burns, or its fall, and the bomb drops: everybody in its own rank loses a quarter of their health | Hit it that turn; or guard | the fuse in its hand, the rank marked |
 | **Goblin Miner**, front | Pick Swing 1.0, Downstrike 1.9 | *Stuck.* A Downstrike that does not hit sticks in the ground: it loses its next turn, and you roll two dice against it | Make it miss: Guard, Taunt, the Tank in its way | tugs at its pick; "Pick stuck" |
 | **Goblin Guardian**, front | Door Shove 0.9, Door Slam 1.3 (Stagger) | *The door.* While it stands nobody in its back rank can be aimed at, and it takes half. Three hits break it, a crit or a blunt or earth hit counts two; broken it loses its next turn | Heavy blows; moves on a whole rank go over it | the door; "Door: 3 hits" |
 | **Goblin Burner**, front | Fire Spray 0.5 on the front rank (Burn), twice, then Cooling Off | *It jumps.* A burning hero who does not guard on his turn passes the fire to one beside him who does not burn | Guard puts out your own; mends as usual | flames on heroes |
@@ -61,7 +61,7 @@ Spare: Goblin Duke (not built; his flasks are the idea).
 | **Void Tentacle**, front | Lash 0.9 | *In the way.* While it stands your blades reach only the Tentacle. Nothing moves it | Shots and spells pass it; or cut it down | thrashes before the others; "In the way" |
 | **Void Fiend**, front | Green Blade 0.8 on the front, Headsman 2.1 (told, 3 pips) | *Falls on the weakest.* Headsman lands on whoever has the smallest share of health at that moment | Mend or shield them so that it is somebody who can take it; three hits | the sword held up, the mark jumps as health changes |
 | Mini **Voidtaken Bear** | Swipe 1.4, Stomp 0.9 on the front, Rift Roar 0.9 on all (told, 4 pips) | *The hide learns.* A blow of the same kind as the last one that landed only grazes it. Kinds: fire, ice, earth, storm, light, else blade, arrow, spell | Take turns: never the same kind twice | its fur takes the colour; "Knows: fire" |
-| Boss **Void Guardian**, then the **Void Eye** in the wound | Stone Fist 1.4, Mountain Slam 1.1 on all (told, no pips); the Eye: Void Ray, Great Stare 0.9 on all (told, 4 pips), Tentacles | **1, the blade in the stone**: it takes half. After a Slam it stays bent till its next turn: the blade in its chest is in reach, it takes full damage and each hit draws the blade a notch (a crit two). Five notches and the blade is out. **2**: the giant is free, turns round and stands with you, and a great Void Eye climbs out of the wound with two Tentacles in the way; each round the giant tears at whoever stands in front: 20% of their health. Broken before the blade is out, it is rubble: the Eye comes all the same and nobody helps | Hold back outside the window, spend everything in it | bent, the sword glowing; "Stone", "Sword: 5 hits left" |
+| Boss **Void Guardian**, then the **Void Eye** in the wound | Stone Fist 1.4, Mountain Slam 1.1 on all (told, no pips); the Eye: Void Ray, Great Stare 0.9 on all (told, 4 pips), Tentacles | **1, the blade in the stone**: it takes half. After a Slam it stays bent till its next turn: the blade in its chest is in reach, it takes full damage and each hit draws the blade a notch (a crit two). Five notches and the blade is out. **2**: the giant is free, turns round and stands with you, and a great Void Eye climbs out of the wound with two Tentacles in the way; each round the giant tears at whoever stands in front: 20% of their health. The hit that draws it out frees him even if it would have felled him. Broken before the blade is out, it is rubble: the Eye comes all the same and nobody helps | Hold back outside the window, spend everything in it | bent, the sword glowing; "Stone", "Sword: 5 hits left" |
 
 **The moment of each boss**: the Chieftain on his knees and the whole round yours; the Feastmaster throwing his own goblin at you; the
 hero who draws the blade out of the stone and the giant turning round to stand with you.
@@ -76,8 +76,8 @@ data, or held to it by a check. `python3 rules/tools/foes_d20.py texts` prints t
 something happens are in `enemies-events.md`.
 
 ## 6. Rooms
-A room is a question: two or three kinds whose tricks pull the party two ways. Worth: 1 is today's average enemy (m); a room of land 1 is worth
-about 3, of lands 2 and 3 about 4, beside a mini-boss or a boss about 2. Days: 1 teaches one or two tricks, 2 pairs them, 3 crosses them.
+A room is a question: two or three kinds whose tricks pull the party two ways. A room costs the band about what
+today's enemies cost at the same place, by the model (`foes_d20.py rooms`): the creatures' health and blows were set for that once, on Dec 22. Days: 1 teaches one or two tricks, 2 pairs them, 3 crosses them.
 
 | Land, day | Room | The question |
 |---|---|---|
