@@ -104,6 +104,10 @@ session in full is `docs/build-log.md`; where things stand now is `docs/status.m
 - **Whose call.** Angel's decisions are the "Decisions so far" table of the main tab; a row is Decided only on his
   word, quoted with its time. A row marked Proposed is not decided. A choice Claude makes when told to go ahead
   without asking is written as Claude's call with its date, and stays his to overrule.
+- **Claude leads** (Angel, Dec 21, 16:35: "if you think you could make it better by changing a rule, removing a rule
+  go ahead your in charge now"). Any rule of the game may be changed or removed when that makes it better, and new
+  areas of work may be added. It is told to him in the chat in a line, written down as Claude's call with its date,
+  and stays his to overrule. What he decided himself is changed with a reason, never by the way.
 - **When his word names a move or a part**, say back which part is meant, with one picture, before building.
 - **Proof before "done"** (the `verify-before-done` skill): tested, booted, installed and seen in his game are four
   different claims.
@@ -113,6 +117,8 @@ session in full is `docs/build-log.md`; where things stand now is `docs/status.m
 - **The other repositories.** `FragmentHytaleModding` (the lane engine and the forge) and `fragment-fishing` hold
   the code this plugin starts from (the reuse map in `docs/design/main.md`). Copy classes from them. Never edit
   them from here.
+- **Pace the swarm.** Nineteen agents at once spent a five-hour allowance in 40 minutes (Dec 21). About five at a
+  time, each with one thing to finish, merged before the next begins; their prompts ask for short tool output.
 - **Agents.** A subagent's prompt carries what it needs and says to fetch an address it composed from the shell,
   since its web fetch can wait on Angel's approval. Its report is read as a claim: the diff and the tests are the
   proof.
