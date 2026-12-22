@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.fragment.rpg.rules.Fight;
@@ -17,10 +19,17 @@ import dev.fragment.rpg.rules.Run;
 import dev.fragment.rpg.rules.Skill;
 import dev.fragment.rpg.rules.TextLog;
 import dev.fragment.rpg.rules.Unit;
+import dev.fragment.rpg.rules.sim.Fixtures;
 import dev.fragment.rpg.rules.sim.Parties;
+import dev.fragment.rpg.rules.sim.Sim;
 import dev.fragment.rpg.rules.sim.SimPlayer;
 
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -42,6 +51,81 @@ class GrowthRunTest {
 
     private static Run run(String kind, long seed) {
         return new Run(K, D, Parties.heroes(D, kind), Parties.allies(D, kind), new Rng(seed), 2);
+    }
+
+    /**
+     * 160 whole runs of the simulated player, every line of their logs the model's (rules/tools/growth_runs_d20.py): coop and solo on
+     * fifty seeds, six other bands on ten. A run that differs is written beside the reports, to be held to the model's.
+     */
+    @Test
+    void wholeRunsPlayAsInTheModel() throws Exception {
+        List<String> bad = new ArrayList<>();
+        int lines = 0;
+        for (String want : Fixtures.lines("rules", "results", "d20", "growth_runs.txt")) {
+            String[] w = want.split(" ", 5);
+            List<String> log = new ArrayList<>();
+            Sim.runlogSet(K, D, "GROWTH=2", new long[]{Long.parseLong(w[1])}, List.of(w[0]), log::add);
+            lines += log.size();
+            byte[] sum = MessageDigest.getInstance("SHA-256").digest(String.join("\n", log).getBytes(StandardCharsets.UTF_8));
+            String hash = HexFormat.of().formatHex(sum).substring(0, 16);
+            if (log.size() == Integer.parseInt(w[2]) && hash.equals(w[3])) continue;
+            Path f = Files.write(Files.createDirectories(Fixtures.root().resolve("target")).resolve("growth_run_" + w[0].replaceAll("[^A-Za-z]", "_") + "_" + w[1] + ".txt"), log);
+            bad.add(want + "\n    here " + log.size() + " " + hash + " " + log.get(log.size() - 1).split(": ", 2)[1] + ", written to " + f
+                    + "; the model's: python3 rules/tools/run_log_set_d20.py GROWTH=2 seeds=" + w[1] + " parties=" + w[0]);
+        }
+        assertTrue(bad.isEmpty(), bad.size() + " runs differ:\n  " + String.join("\n  ", bad.subList(0, Math.min(5, bad.size()))));
+        System.out.println("GrowthRunTest: whole runs as in the model, " + lines + " lines");
+    }
+
+    /** Offers to 600 heroes made by lot: the deal, two looks again, the wait for a knot, the simulated player's pick: draw for draw. */
+    @Test
+    void offersAreDealtAsInTheModel() {
+        int none = 0, again = 0;
+        for (String line : Fixtures.lines("rules", "results", "d20", "growth_offers.jsonl")) {
+            JsonObject o = JsonParser.parseString(line).getAsJsonObject();
+            int lv = o.get("lv").getAsInt();
+            Unit u = Unit.hero(K, D.hero(o.get("cls").getAsString()), lv - 1);
+            Rng rng = new Rng(o.get("seed").getAsLong());
+            Picks p = new Picks(K, D.growth(), rng, () -> List.of(u));
+            JsonObject t = new JsonObject(), all = new JsonObject(), w = new JsonObject(), save = new JsonObject();
+            t.add("forms", o.get("forms"));
+            JsonArray cards = new JsonArray();
+            for (JsonElement c : o.getAsJsonArray("cards")) {
+                JsonObject x = new JsonObject();
+                x.add("id", c.getAsJsonArray().get(0));
+                x.add("step", c.getAsJsonArray().get(1));
+                cards.add(x);
+            }
+            t.add("cards", cards);
+            all.add("0", t);
+            w.add("0", o.get("wait"));
+            save.add("taken", all);
+            save.add("knotWait", w);
+            save.addProperty("looks", 2);
+            List<String> lost = new ArrayList<>();
+            p.read(save, lost);
+            assertTrue(lost.isEmpty(), lost.toString());
+            p.dress(u, 0);
+            p.levels(lv - 1, lv);
+            JsonArray deals = o.getAsJsonArray("deals");
+            for (int i = 0; i < deals.size(); i++) {
+                if (i > 0) {
+                    p.lookAgain();
+                    again++;
+                }
+                JsonArray d = deals.get(i).getAsJsonArray();
+                List<String> want = Move.words(d.get(0));
+                assertEquals(want, p.offer() == null ? List.of() : p.offer().cards(), line);
+                assertEquals(d.get(1).getAsInt(), p.knotWait(0), line);
+            }
+            if (!o.has("takes")) {
+                assertNull(p.offer(), line);
+                none++;
+                continue;
+            }
+            assertEquals(o.get("takes").getAsString(), p.offer().cards().get(new Weigh(K, D).card(p, p.offer(), rng)), line);
+        }
+        System.out.println("GrowthRunTest: offers as in the model, " + again + " looks again, " + none + " heroes with nothing left to take");
     }
 
     /** What is done with the run before each answer: nothing, or through a file and back. */
@@ -66,6 +150,10 @@ class GrowthRunTest {
 
     /** A whole run and everything its fights and picks say. */
     private static Run play(Run r, SimPlayer sim, List<String> log, Between b) {
+        if (r.resting()) {              // (read from a save at a camp's level)
+            r = answered(r, sim, b);
+            r.walk();
+        }
         while (!r.over()) {
             r = b.at(r);
             r.arrive();
@@ -95,8 +183,15 @@ class GrowthRunTest {
         return back;
     }
 
+    private static void same(List<String> a, List<String> b, String where) {
+        for (int i = 0; i < Math.max(a.size(), b.size()); i++) {
+            String x = i < a.size() ? a.get(i) : "(over)", y = i < b.size() ? b.get(i) : "(over)";
+            if (!x.equals(y)) throw new AssertionError(where + ", line " + (i + 1) + ":\n  " + String.join("\n  ", a.subList(Math.max(0, i - 4), Math.min(a.size(), i + 1))) + "\n and read back\n  " + y);
+        }
+    }
+
     private static boolean ofPicks(String line) {
-        return line.startsWith("  ") && (line.contains(" at level ") || line.contains(" becomes ") || line.contains(" wears "));
+        return line.startsWith("  ") && !line.startsWith("   ") && (line.contains(" at level ") || line.contains(" becomes ") || line.contains(" wears "));
     }
 
     /** Through a file and back before every answer: the same fights to the last roll, and nothing lost. */
@@ -114,10 +209,11 @@ class GrowthRunTest {
                     b.addAll(r.notes());            // what was said is not kept in a save: heard first
                     return again(r, lost);
                 });
-                assertEquals(a.stream().filter(GrowthRunTest::ofPicks).toList(), b.stream().filter(GrowthRunTest::ofPicks).toList(), kind + ", seed " + seed);
-                a.removeIf(GrowthRunTest::ofPicks);     // (heard at other times)
-                b.removeIf(GrowthRunTest::ofPicks);
-                assertEquals(a, b, kind + ", seed " + seed);
+                List<String> pa = a.stream().filter(GrowthRunTest::ofPicks).toList(), pb = b.stream().filter(GrowthRunTest::ofPicks).toList();
+                a.removeAll(pa);                // (what the picks say is heard at other times)
+                b.removeAll(pb);
+                same(a, b, kind + ", seed " + seed);
+                same(pa, pb, kind + ", seed " + seed + ", the picks");
                 assertEquals(one.cleared(), two.cleared());
                 assertEquals(one.minutes(), two.minutes(), 1e-9);
                 for (int s = 0; s < one.heroes.size(); s++) {

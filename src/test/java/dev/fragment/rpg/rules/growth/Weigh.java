@@ -6,6 +6,7 @@ import dev.fragment.rpg.rules.Intent;
 import dev.fragment.rpg.rules.Order;
 import dev.fragment.rpg.rules.Param;
 import dev.fragment.rpg.rules.Player;
+import dev.fragment.rpg.rules.Rng;
 import dev.fragment.rpg.rules.Roll;
 import dev.fragment.rpg.rules.Rules;
 import dev.fragment.rpg.rules.RulesData;
@@ -853,13 +854,17 @@ public final class Weigh {
 
     /** The card it takes of those offered: one draw, by their weights. */
     public int card(Run run, Picks.Offer o) {
+        return card(run.growth(), o, run.rng);
+    }
+
+    int card(Picks picks, Picks.Offer o, Rng rng) {
         double[] w = new double[o.cards().size()];
-        Map<String, Integer> got = run.growth().cards(o.seat());
+        Map<String, Integer> got = picks.cards(o.seat());
         for (int i = 0; i < w.length; i++) {
             Growth.Card c = data.growth().card(o.cards().get(i));
             w[i] = (c.knot() ? k.PICK_KNOT : 1) * (got.containsKey(c.id) ? k.PICK_HELD : 1) * c.weight;
         }
-        return run.rng.pick(w, w.length);
+        return rng.pick(w, w.length);
     }
 
     /** The form it takes: one draw for the spell, one for its form. */
