@@ -123,10 +123,14 @@ public record Grew(What what, Unit by, String src, Unit on, Unit other, Thing th
         ILL_BREAKS,
         /** A mark is put on a body ({@link Mark}). on; word: its name; n: its turns, 99: until it is used. */
         WEARS,
+        /** An enemy is a Ranger's quarry by a card's doing (the spell's own is told as today). on; word: what that does, as its form has it (low, pack, trail, bounty), or null; n: its turns. */
+        MARKED,
         /** A mark goes. on; word: its name; n: 1 it was used up (the ice breaks, the weak blow was struck), 0 its time was over. */
         SHEDS,
         /** An enemy loses its next action. on; n: 1 when it is a big one, which keeps it: its next move does less; word: why, when the card says (null: none). */
         LOSES_TURN,
+        /** An enemy holds back: it does nothing at its next turn, unless it is hurt first. on. */
+        HOLDS_BACK,
         /** An enemy slips on ice: its attack is lost. on; n: its die. */
         SLIPS,
         /** An enemy is swallowed: it is gone. on. */
