@@ -26,7 +26,9 @@ GROUPS = [      # the list's group, its title, a line about it
     ("shields", "Shields and healing", "A shield goes up, takes a hit, breaks. A wound closes."),
     ("moments", "Big moments", "A boss winds up. A fight is won or lost. A spell evolves."),
     ("cards", "Cards and finds", "Dealt, turned, taken. Coins, and something worth having."),
+    ("evolutions", "What an evolution does", "Something set down that waits, a hole, a hawk of fire, a wall, a giant, a sun."),
     ("camp", "The camp", "One for each thing a hero can do in the night."),
+    ("way", "The way on foot", "The camp's fire a good way off, the night round it, and what calls in it."),
 ]
 WEAPONS = [("blade", "A sword"), ("axe", "An axe"), ("club", "A club"), ("fist", "A fist"), ("shield", "A shield"), ("claw", "Claws"), ("bite", "Teeth"), ("arrow", "An arrow")]
 RESULTS = [("miss", "misses"), ("light", "light"), ("heavy", "hard"), ("crit", "critical"), ("kill", "last blow")]

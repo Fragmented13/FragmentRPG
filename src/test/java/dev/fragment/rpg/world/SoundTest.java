@@ -713,7 +713,7 @@ class SoundTest {
         }
         assertEquals(1, SoundWalk.loud(SoundWalk.NEAR), 1e-9);
         assertEquals(1, SoundWalk.loud(0), 1e-9);
-        assertTrue(20 * Math.log10(SoundWalk.loud(40)) < -6 && 20 * Math.log10(SoundWalk.loud(40)) > -9, "half way it is " + 20 * Math.log10(SoundWalk.loud(40)) + " dB");
+        assertEquals(-SoundWalk.FADES / 2, 20 * Math.log10(SoundWalk.loud((SoundWalk.FAR + SoundWalk.NEAR) / 2)), 0.01, "half way it is half as many dB down");
         assertTrue(SoundWalk.dark(22) && SoundWalk.dark(3) && !SoundWalk.dark(12) && !SoundWalk.dark(Double.NaN), "the land's own hour is the game's to sound like");
         for (String role : List.of("open", "close", "raise", "choose", "no", "move", "deal", "take", "coin", "find", "level", "mend")) assertNotNull(BOOK.known(LOOK.sound(role, null)), role);
         for (dev.fragment.rpg.rules.Journey.Task t : dev.fragment.rpg.rules.Journey.Task.values()) assertNotNull(BOOK.known(LOOK.sound("stations", t.word)), t.word);
