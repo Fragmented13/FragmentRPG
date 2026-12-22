@@ -1,9 +1,11 @@
 package dev.fragment.rpg.world;
 
 import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.fragment.rpg.stage.Grounds;
 import dev.fragment.rpg.stage.Stage;
+import dev.fragment.rpg.stage.Wear;
 import org.joml.Vector3d;
 
 import java.util.ArrayList;
@@ -14,6 +16,10 @@ import java.util.Locale;
  * /rpg check 23 ground [word]: the stage's parts one after another without a fight, through the fight's own eye, each with its
  * name over the creature it is shown at. ground: what the ground can be shown as (ground.json), at a wolf's feet, before it
  * and between it and the player; with a word, that one alone, three times. A look with rows loses them one by one.
+ *
+ * <p>/rpg check 23 worn [word]: what a body can wear (worn.json), on the wolf and on an archer that stands beside it: each comes,
+ * is worn, is counted up if it has a count, and goes; the wolf takes a step to the side in the middle of it, and what it wears
+ * goes with it.
  */
 final class StageCheck {
     private StageCheck() { }
@@ -41,7 +47,8 @@ final class StageCheck {
         r.eye = eye;
         return switch (part) {
             case "ground" -> ground(r, unit, its, mine, word);
-            default -> "Check 23 shows: ground [word].";
+            case "worn" -> worn(r, unit, feet, word);
+            default -> "Check 23 shows: ground [word], worn [word].";
         };
     }
 
@@ -88,6 +95,77 @@ final class StageCheck {
         Checks.ask(r, shown.size() == 3 && word != null ? word + ", three times: does it grow out, stand and go back, and is the lawn as it was after it?"
                 : shown.size() + " looks of the ground, one after another, each named over the wolf (" + t / 1000 + " s). Does each read as its name from here, does the wolf "
                 + "stay where it stands, and is the lawn as it was after each?");
+        return null;
+    }
+
+    // ---- what a body wears
+
+    /** A creature of a check as a body to dress. */
+    private record Dressed(Vector3d feet, Stage.Size box, String name, Ref<EntityStore> ref) implements WornCue.Body {
+        @Override
+        public boolean enemy() {
+            return true;
+        }
+
+        @Override
+        public boolean there() {
+            return ref.isValid();
+        }
+    }
+
+    private static String worn(Checks.Run r, Ref<EntityStore> wolf, Vector3d feet, String word) {
+        Look look = RpgPlugin.get().look();
+        Wear state = Wear.load(false);
+        if (word != null && !state.looks().containsKey(word)) return "A body can wear: " + String.join(", ", state.looks().keySet()) + ".";
+        Look.UnitLook archer = look.unit("Skeleton Archer");
+        Vector3d beside = Checks.front(r, 7, 2.6);
+        Ref<EntityStore> second = Checks.spawn(r, archer.role(), beside, r.arena.enemyYaw, null);
+        if (second == null) return "Could not bring in an archer.";
+        List<Wear.Look> shown = new ArrayList<>();
+        if (word == null) shown.addAll(state.looks().values());
+        else for (int i = 0; i < 3; i++) shown.add(state.looks().get(word));
+        WornCue worn = new WornCue(state, r::store, () -> r.arena, () -> r.eye, look.hit());
+        Dressed one = new Dressed(new Vector3d(feet), look.unit("Wolf").box().scaled(Lineup.scale(r.store(), wolf)), "Wolf", wolf);
+        Dressed two = new Dressed(new Vector3d(beside), archer.box().scaled(Lineup.scale(r.store(), second)), "Skeleton Archer", second);
+        for (Dressed d : List.of(one, two)) worn.dress(d, d);
+        long[] step = {-1};
+        r.everyTick = () -> {
+            long now = System.currentTimeMillis();
+            if (step[0] >= 0) {                     // half a block aside and back, in 0.6 s: what it wears goes with it
+                double p = Math.min(1, (now - step[0]) / 600.0), w = p >= 1 ? 0 : 0.6 * Math.sin(Math.PI * p);
+                one.feet().set(feet.x + r.arena.fx * w, feet.y, feet.z + r.arena.fz * w);
+                TransformComponent tc = wolf.isValid() ? r.store().getComponent(wolf, TransformComponent.getComponentType()) : null;
+                if (tc != null) tc.setPosition(new Vector3d(one.feet()));
+                if (p >= 1) step[0] = -1;
+            }
+            worn.run(now);
+        };
+        r.end = worn::drop;
+        long t = 1200;
+        for (Wear.Look l : shown) {
+            int counts = Math.max(1, l.steps());
+            boolean down = l.word().equals("target");       // its rings are shot away; everything else adds up
+            r.after(t, () -> {
+                Checks.label(r, wolf, l.word());
+                for (Dressed d : List.of(one, two)) state.on(d, "check", l.word(), down ? counts : 1, System.currentTimeMillis());
+                Checks.log(N, "worn %s: %s, at the %s", l.word(), l.model(one.box()), l.at());
+            });
+            for (int i = 2; i <= counts; i++) {
+                int count = down ? counts + 1 - i : i;
+                r.after(t + 700 + 420L * (i - 2), () -> {
+                    for (Dressed d : List.of(one, two)) state.count(d, "check", count, System.currentTimeMillis());
+                });
+            }
+            long stands = 2600 + 420L * (counts - 1);
+            r.after(t + 1500, () -> step[0] = System.currentTimeMillis());
+            r.after(t + stands, () -> {
+                for (Dressed d : List.of(one, two)) state.off(d, "check", System.currentTimeMillis());
+            });
+            t += stands + 600;
+        }
+        r.until = t + 600;
+        Checks.ask(r, (word != null ? word + ", three times" : shown.size() + " things a body can wear, one after another") + ", on the wolf and on the archer (" + t / 1000
+                + " s). Is each told by its shape, does it sit on the body and go with it, and is it calm enough to look at for a whole round?");
         return null;
     }
 }

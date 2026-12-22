@@ -130,6 +130,7 @@ final class Battle {
     /** What stays round the bodies while a blow is wound up or broken. */
     final AuraCue auras = new AuraCue(this);
     private GroundCue ground;
+    private WornCue worn;
     private CueSchedule schedule;
     private Segment playing;
     private long segmentStart;
@@ -1856,6 +1857,13 @@ final class Battle {
      */
     Beat action(Cue c) {
         return playing == null ? null : playing.action(c.at);
+    }
+
+    /** What each body wears: made when it is first asked for, run and dropped with the fight's runners. */
+    WornCue worn() {
+        if (worn == null) worn = new WornCue(dev.fragment.rpg.stage.Wear.load(options.reduced), this::store, () -> arena, () -> overEye, look.hit());
+        if (!runners.contains(worn)) runners.add(worn);
+        return worn;
     }
 
     /** What the ground of this arena is shown as: made when it is first asked for (a run's next fight has its own), run and dropped with the fight's runners. */

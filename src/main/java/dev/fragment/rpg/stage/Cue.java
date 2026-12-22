@@ -37,10 +37,12 @@ import dev.fragment.rpg.rules.Unit;
  * <li>GROUND: lay (a look of ground.json in {@link #text}, under the key in {@link #asset}, where {@link #word} says: spot, around,
  * rank, side or before, of {@link #unit}, or line, to {@link #other}; so many rows in {@link #to}), rows (so many are left
  * of it), lift ({@link Grounds}).
+ * <li>WORN: on (a look of worn.json in {@link #text}, so many of it in {@link #to}, under the key in {@link #asset}, else its
+ * word), count, off, on {@link #unit} ({@link Wear}). A keyword and a shield need none: their PLATE cues put them on.
  * </ul>
  */
 public final class Cue {
-    public enum Kind { CAMERA, CLIP, MOVE, EFFECT, TINT, SOUND, NUMBER, HOLD, MARK, PLATE, PANEL, GROUND }
+    public enum Kind { CAMERA, CLIP, MOVE, EFFECT, TINT, SOUND, NUMBER, HOLD, MARK, PLATE, PANEL, GROUND, WORN }
 
     /** Milliseconds from the start of the segment. */
     public final int at;
@@ -87,6 +89,16 @@ public final class Cue {
     /** What stands of a look goes down to so many rows; 0 takes it away. */
     public static Cue rows(int at, String key, int rows) {
         return new Cue(at, Kind.GROUND, rows > 0 ? "rows" : "lift", null, null, 0, Double.NaN, rows > 0 ? rows : Double.NaN, null, key, null);
+    }
+
+    /** Something put on a body (count 1 or more), or, at 0, taken off: see WORN. */
+    public static Cue worn(int at, Unit unit, String key, String look, int count) {
+        return new Cue(at, Kind.WORN, count > 0 ? "on" : "off", unit, null, 0, Double.NaN, count > 0 ? count : Double.NaN, look, key, null);
+    }
+
+    /** How many of a worn thing there are now. */
+    public static Cue count(int at, Unit unit, String key, int count) {
+        return new Cue(at, Kind.WORN, count > 0 ? "count" : "off", unit, null, 0, Double.NaN, count > 0 ? count : Double.NaN, null, key, null);
     }
 
     /**
