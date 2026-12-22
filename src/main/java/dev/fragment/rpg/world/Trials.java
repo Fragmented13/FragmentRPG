@@ -77,6 +77,7 @@ final class Trials {
         TRIALS.put("back", Trials::back);
         TRIALS.put("monkey", Trials::monkey);
         TRIALS.put("words", Trials::commands);
+        TRIALS.put("pairs", Trials::pairs);
         TRIALS.put("meet", Trials::meets);
         TRIALS.put("two", Trials::two);
         TRIALS.put("onway", Trials::onTheWay);
@@ -1297,6 +1298,35 @@ final class Trials {
         if (a.foot() != null) a.says("rpg journey back");
         a.isHome("at the end");
         landsGone("at the end");
+    }
+
+    /** One word on the heels of another, while the first is still at work: whatever comes of it, he can walk, or he is at home with his things. */
+    private void pairs() {
+        Guest a = new Guest(20, "Hasty");
+        a.comes();
+        a.dresses();
+        com.hypixel.hytale.server.core.permissions.PermissionsModule.get().addUserPermission(a.id, Set.of("*"));
+        a.hands.quick = true;
+        a.hands.pace = 2;
+        String[][] all = {{"rpg journey", "rpg walk"}, {"rpg walk", "rpg journey"}, {"rpg journey", "rpg fight"}, {"rpg fight", "rpg journey"}, {"rpg journey", "rpg run new"}, {"rpg run new", "rpg journey"}, {"rpg journey", "rpg check 5"},
+                {"rpg journey", "rpg stage solo"}, {"rpg journey", "rpg check 26 Fire Hawk"}, {"rpg journey", "rpg stop"}, {"rpg journey", "rpg journey back"}, {"rpg journey new 5", "rpg journey jump 2 1 1 5"}, {"rpg walk", "rpg walk back"}, {"rpg walk", "rpg fight"}, {"rpg walk", "rpg stop"}};
+        for (String[] two : all) for (double after : new double[]{0, 4}) {
+            String when = "/" + two[0] + ", then /" + two[1] + (after > 0 ? " " + after + " s later" : "");
+            List<String> one = a.says(two[0]);
+            sleep((long) (after * 1000));
+            if (a.foot() != null && after > 0) say("%s: the first is done already", when);
+            List<String> other = a.says(two[1]);
+            waits(() -> !Journeys.waits(a.id), 60);
+            sleep(6000);
+            say("%s: %s | %s | then %s in %s", when, one, other, a.where(), a.world() == null ? "no world" : a.world().getName().replaceAll("-[0-9a-f-]{36}$", ""));
+            if (a.foot() != null) {
+                a.sane(when);
+                a.goesOn(when, 1, 150);
+            }
+            if (Checks.running(a.id) && a.foot() != null) fault("%s: a check runs in the middle of a journey", when);
+            puts(a);
+            landsGone(when);
+        }
     }
 
     /** Whatever a word at home began is ended again, as a player would. */
