@@ -23,8 +23,8 @@ import java.util.function.IntFunction;
 
 /**
  * /rpg check 30: every page that stands between the fights, one after the other, without a run: a pick of cards, one raised, one taken;
- * a spell's forms and one of them taken; an event's rows; a die that turns and lands; what was found; the night beside the plates; a
- * run's end. It is the interface itself (BattleHud with its pages), so a client that shows this has taken every file and every command
+ * a spell's forms, pointed out one after the other, and one of them taken; an event's rows; a die that turns and lands; what was found;
+ * the night beside the plates; a run's end. It is the interface itself (BattleHud with its pages), so a client that shows this has taken every file and every command
  * of them. To be run once in a world that may be lost, before a run is played with them.
  */
 final class PageCheck {
@@ -88,6 +88,11 @@ final class PageCheck {
         taken(out, at, 3500, kit, cards, 1);
         page(out, at, 2500, "the forms of Fireball", kit, look, forms, -1, seats);
         page(out, at, 4000, "the forms of Frost Bolt", kit, look, ice, -1, seats);
+        at[0] += 2500;
+        for (int i = 1; i <= PageCue.WAVE; i++) {
+            double t = i / (double) PageCue.WAVE;
+            out.add(new Shown(at[0] + i * PageCue.POINT / PageCue.WAVE, "its number pressed again: they are pointed out, " + i, cmd -> PageView.point(cmd, kit, ice, t)));
+        }
         page(out, at, 4000, "its first form raised", kit, look, ice, 3, seats);
         taken(out, at, 3000, kit, ice, 0);
         Page.Rows rows = new Page.Rows("Check 30", "A page of rows", List.of("This is how an event, a station of the night and a trader look."), "What do you do?", List.of(

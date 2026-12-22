@@ -232,7 +232,7 @@ final class PageView {
         BattleHud.colour(cmd, "#RpgPickDo", note != null ? BattleHud.RED : BattleHud.GOLD);
     }
 
-    // ---- the two motions a page has (PageCue sends them step by step)
+    // ---- the motions a page has (PageCue sends them step by step)
 
     /** How far below its place a card, or beside it a page of rows, begins as the page opens; how much later each card comes than the one before. */
     static final int RISE = 46, BESIDE = 90;
@@ -256,6 +256,38 @@ final class PageView {
                 BattleHud.place(cmd, "#RpgStnAll", all.left() + (int) Math.round(BESIDE * (1 - ease(Math.clamp(t, 0, 1)))), at.top, all.w(), at.high);
             }
         }
+    }
+
+    /** How much later each choice shows itself than the one before it, of the time one takes. */
+    private static final double NEXT = 0.45;
+
+    /**
+     * What is asked for shows itself, t from 0 to 1, while nothing is raised: card after card is lifted into its gold frame and set down
+     * again, its number lit; on a page of rows the numbers that can be pressed light one after the other. At 0 and at 1 it lies where draw put it.
+     */
+    static void point(UICommandBuilder cmd, Kit kit, Page page, double t) {
+        switch (page) {
+            case Page.Cards c -> {
+                Table at = new Table(kit, c);
+                int n = Math.min(PICKS, c.cards().size()), w = kit.places.at("RpgC0").w();
+                for (int i = 0; i < n; i++) {
+                    double up = wave(t, i, n);
+                    BattleHud.place(cmd, "#RpgC" + i, at.left(i), at.top - (int) Math.round(UP * up), w, at.high);
+                    BattleHud.show(cmd, "#RpgC" + i + "On", up > 0.5);
+                    BattleHud.tex(cmd, "#RpgC" + i + "Key", (up > 0.5 ? "KeyOn_" : "Key_") + (c.tabs().size() + i + 1));
+                }
+            }
+            case Page.Rows r -> {
+                List<Integer> open = new ArrayList<>();
+                for (int i = 0; i < Math.min(ROWS, r.rows().size()); i++) if (r.rows().get(i).open()) open.add(i);
+                for (int k = 0; k < open.size(); k++) BattleHud.tex(cmd, "#RpgT" + open.get(k) + "Key", (wave(t, k, open.size()) > 0.5 ? "KeyOn_" : "Key_") + (open.get(k) + 1));
+            }
+        }
+    }
+
+    /** How high the i-th of n stands while a wave goes through them: from 0 up to 1 and back to 0. */
+    private static double wave(double t, int i, int n) {
+        return Math.sin(Math.PI * Math.clamp(t * (1 + NEXT * (n - 1)) - NEXT * i, 0, 1));
     }
 
     /** A card taken, t from 0 to 1: the others and all that was asked go, it goes to the middle, and the line under it says what the hero has now. */

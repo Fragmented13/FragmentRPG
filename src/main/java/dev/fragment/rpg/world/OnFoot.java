@@ -955,8 +955,9 @@ final class OnFoot implements Questions.Host {
 
             @Override
             public String pick(int i) {
+                boolean turns = Roadside.turns(Roadside.page(look, this), i);       // a spell's forms are looked at: the question stands
                 String why = r.pick(i);
-                if (why != null) return why;
+                if (why != null || turns) return why;
                 for (String l : r.news()) chat(l);
                 bind();
                 save();

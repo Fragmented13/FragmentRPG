@@ -466,7 +466,7 @@ public final class Road implements Asks {
             case COMPANIONS -> "Who walks with you?";
             case STYLE -> "Take a style?";
             case CARDS -> "Pick a card";
-            case EVOLVE -> run.evolving() == null ? "Evolve?" : "What does it become?";
+            case EVOLVE -> run.evolving() == null ? "Evolve?" : spell == null ? "What does it become?" : "What does " + changing(run.evolving()) + " become?";
             case REST -> "Rest?";
             case DRINKS -> "Potions";
             case FIGHT -> "Fight";
@@ -1177,7 +1177,7 @@ public final class Road implements Asks {
         Picks.Evolving g = run.evolving();
         if (g != null) {
             Unit u = run.party.get(g.seat());
-            return pages().evolve(u, g.seat(), u.level, g.forms(), changing(g), run.growth().forms(g.seat()), run.cards(g.seat()));
+            return pages().evolve(u, g.seat(), u.level, g.forms(), spell, run.growth().forms(g.seat()), run.cards(g.seat()));
         }
         CardRun.Evolved e = run.evolution();
         Cards.Evo evo = Cards.defaults().evo(e.evo());

@@ -80,8 +80,34 @@ final class Roadside {
         return page instanceof Page.Cards c && choice >= 0 && choice < c.tabs().size();
     }
 
+    /** What a number does to a page; a click on a choice is its number. */
+    enum Does {
+        /** Nothing: the same press told a second time, by the hotbar's slot after the key. */
+        NOTHING,
+        /** That choice is raised. */
+        RAISE,
+        /** The raised choice is taken. */
+        TAKE,
+        /** Another spell's forms are shown. */
+        TURN,
+        /** That spell's forms stand there already: they are pointed out, for the page goes on by one of them only. */
+        POINT
+    }
+
+    /** What the number of a choice does. since: how long ago the last number did something, ms. */
+    static Does does(Page page, int choice, int raised, long since) {
+        if (turns(page, choice)) return choice != ((Page.Cards) page).tab() ? Does.TURN : since > AGAIN ? Does.POINT : Does.NOTHING;
+        return choice != raised ? Does.RAISE : since > AGAIN ? Does.TAKE : Does.NOTHING;
+    }
+
     /** The road's question as it stands, for the player (Battle's note, if one is waiting, in the card's last line). */
     static void show(Battle b) {
+        Page page = page(b.look, b.road);
+        show(b, page != null && !page.equals(b.roadPage));
+    }
+
+    /** opens: a page that was not there comes in, card after card. */
+    private static void show(Battle b, boolean opens) {
         Road road = b.road;
         if (b.roadRaised >= Math.min(road.choices().size(), BattleHud.KEYS)) b.roadRaised = -1;
         UICommandBuilder cmd = new UICommandBuilder();
@@ -89,12 +115,19 @@ final class Roadside {
         b.note = null;
         b.bannerUntil = -1;                 // a Victory still on its way off must not take the road's words with it
         Page page = page(b.look, road);
-        boolean opens = page != null && !page.equals(b.roadPage);
         b.roadPage = page;
         int mine = ++b.roadDrawn;
         if (opens) PageView.enter(cmd, b.kit, page, 0);
         b.hud.send(cmd);
         if (opens) b.runners.add(PageCue.enter(b.kit, page, System.currentTimeMillis(), b.hud::send, () -> b.state == Battle.State.ROAD && b.roadDrawn == mine && !b.roadTaking));
+    }
+
+    /** Nothing is raised, and what the page asks for shows itself: a click beside it all, or the number of the spell whose forms stand there. */
+    private static void point(Battle b) {
+        b.roadRaised = -1;
+        show(b, false);
+        int mine = b.roadDrawn;
+        b.runners.add(PageCue.point(b.kit, b.roadPage, System.currentTimeMillis(), b.hud::send, () -> b.state == Battle.State.ROAD && b.roadDrawn == mine && !b.roadTaking));
     }
 
     /**
@@ -147,20 +180,23 @@ final class Roadside {
         if (b.state != Battle.State.ROAD || b.roadTaking || cell < 0 || cell >= b.road.choices().size()) return;
         Page page = page(b.look, b.road);
         long now = System.currentTimeMillis();
-        if (turns(page, cell)) {
-            b.note = b.road.pick(cell);
-            b.roadRaised = -1;
-            show(b);
-            return;
-        }
-        if (page != null && cell == b.roadRaised) {
-            if (now - b.roadAt > AGAIN) take(b);
-            return;
-        }
-        b.roadRaised = cell;
-        b.roadKeyed = true;
+        Does does = page == null ? Does.RAISE : does(page, cell, b.roadRaised, now - b.roadAt);
+        if (does == Does.NOTHING) return;
         b.roadAt = now;
-        show(b);
+        switch (does) {
+            case TAKE -> take(b);
+            case TURN, POINT -> {
+                b.note = b.road.pick(cell);
+                b.roadRaised = -1;
+                if (does == Does.TURN) show(b, true);
+                else point(b);
+            }
+            default -> {
+                b.roadRaised = cell;
+                b.roadKeyed = true;
+                show(b);
+            }
+        }
     }
 
     /** The hotbar slot in the client's hand, every tick on the road: a change is a key (the game reports a key so). */
@@ -182,10 +218,7 @@ final class Roadside {
         int cell = at(b.kit, b.look, b.road, point);
         if (page(b.look, b.road) != null) {
             if (cell >= 0) key(b, cell);
-            else if (b.roadRaised >= 0) {           // beside them all: the raised one goes back
-                b.roadRaised = -1;
-                show(b);
-            }
+            else point(b);                          // beside them all: the raised one goes back
             return;
         }
         if (cell >= 0 && (cell != b.roadRaised || !b.roadKeyed)) {

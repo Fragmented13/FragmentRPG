@@ -782,11 +782,11 @@ class UiMarkupTest {
         assertTrue(asked.containsAll(Set.of("Pick a card", "Evolve?", "Who learns?", "Which card?")), asked.toString());
     }
 
-    /** ... and growth's: its cards with a look again, which spell, which form. */
+    /** ... and growth's: its cards with a look again, and what a spell becomes. */
     @Test
     void theJourneysPicksWithGrowthAreDrawn() throws Exception {
         Set<String> asked = drawn(grown());
-        assertTrue(asked.containsAll(Set.of("Pick a card", "Pick a card Look again", "Which spell changes?", "What does it become? Another spell", "Who learns?")), asked.toString());
+        assertTrue(asked.containsAll(Set.of("Pick a card", "Pick a card Look again", "What does it become?", "Who learns?")), asked.toString());
     }
 
     /** The set the game plays, with growth's second version. */
@@ -806,7 +806,7 @@ class UiMarkupTest {
             t.questions = road -> {
                 int n = road.choices().size();
                 String last = road.choices().get(n - 1).name();
-                asked.add(road.ask() + (Set.of("Draw again", "Look again", "Another spell").contains(last) ? " " + last : ""));
+                asked.add(road.ask() + (Set.of("Draw again", "Look again").contains(last) ? " " + last : ""));
                 assertTrue(n >= 1 && n <= BattleHud.KEYS, road.ask() + ": " + n + " choices");
                 for (int raised = -1; raised < n; raised++) {
                     UICommandBuilder cmd = new UICommandBuilder();
