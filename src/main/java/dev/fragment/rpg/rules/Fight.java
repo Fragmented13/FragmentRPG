@@ -26,7 +26,9 @@ import java.util.List;
  * actor's Chill d4, then the Buffet d4 of each target; a new shown move after an enemy acts.
  */
 public final class Fight {
-    public enum Ask { NONE, ORDER, FLIP, ONRUSH }
+    public enum Ask { NONE, ORDER, FLIP, ONRUSH,
+        /** (GROWTH) Something else only the player decides ({@link #choice}, {@link #choose}). */
+        CHOICE }
 
     /**
      * Whose die a FLIP asks about (C3): OWN, the waiting member's own roll; ALLY, Second Sight (the waiting holder's flip
@@ -34,8 +36,8 @@ public final class Fight {
      */
     public enum Turning { OWN, ALLY, FOE }
 
-    private Turning turning = Turning.OWN;
-    private int turnDie = -1;
+    Turning turning = Turning.OWN;
+    int turnDie = -1;
 
     /** Whose die the FLIP asked now is about. */
     public Turning turning() {
@@ -139,11 +141,14 @@ public final class Fight {
     private List<Turn> turns = List.of();
     private int next;
     private int round;
-    private Ask ask = Ask.NONE;
-    private Unit waiting;
+    Ask ask = Ask.NONE;
+    Unit waiting;
     /** quicked: the turn's quick action is used; declared: an Onrush this turn; again: this is its second action. */
-    private boolean quicked, declared, again;
-    private Roll pending;
+    boolean quicked, again;
+    private boolean declared;
+    Roll pending;
+    /** (GROWTH) With Rules.GROWTH on, growth's own loop plays the fight and nothing of the stepping below is used; null: this class does. */
+    private GrownFight grown;
     private Key pendingKey;
     /** The enemy whose action a Payback's roll waits in; null when the pending roll is a member's own. */
     private Unit pendingEnemy;
@@ -248,6 +253,7 @@ public final class Fight {
             p.steppers = st;
             p.keepers = kp;
         }
+        if (k.GROWTH != 0) grown = new GrownFight(this, this.foes, rng, this.log);       // (GROWTH)
         begin(opening);
         for (Unit u : all) u.order = rng.d20() + u.speed + (u.affix == Unit.Affix.SWIFT ? k.SWIFT : 0);
         last = new Key[this.party.size()];
@@ -276,11 +282,62 @@ public final class Fight {
         }
     }
 
+    // ---- (GROWTH) what a fight answers and asks beside the rest while growth plays it
+
+    /** What lies, stands and waits in this fight, and which faces do nothing; null while growth does not play it. */
+    public dev.fragment.rpg.rules.growth.Field field() {
+        return grown == null ? null : grown.field();
+    }
+
+    /** What is asked with {@link Ask#CHOICE}, or null. */
+    public dev.fragment.rpg.rules.growth.Choice choice() {
+        return grown == null ? null : grown.choice;
+    }
+
+    /** The answer to a CHOICE: 0 no, 1 yes; or which of its bodies, -1 for none. */
+    public void choose(int answer) {
+        if (grown == null) throw new IllegalStateException("the fight asks for no choice");
+        grown.choose(answer);
+    }
+
+    /** Answers a CHOICE as the simulated player would: for a screen that does not know its kind. */
+    public void settle() {
+        if (ask == Ask.CHOICE) choose(grown.choice.wise());
+    }
+
+    /** What the waiting member may do as the turn's quick action beside a potion and a class power, each an order to be aimed; empty: nothing. */
+    public List<Order> quicks() {
+        return grown == null || !quickLeft() ? List.of() : grown.rounds.quicks(waiting);
+    }
+
+    /** One of {@link #quicks}, aimed: the reason it may not be done, or null. */
+    public String quickProblem(Order o) {
+        if (grown == null || !quickLeft()) return "no quick action is left this turn";
+        return grown.rounds.quickProblem(waiting, o);
+    }
+
+    /** Does one of {@link #quicks}, aimed. Then see {@link #asks}: what it calls may ask for a flip before the order is asked again, or end the fight. */
+    public void quick(Order o) {
+        String problem = quickProblem(o);
+        if (problem != null) throw new IllegalArgumentException(problem);
+        grown.quick(dev.fragment.rpg.rules.growth.Asks.Act.quick(o));
+    }
+
+    /**
+     * A fight that is left before its end must be closed: with growth it runs on a thread of its own, which ends here. It may
+     * be called twice, and on any fight.
+     */
+    public void close() {
+        if (grown != null) grown.close();
+    }
+
     public boolean over() {
+        if (grown != null) return grown.rounds.over();         // (GROWTH)
         return over;
     }
 
     public int round() {
+        if (grown != null) return grown.rounds.round();        // (GROWTH)
         return round;
     }
 
@@ -309,6 +366,7 @@ public final class Fight {
      * fight over. Calling it again while an answer is due returns the same member.
      */
     public Unit advance() {
+        if (grown != null) return grown.advance();             // (GROWTH)
         while (!over && ask == Ask.NONE) step();
         return ask == Ask.NONE ? null : waiting;
     }
@@ -376,6 +434,10 @@ public final class Fight {
     public boolean sip() {
         Unit u = waiting;
         if (!quickLeft() || supplies.potions <= 0) return false;
+        if (grown != null) {                                   // (GROWTH)
+            grown.quick(dev.fragment.rpg.rules.growth.Asks.Act.SIP);
+            return true;
+        }
         quicked = true;
         supplies.potions--;
         u.hp = Math.min(u.maxHp, u.hp + Stats.round(k.POTION * u.maxHp));
@@ -397,6 +459,10 @@ public final class Fight {
      */
     public boolean power() {
         if (!canPower()) return false;
+        if (grown != null) {                                   // (GROWTH) what it calls may ask for a flip before the order is asked again
+            grown.quick(dev.fragment.rpg.rules.growth.Asks.Act.POWER);
+            return true;
+        }
         Unit u = waiting;
         quicked = true;
         if (u.classPower == UnitDef.Power.ENCORE) {     // (S2) Encore: the pool fills, a use is spent
@@ -420,6 +486,7 @@ public final class Fight {
 
     /** The undead a Daybreak would be read against now: those that stand and do not cower already. */
     public List<Unit> turnable() {
+        if (grown != null) return Dice.living(foes);           // (GROWTH) it dazzles the living
         List<Unit> out = new ArrayList<>();
         for (Unit f : foes) if (f.hp > 0 && f.undead && f.cower == 0) out.add(f);
         return out;
@@ -440,6 +507,7 @@ public final class Fight {
         Unit u = waiting;
         if (u == null || ask != Ask.ORDER && ask != Ask.ONRUSH) return "nobody is waiting for an order";
         if (o == null) return "no order";
+        if (grown != null) return grown.rounds.problem(u, o);  // (GROWTH)
         if (o.kind == Order.Kind.GUARD) return null;
         if (o.kind == Order.Kind.POWER) {
             if (u.numb > 0) return u.name + " is numb: a Strike or a Guard";
@@ -488,6 +556,10 @@ public final class Fight {
     public void act(Order o) {
         String problem = problem(o);
         if (problem != null) throw new IllegalArgumentException(problem);
+        if (grown != null) {                                   // (GROWTH)
+            grown.act(o);
+            return;
+        }
         Unit u = waiting;
         acting = u;
         ask = Ask.NONE;
@@ -654,6 +726,10 @@ public final class Fight {
      * less), or -1 to leave the dice as they lie. The roll is then carried out.
      */
     public void flip(int die) {
+        if (grown != null) {                                   // (GROWTH)
+            grown.flip(die);
+            return;
+        }
         if (ask != Ask.FLIP) throw new IllegalStateException("no roll is waiting for a flip");
         Roll r = pending;
         if (die >= r.dice.length) throw new IllegalArgumentException("the roll has " + r.dice.length + " dice");
@@ -741,6 +817,10 @@ public final class Fight {
      * decide before"); false, one. Either way the fight then asks for his first action.
      */
     public void onrush(boolean yes) {
+        if (grown != null) {                                   // (GROWTH)
+            grown.onrush(yes);
+            return;
+        }
         if (ask != Ask.ONRUSH) throw new IllegalStateException("nobody may declare an Onrush now");
         Unit u = waiting;
         if (yes) {
@@ -757,6 +837,10 @@ public final class Fight {
     /** Plays the whole fight with a player who answers at once. */
     public Result play(Player player) {
         if (chooser == null) chooser = player;
+        if (grown != null) {                                   // (GROWTH)
+            grown.play(player);
+            return result;
+        }
         for (Unit u = advance(); u != null; u = advance()) {
             switch (ask) {
                 case ORDER -> {

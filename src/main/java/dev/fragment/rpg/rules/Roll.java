@@ -26,8 +26,11 @@ public final class Roll {
         public final int damage;
         /** It brings the target to 0 and the target stays down. */
         public final boolean kills;
+        /** (GROWTH) This body was not the target but beside it: it takes {@link #share} of the blow. The band's haven made it a graze. */
+        public boolean splash, haven;
+        public double share = 1.0;
 
-        Reading(Unit target, Dice.Terms terms, int kept, int face, int degree, int damage, boolean kills) {
+        public Reading(Unit target, Dice.Terms terms, int kept, int face, int degree, int damage, boolean kills) {
             this.target = target;
             this.terms = terms;
             this.kept = kept;
@@ -78,6 +81,23 @@ public final class Roll {
     public int again;
     /** The dice as they lie, read against each target. */
     public List<Reading> readings;
+    /** (GROWTH) How growth reads these dice (shares, shut faces, halves, counts); null: as {@link #read} below. */
+    private final java.util.function.Function<int[], List<Reading>> reader;
+
+    /** (GROWTH) A roll of growth's: its dice are read as it says. */
+    public Roll(Rules k, Unit actor, Skill skill, List<Unit> targets, Dice.Terms[] terms, int[] dice, int chill, int bless, int[] buffs,
+                java.util.function.Function<int[], List<Reading>> reader) {
+        this.actor = actor;
+        this.skill = skill;
+        this.targets = List.copyOf(targets);
+        this.terms = terms;
+        this.dice = dice;
+        this.chill = chill;
+        this.bless = bless;
+        this.buffs = buffs;
+        this.reader = reader;
+        this.readings = read(k, dice);
+    }
 
     Roll(Rules k, Unit actor, Skill skill, List<Unit> targets, Dice.Terms[] terms, int[] dice, int chill, int bless, int[] buffs) {
         this.actor = actor;
@@ -88,6 +108,7 @@ public final class Roll {
         this.chill = chill;
         this.bless = bless;
         this.buffs = buffs;
+        this.reader = null;
         this.readings = read(k, dice);
     }
 
@@ -109,6 +130,7 @@ public final class Roll {
 
     /** How these dice would read against each target, the units standing as they stand now. */
     public List<Reading> read(Rules k, int[] dice) {
+        if (reader != null) return reader.apply(dice);
         List<Reading> out = new ArrayList<>(targets.size());
         for (int i = 0; i < targets.size(); i++) {
             Unit tgt = targets.get(i);
@@ -117,7 +139,7 @@ public final class Roll {
             if (i > 0 && skill.restBestSide) kept = Math.max(kept, 21 - kept);     // (C3) Whirling Edge: the better side after the first
             if (again != 0) kept = Math.max(kept, again);       // (S3) Refrain's second die: the better of the two stands
             int face = kept - chill + bless + buffs[i] - t.off();
-            int deg = Dice.degree(k, kept, face, t.need(), t.spell(), holds() ? 20 : Dice.critFrom(k, actor, tgt));
+            int deg = Dice.degree(k, kept, face, t.need(), t.spell(), holds() ? 20 : Dice.critFrom(k, actor, tgt, skill));
             if (holds()) {
                 out.add(new Reading(tgt, t, kept, face, deg, 0, false));
                 continue;
@@ -148,7 +170,7 @@ public final class Roll {
 
     /** Is the kept die of this reading a turned one (Whirling Edge), for the roll's line: ", reads a N". */
     public boolean readsTurned(Reading r) {
-        if (!skill.restBestSide || readings.isEmpty() || r.target == readings.get(0).target || r.kept == again) return false;
+        if (!(skill.restBestSide || skill.readsBothSides()) || readings.isEmpty() || r.target == readings.get(0).target || r.kept == again) return false;
         for (int d : dice) if (d == r.kept) return false;
         return true;
     }

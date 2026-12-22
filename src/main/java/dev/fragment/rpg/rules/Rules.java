@@ -283,6 +283,19 @@ public final class Rules {
     public int SEER_LOW, SEER_HIGH;
 
     /**
+     * Growth, the second version ({@link dev.fragment.rpg.rules.growth.Growth}; Claude's call of Dec 21): 2, forms, cards, knots
+     * and trophies in place of CARDS' pool and evolutions; 0, nothing of it is called. GROW_FORMS, GROW_CARDS, GROW_PLAIN 0:
+     * none is taken, for measuring. FORCE: the simulated player's forms and cards ("Fireball:Meteor,Twin Flame:3").
+     */
+    public int GROWTH, GROW_FORMS, GROW_CARDS, GROW_PLAIN;
+    public String FORCE;
+
+    /** Is growth's second version played? */
+    public boolean grows() {
+        return GROWTH != 0;
+    }
+
+    /**
      * The journey (the lead's design of Dec 21; {@link Journey}): 2, a run is walked, land by land, and its nights are spent
      * hero by hero; 0, the 27 stages of {@link Run}. RD: every number of it, by the name the model gives it (road_d20.py says
      * what each does; the W_, C_, M_, R_, S_ and DAY ones are the simulated player's, no rule).
@@ -342,6 +355,13 @@ public final class Rules {
 
     /** The odds of a roll, by what it needs: {@link Dice#chances} keeps them here, and any change of a number empties it. */
     final Map<Long, double[]> odds = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** (GROWTH) ... and of a roll growth reads another way than its number, by what is odd about it. */
+    private final Map<Object, double[]> odd = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public Map<Object, double[]> odd() {
+        return odd;
+    }
 
     private final Set<String> seen = new HashSet<>();
 
@@ -410,6 +430,11 @@ public final class Rules {
         if (!put(name.substring(0, dot), o)) throw new IllegalArgumentException("no rule is named " + name);
     }
 
+    /** ... and a rule that is a word (FORCE). */
+    public void set(String name, String word) {
+        if (!put(name, new com.google.gson.JsonPrimitive(word))) throw new IllegalArgumentException("no rule is named " + name);
+    }
+
     public Rules copy() {
         Rules c = new Rules();
         try {
@@ -440,6 +465,7 @@ public final class Rules {
             if (t == int.class) f.setInt(this, Json.whole(v, name));
             else if (t == double.class) f.setDouble(this, v.getAsDouble());
             else if (t == int[].class) f.set(this, Json.wholes(v, name));
+            else if (t == String.class) f.set(this, v.getAsString());
             else if (t == EnemyKind.class) {
                 if (!v.isJsonObject()) throw new IllegalArgumentException(name + " must be an object with hp, dmg, enrage");
                 EnemyKind kind = f.get(this) == null ? new EnemyKind() : (EnemyKind) f.get(this);
@@ -469,6 +495,7 @@ public final class Rules {
         }
         seen.add(name);
         odds.clear();
+        odd.clear();
         return true;
     }
 
