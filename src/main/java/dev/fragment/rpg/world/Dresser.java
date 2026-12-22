@@ -216,10 +216,26 @@ final class Dresser {
         if (growth.length > 0) return;
         flushNow();
         hands.put(h.name(), x, y, z, h.turn());
+        bare(b.feet(h.name(), h.turn()), x, z);
         for (int[] l : b.lamps(h.name(), h.turn())) {
             Lights.Switch s = new Lights.Switch(x + l[0], y + l[1], z + l[2], l[3], b.dark(l[3]), l[4]);
             lamps.add(s);
             if (!lit) cells.set(s.x(), s.y(), s.z(), s.off(), s.turn());
+        }
+    }
+
+    /** What a prefab brought of its own ground is taken off a road and the strip beside it again. */
+    private void bare(int[][] feet, int x, int z) {
+        int x0 = 0, x1 = 0, z0 = 0, z1 = 0;
+        for (int[] f : feet) {
+            x0 = Math.min(x0, f[0]);
+            x1 = Math.max(x1, f[0]);
+            z0 = Math.min(z0, f[1]);
+            z1 = Math.max(z1, f[1]);
+        }
+        for (int cx = x + x0 - 3; cx <= x + x1 + 3; cx++) for (int cz = z + z0 - 3; cz <= z + z1 + 3; cz++) {
+            if (!t.open(cx, cz) || t.floor(cx, cz) == LandMap.NONE) continue;
+            for (int y = t.floor(cx, cz) + 1; y <= t.floor(cx, cz) + 3; y++) if ((b.kind(Math.max(0, b.id(cx, y, cz))) & Blocks.SOIL) != 0) cells.set(cx, y, cz, 0, 0);
         }
     }
 

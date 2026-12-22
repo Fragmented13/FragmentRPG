@@ -235,6 +235,28 @@ class LandOnPaperTest {
         assertTrue(out.isEmpty(), () -> name + ":\n" + String.join("\n", out.subList(0, Math.min(20, out.size()))));
     }
 
+    /** Cells that water stands beside or over and could run into. */
+    private static java.util.Set<Long> leaks(Kept b) {
+        java.util.Set<Long> out = new java.util.HashSet<>();
+        for (int x = b.x0 + 1; x < b.x0 + b.w - 1; x++) for (int z = b.z0 + 1; z < b.z0 + b.d - 1; z++) for (int y = b.y0 + 1; y < b.y0 + b.h; y++) {
+            if (!b.wet(x, y, z)) continue;
+            for (int[] d : new int[][]{{1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}, {0, -1, 0}}) {
+                if (b.in(x + d[0], y + d[1], z + d[2]) && !b.wet(x + d[0], y + d[1], z + d[2]) && b.high(x + d[0], y + d[1], z + d[2]) < 0.9) out.add(Patch.key(x + d[0], y + d[1], z + d[2]));
+            }
+        }
+        return out;
+    }
+
+    /** No earthwork opens a bank: water that stood still before stands still after it. */
+    @ParameterizedTest
+    @MethodSource("lands")
+    void noWaterRuns(String name) throws java.io.IOException {
+        java.util.Set<Long> before = leaks(name.startsWith("by hand") ? Kept.grown(Lands.wooded(896, 224, Long.parseLong(name.substring(8))), Long.parseLong(name.substring(8))) : Kept.read(Kept.folder().resolve("raw-" + name + ".gz"), Kept.folder()));
+        java.util.Set<Long> after = leaks(land(name).show().b);
+        after.removeAll(before);
+        assertTrue(after.isEmpty(), () -> name + ": water runs into " + after.size() + " cells: " + after.stream().limit(5).map(k -> Patch.x(k) + " " + Patch.y(k) + " " + Patch.z(k)).toList());
+    }
+
     @ParameterizedTest
     @MethodSource("lands")
     void everyStopStandsAndIsSeen(String name) {

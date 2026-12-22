@@ -98,15 +98,26 @@ public final class Shaper {
                 if (over <= 0) {
                     p.want[i] = (short) f.y;
                     p.mark[i] = Plan.FLOOR;
+                    for (int o : beside(p.m, i)) if (p.m.cover[o] == LandMap.WATER && p.m.ground[o] > f.y && f.over(p.m.x0 + o % p.m.w, p.m.z0 + o / p.m.w) > 0) {
+                        p.want[o] = p.m.ground[o];                                                       // water that stands higher beside it is dammed
+                        p.mark[o] = Plan.RIM;
+                    }
                     continue;
                 }
                 if (p.mark[i] == Plan.FLOOR || p.m.cover(x, z) == LandMap.WATER) continue;                // a bank stays a bank
                 for (Field o : all) if (o != f && o.over(x, z) < over) continue next;
-                int may = lift(over), to = Math.max(f.y - may, Math.min(f.y + may, y));
+                int may = lift(over), to = Math.max(water(p.m, i), Math.max(f.y - may, Math.min(f.y + may, y)));      // and what holds water still holds it
                 p.want[i] = to == y ? LandMap.NONE : (short) to;                                       // where the land lies well it is left alone, and so are its trees
                 p.mark[i] = to == y ? Plan.NOTHING : Plan.RIM;
             }
         }
+    }
+
+    /** The highest water that stands beside a column, or NONE: ground cut lower than that would let it run. */
+    private static int water(LandMap m, int i) {
+        int y = LandMap.NONE;
+        for (int o : beside(m, i)) if (m.cover[o] == LandMap.WATER) y = Math.max(y, m.ground[o]);
+        return y;
     }
 
     /** So near a field no step is higher than one block. */
@@ -255,7 +266,8 @@ public final class Shaper {
             int i = e.getKey(), k = (int) e.getValue()[1];
             if (e.getValue()[0] > 0 || m.ground[i] == LandMap.NONE || firm(p, i)) continue;
             own.add(i);
-            int x = m.x0 + i % m.w, z = m.z0 + i / m.w;
+            int x = m.x0 + i % m.w, z = m.z0 + i / m.w, wet = Math.max(m.cover[i] == LandMap.WATER ? m.ground[i] : LandMap.NONE, water(m, i));
+            if (wet != LandMap.NONE) h.hold(k, wet, Heights.FAR);                    // over water, and not lower than what stands beside it
             for (Field f : fields) {                                          // near a field a road lies no higher or lower than the land beside it can follow
                 double off = f.over(x, z);
                 if (off <= SOFT) h.hold(k, f.y - (int) Math.ceil(off), f.y + (int) Math.ceil(off));

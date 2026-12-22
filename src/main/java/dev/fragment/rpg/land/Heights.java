@@ -9,7 +9,8 @@ import java.util.Arrays;
  * near to the wishes as that lets it: halfway between the lowest such heights above them all and the highest below.
  */
 final class Heights {
-    private static final int FAR = 1 << 20;
+    /** Higher than anything. */
+    static final int FAR = 1 << 20;
     private final int[] wish, low, high;
     /** The pairs: a, b, and whether one follows the other along a road. */
     private int[] pairs = new int[96];
