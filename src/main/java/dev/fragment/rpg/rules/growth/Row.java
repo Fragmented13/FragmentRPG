@@ -29,8 +29,8 @@ public final class Row {
         /** The spells it is for; its reach: "spell", "arrow" or "blade". */
         final List<String> skill;
         final String reach;
-        /** What the body wore before the blow (every one of them); any: an ill of any kind. */
-        final List<String> status;
+        /** What the body wore before the blow, every one of them ({@link Harm#mask}); 0: not asked; any: an ill of any kind. */
+        final int status;
         final boolean anyStatus;
         final Boolean big, alone, loneRank, noBack;
         /** The body shows a told blow; aims at the back; was at full health; is reached as a splash. */
@@ -52,7 +52,7 @@ public final class Row {
             reach = Json.str(o, "reach", null);
             List<String> st = Json.has(o, "tgt_status") ? Move.words(o.get("tgt_status")) : null;
             anyStatus = st != null && st.equals(List.of("any"));
-            status = anyStatus ? null : st;
+            status = anyStatus || st == null ? 0 : Harm.mask(st);
             big = asked(o, "tgt_big");
             alone = asked(o, "alone");
             loneRank = asked(o, "lone_rank");

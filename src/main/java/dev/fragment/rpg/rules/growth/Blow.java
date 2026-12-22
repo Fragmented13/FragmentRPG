@@ -21,24 +21,23 @@ final class Blow {
     final Set<String> fired = new HashSet<>(0);
     /** The member of the band it is about (who was struck, whose ill it used). */
     Unit ally;
-    /** The ills the body wore before it. */
-    Set<String> before;
+    /** The ills the body wore before it ({@link Harm#ills}). */
+    int before;
     /** What a shield took of it; the health it cost. */
     double took;
     int lost;
     /** The die alone met the body's Ward (a crit always; a weakness always). */
     boolean rider;
-    /** The wall that shut its face, or a scar. */
+    /** The wall that shut its face; {@link Faces#SCAR}: a scar did. */
     Thing shut;
-    boolean scarred;
     /** The body was at full health. */
     boolean full;
 
     Blow(Unit u, Unit tgt, Skill skl, Cast cast) {
-        this(u, tgt, skl, cast, Harm.ills(tgt));
+        this(u, tgt, skl, cast, tgt == null ? 0 : Harm.ills(tgt));
     }
 
-    Blow(Unit u, Unit tgt, Skill skl, Cast cast, Set<String> before) {
+    Blow(Unit u, Unit tgt, Skill skl, Cast cast, int before) {
         this.u = u;
         this.tgt = tgt;
         this.skl = skl;

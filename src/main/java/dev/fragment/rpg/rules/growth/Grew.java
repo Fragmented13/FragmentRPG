@@ -157,7 +157,7 @@ public record Grew(What what, Unit by, String src, Unit on, Unit other, Thing th
         GOLD,
         /** A hero's lucky number is set. on; n. */
         NUMBER,
-        /** Somebody rolled it: a free bolt follows. on: the hero. */
+        /** Somebody rolled it: a free bolt follows. on: the hero; other: at whom. */
         LUCKY,
         /** A mend is rolled for. n: the die; m: what it counts for. */
         MEND_ROLL,

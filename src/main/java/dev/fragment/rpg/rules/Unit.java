@@ -325,7 +325,7 @@ public final class Unit {
     }
 
     /** One of the two a splitting elite leaves: its creature at its level, with its Power and Magic and a share of its health. */
-    static Unit split(Rules k, Unit f) {
+    public static Unit split(Rules k, Unit f) {
         Unit c = new Unit(k, f.def, f.level, ENEMIES, k.ENEMY_BASE + k.ENEMY_PER_LEVEL * (f.level - 1), 1.0, 1.0, 0.0, 0, false);
         c.power = f.power;
         c.magic = f.magic;

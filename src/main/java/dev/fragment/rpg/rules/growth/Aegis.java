@@ -11,7 +11,9 @@ public final class Aegis {
     public final double burst;
     double wander;
     /** What it does while it holds. */
-    public final int stead, soak, brave, leftover;
+    public final int stead, brave, leftover;
+    /** The share of what it soaks that mends its bearer. */
+    public final double soak;
     public final Skill.Element brand;
     public final double grow, growMax;
     /** What it has soaked; its size as it was given; its turns. */

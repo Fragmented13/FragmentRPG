@@ -85,6 +85,39 @@ public final class Field {
         while (!todo.isEmpty()) todo.poll().run();
     }
 
+    /** u has laid something. The caller tells of it (LAID). */
+    Thing lay(Unit u, Thing th) {
+        u.things.add(th);
+        count("laid:" + th.src);
+        return th;
+    }
+
+    /** Something laid is over. used: 1 it was used up, 0 its turns are out, or its owner fell. */
+    void ends(Thing th, int used) {
+        if (th.by.things.remove(th)) tell(Grew.What.OVER, th.by, th.src).thing(th).n(used).quiet();
+    }
+
+    /** A mark is put on a body; one of the same name is begun again. The caller tells of it (WEARS). */
+    Mark wear(Unit t, String name, int turns, Unit by, String src) {
+        Mark m = new Mark(name, turns, by, src);
+        t.worn.put(name, m);
+        return m;
+    }
+
+    /** ... with nothing for the log to say. */
+    Mark wears(Unit t, String name, int turns, Unit by, String src) {
+        Mark m = wear(t, name, turns, by, src);
+        tell(Grew.What.WEARS, by, src).on(t).word(name).n(turns).quiet();
+        return m;
+    }
+
+    /** A mark goes: used (1), or its time is over (0). The mark, or null if it wore none. */
+    Mark shed(Unit t, String name, int used) {
+        Mark m = t.worn.remove(name);
+        if (m != null) tell(Grew.What.SHEDS, m.by, m.src).on(t).word(name).n(used).quiet();
+        return m;
+    }
+
     // ---- reading
 
     /** What this side's living members have laid of a kind, in seat order, each one's in the order laid. */

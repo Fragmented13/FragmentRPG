@@ -95,8 +95,8 @@ public final class Growth {
     /** A form a spell may take, one a run. */
     public static final class Form {
         public final String id, cls, base;
-        /** Its line for a phone, and its rule in full. */
-        public final String line, rule;
+        /** Its line for a phone. (The words a player reads are {@code words.json}'s.) */
+        public final String line;
         /** How likely the simulated player takes it, beside the spell's others. */
         public final double weight;
         final JsonObject fields;
@@ -107,7 +107,6 @@ public final class Growth {
             cls = Json.str(o, "cls", null);
             base = Json.str(o, "base", null);
             line = Json.str(o, "line", null);
-            rule = Json.str(o, "rule", "");
             weight = Json.num(o, "w", 1);
             fields = object(o, "fields");
             rows = objects(o, "rows");
@@ -121,9 +120,8 @@ public final class Growth {
     public static final class Card {
         public final String id, cls, tag;
         public final int cap;
-        /** A line for each step, and its rule in full. */
+        /** A line for each step. */
         public final List<String> steps;
-        public final String rule;
         /** A knot's two cards; empty for a card. */
         public final List<String> needs;
         /** The spells it is on: it is offered while one is on the bar or is the Signature; empty: any. */
@@ -142,7 +140,6 @@ public final class Growth {
             needs = Json.has(o, "needs") ? Move.words(o.get("needs")) : List.of();
             cap = needs.isEmpty() ? Json.whole(o, "cap", 3) : 1;
             steps = Move.words(o.get("steps"));
-            rule = Json.str(o, "rule", "");
             on = Json.has(o, "on") ? Move.words(o.get("on")) : List.of();
             JsonObject of = object(o, "of");
             react = Json.str(of, "react", null);
@@ -285,6 +282,28 @@ public final class Growth {
     /** A class's cards, then its knots, in the file's order. */
     public List<Card> cardsOf(String cls) {
         return Collections.unmodifiableList(ofClass.getOrDefault(cls, List.of()));
+    }
+
+    /** What Rules.FORCE gives the simulated player: a form by spell ("plain": none ever), cards by step. */
+    record Forced(Map<String, String> forms, Map<String, Integer> cards) { }
+
+    private final Map<String, Forced> force = new ConcurrentHashMap<>();
+
+    /** FORCE read: "Fireball:Meteor,Twin Flame:3,Cleave:plain". */
+    Forced forced(String words) {
+        return force.computeIfAbsent(words == null ? "" : words, w -> {
+            Map<String, String> f = new LinkedHashMap<>();
+            Map<String, Integer> c = new LinkedHashMap<>();
+            for (String x : w.split(",")) {
+                if (x.isEmpty()) continue;
+                int i = x.indexOf(':');
+                String a = i < 0 ? x : x.substring(0, i), b = i < 0 ? "" : x.substring(i + 1);
+                if (cards.containsKey(a)) c.put(a, b.isEmpty() ? cards.get(a).steps.size() : Integer.parseInt(b));
+                else if (b.equals("plain") || forms.containsKey(b)) f.put(a, b);
+                else throw new IllegalArgumentException("FORCE: no form or card " + x);
+            }
+            return new Forced(f, c);
+        });
     }
 
     /** Points a class gains on a number (health, power, magic, mana) by a level, unasked. */

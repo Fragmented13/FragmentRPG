@@ -52,8 +52,10 @@ public final class Move extends Skill {
     public final boolean pairs;
     /** Shares: the whole move again at once, once a share, at the next place, with a new die. */
     public final double[] extra;
-    /** So many times at most it comes again while a new die beats the last; from the second on both ranks. */
+    /** So many times at most it comes again while a new die beats the last; from the second on both ranks, */
     public final int spin;
+    /** ... at this share. */
+    public final double spinX;
     /** 2: the way back: the hindmost first, the other side of the die (21 less it; of two, the other's). */
     public final int passes;
     /** HALVES: 11 and up a crit, 10 and down a miss, nothing else read; COUNT: the face is how many times the blow lands, no number is read. */
@@ -88,14 +90,16 @@ public final class Move extends Skill {
     public final int later;
     /** ... or at once when the body it waits on falls. */
     public final boolean early;
-    /** It comes again as each of the caster's next n turns starts, on the same place, free. */
+    /** It comes again as each of the caster's next n turns starts, on the same place, free, */
     public final int lasts;
+    /** ... at this share. */
+    public final double lastsX;
     /** It comes again once, next turn, at this share (an aftershock), */
     public final double shock;
     /** ... 1: with its neighbour, 2: and again for as long as it hits. */
     public final int shockSide;
-    /** It sits on its target till the caster's next turn: dives on when that falls, else ends with this share. */
-    public final double perch;
+    /** It sits on its target till the caster's next turn, and dives on the next when that falls. */
+    public final boolean perch;
     /** Rolled now, struck later: the die lies open and climbs so many faces as each of his turns starts. */
     public final int coil;
     /** What it leaves under the rank it struck, for so many of the caster's turns, how strong. */
@@ -117,8 +121,8 @@ public final class Move extends Skill {
     public final int stead;
     /** Its bearer's blows are of this element, and a hit Staggers. */
     public final Element brand;
-    /** 1: its bearer is mended by what it soaks. */
-    public final int soak;
+    /** Its bearer is mended by this share of what it soaks. */
+    public final double soak;
     /** 1: its bearer's own rolls are keen. */
     public final int brave;
     /** 1: what is left of it as it runs out mends its bearer. */
@@ -139,8 +143,8 @@ public final class Move extends Skill {
     public final double hold;
     /** The band's health is shared out evenly first. */
     public final boolean even;
-    /** What it mended is dealt to their side, evenly, one roll. */
-    public final boolean sears;
+    /** This share of what it mended is dealt to their side, evenly, one roll. */
+    public final double sears;
     // the band
     /** A word that holds till the caster's n-th next turn, how strong. */
     public final Words.Stance stance;
@@ -189,6 +193,7 @@ public final class Move extends Skill {
         public boolean pairs = false;
         public double[] extra = NONE;
         public int spin = 0;
+        public double spinX = 1.0;
         public int passes = 1;
         public Reads read = null;
         public boolean otherSide = false;
@@ -206,9 +211,10 @@ public final class Move extends Skill {
         public int later = 0;
         public boolean early = false;
         public int lasts = 0;
+        public double lastsX = 1.0;
         public double shock = 0.0;
         public int shockSide = 0;
-        public double perch = 0.0;
+        public boolean perch = false;
         public int coil = 0;
         public Words.Ground ground = null;
         public int groundT = 0;
@@ -220,7 +226,7 @@ public final class Move extends Skill {
         public double burst = 0.0;
         public int stead = 0;
         public Element brand = null;
-        public int soak = 0;
+        public double soak = 0.0;
         public int brave = 0;
         public int leftover = 0;
         public double wander = 0.0;
@@ -231,7 +237,7 @@ public final class Move extends Skill {
         public boolean undo = false;
         public double hold = 0.0;
         public boolean even = false;
-        public boolean sears = false;
+        public double sears = 0.0;
         public Words.Stance stance = null;
         public int stanceT = 0;
         public double stanceX = 0.0;
@@ -261,6 +267,7 @@ public final class Move extends Skill {
                 pairs = m.pairs;
                 extra = m.extra;
                 spin = m.spin;
+                spinX = m.spinX;
                 passes = m.passes;
                 read = m.read;
                 otherSide = m.otherSide;
@@ -278,6 +285,7 @@ public final class Move extends Skill {
                 later = m.later;
                 early = m.early;
                 lasts = m.lasts;
+                lastsX = m.lastsX;
                 shock = m.shock;
                 shockSide = m.shockSide;
                 perch = m.perch;
@@ -468,6 +476,7 @@ public final class Move extends Skill {
         pairs = d.pairs;
         extra = d.extra;
         spin = d.spin;
+        spinX = d.spinX;
         passes = d.passes;
         read = d.read;
         otherSide = d.otherSide;
@@ -485,6 +494,7 @@ public final class Move extends Skill {
         later = d.later;
         early = d.early;
         lasts = d.lasts;
+        lastsX = d.lastsX;
         shock = d.shock;
         shockSide = d.shockSide;
         perch = d.perch;

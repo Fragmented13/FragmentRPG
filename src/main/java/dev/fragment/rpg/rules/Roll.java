@@ -139,7 +139,7 @@ public final class Roll {
             if (i > 0 && skill.restBestSide) kept = Math.max(kept, 21 - kept);     // (C3) Whirling Edge: the better side after the first
             if (again != 0) kept = Math.max(kept, again);       // (S3) Refrain's second die: the better of the two stands
             int face = kept - chill + bless + buffs[i] - t.off();
-            int deg = Dice.degree(k, kept, face, t.need(), t.spell(), holds() ? 20 : Dice.critFrom(k, actor, tgt));
+            int deg = Dice.degree(k, kept, face, t.need(), t.spell(), holds() ? 20 : Dice.critFrom(k, actor, tgt, skill));
             if (holds()) {
                 out.add(new Reading(tgt, t, kept, face, deg, 0, false));
                 continue;

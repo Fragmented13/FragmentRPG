@@ -356,6 +356,13 @@ public final class Rules {
     /** The odds of a roll, by what it needs: {@link Dice#chances} keeps them here, and any change of a number empties it. */
     final Map<Long, double[]> odds = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /** (GROWTH) ... and of a roll growth reads another way than its number, by what is odd about it. */
+    private final Map<Object, double[]> odd = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public Map<Object, double[]> odd() {
+        return odd;
+    }
+
     private final Set<String> seen = new HashSet<>();
 
     private Rules() { }
@@ -488,6 +495,7 @@ public final class Rules {
         }
         seen.add(name);
         odds.clear();
+        odd.clear();
         return true;
     }
 
