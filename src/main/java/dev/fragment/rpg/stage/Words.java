@@ -24,10 +24,13 @@ import java.util.regex.Pattern;
 /**
  * What everything does, in plain sentences ({@code rpg/words.json}, written by hand): each move, evolution, card, pair, trophy and
  * made-up word, with the real numbers of whoever acts. A text holds places for numbers in braces, and the rules fill them:
- * {dmg}, {heal} and {shield} are this move's own; {burn} one bite of this hero's Burn; {flow} the mana the move brings back
- * (for a text that belongs to no move, a turn's); {power}, {magic}, {hp} and {mana} the hero's own; any of them may be times a
- * number ({magic*1.2}). They are filled with whole numbers. A sentence whose number cannot be worked out is left out whole:
- * a player never reads a brace.
+ * {dmg}, {heal} and {shield} are the move's own (an evolution's text is filled with the evolved move, never the plain one);
+ * {powerhit} and {magichit} a hit of the hero's that is not the move's own, with what a level adds to every hit; {power} and
+ * {magic} the same without it, as mends and shields are counted; {burn} one bite of this hero's Burn; {flow} the mana the move
+ * brings back (for a text that belongs to no move, a turn's); {hp} and {mana} the hero's full health and mana. Any may be times
+ * a number ({magichit*1.2}). They are filled with whole numbers. A sentence whose number cannot be worked out is left out
+ * whole: a player never reads a brace. rules/tools/check_words.py works the same places out in the model; WordsNumbersTest holds
+ * this class to it, text by text.
  */
 public final class Words {
     /** A text: what is read first, and the small print a second look opens. */
@@ -35,8 +38,27 @@ public final class Words {
         static final Text NONE = new Text("", List.of());
     }
 
+    /** What a filled number is, so that the screen can give it its colour: a move's damage, a Burn's, health, a shield, mana. */
+    public enum Amount {
+        DAMAGE('d'), BURN('b'), HEAL('h'), SHIELD('s'), MANA('m');
+
+        final char letter;
+
+        Amount(char letter) {
+            this.letter = letter;
+        }
+
+        static Amount of(char letter) {
+            for (Amount a : values()) if (a.letter == letter) return a;
+            return DAMAGE;
+        }
+    }
+
+    /** In a marked text (marked), what stands before a number: this and its amount's letter. Never sent to a client. */
+    public static final char MARK = '\u0001';
+
     /** The names a place may have. */
-    static final Set<String> NUMBERS = Set.of("dmg", "heal", "shield", "burn", "flow", "power", "magic", "hp", "mana");
+    static final Set<String> NUMBERS = Set.of("dmg", "heal", "shield", "burn", "flow", "power", "magic", "powerhit", "magichit", "hp", "mana");
     private static final Pattern PLACE = Pattern.compile("\\{([a-z]+)(?:\\*([0-9]+(?:\\.[0-9]+)?))?}");
 
     private final Map<String, Text> moves = new LinkedHashMap<>(), bases = new LinkedHashMap<>(), forms = new LinkedHashMap<>(), knots = new LinkedHashMap<>();
@@ -185,6 +207,8 @@ public final class Words {
         return switch (name) {
             case "power" -> u.power;
             case "magic" -> u.magic;
+            case "powerhit" -> u.power * hit(k, u);
+            case "magichit" -> u.magic * hit(k, u);
             case "hp" -> u.maxHp;
             case "mana" -> u.maxMana;
             case "burn" -> Math.max(1, Stats.round(k.BURN_MULT * u.magic * u.out));
@@ -208,7 +232,12 @@ public final class Words {
     /** What a full hit of this move does to someone with nothing on them (Dice.damage without its target). */
     static double damage(Rules k, Unit u, Skill s) {
         double stat = s.strike && dev.fragment.rpg.rules.Dice.bolt(k, u) ? k.STRIKE_MAGIC * u.magic : s.magic ? u.magic : u.power;
-        return stat * times(u, s) * (u.rally > 0 ? k.RALLY : 1) * u.out * (u.topcut >= 0 ? u.topcut : 1);
+        return stat * times(u, s) * hit(k, u);
+    }
+
+    /** What every hit of this unit's is times now, whatever it is made with: what its level adds, and a Rally on it. */
+    private static double hit(Rules k, Unit u) {
+        return (u.rally > 0 ? k.RALLY : 1) * u.out * (u.topcut >= 0 ? u.topcut : 1);
     }
 
     /** What a heal gives back, for the mark over an enemy that has shown one. */
@@ -223,14 +252,62 @@ public final class Words {
         return u.flow;
     }
 
-    /** The mana a Guard brings back: it is no move of the rules' list, so its text's {flow} is told apart here. */
+    /** The mana a Guard brings back: it is no move of the rules' list, so its text's {flow} is told apart here. A marked text. */
     public String guard(Rules k, Unit u) {
-        return fill(moves.getOrDefault("Guard", Text.NONE).say(), n -> n.equals("flow") ? k.GUARD_FLOW * u.flow : number(k, u, null, n));
+        return fill(moves.getOrDefault("Guard", Text.NONE).say(), n -> n.equals("flow") ? k.GUARD_FLOW * u.flow : number(k, u, null, n), true);
     }
 
     /** A text with this unit's numbers in it. A sentence with a place nothing fills is left out. */
     public String fill(Rules k, Unit u, Skill s, String text) {
         return fill(text, n -> number(k, u, s, n));
+    }
+
+    /** The same text with every number marked by what it is (plain takes the marks out again). */
+    public String marked(Rules k, Unit u, Skill s, String text) {
+        return fill(text, n -> number(k, u, s, n), true);
+    }
+
+    /** A marked text as it is read. */
+    public static String plain(String marked) {
+        if (marked.indexOf(MARK) < 0) return marked;
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < marked.length(); i++) {
+            if (marked.charAt(i) == MARK) i++;
+            else out.append(marked.charAt(i));
+        }
+        return out.toString();
+    }
+
+    /** What the number in a marked word is; null for a word that has none. */
+    public static Amount amount(String word) {
+        int at = word.indexOf(MARK);
+        return at < 0 || at + 1 >= word.length() ? null : Amount.of(word.charAt(at + 1));
+    }
+
+    /** A text in two: its first sentence, which says what happens, and what explains it ("" for nothing more). */
+    public static String[] halves(String text) {
+        String[] h = text.trim().split("(?<=[.!?])\\s+", 2);
+        return new String[]{h[0], h.length > 1 ? h[1] : ""};
+    }
+
+    private static final Pattern SHIELDS = Pattern.compile("shield|soak"), HEALS = Pattern.compile("heal|health back");
+
+    /** What a place stands for, by its name and, where the name is a hero's own number, by the words round it. */
+    static Amount amount(String name, String before, String after) {
+        switch (name) {
+            case "dmg", "powerhit", "magichit": return Amount.DAMAGE;
+            case "burn": return Amount.BURN;
+            case "heal": return Amount.HEAL;
+            case "shield": return Amount.SHIELD;
+            case "flow", "mana": return Amount.MANA;
+            default: break;
+        }
+        String b = before.toLowerCase(java.util.Locale.ROOT), a = after.trim().toLowerCase(java.util.Locale.ROOT);
+        boolean shield = SHIELDS.matcher(b).find();
+        if (a.startsWith("damage") && !b.contains("soak")) return Amount.DAMAGE;
+        if (a.startsWith("health")) return Amount.HEAL;
+        if (a.startsWith("mana")) return Amount.MANA;
+        return shield ? Amount.SHIELD : HEALS.matcher(b).find() ? Amount.HEAL : Amount.DAMAGE;
     }
 
     /** Every line of small print with this unit's numbers in it; a line that lost all its sentences is left out. */
@@ -249,9 +326,13 @@ public final class Words {
     }
 
     static String fill(String text, Numbers numbers) {
+        return fill(text, numbers, false);
+    }
+
+    static String fill(String text, Numbers numbers, boolean marks) {
         StringBuilder all = new StringBuilder();
         for (String sentence : text.split("(?<=[.!?])\\s+")) {
-            String f = one(sentence, numbers);
+            String f = one(sentence, numbers, marks);
             if (f == null) continue;
             if (!all.isEmpty()) all.append(' ');
             all.append(f);
@@ -259,13 +340,14 @@ public final class Words {
         return all.toString();
     }
 
-    private static String one(String sentence, Numbers numbers) {
+    private static String one(String sentence, Numbers numbers, boolean marks) {
         Matcher m = PLACE.matcher(sentence);
         StringBuilder out = new StringBuilder();
         while (m.find()) {
             double v = numbers.of(m.group(1)) * (m.group(2) == null ? 1 : Double.parseDouble(m.group(2)));
             if (!Double.isFinite(v)) return null;
-            m.appendReplacement(out, Long.toString(v > 0 ? Math.max(1, Math.round(v)) : 0));
+            String n = Long.toString(v > 0 ? Math.max(1, Math.round(v)) : 0);
+            m.appendReplacement(out, marks ? "" + MARK + amount(m.group(1), sentence.substring(0, m.start()), sentence.substring(m.end())).letter + n : n);
         }
         m.appendTail(out);
         return out.indexOf("{") >= 0 || out.indexOf("}") >= 0 ? null : out.toString();

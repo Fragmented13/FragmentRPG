@@ -747,7 +747,7 @@ final class Checks {
         List<BattleHud.Pennant> order = new ArrayList<>();
         for (String mark : new String[]{"Face_Mage", "Mark_Bear", "Mark_Wolf", "Mark_Skull"}) order.add(new BattleHud.Pennant(BattleHud.Face.piece(mark), !mark.equals("Face_Mage") && !mark.equals("Mark_Bear"), false));
         BattleHud.rail(cmd, kit, 1, order, 0, "check 19", BattleHud.Pics.NONE);
-        BattleHud.partyRow(cmd, kit, 0, 1, true, true, "check 19", BattleHud.Face.piece("Face_Mage"), true, BattleHud.Pics.NONE);
+        BattleHud.partyRow(cmd, kit, 0, 1, true, true, "check 19", "", BattleHud.Face.piece("Face_Mage"), true, BattleHud.Pics.NONE);
         BattleHud.partyHp(cmd, kit, 0, 54, 54);
         BattleHud.partyMana(cmd, kit, 0, 64, 64);
         BattleHud.barAt(cmd, kit, BattleHud.BAR_IN);
@@ -871,7 +871,7 @@ final class Checks {
             List<BattleHud.Pennant> order = new ArrayList<>();
             for (int i = 0; i < marks.length; i++) order.add(new BattleHud.Pennant(BattleHud.Face.piece(marks[i]), i >= 2, i < (tick / 10) % 8));
             BattleHud.rail(cmd, kit, 1 + tick / 80, order, (tick / 10) % 8, "ACTING", BattleHud.Pics.NONE);
-            BattleHud.partyRow(cmd, kit, 0, 1, true, tick % 20 < 10, "check 8", BattleHud.Face.piece("Face_Mage"), true, BattleHud.Pics.NONE);
+            BattleHud.partyRow(cmd, kit, 0, 1, true, tick % 20 < 10, "check 8", "", BattleHud.Face.piece("Face_Mage"), true, BattleHud.Pics.NONE);
             BattleHud.partyLoss(cmd, kit, 0, 60, 60);
             BattleHud.partyHp(cmd, kit, 0, tick % 60, 60);
             BattleHud.partyMana(cmd, kit, 0, (tick * 3) % 64, 64);

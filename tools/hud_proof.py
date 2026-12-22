@@ -40,9 +40,11 @@ HUD = json.load(open(os.path.join(RPG, "hud.json"), encoding="utf-8"))
 W, H = 1920, 1080
 FONTS = ["/home/claude/fragment-fishing/fishlab/fonts/NunitoSans-Bold.ttf", "/usr/share/fonts/opentype/inter/Inter-Bold.otf"]
 FONT = next((f for f in FONTS if os.path.exists(f)), None)
+# a label without RenderBold: the same face's Regular, which lies outside the repository (OFL; npm's @fontsource/nunito-sans); else the bold
+PLAIN = next((f for f in ["/home/claude/.cache/fragment-rpg/fonts/NunitoSans-400.ttf"] if os.path.exists(f)), FONT)
 WIDER = 1.02                                                # the client's letters against this font's (five labels measured in his game)
 AIR = 2                                                     # units between a text's ink and the rim of its slab
-RIM = {"Slab": 4, "SlabGold": 4, "SlabFoe": 4, "SlabFoeOn": 4, "SlabAlly": 4, "SlabDim": 4, "Pill": 2, "PillWarn": 3, "Row": 1, "RowOn": 2}
+RIM = {"Slab": 4, "SlabGold": 4, "SlabFoe": 4, "SlabFoeOn": 4, "SlabAlly": 4, "SlabDim": 4, "Pill": 2, "PillWarn": 3, "Row": 1, "RowOn": 2, "Countdown": 4}
 
 
 # ----------------------------------------------------------------------------------------------------- the markup
@@ -172,8 +174,8 @@ def build(commands):
 
 # ----------------------------------------------------------------------------------------------------- the layout
 
-def font(px):
-    return ImageFont.truetype(FONT, max(6, int(round(px)))) if FONT else ImageFont.load_default()
+def font(px, bold=True):
+    return ImageFont.truetype(FONT if bold else PLAIN, max(6, int(round(px)))) if FONT else ImageFont.load_default()
 
 
 def shown_text(el):
@@ -183,7 +185,7 @@ def shown_text(el):
 
 def text_width(el):
     st = el.props.get("Style", {})
-    f = font(st.get("FontSize", 14))
+    f = font(st.get("FontSize", 14), st.get("RenderBold", False))
     t = shown_text(el)
     return int(round(f.getlength(t) * WIDER + st.get("LetterSpacing", 0) * max(0, len(t) - 1))) if t else 0
 
@@ -191,7 +193,7 @@ def text_width(el):
 def ink(el):
     """Where a label's letters are, in units: {x0, y0, x1, y1}. The client centres the cap height in the box, as this does."""
     st = el.props.get("Style", {})
-    f, t, (x, y, w, h) = font(st.get("FontSize", 14)), shown_text(el), el.rect
+    f, t, (x, y, w, h) = font(st.get("FontSize", 14), st.get("RenderBold", False)), shown_text(el), el.rect
     tw = text_width(el)
     tx = x + {"Center": (w - tw) / 2, "End": w - tw}.get(st.get("HorizontalAlignment"), 0)
     asc, desc = f.getmetrics()
@@ -352,7 +354,7 @@ class Screen:
     def words(self, el):
         st = el.props.get("Style", {})
         px = st.get("FontSize", 14)
-        f, t = ImageFont.truetype(FONT, px * self.u) if FONT else ImageFont.load_default(), shown_text(el)
+        f, t = ImageFont.truetype(FONT if st.get("RenderBold") else PLAIN, px * self.u) if FONT else ImageFont.load_default(), shown_text(el)
         x0, _y0, _x1, _y1 = ink(el)
         x, y, w, h = el.rect
         asc, desc = f.getmetrics()
@@ -413,7 +415,8 @@ def faults(screen, roots):
         slab = None
         for o, p, _a, _b in screen.drawn[:i]:
             bg = o.props.get("Background")
-            piece = os.path.basename(bg["TexturePath"])[:-4] if isinstance(bg, dict) else None
+            path = bg["TexturePath"] if isinstance(bg, dict) else bg if isinstance(bg, str) else ""
+            piece = os.path.basename(path)[:-4] if path.endswith(".png") else None
             if piece not in RIM:
                 continue
             pad = KIT[piece].get("pad", 0)

@@ -24,11 +24,10 @@ final class Marks {
 
     /**
      * One enemy's mark: where its head is on the picture (Sight), the move's picture, what it does as a number and that
-     * number's colour (null: none), the picture of whom it is for (null: none), whether that is one of us (a ring round it),
-     * whether the blow is told, the turns until it falls (0: now shown without a count), the pips that break it and how many
+     * number's colour (null: none), the picture of whom it is for (null: none), whether the blow is told, the turns until it falls (0: now shown without a count), the pips that break it and how many
      * it was shown with, its share of health, and whether the raised move is good (1) or poor (-1) against it.
      */
-    record Mark(double x, double y, String pic, String number, String colour, String at, boolean ring, boolean told, int count, int pips, int brace, double hp, int against) { }
+    record Mark(double x, double y, String pic, String number, String colour, String at, boolean told, int count, int pips, int brace, double hp, int against) { }
 
     static void hide(UICommandBuilder cmd) {
         BattleHud.show(cmd, "#RpgMarks", false);
@@ -49,8 +48,12 @@ final class Marks {
             BattleHud.text(cmd, id + "Num", m.number());
             BattleHud.colour(cmd, id + "Num", m.colour() == null ? BattleHud.INK : m.colour());
             BattleHud.show(cmd, id + "At", m.at() != null);
-            if (m.at() != null) BattleHud.tex(cmd, id + "At", m.at());
-            BattleHud.show(cmd, id + "Ring", m.at() != null && m.ring());
+            if (m.at() != null) {
+                Places.At slot = kit.places.at("RpgI" + i + "At");
+                Kit.Piece p = kit.get(m.at());
+                BattleHud.tex(cmd, id + "At", m.at());
+                BattleHud.place(cmd, id + "At", slot.left() + (slot.w() - p.w()) / 2, slot.top() + (slot.h() - p.h()) / 2, p.w(), p.h());
+            }
             BattleHud.fill(cmd, kit, id + "Hp", id + "HpBack", m.hp(), 1);
             BattleHud.show(cmd, id + "Good", m.against() > 0);
             BattleHud.show(cmd, id + "Bad", m.against() < 0);
@@ -66,13 +69,26 @@ final class Marks {
         }
     }
 
+    /** Steps away from a mark's own place, the nearest first: up or down before aside, so that it stays over its own head. */
+    private static final int[][] STEPS = steps();
+
+    private static int[][] steps() {
+        List<int[]> all = new ArrayList<>();
+        for (int dy = -320; dy <= 240; dy += 8) for (int dx = -640; dx <= 640; dx += 8) all.add(new int[]{dx, dy});
+        all.sort(Comparator.comparingDouble(s -> s[0] * (double) s[0] * 1.4 + s[1] * (double) s[1] * (s[1] > 0 ? 1.8 : 1)));       // down it would lie on its own body
+        return all.toArray(new int[0][]);
+    }
+
+    /** The air a mark keeps to another and to a panel, and what stands out over its plate (the pips, the arrow, the countdown). */
+    static final int AIR = 6, OVER = 14, ASIDE = 16;
+
     /**
      * Where each mark is laid ({left, top, width, height}): over its head, and where it would lie on another or on a panel, at the
      * nearest place that is free. The one lowest on the picture (the nearest body) keeps its own place first.
      */
     static int[][] settle(Kit kit, List<Mark> all, List<int[]> taken) {
         Places.At size = kit.places.at("RpgI0");
-        int w = size.w(), h = size.h(), air = 6;
+        int w = size.w(), h = size.h();
         int[][] out = new int[Math.min(SLOTS, all.size())][];
         List<int[]> full = new ArrayList<>(taken);
         List<Integer> order = new ArrayList<>();
@@ -81,25 +97,29 @@ final class Marks {
         for (int i : order) {
             Mark m = all.get(i);
             int x = (int) Math.round(m.x() - w / 2.0), y = (int) Math.round(m.y() - h - 10);
-            int[] best = null;
-            double nearest = Double.POSITIVE_INFINITY;
-            for (int dy = -240; dy <= 96; dy += 8) {
-                for (int dx = -320; dx <= 320; dx += 8) {
-                    double far = dx * dx * 1.4 + dy * dy;                // up or down before aside: it stays over its own head
-                    if (far >= nearest) continue;
-                    int[] r = {Math.max(20, Math.min(Sight.W - 20 - w, x + dx)), Math.max(20, Math.min(Sight.H - 260 - h, y + dy)), w, h};
-                    boolean free = true;
-                    for (int[] t : full) free &= r[0] + w + air <= t[0] || t[0] + t[2] + air <= r[0] || r[1] + h + air <= t[1] - 14 || t[1] + t[3] + air <= r[1] - 14;
-                    if (!free) continue;
-                    nearest = far;
-                    best = r;
-                }
+            int[] at = null;
+            for (int[] s : STEPS) {
+                int[] r = {Math.max(20, Math.min(Sight.W - 20 - w, x + s[0])), Math.max(20, Math.min(Sight.H - 260 - h, y + s[1])), w, h};
+                if (!free(r, full)) continue;
+                at = r;
+                break;
             }
-            out[i] = best != null ? best : new int[]{x, y, w, h};
+            out[i] = at != null ? at : new int[]{x, y, w, h};
             full.add(out[i]);
         }
         return out;
     }
+
+    /** Whether a mark at r lies clear of everything that is taken, with what stands out over and beside it. */
+    private static boolean free(int[] r, List<int[]> full) {
+        for (int[] t : full) {
+            if (r[0] < t[0] + t[2] + AIR + ASIDE && t[0] < r[0] + r[2] + AIR + ASIDE && r[1] < t[1] + t[3] + AIR + OVER && t[1] < r[1] + r[3] + AIR + OVER) return false;
+        }
+        return true;
+    }
+
+    /** How far the list reaches further in where the window is narrower than 16 to 9 (it hangs on the window's edge): 16 to 10 is 96 a side. */
+    static final int NARROW = 100;
 
     /** The panels a mark may not lie on: the turn rail's row and the docked plates that are up. */
     static List<int[]> panels(Kit kit, int foes) {
@@ -108,7 +128,7 @@ final class Marks {
         out.add(new int[]{rail[0], rail[1], rail[2], 158});
         for (int j = 0; j < Math.min(foes, BattleHud.FOES); j++) {
             int[] r = kit.places.screen("RpgF" + j);
-            out.add(new int[]{r[0] - 128, r[1], r[2] + 128, r[3]});       // its icons beside it, and a window narrower than 16 to 9
+            out.add(new int[]{r[0] - NARROW, r[1], r[2] + NARROW, r[3] + 6});
         }
         return out;
     }
@@ -124,14 +144,12 @@ final class Marks {
         Skill s = it.skill;
         double x = (box[0] + box[2]) / 2, y = box[1], hp = u.maxHp <= 0 ? 0 : e.shownHp / (double) u.maxHp;
         String pic = deck.miniPiece(u, deck.shown(u, s)), number = null, colour = null, at = null;
-        boolean ring = false;
         switch (s.kind) {
             case ATTACK -> {
                 int n = 0;
                 if (s.target == Skill.Target.ONE && it.target != null) {
                     n = whole(Dice.damage(deck.k, u, it.target, s));
-                    for (BattleUnit p : party) if (p.unit == it.target) at = BattleHud.small(deck.kit, Faces.mark(deck.look, deck.kit, p));
-                    ring = true;
+                    for (BattleUnit p : party) if (p.unit == it.target) at = Faces.round(deck.look, deck.kit, p);
                 } else {
                     for (Unit p : reached(party, s)) n = Math.max(n, whole(Dice.damage(deck.k, u, p, s)));
                     at = s.area == Skill.Area.BACK ? "Aim_Back" : s.area == Skill.Area.FRONT ? "Aim_Front" : "Aim_All";
@@ -144,7 +162,7 @@ final class Marks {
             }
             default -> at = "Aim_Self";
         }
-        return new Mark(x, y, pic, number, colour, at, ring, it.told, it.told ? it.wind : 0, it.pips, it.brace, hp, against);
+        return new Mark(x, y, pic, number, colour, at, it.told, it.told ? it.wind : 0, it.pips, it.brace, hp, against);
     }
 
     private static int whole(double x) {

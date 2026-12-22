@@ -23,7 +23,7 @@ final class BattleHud extends CustomUIHud {
     static final String KEY = "FragmentRPG:Battle";
     static final String DIR = "Hud/FragmentRPG/";
     static final String[] FILES = {"Marks.ui", "Rail.ui", "Party.ui", "Foes.ui", "Ribbon.ui", "Bar.ui", "Card.ui", "Pops.ui"};
-    static final int PENNANTS = 13, PARTY_ROWS = 4, KEYS = 9, FOES = 9, STATUSES = 4, CHARGES = 5, SAY = 4, MORE = 7;
+    static final int PENNANTS = 13, PARTY_ROWS = 4, KEYS = 9, FOES = 9, STATUSES = 4, CHARGES = 5, MORE = 7;
 
     /** Where the skill bar rests (its Bottom), and where it waits off the screen. */
     static final int BAR_IN = 0, BAR_OUT = -230;
@@ -32,6 +32,22 @@ final class BattleHud extends CustomUIHud {
 
     // ---- the colours of live text, as the markup has them
     static final String INK = "#f2ead6", DIM = "#a4aec0", GOLD = "#e2ac4a", NUM = "#ffecbe", RED = "#ff7a66", BLUE = "#7cc4ff", GREEN = "#a6e88e", SIG = "#ffce60";
+    /** What a move does, and what explains it. */
+    static final String BRIGHT = "#fbf6e8", CALM = "#b4bdce";
+    /** A blow's number that has no element, a Burn's, and a shield's. */
+    static final String BLOW = "#ffc56a", BURN = "#ff9a4a", SHIELD = "#a8d4ff";
+
+    /** The colour an element's numbers and word have; a blow with none is amber. */
+    static String tint(dev.fragment.rpg.rules.Skill.Element e) {
+        return e == null ? BLOW : switch (e) {
+            case FIRE -> BURN;
+            case ICE -> "#8fe0ff";
+            case EARTH -> "#e0b880";
+            case STORM -> "#c4b8ff";
+            case LIGHT -> "#ffe27c";
+            case VOID -> "#d3a4ff";
+        };
+    }
 
     /**
      * A unit's picture: one of the kit's own textures (a hero's portrait, a class's mark, a plain mark), or one of the game's
@@ -72,27 +88,35 @@ final class BattleHud extends CustomUIHud {
 
     /**
      * A cell of the skill bar: its picture; whether it can be used now, and if not why, in a word or two over it ("Lv 5",
-     * "4 more"); what it costs and that cost's colour; its name; the Signature's charge from 0 to 100 (below 0: no pips).
+     * "4 more", which is mana and has its colour); what it costs and that cost's colour; its name; the Signature's charge from 0 to 100 (below 0: no pips).
      */
     record Cell(String piece, boolean open, String cost, String costColour, String name, String why, int charge) { }
 
     /** Something on a unit: its icon in the kit, and a count or null. */
     record Status(String piece, String count) { }
 
+    /** One thing to know at a glance: a picture, a word or two, and their colour. */
+    record Fact(String piece, String text, String colour) { }
+
     /**
-     * The card: a picture, a name (baked if the kit has the word), what it does in sentences, what it costs and whom it is
-     * good against as chips (null: none), the spell it came from and that spell's picture (an evolved one; else null), the
-     * small print a second look opens, what to do now, and a note.
+     * The card: a picture, a name (baked if the kit has the word), what it does in sentences (a marked text, stage.Words: the first
+     * says what happens, the rest explains it) and the colour of its own numbers; up to three facts (what it costs, whom it
+     * reaches, its element); whom it is good against and the spell it came from (null: none); the small print a second look opens;
+     * what to do now, and whether that is why it cannot be used; and a note.
      */
-    record Card(String piece, String title, String say, String cost, String costColour, String good, String from, String fromPiece, List<String> more,
-                String todo, String note) {
+    record Card(String piece, String title, String say, String tint, List<Fact> facts, String good, String from, List<String> more, String todo, boolean stuck, String note) {
         /** A card with a picture, a name, sentences and what to do. */
         static Card plain(String piece, String title, String say, String todo, String note) {
-            return new Card(piece, title, say, null, null, null, null, null, List.of(), todo, note);
+            return new Card(piece, title, say, BLOW, List.of(), null, null, List.of(), todo, false, note);
         }
 
         Card with(String todo, String note) {
-            return new Card(piece, title, say, cost, costColour, good, from, fromPiece, more, todo, note);
+            return new Card(piece, title, say, tint, facts, good, from, more, todo, stuck, note);
+        }
+
+        /** The same card, saying why nothing happened. */
+        Card refused(String why) {
+            return new Card(piece, title, say, tint, facts, good, from, more, why, true, "");
         }
     }
 
@@ -142,6 +166,11 @@ final class BattleHud extends CustomUIHud {
         cmd.set(id + ".Style.TextColor", hex);
     }
 
+    /** The width a line of text is given: its own and a little more, because a small window sets each letter on a whole pixel. */
+    static int roomy(Kit kit, String s, int px) {
+        return (int) Math.ceil(kit.places.width(s, px) * 1.04) + 3;
+    }
+
     /** One of the kit's textures as an element's Background (drawn to the element's own size). */
     static void tex(UICommandBuilder cmd, String id, String piece) {
         cmd.set(id + ".Background", Kit.path(piece));
@@ -171,6 +200,19 @@ final class BattleHud extends CustomUIHud {
         Places.At t = kit.places.at(id.substring(1) + "Title");
         if (baked) word(cmd, kit, id + "Word", word, t.left(), t.top(), t.w(), t.h(), mid);
         else text(cmd, id + "Title", name);
+    }
+
+    /** The same, from the left of a place the caller works out. */
+    static void nameAt(UICommandBuilder cmd, Kit kit, String id, String name, int left, int top, int w, int h) {
+        String word = "Word_" + Kit.key(name);
+        boolean baked = kit.has(word);
+        show(cmd, id + "Word", baked);
+        show(cmd, id + "Title", !baked);
+        if (baked) word(cmd, kit, id + "Word", word, left, top, w, h, false);
+        else {
+            place(cmd, id + "Title", left, top, w, h);
+            text(cmd, id + "Title", name);
+        }
     }
 
     /**
@@ -211,11 +253,16 @@ final class BattleHud extends CustomUIHud {
      */
     static void fill(UICommandBuilder cmd, Kit kit, String id, String track, double value, double max) {
         Places.At t = kit.places.at(track.substring(1));
-        int full = t.w() - 2;
+        fillIn(cmd, id, t.w(), t.h(), value, max);
+    }
+
+    /** The same in a track the caller has laid w by h. */
+    private static void fillIn(UICommandBuilder cmd, String id, int tw, int th, double value, double max) {
+        int full = tw - 2;
         int w = max <= 0 ? 0 : (int) Math.round(full * Math.max(0, Math.min(1, value / max)));
         if (w > 0 && w < 5) w = 5;
         show(cmd, id, w > 0);
-        if (w > 0) place(cmd, id, 1, 1, w, t.h() - 2);
+        if (w > 0) place(cmd, id, 1, 1, w, th - 2);
     }
 
     /** Up to n icons of what is on a unit, each with its count; what has no place is left out from the end. */
@@ -286,7 +333,7 @@ final class BattleHud extends CustomUIHud {
         show(cmd, "#RpgRailTag", tagged);
         if (tagged) {
             Places.At t = kit.places.at("RpgRailTag"), in = kit.places.at("RpgRailTagText");
-            int w = Math.max(large.w(), kit.places.width(tag, TAG_PX) + 2 * in.left() + 6), tx = Math.max(0, tagX + large.w() / 2 - w / 2);
+            int w = Math.max(large.w(), roomy(kit, tag, TAG_PX) + 2 * in.left()), tx = Math.max(0, tagX + large.w() / 2 - w / 2);
             place(cmd, "#RpgRailTag", tx, slot.top() + large.h() + 4, w, t.h());
             slab(cmd, kit, "#RpgRailTagPlate", "SlabGold", 0, 0, w, t.h());
             place(cmd, "#RpgRailTagText", in.left(), in.top(), w - 2 * in.left(), in.h());
@@ -334,8 +381,11 @@ final class BattleHud extends CustomUIHud {
 
     // ================================================================================= the party's plates
 
-    /** A member's plate: where it stands among n (the acting one steps out, in gold), its name, its face, and whether it has a Signature. */
-    static void partyRow(UICommandBuilder cmd, Kit kit, int i, int n, boolean shown, boolean acting, String name, Face face, boolean signature, Pics pics) {
+    /** The sizes a plate's name and what stands beside it are set at. */
+    static final int PLATE_PX = 19, KIND_PX = 16;
+
+    /** A member's plate: where it stands among n (the acting one steps out, in gold), its name and what it is, its face, and whether it has a Signature. */
+    static void partyRow(UICommandBuilder cmd, Kit kit, int i, int n, boolean shown, boolean acting, String name, String kind, Face face, boolean signature, Pics pics) {
         if (i >= PARTY_ROWS) return;
         String id = "#RpgP" + i;
         show(cmd, id, shown);
@@ -343,7 +393,11 @@ final class BattleHud extends CustomUIHud {
         partyActing(cmd, kit, i, n, acting);
         Places.At f = kit.places.at("RpgP" + i + "Face");
         face(cmd, kit, id, face, pics, f.left(), f.top(), f.w());
-        text(cmd, id + "Name", name);
+        // the name whole, what it is beside it where there is room
+        Places.At row = kit.places.at("RpgP" + i + "NameRow");
+        String called = fit(kit, name, PLATE_PX, row.w());
+        text(cmd, id + "Name", called);
+        text(cmd, id + "Kind", kind != null && kit.places.width(called, PLATE_PX) + 6 + kit.places.width(kind, KIND_PX) <= row.w() ? kind : "");
         for (int j = 0; j < CHARGES; j++) show(cmd, id + "C" + j, signature);
     }
 
@@ -380,7 +434,7 @@ final class BattleHud extends CustomUIHud {
         if (i >= PARTY_ROWS) return;
         String id = "#RpgP" + i;
         fill(cmd, kit, id + "Mp", id + "MpBack", mana, max);
-        text(cmd, id + "MpText", Math.round(mana) + "/" + Math.round(max));
+        text(cmd, id + "MpText", Long.toString(Math.round(mana)));
     }
 
     static void partyCharge(UICommandBuilder cmd, int i, double charge) {
@@ -431,7 +485,10 @@ final class BattleHud extends CustomUIHud {
         show(cmd, id + "Veil", !c.open());
         boolean why = !c.open() && c.why() != null && !c.why().isEmpty();
         show(cmd, id + "Why", why);
-        if (why) text(cmd, id + "Why", c.why());
+        if (why) {
+            text(cmd, id + "Why", c.why());
+            colour(cmd, id + "Why", RED.equals(c.costColour()) ? BLUE : INK);
+        }
         tex(cmd, id + "Key", (chosen ? "KeyOn_" : c.open() ? "Key_" : "KeyOff_") + (i + 1));
         cellCost(cmd, kit, i, c.cost(), c.costColour());
         if (i == Deck.SIGNATURE) {
@@ -480,7 +537,7 @@ final class BattleHud extends CustomUIHud {
         show(cmd, id + "Tag", tag);
         if (!tag) return;
         Places.At t = kit.places.at("RpgK" + i + "Tag");
-        int w = Math.max(32, kit.places.width(cost, CHIP_PX) + 16);
+        int w = Math.max(32, roomy(kit, cost, CHIP_PX) + 10);
         place(cmd, id + "Tag", (kit.places.at("RpgK" + i).w() - w) / 2, t.top(), w, t.h());
         slab(cmd, kit, id + "TagPlate", "Pill", 0, 0, w, t.h());
         place(cmd, id + "Cost", 0, 0, w, t.h() - 1);
@@ -490,71 +547,110 @@ final class BattleHud extends CustomUIHud {
 
     // ================================================================================= the move's card
 
-    /** The sizes the card's texts are set at (tools/hud_ui.py). */
-    static final int SAY_PX = 18, MORE_PX = 17, CHIP_PX = 16;
+    /** The sizes the card's texts are set at (tools/hud_ui.py), how high their lines are, and how many lines and facts there are. */
+    static final int SAY_PX = 21, WHY_PX = 17, SAY_LINE = 27, WHY_LINE = 23, SAYS = 3, WHYS = 5, FACT_PX = 17, MORE_PX = 17, CHIP_PX = 16;
+    private static final String[] FACTS = {"Cost", "Reach", "El"};
 
-    /** The card, its small print open or not. */
+    /** The card, its small print open or not. It is as tall as its text; its foot stays where the markup has it. */
     static void card(UICommandBuilder cmd, Kit kit, Card c, boolean open) {
         Places p = kit.places;
+        Places.At all = p.at("RpgCardAll"), pic = p.at("RpgCardPic"), t = p.at("RpgCardTitle");
         tex(cmd, "#RpgCardPic", c.piece());
-        name(cmd, kit, "#RpgCard", c.title(), false);
-        int x = p.at("RpgCardCost").left(), y = p.at("RpgCardCost").top();
-        boolean cost = c.cost() != null, from = c.from() != null, good = c.good() != null;
-        show(cmd, "#RpgCardCost", cost);
-        if (cost) x += chip(cmd, kit, "#RpgCardCost", BLUE.equals(c.costColour()), c.cost(), c.costColour() == null ? INK : c.costColour(), x, y) + 8;
+        // beside the picture, about its middle: the name, the spell it came from, whom it is good against
+        boolean from = c.from() != null, good = c.good() != null;
+        int block = t.h() + (from ? 20 : 0) + (good ? 34 : 0), y = Math.max(6, pic.top() + pic.h() / 2 - block / 2);
+        nameAt(cmd, kit, "#RpgCard", c.title(), t.left(), y, t.w(), t.h());
+        y += t.h();
         show(cmd, "#RpgCardFrom", from);
         if (from) {
-            if (c.fromPiece() != null) tex(cmd, "#RpgCardFromPic", c.fromPiece());
-            x += chip(cmd, kit, "#RpgCardFrom", true, c.from(), GOLD, x, y) + 8;
+            Places.At f = p.at("RpgCardFrom");
+            place(cmd, "#RpgCardFrom", f.left(), y - 4, f.w(), f.h());
+            text(cmd, "#RpgCardFrom", c.from());
+            y += 20;
         }
         show(cmd, "#RpgCardGood", good);
-        if (good) {                         // beside the others if there is room, else on a line of its own
-            Places.At at = p.at("RpgCardGood");
-            boolean beside = !cost && !from || x + chipW(kit, "#RpgCardGood", true, c.good()) <= p.at("RpgCardAll").w() - 16;
-            chip(cmd, kit, "#RpgCardGood", true, c.good(), GREEN, beside ? x : at.left(), beside ? y : at.top());
+        if (good) pill(cmd, kit, "#RpgCardGood", c.good(), CHIP_PX, p.at("RpgCardGood").left(), y + 4);
+        // what it does: the first sentence large, what explains it calm under it
+        String[] half = dev.fragment.rpg.stage.Words.halves(c.say() == null ? "" : c.say());
+        Places.At line = p.at("RpgCardS0");
+        java.util.function.Function<dev.fragment.rpg.stage.Words.Amount, String> tint = a -> switch (a) {
+            case DAMAGE -> c.tint();
+            case BURN -> BURN;
+            case HEAL -> GREEN;
+            case SHIELD -> SHIELD;
+            case MANA -> BLUE;
+        };
+        List<List<Lines.Run>> say = Lines.of(p, half[0], SAY_PX, line.w(), BRIGHT, tint), why = Lines.of(p, half[1], WHY_PX, line.w(), CALM, tint);
+        y = line.top();
+        for (int i = 0; i < SAYS; i++) {
+            Lines.draw(cmd, "#RpgCardS" + i, i < say.size() ? say.get(i) : null, line.left(), y, line.w(), SAY_LINE);
+            if (i < say.size()) y += SAY_LINE;
         }
-        List<String> lines = p.wrap(c.say() == null ? "" : c.say(), SAY_PX, p.at("RpgCardT0").w());
-        for (int i = 0; i < SAY; i++) text(cmd, "#RpgCardT" + i, i < lines.size() ? lines.get(i) : "");
-        Places.At foot = p.at("RpgCardDo"), end = p.at("RpgCardNote");
+        y += 3;
+        for (int i = 0; i < WHYS; i++) {
+            Lines.draw(cmd, "#RpgCardW" + i, i < why.size() ? why.get(i) : null, line.left(), y, line.w(), WHY_LINE);
+            if (i < why.size()) y += WHY_LINE;
+        }
+        // the facts, then what to do now
+        y += 10;
+        int x = p.at("RpgCardCost").left();
+        for (int i = 0; i < FACTS.length; i++) {
+            String id = "#RpgCard" + FACTS[i];
+            Fact f = i < c.facts().size() ? c.facts().get(i) : null;
+            show(cmd, id, f != null);
+            if (f == null) continue;
+            tex(cmd, id + "Pic", f.piece());
+            Kit.Piece piece = kit.get(f.piece());
+            Places.At at = p.at("RpgCardCost"), words = p.at("RpgCardCostText");
+            int side = Math.min(24, piece.h()), w = roomy(kit, f.text(), FACT_PX);
+            place(cmd, id, x, y, words.left() + w, at.h());
+            place(cmd, id + "Pic", (24 - side) / 2, (at.h() - side) / 2, side, side);
+            place(cmd, id + "Text", words.left(), words.top(), w, words.h());
+            text(cmd, id + "Text", f.text());
+            colour(cmd, id + "Text", f.colour());
+            x += words.left() + w + 18;
+        }
+        if (!c.facts().isEmpty()) y += p.at("RpgCardCost").h() + 9;
+        Places.At rule = p.at("RpgCardRule"), foot = p.at("RpgCardDo"), end = p.at("RpgCardNote");
+        place(cmd, "#RpgCardRule", rule.left(), y, rule.w(), rule.h());
+        y += 3;
         boolean note = c.note() != null && !c.note().isEmpty();
-        place(cmd, "#RpgCardDo", foot.left(), foot.top(), note ? foot.w() : end.left() + end.w() - foot.left(), foot.h());      // alone, it has the whole foot
+        place(cmd, "#RpgCardDo", foot.left(), y, note ? foot.w() : end.left() + end.w() - foot.left(), foot.h());      // alone, it has the whole foot
         text(cmd, "#RpgCardDo", c.todo());
+        colour(cmd, "#RpgCardDo", c.stuck() ? RED : GOLD);
+        place(cmd, "#RpgCardNote", end.left(), y, end.w(), end.h());
         text(cmd, "#RpgCardNote", c.note());
-        more(cmd, kit, open ? c.more() : List.of());
+        y += foot.h() + 5;
+        int top = all.top() + all.h() - y;
+        place(cmd, "#RpgCardAll", all.left(), top, all.w(), y);
+        slab(cmd, kit, "#RpgCardPanel", "Slab", 0, 0, all.w(), y);
+        more(cmd, kit, open ? c.more() : List.of(), top);
     }
 
-    /** A chip's width: its picture (or none), its words, and air. */
-    private static int chipW(Kit kit, String id, boolean pic, String s) {
-        return (pic ? kit.places.at(id.substring(1) + "Text").left() : 10) + kit.places.width(s, CHIP_PX) + 11;
-    }
-
-    /** A chip of the card at x, y of it; returns how wide it is. */
-    private static int chip(UICommandBuilder cmd, Kit kit, String id, boolean pic, String s, String hex, int x, int y) {
+    /** A pill at x, y of its parent, its picture before its words, as wide as they are. */
+    private static void pill(UICommandBuilder cmd, Kit kit, String id, String s, int px, int x, int y) {
         Places.At at = kit.places.at(id.substring(1)), t = kit.places.at(id.substring(1) + "Text");
-        int w = chipW(kit, id, pic, s);
+        int words = roomy(kit, s, px), w = t.left() + words + 8;
         place(cmd, id, x, y, w, at.h());
         slab(cmd, kit, id + "Plate", "Pill", 0, 0, w, at.h());
-        show(cmd, id + "Pic", pic);
-        place(cmd, id + "Text", pic ? t.left() : 10, t.top(), kit.places.width(s, CHIP_PX) + 4, t.h());
+        place(cmd, id + "Text", t.left(), t.top(), words, t.h());
         text(cmd, id + "Text", s);
-        colour(cmd, id + "Text", hex);
-        return w;
     }
 
-    /** The small print in its slab over the card, each line broken to fit; an empty list takes it away. */
-    static void more(UICommandBuilder cmd, Kit kit, List<String> small) {
+    /** The small print in its slab over the card (whose top is at top), each line broken to fit; an empty list takes it away. */
+    static void more(UICommandBuilder cmd, Kit kit, List<String> small, int top) {
         Places p = kit.places;
         List<String> lines = new ArrayList<>();
         for (String s : small) {
-            List<String> l = p.wrap(s, MORE_PX, p.at("RpgMoreL0").w());
+            List<String> l = p.wrap(s, MORE_PX, (int) (p.at("RpgMoreL0").w() / 1.04));
             if (lines.size() + l.size() > MORE) break;
             lines.addAll(l);
         }
         show(cmd, "#RpgMore", !lines.isEmpty());
         if (lines.isEmpty()) return;
-        Places.At all = p.at("RpgMore"), first = p.at("RpgMoreL0"), card = p.at("RpgCardAll");
+        Places.At all = p.at("RpgMore"), first = p.at("RpgMoreL0");
         int h = first.top() + lines.size() * first.h() + 14;
-        place(cmd, "#RpgMore", all.left(), card.top() - 8 - h, all.w(), h);
+        place(cmd, "#RpgMore", all.left(), top - 8 - h, all.w(), h);
         slab(cmd, kit, "#RpgMorePlate", "Slab", 0, 0, all.w(), h);
         for (int i = 0; i < MORE; i++) {
             show(cmd, "#RpgMoreL" + i, i < lines.size());
@@ -596,7 +692,7 @@ final class BattleHud extends CustomUIHud {
         String[] at = {"Text", "Name", "Die"};
         int[] px = {RIBBON_PX, NAME_PX, DIE_PX};
         int one = die != null ? 1 : kit.places.fits(said, RIBBON_PX, room) ? 0 : kit.places.fits(said, NAME_PX, room) ? 1 : 2;
-        int w = Math.min(room, Math.max(kit.places.width(said, px[one]), die == null ? 0 : kit.places.width(die, DIE_PX))) + 6, wide = tx + w + 16;
+        int w = Math.min(room, Math.max(roomy(kit, said, px[one]), die == null ? 0 : roomy(kit, die, DIE_PX))), wide = tx + w + 18;
         place(cmd, "#RpgRibbonAll", (all.w() - wide) / 2, 0, wide, slab.h());
         slab(cmd, kit, "#RpgRibbonPlate", "Slab", 0, 0, wide, slab.h());
         for (int i = 0; i < 3; i++) {
@@ -605,7 +701,7 @@ final class BattleHud extends CustomUIHud {
             if (!on) continue;
             Places.At t = kit.places.at("RpgRibbon" + at[i]);
             place(cmd, "#RpgRibbon" + at[i], tx, die == null ? (slab.h() - t.h()) / 2 : t.top(), w, t.h());
-            text(cmd, "#RpgRibbon" + at[i], cut(kit, i == one ? said : die, px[i], w));
+            text(cmd, "#RpgRibbon" + at[i], cut(kit, i == one ? said : die, px[i], (int) (w / 1.04)));
         }
     }
 
@@ -619,8 +715,8 @@ final class BattleHud extends CustomUIHud {
 
     // ================================================================================= the enemies' plates
 
-    /** The size an enemy's name and health are set at. */
-    static final int FOE_PX = 18;
+    /** The size an enemy's name and health are set at, and how much of its row each thing on it takes. */
+    static final int FOE_PX = 19, FOE_STATUS = 30;
 
     /** Which docked plate each of the list's foes has, in order: the shown ones fill the column from its top; -1 for none. */
     private static int[] rows(List<Foe> all) {
@@ -650,7 +746,7 @@ final class BattleHud extends CustomUIHud {
     /**
      * The docked column: each plate under the one before, a fallen one closing up, so that what a splitting elite leaves (two
      * for one, 0.1.34) still finds a plate. The one acting or aimed at is lit; an arrow inside the plate, before the name, says
-     * the raised move is good or poor against it.
+     * the raised move is good or poor against it. What is on it stands inside its right end, and the health gives it room.
      */
     static void foes(UICommandBuilder cmd, Kit kit, List<Foe> all) {
         int[] row = rows(all);
@@ -665,15 +761,18 @@ final class BattleHud extends CustomUIHud {
             show(cmd, id + "On", f.lit());
             show(cmd, id + "Good", f.against() > 0);
             show(cmd, id + "Bad", f.against() < 0);
-            Places.At n = kit.places.at("RpgF" + j + "Name"), hp = kit.places.at("RpgF" + j + "HpNow");
+            Places.At n = kit.places.at("RpgF" + j + "Name"), hp = kit.places.at("RpgF" + j + "HpNow"), bar = kit.places.at("RpgF" + j + "HpBack");
             String health = Integer.toString(f.hp());
-            int shift = f.against() == 0 ? 0 : 19, w = Math.min(n.w() - shift, hp.left() + hp.w() - kit.places.width(health, FOE_PX) - n.left() - shift - 6);
+            int on = Math.min(STATUSES, f.on().size()), given = on == 0 ? 0 : on * FOE_STATUS + 4, end = hp.left() + hp.w() - given;
+            int shift = f.against() == 0 ? 0 : 20, digits = kit.places.width(health, FOE_PX), w = Math.min(n.w() - shift, end - digits - n.left() - shift - 8);
             place(cmd, id + "Name", n.left() + shift, n.top(), w, n.h());
             text(cmd, id + "Name", fit(kit, f.name(), FOE_PX, w));
             colour(cmd, id + "Name", f.lit() ? NUM : f.against() > 0 ? GREEN : f.against() < 0 ? DIM : INK);
+            place(cmd, id + "HpNow", hp.left() - given, hp.top(), hp.w(), hp.h());
             text(cmd, id + "HpNow", health);
-            fill(cmd, kit, id + "HpLoss", id + "HpBack", f.loss(), f.maxHp());
-            fill(cmd, kit, id + "Hp", id + "HpBack", f.hp(), f.maxHp());
+            place(cmd, id + "HpBack", bar.left(), bar.top(), bar.w() - given, bar.h());
+            fillIn(cmd, id + "HpLoss", bar.w() - given, bar.h(), f.loss(), f.maxHp());
+            fillIn(cmd, id + "Hp", bar.w() - given, bar.h(), f.hp(), f.maxHp());
             statuses(cmd, id, STATUSES, f.on());
         }
     }
@@ -681,7 +780,7 @@ final class BattleHud extends CustomUIHud {
     /** A name that fits w: whole, else without its first word ("Trork Doctor Witch" is "Doctor Witch"), else its last alone. */
     static String fit(Kit kit, String name, int px, int w) {
         String s = name;
-        while (!kit.places.fits(s, px, w) && s.indexOf(' ') > 0) s = s.substring(s.indexOf(' ') + 1);
+        while (roomy(kit, s, px) > w + 2 && s.indexOf(' ') > 0) s = s.substring(s.indexOf(' ') + 1);
         return s;
     }
 }

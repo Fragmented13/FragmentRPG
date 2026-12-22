@@ -22,7 +22,7 @@ final class StagePicture {
             new BattleHud.Cell("Skill_FrostBolt", false, "10", BattleHud.BLUE, "Frost Bolt", "4 more", -1),
             new BattleHud.Cell("Skill_Explosion", false, null, null, "Explosion", "Lv 5", -1),
             new BattleHud.Cell("Skill_LavaWave", false, null, null, "Lava Wave", "Lv 7", -1),
-            new BattleHud.Cell("Skill_Onrush", true, "x2", BattleHud.SIG, "Draw Deep", null, -1),
+            new BattleHud.Cell("Skill_DrawDeep", true, "x2", BattleHud.SIG, "Draw Deep", null, -1),
             new BattleHud.Cell("Skill_Guard", true, "+7", BattleHud.BLUE, "Guard", null, -1),
             new BattleHud.Cell("Skill_Inferno", false, null, null, "Inferno", null, 45),
             new BattleHud.Cell("Skill_Potion", true, "x2", BattleHud.INK, "Potion", null, -1)};
@@ -59,11 +59,11 @@ final class StagePicture {
         BattleHud.rail(cmd, kit, 1, order, 0, names.get(hero) + "'s turn", look.pics());
         for (int i = 0; i < BattleHud.PARTY_ROWS; i++) {
             if (i >= party) {
-                BattleHud.partyRow(cmd, kit, i, party, false, false, null, null, false, look.pics());
+                BattleHud.partyRow(cmd, kit, i, party, false, false, null, null, null, false, look.pics());
                 continue;
             }
             boolean isHero = i == hero;
-            BattleHud.partyRow(cmd, kit, i, party, true, isHero, names.get(i), face(look, kit, names.get(i), classes.get(i)), classes.get(i), look.pics());
+            BattleHud.partyRow(cmd, kit, i, party, true, isHero, names.get(i), classes.get(i) ? "Hero" : "Ally", face(look, kit, names.get(i), classes.get(i)), classes.get(i), look.pics());
             BattleHud.partyLoss(cmd, kit, i, 0, 60);
             BattleHud.partyHp(cmd, kit, i, 60 - 7 * i, 60);
             BattleHud.partyMana(cmd, kit, i, isHero ? 52 : 20, isHero ? 64 : 20);
@@ -80,7 +80,8 @@ final class StagePicture {
         BattleHud.barShown(cmd, true);
         for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, CELLS[i], i == 1);
         BattleHud.card(cmd, kit, new BattleHud.Card("Skill_Fireball", "Fireball", "Throws a ball of fire at one enemy for 21 damage. It burns for 6 more each turn, for 2 turns.",
-                "10 mana", BattleHud.BLUE, "Good against " + names.get(party), null, null, List.of(), "Click an enemy", "Stand-in numbers"), false);
+                BattleHud.BURN, List.of(new BattleHud.Fact("Drop", "10 mana", BattleHud.BLUE), Deck.reach("One"), new BattleHud.Fact("El_Fire", "Fire", BattleHud.BURN)), "Good against " + names.get(party), null, List.of(),
+                "Click an enemy", false, "Stand-in numbers"), false);
         BattleHud.cardShown(cmd, true);
         BattleHud.ribbon(cmd, kit, null, null, null);
     }

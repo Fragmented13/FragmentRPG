@@ -544,10 +544,10 @@ final class Battle {
         for (int i = 0; i < BattleHud.PARTY_ROWS; i++) {
             BattleUnit u = i < party.size() ? party.get(i) : null;
             if (u == null) {
-                BattleHud.partyRow(cmd, kit, i, party.size(), false, false, null, null, false, look.pics());
+                BattleHud.partyRow(cmd, kit, i, party.size(), false, false, null, null, null, false, look.pics());
                 continue;
             }
-            BattleHud.partyRow(cmd, kit, i, party.size(), true, false, u.shown(), face(u), u.unit.sig != null, look.pics());
+            BattleHud.partyRow(cmd, kit, i, party.size(), true, false, u.shown(), u.calling(), face(u), u.unit.sig != null, look.pics());
             partyBars(cmd, i, u);
         }
         drawRail(cmd);                                              // nothing of it shows until the first round is called
@@ -1990,7 +1990,7 @@ final class Battle {
         for (int i = 0; i < BattleHud.PARTY_ROWS; i++) {
             BattleUnit u = i < party.size() ? party.get(i) : null;
             if (u == null) continue;
-            BattleHud.partyRow(cmd, kit, i, party.size(), true, false, u.shown(), face(u), u.unit.sig != null, look.pics());
+            BattleHud.partyRow(cmd, kit, i, party.size(), true, false, u.shown(), u.calling(), face(u), u.unit.sig != null, look.pics());
             partyBars(cmd, i, u);
         }
     }

@@ -32,13 +32,8 @@ Group #RpgMarks {
     }
 
     Group #RpgI0At {
-      Anchor: (Left: 112, Top: 8, Width: 32, Height: 32);
-      Background: "Kit/FaceS_Mage.png";
-    }
-
-    Group #RpgI0Ring {
       Anchor: (Left: 111, Top: 7, Width: 34, Height: 34);
-      Background: "Kit/RingAlly.png";
+      Background: "Kit/FaceR_Mage.png";
     }
 
     Group #RpgI0HpBack {
@@ -130,13 +125,8 @@ Group #RpgMarks {
     }
 
     Group #RpgI1At {
-      Anchor: (Left: 112, Top: 8, Width: 32, Height: 32);
-      Background: "Kit/FaceS_Mage.png";
-    }
-
-    Group #RpgI1Ring {
       Anchor: (Left: 111, Top: 7, Width: 34, Height: 34);
-      Background: "Kit/RingAlly.png";
+      Background: "Kit/FaceR_Mage.png";
     }
 
     Group #RpgI1HpBack {
@@ -228,13 +218,8 @@ Group #RpgMarks {
     }
 
     Group #RpgI2At {
-      Anchor: (Left: 112, Top: 8, Width: 32, Height: 32);
-      Background: "Kit/FaceS_Mage.png";
-    }
-
-    Group #RpgI2Ring {
       Anchor: (Left: 111, Top: 7, Width: 34, Height: 34);
-      Background: "Kit/RingAlly.png";
+      Background: "Kit/FaceR_Mage.png";
     }
 
     Group #RpgI2HpBack {
@@ -326,13 +311,8 @@ Group #RpgMarks {
     }
 
     Group #RpgI3At {
-      Anchor: (Left: 112, Top: 8, Width: 32, Height: 32);
-      Background: "Kit/FaceS_Mage.png";
-    }
-
-    Group #RpgI3Ring {
       Anchor: (Left: 111, Top: 7, Width: 34, Height: 34);
-      Background: "Kit/RingAlly.png";
+      Background: "Kit/FaceR_Mage.png";
     }
 
     Group #RpgI3HpBack {
@@ -424,13 +404,8 @@ Group #RpgMarks {
     }
 
     Group #RpgI4At {
-      Anchor: (Left: 112, Top: 8, Width: 32, Height: 32);
-      Background: "Kit/FaceS_Mage.png";
-    }
-
-    Group #RpgI4Ring {
       Anchor: (Left: 111, Top: 7, Width: 34, Height: 34);
-      Background: "Kit/RingAlly.png";
+      Background: "Kit/FaceR_Mage.png";
     }
 
     Group #RpgI4HpBack {
@@ -522,13 +497,8 @@ Group #RpgMarks {
     }
 
     Group #RpgI5At {
-      Anchor: (Left: 112, Top: 8, Width: 32, Height: 32);
-      Background: "Kit/FaceS_Mage.png";
-    }
-
-    Group #RpgI5Ring {
       Anchor: (Left: 111, Top: 7, Width: 34, Height: 34);
-      Background: "Kit/RingAlly.png";
+      Background: "Kit/FaceR_Mage.png";
     }
 
     Group #RpgI5HpBack {
@@ -620,13 +590,8 @@ Group #RpgMarks {
     }
 
     Group #RpgI6At {
-      Anchor: (Left: 112, Top: 8, Width: 32, Height: 32);
-      Background: "Kit/FaceS_Mage.png";
-    }
-
-    Group #RpgI6Ring {
       Anchor: (Left: 111, Top: 7, Width: 34, Height: 34);
-      Background: "Kit/RingAlly.png";
+      Background: "Kit/FaceR_Mage.png";
     }
 
     Group #RpgI6HpBack {
@@ -718,13 +683,8 @@ Group #RpgMarks {
     }
 
     Group #RpgI7At {
-      Anchor: (Left: 112, Top: 8, Width: 32, Height: 32);
-      Background: "Kit/FaceS_Mage.png";
-    }
-
-    Group #RpgI7Ring {
       Anchor: (Left: 111, Top: 7, Width: 34, Height: 34);
-      Background: "Kit/RingAlly.png";
+      Background: "Kit/FaceR_Mage.png";
     }
 
     Group #RpgI7HpBack {
@@ -816,13 +776,8 @@ Group #RpgMarks {
     }
 
     Group #RpgI8At {
-      Anchor: (Left: 112, Top: 8, Width: 32, Height: 32);
-      Background: "Kit/FaceS_Mage.png";
-    }
-
-    Group #RpgI8Ring {
       Anchor: (Left: 111, Top: 7, Width: 34, Height: 34);
-      Background: "Kit/RingAlly.png";
+      Background: "Kit/FaceR_Mage.png";
     }
 
     Group #RpgI8HpBack {

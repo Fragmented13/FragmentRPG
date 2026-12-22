@@ -726,6 +726,86 @@
   "h": 24,
   "w": 24
  },
+ "FaceR_Amos": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_Barnaby": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_Cobb": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_Healer": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_Hester": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_Kit": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_Linnet": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_Mage": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_Nell": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_Otto": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_Quince": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_Ranger": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_Skald": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_Tank": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_Warrior": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_Yarrow": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
  "FaceS_Amos": {
   "border": 0,
   "h": 48,
@@ -962,7 +1042,17 @@
   "h": 128,
   "w": 128
  },
+ "HeadMask_28_0_44": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
  "HeadMask_30_6_66": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "HeadMask_31_6_44": {
   "border": 0,
   "h": 128,
   "w": 128

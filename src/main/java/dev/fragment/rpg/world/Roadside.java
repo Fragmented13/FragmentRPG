@@ -74,7 +74,8 @@ final class Roadside {
         if (n > 0) {
             Road.Choice c = all.get(raised >= 0 && raised < n ? raised : 0);
             String todo = note != null ? note : raised >= 0 ? c.todo() : n == 1 ? "Press 1, or click it" : "Press 1 to " + n + ", or click one";
-            BattleHud.card(cmd, kit, BattleHud.Card.plain(piece(kit, look, c), c.title(), says(c), todo, note != null ? "" : ""), false);
+            BattleHud.Card card = BattleHud.Card.plain(piece(kit, look, c), c.title(), says(c), todo, "");
+            BattleHud.card(cmd, kit, note != null ? card.refused(note) : card, false);
         }
         BattleHud.ribbon(cmd, kit, null, road.where(), road.ask());
     }

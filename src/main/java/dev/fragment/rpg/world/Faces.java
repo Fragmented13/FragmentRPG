@@ -6,7 +6,7 @@ import dev.fragment.rpg.rules.UnitDef;
  * Whose face stands for a unit: one of the band's people by their own portrait (Face_Quince), a hero with no person (the
  * player's own, a class with nobody) by the class's mark, a creature by our painting of its head (Face_Zombie), else by the
  * game's own picture of it, which every client has (look.json kit.portraits), else by a plain mark. The kit has each painting
- * at two sizes; BattleHud.face takes the small one where the place is small.
+ * at two sizes and round in a ring; BattleHud.face takes the small one where the place is small.
  */
 final class Faces {
     private Faces() { }
@@ -25,6 +25,12 @@ final class Faces {
         if (p != null) return p;
         String m = look.mark(u.unit.name);
         return kit.has(m) ? m : "Mark_Skull";
+    }
+
+    /** One of us small and round, in a ring: whom a shown move is meant for. */
+    static String round(Look look, Kit kit, BattleUnit u) {
+        String m = mark(look, kit, u), r = m.startsWith("Face_") ? "FaceR_" + m.substring(5) : m;
+        return kit.has(r) ? r : BattleHud.small(kit, m);
     }
 
     /** Our own painting of a unit, or null. */

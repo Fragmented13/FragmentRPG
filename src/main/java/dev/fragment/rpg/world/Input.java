@@ -80,7 +80,7 @@ final class Input {
         for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, b.kit, i, b.deck.cell(u, i, b.supplies.potions), i == b.slot);
         BattleHud.Card c = b.deck.card(u, m.shown(), b.slot, b.supplies.potions, b.fight.foes);
         if (b.slot >= 0 && !c.more().isEmpty() && !b.small) c = c.with(c.todo(), "Right-click: more");
-        if (b.note != null) c = c.with(b.note, "");         // why the last click did nothing
+        if (b.note != null) c = c.refused(b.note);          // why the last click did nothing
         BattleHud.card(cmd, b.kit, c, b.small);
         Skill s = skillAt(u, b.slot);                       // the plates and the marks say what the raised attack is good against
         b.raised = s != null && s.kind == Skill.Kind.ATTACK && b.slot != Deck.POWER ? s : null;
@@ -306,8 +306,7 @@ final class Input {
     static BattleHud.Card flipCard(dev.fragment.rpg.rules.Rules k, Deck deck, Roll r, int die, String who) {
         int[] alt = r.alt(die);
         String say = who + " rolled " + Flips.tells(r, r.readings, r.dice) + ". Turned over it is " + Flips.tells(r, r.read(k, alt), alt) + ".";
-        return new BattleHud.Card(deck.now("Skill_", r.actor, r.skill), "Turn the die over?", say, r.actor.flips + (r.actor.flips == 1 ? " flip left" : " flips left"), BattleHud.SIG,
-                null, null, null, List.of(), "Left keeps it, right turns it", "");
+        return new BattleHud.Card(deck.now("Skill_", r.actor, r.skill), "Turn the die over?", say, BattleHud.BLOW, List.of(left(r.actor)), null, null, List.of(), "Left keeps it, right turns it", false, "");
     }
 
     /**
@@ -330,8 +329,13 @@ final class Input {
     static BattleHud.Card turnCard(dev.fragment.rpg.rules.Rules k, Deck deck, Roll r, Unit holder, int die, boolean foe, String who) {
         int[] alt = r.alt(die);
         String say = who + " rolled " + Flips.tells(r, r.readings, r.dice) + ". Turned over it is " + Flips.tells(r, r.read(k, alt), alt) + ".";
-        return new BattleHud.Card(deck.now("Skill_", r.actor, r.skill), foe ? "Thread Turner" : "Second Sight", say, holder.flips + (holder.flips == 1 ? " flip left" : " flips left"),
-                BattleHud.SIG, null, null, null, List.of(), "Left keeps it, right turns it", "");
+        return new BattleHud.Card(deck.now("Skill_", r.actor, r.skill), foe ? "Thread Turner" : "Second Sight", say, BattleHud.BLOW, List.of(left(holder)), null, null, List.of(),
+                "Left keeps it, right turns it", false, "");
+    }
+
+    /** How many flips a member has left, as a fact of the card. */
+    private static BattleHud.Fact left(Unit u) {
+        return new BattleHud.Fact("Charge", u.flips + (u.flips == 1 ? " flip left" : " flips left"), BattleHud.SIG);
     }
 
     /** The ribbon's question for a turn of another's die: "Turn the Bear's die with your flip?" */

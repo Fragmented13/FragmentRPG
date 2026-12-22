@@ -144,7 +144,7 @@ public final class HudScenes {
                     mineLeft.remove(x);
                 } else x = theirs.get(i - st.party());
                 all.add(x);
-                BattleUnit b = new BattleUnit(x, false, look.unit(x.name), new org.joml.Vector3d(), 0f);
+                BattleUnit b = new BattleUnit(x, x.name.equals("Mage"), look.unit(x.name), new org.joml.Vector3d(), 0f);
                 if (i < st.party()) b.person = x.name.equals("Mage") ? null : look.heroes.pick(x.name, 7);
                 b.shownShield = x.shield;
                 marks(b);
@@ -231,14 +231,14 @@ public final class HudScenes {
             for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, deck.cell(acting, i, fight.supplies.potions), i == cell);
             BattleHud.Card c = deck.card(acting, of(acting).shown(), cell, fight.supplies.potions, fight.foes);
             if (cell >= 0 && !c.more().isEmpty() && !small) c = c.with(c.todo(), "Right-click: more");
-            if (note != null) c = c.with(note, "");
+            if (note != null) c = c.refused(note);
             BattleHud.card(cmd, kit, c, small);
         }
     }
 
     private void member(UICommandBuilder cmd, BattleUnit u, int i, int n, boolean acting) {
         Unit r = u.unit;
-        BattleHud.partyRow(cmd, kit, i, n, true, acting, u.shown(), Faces.of(look, kit, u), r.sig != null, look.pics());
+        BattleHud.partyRow(cmd, kit, i, n, true, acting, u.shown(), u.calling(), Faces.of(look, kit, u), r.sig != null, look.pics());
         BattleHud.partyLoss(cmd, kit, i, r.hp, r.maxHp);
         BattleHud.partyHp(cmd, kit, i, r.hp, r.maxHp);
         BattleHud.partyMana(cmd, kit, i, r.mana, r.maxMana);
@@ -321,7 +321,7 @@ public final class HudScenes {
             double[] b = m.box.get(e).clone();
             if (i >= 5) for (int j = 0; j < 4; j++) b[j] += j % 2 == 0 ? -130 : 46;
             plates.add(new BattleHud.Foe(e.shown(), 128 - 9 * i, 128, 128, i == 4, List.of(new BattleHud.Status("St_Burn", null), new BattleHud.Status("St_Chill", null)), i % 3 - 1, true));
-            marks.add(new Marks.Mark((b[0] + b[2]) / 2, b[1], i % 3 == 0 ? "Mini_Bite" : "Mini_Shot", Integer.toString(9 + 13 * i), null, i % 2 == 0 ? "FaceS_Tank" : "Aim_All", i % 2 == 0, i == 2, 1, 2, 3,
+            marks.add(new Marks.Mark((b[0] + b[2]) / 2, b[1], i % 3 == 0 ? "Mini_Bite" : "Mini_Shot", Integer.toString(9 + 13 * i), null, i % 2 == 0 ? "FaceR_Tank" : "Aim_All", i == 2, 1, 2, 3,
                     1 - i / 10.0, i % 3 - 1));
         }
         BattleHud.foes(cmd, kit, plates);
@@ -338,7 +338,7 @@ public final class HudScenes {
         m.panels(cmd, null);
         String[] many = {"St_Shield", "St_Verses", "St_Burn", "St_Chill", "St_Guard"};
         for (int i = 0; i < 4; i++) {
-            BattleHud.partyRow(cmd, kit, i, 4, true, i == 3, new String[]{"Barnaby", "Skeleton Archer", "Quince", "Trork Doctor"}[i], Faces.of(look, kit, m.party.get(i)), true, look.pics());
+            BattleHud.partyRow(cmd, kit, i, 4, true, i == 3, new String[]{"Barnaby", "Skeleton Archer", "Quince", "Trork Doctor"}[i], new String[]{"Warrior", "Ally", "Mage", "Hero"}[i], Faces.of(look, kit, m.party.get(i)), true, look.pics());
             BattleHud.partyHp(cmd, kit, i, i == 1 ? 7 : 288, 288);
             BattleHud.partyMana(cmd, kit, i, 288, 288);
             BattleHud.partyCharge(cmd, i, 25 * (i + 1));

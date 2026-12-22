@@ -175,7 +175,7 @@ final class OnFoot implements Questions.Host {
         if (!band.stand(store, feet, yaw)) return "The band could not be brought in.";
         UICommandBuilder cmd = new UICommandBuilder();
         for (int i = 0; i < BattleHud.PARTY_ROWS; i++) {
-            if (i >= band.members.size()) BattleHud.partyRow(cmd, kit, i, band.members.size(), false, false, null, null, false, look.pics());
+            if (i >= band.members.size()) BattleHud.partyRow(cmd, kit, i, band.members.size(), false, false, null, null, null, false, look.pics());
         }
         drawBand(cmd);
         BattleHud.rail(cmd, kit, 0, List.of(), -1, null, look.pics());
@@ -1212,7 +1212,7 @@ final class OnFoot implements Questions.Host {
     private void drawBand(UICommandBuilder cmd) {
         for (int i = 0; i < BattleHud.PARTY_ROWS && i < band.members.size(); i++) {
             BattleUnit u = band.members.get(i);
-            BattleHud.partyRow(cmd, kit, i, band.members.size(), true, false, u.shown(), Faces.of(look, kit, u), u.unit.sig != null, look.pics());
+            BattleHud.partyRow(cmd, kit, i, band.members.size(), true, false, u.shown(), u.calling(), Faces.of(look, kit, u), u.unit.sig != null, look.pics());
             BattleHud.partyLoss(cmd, kit, i, u.unit.hp, u.unit.maxHp);
             BattleHud.partyHp(cmd, kit, i, u.unit.hp, u.unit.maxHp);
             BattleHud.partyMana(cmd, kit, i, u.unit.mana, u.unit.maxMana);

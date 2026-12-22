@@ -17,7 +17,7 @@ Where a piece comes from:
 A picture comes in the sizes it is shown at, because the client keeps no smaller copies of a texture and one drawn at a
 third of its size crawls: Art_ (160 px and 320) for a pick, Skill_ (72) for the bar's cell, Mini_ (40)
 for a row, an enemy's shown move and the ribbon, St_ (28) for a status, El_ (24) for an element, Thing_ (72) for what a camp
-offers, Face_ (128) and FaceS_ (48) for one of the band or a class. A piece named Word_ is a name in gold leaf; Big_ a screen's title.
+offers, Face_ (128), FaceS_ (48) and FaceR_ (34, round, in its ring) for one of the band or a class. A piece named Word_ is a name in gold leaf; Big_ a screen's title.
 
 Slab pieces are 9-slices: a small square whose corners hold the stepped corner, its shadow and glow round it ("pad" in
 kit.json: lay it that many pixels up and left of its place). A face is a square picture, and what cuts it to its place lies
@@ -152,7 +152,7 @@ def art(im):
 
 # What is a painting is written in so many flat colours: under half the bytes, and nearer the game's own icons, which are flat
 # tones with firm edges. Everything else keeps every colour it has.
-FLAT = {"Art": 128, "Mini": 96, "Skill": 160, "Class": 160, "Card": 160, "Thing": 160, "St": 96, "El": 96, "Face": 160, "FaceS": 96, "Hat": 200}
+FLAT = {"Art": 128, "Mini": 96, "Skill": 160, "Class": 160, "Card": 160, "Thing": 160, "St": 96, "El": 96, "Face": 160, "FaceS": 96, "FaceR": 0, "Hat": 200}
 
 
 def indexed(im, n):
@@ -204,6 +204,22 @@ def cell_of(im):
     out = Image.new("RGBA", (n, n), (0, 0, 0, 0))
     out.paste(im.resize((n, n), Image.LANCZOS), (0, 0), m)
     out.alpha_composite(hud3.cell_lip(72, ST))
+    return out
+
+
+def cut_corners(im, c):
+    """A square picture whose corners are cut in the two block steps every frame of the kit has."""
+    out = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    out.paste(im, (0, 0), thin5.mask(im.size, thin5.steps(0, 0, im.width - 1, im.height - 1, c)))
+    return out
+
+
+def ringed(im):
+    """A small face in its blue ring: whom of us an enemy's shown move is meant for."""
+    ring, disc = thin5.ring_face(im.width // S, "ally")
+    out = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    out.paste(im, (0, 0), disc.point(lambda v: 255 if v > 250 else 0))
+    out.alpha_composite(ring)
     return out
 
 
@@ -285,6 +301,10 @@ def pieces():
     for name in faces5.PEOPLE:                                                 # one of the band by their own face; the small one is nearer
         out["Face_" + name] = (faces5.face(name, 128 * S), 0)
         out["FaceS_" + name] = (faces5.small(name, 48 * S), 0)
+    for name in list(FACES) + list(faces5.PEOPLE):
+        out["FaceS_" + name] = (cut_corners(out["FaceS_" + name][0], 6 * S), 0)       # (the rim over it on a plate is cut in steps)
+        near = faces5.small(name, 34 * S) if name in faces5.PEOPLE else paint3.painted(FACES[name], 34 * S)
+        out["FaceR_" + name] = (ringed(near), 0)
     for d in forms5.rows("elements"):
         out["El_" + d["key"]] = (forms5.status(d, 24 * S), 0)
     import bust3
@@ -365,17 +385,18 @@ def export(folder, only=None):
             manifest[name]["face"] = list(FACE[name])
         if name in words:
             manifest[name]["word"] = words[name]              # the stage's word for it (StagePlayer.words)
-    if only:
+    if only and not "HeadMask_".startswith(only):
         json.dump(manifest, open(manifest_of(folder), "w"), indent=1, sort_keys=True)
         print(len(ps), "pieces written of", len(manifest))
         return
-    n, k, frames, per = 320, 9, 24, 6                           # the wheel of light behind an evolution: a sheet a Sprite plays, at 1x alone
-    halo = thin5.halo(n, k, frames, per)
-    halo.save(os.path.join(folder, "Halo.png"), optimize=True)
-    manifest["Halo"] = {"w": halo.width, "h": halo.height, "border": 0, "sheet": [n, n, per, frames]}
-    probe(True).save(os.path.join(folder, "Probe@2x.png"))
-    probe(False).save(os.path.join(folder, "Probe.png"))
-    manifest["Probe"] = {"w": 96, "h": 48, "border": 0}
+    if not only:
+        n, k, frames, per = 320, 9, 24, 6                           # the wheel of light behind an evolution: a sheet a Sprite plays, at 1x alone
+        halo = thin5.halo(n, k, frames, per)
+        halo.save(os.path.join(folder, "Halo.png"), optimize=True)
+        manifest["Halo"] = {"w": halo.width, "h": halo.height, "border": 0, "sheet": [n, n, per, frames]}
+        probe(True).save(os.path.join(folder, "Probe@2x.png"))
+        probe(False).save(os.path.join(folder, "Probe.png"))
+        manifest["Probe"] = {"w": 96, "h": 48, "border": 0}
     for name, im in head_masks().items():
         im.save(os.path.join(folder, name + "@2x.png"))
         im.resize((128, 128), Image.BOX).save(os.path.join(folder, name + ".png"))       # hard edges stay where they are
