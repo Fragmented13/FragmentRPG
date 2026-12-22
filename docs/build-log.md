@@ -4009,3 +4009,21 @@ beside it, Adventure mode there and his own mode back at home).
 exit 0, no FAIL; full boot on a copy of RPGTEST exit 0, no SEVERE but "Reallocate". Every world closed, so **installed at
 20:55 Central**, 0.5.7 moved to `old_versions/`. Tested, booted, installed: yes. Seen in his game: no; no player has
 entered a land yet.
+
+## 2026-12-21, 20:57 to 21:12 Central: he walks three lands; 0.6.1, the band in the fights
+
+**Angel played 0.6.0** (20:57 to 21:03 on his PC; `Saves/RPGTEST/logs/2026-12-21_20-57-01_server.log`), on foot only: `/rpg walk`
+(the Waking Wood, seed 13752, made in 9.4 s, 2.5 minutes in it), `steppe` (the Golden Reach, seed 45676, 7.7 s, 1.3 minutes), `stones`
+(the Standing Cold, the third seed had a road, 11.3 s, 1.8 minutes). **Seen working for the first time with a player**: the transfer in, the
+arrival, the way home, three times each, no error of ours. **A fault**: in the Henges the land has an edge; he fell to y -42 at x -518, z -7,
+the game put him back 278 blocks away, and forty seconds later he typed `/gamemode c`. The `land` lane builds an edge that turns a walker
+round. He did not start a fight. His own words on it: none yet.
+
+**Merged**: `lane/d-heroes`. Every hero's seat no player fills is one of the story's ten (Quince, Yarrow, Barnaby, Hester, Linnet, Cobb, Nell,
+Otto, Kit, Amos), two a class, picked by the run's seed, under their own name, in their own clothes, with a cheer at a won fight; the skeleton
+stand-in is the fall-back. `/rpg check 22 [name | class | band]`. Six pieces of our own (two hats, a quiver, a shield, two capes).
+
+**0.6.1** (`8d0e920`): 533 tests, 0 failures. sha256 `235754b84a055c38a7f871481761c5c24c33b52a6913ddef292f530979a55972`,
+9,760,288 bytes, the same on the PC. Validation boot exit 0, no FAIL (one SEVERE of the server's own chunk storage as it closed); full boot on a
+copy of RPGTEST exit 0. Every world closed, so **installed at 21:12 Central**, 0.6.0 moved to `old_versions/`. Tested, booted, installed: yes. The
+band in a fight: not seen by anyone yet.
