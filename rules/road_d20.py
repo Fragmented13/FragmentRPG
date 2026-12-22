@@ -7,7 +7,7 @@ land, places, finds, words) is content/road.json, its events are the "road" list
 rules_d20's D["RD"] (RD.KEY=value on a command line). The Java twin is dev.fragment.rpg.rules.Journey: the class here has
 its steps and its calls under the same names, so that a run plays draw for draw the same.
 
-    python3 rules_d20.py runs 1000 SET=play ROAD=2              clear rates, losses, minutes
+    python3 tools/runs_journey_d20.py 400 coop solo GROWTH=2    one line a party: won, fights, nights, minutes, where the others end
     python3 tools/run_log_journey_d20.py seeds=1-50             whole journeys in words, a line a step (rolls=1: every roll)
     ... | python3 tools/journey_d20.py                          the tables: health at each stop, fights, forks, places, nights
     mvn -o -q test-compile exec:java -Dexec.args="journey runs 1000"            the Java's, the same draws about 100 times faster
