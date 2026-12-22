@@ -7,6 +7,7 @@ import dev.fragment.rpg.rules.Events;
 import dev.fragment.rpg.rules.Fight;
 import dev.fragment.rpg.rules.FightLog;
 import dev.fragment.rpg.rules.Journey;
+import dev.fragment.rpg.rules.JourneyLog;
 import dev.fragment.rpg.rules.Met;
 import dev.fragment.rpg.rules.RoadBook;
 import dev.fragment.rpg.rules.Rules;
@@ -42,6 +43,9 @@ public final class SimTraveller {
     public Supplier<FightLog> rolls;
     /** Laid on the journey after every single call, for the tests: what it gives back is played on (a journey saved and read back, say). */
     public UnaryOperator<Journey> each;
+    /** To measure what things are worth: stations it never uses itself, and what is laid on the journey every night for nothing ({@link #given}). */
+    public final java.util.Set<Journey.Task> shut = java.util.EnumSet.noneOf(Journey.Task.class);
+    public String gift;
     /** The picks go through the stage's road, as the player's do (Road.picks). */
     public boolean byRoad;
     private Journey j;
@@ -249,10 +253,9 @@ public final class SimTraveller {
 
     // ---- what a fight costs
 
-    private double fightCost(boolean elite, Met met, List<Unit> foes) {
+    private double fightCost(boolean elite, Met met) {
         double c = n(elite ? "C_ELITE" : "C_FIGHT");
         c *= met == Met.AMBUSH ? n("M_AMBUSH") : met == Met.CAUGHT ? n("M_CAUGHT") : 1.0;
-        if (foes != null) c *= 0.4 + 0.6 * Journey.weight(foes, j.party()) / n("C_WEIGHT");
         double risk = n("R_LOSS") * Math.max(0.0, n("R_FROM") - (Run.share(j.party()) - c));
         return c * dayWorth() + risk;
     }
@@ -268,9 +271,9 @@ public final class SimTraveller {
     }
 
     /** {what a pack costs if it creeps up, if it walks up}. */
-    private double[] metCost(boolean elite, List<Unit> foes, RoadBook.Doing doing, Double scatter) {
-        double p = creepOdds(doing), seen = fightCost(elite, Met.SEEN, foes), caught = fightCost(elite, Met.CAUGHT, foes);
-        double unseen = scatter == null ? fightCost(elite, Met.AMBUSH, foes) : -scatter;
+    private double[] metCost(boolean elite, RoadBook.Doing doing, Double scatter) {
+        double p = creepOdds(doing), seen = fightCost(elite, Met.SEEN), caught = fightCost(elite, Met.CAUGHT);
+        double unseen = scatter == null ? fightCost(elite, Met.AMBUSH) : -scatter;
         return new double[]{p * unseen + (1.0 - p) * (n("S_SPOT") * caught + (1.0 - n("S_SPOT")) * seen), seen};
     }
 
@@ -308,7 +311,7 @@ public final class SimTraveller {
         else if (!a.may().contains(Met.AMBUSH)) did(j.arrive(Met.SEEN, -1, -1));
         else {
             RoadBook.Doing d = book.doing(a.doing());
-            double[] c = metCost(a.kind() == Journey.Kind.ELITE, a.foes(), d, a.weak() ? gold(n("SCATTER_PAY") * n("PAY_FIGHT")) - gold(n("PAY_FIGHT")) : null);
+            double[] c = metCost(a.kind() == Journey.Kind.ELITE, d, a.weak() ? gold(n("SCATTER_PAY") * n("PAY_FIGHT")) - gold(n("PAY_FIGHT")) : null);
             if (c[0] >= c[1]) did(j.arrive(Met.SEEN, -1, -1));
             else if (j.rng.unit() < d.creep()) did(j.arrive(Met.AMBUSH, hardest(a.foes()), standing().get(0)));
             else did(j.arrive(j.rng.unit() < n("S_SPOT") ? Met.CAUGHT : Met.SEEN, -1, -1));
@@ -333,11 +336,11 @@ public final class SimTraveller {
                 }
                 RoadBook.Doing d = null;
                 if (shown) for (RoadBook.Doing x : book.doings) if (x.line().equals(w.doingLine())) d = x;
-                double[] c = metCost(elite, w.foes(), d, null);
+                double[] c = metCost(elite, d, null);
                 return v - Math.min(c[0], c[1]);
             }
             case PLACE -> {
-                return new Plan(w.id(), null).start();
+                return new Plan(w.id()).start();
             }
             case EVENT -> {
                 if (shown) return eventWorth(w.id());
@@ -421,13 +424,13 @@ public final class SimTraveller {
         final String name;
         final Map<String, Double> memo = new HashMap<>();
 
-        Plan(String id, List<Unit> foes) {
+        Plan(String id) {
             p = book.places.get(id);
             gains = new double[p.things().size()];
             for (int i = 0; i < gains.length; i++) gains[i] = worth(p.things().get(i).holds(), -1, -1);
             double base = gold(n("PAY_FIGHT")) + worth(p.box(), -1, -1);
-            first = base - fightCost(false, Met.AMBUSH, foes);
-            caught = base - fightCost(false, Met.CAUGHT, foes);
+            first = base - fightCost(false, Met.AMBUSH);
+            caught = base - fightCost(false, Met.CAUGHT);
             hand = hand(id.equals("seam") ? p.strong() : p.light());
             name = j.party().get(hand).name;
         }
@@ -530,7 +533,7 @@ public final class SimTraveller {
             did(j.leave());
             return;
         }
-        Plan plan = new Plan(pl.id(), pl.foes());
+        Plan plan = new Plan(pl.id());
         double fall = 0.0;
         if (pl.id().equals("ruin")) {
             double low = plan.ruin(0, 0, n("SHORT")), high = plan.ruin(0, 0, n("LONG")) - late();
@@ -834,7 +837,7 @@ public final class SimTraveller {
         go(seats, w, may, i + 1, used, total + w.get(Journey.Task.SLEEP).get(s), did, best, most);
         did.remove(did.size() - 1);
         for (Journey.Task t : Journey.Task.values()) {
-            if (t == Journey.Task.SLEEP || (used & 1 << t.ordinal()) != 0) continue;
+            if (t == Journey.Task.SLEEP || (used & 1 << t.ordinal()) != 0 || shut.contains(t)) continue;
             if (t == Journey.Task.TALK) {
                 for (int x = i + 1; x < seats.size(); x++) {
                     int o = seats.get(x);
@@ -850,7 +853,32 @@ public final class SimTraveller {
         }
     }
 
+    /** The gift of the night: a task's name (what it does, for nobody's night), or "word:n" (a word at dawn, for each who stands). */
+    private void given(boolean dawn) {
+        if (gift == null || gift.contains(":") != dawn) return;
+        if (dawn) {
+            String d = gift.substring(0, gift.indexOf(':'));
+            double x = Double.parseDouble(gift.substring(gift.indexOf(':') + 1));
+            boolean share = List.of("heal", "hurt", "mana").contains(d), each = share || d.equals("flip") || d.equals("edge");
+            JourneyLog.word(j, new Word(d, share ? 0 : (int) x, share ? x : 0.0, each ? "each" : null, null, List.of()), -1);
+            return;
+        }
+        Journey.Task t = Journey.Task.valueOf(gift.toUpperCase(java.util.Locale.ROOT));
+        int best = -1;
+        for (int s : heroes()) {
+            if (t == Journey.Task.TRAIN && nextCard(s) == null) continue;
+            if (best < 0 || switch (t) {
+                case SLEEP -> lacks(j.party().get(s)) * part(s) > lacks(j.party().get(best)) * part(best);
+                case TRAIN -> cards.card(nextCard(s)).w() > cards.card(nextCard(best)).w();
+                case SHARPEN -> Math.max(j.party().get(s).power, j.party().get(s).magic) * j.party().get(s).out > Math.max(j.party().get(best).power, j.party().get(best).magic) * j.party().get(best).out;
+                default -> false;
+            }) best = s;
+        }
+        if (best >= 0) JourneyLog.gift(j, best, t, t == Journey.Task.TALK ? best + 1 : -1, t == Journey.Task.TRAIN ? nextCard(best) : null);
+    }
+
     private void night() {
+        given(false);
         shop(false);
         for (Act a : plan()) {
             switch (a.task()) {
@@ -860,5 +888,6 @@ public final class SimTraveller {
             }
         }
         did(j.dawn());
+        given(true);
     }
 }

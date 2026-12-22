@@ -18,6 +18,8 @@ import java.util.function.Consumer;
  *   runs [n=1000]                     clear rate, the land and kind of each loss, minutes
  *   log seeds=1-50 [rolls=1]          whole journeys in words: rules/tools/run_log_journey_d20.py prints the same
  *   stream [n=1000]                   n journeys' logs from one Rng(77), for rules/tools/journey_d20.py's tables
+ *   runs ... gift=train shut=train    what a thing is worth: laid on every night for nothing (a task, or a word as hurt:0.1),
+ *                                     the stations the player never uses itself; against the same without the gift
  * </pre>
  *
  * Party names and KEY=value (RD.KEY=value too) as {@link Sim}'s. {@code mvn -o -q test-compile exec:java
@@ -31,10 +33,13 @@ public final class JourneySim {
         List<String> args = new ArrayList<>(), kinds = new ArrayList<>(), keys = new ArrayList<>();
         List<Long> seeds = new ArrayList<>(List.of(1L));
         boolean rolls = false;
+        String gift = null, shut = "";
         for (String a : argv) {
             int eq = a.indexOf('=');
             if (a.startsWith("seeds=")) seeds = seeds(a.substring(6));
             else if (a.startsWith("rolls=")) rolls = true;
+            else if (a.startsWith("gift=")) gift = a.substring(5);
+            else if (a.startsWith("shut=")) shut = a.substring(5);
             else if (eq > 0) {
                 k.set(a.substring(0, eq), Double.parseDouble(a.substring(eq + 1)));
                 keys.add(a);
@@ -54,7 +59,7 @@ public final class JourneySim {
         switch (args.isEmpty() ? "runs" : args.get(0)) {
             case "log" -> log(k, RulesData.defaults(), seeds, kinds, keys, rolls, out);
             case "stream" -> stream(k, RulesData.defaults(), n, kinds, out);
-            default -> runs(k, RulesData.defaults(), n, kinds, out);
+            default -> runs(k, RulesData.defaults(), n, kinds, gift, shut, out);
         }
         System.out.print(buf);
         System.out.flush();
@@ -106,8 +111,10 @@ public final class JourneySim {
         }
     }
 
-    public static void runs(Rules k, RulesData data, int n, List<String> kinds, Consumer<String> out) {
+    public static void runs(Rules k, RulesData data, int n, List<String> kinds, String gift, String shut, Consumer<String> out) {
         SimTraveller t = new SimTraveller(k, data);
+        t.gift = gift;
+        for (String s : shut.split(",")) if (!s.isEmpty()) t.shut.add(Journey.Task.valueOf(s.toUpperCase(java.util.Locale.ROOT)));
         for (String kind : kinds) {
             Rng rng = new Rng(77);
             int won = 0;

@@ -501,6 +501,7 @@ D = dict(
         # what a fight pays, what a fork's fight pays besides (one of four, by weight), what bigs leave
         PAY_FIGHT=12, PAY_ELITE=24, PAY_MINI=36, PAY_BOSS=48, X_GOLD=40, X_FOOD=20, X_POTION=20, X_LESSON=20, X_PURSE=18,
         FOOD_START=1, FOOD_MINI=1, FOOD_BOSS=1,
+        FOE=1.0, FOE1=0.85, FOE2=1.2, FOE3=1.8,         # the enemies' blows on a journey: one factor for all, and each land's own beside it
         SCATTER=0, SCATTER_PAY=0.5,     # a weak pack met unseen scatters: SCATTER is how weak (0: none does), its pay
         # the night
         DUSK=0.5, LATE=0.25, SLEEP=1.0, SLEEP_FLIP=1, COOK=0.25, TALK=1, DIE=1, FEAST=1.0,
@@ -516,7 +517,7 @@ D = dict(
         # how much of today's health it still needs with 0, 1 and 2 stops to come; its habits and its feet
         W_GOLD=0.004, W_IDLE=0.001, W_POTION=0.12, W_FOOD=0.14, W_SPARE=0.03, W_STEP=0.3, W_FLIP=0.03, W_DIE=0.05, W_EDGE=0.03,
         W_MANA=0.08, W_UNSEEN=0.07, W_SHOWN=0.04, W_REDRAW=0.04, W_WAY=0.03, W_CAUGHT=0.07, W_ELITE=0.1, W_JOIN=0.07, W_STATUS=0.02,
-        W_LOW=1.0, W_BOND=0.02, C_FIGHT=0.2, C_ELITE=0.28, C_WEIGHT=0.3, M_AMBUSH=0.65, M_CAUGHT=1.35, R_FROM=0.5, R_LOSS=1.0,
+        W_LOW=1.0, W_BOND=0.02, C_FIGHT=0.2, C_ELITE=0.22, M_AMBUSH=0.5, M_CAUGHT=1.25, R_FROM=0.5, R_LOSS=1.0,
         DAY0=0.55, DAY1=0.8, DAY2=1.0, S_SPOT=0.3, S_POTIONS=3, S_FOOD=2, S_FORK=0.5, S_PLACE=0.4, S_BOSS=1.5,
     ),
 )

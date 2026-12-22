@@ -7,14 +7,17 @@ land, places, finds, words) is content/road.json, its events are the "road" list
 rules_d20's D["RD"] (RD.KEY=value on a command line). The Java twin is dev.fragment.rpg.rules.Journey: the class here has
 its steps and its calls under the same names, so that a run plays draw for draw the same.
 
-    python3 rules_d20.py runs 1000 SET=play ROAD=2      clear rates, losses, minutes
-
-To come (not written yet): commands of its own for a run's log in words and for the tables of stops, forks, places and nights.
+    python3 rules_d20.py runs 1000 SET=play ROAD=2              clear rates, losses, minutes
+    python3 tools/run_log_journey_d20.py seeds=1-50             whole journeys in words, a line a step (rolls=1: every roll)
+    ... | python3 tools/journey_d20.py                          the tables: health at each stop, fights, forks, places, nights
+    mvn -o -q test-compile exec:java -Dexec.args="journey runs 1000"            the Java's, the same draws about 100 times faster
 
 The shape   A land is ten stops: three days of three, and the boss at the fourth dawn (road.json "stops"). Every stop comes
             into sight first (WALK), then the band arrives. A fight stands on the road; a fork shows two ways (three from
             land 2), never two of a kind; a place is walked freely; day 3 opens with a place or an event. The mini-boss
             ends day 2. The level of a stop is in the table: it comes at the fire, or by day where the table steps up.
+Enemies     rules_d20's own, their blows times FOE and times their land's own (FOE1, FOE2, FOE3): a journey's band is mended by
+            its nights and grows by its training, so each land asks more than the 27 stages' acts do.
 Meeting     A pack is met seen (everyone rolls for order), unseen (ambush: the band acts first in round 1 and the one
             struck starts Staggered) or caught (they act first). A mini-boss or a boss sees the band come, unless a word made
             it unseen. SCATTER: a pack that weighs less than this for the band (weight()) and is met unseen runs: won at
@@ -373,14 +376,22 @@ class Journey:
     def _doing(self):
         return BOOK["doings"][self.rng.pick([d["w"] for d in BOOK["doings"]])]["id"]
 
+    def _harder(self, foes):
+        """The journey's own factor on its enemies' blows, as each is made: FOE for all, and their land's own (FOE1, FOE2, FOE3)."""
+        f = n("FOE") * n("FOE%d" % self.stage()["act"])
+        for u in foes:
+            u.power *= f
+            u.magic *= f
+        return foes
+
     def _pack(self, kind, foes=None, doing=None, pay=None, find=None):
         """A pack on the road: its enemies and what the words that waited and the road's dice do to it. A word that says
         unseen wins over any that says caught."""
         st, r = self.stage(), self.r
         if foes is None:
-            foes = M.encounter(st, self.rng, self.scale)
+            foes = self._harder(M.encounter(st, self.rng, self.scale))
         for name in r["join"]:
-            foes.append(M.foe(name, st, self.scale))
+            foes += self._harder([M.foe(name, st, self.scale)])
         for _ in range(r["elite"]):
             M.affix(foes, self.rng)
         die, got = M.dungeon(st, foes, self.state, self.rng)
@@ -777,7 +788,7 @@ class Journey:
             pays = [p for p in PAYS if p != "lesson" or any(self.learnable(s) for s in self.heroes())]
             w["pay"] = pays[self.rng.pick([n("X_" + p.upper()) for p in pays])]
         if kind in ("fight", "elite"):
-            w["foes"] = M.encounter(self.stage(), self.rng, self.scale)
+            w["foes"] = self._harder(M.encounter(self.stage(), self.rng, self.scale))
             if kind == "elite":
                 M.affix(w["foes"], self.rng)
                 w["find"] = self._find()
@@ -820,7 +831,7 @@ class Journey:
         things = [dict(id=t["id"], open=False, dug=0, holds=self._filled(t["holds"])) for t in p["things"]]
         box = self._filled(p["box"])
         st = self.stage()
-        foes = [M.foe(p["foes"][self.rng.pick([1] * len(p["foes"]))], st, self.scale) for _ in range(3 if st["act"] == 1 else 4)]
+        foes = self._harder([M.foe(p["foes"][self.rng.pick([1] * len(p["foes"]))], st, self.scale) for _ in range(3 if st["act"] == 1 else 4)])
         self.place = dict(id=pid, meter=0, swings=p.get("swings", 0), long=None, things=things, box=box, foes=foes)
         self.mins += n("T_PLACE")
         self.step = "PLACE"
@@ -1222,13 +1233,11 @@ def risk(j, cost):
     return n("R_LOSS") * max(0.0, n("R_FROM") - (M.share(j.party) - cost))
 
 
-def fight_cost(j, kind, met, foes=None):
-    """The health a fight takes, as a share of the band's whole: its kind's mean, by how it is met, by the pack's own weight when
-    it is seen; what it is worth to keep that health today; and the risk of losing."""
+def fight_cost(j, kind, met):
+    """The health a fight takes, as a share of the band's whole: its kind's mean, by how it is met (measured, Dec 21; within a kind the
+    pack's weight says nothing about it); what it is worth to keep that health today; and the risk of losing."""
     c = n("C_ELITE") if kind == "elite" else n("C_FIGHT")
     c *= n("M_AMBUSH") if met == "ambush" else n("M_CAUGHT") if met == "caught" else 1.0
-    if foes is not None:
-        c *= 0.4 + 0.6 * weight(foes, j.party) / n("C_WEIGHT")
     return c * day_worth(j) + risk(j, c)
 
 
@@ -1243,11 +1252,11 @@ def creep_odds(doing):
     return v / tot
 
 
-def met_cost(j, kind, foes=None, doing=None, scatter=None):
+def met_cost(j, kind, doing=None, scatter=None):
     """(what a pack costs it if it creeps up, if it walks up). scatter: what a weak pack that runs pays."""
     p = creep_odds(doing)
-    seen, caught = fight_cost(j, kind, "seen", foes), fight_cost(j, kind, "caught", foes)
-    unseen = fight_cost(j, kind, "ambush", foes) if scatter is None else -scatter
+    seen, caught = fight_cost(j, kind, "seen"), fight_cost(j, kind, "caught")
+    unseen = fight_cost(j, kind, "ambush") if scatter is None else -scatter
     return p * unseen + (1.0 - p) * (n("S_SPOT") * caught + (1.0 - n("S_SPOT")) * seen), seen
 
 
@@ -1285,7 +1294,7 @@ def meet(j):
         return ("ambush", first_blow(j, a["foes"]))
     if "ambush" not in may:
         return ("seen", None)
-    creep, walk = met_cost(j, a["kind"], a["foes"], a["doing"],
+    creep, walk = met_cost(j, a["kind"], a["doing"],
                            gold_worth(j, n("SCATTER_PAY") * n("PAY_FIGHT")) - gold_worth(j, n("PAY_FIGHT")) if a["weak"] else None)
     if creep >= walk:
         return ("seen", None)
@@ -1304,7 +1313,7 @@ def way_worth(j, w):
                 {"do": "gold", "n": n("X_PURSE")} if w["pay"] == "gold" else {"do": w["pay"], "n": 1}])
         else:
             v = gold_worth(j, n("PAY_ELITE")) + find_worth(j, w["find"] if j.shown else None)
-        creep, walk = met_cost(j, k, w["foes"] if j.shown else None, w["doing"] if j.shown else None)
+        creep, walk = met_cost(j, k, w["doing"] if j.shown else None)
         return v - min(creep, walk)
     if k == "place":
         return place_worth(j, w["id"])
@@ -1318,7 +1327,7 @@ def way_worth(j, w):
 def pick_way(j):
     ws = [way_worth(j, w) for w in j.ways]
     if M.NOTE:
-        say("    worth %s", " ".join("%.3f" % x for x in ws))
+        say("    worth %s", " ".join("%.3f" % (round(x, 3) + 0.0) for x in ws))
     return ws.index(max(ws))
 
 
@@ -1379,10 +1388,9 @@ class Plan:
         self.things = self.book["things"]
         self.gains = [words_worth(j, t["holds"]) for t in self.things]
         self.memo = {}
-        foes = place["foes"] if place else None
         base = gold_worth(j, n("PAY_FIGHT")) + words_worth(j, self.book["box"])
-        self.first = base - fight_cost(j, "fight", "ambush", foes)
-        self.caught = base - fight_cost(j, "fight", "caught", foes)
+        self.first = base - fight_cost(j, "fight", "ambush")
+        self.caught = base - fight_cost(j, "fight", "caught")
         self.hand = climber(j, pid) if pid != "seam" else digger(j)
         self.name = j.party[self.hand].name
 

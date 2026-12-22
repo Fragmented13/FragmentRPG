@@ -860,8 +860,8 @@ public final class Journey {
         p.kind = kind;
         p.pay = pay;
         p.find = find;
-        p.foes = foes != null ? foes : Run.encounter(k, data, st, rng, scale);
-        for (String name : r.join) p.foes.add(Unit.enemy(k, data.enemy(name), st, k.NORMAL, false, scale));
+        p.foes = foes != null ? foes : harder(Run.encounter(k, data, st, rng, scale));
+        for (String name : r.join) p.foes.add(harder(Unit.enemy(k, data.enemy(name), st, k.NORMAL, false, scale)));
         for (int i = 0; i < r.elite; i++) Run.affix(k, p.foes, rng, 0);
         boolean die = run.dungeon(st, p.foes);
         p.doing = doing == null && (kind == Kind.FIGHT || kind == Kind.ELITE) ? doing() : doing;
@@ -1246,6 +1246,20 @@ public final class Journey {
         return tell(() -> sent(seat, task, other, card));
     }
 
+    /** For the simulator's measurements: what a task does, for nobody's night and nobody's food. */
+    void gift(int seat, Task task, int other, String card) {
+        List<Integer> free = List.copyOf(camp.free);
+        Set<Task> open = java.util.EnumSet.copyOf(camp.open);
+        int food = run.supplies.food;
+        sent(seat, task, other, card);
+        camp.done.remove(camp.done.size() - 1);
+        camp.free.clear();
+        camp.free.addAll(free);
+        camp.open.clear();
+        camp.open.addAll(open);
+        run.supplies.food = food;
+    }
+
     private void sent(int seat, Task task, int other, String card) {
         Unit p = party().get(seat);
         camp.free.remove((Integer) seat);
@@ -1410,7 +1424,7 @@ public final class Journey {
                     for (int i = 0; i < x.length; i++) x[i] = n("X_" + pays.get(i).toUpperCase(java.util.Locale.ROOT));
                     w.pay = pays.get(rng.pick(x, x.length));
                 }
-                w.foes = Run.encounter(k, data, stage(), rng, scale);
+                w.foes = harder(Run.encounter(k, data, stage(), rng, scale));
                 if (kind == Kind.ELITE) {
                     Run.affix(k, w.foes, rng, 0);
                     w.find = find();
@@ -1472,7 +1486,7 @@ public final class Journey {
         Stage st = stage();
         stay.foes = new ArrayList<>();
         int count = k.NORMAL_COUNT[Math.min(st.act, k.NORMAL_COUNT.length) - 1];
-        for (int i = 0; i < count; i++) stay.foes.add(Unit.enemy(k, data.enemy(p.foes().get(rng.pick(p.foes().size()))), st, k.NORMAL, false, scale));
+        for (int i = 0; i < count; i++) stay.foes.add(harder(Unit.enemy(k, data.enemy(p.foes().get(rng.pick(p.foes().size()))), st, k.NORMAL, false, scale)));
         minutes += n("T_PLACE");
         step = Step.PLACE;
         line(p.line());
@@ -1802,6 +1816,19 @@ public final class Journey {
         return a;
     }
 
+    /** The journey's own factor on its enemies' blows, as each is made: FOE for all, and their land's own (FOE1, FOE2, FOE3). */
+    private Unit harder(Unit u) {
+        double f = n("FOE") * n("FOE" + stage().act);
+        u.power *= f;
+        u.magic *= f;
+        return u;
+    }
+
+    private List<Unit> harder(List<Unit> foes) {
+        foes.forEach(this::harder);
+        return foes;
+    }
+
     /** Enemies made again as they were drawn at this stop: their kind's numbers, and an affix's health. */
     private List<Unit> foes(JsonObject o, List<String> notes) {
         List<Unit> out = new ArrayList<>();
@@ -1810,7 +1837,7 @@ public final class Journey {
             boolean big = Json.flag(x, "big", false);
             Unit f;
             try {
-                f = Unit.enemy(k, data.enemy(Json.str(x, "name", "")), st, !big ? k.NORMAL : st.kind == Stage.Kind.BOSS ? k.BOSS : k.MINIBOSS, big, scale);
+                f = harder(Unit.enemy(k, data.enemy(Json.str(x, "name", "")), st, !big ? k.NORMAL : st.kind == Stage.Kind.BOSS ? k.BOSS : k.MINIBOSS, big, scale));
             } catch (IllegalArgumentException e) {
                 notes.add("the enemy \"" + Json.str(x, "name", "") + "\" is no longer in the game: it is gone from the road");
                 continue;
