@@ -1,0 +1,27 @@
+{
+  "Parent": "Default",
+  "World": {
+    "AllowBlockBreaking": false,
+    "AllowBlockGathering": false,
+    "AllowBlockPlacement": false,
+    "BlockedRootInteractionTags": [
+      "Type=Bed"
+    ]
+  },
+  "Death": {
+    "ItemsLossMode": "None",
+    "RespawnController": {
+      "Type": "WorldSpawnPoint"
+    }
+  },
+  "Combat": {
+    "DisableNPCIncomingDamage": false,
+    "DisablePlayerIncomingDamage": true
+  },
+  "Player": {
+    "MovementConfig": "Fragment_Rpg_Walk"
+  },
+  "Plugin": {
+    "WorldEvents": {}
+  }
+}
