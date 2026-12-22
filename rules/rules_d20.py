@@ -908,7 +908,7 @@ class Unit(R0.Unit):
         self.price = []                     # a subclass's own modifiers (TRADE's mods), from the run's start
         # (GROWTH) its forms, cards and trophy; its rows of the fight's moments; its numbers only growth reads; the gold
         # faces of its die, kept from fight to fight; the use of a move in hand
-        self.grown, self.ev, self.own, self.gold, self.cast = None, {}, {}, [], None
+        self.grown, self.ev, self.own, self.own_by, self.gold, self.cast = None, {}, {}, {}, [], None
         self.style = None
         R0.Unit.__init__(self, name, tmpl, level, side, base, gear=gear, mods=mods, traits=traits, per=per)
         self.armour, self.wardn, self.rank, self.speedn = NUM[name]

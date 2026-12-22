@@ -2191,6 +2191,63 @@ def ranger_knots():
     eq("every arrow of the rain is barbed", ["barb" in e.worn for e in s.e], [True, True])
 
 
+# ---- the run: plain growth, the bar, the offers, the forms
+
+@check
+def the_run():
+    t = G.DATA["plain"]
+    for cls in M.CLASSES:
+        if cls not in t:
+            continue
+        M.D["GROW_PLAIN"] = 0
+        a = M.hero(cls, 15)
+        M.D["GROW_PLAIN"] = 1
+        b = M.hero(cls, 15)
+        want = tuple(t[cls][k][0] * (14 // t[cls][k][1]) if k in t[cls] else 0 for k in ("health", "power", "magic", "mana"))
+        eq("%s's plain growth at 15, in whole points" % cls, tuple(int(x + 0.5) for x in (
+            b.max_hp - a.max_hp, b.power - a.power, b.magic - a.magic, b.max_mana - a.max_mana)), want)
+    eq("nobody grows at level 1", M.hero("Tank", 1).max_hp, M.R0.Unit("Tank", M.class_t("Tank"), 1, 0, M.K["HERO_BASE"], gear=M.R0.gear(1)).max_hp)
+    kit = G.carried("Mage", 5, None, {})
+    eq("Explosion no longer takes Fireball's place", ("Fireball" in kit, "Explosion" in kit), (True, True))
+    full = [n for lv, n in M.template("Mage")["kit"]]
+    late = G.carried("Mage", 15, None, {})
+    held = G.carried("Mage", 15, None, {"Explosion": "Slow Fuse"})
+    eq("four spells; one with a form is never let go", (len(late), "Explosion" in late, "Explosion" in held, len(held)), (5, False, True, 5))
+    eq("(she learns six)", len(full) - 1, 6)
+
+    class Rolls:                            # the units as laid out, and how many picks were made
+        def __init__(self, *u):
+            self.u, self.n = list(u), 0
+
+        def unit(self):
+            return self.u.pop(0)
+
+        def pick(self, w):
+            self.n += 1
+            return 0
+    u = M.hero("Mage", 15)
+    state = {"grown": {}, "knotwait": {}}
+    r = Rolls()
+    eq("an offer with nothing held: three picks and the taker's", (G.offer(u, 0, 2, state, r), r.n), ("Twin Flame", 4))
+    r = Rolls(0.0)
+    eq("a card held: the first slot leans to its next step", (G.offer(u, 0, 4, state, r), state["grown"][0]["cards"]), ("Twin Flame", {"Twin Flame": 2}))
+    state["grown"][0]["cards"] = {"Overdraw": 1, "Quickstone": 1}
+    r = Rolls(0.99, 0.0)
+    G.offer(u, 0, 6, state, r)
+    eq("both of a knot's cards held: it may be shown (the first pick of the knots', two more, the taker's)", (r.n, state["knotwait"][0]), (4, 0))
+    party = [u]
+    state = {"grown": {}, "knotwait": {}}
+    G.evolve(party, state, Rolls())
+    eq("a form after a boss: the first spell on the bar that has none", state["grown"][0]["forms"], {u.kit[1]["name"]: G.OF_SPELL[u.kit[1]["name"]][0]})
+    G.evolve(party, state, Rolls())
+    eq("then another", len(state["grown"][0]["forms"]), 2)
+    u.grown["trophy"] = None
+    w = M.hero("Warrior", 9)
+    w.grown["trophy"] = "Wolf"
+    G.after_fight([w], state)
+    eq("a trophy is kept for the run", (state["grown"][0]["trophy"], "turn" in w.ev), ("Wolf", True))
+
+
 # ---- the content, and today's play
 
 def content_checks(classes):

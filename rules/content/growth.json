@@ -1811,5 +1811,5 @@
     {"when": "turn", "if": {"self_under": 0.5}, "do": [{"verb": "keen"}]}]
   }
  ],
- "plain": {"Tank": {"health": [2, 1], "power": [1, 5]}, "Warrior": {"health": [1, 1], "power": [1, 4]}, "Mage": {"health": [1, 1], "magic": [1, 4], "mana": [1, 1]}, "Healer": {"health": [1, 1], "magic": [1, 4], "mana": [1, 1]}, "Ranger": {"health": [1, 1], "power": [1, 4], "mana": [1, 1]}}
+ "plain": {"Tank": {"health": [1, 1]}, "Warrior": {"health": [1, 2], "power": [1, 7]}, "Mage": {"health": [1, 2], "mana": [1, 2]}, "Healer": {"health": [1, 2], "mana": [1, 2]}, "Ranger": {"health": [1, 2], "mana": [1, 2]}}
 }
