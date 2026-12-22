@@ -34,10 +34,12 @@ import dev.fragment.rpg.rules.Unit;
  * <li>PLATE: show, hide, hp (from, to), drain, shield, intent-fire, intent, keyword-on, keyword-again, keyword-off.
  * <li>PANEL: skillbar-up, skillbar-away, skill-name, title, roll (the move's name in {@link #text} and its dice in
  * {@link #word}: the die lands, for {@link #lasts}), strip, corner, mana, signature, potions, power, result.
+ * <li>SAY: keeper, bark (by {@link #unit}), hush: a line of the story ({@link Voice}): the words in {@link #text}, whose in
+ * {@link #word}, for {@link #lasts}. It lies over the fight and never makes it longer.
  * </ul>
  */
 public final class Cue {
-    public enum Kind { CAMERA, CLIP, MOVE, EFFECT, TINT, SOUND, NUMBER, HOLD, MARK, PLATE, PANEL }
+    public enum Kind { CAMERA, CLIP, MOVE, EFFECT, TINT, SOUND, NUMBER, HOLD, MARK, PLATE, PANEL, SAY }
 
     /** Milliseconds from the start of the segment. */
     public final int at;

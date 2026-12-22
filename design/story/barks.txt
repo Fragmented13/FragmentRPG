@@ -1,0 +1,413 @@
+# The heroes' barks (at most 40 letters). First how each kind is held, as the keeper's: "kind prio chance run rest".
+# Then "@Hero" and "what: line"; a move, a power or a reaction by its name in the rules.
+@rules
+low 5 60 8 30
+crit 4 35 8 40
+one 5 40 6 40
+saved 5 60 6 40
+thanks 4 35 4 60
+down 7 75 8 8
+kill 2 12 5 60
+move 3 12 14 30
+sig 6 80 6 10
+power 3 20 4 60
+react 3 25 5 60
+boss 7 90 5 0
+evolve 6 100 5 0
+camp 4 70 10 0
+find 4 60 6 0
+duo_call 7 100 10 0
+duo_answer 7 100 10 0
+found 3 30 6 60
+@Quince
+low: I feel rather... what's the word. Leaky.
+low: Don't mind me. I'm only on fire. Again.
+low: I had more blood than this. I'm sure.
+crit: Aha! Page forty!
+crit: Oh! So it does work!
+crit: That's the one. Somebody write it down.
+one: Hm. Wrong end of the staff.
+one: I've done that spell a hundred. No.
+one: That was the candle. My mistake.
+saved: You looked breakable.
+saved: There. Don't touch the glowing bit.
+thanks: Much obliged. I was using that leg.
+down: Oh no. No, no. What did I miss?
+down: Get up, there's a good soul. Please.
+kill: Noted. Burns well.
+kill: And that concludes... something.
+Fireball: Fire. I remember fire.
+Frost Bolt: Cold. The other one. Cold.
+Explosion: Stand back. Further. Too late.
+Lava Wave: It's only rock. Runny rock.
+Earth Armor: Hold still. I'm putting a hill on you.
+Black Hole: Don't lose anything in there. I did.
+Inferno: And therefore, everything burns!
+Inferno: Chapter nine. My favourite.
+Draw Deep: One moment. It's in here somewhere.
+Afterglow: Oh, it goes twice. How thrifty.
+boss: I wrote a book on those. It was wrong.
+boss: Goodness. The drawing was much smaller.
+evolve: I've had a thought! Quick, stand back.
+evolve: Of course! I had it upside down.
+camp: Ah, a fire. One I didn't start.
+camp: Has anyone seen my glasses? I can't.
+camp: I was about to say something. In spring.
+find: Oh, that's mine! No. Yes. No.
+find: Somebody's put a label on it. How kind.
+duo_call: You there! I need an arm. And its owner.
+duo_answer: Together? Yes! Doing what?
+found: And therefore. There. I finished it!
+found: I'm to be married. Where was I? Fire.
+@Yarrow
+low: Oh good. A lie-down.
+low: I can't even faint. I've tried.
+low: Everything's blurry. So, no change.
+crit: Good night.
+crit: There. Somebody gets to sleep.
+crit: That nearly woke me up.
+one: I blinked.
+one: I was looking at the other one.
+one: Seven years awake, and I miss that.
+saved: Don't thank me. I was up anyway.
+saved: You owe me a nap.
+thanks: I was nearly asleep there.
+down: Lucky. No. Not lucky. Get up.
+down: Don't you dare get comfortable.
+kill: Sleep tight.
+kill: One less to listen to.
+Fireball: Fine. Fire. Happy?
+Frost Bolt: Cool down. One of us should.
+Explosion: That'll wake the whole street.
+Lava Wave: Warm feet. I'm almost jealous.
+Earth Armor: Here. It's a blanket. With rocks.
+Black Hole: Lights out.
+Inferno: Nobody sleeps tonight. Join me.
+Inferno: There. Now it's as bright as my head.
+Draw Deep: Third wind. Or ninth.
+Afterglow: And again. I've got all night.
+boss: It looks well rested. I hate it.
+boss: Big. Loud. No. Not tonight.
+evolve: I thought of it at four in the morning.
+evolve: New spell. Same rings under my eyes.
+camp: You sleep. I'll look at the dark.
+camp: I counted the sheep. They left.
+camp: Wake me if... never mind.
+find: Is it a pillow? It's never a pillow.
+find: Put it with the others. Quietly.
+duo_call: You. With me. Before I don't nod off.
+duo_answer: Fine. I wasn't sleeping anyway.
+found: I slept. Nine hours. I could hug a rock.
+found: Good morning. I mean it this time.
+@Barnaby
+low: Would you mind not doing that?
+low: I do feel I should be cross by now.
+low: That's quite enough, thank you.
+crit: Oh, I am sorry.
+crit: Goodness. Was that your good arm?
+crit: I beg your pardon. All of it.
+one: Do excuse me. After you.
+one: My fault entirely.
+one: I'd be furious, if I could.
+saved: Not at all. Do sit down.
+saved: No trouble. It was on my way.
+thanks: Too kind. Really. Too kind.
+down: Oh, now that is rude.
+down: Somebody should be shouting. Not me.
+kill: Thank you for your time.
+kill: There. No hard feelings.
+Heavy Blow: Mind your head. Oh. Sorry.
+Cleave: Coming through. Sorry. Sorry. Sorry.
+Shatter: I'm afraid that was holding you up.
+Rally: Shall we? I think we shall.
+Sunder: Stand aside, if you'd be so good.
+Execute: Please don't get up.
+Execute: I'm afraid this is goodbye.
+Onrush: I shan't be a moment.
+Payback: I believe this was yours.
+boss: Good evening. Is now a bad time?
+boss: My word. Do you come in a smaller size?
+evolve: I've been practising. On a fence.
+evolve: Somebody taught me this. Loudly.
+camp: After you. No, after you.
+camp: I'll wash up. I insist.
+camp: What a lovely fire. Well done, everyone.
+find: Somebody must be missing this badly.
+find: May I? Only if nobody minds.
+duo_call: Might I borrow you for a moment?
+duo_answer: With the greatest pleasure.
+found: RIGHT! ...Sorry. That was lovely.
+found: I AM QUITE CROSS! Oh, it's wonderful.
+@Hester
+low: I'm not losing. I'm resting my case.
+low: That one doesn't count.
+low: I've had worse from better.
+crit: Point made.
+crit: And that's final.
+crit: Any questions?
+one: I meant the ground. I won that.
+one: Don't you dare say it.
+one: That was only my opening remark.
+saved: You can thank me. I'll wait.
+saved: I said duck. I said it first.
+thanks: I had it in hand. Thank you.
+down: No. I disagree. Get up.
+down: We're not finished talking, you.
+kill: No further questions.
+kill: I win.
+Heavy Blow: Wrong.
+Cleave: Wrong, wrong and wrong.
+Shatter: Let me break that down for you.
+Rally: On your feet. I'm about to be right.
+Sunder: Let me stop you there.
+Execute: Last word. Mine.
+Execute: And another thing.
+Onrush: I'm not done.
+Payback: I beg your pardon? No, you beg mine.
+boss: Big doesn't mean right.
+boss: Somebody's about to be told.
+evolve: I've thought of a better argument.
+evolve: I was right before. Now I'm righter.
+camp: That log's mine. Don't start.
+camp: I'm not arguing. I'm explaining.
+camp: Who put the fire there? It's wrong.
+find: I saw it first. Ask anyone.
+find: Of course it's mine. Look at it.
+duo_call: You. Agree with me, quickly.
+duo_answer: Fine. But it was my idea.
+found: I said sorry. I may do it again.
+found: You may be right. ...I hated that.
+@Linnet
+low: HELP. (See other side.)
+low: Running out of me.
+low: [draws herself, lying down]
+crit: Ta-da.
+crit: Loud enough?
+crit: [draws a star]
+one: Smudged it.
+one: Spelling mistake.
+one: [rubs it out]
+saved: Stay. I'm not done.
+saved: Not today.
+thanks: [draws a heart. Crosses it out.]
+down: NO.
+down: [drops the chalk]
+kill: Sorry. Not very.
+kill: [crosses it off]
+Mend: Hold still. Chalky hands.
+Smite: Shoo.
+Circle: Everyone. Closer.
+Ward: Wear this.
+Sanctuary: Quiet, please.
+Revival: Up. All of you. Up.
+Revival: [rings the bell, once]
+Daybreak: Morning!
+Vigil: Saw that.
+boss: [draws it. Runs out of slate.]
+boss: Nobody said BIG.
+evolve: New verse.
+evolve: Watch this. (Please.)
+camp: Go on. I'm a good listener.
+camp: I'd sing. Give me a year.
+camp: Supper? I'll ring.
+find: Is it a voice? No. A spoon.
+find: Ooh.
+duo_call: [points at you. Nods.]
+duo_answer: [rolls up her sleeves]
+found: Oh! I said that out loud.
+found: La. La. Sorry. I just like it.
+@Cobb
+low: I know what this is. It's bad.
+low: Nobody touch me. I'm a doctor.
+low: I've told people off for less blood.
+crit: Take two of those.
+crit: That'll sting. Good.
+crit: Fit as a fiddle. Was.
+one: Not a word.
+one: Who moved it? Who MOVED it?
+one: My hand slipped. It never slips.
+saved: You're welcome. Stop bleeding.
+saved: That's twice. I'm keeping a bill.
+thanks: Hmph. Sloppy work. Thank you.
+down: Up! I didn't say you could lie down.
+down: Don't you dare. I'd just fixed that.
+kill: Next!
+kill: Couldn't be saved. Didn't try.
+Mend: Hold still. Stop helping.
+Smite: This won't hurt me a bit.
+Circle: One at a time. Fine. All of you.
+Ward: Don't pick at it.
+Sanctuary: Visiting hours are over.
+Revival: Dead? I'll be the judge of that.
+Revival: Nobody goes till I've had my tea.
+Daybreak: Curtains open. You lot, lie down.
+Vigil: Got it. Got it! I said I've got it.
+boss: Open wide. No. Don't.
+boss: I'll need a bigger bandage. For us.
+evolve: New treatment. You can go first.
+evolve: I read up on it. It said don't.
+camp: Show me. No, the other leg.
+camp: Soup isn't medicine. Eat it.
+camp: Who's been walking on that?
+find: Don't lick it.
+find: It's clean. I checked. It wasn't.
+duo_call: You! Make yourself useful.
+duo_answer: If I must. Don't improvise.
+found: Take your time. No, really. I can wait.
+found: How are we feeling? I'm listening.
+@Otto
+low: Still here.
+low: Door's dented. Door holds.
+low: I've stood through worse weather.
+crit: Closed.
+crit: That's the door, that is.
+crit: Not through here.
+one: Hm. Hinges.
+one: I was guarding that bit.
+one: Missed. No matter. I'm staying.
+saved: Stand behind the door.
+saved: That's what I'm for.
+thanks: Ta. Back to it.
+down: One down. I'll stand here, then.
+down: Nobody gets past to them.
+kill: Moved along.
+kill: Visit's over.
+Shield Bash: Knock, knock.
+Taunt: Oi. The gate's over here.
+Bulwark: Shut. Barred. Good.
+Slam: Mind the doors.
+Hold the Line: Nobody in. Nobody out.
+Bastion: This is my place. Come and ask.
+Bastion: Forty years I've done this.
+Grit: Bit of oil. Good as new.
+Step In: Not that one. Me.
+boss: State your business.
+boss: You'll not fit. Try anyway.
+evolve: New hinge.
+evolve: Had a think. Took a while.
+camp: I'll take first watch. And the rest.
+camp: Good spot. Somebody should stand in it.
+camp: Who left that gate open?
+find: Lost property. Sign here.
+find: It had a place, once. Look. A mark.
+duo_call: You. Through here. With me.
+duo_answer: Right behind you. In front, I mean.
+found: Got my place. It moves about a bit.
+found: This is the spot. Wherever you lot are.
+@Nell
+low: I'm fine. I'm not fine. I'm fine.
+low: Is that mine? Don't tell me.
+low: Please stop. I'm not moving, though.
+crit: I had my eyes shut!
+crit: Did I do that? Did I?
+crit: Oh! That was ME.
+one: There was a moth!
+one: It looked at me!
+one: I flinched. Everyone saw.
+saved: Got you. I'm shaking, but I've got you.
+saved: Stay behind me. Stay close, please.
+thanks: Oh, thank goodness. Don't go away.
+down: Don't leave me with them!
+down: No no no. Get up. I'll stand here. Up!
+kill: Is it gone? Check. Check again.
+kill: It's stopped moving. Why haven't I?
+Shield Bash: Go away!
+Taunt: Hit me! I can't believe I said that.
+Bulwark: Big shield. Small Nell.
+Slam: SPIDER!
+Hold the Line: Everyone hold hands. No? Shields, then.
+Bastion: I'm scared. So what? So WHAT?
+Bastion: Nobody else gets hurt. Nobody.
+Grit: Breathe, Nell. In. Out. Hit.
+Step In: Eep. Got it.
+boss: Oh no. Oh no. Behind me, everyone.
+boss: Nothing's bigger than me. That is.
+evolve: I practised. With my eyes open!
+evolve: What if I stood even MORE in front?
+camp: What was that? Oh. The fire.
+camp: Is anyone else not sleeping?
+camp: I'll sit where I can see everything.
+find: Is it safe? You touch it.
+find: Oh, it's pretty. What does it DO?
+duo_call: Come with me? Please? Now?
+duo_answer: Together. Yes. I like together.
+found: Still scared. Still in front. Ha!
+found: I gave mine away. I'm managing.
+@Kit
+low: I've been lost worse than this.
+low: Which way's up? Nobody tell me.
+low: Not ideal! Keep smiling!
+crit: Straight there! For once!
+crit: And I wasn't even looking!
+crit: Bullseye! Whose bull was it?
+one: That was north. Wasn't it?
+one: It'll come round. Give it a minute.
+one: I was aiming at its feelings.
+saved: Short cut! You're welcome!
+saved: This way! Behind the big one!
+thanks: Knew you'd find me!
+down: Hey. Hey! Wrong way. Come back.
+down: Stay put. I'll find you. I will.
+kill: And that's a landmark.
+kill: Left at the flat one, then.
+Aimed Shot: There. No. THERE.
+Pinning Shot: You are here.
+Arrow Rain: One of these is right!
+Quarry: That one! Everybody follow that one!
+Piercing Shot: Straight on till it stops!
+Skyfall: I shot them all UP. They come down!
+Skyfall: Every way at once!
+Steady: Wait. Got it. Nearly. Got it.
+Follow Shot: Me too!
+boss: I've found something! It's bad!
+boss: That's not on my map. Nothing is.
+evolve: New route! It's longer!
+evolve: What if the arrow got lost on purpose?
+camp: We're here! Where's here?
+camp: I know exactly where we are. Outside.
+camp: See? I said there'd be a camp. Once.
+find: I meant to find that!
+find: Look! It was just lying there. Like us!
+duo_call: Follow me! Or I'll follow you!
+duo_answer: Ooh, yes! Which way?
+found: That way's home. So we go the other.
+found: I know where north is! It's dull!
+@Amos
+low: A third of me left. Rounding up.
+low: That's four holes. I came with none.
+low: I can count what's left. That's bad.
+crit: One. That's all it took.
+crit: Mark it down.
+crit: I'll count that one twice.
+one: That arrow doesn't count.
+one: Nineteen good ones. And that.
+one: Start again. From one.
+saved: That's everybody. Good.
+saved: Not on my count.
+thanks: I owe you one. I'll remember. One.
+down: We're one short. We're one short.
+down: Stay where I can count you.
+kill: That's one. It's always one.
+kill: One fewer.
+Aimed Shot: Breathe. Two. Three.
+Pinning Shot: Stay. I'm counting.
+Arrow Rain: Forty. Give or take forty.
+Quarry: That one first.
+Piercing Shot: Two for one. I'll put down one.
+Skyfall: Every arrow I ever lost.
+Skyfall: Don't ask me how many.
+Steady: On three. Or four.
+Follow Shot: And one more.
+boss: One. It just counts as more.
+boss: Eighteen arrows. Bring it here.
+evolve: I've worked it out. On my fingers.
+evolve: Same arrow. Better sums.
+camp: All here. I counted. I counted twice.
+camp: How many nights is that? Anyone?
+camp: Nine thousand and six steps today.
+find: One. A good one.
+find: That's not on my list. It is now.
+duo_call: On my count. One...
+duo_answer: That makes two of us.
+found: She's home. I counted her steps in.
+found: Fifty-one. Fifty-two. I've got this.
