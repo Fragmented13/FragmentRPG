@@ -32,12 +32,13 @@ public final class Clips {
     public static final String FILE = "rpg/clips.json", HEROES = "rpg/heroes.json", TIMES = "rpg/clip_times.json";
 
     /**
-     * One clip. ms: how long one pass lasts (0: not measured). contact: how long after its start its blow lands, its shot
+     * One clip. ms: how long one pass lasts (0: not measured; the shortest, where the client picks among variants, and longest
+     * the longest of them). contact: how long after its start its blow lands, its shot
      * leaves or its head is thrown back (0: it has no such moment). loops: it plays on until something else plays. moving:
      * the legs run under it. still: how long the striking part stands still before its stroke. holds: a loop that reads as
      * one held pose.
      */
-    public record Clip(String name, int ms, int contact, boolean loops, boolean moving, int still, boolean holds) {
+    public record Clip(String name, int ms, int longest, int contact, boolean loops, boolean moving, int still, boolean holds) {
         /** Plays nothing: clips.json's "" for a beat where a body keeps doing what it does. */
         public boolean none() {
             return name.isEmpty();
@@ -78,7 +79,7 @@ public final class Clips {
         }
         for (Map.Entry<String, JsonElement> e : measured.getAsJsonObject("clips").entrySet()) {
             JsonObject o = e.getValue().getAsJsonObject();
-            times.put(e.getKey(), new Clip(e.getKey(), Json.whole(o, "ms", 0), Json.whole(o, "contact", 0), Json.flag(o, "loops", false),
+            times.put(e.getKey(), new Clip(e.getKey(), Json.whole(o, "ms", 0), Json.whole(o, "longest", Json.whole(o, "ms", 0)), Json.whole(o, "contact", 0), Json.flag(o, "loops", false),
                     Json.flag(o, "moving", false), Json.whole(o, "still", 0), Json.flag(o, "holds", false)));
         }
     }
@@ -187,7 +188,7 @@ public final class Clips {
     /** A clip by the name clips.json gives it, as this unit plays it: what was measured of it, or its name alone. */
     public Clip named(Unit u, String name) {
         Clip c = name.contains(":") ? times.get(name) : times.get(kit(u).model + "/" + name);
-        return c != null ? new Clip(name, c.ms, c.contact, c.loops, c.moving, c.still, c.holds) : new Clip(name, 0, 0, false, false, 0, false);
+        return c != null ? new Clip(name, c.ms, c.longest, c.contact, c.loops, c.moving, c.still, c.holds) : new Clip(name, 0, 0, 0, false, false, 0, false);
     }
 
     /** What was measured of a clip by its key in clip_times.json (Set:Clip or Model/Clip), or null. */

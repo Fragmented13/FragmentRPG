@@ -30,6 +30,9 @@ final class Bodies {
     /** A pose does not come back for less than this before the next clip, ms: it would only flicker. */
     static final int FLICKER = 150;
 
+    /** A pose is taken up this long before the clip it follows is over, ms: two ticks, so that no frame between shows the idle. */
+    static final int LAP = 66;
+
     /** The roles a unit's own action plays: the wound-up blow is on its way once one of them starts. */
     private static final Set<String> OWN = Set.of("windup", "cast", "attack", "release");
 
@@ -154,7 +157,7 @@ final class Bodies {
         Clips.Clip k = clips.named(c.unit, c.text);
         if ("told".equals(b.pose) && OWN.contains(c.what)) b.spent = true;      // the blow it was wound up for
         b.loop = k.loops() ? k.name() : null;
-        b.busy = c.at + (k.loops() && c.lasts > 0 ? c.lasts : k.ms());
+        b.busy = c.at + (!k.loops() ? Math.max(0, k.ms() - LAP) : c.lasts > 0 ? c.lasts : k.ms());
         boolean held = b.pose != null && held(c.unit, b);
         b.due = b.pose == null || b.spent || held ? -1 : b.busy;
         if (k.loops() && !held && b.due < 0) b.leave = b.busy;
@@ -199,11 +202,5 @@ final class Bodies {
 
     private static Cue cue(int at, String role, Unit u, String clip) {
         return new Cue(at, Cue.Kind.CLIP, role, u, null, 0, Double.NaN, Double.NaN, clip, null);
-    }
-
-    /** What a unit's body holds now: the role of its pose, or null. For the idles between turns. */
-    String held(Unit u) {
-        Body b = bodies.get(u);
-        return b == null || b.down ? null : b.pose;
     }
 }

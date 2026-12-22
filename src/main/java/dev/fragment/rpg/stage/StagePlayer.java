@@ -231,11 +231,6 @@ public final class StagePlayer implements FightLog {
         this.bodies = new Bodies(clips, actions.small("fresh", 1));
     }
 
-    /** What every body holds between its blows, for the world side's idles. */
-    Bodies bodies() {
-        return bodies;
-    }
-
     /** The units of the fight, once it is built, so that the first bars start from the right numbers. */
     public void watch(List<Unit> party, List<Unit> foes) {
         this.party = List.copyOf(party);
