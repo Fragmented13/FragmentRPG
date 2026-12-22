@@ -675,6 +675,421 @@ def mage_knots():
     eq("5 health paid: a shield of 10", (s.hurt(), s.p[0].shield), ([5], 10.0))
 
 
+# ---- the Warrior
+
+@check
+def rally():
+    s = Scene("Warrior Tank", "f").cast(0, "Rally").cast(1, "Strike", 0, 5, (6, 2)).cast(0, "Strike", 0, 5, (6, 1))
+    eq("a d6 on each one's rolls (5 and 2 hits, 5 and 1 grazes)", s.lost(), [150])
+    s.turn("p0").cast(0, "Strike", 0, 6, (6, 1)).turn("p0").cast(0, "Strike", 0, 6)
+    eq("his two turns: this one and the next", s.lost(), [150 + 100 + 50])
+    s.turn("p1").turn("p1").cast(1, "Strike", 0, 6, (6, 1)).turn("p1").cast(1, "Strike", 0, 6)
+    eq("two of its own for another", s.lost(), [300 + 100 + 50])
+    s = Scene("Warrior Tank", "f")
+    s.e[0].intents = [[SK["Bite"], s.p[1]]]
+    eq("taken as the quick action", (G.quick(s.p[0], s.p, s.e, {"potions": 0}, False, s.f), s.p[0].mana), (True, 92.0))
+
+
+@check
+def avalanche():
+    s = Scene("Warrior", "f f b", "Avalanche")
+    s.e[0].hp = 100
+    s.cast(0, "Heavy Blow", 0, 10)
+    eq("the 90 left over strikes the rest of its rank", [e.hp for e in s.e], [0, 910, 1000])
+    s = Scene("Warrior", "f b b", "Avalanche")
+    s.e[0].hp, s.e[0].shield, s.e[0].shield_t = 100, 20.0, 2
+    s.cast(0, "Heavy Blow", 0, 10)
+    eq("nobody there: the whole rank behind; a shield counts against it", [e.hp for e in s.e], [0, 930, 930])
+    s = Scene("Warrior", "f f", "Avalanche").cast(0, "Heavy Blow", 0, 10)
+    eq("no kill: one heavier blow", s.lost(), [190, 0])
+
+
+@check
+def coiled_blow():
+    s = Scene("Warrior", "f", "Coiled Blow").cast(0, "Heavy Blow", 0, 10)
+    eq("rolled now, nothing dealt", (s.lost(), s.p[0].things[0].n), ([0], 10))
+    s.turn("p0")
+    eq("it climbs to 13 and falls", (s.lost(), s.p[0].things), ([210], []))
+    s = Scene("Warrior", "f", "Coiled Blow").cast(0, "Heavy Blow", 0, 2).turn("p0")
+    eq("a 5 would graze: he waits", (s.lost(), s.p[0].things[0].n), ([0], 5))
+    s.turn("p0")
+    eq("an 8 hits", s.lost(), [210])
+    s = Scene("Warrior", "f", "Coiled Blow").cast(0, "Heavy Blow", 0, 18).turn("p0")
+    eq("20 at the most, and that is a natural 20", s.lost(), [394])
+
+
+@check
+def rodeo():
+    s = Scene("Warrior Tank", "f b", "Rodeo").cast(0, "Heavy Blow", 1, 10).foe(1, "Shot", 1, 15, 5)
+    eq("into either rank; its next roll keeps the lower of two", (s.lost(), s.hurt()), ([0, 190], [0, 30]))
+    s = Scene("Warrior", "f", "Rodeo").cast(0, "Heavy Blow", 0, 2)
+    eq("a miss rides nobody", "clumsy" in s.e[0].worn, False)
+
+
+@check
+def whirlwind():
+    s = Scene("Warrior", "f f b", "Whirlwind").cast(0, "Cleave", None, 7, 9, 8)
+    eq("9 beats 7: again, on both ranks; 8 does not beat 9", s.lost(), [108, 108, 54])
+    s = Scene("Warrior", "f", "Whirlwind").cast(0, "Cleave", None, 7, 8, 9, 10, 11, 12)
+    eq("six at the most", s.lost(), [54 * 6])
+    s = Scene("Warrior", "f f", "Whirlwind")
+    s.p[0].flips = 1
+    s.cast(0, "Cleave", None, 8, 5, 3)
+    eq("a flip turns the 5 that would stop him into a 16", (s.lost(), s.p[0].flips), ([108, 108], 0))
+
+
+@check
+def red_harvest():
+    s = Scene("Warrior Tank", "f f", "Red Harvest").foe(0, "Bite", 1, 10).foe(1, "Bite", 0, 10, 10).cast(0, "Cleave", None, 10)
+    eq("each gives half its wound back to whom it hurt", (s.hurt(), s.lost()), ([25, 25], [90, 90]))
+    s.cast(0, "Cleave", None, 10)
+    eq("once", s.hurt(), [25, 25])
+    s = Scene("Warrior Tank", "f", "Red Harvest").foe(0, "Bite", 1, 10).cast(0, "Cleave", None, 4)
+    eq("a graze takes nothing", s.hurt(), [0, 50])
+
+
+@check
+def cross_cut():
+    s = Scene("Warrior", "f f f", "Cross Cut").cast(0, "Cleave", 1, 10, 10)
+    eq("both hit: the second is a crit; a neighbour each", s.lost(), [60, 150, 60])
+    s = Scene("Warrior", "f", "Cross Cut").cast(0, "Cleave", 0, 4, 10)
+    eq("a graze is no hit for this", s.lost(), [90])
+
+
+@check
+def clash():
+    def meet(*dice, foes="f", name="Bite"):
+        s = Scene("Warrior Tank", foes, "Clash")
+        s.e[0].intents = [[SK[name], s.p[1] if SK[name]["kind"] == "attack" else None]]
+        return s.cast(0, "Shatter", 0, *dice)
+    s = meet(10, 10)
+    eq("a tie is his: a crit", (s.lost(), "void" in s.e[0].worn), ([210], True))
+    s.foe(0, "Bite", 1)
+    eq("its move comes to nothing", s.hurt(), [0, 0])
+    s = meet(9, 10)
+    eq("lost: nothing", (s.lost(), "void" in s.e[0].worn), ([0], False))
+    eq("an enemy that shows no attack throws no die", meet(3, name="Howl").lost(), [210])
+    s = meet(12, 10, foes="F")
+    eq("a big one is only weaker", (s.e[0].topcut, "void" in s.e[0].worn), (0.7, False))
+    s = Scene("Warrior", "f", "Clash")
+    s.e[0].intents, s.p[0].flips = [[SK["Bite"], s.p[0]]], 1
+    s.cast(0, "Shatter", 0, 5, 14)
+    eq("he may turn his 5 to a 16 once he has seen its 14", (s.lost(), s.p[0].flips), ([210], 0))
+
+
+@check
+def broken_die():
+    s = Scene("Warrior", "f", "Broken Die").cast(0, "Shatter", 0, 10).foe(0, "Bite", 0, 20)
+    eq("1.3; a 20 on a cracked die is lost", (s.lost(), s.hurt()), ([130], [0]))
+    s.foe(0, "Bite", 0, 10).foe(0, "Bite", 0, 11)
+    eq("10 is read as ever; the third roll too", s.hurt(), [100])
+    s = Scene("Warrior", "F", "Broken Die").cast(0, "Shatter", 0, 10).foe(0, "Bite", 0, 20)
+    eq("a big one's grazes", s.hurt(), [25])
+
+
+@check
+def breaking_point():
+    s = Scene("Warrior Tank", "f", "Breaking Point")
+    M.lay(s.p[1], s.e[0], "burn", 2)
+    M.lay(s.p[1], s.e[0], "buffet", 2)
+    s.cast(0, "Shatter", 0, 10, (4, 1), 7, (4, 1), 7)
+    eq("two ills break, 0.65 each; what they were is over", (s.lost(), G.ills(s.e[0])), ([135 + 65 + 65], set()))
+    s = Scene("Warrior", "f", "Breaking Point").cast(0, "Shatter", 0, 12)
+    eq("none: its own Stagger stays", (s.lost(), s.e[0].stag), ([135], True))
+
+
+@check
+def war_banner():
+    s = Scene("Warrior Tank", "f", "War Banner").cast(0, "Rally").cast(1, "Strike", 0, 5, (6, 2)).turn("p0").cast(1, "Strike", 0, 5, (8, 2))
+    s.turn("p0").cast(1, "Strike", 0, 5, (10, 2)).turn("p0").cast(1, "Strike", 0, 5)
+    eq("a d6, a d8, a d10, and it is over", (s.lost(), s.p[0].things), ([350], []))
+
+
+@check
+def battle_cry():
+    s = Scene("Warrior Tank Mage", "f", "Battle Cry").cast(0, "Rally", None, 10, 10)
+    eq("every other one strikes, for 0.6", s.lost(), [60 + 36])
+
+
+@check
+def one_die():
+    s = Scene("Warrior Tank", "f", "One Die").cast(0, "Rally", None, 4, 20)
+    eq("the better of two lies open", G.things(s.p, "die")[0].n, 20)
+    s.cast(1, "Strike", 0).cast(1, "Strike", 0, 10)
+    eq("each may take it once", s.lost(), [188 + 100])
+    s.turn("p0").turn("p0")
+    eq("till his next turn is over", G.things(s.p, "die"), [])
+
+
+@check
+def thunderclap():
+    s = Scene("Warrior Mage", "f f b b", "Thunderclap")
+    M.lay(s.p[1], s.e[2], "burn", 2)
+    s.cast(0, "Sunder", 0, 12)
+    eq("it leaps to the burning one", s.lost(), [150, 0, 80, 0])
+    eq("the rider on both; the leap reacts: the Burn runs over its rank", ([e.buffet for e in s.e], [e.burn_t for e in s.e]), ([2, 0, 2, 0], [0, 0, 2, 2]))
+    s = Scene("Warrior Mage", "f f", "Thunderclap")
+    M.lay(s.p[1], s.e[1], "chill", 2)
+    s.cast(0, "Sunder", 0, 2)
+    eq("a miss leaps all the same (and misses there)", s.lost(), [0, 0])
+
+
+@check
+def stolen_thunder():
+    s = Scene("Warrior Tank", "f", "Stolen Thunder")
+    s.e[0].intents = [[SK["Heavy Swing"], s.p[1]]]
+    s.cast(0, "Sunder", 0, 10).foe(0, "Heavy Swing", 1, 10)
+    eq("1.1, and it is left with bare hands", (s.lost(), s.hurt()), ([110], [0, 25]))
+    s.dice(10)
+    eq("its move is his quick action, free", (G.quick(s.p[0], s.p, s.e, {"potions": 0}, False, s.f), s.p[0].mana, s.done().lost()), (True, 90.0, [270]))
+    s = Scene("Warrior Tank", "f b", "Stolen Thunder")
+    for name, want in (("Shot", (1.2, "thrown", "one", None)), ("Sweep", (0.9, "thrown", "all", "front")), ("Volley", (0.7, "thrown", "all", "rank")),
+                       ("Burst", (0.8, "thrown", "all", "both")), ("Bite", (1.0, None, "one", None))):
+        x = G.loot(SK[name])
+        eq("a stolen %s" % name, (x["mult"], x["reach"], x["target"], x["area"]), want)
+    s.p[1].hp = 20
+    s.p[0].gn["loot"] = G.loot(SK["Dark Mend"])
+    G.quick(s.p[0], s.p, s.e, {"potions": 0}, False, s.f)
+    eq("a Dark Mend mends the most hurt by 1.6 x Power", s.p[1].hp, 180)
+    s = Scene("Warrior Tank", "F", "Stolen Thunder")
+    s.e[0].intents = [[SK["Crush"], s.p[1]]]
+    s.cast(0, "Sunder", 0, 10).foe(0, "Crush", 1, 10)
+    eq("a big one keeps it, at 0.7", s.hurt(), [0, 70])
+
+
+@check
+def crackplate():
+    s = Scene("Warrior", "f", "Crackplate").cast(0, "Sunder", 0, 10).cast(0, "Strike", 0, 4)
+    eq("its Armour is 3 lower: a 4 hits", s.lost(), [260])
+    s.foe(0, "Bite", 0, 7)
+    eq("his is 1 higher: a 7 grazes", s.hurt(), [25])
+    s.cast(0, "Sunder", 0, 10).cast(0, "Sunder", 0, 10)
+    eq("two plates; then a Buffet", (s.e[0].gn["bared"], s.e[0].buffet), (6, 2))
+
+
+@check
+def trophy():
+    s = Scene("Warrior", "f f", "Trophy")
+    s.e[0].hp = 10
+    s.cast(0, "Execute", 0, 10)
+    eq("he takes its trick", (s.p[0].grown["trophy"], s.lost(1)), ("Trork Warrior", [0]))
+    s = Scene("Warrior", "f", "Zombie")
+    s.p[0].hp = 30
+    s.foe(0, "Bite", 0, 10)
+    eq("the Zombie's: once left at 1", s.p[0].hp, 1)
+    s.foe(0, "Bite", 0, 10)
+    eq("once", s.p[0].hp, 0)
+    s = Scene("Warrior", "f f", "Ghoul").cast(0, "Strike", 0, 10).cast(0, "Strike", 1, 10).foe(0, "Heavy Swing", 0, 10)
+    eq("the Ghoul's: the first he hits strikes with bare hands", (s.hurt(), "bare" in s.e[1].worn), ([25], False))
+    s = Scene("Warrior", "f", "Wolf").turn("p0").cast(0, "Strike", 0, 3, 10).turn("p0").cast(0, "Strike", 0, 3, 10).turn("p0").cast(0, "Strike", 0, 3)
+    eq("the Wolf's: two turns of the higher die", s.lost(), [250])
+    s = Scene("Warrior", "f", "Trork Warrior").turn("p0").cast(0, "Strike", 0, 3, 10).foe(0, "Bite", 0, 3, 10)
+    eq("the Trork Warrior's: his rolls and blows at him", (s.lost(), s.hurt()), ([100], [50]))
+    s.turn("p0").turn("p0").foe(0, "Bite", 0, 3, 10)
+    eq("for two turns (a 3, and his Payback)", s.hurt(), [75])
+    s = Scene("Warrior", "f b", "Skeleton Archer").cast(0, "Strike", 1, 10)
+    eq("the Archer's: his Strike reaches any rank", s.lost(), [0, 100])
+    s = Scene("Warrior Tank", "f", "Trork Doctor Witch").turn("p0")
+    eq("the Witch's: a d4 for the band", [p.d4_owed for p in s.p], [True, True])
+    s = Scene("Warrior", "f b", "Aberrant Brute").foe(0, "Bite", 0, 10).foe(0, "Bite", 0, 10).foe(0, "Bite", 0, 10, 10)
+    eq("the Brute's: the third hit bursts", s.lost(), [80, 80])
+    s = Scene("Warrior", "f", "Trork Chieftain").turn("p0")
+    s.cast(0, "Strike", 0, 3)
+    s.p[0].hp = 99
+    s.turn("p0").cast(0, "Strike", 0, 3, 10)
+    eq("the Chieftain's: under half his health", s.lost(), [150])
+
+
+@check
+def old_wounds():
+    s = Scene("Warrior Tank", "f", "Old Wounds").turn("p0").cast(1, "Strike", 0, 10).turn("p0").cast(0, "Execute", 0, 10)
+    eq("2.8 and 0.4 of what it lost since his last turn began", s.lost(), [100 + 280 + 40])
+    s.turn("p0").turn("p0").cast(0, "Execute", 0, 4)
+    eq("nothing since: nothing opens", s.lost(), [420 + 140])
+
+
+@check
+def dread():
+    s = Scene("Warrior", "f f b F", "Dread")
+    s.e[0].hp = 10
+    s.cast(0, "Execute", 0, 10, 5, 6)
+    eq("a 5 runs, a 6 stays, a big one staggers", ([e.hp for e in s.e], s.e[1].gone, s.e[3].stag), ([0, 0, 1000, 1000], True, True))
+
+
+@check
+def painted_die():
+    s = Scene("Warrior", "f f b", "Painted Die:1").cast(0, "Heavy Blow", 0, 5)
+    eq("a 5 bursts the ground, a quarter of a full hit", s.lost(), [90 + 45, 45, 0])
+    s = Scene("Warrior", "f f", "Painted Die:1").cast(0, "Heavy Blow", 0, 1)
+    eq("a miss too", s.lost(), [45, 45])
+    s = Scene("Warrior", "f", "Painted Die:1").cast(0, "Heavy Blow", 0, 15)
+    eq("a high die does nothing, yet", s.e[0].stag, False)
+    s = Scene("Warrior", "f", "Painted Die:2").cast(0, "Heavy Blow", 0, 15)
+    eq("from step 2 it staggers", s.e[0].stag, True)
+    s = Scene("Warrior", "f", "Painted Die:3").cast(0, "Heavy Blow", 0, 10)
+    eq("from step 3 one between gives its mana back", s.p[0].mana, 100.0)
+
+
+@check
+def torn_ground():
+    s = Scene("Warrior", "f f b b", "Torn Ground:1").cast(0, "Cleave", None, 10)
+    eq("a stone at one behind", s.lost(), [90, 90, 45, 0])
+    s = Scene("Warrior", "f f b b", "Torn Ground:2").cast(0, "Cleave", None, 12)
+    eq("at the whole rank", (s.lost(), s.e[2].stag), ([90, 90, 45, 45], False))
+    s = Scene("Warrior", "f b b", "Torn Ground:3").cast(0, "Cleave", None, 12)
+    eq("they stagger where the die alone meets the Ward", [e.stag for e in s.e], [False, True, True])
+    s = Scene("Warrior", "f f", "Torn Ground:1").cast(0, "Cleave", None, 10)
+    eq("nobody behind: one more on the first", s.lost(), [135, 90])
+    s = Scene("Warrior Tank", "f b", "Torn Ground:1, Red Harvest").foe(1, "Shot", 1, 10).cast(0, "Cleave", None, 10)
+    eq("a stone harvests too", (s.hurt(), s.lost()), ([0, 30], [90, 45]))
+    s = Scene("Warrior", "f b b", "Torn Ground:1, Cross Cut").cast(0, "Cleave", 0, 10, 10)
+    eq("Cross Cut: half of each swing", s.lost(), [150, 30 + 45, 0])
+    s = Scene("Warrior", "f b b", "Torn Ground:3, Cross Cut").cast(0, "Cleave", 0, 10, 12)
+    eq("... on the rank, and it staggers", (s.lost(), [e.stag for e in s.e]), ([150, 75, 75], [False, True, True]))
+
+
+@check
+def aftershock():
+    s = Scene("Warrior", "f f", "Aftershock:1").cast(0, "Shatter", 0, 10).turn("p0", 10).turn("p0")
+    eq("again next turn, for half", s.lost(), [195, 0])
+    s = Scene("Warrior", "f f", "Aftershock:2").cast(0, "Shatter", 0, 10).turn("p0", 10)
+    eq("its neighbour as well", s.lost(), [195, 65])
+    s = Scene("Warrior", "f f", "Aftershock:3").cast(0, "Shatter", 0, 10).turn("p0", 10).turn("p0", 10).turn("p0", 4).turn("p0")
+    eq("for as long as it hits", s.lost(), [130 + 65 + 65 + 33, 65 + 65 + 33])
+    s = Scene("Warrior", "f", "Aftershock:1, Broken Die").cast(0, "Shatter", 0, 10).foe(0, "Bite", 0, 15).turn("p0", 10)
+    eq("it cracks the die again", s.e[0].worn["cracked"]["x"], 2)
+
+
+@check
+def tag_team():
+    def chilled(step):
+        s = Scene("Warrior Mage", "f", "Tag Team:%d" % step)
+        M.lay(s.p[1], s.e[0], "chill", 2)
+        return s.cast(0, "Shatter", 0, 10)
+    s = chilled(1)
+    eq("an Icebreak costs nothing", (s.lost(), s.p[0].mana, s.e[0].chill, s.p[1].gn.get("owed")), ([195], 100.0, 0, None))
+    eq("who chilled it has a d6", chilled(2).p[1].gn.get("owed"), [6])
+    eq("the Chill stays", chilled(3).e[0].chill, 2)
+    s = Scene("Warrior Tank", "f", "Tag Team:3")
+    s.e[0].stag, s.e[0].stag_by = True, 1
+    s.cast(0, "Sunder", 0, 12)
+    eq("a Topple that keeps the Stagger", (s.e[0].skip, s.e[0].stag), (1, True))
+    s.e[0].skip = 0
+    s.cast(0, "Sunder", 0, 12, (4, 1))
+    eq("not twice before it has acted", s.e[0].skip, 0)
+
+
+@check
+def never_twice():
+    s = Scene("Warrior", "f", "Never Twice:1").cast(0, "Strike", 0, 1).cast(0, "Strike", 0, 3)
+    eq("a missed 1 turns 1, 2 and 3 to gold: a 3 crits", (s.p[0].gold, s.lost()), ([1, 2, 3], [150]))
+    s.cast(0, "Strike", 0, 5)
+    eq("a graze turns nothing, yet", s.p[0].gold, [1, 2, 3])
+    s = Scene("Warrior", "f", "Never Twice:2").cast(0, "Strike", 0, 5).cast(0, "Strike", 0, 2)
+    eq("from step 2 its own face", (s.p[0].gold), [5, 1, 2, 3])
+    s.p[0].gold = [1, 2, 3, 4, 5, 6]
+    s.e[0].armour = 20
+    s.cast(0, "Strike", 0, 9)
+    eq("six at the most", s.p[0].gold, [4, 5, 6, 8, 9, 10])
+    G.fight_starts(s.f)
+    eq("gone with the fight", s.p[0].gold, [])
+    s = Scene("Warrior", "f", "Never Twice:3")
+    s.p[0].gold = [7]
+    G.fight_starts(s.f)
+    eq("from step 3 it stays till a camp", s.p[0].gold, [7])
+
+
+@check
+def crowd_pleaser():
+    s = Scene("Warrior Tank", "f", "Crowd Pleaser:1").cast(0, "Strike", 0, 20)
+    eq("each ally adds a d4", (s.p[0].d4_owed, s.p[1].d4_owed, s.p[0].sigc), (False, True, 0))
+    s = Scene("Warrior Tank", "f", "Crowd Pleaser:2").cast(0, "Strike", 0, 20)
+    eq("a quarter of a Signature", s.p[0].sigc, 25)
+    s = Scene("Warrior Tank", "f f", "Crowd Pleaser:3")
+    s.e[0].hp = 10
+    s.cast(0, "Strike", 0, 10)
+    eq("a kill counts", (s.p[0].sigc, s.p[1].d4_owed), (25, True))
+    s = Scene("Warrior Tank", "f f", "Crowd Pleaser:3")
+    s.e[0].hp = 10
+    s.cast(0, "Strike", 0, 20)
+    eq("a crit that kills counts once", s.p[0].sigc, 25)
+
+
+@check
+def riposte():
+    s = Scene("Warrior Tank", "f", "").foe(0, "Bite", 1, 4)
+    eq("today nobody answers for a neighbour", s.lost(), [0])
+    s = Scene("Warrior Tank", "f", "Riposte:1").foe(0, "Bite", 1, 4, 10).foe(0, "Bite", 0, 4, 4)
+    eq("Payback for a neighbour, once a round", s.lost(), [100])
+    s = Scene("Warrior Tank", "f b", "Riposte:2").foe(0, "Bite", 1, 4, 10).foe(0, "Bite", 0, 4, 4, 10).foe(0, "Bite", 0, 4)
+    eq("twice a round", s.lost(), [200, 0])
+    s.round().foe(1, "Shot", 0, 4, 4)
+    eq("not into the back rank", s.lost(), [200, 0])
+    s = Scene("Warrior Tank", "f b", "Riposte:3").foe(1, "Shot", 0, 4, 4, 10)
+    eq("until step 3", s.lost(), [0, 100])
+
+
+@check
+def hot_blood():
+    for step, kills, more in ((1, 1, 0), (2, 1, 1), (3, 2, 2)):
+        s = Scene("Warrior", "f f f", "Hot Blood:%d" % step)
+        u = s.p[0]
+        u.cp_max, u.cp_uses, got = 1, 0, 0
+        for i in range(2):
+            felled = u.gn.get("felled", 0)
+            if i < kills:
+                s.e[i].hp = 10
+            M._CLOCK[1] -= 1
+            s.cast(0, "Strike", i, 10)
+            got += G.more_actions(u, felled)
+        eq("an Onrush that fells, step %d: the use is back, so many actions more" % step, (u.cp_uses, got), (1, more))
+
+
+@check
+def last_straw():
+    no_slip = (1000, 999)
+
+    def low(step, hp, *dice, grow=""):
+        s = Scene("Warrior", "f", "Last Straw:%d%s" % (step, grow))
+        s.p[0].hp, s.p[0].mana = hp, 0
+        return s.foe(0, "Bite", 0, 10, *dice)
+    s = low(1, 120, no_slip, 10)
+    eq("brought under half he acts at once", (s.lost(), s.p[0].hp), ([100], 70))
+    s.p[0].hp, s.p[0].mana = 120, 0
+    s.foe(0, "Bite", 0, 10)
+    eq("once a fight", s.lost(), [100])
+    eq("not from under half", low(1, 90).lost(), [0])
+    s = low(2, 120, no_slip, 10)
+    eq("half of what it takes mends him", s.p[0].hp, 120)
+    s = low(3, 120, no_slip, 10)
+    s.p[0].hp, s.p[0].mana = 60, 0
+    s.foe(0, "Bite", 0, 10, no_slip, 10)
+    eq("once more under a fifth", (s.lost(), s.p[0].hp), ([200], 60))
+    s = low(1, 120, no_slip, 10, no_slip, 10, grow=", Unbroken")
+    eq("Unbroken: two actions (the Strike's mana pays for a Sunder)", s.lost(), [250])
+
+
+@check
+def one_two():
+    s = Scene("Warrior", "f", "One-Two:1").cast(0, "Heavy Blow", 0, 10).cast(0, "Strike", 0, 10, 10).cast(0, "Strike", 0, 10)
+    eq("a Strike after a spell swings twice", s.lost(), [180 + 100 + 50 + 100])
+    s = Scene("Warrior", "f", "One-Two:2").cast(0, "Strike", 0, 10).cast(0, "Cleave", None, 10)
+    eq("a spell after a Strike costs half", s.p[0].mana, 96.0)
+    s = Scene("Warrior", "f", "One-Two:3").cast(0, "Strike", 0, 10).cast(0, "Heavy Blow", 0, 10).cast(0, "Strike", 0, 10, 10)
+    s.cast(0, "Heavy Blow", 0, 10)
+    eq("the fourth beat crits", s.lost(), [100 + 180 + 150 + 270])
+
+
+@check
+def warrior_knots():
+    s = Scene("Warrior", "f f", "Counterweight, Avalanche")
+    s.e[0].hp = 100
+    s.foe(0, "Bite", 0, 4, 10)
+    eq("Payback is his Heavy Blow, in its form", [e.hp for e in s.e], [0, 910])
+    s = Scene("Warrior Tank", "f", "Pass It On, Never Twice:1").cast(0, "Strike", 0, 1).cast(1, "Strike", 0, 2)
+    eq("his gold faces crit for the band", s.lost(), [150])
+
+
 # ---- the content, and today's play
 
 def content_checks(classes):

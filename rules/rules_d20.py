@@ -1951,6 +1951,8 @@ def reaction(att, tgt, skl, kept=None):
             continue
         if name == "Topple" and kept is not None and kept < tgt.wardn + int(D["RIDER"]) - D["BONUS"]:
             continue
+        if name == "Topple" and D["GROWTH"] and "toppled" in tgt.worn:      # its Stagger was kept: once until it has acted
+            continue
         return name
     return None
 
@@ -3415,6 +3417,7 @@ def act(u, party, foes, rng, state, log, res, again=False):
         u.mana = min(u.max_mana, u.mana + K["GUARD_FLOW"] * u.flow)
         log and log("  %s guards" % u.name)
         if grown:
+            G.out_of_step(u)
             G.event(u, "guard", G.Blow(u, None), G.field(u, rng, log, res))
     elif kind == "power":
         u.cp_uses -= 1
@@ -3521,7 +3524,7 @@ def onrush(u, party, foes, state):
     if u.cp != "Onrush" or u.cp_uses <= 0 or not param(u, "ONRUSH") or u.numb > 0 or u.hp <= 0:
         return False
     live = [f for f in foes if f.hp > 0]
-    if not live or (u.surged and not any(f.big for f in live)):
+    if not live or (u.surged and not any(f.big for f in live) and not (D["GROWTH"] and G.own(u, "HOT_BLOOD"))):
         return False
     v, _, kind, s, tgt = choose_action(u, party, foes, state)
     if kind != "skill" or s["kind"] != "attack":

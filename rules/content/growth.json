@@ -7,6 +7,11 @@
    "fields": {"payoff": null},
    "rows": [
     {"when": "lands", "if": {"tgt_status": "burn"}, "do": [{"verb": "tick"}]}]
+  },
+  {
+   "spell": "Rally",
+   "change": "Quick: it takes the turn's quick action, not the turn. Each of the band adds a d6 to its attack rolls for two turns of its own, his two starting with this one. A second Rally starts the two turns again and adds no second die.",
+   "fields": {"kind": "rally", "quick": 99, "mult": 6, "turns": 2, "cost": 8}
   }
  ],
  "forms": [
@@ -158,7 +163,7 @@
    "base": "Black Hole",
    "line": "Drags their back rank to the front. They must walk back.",
    "rule": "1.2 x Magic to every enemy, one die, no Buffet. Then every enemy of the back rank, struck or grazed, is dragged into the front rank: blades reach it, and its next action is its walk back (the shown move waits). With nobody else in front there is no walk. A big enemy is not moved: it is Staggered if it is not steady.",
-   "fields": {"mult": 1.2, "kw": null, "payoff": null},
+   "fields": {"mult": 1.2, "kw": null},
    "rows": [
     {"when": "lands", "do": [{"verb": "pull", "big": [{"verb": "status", "s": "stagger", "turns": 1}]}]}]
   },
@@ -168,7 +173,7 @@
    "base": "Black Hole",
    "line": "Swallows whoever it leaves nearly dead.",
    "rule": "1.2 x Magic to every enemy, one die, no Buffet. Then every enemy it struck or grazed that is left under a quarter of its full health is gone at once; a Zombie does not stand back up. A big enemy is never swallowed: on a hit its next move does 0.7 of its damage.",
-   "fields": {"mult": 1.2, "kw": null, "payoff": null},
+   "fields": {"mult": 1.2, "kw": null},
    "rows": [
     {"when": "lands", "do": [{"verb": "swallow", "x": 0.25}]},
     {"when": "hit", "if": {"tgt_big": true}, "do": [{"verb": "skip"}]}]
@@ -179,7 +184,7 @@
    "base": "Black Hole",
    "line": "They float off the ground. No blade reaches you next turn.",
    "rule": "0.9 x Magic to every enemy, one die, no Buffet. Every enemy it struck or grazed floats until the end of its next turn: if the move it shows then is a blade's, that move is lost. Arrows and spells still come. A big enemy only stumbles: its next blade keeps the lower of two dice.",
-   "fields": {"mult": 0.9, "kw": null, "payoff": null},
+   "fields": {"mult": 0.9, "kw": null},
    "rows": [
     {"when": "lands", "do": [{"verb": "float"}]}]
   },
@@ -211,6 +216,181 @@
    "rule": "0.8 x Magic to every enemy, one die, Burn 2 turns, sure. Then she burns: until the end of her third next turn every spell she pays for lands a second time at once on whom it struck, in full, off the same die, whatever the face. Afterglow does not fire beside it. Shields are laid once.",
    "fields": {"mult": 0.8, "kw": "burn", "turns": 2, "chance": 1.0, "stance": "ablaze", "stance_t": 4},
    "rows": []
+  },
+  {
+   "id": "Avalanche",
+   "cls": "Warrior",
+   "base": "Heavy Blow",
+   "line": "What is left of a killing blow rolls over its whole rank.",
+   "rule": "One blow of 1.9 x Power on the front rank, one d20 against Armour; a quarter more on a buffeted enemy, as ever. If it fells its target, the rest (the damage as rolled, less the health and shield it had) strikes every other enemy of that rank for the whole rest, with no roll; if nobody else stands there, every enemy of the rank behind. It rolls once: whoever the rest fells sends nothing on. The rest lays nothing, sets off no reaction and takes no pip. A graze that kills rolls on too; a crit leaves more over. A Zombie that gets up stops it. A shield or a Guard counts against the rest as against a blow. A big enemy leaves nothing over until it falls: alone against one it is a slightly heavier Heavy Blow.",
+   "fields": {"mult": 1.9},
+   "rows": [
+    {"when": "kill", "do": [{"verb": "carry"}]}]
+  },
+  {
+   "id": "Coiled Blow",
+   "cls": "Warrior",
+   "base": "Heavy Blow",
+   "line": "Roll now, strike later. Each turn you wait, the die climbs.",
+   "rule": "He rolls his d20 now and it lies open over his head and on his plate; he may flip it now. At the start of his next turn, or of any later one, he may let the blow fall, before his quick action and beside his action: 2.1 x Power on one enemy of the front rank, named then, that die + 5 against its Armour, with the small dice that hold then. Each time a turn of his starts the die turns up by 3 faces, the first time too, to 20 at most; a die at 20 is a natural 20. Reasons for two dice count when he rolls, not later. One waits at a time, and Heavy Blow's key is dark until it has fallen. It is lost if he falls or the fight ends. Graze, crit, the quarter more on a buffeted enemy, shield and Guard (half; its lower die no longer matters) are read when it falls. A big enemy like any other.",
+   "fields": {"mult": 2.1, "coil": 3},
+   "rows": []
+  },
+  {
+   "id": "Rodeo",
+   "cls": "Warrior",
+   "base": "Heavy Blow",
+   "line": "Leap onto any enemy, in any rank. Its next blow is clumsy.",
+   "rule": "One blow of 1.9 x Power on any enemy of either rank: he leaps, so ranks and cover do not count, and for every other rule he never leaves his place. One d20 against Armour, a quarter more on a buffeted one. If it lands (a graze too) and the enemy still stands, it is Clumsy: its next roll keeps the lower of two dice, one more reason beside any others, and then it throws him off, unhurt. On a miss he slides off at once. It is no Stagger: storm does not topple it and it leaves nobody steady. A told blow he rides keeps the lower die too. A big enemy is ridden like any other.",
+   "fields": {"mult": 1.9, "reach": "thrown"},
+   "rows": [
+    {"when": "lands", "do": [{"verb": "status", "s": "clumsy", "turns": 1}]}]
+  },
+  {
+   "id": "Whirlwind",
+   "cls": "Warrior",
+   "base": "Cleave",
+   "line": "Spins again for as long as each die beats the last.",
+   "rule": "He spins: 0.54 x Power on every enemy of the front rank, one d20 read by each against its Armour. Then he rolls one die more: if it lies higher than the last, he spins again with it, and from the second spin on the blade reaches both ranks; if not, he stops and that die does nothing. 6 spins at most. A low first die is a good start. He may flip any of these dice, also the one that would stop him. Small dice are not compared. Each spin is a blow of its own for graze, crit, shield, Guard and a Zombie that gets up; what counts once a cast counts once, and a told blow loses two pips at most. A big enemy takes every spin: alone against one it is worth a plain Cleave.",
+   "fields": {"mult": 0.54, "area": "front", "spin": 6},
+   "rows": []
+  },
+  {
+   "id": "Red Harvest",
+   "cls": "Warrior",
+   "base": "Cleave",
+   "line": "Each enemy it hits gives back half its last wound.",
+   "rule": "0.9 x Power on the front rank, one d20 read by each against its Armour, as Cleave. Every enemy keeps its last wound: which hero it last hurt with a blow, and how much health that hero really lost, after shields (of a blow on several, the largest). Each enemy this blow hits or crits gives half of it back: that hero is mended, never past full; if it has fallen, the most hurt of the band. A wound is given back once, then forgotten; a newer one takes its place; a Burn's bite is none. A graze takes nothing back; an enemy the blow fells still gives. A shield or a Guard lessens the damage, not what comes back, and nothing that raises heals raises it. A big enemy's wounds are the largest: alone against a boss it is half a Cleave, half a mend.",
+   "fields": {"mult": 0.9},
+   "rows": [
+    {"when": "hit", "do": [{"verb": "reap", "x": 0.5}]}]
+  },
+  {
+   "id": "Cross Cut",
+   "cls": "Warrior",
+   "base": "Cleave",
+   "line": "Two swings cross on one enemy. If both hit, it is a crit.",
+   "rule": "He picks one enemy of the front rank. The first swing strikes it and its neighbour on one side, the second strikes it and its neighbour on the other side; with one neighbour the first takes both and the second the target alone; with none, both take the target alone. Each swing is 0.6 x Power with a d20 of its own, read by each it strikes against its Armour. If both hit the target, the second is a crit on it. A graze is no hit for this. If the first fells the target, the second swings at the next in line. Each swing is a blow of its own for shield and Guard; a told blow loses two pips at most. A big enemy takes both: this is the Cleave to bring to a boss.",
+   "fields": {"target": "one", "area": null, "mult": 0.6, "dice": 2, "spread": "sides", "splash": 1.0, "splash_to": "beside"},
+   "rows": [
+    {"when": "hit", "if": {"hit_before": true}, "do": [{"verb": "crit"}]}]
+  },
+  {
+   "id": "Clash",
+   "cls": "Warrior",
+   "base": "Shatter",
+   "line": "Your die against its die. Win: a crit, and its blow breaks.",
+   "rule": "One enemy of the front rank, and both roll: his d20 as for a blow at it, its d20 as for the attack it shows, each with its own reasons for two dice and its own small dice (a Chill takes a d4 off its die); a Stagger on either takes 5 off and is spent. The higher wins, a tie is his; Armour is not read. He may flip after seeing both. Win: 1.4 x Power as a crit, and the move it shows is gone: at its next turn it does nothing, then shows a new one. Lose: nothing happens to it, and its attack comes as shown, on a roll of its own. No graze, no Stagger. An enemy that shows no attack has no die to throw: he wins. A win breaks a told blow outright, whatever its pips. A win is a hit of earth: with an ally's Chill on it, an Icebreak (it is a crit already). Shield, Guard and resist lessen the damage, not the break. A big enemy is not stopped: its shown blow does 0.7.",
+   "fields": {"mult": 1.4, "kw": null, "against": "die"},
+   "rows": [
+    {"when": "hit", "do": [{"verb": "void"}]}]
+  },
+  {
+   "id": "Broken Die",
+   "cls": "Warrior",
+   "base": "Shatter",
+   "line": "Its die cracks: for two blows, its high rolls are lost.",
+   "rule": "1.3 x Power on one enemy of the front rank, one d20 against Armour. On a hit or a crit its die cracks, in place of Shatter's Stagger: for its next 2 attack rolls the faces 11 to 20 are blank. A roll that lies at 11 or more does nothing to anyone; 10 or less is read as ever. It counts rolls, not turns: a boss that acts twice uses both in one round. Cracked again, it starts at two. A lost roll is no miss: nothing answers it. The crack counts as an ill. A graze cracks nothing. An ally's Chill: Icebreak, as Shatter. Shield, Guard and resist lessen the damage, not the crack. A big enemy's blank face grazes instead of being lost, and so does any told blow's.",
+   "fields": {"mult": 1.3, "kw": null},
+   "rows": [
+    {"when": "hit", "do": [{"verb": "crack", "turns": 2}]}]
+  },
+  {
+   "id": "Breaking Point",
+   "cls": "Warrior",
+   "base": "Shatter",
+   "line": "Every ill on it breaks at once, each as a blow of its own.",
+   "rule": "First the blow: 1.35 x Power on one enemy of the front rank, one d20 against Armour, with Shatter's Stagger as its rider. If it lands (a graze too), every ill that was on the enemy before it ends, and each breaks as a blow of its own: 0.65 x Power, its own d20 against Armour, no element, no rider. Ills: Burn, Chill, Buffet, Stagger, Dazzle, Clumsy, a barb, a cracked die; each kind once, whoever laid it; what a Burn had left is lost. A miss breaks nothing. A Stagger this blow lays stays on. The first blow reacts as Shatter does, and that Chill still breaks; the breaking ills react with nothing. When the enemy falls, the rest are lost. Two pips at most. A big enemy the same, and it carries the most.",
+   "fields": {"mult": 1.35},
+   "rows": [
+    {"when": "lands", "if": {"tgt_status": "any"}, "do": [{"verb": "ills", "x": 0.65}]}]
+  },
+  {
+   "id": "War Banner",
+   "cls": "Warrior",
+   "base": "Rally",
+   "line": "A banner in the ground. The die it lends grows each turn.",
+   "rule": "Quick, 8 mana. He plants a banner between the band's ranks. It stands for three of his turns, this one counted. While it stands each of the band, himself too, adds one small die to every attack roll: a d6 until his next turn starts, a d8 until the one after, a d10 until the next. It cannot be struck and asks nothing more of him; if he falls, it falls. Only one stands: a second starts at the first die again. Buffet's, Chill's and a chant's d4 count beside it. The die lifts the roll, never the crit face. Big enemies: no difference.",
+   "fields": {"kind": "rally", "quick": 99, "mult": 0, "leaves": {"what": "banner", "turns": 3, "n": 6}},
+   "rows": []
+  },
+  {
+   "id": "Battle Cry",
+   "cls": "Warrior",
+   "base": "Rally",
+   "line": "Every other hero Strikes at once.",
+   "rule": "Quick, 8 mana. Each other hero who stands Strikes at once, in the round's order: its own Strike at an enemy it can reach (its player picks), its own d20, flips and crit faces, for 0.6 of the damage. It is free and not that hero's turn: no mana, no Signature charge, and nothing that lasts until its next turn ends. It is its next roll for whatever waits for one (a Stagger on it, an owed d4). Its rider counts (the Healer's light may dazzle); it sets off no reaction and no further free Strike. A hero who has lost its next action does not Strike; a numb one does. A told blow loses two pips at most to the whole cry. With no other hero standing it cannot be called. Big enemies: no difference.",
+   "fields": {"kind": "rally", "quick": 99, "mult": 0},
+   "rows": [
+    {"when": "whole", "do": [{"verb": "strike", "who": "allies", "x": 0.6}]}]
+  },
+  {
+   "id": "One Die",
+   "cls": "Warrior",
+   "base": "Rally",
+   "line": "Roll one die for the whole band. Anyone may use it.",
+   "rule": "Quick, 8 mana. He rolls two d20 in the open and the higher stays: the band's die. He may flip it now. Until the end of his next turn each of the band, himself too, may once take it for an attack roll in place of its own d20, and says so before rolling. It then stands alone: no second die, no flip; the user's + 5, small dice and crit faces count as ever, and a 20 is a natural 20 for everyone. A move on several reads it for all of them; a move of several dice uses it for the first. Whatever reads a face reads this one. Nobody has to use it. A second one replaces the first, and all may use the new one. It is gone if he falls. Big enemies: no difference.",
+   "fields": {"kind": "rally", "quick": 99, "mult": 0, "leaves": {"what": "die", "turns": 2, "n": 2}},
+   "rows": []
+  },
+  {
+   "id": "Thunderclap",
+   "cls": "Warrior",
+   "base": "Sunder",
+   "line": "Leaps on to every enemy with an ill on it, in any rank.",
+   "rule": "1.5 x Power on one enemy of the front rank, one d20 against Armour, Sunder's Buffet as its rider. In the same instant it leaps to every other enemy, in either rank, that had an ill on it before the blow (Burn, Chill, Buffet, Stagger, Dazzle, bleeding, a cracked die): 0.8 x Power, the same die against that one's own Armour, no cover, the rider read for each. It leaps even when the target is missed. Unlike a splash, each hit reacts as storm: a staggered enemy topples, a burning one spreads its Burn to its rank. Reactions are read when all the blows have landed, so a Burn that spreads now calls no further leap. A big enemy is struck or leapt to like any other; a lone one takes a plain Sunder.",
+   "fields": {"mult": 1.5, "splash": 0.533, "splash_to": "ill", "splash_kw": 1, "splash_reacts": 1},
+   "rows": []
+  },
+  {
+   "id": "Stolen Thunder",
+   "cls": "Warrior",
+   "base": "Sunder",
+   "line": "Take the blow it shows, and strike with it yourself.",
+   "rule": "1.1 x Power on one enemy of the front rank, one d20 against Armour, no Buffet. On a hit or a crit he takes the move it shows (the first of two). The enemy is left with bare hands: at its next turn a plain blow at the same target for half its Strike, then it shows a new move. The stolen move sits on Sunder's key until he uses it, steals another or the fight ends: quick, free, from this turn on. In his hands it does its own share of HIS Power, d20 against Armour, storm: a blow on one (Bite 1, Rend 1.4, Heavy Swing 1.6, Crush 2) on the front rank; Shot 1.2, Pounce 1 and Hex 1.2 (it also chills, two turns) on anyone, no lower die; Sweep 0.9 and Earthsplitter 1.4 on their front rank, Volley 0.7 on either rank, Burst 0.8 on all; a Howl or a Chant is a plain Rally; a Dark Mend mends the most hurt hero by 1.6 x his Power. New creatures follow the same rule unless their sheet says otherwise. A told blow is broken for its owner and lands at once when he uses it. A graze takes nothing; an enemy the blow fells leaves nothing. A big enemy keeps its blow, at 0.7, and he has the move all the same.",
+   "fields": {"mult": 1.1, "kw": null},
+   "rows": [
+    {"when": "hit", "do": [{"verb": "steal", "x": 0.5}]}]
+  },
+  {
+   "id": "Crackplate",
+   "cls": "Warrior",
+   "base": "Sunder",
+   "line": "Each hit breaks a plate off it, and you wear the plate.",
+   "rule": "1.6 x Power on one enemy of the front rank, one d20 against Armour. On a hit or a crit, in place of the Buffet, a plate comes off: its Armour is 3 lower and his own 1 higher until the fight ends, his also when the enemy falls. It counts from the next roll on, for every blade and arrow; Ward does not change. An enemy has 2 plates; once they are off, a hit lays Sunder's Buffet instead. He wears three at most. A natural 1 still misses. A graze breaks nothing; a crit breaks one. It reacts as Sunder does. Shield, Guard and resist lessen the damage, not the plate. A big enemy the same: it stands long enough to pay for it.",
+   "fields": {"mult": 1.6, "kw": null},
+   "rows": [
+    {"when": "hit", "do": [{"verb": "plate", "n": 3, "max": 2}]}]
+  },
+  {
+   "id": "Trophy",
+   "cls": "Warrior",
+   "base": "Execute",
+   "line": "Whoever it fells leaves you its trick, for the run.",
+   "rule": "2.6 x Power on one enemy of the front rank, one d20 against Armour. If it fells its target he wears that creature's trick from the next fight on, one at a time, until Execute fells another or the run ends. It works by itself. Zombie: the first blow that would fell him leaves him at 1. Ghoul: the first enemy he hits strikes its shown blow with bare hands. Wolf: on his first two turns his next roll keeps the higher of two dice. Trork Warrior: for his first two turns his rolls keep the higher of two, and so do blows at him. Skeleton Archer: his Strike reaches any rank. Witch: on his first turn the band adds a d4 to its next roll. Brute: the third hit on him bursts, 0.8 x Power on every enemy, one roll. Chieftain: under half health his next roll each turn keeps the higher of two. A big enemy falls only as its fight ends: against a lone boss this is a lighter Execute with the trick he brought.",
+   "fields": {"mult": 2.6},
+   "rows": [
+    {"when": "kill", "do": [{"verb": "trophy"}]}]
+  },
+  {
+   "id": "Old Wounds",
+   "cls": "Warrior",
+   "base": "Execute",
+   "line": "Every wound your band gave it this round opens again.",
+   "rule": "2.8 x Power on one enemy of the front rank, one d20 against Armour. Every enemy keeps a tally of the health it lost to anything of the band's (blows, spells, Burns, reactions, his own too) since the start of his last turn; in the first round, since the fight began. On a hit or a crit 0.4 of the tally is added to the damage, after the crit; on a graze half of that; a miss opens nothing. The tally is drawn on its bar as a paler stretch, so he sees what he will get. An Onrush's first blow is in the tally of its second. Shield and Guard count against the whole. What is over a kill is lost. Big enemies: no difference, and they are its target: the whole band strikes them in one round.",
+   "fields": {"mult": 2.8},
+   "rows": [
+    {"when": "lands", "do": [{"verb": "harm", "x": 0.4, "of": "round", "graze": 0.5}]}]
+  },
+  {
+   "id": "Dread",
+   "cls": "Warrior",
+   "base": "Execute",
+   "line": "When it fells one, the rest roll. A 5 or lower runs away.",
+   "rule": "Execute as it is today. When it fells an enemy, every other enemy that is no mini-boss and no boss rolls its d20 at once, for all to see: on a 1 to 5 it runs from the fight. It counts as beaten (the fight is won when nobody is left), but as nobody's kill: no row that waits for a kill or a fall fires, and a told blow it was winding up goes with it. On a 6 or more it stays, and does not roll again this fight. A mini-boss or a boss does not roll: it is Staggered, if it is not steady.",
+   "fields": {"mult": 3.2},
+   "rows": [
+    {"when": "kill", "do": [{"verb": "rout", "who": "others", "n": 5, "big": [{"verb": "status", "s": "stagger", "turns": 1}]}]}]
   }
  ],
  "cards": [
@@ -348,6 +528,135 @@
    "mods": [
     {"key": "OVERDRAW", "set": [1, 2, 3]}],
    "rows": []
+  },
+  {
+   "id": "Painted Die",
+   "cls": "Warrior",
+   "tag": "die",
+   "cap": 3,
+   "on": ["Heavy Blow"],
+   "steps": ["Heavy Blow, low die: the ground bursts", "High die: it Staggers", "A die between: its mana comes back"],
+   "rule": "Reads the die of every Heavy Blow as it lies after a flip. Step 1: on 1 to 7 the blade strikes the ground too, and every enemy of the target's rank, the target as well, takes a quarter of the blow's full hit with no roll, whatever the blow itself did. Step 2: on 15 to 20, if it hits, the target is Staggered for sure unless it is steady. Step 3: on 8 to 14 the spell's cost comes back. From then on every face does something, and the strip of twenty on his plate is painted brown, white and blue. The burst lays nothing and reacts with nothing.",
+   "mods": [],
+   "rows": [
+    {"when": "any", "faces": [1, 7], "if": {"skill": ["Heavy Blow"]}, "do": [{"verb": "harm", "x": 0.25, "of": "full"}, {"verb": "harm", "x": 0.25, "of": "full", "who": "rank"}]},
+    {"when": "hit", "faces": [15, 20], "if": {"skill": ["Heavy Blow"]}, "do": [{"verb": "status", "s": "stagger", "turns": 1}], "from": 2},
+    {"when": "any", "faces": [8, 14], "if": {"skill": ["Heavy Blow"]}, "do": [{"verb": "mana", "x": 1.0}], "from": 3}]
+  },
+  {
+   "id": "Torn Ground",
+   "cls": "Warrior",
+   "tag": "blade",
+   "cap": 3,
+   "on": ["Cleave"],
+   "steps": ["Cleave hurls a stone at one behind", "Stones hit the whole rank behind", "The stones Stagger where they hit hard"],
+   "rule": "Every swing tears up blocks and hurls them past the front. Step 1: one enemy of the rank behind takes half of the swing's blow off the same die, against its own Armour, no cover. Step 2: every enemy of that rank. Step 3: a stone that hits Staggers when the die alone meets the target's Ward. With nobody behind the front, one stone falls on the first the swing struck, for half, so a lone boss gets one too. With Red Harvest an enemy a stone hits gives back its wound too; Cross Cut's stones do half of what each swing did to its target.",
+   "mods": [
+    {"key": "splash@Cleave", "set": [0.5, 0.5, 0.5]},
+    {"key": "splash_to@Cleave", "set": ["behind", "other", "other"]},
+    {"key": "splash_kw@Cleave", "set": [0, 0, "stagger"]}],
+   "rows": [
+    {"when": "lands", "if": {"skill": ["Cleave"], "no_back": true, "once": "cast"}, "do": [{"verb": "harm", "x": 0.5}]}],
+   "as": {"Red Harvest": {"rows": [{"when": "lands", "if": {"skill": ["Cleave"], "no_back": true, "once": "cast"}, "do": [{"verb": "harm", "x": 0.5}]}, {"when": "hit", "if": {"skill": ["Cleave"], "splash": true}, "do": [{"verb": "reap", "x": 0.5}]}]}, "Cross Cut": {"mods": [], "rows": [{"when": "lands", "if": {"skill": ["Cleave"], "no_back": true}, "do": [{"verb": "harm", "x": 0.5}]}, {"when": "lands", "if": {"skill": ["Cleave"]}, "do": [{"verb": "harm", "x": 0.5, "who": "behind"}], "to": 1}, {"when": "lands", "if": {"skill": ["Cleave"]}, "do": [{"verb": "harm", "x": 0.5, "who": "otherrank"}], "from": 2}, {"when": "hit", "if": {"skill": ["Cleave"]}, "do": [{"verb": "status", "s": "stagger", "turns": 1, "who": "otherrank", "ward": 1}], "from": 3}]}}
+  },
+  {
+   "id": "Aftershock",
+   "cls": "Warrior",
+   "tag": "earth",
+   "cap": 3,
+   "on": ["Shatter"],
+   "steps": ["Shatter strikes again next turn, for half", "The aftershock hits its neighbour too", "It comes again for as long as it hits"],
+   "rule": "At the start of his next turn the ground under the same enemy strikes it once more: half of the spell's blow, earth, a new d20 against its Armour, free, with what the form does on a hit. If it has fallen, the next in its rank. Step 2: the enemy beside it takes the same off the same die. Step 3: each aftershock that hits brings another at his next turn; the row ends at the first that does not. One row at a time: a new Shatter starts it afresh. It reacts as earth.",
+   "mods": [
+    {"key": "shock@Shatter", "set": [0.5, 0.5, 0.5]},
+    {"key": "shock_side@Shatter", "set": [0, 1, 2]}],
+   "rows": []
+  },
+  {
+   "id": "Tag Team",
+   "cls": "Warrior",
+   "tag": "storm",
+   "cap": 3,
+   "on": ["Shatter", "Sunder"],
+   "steps": ["A reaction you set off costs no mana", "Who set it up adds a d6 to its next roll", "The ill it used stays on the enemy"],
+   "rule": "A reaction of his: earth on an enemy an ally has chilled (Icebreak), storm on one an ally has staggered (Topple) or set alight (Wildfire). Step 1: the spell's cost comes back, once a cast. Step 2: the hero whose ill it was adds a d6 to its next attack roll. Step 3: the Chill or the Stagger is not used up; a Stagger that stays cannot be toppled again until that enemy has acted.",
+   "mods": [
+    {"key": "KEEP_ILL", "set": [0, 0, 1]}],
+   "rows": [
+    {"when": "combo", "if": {"once": "cast"}, "do": [{"verb": "mana", "x": 1.0}]},
+    {"when": "combo", "do": [{"verb": "owe", "n": 6, "who": "layer"}], "from": 2}]
+  },
+  {
+   "id": "Never Twice",
+   "cls": "Warrior",
+   "tag": "die",
+   "cap": 3,
+   "steps": ["A miss turns three faces gold: they crit", "A graze turns its own face gold too", "Gold stays until the next camp"],
+   "rule": "When a blow of his misses, the face that lay there and the two beside it (for a 1: 1, 2 and 3) turn gold on his d20 until the fight ends. A gold face that lies there on a later attack roll of his is a crit, whatever it needed; a 1 too. It is not a natural 20. Step 2: a graze turns its own face gold, not those beside it. Step 3: gold lasts until the band next camps. Six faces may be gold at once; with a seventh the oldest fades. On a move on several, the face turns at the first of them it misses. He may flip a die onto a gold face.",
+   "mods": [
+    {"key": "GOLD", "set": [1, 2, 3]}],
+   "rows": []
+  },
+  {
+   "id": "Crowd Pleaser",
+   "cls": "Warrior",
+   "tag": "fury",
+   "cap": 3,
+   "steps": ["Your crit: each ally adds a d4 next roll", "It fills your Signature by a quarter too", "Felling an enemy counts as a crit for this"],
+   "rule": "When a blow of his crits, once a cast, each other hero adds a d4 to its next attack roll (one waits at a time). Step 2: his Signature gains 25 of its 100, unless the blow was the Signature. Step 3: a blow of his that fells an enemy sets it off as well, crit or not; one that does both sets it off once.",
+   "mods": [],
+   "rows": [
+    {"when": "crit", "if": {"once": "cast", "same": "cheer"}, "do": [{"verb": "owe", "n": 4, "who": "allies"}], "to": 1},
+    {"when": "crit", "if": {"once": "cast", "same": "cheer"}, "do": [{"verb": "owe", "n": 4, "who": "allies"}, {"verb": "sig", "n": 25}], "from": 2},
+    {"when": "kill", "if": {"once": "cast", "same": "cheer"}, "do": [{"verb": "owe", "n": 4, "who": "allies"}, {"verb": "sig", "n": 25}], "from": 3}]
+  },
+  {
+   "id": "Riposte",
+   "cls": "Warrior",
+   "tag": "guard",
+   "cap": 3,
+   "of": {"react": "Payback"},
+   "steps": ["Payback also answers for your neighbour", "It answers twice a round", "It reaches either rank"],
+   "rule": "Payback: an attack on him whose die shows 5 or less is answered, when it is done, with a Strike of his at the attacker, once a round. Step 1: so is such an attack on a hero in a seat beside his. Step 2: twice a round. Step 3: the answer is thrown and reaches either rank, no lower die, no cover: archers and casters are answered too. It sets off no other free Strike.",
+   "mods": [
+    {"key": "PAYBACK_BESIDE", "set": [1, 1, 1]},
+    {"key": "PAYBACK_COUNT", "set": [1, 2, 2]},
+    {"key": "PAYBACK_REACH", "set": [0, 0, 1]}],
+   "rows": []
+  },
+  {
+   "id": "Hot Blood",
+   "cls": "Warrior",
+   "tag": "fury",
+   "cap": 3,
+   "of": {"power": "Onrush"},
+   "steps": ["An Onrush that fells one is not used up", "Its kill gives you a third action", "And one more, for as long as they fall"],
+   "rule": "Onrush, his class power, is declared before his first action and gives two actions this turn. Step 1: if a blow of his fells an enemy in that turn, the use comes back, once a turn. Step 2: the first such kill also gives a third action. Step 3: every kill in that turn gives one more, with no limit but the enemies. Only his own actions count, not a free Strike, a Payback or a Burn. It can be called once a turn.",
+   "mods": [
+    {"key": "HOT_BLOOD", "set": [1, 2, 3]}],
+   "rows": []
+  },
+  {
+   "id": "Last Straw",
+   "cls": "Warrior",
+   "tag": "fury",
+   "cap": 3,
+   "steps": ["Brought under half health, you act at once", "Half of what you deal then mends you", "Once more, when you are nearly down"],
+   "rule": "Once a fight, when an attack brings him under half his health and he still stands, he takes a turn at once, as soon as that attack is over: an action and a quick action, with no mana flowing in. His own turn in the round stays where it was. Step 2: in that turn half of the health his blows take comes back to him. Step 3: once more in the same fight, when an attack brings him under a fifth. A Burn's bite does not wake it.",
+   "mods": [
+    {"key": "LAST_STRAW", "set": [1, 2, 3]}],
+   "rows": []
+  },
+  {
+   "id": "One-Two",
+   "cls": "Warrior",
+   "tag": "blade",
+   "cap": 3,
+   "steps": ["After a spell, your Strike swings twice", "After a Strike, your spell costs half", "The fourth beat in a row is a crit"],
+   "rule": "A rhythm of Strike and spell. Step 1: a Strike that is his next action after a spell he paid for swings a second time at the same enemy (if it fell, at another in reach) for half, with a d20 of its own. Step 2: a spell that is his next action after a Strike costs half, rounded down. Step 3: every action that is not of the same kind as the one before it is a beat; on the fourth in a row, if his blow hits, it is a crit, and the count starts again. A Guard, his Signature or a lost action breaks the row; quick actions do not count and do not break it. Both actions of an Onrush are beats.",
+   "mods": [
+    {"key": "BEATS", "set": [1, 2, 3]}],
+   "rows": []
   }
  ],
  "knots": [
@@ -380,9 +689,95 @@
    "mods": [
     {"key": "STONE_BLOOD", "set": [2.0]}],
    "rows": []
+  },
+  {
+   "id": "Counterweight",
+   "cls": "Warrior",
+   "needs": ["Riposte", "Painted Die"],
+   "steps": ["Your Payback is your Heavy Blow"],
+   "rule": "Payback answers with Heavy Blow in place of a Strike, unpaid, in the form it has, and Painted Die reads it: Avalanche rolls over the attacker's rank; Coiled Blow is struck at once with the die just rolled; Rodeo leaps onto the attacker, an archer too.",
+   "mods": [
+    {"key": "PAYBACK_HEAVY", "set": [1]}],
+   "rows": []
+  },
+  {
+   "id": "Unbroken",
+   "cls": "Warrior",
+   "needs": ["Hot Blood", "Last Straw"],
+   "steps": ["When you snap, it is a free Onrush"],
+   "rule": "The turn Last Straw gives is an Onrush that costs no use: two actions, and every step of Hot Blood he has counts in it.",
+   "mods": [
+    {"key": "LAST_RUSH", "set": [1]}],
+   "rows": []
+  },
+  {
+   "id": "Pass It On",
+   "cls": "Warrior",
+   "needs": ["Never Twice", "Crowd Pleaser"],
+   "steps": ["Your last gold faces crit for all the band"],
+   "rule": "The faces his last miss turned gold (three) are gold on the d20 of every hero of the band, for as long as they are gold on his: whoever rolls one crits. Their own misses paint nothing.",
+   "mods": [
+    {"key": "GOLD_SHARED", "set": [1]}],
+   "rows": []
   }
  ],
  "trophies": [
+  {
+   "id": "Zombie",
+   "name": "Grave Grip",
+   "line": "The first blow that would fell you leaves you at 1.",
+   "mods": [
+    {"key": "CLING", "set": [1]}]
+  },
+  {
+   "id": "Ghoul",
+   "name": "Numbing Claw",
+   "line": "The first enemy you hit strikes next with bare hands.",
+   "rows": [
+    {"when": "hit", "if": {"once": "fight"}, "do": [{"verb": "disarm", "x": 0.5}]}]
+  },
+  {
+   "id": "Wolf",
+   "name": "Pack Fang",
+   "line": "Your next roll is keen on your first two turns.",
+   "rows": [
+    {"when": "turn", "if": {"times": 2}, "do": [{"verb": "keen"}]}]
+  },
+  {
+   "id": "Trork Warrior",
+   "name": "Wild Tusk",
+   "line": "Two turns: your rolls are keen, blows at you too.",
+   "rows": [
+    {"when": "turn", "if": {"times": 2}, "do": [{"verb": "wild"}]}]
+  },
+  {
+   "id": "Skeleton Archer",
+   "name": "Bone Quiver",
+   "line": "Your Strike reaches any rank.",
+   "mods": [
+    {"key": "reach@Strike", "set": ["thrown"]}]
+  },
+  {
+   "id": "Trork Doctor Witch",
+   "name": "Witch's Rattle",
+   "line": "On your first turn the band adds a d4 to its next roll.",
+   "rows": [
+    {"when": "turn", "if": {"times": 1}, "do": [{"verb": "owe", "n": 4, "who": "band"}]}]
+  },
+  {
+   "id": "Aberrant Brute",
+   "name": "Bursting Hide",
+   "line": "The third hit on you bursts over every enemy.",
+   "rows": [
+    {"when": "struck", "if": {"nth": 3}, "do": [{"verb": "burst_out", "x": 0.8}]}]
+  },
+  {
+   "id": "Trork Chieftain",
+   "name": "Chief's Rage",
+   "line": "Under half health your next roll is keen each turn.",
+   "rows": [
+    {"when": "turn", "if": {"self_under": 0.5}, "do": [{"verb": "keen"}]}]
+  }
  ],
  "plain": {"Tank": {"health": [2, 1], "power": [1, 5]}, "Warrior": {"health": [1, 1], "power": [1, 4]}, "Mage": {"health": [1, 1], "magic": [1, 4], "mana": [1, 1]}, "Healer": {"health": [1, 1], "magic": [1, 4], "mana": [1, 1]}, "Ranger": {"health": [1, 1], "power": [1, 4], "mana": [1, 1]}}
 }

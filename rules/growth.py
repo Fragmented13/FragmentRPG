@@ -170,11 +170,11 @@ WHENS = MOVE_WHENS + ("turn", "struck", "spared", "ally_struck", "ally_spared", 
 WORDS = ("pair", "even", "odd", "gold")     # faces by word beside [lo, hi]
 IFS = ("skill", "reach", "tgt_status", "tgt_big", "tgt_told", "tgt_rank", "tgt_aims", "tgt_full", "alone", "lone_rank",
        "no_back", "splash", "worn", "self_under", "times", "once", "hit_before", "by", "mine", "closed", "missed", "goaded",
-       "guards", "taunts", "shield_took", "scar", "rider", "nth")
+       "guards", "taunts", "shield_took", "scar", "rider", "nth", "same")
 ONCE = ("cast", "turn", "round", "fight")
 STATUSES = ("burn", "chill", "buffet", "stagger", "dazzle", "clumsy")
 ELEMENTS = ("fire", "ice", "earth", "storm", "light", "void")
-WHO = ("beside", "next", "rank", "nearrank", "others", "another", "all", "front", "all_hit", "burning", "self", "hurt",
+WHO = ("beside", "next", "rank", "nearrank", "behind", "otherrank", "others", "another", "all", "front", "all_hit", "burning", "self", "hurt",
        "hurt_other", "neighbour", "band", "allies", "ally", "layer", "threatened", "feller")
 VERBS = {}                          # name -> (the function, the arguments it takes)
 LINE, STEP_LINE = 60, 44            # the longest a form's line and a card's step may be, for a phone
@@ -533,7 +533,7 @@ def own(u, key):
 
 def strike_of(u):
     """The free action as this unit does it: a hero's own Strike, changed by its cards; anyone else's plain one."""
-    return u.kit[0] if u.hero and u.grown is not None else SK["Strike"]
+    return u.kit[0] if u.hero and u.grown is not None else full(SK["Strike"])
 
 
 # ---- 3. the fight in hand
@@ -1052,7 +1052,7 @@ def clumsy(u, t, f, src):
 def keen(att, skl):
     """Reasons for the higher of two dice that growth gives a roll: the move's own, a brave shield. (The state "its next roll
     is keen" is rules_d20's anthem, counted by its rolled.)"""
-    return int(bool(skl.get("keen"))) + int(att.side == 0 and bool(aegis(att, "brave")))
+    return int(bool(skl.get("keen"))) + int(att.side == 0 and bool(aegis(att, "brave"))) + int("wild" in att.worn)
 
 
 def clumsy_now(att, tgt, skl):
@@ -1077,7 +1077,7 @@ def terms(att, tgt, skl, r, number, mode):
             g = own(h, "GUARD_PHALANX") if h.guard and h is not tgt and h.hp > 0 else 0
             if g and (g >= 2 or M.in_front(h) == M.in_front(tgt)) and (r != "spell" or g >= 2):
                 number = max(number, h.wardn if r == "spell" else h.armour)
-    return number, mode - clumsy_now(att, tgt, skl)
+    return number, mode - clumsy_now(att, tgt, skl) + int("wild" in tgt.worn)
 
 
 def standing_die(att):
@@ -1323,6 +1323,7 @@ def rolled_on(att, group, out, dice, c, f):
         if att.hero:
             paint_gold(att, out, f)
     else:
+        att.gn["blank"] = "cracked" in att.worn and kept >= 11 and out[0][1] == MISS
         if "cracked" in att.worn:
             att.worn["cracked"]["x"] -= 1
             if att.worn["cracked"]["x"] <= 0:
@@ -1918,7 +1919,7 @@ def held_now(c, u, t):
 
 def holds(r, u, b, f):
     """What must hold for a row beside its moment. "nth" counts every time the rest holds; "times" and "once" are read last,
-    and spent by a row that fires."""
+    and spent by a row that fires (rows with the same word under "same" spend one between them)."""
     c = r.cond
     if not c:
         return True
@@ -1948,27 +1949,28 @@ def holds(r, u, b, f):
             return False
         u.gn[("times", r.key)] = u.gn.get(("times", r.key), 0) + 1
     if "once" in c:
+        key = c.get("same", r.key)
         if c["once"] == "cast":
-            if b.cast is None or r.key in b.cast.fired:
+            if b.cast is None or key in b.cast.fired:
                 return False
-            b.cast.fired.add(r.key)
+            b.cast.fired.add(key)
         else:
             mark = {"fight": 1, "round": M._CLOCK[0], "turn": M._CLOCK[1]}[c["once"]]
-            if u.painted.get(r.key) == mark:
+            if u.painted.get(key) == mark:
                 return False
-            u.painted[r.key] = mark
+            u.painted[key] = mark
     return True
 
 
 def read(u, b, phase, f):
     """The rows of a hero's move read on one body. phase "pre": those that make a hit a crit, before the damage; "post": every
-    other; "kill": those of a kill. A splash reads only the rows that say so, or all if the splash reacts as a blow. A row
-    fires once a body and roll. Returns whether a hit is a crit."""
+    other; "kill": those of a kill. A row that says splash is a splash's alone; every other is read on a splash only if the
+    splash reacts as a blow. A row fires once a body and roll. Returns whether a hit is a crit."""
     crit = False
     for r in b.skl["rows"]:
         if r.when in ("cast", "whole") or (r.when == "kill") != (phase == "kill") or r.key in b.fired:
             continue
-        if not b.main and not r.cond.get("splash") and not b.skl["splash_reacts"]:
+        if (b.main and "splash" in r.cond) or (not b.main and "splash" not in r.cond and not b.skl["splash_reacts"]):
             continue
         if (r.do[0]["verb"] == "crit") != (phase == "pre") or not happens(r, b) or not holds(r, u, b, f):
             continue
@@ -2009,7 +2011,7 @@ def run(u, d, b, f, src):
             VERBS[x["verb"]][0](u, t, x, b, f, src)
 
 
-ON_ALLIES = ("mend", "shield", "mana", "owe", "keen", "flip", "side", "stone", "cleanse", "sig", "power", "strike", "free", "scar")
+ON_ALLIES = ("mend", "shield", "mana", "owe", "keen", "flip", "side", "stone", "cleanse", "sig", "power", "strike", "free", "scar", "wild")
 ON_WHOLE = ("again", "carry", "burst_out")  # verbs of the move, or that choose their own bodies: done once
 
 
@@ -2054,7 +2056,9 @@ def whom(u, d, b, f):
         return []
     rest = ring(t, [e for e in foes if e is not t])
     here = [e for e in rest if standing(e) == standing(t)]
-    return {"others": rest, "another": rest[:1], "next": rest[:1], "rank": here, "beside": here[:1], "nearrank": here or rest}[who]
+    away = [e for e in rest if e not in here]
+    return {"others": rest, "another": rest[:1], "next": rest[:1], "rank": here, "beside": here[:1], "nearrank": here or rest,
+            "otherrank": away, "behind": away[:1] if standing(t) == "front" else []}[who]
 
 
 def basis(u, t, d, b):
@@ -2474,7 +2478,7 @@ def _steal(u, t, d, b, f, src):
     """He takes the move it shows; it is left with bare hands: x of a plain blow at the same target. A big one keeps it,
     weaker. The stolen move waits for a quick action of his (loot)."""
     it = next(iter(t.intents), None)
-    if it is None or t.gn.get("robbed") is it:
+    if it is None or t.hp <= 0 or t.gn.get("robbed") is it:
         return
     t.gn["robbed"] = it
     u.gn["loot"] = loot(it[0])
@@ -2483,11 +2487,27 @@ def _steal(u, t, d, b, f, src):
     o = M.omen_of(t)
     if t.big:
         lose_turn(u, t, f, src, "%s is robbed")
-    elif t.hp > 0:
-        if o is not None:
-            break_told(t, o, u, f)
+    elif o is not None:
+        break_told(t, o, u, f)
+    else:
+        wear(t, "bare", 99, u, src, x=d["x"])
+
+
+@verb("disarm", "x")
+def _disarm(u, t, d, b, f, src):
+    """Its next attack is struck with bare hands: x of a plain blow. A big one's next move is weaker."""
+    if t.hp > 0:
+        if t.big:
+            lose_turn(u, t, f, src, "%s's claws go numb")
         else:
             wear(t, "bare", 99, u, src, x=d["x"])
+            f.tell(u, src, "%s's next blow is a weak one" % t.name)
+
+
+@verb("wild")
+def _wild(u, p, d, b, f, src):
+    """Till its next turn its rolls are keen, and so are blows at it."""
+    wear(p, "wild", 1, u, src)
 
 
 @verb("trophy")
@@ -2759,10 +2779,11 @@ def brings(b, f):
 
 
 def missed(att, b, f):
-    """A roll that missed a body: the hero's rows of a miss; an enemy's: what the one it was at makes of it."""
+    """A roll that missed a body: the hero's rows of a miss; an enemy's: what the one it was at makes of it (a blank face is no
+    miss: nothing answers it)."""
     if att.side == 0:
         read(att, b, "post", f)
-    elif b.tgt.side == 0:
+    elif b.tgt.side == 0 and not att.gn.get("blank"):
         told_of(att, b, f)
 
 
@@ -3015,8 +3036,13 @@ def strike_reacts(att):
 
 
 def keeps_ill(att, t, rx, f):
-    """Does this reaction of his leave the ill it answers (KEEP_ILL)? A Topple's no: the Stagger is what falls."""
-    return att.hero and own(att, "KEEP_ILL") > 0 and rx != "Topple"
+    """Does this reaction of his leave the ill it answers (KEEP_ILL)? A Stagger that stays cannot be toppled again until that
+    enemy has acted."""
+    if not att.hero or not own(att, "KEEP_ILL"):
+        return False
+    if rx == "Topple":
+        wear(t, "toppled", 99, att, "")
+    return True
 
 
 def follows(r):
@@ -3345,9 +3371,10 @@ def settle(u, p, f):
 
 
 def holds_back(e, f):
-    """An enemy's action before its move. Who keeps watch shoots it first (a hit or a crit: this move can only graze). Shut in
+    """An enemy's action before its move. (It acts: one toppled may be toppled again.) Who keeps watch shoots it first (a hit or a crit: this move can only graze). Shut in
     ice, it loses the action and is free. Out of its rank, it walks back, and is not moved again for two of its turns. Its
     shown move waits. True if the action is spent."""
+    e.worn.pop("toppled", None)
     for th in things(e.opp, "watch"):
         if e.slot not in th.used and e.hp > 0:
             th.used.add(e.slot)
@@ -3663,6 +3690,11 @@ def beats(u, s, paid, f):
     u.gn["did"] = now if now != "spell" or paid else None
 
 
+def out_of_step(u):
+    """A Guard breaks the rhythm."""
+    u.gn["did"], u.gn["before"], u.gn["beat"] = None, None, 0
+
+
 def in_a_row(u, s, t):
     """Rings on an enemy: one for each use in a row of a move that counts them at the same body, three at the most; another
     body wipes them; his other moves leave them."""
@@ -3746,7 +3778,7 @@ def quick(u, party, foes, state, used, f):
         k = ("quick", s["name"])
         if s["quick"] and u.gn.get(k, 0) < s["quick"] and M.cost_of(u, s) <= u.mana and s["kind"] != "attack":
             v, tgt = support_worth(u, s, party, foes)
-            if v >= QUICK_WORTH * M.cost_of(u, s):
+            if v >= mana_worth(u, M.cost_of(u, s), foes) * M.cost_of(u, s):
                 u.gn[k] = u.gn.get(k, 0) + 1
                 f.count("quick:" + (s["form"] or s["name"]))
                 play_support(u, s, tgt, f, pay(u, s, f))
@@ -3758,6 +3790,18 @@ def quick(u, party, foes, state, used, f):
 
 
 QUICK_WORTH = 0.8                   # the least a quick use is worth to it for each point of mana
+
+
+def mana_worth(u, c, foes):
+    """What a point of mana is worth to the simulated player just now: QUICK_WORTH, or, when what is left would not pay for
+    its best attack, what that attack does more than a Strike for each point of its cost."""
+    paid = [s for s in u.kit if s["kind"] == "attack" and 0 < s["cost"] <= u.mana]
+    if not paid:
+        return QUICK_WORTH
+    v, s = max(((best_attack(u, s, foes)[0], s) for s in paid), key=lambda x: x[0])
+    if u.mana - c >= s["cost"]:
+        return QUICK_WORTH
+    return max(QUICK_WORTH, (v - best_attack(u, u.kit[0], foes)[0]) / s["cost"])
 
 
 def throw_potion(u, party, foes, state, f):
@@ -3948,7 +3992,7 @@ def heals(u, s, tgt, f):
             for p in band:
                 p.hp = max(1, min(p.max_hp, int(x * p.max_hp + 0.5)))
             f.tell(u, src, "the band's health is shared out: %d%% each" % round(100 * x))
-        amt = u.magic * s["mult"] * M.mend_more(u)
+        amt = (u.magic if s["stat"] == "magic" else u.power) * s["mult"] * M.mend_more(u)
         for p in band if s["target"] == "allies" else [tgt]:
             mend_on(u, s, p, amt, f, src)
     if s["lasts"]:
@@ -4047,7 +4091,7 @@ def loot(skl):
     chant is a plain Rally; a mend mends the most hurt."""
     s = plain_move(skl["name"], mult=skl["mult"], element="storm", free_use=True)
     if skl["kind"] == "attack":
-        far = skl["stat"] == "magic" or skl["reach"] or skl["leap"]
+        far = skl["stat"] == "magic" or skl["reach"] or skl["leap"] or skl["omen"]
         s.update(target=skl["target"], reach="thrown" if far else None, kw="chill" if skl["kw"] == "chill" else None, chance=0.5)
         if skl["target"] == "all":
             s.update(area={"front": "front", "back": "rank"}.get(skl["area"], "both" if far else "front"), reach="thrown")
@@ -4189,7 +4233,7 @@ def rows_worth(u, e, s):
     return v
 
 
-ENEMY_WHO = ("beside", "next", "rank", "nearrank", "others", "another", "all", "front", "all_hit", "burning")
+ENEMY_WHO = ("beside", "next", "rank", "nearrank", "behind", "otherrank", "others", "another", "all", "front", "all_hit", "burning")
 
 
 def verb_worth(u, d, e, s):
@@ -4604,7 +4648,7 @@ def choose(u, party, foes, state, worth_only=False):
             v, tgt = dawn_worth(u, party, foes)
             consider(v, "power", SK["Daybreak"], tgt)
     for s in kit:
-        if s["coil"] and any(th.kind == "coil" for th in u.things):
+        if s["quick"] >= 99 or (s["coil"] and any(th.kind == "coil" for th in u.things)):
             continue
         v, tgt = best_attack(u, s, foes) if s["kind"] == "attack" else support_worth(u, s, party, foes, inc, one)
         c = M.cost_of(u, s)
