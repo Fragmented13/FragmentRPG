@@ -57,6 +57,7 @@ final class Ground {
         Map<Integer, Holder<ChunkStore>> own = new HashMap<>();
         p.each((x, y, z, id, turn) -> {
             if (id == Patch.WATER) {
+                if (water <= Fluid.UNKNOWN_ID) return;                     // no such fluid here: the cell stays as it is. An unknown one stops the whole world when somebody's foot comes to it
                 s.addBlockAtWorldPos(x, y, z, BlockType.EMPTY_ID, 0, 0, 0);
                 s.addFluidAtWorldPos(x, y, z, water, (byte) 1);
                 return;

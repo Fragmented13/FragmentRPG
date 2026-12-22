@@ -209,6 +209,7 @@ def base():
         stand_in("EntityStatType", n, {"Min": 0, "Max": 100, "InitialValue": 100})
     for n in ("NPC_Spawn_Marker", "NPC_Path_Marker", "Objective_Location_Marker", "Warp"):
         stand_in("ModelAsset", n, model(0.3, 0.6))
+    stand_in("Fluid", "Water_Source")                       # a pond, a well, a stream: without it no water is written into a land
     # our creatures' roles and boxes, and the blocks our data and code name
     clips, own = json.load(open(RPG + "/clips.json", encoding="utf-8")), ours()
     boxes, roles = {}, set()
