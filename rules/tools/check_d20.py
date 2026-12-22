@@ -2836,5 +2836,9 @@ check("each is declared before his first action, and two of his actions follow",
 out = subprocess.run([sys.executable, os.path.join("tools", "check_growth_d20.py")], cwd=here, capture_output=True, text=True)
 print(out.stdout.rstrip() or out.stderr[-2000:])
 check("growth's own checks (tools/check_growth_d20.py)", out.returncode, 0)
+# ---- what a player reads (words.json, by hand) says the numbers of the content
+out = subprocess.run([sys.executable, os.path.join("tools", "check_words.py")], cwd=here, capture_output=True, text=True)
+print(out.stdout.rstrip()[-2000:] or out.stderr[-2000:])
+check("the texts hold the rules' numbers (tools/check_words.py)", out.returncode, 0)
 print("%d checks pass, %d fail" % tuple(ok))
 sys.exit(1 if ok[1] else 0)
