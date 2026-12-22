@@ -466,6 +466,15 @@ final class Voices implements JourneyEar {
         }
     }
 
+    /** The keeper's name has been found: from now on his plate says it everywhere. */
+    static void named(UUID player) {
+        Voices v = ALL.get(player);
+        Voice.Memory m = v != null ? v.memory : load(player);
+        if (m.ned) return;
+        m.ned = true;
+        save(player, m);
+    }
+
     // ================================================================================= /rpg voice
 
     static final String USAGE = "/rpg voice all | bosses | off: who speaks on the road and in the fights. /rpg voice again forgets what you have heard.";

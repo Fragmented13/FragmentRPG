@@ -24,6 +24,7 @@ import com.hypixel.hytale.protocol.InteractionType;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import dev.fragment.rpg.home.HomeBook;
 import dev.fragment.rpg.home.HomePlan;
+import dev.fragment.rpg.stage.Story;
 import org.joml.Vector3d;
 import org.joml.Vector3i;
 
@@ -159,7 +160,7 @@ final class Home {
                 h.stands = cells;
                 w.getWorldConfig().setSpawnProvider(new GlobalSpawnProvider(h.arrival()));
                 info("stage %d is up after %.0f ms as %s: its world %.0f ms, %d cells put down in %.0f ms", h.stage, ms(t), w.getName(), loaded, cells.size(), ms(u));
-                return h.plan.people(h.stage, h.walked());
+                return h.residents();
             }, w)).thenCompose(all -> h.live(all).thenApplyAsync(v -> {
                 h.people.stand(w.getEntityStore().getStore(), all, h::later);
                 info("%d of %d people are home", h.people.all().size(), all.size());
@@ -204,6 +205,28 @@ final class Home {
     /** The four who walked last, or nobody yet. */
     List<String> walked() {
         return path.isEmpty() ? List.of() : path.getLast().band();
+    }
+
+    /** Whose things stand on the shelf. */
+    private List<String> brought() {
+        List<String> out = new ArrayList<>();
+        for (HomeBook.Walked w : path) if (!w.brought().isEmpty()) out.add(w.brought());
+        return out;
+    }
+
+    /** Whose thing stands there and has not been talked about, or null. */
+    private String waits() {
+        String who = book.waits();
+        return who != null && brought().contains(who) ? who : null;
+    }
+
+    List<HomePlan.Person> residents() {
+        return plan.people(stage, walked(), brought(), waits());
+    }
+
+    /** The keeper's name, as his plate says it: his own once it has come home. */
+    private String keeper() {
+        return brought().contains(HomePlan.KEEPER) ? Story.defaults().found : HomePlan.KEEPER;
     }
 
     private long keptUntil, emptySince;
@@ -284,6 +307,8 @@ final class Home {
         if (news) {
             people.news(book.runs().getLast().won() ? "won" : "lost");
             later(6000, () -> settle(true));
+        } else if (his && book.runs().isEmpty()) {
+            people.news("first");
         }
     }
 
@@ -329,11 +354,49 @@ final class Home {
         if (higher) {
             people.news("grown");
             tell("The Near End has grown", plan.stage(n).line());
+            if (!brought.isEmpty()) later(slowly ? MOORS_MS + 1000 : 5000, () -> came(brought.getLast()));
         } else if (!brought.isEmpty()) {
-            tell("Something has come home", brought.getLast().equals("Tally") ? "It is Tally's name. It stands on the shelf." : "It is " + brought.getLast() + "'s. It stands on the shelf.");
+            came(brought.getLast());
         } else if (left > 0) {
             tell(fresh.isEmpty() || !fresh.getLast().won() ? "A stone for this run" : "A white stone for this run", next());
         }
+    }
+
+    private void came(String who) {
+        tell("Something has come home", who.equals(HomePlan.KEEPER) ? "It is Tally's name. He is at the shelf with it." : "It is " + who + "'s. " + who + " is at the shelf with it.");
+    }
+
+    /** How near one comes to the two at the shelf until they go on talking, and whoever is in earshot reads it. */
+    private static final double TALKS = 6, EARSHOT = 14;
+    private long talking;
+
+    /** Whose thing has just come home stands at the shelf with the keeper, and they have a scene there, once (the story's own: design/story/scenes.txt, found_<name>). */
+    private void scene(List<PlayerRef> here, Store<EntityStore> store, long now) {
+        String who = waits();
+        HomePlan.Spot s = plan.maybe("shelf:owner");
+        if (who == null || s == null || building || now < talking) return;
+        Vector3d there = new Vector3d(s.x(), s.y() + HomeBlocks.GROUND, s.z());
+        List<PlayerRef> near = new ArrayList<>();
+        boolean comes = false;
+        for (PlayerRef p : here) {
+            Ref<EntityStore> ref = p.getReference();
+            TransformComponent tc = ref == null || !ref.isValid() || ref.getStore() != store || !walkers.containsKey(p.getUuid()) ? null : store.getComponent(ref, TransformComponent.getComponentType());
+            if (tc == null) continue;
+            double d = tc.getPosition().distance(there);
+            if (d < EARSHOT) near.add(p);
+            comes |= d < TALKS && p.getUuid().equals(owner);
+        }
+        if (!comes) return;
+        Story.Talk t = null;
+        for (Story.Talk x : Story.defaults().talks()) if (x.id().equals("found_" + who.toLowerCase(java.util.Locale.ROOT))) t = x;
+        book.hears(who);
+        Homes.keep(owner, book);
+        if (who.equals(HomePlan.KEEPER)) Voices.named(owner);
+        if (t == null) return;
+        long ms = 0;
+        for (PlayerRef p : near) ms = Math.max(ms, Speech.of(p).talk(t.lines(), p.getUsername()));
+        talking = now + ms + 1500;
+        info("%s and what is theirs again: %d lines, %.1f s", who, t.lines().size(), ms / 1000.0);
     }
 
     /** What is heard of it: a stone set down, a thing put on the shelf, or something large that comes in and ties up. The sounds are the fight's own (look.json, sounds). */
@@ -374,8 +437,8 @@ final class Home {
                 else later(wait, () -> HomeBlocks.put(world, s));
                 wait += each;
             }
-            later(slowly ? wait : 0, () -> live(plan.people(stage, walked())).thenRunAsync(() -> {
-                people.stand(store, plan.people(stage, walked()), this::later);
+            later(slowly ? wait : 0, () -> live(residents()).thenRunAsync(() -> {
+                people.stand(store, residents(), this::later);
                 unhang(store);
                 building = false;
             }, world));
@@ -401,7 +464,8 @@ final class Home {
         }
         if (now < next) return;
         next = now + 200;
-        people.tick(store, here, now, (p, said) -> {
+        scene(here, store, now);
+        if (now > talking) people.tick(store, here, now, (p, said) -> {
             if (!walkers.containsKey(p.getUuid())) return;
             Speech.of(p).say(said[0], said[1], 0);
             info("%s to %s: %s", said[0], p.getUsername(), said[1]);
@@ -522,9 +586,9 @@ final class Home {
         if (name == null || !walkers.containsKey(player.getUuid())) return;
         List<String> all = plan.everybody();
         String whose = all.get(Math.floorMod(at.x * 31 + at.z * 17 + at.y, all.size()));
-        boolean his = whose.equals("Tally");
-        if (name.contains("Chest")) Speech.of(player).say("Tally", his ? "That one is mine. There is nothing in it. I looked." : "That one is " + whose + "'s. I keep the keys.", 0);
-        else if (name.contains("Bed")) Speech.of(player).say("Tally", his ? "That is my bed. I am never in it." : "That is " + whose + "'s bed. Ask first.", 0);
+        boolean his = whose.equals(HomePlan.KEEPER);
+        if (name.contains("Chest")) Speech.of(player).say(keeper(), his ? "That one's mine. There's nothing in it. I looked." : "That one's " + whose + "'s. I keep the keys.", 0);
+        else if (name.contains("Bed")) Speech.of(player).say(keeper(), his ? "That's my bed. I'm never in it." : "That's " + whose + "'s bed. Ask first.", 0);
     }
 
     /** The hour of the day, at once, for everybody here. */

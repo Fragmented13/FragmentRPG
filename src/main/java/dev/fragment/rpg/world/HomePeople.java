@@ -39,6 +39,8 @@ final class HomePeople {
             "chop", new String[]{"idle", "watch"},
             "read", new String[]{"talk", "watch"},
             "sit", new String[]{"sit"},
+            "sleep", new String[]{"lie"},
+            "shout", new String[]{"victory", "talk", "watch"},
             "talk", new String[]{"talk", "watch"});
     /** So long somebody goes on with one of them, ms, and up to so much longer. */
     private static final long GOES_ON = 9000, MORE = 7000;
@@ -50,6 +52,7 @@ final class HomePeople {
         final float yaw;
         Ref<EntityStore> ref;
         private int line, turn;
+        private final Set<String> told = new HashSet<>();
         private long spoke, next;
         private boolean turned;
 
@@ -63,15 +66,16 @@ final class HomePeople {
             return ref != null && ref.isValid();
         }
 
-        boolean sits() {
-            return is.does().equals("sit");
+        /** One who sits or sleeps goes on with it, whoever comes by. */
+        boolean still() {
+            return is.does().equals("sit") || is.does().equals("sleep");
         }
     }
 
     private final Look look;
     private final List<Body> bodies = new ArrayList<>();
-    /** What has just happened to whoever came home (won, lost, grown): what somebody says of it comes before anything else. */
-    private final Set<String> news = new HashSet<>();
+    /** What has just happened to whoever came home (won, lost, grown, first), the newest first: what somebody says of it comes before anything else, once. */
+    private final List<String> news = new ArrayList<>();
 
     HomePeople(Look look) {
         this.look = look;
@@ -82,7 +86,8 @@ final class HomePeople {
     }
 
     void news(String what) {
-        news.add(what);
+        news.remove(what);
+        news.addFirst(what);
         for (Body b : bodies) b.spoke = 0;
     }
 
@@ -122,7 +127,7 @@ final class HomePeople {
         Battle.hold(store, b.ref);
         store.putComponent(b.ref, Intangible.getComponentType(), Intangible.INSTANCE);       // no blow finds them, as in a fight
         Battle.turn(store, b.ref, b.yaw);
-        store.ensureAndGetComponent(b.ref, Nameplate.getComponentType()).setText(b.is.who());
+        store.ensureAndGetComponent(b.ref, Nameplate.getComponentType()).setText(b.is.plate());
         return true;
     }
 
@@ -145,16 +150,10 @@ final class HomePeople {
 
     /** What somebody says next: of what is new first, then everything else in turn. */
     private String says(Body b) {
+        for (String n : news) for (HomePlan.Line l : b.is.lines()) if (l.when().equals(n) && b.told.add(n)) return l.text();
         List<String> plain = new ArrayList<>();
-        for (HomePlan.Line l : b.is.lines()) {
-            if (l.when().isEmpty()) plain.add(l.text());
-            else if (news.contains(l.when()) && b.line == 0) {
-                b.line = 1;
-                return l.text();
-            }
-        }
-        if (plain.isEmpty()) return null;
-        return plain.get(Math.floorMod(Math.max(1, b.line++) - 1, plain.size()));
+        for (HomePlan.Line l : b.is.lines()) if (l.when().isEmpty()) plain.add(l.text());
+        return plain.isEmpty() ? null : plain.get(b.line++ % plain.size());
     }
 
     /** A look at who has come near whom. Heard gets each line as it is said. */
@@ -177,19 +176,19 @@ final class HomePeople {
             }
             if (near != null && best < NEAR && !b.turned) {
                 b.turned = true;
-                if (!b.sits()) Battle.turn(store, b.ref, Realm.yaw(near.x - b.at.x, near.z - b.at.z));
+                if (!b.still()) Battle.turn(store, b.ref, Realm.yaw(near.x - b.at.x, near.z - b.at.z));
                 String line = b.spoke != 0 && now - b.spoke < QUIET ? null : says(b);
                 if (line == null) continue;
                 b.spoke = now;
-                heard.accept(who, new String[]{b.is.who(), line});
-                Look.Clip talk = b.sits() ? null : clip(b, "talk");
+                heard.accept(who, new String[]{b.is.plate(), line});
+                Look.Clip talk = b.still() ? null : clip(b, "talk");
                 if (talk != null) ClipCue.play(store, b.ref, talk);
             } else if (b.turned && near == null) {
                 b.turned = false;
-                if (b.sits()) continue;
+                if (b.still()) continue;
                 Battle.turn(store, b.ref, b.yaw);
                 busy(store, b);
-            } else if (!b.turned && !b.sits() && b.next > 0 && now > b.next) {
+            } else if (!b.turned && !b.still() && b.next > 0 && now > b.next) {
                 busy(store, b);
             }
         }

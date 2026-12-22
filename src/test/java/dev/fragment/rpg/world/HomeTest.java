@@ -1,13 +1,17 @@
 package dev.fragment.rpg.world;
 
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.fragment.rpg.home.HomeBook;
 import dev.fragment.rpg.home.HomePlan;
 import dev.fragment.rpg.rules.sim.Fixtures;
+import dev.fragment.rpg.stage.Story;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -198,6 +202,72 @@ class HomeTest {
     }
 
     @Test
+    void whatIsFoundChangesItsOwnersPlaceAndEverybodyIsStillWithinReach() {
+        List<String> out = new ArrayList<>(), all = PLAN.everybody();
+        for (int s = 1; s <= 5; s++) {
+            Map<HomePlan.Cell, HomePlan.Block> now = cells(s), then = new HashMap<>(now);
+            then.putAll(PLAN.found(s, all));
+            Set<HomePlan.Cell> seen = walked(then);
+            for (HomePlan.Person p : PLAN.people(s, List.of("Kit", "Amos"), all, null)) {
+                int x = (int) Math.floor(p.x()), y = (int) Math.floor(p.y()), z = (int) Math.floor(p.z());
+                if (!solid(then, x, y - 1, z)) out.add("stage " + s + ": " + p.who() + " is over nothing");
+                if (solid(then, x, y, z) || solid(then, x, y + 1, z)) out.add("stage " + s + ": " + p.who() + " is in something");
+                if (!near(seen, p.x(), p.y(), p.z(), 2)) out.add("stage " + s + ": nobody gets to " + p.who());
+            }
+            PLAN.goals(s).forEach((k, g) -> {
+                if (!near(seen, g.x(), g.y(), g.z(), 1)) out.add("nobody gets to the " + k + " any more");
+            });
+        }
+        for (String who : all) {
+            HomePlan.Person before = person(5, List.of(), who), after = person(5, List.of(who), who);
+            assertFalse(before.lines().equals(after.lines()), who + " says what they always said");
+            Map<HomePlan.Cell, HomePlan.Block> put = PLAN.found(5, List.of(who));
+            boolean seen = put.entrySet().stream().anyMatch(e -> !e.getValue().equals(cells(5).get(e.getKey())));
+            assertTrue(seen || !after.does().equals(before.does()) || !after.plate().equals(before.plate()), "nothing is to be seen of " + who + "'s");
+            for (String other : all) if (!other.equals(who)) assertEquals(person(5, List.of(), other), person(5, List.of(who), other), other + " has nothing to do with it");
+        }
+        assertEquals("Ned", person(1, List.of("Tally"), "Tally").plate());
+        assertTrue(out.isEmpty(), () -> String.join("\n", out));
+    }
+
+    private static HomePlan.Person person(int stage, List<String> brought, String who) {
+        return PLAN.people(stage, List.of("Nobody"), brought, null).stream().filter(p -> p.who().equals(who)).findFirst().orElseThrow();
+    }
+
+    @Test
+    void whoeverGetsTheirThingBackStandsAtTheShelfWithTheKeeperAndTheStoryHasTheirScene() {
+        for (String who : PLAN.everybody()) {
+            List<HomePlan.Person> all = PLAN.people(1, List.of("Nell", "Kit", "Amos", "Yarrow"), List.of(who), who);
+            List<HomePlan.Person> there = all.stream().filter(p -> Math.hypot(p.x() - PLAN.spot("shelf:owner").x(), p.z() - PLAN.spot("shelf:owner").z()) < 2).toList();
+            assertTrue(there.stream().anyMatch(p -> p.who().equals(who)), who + " is not at the shelf");
+            assertTrue(there.stream().anyMatch(p -> p.who().equals(HomePlan.KEEPER)), "the keeper is not at the shelf for " + who);
+            assertEquals(all.size(), all.stream().map(HomePlan.Person::who).distinct().count());
+            Story.Talk t = Story.defaults().talks().stream().filter(x -> x.id().equals("found_" + who.toLowerCase(java.util.Locale.ROOT))).findFirst().orElse(null);
+            assertNotNull(t, "the story has no scene for " + who);
+            for (Story.Speech l : t.lines()) assertTrue(l.who().equals("you") || PLAN.everybody().contains(l.who()), l.who());
+        }
+        HomeBook b = new HomeBook();
+        assertNull(b.waits());
+        b.add(new HomeBook.Walked(true, false, "Otto"));
+        b.add(new HomeBook.Walked(false, false, ""));
+        assertEquals("Otto", b.waits(), "it waits until it is listened to");
+        b.hears("Otto");
+        assertNull(b.waits());
+        assertNull(HomeBook.read(b.write()).waits(), "and is not said again after a restart");
+    }
+
+    @Test
+    void whatTheySayIsShortEnoughToReadStanding() {
+        for (int s = 1; s <= 5; s++) for (List<String> brought : List.of(List.<String>of(), PLAN.everybody())) for (HomePlan.Person p : PLAN.people(s, List.of(), brought, null)) {
+            assertTrue(p.lines().stream().filter(l -> l.when().isEmpty()).count() >= 2, p.who() + " has too little to say");
+            for (HomePlan.Line l : p.lines()) {
+                assertTrue(l.text().length() <= 60, p.who() + ": " + l.text());
+                assertTrue(Set.of("", "won", "lost", "grown", "first").contains(l.when()), p.who() + ": " + l.when());
+            }
+        }
+    }
+
+    @Test
     void theStonesLieInTheGroundFromTheFireToTheGateAndOnOutAlongTheRoad() {
         List<HomePlan.Stone> path = PLAN.path();
         assertTrue(path.size() >= 60, "room for many runs: " + path.size());
@@ -232,6 +302,46 @@ class HomeTest {
         assertEquals(1, empty.size(), "every empty place looks the same: " + empty);
     }
 
+    /** The things are blocks of ours: each has its file, its model and its picture in the pack, and a name; and so has whatever else of ours stands at home. */
+    @Test
+    void whatIsOursAtHomeIsInThePack() throws IOException {
+        Path items = Fixtures.root().resolve("assets/Server/Item/Items/FragmentRPG"), common = Fixtures.root().resolve("assets/Common");
+        Map<String, Path> files = new HashMap<>();
+        try (var in = Files.walk(items)) {
+            in.filter(f -> f.toString().endsWith(".json")).forEach(f -> files.put(f.getFileName().toString().replace(".json", ""), f));
+        }
+        for (int s = 1; s <= 5; s++) for (HomePlan.Block b : cells(s).values()) if (b.name().startsWith("Fragment_Rpg_")) assertTrue(files.containsKey(b.name()), b.name());
+        String lang = Files.readString(Fixtures.root().resolve("assets/Server/Languages/en-US/fragmentrpg.lang"));
+        for (String who : PLAN.everybody()) {
+            String name = PLAN.thing(who).name();
+            assertEquals("Fragment_Rpg_Lost_" + who, name);
+            assertEquals(2, PLAN.thing(who).rotation(), "it looks at whoever stands before the shelf");
+            assertTrue(lang.contains("\nitems." + name + ".name = "), name + " has no name");
+            JsonObject t = JsonParser.parseString(Files.readString(files.get(name))).getAsJsonObject().getAsJsonObject("BlockType");
+            JsonObject model = JsonParser.parseString(Files.readString(common.resolve(t.get("CustomModel").getAsString()))).getAsJsonObject();
+            assertEquals(1, model.getAsJsonArray("nodes").size());
+            java.awt.image.BufferedImage p = javax.imageio.ImageIO.read(common.resolve(t.getAsJsonArray("CustomModelTexture").get(0).getAsJsonObject().get("Texture").getAsString()).toFile());
+            assertTrue(p.getWidth() % 32 == 0 && p.getHeight() % 32 == 0, name + ": " + p.getWidth() + " by " + p.getHeight());
+            assertEquals(1, inside(model.getAsJsonArray("nodes").get(0).getAsJsonObject(), p.getWidth(), p.getHeight()), name + " takes texels from outside its picture");
+        }
+    }
+
+    /** 1 if every face of a node and of all below it lies on the picture. */
+    private static int inside(JsonObject node, int wide, int high) {
+        JsonObject shape = node.getAsJsonObject("shape");
+        if (!shape.get("type").getAsString().equals("none")) {
+            JsonObject size = shape.getAsJsonObject("settings").getAsJsonObject("size");
+            int x = size.get("x").getAsInt(), y = size.get("y").getAsInt(), z = size.has("z") ? size.get("z").getAsInt() : 0;
+            for (Map.Entry<String, com.google.gson.JsonElement> f : shape.getAsJsonObject("textureLayout").entrySet()) {
+                JsonObject o = f.getValue().getAsJsonObject().getAsJsonObject("offset");
+                int w = Set.of("left", "right").contains(f.getKey()) ? z : x, h = Set.of("top", "bottom").contains(f.getKey()) ? z : y;
+                if (o.get("x").getAsInt() < 0 || o.get("y").getAsInt() < 0 || o.get("x").getAsInt() + w > wide || o.get("y").getAsInt() + h > high) return 0;
+            }
+        }
+        if (node.has("children")) for (com.google.gson.JsonElement c : node.getAsJsonArray("children")) if (inside(c.getAsJsonObject(), wide, high) == 0) return 0;
+        return 1;
+    }
+
     @Test
     void theLampTurnsInItsOwnPlace() {
         assertNull(PLAN.lamp(2));
@@ -251,6 +361,7 @@ class HomeTest {
         Set<String> names = new HashSet<>(), wrong = new HashSet<>();
         for (int s = 1; s <= 5; s++) for (HomePlan.Block k : cells(s).values()) names.add(k.name());
         for (String who : PLAN.everybody()) names.add(PLAN.thing(who).name());
+        for (HomePlan.Block k : PLAN.found(5, PLAN.everybody()).values()) names.add(k.name());
         names.addAll(List.of(PLAN.lamp(3).lit(), PLAN.lamp(3).dark()));
         for (boolean won : new boolean[]{true, false}) for (boolean step : new boolean[]{true, false}) names.add(HomeBlocks.stone(new HomeBook.Walked(won, false, ""), step));
         for (boolean step : new boolean[]{true, false}) names.add(HomeBlocks.stone(new HomeBook.Walked(true, true, ""), step));

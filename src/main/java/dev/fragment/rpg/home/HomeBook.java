@@ -5,7 +5,9 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * What a player's home is built from: every run that came home, won or lost, in order. The place itself is never saved; it
@@ -31,6 +33,8 @@ public final class HomeBook {
     private final List<Walked> runs = new ArrayList<>();
     /** The runs whose homecoming was shown already: what came after is put up in front of the player. */
     private int seen;
+    /** Whose homecoming at the shelf was listened to. */
+    private final Set<String> heard = new LinkedHashSet<>();
 
     public List<Walked> runs() {
         return List.copyOf(runs);
@@ -81,6 +85,17 @@ public final class HomeBook {
         seen = runs.size();
     }
 
+    /** Whose thing came home last and was not talked about yet: null when there is nobody. */
+    public String waits() {
+        String who = null;
+        for (String n : brought()) if (!heard.contains(n)) who = n;
+        return who;
+    }
+
+    public void hears(String who) {
+        heard.add(who);
+    }
+
     /** What stands on the shelf, in the order it came. */
     public List<String> brought() {
         List<String> out = new ArrayList<>();
@@ -104,6 +119,7 @@ public final class HomeBook {
             a.add(r);
         }
         o.add("runs", a);
+        if (!heard.isEmpty()) o.addProperty("heard", String.join(" ", heard));
         return o;
     }
 
@@ -115,6 +131,7 @@ public final class HomeBook {
                     r.has("band") ? List.of(r.get("band").getAsString().split(" ")) : List.of(), r.has("stops") ? r.get("stops").getAsInt() : 0, r.has("run") ? r.get("run").getAsLong() : 0));
         }
         b.seen = o.has("seen") ? o.get("seen").getAsInt() : 0;
+        if (o.has("heard")) b.heard.addAll(List.of(o.get("heard").getAsString().split(" ")));
         return b;
     }
 }

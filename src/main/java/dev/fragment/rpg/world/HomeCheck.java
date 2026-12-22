@@ -18,6 +18,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -73,19 +74,17 @@ final class HomeCheck {
             return h;
         }, h.world)).thenCompose(h -> {
             CompletableFuture<Home> grown = new CompletableFuture<>();
-            if (stage >= plan.stages().size()) {
-                grown.complete(h);
-                return grown;
-            }
             long g = System.nanoTime();
-            h.world.execute(() -> {
-                List<HomeBook.Walked> runs = List.of(new HomeBook.Walked(true, false, ""), new HomeBook.Walked(false, false, ""), new HomeBook.Walked(true, true, ""));
-                h.become(stage + 1, plan.left(plan.stage(stage + 1).steps()), runs, true);
+            h.world.execute(() -> {                                  // on to the next stage; at the last one everybody's lost thing comes home at once
+                List<HomeBook.Walked> runs = new ArrayList<>(List.of(new HomeBook.Walked(true, false, ""), new HomeBook.Walked(false, false, ""), new HomeBook.Walked(true, true, "")));
+                if (stage >= plan.stages().size()) for (String who : plan.everybody()) runs.add(new HomeBook.Walked(true, false, who));
+                int to = Math.min(stage + 1, plan.stages().size());
+                h.become(to, plan.left(plan.stage(to).steps()), runs, true);
                 wait(h, g, grown);
             });
             return grown;
         }).thenComposeAsync(h -> CompletableFuture.supplyAsync(() -> {
-            if (stage < plan.stages().size()) look(h, stage + "-" + (stage + 1));
+            look(h, stage < plan.stages().size() ? stage + "-" + (stage + 1) : stage + "-found");
             Homes.close(h);
             return (Void) null;
         }, h.world));
@@ -133,7 +132,7 @@ final class HomeCheck {
             int under = c.id((int) Math.floor(b.at.x), (int) Math.floor(b.at.y - 0.05), (int) Math.floor(b.at.z));
             who.append(' ').append(b.is.who()).append(at == null ? " (NOT HERE)" : String.format(" %.1f %.1f %.1f on '%s', %s steps from the gate;", at.x, at.y - HomeBlocks.GROUND, at.z, Cells.name(under), near == null ? "NO WAY, not" : near));
         }
-        say("stage %s: %d of %d people here, %d cut off, %d columns can be walked to:%s", name, h.people.all().size(), h.plan.people(h.stage(), h.walked()).size(), cut, reach.size(), who);
+        say("stage %s: %d of %d people here, %d cut off, %d columns can be walked to:%s", name, h.people.all().size(), h.residents().size(), cut, reach.size(), who);
         Map<String, HomePlan.Goal> goals = h.plan.goals(h.stage());
         StringBuilder far = new StringBuilder();
         goals.forEach((k, g) -> {

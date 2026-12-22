@@ -756,24 +756,39 @@ NAMES = [('gate', 'The gate and the fire', 'A gate, a fire, and a shelf with not
 
 # where one comes in and looks; the gate's middle; both as x, y, z, and the column looked at
 SPOTS = {'arrive': [0.5, HIGH + 1, -13.5, 0.5, 4], 'gate': [0.5, HIGH + 1, GATE + 0.5, 0.5, GATE - 20], 'fire': [FIRE[0] + 0.5, 1, FIRE[1] + 0.5, 0.5, 0],
+         # who stands at the shelf when something has just come home: whose it is, and Tally
+         'shelf:owner': [SHELF[0] + 2.4, 2, SHELF[1] - 1.7, SHELF[0] + 2.4, SHELF[1] + 1], 'shelf:keeper': [SHELF[0] + 4.1, 2, SHELF[1] - 2.0, SHELF[0] + 2.4, SHELF[1] - 1.7],
          # where one looks coming in while something new is put up
          'arrive:2': [-1.5, HIGH + 1, -12.5, -26, 4], 'arrive:3': [1.5, HIGH + 1, -12.5, 29, 14], 'arrive:4': [-2.5, HIGH + 1, -12.5, -12, 36], 'arrive:5': [1.5, HIGH + 1, -12.5, 26, -5],
          # where a word hangs for whoever comes near
          'sign:gate': [0.5, HIGH + 3.4, GATE + 0.5, 0.5, 0], 'sign:shelf': [10.0, 7.2, 2.0, 10, -4], 'sign:quay': [-21.5, 2.8, 1.5, -30, 1.5]}
 
+# What somebody says to whoever walks up to them, in turn; "won|", "lost|", "grown|", "first|" before a line: once, when that has just happened
+# (a run was won or lost, something large has moored, nobody has walked yet). 60 letters at most, as a talk's line (docs/design/voice.md).
 SAYS = {
-    'Kit': ["The signs all point here now. I checked. Twice.", "She steers fine. She's tied up, that's all.", 'Next stop is over there. Or there. Give me a minute.'],
-    'Yarrow': ['I was up anyway.', "It went out once. I slept through it. That was somebody's ship.", 'You can see all of it from here. Even the parts that are not here yet.'],
-    'Linnet': ['(writes) I ring it when somebody comes up the road.', '(writes) Listen at night. That is not me. Not yet.', '(writes) It hums when nobody touches it.'],
-    'Nell': ['This is the middle. I measured it.', "I'm fine here. I can see all the edges from here. That's how I know I'm fine.", "If something comes, I'm in front. I just don't like the drop."],
-    'Amos': ["My brother's ship is late. Not very late.", 'I count the days on a stick. I am on the second stick.', 'Sit, if you like. It is a good place for it.'],
-    'Hester': ["You can sit there. My sister isn't using it.", 'I had the better argument. I have it written down now.', "She'll come. She never could leave a thing unsaid."],
-    'Tally': ['There you are. Somebody has to be at the gate when you get back.', 'I played both sides while you were out. I lost.', 'The road goes out through there. It comes back too. Mostly.'],
-    'Otto': ['Nothing came through while you were gone.', 'I like this gate. It has only the one door, but I brought mine.', 'Go on. I will have an eye on it.'],
-    'Cobb': ['It has been about to boil since noon.', 'Sit down. No, not on that one, that one is mine.', 'You are bleeding on my clean floor. It is grass, but it was clean.'],
-    'Barnaby': ['I do beg its pardon, but we need the wood.', 'Would you mind standing back a little? Thank you so much.', 'I have split enough for a year. I keep saying sorry and starting again.'],
-    'Quince': ['Ah! I was just about to say. It was about... no.', 'This page starts very well. It is the same page as yesterday.', 'Eleven places on that shelf. One of them is for the end of this sentence.'],
+    'Tally': ["first|There you are. Go through the gate when you're ready.", 'won|A white stone. I keep a box of those. Small box.', 'lost|A dark stone. Most of any road is dark stones.', 'grown|Somebody lost that once. It found its own way here.',
+              'There you are. Somebody has to be here when you get back.', 'I played both sides while you were out. I lost.', 'The road goes out through there. It comes back, too.'],
+    'Otto': ['first|You came in by the gate. Good. People should.', 'won|You walked in standing up. I noticed.', "lost|You went out by the gate and came back by it. That'll do.", 'grown|It came in from the dark. It had an honest look.',
+             'Nothing came through while you were gone.', 'I like this gate. I brought my own door.', "Go on. I'll keep an eye on it."],
+    'Cobb': ["won|Not a scratch? Show me. ...That's a scratch.", "lost|Sit. Where does it hurt? 'Everywhere' isn't an answer.", 'grown|Bigger. Good. More floor to keep clean.',
+             "It's been about to boil since noon.", "Sit. Not on that one, that one's mine.", "You're bleeding on my floor. It's grass. It was clean."],
+    'Barnaby': ["won|Very well done! I'd have cheered. I said 'how nice'.", 'lost|It was a splendid try. I told the log all about it.', "grown|Do wipe your feet when you go in. It was somebody's.",
+                'I do beg its pardon, but we need the wood.', 'Would you stand back a little? Thank you so much.', "That's enough for a year. I say sorry and start again."],
+    'Quince': ["won|A win! I'll write it all down. It starts... it starts well.", 'lost|Good story, up to there. The best ones stop too soon.', "grown|I looked up and there it was! I'd been after a word.",
+               'Ah! I was just about to say. It was about... no.', 'This page starts very well. Same page as yesterday.', "Eleven places. One's for the end of this sentence."],
+    'Kit': ["won|Straight there, straight back! Don't look at the map!", "lost|That wasn't the end! That was a wrong turn! I know them!", 'grown|I waved it in! It came from the other side! But it CAME!',
+            'One sign says left! One says right! Both feel good!', "She steers fine! She's tied up, that's all!", "Next stop's over there! Or there! Give me a minute!"],
+    'Hester': ['won|I said it could be done. Nobody argued. It was awful.', "lost|That doesn't count as losing. I've got four reasons.",
+               "Sit there if you like. My sister isn't using it.", "I had the better argument. I've got it written down.", "She'll come. She never could leave a thing unsaid."],
+    'Yarrow': ['won|I saw your lights from far off. In a straight line. New.', 'lost|I saw you go down. Then I saw you get up. Go to bed.',
+               'I was up anyway.', "It went out once. I'd shut my eyes. Never again.", 'You can see everything from here. Mostly the dark.'],
+    'Amos': ["won|One more white stone. I've got the number, if you want it.", "lost|Four went out. Four came back. That's the count.",
+             "My brother's ship's late. Not very late.", "I count the days on a stick. I'm on the second stick.", "Sit. It's a good place for it."],
+    'Nell': ["won|You won? Was it awful? I'd have had my eyes shut.", "lost|I ran from one, once. You didn't. I saw that.",
+             'This is the middle. I measured it.', "I can see all the edges from here. That's close enough.", "If something comes, I'm in front. Just not near the drop."],
+    'Linnet': ['won|[rings it three times]', 'lost|I rang. You came.', 'I ring it for you.', '[draws a bell with ears]', 'It hums. Not me. Yet.'],
 }
+
 
 
 def stones(home):
@@ -797,26 +812,77 @@ def stones(home):
 SEATS = [[-2.7, 1, -5.0, 0.5, -2.5], [-2.7, 1, -2.0, 0.5, -2.5], [3.7, 1, -5.0, 0.5, -2.5], [3.7, 1, -2.0, 0.5, -2.5]]
 BAND = ['Otto', 'Barnaby', 'Quince', 'Cobb']
 
-# what stands on the shelf once somebody's thing has come home, in the order of its places
-THINGS = {
-    'Otto': ('Rock_Stone_Brick_Ornate', 0),                     # his place: a stone of the gate he stood at
-    'Cobb': ('Deco_Mug', 0),                                    # his patience: a cup he lets go cold
-    'Barnaby': ('Furniture_Feran_Pot', 0),                      # his temper: in a jar, with the lid on
-    'Quince': ('Cloth_Block_Wool_Purple_Half', 0),              # the thread
-    'Kit': ('Deco_Map', 0),                                     # her way
-    'Hester': ('Deco_Scroll', 0),                               # an argument: her sister's letter
-    'Yarrow': ('Deco_Penguin_Plush', NORTH),                    # sleep: she had it when she was four
-    'Amos': ('Deco_Coral_Shell_Swirly', 0),                     # count: from the ship's first harbour
-    'Nell': ('Deco_Bone_Skulls', NORTH),                        # her nerve: nothing to be afraid of, she says
-    'Linnet': ('Furniture_Royal_Magic_Potion_Glow', 0),         # her voice: in a bottle, and it hums
-    'Tally': ('Furniture_Village_Sign', NORTH),                 # his name
-}
+# what stands on the shelf once somebody's thing has come home, in the order of its places: blocks of ours, each as the story has it (design/render/lost3.py)
+THINGS = {who: ('Fragment_Rpg_Lost_' + who, NORTH) for who in ('Otto', 'Cobb', 'Barnaby', 'Quince', 'Kit', 'Hester', 'Yarrow', 'Amos', 'Nell', 'Linnet', 'Tally')}
+
+
+def found(hs):
+    """What is different at somebody's place once their lost thing stands on the shelf: from which stage on, blocks, where they are and what
+    they do then (left out: as before), what they say from then on, and the name over them. The scene in which they get it back is the story's
+    own (design/story/scenes.txt, found_<name>); it is played at the shelf."""
+    out = {}
+
+    def of(who, stage, says, put=(), on=(), **more):
+        h = hs[stage - 1]
+        cells = [[x, y, z, n, r] for x, y, z, n, r in put] + [[x, h.top(x, z) + 1 + up, z, n, r] for n, x, z, r, up in on]
+        out[who] = dict({'from': stage, 'cells': cells, 'lines': says}, **more)
+    sx, sy, sz = SHIP
+    lx, ly, lz = LIGHT
+    # Otto: the flagstone he stood on for fifteen years, under his feet
+    of('Otto', 1, ["Here. Feet and all.", "I know where I am now. Saves a lot of time.", "I'm right here. You'll find me."],
+       put=[(3, 2, -16, 'Rock_Stone_Brick_Ornate', 0)])
+    # Cobb: he sits down while it cooks, on a blanket of his own
+    of('Cobb', 1, ["It boils when it boils. Sit with me.", "No hurry. Where does it hurt? Start anywhere.", "Somebody asked if I'm ill. I'm only being nice."],
+       put=[(-6, 0, -7, 'Cloth_Block_Wool_Orange', 0), (-6, 0, -6, 'Cloth_Block_Wool_Orange', 0)], does='sit')
+    # Barnaby: twice the wood, and not one apology
+    wood = [('Wood_Oak_Trunk', a, 5 + k, 5, 0) for a in (-15, -16) for k in range(4)] + [('Wood_Birch_Trunk', a, 5 + k, 5, 1) for a in (-15, -16) for k in range(3)] + [('Wood_Oak_Trunk', a, 5 + k, 5, 2) for a in (-13, -14) for k in range(2)]
+    of('Barnaby', 1, ["BLAST this log! ...Oh, that's lovely.", "I shouted at a bucket today. It was wonderful.", "I keep the lid on it. Listen to it rattle, though."],
+       on=wood, does='shout')
+    # Quince: page two, and what comes after it
+    of('Quince', 1, ["Page two! Nobody's ever seen page two!", "Marta said she'd wait till I finished. I've finished.", "I know how it ends now. I'm just enjoying the middle."],
+       put=[(6, 3, 1, 'Deco_Scroll', 0), (8, 2, 1, 'Deco_Scroll', 1), (9, 2, 0, 'Deco_Scroll', 3)])
+    # Kit: the signs agree
+    of('Kit', 2, ["Both signs say the same now! I checked by ARRIVING!", "It points here! Wherever I go, it points here!", "Best wrong way I ever went! It went HOME!"],
+       on=[('Furniture_Lumberjack_Sign', 5, -13, NORTH, 0), ('Furniture_Lumberjack_Sign', 7, -13, NORTH, 0)])
+    # Hester: something lies on the other side of the table
+    of('Hester', 2, ["I sent it. One word. Nine years late.", "Keep that chair free. She might come.", "You were about to say something. ...No? Good."],
+       put=[(sx + 3, sy + 3, sz + 6, 'Deco_Scroll', 2)])
+    # Yarrow: asleep, in a bed, and the lamp turns without her
+    of('Yarrow', 3, ['[is asleep]', '[is still asleep]', '[says something about a river, asleep]'],
+       put=[(lx + 2, ly + 23, lz + 2, 'Furniture_Crude_Bed', NORTH), (lx + 1, ly + 23, lz + 2, 'Furniture_Crude_Candle', 0)], at=[lx + 2.5, ly + 23, lz + 0.5], looks=[lx + 2.5, lz + 6], does='sleep')
+    # Amos: a second seat at the end of the jetty, and a light for a ship to find
+    of('Amos', 3, ["He's due tomorrow. One thousand and ninety-five.", "Two stools. One's his.", "It's always been tomorrow. That's all right."],
+       put=[(lx + 2, ly + 2, lz + 15, 'Deco_Lantern', 0), (lx - 1, ly + 1, lz + 16, 'Furniture_Tavern_Stool', 0), (lx + 1, ly + 1, lz + 16, 'Furniture_Tavern_Stool', 0)])
+    # Nell: she sits on the edge
+    of('Nell', 4, ["You've got the tin? Good. Keep it.", "I'm sitting on the edge. I'm scared. It's nice.", "It goes all the way down. I LOOKED."],
+       at=[20.4, hs[3].top(20, 2) + 1, 2.5], looks=[40, 2.5], does='sit', arms=False)
+    # Linnet: the slate lies on the floor
+    bx, bz = BELL[0], BELL[2]
+    of('Linnet', 5, ["Hello.", "I can't stop saying it. Hello.", "There's a second verse. Stay till it's dark."],
+       put=[(bx - 1, BELL[1] + FLOOR + 1, bz + 2, 'Rock_Slate_Brick_Half', 0)])
+    # Tally: his plate says so
+    of('Tally', 1, ["Ned. You'd think there'd be more of it.", "Tally'll do, on the road. Here it's Ned.", "The shelf's full. I never thought I'd run out of shelf."], plate='Ned')
+    return out
 
 
 def shelf_places():
     """The eleven places: the upper row, then the lower one round its lamp."""
     x0, z = SHELF
     return [[x0 + k, 5, z] for k in range(6)] + [[x0 + k, 3, z] for k in range(6) if k != 3]
+
+
+def whole(hs, n):
+    """Stage n with everything found that can be by then, for whoever looks at it or checks it."""
+    h = hs[n - 1]
+    for who, f in found(hs).items():
+        if n < f['from']:
+            continue
+        for x, y, z, name, r in f['cells']:
+            h.own[(x, y, z)] = (name, r)
+        for q in h.people:
+            if q['who'] == who:
+                q.update({k: f[k] for k in ('at', 'looks', 'does') if k in f})
+    return h
 
 
 def data():
@@ -853,6 +919,7 @@ def data():
             'stages': [dict(key=k, name=a, line=b, steps=s) for k, a, b, s in NAMES[:len(hs)]],
             'spots': SPOTS, 'seats': SEATS, 'band': BAND, 'things': {k: list(v) for k, v in THINGS.items()}, 'path': stones(hs[-1]), 'shelf': shelf_places(), 'pieces': pieces, 'people': people}
     plan['goals'] = {k: v + [min(n for n, h in enumerate(hs, 1) if k in h.goals)] for k, v in hs[-1].goals.items()}
+    plan['found'] = found(hs)
     lamp = next((h for h in hs if hasattr(h, 'panes')), None)
     if lamp:                                                              # the light that turns: its columns in their order, two of them open at a time
         plan['lamp'] = {'from': hs.index(lamp) + 1, 'lit': LIT, 'dark': DARK, 'round': [[list(c) for c in column] for column in lamp.panes]}

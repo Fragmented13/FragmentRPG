@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Home's own world for the game: an empty world to put the island in, and its sky. python3 tools/home_assets.py writes them
+"""Home's own world for the game: an empty world to put the island in, its sky, and the eleven lost things that stand on its shelf as
+blocks of ours (their models and pictures: python3 design/render/lost3.py export assets). python3 tools/home_assets.py writes them
 under assets/Server. The cloud, star and moon pictures it names are the game's own."""
 import json
 import os
@@ -74,4 +75,17 @@ write('Weathers/Fragment/Fragment_Rpg_Home.json', {
     'FogOptions': {'IgnoreFogLimits': True, 'FogHeightCameraFixed': 0.04},
     'Particle': {'SystemId': 'Fireflies_GS', 'OvergroundOnly': True, 'Color': '#ffc64a'},
 })
+# The eleven lost things, each as the story has it (design/story/scenes.txt). They are looked at, never taken. Two of them shine.
+LOST = {'Otto': None, 'Cobb': None, 'Barnaby': {'Color': '#842', 'Radius': 4}, 'Quince': None, 'Kit': None, 'Hester': None, 'Yarrow': None, 'Amos': None, 'Nell': None, 'Linnet': {'Color': '#fd8', 'Radius': 7}, 'Tally': None}
+for who, light in LOST.items():
+    block = {'Material': 'Solid', 'DrawType': 'Model', 'Opacity': 'Transparent', 'CustomModel': 'Blocks/FragmentRPG/Lost/%s.blockymodel' % who,
+             'CustomModelTexture': [{'Texture': 'Blocks/FragmentRPG/Lost/%s.png' % who, 'Weight': 1}], 'VariantRotation': 'NESW', 'Flags': {'IsStackable': False},
+             'HitboxType': 'Pumpkin', 'BlockSoundSetId': 'Wood', 'PhysicalMaterialId': 'Wood', 'BlockParticleSetId': 'Wood'}
+    if light:
+        block['Light'] = light
+    name = 'Fragment_Rpg_Lost_' + who
+    write('Item/Items/FragmentRPG/Lost/%s.json' % name, {
+        'TranslationProperties': {'Name': 'fragmentrpg.items.%s.name' % name}, 'Icon': 'Icons/ItemsGenerated/Furniture_Crude_Brazier.png', 'Categories': ['Blocks.Deco'], 'MaxStack': 1,
+        'PlayerAnimationsId': 'Block', 'Interactions': {'Primary': 'Block_Primary', 'Secondary': 'Block_Secondary'}, 'BlockType': block})
+
 print('home assets written')

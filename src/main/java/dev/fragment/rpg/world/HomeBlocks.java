@@ -18,7 +18,7 @@ import java.util.TreeMap;
 
 /**
  * Home's blocks: the plan of a stage worked out cell by cell (the game's prefabs by name, our own blocks over them, the
- * stones of the runs), put into the world whole, or as what changes from one state to another, lowest first.
+ * stones of the runs and what they brought), put into the world whole, or as what changes from one state to another, lowest first.
  */
 final class HomeBlocks {
     private HomeBlocks() { }
@@ -74,6 +74,9 @@ final class HomeBlocks {
             HomePlan.Stone s = plan.path().get(i);
             stones.put(s.at(), new HomePlan.Block(stone(w, s.step()), 0));
         }
+        List<String> brought = new ArrayList<>();
+        for (HomeBook.Walked w : runs) if (!w.brought().isEmpty()) brought.add(w.brought());
+        stones.putAll(plan.found(stage, brought));
         for (HomeBook.Walked w : runs) {
             HomePlan.Block thing = w.brought().isEmpty() ? null : plan.thing(w.brought());
             HomePlan.Cell at = w.brought().isEmpty() ? null : plan.place(w.brought());

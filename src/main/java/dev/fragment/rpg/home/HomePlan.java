@@ -22,6 +22,8 @@ import java.util.Map;
  */
 public final class HomePlan {
     public static final String FILE = "rpg/home.json", CELLS = "rpg/home_cells.json";
+    /** Who keeps the gate, and is one of the eleven himself. */
+    public static final String KEEPER = "Tally";
 
     /** A block's name (a state as the game writes it, *Id_State_Definitions_State) and its rotation index, 0 to 63. */
     public record Block(String name, int rotation) {
@@ -48,7 +50,7 @@ public final class HomePlan {
         }
     }
 
-    /** What somebody says; when: only after this has happened (won, lost, grown), "" for any time. Written "won|It is quiet there now, is it?". */
+    /** What somebody says; when: only after this has happened (won, lost, grown, first), "" for any time. Written "won|You walked in standing up.". */
     public record Line(String when, String text) {
         static Line of(String s) {
             int k = s.indexOf('|');
@@ -56,8 +58,26 @@ public final class HomePlan {
         }
     }
 
-    /** One of the people on a spot: the feet, the place they look at, what they do there (clips by that name), and what they say. */
-    public record Person(String who, double x, double y, double z, double lookX, double lookZ, String does, boolean arms, int from, int to, List<Line> lines) { }
+    /** One of the people on a spot: the feet, the place they look at, what they do there (clips by that name), what they say, and the name over them. */
+    public record Person(String who, double x, double y, double z, double lookX, double lookZ, String does, boolean arms, int from, int to, List<Line> lines, String plate) {
+        Person at(Spot s, double lookX, double lookZ, String does) {
+            return new Person(who, s.x, s.y, s.z, lookX, lookZ, does, false, from, to, lines, plate);
+        }
+    }
+
+    /**
+     * What is different at somebody's place once their lost thing stands on the shelf, from a stage on: blocks; where they are then and what
+     * they do (null: as before); what they say instead of the lines for any time; the name over them (null: their own).
+     */
+    public record Found(int from, Map<Cell, Block> cells, Spot at, String does, List<Line> lines, String plate) {
+        Person of(Person p, int stage) {
+            List<Line> says = new ArrayList<>(p.lines.stream().filter(l -> !l.when.isEmpty()).toList());
+            says.addAll(lines);
+            boolean there = stage >= from;
+            Spot s = at != null && there ? at : new Spot(p.x, p.y, p.z, p.lookX, p.lookZ);
+            return new Person(p.who, s.x, s.y, s.z, s.lookX, s.lookZ, does != null && there ? does : p.does, p.arms, p.from, p.to, List.copyOf(says), plate == null ? p.plate : plate);
+        }
+    }
 
     /** Where a run's stone lies; step: it is one of the stairs up to the gate. */
     public record Stone(Cell at, boolean step) { }
@@ -82,6 +102,7 @@ public final class HomePlan {
     private final List<String> band = new ArrayList<>(), all = new ArrayList<>();
     private final Map<String, Block> things = new LinkedHashMap<>();
     private final Map<String, Goal> goals = new LinkedHashMap<>();
+    private final Map<String, Found> found = new LinkedHashMap<>();
     private Lamp lamp;
 
     private HomePlan() { }
@@ -132,10 +153,17 @@ public final class HomePlan {
         for (JsonElement e : plan.getAsJsonArray("people")) {
             JsonObject o = e.getAsJsonObject();
             JsonArray at = o.getAsJsonArray("at"), looks = o.getAsJsonArray("looks");
-            List<Line> lines = new ArrayList<>();
-            if (o.has("lines")) for (JsonElement l : o.getAsJsonArray("lines")) lines.add(Line.of(l.getAsString()));
-            h.people.add(new Person(o.get("who").getAsString(), at.get(0).getAsDouble(), at.get(1).getAsDouble(), at.get(2).getAsDouble(), looks.get(0).getAsDouble(), looks.get(1).getAsDouble(),
-                    o.get("does").getAsString(), o.get("arms").getAsBoolean(), o.get("from").getAsInt(), o.get("to").getAsInt(), List.copyOf(lines)));
+            String who = o.get("who").getAsString();
+            h.people.add(new Person(who, at.get(0).getAsDouble(), at.get(1).getAsDouble(), at.get(2).getAsDouble(), looks.get(0).getAsDouble(), looks.get(1).getAsDouble(),
+                    o.get("does").getAsString(), o.get("arms").getAsBoolean(), o.get("from").getAsInt(), o.get("to").getAsInt(), lines(o), who));
+        }
+        for (Map.Entry<String, JsonElement> e : plan.getAsJsonObject("found").entrySet()) {
+            JsonObject o = e.getValue().getAsJsonObject();
+            Map<Cell, Block> put = new LinkedHashMap<>();
+            for (JsonElement c : o.getAsJsonArray("cells")) put.put(cell(c.getAsJsonArray()), new Block(c.getAsJsonArray().get(3).getAsString(), c.getAsJsonArray().get(4).getAsInt()));
+            JsonArray at = o.has("at") ? o.getAsJsonArray("at") : null, looks = at == null ? null : o.getAsJsonArray("looks");
+            h.found.put(e.getKey(), new Found(o.get("from").getAsInt(), Map.copyOf(put), at == null ? null : new Spot(at.get(0).getAsDouble(), at.get(1).getAsDouble(), at.get(2).getAsDouble(), looks.get(0).getAsDouble(), looks.get(1).getAsDouble()),
+                    o.has("does") ? o.get("does").getAsString() : null, lines(o), o.has("plate") ? o.get("plate").getAsString() : null));
         }
         for (Map.Entry<String, JsonElement> e : plan.getAsJsonObject("spots").entrySet()) {
             h.spots.put(e.getKey(), spot(e.getValue().getAsJsonArray()));
@@ -164,6 +192,12 @@ public final class HomePlan {
             h.lamp = new Lamp(l.get("from").getAsInt(), l.get("lit").getAsString(), l.get("dark").getAsString(), List.copyOf(round));
         }
         return h;
+    }
+
+    private static List<Line> lines(JsonObject o) {
+        List<Line> out = new ArrayList<>();
+        if (o.has("lines")) for (JsonElement l : o.getAsJsonArray("lines")) out.add(Line.of(l.getAsString()));
+        return List.copyOf(out);
     }
 
     private static Spot spot(JsonArray a) {
@@ -222,21 +256,45 @@ public final class HomePlan {
         return List.copyOf(pieces);
     }
 
+    public List<Person> people(int stage, List<String> walked) {
+        return people(stage, walked, List.of(), null);
+    }
+
     /**
      * Who is home at a stage: the four who walked last sit round the fire (the plan's own four before anybody has), and
-     * everybody else who lives here by then is at what they do.
+     * everybody else who lives here by then is at what they do. brought: whose things stand on the shelf; those live a little
+     * differently. just: whose thing has only now come home, or null: that one and the keeper stand at the shelf with it.
      */
-    public List<Person> people(int stage, List<String> walked) {
+    public List<Person> people(int stage, List<String> walked, List<String> brought, String just) {
         List<Person> out = new ArrayList<>();
         List<String> sit = walked.isEmpty() ? band : walked.subList(0, Math.min(walked.size(), seats.size()));
+        Spot owner = just == null ? null : spots.get("shelf:owner"), keeper = just == null ? null : spots.get("shelf:keeper");
         for (Person p : people) {
+            if (out.stream().anyMatch(o -> o.who.equals(p.who))) continue;
+            Found f = brought.contains(p.who) ? found.get(p.who) : null;
             int k = sit.indexOf(p.who);
-            if (k >= 0 && out.stream().noneMatch(o -> o.who.equals(p.who))) {
+            boolean lives = stage >= p.from && stage <= p.to;
+            if (p.who.equals(just) && owner != null) {
+                out.add((f == null ? p : f.of(p, stage)).at(owner, place(just).x + 0.5, place(just).z + 0.5, "watch"));
+            } else if (keeper != null && lives && p.who.equals(KEEPER)) {
+                out.add(p.at(keeper, keeper.lookX, keeper.lookZ, "watch"));
+            } else if (k >= 0) {
                 Spot s = seats.get(k);
-                out.add(new Person(p.who, s.x, s.y, s.z, s.lookX, s.lookZ, "sit", false, 1, stages.size(), p.lines));
-            } else if (k < 0 && stage >= p.from && stage <= p.to) {
-                out.add(p);
+                Person q = f == null ? p : f.of(p, 0);
+                out.add(q.at(s, s.lookX, s.lookZ, "sit"));
+            } else if (lives) {
+                out.add(f == null ? p : f.of(p, stage));
             }
+        }
+        return out;
+    }
+
+    /** What stands at people's places at a stage because their things are on the shelf. */
+    public Map<Cell, Block> found(int stage, List<String> brought) {
+        Map<Cell, Block> out = new LinkedHashMap<>();
+        for (String who : brought) {
+            Found f = found.get(who);
+            if (f != null && stage >= f.from) out.putAll(f.cells);
         }
         return out;
     }

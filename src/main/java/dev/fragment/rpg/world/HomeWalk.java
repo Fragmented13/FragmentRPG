@@ -259,6 +259,24 @@ final class HomeWalk {
                     return;
                 }
                 if (now - since < 20_000 || in.building()) return;
+                if (second && shelf == 0) {                         // whoever has their lost thing back stands at the shelf with the keeper
+                    if (book.waits() == null) {
+                        fail("a won run and nobody at the shelf");
+                        return;
+                    }
+                    shelf = now;
+                    whose = book.waits();
+                    way = HomeCheck.way(in, new Cells(w), me, place(in, "person:" + whose));
+                    wayAt = 0;
+                    say("to the shelf, where %s stands: %d steps", whose, way.size());
+                }
+                if (second && whose != null) {
+                    walk(me);
+                    if (book.waits() != null && now - shelf > 40_000) fail("nobody spoke at the shelf");
+                    if (book.waits() != null || now - shelf < 35_000) return;
+                    say("%s was listened to at the shelf", whose);
+                    whose = null;
+                }
                 say("settled: stage %d, %d steps to go, %d stones, on the shelf %s, hour %.1f, %d people", in.stage(), in.left(), in.laid(), book.brought(), in.hour(), in.people.all().size());
                 HomeCheck.look(in, second ? "won" : "lost");
                 boolean right = second ? in.stage() == 2 && in.laid() == 2 && book.brought().size() == 1 : in.stage() == 1 && in.left() == 1 && in.laid() == 1 && !book.runs().getFirst().won();
@@ -297,6 +315,10 @@ final class HomeWalk {
         HomePlan.Spot s = h.plan.spot(goal);
         return new Vector3d(s.x(), s.y() + HomeBlocks.GROUND, s.z());
     }
+
+    /** Since when it is on its way to the shelf, and who stands there with something. */
+    private long shelf;
+    private String whose;
 
     /** One step along its way; true at its end. */
     private boolean walk(Vector3d me) {
