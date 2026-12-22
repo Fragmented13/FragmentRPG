@@ -19,7 +19,7 @@ import java.util.List;
  * /rpg: fight [seed], run [coop] [seed] (a whole run, step 4), stop [hit], check 1..11, 14 and 16..18, stage (a formation without a fight; set, save), look (a stand-in by
  * name), speed 1|1.5|2, calm on|off, quiet. Each "[word]" is a usage
  * variant with a positional word: Hytale's optional arguments are "--name=value", which nobody types (the fishing
- * plugin's finding). What a player needs to play is open to everyone (fight, run, stop, speed, calm, quiet; speed and
+ * plugin's finding). What a player needs to play is open to everyone (fight, run, walk, stop, speed, calm, quiet; speed and
  * calm are the player's own). The testers' tools and what changes the server for everyone (win, skip, check, stage,
  * look) need {@link #ADMIN}, which an operator holds (the game's default group hytale:Admin, which "op" names, holds
  * "*") and which is granted to the group hytale:WorldEditor (creative), as the fishing plugin's admin commands are
@@ -234,6 +234,10 @@ final class RpgCommand extends AbstractCommandCollection {
             plugin.info("look.json %s set to %s by %s%s", w[0], w[1], player.getUsername(), why == null ? "" : " (refused: " + why + ")");
             ctx.sendMessage(why != null ? Message.raw(why).color("#ff8a7a") : Message.raw("look.json " + w[0] + " is " + w[1] + " until the server stops.").color("#9fe39a"));
         }, "key", "value"));
+        addSubCommand(new Simple("walk", "Walk a land: /rpg walk [woods | steppe | stones | oaks] [seed] makes it and takes you to its gate, /rpg walk back brings you home", (ctx, store, ref, player, world, w) -> {
+            String why = Walk.go(store, ref, player, world, w);
+            if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
+        }, "land", "seed"));
         addSubCommand(new Simple("speed", "How fast fights play: 1, 1.5 or 2 (hits never get shorter)", (ctx, store, ref, player, world, w) -> {
             double s = w.length == 0 ? 1 : parse(w[0]);
             if (s != 1 && s != 1.5 && s != 2) {
