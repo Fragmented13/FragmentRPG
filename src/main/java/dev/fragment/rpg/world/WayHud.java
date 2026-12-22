@@ -188,8 +188,8 @@ final class WayHud extends CustomUIHud {
                 continue;
             }
             if (out.size() + 1 == most) {
-                while (!b.isEmpty() && width(b + "\u2026", px) > room) b.setLength(b.length() - 1);
-                out.add(b.toString().stripTrailing() + "\u2026");
+                while (!b.isEmpty() && width(b + "...", px) > room) b.setLength(b.length() - 1);
+                out.add(b.toString().stripTrailing() + "...");
                 return out;
             }
             out.add(b.toString());

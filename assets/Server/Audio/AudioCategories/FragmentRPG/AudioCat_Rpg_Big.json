@@ -1,0 +1,15 @@
+{
+ "Parent": "AudioCat_SFX",
+ "Volume": 0,
+ "DuckingRules": [
+  {
+   "TargetCategory": "AudioCat_Music",
+   "DuckingVolumeDb": -9,
+   "AttackMs": 60,
+   "HoldMs": 200,
+   "ReleaseMs": 1400,
+   "Curve": "SCurve",
+   "ReleaseCurve": "SCurve"
+  }
+ ]
+}

@@ -26,7 +26,7 @@ final class ClipCue {
         BattleUnit u = b.of(c.unit);
         if (u == null || !u.live()) return;
         String sound = u.look.sounds().get(c.what.equals("hurt-burn") ? "hurt" : c.what);
-        if (sound != null) SoundCue.sound(b, sound, 1f);
+        if (sound != null) b.desk.voice(sound);
         if (c.what.equals("down")) {
             u.down = true;
             if (!u.player && u.unit.side != 0) {

@@ -34,6 +34,26 @@ final class Journeys {
         return player == null ? null : ACTIVE.get(player);
     }
 
+    /** Whether a land is being made for him: before a journey, or the next one of a journey under way. */
+    static boolean waits(UUID player) {
+        return WAITING.contains(player);
+    }
+
+    static void waits(UUID player, boolean on) {
+        if (on) WAITING.add(player);
+        else WAITING.remove(player);
+    }
+
+    /** The land a journey stands in, by its place in rpg/lands.json. */
+    static String landOf(Journey j) {
+        return Lands.keys().get(Math.min(Lands.keys().size(), Math.max(1, j.where().land())) - 1);
+    }
+
+    /** What the land a journey stands in is made from: always the same one for the same journey. */
+    static long landSeed(Journey j, long seed) {
+        return seed + 7919L * (j.where().land() - 1) & 0xffff;
+    }
+
     static void put(OnFoot o) {
         ACTIVE.put(o.id, o);
     }
@@ -101,10 +121,15 @@ final class Journeys {
             if (s == null) return "The saved journey could not be read (the server's log says why): /rpg journey new begins another.";
             j = s.journey();
             seed = s.seed();
-            land = s.land();
-            landSeed = s.landSeed();
-            mouth = s.mouth();
-            way = s.way();
+            if (landOf(j).equals(s.land())) {
+                land = s.land();
+                landSeed = s.landSeed();
+                mouth = s.mouth();
+                way = s.way();
+            } else {                        // saved on the way from one land into the next
+                land = landOf(j);
+                landSeed = landSeed(j, seed);
+            }
         } else {
             j = fresh(seed);
             Profiles.begins(plugin, id, Battle.footKey(seed));
@@ -114,7 +139,7 @@ final class Journeys {
             } catch (RuntimeException e) {
                 return "No such place: " + e.getMessage() + ". " + USAGE;
             }
-            land = Lands.keys().get(Math.min(Lands.keys().size(), Math.max(1, j.where().land())) - 1);
+            land = landOf(j);
         }
         long of = seed;
         int by = mouth, along = way;

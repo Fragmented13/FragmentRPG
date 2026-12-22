@@ -1,0 +1,23 @@
+{
+ "Volume": -4.0,
+ "AudioCategory": "AudioCat_Rpg_Hits",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Kill_1.ogg",
+    "Sounds/FragmentRPG/Kill_2.ogg",
+    "Sounds/FragmentRPG/Kill_3.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.5,
+    "MaxVolume": 0.5,
+    "MinPitch": -0.5,
+    "MaxPitch": 0.5
+   },
+   "RoundRobinHistorySize": 1
+  }
+ ]
+}

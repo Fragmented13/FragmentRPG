@@ -18,7 +18,7 @@ final class CuePlayer {
             case MOVE -> MoveCue.play(b, c, now);
             case EFFECT -> EffectCue.play(b, c, now);
             case TINT -> TintCue.play(b, c);
-            case SOUND -> SoundCue.play(b, c);
+            case SOUND -> b.desk.play(c);
             case NUMBER -> NumberCue.play(b, c, now);
             case HOLD -> HoldCue.play(b, c, now);
             case MARK -> MarkCue.play(b, c);

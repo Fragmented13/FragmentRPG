@@ -14,7 +14,7 @@
   "about": "The two bosses in the game have scenes of their own; those ending in -boss and -mini are what any other plays.",
 
   "chieftain-comes": {"length": 5400, "beats": [
-    {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 18.7, "ms": 1200}, {"at": 0, "do": "shot", "shot": "low", "speed": 1.0}, {"at": 60, "do": "creep", "share": 0.25, "speed": 0.008},
+    {"at": 1460, "do": "sound", "as": "enters"}, {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 18.7, "ms": 1200}, {"at": 0, "do": "shot", "shot": "low", "speed": 1.0}, {"at": 60, "do": "creep", "share": 0.25, "speed": 0.008},
     {"at": 100, "do": "sound", "as": "horn"},
     {"at": 100, "do": "comes", "from": 5, "ms": 1500, "steps": [200, 800, 1450], "loud": [0.4, 0.6, 0.9], "jolt": [0.4, 0.6, 0.9], "leaves": "cracked"},
     {"at": 1600, "do": "sound", "as": "voice"}, {"at": 1700, "do": "company", "role": "hail", "gap": 150, "ms": 2400},
@@ -26,18 +26,18 @@
     {"at": 4500, "do": "light-back", "ms": 800}, {"at": 4500, "do": "overview", "speed": 0.07}, {"at": 4500, "do": "lift"}, {"at": 5060, "do": "panels", "show": true}]},
 
   "chieftain-rages": {"length": 2700, "beats": [
-    {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 18.7, "ms": 500}, {"at": 0, "do": "shot", "shot": "near", "speed": 0.16},
+    {"at": 200, "do": "sound", "as": "half"}, {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 18.7, "ms": 500}, {"at": 0, "do": "shot", "shot": "near", "speed": 0.16},
     {"at": 200, "do": "clip", "role": "rages"}, {"at": 350, "do": "sound", "as": "voice"}, {"at": 500, "do": "title", "ms": 1450},
     {"at": 950, "do": "lay", "look": "cracked", "where": "around", "keep": true}, {"at": 950, "do": "sound", "as": "blow", "loud": 0.6}, {"at": 950, "do": "shake", "jolt": 1.8, "ms": 266}, {"at": 1000, "do": "company", "role": "hail", "gap": 150, "ms": 1400},
     {"at": 1900, "do": "light-back", "ms": 600}, {"at": 1900, "do": "overview", "speed": 0.08}, {"at": 2310, "do": "panels", "show": true}]},
 
   "chieftain-falls": {"length": 3400, "beats": [
-    {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 18.7, "ms": 500}, {"at": 0, "do": "slow", "speed": 0.35, "ms": 1100}, {"at": 0, "do": "shot", "shot": "wide", "speed": 0.05},
+    {"at": 1350, "do": "sound", "as": "falls"}, {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 18.7, "ms": 500}, {"at": 0, "do": "slow", "speed": 0.35, "ms": 1100}, {"at": 0, "do": "shot", "shot": "wide", "speed": 0.05},
     {"at": 1350, "do": "sound", "as": "blow"}, {"at": 1350, "do": "shake", "jolt": 1.5, "ms": 266}, {"at": 1350, "do": "lay", "look": "cracked", "where": "spot", "keep": true}, {"at": 1500, "do": "company", "role": "dread", "gap": 120},
     {"at": 1700, "do": "light-back", "ms": 1400}, {"at": 2450, "do": "overview", "speed": 0.05}, {"at": 3050, "do": "panels", "show": true}]},
 
   "brute-comes": {"length": 4500, "beats": [
-    {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 18.5, "ms": 900}, {"at": 0, "do": "shot", "shot": "belly", "speed": 1.0},
+    {"at": 1360, "do": "sound", "as": "enters"}, {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 18.5, "ms": 900}, {"at": 0, "do": "shot", "shot": "belly", "speed": 1.0},
     {"at": 100, "do": "comes", "from": 3.5, "ms": 1400, "steps": [350, 1350], "loud": [0.35, 0.6], "jolt": [0.4, 0.8], "leaves": "wet"},
     {"at": 1500, "do": "sound", "as": "voice"}, {"at": 2600, "do": "clip", "role": "enters", "lands": true}, {"at": 1700, "do": "title", "ms": 1950},
     {"at": 2420, "do": "shot", "shot": "shoulder", "speed": 1.0},
@@ -46,33 +46,33 @@
     {"at": 3600, "do": "light-back", "ms": 700}, {"at": 3600, "do": "overview", "speed": 0.08}, {"at": 3600, "do": "lift"}, {"at": 4050, "do": "panels", "show": true}]},
 
   "brute-fills": {"length": 2300, "beats": [
-    {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "shot", "shot": "belly", "speed": 0.16}, {"at": 60, "do": "clip", "role": "told", "ms": 2100}, {"at": 150, "do": "sound", "as": "voice"}, {"at": 200, "do": "title", "ms": 1450},
+    {"at": 300, "do": "sound", "as": "told"}, {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "shot", "shot": "belly", "speed": 0.16}, {"at": 60, "do": "clip", "role": "told", "ms": 2100}, {"at": 150, "do": "sound", "as": "voice"}, {"at": 200, "do": "title", "ms": 1450},
     {"at": 1700, "do": "overview", "speed": 0.1}, {"at": 2010, "do": "panels", "show": true}]},
 
   "brute-falls": {"length": 2300, "beats": [
-    {"at": 0, "do": "slow", "speed": 0.45, "ms": 700}, {"at": 0, "do": "shot", "shot": "wide", "speed": 0.06},
+    {"at": 1250, "do": "sound", "as": "falls"}, {"at": 0, "do": "slow", "speed": 0.45, "ms": 700}, {"at": 0, "do": "shot", "shot": "wide", "speed": 0.06},
     {"at": 1100, "do": "sound", "as": "step"}, {"at": 1100, "do": "shake", "jolt": 1.1, "ms": 200}, {"at": 1100, "do": "lay", "look": "cracked", "where": "spot", "keep": true}, {"at": 1250, "do": "sound", "as": "blow"},
     {"at": 1650, "do": "overview", "speed": 0.07}]},
 
   "enters-boss": {"length": 4700, "beats": [
-    {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 18.7, "ms": 1000}, {"at": 0, "do": "shot", "shot": "low", "speed": 1.0}, {"at": 60, "do": "creep", "share": 0.25, "speed": 0.008}, {"at": 100, "do": "sound", "as": "horn"},
+    {"at": 860, "do": "sound", "as": "enters"}, {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 18.7, "ms": 1000}, {"at": 0, "do": "shot", "shot": "low", "speed": 1.0}, {"at": 60, "do": "creep", "share": 0.25, "speed": 0.008}, {"at": 100, "do": "sound", "as": "horn"},
     {"at": 100, "do": "comes", "from": 4, "ms": 1400, "steps": [300, 1350], "loud": [0.5, 0.9], "jolt": [0.5, 0.9], "leaves": "cracked"},
     {"at": 2100, "do": "clip", "role": "enters", "lands": true}, {"at": 1700, "do": "sound", "as": "voice"}, {"at": 2100, "do": "shake", "jolt": 1.6, "ms": 266}, {"at": 2250, "do": "band", "who": "all", "role": "ready", "gap": 90, "ms": 1300},
     {"at": 2000, "do": "title", "ms": 1900}, {"at": 3800, "do": "light-back", "ms": 800}, {"at": 3800, "do": "overview", "speed": 0.07}, {"at": 3900, "do": "lift"}, {"at": 4300, "do": "panels", "show": true}]},
   "enters-mini": {"length": 3600, "beats": [
-    {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 18.5, "ms": 700}, {"at": 0, "do": "shot", "shot": "low", "speed": 0.14},
+    {"at": 460, "do": "sound", "as": "enters", "loud": 0.7}, {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 18.5, "ms": 700}, {"at": 0, "do": "shot", "shot": "low", "speed": 0.14},
     {"at": 100, "do": "comes", "from": 3, "ms": 1000, "steps": [950], "loud": [0.7], "jolt": [0.7], "leaves": "cracked"},
     {"at": 1700, "do": "clip", "role": "enters", "lands": true}, {"at": 1300, "do": "sound", "as": "voice"}, {"at": 1700, "do": "shake", "jolt": 1.2, "ms": 200}, {"at": 1800, "do": "band", "who": "all", "role": "ready", "gap": 90, "ms": 900},
     {"at": 1000, "do": "title", "ms": 1800}, {"at": 2700, "do": "light-back", "ms": 700}, {"at": 2700, "do": "overview", "speed": 0.08}, {"at": 2700, "do": "lift"}, {"at": 3200, "do": "panels", "show": true}]},
   "half-boss": {"length": 2500, "beats": [
-    {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 18.7, "ms": 500}, {"at": 0, "do": "shot", "shot": "near", "speed": 0.16}, {"at": 200, "do": "clip", "role": "rages"}, {"at": 300, "do": "sound", "as": "voice"},
+    {"at": 200, "do": "sound", "as": "half"}, {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 18.7, "ms": 500}, {"at": 0, "do": "shot", "shot": "near", "speed": 0.16}, {"at": 200, "do": "clip", "role": "rages"}, {"at": 300, "do": "sound", "as": "voice"},
     {"at": 400, "do": "title", "ms": 1400}, {"at": 950, "do": "shake", "jolt": 1.8, "ms": 266}, {"at": 1800, "do": "light-back", "ms": 600}, {"at": 1800, "do": "overview", "speed": 0.08}, {"at": 2170, "do": "panels", "show": true}]},
   "falls-boss": {"length": 3400, "beats": [
-    {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 18.7, "ms": 500}, {"at": 0, "do": "slow", "speed": 0.35, "ms": 1100}, {"at": 0, "do": "shot", "shot": "wide", "speed": 0.05},
+    {"at": 1350, "do": "sound", "as": "falls"}, {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 18.7, "ms": 500}, {"at": 0, "do": "slow", "speed": 0.35, "ms": 1100}, {"at": 0, "do": "shot", "shot": "wide", "speed": 0.05},
     {"at": 1350, "do": "sound", "as": "blow"}, {"at": 1350, "do": "shake", "jolt": 1.4, "ms": 200}, {"at": 1350, "do": "lay", "look": "cracked", "where": "spot", "keep": true},
     {"at": 1700, "do": "light-back", "ms": 1400}, {"at": 2450, "do": "overview", "speed": 0.05}, {"at": 3050, "do": "panels", "show": true}]},
   "falls-mini": {"length": 2000, "beats": [
-    {"at": 0, "do": "slow", "speed": 0.45, "ms": 700}, {"at": 0, "do": "shot", "shot": "wide", "speed": 0.06}, {"at": 900, "do": "sound", "as": "step"}, {"at": 900, "do": "lay", "look": "cracked", "where": "spot", "keep": true}, {"at": 1400, "do": "overview", "speed": 0.07}]},
+    {"at": 900, "do": "sound", "as": "falls", "loud": 0.6}, {"at": 0, "do": "slow", "speed": 0.45, "ms": 700}, {"at": 0, "do": "shot", "shot": "wide", "speed": 0.06}, {"at": 900, "do": "sound", "as": "step"}, {"at": 900, "do": "lay", "look": "cracked", "where": "spot", "keep": true}, {"at": 1400, "do": "overview", "speed": 0.07}]},
 
   "opens": {"length": 1300, "beats": [{"at": 1000, "do": "band", "who": "all", "role": "ready", "gap": 90, "ms": 700}]},
   "won": {"length": 3000, "beats": [{"at": 100, "do": "band", "who": "all", "role": "victory", "gap": 180, "ms": 2800}, {"at": 250, "do": "orbit", "turns": 0.4, "ms": 2700}, {"at": 2960, "do": "overview", "speed": 0.1}]},
@@ -101,6 +101,7 @@
  },
 
  "sounds": {
-  "horn": "SFX_Gobliterator_Arena_Horn_Local", "step": "SFX_Golem_Earth_Slam_Impact", "blow": "SFX_Gobliterator_Intro_Impact_Local", "crack": "SFX_Ability_Ground_Slam_Spike_Erupt"
+  "horn": "SFX_Gobliterator_Arena_Horn_Local", "step": "SFX_Golem_Earth_Slam_Impact", "blow": "SFX_Gobliterator_Intro_Impact_Local", "crack": "SFX_Ability_Ground_Slam_Spike_Erupt",
+  "enters": "SFX_Rpg_Boss_Enters", "told": "SFX_Rpg_Boss_Told", "half": "SFX_Rpg_Boss_Half", "falls": "SFX_Rpg_Boss_Falls"
  }
 }

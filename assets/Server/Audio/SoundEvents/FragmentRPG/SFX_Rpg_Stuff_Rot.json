@@ -1,0 +1,39 @@
+{
+ "Volume": -0.1,
+ "AudioCategory": "AudioCat_Rpg_Hits",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/Blocks/Mushroom/Mushroom_Hit_01.ogg",
+    "Sounds/Blocks/Mushroom/Mushroom_Hit_02.ogg",
+    "Sounds/Blocks/Mushroom/Mushroom_Hit_03.ogg",
+    "Sounds/Blocks/Mushroom/Mushroom_Hit_04.ogg",
+    "Sounds/Blocks/Mushroom/Mushroom_Hit_05.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -1.0,
+    "MaxVolume": 1.0,
+    "MinPitch": -1.2,
+    "MaxPitch": 1.2
+   },
+   "RoundRobinHistorySize": 3
+  },
+  {
+   "Files": [
+    "Sounds/Blocks/Spider_Web/Cocoon_Hit_01.ogg",
+    "Sounds/Blocks/Spider_Web/Cocoon_Hit_02.ogg"
+   ],
+   "Volume": -7.9,
+   "RandomSettings": {
+    "MinVolume": -1.0,
+    "MaxVolume": 1.0,
+    "MinPitch": -1.2,
+    "MaxPitch": 1.2
+   }
+  }
+ ],
+ "Pitch": -3
+}

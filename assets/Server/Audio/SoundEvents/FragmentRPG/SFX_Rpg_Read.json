@@ -1,0 +1,14 @@
+{
+ "Volume": -6.5,
+ "AudioCategory": "AudioCat_Rpg_Interface",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Read_1.ogg"
+   ]
+  }
+ ]
+}

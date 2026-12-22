@@ -1,0 +1,44 @@
+# The first boot of 0.8.0: what is new to his game, and in what order to look
+
+Written Dec 22, 2026, while his PC was off. 0.7.1 is what he has; nothing merged since has run in his client. This page is for whoever sits at
+the PC first. The story of each part is in its lane's `REPORT.md` under `/home/claude/swarm-2026-12-21/`.
+
+## 1. What needs no PC any more
+`python3 tools/boot/boot_here.py` starts the real server jar in the workspace on stand-ins of ours (its own description says how).
+
+| Run | What it proves | What it cannot |
+|---|---|---|
+| `pack` | The server's own stores and the NPC builder read every asset, role and item of ours | That a name of the game's is right: a wrong one gets a stand-in. The list is `names.txt` in its folder |
+| `forms` | Every evolution plays a whole fight in the running plugin | How any of it looks |
+| `journey` | A robot walks a journey: gate, fights, places, events, forks, camps, nights, saves | Prefabs, the lands' true ground, the client |
+
+## 2. At the PC, before he plays
+1. The VM's boots, as the `ship-build` skill says (validation, then a full boot on a copy of RPGTEST). New to the server since 0.7.1: six items
+   `Rpg_Hand_*`, five clip sets `Rpg_*`, blocks `Fragment_Rpg_{Coldfire,Smoke,Mist}`, particles under `Way/` and `Land/`, 48 models and five
+   effects of the evolutions.
+2. In the VM, for the names only: `tools/game_names.py`; then the enemies' list (`foes/TO_READ.md`: `read_rest.py`, then `tools/clip_times.py`).
+3. The robot on the true land: `-Dfragment.rpg.journey=new -Dfragment.rpg.stray=true -Dfragment.rpg.until=2.2 -Dfragment.rpg.limit=400000`.
+   Right: `strayed past ...: never more than` 10 blocks, no `FAILED`, `DONE`.
+4. Install only with him there: new `.ui` files are read by the client, and a client that refuses one drops him from the world.
+
+## 3. What only his client can show, in this order
+A wrong part is switched off by a word or a line, never by a new build. `/rpg calm on` takes away shake, slow time, orbits and the changing sky at once.
+
+| # | Look at | How | Right is | Off |
+|---|---|---|---|---|
+| 1 | He gets in at all, a fight's screen stands | `/rpg fight` | Faces in the plates, the card on the right, nothing red in the log | `look.json` `kit.pages` false for the pages; the bar itself is part of the build |
+| 2 | The pages between fights | `/rpg check 30` in a throwaway world | Picks as large cards, a die, the night, the end; a key lifts, the same key takes | `kit.pages` false: every question is on the bar again |
+| 3 | The way on foot | `/rpg journey new`, walk past the camp on purpose | A light over the trees at 40 to 60 blocks, the mark over it, a soft push at 10 blocks | `look.json` `walk` `screen` or `light` false |
+| 4 | Three strangers at the gate, their lines | the same | The caption stands clear of the bar; read at his pace | `/rpg voice off` |
+| 5 | The road and the stops | the same | Seven blocks wide, level stops, lamps behind go dark | `rpg/lands.json` `"wide": 160`; a block's file deleted leaves it out |
+| 6 | A boss's moments | `/rpg check 25`, then `25 chieftain` | Own weapon in the hand, the name in the game's style, the hotbar back afterwards | `heroes.json` hands `"on": 0`; a line of `moments.json` taken out |
+| 7 | The evolutions | `/rpg check 26 Mage` (then the others, or `all`: twelve minutes) | Bodies coloured, lifted, thrown and set back; nobody sinks | `/rpg stage set forms.extras 0`, `forms.ways 0`, `forms.hero 0`, `forms.grow 0` |
+| 8 | A whole journey with evolutions | `/rpg journey new` | Picks read easily, a fight takes 4 to 6 rounds | `/rpg rules growth off` |
+
+What to ask of each while looking: does the light show by day and by night; does the mark lag on a fast turn; does the band outrun him; do the
+small lights read as "this way"; do the names over the heads cover a head; does the camera find trees behind its eye in a clearing; how many
+display entities the client bears (`Red Harvest` and `Shared Burden` put up to 51 in the air).
+
+## 4. Numbers of an evolution, a look, a line: where they are changed
+`tools/forms_rpg.py` (then `mvn -o test -Dtest=TakesTest -Dtakes.write=true`), `rpg/moments.json`, `rpg/look.json`, `design/story/people.json`,
+`rpg/words.json`. The generated files are never edited by hand.

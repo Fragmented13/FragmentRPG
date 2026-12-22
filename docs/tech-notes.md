@@ -3502,3 +3502,22 @@ From the lane `sound` (its `TECH.md`). Nothing here was tried in the game.
 
 ### The game's files that start at once (good as layers under ours)
 Bone_Hit_01..05, Metal_Hit_01..03, Stone_Hit_01..15 and Stone_Hit_Debris_01..04, Wood_Hit_01,02,04,05, Branch_Break_01..03, Ice_Hit_01..05, Glass_Break_01..05, Crystal_Magic_Sweetener_01..05, Mushroom_Hit_01..05, Cocoon_Hit_01..02, Coins_Hit_01..05 (all `Sounds/Blocks/...`), Shield_T1_Impact_01..03, Mace_T1_Impact_01..05, Sword_T2_Impact_01..03, Battleaxe_T2_Impact_01..03. Late, not for a hit: Arrow_Impact_03/04 (100 ms), Skeleton_Spellbook_Impact (154 ms), Staff_Flame_Fireball_Impact (top at 260 ms).
+
+## A boot without the game, and from one land into the next (2026-12-22, Hytale 0.8.3, no PC)
+
+`tools/boot/boot_here.py` starts the server's own jar (`~/.m2/.../Server-0.8.3.jar`, `com.hypixel.hytale.Main`, Java 25) in the workspace.
+
+- **What the server wants before it boots at all**, found one refusal after another. Base pack: `manifest.json` with group and name `Hytale`; pictures `BlockTextures/Unknown.png`,
+  `Items/Unknown.png`; the 24 lists under `Cosmetics/CharacterCreator` (empty ones do, but for `GradientSets`, whose sets our heroes' models name). Assets by name:
+  environment `Env_Zone1_Plains` with a weather for each hour (an empty list throws in `WeatherSystem` at the first tick); damage causes `Physical, Projectile, Command, Drowning, Environment,
+  Fall, OutOfWorld, Suffocation`; stats `Health, Oxygen, Stamina, Mana, SignatureEnergy, Ammo`; models `NPC_Spawn_Marker, NPC_Path_Marker, Objective_Location_Marker, Warp`;
+  sounds `SFX_Sleep_{Success,Fail,Notification,Notification_Loop}`; particle systems `Item`, `Effect_Death`; attitude group and drop list `Empty`.
+- **What its validators hold, by their own words**: a model's files lie under `Characters/`, `NPC/`, `Items/` or `VFX/`; an item quality's pictures under `UI/ItemQualities/`; a sound a block plays for as long as it stands
+  has a layer that loops; `WiggleWeights` in an animation set, `Boxes` in a hitbox and `Particles` in a block's particle set are not empty.
+- **A world that needs no generator**: `"WorldGen": {"Type": "Flat", "Layers": [{"From", "To", "BlockType", "Environment"}]}` in the world's `config.json`; an instance is
+  `Server/Instances/<name>/instance.bson`, the same in JSON text. A default world without `WorldGen` asks for the asset `Default` of the game's generator and stops the boot.
+- `--mods ./mods` loads a jar twice when the folder is the server's own `mods`: "Tried to load duplicate plugin". Another folder's name does.
+- **A robot walked the first land whole** (GROWTH 2, easy numbers, Dec 22, 15:49): gate, ten stops, two forks, three nights, boss, home again, 665 s, no fault in the log.
+- **From one land into the next** (`OnFoot.beyond`, `cross`): the next one is made while the band still picks after the boss. `InstancesPlugin.teleportPlayerToLoadingInstance` with no return of its own takes the
+  land's return point, which `spawnInstance` was given: the player's own from the first land (`InstanceEntityConfig.getReturnPoint`: a world's uuid and a place). With a return of its own he would come "home" into the last land.
+  The last land goes when he has left it (`safeRemoveInstance`).

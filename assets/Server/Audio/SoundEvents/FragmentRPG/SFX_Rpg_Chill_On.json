@@ -1,0 +1,19 @@
+{
+ "Volume": -9.5,
+ "AudioCategory": "AudioCat_Rpg_Status",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Chill_On_1.ogg",
+    "Sounds/FragmentRPG/Chill_On_2.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.4,
+    "MaxVolume": 0.4
+   }
+  }
+ ]
+}

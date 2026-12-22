@@ -4104,3 +4104,30 @@ Not merged yet: `lane/c-foot` (230f08b, done: a light, a mark with the steps to 
 lead (`RPG_FULL=1`). The old agents could not be resumed after the night; new ones were started from written prompts (`prompts/dec22/`). The usage window
 closed at 09:08; everything in hand was saved as wip commits; a check-in woke the session at 11:20 and the agents went on.
 
+## 2026-12-22, 11:20 Central onward: everything joined, and a real server that boots here
+
+He is still travelling; no new word. No PC.
+
+**Joined into `main`**, each time with the whole suite green: the way on foot, the bosses' moments, growth on the journey and in the battle (`/rpg rules growth on|off`), the evolutions' cues (3902810,
+997 tests with TablesTest); then the land, the interface's second part and the evolutions' own looks (f658ce5, 1028 tests without it).
+
+| Lane | What came |
+|---|---|
+| `lane/c-land` cb703e0 | His two wishes of 08:04: the path 7 blocks instead of 3 with a free block on either side; every stop 27 blocks across instead of 21 and one height from edge to edge; the camp's beacon seen from the stop before; only what is next burns |
+| `lane/a3-hud-part2` 9878557 | The pages between fights: picks as large cards with a painting each (157), events with their die, the night, finds, the end; `/rpg check 30`; `kit.pages` switches them off |
+| `lane/a6-forms` 851e785 | All 92 evolutions seen on the stage: what flies, lands, stands, is worn and left; six guests, the sky, bodies lifted, thrown, grown; `/rpg check 26 <evolution, spell, class or all>` |
+| `lane/a5-bosses` 9b4df2a | A boss comes, tells, breaks at half, falls; the hero's own weapon in his hand; `/rpg check 25` |
+
+**A boot of the real server without his PC** (`tools/boot/boot_here.py`; tech notes, "A boot without the game"). The server's jar, which we build against, starts here on a base pack of stand-ins of ours: a flat world,
+flat lands, and a body for each name of the game's that our data uses. So the server's own code reads our whole pack (`pack`: 230 names stood in for, 0 faults, exit 0), plays every evolution in a fight
+(`forms`: 92 of 92, none left open), and lets the robot walk a journey (`journey`). At 15:49 the robot had walked the first land whole, with the evolutions on and easy numbers: gate, ten stops, two forks, three nights,
+the boss, home, 665 s, 0 faults in the log. It cannot show how anything looks, what the client takes, or that a name of the game's is right.
+
+**What the robot found, and what was mended**: it could not leave a stop (it walked 13 blocks out of one that is 13.5 from its middle now: the robot's fault); a journey taken up at a later stop ended at once with "The band could not
+be brought in" (the ground there did not live yet, so the world did not take the bodies: `Realm.live`); after the first land's boss the journey stopped with "The next one is still being made".
+
+**The journey goes on into the second and third land** (Claude's call: a run is three lands by the rules since Dec 21, and only the world's side was missing). The next land is made while the band picks after the boss, then they walk out of
+the one into the other.
+
+**How hard the enemies hit** (Dec 22, simulated journeys of 200 to 250 a band): with today's enemies and FOE .35/.38/.41, FOEHP 1.8/2.3/2.4 by land and AIM_SPREAD a plain blow takes 29 to 33% of the Mage and 14 to 16% of the Tank, nobody goes
+from full to down in one round, and every band clears; with the new enemies (`FOES=2`) the five bands clear 85 to 89%.

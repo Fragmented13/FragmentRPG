@@ -1,0 +1,23 @@
+{
+ "Volume": -28.0,
+ "AudioCategory": "AudioCat_Rpg_Place",
+ "MaxInstance": 1,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Night_Call_1.ogg",
+    "Sounds/FragmentRPG/Night_Call_2.ogg",
+    "Sounds/FragmentRPG/Night_Call_3.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -1.0,
+    "MaxVolume": 1.0,
+    "MinPitch": -0.8,
+    "MaxPitch": 0.8
+   },
+   "RoundRobinHistorySize": 1
+  }
+ ]
+}

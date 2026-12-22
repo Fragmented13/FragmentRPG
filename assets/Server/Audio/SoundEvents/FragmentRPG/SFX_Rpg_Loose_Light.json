@@ -1,0 +1,23 @@
+{
+ "Volume": 2.7,
+ "AudioCategory": "AudioCat_Rpg_Hits",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Loose_Light_1.ogg",
+    "Sounds/FragmentRPG/Loose_Light_2.ogg",
+    "Sounds/FragmentRPG/Loose_Light_3.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.8,
+    "MaxVolume": 0.8,
+    "MinPitch": -0.7,
+    "MaxPitch": 0.7
+   },
+   "RoundRobinHistorySize": 1
+  }
+ ]
+}

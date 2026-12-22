@@ -1,0 +1,18 @@
+{
+ "Volume": -19.6,
+ "AudioCategory": "AudioCat_Rpg_Status",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Dazzle_Off_1.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.4,
+    "MaxVolume": 0.4
+   }
+  }
+ ]
+}

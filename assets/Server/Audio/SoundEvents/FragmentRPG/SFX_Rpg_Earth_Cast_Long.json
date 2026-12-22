@@ -1,0 +1,14 @@
+{
+ "Volume": -16.4,
+ "AudioCategory": "AudioCat_Rpg_Spells",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Earth_Cast_Long_1.ogg"
+   ]
+  }
+ ]
+}

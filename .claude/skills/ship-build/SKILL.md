@@ -13,6 +13,9 @@ that fails and mend its cause, never the check. `reference.md` beside this file 
    from `rules/`. Both read green from their own output in this session.
 3. **Package.** If a resource was deleted, move `target/classes` aside first (Maven keeps what was there).
    `mvn -q -DskipTests package` writes `target/FragmentRPG-<version>.jar`. Note its sha256.
+   Then boot it here: `python3 tools/boot/boot_here.py pack --jar target/FragmentRPG-<version>.jar` must say 0 faults and
+   exit 0, `forms` 92 of 92, and `journey --until 3.1.1 --limit 2400` must end with 0 lines that speak of a fault. These boots stand
+   ours on stand-ins: a wrong name of the game's passes them, so steps 7 and 8 stay.
 4. **Is the PC there?** `get_device_info`. No answer: stop, say the build is not staged, and write that into
    `docs/status.md`.
 5. **The VM's tools.** The VM's home can be new for a session. It needs a JDK 25 under `~/jdk/`, a copy of the
