@@ -41,7 +41,7 @@ final class JourneyCheck {
     private final long began = System.currentTimeMillis();
     private OnFoot was;
     private boolean asked, leaving, done;
-    private long busy;
+    private long busy, told;
     private int orders, meets, picks;
     private final Set<String> stations = new HashSet<>();
     private String touched;
@@ -64,10 +64,13 @@ final class JourneyCheck {
 
     private void run() {
         plugin.speed(bot.id, 2);
+        // the server's hub would take a newcomer in: the robot stays in the world that is the default
+        plugin.getEventRegistry().registerGlobal(com.hypixel.hytale.event.EventPriority.LAST, com.hypixel.hytale.server.core.event.events.player.PlayerConnectEvent.class,
+                e -> e.setWorld(com.hypixel.hytale.server.core.universe.Universe.get().getDefaultWorld()));
         bot.join().whenComplete((p, ex) -> {
             if (ex != null || p == null) {
                 say("FAILED: the robot could not join: %s %s", ex, bot.closed);
-                for (Throwable t = ex; t != null; t = t.getCause()) for (int i = 0; i < Math.min(6, t.getStackTrace().length); i++) say("  at %s", t.getStackTrace()[i]);
+                for (Throwable t = ex; t != null; t = t.getCause()) for (int i = 0; i < Math.min(2, t.getStackTrace().length); i++) say("  at %s", t.getStackTrace()[i]);
                 finish();
                 return;
             }
@@ -116,6 +119,11 @@ final class JourneyCheck {
         long now = System.currentTimeMillis();
         if (now < busy) return;
         OnFoot o = Journeys.get(bot.id);
+        if (o != null && now > told) {
+            told = now + 10_000;
+            Vector3d p = store.getComponent(ref, TransformComponent.getComponentType()).getPosition();
+            say("at %.1f %.1f %.1f, clearing %d, %s, step %s, %d teleports unanswered", p.x, p.y, p.z, o.atClearing(), o.state, o.journey.step(), bot.ref.getTeleportAckTracker().isEmpty() ? 0 : 1);
+        }
         if (!asked) {
             asked = true;
             home = w;

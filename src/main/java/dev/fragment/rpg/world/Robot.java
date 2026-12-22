@@ -7,6 +7,7 @@ import com.hypixel.hytale.protocol.NetworkChannel;
 import com.hypixel.hytale.protocol.Position;
 import com.hypixel.hytale.protocol.TeleportAck;
 import com.hypixel.hytale.protocol.ToClientPacket;
+import com.hypixel.hytale.protocol.CachedPacket;
 import com.hypixel.hytale.protocol.io.ChannelConnection;
 import com.hypixel.hytale.protocol.io.ConnectionHandler;
 import com.hypixel.hytale.protocol.io.PacketStatsRecorder;
@@ -92,12 +93,19 @@ final class Robot implements ChannelConnection {
 
     private void take(ToClientPacket p) {
         synchronized (sent) {
-            sent.merge(p.getClass().getSimpleName(), 1, Integer::sum);
+            sent.merge(p instanceof CachedPacket<?> c ? c.getPacketType().getSimpleName() : p.getClass().getSimpleName(), 1, Integer::sum);
         }
-        if (p instanceof JoinWorld) {
+        if (p.getId() == JoinWorld.PACKET_ID) {                 // it comes cached, its bytes made already
             later(() -> handler.handle(new ClientReady(true, false)), 60);
             later(() -> handler.handle(new ClientReady(true, true)), 900);
-        } else if (p instanceof ClientTeleport t) {
+        } else if (p.getId() == ClientTeleport.PACKET_ID) {
+            ClientTeleport t;
+            if (p instanceof ClientTeleport plain) t = plain;
+            else {
+                java.lang.foreign.MemorySegment b = java.lang.foreign.MemorySegment.ofArray(new byte[p.computeSize()]);
+                p.serialize(b, 0);
+                t = ClientTeleport.toObject(b, 0);
+            }
             Position to = t.modelTransform == null ? null : t.modelTransform.position;
             later(() -> {
                 synchronized (at) {
