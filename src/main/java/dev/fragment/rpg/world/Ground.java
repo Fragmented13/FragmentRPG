@@ -123,7 +123,7 @@ final class Ground {
                     int id = c.id(x, y, z);
                     if (id <= 0) continue;
                     String n = Cells.name(id);
-                    if (tree(n)) fell(c, s, gone, x, y, z);
+                    if (tree(n)) fell(t, c, s, gone, x, y, z);
                     else if (y <= have || trodden || y > want + 1 || !low(n)) gone(s, gone, x, y, z);
                 }
                 if (!trodden && want != have && low(grown) && !grown.contains("Tall")) {
@@ -151,7 +151,7 @@ final class Ground {
                     int id = c.id(x, y, z);
                     if (id <= 0) continue;
                     String n = Cells.name(id);
-                    if (tree(n)) fell(c, s, gone, x, y, z);
+                    if (tree(n)) fell(t, c, s, gone, x, y, z);
                     else if (crown(n) || y > g + 1 && n.startsWith("Plant_") && !low(n)) gone(s, gone, x, y, z);
                 }
             }
@@ -196,7 +196,7 @@ final class Ground {
      * Takes away the whole tree this piece of wood belongs to: all wood that touches it within reach, and the leaves that
      * hang on that wood and on no other. A trunk cut at head height would leave its crown in the air.
      */
-    private static void fell(Cells c, BlockSelection s, Set<Long> gone, int sx, int sy, int sz) {
+    private static void fell(Trail t, Cells c, BlockSelection s, Set<Long> gone, int sx, int sy, int sz) {
         if (gone.contains(at(sx, sy, sz))) return;
         Map<Long, Integer> wood = new HashMap<>(), leaves = new HashMap<>(), kept = new HashMap<>();
         ArrayDeque<int[]> open = new ArrayDeque<>(), edge = new ArrayDeque<>(), others = new ArrayDeque<>();
@@ -241,8 +241,53 @@ final class Ground {
                 others.add(new int[]{x, y, z, depth});
             }
         }
-        for (Long k : wood.keySet()) gone(s, gone, x(k), y(k), z(k));
+        Map<Long, Integer> tops = new HashMap<>();                 // a tree's roots reach into the ground: what they leave is filled again
+        Set<Long> stands = new HashSet<>();
+        for (Long k : wood.keySet()) stands.add(at(x(k), 0, z(k)));
+        for (Long k : wood.keySet()) {
+            int x = x(k), y = y(k), z = z(k), top = tops.computeIfAbsent(at(x, 0, z), q -> surface(t, stands, x, z));
+            if (y > top) {
+                gone(s, gone, x, y, z);
+            } else if (t.map.in(x, z) && t.plan.want[t.map.i(x, z)] == LandMap.NONE && gone.add(k)) {
+                s.addBlockAtWorldPos(x, y, z, y == top ? turf(t, c, stands, x, z) : Cells.find("Soil_Dirt"), 0, 0, 0);
+            }
+        }
+        for (Map.Entry<Long, Integer> e : tops.entrySet()) {
+            int x = x(e.getKey()), z = z(e.getKey());
+            if (e.getValue() > 0 && t.map.in(x, z) && t.map.cover(x, z) != LandMap.WATER) t.map.put(x, z, e.getValue(), LandMap.FREE);
+        }
         for (Long k : leaves.keySet()) if (!kept.containsKey(k)) gone(s, gone, x(k), y(k), z(k));
+    }
+
+    /** The y of the ground round a trunk: as the plan has it, or as it lies a few steps off in the four winds, the lower of the middle two. */
+    private static int surface(Trail t, Set<Long> stands, int x, int z) {
+        if (t.map.in(x, z) && t.plan.want[t.map.i(x, z)] != LandMap.NONE) return t.plan.want[t.map.i(x, z)];
+        int[] h = new int[4];
+        int n = 0;
+        for (int[] d : WINDS) {
+            for (int k = 1; k <= 7; k++) {
+                int a = x + d[0] * k, b = z + d[1] * k;
+                if (!t.map.in(a, b) || t.map.cover(a, b) == LandMap.BLOCKED || t.map.y(a, b) == LandMap.NONE || stands.contains(at(a, 0, b))) continue;
+                h[n++] = t.floor(a, b);
+                break;
+            }
+        }
+        if (n == 0) return t.map.y(x, z) == LandMap.NONE ? 0 : t.map.y(x, z);
+        java.util.Arrays.sort(h, 0, n);
+        return h[(n - 1) / 2];
+    }
+
+    private static final int[][] WINDS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+
+    /** What the ground beside a trunk is covered with. */
+    private static int turf(Trail t, Cells c, Set<Long> stands, int x, int z) {
+        for (int k = 1; k <= 7; k++) for (int[] d : WINDS) {
+            int a = x + d[0] * k, b = z + d[1] * k;
+            if (!t.map.in(a, b) || t.map.cover(a, b) != LandMap.FREE || stands.contains(at(a, 0, b))) continue;
+            int id = c.id(a, t.map.y(a, b), b);
+            if (kind(id) == SOIL) return id;
+        }
+        return Cells.find("Soil_Grass");
     }
 
     private static int x(long k) {

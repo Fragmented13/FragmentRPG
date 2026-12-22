@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class CorridorTest {
     @Test
     void theNearestRoadIsFoundFromAnywhere() {
-        Trail t = Trail.find(Lands.rolling(704, 160, 3), Trail.LAND, 3);
+        Trail t = Trail.find(Lands.rolling(768, 160, 3), Trail.LAND, 3);
         Corridor c = new Corridor(t);
         java.util.Random r = new java.util.Random(5);
         for (int n = 0; n < 300; n++) {
@@ -28,7 +28,7 @@ class CorridorTest {
     /** Dec 21: a walker went over the edge of the snow land beside a road stone. */
     @Test
     void theRoadKeepsAwayFromWhereTheLandEnds() {
-        LandMap m = Lands.rolling(704, 160, 3);
+        LandMap m = Lands.rolling(768, 160, 3);
         for (int x = m.x0; x < m.x0 + m.w; x++) for (int z = m.z0; z < m.z0 + m.d; z++) {
             double bay = 24 + 14 * Math.sin(x / 41.0);
             if (z - m.z0 < bay || x - m.x0 < 30) m.put(x, z, LandMap.NONE, LandMap.VOID);

@@ -19,22 +19,18 @@ public final class Shaper {
         public static final byte NOTHING = 0, FLOOR = 1, EDGE = 2, ROAD = 3, BRIDGE = 4;
 
         public Plan(LandMap m) {
+            this(m, null);
+        }
+
+        /** An empty plan for the same land that knows what an earlier one has written into it. */
+        Plan(LandMap m, Plan before) {
             this.m = m;
             want = new short[m.ground.length];
             mark = new byte[want.length];
             walked = new boolean[want.length];
-            wrote = new short[want.length];
-            wroteAs = new byte[want.length];
+            wrote = before == null ? new short[want.length] : before.wrote;
+            wroteAs = before == null ? new byte[want.length] : before.wroteAs;
             java.util.Arrays.fill(want, LandMap.NONE);
-        }
-
-        /** The same plan again, to try something on. */
-        Plan copy() {
-            Plan p = new Plan(m);
-            System.arraycopy(want, 0, p.want, 0, want.length);
-            System.arraycopy(mark, 0, p.mark, 0, mark.length);
-            System.arraycopy(walked, 0, p.walked, 0, walked.length);
-            return p;
         }
 
         void put(int x, int z, int y, byte k) {

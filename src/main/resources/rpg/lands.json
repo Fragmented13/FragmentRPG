@@ -1,7 +1,7 @@
 {
   "about": "The lands a run walks through (world/Lands.java). A land takes what it does not say from base, its dress role by role. A prefab is one of the game's own by its name under Server/Prefabs, _[1-9] stands for _001 to _009; a name without slashes is a block; # is a build of ours in sites.json. @E after a name: its front looks east as it comes, not south; @4 and @5 lay a trunk down north to south and west to east.",
   "base": {
-    "length": 704, "width": 160, "hour": 6.7, "sunHeight": 33, "sunAngle": 130,
+    "length": 768, "width": 160, "hour": 6.7, "sunHeight": 33, "sunAngle": 130,
     "path": ["Soil_Pathway"], "side": ["Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Dirt", ""], "fill": "Soil_Dirt", "planks": "Wood_Softwood_Planks",
     "lampEvery": 15, "lampAside": 3,
     "dress": {
@@ -26,7 +26,7 @@
   },
   "lands": {
     "woods": {
-      "name": "The Low Woods", "line": "The road runs into the trees.", "instance": "Regions/Zone1_Seedling_Woods", "weather": "Zone1_Sunny_Fireflies"
+      "name": "The Waking Wood", "line": "The road runs into the trees.", "instance": "Regions/Zone1_Seedling_Woods", "weather": "Zone1_Sunny_Fireflies"
     },
     "steppe": {
       "name": "The Golden Reach", "line": "The trees end. Dry grass to the edge of the sky.", "instance": "Regions/Zone2_Golden_Steppes", "weather": "Zone2_Sunny", "hour": 7.2,
@@ -45,7 +45,7 @@
       }
     },
     "stones": {
-      "name": "The High Pass", "line": "The road climbs into the snow.", "instance": "Portals/Portals_Henges", "from": [-480, -128], "weather": "Zone3_Cloudy_Light", "hour": 7.0,
+      "name": "The Standing Cold", "line": "The road climbs into the snow.", "instance": "Portals/Portals_Henges", "from": [-480, -128], "weather": "Zone3_Cloudy_Light", "hour": 7.0,
       "path": ["Soil_Pebbles_Frozen", "Soil_Gravel"], "side": ["Soil_Pebbles_Frozen", "Soil_Pebbles_Frozen", "Soil_Gravel", "Soil_Snow", ""], "lampEvery": 13,
       "dress": {
         "roadlamp": ["Furniture_Frozen_Castle_Lamp"], "lantern": ["Furniture_Frozen_Castle_Secondary_Lamp"], "lamp": ["Furniture_Frozen_Castle_Lamp"], "torch": ["Furniture_Crude_Torch"],

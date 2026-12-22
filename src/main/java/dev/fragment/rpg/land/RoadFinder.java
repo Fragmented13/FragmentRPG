@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
+import java.util.Set;
 
 /**
  * A road through a stretch of land: clearings a fight can stand in, one after another along the land's long side (x),
@@ -21,16 +22,16 @@ public final class RoadFinder {
 
     /** Every clearing worth having: dry, not on a cliff, few trunks, well away from the land's end; looked for every step blocks. */
     public static List<Spot> clearings(LandMap m, int r, int step, int maxRise, int maxBlocked) {
-        return clearings(m, m.x0 + m.w, r, step, maxRise, maxBlocked);
+        return clearings(m, m.x0 + m.w, r, step, maxRise, maxBlocked, 0);
     }
 
-    /** The same, looking only at the columns west of until: what lies beyond may not have been read yet. */
-    static List<Spot> clearings(LandMap m, int until, int r, int step, int maxRise, int maxBlocked) {
+    /** The same, looking only at the columns west of until (what lies beyond may not have been read yet), with up to maxWet columns of water. */
+    static List<Spot> clearings(LandMap m, int until, int r, int step, int maxRise, int maxBlocked, int maxWet) {
         List<Spot> out = new ArrayList<>();
         for (int x = m.x0 + r + 4; x < Math.min(until, m.x0 + m.w) - r - 5; x += step) {
             for (int z = m.z0 + r + 4; z < m.z0 + m.d - r - 5; z += step) {
                 Spot s = m.brink(x, z) < r + BRINK ? null : m.spot(x, z, r);
-                if (s != null && s.wet() == 0 && s.rise() <= maxRise && s.blocked() <= maxBlocked) out.add(s);
+                if (s != null && s.wet() <= maxWet && s.rise() <= maxRise && s.blocked() <= maxBlocked) out.add(s);
             }
         }
         return out;
@@ -71,12 +72,17 @@ public final class RoadFinder {
         return over;
     }
 
+    /** Two clearings, one after the other. */
+    record Pair(Spot a, Spot b) { }
+
     /**
      * The cheapest chain of clearings going up in x, one for each wish: as far from the one before as it says, on a floor
-     * as wide as it says, and with room between the two floors to leave the one by its east and reach the other by its west. spots: the candidates by the half width of their floor. start: where the chain begins (its own
-     * wish, the first, is then done), or null to begin near the land's low end. Shorter than the wishes if the land gives no more.
+     * as wide as it says, and with room between the two floors to leave the one by its east and reach the other by its
+     * west. spots: the candidates by the half width of their floor. start: where the chain begins (its own wish, the
+     * first, is then done), or null to begin near the land's low end. more: how much farther than wished the next may
+     * lie. not: pairs that no way joins. Shorter than the wishes if the land gives no more.
      */
-    static List<Spot> chain(LandMap m, Map<Integer, List<Spot>> spots, List<Trail.Wish> wishes, Spot start) {
+    static List<Spot> chain(LandMap m, Map<Integer, List<Spot>> spots, List<Trail.Wish> wishes, Spot start, int more, Set<Pair> not) {
         int n = wishes.size();
         List<List<Spot>> at = new ArrayList<>();
         double[][] cost = new double[n][];
@@ -107,13 +113,13 @@ public final class RoadFinder {
                 if (cost[step - 1][i] == Double.POSITIVE_INFINITY) continue;
                 for (int j = low; j < next.size(); j++) {
                     Spot b = next.get(j);
-                    if (b.x() - a.x() > w.max()) break;
+                    if (b.x() - a.x() > w.max() + more) break;
                     double dist = Math.hypot(b.x() - a.x(), b.z() - a.z());
                     int floors = wishes.get(step - 1).half() + w.half() + 2 * Trail.GATE;
-                    if (dist < w.min() || dist > w.max() || b.x() - a.x() < floors + 0.4 * Math.abs(b.z() - a.z())) continue;      // on along the land, not across it
+                    if (dist < w.min() || dist > w.max() + more || b.x() - a.x() < floors + 0.4 * Math.abs(b.z() - a.z())) continue;      // on along the land, not across it
                     if (Math.abs(b.y() - a.y()) > Math.hypot(b.x() - a.x() - floors, b.z() - a.z()) - 1) continue;      // room to climb between the two floors
                     double c = cost[step - 1][i] + b.work() / 40.0 + Math.abs(b.z() - mid) / 60;
-                    if (c >= cost[step][j]) continue;
+                    if (c >= cost[step][j] || !not.isEmpty() && not.contains(new Pair(a, b))) continue;
                     c += straight(m, a, b) + (w.seen() ? 1.5 * hidden(m, a, b) : 0);
                     if (c < cost[step][j]) {
                         cost[step][j] = c;

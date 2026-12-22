@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /** The road on lands made by hand: it goes from clearing to clearing without a step over one block, and the same land gives it again. */
 class TrailTest {
     private static Trail road(long seed) {
-        return Trail.find(Lands.rolling(704, 160, seed), Trail.LAND, seed);
+        return Trail.find(Lands.rolling(768, 160, seed), Trail.LAND, seed);
     }
 
     @Test
@@ -43,31 +43,45 @@ class TrailTest {
         }
     }
 
-    /** A player sets out on the first six while the land beyond is not even known; the rest goes on from there, and it is the same every time. */
+    /** A player sets out on the first three while the land beyond is not even known; the rest goes on from there, and it is the same every time. */
     @Test
-    void theRoadGoesOnFromItsFirstHalf() {
-        int whole = 0;
+    void theRoadGoesOnFromItsBeginning() {
         for (long seed = 1; seed <= 6; seed++) {
-            LandMap all = Lands.rolling(704, 160, seed), near = new LandMap(all.x0, all.z0, all.w, all.d);
-            copy(all, near, 0, 288);
-            Trail t = Trail.begin(near, near.x0 + 288, Trail.LAND, 6, seed);
-            if (t == null) continue;
-            assertEquals(6, t.stops.size());
-            assertEquals(5, t.legs.size());
+            LandMap all = Lands.rolling(768, 160, seed), near = new LandMap(all.x0, all.z0, all.w, all.d);
+            copy(all, near, 0, 256);
+            Trail t = Trail.begin(near, near.x0 + 256, Trail.LAND, 5, seed, false);
+            assertNotNull(t, "a beginning in land " + seed);
+            assertEquals(5, t.stops.size());
+            assertEquals(4, t.legs.size());
             short[] first = t.plan.want.clone();
-            List<LandMap.Spot> stops = List.copyOf(t.stops);
-            copy(all, near, 288, 704);
-            if (!t.goOn()) continue;
-            whole++;
-            assertEquals(14, t.stops.size());
-            assertEquals(stops, t.stops.subList(0, 6));
-            assertEquals(0, t.high());
-            for (int leg = 0; leg < 5; leg++) for (int[] p : t.legs.get(leg).way()) assertEquals(first[near.i(p[0], p[1])], t.plan.want[near.i(p[0], p[1])], "the first legs lie as they lay");
-            Trail again = Trail.begin(all, all.x0 + 288, Trail.LAND, 6, seed);
-            assertTrue(again.goOn());
-            assertEquals(t.stops, again.stops, "what lay beyond does not change the first half");
+            copy(all, near, 256, 768);
+            Trail whole = t.goOn(3);
+            assertNotNull(whole, "a whole road in land " + seed);
+            assertEquals(5, t.stops.size(), "the first trail stays what it was");
+            assertEquals(14, whole.stops.size());
+            assertEquals(t.stops.subList(0, 3), whole.stops.subList(0, 3));
+            assertEquals(0, whole.high());
+            for (int leg = 0; leg < 2; leg++) for (int[] p : whole.legs.get(leg).way()) assertEquals(first[near.i(p[0], p[1])], whole.plan.want[near.i(p[0], p[1])], "the first legs lie as they lay");
+            Trail again = Trail.begin(all, all.x0 + 256, Trail.LAND, 5, seed, false).goOn(3);
+            assertEquals(whole.stops, again.stops, "what lay beyond does not change the beginning");
         }
-        assertTrue(whole >= 5, "whole roads in " + whole + " of 6 lands");
+    }
+
+    /** A land with a cliff and a lake right across it still has a road: up a cut, and over a deck of planks. */
+    @Test
+    void aHardLandHasARoadToo() {
+        LandMap m = Lands.rolling(768, 160, 2);
+        for (int x = m.x0; x < m.x0 + m.w; x++) for (int z = m.z0; z < m.z0 + m.d; z++) {
+            int far = x - m.x0;
+            if (far >= 420) m.put(x, z, m.y(x, z) + 14, m.cover(x, z));                  // a wall of fourteen blocks
+            if (far >= 560 && far < 640) m.put(x, z, 78, LandMap.WATER);                  // eighty blocks of water
+        }
+        Trail t = Trail.begin(m, m.x0 + 256, Trail.LAND, 5, 2, false);
+        assertNotNull(t);
+        t = t.goOn(3);
+        assertNotNull(t);
+        assertEquals(14, t.stops.size());
+        assertEquals(0, t.high());
     }
 
     private static void copy(LandMap from, LandMap to, int a, int b) {
