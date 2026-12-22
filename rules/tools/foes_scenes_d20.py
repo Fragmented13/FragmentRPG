@@ -51,7 +51,8 @@ def body(u):
         skip=u.skip, cower=u.cower, taunt=u.taunt, guard=u.guard, aura=u.aura, enrage=u.enrage, sigc=u.sigc, gone=u.gone, order=u.order, rank=u.rank, at=u.at,
         intents=[shown(u, it) for it in u.intents], trick=u.trk, n=t.n if t else 0, on=t.on if t else 0, who=slot(t.who) if t else None,
         left=t.left if t else 0, what=what, fed=t.fed if t else 0, tied=slot(F.tied(u)) if u.side == 0 else None, pulled=u.pulled, lit=u.lit, called=u.called, left_us=u.left_us,
-        word=F.word(u) if u.side == 1 else None, worn=sorted(u.worn), weak=sorted(u.weak), resist=sorted(u.resist))
+        word=F.word(u) if u.side == 1 else None, worn=sorted(u.worn), weak=sorted(u.weak), resist=sorted(u.resist),
+        aimed=slot(u.aimed), hpx=u.hpx if u.hpx != 1.0 else 0)
     return {k: number(v) if isinstance(v, (float, bool)) else v for k, v in out.items()}
 
 
@@ -143,8 +144,8 @@ def wrap(module, name, scene, words):
     fn = getattr(module, name)
 
     def call(*a, **k):
-        s = scene(*a)
-        if DEPTH[0] or s is None:
+        s = scene(*a) if not DEPTH[0] else None
+        if s is None:
             return fn(*a, **k)
         return s.step(name, lambda: fn(*a, **k), **words(*a))
     setattr(module, name, call)
@@ -156,6 +157,7 @@ def scene_of(u):
 
 wrap(F, "turn_starts", scene_of, lambda u: dict(who=u.slot))
 wrap(F, "turn_ends", scene_of, lambda u: dict(who=u.slot))
+wrap(F, "join", lambda ring, name, like: next((s for s in reversed(SCENES) if s.ring is ring), None), lambda ring, name, like: dict(who=like.slot, move=name))
 wrap(M.G, "put", lambda u, t, rank, f, src: scene_of(u), lambda u, t, rank, f, src: dict(who=t.slot, by=u.slot, rank=rank, src=src))
 C.Scene = Told                          # (a check asks for "Scene" by name)
 BASE_D = {}
@@ -170,6 +172,10 @@ def texts():
             u = M.foe(name, st, 1.0, D["BOSS"] if name in ("Trork Chieftain", "Feastmaster", "Void Guardian") else None)
             out.append(dict(texts=name, stage=[st[k] for k in ("stage", "act", "pos", "kind", "level")], max_hp=u.max_hp, power=number(u.power), magic=number(u.magic),
                             armour=u.armour, ward=u.wardn, rank=u.rank, speed=u.speedn, enrage=u.enrage, text=F.says(u), more=F.says(u, "more")))
+            if "spread" in F.T[name]:
+                D["AIM_SPREAD"] = 1
+                out[-1]["spread"] = F.says(u)
+                D["AIM_SPREAD"] = 0
             if "then" in F.T[name]:
                 if u.trk == "kneel":
                     u.tk.n = 2

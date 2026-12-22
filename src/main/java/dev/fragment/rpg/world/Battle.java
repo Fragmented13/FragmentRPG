@@ -405,7 +405,7 @@ final class Battle {
             if (u.player) place(store, me, u.seat);
             else if (u.live()) {
                 TransformComponent tc = store.getComponent(u.ref, TransformComponent.getComponentType());
-                if (tc != null) tc.setPosition(new Vector3d(u.seat));
+                if (tc != null) tc.setPosition(u.origin(u.seat));
                 pose(store, u.ref, false);
             }
         }
@@ -511,7 +511,7 @@ final class Battle {
         for (BattleUnit u : all()) {
             if (u.player) continue;
             TransformComponent tc = store.getComponent(u.ref, TransformComponent.getComponentType());
-            if (tc != null) tc.setPosition(new Vector3d(u.seat));
+            if (tc != null) tc.setPosition(u.origin(u.seat));
             settleSoon(u);
         }
         camera.lens((float) look.fov());
@@ -1010,8 +1010,9 @@ final class Battle {
             String why = arena.floor(u.seat);
             if (why != null) Quiet.note("a regrouped seat of the " + u.unit.name + " " + why);
             Battle.pose(store(), u.ref, true);
-            if (u.pos.distanceSquared(u.seat) > 0.01) Battle.turn(store(), u.ref, Battle.yawToward(u.pos, u.seat));
-            runners.add(new MoveCue.Slide(this, u, new Vector3d(u.pos), new Vector3d(u.seat), now, Math.max(1, ms), false, true, null));
+            Vector3d to = u.feet(u.seat, arena.middle.y);
+            if (u.pos.distanceSquared(to) > 0.01) Battle.turn(store(), u.ref, Battle.yawToward(u.pos, to));
+            runners.add(new MoveCue.Slide(this, u, new Vector3d(u.pos), to, now, Math.max(1, ms), false, true, null));
             line.append(String.format(" %s %.2f %.2f", u.unit.name, s.f(), s.r()));
         }
         reframe();
@@ -1128,7 +1129,7 @@ final class Battle {
     static boolean bringIn(Store<EntityStore> store, BattleUnit u) {
         Ref<EntityStore> ref;
         try {
-            ref = spawnAs(store, u.look.role(), u.look.model(), new Vector3d(u.seat), new Rotation3f(0f, u.yaw, 0f));
+            ref = spawnAs(store, u.look.role(), u.look.model(), u.look.scale(), u.origin(u.seat), new Rotation3f(0f, u.yaw, 0f));
         } catch (RuntimeException e) {
             Quiet.once("spawning " + u.look.role(), e);
             return false;
@@ -1169,12 +1170,17 @@ final class Battle {
      * but its idle did not: the Ghoul kept its crawl until its first move changed its legs' state (seen Dec 12).
      */
     static Ref<EntityStore> spawnAs(Store<EntityStore> store, String role, String model, Vector3d at, Rotation3f rot) {
+        return spawnAs(store, role, model, 0, at, rot);
+    }
+
+    /** The same, the model drawn at a size of our choosing (clips.json "scale"); 0: as the game would draw it. */
+    static Ref<EntityStore> spawnAs(Store<EntityStore> store, String role, String model, double scale, Vector3d at, Rotation3f rot) {
         NPCPlugin npc = NPCPlugin.get();
         if (model != null) {
             ModelAsset asset = ModelAsset.getAssetMap().getAsset(model);
             int index = npc.getIndex(role);
             if (asset != null && index >= 0) {
-                Model m = Model.createScaledModel(asset, asset.generateRandomScale());
+                Model m = Model.createScaledModel(asset, scale > 0 ? (float) scale : asset.generateRandomScale());
                 Pair<Ref<EntityStore>, NPCComponent> res = npc.spawnEntity(store, index, at, rot, m,
                         (com.hypixel.hytale.function.consumer.TriConsumer<NPCComponent, Ref<EntityStore>, Store<EntityStore>>) null);
                 return res == null ? null : res.first();
@@ -1787,7 +1793,7 @@ final class Battle {
             if (u.down || from.distanceSquared(u.seat) < 0.01) {
                 u.pos.set(u.seat);
                 TransformComponent tc = store.getComponent(u.ref, TransformComponent.getComponentType());
-                if (tc != null) tc.setPosition(new Vector3d(u.seat));
+                if (tc != null) tc.setPosition(u.origin(u.seat));
                 if (!u.down) face(store, u);
                 continue;
             }
@@ -1807,7 +1813,7 @@ final class Battle {
                 continue;
             }
             TransformComponent tc = store.getComponent(u.ref, TransformComponent.getComponentType());
-            if (tc != null) tc.setPosition(new Vector3d(u.seat));
+            if (tc != null) tc.setPosition(u.origin(u.seat));
             settleSoon(u);
         }
         UICommandBuilder cmd = new UICommandBuilder();

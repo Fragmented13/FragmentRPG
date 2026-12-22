@@ -1900,9 +1900,10 @@ public final class Journey {
 
     /** The journey's own factor on its enemies' blows, as each is made: FOE for all, and their land's own (FOE1, FOE2, FOE3). */
     private Unit harder(Unit u) {
-        double f = n("FOE") * n("FOE" + stage().act);
+        double f = n("FOE") * n("FOE" + stage().act), h = n("FOEHP") * n("FOEHP" + stage().act);
         u.power *= f;
         u.magic *= f;
+        if (h != 1.0) u.sturdier(h);
         return u;
     }
 

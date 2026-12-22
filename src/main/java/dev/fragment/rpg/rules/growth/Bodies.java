@@ -11,6 +11,18 @@ import java.util.List;
 final class Bodies {
     private Bodies() { }
 
+    /** The rank a body belongs to, for what is laid under it or named after it: (FOES) one loose among the band or under the ground has its own still. */
+    static UnitDef.Rank row(Unit u) {
+        return u.at == UnitDef.Rank.AMONG || u.at == UnitDef.Rank.UNDER ? u.rank : u.stands();
+    }
+
+    /** The living bodies of the other side that something of u's can land on: (FOES) nobody under the ground while another stands. */
+    static List<Unit> above(Unit u) {
+        List<Unit> live = living(u.opp);
+        if (u.side == Unit.PARTY) live.removeIf(e -> e.at == UnitDef.Rank.UNDER && !dev.fragment.rpg.rules.foes.Tricks.stands(e));
+        return live;
+    }
+
     /** Does another living body of u's side stand in the front rank? */
     static boolean frontHolds(Unit u) {
         for (Unit x : u.team) if (x != u && x.hp > 0 && x.stands() == UnitDef.Rank.FRONT) return true;

@@ -17,12 +17,14 @@ import dev.fragment.rpg.rules.Unit;
  * none, it goes on as it was; null: clips.json has none for the role.
  * <li>MOVE: dash (to {@link #other}), home, knockback (its share of the full shove in {@link #to}), sidestep, arrive
  * (one of the two a splitting elite leaves comes in where {@link #other} fell, and the enemies stand again over
- * {@link #lasts}).
+ * {@link #lasts}); for the lands' creatures: regroup (the enemies stand again as their rows are now), under and up (it digs
+ * itself in, and comes out), leave (it runs off behind its side and is gone).
  * <li>EFFECT: gather, travel, land, shield, stay-unit and stay-ground (the keyword in {@link #text}); crit and kill (laid
  * over a blow's own landing), miss and guard (in its place).
  * <li>TINT: the element, on a hit, for {@link #lasts}; how much of its start is a white flash in {@link #to}.
  * SOUND: the beat it belongs to (pitch step in {@link #to}; the action's element, or the keyword for a keyword's
- * sound, in {@link #text}); under a hit's own sound lie hit-heavy, hit-crit and hit-kill, by its weight.
+ * sound, in {@link #text}); under a hit's own sound lie hit-heavy, hit-crit and hit-kill, by its weight; trick: the sound
+ * in {@link #asset} ({@link Tricks}).
  * <li>NUMBER: damage, graze, crit, burn, heal, miss, steady, struck (a blow that is no roll's own hit: the Mage's
  * Afterglow landing again, a vengeful elite's last blow); the amount in {@link #to}. A roll's reading has its word
  * and the die it kept in {@link #word} ("Hit 14", "Crit 20", "Graze 9", "Miss 3", "Sidestep 16"). word: a word alone
