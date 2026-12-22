@@ -68,14 +68,19 @@ final class Walk {
         return null;
     }
 
-    /** A walk has no journey behind it: every kind of stop is shown once, in the order a land has them. */
-    static CompletableFuture<Void> show(Realm r) {
-        CompletableFuture<Void> all = Sites.dress(r, 0, "gate", null, null, List.of()).thenAccept(s -> { });
-        long seed = r.seed();
+    /** What /rpg walk shows, stop by stop: every kind once, in the order a land has them. {kind, id, what the enemies are at}. */
+    static String[][] stops(long seed) {
         String[] events = {"cart", "toll", "shrine", "dicers", "owl", "forge", "bones", "hermit", "tunnel", "den", "spring", "runaway", "pot", "keeper", "climber"}, places = {"camp", "seam", "ruin"};
-        String event = events[(int) Math.floorMod(seed, events.length)], place = places[(int) Math.floorMod(seed, 3)], other = places[(int) Math.floorMod(seed + 1, 3)];
-        String[][] stops = {{"fight", null, "eating"}, {"elite", null, "asleep"}, {"place", place, null}, {"camp", null, null}, {"event", event, null}, {"trader", null, null}, {"mini", null, null}, {"camp", null, null},
+        String event = events[(int) Math.floorMod(seed, (long) events.length)], place = places[(int) Math.floorMod(seed, 3L)], other = places[(int) Math.floorMod(seed + 1, 3L)];
+        return new String[][]{{"fight", null, "eating"}, {"elite", null, "asleep"}, {"place", place, null}, {"camp", null, null}, {"event", event, null}, {"trader", null, null}, {"mini", null, null}, {"camp", null, null},
                 {"place", other, null}, {"fight", null, "sharpening"}, {"shrine", null, null}, {"camp", null, null}, {"boss", null, null}};
+    }
+
+    /** A walk has no journey behind it: every kind of stop is shown once, and the way to the next opens and is lit when one is reached (entered). */
+    static CompletableFuture<Void> show(Realm r) {
+        r.shown = true;
+        CompletableFuture<Void> all = Sites.next(r, 1, -1).thenCompose(v -> Sites.dress(r, 0, "gate", null, null, List.of())).thenAccept(s -> { });
+        String[][] stops = stops(r.seed());
         for (int k = 0; k < stops.length; k++) {
             String[] s = stops[k];
             int i = k + 1;
@@ -92,6 +97,11 @@ final class Walk {
         return all.whenComplete((v, ex) -> {
             if (ex != null) Quiet.once("showing a land", ex);
         });
+    }
+
+    /** A walker has come to clearing i of a land that is only shown: what lies beyond is next. */
+    static void entered(Realm r, int i) {
+        if (r.shown && i + 1 > r.lights.next() && i + 1 < r.size()) Sites.next(r, i + 1, -1);
     }
 
     private static void tell(PlayerRef player, String s, boolean bad) {

@@ -44,6 +44,8 @@
  "knockback": 0.55,
  "firstQuestion": 2,
  "sidestep": 0.6,
+ "forms": {"about": "The switches of what the evolutions bring (Dec 22; stage/Extras, stage/Going), each new to the game until it was seen there; /rpg stage set forms.<name> 0 turns one off until the server stops, and the fight goes on without it. extras: what flies whole, who stands beside the band, the lines between two, how a body looks, the hour (FormCue). ways: a body goes a form's way (MoveCue); at 0 it slides to its seat, or stays. hero: the player's own character goes them too, a step a tick. grow: in how many steps a body grows, 0 for not at all.",
+  "extras": 1, "ways": 1, "hero": 1, "grow": 5},
 
  "checks": {
   "about": "The engine checks (/rpg check 1 to 9) keep P2's fixed seats and shot: [forward, right] from an arena's middle with the player in the first party seat, and a camera at {f, r, u} from the ground at that middle.",

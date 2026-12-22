@@ -40,7 +40,7 @@ class FormsTest {
     /** What a landing may be: a prop of ours that is no trial, or a particle system of the game's as look.json names them. */
     private static final Set<String> SYSTEMS = systems();
     /** Where a look may lie, beside a rank's own word. */
-    private static final Set<String> PLACES = Set.of("spot", "around", "ahead", "rank", "side", "before", "line", "front", "back", "beside");
+    private static final Set<String> PLACES = Set.of("spot", "around", "ahead", "rank", "side", "before", "line", "front", "back", "beside", "across");
     /** Where somebody beside the band may stand. */
     private static final Set<String> SEATS = Set.of("front", "beside", "middle", "before", "over", "perch", "rank");
 
@@ -100,12 +100,13 @@ class FormsTest {
                 boolean ok = switch (l.does()) {
                     case "ground" -> grounds.contains(l.look()) && (l.where() == null || PLACES.contains(l.where()));
                     case "worn" -> worn.contains(l.look());
-                    case "mote", "link" -> motes.contains(l.look());
+                    case "mote" -> motes.contains(l.look());
+                    case "link" -> F.rope(l.look()) != null;
                     case "shot" -> F.shot(l.look()) != null && Paths.SHOTS.contains(l.where() == null ? "straight" : l.where());
                     case "guest" -> (l.look() == null || F.guest(l.look()) != null) && SEATS.contains(l.where());
                     case "move" -> Paths.WAYS.contains(l.where());
                     case "body" -> l.where().equals("grow") ? l.size() > 0 : l.where().equals("tint")
-                            && Files.exists(Path.of("assets/Server/Entity/Effects/FragmentRPG/FragmentRPG_Tint_" + Character.toUpperCase(l.look().charAt(0)) + l.look().substring(1) + ".json"));
+                            && Files.exists(Path.of("assets/Server/Entity/Effects/FragmentRPG/FragmentRPG_Look_" + Character.toUpperCase(l.look().charAt(0)) + l.look().substring(1) + ".json"));
                     case "hit" -> SYSTEMS.contains(l.look());
                     case "sky" -> l.look().equals("beat") || l.look().equals("hour") && l.size() >= 0 && l.size() <= 24;
                     default -> true;
@@ -116,6 +117,30 @@ class FormsTest {
         assertTrue(wrong.isEmpty(), "named and not there: " + wrong);
         for (Forms.Shot s : F.shots()) assertTrue(model(s.model()), "no model " + s.model() + " for the shot " + s.word());
         for (Forms.Guest g : F.guests()) assertTrue(model(g.model()), "no model " + g.model() + " for " + g.word());
+        for (Forms.Rope r : F.ropes()) assertTrue(model(r.model()), "no model " + r.model() + " for the line " + r.word());
+        // a painting of ours plays a clip its model has; a game's creature one that was read (creatures.json of Dec 21)
+        for (Forms.Shot s : F.shots()) assertTrue(s.clip() == null ? !s.painted() : clips(s.model()).contains(s.clip()), s.word() + " has no clip " + s.clip());
+        for (Forms.Rope r : F.ropes()) assertTrue(r.clip() == null ? !r.painted() : clips(r.model()).contains(r.clip()), r.word() + " has no clip " + r.clip());
+        for (Forms.Guest g : F.guests()) {
+            assertTrue(g.clips().containsKey("idle"), g.word() + " stands without a clip");
+            g.clips().forEach((when, clip) -> {
+                for (int i = 1; i <= Math.max(1, when.equals("idle") ? g.steps() : 1); i++) {
+                    String name = when.equals("idle") && g.steps() > 0 ? clip + i : clip;
+                    assertTrue(name.contains(":") || clips(g.model()).contains(name), g.word() + " has no clip " + name);
+                }
+            });
+        }
+    }
+
+    /** The animation sets of a model asset: of ours, as its file has them; of the game's two creatures, as they were read. */
+    private static Set<String> clips(String id) {
+        if (id.equals("Emberwulf")) return Set.of("Idle", "Run", "Walk", "Spawn", "Laydown", "Death", "Hurt", "Howl", "Alerted");
+        if (id.equals("Hawk")) return Set.of("Idle", "Fly", "FlyIdle", "FlyFast", "Spawn", "Laydown", "Death", "Hurt", "Alerted");
+        try {
+            return JsonParser.parseString(Files.readString(Path.of("assets/Server/Models/" + id + ".json"))).getAsJsonObject().getAsJsonObject("AnimationSets").keySet();
+        } catch (java.io.IOException e) {
+            return Set.of();
+        }
     }
 
     private static boolean model(String id) {

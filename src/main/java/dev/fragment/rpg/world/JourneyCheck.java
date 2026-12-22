@@ -17,6 +17,7 @@ import dev.fragment.rpg.rules.Journey;
 import dev.fragment.rpg.rules.Order;
 import dev.fragment.rpg.rules.Skill;
 import dev.fragment.rpg.rules.Unit;
+import dev.fragment.rpg.stage.Asks;
 import org.joml.Vector3d;
 
 import java.util.ArrayList;
@@ -178,6 +179,10 @@ final class JourneyCheck {
         switch (o.state) {
             case FIGHT -> fights(now);
             case ASK -> chooses(o, now);
+            case TELL -> {                          // what came of it is on the screen: a click says it is read, as a player's does
+                busy = now + 450;
+                o.click(true, null);
+            }
             case WALK -> walks(o, store, ref, now);
             default -> { }
         }
@@ -250,12 +255,17 @@ final class JourneyCheck {
 
     private void chooses(OnFoot o, long now) {
         busy = now + 450;
-        int n = o.asking.what.choices().size(), i = 0;
-        while (i < n && !o.asking.what.choices().get(i).open()) i++;
-        if (i >= n) i = n - 1;
         picks++;
-        o.key(i);
-        o.click(true, null);
+        boolean page = Roadside.page(o.look, o.asking.what) != null;
+        o.key(first(o.asking.what));
+        if (!page) o.click(true, null);         // on the bar a click takes what is raised; on a page the same key does, the next time round
+    }
+
+    /** The first choice that answers the question and may be taken: an evolution's first ones only turn its page to another spell. */
+    static int first(Asks what) {
+        int n = what.choices().size(), i = 0;
+        while (i < n && (!what.choices().get(i).open() || Roadside.turns(what.page(), i))) i++;
+        return Math.min(i, n - 1);
     }
 
     private void walks(OnFoot o, Store<EntityStore> store, Ref<EntityStore> ref, long now) {
@@ -319,7 +329,8 @@ final class JourneyCheck {
                 if (p.meter() < Math.max(1, p.meterMax() - 1)) for (Journey.Thing t : p.things()) if (next == null && !t.open() && t.may()) next = t;
                 if (next == null) {
                     Clearing c = o.realm.clearings().get(o.atClearing());
-                    go(o, store, me, new Vector3d(c.middle().x - Math.sin(c.yawOut()) * 13, c.middle().y, c.middle().z - Math.cos(c.yawOut()) * 13), 4, false);
+                    double out = c.half() + 5;             // beyond its edge, whatever a stop's size is
+                    go(o, store, me, new Vector3d(c.middle().x - Math.sin(c.yawOut()) * out, c.middle().y, c.middle().z - Math.cos(c.yawOut()) * out), 4, false);
                     return;
                 }
                 Spot t = s.things().get(next.id());

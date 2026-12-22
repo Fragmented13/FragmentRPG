@@ -29,379 +29,1117 @@
   "h": 28,
   "w": 40
  },
- "Art_AimedShot": {
+ "Art_Ablaze": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Fire",
+  "once": true,
   "w": 160
  },
- "Art_Anthem": {
+ "Art_Aftershock": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Earth",
+  "once": true,
   "w": 160
  },
- "Art_ArrowRain": {
+ "Art_Anchor": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Teal",
+  "once": true,
+  "w": 160
+ },
+ "Art_AnswerinKind": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Teal",
+  "once": true,
+  "w": 160
+ },
+ "Art_Ashfall": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Fire",
+  "once": true,
   "w": 160
  },
  "Art_Avalanche": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Earth",
+  "once": true,
   "w": 160
  },
- "Art_Bastion": {
+ "Art_BarbedHeads": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Blood",
+  "once": true,
   "w": 160
  },
- "Art_BlackHole": {
+ "Art_BatteringRam": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Teal",
+  "once": true,
+  "w": 160
+ },
+ "Art_BattleCry": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Gold",
+  "once": true,
+  "w": 160
+ },
+ "Art_BeatThat": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Teal",
+  "once": true,
+  "w": 160
+ },
+ "Art_BlackIce": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Ice",
+  "once": true,
   "w": 160
  },
  "Art_Blast": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Fire",
+  "once": true,
   "w": 160
  },
- "Art_Bulwark": {
+ "Art_BloodTrail": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Blood",
+  "once": true,
   "w": 160
  },
- "Art_CardArcane": {
+ "Art_BodyShield": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Teal",
+  "once": true,
   "w": 160
  },
- "Art_CardBlade": {
+ "Art_BorrowedFire": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Fire",
+  "once": true,
   "w": 160
  },
- "Art_CardBow": {
+ "Art_BothDice": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Green",
+  "once": true,
   "w": 160
  },
- "Art_CardFate": {
+ "Art_Bounty": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Gold",
+  "once": true,
   "w": 160
  },
- "Art_CardFire": {
+ "Art_BraveFace": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Light",
+  "once": true,
   "w": 160
  },
- "Art_CardGuard": {
+ "Art_BreakingPoint": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Blood",
+  "once": true,
   "w": 160
  },
- "Art_CardHunt": {
+ "Art_BrokenDie": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Steel",
+  "once": true,
   "w": 160
  },
- "Art_CardIce": {
+ "Art_BrokenGround": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Earth",
+  "once": true,
   "w": 160
  },
- "Art_CardLight": {
+ "Art_Bullseye": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Green",
+  "once": true,
   "w": 160
  },
- "Art_CardMark": {
+ "Art_ChangeofHeart": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Light",
+  "once": true,
   "w": 160
  },
- "Art_CardMend": {
+ "Art_Clash": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Blood",
+  "once": true,
   "w": 160
  },
- "Art_CardShield": {
+ "Art_CloseRanks": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Gold",
+  "once": true,
   "w": 160
  },
- "Art_CardTaunt": {
+ "Art_Cloudburst": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Mana",
+  "once": true,
   "w": 160
  },
- "Art_Chorus": {
+ "Art_CoiledBlow": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Steel",
+  "once": true,
   "w": 160
  },
- "Art_Circle": {
+ "Art_ComeOnThen": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Blood",
+  "once": true,
   "w": 160
  },
- "Art_ClassHealer": {
+ "Art_Counterweight": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Gold",
+  "once": true,
   "w": 160
  },
- "Art_ClassMage": {
+ "Art_Crackplate": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Storm",
+  "once": true,
   "w": 160
  },
- "Art_ClassRanger": {
+ "Art_CrossCut": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Steel",
+  "once": true,
   "w": 160
  },
- "Art_ClassSkald": {
+ "Art_CrowdPleaser": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Gold",
+  "once": true,
   "w": 160
  },
- "Art_ClassTank": {
+ "Art_DeadLast": {
   "border": 0,
   "h": 160,
-  "w": 160
- },
- "Art_ClassWarrior": {
-  "border": 0,
-  "h": 160,
-  "w": 160
- },
- "Art_Cleave": {
-  "border": 0,
-  "h": 160,
-  "w": 160
- },
- "Art_Daybreak": {
-  "border": 0,
-  "h": 160,
-  "w": 160
- },
- "Art_Dirge": {
-  "border": 0,
-  "h": 160,
+  "mat": "Mat_Green",
+  "once": true,
   "w": 160
  },
  "Art_DrawDeep": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Mana",
+  "once": true,
   "w": 160
  },
- "Art_EarthArmor": {
+ "Art_Dread": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Venom",
+  "once": true,
   "w": 160
  },
- "Art_Encore": {
+ "Art_Echo": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Arcane",
+  "once": true,
   "w": 160
  },
- "Art_Execute": {
+ "Art_EmberSwarm": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Fire",
+  "once": true,
   "w": 160
  },
- "Art_Explosion": {
+ "Art_EndlessFire": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Fire",
+  "once": true,
   "w": 160
  },
- "Art_Fireball": {
+ "Art_EvenHands": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Nature",
+  "once": true,
   "w": 160
  },
- "Art_FrostBolt": {
+ "Art_EvenOdds": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Green",
+  "once": true,
   "w": 160
  },
- "Art_Grit": {
+ "Art_EveryArrow": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Gold",
+  "once": true,
   "w": 160
  },
- "Art_Guard": {
+ "Art_FallingWall": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Earth",
+  "once": true,
   "w": 160
  },
- "Art_HeavyBlow": {
+ "Art_FireHawk": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Fire",
+  "once": true,
   "w": 160
  },
- "Art_Inferno": {
+ "Art_Firefly": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Nature",
+  "once": true,
   "w": 160
  },
- "Art_Jeer": {
+ "Art_Fortress": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Teal",
+  "once": true,
   "w": 160
  },
- "Art_LavaWave": {
+ "Art_Fortune": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Light",
+  "once": true,
+  "w": 160
+ },
+ "Art_FrozenDie": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Ice",
+  "once": true,
+  "w": 160
+ },
+ "Art_Giant": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Gold",
+  "once": true,
+  "w": 160
+ },
+ "Art_Goad": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Blood",
+  "once": true,
+  "w": 160
+ },
+ "Art_Harpoon": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Green",
+  "once": true,
+  "w": 160
+ },
+ "Art_HeadsUp": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Nature",
+  "once": true,
+  "w": 160
+ },
+ "Art_HeadsorTails": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Fire",
+  "once": true,
+  "w": 160
+ },
+ "Art_Herbalist": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Nature",
+  "once": true,
+  "w": 160
+ },
+ "Art_HighHopes": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Nature",
+  "once": true,
+  "w": 160
+ },
+ "Art_HomeFire": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Fire",
+  "once": true,
+  "w": 160
+ },
+ "Art_HotBlood": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Blood",
+  "once": true,
+  "w": 160
+ },
+ "Art_HungryDark": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Arcane",
+  "once": true,
+  "w": 160
+ },
+ "Art_IceCoffin": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Ice",
+  "once": true,
+  "w": 160
+ },
+ "Art_Jackpot": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Gold",
+  "once": true,
+  "w": 160
+ },
+ "Art_KeeptheChange": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Gold",
+  "once": true,
+  "w": 160
+ },
+ "Art_Landslide": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Earth",
+  "once": true,
+  "w": 160
+ },
+ "Art_Lantern": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Light",
+  "once": true,
+  "w": 160
+ },
+ "Art_LastStraw": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Blood",
+  "once": true,
+  "w": 160
+ },
+ "Art_LaughingStock": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Gold",
+  "once": true,
+  "w": 160
+ },
+ "Art_LavaWolf": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Fire",
+  "once": true,
+  "w": 160
+ },
+ "Art_LayeredWard": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Light",
+  "once": true,
+  "w": 160
+ },
+ "Art_LeapBehind": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Teal",
+  "once": true,
+  "w": 160
+ },
+ "Art_LightFeet": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Green",
+  "once": true,
+  "w": 160
+ },
+ "Art_LivingStone": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Earth",
+  "once": true,
   "w": 160
  },
  "Art_LongBurn": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Fire",
+  "once": true,
   "w": 160
  },
- "Art_Mend": {
+ "Art_LongDawn": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Gold",
+  "once": true,
+  "w": 160
+ },
+ "Art_LongRain": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Green",
+  "once": true,
+  "w": 160
+ },
+ "Art_LongShot": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Gold",
+  "once": true,
+  "w": 160
+ },
+ "Art_LongVigil": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Nature",
+  "once": true,
+  "w": 160
+ },
+ "Art_LooseStones": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Earth",
+  "once": true,
+  "w": 160
+ },
+ "Art_LoudVoice": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Gold",
+  "once": true,
+  "w": 160
+ },
+ "Art_LuckyNumber": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Gold",
+  "once": true,
+  "w": 160
+ },
+ "Art_MarkedPrey": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Blood",
+  "once": true,
   "w": 160
  },
  "Art_Meteor": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Fire",
+  "once": true,
+  "w": 160
+ },
+ "Art_NeverTwice": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Gold",
+  "once": true,
+  "w": 160
+ },
+ "Art_NewFriend": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Light",
+  "once": true,
+  "w": 160
+ },
+ "Art_NextTime": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Mana",
+  "once": true,
+  "w": 160
+ },
+ "Art_NightWatch": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Mana",
+  "once": true,
+  "w": 160
+ },
+ "Art_NoBadRoll": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Nature",
+  "once": true,
+  "w": 160
+ },
+ "Art_Noon": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Light",
+  "once": true,
+  "w": 160
+ },
+ "Art_NotYet": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Light",
+  "once": true,
+  "w": 160
+ },
+ "Art_ObsidianWall": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Fire",
+  "once": true,
+  "w": 160
+ },
+ "Art_OddandEven": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Green",
+  "once": true,
+  "w": 160
+ },
+ "Art_OddsandEvens": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Ice",
+  "once": true,
+  "w": 160
+ },
+ "Art_OldScars": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Teal",
+  "once": true,
+  "w": 160
+ },
+ "Art_OldWounds": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Blood",
+  "once": true,
+  "w": 160
+ },
+ "Art_OneDie": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Gold",
+  "once": true,
+  "w": 160
+ },
+ "Art_OneTwo": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Steel",
+  "once": true,
   "w": 160
  },
  "Art_Onrush": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Blood",
+  "once": true,
   "w": 160
  },
- "Art_PiercingShot": {
+ "Art_OpenSeason": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Green",
+  "once": true,
   "w": 160
  },
- "Art_PinningShot": {
+ "Art_OpeningShot": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Light",
+  "once": true,
   "w": 160
  },
- "Art_Quarry": {
+ "Art_Overdraw": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Blood",
+  "once": true,
   "w": 160
  },
- "Art_Rally": {
+ "Art_PackHunt": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Green",
+  "once": true,
   "w": 160
  },
- "Art_Revival": {
+ "Art_PaintedDie": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Earth",
+  "once": true,
   "w": 160
  },
- "Art_RousingAir": {
+ "Art_PassItOn": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Blood",
+  "once": true,
   "w": 160
  },
- "Art_Sanctuary": {
+ "Art_Pincushion": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Green",
+  "once": true,
   "w": 160
  },
- "Art_Shatter": {
+ "Art_Pitfall": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Earth",
+  "once": true,
   "w": 160
  },
- "Art_ShieldBash": {
+ "Art_Prism": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Ice",
+  "once": true,
   "w": 160
  },
- "Art_Skyfall": {
+ "Art_Quickstone": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Earth",
+  "once": true,
   "w": 160
  },
- "Art_Slam": {
+ "Art_Radiance": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Light",
+  "once": true,
   "w": 160
  },
- "Art_Smite": {
+ "Art_Rainbow": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Nature",
+  "once": true,
+  "w": 160
+ },
+ "Art_Reckoning": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Light",
+  "once": true,
+  "w": 160
+ },
+ "Art_RedHarvest": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Blood",
+  "once": true,
+  "w": 160
+ },
+ "Art_RedRag": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Blood",
+  "once": true,
+  "w": 160
+ },
+ "Art_Ricochet": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Green",
+  "once": true,
+  "w": 160
+ },
+ "Art_RingingBlow": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Steel",
+  "once": true,
+  "w": 160
+ },
+ "Art_Riposte": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Blood",
+  "once": true,
+  "w": 160
+ },
+ "Art_Ripple": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Mana",
+  "once": true,
+  "w": 160
+ },
+ "Art_Rockfall": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Earth",
+  "once": true,
+  "w": 160
+ },
+ "Art_Rodeo": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Earth",
+  "once": true,
+  "w": 160
+ },
+ "Art_ScarredShield": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Steel",
+  "once": true,
+  "w": 160
+ },
+ "Art_SharedBurden": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Light",
+  "once": true,
+  "w": 160
+ },
+ "Art_SharedGrit": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Steel",
+  "once": true,
+  "w": 160
+ },
+ "Art_ShieldThrow": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Teal",
+  "once": true,
+  "w": 160
+ },
+ "Art_Sinkhole": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Arcane",
+  "once": true,
+  "w": 160
+ },
+ "Art_Skewer": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Blood",
+  "once": true,
+  "w": 160
+ },
+ "Art_SlowFuse": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Fire",
+  "once": true,
+  "w": 160
+ },
+ "Art_Soak": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Nature",
+  "once": true,
   "w": 160
  },
  "Art_SpikedShield": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Teal",
+  "once": true,
   "w": 160
  },
- "Art_SplitShaft": {
+ "Art_Spillover": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Nature",
+  "once": true,
   "w": 160
  },
- "Art_Steady": {
+ "Art_Splinterfrost": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Ice",
+  "once": true,
+  "w": 160
+ },
+ "Art_SpreadingFire": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Fire",
+  "once": true,
+  "w": 160
+ },
+ "Art_StandingStones": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Earth",
+  "once": true,
+  "w": 160
+ },
+ "Art_SteamBurst": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Ice",
+  "once": true,
+  "w": 160
+ },
+ "Art_StolenThunder": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Storm",
+  "once": true,
+  "w": 160
+ },
+ "Art_StoneBlood": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Earth",
+  "once": true,
+  "w": 160
+ },
+ "Art_StoneFists": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Earth",
+  "once": true,
   "w": 160
  },
  "Art_Stormshaft": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Storm",
+  "once": true,
   "w": 160
  },
- "Art_Strike": {
+ "Art_SunnySpot": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Light",
+  "once": true,
   "w": 160
  },
- "Art_Sunder": {
+ "Art_SwiftNock": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Light",
+  "once": true,
   "w": 160
  },
- "Art_Taunt": {
+ "Art_TagTeam": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Storm",
+  "once": true,
   "w": 160
  },
- "Art_Tempo": {
+ "Art_ThereandBack": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Green",
+  "once": true,
+  "w": 160
+ },
+ "Art_ThornRain": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Nature",
+  "once": true,
+  "w": 160
+ },
+ "Art_ThroughMe": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Teal",
+  "once": true,
+  "w": 160
+ },
+ "Art_Thunderclap": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Storm",
+  "once": true,
+  "w": 160
+ },
+ "Art_TornGround": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Earth",
+  "once": true,
+  "w": 160
+ },
+ "Art_Tremor": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Earth",
+  "once": true,
+  "w": 160
+ },
+ "Art_Trophy": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Gold",
+  "once": true,
+  "w": 160
+ },
+ "Art_Truce": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Light",
+  "once": true,
   "w": 160
  },
  "Art_TwinFlame": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Fire",
+  "once": true,
   "w": 160
  },
  "Art_TwinMend": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Nature",
+  "once": true,
   "w": 160
  },
- "Art_Undertow": {
+ "Art_Unbroken": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Gold",
+  "once": true,
   "w": 160
  },
- "Art_WarChant": {
+ "Art_UnbrokenLine": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Teal",
+  "once": true,
   "w": 160
  },
- "Art_Ward": {
+ "Art_Undo": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Nature",
+  "once": true,
   "w": 160
  },
- "Art_Wildfire": {
+ "Art_UndyingLight": {
   "border": 0,
   "h": 160,
+  "mat": "Mat_Light",
+  "once": true,
+  "w": 160
+ },
+ "Art_Upheaval": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Earth",
+  "once": true,
+  "w": 160
+ },
+ "Art_UpinFlames": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Fire",
+  "once": true,
+  "w": 160
+ },
+ "Art_Veil": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Light",
+  "once": true,
+  "w": 160
+ },
+ "Art_WarBanner": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Gold",
+  "once": true,
+  "w": 160
+ },
+ "Art_WarningShot": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Gold",
+  "once": true,
+  "w": 160
+ },
+ "Art_Watchman": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Teal",
+  "once": true,
+  "w": 160
+ },
+ "Art_Weightless": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Arcane",
+  "once": true,
+  "w": 160
+ },
+ "Art_Whirlwind": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Steel",
+  "once": true,
+  "w": 160
+ },
+ "Art_WideShield": {
+  "border": 0,
+  "h": 160,
+  "mat": "Mat_Teal",
+  "once": true,
   "w": 160
  },
  "Bad": {
@@ -409,10 +1147,10 @@
   "h": 24,
   "w": 24
  },
- "Big_Becomes": {
+ "Big_CarriedHome": {
   "border": 0,
   "h": 50,
-  "w": 392
+  "w": 318
  },
  "Big_Defeat": {
   "border": 0,
@@ -424,60 +1162,15 @@
   "h": 64,
   "w": 308
  },
- "Big_NightWatch": {
-  "border": 0,
-  "h": 65,
-  "w": 389
- },
  "Big_PickACard": {
   "border": 0,
   "h": 50,
   "w": 257
  },
- "Big_PickAClass": {
+ "Big_RoadIsYours": {
   "border": 0,
   "h": 65,
-  "w": 321
- },
- "Big_TheAnvil": {
-  "border": 0,
-  "h": 50,
-  "w": 223
- },
- "Big_TheBand": {
-  "border": 0,
-  "h": 50,
-  "w": 225
- },
- "Big_TheFire": {
-  "border": 0,
-  "h": 50,
-  "w": 185
- },
- "Big_TheFork": {
-  "border": 0,
-  "h": 50,
-  "w": 208
- },
- "Big_TheLookout": {
-  "border": 0,
-  "h": 50,
-  "w": 286
- },
- "Big_ThePot": {
-  "border": 0,
-  "h": 64,
-  "w": 186
- },
- "Big_TheTrader": {
-  "border": 0,
-  "h": 50,
-  "w": 245
- },
- "Big_TrainingPost": {
-  "border": 0,
-  "h": 65,
-  "w": 406
+  "w": 395
  },
  "Big_Victory": {
   "border": 0,
@@ -574,6 +1267,11 @@
   "h": 72,
   "w": 72
  },
+ "Cards": {
+  "border": 0,
+  "h": 24,
+  "w": 24
+ },
  "CellShadow": {
   "border": 0,
   "h": 96,
@@ -640,6 +1338,31 @@
   "border": 0,
   "h": 34,
   "w": 34
+ },
+ "Dice": {
+  "border": 0,
+  "h": 24,
+  "w": 24
+ },
+ "Dice_Best": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Dice_Late": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Dice_Plain": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Dice_Worst": {
+  "border": 0,
+  "h": 128,
+  "w": 128
  },
  "Digit_0": {
   "border": 0,
@@ -1011,6 +1734,11 @@
   "h": 28,
   "w": 28
  },
+ "Flip": {
+  "border": 0,
+  "h": 24,
+  "w": 24
+ },
  "Food": {
   "border": 0,
   "h": 28,
@@ -1081,6 +1809,11 @@
   "border": 0,
   "h": 128,
   "w": 128
+ },
+ "Heart": {
+  "border": 0,
+  "h": 24,
+  "w": 24
  },
  "Incoming": {
   "border": 0,
@@ -1257,7 +1990,111 @@
   "h": 44,
   "w": 44
  },
+ "Mat_Arcane": {
+  "border": 0,
+  "h": 125,
+  "once": true,
+  "w": 210
+ },
+ "Mat_Blood": {
+  "border": 0,
+  "h": 125,
+  "once": true,
+  "w": 210
+ },
+ "Mat_Earth": {
+  "border": 0,
+  "h": 125,
+  "once": true,
+  "w": 210
+ },
+ "Mat_Fire": {
+  "border": 0,
+  "h": 125,
+  "once": true,
+  "w": 210
+ },
+ "Mat_Gold": {
+  "border": 0,
+  "h": 125,
+  "once": true,
+  "w": 210
+ },
+ "Mat_Green": {
+  "border": 0,
+  "h": 125,
+  "once": true,
+  "w": 210
+ },
+ "Mat_Ice": {
+  "border": 0,
+  "h": 125,
+  "once": true,
+  "w": 210
+ },
+ "Mat_Light": {
+  "border": 0,
+  "h": 125,
+  "once": true,
+  "w": 210
+ },
+ "Mat_Mana": {
+  "border": 0,
+  "h": 125,
+  "once": true,
+  "w": 210
+ },
+ "Mat_Nature": {
+  "border": 0,
+  "h": 125,
+  "once": true,
+  "w": 210
+ },
+ "Mat_Steel": {
+  "border": 0,
+  "h": 125,
+  "once": true,
+  "w": 210
+ },
+ "Mat_Storm": {
+  "border": 0,
+  "h": 125,
+  "once": true,
+  "w": 210
+ },
+ "Mat_Teal": {
+  "border": 0,
+  "h": 125,
+  "once": true,
+  "w": 210
+ },
+ "Mat_Venom": {
+  "border": 0,
+  "h": 125,
+  "once": true,
+  "w": 210
+ },
+ "Mini_Ablaze": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Aftershock": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
  "Mini_AimedShot": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Anchor": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_AnswerinKind": {
   "border": 0,
   "h": 40,
   "w": 40
@@ -1272,12 +2109,37 @@
   "h": 40,
   "w": 40
  },
+ "Mini_Ashfall": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
  "Mini_Avalanche": {
   "border": 0,
   "h": 40,
   "w": 40
  },
+ "Mini_BarbedHeads": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
  "Mini_Bastion": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_BatteringRam": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_BattleCry": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_BeatThat": {
   "border": 0,
   "h": 40,
   "w": 40
@@ -1292,12 +2154,67 @@
   "h": 40,
   "w": 40
  },
+ "Mini_BlackIce": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
  "Mini_Blade": {
   "border": 0,
   "h": 40,
   "w": 40
  },
  "Mini_Blast": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_BloodTrail": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_BodyShield": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_BorrowedFire": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_BothDice": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Bounty": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_BraveFace": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_BreakingPoint": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_BrokenDie": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_BrokenGround": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Bullseye": {
   "border": 0,
   "h": 40,
   "w": 40
@@ -1357,11 +2274,6 @@
   "h": 40,
   "w": 40
  },
- "Mini_CardMark": {
-  "border": 0,
-  "h": 40,
-  "w": 40
- },
  "Mini_CardMend": {
   "border": 0,
   "h": 40,
@@ -1377,6 +2289,11 @@
   "h": 40,
   "w": 40
  },
+ "Mini_ChangeofHeart": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
  "Mini_Chant": {
   "border": 0,
   "h": 40,
@@ -1387,12 +2304,12 @@
   "h": 40,
   "w": 40
  },
- "Mini_Chorus": {
+ "Mini_Circle": {
   "border": 0,
   "h": 40,
   "w": 40
  },
- "Mini_Circle": {
+ "Mini_Clash": {
   "border": 0,
   "h": 40,
   "w": 40
@@ -1402,7 +2319,52 @@
   "h": 40,
   "w": 40
  },
+ "Mini_CloseRanks": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Cloudburst": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_CoiledBlow": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_ComeOnThen": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Counterweight": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Crackplate": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_CrossCut": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_CrowdPleaser": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
  "Mini_Daybreak": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_DeadLast": {
   "border": 0,
   "h": 40,
   "w": 40
@@ -1417,6 +2379,11 @@
   "h": 40,
   "w": 40
  },
+ "Mini_Dread": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
  "Mini_EarthArmor": {
   "border": 0,
   "h": 40,
@@ -1427,7 +2394,37 @@
   "h": 40,
   "w": 40
  },
+ "Mini_Echo": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_EmberSwarm": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
  "Mini_Encore": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_EndlessFire": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_EvenHands": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_EvenOdds": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_EveryArrow": {
   "border": 0,
   "h": 40,
   "w": 40
@@ -1442,12 +2439,52 @@
   "h": 40,
   "w": 40
  },
+ "Mini_FallingWall": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_FireHawk": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
  "Mini_Fireball": {
   "border": 0,
   "h": 40,
   "w": 40
  },
+ "Mini_Firefly": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Fortress": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Fortune": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
  "Mini_FrostBolt": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_FrozenDie": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Giant": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Goad": {
   "border": 0,
   "h": 40,
   "w": 40
@@ -1467,6 +2504,21 @@
   "h": 40,
   "w": 40
  },
+ "Mini_Harpoon": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_HeadsUp": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_HeadsorTails": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
  "Mini_HeavyBlow": {
   "border": 0,
   "h": 40,
@@ -1477,7 +2529,17 @@
   "h": 40,
   "w": 40
  },
+ "Mini_Herbalist": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
  "Mini_Hex": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_HighHopes": {
   "border": 0,
   "h": 40,
   "w": 40
@@ -1487,7 +2549,32 @@
   "h": 40,
   "w": 40
  },
+ "Mini_HomeFire": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_HotBlood": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_HungryDark": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_IceCoffin": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
  "Mini_Inferno": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Jackpot": {
   "border": 0,
   "h": 40,
   "w": 40
@@ -1497,12 +2584,102 @@
   "h": 40,
   "w": 40
  },
+ "Mini_KeeptheChange": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Landslide": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Lantern": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_LastStraw": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_LaughingStock": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
  "Mini_LavaWave": {
   "border": 0,
   "h": 40,
   "w": 40
  },
+ "Mini_LavaWolf": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_LayeredWard": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_LeapBehind": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_LightFeet": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_LivingStone": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
  "Mini_LongBurn": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_LongDawn": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_LongRain": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_LongShot": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_LongVigil": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_LooseStones": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_LoudVoice": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_LuckyNumber": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_MarkedPrey": {
   "border": 0,
   "h": 40,
   "w": 40
@@ -1522,7 +2699,107 @@
   "h": 40,
   "w": 40
  },
+ "Mini_NeverTwice": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_NewFriend": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_NextTime": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_NightWatch": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_NoBadRoll": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Noon": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_NotYet": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_ObsidianWall": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_OddandEven": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_OddsandEvens": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_OldScars": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_OldWounds": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_OneDie": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_OneTwo": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
  "Mini_Onrush": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_OpenSeason": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_OpeningShot": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Overdraw": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_PackHunt": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_PaintedDie": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_PassItOn": {
   "border": 0,
   "h": 40,
   "w": 40
@@ -1532,7 +2809,17 @@
   "h": 40,
   "w": 40
  },
+ "Mini_Pincushion": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
  "Mini_PinningShot": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Pitfall": {
   "border": 0,
   "h": 40,
   "w": 40
@@ -1547,12 +2834,47 @@
   "h": 40,
   "w": 40
  },
+ "Mini_Prism": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
  "Mini_Quarry": {
   "border": 0,
   "h": 40,
   "w": 40
  },
+ "Mini_Quickstone": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Radiance": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Rainbow": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
  "Mini_Rally": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Reckoning": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_RedHarvest": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_RedRag": {
   "border": 0,
   "h": 40,
   "w": 40
@@ -1567,7 +2889,37 @@
   "h": 40,
   "w": 40
  },
+ "Mini_Ricochet": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_RingingBlow": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Riposte": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Ripple": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
  "Mini_Roar": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Rockfall": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Rodeo": {
   "border": 0,
   "h": 40,
   "w": 40
@@ -1582,7 +2934,22 @@
   "h": 40,
   "w": 40
  },
+ "Mini_ScarredShield": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
  "Mini_Sceptre": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_SharedBurden": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_SharedGrit": {
   "border": 0,
   "h": 40,
   "w": 40
@@ -1597,7 +2964,22 @@
   "h": 40,
   "w": 40
  },
+ "Mini_ShieldThrow": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
  "Mini_Shot": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Sinkhole": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Skewer": {
   "border": 0,
   "h": 40,
   "w": 40
@@ -1612,7 +2994,17 @@
   "h": 40,
   "w": 40
  },
+ "Mini_SlowFuse": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
  "Mini_Smite": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Soak": {
   "border": 0,
   "h": 40,
   "w": 40
@@ -1622,12 +3014,47 @@
   "h": 40,
   "w": 40
  },
- "Mini_SplitShaft": {
+ "Mini_Spillover": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Splinterfrost": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_SpreadingFire": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_StandingStones": {
   "border": 0,
   "h": 40,
   "w": 40
  },
  "Mini_Steady": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_SteamBurst": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_StolenThunder": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_StoneBlood": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_StoneFists": {
   "border": 0,
   "h": 40,
   "w": 40
@@ -1647,6 +3074,21 @@
   "h": 40,
   "w": 40
  },
+ "Mini_SunnySpot": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_SwiftNock": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_TagTeam": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
  "Mini_Talon": {
   "border": 0,
   "h": 40,
@@ -1662,6 +3104,46 @@
   "h": 40,
   "w": 40
  },
+ "Mini_ThereandBack": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_ThornRain": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_ThroughMe": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Thunderclap": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_TornGround": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Tremor": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Trophy": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Truce": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
  "Mini_TwinFlame": {
   "border": 0,
   "h": 40,
@@ -1672,7 +3154,42 @@
   "h": 40,
   "w": 40
  },
- "Mini_Undertow": {
+ "Mini_Unbroken": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_UnbrokenLine": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Undo": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_UndyingLight": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Upheaval": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_UpinFlames": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Veil": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_WarBanner": {
   "border": 0,
   "h": 40,
   "w": 40
@@ -1687,7 +3204,27 @@
   "h": 40,
   "w": 40
  },
- "Mini_Wildfire": {
+ "Mini_WarningShot": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Watchman": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Weightless": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Whirlwind": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_WideShield": {
   "border": 0,
   "h": 40,
   "w": 40
@@ -2198,6 +3735,11 @@
   "h": 34,
   "w": 34
  },
+ "RoadDie": {
+  "border": 0,
+  "h": 24,
+  "w": 24
+ },
  "Row": {
   "border": 6,
   "h": 24,
@@ -2213,7 +3755,17 @@
   "h": 48,
   "w": 48
  },
+ "Skill_Ablaze": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_AimedShot": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_AnswerinKind": {
   "border": 0,
   "h": 72,
   "w": 72
@@ -2228,12 +3780,32 @@
   "h": 72,
   "w": 72
  },
+ "Skill_Ashfall": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_Avalanche": {
   "border": 0,
   "h": 72,
   "w": 72
  },
  "Skill_Bastion": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_BatteringRam": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_BattleCry": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_BeatThat": {
   "border": 0,
   "h": 72,
   "w": 72
@@ -2248,7 +3820,57 @@
   "h": 72,
   "w": 72
  },
+ "Skill_BlackIce": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_Blade": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_BloodTrail": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_BodyShield": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_BorrowedFire": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Bounty": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_BraveFace": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_BreakingPoint": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_BrokenDie": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_BrokenGround": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Bullseye": {
   "border": 0,
   "h": 72,
   "w": 72
@@ -2263,6 +3885,11 @@
   "h": 72,
   "w": 72
  },
+ "Skill_ChangeofHeart": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_Chant": {
   "border": 0,
   "h": 72,
@@ -2273,12 +3900,12 @@
   "h": 72,
   "w": 72
  },
- "Skill_Chorus": {
+ "Skill_Circle": {
   "border": 0,
   "h": 72,
   "w": 72
  },
- "Skill_Circle": {
+ "Skill_Clash": {
   "border": 0,
   "h": 72,
   "w": 72
@@ -2288,7 +3915,27 @@
   "h": 72,
   "w": 72
  },
+ "Skill_CoiledBlow": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Crackplate": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_CrossCut": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_Daybreak": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_DeadLast": {
   "border": 0,
   "h": 72,
   "w": 72
@@ -2303,6 +3950,11 @@
   "h": 72,
   "w": 72
  },
+ "Skill_Dread": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_EarthArmor": {
   "border": 0,
   "h": 72,
@@ -2313,7 +3965,27 @@
   "h": 72,
   "w": 72
  },
+ "Skill_EmberSwarm": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_Encore": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_EndlessFire": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_EvenHands": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_EveryArrow": {
   "border": 0,
   "h": 72,
   "w": 72
@@ -2328,12 +4000,37 @@
   "h": 72,
   "w": 72
  },
+ "Skill_FallingWall": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_FireHawk": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_Fireball": {
   "border": 0,
   "h": 72,
   "w": 72
  },
+ "Skill_Firefly": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Fortress": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_FrostBolt": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Giant": {
   "border": 0,
   "h": 72,
   "w": 72
@@ -2353,6 +4050,16 @@
   "h": 72,
   "w": 72
  },
+ "Skill_Harpoon": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_HeadsorTails": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_HeavyBlow": {
   "border": 0,
   "h": 72,
@@ -2368,7 +4075,27 @@
   "h": 72,
   "w": 72
  },
+ "Skill_HighHopes": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_HoldTheLine": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_HomeFire": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_HungryDark": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_IceCoffin": {
   "border": 0,
   "h": 72,
   "w": 72
@@ -2383,12 +4110,52 @@
   "h": 72,
   "w": 72
  },
+ "Skill_Landslide": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Lantern": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_LaughingStock": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_LavaWave": {
   "border": 0,
   "h": 72,
   "w": 72
  },
+ "Skill_LavaWolf": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_LeapBehind": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_LivingStone": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_Lock": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_LongRain": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_LongShot": {
   "border": 0,
   "h": 72,
   "w": 72
@@ -2408,7 +4175,47 @@
   "h": 72,
   "w": 72
  },
+ "Skill_NewFriend": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_NightWatch": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Noon": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_NotYet": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_ObsidianWall": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_OldWounds": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_OneDie": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_Onrush": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_PackHunt": {
   "border": 0,
   "h": 72,
   "w": 72
@@ -2418,7 +4225,17 @@
   "h": 72,
   "w": 72
  },
+ "Skill_Pincushion": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_PinningShot": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Pitfall": {
   "border": 0,
   "h": 72,
   "w": 72
@@ -2443,6 +4260,21 @@
   "h": 72,
   "w": 72
  },
+ "Skill_Reckoning": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_RedHarvest": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_RedRag": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_Rend": {
   "border": 0,
   "h": 72,
@@ -2453,7 +4285,22 @@
   "h": 72,
   "w": 72
  },
+ "Skill_Ricochet": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Ripple": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_Roar": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Rodeo": {
   "border": 0,
   "h": 72,
   "w": 72
@@ -2473,6 +4320,11 @@
   "h": 72,
   "w": 72
  },
+ "Skill_SharedBurden": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_Shatter": {
   "border": 0,
   "h": 72,
@@ -2483,7 +4335,22 @@
   "h": 72,
   "w": 72
  },
+ "Skill_ShieldThrow": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_Shot": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Sinkhole": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Skewer": {
   "border": 0,
   "h": 72,
   "w": 72
@@ -2498,12 +4365,42 @@
   "h": 72,
   "w": 72
  },
+ "Skill_SlowFuse": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_Smite": {
   "border": 0,
   "h": 72,
   "w": 72
  },
+ "Skill_Soak": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Splinterfrost": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_StandingStones": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_Steady": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_StolenThunder": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_StoneFists": {
   "border": 0,
   "h": 72,
   "w": 72
@@ -2523,6 +4420,11 @@
   "h": 72,
   "w": 72
  },
+ "Skill_SunnySpot": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_Talon": {
   "border": 0,
   "h": 72,
@@ -2538,12 +4440,92 @@
   "h": 72,
   "w": 72
  },
+ "Skill_ThereandBack": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_ThroughMe": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Thunderclap": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Tremor": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Trophy": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Truce": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_UnbrokenLine": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Undo": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_UndyingLight": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Upheaval": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_UpinFlames": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Veil": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_WarBanner": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_WarChant": {
   "border": 0,
   "h": 72,
   "w": 72
  },
  "Skill_Ward": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Weightless": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Whirlwind": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_WideShield": {
   "border": 0,
   "h": 72,
   "w": 72
@@ -2758,6 +4740,11 @@
   "w": 28,
   "word": "verses"
  },
+ "Star": {
+  "border": 0,
+  "h": 24,
+  "w": 24
+ },
  "Stud": {
   "border": 0,
   "h": 11,
@@ -2768,12 +4755,32 @@
   "h": 72,
   "w": 72
  },
+ "Thing_Boss": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Thing_Chest": {
   "border": 0,
   "h": 72,
   "w": 72
  },
  "Thing_Cook": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Thing_Dawn": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Thing_Die": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Thing_Do": {
   "border": 0,
   "h": 72,
   "w": 72
@@ -2803,6 +4810,16 @@
   "h": 72,
   "w": 72
  },
+ "Thing_Gold": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Thing_Help": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Thing_Lookout": {
   "border": 0,
   "h": 72,
@@ -2819,6 +4836,11 @@
   "w": 72
  },
  "Thing_Rune": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Thing_Seam": {
   "border": 0,
   "h": 72,
   "w": 72
@@ -2868,10 +4890,30 @@
   "h": 9,
   "w": 24
  },
+ "Word_Ablaze": {
+  "border": 0,
+  "h": 36,
+  "w": 103
+ },
+ "Word_Aftershock": {
+  "border": 0,
+  "h": 36,
+  "w": 166
+ },
  "Word_AimedShot": {
   "border": 0,
   "h": 36,
   "w": 179
+ },
+ "Word_Anchor": {
+  "border": 0,
+  "h": 35,
+  "w": 119
+ },
+ "Word_AnswerinKind": {
+  "border": 0,
+  "h": 36,
+  "w": 239
  },
  "Word_Anthem": {
   "border": 0,
@@ -2883,50 +4925,180 @@
   "h": 32,
   "w": 179
  },
+ "Word_Ashfall": {
+  "border": 0,
+  "h": 36,
+  "w": 108
+ },
  "Word_Avalanche": {
   "border": 0,
   "h": 36,
   "w": 156
+ },
+ "Word_BarbedHeads": {
+  "border": 0,
+  "h": 36,
+  "w": 206
  },
  "Word_Bastion": {
   "border": 0,
   "h": 32,
   "w": 117
  },
+ "Word_BatteringRam": {
+  "border": 0,
+  "h": 42,
+  "w": 224
+ },
+ "Word_BattleCry": {
+  "border": 0,
+  "h": 45,
+  "w": 158
+ },
+ "Word_BeatThat": {
+  "border": 0,
+  "h": 35,
+  "w": 151
+ },
  "Word_BlackHole": {
   "border": 0,
   "h": 36,
   "w": 170
+ },
+ "Word_BlackIce": {
+  "border": 0,
+  "h": 36,
+  "w": 141
  },
  "Word_Blast": {
   "border": 0,
   "h": 36,
   "w": 78
  },
+ "Word_BloodTrail": {
+  "border": 0,
+  "h": 36,
+  "w": 171
+ },
+ "Word_BodyShield": {
+  "border": 0,
+  "h": 45,
+  "w": 184
+ },
+ "Word_BorrowedFire": {
+  "border": 0,
+  "h": 36,
+  "w": 212
+ },
+ "Word_BothDice": {
+  "border": 0,
+  "h": 35,
+  "w": 156
+ },
+ "Word_Bounty": {
+  "border": 0,
+  "h": 41,
+  "w": 117
+ },
+ "Word_BraveFace": {
+  "border": 0,
+  "h": 32,
+  "w": 162
+ },
+ "Word_BreakingPoint": {
+  "border": 0,
+  "h": 46,
+  "w": 230
+ },
+ "Word_BrokenDie": {
+  "border": 0,
+  "h": 36,
+  "w": 175
+ },
+ "Word_BrokenGround": {
+  "border": 0,
+  "h": 36,
+  "w": 237
+ },
+ "Word_Bullseye": {
+  "border": 0,
+  "h": 45,
+  "w": 126
+ },
  "Word_Bulwark": {
   "border": 0,
   "h": 36,
   "w": 133
  },
- "Word_Chorus": {
+ "Word_ChangeofHeart": {
   "border": 0,
-  "h": 35,
-  "w": 112
+  "h": 46,
+  "w": 253
  },
  "Word_Circle": {
   "border": 0,
   "h": 36,
   "w": 92
  },
+ "Word_Clash": {
+  "border": 0,
+  "h": 36,
+  "w": 88
+ },
  "Word_Cleave": {
   "border": 0,
   "h": 36,
   "w": 101
  },
+ "Word_CloseRanks": {
+  "border": 0,
+  "h": 36,
+  "w": 184
+ },
+ "Word_Cloudburst": {
+  "border": 0,
+  "h": 36,
+  "w": 167
+ },
+ "Word_CoiledBlow": {
+  "border": 0,
+  "h": 36,
+  "w": 186
+ },
+ "Word_ComeOnThen": {
+  "border": 0,
+  "h": 39,
+  "w": 248
+ },
+ "Word_Counterweight": {
+  "border": 0,
+  "h": 45,
+  "w": 228
+ },
+ "Word_Crackplate": {
+  "border": 0,
+  "h": 45,
+  "w": 164
+ },
+ "Word_CrossCut": {
+  "border": 0,
+  "h": 32,
+  "w": 149
+ },
+ "Word_CrowdPleaser": {
+  "border": 0,
+  "h": 36,
+  "w": 216
+ },
  "Word_Daybreak": {
   "border": 0,
   "h": 45,
   "w": 150
+ },
+ "Word_DeadLast": {
+  "border": 0,
+  "h": 36,
+  "w": 152
  },
  "Word_Dirge": {
   "border": 0,
@@ -2938,15 +5110,50 @@
   "h": 41,
   "w": 172
  },
+ "Word_Dread": {
+  "border": 0,
+  "h": 36,
+  "w": 96
+ },
  "Word_EarthArmor": {
   "border": 0,
   "h": 35,
   "w": 195
  },
+ "Word_Echo": {
+  "border": 0,
+  "h": 35,
+  "w": 81
+ },
+ "Word_EmberSwarm": {
+  "border": 0,
+  "h": 36,
+  "w": 212
+ },
  "Word_Encore": {
   "border": 0,
   "h": 32,
   "w": 108
+ },
+ "Word_EndlessFire": {
+  "border": 0,
+  "h": 36,
+  "w": 178
+ },
+ "Word_EvenHands": {
+  "border": 0,
+  "h": 36,
+  "w": 181
+ },
+ "Word_EvenOdds": {
+  "border": 0,
+  "h": 36,
+  "w": 162
+ },
+ "Word_EveryArrow": {
+  "border": 0,
+  "h": 41,
+  "w": 192
  },
  "Word_Execute": {
   "border": 0,
@@ -2958,15 +5165,55 @@
   "h": 45,
   "w": 149
  },
+ "Word_FallingWall": {
+  "border": 0,
+  "h": 46,
+  "w": 184
+ },
+ "Word_FireHawk": {
+  "border": 0,
+  "h": 36,
+  "w": 160
+ },
  "Word_Fireball": {
   "border": 0,
   "h": 36,
   "w": 113
  },
+ "Word_Firefly": {
+  "border": 0,
+  "h": 45,
+  "w": 101
+ },
+ "Word_Fortress": {
+  "border": 0,
+  "h": 32,
+  "w": 117
+ },
+ "Word_Fortune": {
+  "border": 0,
+  "h": 32,
+  "w": 120
+ },
  "Word_FrostBolt": {
   "border": 0,
   "h": 36,
   "w": 150
+ },
+ "Word_FrozenDie": {
+  "border": 0,
+  "h": 32,
+  "w": 166
+ },
+ "Word_Giant": {
+  "border": 0,
+  "h": 32,
+  "w": 88
+ },
+ "Word_Goad": {
+  "border": 0,
+  "h": 36,
+  "w": 84
  },
  "Word_Grit": {
   "border": 0,
@@ -2978,35 +5225,175 @@
   "h": 36,
   "w": 96
  },
+ "Word_Harpoon": {
+  "border": 0,
+  "h": 41,
+  "w": 137
+ },
+ "Word_HeadsUp": {
+  "border": 0,
+  "h": 45,
+  "w": 147
+ },
+ "Word_HeadsorTails": {
+  "border": 0,
+  "h": 36,
+  "w": 210
+ },
  "Word_HeavyBlow": {
   "border": 0,
   "h": 45,
   "w": 185
+ },
+ "Word_Herbalist": {
+  "border": 0,
+  "h": 36,
+  "w": 138
+ },
+ "Word_HighHopes": {
+  "border": 0,
+  "h": 45,
+  "w": 182
  },
  "Word_HoldtheLine": {
   "border": 0,
   "h": 36,
   "w": 210
  },
+ "Word_HomeFire": {
+  "border": 0,
+  "h": 32,
+  "w": 161
+ },
+ "Word_HotBlood": {
+  "border": 0,
+  "h": 36,
+  "w": 159
+ },
+ "Word_HungryDark": {
+  "border": 0,
+  "h": 46,
+  "w": 208
+ },
+ "Word_IceCoffin": {
+  "border": 0,
+  "h": 36,
+  "w": 154
+ },
  "Word_Inferno": {
   "border": 0,
   "h": 36,
   "w": 116
+ },
+ "Word_Jackpot": {
+  "border": 0,
+  "h": 45,
+  "w": 119
  },
  "Word_Jeer": {
   "border": 0,
   "h": 41,
   "w": 62
  },
+ "Word_KeeptheChange": {
+  "border": 0,
+  "h": 45,
+  "w": 259
+ },
+ "Word_Landslide": {
+  "border": 0,
+  "h": 36,
+  "w": 145
+ },
+ "Word_Lantern": {
+  "border": 0,
+  "h": 32,
+  "w": 122
+ },
+ "Word_LastStraw": {
+  "border": 0,
+  "h": 32,
+  "w": 158
+ },
+ "Word_LaughingStock": {
+  "border": 0,
+  "h": 46,
+  "w": 242
+ },
  "Word_LavaWave": {
   "border": 0,
   "h": 32,
   "w": 162
  },
+ "Word_LavaWolf": {
+  "border": 0,
+  "h": 36,
+  "w": 160
+ },
+ "Word_LayeredWard": {
+  "border": 0,
+  "h": 45,
+  "w": 206
+ },
+ "Word_LeapBehind": {
+  "border": 0,
+  "h": 45,
+  "w": 194
+ },
+ "Word_LightFeet": {
+  "border": 0,
+  "h": 45,
+  "w": 156
+ },
+ "Word_LivingStone": {
+  "border": 0,
+  "h": 42,
+  "w": 194
+ },
  "Word_LongBurn": {
   "border": 0,
   "h": 42,
   "w": 168
+ },
+ "Word_LongDawn": {
+  "border": 0,
+  "h": 42,
+  "w": 182
+ },
+ "Word_LongRain": {
+  "border": 0,
+  "h": 42,
+  "w": 163
+ },
+ "Word_LongShot": {
+  "border": 0,
+  "h": 45,
+  "w": 160
+ },
+ "Word_LongVigil": {
+  "border": 0,
+  "h": 46,
+  "w": 166
+ },
+ "Word_LooseStones": {
+  "border": 0,
+  "h": 32,
+  "w": 194
+ },
+ "Word_LoudVoice": {
+  "border": 0,
+  "h": 36,
+  "w": 171
+ },
+ "Word_LuckyNumber": {
+  "border": 0,
+  "h": 45,
+  "w": 230
+ },
+ "Word_MarkedPrey": {
+  "border": 0,
+  "h": 45,
+  "w": 193
  },
  "Word_Mend": {
   "border": 0,
@@ -3018,40 +5405,215 @@
   "h": 32,
   "w": 113
  },
+ "Word_NeverTwice": {
+  "border": 0,
+  "h": 32,
+  "w": 190
+ },
+ "Word_NewFriend": {
+  "border": 0,
+  "h": 36,
+  "w": 180
+ },
+ "Word_NextTime": {
+  "border": 0,
+  "h": 32,
+  "w": 164
+ },
+ "Word_NightWatch": {
+  "border": 0,
+  "h": 45,
+  "w": 199
+ },
+ "Word_NoBadRoll": {
+  "border": 0,
+  "h": 36,
+  "w": 188
+ },
+ "Word_Noon": {
+  "border": 0,
+  "h": 32,
+  "w": 91
+ },
+ "Word_NotYet": {
+  "border": 0,
+  "h": 32,
+  "w": 122
+ },
+ "Word_ObsidianWall": {
+  "border": 0,
+  "h": 36,
+  "w": 214
+ },
+ "Word_OddandEven": {
+  "border": 0,
+  "h": 36,
+  "w": 214
+ },
+ "Word_OddsandEvens": {
+  "border": 0,
+  "h": 36,
+  "w": 236
+ },
+ "Word_OldScars": {
+  "border": 0,
+  "h": 36,
+  "w": 143
+ },
+ "Word_OldWounds": {
+  "border": 0,
+  "h": 36,
+  "w": 190
+ },
+ "Word_OneDie": {
+  "border": 0,
+  "h": 32,
+  "w": 131
+ },
+ "Word_OneTwo": {
+  "border": 0,
+  "h": 32,
+  "w": 151
+ },
  "Word_Onrush": {
   "border": 0,
   "h": 35,
   "w": 118
+ },
+ "Word_OpenSeason": {
+  "border": 0,
+  "h": 41,
+  "w": 193
+ },
+ "Word_OpeningShot": {
+  "border": 0,
+  "h": 45,
+  "w": 212
+ },
+ "Word_Overdraw": {
+  "border": 0,
+  "h": 36,
+  "w": 150
+ },
+ "Word_PackHunt": {
+  "border": 0,
+  "h": 36,
+  "w": 163
+ },
+ "Word_PaintedDie": {
+  "border": 0,
+  "h": 36,
+  "w": 176
+ },
+ "Word_PassItOn": {
+  "border": 0,
+  "h": 32,
+  "w": 155
  },
  "Word_PiercingShot": {
   "border": 0,
   "h": 45,
   "w": 205
  },
+ "Word_Pincushion": {
+  "border": 0,
+  "h": 35,
+  "w": 172
+ },
  "Word_PinningShot": {
   "border": 0,
   "h": 45,
   "w": 204
+ },
+ "Word_Pitfall": {
+  "border": 0,
+  "h": 36,
+  "w": 94
  },
  "Word_Potion": {
   "border": 0,
   "h": 32,
   "w": 103
  },
+ "Word_Prism": {
+  "border": 0,
+  "h": 32,
+  "w": 92
+ },
  "Word_Quarry": {
   "border": 0,
   "h": 41,
   "w": 113
+ },
+ "Word_Quickstone": {
+  "border": 0,
+  "h": 42,
+  "w": 174
+ },
+ "Word_Radiance": {
+  "border": 0,
+  "h": 36,
+  "w": 140
+ },
+ "Word_Rainbow": {
+  "border": 0,
+  "h": 36,
+  "w": 140
  },
  "Word_Rally": {
   "border": 0,
   "h": 45,
   "w": 83
  },
+ "Word_Reckoning": {
+  "border": 0,
+  "h": 46,
+  "w": 168
+ },
+ "Word_RedHarvest": {
+  "border": 0,
+  "h": 36,
+  "w": 184
+ },
+ "Word_RedRag": {
+  "border": 0,
+  "h": 46,
+  "w": 131
+ },
  "Word_Revival": {
   "border": 0,
   "h": 36,
   "w": 115
+ },
+ "Word_Ricochet": {
+  "border": 0,
+  "h": 35,
+  "w": 137
+ },
+ "Word_RingingBlow": {
+  "border": 0,
+  "h": 46,
+  "w": 214
+ },
+ "Word_Riposte": {
+  "border": 0,
+  "h": 41,
+  "w": 115
+ },
+ "Word_Ripple": {
+  "border": 0,
+  "h": 45,
+  "w": 101
+ },
+ "Word_Rockfall": {
+  "border": 0,
+  "h": 36,
+  "w": 130
+ },
+ "Word_Rodeo": {
+  "border": 0,
+  "h": 36,
+  "w": 101
  },
  "Word_RousingAir": {
   "border": 0,
@@ -3063,6 +5625,21 @@
   "h": 41,
   "w": 152
  },
+ "Word_ScarredShield": {
+  "border": 0,
+  "h": 36,
+  "w": 211
+ },
+ "Word_SharedBurden": {
+  "border": 0,
+  "h": 36,
+  "w": 219
+ },
+ "Word_SharedGrit": {
+  "border": 0,
+  "h": 36,
+  "w": 171
+ },
  "Word_Shatter": {
   "border": 0,
   "h": 35,
@@ -3072,6 +5649,21 @@
   "border": 0,
   "h": 36,
   "w": 176
+ },
+ "Word_ShieldThrow": {
+  "border": 0,
+  "h": 36,
+  "w": 205
+ },
+ "Word_Sinkhole": {
+  "border": 0,
+  "h": 36,
+  "w": 136
+ },
+ "Word_Skewer": {
+  "border": 0,
+  "h": 36,
+  "w": 110
  },
  "Word_Skyfall": {
   "border": 0,
@@ -3083,25 +5675,70 @@
   "h": 36,
   "w": 78
  },
+ "Word_SlowFuse": {
+  "border": 0,
+  "h": 36,
+  "w": 147
+ },
  "Word_Smite": {
   "border": 0,
   "h": 32,
   "w": 88
+ },
+ "Word_Soak": {
+  "border": 0,
+  "h": 36,
+  "w": 77
  },
  "Word_SpikedShield": {
   "border": 0,
   "h": 45,
   "w": 202
  },
- "Word_SplitShaft": {
+ "Word_Spillover": {
   "border": 0,
   "h": 45,
-  "w": 156
+  "w": 131
+ },
+ "Word_Splinterfrost": {
+  "border": 0,
+  "h": 45,
+  "w": 184
+ },
+ "Word_SpreadingFire": {
+  "border": 0,
+  "h": 46,
+  "w": 215
+ },
+ "Word_StandingStones": {
+  "border": 0,
+  "h": 46,
+  "w": 239
  },
  "Word_Steady": {
   "border": 0,
   "h": 45,
   "w": 102
+ },
+ "Word_SteamBurst": {
+  "border": 0,
+  "h": 32,
+  "w": 182
+ },
+ "Word_StolenThunder": {
+  "border": 0,
+  "h": 36,
+  "w": 234
+ },
+ "Word_StoneBlood": {
+  "border": 0,
+  "h": 36,
+  "w": 183
+ },
+ "Word_StoneFists": {
+  "border": 0,
+  "h": 32,
+  "w": 159
  },
  "Word_Stormshaft": {
   "border": 0,
@@ -3118,6 +5755,21 @@
   "h": 36,
   "w": 109
  },
+ "Word_SunnySpot": {
+  "border": 0,
+  "h": 41,
+  "w": 175
+ },
+ "Word_SwiftNock": {
+  "border": 0,
+  "h": 36,
+  "w": 171
+ },
+ "Word_TagTeam": {
+  "border": 0,
+  "h": 42,
+  "w": 150
+ },
  "Word_Taunt": {
   "border": 0,
   "h": 32,
@@ -3127,6 +5779,46 @@
   "border": 0,
   "h": 41,
   "w": 107
+ },
+ "Word_ThereandBack": {
+  "border": 0,
+  "h": 36,
+  "w": 237
+ },
+ "Word_ThornRain": {
+  "border": 0,
+  "h": 35,
+  "w": 179
+ },
+ "Word_ThroughMe": {
+  "border": 0,
+  "h": 45,
+  "w": 192
+ },
+ "Word_Thunderclap": {
+  "border": 0,
+  "h": 45,
+  "w": 191
+ },
+ "Word_TornGround": {
+  "border": 0,
+  "h": 36,
+  "w": 199
+ },
+ "Word_Tremor": {
+  "border": 0,
+  "h": 32,
+  "w": 116
+ },
+ "Word_Trophy": {
+  "border": 0,
+  "h": 44,
+  "w": 113
+ },
+ "Word_Truce": {
+  "border": 0,
+  "h": 32,
+  "w": 88
  },
  "Word_TwinFlame": {
   "border": 0,
@@ -3138,10 +5830,45 @@
   "h": 36,
   "w": 177
  },
- "Word_Undertow": {
+ "Word_Unbroken": {
   "border": 0,
   "h": 36,
-  "w": 155
+  "w": 156
+ },
+ "Word_UnbrokenLine": {
+  "border": 0,
+  "h": 36,
+  "w": 230
+ },
+ "Word_Undo": {
+  "border": 0,
+  "h": 36,
+  "w": 90
+ },
+ "Word_UndyingLight": {
+  "border": 0,
+  "h": 46,
+  "w": 229
+ },
+ "Word_Upheaval": {
+  "border": 0,
+  "h": 45,
+  "w": 144
+ },
+ "Word_UpinFlames": {
+  "border": 0,
+  "h": 45,
+  "w": 199
+ },
+ "Word_Veil": {
+  "border": 0,
+  "h": 36,
+  "w": 62
+ },
+ "Word_WarBanner": {
+  "border": 0,
+  "h": 32,
+  "w": 186
  },
  "Word_WarChant": {
   "border": 0,
@@ -3153,9 +5880,29 @@
   "h": 36,
   "w": 86
  },
- "Word_Wildfire": {
+ "Word_WarningShot": {
+  "border": 0,
+  "h": 45,
+  "w": 214
+ },
+ "Word_Watchman": {
+  "border": 0,
+  "h": 35,
+  "w": 168
+ },
+ "Word_Weightless": {
+  "border": 0,
+  "h": 46,
+  "w": 163
+ },
+ "Word_Whirlwind": {
   "border": 0,
   "h": 36,
-  "w": 129
+  "w": 171
+ },
+ "Word_WideShield": {
+  "border": 0,
+  "h": 36,
+  "w": 187
  }
 }

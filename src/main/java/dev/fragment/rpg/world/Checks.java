@@ -164,8 +164,9 @@ final class Checks {
             case 21 -> twentyOne(r, arg, more);
             case 22 -> twentyTwo(r, arg);
             case StageCheck.N -> StageCheck.run(r, arg, more);
+            case PageCheck.N -> PageCheck.run(r, store, ref);
             case STAGE -> stage(r, store, ref, arg, more);
-            default -> "The checks are 1 to 11 (12 and 13 are not built), 14, 16 to 23 and 25.";
+            default -> "The checks are 1 to 11 (12 and 13 are not built), 14, 16 to 23, 25, 26 and 30.";
         };
     }
 
@@ -739,7 +740,7 @@ final class Checks {
         if (p == null) return "Could not find you as a player.";
         Look look = RpgPlugin.get().look();
         Kit kit = RpgPlugin.get().kit();
-        BattleHud hud = new BattleHud(r.player, kit);
+        BattleHud hud = new BattleHud(r.player, kit, false);
         r.hud = CheckHud.battle(p, r.player, hud);
         Vector3d[] o = CameraCue.overviewShot(r.arena, look);
         r.eye = o[0];
@@ -852,7 +853,7 @@ final class Checks {
             if (u != null) units.add(u);
         }
         Kit kit = RpgPlugin.get().kit();
-        BattleHud hud = new BattleHud(r.player, kit);
+        BattleHud hud = new BattleHud(r.player, kit, false);
         p.getHudManager().addCustomHud(r.player, hud);
         r.hud = CheckHud.wrap(hud);
         // the pennants the rail turns over every tick: the Mage's mark and seven plain marks (no AssetImage here, so a
@@ -1926,7 +1927,7 @@ final class Checks {
         try {
             com.hypixel.hytale.server.core.entity.entities.Player p = store.getComponent(ref, com.hypixel.hytale.server.core.entity.entities.Player.getComponentType());
             if (p != null) {
-                BattleHud hud = new BattleHud(r.player, RpgPlugin.get().kit());
+                BattleHud hud = new BattleHud(r.player, RpgPlugin.get().kit(), false);
                 r.hud = CheckHud.battle(p, r.player, hud);
                 UICommandBuilder cmd = new UICommandBuilder();
                 StagePicture.turn(cmd, RpgPlugin.get().kit(), look, names, classes, hero);
@@ -2154,7 +2155,9 @@ final class Checks {
                 + "21 <role> <clip> [clip ...]: a held creature of that role plays each of the game's clips named, 2.5 s apart, its name over it "
                 + "(a set of the model, as Threaten or HurtHeavy, or Set:Clip of an item set, as Skeleton_Bow:ShootCharging); "
                 + "22 [a class | a name | band]: the band's people side by side, each beat of a fight in turn, its clip over their heads; 23 ground [word] | worn [word] | mote [word]: the stage's parts without a fight, each named: what the ground can be shown as, what a body can wear, what flies from body to body; "
-                + "25 [brute | chieftain] [enters | told | half | falls | won | lost | opens ...]: a boss's moments one after another, nothing fought";
+                + "25 [brute | chieftain] [enters | told | half | falls | won | lost | opens ...]: a boss's moments one after another, nothing fought; "
+                + "26 <an evolution | a spell | a class | all>: the evolutions one after another, each in a short take on enemies that stand there for it"
+                + PageCheck.ABOUT;
     }
 
     static void tell(PlayerRef p, String s) {

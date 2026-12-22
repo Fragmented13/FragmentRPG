@@ -551,7 +551,10 @@ public final class StagePlayer implements FightLog {
     @Override
     public void burn(Unit unit, int damage) {
         Shown sh = see(unit);
-        if (evolved != null) closeActs();       // (GROWTH) the ground it stands on bit it first
+        if (evolved != null) {
+            closeActs();                        // (GROWTH) the ground it stands on bit it first
+            evolved.burns(unit);
+        }
         int from = sh.hp;
         closeTurn();
         sh.hp = unit.hp;
@@ -2555,7 +2558,11 @@ public final class StagePlayer implements FightLog {
 
     void put(int at, Cue.Kind kind, String what, Unit unit, Unit other, int lasts, double from, double to, String text) {
         if (kind == Cue.Kind.PLATE && what.equals("intent") && unit != null) see(unit).intent = text;      // (R5) the move it shows
-        cues.add(new Cue(at, kind, what, unit, other, lasts, from, to, text, null));
+        String own = null;                                  // (GROWTH) a form shows it by a look of its own, and the plain one stays away
+        if (evolved != null && kind == Cue.Kind.PLATE && unit != null) {
+            if (what.equals("shield") && to > 0 && evolved.own(unit, "shield") || (what.equals("keyword-on") || what.equals("keyword-again")) && evolved.own(unit, text)) own = Cue.OWN;
+        }
+        cues.add(new Cue(at, kind, what, unit, other, lasts, from, to, text, own));
     }
 
     void effect(int at, String role, Unit unit, Unit other, int lasts, Actions.Plan p, String keyword) {

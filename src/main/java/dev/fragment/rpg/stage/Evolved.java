@@ -143,6 +143,8 @@ final class Evolved {
     String netted;
     private int round;
     private Unit turn;
+    /** Whoever is out of everyone's reach, behind the enemies. */
+    private final Set<Unit> out = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
     /** What a throw was called by when the fight stopped to ask, for the throw that is told after the answer. */
     private Note carried;
     private final List<Note> carriedLead = new ArrayList<>(0);
@@ -507,6 +509,11 @@ final class Evolved {
         holds.passes(round, null, later(at), p.cues);
     }
 
+    /** A body burns: it is its own turn, whatever told of it. */
+    void burns(Unit u) {
+        turn = u;
+    }
+
     void turn(Unit u, int at) {
         turn = u;
         holds.passes(round, u, later(at), p.cues);
@@ -516,6 +523,13 @@ final class Evolved {
 
     void over(int at) {
         holds.over(later(at), p.cues);
+        for (Unit u : out) if (!p.see(u).down) move(at, "back", u, null, null, 600);       // whoever is still behind them comes home
+        out.clear();
+    }
+
+    /** Does a form show a shield or a status of this body by a look of its own? */
+    boolean own(Unit u, String key) {
+        return key != null && holds.own(u, key);
     }
 
     /** What stands as the fight begins. */
@@ -755,7 +769,10 @@ final class Evolved {
      * seen as it is laid. True if nothing of the spell's own flies: the row says what does, if anything.
      */
     boolean flies(Act t, Actions.Plan own, int at, int hit) {
-        Forms.Row row = row(t.skill);
+        return flies(t, row(t.skill), own, at, hit);
+    }
+
+    private boolean flies(Act t, Forms.Row row, Actions.Plan own, int at, int hit) {
         boolean laid = t.roll == null && t.hits.isEmpty();
         if (row == null) return laid && t.skill.kind == Skill.Kind.ATTACK;
         String slot = laid ? "lay" : "fly";
@@ -783,7 +800,11 @@ final class Evolved {
         released = at;
         struck = null;
         first = null;
+        thrown = 1;
     }
+
+    /** Which throw of its move is landing, from 1. */
+    private int thrown = 1;
 
     private int opened;
     /** The first body of the throw that is landing: where a bolt leaps on from. */
@@ -869,7 +890,7 @@ final class Evolved {
             for (Unit o : p.all()) p.state(o, at, g.landed);
             p.told(g.landed, at, x.actor, false);
         }
-        slot(x, "hit", x.target != null ? x.target : x.actor, at);
+        if (x.skill == null || x.skill.kind != Skill.Kind.ATTACK) slot(x, "hit", x.target != null ? x.target : x.actor, at);      // an attack that rolls nothing now waits: nothing of it lands
         int n = g.late.size();
         int step = n == 0 ? 0 : Math.min(90, Math.max(0, room) / n);
         for (int i = 0; i < n; i++) moment(g.late.get(i), at + step * i, x);
@@ -891,6 +912,7 @@ final class Evolved {
         int at = from;
         for (int i = 0; i < g.legs.size(); i++) {
             int gap = i < g.gaps.length ? g.gaps[i] : CLOSE, hit = at + gap;
+            thrown = i + 2;
             leg(x, g.legs.get(i), hit, i + 1 < g.legs.size() ? hit + g.gaps[i + 1] : Integer.MAX_VALUE, gap, false);
             at = hit;
         }
@@ -926,14 +948,15 @@ final class Evolved {
         boolean dash = runs(own) && !guest && !sky;
         int way = Math.max(CLOSE, Math.min(gap - 20, dash ? Math.min(own.travel, 420) : Math.max(140, own.travel))), launch = hit - way;
         Unit first = l.hits.isEmpty() ? l.target != null ? l.target : lg.call == null ? null : lg.call.e.on() : l.hits.get(0).target;
-        if (guest) strikes(lg.call, launch, first);
+        if (guest) strikes(lg.call, launch, hit, first);
         if (lg.call != null) moment(lg.call, launch - (alone ? Math.min(200, Math.max(0, gap - way)) : 0), x);
         for (Note n : lg.early) moment(n, launch, x);
         Note dice = thrownTogether(x);
         if (dice == null && l.roll != null && !lg.goesOn) roll(l, launch, 500);
         Clips.Clip c = guest || sky ? null : p.pick(u, dash ? "attack" : "release", s.name);
         if (!guest && !sky) p.put(Math.max(launch - (dash ? 0 : 60), hit - Math.max(way, c == null ? 0 : c.contact() + (dash ? 0 : way))), Cue.Kind.CLIP, dash ? "attack" : "release", u, null, 0, NONE, NONE, c == null ? null : c.name());
-        boolean own1 = flies(l, own, launch, hit);
+        // a throw the rules make up for the move itself (the light that comes back down at noon) flies as the move does
+        boolean own1 = flies(l, row(s) == null && lg.call == null && u == x.actor ? row(x.skill) : row(s), own, launch, hit);
         if (dash && first != null) {
             p.put(launch, Cue.Kind.MOVE, own.reach, u, first, way, NONE, NONE, null);
         } else if (!own1 && !guest && !sky && first != null && !own.reach.equals("none")) {
@@ -962,10 +985,13 @@ final class Evolved {
         inner.add(new Beat(s.label() + ": " + u.name, u, s.name, launch, Math.max(200, Math.min(500, room)) + way, -1));
     }
 
-    /** Whoever stands beside the band strikes: its clip's contact falls on the hit (the world has the clip). */
-    private void strikes(Note n, int at, Unit whom) {
+    /** Whoever stands beside the band strikes: it sets out in time for its blow to fall on the hit. */
+    private void strikes(Note n, int launch, int hit, Unit whom) {
         Holds.Hold h = holds.of(n.e.thing());
-        if (h != null && h.line().does().equals("guest")) p.cues.add(Cue.guest(at, "strikes", h.key(), h.line().look() != null ? h.line().look() : "=" + h.name(), h.place(), h.on(), whom, NONE));
+        if (h == null || !h.line().does().equals("guest")) return;
+        Forms.Guest g = forms.guest(h.line().look());
+        int at = Math.max(Math.min(opened, launch), Math.min(launch, hit - (g == null ? 300 : g.contact()) - 160));
+        p.cues.add(Cue.strikes(at, h.key(), h.line().look() != null ? h.line().look() : "=" + h.name(), h.place(), h.on(), whom, hit - at));
     }
 
     /** The dice this move threw all at once, if it did: each throw then reads one of them. */
@@ -1067,6 +1093,7 @@ final class Evolved {
             int c = t;
             for (int i = 0; i < g.legs.size(); i++) {
                 int hit = c + g.gaps[i];
+                thrown = i + 1;
                 leg(x, g.legs.get(i), hit, i + 1 < g.legs.size() ? hit + g.gaps[i + 1] : Integer.MAX_VALUE, g.gaps[i], true);
                 c = hit;
             }
@@ -1101,6 +1128,7 @@ final class Evolved {
             p.put(at, Cue.Kind.PLATE, "intent-fire", e, null, fire, NONE, NONE, shown == null ? "" : shown.contains(" > ") ? shown.substring(0, shown.indexOf(" > ")) : shown);
             p.put(at, Cue.Kind.CAMERA, "push", e, null, fire, NONE, NONE, null);
             if (runs) p.clip(at + fire, "windup", e, null, wind);
+            if (runs && main.e.what() != What.FALLS_IN) p.put(meets - 260, Cue.Kind.MOVE, "charges", e, null, 1000, NONE, NONE, null);      // it runs at them, and there is a wall, or nobody
         }
         int i = 0;
         for (Note n : g.late) {
@@ -1240,7 +1268,9 @@ final class Evolved {
             case COMES_AT -> p.put(at, Cue.Kind.MARK, "target", e.other(), null, 0, NONE, NONE, null);
 
             // where bodies stand
-            case MOVED, STANDS_IN, STEPS_BACK, RUNS_OUT, RUNS_HOME -> { }       // the way each goes is its row's, or its kind's
+            case MOVED, STANDS_IN, STEPS_BACK -> { }        // the way each goes is its row's, or its kind's
+            case RUNS_OUT -> out.add(on);
+            case RUNS_HOME -> out.remove(on);
             case WALKS_BACK -> say(at, on, "Walks back");
 
             // damage and health
@@ -1521,7 +1551,7 @@ final class Evolved {
 
     /**
      * Whom a line is about: target (whom its moment is about), by (whose move or card), other (the event's second body), band,
-     * allies (the band but for him), foes, rank (the target's), rest (of it), ranks (one of each of theirs), front (one of their
+     * allies (the band but for him), guard (its foremost), foes, rank (the target's), rest (of it), ranks (one of each of theirs), front (one of their
      * front rank), bodies (the event's), struck (the last one struck), first (the first of this throw), turn (whose turn it is).
      */
     private List<Unit> whom(String word, Whom w) {
@@ -1540,6 +1570,10 @@ final class Evolved {
             case "allies" -> {
                 out.addAll(up(p.party));
                 out.remove(w.by);
+            }
+            case "guard" -> {                               // whoever of the band stands foremost, for what is laid before it once
+                for (Unit u : up(p.party)) if (out.isEmpty() && u.stands() == dev.fragment.rpg.rules.UnitDef.Rank.FRONT) out.add(u);
+                if (out.isEmpty()) out.addAll(up(p.party).stream().limit(1).toList());
             }
             case "foes" -> out.addAll(up(p.foes));
             case "rank", "rest" -> {
@@ -1586,7 +1620,8 @@ final class Evolved {
     /** One line, done. ms: how long there is for it (a flight's own time), 0 for its look's. */
     private void line(Forms.Line l, String key, Whom w, int at, int ms) {
         List<Unit> on = whom(l.on(), w);
-        int count = "n".equals(l.count()) ? Math.max(1, w.n) : l.n(), time = l.ms() > 0 ? l.ms() : ms;
+        int count = "n".equals(l.count()) ? Math.max(1, w.n) : "m".equals(l.count()) ? w.e == null ? 1 : w.e.m() : l.n(), time = l.ms() > 0 ? l.ms() : ms;
+        if (count < 0) return;                              // (a contest with a body that has no die)
         for (int i = 0; i < on.size(); i++) {
             Unit u = on.get(i);
             int t = at + l.each() * i;
@@ -1594,7 +1629,9 @@ final class Evolved {
                 case "ground", "worn", "link", "guest" -> {
                     Unit to = l.from() == null ? w.other : "next".equals(l.from()) ? on.get((i + 1) % on.size()) : one(whom(l.from(), w));
                     if (l.does().equals("link") && (to == null || to == u)) continue;
-                    holds.leave(key + "." + l.look() + "/" + (u.side == Unit.ENEMIES ? "e" : "p") + u.slot, l, u, to, count, round, t, p.cues);
+                    boolean wider = "throws".equals(l.count());         // wider for each throw of the move, up to twice
+                    holds.leave(key + "." + l.look() + "/" + (u.side == Unit.ENEMIES ? "e" : "p") + u.slot, l, u, to, wider ? 0 : count,
+                            wider ? l.size() * Math.min(2, 1 + 0.25 * (thrown - 1)) : l.size(), round, t, p.cues);
                 }
                 case "mote" -> {
                     List<Unit> from = l.from() == null ? w.by == null ? List.of() : List.of(w.by) : "next".equals(l.from()) ? List.of(on.get((i + 1) % on.size())) : whom(l.from(), w);
@@ -1602,11 +1639,11 @@ final class Evolved {
                 }
                 case "shot" -> {
                     Unit from = l.from() == null ? w.by : one(whom(l.from(), w));
-                    for (int k = 0; k < count; k++) p.cues.add(Cue.shot(t + k * 40, l.look(), l.where() == null ? "straight" : l.where(), from == null ? u : from, u, l.size(), Math.max(60, time - k * 40)));
+                    for (int k = 0; k < count; k++) p.cues.add(Cue.shot(t + k * 40, l.look(), l.where() == null ? "straight" : l.where(), from == null ? u : from, u, l.size(), Math.max(60, time - k * 40), k));
                 }
                 case "move" -> p.cues.add(new Cue(t, Cue.Kind.MOVE, l.where(), u, l.from() == null ? w.other : one(whom(l.from(), w)), time > 0 ? time : 400, NONE, l.size(),
                         w.e != null && w.e.rank() != null ? w.e.rank().word : null, null));
-                case "body" -> holds.leave(key + "." + l.where() + "/" + u.slot, l, u, null, 0, round, t, p.cues);
+                case "body" -> holds.leave(key + "." + l.where() + "/" + u.slot, l, u, null, 0, l.size(), round, t, p.cues);
                 case "hit" -> p.cues.add(new Cue(t, Cue.Kind.EFFECT, "land", u, null, 0, NONE, NONE, "plain", l.look()));
                 case "clip" -> p.clip(t, l.look(), u, null, time);
                 case "sound" -> p.sound(t, l.look(), l.n() - 1, null, l.where());

@@ -83,6 +83,7 @@ public final class HudScenes {
         for (String c : new String[]{"Tank", "Warrior", "Mage", "Healer", "Ranger"}) for (int cell : new int[]{1, 4, 5, 7}) l.add(new Named("card_" + c.toLowerCase(java.util.Locale.ROOT) + "_" + (cell + 1), bar(c, cell)));
         l.add(new Named("road_doors", road(r -> r.step() == Road.Step.DOORS, 0)));
         l.add(new Named("check11", check11()));
+        l.addAll(new PageScenes().all());
         return l;
     }
 

@@ -199,6 +199,16 @@ final class UiScreen {
     private double wide;            // how much wider a letter is set here than hud.json says: a small window rounds each to a whole pixel
 
     /** Everything laid out in a window of w by h pixels; what a player could not read in it. */
+    /** Where an element lies in units on a window, {left, top, width, height}; null where it does not show. */
+    double[] rect(String id, int w, int h) {
+        double units = w * 1080.0 / h;
+        for (El r : roots) lay(r, place(r, new double[]{0, 0, units, 1080}));
+        List<El> drawn = new ArrayList<>();
+        for (El r : roots) walk(r, List.of(), drawn, new HashMap<>());
+        for (El e : drawn) if (id.equals(e.id)) return e.rect;
+        return null;
+    }
+
     List<String> faults(int w, int h) {
         double units = w * 1080.0 / h;
         wide = h < 1000 ? 1.03 : 1;
@@ -207,6 +217,12 @@ final class UiScreen {
         List<El> drawn = new ArrayList<>(), pieces = new ArrayList<>();
         Map<El, List<El>> over = new HashMap<>();
         for (El r : roots) walk(r, List.of(), drawn, over);
+        // a page puts the whole screen back in dark steps (RpgDim0 ...): what lies behind them is seen, not read
+        for (int i = drawn.size() - 1; i >= 0; i--) {
+            if (drawn.get(i).id == null || !drawn.get(i).id.matches("Rpg\\w*Dim\\d")) continue;
+            drawn.subList(0, i).clear();
+            break;
+        }
         Set<String> piece = Set.copyOf(kit.places.pieces());
         for (El e : drawn) if (e.id != null && piece.contains(e.id)) pieces.add(e);
         for (int i = 0; i < pieces.size(); i++) {

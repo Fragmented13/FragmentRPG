@@ -157,6 +157,7 @@ final class Wander {
                 (now - k.began) / 1000.0, k.walked, k.strayed);
         k.clearing = c;
         k.strayed = 0;
+        dev.fragment.rpg.world.Walk.entered(r, c);
     }
 
     /** He stands here now, looking this way. */

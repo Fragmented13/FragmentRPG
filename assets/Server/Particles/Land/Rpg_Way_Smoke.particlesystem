@@ -1,0 +1,11 @@
+{
+  "Spawners": [
+    {
+      "SpawnerId": "Rpg_Way_Smoke"
+    }
+  ],
+  "LifeSpan": 0.0,
+  "CullDistance": 170,
+  "BoundingRadius": 26.0,
+  "IsImportant": false
+}

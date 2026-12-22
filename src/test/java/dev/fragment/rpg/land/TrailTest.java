@@ -2,6 +2,7 @@ package dev.fragment.rpg.land;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -9,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /** The road on lands made by hand: it goes from clearing to clearing without a step over one block, and the same land gives it again. */
 class TrailTest {
     private static Trail road(long seed) {
-        return Trail.find(Lands.rolling(704, 160, seed), Trail.LAND, seed);
+        return Trail.find(Lands.rolling(896, 160, seed), Trail.LAND, seed);
     }
 
     @Test
@@ -43,31 +44,45 @@ class TrailTest {
         }
     }
 
-    /** A player sets out on the first six while the land beyond is not even known; the rest goes on from there, and it is the same every time. */
+    /** A player sets out on the first three while the land beyond is not even known; the rest goes on from there, and it is the same every time. */
     @Test
-    void theRoadGoesOnFromItsFirstHalf() {
-        int whole = 0;
+    void theRoadGoesOnFromItsBeginning() {
         for (long seed = 1; seed <= 6; seed++) {
-            LandMap all = Lands.rolling(704, 160, seed), near = new LandMap(all.x0, all.z0, all.w, all.d);
-            copy(all, near, 0, 288);
-            Trail t = Trail.begin(near, near.x0 + 288, Trail.LAND, 6, seed);
-            if (t == null) continue;
-            assertEquals(6, t.stops.size());
-            assertEquals(5, t.legs.size());
+            LandMap all = Lands.rolling(896, 160, seed), near = new LandMap(all.x0, all.z0, all.w, all.d);
+            copy(all, near, 0, 256);
+            Trail t = Trail.begin(near, near.part(near.x0, near.z0, 256, near.d), Trail.LAND, 4, seed, true);
+            assertNotNull(t, "a beginning in land " + seed);
+            assertEquals(4, t.stops.size());
+            assertEquals(3, t.legs.size());
             short[] first = t.plan.want.clone();
-            List<LandMap.Spot> stops = List.copyOf(t.stops);
-            copy(all, near, 288, 704);
-            if (!t.goOn()) continue;
-            whole++;
-            assertEquals(14, t.stops.size());
-            assertEquals(stops, t.stops.subList(0, 6));
-            assertEquals(0, t.high());
-            for (int leg = 0; leg < 5; leg++) for (int[] p : t.legs.get(leg).way()) assertEquals(first[near.i(p[0], p[1])], t.plan.want[near.i(p[0], p[1])], "the first legs lie as they lay");
-            Trail again = Trail.begin(all, all.x0 + 288, Trail.LAND, 6, seed);
-            assertTrue(again.goOn());
-            assertEquals(t.stops, again.stops, "what lay beyond does not change the first half");
+            copy(all, near, 256, 896);
+            Trail whole = t.goOn(3);
+            assertNotNull(whole, "a whole road in land " + seed);
+            assertEquals(4, t.stops.size(), "the first trail stays what it was");
+            assertEquals(14, whole.stops.size());
+            assertEquals(t.stops.subList(0, 3), whole.stops.subList(0, 3));
+            assertEquals(0, whole.high());
+            for (int leg = 0; leg < 2; leg++) for (int[] p : whole.legs.get(leg).way()) assertEquals(first[near.i(p[0], p[1])], whole.plan.want[near.i(p[0], p[1])], "the first legs lie as they lay");
+            Trail again = Trail.begin(all, all.part(all.x0, all.z0, 256, all.d), Trail.LAND, 4, seed, true).goOn(3);
+            assertEquals(whole.stops, again.stops, "what lay beyond does not change the beginning");
         }
-        assertTrue(whole >= 5, "whole roads in " + whole + " of 6 lands");
+    }
+
+    /** A land with a cliff and a lake right across it still has a road: up a cut, and over a deck of planks. */
+    @Test
+    void aHardLandHasARoadToo() {
+        LandMap m = Lands.rolling(896, 160, 2);
+        for (int x = m.x0; x < m.x0 + m.w; x++) for (int z = m.z0; z < m.z0 + m.d; z++) {
+            int far = x - m.x0;
+            if (far >= 420) m.put(x, z, m.y(x, z) + 14, m.cover(x, z));                  // a wall of fourteen blocks
+            if (far >= 560 && far < 640) m.put(x, z, 78, LandMap.WATER);                  // eighty blocks of water
+        }
+        Trail t = Trail.begin(m, m.part(m.x0, m.z0, 256, m.d), Trail.LAND, 4, 2, true);
+        assertNotNull(t);
+        t = t.goOn(3);
+        assertNotNull(t);
+        assertEquals(14, t.stops.size());
+        assertEquals(0, t.high());
     }
 
     private static void copy(LandMap from, LandMap to, int a, int b) {
@@ -91,11 +106,11 @@ class TrailTest {
         Trail t = road(3);
         int n = 0;
         for (int leg = 0; leg < t.legs.size(); leg++) {
-            for (int[] p : t.beside(leg, 12, 4)) {
+            for (int[] p : t.beside(leg, 12, 5)) {
                 n++;
-                assertEquals(Shaper.Plan.NOTHING, t.mark(p[0], p[1]));
+                assertFalse(t.open(p[0], p[1]), "it stands in the way");
                 assertEquals(1, Math.abs(p[2]) + Math.abs(p[3]), "it faces one of the four winds");
-                boolean near = t.legs.get(leg).way().stream().anyMatch(q -> Math.hypot(q[0] - p[0], q[1] - p[1]) <= 6);
+                boolean near = t.legs.get(leg).way().stream().anyMatch(q -> Math.hypot(q[0] - p[0], q[1] - p[1]) <= 7);
                 assertTrue(near, "it stands by its leg");
             }
         }
@@ -155,15 +170,27 @@ class TrailTest {
         }
     }
 
-    /** The heights nearest the wanted ones that never change by more than one, with what is fixed kept. */
+    /** Heights that hang together never step by more than one, whatever was wished; what is held is kept; and where there is room they climb a block in two columns. */
     @Test
-    void easingNeverStepsOverOne() {
-        int[] h = {5, 5, 9, 14, 3, 3, 3, 20, 6, 6};
-        boolean[] fixed = new boolean[h.length];
-        fixed[0] = fixed[9] = true;
-        int[] y = Shaper.ease(h, fixed);
+    void heightsThatHangTogether() {
+        int[] wish = {5, 5, 9, 14, 3, 3, 3, 20, 6, 6};
+        Heights h = new Heights(wish.length);
+        for (int k = 0; k < wish.length; k++) {
+            h.wish(k, wish[k]);
+            if (k > 0) h.follow(k - 1, k);
+        }
+        h.hold(0, 5, 5);
+        h.hold(9, 6, 6);
+        int[] y = h.gentlest();
         assertEquals(5, y[0]);
         assertEquals(6, y[9]);
-        for (int k = 1; k < y.length; k++) assertTrue(Math.abs(y[k] - y[k - 1]) <= 1, java.util.Arrays.toString(y));
+        for (int k = 2; k < y.length; k++) assertTrue(Math.abs(y[k] - y[k - 1]) <= 1 && Math.abs(y[k] - y[k - 2]) <= 1, Arrays.toString(y));
+        h.hold(9, 12, 12);                               // so high that it takes nearly a block a column: held anew, the last word counts
+        assertNull(h.climbing(1, 2));
+        y = h.gentlest();
+        assertEquals(12, y[9]);
+        for (int k = 1; k < y.length; k++) assertTrue(Math.abs(y[k] - y[k - 1]) <= 1, Arrays.toString(y));
+        h.touch(0, 9);                                   // and side by side with where it began: that cannot be
+        assertNull(h.climbing(1, 1));
     }
 }

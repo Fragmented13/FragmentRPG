@@ -19,15 +19,15 @@ final class Lands {
 
     /**
      * instance: the game's land by name. from: where the stretch begins that is searched for a road (x, z), or nothing: round
-     * the land's own spawn point. hour, sunHeight, sunAngle, weather: the light one arrives in. path, side: the
+     * the land's own spawn point. length, width: that stretch; wide: how wide it is searched beyond its beginning, where there is time to make more of it. hour, sunHeight, sunAngle, weather: the light one arrives in. path, side: the
      * road's middle and its edges, one picked a block ("" lets the land's own ground show). lampEvery, lampAside: a light
      * every so many blocks, so many from its middle. dress: what a site's "@role" is in this land (a prefab with slashes, a
      * block or one of our "#builds"; "@N" after it if its front looks north and not south).
      */
-    record Def(String key, String name, String line, String instance, List<Integer> from, int length, int width, boolean island, double hour, float sunHeight, float sunAngle,
+    record Def(String key, String name, String line, String instance, List<Integer> from, int length, int width, int wide, boolean island, double hour, float sunHeight, float sunAngle,
                String weather, List<String> path, List<String> side, String fill, String planks, int lampEvery, int lampAside, Map<String, List<String>> dress) {
         Def as(String instance) {
-            return new Def(instance, name(instance), line, instance, List.of(), length, width, instance.startsWith("Portals/"), hour, sunHeight, sunAngle, weather, path, side, fill, planks,
+            return new Def(instance, name(instance), line, instance, List.of(), length, width, wide, instance.startsWith("Portals/"), hour, sunHeight, sunAngle, weather, path, side, fill, planks,
                     lampEvery, lampAside, dress);
         }
 
@@ -62,7 +62,7 @@ final class Lands {
                     else o.add(f.getKey(), f.getValue());
                 }
                 String instance = o.get("instance").getAsString();
-                out.put(e.getKey(), new Def(e.getKey(), o.get("name").getAsString(), o.get("line").getAsString(), instance, from(o), o.get("length").getAsInt(), o.get("width").getAsInt(),
+                out.put(e.getKey(), new Def(e.getKey(), o.get("name").getAsString(), o.get("line").getAsString(), instance, from(o), o.get("length").getAsInt(), o.get("width").getAsInt(), o.get("wide").getAsInt(),
                         instance.startsWith("Portals/"), o.get("hour").getAsDouble(), o.get("sunHeight").getAsFloat(), o.get("sunAngle").getAsFloat(), o.get("weather").getAsString(),
                         list(o, "path"), list(o, "side"), o.get("fill").getAsString(), o.get("planks").getAsString(), o.get("lampEvery").getAsInt(),
                         o.get("lampAside").getAsInt(), dress(o)));

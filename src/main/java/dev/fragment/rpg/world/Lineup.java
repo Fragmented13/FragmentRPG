@@ -100,10 +100,17 @@ final class Lineup {
      * edge. The shot is fitted again with that room in it (Battle.reframe). Nobody lying: the overview as laid.
      */
     Stage.Shot shot(Look look, List<Stage.Seat> lying) {
+        List<Stage.Seat> now = new ArrayList<>();
+        for (Stage.Seat s : lying) now.add(Stage.lying(s));
+        return shot(look, lying, now);
+    }
+
+    /** The overview when some of the units are not as they were laid: was, their seats in the formation; now, the place each has (lying, or behind the enemies). */
+    Stage.Shot shot(Look look, List<Stage.Seat> was, List<Stage.Seat> now) {
         List<Stage.Seat> held = all();
-        for (Stage.Seat s : lying) {
-            int i = held.indexOf(s);
-            if (i >= 0) held.set(i, Stage.lying(s));
+        for (int k = 0; k < was.size(); k++) {
+            int i = held.indexOf(was.get(k));
+            if (i >= 0) held.set(i, now.get(k));
         }
         // the columns' own eye and rows (0.1.33): a fall in the first d20 fights put the camera back on the echelon's
         // low overview, the horizon in the picture (seen Dec 12)

@@ -568,12 +568,12 @@ def charge(body):
     r = Rig("Charge", steps=3)
     dark = S.pal(c0="17131c", c1="272130", c2="3a3146", c3="54475f", c4="7a6a80", c5="b3a2ad")
     keys = ("c0", "c1", "c2", "c3", "c4", "c5")
-    for step, big in ((1, 20), (2, 29), (3, 38)):
+    for step, big in ((1, 26), (2, 38), (3, 50)):
         def ball(node, sc, big=big):
             sc.rounded(node, node.name + "_0", (0, 0, 0), (big, big, big), bevel=round(big * 0.2), p=4.0, material=M3.painted(dark, keys, contrast=1.0, bias=-0.42, rim=keys[-2], rim_amt=0.4))
         p = r.blocks(ball, still(0, 0, 0), size=lambda t, s=step: 1 + (0.03, 0.06, 0.10)[s - 1] * math.sin(TAU * (1, 2, 4)[s - 1] * t), late=0.0, pop=1.4)
         p.only = step
-        w = 11 + 5 * step
+        w = 14 + 6 * step
         glow = D.Ink(w, w)
         glow.lay(glow.star(w / 2, w / 2, 4, w * 0.48, w * 0.14, 0.4, 1.3), 1 + step)
         glow.lay(glow.star(w / 2, w / 2, 4, w * 0.30, w * 0.10, 0.4, 1.3), 3 + step)
@@ -641,11 +641,11 @@ def lantern(body):
 
     def lamp(node, sc):
         iron, glass = plain((70, 62, 74)), plain((255, 224, 120))
-        for n, at, size, paint, glow in (("a", (0, -12, 0), (12, 14, 12), glass, True), ("b", (0, -4, 0), (16, 3, 16), iron, False), ("c", (0, -20, 0), (16, 3, 16), iron, False),
-                                         ("d", (0, 2, 0), (3, 10, 3), iron, False)):
+        for n, at, size, paint, glow in (("a", (0, -16, 0), (17, 19, 17), glass, True), ("b", (0, -5, 0), (22, 4, 22), iron, False), ("c", (0, -27, 0), (22, 4, 22), iron, False),
+                                         ("d", (0, 3, 0), (4, 13, 4), iron, False)):
             node.add(Node(node.name + "_" + n, pivot=at, shape=Shape("box", size, painter=paint, shading="fullbright" if glow else "flat")))
-    r.blocks(lamp, still(0, 78, 0), turn=lambda t: q_mul(q_axis("z", 13 * math.sin(TAU * t)), q_axis("y", 30)), pop=1.5, comes=(0, 50, 0))
-    r.flat(flare(D.LIGHT, 10), lambda t: (5 * math.sin(TAU * t), 66, 12), k=1.7, size=lambda t: 0.8 + 0.2 * math.sin(TAU * 2 * t), late=0.2)
+    r.blocks(lamp, still(0, 66, 0), turn=lambda t: q_mul(q_axis("z", 13 * math.sin(TAU * t)), q_axis("y", 30)), pop=1.5, comes=(0, 50, 0))
+    r.flat(flare(D.LIGHT, 12), lambda t: (6 * math.sin(TAU * t), 50, 15), k=1.8, size=lambda t: 0.8 + 0.2 * math.sin(TAU * 2 * t), late=0.2)
     return r
 
 
@@ -930,7 +930,8 @@ def export():
 if __name__ == "__main__":
     os.makedirs(P.OUT, exist_ok=True)
     if "export" in sys.argv[1:]:
-        export()
+        import worn4                    # rpg/worn.json and rpg/motes.json hold the forms' things too: one export writes them all
+        worn4.export()
     elif "motes" in sys.argv[1:]:
         motes_picture(P.OUT + "motes.png")
     elif "sprites" in sys.argv[1:]:

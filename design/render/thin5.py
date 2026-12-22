@@ -359,11 +359,11 @@ def halo(n=480, k=9, frames=24, per=6, tone=(255, 214, 120)):
         w = 0.5 + 0.5 * np.cos((a - t) * k)
         w2 = 0.5 + 0.5 * np.cos((a - t) * 3 * k + 1.1)
         ray = np.clip((w - 0.52) * 9, 0, 1) * 0.62 + np.clip((w2 - 0.80) * 9, 0, 1) * 0.26
-        fall = np.clip(1 - r, 0, 1) ** 1.15 * np.clip((r - 0.16) * 6, 0, 1)
-        al = np.round(np.clip(ray * fall, 0, 1) * 10) / 10          # ten flat steps, as the pictures are painted
+        fall = np.clip(1.04 - r, 0, 1) ** 1.9 * np.clip((r - 0.10) * 4, 0, 1)            # gone before the frame ends: a ray has no cut foot
+        al = np.round(np.clip(ray * fall, 0, 1) * 24) / 24
         im = np.zeros((n, n, 4), np.uint8)
         im[..., :3] = tone
-        im[..., 3] = (al * 150).astype(np.uint8)
+        im[..., 3] = (al * 170).astype(np.uint8)
         sheet.paste(Image.fromarray(im, "RGBA"), ((i % per) * n, (i // per) * n))
     return sheet
 

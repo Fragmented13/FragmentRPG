@@ -30,6 +30,49 @@ final class BattleUnit {
     boolean madeWay;
     /** It has dug itself in (MOVE under): it stands as deep under the floor as it is tall. */
     boolean under;
+    /** The rank it stands in on the stage once a form has moved it (MOVE cues; the rules are ahead of the stage), or null: its own. */
+    dev.fragment.rpg.rules.UnitDef.Rank row;
+    /** The way of a form it goes, or hangs or stands at the end of (MoveCue.Way); null: it is a body in its seat. */
+    MoveCue.Way way;
+    /** Where it is being slid to (MoveCue.Slide), the last one begun; null when it stands. */
+    MoveCue.Slide slide;
+    /** It turns about itself (MoveCue.Spin); null: it does not. */
+    MoveCue.Spin spin;
+    /** It has run or leapt to a target and has not gone home yet. */
+    boolean struckOut;
+
+    /** Its seat as the formation has it, where that is not {@link #place}: it stands somewhere else for now, or is not its own size. */
+    Stage.Seat laid;
+    /** Where it stands for now, {f, r}, or null for its seat; and how many times its own size it is. */
+    double[] elsewhere;
+    double grown = 1;
+
+    /** It stands somewhere else for now ({f, r}; null: in its seat again), or is so many times its own size: its place is worked out anew. */
+    void stands(double[] now, double size) {
+        if (place == null) return;
+        if (laid == null) laid = place;
+        elsewhere = now;
+        grown = size;
+        if (now == null && size == 1) {
+            place = laid;
+            laid = null;
+        } else {
+            place = new Stage.Seat(now == null ? laid.f() : now[0], now == null ? laid.r() : now[1], laid.size().scaled(size), laid.enemy());
+        }
+    }
+
+    /** Its side stands again: this is its seat now. */
+    void seated(Stage.Seat s) {
+        place = s;
+        if (laid == null) return;
+        laid = null;
+        stands(elsewhere, grown);
+    }
+
+    /** The rank it stands in as the stage has it. */
+    dev.fragment.rpg.rules.UnitDef.Rank row() {
+        return row != null ? row : unit.rank;
+    }
 
     // what its plate shows (PLATE cues keep it up to date)
     boolean plateShown = true;

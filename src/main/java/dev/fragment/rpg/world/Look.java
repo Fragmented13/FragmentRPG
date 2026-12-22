@@ -362,6 +362,9 @@ final class Look {
         return by.has(move) ? by.get(move).getAsString() : null;
     }
 
+    /** The landing of a move that has none: what comes of it shows by itself (a wall that rises, slabs that come round a body). */
+    static final String NOTHING = "none";
+
     /**
      * What a hit lands as: the system or prop actions.json names for the skill (a cue's asset); else this file's for
      * the unit that strikes and its move, which the action the cue belongs to names; else the element's. aid: the move
@@ -451,6 +454,12 @@ final class Look {
         return kit == null || !kit.has("intents") || !"list".equals(kit.get("intents").getAsString());
     }
 
+    /** Whether a pick, an event and a night's station are shown as pages (kit.pages), or on the bar's cells as they were until 0.7. */
+    boolean pages() {
+        JsonObject kit = look.has("kit") ? look.getAsJsonObject("kit") : null;
+        return kit == null || !kit.has("pages") || kit.get("pages").getAsBoolean();
+    }
+
     /** How the game's own pictures are shown: not at all, whole, or cut to the head where look.json names one. */
     BattleHud.Pics pics() {
         if (!portraits()) return BattleHud.Pics.NONE;
@@ -500,6 +509,11 @@ final class Look {
 
     double num(String key, double def) {
         return stage.has(key) ? stage.get(key).getAsDouble() : def;
+    }
+
+    /** One of the switches of what the evolutions bring (stage.json forms). */
+    double form(String key) {
+        return stage.has("forms") && stage.getAsJsonObject("forms").has(key) ? stage.getAsJsonObject("forms").get(key).getAsDouble() : 0;
     }
 
     JsonObject camera() {

@@ -10,7 +10,7 @@ narrower in units: --size 2559x1461 is his. Over 1080 the @2x textures are drawn
 
 What fails a scene (exit 1), each with the element's name:
     overlap     two of the things a screen is made of (rpg/hud.json pieces) lie over one another
-    covered     something drawn later lies over a text
+    covered     something drawn later lies over a text (a page's dark layers and a veil do so on purpose)
     off         a piece leaves the screen
     small       a text under 16 px
     wide        a text wider than its box (the client's letters are 2 in a hundred wider than this font's: counted)
@@ -381,6 +381,9 @@ def meet(a, b):
     return min(w, h) if w > 0 and h > 0 else 0
 
 
+DIMS = re.compile(r"Rpg\w*Dim\d$")
+
+
 def faults(screen, roots):
     out = []
     seen = {id(d[0]) for d in screen.drawn}
@@ -393,6 +396,10 @@ def faults(screen, roots):
     for r in roots:
         kin(r, [])
     on = [e for e in walk(roots) if e.id in HUD["pieces"] and e.rect and e.props.get("Visible") is not False and all(p.props.get("Visible") is not False for p in up[id(e)])]
+    # a page puts the whole screen back in dark steps (RpgDim0 ...): what lies behind them is seen, not read
+    last = max([i for i, d in enumerate(screen.drawn) if DIMS.match(d[0].id or "")] or [-1])
+    behind = {id(d[0]) for d in screen.drawn[:last]}
+    on = [e for e in on if id(e) not in behind]
     wide_, high = screen.units
     for i, a in enumerate(on):
         for b in on[i + 1:]:
@@ -404,7 +411,7 @@ def faults(screen, roots):
         if x < -1 or y < -1 or x + w > wide_ + 1 or y + h > high + 1:
             out.append("off: #%s at %d, %d, %d by %d leaves the screen" % (a.id, x, y, w, h))
     for i, (el, pic, _x, _y) in enumerate(screen.drawn):
-        if el.kind != "Label":
+        if el.kind != "Label" or id(el) in behind:
             continue
         px, name = el.props.get("Style", {}).get("FontSize", 14), "#%s \"%s\"" % (el.id, shown_text(el))
         if px < 16:
@@ -430,7 +437,7 @@ def faults(screen, roots):
                 out.append("frame: %s runs %.1f units into the rim of #%s" % (name, over, who))
         ix0, iy0, ix1, iy1 = (int(round(v * screen.u)) for v in (x0, y0, x1, y1))
         for o, p, ox, oy in screen.drawn[i + 1:]:
-            if p is None or o in up[id(el)]:
+            if p is None or o in up[id(el)] or (o.id or "").endswith("Veil"):        # (a veil darkens the cards beside the raised one)
                 continue
             bx = (max(ix0, ox), max(iy0, oy), min(ix1, ox + p.width), min(iy1, oy + p.height))
             if bx[2] - bx[0] < 3 or bx[3] - bx[1] < 3:
