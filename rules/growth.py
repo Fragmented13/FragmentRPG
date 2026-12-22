@@ -1930,7 +1930,7 @@ def holds(r, u, b, f):
         return False
     if ("tgt_full" in c and not b.full) or ("rider" in c and not b.rider) or ("missed" in c and b.deg != MISS):
         return False
-    if ("closed" in c and b.shut is None) or ("scar" in c and b.shut != "scar") or ("shield_took" in c and b.took <= 0):
+    if ("closed" in c and b.shut in (None, "scar")) or ("scar" in c and b.shut != "scar") or ("shield_took" in c and b.took <= 0):
         return False
     if "goaded" in c and not (t is not None and "goaded" in t.worn and t.goad_by is u):
         return False
@@ -1983,10 +1983,11 @@ def read(u, b, phase, f):
     return crit
 
 
-def event(u, when, b, f):
-    """A moment of the fight (not of a roll of u's): the hero's rows of it, its cards' in the order taken, then its forms'."""
+def event(u, when, b, f, only=None):
+    """A moment of the fight (not of a roll of u's): the hero's rows of it, its cards' in the order taken, then its forms'
+    (only: those that ask for this)."""
     for r in (u.ev.get(when, ()) if u.hero and u.ev else ()):
-        if (b.deg is None or faces_ok(r, b.kept, b.cast, u)) and holds(r, u, b, f):
+        if (only is None or only in r.cond) and faces_ok(r, b.kept, b.cast, u) and holds(r, u, b, f):
             do(u, r, b, f)
 
 
@@ -2012,7 +2013,7 @@ def run(u, d, b, f, src):
 
 
 ON_ALLIES = ("mend", "shield", "mana", "owe", "keen", "flip", "side", "stone", "cleanse", "sig", "power", "strike", "free", "scar", "wild")
-ON_WHOLE = ("again", "carry", "burst_out")  # verbs of the move, or that choose their own bodies: done once
+ON_WHOLE = ("again", "carry", "burst_out", "rockfall")  # verbs of the move, or that choose their own bodies: done once
 
 
 def whom(u, d, b, f):
@@ -2222,6 +2223,21 @@ def _burst_out(u, t, d, b, f, src):
     """A blow on every enemy, one roll, x of Power."""
     s = plain_move(src, mult=d["x"], target="all", area="both", reach="thrown")
     f.todo.append(lambda: u.hp > 0 and any(e.hp > 0 for e in u.opp) and roll(u, s, [e for e in u.opp if e.hp > 0], 1.0, Cast(u, s, True), f))
+
+
+@verb("rockfall", "x")
+def _rockfall(u, t, d, b, f, src):
+    """Every loose stone he holds flies, when the move is whole: x of Power each, earth, a die of its own, no Stagger: at the
+    one he bashed, then at the others in seat order, round again. He may keep them: the simulated player throws two or
+    more."""
+    n = u.gn.get("stones", 0)
+    if n < 2 or b.cast.free:
+        return
+    u.gn["stones"] = 0
+    f.count("stones thrown", n)
+    f.tell(u, src, "%d stones fly" % n)
+    s = plain_move(src, mult=d["x"], element="earth", blunt=True, reach="thrown", dice=n)
+    f.todo.append(lambda: volley(u, s, ("body", t), 1.0, Cast(u, s, True), f))
 
 
 @verb("swallow", "x")
@@ -2529,11 +2545,14 @@ def _cower(u, t, d, b, f, src):
         f.tell(u, src, "%s holds back" % t.name)
 
 
-@verb("mend", "x", "of", "n")
+@verb("mend", "x", "of", "n", "cleanse")
 def _mend(u, p, d, b, f, src):
+    """x of what the blow did, or of the hero's own; cleanse: ills it ends as well."""
     if p.hp > 0:
         x = b.dmg if d.get("of", "blow") == "blow" else basis(u, p, d, b)
         restore(u, p, int(d["x"] * x * M.mend_more(u) + 0.5), f, src)
+        if "cleanse" in d:
+            _cleanse(u, p, {"s": d["cleanse"]}, b, f, src)
 
 
 def restore(u, p, amt, f, src):
@@ -2977,10 +2996,10 @@ def told_of(att, b, f):
             f.todo.append(lambda: free_blow(f, t, th.src, 1.0, att))
     if t.hero and t.hp > 0:
         event(t, "struck" if b.deg >= HIT else "spared", seen(t), f)
-        if b.deg == GRAZE and b.took > 0:
-            event(t, "struck", seen(t), f) if any(r.cond.get("shield_took") for r in t.ev.get("struck", ())) else None
+        if b.deg == GRAZE:
+            event(t, "struck", seen(t), f, "shield_took")
     if b.ally is not None and b.ally is not t and b.ally.hp > 0:
-        event(b.ally, "struck", seen(b.ally), f)
+        event(b.ally, "struck", seen(b.ally), f, "shield_took")
     for h in t.team:
         if h is not t and h is not b.ally and h.hero and h.hp > 0 and h.ev:
             event(h, "ally_struck" if b.deg >= HIT else "ally_spared", seen(h), f)
@@ -3132,8 +3151,8 @@ def warn(u, p, f):
         f.tell(u, "Heads Up", "%s is warned" % p.name)
 
 
-def reacted(u, t, b, f):
-    """A reaction of u's has fired (a Step In that covered, a Follow Shot): its rows of react."""
+def reacted(u, b, f):
+    """A reaction of u's has fired (a Step In that covers a roll): its rows of react."""
     if u.hp > 0:
         event(u, "react", b, f)
 
@@ -3531,7 +3550,8 @@ def enemy_blow(e, tg, skl, rng, log, res):
             c.shares, c.mains = got[2], {id(t) for t in got[1]}
         M.attack(e, got[1], got[0], rng, log, res, cast=c)
     whole(f)
-    e.worn.pop("goaded", None)
+    if skl["target"] == "one":
+        e.worn.pop("goaded", None)
     e.worn.pop("pinned", None)
     for p in e.opp:
         if p.hero and p.hp > 0 and p.grown is not None:
@@ -3935,7 +3955,7 @@ def play_support(u, s, tgt, f, paid=0.0):
         mark_on(u, s, tgt, f)
     if s["shut"] is not None:
         shut(u, s, f)
-    if k in ("taunt", "shut") and s["jeer"] or s.get("taunts"):
+    if k == "taunt" or s["taunts"]:
         goaded_by_all(u, s, f)
     if s["stance"]:
         take_stance(u, s, f).rank = tgt[0] and standing(tgt[0]) if isinstance(tgt, list) and s["stance"] == "veil" else None
@@ -3950,7 +3970,7 @@ def play_support(u, s, tgt, f, paid=0.0):
 
 def goaded_by_all(u, s, f):
     """A taunt: for the move's turns every enemy blow at one comes at him, the shown ones too; with jeer they are Clumsy."""
-    n = int(s.get("taunts") or s["turns"]) + int(M.ustat(u, "taunt", 0))
+    n = int(s["taunts"] or s["turns"]) + int(M.ustat(u, "taunt", 0))
     u.taunt = max(u.taunt, n)
     if s["jeer"]:
         wear(u, "jeer", n, u, s["form"] or s["name"])
@@ -4336,6 +4356,7 @@ WORTH = {
     "owe": lambda u, d, e, s: 0.03 * d["n"] * max(u.power, u.magic), "keen": lambda u, d, e, s: 0.3 * max(u.power, u.magic),
     "side": lambda u, d, e, s: 0.5 * u.power, "stone": lambda u, d, e, s: 0.6 * u.power, "flip": lambda u, d, e, s: 0.4 * max(u.power, u.magic),
     "sig": lambda u, d, e, s: 0.01 * d["n"] * u.power, "mana": lambda u, d, e, s: 0.4 * (s["cost"] if d.get("of") != "flow" else u.flow),
+    "rockfall": lambda u, d, e, s: 0.7 * d["x"] * u.power * u.gn.get("stones", 0) if u.gn.get("stones", 0) > 1 else 0.0,
     "burst_out": lambda u, d, e, s: 0.7 * d["x"] * u.power * sum(1 for x in u.opp if x.hp > 0),
 }
 

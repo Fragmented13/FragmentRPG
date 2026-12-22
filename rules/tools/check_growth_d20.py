@@ -68,13 +68,17 @@ class Scene:
                 u.grown = g
                 G.regrow(u)
                 M.restat(u)
+                had = [k["name"] for k in u.kit]
                 u.kit = [G.move(n, g["forms"], g["cards"], name) if not g["trophy"] or n not in [k["name"] for k in u.kit] else
                          next(k for k in u.kit if k["name"] == n) for n in ["Strike"] + G.spells_of(name)[:-1]]
+                for n in (k for k in u.kit if k["name"] not in had):       # every spell of the class is in hand here
+                    for r in n["ev"]:
+                        u.ev.setdefault(r.when, []).append(r)
             self.p.append(u)
         for w in foes.split():
             u = M.Unit("Trork Warrior", M.ENEMIES["Trork Warrior"], 10, 1, 40)
             u.power = u.magic = 50.0
-            u.out, u.inn, u.max_hp, u.hp, u.armour, u.wardn = 1.0, 1.0, 1000, 1000, 12, 12
+            u.out, u.inn, u.critpow, u.max_hp, u.hp, u.armour, u.wardn = 1.0, 1.0, 1.5, 1000, 1000, 12, 12
             u.weak = u.resist = ()
             u.rank, u.big, u.t = "front" if w in "fF" else "back", w.isupper(), dict(u.t, undead=False)
             self.e.append(u)
@@ -1088,6 +1092,359 @@ def warrior_knots():
     eq("Payback is his Heavy Blow, in its form", [e.hp for e in s.e], [0, 910])
     s = Scene("Warrior Tank", "f", "Pass It On, Never Twice:1").cast(0, "Strike", 0, 1).cast(1, "Strike", 0, 2)
     eq("his gold faces crit for the band", s.lost(), [150])
+
+
+# ---- the Tank
+
+@check
+def tank_base():
+    s = Scene("Tank Mage", "b f", "").cast(0, "Taunt").foe(0, "Shot", 1, 15, 5)
+    eq("Taunt: a blow at one comes at him, the lower die", s.hurt(), [30, 0])
+    s.turn("p0").foe(0, "Shot", 1, 10)
+    eq("till his next turn", s.hurt(), [30, 60])
+    s = Scene("Tank Mage", "f b", "").cast(0, "Hold the Line", None, 9).foe(0, "Bite", 0, 9).foe(1, "Shot", 1, 9)
+    eq("Hold the Line: a 9 shuts 1 to 9 for the band", s.hurt(), [0, 0])
+    s.foe(0, "Bite", 0, 10)
+    eq("a 10 beats it", s.hurt(), [50, 0])
+    s.turn("p0").foe(0, "Bite", 0, 9)
+    eq("till his next turn", s.hurt(), [100, 0])
+    s = Scene("Tank", "f", "")
+    s.p[0].flips = 1
+    s.cast(0, "Hold the Line", None, 5)
+    eq("he turns a 5 to a 16", s.p[0].things[0].n, 16)
+    s = Scene("Tank Mage Warrior", "f b", "").cast(0, "Bastion").foe(1, "Shot", 1, 19).foe(0, "Sweep", 0, 10, 10)
+    eq("Bastion: only a 20 gets through to him; a rank's others are struck", s.hurt(), [0, 0, 45])
+    s.foe(1, "Shot", 1, 20)
+    eq("a 20 does", s.hurt(), [113, 0, 45])
+
+
+@check
+def battering_ram():
+    s = Scene("Tank", "f f", "Battering Ram").cast(0, "Shield Bash", 0, 12)
+    eq("thrown into the back rank", (s.lost(), G.standing(s.e[0]), s.e[0].stag), ([100, 0], "back", False))
+    s.foe(0, "Bite", 0)
+    eq("it walks back", (s.hurt(), G.standing(s.e[0])), ([0], "front"))
+    s.cast(0, "Shield Bash", 0, 12)
+    eq("moved too lately: staggered", (G.standing(s.e[0]), s.e[0].stag), ("front", True))
+    s = Scene("Tank", "f b", "Battering Ram").cast(0, "Shield Bash", 0, 12)
+    eq("the last one in front: staggered", (G.standing(s.e[0]), s.e[0].stag), ("front", True))
+    s = Scene("Tank", "f f", "Battering Ram").cast(0, "Shield Bash", 0, 11)
+    eq("an 11 hits but does not meet the Ward", (s.lost(), G.standing(s.e[0])), ([100, 0], "front"))
+    s = Scene("Tank", "F f", "Battering Ram").cast(0, "Shield Bash", 0, 12)
+    eq("a big one: staggered", (G.standing(s.e[0]), s.e[0].stag), ("front", True))
+
+
+@check
+def body_shield():
+    s = Scene("Tank", "f f", "Body Shield").cast(0, "Shield Bash", 0, 12).foe(1, "Bite", 0, 10)
+    eq("the next blow at him strikes the held one, for half", (s.lost(), s.hurt()), ([125, 0], [0]))
+    s.foe(1, "Bite", 0, 10)
+    eq("then he has let go", s.hurt(), [50])
+    s = Scene("Tank", "F f", "Body Shield").cast(0, "Shield Bash", 0, 12)
+    eq("a big one is not held", s.p[0].things, [])
+
+
+@check
+def shield_throw():
+    s = Scene("Tank Mage", "f b", "Shield Throw").cast(0, "Shield Bash", 0, 10, 10)
+    eq("two in any rank; 0.06 of his health round a friend", (s.lost(), [p.shield for p in s.p]), ([50, 50], [0.0, 12.0]))
+    s = Scene("Tank", "f", "Shield Throw").cast(0, "Shield Bash", 0, 10, 12)
+    eq("a lone one twice, and staggered", (s.lost(), s.e[0].stag), ([100], True))
+
+
+@check
+def red_rag():
+    s = Scene("Tank Mage", "f b F", "Red Rag").cast(0, "Taunt", None, 15, 10, 15, 4)
+    eq("they strike at once, 0.7, the lower die", s.hurt(), [35 + 18, 0])
+    eq("that was their next action; a big one is taunted", ([e.skip for e in s.e], s.p[0].taunt), ([1, 1, 0], 1))
+    s.cast(0, "Taunt")
+    eq("nobody comes twice", s.hurt(), [53, 0])
+
+
+@check
+def laughing_stock():
+    s = Scene("Tank", "f f", "Laughing Stock").cast(0, "Taunt").foe(0, "Bite", 0, 15, 2).foe(1, "Bite", 0, 15, 4)
+    eq("a miss at him staggers, a graze does not", [e.stag for e in s.e], [True, False])
+
+
+@check
+def leap_behind():
+    s = Scene("Tank Warrior Mage", "f f", "Leap Behind").cast(0, "Taunt")
+    eq("a d4 for the others", [p.d4_owed for p in s.p], [False, True, True])
+    s.foe(0, "Sweep", 0, 10)
+    eq("a sweep passes him, and he steps in for nobody", s.hurt(), [0, 45, 0])
+    s.foe(1, "Bite", 1, 10, 8)
+    eq("a blow at one turns to him", s.hurt(), [50, 45, 0])
+    s.turn("p0")
+    eq("he runs home", G.standing(s.p[0]), "front")
+
+
+@check
+def beat_that():
+    s = Scene("Tank", "f", "Beat That").cast(0, "Bulwark").foe(0, "Bite", 0, 8)
+    eq("0.35 of his health; the first die is read as usual", s.p[0].shield, 20.0)
+    s.foe(0, "Bite", 0, 8)
+    eq("the next must beat it", s.p[0].shield, 20.0)
+    s.foe(0, "Bite", 0, 9)
+    eq("a 9 does", s.hurt(), [30])
+
+
+@check
+def living_stone():
+    s = Scene("Tank", "f", "Living Stone").cast(0, "Bulwark")
+    got = [s.p[0].shield]
+    for _ in range(4):
+        got.append(s.turn("p0").p[0].shield)
+    eq("it grows by a tenth, to 0.6", got, [70.0, 90.0, 110.0, 120.0, 120.0])
+    s.p[0].shield = 10.0
+    s.cast(0, "Bulwark")
+    eq("cast again: back at 0.35", s.p[0].shield, 70.0)
+
+
+@check
+def wide_shield():
+    s = Scene("Tank Mage", "b f", "Wide Shield").cast(0, "Bulwark").foe(0, "Shot", 1, 10)
+    eq("50 before the whole band", s.hurt(), [0, 10])
+    s = Scene("Tank Mage", "b f", "Wide Shield").cast(0, "Bulwark").turn("p0").turn("p0").foe(0, "Shot", 1, 10)
+    eq("for two turns", s.hurt(), [0, 60])
+
+
+@check
+def tremor():
+    s = Scene("Tank", "f b", "Tremor").cast(0, "Slam", None, 12)
+    eq("both ranks, half behind, no Stagger there", (s.lost(), [e.stag for e in s.e]), ([60, 30], [True, False]))
+    s = Scene("Tank", "F", "Tremor")
+    it = [SK["Earthsplitter"], None]
+    s.e[0].intents, s.e[0].omen_state = [it], {id(it): dict(pips=5, brace=5, wind=1, broken=False)}
+    s.cast(0, "Slam", None, 10)
+    eq("a told blow loses two", s.e[0].omen_state[id(it)]["pips"], 3)
+
+
+@check
+def upheaval():
+    s = Scene("Tank", "f b", "Upheaval").cast(0, "Slam", None, 12)
+    eq("they change places", (s.lost(), [G.standing(e) for e in s.e]), ([50, 0], ["back", "front"]))
+    s.foe(1, "Shot", 0, 10, 4)
+    eq("the one from behind acts, at the lower die", s.hurt(), [30])
+    s.foe(0, "Bite", 0)
+    eq("the thrown one walks home, the other steps back", (s.hurt(), [G.standing(e) for e in s.e]), ([30], ["front", "back"]))
+    s = Scene("Tank", "f", "Upheaval").cast(0, "Slam", None, 12)
+    eq("nobody behind, nobody beside: staggered", s.e[0].stag, True)
+
+
+@check
+def broken_ground():
+    s = Scene("Tank", "f F", "Broken Ground").cast(0, "Slam", None, 12)
+    eq("who staggers there falls: its action is lost, it is steady", (s.e[0].skip, s.e[0].stag, s.e[0].steady), (1, False, 2))
+    eq("a big one keeps both, weaker", (s.e[1].skip, s.e[1].stag, s.e[1].topcut), (0, True, 0.7))
+    s = Scene("Tank", "f f", "Broken Ground").cast(0, "Slam", None, 10).turn("p0").turn("p0").cast(0, "Shield Bash", 1, 12)
+    eq("a later Stagger too", s.e[1].skip, 1)
+    s = Scene("Tank", "f f", "Broken Ground").cast(0, "Slam", None, 10).turn("p0").turn("p0").turn("p0").cast(0, "Shield Bash", 1, 12)
+    eq("for three turns", (s.e[1].skip, s.e[1].stag), (0, True))
+
+
+@check
+def unbroken_line():
+    s = Scene("Tank", "f", "Unbroken Line").cast(0, "Hold the Line", None, 9).turn("p0").turn("p0").foe(0, "Bite", 0, 9)
+    eq("it stands", (s.hurt(), len(s.p[0].things)), ([0], 1))
+    s.cast(0, "Hold the Line", None, 4)
+    eq("the higher number stays", s.p[0].things[0].n, 9)
+    s.foe(0, "Bite", 0, 10)
+    eq("until a die beats it", (s.hurt(), s.p[0].things), ([50], []))
+
+
+@check
+def answer_in_kind():
+    s = Scene("Tank Warrior", "f f", "Answer in Kind").cast(0, "Hold the Line", None, 12).foe(0, "Bite", 1, 8, 8, 10)
+    eq("who is saved strikes back", (s.hurt(), s.lost()), ([0, 0], [100, 0]))
+    s.foe(1, "Bite", 1, 8)
+    eq("once a round", s.lost(), [100, 0])
+
+
+@check
+def through_me():
+    s = Scene("Tank Mage Warrior", "f b", "Through Me").cast(0, "Hold the Line", None, 5, 12).foe(0, "Sweep", 0, 13).foe(1, "Shot", 1, 12)
+    eq("14 mana; the better of two; every blow is his alone", (s.p[0].mana, s.hurt()), (86.0, [45, 0, 0]))
+
+
+@check
+def fortress():
+    s = Scene("Tank", "f", "Fortress").cast(0, "Bastion")
+    got = []
+    for _ in range(4):
+        got.append((G.things(s.p, "shut")[0].n if s.p[0].things else 0, s.p[0].taunt))
+        s.turn("p0")
+    eq("19, 14, 9 rows; three turns of taunting", got, [(19, 3), (14, 2), (9, 1), (0, 0)])
+
+
+@check
+def falling_wall():
+    s = Scene("Tank", "f f b", "Falling Wall").cast(0, "Bastion").turn("p0")
+    eq("0.12 of his health on their front rank", s.lost(), [24, 24, 0])
+
+
+@check
+def giant():
+    s = Scene("Tank", "f f b", "Giant").cast(0, "Bastion").foe(0, "Bite", 0, 19).turn("p0").cast(0, "Shield Bash", 0, 12)
+    eq("his Bash is half as large again, on the whole rank, and staggers each", (s.lost(), [e.stag for e in s.e]), ([150, 150, 0], [True, True, False]))
+    s.foe(2, "Shot", 0, 10)
+    eq("the wall is one turn's", s.hurt(), [60])
+    s.turn("p0").turn("p0").cast(0, "Strike", 0, 10)
+    eq("three turns", s.lost(), [250, 150, 0])
+
+
+@check
+def ringing_blow():
+    def bash(step, die=12, grow=""):
+        s = Scene("Tank", "f f f", "Ringing Blow:%d%s" % (step, grow)).cast(0, "Shield Bash", 0, die)
+        return s.lost(), [e.stag for e in s.e], [e.buffet for e in s.e]
+    eq("the one beside it staggers, unhurt", bash(1), ([100, 0, 0], [True, True, False], [0, 0, 0]))
+    eq("the whole rank", bash(2), ([100, 0, 0], [True, True, True], [0, 0, 0]))
+    eq("and is buffeted", bash(3)[2], [0, 2, 2])
+    eq("where the die meets each one's Ward", bash(2, 11)[1], [False, False, False])
+
+
+@check
+def loud_voice():
+    s = Scene("Tank Mage", "f b", "Loud Voice:1").cast(0, "Taunt").turn("p0").foe(1, "Shot", 1, 15, 10)
+    eq("a turn longer", s.hurt(), [60, 0])
+    s = Scene("Tank Warrior", "f b", "Loud Voice:1").cast(0, "Taunt").foe(0, "Sweep", 0, 10, 10)
+    eq("a sweep takes both, yet", s.hurt(), [45, 45])
+    s = Scene("Tank Warrior", "f b", "Loud Voice:2").cast(0, "Taunt").foe(0, "Sweep", 0, 10)
+    eq("then him alone", s.hurt(), [45, 0])
+    s = Scene("Tank", "f f", "Loud Voice:3").cast(0, "Taunt").foe(0, "Bite", 0, 15, 10).foe(1, "Bite", 0, 15, 2)
+    eq("whoever strikes at him is buffeted, hit or miss", [e.buffet for e in s.e], [2, 2])
+    s = Scene("Tank Mage", "b", "Loud Voice:1, Red Rag").cast(0, "Taunt", None, 15, 10)
+    eq("after the charge he taunts", s.p[0].taunt, 1)
+
+
+@check
+def spiked_shield():
+    s = Scene("Tank", "f b", "Spiked Shield:1").cast(0, "Bulwark").foe(0, "Bite", 0, 10, 10).foe(0, "Bite", 0, 5)
+    eq("a Bash for who hits his shield, once a round", (s.lost(), s.p[0].shield), ([100, 0], 5.0))
+    s = Scene("Tank", "f b", "Spiked Shield:2").cast(0, "Bulwark").foe(0, "Bite", 0, 5, 10).foe(0, "Bite", 0, 5, 10).foe(1, "Shot", 0, 5)
+    eq("every time, a graze too; not an archer", s.lost(), [200, 0])
+    s = Scene("Tank", "f b", "Spiked Shield:3").cast(0, "Bulwark").foe(1, "Shot", 0, 10, 10)
+    eq("an archer too", s.lost(), [0, 100])
+    s = Scene("Tank Mage", "f b", "Spiked Shield:3, Wide Shield").cast(0, "Bulwark").foe(1, "Shot", 1, 10, 10)
+    eq("a Wide Shield answers for the band", (s.lost(), s.hurt()), ([0, 100], [0, 10]))
+
+
+@check
+def loose_stones():
+    s = Scene("Tank", "f f b", "Loose Stones:1").cast(0, "Slam", None, 10)
+    eq("a Slam that hits leaves one", s.p[0].gn["stones"], 1)
+    s.e[0].power = 100.0
+    s.foe(0, "Bite", 0, 10)
+    eq("a heavy blow grazes, the stone breaks", (s.hurt(), s.p[0].gn["stones"]), ([50], 0))
+    s.foe(0, "Bite", 0, 10)
+    eq("the next does not", s.hurt(), [150])
+    eq("one from the start", Scene("Tank", "f", "Loose Stones:2").p[0].gn["stones"], 1)
+    s = Scene("Tank", "f b", "Loose Stones:3")
+    s.e[1].power = 100.0
+    s.foe(1, "Shot", 0, 10, 10)
+    eq("it flies at its sender, in any rank", (s.hurt(), s.lost()), ([60], [0, 100]))
+
+
+@check
+def close_ranks():
+    s = Scene("Tank Mage", "f f", "Close Ranks:1").cast(0, "Hold the Line", None, 5, 12)
+    eq("the better of two", (s.p[0].things[0].n, s.p[1].mana), (12, 100))
+    s = Scene("Tank Mage", "f f", "Close Ranks:2")
+    s.p[1].mana = 50
+    s.cast(0, "Hold the Line", None, 5, 12)
+    eq("a turn's Flow for each", s.p[1].mana, 60.0)
+    s = Scene("Tank Mage", "f f b", "Close Ranks:3").cast(0, "Hold the Line", None, 5, 12).foe(0, "Bite", 0, 12).foe(1, "Bite", 0, 12)
+    eq("the first to break on it is thrown back", [G.standing(e) for e in s.e], ["back", "front", "back"])
+    s = Scene("Tank Mage", "f f b", "Close Ranks:3").cast(0, "Hold the Line", None, 5, 12).foe(2, "Shot", 1, 12)
+    eq("an archer staggers, whoever it shot at", s.e[2].stag, True)
+
+
+@check
+def goad():
+    s = Scene("Tank Mage", "b f f", "Goad:1").cast(0, "Strike", 1, 10)
+    eq("the one he hits must strike him", (s.e[1].goad_by is s.p[0], s.e[2].goad_by), (True, None))
+    s.foe(1, "Pounce", 1, 10)
+    eq("... if it can reach him", s.hurt(), [0, 50])
+    s = Scene("Tank Warrior", "f f", "Goad:2").cast(0, "Strike", 0, 10).foe(1, "Bite", 1, 10)
+    eq("the one beside it too", s.hurt(), [50, 0])
+    s.foe(1, "Bite", 1, 10, 10)
+    eq("once", s.hurt(), [50, 50])
+    s = Scene("Tank Warrior", "f f", "Goad:3").cast(0, "Strike", 0, 10).foe(0, "Bite", 1, 15, 4)
+    eq("with the lower die", s.hurt(), [25, 0])
+
+
+@check
+def watchman():
+    s = Scene("Tank Warrior", "f", "Watchman:1").foe(0, "Bite", 1, 15, 8).foe(0, "Bite", 1, 15, 8).foe(0, "Bite", 1, 10)
+    eq("two attacks a round", s.hurt(), [0, 150])
+    s = Scene("Tank Warrior", "f", "Watchman:2").foe(0, "Bite", 0, 15, 4)
+    eq("at him as well", s.hurt(), [25, 0])
+    s = Scene("Tank Warrior", "f", "Watchman:3").foe(0, "Bite", 0, 15, 2, 10).foe(0, "Bite", 0, 15, 2)
+    eq("a covered blow that misses gets a Bash, once a round", (s.hurt(), s.lost()), ([0, 0], [100]))
+
+
+@check
+def anchor():
+    def guard(step, tgt, *dice, name="Bite"):
+        s = Scene("Tank Warrior Mage", "f b", "Anchor:%d" % step)
+        s.p[0].armour, s.p[0].wardn, s.p[0].guard = 16, 14, True
+        return s.foe(0 if name == "Bite" else 1, name, tgt, *dice).hurt()
+    eq("his rank has his Armour: a 10 grazes", guard(1, 1, 10, 10), [0, 25, 0])
+    eq("not the rank behind", guard(1, 2, 10, name="Shot"), [0, 0, 60])
+    eq("then that too", guard(2, 2, 10, name="Shot"), [0, 0, 30])
+    eq("and his Ward: an 8 grazes", guard(2, 2, 8, name="Hex"), [0, 0, 30])
+    s = Scene("Tank", "f", "Anchor:3")
+    G.event(s.p[0], "guard", G.Blow(s.p[0], None), s.f)
+    s.cast(0, "Strike", 0, 3, 10)
+    eq("after a Guard the next blow has two dice", s.lost(), [100])
+
+
+@check
+def shared_grit():
+    def grit(step):
+        s = Scene("Tank Warrior Mage", "f", "Shared Grit:%d" % step)
+        for p in s.p:
+            p.hp = 100
+        s.p[1].burn_t, s.p[1].burn_d = 2, 5.0
+        G.powered(s.p[0], s.f)
+        return [p.hp for p in s.p], s.p[1].burn_t
+    half = int(0.5 * M.param(None, "GRIT") * 200 + 0.5)
+    eq("half of it for the one beside him", grit(1), ([100, 100 + half, 100], 2))
+    eq("an ill ends", grit(2), ([100, 100 + half, 100], 0))
+    eq("the whole band", grit(3), ([100, 100 + half, 100 + half], 0))
+
+
+@check
+def scarred_shield():
+    s = Scene("Tank Warrior Mage", "f b", "Scarred Shield:1").foe(0, "Bite", 0, 10).foe(0, "Bite", 0, 10)
+    eq("a 10 that hit him never does again", s.hurt(), [50, 0, 0])
+    s.foe(0, "Bite", 1, 10, 10)
+    eq("another it hits", s.hurt(), [50, 50, 0])
+    s = Scene("Tank Warrior Mage", "f b", "Scarred Shield:2").foe(0, "Bite", 0, 10).foe(0, "Bite", 1, 10, 10).foe(1, "Shot", 2, 10)
+    eq("his rank, then", s.hurt(), [50, 0, 60])
+    s = Scene("Tank Warrior Mage", "f b", "Scarred Shield:3").foe(0, "Bite", 0, 20).foe(1, "Shot", 2, 20)
+    eq("then the band, a 20 too", s.hurt()[2], 0)
+    s = Scene("Tank", "f", "Scarred Shield:1").foe(0, "Bite", 0, 5).foe(0, "Bite", 0, 5)
+    eq("a graze leaves no mark", s.hurt(), [50])
+
+
+@check
+def tank_knots():
+    s = Scene("Tank Mage", "f b", "Old Scars, Scarred Shield:3").foe(0, "Bite", 0, 10).foe(0, "Bite", 0, 10, 10)
+    eq("a scarred number gets a Bash", (s.hurt(), s.lost()), ([50, 0], [100, 0]))
+    s = Scene("Tank", "f", "Goad:1, Anchor:1")          # (a comma in its name: put on by hand)
+    s.p[0].grown["cards"]["Come On, Then"] = 1
+    SEEN.add("Come On, Then:1")
+    G.regrow(s.p[0])
+    s.cast(0, "Strike", 0, 10)
+    s.p[0].guard = True
+    s.foe(0, "Bite", 0, 15, 2)
+    eq("a goaded one that misses his Guard falls", s.e[0].skip, 1)
+    s = Scene("Tank", "f b", "Rockfall")
+    s.p[0].gn["stones"] = 3
+    s.cast(0, "Shield Bash", 0, 10, 10, 10, 10)
+    eq("a Bash throws three stones", (s.lost(), s.p[0].gn["stones"]), ([200, 50], 0))
 
 
 # ---- the content, and today's play

@@ -1679,7 +1679,7 @@ def steps_in(att, tgt):
     if att.side != 1:
         return None
     for s in tgt.steppers:
-        if ((s is not tgt or (D["GROWTH"] and G.own(s, "STEP_SELF"))) and (s.steps_round < ustat(s, "step_count", 1) or (
+        if ((s is not tgt or (D["GROWTH"] and G.own(s, "STEP_SELF"))) and s.at != "away" and (s.steps_round < ustat(s, "step_count", 1) or (
                 D["RANKS"] and s.style == "warden" and s.srank >= 3 and not s.stepped2))
                 and s.hp > 0 and (param(s, "STEP_IN") == 2 or s.style == "warden" or in_front(s) == in_front(tgt))):
             return s
@@ -2126,6 +2126,7 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False, cast=None
         held, att.cast = att.cast, cast
         shares = cast.shares if cast is not None and cast.shares else None
     groups = [targets] if D["ONE_ROLL"] or skl["omen"] else [[t] for t in targets]
+    shaky = att.stag                    # (GROWTH) a Stagger that comes as it strikes is not spent by this roll
     pay = glow = None
     strikes = []                        # free Strikes a paint queued, played when the move is whole
     pglow = []                          # (C3) the Afterglows a paint fires, played when the move is whole
@@ -2305,6 +2306,8 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False, cast=None
             if gf is not None:
                 sh = shares.get(id(tgt), 1.0) if shares is not None else 1.0
                 gb = G.blow(att, tgt, skl, deg, kept, dmg, cast, sh, face)
+                for h in steps:                 # a Step In that covers this roll: his rows of a reaction
+                    G.reacted(h, G.Blow(h, att, skl, deg, kept, ally=tgt), gf)
             res["deg"][att.side][deg] += 1
             if tgt.side == 0:
                 res["at"][0 if in_front(tgt) else 1] += 1
@@ -2582,7 +2585,8 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False, cast=None
     if att.style == "dawn" and (skl["name"] == "Smite" or (D["RANKS"] and att.srank >= 3 and skl["name"] == "Strike")):
         att.dawn = False
     att.jugd = 0
-    spent(att, res)
+    if gf is None or shaky:
+        spent(att, res)
     if glow:
         res["re"]["afterglow"] += 1
         if cast is not None:
