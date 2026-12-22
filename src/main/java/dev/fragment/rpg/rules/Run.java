@@ -109,6 +109,8 @@ public final class Run {
     private int camps;
     /** From a camp until the party walks on: a Healer who becomes a Seer now rolls her two dice at once. */
     private boolean camped;
+    /** (FOES) The rooms met, by id, for the whole run, and a journey's: a loss does not give one back. */
+    final List<String> rooms = new ArrayList<>();
     // the checkpoint: the next stage, the level, each member's share of health and what it carries, the supplies
     private int savedIndex, savedLevel = 1;
     private double[] savedHealth;
@@ -196,6 +198,12 @@ public final class Run {
      * each; a mini-boss or a boss comes first with drawn enemies beside it.
      */
     public static List<Unit> encounter(Rules k, RulesData data, Stage st, Rng rng, double heroes) {
+        return encounter(k, data, st, rng, heroes, null);
+    }
+
+    /** ... met: (FOES) the rooms this run has met, by id; the one drawn is added (null: nobody keeps count of them). */
+    public static List<Unit> encounter(Rules k, RulesData data, Stage st, Rng rng, double heroes, List<String> met) {
+        if (k.FOES != 0) return k.foes().encounter(k, data, st, rng, heroes, met);
         List<UnitDef> pool = data.pool(st.stage);
         List<Unit> foes = new ArrayList<>();
         int n;
@@ -382,7 +390,7 @@ public final class Run {
         if (two != null) minutes += k.MIN_DOOR;
         door = taken;
         tally.doors[door.ordinal()]++;
-        List<Unit> foes = encounter(k, data, st, rng, scale(k, heroes, allies));
+        List<Unit> foes = encounter(k, data, st, rng, scale(k, heroes, allies), rooms);
         if (door == Door.ELITE) {
             affix(k, foes, rng, 0);
             tally.affixes++;
@@ -1024,6 +1032,11 @@ public final class Run {
         sup.addProperty("bought", supplies.bought);
         sup.add("kept", keptJson(supplies.kept));
         o.add("supplies", sup);
+        if (!rooms.isEmpty()) {             // (FOES)
+            JsonArray met = new JsonArray();
+            rooms.forEach(met::add);
+            o.add("rooms", met);
+        }
         o.addProperty("camps", camps);
         o.addProperty("camped", camped);
         // the tallies by id, never by an enum's position (v3)
@@ -1165,6 +1178,7 @@ public final class Run {
         r.supplies.bought = Json.whole(sup, "bought", 0);
         if (Json.has(sup, "kept")) r.supplies.kept.putAll(keptFrom(sup.getAsJsonObject("kept"), r.party.size()));
         r.camps = Json.whole(o, "camps", 0);
+        if (Json.has(o, "rooms")) for (JsonElement e : o.getAsJsonArray("rooms")) r.rooms.add(e.getAsString());        // (FOES)
         r.camped = Json.flag(o, "camped", false);
         JsonObject t = Json.has(o, "tally") ? o.getAsJsonObject("tally") : new JsonObject();
         int[] counts = new int[COUNTS.size()];

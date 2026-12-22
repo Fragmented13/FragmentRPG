@@ -475,7 +475,7 @@ final class Scene {
         b.put("sides", js(u.sides));
         b.put("fate", u.fate == 0 ? JsonNull.INSTANCE : js(u.fate));
         b.put("sigc", js(u.sigc));
-        b.put("at", js(u.away ? "away" : u.at == null ? null : u.at.word));
+        b.put("at", js(u.at == null ? null : u.at.word));
         b.put("goad_by", slot(u.goadBy));
         b.put("goad_n", js(u.goadN));
         b.put("quarry", js(u.quarry));

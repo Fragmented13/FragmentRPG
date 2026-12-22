@@ -51,7 +51,7 @@ def body(u):
         skip=u.skip, cower=u.cower, taunt=u.taunt, guard=u.guard, aura=u.aura, enrage=u.enrage, sigc=u.sigc, gone=u.gone, order=u.order, rank=u.rank, at=u.at,
         intents=[shown(u, it) for it in u.intents], trick=u.trk, n=t.n if t else 0, on=t.on if t else 0, who=slot(t.who) if t else None,
         left=t.left if t else 0, what=what, fed=t.fed if t else 0, tied=slot(F.tied(u)) if u.side == 0 else None, pulled=u.pulled, lit=u.lit, called=u.called, left_us=u.left_us,
-        word=F.word(u) if u.side == 1 else None, worn=sorted(u.worn))
+        word=F.word(u) if u.side == 1 else None, worn=sorted(u.worn), weak=sorted(u.weak), resist=sorted(u.resist))
     return {k: number(v) if isinstance(v, (float, bool)) else v for k, v in out.items()}
 
 
@@ -156,7 +156,7 @@ def scene_of(u):
 
 wrap(F, "turn_starts", scene_of, lambda u: dict(who=u.slot))
 wrap(F, "turn_ends", scene_of, lambda u: dict(who=u.slot))
-wrap(M.G, "put", lambda u, t, rank, f, src: scene_of(u), lambda u, t, rank, f, src: dict(who=t.slot, by=u.slot, rank=rank))
+wrap(M.G, "put", lambda u, t, rank, f, src: scene_of(u), lambda u, t, rank, f, src: dict(who=t.slot, by=u.slot, rank=rank, src=src))
 C.Scene = Told                          # (a check asks for "Scene" by name)
 BASE_D = {}
 

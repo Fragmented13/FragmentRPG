@@ -43,7 +43,7 @@ public final class Dice {
         List<Unit> f = new ArrayList<>();
         for (Unit u : team) if (u.hp > 0 && u.stands() == UnitDef.Rank.FRONT) f.add(u);
         if (!f.isEmpty()) return f;
-        for (Unit u : team) if (u.hp > 0 && !u.away) f.add(u);
+        for (Unit u : team) if (u.hp > 0 && u.at != UnitDef.Rank.AWAY && u.at != UnitDef.Rank.UNDER) f.add(u);
         if (!f.isEmpty()) return f;
         for (Unit u : team) if (u.hp > 0) f.add(u);
         return f;
@@ -152,7 +152,9 @@ public final class Dice {
             List<Unit> b = back(team);
             return b.isEmpty() ? front(team) : b;
         }
-        return reach(k, u, s) == Reach.MELEE ? front(team) : living(team);
+        boolean melee = reach(k, u, s) == Reach.MELEE;
+        List<Unit> pool = melee ? front(team) : living(team);
+        return k.FOES != 0 ? dev.fragment.rpg.rules.foes.Tricks.reached(u, pool, melee) : pool;       // (FOES) a thread, a Tentacle, a door, the ground
     }
 
     /** Does another living unit of its side share its rank? (When no front stands, everyone left is the front.) */
@@ -185,7 +187,7 @@ public final class Dice {
             if (!f.isEmpty()) out.add(f);
             if (!b.isEmpty()) out.add(b);
         }
-        return out;
+        return k.FOES != 0 ? dev.fragment.rpg.rules.foes.Tricks.covered(u, out, reach(k, u, s) == Reach.MELEE) : out;      // (FOES)
     }
 
     /** Those of the list still standing, in the list's order. */
@@ -272,7 +274,7 @@ public final class Dice {
     public static Unit stepsIn(Rules k, Unit att, Unit tgt) {
         if (att.side != Unit.ENEMIES) return null;
         for (Unit s : tgt.steppers) {
-            if ((s != tgt || (k.GROWTH != 0 && dev.fragment.rpg.rules.growth.Hooks.stepsInForHimself(s))) && !s.away && s.stepsRound < (int) Param.ustat(s, "step_count", 1) && s.hp > 0 && (Param.param(k, s, "STEP_IN") == 2 || s.style == UnitDef.Style.WARDEN || inFront(s) == inFront(tgt))) return s;
+            if ((s != tgt || (k.GROWTH != 0 && dev.fragment.rpg.rules.growth.Hooks.stepsInForHimself(s))) && s.at != UnitDef.Rank.AWAY && s.stepsRound < (int) Param.ustat(s, "step_count", 1) && s.hp > 0 && (Param.param(k, s, "STEP_IN") == 2 || s.style == UnitDef.Style.WARDEN || inFront(s) == inFront(tgt))) return s;
         }
         return null;
     }
@@ -335,7 +337,7 @@ public final class Dice {
     /** (B1) CHIEF_WILD 2, Bloodrage: the Trork Chieftain swings wild only at or under his enrage share of health. */
     public static boolean bloodrage(Rules k, Unit u) {
         return k.CHIEF_WILD == 2 && u.side == Unit.ENEMIES && u.name.equals(Unit.CHIEFTAIN) && k.TRICKS != 0 && u.stage >= k.TRICKS_FROM
-                && u.enrage > 0 && u.hp <= u.enrage * u.maxHp;
+                && u.enrage > 0 && u.hp <= u.enrage * u.maxHp && !(k.FOES != 0 && dev.fragment.rpg.rules.foes.Tricks.kneels(u));      // (FOES) not on his knees
     }
 
     /** Whoever strikes the Berserker rolls two dice: while he is under BERSERK_AT of his health (or always, or never). */
@@ -382,6 +384,7 @@ public final class Dice {
             number = dev.fragment.rpg.rules.growth.Hooks.number(att, tgt, r, number);
             mode += dev.fragment.rpg.rules.growth.Hooks.reasons(att, tgt, s);
         }
+        if (k.FOES != 0) mode += dev.fragment.rpg.rules.foes.Tricks.reasons(att, tgt, s, r);      // (FOES) a stare, a crowded rank, a stuck pick
         boolean chill = att.chill > 0 && !ice;
         int on = (tgt.buffet > 0 ? 1 : 0) + (att.side == Unit.ENEMIES && chanted(att) ? 1 : 0);     // a witch's chant: a d4 on (B1)
         int small = on == 0 ? (chill ? -1 : 0) : on == 1 ? (chill ? 2 : 1) : (chill ? 4 : 3);
@@ -581,6 +584,11 @@ public final class Dice {
 
     /** The odds of att's move on tgt as it would be rolled now ({@link #chances}); a Stagger's 5 off is 5 more to meet. */
     public static double[] odds(Rules k, Unit att, Unit tgt, Skill s, boolean guarding) {
+        double[] c = plainOdds(k, att, tgt, s, guarding);
+        return k.FOES != 0 ? dev.fragment.rpg.rules.foes.Tricks.odds(k, att, tgt, s, c) : c;       // (FOES) on his knees a hit is a crit; mist takes a graze
+    }
+
+    private static double[] plainOdds(Rules k, Unit att, Unit tgt, Skill s, boolean guarding) {
         Terms t = rolled(k, att, tgt, s, guarding);
         if (k.GROWTH != 0) {                // (GROWTH) a die read another way than its number: counted by growth's reading
             double[] odd = dev.fragment.rpg.rules.growth.Hooks.odds(k, att, tgt, s, t);
@@ -620,6 +628,7 @@ public final class Dice {
         if (tgt.brittle && s.blunt) raw *= k.BLUNT;
         if (att.style == UnitDef.Style.BERSERKER && att.hp < Param.param(k, att, "BERSERK_AT") * att.maxHp) raw *= Param.param(k, att, "BERSERK");
         if (k.GROWTH != 0 && att.side == Unit.PARTY) raw *= dev.fragment.rpg.rules.growth.Hooks.swelled(att, s);     // (GROWTH) for each of a count
+        if (k.FOES != 0) raw *= dev.fragment.rpg.rules.foes.Tricks.factor(att, tgt);             // (FOES) a door, iron, stone
         if (att.topcut >= 0) raw *= att.topcut;             // a toppled big enemy's next move (E3)
         if (k.CARDS != 0 && tgt.side == Unit.PARTY && tgt.team != null) {     // (C3) Anchor: a guarding holder's weakest neighbour takes less
             for (Unit h : tgt.team) {
