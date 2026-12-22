@@ -1,0 +1,219 @@
+{
+  "Model": "Items/FragmentRPG/Props/Guest_Great_Die.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Guest_Great_Die_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.6,
+      "Y": -0.5,
+      "Z": -1.6
+    },
+    "Max": {
+      "X": 1.6,
+      "Y": 2.2,
+      "Z": 1.6
+    }
+  },
+  "AnimationSets": {
+    "On": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Die/On.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Off": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Die/Off.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop1": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Die/Loop1.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop2": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Die/Loop2.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop3": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Die/Loop3.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop4": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Die/Loop4.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop5": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Die/Loop5.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop6": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Die/Loop6.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop7": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Die/Loop7.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop8": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Die/Loop8.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop9": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Die/Loop9.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop10": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Die/Loop10.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop11": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Die/Loop11.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop12": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Die/Loop12.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop13": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Die/Loop13.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop14": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Die/Loop14.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop15": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Die/Loop15.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop16": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Die/Loop16.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop17": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Die/Loop17.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop18": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Die/Loop18.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop19": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Die/Loop19.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop20": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Die/Loop20.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

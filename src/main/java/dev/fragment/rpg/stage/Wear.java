@@ -128,6 +128,10 @@ public final class Wear {
 
     /** A plate's cue: a word that is worn (keyword-on, -again, -off), or a shield, which the move that laid it says the make of. */
     public void plate(Object who, Cue c, String move, long now) {
+        if (Cue.OWN.equals(c.asset)) {                          // a form shows it itself (a WORN or a GROUND cue of its own)
+            off(who, c.what.equals("shield") ? "shield" : c.text, now);
+            return;
+        }
         switch (c.what) {
             case "keyword-on", "keyword-again" -> {
                 String look = of(c.text);

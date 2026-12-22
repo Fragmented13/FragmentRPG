@@ -33,7 +33,8 @@ final class CuePlayer {
                 if (from != null && to != null && !b.motes().state.send(c.text, from, to, Math.max(1, (int) c.to), c.lasts, now, null)) Quiet.note("nothing flies named " + c.text);
             }
             case GROUND -> b.ground().play(b, c, now);
-            case PANEL -> PanelCue.play(b, c, now);
+            case PANEL -> PanelCue.play(b, c.what.equals("dice") ? c.said() : c, now);      // until the ribbon draws dice: the same in words
+            case SHOT, GUEST, LINK, BODY, SKY -> b.forms().play(c, now);
             case SCENE -> SceneCue.play(b, c, now);
         }
     }

@@ -243,13 +243,20 @@ final class WornCue implements Runner {
             return null;
         }
         Model model = Math.abs(p.scale() - 1) < 0.005 ? Model.createUnitScaleModel(asset) : Model.createScaledModel(asset, (float) p.scale());
+        return stand(store, model, clip, p.at(), new Rotation3f(0f, p.yaw(), 0f));
+    }
+
+    /** ... for a model as it is, turned as it is to be; clip null: it plays by itself. */
+    static Ref<EntityStore> stand(Store<EntityStore> store, Model model, String clip, Vector3d at, Rotation3f turn) {
         Holder<EntityStore> h = EntityStore.REGISTRY.newHolder();
-        h.addComponent(TransformComponent.getComponentType(), new TransformComponent(new Vector3d(p.at()), new Rotation3f(0f, p.yaw(), 0f)));
+        h.addComponent(TransformComponent.getComponentType(), new TransformComponent(new Vector3d(at), turn));
         h.addComponent(NetworkId.getComponentType(), new NetworkId(store.getExternalData().takeNextNetworkId()));
         h.addComponent(ModelComponent.getComponentType(), new ModelComponent(model));
-        ActiveAnimationComponent playing = new ActiveAnimationComponent();
-        playing.setPlayingAnimation(AnimationSlot.Status, clip);
-        h.addComponent(ActiveAnimationComponent.getComponentType(), playing);
+        if (clip != null) {
+            ActiveAnimationComponent playing = new ActiveAnimationComponent();
+            playing.setPlayingAnimation(AnimationSlot.Status, clip);
+            h.addComponent(ActiveAnimationComponent.getComponentType(), playing);
+        }
         h.ensureComponent(UUIDComponent.getComponentType());
         h.ensureComponent(Intangible.getComponentType());
         h.ensureComponent(EntityStore.REGISTRY.getNonSerializedComponentType());

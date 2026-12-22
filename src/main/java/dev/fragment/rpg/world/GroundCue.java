@@ -9,6 +9,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkGrid;
 import dev.fragment.rpg.stage.Cue;
+import dev.fragment.rpg.stage.Extras;
 import dev.fragment.rpg.stage.Grounds;
 import dev.fragment.rpg.stage.Stage;
 
@@ -76,19 +77,19 @@ final class GroundCue implements Runner, Grounds.Floor {
     /**
      * Where a cue's look lies: spot (under the cue's unit), around (a ring clear of its body), rank (under its whole rank), side (under both of its side's ranks),
      * before (a line across the lane before its rank), line (from the unit to the other), ahead (a step and a half before the
-     * unit), beside (a step behind its shoulder, the far one from the camera), front and back (under that rank of its side as it stands now; where nobody is left of it, where it stood).
+     * unit), across (a short line there, across the lane), beside (beyond its side's farthest from the camera, between its ranks), front and back (under that rank of its side as it stands now; where nobody is left of it, where it stood).
      */
     static Grounds.Place place(Battle b, Cue c) {
         BattleUnit u = b.of(c.unit), to = b.of(c.other);
         if (u == null || u.place == null) return null;
         List<Stage.Seat> rank = new ArrayList<>(), side = new ArrayList<>(), gone = new ArrayList<>();
-        dev.fragment.rpg.rules.UnitDef.Rank which = "front".equals(c.word) ? dev.fragment.rpg.rules.UnitDef.Rank.FRONT : "back".equals(c.word) ? dev.fragment.rpg.rules.UnitDef.Rank.BACK : u.unit.rank;
+        dev.fragment.rpg.rules.UnitDef.Rank which = "front".equals(c.word) ? dev.fragment.rpg.rules.UnitDef.Rank.FRONT : "back".equals(c.word) ? dev.fragment.rpg.rules.UnitDef.Rank.BACK : u.row();
         for (BattleUnit o : b.all()) {
             if (o.place == null || o.unit.side != u.unit.side) continue;
-            if (o.unit.rank == which) gone.add(o.place);
+            if (o.row() == which) gone.add(o.place);
             if (!o.live()) continue;
             side.add(o.place);
-            if (o.unit.rank == which) rank.add(o.place);
+            if (o.row() == which) rank.add(o.place);
         }
         if (rank.isEmpty()) rank = gone;
         if (rank.isEmpty() && ("front".equals(c.word) || "back".equals(c.word))) return null;
@@ -105,7 +106,14 @@ final class GroundCue implements Runner, Grounds.Floor {
             case "rank" -> Grounds.Place.under(rank);
             case "side" -> Grounds.Place.under(side);
             case "ahead" -> Grounds.Place.spot(u.f() + (u.enemy() ? -1 : 1) * (u.size().nose() + 0.9), u.r());
-            case "beside" -> Grounds.Place.spot(u.f() + (u.enemy() ? 1.4 : -1.4), u.r() - 0.9);
+            case "across" -> {
+                double at = u.f() + (u.enemy() ? -1 : 1) * (u.size().nose() + 1.1), wide = u.size().halfWide() + 0.8;
+                yield Grounds.Place.line(at, u.r() - wide, at, u.r() + wide);
+            }
+            case "beside" -> {
+                double[] at = Extras.beside(side);
+                yield Grounds.Place.spot(at[0], at[1]);
+            }
             case "line" -> to == null ? null : Grounds.Place.line(f, u.r(), Grounds.Foot.of(to).f(), to.r());
             case "before" -> {                          // across the lane, a block and a half before the rank's foremost
                 Grounds.Place all = Grounds.Place.under(rank);

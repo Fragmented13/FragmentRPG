@@ -81,6 +81,7 @@ final class EffectCue {
 
     /** What a name of look.json plays on a unit: a prop is stood for it, anything else is a particle system at its chest. */
     static void land(Battle b, String id, BattleUnit u, long now) {
+        if (Look.NOTHING.equals(id)) return;            // what comes of it shows by itself (a wall, a shield of slabs)
         Prop.Def prop = Prop.def(id);
         if (prop == null) particle(b, id, chest(u), 0f);
         else stand(b, prop, u, now);

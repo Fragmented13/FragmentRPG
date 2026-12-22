@@ -44,7 +44,11 @@ public class EvolvedTest {
         });
 
         void watch(Fight f, StagePlayer.Options opt) {
-            stage = new StagePlayer(f.k, A, opt);
+            watch(f, opt, Clips.defaults());
+        }
+
+        void watch(Fight f, StagePlayer.Options opt, Clips clips) {
+            stage = new StagePlayer(f.k, A, clips, opt);
             stage.watch(f.party, f.foes);
         }
     }
@@ -119,12 +123,21 @@ public class EvolvedTest {
 
     /** Plays a scene; heard: told each step's name and what it plays. */
     static StagePlayer play(Scenes.One o, StagePlayer.Options opt, BiConsumer<String, Segment> heard) {
+        return play(o, opt, f -> { }, heard);
+    }
+
+    /** ... made: told the fight before its first step. */
+    public static StagePlayer play(Scenes.One o, StagePlayer.Options opt, java.util.function.Consumer<Fight> made, BiConsumer<String, Segment> heard) {
+        return play(o, opt, Clips.defaults(), made, heard);
+    }
+
+    /** ... with clips of its own (the ones of a hero whose weapon the player holds). */
+    static StagePlayer play(Scenes.One o, StagePlayer.Options opt, Clips clips, java.util.function.Consumer<Fight> made, BiConsumer<String, Segment> heard) {
         Later l = new Later();
         String[] step = {null};
-        Fight[] f = {null};
         o.play(l.log, x -> {
-            f[0] = x;
-            l.watch(x, opt);
+            made.accept(x);
+            l.watch(x, opt, clips);
         }, s -> {
             if (step[0] != null) {
                 l.stage.evolved.whole();                    // in a fight the next turn says so
@@ -175,6 +188,78 @@ public class EvolvedTest {
         assertTrue(wrong.isEmpty(), wrong.size() + " scenes: " + String.join("\n", wrong.subList(0, Math.min(Integer.getInteger("evolved.show", 8), wrong.size()))));
         assertTrue(over.isEmpty(), "longer than a move may be: " + over);
         assertEquals(new TreeSet<>(), silent, "kinds of events nothing is seen or heard of");
+    }
+
+    /** Damage that lands from a roll, not what a state does later: what the bar of a hit is held to. */
+    private static boolean blow(Cue c) {
+        return c.kind == Cue.Kind.NUMBER && (c.what.equals("damage") || c.what.equals("crit") || c.what.equals("graze"));
+    }
+
+    private static boolean near(Segment seg, Cue hit, int before, int after, java.util.function.Predicate<Cue> what) {
+        for (Cue c : seg.cues) if (c.at >= hit.at - before && c.at <= hit.at + after && what.test(c)) return true;
+        return false;
+    }
+
+    /**
+     * The Motion tab's bar, for every cast of a form (its own numbers are BarTest's): a wind-up that can be seen, and with every blow in one
+     * instant its picture, its colour, a sound, a shake of the camera and the plate.
+     */
+    @Test
+    void everyCastOfAFormIsHeldToTheBar() {
+        List<String> wrong = new ArrayList<>();
+        int casts = 0, blows = 0;
+        for (Scenes.One o : Scenes.all()) {
+            if (o.forms().isEmpty()) continue;
+            int[] n = {0, 0};
+            play(o, null, (step, seg) -> {
+                if (!step.startsWith("cast ")) return;
+                n[0]++;
+                Cue first = null;
+                for (Cue c : seg.cues) {
+                    if (!blow(c)) continue;
+                    if (first == null) first = c;
+                    n[1]++;
+                    String where = o + " " + o.forms() + ", " + step + ": " + c;
+                    if (!near(seg, c, 0, 0, d -> d.kind == Cue.Kind.PLATE && d.what.equals("hp") && d.unit == c.unit)) wrong.add(where + " has no plate");
+                    if (!near(seg, c, 30, 30, d -> d.kind == Cue.Kind.EFFECT && d.unit == c.unit && !d.what.equals("travel"))) wrong.add(where + " has no picture");
+                    if (!near(seg, c, 30, 30, d -> d.kind == Cue.Kind.TINT && d.unit == c.unit)) wrong.add(where + " has no colour");
+                    if (!near(seg, c, 60, 60, d -> d.kind == Cue.Kind.SOUND)) wrong.add(where + " has no sound");
+                    if (!near(seg, c, 60, 30, d -> d.kind == Cue.Kind.CAMERA && d.what.equals("jolt"))) wrong.add(where + " does not shake");
+                }
+                if (first != null) {
+                    Cue f = first;
+                    if (f.at < 300) wrong.add(o + " " + o.forms() + ", " + step + ": its first blow lands after " + f.at + " ms");
+                    if (!near(seg, f, f.at, 0, d -> d.kind == Cue.Kind.CLIP || d.kind == Cue.Kind.EFFECT && d.what.equals("gather"))) wrong.add(o + " " + o.forms() + ", " + step + ": nobody winds up");
+                }
+            });
+            casts += n[0];
+            blows += n[1];
+        }
+        System.out.println("EvolvedTest: " + casts + " casts of the forms, " + blows + " blows held to the bar, " + wrong.size() + " wrong");
+        assertTrue(wrong.isEmpty(), wrong.size() + ": " + String.join("\n", wrong.subList(0, Math.min(Integer.getInteger("evolved.show", 8), wrong.size()))));
+    }
+
+    /** With motion reduced: no flash of colour, no shake, no beat of dark; and every number and plate as it is without. */
+    @Test
+    void theCalmVersionTellsTheSame() {
+        StagePlayer.Options calm = new StagePlayer.Options();
+        calm.reduced = true;
+        List<String> wrong = new ArrayList<>();
+        for (Scenes.One o : Scenes.all()) {
+            if (o.forms().isEmpty()) continue;
+            List<String> loud = new ArrayList<>(), quiet = new ArrayList<>();
+            play(o, null, (step, seg) -> told(seg, loud));
+            play(o, calm, (step, seg) -> {
+                told(seg, quiet);
+                for (Cue c : seg.cues) if (c.motion() || c.kind == Cue.Kind.SKY && c.what.equals("beat")) wrong.add(o + ", " + step + ": " + c);
+            });
+            if (!loud.equals(quiet)) wrong.add(o + " " + o.forms() + " tells other numbers when it is calm: " + loud + " / " + quiet);
+        }
+        assertTrue(wrong.isEmpty(), wrong.size() + ": " + String.join("\n", wrong.subList(0, Math.min(8, wrong.size()))));
+    }
+
+    private static void told(Segment seg, List<String> out) {
+        for (Cue c : seg.cues) if (number(c) || c.kind == Cue.Kind.PLATE && c.what.equals("hp")) out.add(c.kind + " " + c.what + " " + c.unit.name + " " + c.to);
     }
 
     @Test

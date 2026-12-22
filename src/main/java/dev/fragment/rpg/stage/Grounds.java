@@ -10,9 +10,11 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * What the ground remembers (Dec 21): which blocks of the arena are shown as something else, since when, and what is left
@@ -92,7 +94,7 @@ public final class Grounds {
     }
 
     /** One band of a look, from the middle out. high: blocks up, or down under 0; rows: as high as the look is told. */
-    record Band(double to, double share, List<String> floor, String under, int high, boolean rows) { }
+    record Band(double to, double share, List<String> floor, String under, int high, boolean rows, List<String> walls) { }
 
     /** One look of ground.json. */
     public record Look(String word, String shape, double along, double across, double rough, int grow, int fade, int hold, int rows, boolean open, boolean body,
@@ -183,7 +185,7 @@ public final class Grounds {
         for (JsonElement e : o.getAsJsonArray("bands")) {
             JsonObject b = e.getAsJsonObject();
             bands.add(new Band(b.get("to").getAsDouble(), num(b, "share", 1), names(b, "floor"), b.has("under") ? b.get("under").getAsString() : null,
-                    (int) num(b, "high", 0), b.has("rows") && b.get("rows").getAsBoolean()));
+                    (int) num(b, "high", 0), b.has("rows") && b.get("rows").getAsBoolean(), names(b, "walls")));
         }
         JsonObject over = o.has("over") ? o.getAsJsonObject("over") : new JsonObject();
         return new Look(word, o.get("shape").getAsString(), num(o, "along", 1), num(o, "across", num(o, "along", 1)), num(o, "rough", 0), (int) num(o, "grow", 40),
@@ -300,6 +302,7 @@ public final class Grounds {
         double cx = lane.x + lane.fx * midF + lane.rx * midR, cz = lane.z + lane.fz * midF + lane.rz * midR;
         List<Change> out = new ArrayList<>();
         List<double[]> when = new ArrayList<>();
+        List<int[]> deep = new ArrayList<>();                       // each column that was dug: x, top, z, how deep, its band, the first of its changes
         double last = 0;
         for (int x = (int) Math.floor(cx - far); x <= (int) Math.floor(cx + far); x++) {
             for (int z = (int) Math.floor(cz - far); z <= (int) Math.floor(cz + far); z++) {
@@ -350,6 +353,7 @@ public final class Grounds {
                     int high = !band.rows ? band.high : look.open && r > p.r + 0.6 ? Math.min(rows, 1) : rows;
                     flat = high == 0;
                     column(out, x, top, z, high, band, look, floor.plant(x, z), chance(x, z, 5, seed));
+                    if (high < -1 && !band.walls.isEmpty()) deep.add(new int[]{x, top, z, -high, look.bands.indexOf(band), before});
                 }
                 if (flat && !near && !look.over.isEmpty() && q <= look.overTo && chance(x, z, 3, seed) < look.overShare) {
                     out.add(new Change(new Cell(x, top + 1, z), pick(look.over, chance(x, z, 4, seed)), 0, 0, 0, 0));
@@ -358,6 +362,20 @@ public final class Grounds {
                     last = Math.max(last, away);
                     double jitter = look.hold > 0 ? 0 : 0.8 * chance(x, z, 6, seed);
                     for (int i = before; i < out.size(); i++) when.add(new double[]{away, jitter});
+                }
+            }
+        }
+        // the walls of what was dug: what stands beside a hole below the top block, so that it is dark in there from any side
+        Set<Cell> known = new HashSet<>();
+        if (!deep.isEmpty()) for (Change c : out) known.add(c.cell);
+        for (int[] d : deep) {
+            for (int i = 1; i < d[3]; i++) {
+                for (int[] side : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                    int x = d[0] + side[0], z = d[2] + side[1], beside = floor.top(x, z);
+                    Cell at = new Cell(x, d[1] - i, z);
+                    if (beside == Floor.NONE || beside <= at.y || !known.add(at)) continue;
+                    out.add(new Change(at, pick(look.bands.get(d[4]).walls, chance(x, z, 20 + i, seed)), 45 * i, 0, 0, 0));
+                    when.add(when.get(d[5]));
                 }
             }
         }

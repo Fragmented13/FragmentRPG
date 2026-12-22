@@ -166,7 +166,7 @@ final class Checks {
             case StageCheck.N -> StageCheck.run(r, arg, more);
             case PageCheck.N -> PageCheck.run(r, store, ref);
             case STAGE -> stage(r, store, ref, arg, more);
-            default -> "The checks are 1 to 11 (12 and 13 are not built), 14, 16 to 23, 25 and 30.";
+            default -> "The checks are 1 to 11 (12 and 13 are not built), 14, 16 to 23, 25, 26 and 30.";
         };
     }
 
@@ -2155,7 +2155,8 @@ final class Checks {
                 + "21 <role> <clip> [clip ...]: a held creature of that role plays each of the game's clips named, 2.5 s apart, its name over it "
                 + "(a set of the model, as Threaten or HurtHeavy, or Set:Clip of an item set, as Skeleton_Bow:ShootCharging); "
                 + "22 [a class | a name | band]: the band's people side by side, each beat of a fight in turn, its clip over their heads; 23 ground [word] | worn [word] | mote [word]: the stage's parts without a fight, each named: what the ground can be shown as, what a body can wear, what flies from body to body; "
-                + "25 [brute | chieftain] [enters | told | half | falls | won | lost | opens ...]: a boss's moments one after another, nothing fought"
+                + "25 [brute | chieftain] [enters | told | half | falls | won | lost | opens ...]: a boss's moments one after another, nothing fought; "
+                + "26 <an evolution | a spell | a class | all>: the evolutions one after another, each in a short take on enemies that stand there for it"
                 + PageCheck.ABOUT;
     }
 

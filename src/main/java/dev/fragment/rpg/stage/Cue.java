@@ -74,6 +74,9 @@ import dev.fragment.rpg.rules.Unit;
  * </ul>
  */
 public final class Cue {
+    /** In the asset of a PLATE shield or keyword cue: a form shows it by a look of its own, so nothing plain is worn for it. */
+    public static final String OWN = "own";
+
     public enum Kind { CAMERA, CLIP, MOVE, EFFECT, TINT, SOUND, NUMBER, HOLD, MARK, PLATE, PANEL, GROUND, WORN, MOTE, SCENE, SHOT, BODY, GUEST, LINK, SKY }
 
     /** Milliseconds from the start of the segment. */
@@ -156,8 +159,8 @@ public final class Cue {
     }
 
     /** Something that flies whole from one body to another: see SHOT. */
-    public static Cue shot(int at, String look, String way, Unit from, Unit to, double size, int ms) {
-        return new Cue(at, Kind.SHOT, way, from, to, ms, Double.NaN, size, look, null, null);
+    public static Cue shot(int at, String look, String way, Unit from, Unit to, double size, int ms, int nth) {
+        return new Cue(at, Kind.SHOT, way, from, to, ms, nth > 0 ? nth : Double.NaN, size, look, null, null);
     }
 
     /** How a body looks from here on, under a key: see BODY. */
@@ -168,6 +171,11 @@ public final class Cue {
     /** Somebody beside the band: see GUEST. */
     public static Cue guest(int at, String what, String key, String look, String where, Unit by, Unit other, double count) {
         return new Cue(at, Kind.GUEST, what, by, other, 0, Double.NaN, count, look, key, where);
+    }
+
+    /** Whoever stands beside the band under a key strikes one of the enemies: its blow meets it ms after this. */
+    public static Cue strikes(int at, String key, String look, String where, Unit by, Unit whom, int ms) {
+        return new Cue(at, Kind.GUEST, "strikes", by, whom, ms, Double.NaN, Double.NaN, look, key, where);
     }
 
     /** A line that stays between two bodies: see LINK. look null: it goes. */
@@ -183,6 +191,12 @@ public final class Cue {
     /** The dice of a throw: see PANEL dice. */
     public static Cue dice(int at, Unit over, String name, DiceShow show, int ms) {
         return new Cue(at, Kind.PANEL, "dice", over, null, ms, Double.NaN, Double.NaN, name, null, show.write());
+    }
+
+    /** A PANEL dice cue as a roll's: its dice in words ({@link DiceShow#plain}), for a ribbon that has no picture of them. */
+    public Cue said() {
+        DiceShow d = DiceShow.read(word);
+        return new Cue(at, Kind.PANEL, "roll", unit, null, lasts, Double.NaN, Double.NaN, text, null, d == null ? null : d.plain());
     }
 
     /**
