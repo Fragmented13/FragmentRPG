@@ -4606,8 +4606,8 @@ def support_worth(u, s, party, foes, inc=None, one=None):
             v = others * 0.7 if u.taunt == 0 else 0.0
         if s["jeer"]:
             v += 0.3 * sum(one.values())
+        p = 0.9 if isinstance(s["shut"], (int, list, tuple)) else 0.5 + 0.12 * (s["shut_dice"] + own(u, "WALL_DICE") - 1)
         if s["shut"] is not None and not any(th.kind == "shut" for th in u.things):
-            p = 0.9 if isinstance(s["shut"], (int, list, tuple)) else 0.5 + 0.12 * (s["shut_dice"] + own(u, "WALL_DICE") - 1)
             if s["shut_who"] == "band":
                 v += p * sum(inc[id(x)] * (1.8 if doomed(x) else 1.0) for x in allies)
             elif s["stance"] == "behind_me" or s["taunts"]:

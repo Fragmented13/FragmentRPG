@@ -2287,6 +2287,22 @@ def content_checks(classes):
     refused("a knot of a card there is not", lambda d: d["knots"][0].update(needs=["Nothing"]))
 
 
+def whole_runs(n=20):
+    """Whole runs with growth on, each offer, form, card and fight as it falls: nothing a hero comes by stops the rules."""
+    for kind in ("coop", "solo", "Tank+Warrior+Ranger+Healer"):
+        rng, ends = M.Rng(5), []
+        name = M.written_party(kind) if "+" in kind else kind
+        for i in range(n):
+            try:
+                ends.append(M.run(name, rng, 2)["cleared"] >= 0)
+            except Exception as e:                      # noqa: BLE001
+                import traceback
+                at = traceback.extract_tb(e.__traceback__)[-1]
+                ends.append("run %d: %r in %s, line %d" % (i + 1, e, at.name, at.lineno))
+                break
+        eq("%d whole runs of %s are played to their end" % (n, kind), ends, [True] * n)
+
+
 def run(word=None):
     """Plays every check whose name has the word; (how many held, the lines of those that did not)."""
     was = dict(M.D)
@@ -2309,6 +2325,8 @@ def run(word=None):
                     FAILED[i] = fn.__name__ + ": " + FAILED[i]
         if word is None:
             content_checks({x["cls"] for x in G.DATA["forms"]})
+        if word is None or word in "whole_runs":
+            whole_runs()
     finally:
         M.D.clear()
         M.D.update(was)
