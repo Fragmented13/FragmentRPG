@@ -567,7 +567,7 @@ final class Sites {
             }
             BlockSelection b = new BlockSelection();
             Holder<ChunkStore> own = now.getBlockEntity();
-            b.addBlockAtWorldPos(x, y, z, BlockType.getAssetMap().getIndex(now.getId()), c.turn(x, y, z), 0, 0, own == null ? null : own.clone());
+            b.addBlockAtWorldPos(x, y, z, BlockType.getAssetMap().getIndex(now.getId()), c.turned(x, y, z), 0, 0, own == null ? null : own.clone());
             b.tryFixFiller(true);
             BlockSelection before = b.place(null, r.world(), null, null);
             Dressed d = of(r, site);
