@@ -751,6 +751,13 @@ def covered(u, s, sets, melee):
     return [g for g in out if g] or sets
 
 
+def past(u, pool):
+    """Of the bodies a member's blade goes on to by itself (a splash, a swing through), whom it reaches: the Tentacle in the way stops
+    it. A thread binds whom a hero aims at, not what his blow does then."""
+    way = in_the_way(u.opp) if u.side == 0 else []
+    return [x for x in pool if x in way] if way else pool
+
+
 # ---- the die
 
 def crowded(u):

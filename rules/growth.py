@@ -714,6 +714,18 @@ def standing(u):
     return u.at or u.rank
 
 
+def row(u):
+    """The rank a body belongs to, for what is laid under it or named after it: (FOES) one loose among the band or under the
+    ground has its own still."""
+    return u.rank if u.at in ("among", "under") else standing(u)
+
+
+def above(u):
+    """The living bodies of the other side that something of u's can land on: (FOES) nobody under the ground while another stands."""
+    live = [e for e in u.opp if e.hp > 0]
+    return [e for e in live if M.F.stands(e)] if D["FOES"] and u.side == 0 else live
+
+
 def front_holds(u):
     """Does another living body of u's side stand in the front rank?"""
     return any(x is not u and x.hp > 0 and (x.at or x.rank) == "front" for x in u.team)
@@ -1401,7 +1413,7 @@ def lucky(att, kept, c, f):
 
 
 def lucky_bolt(h, face, f):
-    live = [e for e in h.opp if e.hp > 0]
+    live = above(h)
     if h.hp <= 0 or not live:
         return
     f.say("    %s's lucky number: a free bolt" % h.name)
@@ -1481,16 +1493,22 @@ def targets_at(u, s, place):
     """Whom a roll of this move reaches at a place now. A body that has fallen, or that the move cannot reach any more, gives
     its place to the next in ring order that it can; a rank that has emptied, to whoever is left. [] if nobody."""
     kind, x = place
-    live = [e for e in u.opp if e.hp > 0]
-    if not live or kind == "all":
+    live = above(u)
+    if not live:
         return live
-    if kind == "rank":
-        return [e for e in live if standing(e) == x] or live
+    if kind != "body":                  # (FOES) of everyone or a rank, whom a trick lets a member's move cover
+        out = live if kind == "all" else [e for e in live if standing(e) == x] or live
+        return M.F.covered(u, s, [out], M.reach(u, s) == "melee")[0] if D["FOES"] else out
     pool = M.cands(u, s, u.opp)
     t = x if x in pool else (ring(x, pool) or [None])[0]
     if t is None:
         return []
-    return [t] + (M.behind(t) if s["area"] == "line" else [])
+    return [t] + (past(u, s, M.behind(t)) if s["area"] == "line" else [])
+
+
+def past(u, s, pool):
+    """Of the bodies a blow goes on to by itself, those it can reach: (FOES) a blade nobody behind a Tentacle in the way."""
+    return M.F.past(u, pool) if D["FOES"] and pool and M.reach(u, s) == "melee" else pool
 
 
 def splashed(u, s, tg, j=0):
@@ -1499,7 +1517,7 @@ def splashed(u, s, tg, j=0):
     if not s["splash"]:
         return []
     t, to = tg[0], s["splash_to"]
-    rest = ring(t, [e for e in u.opp if e.hp > 0 and e not in tg])
+    rest = ring(t, past(u, s, [e for e in above(u) if e not in tg]))
     if to in ("beside", "rank"):
         rest = [e for e in rest if standing(e) == standing(t)]
     elif to == "other":
@@ -1518,7 +1536,7 @@ def next_place(u, s, place, i):
     """Where the i-th cast more of an extra goes: another body in ring order from the first (round again when there are
     fewer), the other rank (the same one when nobody stands there), or everyone again. None: nobody is left."""
     kind, x = place
-    live = [e for e in u.opp if e.hp > 0]
+    live = above(u)
     if not live:
         return None
     if kind == "body" and s["splash"] and s["splash_to"] == "rank":    # it strikes whole ranks: the other one
@@ -1555,7 +1573,7 @@ def throw(u, s, place, c, f):
     ground it leaves; a second move cast with it; what stays; its stance; its aftershock."""
     c.place = place
     first = targets_at(u, s, place)
-    rank = standing(first[0]) if first and place[0] != "all" else None
+    rank = row(first[0]) if first and place[0] != "all" else None
     moment(u, s, "cast", c, f)
     if s["against"] == "die":
         tg = targets_at(u, s, place)
@@ -1623,7 +1641,7 @@ def spins(u, s, c, f):
     and two enemies stand."""
     src = s["form"] or s["name"]
     for _ in range(int(s["spin"]) - 1):
-        live = [e for e in u.opp if e.hp > 0]
+        live = targets_at(u, s, ("all", None))
         if not live or u.hp <= 0:
             return
         n = M.d20(f.rng)
@@ -1763,7 +1781,7 @@ def lands(u, th, f):
 
 def dive(u, s, t, f, src):
     """What sat on a body that fell dives on the next in ring order: the same blow in full, a new die, free."""
-    rg = ring(t, [e for e in u.opp if e.hp > 0])
+    rg = ring(t, above(u))
     if u.hp <= 0 or not rg:
         return
     f.count("dive")
@@ -1774,9 +1792,9 @@ def dive(u, s, t, f, src):
 
 def then(u, s, f):
     """The second move cast with this one: on every enemy, one roll."""
-    live = [e for e in u.opp if e.hp > 0]
+    x = plain_move(s["form"] or s["name"], stat="magic", target="all", area="both", **{k: v for k, v in s["then"].items() if k != "stat"})
+    live = targets_at(u, x, ("all", None))
     if u.hp > 0 and live:
-        x = plain_move(s["form"] or s["name"], stat="magic", target="all", area="both", **{k: v for k, v in s["then"].items() if k != "stat"})
         roll(u, x, live, 1.0, Cast(u, x, True), f)
 
 
@@ -2058,7 +2076,7 @@ def whom(u, d, b, f):
     if who == "threatened":
         inc = M.incoming(u.team, u.opp, u)[0]
         return sorted((p for p in live if p is not u), key=lambda p: (-inc[id(p)] / p.max_hp, p.slot))[:n]
-    foes = [e for e in u.opp if e.hp > 0]
+    foes = above(u)
     if who == "all":
         return foes
     if who == "burning":
@@ -2171,7 +2189,8 @@ def _carry(u, t, d, b, f, src):
     """What is left of a killing blow strikes every other body of that rank for the whole rest, with no roll; nobody there:
     every body of the rank behind. Whoever the rest fells sends nothing on."""
     left = b.dmg - b.took - b.lost
-    rest = [e for e in t.team if e.hp > 0 and standing(e) == standing(t)] or [e for e in t.team if e.hp > 0]
+    live = above(u)
+    rest = [e for e in live if standing(e) == standing(t)] or live
     if left >= 1 and rest:
         f.count("carried")
         for e in rest:
@@ -2237,7 +2256,7 @@ def _strike(u, p, d, b, f, src):
 def _burst_out(u, t, d, b, f, src):
     """A blow on every enemy, one roll, x of Power."""
     s = plain_move(src, mult=d["x"], target="all", area="both", reach="thrown")
-    f.todo.append(lambda: u.hp > 0 and any(e.hp > 0 for e in u.opp) and roll(u, s, [e for e in u.opp if e.hp > 0], 1.0, Cast(u, s, True), f))
+    f.todo.append(lambda: u.hp > 0 and any(e.hp > 0 for e in u.opp) and roll(u, s, above(u), 1.0, Cast(u, s, True), f))
 
 
 @verb("rockfall", "x")
@@ -2393,7 +2412,7 @@ def _link(u, t, d, b, f, src):
 def _shaft(u, t, d, b, f, src):
     """The shaft stays in the target: another hero's next hit on it, or else her next turn, calls lightning on its rank."""
     if t is not None and t in b.cast.landed:
-        lay(u, Thing("shaft", u, 1, src, body=t, x=d["x"], rank=standing(t)), f)
+        lay(u, Thing("shaft", u, 1, src, body=t, x=d["x"], rank=row(t)), f)
         f.tell(u, src, "the shaft stays in %s" % t.name)
 
 
@@ -2890,11 +2909,11 @@ def last_straw_heals(u):
 def lightning(th, f):
     """Lightning on the rank a shaft stands in: x of her Power, storm, one roll read against Ward as a spell."""
     u = th.by
-    live = [e for e in u.opp if e.hp > 0]
+    live = above(u)
     if u.hp <= 0 or not live:
         return
     f.count("lightning")
-    f.tell(u, th.src, "lightning on the %s rank" % (standing(th.body) if th.body.hp > 0 else th.rank))
+    f.tell(u, th.src, "lightning on the %s rank" % (row(th.body) if th.body.hp > 0 else th.rank))
     r = standing(th.body) if th.body.hp > 0 else th.rank
     s = plain_move(th.src, mult=th.x * u.power / u.magic, stat="magic", element="storm", target="all", area="rank")
     roll(u, s, [e for e in live if standing(e) == r] or live, 1.0, Cast(u, s, True), f)
@@ -3033,7 +3052,7 @@ def echo_more(att, skl, out, did, c, f):
     o = next((o for o in out if o[1] > MISS), None)
     if o is None:
         return
-    rest = [e for e in ring(o[0], [e for e in att.opp if e.hp > 0]) if e not in c.landed]
+    rest = [e for e in ring(o[0], above(att)) if e not in c.landed]
     if rest:
         n = max(1, int(did.get(id(o[0]), o[2]) * echo_share(att) + 0.5))
         lower(rest[0], n, att, f)
@@ -3490,7 +3509,7 @@ def on_its_way(e, skl, tg, f):
         f.tell(w["by"], w["src"], "%s strikes with bare hands" % e.name)
     if "turncoat" in e.worn:
         w = e.worn.pop("turncoat")
-        own_ = [x for x in e.team if x.hp > 0 and x is not e]
+        own_ = [x for x in e.team if x.hp > 0 and x is not e and not (D["FOES"] and x.at == "under")]
         near = [x for x in own_ if standing(x) == standing(e)] or own_ or [e]
         f.count("turned")
         t = near if skl["target"] == "all" else [min(near, key=lambda x: (x.hp / float(x.max_hp), x.slot))]
@@ -3855,7 +3874,7 @@ def throw_potion(u, party, foes, state, f):
         return False
     low = [p for p in party if 0 < p.hp < K["QUICK_BELOW"] * p.max_hp and p is not u]
     s = plain_move("Potion", stat="magic", element="light", mult=K["POTION"] * u.max_hp / u.magic / u.out)
-    prey = [e for e in foes if e.hp > 0 and w >= 2 and M.blow(u, e, s)[1] >= 0.5]
+    prey = [e for e in M.cands(u, s, foes) if e.hp > 0 and w >= 2 and M.blow(u, e, s)[1] >= 0.5]
     if not low and not prey:
         return False
     u.gn["threw"] = True
@@ -3971,7 +3990,7 @@ def play_support(u, s, tgt, f, paid=0.0):
         f.say("  %s %s" % (u.name, src))
         for p in allies if k == "rally" and s["mult"] and not s["leaves"] else ():
             wear(p, "lent", int(s["turns"]) + (p is not u), u, src, x=int(s["mult"]))
-        for e in ([e for e in u.opp if e.hp > 0] if k == "provoke" else ()):
+        for e in (above(u) if k == "provoke" else ()):
             if e.big:
                 goaded_by_all(u, s, f)
             else:
@@ -4029,8 +4048,8 @@ def heals(u, s, tgt, f):
             side = tgt[0].side
             for th in things(u.team, "ground", s["ground"]):
                 ends(th)
-            lay(u, Thing("ground", u, int(s["ground_t"]), src, name=s["ground"], rank=standing(tgt[0]), x=s["ground_x"], who=side), f)
-            f.tell(u, src, "%s on %s %s rank" % (s["ground"], "your" if side == 0 else "their", standing(tgt[0])))
+            lay(u, Thing("ground", u, int(s["ground_t"]), src, name=s["ground"], rank=row(tgt[0]), x=s["ground_x"], who=side), f)
+            f.tell(u, src, "%s on %s %s rank" % (s["ground"], "your" if side == 0 else "their", row(tgt[0])))
         if s["even"]:
             x = was / float(sum(p.max_hp for p in band))
             f.count("evened")
@@ -4046,7 +4065,7 @@ def heals(u, s, tgt, f):
             ends(min(mine, key=lambda th: th.turns))
         lay(u, Thing("cast", u, int(s["lasts"]), src, s=dict(s, lasts=0, mult=s["mult"] * s["lasts_x"], _at={}), n=0), f)
     f.say("  %s %s" % (u.name, src))
-    live = [e for e in u.opp if e.hp > 0]
+    live = above(u)
     if s["then"] and live:
         then(u, s, f)
     n = (sum(p.hp for p in band) - was) * s["sears"]
@@ -4090,7 +4109,7 @@ def mark_on(u, s, tgt, f):
             e.quarry = 0
     set_mark(u, tgt, int(s["turns"]), s["mark"], s["form"] or s["name"], f)
     if own(u, "MARK_COUNT") >= 2:
-        rest = ring(tgt, [e for e in u.opp if e.hp > 0 and e is not tgt])
+        rest = ring(tgt, [e for e in above(u) if e is not tgt])
         near = [e for e in rest if standing(e) == standing(tgt)][:1] or sorted(rest, key=lambda e: (-e.hp, e.slot))[:1]
         for e in near:
             set_mark(u, e, int(s["turns"]), s["mark"], s["form"] or s["name"], f)
@@ -4410,7 +4429,7 @@ def worth_at(u, e, s, share, wake):
 def attack_worth(u, s, place, per):
     """What a whole use of an attack is worth at a place: its rolls, extras, passes, spins and splash, its rows, what it leaves
     and how late it lands. per(e, share) gives one blow's worth."""
-    live = [e for e in u.opp if e.hp > 0]
+    live = above(u)
     n = max(1, int(s["dice"]))
     v = 0.0
     for i, sh in enumerate((1.0,) + (tuple(s["extra"]) if n == 1 else ())):
@@ -4450,7 +4469,7 @@ def attack_worth(u, s, place, per):
     if s["swell"] and s["swell"]["by"] == "hits":
         v *= 1.0 + s["swell"]["x"] * min(s["swell"]["max"], 0.7 * sum(1 for p in u.team if p.hp > 0))
     if s["ground"]:
-        r = standing(place[1]) if place[0] == "body" else place[1]
+        r = row(place[1]) if place[0] == "body" else place[1]
         on = [e for e in live if r is None or s["ground_both"] or standing(e) == r]
         v += 0.8 * s["ground_t"] * sum(min(e.hp, s["ground_x"] * u.magic * u.out) if s["ground"] == "fire" else
                                        (s["ground_x"] / 20.0 if s["ground"] == "ice" else 0.1) * turn_worth(e) for e in on)
