@@ -12,7 +12,7 @@ the tricks, one a creature, by the id its creature names. A trick is seen before
   among      Fen Stalker: leaps among the back rank and stays; shots and spells from there keep the lower die; a hit drives it out
   line       Mosshorn: a told run down a front hero and the one behind; if the front one guards it crashes and loses a turn
   spores     Root Spirit: a cloud on one rank for two of its turns; no mana comes in there; fire or storm clears it
-  fed        Hedera: each Root Spirit gives her health as her turn starts, unless she burns; she calls more
+  fed        Hedera: each Root Spirit gives her health as her turn starts, three times, unless she burns; she calls more
   kneel      Trork Chieftain: at half health on his knees till each of the band has had a turn, every hit a crit; then Bloodrage
   nerve      Goblin Scrapper: when another falls it cowers for its next turn, once a fight; hurt, it is up again
   loot       Goblin Thief: takes a potion (or a hero's mana) and is gone two turns later; felled in time it gives it back, and more
@@ -61,17 +61,18 @@ KINDS = ("attack", "kneel", "chants", "rest", "spores", "sprout", "rise", "pack"
          "drift", "call", "reach")
 MOVE_FIELDS = ("id", "kind", "stat", "mult", "target", "reach", "element", "area", "leap", "omen", "wind", "brace", "kw", "turns",
                "firm", "close")
-OWN = ("name", "land", "trick", "text", "then", "more", "old", "only", "w", "resolve", "armour", "ward", "rank", "speed", "hp", "dmg", "weak",
+OWN = ("name", "land", "trick", "moves", "text", "then", "more", "old", "only", "w", "resolve", "armour", "ward", "rank", "speed", "hp", "dmg", "weak",
        "resist", "undead", "rooted", "enrage", "n")
 DAYS = ("1", "2", "3", "mini", "boss")
 
 
 class State:
     """A trick's state on its creature."""
-    __slots__ = ("n", "on", "who", "left", "what", "read")
+    __slots__ = ("n", "on", "who", "left", "what", "read", "fed")
 
     def __init__(self):
         self.n, self.on, self.who, self.left, self.what = 0, False, None, 0, None
+        self.fed = 0                # a Root Spirit: how often its root has fed Hedera
         self.read = {}              # what its last roll read, by the member's slot: a degree, after every sidestep
 
 
@@ -148,6 +149,9 @@ def errors(data):
             if e not in ("fire", "ice", "earth", "storm", "light"):
                 err.append("%s: element %r" % (at, e))
         names.add(at)
+    whose = {m for x in data["creatures"] for m in x.get("moves", ())}
+    err.extend("nobody has the move %s" % x["id"] for x in data["moves"] if x["id"] not in whose)
+    err.extend("no move %s" % m for m in whose if m not in M.SK and all(m != x["id"] for x in data["moves"]))
     for x in data["moves"]:
         if set(x) - set(MOVE_FIELDS) or x.get("kind", "attack") not in KINDS or x["id"] in ids or x["id"] in M.SK:
             err.append("move %r" % x)
@@ -221,6 +225,8 @@ def fresh(u):
         s.left = int(nums(u)["turns"])
     elif u.trk == "stone":
         s.left = int(nums(u)["notches"])
+    elif u.trk == "fed":
+        s.left = int(nums(u)["grows"])
     return s
 
 
@@ -360,7 +366,7 @@ def _spirit(e, s, foes, rng):
 
 def _hedera(e, s, foes, rng):
     s.n += 1
-    if s.n > 1 and s.what != "Sprout" and standing(foes, "spores") < nums(e)["least"] and room_left(e.ring):
+    if s.n > 1 and s.left > 0 and s.what != "Sprout" and standing(foes, "spores") < nums(e)["least"] and room_left(e.ring):
         s.what = "Sprout"
     else:
         s.what = picks(rng, [("Thorn Rake", 2)] + ([("Shriek", 1)] if s.what != "Shriek" else []))
@@ -546,6 +552,7 @@ def begins(e, s, tgt, k, party, foes, rng, res):
             e.stag, e.steady = False, K["STEADY_TURNS"]
             ring.tell("sprout lost", e)
         else:
+            t.left -= 1
             join(ring, "Root Spirit", e, nums(e)["small"])
     elif k == "rise":
         t.n = 2
@@ -1034,9 +1041,12 @@ def turn_starts(u):
     elif u.trk == "fed" and u.burn_t == 0:
         n = int(nums(u)["feed"] * u.max_hp + 0.5)
         for x in u.team:
-            if x.hp > 0 and x.trk == "spores" and u.hp < u.max_hp:
+            if x.hp > 0 and x.trk == "spores" and u.hp < u.max_hp and x.tk.fed < nums(u)["times"]:
                 u.hp = min(u.max_hp, u.hp + n)
+                x.tk.fed += 1
                 u.ring.tell("fed", u, x, n=n, k=u.hp)
+                if x.tk.fed >= nums(u)["times"]:
+                    u.ring.tell("dry", x)
     elif u.trk == "stone" and t.on:
         t.on = False
         u.ring.tell("straightens", u)
@@ -1124,9 +1134,9 @@ def more(u, f, s, c):
     elif k == "spores":
         h = next((x for x in f.team if x.trk == "fed" and x.hp > 0), None)
         if h is not None:
-            v += kill * 2.0 * nums(h)["feed"] * h.max_hp
+            v += kill * (nums(h)["times"] - t.fed) * nums(h)["feed"] * h.max_hp
     elif k == "fed" and s["kw"] == "burn":
-        v += lands * 0.5 * nums(f)["feed"] * f.max_hp * standing(f.team, "spores")
+        v += lands * 0.5 * nums(f)["feed"] * f.max_hp * sum(x.hp > 0 and x.trk == "spores" and x.tk.fed < nums(f)["times"] for x in f.team)
     elif k == "stone":
         if t.on:
             v += hit * 0.8 * strength(u)
