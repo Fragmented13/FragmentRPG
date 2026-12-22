@@ -670,7 +670,10 @@ class UiMarkupTest {
                     road.pick(l.options().indexOf(sim.leave(r, l)));
                 }
                 case CARDS -> road.pick(r.growthOffer() != null ? sim.card(r, r.growthOffer()) : sim.card(r, r.cardOffer()));
-                case EVOLVE -> road.pick(r.evolving() != null || sim.evolve(r, r.evolution()) ? 0 : 1);     // (growth: a spell, then its form)
+                case EVOLVE -> {        // (growth: a spell and its form are one question; the spell alone, picked again and again, would never end)
+                    if (r.evolving() != null) assertNull(dev.fragment.rpg.stage.SaveScenes.form(road, sim));
+                    else road.pick(sim.evolve(r, r.evolution()) ? 0 : 1);
+                }
                 default -> { }
             }
         }
