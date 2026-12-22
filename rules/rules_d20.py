@@ -251,6 +251,8 @@ D = dict(
     CRIT_FACES=3,       # points of Luck (0: no), by this many faces at the most (17 to 20)
     COVER=2,            # more Armour for a back-rank target against arrows, while its front holds
     AIM_BACK=1,         # 1: an enemy with range aims at the back rank; 0: at anyone, by its move's own aim
+    WOUNDS=0,           # 1: what an enemy's told blow takes of a member's health is a deep wound: it cannot be mended before the
+                        # fight is over (Dec 22). A share: 0.5 is half of it; 0: none
     AIM_SPREAD=0,       # 1: no enemy goes at the same member twice running while another its move can reach stands (Dec 22, after
                         # Angel's play: an archer had the Mage down in two shots). Taunt, a goad and a trick's own aim still win
     RIDER=5,            # a blade's rider lands when the roll meets the target's Ward and this much more: at 5 (the
@@ -514,6 +516,9 @@ D = dict(
         FOOD_START=1, FOOD_MINI=1, FOOD_BOSS=1,
         FOE=1.0, FOE1=0.85, FOE2=1.2, FOE3=1.8,         # the enemies' blows on a journey: one factor for all, and each land's own beside it
         FOEHP=1.0, FOEHP1=1.0, FOEHP2=1.0, FOEHP3=1.0,  # ... and their health, the same way (Dec 22)
+        # what each hero of the band adds to both (a share, on top of SEAT_W's): a band without a Tank meets smaller blows ...
+        FOE_Tank=0.0, FOE_Warrior=0.0, FOE_Mage=0.0, FOE_Healer=0.0, FOE_Ranger=0.0, FOE_Skald=0.0,
+        FOEHP_Tank=0.0, FOEHP_Warrior=0.0, FOEHP_Mage=0.0, FOEHP_Healer=0.0, FOEHP_Ranger=0.0, FOEHP_Skald=0.0,
         SCATTER=0, SCATTER_PAY=0.5,     # a weak pack met unseen scatters: SCATTER is how weak (0: none does), its pay
         # the night
         DUSK=0.5, LATE=0.25, SLEEP=1.0, SLEEP_FLIP=1, COOK=0.2, TALK=1, DIE=1, FEAST=1.0,
@@ -980,12 +985,13 @@ class Unit(R0.Unit):
         self.base_mana, self.base_flips, self.base_cp = self.max_mana, self.flips_max, self.cp_max
         self.base_armour, self.base_ward, self.base_hp, self.base_sides = self.armour, self.wardn, self.max_hp, self.sides_max
 
+    wound = 0                               # (WOUNDS) health that nothing mends before the fight is over
     aimed = None                            # (AIM_SPREAD) an enemy's: whom its last move on one member went at
     hpx = 1.0                               # (ROAD) the journey's factor on this enemy's health, for whoever joins it
 
     def reset(self):
         R0.Unit.reset(self)
-        self.aimed = None
+        self.aimed, self.wound = None, 0
         self.smote = self.dawn = False      # the Crusader's smite used this fight; the Dawn Priest's two dice owed
         self.jug, self.fate, self.steps, self.blows, self.lowest = 0, None, 0, 0, 1.0    # the Juggernaut's d4s owed; a
         # die the Seer placed on this unit's next roll; Step Ins fired, blows taken and the lowest share of health this fight
@@ -1188,11 +1194,16 @@ def vigil_amount(h):
     return int(h.magic * b * mul + 0.5)
 
 
+def top(p):
+    """How far p can be mended now: its health, less its deep wounds."""
+    return p.max_hp - p.wound
+
+
 def mend(h, p, amt, overheal=0):
     """h mends p by amt. With h's OVERHEAL_SHIELD (or a skill's overheal, the larger holds) what heals past full is a
     shield, up to that share of p's health."""
-    over = p.hp + amt - p.max_hp
-    p.hp = min(p.max_hp, p.hp + amt)
+    over = p.hp + amt - top(p)
+    p.hp = min(top(p), p.hp + amt)
     o = max(param(h, "OVERHEAL_SHIELD"), overheal) if overheal else param(h, "OVERHEAL_SHIELD")
     if o and over > 0:
         p.shield, p.shield_t = max(p.shield, min(float(over), o * p.max_hp)), max(p.shield_t, 2)
@@ -1299,7 +1310,7 @@ def aims_back(e):
 
 def most_hurt(team):
     live = [p for p in team if p.hp > 0]
-    return min(live, key=lambda p: (p.hp / float(p.max_hp), p.slot)) if live else None
+    return min(live, key=lambda p: (p.hp / float(top(p)), p.slot)) if live else None
 
 
 def lay(u, tgt, st, turns):
@@ -2491,6 +2502,8 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False, cast=None
                 deal(tgt, dmg, att)
             else:
                 G.land(tgt, dmg, att, gb, gf)
+            if D["WOUNDS"] and skl["omen"] and att.side == 1 and tgt.side == 0 and 0 < tgt.hp < was_hp:     # a deep wound
+                tgt.wound = min(tgt.max_hp - tgt.hp, tgt.wound + int(D["WOUNDS"] * (was_hp - tgt.hp) + 0.5))
             if tgt.side == 1 and tgt.hp > 0 and not follow:      # Follow Shot: a foe left under FOLLOW_AT of its health
                 for r in tgt.opp:
                     fa = param(r, "FOLLOW_AT")
@@ -3345,7 +3358,7 @@ def choose_action(u, party, foes, state, worth_only=False):
             amt = u.magic * b * mul * mend_more(u)
 
             def worth_heal(p):
-                return min(amt, p.max_hp - p.hp) * (2.5 if doomed(p) else 1.2 if p.hp < 0.5 * p.max_hp else 0.5)
+                return min(amt, top(p) - p.hp) * (2.5 if doomed(p) else 1.2 if p.hp < 0.5 * p.max_hp else 0.5)
             if s["target"] == "allies":
                 v = sum(worth_heal(p) for p in allies)
             else:
@@ -3402,7 +3415,7 @@ def choose_action(u, party, foes, state, worth_only=False):
                 v += two - plain
         elif k == "revive":
             v = sum(0.6 * p.max_hp for p in party if p.hp <= 0) + sum(
-                min(u.magic * sparts(u, s, "mult")[0] * sparts(u, s, "mult")[1] * mend_more(u), p.max_hp - p.hp) * 0.8
+                min(u.magic * sparts(u, s, "mult")[0] * sparts(u, s, "mult")[1] * mend_more(u), top(p) - p.hp) * 0.8
                 for p in allies)
         if cost_of(u, s) <= u.mana:     # (C5) a shot Chain of Kills makes free is within reach, and she knows it
             if s["name"] == "Strike":
@@ -3500,15 +3513,15 @@ def act(u, party, foes, rng, state, log, res, again=False):
             u.grit_free = True              # a card's knot: once a fight, Grit under a third costs no use
         else:
             u.cp_uses -= 1
-        u.hp = min(u.max_hp, u.hp + int(param(u, "GRIT") * u.max_hp + 0.5))
+        u.hp = min(top(u), u.hp + int(param(u, "GRIT") * u.max_hp + 0.5))
         res["power"]["Grit"] += 1
         log and log("  %s: Grit (%d)" % (u.name, u.hp))
         if grown:
             G.powered(u, G.field(u, rng, log, res))
-    if not quick and state["potions"] > 0 and u.hp < K["QUICK_BELOW"] * u.max_hp:
+    if not quick and state["potions"] > 0 and u.hp < K["QUICK_BELOW"] * u.max_hp and top(u) - u.hp >= 0.5 * K["POTION"] * u.max_hp:
         quick = True
         state["potions"] -= 1           # a quick sip before the action, once a turn
-        u.hp = min(u.max_hp, u.hp + int(K["POTION"] * u.max_hp + 0.5))
+        u.hp = min(top(u), u.hp + int(K["POTION"] * u.max_hp + 0.5))
         log and log("  %s drinks a potion (%d)" % (u.name, u.hp))
     if not quick and u.cp == "Draw Deep" and u.cp_uses > 0 and D["DRAW"] > 0 and u.mana < param(u, "DRAW_BELOW") * u.max_mana:
         u.cp_uses -= 1
@@ -3574,7 +3587,7 @@ def act(u, party, foes, rng, state, log, res, again=False):
             if k == "revive":
                 for p in party:
                     if p.hp <= 0:
-                        p.hp = int(0.3 * p.max_hp + 0.5)
+                        p.wound, p.hp = 0, int(0.3 * p.max_hp + 0.5)
                 allies = [p for p in party if p.hp > 0]
             for p in (allies if s["target"] == "allies" else [tgt]):
                 mend(u, p, amt, s["overheal"])
@@ -3683,7 +3696,7 @@ def raise_up(p, party, log, res):
                 and (h.vigils > 0 or not param(h, "RAISE_USES"))):
             h.raised = True
             h.vigils -= 1
-            p.hp = max(1, int(param(h, "RAISE") * p.max_hp + 0.5))
+            p.wound, p.hp = 0, max(1, int(param(h, "RAISE") * p.max_hp + 0.5))
             res["re"]["raise"] += 1
             log and log("  %s: %s stands back up (%d)" % (h.name, p.name, p.hp))
             return

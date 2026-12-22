@@ -58,7 +58,9 @@ HELD.update(EV_RECENT=0.25, HELP_DIE=4, EV_STATUS_TURNS=2)
 HELD.update(FOES=0)
 # an enemy that spreads its blows, and the journey's factor on its enemies' health (Dec 22): the model's alone until Java has them
 HELD.update(AIM_SPREAD=0)
-RD_HELD = dict(FOEHP=1.0, FOEHP1=1.0, FOEHP2=1.0, FOEHP3=1.0)
+RD_HELD = dict(FOEHP=1.0, FOEHP1=1.0, FOEHP2=1.0, FOEHP3=1.0, **{"%s_%s" % (k, c): 0.0 for k in ("FOE", "FOEHP") for c in (
+    "Tank", "Warrior", "Mage", "Healer", "Ranger", "Skald")})
+HELD.update(WOUNDS=0)
 assert M.D["DOORS"] in (0, 1), "the Java rules play today's doors (DOORS 1) or none; DOORS=2 is the model's alone"
 # numbers that only those switches read (START: a hero starts a run in a style; the Java rules take that from the
 # game, Run.startIn, and not from rules.json)
