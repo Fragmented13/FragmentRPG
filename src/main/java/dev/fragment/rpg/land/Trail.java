@@ -14,8 +14,8 @@ import java.util.Set;
  * seed give the same road.
  */
 public final class Trail {
-    /** What a clearing must be: how far from the one before it, how many level blocks from its middle to its edge, whether the one before should see it, and whether a fight may be fought there. */
-    public record Wish(double min, double max, int half, boolean seen, boolean fought) { }
+    /** What a clearing must be: how far from the one before it, how many level blocks from its middle to its edge, how high something stands there that the one before should see (0: nothing), and whether a fight may be fought there. */
+    public record Wish(double min, double max, int half, int tall, boolean fought) { }
 
     /** The clearings of LAND a fork leads to: the road before each is longer, with room for four ways to part and to meet again. */
     public static final List<Integer> FORKS = List.of(2, 6, 11);
@@ -50,7 +50,7 @@ public final class Trail {
         List<Wish> w = new ArrayList<>();
         for (int i = 0; i < LEAST.length; i++) {
             boolean camp = CAMPS.contains(i), fork = FORKS.contains(i);
-            w.add(new Wish(LEAST[i], i == 0 ? 0 : LEAST[i] + (camp ? 12 : 18), i == LEAST.length - 1 ? 12 : camp ? 11 : 10, i > 0 && !camp && !fork, i > 0 && !camp));
+            w.add(new Wish(LEAST[i], i == 0 ? 0 : LEAST[i] + (camp ? 12 : 18), i == LEAST.length - 1 ? 12 : camp ? 11 : 10, i == 0 || fork ? 0 : camp ? 22 : 9, i > 0 && !camp));
         }
         return List.copyOf(w);
     }
@@ -237,6 +237,7 @@ public final class Trail {
                 wear(l);
             }
         }
+        for (int leg = first; leg < legs.size(); leg++) for (int road = 0; way(leg, road) != null; road++) Shaper.banks(plan, way(leg, road).way());
         for (int i = done; i < stops.size(); i++) if (fought(i)) Shaper.slope(plan, stops.get(i));
     }
 

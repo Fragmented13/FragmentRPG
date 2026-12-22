@@ -35,6 +35,8 @@ final class Kept implements Blocks, Dresser.Hands {
     final char[] cells;
     final byte[] turns;
     static final int FILL = 64;
+    /** Where the cell of its own lies of every other cell of a large block. */
+    private final Map<Integer, Integer> base = new HashMap<>();
 
     private final List<String> names = new ArrayList<>(List.of("", "water"));
     private final Map<String, Integer> ids = new HashMap<>(Map.of("", 0, "water", 1));
@@ -129,6 +131,16 @@ final class Kept implements Blocks, Dresser.Hands {
         return k;
     }
 
+    /** The cells and turns as they are, to go back to. */
+    Object[] now() {
+        return new Object[]{cells.clone(), turns.clone()};
+    }
+
+    void back(Object[] was) {
+        System.arraycopy(was[0], 0, cells, 0, cells.length);
+        System.arraycopy(was[1], 0, turns, 0, turns.length);
+    }
+
     boolean in(int x, int y, int z) {
         return x >= x0 && y >= y0 && z >= z0 && x < x0 + w && y < y0 + h && z < z0 + d;
     }
@@ -166,7 +178,7 @@ final class Kept implements Blocks, Dresser.Hands {
     public int index(String name) {
         Integer i = ids.get(name);
         if (i != null) return i;
-        Fact f = facts != null ? facts.get(name) : new Fact(byName(name), new double[]{0, 0, 0, 1, 1, 1});
+        Fact f = facts != null ? facts.get(name) : new Fact(byName(name), new double[]{0, 0, 0, 1, low(name) ? 0.2 : 1, 1});
         if (f == null) {
             ids.put(name, -1);
             return -1;
@@ -182,6 +194,10 @@ final class Kept implements Blocks, Dresser.Hands {
     private static boolean byName(String n) {
         String s = n.startsWith("*") ? n.substring(1) : n;
         return !s.startsWith("Plant_") && !s.startsWith("Rubble_") && !s.contains("Torch") && !s.contains("Flag") && !s.contains("Glow") && !s.contains("Glint") && !s.contains("Mist") && !s.contains("Smoke") && !s.contains("Plate") && !s.contains("Sticks");
+    }
+
+    private static boolean low(String n) {
+        return n.contains("_Bed") || n.contains("Sticks") || n.contains("Rail") || n.contains("Plate") || n.contains("Mug") || n.contains("Scroll") || n.contains("Fish");
     }
 
     @Override
@@ -203,8 +219,13 @@ final class Kept implements Blocks, Dresser.Hands {
         if (!in(x, y, z)) return null;
         int c = cells[i(x, y, z)], t = turns[i(x, y, z)];
         if (c <= 1 || bodies.get(c) == null) return null;
-        if ((t & FILL) != 0) return new double[]{0, 0, 0, 1, 1, 1};
         double[] b = turn(bodies.get(c), t & 3);
+        if ((t & FILL) != 0) {
+            Integer own = base.get(i(x, y, z));
+            if (own == null || cells[own] != c) return null;
+            int ox = own % w + x0 - x, oz = own / w % d + z0 - z, oy = own / w / d + y0 - y;
+            b = new double[]{b[0] + ox, b[1] + oy, b[2] + oz, b[3] + ox, b[4] + oy, b[5] + oz};
+        }
         return new double[]{Math.max(0, b[0]), Math.max(0, b[1]), Math.max(0, b[2]), Math.min(1, b[3]), Math.min(1, b[4]), Math.min(1, b[5])};
     }
 
@@ -237,6 +258,7 @@ final class Kept implements Blocks, Dresser.Hands {
             if (on) {
                 cells[i] = (char) id;
                 turns[i] = (byte) (t & 3 | FILL);
+                base.put(i, i(x, y, z));
             } else if (cells[i] == id && (turns[i] & FILL) != 0) {
                 cells[i] = 0;
                 turns[i] = 0;
@@ -308,6 +330,29 @@ final class Kept implements Blocks, Dresser.Hands {
 
     /** What is no higher than this is walked over. */
     static final double LOW_THING = 0.45;
+
+    /** What of the land a line from one point to another meets first, {x, y, z}: bodies as they are, leaves whole. */
+    int[] meets(double ax, double ay, double az, double bx, double by, double bz) {
+        double[] o = {ax, ay, az}, v = {bx - ax, by - ay, bz - az};
+        for (int[] c : Works.line(ax, ay, az, bx, by, bz)) {
+            int k = kind(Math.max(0, id(c[0], c[1], c[2])));
+            if ((k & CROWN) != 0 && (k & LOW) == 0) return c;
+            double[] q = body(c[0], c[1], c[2]);
+            if (q == null) continue;
+            double in = 0, out = 1;
+            for (int a = 0; a < 3; a++) {
+                double lo = c[a] + q[a] - o[a], hi = c[a] + q[a + 3] - o[a];
+                if (Math.abs(v[a]) < 1e-9) {
+                    if (lo > 0 || hi < 0) out = -1;
+                    continue;
+                }
+                in = Math.max(in, Math.min(lo / v[a], hi / v[a]));
+                out = Math.min(out, Math.max(lo / v[a], hi / v[a]));
+            }
+            if (in <= out) return c;
+        }
+        return null;
+    }
 
     // ---- written down for a picture
 

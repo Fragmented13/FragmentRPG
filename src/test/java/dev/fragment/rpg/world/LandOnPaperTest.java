@@ -1,0 +1,151 @@
+package dev.fragment.rpg.world;
+
+import dev.fragment.rpg.land.LandMap;
+import dev.fragment.rpg.land.Lands;
+import dev.fragment.rpg.land.Trail;
+import dev.fragment.rpg.stage.Stage;
+import org.joml.Vector3d;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Every clearing of a land with every kind of stop on it, built on paper by the game's own steps (Paper): each spot can be
+ * stood on and walked to, the stop is seen from the one before it, and a fight's camera sees its seats. Lands by hand
+ * always; the ones the game made where they are kept (Kept.folder), which is only where they were made.
+ */
+class LandOnPaperTest {
+    /** Lands by hand by their number, and up to three kept ones (all of them with -Dfragment.lands.all). */
+    static Stream<String> lands() {
+        List<String> kept = Paper.kept();
+        if (System.getProperty("fragment.lands.all") == null) kept = kept.stream().filter(n -> List.of("woods-21", "steppe-22", "stones-21").contains(n)).toList();
+        return Stream.concat(Stream.of("by hand 3", "by hand 5"), kept.stream());
+    }
+
+    private static Paper land(String name) {
+        if (!name.startsWith("by hand")) return Paper.of(name);
+        long seed = Long.parseLong(name.substring(8));
+        LandMap m = Lands.wooded(832, 160, seed);
+        return Paper.make(name, Kept.grown(m, seed), dev.fragment.rpg.world.Lands.get("woods"), seed);
+    }
+
+    /** Every plan that makes a stop, thirteen at a time: kind, id, what the enemies are at. */
+    static List<List<String[]>> rounds() {
+        List<String[]> all = new ArrayList<>();
+        String[] doing = {"eating", "asleep", "sharpening", "watching", "waiting"};
+        for (int k = 0; k < 6; k++) all.add(new String[]{"fight", null, doing[k % 5]});
+        for (String d : new String[]{"asleep", "watching"}) all.add(new String[]{"elite", null, d});
+        for (String e : List.of("mini", "boss", "trader", "shrine", "camp")) all.add(new String[]{e, null, null});
+        for (String k : SitePlans.keys()) {
+            if (k.startsWith("place.")) all.add(new String[]{"place", k.substring(6), "asleep"});
+            if (k.startsWith("event.")) all.add(new String[]{"event", k.substring(6), null});
+        }
+        List<List<String[]>> out = new ArrayList<>();
+        for (int k = 0; k < all.size(); k += 13) out.add(all.subList(k, Math.min(all.size(), k + 13)));
+        return out;
+    }
+
+    private static final List<double[]> FOES = List.of(new double[]{1.4}, new double[]{0.9}, new double[]{0.8}, new double[]{0.8});
+
+    /** What is wrong with a stop, in words. */
+    static List<String> faults(Paper p, int i) {
+        List<String> out = new ArrayList<>();
+        Site s = p.sites.get(i);
+        String what = i + " " + p.kinds.get(i) + ": ";
+        LandMap.Spot m = p.t.stops.get(i);
+        int[] in = i == 0 ? new int[]{m.x() - 6, m.z()} : p.t.entry(i);
+        Map<Long, Integer> walked = p.walk(in[0], p.t.floor(in[0], in[1]) + 1, in[1], 30);
+        if (walked.isEmpty()) out.add(what + "nobody can stand where one comes in, at " + in[0] + " " + in[1]);
+        if (i < p.t.legs.size()) {
+            int[] o = p.t.mouth(i);
+            if (!walked.containsKey(Patch.key(o[0], p.t.floor(o[0], o[1]) + 1, o[1]))) out.add(what + "the way out is not reached");
+        }
+        Map<String, Spot> all = new LinkedHashMap<>();
+        for (Spot f : s.foes()) all.put(f.id(), f);
+        for (Spot f : s.seats()) all.put(f.id(), f);
+        all.putAll(s.things());
+        all.putAll(s.stations());
+        for (Map.Entry<String, Spot> e : all.entrySet()) {
+            Vector3d at = e.getValue().at();
+            int x = (int) Math.floor(at.x), y = (int) Math.floor(at.y + 0.01), z = (int) Math.floor(at.z);
+            String where = what + e.getKey() + " at " + (z - m.z()) + " " + (x - m.x()) + (y - m.y() - 1 == 0 ? "" : " up " + (y - m.y() - 1));
+            if (!p.b.stands(x, y, z)) out.add(where + (p.b.high(x, y - 1, z) <= 0.4 ? " has no ground under it" : " stands in " + (p.b.high(x, y, z) > Kept.LOW_THING ? p.b.called(p.b.id(x, y, z)) : p.b.called(p.b.id(x, y + 1, z)) + " at head height")));
+            else if (y - m.y() - 1 <= 1 && !walked.containsKey(Patch.key(x, y, z))) out.add(where + " cannot be walked to");
+        }
+        if (i > 0 && !Trail.FORKS.contains(i)) {                       // at a fork the mouths say what waits
+            double[] eye = Standing.eye(p.t, i), top = p.tops.get(i);
+            if (top == null) {
+                out.add(what + "nothing of it shows from the stop before");
+            } else {
+                int[] c = p.b.meets(eye[0], eye[1], eye[2], top[0], top[1], top[2]);
+                if (c != null && Math.hypot(c[0] + 0.5 - top[0], c[2] + 0.5 - top[2]) > 4) out.add(what + "hidden from the stop before by " + p.b.called(p.b.id(c[0], c[1], c[2])) + " " + Math.round(Math.hypot(c[0] - eye[0], c[2] - eye[2])) + " blocks from the eye");
+            }
+        }
+        if (List.of("fight", "elite", "mini", "boss", "place").contains(p.kinds.get(i).split(" ")[0])) out.addAll(shot(p, i, s, what));
+        return out;
+    }
+
+    /** What stands between the camera of a fight here and the bodies in its seats: formations small and large, laid as Stage lays them. */
+    private static List<String> shot(Paper p, int i, Site site, String what) {
+        List<String> out = new ArrayList<>();
+        LandMap.Spot m = p.t.stops.get(i);
+        double x = site.fightAt().x, y = site.fightAt().y, z = site.fightAt().z;
+        for (Stage.Columns c : FIGHTS) {
+            double[] e = c.shot().eye();
+            for (Stage.Seat s : c.seats()) for (double up : new double[]{0.35, 0.9}) {
+                double sx = x + s.f(), sz = z + s.r(), sy = y + up * s.size().tall();
+                int[] h = p.b.meets(x + e[0], y + e[2], z + e[1], sx, sy, sz);
+                if (h == null) continue;
+                out.add(what + "the fight's eye does not see the seat at " + Math.round(s.r()) + " " + Math.round(s.f()) + " for " + p.b.called(p.b.id(h[0], h[1], h[2])) + " at " + (h[2] - m.z()) + " " + (h[0] - m.x()) + " up " + (h[1] - m.y() - 1));
+                break;
+            }
+        }
+        return out;
+    }
+
+    private static final List<Stage.Columns> FIGHTS = fights();
+
+    private static List<Stage.Columns> fights() {
+        Look look = Look.load();
+        List<Stage.Columns> out = new ArrayList<>();
+        for (List<String> foes : List.of(List.of("Trork Warrior", "Trork Warrior", "Trork Doctor Witch"), List.of("Wolf", "Wolf", "Skeleton Archer"), List.of("Ghoul", "Ghoul", "Ghoul", "Ghoul"), List.of("Aberrant Brute", "Ghoul", "Trork Chieftain", "Ghoul"))) {
+            List<Stage.Size> theirs = foes.stream().map(n -> look.unit(n).box()).toList();
+            List<Boolean> back = new ArrayList<>();
+            for (int k = 0; k < foes.size(); k++) back.add(k >= 2);
+            out.add(Stage.columns(List.of(Look.PERSON, Look.PERSON, Look.PERSON, Look.PERSON), Arrays.asList(false, false, true, true), theirs, back, look.numbers(), look.rankNumbers(), look.lens(Stage.Ranks.COLUMNS), Lineup.ASPECT));
+        }
+        return out;
+    }
+
+    /** All that is wrong with every kind of stop in a land, round after round. */
+    static List<String> faults(Paper p) {
+        List<String> out = new ArrayList<>();
+        Object[] bare = p.b.now();
+        for (List<String[]> round : rounds()) {
+            p.b.back(bare);
+            p.sites.clear();
+            p.tops.clear();
+            p.dress(0, "gate", null, null, List.of());
+            for (int k = 0; k < round.size(); k++) p.dress(k + 1, round.get(k)[0], round.get(k)[1], round.get(k)[2], List.of("fight", "elite", "mini", "boss", "place").contains(round.get(k)[0]) ? FOES : List.of());
+            for (int i = 0; i <= round.size(); i++) out.addAll(faults(p, i));
+        }
+        return out;
+    }
+
+    @ParameterizedTest
+    @MethodSource("lands")
+    void everyStopStandsAndIsSeen(String name) {
+        Paper p = land(name);
+        assertNotNull(p, "no road in " + name);
+        List<String> f = faults(p);
+        assertTrue(f.isEmpty(), () -> name + ", " + f.size() + " faults:\n" + String.join("\n", f.subList(0, Math.min(40, f.size()))));
+    }
+}

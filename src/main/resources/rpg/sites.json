@@ -41,7 +41,7 @@
       ["b"],
       ["l"]
     ]},
-    "lamppost": {"middle": [0, 0], "low": 1, "keys": {"F": "@fence", "l": "@lantern"}, "layers": [
+    "lamppost": {"middle": [0, 0], "low": 1, "keys": {"F": "@beam", "l": "@lantern"}, "layers": [
       ["F"],
       ["F"],
       ["l"]
@@ -108,7 +108,7 @@
       ["b"],
       ["b"]
     ]},
-    "pole.shaft": {"middle": [0, 0], "low": 1, "keys": {"b": "@fence"}, "layers": [
+    "pole.shaft": {"middle": [0, 0], "low": 1, "keys": {"b": "@beam"}, "layers": [
       ["b"],
       ["b"]
     ]},
@@ -130,6 +130,34 @@
       [" h ", "hgh", " h "],
       ["   ", " g ", "   "],
       ["   ", " h ", "   "]
+    ]},
+    "menhir": {"middle": [1, 1], "low": 1, "keys": {"W": "@wild", "s": "@turf"}, "layers": [
+      ["WWW", "WWW", " W "],
+      ["WWW", "WWW", "   "],
+      ["WWW", "WWW", "   "],
+      ["WWW", " WW", "   "],
+      [" WW", " WW", "   "],
+      [" WW", " W ", "   "],
+      [" Ws", "   ", "   "],
+      [" s ", "   ", "   "]
+    ]},
+    "menhirlow": {"middle": [0, 1], "low": 1, "keys": {"W": "@wild", "s": "@turf"}, "layers": [
+      ["WWW", " WW"],
+      ["WW ", " W "],
+      ["WW ", "   "],
+      ["Ws ", "   "],
+      ["s  ", "   "]
+    ]},
+    "trilith": {"middle": [0, 3], "low": 1, "keys": {"W": "@wild", "s": "@turf"}, "layers": [
+      ["WW   WW", "WW   WW"],
+      ["WW   WW", "WW   WW"],
+      ["WW   WW", " W   WW"],
+      ["WW   WW", " W   W "],
+      ["WW   WW", " W   W "],
+      ["WW   WW", " W   W "],
+      ["WWWWWWW", "WWWWWWW"],
+      [" WWWWW ", "ssssWWs"],
+      [" s sss ", "       "]
     ]},
     "mineframe": {"middle": [1, 2], "low": 1, "keys": {"b": "@beam", "l": "@lantern", "P": "@plankhalf"}, "layers": [
       ["b   b", "b   b"],
@@ -328,8 +356,8 @@
         {"put": "@warpost", "at": [-9, -9], "face": "E"},
         {"put": "@bones", "at": [-5, -5]},
         {"put": "@bones", "at": [6, -7]},
-        {"put": "@bigchest", "at": [-8, 9], "face": "S", "id": "thing:find"},
-        {"put": "Fragment_Rpg_Glint", "at": [-7, 9]}
+        {"put": "@bigchest", "at": [-4, 10], "face": "S", "id": "thing:find", "use": [-4, 7.6]},
+        {"put": "Fragment_Rpg_Glint", "at": [-3, 10]}
       ]
     },
     "mini": {
@@ -356,9 +384,10 @@
     "mini.stones": {
       "steps": [
         {"shot": ""},
-        {"put": "@great.0", "at": [-13, -9], "face": "S"},
-        {"put": "@great.1", "at": [-15, 2], "face": "S"},
-        {"put": "@great.2", "at": [-11, 12], "face": "S"},
+        {"put": "@wonder", "at": [-20, 4], "face": "S"},
+        {"put": "@stone.0", "at": [-11, -7]},
+        {"put": "@stone.1", "at": [-12, 0]},
+        {"put": "@stone.0", "at": [-11, 8]},
         {"scatter": "@rubble", "n": 14, "at": [-10, 0], "use": [3, 9], "high": -6},
         {"put": "#coldpost", "at": [-8, -5]},
         {"put": "#coldpost", "at": [-8, 6]}
@@ -496,6 +525,15 @@
         {"put": "@candle", "at": [2, -1]}
       ]
     },
+    "frame": {
+      "steps": [
+        {"put": "@jamb", "at": [-6, -15]},
+        {"put": "@jamb", "at": [6, -16]},
+        {"put": "@thicket", "at": [-4, -12]},
+        {"put": "@thicket", "at": [5, -12]},
+        {"scatter": "@bush|@fern|@tuft", "n": 10, "at": [0, -15], "use": [3, 7]}
+      ]
+    },
     "tall.camp": {
       "steps": [
         {"raise": "beacon", "at": [-8, -14], "n": 14, "high": 30}
@@ -535,7 +573,7 @@
     },
     "tall.place.ruin": {
       "steps": [
-        {"sight": "", "at": [-9, 1], "high": 12}
+        {"sight": "", "at": [-9, -4], "high": 12}
       ]
     },
     "tall.event": {
@@ -556,7 +594,7 @@
     "event": {
       "stand": [0, -1, "N"],
       "steps": [
-        {"open": "", "at": [-10, -9, 10, 9], "high": 10},
+        {"shot": ""},
         {"put": "Fragment_Rpg_Fire>Deco_Campfire_Off", "at": [-5, 2]},
         {"put": "@log", "at": [-7, 2], "face": "S"},
         {"put": "@lantern", "at": [-4, -2]},
@@ -567,7 +605,7 @@
     "event.cart": {
       "stand": [0, -1, "N"],
       "steps": [
-        {"open": "", "at": [-10, -9, 10, 9], "high": 10},
+        {"shot": ""},
         {"put": "Halloween_Wagon", "at": [-4, 2], "face": "S"},
         {"ground": "Soil_Mud|@dirt", "at": [-6, 0, -2, 6], "n": 70},
         {"put": "@barrel", "at": [-2, 5]},
@@ -583,7 +621,7 @@
     "event.toll": {
       "stand": [0, -2, "E"],
       "steps": [
-        {"open": "", "at": [-10, -9, 10, 9], "high": 10},
+        {"shot": ""},
         {"put": "#post", "at": [-3, 3]},
         {"put": "#post", "at": [3, 3]},
         {"put": "Deco_Rope@1", "at": [-2, 3], "up": 1, "over": true},
@@ -601,7 +639,7 @@
     "event.shrine": {
       "stand": [0, 0, "N"],
       "steps": [
-        {"open": "", "at": [-10, -9, 10, 9], "high": 10},
+        {"shot": ""},
         {"put": "@arch", "at": [-10, 0], "face": "S"},
         {"put": "@statue", "at": [-6, 0], "face": "S"},
         {"put": "@candle", "at": [-5, -2]},
@@ -615,7 +653,7 @@
     "event.dicers": {
       "stand": [-1.6, 1, "N"],
       "steps": [
-        {"open": "", "at": [-10, -9, 10, 9], "high": 10},
+        {"shot": ""},
         {"put": "@table", "at": [-5, 1]},
         {"put": "@stool", "at": [-6, 0], "face": "S"},
         {"put": "@stool", "at": [-3, 2], "face": "N"},
@@ -631,7 +669,7 @@
     "event.owl": {
       "stand": [0, 0.5, "N"],
       "steps": [
-        {"open": "", "at": [-10, -9, 10, 9], "high": 10},
+        {"shot": ""},
         {"put": "Deco_Trork_Cage", "at": [-5, 1], "face": "S"},
         {"put": "@tree", "at": [-10, -3]},
         {"put": "@bones", "at": [-3, 3]},
@@ -644,7 +682,7 @@
     "event.forge": {
       "stand": [0, 2, "N"],
       "steps": [
-        {"open": "", "at": [-10, -9, 10, 9], "high": 10},
+        {"shot": ""},
         {"put": "Bench_Furnace", "at": [-7, 1], "face": "S"},
         {"put": "Bench_Weapon", "at": [-5, 4], "face": "S"},
         {"put": "@ruin", "at": [-11, 0], "face": "S"},
@@ -658,7 +696,7 @@
     "event.bones": {
       "stand": [0, 1, "N"],
       "steps": [
-        {"open": "", "at": [-10, -9, 10, 9], "high": 10},
+        {"shot": ""},
         {"put": "Deco_Bone_Pile", "at": [-5, -2]},
         {"put": "Deco_Bone_Pile", "at": [-6, -1]},
         {"put": "Deco_Bone_Pile", "at": [-7, 0]},
@@ -676,7 +714,7 @@
     "event.hermit": {
       "stand": [-1.4, 1, "N"],
       "steps": [
-        {"open": "", "at": [-10, -9, 10, 9], "high": 10},
+        {"shot": ""},
         {"put": "@tent.0", "at": [-10, 1], "face": "S"},
         {"put": "Fragment_Rpg_Fire>Deco_Campfire_Off", "at": [-4, 1]},
         {"put": "Fragment_Rpg_Pot", "at": [-4, 3]},
@@ -690,7 +728,7 @@
     "event.tunnel": {
       "stand": [0, 0, "N"],
       "steps": [
-        {"open": "", "at": [-10, -9, 10, 9], "high": 10},
+        {"shot": ""},
         {"mound": "@wild", "as": "@turf", "at": [-13, 0], "use": [8, 9], "high": 7},
         {"carve": "", "at": [-10, -1, -5, 1], "high": 3, "as": "@dirt"},
         {"put": "#mineframe", "at": [-6, 0]},
@@ -706,7 +744,7 @@
     "event.den": {
       "stand": [0, 0, "N"],
       "steps": [
-        {"open": "", "at": [-10, -9, 10, 9], "high": 10},
+        {"shot": ""},
         {"put": "#dolmen", "at": [-8, 1]},
         {"put": "@rock", "at": [-13, 0]},
         {"put": "@bones", "at": [-5, 0]},
@@ -718,7 +756,7 @@
     "event.spring": {
       "stand": [0, 1, "N"],
       "steps": [
-        {"open": "", "at": [-10, -9, 10, 9], "high": 10},
+        {"shot": ""},
         {"put": "@mossrock", "at": [-10, 1]},
         {"water": "", "at": [-7, -3, -4, 4], "as": "@reed|@flower"},
         {"put": "@barrel", "at": [-3, 5]},
@@ -731,7 +769,7 @@
     "event.runaway": {
       "stand": [0, 1, "N"],
       "steps": [
-        {"open": "", "at": [-10, -9, 10, 9], "high": 10},
+        {"shot": ""},
         {"put": "@thicket", "at": [-6, 1]},
         {"put": "@thicket", "at": [-7, 5]},
         {"put": "@log", "at": [-4, -3], "face": "E"},
@@ -743,7 +781,7 @@
     "event.pot": {
       "stand": [-1.4, 1, "N"],
       "steps": [
-        {"open": "", "at": [-10, -9, 10, 9], "high": 10},
+        {"shot": ""},
         {"put": "#hut", "at": [-8, 1]},
         {"put": "Fragment_Rpg_Pot", "at": [-4, 1]},
         {"put": "@table", "at": [-5, 5]},
@@ -756,7 +794,7 @@
     "event.keeper": {
       "stand": [0, 1, "N"],
       "steps": [
-        {"open": "", "at": [-10, -9, 10, 9], "high": 10},
+        {"shot": ""},
         {"put": "#post", "at": [-4, -2]},
         {"put": "#post", "at": [-4, 4]},
         {"put": "@statue", "at": [-8, 1], "face": "S"},
@@ -770,7 +808,7 @@
     "event.climber": {
       "stand": [0, 1, "N"],
       "steps": [
-        {"open": "", "at": [-10, -9, 10, 9], "high": 10},
+        {"shot": ""},
         {"put": "@rock", "at": [-10, 2]},
         {"put": "@mossrock", "at": [-13, -4]},
         {"put": "Deco_Rope", "at": [-5, 2]},
@@ -784,7 +822,7 @@
     "trader": {
       "stand": [-1.4, 0, "N"],
       "steps": [
-        {"open": "", "at": [-10, -9, 10, 9], "high": 10},
+        {"shot": ""},
         {"put": "@stall", "at": [-9, 0], "face": "S"},
         {"put": "Halloween_Wagon", "at": [-5, 6], "face": "S"},
         {"put": "@crate", "at": [-4, -2]},
@@ -806,7 +844,7 @@
     "shrine": {
       "stand": [-1, 0, "N"],
       "steps": [
-        {"open": "", "at": [-10, -9, 10, 9], "high": 10},
+        {"shot": ""},
         {"put": "@stone.0", "at": [-9, -5], "face": "S"},
         {"put": "@stone.1", "at": [-11, 0], "face": "S"},
         {"put": "@stone.2", "at": [-9, 5], "face": "S"},
@@ -830,8 +868,8 @@
       "steps": [
         {"shot": ""},
         {"open": "", "at": [-12, -11, 6, 11], "high": 10},
-        {"put": "@foetent", "at": [-11, 7], "face": "S"},
-        {"put": "@tent.0", "at": [-10, -6], "face": "S"},
+        {"put": "@foetent", "at": [-14, 7], "face": "S"},
+        {"put": "@tent.0", "at": [-11, -6], "face": "S"},
         {"put": "Deco_Campfire_Off", "at": [-5, 1]},
         {"put": "@log", "at": [-7, 1], "face": "S"},
         {"put": "@foework.0", "at": [-12, -14], "face": "E"},
@@ -920,7 +958,7 @@
         {"put": "@lantern", "at": [-3, 4]},
         {"scatter": "@fern|@tuft", "n": 12, "at": [0, 0], "use": [6, 11]}
       ],
-      "places": {"foe": [[-3, 2.6, "S"], [-2.6, 5, "W"], [-3.4, -1.6, "W"]], "thing:ledge": [[-11, 0.5, "S", 4]], "thing:loft": [[-6.5, -1, "N", 8]], "thing:top": [[-11.5, 1, "E", 12]], "thing:long": [[-3.6, 0.5, "N"]], "thing:short": [[-3, 6.4, "N"]]}
+      "places": {"foe": [[-3, 2.6, "S"], [-2.6, 5, "W"], [-3.4, -1.6, "W"]], "thing:ledge": [[-11, 0.5, "S", 4]], "thing:loft": [[-6.5, 0, "N", 8]], "thing:top": [[-11.5, 1, "E", 12]], "thing:long": [[-3.6, 0.5, "N"]], "thing:short": [[-3, 6.4, "N"]]}
     },
     "camp": {
       "stand": [0, -7, "E"],

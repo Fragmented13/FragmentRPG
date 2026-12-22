@@ -72,7 +72,7 @@ public final class Shaper {
     }
 
     /** Where the eye of a fight goes at most, seen from the middle of its floor: so far south, so far west, so high; and how far from the middle the room it looks at reaches south, and to either side (world.Dresser has the same shot). */
-    static final double EYE_R = 18.1, EYE_A = -2.04, EYE_U = 12.4, SEATS_R = 6.2, SEATS_A = 8.7;
+    static final double EYE_R = 18.1, EYE_A = -4.54, EYE_U = 12.4, SEATS_R = 6.2, SEATS_A = 9.7;
 
     /** The highest ground a column may have for the eye of a fight to see over it, seen from the floor's own height; or a very high one where it does not stand in the way. */
     static int under(int right, int ahead) {
@@ -89,6 +89,26 @@ public final class Shaper {
             if (g != LandMap.NONE) n += Math.max(0, g - y - under(r, a));
         }
         return n;
+    }
+
+    /** How many columns to either side a road that is cut into the land has sloping banks. */
+    static final int BANK = 7;
+
+    /** The land beside a way does not stand up like a wall where the road was cut into it: it rises from the road's edge by a block a column. */
+    static void banks(Plan p, List<int[]> way) {
+        LandMap m = p.m;
+        for (int[] c : way) {
+            int h = p.want[m.i(c[0], c[1])];
+            for (int dx = -BANK - 1; dx <= BANK + 1; dx++) for (int dz = -BANK - 1; dz <= BANK + 1; dz++) {
+                int x = c[0] + dx, z = c[1] + dz;
+                if (!m.in(x, z) || m.y(x, z) == LandMap.NONE || m.cover(x, z) == LandMap.WATER) continue;
+                double far = Math.hypot(dx, dz) - 1;                          // from the road's edge, which is a block from its middle
+                int i = m.i(x, z), may = h + (int) Math.ceil(far), is = p.want[i] != LandMap.NONE ? p.want[i] : m.ground[i];
+                if (far <= 0.5 || far > BANK || is <= may || p.mark[i] == Plan.FLOOR || p.mark[i] >= Plan.ROAD) continue;
+                p.want[i] = (short) may;
+                p.mark[i] = Plan.EDGE;
+            }
+        }
     }
 
     /** Takes that hill down to a slope the eye sees over. */

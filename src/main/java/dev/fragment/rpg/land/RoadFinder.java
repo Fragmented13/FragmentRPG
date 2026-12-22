@@ -60,14 +60,14 @@ public final class RoadFinder {
         return new ArrayList<>(best.values());
     }
 
-    /** What a stretch of straight ground hides: how far the land rises over the line from one clearing's eyes to the other's. */
-    static double hidden(LandMap m, Spot a, Spot b) {
-        double dist = Math.hypot(b.x() - a.x(), b.z() - a.z()), over = 0;
+    /** What the ground hides: how far the land rises over the line from the eyes of one who leaves a clearing by its east (so many blocks from its middle) to something so high over another's floor. */
+    static double hidden(LandMap m, Spot a, int half, Spot b, int tall) {
+        double ax = a.x() + half + 1, dist = Math.hypot(b.x() - ax, b.z() - a.z()), over = 0;
         int n = Math.max(1, (int) dist);
-        for (int k = 1; k < n; k++) {
-            int x = (int) Math.round(a.x() + (b.x() - a.x()) * k / (double) n), z = (int) Math.round(a.z() + (b.z() - a.z()) * k / (double) n);
+        for (int k = 2; k < n - 4; k++) {
+            int x = (int) Math.round(ax + (b.x() - ax) * k / n), z = (int) Math.round(a.z() + (b.z() - a.z()) * k / (double) n);
             int y = m.y(x, z);
-            if (y != LandMap.NONE) over = Math.max(over, y - (a.y() + 2.6 + (b.y() - a.y()) * k / (double) n));
+            if (y != LandMap.NONE) over = Math.max(over, y - (a.y() + 1.6 + (b.y() + tall - a.y() - 1.6) * k / (double) n));
         }
         return over;
     }
@@ -121,7 +121,7 @@ public final class RoadFinder {
                     if (Math.abs(b.y() - a.y()) > Math.hypot(b.x() - a.x() - floors, b.z() - a.z()) - 1) continue;      // room to climb between the two floors
                     double c = cost[step - 1][i] + b.work() / 40.0 + Math.abs(b.z() - mid) / 60;
                     if (c >= cost[step][j] || !not.isEmpty() && not.contains(new Pair(a, b))) continue;
-                    c += straight(m, a, b) + (w.seen() ? 1.5 * hidden(m, a, b) : 0) + (w.fought() ? hills.computeIfAbsent(b, q -> Shaper.hill(m, q.x(), q.z(), q.y())) / 40.0 : 0);
+                    c += straight(m, a, b) + (w.tall() > 0 ? 3 * hidden(m, a, wishes.get(step - 1).half(), b, w.tall()) : 0) + (w.fought() ? hills.computeIfAbsent(b, q -> Shaper.hill(m, q.x(), q.z(), q.y())) / 40.0 : 0);
                     if (c >= cost[step][j]) continue;
                     cost[step][j] = c;
                     from[step][j] = i;

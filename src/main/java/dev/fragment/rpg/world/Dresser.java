@@ -54,6 +54,13 @@ final class Dresser {
     private Patch cells = new Patch();
     /** Where the head of what was raised here is, or null. */
     private double[] top;
+    /** 1, or -1 where what a plan puts to the north stands to the south, and the other way round. */
+    private int side = 1;
+    /** And so many blocks farther on along the road. */
+    private int nudge;
+    private static final int[] NUDGES = {0, 2, -2, 4, -4};
+    /** The floors this plan laid itself, where they are not the land's: by column the y of the ground block. */
+    private final Map<Long, Integer> floors = new HashMap<>();
 
     Dresser(Blocks b, Hands hands, Trail t, Lands.Def def, int cx, int cy, int cz, long salt, boolean lit) {
         this.b = b;
@@ -65,6 +72,28 @@ final class Dresser {
         this.cz = cz;
         this.salt = salt;
         this.lit = lit;
+    }
+
+    /** A line of sight that is to stay open: from where one looks to what is there once it was raised. */
+    private double[] from;
+    private java.util.function.Supplier<double[]> to;
+
+    /** Nothing this plan sets down stands in the line from an eye to what another one raises. */
+    Dresser open(double[] from, java.util.function.Supplier<double[]> to) {
+        this.from = from;
+        this.to = to;
+        return this;
+    }
+
+    private boolean inLine(int[][] feet, int x, int z) {
+        double[] e = to == null ? null : to.get();
+        if (e == null) return false;
+        double dx = e[0] - from[0], dz = e[2] - from[2], len = Math.max(1e-6, Math.hypot(dx, dz));
+        for (int[] f : feet) {
+            double px = x + f[0] + 0.5 - from[0], pz = z + f[1] + 0.5 - from[2], along = (px * dx + pz * dz) / len;
+            if (along > 0 && Math.abs(px * dz - pz * dx) / len < 1.3 && (e[1] - from[1]) * along / len < 4) return true;
+        }
+        return false;
     }
 
     /** What is raised here should be seen from there. */
@@ -85,16 +114,17 @@ final class Dresser {
     // ---- where things are
 
     private int x(double a) {
-        return cx + (int) Math.round(a);
+        return cx + nudge + (int) Math.round(a);
     }
 
     private int z(double right) {
-        return cz + (int) Math.round(right);
+        return cz + side * (int) Math.round(right);
     }
 
-    /** The y of the ground block of a column once the road's earthworks are done. */
+    /** The y of the ground block of a column: as this plan laid it, or as it is once the road's earthworks are done. */
     private int ground(int x, int z) {
-        return t.floor(x, z);
+        Integer own = floors.get(col(x, z));
+        return own != null ? own : t.floor(x, z);
     }
 
     private static long col(int x, int z) {
@@ -177,7 +207,16 @@ final class Dresser {
     // ---- the steps
 
     void queue(SitePlans.Plan p) {
-        if (p != null) for (SitePlans.Step s : p.steps()) queue(s);
+        if (p == null) return;
+        // where somebody will stand nothing is strewn and no water runs
+        for (List<SitePlans.Place> l : p.places().values()) for (SitePlans.Place q : l) keep(q.r(), q.a());
+        if (p.stand() != null) keep(p.stand().r(), p.stand().a());
+        for (SitePlans.Step s : p.steps()) if (s.id() != null && s.use() != null) keep(s.use()[0], s.use()[1]);
+        for (SitePlans.Step s : p.steps()) queue(s);
+    }
+
+    private void keep(double right, double ahead) {
+        taken.add(col(x(Math.floor(ahead + 0.5)), z(Math.floor(right + 0.5))));
     }
 
     private void queue(SitePlans.Step s) {
@@ -214,15 +253,17 @@ final class Dresser {
         int x = x(s.a()), z = z(s.r());
         Thing h = thing(s.of(), s.face(), x, z);
         if (h == null) return;
-        if (h.name().startsWith("#")) {
+        boolean built = h.name().startsWith("#");
+        SitePlans.Build d = built ? SitePlans.build(h.name().substring(1)) : null;
+        int[][] feet = built && d != null ? cells(d).toArray(new int[0][]) : h.prefab() ? b.feet(h.name(), h.turn()) : new int[][]{{0, 0}};
+        if (!s.over()) {                                    // off the road and out of the line, straight away from it
+            int step = z >= cz ? 1 : -1, tries = 0;
+            while ((!built && onRoad(feet, x, z) || inLine(feet, x, z)) && ++tries <= 6) z += step;
+            if (tries > 6) return;
+        }
+        if (built) {
             build(h.name().substring(1), x, z, s);
             return;
-        }
-        int[][] feet = h.prefab() ? b.feet(h.name(), h.turn()) : new int[][]{{0, 0}};
-        if (!s.over()) {                                    // off the road, straight away from it
-            int step = z >= cz ? 1 : -1, tries = 0;
-            while (onRoad(feet, x, z) && ++tries <= 6) z += step;
-            if (tries > 6) return;
         }
         int y = ground(x, z);
         if (y == LandMap.NONE) return;
@@ -296,26 +337,29 @@ final class Dresser {
             Quiet.note("nothing named " + s.of() + " can be raised: it needs a foot, a shaft and a head");
             return;
         }
-        int x = x(s.a()), z = z(s.r()), step = z >= cz ? 1 : -1;
-        for (int tries = 0; tries < 6 && under(foot, x, z); tries++) z += step;
-        int base = ground(x, z);
-        if (base == LandMap.NONE) return;
-        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (ground(x + dx, z + dz) != LandMap.NONE) base = Math.min(base, ground(x + dx, z + dz));      // its foot stands in the slope, not over it
         flushNow();
-        int least = Math.max(0, (s.n() - foot.layers().size()) / shaft.layers().size()), most = Math.max(least, (s.high() - foot.layers().size()) / shaft.layers().size()), best = least;
+        int least = Math.max(0, (s.n() - foot.layers().size()) / shaft.layers().size()), most = Math.max(least, (s.high() - foot.layers().size()) / shaft.layers().size()), best = least, x = 0, z = 0, base = LandMap.NONE;
         double cost = Double.POSITIVE_INFINITY;
-        for (int k = least; eye != null && k <= most; k++) {
-            double y = base + foot.low() + foot.layers().size() + k * shaft.layers().size() + head.layers().size() / 2.0, c = 1.2 * k * shaft.layers().size();
-            for (int[] q : Works.line(eye[0], eye[1], eye[2], x + 0.5, y, z + 0.5)) {
-                if (Math.hypot(q[0] - x, q[2] - z) < 4 || !Works.blind(b, q[0], q[1], q[2])) continue;
-                int what = b.kind(b.id(q[0], q[1], q[2]));
-                c += (what & (Blocks.WOOD | Blocks.CROWN)) == 0 ? 60 : (what & Blocks.WOOD) != 0 ? 6 : 1;
-            }
-            if (c < cost) {
+        for (int way = 1; way >= -1; way -= 2) for (int n : NUDGES) {
+            if (way < 0 && n > 0) continue;
+            side = way;
+            nudge = n;
+            int px = x(s.a()), pz = z(s.r()), step = pz >= cz ? 1 : -1;
+            for (int tries = 0; tries < 6 && under(foot, px, pz); tries++) pz += step;
+            int low = ground(px, pz);
+            if (low == LandMap.NONE) continue;
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (ground(px + dx, pz + dz) != LandMap.NONE) low = Math.min(low, ground(px + dx, pz + dz));      // its foot stands in the slope, not over it
+            for (int k = least; k <= (eye == null ? least : most); k++) {
+                double c = 1.2 * k * shaft.layers().size() + (way < 0 ? 3 : 0) + Math.abs(n) + hidden(new double[]{px + 0.5, low + foot.low() + foot.layers().size() + k * shaft.layers().size() + head.layers().size() / 2.0, pz + 0.5});
+                if (c >= cost) continue;
                 cost = c;
                 best = k;
+                x = px;
+                z = pz;
+                base = low;
             }
         }
+        if (base == LandMap.NONE) return;
         int y = base + foot.low(), neck = y + foot.layers().size() + best * shaft.layers().size();
         top = new double[]{x + 0.5, neck + head.layers().size() / 2.0, z + 0.5};
         Patch room = Works.open(b, t, x - 3, x + 3, z - 3, z + 3, neck + head.layers().size() + 2);
@@ -331,29 +375,60 @@ final class Dresser {
         flushNow();
     }
 
-    /** What stands so high at a place of the plan is to be seen from the clearing before: a lane is cut to it. */
+    /** What stands so high at a place of the plan is to be seen from the clearing before: a lane is cut to it. Where a rock or a wall stands in the line, the plan is built a few steps on or back, or on the other side of the road. */
     private void sight(SitePlans.Step s) {
-        int x = x(s.a()), z = z(s.r()), y = ground(x, z);
-        if (y == LandMap.NONE) return;
-        top = new double[]{x + 0.5, y + 1 + s.high(), z + 0.5};
-        if (eye == null) return;
+        double cost = Double.POSITIVE_INFINITY;
+        int best = 1, by = 0;
+        for (int way = 1; way >= -1; way -= 2) for (int n : NUDGES) {
+            if (way < 0 && n > 0) continue;                      // to the south it would come before the fight's camera
+            side = way;
+            nudge = n;
+            double[] q = point(s);
+            double c = q == null ? Double.POSITIVE_INFINITY : hidden(q) + (way < 0 ? 3 : 0) + Math.abs(n);
+            if (c >= cost) continue;
+            cost = c;
+            best = way;
+            by = n;
+            top = q;
+        }
+        side = best;
+        nudge = by;
+        if (top == null || eye == null) return;
         Patch lane = Works.sight(b, t, eye, top, 2, 0);
         if (!lane.isEmpty()) hands.lay(lane);
+    }
+
+    private double[] point(SitePlans.Step s) {
+        int x = x(s.a()), z = z(s.r()), y = ground(x, z);
+        return y == LandMap.NONE ? null : new double[]{x + 0.5, y + 1 + s.high(), z + 0.5};
+    }
+
+    /** What it would take to see a point from the eye: 60 for every cell of ground, rock or wall in the line, 6 for wood, 1 for leaves. */
+    private double hidden(double[] to) {
+        double c = 0;
+        if (eye != null) for (int[] q : Works.line(eye[0], eye[1], eye[2], to[0], to[1], to[2])) {
+            if (Math.hypot(q[0] + 0.5 - to[0], q[2] + 0.5 - to[2]) < 4 || !Works.blind(b, q[0], q[1], q[2])) continue;
+            int what = b.kind(b.id(q[0], q[1], q[2]));
+            c += (what & (Blocks.WOOD | Blocks.CROWN)) == 0 ? 60 : (what & Blocks.WOOD) != 0 ? 6 : 1;
+        }
+        return c;
     }
 
     /**
      * How a fight is seen (stage.json, camera.columns): from the south, looking at a point over the middle of the floor,
      * from an eye that backs off along one line the more room the bodies take. {right, ahead, up} of that point and of
      * the eye from it; the farthest it goes (1.46 times was the most of 2,199 formations of Dec 22, and a fall takes a
-     * little more); and the room the bodies stand in: so far to either side ahead and right, so high.
+     * little more); and the room the bodies stand in round the clearing's middle: so far right, so far ahead, so high. The
+     * band stands within 6 blocks of a fight's middle and the enemies' last rank up to 11 (four ghouls, an archer behind two
+     * wolves), so that middle lies MIDDLE ahead of the clearing's: then all of it is on level ground.
      */
-    static final double[] SHOT_AT = {0, 0, 0.7}, SHOT_FROM = {10.65, -1.2, 6.92}, SEATS = {5.5, 8, 3.2};
-    static final double SHOT_BACK = 1.7;
+    static final double[] SHOT_AT = {0, 0, 0.7}, SHOT_FROM = {10.65, -1.2, 6.92}, SEATS = {5.5, 9, 3.2};
+    static final double SHOT_BACK = 1.7, MIDDLE = -2.5;
 
     /** Nothing grown stands between the eye and the bodies of a fight, however far the eye goes: trees in the way are felled, leaves taken. */
     private void shot() {
         flushNow();
-        double er = SHOT_AT[0] + SHOT_FROM[0] * SHOT_BACK, ea = SHOT_AT[1] + SHOT_FROM[1] * SHOT_BACK, eu = SHOT_AT[2] + SHOT_FROM[2] * SHOT_BACK;
+        double er = SHOT_AT[0] + SHOT_FROM[0] * SHOT_BACK, ea = MIDDLE + SHOT_AT[1] + SHOT_FROM[1] * SHOT_BACK, eu = SHOT_AT[2] + SHOT_FROM[2] * SHOT_BACK;
         Patch out = new Patch();
         for (int x = cx - 11; x <= cx + 11; x++) for (int z = cz - 7; z <= cz + (int) er + 3; z++) for (int y = cy; y <= cy + (int) eu + 3; y++) {
             int id = b.id(x, y, z);
@@ -409,6 +484,7 @@ final class Dresser {
                 lay(s.as() == null ? s.of() : s.as(), x, top, z, 'S');
                 if (s.as() != null && chance(x, z, 11) < 0.4) lay("@tuft", x, top + 1, z, 'S');
                 taken.add(col(x, z));
+                floors.put(col(x, z), top);
             }
         }
     }
@@ -418,7 +494,9 @@ final class Dresser {
         for (int x = x(s.a()); x <= x(s.a2()); x++) {
             for (int z = z(s.r()); z <= z(s.r2()); z++) {
                 for (int k = 0; k < s.high(); k++) cells.set(x, cy + s.up() + k, z, 0, 0);
-                if (s.as() != null) lay(s.as(), x, cy + s.up() - 1, z, 'S');
+                if (s.as() == null) continue;
+                lay(s.as(), x, cy + s.up() - 1, z, 'S');
+                floors.put(col(x, z), cy + s.up() - 1);
             }
         }
     }
@@ -602,6 +680,6 @@ final class Dresser {
         }
         Vector3d at = stand == null ? feet(0, -4, 0) : feet(stand.r(), stand.a(), stand.up());
         float face = stand == null || stand.yaw() == null ? (float) (-Math.PI / 2) : stand.yaw().floatValue();
-        return new Site(kind, id, at, face, List.of(wait), things, stations, seats, ways, new Vector3d(cx + 0.5, cy, cz + 0.5), (float) (-Math.PI / 2));
+        return new Site(kind, id, at, face, List.of(wait), things, stations, seats, ways, new Vector3d(cx + 0.5 + MIDDLE, cy, cz + 0.5), (float) (-Math.PI / 2));
     }
 }

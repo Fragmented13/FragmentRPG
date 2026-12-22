@@ -7,8 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * One stop as it is being built, a small step at a time: what stands at its clearing, then what is raised over it to be seen
- * from the clearing before, then the mark at that one's way out which says what waits here (a fork's mouths have marks of
+ * One stop as it is being built, a small step at a time: what stands at its clearing and frames its mouth, then what is raised over it to be
+ * seen from the clearing before, then the mark at that one's way out which says what waits here (a fork's mouths have marks of
  * their own). Plain (Blocks): the game and a land on paper build a stop by the same steps.
  */
 final class Standing {
@@ -35,13 +35,17 @@ final class Standing {
         at.flush();
         order.add(at);
         if (fork || i == 0) return;
+        Dresser frame = new Dresser(b, hands, t, def, s.x() + 10 - t.half(i), s.y() + 1, s.z(), salt(seed, i, 37), lit);
+        frame.queue(SitePlans.get("frame"));
+        frame.flush();
+        order.add(frame);
         Dresser tall = new Dresser(b, hands, t, def, s.x(), s.y() + 1, s.z(), salt(seed, i, 29), lit).seen(eye(t, i));
         tall.queue(SitePlans.tall(kind, id, def.key()));
         tall.flush();
         order.add(tall);
         if (Trail.FORKS.contains(i)) return;
         int[] q = t.legs.get(i - 1).way().get(t.half(i - 1) + 2);
-        Dresser mark = new Dresser(b, hands, t, def, q[0], t.floor(q[0], q[1]) + 1, q[1], salt(seed, i, 31), lit);
+        Dresser mark = new Dresser(b, hands, t, def, q[0], t.floor(q[0], q[1]) + 1, q[1], salt(seed, i, 31), lit).open(eye(t, i), tall::top);
         mark.queue(SitePlans.mouth(kind));
         mark.flush();
         order.add(mark);
@@ -65,9 +69,9 @@ final class Standing {
         return d;
     }
 
-    /** Where the eyes of a walker are who leaves the clearing before i by its road, {x, y, z}. */
+    /** Where the eyes of a walker are who leaves the clearing before i by its road, {x, y, z}: just outside it, and at the gate past its stones. */
     static double[] eye(Trail t, int i) {
-        int[] m = t.mouth(i - 1);
+        int[] m = i == 1 ? t.legs.getFirst().way().get(t.half(0) + 6) : t.mouth(i - 1);
         return new double[]{m[0] + 0.5, t.floor(m[0], m[1]) + 1 + 1.6, m[1] + 0.5};
     }
 
