@@ -1,0 +1,44 @@
+{
+ "Spawners": [
+  {
+   "SpawnerId": "Rpg_Way_Shaft",
+   "PositionOffset": {
+    "X": 0.0,
+    "Y": 30.0,
+    "Z": 0.0
+   },
+   "FixedRotation": true
+  },
+  {
+   "SpawnerId": "Rpg_Way_Core",
+   "PositionOffset": {
+    "X": 0.0,
+    "Y": 30.0,
+    "Z": 0.0
+   },
+   "FixedRotation": true
+  },
+  {
+   "SpawnerId": "Rpg_Way_Foot",
+   "PositionOffset": {
+    "X": 0.0,
+    "Y": 0.12,
+    "Z": 0.0
+   },
+   "FixedRotation": true
+  },
+  {
+   "SpawnerId": "Rpg_Way_Motes",
+   "PositionOffset": {
+    "X": 0.0,
+    "Y": 0.5,
+    "Z": 0.0
+   },
+   "FixedRotation": true
+  }
+ ],
+ "LifeSpan": 4.4,
+ "CullDistance": 260,
+ "BoundingRadius": 40.0,
+ "IsImportant": true
+}

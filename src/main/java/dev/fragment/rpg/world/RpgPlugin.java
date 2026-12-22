@@ -258,7 +258,10 @@ public final class RpgPlugin extends JavaPlugin {
         world.execute(() -> {
             if (!ref.isValid()) return;
             PlayerRef pref = ref.getStore().getComponent(ref, PlayerRef.getComponentType());
-            if (pref != null) Realm.ready(ref.getStore(), ref, pref);
+            if (pref != null) {
+                Realm.ready(ref.getStore(), ref, pref);
+                Journeys.remind(pref, world);
+            }
             if (pref == null || Battles.get(pref.getUuid()) != null) return;
             boolean back = Hotbars.giveBack(ref.getStore(), ref, pref.getUuid());
             Hands.giveBack(ref.getStore(), ref, pref.getUuid());        // and nothing a fight had put in their hand is left about them

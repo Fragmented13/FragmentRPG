@@ -19,8 +19,13 @@ import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import dev.fragment.rpg.foot.Guide;
+import dev.fragment.rpg.foot.Leading;
+import dev.fragment.rpg.foot.Next;
 import dev.fragment.rpg.foot.Questions;
+import dev.fragment.rpg.foot.Route;
 import dev.fragment.rpg.foot.Stops;
+import dev.fragment.rpg.foot.Trailing;
 import dev.fragment.rpg.rules.Journey;
 import dev.fragment.rpg.rules.Met;
 import dev.fragment.rpg.rules.Unit;
@@ -50,15 +55,17 @@ final class OnFoot implements Questions.Host {
     /** WALK: he walks. ASK: the bar asks. TELL: what a choice did is told, the camera still out. FIGHT: a Battle plays. */
     enum State { WALK, ASK, TELL, FIGHT, DONE }
 
-    /** Hytale's own HUD parts that go while a journey is walked: his health is the band's plate, his hotbar one weapon. */
-    static final HudComponent[] HIDDEN = {HudComponent.Hotbar, HudComponent.Health, HudComponent.Mana, HudComponent.StatusIcons,
+    /** Hytale's own HUD parts that go while a journey is walked: his health is the band's plate, his hotbar one weapon, and one mark leads him, not a compass beside it. */
+    static final HudComponent[] HIDDEN = {HudComponent.Compass, HudComponent.Hotbar, HudComponent.Health, HudComponent.Mana, HudComponent.StatusIcons,
             HudComponent.UtilitySlotSelector, HudComponent.AmmoIndicator, HudComponent.InputBindings};
     /** What the class's hand carries on the road, so that a first blow can be struck; the first that the game has. */
     private static final Map<String, List<String>> WEAPONS = Map.of(
             "Mage", List.of("Weapon_Staff_Crystal_Flame", "Weapon_Staff_Mithril"), "Healer", List.of("Weapon_Staff_Mithril"),
             "Tank", List.of("Weapon_Sword_Steel"), "Warrior", List.of("Weapon_Longsword_Iron"), "Ranger", List.of("Weapon_Shortbow_Combat"));
-    /** How near the middle of a clearing a stop without enemies begins, and how near an ambush lies in wait. */
-    private static final double REACHED = 7.5, SPRUNG = 6.5;
+    /** The lens of a player's own eyes as measured on Angel's PC (check 10): the camera leaves with it and comes back to it. */
+    private static final double EYES_LENS = 96;
+    /** A pack that cannot be stood (its ground does not live) is met all the same when he has been this near its place for so long, s. */
+    private static final double THERE = 9, MISSED = 3;
 
     final RpgPlugin plugin;
     final PlayerRef player;
@@ -76,6 +83,16 @@ final class OnFoot implements Questions.Host {
     final List<Runner> runners = new ArrayList<>();
     final TickGate ticks = new TickGate();
     BattleHud hud;
+    /** What leads him: where the step is and what is said of it (foot.Guide), its screen, its light, and the band that goes ahead. */
+    final Guide guide = new Guide();
+    final Leading lead = new Leading();
+    final Beacon beacon;
+    private WayHud way;
+    private List<Clearing> known;
+    /** The mouth of the fork he has gone into, on the way to the stop it leads to; -1 on any other way. And whether he has come to tonight's fire. */
+    private int mouth = -1;
+    private boolean atFire;
+    private double missed;
     State state = State.WALK;
     private Set<HudComponent> savedHud;
     private boolean hotbarTaken;
@@ -83,6 +100,9 @@ final class OnFoot implements Questions.Host {
     /** What the rules show ahead (WALK), its site and clearing, and who waits there. */
     private Journey.Ahead ahead;
     private Site site;
+    /** The site as Sites made it: what its own calls know it by; and what has been changed at it. */
+    private Site raw;
+    private final Set<String> changed = new java.util.HashSet<>();
     private int siteAt = -1;
     private Waiting waiting;
     private long standNext;
@@ -105,6 +125,7 @@ final class OnFoot implements Questions.Host {
         this.journey = journey;
         this.seed = seed;
         this.look = plugin.look();
+        this.beacon = new Beacon(look.walk("light"));
         this.kit = plugin.kit();
         this.camera = new BattleCamera(player);
         this.ear = Voices.on(player, seed);         // voice
@@ -121,6 +142,11 @@ final class OnFoot implements Questions.Host {
 
     boolean waits() {
         return waiting != null;
+    }
+
+    /** The body of the i-th enemy that waits (JourneyCheck). */
+    Ref<EntityStore> body(int i) {
+        return waiting.foes.get(i).ref;
     }
 
     void log(String f, Object... a) {
@@ -140,6 +166,18 @@ final class OnFoot implements Questions.Host {
         Ref<EntityStore> me = player.getReference();
         if (me == null || !me.isValid() || me.getStore() != store) {
             log("the player is not in the land any more");
+            return;
+        }
+        int from = startAt();
+        if (from >= realm.clearings().size()) {         // the far half of the land is still being found: he waits at the gate
+            player.sendMessage(Message.raw("The road to your camp is still being laid...").color("#9fe39a"));
+            realm.ready(from).whenComplete((v, ex) -> world.execute(() -> {
+                if (ex == null) begin();
+                else {
+                    Quiet.once("the road to clearing " + from, ex);
+                    player.sendMessage(Message.raw("The road could not be laid; the journey is saved. /rpg walk back goes home.").color("#ff8a7a"));
+                }
+            }));
             return;
         }
         Journeys.put(this);
@@ -171,6 +209,8 @@ final class OnFoot implements Questions.Host {
         hm.hideHudComponents(player, HIDDEN);
         hud = new BattleHud(player, kit);
         hm.addCustomHud(player, hud);
+        way = new WayHud(player, look.walk("screen"));
+        if (look.walk("screen")) hm.addCustomHud(player, way);
         int at = startAt();
         Clearing c = realm.clearings().get(at);
         Vector3d feet = new Vector3d(store.getComponent(me, TransformComponent.getComponentType()).getPosition());
@@ -193,7 +233,7 @@ final class OnFoot implements Questions.Host {
 
     /** The clearing the band stands at for the step in hand. */
     private int startAt() {
-        int i = index(), n = realm.clearings().size();
+        int i = index(), n = realm.size();
         return switch (journey.step()) {
             case WALK, FORK -> Stops.before(i, n);
             case NIGHT -> Stops.night(i, n);
@@ -261,6 +301,7 @@ final class OnFoot implements Questions.Host {
         if (me != null && me.isValid() && me.getStore() == store) giveBack(store, me);
         log("ends%s", reason == null ? "" : ": " + reason);
         if (reason != null) player.sendMessage(Message.raw(reason).color("#ffcf7a"));
+        if (reason != null && reason.contains("saved")) Journeys.told(id);
         realm.leave(player).whenComplete((v, ex) -> {
             if (ex != null) Quiet.once("going home from a journey", ex);
         });
@@ -269,6 +310,7 @@ final class OnFoot implements Questions.Host {
     private void clear(Store<EntityStore> store) {
         ear.ends(this);                             // voice
         runners.clear();
+        beacon.stand(null);
         if (waiting != null) waiting.remove(store);
         waiting = null;
         band.remove(store);
@@ -283,6 +325,7 @@ final class OnFoot implements Questions.Host {
             Player p = store.getComponent(me, Player.getComponentType());
             if (p != null) {
                 if (hud != null) p.getHudManager().removeCustomHud(player, BattleHud.KEY);
+                if (way != null) p.getHudManager().removeCustomHud(player, WayHud.KEY);
                 if (savedHud != null) p.getHudManager().setVisibleHudComponents(player, savedHud);
             }
         } catch (RuntimeException e) {
@@ -320,7 +363,7 @@ final class OnFoot implements Questions.Host {
     }
 
     private void save() {
-        FootSaves.write(id, journey, seed, realm.land(), realm.seed());
+        FootSaves.write(id, journey, seed, realm.land(), realm.seed(), mouth, mouthWay);
     }
 
     // ================================================================================= the step in hand
@@ -336,6 +379,10 @@ final class OnFoot implements Questions.Host {
             nextLand();
             return;
         }
+        if (journey.step() != Journey.Step.WALK) mouth = -1;
+        if (journey.step() != Journey.Step.NIGHT) atFire = false;
+        hint(null, null, true);
+        follow();
         ear.step(this);                             // voice
         switch (journey.step()) {
             case WALK -> walk(store);
@@ -350,6 +397,171 @@ final class OnFoot implements Questions.Host {
             case NIGHT -> night(store);
             case OVER -> over();
         }
+    }
+
+    // ---- what leads him
+
+    /** The guide is told what waits now: at every step, and whenever the same step has something new to say. A question or a fight has nobody walking. */
+    private void follow() {
+        Next was = guide.next(), n = stall() ? null : Next.of(journey, realm.size(), atFire);
+        roads();
+        guide.step(n, n == null || mouth < 0 ? 0 : mouthWay);
+        if (n == null) {
+            beacon.stand(null);
+            return;
+        }
+        if (was != null && was.kind() == n.kind() && was.clearing() == n.clearing()) return;
+        log("leads to clearing %d, %s: \"%s\", open to step %.0f of the road", n.clearing(), n.what(), n.far(), guide.aimSteps());
+        opened = true;
+        chat(journey.todo());                               // the screen has it in eight words; the chat keeps it whole
+        // the way to it opens; a place's own way on is open while he is in it, and the camp's when all have had their night
+        Opens.next(realm, n.kind() == Next.Kind.FORK || n.kind().out() ? Math.min(realm.size() - 1, n.clearing() + 1) : n.clearing(), mouth);
+    }
+
+    /** The way of the route that the mouth he went into opens to. */
+    private int mouthWay;
+
+    /** Come back to on the way of a fork that was taken before. */
+    OnFoot on(int mouth, int way) {
+        this.mouth = mouth;
+        this.mouthWay = way;
+        return this;
+    }
+
+    /** What waits has just opened: the next tick shows it (its light rises and flares, it is heard). */
+    private boolean opened;
+
+    /** A cart or a shrine: asked on the bar, nobody walks about in it. */
+    private boolean stall() {
+        return journey.step() == Journey.Step.PLACE && (journey.place().id().equals("trader") || journey.place().id().equals("shrine"));
+    }
+
+    /** The road as it is known now; it grows once, while the first of it is walked. */
+    private void roads() {
+        List<Clearing> c = realm.clearings();
+        if (c == known) return;
+        known = c;
+        guide.road(Route.of(realm.trail, c.size()));
+        if (guide.next() != null) opened = true;            // what waits may have a place only now
+    }
+
+    /** Where what waits really stands, now that its clearing is dressed. */
+    private void aim(Vector3d at) {
+        Vector3d tall = guide.next() == null ? null : Opens.tall(realm, guide.next().clearing());
+        guide.aim(tall != null ? tall.x : at.x, at.y, tall != null ? tall.z : at.z);
+        // the walk's own light moves with it, without another flare
+        if (!opened) beacon.move(spot(guide.aim()));
+    }
+
+    private static Vector3d spot(Trailing.Point p) {
+        return new Vector3d(p.x(), p.y(), p.z());
+    }
+
+    /** One tick of being led: the line and the mark, the light and its call, the road's end, and what coming there does. False when the step has moved on. */
+    private boolean led(Store<EntityStore> store, Ref<EntityStore> me, Vector3d at, boolean moving, long now, double dt) {
+        roads();
+        if (guide.next() == null) {
+            way.hide();
+            return true;
+        }
+        HeadRotation h = store.getComponent(me, HeadRotation.getComponentType());
+        Guide.Out g = guide.tick(at.x, at.y, at.z, headYaw(store, me), h == null ? 0 : h.getRotation().pitch(), moving, dt);
+        if (opened) {
+            opened = false;
+            beacon.stand(spot(guide.aim()));
+            if (g.light()) {                                // into a place, at the fire: he is there, nothing calls him
+                beacon.flare(store, me);
+                SoundCue.sound(player, Beacon.OPENS, 0.8f, 1f);
+            }
+        }
+        beacon.burn(g.light() && !close(at));
+        beacon.tick(store, me, now);
+        if (g.wisp() != null) beacon.wisp(store, me, spot(g.wisp()));
+        if (g.chime() > 0) beacon.call(store, me, at, spot(guide.aim()), g.chime());
+        String scene = ear.goal(this);              // voice: the meeting at the gate says what to do while it lasts
+        way.line(scene != null ? scene : g.line(), now);
+        way.mark(g.mark());
+        if (g.call() != null && scene == null) {
+            int s = band.calls(store, g.call(), now);
+            if (s >= 0) ear.calls(this, s, g.call());       // voice
+            log("%s calls: \"%s\"", s < 0 ? "nobody" : name(s), g.call());
+            beacon.flare(store, me);
+            beacon.call(store, me, at, spot(guide.aim()), 1);
+        }
+        if (g.carried()) {
+            if (now < fetched) return true;
+            fetched = now + 4000;
+            log("is %s off this step's road at %.0f %.0f %.0f: the band finds him", g.mark() == null ? "far" : g.mark().steps() + " steps", at.x, at.y, at.z);
+            Vector3d to = takeTo(store, me, startAt());
+            band.gather(store, to, realm.clearings().get(startAt()).yawOut());
+            say("The band has found you.", null);
+            return true;
+        }
+        Guide.Turn t = g.turn();
+        if (t != null) {
+            if (t.why() != null) log("turned round at %.0f %.0f %.0f: \"%s\"", at.x, at.y, at.z, t.why());
+            if (t.back() && now >= fetched) {
+                fetched = now + 700;
+                double y = Feet.floor(world, t.x(), t.y(), t.z(), 2, 3);
+                Wander.stand(store, me, new Vector3d(t.x(), Double.isNaN(y) ? t.y() : y, t.z()), Realm.yaw(t.dx(), t.dz()));
+                log("set back on the road at %.0f %.0f", t.x(), t.z());
+            } else if (Math.hypot(t.dx(), t.dz()) > 0.5) Wander.push(store, me, t.dx() * 6, 3.0, t.dz() * 6);
+        }
+        return !came(g);
+    }
+
+    /** Until when he is not set back or fetched again: a teleport takes a moment. */
+    private long fetched;
+
+    /** So near that the thing itself is before him: no tall light in its middle any more. */
+    private boolean close(Vector3d at) {
+        double d = Math.hypot(at.x - guide.aim().x(), at.z - guide.aim().z());
+        return d < switch (guide.next().kind()) {
+            case FOES, QUIET -> 15;
+            case MEET, FIRE -> 10;
+            default -> 7;
+        };
+    }
+
+    /** He has come to what waits: true if that moved the journey on. What asks for more than coming (enemies, a chest) is walking's. */
+    private boolean came(Guide.Out g) {
+        if (g.way() >= 0 && journey.step() == Journey.Step.FORK && site != null && g.way() < journey.fork().ways().size()) {     // its signs stand: a mouth is a way
+            card(null);
+            log("takes way %d, %s", g.way() + 1, journey.fork().ways().get(g.way()).sign());
+            mouthWay = guide.routeWay(g.way());
+            note(journey.take(g.way()));
+            mouth = g.way();
+            onward();
+            return true;
+        }
+        if (!g.there()) return false;
+        switch (guide.next().kind()) {
+            case QUIET -> meet(Met.CAUGHT, -1);
+            case MEET -> {
+                log("reaches %s", ahead.name());
+                note(journey.arrive());
+                onward();
+            }
+            case FIRE -> {
+                log("reaches the fire");
+                atFire = true;
+                onward();
+            }
+            case DAWN -> {
+                log("walks out of the camp");
+                note(journey.dawn());
+                onward();
+            }
+            case INSIDE, OUT -> {
+                log("leaves %s", journey.place().id());
+                note(journey.leave());
+                onward();
+            }
+            default -> {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** The land this realm is, by its place in rpg/lands.json: 1, 2, 3. */
@@ -375,12 +587,15 @@ final class OnFoot implements Questions.Host {
             onward();
             return;
         }
-        goal(ahead.look());
-        int c = Stops.stop(index(), realm.clearings().size());
+        int c = Stops.stop(index(), realm.size());
         log("ahead at clearing %d: %s%s, %s", c, ahead.kind(), ahead.id() == null ? "" : " " + ahead.id(), ahead.hidden() ? "hidden" : ahead.foes().isEmpty() ? ahead.look() : names(ahead.foes()) + " " + ahead.doing());
         clearSite(store);
         dress(c, ahead.kind().pack() ? ahead.kind().word : ahead.kind() == Journey.Kind.PLACE ? "place" : ahead.kind().word, ahead.id(), ahead.doing(), ahead.foes(), s -> {
             if (!ahead.foes().isEmpty()) stand(ahead.foes(), ahead.doing(), ahead.may(), ahead.unseen());
+            Vector3d mid = new Vector3d();
+            for (Spot f : s.foes()) mid.add(f.at());
+            aim(!ahead.foes().isEmpty() && !s.foes().isEmpty() ? mid.mul(1.0 / s.foes().size()) : s.things().containsKey("speaker") ? s.things().get("speaker").at() : s.fightAt());
+            Opens.next(realm, c, mouth);
         });
     }
 
@@ -393,6 +608,11 @@ final class OnFoot implements Questions.Host {
     private void clearSite(Store<EntityStore> store) {
         site = null;
         siteAt = -1;
+        raw = null;
+        changed.clear();
+        trodden.clear();
+        missed = 0;
+        guide.alarm(false);
         if (waiting != null) waiting.remove(store);
         waiting = null;
         unlabel(store);
@@ -406,16 +626,21 @@ final class OnFoot implements Questions.Host {
             Look.UnitLook l = look.unit(u.name);
             sizes.add(l == null ? new double[]{1, 2} : new double[]{2 * l.box().halfWide(), l.box().tall()});
         }
-        PlainSites.dress(realm, clearing, kind, id, doing, sizes).whenComplete((s, ex) -> world.execute(() -> {
+        realm.ready(clearing).thenComposeAsync(v -> Sites.dress(realm, clearing, kind, id, doing, sizes), world).whenComplete((s, ex) -> world.execute(() -> {
             if (state == State.DONE || n != asked) return;
-            if (ex != null || s == null) {
+            if ((ex != null || s == null) && clearing >= realm.clearings().size()) {         // no ground at all: there is no road there
                 Quiet.once("dressing clearing " + clearing + " for " + kind, ex);
                 stop(world.getEntityStore().getStore(), "The road ahead could not be made; the journey is saved.");
                 return;
             }
-            site = s;
+            if (ex != null || s == null) {                  // its things could not be put up: the stop is played on the bare ground, nobody is sent home for it
+                Quiet.once("dressing clearing " + clearing + " for " + kind + ": bare ground", ex);
+                log("clearing %d stays bare for %s", clearing, kind);
+            }
+            raw = ex != null ? null : s;
+            site = SiteGaps.fill(realm, realm.clearings().get(clearing), raw != null ? raw : SiteGaps.bare(realm, realm.clearings().get(clearing), kind, id, sizes.size(), guide.mouths()));
             siteAt = clearing;
-            then.accept(s);
+            then.accept(site);
         }));
     }
 
@@ -481,7 +706,7 @@ final class OnFoot implements Questions.Host {
     }
 
     private void fight(Store<EntityStore> store) {
-        int c = Stops.stop(index(), realm.clearings().size());
+        int c = Stops.stop(index(), realm.size());
         if (site == null || siteAt != c) {              // come back to in the middle of a fight: its clearing is dressed first
             Journey.Meeting m = journey.meeting();
             clearSite(store);
@@ -496,6 +721,9 @@ final class OnFoot implements Questions.Host {
         cameraOut(store, me);
         easeAt = -1;
         disarm(store, me);
+        way.hide();
+        way.told(null);
+        way.send();
         Player p = store.getComponent(me, Player.getComponentType());
         if (p != null) p.getHudManager().hideHudComponents(player, Battle.HIDDEN);
         band.call(store);
@@ -521,17 +749,23 @@ final class OnFoot implements Questions.Host {
         UICommandBuilder cmd = new UICommandBuilder();
         BattleHud.rail(cmd, kit, 0, List.of(), -1, null, look.pics());
         BattleHud.foes(cmd, kit, List.of());
+        BattleHud.ribbon(cmd, kit, null, null, null);
         drawBand(cmd);
         hud.send(cmd);
-        shown = null;
         note(t);
-        if (!b.fight.result.win && journey.step() != Journey.Step.OVER) {      // they wake at last night's fire, or at the gate
+        if (!b.fight.result.win && journey.step() != Journey.Step.OVER) {      // the band has carried him back to last night's fire, or to the gate
             clearSite(store);
             Vector3d at = takeTo(store, me, startAt());
             band.gather(store, at, realm.clearings().get(startAt()).yawOut());
-            say(index() == 0 ? "You wake at the gate." : "You wake at last night's fire.", null);
+            fetched = System.currentTimeMillis() + 3000;
         }
         onward();
+    }
+
+    /** What a lost fight is called: a small story, not a verdict (the lead, Dec 22). The ribbon has it in two lines. */
+    String[] lost() {
+        if (journey.lossesLeft() <= 0) return new String[]{"The road ends here", null};
+        return new String[]{"Carried back", journey.where().day() <= 1 ? "to the gate" : "to the fire"};
     }
 
     // ---- a fork
@@ -543,8 +777,7 @@ final class OnFoot implements Questions.Host {
         shut();
         fork = journey.fork();
         wayShown = -1;
-        int c = Stops.before(index(), realm.clearings().size());
-        goal("Walk into the way you choose");
+        int c = Stops.before(index(), realm.size());
         StringBuilder b = new StringBuilder();
         for (Journey.Way w : fork.ways()) b.append(b.isEmpty() ? "" : " | ").append(w.sign()).append(": ").append(String.join(", ", w.lines()));
         log("a fork at the way out of clearing %d: %s", c, b);
@@ -552,12 +785,17 @@ final class OnFoot implements Questions.Host {
         dress(c, "fork", String.valueOf(fork.ways().size()), null, List.of(), s -> {
             for (int i = 0; i < fork.ways().size() && i < s.ways().size(); i++) {
                 Journey.Way w = fork.ways().get(i);
-                label("way" + i, new Vector3d(s.ways().get(i).at()).add(0, 2.4, 0), w.sign());
-                label("mouth" + i, new Vector3d(s.ways().get(i).at()).add(0, 2.05, 0), w.mouth());
+                if (raw != null) Sites.way(realm, raw, i, w.sign(), w.mouth(), w.kind().word);
+                else label("way" + i, new Vector3d(s.ways().get(i).at()).add(0, 2.4, 0), w.sign());
             }
+            List<Trailing.Point> mouths = new ArrayList<>();
+            for (int i = 0; i < fork.ways().size() && i < s.ways().size(); i++) mouths.add(new Trailing.Point(s.ways().get(i).at().x, s.ways().get(i).at().y, s.ways().get(i).at().z));
+            if (!mouths.isEmpty()) guide.mouths(mouths);
+            Opens.next(realm, Math.min(realm.size() - 1, c + 1), -1);
         });
     }
 
+    /** The card of the way whose mouth he stands before; walking into it takes it (came). */
     private void atFork(Vector3d at) {
         int near = -1;
         double d = 7;
@@ -568,13 +806,6 @@ final class OnFoot implements Questions.Host {
                 near = i;
             }
         }
-        if (near >= 0 && d <= site.ways().get(near).reach()) {
-            card(null);
-            log("takes way %d, %s", near + 1, fork.ways().get(near).sign());
-            note(journey.take(near));
-            onward();
-            return;
-        }
         if (near != wayShown) {
             wayShown = near;
             card(near < 0 ? null : Questions.way(fork.ways().get(near)));
@@ -583,12 +814,14 @@ final class OnFoot implements Questions.Host {
 
     // ---- a place
 
-    private int noise;
     private long quietUntil;
+    /** The branches of this place that have snapped already, and how high he stood before his feet left the ground. */
+    private final Set<String> trodden = new java.util.HashSet<>();
+    private double highest = Double.NEGATIVE_INFINITY;
 
     private void place(Store<EntityStore> store) {
         Journey.Place p = journey.place();
-        int c = Stops.stop(index(), realm.clearings().size());
+        int c = Stops.stop(index(), realm.size());
         boolean stall = p.id().equals("trader") || p.id().equals("shrine");
         if (site == null || siteAt != c) {              // come back to
             clearSite(store);
@@ -599,40 +832,76 @@ final class OnFoot implements Questions.Host {
             ask(Questions.wares(journey, this));
             return;
         }
-        if (p.choosesWay()) {
+        boolean feet = site.things().containsKey("short") && site.things().containsKey("long");
+        if (p.choosesWay() && !feet) {
             ask(Questions.wayUp(journey, this));
             return;
         }
+        if (p.choosesWay()) {
+            label("short", new Vector3d(site.things().get("short").at()).add(0, 2.2, 0), "The short way");
+            label("long", new Vector3d(site.things().get("long").at()).add(0, 2.2, 0), "The long way");
+        } else {
+            label("short", new Vector3d(), "");
+            label("long", new Vector3d(), "");
+        }
         shut();
-        goal(p.meterMax() > 0 ? p.ask() + "  " + p.meterWord() + " " + p.meter() + " of " + p.meterMax() : p.ask());
+        if (site.things().containsKey("out") && guide.next().kind() == Next.Kind.OUT) aim(site.things().get("out").at());
         if (waiting == null && dueFoes.isEmpty() && !p.id().equals("seam") && !p.foes().isEmpty()) stand(p.foes(), "asleep", List.of(Met.SEEN), true);
         for (Journey.Thing t : p.things()) {
             Spot s = site.things().get(t.id());
             if (s != null) label(t.id(), new Vector3d(s.at()).add(0, 1.4, 0), t.open() ? "" : t.name() + (t.need() > 0 ? " " + t.have() + "/" + t.need() : ""));
         }
-        noise = p.meter();
+        for (Journey.Thing t : p.things()) if (t.open()) change(t.id(), p.id().equals("seam") ? "Off" : "OpenWindow");
     }
 
-    private void inPlace(Vector3d at, boolean sprinting, long now) {
-        Journey.Place p = journey.place();
-        Clearing c = realm.clearings().get(siteAt);
-        double fx = -Math.sin(c.yawOut()), fz = -Math.cos(c.yawOut()), dx = at.x - c.middle().x, dz = at.z - c.middle().z;
-        if (Math.hypot(dx, dz) > c.half() + 1.5 && dx * fx + dz * fz > 0) {          // out by the road
-            log("leaves %s", p.id());
-            note(journey.leave());
-            onward();
-            return;
+    /** Shows once that something here was used: its block takes one of its own states. */
+    private void change(String id, String state) {
+        if (raw == null || !changed.add(id + state)) return;
+        for (Map<String, Spot> all : List.of(raw.things(), raw.stations())) {
+            for (String k : all.keySet()) if (k.equalsIgnoreCase(id) && all.get(k).block() != null) {
+                Sites.changed(realm, raw, k, state);
+                return;
+            }
         }
-        if (waiting != null && sprinting && now > quietUntil && waiting.within(at, 6.5) >= 0) {     // feet that run past sleepers are heard
+    }
+
+    /** What a foot has done here that is heard: a dry branch stepped on, sleepers run past, a fall in the ruin. Null for nothing. */
+    private String careless(Journey.Place p, Vector3d at, boolean crouched, boolean sprinting, boolean ground, long now) {
+        double fell = highest - at.y;
+        if (ground) highest = at.y;
+        else highest = Math.max(highest, at.y);
+        if (now < quietUntil || p.id().equals("seam") || p.foes().isEmpty()) return null;
+        if (p.id().equals("ruin")) return ground && fell > 2.6 && !p.choosesWay() ? "a fall of " + Math.round(fell) + " blocks" : null;
+        for (Map.Entry<String, Spot> e : site.things().entrySet()) {
+            if (!e.getKey().startsWith("twig:") && !e.getKey().startsWith("noise:") || trodden.contains(e.getKey())) continue;
+            if (crouched || flat(at, e.getValue().at()) > 0.8) continue;
+            trodden.add(e.getKey());
+            return "a branch (" + e.getKey() + ")";
+        }
+        return sprinting && waiting != null && waiting.within(at, 6.5) >= 0 ? "running past sleepers" : null;
+    }
+
+    private void inPlace(Vector3d at, boolean crouched, boolean sprinting, boolean ground, long now) {
+        Journey.Place p = journey.place();
+        if (p.choosesWay()) {
+            for (String way : new String[]{"short", "long"}) {
+                Spot s = site.things().get(way);
+                if (flat(at, s.at()) > Math.max(1.6, s.reach())) continue;
+                hint(way.equals("short") ? "The short way" : "The long way", way.equals("short") ? "Up over broken ledges. A fall is heard below." : "Round by the old stair. Safe, but you come late to your fire.", true);
+                return;
+            }
+        }
+        String heard = careless(p, at, crouched, sprinting, ground, now);
+        if (heard != null) {
             quietUntil = now + 4000;
-            log("runs past sleepers: heard");
+            log("careless: %s", heard);
             told(journey.slip(band.mine));
             return;
         }
         Journey.Thing near = thing(p, at);
-        if (near != null) hint(near.name(), near.may() ? "F: " + near.touch() : near.why());
-        else if (p.mayStrike() && waiting != null && waiting.within(at, 2.6) >= 0) hint("Strike first", "F, or hit it");
-        else hint(null, null);
+        if (near != null) hint(near.name(), near.may() ? near.touch() : near.why(), near.may());
+        else if (p.mayStrike() && waiting != null && waiting.within(at, 2.6) >= 0) hint("Strike first", "Hit it, or press F. Your band acts first.", true);
+        else hint(null, null, true);
     }
 
     private Journey.Thing thing(Journey.Place p, Vector3d at) {
@@ -701,20 +970,22 @@ final class OnFoot implements Questions.Host {
 
     private void night(Store<EntityStore> store) {
         Journey.Night n = journey.night();
-        int c = Stops.night(index(), realm.clearings().size());
+        int c = Stops.night(index(), realm.size());
         if (site == null || siteAt != c || !site.kind().equals("camp")) {
             clearSite(store);
             seated = -1;
             shut();
-            goal("The fire is lit");
             hour = 18.2;
             hourTo = 19.4;
-            dress(c, "camp", null, null, List.of(), s -> night(world.getEntityStore().getStore()));
+            dress(c, "camp", null, null, List.of(), s -> {
+                aim(s.fightAt());
+                Opens.next(realm, c, -1);
+                night(world.getEntityStore().getStore());
+            });
             return;
         }
         shut();
         int free = n.free().size();
-        goal(free == 0 ? "All have had their night. The road out waits" : free == 1 ? "One is still free tonight" : free + " are still free tonight");
         for (Journey.Station st : n.stations()) {
             Spot s = site.stations().get(st.task().word);
             if (s != null) label(st.task().word, new Vector3d(s.at()).add(0, 1.9, 0), st.name());
@@ -734,15 +1005,19 @@ final class OnFoot implements Questions.Host {
 
     /** Everyone where the night has them: at their station, asleep, or on a seat by the fire. */
     private void settle(Store<EntityStore> store, Journey.Night n) {
-        boolean near = flat(band.members.get(band.mine).pos, site.fightAt()) < 14;
-        if (!near && seated < 0) return;
+        if (!atFire && !lead.home(guide) && seated < 0) return;
         seated = n.done().size();
-        int seat = 0;
+        int seat = 0, beds = 0;
         Set<Integer> busy = new java.util.HashSet<>();
         for (Journey.Done d : n.done()) {
             Spot s = site.stations().get(d.task().word);
             if (s == null) continue;
             busy.add(d.seat());
+            if (d.task() == Journey.Task.COOK) change("cook", "On");
+            if (d.task() == Journey.Task.SLEEP) {
+                Spot bed = site.things().get("bed:" + ++beds);
+                if (bed != null) s = bed;
+            }
             band.send(d.seat(), s, d.task() == Journey.Task.SLEEP ? band.clip(d.seat(), "lie") : d.task() == Journey.Task.WATCH || d.task() == Journey.Task.SCOUT ? band.clip(d.seat(), "watch") : band.clip(d.seat(), "talk"));
             if (d.other() >= 0) {
                 busy.add(d.other());
@@ -756,22 +1031,20 @@ final class OnFoot implements Questions.Host {
     }
 
     private void atCamp(Vector3d at) {
-        if (seated < 0 && flat(at, site.fightAt()) < 14) {
-            settle(world.getEntityStore().getStore(), journey.night());
-        }
+        if (seated < 0) settle(world.getEntityStore().getStore(), journey.night());      // near enough to the fire they go and sit down
         String s = station(at);
         if (s == null) {
-            hint(null, null);
+            hint(null, null, true);
             return;
         }
         switch (s) {
-            case "sleep" -> hint("The beds", "F: who sleeps until dawn?");
-            case "trader" -> hint("The trader", "F: buy something");
-            case "pack" -> hint("The pack", "F: drink a potion");
-            case "road" -> hint("The road out", "F: break camp");
+            case "sleep" -> hint("The beds", "Send a hero to sleep until dawn.", true);
+            case "trader" -> hint("The trader", "Buy something for the road.", true);
+            case "pack" -> hint("The pack", "Drink a potion.", true);
+            case "road" -> hint("The road out", journey.night().free().isEmpty() ? "Break camp, or just walk on." : "Break camp. Whoever has nothing to do sleeps.", true);
             default -> {
                 for (Journey.Station st : journey.night().stations()) {
-                    if (st.task().word.equals(s)) hint(st.name(), st.open() ? "F: " + st.line() : st.why());
+                    if (st.task().word.equals(s)) hint(st.name(), st.open() ? st.line() : st.why(), st.open());
                 }
             }
         }
@@ -795,7 +1068,10 @@ final class OnFoot implements Questions.Host {
             case "sleep" -> ask(Questions.station(journey, this, Journey.Task.SLEEP));
             case "trader" -> ask(Questions.goods(journey, this));
             case "pack" -> ask(Questions.pack(journey, this));
-            case "road" -> ask(Questions.dawn(journey, this));
+            case "road" -> {
+                if (journey.night().free().isEmpty()) told(journey.dawn());         // everyone has had their night: nothing left to ask
+                else ask(Questions.dawn(journey, this));
+            }
             default -> {
                 for (Journey.Task t : Journey.Task.values()) if (t.word.equals(s)) ask(Questions.station(journey, this, t));
             }
@@ -809,7 +1085,7 @@ final class OnFoot implements Questions.Host {
         shut();
         for (String l : e.lines()) chat(l);
         log("over: %s, %d stops, %d losses, %.0f minutes by the rules' clock", e.won() ? "won" : "lost", e.stops(), e.losses(), e.minutes());
-        say(e.won() ? "Victory" : "Defeat", e.lines().isEmpty() ? null : e.lines().getFirst());
+        say(e.won() ? "Victory" : "The road ends here", e.lines().isEmpty() ? null : e.lines().getFirst());
         long at = System.currentTimeMillis() + 7000;
         runners.add(now -> {
             if (now < at) return true;
@@ -851,6 +1127,7 @@ final class OnFoot implements Questions.Host {
         MovementStatesComponent mc = store.getComponent(me, MovementStatesComponent.getComponentType());
         MovementStates m = mc == null ? null : mc.getMovementStates();
         Vector3d at = new Vector3d(tc.getPosition());
+        boolean moving = m == null || !m.horizontalIdle;
         band.lead(at, m == null || m.onGround);
         band.tick(store, now, dt);
         light(store, dt);
@@ -858,43 +1135,57 @@ final class OnFoot implements Questions.Host {
         ear.tick(this, store, now, at, state == State.WALK && !out && (waiting == null || site == null || flat(at, site.fightAt()) > 24));      // voice
         switch (state) {
             case WALK -> {
-                if (site != null && !out) walking(store, now, dt, at, m != null && m.crouching, m != null && m.sprinting, m == null || !m.horizontalIdle);
+                if (!out && led(store, me, at, moving, now, dt) && state == State.WALK && !out && site != null) {
+                    walking(store, now, dt, at, m != null && m.crouching, m != null && m.sprinting, moving, m == null || m.onGround);
+                }
             }
             case ASK -> {
                 if (asking != null) asking.poll(store);
             }
             default -> { }
         }
-        if (state != State.DONE && state != State.ASK && state != State.FIGHT) ribbon(now);
+        if (state == State.DONE || state == State.FIGHT) return;
+        if (state != State.WALK || out) way.hide();
+        else way.hand(hintA, hintB, hintKey);
+        if (state != State.ASK) tell(now);
+        way.send();
+        if (!look.walk("screen") && state != State.ASK) plainly(way.now());
     }
 
-    private void walking(Store<EntityStore> store, long now, double dt, Vector3d at, boolean crouched, boolean sprinting, boolean moving) {
+    private String plain;
+
+    /** Without the walk's own screen the fight's ribbon says what to do, as in 0.7.0. */
+    private void plainly(String s) {
+        if (java.util.Objects.equals(s, plain)) return;
+        plain = s;
+        UICommandBuilder cmd = new UICommandBuilder();
+        BattleHud.ribbon(cmd, kit, null, s == null ? null : journey.where().name(), s);
+        hud.send(cmd);
+    }
+
+    private void walking(Store<EntityStore> store, long now, double dt, Vector3d at, boolean crouched, boolean sprinting, boolean moving, boolean ground) {
         switch (journey.step()) {
             case WALK -> {
+                if (!ahead.kind().pack() || ahead.hidden()) return;             // walked up to, or into: the guide knows when
                 double off = flat(at, site.fightAt());
-                if (ahead.kind().pack()) {
-                    if (ahead.hidden()) {
-                        if (off < SPRUNG) meet(Met.CAUGHT, -1);
-                        return;
-                    }
-                    if (waiting == null) return;
-                    double fx = -Math.sin(site.fightYaw()), fz = -Math.cos(site.fightYaw());
-                    double past = (at.x - site.fightAt().x) * fx + (at.z - site.fightAt().z) * fz - 3;
-                    Met how = waiting.tick(store, dt, at, crouched, sprinting, moving, past);
-                    if (how != null) {
-                        meet(how, -1);
-                        return;
-                    }
-                    if (waiting.met.mayStrike() && waiting.within(at, 3.2) >= 0) hint("Strike first", "F, or hit it");
-                    else hint(null, null);
-                } else if (off < REACHED) {
-                    log("reaches %s", ahead.name());
-                    note(journey.arrive());
-                    onward();
+                if (waiting == null) {                      // they could not be stood: he is not left to look for them
+                    missed = off < THERE ? missed + dt : 0;
+                    if (missed > MISSED) meet(ahead.may().contains(Met.SEEN) ? Met.SEEN : ahead.may().getFirst(), -1);
+                    return;
                 }
+                double fx = -Math.sin(site.fightYaw()), fz = -Math.cos(site.fightYaw());
+                double past = (at.x - site.fightAt().x) * fx + (at.z - site.fightAt().z) * fz - 3;
+                Met how = waiting.tick(store, dt, at, crouched, sprinting, moving, past);
+                guide.alarm(!waiting.met.mayStrike() && ahead.may().contains(Met.AMBUSH));
+                if (how != null) {
+                    meet(how, -1);
+                    return;
+                }
+                if (waiting.met.mayStrike() && waiting.within(at, 3.2) >= 0) hint("Strike first", "Hit it, or press F. Your band acts first.", true);
+                else hint(null, null, true);
             }
             case FORK -> atFork(at);
-            case PLACE -> inPlace(at, sprinting, now);
+            case PLACE -> inPlace(at, crouched, sprinting, ground, now);
             case NIGHT -> atCamp(at);
             default -> { }
         }
@@ -932,8 +1223,9 @@ final class OnFoot implements Questions.Host {
 
     /** F, or key 1 on the road: what is near is used. */
     void use() {
-        if (state != State.WALK || out || site == null) return;
+        if (state != State.WALK || out || !pressed()) return;
         if (hintA == null && ear.use(this)) return;     // voice
+        if (site == null) return;
         Vector3d at = band.members.get(band.mine).pos;
         switch (journey.step()) {
             case WALK -> {
@@ -942,6 +1234,14 @@ final class OnFoot implements Questions.Host {
             }
             case PLACE -> {
                 Journey.Place p = journey.place();
+                if (p.choosesWay() && site.things().containsKey("short")) {
+                    for (String way : new String[]{"short", "long"}) {
+                        if (flat(at, site.things().get(way).at()) > Math.max(1.6, site.things().get(way).reach())) continue;
+                        log("takes the %s way up", way);
+                        told(journey.wayUp(way.equals("long")));
+                        return;
+                    }
+                }
                 Journey.Thing t = thing(p, at);
                 if (t != null) touch(t);
                 else {
@@ -967,6 +1267,16 @@ final class OnFoot implements Questions.Host {
         told(journey.touch(t.id(), band.mine));
     }
 
+    private long pressedAt;
+
+    /** One press is one use: F on a block of ours comes twice, as the game's own use of the block and as our key. */
+    private boolean pressed() {
+        long now = System.currentTimeMillis();
+        if (now - pressedAt < 350) return false;
+        pressedAt = now;
+        return true;
+    }
+
     /** Whether a block is one of this site's to use. */
     boolean owns(Vector3i b) {
         return spot(b) != null;
@@ -982,7 +1292,7 @@ final class OnFoot implements Questions.Host {
     /** F on a block of the site: as walking up to it and using it, whichever side he stands on. */
     void used(Vector3i b) {
         Spot s = spot(b);
-        if (s == null || state != State.WALK || out) return;
+        if (s == null || state != State.WALK || out || !pressed()) return;
         if (journey.step() == Journey.Step.NIGHT && site.stations().containsKey(s.id())) useStation(s.id());
         else if (journey.step() == Journey.Step.PLACE) {
             for (Journey.Thing t : journey.place().things()) if (t.id().equals(s.id()) && !t.open()) touch(t);
@@ -1015,7 +1325,10 @@ final class OnFoot implements Questions.Host {
     public void ask(Asks q) {
         Store<EntityStore> store = world.getEntityStore().getStore();
         boolean fresh = state != State.ASK;
-        hint(null, null);
+        hint(null, null, true);
+        way.hide();
+        way.told(null);
+        way.send();
         card(null);
         state = State.ASK;
         asking = new Asking(this, q);
@@ -1026,7 +1339,6 @@ final class OnFoot implements Questions.Host {
             frame(store, was);
             slideBar(true);
         }
-        shown = null;
         asking.show();
         StringBuilder b = new StringBuilder();
         for (Road.Choice c : q.choices()) b.append(b.isEmpty() ? "" : " | ").append(c.name()).append(c.open() ? "" : " (closed)");
@@ -1051,6 +1363,7 @@ final class OnFoot implements Questions.Host {
         state = State.TELL;
         asking = null;
         slideBar(false);
+        ribbonOff();
         long at = System.currentTimeMillis() + Math.min(5200, ms);
         runners.add(now -> {
             if (now < at) return true;
@@ -1062,14 +1375,21 @@ final class OnFoot implements Questions.Host {
         });
     }
 
+    /** The question's words go from the ribbon. */
+    private void ribbonOff() {
+        UICommandBuilder cmd = new UICommandBuilder();
+        BattleHud.ribbon(cmd, kit, null, null, null);
+        hud.send(cmd);
+    }
+
     /** The bar goes, and the camera comes back into his eyes, if they were out. */
     private void shut() {
         if (state == State.ASK || state == State.TELL) {
             if (asking != null) slideBar(false);
             asking = null;
             state = State.WALK;
+            ribbonOff();
         }
-        shown = null;
         cameraIn();
     }
 
@@ -1088,8 +1408,9 @@ final class OnFoot implements Questions.Host {
         easeAt = -1;
         if (out) return;
         out = true;
-        camera.lens((float) look.fov());
+        camera.lens((float) EYES_LENS);
         camera.launch(eyes(store, me), headYaw(store, me));
+        camera.lens((float) look.fov(), 850);
     }
 
     /** The shot of a question: over the player's shoulder at what it is about (a station, a speaker, the band), clear of what stands between. */
@@ -1137,63 +1458,39 @@ final class OnFoot implements Questions.Host {
         double yaw = headYaw(store, me);
         e.add(-Math.sin(yaw) * 0.5, 0, -Math.cos(yaw) * 0.5);
         camera.shot(e, new Vector3d(e).add(-Math.sin(yaw), 0, -Math.cos(yaw)), 0.16f);
+        camera.lens((float) EYES_LENS, 620);
         easeAt = System.currentTimeMillis() + 700;
     }
 
     // ================================================================================= the screen
 
-    private String goal, hintA, hintB;
-    /** What the ribbon shows now, so that nothing is sent twice. */
-    private String shown;
+    private String hintA, hintB;
+    private boolean hintKey = true;
 
-    private record Say(String a, String b, long ms) { }
+    private record Say(String text, long ms) { }
 
     private final Deque<Say> says = new ArrayDeque<>();
     private long saidUntil;
 
-    private void goal(String s) {
-        goal = s;
+    /** What F does where he stands (key), or why it does nothing there; null for nothing near. */
+    private void hint(String name, String does, boolean key) {
+        hintA = name;
+        hintB = does;
+        hintKey = key;
     }
 
-    private void hint(String a, String b) {
-        hintA = a;
-        hintB = b;
-    }
-
-    /** A line of its own on the ribbon for a moment, before the goal comes back. */
+    /** Something has happened: it is told for a moment, in its own place under what to do. */
     private void say(String a, String b) {
-        says.add(new Say(a, b, 1500 + 45L * ((a == null ? 0 : a.length()) + (b == null ? 0 : b.length()))));
+        String s = a == null ? b : b == null ? a : a + ": " + b;
+        if (s != null && !s.isBlank()) says.add(new Say(s, 1400 + 48L * s.length()));
     }
 
-    private void ribbon(long now) {
-        String a, b;
-        if (now >= saidUntil) {
-            Say s = says.poll();
-            if (s != null) {
-                saidUntil = now + s.ms();
-                put(s.a(), s.b());
-                return;
-            }
-        } else {
-            return;
-        }
-        if (hintA != null) {
-            a = hintA;
-            b = hintB;
-        } else {
-            a = journey.where().line();
-            b = ear.goal(this) != null ? ear.goal(this) : goal;     // voice
-        }
-        put(a, b);
-    }
-
-    private void put(String a, String b) {
-        String key = a + "|" + b;
-        if (key.equals(shown)) return;
-        shown = key;
-        UICommandBuilder cmd = new UICommandBuilder();
-        BattleHud.ribbon(cmd, kit, null, a, b);
-        hud.send(cmd);
+    /** What has happened, one thing after another, then nothing. */
+    private void tell(long now) {
+        if (now < saidUntil) return;
+        Say s = says.poll();
+        if (s != null) saidUntil = now + s.ms();
+        way.told(s != null ? s.text() : state == State.WALK && !out ? Questions.status(journey) : null);
     }
 
     private void chat(String s) {
@@ -1212,7 +1509,8 @@ final class OnFoot implements Questions.Host {
             say(name(d.seat()) + " rolls " + faces, b);
             log("die: %s", d);
         }
-        for (String l : t.lines()) {
+        for (String told : t.lines()) {
+            String l = named(told);
             chat(l);
             say(l, null);
         }
@@ -1220,6 +1518,15 @@ final class OnFoot implements Questions.Host {
         if (!t.changes().isEmpty()) log("changes: %s", t.changes().stream().map(c -> c.what() + (c.seat() < 0 ? "" : " " + c.seat()) + " " + c.from() + ">" + c.to()).toList());
         bind();
         return ms;
+    }
+
+    /** The rules' words with the band's own names in them: "The Tank cooks." is "Otto cooks." */
+    private String named(String s) {
+        for (BattleUnit u : band.members) {
+            if (u.person == null) continue;
+            s = s.replace("The " + u.unit.name + " ", u.person.name() + " ").replace("the " + u.unit.name + " ", u.person.name() + " ").replace("the " + u.unit.name + ".", u.person.name() + ".");
+        }
+        return s;
     }
 
     private void bind() {
@@ -1235,10 +1542,10 @@ final class OnFoot implements Questions.Host {
         for (int i = 0; i < BattleHud.PARTY_ROWS && i < band.members.size(); i++) {
             BattleUnit u = band.members.get(i);
             BattleHud.partyRow(cmd, kit, i, band.members.size(), true, false, u.shown(), u.calling(), Faces.of(look, kit, u), u.unit.sig != null, look.pics());
+            if (u.unit.sig != null) BattleHud.partyCharge(cmd, i, Math.max(0, u.unit.sigc));
             BattleHud.partyLoss(cmd, kit, i, u.unit.hp, u.unit.maxHp);
             BattleHud.partyHp(cmd, kit, i, u.unit.hp, u.unit.maxHp);
             BattleHud.partyMana(cmd, kit, i, u.unit.mana, u.unit.maxMana);
-            if (u.unit.sig != null) BattleHud.partyCharge(cmd, i, Math.max(0, u.unit.sigc));
             BattleHud.partyStatuses(cmd, i, List.of());
         }
     }

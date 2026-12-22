@@ -64,6 +64,32 @@ final class BattleCamera {
         return fov;
     }
 
+    /** The lens on its way: from, to, since when, how long. Between a player's own eyes and a shot the two lie far apart, and a jump of it reads as a cut. */
+    private float lensFrom, lensTo;
+    private long lensStart = -1;
+    private int lensMs;
+
+    /** The lens goes from what it is to degrees over ms, with whatever glide is on its way. */
+    void lens(float degrees, int ms) {
+        if (fov == null || ms <= 0) {
+            fov = degrees;
+            return;
+        }
+        lensFrom = fov;
+        lensTo = degrees;
+        lensMs = ms;
+        lensStart = clock(System.currentTimeMillis());
+    }
+
+    private void lensTick(long now) {
+        if (lensStart < 0 || shownAt < 0) return;
+        double p = Math.max(0, Math.min(1, (now - lensStart) / (double) lensMs));
+        p = 1 - (1 - p) * (1 - p);
+        fov = (float) (lensFrom + (lensTo - lensFrom) * p);
+        if (p >= 1) lensStart = -1;
+        if (shakeStart < 0) send(goal, lerp, 0, 0);
+    }
+
     /** Time stops for the player: the client's glide stands still, and so does this camera's clock. */
     void pause(long now) {
         pace(now, 0);
@@ -182,6 +208,7 @@ final class BattleCamera {
     }
 
     void tick(long world) {
+        lensTick(clock(world));
         if (shakeStart < 0 || eye == null) return;
         long now = clock(world);
         advance(now);
@@ -218,6 +245,7 @@ final class BattleCamera {
         shownAt = -1;
         shakeStart = -1;
         pace(System.currentTimeMillis(), 1);
+        lensStart = -1;
     }
 
     /** A pose (x, y, z, yaw, pitch), with the view dipped and rolled by so many degrees, taken by the client at this lerp speed. */
