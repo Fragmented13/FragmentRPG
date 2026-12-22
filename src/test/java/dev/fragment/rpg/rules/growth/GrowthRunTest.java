@@ -20,6 +20,7 @@ import dev.fragment.rpg.rules.Skill;
 import dev.fragment.rpg.rules.TextLog;
 import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.rules.sim.Fixtures;
+import dev.fragment.rpg.rules.sim.JourneySim;
 import dev.fragment.rpg.rules.sim.Parties;
 import dev.fragment.rpg.rules.sim.Sim;
 import dev.fragment.rpg.rules.sim.SimPlayer;
@@ -59,22 +60,44 @@ class GrowthRunTest {
      */
     @Test
     void wholeRunsPlayAsInTheModel() throws Exception {
+        asInTheModel("growth_runs.txt", "run_log_set_d20.py GROWTH=2", (kind, seed, log) -> Sim.runlogSet(K, D, "GROWTH=2", new long[]{seed}, List.of(kind), log::add));
+    }
+
+    /** 80 whole journeys roll by roll, the same way; what the forms and trophies say is put last, as the game asks for a form after the pay. */
+    @Test
+    void wholeJourneysPlayAsInTheModel() throws Exception {
+        asInTheModel("growth_journeys.txt", "run_log_journey_d20.py GROWTH=2 rolls=1", (kind, seed, log) -> {
+            List<String> all = new ArrayList<>();
+            JourneySim.log(K, D, List.of(seed), List.of(kind), List.of("GROWTH=2"), true, all::add);
+            for (String x : all) if (!ofForms(x)) log.add(x);
+            for (String x : all) if (ofForms(x)) log.add(x);
+        });
+    }
+
+    private static boolean ofForms(String line) {
+        return line.matches("  [A-Z][\\w ]*(: .* becomes | wears ).*");
+    }
+
+    private interface Played {
+        void play(String kind, long seed, List<String> log);
+    }
+
+    private static void asInTheModel(String file, String tool, Played by) throws Exception {
         List<String> bad = new ArrayList<>();
         int lines = 0;
-        for (String want : Fixtures.lines("rules", "results", "d20", "growth_runs.txt")) {
+        for (String want : Fixtures.lines("rules", "results", "d20", file)) {
             String[] w = want.split(" ", 5);
             List<String> log = new ArrayList<>();
-            Sim.runlogSet(K, D, "GROWTH=2", new long[]{Long.parseLong(w[1])}, List.of(w[0]), log::add);
+            by.play(w[0], Long.parseLong(w[1]), log);
             lines += log.size();
             byte[] sum = MessageDigest.getInstance("SHA-256").digest(String.join("\n", log).getBytes(StandardCharsets.UTF_8));
             String hash = HexFormat.of().formatHex(sum).substring(0, 16);
             if (log.size() == Integer.parseInt(w[2]) && hash.equals(w[3])) continue;
-            Path f = Files.write(Files.createDirectories(Fixtures.root().resolve("target")).resolve("growth_run_" + w[0].replaceAll("[^A-Za-z]", "_") + "_" + w[1] + ".txt"), log);
-            bad.add(want + "\n    here " + log.size() + " " + hash + " " + log.get(log.size() - 1).split(": ", 2)[1] + ", written to " + f
-                    + "; the model's: python3 rules/tools/run_log_set_d20.py GROWTH=2 seeds=" + w[1] + " parties=" + w[0]);
+            Path f = Files.write(Files.createDirectories(Fixtures.root().resolve("target")).resolve(file.replace(".txt", "_") + w[0].replaceAll("[^A-Za-z]", "_") + "_" + w[1] + ".txt"), log);
+            bad.add(want + "\n    here " + log.size() + " " + hash + ", written to " + f + "; the model's: python3 rules/tools/" + tool + " seeds=" + w[1] + " parties=" + w[0]);
         }
         assertTrue(bad.isEmpty(), bad.size() + " runs differ:\n  " + String.join("\n  ", bad.subList(0, Math.min(5, bad.size()))));
-        System.out.println("GrowthRunTest: whole runs as in the model, " + lines + " lines");
+        System.out.println("GrowthRunTest: " + file + " played as in the model, " + lines + " lines");
     }
 
     /** Offers to 600 heroes made by lot: the deal, two looks again, the wait for a knot, the simulated player's pick: draw for draw. */

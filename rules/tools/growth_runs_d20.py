@@ -3,17 +3,21 @@
 
   rules/results/d20/growth_runs.txt      a line a run: the party, its seed, how many lines its log has (run_log_set_d20.py's), the
                                          log's sha256 (its first 16 digits), and how it ended
+  rules/results/d20/growth_journeys.txt  the same of whole journeys roll by roll (run_log_journey_d20.py rolls=1), the lines of forms and trophies
+                                         taken put last: the game asks for a form after the pay, the model before it, and nothing is drawn between
   rules/results/d20/growth_offers.jsonl  offers of cards to heroes of any class, level, forms and cards (made by lot): the deal, two looks
                                          again, the wait for a knot after each, and the simulated player's pick
 
-  python3 rules/tools/growth_runs_d20.py            writes both (about a minute and a half)
+  python3 rules/tools/growth_runs_d20.py            writes the three (about two minutes)
   python3 rules/tools/growth_runs_d20.py --check    are they what the model plays?
 
-A run whose hash differs is read line by line: run_log_set_d20.py GROWTH=2 seeds=<n> parties=<party>, against "Sim runlog-set play GROWTH=2"."""
+A run whose hash differs is read line by line: run_log_set_d20.py GROWTH=2 seeds=<n> parties=<party>, against "Sim runlog-set play GROWTH=2"
+(a journey: run_log_journey_d20.py GROWTH=2 rolls=1 ..., against "Sim journey log GROWTH=2 rolls=1")."""
 import hashlib
 import json
 import os
 import random
+import re
 import subprocess
 import sys
 
@@ -24,19 +28,23 @@ import rules_d20 as M                   # noqa: E402
 G = M.G
 RUNS = (("coop", 50), ("solo", 50), ("Tank+Warrior+Ranger+Healer", 10), ("Ranger/Bear+Wolf+Owl", 10), ("Healer/Bear+Wolf+Owl", 10),
         ("Tank/Bear+Wolf+Owl", 10), ("Warrior/Bear+Wolf+Owl", 10), ("Ranger+Mage+Healer+Mage", 10))       # (the last: nobody in front)
+JOURNEYS = (("coop", 50), ("solo", 10), ("Tank+Warrior+Ranger+Healer", 10), ("Ranger/Bear+Wolf+Owl", 10))
 OFFERS = 600
+TAKEN = re.compile(r"^  [A-Z][\w ]*(: .* becomes | wears )")
 
 
-def runs():
+def runs(tool="run_log_set_d20.py", of=RUNS, *more):
     out = []
-    for kind, n in RUNS:
-        log = subprocess.run([sys.executable, os.path.join(HERE, "run_log_set_d20.py"), "GROWTH=2", "parties=" + kind,
-                              "seeds=" + ",".join(str(i) for i in range(1, n + 1))], stdout=subprocess.PIPE, text=True, check=True).stdout
+    for kind, n in of:
+        log = subprocess.run([sys.executable, os.path.join(HERE, tool), "GROWTH=2", "parties=" + kind,
+                              "seeds=" + ",".join(str(i) for i in range(1, n + 1))] + list(more), stdout=subprocess.PIPE, text=True, check=True).stdout
         one = []
         for line in log.splitlines():
             one.append(line)
             if line.startswith("run %s: " % kind):
-                seed = int(one[0].split("seed ")[1].split(",")[0])
+                seed = int(re.search(r"seed (\d+)", one[0]).group(1))
+                if more:
+                    one = [x for x in one if not TAKEN.match(x)] + [x for x in one if TAKEN.match(x)]
                 out.append("%s %d %d %s %s" % (kind, seed, len(one), hashlib.sha256("\n".join(one).encode()).hexdigest()[:16],
                                                line.split(": ", 1)[1]))
                 one = []
@@ -90,7 +98,8 @@ def offers():
 
 if __name__ == "__main__":
     bad = 0
-    for name, make in (("growth_runs.txt", runs), ("growth_offers.jsonl", offers)):
+    for name, make in (("growth_runs.txt", runs), ("growth_journeys.txt", lambda: runs("run_log_journey_d20.py", JOURNEYS, "rolls=1")),
+                       ("growth_offers.jsonl", offers)):
         path, text = os.path.join(HERE, "..", "results", "d20", name), make()
         if "--check" in sys.argv:
             same = os.path.exists(path) and open(path, encoding="utf-8").read() == text

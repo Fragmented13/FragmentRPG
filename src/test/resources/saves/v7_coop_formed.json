@@ -1,0 +1,502 @@
+{
+  "seed": "1",
+  "coop": true,
+  "stage": 15,
+  "road": {
+    "run": {
+      "v": 7,
+      "heroes": [
+        "Tank",
+        "Warrior",
+        "Mage",
+        "Healer"
+      ],
+      "allies": [],
+      "failsAllowed": 2,
+      "rng": "3653698634972584929",
+      "level": 8,
+      "index": 14,
+      "fails": 0,
+      "minutes": 47.91166666666666,
+      "lostAt": [],
+      "over": false,
+      "begun": true,
+      "resting": false,
+      "rested": false,
+      "offered": [
+        "plain",
+        "treasure"
+      ],
+      "door": "plain",
+      "spent": 0,
+      "dice": 1,
+      "breathed": false,
+      "supplies": {
+        "potions": 3,
+        "food": 5,
+        "bought": 9,
+        "kept": {}
+      },
+      "camps": 1,
+      "camped": false,
+      "tally": {
+        "counts": {
+          "camps": 5,
+          "breathers": 2,
+          "wentOn": 7,
+          "food": 7,
+          "diceGained": 4,
+          "diceSpent": 3,
+          "ambushes": 0,
+          "affixes": 7
+        },
+        "doors": {
+          "plain": 6,
+          "elite": 4,
+          "treasure": 1,
+          "trap": 1,
+          "shrine": 2
+        },
+        "powers": {
+          "Grit": 8,
+          "Onrush": 11,
+          "Draw Deep": 0,
+          "Daybreak": 5
+        },
+        "styles": {
+          "fire": 0,
+          "ice": 0,
+          "berserker": 0,
+          "crusader": 0,
+          "dawn": 0,
+          "seer": 0,
+          "warden": 0,
+          "juggernaut": 0
+        }
+      },
+      "party": [
+        {
+          "class": "Tank",
+          "hp": 104,
+          "carry": [
+            20,
+            2,
+            1,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Shield Bash",
+            "Taunt",
+            "Bulwark",
+            "Slam"
+          ]
+        },
+        {
+          "class": "Warrior",
+          "hp": 93,
+          "carry": [
+            20,
+            0,
+            0,
+            1
+          ],
+          "kit": [
+            "Strike",
+            "Heavy Blow",
+            "Cleave",
+            "Shatter",
+            "Rally"
+          ]
+        },
+        {
+          "class": "Mage",
+          "hp": 69,
+          "carry": [
+            60,
+            1,
+            2,
+            1
+          ],
+          "kit": [
+            "Strike",
+            "Fireball",
+            "Frost Bolt",
+            "Explosion",
+            "Lava Wave"
+          ]
+        },
+        {
+          "class": "Healer",
+          "hp": 81,
+          "carry": [
+            100,
+            2,
+            2,
+            1
+          ],
+          "kit": [
+            "Strike",
+            "Mend",
+            "Smite",
+            "Circle",
+            "Ward"
+          ]
+        }
+      ],
+      "started": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "asks": [],
+      "offers": [],
+      "growth": {
+        "taken": {
+          "0": {
+            "forms": {
+              "Shield Bash": "Body Shield",
+              "Bastion": "Falling Wall",
+              "Bulwark": "Beat That"
+            },
+            "cards": [
+              {
+                "id": "Watchman",
+                "step": 2
+              },
+              {
+                "id": "Scarred Shield",
+                "step": 1
+              },
+              {
+                "id": "Ringing Blow",
+                "step": 1
+              }
+            ],
+            "bar": [
+              "Strike",
+              "Shield Bash",
+              "Taunt",
+              "Bulwark",
+              "Slam"
+            ]
+          },
+          "1": {
+            "forms": {
+              "Cleave": "Whirlwind",
+              "Heavy Blow": "Coiled Blow",
+              "Execute": "Dread"
+            },
+            "cards": [
+              {
+                "id": "Crowd Pleaser",
+                "step": 1
+              },
+              {
+                "id": "Torn Ground",
+                "step": 1
+              },
+              {
+                "id": "Last Straw",
+                "step": 2
+              }
+            ],
+            "bar": [
+              "Strike",
+              "Heavy Blow",
+              "Cleave",
+              "Shatter",
+              "Rally"
+            ]
+          },
+          "2": {
+            "forms": {
+              "Inferno": "Ablaze",
+              "Explosion": "Slow Fuse",
+              "Frost Bolt": "Black Ice"
+            },
+            "cards": [
+              {
+                "id": "Odds and Evens",
+                "step": 1
+              },
+              {
+                "id": "Frozen Die",
+                "step": 2
+              },
+              {
+                "id": "Overdraw",
+                "step": 1
+              }
+            ],
+            "bar": [
+              "Strike",
+              "Fireball",
+              "Frost Bolt",
+              "Explosion",
+              "Lava Wave"
+            ]
+          },
+          "3": {
+            "forms": {
+              "Smite": "Lantern",
+              "Circle": "Even Hands",
+              "Revival": "Noon"
+            },
+            "cards": [
+              {
+                "id": "Twin Mend",
+                "step": 1
+              },
+              {
+                "id": "Fortune",
+                "step": 2
+              },
+              {
+                "id": "Herbalist",
+                "step": 1
+              }
+            ],
+            "bar": [
+              "Strike",
+              "Mend",
+              "Smite",
+              "Circle",
+              "Ward"
+            ]
+          }
+        },
+        "knotWait": {},
+        "looks": 1,
+        "cardsDue": [],
+        "formsDue": []
+      },
+      "rising": 0,
+      "campWaits": false,
+      "flipsStay": false,
+      "checkpoint": {
+        "index": 14,
+        "level": 8,
+        "health": [
+          0.7482014388489209,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "carry": [
+          [
+            20,
+            2,
+            1,
+            0
+          ],
+          [
+            20,
+            0,
+            0,
+            1
+          ],
+          [
+            60,
+            1,
+            2,
+            1
+          ],
+          [
+            100,
+            2,
+            2,
+            1
+          ]
+        ],
+        "kits": [
+          [
+            "Strike",
+            "Shield Bash",
+            "Taunt",
+            "Bulwark",
+            "Slam"
+          ],
+          [
+            "Strike",
+            "Heavy Blow",
+            "Cleave",
+            "Shatter",
+            "Rally"
+          ],
+          [
+            "Strike",
+            "Fireball",
+            "Frost Bolt",
+            "Explosion",
+            "Lava Wave"
+          ],
+          [
+            "Strike",
+            "Mend",
+            "Smite",
+            "Circle",
+            "Ward"
+          ]
+        ],
+        "potions": 3,
+        "food": 5,
+        "dice": 1,
+        "breathed": false,
+        "styles": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "camps": 1,
+        "kept": {},
+        "cards": {
+          "cards": {},
+          "knotWait": {},
+          "evos": {},
+          "deeds": {}
+        },
+        "growth": {
+          "taken": {
+            "0": {
+              "forms": {
+                "Shield Bash": "Body Shield",
+                "Bastion": "Falling Wall",
+                "Bulwark": "Beat That"
+              },
+              "cards": [
+                {
+                  "id": "Watchman",
+                  "step": 2
+                },
+                {
+                  "id": "Scarred Shield",
+                  "step": 1
+                },
+                {
+                  "id": "Ringing Blow",
+                  "step": 1
+                }
+              ],
+              "bar": [
+                "Strike",
+                "Shield Bash",
+                "Taunt",
+                "Bulwark",
+                "Slam"
+              ]
+            },
+            "1": {
+              "forms": {
+                "Cleave": "Whirlwind",
+                "Heavy Blow": "Coiled Blow",
+                "Execute": "Dread"
+              },
+              "cards": [
+                {
+                  "id": "Crowd Pleaser",
+                  "step": 1
+                },
+                {
+                  "id": "Torn Ground",
+                  "step": 1
+                },
+                {
+                  "id": "Last Straw",
+                  "step": 2
+                }
+              ],
+              "bar": [
+                "Strike",
+                "Heavy Blow",
+                "Cleave",
+                "Shatter",
+                "Rally"
+              ]
+            },
+            "2": {
+              "forms": {
+                "Inferno": "Ablaze",
+                "Explosion": "Slow Fuse",
+                "Frost Bolt": "Black Ice"
+              },
+              "cards": [
+                {
+                  "id": "Odds and Evens",
+                  "step": 1
+                },
+                {
+                  "id": "Frozen Die",
+                  "step": 2
+                },
+                {
+                  "id": "Overdraw",
+                  "step": 1
+                }
+              ],
+              "bar": [
+                "Strike",
+                "Fireball",
+                "Frost Bolt",
+                "Explosion",
+                "Lava Wave"
+              ]
+            },
+            "3": {
+              "forms": {
+                "Smite": "Lantern",
+                "Circle": "Even Hands",
+                "Revival": "Noon"
+              },
+              "cards": [
+                {
+                  "id": "Twin Mend",
+                  "step": 1
+                },
+                {
+                  "id": "Fortune",
+                  "step": 2
+                },
+                {
+                  "id": "Herbalist",
+                  "step": 1
+                }
+              ],
+              "bar": [
+                "Strike",
+                "Mend",
+                "Smite",
+                "Circle",
+                "Ward"
+              ]
+            }
+          },
+          "knotWait": {},
+          "looks": 1,
+          "cardsDue": [],
+          "formsDue": []
+        }
+      },
+      "cards": {
+        "cards": {},
+        "knotWait": {},
+        "evos": {},
+        "deeds": {}
+      },
+      "cardOffers": [],
+      "evolving": []
+    },
+    "step": "DOORS",
+    "doors": [
+      "PLAIN",
+      "TREASURE"
+    ],
+    "taken": "PLAIN",
+    "news": [],
+    "level": 8,
+    "drinksNext": false,
+    "styleAfterCamp": false
+  }
+}
