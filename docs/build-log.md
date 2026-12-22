@@ -3937,3 +3937,54 @@ be asked, swarms) and names the handover in the session's start; the try-first t
 off the clock tool (Central); the PC stamped the installed jar 16:14:58.
 
 Open: everything in the handover's "first session". 0.5.7's clips are unseen in a fight. The retest reel is unrun.
+
+## 2026-12-21, 16:30 to 20:35 Central: Opus takes over in the same chat; the swarm on every area; a stop and a restart
+
+**His words**, in order. 16:30: "Alright read what fable left you, and do what you think is best. Swarm all areas.
+For cards just make sure they make sense and are different from each other and also i was thinking maybe 2-3
+evolutions per spell. and or course be different be innovated in all areas." 16:35: "if you think you could make
+it better by changing a rule, removing a rule go ahead your in charge now. you can change things even now if you
+think you could come up with a better idea dont worry". 16:39: "i mean do more if you want, i could only think of
+those right now, but you go ahead and do more categories if you can think of them". 17:12: "Get to a good stopping
+point then we'll continue in a bit". 20:22: "continue". Read as: Claude leads, may change any rule, and adds areas
+of work of its own; each such call is written down as Claude's call and is his to overrule. Three rows of the main
+tab's table hold it (Evolutions for every spell, Claude leads, More areas of work), all Decided.
+
+**The swarm.** Nineteen agents at once from 16:38, on ten areas: the four of the handover (cards; more than
+fights; enemies and heroes; the look) and six more (loot and dice; the band's story; home; sound and music; the
+first ten minutes; boss moments). At about 17:19 it hit the five-hour usage limit; the window opened again at
+20:20. Nine of the agents reported 4.39 million tokens between them. The lesson: about five agents at once, one
+thing finished and merged at a time. Everything they made is on branches (`lane/*`, worktrees `/home/claude/wt/*`)
+and in `/home/claude/swarm-2026-12-21/`, one folder a lane, each with its `REPORT.md`. **Nothing of it is on main or
+in his game yet.** Eleven agents were cut off before their work was read over: their files were searched for text
+that gives orders (none found) and are read before use.
+
+**What the lanes found or made**
+| Lane | State at the pause |
+|---|---|
+| `walk` | Done, as a proof plugin of its own: Hytale's generated lands start as worlds of their own by name and seed (the same seed gives the same land), the first 40 chunks in 3 to 7 s; a road of eleven clearings was found in 14 of 15 lands; the game's own prefabs paste by name in under 10 ms, a camp of ours of 60 by 60 in 70 to 285 ms; followers, patrols, freezing and the first strike work. Eight boots on a copy of RPGTEST; no player has stood in one |
+| `creatures` | 357 of the game's models read and measured; three lands' worth of enemies proposed, each with a trick and its answer: the green woods (Trorks and beasts; the Brute and Hedera; the Chieftain), the goblin works (the Firesteel Golem; the Feastmaster), the void (the Voidtaken Bear; the Void Guardian) |
+| `growth` (`lane/b-cards`) | The model's second growth engine behind `GROWTH=2`; plays whole runs with the Mage's forms |
+| `journey` (`lane/c-road`) | `rules/road_d20.py` plays whole journeys behind `ROAD=2`; in Java only how a fight opens |
+| `heroes` (`lane/d-heroes`) | Fifteen heroes named with models and roles as data; no Java |
+| `clips`, `hits`, `hud`, `sound` (`lane/a1` to `a4`) | Each part way; none mergeable at the pause |
+| cards, by class | 92 evolutions, 50 cards of three steps and 15 pairs over the five classes: 257 lines, none over 60 letters, none with a percentage, no name used twice |
+| `loot`, `story`, `home` | Drafts |
+
+**Calls made (Claude's, Dec 21; each his to overrule).**
+- **Growth.** Plain growth comes with the level. Every even level a card; after every mini-boss and boss each hero
+  picks one evolution: a spell it carries, then one of three ways it can become something else. A card stays on
+  its spell whatever the spell has become. No card is only a bigger number.
+- **The journey.** The string of 27 fights, the rest question and the two doors go. Three lands of three days, ten
+  stops a land, about 20 fights and 8 other things a run; enemies stand in sight on the road and can be struck
+  first; the night at camp is spent hero by hero (sleep, cook, train, sharpen, scout, keep watch, talk).
+- **The band.** Alone, you lead up to three more heroes. Beasts as allies get no more work.
+- **The lands.** Zone 1's Seedling Woods, Zone 2's Golden Steppes, the Henges.
+- **Moved enemies.** One that is moved spends its next action walking back and cannot be moved again for two of
+  its turns; a big enemy is never moved. What a hero laid ends when that hero falls.
+
+**A fault found in 0.5.7 (and since 0.5.0)**: the Skeleton Archer's wind-up sound, `SFX_Skeleton_Alerted`, is a
+looping event; sent once, it plays to the end of the fight. It goes with the next build.
+
+**After the restart** (20:22): `land` (the walkable land, `/rpg walk`, first), `clips` (to a state that can be
+merged), `growth`, and the Warrior's and Tank's lists, which were written by 20:31.
