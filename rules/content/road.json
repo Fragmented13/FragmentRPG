@@ -54,7 +54,7 @@
  ],
  "places": [
   {"id": "camp", "name": "The Sleeping Camp", "look": "a cold fire, and snoring", "line": "They sleep round three chests. Open what you dare: at the third noise they wake and strike first.",
-   "ask": "One more chest?", "meter": "heard", "at": 3, "foes": ["Trork Warrior", "Trork Warrior", "Trork Doctor Witch"],
+   "ask": "One more chest, or go?", "meter": "noises", "at": 3, "foes": ["Trork Warrior", "Trork Warrior", "Trork Doctor Witch"],
    "light": ["Ranger"],
    "things": [
     {"id": "near", "name": "The small chest", "where": "at the edge", "slip": 0.1, "holds": [{"do": "gold", "n": 10}]},
@@ -62,15 +62,15 @@
     {"id": "far", "name": "The chief's chest", "where": "under his arm", "slip": 0.4, "holds": [{"do": "gold", "n": 20}, {"do": "find"}]}
    ], "box": []},
   {"id": "seam", "name": "The Old Seam", "look": "a dark hole, and a cart on rails", "line": "You have five swings to free three seams. On a 5 or less the roof shakes; the second time, the dead wake and strike first.",
-   "ask": "One more swing?", "meter": "roof", "at": 2, "swings": 5, "foes": ["Zombie", "Skeleton Archer", "Ghoul"],
+   "ask": "One more swing, or go?", "meter": "shakes", "at": 2, "swings": 5, "foes": ["Zombie", "Skeleton Archer", "Ghoul"],
    "strong": ["Tank", "Warrior"],
    "things": [
     {"id": "thin", "name": "The thin seam", "where": "by the door", "need": 2, "holds": [{"do": "gold", "n": 8}]},
     {"id": "thick", "name": "The thick seam", "where": "past the cart", "need": 4, "holds": [{"do": "gold", "n": 20}]},
     {"id": "deep", "name": "The deep seam", "where": "at the end", "need": 6, "holds": [{"do": "gold", "n": 30}, {"do": "find"}]}
    ], "box": [{"do": "find"}]},
-  {"id": "ruin", "name": "The Watch Ruin", "look": "a broken tower against the sky", "line": "Climb a broken tower for what lies on its ledges. After three falls the patrol hears you and strikes first.",
-   "ask": "Higher?", "meter": "heard", "at": 3, "foes": ["Skeleton Archer", "Ghoul", "Wolf"], "light": ["Ranger", "Warrior"],
+  {"id": "ruin", "name": "The Watch Ruin", "look": "a broken tower against the sky", "line": "Climb a broken tower for what lies on its ledges. At the third fall the patrol hears you and strikes first.",
+   "ask": "Climb higher, or go?", "meter": "noises", "at": 3, "foes": ["Skeleton Archer", "Ghoul", "Wolf"], "light": ["Ranger", "Warrior"],
    "things": [
     {"id": "ledge", "name": "The first ledge", "where": "a satchel", "holds": [{"do": "gold", "n": 8}]},
     {"id": "loft", "name": "The loft", "where": "a locked chest", "holds": [{"do": "find"}]},

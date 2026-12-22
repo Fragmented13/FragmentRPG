@@ -133,7 +133,7 @@
    "answers": [
     {
      "id": "pay",
-     "text": "Pay 15",
+     "text": "Pay 15 gold",
      "pay": {
       "gold": 15
      },
@@ -303,7 +303,7 @@
    "answers": [
     {
      "id": "stake",
-     "text": "Stake 20",
+     "text": "Stake 20 gold",
      "hold": {
       "gold": 20
      },
@@ -987,7 +987,7 @@
    "answers": [
     {
      "id": "feed",
-     "text": "Give a food",
+     "text": "Give him 1 food",
      "pay": {
       "food": 1
      },
