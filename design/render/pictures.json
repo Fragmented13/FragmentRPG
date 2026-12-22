@@ -18,7 +18,7 @@
  "statuses": [
   {"key": "Burn", "word": "burn", "motif": "flame", "ramp": "fire"},
   {"key": "Chill", "word": "chill", "motif": "snow", "ramp": "ice"},
-  {"key": "Buffet", "word": "buffet", "motif": "gust", "ramp": "storm"},
+  {"key": "Exposed", "word": "buffet", "motif": "crack", "ramp": "storm"},
   {"key": "Stagger", "word": "stagger", "motif": "stars", "ramp": "gold"},
   {"key": "Guard", "word": "guard", "motif": "shield", "ramp": "teal"},
   {"key": "Cover", "word": "cover", "motif": "wall", "ramp": "teal"},
@@ -34,7 +34,7 @@
   {"key": "Tempo", "word": "tempo", "motif": "glass", "ramp": "mana"},
   {"key": "Anthem", "word": "anthem", "motif": "bell", "ramp": "storm"},
   {"key": "Omen", "word": "winds up", "motif": "glass", "ramp": "fire"},
-  {"key": "Broken", "word": "broken", "motif": "crack", "ramp": "steel"},
+  {"key": "Broken", "word": "broken", "motif": "glass", "ramp": "steel"},
   {"key": "Bloat", "word": "bloat", "motif": "orb", "ramp": "nature"},
   {"key": "Bloodrage", "word": "bloodrage", "motif": "claw", "ramp": "blood"},
   {"key": "Chant", "word": "chanting", "motif": "flame", "ramp": "arcane"},

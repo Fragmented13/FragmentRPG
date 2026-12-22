@@ -231,11 +231,8 @@ final class Checks {
 
     /** The bar's cell a place of a picture 1920 by 1080 is on, as the markup lays the bar: "cell 3", or "no cell". */
     static String cellAt(double px, double py) {
-        int top = 1080 - BattleHud.BAR_H + BattleHud.CELL_TOP;
-        for (int i = 0; i < BattleHud.KEYS; i++) {
-            int left = (1920 - BattleHud.BAR_W) / 2 + BattleHud.cellLeft(i);
-            if (px >= left && px < left + BattleHud.CELL && py >= top && py < top + BattleHud.CELL) return "cell " + (i + 1);
-        }
+        Kit kit = Kit.load();
+        for (int i = 0; i < BattleHud.KEYS; i++) if (Input.in(kit.places.screen("RpgK" + i), px, py)) return "cell " + (i + 1);
         return "no cell";
     }
 
@@ -741,20 +738,20 @@ final class Checks {
         UICommandBuilder cmd = new UICommandBuilder();
         List<BattleHud.Pennant> order = new ArrayList<>();
         for (String mark : new String[]{"Face_Mage", "Mark_Bear", "Mark_Wolf", "Mark_Skull"}) order.add(new BattleHud.Pennant(BattleHud.Face.piece(mark), !mark.equals("Face_Mage") && !mark.equals("Mark_Bear"), false));
-        BattleHud.rail(cmd, kit, 1, order, 0, "YOUR TURN", BattleHud.Pics.NONE);
-        BattleHud.partyRow(cmd, kit, 0, 1, true, true, "check 19", "Hero", 3, BattleHud.Face.piece("Face_Mage"), true, BattleHud.Pics.NONE);
+        BattleHud.rail(cmd, kit, 1, order, 0, "check 19", BattleHud.Pics.NONE);
+        BattleHud.partyRow(cmd, kit, 0, 1, true, true, "check 19", BattleHud.Face.piece("Face_Mage"), true, BattleHud.Pics.NONE);
         BattleHud.partyHp(cmd, kit, 0, 54, 54);
         BattleHud.partyMana(cmd, kit, 0, 64, 64);
-        BattleHud.barAt(cmd, BattleHud.BAR_IN);
+        BattleHud.barAt(cmd, kit, BattleHud.BAR_IN);
         BattleHud.barShown(cmd, true);
         for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, CHECK8[i], false);
         hud.send(cmd);
         r.clicks = true;
         r.self = ref;
         StringBuilder lefts = new StringBuilder();
-        for (int i = 0; i < BattleHud.KEYS; i++) lefts.append(i == 0 ? "" : ", ").append((1920 - BattleHud.BAR_W) / 2 + BattleHud.cellLeft(i));
+        for (int i = 0; i < BattleHud.KEYS; i++) lefts.append(i == 0 ? "" : ", ").append(kit.places.screen("RpgK" + i)[0]);
         log(19, "the bar as the markup lays it in a picture 1920 by 1080: nine cells %d px square, their tops at row %d, their lefts at columns %s",
-                BattleHud.CELL, 1080 - BattleHud.BAR_H + BattleHud.CELL_TOP, lefts);
+                kit.places.at("RpgK0").w(), kit.places.screen("RpgK0")[1], lefts);
         long[] last = {0};
         r.everyTick = () -> {
             long now = System.currentTimeMillis();
@@ -866,14 +863,13 @@ final class Checks {
             List<BattleHud.Pennant> order = new ArrayList<>();
             for (int i = 0; i < marks.length; i++) order.add(new BattleHud.Pennant(BattleHud.Face.piece(marks[i]), i >= 2, i < (tick / 10) % 8));
             BattleHud.rail(cmd, kit, 1 + tick / 80, order, (tick / 10) % 8, "ACTING", BattleHud.Pics.NONE);
-            BattleHud.partyRow(cmd, kit, 0, 1, true, tick % 20 < 10, "check 8", "Hero", 3, BattleHud.Face.piece("Face_Mage"), true,
-                    BattleHud.Pics.NONE);
+            BattleHud.partyRow(cmd, kit, 0, 1, true, tick % 20 < 10, "check 8", BattleHud.Face.piece("Face_Mage"), true, BattleHud.Pics.NONE);
             BattleHud.partyLoss(cmd, kit, 0, 60, 60);
             BattleHud.partyHp(cmd, kit, 0, tick % 60, 60);
             BattleHud.partyMana(cmd, kit, 0, (tick * 3) % 64, 64);
-            BattleHud.partyCharge(cmd, kit, 0, (tick * 2) % 100);
+            BattleHud.partyCharge(cmd, 0, (tick * 2) % 100);
             if (tick == 0) {
-                BattleHud.barAt(cmd, BattleHud.BAR_IN);
+                BattleHud.barAt(cmd, kit, BattleHud.BAR_IN);
                 BattleHud.barShown(cmd, true);
                 for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, CHECK8[i], false);
             }

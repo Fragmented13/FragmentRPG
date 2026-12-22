@@ -1007,11 +1007,16 @@ def rows(which="pictures"):
     return json.load(open(ROWS))[which]
 
 
-def status(d, size):
-    """A status' icon: its motif large on its ground, cut to a small tile with a dark edge. Read by its shape first."""
+def plain(d):
+    """A row that says only what it is (a status, a thing of the camp's): its motif alone, a little larger."""
     e = dict(d, how=d.get("how", "one"), size=d.get("size", 1.18))
     e.pop("word", None)
-    im = painted(e, size * 4)
+    return e
+
+
+def status(d, size):
+    """A status' icon: its motif large on its ground, cut to a small tile with a dark edge. Read by its shape first."""
+    im = painted(plain(d), size * 4)
     import thin5
     m = thin5.mask(im.size, thin5.steps(0, 0, im.width - 1, im.height - 1, size * 4 // 7))
     k = max(4, size * 4 // 18)
@@ -1020,15 +1025,6 @@ def status(d, size):
     out.paste((6, 8, 14, 255), (0, 0), m)
     out.paste(im, (0, 0), inner)
     return out.resize((size, size), Image.LANCZOS)
-
-
-def fewer(im, n=128):
-    """The same picture in n flat colours: smaller on the wire by a third, and nearer the game's own icons, which are flat
-    tones with firm edges. It stays an RGBA PNG."""
-    a = im.getchannel("A")
-    q = im.convert("RGB").quantize(n, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGBA")
-    q.putalpha(a)
-    return q
 
 
 _CODE = None

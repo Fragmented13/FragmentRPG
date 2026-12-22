@@ -13,7 +13,7 @@ Where a piece comes from:
     here         words and digits baked in the title face (the client draws only its own fonts), masks, the wheel of light
 
 A picture comes in the sizes it is shown at, because the client keeps no smaller copies of a texture and one drawn at a
-third of its size crawls: Art_ (160 px and 320, in 128 flat colours) for a pick, Skill_ (72) for the bar's cell, Mini_ (40)
+third of its size crawls: Art_ (160 px and 320) for a pick, Skill_ (72) for the bar's cell, Mini_ (40)
 for a row, an enemy's shown move and the ribbon, St_ (28) for a status, Thing_ (72) for what a camp offers, Face_ (128) and
 FaceS_ (48) for a class. A piece named Word_ is a name in gold leaf; Big_ a screen's title.
 
@@ -143,8 +143,56 @@ def tags_wanted(rows):
 
 
 def art(im):
-    """A pick's picture: 320 px, in 128 flat colours."""
-    return forms5.fewer(im.resize((160 * S, 160 * S), Image.LANCZOS))
+    """A pick's picture: 320 px."""
+    return im.resize((160 * S, 160 * S), Image.LANCZOS)
+
+
+# What is a painting is written in so many flat colours: under half the bytes, and nearer the game's own icons, which are flat
+# tones with firm edges. Everything else keeps every colour it has.
+FLAT = {"Art": 128, "Mini": 96, "Skill": 160, "Class": 160, "Card": 160, "Thing": 160, "St": 96, "Face": 160, "FaceS": 96, "Hat": 200}
+
+
+def indexed(im, n):
+    """An RGBA picture as an indexed one of 256 colours at most, as the game's own interface has them (Custom/Common/IconCheckGreen
+    .png and its fellows, 0.8.3): the opaque part in n colours, the few that are not in a handful more. None if it has too
+    many that are half seen (a shadow, a glow): those stay as they are."""
+    a = np.asarray(im)
+    flat = a.reshape(-1, 4)
+    seen, inverse = np.unique(flat.view(np.uint32).ravel(), return_inverse=True)
+    if len(seen) <= 256:                                        # nothing is lost
+        table = seen.view(np.uint8).reshape(-1, 4)
+        index = inverse.astype(np.uint8)
+    elif n:
+        solid = flat[:, 3] == 255
+        half = ~solid & (flat[:, 3] > 0)
+        if half.mean() > 0.12:
+            return None
+        table, index = [(0, 0, 0, 0)], np.zeros(len(flat), np.uint8)
+        q = Image.fromarray(np.asarray(im.convert("RGB")).reshape(-1, 3)[solid][None, :, :]).quantize(n, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+        pal, used = np.array(q.getpalette()).reshape(-1, 3), int(np.asarray(q).max()) + 1
+        index[solid] = np.asarray(q).ravel() + 1
+        table += [tuple(int(v) for v in c) + (255,) for c in pal[:used]]
+        for lv in range(8):
+            m = half & (flat[:, 3] // 32 == lv)
+            if m.any():
+                index[m] = len(table)
+                table.append(tuple(int(v) for v in flat[m].mean(axis=0)))
+        table = np.array(table, np.uint8)
+    else:
+        return None
+    out = Image.fromarray(index.reshape(im.height, im.width), "P")
+    out.putpalette(table[:, :3].astype(np.uint8).tobytes())
+    if (table[:, 3] < 255).any():
+        out.info["transparency"] = table[:, 3].astype(np.uint8).tobytes()
+    return out
+
+
+def write(im, name, path):
+    small = indexed(im.convert("RGBA"), FLAT.get(name.split("_")[0], 0))
+    if small is None:
+        im.save(path, optimize=True)
+    else:
+        small.save(path, optimize=True, **({"transparency": small.info["transparency"]} if "transparency" in small.info else {}))
 
 
 def cell_of(im):
@@ -227,7 +275,7 @@ def pieces():
     for d in forms5.rows("statuses"):
         out["St_" + d["key"]] = (forms5.status(d, 28 * S), 0)
     for d in forms5.rows("things"):
-        out["Thing_" + d["key"]] = (cell_of(forms5.painted(d)), 0)
+        out["Thing_" + d["key"]] = (cell_of(forms5.painted(forms5.plain(d))), 0)
     for name, pic in FACES.items():                                            # 128 px, as the game's own creature pictures are
         out["Face_" + name] = (paint3.painted(pic, 128 * S), 0)
         out["FaceS_" + name] = (paint3.painted(pic, 48 * S), 0)
@@ -291,19 +339,19 @@ def export(folder):
     for old in os.listdir(folder):                              # a piece dropped from the kit leaves no file behind
         if old.endswith(".png") or old == "kit.json":
             os.remove(os.path.join(folder, old))
-    manifest = {}
+    manifest, words = {}, {"St_" + d["key"]: d["word"] for d in forms5.rows("statuses")}
     for name, (im, border) in ps.items():
-        im.save(os.path.join(folder, name + "@2x.png"), optimize=True)
+        write(im, name, os.path.join(folder, name + "@2x.png"))
         small = fin(im)
-        if name.startswith("Art_"):
-            small = forms5.fewer(small)
-        small.save(os.path.join(folder, name + ".png"), optimize=True)
+        write(small, name, os.path.join(folder, name + ".png"))
         pad = im.info.get("pad", 0)
         manifest[name] = {"w": small.width, "h": small.height, "border": border + pad if border else 0}
         if pad:
             manifest[name]["pad"] = pad
         if name in FACE:
             manifest[name]["face"] = list(FACE[name])
+        if name in words:
+            manifest[name]["word"] = words[name]              # the stage's word for it (StagePlayer.words)
     n, k, frames, per = 320, 9, 24, 6                           # the wheel of light behind an evolution: a sheet a Sprite plays, at 1x alone
     halo = thin5.halo(n, k, frames, per)
     halo.save(os.path.join(folder, "Halo.png"), optimize=True)

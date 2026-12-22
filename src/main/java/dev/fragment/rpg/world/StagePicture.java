@@ -17,15 +17,15 @@ final class StagePicture {
 
     /** Nine cells as a Mage's turn at level 3 would show them (check 8's bar and check 19's). */
     static final BattleHud.Cell[] CELLS = {
-            new BattleHud.Cell("Skill_Strike", true, "FREE", BattleHud.INK, "Strike", false, -1),
-            new BattleHud.Cell("Skill_Fireball", true, "12", BattleHud.BLUE, "Fireball", false, -1),
-            new BattleHud.Cell("Skill_FrostBolt", false, "10", BattleHud.BLUE, "Frost Bolt", true, -1),
-            new BattleHud.Cell("Skill_Lock", false, null, null, "Lv 5", false, -1),
-            new BattleHud.Cell("Skill_Lock", false, null, null, "Lv 7", false, -1),
-            new BattleHud.Cell("Skill_Lock", false, null, null, "Lv 9", false, -1),
-            new BattleHud.Cell("Skill_Guard", true, "+7", BattleHud.BLUE, "Guard", false, -1),
-            new BattleHud.Cell("Skill_Inferno", false, "30%", BattleHud.SIG, "Inferno", true, 30),
-            new BattleHud.Cell("Skill_Potion", true, "x2", BattleHud.INK, "Potion", false, -1)};
+            new BattleHud.Cell("Skill_Strike", true, null, null, "Strike", null, -1),
+            new BattleHud.Cell("Skill_Fireball", true, "10", BattleHud.BLUE, "Fireball", null, -1),
+            new BattleHud.Cell("Skill_FrostBolt", false, "10", BattleHud.BLUE, "Frost Bolt", "4 more", -1),
+            new BattleHud.Cell("Skill_Explosion", false, null, null, "Explosion", "Lv 5", -1),
+            new BattleHud.Cell("Skill_LavaWave", false, null, null, "Lava Wave", "Lv 7", -1),
+            new BattleHud.Cell("Skill_Onrush", true, "x2", BattleHud.SIG, "Draw Deep", null, -1),
+            new BattleHud.Cell("Skill_Guard", true, "+7", BattleHud.BLUE, "Guard", null, -1),
+            new BattleHud.Cell("Skill_Inferno", false, null, null, "Inferno", null, 45),
+            new BattleHud.Cell("Skill_Potion", true, "x2", BattleHud.INK, "Potion", null, -1)};
 
     /** A unit's picture as a fight chooses it (Battle.face): a class's mark, a creature's own picture where the look has it, or its plain mark. */
     static BattleHud.Face face(Look look, Kit kit, String name, boolean isClass) {
@@ -56,37 +56,32 @@ final class StagePicture {
             if (k < ours.size()) order.add(new BattleHud.Pennant(face(look, kit, names.get(ours.get(k)), classes.get(ours.get(k))), false, false));
         }
         if (order.size() > BattleHud.PENNANTS) order = new ArrayList<>(order.subList(0, BattleHud.PENNANTS));
-        BattleHud.rail(cmd, kit, 1, order, 0, "YOUR TURN", look.pics());
+        BattleHud.rail(cmd, kit, 1, order, 0, names.get(hero) + "'s turn", look.pics());
         for (int i = 0; i < BattleHud.PARTY_ROWS; i++) {
             if (i >= party) {
-                BattleHud.partyRow(cmd, kit, i, party, false, false, null, null, 0, null, false, look.pics());
+                BattleHud.partyRow(cmd, kit, i, party, false, false, null, null, false, look.pics());
                 continue;
             }
             boolean isHero = i == hero;
-            BattleHud.partyRow(cmd, kit, i, party, true, isHero, names.get(i), classes.get(i) ? "Hero" : "Ally", 3, face(look, kit, names.get(i), classes.get(i)), isHero, look.pics());
+            BattleHud.partyRow(cmd, kit, i, party, true, isHero, names.get(i), face(look, kit, names.get(i), classes.get(i)), classes.get(i), look.pics());
             BattleHud.partyLoss(cmd, kit, i, 0, 60);
             BattleHud.partyHp(cmd, kit, i, 60 - 7 * i, 60);
             BattleHud.partyMana(cmd, kit, i, isHero ? 52 : 20, isHero ? 64 : 20);
-            if (isHero) BattleHud.partyCharge(cmd, kit, i, 30);
-            BattleHud.partyTag(cmd, kit, i, null);
+            BattleHud.partyCharge(cmd, i, 20 + 20 * i);
+            BattleHud.partyStatuses(cmd, i, List.of());
         }
         List<BattleHud.Foe> foes = new ArrayList<>();
-        String heroMark = look.classFace(names.get(hero));
         for (int i = party; i < names.size() && foes.size() < BattleHud.FOES; i++) {
             boolean first = i == party;
-            foes.add(new BattleHud.Foe(names.get(i), 3, first ? 31 : 48, 48, 0, first, first ? "Skill_Strike" : null, first && kit.has(heroMark) ? heroMark : null, null, true));
+            foes.add(new BattleHud.Foe(names.get(i), first ? 31 : 48, 48, 0, first, List.of(), first ? 1 : 0, true));
         }
         BattleHud.foes(cmd, kit, foes);
-        BattleHud.barAt(cmd, BattleHud.BAR_IN);
+        BattleHud.barAt(cmd, kit, BattleHud.BAR_IN);
         BattleHud.barShown(cmd, true);
         for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, CELLS[i], i == 1);
-        List<BattleHud.Line> lines = new ArrayList<>();
-        lines.add(new BattleHud.Line("Damage", "1.6 x Magic", "#ff9646"));
-        lines.add(new BattleHud.Line("Cost", "12 mana", BattleHud.BLUE));
-        lines.add(new BattleHud.Line("Target", "One enemy", null));
-        lines.add(new BattleHud.Line("Burn", "A stand-in line", "#ff9646"));
-        BattleHud.card(cmd, kit, new BattleHud.Card("Skill_Fireball", "Fireball", "Skill  \u00b7  Fire", lines, "Click an enemy", "The stage: stand-in numbers"));
+        BattleHud.card(cmd, kit, new BattleHud.Card("Skill_Fireball", "Fireball", "Throws a ball of fire at one enemy for 21 damage. It burns for 6 more each turn, for 2 turns.",
+                "10 mana", BattleHud.BLUE, "Good against " + names.get(party), null, null, List.of(), "Click an enemy", "Stand-in numbers"), false);
         BattleHud.cardShown(cmd, true);
-        BattleHud.ribbon(cmd, kit, null);
+        BattleHud.ribbon(cmd, kit, null, null, null);
     }
 }

@@ -416,6 +416,23 @@ def incoming(n=18):
     return poly_mark(n, n, [[(2, n / 2), (9, 2.4), (9, 6.2), (n - 2, 6.2), (n - 2, n - 6.2), (9, n - 6.2), (9, n - 2.4)]], (255, 170, 150), (222, 62, 54), fat=1.0)
 
 
+def good(n=24):
+    """Good against it: an arrow up, green."""
+    return poly_mark(n, n, [[(n / 2, 2.6), (n - 2.8, n * 0.52), (n * 0.68, n * 0.52), (n * 0.68, n - 3), (n * 0.32, n - 3), (n * 0.32, n * 0.52), (2.8, n * 0.52)]], (196, 255, 150), (74, 190, 72), fat=1.3)
+
+
+def bad(n=24):
+    """Poor against it: an arrow down, grey red."""
+    return poly_mark(n, n, [[(n / 2, n - 2.6), (n - 2.8, n * 0.48), (n * 0.68, n * 0.48), (n * 0.68, 3), (n * 0.32, 3), (n * 0.32, n * 0.48), (2.8, n * 0.48)]], (255, 176, 160), (196, 72, 62), fat=1.3)
+
+
+def drop(n=20):
+    """A drop of mana, for a cost."""
+    im = poly_mark(n, n, [[(n / 2, 1.8), (n * 0.80, n * 0.50), (n * 0.84, n * 0.70), (n * 0.68, n - 2.4), (n * 0.32, n - 2.4), (n * 0.16, n * 0.70), (n * 0.20, n * 0.50)]], (170, 222, 255), (52, 122, 230), fat=1.1)
+    im.alpha_composite(poly_mark(n, n, [[(n * 0.34, n * 0.56), (n * 0.46, n * 0.48), (n * 0.44, n * 0.74), (n * 0.32, n * 0.72)]], (255, 255, 255), (210, 236, 255), edge=(120, 180, 250), fat=0.6))
+    return im
+
+
 def slot(w=58, h=58):
     """The picked cell's frame: a gold ring three px wide and the light round it, its middle empty."""
     pad = 12
@@ -466,6 +483,7 @@ def pieces():
         o["Aim_" + k.capitalize()] = (aim(k), 0)
     o["RingAlly"] = (ring_face(34, "ally")[0], 0)
     o["Stud"] = (stud(), 0)
+    o["Good"], o["Bad"], o["Drop"] = (good(), 0), (bad(), 0), (drop(), 0)
     o["SlotOn"] = (slot(), 12)
     o["Countdown"] = (disc(34, (150, 44, 14), (70, 14, 8), EMBER, notches=8), 0)
     o["Seal"] = (seal(), 0)

@@ -154,6 +154,13 @@ final class Battle {
      * whether it is weak to it or resists it (tag). Null when no attack is raised.
      */
     dev.fragment.rpg.rules.Skill raised;
+    /** The raised cell's small print is open (a right-click on it). */
+    boolean small;
+    /** The marks over the enemies are up, the camera they were laid by, and when they may be laid again. */
+    private double[][] marksEye;
+    private long marksNext;
+    /** Where a blow's number and its word are drawn (look.json kit.numbers "hud"). */
+    final Pops pops = new Pops(this);
     Unit raisedBy;
     /** The hotbar slot the client last had in hand: a click on a cell raises that cell without moving the client's slot. */
     int handHeld = -1;
@@ -534,18 +541,17 @@ final class Battle {
         for (int i = 0; i < BattleHud.PARTY_ROWS; i++) {
             BattleUnit u = i < party.size() ? party.get(i) : null;
             if (u == null) {
-                BattleHud.partyRow(cmd, kit, i, party.size(), false, false, null, null, 0, null, false, look.pics());
+                BattleHud.partyRow(cmd, kit, i, party.size(), false, false, null, null, false, look.pics());
                 continue;
             }
-            BattleHud.partyRow(cmd, kit, i, party.size(), true, false, u.shown(), u.calling(),
-                    u.unit.level, face(u), u.unit.sig != null, look.pics());
+            BattleHud.partyRow(cmd, kit, i, party.size(), true, false, u.shown(), face(u), u.unit.sig != null, look.pics());
             partyBars(cmd, i, u);
         }
         drawRail(cmd);                                              // nothing of it shows until the first round is called
         drawFoes(cmd);
         BattleHud.barShown(cmd, false);
         BattleHud.cardShown(cmd, false);
-        BattleHud.ribbon(cmd, kit, null);
+        BattleHud.ribbon(cmd, kit, null, null, null);
         hud.send(cmd);
         // the camera starts in front of the eyes and glides out to the battle
         camera.launch(new Vector3d(feet).add(0, 1.6, 0), arena.partyYaw);
@@ -1342,6 +1348,23 @@ final class Battle {
         segmentStart = at;
         segments++;
         state = State.PLAYING;
+        if (marksEye != null && hud != null) {      // the moves play: nothing stands over the bodies any more
+            UICommandBuilder cmd = new UICommandBuilder();
+            drawMarks(cmd, false);
+            hud.send(cmd);
+        }
+    }
+
+    /** While a member chooses, the marks follow the camera to where it comes to rest. */
+    private void followMarks(long now) {
+        if (marksEye == null || now < marksNext || hud == null) return;
+        double[][] eye = Sight.eye(this, now);
+        double off = 0;
+        if (eye != null) for (int i = 0; i < 2; i++) for (int j = 0; j < 3; j++) off = Math.max(off, Math.abs(eye[i][j] - marksEye[i][j]));
+        if (off < 0.004) return;
+        UICommandBuilder cmd = new UICommandBuilder();
+        drawMarks(cmd, true);
+        hud.send(cmd);
     }
 
     /** Every tick, on the world thread. */
@@ -1388,7 +1411,10 @@ final class Battle {
                 }
                 if (schedule.done(now - segmentStart)) afterSegment(now);
             }
-            case CHOOSING -> Input.poll(this, store);
+            case CHOOSING -> {
+                Input.poll(this, store);
+                followMarks(now);
+            }
             case ROAD -> Roadside.poll(this, store);
             case ENDING -> {
                 if (now < endAt) return;
@@ -1696,7 +1722,7 @@ final class Battle {
         runners.add(t -> {                  // once the bar is down, its cells go back to the fight's places and all show
             if (t < out) return true;
             UICommandBuilder back = new UICommandBuilder();
-            Roadside.hide(back);
+            Roadside.hide(back, kit);
             hud.send(back);
             return false;
         });
@@ -1802,7 +1828,7 @@ final class Battle {
         drawRail(cmd);
         drawFoes(cmd);
         BattleHud.cardShown(cmd, false);
-        BattleHud.ribbon(cmd, kit, null);
+        BattleHud.ribbon(cmd, kit, null, null, null);
         hud.send(cmd);
         stage.watch(fight.party, fight.foes);
         String elites = "";
@@ -1900,7 +1926,7 @@ final class Battle {
         plugin.info("run %s for %s: %s, %d stages cleared, %d losses, level %d", Long.toHexString(runStarted), player.getUsername(),
                 r.won() ? "won" : "lost", r.cleared(), r.fails(), r.level());
         UICommandBuilder cmd = new UICommandBuilder();
-        BattleHud.ribbon(cmd, kit, r.won() ? "Victory" : "Defeat");
+        BattleHud.ribbon(cmd, kit, null, r.won() ? "Victory" : "Defeat", null);
         bannerUntil = -1;
         hud.send(cmd);
         PanelCue.slideBar(this, now, false);
@@ -1961,8 +1987,7 @@ final class Battle {
         for (int i = 0; i < BattleHud.PARTY_ROWS; i++) {
             BattleUnit u = i < party.size() ? party.get(i) : null;
             if (u == null) continue;
-            BattleHud.partyRow(cmd, kit, i, party.size(), true, false, u.shown(), u.calling(),
-                    u.unit.level, face(u), u.unit.sig != null, look.pics());
+            BattleHud.partyRow(cmd, kit, i, party.size(), true, false, u.shown(), face(u), u.unit.sig != null, look.pics());
             partyBars(cmd, i, u);
         }
     }
@@ -2120,26 +2145,8 @@ final class Battle {
         BattleHud.partyLoss(cmd, kit, i, u.lossNow, r.maxHp);
         BattleHud.partyHp(cmd, kit, i, u.shownHp, r.maxHp);
         BattleHud.partyMana(cmd, kit, i, r.mana, r.maxMana);
-        if (r.sig != null) BattleHud.partyCharge(cmd, kit, i, Math.max(0, r.sigc));
-        BattleHud.partyTag(cmd, kit, i, partyTag(u));
-    }
-
-    /**
-     * A member's tag: its first word and how many more ("BURN +1"). (R6) The Skald's pool leads her tag ("VERSES 2"); where
-     * "VERSES 3 +1" would not fit the row's tag (BattleHud.partyTagFits), the count closes up ("VERSES 3+1"). No other
-     * tag is that long, so nothing else changes.
-     */
-    static String partyTag(BattleUnit u) {
-        String st = upper(u.status(1));
-        if (st != null && !BattleHud.partyTagFits(st)) {
-            int plus = st.lastIndexOf(" +");
-            if (plus > 0) st = st.substring(0, plus) + st.substring(plus + 1);
-        }
-        return st;
-    }
-
-    static String upper(String s) {
-        return s == null ? null : s.toUpperCase(java.util.Locale.ROOT);
+        if (r.sig != null) BattleHud.partyCharge(cmd, i, Math.max(0, r.sigc));
+        BattleHud.partyStatuses(cmd, i, Statuses.of(kit, u));
     }
 
     /**
@@ -2175,50 +2182,65 @@ final class Battle {
         int at = -1;
         for (Unit x : roundOrder) {
             BattleUnit u = of(x);
-            if (u == null) continue;
+            if (u == null || u.shownHp <= 0) continue;          // the fallen leave the row, and come back to it if they are stood up
             if (x == acting) at = list.size();
-            list.add(new BattleHud.Pennant(face(u), x.side == Unit.ENEMIES, done.contains(x) || u.shownHp <= 0));
+            list.add(new BattleHud.Pennant(face(u), x.side == Unit.ENEMIES, done.contains(x)));
         }
-        String tag = acting == null ? null : acting.side == Unit.PARTY ? "YOUR TURN" : "ACTING";
+        BattleUnit now = acting == null ? null : of(acting);
+        String tag = now == null ? null : acting.side == Unit.PARTY ? now.shown() + "'s turn" : now.shown();
         BattleHud.rail(cmd, kit, roundNo, list, at, tag, look.pics());
     }
 
-    /** The enemies' docked plates as they stand; the one acting, or the one an order was aimed at, stands out. */
+    /** The enemies' docked plates as they stand; the one acting, or the one an order was aimed at, is lit. */
     void drawFoes(UICommandBuilder cmd) {
+        BattleHud.foes(cmd, kit, plates());
+    }
+
+    /** The enemies' plates, in the order they stand in the column. */
+    List<BattleHud.Foe> plates() {
         List<BattleHud.Foe> list = new ArrayList<>();
         for (BattleUnit u : foes) {
-            String at = null;
-            if (u.intentAt != null) {
-                for (BattleUnit m : party) if (m.unit.name.equals(u.intentAt)) at = mark(m);
-            }
-            list.add(new BattleHud.Foe(u.unit.name, u.unit.level, u.shownHp, u.unit.maxHp, u.lossNow, u.unit == acting || u.unit == aimed,
-                    u.intent == null ? null : deck.skillPiece(u.unit, look.shown(u.unit.name, u.intent)), at, tag(u), !u.fallen));
+            list.add(new BattleHud.Foe(u.shown(), u.shownHp, u.unit.maxHp, u.lossNow, u.unit == acting || u.unit == aimed, Statuses.of(kit, u), against(u), !u.fallen));
         }
-        BattleHud.foes(cmd, kit, list);
+        return list;
+    }
+
+    /** With Rules.ELEMENTS, while an attack is raised: 1 if this enemy is weak to it, -1 if it resists it; else 0. */
+    int against(BattleUnit u) {
+        return k.ELEMENTS == 0 || raised == null || raisedBy == null || u.fallen ? 0 : dev.fragment.rpg.rules.Dice.weakTo(k, raisedBy, u.unit, raised);
     }
 
     /**
-     * An enemy plate's tag: its statuses (BattleUnit.status), and with Rules.ELEMENTS while an attack is raised, "Weak"
-     * or "Resists" for that move's element, beside the statuses where the plate has the room ("Resists · Chilled"),
-     * else alone until the move is lowered or played.
+     * What each enemy has shown stands over it while a member of the party waits for an order, with what is coming at each of us
+     * on our plates; when the moves play it is gone (off).
      */
-    String tag(BattleUnit u) {
-        String st = u.status(2);
-        // (C3) Grudge's mark is a word on the tag only where the plate has the room for it (BattleHud.tagFits)
-        if (st != null && u.marks.contains("marked") && !BattleHud.tagFits(u.unit.name, u.unit == acting || u.unit == aimed, st)) st = u.status(2, "marked");
-        // (R3) so is the Ranger's Quarry, after an Omen's words and the statuses: the shown move's Omen keeps its place
-        if (st != null && u.marks.contains("quarry") && !BattleHud.tagFits(u.unit.name, u.unit == acting || u.unit == aimed, st)) st = u.status(2, "quarry");
-        if (k.ELEMENTS == 0 || raised == null || raisedBy == null || u.fallen) return st;
-        int w = dev.fragment.rpg.rules.Dice.weakTo(k, raisedBy, u.unit, raised);
-        if (w == 0) return st;
-        String word = w > 0 ? "Weak" : "Resists";
-        if (st == null) return word;
-        String both = word + " \u00b7 " + st;
-        return BattleHud.tagFits(u.unit.name, u.unit == acting || u.unit == aimed, both) ? both : word;
+    void drawMarks(UICommandBuilder cmd, boolean on) {
+        if (!on) {
+            marksEye = null;
+            Marks.hide(cmd);
+            for (int i = 0; i < party.size(); i++) BattleHud.partyIncoming(cmd, i, 0);
+            return;
+        }
+        long now = System.currentTimeMillis();
+        double[][] eye = Sight.eye(this, now);
+        marksEye = eye;
+        marksNext = now + 90;
+        List<Marks.Mark> list = new ArrayList<>();
+        int up = 0;
+        for (BattleUnit u : foes) {
+            if (u.fallen || u.unit.hp <= 0) continue;
+            up++;
+            double[] box = Sight.box(this, u, eye);
+            Marks.Mark m = box == null ? null : Marks.of(this, u, box, against(u));
+            if (m != null && list.size() < Marks.SLOTS) list.add(m);
+        }
+        Marks.draw(cmd, kit, list, Marks.panels(kit, up));
+        int[] coming = Marks.incoming(this);
+        for (int i = 0; i < coming.length; i++) BattleHud.partyIncoming(cmd, i, party.get(i).unit.hp > 0 ? coming[i] : 0);
     }
 
     /** Which party member's plate stands out: the one acting. */
     void drawActing(UICommandBuilder cmd) {
-        for (int r = 0; r < party.size(); r++) BattleHud.partyActing(cmd, r, party.size(), party.get(r).unit == acting);
+        for (int r = 0; r < party.size(); r++) BattleHud.partyActing(cmd, kit, r, party.size(), party.get(r).unit == acting);
     }
 }

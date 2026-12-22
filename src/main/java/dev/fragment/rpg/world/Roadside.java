@@ -36,9 +36,10 @@ final class Roadside {
     }
 
     /** The left edge of choice j of n on the bar: the n cells centred on the bar's panel, as far apart as the skills'. */
-    static int left(int j, int n) {
-        int row = n * BattleHud.CELL + (n - 1) * 20;
-        return BattleHud.BAR_PANEL_LEFT + (BattleHud.BAR_PANEL_W - row) / 2 + 92 * j;
+    static int left(Kit kit, int j, int n) {
+        Places.At a = kit.places.at("RpgK0"), c = kit.places.at("RpgK1");
+        int pitch = c.left() - a.left();
+        return (kit.places.at("RpgBar").w() - (n * a.w() + (n - 1) * (pitch - a.w()))) / 2 + pitch * j;
     }
 
     /** The road's question as it stands, for the player (Battle's note, if one is waiting, in the card's last line). */
@@ -60,40 +61,39 @@ final class Roadside {
         List<Road.Choice> all = road.choices();
         int n = Math.min(all.size(), BattleHud.KEYS);
         for (int i = 0; i < BattleHud.KEYS; i++) {
-            String id = "#RpgK" + i;
-            if (i >= n) {
-                BattleHud.show(cmd, id, false);
-                BattleHud.text(cmd, "#RpgN" + i, "");
-                continue;
-            }
+            BattleHud.show(cmd, "#RpgK" + i, i < n);
+            BattleHud.show(cmd, "#RpgN" + i, i < n);
+            if (i >= n) continue;
             Road.Choice c = all.get(i);
-            boolean up = i == raised;
-            BattleHud.cell(cmd, kit, i, new BattleHud.Cell(piece(kit, look, c), c.open(), c.tag(), BattleHud.INK, c.name(), !c.open(), -1), up);
-            BattleHud.show(cmd, id, true);
-            BattleHud.place(cmd, id, left(i, n), BattleHud.CELL_TOP - (up ? BattleHud.CELL_UP : 0), BattleHud.CELL, BattleHud.CELL);
-            BattleHud.place(cmd, "#RpgN" + i, left(i, n) - 10, NAME_TOP, 92, 18);
+            BattleHud.cell(cmd, kit, i, new BattleHud.Cell(piece(kit, look, c), c.open(), c.tag(), BattleHud.INK, c.name(), null, -1), i == raised);
+            BattleHud.cellAt(cmd, kit, i, left(kit, i, n), i == raised);
         }
         if (n > 0) {
             Road.Choice c = all.get(raised >= 0 && raised < n ? raised : 0);
-            List<BattleHud.Line> lines = new ArrayList<>();
-            for (Road.Line l : c.lines()) {
-                if (lines.size() >= BattleHud.CARD_LINES) break;
-                lines.add(new BattleHud.Line(l.name(), l.value(), null));
-            }
-            String todo = note != null ? note : raised >= 0 ? c.todo() : n == 1 ? "Press 1, or click the cell" : "Press 1 to " + n + ", or click a cell";
-            BattleHud.card(cmd, kit, new BattleHud.Card(piece(kit, look, c), c.title(), c.kind(), lines, todo, road.carried()));
+            String todo = note != null ? note : raised >= 0 ? c.todo() : n == 1 ? "Press 1, or click it" : "Press 1 to " + n + ", or click one";
+            BattleHud.card(cmd, kit, BattleHud.Card.plain(piece(kit, look, c), c.title(), says(c), todo, note != null ? "" : road.carried()), false);
         }
-        BattleHud.ribbon(cmd, kit, road.where(), road.ask());
+        BattleHud.ribbon(cmd, kit, null, road.where(), road.ask());
     }
 
-    /** The cell names' top on the bar, as the markup puts them (tools/hud_ui.py: under the cells). */
-    static final int NAME_TOP = BattleHud.CELL_TOP + 72 + 14;
+    /** What a choice says, its lines in a row: "The back row. Power: Steady." A card's own text needs no label before it. */
+    static String says(Road.Choice c) {
+        StringBuilder b = new StringBuilder();
+        for (Road.Line l : c.lines()) {
+            String s = l.name() == null || l.name().isEmpty() || l.name().equals(c.title()) ? l.value() : l.name() + ": " + l.value();
+            if (s == null || s.isEmpty()) continue;
+            if (!b.isEmpty()) b.append(".?!".indexOf(b.charAt(b.length() - 1)) >= 0 ? " " : ". ");
+            b.append(s);
+        }
+        return b.toString();
+    }
 
     /** The bar's cells back where the fight draws them: every one shown, each name under its own cell. */
-    static void hide(UICommandBuilder cmd) {
+    static void hide(UICommandBuilder cmd, Kit kit) {
         for (int i = 0; i < BattleHud.KEYS; i++) {
             BattleHud.show(cmd, "#RpgK" + i, true);
-            BattleHud.place(cmd, "#RpgN" + i, BattleHud.cellLeft(i) - 10, NAME_TOP, 92, 18);
+            BattleHud.show(cmd, "#RpgN" + i, true);
+            BattleHud.cellAt(cmd, kit, i, kit.places.at("RpgK" + i).left(), false);
         }
     }
 
@@ -121,7 +121,7 @@ final class Roadside {
     static void click(Battle b, boolean left, float[] point) {
         if (b.state != Battle.State.ROAD || !left) return;
         int n = Math.min(b.road.choices().size(), BattleHud.KEYS);
-        int cell = cellAt(point, n);
+        int cell = cellAt(b.kit, point, n);
         if (cell >= 0 && (cell != b.roadRaised || !b.roadKeyed)) {
             b.roadRaised = cell;
             b.roadKeyed = true;
@@ -148,13 +148,15 @@ final class Roadside {
     }
 
     /** The choice of n a click's point is on, or -1 (the point as Input.cellAt reads it: -1 to +1 across the picture). */
-    static int cellAt(float[] point, int n) {
+    static int cellAt(Kit kit, float[] point, int n) {
         if (point == null) return -1;
-        double px = (point[0] + 1) / 2 * 1920, py = (point[1] + 1) / 2 * 1080;
-        int top = 1080 - BattleHud.BAR_H + BattleHud.CELL_TOP;
+        double px = (point[0] + 1) / 2 * Sight.W, py = (point[1] + 1) / 2 * Sight.H;
         for (int j = 0; j < n; j++) {
-            int x = (1920 - BattleHud.BAR_W) / 2 + left(j, n);
-            if (px >= x && px < x + BattleHud.CELL && py >= top - BattleHud.CELL_UP && py < top + BattleHud.CELL) return j;
+            int[] r = kit.places.screen("RpgK" + j);
+            r[0] += left(kit, j, n) - kit.places.at("RpgK" + j).left();
+            r[1] -= BattleHud.CELL_UP;
+            r[3] += BattleHud.CELL_UP;
+            if (Input.in(r, px, py)) return j;
         }
         return -1;
     }

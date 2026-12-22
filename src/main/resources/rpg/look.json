@@ -95,6 +95,8 @@
   "heads": {"about": "A creature's head in the game's own 128 px picture of it, by its role: x, y and the side of a square. With one, a face shows that square alone, the picture drawn larger and cut by a mask (kit3.py makes the mask: HeadMask_x_y_side). A role not named here shows its whole picture. An empty table sends no mask at all.",
             "Wolf_Black": [0, 34, 62], "Bear_Grizzly": [6, 22, 64], "Skeleton_Archer": [36, 16, 54], "Trork_Warrior": [30, 6, 66]},
   "plates": "dock",
+    "numbers": "hud",
+    "numbersAbout": "Who draws a blow's number and its word: hud, the interface, over the body, in digits of our own; game, Hytale's own damage number (Dec 21, 2026).",
   "marks": {"Wolf": "Wolf", "Bear": "Bear", "Owl": "Wolf", "Skeleton Archer": "Skull", "Zombie": "Skull", "Ghoul": "Skull", "Aberrant Brute": "Skull",
             "Trork Warrior": "Trork", "Trork Doctor Witch": "Trork", "Trork Chieftain": "Trork"},
   "faces": {"Mage": "Face_Mage", "Tank": "Face_Tank", "Warrior": "Face_Warrior", "Healer": "Face_Healer", "Ranger": "Face_Ranger", "Skald": "Face_Skald"},
