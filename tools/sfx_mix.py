@@ -28,7 +28,7 @@ import sfx_kit as K          # noqa: E402
 REPO = os.path.dirname(HERE)
 EVENTS = os.path.join(REPO, "assets", "Server", "Audio", "SoundEvents", "FragmentRPG")
 SOUNDS = os.path.join(REPO, "assets", "Common")
-LOUD = -13.0        # what the loudest 0.4 s of the file is brought to, LUFS
+LOUD = -11.0        # what the loudest 0.4 s of the file is brought to, LUFS
 CEILING = -1.2      # no sample above this, dBFS
 
 # a stand-in for what was hit: matter's lowest and highest height (Hz), how many, tilt, how long (s)
@@ -128,6 +128,7 @@ def main():
     src, dst = sys.argv[1], sys.argv[2]
     fight = json.load(open(src))
     x, played, stood, left = mix(fight)
+    x = x[:np.flatnonzero(np.abs(x) > K.db(-60))[-1] + K.SR // 2]          # the last picture stands there a while after the last sound
     before = loudness(x)
     x = x * K.db(LOUD - before)
     x, down = limit(x, CEILING)

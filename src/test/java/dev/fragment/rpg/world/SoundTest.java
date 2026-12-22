@@ -182,6 +182,8 @@ class SoundTest {
     /** What a sound of ours may last, ms, by its group in the list: longer, and it lies over what comes after it. */
     private static final Map<String, Integer> LASTS = Map.of("hits", 1000, "die", 1400, "interface", 1000, "spells", 1800, "status", 1300, "shields", 1700,
             "moments", 4800, "evolutions", 2700, "cards", 1600, "camp", 3500);
+    /** The way's own are played again and again while they are wanted, so they must outlast the time between two, and not by much. */
+    private static final Map<String, Long> AGAIN = Map.of("SFX_Rpg_Fire_Far", SoundWalk.FIRE, "SFX_Rpg_Night", SoundWalk.NIGHT, "SFX_Rpg_Night_Call", 0L);
     /** What a creature's cry may last, by the beat it cries out on: the next one may be hurt a second later, and one falls once. */
     private static final Map<String, Integer> CRIES = Map.of("windup", 3000, "attack", 2200, "hurt", 1300, "down", 3500);
     /** What any other sound may last that a file or the code names. */
@@ -222,6 +224,11 @@ class SoundTest {
         });
         for (Map.Entry<String, JsonElement> e : ours.entrySet()) {
             JsonObject o = e.getValue().getAsJsonObject();
+            if (o.get("group").getAsString().equals("way")) {
+                long over = o.get("ms").getAsInt() - AGAIN.get(e.getKey());
+                if (over < 400 || over > 3700) bad.add(e.getKey() + ": " + o.get("ms") + " ms, played again after " + AGAIN.get(e.getKey()));
+                continue;
+            }
             Integer most = LASTS.get(o.get("group").getAsString());
             if (most == null || o.get("ms").getAsInt() > most) bad.add(e.getKey() + ": " + o.get("ms") + " ms in the group " + o.get("group") + ", which has " + most);
         }
@@ -645,6 +652,29 @@ class SoundTest {
         o.addProperty("pitch", p.pitch());
         o.addProperty("why", why);
         out.add(o);
+    }
+
+    /** The camp's fire: not heard from far off, then louder with every step toward it; the night is the journey's; and what is won has its sound. */
+    @Test
+    void theWayOnFootIsHeard() {
+        assertEquals(0, SoundWalk.loud(SoundWalk.FAR));
+        assertEquals(0, SoundWalk.loud(500));
+        double last = 0;
+        for (double d = SoundWalk.FAR - 1; d >= SoundWalk.NEAR; d--) {
+            assertTrue(SoundWalk.loud(d) > last, "no louder at " + d);
+            last = SoundWalk.loud(d);
+        }
+        assertEquals(1, SoundWalk.loud(SoundWalk.NEAR), 1e-9);
+        assertEquals(1, SoundWalk.loud(0), 1e-9);
+        assertTrue(20 * Math.log10(SoundWalk.loud(40)) < -6 && 20 * Math.log10(SoundWalk.loud(40)) > -9, "half way it is " + 20 * Math.log10(SoundWalk.loud(40)) + " dB");
+        assertTrue(SoundWalk.dark(22) && SoundWalk.dark(3) && !SoundWalk.dark(12) && !SoundWalk.dark(Double.NaN), "the land's own hour is the game's to sound like");
+        for (String role : List.of("open", "close", "raise", "choose", "no", "move", "deal", "take", "coin", "find", "level", "mend")) assertNotNull(BOOK.known(LOOK.sound(role, null)), role);
+        for (dev.fragment.rpg.rules.Journey.Task t : dev.fragment.rpg.rules.Journey.Task.values()) assertNotNull(BOOK.known(LOOK.sound("stations", t.word)), t.word);
+        for (var w : dev.fragment.rpg.rules.Journey.What.values()) {
+            String is = SoundWalk.gain(new dev.fragment.rpg.rules.Journey.Change(w, -1, 1, 3));
+            if (is != null) assertNotNull(LOOK.sound(is, null), w + " sounds like " + is);
+            assertNull(SoundWalk.gain(new dev.fragment.rpg.rules.Journey.Change(w, -1, 3, 1)), "a loss is not rung for");
+        }
     }
 
     /** Check 24 has something to play for every event of ours, by its group or within a whole blow, each under a name the ribbon holds. */

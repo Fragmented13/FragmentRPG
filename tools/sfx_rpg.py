@@ -78,6 +78,7 @@ SOUNDS.update({
     "Die_Pair": (R.die_pair, (), 1), "Die_Wins": (R.die_wins, (), 1), "Die_Fails": (R.die_fails, (), 1), "Die_Waits": (R.die_waits, (), 2), "Die_Taken": (R.die_taken, (), 1),
     "Boss_Enters": (R.boss_enters, (), 1), "Boss_Told": (R.boss_told, (), 1), "Boss_Half": (R.boss_half, (), 1), "Boss_Falls": (R.boss_falls, (), 1),
 })
+SOUNDS.update({"Fire_Far": (R.fire_far, (), 4), "Night": (R.night, (), 3), "Night_Call": (R.night_call, (), 3)})
 # what an evolution does: the word in tools/forms_rpg.py's rows, its takes, how loud, what it is
 FORMS = {
     "fuse": (1, -29, "something is set down and waits"), "burst": (2, -24, "what waited goes off"), "sky": (2, -27, "it falls out of the sky"), "hole": (1, -25, "the ground falls in"),
@@ -218,6 +219,11 @@ for n, what in (("Cook", "the pot"), ("Anvil", "the anvil"), ("Train", "the trai
                 ("Trade", "the trader's purse"), ("Watch", "the lookout's horn"), ("Bond", "two talk by the fire")):
     event(n, "camp", what, -28.0, UI, [(n, 0)] + ([("@Blocks/Coins/Coins_Hit_{1-5}", -5)] if n == "Trade" else []), (0, 0))
 
+PLACE = "AudioCat_Rpg_Place"        # the way on foot: under the player's slider for what surrounds him
+event("Fire_Far", "way", "a fire, some way off", -30.0, PLACE, [("Fire_Far", 0)], (0.6, 0.5), most=4)
+event("Night", "way", "the night round a camp", -40.0, PLACE, [("Night", 0)], (0.5, 0.3), most=3)
+event("Night_Call", "way", "something calls, far off", -38.0, PLACE, [("Night_Call", 0)], (1.0, 0.8), most=1)
+
 # ------------------------------------------------------------------------------------------------ 3. the mix
 # Channels of our own under the game's, so that the player's sliders hold and one number moves a whole group.
 MIX = {
@@ -226,6 +232,7 @@ MIX = {
     STATUS: {"Parent": "AudioCat_SFX", "Volume": 0},
     DIE: {"Parent": "AudioCat_SFX", "Volume": 0},
     UI: {"Parent": "AudioCat_UI", "Volume": 0},
+    PLACE: {"Parent": "AudioCat_Ambient", "Volume": 0},
     BIG: {"Parent": "AudioCat_SFX", "Volume": 0, "DuckingRules": [
         {"TargetCategory": "AudioCat_Music", "DuckingVolumeDb": -9, "AttackMs": 60, "HoldMs": 200, "ReleaseMs": 1400, "Curve": "SCurve", "ReleaseCurve": "SCurve"}]},
 }

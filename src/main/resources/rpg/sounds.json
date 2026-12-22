@@ -257,6 +257,16 @@
   "Boss_Told_1": {"sha256": "c0d4631f84b43b48fb55f4a4ab1389af5e5d4d6e994d8465db28850a67256ccf", "ms": 2143, "start": 0.2, "faint": 0.1, "top": 1, "peak": -1.7, "lufs": -14.8, "gone": 1586, "middle": 408, "bands": [38, 37, 23, 3, 0]},
   "Boss_Half_1": {"sha256": "c55898202bb9278a7520532e87c30eb6ee9a19c94c246143d84ca8698536f869", "ms": 2320, "start": 0.6, "faint": 0.2, "top": 808, "peak": -1.6, "lufs": -17.5, "gone": 954, "middle": 305, "bands": [60, 25, 12, 2, 0]},
   "Boss_Falls_1": {"sha256": "839607fea071927e293a777902e73a13d90d95bf4d296fb58f5aab5438a31c7b", "ms": 3565, "start": 0.4, "faint": 0.0, "top": 25, "peak": -1.7, "lufs": -16.8, "gone": 1911, "middle": 248, "bands": [60, 26, 12, 1, 0]},
+  "Fire_Far_1": {"sha256": "1841271cc6a86a866b61a75ef1a8bd383fd6fdf44eb1bdb34cb59613237c11c8", "ms": 3310, "start": 202.6, "faint": 0.8, "top": 2089, "peak": -1.5, "lufs": -20.8, "gone": 914, "middle": 602, "bands": [4, 68, 22, 6, 0]},
+  "Fire_Far_2": {"sha256": "081a741cf1f2adfe9dadd09acdd9df9c7190d1aa183e4ba1962fff8a302daa1d", "ms": 3353, "start": 39.8, "faint": 0.8, "top": 1278, "peak": -1.6, "lufs": -20.7, "gone": 1649, "middle": 548, "bands": [4, 67, 26, 3, 0]},
+  "Fire_Far_3": {"sha256": "db3ef01ee41592993c6ede8d54ec85230d7691007e7e161a0e61052f58153b37", "ms": 3411, "start": 255.0, "faint": 0.9, "top": 1799, "peak": -2.4, "lufs": -20.7, "gone": 1312, "middle": 599, "bands": [3, 71, 20, 5, 0]},
+  "Fire_Far_4": {"sha256": "0ea05dcd85c7e04eb94c176d5166ad19124e3402e837b2cbf8d0475b719712b2", "ms": 3345, "start": 146.2, "faint": 0.9, "top": 466, "peak": -2.6, "lufs": -20.8, "gone": 1817, "middle": 628, "bands": [4, 62, 29, 5, 0]},
+  "Night_1": {"sha256": "c1f0cdf2485eafdf50afbb49274c298cb0fd6f0f646f7dd01616d94f6990fd70", "ms": 6547, "start": 86.3, "faint": 1.0, "top": 2216, "peak": -1.9, "lufs": -13.7, "gone": 4081, "middle": 902, "bands": [0, 48, 41, 11, 0]},
+  "Night_2": {"sha256": "047c9ed2f56047fcc5d4ded860ed78e6e0a0530ad18617803a79e4b9eb8098b7", "ms": 6555, "start": 79.2, "faint": 0.8, "top": 2828, "peak": -1.8, "lufs": -13.6, "gone": 3151, "middle": 749, "bands": [0, 62, 29, 8, 0]},
+  "Night_3": {"sha256": "c3b2c8b1eafe66177f9fd0448330aa583c4f996241260b2ff979a12da9bc6985", "ms": 6518, "start": 44.4, "faint": 0.8, "top": 3582, "peak": -1.7, "lufs": -13.7, "gone": 4217, "middle": 953, "bands": [0, 53, 33, 13, 0]},
+  "Night_Call_1": {"sha256": "15a2f9511a4f3d4e8009974ebfffc5fbf472ef47bc4deb4f5a726575b92f591a", "ms": 2684, "start": 10.1, "faint": 0.7, "top": 1106, "peak": -2.4, "lufs": -10.0, "gone": 664, "middle": 379, "bands": [0, 96, 4, 0, 0]},
+  "Night_Call_2": {"sha256": "c203eaa270ec4ed044cfc4cec750e7a1a95ae67961b559a1d094374137062b6a", "ms": 2510, "start": 12.3, "faint": 0.9, "top": 1096, "peak": -1.5, "lufs": -10.0, "gone": 495, "middle": 419, "bands": [0, 97, 3, 0, 0]},
+  "Night_Call_3": {"sha256": "e3b90dffa689a1dce1f7943da6ceb11862190280ea98c85a8cc2fb2f3e21a208", "ms": 2679, "start": 11.5, "faint": 0.9, "top": 1067, "peak": -1.7, "lufs": -10.0, "gone": 757, "middle": 392, "bands": [0, 97, 3, 0, 0]},
   "Form_Fuse_1": {"sha256": "638c3f4fef10793e119c56055b6d37d78119254352c7e2493cf019177504e5d1", "ms": 1253, "start": 0.3, "faint": 0.0, "top": 2, "peak": -1.7, "lufs": -17.9, "gone": 1081, "middle": 1872, "bands": [29, 15, 26, 20, 11]},
   "Form_Burst_1": {"sha256": "cba21052e7b800af08972081c396d62ffeb59b9036a49425d9dedefaec14d1f5", "ms": 1309, "start": 0.2, "faint": 0.0, "top": 5, "peak": -0.7, "lufs": -17.0, "gone": 874, "middle": 807, "bands": [57, 11, 20, 10, 2]},
   "Form_Burst_2": {"sha256": "dcc77585984759a1734e6bd2cf9d7b8f1b011a29dc33d9e20a715401c1a1b857", "ms": 1325, "start": 0.4, "faint": 0.0, "top": 15, "peak": -0.6, "lufs": -17.1, "gone": 998, "middle": 753, "bands": [58, 10, 21, 10, 2]},
@@ -454,7 +464,10 @@
   "SFX_Rpg_Sleep": {"group": "camp", "what": "a hero lies down to sleep", "lufs": -28.0, "top": 896, "ms": 2441, "mix": "AudioCat_Rpg_Interface", "ours": ["Sleep"], "game": []},
   "SFX_Rpg_Trade": {"group": "camp", "what": "the trader's purse", "lufs": -28.0, "top": 111, "ms": 698, "mix": "AudioCat_Rpg_Interface", "ours": ["Trade"], "game": ["Sounds/Blocks/Coins/Coins_Hit_01.ogg", "Sounds/Blocks/Coins/Coins_Hit_02.ogg", "Sounds/Blocks/Coins/Coins_Hit_03.ogg", "Sounds/Blocks/Coins/Coins_Hit_04.ogg", "Sounds/Blocks/Coins/Coins_Hit_05.ogg"]},
   "SFX_Rpg_Watch": {"group": "camp", "what": "the lookout's horn", "lufs": -28.0, "top": 67, "ms": 1628, "mix": "AudioCat_Rpg_Interface", "ours": ["Watch"], "game": []},
-  "SFX_Rpg_Bond": {"group": "camp", "what": "two talk by the fire", "lufs": -28.0, "top": 416, "ms": 1601, "mix": "AudioCat_Rpg_Interface", "ours": ["Bond"], "game": []}
+  "SFX_Rpg_Bond": {"group": "camp", "what": "two talk by the fire", "lufs": -28.0, "top": 416, "ms": 1601, "mix": "AudioCat_Rpg_Interface", "ours": ["Bond"], "game": []},
+  "SFX_Rpg_Fire_Far": {"group": "way", "what": "a fire, some way off", "lufs": -30.0, "top": 1408, "ms": 3411, "mix": "AudioCat_Rpg_Place", "ours": ["Fire_Far"], "game": []},
+  "SFX_Rpg_Night": {"group": "way", "what": "the night round a camp", "lufs": -40.0, "top": 2875, "ms": 6555, "mix": "AudioCat_Rpg_Place", "ours": ["Night"], "game": []},
+  "SFX_Rpg_Night_Call": {"group": "way", "what": "something calls, far off", "lufs": -38.0, "top": 1090, "ms": 2684, "mix": "AudioCat_Rpg_Place", "ours": ["Night_Call"], "game": []}
  },
  "borrowed": {
   "SFX_Ability_Charged_Shot_Crack": {"lufs": -21.7, "top": 104, "ms": 522},

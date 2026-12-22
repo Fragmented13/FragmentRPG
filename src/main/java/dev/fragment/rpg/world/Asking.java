@@ -44,6 +44,7 @@ final class Asking {
         Page page = Roadside.page(o.look, what);
         int mine = ++drawn;
         if (opens && page != null) PageView.enter(cmd, o.kit, page, 0);
+        if (opens) o.heard.role(page instanceof Page.Cards ? "deal" : "open");
         o.hud.send(cmd);
         if (opens && page != null) o.runners.add(PageCue.enter(o.kit, page, System.currentTimeMillis(), o.hud::send, () -> o.asking == this && drawn == mine && !taking));
     }
@@ -63,6 +64,7 @@ final class Asking {
         Roadside.Does does = page == null ? Roadside.Does.RAISE : Roadside.does(page, cell, raised, now - at);
         if (does == Roadside.Does.NOTHING) return;
         at = now;
+        if (does != Roadside.Does.TAKE && does != Roadside.Does.TURN) o.heard.role(does == Roadside.Does.POINT ? "move" : "raise");
         switch (does) {
             case TAKE -> take();
             case TURN, POINT -> {                       // a spell's forms: nothing is taken yet
@@ -112,6 +114,7 @@ final class Asking {
     void take() {
         if (!taking && Roadside.page(o.look, what) instanceof Page.Cards p && raised >= p.tabs().size() && raised < p.tabs().size() + p.cards().size()) {
             taking = true;
+            o.heard.role("take");
             o.runners.add(PageCue.take(o.kit, p, raised - p.tabs().size(), System.currentTimeMillis(), o.hud::send, () -> o.asking == this, this::taken));
             return;
         }
@@ -120,6 +123,7 @@ final class Asking {
 
     /** The rules are told; refused, the card says why. */
     private void taken() {
+        boolean card = taking;              // a large card was heard as it went to the middle
         taking = false;
         String name = what.choices().get(raised).title(), why;
         try {
@@ -129,7 +133,11 @@ final class Asking {
             why = e.getMessage() == null ? "That cannot be done now" : e.getMessage();
         }
         o.log(why == null ? "took \"%s\"" : "refused \"%s\": %s", name, why);
-        if (why == null) return;
+        if (why == null) {
+            if (!card) o.heard.role("choose");
+            return;
+        }
+        o.heard.role("no");
         note = why;
         show();
     }

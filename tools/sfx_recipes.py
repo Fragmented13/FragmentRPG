@@ -1343,3 +1343,42 @@ def boss_falls():
             (grains(1.8, lines(1.8, (0, 60), (.2, 230), (.8, 80), (1.8, 3)), 240, 3600, (1.5, 6), 1.8), .02, -5),
             (chime(note("D4"), 2.3, .85, -26), .95, -3), (chime(note("A4"), 2.1, .75, -30), 1.13, -7), (voice(note("D3"), 2.1, .5, 1.3, (430, 860, 2300)), .95, -7))
     return room(y, wet=-9, long=1.6, hi=3000)
+
+
+# ================================================================================================ the way on foot
+def fire_far():
+    """A big fire a good way off: it breathes, and now and then a log cracks. It comes and goes at its ends, so one can follow another."""
+    d = 3.2
+    e = np.sin(np.pi * np.clip(tt(d) / d, 0, 1)) ** .7
+    y = mix(d, (air(d, 210, .9, e * (.62 + .38 * wander(d, 3.2)) * (.8 + .2 * wander(d, 17)), grain=1024), 0, 0), (air(d, 620, .8, e * (.45 + .55 * np.abs(wander(d, 6)))), 0, -7), (grains(d, 16 * e, 900, 5200, (2, 8), 2.8), 0, -5))
+    for _ in range(int(rnd(2, 5))):
+        at = rnd(.4, 2.6)
+        y = mix(d, (y, 0, 0), (mix(.16, (snap(.03, 700, 4200, .004), 0, 0), (strike(.14, [rnd(300, 420), rnd(620, 800)], [0, -4], [.022, .012], .0006, .03), 0, -2)), at, rnd(-13, -6)))
+    return room(y, wet=-10, long=.7, hi=2600)
+
+
+def night():
+    """The dark round a camp: a soft wind in leaves, and crickets that keep their own time. It comes and goes at its ends."""
+    d = 6.4
+    t = tt(d)
+    e = np.sin(np.pi * np.clip(t / d, 0, 1)) ** .6
+    y = mix(d, (air(d, 380 + 160 * wander(d, .5), .9, e * (.6 + .4 * wander(d, .7)), grain=2048), 0, 0), (air(d, 2300, .7, e * (.4 + .6 * np.abs(wander(d, .9))), grain=1024), 0, -9))
+    for lv in (-9, -13, -17):
+        f, beat, on = rnd(3900, 4700), rnd(.62, .95), rnd(.20, .30)
+        tick = np.maximum(0, np.sin(2 * np.pi * rnd(26, 33) * t)) ** 1.6 * ((t + rnd(0, 1)) % beat < on)
+        y = mix(d, (y, 0, 0), (np.sin(2 * np.pi * f * t + .4 * np.sin(2 * np.pi * 7 * t)) * low(tick, 160) * e, 0, lv))
+    return room(y, wet=-14, long=.6)
+
+
+def night_call():
+    """Something calls in the dark, far off: two low soft notes and a third that falls."""
+    d = 1.9
+    y = np.zeros(n_(d))
+    f0 = rnd(.94, 1.06)
+    for at, k, a, b, lv in ((0, .26, 392, 384, -3), (.42, .22, 392, 386, -5), (.80, .62, 398, 352, 0)):
+        t = tt(k)
+        f = lines(k, (0, a * f0), (k, b * f0)) * (1 + .006 * np.sin(2 * np.pi * 5.5 * t))
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        put(y, (np.sin(ph) + .16 * np.sin(2 * ph) + .05 * np.sin(3 * ph)) * lines(k, (0, 0), (.05, 1), (k * .6, .9), (k, 0)), at, db(lv))
+    y = mix(d, (y, 0, 0), (band(white(d), 300, 1100) * np.abs(low(np.abs(y), 12)), 0, -20))
+    return room(y, wet=-3, long=1.6, hi=2000, pre=.04)
