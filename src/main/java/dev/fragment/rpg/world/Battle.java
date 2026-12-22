@@ -1071,7 +1071,16 @@ final class Battle {
      * both of a split are in (regroup), so the two arrive in one move.
      */
     void arrive(Unit child, Unit from, int ms, long now) {
-        if (child == null || byUnit.containsKey(child)) return;
+        if (child == null) return;
+        BattleUnit known = byUnit.get(child);
+        if (known != null) {
+            if (!known.fallen) return;                      // it stands
+            if (known.live()) store().removeEntity(known.ref, RemoveReason.REMOVE);         // (FOES) one that fell is called back: a new body for the old
+            known.ref = null;
+            known.removeAt = -1;
+            foes.remove(known);
+            byUnit.remove(child);
+        }
         Look.UnitLook l = look.unit(child.name);
         if (l == null) {
             Quiet.note("clips.json has no look for " + child.name + ": what the elite left does not show");
@@ -1091,7 +1100,7 @@ final class Battle {
         dev.fragment.rpg.stage.Clips.Clip rises = dev.fragment.rpg.stage.Clips.defaults().of(child, "spawn", null, 0);     // the client plays its Spawn by itself
         long up = rises == null || rises.longest() <= 0 ? SETTLE_MS : rises.longest();
         settleSoon(bu, up, up + 700);
-        plugin.info("fight %s: %s comes in where the %s fell", Long.toHexString(startedAt), child.name, from == null ? "elite" : from.name);
+        plugin.info("fight %s: %s comes in where the %s %s", Long.toHexString(startedAt), child.name, from == null ? "elite" : from.name, from == null || from.hp <= 0 ? "fell" : "stands");
         if (regroupMs >= 0) return;
         regroupMs = ms;
         runners.add(t -> {
