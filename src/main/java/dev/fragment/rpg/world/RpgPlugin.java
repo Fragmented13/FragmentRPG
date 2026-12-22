@@ -250,6 +250,9 @@ public final class RpgPlugin extends JavaPlugin {
     private void onDisconnect(PlayerDisconnectEvent event) {
         PlayerRef pref = event.getPlayerRef();
         if (pref == null) return;
+        // whoever quits in the loading picture is let go of by the game only 30 s later (0.8.3: World.addPlayer); he may be back and play by then
+        PlayerRef now = com.hypixel.hytale.server.core.universe.Universe.get().getPlayer(pref.getUuid());
+        if (now != null && now != pref) return;
         Checks.stop(pref.getUuid());
         Journeys.left(pref.getUuid());
         Realm.lost(pref.getUuid(), "he has quit on the way");
