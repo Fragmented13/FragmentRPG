@@ -13,12 +13,7 @@ public final class Shots {
     private Shots() { }
 
     /** Where an eye stands and what it looks at, in the lane: f, r and up each. */
-    public record View(double[] eye, double[] at) {
-        /** The same as a shot of the stage's, for its own checks. */
-        public Stage.Shot shot() {
-            return new Stage.Shot(eye, at, 1);
-        }
-    }
+    public record View(double[] eye, double[] at) { }
 
     /** The eye is no lower than this over the floor, blocks: grass and flowers are a block tall. */
     public static final double LOWEST = 1.35;
@@ -52,7 +47,7 @@ public final class Shots {
      */
     public static View shoulder(Stage.Seat star, Stage.Seat him, List<Stage.Seat> all, double watchR, double fov, double aspect) {
         double tall = star.size().tall(), back = him.enemy() ? 1 : -1, watch = watchR >= him.r() ? 1 : -1;
-        double[] at = {star.f(), star.r(), 0.55 * tall};
+        double[] at = {star.f(), star.r(), 0.55 * tall}, shoulders = {him.f(), him.r(), 0.8 * him.size().tall()};
         View best = null;
         double least = Double.MAX_VALUE;
         for (double b = 2.0; b <= 7.01; b += 0.5) {
@@ -61,7 +56,7 @@ public final class Shots {
                     View v = new View(new double[]{him.f() + back * b, him.r() + watch * side, up}, at);
                     if (!free(v.eye, all) || !sees(v, star, all, fov, aspect)) continue;
                     double off = Math.abs(aside(v, him.f(), him.r()));
-                    if (off > INSIDE * across(fov, aspect)) continue;               // he is not in the picture
+                    if (off > INSIDE * across(fov, aspect) || above(v, shoulders) < -INSIDE * Math.toRadians(fov) / 2) continue;      // he is not in the picture
                     double cost = Math.abs(Math.toDegrees(off) - 19) / 4 + Math.abs(b - 3) + 1.5 * Math.abs(up - 2.4);
                     if (cost < least) {
                         least = cost;

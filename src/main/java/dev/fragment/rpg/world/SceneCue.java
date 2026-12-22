@@ -140,12 +140,12 @@ final class SceneCue {
         for (Grounds.Standing s : b.ground().state.standing(now)) if (s.key().startsWith(Moments.OURS) && !s.leaving()) b.ground().lift(s.key(), now);
     }
 
-    /** The fight's own panels that make room for a scene (Hud/FragmentRPG): each file's piece is named after it. The bar, the card and the ribbon come and go by themselves. */
-    static final List<String> PANELS = List.of("Rail", "Party", "Foes");
+    /** The fight's own panels that make room for a scene (Hud/FragmentRPG). The bar, the card, the ribbon and the marks come and go by themselves. */
+    static final List<String> PANELS = List.of("#RpgRail", "#RpgParty", "#RpgFoes");
 
     static void panels(Battle b, boolean shown) {
         UICommandBuilder cmd = new UICommandBuilder();
-        for (String f : PANELS) BattleHud.show(cmd, "#Rpg" + f, shown);
+        for (String panel : PANELS) BattleHud.show(cmd, panel, shown);
         b.hud.send(cmd);
     }
 

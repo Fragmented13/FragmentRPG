@@ -26,7 +26,7 @@ goblin thrown) is one call where the rules tell it: `StagePlayer.moment(unit, "k
 ## Where the camera stands
 `stage/Shots`, plain maths over the seats that are there: before one body (low, belly, near, wide), or over the shoulder of the one of the front row the enemies look at most.
 The eye is over the grass (1.35 blocks), inside nobody, on the side the fight is watched from; nobody stands before the one a shot is about, and its head is in the picture
-(`ShotsTest`, over the formations a boss's fight has). In the world a tree or a rise behind the eye brings it nearer; with too little room the shot is left out.
+(`ShotsTest`, over the formations a boss's fight has). Where a name comes up over it (belly, near) the head stays under the upper quarter of the picture. In the world a tree or a rise behind the eye brings it nearer; with too little room the shot is left out.
 
 # The scenes, one line a second
 
@@ -52,11 +52,11 @@ The eye is over the grass (1.35 blocks), inside nobody, on the side the fight is
 | s | He sees | He hears |
 |---|---|---|
 | 0 | The panels go, the light sinks a little. The camera is level with a belly's height, close to his place | |
-| 0.5 | He shambles into the picture until his belly fills it: two slow steps, the grass under them goes wet | Two dull thuds, a second apart |
+| 0.5 | He shambles into the picture until he fills it from the knees up, the belly in the middle: two slow steps, the grass under them goes wet | Two dull thuds, a second apart |
 | 1.6 | He leans back, tongue out, and his belly swells and swells. ABERRANT BRUTE, "3 sword hits and he bursts over you" | A long, low growl of a stomach |
 | 2.4 | Cut: over the shoulder of the one in front. He holds it, quite still, for a third of a second | Nothing |
 | 2.6 | It gives: he doubles over, the grass flies off the ground round him, the picture jumps. It was only wind | A wet splash |
-| 2.7 | All four throw their guard up, a moment late, one after another | |
+| 2.7 | All four start and ready themselves (shield, axe, staff, hand), a moment late, one after another | |
 | 3.6 | The day comes back, the grass too, the camera goes to the fight's place | |
 | 4.1 | The panels are back, the name is gone. At 4.5 the first round begins | |
 

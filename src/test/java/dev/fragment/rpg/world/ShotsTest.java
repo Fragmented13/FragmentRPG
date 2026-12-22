@@ -27,8 +27,8 @@ class ShotsTest {
     private static final RulesData D = RulesData.defaults();
     private static final Moments M = Moments.defaults();
 
-    /** A formation as Battle lays it: its seats, the party's first, how many those are, and the fight's own eye across the lane. */
-    private record Stands(String name, List<Stage.Seat> seats, int party, double watch) { }
+    /** A formation as Battle lays it: its seats, the party's first, how many those are, who of them a scene may pick, and the fight's own eye across the lane. */
+    private record Stands(String name, List<Stage.Seat> seats, int party, List<Integer> before, double watch) { }
 
     private static final String[][] PARTIES = {{"Tank", "Warrior", "Mage", "Healer"}, {"Tank", "Warrior", "Ranger", "Healer"}, {"Warrior", "Mage"}, {"Tank", "Healer"}, {"Mage", "Bear", "Wolf", "Owl"}, {"Mage"}};
     private static final String[][] FOES = {{"Trork Chieftain", "Trork Warrior", "Trork Doctor Witch"}, {"Trork Chieftain", "Trork Warrior", "Ghoul"}, {"Trork Chieftain", "Wolf", "Wolf", "Skeleton Archer"},
@@ -54,7 +54,9 @@ class ShotsTest {
                         theirsBack.add(back(n));
                     }
                     Stage.Columns c = Stage.columns(mine, mineBack, theirs, theirsBack, LOOK.numbers(), LOOK.rankNumbers(), LOOK.lens(Stage.Ranks.COLUMNS), Lineup.ASPECT);
-                    out.add(new Stands(String.join("+", p) + " against " + String.join("+", f) + " at " + scale, c.seats(), p.length, c.shot().eye()[1]));
+                    List<Integer> before = new ArrayList<>();           // whom a scene picks stands in the front row, if anybody does (StagePlayer.him)
+                    for (int i = 0; i < p.length; i++) if (!mineBack.get(i) || !mineBack.contains(false)) before.add(i);
+                    out.add(new Stands(String.join("+", p) + " against " + String.join("+", f) + " at " + scale, c.seats(), p.length, before, c.shot().eye()[1]));
                 }
             }
         }
@@ -79,9 +81,15 @@ class ShotsTest {
         assertTrue(on[1] >= 0 && on[0] >= 0 && on[2] <= 1920, where + ": its head is out of the picture at " + on[0] + ", " + on[1]);
     }
 
+    /** How far down the picture the top of its head stands, 0 to 1. */
+    private static double headAt(Shots.View v, Stage.Seat star) {
+        double tall = star.size().tall();
+        return Stage.onScreen(new Stage.Seat(star.f(), star.r(), new Stage.Size(0.05, 0.05, 0.05, tall), star.enemy()), v.eye(), v.at(), LOOK.fov(), 1920, 1080)[1] / 1080;
+    }
+
     @Test
     void whomAShotIsAboutIsSeen() {
-        Map<String, Double> least = new TreeMap<>();
+        Map<String, Double> least = new TreeMap<>(), under = new TreeMap<>();
         int asked = 0;
         for (Stands s : formations()) {
             Stage.Seat star = s.seats.get(s.party);
@@ -92,12 +100,15 @@ class ShotsTest {
                 assertTrue(Shots.sees(v, star, s.seats, LOOK.fov(), Lineup.ASPECT), where + ": somebody stands before it");
                 double shown = Shots.shown(v, star, s.seats, LOOK.fov(), Lineup.ASPECT);
                 least.merge(name, shown, Math::min);
+                if (name.equals("near") || name.equals("belly")) under.merge(name, headAt(v, star), Math::min);
                 assertTrue((v.eye()[1] - star.r()) * (s.watch - star.r()) > 0, where + ": the picture crosses the lane");
                 asked++;
             }
         }
         System.out.println("SHOTS least shown: " + least + " of " + asked);
         assertTrue(least.get("wide") > 0.7, "of one that falls most is seen: " + least);
+        System.out.println("SHOTS the head's top, from the picture's: " + under);
+        for (double u : under.values()) assertTrue(u > 0.22, "its name would lie over its face: " + under);         // where the storyboard draws the name; the game's own place for it is seen in the game
     }
 
     /** Over a shoulder of the band: the boss whole, the hero before him in the picture, and that in every fight that has somebody to stand before. */
@@ -107,8 +118,7 @@ class ShotsTest {
         double least = 1;
         for (Stands s : formations()) {
             Stage.Seat star = s.seats.get(s.party);
-            for (int i = 0; i < s.party; i++) {
-                if (i > 0 && back(PARTIES[0][Math.min(i, 3)])) continue;        // whom a scene picks stands in front
+            for (int i : s.before) {
                 Stage.Seat him = s.seats.get(i);
                 Shots.View v = Shots.shoulder(star, him, s.seats, s.watch, LOOK.fov(), Lineup.ASPECT);
                 all++;
