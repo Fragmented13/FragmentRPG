@@ -4,93 +4,98 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.fragment.rpg.land.Lie;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * A camp or a place as it was drawn (tools/places, one file each under rpg/sites): its own ground as heights and soils, the
- * game's prefabs by name, single blocks, and named spots. x is east, z south, y up; block (0, 0, 0) is the ground block
- * in the clearing's middle, so feet stand at y = 1 on level ground; the road runs along z = 0 from west to east.
+ * A camp or a place as it was drawn (tools/places, one file each under rpg/sites): which columns are its own and how they
+ * lie, the game's prefabs by name, single blocks, and named spots. x is east, z south, y up, all from the stop's middle, and
+ * the road runs along z = 0 from west to east. Every thing stands on a level piece of the place, whose ground block is y = 0
+ * (feet at y = 1), or on whatever ground its own column gets.
  */
 final class PlacePlan {
-    /** What a column has when it is not the place's own. */
-    static final short NONE = Short.MIN_VALUE;
+    /** The piece of a thing that stands on its own column's ground. */
+    static final int OWN = Lie.FREE;
 
-    /** One of the game's prefabs, its ground block at (x, y, z), turned by quarters. cut: boxes {x0, y0, z0, x1, y1, z1} in which its leaves are left out. */
-    record Prefab(String name, int x, int y, int z, int turn, List<int[]> cut) { }
+    /** One of the game's prefabs, or one of the land's roles: its ground block at (x, y, z) on a piece, turned by quarters; facing: how it faces, for a role, else ' '. */
+    record Prefab(String name, int x, int y, int z, int turn, int piece) { }
+
+    /** A box of leaves that are taken out of what was set there: {x0, y0, z0, x1, y1, z1}. */
+    record Cut(int[] box, int piece) { }
 
     /** A kind of block and the cells it stands in, three numbers a cell; name "" clears them. turn: the game's rotation index. */
-    record Blocks(String name, int turn, int[] cells) { }
+    record Blocks(String name, int turn, int[] cells, int piece) { }
 
     /** A named place: feet, which way one looks (radians, the game's), how near one must be, and the block one uses there or null. */
-    record Point(double x, double y, double z, float yaw, double reach, int[] block) { }
+    record Point(double x, double y, double z, float yaw, double reach, int[] block, int piece) { }
 
     final String key;
-    final int west, north, east, south;
-    /** Columns over which the ground eases into the land; how high the air over the place is cleared. */
-    final int ease, sky;
-    private final short[] ground;
+    /** {west, north, east, south}. */
+    final int[] box;
+    /** How high the air over the place is cleared of what grew there. */
+    final int sky;
+    /** By column, row by row from the north: what it is (Lie) and how high it lies over its piece. */
+    final byte[] parts;
+    final short[] over;
     private final String[] soil;
-    final List<Prefab> prefabs = new ArrayList<>();
+    /** How many level pieces there are, the stop's floor among them. */
+    final int pieces;
+    /** Prefabs and cuts, in their order. */
+    final List<Record> steps = new ArrayList<>();
     final List<Blocks> blocks = new ArrayList<>();
     final Map<String, Point> spots = new LinkedHashMap<>();
-    /** By spot: where the camera stands while a thing is asked about (x, y, z) and what it looks at (x, y, z). */
-    final Map<String, double[]> shots = new LinkedHashMap<>();
 
     private PlacePlan(String key, JsonObject o) {
         this.key = key;
-        JsonArray b = o.getAsJsonArray("box");
-        west = b.get(0).getAsInt();
-        north = b.get(1).getAsInt();
-        east = b.get(2).getAsInt();
-        south = b.get(3).getAsInt();
-        ease = o.get("ease").getAsInt();
+        box = ints(o.getAsJsonArray("box"));
         sky = o.get("sky").getAsInt();
-        int w = east - west + 1, d = south - north + 1;
-        ground = new short[w * d];
+        int w = box[2] - box[0] + 1, d = box[3] - box[1] + 1, most = 0;
+        parts = new byte[w * d];
+        over = new short[w * d];
         soil = new String[w * d];
-        java.util.Arrays.fill(ground, NONE);
+        Arrays.fill(parts, (byte) Lie.NOT);
         List<String> soils = strings(o.getAsJsonArray("soils"));
-        JsonArray g = o.getAsJsonArray("ground"), s = o.getAsJsonArray("soil");
-        if (g.size() != d || s.size() != d) throw new IllegalStateException(key + ": " + g.size() + " rows of ground for " + d);
+        String[][] rows = new String[3][];
+        for (int k = 0; k < 3; k++) rows[k] = strings(o.getAsJsonArray(List.of("parts", "over", "soil").get(k))).toArray(new String[0]);
+        for (String[] r : rows) if (r.length != d) throw new IllegalStateException(key + ": " + r.length + " rows for " + d);
         for (int z = 0; z < d; z++) {
-            String rg = g.get(z).getAsString(), rs = s.get(z).getAsString();
-            for (int x = 0; x < rg.length(); x++) if (rg.charAt(x) != ' ') ground[z * w + x] = height(rg.charAt(x));
-            for (int x = 0; x < rs.length(); x++) if (rs.charAt(x) != ' ') soil[z * w + x] = soils.get(LETTERS.indexOf(rs.charAt(x)));
+            for (int x = 0; x < rows[0][z].length(); x++) most = Math.max(most, parts[z * w + x] = (byte) piece(rows[0][z].charAt(x)));
+            for (int x = 0; x < rows[1][z].length(); x++) if (rows[1][z].charAt(x) != ' ') over[z * w + x] = height(rows[1][z].charAt(x));
+            for (int x = 0; x < rows[2][z].length(); x++) if (rows[2][z].charAt(x) != ' ') soil[z * w + x] = soils.get(LETTERS.indexOf(rows[2][z].charAt(x)));
         }
-        for (JsonElement e : o.getAsJsonArray("prefabs")) {
+        pieces = most + 1;
+        for (JsonElement e : o.getAsJsonArray("steps")) {
             JsonArray a = e.getAsJsonArray();
-            List<int[]> cut = new ArrayList<>();
-            if (a.size() > 5) for (JsonElement c : a.get(5).getAsJsonArray()) cut.add(ints(c.getAsJsonArray()));
-            prefabs.add(new Prefab(a.get(0).getAsString(), a.get(1).getAsInt(), a.get(2).getAsInt(), a.get(3).getAsInt(), a.get(4).getAsInt(), cut));
+            if (a.get(0).getAsString().equals("cut")) steps.add(new Cut(ints(a.get(1).getAsJsonArray()), piece(a.get(2).getAsString().charAt(0))));
+            else steps.add(new Prefab(a.get(0).getAsString(), a.get(1).getAsInt(), a.get(2).getAsInt(), a.get(3).getAsInt(), a.get(4).getAsInt(), piece(a.get(5).getAsString().charAt(0))));
         }
-        for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("blocks").entrySet()) {
-            String[] n = e.getKey().split("@"), cells = e.getValue().getAsString().split("[ ,]");
-            int[] c = new int[cells.length];
-            for (int i = 0; i < c.length; i++) c[i] = Integer.parseInt(cells[i]);
-            blocks.add(new Blocks(n[0], n.length > 1 ? Integer.parseInt(n[1]) : 0, c));
+        for (Map.Entry<String, JsonElement> g : o.getAsJsonObject("blocks").entrySet()) for (Map.Entry<String, JsonElement> e : g.getValue().getAsJsonObject().entrySet()) {
+            int cut = e.getKey().lastIndexOf('#');
+            blocks.add(new Blocks(cut < 0 ? e.getKey() : e.getKey().substring(0, cut), cut < 0 ? 0 : Integer.parseInt(e.getKey().substring(cut + 1)),
+                    Arrays.stream(e.getValue().getAsString().split("[ ,]")).mapToInt(Integer::parseInt).toArray(), piece(g.getKey().charAt(0))));
         }
         for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("spots").entrySet()) {
             JsonArray a = e.getValue().getAsJsonArray();
             spots.put(e.getKey(), new Point(a.get(0).getAsDouble(), a.get(1).getAsDouble(), a.get(2).getAsDouble(), (float) Math.toRadians(a.get(3).getAsDouble()), a.get(4).getAsDouble(),
-                    a.size() > 5 ? ints(a.get(5).getAsJsonArray()) : null));
-        }
-        for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("shots").entrySet()) {
-            JsonArray a = e.getValue().getAsJsonArray();
-            double[] v = new double[6];
-            for (int i = 0; i < 6; i++) v[i] = a.get(i).getAsDouble();
-            shots.put(e.getKey(), v);
+                    a.size() > 6 ? ints(a.get(6).getAsJsonArray()) : null, piece(a.get(5).getAsString().charAt(0))));
         }
     }
 
     private static final String LETTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+    /** ' ' is not the place's, '.' lies as the land does, '0' is the stop's own floor, 'A' and on are its other level pieces. */
+    private static int piece(char c) {
+        return c == ' ' ? Lie.NOT : c == '.' ? Lie.FREE : c == '0' ? 0 : c - 'A' + 1;
+    }
 
     private static short height(char c) {
         return (short) (c >= '0' && c <= '9' ? c - '0' : c >= 'a' ? c - 'a' + 10 : -(c - 'A' + 1));
@@ -108,14 +113,9 @@ final class PlacePlan {
         return out;
     }
 
-    /** How high the ground of a column lies over the clearing's floor, or NONE where the column is the land's. */
-    short ground(int x, int z) {
-        return x < west || x > east || z < north || z > south ? NONE : ground[(z - north) * (east - west + 1) + x - west];
-    }
-
     /** What a column is topped with, or null for the land's own. */
     String soil(int x, int z) {
-        return x < west || x > east || z < north || z > south ? null : soil[(z - north) * (east - west + 1) + x - west];
+        return x < box[0] || x > box[2] || z < box[1] || z > box[3] ? null : soil[(z - box[1]) * (box[2] - box[0] + 1) + x - box[0]];
     }
 
     private static final Map<String, PlacePlan> READ = new HashMap<>();
@@ -131,5 +131,16 @@ final class PlacePlan {
         }
         READ.put(key, p);
         return p;
+    }
+
+    /** Turned off by hand (/rpg check, or a build that must do without them): every stop is dressed from sites.json then, as before. */
+    static volatile boolean off = Boolean.getBoolean("fragment.rpg.plainsites");
+
+    /** What was drawn for a stop in a land: its own, or one for any land; null where nothing was. kind and id as Sites.dress has them, in small letters. */
+    static PlacePlan of(String land, String kind, String id) {
+        if (off || !kind.equals("camp") && !kind.equals("place")) return null;
+        String k = kind.equals("camp") ? "camp" : "place." + id;
+        PlacePlan p = get(k + "." + land);
+        return p != null ? p : get(k);
     }
 }

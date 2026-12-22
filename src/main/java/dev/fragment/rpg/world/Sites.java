@@ -36,7 +36,7 @@ final class Sites {
     private static final class Dressed {
         final ArrayDeque<BlockSelection> before = new ArrayDeque<>();
         final List<Ref<EntityStore>> captions = new ArrayList<>();
-        /** What else is put right once the blocks are back (Places: the heights the road knows). */
+        /** What else is put right once the blocks are back (Drawn: the heights the road knows). */
         Runnable after;
         Site site;
         /** The head of what is raised over it, or null. */
@@ -89,6 +89,7 @@ final class Sites {
             if (fork) lights.fork(next, Integer.parseInt(which));
             boolean lit = lights.led ? lights.lit(next) : i > 0;
             Standing s = new Standing(new Cells(realm.world()), new Hands(realm.world(), now), realm.trail, realm.def, realm.seed(), i, k, which, doing, lit);
+            now.after = s.after();
             CompletableFuture<Site> made = new CompletableFuture<>();
             run(realm.world(), s::step, () -> {
                 now.site = s.done(lights, foes == null ? List.of() : foes);

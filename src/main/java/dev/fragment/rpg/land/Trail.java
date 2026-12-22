@@ -320,7 +320,7 @@ public final class Trail {
     public int floor(int x, int z) {
         if (!map.in(x, z)) return LandMap.NONE;
         int i = map.i(x, z);
-        return plan.want[i] != LandMap.NONE ? plan.want[i] : plan.healed[i] != LandMap.NONE ? plan.healed[i] : map.ground[i];
+        return plan.drawn[i] != LandMap.NONE ? plan.drawn[i] : plan.want[i] != LandMap.NONE ? plan.want[i] : plan.healed[i] != LandMap.NONE ? plan.healed[i] : map.ground[i];
     }
 
     /** Whether something grown or fallen stands on a column still: a trunk, a boulder. */
@@ -336,6 +336,16 @@ public final class Trail {
 
     public boolean ours(long cell) {
         return plan.ours.contains(cell);
+    }
+
+    /** A drawn place gives a column its height, and with LandMap.NONE gives it back; the road's own works leave it alone meanwhile. */
+    public void draw(int x, int z, int y) {
+        if (map.in(x, z)) plan.drawn[map.i(x, z)] = (short) y;
+    }
+
+    /** Whether a column lies as a drawn place laid it. */
+    public boolean drawn(int x, int z) {
+        return map.in(x, z) && plan.drawn[map.i(x, z)] != LandMap.NONE;
     }
 
     /** A tree was taken away here: the ground is filled again up to y. */

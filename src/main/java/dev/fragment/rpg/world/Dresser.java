@@ -327,6 +327,45 @@ final class Dresser {
         work.add(this::flushNow);
     }
 
+    // ---- for a drawn place (Drawn), which has steps of its own
+
+    /** The same at once. */
+    void now() {
+        flushNow();
+    }
+
+    /** Nothing else of this stop is strewn on this column. */
+    void take(int x, int z) {
+        taken.add(col(x, z));
+    }
+
+    /** Whether something of this stop stands on this column. */
+    boolean taken(int x, int z) {
+        return taken.contains(col(x, z));
+    }
+
+    /** One of the game's prefabs, or the land's own for a role, with its ground block there. turn: quarters; a role's thing has its front to the south at 0. */
+    void prefab(String name, int turn, int x, int y, int z) {
+        Thing h = name.startsWith("@") ? thing(name, WINDS.charAt(turn & 3), x, z) : new Thing(name, turn);
+        if (h == null) return;
+        if (h.prefab()) prefab(h, x, y, z);
+        else set(h.name(), x, y + 1, z, h.turn());
+    }
+
+    /** One block, "" to clear a cell, "water" for water. A role's block faces the wind its turn says. */
+    void block(String name, int x, int y, int z, int turn) {
+        if (name.isEmpty()) cells.set(x, y, z, 0, 0);
+        else if (name.equals("water")) cells.water(x, y, z);
+        else if (name.startsWith("@")) lay(turn > 3 ? name + "@" + turn : name, x, y, z, WINDS.charAt(turn & 3));
+        else set(name, x, y, z, turn);
+    }
+
+    /** The id of the land's own block for a role, -1 for none. */
+    int role(String name) {
+        Thing h = thing(name, 'S', cx, cz);
+        return h == null || h.prefab() ? -1 : b.index(h.name());
+    }
+
     private void flushNow() {
         if (cells.isEmpty()) return;
         Patch p = cells;

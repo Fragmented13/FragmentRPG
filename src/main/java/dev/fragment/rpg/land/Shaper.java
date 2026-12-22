@@ -35,6 +35,8 @@ public final class Shaper {
         public final byte[] wroteAs;
         /** The height of the ground where a tree was taken away with its roots (NONE elsewhere). Kept here and not in the map: a road is searched on the land as it grew. */
         public final short[] healed;
+        /** The height a drawn place gave a column (Lie), NONE elsewhere: it counts before all others until the place is taken away. */
+        final short[] drawn;
         /** The cells of what we set down that is made of the same wood and leaves as a tree (Patch.key): nobody fells it. */
         final Set<Long> ours;
         /** NOTHING; FLOOR: a level field; RIM: land that was moved to meet a field or a road; ROAD; BRIDGE: a road over water. */
@@ -53,6 +55,8 @@ public final class Shaper {
             wroteAs = before == null ? new byte[want.length] : before.wroteAs;
             healed = before == null ? new short[want.length] : before.healed;
             ours = before == null ? new HashSet<>() : before.ours;
+            drawn = before == null ? new short[want.length] : before.drawn;
+            if (before == null) Arrays.fill(drawn, LandMap.NONE);
             if (before == null) Arrays.fill(healed, LandMap.NONE);
             Arrays.fill(want, LandMap.NONE);
         }

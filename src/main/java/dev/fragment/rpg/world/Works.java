@@ -71,7 +71,7 @@ final class Works {
             for (int z = Math.max(z0, m.z0); z <= Math.min(z1, m.z0 + m.d - 1); z++) {
                 int i = m.i(x, z), want = p.want[i] == LandMap.NONE && p.wroteAs[i] != 0 ? m.ground[i] : p.want[i], have = p.wroteAs[i] != 0 ? p.wrote[i] : p.healed[i] != LandMap.NONE ? p.healed[i] : m.ground[i];
                 byte k = p.mark[i], as = (byte) (k + 8 * t.worn[i] + 1);
-                if (want == LandMap.NONE || have == LandMap.NONE || p.wroteAs[i] == as && p.wrote[i] == want) continue;
+                if (want == LandMap.NONE || have == LandMap.NONE || p.wroteAs[i] == as && p.wrote[i] == want || t.drawn(x, z)) continue;
                 boolean road = k != Shaper.Plan.BRIDGE && (t.worn[i] == 1 || t.worn[i] == 2 || t.worn[i] == 3 && Noise.hills(seed + 5, x, z, 2.2) < 0.5);         // it goes on across a floor; at its edge it frays
                 boolean wet = m.cover(x, z) == LandMap.WATER && k != Shaper.Plan.BRIDGE && p.wroteAs[i] == 0;
                 int top = b.id(x, have, z), soil = p.wroteAs[i] == 0 && t.blocked(x, z) || wet ? turf(b, t, x, z) : top;       // under a tree's roots lies bare dirt, and a pool is filled
@@ -372,7 +372,7 @@ final class Works {
     }
 
     /** What the ground beside a trunk is covered with. */
-    private static int turf(Blocks b, Trail t, int x, int z) {
+    static int turf(Blocks b, Trail t, int x, int z) {
         for (int k = 1; k <= 24; k++) for (int[] d : WINDS) {
             int a = x + d[0] * k, c = z + d[1] * k;
             if (!t.map.in(a, c) || t.map.cover(a, c) != LandMap.FREE || t.open(a, c)) continue;

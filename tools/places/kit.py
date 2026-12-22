@@ -1,12 +1,15 @@
-"""The drawing board for a camp or a place: a small stretch of ground with everything that stands on it, written down as
-data (src/main/resources/rpg/sites/<key>.json) that world/Places.java lays into a land.
+"""The drawing board for a camp or a place: everything that stands at a stop, written down as data
+(src/main/resources/rpg/sites/<key>.json) that world/Drawn.java lays into a land.
 
-x is east, z is south, y is up; a block (0, 0, 0) is the ground block in the middle of the clearing, so feet stand at
-y = 1 on level ground. The road comes in from the west and leaves by the east along z = 0, three blocks wide. Places of
-feet and eyes (spots, shots) are given in the same measure with decimals: the middle of column 3 is 3.5.
+x is east, z is south, y is up, all from the stop's middle. The road comes in from the west and leaves by the east along
+z = 0. The stop's own floor is a level disc 27 across (piece "0"). Beyond it a place may have more ground of its own: level
+pieces ("A" and on), each of which will lie as high as the land about it, and free ground (".") between them that lies as
+the land does and can be walked everywhere. A thing stands on a piece (y = 0 is that piece's ground block, feet at y = 1) or,
+on free ground, on its own column. Whoever draws sets the piece with `on_piece`.
 
-Everything of the game's is named, never copied: its prefabs by path, its blocks by name. Chance is drawn here from a
-seed of the place's own, so what is written down is what stands there."""
+Everything of the game's is named, never copied: its prefabs by path, its blocks by name; "@role" is one of the land's own
+things (rpg/lands.json, dress), for a place that must stand in any land. "lit>dark" is a lamp of two blocks. Chance is
+drawn here from a seed of the place's own, so what is written down is what stands there."""
 import json
 import math
 import os
@@ -15,6 +18,7 @@ import random
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 OUT = os.path.join(ROOT, "src", "main", "resources", "rpg", "sites")
 S, E, N, W = 0, 1, 2, 3                      # which way a thing's front looks: the quarter turns that bring its south there
+FLOOR = 13.5                                 # how far the stop's own floor reaches
 
 
 def cell(seed, x, z):
@@ -47,42 +51,62 @@ def off(px, pz, line):
 
 
 class Place:
-    def __init__(self, key, about, west, north, east, south, land="woods", ease=5, seed=1, sky=14, corner=7.0, ragged=2.2):
-        """west to south: the columns that are ours, a rounded and ragged field. sky: how high the air over it is cleared."""
-        self.key, self.about, self.land, self.ease, self.seed, self.sky = key, about, land, ease, seed, sky
-        self.box = (west, north, east, south)
+    def __init__(self, key, about, seed=1, sky=14):
+        """sky: how high the air over it is cleared of what grew there."""
+        self.key, self.about, self.seed, self.sky = key, about, seed, sky
+        self.part = {(x, z): "0" for x in range(-14, 15) for z in range(-14, 15) if math.hypot(x, z) <= FLOOR}
         self.h, self.top, self.cells = {}, {}, {}
-        self.prefabs, self.loose, self.spots, self.shots, self.marks = [], [], {}, {}, []
+        self.steps, self.spots = [], {}
         self.held = set()                     # columns something stands on: nothing is scattered there
         self.rng = random.Random(seed)
-        mx, mz, rx, rz = (west + east) / 2, (north + south) / 2, (east - west) / 2, (south - north) / 2
-        for x in range(west, east + 1):
-            for z in range(north, south + 1):
-                dx, dz = max(0.0, abs(x - mx) - (rx - corner)), max(0.0, abs(z - mz) - (rz - corner))
-                edge = corner - ragged * hills(seed, x, z, 5.0)
-                if math.hypot(dx, dz) <= edge or abs(z) <= 2:
-                    self.h[(x, z)] = 0
+        self.base = "0"
 
     # ---- the ground
     def mine(self, x, z):
-        return (x, z) in self.h
+        return (x, z) in self.part
+
+    def piece(self, letter, where):
+        """More level ground: the columns where(x, z) says, none of them the floor's. where: a test, or (x0, z0, x1, z1) with its corners off."""
+        f = self._where(where)
+        for x in range(-34, 35):
+            for z in range(-34, 35):
+                if self.part.get((x, z), ".") == "." and f(x, z):
+                    self.part[(x, z)] = letter
+
+    def free(self, where):
+        """Ground of ours that lies as the land does."""
+        f = self._where(where)
+        for x in range(-34, 35):
+            for z in range(-34, 35):
+                if (x, z) not in self.part and f(x, z):
+                    self.part[(x, z)] = "."
+
+    @staticmethod
+    def _where(w):
+        if callable(w):
+            return w
+        x0, z0, x1, z1 = w
+        return lambda x, z: x0 <= x <= x1 and z0 <= z <= z1 and not (x in (x0, x1) and z in (z0, z1))
+
+    @staticmethod
+    def oval(cx, cz, rx, rz):
+        return lambda x, z: ((x + 0.5 - cx) / rx) ** 2 + ((z + 0.5 - cz) / rz) ** 2 <= 1
+
+    def on_piece(self, letter):
+        """What is put from now on stands on this piece; "." for its own column's ground."""
+        self.base = letter
 
     def raise_(self, cx, cz, rx, rz, high, flat=0.35, rough=0.0, only=None):
-        """A hill (or a hollow, high below 0) over an oval: level on top as far as flat goes, then down."""
-        for (x, z) in self.h:
+        """A hump (or a hollow, high below 0) over an oval of level ground: level on top as far as flat goes, then down."""
+        for (x, z), q in self.part.items():
             d = math.hypot((x + 0.5 - cx) / rx, (z + 0.5 - cz) / rz)
-            if d >= 1 or only and not only(x, z):
+            if q == "." or d >= 1 or only and not only(x, z):
                 continue
             t = 1.0 if d <= flat else (1 - d) / (1 - flat)
             t = t * t * (3 - 2 * t)
-            v = high * t + rough * (hills(self.seed + 5, x, z, 3.5) - 0.5) * (1 if t < 1 else 0)
-            self.h[(x, z)] = max(self.h[(x, z)], round(v)) if high > 0 else min(self.h[(x, z)], round(v))
-
-    def level(self, x0, z0, x1, z1, y=0):
-        for x in range(x0, x1 + 1):
-            for z in range(z0, z1 + 1):
-                if self.mine(x, z):
-                    self.h[(x, z)] = y
+            v = round(high * t + rough * (hills(self.seed + 5, x, z, 3.5) - 0.5) * (1 if t < 1 else 0))
+            was = self.h.get((x, z), 0)
+            self.h[(x, z)] = max(was, v) if high > 0 else min(was, v)
 
     def soil(self, name, x, z):
         if self.mine(x, z):
@@ -90,7 +114,7 @@ class Place:
 
     def path(self, line, wide, core="Soil_Pathway", edge=("Soil_Pathway", "Soil_Dirt", None), fray=1.2):
         """Ground worn by feet along a line of places; its edges fray into the grass."""
-        for (x, z) in self.h:
+        for (x, z) in self.part:
             d = off(x + 0.5, z + 0.5, line)
             rag = (hills(self.seed + 11, x, z, 2.6) - 0.5) * fray
             if d <= wide / 2 + rag * 0.5:
@@ -100,11 +124,11 @@ class Place:
                 if pick:
                     self.top[(x, z)] = pick
 
-    def patch(self, names, cx, cz, rx, rz, full=0.6):
+    def patch(self, names, cx, cz, rx, rz, full=0.6, over=True):
         """An oval of other ground: whole in the middle, in pieces towards its edge."""
-        for (x, z) in self.h:
+        for (x, z) in self.part:
             d = math.hypot((x + 0.5 - cx) / rx, (z + 0.5 - cz) / rz) + (hills(self.seed + 17, x, z, 2.5) - 0.5) * 0.5
-            if d < full or d < 1 and cell(self.seed + 19, x, z) > (d - full) / (1 - full):
+            if (over or (x, z) not in self.top) and (d < full or d < 1 and cell(self.seed + 19, x, z) > (d - full) / (1 - full)):
                 n = names[int(cell(self.seed + 23, x, z) * len(names))]
                 if n:
                     self.top[(x, z)] = n
@@ -112,13 +136,16 @@ class Place:
     # ---- what stands on it
     def put(self, name, x, y, z, turn=0):
         """One block of the game's (or of ours) in a cell; "" clears the cell."""
-        self.cells[(x, y, z)] = (name, turn)
-        if y <= 3:
+        self.cells[(self.base, x, y, z)] = (name, turn)
+        if y <= 3 and name:
             self.held.add((x, z))
+
+    def ground(self, x, z):
+        return self.h.get((x, z), 0) if self.base != "." else 0
 
     def on(self, name, x, z, turn=0, up=0):
         """One block on the ground of its column."""
-        self.put(name, x, self.h.get((x, z), 0) + 1 + up, z, turn)
+        self.put(name, x, self.ground(x, z) + 1 + up, z, turn)
 
     def fill(self, name, x0, y0, z0, x1, y1, z1, turn=0):
         for x in range(min(x0, x1), max(x0, x1) + 1):
@@ -132,24 +159,27 @@ class Place:
             self.put(by, x, top - 1 - k, z)
         self.put(name, x, top - 1 - rope, z)
 
-    def prefab(self, path, x, z, turn=0, y=None, cut=None, hold=()):
-        """One of the game's prefabs with its ground block on a column. cut: boxes (x0, y0, z0, x1, y1, z1) of the place where its leaves are left out."""
-        self.prefabs.append((path, x, self.h.get((x, z), 0) if y is None else y, z, turn % 4, cut or []))
+    def prefab(self, path, x, z, turn=0, y=None, hold=()):
+        """One of the game's prefabs (or a role's) with its ground block on a column."""
+        self.steps.append([path, x, self.ground(x, z) if y is None else y, z, turn % 4, self.base])
+        self.held.add((x, z))
         for (dx0, dz0, dx1, dz1) in hold:
-            for a in range(dx0, dx1 + 1):
-                for b in range(dz0, dz1 + 1):
-                    self.held.add((x + a, z + b))
+            self.hold(x + dx0, z + dz0, x + dx1, z + dz1)
+
+    def cut(self, *box):
+        """Leaves of what was set so far that are left out: a box x0, y0, z0, x1, y1, z1."""
+        self.steps.append(["cut", list(box), self.base])
 
     def hold(self, x0, z0, x1, z1):
         for x in range(x0, x1 + 1):
             for z in range(z0, z1 + 1):
                 self.held.add((x, z))
 
-    def scatter(self, names, n, where, clear=0):
+    def scatter(self, names, n, where, clear=0, bare=("Soil_Pathway", "@worn")):
         """n small things by chance on free ground: where says how likely a column is, 0 to 1."""
-        cols = [c for c in self.h if c not in self.held and self.top.get(c) not in ("Soil_Pathway",)]
+        cols = [c for c in sorted(self.part) if c not in self.held and self.top.get(c) not in bare]
         self.rng.shuffle(cols)
-        done = 0
+        done, was = 0, self.base
         for (x, z) in cols:
             if done >= n:
                 break
@@ -157,8 +187,10 @@ class Place:
                 continue
             if clear and any((x + a, z + b) in self.held for a in range(-clear, clear + 1) for b in range(-clear, clear + 1)):
                 continue
+            self.base = self.part[(x, z)]
             self.on(names[self.rng.randrange(len(names))], x, z, self.rng.randrange(4))
             done += 1
+        self.base = was
         return done
 
     # ---- what the game's code asks for
@@ -168,50 +200,46 @@ class Place:
             yaw = math.degrees(math.atan2(-(look[0] - x), -(look[1] - z)))
         else:
             yaw = {S: 180.0, E: -90.0, N: 0.0, W: 90.0}[look]
+        c = (math.floor(x), math.floor(z))
         if y is None:
-            y = self.h.get((math.floor(x), math.floor(z)), 0) + 1
-        self.spots[name] = (round(x, 2), y, round(z, 2), round(yaw, 1), reach, block)
-
-    def shot(self, name, eye, at):
-        """Where the camera stands and what it looks at while a thing is asked about."""
-        self.shots[name] = (eye, at)
-
-    def sound(self, name, x, y, z):
-        self.marks.append((name, x, y, z))
+            y = self.ground(*c) + 1
+        if y <= self.ground(*c) + 1.6:
+            self.held.add(c)
+        self.spots[name] = [round(x, 2), y, round(z, 2), round(yaw, 1), reach, self.base] + ([list(block)] if block else [])
 
     # ---- written down
     def data(self):
-        w, n, e, s = self.box
-        soils, letters = [], {}
+        xs, zs = [c[0] for c in self.part], [c[1] for c in self.part]
+        w, n, e, s = min(xs), min(zs), max(xs), max(zs)
         alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
-        for v in sorted(set(self.top.values())):
-            letters[v] = alphabet[len(soils)]
-            soils.append(v)
-        ground, soil = [], []
-        for z in range(n, s + 1):
-            ground.append("".join(" " if (x, z) not in self.h else height(self.h[(x, z)]) for x in range(w, e + 1)).rstrip())
-            soil.append("".join(letters[self.top[(x, z)]] if (x, z) in self.top else " " for x in range(w, e + 1)).rstrip())
-        blocks = {}
-        for (x, y, z), (name, turn) in sorted(self.cells.items(), key=lambda c: (c[1][0], c[1][1], c[0][1], c[0][2], c[0][0])):
-            blocks.setdefault(name + ("@%d" % turn if turn else ""), []).append((x, y, z))
+        soils = sorted(set(self.top.values()))
+        letters = {v: alphabet[k] for k, v in enumerate(soils)}
+        row = lambda f: ["".join(f((x, z)) for x in range(w, e + 1)).rstrip() for z in range(n, s + 1)]
+        for (x, z), q in self.part.items():             # a level piece meets what lies round it at its own height
+            if self.h.get((x, z)) and any(self.part.get((x + a, z + b)) != q for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                raise ValueError("%s: column %d %d lies %d over its piece at that piece's edge" % (self.key, x, z, self.h[(x, z)]))
+        groups = {}
+        for (base, x, y, z), (name, turn) in sorted(self.cells.items(), key=lambda c: (c[0][0], c[1][0], c[1][1], c[0][2], c[0][3], c[0][1])):
+            groups.setdefault(base, {}).setdefault(name + ("#%d" % turn if turn else ""), []).append((x, y, z))
         return {
-            "about": self.about, "land": self.land, "box": list(self.box), "ease": self.ease, "sky": self.sky,
-            "ground": ground, "soils": soils, "soil": soil,
-            "prefabs": [[p, x, y, z, t] + ([[list(c) for c in cut]] if cut else []) for p, x, y, z, t, cut in self.prefabs],
-            "blocks": {k: " ".join("%d,%d,%d" % c for c in v) for k, v in blocks.items()},
-            "spots": {k: [v[0], v[1], v[2], v[3], v[4]] + ([list(v[5])] if v[5] else []) for k, v in self.spots.items()},
-            "shots": {k: [round(q, 2) for q in (*a, *b)] for k, (a, b) in self.shots.items()},
+            "about": self.about, "box": [w, n, e, s], "sky": self.sky,
+            "parts": row(lambda c: self.part.get(c, " ")), "over": row(lambda c: height(self.h[c]) if self.h.get(c) else " "),
+            "soils": soils, "soil": row(lambda c: letters[self.top[c]] if c in self.top else " "),
+            "steps": self.steps,
+            "blocks": {g: {k: " ".join("%d,%d,%d" % c for c in v) for k, v in b.items()} for g, b in groups.items()},
+            "spots": self.spots,
         }
 
     def write(self):
         os.makedirs(OUT, exist_ok=True)
-        d = self.data()
         j = lambda v: json.dumps(v, ensure_ascii=False)
         lines = []
-        for k, v in d.items():
-            if k in ("ground", "soil") or k == "prefabs" and v:
+        for k, v in self.data().items():
+            if k in ("parts", "over", "soil", "steps") and v:
                 lines.append('  %s: [\n%s\n  ]' % (j(k), ",\n".join("    " + j(r) for r in v)))
-            elif k in ("blocks", "spots", "shots") and v:
+            elif k == "blocks":
+                lines.append('  %s: {\n%s\n  }' % (j(k), ",\n".join("    %s: {\n%s\n    }" % (j(g), ",\n".join("      %s: %s" % (j(a), j(b)) for a, b in of.items())) for g, of in v.items())))
+            elif k == "spots":
                 lines.append('  %s: {\n%s\n  }' % (j(k), ",\n".join("    %s: %s" % (j(a), j(b)) for a, b in v.items())))
             else:
                 lines.append("  %s: %s" % (j(k), j(v)))
@@ -223,5 +251,5 @@ class Place:
 
 
 def height(v):
-    """A height as one letter: 0 to 9, a for 10 and on, A for -1 and on down."""
+    """A height as one letter: 1 to 9, a for 10 and on, A for -1 and on down."""
     return str(v) if 0 <= v <= 9 else chr(ord("a") + v - 10) if v > 9 else chr(ord("A") - v - 1)

@@ -73,6 +73,12 @@ final class Kept implements Blocks, Dresser.Hands {
         return Files.isRegularFile(p.resolve("blocks.txt.gz")) && Files.isRegularFile(p.resolve("pieces.json.gz")) ? p : null;
     }
 
+    /** The cells of the prefabs the drawn places name, or null: Hytale's too, and kept beside the lands. */
+    static Path drawn() {
+        Path p = Path.of(System.getProperty("fragment.places", System.getenv().getOrDefault("FRAGMENT_PLACES", "/home/claude/swarm-2026-12-21/sites/offline"))).resolve("pieces-sites.json.gz");
+        return Files.isRegularFile(p) ? p : null;
+    }
+
     private static Map<String, Fact> facts(Path f) throws IOException {
         Map<String, Fact> out = new HashMap<>();
         try (BufferedReader r = new BufferedReader(new InputStreamReader(new GZIPInputStream(Files.newInputStream(f)), StandardCharsets.UTF_8))) {
@@ -88,6 +94,10 @@ final class Kept implements Blocks, Dresser.Hands {
         Map<String, JsonObject> pieces = new HashMap<>();
         try (InputStreamReader r = new InputStreamReader(new GZIPInputStream(Files.newInputStream(folder.resolve("pieces.json.gz"))), StandardCharsets.UTF_8)) {
             for (Map.Entry<String, JsonElement> e : JsonParser.parseReader(r).getAsJsonObject().entrySet()) pieces.put(e.getKey(), e.getValue().getAsJsonObject());
+        }
+        Path more = drawn();                                        // what the drawn places name (tools/places)
+        if (more != null) try (InputStreamReader r = new InputStreamReader(new GZIPInputStream(Files.newInputStream(more)), StandardCharsets.UTF_8)) {
+            for (Map.Entry<String, JsonElement> e : JsonParser.parseReader(r).getAsJsonObject().entrySet()) pieces.putIfAbsent(e.getKey(), e.getValue().getAsJsonObject());
         }
         try (DataInputStream in = new DataInputStream(new BufferedInputStream(new GZIPInputStream(Files.newInputStream(land), 1 << 16), 1 << 16))) {
             int x0 = in.readInt(), y0 = in.readInt(), z0 = in.readInt(), w = in.readInt(), h = in.readInt(), d = in.readInt(), n = in.readInt();
@@ -311,10 +321,30 @@ final class Kept implements Blocks, Dresser.Hands {
                     dx = dz;
                     dz = -was;
                 }
-                out.add(new int[]{dx, c.get(i + 1).getAsInt() + lift, dz, id, r < 4 ? r + q & 3 : q % 2 == 1 && (r == 4 || r == 5) ? 9 - r : r});
+                out.add(new int[]{dx, c.get(i + 1).getAsInt() + lift, dz, id, turned(r, q)});
             }
             return new Piece(out);
         });
+    }
+
+    /** The rotation index (yaw + 4 pitch + 16 roll, in quarters) of a block of index r in a thing turned by q quarters. */
+    static int turned(int r, int q) {
+        if (q == 0 || r < 4) return r + q & 3;
+        int[] want = by(matrix(q), matrix(r));
+        for (int k = 0; k < 64; k++) if (Arrays.equals(matrix(k), want)) return k;
+        return r;
+    }
+
+    private static int[] matrix(int i) {
+        int[] cos = {1, 0, -1, 0}, sin = {0, 1, 0, -1};
+        int cy = cos[i & 3], sy = sin[i & 3], cp = cos[i >> 2 & 3], sp = sin[i >> 2 & 3], cr = cos[i >> 4 & 3], sr = sin[i >> 4 & 3];
+        return new int[]{cy * cr + sy * sp * sr, -cy * sr + sy * sp * cr, sy * cp, cp * sr, cp * cr, -sp, -sy * cr + cy * sp * sr, sy * sr + cy * sp * cr, cy * cp};
+    }
+
+    private static int[] by(int[] a, int[] b) {
+        int[] o = new int[9];
+        for (int r = 0; r < 3; r++) for (int c = 0; c < 3; c++) for (int k = 0; k < 3; k++) o[3 * r + c] += a[3 * r + k] * b[3 * k + c];
+        return o;
     }
 
     @Override
