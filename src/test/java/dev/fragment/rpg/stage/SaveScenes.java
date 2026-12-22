@@ -33,8 +33,8 @@ public final class SaveScenes {
     static String form(Road road, SimPlayer sim) {
         var e = road.run().evolving();
         var f = sim.form(road.run(), e);
-        String err = road.pick(e.spells().indexOf(f.spell()));
-        return err != null ? err : road.pick(e.forms().get(f.spell()).indexOf(f.form()));
+        String err = road.pick(e.spells().indexOf(f.spell()));                                                  // the spell: its forms stand after the spells
+        return err != null ? err : road.pick(e.spells().size() + e.forms().get(f.spell()).indexOf(f.form()));
     }
 
     /** One answer to the road's question (or the fight played through), as the simulated player gives it. */

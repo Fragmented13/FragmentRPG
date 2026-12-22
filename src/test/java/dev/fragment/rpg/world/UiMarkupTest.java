@@ -48,11 +48,9 @@ class UiMarkupTest {
     private static final Path KIT = UI.resolve("Kit");
     private static final Path JAVA = Fixtures.root().resolve(Path.of("src", "main", "java", "dev", "fragment", "rpg", "world"));
     /** What the code may set on an element: nothing else has been seen to work from the code. */
-    private static final Set<String> PROPERTIES = Set.of("Anchor", "Visible", "Text", "Background", "Style.TextColor", "AssetPath",
-            "MaskTexturePath");
 
     /** The kit's sheets, which a Sprite plays. */
-    private static final Set<String> SHEETS = Set.of("Halo");
+    private static final Set<String> SHEETS = UiCommands.SHEETS;
 
     private final Kit kit = Kit.load();
     private final Look look = Look.load();
@@ -95,9 +93,10 @@ class UiMarkupTest {
             // no file carries one, so that turning heads off leaves nothing of it behind
             assertFalse(s.contains("MaskTexturePath"), p.getFileName() + ": a mask, which no file of ours carries");
         }
-        assertEquals(new TreeSet<>(Set.of("Bar.ui", "Card.ui", "Check11.ui", "Evolve.ui", "Foes.ui", "Marks.ui", "Party.ui", "Pick.ui", "Plates.ui", "Pops.ui", "Rail.ui", "Ribbon.ui", "Sheet.ui",
-                "Station.ui", "Walk.ui")), names);
-        for (String f : BattleHud.FILES) assertTrue(names.contains(f), "BattleHud appends " + f + ", which is missing");
+        Set<String> shown = new TreeSet<>(Set.of("Check11.ui", "Plates.ui"));          // the two a check shows, and all the interface appends: nothing lies in the pack unused
+        shown.addAll(List.of(BattleHud.FILES));
+        shown.addAll(List.of(BattleHud.PAGES));
+        assertEquals(shown, names);
         ids();                                                  // no id twice, across every file
     }
 
@@ -146,7 +145,12 @@ class UiMarkupTest {
             Kit.Piece piece = kit.get(name);
             BufferedImage one = ImageIO.read(KIT.resolve(name + ".png").toFile());
             assertNotNull(one, name + ".png");
-            assertEquals(piece.w() + "x" + piece.h(), one.getWidth() + "x" + one.getHeight(), name + ".png");
+            int k = kit.once(name) ? 2 : 1;                             // (a large picture has one file alone, at twice its units)
+            assertEquals(k * piece.w() + "x" + k * piece.h(), one.getWidth() + "x" + one.getHeight(), name + ".png");
+            if (kit.once(name)) {
+                assertFalse(Files.exists(KIT.resolve(name + "@2x.png")), name + "@2x.png: it has one size");
+                continue;
+            }
             if (SHEETS.contains(name)) {                                // a sheet a Sprite plays: at one size, 2,048 px a side at most
                 assertFalse(Files.exists(KIT.resolve(name + "@2x.png")), name + "@2x.png: a sheet has one size");
                 assertTrue(piece.w() <= 2048 && piece.h() <= 2048, name + " is " + piece.w() + "x" + piece.h());
@@ -162,53 +166,13 @@ class UiMarkupTest {
 
     // ---------------------------------------------------------------------------------- the code, run against the markup
 
-    /** Checks every command in the builder against the ids given, and the textures it names against the kit. Returns how many. */
+    /** Checks every command in the builder against the ids given, and the textures it names against the kit ({@link UiCommands}). Returns how many. */
     private int check(UICommandBuilder cmd, Set<String> ids, String what) {
-        int n = 0;
-        for (CustomUICommand c : cmd.getCommands()) {
-            n++;
-            switch (c.type) {
-                case Append -> assertTrue(Files.exists(UI.resolve(c.text.substring(BattleHud.DIR.length()))), what + ": appends " + c.text);
-                case AppendInline -> assertTrue(ids.contains(c.selector.substring(1)), what + ": appends into " + c.selector);
-                case Set -> {
-                    assertTrue(c.selector.startsWith("#"), what + ": " + c.selector);
-                    int dot = c.selector.indexOf('.');
-                    String id = c.selector.substring(1, dot), property = c.selector.substring(dot + 1);
-                    assertTrue(ids.contains(id), what + " sets " + c.selector + ", and the markup has no #" + id);
-                    assertTrue(PROPERTIES.contains(property), what + " sets " + c.selector + ": a property never tried from the code");
-                    JsonElement v = JsonParser.parseString(c.data).getAsJsonObject().get("0");
-                    switch (property) {
-                        case "Background", "MaskTexturePath" -> {
-                            String path = v.getAsString();
-                            assertTrue(path.startsWith(Kit.DIR) && path.endsWith(".png"), what + ": " + c.selector + " = " + path);
-                            piece(path.substring(Kit.DIR.length(), path.length() - 4), what);
-                        }
-                        case "Anchor" -> {
-                            JsonObject a = v.getAsJsonObject();
-                            assertTrue(a.has("Width") && a.has("Height"), what + ": " + c.selector + " without a size: " + a);
-                            assertTrue(a.get("Width").getAsInt() > 0 && a.get("Height").getAsInt() > 0, what + ": " + c.selector + " is " + a);
-                        }
-                        case "Style.TextColor" -> assertTrue(v.getAsString().matches("#[0-9a-f]{6}"), what + ": " + c.selector + " = " + v);
-                        case "Visible" -> assertTrue(v.getAsJsonPrimitive().isBoolean(), what + ": " + c.selector);
-                        case "Text" -> {
-                            assertTrue(v.getAsString().indexOf(dev.fragment.rpg.stage.Words.MARK) < 0 && v.getAsString().indexOf('{') < 0, what + ": " + c.selector + " says " + v);
-                            for (char ch : v.getAsString().toCharArray()) {
-                                assertTrue(ch < 128 || ch == '·' || ch == '»', what + ": " + c.selector + " has the character " + (int) ch);
-                            }
-                        }
-                        case "AssetPath" -> assertTrue(v.getAsString().matches("Icons/ModelsGenerated/[A-Za-z0-9_]+\\.png"), what + ": " + v);
-                        default -> { }
-                    }
-                }
-                default -> throw new AssertionError(what + ": a " + c.type + " command, which the interface never sends");
-            }
-        }
-        return n;
+        return UiCommands.check(kit, cmd, ids, what);
     }
 
     private void piece(String name, String where) {
-        assertTrue(kit.has(name), where + " names the texture " + name + ", which rpg/kit.json does not have");
-        assertTrue(Files.exists(KIT.resolve(name + ".png")) && (SHEETS.contains(name) || Files.exists(KIT.resolve(name + "@2x.png"))), name + " is not on disk at both sizes");
+        UiCommands.piece(kit, name, where);
     }
 
     private static BattleHud.Pennant pennant(int i, BattleHud.Pics pics) {

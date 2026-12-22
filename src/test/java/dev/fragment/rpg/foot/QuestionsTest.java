@@ -174,9 +174,19 @@ class QuestionsTest {
             for (Journey.Task t : Journey.Task.values()) answer(Questions.station(j, this, t));
             answer(Questions.goods(j, this));
             answer(Questions.pack(j, this));
+            // the night's own page: a row for each hero, open while they are free, then dawn
             Asks d = Questions.dawn(j, this);
             ask(d);
-            assertNull(d.pick(0), "dawn comes whenever it is asked for");
+            List<Road.Choice> all = d.choices();
+            for (int s = 0; s < j.party().size(); s++) {
+                int seat = s;
+                boolean free = j.night().free().stream().anyMatch(x -> x.seat() == seat);
+                Road.Choice c = all.stream().filter(x -> x.title().equals(name(seat))).findFirst().orElse(null);
+                assertTrue(c != null || !free, name(seat) + " is free and has no row");
+                if (c != null) assertEquals(free, c.open(), name(seat));
+                if (free) ask(Questions.evening(j, this, seat));
+            }
+            assertNull(d.pick(all.stream().map(Road.Choice::name).toList().indexOf("Dawn")), "dawn comes whenever it is asked for");
         }
     }
 

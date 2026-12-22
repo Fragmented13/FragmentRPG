@@ -4,10 +4,12 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.fragment.rpg.stage.Asks;
+import dev.fragment.rpg.stage.Page;
 import dev.fragment.rpg.stage.Road;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntFunction;
 
 /**
  * A run's road on the screen (step 4 of the plan, Dec 12; basic looks, Angel's "Art after the game"). Between two
@@ -17,6 +19,8 @@ import java.util.List;
  * potions, the Dungeon's dice) at the card's foot. A key, or a click on a cell, raises a choice and shows its card; a
  * click anywhere else, or a second click on the raised cell, takes it (as a move that needs no target goes in a fight).
  * Nothing here is new to the client: the bar's own cells, moved and hidden by the seven properties the code sets.
+ * A question that has a page ({@link Asks#page}: a pick, a lesson, an event, a station) is drawn as one by PageView, in the bar's
+ * place, unless look.json's kit.pages says no; there a choice is taken by its own key or a click on it, never by a click beside it.
  */
 final class Roadside {
     private Roadside() { }
@@ -42,15 +46,55 @@ final class Roadside {
         return (kit.places.at("RpgBar").w() - (n * a.w() + (n - 1) * (pitch - a.w()))) / 2 + pitch * j;
     }
 
+    /** How long a raised choice of a page waits before the same key takes it: one press can tell of itself twice (a key, and the slot in the hand). */
+    static final long AGAIN = 300;
+
+    /** The page a question is shown as, or null: on the bar. */
+    static Page page(Look look, Asks road) {
+        return look.pages() ? road.page() : null;
+    }
+
+    /** The question as a page, or on the bar with its card and the ribbon; whichever it was before is taken away. */
+    static void ask(UICommandBuilder cmd, Kit kit, Look look, Asks road, int raised, String note, IntFunction<PageView.Seat> seats) {
+        Page page = page(look, road);
+        BattleHud.barShown(cmd, page == null);
+        BattleHud.cardShown(cmd, page == null);
+        if (page == null) {
+            if (look.pages()) PageView.hide(cmd);
+            draw(cmd, kit, look, road, raised, note);
+            return;
+        }
+        BattleHud.ribbon(cmd, kit, null, null, null);
+        PageView.draw(cmd, kit, look, page, raised, note, seats);
+    }
+
+    /** The choice a click's point is on, on the page or on the bar; -1 for none. */
+    static int at(Kit kit, Look look, Asks road, float[] point) {
+        Page page = page(look, road);
+        if (page == null) return cellAt(kit, point, Math.min(road.choices().size(), BattleHud.KEYS));
+        return point == null ? -1 : PageView.at(kit, page, (point[0] + 1) / 2 * Sight.W, (point[1] + 1) / 2 * Sight.H);
+    }
+
+    /** Whether a choice only turns the page (another spell's forms): it is taken as it is raised. */
+    static boolean turns(Page page, int choice) {
+        return page instanceof Page.Cards c && choice >= 0 && choice < c.tabs().size();
+    }
+
     /** The road's question as it stands, for the player (Battle's note, if one is waiting, in the card's last line). */
     static void show(Battle b) {
         Road road = b.road;
         if (b.roadRaised >= Math.min(road.choices().size(), BattleHud.KEYS)) b.roadRaised = -1;
         UICommandBuilder cmd = new UICommandBuilder();
-        draw(cmd, b.kit, b.look, road, b.roadRaised, b.note);
+        ask(cmd, b.kit, b.look, road, b.roadRaised, b.note, i -> i < b.party.size() ? PageView.seat(b.look, b.kit, b.party.get(i)) : null);
         b.note = null;
         b.bannerUntil = -1;                 // a Victory still on its way off must not take the road's words with it
+        Page page = page(b.look, road);
+        boolean opens = page != null && !page.equals(b.roadPage);
+        b.roadPage = page;
+        int mine = ++b.roadDrawn;
+        if (opens) PageView.enter(cmd, b.kit, page, 0);
         b.hud.send(cmd);
+        if (opens) b.runners.add(PageCue.enter(b.kit, page, System.currentTimeMillis(), b.hud::send, () -> b.state == Battle.State.ROAD && b.roadDrawn == mine && !b.roadTaking));
     }
 
     /**
@@ -100,9 +144,22 @@ final class Roadside {
 
     /** A number key (a key binding of ours, or the hotbar's slot changing): that choice is raised and its card shown. */
     static void key(Battle b, int cell) {
-        if (b.state != Battle.State.ROAD || cell < 0 || cell >= b.road.choices().size()) return;
+        if (b.state != Battle.State.ROAD || b.roadTaking || cell < 0 || cell >= b.road.choices().size()) return;
+        Page page = page(b.look, b.road);
+        long now = System.currentTimeMillis();
+        if (turns(page, cell)) {
+            b.note = b.road.pick(cell);
+            b.roadRaised = -1;
+            show(b);
+            return;
+        }
+        if (page != null && cell == b.roadRaised) {
+            if (now - b.roadAt > AGAIN) take(b);
+            return;
+        }
         b.roadRaised = cell;
         b.roadKeyed = true;
+        b.roadAt = now;
         show(b);
     }
 
@@ -120,9 +177,17 @@ final class Roadside {
      * the raised choice is taken. A right-click does nothing here.
      */
     static void click(Battle b, boolean left, float[] point) {
-        if (b.state != Battle.State.ROAD || !left) return;
+        if (b.state != Battle.State.ROAD || b.roadTaking || !left) return;
         int n = Math.min(b.road.choices().size(), BattleHud.KEYS);
-        int cell = cellAt(b.kit, point, n);
+        int cell = at(b.kit, b.look, b.road, point);
+        if (page(b.look, b.road) != null) {
+            if (cell >= 0) key(b, cell);
+            else if (b.roadRaised >= 0) {           // beside them all: the raised one goes back
+                b.roadRaised = -1;
+                show(b);
+            }
+            return;
+        }
         if (cell >= 0 && (cell != b.roadRaised || !b.roadKeyed)) {
             b.roadRaised = cell;
             b.roadKeyed = true;
@@ -137,8 +202,20 @@ final class Roadside {
         take(b);
     }
 
-    /** The raised choice is taken: the road goes on, or says why it cannot. */
+    /** The raised choice is taken; a large card goes to the middle first and stands there a moment. */
     static void take(Battle b) {
+        if (page(b.look, b.road) instanceof Page.Cards p && b.roadRaised >= p.tabs().size() && b.roadRaised < p.tabs().size() + p.cards().size()) {
+            b.roadTaking = true;
+            b.runners.add(PageCue.take(b.kit, p, b.roadRaised - p.tabs().size(), System.currentTimeMillis(), b.hud::send, () -> b.state == Battle.State.ROAD, () -> taken(b)));
+            return;
+        }
+        taken(b);
+    }
+
+    /** The road goes on, or says why it cannot. */
+    private static void taken(Battle b) {
+        b.roadTaking = false;
+        b.roadPage = null;
         String why = b.road.pick(b.roadRaised);
         if (why != null) {
             b.note = why;

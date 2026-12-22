@@ -160,8 +160,9 @@ final class PanelCue {
         if (in) {
             UICommandBuilder cmd = new UICommandBuilder();
             BattleHud.barAt(cmd, b.kit, from);
-            BattleHud.barShown(cmd, true);
-            BattleHud.cardShown(cmd, true);
+            boolean page = b.state == Battle.State.ROAD && Roadside.page(b.look, b.road) != null;       // the road's question is a page: the bar stays away
+            BattleHud.barShown(cmd, !page);
+            BattleHud.cardShown(cmd, !page);
             b.hud.send(cmd);
         }
         b.runners.add(new Runner() {
@@ -175,7 +176,10 @@ final class PanelCue {
                 done = want;
                 UICommandBuilder cmd = new UICommandBuilder();
                 BattleHud.barAt(cmd, b.kit, from + (to - from) * done / STEPS);
-                if (!in && done == 1) BattleHud.cardShown(cmd, false);
+                if (!in && done == 1) {
+                    BattleHud.cardShown(cmd, false);
+                    if (b.hud.pages) PageView.hide(cmd);
+                }
                 if (!in && done == STEPS) BattleHud.barShown(cmd, false);
                 b.hud.send(cmd);
                 return done < STEPS;

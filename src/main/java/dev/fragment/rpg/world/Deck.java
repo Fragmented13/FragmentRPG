@@ -196,22 +196,7 @@ final class Deck {
 
     /** Whom a move reaches, as figures and in two words; an evolved one that is aimed at one and reaches more says so. */
     static BattleHud.Fact reach(Skill s) {
-        if (s instanceof dev.fragment.rpg.rules.growth.Move m && m.kind == Skill.Kind.ATTACK && m.target == Skill.Target.ONE && m.splash > 0 && m.splashTo != null) {
-            switch (m.splashTo) {
-                case RANK: return reach("Row");
-                case BEHIND: return reach("Line");
-                case BESIDE: return reach("Two");
-                case OTHER, ALL: return reach("All");
-                default: break;
-            }
-        }
-        return switch (s.target) {
-            case ONE, ENEMY -> reach(s.area == Skill.Area.LINE ? "Line" : "One");
-            case ALL -> reach(s.area == Skill.Area.FRONT ? "Front" : s.area == Skill.Area.BACK ? "Back" : s.area == Skill.Area.RANK ? "Row" : "All");
-            case ALLY -> reach("Friend");
-            case ALLIES -> reach("Friends");
-            case SELF -> reach("Self");
-        };
+        return reach(dev.fragment.rpg.stage.Pages.reach(s));
     }
 
     static BattleHud.Fact reach(String kind) {

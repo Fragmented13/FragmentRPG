@@ -226,6 +226,12 @@ final class Battle {
     private Vector3d middleAt;
     /** The road's choice raised on the bar (-1: none yet), and whether a key or a click raised it. */
     int roadRaised = -1;
+    /** When it was raised (a page's choice is taken by the same key again). */
+    long roadAt;
+    /** The page last shown, how often the road was drawn (a motion under way stops when it is drawn anew), and whether a card is on its way to the middle. */
+    dev.fragment.rpg.stage.Page roadPage;
+    int roadDrawn;
+    boolean roadTaking;
     /** /rpg skip was used in this run: its deeds go to no profile. */
     boolean skipped;
     boolean roadKeyed;
@@ -568,7 +574,7 @@ final class Battle {
         savedHud = EnumSet.noneOf(HudComponent.class);
         savedHud.addAll(hm.getVisibleHudComponents());
         hm.hideHudComponents(player, HIDDEN);
-        hud = new BattleHud(player, kit);
+        hud = new BattleHud(player, kit, road != null && look.pages());        // the pages are the road's: a single fight has none (one on foot plays on the journey's HUD)
         hm.addCustomHud(player, hud);
         UICommandBuilder cmd = new UICommandBuilder();
         for (int i = 0; i < BattleHud.PARTY_ROWS; i++) {
@@ -2087,6 +2093,8 @@ final class Battle {
         boolean first = runStarted == 0;
         if (first) runStarted = startedAt;
         state = State.ROAD;
+        roadTaking = false;
+        roadPage = null;
         roadRaised = -1;
         roadKeyed = false;
         note = null;
@@ -2359,12 +2367,24 @@ final class Battle {
         plugin.info("run %s for %s: %s, %d stages cleared, %d losses, level %d", Long.toHexString(runStarted), player.getUsername(),
                 r.won() ? "won" : "lost", r.cleared(), r.fails(), r.level());
         UICommandBuilder cmd = new UICommandBuilder();
-        BattleHud.ribbon(cmd, kit, null, r.won() ? "Victory" : "Defeat", null);
+        if (hud.pages) {
+            List<PageView.Walker> four = new ArrayList<>();
+            for (int i = 0; i < party.size() && i < r.party.size(); i++) {
+                boolean hero = party.get(i).unit.def.seat == dev.fragment.rpg.rules.UnitDef.Seat.HERO;
+                four.add(PageView.walker(PageView.seat(look, kit, party.get(i)), r.party.get(i), hero && k.CARDS != 0 ? r.cards(i).size() : 0));
+            }
+            BattleHud.ribbon(cmd, kit, null, null, null);
+            PageView.end(cmd, kit, look, new PageView.Ending(r.won(), r.won() ? "Every stage lies behind you." : "The road was too much this time.", four,
+                    List.of(new String[]{String.valueOf(r.cleared()), "stages cleared"}, new String[]{String.valueOf(r.fails()), r.fails() == 1 ? "fight lost" : "fights lost"},
+                            new String[]{String.valueOf(Math.max(1, (now - runStarted) / 60000)), "minutes played"}), "You go home in a moment"));
+        } else {
+            BattleHud.ribbon(cmd, kit, null, r.won() ? "Victory" : "Defeat", null);
+        }
         bannerUntil = -1;
         hud.send(cmd);
         PanelCue.slideBar(this, now, false);
         state = State.ENDING;
-        endAt = now + 6000;
+        endAt = now + (hud.pages ? 15000 : 6000);
     }
 
     /**
