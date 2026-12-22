@@ -79,7 +79,7 @@ def wisps(name, life, rate, speed, emit, scale, grow, opacity, colour, cull, bou
     scale: blocks across at birth; grow: how many times that at the end; pull: what lifts it and carries it off, blocks a second a second."""
     r = lambda a, b: {"Min": float(a), "Max": float(b)}
     key = lambda k, o: {"Scale": {"X": r(k, k)}, "Opacity": o}
-    write("Particles/FragmentRPG/%s.particlespawner" % name, {
+    write("Particles/Land/%s.particlespawner" % name, {
         "Shape": "Sphere", "EmitOffset": {k: r(*v) for k, v in emit.items()}, "MaxConcurrentParticles": int(life[1] * rate[1]) + 8,
         "ParticleLifeSpan": r(*life), "SpawnRate": r(*rate), "InitialVelocity": {"Yaw": r(0, 360), "Pitch": r(80, 90), "Speed": r(*speed)},
         "ParticleRotationInfluence": "Billboard", "TrailSpawnerPositionMultiplier": 1.0, "TrailSpawnerRotationMultiplier": 1.0,
@@ -89,7 +89,7 @@ def wisps(name, life, rate, speed, emit, scale, grow, opacity, colour, cull, bou
                      "FrameSize": {"Width": 32, "Height": 32},
                      "InitialAnimationFrame": {"Scale": {"X": r(scale[0], scale[1])}, "Rotation": {"Z": r(0, 360)}, "Color": colour, "Opacity": 0.0, "FrameIndex": {"Min": 0, "Max": 1}},
                      "Animation": {"0": key(0.6, 0.0), "15": key(1.0, opacity), "60": key((1 + grow) / 2, opacity * 0.8), "100": key(grow, 0.0)}}})
-    write("Particles/FragmentRPG/%s.particlesystem" % name, {"Spawners": [{"SpawnerId": name}], "LifeSpan": 0.0, "CullDistance": cull, "BoundingRadius": float(bound), "IsImportant": False})
+    write("Particles/Land/%s.particlesystem" % name, {"Spawners": [{"SpawnerId": name}], "LifeSpan": 0.0, "CullDistance": cull, "BoundingRadius": float(bound), "IsImportant": False})
 
 
 # the smoke over a camp's beacon: some twenty blocks of it, leaning with the wind, drawn from far off

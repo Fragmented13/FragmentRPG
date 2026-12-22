@@ -154,6 +154,11 @@ final class Kept implements Blocks, Dresser.Hands {
         return ((y - y0) * d + z - z0) * w + x - x0;
     }
 
+    /** A number of its own for every cell of the land. */
+    int at(int x, int y, int z) {
+        return i(x, y, z);
+    }
+
     // ---- reading
 
     @Override

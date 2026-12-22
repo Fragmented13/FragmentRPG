@@ -216,7 +216,26 @@ final class Works {
             if (held) firm.addAll(clump);
             else for (long k : clump) out.clear(Patch.x(k), Patch.y(k), Patch.z(k));
         }
+        ArrayDeque<int[]> bare = new ArrayDeque<>();
+        out.each((x, y, z, id, turn) -> {
+            if (id == 0) bare.add(new int[]{x, y, z});
+        });
+        while (!bare.isEmpty()) {                       // and what hung on it: flames, vines, a hive
+            int[] c = bare.poll();
+            for (int[] d : SIDES) {
+                int x = c[0] + d[0], y = c[1] + d[1], z = c[2] + d[2];
+                if (b.id(x, y, z) <= 0 || out.at(x, y, z) != null || t != null && t.ours(Patch.key(x, y, z)) || (kind(b, x, y, z) & (Blocks.SOIL | Blocks.WOOD | Blocks.CROWN)) != 0) continue;
+                boolean holds = false;
+                for (int[] e : SIDES) holds |= (becomes(b, out, x + e[0], y + e[1], z + e[2]) & (Blocks.BODY | Blocks.WOOD | Blocks.CROWN)) != 0;
+                if (holds) continue;
+                out.clear(x, y, z);
+                bare.add(new int[]{x, y, z});
+            }
+        }
     }
+
+    /** The six cells that share a side with one. */
+    static final int[][] SIDES = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
 
     /** The kind of what is in a cell once the patch is laid. */
     private static int becomes(Blocks b, Patch out, int x, int y, int z) {
