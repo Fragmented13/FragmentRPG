@@ -351,7 +351,14 @@ def whole(a, props, limit, log):
         put(FULL + "/universe/worlds/default/config.json", world)
     if a.rules:
         props = props + ["fragment.rpg.rules=" + a.rules]
-    return boot(FULL, props, ["--auth-mode", "offline", "--bind", "localhost:5599"] + ([] if props else ["--boot-command", "stop"]), limit, log)
+    options = ["--auth-mode", "offline", "--bind", "localhost:5599"] + ([] if props else ["--boot-command", "stop"])
+    code, text = boot(FULL, props, options, limit, log)
+    if code == 6:                                               # names of the game's that have no stand-in yet: "pack" finds them all, then once more
+        print("the pack has names without a stand-in: booting for those first")
+        if pack(a):
+            return code, text
+        return whole(a, [p for p in props if not p.startswith("fragment.rpg.rules=")], limit, log)
+    return code, text
 
 
 LACK = re.compile(r"no sound named|no model named|no item-anim|JOURNEYCHECK .* casts |JOURNEYCHECK at |formation \(f r\)| may flip ")

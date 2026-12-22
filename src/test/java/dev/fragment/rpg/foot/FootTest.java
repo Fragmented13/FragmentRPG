@@ -138,6 +138,8 @@ class FootTest {
         assertNull(met(new Encounter(all, false), 12, true, false, 0, 60), "out of their sight they do not");
         assertEquals(Met.CAUGHT, met(new Encounter(all, false), 9, false, false, Encounter.PAST + 1, 1), "run by, they come after him");
         assertEquals(Met.SEEN, met(new Encounter(all, false), 0.8, false, false, 0, 5), "in their arms nobody is missed");
+        assertNull(met(new Encounter(all, false), 2.5, false, false, 0, Encounter.WAKES - 1), "time enough to creep round a sleeper");
+        assertEquals(Met.SEEN, met(new Encounter(all, false), 2.5, false, false, 0, Encounter.WAKES + 1), "but nobody stands between them for ever");
         Encounter e = new Encounter(all, false);
         assertTrue(e.mayStrike());
         met(e, 12, true, true, 0, 0.2);

@@ -13,12 +13,14 @@ public final class Encounter {
     public static final double NEAR = 7.5, SHOUT = 0.7, PATIENCE = 9;
     /** So near that nobody misses him, whatever they do. */
     static final double TOUCH = 1.1;
+    /** Among them, touching nobody, for so long: one of them wakes, or looks up. Long enough to creep round a body and strike. */
+    public static final double AMONG = 4, WAKES = 12;
     /** Past the pack by so much of the way, he has run by them. */
     public static final double PAST = 6;
 
     private final List<Met> may;
     private final boolean unseen;
-    private double sure = -1, inSight, touching;
+    private double sure = -1, inSight, touching, among;
 
     public Encounter(List<Met> may, boolean unseen) {
         this.may = List.copyOf(may);
@@ -35,6 +37,8 @@ public final class Encounter {
         if (touching > 1.2) return allowed(Met.SEEN);           // he stands in their arms and strikes nobody
         if (past > PAST) return allowed(Met.CAUGHT);            // run by: they come after him
         if (unseen) return null;
+        among = near < AMONG ? among + dt : 0;
+        if (among > WAKES) return allowed(Met.SEEN);            // nor does he go: nobody is left standing between sleepers for ever
         if (!sureNow) {
             sure = -1;
             inSight = 0;
