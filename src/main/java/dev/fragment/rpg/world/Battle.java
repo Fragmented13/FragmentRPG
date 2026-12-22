@@ -567,8 +567,8 @@ final class Battle {
         stage = new StagePlayer(k, actions, clips(), options);
         fight = new Fight(k, data, rulesParty, rulesFoes, new Rng(seed), supplies, Voices.hears(this, new Tee()));     // voice
         if (Unit.BRUTE.equals(against)) rulesFoes.get(0).burstDue = true;       // his first showing is the Burst
-        stage.watch(fight.party, fight.foes);
         Voices.opens(this);                         // voice
+        stage.watch(fight.party, fight.foes);
         String elites = "";
         for (BattleUnit u : foes) if (u.unit.affix != null) elites += ", " + BattleUnit.affix(u.unit.affix).toLowerCase(java.util.Locale.ROOT) + " " + u.unit.name;
         plugin.info("fight %s for %s: seed %d%s%s", Long.toHexString(startedAt), player.getUsername(), seed, coop ? ", coop" : "", elites);
@@ -1343,10 +1343,10 @@ final class Battle {
     void play(Segment seg, long at) {
         playing = seg;
         schedule = new CueSchedule(seg);
+        Voices.plays(this, seg, at);                // voice
         segmentStart = at;
         segments++;
         state = State.PLAYING;
-        Voices.plays(this, seg, at);                // voice
     }
 
     /** Every tick, on the world thread. */
@@ -1812,8 +1812,8 @@ final class Battle {
         BattleHud.cardShown(cmd, false);
         BattleHud.ribbon(cmd, kit, null);
         hud.send(cmd);
-        stage.watch(fight.party, fight.foes);
         Voices.opens(this);                         // voice
+        stage.watch(fight.party, fight.foes);
         String elites = "";
         for (BattleUnit u : foes) if (u.unit.affix != null) elites += ", " + BattleUnit.affix(u.unit.affix).toLowerCase(java.util.Locale.ROOT) + " " + u.unit.name;
         dev.fragment.rpg.rules.Stage st = foot != null ? null : road.run().stage();
