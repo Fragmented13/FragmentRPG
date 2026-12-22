@@ -36,6 +36,10 @@ final class BattleUnit {
     /** The move an enemy has shown and whom it is aimed at (their names in the rules; null for none), and whether it is firing. */
     String intent, intentAt;
     boolean firing;
+    /** What is round its body (AuraCue): told, now, broken, or none; the wound-up blows that will reach it; when each shows again. */
+    String aura;
+    int threats;
+    long auraNext, rimNext;
     final Set<String> marks = new LinkedHashSet<>();
     boolean down;
     /** An enemy that has fallen: its docked plate is gone for good. */

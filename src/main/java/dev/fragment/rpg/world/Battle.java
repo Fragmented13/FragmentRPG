@@ -125,6 +125,8 @@ final class Battle {
     BattleHud hud;
     private Set<HudComponent> savedHud;
     final List<Runner> runners = new ArrayList<>();
+    /** What stays round the bodies while a blow is wound up or broken. */
+    final AuraCue auras = new AuraCue(this);
     private CueSchedule schedule;
     private Segment playing;
     private long segmentStart;
@@ -824,7 +826,9 @@ final class Battle {
         }
         foes.add(bu);
         byUnit.put(child, bu);
-        settleSoon(bu);
+        dev.fragment.rpg.stage.Clips.Clip rises = dev.fragment.rpg.stage.Clips.defaults().of(child, "spawn", null, 0);     // the client plays its Spawn by itself
+        long up = rises == null || rises.ms() <= 0 ? SETTLE_MS : rises.ms();
+        settleSoon(bu, up, up + 700);
         plugin.info("fight %s: %s comes in where the %s fell", Long.toHexString(startedAt), child.name, from == null ? "elite" : from.name);
         if (regroupMs >= 0) return;
         regroupMs = ms;
@@ -1050,8 +1054,13 @@ final class Battle {
      * second and a second after the spawn, while the overview is still coming in.
      */
     void settleSoon(BattleUnit u) {
+        settleSoon(u, SETTLE_MS, 1000);
+    }
+
+    /** settleSoon at times of its own: one that comes in mid-fight is let climb out of the ground first. */
+    void settleSoon(BattleUnit u, long... when) {
         long now = System.currentTimeMillis();
-        for (long after : new long[]{SETTLE_MS, 1000}) {
+        for (long after : when) {
             long at = now + after;
             runners.add(t -> {
                 if (t < at) return true;

@@ -283,7 +283,7 @@ final class Checks {
     }
 
     /** A held NPC with a label over it. */
-    private static Ref<EntityStore> spawn(Run r, String role, Vector3d at, float yaw, String label) {
+    static Ref<EntityStore> spawn(Run r, String role, Vector3d at, float yaw, String label) {
         Store<EntityStore> store = r.store();
         // dressed as a fight dresses it (Battle.spawnAs: the Ghoul in its stand)
         Ref<EntityStore> ref = Battle.spawnAs(store, role, RpgPlugin.get().look().modelOf(role), new Vector3d(at), new Rotation3f(0f, yaw, 0f));
@@ -306,7 +306,7 @@ final class Checks {
     }
 
     /** A point ahead of and to the right of the player, put on the ground under it (check 2's wolves floated). */
-    private static Vector3d front(Run r, double ahead, double right) {
+    static Vector3d front(Run r, double ahead, double right) {
         Vector3d s = r.arena.partySeats.get(0);
         return r.arena.grounded(new Vector3d(s.x + r.arena.fx * ahead + r.arena.rx * right, s.y, s.z + r.arena.fz * ahead + r.arena.rz * right));
     }
@@ -355,10 +355,13 @@ final class Checks {
      */
     private static String twentyOne(Run r, String role, String more) {
         Look look = RpgPlugin.get().look();
-        String usage = "/rpg check 21 <role> <clip> [clip ...] (up to nine clips), as: 21 Wolf_Black Threaten Howl; or 21 reel <" + String.join(" | ", look.check21.keySet())
+        String usage = "/rpg check 21 <role> <clip> [clip ...] (up to nine clips), as: 21 Wolf_Black Threaten Howl; or 21 reel fights [names], every beat of a fight as the stage times it; or 21 reel <" + String.join(" | ", look.check21.keySet())
                 + ">: a list of creatures and clips from clips.json, one after another";
         if (role == null || role.isBlank()) return usage;
         List<String> lines;
+        if (role.equalsIgnoreCase("reel") && more != null && more.trim().toLowerCase(java.util.Locale.ROOT).startsWith("fights")) {
+            return FightsReel.play(r, more.trim().substring("fights".length()).trim());
+        }
         if (role.equalsIgnoreCase("reel")) {
             lines = more == null ? null : look.check21.get(more.trim());
             if (lines == null || lines.isEmpty()) return usage;
@@ -1232,18 +1235,20 @@ final class Checks {
             return null;
         }
         if (flashes) {
-            String hot70 = "FragmentRPG_Trial_Flash_Hot70", hot50 = "FragmentRPG_Trial_Flash_Hot50";
-            String[] ways = {"0.1.20: the colour alone", "the fight's flash, with the colour", "white at seven tenths, with the colour", "white at a half, with the colour",
-                    "the fight's flash alone (a plain blow)", "white at seven tenths alone"};
-            String[] fx = {null, flash, hot70, hot50, flash, hot70};
-            boolean[] coloured = {true, true, true, true, false, false};
+            String hot70 = "FragmentRPG_Trial_Flash_Hot70";
+            // Dec 21: the length is what is tried, 33 and 50 ms beside the 100 a hit had until then (actions.json flash has the pick)
+            String[] ways = {"white for 33 ms, with the colour", "white for 50 ms, with the colour", "white for 100 ms, with the colour",
+                    "white for 50 ms alone (a plain blow)", "white for 100 ms alone", "white at seven tenths for 50 ms, with the colour"};
+            String[] fx = {flash, flash, flash, flash, flash, hot70};
+            float[] lasts = {0.033f, 0.05f, 0.1f, 0.05f, 0.1f, 0.05f};
+            boolean[] coloured = {true, true, true, false, false, true};
             for (int round = 0; round < 2; round++) {
                 for (int i = 0; i < ways.length; i++) {
                     int way = i;
                     String label = ways[i];
                     r.after(t, () -> {
                         label(r, unit, label);
-                        boolean ok = fx[way] == null || TintCue.effect(r.store(), unit, fx[way], flashS);
+                        boolean ok = fx[way] == null || TintCue.effect(r.store(), unit, fx[way], lasts[way]);
                         if (coloured[way]) ok &= TintCue.tint(r.store(), unit, "ice", tintS);
                         log(18, "flash, %s: %s", label, ok ? "added" : "NOT added");
                     });
@@ -1256,7 +1261,7 @@ final class Checks {
             dev.fragment.rpg.stage.Actions.Weight[] ws = {actions.light, actions.heavy, actions.crit, actions.kill};
             String[] names = {"a light hit", "a heavy hit", "a critical", "a kill"};
             Hit18 hit = new Hit18(look, actions, kind, target, own, element, flash, null);
-            Look.Clip hurt = target.clips().get("hurt"), down = target.clips().get("down");
+            Look.Clip hurt = target.clips().get("hurt"), down = target.clips().get("down"), hard = target.clips().getOrDefault("hurt-heavy", hurt);
             String hurtVoice = target.sounds().get("hurt"), downVoice = target.sounds().get("down");
             for (int round = 0; round < 2; round++) {
                 for (int i = 0; i < ws.length; i++) {
@@ -1271,7 +1276,7 @@ final class Checks {
                                 label, w.jolt(), w.shake(), answer, look.num("knockback", 0.55) * w.shove(), copy.id(), ok ? "added" : "NOT both added");
                     });
                     r.after(t + answer, () -> {
-                        Look.Clip clip = kill && down != null ? down : hurt;
+                        Look.Clip clip = kill && down != null ? down : w == actions.crit ? hard : hurt;
                         if (clip != null) ClipCue.play(r.store(), unit, clip);
                         String voice = kill && downVoice != null ? downVoice : hurtVoice;
                         if (voice != null) SoundCue.sound(r.player, voice, 1f, 1f);
@@ -1613,7 +1618,7 @@ final class Checks {
         if (id != null) SoundCue.sound(r.player, id, look.volume(role), 1f);
     }
 
-    private static void label(Run r, Ref<EntityStore> ref, String text) {
+    static void label(Run r, Ref<EntityStore> ref, String text) {
         if (ref.isValid()) r.store().ensureAndGetComponent(ref, Nameplate.getComponentType()).setText(text);
     }
 

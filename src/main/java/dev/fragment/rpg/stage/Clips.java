@@ -155,10 +155,28 @@ public final class Clips {
         return names == null ? null : named(u, names.get(Math.floorMod(turn, names.size())));
     }
 
-    /** How many clips a unit has for a role in a move. */
-    public int many(Unit u, String role, String move) {
-        List<String> names = names(u, role, move);
-        return names == null ? 0 : names.size();
+    /**
+     * How a body plays one move, in ms from the start of its wind-up. gather: the clip it gathers in. strike: the one it
+     * strikes or lets go with, and starts: when that begins, so that its contact falls on moment (the hit of a blow that
+     * runs in, else the leaving of the bolt). windup: how long the wind-up is, with what the strike needs added. whole: the
+     * strike's own clip is the wind-up too (a howl, an axe brought up overhead), and gather is not played. run: it lets go
+     * of its gathering as it sets off, which would hold its legs still.
+     */
+    public record Motion(Clip gather, Clip strike, int starts, int windup, int moment, boolean whole, boolean run) { }
+
+    /** With less than this before a strike's clip begins, the strike's clip is the whole wind-up, ms: no clip is started to be cut off. */
+    static final int MIN_GATHER = 150;
+
+    /** casts: it gathers as for a spell or a shot (cast), else as for a blow (windup). beat: what else the wind-up waits for. turn: how often it has played a role. */
+    public Motion motion(Unit u, String move, boolean casts, boolean dash, Actions.Plan p, int beat, java.util.function.ToIntFunction<String> turn) {
+        String hits = dash ? "attack" : "release", gathers = casts ? "cast" : "windup";
+        Clip strike = of(u, hits, move, turn.applyAsInt(hits)), gather = of(u, gathers, move, turn.applyAsInt(gathers));
+        int lead = strike == null ? 0 : strike.contact(), run = dash ? p.travel : 0;
+        int windup = Math.max(p.windup + beat, lead - run);
+        int moment = windup + run, starts = lead > 0 ? moment - lead : windup;      // a clip with no contact to go by: as the travel begins
+        boolean whole = lead > 0 && starts < MIN_GATHER;
+        boolean legs = dash && lead > 0 && !whole && gather != null && !gather.none() && !gather.moving() && starts - windup > Actions.TICK;
+        return new Motion(gather, strike, starts, windup, moment, whole, legs);
     }
 
     /** Does the unit have a clip of its own for this role, and not only something near it? */

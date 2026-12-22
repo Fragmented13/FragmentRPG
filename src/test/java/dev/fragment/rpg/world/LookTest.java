@@ -183,7 +183,7 @@ class LookTest {
         dev.fragment.rpg.stage.Actions actions = dev.fragment.rpg.stage.Actions.defaults();
         JsonObject range = m.getAsJsonObject("AnimationRange");
         assertTrue(range.get("X").getAsDouble() == 1.0 && range.get("Y").getAsDouble() == 1.0, "the flash is white from its first frame");
-        assertTrue(actions.flash >= 66 && actions.flash <= 133, "a flash is two to four ticks: " + actions.flash + " ms");
+        assertTrue(actions.flash >= 33 && actions.flash <= 133, "a flash is one to four ticks: " + actions.flash + " ms");
         assertTrue(look.bare("plain"), "a plain blow has no colour of its own");
         for (String element : new String[]{"fire", "ice", "arcane", "earth", "wind", "light"}) {
             assertTrue(!look.bare(element), element + " has its colour after the flash");

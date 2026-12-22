@@ -83,7 +83,7 @@ class StagePlayerTest {
     }
 
     private static void same(List<String> want, List<String> got) {
-        for (int i = 0; i < Math.min(want.size(), got.size()); i++) assertEquals(want.get(i), got.get(i), "cue " + (i + 1));
+        for (int i = 0; i < Math.min(want.size(), got.size()); i++) assertEquals(want.get(i), got.get(i), "cue " + (i + 1) + "; the list was:\n" + String.join("\n", got));
         assertEquals(want.size(), got.size(), "number of cues; the list was:\n" + String.join("\n", got));
     }
 
@@ -134,15 +134,16 @@ class StagePlayerTest {
                 "0 MARK target Tank",                               // the target is marked on the ground
                 "0 CAMERA follow Zombie > Tank 300ms",              // the camera glides to both
                 "0 SOUND announce \"plain\"",
-                "300 CLIP windup Zombie 500ms",                     // it draws back
+                "300 CLIP windup Zombie 500ms \"Alerted\"",                     // it draws back
                 "300 EFFECT gather Zombie 500ms \"plain\"",
                 "300 SOUND windup \"plain\"",
                 "550 PANEL roll Zombie 1950ms \"Bite\" [19]",       // its die lands on the ribbon in the middle of the wind-up
                 "800 MOVE dash Zombie > Tank 500ms",                // it crosses the gap
-                "800 CLIP attack Zombie",
+                "800 CLIP run Zombie \"\"",                          // it lets go of its wind-up, so its legs run
                 "800 SOUND travel \"plain\"",
+                "1033 CLIP attack Zombie \"Zombie_Default:Bite\"",       // and bites 0.267 s before the hit, so that its teeth meet on it
                 "1300 HOLD hit Zombie > Tank 100ms",                // both freeze
-                "1300 TINT plain Tank 100 267ms",                    // a white flash for 0.10 s of its 0.27 s
+                "1300 TINT plain Tank 50 267ms",                     // a white flash for 0.05 s of its 0.27 s
                 "1300 CAMERA jolt Tank 0.6 66ms",                   // a Bite is a light hit: a small throw, one beat
                 "1300 EFFECT land Tank \"plain\"",
                 "1300 NUMBER hit Tank \"plain\" [Hit]",            // the number, and what the die read as
@@ -150,7 +151,7 @@ class StagePlayerTest {
                 "1300 PLATE hp Tank",                               // the bar drops at once
                 "1300 PANEL signature Tank 0..5 225ms",             // a hit charges the Signature by 5
                 "1400 PLATE drain Tank 225ms",                     // and its white part drains in five steps
-                "1400 CLIP hurt Tank",
+                "1400 CLIP hurt Tank \"Hurt\"",
                 "1400 MOVE knockback Tank 0.6 440ms",              // knocked back a little, and returns
                 "1400 MOVE home Zombie 440ms",                     // the enemy hops home
                 "1400 SOUND recoil \"plain\"",
@@ -201,44 +202,44 @@ class StagePlayerTest {
                 "0 PANEL skill-name Mage 2700ms \"Lava Wave\"",
                 "0 PANEL skillbar-away Mage 225ms",                 // confirming sends away the skill bar
                 "0 PLATE hide Tank",                                // and the plates of units that are not involved
-                "0 CLIP cast Mage 400ms",                           // staff raised
+                "0 CLIP cast Mage 400ms \"Staff:CastSummonCharging\"",                           // staff raised
                 "0 EFFECT gather Mage 400ms \"fire\"",              // a light grows, embers are drawn in
                 "0 CAMERA push Mage 400ms",                         // the camera pushes toward you
                 "0 SOUND windup \"fire\"",
                 "0 PANEL mana Mage 28..6 400ms",                    // mana drains from 28 to 6
                 "200 PANEL roll Mage 2500ms \"Lava Wave\" [14/3]",  // one roll for all three (two dice: the wild Trork is among them), mid wind-up
-                "400 CLIP release Mage",
+                "267 CLIP release Mage \"Staff:CastSummonCharged\"",      // the staff has come down as the wave leaves it
                 "400 EFFECT travel Mage 600ms \"fire\"",            // the wave rises at the front line and rolls through the hits
                 "400 CAMERA follow Mage 200ms \"all\"",
                 "400 SOUND travel \"fire\"",
                 "600 HOLD hit Mage > Zombie 80ms",                  // the first hit holds 0.08 s
-                "600 TINT fire Zombie 100 267ms",
+                "600 TINT fire Zombie 50 267ms",
                 "600 CAMERA jolt Zombie 0.6 66ms",                  // each hit of a wave is a light one
                 "600 EFFECT land Zombie \"fire\"",
                 "600 NUMBER hit Zombie \"fire\" [Hit]",
                 "600 SOUND hit \"fire\"",
                 "600 PLATE hp Zombie",
                 "680 PLATE drain Zombie 225ms",
-                "680 CLIP hurt Zombie",
+                "680 CLIP hurt Zombie \"Hurt\"",
                 "680 MOVE knockback Zombie 0.6 300ms",
-                "810 TINT fire Ghoul 100 267ms",                    // the one between does not hold
+                "810 TINT fire Ghoul 50 267ms",                    // the one between does not hold
                 "810 CAMERA jolt Ghoul 0.6 66ms",
                 "810 EFFECT land Ghoul \"fire\"",
                 "810 NUMBER hit Ghoul \"fire\" [Hit]",
                 "810 SOUND hit 1 \"fire\"",                                  // a note higher each time
                 "810 PLATE hp Ghoul",
                 "810 PLATE drain Ghoul 225ms",
-                "810 CLIP hurt Ghoul",
+                "810 CLIP hurt Ghoul \"Hurt\"",
                 "810 MOVE knockback Ghoul 0.6 300ms",
                 "930 HOLD hit Mage > Trork Warrior 60ms",           // the last holds 0.06 s
-                "930 TINT fire Trork Warrior 100 267ms",
+                "930 TINT fire Trork Warrior 50 267ms",
                 "930 CAMERA jolt Trork Warrior 0.6 66ms",
                 "930 EFFECT land Trork Warrior \"fire\"",
                 "930 NUMBER hit Trork Warrior \"fire\" [Hit]",
                 "930 SOUND hit 2 \"fire\"",
                 "930 PLATE hp Trork Warrior",
                 "990 PLATE drain Trork Warrior 225ms",
-                "990 CLIP hurt Trork Warrior",
+                "990 CLIP hurt Trork Warrior \"Hurt\"",
                 "990 MOVE knockback Trork Warrior 0.6 300ms",
                 "1000 EFFECT stay-unit Zombie \"burn\"",            // flames stay on all three
                 "1000 EFFECT stay-ground Zombie \"burn\"",          // and the ground stays scorched
@@ -299,9 +300,10 @@ class StagePlayerTest {
         assertEquals(2, got.stream().filter(String.format("%5d PLATE show Zombie", at)::equals).count());
         assertEquals(a.maxHp, b.maxHp, "the two share the elite's health alike");
         assertEquals(2, got.stream().filter(String.format("%5d PLATE hp Zombie %d", at, a.maxHp)::equals).count(), "each plate comes up with its health");
-        assertEquals(at + 500, blow.settleAt, "the hand-off waits until they stand");
-        assertEquals(at + 500 + 600 - blow.start, blow.length, "and lasts as long as it does after any blow");
-        assertTrue(seg.beat("turn Warrior") == null || seg.beat("turn Warrior").start >= at + 500, "no turn opens while they slide");
+        int stand = at + Math.max(500, A.small("fresh", 1));        // and until they would show a clip at all (small.fresh)
+        assertEquals(stand, blow.settleAt, "the hand-off waits until they stand");
+        assertEquals(stand + 600 - blow.start, blow.length, "and lasts as long as it does after any blow");
+        assertTrue(seg.beat("turn Warrior") == null || seg.beat("turn Warrior").start >= stand, "no turn opens while they slide");
         int fall = -1;
         for (String line : got) if (line.contains("PLATE hide Zombie")) fall = Integer.parseInt(line.trim().split(" ")[0]);
         assertEquals(at, fall, "the elite's plate goes as the two come in:\n" + String.join("\n", got));
@@ -334,24 +336,24 @@ class StagePlayerTest {
                 "0 PANEL skill-name Warrior 1780ms \"Strike\"",
                 "0 PANEL skillbar-away Warrior 225ms",
                 "0 PLATE hide Mage",
-                "0 CLIP windup Warrior 300ms",                      // a wind-up you can read: at least 0.3 s
+                "0 CLIP windup Warrior 300ms \"Battleaxe:DownstrikeCharging\"",                      // a wind-up you can read: at least 0.3 s
                 "0 EFFECT gather Warrior 300ms \"plain\"",
                 "0 CAMERA push Warrior 300ms",
                 "0 SOUND windup \"plain\"",
                 "150 PANEL roll Warrior 1630ms \"Strike\" [15]",
                 "300 MOVE dash Warrior > Zombie 500ms",
-                "300 CLIP attack Warrior",
                 "300 CAMERA follow Warrior > Zombie 500ms",
                 "300 SOUND travel \"plain\"",
+                "367 CLIP attack Warrior \"Battleaxe:SwingLeft\"",        // the axe comes round as the hit lands
                 "800 HOLD hit Warrior > Zombie 80ms",
-                "800 TINT plain Zombie 100 267ms",
+                "800 TINT plain Zombie 50 267ms",
                 "800 CAMERA jolt Zombie 0.6 66ms",
                 "800 EFFECT land Zombie \"plain\"",
                 "800 NUMBER hit Zombie \"plain\" [Hit]",
                 "800 SOUND hit \"plain\"",
                 "800 PLATE hp Zombie",
                 "880 PLATE drain Zombie 225ms",
-                "880 CLIP hurt Zombie",
+                "880 CLIP hurt Zombie \"Hurt\"",
                 "880 MOVE knockback Zombie 0.6 300ms",
                 "880 MOVE home Warrior 300ms",
                 "880 SOUND recoil \"plain\"",
@@ -369,12 +371,12 @@ class StagePlayerTest {
                 "0 PANEL skill-name Mage 1640ms \"Strike\"",
                 "0 PANEL skillbar-away Mage 225ms",
                 "0 PLATE hide Warrior",
-                "0 CLIP cast Mage 300ms",                           // a spark on the staff
+                "0 CLIP cast Mage 300ms \"Spellbook:CastHurlCharging\"",                           // a spark on the staff
                 "0 EFFECT gather Mage 300ms \"arcane\"",
                 "0 CAMERA push Mage 300ms",
                 "0 SOUND windup \"arcane\"",
                 "150 PANEL roll Mage 1490ms \"Strike\" [15]",
-                "300 CLIP release Mage",
+                "167 CLIP release Mage \"Spellbook:CastHurlCharged\"",
                 "300 EFFECT travel Mage > Zombie 360ms \"arcane\"", // a small bolt, long enough in flight to be seen
                 "300 CAMERA follow Mage > Zombie 360ms",
                 "300 SOUND travel \"arcane\""

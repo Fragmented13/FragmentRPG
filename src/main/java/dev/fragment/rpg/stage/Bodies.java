@@ -38,11 +38,15 @@ final class Bodies {
         /** The pose its words mean, or null; whether the blow it was wound up for has begun. */
         String pose;
         boolean spent, down;
+        /** Its blow is made and its plate shows its next move: if that one is wound up too, the pose begins again. */
+        boolean next;
         /** The looping clip it is in, or null: its idle, or a clip that ends by itself at busy. */
         String loop;
         int busy = Integer.MIN_VALUE / 2;
         /** When the pose is to be played (again), or -1. */
         int due = -1;
+        /** When the looping clip it is in, no pose of its own, is to be let go, or -1: a gathering that nothing followed. */
+        int leave = -1;
         /** When its words changed last, or -1: they are read once that moment is over, as "winds up 3" goes before "winds up 2" comes. */
         int changed = -1;
         /** When it came in, for the first second in which a body shows no clip. */
@@ -94,6 +98,10 @@ final class Bodies {
                 }
                 case CLIP -> clip(c, b, more);
                 case PLATE -> {
+                    if (c.what.equals("intent") && b.spent) {
+                        b.next = true;
+                        b.changed = c.at;
+                    }
                     if (c.text != null && (c.what.equals("keyword-on") || c.what.equals("keyword-again"))) b.words.add(c.text);
                     else if (c.text != null && c.what.equals("keyword-off")) b.words.remove(c.text);
                     else break;
@@ -109,7 +117,12 @@ final class Bodies {
             if (b.due >= 0) {
                 end = Math.max(end, b.due);
                 play(e.getKey(), b, b.due, more);
+            } else if (b.leave >= 0) {
+                end = Math.max(end, b.leave);
+                more.add(cue(b.leave, "ease", e.getKey(), ""));
+                b.loop = null;
             }
+            b.leave = -1;
         }
         for (Body b : bodies.values()) {                            // the next segment starts at its own 0
             b.busy = Math.max(b.busy - end, Integer.MIN_VALUE / 2);
@@ -123,6 +136,8 @@ final class Bodies {
     }
 
     private void clip(Cue c, Body b, List<Cue> more) {
+        if (b.leave >= 0 && b.leave < c.at) more.add(cue(b.leave, "ease", c.unit, ""));
+        b.leave = -1;
         if (b.due >= 0 && b.due <= c.at - FLICKER) play(c.unit, b, b.due, more);
         if (c.what.equals("down")) {
             b.down = true;
@@ -139,22 +154,27 @@ final class Bodies {
         Clips.Clip k = clips.named(c.unit, c.text);
         if ("told".equals(b.pose) && OWN.contains(c.what)) b.spent = true;      // the blow it was wound up for
         b.loop = k.loops() ? k.name() : null;
-        b.busy = c.at + (k.loops() ? c.lasts : k.ms());
-        b.due = b.pose == null || b.spent || held(c.unit, b) ? -1 : b.busy;
+        b.busy = c.at + (k.loops() && c.lasts > 0 ? c.lasts : k.ms());
+        boolean held = b.pose != null && held(c.unit, b);
+        b.due = b.pose == null || b.spent || held ? -1 : b.busy;
+        if (k.loops() && !held && b.due < 0) b.leave = b.busy;
     }
 
     /** The words on its plate changed: a pose begins, another takes its place, or it ends. */
     private void words(Unit u, Body b, int at, List<Cue> more) {
         b.changed = -1;
         String now = pose(u, b.words), was = b.pose;
-        if (Objects.equals(now, was)) return;
+        boolean again = b.next;
+        b.next = false;
+        if (Objects.equals(now, was) && !again) return;
         b.pose = now;
         boolean spent = b.spent;
         b.spent = false;
         b.due = -1;
         if (b.down) return;
         if (now != null) {
-            if (!held(u, b)) b.due = Math.max(Math.max(at, b.busy), b.born + fresh);
+            if (again || !held(u, b)) b.due = Math.max(Math.max(at, b.busy), b.born + fresh);
+            else b.leave = -1;                                      // it is in it already (a guard goes up, then its plate says so)
         } else if (!spent && b.loop != null && b.busy <= at) {      // it ends: up from its knees, or back to its idle
             Clips.Clip rise = was.equals("broken") ? clips.of(u, "rise", null, 0) : null;
             more.add(cue(at, rise != null ? "rise" : "ease", u, rise != null ? rise.name() : ""));

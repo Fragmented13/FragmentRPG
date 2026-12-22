@@ -72,6 +72,7 @@
   "Earthsplitter": {"template": "omen", "element": "earth"},
   "Howl": {"windup": 600, "settle": 900},
   "Shot": {"reach": "shot"},
+  "Volley": {"reach": "ground", "travel": 300},
   "Hex": {"reach": "shot", "element": "ice"},
   "Gust": {"element": "wind"},
   "Smite": {"element": "light"},

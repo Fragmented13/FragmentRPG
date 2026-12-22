@@ -403,6 +403,8 @@ public final class StagePlayer implements FightLog {
     }
 
     private static final String BROKEN = "Broken", WINDS_UP = "Winds up";
+    /** How long the fight waits for one that gets up from its knees, ms at most: the rest of it plays on under what follows. */
+    private static final int RISE = 1200;
 
     /** (B1) A Stagger cancelled the witch's Chant. */
     @Override
@@ -435,7 +437,7 @@ public final class StagePlayer implements FightLog {
         Clips.Clip own = word.equals(BROKEN) ? pick(unit, "rise", null) : null;
         if (own != null) {
             put(at, Cue.Kind.CLIP, "rise", unit, null, 0, NONE, NONE, own.name());
-            length = Math.max(length, own.ms());
+            length = Math.max(length, Math.min(own.ms(), RISE));
         } else if (!word.equals(WINDS_UP) || bodies.pose(unit, words(unit)) == null) {
             clip(at, "dazed", unit, null, 0);
         }
@@ -1224,11 +1226,10 @@ public final class StagePlayer implements FightLog {
         // the body: the clip that strikes begins so that its contact falls on the hit (or on the moment a bolt leaves the
         // hand), however long it is; where the wind-up is too short for that it grows by what is missing, out of the settle
         boolean dash = attack && p.reach.equals("dash");
-        boolean casts = s.magic || !attack || s.strike && p.reach.equals("shot");     // a Daybreak is cast too
+        boolean casts = s.magic || !attack || !dash;    // a Daybreak is cast too, a bow is drawn, a Burst breathes in where it stands
         String move = x.power != null ? x.power.label : s.name;         // the name its clips go by
-        Clips.Clip strike = pick(u, dash ? "attack" : "release", move);
-        int lead = strike == null ? 0 : strike.contact();
-        int more = beat + Math.max(0, lead - (dash ? p.travel : 0) - p.windup - beat);
+        Clips.Motion body = clips.motion(u, move, casts, dash, p, beat, r -> see(u).turns.merge(r, 1, Integer::sum) - 1);
+        int more = body.windup() - p.windup;
         int settleMs = p.settle - (more == 0 ? 0 : Math.max(0, Math.min(more, p.length() + more - budget(p, s, party, attack, signature, again))));
         settleMs = Math.max(settleMs, Math.min(p.settle, MIN_SETTLE));
         int t = begin(0);
@@ -1295,13 +1296,10 @@ public final class StagePlayer implements FightLog {
             sound(t, "announce", 0, p);
         }
 
-        // gather: a clip of its own until the strike's begins, unless that one takes the whole wind-up itself (a howl, an axe
-        // brought up overhead)
-        int tStrike = lead > 0 ? (dash ? tHit : tTravel) - lead : tTravel;      // a clip with no contact to go by: as the travel begins
-        String role = casts ? "cast" : "windup";
-        Clips.Clip gather = pick(u, role, move);
-        boolean whole = strike != null && lead > 0 && tStrike - tWind < MIN_GATHER;
-        put(tWind, Cue.Kind.CLIP, role, u, null, p.windup + more, NONE, NONE, whole ? "" : gather == null ? null : gather.name());
+        // gather: a clip of its own until the strike's begins, unless that one takes the whole wind-up itself
+        int tStrike = tWind + body.starts();
+        String strike = body.strike() == null ? null : body.strike().name();
+        put(tWind, Cue.Kind.CLIP, casts ? "cast" : "windup", u, null, p.windup + more, NONE, NONE, body.whole() ? "" : body.gather() == null ? null : body.gather().name());
         if (x.steadied) say(tWind, u, UnitDef.Power.STEADY.label);      // (R3) Steady, told as a class power's name is
         if (x.free && x.card != null) say(tWind + (x.steadied ? 250 : 0), u, u.name + "'s " + x.card);    // (R4) "Warrior's Reaping Arc"
         effect(tWind, "gather", u, null, p.windup + more, p, null);
@@ -1322,12 +1320,10 @@ public final class StagePlayer implements FightLog {
         if (dash) {
             put(tTravel, Cue.Kind.MOVE, "dash", u, involved.size() > 1 ? involved.get(1) : null, p.travel, NONE, NONE, null);
             // its wind-up would hold its legs still while it runs: it lets go of it, unless the legs run under it
-            if (!whole && gather != null && !gather.none() && !gather.moving() && tStrike - tTravel > Actions.TICK && lead > 0) {
-                put(tTravel, Cue.Kind.CLIP, "run", u, null, 0, NONE, NONE, "");
-            }
-            put(tStrike, Cue.Kind.CLIP, "attack", u, null, 0, NONE, NONE, strike == null ? null : strike.name());
+            if (body.run()) put(tTravel, Cue.Kind.CLIP, "run", u, null, 0, NONE, NONE, "");
+            put(tStrike, Cue.Kind.CLIP, "attack", u, null, 0, NONE, NONE, strike);
         } else {
-            put(tStrike, Cue.Kind.CLIP, "release", u, null, 0, NONE, NONE, strike == null ? null : strike.name());
+            put(tStrike, Cue.Kind.CLIP, "release", u, null, 0, NONE, NONE, strike);
             if (!p.reach.equals("none")) {
                 boolean area = p.reach.equals("ground") || p.reach.equals("drop");
                 effect(tTravel, "travel", u, area ? null : flyTo, area ? p.travel + p.hits : p.travel, p, null);
@@ -1476,9 +1472,7 @@ public final class StagePlayer implements FightLog {
     }
 
     /** What a wind-up that grew leaves of the settle at least, ms: the camera's way back. */
-    private static final int MIN_SETTLE = 300;
-    /** With less than this before a strike's clip begins, the strike's clip is the whole wind-up, ms: no clip is started to be cut off. */
-    static final int MIN_GATHER = 150;
+    private static final int MIN_SETTLE = 200;
 
     /** (R6) The die a reading kept before the Refrain's: the one die, or the higher or the lower of two by its terms. */
     private static int firstKept(Roll r, Roll.Reading o) {

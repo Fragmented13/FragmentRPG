@@ -32,7 +32,7 @@ class FxAssetsTest {
 
     /** The game's own spawners our systems name: each read from Assets.zip of 0.7.7 on Dec 4 (tech notes, "Our own particles"). */
     static final Set<String> THE_GAMES = Set.of("Ability_Ice_Impact_Shockwave", "StatusSnow_IceShard", "StatusSnow_Flash", "StatusSnow_Sparks",
-            "StatusSnow_Fragment", "StatusSnow_Snow", "Weapon_Frost_Specks");
+            "StatusSnow_Fragment", "StatusSnow_Snow", "Weapon_Frost_Specks", "Feastmaster_Slam_Indicator_Edge");
 
     private static List<Path> files(String ending) throws IOException {
         try (Stream<Path> s = Files.list(SERVER)) {

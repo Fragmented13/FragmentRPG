@@ -1,0 +1,41 @@
+{
+ "Parent": "Zombie_Default",
+ "Animations": {
+  "Told": {
+   "ThirdPerson": "NPC/FragmentRPG/Brute/Told.blockyanim",
+   "Looping": true,
+   "Speed": 1.0,
+   "BlendingDuration": 0.4
+  },
+  "Burst": {
+   "ThirdPerson": "NPC/FragmentRPG/Brute/Burst.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.2
+  },
+  "HurtTold": {
+   "ThirdPerson": "NPC/FragmentRPG/Brute/HurtTold.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.1
+  },
+  "Break": {
+   "ThirdPerson": "NPC/FragmentRPG/Brute/Break.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.1
+  },
+  "Broken": {
+   "ThirdPerson": "NPC/FragmentRPG/Brute/Broken.blockyanim",
+   "Looping": true,
+   "Speed": 1.0,
+   "BlendingDuration": 0.1
+  },
+  "Rise": {
+   "ThirdPerson": "NPC/FragmentRPG/Brute/Rise.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.1
+  }
+ }
+}

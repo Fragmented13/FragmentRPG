@@ -51,6 +51,10 @@ SYSTEMS = {
                   "without its white column.",
                   [("StatusSnow_Snow", 0.9, 0.0), ("Weapon_Frost_Specks", 0.3, 0.0)],
                   1.6),
+    "Rpg_Threat": ("The ground under someone a wound-up blow will reach: a red rim that comes up, holds and turns orange, a "
+                   "second and a half at a time. The game's slam warning without its two filled circles.",
+                   [("Feastmaster_Slam_Indicator_Edge", 0.0, 0.0)],
+                   1.5),
     # The two beats of the block ice spikes (design/render/prop3.py; props.json names them). Trials, as the prop is:
     # light and motion are flat pictures and small sprites, what stands on the ground is the prop's own blocks.
     "Rpg_Trial_SpikesErupt": ("The block spikes come out of the ground under a target: the frost burst over it (the trial "

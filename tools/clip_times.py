@@ -42,7 +42,7 @@ PARTS = {
     'Wolf_Black': ['Jaw', 'Snout', 'Head'],
     'Bear_Grizzly': ['R-Hand', 'L-Hand', 'Jaw', 'Head'],
     'Skeleton_Archer': ['L-Attachment', 'R-Hand', 'L-Hand'],
-    'Owl_Brown': ['Head', 'L-Foot', 'R-Foot'],
+    'Owl_Brown': ['L-Wing', 'R-Wing', 'Head'],
     'Zombie': ['R-Hand', 'L-Hand', 'Jaw', 'Head'],
     'Ghoul': ['R-Hand', 'L-Hand', 'Head'],
     'Zombie_Aberrant_Big': ['L-Hand', 'Jaw', 'Head', 'Belly'],
@@ -100,6 +100,8 @@ STRIKE = re.compile(r'^(Swing|Bite|Stomp|Swipe|Stab|Whirlwind|GuardBash|Bash|Spi
 
 def kind(clip):
     s, _, c = clip.rpartition(':')
+    if clip == 'Owl_Brown/Alerted':             # its wings thrown up: what it lets go of leaves it then
+        return 'cast'
     if not s:
         return 'voice' if c.rpartition('/')[2] in VOICE else 'pose'
     if c.endswith('Charging') or c.endswith('Hold'):
