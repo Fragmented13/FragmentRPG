@@ -263,7 +263,10 @@ final class Works {
     /** All wood that touches a piece of wood within reach of it, by its cells. */
     /** Whether a piece of wood is of a tree too large to be felled whole: nobody touches it. */
     static boolean giant(Blocks b, Trail t, int x, int y, int z) {
-        return wood(b, t, x, y, z).size() >= MOST;
+        if (t.giant(Patch.key(x, y, z))) return true;
+        Map<Long, Integer> w = wood(b, t, x, y, z);
+        if (w.size() >= MOST) t.giant(w.keySet());
+        return w.size() >= MOST;
     }
 
     static Map<Long, Integer> wood(Blocks b, Trail t, int sx, int sy, int sz) {
@@ -288,13 +291,16 @@ final class Works {
      * the ground, and what they leave there is filled again, level with the ground beside it (t null: nothing is filled).
      */
     static void fell(Blocks b, Trail t, Patch out, int sx, int sy, int sz) {
-        if (out.holds(sx, sy, sz) || t != null && t.ours(Patch.key(sx, sy, sz))) return;
+        if (out.holds(sx, sy, sz) || t != null && (t.ours(Patch.key(sx, sy, sz)) || t.giant(Patch.key(sx, sy, sz)))) return;
         Map<Long, Integer> wood = wood(b, t, sx, sy, sz), leaves = new HashMap<>(), kept = new HashMap<>();
         long foot = Patch.key(sx, sy, sz);
         for (long k : wood.keySet()) if (Patch.y(k) < Patch.y(foot) || Patch.y(k) == Patch.y(foot) && k < foot) foot = k;
         Map<Long, Integer> whole = wood(b, t, Patch.x(foot), Patch.y(foot), Patch.z(foot));        // a great tree is met at one end of a branch: all of it is what stands round its foot
         if (whole.containsKey(Patch.key(sx, sy, sz))) wood = whole;
-        if (wood.size() >= MOST) return;                          // a giant: what is beyond our reach of it would hang in the air
+        if (wood.size() >= MOST) {                                // a giant: what is beyond our reach of it would hang in the air
+            if (t != null) t.giant(wood.keySet());
+            return;
+        }
         ArrayDeque<int[]> edge = new ArrayDeque<>(), others = new ArrayDeque<>();
         for (long k : wood.keySet()) edge.add(new int[]{Patch.x(k), Patch.y(k), Patch.z(k), 0});
         while (!edge.isEmpty()) {
