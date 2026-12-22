@@ -1,7 +1,7 @@
 {
   "Type": "Generic",
-  "Appearance": "Rpg_Hero_Tor",
-  "NameTranslationKey": "fragmentrpg.hero.tor.name",
+  "Appearance": "Rpg_Hero_Barnaby",
+  "NameTranslationKey": "fragmentrpg.hero.barnaby.name",
   "MaxHealth": 100,
   "AttitudeGroup": "Empty",
   "DefaultPlayerAttitude": "Ignore",
@@ -11,13 +11,8 @@
   "IsMemory": false,
   "BreathesInWater": true,
   "HotbarItems": [
-    "Weapon_Sword_Cobalt"
+    "Weapon_Battleaxe_Adamantite"
   ],
-  "OffHandItems": [
-    "Weapon_Shield_Cobalt"
-  ],
-  "OffHandSlots": 1,
-  "DefaultOffHandSlot": 0,
   "MotionControllerList": [
     {
       "Type": "Walk",

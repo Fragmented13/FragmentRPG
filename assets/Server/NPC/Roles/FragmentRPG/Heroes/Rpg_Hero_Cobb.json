@@ -11,13 +11,8 @@
   "IsMemory": false,
   "BreathesInWater": true,
   "HotbarItems": [
-    "Weapon_Sword_Steel"
+    "Weapon_Staff_Scrap_Lightbulb"
   ],
-  "OffHandItems": [
-    "Weapon_Shield_Iron"
-  ],
-  "OffHandSlots": 1,
-  "DefaultOffHandSlot": 0,
   "MotionControllerList": [
     {
       "Type": "Walk",

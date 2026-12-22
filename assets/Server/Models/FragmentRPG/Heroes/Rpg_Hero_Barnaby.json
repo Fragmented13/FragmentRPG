@@ -3,27 +3,27 @@
   "Model": "Characters/Player.blockymodel",
   "Texture": "Characters/Player_Textures/Player_Muscular_Greyscale.png",
   "GradientSet": "Skin",
-  "GradientId": "05",
-  "MinScale": 1,
-  "MaxScale": 1,
+  "GradientId": "04",
+  "MinScale": 1.12,
+  "MaxScale": 1.12,
   "DefaultAttachments": [
     {
       "Model": "Characters/Body_Attachments/Faces/Player_Face_Detached.blockymodel",
-      "Texture": "Characters/Body_Attachments/Faces/Faces_Detached_Textures/Face_Scar.png",
+      "Texture": "Characters/Body_Attachments/Faces/Faces_Detached_Textures/Face.png",
       "GradientSet": "Skin",
-      "GradientId": "05"
+      "GradientId": "04"
     },
     {
       "Model": "Characters/Body_Attachments/Ears/Ears1.blockymodel",
       "Texture": "Characters/Body_Attachments/Ears/Ears.png",
       "GradientSet": "Skin",
-      "GradientId": "05"
+      "GradientId": "04"
     },
     {
       "Model": "Characters/Body_Attachments/Mouths/Mouth1.blockymodel",
       "Texture": "Characters/Body_Attachments/Mouths/Mouth1_Textures/Default_Greyscale.png",
       "GradientSet": "Skin",
-      "GradientId": "05"
+      "GradientId": "04"
     },
     {
       "Model": "Characters/Body_Attachments/Eyes/Eyes.blockymodel",
@@ -35,29 +35,37 @@
       "Model": "Characters/Body_Attachments/Eyebrows/Eyebrows_Medium.blockymodel",
       "Texture": "Characters/Body_Attachments/Eyebrows/Thick_Greyscale.png",
       "GradientSet": "Hair",
-      "GradientId": "Red"
+      "GradientId": "Copper"
     },
     {
-      "Model": "Characters/Body_Attachments/Beards/VikingBeard.blockymodel",
-      "Texture": "Characters/Body_Attachments/Beards/VikingBeard_Greyscale.png",
+      "Model": "Characters/Body_Attachments/Beards/Full_Long.blockymodel",
+      "Texture": "Characters/Body_Attachments/Beards/Large_Greyscale.png",
       "GradientSet": "Hair",
-      "GradientId": "Red"
+      "GradientId": "Copper"
     },
     {
-      "Model": "Characters/Haircuts/VikingWarrior.blockymodel",
-      "Texture": "Characters/Haircuts/VikingWarrior_Greyscale.png",
+      "Model": "Characters/Haircuts/Slickback.blockymodel",
+      "Texture": "Characters/Haircuts/Slickback_Textures/Slickback_Greyscale.png",
       "GradientSet": "Hair",
-      "GradientId": "Red"
+      "GradientId": "Copper"
     },
     {
       "Model": "Cosmetics/Undertops/LongSleeveShirt.blockymodel",
       "Texture": "Cosmetics/Undertops/LongSleeveShirt_Textures/Peasant_Long_Greyscale.png",
       "GradientSet": "Colored_Cotton",
+      "GradientId": "White"
+    },
+    {
+      "Model": "Cosmetics/Pants/Pants_Slim.blockymodel",
+      "Texture": "Cosmetics/Pants/Pants_Slim_Textures/Trousers_Greyscale.png",
+      "GradientSet": "Flashy_Synthetic",
       "GradientId": "Black"
     },
     {
-      "Model": "Items/Armors/Adamantite/Chest.blockymodel",
-      "Texture": "Items/Armors/Adamantite/Chest_Texture.png"
+      "Model": "Cosmetics/Overtops/Overtops_Top.blockymodel",
+      "Texture": "Cosmetics/Overtops/Overtops_Top_Textures/Fancy_Waistcoat_Greyscale.png",
+      "GradientSet": "Colored_Cotton",
+      "GradientId": "Green"
     },
     {
       "Model": "Items/Armors/Adamantite/Hands.blockymodel",
@@ -66,10 +74,6 @@
     {
       "Model": "Items/Armors/Adamantite/Legs.blockymodel",
       "Texture": "Items/Armors/Adamantite/Legs_Texture.png"
-    },
-    {
-      "Model": "Items/Back/Cape_Borean.blockymodel",
-      "Texture": "Items/Back/Cape_Borean_Texture.png"
     }
   ]
 }

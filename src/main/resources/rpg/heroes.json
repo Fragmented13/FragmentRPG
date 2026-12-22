@@ -28,6 +28,11 @@
   }
  },
 
+ "items": {
+  "about": "What is held that is ours: a model of gear3.py's, and the game's item it behaves as.",
+  "Rpg_Shield_Daisy": {"model": "DaisyShield", "like": "Template_Weapon_Shield", "name": "Nell's shield"}
+ },
+
  "clipsAbout": "By role, as clips.json has them: a plain name is a set of the hero's own model (the player's, or one added above), Set:Clip a clip of an item animation set. A list is taken in turn. Under 'moves' a move's own clips come before the class's. The clips were chosen by eye from strips of each on the dressed body, drawn from the fight camera's side; their lengths and moments of contact are clip_times.json's and are not repeated here. Roles beyond a fight's: victory (the fight is won), low (on one knee, below a quarter of its health), sit, talk, watch and lie for a camp.",
 
  "heroes": {
@@ -43,19 +48,16 @@
              "Earth Armor": {"cast": "Sword:CastEnchant"}},
    "sounds": {"down": "SFX_Player_Death"},
    "people": [
-    {"name": "Cirra", "words": "ash-grey hair to the shoulders under the blue star hat, a night-blue coat trimmed with gold, a staff of ice",
-     "skin": {"bodyCharacteristic": "Default.10", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Large_Eyes.Purple", "eyebrows": "Medium.GreyAsh",
-              "haircut": "GenericLong.GreyAsh", "undertop": "LongSleeveShirt.Purple", "overtop": "GoldtrimJacket.BlueDark", "pants": "DesertDress.Blue", "shoes": "LeatherBoots.BlueDark"},
-     "ours": ["StarHat"], "right": "Weapon_Staff_Crystal_Ice"},
-    {"name": "Wick", "words": "short black hair, round spectacles, a blue robe over violet, a staff with a flame in it",
-     "skin": {"bodyCharacteristic": "Default.16", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Large_Eyes.Honey", "eyebrows": "Medium.Black",
-              "haircut": "GenericShort.Black", "undertop": "LongSleeveShirt.Purple", "overtop": "MageShirt.Blue", "pants": "DesertDress.Purple", "shoes": "LeatherBoots.Brown",
+    {"name": "Quince", "pronoun": "he", "scale": 1.04, "words": "old and thin, wild white hair under the blue star hat, spectacles, a plum robe, a staff with a flame in it",
+     "skin": {"bodyCharacteristic": "Default.02", "face": "Face_Older2", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Medium_Eyes.Blue", "eyebrows": "Unkempt.GreyAsh",
+              "haircut": "GenericLong.White", "undertop": "LongSleeveShirt.Purple", "overtop": "RobeOvertops.Purple", "pants": "Long_Dress.Purple", "shoes": "LeatherBoots.Brown",
               "faceAccessory": "RoundGlasses.Brown"},
      "ours": ["StarHat"], "right": "Weapon_Staff_Crystal_Flame"},
-    {"name": "Tallow", "words": "old, a white beard to the belt, silk over a long blue dress, a gnarled staff",
-     "skin": {"bodyCharacteristic": "Default.01", "face": "Face_Older2", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Medium_Eyes.Blue", "eyebrows": "Bushy.White",
-              "haircut": "GenericMedium.White", "facialHair": "WavyLongBeard.White", "pants": "Long_Dress.Blue"},
-     "armour": ["Cloth_Silk_Chest", "Cloth_Silk_Legs"], "ours": ["StarHat"], "right": "Weapon_Staff_Wizard"}
+    {"name": "Yarrow", "pronoun": "she", "scale": 0.98, "words": "pale, tired eyes, a long braid under a pale bobble cap, a night-blue coat to the ankles, sheepskin slippers, a staff of ice",
+     "skin": {"bodyCharacteristic": "Default.01", "face": "Face_Tired_Eyes", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Medium_Eyes.Blue", "eyebrows": "Thin.BrownDark",
+              "haircut": "BraidedPonytail.BrownDark", "headAccessory": "PomPomBeanie.White", "undertop": "LongSleeveShirt.Blue", "overtop": "TrenchCoat.BlueDark", "pants": "DesertDress.Blue",
+              "shoes": "SheepskinBoots.Default"},
+     "right": "Weapon_Staff_Crystal_Ice"}
    ]},
 
   "Warrior": {
@@ -70,18 +72,14 @@
              "Execute":    {"attack": "Battleaxe:SwingDown"}},
    "sounds": {"down": "SFX_Player_Death"},
    "people": [
-    {"name": "Rasp", "words": "a mane and a beard of red, a scar, a red pelt over red and gold plate, a great axe to match",
-     "skin": {"bodyCharacteristic": "Muscular.05", "face": "Face_Scar", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Medium_Eyes.Green", "eyebrows": "Thick.Red",
-              "haircut": "VikingWarrior.Red", "facialHair": "VikingBeard.Red", "undertop": "LongSleeveShirt.Black"},
-     "armour": ["Adamantite_Chest", "Adamantite_Hands", "Adamantite_Legs"], "back": "Cape_Borean", "right": "Weapon_Battleaxe_Adamantite"},
-    {"name": "Barb", "words": "two fair braids, red plate, a torn red cape with three claw strokes, a longsword as tall as the shoulder",
-     "skin": {"bodyCharacteristic": "Muscular.03", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Medium_Eyes.Blue", "eyebrows": "Thick.Blond",
-              "haircut": "BraidDouble.Blond", "undertop": "VikingShirt.Red"},
-     "armour": ["Adamantite_Chest", "Adamantite_Hands", "Adamantite_Legs"], "ours": [{"paint": "RedCape", "on": "Cape_Long"}], "right": "Weapon_Longsword_Iron"},
-    {"name": "Haft", "words": "a black crest of hair, red cloth under straps of hide, an iron axe",
-     "skin": {"bodyCharacteristic": "Muscular.16", "face": "Face_Stubble", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Large_Eyes.Brown", "eyebrows": "Thick.Black",
-              "haircut": "Mohawk.Black", "undertop": "CatacombCrawler_Undertop.Red", "overtop": "Cheststrap.Brown", "pants": "LeatherPants.BrownDark", "shoes": "Boots_Long.Brown"},
-     "armour": ["Leather_Heavy_Chest"], "right": "Weapon_Battleaxe_Iron"}
+    {"name": "Barnaby", "pronoun": "he", "scale": 1.12, "words": "enormous, a combed ginger beard, a bottle-green waistcoat over a white shirt, red gauntlets and boots, a great axe",
+     "skin": {"bodyCharacteristic": "Muscular.04", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Medium_Eyes.Green", "eyebrows": "Thick.Copper",
+              "haircut": "Slickback.Copper", "facialHair": "Beard_Large.Copper", "undertop": "LongSleeveShirt.White", "overtop": "BulkyShirt_FancyWaistcoat.Green", "pants": "Colored_Trousers.Black"},
+     "armour": ["Adamantite_Hands", "Adamantite_Legs"], "right": "Weapon_Battleaxe_Adamantite"},
+    {"name": "Hester", "pronoun": "she", "words": "black hair in a tight bun, a long wine-red coat, tall black boots, a longsword",
+     "skin": {"bodyCharacteristic": "Default.06", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Medium_Eyes.Brown", "eyebrows": "Angry.Black",
+              "haircut": "Bun.Black", "undertop": "LongSleeveShirt.Black", "overtop": "TrenchCoat.Red", "pants": "LeatherPants.Black", "shoes": "TallHeeledBoots.Black"},
+     "right": "Weapon_Longsword_Iron"}
    ]},
 
   "Healer": {
@@ -97,19 +95,16 @@
              "Circle":    {"cast": "Staff:CastSummonCharging"}},
    "sounds": {"down": "SFX_Player_Death"},
    "people": [
-    {"name": "Linnet", "words": "a white hood, a white robe and a white cape hemmed with gold, gold at the wrists, a winged staff",
-     "skin": {"bodyCharacteristic": "Default.03", "face": "Face_Neutral", "mouth": "Mouth_Default", "eyes": "Large_Eyes.Honey", "eyebrows": "Thin.Blond",
-              "headAccessory": "Hoodie.White", "undertop": "LongSleeveShirt.White", "overtop": "BulkyShirt_RoyalRobe.White", "pants": "DesertDress.White", "shoes": "LeatherBoots.White",
-              "gloves": "GoldenBracelets.Gold_Red"},
+    {"name": "Linnet", "pronoun": "she", "scale": 0.97, "words": "young, short brown hair with a yellow ribbon, a cream dress hemmed with gold, a winged staff",
+     "skin": {"bodyCharacteristic": "Default.03", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Large_Eyes.Brown", "eyebrows": "Thin.BrownDark",
+              "haircut": "BobCut.BrownDark", "headAccessory": "Ribbon.Yellow", "undertop": "LongSleeveShirt.White", "overtop": "BulkyShirt_RoyalRobe.White", "pants": "DesertDress.White",
+              "shoes": "LeatherBoots.Orange_Tan", "gloves": "GoldenBracelets.Gold_Red"},
      "back": "Cape_Long", "right": "Weapon_Staff_Mithril"},
-    {"name": "Merle", "words": "black hair in knots, a white robe open at the neck, tan boots, a winged staff",
-     "skin": {"bodyCharacteristic": "Default.14", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Large_Eyes.Brown", "eyebrows": "Medium.Black",
-              "haircut": "BantuKnot.Black", "undertop": "LongSleeveShirt.White", "overtop": "MageShirt.White", "pants": "DesertDress.White", "shoes": "LeatherBoots.Orange_Tan"},
-     "right": "Weapon_Staff_Mithril"},
-    {"name": "Pipit", "words": "wrapped in linen to the eyes, a long white dress, a bronze staff",
-     "skin": {"bodyCharacteristic": "Default.05", "face": "Face_Neutral", "mouth": "Mouth_Default", "eyes": "Large_Eyes.Brown", "eyebrows": "Medium.Brown",
-              "pants": "Long_Dress.White", "shoes": "LeatherBoots.White"},
-     "armour": ["Cloth_Linen_Head", "Cloth_Linen_Chest"], "right": "Weapon_Staff_Bronze"}
+    {"name": "Cobb", "pronoun": "he", "scale": 0.9, "words": "short, a grey moustache, a tweed cap, white sleeves rolled up, a leather apron, a stick with a lamp on it",
+     "skin": {"bodyCharacteristic": "Muscular.04", "face": "Face_Aged", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Medium_Eyes.Brown", "eyebrows": "Bushy.Grey",
+              "haircut": "GenericShort.Grey", "facialHair": "Moustache.Grey", "headAccessory": "TweedHat.Brown", "undertop": "Short_Sleeves_Shirt.White", "overtop": "LeatherVest.Brown",
+              "pants": "LeatherPants.Brown", "shoes": "Boots_Long.BrownDark"},
+     "right": "Weapon_Staff_Scrap_Lightbulb"}
    ]},
 
   "Tank": {
@@ -124,17 +119,15 @@
              "Hold the Line": {"cast": "Shield:Guard"}},
    "sounds": {"down": "SFX_Player_Death"},
    "people": [
-    {"name": "Tor", "words": "blue steel from helm to heel, a pale plume, a blue cape with two gold chevrons, a blue shield and a blade to match",
-     "skin": {"bodyCharacteristic": "Muscular.10", "face": "Face_Neutral", "mouth": "Mouth_Default", "eyes": "Large_Eyes.Brown", "eyebrows": "Medium.Brown", "undertop": "LongSleeveShirt.Blue"},
-     "armour": ["Cobalt_Head", "Cobalt_Chest", "Cobalt_Hands", "Cobalt_Legs"], "ours": [{"paint": "ShieldCape", "on": "Cape_Long"}], "right": "Weapon_Sword_Cobalt", "left": "Weapon_Shield_Cobalt"},
-    {"name": "Marl", "words": "bare-headed, long black locks, blue steel, a studded club and a blue shield",
-     "skin": {"bodyCharacteristic": "Muscular.14", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Large_Eyes.Brown", "eyebrows": "Thick.Black",
-              "haircut": "Dreadlocks.Black", "undertop": "LongSleeveShirt.Blue"},
-     "armour": ["Cobalt_Chest", "Cobalt_Hands", "Cobalt_Legs"], "right": "Weapon_Club_Cobalt", "left": "Weapon_Shield_Cobalt"},
-    {"name": "Cobb", "words": "grey and balding, a great beard, plain steel, the blue cape with two gold chevrons, an iron shield that has been hit before",
-     "skin": {"bodyCharacteristic": "Muscular.02", "face": "Face_Aged", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Large_Eyes.Brown", "eyebrows": "Bushy.GreyAsh",
-              "haircut": "Balding.GreyAsh", "facialHair": "Beard_Large.GreyAsh", "undertop": "LongSleeveShirt.Blue"},
-     "armour": ["Steel_Chest", "Steel_Hands", "Steel_Legs"], "ours": [{"paint": "ShieldCape", "on": "Cape_Long"}], "right": "Weapon_Sword_Steel", "left": "Weapon_Shield_Iron"}
+    {"name": "Nell", "pronoun": "she", "scale": 1.1, "words": "very tall, freckled, two copper braids, a yellow scarf over heavy steel, a round shield with a daisy painted on the inside",
+     "skin": {"bodyCharacteristic": "Muscular.03", "face": "Face_Neutral_Freckles", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Large_Eyes.Green", "eyebrows": "Medium.Copper",
+              "haircut": "BraidDouble.Copper", "undertop": "LongSleeveShirt.Yellow", "overtop": "Scarf.Yellow"},
+     "armour": ["Steel_Chest", "Steel_Hands", "Steel_Legs"], "right": "Weapon_Sword_Steel", "left": "Rpg_Shield_Daisy"},
+    {"name": "Otto", "pronoun": "he", "scale": 1.02, "words": "old and broad, a grey beard, an iron hat, a long navy cape with two gold chevrons, a shield that was a door",
+     "skin": {"bodyCharacteristic": "Muscular.05", "face": "Face_Aged", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Medium_Eyes.Blue", "eyebrows": "Bushy.Grey", "facialHair": "Beard_Large.Grey",
+              "haircut": "GenericShort.Grey",
+              "undertop": "LongSleeveShirt.Charcoal"},
+     "armour": ["Iron_Chest", "Iron_Hands", "Iron_Legs"], "ours": ["IronHat", {"paint": "WatchCape", "on": "Cape_Long"}], "right": "Weapon_Sword_Iron", "left": "Weapon_Shield_Praetorian"}
    ]},
 
   "Ranger": {
@@ -146,20 +139,15 @@
    "moves": {"Quarry": {"release": "Bow:Interact"}},
    "sounds": {"down": "SFX_Player_Death"},
    "people": [
-    {"name": "Reed", "words": "a green hood, leather over green, long boots, a quiver at the shoulder, an iron bow",
-     "skin": {"bodyCharacteristic": "Default.12", "face": "Face_Neutral", "mouth": "Mouth_Default", "eyes": "Large_Eyes.Green", "eyebrows": "Medium.Copper",
-              "headAccessory": "Hoodie.Green", "undertop": "LongSleeveShirt.Green", "pants": "LeatherPants.Brown", "shoes": "Boots_Long.Brown"},
-     "armour": ["Leather_Light_Chest", "Leather_Light_Hands"], "ours": ["Quiver"], "right": "Weapon_Shortbow_Iron"},
-    {"name": "Yarrow", "words": "a long black braid, a shawl and a cloak of leaves, a green bow",
-     "skin": {"bodyCharacteristic": "Default.16", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Large_Eyes.Honey", "eyebrows": "Medium.Black",
-              "haircut": "Braid.Black", "undertop": "Forest_Guardian_LongShirt.Green", "overtop": "FantasyShawl.Green", "pants": "Forest_Guardian.Green", "shoes": "Forest_Guardian_Boots.Brown",
-              "gloves": "Straps_Leather.Brown"},
-     "ours": ["Quiver"], "right": "Weapon_Shortbow_Thorium"},
-    {"name": "Sorrel", "words": "copper hair under a green felt hat, a brown vest over green, a quiver, an iron bow",
-     "skin": {"bodyCharacteristic": "Default.05", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Large_Eyes.Brown", "eyebrows": "Medium.Red",
-              "haircut": "Rustic.Copper", "headAccessory": "CowboyHat_Felt.Green", "undertop": "LongSleeveShirt.Green", "overtop": "ForestVest.Brown", "pants": "LeatherPants.Brown",
-              "shoes": "Boots_Long.Brown"},
-     "ours": ["Quiver"], "right": "Weapon_Shortbow_Iron"}
+    {"name": "Kit", "pronoun": "she", "scale": 0.97, "words": "quick, a green hat with an orange feather, an orange shawl and cape over leaf green, a quiver, a short bow",
+     "skin": {"bodyCharacteristic": "Default.04", "face": "Face_Neutral_Freckles", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Large_Eyes.Green", "eyebrows": "Medium.BlondCaramel",
+              "haircut": "MessyBobcut.BlondCaramel", "headAccessory": "CowboyHat_Felt.Green", "undertop": "LongSleeveShirt.Green", "overtop": "FantasyShawl.Orange", "pants": "LeatherPants.Brown",
+              "shoes": "Boots_Long.Orange_Tan"},
+     "ours": [{"paint": "ShortCape", "on": "Cape_Long"}, "Quiver"], "right": "Weapon_Shortbow_Crude"},
+    {"name": "Amos", "pronoun": "he", "scale": 1.02, "words": "older, white hair cropped close, a long brown coat, dark green trousers, a quiver, a longer bow",
+     "skin": {"bodyCharacteristic": "Default.16", "face": "Face_Aged", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Medium_Eyes.Brown", "eyebrows": "Medium.White",
+              "haircut": "BuzzCut.White", "undertop": "LongSleeveShirt.Cream", "overtop": "TrenchCoat.Brown", "pants": "LeatherPants.Green", "shoes": "Boots_Long.BrownDark"},
+     "ours": ["Quiver"], "right": "Weapon_Shortbow_Combat"}
    ]}
  }
 }

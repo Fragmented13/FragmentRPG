@@ -1,7 +1,7 @@
 {
   "Type": "Generic",
-  "Appearance": "Rpg_Hero_Reed",
-  "NameTranslationKey": "fragmentrpg.hero.reed.name",
+  "Appearance": "Rpg_Hero_Otto",
+  "NameTranslationKey": "fragmentrpg.hero.otto.name",
   "MaxHealth": 100,
   "AttitudeGroup": "Empty",
   "DefaultPlayerAttitude": "Ignore",
@@ -11,8 +11,13 @@
   "IsMemory": false,
   "BreathesInWater": true,
   "HotbarItems": [
-    "Weapon_Shortbow_Iron"
+    "Weapon_Sword_Iron"
   ],
+  "OffHandItems": [
+    "Weapon_Shield_Praetorian"
+  ],
+  "OffHandSlots": 1,
+  "DefaultOffHandSlot": 0,
   "MotionControllerList": [
     {
       "Type": "Walk",

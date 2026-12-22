@@ -12,6 +12,7 @@ Writes, for every person P of heroes.json:
   assets/Server/Models/FragmentRPG/Heroes/Rpg_Hero.json              Parent: Player; the animation sets of "model.sets"
   assets/Server/Models/FragmentRPG/Heroes/Rpg_Hero_P.json            Parent: Rpg_Hero; skin tone and worn pieces
   assets/Server/NPC/Roles/FragmentRPG/Heroes/Rpg_Hero_P.json         a role with no mind of its own, the items in its hands
+  assets/Server/Item/Items/FragmentRPG/<item>.json                   an item of ours somebody holds
   assets/Server/Languages/en-US/fragmentrpg.lang                     the block of names between the two marks
 
 A worn piece's paths are facts of the game's character creator and armour items. They are kept in heroes_wardrobe.json,
@@ -33,6 +34,8 @@ MODELS = 'assets/Server/Models/FragmentRPG/Heroes'
 ROLES = 'assets/Server/NPC/Roles/FragmentRPG/Heroes'
 LANG = 'assets/Server/Languages/en-US/fragmentrpg.lang'
 OURS = 'NPC/FragmentRPG/Heroes'                 # under assets/Common: our own pieces and clips
+ITEMS = 'assets/Server/Item/Items/FragmentRPG'
+HELD = 'Items/FragmentRPG/Heroes'               # and what is ours in their hands
 MARKS = ('# the band\'s people (written by tools/heroes_rpg.py from rpg/heroes.json)', '# end of the band\'s people')
 
 # a PlayerSkin's fields, and the character creator's file that lists each one's parts (Cosmetics/CharacterCreator, 0.8.3);
@@ -71,7 +74,7 @@ def wanted(data):
         out += ['armour ' + a for a in p.get('armour', [])]
         out += ['back ' + p['back']] if 'back' in p else []
         out += ['back ' + o['on'] for o in p.get('ours', []) if isinstance(o, dict)]
-        out += ['item ' + p[h] for h in ('right', 'left') if h in p]
+        out += ['item ' + p[h] for h in ('right', 'left') if h in p and p[h] not in data.get('items', {})]
     return sorted(set(out))
 
 
@@ -96,13 +99,12 @@ def read(zip_path, data):
         return d
 
     tints = {(g['Id'], i) for g in js('Cosmetics/CharacterCreator/GradientSets.json') for i in g['Gradients']}
-    out = {}
-    for key in wanted(data):
+    def look_up(key):
         kind, spec = key.split(' ', 1)
         if kind == 'item':
-            d = item(spec)
-            out[key] = {'set': d.get('PlayerAnimationsId', 'Item')}
-            continue
+            if spec not in items:
+                raise KeyError('no such item')
+            return {'set': item(spec).get('PlayerAnimationsId', 'Item')}
         if kind == 'armour':
             d = item('Armor_' + spec)
             e = {'Model': d['Model'], 'Texture': d['Texture']}
@@ -116,20 +118,31 @@ def read(zip_path, data):
             src = lists[kind][part]
             locked = [x for x in src.get('Entitlements') or [] if x]
             if locked and 'game.base' not in locked:
-                raise SystemExit('%s: not everyone owns it (%s)' % (key, locked))
+                raise KeyError('not everyone owns it (%s)' % locked)
             if src.get('Variants'):
                 src = dict(src, **src['Variants'][variant or next(iter(src['Variants']))])
             own = (src.get('Textures') or {}).get(colour)
             if own:
                 e = {'Model': src['Model'], 'Texture': own['Texture']}
-            else:
+            elif src.get('GreyscaleTexture'):
                 e = {'Model': src['Model'], 'Texture': src['GreyscaleTexture'], 'GradientSet': src['GradientSet'], 'GradientId': colour}
+            else:
+                raise KeyError('no such colour; it has %s' % ' '.join(src.get('Textures') or {}))
         for f in ('Model', 'Texture'):
             if 'Common/' + e[f] not in names:
-                raise SystemExit('%s: the game has no %s' % (key, e[f]))
+                raise KeyError('the game has no ' + e[f])
         if 'GradientSet' in e and (e['GradientSet'], e['GradientId']) not in tints:
-            raise SystemExit('%s: the game has no tint %s of the set %s' % (key, e['GradientId'], e['GradientSet']))
-        out[key] = e
+            raise KeyError('no tint %s; %s has %s' % (e['GradientId'], e['GradientSet'], ' '.join(sorted(i for g, i in tints if g == e['GradientSet']))))
+        return e
+
+    out, wrong = {}, []
+    for key in wanted(data):
+        try:
+            out[key] = look_up(key)
+        except KeyError as x:
+            wrong.append('%s: %s' % (key, x.args[0]))
+    if wrong:
+        raise SystemExit('\n'.join(wrong))
     return {'about': 'The game\'s own pieces the band\'s people wear and hold, by the name heroes.json gives them: a piece\'s model, texture and tint as '
                      'a ModelAttachment has them, and the animation set of an item held. Facts read from Hytale\'s Assets.zip by tools/heroes_rpg.py read; '
                      'no file of the game\'s is copied.', 'pieces': out}
@@ -192,9 +205,20 @@ def role(person):
     return r
 
 
+def own_items(data):
+    return {i: o for i, o in data.get('items', {}).items() if i != 'about'}
+
+
+def held(item, o):
+    """An item of ours: the game's own of its kind (its set of clips, its sounds) with our model."""
+    return {'Parent': o['like'], 'TranslationProperties': {'Name': 'fragmentrpg.item.%s.name' % item.lower()}, 'Quality': 'Common',
+            'Model': '%s/%s.blockymodel' % (HELD, o['model']), 'Texture': '%s/%s.png' % (HELD, o['model'])}
+
+
 def lang(data, old):
     """The language file with the block of names put in, or put in again."""
-    block = [MARKS[0]] + ['hero.%s.name = %s' % (p['name'].lower(), p['name']) for _c, p in people(data)] + [MARKS[1]]
+    block = [MARKS[0]] + ['hero.%s.name = %s' % (p['name'].lower(), p['name']) for _c, p in people(data)]
+    block += ['item.%s.name = %s' % (i.lower(), o['name']) for i, o in own_items(data).items()] + [MARKS[1]]
     lines = old.rstrip('\n').split('\n')
     if MARKS[0] in lines:
         a, b = lines.index(MARKS[0]), lines.index(MARKS[1])
@@ -212,6 +236,8 @@ def files(data, wardrobe):
     for _cls, p in people(data):
         out['%s/Rpg_Hero_%s.json' % (MODELS, p['name'])] = text(model(p, wardrobe))
         out['%s/Rpg_Hero_%s.json' % (ROLES, p['name'])] = text(role(p))
+    for i, o in own_items(data).items():
+        out['%s/%s.json' % (ITEMS, i)] = text(held(i, o))
     with open(os.path.join(ROOT, LANG), encoding='utf-8') as f:
         out[LANG] = lang(data, f.read())
     return out
@@ -227,7 +253,7 @@ def main():
         return
     made = files(data, load(WARDROBE))
     stray = []
-    for folder in (MODELS, ROLES):
+    for folder in (MODELS, ROLES, ITEMS):
         full = os.path.join(ROOT, folder)
         if os.path.isdir(full):
             stray += ['%s/%s' % (folder, n) for n in sorted(os.listdir(full)) if '%s/%s' % (folder, n) not in made]

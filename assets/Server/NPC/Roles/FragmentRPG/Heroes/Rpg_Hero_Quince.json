@@ -1,7 +1,7 @@
 {
   "Type": "Generic",
-  "Appearance": "Rpg_Hero_Pipit",
-  "NameTranslationKey": "fragmentrpg.hero.pipit.name",
+  "Appearance": "Rpg_Hero_Quince",
+  "NameTranslationKey": "fragmentrpg.hero.quince.name",
   "MaxHealth": 100,
   "AttitudeGroup": "Empty",
   "DefaultPlayerAttitude": "Ignore",
@@ -11,7 +11,7 @@
   "IsMemory": false,
   "BreathesInWater": true,
   "HotbarItems": [
-    "Weapon_Staff_Bronze"
+    "Weapon_Staff_Crystal_Flame"
   ],
   "MotionControllerList": [
     {
