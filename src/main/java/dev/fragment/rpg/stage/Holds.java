@@ -148,7 +148,7 @@ final class Holds {
                 case "told" -> 1 + (int) Math.max(0, th.amt);
                 default -> l.n() > 1 ? l.n() : 0;
             };
-            double size = "waits".equals(l.count()) ? Math.min(1, 0.4 + 0.15 * age.getOrDefault(th, 0)) : l.size();
+            double size = "waits".equals(l.count()) ? Math.min(1, 0.62 + 0.13 * age.getOrDefault(th, 0)) : l.size();
             String place = rank != null && "rank".equals(l.where()) ? rank.word : l.where();
             List<Unit> on = whom(l, u, th, side, rank, party, foes);
             for (Unit o : on) {

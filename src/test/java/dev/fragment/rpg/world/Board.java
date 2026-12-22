@@ -96,6 +96,9 @@ public final class Board implements Extras.Where {
     public final Grounds grounds = Grounds.load();
     public final Extras extras;
     public final List<Landed> landed = new ArrayList<>();
+    /** The plain spells' own bolts and waves (EFFECT travel), and when each set out. */
+    public final List<Cue> flying = new ArrayList<>();
+    public final Map<Cue, Long> flewAt = new IdentityHashMap<>();
     public Stage.Shot shot;
     public double[] eye;
     public long now;
@@ -228,6 +231,10 @@ public final class Board implements Extras.Where {
             case EFFECT -> {
                 if (b != null && (c.what.equals("land") || c.what.equals("crit") || c.what.equals("kill") || c.what.equals("miss") || c.what.equals("guard"))) {
                     landed.add(new Landed(c.what, c.asset, c.text, c.unit, now));
+                }
+                if (b != null && c.what.equals("travel")) {
+                    flying.add(c);
+                    flewAt.put(c, now);
                 }
                 if (b != null && c.what.equals("stay-ground") && grounds.left(c.text) != null) lay(c.text + "/" + System.identityHashCode(b), grounds.left(c.text), Grounds.Place.spot(Grounds.Foot.of(b.place).f(), b.place.r()), 0, 1);
             }
