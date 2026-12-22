@@ -1,0 +1,406 @@
+# The keeper's lines (at most 48 letters). "@what prio chance run rest": 8 and 9 are said as soon as whoever speaks is done;
+# the chance in 100; at most so often a run; at least so many seconds between two. Then a line a row; [..] at its end is when
+# it holds: hero=Nell (whom it is about), runs=0 (runs ended before this one), wins>=3, band>=2 (heroes who walk), dice=0,
+# nights<=2 (nights at the fire in this run), stage>=24, lost_here, ned. He keeps the count on a stick: a notch for him when somebody falls, one for the band when it wins.
+# He is older than the road and lonelier than he says. He never explains what the screen shows, and he hopes to lose.
+#
+# ---- the meeting, on the first morning (at most 8 words)
+@gate 9 100 1 0
+Four strangers. One morning. I didn't call you. [band=4]
+Strangers. One morning. I didn't call you.
+@tell_who 9 100 1 0
+I'm Tally. My road. You play against me.
+@tell_what 9 100 1 0
+What you lost. It's at the far end.
+@tell_fall 9 100 1 0
+You get up again. Once.
+@first_win 8 100 1 0
+That's a notch for you. I keep count.
+@first_camp 9 100 1 0
+You sleep, I take a die. Fair's fair.
+#
+# ---- a run begins, for somebody who has walked before
+@run_start 8 100 1 0
+Boots on? Then we're off.
+The gate was open. I didn't open it.
+New day, same road. Same old dice.
+I've cut you a stick. No notches yet.
+I wish you luck. I've bet against it.
+Fresh dice. Look them over. I insist.
+Twenty sides. One of them likes you.
+Off you go. I'll be ahead. I'm always ahead.
+You again. The gate knew before I did.
+Somebody lost a fine morning. You may have it.
+There you are. I kept the lamp lit. [wins>=3]
+I haven't bet today. Don't make it odd. [wins>=5]
+Ned here. Still getting used to it. [ned]
+I could leave now. One more hand first. [ned]
+@greet 8 100 1 0
+Quince. You'd begun a sentence. I kept it. [hero=Quince]
+Yarrow. Still awake? So is the road. [hero=Yarrow]
+Barnaby. Be as cross as you like. I'll wait. [hero=Barnaby]
+Hester. Before you start: yes, you're right. [hero=Hester]
+Linnet. I found you some chalk. [hero=Linnet]
+Surgeon. I feel fine. Put that down. [hero=Cobb]
+Otto. Your gate isn't here. I did look. [hero=Otto]
+Nell. You may be afraid. Come in anyway. [hero=Nell]
+Kit. The road's that way. The other that. [hero=Kit]
+Amos. I know the number. Walk, and so will you. [hero=Amos]
+@after_loss 8 100 1 0
+You came back together. I'd not bet on that. [runs=1, band>=2]
+Strangers would have gone home. [runs=2, band>=2]
+Back again. I kept your place.
+Good. The last ones never came back.
+No hard feelings. I've cut the notch.
+Same road. Same dice. Different you, I hope.
+The road put you back. It doesn't keep people.
+You got further than I bet. Don't tell anyone.
+You fell. You got up. That's most of it.
+I saw where you fell. So will you.
+It's still on the shelf. I went and looked.
+@after_win 8 100 1 0
+Back? You won. People usually go home.
+Lost something else already? Careless.
+You know the road now. So it moved. It does.
+The door's shut again. One thing at a time.
+Welcome back. The dice asked after you.
+The shelf's still full. Somebody has to.
+#
+# ---- another stretch of the road
+@act1 8 100 1 0
+It's pretty, this part. It's meant to be.
+It starts gently. Most things do.
+@act2 8 100 1 0
+From here on, the lost things bite.
+You came in as four. Stay four. [band=4]
+Most bands turn back here. There is no back.
+@act3 8 100 1 0
+The last stretch. I walk quicker here.
+Mind the dark up ahead. It's hungry.
+I should tell you to turn back. I won't.
+#
+# ---- the die
+@nat20 5 40 5 30
+Twenty. Well, well.
+Now that was a roll.
+I felt that from here.
+Fair's fair. That's a twenty.
+Show-off.
+There it is.
+Somebody's watching over that one.
+I'd clap, but I've a die in each hand.
+Twenty. I won't argue.
+Oh, lovely. I mean: oh dear.
+Don't get used to it.
+Hm. I'll want to see that die.
+Go on, then. Enjoy it. [wins>=3]
+Twenty! He'll never remember it. [hero=Quince]
+Twenty. Wide awake, that one. [hero=Yarrow]
+Twenty. And he said sorry for it. [hero=Barnaby]
+Twenty. She'll say she told us so. [hero=Hester]
+Twenty. Put that on the slate. [hero=Linnet]
+Twenty. And he's supposed to mend people. [hero=Cobb]
+Twenty. Otto didn't even move. [hero=Otto]
+Twenty, Nell. You can open your eyes. [hero=Nell]
+Twenty. And she knew where it was going. [hero=Kit]
+Twenty. Amos, you may count that twice. [hero=Amos]
+@foe_nat20 5 40 4 30
+Twenty. Mine, this time.
+The dice don't take sides. I checked.
+Ouch. I'm sorry. I'm also pleased.
+I didn't touch it. Twenty all by itself.
+It had to land on that side some day.
+That'll leave a mark.
+It's never rolled that before. It's so proud.
+Shake it off. That was the best it can do.
+@nat1 5 40 5 30
+One. We've all been there.
+A one. Nobody saw. I saw.
+The ground had that coming.
+I won't say a word. One.
+Somebody has to roll them.
+Good news. It can't get lower.
+You hit something. The air, mainly.
+The die's as sorry as you are.
+I've seen worse. No, I haven't.
+Walk it off.
+No, Hester. You can't argue with a one. [hero=Hester]
+It's all right, Nell. The moth's gone. [hero=Nell]
+Amos, do you count that one? [hero=Amos]
+A one. And he's thanked it. [hero=Barnaby]
+@foe_nat1 5 40 4 30
+One. That's my lot, falling over.
+I pay for help and this is what I get.
+It meant to do that. No, it didn't.
+I'll be having words with that one.
+Don't laugh. All right, laugh.
+It was so sure of itself, too.
+And it practised that all morning.
+@flip 4 22 3 60
+Turning it over. Cheeky. Allowed, but cheeky.
+I never said you couldn't.
+That's allowed. I wrote that rule. Badly.
+I saw that. So did the die.
+Upside down suits it.
+@near_miss 3 22 3 60
+One short. Close enough to hurt.
+So close. I held my breath.
+By a whisker. I found the whisker.
+Nearly. I do like a nearly.
+@near_hit 3 22 3 60
+You felt the wind of that.
+That was nearly a very different day.
+Lucky. I mean skilled. I mean lucky.
+One short. I'm not bitter.
+@close_call 5 50 3 30
+Still up? On what?
+That's not health. That's a rumour of it.
+Don't sneeze.
+I'd sit down. No, don't. Don't sit down.
+Somebody pass that one a potion. Quickly.
+#
+# ---- somebody goes down
+@kill 1 6 3 120
+Down it goes.
+And stay lost.
+It's found the floor.
+One less for me to feed.
+Somebody will come looking for that.
+@big_kill 4 45 2 60
+All of it? In one go?
+I'd only just put that one there.
+It had plans for tomorrow.
+Well. Nobody's mending that.
+@double_kill 6 65 3 40
+Two? At once? That's just greedy.
+I can count. I just don't like to.
+You're tidying up faster than I can spill.
+Two for one. This isn't a market.
+@hero_falls 6 75 5 5
+You hardly know each other. Help all the same. [runs=0, nights<=2, band>=2]
+Down. Not out. The road doesn't keep people.
+That's my notch. I don't want it.
+I bet on it. I didn't say I'd like it.
+The ground's cold there. Be quick about it.
+Give them some room.
+The rest of you look angry. Good.
+Get up. Please. That isn't a bet. [wins>=3]
+He was halfway through saying something. [hero=Quince]
+She isn't asleep. She'd be furious. [hero=Yarrow]
+Oh, he'll be so sorry about this. [hero=Barnaby]
+Don't tell her she lost. She'll get up. [hero=Hester]
+The chalk's on the ground. Somebody get it. [hero=Linnet]
+Cobb's down. Fetch a surgeon. Ah. [hero=Cobb]
+Otto's lying down. I didn't know he could. [hero=Otto]
+She stood there anyway. You all saw that. [hero=Nell]
+Kit's down. At least we know where she is. [hero=Kit]
+One short. He'd want you to know. [hero=Amos]
+@last_standing 8 100 4 0
+One left. Go on, then.
+Just you now. I've stopped humming.
+Everyone's watching. Some of them lying down.
+My stick says you fall. Prove it wrong.
+No rush. Well. Some rush.
+I've seen it done. Once.
+I'm not supposed to say good luck.
+Come on. Come on. Don't tell the road. [wins>=3]
+Just Otto. So nobody's getting past, then. [hero=Otto]
+Only you, Nell. I know. I know. [hero=Nell]
+Just the surgeon. Well. Cut something. [hero=Cobb]
+Just Hester. It's outnumbered. [hero=Hester]
+#
+# ---- his dice: one a night, unless somebody keeps watch
+@gain_die 5 60 6 0
+You slept. My turn. One die.
+You take a night, I take a die.
+Another for the jar.
+Hear that rattle? That's for you.
+I helped myself while you slept.
+You snore. I'm charging for that.
+The jar's getting heavy. Lovely. [dice>=3]
+One die. I'll find a use for it.
+Sleep costs a die. I don't set the price. I do.
+I only took the one. Count them. [dice>=2]
+@watched 5 60 6 0
+Somebody kept watch. I hate that. Well done.
+You watched all night. I got nothing.
+I came for my die. You looked right at me.
+No die? You're no fun at all.
+@spend_die 5 60 3 0
+I've a die to spend. Mind your heads.
+Let's see what this one buys.
+I've been saving this one for you.
+Nothing personal. It's only a die.
+@spend_armoured 6 70 2 0
+I bought that one a coat of iron.
+Thick skin, that one. My doing.
+@spend_swift 6 70 2 0
+I told that one you laughed at its feet.
+That one's fast. I let it off the chain.
+@spend_regenerating 6 70 2 0
+That one mends. Don't let it sit about.
+Hit it, and keep hitting it. It heals.
+@spend_vengeful 6 70 2 0
+That one holds a grudge. Right to the end.
+Careful who finishes that one.
+@spend_splitting 6 70 2 0
+That one comes in two halves. You'll see.
+There's another one inside that one. Sorry.
+@spend_ambush 7 90 2 0
+Surprise. They're up before you.
+They go first. I paid extra.
+@boss_dice 8 100 3 0
+The whole jar. Every last one. Here we go. [dice>=2]
+You slept a lot. Let's count how much. [dice>=3]
+Nights add up, don't they? [dice>=2]
+One little die. I'd hoped for more. [dice=1]
+An empty jar. You hardly slept. I'm touched. [dice=0]
+#
+# ---- the night, and the road between
+@camp 4 45 5 0
+You sit like strangers. Give it a few nights. [runs=0, nights<=2, band>=2]
+You've moved nearer the fire. And each other. [runs=0, nights>=3, band>=2]
+One fire, and no gaps. Look at you. [nights>=6, band>=2]
+The fire's free. The night isn't.
+Sit. I'll be over here, not listening.
+Warm your hands. Count your fingers.
+Good spot. Dry on one side.
+Somebody left bread. I wouldn't ask who.
+Take your boots off. I'll watch them.
+@walk_past 5 40 5 0
+Not stopping? My jar's gone quiet.
+No rest? You're starving me here.
+Brave. Or busy. They look the same.
+Walk, then. No die for me. I'll manage.
+You're limping. I thought you'd like to know.
+And I'd lit a fire specially.
+@breather 3 40 2 0
+A quick sit. That one's free.
+Catch your breath. I'll catch mine.
+Five breaths each. I'm counting.
+@elite 6 80 3 0
+You picked that way? With your eyes open?
+Big one. I'm rather proud of it.
+It said trouble. In large letters.
+Take a good look. It's taking one of you.
+@place 3 40 3 0
+Look all you like. Something's looking back.
+There's something good in there. And a catch.
+Go on, have a poke about. Quietly.
+@at_camp 5 70 1 0
+They're asleep. I'd whisper. I am whispering.
+Three chests. Very light sleepers.
+@at_seam 5 70 1 0
+Somebody lost a whole shift down there.
+Listen to the roof. It's listening to you.
+@at_ruin 5 70 1 0
+Mind the stairs. They stop.
+Old walls. If you hear a door, there isn't one.
+@place_forest 4 50 1 0
+Every lost arrow in the world is up there.
+Trees. Somebody lost a whole forest once.
+Mind the roots. They mind you.
+@place_steppe 4 50 1 0
+Grass, all the way. I lost a cow in it once.
+You can see for miles. So can they.
+It's all the same way, this bit. Pick one.
+All one way, this. Kit, please don't lead. [hero=Kit]
+@place_snow 4 50 1 0
+Snow. It hides things. I rather like that.
+Somebody lost a summer. It isn't here either.
+Keep moving. The snow keeps what stops.
+@trader 4 50 3 0
+He sells what you lost. He's quick.
+That's a good price for your own hat.
+Count your change. Then count your rings.
+@shrine 4 50 2 0
+An old stone. It's a good listener.
+Ask nicely. It's older than me.
+@event 4 40 3 0
+Someone's on the road. It isn't me.
+Be polite. You don't know what they've lost.
+Ask them the way. They won't know either.
+#
+# ---- the big ones
+@mini_seen 6 70 2 0
+Don't let the size fool you. Let it worry you.
+That's the middle one. There's a bigger one.
+Halfway along. This one knows it, too.
+It isn't angry. That's just its face.
+@boss_seen 7 90 3 0
+I don't own that one. Nobody does.
+Go on. I'll hold your coats.
+This is the bit people tell wrong later.
+My stick says the big one. I'm sorry.
+It was here before the road. We went round it.
+Deep breath. Not that deep. It can smell it.
+This one again. It's been asking after you. [lost_here]
+You two have met. It told it differently. [lost_here]
+@boss_half 8 100 3 0
+That's half. The other half's the cross half.
+It hadn't noticed you. Now it has.
+Now it's awake.
+I'd stand further back. I am, in fact.
+Halfway. People stop smiling about here.
+Oh, you've made it angry. Good. Is that good?
+@omen 4 30 3 40
+See that arm going back? I would.
+That's going to land. Unless somebody's rude.
+Shields are for about now.
+It's telling you first. I call that manners.
+@omen_broken 6 65 4 20
+And there goes its big moment.
+It had worked up to that all day.
+Interrupting. Rude. Well done.
+You spoiled its run-up.
+#
+# ---- how it ends
+@clean_win 4 40 3 0
+Now that was a band. [nights>=5, band>=2]
+Not a scratch. I looked.
+That was quick. I hadn't sat down.
+You've done this before.
+I blinked. What did I miss?
+@rough_win 4 55 4 0
+You fought like strangers. Try being one band. [runs=0, nights<=2, band>=2]
+That was nearly a band. [runs=0, nights>=3, band>=2]
+You won that one by leaning on it.
+Still counts. I counted.
+A win's a win. Even with a limp.
+@act_won 7 100 2 0
+There's a feast. I didn't cook it. Relax.
+That's a notch I'm glad to lose.
+I don't say this often. Well walked.
+The jar's empty and the pot's full. Eat.
+@run_won 9 100 1 0
+You came in as strangers. Look at you. [runs<=2, band>=2]
+Fairly won. It doesn't open otherwise.
+I've lost my bet. Do I look sad?
+Go on. It's on the shelf. You'll know it.
+One thing. That's the rule. Choose well.
+You won't need the road now. Come anyway.
+@loss_first 9 100 1 0
+Everybody gets one. That was yours.
+Up you get. Same fire. Same dice.
+We'll say that didn't happen. Once.
+I kept your place. I won't keep it twice.
+@loss_final 9 100 1 0
+You fell together. Strangers fall apart. [runs=0, band>=2]
+Rest now. No charge.
+I win a notch. It doesn't feel like much.
+Nobody's lost. That's not how it works here.
+Lie still. You'll wake at the gate.
+Closer than I'd bet. I'll say that quietly.
+It's still on the shelf. It'll wait. So will I.
+That's the road, then. Well walked.
+The dark hasn't had yours yet. Come back.
+Same time tomorrow? I'll leave the lamp lit. [wins>=3]
+One door short. I felt that one myself. [stage>=24]
+@idle 2 100 3 40
+No hurry. I've a box of lost time somewhere.
+It's your go. I'm only saying.
+Still thinking? I can hear it.
+The dice are getting cold.
+If you've gone for water, bring me some.
+I could hum.
+Forty-one. Forty-two. No, that's a crack.

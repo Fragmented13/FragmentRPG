@@ -16,10 +16,10 @@ public final class Intent {
     public boolean told, broken;
     public int pips, brace, wind;
 
-    Intent(Skill skill, Unit target) {
+    public Intent(Skill skill, Unit target) {
         this.skill = skill;
         this.target = target;
-        if (skill.omen) tell();
+        if (skill.omen && !skill.firm()) tell();       // (FOES) a firm one cannot be broken
     }
 
     /** Shown with its wind-up and its Brace pips (the model's choose_intent and Bloat). */
@@ -50,6 +50,7 @@ public final class Intent {
 
     /** (B1) e's shown moves the simulated player reads: a broken Omen is no longer a threat (the model's live_intents). */
     public static List<Intent> live(Unit e) {
+        if (e.field != null) return dev.fragment.rpg.rules.growth.Hooks.will(e);       // (GROWTH) nor one its next action will not come to
         boolean any = false;
         for (Intent it : e.intents) any |= it.told && it.broken;
         if (!any) return e.intents;
@@ -62,10 +63,14 @@ public final class Intent {
      * The enemy's next move: one draw among the moves on its list right now, then the target (one more draw, unless a
      * Taunt or the move's aim decides it).
      */
-    static Intent choose(Rules k, RulesData data, Unit e, List<Unit> party, List<Unit> foes, Rng rng) {
+    public static Intent choose(Rules k, RulesData data, Unit e, List<Unit> party, List<Unit> foes, Rng rng) {
         if (e.burstDue) {                   // (B4) Bloat filled: this showing is Burst, told a whole round ahead; no draw
             e.burstDue = false;
             return new Intent(data.skill(BURST), null);
+        }
+        if (k.FOES != 0) {                  // (FOES) a creature with a trick has its own rhythm; null: it chooses as below
+            Intent own = dev.fragment.rpg.rules.foes.Tricks.shows(e, party, foes, rng);
+            if (own != null) return own;
         }
         List<UnitDef.Move> ai = e.def.ai;
         if (k.EARTHSPLIT != 0 && e.name.equals(Unit.CHIEFTAIN) || k.AURA == 2 && e.name.equals(Unit.WITCH)) {
@@ -109,10 +114,19 @@ public final class Intent {
      * a leap) for the back rank while there is one. Within the rank the move keeps its own aim: the member with the
      * lowest share of health, or one draw by Threat, counted double for anyone Guarding. Null if nobody stands.
      */
-    static Unit pickTarget(Rules k, Unit e, Skill s, List<Unit> party, Rng rng) {
+    public static Unit pickTarget(Rules k, Unit e, Skill s, List<Unit> party, Rng rng) {
+        return pickTarget(k, e, s, party, rng, false);
+    }
+
+    /** ... acting: it is aimed as it acts, not as it is shown ({@link #spread}). */
+    public static Unit pickTarget(Rules k, Unit e, Skill s, List<Unit> party, Rng rng, boolean acting) {
         List<Unit> alive = Dice.living(party);
         if (alive.isEmpty()) return null;
         for (Unit p : alive) if (p.taunt > 0) return p;
+        if (k.GROWTH != 0) {                // (GROWTH) who is veiled or away is not aimed at
+            party = dev.fragment.rpg.rules.growth.Hooks.seen(party);
+            alive = Dice.living(party);
+        }
         List<Unit> pool;
         if (s.leap || Dice.reach(k, e, s) != Dice.Reach.MELEE) {
             pool = Dice.back(party);
@@ -120,6 +134,7 @@ public final class Intent {
         } else {
             pool = Dice.front(party);
         }
+        pool = spread(k, e, pool, acting);
         if (s.aimWeak) return Dice.weakest(pool);
         double[] weights = new double[pool.size()];
         for (int i = 0; i < weights.length; i++) {
@@ -127,5 +142,28 @@ public final class Intent {
             weights[i] = p.threat * (p.guard ? 2.0 : 1.0);
         }
         return pool.get(rng.pick(weights, weights.length));
+    }
+
+    /**
+     * (Rules.AIM_SPREAD) The pool without whom e's move before this one goes at, while anybody else is in it; for a move that is aimed
+     * anew as it acts, without whom the next one shows as well.
+     */
+    public static List<Unit> spread(Rules k, Unit e, List<Unit> pool, boolean acting) {
+        if (k.AIM_SPREAD == 0) return pool;
+        Unit first = null, last = null;
+        for (Intent it : e.intents) {
+            if (it.target == null) continue;
+            if (first == null) first = it.target;
+            last = it.target;
+        }
+        if (acting) return without(without(pool, e.aimed), first);
+        return without(pool, last != null ? last : e.aimed);
+    }
+
+    private static List<Unit> without(List<Unit> pool, Unit x) {
+        if (x == null || !pool.contains(x) || pool.size() == 1) return pool;
+        List<Unit> out = new java.util.ArrayList<>(pool);
+        out.remove(x);
+        return out;
     }
 }

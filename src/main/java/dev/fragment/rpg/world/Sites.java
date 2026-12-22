@@ -1,161 +1,234 @@
 package dev.fragment.rpg.world;
 
+import com.hypixel.hytale.component.Holder;
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.RemoveReason;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.prefab.selection.standard.BlockSelection;
 import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.fragment.rpg.land.LandMap;
-import dev.fragment.rpg.land.Noise;
-import dev.fragment.rpg.land.Trail;
+import org.joml.Vector3d;
+import org.joml.Vector3i;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.BooleanSupplier;
 
-/** What stands on a land's road: the gate's stones, the lights, a stone at every clearing's way out, and something in each clearing. On the land's own thread. */
+/**
+ * What stands at each kind of stop, built from the plans in rpg/sites.json with the land's own dress (rpg/lands.json) by a
+ * Dresser; and the land's lights (Lights): which way is open and lit. Every clearing lies the same way (Trail): the road
+ * comes in from the west and leaves by the east, so ahead is east and right is south. A fight is seen from the south; its
+ * scenery stands to the north. On the land's own thread, a few milliseconds a tick.
+ */
 final class Sites {
+    /** What one tick may be given, in nanoseconds. */
+    private static final long SHARE = 6_000_000;
+
+    /** What was done to a clearing, to undo when it is dressed for something else. */
+    private static final class Dressed {
+        final ArrayDeque<BlockSelection> before = new ArrayDeque<>();
+        final List<Ref<EntityStore>> captions = new ArrayList<>();
+        /** What else is put right once the blocks are back (Places: the heights the road knows). */
+        Runnable after;
+        Site site;
+        /** The head of what is raised over it, or null. */
+        double[] top;
+        /** The cells of its prefabs a tree could be made of (Trail.ours). */
+        final List<Long> mine = new ArrayList<>();
+    }
+
+    /** By realm: clearing i's under i, the fork's at its way out under -1 - i. */
+    private static final Map<Realm, Map<Integer, Dressed>> DONE = new java.util.WeakHashMap<>();
+
     private Sites() { }
 
-    /** A place's own directions: ahead (a unit way) and right of it. */
-    record Frame(double x, double z, double fx, double fz) {
-        static Frame of(double x, double z, float yaw) {
-            return new Frame(x, z, -Math.sin(yaw), -Math.cos(yaw));
+    /** A dresser's hands in the game: what stood there before is kept. */
+    private record Hands(World w, Dressed d) implements Dresser.Hands {
+        @Override
+        public void lay(Patch p) {
+            BlockSelection s = Ground.cells(p);
+            s.tryFixFiller(true);
+            d.before.add(s.place(null, w, null, null));
         }
 
-        int[] at(double right, double ahead) {
-            return new int[]{(int) Math.round(x - fz * right + fx * ahead), (int) Math.round(z + fx * right + fz * ahead)};
-        }
-
-        /** The quarter turns that take a prefab's own +z to this frame's ahead. */
-        int quarters() {
-            return quarters(fx, fz);
-        }
-
-        static int quarters(double x, double z) {
-            return Math.abs(z) >= Math.abs(x) ? z >= 0 ? 0 : 2 : x >= 0 ? 1 : 3;
-        }
-
-        Frame square() {
-            int q = quarters();
-            return new Frame(x, z, q == 1 ? 1 : q == 3 ? -1 : 0, q == 0 ? 1 : q == 2 ? -1 : 0);
+        @Override
+        public void put(String prefab, int x, int y, int z, int quarters) {
+            BlockSelection before = Ground.put(w, prefab, x, y, z, quarters);
+            if (before != null) d.before.add(before);
         }
     }
 
-    /** Dresses the whole road of a new land; gives how many things were set. */
-    static int road(Realm r) {
-        Trail t = r.trail;
-        int[] n = new int[1];
-        for (int leg = 0; leg < t.legs.size(); leg++) {
-            int k = leg;
-            for (int[] p : t.beside(leg, r.def.lampEvery(), r.def.lampAside())) light(r, n, r.def.lamps().get(k++ % r.def.lamps().size()), p);
-        }
-        gate(r, n);
-        for (int i = 1; i < t.stops.size(); i++) clearing(r, i, n);
-        return n[0];
+    /**
+     * Dresses clearing i for a stop and says where everything is. kind: "gate", "fight", "elite", "mini", "boss", "fork",
+     * "place", "event", "trader", "shrine" or "camp" (any case); id: a place's or an event's, and for a fork how many ways
+     * it has ("2" to "4"); doing: what the enemies are at ("asleep", "eating", "sharpening", "watching") or null; foes: one
+     * entry a body, its width first. A fork stands at clearing i's way out, where the ways to i + 1 part, and leaves what
+     * stands at i alone; what the band chooses is then dressed at i + 1. Dressing a clearing again undoes what stood there.
+     * With it comes what says from the clearing before what waits here: a mark at that one's way out, and something tall.
+     */
+    static CompletableFuture<Site> dress(Realm realm, int i, String kind, String id, String doing, List<double[]> foes) {
+        String k = kind.toLowerCase(Locale.ROOT);
+        boolean fork = k.equals("fork");
+        return realm.ready(fork ? i + 1 : i).thenComposeAsync(v -> {
+            Map<Integer, Dressed> of = DONE.computeIfAbsent(realm, q -> new HashMap<>());
+            int key = fork ? -1 - i : i;
+            Dressed old = of.remove(key), now = new Dressed();
+            if (old != null) undo(realm, old);
+            of.put(key, now);
+            String which = fork && id == null ? realm.land().equals(Lands.keys().getFirst()) ? "2" : "3" : id;
+            Lights lights = realm.lights;
+            int next = fork ? i + 1 : i;
+            if (fork) lights.fork(next, Integer.parseInt(which));
+            boolean lit = lights.led ? lights.lit(next) : i > 0;
+            Standing s = new Standing(new Cells(realm.world()), new Hands(realm.world(), now), realm.trail, realm.def, realm.seed(), i, k, which, doing, lit);
+            CompletableFuture<Site> made = new CompletableFuture<>();
+            run(realm.world(), s::step, () -> {
+                now.site = s.done(lights, foes == null ? List.of() : foes);
+                now.top = s.top();
+                now.mine.addAll(s.mine());
+                show(realm, lights.led || i == 0 ? lights.next() : next, lights.led ? lights.taken() : -1);
+                made.complete(now.site);
+            }, made);
+            return made;
+        }, realm.world());
     }
 
-    private static void light(Realm r, int[] n, String what, int[] p) {
-        set(r, n, what, p[0], p[1], Frame.quarters(p[2], p[3]));
+    private static void undo(Realm r, Dressed d) {
+        while (!d.before.isEmpty()) d.before.pollLast().placeNoReturn(r.world(), new Vector3i(), r.world().getEntityStore().getStore());
+        if (d.after != null) d.after.run();
+        for (long c : d.mine) r.trail.ours(c, false);
+        Store<EntityStore> store = r.world().getEntityStore().getStore();
+        for (Ref<EntityStore> c : d.captions) if (c.isValid()) store.removeEntity(c, RemoveReason.REMOVE);
     }
 
-    /** A prefab (a path with slashes) or a single block, on the ground at a column. */
-    private static void set(Realm r, int[] n, String what, int x, int z, int quarters) {
-        int y = r.trail.floor(x, z);
-        if (y == LandMap.NONE) return;
-        World w = r.world();
-        if (what.contains("/")) {
-            if (Ground.put(w, what, x, y, z, quarters) != null) n[0]++;
-            return;
+    /** Takes away what stands at clearing i: it is as it was before it was dressed. */
+    static CompletableFuture<Void> clear(Realm realm, int i) {
+        return CompletableFuture.runAsync(() -> {
+            Dressed old = DONE.getOrDefault(realm, Map.of()).remove(i);
+            if (old != null) undo(realm, old);
+        }, realm.world());
+    }
+
+    private static Dressed of(Realm r, Site site) {
+        for (Dressed d : DONE.getOrDefault(r, Map.of()).values()) if (d.site == site) return d;
+        return null;
+    }
+
+    /** Does small steps, a share a tick, for as long as there are any; then the rest. */
+    private static void run(World w, BooleanSupplier step, Runnable then, CompletableFuture<?> made) {
+        long end = System.nanoTime() + SHARE;
+        try {
+            while (step.getAsBoolean()) {
+                if (System.nanoTime() > end) {
+                    Compat.after(w, () -> run(w, step, then, made), 1);
+                    return;
+                }
+            }
+            then.run();
+        } catch (RuntimeException e) {
+            Quiet.once("dressing a site", e);
+            made.completeExceptionally(e);
         }
-        BlockSelection s = new BlockSelection();
-        Ground.block(s, what, x, y + 1, z, quarters);
-        if (s.getBlockCount() == 0) return;
+    }
+
+    // ---- the lights: what is next
+
+    /**
+     * Clearing i is what waits next. The way there opens (nothing stands in its mouth any more), the lamps along it burn, and
+     * so does what stands at it and over it; every other way goes dark, those behind open, those beyond shut. way: -1, or at
+     * a fork the way taken (0 the leftmost, as site.ways()): the others go dark and shut. i -1: all is dark. Touches only
+     * what changes. Until this is called for the first time, whatever was dressed last is next.
+     */
+    static CompletableFuture<Void> next(Realm realm, int i, int way) {
+        realm.lights.led = true;
+        return show(realm, i, way);
+    }
+
+    private static CompletableFuture<Void> show(Realm realm, int i, int way) {
+        return CompletableFuture.runAsync(() -> {
+            Patch p = realm.lights.next(new Cells(realm.world()), i, way);
+            if (!p.isEmpty()) light(realm, p);
+        }, realm.world()).whenComplete((v, ex) -> {
+            if (ex != null) Quiet.once("the lights of a land", ex);
+        });
+    }
+
+    /** Writes what the lights change; a lamp taller than a cell is written whole. */
+    private static void light(Realm realm, Patch p) {
+        BlockSelection s = Ground.cells(p);
         s.tryFixFiller(true);
-        s.place(null, w, null, null);
-        n[0]++;
+        s.placeNoReturn(realm.world(), new Vector3i(), realm.world().getEntityStore().getStore());
     }
 
-    private static String pick(Realm r, List<String> of, int salt) {
-        return of.get((int) (Noise.cell(r.seed(), salt, 77) * of.size()));
+    /** Where the light over clearing i hangs, or the head of whatever is raised there; null until clearing i is dressed, and where its mast stands on a hill on the way instead of over it. */
+    static Vector3d tall(Realm realm, int i) {
+        Dressed d = DONE.getOrDefault(realm, Map.of()).get(i);
+        if (d == null || d.top == null) return null;
+        LandMap.Spot s = realm.trail.stops.get(i);
+        return Math.hypot(d.top[0] - s.x(), d.top[2] - s.z()) > realm.trail.half(i) + 10 ? null : new Vector3d(d.top[0], d.top[1], d.top[2]);
     }
 
-    /** The gate: a horseshoe of standing stones, tallest where the road leaves between them, lanterns at their feet. */
-    private static void gate(Realm r, int[] n) {
-        Clearing g = r.clearings().getFirst();
-        int[] m = r.trail.mouth(0);
-        Frame out = Frame.of(m[0], m[1], g.yawOut()), all = Frame.of(r.trail.stops.getFirst().x(), r.trail.stops.getFirst().z(), g.yawOut());
-        put(r, n, out, r.def.gate().getFirst(), -6, 1, 0);
-        put(r, n, out, r.def.gate().getLast(), 6, 1, 0);
-        put(r, n, out, r.def.lantern(), -3, -1, 0);
-        put(r, n, out, r.def.lantern(), 3, -1, 0);
-        double[] angles = {55, -55, 92, -92, 128, -128, 164, -164};
-        for (int k = 0; k < angles.length; k++) {
-            double a = Math.toRadians(angles[k]), far = Trail.FLOOR + 0.5;
-            put(r, n, all, k < 2 ? pick(r, r.def.stones(), k) : r.def.small().get((k + 3) % r.def.small().size()), Math.sin(a) * far, Math.cos(a) * far, k);
-        }
+    /** The lamps along the way to clearing i and what shuts its mouth (Dresser.way). Gives how many lamps. */
+    static int leg(Realm r, int i) {
+        World w = r.world();
+        int n = Standing.way(new Cells(w), new Hands(w, new Dressed()), r.trail, r.def, r.seed(), i).way(r.lights, i);      // a way is never undone
+        Patch p = r.lights.now(new Cells(w));
+        if (!p.isEmpty()) light(r, p);
+        return n;
     }
 
-    /** Sets a thing at a place of a frame, and where it would stand on the road, as much farther off as it must. */
-    private static void put(Realm r, int[] n, Frame f, String what, double right, double ahead, int turn) {
-        int q = f.quarters() + turn;
-        for (int k = 0; k <= 9; k++) {
-            int[] p = right == 0 ? f.at(0, ahead + k) : f.at(right + Math.signum(right) * k, ahead);
-            if (k < 9 && onRoad(r, what.contains("/") ? Ground.feet(what, q) : new int[][]{{0, 0}}, p)) continue;
-            if (k < 9) set(r, n, what, p[0], p[1], q);
-            return;
-        }
+    // ---- the ways of a fork, and what was used
+
+    /** Puts the signpost's word over way n of a fork and the mark of what is up there at its mouth. kind: "fight", "elite", "place", "event", "trader" or "shrine" (any case). */
+    static void way(Realm r, Site site, int n, String sign, String mouth, String kind) {
+        r.world().execute(() -> {
+            Dressed d = of(r, site);
+            if (d == null || n < 0 || n >= site.ways().size()) return;
+            Spot at = site.ways().get(n);
+            Dresser m = Standing.mouth(new Cells(r.world()), new Hands(r.world(), d), r.trail, r.def, r.seed(), site, n, kind.toLowerCase(Locale.ROOT));
+            run(r.world(), () -> {
+                if (m.work.isEmpty()) return false;
+                m.work.poll().run();
+                return true;
+            }, () -> {
+                d.mine.addAll(m.mine);
+                for (Map.Entry<Integer, Dressed> e : DONE.getOrDefault(r, Map.of()).entrySet()) if (e.getValue() == d) for (Lights.Switch l : m.lamps) r.lights.fork(-e.getKey(), n, l);
+                Patch p = r.lights.now(new Cells(r.world()));
+                if (!p.isEmpty()) light(r, p);
+                Ref<EntityStore> c = Caption.set(r.world(), new Vector3d(at.at().x, at.at().y + 2.7, at.at().z), sign);
+                if (c != null) d.captions.add(c);
+            }, new CompletableFuture<>());
+        });
     }
 
-    private static boolean onRoad(Realm r, int[][] feet, int[] p) {
-        for (int[] c : feet) if (r.trodden(p[0] + c[0], p[1] + c[1])) return true;
-        return false;
-    }
-
-    private static final String TENT = "Monuments/Incidental/Softwood/Tent/Incidental_Softwood_00", LOG = "Trees/Logs/Oak/Moss/Logs_Oak_Moss_001",
-            RED = "Trees/Logs/Oak/Mushroom_Cap_Red/Logs_Oak_Mushroom_Cap_Red_00", TRORK = "Npc/Trork/Tent/Trork_Tent_001",
-            BONFIRE = "Npc/Trork/Bonfire/Trork_Bonfire_Trork_Bonfire_001", FIRE = "Furniture_Crude_Brazier";
-
-    /** A stone where the road goes on, and one of five scenes. */
-    private static void clearing(Realm r, int i, int[] n) {
-        Clearing c = r.clearings().get(i);
-        LandMap.Spot s = r.trail.stops.get(i);
-        boolean last = i == r.trail.stops.size() - 1;
-        if (!last) {
-            int[] m = r.trail.mouth(i);
-            Frame out = Frame.of(m[0], m[1], c.yawOut());
-            put(r, n, out, pick(r, r.def.stones(), 10 + i), 5, 0, 0);
-            put(r, n, out, r.def.lantern(), 3, -2, 0);
-        }
-        Frame f = bay(r, i).square();
-        switch (last ? 9 : i % 4) {
-            case 1 -> {
-                put(r, n, f, LOG, -5, 5, 0);
-                put(r, n, f, RED + 1, 4, 7, 1);
-                put(r, n, f, RED + 3, -1, 7, 0);
+    /** Shows that a thing was used: a chest open, a seam broken, a notice torn, a pot on the fire. state: one of the block's own states. */
+    static void changed(Realm r, Site site, String id, String state) {
+        r.world().execute(() -> {
+            Spot s = site.things().containsKey(id) ? site.things().get(id) : site.stations().get(id);
+            if (s == null || s.block() == null) return;
+            int x = s.block().x, y = s.block().y, z = s.block().z;
+            Cells c = new Cells(r.world());
+            int was = c.id(x, y, z);
+            BlockType now = was <= 0 ? null : BlockType.getAssetMap().getAsset(was).getBlockForState(state);
+            if (now == null) {
+                Quiet.note(Cells.name(was) + " has no state " + state);
+                return;
             }
-            case 2 -> {
-                put(r, n, f, TENT + 1, -5, 8, 0);
-                put(r, n, f, TENT + 3, 5, 8, 0);
-                put(r, n, f, FIRE, 0, 5, 0);
-                put(r, n, f, LOG, 0, 8, 0);
-            }
-            case 3 -> {
-                for (int k = 0; k < 5; k++) put(r, n, f, r.def.small().get(k % r.def.small().size()), Math.sin((k - 2) * 0.62) * 7.5, Math.cos((k - 2) * 0.62) * 7.5, k);
-            }
-            case 0 -> {
-                put(r, n, f, TRORK, 4, 9, 0);
-                put(r, n, f, BONFIRE, -4, 6, 0);
-            }
-            default -> {
-                for (int k = 0; k < 8; k++) put(r, n, f, k % 2 == 0 ? pick(r, r.def.stones(), 30 + k) : r.def.small().get(k % r.def.small().size()),
-                        Math.sin(k * Math.PI / 4 + 0.39) * 8.5, Math.cos(k * Math.PI / 4 + 0.39) * 8.5, k);
-                put(r, n, f, FIRE, 0, 1, 0);
-            }
-        }
-    }
-
-    /** The side of a clearing the road leaves free: ahead goes from its middle away from where one comes in and goes out. */
-    static Frame bay(Realm r, int i) {
-        LandMap.Spot s = r.trail.stops.get(i);
-        int[] in = i == 0 ? r.trail.mouth(0) : r.trail.entry(i), out = i == r.trail.stops.size() - 1 ? in : r.trail.mouth(i);
-        double ax = in[0] - s.x(), az = in[1] - s.z(), bx = out[0] - s.x(), bz = out[1] - s.z(), la = Math.hypot(ax, az), lb = Math.hypot(bx, bz);
-        double x = -(ax / la + bx / lb), z = -(az / la + bz / lb), l = Math.hypot(x, z);
-        return l < 0.35 ? new Frame(s.x(), s.z(), -az / la, ax / la) : new Frame(s.x(), s.z(), x / l, z / l);
+            BlockSelection b = new BlockSelection();
+            Holder<ChunkStore> own = now.getBlockEntity();
+            b.addBlockAtWorldPos(x, y, z, BlockType.getAssetMap().getIndex(now.getId()), c.turned(x, y, z), 0, 0, own == null ? null : own.clone());
+            b.tryFixFiller(true);
+            BlockSelection before = b.place(null, r.world(), null, null);
+            Dressed d = of(r, site);
+            if (d != null) d.before.add(before);
+        });
     }
 }

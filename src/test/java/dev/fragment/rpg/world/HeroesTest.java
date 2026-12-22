@@ -105,6 +105,8 @@ class HeroesTest {
                 JsonObject p = e.getAsJsonObject(), skin = p.getAsJsonObject("skin");
                 String name = p.get("name").getAsString(), tone = skin.get("bodyCharacteristic").getAsString().split("\\.")[1];
                 made.add(Heroes.role(name) + ".json");
+                int age = p.get("age").getAsInt();
+                assertTrue(age >= 21 && age <= 35, name + " is " + age + ": grown people, on the younger side (Angel, Dec 21)");
                 JsonObject model = json(MODELS.resolve(Heroes.role(name) + ".json")), role = json(ROLES.resolve(Heroes.role(name) + ".json"));
                 assertEquals("Rpg_Hero", model.get("Parent").getAsString());
                 assertEquals(tone, model.get("GradientId").getAsString(), name + "'s skin");
@@ -116,6 +118,7 @@ class HeroesTest {
                     boolean toned = Set.of("face", "ears", "mouth").contains(s.getKey());
                     want.add(piece(pieces, s.getKey() + " " + s.getValue().getAsString() + (toned ? "." + tone : "")));
                 }
+                if (p.has("also")) for (JsonElement a : p.getAsJsonArray("also")) want.add(piece(pieces, a.getAsString()));
                 if (p.has("armour")) for (JsonElement a : p.getAsJsonArray("armour")) want.add(piece(pieces, "armour " + a.getAsString()));
                 if (p.has("back")) want.add(piece(pieces, "back " + p.get("back").getAsString()));
                 if (p.has("ours")) for (JsonElement o : p.getAsJsonArray("ours")) {
@@ -169,7 +172,7 @@ class HeroesTest {
                 if (f.equals("Model")) models.add(path);
             }
         }
-        assertEquals(4, models.size(), "two hats, a quiver and a shield: " + models);
+        assertEquals(3, models.size(), "a hat, a quiver and a shield: " + models);
         for (String m : models) {
             JsonObject root = json(Path.of("assets/Common", m)).getAsJsonArray("nodes").get(0).getAsJsonObject();
             assertTrue(Set.of("Head", "Chest", "L-Attachment").contains(root.get("name").getAsString()), m);

@@ -77,10 +77,12 @@ public final class Param {
 
     /** A field of a skill as u uses it: the skill's own value changed by u's modifiers on it. */
     public static double sparam(Unit u, Skill s, String field) {
+        if (s.grown()) return field(s, field);          // (GROWTH) its hero's cards are folded into the move already
         return combine(field(s, field), of(u, keys(s, field)));
     }
 
     public static double[] sparts(Unit u, Skill s, String field) {
+        if (s.grown()) return new double[]{field(s, field), 1.0};       // (GROWTH)
         return parts(field(s, field), of(u, keys(s, field)));
     }
 

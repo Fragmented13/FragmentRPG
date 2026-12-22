@@ -318,3 +318,15 @@ Read or fetched on Dec 16, 2026. Sources for single facts are linked where the f
 - Versions and licences: each pick's own repository, Maven Central for ArchUnit, PIT and JaCoCo, PyPI for icepool and Hypothesis, the [OBS download page](https://obsproject.com/download)
 - GitHub Actions' allowance: [GitHub's billing docs](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
 - The seven research reports, with about 180 further links, are kept with the downloads outside the repository. Any of them can be turned into a tab on request.
+
+## Finding the way, and short texts (Dec 22)
+
+What waits for a player must be said by several things at once, and a prompt on the screen is read up to about eight words. Both answer faults of the game as played on Dec 21: the night’s camp was walked past, and the descriptions said too little or too much.
+
+| What was found | What it changes here |
+| --- | --- |
+| In a [tested forest level](https://press-start.gla.ac.uk/press-start/article/download/129/92/846) nobody reached the goal while each cue stood there once. With chimney smoke, lit windows, an open door and every other house dark, nine of ten did. | What comes next has at least four cues: something tall over the trees, a lit path, the band walking there, a sound that grows, and a line on the screen. |
+| In the same test a fire meant to keep people away drew them in. | A warm, golden, tall light means “this is next” and stands nowhere else in a land. Danger is lit cold. |
+| A tall [landmark](https://www.slideshare.net/slideshow/dshaverinvisibleintuitiondirectorscutpptx/258716962) seen from many places is a goal; the wrong way must look closed and say why. | A clearing that is not open yet is dark, with mist in its mouth. Past a waiting step the road is shut. |
+| The maker of a loved strategy game puts [at most eight words](https://gamedeveloper.com/design/gdc-2012-10-tutorial-tips-from-i-plants-vs-zombies-i-creator-george-fan) on the screen at a time; the maker of two loved card games [repeats it](https://mobilegamer.biz/second-dinners-ben-brode-reveals-marvel-snaps-recipe-for-success-literally/), with averages of 9 and 11 words. | Prompts have eight words at most. A move’s first sentence says what it does with its number, in about twelve; the whole text stays under 28. |
+| The same maker renamed a retreat from a loss to an escape. | A lost fight reads “Carried back to the fire”, not “Defeat”. |

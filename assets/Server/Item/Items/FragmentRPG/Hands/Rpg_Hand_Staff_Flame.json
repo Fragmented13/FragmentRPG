@@ -1,0 +1,33 @@
+{
+ "TranslationProperties": {
+  "Name": "fragmentrpg.item.hand.name"
+ },
+ "Quality": "Common",
+ "MaxStack": 1,
+ "Icon": "Icons/ItemsGenerated/Weapon_Staff_Crystal_Flame.png",
+ "Model": "Items/Weapons/Staff/Crystal_Flame.blockymodel",
+ "Texture": "Items/Weapons/Staff/Crystal_Flame_Texture.png",
+ "PlayerAnimationsId": "Staff",
+ "Particles": [
+  {
+   "SystemId": "Torch_Fire",
+   "TargetNodeName": "Attachment_Spin1",
+   "Scale": 0.2
+  },
+  {
+   "SystemId": "Torch_Fire",
+   "TargetNodeName": "Attachment_Spin2",
+   "Scale": 0.2
+  },
+  {
+   "SystemId": "Torch_Fire",
+   "TargetNodeName": "Attachment_Spin3",
+   "Scale": 0.2
+  },
+  {
+   "SystemId": "Torch_Fire",
+   "TargetNodeName": "Attachment_Spin4",
+   "Scale": 0.2
+  }
+ ]
+}

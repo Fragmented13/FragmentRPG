@@ -1,0 +1,41 @@
+{
+ "Volume": -8.2,
+ "AudioCategory": "AudioCat_Rpg_Interface",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Coin_1.ogg",
+    "Sounds/FragmentRPG/Coin_2.ogg",
+    "Sounds/FragmentRPG/Coin_3.ogg",
+    "Sounds/FragmentRPG/Coin_4.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.8,
+    "MaxVolume": 0.8,
+    "MinPitch": -0.7,
+    "MaxPitch": 0.7
+   },
+   "RoundRobinHistorySize": 2
+  },
+  {
+   "Files": [
+    "Sounds/Blocks/Coins/Coins_Hit_01.ogg",
+    "Sounds/Blocks/Coins/Coins_Hit_02.ogg",
+    "Sounds/Blocks/Coins/Coins_Hit_03.ogg",
+    "Sounds/Blocks/Coins/Coins_Hit_04.ogg",
+    "Sounds/Blocks/Coins/Coins_Hit_05.ogg"
+   ],
+   "Volume": -7.4,
+   "RandomSettings": {
+    "MinVolume": -0.8,
+    "MaxVolume": 0.8,
+    "MinPitch": -0.7,
+    "MaxPitch": 0.7
+   },
+   "RoundRobinHistorySize": 3
+  }
+ ]
+}

@@ -48,10 +48,10 @@ class LookTest {
             for (Map.Entry<String, JsonElement> move : unit.getValue().getAsJsonObject().entrySet()) {
                 assertTrue(moves.contains(move.getKey()), unit.getKey() + " has no move named " + move.getKey());
                 String shown = move.getValue().getAsString();
-                // what it shows must have its picture and its baked words: a renamed move is renamed to look right
+                // what it shows must have its picture: a renamed move is renamed to look right (its name is live text since Dec 22)
                 String key = look.moveKey(shown);
                 assertNotNull(key, "the shown name " + shown + " has no key in look.json kit.moves");
-                assertTrue(kit.has("Skill_" + key) && kit.has("Caps_" + key), "the kit has no picture or no words for " + shown);
+                assertTrue(kit.has("Skill_" + key) && kit.has("Mini_" + key), "the kit has no picture for " + shown);
                 seen++;
             }
         }
@@ -94,6 +94,10 @@ class LookTest {
                 for (UnitDef.Move m : d.ai) moves.add(m.skill.name);
                 for (UnitDef.Learn l : d.kit) moves.add(l.skill.name);
                 if (d.sig != null) moves.add(d.sig.name);
+            }
+            if (LandsTest.creatures().containsKey(unit.getKey())) {     // one of the three lands' (rules/content/foes.json)
+                kinds++;
+                moves.addAll(LandsTest.creatures().get(unit.getKey()));
             }
             assertTrue(kinds > 0, "look.json lands names a unit the rules do not have: " + unit.getKey());
             for (Map.Entry<String, JsonElement> move : unit.getValue().getAsJsonObject().entrySet()) {
@@ -337,7 +341,7 @@ class LookTest {
             assertTrue(java.nio.file.Files.exists(file), e.getKey() + " wears " + model + ", which the pack does not have");
             JsonObject m = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(file)).getAsJsonObject();
             assertEquals(u.get("role").getAsString(), m.get("Parent").getAsString(), model + " is a child of its creature's own model");
-            assertEquals(model, look.modelOf(u.get("role").getAsString()), "a check that spawns the role dresses it too");
+            assertEquals(model, look.dressed(u.get("role").getAsString()).model(), "a check that spawns the role dresses it too");
             for (Map.Entry<String, JsonElement> set : m.getAsJsonObject("AnimationSets").entrySet()) {
                 for (JsonElement a : set.getValue().getAsJsonObject().getAsJsonArray("Animations")) {
                     String path = a.getAsJsonObject().get("Animation").getAsString();

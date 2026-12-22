@@ -1,0 +1,14 @@
+{
+ "Volume": -16.1,
+ "AudioCategory": "AudioCat_Rpg_Interface",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Sleep_1.ogg"
+   ]
+  }
+ ]
+}

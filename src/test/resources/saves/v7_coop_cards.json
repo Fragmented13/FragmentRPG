@@ -1,0 +1,503 @@
+{
+  "seed": "1",
+  "coop": true,
+  "stage": 21,
+  "road": {
+    "run": {
+      "v": 7,
+      "heroes": [
+        "Tank",
+        "Warrior",
+        "Mage",
+        "Healer"
+      ],
+      "allies": [],
+      "failsAllowed": 2,
+      "rng": "-7676203608090984954",
+      "level": 12,
+      "index": 20,
+      "fails": 0,
+      "minutes": 73.165,
+      "lostAt": [],
+      "over": false,
+      "begun": false,
+      "resting": true,
+      "rested": true,
+      "offered": [
+        "shrine",
+        "plain"
+      ],
+      "door": "shrine",
+      "spent": 0,
+      "dice": 1,
+      "breathed": false,
+      "supplies": {
+        "potions": 5,
+        "food": 4,
+        "bought": 17,
+        "kept": {}
+      },
+      "camps": 5,
+      "camped": true,
+      "tally": {
+        "counts": {
+          "camps": 8,
+          "breathers": 2,
+          "wentOn": 10,
+          "food": 8,
+          "diceGained": 6,
+          "diceSpent": 5,
+          "ambushes": 0,
+          "affixes": 9
+        },
+        "doors": {
+          "plain": 7,
+          "elite": 4,
+          "treasure": 4,
+          "trap": 3,
+          "shrine": 2
+        },
+        "powers": {
+          "Grit": 9,
+          "Onrush": 14,
+          "Draw Deep": 7,
+          "Daybreak": 10
+        },
+        "styles": {
+          "fire": 0,
+          "ice": 0,
+          "berserker": 0,
+          "crusader": 0,
+          "dawn": 0,
+          "seer": 0,
+          "warden": 0,
+          "juggernaut": 0
+        }
+      },
+      "party": [
+        {
+          "class": "Tank",
+          "hp": 162,
+          "carry": [
+            55,
+            2,
+            2,
+            1
+          ],
+          "kit": [
+            "Strike",
+            "Shield Bash",
+            "Hold the Line",
+            "Bulwark",
+            "Slam"
+          ]
+        },
+        {
+          "class": "Warrior",
+          "hp": 102,
+          "carry": [
+            40,
+            3,
+            2,
+            2
+          ],
+          "kit": [
+            "Strike",
+            "Heavy Blow",
+            "Cleave",
+            "Shatter",
+            "Sunder"
+          ]
+        },
+        {
+          "class": "Mage",
+          "hp": 72,
+          "carry": [
+            35,
+            2,
+            2,
+            1
+          ],
+          "kit": [
+            "Strike",
+            "Frost Bolt",
+            "Black Hole",
+            "Lava Wave",
+            "Earth Armor"
+          ]
+        },
+        {
+          "class": "Healer",
+          "hp": 90,
+          "carry": [
+            35,
+            1,
+            2,
+            1
+          ],
+          "kit": [
+            "Strike",
+            "Mend",
+            "Smite",
+            "Sanctuary",
+            "Ward"
+          ]
+        }
+      ],
+      "started": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "asks": [],
+      "offers": [],
+      "checkpoint": {
+        "index": 18,
+        "level": 11,
+        "health": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "carry": [
+          [
+            50,
+            2,
+            2,
+            1
+          ],
+          [
+            20,
+            3,
+            2,
+            1
+          ],
+          [
+            100,
+            2,
+            2,
+            1
+          ],
+          [
+            80,
+            1,
+            2,
+            1
+          ]
+        ],
+        "kits": [
+          [
+            "Strike",
+            "Shield Bash",
+            "Hold the Line",
+            "Bulwark",
+            "Slam"
+          ],
+          [
+            "Strike",
+            "Heavy Blow",
+            "Cleave",
+            "Shatter",
+            "Sunder"
+          ],
+          [
+            "Strike",
+            "Frost Bolt",
+            "Black Hole",
+            "Lava Wave",
+            "Earth Armor"
+          ],
+          [
+            "Strike",
+            "Mend",
+            "Smite",
+            "Sanctuary",
+            "Ward"
+          ]
+        ],
+        "potions": 5,
+        "food": 4,
+        "dice": 0,
+        "breathed": false,
+        "styles": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "camps": 4,
+        "kept": {},
+        "cards": {
+          "cards": {
+            "0": [
+              {
+                "id": "Watchman",
+                "rank": 2
+              },
+              {
+                "id": "Stubborn",
+                "rank": 2
+              },
+              {
+                "id": "Shield Slam",
+                "rank": 1
+              }
+            ],
+            "1": [
+              {
+                "id": "Heavy Hand",
+                "rank": 3
+              },
+              {
+                "id": "Keen Edge",
+                "rank": 1
+              },
+              {
+                "id": "Wide Swing",
+                "rank": 1
+              }
+            ],
+            "2": [
+              {
+                "id": "Long Glow",
+                "rank": 1
+              },
+              {
+                "id": "Frostbite",
+                "rank": 1
+              },
+              {
+                "id": "Spark Tap",
+                "rank": 1
+              },
+              {
+                "id": "Scorch",
+                "rank": 1
+              },
+              {
+                "id": "Kindle",
+                "rank": 1
+              }
+            ],
+            "3": [
+              {
+                "id": "Greater Mend",
+                "rank": 3
+              },
+              {
+                "id": "Kindly Light",
+                "rank": 2
+              }
+            ]
+          },
+          "knotWait": {
+            "1": 0
+          },
+          "evos": {
+            "0": [],
+            "1": [
+              "Quake Blow"
+            ],
+            "2": [],
+            "3": [
+              "Green Mend"
+            ]
+          },
+          "deeds": {
+            "0": {
+              "kills:Shield Bash": 5,
+              "kills:Slam": 2
+            },
+            "1": {
+              "kills:Heavy Blow": 11,
+              "kills:Strike": 4,
+              "kills:Execute": 4,
+              "buffets": 11,
+              "chill_kills": 2,
+              "kills:Cleave": 3,
+              "kills:Shatter": 1
+            },
+            "2": {
+              "kills:Fireball": 8,
+              "kills:Inferno": 6,
+              "kills:Explosion": 2,
+              "kills:Frost Bolt": 1,
+              "kills:Lava Wave": 1
+            },
+            "3": {
+              "chill_kills": 3,
+              "kills:Smite": 8,
+              "undead_smites": 5,
+              "kills:Strike": 2
+            }
+          }
+        }
+      },
+      "cards": {
+        "cards": {
+          "0": [
+            {
+              "id": "Watchman",
+              "rank": 2
+            },
+            {
+              "id": "Stubborn",
+              "rank": 3
+            },
+            {
+              "id": "Shield Slam",
+              "rank": 1
+            }
+          ],
+          "1": [
+            {
+              "id": "Heavy Hand",
+              "rank": 3
+            },
+            {
+              "id": "Keen Edge",
+              "rank": 1
+            },
+            {
+              "id": "Wide Swing",
+              "rank": 2
+            }
+          ],
+          "2": [
+            {
+              "id": "Long Glow",
+              "rank": 1
+            },
+            {
+              "id": "Frostbite",
+              "rank": 1
+            },
+            {
+              "id": "Spark Tap",
+              "rank": 1
+            },
+            {
+              "id": "Scorch",
+              "rank": 1
+            },
+            {
+              "id": "Kindle",
+              "rank": 1
+            },
+            {
+              "id": "Deep Well",
+              "rank": 1
+            }
+          ],
+          "3": [
+            {
+              "id": "Greater Mend",
+              "rank": 3
+            },
+            {
+              "id": "Kindly Light",
+              "rank": 3
+            }
+          ]
+        },
+        "knotWait": {
+          "1": 1,
+          "2": 0
+        },
+        "evos": {
+          "0": [],
+          "1": [
+            "Quake Blow"
+          ],
+          "2": [],
+          "3": [
+            "Green Mend"
+          ]
+        },
+        "deeds": {
+          "0": {
+            "kills:Shield Bash": 6,
+            "kills:Slam": 4
+          },
+          "1": {
+            "kills:Heavy Blow": 13,
+            "kills:Strike": 5,
+            "kills:Execute": 4,
+            "buffets": 12,
+            "chill_kills": 2,
+            "kills:Cleave": 3,
+            "kills:Shatter": 1
+          },
+          "2": {
+            "kills:Fireball": 8,
+            "kills:Inferno": 7,
+            "kills:Explosion": 2,
+            "kills:Frost Bolt": 1,
+            "kills:Lava Wave": 1
+          },
+          "3": {
+            "chill_kills": 3,
+            "kills:Smite": 9,
+            "undead_smites": 5,
+            "kills:Strike": 2
+          }
+        }
+      },
+      "cardOffers": [
+        {
+          "seat": 0,
+          "level": 12,
+          "slots": [
+            "Shield Slam",
+            "Stubborn",
+            "Buckler"
+          ],
+          "taken": "Stubborn"
+        },
+        {
+          "seat": 1,
+          "level": 12,
+          "slots": [
+            "Keen Edge",
+            "Grudge",
+            "Wide Swing"
+          ],
+          "taken": "Wide Swing"
+        },
+        {
+          "seat": 2,
+          "level": 12,
+          "slots": [
+            "Kindle",
+            "Deep Well",
+            "Cinder Trail"
+          ],
+          "taken": "Deep Well"
+        },
+        {
+          "seat": 3,
+          "level": 12,
+          "slots": [
+            "Kindly Light",
+            "Long Dawn",
+            "Watchful"
+          ],
+          "taken": "Kindly Light"
+        }
+      ],
+      "evolving": []
+    },
+    "step": "CARDS",
+    "doors": [
+      "SHRINE",
+      "PLAIN"
+    ],
+    "taken": "SHRINE",
+    "news": [],
+    "level": 12,
+    "drinksNext": true,
+    "styleAfterCamp": false
+  }
+}

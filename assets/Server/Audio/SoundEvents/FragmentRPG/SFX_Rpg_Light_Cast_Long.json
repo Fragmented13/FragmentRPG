@@ -1,0 +1,14 @@
+{
+ "Volume": -13.0,
+ "AudioCategory": "AudioCat_Rpg_Spells",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Light_Cast_Long_1.ogg"
+   ]
+  }
+ ]
+}

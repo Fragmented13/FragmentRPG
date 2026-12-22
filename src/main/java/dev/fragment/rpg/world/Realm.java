@@ -23,7 +23,6 @@ import com.hypixel.hytale.server.core.universe.world.storage.GetChunkFlags;
 import com.hypixel.hytale.server.core.util.EventTitleUtil;
 import dev.fragment.rpg.land.Corridor;
 import dev.fragment.rpg.land.LandMap;
-import dev.fragment.rpg.land.RoadFinder;
 import dev.fragment.rpg.land.Trail;
 import org.joml.Vector3d;
 
@@ -45,9 +44,12 @@ import java.util.function.Consumer;
  * be called from anywhere). The same land and seed give the same road.
  */
 final class Realm {
-    /** The gate, ten stops... the first cut's road, as the proof walked it; fourteen follow with the camps. */
-    static final int CLEARINGS = 11;
-    static final double NEAR = 40, FAR = 70;
+    /**
+     * What a player waits for: NEAR blocks of the land, a road of FIRST clearings found in them, and STAND of those built.
+     * The rest of the land is made while they set out, and the road is then searched again from the last one built, or
+     * from one after it, on all of it.
+     */
+    static final int NEAR = 256, FIRST = 4, STAND = 3;
     /** How many seeds are tried before a land is given up. */
     static final int TRIES = 4;
 
@@ -67,35 +69,39 @@ final class Realm {
     final Lands.Def def;
     private final long seed;
     private final World world;
-    final Trail trail;
-    private final List<Clearing> clearings;
-    private final boolean[] trodden;
-    /** The land seen from its road, for whoever leaves it. */
-    final Corridor corridor;
+    /** The road as far as it is known: a longer one takes its place once, on the land's thread. */
+    volatile Trail trail;
+    /** Read by anybody: grows once, when the rest of the road is found. */
+    private volatile List<Clearing> clearings = List.of();
+    private final List<CompletableFuture<Void>> stands = new ArrayList<>();
+    /** The land seen from its road, for whoever leaves it; made anew when the road has grown. */
+    volatile Corridor corridor;
+    /** Which way is open and lit (Sites.next); on the land's thread. */
+    final Lights lights;
+    /** Only shown (/rpg walk): no journey says what is next, so the walker's own steps do. */
+    volatile boolean shown;
 
     private Realm(Lands.Def def, long seed, World world, Trail trail) {
         this.def = def;
         this.seed = seed;
         this.world = world;
         this.trail = trail;
-        List<Clearing> c = new ArrayList<>();
-        for (int i = 0; i < trail.stops.size(); i++) {
-            LandMap.Spot s = trail.stops.get(i);
-            Vector3d middle = new Vector3d(s.x() + 0.5, s.y() + 1, s.z() + 0.5);
-            int[] in = i == 0 ? null : trail.entry(i), out = i == trail.stops.size() - 1 ? null : trail.mouth(i);
-            float yawIn = in == null ? 0 : yaw(s.x() - in[0], s.z() - in[1]), yawOut = out == null ? yawIn : yaw(out[0] - s.x(), out[1] - s.z());
-            c.add(new Clearing(i, middle, in == null ? yawOut : yawIn, yawOut, Trail.FLOOR));
-        }
-        clearings = List.copyOf(c);
+        for (int i = 0; i < trail.wishes.size(); i++) stands.add(new CompletableFuture<>());
         corridor = new Corridor(trail);
-        trodden = new boolean[trail.map.w * trail.map.d];
-        for (RoadFinder.Leg l : trail.legs) for (int[] p : l.way()) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
-            if (trail.map.in(p[0] + dx, p[1] + dz)) trodden[trail.map.i(p[0] + dx, p[1] + dz)] = true;
+        lights = new Lights(trail.wishes.size());
+        found(STAND);
     }
 
-    /** Whether the road goes over a column, its edges included. */
-    boolean trodden(int x, int z) {
-        return trail.map.in(x, z) && trodden[trail.map.i(x, z)];
+    /** The first n clearings as the trail has them now: those that will not move any more. */
+    private void found(int n) {
+        List<Clearing> c = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            LandMap.Spot s = trail.stops.get(i);
+            int[] in = i == 0 ? null : trail.entry(i), out = i >= trail.legs.size() ? null : trail.mouth(i);
+            float yawIn = in == null ? 0 : yaw(s.x() - in[0], s.z() - in[1]), yawOut = out == null ? yawIn : yaw(out[0] - s.x(), out[1] - s.z());
+            c.add(new Clearing(i, new Vector3d(s.x() + 0.5, s.y() + 1, s.z() + 0.5), in == null ? yawOut : yawIn, yawOut, trail.half(i)));
+        }
+        clearings = List.copyOf(c);
     }
 
     static Realm of(World w) {
@@ -118,9 +124,23 @@ final class Realm {
         return world;
     }
 
-    /** 0 is the gate, then every stop in the order they are walked. */
+    /**
+     * 0 is the gate; then one clearing for every stop and every camp of a land, in the order they are walked: fourteen
+     * (Trail.LAND). A new land knows its first three; the rest join some seconds later, all at once (size() says how
+     * many a whole land has; wait for ready(i) before asking for clearing i or for the leg that leads there).
+     */
     List<Clearing> clearings() {
         return clearings;
+    }
+
+    /** How many clearings the whole land has. */
+    int size() {
+        return trail.wishes.size();
+    }
+
+    /** Clearing i and the leg before it are shaped and can be stood on. Fails where the land ran out of road. */
+    CompletableFuture<Void> ready(int i) {
+        return stands.get(i).copy();
     }
 
     /** The ground points of the path from clearing i to i + 1, about a block apart: where feet stand. */
@@ -157,10 +177,10 @@ final class Realm {
         long s = n == 0 ? seed : seed * 31 + 7919L * n, t = System.nanoTime();
         return spawn(d, s, home, back).thenCompose(w -> {
             info("%s seed %d is up after %.0f ms as %s", d.instance(), s, ms(t), w.getName());
-            return survey(w, d, s, says).handle((r, ex) -> {
+            return survey(w, d, s, n + 1 >= TRIES, says).handle((r, ex) -> {
                 if (r != null) return CompletableFuture.completedFuture(r);
                 if (ex != null) Quiet.once("making the land " + d.instance() + " " + s, ex);
-                info("%s seed %d has no road of %d clearings%s", d.instance(), s, CLEARINGS, ex == null ? "" : " (" + ex + ")");
+                info("%s seed %d has no road%s", d.instance(), s, ex == null ? "" : " (" + ex + ")");
                 InstancesPlugin.safeRemoveInstance(w);
                 if (n + 1 >= TRIES) return CompletableFuture.<Realm>failedFuture(new IllegalStateException("no road in " + TRIES + " lands"));
                 says.accept("No good road there. Another land...");
@@ -194,35 +214,61 @@ final class Realm {
         });
     }
 
-    private static CompletableFuture<Realm> survey(World w, Lands.Def d, long seed, Consumer<String> says) {
+    /** Reads the land as it is made, finds its road and builds the first of it. last: no other land will be tried after this one. */
+    private static CompletableFuture<Realm> survey(World w, Lands.Def d, long seed, boolean last, Consumer<String> says) {
         long t0 = System.nanoTime();
         return w.getWorldConfig().getSpawnProvider().getSpawnPointAsync(w, NOBODY).thenComposeAsync(at -> {
             Vector3d s = at.getPosition();
             boolean fixed = d.from().size() == 2;
             int cx0 = fixed ? d.from().getFirst() >> 5 : ChunkUtil.chunkCoordinate((int) (d.island() ? s.x - d.length() / 2.0 : s.x - 32));
             int cz0 = fixed ? d.from().getLast() >> 5 : ChunkUtil.chunkCoordinate((int) (s.z - d.width() / 2.0));
-            int nx = d.length() / 32, nz = d.width() / 32;
-            LandMap m = new LandMap(cx0 << 5, cz0 << 5, nx << 5, nz << 5);
-            AtomicInteger done = new AtomicInteger();
-            List<CompletableFuture<?>> all = new ArrayList<>();
-            for (int cx = cx0; cx < cx0 + nx; cx++) {
-                for (int cz = cz0; cz < cz0 + nz; cz++) {
-                    int x = cx, z = cz;
-                    all.add(load(w, x, z).thenRunAsync(() -> {
-                        Ground.read(w, m, x, z);
-                        int n = done.incrementAndGet(), of = nx * nz;
-                        if (n == of / 3 || n == 2 * of / 3) says.accept(n == of / 3 ? "The land takes shape..." : "Hills, trees, a way through...");
-                    }, w));
-                }
-            }
-            return CompletableFuture.allOf(all.toArray(new CompletableFuture[0])).thenApplyAsync(v -> {
-                info("%d chunks made and read after %.0f ms", nx * nz, ms(t0));
+            int nx = d.length() / 32, nz = d.width() / 32, all = Math.max(nz, d.wide() / 32), near = NEAR / 32, side = (all - nz) / 2;
+            LandMap m = new LandMap(cx0 << 5, cz0 - side << 5, nx << 5, all << 5);
+            List<int[]> begin = new ArrayList<>(), beyond = new ArrayList<>();          // asked for in order, made in order: the beginning, then on along the land
+            for (int cx = cx0; cx < cx0 + nx; cx++) for (int cz = cz0 - side; cz < cz0 - side + all; cz++) (cx < cx0 + near && cz >= cz0 && cz < cz0 + nz ? begin : beyond).add(new int[]{cx, cz});
+            CompletableFuture<Void> first = read(w, m, begin, says), rest = read(w, m, beyond, null);
+            return first.thenApplyAsync(v -> {
+                info("the first %d chunks made and read after %.0f ms", near * nz, ms(t0));
                 long t = System.nanoTime();
-                Trail trail = Trail.find(m, CLEARINGS, NEAR, FAR, seed);
-                info("the road was searched in %.0f ms: %s", ms(t), trail == null ? "none" : trail.stops.size() + " clearings");
+                Trail trail = Trail.begin(m, m.part(cx0 << 5, cz0 << 5, NEAR, nz << 5), Trail.LAND, FIRST, seed, last);
+                info("the road's beginning was searched in %.0f ms: %s", ms(t), trail == null ? "none" : trail.stops.size() + " clearings");
                 return trail;
-            }, SEARCH);
-        }, w).thenApplyAsync(trail -> trail == null ? null : shape(new Realm(d, seed, w, trail)), w);
+            }, SEARCH).thenApplyAsync(trail -> {
+                if (trail == null) return null;
+                Realm r = new Realm(d, seed, w, trail);
+                for (int i = 0; i < STAND; i++) r.shape(i);
+                w.getWorldConfig().setSpawnProvider(new GlobalSpawnProvider(r.arrival()));
+                OPEN.put(w.getName(), r);
+                rest.thenApplyAsync(v -> {
+                    long t = System.nanoTime();
+                    LandCheck.keep(m, d.key() + "-" + seed);
+                    Trail whole = trail.goOn(STAND);
+                    info("the rest of the land made after %.0f ms, its road searched in %.0f ms: %s", ms(t0), ms(t), whole == null ? "none" : whole.stops.size() + " clearings");
+                    if (whole == null) throw new IllegalStateException("the land ran out of road");
+                    return new Whole(whole, new Corridor(whole));
+                }, SEARCH).thenAcceptAsync(r::goOn, w).whenComplete((v, ex) -> {
+                    if (ex == null) return;
+                    Quiet.once("the rest of the road", ex);
+                    for (CompletableFuture<Void> f : r.stands) f.completeExceptionally(ex);
+                });
+                return r;
+            }, w);
+        }, w);
+    }
+
+    /** Chunks into the map, each read on the land's thread as it comes. */
+    private static CompletableFuture<Void> read(World w, LandMap m, List<int[]> chunks, Consumer<String> says) {
+        List<CompletableFuture<?>> all = new ArrayList<>();
+        AtomicInteger done = new AtomicInteger();
+        int of = chunks.size();
+        for (int[] c : chunks) {
+            all.add(load(w, c[0], c[1]).thenRunAsync(() -> {
+                Ground.read(w, m, c[0], c[1]);
+                int n = done.incrementAndGet();
+                if (says != null && (n == of / 3 || n == 2 * of / 3)) says.accept(n == of / 3 ? "The land takes shape..." : "Hills, trees, a way through...");
+            }, w));
+        }
+        return CompletableFuture.allOf(all.toArray(new CompletableFuture[0]));
     }
 
     /** One column with all its sections, which come one by one. */
@@ -234,21 +280,32 @@ final class Realm {
         }, w);
     }
 
-    /** Earthworks and dress, before anybody is let in. */
-    private static Realm shape(Realm r) {
+    private record Whole(Trail trail, Corridor corridor) { }
+
+    /** The rest is found: one clearing a tick, so that nobody walking in the first ones feels it. */
+    private void goOn(Whole w) {
+        trail = w.trail();
+        corridor = w.corridor();
+        found(trail.stops.size());
+        next(STAND);
+    }
+
+    private void next(int i) {
+        if (i >= size() || !world.isAlive()) return;
+        shape(i);
+        Compat.after(world, () -> next(i + 1), 50);
+    }
+
+    /** The earthworks of clearing i and of the leg before it, and the road's own lights: then it can be stood on. */
+    private void shape(int i) {
         long t = System.nanoTime();
-        BlockSelection works = Ground.works(r.world, r.trail, r.def, r.seed);
+        int[] b = trail.box(i);
+        BlockSelection works = Ground.works(world, trail, def, seed, b[0], b[1], b[2], b[3]);
         double made = ms(t);
-        t = System.nanoTime();
-        works.placeNoReturn(r.world, new org.joml.Vector3i(), r.world.getEntityStore().getStore());
-        double placed = ms(t);
-        t = System.nanoTime();
-        int things = Sites.road(r);
-        info("%d cells of road and floors worked out in %.0f ms, placed in %.0f ms; %d things set along it in %.0f ms", works.getBlockCount(), made, placed, things, ms(t));
-        Transform gate = r.arrival();
-        r.world.getWorldConfig().setSpawnProvider(new GlobalSpawnProvider(gate));
-        OPEN.put(r.world.getName(), r);
-        return r;
+        works.placeNoReturn(world, new org.joml.Vector3i(), world.getEntityStore().getStore());
+        int things = i == 0 ? 0 : Sites.leg(this, i);
+        info("clearing %d and the way there: %d cells in %.1f ms (worked out in %.1f), %d lights", i, works.getBlockCount(), ms(t), made, things);
+        stands.get(i).complete(null);
     }
 
     /** Where one arrives: at the back of the gate's clearing, looking through the stones down the road. */

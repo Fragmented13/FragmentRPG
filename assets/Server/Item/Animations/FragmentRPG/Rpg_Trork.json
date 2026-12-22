@@ -1,0 +1,29 @@
+{
+ "Parent": "Trork_Axe",
+ "Animations": {
+  "Hurt1": {
+   "ThirdPerson": "NPC/Intelligent/Trork/Animations/Damage/Hurt.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.1
+  },
+  "Hurt2": {
+   "ThirdPerson": "NPC/Intelligent/Trork/Animations/Damage/Hurt2.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.1
+  },
+  "HurtHeavy1": {
+   "ThirdPerson": "Characters/Animations/Damage/Fall/Hurt_Fall.blockyanim",
+   "Looping": false,
+   "Speed": 0.85,
+   "BlendingDuration": 0.1
+  },
+  "HurtHeavy2": {
+   "ThirdPerson": "Characters/Animations/Damage/Fall/Hurt_Fall2.blockyanim",
+   "Looping": false,
+   "Speed": 0.85,
+   "BlendingDuration": 0.1
+  }
+ }
+}

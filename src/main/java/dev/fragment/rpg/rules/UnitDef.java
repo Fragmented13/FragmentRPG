@@ -21,8 +21,13 @@ public final class UnitDef {
     /** An enemy's place in an encounter. */
     public enum Role { NORMAL, MINI, BOSS }
 
+    /** The two ranks a class or a creature has; and where a body is that stands in neither now ({@link Unit#stands}). */
     public enum Rank {
-        FRONT, BACK;
+        FRONT, BACK,
+        /** (GROWTH) A member who has run out of everyone's reach (Leap Behind). */
+        AWAY,
+        /** (FOES) A creature loose in the band's back rank; one under the ground, out of reach. Neither walks back as a thrown body does. */
+        AMONG, UNDER;
 
         public final String word = name().toLowerCase(java.util.Locale.ROOT);
     }
@@ -195,6 +200,7 @@ public final class UnitDef {
         armour = Json.whole(o, "armour", 0);
         ward = Json.whole(o, "ward", 0);
         rank = Json.word(Rank.class, Json.str(o, "rank", null), what + ": rank");
+        if (rank != Rank.FRONT && rank != Rank.BACK) throw new IllegalArgumentException(what + ": nobody's own rank is " + rank.word);
         speed = Json.whole(o, "speed", 0);
         sig = Json.has(o, "sig") ? skills.apply(Json.str(o, "sig", null)) : null;
         List<Learn> k = new ArrayList<>();
@@ -266,6 +272,22 @@ public final class UnitDef {
         } else if (kit.isEmpty()) {
             throw new IllegalArgumentException(what + " has no kit");
         }
+    }
+
+    /** (FOES) One of the lands' creatures: its numbers as their file has them, and every move it may show, of its own rhythm. */
+    public static UnitDef creature(JsonObject x, List<Skill> moves) {
+        JsonObject o = new JsonObject();
+        for (String key : List.of("name", "w", "armour", "ward", "rank", "speed", "weak", "resist", "undead")) if (Json.has(x, key)) o.add(key, x.get(key));
+        com.google.gson.JsonArray ai = new com.google.gson.JsonArray();
+        Map<String, Skill> by = new java.util.HashMap<>();
+        for (Skill s : moves) {
+            JsonObject m = new JsonObject();
+            m.addProperty("move", s.name);
+            ai.add(m);
+            by.put(s.name, s);
+        }
+        o.add("ai", ai);
+        return new UnitDef(o, Seat.ENEMY, by::get);
     }
 
     /** A list of modifiers as the data writes them: {"key": K, "add" | "mul" | "set": x}. */
