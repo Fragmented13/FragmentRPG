@@ -5,6 +5,7 @@ import dev.fragment.rpg.rules.Intent;
 import dev.fragment.rpg.rules.Skill;
 import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.rules.UnitDef;
+import dev.fragment.rpg.rules.foes.Tricks;
 import dev.fragment.rpg.rules.growth.Grew.What;
 
 import java.util.ArrayList;
@@ -91,12 +92,13 @@ final class Throws {
      * its place to the next in ring order that it can; a rank that has emptied, to whoever is left. Empty if nobody.
      */
     static List<Unit> targetsAt(Field f, Unit u, Move s, Place place) {
-        List<Unit> live = Dice.living(u.opp);
-        if (live.isEmpty() || place.kind() == Place.Kind.ALL) return live;
-        if (place.kind() == Place.Kind.RANK) {
+        List<Unit> live = Bodies.above(u);
+        if (live.isEmpty()) return live;
+        if (!place.isBody()) {
             List<Unit> in = new ArrayList<>();
-            for (Unit e : live) if (e.stands() == place.rank()) in.add(e);
-            return in.isEmpty() ? live : in;
+            if (place.kind() == Place.Kind.RANK) for (Unit e : live) if (e.stands() == place.rank()) in.add(e);
+            List<Unit> out = in.isEmpty() ? live : in;
+            return f.k.FOES != 0 ? Tricks.covered(u, List.of(out), Dice.reach(f.k, u, s) == Dice.Reach.MELEE).get(0) : out;      // (FOES) whom a trick lets a member's move cover
         }
         List<Unit> pool = Dice.cands(f.k, u, s, u.opp);
         Unit t = place.body();
@@ -107,17 +109,22 @@ final class Throws {
         }
         List<Unit> out = new ArrayList<>(2);
         out.add(t);
-        if (s.area == Skill.Area.LINE) out.addAll(Dice.behind(t));
+        if (s.area == Skill.Area.LINE) out.addAll(past(f, u, s, Dice.behind(t)));
         return out;
     }
 
+    /** Of the bodies a blow goes on to by itself, those it can reach: (FOES) a blade nobody behind a Tentacle in the way. */
+    private static List<Unit> past(Field f, Unit u, Move s, List<Unit> pool) {
+        return f.k.FOES != 0 && !pool.isEmpty() && Dice.reach(f.k, u, s) == Dice.Reach.MELEE ? Tricks.past(u, pool) : pool;
+    }
+
     /** The bodies a splash reaches beside these targets, in ring order from the first. j: the roll's number in its cast, for a move that swings to one side and then the other. */
-    static List<Unit> splashed(Unit u, Move s, List<Unit> tg, int j) {
+    static List<Unit> splashed(Field f, Unit u, Move s, List<Unit> tg, int j) {
         if (s.splash == 0) return List.of();
         Unit t = tg.get(0);
-        List<Unit> others = new ArrayList<>();
-        for (Unit e : u.opp) if (e.hp > 0 && !tg.contains(e)) others.add(e);
-        List<Unit> rest = Bodies.ring(t, others);
+        List<Unit> others = Bodies.above(u);
+        others.removeAll(tg);
+        List<Unit> rest = Bodies.ring(t, past(f, u, s, others));
         switch (s.splashTo) {
             case BESIDE, RANK -> rest.removeIf(e -> e.stands() != t.stands());
             case OTHER -> rest.removeIf(e -> e.stands() == t.stands());
@@ -138,7 +145,7 @@ final class Throws {
      * the other rank (the same one when nobody stands there), or everyone again. Null: nobody is left.
      */
     static Place nextPlace(Field f, Unit u, Move s, Place place, int i) {
-        List<Unit> live = Dice.living(u.opp);
+        List<Unit> live = Bodies.above(u);
         if (live.isEmpty()) return null;
         if (place.isBody()) {
             Unit x = place.body();
@@ -191,7 +198,7 @@ final class Throws {
     static void cast(Unit u, Move s, Place place, Cast c, Field f) {
         c.place = place;
         List<Unit> first = targetsAt(f, u, s, place);
-        UnitDef.Rank rank = !first.isEmpty() && place.kind() != Place.Kind.ALL ? first.get(0).stands() : null;
+        UnitDef.Rank rank = !first.isEmpty() && place.kind() != Place.Kind.ALL ? Bodies.row(first.get(0)) : null;
         moment(u, s, Words.When.CAST, c, f);
         if (s.againstDie) {
             List<Unit> tg = targetsAt(f, u, s, place);
@@ -274,7 +281,7 @@ final class Throws {
     private static void spins(Unit u, Move s, Cast c, Field f) {
         String src = s.label();
         for (int i = 1; i < s.spin; i++) {
-            List<Unit> live = Dice.living(u.opp);
+            List<Unit> live = targetsAt(f, u, s, Place.ALL);
             if (live.isEmpty() || u.hp <= 0) return;
             int n = f.rng.d20();
             if (n <= c.last && 21 - n > c.last && Faces.turns(f, u, src, null, n, live.size() > 1)) {
@@ -373,7 +380,7 @@ final class Throws {
      * share differs behind reaches their back rank at "back".
      */
     static void roll(Unit u, Move s, List<Unit> tg, double share, Cast c, Field f, int j) {
-        List<Unit> sp = splashed(u, s, tg, j);
+        List<Unit> sp = splashed(f, u, s, tg, j);
         Map<Unit, Double> shares = new IdentityHashMap<>();
         for (Unit t : tg) shares.put(t, share * (t.stands() == UnitDef.Rank.BACK ? s.back : 1.0));
         for (Unit t : sp) shares.put(t, share * s.splash);
@@ -509,7 +516,7 @@ final class Throws {
 
     /** What sat on a body that fell dives on the next in ring order: the same blow in full, a new die, free. */
     static void dive(Unit u, Move s, Unit t, Field f, String src) {
-        List<Unit> ring = Bodies.ring(t, Dice.living(u.opp));
+        List<Unit> ring = Bodies.ring(t, Bodies.above(u));
         if (u.hp <= 0 || ring.isEmpty()) return;
         f.count("dive");
         f.tell(What.DIVES, u, src).on(ring.get(0)).other(t).say("it dives on " + ring.get(0).name);
@@ -519,8 +526,7 @@ final class Throws {
 
     /** The second move cast with this one: on every enemy, one roll. */
     static void then(Unit u, Move s, Field f) {
-        List<Unit> live = Dice.living(u.opp);
-        if (u.hp <= 0 || live.isEmpty()) return;
+        if (u.hp <= 0 || !Bodies.any(u.opp)) return;
         Move x = Move.plain(f.data.strike(), s.label(), d -> {
             d.magic = true;
             d.target = Skill.Target.ALL;
@@ -528,7 +534,7 @@ final class Throws {
             d.mult = s.then.mult();
             d.element = s.then.element();
         });
-        roll(u, x, live, 1.0, new Cast(u, x, true), f, 0);
+        roll(u, x, targetsAt(f, u, x, Place.ALL), 1.0, new Cast(u, x, true), f, 0);
     }
 
     static int kept(int[] ds, int mode) {

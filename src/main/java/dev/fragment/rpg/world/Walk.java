@@ -9,8 +9,10 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** /rpg walk: into one of our lands and back out, nothing else, to see it on foot. */
@@ -55,6 +57,7 @@ final class Walk {
         tell(player, name + " is being made (seed " + of + "): some ten seconds. /rpg walk back brings you home again.", false);
         Realm.make(land, seed, world, new Transform(tc.getTransform()), s -> tell(player, s, false)).thenCompose(r -> {
             RpgPlugin.get().info("land: made for %s in %.1f s", player.getUsername(), (System.nanoTime() - asked) / 1e9);
+            show(r);
             return r.enter(player);
         }).whenComplete((v, ex) -> {
             WAITING.remove(player.getUuid());
@@ -63,6 +66,32 @@ final class Walk {
             tell(player, "That land could not be made; another seed may do. The server's log says why.", true);
         });
         return null;
+    }
+
+    /** A walk has no journey behind it: every kind of stop is shown once, in the order a land has them. */
+    static CompletableFuture<Void> show(Realm r) {
+        CompletableFuture<Void> all = Sites.dress(r, 0, "gate", null, null, List.of()).thenAccept(s -> { });
+        long seed = r.seed();
+        String[] events = {"cart", "toll", "shrine", "dicers", "owl", "forge", "bones", "hermit", "tunnel", "den", "spring", "runaway", "pot", "keeper", "climber"}, places = {"camp", "seam", "ruin"};
+        String event = events[(int) Math.floorMod(seed, events.length)], place = places[(int) Math.floorMod(seed, 3)], other = places[(int) Math.floorMod(seed + 1, 3)];
+        String[][] stops = {{"fight", null, "eating"}, {"elite", null, "asleep"}, {"place", place, null}, {"camp", null, null}, {"event", event, null}, {"trader", null, null}, {"mini", null, null}, {"camp", null, null},
+                {"place", other, null}, {"fight", null, "sharpening"}, {"shrine", null, null}, {"camp", null, null}, {"boss", null, null}};
+        for (int k = 0; k < stops.length; k++) {
+            String[] s = stops[k];
+            int i = k + 1;
+            all = all.thenCompose(v -> Sites.dress(r, i, s[0], s[1], s[2], List.of()).thenAccept(q -> { }));
+            if (!dev.fragment.rpg.land.Trail.FORKS.contains(i + 1)) continue;
+            String next = stops[k + 1][0];
+            boolean two = i == 1;
+            all = all.thenCompose(v -> Sites.dress(r, i, "fork", two ? "2" : "3", null, List.of())).thenAccept(f -> {
+                Sites.way(r, f, 0, two ? "Red Hollow" : "Peddler's Loop", "", next);
+                Sites.way(r, f, 1, two ? "Stony Ford" : "Lantern Bend", "", two ? "fight" : "event");
+                if (!two) Sites.way(r, f, 2, "Quiet Spring", "", "shrine");
+            });
+        }
+        return all.whenComplete((v, ex) -> {
+            if (ex != null) Quiet.once("showing a land", ex);
+        });
     }
 
     private static void tell(PlayerRef player, String s, boolean bad) {

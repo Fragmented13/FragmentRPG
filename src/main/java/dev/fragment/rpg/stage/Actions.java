@@ -158,6 +158,8 @@ public final class Actions {
 
     /** The four weights of a hit (the Motion tab, A hit by weight). */
     public final Weight light, heavy, crit, kill;
+    /** The blow that puts a mini-boss or a boss down: the longest stop there is. */
+    public final Weight last;
     /** A move whose multiplier in the rules is at least this lands heavy. */
     public final double heavyFrom;
     /** A unit answers a hit (its hurt clip and shove, or its fall) no later than this after it, ms: the bar's one instant. */
@@ -186,6 +188,7 @@ public final class Actions {
         heavy = weight(w, "heavy");
         crit = weight(w, "crit");
         kill = weight(w, "kill");
+        last = Json.has(w, "last") ? weight(w, "last") : kill;
         small = need(o, "small");
         templates = need(o, "templates");
         shapes = need(o, "shapes");
@@ -208,6 +211,11 @@ public final class Actions {
      */
     public Weight weight(double mult, boolean critical, boolean fell) {
         return fell ? kill : critical ? crit : mult >= heavyFrom ? heavy : light;
+    }
+
+    /** The same, for a blow on one that may be a mini-boss or a boss (star): the one it falls to is the last. */
+    public Weight weight(double mult, boolean critical, boolean fell, boolean star) {
+        return fell && star ? last : weight(mult, critical, fell);
     }
 
     /** When a hit unit answers, counted from the hit: the hold and how late its weight answers, inside what is left before the next hit. */

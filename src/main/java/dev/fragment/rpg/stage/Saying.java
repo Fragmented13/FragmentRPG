@@ -65,6 +65,16 @@ public final class Saying {
         laid.replaceAll(s -> s.kind() == Voice.Kind.TALK && s.at() > now - ms ? new Voice.Said(s.kind(), s.by(), s.unit(), s.text(), s.tag(), s.ms(), s.trigger(), s.at() + ms) : s);
     }
 
+    /** The player passed over a scene so long: what was laid for after it comes so much sooner, and the quiet kept for it is over. */
+    public void sooner(long now, long ms) {
+        laid.replaceAll(s -> {
+            boolean waits = s.at() > now, quiet = s.kind() == Voice.Kind.HUSH && !waits;
+            long at = waits ? Math.max(now + 1, s.at() - ms) : s.at();
+            int lasts = quiet ? (int) Math.max(0, s.end() - ms - s.at()) : s.ms();
+            return waits || quiet ? new Voice.Said(s.kind(), s.by(), s.unit(), s.text(), s.tag(), lasts, s.trigger(), at) : s;
+        });
+    }
+
     /** What has not begun by now never comes ({@link Voice#cut}). */
     public void cut(long now) {
         laid.removeIf(s -> s.kind() != Voice.Kind.HUSH && s.at() > now);

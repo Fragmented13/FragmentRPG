@@ -20,7 +20,7 @@ final class Next {
         String name = e.trk == null ? null : move(e, e.tk, foes, rng);
         if (name == null) return null;
         Skill s = e.ring.foes.skill(name, e.ring.data);
-        return new Intent(s, s.kind == Skill.Kind.ATTACK && s.target == Skill.Target.ONE ? aim(e, s, party, rng) : null);
+        return new Intent(s, s.kind == Skill.Kind.ATTACK && s.target == Skill.Target.ONE ? aim(e, s, party, rng, false) : null);
     }
 
     private static String move(Unit e, State s, List<Unit> foes, Rng rng) {
@@ -156,8 +156,11 @@ final class Next {
         return null;
     }
 
-    /** At whom a move on one member goes. Taunt pulls every one; else some have an aim of their own, which draws nothing. */
-    static Unit aim(Unit e, Skill s, List<Unit> party, Rng rng) {
+    /**
+     * At whom a move on one member goes. Taunt pulls every one; else some have an aim of their own, which draws nothing. acting: it is
+     * aimed as it acts, not as it is shown ({@link Intent#spread}).
+     */
+    static Unit aim(Unit e, Skill s, List<Unit> party, Rng rng, boolean acting) {
         Unit taunter = taunter(party);
         if (taunter != null) return taunter;
         List<Unit> live = seen(e, party);
@@ -179,13 +182,13 @@ final class Next {
                 return e.tk.who;
             }
             case "Stampede" -> {                // a told blow is read as a spell, but this one runs: at the front rank
-                List<Unit> pool = Dice.front(party);
+                List<Unit> pool = Intent.spread(e.ring.k, e, Dice.front(party), acting);
                 double[] w = new double[pool.size()];
                 for (int i = 0; i < w.length; i++) w[i] = pool.get(i).threat * (pool.get(i).guard ? 2.0 : 1.0);
                 return pool.get(rng.pick(w, w.length));
             }
             default -> {
-                return Intent.pickTarget(e.ring.k, e, s, party, rng);
+                return Intent.pickTarget(e.ring.k, e, s, party, rng, acting);
             }
         }
     }

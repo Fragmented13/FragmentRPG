@@ -105,4 +105,29 @@ class ProfileTest {
         }
         assertTrue(deeds > 0, "deeds were done in four coop runs: " + deeds);
     }
+
+    /** What a run has shown of its bosses outlasts the game's end, is that run's alone, and is forgotten when a run of the same name begins. */
+    @Test
+    void whatARunHasShownIsKept() throws Exception {
+        Profile p = new Profile();
+        assertTrue(p.show("journey 7", "Trork Chieftain/enters"));
+        assertFalse(p.show("journey 7", "Trork Chieftain/enters"), "shown already");
+        assertFalse(p.show(null, "Trork Chieftain/enters"), "a fight of no run keeps nothing");
+        assertTrue(p.show("run 7", "Aberrant Brute/enters"), "a road's run is another");
+        java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("profile");
+        p.meet("Trork Chieftain");
+        p.write(dir, "x");
+        Profile back = Profile.read(dir, "x").profile();
+        assertEquals(java.util.Set.of("Trork Chieftain/enters"), back.shown("journey 7"));
+        assertEquals(java.util.Set.of("Aberrant Brute/enters"), back.shown("run 7"));
+        assertEquals(java.util.Set.of(), back.shown("journey 8"));
+        assertEquals(java.util.Set.of(), back.shown(null));
+        assertEquals(java.util.Set.of("Trork Chieftain"), back.met());
+        assertTrue(back.begins("journey 7"));
+        assertFalse(back.begins("journey 7"));
+        assertEquals(java.util.Set.of(), back.shown("journey 7"), "the same seed, played again");
+        for (int i = 0; i < 20; i++) back.show("run " + i, "Aberrant Brute/enters");
+        assertEquals(java.util.Set.of(), back.shown("run 3"), "the oldest are forgotten");
+        assertEquals(1, back.shown("run 19").size());
+    }
 }

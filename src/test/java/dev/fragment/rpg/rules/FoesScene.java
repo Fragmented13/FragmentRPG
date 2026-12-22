@@ -6,6 +6,7 @@ import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 
+import dev.fragment.rpg.rules.foes.JoinsNow;
 import dev.fragment.rpg.rules.foes.State;
 import dev.fragment.rpg.rules.foes.Trick;
 import dev.fragment.rpg.rules.foes.Tricks;
@@ -239,6 +240,7 @@ final class FoesScene {
                 if (growth) FoesInGrowth.round(f, data);
                 else f.roundNow();
             }
+            case "join" -> JoinsNow.join(f, s.get("move").getAsString(), u);
             case "turn_starts" -> Tricks.turnStarts(u);
             case "turn_ends" -> Tricks.turnEnds(u);
             case "put" -> FoesInGrowth.put(f, at(s.get("by").getAsInt()), u, UnitDef.Rank.valueOf(s.get("rank").getAsString().toUpperCase(java.util.Locale.ROOT)), s.get("src").getAsString());
@@ -326,6 +328,8 @@ final class FoesScene {
             case "what" -> t.what = to.isJsonNull() ? null : to.getAsString();
             case "lit" -> u.lit = yes(to);
             case "word" -> { }                  // what follows from the rest
+            case "aimed" -> u.aimed = to.isJsonNull() ? null : at(to.getAsInt());
+            case "hpx" -> u.hpx = to.getAsDouble() != 0 ? to.getAsDouble() : 1;
             case "weak", "resist" -> {
                 java.util.Set<Skill.Element> of = new java.util.HashSet<>();
                 for (JsonElement e : to.getAsJsonArray()) of.add(Skill.Element.valueOf(e.getAsString().toUpperCase(java.util.Locale.ROOT)));
@@ -401,6 +405,8 @@ final class FoesScene {
         b.put("worn", worn);
         b.put("weak", elements(u.weak));
         b.put("resist", elements(u.resist));
+        b.put("aimed", slot(u.aimed));
+        b.put("hpx", new JsonPrimitive(u.hpx != 1 ? u.hpx : 0));
         for (Intent it : u.intents) {
             JsonArray a = new JsonArray();
             a.add(it.skill.name);

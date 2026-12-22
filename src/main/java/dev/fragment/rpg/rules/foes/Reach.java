@@ -92,6 +92,18 @@ final class Reach {
         return out.isEmpty() ? sets : out;
     }
 
+    /**
+     * Of the bodies a member's blade goes on to by itself (a splash, a swing through), whom it reaches: the Tentacle in the way stops it. A
+     * thread binds whom a hero aims at, not what his blow does then.
+     */
+    static List<Unit> past(Unit u, List<Unit> pool) {
+        List<Unit> way = u.side == Unit.PARTY ? inTheWay(u.opp) : List.of();
+        if (way.isEmpty()) return pool;
+        List<Unit> out = new ArrayList<>(pool);
+        out.retainAll(way);
+        return out;
+    }
+
     /** Is an enemy loose in the back rank this member stands in? */
     static boolean crowded(Unit u) {
         if (u.opp != null) for (Unit x : u.opp) if (among(x) && x.hp > 0) return true;

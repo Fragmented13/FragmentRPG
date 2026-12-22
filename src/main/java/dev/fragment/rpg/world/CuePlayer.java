@@ -35,6 +35,7 @@ final class CuePlayer {
             case GROUND -> b.ground().play(b, c, now);
             case PANEL -> PanelCue.play(b, c.what.equals("dice") ? c.said() : c, now);      // until the ribbon draws dice: the same in words
             case SHOT, GUEST, LINK, BODY, SKY -> b.forms().play(c, now);
+            case SCENE -> SceneCue.play(b, c, now);
         }
     }
 }

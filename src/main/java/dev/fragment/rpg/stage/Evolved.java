@@ -522,6 +522,11 @@ final class Evolved {
         out.clear();
     }
 
+    /** Does a form show a shield or a status of this body by a look of its own? */
+    boolean own(Unit u, String key) {
+        return key != null && holds.own(u, key);
+    }
+
     /** What stands as the fight begins. */
     void stands() {
         holds.sync(want(), 0, p.cues);
@@ -1601,7 +1606,8 @@ final class Evolved {
     /** One line, done. ms: how long there is for it (a flight's own time), 0 for its look's. */
     private void line(Forms.Line l, String key, Whom w, int at, int ms) {
         List<Unit> on = whom(l.on(), w);
-        int count = "n".equals(l.count()) ? Math.max(1, w.n) : l.n(), time = l.ms() > 0 ? l.ms() : ms;
+        int count = "n".equals(l.count()) ? Math.max(1, w.n) : "m".equals(l.count()) ? w.e == null ? 1 : w.e.m() : l.n(), time = l.ms() > 0 ? l.ms() : ms;
+        if (count < 0) return;                              // (a contest with a body that has no die)
         for (int i = 0; i < on.size(); i++) {
             Unit u = on.get(i);
             int t = at + l.each() * i;

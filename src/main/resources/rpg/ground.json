@@ -41,7 +41,11 @@
   "petals":   {"shape": "round", "along": 1.7, "rough": 0.3, "grow": 50, "fade": 40, "bands": [], "over": {"share": 0.8, "to": 1.0, "blocks": ["Plant_Petals_Yellow"]}},
   "calm":     {"shape": "ring", "along": 1.7, "across": 0.55, "rough": 0.0, "grow": 40, "fade": 25, "bands": [{"to": 1.0, "floor": ["Soil_Grass_Sunny"]}], "over": {"share": 0.75, "to": 1.0, "blocks": ["Plant_Flower_Common_White"]}},
   "cover":    {"shape": "line", "across": 1.1, "rough": 0.25, "grow": 45, "fade": 30, "bands": [{"to": 0.85, "share": 0.9, "floor": ["Soil_Dirt", "Soil_Grass_Cold", "Soil_Dirt"]}], "over": {"share": 0.3, "to": 1.0, "blocks": ["Rubble_Stone"]}},
-  "hop":      {"shape": "round", "along": 5.0, "rough": 0.0, "grow": 90, "fade": 0, "hold": 190, "bands": [{"to": 1.0, "high": 1, "under": "Soil_Dirt", "floor": ["same"]}]}
+  "hop":      {"shape": "round", "along": 5.0, "rough": 0.0, "grow": 90, "fade": 0, "hold": 190, "bands": [{"to": 1.0, "high": 1, "under": "Soil_Dirt", "floor": ["same"]}]},
+
+  "spores":   {"shape": "patch", "along": 1.9, "across": 3.0, "rough": 0.3, "grow": 70, "fade": 45, "bands": [{"to": 0.55, "share": 0.5, "floor": ["Rock_Stone_Mossy"]}, {"to": 1.1, "share": 0.9, "floor": ["Soil_Grass_Wet"]}], "over": {"share": 0.2, "to": 1.05, "blocks": ["Plant_Petals_Yellow"]}},
+  "mound":    {"shape": "ring", "along": 1.35, "across": 0.65, "rough": 0.25, "grow": 45, "fade": 35, "bands": [{"to": 1.0, "share": 0.75, "high": 1, "under": "Soil_Dirt", "floor": ["Soil_Dirt_Half"]}, {"to": 1.5, "share": 0.6, "floor": ["Soil_Dirt", "Soil_Gravel"]}]},
+  "track":    {"shape": "line", "across": 0.8, "rough": 0.35, "grow": 30, "fade": 30, "bands": [{"to": 1.0, "share": 0.65, "floor": ["Soil_Dirt", "Soil_Gravel"]}]}
  },
 
  "left": {"about": "What a status leaves under whoever wears it (the plate's word, then a look).", "burn": "scorch", "chill": "ice", "stagger": "cracked", "buffet": "blown"}

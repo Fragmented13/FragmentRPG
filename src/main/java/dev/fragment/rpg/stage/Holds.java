@@ -153,7 +153,7 @@ final class Holds {
             List<Unit> on = whom(l, u, th, side, rank, party, foes);
             for (Unit o : on) {
                 String its = on.size() == 1 ? key : key + "/" + id(o);
-                Unit other = l.does().equals("link") && !"chain".equals(l.from()) ? th.other : next(on, o);
+                Unit other = l.does().equals("move") ? th.by : l.does().equals("link") && !"chain".equals(l.from()) ? th.other : next(on, o);
                 if (l.does().equals("link") && other == null) continue;         // a line needs two
                 out.put(its, new Hold(its, l, o, other, count, size, place, th.name));
             }
@@ -219,6 +219,19 @@ final class Holds {
 
     /** A Burn with so many turns left never goes out (Endless Fire). */
     private static final int NEVER = 50;
+    private static final String ENDLESS = "Endless Fire";
+
+    /**
+     * Does a form show this by a look of its own? key: "shield", or a plate's word. Then the plain look of the plate's cue is not put on
+     * (a PLATE cue with "own" in its asset: {@link Wear#plate}).
+     */
+    boolean own(Unit u, String key) {
+        String src = key.equals("shield") ? u.aegis == null ? null : u.aegis.src : key.equals("burn") && u.burnT >= NEVER ? ENDLESS : null;
+        Forms.Row row = src == null ? null : forms.of(src);
+        String state = key.equals("shield") ? "shield" : "endless burn";
+        if (row != null) for (Forms.Line l : row.holds()) if (state.equals(l.holds())) return true;
+        return false;
+    }
 
     private void body(Map<String, Hold> out, Unit u) {
         for (Mark m : u.worn.values()) worn(out, u, m.src, "mark " + m.name, m.name, m.name.equals(Mark.BARB) ? m.n : m.wounds.isEmpty() ? 0 : m.wounds.size());
@@ -227,7 +240,7 @@ final class Holds {
         if (n.arrows > 0) worn(out, u, null, "arrows", "arrows", n.arrows);
         if (n.stones > 0) worn(out, u, null, "stones", "stones", n.stones);
         if (!n.scars.isEmpty()) worn(out, u, null, "scars", "scars", n.scars.size());
-        if (n.bared > 0 && u.side == Unit.ENEMIES) worn(out, u, "Crackplate", "bared", "bared", n.bared);
+        if (n.bared > 0 && u.side == Unit.ENEMIES) worn(out, u, "Crackplate", "bared", "bared", (n.bared + 2) / 3);      // a place for each blow, which takes three
         if (n.plates > 0 && u.side == Unit.PARTY) worn(out, u, "Crackplate", "plates", "plates", n.plates);
         if (n.flames > 1 && u.burnT > 0) worn(out, u, null, "flames", "flames", n.flames);
         if (u.fate > 0) worn(out, u, n.held, "die held", "fate", u.fate);
@@ -236,7 +249,7 @@ final class Holds {
         if (u.aegis != null && u.shield > 0) worn(out, u, u.aegis.src, "shield", "shield", u.aegis.grow != 0 ? 1 + (int) Math.min(3, 4 * u.shield / Math.max(1, u.maxHp * Math.max(0.01, u.aegis.growMax))) : 0);
         if (u.at != null && u.stands() != u.rank) worn(out, u, null, "moved", "moved", 0);
         if (n.loot != null) worn(out, u, "Stolen Thunder", "loot", "loot", 0);
-        if (u.burnT >= NEVER) worn(out, u, null, "endless burn", "endless", 0);
+        if (u.burnT >= NEVER) worn(out, u, ENDLESS, "endless burn", "endless", 0);
     }
 
     private void worn(Map<String, Hold> out, Unit u, String src, String kind, String word, int count) {

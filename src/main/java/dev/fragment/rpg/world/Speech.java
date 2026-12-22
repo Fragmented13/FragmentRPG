@@ -77,6 +77,11 @@ final class Speech {
         saying.cut(now);
     }
 
+    /** A scene of this length was passed over: what waits for its end comes sooner. */
+    void sooner(long now, long ms) {
+        saying.sooner(now, ms);
+    }
+
     /** Nothing more is said. */
     void clear() {
         saying.clear();

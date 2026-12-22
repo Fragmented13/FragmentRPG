@@ -56,6 +56,8 @@ public class EvolvedTest {
         void play(Segment seg) {
             for (Cue c : seg.cues) {
                 String key = c.kind + " " + c.asset + (c.kind == Cue.Kind.WORN ? " " + System.identityHashCode(c.unit) : "");
+                // what a boss's scene lays goes with the scene, and what is kept goes with the fight: SceneCue lifts both (MomentsTest)
+                if (c.kind == Cue.Kind.GROUND && c.asset != null && (c.asset.startsWith(Moments.OURS) || c.asset.startsWith(Moments.KEPT))) continue;
                 switch (c.kind) {
                     case GROUND, WORN, GUEST, LINK, BODY -> {
                         switch (c.what) {
@@ -276,7 +278,7 @@ public class EvolvedTest {
                     for (Beat b : seg.beats) {
                         if (b.unit == null || b.unit.side != Unit.PARTY || !b.action) continue;
                         boolean arrives = false;            // what a splitting elite leaves needs its second before anything is asked of it
-                        for (Cue c : seg.cues) arrives |= c.kind == Cue.Kind.MOVE && c.what.equals("arrive") && c.at >= b.start && c.at < b.end();
+                        for (Cue c : seg.cues) arrives |= (c.kind == Cue.Kind.MOVE && c.what.equals("arrive") || c.kind == Cue.Kind.SCENE) && c.at >= b.start && c.at < b.end();      // so has a boss's moment
                         if (arrives) continue;
                         n[1] = Math.max(n[1], b.length);
                         boolean sig = b.unit.sig != null && b.move.equals(b.unit.sig.name);

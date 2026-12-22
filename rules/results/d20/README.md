@@ -255,3 +255,12 @@ offer and every evolution printed. The Java rules print the same, character for 
 dice: what was set by hand, the step, its dice, the lines of the log, how every body stands after it with the state of its trick and the
 word on its plate, and whom each member reaches at what odds; its last lines are every creature's sentences at the first stage and the
 last. The Java rules play the same steps to the same lines and bodies (`rules.foes`, `FoesScenesTest`).
+
+**... and in whole runs and journeys against bands that grow (`GROWTH=2 FOES=2`, Dec 22).** `foes_runs.txt` and `foes_journeys.txt` are
+`python3 rules/tools/foes_runs_d20.py` (`--check` compares): 36 whole runs and 36 whole journeys of every four of the five classes, of a Mage
+alone and of a Ranger alone, every roll, each kept as its number of lines and its hash (`FoesRunTest`). A run whose hash differs is read line by
+line with the two commands that tool names.
+`foes_hits.txt`, from the same command, is `rules/tools/hits_d20.py`'s table on six journeys (what a plain and a told blow takes of each class,
+rounds, falls, from full to down in one round), move by move, with `AIM_SPREAD=1`: the Java table the enemies' numbers are set by is held to it.
+That table, for the five bands of four different classes, with the clear rate, the minutes and where journeys end:
+`mvn -o -q test-compile exec:java -Dexec.args="journey tune 2000 GROWTH=2 FOES=2 short"` (without `short`: land by land; `moves`: each move).

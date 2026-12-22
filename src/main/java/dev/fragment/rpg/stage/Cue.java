@@ -17,12 +17,15 @@ import dev.fragment.rpg.rules.Unit;
  * none, it goes on as it was; null: clips.json has none for the role.
  * <li>MOVE: dash (to {@link #other}), home, knockback (its share of the full shove in {@link #to}), sidestep, arrive
  * (one of the two a splitting elite leaves comes in where {@link #other} fell, and the enemies stand again over
- * {@link #lasts}).
+ * {@link #lasts}), comes (a boss walks to its seat from where it stands, in {@link #lasts}); for the lands' creatures: regroup
+ * (the enemies stand again as their rows are now), under and up (it digs itself in, and comes out), leave (it runs off behind its
+ * side and is gone).
  * <li>EFFECT: gather, travel, land, shield, stay-unit and stay-ground (the keyword in {@link #text}); crit and kill (laid
  * over a blow's own landing), miss and guard (in its place).
  * <li>TINT: the element, on a hit, for {@link #lasts}; how much of its start is a white flash in {@link #to}.
  * SOUND: the beat it belongs to (pitch step in {@link #to}; the action's element, or the keyword for a keyword's
- * sound, in {@link #text}); under a hit's own sound lie hit-heavy, hit-crit and hit-kill, by its weight.
+ * sound, in {@link #text}; how loud, 1 as it was made, in {@link #from}, for a scene's); under a hit's own sound lie
+ * hit-heavy, hit-crit and hit-kill, by its weight; trick: the sound in {@link #asset} ({@link Tricks}).
  * <li>NUMBER: damage, graze, crit, burn, heal, miss, steady, struck (a blow that is no roll's own hit: the Mage's
  * Afterglow landing again, a vengeful elite's last blow); the amount in {@link #to}. A roll's reading has its word
  * and the die it kept in {@link #word} ("Hit 14", "Crit 20", "Graze 9", "Miss 3", "Sidestep 16"). word: a word alone
@@ -42,6 +45,11 @@ import dev.fragment.rpg.rules.Unit;
  * word), count, off, on {@link #unit} ({@link Wear}). A keyword and a shield need none: their PLATE cues put them on.
  * <li>MOTE: fly (a look of motes.json in {@link #text}, so many of it in {@link #to}, from {@link #unit} to {@link #other}, each in
  * {@link #lasts} ms, 0 for its own time) ({@link Motes}).
+ * <li>SCENE: what the moments round a fight do besides (rpg/moments.json; {@link Moments}): light (the hour in {@link #to},
+ * running there for {@link #lasts}), light-back, panels (1 shown, 0 away), shot (its name in {@link #text}, over the shoulder of
+ * {@link #other}; the camera's speed in {@link #to}), overview, creep, orbit (turns), title (the line under the name in
+ * {@link #text}), step (what it leaves where it treads, in {@link #text}; the how manieth in {@link #to}), slow (time's speed),
+ * lift (the ground the scene broke goes back). A scene's own cues of any kind have {@link #scene} set.
  * </ul>
  *
  * <p>For what growth does (Dec 22, {@link Evolved}):
@@ -66,7 +74,10 @@ import dev.fragment.rpg.rules.Unit;
  * </ul>
  */
 public final class Cue {
-    public enum Kind { CAMERA, CLIP, MOVE, EFFECT, TINT, SOUND, NUMBER, HOLD, MARK, PLATE, PANEL, GROUND, WORN, MOTE, SHOT, BODY, GUEST, LINK, SKY }
+    /** In the asset of a PLATE shield or keyword cue: a form shows it by a look of its own, so nothing plain is worn for it. */
+    public static final String OWN = "own";
+
+    public enum Kind { CAMERA, CLIP, MOVE, EFFECT, TINT, SOUND, NUMBER, HOLD, MARK, PLATE, PANEL, GROUND, WORN, MOTE, SCENE, SHOT, BODY, GUEST, LINK, SKY }
 
     /** Milliseconds from the start of the segment. */
     public final int at;
@@ -86,12 +97,18 @@ public final class Cue {
     public final String asset;
     /** What a roll read as, shown over the unit (NUMBER), or a roll's dice (PANEL roll); null for none. */
     public final String word;
+    /** One of a scene's own (rpg/moments.json): it goes with the scene when that is cut short; what the fight did itself does not. */
+    public final boolean scene;
 
     Cue(int at, Kind kind, String what, Unit unit, Unit other, int lasts, double from, double to, String text, String asset) {
         this(at, kind, what, unit, other, lasts, from, to, text, asset, null);
     }
 
     Cue(int at, Kind kind, String what, Unit unit, Unit other, int lasts, double from, double to, String text, String asset, String word) {
+        this(at, kind, what, unit, other, lasts, from, to, text, asset, word, false);
+    }
+
+    private Cue(int at, Kind kind, String what, Unit unit, Unit other, int lasts, double from, double to, String text, String asset, String word, boolean scene) {
         this.at = at;
         this.kind = kind;
         this.what = what;
@@ -103,6 +120,12 @@ public final class Cue {
         this.text = text;
         this.asset = asset;
         this.word = word;
+        this.scene = scene;
+    }
+
+    /** The same cue as one of a scene's own. */
+    Cue ofScene() {
+        return new Cue(at, kind, what, unit, other, lasts, from, to, text, asset, word, true);
     }
 
     /** A look laid on the ground: see GROUND. rows: 0 for the look's own, or for one with none. */

@@ -41,7 +41,7 @@ public final class Forms {
      * ({@link Evolved#whom}; none: whom its moment is about); from: where it comes from, for what flies or lies between two;
      * several: one from each. where: how a look lies on the ground, or the way something goes. at: how long after its moment, ms, or before it under 0;
      * each: how much later for every further body; ms: how long it takes, or 0. n: how many; count: "n" when as many as the
-     * event or what stands says, "throws" for a look on the ground that is wider with each throw of its move. size: 1 as it was made. stays: how long what is laid or put on stays: "fight", "round",
+     * event or what stands says, "m" for the event's second number, "throws" for a look on the ground that is wider with each throw of its move. size: 1 as it was made. stays: how long what is laid or put on stays: "fight", "round",
      * "turn" (until its bearer's turn starts), or null: a hold's stays for as long as it holds. holds: what of the rules
      * it stands for, for a hold ({@link Holds}). kin: only for this word of the event, or null.
      */
