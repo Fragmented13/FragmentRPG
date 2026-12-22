@@ -329,7 +329,8 @@ final class JourneyCheck {
                 if (p.meter() < Math.max(1, p.meterMax() - 1)) for (Journey.Thing t : p.things()) if (next == null && !t.open() && t.may()) next = t;
                 if (next == null) {
                     Clearing c = o.realm.clearings().get(o.atClearing());
-                    go(o, store, me, new Vector3d(c.middle().x - Math.sin(c.yawOut()) * 13, c.middle().y, c.middle().z - Math.cos(c.yawOut()) * 13), 4, false);
+                    double out = c.half() + 5;             // beyond its edge, whatever a stop's size is
+                    go(o, store, me, new Vector3d(c.middle().x - Math.sin(c.yawOut()) * out, c.middle().y, c.middle().z - Math.cos(c.yawOut()) * out), 4, false);
                     return;
                 }
                 Spot t = s.things().get(next.id());
