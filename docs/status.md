@@ -1,77 +1,72 @@
 # Where FragmentRPG stands
 
 Rewritten whole at the end of every session and at each big step of a long one (the `log-session` skill).
-Last written: 2026-12-22, 11:30 Central. His last word: 08:08 Central (from the plane).
+Last written: 2026-12-22, 17:31 Central. His last word: 08:08 Central (from the plane).
 
 ## Installed in Angel's game
 - **0.7.1**, installed Dec 21 at 22:22 Central (sha256 `cfcfc6e5...5fdb72a`, 10,677,020 bytes; older jars in `FragmentDev/old_versions/`).
-  586 tests, both boots clean on 0.8.3. Over 0.7.0, which he played: the young band, and the ground, statuses and motes on the stage.
-- **What is in it since 0.5.7**: blows timed to the hit, told and broken blows, ten landings of our own, the story's ten people in the seats,
-  `/rpg walk [woods | steppe | stones | oaks] [seed]`, and **`/rpg journey [new | back]`**, the first slice of a run on foot (land 1 only).
-- **Seen in his game by him**: three lands walked; the ten in check 22; a coop fight; the journey from the gate to the first night.
-- **Known faults**: the night's camp does not say where it is (he walked past it); clearings are bare; the heads of the interface's plates ride on
-  their frames.
-- `/rpg run [coop]` still plays the old 27 stages (the model's set `play`).
-- **The game** is Hytale 0.8.3; the pom builds against it and the VM's `~/game/HytaleServer.jar` is 0.8.3's.
+  He has played 0.7.0: gate, one fight, the fork, a place, the first night. The game is Hytale 0.8.3.
+
+## Held, ready for his PC
+- **0.8.0** (`main`; the jar's name, size and hash stand at the end of this section). Tested here, booted here on stand-ins, **never on his PC and never seen in his game**.
+  It changes what the client reads (new `.ui` files, models, sounds): boots in the VM first, then install with him there. **`docs/first-boot.md` is the page for that moment.**
+- What is new over 0.7.1:
+
+| Part | In a line | Try it |
+|---|---|---|
+| The journey | Three lands from the gate to the last boss, ten stops and three nights each, saved at every step | `/rpg journey new` |
+| The way | A road 7 wide, level stops 27 across, a light over what is next, the band leading, a push back when he strays | the same |
+| The camps and places | The Hollow Oak, the Great Wagon, the Old Stones; the Sleeping Camp, the Watch Ruin, the Old Seam | `/rpg journey night 1 1` |
+| Evolutions and cards | 92 evolutions, 50 cards, 15 pairs, 8 trophies, each evolution with a look of its own | `/rpg check 26 <class>` |
+| The interface | New fight screen with ten faces, pages for picks, events, the night, the end | `/rpg check 30` |
+| Bosses, voices, sounds | Entrances and falls; the band talks; 160 sound events of ours | `/rpg check 25`, `/rpg voice`, `/rpg check 24` |
+| Fair hits | A plain blow takes a third of the Mage or less and a sixth of the Tank or less; nobody is aimed at twice running | any fight on the journey |
+| The new enemies | 36 creatures of three lands, off until they have been seen | `/rpg rules foes on` |
+
+- **The jar**: `FragmentRPG-0.8.0-a.jar`, 20,211,309 bytes, sha256 `8f559b9fe3c5b093f923af48e0f651eef35c29192b8fb9e9b6a47c90ffbb56a3`, built from 0e72a54, in the workspace's
+  `/mnt/user-data/outputs/` (gone with the workspace: then build that commit). Over 16 MB: it goes to his PC in parts (`split -b 6m`).
+- **Better wait for 0.8.1**: the robot found faults that lose a hotbar or block a journey after a quit or a crash; they are mended on `lane/t-robot` and are not in 0.8.0-a.
+
+## A real server without his PC
+`python3 tools/boot/boot_here.py pack | forms | journey` (tech notes, "A boot without the game"). `pack`: 0 faults. `forms`: 92 of 92. `journey`: the robot has won a
+journey through to the last boss with easy numbers, and no line of the log speaks of a fault. It proves nothing about looks, the client, or whether a name of the game's is right.
 
 ## Angel's word: Claude leads
-Dec 21, 16:30 to 16:39: "do what you think is best. Swarm all areas"; "2-3 evolutions per spell"; cards that "make sense
-and are different from each other"; "changing a rule, removing a rule go ahead your in charge now"; "do more categories
-if you can think of them". Before that, the same day: the look first, large checks, no small percentages, his "+1
-fireball or bigger fireball" pattern, more than "battle --> battle", heroes and enemies first, quality over the
-engine's defaults, and "no need to ask me". Each call Claude makes is written as Claude's call with its date.
+Dec 21, 16:30 to 16:39: "do what you think is best. Swarm all areas"; "2-3 evolutions per spell"; "changing a rule, removing a rule go ahead your in charge now". The same day: the look
+first, large checks, no small percentages, more than "battle --> battle", heroes and enemies first, quality over the engine's defaults, "no need to ask me". Dec 22, 08:04: a wider path,
+flatter stops, fights less hard; 08:08: use Claude Duet too (there is no way into it from here; the branch `duet/loot` waits for his paste).
 
-## What is being built (Dec 22, 11:30 Central; he is travelling, no PC)
-Working folder `/home/claude/swarm-2026-12-21/` (`STATE.md` first, then `TODAY.md`), worktrees `/home/claude/wt/`. `main` holds everything merged:
-ef6e4d1 passed the whole suite (898 tests). **Nothing since 0.7.1 has been booted or seen in his game.**
+## In hand (Dec 22, 17:31)
+Folder `/home/claude/swarm-2026-12-21/` (`STATE.md` first), worktrees `/home/claude/wt/`, pages `prompts/dec22/`.
 
-| Lane, branch (agent id) | What it is | State |
-|---|---|---|
-| `lane/c-foot` (a599297468f1c231b) | The way shown on foot | Done at 230f08b; merge with the land: `world/Opens.java`, then `story/merge/hooks_on_foot.py` |
-| `lane/c-land` (ad058e55d1749a255) | Wider road, flat stops, the camp's beacon | In hand (his words of 08:04) |
-| `lane/b-java` (a3fae92990b3865bc) | Growth's battle side, `/rpg rules growth on` | Being joined with the new cards; a self-check without a client |
-| `lane/a6-forms` (a55f55d9401045ffa) | The evolutions' own looks | Begun: every scene plays, rows for 92 forms |
-| `lane/a3-hud-part2` (a8e94753c7bd98a50) | Picks, night, events, finds | In hand, with 92 pictures |
-| `lane/a5-bosses` (af1042991fe2056bc) | Boss entrances, own weapon in hand, idles, camera | Being made mergeable |
-| `lane/c-road` (a5ba468c4c512aeab) | Java simulator: the tuning table | In hand |
-| `lane/d-enemies` (a5eee01ba0189b70c) | Numbers for fair hits, the creatures' stage data | In hand |
-| `duet/loot` | The loot's rules, for Claude Duet | Waits for his paste |
-| `lane/a4-sound`, `c-sites`, `e-home` | Sounds, camps and places, home | Not begun today (prompts written) |
-
-**The target of the tuning** is no longer 67%: sizes first (a plain blow 28 to 33% of the Mage, never from full to down in one round), then 85 to 90% of
-journeys for four heroes in the simulator.
-
-An agent goes on when it is sent a message to its id. Where each stopped is its last commit and its folder's `REPORT.md`. The files of
-agents that were cut off are read before they are used.
-
-**Usage**: nineteen agents at once spent a five-hour allowance in 40 minutes. About five at a time from now on.
+| Lane, branch (agent id) | What it is |
+|---|---|
+| `lane/c-folk` (a3e8e7c89c3577301) | Somebody stands there: Tally, the trader, the people and creatures of the fifteen events |
+| `lane/t-robot` (ab2be68501f4c233c) | A robot that quits, loses, crashes, strays and presses everything, before he does |
+| `lane/e-home` (af36795c6762438cc) | The Near End: the island between journeys, where lost places moor |
+| `lane/g-foes` (a792c3f94ec05f990) | The new enemies' tricks finished on the stage: deep wounds and trick words on the plates, moves, twelve drawings, `/rpg check 21 foes` |
+| `duet/loot` | The loot's rules, for Claude Duet |
 
 ## Next, in order
-1. `onfoot`: the camp and every waiting step shown from afar, the road closed ahead, the band leading to the fire; then `land`'s dressed clearings.
-2. `hud`: the new interface with faces and `words.json` (he asked for it on Dec 21, 21:20).
-3. `growth-java`, then the picks' screens: the evolutions in the game. `sound`, `bosses`, `voice` as each becomes mergeable.
-4. `enemies`, `sites`, `home`, `loot`. One retune to about 67% when cards, journey and enemies are in.
+1. His PC back: the page `docs/first-boot.md`, then a film of the fights, then the new enemies by eye (`foes/TO_READ.md`) and on by default.
+2. Folk, home and the robot's mended faults into 0.8.1.
+3. Loot; more events; the numbers by what he says after playing.
 
-## Measured, what is installed (Java simulator, Dec 16 evening)
-`tune 2000 play`: four heroes 69.4% in 104 simulated minutes, without a healer 64.2%. A hero alone, by company: 64.0 to
-67.8. On screen (`pace 200 play`, Dec 17): 27.5 minutes a run, 27.1 alone. All of it changes with growth 2 and the
-journey, and is tuned again then.
+## Measured (Dec 22, simulated journeys, 200 to 250 a band)
+Today's enemies at the played sizes: a plain blow 29 to 33% of the Mage, 14 to 16% of the Tank by land; from full to down in one round 0%; rounds 4 to 5, bosses 8 to 9; the five bands clear 99.8 to 100% (1,000 each).
+The new enemies: 85.4 to 88.1% (2,000 each); plain blow 28 to 36% and 15%; full to down 1 to 3%; bosses 10 to 13 rounds; a journey takes 144 to 160 minutes. The target is Claude's call (sizes first, then 85 to 90%).
 
 ## Parked, behind keys, not to be started without his word
 - **The Skald**: rules and stage on main behind `SKALD=0`; her cards on `night/m7` (`/home/claude/wt/m7`), unread.
-- **The old run economy** (gold, trader, doors, events as checks): on main in the model, keys off; `night/e2`. The
-  journey replaces most of it.
-- **Traits**, the witch's told Chant (`AURA=2`), the Zombie's harder stand (`STAND=16`).
-- **Beasts as allies** get no new art, cards or picks.
+- **Traits**, the witch's told Chant (`AURA=2`), the Zombie's harder stand (`STAND=16`). **Beasts as allies** get no new art, cards or picks.
+- `/rpg run [coop]` still plays the old 27 stages; with the evolutions on it is easier than it was tuned for.
 
 ## The research (outside every repository)
-`/home/claude/refs-2026-12-17`, `/home/claude/skills-2026-12-21`, `/home/claude/look1-2026-12-21` (his game's clips on
-film, and the tools that cut film), `/home/claude/swarm-2026-12-21`. The result of the look's research is the design
-doc's tab "The art pass" (`docs/design/art-pass.md`).
+`/home/claude/refs-2026-12-17`, `/home/claude/skills-2026-12-21`, `/home/claude/look1-2026-12-21` (his game's clips on film, and the tools that cut film), `/home/claude/swarm-2026-12-21`.
+The result is in the design doc's tabs "The art pass" and "Tools and research".
 
 ## Older open items
-A class twice in a party; the Healer alone is slow; Tank and Warrior with Bear and Owl clear 79%; `play` as the model's
-default; a JDK 27 in the VM before Update 9. Left on his PC: five proof jars in `Hytale/_claude_scratch/swarm/walk/`.
+A class twice in a party; the Healer alone is slow; a JDK 27 in the VM before Update 9. Left on his PC: five proof jars in `Hytale/_claude_scratch/swarm/walk/`.
 
 ## Waiting on Angel
-Nothing: he said not to ask. He opens the game himself when a filmed session is wanted.
+Nothing: he said not to ask. His PC, when it is back.
