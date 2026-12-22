@@ -67,4 +67,56 @@ class HandsTest {
             assertFalse(armed.of(u, "attack", null, 0).name().equals(band.barehanded(def.name).of(u, "attack", null, 0).name()) && def.name.equals("Tank"), "bare hands and a sword strike alike");
         }
     }
+
+    /** An item's name says how it is held, and its set is there: whoever holds it stands in that set's idle. */
+    @Test
+    void whatIsHeldSaysHowOneStands() throws Exception {
+        for (String cls : LOOK.heroes.classes()) {
+            for (String item : Hands.of(LOOK.heroes, cls)) {
+                JsonObject o = JsonParser.parseString(Files.readString(Path.of("assets/Server/Item/Items/FragmentRPG/Hands", item + ".json"))).getAsJsonObject();
+                assertEquals(o.get("PlayerAnimationsId").getAsString() + ":Idle", Hands.idle(item), item);
+            }
+            for (Heroes.Person p : LOOK.heroes.of(cls)) {
+                Clips.Clip own = Clips.defaults().named(Unit.hero(Rules.play(), RulesData.defaults().hero(cls), 1), Clips.defaults().all(cls).get("idle").getFirst());
+                assertTrue(p.idle().equals(own.name()) || p.idle().matches("(Longsword|Shortbow):Idle"), p.name() + " stands as " + p.idle() + ", " + cls + "'s idle is " + own.name());
+            }
+        }
+    }
+
+    /** Whoever is picked for a band and whichever of them the player is: no two of the four stand alike. */
+    @Test
+    void noTwoOfABandStandAlike() {
+        Rules k = Rules.play();
+        List<String> classes = List.copyOf(LOOK.heroes.classes());
+        int bands = 0, changed = 0;
+        for (int without = 0; without < classes.size(); without++) {
+            List<String> four = new java.util.ArrayList<>(classes);
+            four.remove(without);
+            for (int who = 0; who < 1 << four.size(); who++) {
+                for (int player = -1; player < four.size(); player++) {
+                    java.util.Map<Unit, String> idles = new java.util.LinkedHashMap<>();
+                    java.util.Map<Unit, List<String>> may = new java.util.HashMap<>();
+                    java.util.Set<Unit> own = new java.util.HashSet<>();
+                    for (int i = 0; i < four.size(); i++) {
+                        Unit u = Unit.hero(k, RulesData.defaults().hero(four.get(i)), 1);
+                        if (i == player) {
+                            own.add(u);
+                            idles.put(u, Hands.idle(Hands.of(LOOK.heroes, four.get(i)).getFirst()));
+                        } else {
+                            idles.put(u, LOOK.heroes.of(four.get(i)).get(who >> i & 1).idle());
+                            may.put(u, Clips.defaults().choice(u, "stand").stream().map(Clips.Clip::name).toList());
+                        }
+                    }
+                    java.util.Map<Unit, String> stands = dev.fragment.rpg.stage.Idles.apart(idles, own, may);
+                    java.util.Set<String> looks = new java.util.HashSet<>();
+                    for (Unit u : idles.keySet()) looks.add(dev.fragment.rpg.stage.Idles.look(stands.getOrDefault(u, idles.get(u))));
+                    assertEquals(four.size(), looks.size(), four + ", people " + Integer.toBinaryString(who) + ", player " + player + ": " + idles.values() + " and " + stands.values());
+                    for (Unit u : stands.keySet()) assertFalse(own.contains(u), "the player's own hero is made to stand otherwise");
+                    bands++;
+                    changed += stands.size();
+                }
+            }
+        }
+        assertTrue(bands == 5 * 16 * 5 && changed > 0, bands + " bands, " + changed + " stances");
+    }
 }

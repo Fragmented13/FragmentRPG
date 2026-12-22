@@ -1326,7 +1326,7 @@ public final class StagePlayer implements FightLog {
     /** The line under a boss's name in one of its moments, its numbers the rules'; null for none. */
     private String line(Unit star, String moment) {
         String l = moment == null ? null : moments.about(star).lines().get(moment);
-        if (l == null) return null;
+        if (l == null || l.contains("{bloat}") && k.BLOAT == 0) return null;         // the rule it speaks of is off
         Intent omen = Intent.omenOf(star);
         return l.replace("{bloat}", Integer.toString(k.BLOAT)).replace("{pips}", Integer.toString(omen == null ? 2 : Math.max(1, omen.pips)));
     }

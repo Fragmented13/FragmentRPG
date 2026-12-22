@@ -161,8 +161,8 @@ final class SceneCue {
         List<Stage.Seat> all = new ArrayList<>();
         for (BattleUnit o : b.all()) if (o.place != null && o.live() && (!o.down || o == u)) all.add(o.place);
         double fov = b.camera.lens() != null ? b.camera.lens() : b.look.fov();
-        Shots.View v = !s.over() ? Shots.body(s, u.place, all, b.eyeLane[1], fov, ASPECT)
-                : him == null || him.place == null ? null : Shots.shoulder(u.place, him.place, all, b.eyeLane[1], fov, ASPECT);
+        Shots.View v = !s.over() ? Shots.body(s, u.place, all, b.eyeLane[1], fov, Lineup.ASPECT)
+                : him == null || him.place == null ? null : Shots.shoulder(u.place, him.place, all, b.eyeLane[1], fov, Lineup.ASPECT);
         if (v == null) {
             Quiet.note("no place for the shot " + name + " in this formation: the camera stays");
             return;
@@ -173,8 +173,6 @@ final class SceneCue {
         if (free < 1) eye = new Vector3d(at).lerp(eye, free);
         b.camera.shot(eye, at, speed);
     }
-
-    private static final double ASPECT = 16.0 / 9;
 
     // ---- what runs
 

@@ -7,7 +7,7 @@ import java.util.List;
  * are there: low before one body, or over the shoulder of one of the band with its enemy beyond. Plain maths, as every seat
  * and shot of a fight is (Stage): nobody stands in the picture between the eye and the one it is about, its head is in the
  * picture, the eye is inside nobody and over what grows on the ground, and it stays on the side the fight is watched from, so
- * that left stays left. MomentsTest looks through each of them over many formations.
+ * that left stays left. ShotsTest looks through each of them over many formations.
  */
 public final class Shots {
     private Shots() { }
@@ -81,6 +81,24 @@ public final class Shots {
             for (Stage.Seat o : all) if (o != star && crosses(v.eye, p, o)) return false;
         }
         return true;
+    }
+
+    /** How much of a body a picture shows, 0 to 1: of a grid of points over its upright middle, those in the picture with nobody before them. */
+    public static double shown(View v, Stage.Seat star, List<Stage.Seat> all, double fov, double aspect) {
+        double ax = star.f() - v.eye[0], ay = star.r() - v.eye[1], d = Math.max(1e-6, Math.hypot(ax, ay));
+        int in = 0, points = 0;
+        for (int i = -4; i <= 4; i++) {
+            double w = 0.9 * star.size().halfWide() * i / 4;
+            for (int k = 0; k <= 12; k++) {
+                double[] p = {star.f() - ay / d * w, star.r() + ax / d * w, (0.04 + 0.92 * k / 12) * star.size().tall()};
+                points++;
+                if (Math.abs(aside(v, p[0], p[1])) > across(fov, aspect) || Math.abs(above(v, p)) > Math.toRadians(fov) / 2) continue;
+                boolean hidden = false;
+                for (Stage.Seat o : all) hidden |= o != star && crosses(v.eye, p, o);
+                if (!hidden) in++;
+            }
+        }
+        return in / (double) points;
     }
 
     /** Whether an eye keeps its room from every body. */
