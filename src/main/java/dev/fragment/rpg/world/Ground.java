@@ -60,6 +60,7 @@ final class Ground {
         for (int x = cx << 5; x < (cx + 1) << 5; x++) {
             for (int z = cz << 5; z < (cz + 1) << 5; z++) {
                 if (!m.in(x, z)) continue;
+                m.put(x, z, LandMap.NONE, LandMap.VOID);           // unless some ground is found
                 int solid = 0, water = -1;          // the lowest solid thing that is not ground, and the top of the water, met on the way down
                 for (int y = 319; y >= 0; y--) {
                     int id = c.id(x, y, z);

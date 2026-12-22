@@ -134,6 +134,11 @@ public final class RpgPlugin extends JavaPlugin {
             }
         }
         try {
+            Wander.tickAll();
+        } catch (RuntimeException e) {
+            Quiet.once("a walk's tick", e);
+        }
+        try {
             Checks.tickAll();
         } catch (RuntimeException e) {
             Quiet.once("a check's tick", e);

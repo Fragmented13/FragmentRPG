@@ -17,12 +17,15 @@ public final class RoadFinder {
     /** The radius of a clearing's floor (Shaper.floor), which the climb from one to the next must leave alone. */
     static final int FLOOR = 9;
 
-    /** Every clearing worth having: dry, not on a cliff, few trunks; looked for every step blocks. */
+    /** Nothing of a road stands nearer than this to where the land ends, beyond a clearing's own floor. */
+    static final int BRINK = 10;
+
+    /** Every clearing worth having: dry, not on a cliff, few trunks, well away from the land's end; looked for every step blocks. */
     public static List<Spot> clearings(LandMap m, int r, int step, int maxRise, int maxBlocked) {
         List<Spot> out = new ArrayList<>();
         for (int x = m.x0 + r; x < m.x0 + m.w - r; x += step) {
             for (int z = m.z0 + r; z < m.z0 + m.d - r; z += step) {
-                Spot s = m.spot(x, z, r);
+                Spot s = m.brink(x, z) < r + BRINK ? null : m.spot(x, z, r);
                 if (s != null && s.wet() == 0 && s.rise() <= maxRise && s.blocked() <= maxBlocked) out.add(s);
             }
         }
@@ -129,7 +132,7 @@ public final class RoadFinder {
                     int dh = Math.abs(ny - y);
                     byte c = m.cover(nx, nz);
                     double cost = Math.hypot(dx, dz) * (bend == 0 ? 1 : 1 + bend * Noise.hills(seed, nx, nz, 9)) + (dh == 0 ? 0 : dh == 1 ? 0.5 : dh <= 3 ? 5.0 * dh : 25.0 * dh)
-                            + (c == LandMap.WATER ? 7 : c == LandMap.BLOCKED ? 4 : c == LandMap.UNKNOWN ? 50 : 0);
+                            + (c == LandMap.WATER ? 7 : c == LandMap.BLOCKED ? 4 : c == LandMap.UNKNOWN ? 50 : 0) + 4 * Math.max(0, BRINK - m.brink(nx, nz));
                     if (g[at] + cost < g[to]) {
                         g[to] = g[at] + cost;
                         from[to] = at;
