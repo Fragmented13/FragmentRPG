@@ -37,17 +37,19 @@ final class Look {
 
     /**
      * One unit's look: its NPC role, its clips and its own sounds by cue role, how long its Death clip lasts, and its
-     * box at scale 1 (clips.json "boxes").
+     * box at scale 1 (clips.json "boxes"). model: the model it is dressed in, ours or one of the game's, null for its role's
+     * own; scale: how large that is drawn, 0 for as the game draws it; lift: how far its origin stands over the floor, in
+     * blocks, for a body that hangs below its own origin (the Void Eye).
      */
-    record UnitLook(String role, String model, Map<String, Clip> clips, Map<String, String> sounds, int downMs, Stage.Size box) { }
+    record UnitLook(String role, String model, Map<String, Clip> clips, Map<String, String> sounds, int downMs, Stage.Size box, double scale, double lift) {
+        UnitLook(String role, String model, Map<String, Clip> clips, Map<String, String> sounds, int downMs, Stage.Size box) {
+            this(role, model, clips, sounds, downMs, box, 0, 0);
+        }
+    }
 
-    /**
-     * The model of ours a creature of this role wears in place of its own (clips.json "model"), or null. The
-     * Ghoul's (0.1.34): the game's Ghoul with a standing idle of ours (tools/stand_rpg.py).
-     */
-    String modelOf(String role) {
-        if (role == null) return null;
-        for (UnitLook u : units.values()) if (role.equals(u.role()) && u.model() != null) return u.model();
+    /** How a check that names a role is to dress it: the first unit of clips.json with that role that wears a model, or null. */
+    UnitLook dressed(String role) {
+        for (UnitLook u : units.values()) if (u.role() != null && u.role().equals(role) && u.model() != null) return u;
         return null;
     }
 
@@ -96,8 +98,10 @@ final class Look {
             var b = o.getAsJsonArray("box");
             box = new Stage.Size(b.get(0).getAsDouble(), b.get(1).getAsDouble(), b.get(2).getAsDouble(), b.get(3).getAsDouble());
         }
-        return new UnitLook(o.has("role") ? o.get("role").getAsString() : null, o.has("model") ? o.get("model").getAsString() : null,
-                c, s, o.has("downMs") ? o.get("downMs").getAsInt() : 1000, box);
+        // a model of ours (model), or one of the game's (wears: at a size of our choosing, or on another creature's role)
+        String model = o.has("model") ? o.get("model").getAsString() : o.has("wears") ? o.get("wears").getAsString() : null;
+        return new UnitLook(o.has("role") ? o.get("role").getAsString() : null, model, c, s, o.has("downMs") ? o.get("downMs").getAsInt() : 1000, box,
+                o.has("scale") ? o.get("scale").getAsDouble() : 0, o.has("lift") ? o.get("lift").getAsDouble() : 0);
     }
 
     static Look load() {

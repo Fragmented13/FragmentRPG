@@ -78,6 +78,11 @@ final class BattleUnit {
         return ref != null && ref.isValid();
     }
 
+    /** Where its entity is to stand for its feet to be here: some bodies hang below their own origin (clips.json "lift"). */
+    Vector3d origin(Vector3d feet) {
+        return new Vector3d(feet).add(0, player ? 0 : look.lift(), 0);
+    }
+
     /**
      * The nameplate over the unit: its name alone, so the eye can match it to its plate in the interface (P3.2: health,
      * the shown move and what is on it are on the docked plate now).

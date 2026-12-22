@@ -75,7 +75,7 @@ public final class Clips {
         mine = null;
         for (Map.Entry<String, JsonElement> e : clips.getAsJsonObject("units").entrySet()) {
             JsonObject o = e.getValue().getAsJsonObject();
-            units.put(e.getKey(), kit(o, Json.str(o, "model", Json.str(o, "role", ""))));
+            units.put(e.getKey(), kit(o, Json.str(o, "model", Json.str(o, "wears", Json.str(o, "role", "")))));     // whose own sets it plays
         }
         player = kit(clips.getAsJsonObject("player"), "Player");
         for (JsonObject from : new JsonObject[]{clips, heroFile}) {

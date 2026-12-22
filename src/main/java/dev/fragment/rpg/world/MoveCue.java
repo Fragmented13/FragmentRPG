@@ -105,7 +105,7 @@ final class MoveCue {
                 return p < 1;
             }
             TransformComponent tc = b.store().getComponent(u.ref, TransformComponent.getComponentType());
-            if (tc != null) tc.setPosition(new Vector3d(u.pos));
+            if (tc != null) tc.setPosition(u.origin(u.pos));
             if (p >= 1 && !outAndBack) Battle.pose(b.store(), u.ref, false);
             if (p >= 1 && home) Battle.face(b.store(), u);
             if (p >= 1 && then != null && then.distanceSquared(u.pos) > 0.01) Battle.turn(b.store(), u.ref, Battle.yawToward(u.pos, then));
