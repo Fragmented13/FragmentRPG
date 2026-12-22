@@ -1,7 +1,7 @@
 # Where FragmentRPG stands
 
 Rewritten whole at the end of every session and at each big step of a long one (the `log-session` skill).
-Last written: 2026-12-21, 22:20 Central, where Angel's clock is now (his last word: 22:10 Central, "usage almost out if you want to get to a good stopping point").
+Last written: 2026-12-22, 11:30 Central. His last word: 08:08 Central (from the plane).
 
 ## Installed in Angel's game
 - **0.7.1**, installed Dec 21 at 22:22 Central (sha256 `cfcfc6e5...5fdb72a`, 10,677,020 bytes; older jars in `FragmentDev/old_versions/`).
@@ -21,26 +21,25 @@ if you can think of them". Before that, the same day: the look first, large chec
 fireball or bigger fireball" pattern, more than "battle --> battle", heroes and enemies first, quality over the
 engine's defaults, and "no need to ask me". Each call Claude makes is written as Claude's call with its date.
 
-## What is being built
-The plan is four large changes, each a build of its own. Working folder `/home/claude/swarm-2026-12-21/` (one folder a
-lane, `STATE.md` first), worktrees `/home/claude/wt/`.
+## What is being built (Dec 22, 11:30 Central; he is travelling, no PC)
+Working folder `/home/claude/swarm-2026-12-21/` (`STATE.md` first, then `TODAY.md`), worktrees `/home/claude/wt/`. `main` holds everything merged:
+ef6e4d1 passed the whole suite (898 tests). **Nothing since 0.7.1 has been booted or seen in his game.**
 
-| Lane, branch (agent id) | What it is | State at the stop, 22:11 |
+| Lane, branch (agent id) | What it is | State |
 |---|---|---|
-| `lane/c-foot` (af116dfc0136f21c1) | The run on foot | Slice merged (0.7.0). In hand, uncompiled: the camp shown from afar, the road closed while a step waits, `land`'s real sites |
-| `lane/c-land` (a3ecd97b882ca7285) | The lands | Edge merged. On the branch: fourteen clearings in two halves, forks that meet again, every kind of stop dressed (3717e4f, booted, not looked at; a felled tree leaves a pit) |
-| `lane/c-sites` (af4df73a21ad40d79) | Camps, the three places | Begun on c-land's machinery |
-| `lane/c-road` (ae332a51473358ef4) | The journey's rules | Merged up to 922c86c. Its texts (c2ab8e7, de2ff12) are half done: merged by mistake and reverted; **run `git revert e9ef14a` before merging it again** |
-| `lane/b-cards` (a7eab8de148ad86cb) | Growth 2 in the model | Done: 92 forms, 50 cards, 15 knots, 838 checks (d79d694); measuring in fights in hand |
-| `lane/b-java` (ac494b702fd306529) | Growth 2 in Java | `growth/EVENTS.md` stands; data and fixtures begun |
-| `lane/a3-hud` (a84b1355f391bb389) | The new interface, asked for by him | Kit and markup generated, Java begun, not run |
-| `lane/a4-sound` (a602bdabec7a60c7d) | Our own sounds | 115 files and 53 events; wiring in hand |
-| `lane/a5-bosses` (a240b7e5a1e3d5513) | Boss entrances, the player's own weapon, idles, camera | In hand, uncompiled |
-| `lane/d-enemies` (af1ee22fec3de9c21) | Enemies of three lands | `foes/SPEC.md` whole (24 kinds, 6 bosses, 41 rooms); model begun |
-| `lane/e-voice` (a226144bc7ea7a536) | The band and Tally speak | All texts redone for a young band of strangers (9e32db3); the game side begun |
-| `lane/e-home` (a8e22fb5900369ca9) | Home between runs | Spec and generator; not booted |
-| `lane/b-loot` (a647101956da5f7fc) | Dice with runes, charms | Rules in the model (`LOOT=1`); checks next |
-| `lane/a1-clips`, `d-heroes`, `a2-hits` | | Merged |
+| `lane/c-foot` (a599297468f1c231b) | The way shown on foot | Done at 230f08b; merge with the land: `world/Opens.java`, then `story/merge/hooks_on_foot.py` |
+| `lane/c-land` (ad058e55d1749a255) | Wider road, flat stops, the camp's beacon | In hand (his words of 08:04) |
+| `lane/b-java` (a3fae92990b3865bc) | Growth's battle side, `/rpg rules growth on` | Being joined with the new cards; a self-check without a client |
+| `lane/a6-forms` (a55f55d9401045ffa) | The evolutions' own looks | Begun: every scene plays, rows for 92 forms |
+| `lane/a3-hud-part2` (a8e94753c7bd98a50) | Picks, night, events, finds | In hand, with 92 pictures |
+| `lane/a5-bosses` (af1042991fe2056bc) | Boss entrances, own weapon in hand, idles, camera | Being made mergeable |
+| `lane/c-road` (a5ba468c4c512aeab) | Java simulator: the tuning table | In hand |
+| `lane/d-enemies` (a5eee01ba0189b70c) | Numbers for fair hits, the creatures' stage data | In hand |
+| `duet/loot` | The loot's rules, for Claude Duet | Waits for his paste |
+| `lane/a4-sound`, `c-sites`, `e-home` | Sounds, camps and places, home | Not begun today (prompts written) |
+
+**The target of the tuning** is no longer 67%: sizes first (a plain blow 28 to 33% of the Mage, never from full to down in one round), then 85 to 90% of
+journeys for four heroes in the simulator.
 
 An agent goes on when it is sent a message to its id. Where each stopped is its last commit and its folder's `REPORT.md`. The files of
 agents that were cut off are read before they are used.
