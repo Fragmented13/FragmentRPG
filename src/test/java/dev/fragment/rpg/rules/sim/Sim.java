@@ -36,6 +36,7 @@ import java.util.function.Consumer;
  *   lines [n=300]       one line a run for each party: stages cleared, where it lost, potions bought, minutes
  *   runlog [n=1]        whole runs fight by fight, every roll printed (rules/tools/run_log_d20.py is its twin)
  *   letsgo [n=10000]    which skill a hero lets go when a level brings one past the bar (rules/tools/lets_go_d20.py)
+ *   journey ...         the journey (ROAD=2): {@link JourneySim}'s commands
  * </pre>
  *
  * Party names choose the parties (coop solo coop-nh solo-nh). A trailing KEY=value, or KIND.key=value as in BOSS.dmg=1.9,
@@ -47,6 +48,10 @@ public final class Sim {
     private Sim() { }
 
     public static void main(String[] argv) {
+        if (argv.length > 0 && argv[0].equals("journey")) {       // the journey's own commands: journey runs 1000, journey log seeds=1-50
+            JourneySim.main(java.util.Arrays.copyOfRange(argv, 1, argv.length));
+            return;
+        }
         // "play" (or SET=play): the set the game plays (Rules.play()), laid first; other KEY=value over it
         boolean play = java.util.Arrays.asList(argv).contains("play") || java.util.Arrays.asList(argv).contains("SET=play");
         Rules k = play ? Rules.play() : Rules.defaults();

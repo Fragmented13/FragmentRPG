@@ -401,7 +401,7 @@ public final class Run {
      * The Dungeon spends its dice: one in a room now and then, all it has left at an act's boss. A die is a d6: five
      * faces are the elite affixes, the sixth an ambush. True for an ambush.
      */
-    private boolean dungeon(Stage st, List<Unit> foes) {
+    boolean dungeon(Stage st, List<Unit> foes) {
         int n;
         if (st.kind == Stage.Kind.BOSS) n = dice;
         else n = dice > 0 && rng.unit() < k.DICE_SPEND ? 1 : 0;
@@ -459,18 +459,7 @@ public final class Run {
             restore();
             return;
         }
-        if (k.CARDS != 0) {                 // the evolutions' deeds of a won fight, by seat; then, after a mini-boss or a boss
-            cards.count(f.result.cdeeds);
-            if (st.kind != Stage.Kind.NORMAL && k.EVOLVE != 0) {
-                for (CardRun.Evolved e : cards.evolve(k, pool(), party)) {
-                    Unit u = party.get(e.seat());
-                    u.evos.add(e.evo());
-                    evolveKit(u);
-                    evolved.add(e);
-                    notes.add("  " + u.name + ": " + pool().evo(e.evo()).base() + " becomes " + e.evo());
-                }
-            }
-        }
+        teach(f, st.kind != Stage.Kind.NORMAL);
         if (st.stage >= k.STYLE_FROM) offer(f.result.deeds);
         int found = st.kind != Stage.Kind.NORMAL ? k.FOOD_BIG : rng.unit() < k.FOOD_DROP ? 1 : 0;
         if (door == Door.ELITE) found += k.FOOD_ELITE;
@@ -824,21 +813,99 @@ public final class Run {
             for (int seat = 0; seat < heroes.size(); seat++) {
                 Unit p = party.get(seat);
                 UnitDef def = (started[seat] != null && k.trades() ? heroes.get(seat).priced(started[seat]) : heroes.get(seat)).played(k);
-                CardRun.Offer o = cards.offer(k, pool(), p, seat, lv, def.carriedAt(lv, k.CARRY), rng);
-                if (o == null) {
-                    supplies.potions = Math.min(k.POTIONS_MAX, supplies.potions + 1);
-                    notes.add("  " + p.name + " at level " + lv + ": nothing to offer, takes a potion");
-                    continue;
-                }
-                cardOffers.add(o);
-                notes.add("  " + p.name + " at level " + lv + ": " + String.join(" | ", o.slots()) + ", takes " + o.taken() + " "
-                        + List.of("I", "II", "III").get(cards.held(seat).get(o.taken()) - 1));
+                CardRun.Offer o = deal(p, def, seat, lv);
+                if (o != null) cardOffers.add(o);
             }
         }
     }
 
+    /** One hero's offer at a level, dealt and noted; a potion where there is nothing to offer (null). */
+    private CardRun.Offer deal(Unit p, UnitDef def, int seat, int lv) {
+        CardRun.Offer o = cards.offer(k, pool(), p, seat, lv, def.carriedAt(lv, k.CARRY), rng);
+        if (o == null) {
+            supplies.potions = Math.min(k.POTIONS_MAX, supplies.potions + 1);
+            notes.add("  " + p.name + " at level " + lv + ": nothing to offer, takes a potion");
+            return null;
+        }
+        notes.add("  " + p.name + " at level " + lv + ": " + String.join(" | ", o.slots()) + ", takes " + o.taken() + " "
+                + List.of("I", "II", "III").get(cards.held(seat).get(o.taken()) - 1));
+        return o;
+    }
+
+    // ================================================================================= what a journey asks of its band
+
+    /** What a won fight teaches: the evolutions' deeds, by seat; then, after a mini-boss or a boss, the evolutions. */
+    void teach(Fight f, boolean evolve) {
+        if (k.CARDS == 0) return;
+        cards.count(f.result.cdeeds);
+        if (!evolve || k.EVOLVE == 0) return;
+        for (CardRun.Evolved e : cards.evolve(k, pool(), party)) {
+            Unit u = party.get(e.seat());
+            u.evos.add(e.evo());
+            evolveKit(u);
+            evolved.add(e);
+            notes.add("  " + u.name + ": " + pool().evo(e.evo()).base() + " becomes " + e.evo());
+        }
+    }
+
+    /** Does a question of the band's growth wait: an evolution, a style, a card, a skill to let go? */
+    boolean picking() {
+        return !evolved.isEmpty() || !offers.isEmpty() || !cardOffers.isEmpty() || !asks.isEmpty();
+    }
+
+    /** The band at a level ({@link Journey}'s table says when): the offers, then the party a level up. */
+    void levelTo(int to) {
+        if (to != level) grow(to);
+    }
+
+    /** The band as it stands is what a lost fight brings back ({@link #back}). */
+    void mark() {
+        save();
+    }
+
+    void back() {
+        restore();
+    }
+
+    void dice(int n) {
+        dice = n;
+    }
+
+    /** The cards this hero holds that have a next step, in the order it took them. */
+    List<String> learnable(int seat) {
+        List<String> out = new ArrayList<>();
+        for (java.util.Map.Entry<String, Integer> e : cards.held(seat).entrySet()) {
+            if (e.getValue() > 0 && e.getValue() < pool().card(e.getKey()).cap()) out.add(e.getKey());
+        }
+        return out;
+    }
+
+    /** The next step of a card this hero holds. */
+    void step(int seat, String card) {
+        cards.held(seat).merge(card, 1, Integer::sum);
+        worn(seat);
+    }
+
+    /** The offer in hand dealt again: the card taken with it is given back, and a new deal and its pick stand in its place. */
+    void redraw() {
+        CardRun.Offer o = cardOffers.poll();
+        if (o == null) throw new IllegalStateException("no card is offered");
+        java.util.LinkedHashMap<String, Integer> got = cards.held(o.seat());
+        if (got.merge(o.taken(), -1, Integer::sum) <= 0) got.remove(o.taken());
+        UnitDef def = (started[o.seat()] != null && k.trades() ? heroes.get(o.seat()).priced(started[o.seat()]) : heroes.get(o.seat())).played(k);
+        CardRun.Offer again = deal(party.get(o.seat()), def, o.seat(), o.level());
+        if (again != null) cardOffers.addFirst(again);
+        worn(o.seat());
+    }
+
+    private void worn(int seat) {
+        Unit u = party.get(seat);
+        wear(u, seat);
+        u.hp = Math.min(u.hp, u.maxHp);
+    }
+
     /** A Seer's two kept dice, rolled at a camp: they take the place of any she still kept. */
-    private void rollKept(int seat) {
+    void rollKept(int seat) {
         List<Integer> kept = supplies.kept(seat);
         kept.clear();
         kept.add(rng.d20());
