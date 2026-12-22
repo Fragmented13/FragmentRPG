@@ -363,7 +363,7 @@ public final class Questions {
     }
 
     static String cut(String s, int n) {
-        return s == null || s.length() <= n ? s : s.substring(0, n - 1).stripTrailing() + "\u2026";
+        return s == null || s.length() <= n ? s : s.substring(0, n - 3).stripTrailing() + "...";      // (plain dots: letters the client is known to take)
     }
 
     /** A text over as many lines as it needs, the label on the first. */

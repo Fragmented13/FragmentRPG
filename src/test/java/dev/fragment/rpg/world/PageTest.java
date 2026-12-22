@@ -395,6 +395,41 @@ class PageTest {
         none(wrong);
     }
 
+    /** look.json kit.pages false: every question is on the bar again, and nothing at all is sent to an element of the pages, which are not there then. */
+    @Test
+    void switchedOffNothingIsSentToAPage() throws Exception {
+        Look off = Look.load();
+        java.lang.reflect.Field f = Look.class.getDeclaredField("look");
+        f.setAccessible(true);
+        ((com.google.gson.JsonObject) f.get(off)).getAsJsonObject("kit").addProperty("pages", false);
+        assertFalse(off.pages());
+        assertTrue(S.look.pages(), "they are on in the file");
+        Set<String> without = UiCommands.ids(BattleHud.FILES);
+        int[] n = new int[1];
+        java.util.function.Consumer<Asks> bar = a -> {
+            assertNull(Roadside.page(off, a));
+            for (int raised = -1; raised < Math.min(BattleHud.KEYS, a.choices().size()); raised++) {
+                UICommandBuilder cmd = new UICommandBuilder();
+                Roadside.ask(cmd, S.kit, off, a, raised, raised == 0 ? "Not now" : null, S.band());
+                UiCommands.check(S.kit, cmd, without, a.ask() + ", pages off");
+                n[0]++;
+            }
+            for (float x : new float[]{-0.5f, 0, 0.3f}) assertEquals(Roadside.cellAt(S.kit, new float[]{x, 0.85f}, Math.min(BattleHud.KEYS, a.choices().size())), Roadside.at(S.kit, off, a, new float[]{x, 0.85f}));
+        };
+        PageScenes.walk(PageScenes.played(), S.data, 3, (j, a) -> bar.accept(a), t -> { });
+        SimPlayer sim = new SimPlayer(PageScenes.played(), S.data);
+        Road road = SaveScenes.road(PageScenes.played(), S.data, "coop", 3);
+        while (road.step() != Road.Step.OVER) {
+            if (road.step() != Road.Step.FIGHT) bar.accept(road);
+            SaveScenes.step(road, sim);
+        }
+        assertTrue(n[0] > 300, n[0] + " questions on the bar");
+        // and the pages' own elements are in no file the bar's HUD appends
+        Set<String> pages = UiCommands.ids(BattleHud.PAGES);
+        pages.retainAll(without);
+        assertEquals(Set.of(), pages);
+    }
+
     /** /rpg check 30 shows every page there is, in order, and nothing the client is not known to take. */
     @Test
     void theCheckShowsEveryPage() {

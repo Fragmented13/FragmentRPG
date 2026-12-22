@@ -572,7 +572,7 @@ final class Battle {
         savedHud = EnumSet.noneOf(HudComponent.class);
         savedHud.addAll(hm.getVisibleHudComponents());
         hm.hideHudComponents(player, HIDDEN);
-        hud = new BattleHud(player, kit, road != null && look.pages());        // the pages are the road's: a fight that is a stop of a journey has none
+        hud = new BattleHud(player, kit, road != null && look.pages());        // the pages are the road's: a single fight has none (one on foot plays on the journey's HUD)
         hm.addCustomHud(player, hud);
         UICommandBuilder cmd = new UICommandBuilder();
         for (int i = 0; i < BattleHud.PARTY_ROWS; i++) {

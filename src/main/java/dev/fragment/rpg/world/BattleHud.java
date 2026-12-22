@@ -126,7 +126,7 @@ final class BattleHud extends CustomUIHud {
     record Foe(String name, int hp, int maxHp, double loss, boolean lit, List<Status> on, int against, boolean shown) { }
 
     final Kit kit;
-    /** Whether this one has the pages: a fight that is a stop of a journey has none, and is the lighter for it. */
+    /** Whether this one has the pages: a journey's has (its fights play on the same HUD), and a run's; a single fight's has none, for nothing is asked beside it. */
     final boolean pages;
 
     BattleHud(PlayerRef player, Kit kit, boolean pages) {

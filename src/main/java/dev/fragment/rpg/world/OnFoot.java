@@ -727,6 +727,7 @@ final class OnFoot implements Questions.Host {
         way.hide();
         way.told(null);
         way.send();
+        tablet.away();
         Player p = store.getComponent(me, Player.getComponentType());
         if (p != null) p.getHudManager().hideHudComponents(player, Battle.HIDDEN);
         band.call(store);
@@ -1097,6 +1098,7 @@ final class OnFoot implements Questions.Host {
     // ---- the end
 
     private void over() {
+        if (readFirst(this::over)) return;
         Journey.End e = journey.end();
         shut();
         for (String l : e.lines()) chat(l);
@@ -1333,6 +1335,7 @@ final class OnFoot implements Questions.Host {
 
     void key(int cell) {
         if (state == State.ASK && asking != null) asking.key(cell);
+        else if (state == State.TELL) tablet.read();
         else if (cell == 0) use();
     }
 
@@ -1343,6 +1346,7 @@ final class OnFoot implements Questions.Host {
 
     void click(boolean left, float[] point) {
         if (state == State.ASK && asking != null) asking.click(left, point);
+        else if (state == State.TELL && left) tablet.read();
     }
 
     // ================================================================================= the questions' host
@@ -1352,9 +1356,25 @@ final class OnFoot implements Questions.Host {
         return band.members.get(seat).shown();
     }
 
+    /** What was found, or how a die went, is read to its end before a question or the run's end takes the screen. True: it is done then, not now. */
+    private boolean readFirst(Runnable then) {
+        if (System.currentTimeMillis() >= tablet.until()) return false;
+        state = State.TELL;
+        runners.add(now -> {
+            if (now < tablet.until()) return true;
+            if (state == State.TELL) {
+                state = State.WALK;
+                then.run();
+            }
+            return false;
+        });
+        return true;
+    }
+
     /** The bar asks: his camera goes out to see what it is about, his keys and clicks are the bar's. */
     @Override
     public void ask(Asks q) {
+        if (state != State.ASK && readFirst(() -> ask(q))) return;
         Store<EntityStore> store = world.getEntityStore().getStore();
         boolean fresh = state != State.ASK;
         hint(null, null, true);
@@ -1396,9 +1416,10 @@ final class OnFoot implements Questions.Host {
         asking = null;
         slideBar(false);
         ribbonOff();
-        long at = System.currentTimeMillis() + Math.min(hud.pages ? Tablet.ROLL + Tablet.MOST : 5200, ms);
+        boolean shows = System.currentTimeMillis() < tablet.until();         // a click or a number says it is read
+        long at = System.currentTimeMillis() + Math.min(shows ? Tablet.ROLL + Tablet.MOST : 5200, ms);
         runners.add(now -> {
-            if (now < at) return true;
+            if (shows ? now < tablet.until() : now < at) return true;
             if (state == State.TELL) {
                 state = State.WALK;
                 onward();

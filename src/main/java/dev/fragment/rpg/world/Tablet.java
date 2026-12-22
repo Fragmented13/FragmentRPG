@@ -16,11 +16,33 @@ final class Tablet {
     static final long LEAST = 2200, MOST = 8000, LETTER = 42;
 
     private final OnFoot o;
-    /** The one that shows now: a newer one takes its place. */
-    private long shown;
+    /** The one that shows now: a newer one takes its place. Until when it stands, and from when a click says it is read: never before a die has lain a moment. */
+    private long shown, until, readable;
+    /** How long it stands at least before a click sends it off, ms. */
+    static final long SEEN = 450;
 
     Tablet(OnFoot o) {
         this.o = o;
+    }
+
+    /** When what stands there has been read; past where nothing does. */
+    long until() {
+        return until;
+    }
+
+    /** The player has read it (a click, a number key). */
+    void read() {
+        if (System.currentTimeMillis() >= readable) away();
+    }
+
+    /** It goes at once: a fight begins. */
+    void away() {
+        if (System.currentTimeMillis() >= until) return;
+        shown++;
+        until = 0;
+        UICommandBuilder cmd = new UICommandBuilder();
+        PageView.untell(cmd);
+        o.hud.send(cmd);
     }
 
     /** How long a telling stands, its die's turning in it. */
@@ -44,6 +66,8 @@ final class Tablet {
     long show(Telling t, IntFunction<PageView.Seat> seats) {
         long id = ++shown, from = System.currentTimeMillis(), ms = time(t);
         boolean die = !t.faces().isEmpty();
+        until = from + ms;
+        readable = from + (die ? ROLL : 0) + SEEN;
         o.runners.add(new Runner() {
             int drawn = -1;
 
