@@ -14,7 +14,7 @@ R = 8.6                                       # the ring of stones round it
 def draw():
     p = Place("camp.stones", "The camp of the snow: a hollow in a ring of old stones roofed with hides, a stair up a leaning slab to the lintel, a frozen pool.", seed=29, sky=24)
     p.piece("0", lambda x, z: math.hypot(x + 0.5 - FX, z + 0.5 - FZ) <= 12.5)
-    p.piece("0", (7, -13, 18, -8))                            # where the slab comes down
+    p.piece("0", (-18, -13, -7, -8))                            # where the slab comes down
     p.free(lambda x, z: math.hypot(x + 0.5 - FX, z + 0.5 - FZ) <= 16.5 and z < -4)
     rng = random.Random(2)
     p.path([(-14, 0.5), (-8, 1.0), (-2, 1.6), (4, 1.6), (9, 0.6), (14, 0.5)], 3.0, core="Soil_Pebbles_Frozen", edge=("Soil_Pebbles_Frozen", "Soil_Gravel", None), fray=1.8)
@@ -77,16 +77,16 @@ def draw():
             p.put("Wood_Softwood_Beam", x, y, z) if ("0", x, y, z) not in p.cells else None
     for x in range(-5, 7):
         p.put("Wood_Softwood_Beam", x, 6, -7, 5)
-    # ---- a slab leant against the ring: the stair to the lintel, in the east
-    ex, ez, _ = stones[4]
+    # ---- a slab leant against the ring from the west, where the road is open behind one: the stair to the lintel
+    ex, ez, _ = stones[1]
     for k in range(9):
-        x = ex + 2 + (8 - k)
+        x = ex - 1 - (9 - k)
         for dz in (0, 1):
-            p.put(STAIR, x, k + 1, ez + dz, E)
+            p.put(STAIR, x, k + 1, ez + dz, W)
             for y in range(max(1, k - 1), k + 1):
                 p.put(ROCK, x, y, ez + dz)
     for z in (ez, ez + 1):
-        p.put(SMOOTH, ex + 1, 9, z)
+        p.put(SMOOTH, ex - 1, 9, z)
     sx, sz, _ = stones[3]
     p.put("Furniture_Flag_Orange", sx, 10, sz, S)
     p.put(LAMP, sx + 1, 10, sz)

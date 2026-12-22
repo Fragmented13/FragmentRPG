@@ -41,8 +41,8 @@ public record Next(Kind kind, int clearing, String what, String is, String pictu
     /** The most words the line has: a line longer than this is not read. */
     public static final int WORDS = 8;
 
-    /** How far round its middle a place, and a camp, still is that place. */
-    public static final double PLACE = 22, CAMP = 17;
+    /** How far round its middle a place, and a camp, still is that place: to the last chest in the beast's jaws, to the beds under the oak (rpg/sites). */
+    public static final double PLACE = 32, CAMP = 21;
 
     static int words(String s) {
         return s == null || s.isBlank() ? 0 : s.trim().split("\\s+").length;
