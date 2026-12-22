@@ -436,8 +436,8 @@ final class Battle {
             }
         }
         runners.clear();
-        SceneCue.handOver(this);
-        timeRuns(System.currentTimeMillis());
+        OnFoot.piece("a scene's end", () -> SceneCue.handOver(this));
+        OnFoot.piece("giving the time back", () -> timeRuns(System.currentTimeMillis()));
         for (BattleUnit u : foes) {
             if (u.live()) {
                 try {
@@ -1733,10 +1733,27 @@ final class Battle {
         hud.send(cmd);
     }
 
-    /** Every tick, on the world thread. */
+    /** (Trials) What breaks in its next ticks. */
+    Runnable trouble;
+    private int broken;
+
+    /** Every tick, on the world thread. One that breaks is passed over; when they break for two seconds on end the fight is stopped, and nobody sits before a picture that does nothing. */
     void tick() {
         ticks.release();
+        try {
+            looks();
+            broken = 0;
+        } catch (RuntimeException e) {
+            Quiet.once("a fight's tick", e);
+            if (state == State.DONE || ++broken < OnFoot.BROKEN) return;
+            plugin.info("fight %s: %d ticks have broken one after another: %s", Long.toHexString(startedAt), broken, e);
+            stop(store(), foot != null ? OnFoot.BROKE : "Something in this fight is broken, so it is stopped. Everything of yours is back.");
+        }
+    }
+
+    private void looks() {
         if (state == State.DONE) return;
+        if (trouble != null) trouble.run();
         Store<EntityStore> store = store();
         Ref<EntityStore> me = player.getReference();
         if (me == null || !me.isValid()) {
@@ -2751,7 +2768,17 @@ final class Battle {
 
     private void tearDown(Store<EntityStore> store) {
         state = State.DONE;
-        Voices.lets(this, store);                   // voice
+        Ref<EntityStore> his = player.getReference();
+        if (hotbarTaken && his != null && his.isValid()) {      // first of all: whatever breaks after this, his things are his
+            hotbarTaken = false;
+            OnFoot.piece("giving the hotbar back", () -> Hotbars.giveBack(store, his, id));
+            OnFoot.piece("giving the hands back", () -> Hands.giveBack(store, his, id));
+        }
+        OnFoot.piece("taking a fight away", () -> takeAway(store));
+    }
+
+    private void takeAway(Store<EntityStore> store) {
+        OnFoot.piece("the voices' end", () -> Voices.lets(this, store));       // voice
         for (Runner r : runners) {                  // a prop with its lamp lit, a bolt on its way: gone with the fight
             try {
                 r.drop();
@@ -2760,8 +2787,8 @@ final class Battle {
             }
         }
         runners.clear();
-        SceneCue.leave(this);                       // a title on the screen, a scene's sky
-        timeRuns(System.currentTimeMillis());       // whatever a stop was doing: the player's time runs
+        OnFoot.piece("a scene's end", () -> SceneCue.leave(this));             // a title on the screen, a scene's sky
+        OnFoot.piece("giving the time back", () -> timeRuns(System.currentTimeMillis()));      // whatever a stop was doing: the player's time runs
         for (BattleUnit u : all()) {
             if (u.player || !u.live()) continue;
             try {
@@ -2778,7 +2805,7 @@ final class Battle {
             u.pos.set(u.seat);
             place(store, me, u.seat);
         }
-        ClipCue.release(store, me);                 // a hero that fell stands up again
+        OnFoot.piece("letting his body go", () -> ClipCue.release(store, me));                 // a hero that fell stands up again
         if (lit) {
             lit = false;
             try {
@@ -2801,11 +2828,6 @@ final class Battle {
             } catch (RuntimeException e) {
                 Quiet.once("putting Hytale's HUD back", e);
             }
-        }
-        if (hotbarTaken) {
-            Hotbars.giveBack(store, me, id);
-            Hands.giveBack(store, me, id);
-            hotbarTaken = false;
         }
     }
 
@@ -2831,20 +2853,11 @@ final class Battle {
     void leftWorld(Holder<EntityStore> holder) {
         if (state == State.DONE) return;
         state = State.DONE;
+        OnFoot.piece("giving the hotbar back", () -> Hotbars.giveBack(holder, id));        // first of all: whatever breaks after this, his things are his
+        OnFoot.piece("giving the hands back", () -> Hands.giveBack(holder, id));
         if (fight != null) fight.close();       // (GROWTH)
         Battles.remove(this);
-        gone();
-        InventoryComponent.Hotbar hb = holder.getComponent(InventoryComponent.Hotbar.getComponentType());
-        ItemStack[] saved = Hotbars.load(id);
-        if (hb != null && saved != null) {
-            ItemContainer inv = hb.getInventory();
-            inv.clear();
-            for (short i = 0; i < saved.length && i < inv.getCapacity(); i++) {
-                if (saved[i] != null && !saved[i].isEmpty()) inv.setItemStackForSlot(i, saved[i]);
-            }
-            Hotbars.delete(id);
-        }
-        Hands.giveBack(holder, id);
+        OnFoot.piece("letting a leaving player go", this::gone);
         world.execute(() -> {
             Store<EntityStore> store = store();
             for (BattleUnit u : all()) {

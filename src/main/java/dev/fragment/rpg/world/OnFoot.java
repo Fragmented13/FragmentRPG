@@ -203,8 +203,45 @@ final class OnFoot implements Questions.Host {
             return;
         }
         log("begins for %s in %s (seed %d), %s, step %s", player.getUsername(), realm.land(), realm.seed(), where(), journey.step());
-        ear.begins(this);                           // voice
-        onward();
+        carefully("the journey's beginning", () -> {
+            ear.begins(this);                       // voice
+            onward();
+        });
+    }
+
+    static final String NO_ROAD = "The road ends too soon in this land, so you are home. The journey is saved: /rpg journey goes on with it in another one like it.";
+
+    /** This land has no road as far as the journey needs: it is saved for another land of the kind, or going on with it would end at the same place for ever. */
+    private void elsewhere() {
+        FootSaves.write(id, journey, seed, realm.land(), realm.seed() * 31 + 7919 & 0xffff, mouth, mouthWay);
+        log("no road as far as clearing %d in %s seed %d: saved for another", startAt(), realm.land(), realm.seed());
+    }
+
+    /** (Trials) What breaks in his next ticks. */
+    Runnable trouble;
+    private int broken;
+    /** So many ticks may break one after another before the journey ends for it: about two seconds. */
+    static final int BROKEN = 60;
+    static final String BROKE = "Something on this road is broken, so you are home. The journey is saved: /rpg journey tries again, /rpg journey new begins another.";
+
+    /** Does a part of the journey. If it breaks he is not left standing before a road that shows nothing: he goes home, and the journey is saved where it was. */
+    private void carefully(String what, Runnable part) {
+        try {
+            part.run();
+        } catch (RuntimeException e) {
+            Quiet.once(what, e);
+            log("breaks (%s) at %s, step %s: %s", what, where(), journey.step(), e);
+            stop(world.getEntityStore().getStore(), BROKE);
+        }
+    }
+
+    /** What is given back when a journey ends is given back piece by piece: one that breaks keeps none of the others from him. */
+    static void piece(String what, Runnable part) {
+        try {
+            part.run();
+        } catch (RuntimeException e) {
+            Quiet.once(what, e);
+        }
     }
 
     private String setUp(Store<EntityStore> store, Ref<EntityStore> me) {
@@ -284,6 +321,12 @@ final class OnFoot implements Questions.Host {
         Quiet.note("no weapon for the road is in the game: a first strike needs F");
     }
 
+    /** Is this what a hand carries on the road? */
+    static boolean carries(ItemStack s) {
+        for (List<String> w : WEAPONS.values()) if (w.contains(s.getItemId())) return true;
+        return false;
+    }
+
     private void disarm(Store<EntityStore> store, Ref<EntityStore> me) {
         InventoryComponent.Hotbar hb = Hotbars.hotbar(store, me);
         if (hb != null) hb.getInventory().clear();
@@ -308,8 +351,8 @@ final class OnFoot implements Questions.Host {
         state = State.DONE;
         Journeys.remove(this);
         Battle b = Battles.get(id);
-        if (b != null && b.foot == this) b.drop(store);
-        clear(store);
+        if (b != null && b.foot == this) piece("letting go of a journey's fight", () -> b.drop(store));
+        piece("clearing a journey away", () -> clear(store));
         Ref<EntityStore> me = player.getReference();
         if (me != null && me.isValid() && me.getStore() == store) giveBack(store, me);
         log("ends%s", reason == null ? "" : ": " + reason);
@@ -322,31 +365,30 @@ final class OnFoot implements Questions.Host {
     }
 
     private void clear(Store<EntityStore> store) {
-        ear.ends(this);                             // voice
+        piece("the voices' end", () -> ear.ends(this));             // voice
         runners.clear();
-        beacon.stand(null);
-        if (waiting != null) waiting.remove(store);
+        piece("the light's end", () -> beacon.stand(null));
+        piece("taking who waits away", () -> {
+            if (waiting != null) waiting.remove(store);
+        });
         waiting = null;
-        band.remove(store);
-        unlabel(store);
+        piece("taking the band away", () -> band.remove(store));
+        piece("taking the words away", () -> unlabel(store));
     }
 
     private void giveBack(Store<EntityStore> store, Ref<EntityStore> me) {
-        ClipCue.release(store, me);
-        try {
-            camera.reset();
-            Light.clear(player);
-            Player p = store.getComponent(me, Player.getComponentType());
-            if (p != null) {
-                if (hud != null) p.getHudManager().removeCustomHud(player, BattleHud.KEY);
-                if (way != null) p.getHudManager().removeCustomHud(player, WayHud.KEY);
-                if (savedHud != null) p.getHudManager().setVisibleHudComponents(player, savedHud);
-            }
-        } catch (RuntimeException e) {
-            Quiet.once("giving the screen back", e);
-        }
-        if (hotbarTaken) Hotbars.giveBack(store, me, id);
+        if (hotbarTaken) piece("giving the hotbar back", () -> Hotbars.giveBack(store, me, id));
         hotbarTaken = false;
+        piece("letting his body go", () -> ClipCue.release(store, me));
+        piece("giving the camera back", camera::reset);
+        piece("giving the light back", () -> Light.clear(player));
+        piece("giving the screen back", () -> {
+            Player p = store.getComponent(me, Player.getComponentType());
+            if (p == null) return;
+            if (hud != null) p.getHudManager().removeCustomHud(player, BattleHud.KEY);
+            if (way != null) p.getHudManager().removeCustomHud(player, WayHud.KEY);
+            if (savedHud != null) p.getHudManager().setVisibleHudComponents(player, savedHud);
+        });
     }
 
     /** His entity leaves the land by no doing of ours (he quits, the game closes, another world): his hotbar goes onto it before it is saved. */
@@ -354,24 +396,17 @@ final class OnFoot implements Questions.Host {
         if (state == State.DONE) return;
         state = State.DONE;
         Journeys.remove(this);
+        piece("giving the hotbar back", () -> Hotbars.giveBack(holder, id));       // first of all: whatever breaks after this, his things are his
+        piece("giving the hands back", () -> Hands.giveBack(holder, id));
         Battle b = Battles.get(id);
         if (b != null && b.foot == this) {
             b.state = Battle.State.DONE;
             Battles.remove(b);
         }
-        if (b != null && b.foot == this) b.gone();
-        else Tempo.client(player, 1f);
-        InventoryComponent.Hotbar hb = holder.getComponent(InventoryComponent.Hotbar.getComponentType());
-        ItemStack[] saved = Hotbars.load(id);
-        if (hb != null && saved != null) {
-            ItemContainer inv = hb.getInventory();
-            inv.clear();
-            for (short i = 0; i < saved.length && i < inv.getCapacity(); i++) {
-                if (saved[i] != null && !saved[i].isEmpty()) inv.setItemStackForSlot(i, saved[i]);
-            }
-            Hotbars.delete(id);
-        }
-        Hands.giveBack(holder, id);
+        piece("letting a leaving player go", () -> {
+            if (b != null && b.foot == this) b.gone();
+            else Tempo.client(player, 1f);
+        });
         log("the player has left the land; the journey is saved at %s", where());
         if (beyond != null) beyond.thenAccept(Realm::remove);
         if (world.isAlive()) world.execute(() -> clear(world.getEntityStore().getStore()));
@@ -385,7 +420,10 @@ final class OnFoot implements Questions.Host {
 
     /** Looks at the step the rules are at and stands it: the one place where the journey goes on. */
     void onward() {
-        if (state == State.DONE) return;
+        if (state != State.DONE) carefully("the next step", this::stepOn);
+    }
+
+    private void stepOn() {
         Store<EntityStore> store = world.getEntityStore().getStore();
         save();
         Journey.Purse p = journey.purse();
@@ -727,7 +765,7 @@ final class OnFoot implements Questions.Host {
             raw = ex != null ? null : s;
             site = SiteGaps.fill(realm, realm.clearings().get(clearing), raw != null ? raw : SiteGaps.bare(realm, realm.clearings().get(clearing), kind, id, sizes.size(), guide.mouths()));
             siteAt = clearing;
-            then.accept(site);
+            carefully("what stands at clearing " + clearing, () -> then.accept(site));
         }));
     }
 
@@ -1222,7 +1260,20 @@ final class OnFoot implements Questions.Host {
 
     void tick() {
         ticks.release();
+        try {
+            looks();
+            broken = 0;
+        } catch (RuntimeException e) {
+            Quiet.once("a journey's tick", e);
+            if (state == State.DONE || ++broken < BROKEN) return;
+            log("%d ticks have broken one after another at %s: %s", broken, where(), e);
+            stop(world.getEntityStore().getStore(), BROKE);
+        }
+    }
+
+    private void looks() {
         if (state == State.DONE) return;
+        if (trouble != null) trouble.run();
         Store<EntityStore> store = world.getEntityStore().getStore();
         Ref<EntityStore> me = player.getReference();
         if (me == null || !me.isValid() || me.getStore() != store) return;

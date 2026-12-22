@@ -266,7 +266,7 @@ public final class RpgPlugin extends JavaPlugin {
                 Realm.ready(ref.getStore(), ref, pref);
                 Journeys.remind(pref, world);
             }
-            if (pref == null || Battles.get(pref.getUuid()) != null) return;
+            if (pref == null || Battles.get(pref.getUuid()) != null || Journeys.get(pref.getUuid()) != null) return;      // (never in the middle of one: what lies on disk is owed at its end)
             boolean back = Hotbars.giveBack(ref.getStore(), ref, pref.getUuid());
             Hands.giveBack(ref.getStore(), ref, pref.getUuid());        // and nothing a fight had put in their hand is left about them
             FormCue.mend(ref.getStore(), ref);                          // nor a size an evolution had given them
