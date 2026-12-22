@@ -33,8 +33,8 @@ things up there), the top of `rules/rules_d20.py`.
 4. **The words.** Every rune, charm, weapon, bottle and food gets its text in `rules/content/loot.json` by Angel's rule: *what happens, in order, with the real
    number, as you would tell a friend.* The first sentence says what it does, in 12 words or fewer; 28 words in all; no percentage, no formula, no riddle, no
    half sentence; a made-up word is explained where it stands. (He said of the old texts: "to little or too much. not enough explain or over complicating".)
-5. **None is a must, none is a dud.** Measure each one's worth in fights with four heroes (`rules/tools/loot_sim.py`, `weapons_budget.py`), and how often it
-   wakes. Cut or lift the outliers; no small percentages ever: he does not like them.
+5. **None is a must, none is a dud.** Write `rules/tools/loot_d20.py` after the example of `rules/tools/growth_d20.py`: each one's worth in fights with four heroes (`LOOT_GEAR` puts a thing
+   on a hero from the start) and how often it wakes. Cut or lift the outliers; no small percentages ever: he does not like them.
 6. **What a run finds and when**, on the journey (`ROAD=2`, `rules/road_d20.py`): about one find a stop that is worth stopping for, three strokes at the anvil
    a night. Whole journeys play with `ROAD=2 GROWTH=2 LOOT=1` without a stop: 100 for the four heroes.
 7. **`docs/duet/loot-spec.md`**: the rules written so that somebody can write them in Java from that page and the data alone.
