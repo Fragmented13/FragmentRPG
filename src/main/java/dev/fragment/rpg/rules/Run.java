@@ -172,11 +172,9 @@ public final class Run {
             if (!Double.isNaN(lone)) return lone;
             if (!k.SEAT_LONE.isEmpty()) return 1.0;     // the table is in use and does not name this company: a plain 1
         }
-        double w = 0.0, a = 0.0;
-        for (UnitDef d : heroes) w += k.SEAT_W.get(d.name, 1.0);
-        double any = k.SEAT_W.get("ally", 0.5);
-        for (UnitDef d : allies) a += k.SEAT_W.get(d.name, any);
-        return w + a;
+        double any = k.SEAT_W.get("ally", 0.5);         // added up as the model adds them (Stats.sum), to the last digit
+        double[] w = heroes.stream().mapToDouble(d -> k.SEAT_W.get(d.name, 1.0)).toArray(), a = allies.stream().mapToDouble(d -> k.SEAT_W.get(d.name, any)).toArray();
+        return Stats.sum(w, w.length) + Stats.sum(a, a.length);
     }
 
     /**
@@ -1105,9 +1103,10 @@ public final class Run {
     /**
      * The shape of {@link #toJson()}. Every older shape is read through {@link SaveMigrations} (1: before styles, Dec 13;
      * 2: tallies by the enums' positions, until Dec 16; 3: the Seer's kept dice as one list, until 0.1.51; 4: no record
-     * of the style each hero started in, until 0.1.52; 5: no cards, until C2 of Dec 16); a newer one is refused.
+     * of the style each hero started in, until 0.1.52; 5: no cards, until C2 of Dec 16; 6: no growth of the second kind,
+     * until Dec 22); a newer one is refused.
      */
-    public static final int SAVE_VERSION = 6;
+    public static final int SAVE_VERSION = 7;
 
     /**
      * The run as it stands between two fights, for a file (milestone 2: a run that saves after every stage).
@@ -1174,6 +1173,7 @@ public final class Run {
             m.add("carry", wholes(new int[]{p.sigc, p.flips, p.uses, p.sides}));
             m.add("kit", skillNames(p.kit));
             if (p.style != null) m.addProperty("style", p.style.word);
+            if (!p.gold.isEmpty()) m.add("gold", wholes(p.gold.stream().mapToInt(x -> x).toArray()));      // (GROWTH) v7
             members.add(m);
         }
         o.add("party", members);
@@ -1220,6 +1220,13 @@ public final class Run {
         cp.addProperty("camps", savedCamps);
         cp.add("kept", keptJson(savedKept));
         cp.add("cards", savedCards.toJson());
+        if (growth != null) {           // v7 (GROWTH): what the heroes took, the questions open, and the level that waits for them
+            cp.add("growth", savedGrowth.toJson());
+            o.add("growth", growth.toJson());
+            o.addProperty("rising", rising);
+            o.addProperty("campWaits", campWaits);
+            o.addProperty("flipsStay", flipsStay);
+        }
         o.add("checkpoint", cp);
         // v6: the cards by seat (Rules.CARDS), the offers and evolutions waiting for the player's word
         o.add("cards", cards.toJson());
@@ -1325,6 +1332,8 @@ public final class Run {
         }
         Cards pool = pool();
         r.cards = CardRun.fromJson(Json.has(o, "cards") ? o.getAsJsonObject("cards") : null, pool, notes);
+        if (r.growth != null) r.growthFrom(o, notes);
+        else if (Json.has(o, "growth")) notes.add("this game plays without the evolutions: what the heroes took is not worn");
         r.party = r.build(r.level);
         JsonArray members = o.getAsJsonArray("party");
         if (members.size() != r.party.size()) throw new IllegalArgumentException("a saved run of " + members.size() + " members for a party of " + r.party.size());
@@ -1341,9 +1350,13 @@ public final class Run {
             p.sides = c[3];
             p.kit = skills(data, m.getAsJsonArray("kit"), p.name, notes);
             if (Json.has(m, "style")) p.style = style(p, Json.str(m, "style", null), notes);
-            if (k.CARDS != 0 && i < heroes.size()) r.evolveKit(p);      // a saved bar names an evolved skill by its base's name
+            if (Json.has(m, "gold")) for (int face : Json.wholes(m.get("gold"), "gold")) p.gold.add(face);
+            if (r.growth != null && i < heroes.size()) r.growth.dress(p, i);      // (GROWTH) the bar growth keeps
+            else if (k.CARDS != 0 && i < heroes.size()) r.evolveKit(p);      // a saved bar names an evolved skill by its base's name
         }
-        if (k.CARDS != 0) {
+        if (r.growth != null) {
+            r.growth.resume();
+        } else if (k.CARDS != 0) {
             if (Json.has(o, "cardOffers")) for (JsonElement e : o.getAsJsonArray("cardOffers")) {
                 JsonObject a = e.getAsJsonObject();
                 List<String> slots = new ArrayList<>();
@@ -1370,7 +1383,7 @@ public final class Run {
             JsonObject a = e.getAsJsonObject();
             Unit p = r.party.get(Json.whole(a, "member", 0));
             Skill learned = skill(data, Json.str(a, "learned", null), p.name, notes);
-            if (learned != null) r.asks.add(new Learn(p, learned));
+            if (learned != null) r.asks.add(new Learn(p, r.growth != null ? r.growth.move(Json.whole(a, "member", 0), p, learned.name) : learned));
         }
         if (Json.has(o, "offers")) for (JsonElement e : o.getAsJsonArray("offers")) {
             JsonObject a = e.getAsJsonObject();
@@ -1409,6 +1422,18 @@ public final class Run {
         r.savedKept = Json.has(cp, "kept") ? keptFrom(cp.getAsJsonObject("kept"), r.party.size()) : new java.util.TreeMap<>();
         r.savedCards = CardRun.fromJson(Json.has(cp, "cards") ? cp.getAsJsonObject("cards") : null, pool, new ArrayList<>());
         return r;
+    }
+
+    /** (GROWTH) What a save holds of growth; one written before it holds none, and its heroes begin it at their next level. */
+    private void growthFrom(JsonObject o, List<String> notes) {
+        JsonObject cp = o.getAsJsonObject("checkpoint");
+        if (Json.has(o, "growth")) growth.read(o.getAsJsonObject("growth"), notes);
+        else notes.add("this run began before the cards and evolutions of today: its heroes take them from their next level on");
+        savedGrowth = new Picks(k, data.growth(), rng, () -> party);
+        if (Json.has(cp, "growth")) savedGrowth.read(cp.getAsJsonObject("growth"), new ArrayList<>());
+        rising = Json.whole(o, "rising", 0);
+        campWaits = Json.flag(o, "campWaits", false);
+        flipsStay = Json.flag(o, "flipsStay", false);
     }
 
     /** A saved style by its word, one of the member's class's; none, with a note, for one the game or the class no longer has. */

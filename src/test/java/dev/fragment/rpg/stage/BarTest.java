@@ -699,8 +699,9 @@ class BarTest {
             Run run = new Run(K, D, Parties.heroes(D, "coop"), Parties.allies(D, "coop"), rng, 2);
             while (!run.over()) {           // Run.play, with a stage player listening to every fight
                 StagePlayer stage = new StagePlayer(K, A, null);
-                Run.Door[] two = run.doors();
+                run.arrive();
                 run.settle(player);
+                Run.Door[] two = run.doors();
                 Fight fight = run.enter(two == null ? Run.Door.PLAIN : player.door(run, two[0], two[1]), stage);
                 stage.watch(fight.party, fight.foes);
                 fight.play(player);

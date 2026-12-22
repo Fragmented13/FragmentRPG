@@ -73,7 +73,12 @@ public final class Picks {
         this.growth = growth;
         this.rng = rng;
         this.party = party;
-        looks = k.LOOKS;
+        looks = own(k);
+    }
+
+    /** How often a land lets the band look again. */
+    private static int own(Rules k) {
+        return (int) k.RD.get("LOOKS", 1);
     }
 
     /** This run's growth as it is now, its questions too: what a checkpoint keeps. */
@@ -128,9 +133,9 @@ public final class Picks {
 
     // ================================================================================= what the run says
 
-    /** A land begins: the band may look again {@code Rules.LOOKS} times in it; what was not used of the last one's is gone. */
+    /** A land begins: the band may look again so many times in it (RD.LOOKS); what was not used of the last one's is gone. */
     public void land() {
-        looks = k.LOOKS;
+        looks = own(k);
     }
 
     /** More looks than the land's own (a torn page). */
@@ -193,6 +198,12 @@ public final class Picks {
         t.bar = bar;
         dress(u, seat);
         return past;
+    }
+
+    /** A spell as the hero in this seat casts it, whether it carries it or not. */
+    public Skill move(int seat, Unit u, String spell) {
+        Grown.Taken t = of(seat);
+        return growth.move(spell, t.forms, t.cards, u.name);
     }
 
     /** What the simulated player lets go of these when {@code learned} comes past the bar: as {@link Growth#letGo}. */
