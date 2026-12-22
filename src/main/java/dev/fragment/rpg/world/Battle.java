@@ -617,9 +617,9 @@ final class Battle {
         for (BattleUnit u : party) rulesParty.add(u.unit);
         for (BattleUnit u : foes) rulesFoes.add(u.unit);
         stage = new StagePlayer(k, actions, clips(), options);
-        fight = new Fight(k, data, rulesParty, rulesFoes, new Rng(seed), supplies, Voices.hears(this, new Tee()));     // voice
+        fight = new Fight(k, data, rulesParty, rulesFoes, new Rng(seed), supplies, take != null ? new Tee() : Voices.hears(this, new Tee()));     // voice (nobody talks over a film)
         if (Unit.BRUTE.equals(against)) rulesFoes.get(0).burstDue = true;       // his first showing is the Burst
-        Voices.opens(this);                         // voice
+        if (take == null) Voices.opens(this);       // voice
         stage.watch(fight.party, fight.foes);
         if (k.GROWTH != 0) forms();                 // it sees every body as it came in: one of them may stand up again as a friend
         apart();
@@ -1690,7 +1690,7 @@ final class Battle {
         told.clear();
         playing = seg;
         schedule = new CueSchedule(seg);
-        Voices.plays(this, seg, at);                // voice
+        if (take == null) Voices.plays(this, seg, at);      // voice
         segmentStart = at;
         segments++;
         state = State.PLAYING;
