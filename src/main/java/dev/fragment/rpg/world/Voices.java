@@ -2,6 +2,7 @@ package dev.fragment.rpg.world;
 
 import com.google.gson.JsonParser;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.entity.nameplate.Nameplate;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.fragment.rpg.foot.Meeting;
@@ -233,6 +234,7 @@ final class Voices implements JourneyEar {
                     default -> (float) (g.yawOut() + Math.PI);
                 };
                 o.band.wait(store, i, new Spot("gate:" + i, at, yaw, 0, null), o.band.clip(i, does, "watch"));
+                if (!voice.knows(o.band.members.get(i).unit)) named(store, o.band.members.get(i), "?");
             }
             o.log("the gate: %s", gate.goal());
         });
@@ -262,9 +264,17 @@ final class Voices implements JourneyEar {
             } else {
                 talks(o, now);
             }
-            speech.lay(voice.step(o.journey, now));
+            due = was == Journey.Step.NIGHT && !byTheFire(o);           // what is said at a fire is said when he is there
+            if (!due) speech.lay(voice.step(o.journey, now));
             save();
         });
+    }
+
+    /** The night's own words are still to be said: he is on his way to the fire. */
+    private boolean due;
+
+    private static boolean byTheFire(OnFoot o) {
+        return o.at() != null && o.at().kind().equals("camp") && OnFoot.flat(o.band.members.get(o.band.mine).pos, o.at().fightAt()) <= HEARS;
     }
 
     /** Two were sent to talk by the fire: they do. */
@@ -316,9 +326,11 @@ final class Voices implements JourneyEar {
             switch (a.what()) {
                 case TURN -> {
                     BattleUnit u = o.band.members.get(a.seat());
+                    named(store, u, u.plate());
                     o.band.turn(store, a.seat(), Battle.yawToward(u.pos, at), o.band.clip(a.seat(), "talk"));
                 }
                 case JOIN -> {
+                    named(store, o.band.members.get(a.seat()), o.band.members.get(a.seat()).plate());
                     o.band.call(store, a.seat());
                     o.log("%s walks with you", o.band.members.get(a.seat()).shown());
                 }
@@ -328,10 +340,19 @@ final class Voices implements JourneyEar {
         }
     }
 
+    /** What stands over somebody's head: nobody knows a stranger's name before they have met. */
+    private static void named(Store<EntityStore> store, BattleUnit u, String name) {
+        if (u.live()) store.ensureAndGetComponent(u.ref, Nameplate.getComponentType()).setText(name);
+    }
+
     /** By the fire: whoever he comes up to has a word for him, and those who sit there fall to talking. */
     private void night(OnFoot o, long now, Vector3d at) {
         if (o.at() == null || !o.at().kind().equals("camp")) return;
         double off = OnFoot.flat(at, o.at().fightAt());
+        if (due && off <= HEARS) {
+            due = false;
+            speech.lay(voice.step(o.journey, now));
+        }
         if (speech.busy()) {
             if (off > LOST && speech.speaks(now) != null && speech.speaks(now).kind() == Voice.Kind.TALK) {      // he has walked away from it
                 voice.cut(now);

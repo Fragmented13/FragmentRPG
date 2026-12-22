@@ -441,7 +441,7 @@ Otto: Hm.
 Hester: Is that 'hm, yes' or 'hm, no'?
 Otto: Hm.
 Hester: If you nod at me once more, I swear...
-Otto: (nods)
+Otto: [nods]
 ? It was 'hm, yes' -> Hester: I KNEW it. I knew it. ...Is he smiling? | edge:Hester
 ? It was 'hm, no' -> Otto: It was 'hm'. | bond
 = hester_nell.2 | Hester Nell | 1 2 3 | saved:Hester
@@ -718,7 +718,7 @@ Quince: ...I'd better run.
 Tally: Sleep. One bottle. It's been in there for years.
 Yarrow: It's smaller than I thought.
 Tally: It'll be strong by now. I'd sit down before you...
-Yarrow: (is asleep)
+Yarrow: [is asleep]
 Tally: ...Ah. Somebody carry her. Quietly.
 = found_barnaby | Barnaby Tally | end | a red jar that rattles
 Tally: Your temper. Careful. It's been shaking the shelf.

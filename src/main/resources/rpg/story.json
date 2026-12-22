@@ -2557,7 +2557,7 @@
     ["Hester", "Is that 'hm, yes' or 'hm, no'?"],
     ["Otto", "Hm."],
     ["Hester", "If you nod at me once more, I swear..."],
-    ["Otto", "(nods)"]
+    ["Otto", "[nods]"]
    ],
    "choice": [
     {
@@ -3299,7 +3299,7 @@
     ["Tally", "Sleep. One bottle. It's been in there for years."],
     ["Yarrow", "It's smaller than I thought."],
     ["Tally", "It'll be strong by now. I'd sit down before you..."],
-    ["Yarrow", "(is asleep)"],
+    ["Yarrow", "[is asleep]"],
     ["Tally", "...Ah. Somebody carry her. Quietly."]
    ]
   },
