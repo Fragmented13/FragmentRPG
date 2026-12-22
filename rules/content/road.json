@@ -44,6 +44,14 @@
   {"id": "purse", "w": 25, "name": "a purse", "do": [{"do": "gold", "n": 18}]},
   {"id": "page", "w": 20, "name": "a torn page", "do": [{"do": "redraw", "n": 1}]}
  ],
+ "stations": [
+  {"id": "cook", "name": "The pot"},
+  {"id": "train", "name": "The training post"},
+  {"id": "sharpen", "name": "The anvil"},
+  {"id": "scout", "name": "The lookout"},
+  {"id": "watch", "name": "The edge of the light"},
+  {"id": "talk", "name": "The fire"}
+ ],
  "places": [
   {"id": "camp", "name": "The Sleeping Camp", "look": "a cold fire, and snoring", "line": "They sleep round three chests.",
    "ask": "One more chest?", "meter": "heard", "at": 3, "foes": ["Trork Warrior", "Trork Warrior", "Trork Doctor Witch"],
