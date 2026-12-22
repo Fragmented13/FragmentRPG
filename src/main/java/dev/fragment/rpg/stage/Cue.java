@@ -35,16 +35,37 @@ import dev.fragment.rpg.rules.Unit;
  * <li>PANEL: skillbar-up, skillbar-away, skill-name, title, roll (the move's name in {@link #text} and its dice in
  * {@link #word}: the die lands, for {@link #lasts}), strip, corner, mana, signature, potions, power, result.
  * <li>GROUND: lay (a look of ground.json in {@link #text}, under the key in {@link #asset}, where {@link #word} says: spot, around,
- * rank, side or before, of {@link #unit}, or line, to {@link #other}; so many rows in {@link #to}), rows (so many are left
- * of it), lift ({@link Grounds}).
+ * rank, side or before, of {@link #unit}, front or back (that rank of its side, whoever stands there), or line, to
+ * {@link #other}; so many rows in {@link #to}, a share of its full size in {@link #from}), rows (so many are left of it),
+ * lift ({@link Grounds}).
  * <li>WORN: on (a look of worn.json in {@link #text}, so many of it in {@link #to}, under the key in {@link #asset}, else its
  * word), count, off, on {@link #unit} ({@link Wear}). A keyword and a shield need none: their PLATE cues put them on.
  * <li>MOTE: fly (a look of motes.json in {@link #text}, so many of it in {@link #to}, from {@link #unit} to {@link #other}, each in
  * {@link #lasts} ms, 0 for its own time) ({@link Motes}).
  * </ul>
+ *
+ * <p>For what growth does (Dec 22, {@link Evolved}):
+ * <ul>
+ * <li>MOVE, beside the ones above: thrown and dragged (into the rank in {@link #text}), steps (a stride into it), walks (back to
+ * its own), leap (onto {@link #other}), behind (over {@link #other} to the far side of its rank), lifted (so many blocks up in
+ * {@link #to}, and there until it drops), drops, sinks (into the ground and out), slips, out and back (behind the enemies and home
+ * again), flees, swallowed (into the ground where {@link #other} stands; both are gone after), spins ({@link Paths} has the way of each).
+ * <li>SHOT: something flies whole from {@link #unit} to {@link #other}: the way it goes is its name (straight, arc, sky, curve,
+ * low, through, back), what it is stands in {@link #text} ({@link Forms#shot}), its size in {@link #to}, its time in {@link #lasts}.
+ * <li>BODY: how a body looks, under the key in {@link #asset}: grow (to so many times its size in {@link #to}, over
+ * {@link #lasts}), tint (a colour in {@link #text}, that stays), off.
+ * <li>GUEST: somebody beside the band, under the key in {@link #asset}: comes (who, in {@link #text}; where, in {@link #word};
+ * how many or how large, in {@link #to}), count, strikes ({@link #other}), goes ({@link Forms#guest}).
+ * <li>LINK: a line from {@link #unit} to {@link #other} that stays between them, under the key in {@link #asset}: on (its look in
+ * {@link #text}), off.
+ * <li>SKY: the hour the players see, hour (in {@link #to}, reached over {@link #lasts}), beat (dark, and back, in
+ * {@link #lasts}), back (the world's own).
+ * <li>PANEL dice: the dice of a throw, a turn, a contest ({@link DiceShow}, written in {@link #word}), with the move's or the
+ * card's name in {@link #text}, over {@link #unit}, for {@link #lasts}.
+ * </ul>
  */
 public final class Cue {
-    public enum Kind { CAMERA, CLIP, MOVE, EFFECT, TINT, SOUND, NUMBER, HOLD, MARK, PLATE, PANEL, GROUND, WORN, MOTE }
+    public enum Kind { CAMERA, CLIP, MOVE, EFFECT, TINT, SOUND, NUMBER, HOLD, MARK, PLATE, PANEL, GROUND, WORN, MOTE, SHOT, BODY, GUEST, LINK, SKY }
 
     /** Milliseconds from the start of the segment. */
     public final int at;
@@ -88,6 +109,11 @@ public final class Cue {
         return new Cue(at, Kind.GROUND, "lay", unit, other, 0, Double.NaN, rows > 0 ? rows : Double.NaN, look, key, where);
     }
 
+    /** ... at so large a share of its full size (1: whole): what comes nearer grows. */
+    public static Cue lay(int at, String key, String look, String where, Unit unit, Unit other, int rows, double size) {
+        return new Cue(at, Kind.GROUND, "lay", unit, other, 0, size == 1 ? Double.NaN : size, rows > 0 ? rows : Double.NaN, look, key, where);
+    }
+
     /** What stands of a look goes down to so many rows; 0 takes it away. */
     public static Cue rows(int at, String key, int rows) {
         return new Cue(at, Kind.GROUND, rows > 0 ? "rows" : "lift", null, null, 0, Double.NaN, rows > 0 ? rows : Double.NaN, null, key, null);
@@ -106,6 +132,36 @@ public final class Cue {
     /** So many small things that fly from one body to another: see MOTE. */
     public static Cue fly(int at, String look, Unit from, Unit to, int count, int ms) {
         return new Cue(at, Kind.MOTE, "fly", from, to, ms, Double.NaN, count, look, null, null);
+    }
+
+    /** Something that flies whole from one body to another: see SHOT. */
+    public static Cue shot(int at, String look, String way, Unit from, Unit to, double size, int ms) {
+        return new Cue(at, Kind.SHOT, way, from, to, ms, Double.NaN, size, look, null, null);
+    }
+
+    /** How a body looks from here on, under a key: see BODY. */
+    public static Cue body(int at, String what, Unit unit, String key, String colour, double size, int ms) {
+        return new Cue(at, Kind.BODY, what, unit, null, ms, Double.NaN, size, colour, key, null);
+    }
+
+    /** Somebody beside the band: see GUEST. */
+    public static Cue guest(int at, String what, String key, String look, String where, Unit by, Unit other, double count) {
+        return new Cue(at, Kind.GUEST, what, by, other, 0, Double.NaN, count, look, key, where);
+    }
+
+    /** A line that stays between two bodies: see LINK. look null: it goes. */
+    public static Cue link(int at, String key, String look, Unit from, Unit to) {
+        return new Cue(at, Kind.LINK, look != null ? "on" : "off", from, to, 0, Double.NaN, Double.NaN, look, key, null);
+    }
+
+    /** The hour the players see: see SKY. */
+    public static Cue sky(int at, String what, double hour, int ms) {
+        return new Cue(at, Kind.SKY, what, null, null, ms, Double.NaN, hour, null, null, null);
+    }
+
+    /** The dice of a throw: see PANEL dice. */
+    public static Cue dice(int at, Unit over, String name, DiceShow show, int ms) {
+        return new Cue(at, Kind.PANEL, "dice", over, null, ms, Double.NaN, Double.NaN, name, null, show.write());
     }
 
     /**
