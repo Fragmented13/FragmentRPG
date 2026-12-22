@@ -1566,6 +1566,14 @@ def sunny_spot():
     eq("a whole Circle, and on yours it goes on mending", [p.hp for p in s.p], [160, 175])
     s.turn("p0").turn("p0").turn("p1")
     eq("three turns of hers", s.p[1].hp, 175)
+    s = Scene("Healer Tank Mage", "f", "Sunny Spot, Leap Behind").cast(1, "Taunt")
+    s.p[0].hp = s.p[1].hp = 100
+    s.cast(0, "Circle", [s.p[1]])
+    eq("laid under one who is behind them, it lies where he is, on neither rank", ([t.rank for t in s.p[0].things], s.p[1].hp), (["away"], 160))
+    s.turn("p1")
+    eq("it mends him there as his turn starts, then he runs home", (G.standing(s.p[1]), s.p[1].hp), ("front", 175))
+    s.turn("p1")
+    eq("and is out of it", s.p[1].hp, 175)
 
 
 @check

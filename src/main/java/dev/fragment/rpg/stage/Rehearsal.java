@@ -29,7 +29,8 @@ import java.util.TreeMap;
 /**
  * Growth's evolutions tried with nobody looking (Rules.GROWTH; Dec 22): one whole fight for a form, stepped question by question as the
  * battle's screen steps it, its cues made as for a client. The hero casts the form whenever the rules let it, with all the mana it
- * takes, and answers every question one way or the other; its three companions Strike. A boot of the server plays all of them
+ * takes, and answers every question one way or the other; its three companions Strike, and all four stand on three times their health, or
+ * a caster falls before its first turn (this measures no balance). A boot of the server plays all of them
  * ({@code -Dfragment.rpg.forms=1}, world.FormsCheck), and so does a test.
  */
 public final class Rehearsal {
@@ -39,6 +40,8 @@ public final class Rehearsal {
     private static final int LEVEL = 13, MOST = 3000;
     /** Casts after which the hero Strikes, so that a fight comes to its end. */
     private static final int ENOUGH = 6;
+    /** So many times its health a member has here. */
+    private static final int STANDS = 3;
 
     /**
      * What came of one form's fight.
@@ -90,6 +93,7 @@ public final class Rehearsal {
             Grown.Taken taken = new Grown.Taken();
             taken.forms.put(form.base, form.id);
             Grown.put(k, data.growth(), me, taken);
+            for (Unit u : party) u.hp = u.maxHp *= STANDS;
             Rng rng = new Rng(seed);
             List<UnitDef> heroes = new ArrayList<>();
             for (Unit u : party) heroes.add(u.def);

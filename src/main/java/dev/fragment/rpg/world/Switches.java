@@ -18,7 +18,7 @@ import java.util.function.ToDoubleFunction;
 /**
  * Parts of the rules a server turns on or off without a new build (Dec 22): {@code <data folder>/rules.json}, a line a key of the
  * rules ({@code {"GROWTH": 2}}), laid over the set in the jar ({@link Rules#PLAY_FILE}). It is read at the start and written by
- * {@code /rpg rules}; it holds for fights, runs and journeys begun after it, and for a saved one from when it is loaded.
+ * {@code /rpg rules}; it holds for fights, runs and journeys begun after it, and for a saved one from when it is read back ({@link #holds}).
  */
 final class Switches {
     private Switches() { }
@@ -95,6 +95,12 @@ final class Switches {
             }
         }
         return "There is no part called " + word + ". /rpg rules lists them.";
+    }
+
+    /** From when a part just turned holds, and what a journey already begun does about it (Journey.owed, Run.fromJson). */
+    static String holds(boolean on) {
+        return "It holds for every fight and journey begun from now on. A journey under way takes it up when you leave it and come back (/rpg journey back, then /rpg journey): "
+                + (on ? "your heroes first choose the evolutions and cards of the road behind them." : "your heroes then lose the evolutions and cards they took.");
     }
 
     /** What plays now, a line a part, for the chat and the log. */

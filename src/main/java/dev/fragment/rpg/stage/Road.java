@@ -402,6 +402,8 @@ public final class Road implements Asks {
         if (r.setup == null && (r.step == Step.CLASS || r.step == Step.START || r.step == Step.COMPANIONS)) {
             throw new IllegalArgumentException("a road saved at the run's first question with no answers");
         }
+        // (GROWTH) turned off between a level's cards: the doors that waited for the last of them are drawn
+        if (r.step == Step.CARDS && r.run.growth() == null && r.doors == null && !r.drinksNext) r.doors = r.run.doors();
         // a road saved at a card or an evolution the run no longer holds (a card gone from the game, the cards off): on
         if (r.step == Step.CARDS && r.run.cardOffer() == null && r.run.growthOffer() == null) r.cardsOr(r.drinksNext);
         if (r.step == Step.EVOLVE && r.run.evolution() == null && r.run.evolving() == null) r.evolveOr();

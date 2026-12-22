@@ -52,6 +52,10 @@ final class FormsCheck {
             say.accept("FORMSCHECK " + l.line());
             if (!l.ok()) bad.add(form.id);
         }
+        if (n == 0) {
+            say.accept("FORMSCHECK FAILED: no evolution of \"" + classes + "\"; the classes are Mage, Warrior, Tank, Healer, Ranger");
+            return 1;
+        }
         say.accept("FORMSCHECK " + (bad.isEmpty() ? "DONE: " : "FAILED: " + String.join(", ", bad) + "; ") + (n - bad.size()) + " of " + n + " evolutions played through a whole fight in "
                 + (System.nanoTime() - began) / 1_000_000 + " ms, " + Fight.alive() + " fights left open; the server plays with growth " + (Rules.play().GROWTH != 0 ? "on" : "off"));
         return bad.size();

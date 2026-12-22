@@ -282,6 +282,7 @@ final class RpgCommand extends AbstractCommandCollection {
                 boolean on = w.length < 2 || !w[1].equalsIgnoreCase("off");
                 String why = Switches.set(w[0].toLowerCase(java.util.Locale.ROOT), on);
                 if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
+                else ctx.sendMessage(Message.raw(Switches.holds(on)).color("#9fc4ff"));
             }
             for (String s : Switches.told()) {
                 ctx.sendMessage(Message.raw(s).color("#9fc4ff"));

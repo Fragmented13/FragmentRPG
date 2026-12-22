@@ -156,6 +156,7 @@ public final class Journey {
     private Step step = Step.WALK;
     /** Where the journey goes once every pick has its answer. */
     private Then then;
+    private Step here;
     private Memory r = new Memory();
     private Sight sight;
     private List<WayIn> ways;
@@ -178,7 +179,7 @@ public final class Journey {
     private boolean markNight;
     private Memory mark;
 
-    private enum Then { PASSED, NIGHT, GATE, SIGHT }
+    private enum Then { PASSED, NIGHT, GATE, SIGHT, /** (GROWTH) where a journey read back stood: {@link #here} */ HERE }
 
     /** Enemies, in sight or met. */
     private static final class Pack {
@@ -1185,7 +1186,42 @@ public final class Journey {
                 sight();
             }
             case SIGHT -> sight();
+            case HERE -> {
+                if (bigs(at) == bigs(markAt)) run.settled();
+                step = here;
+                here = null;
+            }
         }
+    }
+
+    /**
+     * (GROWTH) A journey begun without growth and read back with it (the server's switch): before it goes on where it stood, its heroes
+     * choose the cards and the forms the road behind them would have given.
+     */
+    private void owed(List<String> notes) {
+        // (a pick right after a stop: the stop is behind them, though the band has not left it; after the last boss nobody takes a form)
+        run.owed(bigs(step == Step.PICK && then == Then.PASSED ? Math.min(at + 1, stops() - 1) : at), bigs(markAt));
+        if (!run.picking() || step == Step.OVER) return;
+        notes.add("they are asked for those of the road behind them first");
+        if (step == Step.PICK) return;          // (what that pick led to comes after these)
+        here = step;
+        then = Then.HERE;
+        step = Step.PICK;
+    }
+
+    /** (GROWTH) The step the band stands at: the one in hand, or the one it was read back at while {@link #owed} asks. */
+    public Step stands() {
+        return step == Step.PICK && then == Then.HERE ? here : step;
+    }
+
+    /** How many mini-bosses and bosses stand before this stop of the run. */
+    private int bigs(int stop) {
+        int n = 0;
+        for (int i = 0; i < stop; i++) {
+            String s = book.stops.get(i % book.stops.size()).stop();
+            if (s.equals("mini") || s.equals("boss")) n++;
+        }
+        return n;
     }
 
     /** What a lost fight comes back to: this moment, the band with it. */
@@ -1969,6 +2005,7 @@ public final class Journey {
         o.add("recent", strings(new ArrayList<>(new java.util.TreeSet<>(recent))));
         o.addProperty("step", step.name());
         if (then != null) o.addProperty("then", then.name());
+        if (here != null) o.addProperty("here", here.name());
         o.addProperty("at", at);
         o.addProperty("fails", fails);
         o.add("lostAt", wholes(lostAt.stream().mapToInt(Integer::intValue).toArray()));
@@ -2041,7 +2078,7 @@ public final class Journey {
             c.add("done", done);
             o.add("camp", c);
         }
-        if (step == Step.FIGHT) {
+        if (stands() == Step.FIGHT) {
             JsonObject f = packJson(met);
             f.addProperty("met", how.name());
             f.addProperty("struck", struck);
@@ -2057,6 +2094,7 @@ public final class Journey {
         Journey j = new Journey(k, data, Run.fromJson(k, data, o.getAsJsonObject("run"), notes), new java.util.HashSet<>(RoadBook.strings(o, "recent")), null);
         j.step = Step.valueOf(Json.str(o, "step", "WALK"));
         j.then = Json.has(o, "then") ? Then.valueOf(Json.str(o, "then", null)) : null;
+        j.here = Json.has(o, "here") ? Step.valueOf(Json.str(o, "here", null)) : null;
         j.at = Json.whole(o, "at", 0);
         j.fails = Json.whole(o, "fails", 0);
         for (int s : Json.wholes(o.get("lostAt"), "lostAt")) j.lostAt.add(s);
@@ -2124,6 +2162,9 @@ public final class Journey {
             j.struck = Json.whole(f, "struck", -1);
             j.striker = Json.whole(f, "striker", -1);
         }
+        // read back under other rules than it was saved under (GROWTH turned on or off): what is owed is asked, a question that is gone is not
+        if (k.grows() && !Json.has(o.getAsJsonObject("run"), "growth")) j.owed(notes);
+        if (j.step == Step.PICK && !j.run.picking()) j.go();
         return j;
     }
 
