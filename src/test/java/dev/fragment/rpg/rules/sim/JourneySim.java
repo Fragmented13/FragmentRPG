@@ -18,7 +18,8 @@ import java.util.function.Consumer;
  *   runs [n=1000]                     clear rate, the land and kind of each loss, minutes
  *   tune [n=400] [bands] [moves] [short]   how hard the game is, for the five bands of four different classes or those named
  *                                     (Tank+Warrior+Mage+Healer): what a blow takes of each class, rounds, falls, clear rate, minutes,
- *                                     where journeys end; then a table, a line a band (short: the table alone)
+ *                                     where journeys end; then a table, a line a band (short: the table alone;
+ *                                     from=6000: other journeys than the first)
  *   hits [n=60] [bands] [moves]       rules/tools/hits_d20.py's own lines, on its seeds
  *   log seeds=1-50 [rolls=1]          whole journeys in words: rules/tools/run_log_journey_d20.py prints the same
  *   told seeds=1                      every call of a journey as the world gets it: the step, the lines, the die, the changes
@@ -27,24 +28,26 @@ import java.util.function.Consumer;
  *                                     the stations the player never uses itself; against the same without the gift
  * </pre>
  *
- * Party names and KEY=value (RD.KEY=value too) as {@link Sim}'s. {@code mvn -o -q test-compile exec:java
+ * Party names and KEY=value (RD.KEY=value too) as {@link Sim}'s; SET=foes: the game with the new enemies, SET=play070: as it was before growth. {@code mvn -o -q test-compile exec:java
  * -Dexec.args="journey runs 1000"}.
  */
 public final class JourneySim {
     private JourneySim() { }
 
     public static void main(String[] argv) {
-        Rules k = Rules.play();
+        Rules k = Sim.laid(List.of(argv).stream().filter(a -> a.startsWith("SET=")).map(a -> a.substring(4)).findFirst().orElse("play"));
         List<String> args = new ArrayList<>(), kinds = new ArrayList<>(), keys = new ArrayList<>();
         List<Long> seeds = new ArrayList<>(List.of(1L));
         boolean rolls = false, moves = false, brief = false;
         String gift = null, shut = "";
         for (String a : argv) {
             int eq = a.indexOf('=');
+            if (a.startsWith("SET=")) continue;
             if (a.startsWith("seeds=")) seeds = seeds(a.substring(6));
             else if (a.startsWith("rolls=")) rolls = true;
             else if (a.equals("moves")) moves = true;
             else if (a.equals("short")) brief = true;
+            else if (a.startsWith("from=")) first = Long.parseLong(a.substring(5));
             else if (a.startsWith("gift=")) gift = a.substring(5);
             else if (a.startsWith("shut=")) shut = a.substring(5);
             else if (eq > 0) {
@@ -144,8 +147,8 @@ public final class JourneySim {
     static final List<String> FIVE = List.of("Tank+Warrior+Mage+Healer", "Tank+Warrior+Ranger+Healer", "Tank+Ranger+Mage+Healer", "Warrior+Ranger+Mage+Healer", "Tank+Warrior+Ranger+Mage");
     /** What the numbers are set for (Dec 22). */
     private static final String WANTED = "85 to 90% cleared; a plain blow takes 28 to 33% of the Mage; from full to down in one round in at most 2% of fights";
-    /** The seed of the first journey measured (hits_d20.py's). */
-    private static final long FIRST = 4000;
+    /** The seed of the first journey measured (hits_d20.py's; from=6000: others than those). */
+    private static long first = 4000;
 
     /** So many journeys of one band, one seed each, measured. */
     private static Hits measure(Rules k, RulesData data, int n, String kind, Consumer<Journey.End> end) {
@@ -153,7 +156,7 @@ public final class JourneySim {
         SimTraveller t = new SimTraveller(k, data);
         t.rolls = h::fight;
         for (int i = 0; i < n; i++) {
-            Journey.End e = t.play(journey(k, data, kind, new Rng(FIRST + i), null)).end();
+            Journey.End e = t.play(journey(k, data, kind, new Rng(first + i), null)).end();
             h.ran(e.won());
             end.accept(e);
         }
@@ -167,7 +170,7 @@ public final class JourneySim {
     /** What tuning reads, for each band and then in a table: the share of a hero's health one blow takes is the middle of all of them (the 95th of 100). */
     public static void tune(Rules k, RulesData data, int n, List<String> kinds, List<String> keys, boolean moves, boolean brief, Consumer<String> out) {
         List<String> table = new ArrayList<>();
-        out.accept(n + " journeys a band, seeds " + FIRST + " to " + (FIRST + n - 1) + ", the set the game plays" + (keys.isEmpty() ? "" : " with " + String.join(" ", keys)));
+        out.accept(n + " journeys a band, seeds " + first + " to " + (first + n - 1) + ", the set the game plays" + (keys.isEmpty() ? "" : " with " + String.join(" ", keys)));
         for (String kind : kinds) {
             int[] won = new int[1], ends = new int[27];
             double[] minutes = new double[2];

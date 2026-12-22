@@ -81,7 +81,7 @@ class BossesTest {
 
     @Test
     void everyKeyIsOffInTheModelAndThePlayedSetTurnsOnFive() {
-        Rules d = Rules.defaults(), p = Rules.play();
+        Rules d = Rules.defaults(), p = Rules.before();
         assertEquals(List.of(0, 0, 0, 0, 0, 0, 11), List.of(d.OMEN, d.BLOAT, d.EARTHSPLIT, d.NUMB_ANY, d.CHIEF_WILD, d.AURA, d.STAND));
         assertFalse(d.omens());
         // since 0.4.0 the played set has the Omen, Bloat at 3, Earthsplitter, the sure Numb and Bloodrage, with an Omen

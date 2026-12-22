@@ -1,8 +1,8 @@
-"""Whole journeys (ROAD=2) in words, a line a step, under the set the game plays and any keys given; rolls=1 prints every roll
+"""Whole journeys (ROAD=2) in words, a line a step, under the set the game plays (or SET=play070, what it played before growth) and any keys given; rolls=1 prints every roll
 of every fight too. The Java's JourneySim "log" prints the same, and JourneyTest holds it to the fixtures made with it:
 
-    python3 rules/tools/run_log_journey_d20.py seeds=1-50 > rules/traces/d20/run_log_journey.txt
-    python3 rules/tools/run_log_journey_d20.py seeds=1,2 rolls=1 > rules/traces/d20/run_log_journey_rolls.txt
+    python3 rules/tools/run_log_journey_d20.py SET=play070 seeds=1-50 > rules/traces/d20/run_log_journey.txt
+    python3 rules/tools/run_log_journey_d20.py SET=play070 seeds=1,2 rolls=1 > rules/traces/d20/run_log_journey_rolls.txt
 
 parties=<written out, comma-separated> (default coop); KEY=value and RD.KEY=value as setting() takes them."""
 import os
@@ -14,11 +14,13 @@ import road_d20 as R
 
 real = M.fight
 M.NOTE = print
-M.setting("SET", M.PLAY)
+M.lay_set(sys.argv[1:])
 M.setting("ROAD", 2)
 keys, seeds, kinds = [], [1], ["coop"]
 for a in sys.argv[1:]:
     k, v = a.split("=", 1)
+    if k == "SET":
+        continue
     if k == "seeds":
         seeds = [i for x in v.split(",") for i in (range(int(x.split("-")[0]), int(x.split("-")[-1]) + 1))]
     elif k == "parties":

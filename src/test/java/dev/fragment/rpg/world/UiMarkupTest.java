@@ -416,7 +416,7 @@ class UiMarkupTest {
      */
     @Test
     void everyEvolutionSaysItself() throws IOException {
-        Rules k = Rules.play().copy();
+        Rules k = Rules.before().copy();
         k.set("GROWTH", 2);
         RulesData data = RulesData.defaults();
         Deck deck = new Deck(k, Actions.defaults(), look, kit);
@@ -452,7 +452,7 @@ class UiMarkupTest {
     /** Every enemy's card: what it does next, what it is weak to; and whom a move is good against, by name while the names fit. */
     @Test
     void everyEnemysCardHitsTheMarkup() throws IOException {
-        Rules k = Rules.play();
+        Rules k = Rules.before();
         RulesData data = RulesData.defaults();
         Deck deck = new Deck(k, Actions.defaults(), look, kit);
         Set<String> ids = ids(BattleHud.FILES);
@@ -778,7 +778,7 @@ class UiMarkupTest {
     /** The journey's picks (a card and its new draw, an evolution, a lesson's hero and card) are drawn as the road's questions are. */
     @Test
     void theJourneysPicksAreDrawn() throws Exception {
-        Set<String> asked = drawn(Rules.play());
+        Set<String> asked = drawn(Rules.before());
         assertTrue(asked.containsAll(Set.of("Pick a card", "Evolve?", "Who learns?", "Which card?")), asked.toString());
     }
 
@@ -791,7 +791,7 @@ class UiMarkupTest {
 
     /** The set the game plays, with growth's second version. */
     private static Rules grown() {
-        Rules k = Rules.play();
+        Rules k = Rules.before();
         k.set("GROWTH", 2);
         return k;
     }
@@ -853,14 +853,14 @@ class UiMarkupTest {
 
     /** The rules with the Ranger on: the played set, a copy (the shipped play.json is not touched). */
     static Rules rangerOn() {
-        Rules k = Rules.play().copy();
+        Rules k = Rules.before().copy();
         k.set("RANGER", 1);
         return k;
     }
 
     /** The same with her key off (the played set has it on since 0.5.0): the game as 0.4.0 offered it. */
     static Rules rangerOff() {
-        Rules k = Rules.play().copy();
+        Rules k = Rules.before().copy();
         k.set("RANGER", 0);
         return k;
     }
@@ -897,7 +897,7 @@ class UiMarkupTest {
 
     /** The played set with the Skald on, a copy (the shipped play.json is not touched). */
     static Rules skaldOn() {
-        Rules k = Rules.play().copy();
+        Rules k = Rules.before().copy();
         k.set("SKALD", 1);
         return k;
     }
@@ -907,7 +907,7 @@ class UiMarkupTest {
     void theSkaldIsOfferedSixthAtTheClassQuestionWithHerKeyOn() throws IOException {
         Set<String> ids = ids();
         RulesData d = RulesData.defaults();
-        for (Rules k : List.of(Rules.play(), skaldOn())) {
+        for (Rules k : List.of(Rules.before(), skaldOn())) {
             dev.fragment.rpg.rules.Run r = new dev.fragment.rpg.rules.Run(k, d, dev.fragment.rpg.rules.sim.Parties.heroes(d, "solo"),
                     dev.fragment.rpg.rules.sim.Parties.allies(d, "solo"), new dev.fragment.rpg.rules.Rng(1), 2);
             dev.fragment.rpg.stage.Road road = dev.fragment.rpg.stage.Road.first(r, java.util.EnumSet.noneOf(UnitDef.Style.class));

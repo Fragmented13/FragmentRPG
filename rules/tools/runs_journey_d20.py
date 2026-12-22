@@ -82,11 +82,13 @@ def line(m):
 
 
 def main(argv):
-    M.setting("SET", M.PLAY)
+    M.lay_set(argv)
     M.setting("ROAD", 2)
     kinds, runs, fails, strange = [], 400, 2, []
     for a in argv:
         k, eq, v = a.partition("=")
+        if k == "SET":
+            continue
         if k == "fails":
             fails = int(v)
         elif eq:

@@ -11,6 +11,7 @@ The Java rules play the rules as taken on 2026-12-11, with what was taken since 
 first, Dec 12; the bar's four skills, Dec 12; styles, Dec 13): the model's switches for drafts that were measured and
 left out (HELD below) have no twin in Java, and this script fails if one of them no longer has the value Java assumes.
 A field left out of a skill takes the default S() gives it in the model."""
+import copy
 import json
 import os
 import sys
@@ -216,7 +217,24 @@ with open(M.F.FILE, encoding="utf-8") as f:       # the lands' creatures (Dec 21
 write("creatures.json", rows([unit(n, t, extra=ROLE[n], enemy=True) for n, t in M.ENEMIES.items()]))
 # the set the game plays (Dec 16): the model's SETS[PLAY], its keys as setting() takes them (KIND.key for an enemy
 # kind's number); Java's Rules.play() lays it over the defaults, which every test and fixture still uses
-write("play.json", json.dumps({"set": M.PLAY, "keys": M.SETS[M.PLAY]}, indent=1) + "\n")
+# switches: a part of the game a word turns on or off (/rpg rules foes on): the numbers of its set that differ from play's, and the
+# same as play has them; before: play070, which the older fixtures are made on
+
+
+def as_laid(key):
+    """The number behind a key of setting(), as it stands."""
+    head, _, tail = key.partition(".")
+    return M.D[head][tail] if tail else M.D[key]
+
+
+was, ks = copy.deepcopy(dict(M.D)), copy.deepcopy(dict(M.K))
+M.setting("SET", M.PLAY)
+on = {k: v for k, v in M.SETS[M.FOES_SET].items() if k not in M.SETS[M.PLAY] or v != M.SETS[M.PLAY][k]}
+off = {k: as_laid(k) for k in on}
+for now, then in ((M.D, was), (M.K, ks)):
+    now.clear()
+    now.update(then)
+write("play.json", json.dumps({"set": M.PLAY, "keys": M.SETS[M.PLAY], "switches": {"foes": {"on": on, "off": off}}, "before": M.SETS[M.BEFORE]}, indent=1) + "\n")
 # the journey (Dec 21): its content as it is, and the events' "road" list, which is all of that file the Java rules play
 with open(os.path.join(os.path.dirname(M.CARD_FILE), "road.json"), encoding="utf-8") as f:
     write("road.json", f.read())

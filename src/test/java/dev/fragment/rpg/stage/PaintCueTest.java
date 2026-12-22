@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
 class PaintCueTest {
     @Test
     void aPaintedCardIsSaidOverItsHolder() {
-        Rules k = Rules.play();
+        Rules k = Rules.before();
         RulesData d = RulesData.defaults();
         Set<String> words = new TreeSet<>();
         for (long seed = 1; seed <= 40 && said(words) < 3; seed++) {

@@ -206,7 +206,7 @@ class HeroesTest {
     /** A person goes by their own name on the plate and the row, their class beside it; the stand-in by its class, as before. */
     @Test
     void aHeroGoesByTheirOwnName() {
-        Rules k = Rules.play();
+        Rules k = Rules.before();
         Unit tank = Unit.hero(k, RulesData.defaults().hero("Tank"), 3);
         Heroes.Person otto = BAND.named("Otto");
         BattleUnit u = new BattleUnit(tank, false, otto.look(), new Vector3d(), 0f);
@@ -228,7 +228,7 @@ class HeroesTest {
     /** The player's own character is no person of the band: its hand is empty and its model the game's own. */
     @Test
     void thePlayersOwnHeroPlaysWithBareHands() {
-        Unit mage = Unit.hero(Rules.play(), RulesData.defaults().hero("Mage"), 9), tank = Unit.hero(Rules.play(), RulesData.defaults().hero("Tank"), 9);
+        Unit mage = Unit.hero(Rules.before(), RulesData.defaults().hero("Mage"), 9), tank = Unit.hero(Rules.before(), RulesData.defaults().hero("Tank"), 9);
         Clips all = Clips.defaults(), mine = all.barehanded("Mage");
         assertEquals("Battleaxe:CastLeftCharging", all.of(mage, "cast", "Fireball", 0).name(), "a person of the band lifts their staff");
         assertEquals("Spellbook:CastHurlCharging", mine.of(mage, "cast", "Fireball", 0).name(), "a player's character throws from the hand, as clips.json has it");

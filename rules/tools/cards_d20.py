@@ -5,7 +5,7 @@ offers with a card of no use to its hero ("dead": must be 0) and offers with not
 
     python3 tools/cards_d20.py <n> [party ...] [KEY=value ...]      from rules/; CARDS=1 is set if not given
     (parties run side by side on two cores; 300 runs of coop and solo take a few minutes)
-    python3 tools/cards_d20.py 300 Ranger/Bear+Wolf+Owl Tank+Warrior+Ranger+Healer SET=play RANGER=1
+    python3 tools/cards_d20.py 300 Ranger/Bear+Wolf+Owl Tank+Warrior+Ranger+Healer SET=play070 RANGER=1
     (a party written out, as rules_d20.py takes it; registered after the keys, so RANGER=1 lets the Ranger in)
 
 Each party's line also gives the mean minutes of a cleared run (the model's own estimate, rules_v0's minutes)."""

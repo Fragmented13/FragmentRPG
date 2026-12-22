@@ -39,7 +39,7 @@ class OldSavesTest {
 
     /** The rules a save with growth's second version is written and read with: the set the game plays, with Rules.GROWTH on. */
     static Rules growth() {
-        Rules k = Rules.play();
+        Rules k = Rules.before();
         k.set("GROWTH", 2);
         return k;
     }

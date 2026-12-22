@@ -35,7 +35,7 @@ final class Rolling implements Player {
     }
 
     static Rules rules() {
-        Rules k = Rules.play();
+        Rules k = Rules.before();
         k.set("GROWTH", 2);
         return k;
     }

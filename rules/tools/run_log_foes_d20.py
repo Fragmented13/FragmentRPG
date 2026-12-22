@@ -20,7 +20,7 @@ import foes_d20 as T                    # noqa: E402
 
 
 def main(argv):
-    M.setting("SET", M.PLAY)
+    M.setting("SET", M.BEFORE)
     M.setting("FOES", 2)
     keys, seeds, kinds, rooms = [], [1], ["coop", "solo"], None
     for a in argv:

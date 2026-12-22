@@ -1,4 +1,4 @@
-run Ranger/Bear+Wolf+Owl, seed 1, SET=play RANGER=1
+run Ranger/Bear+Wolf+Owl, seed 1, SET=play070 RANGER=1
 stage 1: Ranger 48/48 Bear 90/90 Wolf 48/48 Owl 48/48 | Trork Warrior 51, Wolf 37, Wolf (vengeful) 37 | potions 0 food 2 dice 0
 order: Wolf 25, Wolf 19, Ranger 18, Trork Warrior 18, Wolf 18, Owl 15, Bear 10
 round 1
@@ -1455,7 +1455,7 @@ round 7
   Wolf Rend Trork Chieftain: rolls 3/12 +4, needs 10: hit for 47 (0 left)
 -> won in 7 rounds, flips 2, downs 0
 run Ranger/Bear+Wolf+Owl: cleared 27 lost 12 bought 28 mins 121.78500000000001
-run Tank+Warrior+Ranger+Healer, seed 1, SET=play RANGER=1
+run Tank+Warrior+Ranger+Healer, seed 1, SET=play070 RANGER=1
 stage 1: Tank 84/84 Warrior 60/60 Ranger 48/48 Healer 54/54 | Trork Warrior 61, Wolf 45, Wolf (vengeful) 45 | potions 0 food 2 dice 0
 order: Ranger 23, Wolf 19, Trork Warrior 18, Wolf 18, Tank 15, Healer 14, Warrior 12
 round 1
@@ -3410,7 +3410,7 @@ round 5
   Warrior Strike Trork Chieftain: rolls 11/9, needs 10: hit for 34 (0 left)
 -> won in 5 rounds, flips 6, downs 0
 run Tank+Warrior+Ranger+Healer: cleared 27 lost 13 bought 26 mins 132.2266666666667
-run Ranger/Bear+Wolf+Owl, seed 2, SET=play RANGER=1
+run Ranger/Bear+Wolf+Owl, seed 2, SET=play070 RANGER=1
 stage 1: Ranger 48/48 Bear 90/90 Wolf 48/48 Owl 48/48 | Wolf 37, Skeleton Archer 41, Ghoul (swift) 41 | potions 0 food 2 dice 0
 order: Ghoul 26, Wolf 24, Ranger 22, Skeleton Archer 18, Wolf 17, Owl 13, Bear 10
 round 1
@@ -4776,7 +4776,7 @@ round 6
   Bear Strike Trork Chieftain: rolls 12/6, needs 10: hit for 26 (0 left)
 -> won in 6 rounds, flips 1, downs 0
 run Ranger/Bear+Wolf+Owl: cleared 27 lost 10 bought 24 mins 108.48666666666668
-run Tank+Warrior+Ranger+Healer, seed 2, SET=play RANGER=1
+run Tank+Warrior+Ranger+Healer, seed 2, SET=play070 RANGER=1
 stage 1: Tank 84/84 Warrior 60/60 Ranger 48/48 Healer 54/54 | Wolf 45, Skeleton Archer 50, Ghoul (swift) 50 | potions 0 food 2 dice 0
 order: Ghoul 26, Ranger 22, Tank 19, Skeleton Archer 18, Wolf 17, Warrior 12, Healer 12
 round 1

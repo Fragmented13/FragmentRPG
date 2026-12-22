@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 class FrontStandTest {
     @Test
     void theFrontsArmourSurvivesACardPick() {
-        Rules k = Rules.play().copy();
+        Rules k = Rules.before().copy();
         k.set("FRONT_STAND", 1);
         RulesData d = RulesData.defaults();
         Road road = null;

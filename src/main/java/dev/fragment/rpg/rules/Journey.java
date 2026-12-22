@@ -1934,13 +1934,20 @@ public final class Journey {
         return a;
     }
 
-    /** The journey's own factor on its enemies' blows, as each is made: FOE for all, and their land's own (FOE1, FOE2, FOE3). */
+    /** The journey's own factors on an enemy, as it is made: on its blows (FOE) and on its health (FOEHP). */
     private Unit harder(Unit u) {
-        double f = n("FOE") * n("FOE" + stage().act), h = n("FOEHP") * n("FOEHP" + stage().act);
+        double f = factor("FOE"), h = factor("FOEHP");
         u.power *= f;
         u.magic *= f;
         if (h != 1.0) u.sturdier(h);
         return u;
+    }
+
+    /** One for all enemies, their land's own beside it (FOE1, FOE2, FOE3), and what each of the band adds: a hero by its class (FOE_Tank ...), an ally of any kind the same. */
+    private double factor(String key) {
+        double more = 0.0;
+        for (UnitDef h : run.heroes) more += n(key + "_" + h.name);
+        return n(key) * n(key + stage().act) * (1.0 + more + run.allies.size() * n(key + "_ally"));
     }
 
     private List<Unit> harder(List<Unit> foes) {

@@ -52,7 +52,7 @@ class MeetingTest {
         Walk(List<String> who, Memory m, long seed) {
             memory = m;
             RulesData data = RulesData.defaults();
-            journey = new Journey(Rules.play(), data, Parties.heroes(data, "coop"), List.of(), new Rng(seed), 2);
+            journey = new Journey(Rules.before(), data, Parties.heroes(data, "coop"), List.of(), new Rng(seed), 2);
             voice = new Voice(Story.defaults(), m, seed);
             voice.band(journey.party(), who);
             voice.begins(journey, false, now);
@@ -266,7 +266,7 @@ class MeetingTest {
         w.to(p.on(), p.right(), 3);
         w.stand(9000);
         RulesData data = RulesData.defaults();
-        List<Unit> other = new Journey(Rules.play(), data, Parties.heroes(data, "coop"), List.of(), new Rng(9), 2).party();
+        List<Unit> other = new Journey(Rules.before(), data, Parties.heroes(data, "coop"), List.of(), new Rng(9), 2).party();
         w.voice.band(other, BANDS.get(0));
         w.gate.band(other);
         assertNull(w.gate.place(0), "Nell still walks with him");

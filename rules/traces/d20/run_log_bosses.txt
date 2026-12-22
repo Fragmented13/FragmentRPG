@@ -1,4 +1,4 @@
-run coop, seed 1, SET=play OMEN=1 BLOAT=3 EARTHSPLIT=1 CHIEF_WILD=2 NUMB_ANY=1 AURA=2
+run coop, seed 1, SET=play070 OMEN=1 BLOAT=3 EARTHSPLIT=1 CHIEF_WILD=2 NUMB_ANY=1 AURA=2
 stage 1: Tank 84/84 Warrior 60/60 Mage 48/48 Healer 54/54 | Trork Warrior 62, Wolf 45, Wolf (vengeful) 45 | potions 0 food 2 dice 0
 order: Mage 21, Wolf 19, Trork Warrior 18, Wolf 18, Tank 15, Healer 14, Warrior 12
 round 1
@@ -1455,7 +1455,7 @@ round 4
     Mage's Undertow: 23 mana back
 -> won in 4 rounds, flips 4, downs 0
 run coop: cleared 27 lost - bought 22 mins 95.90499999999999
-run solo, seed 1, SET=play OMEN=1 BLOAT=3 EARTHSPLIT=1 CHIEF_WILD=2 NUMB_ANY=1 AURA=2
+run solo, seed 1, SET=play070 OMEN=1 BLOAT=3 EARTHSPLIT=1 CHIEF_WILD=2 NUMB_ANY=1 AURA=2
 stage 1: Mage 48/48 Bear 90/90 Wolf 48/48 Owl 48/48 | Trork Warrior 53, Wolf 38, Wolf (vengeful) 38 | potions 0 food 2 dice 0
 order: Wolf 25, Wolf 19, Trork Warrior 18, Wolf 18, Mage 16, Owl 15, Bear 10
 round 1
@@ -2051,7 +2051,7 @@ round 17
   Skeleton Archer Shot Bear: rolls 14, needs 9: hit for 32 (0 left)
 -> lost in 17 rounds, flips 0, downs 4
 run solo: cleared 8 lost 9,9 bought 9 mins 54.49333333333334
-run coop, seed 2, SET=play OMEN=1 BLOAT=3 EARTHSPLIT=1 CHIEF_WILD=2 NUMB_ANY=1 AURA=2
+run coop, seed 2, SET=play070 OMEN=1 BLOAT=3 EARTHSPLIT=1 CHIEF_WILD=2 NUMB_ANY=1 AURA=2
 stage 1: Tank 84/84 Warrior 60/60 Mage 48/48 Healer 54/54 | Wolf 45, Skeleton Archer 51, Ghoul (swift) 51 | potions 0 food 2 dice 0
 order: Ghoul 26, Mage 20, Tank 19, Skeleton Archer 18, Wolf 17, Warrior 12, Healer 12
 round 1
@@ -3823,7 +3823,7 @@ round 7
   Zombie, dying, hits Warrior for 72 (14 left)
 -> won in 7 rounds, flips 4, downs 0
 run coop: cleared 27 lost 13 bought 18 mins 109.01500000000003
-run solo, seed 2, SET=play OMEN=1 BLOAT=3 EARTHSPLIT=1 CHIEF_WILD=2 NUMB_ANY=1 AURA=2
+run solo, seed 2, SET=play070 OMEN=1 BLOAT=3 EARTHSPLIT=1 CHIEF_WILD=2 NUMB_ANY=1 AURA=2
 stage 1: Mage 48/48 Bear 90/90 Wolf 48/48 Owl 48/48 | Wolf 38, Skeleton Archer 43, Ghoul (swift) 43 | potions 0 food 2 dice 0
 order: Ghoul 26, Wolf 24, Mage 20, Skeleton Archer 18, Wolf 17, Owl 13, Bear 10
 round 1

@@ -45,7 +45,7 @@ class GrowthRunTest {
     private static final Rules K = grown();
 
     private static Rules grown() {
-        Rules k = Rules.play();
+        Rules k = Rules.before();
         k.set("GROWTH", 2);
         return k;
     }
@@ -60,13 +60,13 @@ class GrowthRunTest {
      */
     @Test
     void wholeRunsPlayAsInTheModel() throws Exception {
-        asInTheModel("growth_runs.txt", "run_log_set_d20.py GROWTH=2", (kind, seed, log) -> Sim.runlogSet(K, D, "GROWTH=2", new long[]{seed}, List.of(kind), log::add));
+        asInTheModel("growth_runs.txt", "run_log_set_d20.py SET=play070 GROWTH=2", (kind, seed, log) -> Sim.runlogSet(K, D, Sim.BEFORE, "GROWTH=2", new long[]{seed}, List.of(kind), log::add));
     }
 
     /** 80 whole journeys roll by roll, the same way; what the forms and trophies say is put last, as the game asks for a form after the pay. */
     @Test
     void wholeJourneysPlayAsInTheModel() throws Exception {
-        asInTheModel("growth_journeys.txt", "run_log_journey_d20.py GROWTH=2 rolls=1", (kind, seed, log) -> {
+        asInTheModel("growth_journeys.txt", "run_log_journey_d20.py SET=play070 GROWTH=2 rolls=1", (kind, seed, log) -> {
             List<String> all = new ArrayList<>();
             JourneySim.log(K, D, List.of(seed), List.of(kind), List.of("GROWTH=2"), true, all::add);
             log.addAll(formsLast(all));
@@ -337,7 +337,7 @@ class GrowthRunTest {
     /** A save of before growth loads and goes on with it from its next level; one with growth loads where it is switched off. Each says so. */
     @Test
     void theOtherKindOfSaveLoads() {
-        Rules off = Rules.play();
+        Rules off = Rules.before();
         SimPlayer sim = new SimPlayer(off, D);
         Run old = new Run(off, D, Parties.heroes(D, "coop"), List.of(), new Rng(4), 2);
         while (old.cleared() < 6) {

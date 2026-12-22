@@ -192,7 +192,7 @@ final class Between {
                     share = x.tk.kind.num("share");
                     break;
                 }
-                for (Unit p : ring.party) if (p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + Stats.round(share * p.maxHp));
+                for (Unit p : ring.party) if (p.hp > 0) p.hp = Math.min(p.top(), p.hp + Stats.round(share * p.maxHp));
                 ring.tell(What.THE_BAND_EATS, f);
             }
             case INSIDE -> {

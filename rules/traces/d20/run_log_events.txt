@@ -1,4 +1,4 @@
-run coop, seed 1, SET=play GOLD=1 DOORS=2 EVENTS=1
+run coop, seed 1, SET=play070 GOLD=1 DOORS=2 EVENTS=1
 stage 1 doors: road | trader -> road
   the road: The Fallen Climber; Search the pack: Warrior rolls 9/9 against DC 12: hit -> +25 gold
 stage 2 doors: trader | trap (gold) -> trader
@@ -1173,7 +1173,7 @@ round 6
   Tank: Shield Bash becomes Bell Ringer
   pays 48 gold
 run coop: cleared 27 lost - bought 12 mins 78.53833333333334
-run solo, seed 1, SET=play GOLD=1 DOORS=2 EVENTS=1
+run solo, seed 1, SET=play070 GOLD=1 DOORS=2 EVENTS=1
 stage 1 doors: road | trader -> road
   the road: The Fallen Climber; Search the pack: Mage rolls 9/9 against DC 12: hit -> +25 gold
 stage 2 doors: trader | trap (gold) -> trader
@@ -2255,7 +2255,7 @@ round 11
 -> won in 11 rounds, flips 3, downs 1
   pays 48 gold
 run solo: cleared 27 lost 12 bought 13 mins 85.66333333333334
-run coop, seed 2, SET=play GOLD=1 DOORS=2 EVENTS=1
+run coop, seed 2, SET=play070 GOLD=1 DOORS=2 EVENTS=1
 stage 1 doors: road | trader -> road
   the road: The Fallen Tunnel; Dig: Tank rolls 16/7 against DC 15: hit -> nothing
 stage 2 doors: fight (food) | shrine -> fight
@@ -3046,7 +3046,7 @@ round 3
   Trork Warrior Bite Healer: rolls 6/11, needs 7: hit for 52 (0 left)
 -> lost in 3 rounds, flips 0, downs 4
 run coop: cleared 16 lost 5,17 bought 4 mins 55.36
-run solo, seed 2, SET=play GOLD=1 DOORS=2 EVENTS=1
+run solo, seed 2, SET=play070 GOLD=1 DOORS=2 EVENTS=1
 stage 1 doors: road | trader -> road
   the road: The Fallen Tunnel; Dig: Bear rolls 16/7 +2 (Mage helps) against DC 15: hit -> nothing
 stage 2 doors: trader | road -> road

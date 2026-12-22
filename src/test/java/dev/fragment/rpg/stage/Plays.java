@@ -29,11 +29,7 @@ public final class Plays {
                         if (m != null || q != Player.Quick.NONE) return;
                     }
                 }
-                dev.fragment.rpg.rules.Order o = p.order(f, u);
-                // (GROWTH) the model's player answers an Omen with a second Coiled Blow while the first waits (omen_answer does not look), and the
-                // model lays both; no hand can order that, so here it guards
-                if (o.skill instanceof dev.fragment.rpg.rules.growth.Move m && m.coil != 0 && f.problem(o) != null) o = dev.fragment.rpg.rules.Order.guard();
-                f.act(o);
+                f.act(p.order(f, u));
             }
             case CHOICE -> f.choose(p.choose(f, f.choice()));
             case FLIP -> f.answerFlip(p);
