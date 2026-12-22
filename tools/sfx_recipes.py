@@ -164,37 +164,36 @@ def bash(w):
 # ================================================================================================ the weight under it
 def body_light():
     f = rnd(.94, 1.06)
-    y = mix(.2, (thump(.2, 225 * f, 112 * f, .012, .030, .001, 2.0), 0, 0), (snap(.1, 200, 900, .013), 0, -5))
-    return room(y, wet=-21)
+    y = mix(.22, (thump(.2, 225 * f, 112 * f, .012, .030, .001, 2.0), 0, 0), (hit(.2, touches(3, .02, .02, .002), matter(170 * f, 1100 * f, 40, -4, (.03, .010))), 0, -4))
+    return room(press(y, 3), wet=-19)
 
 
 def body_heavy():
     """A heavy blow's low end, with enough above 150 Hz that a small loudspeaker still says heavy."""
     f = rnd(.94, 1.06)
-    y = mix(.55,
+    y = mix(.58,
             (thump(.55, 165 * f, 47 * f, .030, .115, .0015, 2.8), 0, 0),
-            (strike(.4, [97 * f, 151 * f, 226 * f, 318 * f], [0, -1, -4, -9], [.10, .07, .045, .03], .0025, .03), 0, -4),
-            (snap(.2, 130, 1100, .026, .001), 0, -4),
-            (snap(.05, 1200, 5000, .0035), 0, -11),
+            (hit(.5, touches(5, .06, .05, .003), matter(80 * f, 900 * f, 60, -3.5, (.10, .020))), 0, -2),
+            (unit(band(white(.4), 130, 1200)) * ebb(.4, .020, .08, .25) * rough(.4, 60, .6), 0, -5),
+            (snap(.05, 1200, 6000, .0035), 0, -11),
             (air(.45, lines(.45, (0, 330), (.45, 130)), .7, fall(.45, .10, .012)), .01, -9))
-    return room(y, wet=-17)
+    return room(press(y, 3), wet=-15)
 
 
 def crit():
     """The crack and the ring that say critical: over the blow, 2 to 6 kHz where nothing else of a blow stays."""
     f = rnd(.995, 1.005)
     hs, lv, ta = [], [], []
-    for nm, l, d in (("D7", 0, .20), ("A7", -3, .15), ("F7", -8, .16)):
+    for nm, l, d in (("D7", 0, .18), ("A7", -3, .14), ("F7", -7, .15)):
         h = note(nm) * f
-        hs += [h * .9985, h * 1.0017]
+        hs += [h * .9975, h * 1.0021]
         lv += [l - 5, l - 6]
         ta += [d, d * .8]
-    hs.append(note("D7") * 2.76), lv.append(-9), ta.append(.07)
     y = mix(.62,
-            (snap(.03, 1800, 15000, .0020), 0, -4), (snap(.05, 700, 3800, .007), 0, -4),
-            (snap(.03, 2500, 12000, .0030), rnd(.018, .024), -9),
-            (strike(.6, hs, lv, ta, .0001), 0, 0))
-    return room(y, wet=-15)
+            (snap(.03, 1800, 15000, .0022), 0, -4), (unit(band(white(.12), 900, 6500)) * ebb(.12, .006, .025, .25) * rough(.12, 130, .5), 0, -2),
+            (snap(.03, 2500, 12000, .0030), rnd(.018, .024), -8),
+            (strike(.6, hs, lv, ta, .0001), 0, 0), (hit(.4, touches(3, .02, .02, .0002), matter(2300, 11000, 22, -1, (.13, .05))), 0, -4))
+    return room(press(y, 3), wet=-13, long=.45)
 
 
 def kill():
@@ -202,11 +201,11 @@ def kill():
     f = rnd(.97, 1.03)
     y = mix(.80,
             (thump(.8, 128 * f, 36 * f, .045, .20, .002, 3.2), 0, 0),
-            (strike(.7, [73.4 * f, 110 * f, 146.8 * f, 220 * f], [0, -2, -5, -10], [.24, .18, .12, .07], .003), 0, -5),
-            (air(.6, lines(.6, (0, 520), (.12, 300), (.6, 120)), .8, fall(.6, .11, .004)), 0, -2),
-            (snap(.1, 300, 2600, .016), 0, -5),
-            (air(.6, lines(.6, (0, 1500), (.6, 430)), .45, lines(.6, (0, 0), (.09, 1), (.6, 0), bend=1.6)), .02, -10))
-    return room(y, wet=-15, long=.5)
+            (hit(.8, touches(6, .08, .07, .003), matter(60 * f, 1000 * f, 80, -3.5, (.20, .030))), 0, -2),
+            (air(.6, lines(.6, (0, 560), (.12, 300), (.6, 120)), .8, fall(.6, .11, .004) * rough(.6, 40, .4)), 0, -3),
+            (unit(band(white(.2), 300, 3200)) * ebb(.2, .012, .05, .25) * rough(.2, 90, .5), 0, -5),
+            (air(.6, lines(.6, (0, 1500), (.6, 430)), .45, lines(.6, (0, 0), (.09, 1), (.6, 0), bend=1.6)), .02, -9))
+    return room(press(y, 3), wet=-13, long=.5)
 
 
 # ================================================================================================ feet and bodies
@@ -216,25 +215,26 @@ def run(w):
     at, gap = 0.0, rnd(.150, .165) + .02 * w
     for i in range(4 - w):
         f = rnd(.9, 1.1) * (1 - .25 * w)
-        step = mix(.16, (thump(.14, 150 * f, 72 * f, .012, .022 + .014 * w, .003, 1.8), 0, 0),
-                   (snap(.08, 350 * f, 2300 * f, .010, .002), .002, -3),
-                   (grains(.09, lines(.09, (0, 260), (.09, 0)), 1200, 5200, (1.5, 4), 2.0), .004, -8))
+        step = mix(.16, (thump(.14, 150 * f, 72 * f, .012, .022 + .014 * w, .003, 1.8), 0, -4 + 2 * w),
+                   (hit(.15, touches(5, .035, .025, .0018), matter(150 * f, 2100 * f, 50, -3, (.028, .008))), 0, 0),
+                   (unit(band(white(.12), 500 * f, 4200)) * ebb(.12, .010, .03, .3, .002) * rough(.12, 120, .7), .002, -5))
         put(y, step, at, db(-5 + 1.7 * i))
         at += gap
         gap *= .90
     y = mix(.62, (y, 0, 0), (air(.62, 900, .8, (.35 + .65 * np.abs(wander(.62, 9))) * lines(.62, (0, 0), (.1, 1), (.5, 1), (.62, 0))), 0, -13))
-    return room(y, wet=-21)
+    return room(press(y, 3), wet=-19)
 
 
 def down():
     """A body goes down: the weight, then the rest of it."""
     f = rnd(.93, 1.07)
-    y = mix(.55,
-            (thump(.3, 132 * f, 58 * f, .02, .06, .004, 2.0), 0, 0), (snap(.15, 250, 1500, .022, .003), 0, -3),
-            (thump(.25, 160 * f, 74 * f, .015, .04, .004, 1.8), rnd(.11, .15), -6),
-            (snap(.12, 400, 2600, .02, .004), .13, -9),
-            (air(.4, 700, .8, lines(.4, (0, 0), (.03, 1), (.4, 0), bend=1.8)), 0, -9))
-    return room(y, wet=-19)
+
+    def fall_on(g, soft):
+        return mix(.34, (thump(.3, 132 * f * g, 58 * f * g, .02, .055, .004, 2.0), 0, -2),
+                   (hit(.32, touches(6, .05, .04, .0025), matter(110 * f * g, 1700 * f, 70, -3.5, (.05, .012))), 0, 0),
+                   (unit(band(white(.3), 300, 2600)) * ebb(.3, .02, .06, .3, .003) * rough(.3, 60, .6), 0, -5 - soft))
+    y = mix(.62, (fall_on(1, 0), 0, 0), (fall_on(1.2, 2), rnd(.11, .15), -6), (air(.4, 700, .8, lines(.4, (0, 0), (.03, 1), (.4, 0), bend=1.8)), 0, -10))
+    return room(press(y, 3), wet=-17)
 
 
 def loose(w):
@@ -282,16 +282,17 @@ def fly_fire():
 
 def land_fire(w):
     """It bursts: a crack, a ball of flame that opens and sinks, embers."""
-    d = .46 + .34 * w
+    d = .50 + .34 * w
     f = rnd(.94, 1.07) * (1 - .10 * w)
-    e = fall(d, .062 + .05 * w, .0025)
+    e = ebb(d, .040 + .02 * w, .12 + .07 * w, .4, .002)
     y = mix(d,
-            (snap(.04, 1400, 9500, .0035), 0, -6),
-            (air(d, lines(d, (0, 1900 * f), (.05, 950 * f), (d, 270 * f)), .9, e, grain=512), 0, 0),
-            (thump(d, 172 * f, 52 * f, .030, .075 + .055 * w, .0015, 2.4), 0, -3 + w),
+            (snap(.04, 1400, 9500, .0035), 0, -7),
+            (air(d, lines(d, (0, 2100 * f), (.05, 1000 * f), (d, 270 * f)), .95, e * rough(d, 55, .45), grain=512), 0, 0),
+            (unit(band(white(d), 500, 5200)) * ebb(d, .012, .05, .3) * rough(d, 100, .6), 0, -4),
+            (thump(d, 172 * f, 52 * f, .030, .070 + .055 * w, .0015, 2.4), 0, -4 + w),
             (air(d, lines(d, (0, 420), (d, 170)), .6, lines(d, (0, 0), (.05, 1), (d, 0), bend=1.7) * (.55 + .45 * wander(d, 17))), .01, -7 + 2 * w),
-            (grains(d, lines(d, (0, 60), (.07, 190), (d, 10)), 1700, 9500, (2, 7), 2.7), .01, -8 + 2 * w))
-    return room(y, wet=-16 + w, long=.45)
+            (grains(d, lines(d, (0, 60), (.07, 190), (d, 10)), 1700, 9500, (2, 7), 2.0), .01, -7 + 2 * w))
+    return room(press(y, 3), wet=-14, long=.45)
 
 
 def cast_ice(d):
@@ -317,17 +318,16 @@ def fly_ice():
 
 def land_ice(w):
     """It breaks: two cracks, the lump, then splinters that ring as they go."""
-    d = .42 + .30 * w
+    d = .46 + .30 * w
     f = rnd(.93, 1.08) * (1 - .10 * w)
-    hs = [rnd(2300, 8600) for _ in range(7)]
     y = mix(d,
-            (snap(.03, 2300, 14000, .0025), 0, -4), (snap(.03, 1500, 9000, .0035), rnd(.010, .015), -5),
-            (strike(.3, [520 * f, 860 * f, 1410 * f, 2230 * f, 3380 * f, 5020 * f], [-3, -2, 0, -2, -5, -8],
-                    [.030, .028, .030, .028, .022, .016], .0001, .05), 0, -1),
-            (strike(d, hs, [-2] * 7, [rnd(.04, .13) * (1 + .4 * w) for _ in hs], .0001), .001, -5),
-            (grains(d, lines(d, (0, 0), (.025, 230), (d * .55, 60), (d, 5)), 2700, 11000, (10, 30), 2.4), .006, -1),
-            (thump(.3, 205 * f, 88 * f, .013, .034 + .035 * w, .001, 2.2), 0, -6 + 3 * w))
-    return room(y, wet=-15 + w, long=.45)
+            (snap(.03, 2300, 14000, .0025), 0, -5), (snap(.03, 1500, 9000, .0035), rnd(.010, .015), -6),
+            (hit(d, touches(6 + 3 * w, .05 + .02 * w, .035, .0005), matter(420 * f, 5200 * f, 90, -1.5, (.034, .012), ((880 * f, 4, .3), (1450 * f, 5, .3)))), 0, 0),
+            (hit(d, touches(4 + 2 * w, .06, .05, .0001), matter(2300 * f, 11500, 40, -.5, (.09 + .05 * w, .035))), .001, -3),
+            (unit(band(white(d), 1500, 9000)) * ebb(d, .010, .06 + .03 * w, .25) * rough(d, 130, .7), 0, -3),
+            (grains(d, lines(d, (0, 60), (.025, 260), (d * .55, 80), (d, 5)), 2700, 11000, (10, 30), 1.8), .006, -4),
+            (thump(.3, 205 * f, 88 * f, .013, .034 + .035 * w, .001, 2.2), 0, -7 + 3 * w))
+    return room(press(y, 4), wet=-13, long=.45)
 
 
 def _bent(f, ratio, index, dur):
@@ -394,15 +394,15 @@ def fly_earth():
 
 def land_earth(w):
     """Rock: the ground takes it, the lump breaks, and a moment later the pieces come down."""
-    d = .62 + .36 * w
+    d = .66 + .36 * w
     f = rnd(.93, 1.07) * (1 - .08 * w)
     y = mix(d,
-            (thump(d, 150 * f, 43 * f, .03, .09 + .05 * w, .0015, 2.8), 0, -1),
-            (snap(.2, 260 * f, 2300 * f, .017 + .008 * w, .0006), 0, 0), (snap(.04, 2000, 8000, .003), 0, -7),
-            (strike(.3, [218 * f, 371 * f, 566 * f, 947 * f, 1512 * f], [0, -1, -3, -6, -10], [.04, .034, .025, .016, .01], .0006, .06), 0, -4),
-            (grains(d, lines(d, (0, 260), (.09, 120), (.24, 40), (.30, 170), (.44, 60), (d, 0)), 260, 3800, (1.5, 5), 2.0), .004, 0),
+            (thump(d, 150 * f, 43 * f, .03, .085 + .05 * w, .0015, 2.8), 0, -2),
+            (hit(d, touches(9 + 4 * w, .07 + .03 * w, .05, .0012), matter(170 * f, 3200 * f, 100, -3.0, (.040, .008), ((360 * f, 4, .4), (900 * f, 3, .4)))), 0, 0),
+            (unit(band(white(d), 260 * f, 2600 * f)) * ebb(d, .015 + .006 * w, .07 + .03 * w, .25) * rough(d, 70, .75), 0, -1), (snap(.04, 2000, 8000, .003), 0, -8),
+            (grains(d, lines(d, (0, 200), (.09, 140), (.22, 60), (.30, 230), (.46, 80), (d, 4)), 260, 3800, (1.5, 5), 1.7), .004, -1),
             (air(d, lines(d, (0, 480), (d, 200)), .7, fall(d, .10 + .06 * w, .008)), .004, -7))
-    return room(y, wet=-16 + w, long=.45)
+    return room(press(y, 3), wet=-14, long=.45)
 
 
 def cast_wind(d):
@@ -424,17 +424,18 @@ def fly_wind():
 
 def land_wind(w):
     """A wall of air: a slap, then it turns round what it hit and is gone."""
-    d = .46 + .28 * w
+    d = .48 + .28 * w
     t = tt(d)
-    turn = .55 + .45 * np.cos(2 * np.pi * np.cumsum(13 - 14 * t) / SR)
+    turn = .55 + .45 * np.cos(2 * np.pi * np.cumsum(np.maximum(5, 13 - 14 * t)) / SR)
     e = fall(d, .085 + .05 * w, .002)
     y = mix(d,
-            (snap(.12, 500, 5200, .010 + .004 * w, .0008), 0, -2),
+            (unit(band(white(.16), 420, 5600)) * ebb(.16, .008 + .003 * w, .035, .25) * rough(.16, 110, .5), 0, -2),
             (air(d, lines(d, (0, 2100), (.08, 1100), (d, 420)), .55, e * turn, grain=512), 0, 0),
             (air(d, lines(d, (0, 5200), (d, 2400)), .5, e ** 1.3 * turn), 0, -6),
-            (thump(d, 165, 68, .02, .05 + .035 * w, .002, 2.0), 0, -5 + 2 * w),
+            (hit(d, touches(4, .04, .03, .002), matter(120, 900, 40, -3, (.04, .012))), 0, -6 + w),
+            (thump(d, 165, 68, .02, .05 + .035 * w, .002, 2.0), 0, -6 + 2 * w),
             (whistle(d, lines(d, (0, 1300), (d, 560)), .06, 30, .4, e * turn), 0, -9))
-    return room(y, wet=-17 + w)
+    return room(press(y, 3), wet=-15)
 
 
 def cast_light(d):
@@ -515,11 +516,11 @@ def stagger_on():
     d = .62
     t = tt(d)
     wob = .5 + .5 * np.cos(2 * np.pi * np.cumsum(lines(d, (0, 12), (d, 4.5))) / SR)
-    y = mix(d, (strike(.3, [231, 362, 540, 905], [0, -2, -6, -11], [.045, .035, .022, .012], .0012, .02), 0, 0),
-            (thump(.3, 170, 70, .02, .06, .0015, 2.2), 0, -4), (snap(.05, 900, 5000, .005), 0, -5),
-            ((np.sin(2 * np.pi * note("F4") * t) + .7 * np.sin(2 * np.pi * note("F4") * 1.018 * t) + .35 * np.sin(2 * np.pi * note("C5") * t))
-             * wob * np.exp(-t / .20) * np.clip(t / .02, 0, 1), .02, -5))
-    return room(y, wet=-16)
+    ring = np.sin(2 * np.pi * note("F4") * t) + .7 * np.sin(2 * np.pi * note("F4") * 1.018 * t) + .35 * np.sin(2 * np.pi * note("C5") * t)
+    y = mix(d, (hit(.4, touches(4, .02, .02, .0012), matter(200, 2400, 50, -3, (.055, .010), ((231, 6, .2), (540, 4, .25)))), 0, 0),
+            (thump(.3, 170, 70, .02, .06, .0015, 2.2), 0, -5), (snap(.05, 900, 5000, .005), 0, -6),
+            (ring * wob * np.exp(-t / .20) * np.clip(t / .02, 0, 1), .02, -5))
+    return room(press(y, 3), wet=-15)
 
 
 def stagger_off():
@@ -602,34 +603,35 @@ def shield_up():
 def shield_hit():
     """The blow meets the wall: a hard bright knock, and the wall sings."""
     f = rnd(.98, 1.02)
-    y = mix(.42, (snap(.03, 2200, 12000, .0024), 0, -4),
-            (strike(.4, [note("A5") * f, note("F6") * f, note("C7") * f, note("G7") * f], [0, -2, -5, -9], [.10, .075, .05, .03], .0002, .004), 0, 0),
-            (thump(.2, 215, 118, .012, .035, .001, 2.0), 0, -6), (air(.3, 3800, .4, fall(.3, .05, .003)), 0, -8))
-    return room(y, wet=-15, long=.45)
+    y = mix(.44, (snap(.03, 2200, 12000, .0024), 0, -5),
+            (strike(.4, [note("A5") * f, note("A5") * f * 1.006, note("F6") * f, note("C7") * f, note("G7") * f], [-3, -4, -3, -6, -10], [.10, .09, .075, .05, .03], .0002, .004), 0, 0),
+            (hit(.4, touches(3, .015, .02, .0004), matter(700 * f, 7500, 50, -1.5, (.05, .02))), 0, -1),
+            (thump(.2, 215, 118, .012, .035, .001, 2.0), 0, -7), (air(.3, 3800, .4, fall(.3, .05, .003)), 0, -8))
+    return room(press(y, 4), wet=-14, long=.45)
 
 
 def shield_broken():
     """It goes: a crack, a sheet of glass coming down, its note falling away."""
-    d = .92
+    d = .95
     e = fall(d, .13, .001)
-    hs = [rnd(1900, 7800) for _ in range(9)]
-    y = mix(d, (snap(.05, 1500, 14000, .0045), 0, -4), (snap(.04, 2500, 12000, .003), .022, -7),
-            (strike(d, hs, [-2] * 9, [rnd(.06, .18) for _ in hs], .0001), 0, -4),
-            (grains(d, lines(d, (0, 60), (.04, 330), (.35, 90), (d, 4)), 2300, 11000, (10, 32), 2.2), .004, 0),
-            (np.sin(2 * np.pi * np.cumsum(lines(d, (0, note("A5")), (.22, note("D4")), (d, note("D4")))) / SR) * e, 0, -4),
-            (thump(.4, 190, 60, .02, .08, .001, 2.4), 0, -5))
-    return room(y, wet=-14, long=.5)
+    y = mix(d, (snap(.05, 1500, 14000, .0045), 0, -5), (snap(.04, 2500, 12000, .003), .022, -8),
+            (hit(d, touches(12, .16, .14, .0001), matter(1900, 11000, 60, -.8, (.13, .04))), 0, 0),
+            (unit(band(white(d), 1400, 9500)) * ebb(d, .012, .10, .25) * rough(d, 110, .75), 0, -4),
+            (grains(d, lines(d, (0, 60), (.04, 330), (.35, 90), (d, 4)), 2300, 11000, (10, 32), 1.8), .004, -2),
+            (np.sin(2 * np.pi * np.cumsum(lines(d, (0, note("A5")), (.22, note("D4")), (d, note("D4")))) / SR) * e, 0, -6),
+            (thump(.4, 190, 60, .02, .08, .001, 2.4), 0, -6))
+    return room(press(y, 4), wet=-13, long=.5)
 
 
 def guard():
     """The arm comes round and the shield is set: cloth, then boards and iron, held."""
     f = rnd(.95, 1.05)
     k = .055
-    y = mix(.36, (air(k, 850, .7, lines(k, (0, 0), (.035, 1), (k, 0))), 0, -8),
-            (strike(.25, [198 * f, 311 * f, 487 * f, 742 * f], [0, -2, -5, -9], [.045, .034, .022, .014], .001, .03), .030, 0),
-            (thump(.2, 172 * f, 96 * f, .012, .035, .0015, 2.0), .030, -4), (snap(.04, 900, 4200, .005), .030, -3),
-            (strike(.3, [1460 * f, 2210 * f, 3330 * f], [0, -3, -7], [.06, .045, .03], .0003, .02), .030, -9))
-    return room(y, wet=-18)
+    y = mix(.40, (air(k, 850, .7, lines(k, (0, 0), (.035, 1), (k, 0))), 0, -8),
+            (hit(.34, touches(4, .03, .025, .0010), matter(180 * f, 2900 * f, 70, -3.0, (.055, .010), ((311 * f, 5, .25), (560 * f, 4, .3)))), .030, 0),
+            (thump(.2, 172 * f, 96 * f, .012, .035, .0015, 2.0), .030, -5), (snap(.04, 900, 4200, .005), .030, -5),
+            (hit(.34, touches(3, .02, .02, .0003), matter(1300 * f, 6500, 24, -2, (.08, .03))), .030, -8))
+    return room(press(y, 4), wet=-16)
 
 
 def _soft(f, dur, tau, rise=.014):
@@ -657,19 +659,42 @@ def heal_big():
 # ================================================================================================ the die
 def _knock(f, soft=0.0):
     """One touch of a small hard die on a board."""
-    return mix(.12, (strike(.05, [2650 * f, 3820 * f, 5300 * f, 7100 * f], [0, -2, -5, -9], [.0048, .0038, .0027, .0018], .00008, .05), 0, -4 - soft),
-               (strike(.12, [292 * f, 474 * f, 763 * f, 1180 * f, 1730 * f], [-2, 0, -3, -7, -11], [.030, .023, .016, .010, .007], .0005, .03), 0, 0),
-               (snap(.02, 2500, 10000, .0011), 0, -7 - soft))
+    return mix(.14, (hit(.05, touches(2, .003, .004, .00012), matter(2400 * f, 9500, 14, -1.5, (.0055, .0022), ((2650 * f, 6, .12), (3820 * f, 4, .12)))), 0, -4 - soft),
+               (hit(.14, touches(2, .004, .006, .0006), matter(270 * f, 2300 * f, 26, -2.5, (.036, .008), ((292 * f, 5, .12), (474 * f, 7, .12), (763 * f, 4, .15)))), 0, 0),
+               (snap(.02, 2500, 10000, .0011), 0, -8 - soft))
+
+
+def die_roll():
+    """The d20 shaken in a closed hand, on its way to the table: it ends as the die leaves the hand."""
+    d = .24
+    y = np.zeros(n_(d))
+    at = 0.0
+    while at < d - .06:
+        put(y, _knock(rnd(.72, .92), soft=4), at, db(-8 + 26 * at + rnd(-2, 1)))
+        at += rnd(.026, .044)
+    y = mix(d, (y, 0, 0), (air(d, lines(d, (0, 700), (d, 1500)), .7, lines(d, (0, .3), (.18, 1), (d, 0))), 0, -9))
+    return room(press(low(y, 5200), 6), wet=-22)
 
 
 def die():
-    """The d20 on a table: one loud knock, three bounces closer and fainter, then it tips over and lies."""
+    """It lands on the table: one loud knock, three bounces closer and fainter, then it tips over and lies."""
     y = np.zeros(n_(.60))
     at = 0.0
     for gap, lv in ((rnd(.112, .128), 0), (rnd(.078, .090), -7.5), (rnd(.052, .062), -13), (rnd(.074, .090), -18), (0, -22)):
-        put(y, _knock(rnd(.94, 1.07), soft=-lv / 5), at, db(lv + rnd(-1, 1)))
+        put(y, peak(_knock(rnd(.94, 1.07), soft=-lv / 5)), at, db(lv + rnd(-1, 1)))
         at += gap
-    return room(y, wet=-18)
+    return room(press(y, 6), wet=-17)
+
+
+def die_flip():
+    """A die that lay is turned over with one finger: it spins, and lands on its other side."""
+    d = .46
+    t = tt(d)
+    whirr = .35 + .65 * np.maximum(0, np.sin(2 * np.pi * np.cumsum(lines(d, (0, 46), (.24, 30), (d, 30))) / SR))
+    e = lines(d, (0, 0), (.012, 1), (.20, .55), (.25, 0), (d, 0))
+    y = mix(d, (_knock(1.12, 2), 0, -6), (air(d, lines(d, (0, 1700), (.12, 3300), (.25, 2300), (d, 2300)), .45, e * whirr), .004, -3),
+            (_knock(.98), .245, 0), (_knock(1.05, 3), .335, -9), (tine(note("A5"), .2, .05), .247, -9))
+    return room(press(y, 5), wet=-17)
 
 
 def die_twenty():
@@ -848,9 +873,9 @@ def train():
     y = np.zeros(n_(1.05))
     for at, lv, w in ((0, -4, 0), (.27, -3, 0), (.62, 0, 1)):
         f = rnd(.95, 1.06) * (1 - .1 * w)
-        put(y, mix(.3, (strike(.25, [262 * f, 431 * f, 705 * f, 1098 * f, 1710 * f], [0, -1, -3, -7, -11], [.05, .038, .026, .017, .010], .0006, .03), 0, 0),
-                   (snap(.04, 900, 6000, .0036), 0, -4), (thump(.2, 180 * f, 92 * f, .012, .035, .001, 2.0), 0, -8)), at, db(lv))
-    return room(y, wet=-17, long=.4)
+        put(y, mix(.3, (hit(.28, touches(4, .02, .02, .0006), matter(210 * f, 4200 * f, 60, -2.5, (.06, .008), ((262 * f, 6, .2), (431 * f, 6, .2), (705 * f, 4, .25)))), 0, 0),
+                   (snap(.04, 900, 6000, .0036), 0, -5), (thump(.2, 180 * f, 92 * f, .012, .035, .001, 2.0), 0, -8)), at, db(lv))
+    return room(press(y, 4), wet=-15, long=.4)
 
 
 def read():

@@ -2,42 +2,46 @@ package dev.fragment.rpg.world;
 
 import com.hypixel.hytale.protocol.SoundCategory;
 import com.hypixel.hytale.server.core.asset.type.soundevent.config.SoundEvent;
+import com.hypixel.hytale.server.core.asset.type.soundevent.config.SoundEventLayer;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.SoundUtil;
-import dev.fragment.rpg.stage.Cue;
 
 /**
- * SOUND cues: Hytale's own sounds for now (look.json), by the beat and the action's element, played to the player
- * without a place (the camera, not the player's character, is where the fight is heard from). A run of hits rises a
- * step in pitch each time. A hit that lands as a prop sounds as the prop (look.json sounds.lands: claws slash and a
- * bite snaps, where every plain blow was a mace's thud), and under a hit's own sound lie its weight's layers
- * (hit-heavy, hit-crit, hit-kill), each at its own volume (sounds.volume).
+ * Plays a sound event to a player, without a place: the camera, not the player's character, is where a fight is heard
+ * from. What is played and how loud is {@link SoundDesk}'s and {@link SoundBook}'s; this is the one door to the game.
  */
 final class SoundCue {
     private SoundCue() { }
-
-    static void play(Battle b, Cue c) {
-        String id = c.asset;
-        if (id == null && c.what.equals("hit")) id = b.look.landSound(b.look.landing(null, b.action(c), c.text, false));
-        if (id == null) id = b.look.sound(c.what, c.text);
-        if (id == null) return;
-        float pitch = Double.isNaN(c.to) ? 1f : (float) (1 + 0.06 * c.to);
-        sound(b.player, id, b.look.volume(c.what), pitch);
-    }
 
     static void sound(Battle b, String id, float pitch) {
         sound(b.player, id, 1f, pitch);
     }
 
-    static void sound(com.hypixel.hytale.server.core.universe.PlayerRef player, String id, float volume, float pitch) {
+    static void sound(PlayerRef player, String id, float volume, float pitch) {
         try {
             int idx = SoundEvent.getAssetMap().getIndex(id);
             if (idx == Integer.MIN_VALUE || idx == 0) {
                 Quiet.note("no sound named " + id);
                 return;
             }
+            if (loops(SoundEvent.getAssetMap().getAsset(id))) {
+                Quiet.note("the sound " + id + " goes round for ever and no packet stops one: it is not played");
+                return;
+            }
             SoundUtil.playSoundEvent2dToPlayer(player, idx, SoundCategory.SFX, volume, pitch);
         } catch (RuntimeException e) {
             Quiet.once("sound " + id, e);
         }
+    }
+
+    /**
+     * Whether an event has a layer that goes round until something ends it. The server can start a sound and cannot stop one:
+     * until 0.5.7 the Skeleton Archer's wind-up was such an event (SFX_Skeleton_Alerted), and it went on, two and three
+     * at once, to the end of the fight (the film of Dec 12, 19:40).
+     */
+    static boolean loops(SoundEvent e) {
+        if (e == null || e.getLayers() == null) return false;
+        for (SoundEventLayer l : e.getLayers()) if (l != null && l.isLooping()) return true;
+        return false;
     }
 }

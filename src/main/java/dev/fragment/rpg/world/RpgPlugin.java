@@ -95,7 +95,7 @@ public final class RpgPlugin extends JavaPlugin {
         getEventRegistry().registerGlobal(PlayerReadyEvent.class, this::onPlayerReady);
         // a player who leaves mid-fight is saved with their own hotbar
         getEntityStoreRegistry().registerSystem(new PlayerGuard());
-        getLogger().atInfo().log("FragmentRPG %s: /rpg fight starts a fight, /rpg run a whole run, /rpg stage stands a formation, /rpg check 1 to 11, 14 and 16 to 22 try the engine; %d kit pieces, portraits %s",
+        getLogger().atInfo().log("FragmentRPG %s: /rpg fight starts a fight, /rpg run a whole run, /rpg stage stands a formation, /rpg check 1 to 11, 14, 16 to 22 and 24 try the engine; %d kit pieces, portraits %s",
                 VERSION, kit.size(), switch (look.pics()) {
                     case NONE -> "our marks";
                     case WHOLE -> "the game's own, whole";

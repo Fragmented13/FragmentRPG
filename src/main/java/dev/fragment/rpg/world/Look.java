@@ -104,6 +104,18 @@ final class Look {
         return new Look(read("rpg/stage.json"), read("rpg/clips.json"), read("rpg/look.json"), read(Heroes.FILE));
     }
 
+    /** What the fight sounds like (look.json sounds, rpg/sounds.json). */
+    SoundBook book() {
+        if (book == null) book = SoundBook.of(this);
+        return book;
+    }
+
+    private SoundBook book;
+
+    static JsonObject json(String file) {
+        return read(file);
+    }
+
     private static JsonObject read(String file) {
         try (InputStream in = Look.class.getClassLoader().getResourceAsStream(file)) {
             if (in == null) throw new IllegalStateException(file + " is not in the jar");

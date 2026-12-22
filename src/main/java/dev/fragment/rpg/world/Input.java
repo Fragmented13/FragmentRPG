@@ -351,6 +351,6 @@ final class Input {
         // the rules' own reasons start small ("not enough mana for Fireball"): on the card they start a line
         b.note = text == null || text.isEmpty() ? text : Character.toUpperCase(text.charAt(0)) + text.substring(1);
         showBar(b, m);
-        SoundCue.sound(b, b.look.sound("miss", null), 0.8f);
+        b.desk.refused();
     }
 }

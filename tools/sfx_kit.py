@@ -168,16 +168,15 @@ def wander(dur, hz):
 
 
 def put(buf, x, at=0.0, gain=1.0):
-    """Lays x into buf at a second; what would hang over the end is cut with a short fade."""
+    """Lays x into buf at a second. It is let go over its last hundredths, so a ring that is cut leaves no click."""
     i = n_(at) if at > 0 else 0
     if i >= len(buf):
         return buf
     j = min(len(buf), i + len(x))
     y = x[:j - i] * gain
-    if j - i < len(x):
-        k = min(len(y), n_(0.01))
-        y = y.copy()
-        y[-k:] *= np.linspace(1, 0, k)
+    k = min(len(y) // 3, n_(0.03))
+    if k > 1:
+        y[-k:] *= 0.5 + 0.5 * np.cos(np.linspace(0, np.pi, k))
     buf[i:j] += y
     return buf
 
@@ -493,7 +492,7 @@ def press(x, by=4.0):
     return np.where(a > knee, np.sign(x) * (knee + (top - knee) * np.tanh((a - knee) / (top - knee))), x)
 
 
-def finish(x, start=-40.0, end=-58.0, foot=28.0, longest=None):
+def finish(x, start=-36.0, end=-58.0, foot=28.0, longest=None):
     """No rumble under it, no wait before it, nothing kept after it has died, and no click at either end."""
     x = high(np.asarray(x, float), foot)
     p = np.max(np.abs(x)) + 1e-12

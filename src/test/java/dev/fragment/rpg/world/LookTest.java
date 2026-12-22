@@ -158,12 +158,6 @@ class LookTest {
         assertEquals("Ability_ChargedShot_Bolt", look.flight("ice"), "another copy of the file is untouched");
     }
 
-    /** The sounds of the game named for a hit's weight and for a prop: each read in the 0.7.7 Assets.zip on Dec 5 and measured. */
-    static final Set<String> HIT_SOUNDS = Set.of("SFX_Daggers_T1_Slash_Impact", "SFX_Emberwulf_Attack_Bite", "SFX_T1_Impact_Blunt",
-            "SFX_Ability_Charged_Shot_Crack", "SFX_Ability_Ground_Slam_Impact",
-            // Dec 6 (0.1.27): the Trork battleaxe's own impact (its item names it) and a fully drawn arrow's hit
-            "SFX_Battleaxe_T2_Impact", "SFX_Arrow_FullCharge_Hit");
-
     /**
      * A hit's tint starts with a white flash (P3 rule 2; 0.1.22): the pack's entity effect for it is there and names
      * a ModelVFX that is there and white from its first frame; every element has its colour for the rest but a plain
@@ -197,14 +191,13 @@ class LookTest {
     }
 
     /**
-     * A hit that lands as a prop sounds as the prop (claws slash, a bite snaps; ice keeps its element's sound), and
-     * each weight above light has its layer under the hit's own sound, quieter than it. Every name is a sound of the
-     * game's that was read there, and a prop that is in the pack and no trial.
+     * A landing's picture has its sound where no blow is known (the checks play them), a weight has its layer, and a role
+     * of the table is found by its name alone (SoundTest holds what every name is).
      */
     @Test
-    void aHitThatLandsAsAPropSoundsAsThePropAndAWeightHasItsLayer() {
-        assertEquals("SFX_Daggers_T1_Slash_Impact", look.landSound("Rpg_Prop_Claw_Swipe"));
-        assertEquals("SFX_Emberwulf_Attack_Bite", look.landSound("Rpg_Prop_Bite"));
+    void aLandingsPictureHasItsSoundAndAWeightHasItsLayer() {
+        assertEquals("SFX_Rpg_Hit_Claw_Light", look.landSound("Rpg_Prop_Claw_Swipe"));
+        assertEquals("SFX_Rpg_Hit_Bite_Light", look.landSound("Rpg_Prop_Bite"));
         assertNull(look.landSound("Rpg_Prop_Ice_Impact"), "ice sounds as ice");
         assertNull(look.landSound("Impact_Mace_Basic"));
         assertNull(look.landSound("about"));
@@ -216,19 +209,18 @@ class LookTest {
             Prop.Def def = Prop.def(e.getKey());
             assertNotNull(def, "sounds.lands names what is no prop: " + e.getKey());
             assertTrue(!def.trial() && !def.id().endsWith("_L"), e.getKey() + " is a trial or a twin");
-            assertTrue(HIT_SOUNDS.contains(e.getValue().getAsString()), "a sound not read in the game: " + e.getValue());
             seen++;
         }
         assertEquals(4, seen);
         for (String role : new String[]{"hit-heavy", "hit-crit", "hit-kill"}) {
-            assertTrue(HIT_SOUNDS.contains(look.sound(role, null)), role + " names a sound not read in the game: " + look.sound(role, null));
+            assertNotNull(look.sound(role, null), role);
             assertEquals(look.sound(role, null), look.sound(role, "fire"), "a layer is the same under every element");
-            assertTrue(look.volume(role) > 0.3f && look.volume(role) < 1f, role + " plays at " + look.volume(role));
         }
         assertEquals(1f, look.volume("hit"));
         assertEquals(1f, look.volume(null));
         assertNull(look.sound("lands", null), "the table of prop sounds is no role");
         assertNull(look.sound("volume", null));
+        assertNull(look.sound("units", null), "nor is any other table");
         Look l = Look.load();
         assertNull(l.name("sounds.hit-crit", "SFX_Ice_Break"), "a layer can be tried for a session (/rpg look)");
         assertEquals("SFX_Ice_Break", l.sound("hit-crit", null));

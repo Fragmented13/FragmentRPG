@@ -129,6 +129,8 @@ final class Battle {
     final List<Runner> runners = new ArrayList<>();
     /** What stays round the bodies while a blow is wound up or broken. */
     final AuraCue auras = new AuraCue(this);
+    /** What the fight sounds like. */
+    final SoundDesk desk;
     private CueSchedule schedule;
     private Segment playing;
     private long segmentStart;
@@ -227,6 +229,7 @@ final class Battle {
         this.camera = new BattleCamera(player);
         this.options.speed = plugin.speed(player.getUuid());
         this.options.reduced = plugin.calm(player.getUuid());
+        this.desk = new SoundDesk(this);
     }
 
     // ================================================================================= starting
@@ -1233,6 +1236,15 @@ final class Battle {
         return world.getEntityStore().getStore();
     }
 
+    /** The segment that plays, and when one of its moments comes, by the server's clock. */
+    Segment segment() {
+        return playing;
+    }
+
+    long when(int at) {
+        return segmentStart + at;
+    }
+
     /** Starts playing a segment at the given time (now, or a little later for the opening). */
     void play(Segment seg, long at) {
         playing = seg;
@@ -1261,6 +1273,7 @@ final class Battle {
         }
         camera.tick(now);
         keepDown(store, me, now);
+        desk.tick(now);
         for (int i = runners.size() - 1; i >= 0; i--) {
             boolean more;
             try {
@@ -1509,6 +1522,7 @@ final class Battle {
     void flip(boolean turn) {
         if (state != State.CHOOSING || flipDie < 0 || fight.asks() != Fight.Ask.FLIP) return;
         int die = turn ? flipDie : -1;
+        if (turn) desk.flipped();
         flipDie = -1;
         fight.flip(die);
         fight.advance();

@@ -12,13 +12,14 @@ final class CuePlayer {
 
     static void play(Battle b, Cue c, long now) {
         if (b.options.reduced && c.motion()) return;
+        b.desk.hear(c, now);
         switch (c.kind) {
             case CAMERA -> CameraCue.play(b, c);
             case CLIP -> ClipCue.play(b, c, now);
             case MOVE -> MoveCue.play(b, c, now);
             case EFFECT -> EffectCue.play(b, c, now);
             case TINT -> TintCue.play(b, c);
-            case SOUND -> SoundCue.play(b, c);
+            case SOUND -> b.desk.play(c, now);
             case NUMBER -> NumberCue.play(b, c, now);
             case HOLD -> HoldCue.play(b, c, now);
             case MARK -> MarkCue.play(b, c);
