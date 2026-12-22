@@ -111,7 +111,7 @@ public final class HudScenes {
 
     /** A fight of the rules, played until a member must choose, with the units as Battle keeps them and their places on the picture. */
     private final class Moment {
-        final Rules k = Rules.play();
+        final Rules k = Rules.before();
         final Deck deck = new Deck(k, Actions.defaults(), look, kit);
         final Fight fight;
         final List<BattleUnit> party = new ArrayList<>(), foes = new ArrayList<>();
@@ -285,7 +285,7 @@ public final class HudScenes {
 
     /** A level 5 Mage's Fireball on the card alone, with the mana for it or without. */
     private UICommandBuilder spell(String form, boolean mana) {
-        Rules k = Rules.play();
+        Rules k = Rules.before();
         Unit u = Unit.hero(k, data.hero("Mage"), 5);
         u.mana = mana ? 40 : 6;
         return raised(k, u, 1);
@@ -293,7 +293,7 @@ public final class HudScenes {
 
     /** A spell evolved: its form's picture, name and words, with the numbers of the form's own move (growth 2, as Growth makes it). */
     private UICommandBuilder evolved(String form) {
-        Rules k = Rules.play().copy();
+        Rules k = Rules.before().copy();
         k.set("GROWTH", 2);
         dev.fragment.rpg.rules.growth.Growth growth = dev.fragment.rpg.rules.growth.Growth.defaults(data);
         dev.fragment.rpg.rules.growth.Growth.Form f = growth.form(form);
@@ -459,7 +459,7 @@ public final class HudScenes {
 
     /** A class's bar at level 13, full mana and a full Signature, a cell raised and its card. */
     private UICommandBuilder bar(String cls, int raised) {
-        Rules k = Rules.play();
+        Rules k = Rules.before();
         Deck deck = new Deck(k, Actions.defaults(), look, kit);
         Unit u = Unit.hero(k, data.hero(cls), 13);
         u.mana = u.maxMana;
@@ -477,7 +477,7 @@ public final class HudScenes {
 
     /** A question of the road as a coop run of the set the game plays first reaches it, seed by seed. */
     private UICommandBuilder road(java.util.function.Predicate<Road> at, int raised) {
-        Rules play = Rules.play();
+        Rules play = Rules.before();
         for (long seed = 1; seed <= 200; seed++) {
             Road r = SaveScenes.until(SaveScenes.road(play, data, "coop", seed), new SimPlayer(play, data), at);
             if (r == null) continue;

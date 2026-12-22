@@ -62,7 +62,7 @@ class QuestionsTest {
             RulesData data = RulesData.defaults();
             List<UnitDef> heroes = new ArrayList<>();
             for (String n : new String[]{"Tank", "Warrior", "Mage", "Healer"}) heroes.add(data.hero(n));
-            j = new Journey(Rules.play(), data, heroes, List.of(), new Rng(seed), 2);
+            j = new Journey(Rules.before(), data, heroes, List.of(), new Rng(seed), 2);
             r = new Random(seed);
         }
 

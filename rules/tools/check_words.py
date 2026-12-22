@@ -306,7 +306,7 @@ def base_facts(f, text):
 # ---- the texts against the rules
 
 def play():
-    M.setting("SET", "play")
+    M.setting("SET", M.BEFORE)
     M.setting("GROWTH", "2")
     G.forget()
     engine()

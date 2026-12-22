@@ -48,7 +48,7 @@ class SkaldPlayTest {
             "Tank+Warrior+Skald+Healer");
 
     static Rules on() {
-        Rules k = Rules.play().copy();
+        Rules k = Rules.before().copy();
         k.set("SKALD", 1);
         return k;
     }
@@ -147,7 +147,7 @@ class SkaldPlayTest {
     @Test
     void herWholeRunsPlayOnTheStageAsTheOthersDo() {
         Played hers = runs(on(), HERS, 1, 2);
-        Played four = runs(Rules.play(), List.of("coop", "solo"), 1, 2);
+        Played four = runs(Rules.before(), List.of("coop", "solo"), 1, 2);
         Set<String> knownClips = new TreeSet<>(), knownEffects = new TreeSet<>();
         for (Segment seg : four.segs) {
             for (Cue c : seg.cues) {
@@ -272,8 +272,8 @@ class SkaldPlayTest {
         assertEquals(1640, A.plan(k, sk, D.strike(), false, 1.0).length(), "as the Mage's");
         assertEquals("dash", A.plan(k, Unit.hero(k, D.hero("Warrior"), 15), D.strike(), false, 1.0).reach, "the Warrior's Strike still runs");
         // with her key off, the Mage's Strike is a bolt and the Tank's runs, as before (the rules' Dice.bolt is the same test)
-        assertEquals("shot", A.plan(Rules.play(), Unit.hero(Rules.play(), D.hero("Mage"), 5), D.strike(), false, 1.0).reach);
-        assertEquals("dash", A.plan(Rules.play(), Unit.hero(Rules.play(), D.hero("Tank"), 5), D.strike(), false, 1.0).reach);
+        assertEquals("shot", A.plan(Rules.before(), Unit.hero(Rules.before(), D.hero("Mage"), 5), D.strike(), false, 1.0).reach);
+        assertEquals("dash", A.plan(Rules.before(), Unit.hero(Rules.before(), D.hero("Tank"), 5), D.strike(), false, 1.0).reach);
     }
 
     /** She stands as the first four classes' stand-in: no model of hers exists, and no new name is used. */

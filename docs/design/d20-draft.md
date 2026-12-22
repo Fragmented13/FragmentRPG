@@ -1269,9 +1269,9 @@ Her seat weighs a plain 1 among several heroes. In the Mage's seat she clears wh
 
 Aimed Shot stays at 1.7. At 2.0 she read 12 to 17 points better alone in the model (300 runs), but her weights already level her alone, and in a party she needs no help.
 
-## Cards that change what a move does (designed Dec 21, not built)
+## Cards that change what a move does (the first draft, Dec 21)
 
-Every upgrade changes what a move does, and none only raises a number. This is your pattern of Dec 21 ("it could be +1 fireball or bigger fireball, or fire spreads, more aoe damage, longer lasting fire tick damage ... and then evolution could take that a step further"), worked through the five classes by Claude at your word ("do what you think would be best/fun no need to ask me"). Every card below is Claude's call of Dec 21 and yours to overrule. Nothing here is in the model or the game yet.
+Every upgrade changes what a move does, and none only raises a number. This is your pattern of Dec 21 ("it could be +1 fireball or bigger fireball, or fire spreads, more aoe damage, longer lasting fire tick damage ... and then evolution could take that a step further"), worked through the five classes by Claude at your word ("do what you think would be best/fun no need to ask me"). Every card below is Claude's call of Dec 21 and yours to overrule. Since Dec 22 the game plays the evolutions and cards that grew out of this list; the tab “Cards and evolutions” has them as they are.
 
 ### The five rules
 
@@ -1343,3 +1343,21 @@ Barbed Heads, Warning Shot, Second Shaft, Steadier and the knots stay. New evolu
 - **The numbers** (half, a rank, a turn) are first guesses. The simulator sets them so four heroes and a hero alone clear as often as today.
 - **Order**: this tab, then the model and its checks, the export, the Java rules, the fixtures and the tests, as every rule change goes.
 - **Allies get no cards here.** Their picks wait: the work is on heroes and enemies first (your word of Dec 21).
+
+## How enemies aim and hit since 0.8.0 (Claude’s call of Dec 22; yours to overrule)
+
+The size of a hit is set first and the clear rate second. This answers your words of Dec 22: “I did taunt and my guy was killed in 3 hits”, and the archer “always targeting my mage and healer”.
+
+| Rule | What it says | In play |
+| --- | --- | --- |
+| Never the same hero twice running | An enemy that went at one hero goes at another next time, while its move can reach one. A Taunt still wins | Yes |
+| The size of a plain hit | It takes 28 to 33% of the Mage and 13 to 16% of the Tank, depending on the land | Yes |
+| Enemy health | 1.8, 2.3 and 2.4 times what it was, land by land. A plain fight lasts four to five rounds | Yes |
+| Deep wounds | What a told blow takes of a hero’s health cannot be healed before the fight is over | With the new enemies |
+| One told blow at a time | While one enemy winds up a told blow, the others do something else | With the new enemies |
+| What each hero brings | With a Tank in the band, blows are larger and enemies have less health; with a Mage it is the other way round | With the new enemies |
+
+How often the simulated player wins a whole journey of three lands with four heroes:
+
+- **Today’s enemies: 99.8 to 100%** (1,000 journeys for each of five bands). That is easy on purpose while the look is what you are testing. A person makes mistakes the simulated player does not.
+- **The new enemies: 85.4 to 88.1%** (2,000 for each band). They wait behind `/rpg rules foes on` until they have been seen in your game.

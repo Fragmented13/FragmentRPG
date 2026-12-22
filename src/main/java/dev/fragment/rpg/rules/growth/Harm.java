@@ -205,8 +205,8 @@ final class Harm {
 
     /** h mends p. With OVERHEAL_SHIELD (or the move's own, the larger holds) what heals past full is a shield, up to that share of p's health. */
     static void mend(Field f, Unit h, Unit p, int amt, double overheal) {
-        int over = p.hp + amt - p.maxHp;
-        p.hp = Math.min(p.maxHp, p.hp + amt);
+        int over = p.hp + amt - p.top();
+        p.hp = Math.min(p.top(), p.hp + amt);
         double o = Param.param(f.k, h, "OVERHEAL_SHIELD");
         if (overheal != 0) o = Math.max(o, overheal);
         if (o != 0 && over > 0) {
@@ -262,7 +262,7 @@ final class Harm {
         }
         if (ag.wander != 0 && broken) {
             Unit p = null;
-            for (Unit x : t.team) if (x != t && x.hp > 0 && (p == null || Bodies.hurt(x, p) < 0)) p = x;
+            for (Unit x : t.team) if (x != t && x.hp > 0 && (p == null || Bodies.needs(x, p) < 0)) p = x;
             double amt = ag.full * ag.wander;
             if (p != null && amt >= 1.0) {
                 p.shield = Math.max(p.shield, amt);

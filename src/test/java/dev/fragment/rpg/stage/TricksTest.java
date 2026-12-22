@@ -214,7 +214,7 @@ class TricksTest {
 
     // ---- played
 
-    private final Rules k = Rules.play();
+    private final Rules k = Rules.before();
     private final RulesData data = RulesData.defaults();
     private final Unit tank = Unit.hero(k, data.hero("Tank"), 1), warrior = Unit.hero(k, data.hero("Warrior"), 1), healer = Unit.hero(k, data.hero("Healer"), 1), mage = Unit.hero(k, data.hero("Mage"), 1);
     private final List<Unit> party = List.of(tank, warrior, healer, mage), foes = new ArrayList<>();

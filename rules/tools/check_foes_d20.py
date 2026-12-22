@@ -339,7 +339,7 @@ def _():
     eq("Horn Toss, 1.1 of 50", s.p[0].hp, 145)
     eq("it shows", (s.next(0), s.at(0), F.word(s.e[0])), ("Stampede", "Warrior", "Paws the ground"))
     s.acts(0, 10, ("pick", 0))
-    eq("1.4 of 50 on both", (s.p[0].hp, s.p[1].hp), (75, 130))
+    eq("2 of 50 on both", (s.p[0].hp, s.p[1].hp), (45, 100))
 
 
 @check("line: the front one guards: the one behind is spared, it is dazed a turn")
@@ -347,10 +347,10 @@ def _():
     s = Scene("Warrior Mage", "Mosshorn", 0, 0, ("pick", 0))
     s.shows(0, "Stampede", 0).does(0, "Guard")
     s.acts(0, 15, 14, ("pick", 0))
-    eq("a told blow on a guard: a graze, halved", (s.p[0].hp, s.p[1].hp), (182, 200))
+    eq("a told blow on a guard: a graze, halved", (s.p[0].hp, s.p[1].hp), (175, 200))
     eq("dazed", (s.e[0].skip, s.said("crashes into Warrior")), (1, True))
     s.acts(0)
-    eq("its turn was lost", (s.e[0].skip, s.p[0].hp), (0, 182))
+    eq("its turn was lost", (s.e[0].skip, s.p[0].hp), (0, 175))
     s = Scene("Warrior Mage", "Mosshorn", 0, 0, ("pick", 0))
     s.shows(0, "Stampede", 0).does(0, "Shatter", 0, 18)
     eq("a Stagger breaks it", M.omen_of(s.e[0]), None)
@@ -476,8 +476,8 @@ def _():
     s.does(0, "Guard")
     eq("the Mage fell: nobody is left to wait for", s.next(0), "Rises")
     s.acts(0, ("pick", 0), ("pick", 0))
-    s.round(("pick", 0), ("pick", 0))
-    eq("two", (len(s.e[0].intents), s.e[0].acts()), (2, 2))
+    s.round()
+    eq("two, every third of them the great one", ([it[0]["name"] for it in s.e[0].intents], s.e[0].acts()), (["Crush", "Earthsplitter"], 2))
 
 
 # ---- land 2
@@ -531,13 +531,15 @@ def _():
     eq("a full bag", s.state["potions"], 5)
 
 
-@check("fuse: a told bomb on the back rank; one hit, not a graze, and it goes off in its own")
+@check("fuse: a told bomb on the back rank; two hits, not a graze, and it goes off in its own")
 def _():
     s = Scene("Warrior Mage", "Trork Warrior, Goblin Lobber, Skeleton Archer", 0, 0, ("pick", 0), ("pick", 0), ("pick", 0))
     s.does(1, "Strike", 1, 5)
     eq("a graze leaves it lit", (M.omen_of(s.e[1]) is not None, s.e[1].hp), (True, 970))
     s.does(1, "Strike", 1, 10)
-    eq("its rank loses a quarter: 910 less 250, 1000 less 250", (s.e[1].hp, s.e[2].hp, s.e[0].hp), (660, 750, 1000))
+    eq("so does the first hit", (M.omen_of(s.e[1]) is not None, s.e[1].hp), (True, 910))
+    s.does(1, "Strike", 1, 10)
+    eq("its rank loses a quarter: 850 less 250, 1000 less 250", (s.e[1].hp, s.e[2].hp, s.e[0].hp), (600, 750, 1000))
     s.does(1, "Strike", 1, 10, (4, 1))
     eq("once", s.e[2].hp, 750)
     s.acts(1, ("pick", 0))
@@ -545,7 +547,7 @@ def _():
     s.acts(1, 10)
     eq("the next one is lit", s.next(1), "Lit Bomb")
     s.acts(1, 10, ("pick", 0))
-    eq("a stone 0.7, a bomb 0.8 of 50", s.p[1].hp, 125)
+    eq("a stone 0.85, a bomb 1.6 of 50", s.p[1].hp, 77)
 
 
 @check("fuse: felled with the bomb in its hand it drops it all the same, once; with no bomb lit nothing goes off")
@@ -568,7 +570,7 @@ def _():
     s = Scene("Warrior Mage", "Goblin Miner", 0, 0, ("pick", 0))
     s.does(0, "Guard")
     s.acts(0, 15, 6, ("pick", 0))
-    eq("a graze on a guard, 1.9 of 50", (s.p[0].hp, F.word(s.e[0])), (176, "Pick stuck"))
+    eq("a told blow on a guard: a graze, halved", (s.p[0].hp, F.word(s.e[0])), (181, "Pick stuck"))
     s.does(0, "Strike", 0, 3, 12)
     eq("the higher of two", s.e[0].hp, 900)
     s.acts(0)
@@ -576,7 +578,7 @@ def _():
     s.does(0, "Strike", 0, 12)
     s.p[0].guard, s.p[0].hp = False, 200
     s.shows(0, "Downstrike", 0).acts(0, 12, ("pick", 0))
-    eq("one that hits does not stick", (s.p[0].hp, F.word(s.e[0])), (105, None))
+    eq("one that hits does not stick, 1.5 of 50", (s.p[0].hp, F.word(s.e[0])), (125, None))
 
 
 @check("door: nobody behind it can be aimed at; it takes half; a crit or an earth hit counts two; broken, a turn lost")
@@ -618,18 +620,19 @@ def _():
     eq("cools", s.next(0), "Cooling Off")
 
 
-@check("both: it lands on both front ranks; its own lose three in ten; three hits break it; then a turn of rest")
+@check("both: it lands on both front ranks; its own lose three in ten; five hits break it; then a turn of rest")
 def _():
-    s = Scene("Warrior Mage", "Goblin Mace, Goblin Scrapper, Goblin Lobber", 0, 0, ("pick", 0))
+    s = Scene("Warrior Mage", "Goblin Mace, Goblin Scrapper, Goblin Lobber", 0, 0, ("pick", 0), ("pick", 0))
+    eq("the Mace winds up: the Lobber's bomb waits", s.next(2), "Stone Toss")
     s.acts(0, 10)
-    eq("1.1 of 50 on the front", [p.hp for p in s.p], [145, 200])
+    eq("1.2 of 50 on the front", [p.hp for p in s.p], [140, 200])
     eq("its own front", [e.hp for e in s.e], [1000, 700, 1000])
     eq("then", s.next(0), "Out of Breath")
     s.acts(0)
     eq("then", s.next(0), "Great Mace")
-    s.does(0, "Strike", 0, 10).does(0, "Strike", 0, 20)
+    s.does(0, "Strike", 0, 10).does(0, "Strike", 0, 20).does(0, "Strike", 0, 20)
     s.acts(0)
-    eq("broken by a hit and a crit: nobody is struck", (s.p[0].hp, s.e[1].hp), (145, 700))
+    eq("broken by a hit and two crits: nobody is struck", (s.p[0].hp, s.e[1].hp), (140, 700))
 
 
 @check("pulls: into the front rank till his next turn ends; the blades still to come go for him; his spells from there keep the lower die")
@@ -638,7 +641,7 @@ def _():
     s.shows(1, "Bite", 0)
     eq("it shows", (s.next(0), s.at(0)), ("Long Tongue", "Mage"))
     s.acts(0, 10, ("pick", 0))
-    eq("0.8 of 50", s.p[1].hp, 160)
+    eq("0.95 of 50", s.p[1].hp, 152)
     eq("he stands in front", (M.rank_of(s.p[1]), M.in_front(s.p[1]), F.word(s.e[0])), (FRONT, True, "Pulled: Mage"))
     eq("the blade turns to him, the arrow stays", s.at(1), "Mage")
     s.does(1, "Strike", 0, 15, 5)
@@ -669,7 +672,7 @@ def _():
     s.e[0].burn_t = 0
     s.p[0].hp = s.p[1].hp = 200
     s.acts(0, 10, ("pick", 0))
-    eq("everybody, 50", ([p.hp for p in s.p], F.word(s.e[0]), s.next(0)), ([150, 150], "Heat 0 of 3", "Iron Fist"))
+    eq("everybody, 1.5 of 50", ([p.hp for p in s.p], F.word(s.e[0]), s.next(0)), ([125, 125], "Heat 0 of 3", "Iron Fist"))
 
 
 @check("iron: ice at heat 2 or more cracks it: cold, buffeted, a turn lost; its told spin is broken")
@@ -692,6 +695,7 @@ def _():
 @check("feast: he rings, a bearer comes, serves on its turn and leaves; felled first, the band eats")
 def _():
     s = Scene("Warrior Mage", "Feastmaster!", 0, 0, ("pick", 0))
+    s.e[0].enrage = 0.0
     s.e[0].hp = 700
     s.acts(0, 10)
     eq("then", s.next(0), "Dinner Bell")
@@ -701,7 +705,7 @@ def _():
     eq("the plate", (F.word(s.e[1]), s.next(1)), ("Brings dinner", "Serves"))
     s.acts(1)
     eq("9 in a hundred, and gone", (s.e[0].hp, s.e[1].hp, s.e[1].gone), (790, 0, True))
-    s.shows(0, "Dinner Bell").acts(0)
+    s.shows(0, "Dinner Bell").acts(0, ("pick", 0))
     s.p[0].hp, s.p[1].hp, s.e[2].hp = 100, 190, 1
     s.does(1, "Strike", 2, 10)
     eq("the band eats, 12 in a hundred of 200", ([p.hp for p in s.p], s.e[0].hp), ([124, 200], 790))
@@ -716,11 +720,11 @@ def _():
     eq("enough", (s.e[0].tk.on, F.word(s.e[0]), s.next(0)), (True, "Throws goblins", "Big Fist"))
     s.acts(0, 10, ("pick", 0))
     eq("it shows", (s.next(0), s.at(0)), ("Goblin Toss", "Mage"))
-    s.acts(0, 10, ("pick", 0))
-    eq("1.6 of 50, and the goblin's half", (s.p[1].hp, s.e[1].hp, s.e[1].stag), (120, 500, True))
+    s.acts(0, 10)
+    eq("1.15 of 50, and the goblin's half", (s.p[1].hp, s.e[1].hp, s.e[1].stag), (143, 500, True))
     s.e[1].hp = 0
     s.shows(0, "Goblin Toss", 1).acts(0, ("pick", 0))
-    eq("nobody to throw", (s.p[1].hp, s.e[0].buffet, s.said("looks for a goblin")), (120, 2, True))
+    eq("nobody to throw", (s.p[1].hp, s.e[0].buffet, s.said("looks for a goblin")), (143, 2, True))
 
 
 # ---- land 3
@@ -749,12 +753,12 @@ def _():
     s.does(0, "Guard")
     eq("a guard is not felt", s.at(0), "Healer")
     s.acts(0, 10)
-    eq("1.6 of 50 beneath her", ([p.hp for p in s.p], s.e[0].at, s.next(0)), ([200, 200, 120], None, "Burrow"))
+    eq("1.3 of 50 beneath her, from 137", ([p.hp for p in s.p], s.e[0].at, s.next(0)), ([200, 200, 137], None, "Burrow"))
     s.acts(0)
     s.does(2, "Guard")
     eq("the marked one guards: it feels nobody", (s.at(0), F.word(s.e[0])), (None, "Under the ground"))
     s.acts(0)
-    eq("beneath nobody", ([p.hp for p in s.p], s.said("beneath nobody"), s.e[0].at), ([200, 200, 120], True, None))
+    eq("beneath nobody", ([p.hp for p in s.p], s.said("beneath nobody"), s.e[0].at), ([200, 200, 137], True, None))
 
 
 @check("under: alone it stays up; the last one under can be reached")
@@ -790,7 +794,7 @@ def _():
     s.does(1, "Strike", 0, 10)
     eq("a bolt of 60", s.e[0].hp, 840)
     s.acts(0, 10)
-    eq("1.6 of 50, and a Chill", (s.p[1].hp, s.p[1].chill, F.word(s.e[0]), s.next(0)), (120, 2, "Solid", "Drift"))
+    eq("1.45 of 50, and a Chill", (s.p[1].hp, s.p[1].chill, F.word(s.e[0]), s.next(0)), (143, 2, "Solid", "Drift"))
     s.does(0, "Strike", 0, 10)
     eq("all of it", s.e[0].hp, 740)
     s.acts(0, ("pick", 0))
@@ -880,7 +884,7 @@ def _():
     eq("mended: it moves back", s.at(0), "Mage")
     s.p[1].hp = 120
     s.acts(0, 10)
-    eq("2.1 of 50", s.p[1].hp, 15)
+    eq("1.5 of 50", s.p[1].hp, 45)
     s.shows(0, "Headsman", 1)
     s.p[0].taunt = 2
     s.does(0, "Strike", 0, 5)
@@ -958,7 +962,7 @@ def _():
     s = Scene("Warrior Mage", "Great Void Eye!, Void Tentacle", 0, 0, ("pick", 0))
     s.shows(0, "Reaches Out").acts(0)
     eq("one more", [e.name for e in s.e], ["Great Void Eye", "Void Tentacle", "Void Tentacle"])
-    s.e[0].tk.n = 3
+    s.e[0].tk.n = 2
     s.e[0].intents = []
     s.round(("pick", 0))
     eq("two stand", s.next(0), "Void Ray")
@@ -1091,13 +1095,15 @@ NUMBERS = {     # a number a sentence says in words or figures, and where the da
     "Trork Chieftain": [("half health", lambda: D["BOSS"]["enrage"], 0.5), ("twice a turn", lambda: 2, 2)],
     "Trork Doctor Witch": [("up to 4 higher", lambda: 4, 4)],
     "Goblin Thief": [("2 turns later", lambda: 2, 2)],
-    "Goblin Lobber": [("a quarter", lambda: F.T["Goblin Lobber"]["n"]["own"], 0.25), ("Hit it before", lambda: F.MOVES["Lit Bomb"]["brace"], 1)],
+    "Goblin Lobber": [("a quarter", lambda: F.T["Goblin Lobber"]["n"]["own"], 0.25), ("Hit it twice", lambda: F.MOVES["Lit Bomb"]["brace"], 2)],
     "Goblin Guardian": [("half damage", lambda: F.T["Goblin Guardian"]["n"]["cut"], 0.5)],
-    "Goblin Mace": [("3 hits", lambda: F.MOVES["Great Mace"]["brace"], 3), ("a third", lambda: round(3 * F.T["Goblin Mace"]["n"]["own"]), 1)],
+    "Goblin Mace": [("5 hits", lambda: F.MOVES["Great Mace"]["brace"], 5), ("a third", lambda: round(3 * F.T["Goblin Mace"]["n"]["own"]), 1)],
     "Firesteel Golem": [("half damage", lambda: F.T["Firesteel Golem"]["n"]["heat"][0], 0.5), ("half more", lambda: F.T["Firesteel Golem"]["n"]["heat"][3], 1.5)],
-    "Feastmaster": [("half health", lambda: D["BOSS"]["enrage"], 0.5)],
+    "Feastmaster": [("lost a seventh", lambda: round(7 * (1 - F.T["Feastmaster"]["enrage"])), 1)],
+    "Voidtaken Bear": [("lost two fifths", lambda: round(5 * (1 - F.T["Voidtaken Bear"]["enrage"])), 2)],
+    "Great Void Eye": [("lost a third", lambda: round(3 * (1 - F.T["Great Void Eye"]["enrage"])), 1)],
     "Void Necromancer": [("half its health", lambda: F.T["Void Necromancer"]["n"]["back"], 0.5), ("Hit her twice", lambda: F.MOVES["Call Back"]["brace"], 2)],
-    "Void Fiend": [("3 times", lambda: F.MOVES["Headsman"]["brace"], 3)],
+    "Void Fiend": [("5 times", lambda: F.MOVES["Headsman"]["brace"], 5)],
     "Void Guardian": [("half damage", lambda: F.T["Void Guardian"]["n"]["cut"], 0.5)],
 }
 
@@ -1105,7 +1111,7 @@ NUMBERS = {     # a number a sentence says in words or figures, and where the da
 @check("texts: the numbers in them are the data's; nothing of the workshop in them; filled in, they still fit")
 def _():
     import re
-    M.setting("SET", "play")
+    M.setting("SET", M.BEFORE)
     try:
         for name, x in F.T.items():
             all_ = " ".join(x.get(k, "") for k in ("text", "then", "more"))
@@ -1190,13 +1196,51 @@ def _():
         D["AIM_SPREAD"] = 0
 
 
+@check("wounds: what a told blow takes cannot be mended before the fight is over; what a plain one takes can")
+def _():
+    D["WOUNDS"] = 1
+    try:
+        s = Scene("Warrior Mage", "Mosshorn, Trork Warrior", 0, 0, ("pick", 0), ("pick", 0), ("pick", 0))
+        s.shows(0, "Stampede", 0).acts(0, 10, ("pick", 0))
+        eq("2 of 50 on both, all of it deep", [(p.hp, p.wound) for p in s.p], [(100, 100), (100, 100)])
+        s.shows(1, "Heavy Swing", 0).acts(1, 10, ("pick", 0), ("pick", 0))
+        was = s.p[0].hp
+        eq("a plain one is not", (was < 100, s.p[0].wound), (True, 100))
+        M.mend(s.p[1], s.p[0], 500)
+        eq("mended to where the deep wound begins", (s.p[0].hp, M.top(s.p[0])), (100, 100))
+        eq("who needs a mend most is asked of what can be mended", M.most_hurt(s.p).name, "Warrior")
+        s.p[1].hp = 90
+        eq("the Mage lacks ten", M.most_hurt(s.p).name, "Mage")
+        s.p[0].reset()
+        eq("a fight later it is gone", s.p[0].wound, 0)
+        D["WOUNDS"] = 0.5
+        s = Scene("Warrior Mage", "Mosshorn", 0, 0, ("pick", 0))
+        s.shows(0, "Stampede", 0).acts(0, 10, ("pick", 0))
+        eq("half of it", [(p.hp, p.wound) for p in s.p], [(100, 50), (100, 50)])
+    finally:
+        D["WOUNDS"] = 0
+    s = Scene("Warrior Mage", "Mosshorn", 0, 0, ("pick", 0))
+    s.shows(0, "Stampede", 0).acts(0, 10, ("pick", 0))
+    eq("without the key none", [p.wound for p in s.p], [0, 0])
+
+
+@check("one at a time: while one winds up a told blow no other begins one, it does something else; broken, the next may")
+def _():
+    s = Scene("Warrior Mage", "Goblin Miner, Goblin Miner", 0, 0, ("pick", 0), ("pick", 0))
+    eq("the first lifts its pick, the second swings", (s.next(0), s.next(1)), ("Downstrike", "Pick Swing"))
+    s.does(0, "Shatter", 0, 18)
+    eq("a Stagger breaks it", M.omen_of(s.e[0]), None)
+    s.acts(1, 10, ("pick", 0)).acts(1, 10, ("pick", 0))
+    eq("now the second may", s.next(1), "Downstrike")
+
+
 @check("health: the journey's factor makes them last longer, by land, and whoever joins them has it too")
 def _():
     import road_d20 as R
 
     class On:
-        def __init__(self, act):
-            self.act = act
+        def __init__(self, act, kind="coop"):
+            self.act, self.kind = act, kind
 
         def stage(self):
             return dict(act=self.act)
@@ -1213,6 +1257,11 @@ def _():
         c = F.join(s.ring, "Goblin Food Bearer", big)
         eq("who joins", c.max_hp, 2 * M.foe("Goblin Food Bearer", *big.made).max_hp)
         eq("and its health", c.hp, c.max_hp)
+        D["RD"].update(FOEHP2=1.0, FOE_Mage=0.1, FOE_ally=-0.2, FOEHP_Mage=0.3, FOEHP_ally=-0.1)
+        one = M.foe("Goblin Miner", *big.made)
+        was_hp, power = one.max_hp, one.power
+        R.Journey._harder(On(2, "solo"), [one])
+        eq("a Mage alone with three allies", (one.max_hp, round(one.power / power, 6)), (was_hp, 0.25))
     finally:
         D["RD"].clear()
         D["RD"].update(was)
@@ -1348,7 +1397,7 @@ def whole_fights(n=2):
 
 def CLEAN():
     """The scenes' own keys: the set that plays, with nothing in it that a line worked by hand would have to count too."""
-    M.setting("SET", "play")
+    M.setting("SET", M.BEFORE)
     D["CARDS"] = 0
     D["FOES"], D["ELEMENTS"], D["REACT"], D["CHIEF_WILD"], D["BLOAT"], D["FRONT_STAND"], D["GUARD_SIDE"] = 2, 1, 0, 0, 0, 0, 0
 
@@ -1366,7 +1415,7 @@ def main():
             finally:
                 D["GROWTH"] = 0
     if not want:
-        M.setting("SET", "play")
+        M.setting("SET", M.BEFORE)
         whole_fights()
     print("%d checks, %d failed" % (DONE[0] + len(FAILED), len(FAILED)))
     for x in FAILED:

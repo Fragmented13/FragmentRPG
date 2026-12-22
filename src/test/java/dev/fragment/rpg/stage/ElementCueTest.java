@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
 class ElementCueTest {
     @Test
     void aReactionIsSaidOverTheStrikerAndDazzleOnThePlate() {
-        Rules k = Rules.play().copy();
+        Rules k = Rules.before().copy();
         k.set("ELEMENTS", 1);
         k.set("REACT", 1);
         RulesData d = RulesData.defaults();

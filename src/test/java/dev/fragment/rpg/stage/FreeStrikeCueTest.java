@@ -28,7 +28,7 @@ import org.junit.jupiter.api.Test;
  * miss and the damage, inside its own beat, through the striker's own Strike plan, with the card said over the striker.
  * Before 0.5.x nothing of it was played: the damage showed at the next sync of the plates.
  *
- * <p>Whole runs of the set the game plays (Rules.play(), cards on), the four first classes together and each alone with
+ * <p>Whole runs of the set the game plays (Rules.before(), cards on), the four first classes together and each alone with
  * three companions, and the Ranger's companies (her key is on in the played set), by the simulated player through the
  * road and the stage player. A listener between the fight and the stage notes every free Strike the rules log and the
  * blow it led to; every one must be found again on the stage, in order, with that blow's number and health bar inside
@@ -182,19 +182,19 @@ class FreeStrikeCueTest {
         Played p = new Played();
         long seed = 0;
         while (p.logged.size() < WANT && seed < SEEDS) {
-            Played one = runs(Rules.play(), FOUR, ++seed);
+            Played one = runs(Rules.before(), FOUR, ++seed);
             p.logged.addAll(one.logged);
             p.segments.addAll(one.segments);
         }
-        int n = check(Rules.play(), p, "the four classes");
+        int n = check(Rules.before(), p, "the four classes");
         assertTrue(n >= WANT, "only " + n + " free Strikes in seeds 1 to " + seed + ": too few were checked");
         System.out.println("FreeStrikeCueTest: the four classes, seeds 1 to " + seed + ", " + n + " free Strikes logged and played");
     }
 
     @Test
     void theRangersCompaniesToo() {
-        Played p = runs(Rules.play(), HERS, 1, 2);
-        int n = check(Rules.play(), p, "the Ranger's companies");
+        Played p = runs(Rules.before(), HERS, 1, 2);
+        int n = check(Rules.before(), p, "the Ranger's companies");
         System.out.println("FreeStrikeCueTest: the Ranger's companies, " + n + " free Strikes logged and played");
     }
 }

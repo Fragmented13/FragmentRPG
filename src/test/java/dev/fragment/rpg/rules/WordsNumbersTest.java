@@ -34,7 +34,7 @@ class WordsNumbersTest {
 
     /** The played set with growth's second version on, as the model's tool has it. */
     private static Rules played() {
-        Rules k = Rules.play().copy();
+        Rules k = Rules.before().copy();
         k.set("GROWTH", 2);
         return k;
     }

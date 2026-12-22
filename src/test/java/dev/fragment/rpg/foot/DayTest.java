@@ -107,7 +107,7 @@ class DayTest {
         RulesData data = RulesData.defaults();
         List<UnitDef> heroes = new ArrayList<>();
         for (String n : new String[]{"Tank", "Warrior", "Mage", "Healer"}) heroes.add(data.hero(n));
-        return new Journey(Rules.play(), data, heroes, List.of(), new Rng(seed), 2);
+        return new Journey(Rules.before(), data, heroes, List.of(), new Rng(seed), 2);
     }
 
     /** Drives a journey as OnFoot does, by the guide's word alone. */

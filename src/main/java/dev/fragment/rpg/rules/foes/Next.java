@@ -20,7 +20,21 @@ final class Next {
         String name = e.trk == null ? null : move(e, e.tk, foes, rng);
         if (name == null) return null;
         Skill s = e.ring.foes.skill(name, e.ring.data);
+        if ((name.equals("Burrow") || s.omen) && winding(e)) s = e.ring.foes.skill(e.ring.foes.creature(e.name).other(), e.ring.data);
         return new Intent(s, s.kind == Skill.Kind.ATTACK && s.target == Skill.Target.ONE ? aim(e, s, party, rng, false) : null);
+    }
+
+    /**
+     * Does another of its side wind up a told blow now, or wait under the ground? Only one of them does at a time: each told blow can be
+     * read, and answered, by itself.
+     */
+    private static boolean winding(Unit e) {
+        for (Unit x : e.team) {
+            if (x == e || x.hp <= 0) continue;
+            if (x.at == UnitDef.Rank.UNDER) return true;
+            for (Intent it : x.intents) if (it.skill.omen && !it.broken) return true;
+        }
+        return false;
     }
 
     private static String move(Unit e, State s, List<Unit> foes, Rng rng) {
@@ -32,7 +46,7 @@ final class Next {
             case LINE -> turn(s, "Horn Toss", "Stampede");
             case SPORES -> spirit(e, s);
             case FED -> hedera(e, s, foes, rng);
-            case KNEEL -> s.n != 1 ? null : down(e);            // as today, but on his knees
+            case KNEEL -> chief(e, s);
             case NERVE, INSIDE -> "Club";
             case LOOT -> s.what == null ? "Light Fingers" : s.left >= 2 ? "Packs Up" : "Slips Away";
             case FUSE -> turn(s, "Lit Bomb", "Stone Toss");
@@ -47,14 +61,20 @@ final class Next {
             case HATCHES -> s.left > 0 ? "Nip" : "Hatches";
             case UNDER -> s.on ? "From Below" : somebodyAbove(e) ? "Burrow" : "Claw";
             case MIST -> turn(s, "Cold Hand", "Drift");
-            case STARE -> "Void Ray";
+            case STARE -> turn(s, "Void Ray", "Void Ray", "Great Stare");
             case CALLS -> necromancer(e, s);
             case WAY -> "Lash";
             case WEAKEST -> turn(s, "Green Blade", "Headsman");
-            case LEARNS -> turn(s, "Swipe", "Stomp", "Swipe", "Rift Roar");
+            case LEARNS -> turn(s, "Swipe", "Rift Roar", "Stomp");
             case STONE -> turn(s, "Stone Fist", "Mountain Slam");
             case WITHIN -> greatEye(e, s, foes);
         };
+    }
+
+    /** On his knees he waits; else every third move of his splits the earth, and between them he does as today. */
+    private static String chief(Unit e, State s) {
+        if (s.n == 1) return down(e);
+        return ++s.left % 3 == 0 && e.ring.k.EARTHSPLIT != 0 ? "Earthsplitter" : null;
     }
 
     /** The moves of a fixed rhythm, in turn. */
@@ -103,8 +123,8 @@ final class Next {
     }
 
     private static String feastmaster(Unit e, State s) {
-        if (s.on) return turn(s, "Goblin Toss", "Big Fist", "Goblin Toss", "Belly Quake");
-        String x = turn(s, "Big Fist", "Dinner Bell", "Belly Quake", "Dinner Bell");
+        if (s.on) return turn(s, "Goblin Toss", "Belly Quake", "Big Fist", "Belly Quake");
+        String x = turn(s, "Big Fist", "Dinner Bell", "Belly Quake");
         return x.equals("Dinner Bell") && !Between.roomLeft(e.ring) ? "Big Fist" : x;
     }
 
@@ -114,7 +134,7 @@ final class Next {
     }
 
     private static String greatEye(Unit e, State s, List<Unit> foes) {
-        String x = turn(s, "Void Ray", "Great Stare", "Void Ray", "Reaches Out");
+        String x = turn(s, "Void Ray", "Great Stare", "Reaches Out", "Great Stare");
         return x.equals("Reaches Out") && (standing(foes, Trick.WAY) >= 2 || !Between.roomLeft(e.ring)) ? "Void Ray" : x;
     }
 
@@ -181,7 +201,7 @@ final class Next {
                 look(e, true);
                 return e.tk.who;
             }
-            case "Stampede" -> {                // a told blow is read as a spell, but this one runs: at the front rank
+            case "Stampede", "Downstrike" -> {                // a told blow is read as a spell, but this one runs: at the front rank
                 List<Unit> pool = Intent.spread(e.ring.k, e, Dice.front(party), acting);
                 double[] w = new double[pool.size()];
                 for (int i = 0; i < w.length; i++) w[i] = pool.get(i).threat * (pool.get(i).guard ? 2.0 : 1.0);

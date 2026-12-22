@@ -36,7 +36,7 @@ class ClipsTest {
 
     /** One fight at a stage under the played rules, every segment handed on with the segments before it. */
     private static List<Segment> fight(String kind, int stageNo, long seed, double speed) {
-        Rules k = Rules.play().copy();
+        Rules k = Rules.before().copy();
         if (kind.contains("Ranger")) k.set("RANGER", 1);
         dev.fragment.rpg.rules.Stage st = Run.plan(k).get(stageNo - 1);
         Rng rng = new Rng(seed);

@@ -250,6 +250,7 @@ public final class StagePlayer implements FightLog {
         this.opt = options != null ? options : new Options();
         this.bodies = new Bodies(clips, actions.small("fresh", 1));
         this.evolved = k.GROWTH != 0 ? new Evolved(this, Forms.defaults()) : null;
+        this.tricks = k.FOES != 0 ? Tricks.load() : null;
     }
 
     /** The units of the fight, once it is built, so that the first bars start from the right numbers. */
@@ -268,6 +269,7 @@ public final class StagePlayer implements FightLog {
         act = null;
         sung = null;
         singing.clear();
+        tricked.clear();
         if (evolved != null) evolved.begin();
         for (Unit u : this.party) see(u);
         for (Unit u : this.foes) see(u);
@@ -392,6 +394,72 @@ public final class StagePlayer implements FightLog {
         settleAt = -1;
         if (evolved != null) evolved.taken();
         return seg;
+    }
+
+    // ---- (FOES) the tricks of the lands' creatures
+
+    /** What their tricks show ({@code tricks.json}); null while today's enemies stand there. */
+    private final Tricks tricks;
+    /** What the rules told of them since the last beat, and who came in with it. */
+    private final List<Tricks.Told> tricked = new ArrayList<>();
+
+    /**
+     * Something a trick did. A creature that joins, hatches or is called back stands in the picture with its health at once, unseen until it
+     * arrives. What it looks like is told in a beat of its own after the action or the opening it came in ({@link #tricksTold}).
+     */
+    @Override
+    public void tricked(dev.fragment.rpg.rules.foes.Tricked e) {
+        if (tricks == null) return;
+        touch(null);
+        Tricks.Told t = new Tricks.Told(e.what().key, e.on(), e.other(), e.n(), e.word(), e.over(k.foes()));
+        Unit c = comes(t);
+        if (c != null) {
+            if (!foes.contains(c)) foes.add(c);
+            see(c).plate = false;
+        }
+        tricked.add(t);
+    }
+
+    /** Whom this event brings in: who joins, what a larva becomes, a fallen one that is called back; null for none. */
+    private static Unit comes(Tricks.Told t) {
+        return switch (t.event()) {
+            case "joins" -> t.it();
+            case "hatches", "calls back" -> t.other();
+            default -> null;
+        };
+    }
+
+    /**
+     * What was told of tricks since the last beat, one after another: its marks, sounds and words ({@link Tricks#moment}); whoever comes in
+     * arrives beside who brought it, as what a splitting elite leaves does, and the next beat waits till it stands. Then what stands of every
+     * creature's trick is brought to its state now.
+     */
+    private void tricksTold() {
+        if (tricks == null) return;
+        int at = begin(0), t = at;
+        for (Tricks.Told x : tricked) {
+            Unit c = comes(x);
+            if (c != null && c.hp > 0) {
+                arrive(c == x.it() ? x.other() : x.it(), List.of(c), at - actions.small("arrive", 1));
+                t = Math.max(t, arrived());
+            }
+            cues.addAll(tricks.moment(x, party, foes, at));
+            if (x.event().equals("leaves")) see(x.it()).down = true;        // it ran off: nothing more is asked of its body
+            at += actions.small("trick", opt.speed);
+            t = Math.max(t, at);
+        }
+        for (Unit e : foes) cues.addAll(tricks.holds(e, e.hp > 0 ? stateOf(e) : null, party, foes, at));
+        if (tricked.isEmpty()) return;
+        int from = begin(0);
+        tricked.clear();
+        end("tricks", null, null, from, t - from, -1);
+    }
+
+    /** Its trick as the rules have it now. */
+    private static Tricks.State stateOf(Unit e) {
+        if (e.trk == null || e.tk == null) return null;
+        Intent it = e.intents.isEmpty() ? null : e.intents.get(0);
+        return new Tricks.State(e.trk.id, e.tk.on, e.tk.n, e.tk.left, e.tk.what, e.tk.who, it == null ? null : it.skill.name, it == null ? null : it.target);
     }
 
     // ---- what the fight reports
@@ -1479,6 +1547,7 @@ public final class StagePlayer implements FightLog {
             } else build(x);
             if (recent != null && (x.hits.contains(recent) || x.grown != null && x.grown.has(recent))) recent = null;      // (R5) told
         }
+        if (act == null) tricksTold();
         moments();
     }
 

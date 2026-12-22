@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""How hard the enemies hit and how long a fight lasts, on whole runs: by land and class, what one full hit takes of a hero's full health (a hit
+"""How hard the enemies hit and how long a fight lasts, on whole runs of the set the game plays: by land and class, what one full hit takes of a hero's full health (a hit
 that is no graze and no crit, on a hero who does not guard), of a plain blow and of a told one.
 
   python3 rules/tools/hits_d20.py [runs=60] [coop solo Tank+Warrior ...] [moves] [KEY=value ...]        (ROAD=2 GROWTH=2 FOES=2 RD.FOE1=0.4 ...)
@@ -89,6 +89,11 @@ class Watch:
         return out
 
 
+def ends_in(fights):
+    """The land of each lost fight, for the runs' ends."""
+    return Counter(st["act"] for st, r, _ in fights if not r["win"])
+
+
 def at(v, q):
     v = sorted(v)
     return v[min(len(v) - 1, int(q * len(v)))] if v else 0.0
@@ -147,16 +152,18 @@ def show(kind, runs, ends, fights, moves=False):
 
 def main():
     runs, kinds, moves = 60, [], False
+    M.lay_set(sys.argv[1:])
     M.setting("ROAD", "2")
     for a in sys.argv[1:]:
         if a.isdigit():
             runs = int(a)
         elif a == "moves":
             moves = True
-        elif "=" in a:
+        elif "=" in a and not a.startswith("SET="):
             M.setting(*a.split("=", 1))
-        else:
-            kinds.append(a)
+    for a in sys.argv[1:]:              # parties last: a class behind a key needs its key first
+        if not a.isdigit() and a != "moves" and "=" not in a:
+            kinds.append(M.written_party(a))
     for kind in kinds or ["coop"]:
         M.written_party(kind)
         ends, fights = measure(kind, runs)

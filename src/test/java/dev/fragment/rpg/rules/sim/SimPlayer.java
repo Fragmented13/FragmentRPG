@@ -92,7 +92,7 @@ public final class SimPlayer implements Player {
     @Override
     public Quick quick(Fight f, Unit u) {
         if (u.classPower == UnitDef.Power.GRIT && u.uses > 0 && k.GRIT > 0 && u.hp < Param.param(k, u, "GRIT_BELOW") * u.maxHp) return Quick.POWER;
-        if (f.supplies.potions > 0 && u.hp < k.QUICK_BELOW * u.maxHp) return Quick.POTION;
+        if (f.supplies.potions > 0 && u.hp < k.QUICK_BELOW * u.maxHp && u.top() - u.hp >= 0.5 * k.POTION * u.maxHp) return Quick.POTION;
         if (u.classPower == UnitDef.Power.DRAW_DEEP && u.uses > 0 && k.DRAW > 0 && u.mana < Param.param(k, u, "DRAW_BELOW") * u.maxMana) return Quick.POWER;
         if (u.classPower == UnitDef.Power.ENCORE && u.uses > 0
                 && (k.REFRAIN == 2 ? encorePays(u, f.foes, f.party) : Dice.encorePays(u, f.foes))) return Quick.POWER;      // (S2, S3)
@@ -872,7 +872,7 @@ public final class SimPlayer implements Player {
                     for (Unit p : party) if (p.hp <= 0) tmp[m++] = 0.6 * p.maxHp;
                     double down = Stats.sum(tmp, m);
                     m = 0;
-                    for (Unit p : allies) tmp[m++] = Math.min(u.magic * Param.sparts(u, s, "mult")[0] * Param.sparts(u, s, "mult")[1] * more(u, "heal"), p.maxHp - p.hp) * 0.8;
+                    for (Unit p : allies) tmp[m++] = Math.min(u.magic * Param.sparts(u, s, "mult")[0] * Param.sparts(u, s, "mult")[1] * more(u, "heal"), p.top() - p.hp) * 0.8;
                     v = down + Stats.sum(tmp, m);
                 }
                 case HOLD -> { }
@@ -1007,6 +1007,6 @@ public final class SimPlayer implements Player {
     }
 
     private static double worthHeal(Unit p, double amt, double[] inc) {
-        return Math.min(amt, p.maxHp - p.hp) * (doomed(p, inc) ? 2.5 : p.hp < 0.5 * p.maxHp ? 1.2 : 0.5);
+        return Math.min(amt, p.top() - p.hp) * (doomed(p, inc) ? 2.5 : p.hp < 0.5 * p.maxHp ? 1.2 : 0.5);
     }
 }

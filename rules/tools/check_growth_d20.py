@@ -2338,7 +2338,7 @@ def whole_runs(n=20):
 def run(word=None):
     """Plays every check whose name has the word; (how many held, the lines of those that did not)."""
     was = dict(M.D)
-    M.setting("SET", "play")
+    M.setting("SET", M.BEFORE)
     M.setting("GROWTH", "2")
     DONE[0] = 0
     del FAILED[:]

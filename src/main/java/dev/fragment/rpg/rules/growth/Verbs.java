@@ -46,7 +46,7 @@ final class Verbs {
             case NEIGHBOUR -> {
                 List<Unit> near = others(u), all = List.copyOf(near);
                 near.removeIf(p -> p.stands() != u.stands());
-                Unit p = Dice.weakest(near.isEmpty() ? all : near);
+                Unit p = Bodies.mostHurt(near.isEmpty() ? all : near);
                 return p != null ? List.of(p) : List.of();
             }
             case ALLY, LAYER -> {

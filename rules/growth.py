@@ -3923,7 +3923,7 @@ def hopeful(u, s, p, f):
     u.anthem = u.d4_owed = False
     M.spent(u, f.res)
     amt = s["pip"] * u.magic * M.mend_more(u)
-    if kept <= 6 and u.flips > 0 and p.max_hp - p.hp > amt * kept:
+    if kept <= 6 and u.flips > 0 and M.top(p) - p.hp > amt * kept:
         u.flips -= 1
         f.res["flips"] += 1
         f.tell(u, s["form"], "flips a %d" % kept)
@@ -3945,7 +3945,7 @@ def undo(u, s, p, f):
     last = p.gn.get("last")
     fresh = last is not None and last[0] >= u.gn.get("ended", 0)
     if p.hp <= 0:
-        p.hp = max(1, last[2] if fresh else 1)
+        p.wound, p.hp = 0, max(1, last[2] if fresh else 1)
         up(p)
         f.count("undone")
         f.tell(u, s["form"], "%s stands up as if it never fell (%d)" % (p.name, p.hp))
@@ -4033,7 +4033,7 @@ def heals(u, s, tgt, f):
     if s["kind"] == "revive":
         for p in u.team:
             if p.hp <= 0:
-                p.hp = int(0.3 * p.max_hp + 0.5)
+                p.wound, p.hp = 0, int(0.3 * p.max_hp + 0.5)
                 up(p)
                 f.say("    %s stands up (%d)" % (p.name, p.hp))
     band = [p for p in u.team if p.hp > 0]
@@ -4055,7 +4055,7 @@ def heals(u, s, tgt, f):
             x = was / float(sum(p.max_hp for p in band))
             f.count("evened")
             for p in band:
-                p.hp = max(1, min(p.max_hp, int(x * p.max_hp + 0.5)))
+                p.hp = max(1, min(M.top(p), int(x * p.max_hp + 0.5)))
             f.tell(u, src, "the band's health is shared out: %d%% each" % round(100 * x))
         amt = (u.magic if s["stat"] == "magic" else u.power) * s["mult"] * M.mend_more(u)
         for p in band if s["target"] == "allies" else [tgt]:
@@ -4362,7 +4362,7 @@ def _w_harm(u, d, e, s):
 def mend_worth(u, amt):
     """What a mend of the most hurt member is worth."""
     p = M.most_hurt(u.team)
-    return 0.0 if p is None else min(amt, p.max_hp - p.hp) * (1.2 if p.hp < 0.5 * p.max_hp else 0.5)
+    return 0.0 if p is None else min(amt, M.top(p) - p.hp) * (1.2 if p.hp < 0.5 * p.max_hp else 0.5)
 
 
 def _bare(d):
@@ -4549,7 +4549,7 @@ def heal_worth(u, s, party, foes, inc):
     def on(p, a):
         if p.hp <= 0:
             return 0.0
-        return min(a, p.max_hp - p.hp) * (2.5 if inc[id(p)] >= p.hp + p.shield else 1.2 if p.hp < 0.5 * p.max_hp else 0.5)
+        return min(a, M.top(p) - p.hp) * (2.5 if inc[id(p)] >= p.hp + p.shield else 1.2 if p.hp < 0.5 * p.max_hp else 0.5)
     allies = [p for p in party if p.hp > 0]
     if s["ground"]:
         now = sum(on(p, amt) for p in allies)
@@ -4564,13 +4564,13 @@ def heal_worth(u, s, party, foes, inc):
                     best = (v, g)
         return best
     if s["kind"] == "revive":
-        v = sum(0.6 * p.max_hp for p in party if p.hp <= 0) + sum(min(amt, p.max_hp - p.hp) * 0.8 for p in allies)
+        v = sum(0.6 * p.max_hp for p in party if p.hp <= 0) + sum(min(amt, M.top(p) - p.hp) * 0.8 for p in allies)
         if s["stance"] == "undying":
             v += 0.3 * s["turns"] * sum(p.max_hp for p in allies if inc[id(p)] >= p.hp + p.shield)
         if s["leaves"]:
             v += leaves_worth(u, s, [])
         if s["sears"]:
-            v += 0.7 * s["sears"] * sum(min(amt, p.max_hp - p.hp) for p in allies)
+            v += 0.7 * s["sears"] * sum(min(amt, M.top(p) - p.hp) for p in allies)
         return v, None
     if s["target"] == "allies":
         v = sum(on(p, amt) for p in allies)
@@ -4736,7 +4736,7 @@ def choose(u, party, foes, state, worth_only=False):
             v, tgt = dawn_worth(u, party, foes)
             consider(v, "power", SK["Daybreak"], tgt)
     for s in kit:
-        if s["quick"] >= 99 or (s["coil"] and any(th.kind == "coil" for th in u.things)):
+        if not free(u, s):
             continue
         v, tgt = best_attack(u, s, foes) if s["kind"] == "attack" else support_worth(u, s, party, foes, inc, one)
         c = M.cost_of(u, s)
@@ -4764,6 +4764,12 @@ def choose(u, party, foes, state, worth_only=False):
         if ans is not None:
             return ans
     return best
+
+
+def free(u, s):
+    """May this move be a turn's action now? Not one that is a quick action only, and no second blow wound up while the last one
+    still waits to fall. (An ally's moves are today's plain ones: they have neither field.)"""
+    return s.get("quick", 0) < 99 and not (s.get("coil") and any(th.kind == "coil" for th in u.things))
 
 
 # ---- 13. the run: plain growth, the cards offered, the forms, trophies
