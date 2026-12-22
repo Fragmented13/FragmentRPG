@@ -902,6 +902,18 @@ final class OnFoot implements Questions.Host {
         return Math.hypot(a.x - b.x, a.z - b.z);
     }
 
+    /** The hour the journey holds the player's sky at (a night at camp, the dawn after it); NaN: the land's own. */
+    double skyHour() {
+        return hourTo < 0 || hour < 0 ? Double.NaN : hour % 24;
+    }
+
+    /** The sky as the journey has it: a fight's scene gives it back so. */
+    void sky(Store<EntityStore> store) {
+        double h = skyHour();
+        if (Double.isNaN(h)) Light.restore(store, player);
+        else Light.hold(store, player, h);
+    }
+
     /** The sky at camp moves on toward its hour, a little every tick, and is the land's own again on the road. */
     private void light(Store<EntityStore> store, double dt) {
         if (hourTo < 0) return;

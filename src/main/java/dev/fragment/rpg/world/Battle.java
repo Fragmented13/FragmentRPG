@@ -132,6 +132,7 @@ final class Battle {
     private GroundCue ground;
     private WornCue worn;
     private MoteCue motes;
+    private FormCue forms;
     private CueSchedule schedule;
     private Segment playing;
     private long segmentStart;
@@ -575,6 +576,7 @@ final class Battle {
         if (Unit.BRUTE.equals(against)) rulesFoes.get(0).burstDue = true;       // his first showing is the Burst
         Voices.opens(this);                         // voice
         stage.watch(fight.party, fight.foes);
+        if (k.GROWTH != 0) forms();                 // it sees every body as it came in: one of them may stand up again as a friend
         String elites = "";
         for (BattleUnit u : foes) if (u.unit.affix != null) elites += ", " + BattleUnit.affix(u.unit.affix).toLowerCase(java.util.Locale.ROOT) + " " + u.unit.name;
         plugin.info("fight %s for %s: seed %d%s%s", Long.toHexString(startedAt), player.getUsername(), seed, coop ? ", coop" : "", elites);
@@ -996,6 +998,11 @@ final class Battle {
      * cannot end a fight that is under way: it is noted, and the unit stands at the arena's height as every seat does.
      */
     void regroup(int ms, long now) {
+        regroup(ms, now, java.util.Set.of());
+    }
+
+    /** ... but for those who come to their new seats on a way of their own (MoveCue.Way): their seats are given and they are left alone. */
+    void regroup(int ms, long now, java.util.Set<BattleUnit> own) {
         if (lineup == null || arena == null) return;
         List<BattleUnit> standing = new ArrayList<>();
         List<Stage.Size> sizes = new ArrayList<>();
@@ -1004,7 +1011,7 @@ final class Battle {
             if (!u.live() || u.down || u.unit.hp <= 0 || u.removeAt >= 0) continue;
             standing.add(u);
             sizes.add(u.look.box().scaled(Lineup.scale(store(), u.ref)));
-            back.add(u.unit.rank == UnitDef.Rank.BACK);
+            back.add(u.row() == UnitDef.Rank.BACK);
         }
         if (standing.isEmpty()) return;
         Lineup l = lineup.again(look, sizes, back);
@@ -1014,15 +1021,16 @@ final class Battle {
         for (int i = 0; i < standing.size(); i++) {
             BattleUnit u = standing.get(i);
             Stage.Seat s = l.enemies.get(i);
-            u.place = s;
+            u.seated(s);
             u.seat.set(arena.at(s.f(), s.r(), 0));
             u.seat.y = arena.middle.y;
             arena.enemySeats.add(new Vector3d(u.seat));
             String why = arena.floor(u.seat);
             if (why != null) Quiet.note("a regrouped seat of the " + u.unit.name + " " + why);
+            if (u.way != null || own.contains(u) || u.pos.distanceSquared(u.seat) < 1e-4) continue;    // on a form's way it goes to its seat, or back to it, by itself
             Battle.pose(store(), u.ref, true);
             if (u.pos.distanceSquared(u.seat) > 0.01) Battle.turn(store(), u.ref, Battle.yawToward(u.pos, u.seat));
-            runners.add(new MoveCue.Slide(this, u, new Vector3d(u.pos), new Vector3d(u.seat), now, Math.max(1, ms), false, true, null));
+            MoveCue.slide(this, new MoveCue.Slide(this, u, new Vector3d(u.pos), new Vector3d(u.seat), now, Math.max(1, ms), false, true, null));
             line.append(String.format(" %s %.2f %.2f", u.unit.name, s.f(), s.r()));
         }
         reframe();
@@ -1038,11 +1046,14 @@ final class Battle {
      */
     void reframe() {
         if (lineup == null || arena == null) return;
-        List<Stage.Seat> lying = new ArrayList<>();
+        List<Stage.Seat> was = new ArrayList<>(), is = new ArrayList<>();
         for (BattleUnit u : party) {
-            if (u.down && u.live() && u.place != null) lying.add(u.place);
+            if (!u.live() || u.place == null) continue;
+            if (u.laid == null && !u.down) continue;
+            was.add(u.laid != null ? u.laid : u.place);         // behind the enemies, or a giant: the shot holds it so
+            is.add(u.down ? Stage.lying(u.place) : u.place);
         }
-        Stage.Shot s = lineup.shot(look, lying);
+        Stage.Shot s = lineup.shot(look, was, is);
         overEye = arena.at(s.eye()[0], s.eye()[1], s.eye()[2]);
         overAt = arena.at(s.at()[0], s.at()[1], s.at()[2]);
         eyeLane = new double[]{s.eye()[0], s.eye()[1]};
@@ -1850,6 +1861,7 @@ final class Battle {
         hud.send(cmd);
         Voices.opens(this);                         // voice
         stage.watch(fight.party, fight.foes);
+        if (k.GROWTH != 0) forms();
         String elites = "";
         for (BattleUnit u : foes) if (u.unit.affix != null) elites += ", " + BattleUnit.affix(u.unit.affix).toLowerCase(java.util.Locale.ROOT) + " " + u.unit.name;
         dev.fragment.rpg.rules.Stage st = foot != null ? null : road.run().stage();
@@ -2065,6 +2077,13 @@ final class Battle {
         stopAt = now + STOP_AFTER_HIT_MS;
     }
 
+    /** The cues of the segment in play that come within ms after this one, for what has to know who else moves with it. */
+    List<Cue> soon(Cue c, int ms) {
+        List<Cue> out = new ArrayList<>();
+        if (playing != null) for (Cue o : playing.cues) if (o != c && o.at >= c.at && o.at <= c.at + ms) out.add(o);
+        return out;
+    }
+
     /**
      * The action a cue of the segment in play belongs to: whose blow a hit is, and with which move. Null between
      * actions (a Burn's tick, a turn's start).
@@ -2093,6 +2112,13 @@ final class Battle {
         }
         if (!runners.contains(motes)) runners.add(motes);
         return motes;
+    }
+
+    /** What the forms bring onto the stage: made when it is first asked for, run and dropped with the fight's runners. */
+    FormCue forms() {
+        if (forms == null) forms = new FormCue(this);
+        if (!runners.contains(forms)) runners.add(forms);
+        return forms;
     }
 
     /** What the ground of this arena is shown as: made when it is first asked for (a run's next fight has its own), run and dropped with the fight's runners. */

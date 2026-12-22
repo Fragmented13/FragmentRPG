@@ -51,8 +51,8 @@ class PathsTest {
         for (String way : Paths.WAYS) {
             double size = way.equals("lifted") ? 1.5 : 1;
             double[] a = way.equals("drops") ? new double[]{5, -1, 1.5} : way.equals("walks") || way.equals("free") || way.equals("back") ? new double[]{8, 1, 0} : seat;
-            double[] b = way.equals("thrown") || way.equals("dragged") || way.equals("steps") ? new double[]{8, -1, 0} : way.equals("knockback") ? new double[]{5.5, -1, 0}
-                    : way.equals("leap") ? new double[]{-1, 0, 0} : Paths.end(way, a, seat, tank, true, size);
+            double[] b = way.equals("knockback") ? new double[]{5.5, -1, 0}
+                    : Paths.end(way, a, way.equals("thrown") || way.equals("dragged") || way.equals("steps") ? new double[]{8, -1} : seat, tank, true, size, 8);
             double[] first = Paths.body(way, a, b, 0, size), last = Paths.body(way, a, b, 1, size);
             assertArrayEquals(a, new double[]{first[0], first[1], first[2]}, 1e-6, way + " starts where it stands");
             if (Paths.returns(way)) assertArrayEquals(a, new double[]{last[0], last[1], last[2]}, 1e-6, way + " ends where it began");
@@ -67,8 +67,30 @@ class PathsTest {
         }
         assertTrue(Paths.body("thrown", seat, new double[]{8, -1, 0}, 0.5, 1)[2] > 2, "it flies over their heads");
         assertTrue(Paths.body("sinks", seat, seat, 0.4, 1)[2] < -1.2, "to the shoulders");
-        assertEquals(5 + 2.6, Paths.end("behind", tank, tank, seat, false, 1)[0], 1e-9, "behind them, as he faces");
-        assertEquals(-2 + 1.15, Paths.end("held", seat, seat, tank, true, 1)[0], 1e-9, "before him, between him and its own side");
-        assertTrue(Paths.end("flees", seat, seat, null, true, 1)[0] > seat[0] + 5, "off behind its own side");
+        assertEquals(6.5 + 1.4, Paths.end("behind", tank, tank, seat, false, 1, 6.5)[0], 1e-9, "behind the last of them, as he faces");
+        assertEquals(-2 + 1.15, Paths.end("held", seat, seat, tank, true, 1, 0)[0], 1e-9, "before him, between him and its own side");
+        assertTrue(Paths.end("flees", seat, seat, null, true, 1, 0)[0] > seat[0] + 5, "off behind its own side");
+    }
+
+    @Test
+    void whatHangsGoesWithItsSeatAndIsShoved() {
+        double[] seat = {5, -1};
+        Going g = new Going("lifted", new double[]{5, -1, 0}, 1.5, true, 1000, 400);
+        assertTrue(g.stays() && !g.over(1399) && g.over(1400));
+        assertEquals(1.5, g.at(1400, seat, null, 0)[2], 0.05);
+        double[] moved = {8, 0};                                // its rank was moved meanwhile: it drifts there, and never jumps
+        double[] was = g.at(1450, seat, null, 0);
+        for (int t = 1500; t < 3000; t += 50) {
+            double[] at = g.at(t, moved, null, 0);
+            assertTrue(gap(at, was) < Going.STEP + 0.05, "it jumps " + gap(at, was));
+            was = at;
+        }
+        assertEquals(8, was[0], 1e-6);
+        g.shove(0.5, 3000, 200);
+        assertEquals(8.5, g.at(3100, moved, null, 0)[0], 1e-6, "a blow shoves it");
+        assertEquals(8, g.at(3250, moved, null, 0)[0], 1e-6, "and it swings back");
+        Going out = new Going("behind", new double[]{-3, 0.5, 0}, 1, false, 0, 700);
+        assertEquals(7.4, out.at(700, new double[]{-3, 0.5}, null, 6)[0], 1e-6, "past the last of them");
+        assertTrue(out.at(350, new double[]{-3, 0.5}, null, 6)[2] > 2.5, "over their heads");
     }
 }

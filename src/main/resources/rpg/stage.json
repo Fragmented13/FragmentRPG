@@ -44,6 +44,8 @@
  "knockback": 0.55,
  "firstQuestion": 2,
  "sidestep": 0.6,
+ "heroGoes": 1,
+ "growSteps": 5,
 
  "checks": {
   "about": "The engine checks (/rpg check 1 to 9) keep P2's fixed seats and shot: [forward, right] from an arena's middle with the player in the first party seat, and a camera at {f, r, u} from the ground at that middle.",

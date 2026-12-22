@@ -1,0 +1,495 @@
+package dev.fragment.rpg.stage;
+
+import dev.fragment.rpg.rules.Unit;
+
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * What the forms bring onto the stage beside what a fight has of old (Dec 22): what flies whole (SHOT cues), who stands beside the
+ * band or over it (GUEST), the line that stays between two bodies (LINK), how a body looks (BODY) and which hour it is (SKY). Plain
+ * rules and a state, no game code: the world hands every such cue in ({@link #play}) and asks at each tick what is there
+ * ({@link #shown}), how each body looks ({@link #tint}, {@link #size}) and which hour it is ({@link #hour}); world/FormCue shows it.
+ * What a word looks like is data ({@link Forms}).
+ */
+public final class Extras {
+    /** Where the bodies are now, as whoever shows them knows it. Places are {f, r, u} in the lane. */
+    public interface Where {
+        /** Its feet; null if it is not there any more. */
+        double[] feet(Unit u);
+
+        /** Its middle, where a blow lands; null if it is not there any more. */
+        double[] middle(Unit u);
+
+        Stage.Size box(Unit u);
+
+        /** Those of a side that stand, and whether one stands in the back rank as the stage has it now. */
+        List<Unit> side(int side);
+
+        boolean back(Unit u);
+    }
+
+    /**
+     * One thing to be drawn now. model: a model asset, or = and a creature's name for that creature's own; clip: what it plays, or null
+     * for a model that plays by itself; began: since when (the same clip with another beginning is played again). at: where; to: which
+     * way it looks along {f, r, u}, or null for what is turned to the eye; spin: how far it has turned about itself, whole turns.
+     */
+    public record Shown(Object key, String model, String clip, long began, double[] at, double[] to, double spin, double size) { }
+
+    /** How long something that has arrived is still there, ms: the game shows a moving thing late (EffectCue.SHOWN_LATE). */
+    static final int LATE = 180;
+    /** How long an arrow that went past stands in the ground, and one that fell stands where it fell. */
+    static final int STUCK = 1200, FELL = 450;
+    /** A guest that comes or goes, where its look has no length for it. */
+    static final int COMES = 533, GOES = 333;
+
+    private final Forms forms;
+    private final boolean calm;
+
+    /** calm: for a player with motion reduced: nothing swells or bursts, it is there. */
+    public Extras(Forms forms, boolean calm) {
+        this.forms = forms;
+        this.calm = calm;
+    }
+
+    /**
+     * A cue of these five kinds. lead: how many ms late the player sees a moving thing: what flies goes its way that much sooner. False
+     * if there is no such look.
+     */
+    public boolean play(Cue c, long now, int lead) {
+        switch (c.kind) {
+            case SHOT -> {
+                Forms.Shot look = forms.shot(c.text);
+                if (look == null || c.unit == null) return false;
+                int ms = Math.max(60, c.lasts);
+                flights.add(new Flight(look, c.what, c.unit, c.other == null ? c.unit : c.other, Double.isNaN(c.from) ? 0 : (int) c.from, Double.isNaN(c.to) ? 1 : c.to, now,
+                        Math.max(ms / 2, ms - Math.max(0, lead))));
+            }
+            case GUEST -> {
+                return guest(c, now);
+            }
+            case LINK -> {
+                Forms.Rope look = forms.rope(c.text);
+                if (c.what.equals("off")) {
+                    ropes.remove(c.asset);
+                } else {
+                    if (look == null || c.unit == null || c.other == null) return false;
+                    ropes.put(c.asset, new Rope(look, c.unit, c.other, now));
+                }
+            }
+            case BODY -> bodies.computeIfAbsent(c.unit, u -> new Body()).cue(c, now);
+            case SKY -> sky.cue(c, now);
+            default -> {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Everything that is to be drawn at a moment, but for the bodies' own looks and the sky. */
+    public List<Shown> shown(long now, Where w) {
+        List<Shown> out = new ArrayList<>();
+        flights.removeIf(f -> !f.show(now, w, out));
+        guests.values().removeIf(g -> !g.show(now, w, out));
+        for (Map.Entry<String, Rope> e : ropes.entrySet()) e.getValue().show(e.getKey(), now, w, out);
+        return out;
+    }
+
+    /** All of it goes, at once. */
+    public void clear() {
+        flights.clear();
+        guests.clear();
+        ropes.clear();
+        bodies.clear();
+        sky.clear();
+    }
+
+    // ---- what flies whole
+
+    private final List<Flight> flights = new ArrayList<>();
+
+    private static final class Flight {
+        final Forms.Shot look;
+        final String way;
+        final Unit from, to;
+        final int nth;
+        final double size;
+        final long start;
+        final int ms;
+        double[] a, b;
+
+        Flight(Forms.Shot look, String way, Unit from, Unit to, int nth, double size, long start, int ms) {
+            this.look = look;
+            this.way = way;
+            this.from = from;
+            this.to = to;
+            this.nth = nth;
+            this.size = size;
+            this.start = start;
+            this.ms = ms;
+        }
+
+        /** How long it stays where it came to. */
+        int stays() {
+            return way.equals("over") ? STUCK : way.equals("sky") && !look.painted() ? FELL : LATE;
+        }
+
+        boolean show(long now, Where w, List<Shown> out) {
+            double end = Paths.flies(way), p = (now - start) / (double) ms;
+            if (p > end && now >= start + ms * end + stays()) return false;
+            double[] live = w.middle(to);
+            if (a == null) {
+                a = w.middle(from);
+                if (a == null) a = live;
+                if (a == null) return false;
+                a = a.clone();
+                if (live != null && from != to) {               // from the hand, not from inside the body
+                    double df = live[0] - a[0], dr = live[1] - a[1], far = Math.hypot(df, dr);
+                    if (far > 1.2) {
+                        a[0] += df / far * 0.5;
+                        a[1] += dr / far * 0.5;
+                    }
+                }
+            }
+            if (live != null) b = live.clone();
+            if (b == null) b = a.clone();
+            double q = Math.max(0, Math.min(end, p));
+            double[] at = Paths.shot(way, a, b, q, nth), to = null;
+            if (!look.painted()) {                              // a thing with a head points where it goes
+                double[] was = Paths.shot(way, a, b, Math.max(0, q - 0.02), nth), next = Paths.shot(way, a, b, Math.min(end, q + 0.02), nth);
+                to = new double[]{next[0] - was[0], next[1] - was[1], next[2] - was[2]};
+            }
+            out.add(new Shown(this, look.model(), look.clip(), start, at, to, look.turns() * Math.min(1, q), look.size() * size));
+            return true;
+        }
+    }
+
+    // ---- who stands beside the band
+
+    private final Map<String, Guest> guests = new LinkedHashMap<>();
+
+    private final class Guest {
+        final Object id = new Object();
+        final Forms.Guest look;
+        final String creature;
+        final Unit by;
+        final String where;
+        final long came;
+        double count, full;
+        long strikes = -1, left = -1;
+        int lead;
+        Unit whom;
+        double[] seat, target;
+
+        Guest(Forms.Guest look, String creature, Unit by, String where, double count, long came) {
+            this.look = look;
+            this.creature = creature;
+            this.by = by;
+            this.where = where == null ? "beside" : where;
+            this.count = this.full = count;
+            this.came = came;
+        }
+
+        String clip(String name) {
+            return look == null ? null : look.clips().get(name);
+        }
+
+        boolean show(long now, Where w, List<Shown> out) {
+            int goes = look == null ? GOES : look.goes(), comes = calm ? 0 : look == null ? COMES : look.comes();
+            if (left >= 0 && now >= left + goes) return false;
+            double[] s = seat(this, w);
+            if (s != null) seat = s;
+            if (seat == null) return true;                      // nobody it could stand by, now
+            double[] at = seat.clone(), to = null;
+            int contact = look == null ? 300 : look.contact();
+            long bite = strikes < 0 ? -1 : strikes + Math.max(0, lead - contact), back = bite < 0 ? -1 : bite + contact + 200;
+            if (strikes >= 0 && now >= back + 380) strikes = -1;
+            boolean painted = look != null && look.painted();
+            if (strikes >= 0 && !painted) {                     // it runs at whom it bites, and home again
+                double[] f = whom == null ? null : w.feet(whom);
+                if (f != null) {
+                    double dir = whom.side == Unit.ENEMIES ? -1 : 1;
+                    target = new double[]{f[0] + dir * (w.box(whom).nose() + 0.8), f[1] - 0.35, seat[2]};
+                }
+                if (target != null) {
+                    double p = now < bite + contact ? Math.min(1, (now - strikes) / Math.max(1.0, bite + contact * 0.75 - strikes)) : now < back ? 1 : 1 - Math.min(1, (now - back) / 380.0);
+                    p = p * p * (3 - 2 * p);
+                    for (int i = 0; i < 3; i++) at[i] = seat[i] + (target[i] - seat[i]) * p;
+                }
+            }
+            String clip;
+            long began;
+            if (left >= 0) {
+                clip = clip("goes");
+                began = left;
+            } else if (strikes >= 0 && now >= bite && clip("strikes") != null && now < back) {
+                clip = clip("strikes");
+                began = bite;
+            } else if (strikes >= 0 && clip("runs") != null) {
+                clip = clip("runs");
+                began = now < bite ? strikes : back;
+            } else if (now < came + comes && clip("comes") != null) {
+                clip = clip("comes");
+                began = came;
+            } else {
+                clip = clip("idle");
+                began = came + comes;
+                if (clip != null && look.steps() > 0) clip += Math.max(1, Math.min(look.steps(), (int) Math.round(count)));
+            }
+            if (clip == null && look != null) clip = clip("idle");
+            if (!painted) to = new double[]{by.side == Unit.ENEMIES ? -1 : 1, 0, 0};
+            if (look != null && look.bobs() && !calm) at[2] += 0.5 * Paths.bob(now - came);
+            double size = look == null ? 1 : look.size() * look.share(count, full);
+            out.add(new Shown(id, look == null ? "=" + creature : look.model(), clip == null ? "Idle" : clip, began, at, to, 0, size));
+            return true;
+        }
+    }
+
+    private boolean guest(Cue c, long now) {
+        double count = Double.isNaN(c.to) ? 1 : c.to;
+        Guest g = guests.get(c.asset);
+        switch (c.what) {
+            case "comes" -> {
+                String word = c.text == null ? "" : c.text;
+                Forms.Guest look = forms.guest(word);
+                if (look == null && !word.startsWith("=")) return false;
+                guests.put(c.asset, new Guest(look, look == null ? word.substring(1) : null, c.unit, c.word, count, now));
+            }
+            case "count" -> {
+                if (g != null) {
+                    g.count = count;
+                    g.full = Math.max(g.full, count);
+                }
+            }
+            case "strikes" -> {
+                if (g != null) {
+                    g.strikes = now;
+                    g.lead = c.lasts;
+                    g.whom = c.other;
+                }
+            }
+            case "goes" -> {
+                if (g != null && g.left < 0) g.left = now;
+            }
+            default -> {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Where a guest stands: see {@link Forms.Guest}. */
+    private static double[] seat(Guest g, Where w) {
+        double up = g.look == null ? 0 : g.look.up();
+        double[] by = g.by == null ? null : w.feet(g.by);
+        if (g.where.equals("perch")) return by == null ? null : new double[]{by[0], by[1], by[2] + w.box(g.by).tall() + up};
+        if (g.where.equals("beside")) return by == null ? null : new double[]{by[0] + (g.by.side == Unit.ENEMIES ? 1.4 : -1.4), by[1] - 0.9, up};
+        if (g.by == null) return null;
+        double dir = g.by.side == Unit.ENEMIES ? -1 : 1;
+        List<Unit> side = new ArrayList<>(w.side(g.by.side)), rank = new ArrayList<>();
+        boolean back = g.where.equals("rank") ? w.back(g.by) : false;
+        for (Unit u : side) if (w.back(u) == back) rank.add(u);
+        if (rank.isEmpty()) rank = side;
+        double nose = -1e9, r0 = 1e9, r1 = -1e9, f = 0;
+        int n = 0;
+        for (Unit u : g.where.equals("over") ? side : rank) {
+            double[] at = w.feet(u);
+            if (at == null) continue;
+            nose = Math.max(nose, at[0] * dir + w.box(u).nose());
+            r0 = Math.min(r0, at[1]);
+            r1 = Math.max(r1, at[1]);
+            f += at[0];
+            n++;
+        }
+        if (n == 0) return null;
+        double mid = (r0 + r1) / 2;
+        return switch (g.where) {
+            case "over" -> new double[]{f / n, mid, up};
+            case "rank" -> new double[]{f / n, mid, up};
+            case "before" -> new double[]{dir * (nose + 0.7), mid, up};
+            case "middle" -> new double[]{dir * (nose + 1.3), mid, up};
+            default -> new double[]{dir * (nose + 0.9), n > 1 ? mid : r1 + 1.3, up};         // front: a step before the front rank, between them
+        };
+    }
+
+    /** How many stand beside the band now (for a test). */
+    public int guests() {
+        return guests.size();
+    }
+
+    // ---- the line between two bodies
+
+    private final Map<String, Rope> ropes = new LinkedHashMap<>();
+
+    private static final class Rope {
+        final Forms.Rope look;
+        final Unit a, b;
+        final long born;
+        final List<Object> beads = new ArrayList<>();
+        double[] from, to;
+
+        Rope(Forms.Rope look, Unit a, Unit b, long born) {
+            this.look = look;
+            this.a = a;
+            this.b = b;
+            this.born = born;
+        }
+
+        void show(String key, long now, Where w, List<Shown> out) {
+            double[] x = w.middle(a), y = w.middle(b);
+            if (x != null) from = x.clone();
+            if (y != null) to = y.clone();
+            if (from == null || to == null) return;
+            double df = to[0] - from[0], dr = to[1] - from[1], du = to[2] - from[2], far = Math.sqrt(df * df + dr * dr + du * du);
+            int n = Math.max(2, Math.min(MOST, (int) Math.round(far / look.gap())));
+            double there = Math.min(1, (now - born) / 200.0 + 0.001);       // it runs from the one to the other as it is made
+            while (beads.size() < n) beads.add(new Object());
+            for (int i = 0; i < n; i++) {
+                double p = (i + 0.5) / n;
+                if (p > there) break;
+                double sag = look.sag() * 4 * p * (1 - p);
+                out.add(new Shown(beads.get(i), look.model(), look.clip(), born, new double[]{from[0] + df * p, from[1] + dr * p, Math.max(0.05, from[2] + du * p - sag)},
+                        look.painted() ? null : new double[]{df, dr, du}, 0, look.size()));
+            }
+        }
+    }
+
+    /** The most beads a line has. */
+    static final int MOST = 12;
+
+    // ---- how a body looks
+
+    private final Map<Unit, Body> bodies = new IdentityHashMap<>();
+
+    private static final class Body {
+        final Map<String, String> tints = new LinkedHashMap<>();
+        final Map<String, Double> sizes = new LinkedHashMap<>();
+        double from = 1, to = 1;
+        long since;
+        int ms = 1;
+
+        void cue(Cue c, long now) {
+            switch (c.what) {
+                case "tint" -> {
+                    tints.remove(c.asset);
+                    tints.put(c.asset, c.text);
+                }
+                case "grow" -> {
+                    sizes.put(c.asset, Double.isNaN(c.to) ? 1 : c.to);
+                    goes(c, now);
+                }
+                case "off" -> {
+                    tints.remove(c.asset);
+                    if (sizes.remove(c.asset) != null) goes(c, now);
+                }
+                default -> { }
+            }
+        }
+
+        private void goes(Cue c, long now) {
+            from = size(now);
+            to = 1;
+            for (double s : sizes.values()) to = s;             // the last one told
+            since = now;
+            ms = Math.max(1, c.lasts);
+        }
+
+        double size(long now) {
+            double p = Math.max(0, Math.min(1, (now - since) / (double) ms));
+            return from + (to - from) * p * p * (3 - 2 * p);
+        }
+    }
+
+    /** The bodies that have, or had, a look of their own. */
+    public List<Unit> dressed() {
+        return List.copyOf(bodies.keySet());
+    }
+
+    /** The colour a body has now, the last one put on it; null for its own. */
+    public String tint(Unit u) {
+        Body b = bodies.get(u);
+        String last = null;
+        if (b != null) for (String t : b.tints.values()) last = t;
+        return last;
+    }
+
+    /** How many times its own size a body has now, on its way there in so many even steps (the game is told of each: a step a tick would be too many). */
+    public double size(Unit u, long now, int steps) {
+        Body b = bodies.get(u);
+        if (b == null) return 1;
+        if (steps <= 1 || calm) return b.to;
+        double p = Math.max(0, Math.min(1, (now - b.since) / (double) b.ms));
+        long at = b.since + Math.round(Math.floor(p * steps + 1e-9) / steps * b.ms);
+        return b.size(at);
+    }
+
+    // ---- the hour
+
+    private final Sky sky = new Sky();
+
+    private static final class Sky {
+        double hour = Double.NaN;
+        long since, beat = -1;
+        int ms, beatMs;
+        double from = Double.NaN;
+
+        void cue(Cue c, long now) {
+            switch (c.what) {
+                case "beat" -> {
+                    beat = now;
+                    beatMs = Math.max(200, c.lasts);
+                }
+                case "hour", "back" -> {
+                    from = hour;
+                    hour = c.what.equals("back") ? Double.NaN : c.to;
+                    since = now;
+                    ms = Math.max(1, c.lasts);
+                }
+                default -> { }
+            }
+        }
+
+        void clear() {
+            hour = from = Double.NaN;
+            beat = -1;
+        }
+    }
+
+    /** The darkest hour, for a beat of dark. */
+    static final double MIDNIGHT = 0;
+
+    /**
+     * The hour the player should see now, between 0 and 24; NaN when nothing of a form holds it and it is the fight's own again. own: that
+     * hour, which it comes from and goes back to.
+     */
+    public double hour(long now, double own) {
+        double h = held(now, own);
+        if (sky.beat >= 0) {
+            long t = now - sky.beat;
+            if (t < sky.beatMs) {
+                int in = Math.min(120, sky.beatMs / 3), out = Math.min(220, sky.beatMs / 3);
+                double dark = t < in ? t / (double) in : t > sky.beatMs - out ? (sky.beatMs - t) / (double) out : 1;
+                return between(Double.isNaN(h) ? own : h, MIDNIGHT, dark);
+            }
+            sky.beat = -1;
+        }
+        return h;
+    }
+
+    private double held(long now, double own) {
+        double p = Math.max(0, Math.min(1, (now - sky.since) / (double) Math.max(1, sky.ms)));
+        if (Double.isNaN(sky.hour)) return Double.isNaN(sky.from) || p >= 1 ? Double.NaN : between(sky.from, own, p);
+        return between(Double.isNaN(sky.from) ? own : sky.from, sky.hour, p);
+    }
+
+    /** From one hour toward another, the short way round the clock. */
+    static double between(double from, double to, double p) {
+        double d = (to - from) % 24;
+        if (d > 12) d -= 24;
+        else if (d < -12) d += 24;
+        return ((from + d * p) % 24 + 24) % 24;
+    }
+}

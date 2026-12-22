@@ -117,11 +117,15 @@ public class EvolvedTest {
 
     /** Plays a scene; heard: told each step's name and what it plays. */
     static StagePlayer play(Scenes.One o, StagePlayer.Options opt, BiConsumer<String, Segment> heard) {
+        return play(o, opt, f -> { }, heard);
+    }
+
+    /** ... made: told the fight before its first step. */
+    public static StagePlayer play(Scenes.One o, StagePlayer.Options opt, java.util.function.Consumer<Fight> made, BiConsumer<String, Segment> heard) {
         Later l = new Later();
         String[] step = {null};
-        Fight[] f = {null};
         o.play(l.log, x -> {
-            f[0] = x;
+            made.accept(x);
             l.watch(x, opt);
         }, s -> {
             if (step[0] != null) {

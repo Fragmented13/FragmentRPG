@@ -153,7 +153,9 @@ final class Holds {
             List<Unit> on = whom(l, u, th, side, rank, party, foes);
             for (Unit o : on) {
                 String its = on.size() == 1 ? key : key + "/" + id(o);
-                out.put(its, new Hold(its, l, o, l.does().equals("link") && !"chain".equals(l.from()) ? th.other : next(on, o), count, size, place, th.name));
+                Unit other = l.does().equals("link") && !"chain".equals(l.from()) ? th.other : next(on, o);
+                if (l.does().equals("link") && other == null) continue;         // a line needs two
+                out.put(its, new Hold(its, l, o, other, count, size, place, th.name));
             }
         }
     }
@@ -321,8 +323,8 @@ final class Holds {
     // ---- what a moment leaves
 
     /** A look a moment laid or put on, that stays: "fight", "round" (until the next begins), "turn" (until this body's turn starts), or so many ms. */
-    void leave(String key, Forms.Line l, Unit on, Unit other, int count, int round, int at, List<Cue> cues) {
-        Hold h = new Hold("left " + key, l, on, other, count, l.size(), l.where(), null);
+    void leave(String key, Forms.Line l, Unit on, Unit other, int count, double size, int round, int at, List<Cue> cues) {
+        Hold h = new Hold("left " + key, l, on, other, count, size, l.where(), null);
         Left was = left.get(h.key);
         if (was != null && !l.does().equals("ground")) goes(was.hold, at, cues);
         comes(h, at, cues);
