@@ -19,6 +19,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC, OUT = ROOT / "design/story", ROOT / "src/main/resources/rpg/story.json"
 KEEPER, BARK, TALK, CHOICE, CARD = 48, 40, 60, 26, 64          # the most letters of a line
+WORDS = 8                                                      # the most words of a line at the gate and on the road
+AT_THE_GATE = ("near", "join", "wait", "hello", "again", "who", "what", "fall", "road")
+HIS_AT_THE_GATE = ("gate", "tell_who", "tell_what", "tell_fall", "first_win", "first_camp")
+WAITS = (("sit", "talk", "watch", "guard", "low"), ("you", "road", "aside", "away"))
 SIG = {"Mage": "Inferno", "Warrior": "Execute", "Healer": "Revival", "Tank": "Bastion", "Ranger": "Skyfall"}
 
 
@@ -48,8 +52,8 @@ def barks():
             rules[name] = [int(x) for x in rule]
         else:
             k, t = l.split(": ", 1)
-            m = re.match(r"^(.*?) \[(walks[^\]]*)\]$", t)
-            now.setdefault(k, []).append([m[1], m[2]] if m else t)
+            m = re.match(r"^(.*?) \[((?:(?:walks|hero|nights|runs)[<>=]|new\b|friends\b)[^\]]*)\]$", t)
+            now.setdefault(k, []).append([m[1]] + m[2].split(", ") if m else t)
     return rules, who
 
 
@@ -75,7 +79,7 @@ def talks():
 def make():
     p = json.loads((SRC / "people.json").read_text(encoding="utf-8"))
     rules, who = barks()
-    heroes = {n: {"cls": h["cls"], "pronoun": h["pronoun"], "age": h["age"], "lost": h["lost"], "line": h["line"], "colour": h["colour"], "feels": h["feels"],
+    heroes = {n: {"cls": h["cls"], "pronoun": h["pronoun"], "age": h["age"], "lost": h["lost"], "line": h["line"], "colour": h["colour"], "waits": h["waits"],
                   "barks": who[n]} for n, h in p["people"].items()}
     voice = {k: v for k, v in p["voice"].items() if k != "about"}
     k = p["keeper"]
@@ -100,16 +104,22 @@ def check(s):
         if t != t.strip() or "  " in t or not re.match(r"^[\x20-\x7e]+$", t):
             bad.append("%s has a letter the game may not draw, or a stray space: %s" % (what, t))
 
+    def short(what, t):
+        if len(t.split()) > WORDS:
+            bad.append("%s is %d words, %d at most: %s" % (what, len(t.split()), WORDS, t))
+
     for k, v in s["keeper"]["says"].items():
         if len(v["rule"]) != 4:
             bad.append("the keeper's " + k + " needs four numbers")
         plain = [l for l in v["lines"] if isinstance(l, str)]
-        if len(v["lines"]) < 2 and k not in ("first_win", "first_camp"):       # said once in a player's life
+        if len(v["lines"]) < 2 and k not in HIS_AT_THE_GATE:                    # said once in a player's life
             bad.append("the keeper has only %d lines for %s" % (len(v["lines"]), k))
         if not plain and k not in ("greet", "boss_dice"):
             bad.append("no line for %s holds always" % k)
         for l in v["lines"]:
             line("the keeper's " + k, l if isinstance(l, str) else l[0], KEEPER)
+            if k in HIS_AT_THE_GATE:
+                short("the keeper's " + k, l if isinstance(l, str) else l[0])
             seen[l if isinstance(l, str) else l[0]] += 1
     skills = {c["name"]: c for c in json.load(open(ROOT / "src/main/resources/rpg/classes.json"))}
     for n, h in s["heroes"].items():
@@ -123,19 +133,25 @@ def check(s):
             if all(not isinstance(t, str) for t in v):
                 bad.append("%s's %s has no line that holds always" % (n, k))
             for t in v:
+                about = [] if isinstance(t, str) else [c[5:] for c in t[1:] if c.startswith("hero=")]
                 t = t if isinstance(t, str) else t[0]
-                line("%s's %s" % (n, k), t, BARK)
+                line("%s's %s" % (n, k), t, TALK if k in AT_THE_GATE else BARK)
+                if k in AT_THE_GATE:
+                    short("%s's %s" % (n, k), t)
+                for a in about:
+                    if a == n or a not in s["heroes"]:
+                        bad.append("%s's %s is about %s: %s" % (n, k, a, t))
                 seen[t] += 1
-        for t in h["feels"].values():
-            line(n + "'s word on a friend", t, TALK)
+        if h["waits"][0] not in WAITS[0] or h["waits"][1] not in WAITS[1]:
+            bad.append("%s waits at the gate as %s, which nobody can" % (n, h["waits"]))
     bad += ["said twice: " + t for t, c in seen.items() if c > 1]
     cls = {n: h["cls"] for n, h in s["heroes"].items()}
     pairs = {frozenset(p) for p in itertools.combinations(cls, 2) if cls[p[0]] != cls[p[1]]}
     bad += ["no pair of " + " and ".join(sorted(p)) for p in pairs - {frozenset(p["who"]) for p in s["pairs"]}]
     for word, some in (("first", [t for t in s["talks"] if t.get("first")]), ("second", [t for t in s["talks"] if t.get("acts") and len(t["who"]) == 2])):
-        bad += ["no %s talk of %s" % (word, " and ".join(sorted(p))) for p in pairs - {frozenset(t["who"]) for t in some}]
+        bad += ["no %s talk of %s" % (word, " and ".join(sorted(p))) for p in (pairs | {frozenset((n, "you")) for n in cls}) - {frozenset(t["who"]) for t in some}]
     for t in s["talks"]:
-        if not 3 <= len(t["lines"]) <= 6 and "Tally" not in t["who"]:
+        if not (2 if "you" in t["who"] else 3) <= len(t["lines"]) <= 6 and "Tally" not in t["who"]:
             bad.append("the talk %s has %d lines, not 3 to 6" % (t["id"], len(t["lines"])))
         for n, l in t["lines"] + t.get("if_there", []) + [c["reply"] for c in t.get("choice", [])]:
             line("the talk " + t["id"], l, TALK)
@@ -148,6 +164,11 @@ def check(s):
             line("a question", t, TALK)
     for b in s["bets"]:
         line("the bet " + b["id"], b["offer"], KEEPER)
+    # a keeper's thing the code never asks for is a line nobody hears: stage/Voice.java and foot/Meeting.java name them all
+    code = "".join((ROOT / "src/main/java/dev/fragment/rpg" / f).read_text(encoding="utf-8") for f in ("stage/Voice.java", "foot/Meeting.java"))
+    for k in s["keeper"]["says"]:
+        if not ('"' + k + '"' in code or any(k.startswith(a) and '"' + a + '"' in code for a in ("spend_", "place_", "at_", "act"))):
+            bad.append("nothing in the game asks the keeper for " + k)
     return bad
 
 

@@ -13,12 +13,12 @@
   "People never stop losing things, so the road is never done. Its keeper lost something too. Nobody has asked him what."
  ],
  "voice": {
-  "about": "Times in ms. quiet: after any line before the next one that may wait; soon: before one that must be said; read and letter: how long a line stays; card: how long a hero's card stays at least; idle: how long a player thinks before the keeper says so. fight: lines a fight, the keeper's and the band's.",
+  "about": "Times in ms. speaker: from the start of one line to the start of the next by the same one, at least; quiet: after any line before the next one that may wait; soon: before one that must be said; read and letter: how long a line stays; idle: how long a player thinks before the keeper says so. fight: lines a fight, the keeper's and the band's.",
+  "speaker": 10200,
   "quiet": 7000,
   "soon": 700,
   "read": 1100,
   "letter": 62,
-  "card": 3400,
   "idle": 28000,
   "fight": {
    "normal": [2, 3],
@@ -49,7 +49,8 @@
     "Linnet": "She lets a man wander. Very rare.",
     "Otto": "He asked what happened next. Nobody asks that.",
     "Hester": "She ends my sentences. Never the way I would."
-   }
+   },
+   "waits": ["talk", "aside"]
   },
   "Yarrow": {
    "cls": "Mage",
@@ -66,7 +67,8 @@
     "Nell": "She can't sleep either. It's good to have company.",
     "Amos": "He counts my sheep. He's very thorough.",
     "Kit": "She whistles. At dawn. On purpose."
-   }
+   },
+   "waits": ["sit", "road"]
   },
   "Barnaby": {
    "cls": "Warrior",
@@ -83,7 +85,8 @@
     "Nell": "The bravest person I know. She'd be alarmed to hear it.",
     "Linnet": "A lovely hand. I told her so. Twice.",
     "Cobb": "He shouts so well. I do envy him."
-   }
+   },
+   "waits": ["watch", "you"]
   },
   "Hester": {
    "cls": "Warrior",
@@ -100,7 +103,8 @@
     "Cobb": "Argues back. Properly. With his hands.",
     "Otto": "He nods. I've never been so angry.",
     "Kit": "Wrong about everything, and so cheerful about it."
-   }
+   },
+   "waits": ["watch", "you"]
   },
   "Linnet": {
    "cls": "Healer",
@@ -117,7 +121,8 @@
     "Quince": "Best stories. No endings. Perfect.",
     "Barnaby": "He says thank you to doors.",
     "Amos": "He spells. I draw. It's war."
-   }
+   },
+   "waits": ["sit", "you"]
   },
   "Cobb": {
    "cls": "Healer",
@@ -134,7 +139,8 @@
     "Hester": "Worst patient I've had. Come back any time.",
     "Amos": "Does as he's told. I could weep.",
     "Barnaby": "Bleeds politely. It's no use to anybody."
-   }
+   },
+   "waits": ["sit", "aside"]
   },
   "Otto": {
    "cls": "Tank",
@@ -151,7 +157,8 @@
     "Kit": "Always lost. Always comes back. That's not lost.",
     "Quince": "Good talker. No hurry in him.",
     "Hester": "Loud. Means well. Shuts doors behind her."
-   }
+   },
+   "waits": ["watch", "road"]
   },
   "Nell": {
    "cls": "Tank",
@@ -168,7 +175,8 @@
     "Yarrow": "She's always awake. I like that someone is.",
     "Barnaby": "He's big and he's gentle. I'd like to be both.",
     "Quince": "He explodes. He never says when."
-   }
+   },
+   "waits": ["guard", "road"]
   },
   "Kit": {
    "cls": "Ranger",
@@ -185,7 +193,8 @@
     "Otto": "Best landmark I've ever had!",
     "Hester": "She's wrong, I'm wrong. We get along great!",
     "Nell": "She goes first. Into everything! Screaming!"
-   }
+   },
+   "waits": ["watch", "away"]
   },
   "Amos": {
    "cls": "Ranger",
@@ -202,7 +211,8 @@
     "Yarrow": "Nobody should count alone at night.",
     "Nell": "She asks how many. I tell her. That's enough.",
     "Linnet": "She can't spell. Thirty-one times so far."
-   }
+   },
+   "waits": ["low", "road"]
   }
  },
  "pairs": [
@@ -410,21 +420,15 @@
  "questions": [
   {
    "ask": "What is this road?",
-   "says": [
-    "Where lost things go. Rings, battles, names."
-   ]
+   "says": ["Where lost things go. Rings, battles, names."]
   },
   {
    "ask": "Who built it?",
-   "says": [
-    "You did. You lose a thing, that's one more yard of road."
-   ]
+   "says": ["You did. You lose a thing, that's one more yard of road."]
   },
   {
    "ask": "Why is it the Last Mile?",
-   "says": [
-    "Because everyone thinks it is. There are several."
-   ]
+   "says": ["Because everyone thinks it is. There are several."]
   },
   {
    "ask": "Who called us here?",
@@ -444,9 +448,7 @@
   },
   {
    "ask": "Why a die when we sleep?",
-   "says": [
-    "You take a turn, I take a turn. That's all a night is."
-   ]
+   "says": ["You take a turn, I take a turn. That's all a night is."]
   },
   {
    "ask": "Where do the monsters come from?",
@@ -466,17 +468,11 @@
   },
   {
    "ask": "What did you lose?",
-   "says": [
-    "Ha.",
-    "My name. It's on the shelf somewhere, near the back.",
-    "Get your own things first."
-   ]
+   "says": ["Ha.", "My name. It's on the shelf somewhere, near the back.", "Get your own things first."]
   },
   {
    "ask": "Did nobody ever fetch it?",
-   "says": [
-    "Nobody asked. You're the first."
-   ]
+   "says": ["Nobody asked. You're the first."]
   }
  ],
  "bets": [

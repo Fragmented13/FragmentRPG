@@ -1,0 +1,78 @@
+package dev.fragment.rpg.stage;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Which of the lines handed out shows now: one at a time, by the clock ({@link Voice.Said#at}). A HUSH takes away what shows and
+ * whatever would have begun while it lasts. Plain, so that a test plays a whole run through the very class the screen is drawn from.
+ */
+public final class Saying {
+    private final List<Voice.Said> laid = new ArrayList<>();
+    /** The player has read it: gone before its time. */
+    private Voice.Said read;
+
+    public void lay(List<Voice.Said> all) {
+        for (Voice.Said s : all) {
+            if (s.kind() == Voice.Kind.HUSH) laid.removeIf(x -> x.kind() != Voice.Kind.HUSH && within(s, x));
+            else if (laid.stream().anyMatch(h -> h.kind() == Voice.Kind.HUSH && within(h, s))) continue;
+            laid.add(s);
+        }
+        laid.sort(java.util.Comparator.comparingLong(Voice.Said::at));
+    }
+
+    private static boolean within(Voice.Said hush, Voice.Said s) {
+        return s.at() >= hush.at() && s.at() < hush.end();
+    }
+
+    public void lay(Voice.Said one) {
+        if (one != null) lay(List.of(one));
+    }
+
+    /** The line that shows at this time, or null; the same one for as long as it does. What is over is forgotten. */
+    public Voice.Said at(long now) {
+        Voice.Said on = null;
+        for (Voice.Said s : laid) {
+            if (s.at() > now) break;
+            on = s.kind() != Voice.Kind.HUSH && now < s.end() ? s : null;       // one begins as the one before it ends or is cut off
+        }
+        Voice.Said shows = on;
+        laid.removeIf(s -> s.end() <= now || s.kind() != Voice.Kind.HUSH && s.at() <= now && s != shows);
+        return on == read ? null : on;
+    }
+
+    /** Lines of a talk still to come after the one that shows. */
+    public boolean goesOn(long now) {
+        for (Voice.Said s : laid) if (s.kind() == Voice.Kind.TALK && s.at() > now) return true;
+        return false;
+    }
+
+    /** The player has read it: what shows goes, and what follows it comes so much earlier. False if nothing shows. */
+    public boolean next(long now) {
+        Voice.Said on = at(now);
+        if (on == null) return false;
+        long first = Long.MAX_VALUE;
+        for (Voice.Said s : laid) if (s.kind() == Voice.Kind.TALK && s.at() > now) first = Math.min(first, s.at());
+        read = on;
+        if (first == Long.MAX_VALUE) return true;
+        long early = first - now;
+        laid.replaceAll(s -> s.kind() == Voice.Kind.TALK && s.at() > now ? new Voice.Said(s.kind(), s.by(), s.unit(), s.text(), s.tag(), s.ms(), s.trigger(), s.at() - early) : s);
+        return true;
+    }
+
+    /** What has not begun by now never comes ({@link Voice#cut}). */
+    public void cut(long now) {
+        laid.removeIf(s -> s.kind() != Voice.Kind.HUSH && s.at() > now);
+    }
+
+    /** Nothing is said any more, and nothing is to come. */
+    public void clear() {
+        laid.clear();
+    }
+
+    /** Neither a line to come nor one that shows. */
+    public boolean empty() {
+        for (Voice.Said s : laid) if (s.kind() != Voice.Kind.HUSH && s != read) return false;
+        return true;
+    }
+}

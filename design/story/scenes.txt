@@ -2,11 +2,12 @@
 # when: first (the first time these two sit down together: they have only just met), or the acts a second talk may come in.
 # likes: what makes it likelier. "+ Name: line" is said only if that third hero is in the band. The pair gains its bond by
 # talking; an effect is on top: bond, edge:X (two dice on X's first blow), flip:X, mana:X, first:X (acts first), doors (one
-# more way to choose from), learn (what waits on the next ways is named), jar (Tally takes no die tonight).
+# more way to choose from), learn (what waits on the next ways is named), jar (Tally takes no die tonight). The choices are not
+# played yet (Dec 22): the rules know no such effects. A talk ends well without them; one that does not says "asks" and waits.
 #
 # ---------------------------------------------------------------- first talks: who are you, and can I trust you at my back?
 = quince_barnaby.1 | Quince Barnaby | first | first_camp
-Barnaby: May I ask what you lost?
+Barnaby: Can I ask what you lost?
 Quince: A thought. I was halfway through saying it.
 Barnaby: Was it a good one?
 Quince: I've walked three weeks to finish it. So, yes.
@@ -57,11 +58,11 @@ Amos: Amos.
 Quince: Amos. I'm holding on to it. I'm holding it now.
 Amos: That's four.
 = yarrow_barnaby.1 | Yarrow Barnaby | first | jar
-Barnaby: You ought to sleep, if I may say so.
+Barnaby: You should sleep. Sorry. But you should.
 Yarrow: I slept once. On watch. The river came up.
 Barnaby: ...I'm so sorry.
 Yarrow: Everyone else was asleep, too. That was the trouble.
-Barnaby: I'll take your watch. You needn't sleep. Only sit.
+Barnaby: I'll take your watch. Don't sleep, then. Just sit.
 ? Let him take it -> Yarrow: I'll sit, then. Don't tell anyone it helped. | mana:Yarrow
 ? Sit up with them -> Barnaby: Three of us. The river can't count. | jar
 = yarrow_hester.1 | Yarrow Hester | first | first_camp
@@ -89,8 +90,7 @@ Yarrow: You're up.
 Otto: I'm on watch.
 Yarrow: I'm just up.
 Otto: Want half?
-? 'Take half' -> Yarrow: I'll have the half after midnight. And before. | jar
-? 'Leave it to him' -> Otto: Suits me. Sit where I can see you. | mana:Yarrow
+Yarrow: The half after midnight. And the half before.
 = yarrow_nell.1 | Yarrow Nell | first | first_camp
 Nell: You look at me as if I might run.
 Yarrow: Might you?
@@ -111,30 +111,30 @@ Yarrow: ...Nobody ever counted them with me.
 = barnaby_linnet.1 | Barnaby Linnet | first | first_camp
 Barnaby: Forgive me. Are you angry with us?
 Linnet: No voice.
-Barnaby: Ah. I've no temper. We'd make one good quarrel, between us.
+Barnaby: I've got no temper. We'd make one good fight, us two.
 Linnet: [laughs, without a sound]
 = barnaby_cobb.1 | Barnaby Cobb | first | first_camp
 Cobb: You're a soldier. Which side?
 Barnaby: The other one, I'm afraid.
 Cobb: I sewed up a good many men you'd met.
-Barnaby: Then I'm in your debt. So are they.
-Cobb: ...Eat something. You look dreadful.
+Barnaby: Then I owe you. So do they.
+Cobb: ...Eat something. You look terrible.
 ? Let it rest -> Cobb: It's a long road to hate a man on. | bond
 ? Ask about the siege -> Barnaby: I knocked at the gate. That's all I'll say. | edge:Barnaby
 = barnaby_otto.1 | Barnaby Otto | first | first_camp
 Otto: You knocked.
-Barnaby: At the gate? One does.
+Barnaby: At the gate? Of course I did.
 Otto: Fifteen years on a gate. You're the first who knocked.
-Barnaby: How very rude of everyone.
+Barnaby: That's so rude of everyone.
 = barnaby_nell.1 | Barnaby Nell | first | first_camp
 Nell: You're very big.
-Barnaby: So are you, if I may.
+Barnaby: So are you. Sorry.
 Nell: Do people expect you to be brave, too?
 Barnaby: Every morning. It's exhausting.
 ? 'You needn't be' -> Nell: ...Nobody's ever said that. | bond
 ? 'Be brave tomorrow' -> Barnaby: Tomorrow, then. Tonight we're only large. | edge:Nell
 = barnaby_kit.1 | Barnaby Kit | first | first_camp
-Barnaby: You're our guide, I understand.
+Barnaby: So you're our guide?
 Kit: Who said that?
 Barnaby: You did. At the gate.
 Kit: Oh! Good for me!
@@ -142,9 +142,9 @@ Kit: Oh! Good for me!
 ? Walk beside her -> Barnaby: Then we'll be lost in company. | bond
 = barnaby_amos.1 | Barnaby Amos | first | first_camp
 Amos: You say sorry to them.
-Barnaby: Somebody ought to.
+Barnaby: Somebody should.
 Amos: Eleven times today.
-Barnaby: Only eleven? How careless of me.
+Barnaby: Only eleven? I must have missed some.
 = hester_linnet.1 | Hester Linnet | first | first_camp
 Hester: What do you want here? Say it plainly.
 Linnet: [holds up the slate: MY VOICE]
@@ -276,7 +276,7 @@ Quince: ...On my sleeve. Yes. Thank you.
 ? Let him finish -> Quince: That fire is lonely. It's why it spreads. | edge:Quince
 ? Let her finish -> Hester: That fire is out. There. You're welcome. | flip:Hester
 = quince_linnet.2 | Quince Linnet | 2 3 | saved:Quince
-Quince: Everyone wants the end. You let a man wander.
+Quince: Everyone wants the end. You let me wander.
 Linnet: Was there an end?
 Quince: Somebody was waiting for one. I do remember that.
 ? Ask him who -> Quince: She had flour on her hands. That's all I've got. | bond
@@ -291,7 +291,7 @@ Cobb: I'm out of ointment. This is butter. Don't sizzle.
 Quince: So it was never the fire at all, you see. It was the...
 Otto: Take your time.
 Quince: You're not bored?
-Otto: I stood fifteen years at one gate. This is a feast day.
+Otto: I stood fifteen years at one gate. This is exciting.
 Quince: Where was I?
 Otto: The beginning. I like that bit.
 ? Stay and listen -> Otto: Budge up. He's getting to the fire. | edge:Quince
@@ -306,9 +306,9 @@ Nell: I'd like it best if there were none.
 ? He'll shout 'Sorry' -> Nell: That's for AFTER, Quince. | bond
 = quince_kit.2 | Quince Kit | 1 2 | walked_past
 Kit: We're going the right way! I can feel it!
-Quince: Splendid. What did we come for?
+Quince: Great! What did we come for?
 Kit: ...You don't know either?
-Quince: I assumed you'd written it down.
+Quince: I thought you'd written it down.
 Kit: I did! I've lost the map it was on.
 ? Follow her feeling -> Kit: This way! Or near it! | doors
 ? Ask someone else -> Quince: That tree looks well informed. | learn
@@ -320,9 +320,9 @@ Quince: Only four? Which ones?
 Amos: 'Morning.' 'Duck.' 'Sorry.' Then 'Duck' again.
 = yarrow_barnaby.2 | Yarrow Barnaby | 1 2 3 | jar
 Yarrow: You snore.
-Barnaby: I do apologise. Is it very loud?
+Barnaby: I'm so sorry. Is it loud?
 Yarrow: A wolf came to see who was winning.
-Barnaby: Good heavens. What did you do?
+Barnaby: Oh no. What did you do?
 Yarrow: We listened. He gave up before I did.
 ? Barnaby sleeps last -> Barnaby: I'll hold it in till you've nodded off. | mana:Yarrow
 ? Snore louder -> Yarrow: Do. Not even Tally will come near us. | jar
@@ -355,8 +355,7 @@ Yarrow: ...Tell me more about the mallet.
 Yarrow: What do you look at all night?
 Otto: Whether it's still there.
 Yarrow: And is it?
-? 'So far.' -> Otto: Nobody's taking a die past the two of us. | jar
-? 'Go and lie down.' -> Yarrow: I'll lie down. It's only sitting, but flatter. | mana:Yarrow
+Otto: So far.
 = yarrow_nell.2 | Yarrow Nell | 1 2 3 | fell:Nell
 Nell: Are you awake?
 Yarrow: Always.
@@ -369,9 +368,8 @@ Kit: Good MORNING!
 Yarrow: Is it.
 Kit: The birds are up! The sun's up! I'm up!
 Yarrow: I was here before the sun. It looked sorry for me.
-Kit: I could whistle more quietly?
-? Whistle something slow -> Yarrow: ...Don't stop. | bond
-? No whistling -> Kit: I'll hum! No? I'll just be happy near you. | first:Kit
+Kit: I could whistle something slow?
+Yarrow: ...Go on, then.
 = yarrow_amos.2 | Yarrow Amos | 2 3 | mini
 Amos: Two hundred and seven. Two hundred and eight.
 Yarrow: You don't have to count sheep for me every night.
@@ -379,41 +377,41 @@ Amos: Two hundred and nine. Did that one have a hat on?
 Yarrow: I put it there. I was bored.
 Amos: ...Two hundred and ten.
 = barnaby_linnet.2 | Barnaby Linnet | 1 2 3 | walked_past
-Barnaby: May I ask something? You needn't answer.
+Barnaby: Can I ask something? You don't have to answer.
 Linnet: I'll fetch the big chalk.
 Barnaby: When you're cross, do you write it in capitals?
 Linnet: YES.
-Barnaby: How marvellous. Might I borrow some?
-? Lend him the slate -> Barnaby: 'A POX ON IT.' Oh, that's strong. Do rub it out. | edge:Barnaby
+Barnaby: That's amazing. Can I borrow some?
+? Lend him the slate -> Barnaby: 'A POX ON IT.' Oh, that's strong. Rub it out. | edge:Barnaby
 ? Write one for him -> Linnet: GRRR. (Signed, Barnaby.) | bond
 = barnaby_cobb.2 | Barnaby Cobb | 1 2 3 | fell:Barnaby
 Cobb: Where does it hurt?
 Barnaby: Oh, hardly anywhere. And how are you?
 Cobb: There's an arrow in your leg.
-Barnaby: Is there? I didn't like to mention it.
-Cobb: MENTION IT.
+Barnaby: Is there? I didn't want to bother you.
+Cobb: BOTHER ME.
 = barnaby_otto.2 | Barnaby Otto | 1 2 3 | walked_past
 Barnaby: After you.
 Otto: After you.
-Barnaby: I couldn't possibly.
+Barnaby: No, really. After you.
 Otto: It's a tent. There's no door.
-Barnaby: All the same.
+Barnaby: Still.
 + Cobb: Will one of you go IN. It's raining.
 + Yarrow: Some of us could be in there, not sleeping.
 + Kit: I went round the back! It's nice!
 = barnaby_nell.2 | Barnaby Nell | 2 3 | saved:Barnaby saved:Nell
 Nell: Do you ever get scared?
-Barnaby: Constantly. One doesn't like to say.
+Barnaby: All the time. I just don't say so.
 Nell: But you look so calm.
 Barnaby: I lost my temper. What's left is only manners.
 Nell: I lost my nerve. What's left is only armour.
 = barnaby_kit.2 | Barnaby Kit | 1 2 3 | walked_past
-Barnaby: Might I ask the way to the stream?
+Barnaby: Which way's the stream?
 Kit: Easy! Left at the rock. Then left, left and left!
 Barnaby: That brings us back here.
 Kit: See? You can't get lost if you end up home!
 ? Go with Kit -> Kit: Found it! It was behind us! Both times! | doors
-? Send him alone -> Barnaby: No stream. But I met a very civil frog. | flip:Barnaby
+? Send him alone -> Barnaby: No stream. But I met a really nice frog. | flip:Barnaby
 = barnaby_amos.2 | Barnaby Amos | 2 3 | twenty:Barnaby
 Amos: Fourteen hits today. Two misses.
 Barnaby: Well done, Amos.
@@ -435,8 +433,8 @@ Cobb: You're limping.
 Hester: I'm not limping. The road's uneven.
 Cobb: Only on the left?
 Hester: It started it.
-Cobb: Sit down, you dreadful woman.
-Hester: Shan't. ...Is that stew?
+Cobb: Sit down, you stubborn mule.
+Hester: No. ...Is that stew?
 = hester_otto.2 | Hester Otto | 1 2 3 | walked_past
 Hester: The road should have turned left at that tree.
 Otto: Hm.
@@ -504,7 +502,7 @@ Cobb: Sit down.
 Otto: Can't see the path from there.
 Cobb: I'm trying to stitch you up!
 Otto: Stitch standing.
-Cobb: I'm five foot NOTHING.
+Cobb: I can't REACH, Otto.
 Otto: ...I'll get you a box.
 = cobb_nell.2 | Cobb Nell | 1 2 3 | fell:Nell
 Nell: Is it a big needle?
@@ -555,8 +553,93 @@ Amos: Do you want the number, or do you want to sleep?
 Nell: ...The number.
 Amos: None. I checked every tree.
 Nell: How many trees?
-? Tell her -> Amos: Eighty-one. All of them only trees. | bond
-? 'Enough. Sleep.' -> Nell: You're a kind man, Amos. Is it ninety? | first:Nell
+Amos: Eighty-one. All of them only trees.
+#
+# ---------------------------------------------------------------- one of them to the player, who only listens ("you"; he has no lines)
+= quince_you.1 | Quince you | first | first_camp
+Quince: You listen. People mostly back away.
+Quince: I lost a thought. A big one. There was a person in it.
+Quince: If I say it in my sleep, would you write it down?
+= yarrow_you.1 | Yarrow you | first | first_camp
+Yarrow: You're still up. That's my job.
+Yarrow: I had a town once. By a river. I was on watch.
+Yarrow: I closed my eyes for a minute.
+Yarrow: ...Go to bed. One of us should.
+= barnaby_you.1 | Barnaby you | first | first_camp
+Barnaby: Can I tell you something? I used to be frightening.
+Barnaby: People crossed the street. I shouted at a goat once.
+Barnaby: Then one day it was gone. I miss it. Isn't that awful?
+= hester_you.1 | Hester you | first | first_camp
+Hester: You haven't disagreed with me once. I don't like it.
+Hester: I fight for people in court. I've never lost there.
+Hester: At home, once. My sister said 'fine' and shut the door.
+Hester: That's nine years. I've got a very good answer ready.
+= linnet_you.1 | Linnet you | first | first_camp
+Linnet: [sits down next to you. Draws two people.]
+Linnet: That's you. That's me.
+Linnet: I sang the sick well. One night, nothing came out.
+Linnet: [draws a small bird. It's quiet, too.]
+= cobb_you.1 | Cobb you | first | first_camp
+Cobb: Sit. Closer to the light. I want to see your eyes.
+Cobb: You'll live. Sorry. That's how I say hello.
+Cobb: I was nice, once. Then there was a siege. A long one.
+= otto_you.1 | Otto you | first | first_camp
+Otto: Mind if I stand?
+Otto: I had a spot. Fifteen years. I knew every stone.
+Otto: One morning there's fog. And no gate.
+Otto: You've got to stand somewhere.
+= nell_you.1 | Nell you | first | first_camp
+Nell: You should know something. I ran away, once.
+Nell: Everyone else stayed. I just... my feet went.
+Nell: So when I'm in front of you, I'm not being brave.
+Nell: I just can't see the way out from there.
+= kit_you.1 | Kit you | first | first_camp
+Kit: I've never stayed anywhere two nights! Have you?
+Kit: I get lost, and then I'm somewhere else! It's great!
+Kit: ...I'd like to get somewhere on purpose. Once.
+= amos_you.1 | Amos you | first | first_camp
+Amos: My brother's a sailor. 'Three years,' he said.
+Amos: I cut a notch a day. Then I was ill, and I lost count.
+Amos: So I don't know if he's late. That's the worst of it.
+= quince_you.2 | Quince you | 1 2 3 | twenty:Quince
+Quince: I remembered something today! Flour.
+Quince: Not what about it. Only flour. On somebody's hands.
+Quince: It's the best thing I've got. Don't let me lose it.
+= yarrow_you.2 | Yarrow you | 1 2 3 | saved:Yarrow
+Yarrow: I used to read the stars for people.
+Yarrow: I looked up yours last night. Don't ask.
+Yarrow: ...Fine. It says you snore.
+= barnaby_you.2 | Barnaby you | 1 2 3 | fell:Barnaby
+Barnaby: Something hit me today, and I said thank you.
+Barnaby: If I ever do get angry, would you stay?
+Barnaby: You don't have to say. Thank you.
+= hester_you.2 | Hester you | 1 2 3 | fell:Hester
+Hester: What if she's forgotten what it was about?
+Hester: Don't nod at me. Say something.
+Hester: ...You're right. I'd still go.
+= linnet_you.2 | Linnet you | 1 2 3 | saved:Linnet
+Linnet: Want to hear it?
+Linnet: [taps the song on the slate with her chalk]
+Linnet: That's all there is. So far.
+= cobb_you.2 | Cobb you | 1 2 3 | lost_once
+Cobb: You got hit today. More than once. I noticed.
+Cobb: I can sew anything. I'd rather not sew you.
+Cobb: There. That was me being nice. How was it?
+= otto_you.2 | Otto you | 1 2 3 | mini
+Otto: I've been standing here. Next to you lot.
+Otto: It's a good spot.
+Otto: That's all.
+= nell_you.2 | Nell you | 1 2 3 | boss
+Nell: I didn't run today. Did you see?
+Nell: My feet wanted to. I told them no.
+Nell: Don't make a big thing of it. ...A small thing is fine.
+= kit_you.2 | Kit you | 1 2 3 | elite
+Kit: I know where we are! No, really! I looked!
+Kit: We're here. With the fire. That's enough map for me.
+= amos_you.2 | Amos you | 1 2 3 | saved:Amos
+Amos: How many nights is it now?
+Amos: I stopped counting them. I only noticed today.
+Amos: That hasn't happened since he left.
 #
 # ---------------------------------------------------------------- three at the fire
 = three_song | Linnet Barnaby Amos | 1 2 3 | boss
@@ -593,7 +676,7 @@ Nell: Sorry. Me too. Sorry.
 Hester: That's three hands from two people! That's CHEATING!
 #
 # ---------------------------------------------------------------- the keeper at your fire ("you" is the player's own hero)
-= tally_sit | Tally | 1 | first_run first_camp
+= tally_sit | Tally | 1 | first_run
 Tally: Don't get up. I'm only here for the die.
 Tally: ...That's a good fire. I don't get many.
 ? Sit down, then -> Tally: Nobody's said that in years. Keep the die. | jar
@@ -609,7 +692,7 @@ Tally: One lot stopped at the second gate and went home.
 Tally: Their fire's still there. I keep it lit.
 ? Ask about them -> Tally: They were funny. You're nearly as funny. | bond_all
 ? Offer him bread -> Tally: I've bread. ...Go on, then. | jar
-= tally_ring | Tally | 1 2 3 | wins>=1
+= tally_ring | Tally | 1 2 3 | wins>=1 asks
 Tally: I brought you this. It's a ring. It isn't yours.
 Tally: I just thought somebody ought to wear it.
 ? Take the ring -> Tally: It's lucky. It isn't. It might be. | flip:you
@@ -641,7 +724,7 @@ Tally: ...Ah. Somebody carry her. Quietly.
 Tally: Your temper. Careful. It's been shaking the shelf.
 Barnaby: HOW DARE YOU! ...Oh. Oh, that's wonderful.
 Tally: Better?
-Barnaby: Much. Might I put the lid back on? I'll keep it for war.
+Barnaby: Much. Can I put the lid back on? I'll save it.
 = found_hester | Hester Tally | end | a folded note
 Tally: The last word. You wanted it.
 Hester: I've waited nine years to say this to her.

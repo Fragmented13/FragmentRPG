@@ -19,7 +19,8 @@ import java.util.Map;
 
 /**
  * What the story says (rpg/story.json, written by tools/story_rpg.py): the keeper's lines by what they answer, the ten
- * heroes with a line of their own and their barks, and how often each may be said. {@link Voice} is who says them.
+ * heroes with a line of their own and their barks, how often each may be said, and the talks at the fire. {@link Voice} is
+ * who says them.
  */
 public final class Story {
     public static final String FILE = "rpg/story.json";
@@ -84,8 +85,21 @@ public final class Story {
     /** One of the ten: their class, pronoun, what they lost, the line that says who they are, their colour, their barks by what they answer. */
     public record Hero(String name, String cls, String pronoun, String lost, String line, String colour, Map<String, List<Line>> barks) { }
 
-    /** The numbers of the speaker: rpg/story.json "voice". Times in ms. */
-    public record Pace(int quiet, int soon, int read, int letter, int idle, int cardMs, Map<String, int[]> fight) { }
+    /** One line of a talk: who says it, and what. */
+    public record Speech(String who, String text) { }
+
+    /**
+     * A talk at the fire. who: the heroes it is between (the keeper's name for one of his); first: the one two strangers have; end: the one at
+     * the shelf; acts: the lands it may come in (none: any); likes: what of the day makes it likelier ("fell:Hester"); ifThere: said besides if
+     * that third hero sits there too.
+     */
+    public record Talk(String id, List<String> who, boolean first, boolean end, List<Integer> acts, List<String> likes, List<Speech> lines, List<Speech> ifThere) { }
+
+    /**
+     * The numbers of the speaker: rpg/story.json "voice". Times in ms. speaker: from the start of one line to the start of the next by the same
+     * one, at least; quiet: after any line; soon: before one that must be said.
+     */
+    public record Pace(int speaker, int quiet, int soon, int read, int letter, int idle, Map<String, int[]> fight) { }
 
     public final Pace pace;
     /** The keeper's name, the one he has once it is found, his colour. */
@@ -93,6 +107,7 @@ public final class Story {
     private final Map<String, Lines> told = new LinkedHashMap<>();
     private final Map<String, Rule> barks = new LinkedHashMap<>();
     private final Map<String, Hero> heroes = new LinkedHashMap<>();
+    private final List<Talk> talks = new ArrayList<>();
 
     Story(JsonObject o) {
         JsonObject v = o.getAsJsonObject("voice");
@@ -101,8 +116,7 @@ public final class Story {
             JsonArray a = e.getValue().getAsJsonArray();
             fight.put(e.getKey(), new int[]{a.get(0).getAsInt(), a.get(1).getAsInt()});
         }
-        pace = new Pace(v.get("quiet").getAsInt(), v.get("soon").getAsInt(), v.get("read").getAsInt(), v.get("letter").getAsInt(), v.get("idle").getAsInt(),
-                v.get("card").getAsInt(), fight);
+        pace = new Pace(v.get("speaker").getAsInt(), v.get("quiet").getAsInt(), v.get("soon").getAsInt(), v.get("read").getAsInt(), v.get("letter").getAsInt(), v.get("idle").getAsInt(), fight);
         JsonObject k = o.getAsJsonObject("keeper");
         keeper = k.get("name").getAsString();
         found = k.get("found").getAsString();
@@ -119,6 +133,24 @@ public final class Story {
             heroes.put(e.getKey(), new Hero(e.getKey(), h.get("cls").getAsString(), h.get("pronoun").getAsString(), h.get("lost").getAsString(),
                     h.get("line").getAsString(), h.get("colour").getAsString(), Collections.unmodifiableMap(by)));
         }
+        for (JsonElement e : o.getAsJsonArray("talks")) {
+            JsonObject t = e.getAsJsonObject();
+            List<Integer> acts = new ArrayList<>();
+            if (t.has("acts")) for (JsonElement a : t.getAsJsonArray("acts")) acts.add(a.getAsInt());
+            talks.add(new Talk(t.get("id").getAsString(), words(t, "who"), t.has("first"), t.has("end"), List.copyOf(acts), words(t, "likes"), speeches(t, "lines"), speeches(t, "if_there")));
+        }
+    }
+
+    private static List<String> words(JsonObject o, String key) {
+        List<String> out = new ArrayList<>();
+        if (o.has(key)) for (JsonElement e : o.getAsJsonArray(key)) out.add(e.getAsString());
+        return List.copyOf(out);
+    }
+
+    private static List<Speech> speeches(JsonObject o, String key) {
+        List<Speech> out = new ArrayList<>();
+        if (o.has(key)) for (JsonElement e : o.getAsJsonArray(key)) out.add(new Speech(e.getAsJsonArray().get(0).getAsString(), e.getAsJsonArray().get(1).getAsString()));
+        return List.copyOf(out);
     }
 
     private static Rule rule(JsonArray a) {
@@ -177,5 +209,9 @@ public final class Story {
 
     public Collection<Hero> heroes() {
         return Collections.unmodifiableCollection(heroes.values());
+    }
+
+    public List<Talk> talks() {
+        return Collections.unmodifiableList(talks);
     }
 }

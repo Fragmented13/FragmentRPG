@@ -41,12 +41,10 @@ import dev.fragment.rpg.rules.Unit;
  * word), count, off, on {@link #unit} ({@link Wear}). A keyword and a shield need none: their PLATE cues put them on.
  * <li>MOTE: fly (a look of motes.json in {@link #text}, so many of it in {@link #to}, from {@link #unit} to {@link #other}, each in
  * {@link #lasts} ms, 0 for its own time) ({@link Motes}).
- * <li>SAY: keeper, bark (by {@link #unit}), hush: a line of the story ({@link Voice}): the words in {@link #text}, whose in
- * {@link #word}, for {@link #lasts}. It lies over the fight and never makes it longer.
  * </ul>
  */
 public final class Cue {
-    public enum Kind { CAMERA, CLIP, MOVE, EFFECT, TINT, SOUND, NUMBER, HOLD, MARK, PLATE, PANEL, GROUND, WORN, MOTE, SAY }
+    public enum Kind { CAMERA, CLIP, MOVE, EFFECT, TINT, SOUND, NUMBER, HOLD, MARK, PLATE, PANEL, GROUND, WORN, MOTE }
 
     /** Milliseconds from the start of the segment. */
     public final int at;
