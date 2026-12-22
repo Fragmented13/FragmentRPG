@@ -1674,6 +1674,7 @@ final class Battle {
         for (Cue c : schedule.due(scene.end() - 1)) if (!c.scene) play(c, now);
         SceneCue.cut(this);
         segmentStart = now - scene.end();
+        desk.cut(scene.end());
         Voices.skips(this, scene.end() - t);        // voice
         shown(scene);
         plugin.info("fight %s: %s cut short after %d ms", Long.toHexString(startedAt), scene.name, t - scene.start);
@@ -1710,6 +1711,7 @@ final class Battle {
         schedule = new CueSchedule(seg);
         if (take == null) Voices.plays(this, seg, at);      // voice
         segmentStart = at;
+        desk.begins(seg);
         segments++;
         state = State.PLAYING;
         if (marksEye != null && hud != null) {      // the moves play: nothing stands over the bodies any more

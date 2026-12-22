@@ -1396,7 +1396,7 @@ final class Checks {
         if (!look.bare(h.element())) TintCue.tint(r.store(), unit, h.element(), h.actions().tint / 1000f);
         if (cam != null) cam.shake(w.jolt(), look.camera().get("jolt").getAsDouble() * look.angleScale(), BattleCamera.beats(w.shake()));
         String base = look.landSound(h.own().id()) != null ? look.landSound(h.own().id()) : look.sound("hit", h.element());
-        if (base != null) SoundCue.sound(r.player, base, look.volume("hit"), 1f);
+        if (base != null) SoundCue.sound(r.player, base, look.ours() ? look.book().role(base, "hit", 1f).volume() : look.volume("hit"), 1f);
         if (w != h.actions().light) layer(r, look, "hit-heavy");
         if (w == h.actions().crit) layer(r, look, "hit-crit");
         if (w == h.actions().kill) layer(r, look, "hit-kill");
@@ -1675,8 +1675,7 @@ final class Checks {
 
     /** One of the layers under a hit's sound, at its own volume. */
     private static void layer(Run r, Look look, String role) {
-        String id = look.sound(role, null);
-        if (id != null) SoundCue.sound(r.player, id, look.volume(role), 1f);
+        SoundCue.role(r.player, look, role, null, 1f);
     }
 
     static void label(Run r, Ref<EntityStore> ref, String text) {

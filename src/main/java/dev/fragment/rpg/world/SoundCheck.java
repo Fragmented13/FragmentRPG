@@ -125,7 +125,7 @@ final class SoundCheck {
         Player p = store.getComponent(ref, Player.getComponentType());
         if (p == null) return "Could not find you as a player.";
         Kit kit = RpgPlugin.get().kit();
-        BattleHud hud = new BattleHud(r.player, kit);
+        BattleHud hud = new BattleHud(r.player, kit, false);
         r.hud = Checks.CheckHud.battle(p, r.player, hud);
         long t = 600;
         int n = 0;
@@ -138,7 +138,7 @@ final class SoundCheck {
                 long at = t;
                 r.at(at, () -> {
                     UICommandBuilder cmd = new UICommandBuilder();
-                    BattleHud.ribbon(cmd, kit, l.name(), l.what().length() > BattleHud.RIBBON_DIE ? l.what().substring(0, BattleHud.RIBBON_DIE) : l.what());
+                    BattleHud.ribbon(cmd, kit, null, l.name(), l.what());
                     hud.send(cmd);
                     Checks.log(24, "%d %s: %s (%s)", no, l.name(), l.what(), l.parts());
                 });

@@ -73,8 +73,34 @@
  },
  "seconds": {"gather": 0.6, "travel": 0.5, "ground": 1.0, "stay-unit": 1.4, "stay-ground": 1.6, "ring": 1.2, "target": 0.6, "shield": 0.8},
 
+ "soundsBefore": {
+  "about": "The game's own sounds, one for a role, as every build played them until Dec 22, 2026. They are heard again where sounds.ours is false, and by themselves where the server has not taken our events in.",
+  "windup":   {"fire": "SFX_Staff_Flame_Consume_Charge_1", "ice": "SFX_Ice_Item_Swing", "plain": "SFX_Battleaxe_T1_Raise", "arcane": "SFX_Skeleton_Mage_Spellbook_Charge", "earth": "SFX_Bear_Voidtaken_Cone_Slam_Windup", "wind": "SFX_Ability_Wind_Strike_Imbue", "light": "SFX_Deployable_Totem_Heal_Spawn"},
+  "travel":   {"fire": "SFX_Staff_Flame_Fireball_Launch", "ice": "SFX_Ice_Item_Swing", "plain": "SFX_Goblin_Feastmaster_Whoosh_Quick", "arcane": "SFX_Goblin_Feastmaster_Whoosh_Quick", "wind": "SFX_Ability_Wind_Strike_Slash", "earth": "SFX_Goblin_Feastmaster_Slam_Whoosh"},
+  "hit":      {"fire": "SFX_Staff_Flame_Fireball_Impact", "ice": "SFX_Ice_Hit", "plain": "SFX_Mace_T1_Impact", "arcane": "SFX_Skeleton_Mage_Spellbook_Impact", "earth": "SFX_Battleaxe_T1_Impact", "wind": "SFX_Ability_Wind_Strike_Slash", "light": "SFX_Deployable_Totem_Heal_Spawn"},
+  "spin":     "SFX_Goblin_Feastmaster_Whoosh_Quick",
+  "miss":     "SFX_Fireball_Miss",
+  "keyword":  {"burn": "SFX_Flame_Ignite", "chill": "SFX_Ice_Build", "buffet": "SFX_Ability_Wind_Strike_Slash", "stagger": "SFX_Mace_T2_Signature_Impact"},
+  "burn":     "SFX_Flame_Ignite",
+  "guard":    "SFX_Mace_T1_Block_Impact",
+  "sip":      "SFX_Health_Potion_High_Drink",
+  "turn":     "SFX_Discovery_Z1_Short",
+  "won":      "SFX_Discovery_Z2_Medium",
+  "lost":     "SFX_Skeleton_Despawn_1",
+  "announce": "SFX_Trork_Exertion",
+  "stagger":  "SFX_Mace_T2_Signature_Impact",
+  "lands":    {"about": "The sound of a hit that lands as a prop, in place of its element's: claws slash and a bite snaps (until 0.1.21 both were the plain blow's mace). Each was read in Assets.zip on Dec 5 and measured: the slash is bright (its weight round 5 kHz), the bite a wolf's own snap of half a second. Since 0.1.27 a blade's slash sounds as the Trork's battleaxe does in the game (its item, Weapon_Battleaxe_Stone_Trork, names SFX_Battleaxe_T2_Impact: a third of a second, heavy below 200 Hz and above 2 kHz) and an arrow's hit as a fully drawn arrow's (SFX_Arrow_FullCharge_Hit: a snap of a tenth of a second, the loudest of the game's three arrow hits); both read in Assets.zip on Dec 6 and measured, neither heard. The fire burst and the arcane hit keep their elements' sounds.",
+               "Rpg_Prop_Claw_Swipe": "SFX_Daggers_T1_Slash_Impact", "Rpg_Prop_Bite": "SFX_Emberwulf_Attack_Bite",
+               "Rpg_Prop_Blade_Slash": "SFX_Battleaxe_T2_Impact", "Rpg_Prop_Arrow_Hit": "SFX_Arrow_FullCharge_Hit"},
+  "hit-heavy": "SFX_T1_Impact_Blunt",
+  "hit-crit":  "SFX_Ability_Charged_Shot_Crack",
+  "hit-kill":  "SFX_Ability_Ground_Slam_Impact",
+  "volume":   {"about": "How loud a role's sound plays (1: as authored). The three layers under a hit's own sound, by its weight (actions.json weights): a low thud from a heavy hit up (four fifths of its energy under 200 Hz), a sharp crack on a critical (loudest in its first 20 ms), a deep boom on a kill.",
+               "hit-heavy": 0.7, "hit-crit": 0.85, "hit-kill": 0.6}
+ },
  "sounds": {
-  "about": "What is heard (Dec 21, 2026). An SFX_Rpg_ event is ours: tools/sfx_rpg.py makes the files and the events, and rpg/sounds.json lists each with its loudness; every other name is one of Hytale's own events, read in Assets.zip 0.8.3 (LookTest lists them). A hit is put together while the fight runs (world/SoundBook): the thing it lands with (weapons, or elements for a spell), the weight under it (layers), what was hit (stuffs), and a critical's ring or a kill's boom over it, all mixed to one loudness by how the blow came out (mix); the swing before it is started so that it is loudest just before the contact. What strikes and what is hit is looked up by the person's name (heroes.json), then the unit's, then by a word in the unit's name (kinds), then '*'. The roles below that (windup to announce) are what a cue plays when nothing better is known, by its element or keyword.",
+  "ours": true,
+  "about": "What is heard (Dec 22, 2026). ours: false plays the table before this one instead, the game's own sounds as until then. An SFX_Rpg_ event is ours: tools/sfx_rpg.py makes the files and the events, and rpg/sounds.json lists each with its loudness; every other name is one of Hytale's own events, read in Assets.zip 0.8.3 (LookTest lists them). A hit is put together while the fight runs (world/SoundBook): the thing it lands with (weapons, or elements for a spell), the weight under it (layers), what was hit (stuffs), and a critical's ring or a kill's boom over it, all mixed to one loudness by how the blow came out (mix); the swing before it is started so that it is loudest just before the contact. What strikes and what is hit is looked up by the person's name (heroes.json), then the unit's, then by a word in the unit's name (kinds), then '*'. The roles below that (windup to announce) are what a cue plays when nothing better is known, by its element or keyword.",
   "units": {
    "Mage":   {"weapon": "spell", "stuff": "hide"},
    "Healer": {"weapon": "spell", "stuff": "hide"},
@@ -130,15 +156,28 @@
              "stone": "SFX_Rpg_Stuff_Stone", "wood": "SFX_Rpg_Stuff_Wood", "shell": "SFX_Rpg_Stuff_Shell", "ice": "SFX_Rpg_Stuff_Ice"},
   "layers": {"light": "SFX_Rpg_Body_Light", "heavy": "SFX_Rpg_Body_Heavy", "crit": "SFX_Rpg_Crit", "kill": "SFX_Rpg_Kill", "shield": "SFX_Rpg_Shield_Hit", "miss": "SFX_Rpg_Miss", "run": "SFX_Rpg_Run_Light", "runLarge": "SFX_Rpg_Run_Heavy", "down": "SFX_Rpg_Down"},
   "mix": {
-   "about": "How loud, in LUFS as played (the loudest 0.4 s, before the player's own sliders; the game's own weapons play between -31 and -20). A hit's parts are brought to one sum by how it came out, two apart from step to step, so a dull result is never louder than a strong one; share: how much of that sum each part has. early: ms before the contact that a swing is loudest.",
+   "about": "How loud, in LUFS as played (the loudest 0.4 s, before the player's own sliders; the game's own weapons play between -31 and -20). A hit's parts are brought to one sum by how it came out, two apart from step to step, so a dull result is never louder than a strong one; share: how much of that sum each part has. early: ms before the contact that a swing is loudest. loud: from here on a sound counts as loud, and no more than three such begin within a tenth of a second (world/SoundSheet turns the rest down to under).",
    "graze": -28, "light": -26, "heavy": -24, "crit": -22, "kill": -20,
    "miss": -31, "swing": -32, "swingHeavy": -30, "loose": -30, "run": -35, "down": -30,
    "early": 25,
+   "loud": -27, "under": -31,
    "share": {"contact": 0.45, "weight": 0.30, "stuff": 0.25, "crit": 0.40, "kill": 0.50},
-   "roles": {"about": "The level of a role that one of the game's own events plays; ours have their own.", "sip": -30, "power": -31},
-   "voices": {"about": "A creature's own voice (clips.json sounds), by the beat it cries out on.", "windup": -28, "attack": -27, "hurt": -29, "down": -26, "*": -28}
+   "roles": {"about": "The level of a role that plays by itself where its event is not written at it: one of the game's own, or a part of a hit without its blow.", "sip": -30, "power": -31,
+             "hit": -26, "miss": -31, "hit-heavy": -27, "hit-crit": -25, "hit-kill": -24, "fall": -28},
+   "voices": {"about": "A creature's own voice (clips.json sounds), by the beat it cries out on.", "windup": -28, "attack": -27, "hurt": -29, "down": -26, "*": -28},
+   "scenes": {"about": "What a scene or a trick names itself (moments.json, tricks.json), by what it is there for.", "voice": -21, "horn": -23, "step": -24, "blow": -20, "crack": -25, "trick": -27, "enters": -21, "told": -24, "half": -21, "falls": -20, "*": -25}
   },
-  "die": {"roll": "SFX_Rpg_Die_Roll", "land": "SFX_Rpg_Die_Land", "flip": "SFX_Rpg_Die_Flip", "twenty": "SFX_Rpg_Die_Twenty", "twentyFoe": "SFX_Rpg_Die_Twenty_Foe", "one": "SFX_Rpg_Die_One"},
+  "die": {"roll": "SFX_Rpg_Die_Roll", "land": "SFX_Rpg_Die_Land", "flip": "SFX_Rpg_Die_Flip", "twenty": "SFX_Rpg_Die_Twenty", "twentyFoe": "SFX_Rpg_Die_Twenty_Foe", "one": "SFX_Rpg_Die_One",
+          "pair": "SFX_Rpg_Die_Pair", "wins": "SFX_Rpg_Die_Wins", "fails": "SFX_Rpg_Die_Fails", "waits": "SFX_Rpg_Die_Waits", "taken": "SFX_Rpg_Die_Taken", "faces": "SFX_Rpg_Die_Flip"},
+  "forms": {
+   "about": "What an evolution is heard as where what it does is its own: the word its row names (tools/forms_rpg.py, sound), and the event that says it. Its blows, its states and its dice sound as everybody's do.",
+   "fuse": "SFX_Rpg_Form_Fuse", "burst": "SFX_Rpg_Form_Burst", "sky": "SFX_Rpg_Form_Sky", "hole": "SFX_Rpg_Form_Hole", "swallow": "SFX_Rpg_Form_Swallow",
+   "hawk": "SFX_Rpg_Form_Hawk", "ember wolf": "SFX_Rpg_Form_Ember_Wolf", "ice up": "SFX_Rpg_Form_Ice_Up", "ice down": "SFX_Rpg_Form_Ice_Down",
+   "wall up": "SFX_Rpg_Form_Wall_Up", "wall down": "SFX_Rpg_Form_Wall_Down", "giant": "SFX_Rpg_Form_Giant", "float": "SFX_Rpg_Form_Float", "dark": "SFX_Rpg_Form_Dark",
+   "banner": "SFX_Rpg_Form_Banner", "great die": "SFX_Rpg_Form_Great_Die", "thunder": "SFX_Rpg_Form_Thunder", "rope": "SFX_Rpg_Form_Rope", "rain": "SFX_Rpg_Form_Rain",
+   "sun": "SFX_Rpg_Form_Sun", "shield flies": "SFX_Rpg_Form_Shield_Flies", "spin": "SFX_Rpg_Form_Spin", "undo": "SFX_Rpg_Form_Undo", "leap": "SFX_Rpg_Form_Leap",
+   "firefly": "SFX_Rpg_Form_Firefly", "coin": "SFX_Rpg_Coin"
+  },
   "seats": {"about": "How far up the turn's note goes for the seat whose turn it is, in semitones: D, F, G, A, the notes the music has too.", "steps": [0, 3, 5, 7]},
 
   "hit":      {"about": "A landing by itself, where no blow is known: the checks play these.", "plain": "SFX_Rpg_Hit_Thud_Light", "fire": "SFX_Rpg_Fire_Land_Light", "ice": "SFX_Rpg_Ice_Land_Light", "arcane": "SFX_Rpg_Arcane_Land_Light",

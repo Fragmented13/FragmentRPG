@@ -122,6 +122,27 @@ final class Look {
 
     private SoundBook book;
 
+    /** Whether the sounds of ours are played (look.json, sounds.ours): false is one word that brings back what was heard until Dec 22, 2026. */
+    boolean ours() {
+        return ours == null ? ours = ourSounds().get("ours").getAsBoolean() : ours;
+    }
+
+    private Boolean ours;
+
+    /** The server has not taken our events in: the game's own are played as before. */
+    void before() {
+        ours = false;
+    }
+
+    JsonObject ourSounds() {
+        return look.getAsJsonObject("sounds");
+    }
+
+    /** The table of sounds that holds now: ours, or the one from before them. */
+    private JsonObject sounds() {
+        return ours() ? ourSounds() : look.getAsJsonObject("soundsBefore");
+    }
+
     static JsonObject json(String file) {
         return read(file);
     }
@@ -401,21 +422,21 @@ final class Look {
 
     /** The sound of a hit that lands as this system or prop (look.json sounds.lands); null: its element's. */
     String landSound(String landing) {
-        JsonObject snd = look.getAsJsonObject("sounds");
+        JsonObject snd = sounds();
         JsonObject by = snd.has("lands") ? snd.getAsJsonObject("lands") : null;
         return by != null && landing != null && !landing.equals("about") && by.has(landing) ? by.get(landing).getAsString() : null;
     }
 
     /** How loud a role's sound plays, 1 as authored (look.json sounds.volume). */
     float volume(String role) {
-        JsonObject snd = look.getAsJsonObject("sounds");
+        JsonObject snd = sounds();
         JsonObject by = snd.has("volume") ? snd.getAsJsonObject("volume") : null;
         return by != null && role != null && !role.equals("about") && by.has(role) ? by.get(role).getAsFloat() : 1f;
     }
 
     /** A sound for a cue's role, by element or keyword; null for none. */
     String sound(String role, String key) {
-        JsonObject snd = look.getAsJsonObject("sounds");
+        JsonObject snd = sounds();
         if (role.equals("lands") || role.equals("volume") || !snd.has(role)) return null;
         JsonElement e = snd.get(role);
         if (e.isJsonPrimitive()) return e.getAsString();

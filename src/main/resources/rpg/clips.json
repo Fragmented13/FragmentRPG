@@ -41,7 +41,7 @@
                         "clips": {"windup": "Enraged", "attack": "Trork_Axe:SwingDownLeft", "cast": "Roar", "enters": "Trork_Axe:SwingDown", "glares": "Growl", "rages": "Enraged", "hail": "Cheer", "hurt": ["Rpg_Trork:Hurt1", "Rpg_Trork:Hurt2"], "hurt-heavy": ["Rpg_Trork:HurtHeavy1", "Rpg_Trork:HurtHeavy2"], "hurt-burn": "HurtBurn", "dazed": "HurtFall", "down": "Death", "spawn": "Spawn", "told": "Taunt", "break": "KnockedoutLaydown", "broken": "Knockedout", "rise": "KnockedoutWake"},
                         "moves": {"Crush": {"windup": "Growl", "attack": "Trork_Axe:SwingDown"}, "Sweep": {"attack": "Trork_Battleaxe:Whirlwind"}, "Howl": {"release": "Roar"}, "Earthsplitter": {"windup": "Taunt", "attack": "Trork_Axe:SwingDown"},
                                   "Stays Down": {"cast": "Knockedout"}, "Rises": {"cast": "KnockedoutWake"}},
-                        "sounds": {"windup": "SFX_Trork_Chieftain_Alerted", "hurt": "SFX_Trork_Chieftain_Hurt", "down": "SFX_Trork_Chieftain_Death"}},
+                        "sounds": {"windup": "SFX_Trork_Chieftain_Alerted", "hurt": "SFX_Trork_Hurt_02", "down": "SFX_Trork_Chieftain_Death"}},
   "Owl": {"role": "Owl_Brown", "box": [0.27, 0.28, 0.48, 0.92],
                         "clips": {"windup": "FlyIdle", "attack": "Alerted", "cast": "FlyIdle", "release": "Alerted", "hurt": ["Hurt", "HurtFly"], "hurt-heavy": "HurtFly", "dazed": "HurtFly", "down": "Death", "lie": "Sleep", "spawn": "Spawn"},
                         "downMs": 500},

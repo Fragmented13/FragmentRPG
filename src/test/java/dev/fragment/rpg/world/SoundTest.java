@@ -179,27 +179,128 @@ class SoundTest {
 
     // ---- the names
 
-    /** Every sound the fight's data names is there, ours or the game's, and none of them goes round for ever: no packet stops one. */
+    /** What a sound of ours may last, ms, by its group in the list: longer, and it lies over what comes after it. */
+    private static final Map<String, Integer> LASTS = Map.of("hits", 1000, "die", 1400, "interface", 1000, "spells", 1800, "status", 1300, "shields", 1700,
+            "moments", 4800, "evolutions", 2700, "cards", 1600, "camp", 3500);
+    /** What a creature's cry may last, by the beat it cries out on: the next one may be hurt a second later, and one falls once. */
+    private static final Map<String, Integer> CRIES = Map.of("windup", 3000, "attack", 2200, "hurt", 1300, "down", 3500);
+    /** What any other sound may last that a file or the code names. */
+    private static final int ANY = 5700;
+
+    /**
+     * Every sound any file of the plugin or its code names is there, ours or the game's; it was measured; it does not go round
+     * for ever, for no packet stops one (one that did plagued every fight with an archer until 0.5.7); and it is over in the time
+     * its use allows.
+     */
     @Test
-    void everySoundTheFightNamesIsThereAndEnds() throws IOException {
+    void everySoundThePluginNamesIsThereEndsAndEndsInTime() throws IOException {
         JsonObject ours = LIST.getAsJsonObject("events"), game = GAME.getAsJsonObject("events");
         assertEquals(1576, game.size(), "every sound event of 0.8.3");
-        int n = 0;
-        for (String file : new String[]{"look.json", "clips.json", "heroes.json", "props.json"}) {
-            Matcher m = Pattern.compile("\"(SFX_[A-Za-z0-9_]+)\"").matcher(Files.readString(Path.of("src/main/resources/rpg", file)));
-            while (m.find()) {
-                String id = m.group(1);
-                n++;
-                if (id.startsWith("SFX_Rpg_")) {
-                    assertTrue(ours.has(id), file + " names " + id + ", which tools/sfx_rpg.py does not make");
-                    continue;
+        Map<String, Set<String>> named = new TreeMap<>();
+        for (Path top : List.of(Path.of("src/main/resources/rpg"), Path.of("src/main/java"))) {
+            try (var all = Files.walk(top)) {
+                for (Path p : all.filter(Files::isRegularFile).toList()) {
+                    if (p.endsWith("sounds.json") || !p.toString().endsWith(".json") && !p.toString().endsWith(".java")) continue;
+                    Matcher m = Pattern.compile("\"(SFX_[A-Za-z0-9_]+)\"").matcher(Files.readString(p));
+                    while (m.find()) if (!m.group(1).endsWith("_")) named.computeIfAbsent(m.group(1), k -> new TreeSet<>()).add(p.getFileName().toString());
                 }
-                assertTrue(game.has(id), file + " names " + id + ", which the game does not have");
-                assertEquals(0, game.getAsJsonArray(id).get(4).getAsInt(), file + " names " + id + ", which goes round for ever");
             }
         }
-        assertTrue(n > 60, n + " names");
+        assertTrue(named.size() > 200, named.size() + " names");
+        List<String> bad = new ArrayList<>();
+        named.forEach((id, where) -> {
+            if (id.startsWith("SFX_Rpg_")) {
+                if (!ours.has(id)) bad.add(where + " " + id + ": tools/sfx_rpg.py does not make it");
+            } else if (!game.has(id)) bad.add(where + " " + id + ": the game has no such sound");
+            else {
+                JsonArray g = game.getAsJsonArray(id);
+                if (g.get(4).getAsInt() != 0) bad.add(where + " " + id + ": goes round for ever");
+                else if (g.get(0).isJsonNull() || g.get(3).isJsonNull()) bad.add(where + " " + id + ": nobody measured it");
+                else if (g.get(3).getAsInt() > ANY) bad.add(where + " " + id + ": " + g.get(3) + " ms long");
+                else if (!LIST.getAsJsonObject("borrowed").has(id)) bad.add(where + " " + id + ": not in the list (python3 tools/sfx_rpg.py events)");
+            }
+        });
+        for (Map.Entry<String, JsonElement> e : ours.entrySet()) {
+            JsonObject o = e.getValue().getAsJsonObject();
+            Integer most = LASTS.get(o.get("group").getAsString());
+            if (most == null || o.get("ms").getAsInt() > most) bad.add(e.getKey() + ": " + o.get("ms") + " ms in the group " + o.get("group") + ", which has " + most);
+        }
+        for (String file : List.of("clips.json", "heroes.json")) cries(Look.json("rpg/" + file), file, bad);
+        JsonObject moments = Look.json("rpg/moments.json"), scenes = moments.getAsJsonObject("scenes");
+        List<JsonObject> tables = new ArrayList<>(List.of(moments.getAsJsonObject("sounds")));
+        for (Map.Entry<String, JsonElement> e : moments.getAsJsonObject("bosses").entrySet())
+            if (e.getValue().isJsonObject() && e.getValue().getAsJsonObject().has("sounds")) tables.add(e.getValue().getAsJsonObject().getAsJsonObject("sounds"));
+        for (Map.Entry<String, JsonElement> e : scenes.entrySet()) {
+            if (!e.getValue().isJsonObject()) continue;
+            int length = e.getValue().getAsJsonObject().get("length").getAsInt();
+            for (JsonElement x : e.getValue().getAsJsonObject().getAsJsonArray("beats")) {
+                JsonObject b = x.getAsJsonObject();
+                if (!b.get("do").getAsString().equals("sound")) continue;
+                for (JsonObject t : tables) {
+                    if (!t.has(b.get("as").getAsString())) continue;
+                    SoundBook.Known k = BOOK.known(t.get(b.get("as").getAsString()).getAsString());
+                    if (b.get("at").getAsInt() + k.ms() > length + SCENE_TAIL) bad.add(e.getKey() + ": its " + b.get("as") + " goes on " + (b.get("at").getAsInt() + k.ms() - length) + " ms after it");
+                }
+            }
+        }
+        assertEquals(List.of(), bad);
         assertEquals(1, game.getAsJsonArray("SFX_Skeleton_Alerted").get(4).getAsInt(), "the archer's endless wind-up of 0.5.7 is known for what it is");
+    }
+
+    /** How long a scene's sound may ring on into the fight after it, ms. */
+    private static final int SCENE_TAIL = 2600;
+
+    private static void cries(JsonElement e, String where, List<String> bad) {
+        if (e.isJsonArray()) for (JsonElement x : e.getAsJsonArray()) cries(x, where, bad);
+        if (!e.isJsonObject()) return;
+        for (Map.Entry<String, JsonElement> x : e.getAsJsonObject().entrySet()) {
+            if (x.getKey().equals("sounds") && x.getValue().isJsonObject()) {
+                for (Map.Entry<String, JsonElement> s : x.getValue().getAsJsonObject().entrySet()) {
+                    SoundBook.Known k = BOOK.known(s.getValue().getAsString());
+                    int most = CRIES.getOrDefault(s.getKey(), 3500);
+                    if (k == null || k.ms() > most) bad.add(where + " " + s + ": " + (k == null ? "in no list" : k.ms() + " ms, a " + s.getKey() + " has " + most));
+                }
+            } else cries(x.getValue(), where + "/" + x.getKey(), bad);
+        }
+    }
+
+    /** One word of look.json brings back what was heard before; so does a server that has not taken our events in. */
+    @Test
+    void oneSwitchBringsTheSoundsOfBeforeBack() {
+        assertTrue(LOOK.ours(), "look.json, sounds.ours");
+        assertEquals("SFX_Rpg_Fire_Land_Light", LOOK.sound("hit", "fire"));
+        Look before = Look.load();
+        before.look.getAsJsonObject("sounds").addProperty("ours", false);
+        assertFalse(before.ours());
+        Look refused = Look.load();
+        refused.before();
+        for (Look l : List.of(before, refused)) {
+            assertEquals("SFX_Staff_Flame_Fireball_Impact", l.sound("hit", "fire"));
+            assertEquals("SFX_Mace_T1_Impact", l.sound("hit", "plain"));
+            assertEquals("SFX_Fireball_Miss", l.sound("miss", null));
+            assertEquals("SFX_Daggers_T1_Slash_Impact", l.landSound("Rpg_Prop_Claw_Swipe"));
+            assertEquals(0.7f, l.volume("hit-heavy"));
+            assertNull(l.sound("hole", null), "an evolution's own word was silent before");
+        }
+        for (Map.Entry<String, JsonElement> e : LOOK.look.getAsJsonObject("soundsBefore").entrySet()) assertFalse(e.getValue().toString().contains("SFX_Rpg_"), "none of ours is among the ones from before: " + e.getKey());
+    }
+
+    /** A blow that kills, a critical and a miss cannot be taken for one another with closed eyes: one is deep and long, one bright, one neither and has no beginning. */
+    @Test
+    void aKillACriticalAndAMissAreThreeDifferentThings() {
+        JsonObject files = LIST.getAsJsonObject("files");
+        for (Map.Entry<String, JsonElement> e : files.entrySet()) {
+            String family = e.getKey().replaceAll("_\\d+$", "");
+            if (!Set.of("Kill", "Crit", "Miss").contains(family)) continue;
+            JsonObject f = e.getValue().getAsJsonObject();
+            JsonArray b = f.getAsJsonArray("bands");
+            double deep = b.get(0).getAsDouble(), bright = b.get(3).getAsDouble() + b.get(4).getAsDouble();
+            switch (family) {
+                case "Kill" -> assertTrue(deep > 40 && bright < 10 && f.get("gone").getAsInt() >= 200, e.toString());
+                case "Crit" -> assertTrue(bright > 40 && deep < 25 && f.get("top").getAsDouble() < 12, e.toString());
+                default -> assertTrue(deep < 5 && f.get("top").getAsDouble() >= 40, e.toString());
+            }
+        }
     }
 
     /** Every table of look.json's sounds hangs together: what units, kinds, weapons and layers name is there. */
@@ -270,7 +371,7 @@ class SoundTest {
                         Segment seg = stage.take();
                         for (Cue c : seg.cues) {
                             if (c.kind == Cue.Kind.PANEL && c.what.equals("roll")) {
-                                int kept = SoundDesk.kept(c.word);
+                                int kept = SoundSheet.kept(c.word);
                                 assertTrue(kept >= 1 && kept <= 20, "no die in \"" + c.word + "\"");
                                 dice++;
                             }
@@ -305,7 +406,7 @@ class SoundTest {
                             SoundBook.Part s = BOOK.swing(x, by);
                             if (s != null && act != null) {
                                 swings++;
-                                if (x.at - BOOK.lead(s.event()) < act.start - SoundDesk.LATE) late++;
+                                if (x.at - BOOK.lead(s.event()) < act.start - SoundSheet.LATE) late++;
                             }
                         }
                         if (u == null) break;
@@ -328,6 +429,222 @@ class SoundTest {
             last = r;
         }
         assertTrue(BOOK.level("miss") < BOOK.level("graze") - 2);
+    }
+
+    // ---- the sheet: a whole fight in time
+
+    /** One segment of a fight with its sounds, and who is asked for an order after it (null: nobody, the fight is over). */
+    private record Played(Segment seg, List<SoundSheet.Note> notes, Unit asks) { }
+
+    /** Who is who in a fight of the rules alone: no person stands for a hero, and a cry is the one clips.json has. */
+    private static SoundSheet.Ask ask(List<Unit> party) {
+        return new SoundSheet.Ask() {
+            @Override
+            public SoundBook.Make make(Unit u, String move) {
+                return BOOK.make(null, u == null ? null : u.name, move);
+            }
+
+            @Override
+            public String voice(Unit u, String beat) {
+                Look.UnitLook l = u == null ? null : LOOK.unit(u.name);
+                return l == null ? null : l.sounds().get(beat);
+            }
+
+            @Override
+            public int seat(Unit u) {
+                return party.indexOf(u);
+            }
+
+            @Override
+            public String sound(String role, String key) {
+                return LOOK.sound(role, key);
+            }
+        };
+    }
+
+    private static final RulesData DATA = RulesData.defaults();
+    private static final Actions ACTIONS = Actions.defaults();
+
+    private static List<Played> play(String kind, int stageNo, long seed) {
+        Rules k = rules(kind);
+        Stage st = Run.plan(k).get(stageNo - 1);
+        Rng rng = new Rng(seed);
+        var heroes = Parties.heroes(DATA, kind);
+        List<Unit> party = Run.party(k, heroes, Parties.allies(DATA, kind), st.level);
+        StagePlayer stage = new StagePlayer(k, ACTIONS, null);
+        Fight fight = new Fight(k, DATA, party, Run.encounter(k, DATA, st, rng, heroes.size()), rng, new Supplies(4), stage);
+        stage.watch(fight.party, fight.foes);
+        SimPlayer player = new SimPlayer(k, DATA);
+        SoundSheet sheet = new SoundSheet(BOOK, ask(party));
+        List<Played> out = new ArrayList<>();
+        while (true) {
+            Unit u = fight.advance();
+            Segment seg = stage.take();
+            out.add(new Played(seg, sheet.write(seg), u));
+            if (u == null) return out;
+            Plays.answer(fight, player, u);
+        }
+    }
+
+    /** What holds for every segment's sounds, whatever happens in it. */
+    private static void holds(String where, List<SoundSheet.Note> notes, Map<String, Integer> heard) {
+        int last = 0;
+        double loud = BOOK.level("loud");
+        for (int i = 0; i < notes.size(); i++) {
+            SoundSheet.Note n = notes.get(i);
+            String at = where + " " + n;
+            assertTrue(n.at() >= last, at + " is out of order");
+            last = n.at();
+            assertNotNull(BOOK.known(n.part().event()), at + ": in no list");
+            assertTrue(n.part().volume() > 0.01 && n.part().volume() <= 1 && n.part().pitch() >= 0.5 && n.part().pitch() <= 2, at);
+            heard.merge(n.part().event(), 1, Integer::sum);
+            int loudly = 0, cries = 0;
+            Set<String> who = new TreeSet<>();
+            for (int j = i; j < notes.size() && notes.get(j).at() < n.at() + SoundSheet.WINDOW; j++) {
+                SoundSheet.Note o = notes.get(j);
+                if (BOOK.heard(o.part()) >= loud) {
+                    loudly++;
+                    who.add(o.why() + " " + o.part().event());
+                }
+                if (o.why().startsWith("voice ")) cries++;
+            }
+            assertTrue(loudly <= SoundSheet.LOUD, where + " at " + n.at() + ": " + loudly + " loud ones begin at once: " + who);
+            assertTrue(cries <= SoundSheet.CRIES, where + " at " + n.at() + ": " + cries + " cry at once");
+        }
+    }
+
+    /** Of all that begins within a tenth of a second no more than three are loud, over whole fights of every party, the bosses' among them. */
+    @Test
+    void noMoreThanThreeLoudSoundsBeginAtOnce() {
+        List<String> kinds = new ArrayList<>(Parties.names());
+        kinds.add("Ranger/Bear+Wolf+Owl");
+        kinds.add("Tank+Warrior+Ranger+Healer");
+        Map<String, Integer> heard = new TreeMap<>();
+        int notes = 0, segments = 0, scenes = 0, turned = 0;
+        double ms = 0, top = -99;
+        String loudest = "";
+        for (String kind : kinds) {
+            for (int stageNo : new int[]{1, 5, 9, 14, 18, 23, 27}) {
+                for (long seed = 1; seed <= 2; seed++) {
+                    for (Played p : play(kind, stageNo, seed)) {
+                        String where = kind + " " + stageNo + "/" + seed;
+                        holds(where, p.notes(), heard);
+                        segments++;
+                        notes += p.notes().size();
+                        ms += p.seg().length;
+                        for (int i = 0; i < p.notes().size(); i++) {
+                            SoundSheet.Note n = p.notes().get(i);
+                            if (n.scene()) scenes++;
+                            if (Math.abs(BOOK.heard(n.part()) - BOOK.level("under")) < 0.01) turned++;
+                            List<SoundBook.Part> at = new ArrayList<>();
+                            for (int j = i; j < p.notes().size() && p.notes().get(j).at() < n.at() + SoundSheet.WINDOW; j++) at.add(p.notes().get(j).part());
+                            double sum = BOOK.sum(at);
+                            if (sum > top) {
+                                top = sum;
+                                loudest = where + " at " + n.at() + ": " + at;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        System.out.printf("the sheet: %d sounds in %d segments, %.1f a second, %d turned down under the loud ones, %d of scenes; the most at once %.1f LUFS (%s)%n", notes, segments, notes / (ms / 1000), turned, scenes, top, loudest);
+        List<String> never = new ArrayList<>();
+        for (String id : BOOK.order()) if (Set.of("hits", "die", "spells", "status", "shields").contains(BOOK.known(id).group()) && !heard.containsKey(id)) never.add(id.substring(8));
+        System.out.println("never heard in them: " + never);
+        assertTrue(scenes > 0, "no boss had his moment");
+        assertTrue(top < -15, "too much at once: " + top + " LUFS, " + loudest);
+        assertTrue(never.size() < 24, never.toString());
+    }
+
+    /** Every evolution whose row names a sound of its own is heard as it, in the film of it; and every word is an event. */
+    @Test
+    void theEvolutionsAreHeardAsWhatTheyDo() throws IOException {
+        JsonObject forms = parse(Path.of("src/main/resources/rpg/forms.json")).getAsJsonObject("forms");
+        Set<String> all = new TreeSet<>();
+        Map<String, Integer> heard = new TreeMap<>();
+        dev.fragment.rpg.stage.Takes takes = dev.fragment.rpg.stage.Takes.load();
+        int own = 0;
+        for (Map.Entry<String, JsonElement> e : forms.entrySet()) {
+            if (!e.getValue().isJsonObject()) continue;
+            Set<String> words = new TreeSet<>();
+            Matcher m = Pattern.compile("\"do\":\"sound\",[^}]*?\"look\":\"([a-z ]+)\"").matcher(e.getValue().toString());
+            while (m.find()) words.add(m.group(1));
+            for (String w : words) assertNotNull(BOOK.known(BOOK.event("forms", w, null)), e.getKey() + ": no sound is called \"" + w + "\"");
+            all.addAll(words);
+            Set<String> said = new TreeSet<>();
+            for (var t : takes.find(e.getKey())) {
+                List<Unit> party = new ArrayList<>(), foes = new ArrayList<>();
+                Rules k = rules("Ranger");
+                for (String p : t.party()) party.add(Unit.hero(k, DATA.hero(p), 9));
+                Stage st = Run.plan(k).get(8);
+                for (int i = 0; i < t.foes().length(); i++) foes.add(Unit.enemy(k, DATA.enemy("Trork Warrior"), st, k.NORMAL, false, 4));
+                SoundSheet sheet = new SoundSheet(BOOK, ask(party));
+                for (Segment s : t.segments(party, foes, false)) {
+                    List<SoundSheet.Note> notes = sheet.write(s);
+                    holds(e.getKey(), notes, heard);
+                    for (SoundSheet.Note n : notes) if (n.why().startsWith("form ")) said.add(n.why().substring(5));
+                }
+            }
+            if (words.isEmpty()) continue;
+            own++;
+            words.retainAll(said);
+            assertFalse(words.isEmpty(), e.getKey() + " is never heard as itself in its film");
+        }
+        System.out.println(own + " evolutions have sounds of their own, " + all.size() + " words: " + all);
+        assertTrue(own >= 40 && all.size() <= 27, own + " " + all);
+        Set<String> table = new TreeSet<>(BOOK.keys("forms"));
+        assertEquals(all, table, "a word no evolution uses, or one without its sound");
+    }
+
+    /**
+     * A whole fight to listen to outside the game: of a few that are won inside two minutes and have a kill, a critical, a miss, a
+     * 20 and a mending in them, the one in which the most is heard, with the player's own choices between the turns.
+     * -Dsounds.fight=file writes it for tools/sfx_mix.py.
+     */
+    @Test
+    void aWholeFightToListenTo() throws IOException {
+        JsonObject best = null;
+        int most = 0;
+        for (int stageNo : new int[]{4, 5, 7, 8}) {
+            for (long seed = 1; seed <= 8; seed++) {
+                String kind = "Mage+Warrior+Healer+Tank";
+                JsonArray out = new JsonArray();
+                Set<String> has = new TreeSet<>();
+                int t = 400;
+                for (Played p : play(kind, stageNo, seed)) {
+                    for (SoundSheet.Note n : p.notes()) {
+                        note(out, t + n.at(), n.part(), n.why());
+                        has.add(n.part().event().substring(8));
+                    }
+                    t += p.seg().length;
+                    if (p.asks() == null) continue;
+                    note(out, t + 420, BOOK.role(LOOK.sound("raise", null), "raise", 1), "a move is picked up");
+                    note(out, t + 900, BOOK.role(LOOK.sound("choose", null), "choose", 1), "the order is given");
+                    t += 1000;
+                }
+                if (t > 117_000 || t < 45_000 || has.size() <= most || !has.containsAll(List.of("Kill", "Crit", "Miss", "Die_Twenty", "Heal", "Won"))) continue;
+                most = has.size();
+                best = new JsonObject();
+                best.addProperty("fight", kind + ", stage " + stageNo + ", seed " + seed);
+                best.addProperty("ms", t + 2500);
+                best.add("notes", out);
+            }
+        }
+        assertNotNull(best, "no fight of these has all of it");
+        System.out.println("a fight to listen to: " + best.get("fight") + ": " + best.get("ms").getAsInt() / 1000 + " s, " + best.getAsJsonArray("notes").size() + " sounds, " + most + " events");
+        String to = System.getProperty("sounds.fight");
+        if (to != null) Files.writeString(Path.of(to), best.toString());
+    }
+
+    private static void note(JsonArray out, int at, SoundBook.Part p, String why) {
+        JsonObject o = new JsonObject();
+        o.addProperty("at", at);
+        o.addProperty("event", p.event());
+        o.addProperty("volume", p.volume());
+        o.addProperty("pitch", p.pitch());
+        o.addProperty("why", why);
+        out.add(o);
     }
 
     /** Check 24 has something to play for every event of ours, by its group or within a whole blow, each under a name the ribbon holds. */
@@ -354,12 +671,12 @@ class SoundTest {
 
     @Test
     void theDieIsReadFromTheRibbonsWords() {
-        assertEquals(17, SoundDesk.kept("17 \u00b7 needs 6"));
-        assertEquals(20, SoundDesk.kept("8/20 keeps 20 \u00b7 needs 11"));
-        assertEquals(18, SoundDesk.kept("8/18 keeps 18 flipped \u00b7 needs 6"));
-        assertEquals(14, SoundDesk.kept("Refrain 14 \u00b7 needs 11"));
-        assertEquals(1, SoundDesk.kept("1"));
-        assertEquals(0, SoundDesk.kept(null));
+        assertEquals(17, SoundSheet.kept("17 \u00b7 needs 6"));
+        assertEquals(20, SoundSheet.kept("8/20 keeps 20 \u00b7 needs 11"));
+        assertEquals(18, SoundSheet.kept("8/18 keeps 18 flipped \u00b7 needs 6"));
+        assertEquals(14, SoundSheet.kept("Refrain 14 \u00b7 needs 11"));
+        assertEquals(1, SoundSheet.kept("1"));
+        assertEquals(0, SoundSheet.kept(null));
         assertEquals(1f, BOOK.seat(0));
         assertEquals(Math.pow(2, 7 / 12.0), BOOK.seat(3), 1e-6);
         assertNotNull(BOOK.known(BOOK.die("land").event()));

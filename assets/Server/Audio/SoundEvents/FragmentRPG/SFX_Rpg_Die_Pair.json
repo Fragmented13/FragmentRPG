@@ -1,0 +1,14 @@
+{
+ "Volume": -15.2,
+ "AudioCategory": "AudioCat_Rpg_Die",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Die_Pair_1.ogg"
+   ]
+  }
+ ]
+}

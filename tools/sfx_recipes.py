@@ -1013,3 +1013,333 @@ def find():
             (tine(note("F5"), .8, .26), .12, -3), (tine(note("A5"), .8, .26), .20, -2), (tine(note("C6"), .9, .34), .28, 0), (glass(note("F6"), .7, .18, -40), .29, -9),
             (grains(.7, lines(.7, (0, 80), (.7, 6)), 3500, 10000, (14, 36), 2.2), .14, -10))
     return room(y, wet=-14, long=.6)
+
+
+# ================================================================================================ what an evolution does (tools/forms_rpg.py names them)
+def _slab(f, long=.10):
+    """One block of stone set down on another."""
+    return mix(.42, (thump(.4, 150 * f, 46 * f, .022, .07 + long * .3, .0015, 2.6), 0, -1), (hit(.4, touches(6, .03, .03, .0012), matter(150 * f, 2600 * f, 80, -3, (long, .010), ((310 * f, 4, .4), (770 * f, 3, .4)))), 0, 0),
+               (unit(band(white(.2), 300 * f, 3000)) * ebb(.2, .010, .05, .25) * rough(.2, 80, .7), 0, -4))
+
+
+def form_fuse():
+    """Something is set down and waits: it lands softly, and a slow match burns on it."""
+    d = 1.25
+    e = lines(d, (0, 0), (.05, .2), (.16, 1), (.8, .7), (d, 0))
+    y = mix(d, (thump(.3, 140, 62, .02, .05, .003, 2.0), 0, -3), (hit(.2, touches(4, .02, .02, .001), matter(210, 2400, 40, -3, (.03, .008))), 0, -5),
+            (air(d, lines(d, (0, 5200), (d, 6600)), .5, e * (.55 + .45 * np.abs(wander(d, 38)))), 0, -3), (grains(d, 120 * e, 2600, 10500, (3, 9), 2.4), 0, -2),
+            *[(strike(.05, [note("D5"), note("D5") * 2.7], [0, -8], [.010, .004], .0003), .28 + .26 * i, -7 - 2 * i) for i in range(4)])
+    return room(y, wet=-16)
+
+
+def form_burst():
+    """What waited goes off: a crack, a deep one that opens under it, and what it threw up comes down."""
+    d = 1.25
+    f = rnd(.95, 1.05)
+    y = mix(d, (snap(.05, 1100, 11000, .005), 0, -4), (thump(1.0, 170 * f, 31 * f, .045, .24, .0015, 3.2), 0, 1),
+            (air(.9, lines(.9, (0, 1700), (.06, 760), (.9, 170)), .95, ebb(.9, .05, .20, .4, .002) * rough(.9, 48, .5), grain=512), 0, 0),
+            (unit(band(white(.5), 420, 5200)) * ebb(.5, .014, .07, .3) * rough(.5, 90, .6), 0, -3),
+            (grains(d, lines(d, (0, 40), (.10, 60), (.24, 260), (.5, 150), (d, 4)), 380, 5200, (1.6, 6), 1.8), .01, -3))
+    return room(press(y, 3), wet=-12, long=.7)
+
+
+def form_sky():
+    """Out of the sky: a thing falls towards you, louder and lower the nearer it is. What it lands as comes after it."""
+    d = .56
+    e = lines(d, (0, .05), (.44, 1), (.50, .8), (d, 0)) ** 1.5
+    y = mix(d, (whistle(d, lines(d, (0, 2300), (.46, 620), (d, 560)), .02, 40, .4, e), 0, -3), (air(d, lines(d, (0, 1500), (.46, 380), (d, 300)), .8, e), 0, 0),
+            (air(d, 120, .6, e ** 1.5), 0, -4), (grains(d, 120 * e, 1500, 7500, (2, 7), 2.2), 0, -9))
+    return room(y, wet=-14, long=.4)
+
+
+def form_hole():
+    """The ground falls in: it cracks, the middle goes, and the stones are heard going down."""
+    d = 1.35
+    down = lines(d, (0, 1.0), (d, .45))
+    y = mix(d, (hit(.4, touches(7, .06, .05, .0012), matter(190, 3400, 90, -3, (.05, .010))), 0, -2), (thump(1.1, 105, 27, .12, .30, .004, 3.0), .05, 0),
+            (air(d, 300 * down, .9, lines(d, (0, 0), (.12, 1), (.5, .6), (d, 0)) * rough(d, 34, .6), grain=512), 0, 0),
+            (grains(d, lines(d, (0, 120), (.2, 260), (.7, 90), (d, 6)), 240, 2900, (1.5, 6), 1.8), .02, -1),
+            *[(_slab(.9 - .1 * i, .16), .34 + .19 * i, -9 - 4 * i) for i in range(4)])
+    return room(press(y, 2), wet=-9, long=1.1, hi=2600)
+
+
+def form_swallow():
+    """Pulled in and gone: a breath the wrong way, a gulp, and the hole is shut."""
+    d = .80
+    f = lines(d, (0, 420), (.40, 150), (.52, 58), (d, 50))
+    e = lines(d, (0, 0), (.42, 1), (.53, .5), (d, 0)) ** 1.4
+    y = mix(d, (np.sin(2 * np.pi * np.cumsum(f * (1 + .02 * wander(d, 30))) / SR) * e, 0, -1), (air(d, lines(d, (0, 2600), (.45, 520), (d, 200)), .8, e), 0, 0),
+            (thump(.3, 120, 38, .02, .08, .001, 2.6), .50, 1), (snap(.03, 300, 1900, .004), .50, -7), (grains(d, 60 * e, 300, 2400, (1.5, 5), 2.0), 0, -8))
+    return room(y, wet=-12, long=.6)
+
+
+def form_hawk():
+    """A bird of fire: its cry, and the wings under it."""
+    d = .82
+    t = tt(d)
+    f = lines(d, (0, 2050), (.05, 2950), (.16, 2700), (.46, 1750), (d, 1600)) * (1 + .018 * np.sin(2 * np.pi * 31 * t) + .012 * wander(d, 60))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    e = lines(d, (0, 0), (.02, 1), (.18, .9), (.48, .35), (.58, 0), (d, 0))
+    cry = (np.sin(ph) + .55 * np.sin(2 * ph) + .25 * np.sin(3 * ph)) * e * (.7 + .3 * np.sin(2 * np.pi * 62 * t))
+    y = mix(d, (cry, .03, -2), (band(white(d), 1900, 6200) * e, .03, -11))
+    for i, at in enumerate((0, .19, .37)):
+        y = mix(d, (y, 0, 0), (air(.20, lines(.20, (0, 420), (.06, 950), (.20, 360)), .7, hump(.20, .06, 1.3, 1.3)), at, -4 - 1.5 * i))
+    y = mix(d, (y, 0, 0), (grains(d, lines(d, (0, 120), (d, 30)), 1700, 8500, (2, 7), 2.3), 0, -9))
+    return room(y, wet=-14, long=.5)
+
+
+def form_ember_wolf():
+    """It climbs out of the fire: a growl with the fire still in it."""
+    d = .95
+    t = tt(d)
+    f = lines(d, (0, 58), (.25, 84), (.6, 74), (d, 60)) * (1 + .05 * wander(d, 13))
+    saw = 2 * (np.cumsum(f) / SR % 1) - 1
+    e = lines(d, (0, 0), (.14, .8), (.34, 1), (.62, .7), (d, 0))
+    body = (.55 * band(saw, 260, 620) + .5 * band(saw, 850, 1500) + .35 * low(saw, 190)) * (.55 + .45 * np.abs(wander(d, 26)))
+    y = mix(d, (body * e, 0, 0), (band(white(d), 500, 2800) * e * (.5 + .5 * np.sin(2 * np.pi * np.cumsum(f) / SR)), 0, -7),
+            (air(d, lines(d, (0, 900), (d, 420)), .8, lines(d, (0, .3), (.08, 1), (d, 0)) * (.6 + .4 * wander(d, 19))), 0, -5),
+            (grains(d, lines(d, (0, 200), (d, 20)), 1500, 8500, (2, 7), 2.3), 0, -6))
+    return room(warm(y, 1.8), wet=-15, long=.4)
+
+
+def form_ice_up():
+    """Ice grows and shuts: a run of small cracks that climbs, and it is closed."""
+    d = .92
+    at = .56
+    y = mix(d, (grains(d, lines(d, (0, 60), (at, 420), (at + .03, 40), (d, 4)), 1500, 9500, (9, 26), 1.9), 0, 0),
+            (whistle(d, lines(d, (0, note("D5")), (at, note("D6")), (d, note("D6"))), .012, 24, .5, lines(d, (0, 0), (at, 1), (at + .05, .2), (d, 0)) ** 1.5), 0, -7),
+            (unit(band(white(d), 900, 7000)) * lines(d, (0, .1), (at, 1), (at + .02, 0), (d, 0)) ** 2 * rough(d, 60, .85), 0, -5),
+            (hit(.35, touches(5, .012, .02, .0002), matter(1100, 9000, 60, -1.2, (.07, .02))), at, 0), (thump(.3, 210, 82, .02, .05, .001, 2.2), at, -4), (glass(note("A5"), .6, .16, -40), at, -10))
+    return room(y, wet=-14, long=.5)
+
+
+def form_ice_down():
+    """The ice bursts off it: a thick crack, and the pieces."""
+    d = .95
+    y = mix(d, (snap(.05, 1300, 12000, .0045), 0, -4), (hit(.5, touches(9, .05, .05, .0002), matter(700, 9500, 90, -1.4, (.09, .02))), 0, 0), (thump(.4, 200, 60, .02, .08, .001, 2.6), 0, -3),
+            (unit(band(white(.4), 900, 8000)) * ebb(.4, .012, .07, .3) * rough(.4, 95, .75), 0, -3),
+            (grains(d, lines(d, (0, 80), (.05, 320), (.3, 120), (d, 4)), 1800, 11000, (8, 30), 1.9), .004, -1))
+    return room(press(y, 4), wet=-13, long=.5)
+
+
+def form_wall_up():
+    """Stone comes up out of the ground and stands: it grinds, and it is there."""
+    d = 1.0
+    at = .52
+    e = lines(d, (0, 0), (.06, .7), (at, 1), (at + .04, .1), (d, 0))
+    y = mix(d, (air(d, lines(d, (0, 170), (at, 330), (d, 300)), 1.0, e * rough(d, 27, .8), grain=512), 0, 0), (unit(band(white(d), 420, 2300)) * e * rough(d, 46, .9), 0, -3),
+            (air(d, 62, .5, e), 0, -3), (grains(d, lines(d, (0, 150), (at, 230), (d, 6)), 260, 3300, (1.5, 5), 1.8), 0, -4), (_slab(.85, .14), at, 1), (_slab(1.2, .08), at + .10, -9))
+    return room(press(y, 2), wet=-14, long=.5)
+
+
+def form_wall_down():
+    """A wall comes down: it breaks, leans, and lies there."""
+    d = 1.35
+    y = mix(d, (hit(.4, touches(8, .05, .05, .001), matter(200, 4200, 90, -2.5, (.05, .010))), 0, -2), (snap(.04, 1500, 8000, .004), 0, -8), (_slab(.95, .14), .15, -3), (_slab(.72, .20), .27, 2), (_slab(1.1, .10), .40, -5),
+            (thump(.9, 96, 30, .06, .22, .003, 3.0), .27, 1), (air(d, lines(d, (0, 700), (.3, 420), (d, 190)), .9, lines(d, (0, .3), (.28, 1), (d, 0)) * rough(d, 38, .6), grain=512), 0, -1),
+            (grains(d, lines(d, (0, 120), (.28, 300), (.6, 130), (d, 4)), 260, 4200, (1.5, 6), 1.8), .01, -1))
+    return room(press(y, 2), wet=-12, long=.7)
+
+
+def form_giant():
+    """He grows: something very large draws itself up, and sets one foot down."""
+    d = 1.65
+    e = lines(d, (0, 0), (.9, 1), (1.05, .5), (d, 0))
+    f = lines(d, (0, note("D2")), (.9, note("A2")), (d, note("A2")))
+    ph = 2 * np.pi * np.cumsum(f * (1 + .004 * wander(d, 7))) / SR
+    y = mix(d, (low(sum(np.sin(h * ph + h) / h ** 1.15 for h in range(1, 14)), 900) * e, 0, 0), (voice(note("D3"), 1.3, .6, .5, (330, 700, 2100)), 0, -6),
+            (air(d, lines(d, (0, 150), (.9, 380), (d, 200)), .9, e * rough(d, 21, .7), grain=512), 0, -3), (grains(d, 130 * e, 240, 2600, (1.5, 5), 1.9), 0, -7),
+            (_slab(.6, .26), .98, 3), (thump(.6, 88, 26, .06, .20, .002, 3.0), .98, 2))
+    return room(press(y, 2), wet=-11, long=.9, hi=2800)
+
+
+def form_float():
+    """The ground lets go of them: it hums, and climbs."""
+    d = 1.15
+    e = lines(d, (0, 0), (.5, 1), (d, 0)) ** 1.2
+    up = lines(d, (0, 1), (.7, 1.5), (d, 1.5))
+    t = np.cumsum(up) / SR
+    y = mix(d, (sum(np.sin(2 * np.pi * note("D3") * k * t + k) * g for k, g in ((1, 1), (1.007, .8), (2, .5), (3.01, .3), (4.02, .16))) * e, 0, 0),
+            (whistle(d, 760 * up, .02, 9, .4, e), 0, -6), (air(d, lines(d, (0, 300), (.8, 1500), (d, 1800)), .8, e * (.7 + .3 * wander(d, 8))), 0, -4), (grains(d, 40 * e, 700, 4200, (3, 12), 2.2), 0, -12))
+    return room(y, wet=-10, long=.9)
+
+
+def form_dark():
+    """The light goes: the air is drawn out of the place, and a low note is left."""
+    d = 1.25
+    e = lines(d, (0, .1), (.42, 1), (.5, .25), (d, 0)) ** 1.6
+    y = mix(d, (air(d, lines(d, (0, 420), (.42, 1900), (.5, 500), (d, 160)), .8, e), 0, 0), (_soft(note("D2"), 1.1, .5, .05) + .6 * _soft(note("D2") * 1.012, 1.1, .5, .05), .40, 2),
+            (thump(.6, 80, 34, .05, .20, .004, 2.6), .42, 0), (voice(note("D3"), .8, .10, .5, (320, 680, 2000)), .42, -8))
+    return room(y, wet=-9, long=1.2, hi=2200)
+
+
+def form_banner():
+    """A banner is driven into the ground, and the wind takes the cloth."""
+    d = .98
+    y = mix(d, (strike(.35, [136, 219, 371, 588], [0, -2, -5, -9], [.06, .045, .03, .015], .0012, .02), 0, 0), (thump(.4, 150, 52, .02, .08, .0015, 2.6), 0, 0),
+            (hit(.3, touches(7, .05, .04, .0015), matter(170, 2400, 60, -3, (.03, .009))), 0, -2), (strike(.3, [430, 702], [0, -6], [.05, .03], .001, .03), .02, -9))
+    for i, at in enumerate((.20, .36, .55)):
+        k = .24
+        y = mix(d, (y, 0, 0), (air(k, lines(k, (0, 600), (.05, 1500), (k, 480)), .7, hump(k, .05, 1.2, 1.5) * rough(k, 55, .5)), at, -3 - 3 * i), (snap(.03, 700, 3600, .004), at + .05, -10 - 3 * i))
+    return room(press(y, 2), wet=-14, long=.5)
+
+
+def form_great_die():
+    """A die as large as a man comes down, tips over once, and lies."""
+    def knock(f):
+        return mix(.5, (thump(.5, 128 * f, 44 * f, .025, .10, .0015, 2.6), 0, 0), (hit(.5, touches(4, .012, .012, .0012), matter(170 * f, 2700 * f, 60, -2.5, (.09, .012), ((212 * f, 5, .12), (343 * f, 6, .12), (556 * f, 4, .15)))), 0, 0),
+                   (snap(.03, 900, 5200, .003), 0, -9))
+    y = mix(1.05, (knock(1), 0, 0), (knock(1.12), .24, -5), (knock(.95), .40, -10), (chime(note("D5"), .8, .22, -40), .24, -11), (air(.5, 420, .8, lines(.5, (0, 0), (.02, 1), (.5, 0), bend=1.7)), 0, -9))
+    return room(press(y, 3), wet=-13, long=.6)
+
+
+def form_thunder():
+    """Lightning strikes right here: the crack tears, and it rolls away."""
+    d = 1.7
+    tear = lines(d, (0, 1), (.09, .5), (.14, .9), (.26, .2), (d, 0))
+    y = mix(d, (snap(.06, 1200, 14000, .007), 0, 0), (unit(band(white(d), 700, 9000)) * tear * rough(d, 130, .9), 0, 0), (snap(.05, 900, 9000, .006), .12, -3),
+            (thump(1.2, 150, 32, .05, .30, .001, 3.2), 0, 1), (air(d, lines(d, (0, 500), (.4, 190), (d, 90)), .9, lines(d, (0, 0), (.10, 1), (.5, .55), (d, 0)) * rough(d, 11, .75), grain=1024), .02, 0))
+    return room(press(y, 4), wet=-11, long=1.1, hi=3000)
+
+
+def form_rope():
+    """A rope goes tight between two: it sings, and creaks under the pull."""
+    d = .72
+    t = tt(d)
+    f = lines(d, (0, 74), (.06, 98), (d, 90))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    twang = sum(np.sin(h * ph) / h ** .9 * np.exp(-t * (3.5 + 1.6 * h)) for h in range(1, 16))
+    creak = np.zeros(n_(d))
+    at = .14
+    while at < .52:
+        put(creak, strike(.05, [rnd(420, 520), rnd(930, 1050), rnd(1600, 1900)], [0, -3, -6], [.010, .007, .004], .0008), at, db(rnd(-6, 0) - 14 * (at - .14)))
+        at += rnd(.014, .030)
+    y = mix(d, (twang, 0, 0), (snap(.03, 600, 4800, .004), 0, -7), (creak, 0, -4), (air(.3, 900, .7, fall(.3, .05, .004)), 0, -10))
+    return room(y, wet=-17)
+
+
+def form_rain():
+    """Arrows out of the sky: a hiss of many, falling, and they strike the ground one over the other."""
+    d = 1.05
+    y = mix(d, (air(d, lines(d, (0, 5200), (.34, 2300), (d, 1500)), .8, lines(d, (0, .1), (.32, 1), (.6, .3), (d, 0))), 0, -4))
+    for i in range(11):
+        k = rnd(.18, .26)
+        at = rnd(0, .42)
+        put(y, unit(whistle(k, lines(k, (0, rnd(3400, 4300)), (k, rnd(1500, 2000))), .02, 50, .3, lines(k, (0, 0), (k * .85, 1), (k, 0)) ** 1.5)) * db(rnd(-12, -5)) * .12, at)
+        put(y, unit(mix(.12, (snap(.03, 1200, 8000, .002), 0, -4), (thump(.1, 260 * rnd(.9, 1.1), 120, .008, .016, .0008, 2.0), 0, -3), (strike(.1, [rnd(290, 420), rnd(700, 900)], [0, -4], [.020, .010], .0006, .03), 0, 0))) * db(rnd(-9, -1)) * .30, at + k)
+    return room(press(y, 3), wet=-15, long=.4)
+
+
+def form_sun():
+    """A sun comes up over them: a warm chord that opens, and stays a moment."""
+    d = 2.0
+    y = mix(d, (sum(voice(note(nm), 1.8, .35, .9, (520, 980, 2500)) for nm in ("D4", "A4")), 0, 0), (horn(note("D3"), 1.5, .28, .9, .3), .02, -4), (horn(note("F4"), 1.3, .30, .8, .3), .14, -7),
+            (glass(note("D6"), 1.4, .45, -40), .34, -9), (glass(note("A6"), 1.2, .40, -40), .46, -12), (air(d, lines(d, (0, 1200), (.5, 4800), (d, 3600)), .6, lines(d, (0, 0), (.42, 1), (d, 0), bend=1.5)), 0, -11))
+    return room(y, wet=-10, long=1.1)
+
+
+def form_shield_flies():
+    """A shield thrown flat: it turns as it goes, and each turn is heard."""
+    d = .46
+    turn = .42 + .58 * np.maximum(0, np.sin(2 * np.pi * np.cumsum(lines(d, (0, 19), (d, 14))) / SR)) ** .7
+    e = lines(d, (0, 0), (.02, 1), (.30, .7), (d, 0))
+    y = mix(d, (air(d, lines(d, (0, 700), (.05, 1300), (d, 640)), .6, e * turn), 0, 0), (air(d, 3600, .5, e ** 1.5 * turn), 0, -9),
+            (strike(d, [588, 1174, 1761, 2720], [0, -4, -9, -13], [.20, .15, .10, .06], .002, .003) * turn, 0, -8))
+    return room(y, wet=-17)
+
+
+def form_spin():
+    """He goes round once, the blade out: the air comes, passes, and is gone."""
+    d = .42
+    y = mix(d, (swing(d, .15, 1500, .9, -10, None, 1.3, 1.2, .9, .45), 0, 0), (air(d, lines(d, (0, 180), (.15, 420), (d, 170)), .7, hump(d, .15, 1.2, 1.4)), 0, -3))
+    return room(y, wet=-17)
+
+
+def form_undo():
+    """The blow runs backwards: all of it comes back up to the moment it fell, and stops there."""
+    x = mix(.62, (hit(.6, touches(8, .07, .06, .002), matter(150, 2600, 80, -3, (.10, .020))), 0, 0), (thump(.6, 150, 48, .03, .11, .0015, 2.4), 0, -1), (glass(note("D6"), .6, .20, -40), 0, -7), (glass(note("A5"), .6, .22, -40), 0, -9),
+            (unit(band(white(.6), 600, 5200)) * ebb(.6, .03, .14, .4), 0, -4))[::-1]
+    y = mix(1.0, (x, 0, 0), (tine(note("D6"), .4, .12, -40), .60, -8), (tine(note("A5"), .4, .12, -40), .60, -10))
+    return room(y, wet=-14, long=.5)
+
+
+def form_leap():
+    """Off the ground: a push of the feet, cloth, and the air of going up."""
+    d = .52
+    y = mix(d, (thump(.2, 170, 78, .012, .03, .002, 2.0), 0, -2), (hit(.15, touches(4, .02, .015, .0015), matter(200, 2300, 40, -3, (.02, .007))), 0, -3),
+            (air(d, lines(d, (0, 480), (.20, 1500), (d, 1900)), .75, lines(d, (0, 0), (.04, .8), (.20, 1), (d, 0), bend=1.2) * (.75 + .25 * wander(d, 25))), .01, 0))
+    return room(y, wet=-17)
+
+
+def form_firefly():
+    """A small light darts across: four quick touches of glass."""
+    y = mix(.62, *[(glass(note(nm), .45, .10, -26), .055 * i + rnd(-.006, .006), -2 * (3 - i)) for i, nm in enumerate(("A5", "D6", "F6", "A6"))],
+            (air(.3, lines(.3, (0, 3000), (.3, 7000)), .5, lines(.3, (0, 0), (.16, 1), (.3, 0))), 0, -10))
+    return room(y, wet=-14, long=.4)
+
+
+# ================================================================================================ dice in company
+def die_pair():
+    """Two dice show the same: they answer each other, a fifth apart."""
+    y = mix(.72, (chime(note("D6"), .6, .16, -26), 0, -2), (chime(note("A6"), .6, .18, -28), .085, 0), (glass(note("D7"), .4, .10, -40), .09, -10))
+    return room(y, wet=-14, long=.4)
+
+
+def die_wins():
+    """It beats the one before: a step up."""
+    y = mix(.40, (tine(note("A5"), .3, .07), 0, -3), (tine(note("D6"), .36, .11), .062, 0), (_knock(1.2, 6), .062, -10))
+    return room(y, wet=-16)
+
+
+def die_fails():
+    """It does not: a step down, and it is over."""
+    y = mix(.42, (tine(note("F5"), .3, .06), 0, -2), (tine(note("D5"), .36, .08), .075, 0), (strike(.2, [150, 248], [0, -4], [.04, .025], .0015, .02), .075, -5))
+    return room(y, wet=-17)
+
+
+def die_waits():
+    """One lies open and waits: set down, not thrown."""
+    y = mix(.42, (_knock(.86, 3), 0, 0), (tine(note("D5"), .38, .12, -40), .01, -7))
+    return room(press(y, 5), wet=-16)
+
+
+def die_taken():
+    """The one that waited is taken up."""
+    y = mix(.36, (_knock(1.1, 6), 0, -3), (air(.18, lines(.18, (0, 1500), (.18, 3600)), .5, lines(.18, (0, 0), (.07, 1), (.18, 0))), 0, -4), (tine(note("F5"), .3, .08, -40), .05, -3), (tine(note("A5"), .3, .09, -40), .11, -2))
+    return room(y, wet=-17)
+
+
+# ================================================================================================ the four moments of a boss
+def boss_enters():
+    """It comes: three great drums, each nearer, and low brass that does not let go."""
+    d = 2.9
+    y = mix(d, (drum(62, 1.2, .34, -14), 0, -4), (drum(62, 1.2, .34, -14), .62, -2), (drum(55, 1.6, .50, -12), 1.24, 1), (thump(1.2, 90, 27, .06, .34, .003, 3.0), 1.24, 0),
+            (horn(note("D2"), 2.4, .9, .9, .8) + .8 * horn(note("A2"), 2.4, .9, .9, .7), .25, -3), (horn(note("D3") * 1.003, 1.5, .10, .9, .8), 1.24, -5),
+            (air(d, lines(d, (0, 160), (1.3, 420), (d, 180)), .8, lines(d, (0, 0), (1.24, 1), (d, 0)) * rough(d, 13, .5)), 0, -8))
+    return room(y, wet=-9, long=1.5, hi=2800)
+
+
+def boss_told():
+    """The first of its great blows is drawn back: a held breath of brass that leans up, and a warning struck under it."""
+    d = 1.9
+    f = lines(1.7, (0, note("D3")), (.9, note("D3")), (1.7, note("F3")))
+    y = mix(d, (drum(73.4, 1.0, .26, -10), 0, 0), (horn(note("D3"), 1.7, .5, .35, .9), 0, -2), (whistle(1.7, f * 2, .01, 9, .3, lines(1.7, (0, 0), (1.3, 1), (1.7, 0))), 0, -8), (horn(note("G2") * 1.0, 1.7, .6, .35, .8), 0, -4),
+            (air(1.8, lines(1.8, (0, 240), (1.4, 900), (1.8, 500)), .7, lines(1.8, (0, 0), (1.35, 1), (1.8, 0)) ** 1.4), 0, -5))
+    return room(y, wet=-11, long=1.0, hi=3200)
+
+
+def boss_half():
+    """Half of it is gone and it knows: the drums double, and the brass goes up a third."""
+    d = 2.2
+    y = mix(d, *[(drum(73.4 if i % 2 else 62, .8, .20, -10), .15 * i, -7 + 1.4 * i) for i in range(5)], (thump(1.2, 100, 28, .05, .32, .002, 3.0), .75, 1), (snap(.05, 800, 7000, .006), .75, -5),
+            (horn(note("D3"), .74, .10, .10, 1.0), 0, -4), (horn(note("F3"), 1.3, .03, .8, 1.1) + .9 * horn(note("C4"), 1.3, .03, .8, .9), .75, 0), (horn(note("F2"), 1.3, .03, .8, 1.0), .75, -2))
+    return room(y, wet=-10, long=1.2, hi=3400)
+
+
+def boss_falls():
+    """It is over: the ground takes it, everything settles, and one bell says so."""
+    d = 3.3
+    y = mix(d, (thump(1.6, 120, 24, .07, .45, .002, 3.2), 0, 2), (_slab(.55, .3), 0, 0), (_slab(.8, .2), .30, -6), (air(1.6, lines(1.6, (0, 900), (.2, 420), (1.6, 120)), .9, ebb(1.6, .12, .45, .5, .004) * rough(1.6, 26, .5), grain=1024), 0, -1),
+            (grains(1.8, lines(1.8, (0, 60), (.2, 230), (.8, 80), (1.8, 3)), 240, 3600, (1.5, 6), 1.8), .02, -5),
+            (chime(note("D4"), 2.3, .85, -26), .95, -3), (chime(note("A4"), 2.1, .75, -30), 1.13, -7), (voice(note("D3"), 2.1, .5, 1.3, (430, 860, 2300)), .95, -7))
+    return room(y, wet=-9, long=1.6, hi=3000)

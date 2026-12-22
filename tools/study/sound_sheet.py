@@ -3,6 +3,7 @@
 
     python3 tools/study/sound_sheet.py out.png file.ogg [file.ogg ...]      any files ffmpeg reads
     python3 tools/study/sound_sheet.py out.png --ours Cut_Light_1 ...       files of ours by name (assets/Common/Sounds/FragmentRPG)
+    python3 tools/study/sound_sheet.py out.png --waves                      the contact sheet: every family of ours, its first take as a wave
 
 Each cell: the name, then what sfx_kit.measure() reads (loudness in LUFS as it is on the disk, when it starts and tops, when it
 is 20 dB down, how long it is, the middle of its weight), the wave (0.7 s wide unless it is longer) and the picture of its
@@ -73,8 +74,62 @@ def sheet(out, items, wide=5, least=0.7):
     plt.close(fig)
 
 
+def waves(out, wide=10):
+    """Every family of ours by the event that plays it: its first take, 1.4 s wide (a longer one goes red at the cut), as loud as the event plays it."""
+    import json
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    with open(os.path.join(os.path.dirname(os.path.dirname(HERE)), "src", "main", "resources", "rpg", "sounds.json")) as f:
+        js = json.load(f)
+    rows, line, group = [], [], None
+    for n, e in js["events"].items():
+        if e["group"] != group or len(line) == wide:
+            if line:
+                rows.append(line)
+            line = []
+            group = e["group"]
+        if e["ours"]:
+            line.append((n[8:], e))
+    rows.append(line)
+    rows = [r for r in rows if r]
+    fig, ax = plt.subplots(len(rows), wide, figsize=(wide * 1.75, len(rows) * .92), squeeze=False, gridspec_kw={"hspace": .62, "wspace": .06})
+    tint = {}
+    colours = ["#1f3b57", "#7a3b1f", "#28603a", "#5b2f78", "#7a641b", "#1f6b6b", "#8a2f45", "#444444", "#33558a", "#6b4a1f"]
+    for r, row in enumerate(rows):
+        for c in range(wide):
+            a = ax[r, c]
+            a.set_xticks([]), a.set_yticks([])
+            for s in a.spines.values():
+                s.set_linewidth(.3), s.set_color("#999999")
+            if c >= len(row):
+                a.axis("off")
+                continue
+            n, e = row[c]
+            col = tint.setdefault(e["group"], colours[len(tint) % len(colours)])
+            x = read(os.path.join(OURS, e["ours"][0] + "_1.ogg"))
+            x = x * K.db(e["lufs"] + 7 - js["files"][e["ours"][0] + "_1"]["lufs"])        # the loudest hit stands about as tall as the box
+            cut = int(1.4 * K.SR)
+            y = x[:cut]
+            m = len(y) // 240 * 240
+            hi, lo = y[:m].reshape(-1, 240).max(1), y[:m].reshape(-1, 240).min(1)
+            t = np.arange(len(hi)) * 240 / K.SR
+            a.fill_between(t, lo, hi, color=col, lw=.4)
+            if len(x) > cut:
+                a.axvline(1.395, color="#c02020", lw=1.2)
+            a.set_xlim(0, 1.4), a.set_ylim(-1, 1)
+            a.set_title("%s\n%.0f LUFS  %d ms" % (n, e["lufs"], e["ms"]), fontsize=5, pad=1.5)
+            if c == 0:
+                a.text(-.04, .5, e["group"], fontsize=6, fontweight="bold", color=col, transform=a.transAxes, rotation=90, ha="right", va="center")
+    fig.savefig(out, dpi=110, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     out, rest = sys.argv[1], sys.argv[2:]
+    if rest and rest[0] == "--waves":
+        waves(out)
+        sys.exit()
     if rest and rest[0] == "--ours":
         rest = [os.path.join(OURS, n + ".ogg") for n in rest[1:]]
     sheet(out, [(os.path.splitext(os.path.basename(p))[0][-38:], read(p)) for p in rest])

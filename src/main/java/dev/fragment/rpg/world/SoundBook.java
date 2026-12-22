@@ -50,7 +50,7 @@ final class SoundBook {
     }
 
     static SoundBook of(Look look) {
-        return new SoundBook(look.look.getAsJsonObject("sounds"), Look.json(FILE));
+        return new SoundBook(look.ourSounds(), Look.json(FILE));
     }
 
     /** The events of ours, in the list's order. */
@@ -198,6 +198,17 @@ final class SoundBook {
         return new Part(event, levels.has(role) ? volume(event, levels.get(role).getAsDouble()) : 1f, pitch);
     }
 
+    /**
+     * A sound that a scene or a trick names itself (moments.json, tricks.json), at the level the ladder gives what it is there for
+     * (voice, step, blow, ...). times: louder or quieter than that, as the scene says (1: as it is).
+     */
+    Part scene(String event, String as, double times, float pitch) {
+        if (event == null) return null;
+        JsonObject levels = mix.getAsJsonObject("scenes");
+        double lufs = levels.get(levels.has(as) && !as.equals("about") ? as : "*").getAsDouble() + 20 * Math.log10(Math.max(0.05, times));
+        return new Part(event, volume(event, lufs), pitch);
+    }
+
     /** A creature's own cry on a beat of its body, at the level the ladder gives that beat. */
     Part voice(String event, String beat) {
         if (event == null) return null;
@@ -230,10 +241,16 @@ final class SoundBook {
         return (float) Math.min(1, Math.pow(10, (lufs - k.lufs()) / 20));
     }
 
+    /** How loud a sound is as it plays, LUFS; one that no list knows is taken for a loud one. */
+    double heard(Part p) {
+        Known k = known(p.event());
+        return (k == null ? -20 : k.lufs()) + 20 * Math.log10(Math.max(1e-4, p.volume()));
+    }
+
     /** How loud sounds are together, LUFS, as the list has them. */
     double sum(List<Part> parts) {
         double p = 0;
-        for (Part x : parts) p += Math.pow(10, (known(x.event()).lufs() + 20 * Math.log10(x.volume())) / 10);
+        for (Part x : parts) p += Math.pow(10, heard(x) / 10);
         return 10 * Math.log10(p);
     }
 

@@ -176,7 +176,7 @@ final class Waiting {
             plays(store, u, doing == Notice.Doing.ASLEEP ? List.of("WakeAlerted", "Alerted") : STARTS);
         }
         say(store, "!");
-        SoundCue.sound(o.player, o.look.sound("miss", null), 0.9f, 0.7f);
+        SoundCue.role(o.player, o.look, "miss", null, 0.7f);
     }
 
     /** The nearest of them within reach of a hand, or -1. */

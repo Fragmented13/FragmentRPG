@@ -1,0 +1,21 @@
+{
+ "Volume": -12.5,
+ "AudioCategory": "AudioCat_Rpg_Spells",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Form_Shield_Flies_1.ogg",
+    "Sounds/FragmentRPG/Form_Shield_Flies_2.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.4,
+    "MaxVolume": 0.4,
+    "MinPitch": -0.3,
+    "MaxPitch": 0.3
+   }
+  }
+ ]
+}

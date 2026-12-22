@@ -172,8 +172,7 @@ final class FightsReel {
     private static void hit(Checks.Run r, Look look, Actions actions, Ref<?>[] dummy) {
         Ref<EntityStore> e = ref(dummy);
         if (e != null && look.flash() != null) TintCue.effect(r.store(), e, look.flash(), actions.flash / 1000f);
-        String sound = look.sound("hit", "plain");
-        if (sound != null) SoundCue.sound(r.player, sound, 1f, 1f);
+        SoundCue.role(r.player, look, "hit", "plain", 1f);
     }
 
     @SuppressWarnings("unchecked")

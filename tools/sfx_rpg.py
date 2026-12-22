@@ -75,7 +75,21 @@ SOUNDS.update({
     "Card_Deal": (R.card_deal, (), 4), "Card_Turn": (R.card_turn, (), 3), "Card_Take": (R.card_take, (), 1), "Coin": (R.coin, (), 4), "Find": (R.find, (), 1),
     "Cook": (R.cook, (), 1), "Anvil": (R.anvil, (), 1), "Train": (R.train, (), 1), "Read": (R.read, (), 1), "Sleep": (R.sleep, (), 1), "Trade": (R.trade, (), 1),
     "Watch": (R.watch, (), 1), "Bond": (R.bond, (), 1),
+    "Die_Pair": (R.die_pair, (), 1), "Die_Wins": (R.die_wins, (), 1), "Die_Fails": (R.die_fails, (), 1), "Die_Waits": (R.die_waits, (), 2), "Die_Taken": (R.die_taken, (), 1),
+    "Boss_Enters": (R.boss_enters, (), 1), "Boss_Told": (R.boss_told, (), 1), "Boss_Half": (R.boss_half, (), 1), "Boss_Falls": (R.boss_falls, (), 1),
 })
+# what an evolution does: the word in tools/forms_rpg.py's rows, its takes, how loud, what it is
+FORMS = {
+    "fuse": (1, -29, "something is set down and waits"), "burst": (2, -24, "what waited goes off"), "sky": (2, -27, "it falls out of the sky"), "hole": (1, -25, "the ground falls in"),
+    "swallow": (1, -25, "pulled in and gone"), "hawk": (2, -26, "the bird of fire"), "ember wolf": (2, -27, "the wolf out of the lava"), "ice up": (2, -27, "ice grows and shuts"),
+    "ice down": (2, -25, "the ice bursts off it"), "wall up": (2, -27, "stone comes up and stands"), "wall down": (2, -24, "a wall comes down"), "giant": (1, -24, "he grows"),
+    "float": (1, -27, "the ground lets go of them"), "dark": (1, -27, "the light goes"), "banner": (1, -26, "a banner is driven in"), "great die": (1, -26, "a great die comes down"),
+    "thunder": (2, -23, "lightning strikes"), "rope": (1, -28, "a rope goes tight"), "rain": (2, -27, "arrows out of the sky"), "sun": (1, -26, "a sun comes up"),
+    "shield flies": (2, -29, "a shield is thrown"), "spin": (2, -30, "he goes round once"), "undo": (1, -27, "the blow runs backwards"), "leap": (2, -30, "off the ground"),
+    "firefly": (2, -31, "a small light darts"),
+}
+for _w, _f in FORMS.items():
+    SOUNDS["Form_" + _w.title().replace(" ", "_")] = (getattr(R, "form_" + _w.replace(" ", "_")), (), _f[0])
 
 # ------------------------------------------------------------------------------------------------ 2. the events
 # name: group, what it is for, how loud (LUFS as played, volume 1), the mix it goes through, its layers, how much it is allowed
@@ -138,6 +152,12 @@ event("Die_Twenty", "die", "a natural 20 of the party's", -24.0, DIE, [("Die_Twe
 event("Die_Twenty_Foe", "die", "a natural 20 against you", -25.0, DIE, [("Die_Twenty_Foe", 0)], (0, 0))
 event("Die_One", "die", "a natural 1", -28.0, DIE, [("Die_One", 0)], (0, 0))
 
+event("Die_Pair", "die", "two dice alike", -28.0, DIE, [("Die_Pair", 0)], (0, 0))
+event("Die_Wins", "die", "it beats the last one", -29.0, DIE, [("Die_Wins", 0)], (0, 0))
+event("Die_Fails", "die", "it does not beat it", -30.0, DIE, [("Die_Fails", 0)], (0, 0))
+event("Die_Waits", "die", "a die lies and waits", -32.0, DIE, [("Die_Waits", 0)], (0.4, 0.2))
+event("Die_Taken", "die", "that die is taken up", -31.0, DIE, [("Die_Taken", 0)], (0, 0))
+
 event("Turn", "interface", "a hero's turn begins", -33.0, UI, [("Ui_Turn", 0)], (0, 0))
 event("Round", "interface", "a new round", -36.0, UI, [("Ui_Round", 0)], (0, 0))
 event("Warn_Light", "interface", "an enemy makes its move", -33.0, UI, [("Ui_Warn_Light", 0)], (0.4, 0.3))
@@ -189,6 +209,11 @@ event("Card_Turn", "cards", "a card is turned", -32.0, UI, [("Card_Turn", 0)])
 event("Card_Take", "cards", "this card", -28.0, UI, [("Card_Take", 0)], (0, 0))
 event("Coin", "cards", "a coin", -31.0, UI, [("Coin", 0), ("@Blocks/Coins/Coins_Hit_{1-5}", -5)])
 event("Find", "cards", "something worth having", -26.0, UI, [("Find", 0)], (0, 0))
+for n, aim, what in (("Enters", -21.0, "a boss comes"), ("Told", -24.0, "its great blow, told"), ("Half", -21.0, "half of it is gone"), ("Falls", -20.0, "a boss falls")):
+    event("Boss_" + n, "moments", what, aim, BIG, [("Boss_" + n, 0)], (0, 0))
+for w, (_, aim, what) in FORMS.items():
+    n = w.title().replace(" ", "_")
+    event("Form_" + n, "evolutions", what, float(aim), SPELLS, [("Form_" + n, 0)], (0.4, 0.3) if w not in ("sun", "undo", "giant", "dark", "float") else (0, 0))
 for n, what in (("Cook", "the pot"), ("Anvil", "the anvil"), ("Train", "the training post"), ("Read", "a page is turned"), ("Sleep", "a hero lies down to sleep"),
                 ("Trade", "the trader's purse"), ("Watch", "the lookout's horn"), ("Bond", "two talk by the fire")):
     event(n, "camp", what, -28.0, UI, [(n, 0)] + ([("@Blocks/Coins/Coins_Hit_{1-5}", -5)] if n == "Trade" else []), (0, 0))
@@ -352,9 +377,12 @@ def save(path, js):
 def borrowed():
     """The game's own events that the fight's data names, as measured: how loud each is as played, when it tops, how long it is."""
     named = set()
-    for f in ("look.json", "clips.json", "heroes.json"):
-        with open(os.path.join(REPO, "src", "main", "resources", "rpg", f)) as h:
-            named |= set(re.findall(r'"(SFX_[A-Za-z0-9_]+)"', h.read()))
+    for top, ends in ((os.path.join(REPO, "src", "main", "resources", "rpg"), ".json"), (os.path.join(REPO, "src", "main", "java"), ".java")):
+        for folder, _, files in os.walk(top):
+            for f in files:
+                if f.endswith(ends) and f != os.path.basename(LIST):
+                    with open(os.path.join(folder, f), encoding="utf-8") as h:
+                        named |= set(re.findall(r'"(SFX_[A-Za-z0-9_]+)"', h.read()))
     game = json.load(open(GAME))["events"]
     out = {}
     for n in sorted(named):
@@ -365,8 +393,10 @@ def borrowed():
         lufs, _, top, ms, loops = game[n]
         if loops:
             raise SystemExit("%s goes round for ever: nothing could stop it" % n)
-        if lufs is not None:
-            out[n] = {"lufs": lufs, "top": top, "ms": ms}
+        if lufs is None:
+            print("not measured, and so not to be used: " + n)
+            continue
+        out[n] = {"lufs": lufs, "top": top, "ms": ms}
     return out
 
 
@@ -374,7 +404,7 @@ def write_list(files, events):
     about = ("Written by tools/sfx_rpg.py: do not edit. files: what each .ogg of ours is, measured on the file (start: ms to within 20 dB of its top; faint: to "
              "within 40; top: ms of its top; gone: ms after it until it is 20 dB down for good; lufs: its loudest 0.4 s; bands: % of its energy under 120, 500, "
              "2000, 6000 Hz and over). events: how loud each is as played at volume 1 (lufs), when its first layer tops (ms), what it is for, and the game's own "
-             "files it names. borrowed: the game's own events that look.json, clips.json and heroes.json name, as measured. part: what the parts of a hit are written at.")
+             "files it names. borrowed: the game's own events that any file of the plugin or its code names, as measured. part: what the parts of a hit are written at.")
     js = {"files": files, "events": events, "borrowed": borrowed()}
     with open(LIST, "w") as f:
         f.write("{\n")
