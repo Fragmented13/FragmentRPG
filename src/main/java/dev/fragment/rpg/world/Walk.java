@@ -33,7 +33,7 @@ final class Walk {
             return null;
         }
         if (in != null) return "You are in " + in.def.name() + ": /rpg walk back goes home first.";
-        if (Battles.get(player.getUuid()) != null) return "Stop the fight first (/rpg stop).";
+        if (Battles.get(player.getUuid()) != null || Journeys.get(player.getUuid()) != null) return "Stop the fight or the journey first (/rpg stop).";
         if (Checks.running(player.getUuid())) return "A check is running: /rpg stop ends it first.";
         String land = w.length > 0 ? w[0] : Lands.keys().getFirst();
         long seed = System.nanoTime() & 0xffff;
