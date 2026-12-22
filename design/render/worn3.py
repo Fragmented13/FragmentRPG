@@ -18,6 +18,7 @@ flat faces the fight's eye (prop3.TILT). Pieces for a body come twice: for one t
 Everything waits under the floor until its clip starts (UNDER), as every prop of ours does.
 
 python3 worn3.py            the pictures: PROP3_OUT/worn.png, every one on a body in six moments
+python3 worn3.py motes      PROP3_OUT/motes.png: what flies from body to body
 python3 worn3.py sprites    the small drawings, eight times their size
 python3 worn3.py export     the pack's files and src/main/resources/rpg/worn.json
 """
@@ -670,6 +671,86 @@ def thorns(body):
     return r
 
 
+# ------------------------------------------------------------------------------------------------ the things that fly from body to body
+WATER = ["#0d1f4a", "#1c4a9c", "#2f86dc", "#6cc0f6", "#b4e4ff", "#ecf9ff", "#ffffff"]
+
+
+def drop_pic(paint, r=5):
+    """A drop, its point behind it (it flies point last, up and to the left in its drawing)."""
+    w = 2 * r + 5
+    d = D.Ink(w, w)
+    c = w / 2
+    m = d.disc(c, c + 1, r * 0.8) | d.poly([(c - r * 0.72, c + 0.4), (c, c - r - 1.4), (c + r * 0.72, c + 0.4)])
+    d.contour(0, 0, over=m)
+    d.lay(m, 3)
+    d.lay(d.disc(c + 0.4, c + 1.2, r * 0.55), 4)
+    d.lay(d.disc(c - 1.2, c + 0.2, r * 0.24), 6)
+    return np.array(d.image([paint]))
+
+
+def glow(body, paint=D.LIGHT, name="Light"):
+    r = Rig("Mote_" + name)
+    r.flat(flare(paint, 8), still(0, 0, 0), k=2.0, size=lambda t: 0.85 + 0.15 * math.sin(TAU * 4 * t), pop=1.6)
+    for i in range(2):
+        r.flat(spark(paint, 5, 2), lambda t, s=i / 2: (9 * math.cos(TAU * (2 * t + s)), 9 * math.sin(TAU * (2 * t + s)), 2))
+    return r
+
+
+def drops(body, paint=RED, name="Blood"):
+    r = Rig("Mote_" + name)
+    r.flat(drop_pic(paint, 5), still(0, 0, 0), k=2.0, size=lambda t: 0.92 + 0.08 * math.sin(TAU * 4 * t))
+    return r
+
+
+def ember(body):
+    r = Rig("Mote_Fire")
+    p = r.flat(flame(D.HOT, 13, 18, salt=3), still(0, 6, 0), k=1.8, step=LOOP)
+    p.beats = 48
+    r.flat(spark(D.HOT, 5, 3), lambda t: (5 * math.sin(TAU * 3 * t), -8, 2))
+    return r
+
+
+def crackle(body):
+    r = Rig("Mote_Storm")
+    p = r.flat(arcs(D.STORM, 16, 18, salt=9), still(0, 0, 0), k=1.9, step=LOOP)
+    p.beats = 60
+    r.flat(star(D.STORM, 5, 4, 0.35), still(0, 0, 2), k=1.8, size=lambda t: 0.8 + 0.2 * math.sin(TAU * 6 * t))
+    return r
+
+
+def pebble(body):
+    r = Rig("Mote_Stone")
+    r.blocks(stone_block((11, 9, 9), 2), still(0, 0, 0), turn=lambda t: q_mul(q_axis("y", 360 * 2 * t), q_axis("x", 360 * t)), step=5)
+    return r
+
+
+def slab(body):
+    """A plate of armour, torn off: bare metal with a bright edge."""
+    r = Rig("Mote_Slab")
+    pal, keys = P.PAINTS["steel"]
+
+    def build(node, sc):
+        sc.rounded(node, node.name + "_0", (0, 0, 0), (20, 24, 5), bevel=0, p=10.0, material=M3.painted(pal, keys, contrast=1.1, bias=-0.1, rim=keys[-1], rim_amt=0.6))
+    r.blocks(build, still(0, 0, 0), turn=lambda t: q_mul(q_axis("y", 360 * t), q_axis("z", 360 * 2 * t)), step=5)
+    return r
+
+
+def penny(body):
+    r = Rig("Mote_Coin")
+    p = r.flat(coin(D.LIGHT), still(0, 0, 0), k=1.7, step=LOOP)
+    p.beats = 48
+    return r
+
+
+# word -> who builds it; how long one flies, ms; how long after another the next goes; how high it arcs and how far it strays to a side, blocks; how many
+# smaller ones follow it as its tail
+MOTES = {
+    "light": (glow, 520, 90, 1.1, 0.8, 2), "blood": (drops, 460, 70, 0.7, 0.5, 5), "mana": (lambda b: drops(b, WATER, "Mana"), 460, 80, 0.8, 0.5, 3), "fire": (ember, 520, 110, 1.0, 0.6, 2),
+    "storm": (crackle, 300, 70, 0.5, 0.7, 2), "stone": (pebble, 560, 90, 1.2, 0.5, 0), "slab": (slab, 620, 120, 1.5, 0.3, 0), "coin": (penny, 640, 110, 1.6, 0.4, 0),
+    "leaf": (lambda b: glow(b, D.MINT, "Leaf"), 620, 100, 1.0, 0.9, 2),
+}
+
+
 # word -> who builds it, where it is worn (feet: round the body; head: at its head; body: on its near side, facing the eye), and for which bodies
 WORN = {
     "burn": (burn, "feet", True), "chill": (chill, "feet", True), "numb": (numb, "feet", True), "stagger": (stagger, "head", False), "buffet": (buffet, "feet", True),
@@ -688,11 +769,12 @@ HEADS = {"Wolf": (1.10, 1.23, 1.15), "Bear": (1.07, 1.06, 1.5), "Skeleton Archer
 _BUILT = {}
 
 
-def built(word, body):
-    if (word, body) not in _BUILT:
-        rig = WORN[word][0](body)
-        _BUILT[word, body] = (rig, rig.build())
-    return _BUILT[word, body]
+def built(word, body, of=None):
+    key = (word, body, of is None)
+    if key not in _BUILT:
+        rig = (of or WORN)[word][0](body)
+        _BUILT[key] = (rig, rig.build())
+    return _BUILT[key]
 
 
 # a piece that belongs to one count only (a charge's own size)
@@ -775,6 +857,24 @@ def picture(path, words=None):
     print(path, board.size)
 
 
+def motes_picture(path):
+    """Each thing that flies, eight times its size on the lawn, in four moments of its loop and two of its landing."""
+    ground, g_atlas = P.lawn()
+    board = Image.new("RGB", (6 * 170, 170 * len(MOTES)), (16, 18, 24))
+    for row, word in enumerate(MOTES):
+        rig, (model, atlas, clip, n) = built(word, PERSON, MOTES)
+        for j, (kind, frame) in enumerate((("Loop", 0), ("Loop", 15), ("Loop", 40), ("Loop", 80), ("Off", 4), ("Off", 10))):
+            faces = B.flatten(model, pose=B.sample_anim(clip[kind], frame), texture_id=0)
+            for f in faces:
+                f["verts"] = np.asarray(f["verts"]) + np.array((0, 60, 0))
+            faces += B.flatten(ground, texture_id=1)
+            img = B.render(faces, [atlas, g_atlas], (-200, 420, 600), (0, 60, 0), size=(168, 168), fov=8.5, ssaa=2, flat_light=0.97, bloom=0.22, bg_top=(120, 176, 232), bg_bottom=(168, 206, 236))
+            board.paste(img.convert("RGB"), (j * 170, row * 170))
+        P.label(board, (6, row * 170 + 5), word)
+    board.save(path)
+    print(path, board.size)
+
+
 def sprites(path):
     pics = flame(D.HOT) + [star(D.LIGHT), flake(D.STORM), flare(D.LIGHT), sign(RED), ribbon_ring(D.STORM)] + arcs(VIOLET)[:4] + plate(D.LIGHT)[:3] + coin(D.LIGHT)[:4] + [rings_target(i) for i in range(3)]
     k = 5
@@ -803,6 +903,19 @@ def export():
         ms = lambda f: int(round(f * 1000 / 60))
         data[word] = {"what": " ".join(fn.__doc__.split()), "model": "Rpg_Worn_" + rig.name, "beast": two, "at": where, "on": ms(ON), "loop": ms(LOOP), "off": ms(OFF), "steps": rig.steps}
         print("%-9s %s, %d nodes" % (word, data[word]["model"], n))
+    fly = {}
+    for word, (fn, one, gap, arc, stray, tail) in MOTES.items():
+        rig, (model, atlas, clip, n) = built(word, PERSON, MOTES)
+        name = rig.name
+        P.write_model(name, "Rpg_" + name, model, atlas, {k: clip[k] for k in ("Loop", "Off")}, name, {"Min": {"X": -0.4, "Y": -0.4, "Z": -0.4}, "Max": {"X": 0.4, "Y": 0.4, "Z": 0.4}}, loops=["Loop"])
+        fly[word] = {"model": "Rpg_" + name, "ms": one, "gap": gap, "arc": arc, "stray": stray, "tail": tail, "off": ms(OFF)}
+        print("%-9s %s, %d nodes" % (word, fly[word]["model"], n))
+    with open(os.path.join(P.REPO, "src", "main", "resources", "rpg", "motes.json"), "w") as f:
+        json.dump({"about": "What flies from one body to another (stage/Motes.java, world/MoteCue.java). Written by design/render/worn3.py; never by hand. By word: model, a "
+                            "model asset of the pack with the clips Loop (as it flies) and Off (as it lands, or goes); ms: how long one flies; gap: how long after it the next goes; arc: how "
+                            "high it rises over the straight way, stray: how far it swings to a side, by turns, in blocks; tail: how many smaller ones follow it; off: how long Off is, ms.",
+                   "motes": fly}, f, indent=1)
+        f.write("\n")
     out = {"about": "What a body wears (stage/Wear.java, world/WornCue.java). Written by design/render/worn3.py; never by hand. worn, by word: model, a "
                     "model asset of the pack with the clips On, Loop and Off (beast: a second one, _Beast, for a body longer than it is tall); at: feet (round the body, on the floor), "
                     "head (at its head) or body (on its near side, facing the fight's eye); on, loop and off: how long the clips are, ms; steps: the counts it has a Loop for "
@@ -818,6 +931,8 @@ if __name__ == "__main__":
     os.makedirs(P.OUT, exist_ok=True)
     if "export" in sys.argv[1:]:
         export()
+    elif "motes" in sys.argv[1:]:
+        motes_picture(P.OUT + "motes.png")
     elif "sprites" in sys.argv[1:]:
         sprites(P.OUT + "worn_sprites.png")
     else:

@@ -28,6 +28,10 @@ final class CuePlayer {
                 if (c.what.startsWith("keyword-") || c.what.equals("shield")) b.worn().plate(b.of(c.unit), c, b.action(c), now);
             }
             case WORN -> b.worn().play(b.of(c.unit), c, now);
+            case MOTE -> {
+                BattleUnit from = b.of(c.unit), to = b.of(c.other);
+                if (from != null && to != null && !b.motes().state.send(c.text, from, to, Math.max(1, (int) c.to), c.lasts, now, null)) Quiet.note("nothing flies named " + c.text);
+            }
             case GROUND -> b.ground().play(b, c, now);
             case PANEL -> PanelCue.play(b, c, now);
         }

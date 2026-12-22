@@ -236,7 +236,7 @@ final class WornCue implements Runner {
     }
 
     /** The entity that shows a model at a place with a clip on it from its first frame; null if the pack has no such model. */
-    private static Ref<EntityStore> stand(Store<EntityStore> store, String id, String clip, Placed p) {
+    static Ref<EntityStore> stand(Store<EntityStore> store, String id, String clip, Placed p) {
         ModelAsset asset = ModelAsset.getAssetMap().getAsset(id);
         if (asset == null) {
             Quiet.note("no model named " + id + " to wear");

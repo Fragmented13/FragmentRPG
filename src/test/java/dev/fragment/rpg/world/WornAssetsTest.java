@@ -78,6 +78,20 @@ class WornAssetsTest {
         }
     }
 
+    @Test
+    void everythingThatFliesIsInThePack() throws IOException {
+        for (dev.fragment.rpg.stage.Motes.Look l : dev.fragment.rpg.stage.Motes.load().looks().values()) {
+            JsonObject asset = PropAssetsTest.read(PropAssetsTest.MODELS.resolve(l.model() + ".json"));
+            JsonObject model = PropAssetsTest.read(PropAssetsTest.COMMON.resolve(asset.get("Model").getAsString()));
+            closes(clip(asset, "Loop"), l.model());
+            JsonObject off = clip(asset, "Off");
+            assertEquals(l.off(), Math.round(off.get("duration").getAsInt() * 1000 / 60.0), l.model());
+            assertTrue(PropAssetsTest.pose(model, off, off.get("duration").getAsInt()).isEmpty(), l.model() + ": something still shows when it has gone");
+            assertFalse(PropAssetsTest.pose(model, clip(asset, "Loop"), 0).isEmpty(), l.model());
+            for (PropAssetsTest.Reach r : PropAssetsTest.pose(model, null, 0)) assertTrue(r.high() < -200, l.model());
+        }
+    }
+
     /** A loop's last key is its first: a place, a size, and a turn (which may come back as its own opposite, the same turn). */
     private static void closes(JsonObject clip, String id) {
         for (Map.Entry<String, JsonElement> node : clip.getAsJsonObject("nodeAnimations").entrySet()) {

@@ -39,10 +39,12 @@ import dev.fragment.rpg.rules.Unit;
  * of it), lift ({@link Grounds}).
  * <li>WORN: on (a look of worn.json in {@link #text}, so many of it in {@link #to}, under the key in {@link #asset}, else its
  * word), count, off, on {@link #unit} ({@link Wear}). A keyword and a shield need none: their PLATE cues put them on.
+ * <li>MOTE: fly (a look of motes.json in {@link #text}, so many of it in {@link #to}, from {@link #unit} to {@link #other}, each in
+ * {@link #lasts} ms, 0 for its own time) ({@link Motes}).
  * </ul>
  */
 public final class Cue {
-    public enum Kind { CAMERA, CLIP, MOVE, EFFECT, TINT, SOUND, NUMBER, HOLD, MARK, PLATE, PANEL, GROUND, WORN }
+    public enum Kind { CAMERA, CLIP, MOVE, EFFECT, TINT, SOUND, NUMBER, HOLD, MARK, PLATE, PANEL, GROUND, WORN, MOTE }
 
     /** Milliseconds from the start of the segment. */
     public final int at;
@@ -99,6 +101,11 @@ public final class Cue {
     /** How many of a worn thing there are now. */
     public static Cue count(int at, Unit unit, String key, int count) {
         return new Cue(at, Kind.WORN, count > 0 ? "count" : "off", unit, null, 0, Double.NaN, count > 0 ? count : Double.NaN, null, key, null);
+    }
+
+    /** So many small things that fly from one body to another: see MOTE. */
+    public static Cue fly(int at, String look, Unit from, Unit to, int count, int ms) {
+        return new Cue(at, Kind.MOTE, "fly", from, to, ms, Double.NaN, count, look, null, null);
     }
 
     /**

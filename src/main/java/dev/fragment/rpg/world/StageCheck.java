@@ -4,6 +4,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.fragment.rpg.stage.Grounds;
+import dev.fragment.rpg.stage.Motes;
 import dev.fragment.rpg.stage.Stage;
 import dev.fragment.rpg.stage.Wear;
 import org.joml.Vector3d;
@@ -20,6 +21,8 @@ import java.util.Locale;
  * <p>/rpg check 23 worn [word]: what a body can wear (worn.json), on the wolf and on an archer that stands beside it: each comes,
  * is worn, is counted up if it has a count, and goes; the wolf takes a step to the side in the middle of it, and what it wears
  * goes with it.
+ *
+ * <p>/rpg check 23 mote [word]: what flies from body to body (motes.json): four of each from the wolf to you, then four back.
  */
 final class StageCheck {
     private StageCheck() { }
@@ -48,7 +51,8 @@ final class StageCheck {
         return switch (part) {
             case "ground" -> ground(r, unit, its, mine, word);
             case "worn" -> worn(r, unit, feet, word);
-            default -> "Check 23 shows: ground [word], worn [word].";
+            case "mote", "motes" -> motes(r, unit, its, mine, word);
+            default -> "Check 23 shows: ground [word], worn [word], mote [word].";
         };
     }
 
@@ -166,6 +170,39 @@ final class StageCheck {
         r.until = t + 600;
         Checks.ask(r, (word != null ? word + ", three times" : shown.size() + " things a body can wear, one after another") + ", on the wolf and on the archer (" + t / 1000
                 + " s). Is each told by its shape, does it sit on the body and go with it, and is it calm enough to look at for a whole round?");
+        return null;
+    }
+
+    // ---- what flies from body to body
+
+    private static String motes(Checks.Run r, Ref<EntityStore> wolf, Stage.Seat its, Stage.Seat mine, String word) {
+        Look look = RpgPlugin.get().look();
+        Motes state = Motes.load();
+        if (word != null && !state.looks().containsKey(word)) return "What flies: " + String.join(", ", state.looks().keySet()) + ".";
+        MoteCue motes = new MoteCue(state, r::store, () -> r.arena, () -> r.eye, who -> {
+            Stage.Seat s = (Stage.Seat) who;
+            return new double[]{Grounds.Foot.of(s).f(), s.r(), Stage.want(s.size(), look.hit())};
+        });
+        r.everyTick = () -> motes.run(System.currentTimeMillis());
+        r.end = motes::drop;
+        List<Motes.Look> shown = new ArrayList<>();
+        if (word == null) shown.addAll(state.looks().values());
+        else for (int i = 0; i < 3; i++) shown.add(state.looks().get(word));
+        long t = 1200;
+        for (Motes.Look l : shown) {
+            int[] landed = {0};
+            long back = state.last(l.word(), 4, 0) + 500L;
+            r.after(t, () -> {
+                Checks.label(r, wolf, l.word());
+                state.send(l.word(), its, mine, 4, 0, System.currentTimeMillis(), () -> landed[0]++);
+            });
+            r.after(t + back, () -> state.send(l.word(), mine, its, 4, 0, System.currentTimeMillis(), () -> landed[0]++));
+            r.after(t + 2 * back, () -> Checks.log(N, "mote %s: %d of 8 landed", l.word(), landed[0]));
+            t += 2 * back + 100;
+        }
+        r.until = t + 400;
+        Checks.ask(r, (word != null ? word + ", three times" : shown.size() + " small things") + ", four from the wolf to you and four back (" + t / 1000 + " s). Is each told by what it is, "
+                + "and can you follow it from the one body to the other?");
         return null;
     }
 }
