@@ -396,6 +396,7 @@ final class Attack {
         if (member) res.hurt[Dice.inFront(t) ? 0 : 1] += Math.min(dmg, t.hp + t.shield);
         if (s.omen) res.omenDmg += dmg;
         Hits.land(t, dmg, att, b, f);
+        Dice.wound(k, s, att, t, wasHp);
         if (!member && t.hp > 0) {              // Follow Shot: a foe left under FOLLOW_AT of its health
             for (Unit x : t.opp) {
                 double at = Param.param(k, x, "FOLLOW_AT");

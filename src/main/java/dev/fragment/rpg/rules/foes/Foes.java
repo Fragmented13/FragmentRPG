@@ -42,11 +42,12 @@ public final class Foes {
     /**
      * One creature. old: one of today's, whose numbers and moves are today's; trick: null for none of these (today's may keep the one they
      * have); hp, dmg: beside a plain enemy's; enrage: at or under this share of health it acts twice, NaN: as its kind does; only: it stands
-     * in no room, it joins; rooted: nothing moves it from its rank; moves: what it may show, by name (null: today's own list); text, then (a
+     * in no room, it joins; rooted: nothing moves it from its rank; moves: what it may show, by name (null: today's own list); other: what it
+     * does while another of its side winds up a told blow and it would show one too; text, then (a
      * boss's second half), spread (in the place of text with Rules.AIM_SPREAD), more (the small print): what a player reads, null for none; n: its trick's own numbers; def: its numbers as
      * today's rules read them (null for one of today's).
      */
-    public record Creature(String name, int land, Trick trick, boolean old, boolean only, boolean rooted, double hp, double dmg, double enrage, List<String> moves,
+    public record Creature(String name, int land, Trick trick, boolean old, boolean only, boolean rooted, double hp, double dmg, double enrage, List<String> moves, String other,
                            String text, String then, String spread, String more, Map<String, double[]> n, UnitDef def) {
         /** One of its trick's own numbers. */
         double num(String key) {
@@ -116,7 +117,7 @@ public final class Foes {
             List<Skill> shows = new ArrayList<>();
             if (own != null) for (String m : own) shows.add(skill(m, data));
             cs.put(name, new Creature(name, x.get("land").getAsInt(), x.has("trick") ? Trick.of(x.get("trick").getAsString()) : null, old, flag(x, "only"), flag(x, "rooted"),
-                    num(x, "hp", 1.0), num(x, "dmg", 1.0), num(x, "enrage", Double.NaN), own, str(x, "text"), str(x, "then"), str(x, "spread"), str(x, "more"),
+                    num(x, "hp", 1.0), num(x, "dmg", 1.0), num(x, "enrage", Double.NaN), own, str(x, "else"), str(x, "text"), str(x, "then"), str(x, "spread"), str(x, "more"),
                     Collections.unmodifiableMap(n), old ? null : UnitDef.creature(x, shows)));
         }
         creatures = Collections.unmodifiableMap(cs);
@@ -158,7 +159,7 @@ public final class Foes {
         else if (field.equals("dmg")) dmg = to;
         else if (field.equals("enrage")) enrage = to;
         else throw new IllegalArgumentException("no number of a creature is named " + field);
-        cs.put(name, new Creature(c.name, c.land, c.trick, c.old, c.only, c.rooted, hp, dmg, enrage, c.moves, c.text, c.then, c.spread, c.more, Collections.unmodifiableMap(n), c.def));
+        cs.put(name, new Creature(c.name, c.land, c.trick, c.old, c.only, c.rooted, hp, dmg, enrage, c.moves, c.other, c.text, c.then, c.spread, c.more, Collections.unmodifiableMap(n), c.def));
         return new Foes(this, cs, ms);
     }
 
@@ -236,7 +237,7 @@ public final class Foes {
 
     // ================================================================================= the checker
 
-    private static final Set<String> OWN = Set.of("name", "land", "trick", "moves", "text", "then", "spread", "more", "old", "only", "w", "resolve", "armour", "ward", "rank", "speed",
+    private static final Set<String> OWN = Set.of("name", "land", "trick", "moves", "else", "text", "then", "spread", "more", "old", "only", "w", "resolve", "armour", "ward", "rank", "speed",
             "hp", "dmg", "weak", "resist", "undead", "rooted", "enrage", "n"), NUMBERS = Set.of("w", "resolve", "armour", "ward", "rank", "speed", "hp", "dmg"),
             FIELDS = Set.of("id", "kind", "stat", "mult", "target", "reach", "element", "area", "leap", "omen", "wind", "brace", "kw", "turns", "firm", "close"),
             ELEMENTS = Set.of("fire", "ice", "earth", "storm", "light"), PLACES = Set.of("u", "v", "n", "k", "m");
@@ -277,6 +278,15 @@ public final class Foes {
             ids.add(id);
         }
         for (String m : whose) if (!ids.contains(m) && !data.has(m)) err.add("no move " + m);
+        Set<String> warned = new HashSet<>(Set.of("Burrow"));
+        for (JsonElement e : o.getAsJsonArray("moves")) if (flag(e.getAsJsonObject(), "omen")) warned.add(str(e.getAsJsonObject(), "id"));
+        for (String m : whose) if (data.has(m) && data.skill(m).omen) warned.add(m);
+        for (JsonElement e : o.getAsJsonArray("creatures")) {           // what it does while another of its side winds up a told blow
+            JsonObject x = e.getAsJsonObject();
+            List<String> own = x.has("moves") ? strings(x.getAsJsonArray("moves")) : List.of();
+            String other = str(x, "else");
+            if (own.stream().anyMatch(warned::contains) != (other != null) || other != null && (!own.contains(other) || warned.contains(other))) err.add(str(x, "name") + ": else " + other);
+        }
         Set<String> seen = new HashSet<>(), days = new HashSet<>();
         for (JsonElement e : o.getAsJsonArray("rooms")) {
             JsonObject x = e.getAsJsonObject();

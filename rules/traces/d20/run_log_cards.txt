@@ -1,4 +1,4 @@
-run coop, seed 77, SET=play
+run coop, seed 77, SET=play070
 stage 1: Tank 84/84 Warrior 60/60 Mage 48/48 Healer 54/54 | Wolf 45, Zombie 68, Skeleton Archer 51 | potions 0 food 2 dice 0
 order: Warrior 25, Wolf 22, Skeleton Archer 15, Mage 14, Healer 14, Tank 13, Zombie 13
 round 1
@@ -410,7 +410,7 @@ round 17
   Aberrant Brute Sweep Mage: rolls 16, needs 6: hit for 37 (0 left)
 -> lost in 17 rounds, flips 2, downs 4
 run coop: cleared 4 lost 3,5 bought 6 mins 30.319999999999993
-run solo, seed 77, SET=play
+run solo, seed 77, SET=play070
 stage 1: Mage 48/48 Bear 90/90 Wolf 48/48 Owl 48/48 | Wolf 38, Zombie 58, Skeleton Archer 43 | potions 0 food 2 dice 0
 order: Bear 23, Wolf 22, Wolf 18, Owl 15, Skeleton Archer 15, Mage 14, Zombie 13
 round 1
@@ -1872,7 +1872,7 @@ round 8
   Owl Strike Trork Chieftain: rolls 4/12 +2, needs 10: hit for 18 (0 left)
 -> won in 8 rounds, flips 1, downs 0
 run solo: cleared 27 lost - bought 32 mins 103.67833333333336
-run coop, seed 78, SET=play
+run coop, seed 78, SET=play070
 stage 1: Tank 84/84 Warrior 60/60 Mage 48/48 Healer 54/54 | Zombie 68, Skeleton Archer 51, Ghoul (splitting) 51 | potions 0 food 2 dice 0
 order: Ghoul 27, Warrior 26, Tank 14, Skeleton Archer 14, Zombie 11, Healer 9, Mage 6
 round 1
@@ -3467,7 +3467,7 @@ round 3
   Warrior Shatter Trork Chieftain: rolls 20/8, needs 10: crit for 137 (0 left)
 -> won in 3 rounds, flips 5, downs 0
 run coop: cleared 27 lost - bought 20 mins 100.15666666666665
-run solo, seed 78, SET=play
+run solo, seed 78, SET=play070
 stage 1: Mage 48/48 Bear 90/90 Wolf 48/48 Owl 48/48 | Zombie 58, Skeleton Archer 43, Ghoul (splitting) 43 | potions 0 food 2 dice 0
 order: Ghoul 27, Bear 24, Mage 15, Skeleton Archer 14, Zombie 11, Wolf 10, Owl 10
 round 1
@@ -5115,7 +5115,7 @@ round 5
     Mage: a weakness, 6 mana back
 -> won in 5 rounds, flips 2, downs 0
 run solo: cleared 27 lost 8 bought 34 mins 122.29166666666666
-run coop, seed 77, SET=play, Tank warden, Warrior crusader, Mage fire, Healer dawn
+run coop, seed 77, SET=play070, Tank warden, Warrior crusader, Mage fire, Healer dawn
 stage 1: Tank 84/84 Warrior 60/60 Mage 48/48 Healer 54/54 | Wolf 45, Zombie 68, Skeleton Archer 51 | potions 0 food 2 dice 0
 order: Warrior 25, Wolf 22, Skeleton Archer 15, Mage 14, Healer 14, Tank 13, Zombie 13
 round 1
@@ -5861,7 +5861,7 @@ round 7
   Trork Doctor Witch Hex Healer: rolls 17, needs 12: hit for 59 (0 left)
 -> lost in 7 rounds, flips 0, downs 6
 run coop: cleared 12 lost 2,13 bought 12 mins 47.123333333333335
-run coop, seed 4, SET=play
+run coop, seed 4, SET=play070
 stage 1: Tank 84/84 Warrior 60/60 Mage 48/48 Healer 54/54 | Trork Warrior 62, Wolf 45, Ghoul 51 | potions 0 food 2 dice 0
 order: Tank 23, Wolf 22, Trork Warrior 21, Ghoul 19, Healer 16, Warrior 15, Mage 9
 round 1
@@ -7346,7 +7346,7 @@ round 5
   Healer Smite Trork Chieftain: rolls 18/20, needs 10: crit for 76 (0 left)
 -> won in 5 rounds, flips 9, downs 0
 run coop: cleared 27 lost - bought 21 mins 88.57333333333335
-run coop, seed 12, SET=play
+run coop, seed 12, SET=play070
 stage 1: Tank 84/84 Warrior 60/60 Mage 48/48 Healer 54/54 | Ghoul (swift) 51, Trork Warrior 62, Trork Warrior 62 | potions 0 food 2 dice 0
 order: Ghoul 32, Healer 24, Tank 20, Trork Warrior 18, Warrior 13, Mage 8, Trork Warrior 7
 round 1
@@ -9021,7 +9021,7 @@ round 6
 -> won in 6 rounds, flips 0, downs 0
   Warrior: Cleave becomes Whirling Edge
 run coop: cleared 27 lost 13 bought 20 mins 98.6516666666667
-run coop, seed 14, SET=play
+run coop, seed 14, SET=play070
 stage 1: Tank 84/84 Warrior 60/60 Mage 48/48 Healer 54/54 | Zombie 68, Skeleton Archer 51, Trork Warrior 62 | potions 0 food 2 dice 0
 order: Healer 25, Mage 21, Trork Warrior 21, Zombie 16, Tank 11, Skeleton Archer 11, Warrior 7
 round 1
@@ -10888,7 +10888,7 @@ round 5
   Mage: Lava Wave becomes Magma Tide
   Healer: Smite becomes Noon Smite
 run coop: cleared 27 lost 5 bought 23 mins 124.62833333333334
-run coop, seed 51, SET=play
+run coop, seed 51, SET=play070
 stage 1: Tank 84/84 Warrior 60/60 Mage 48/48 Healer 54/54 | Skeleton Archer 51, Skeleton Archer 51, Wolf 45 | potions 0 food 2 dice 0
 order: Skeleton Archer 26, Mage 24, Tank 22, Wolf 22, Skeleton Archer 18, Warrior 10, Healer 7
 round 1

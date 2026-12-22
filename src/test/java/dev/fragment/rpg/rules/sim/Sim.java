@@ -53,15 +53,16 @@ public final class Sim {
             JourneySim.main(java.util.Arrays.copyOfRange(argv, 1, argv.length));
             return;
         }
-        // "play" (or SET=play): the set the game plays (Rules.play()), laid first; other KEY=value over it
-        boolean play = java.util.Arrays.asList(argv).contains("play") || java.util.Arrays.asList(argv).contains("SET=play");
-        Rules k = play ? Rules.play() : Rules.defaults();
+        // "play" (or SET=play): the set the game plays, SET=foes: with the new enemies, SET=play070: what it played before growth; laid first, other KEY=value over it
+        List<String> said = java.util.Arrays.asList(argv);
+        String set = said.contains("play") ? "play" : said.stream().filter(a -> a.startsWith("SET=")).map(a -> a.substring(4)).findFirst().orElse(null);
+        Rules k = set == null ? Rules.defaults() : laid(set);
         RulesData data = RulesData.defaults();
         List<String> args = new ArrayList<>(), kinds = new ArrayList<>(), keys = new ArrayList<>();
         long[] seeds = {1, 2};
         for (String a : argv) {
             int eq = a.indexOf('=');
-            if (a.equals("play") || a.equals("SET=play")) continue;
+            if (a.equals("play") || a.startsWith("SET=")) continue;
             if (a.startsWith("seeds=")) {           // runlog-set's and foes' seeds: seeds=1,2,3 or 1-40
                 seeds = JourneySim.seeds(a.substring(6)).stream().mapToLong(Long::longValue).toArray();
                 continue;
@@ -96,7 +97,7 @@ public final class Sim {
             case "runlog" -> runlog(k, data, arg > 0 ? arg : 1, kinds.isEmpty() ? Parties.names() : kinds, out);
             case "runlog-trades" -> runlogTrades(k, data, arg > 0 ? arg : 1, out);
             case "runlog-cards" -> runlogCards(k, data, out);
-            case "runlog-set" -> runlogSet(k, data, String.join(" ", keys), seeds, kinds.isEmpty() ? List.of("coop", "solo") : kinds, out);
+            case "runlog-set" -> runlogSet(k, data, set == null ? "play" : set, String.join(" ", keys), seeds, kinds.isEmpty() ? List.of("coop", "solo") : kinds, out);
             case "foes" -> foes(k, data, String.join(" ", keys), seeds, kinds.isEmpty() ? List.of("coop", "solo") : kinds, out);
             case "cues" -> cues(k, data, arg > 0 ? arg : 1, out);
             case "pace" -> pace(k, data, arg > 0 ? arg : 200, kinds.isEmpty() ? List.of("coop", "solo") : kinds, out);
@@ -630,7 +631,7 @@ public final class Sim {
 
     /**
      * Every room of the lands' enemies (FOES) played whole from full health at the level it is met, roll by roll:
-     * rules/tools/run_log_foes_d20.py's lines (give it Rules.play()).
+     * rules/tools/run_log_foes_d20.py's lines (give it Rules.before()).
      */
     public static void foes(Rules base, RulesData data, String keys, long[] seeds, List<String> kinds, Consumer<String> out) {
         Rules k = base.copy();
@@ -791,7 +792,7 @@ public final class Sim {
     }
 
     /**
-     * The runs of rules/tools/run_log_cards_d20.py, under the set the game plays (give it Rules.play()): coop and solo on
+     * The runs of rules/tools/run_log_cards_d20.py, under what the game played before growth (give it Rules.before()): coop and solo on
      * seeds 77 and 78, four subclasses, coop on 4, 12, 14 and 51.
      */
     public static void runlogCards(Rules k, RulesData data, Consumer<String> out) {
@@ -803,7 +804,7 @@ public final class Sim {
             String kind = (String) x[0];
             @SuppressWarnings("unchecked")
             java.util.Map<String, UnitDef.Style> start = (java.util.Map<String, UnitDef.Style>) x[2];
-            StringBuilder head = new StringBuilder("run " + kind + ", seed " + x[1] + ", SET=play");
+            StringBuilder head = new StringBuilder("run " + kind + ", seed " + x[1] + ", SET=" + BEFORE);
             for (String c : new String[]{"Tank", "Warrior", "Mage", "Healer"}) if (start.containsKey(c)) head.append(", ").append(c).append(' ').append(start.get(c).word);
             out.accept(head.toString());
             Run run = new Run(k, data, Parties.heroes(data, kind), Parties.allies(data, kind), new Rng((Long) x[1]), 2);
@@ -821,15 +822,26 @@ public final class Sim {
      * and a solo run on each seed; keys is how the header names them ("ELEMENTS=1 REACT=1").
      */
     public static void runlogSet(Rules k, RulesData data, String keys, long[] seeds, Consumer<String> out) {
-        runlogSet(k, data, keys, seeds, List.of("coop", "solo"), out);
+        runlogSet(k, data, BEFORE, keys, seeds, List.of("coop", "solo"), out);
     }
 
-    /** runlogSet for these parties (written out or named), in this order: the tool's parties=. */
-    public static void runlogSet(Rules k, RulesData data, String keys, long[] seeds, List<String> kinds, Consumer<String> out) {
+    /** What the game played before growth (Rules.before()), as the model names it: the older fixtures' set. */
+    public static final String BEFORE = "play070";
+
+    /** One of the model's sets by its name: play, foes (the game with the new enemies), play070. */
+    static Rules laid(String set) {
+        if (set.equals(BEFORE)) return Rules.before();
+        Rules k = Rules.play();
+        if (!set.equals("play")) k.lay(set);
+        return k;
+    }
+
+    /** runlogSet for these parties (written out or named), in this order (the tool's parties=); set: the name of k's (the tool's SET=). */
+    public static void runlogSet(Rules k, RulesData data, String set, String keys, long[] seeds, List<String> kinds, Consumer<String> out) {
         SimPlayer player = new SimPlayer(k, data);
         for (long seed : seeds) {
             for (String kind : kinds) {
-                out.accept("run " + kind + ", seed " + seed + ", SET=play " + keys);
+                out.accept("run " + kind + ", seed " + seed + ", SET=" + set + " " + keys);
                 Run run = new Run(k, data, Parties.heroes(data, kind), Parties.allies(data, kind), new Rng(seed), 2);
                 playRunLogged(run, player, out);
                 out.accept("run " + kind + ": cleared " + run.cleared() + " lost " + lostAt(run) + " bought " + run.supplies.bought + " mins " + repr(run.minutes()));

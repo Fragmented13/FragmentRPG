@@ -3,8 +3,8 @@ allowed: the party, the run's number, stages cleared, the stages lost at, potion
 precision. The Java rules must give the same lines (d20's TablesTest).
 
     python3 rules/tools/run_lines_d20.py [n=300] > rules/traces/d20/run_lines.txt
-    python3 rules/tools/run_lines_d20.py 300 SET=play > rules/traces/d20/run_lines_cards.txt   (the set the game plays)
-    python3 rules/tools/run_lines_d20.py 100 SET=play parties=Tank/Bear+Wolf+Owl,Healer/Bear+Bear+Owl   (parties written out)
+    python3 rules/tools/run_lines_d20.py 300 SET=play070 > rules/traces/d20/run_lines_cards.txt   (the set the game played before growth)
+    python3 rules/tools/run_lines_d20.py 100 SET=play070 parties=Tank/Bear+Wolf+Owl,Healer/Bear+Bear+Owl   (parties written out)
 
 parties=: a comma-separated list of parties written out, heroes then a slash then allies, a plus between names (the
 Java simulator's own way of writing a party): these are played, in that order, in place of the model's four."""

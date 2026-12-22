@@ -47,7 +47,7 @@ class HandsTest {
     /** With its weapon the player plays the class's clips, every one of them on the player's own body or in a set, and measured. */
     @Test
     void theArmedHeroPlaysItsClassOnItsOwnBody() {
-        Rules k = Rules.play();
+        Rules k = Rules.before();
         RulesData d = RulesData.defaults();
         for (UnitDef def : d.heroes()) {
             if (!LOOK.heroes.classes().contains(def.name)) continue;
@@ -77,7 +77,7 @@ class HandsTest {
                 assertEquals(o.get("PlayerAnimationsId").getAsString() + ":Idle", Hands.idle(item), item);
             }
             for (Heroes.Person p : LOOK.heroes.of(cls)) {
-                Clips.Clip own = Clips.defaults().named(Unit.hero(Rules.play(), RulesData.defaults().hero(cls), 1), Clips.defaults().all(cls).get("idle").getFirst());
+                Clips.Clip own = Clips.defaults().named(Unit.hero(Rules.before(), RulesData.defaults().hero(cls), 1), Clips.defaults().all(cls).get("idle").getFirst());
                 assertTrue(p.idle().equals(own.name()) || p.idle().matches("(Longsword|Shortbow):Idle"), p.name() + " stands as " + p.idle() + ", " + cls + "'s idle is " + own.name());
             }
         }
@@ -86,7 +86,7 @@ class HandsTest {
     /** Whoever is picked for a band and whichever of them the player is: no two of the four stand alike. */
     @Test
     void noTwoOfABandStandAlike() {
-        Rules k = Rules.play();
+        Rules k = Rules.before();
         List<String> classes = List.copyOf(LOOK.heroes.classes());
         int bands = 0, changed = 0;
         for (int without = 0; without < classes.size(); without++) {

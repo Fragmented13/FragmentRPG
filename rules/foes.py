@@ -61,7 +61,7 @@ KINDS = ("attack", "kneel", "chants", "rest", "spores", "sprout", "rise", "pack"
          "drift", "call", "reach")
 MOVE_FIELDS = ("id", "kind", "stat", "mult", "target", "reach", "element", "area", "leap", "omen", "wind", "brace", "kw", "turns",
                "firm", "close")
-OWN = ("name", "land", "trick", "moves", "text", "then", "more", "spread", "old", "only", "w", "resolve", "armour", "ward", "rank", "speed", "hp", "dmg", "weak",
+OWN = ("name", "land", "trick", "moves", "else", "text", "then", "more", "spread", "old", "only", "w", "resolve", "armour", "ward", "rank", "speed", "hp", "dmg", "weak",
        "resist", "undead", "rooted", "enrage", "n")
 DAYS = ("1", "2", "3", "mini", "boss")
 
@@ -382,8 +382,8 @@ def _toad(e, s, foes, rng):
 
 def _feastmaster(e, s, foes, rng):
     if s.on:
-        return second(e, "Goblin Toss", "Big Fist", "Goblin Toss", "Belly Quake")
-    x = second(e, "Big Fist", "Dinner Bell", "Belly Quake", "Dinner Bell")
+        return second(e, "Goblin Toss", "Belly Quake", "Big Fist", "Belly Quake")
+    x = second(e, "Big Fist", "Dinner Bell", "Belly Quake")
     return x if x != "Dinner Bell" or room_left(e.ring) else "Big Fist"
 
 
@@ -404,8 +404,16 @@ def _necromancer(e, s, foes, rng):
 
 
 def _great_eye(e, s, foes, rng):
-    x = second(e, "Void Ray", "Great Stare", "Void Ray", "Reaches Out")
+    x = second(e, "Void Ray", "Great Stare", "Reaches Out", "Great Stare")
     return x if x != "Reaches Out" or (standing(foes, "way") < 2 and room_left(e.ring)) else "Void Ray"
+
+
+def _chief(e, s):
+    """On his knees he waits; else every third move of his splits the earth, and between them he does as today."""
+    if s.n == 1:
+        return down(e)[0]["name"]
+    s.left += 1
+    return "Earthsplitter" if s.left % 3 == 0 and D["EARTHSPLIT"] else None
 
 
 CHOOSE = {
@@ -413,7 +421,7 @@ CHOOSE = {
     "chant": _witch, "thread": _spider, "among": _stalker,
     "line": lambda e, s, foes, rng: second(e, "Horn Toss", "Stampede"),
     "spores": _spirit, "fed": _hedera,
-    "kneel": lambda e, s, foes, rng: None if s.n != 1 else down(e)[0]["name"],      # as today, but on his knees
+    "kneel": lambda e, s, foes, rng: _chief(e, s),
     "nerve": lambda e, s, foes, rng: "Club",
     "loot": lambda e, s, foes, rng: "Light Fingers" if s.what is None else "Packs Up" if s.left >= 2 else "Slips Away",
     "fuse": lambda e, s, foes, rng: second(e, "Lit Bomb", "Stone Toss"),
@@ -429,11 +437,11 @@ CHOOSE = {
     "under": _crawler,
     "inside": lambda e, s, foes, rng: "Club",
     "mist": lambda e, s, foes, rng: second(e, "Cold Hand", "Drift"),
-    "stare": lambda e, s, foes, rng: "Void Ray",
+    "stare": lambda e, s, foes, rng: second(e, "Void Ray", "Void Ray", "Great Stare"),
     "calls": _necromancer,
     "way": lambda e, s, foes, rng: "Lash",
     "weakest": lambda e, s, foes, rng: second(e, "Green Blade", "Headsman"),
-    "learns": lambda e, s, foes, rng: second(e, "Swipe", "Stomp", "Swipe", "Rift Roar"),
+    "learns": lambda e, s, foes, rng: second(e, "Swipe", "Rift Roar", "Stomp"),
     "stone": lambda e, s, foes, rng: second(e, "Stone Fist", "Mountain Slam"),
     "within": _great_eye,
 }
@@ -448,11 +456,20 @@ def intent(e, party, foes, rng):
     name = CHOOSE[e.trk](e, e.tk, foes, rng)
     if name is None:
         return None
+    if (name == "Burrow" or (MOVES.get(name) or M.SK[name])["omen"]) and winding(e):      # one at a time: till then it does something else
+        name = T[e.name]["else"]
     s = MOVES.get(name) or M.SK[name]
     it = [s, aim(e, s, party, rng) if s["kind"] == "attack" and s["target"] == "one" else None]
-    if s["omen"] and not s["firm"]:     # a firm one cannot be broken: it is told, and nothing is counted down
+    if s["omen"] and not s.get("firm"):     # a firm one cannot be broken: it is told, and nothing is counted down
         e.omen_state[id(it)] = dict(pips=s["brace"], brace=s["brace"], wind=s["wind"], broken=False)
     return it
+
+
+def winding(e):
+    """Does another of e's side wind up a told blow now, or wait under the ground? Only one of them does at a time (Dec 22): each told
+    blow can be read, and answered, by itself."""
+    return any(x is not e and x.hp > 0 and (x.at == "under" or any(it[0]["omen"] and not x.omen_state.get(id(it), {}).get("broken") for it in x.intents))
+               for x in e.team)
 
 
 def seen(party):
@@ -488,7 +505,7 @@ def aim(e, s, party, rng, acting=False):
     if n == "Void Ray":
         look(e)
         return e.tk.who
-    if n == "Stampede":                 # a told blow is read as a spell, but this one runs: at the front rank
+    if n in ("Stampede", "Downstrike"):     # a told blow is read as a spell, but these run up or swing: at the front rank
         pool = M.spread(e, M.front(party), acting)
         return pool[rng.pick([p.threat * (2.0 if p.guard else 1.0) for p in pool])]
     return M.pick_target(e, s, party, rng, acting)
@@ -1008,7 +1025,7 @@ def fell(f, foes, party):
         share = nums(m)["share"] if m is not None else 0.0
         for p in party:
             if p.hp > 0:
-                p.hp = min(p.max_hp, p.hp + int(share * p.max_hp + 0.5))
+                p.hp = min(M.top(p), p.hp + int(share * p.max_hp + 0.5))
         ring.tell("the band eats", f)
     elif f.trk == "inside" and not t.on:
         join(ring, "Void Larva", f)

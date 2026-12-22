@@ -61,13 +61,15 @@ public final class Pages {
         return new Page.Big(Page.CARD + id, id, changes(u, c, forms), words.marked(k, u, s, words.step(id, step)), element(u, s), List.of(), step, c.cap, others, step == 1 ? "New" : "Step " + step);
     }
 
-    /** What a card changes, as its small line says it: "Changes Fireball", with what the spell has become; null for a card about none. */
+    /**
+     * What a card changes, as its small line says it: "Changes Fireball", with what the spell has become ("now Meteor"); of several spells each by
+     * the name it goes by on the bar ("Changes Meteor and Ice Coffin": the line holds no more); null for a card about none.
+     */
     private String changes(Unit u, Growth.Card c, Map<String, String> forms) {
-        List<String> on = new ArrayList<>();
-        for (String s : c.on) {
-            if (!has(u, s)) continue;
+        List<String> on = new ArrayList<>(), of = c.on.stream().filter(s -> has(u, s)).toList();
+        for (String s : of) {
             String f = forms.get(s);
-            on.add(f == null ? s : s + ", now " + f);
+            on.add(f == null ? s : of.size() > 1 ? f : s + ", now " + f);
         }
         if (on.isEmpty()) on.addAll(c.on);
         if (on.isEmpty() && c.power != null) on.add(c.power);

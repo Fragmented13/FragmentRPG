@@ -52,6 +52,47 @@ class SwitchesTest {
         assertNotNull(Switches.set("fireworks", true), "no such part");
     }
 
+    /** The new enemies come and go by one word, with every number that belongs to them; the file keeps the word's key, and a number it names wins. */
+    @Test
+    void aPartBringsItsNumbers() throws IOException {
+        Switches.dir = folder;
+        Switches.load();
+        Rules built = Rules.play();
+        assertEquals("2 0", built.GROWTH + " " + built.FOES, "the build plays growth, and today's enemies");
+        assertTrue(Rules.switched("foes", true).size() > 15 && Rules.switched("foes", true).keySet().equals(Rules.switched("foes", false).keySet()));
+
+        assertNull(Switches.set("foes", true));
+        has(Rules.switched("foes", true));
+        assertEquals("2 2", Rules.play().GROWTH + " " + Rules.play().FOES);
+        assertEquals("{\"FOES\":2.0}", Files.readString(folder.resolve("rules.json")).replaceAll("\\s", ""));
+        assertTrue(Switches.told().get(1).startsWith("foes (the new enemies of the three lands): on, FOES 2 by this server's rules.json"));
+
+        Rules.over(Map.of());                    // the server starts again
+        Switches.load();
+        has(Rules.switched("foes", true));
+        assertNull(Switches.set("foes", false));
+        has(Rules.switched("foes", false));
+        for (String key : Rules.switched("foes", false).keySet()) assertEquals(number(built, key), number(Rules.play(), key), key + " as the build has it");
+
+        Files.writeString(folder.resolve("rules.json"), "{\"FOES\": 2, \"WOUNDS\": 0, \"RD.FOE1\": 0.7}");
+        Switches.load();
+        assertEquals("2.0 0.0 0.7", number(Rules.play(), "FOES") + " " + number(Rules.play(), "WOUNDS") + " " + number(Rules.play(), "RD.FOE1"));
+        assertEquals(Rules.switched("foes", true).get("RD.FOE2"), number(Rules.play(), "RD.FOE2"));
+
+        System.setProperty(Switches.ASK, "FOES=0");
+        Switches.load();
+        assertEquals(Rules.switched("foes", false).get("RD.FOE2"), number(Rules.play(), "RD.FOE2"), "a start of its own brings them too");
+    }
+
+    private static void has(Map<String, Double> keys) {
+        Rules k = Rules.play();
+        keys.forEach((key, v) -> assertEquals(v, number(k, key), key));
+    }
+
+    private static double number(Rules k, String key) {
+        return key.startsWith("RD.") ? k.RD.get(key.substring(3), Double.NaN) : key.equals("FOES") ? k.FOES : key.equals("WOUNDS") ? k.WOUNDS : Double.NaN;
+    }
+
     /** A boot in the VM may be given rules for itself alone: over the file, never into it. */
     @Test
     void aStartMayBeGivenItsOwn() throws IOException {

@@ -102,7 +102,7 @@ final class Scene {
     /** also: somebody who hears the fight beside the log (the stage player); null: nobody. */
     Scene(JsonObject doc, FightLog also) {
         this.doc = doc;
-        k = Rules.play();
+        k = Rules.before();
         k.set("GROWTH", 2);
         int seat = 0;
         for (JsonElement n : doc.getAsJsonArray("heroes")) {

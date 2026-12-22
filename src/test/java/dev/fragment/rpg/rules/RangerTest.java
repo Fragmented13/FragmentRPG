@@ -70,7 +70,7 @@ class RangerTest {
         assertThrows(IllegalArgumentException.class, () -> Unit.hero(Rules.defaults(), D.hero("Ranger"), 5), "RANGER=0 refuses her");
         assertTrue(D.heroes().stream().noneMatch(h -> h.name.equals("Ranger")), "nor is she among the classes offered");
         assertEquals(0, Rules.defaults().RANGER);
-        assertEquals(1, Rules.play().RANGER, "the played set offers her since 0.5.0");
+        assertEquals(1, Rules.before().RANGER, "the played set offers her since 0.5.0");
     }
 
     @Test

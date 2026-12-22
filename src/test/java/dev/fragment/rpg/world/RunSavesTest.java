@@ -30,7 +30,7 @@ class RunSavesTest {
         Path was = Hotbars.dir;
         Hotbars.dir = dir;
         try {
-            Rules k = Rules.defaults();
+            Rules k = Rules.play();
             RulesData d = RulesData.defaults();
             UUID who = UUID.randomUUID();
             assertEquals(0, RunSaves.stage(who));

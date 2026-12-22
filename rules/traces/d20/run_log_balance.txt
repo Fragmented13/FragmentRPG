@@ -1,4 +1,4 @@
-run coop, seed 1, SET=play SEATS=1 FRONT_STAND=1 BOSS1=0.88 GUARD_SIDE=1 STRIKE_FLOW_BY.Warrior=1.5
+run coop, seed 1, SET=play070 SEATS=1 FRONT_STAND=1 BOSS1=0.88 GUARD_SIDE=1 STRIKE_FLOW_BY.Warrior=1.5
 stage 1: Tank 84/84 Warrior 60/60 Mage 48/48 Healer 54/54 | Trork Warrior 62, Wolf 45, Wolf (vengeful) 45 | potions 0 food 2 dice 0
 order: Mage 21, Wolf 19, Trork Warrior 18, Wolf 18, Tank 15, Healer 14, Warrior 12
 round 1
@@ -1279,7 +1279,7 @@ round 8
   Trork Warrior Heavy Swing Warrior: rolls 15/4, needs 9: hit for 88 (0 left)
 -> lost in 8 rounds, flips 1, downs 4
 run coop: cleared 21 lost 15,22 bought 20 mins 88.61000000000001
-run solo, seed 1, SET=play SEATS=1 FRONT_STAND=1 BOSS1=0.88 GUARD_SIDE=1 STRIKE_FLOW_BY.Warrior=1.5
+run solo, seed 1, SET=play070 SEATS=1 FRONT_STAND=1 BOSS1=0.88 GUARD_SIDE=1 STRIKE_FLOW_BY.Warrior=1.5
 stage 1: Mage 48/48 Bear 90/90 Wolf 48/48 Owl 48/48 | Trork Warrior 53, Wolf 38, Wolf (vengeful) 38 | potions 0 food 2 dice 0
 order: Wolf 25, Wolf 19, Trork Warrior 18, Wolf 18, Mage 16, Owl 15, Bear 10
 round 1

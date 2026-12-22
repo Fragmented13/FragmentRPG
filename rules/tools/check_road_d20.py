@@ -77,9 +77,9 @@ def content():
             ("word 'treasure'", lambda b: b["places"][1]["things"][0]["holds"].append({"do": "treasure"}))):
         check("the checker finds " + what, what in broken(change), True)
     for name, args in (("run_log_journey.txt", ["seeds=1-50"]), ("run_log_journey_rolls.txt", ["seeds=1,2", "rolls=1"])):
-        out = subprocess.run([sys.executable, os.path.join(HERE, "run_log_journey_d20.py")] + args, capture_output=True, text=True).stdout
+        out = subprocess.run([sys.executable, os.path.join(HERE, "run_log_journey_d20.py"), "SET=play070"] + args, capture_output=True, text=True).stdout
         with open(os.path.join(HERE, "..", "traces", "d20", name), encoding="utf-8") as f:
-            check("%s is what the model writes (python3 rules/tools/run_log_journey_d20.py %s)" % (name, " ".join(args)), out == f.read(), True)
+            check("%s is what the model writes (python3 rules/tools/run_log_journey_d20.py SET=play070 %s)" % (name, " ".join(args)), out == f.read(), True)
 
 
 # ================================================================================= growth on the road
@@ -255,7 +255,7 @@ def whole(count):
 
 
 if __name__ == "__main__":
-    M.setting("SET", M.PLAY)
+    M.setting("SET", M.BEFORE)
     M.setting("ROAD", 2)
     content()
     M.setting("GROWTH", 2)

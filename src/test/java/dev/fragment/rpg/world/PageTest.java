@@ -211,10 +211,10 @@ class PageTest {
         none(wrong);
     }
 
-    /** The cards of the first version, which the played set still has, are shown as pages too, and evolve and lessons with them. */
+    /** The cards of the first version, which a server that turns growth off still has, are shown as pages too, and evolve and lessons with them. */
     @Test
     void theFirstCardsHavePagesToo() {
-        Rules k = Rules.play();
+        Rules k = Rules.before();
         Map<String, Integer> asked = new HashMap<>();
         List<String> wrong = new ArrayList<>();
         for (long seed = 1; seed <= 3; seed++) {
@@ -240,7 +240,7 @@ class PageTest {
         List<String> wrong = new ArrayList<>();
         Map<String, Integer> asked = new HashMap<>();
         Set<String> drawn = new HashSet<>();
-        for (Rules k : List.of(Rules.play(), PageScenes.played())) {
+        for (Rules k : List.of(Rules.before(), PageScenes.played())) {
             for (long seed = 1; seed <= 5; seed++) {
                 PageScenes.walk(k, S.data, seed, (j, a) -> {
                     Page.Rows p = (Page.Rows) a.page();
@@ -275,7 +275,7 @@ class PageTest {
         List<String> wrong = new ArrayList<>();
         Set<String> drawn = new HashSet<>();
         int[] n = new int[3];
-        for (Rules k : List.of(Rules.play(), PageScenes.played())) {
+        for (Rules k : List.of(Rules.before(), PageScenes.played())) {
             for (long seed = 1; seed <= 6; seed++) {
                 PageScenes.walk(k, S.data, seed, (j, a) -> { }, t -> {
                     if (!t.big()) {
@@ -547,7 +547,7 @@ class PageTest {
         reads("lost late", S.end(false, 10), wrong);
         // nothing a hero has become is left out: played through, a run gives each as many forms as the page has room for at most
         int most = 0;
-        for (long seed = 1; seed <= 12; seed++) for (PageView.Walker w : S.walkers(S.played(seed))) most = Math.max(most, w.became().size());
+        for (long seed = 1; seed <= 12; seed++) for (PageView.Walker w : S.walkers(S.played(true, seed))) most = Math.max(most, w.became().size());
         assertTrue(most >= 4 && most <= PageView.BECAME, most + " forms on one hero, room for " + PageView.BECAME);
         // the most there can be: as many forms each as there is room for, the longest of them, and every number at three digits
         String[] longest = S.growth.forms().stream().map(f -> f.id).sorted((a, b) -> S.kit.places.width(b, 18) - S.kit.places.width(a, 18)).limit(PageView.BECAME).toArray(String[]::new);

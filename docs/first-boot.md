@@ -10,7 +10,7 @@ the PC first. The story of each part is in its lane's `REPORT.md` under `/home/c
 |---|---|---|
 | `pack` | The server's own stores and the NPC builder read every asset, role and item of ours | That a name of the game's is right: a wrong one gets a stand-in. The list is `names.txt` in its folder |
 | `forms` | Every evolution plays a whole fight in the running plugin | How any of it looks |
-| `journey` | A robot walks a journey: gate, fights, places, events, forks, camps, nights, saves | Prefabs, the lands' true ground, the client |
+| `journey` | A robot walks a journey: gate, fights, places, events, forks, camps, nights, from land to land, the last boss, home | Prefabs, the lands' true ground, the client |
 
 ## 2. At the PC, before he plays
 1. The VM's boots, as the `ship-build` skill says (validation, then a full boot on a copy of RPGTEST). New to the server since 0.7.1: six items
@@ -31,8 +31,11 @@ A wrong part is switched off by a word or a line, never by a new build. `/rpg ca
 | 3 | The way on foot | `/rpg journey new`, walk past the camp on purpose | A light over the trees at 40 to 60 blocks, the mark over it, a soft push at 10 blocks | `look.json` `walk` `screen` or `light` false |
 | 4 | Three strangers at the gate, their lines | the same | The caption stands clear of the bar; read at his pace | `/rpg voice off` |
 | 5 | The road and the stops | the same | Seven blocks wide, level stops, lamps behind go dark | `rpg/lands.json` `"wide": 160`; a block's file deleted leaves it out |
+| 5b | The camps and the three places | walk to the first camp; `/rpg journey night 1 1`, `night 2 1`, `night 3 1` | A fire with the four round it, beds, a stair to the lookout; still water a block deep; chests that open; the leap from the tail to the spine can be made | `-Dfragment.rpg.plainsites=true`, or one file of `rpg/sites/` deleted |
 | 6 | A boss's moments | `/rpg check 25`, then `25 chieftain` | Own weapon in the hand, the name in the game's style, the hotbar back afterwards | `heroes.json` hands `"on": 0`; a line of `moments.json` taken out |
 | 7 | The evolutions | `/rpg check 26 Mage` (then the others, or `all`: twelve minutes) | Bodies coloured, lifted, thrown and set back; nobody sinks | `/rpg stage set forms.extras 0`, `forms.ways 0`, `forms.hero 0`, `forms.grow 0` |
+| 7b | The sounds | `/rpg check 24 hits`, then a fight | A light hit, a heavy one, a crit, a miss and a kill are told apart with closed eyes; nothing loops on | `look.json` `sounds.ours` false |
+| 7c | The new enemies | in the VM first: `foes/TO_READ.md`; then `/rpg check 21 reel foes1`, `foes2`, `foes3` | Each stands on the floor at its size and moves like itself | they are off until `/rpg rules foes on` |
 | 8 | A whole journey with evolutions | `/rpg journey new` | Picks read easily, a fight takes 4 to 6 rounds | `/rpg rules growth off` |
 
 What to ask of each while looking: does the light show by day and by night; does the mark lag on a fast turn; does the band outrun him; do the

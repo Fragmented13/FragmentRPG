@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 class RehearsalTest {
     @Test
     void everyEvolutionPlaysThroughAWholeFight() {
-        Rules k = Rules.play();
+        Rules k = Rules.before();
         k.set("GROWTH", 2);
         RulesData data = RulesData.defaults();
         int before = Fight.alive(), n = 0;
