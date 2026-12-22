@@ -589,8 +589,9 @@ public final class Rounds {
                     t = e.goadBy;               // a goad: its next attack goes at him
                     e.goadN--;
                 } else if (t == null || t.hp <= 0 || !Dice.cands(k, e, s, party).contains(t)) {
-                    t = Intent.pickTarget(k, e, s, party, rng);         // chosen again
+                    t = Intent.pickTarget(k, e, s, party, rng, true);         // chosen again
                 }
+                if (t != null) e.aimed = t;
                 if (t != null) Turns.enemyBlow(e, k.FOES != 0 ? Tricks.along(e, s, t) : List.of(t), s, field);        // (FOES) down a line, the one behind too
             }
             case HEAL -> {
@@ -720,8 +721,8 @@ public final class Rounds {
         Unit t = o.target;
         if (s.name.equals(Band.POTION)) {
             if (!Band.mayThrow(u, field)) return "there is no potion to throw";
-            if (t != null && t.hp > 0 && (party.contains(t) ? t != u : Grown.step(u, Own.THROW_POTION) >= 2)) return null;
-            return "a potion is thrown at another who stands";
+            if (t == null || t.hp <= 0 || (party.contains(t) ? t == u : Grown.step(u, Own.THROW_POTION) < 2)) return "a potion is thrown at another who stands";
+            return party.contains(t) || Dice.cands(k, u, s, foes).contains(t) ? null : "a potion does not reach " + t.name;         // (FOES) a thread, a door, the ground
         }
         if (s != u.notes.loot) {
             if (!u.kit.contains(s) || !Band.mayQuick(u, (Move) s)) return s.label() + " is no quick action now";

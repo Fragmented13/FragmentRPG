@@ -210,6 +210,10 @@ public final class Unit {
     public boolean pulled, lit;
     /** A member's flow while spores hold it back, else NaN. */
     public double flowWas = Double.NaN;
+    /** An enemy: whom its last move on one member went at (Rules.AIM_SPREAD). */
+    public Unit aimed;
+    /** An enemy: the journey's factor on its health, for whoever joins it ({@link #sturdier}). */
+    public double hpx = 1.0;
     /** An enemy: called back from the dead once; gone without having fallen. */
     public boolean called, leftUs;
     /** The stage and the heroes it was made for, and its Power then: what joins it is made the same way. */
@@ -353,6 +357,13 @@ public final class Unit {
         return u;
     }
 
+    /** This enemy with x times the health it was made with (the journey's FOEHP). */
+    public void sturdier(double x) {
+        maxHp = Math.max(1, Stats.round(maxHp * x));
+        hp = Math.max(1, Stats.round(hp * x));
+        hpx *= x;
+    }
+
     /** One of the two a splitting elite leaves: its creature at its level, with its Power and Magic and a share of its health. */
     public static Unit split(Rules k, Unit f) {
         Unit c = new Unit(k, f.def, f.level, ENEMIES, k.ENEMY_BASE + k.ENEMY_PER_LEVEL * (f.level - 1), 1.0, 1.0, 0.0, 0, false);
@@ -451,6 +462,7 @@ public final class Unit {
         notes = null;
         field = null;
         cast = null;
+        aimed = null;
         tied = null;                    // (FOES)
         pulled = lit = false;
         ring = null;

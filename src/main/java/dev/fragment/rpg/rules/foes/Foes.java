@@ -43,11 +43,11 @@ public final class Foes {
      * One creature. old: one of today's, whose numbers and moves are today's; trick: null for none of these (today's may keep the one they
      * have); hp, dmg: beside a plain enemy's; enrage: at or under this share of health it acts twice, NaN: as its kind does; only: it stands
      * in no room, it joins; rooted: nothing moves it from its rank; moves: what it may show, by name (null: today's own list); text, then (a
-     * boss's second half), more (the small print): what a player reads, null for none; n: its trick's own numbers; def: its numbers as
+     * boss's second half), spread (in the place of text with Rules.AIM_SPREAD), more (the small print): what a player reads, null for none; n: its trick's own numbers; def: its numbers as
      * today's rules read them (null for one of today's).
      */
     public record Creature(String name, int land, Trick trick, boolean old, boolean only, boolean rooted, double hp, double dmg, double enrage, List<String> moves,
-                           String text, String then, String more, Map<String, double[]> n, UnitDef def) {
+                           String text, String then, String spread, String more, Map<String, double[]> n, UnitDef def) {
         /** One of its trick's own numbers. */
         double num(String key) {
             return n.get(key)[0];
@@ -116,7 +116,7 @@ public final class Foes {
             List<Skill> shows = new ArrayList<>();
             if (own != null) for (String m : own) shows.add(skill(m, data));
             cs.put(name, new Creature(name, x.get("land").getAsInt(), x.has("trick") ? Trick.of(x.get("trick").getAsString()) : null, old, flag(x, "only"), flag(x, "rooted"),
-                    num(x, "hp", 1.0), num(x, "dmg", 1.0), num(x, "enrage", Double.NaN), own, str(x, "text"), str(x, "then"), str(x, "more"),
+                    num(x, "hp", 1.0), num(x, "dmg", 1.0), num(x, "enrage", Double.NaN), own, str(x, "text"), str(x, "then"), str(x, "spread"), str(x, "more"),
                     Collections.unmodifiableMap(n), old ? null : UnitDef.creature(x, shows)));
         }
         creatures = Collections.unmodifiableMap(cs);
@@ -158,7 +158,7 @@ public final class Foes {
         else if (field.equals("dmg")) dmg = to;
         else if (field.equals("enrage")) enrage = to;
         else throw new IllegalArgumentException("no number of a creature is named " + field);
-        cs.put(name, new Creature(c.name, c.land, c.trick, c.old, c.only, c.rooted, hp, dmg, enrage, c.moves, c.text, c.then, c.more, Collections.unmodifiableMap(n), c.def));
+        cs.put(name, new Creature(c.name, c.land, c.trick, c.old, c.only, c.rooted, hp, dmg, enrage, c.moves, c.text, c.then, c.spread, c.more, Collections.unmodifiableMap(n), c.def));
         return new Foes(this, cs, ms);
     }
 
@@ -236,7 +236,7 @@ public final class Foes {
 
     // ================================================================================= the checker
 
-    private static final Set<String> OWN = Set.of("name", "land", "trick", "moves", "text", "then", "more", "old", "only", "w", "resolve", "armour", "ward", "rank", "speed",
+    private static final Set<String> OWN = Set.of("name", "land", "trick", "moves", "text", "then", "spread", "more", "old", "only", "w", "resolve", "armour", "ward", "rank", "speed",
             "hp", "dmg", "weak", "resist", "undead", "rooted", "enrage", "n"), NUMBERS = Set.of("w", "resolve", "armour", "ward", "rank", "speed", "hp", "dmg"),
             FIELDS = Set.of("id", "kind", "stat", "mult", "target", "reach", "element", "area", "leap", "omen", "wind", "brace", "kw", "turns", "firm", "close"),
             ELEMENTS = Set.of("fire", "ice", "earth", "storm", "light"), PLACES = Set.of("u", "v", "n", "k", "m");
@@ -256,7 +256,7 @@ public final class Foes {
             if (x.has("trick") ? Trick.of(x.get("trick").getAsString()) == null : !old) err.add(at + ": trick " + str(x, "trick"));
             if (old != today.contains(at)) err.add(at + ": old is for today's creatures alone");
             if (!old) for (String key : NUMBERS) if (!x.has(key)) err.add(at + ": numbers missing");
-            for (String key : List.of("text", "then", "more")) {
+            for (String key : List.of("text", "then", "more", "spread")) {
                 String line = x.has(key) ? x.get(key).getAsString() : key.equals("text") ? "" : "-";
                 if (line.isEmpty() || line.length() > LONG) err.add(at + ": " + key + " has " + line.length() + " letters, 1 to " + LONG + " can be read");
                 for (String w : open(line)) if (!w.equals("dish") && !(x.has("n") && x.getAsJsonObject("n").has(w))) err.add(at + ": " + key + " asks for " + w);

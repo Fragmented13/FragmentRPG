@@ -507,7 +507,7 @@ final class Faces {
     private static void luckyBolt(Unit h, int face, Field f) {
         if (h.hp <= 0 || !Bodies.any(h.opp)) return;
         Unit e = null;
-        for (Unit x : h.opp) if (x.hp > 0 && (e == null || x.hp < e.hp || (x.hp == e.hp && x.slot < e.slot))) e = x;
+        for (Unit x : Bodies.above(h)) if (e == null || x.hp < e.hp || (x.hp == e.hp && x.slot < e.slot)) e = x;
         f.tell(What.LUCKY, h, Grown.cardOf(h, Own.LUCKY)).on(h).other(e).line("    " + h.name + "'s lucky number: a free bolt");
         Move s = Move.plain(f.data.strike(), LUCKY_NAME, d -> {
             d.mult = LUCKY_BOLT;

@@ -21,7 +21,7 @@ final class Plates {
         Foes.Creature c = k.foes().creature(u.name);
         if (c == null) return null;
         boolean second = c.then() != null && (u.trk == Trick.KNEEL && u.tk.n == 2 || u.trk == Trick.FEAST && u.tk.on);
-        String line = more ? c.more() : second ? c.then() : c.text();
+        String line = more ? c.more() : second ? c.then() : c.spread() != null && k.AIM_SPREAD != 0 ? c.spread() : c.text();
         if (line == null) return null;
         for (Map.Entry<String, double[]> e : c.n().entrySet()) if (e.getValue().length == 1) line = put(line, e.getKey(), e.getValue()[0], u);
         if (u.trk != Trick.DISH) return line;

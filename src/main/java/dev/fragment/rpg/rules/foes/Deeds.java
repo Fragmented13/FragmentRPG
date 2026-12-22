@@ -119,13 +119,13 @@ final class Deeds {
         boolean gone = at == null || at.hp <= 0;
         switch (s.name) {
             case "Headsman" -> {
-                return new Tricks.Turn(s, Next.aim(e, s, party, rng));
+                return new Tricks.Turn(s, Next.aim(e, s, party, rng, true));
             }
             case "Stampede" -> {
-                return new Tricks.Turn(s, gone || !Dice.inFront(at) ? Next.aim(e, s, party, rng) : at);
+                return new Tricks.Turn(s, gone || !Dice.inFront(at) ? Next.aim(e, s, party, rng, true) : at);
             }
             case "Void Ray" -> {
-                return new Tricks.Turn(s, gone ? Next.aim(e, s, party, rng) : at);
+                return new Tricks.Turn(s, gone ? Next.aim(e, s, party, rng, true) : at);
             }
             case "From Below" -> {
                 e.at = null;

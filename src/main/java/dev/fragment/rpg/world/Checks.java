@@ -292,7 +292,9 @@ final class Checks {
     static Ref<EntityStore> spawn(Run r, String role, Vector3d at, float yaw, String label) {
         Store<EntityStore> store = r.store();
         // dressed as a fight dresses it (Battle.spawnAs: the Ghoul in its stand)
-        Ref<EntityStore> ref = Battle.spawnAs(store, role, RpgPlugin.get().look().modelOf(role), new Vector3d(at), new Rotation3f(0f, yaw, 0f));
+        Look.UnitLook worn = RpgPlugin.get().look().dressed(role);
+        Ref<EntityStore> ref = Battle.spawnAs(store, role, worn == null ? null : worn.model(), worn == null ? 0 : worn.scale(),
+                new Vector3d(at).add(0, worn == null ? 0 : worn.lift(), 0), new Rotation3f(0f, yaw, 0f));
         if (ref == null) {
             log(r.n, "could not spawn %s", role);
             return null;
