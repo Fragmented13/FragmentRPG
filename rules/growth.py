@@ -4805,45 +4805,62 @@ def of_use(u, card, names):
 
 
 def offer(u, seat, lv, state, rng):
-    """One hero's card at an even level: three offered, one taken. Draws as today's offer (rules_d20's offer_cards), without a
+    """One hero's card at an even level: three offered (deal), one taken (take)."""
+    slots = deal(u, seat, lv, state, rng)
+    return take(u, seat, lv, slots, state, rng) if slots else None
+
+
+def deal(u, seat, lv, state, rng, but=()):
+    """The cards offered to one hero at an even level, by name. Draws as today's offer (rules_d20's offer_cards), without a
     potion or a reroll: if the hero holds a card with a step left, one unit against UP_LEAN, and under it one pick among
     those; if a knot may be taken (it holds both its cards), one unit against KNOT_START + KNOT_STEP x the offers since that
     showed none, and under it one pick among the knots; one weighted pick for each open slot (UP_TAG_W for a tag held); if
-    every slot is a step more and a new card is left, one pick among the new; then the simulated player's own weighted pick."""
+    every slot is a step more and a new card is left, one pick among the new.
+    but: a look again: the cards that were on the table, turned over for others. A slot takes one of them again only when nothing else is
+    left, a knot never; and the wait for a knot, which counts offers, does not grow."""
     if not D["GROW_CARDS"]:
-        return None
+        return []
     g = state["grown"].setdefault(seat, {"forms": {}, "cards": {}, "trophy": None})
     got, given = g["cards"], forced()[1]
     names = carried(u.name, lv, u.style, g["forms"])
     mine = [CARDS[c] for c in OF_CLASS.get(u.name, ()) if c not in given]
     cards = [c for c in mine if "needs" not in c and got.get(c["id"], 0) < c.get("cap", 3) and of_use(u, c, names)]
     knots = [c for c in mine if "needs" in c and c["id"] not in got and all(got.get(n, 0) for n in c["needs"])]
+    knots = [c for c in knots if c["id"] not in but]
+    others = [c for c in cards if c["id"] not in but]
     tags = {CARDS[c].get("tag") for c in got}
     slots, knot = [], None
-    held = [c for c in cards if c["id"] in got]
+    held = [c for c in others if c["id"] in got]
     if held and rng.unit() < D["UP_LEAN"]:
         slots.append(held[rng.pick([1] * len(held))])
     if knots:
         wait = state["knotwait"].get(seat, 0)
         if rng.unit() < D["KNOT_START"] + D["KNOT_STEP"] * wait:
             knot = knots[rng.pick([1] * len(knots))]
-        state["knotwait"][seat] = 0 if knot else wait + 1
-    left = [c for c in cards if c not in slots]
-    while left and len(slots) < int(D["UP_OFFER"]) - (1 if knot else 0):
+        state["knotwait"][seat] = 0 if knot else wait if but else wait + 1
+    left = [c for c in others if c not in slots]
+    while len(slots) < int(D["UP_OFFER"]) - (1 if knot else 0):
+        left = left or [c for c in cards if c not in slots]
+        if not left:
+            break
         slots.append(left.pop(rng.pick([D["UP_TAG_W"] if c["tag"] in tags else 1 for c in left])))
     if D["UP_NEW_MIN"] and slots and knot is None and all(c["id"] in got for c in slots):
-        new = [c for c in cards if c["id"] not in got and c not in slots]
+        new = [c for c in others if c["id"] not in got and c not in slots] or [c for c in cards if c["id"] not in got and c not in slots]
         if new:
             slots[-1] = new[rng.pick([1] * len(new))]
     if knot is not None:
         slots.append(knot)
-    if not slots:
-        return None
-    take = slots[rng.pick([(D["PICK_KNOT"] if "needs" in c else 1) * (D["PICK_HELD"] if c["id"] in got else 1) * c.get("w", 1)
-                           for c in slots])]["id"]
-    got[take] = got.get(take, 0) + 1
-    M.NOTE and M.NOTE("  %s at level %d: %s, takes %s %d" % (u.name, lv, " | ".join(c["id"] for c in slots), take, got[take]))
-    return take
+    return [c["id"] for c in slots]
+
+
+def take(u, seat, lv, slots, state, rng):
+    """One of the cards offered is taken, by the simulated player's own weighted pick."""
+    got = state["grown"][seat]["cards"]
+    one = slots[rng.pick([(D["PICK_KNOT"] if "needs" in CARDS[c] else 1) * (D["PICK_HELD"] if c in got else 1) * CARDS[c].get("w", 1)
+                          for c in slots])]
+    got[one] = got.get(one, 0) + 1
+    M.NOTE and M.NOTE("  %s at level %d: %s, takes %s %d" % (u.name, lv, " | ".join(slots), one, got[one]))
+    return one
 
 
 def evolve(party, state, rng):
