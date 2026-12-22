@@ -3988,3 +3988,24 @@ looping event; sent once, it plays to the end of the fight. It goes with the nex
 
 **After the restart** (20:22): `land` (the walkable land, `/rpg walk`, first), `clips` (to a state that can be
 merged), `growth`, and the Warrior's and Tank's lists, which were written by 20:31.
+
+## 2026-12-21, 20:35 to 20:56 Central: 0.6.0, a land to walk and blows that land when the weapon does
+
+**In the doc**: a new tab, "Cards and evolutions" (all five classes, one line each, and the eight plain spells that
+change), copied to `docs/design/cards-and-evolutions.md`. Calls on the lists (Claude's): the changed plain spells stand;
+the Warrior's Dread makes enemies run (its first draft was the Tank's Upheaval again); "keeps the lower of two dice" is
+one status, Clumsy, for all classes; the Healer's "Tally" is "Reckoning". The story is taken as the agent wrote it: the
+road is the Last Mile, where lost things go, its keeper is Tally, and the band is ten people who each lost something
+that cannot be bought; the heroes lane draws those ten in place of its own fifteen (sent to Angel as a picture).
+
+**Merged**: `lane/a1-clips` (contact on the hit for 66 moves, told and broken blows of the Brute and the Chieftain, a
+flash of 50 ms and at most three a second, the endless skeleton sound out, `/rpg check 21 reel fights`, `/rpg fight
+brute | chieftain`) and the first step of `lane/c-land` (`/rpg walk [woods | steppe | stones | oaks] [seed]`, `/rpg walk
+back`: the game's own generated land as a world of its own, a gate, a road of eleven clearings with lanterns, scenes
+beside it, Adventure mode there and his own mode back at home).
+
+**0.6.0** (`cbcf48d`): 525 tests, 0 failures. sha256
+`54e68d0aa736e7be291df675a754b07b71804006f7be415d61f8676a8614cb1b`, 9,637,155 bytes, the same on the PC. Validation boot
+exit 0, no FAIL; full boot on a copy of RPGTEST exit 0, no SEVERE but "Reallocate". Every world closed, so **installed at
+20:55 Central**, 0.5.7 moved to `old_versions/`. Tested, booted, installed: yes. Seen in his game: no; no player has
+entered a land yet.
