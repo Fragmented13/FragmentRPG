@@ -46,7 +46,8 @@ FIELDS = dict(
                         # and once it has fallen at the next; "sides": all at the target, each with another neighbour splashed
     pairs=0,            # 1: the dice are thrown together before any is read, one each; a face two of them show is a pair
     extra=(),           # shares: the whole move again at once, once a share, at the next place, with a new die
-    spin=0,             # so many times at most it comes again while a new die beats the last; from the second on both ranks
+    spin=0,             # so many times at most it comes again while a new die beats the last; from the second on both ranks,
+    spin_x=1.0,         # ... at this share
     passes=1,           # 2: the way back: the hindmost first, the other side of the die (21 less it; of two, the other's)
     read=None,          # "halves": 11 and up a crit, 10 and down a miss, nothing else read; "count": the face is how many
                         # times the blow lands, no number is read
@@ -65,10 +66,11 @@ FIELDS = dict(
     # when
     later=0,            # it lands as the caster's n-th next turn starts, on the place chosen now
     early=0,            # ... or at once when the body it waits on falls
-    lasts=0,            # it comes again as each of the caster's next n turns starts, on the same place, free
+    lasts=0,            # it comes again as each of the caster's next n turns starts, on the same place, free,
+    lasts_x=1.0,        # ... at this share
     shock=0.0,          # it comes again once, next turn, at this share (an aftershock),
     shock_side=0,       # ... 1: with its neighbour, 2: and again for as long as it hits
-    perch=0.0,          # it sits on its target till the caster's next turn: dives on when that falls, else ends with this share
+    perch=0,            # 1: it sits on its target till the caster's next turn, and dives on the next when that falls
     coil=0,             # rolled now, struck later: the die lies open and climbs so many faces as each of his turns starts
     ground=None,        # what it leaves under the rank it struck (GROUNDS), for so many of the caster's turns, how strong
     ground_t=0, ground_x=0.0,
@@ -80,7 +82,7 @@ FIELDS = dict(
     burst=0.0,          # as it ends their front rank takes this share of what it soaked
     stead=0,            # 1: its bearer takes no Stagger, no Buffet and no move; 2: no status at all
     brand=None,         # its bearer's blows are of this element, and a hit Staggers
-    soak=0,             # 1: its bearer is mended by what it soaks
+    soak=0.0,           # its bearer is mended by this share of what it soaks
     brave=0,            # 1: its bearer's own rolls are keen
     leftover=0,         # 1: what is left of it as it runs out mends its bearer
     wander=0.0,         # broken, it goes on to the most hurt ally at this share of its first size
@@ -91,7 +93,7 @@ FIELDS = dict(
     undo=0,             # 1: it gives back what the last blow took, and stands up one that blow felled
     hold=0.0,           # no blow takes health from the ally for the turns; then what still stands lands at this share
     even=0,             # 1: the band's health is shared out evenly first
-    sears=0,            # 1: what it mended is dealt to their side, evenly, one roll
+    sears=0.0,          # this share of what it mended is dealt to their side, evenly, one roll
     # the band
     stance=None, stance_t=0, stance_x=0.0,      # a word that holds till the caster's n-th next turn (STANCES), how strong
     shut=None,          # faces of the enemies' dice that do nothing: a number, a list (one a turn), "roll" (the caster's own
@@ -794,7 +796,7 @@ def lower(t, n, by, f):
         ag["took"] += took
         if ag["soak"] and t.hp > 0:
             was = t.hp
-            M.mend(ag["by"], t, int(took + 0.5))
+            M.mend(ag["by"], t, int(took * ag["soak"] + 0.5))
             f.count("soaked", t.hp - was)
             f.tell(ag["by"], ag["src"], "%s mended by what it stopped (%d)" % (t.name, t.hp))
         if t.shield <= 0.0:
@@ -1450,17 +1452,17 @@ def swelled(att, tgt, skl):
     return 1.0 + w["x"] * min(w["max"], n)
 
 
-def as_cast(u, s, f):
+def as_cast(u, s, f, quiet=False):
     """The move as it stands at this moment: a giant's blows at one are half as large again and strike the target's whole
-    rank, with their status; a borrowed element and its status are the last another hero's move carried (none yet: plain, at 1.2 of its size)."""
+    rank, with their status; a borrowed element and its status are the last another hero's move carried (none yet: plain arrows)."""
     if u.things and s["kind"] == "attack" and s["target"] == "one" and any(th.kind == "stance" and th.name == "giant" for th in u.things):
         s = dict(s, mult=s["mult"] * 1.5, splash=1.0, splash_to="rank", splash_kw=1, _at={})
     if s["element"] == "borrowed":
         el, who = next((x for x in f.lent if x[1] is not u), (None, None))
         kw = {"fire": "burn", "ice": "chill", "storm": "buffet", "light": "dazzle", "earth": "stagger"}.get(el)
-        s = dict(s, element=el, kw=kw, chance=0.35, turns=2, mult=s["mult"] * (1.0 if el else 1.2), lender=who, _at={},
+        s = dict(s, element=el, kw=kw, chance=0.35, turns=2, lender=who, _at={},
                  rider_off=0 if el == "earth" else -40)         # its status lands with any hit; a Stagger where the die alone meets the Ward
-        if el:
+        if el and not quiet:
             f.tell(u, s["form"] or s["name"], "the arrows carry %s's %s" % (who.name, el))
     return s
 
@@ -1635,7 +1637,7 @@ def spins(u, s, c, f):
         f.count("spin")
         f.tell(u, src, "%d beats %d: he spins again" % (n, c.last))
         c.die = n
-        roll(u, s, live, 1.0, c, f)
+        roll(u, s, live, s["spin_x"], c, f)
 
 
 def volley(u, s, place, share, c, f):
@@ -1737,7 +1739,7 @@ def cast(u, s, tgt, f, paid=0.0):
         for th in list(u.things):
             if th.kind == "cast" and th.src == src and th.place == place:
                 ends(th)
-        lay(u, Thing("cast", u, int(s["lasts"]), src, s=dict(s, lasts=0, _at={}), place=place, n=0), f)
+        lay(u, Thing("cast", u, int(s["lasts"]), src, s=dict(s, lasts=0, mult=s["mult"] * s["lasts_x"], _at={}), place=place, n=0), f)
     if s["element"]:
         f.lent = [(s["element"], u)] + [x for x in f.lent if x[1] is not u]
     return c
@@ -2856,7 +2858,7 @@ def after(att, b, f):
         c.hits += 1
         c.struck.append(t)
     if s["perch"] and b.main and t.hp > 0:
-        lay(att, Thing("perch", att, 1, s["form"] or s["name"], body=t, s=perched(s, b.share), amt=b.dmg, x=s["perch"]), f)
+        lay(att, Thing("perch", att, 1, s["form"] or s["name"], body=t, s=perched(s, b.share)), f)
     for th in things(att.team, "lantern") if first and att.hp > 0 else ():
         if th.body is t and th.place is not c:
             f.count("lantern")
@@ -2902,7 +2904,7 @@ def on_quarry(att, t, b, f):
     src = t.gn.get("mark src", "Quarry")
     if kind == "pack" and b.deg >= HIT and att is not r and not b.cast.free and r.hp > 0:
         f.count("pack hunt")
-        f.todo.append(lambda: free_blow(f, r, src, 0.6, t if t.hp > 0 else None) if t.hp > 0 else None)
+        f.todo.append(lambda: free_blow(f, r, src, 1.0, t) if t.hp > 0 else None)
     elif kind == "trail":
         f.count("trail")
         att.mana = min(att.max_mana, att.mana + att.flow)
@@ -3101,15 +3103,12 @@ def spent(att, group, f):
 
 
 def slips(att, kept, f):
-    """Ice under an enemy's rank: when the die of its attack shows the ice's face or less it slips: the attack is lost, and its
-    next action getting up (a big one's not)."""
+    """Ice under an enemy's rank: when the die of its attack shows the ice's face or less it slips, and the attack is lost."""
     th = ground_under(att, "ice") if att.side == 1 else None
     if th is None or kept > th.x:
         return False
     f.count("slipped")
     f.tell(th.by, th.src, "%s slips on a %d: its attack is lost" % (att.name, kept))
-    if not att.big:
-        att.skip = max(att.skip, 1)
     return True
 
 
@@ -3297,7 +3296,7 @@ def turn_starts(u, f):
 def run_things(u, f):
     """What a hero has laid, as its turn starts, each in the order laid, a turn less for each: a cast that is due lands (a
     lasting one lands every turn; a mend finds the most hurt again); an open die climbs; a beast strikes; what sits on its prey
-    strikes a last time and goes; a shaft nobody struck calls its lightning; a wall that loses rows, loses them; a banner's
+    goes; a shaft nobody struck calls its lightning; a wall that loses rows, loses them; a banner's
     die grows. What has no turns left ends."""
     for th in list(u.things):
         if th not in u.things or u.hp <= 0 or not any(e.hp > 0 for e in u.opp):
@@ -3317,8 +3316,7 @@ def run_things(u, f):
             strikes(th, f)
         elif k == "perch":
             ends(th)
-            f.count("peck")
-            harm(u, th.body, th.amt * th.x, f, th.src)
+            continue
         elif k == "shaft":
             ends(th)
             lightning(th, f)
@@ -3995,8 +3993,8 @@ def goaded_by_all(u, s, f):
 
 def heals(u, s, tgt, f):
     """A mend, by its fields: rolled for (pip); taking the last blow back (undo); sharing the band's health out first (even);
-    on one or on all; coming again on later turns, three such at the most; on lit ground alone; and what it truly mended
-    dealt to their side, evenly, one roll of light against Ward (sears)."""
+    on one or on all, with a rank's ground lit beside it; coming again on later turns, three such at the most; and a share of what it truly
+    mended dealt to their side, evenly, one roll of light against Ward (sears)."""
     src = s["form"] or s["name"]
     if s["kind"] == "revive":
         for p in u.team:
@@ -4012,13 +4010,13 @@ def heals(u, s, tgt, f):
         hopeful(u, s, tgt, f)
     elif s["undo"]:
         undo(u, s, tgt, f)
-    elif s["ground"]:
-        side = tgt[0].side
-        for th in things(u.team, "ground", s["ground"]):
-            ends(th)
-        lay(u, Thing("ground", u, int(s["ground_t"]), src, name=s["ground"], rank=standing(tgt[0]), x=s["ground_x"], who=side), f)
-        f.tell(u, src, "%s on %s %s rank" % (s["ground"], "your" if side == 0 else "their", standing(tgt[0])))
     else:
+        if s["ground"]:
+            side = tgt[0].side
+            for th in things(u.team, "ground", s["ground"]):
+                ends(th)
+            lay(u, Thing("ground", u, int(s["ground_t"]), src, name=s["ground"], rank=standing(tgt[0]), x=s["ground_x"], who=side), f)
+            f.tell(u, src, "%s on %s %s rank" % (s["ground"], "your" if side == 0 else "their", standing(tgt[0])))
         if s["even"]:
             x = was / float(sum(p.max_hp for p in band))
             f.count("evened")
@@ -4032,13 +4030,13 @@ def heals(u, s, tgt, f):
         mine = [th for th in u.things if th.kind == "cast" and th.src == src]
         if len(mine) >= 3:
             ends(min(mine, key=lambda th: th.turns))
-        lay(u, Thing("cast", u, int(s["lasts"]), src, s=dict(s, lasts=0, _at={}), n=0), f)
+        lay(u, Thing("cast", u, int(s["lasts"]), src, s=dict(s, lasts=0, mult=s["mult"] * s["lasts_x"], _at={}), n=0), f)
     f.say("  %s %s" % (u.name, src))
     live = [e for e in u.opp if e.hp > 0]
     if s["then"] and live:
         then(u, s, f)
-    n = sum(p.hp for p in band) - was
-    if s["sears"] and live and n > 0:
+    n = (sum(p.hp for p in band) - was) * s["sears"]
+    if live and n > 0:
         x = plain_move(src, mult=n / float(len(live)) / u.magic / u.out, stat="magic", element="light", target="all", area="both")
         roll(u, x, live, 1.0, Cast(u, x, True), f)
 
@@ -4281,6 +4279,8 @@ def verb_worth(u, d, e, s):
         b = Blow(u, e, s, before=())
         return sum(verb_worth(u, dict(d, who=None), x, s) for x in whom(u, d, b, None))
     fn = WORTH.get(v)
+    if "alone" in d and fn(u, d, e, s) <= 0.0:
+        return sum(verb_worth(u, x, e, s) for x in d["alone"])
     n = len(u.team) if who == "band" else len(u.team) - 1 if who == "allies" else int(d.get("n", 1)) if who == "hurt" else 1
     return fn(u, d, e, s) * n if fn else 0.0
 
@@ -4364,8 +4364,8 @@ WORTH = {
     "shaft": lambda u, d, e, s: 0.75 * d["x"] * u.power * sum(1 for x in e.team if x.hp > 0 and standing(x) == standing(e)),
     "link": lambda u, d, e, s: d["x"] * 1.2 * u.power,
     "pips": lambda u, d, e, s: 0.3 * turn_worth(e), "goad": lambda u, d, e, s: 0.15 * turn_worth(e),
-    "last": lambda u, d, e, s: 0.0 if "nailed" in e.worn else 0.35 * turn_worth(e),
-    "cower": lambda u, d, e, s: 0.0 if e.gn.get("truce") else 0.6 * turn_worth(e),
+    "last": lambda u, d, e, s: 0.0 if "nailed" in e.worn else 0.25 * turn_worth(e),
+    "cower": lambda u, d, e, s: 0.0 if e.gn.get("truce") else 0.25 * turn_worth(e),      # (whoever the band strikes is free)
     "turn_front": lambda u, d, e, s: 0.25 * turn_worth(e), "hearth": lambda u, d, e, s: 2.0 * mend_worth(u, bite(u)),
     "mend": lambda u, d, e, s: mend_worth(u, d["x"] * (0.7 * M.damage(u, e, s) if d.get("of", "blow") == "blow" else basis(u, e, _bare(d), None))),
     "shield": lambda u, d, e, s: 0.6 * d["x"] * basis(u, e, _bare(d), None),
@@ -4417,25 +4417,27 @@ def attack_worth(u, s, place, per):
         if s["splash"] and tg:
             v += sum(per(x, sh * s["splash"]) * 0.9 for x in splashed(u, s, tg))
     if s["spin"]:
-        v += 0.9 * sum(per(e, 1.0) for e in live)
+        v += 0.65 * sum(per(e, s["spin_x"]) for e in live)
     if s["other_side"]:
         v *= 1.1
     if s["pairs"]:
         v *= 1.25
     late_ = standing_later(u)
+    if s["rings"] and place[0] == "body":       # the next shots at it crit the more easily
+        v += s["rings"] / 20.0 * (u.critpow - 1.0) * min(place[1].hp, 1.5 * M.damage(u, place[1], s)) * late_
     if s["lasts"]:
-        v *= 1.0 + 0.8 * s["lasts"] * late_
+        v *= 1.0 + 0.8 * s["lasts"] * s["lasts_x"] * late_
     if s["shock"]:
         v *= 1.0 + s["shock"] * late_
     if s["perch"] and place[0] == "body":
-        v += (0.5 if place[1].hp < 1.5 * M.damage(u, place[1], s) else 0.15) * M.damage(u, place[1], s)
+        v += (0.6 if place[1].hp < 1.5 * M.damage(u, place[1], s) else 0.3) * 0.75 * M.damage(u, place[1], s) * (len(live) > 1)
     if s["swell"] and s["swell"]["by"] == "hits":
         v *= 1.0 + s["swell"]["x"] * min(s["swell"]["max"], 0.7 * sum(1 for p in u.team if p.hp > 0))
     if s["ground"]:
         r = standing(place[1]) if place[0] == "body" else place[1]
         on = [e for e in live if r is None or s["ground_both"] or standing(e) == r]
         v += 0.8 * s["ground_t"] * sum(min(e.hp, s["ground_x"] * u.magic * u.out) if s["ground"] == "fire" else
-                                       (0.55 if s["ground"] == "ice" else 0.15) * turn_worth(e) for e in on)
+                                       (s["ground_x"] / 20.0 if s["ground"] == "ice" else 0.15) * turn_worth(e) for e in on)
     if s["then"]:
         v += sum(0.7 * s["then"]["mult"] * u.magic * u.out for e in live)
     if s["leaves"]:
@@ -4460,7 +4462,7 @@ def leaves_worth(u, s, live):
         return sum(M.attack_value(u, e, x) + 0.3 * turn_worth(e) for e in live)
     heroes = [p for p in u.team if p.hp > 0]
     if w["what"] == "banner":
-        return 0.0 if things(u.team, "banner") else lent_worth(u, 8, 2.5)
+        return 0.0 if things(u.team, "banner") else sum(lent_worth(u, w["n"] + 2 * i, 1) for i in range(w["turns"]))
     return 0.0 if things(u.team, "die") else 0.3 * sum(1.3 * max(p.power, p.magic) for p in heroes)     # a die for the band
 
 
@@ -4478,6 +4480,8 @@ def places(u, s, foes):
 
 def best_attack(u, s, foes):
     """The best place for an attack and what it is worth there."""
+    if s["element"] == "borrowed" and u.f is not None:
+        s = as_cast(u, s, u.f, True)
     one = s["target"] == "one"
     wake = any(e.cower == 0 for e in M.cands(u, s, foes)) if one else True
     memo = {}
@@ -4512,12 +4516,13 @@ def heal_worth(u, s, party, foes, inc):
         return min(a, p.max_hp - p.hp) * (2.5 if inc[id(p)] >= p.hp + p.shield else 1.2 if p.hp < 0.5 * p.max_hp else 0.5)
     allies = [p for p in party if p.hp > 0]
     if s["ground"]:
+        now = sum(on(p, amt) for p in allies)
         best = (0.0, allies)
         for team, side in ((allies, 0), ([e for e in foes if e.hp > 0], 1)):
             for r in ("front", "back"):
                 g = [x for x in team if standing(x) == r]
                 a = s["ground_x"] * u.magic
-                v = sum((on(x, a) + 0.8 * min(a, 0.4 * inc[id(x)]) if side == 0 else min(x.hp, a * u.out)) for x in g) * (
+                v = now + sum((on(x, a) + 0.8 * min(a, 0.4 * inc[id(x)]) if side == 0 else min(x.hp, a * u.out)) for x in g) * (
                     1.0 + 0.8 * (s["ground_t"] - 1) * late_)
                 if g and v > best[0]:
                     best = (v, g)
@@ -4529,7 +4534,7 @@ def heal_worth(u, s, party, foes, inc):
         if s["leaves"]:
             v += leaves_worth(u, s, [])
         if s["sears"]:
-            v += 0.7 * sum(min(amt, p.max_hp - p.hp) for p in allies)
+            v += 0.7 * s["sears"] * sum(min(amt, p.max_hp - p.hp) for p in allies)
         return v, None
     if s["target"] == "allies":
         v = sum(on(p, amt) for p in allies)
@@ -4555,7 +4560,7 @@ def heal_worth(u, s, party, foes, inc):
             return on(p, a) - 3.0
         v = on(p, a)
         if s["lasts"]:
-            v += 0.8 * s["lasts"] * late_ * max(on(p, a), 0.5 * a)
+            v += 0.8 * s["lasts"] * late_ * s["lasts_x"] * max(on(p, a), 0.5 * a)
         if s["splash"]:
             near = sorted((on(x, a * s["splash"]) for x in allies if x is not p and abs(x.slot - p.slot) == 1), reverse=True)
             v += sum(near[:int(s["splash_n"]) or 1])
@@ -4609,6 +4614,12 @@ def support_worth(u, s, party, foes, inc=None, one=None):
                 v += p * sum(one.values()) * (1.0 if s["taunts"] else 1.4)
             else:
                 v += 0.4 * mine
+        v *= 1.0 + (0.45 * (int(s["turns"]) - 1) if s["taunts"] else 0.5 if s["shut_end"] == "beaten" else 0.0) * standing_later(u)
+        if s["stance"] == "answer":
+            v += p * sum(0.6 * max(x.power, 0.6 * x.magic) for x in allies if inc[id(x)] > 0)
+        for r in s["ev"]:                       # whoever fails at him: about four in ten of those who show a blow at one
+            if r.when == "spared":
+                v += 0.4 * sum(verb_worth(u, d, e, s) for e in live if turn_worth(e) > 0 for d in r.do)
         return v + (0.4 * u.power if s["stance"] in ("away", "giant") else 0.0) + (3.0 * s["crash"] * u.max_hp / 2.0), None
     if k == "provoke":
         v = 0.0
@@ -4629,8 +4640,9 @@ def support_worth(u, s, party, foes, inc=None, one=None):
             return 0.0, live[0] if live else None
         t = max(live, key=lambda e: (e.hp + e.shield, -e.slot))
         n, blows = s["turns"] * (0.6 + 0.4 * (own(u, "MARK_COUNT") >= 2)), sum(max(p.power, p.magic) for p in allies)
-        return {"low": 0.08 * n * 1.4 * blows, "pack": 0.45 * n * 1.2 * u.power, "trail": 0.35 * n * sum(p.flow for p in allies),
-                "bounty": 0.25 * n * u.power}[s["mark"]], t
+        n *= max(0.4, min(1.0, t.hp / max(1.0, 2.0 * blows)))       # it must live to be worth it
+        return {"low": 0.3 * n * blows, "pack": 0.6 * n * 1.4 * u.power * (len(allies) - 1) * 0.6, "trail": 0.7 * n * sum(p.flow for p in allies),
+                "bounty": 1.1 * u.power * (3 if t.big else 1)}[s["mark"]], t
     if k in ("watch", "snare"):
         return leaves_worth(u, s, live) if not things(party, k) else 0.0, None
     if k == "cover":

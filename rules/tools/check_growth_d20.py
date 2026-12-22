@@ -202,18 +202,18 @@ def meteor():
     s = Scene("Mage", "f f b", "Meteor").cast(0, "Fireball", 0)
     eq("nothing on the turn it is cast", s.lost(), [0, 0, 0])
     s.turn("p0", 10)
-    eq("1.4 on the one, half on its rank", s.lost(), [140, 70, 0])
+    eq("1.6 on the one, half on its rank", s.lost(), [160, 80, 0])
     eq("it lays no Burn", [e.burn_t for e in s.e], [0, 0, 0])
     s.turn(0).turn(2)
-    eq("the ground burns under their front rank", s.lost(), [180, 70, 0])
+    eq("the ground burns under their front rank, 0.5", s.lost(), [210, 80, 0])
     s.turn("p0").turn(1)
-    eq("for two of her turns", s.lost(), [180, 110, 0])
+    eq("for two of her turns", s.lost(), [210, 130, 0])
     s.turn("p0").turn(1)
-    eq("and is out", s.lost(), [180, 110, 0])
+    eq("and is out", s.lost(), [210, 130, 0])
     s = Scene("Mage", "f b", "Meteor").cast(0, "Fireball", 0)
     s.e[0].hp = 0
     s.turn("p0", 4)
-    eq("its rank is empty: it falls on the other, a graze", s.lost(1), [70])
+    eq("its rank is empty: it falls on the other, a graze", s.lost(1), [80])
     eq("and burns there", G.ground_under(s.e[1], "fire") is not None, True)
     s = Scene("Mage Tank", "f f", "Meteor").cast(0, "Fireball", 0)
     s.p[0].hp = 0
@@ -224,96 +224,96 @@ def meteor():
 @check
 def ember_swarm():
     s = Scene("Mage", "f f", "Ember Swarm").cast(0, "Fireball", 0, 10, 10, 3, 7, 12)
-    eq("a pair crits, a 3 grazes, two hit", s.lost(), [60 + 60 + 20 + 40 + 40, 0])
+    eq("a pair crits, a 3 grazes, two hit", s.lost(), [48 + 48 + 16 + 32 + 32, 0])
     eq("the pair burns", (s.e[0].burn_t, s.e[0].burn_d), (2, 40.0))
     s = Scene("Mage", "f f", "Ember Swarm").cast(0, "Fireball", 0, 8, 9, 10, 11, 12)
-    eq("no pair: no crit, no Burn", (s.lost(), s.e[0].burn_t), ([200, 0], 0))
+    eq("no pair: no crit, no Burn, a Fireball's 1.6 in all", (s.lost(), s.e[0].burn_t), ([160, 0], 0))
     s = Scene("Mage", "f f", "Ember Swarm")
-    s.e[0].hp = s.e[0].max_hp = 80
+    s.e[0].hp = s.e[0].max_hp = 60
     s.cast(0, "Fireball", 0, 8, 9, 10, 11, 12)
-    eq("it falls: the rest fly at the next", s.lost(), [80, 120])
+    eq("it falls: the rest fly at the next", s.lost(), [60, 96])
     s = Scene("Mage", "f", "Ember Swarm")
     s.p[0].flips = 1
     s.cast(0, "Fireball", 0, 8, 9, 10, 13, 2)
-    eq("a flip makes a pair (13 to 8)", (s.lost(), s.p[0].flips), ([60 + 40 + 40 + 60 + 20], 0))
+    eq("a flip makes a pair (13 to 8)", (s.lost(), s.p[0].flips), ([48 + 32 + 32 + 48 + 16], 0))
 
 
 @check
 def fire_hawk():
     s = Scene("Mage", "f f", "Fire Hawk").cast(0, "Fireball", 0, 10)
-    eq("1.15 and a Burn", (s.lost(), s.e[0].burn_t), ([115, 0], 2))
+    eq("a whole Fireball, and it sits", (s.lost(), s.e[0].burn_t, len(s.p[0].things)), ([160, 0], 2, 1))
     s.turn("p0")
-    eq("it pecks for half of that and is gone", (s.lost(), s.p[0].things), ([115 + 58, 0], []))
+    eq("till her next turn", (s.lost(), s.p[0].things), ([160, 0], []))
     s = Scene("Mage", "f f b", "Fire Hawk")
     s.e[0].hp = 100
     s.e[1].hp = 50
     s.cast(0, "Fireball", 0, 10, 11, 4)
-    eq("each fall sends it on, with a new die", [e.hp for e in s.e], [0, 0, 1000 - 57])
+    eq("each fall sends it on, with a new die", [e.hp for e in s.e], [0, 0, 1000 - 80])
     s = Scene("Mage Tank", "f f", "Fire Hawk").cast(0, "Fireball", 0, 10)
     s.e[0].hp = 10
     s.cast(1, "Strike", 0, 10, 10)
-    eq("another's kill does too", s.lost(1), [115])
+    eq("another's kill does too", s.lost(1), [160])
     eq("and it sits on the next", s.p[0].things[0].body is s.e[1], True)
 
 
 @check
 def ice_coffin():
     s = Scene("Mage Tank", "f f", "Ice Coffin").cast(0, "Frost Bolt", 0, 10).foe(0, "Bite", 1)
-    eq("1.1, and its action is lost", (s.lost(), s.hurt()), ([110, 0], [0, 0]))
-    s.foe(0, "Bite", 1, 10)
+    eq("a whole Frost Bolt, and its action is lost", (s.lost(), s.e[0].chill, s.hurt()), ([140, 0], 2, [0, 0]))
+    s.foe(0, "Bite", 1, 10, (4, 1))
     eq("the next one is not", s.hurt(), [0, 50])
     s = Scene("Mage Tank", "f f", "Ice Coffin").cast(0, "Frost Bolt", 0, 10).cast(1, "Strike", 0, 5)
-    eq("a graze leaves the ice whole", (s.lost(0), "frozen" in s.e[0].worn), ([160], True))
+    eq("a graze leaves the ice whole", (s.lost(0), "frozen" in s.e[0].worn), ([190], True))
     s.cast(1, "Strike", 0, 10)
-    eq("the next hit crits and frees it", (s.lost(0), "frozen" in s.e[0].worn), ([310], False))
+    eq("the next hit crits and frees it", (s.lost(0), "frozen" in s.e[0].worn), ([340], False))
     s = Scene("Mage", "f", "Ice Coffin").cast(0, "Frost Bolt", 0, 4)
-    eq("a graze chills", (s.lost(), s.e[0].chill, "frozen" in s.e[0].worn), ([55], 2, False))
-    s = Scene("Mage Tank", "F", "Ice Coffin").cast(0, "Frost Bolt", 0, 10).foe(0, "Bite", 1, 10)
+    eq("a graze does neither", (s.lost(), s.e[0].chill, "frozen" in s.e[0].worn), ([70], 0, False))
+    s = Scene("Mage Tank", "F", "Ice Coffin").cast(0, "Frost Bolt", 0, 10).foe(0, "Bite", 1, 10, (4, 1))
     eq("a big one acts, at 0.7", s.hurt(), [0, 35])
     s.cast(1, "Strike", 0, 10)
-    eq("and the next hit crits all the same", s.lost(), [260])
+    eq("and the next hit crits all the same", s.lost(), [290])
 
 
 @check
 def black_ice():
-    s = Scene("Mage Tank", "f f b", "Black Ice").cast(0, "Frost Bolt", 0, 10).foe(1, "Bite", 1, 7)
-    eq("a 7 slips", (s.lost(), s.hurt(), s.e[1].skip), ([120, 0, 0], [0, 0], 1))
-    s.foe(0, "Bite", 1, 8)
-    eq("an 8 does not", s.hurt(), [0, 50])
+    s = Scene("Mage Tank", "f f b", "Black Ice").cast(0, "Frost Bolt", 0, 10).foe(1, "Bite", 1, 5)
+    eq("a 5 slips: that attack is lost", (s.lost(), s.e[0].chill, s.hurt(), s.e[1].skip), ([140, 0, 0], 2, [0, 0], 0))
+    s.foe(1, "Bite", 1, 6)
+    eq("a 6 does not", s.hurt(), [0, 25])
     s.foe(2, "Shot", 1, 9)
-    eq("no ice under the other rank (9 against 12: a hit)", s.hurt(), [0, 110])
-    s = Scene("Mage Tank", "F", "Black Ice").cast(0, "Frost Bolt", 0, 10).foe(0, "Bite", 1, 2)
-    eq("a big one loses that move alone", (s.hurt(), s.e[0].skip), ([0, 0], 0))
+    eq("no ice under the other rank (9 against 12: a hit)", s.hurt(), [0, 85])
+    s = Scene("Mage Tank", "F", "Black Ice").cast(0, "Frost Bolt", 0, 10).foe(0, "Bite", 1, 5, (4, 1))
+    eq("a big one slips too", s.hurt(), [0, 0])
 
 
 @check
 def splinterfrost():
     s = Scene("Mage", "f f b", "Splinterfrost").cast(0, "Frost Bolt", 0, 4)
-    eq("a graze chills", (s.lost(), s.e[0].chill), ([75, 0, 0], 2))
+    eq("a graze chills", (s.lost(), s.e[0].chill), ([85, 0, 0], 2))
     s.cast(0, "Frost Bolt", 0, 10)
-    eq("a chilled one shatters over its rank", s.lost(), [225, 150, 0])
+    eq("a chilled one shatters over its rank", s.lost(), [255, 170, 0])
     eq("its Chill ends, theirs begins", [e.chill for e in s.e], [0, 2, 0])
     s = Scene("Mage", "f b", "Splinterfrost")
     M.lay(s.p[0], s.e[0], "chill", 2)
     s.cast(0, "Frost Bolt", 0, 10)
-    eq("alone in its rank: half again on it", s.lost(), [225, 0])
+    eq("alone in its rank: half again on it", s.lost(), [255, 0])
 
 
 @check
 def slow_fuse():
     s = Scene("Mage Tank", "f f", "Slow Fuse").cast(0, "Explosion", 0).cast(1, "Strike", 0, 10).cast(1, "Strike", 0, 3).cast(1, "Strike", 0, 10)
     s.turn("p0", 10)
-    eq("two hits make it 1.6; half beside it", s.lost(), [250 + 160, 80])
+    eq("two hits make it 1.4; an Explosion's 0.8 of that beside it", s.lost(), [250 + 140, 112])
     eq("a Burn on both", [e.burn_t for e in s.e], [2, 2])
     s = Scene("Mage Tank", "f f", "Slow Fuse").cast(0, "Explosion", 0)
     s.e[0].hp = 50
     s.cast(1, "Strike", 0, 10, 10)
-    eq("its bearer falls: it goes off at once, the half on the rest (one hit: 1.3)", s.lost(1), [65])
+    eq("its bearer falls: it goes off at once, the 0.8 on the rest (one hit: 1.2)", s.lost(1), [96])
     s = Scene("Mage Tank", "f", "Slow Fuse").cast(0, "Explosion", 0)
     for _ in range(5):
         s.cast(1, "Strike", 0, 10)
     s.turn("p0", 10)
-    eq("four at the most", s.lost(), [500 + 220])
+    eq("four at the most", s.lost(), [500 + 180])
 
 
 @check
@@ -330,17 +330,17 @@ def up_in_flames():
 @check
 def heads_or_tails():
     s = Scene("Mage", "f f b", "Heads or Tails").cast(0, "Explosion", None, 18)
-    eq("an 18 in front, its other side, 3, behind; and an Afterglow of half on each", s.lost(), [55 + 28, 55 + 28, 28 + 14])
+    eq("an 18 in front, its other side, 3, behind; and an Afterglow of half on each", s.lost(), [80 + 40, 80 + 40, 40 + 20])
     s = Scene("Mage", "f f b", "Heads or Tails").cast(0, "Explosion", None, 1)
-    eq("a 1 is a 20 in front: crits", s.lost(), [103 + 52, 103 + 52, 28 + 14])
+    eq("a 1 is a 20 in front: crits", s.lost(), [150 + 75, 150 + 75, 40 + 20])
     s = Scene("Mage", "b", "Heads or Tails").cast(0, "Explosion", None, 5)
-    eq("one rank left takes the better side, a 16", (s.lost(), s.e[0].burn_t), ([55 + 28], 2))
+    eq("one rank left takes the better side, a 16", (s.lost(), s.e[0].burn_t), ([80 + 40], 2))
 
 
 @check
 def obsidian_wall():
     s = Scene("Mage Tank", "f f b", "Obsidian Wall").cast(0, "Lava Wave", None, 10)
-    eq("0.4 and a Burn of one turn", (s.lost(), [e.burn_t for e in s.e]), ([40, 40, 40], [1, 1, 1]))
+    eq("a whole Lava Wave", (s.lost(), [e.burn_t for e in s.e]), ([70, 70, 70], [3, 3, 3]))
     s.foe(0, "Bite", 1).foe(1, "Sweep", 1)
     eq("two blades do nothing", (s.hurt(), G.things(s.p, "wall")[0].n), ([0, 0], 1))
     s.foe(2, "Shot", 1, 10)
@@ -354,7 +354,7 @@ def obsidian_wall():
 @check
 def ashfall():
     s = Scene("Mage Tank", "f", "Ashfall").cast(0, "Lava Wave", None, 4)
-    eq("0.6 grazed, Burn 3", (s.lost(), s.e[0].burn_t), ([30], 3))
+    eq("0.7 grazed, Burn 3", (s.lost(), s.e[0].burn_t), ([35], 3))
     s.foe(0, "Bite", 1, 15, 3)
     eq("its next roll keeps the lower of two", s.hurt(), [0, 25])
     s.foe(0, "Bite", 1, 15)
@@ -366,15 +366,15 @@ def lava_wolf():
     s = Scene("Mage", "f b", "Lava Wolf").cast(0, "Lava Wave", None, 10)
     s.e[1].hp = 500
     s.turn("p0", 10).turn("p0", 3).turn("p0", 10).turn("p0")
-    eq("three bites of 0.8 at the least health", (s.lost(0), s.e[1].hp), ([50], 500 - 80 - 40 - 80))
+    eq("three bites of 0.7 at the least health", (s.lost(0), s.e[1].hp), ([70], 500 - 70 - 35 - 70))
 
 
 @check
 def landslide():
     s = Scene("Mage Tank", "f f b", "Landslide").cast(0, "Earth Armor", "p1")
-    eq("a shield of 1.6", s.p[1].shield, 160.0)
+    eq("a shield of 2", s.p[1].shield, 200.0)
     s.foe(0, "Bite", 1, 10).foe(1, "Bite", 1, 10).turn("p1").turn("p1")
-    eq("it stands", (s.p[1].shield, s.lost()), (60.0, [0, 0, 0]))
+    eq("it stands", (s.p[1].shield, s.lost()), (100.0, [0, 0, 0]))
     s.turn("p1")
     eq("run out: 0.3 of the 100 it took on each in front", (s.lost(), s.p[1].shield), ([30, 30, 0], 0.0))
     s = Scene("Mage Tank", "f f", "Landslide").cast(0, "Earth Armor", "p1")
@@ -386,12 +386,12 @@ def landslide():
 @check
 def standing_stones():
     s = Scene("Mage Tank Healer", "f", "Standing Stones").cast(0, "Earth Armor", "p1")
-    eq("a stone for each", [p.shield for p in s.p], [60.0, 120.0, 60.0])
+    eq("a stone for each, 0.3 of it for the others", [p.shield for p in s.p], [60.0, 200.0, 60.0])
     old = SK["Bite"]
     SK["Bite"] = dict(old, kw="stagger", chance=1.0)
     try:
         s.foe(0, "Bite", 1, 19)
-        eq("no Stagger while it holds", (s.p[1].stag, s.p[1].shield), (False, 70.0))
+        eq("no Stagger while it holds", (s.p[1].stag, s.p[1].shield), (False, 150.0))
         s.p[1].shield, s.p[1].aegis = 0.0, None
         s.foe(0, "Bite", 1, 19)
         eq("one without it is", s.p[1].stag, True)
@@ -412,10 +412,10 @@ def stone_fists():
 @check
 def sinkhole():
     s = Scene("Mage Tank", "f b", "Sinkhole").cast(0, "Black Hole", None, 10)
-    eq("1.2, no Buffet, the back one stands in front", (s.lost(), s.e[1].buffet, G.standing(s.e[1])), ([120, 120], 0, "front"))
+    eq("a whole Black Hole, and the back one stands in front", (s.lost(), s.e[1].buffet, G.standing(s.e[1])), ([120, 120], 2, "front"))
     s.foe(1, "Shot", 1)
     eq("its next action is the walk back", (s.hurt(), G.standing(s.e[1])), ([0, 0], "back"))
-    s.cast(0, "Black Hole", None, 10)
+    s.cast(0, "Black Hole", None, 10, (4, 1), (4, 1))
     eq("not moved again so soon", G.standing(s.e[1]), "back")
     s = Scene("Mage Tank", "F", "Sinkhole").cast(0, "Black Hole", None, 10)
     eq("a big one is staggered", s.e[0].stag, True)
@@ -428,16 +428,16 @@ def sinkhole():
 @check
 def hungry_dark():
     s = Scene("Mage", "f f F", "Hungry Dark")
-    s.e[0].hp, s.e[1].hp, s.e[2].hp = 360, 380, 300
+    s.e[0].hp, s.e[1].hp, s.e[2].hp = 310, 330, 300
     s.cast(0, "Black Hole", None, 10)
-    eq("under a quarter after the blow: gone; a big one never", [e.hp for e in s.e], [0, 260, 180])
+    eq("under a fifth after the blow: gone; a big one never", [e.hp for e in s.e], [0, 210, 180])
     eq("its next move is weaker", s.e[2].topcut, 0.7)
 
 
 @check
 def weightless():
     s = Scene("Mage Tank", "f b F", "Weightless").cast(0, "Black Hole", None, 10).foe(0, "Bite", 1)
-    eq("0.9; a blade's move is lost", (s.lost(), s.hurt()), ([90, 90, 90], [0, 0]))
+    eq("1.3; a blade's move is lost", (s.lost(), s.hurt()), ([130, 130, 130], [0, 0]))
     s.foe(1, "Shot", 1, 10)
     eq("an arrow is not", s.hurt(), [0, 60])
     s.foe(2, "Bite", 1, 15, 3)
@@ -450,9 +450,9 @@ def weightless():
 def endless_fire():
     s = Scene("Mage Healer", "f", "Endless Fire").cast(0, "Inferno", None, 10)
     s.turn(0).turn(0).turn(0)
-    eq("1.3 and a bite each turn, without end", (s.lost(), s.e[0].burn_t), ([130 + 120], 96))
+    eq("1.7 and a bite each turn, without end", (s.lost(), s.e[0].burn_t), ([170 + 120], 96))
     s.cast(1, "Smite", 0, 10)
-    eq("light spends it: four bites", (s.lost(), s.e[0].burn_t), ([250 + int(130 * (1.25 if SK["Smite"]["payoff"] == "burn" else 1.0) + 0.5) + 160], 0))
+    eq("light spends it: four bites", (s.lost(), s.e[0].burn_t), ([290 + int(130 * (1.25 if SK["Smite"]["payoff"] == "burn" else 1.0) + 0.5) + 160], 0))
 
 
 @check
@@ -460,19 +460,19 @@ def home_fire():
     s = Scene("Mage Tank", "f", "Home Fire").cast(0, "Inferno", None, 10)
     s.p[1].hp = 100
     s.turn(0)
-    eq("each bite mends the most hurt by as much", (s.lost(), s.p[1].hp), ([140], 140))
+    eq("each bite mends the most hurt by as much", (s.lost(), s.p[1].hp), ([200], 140))
 
 
 @check
 def ablaze():
     s = Scene("Mage", "f f", "Ablaze").cast(0, "Inferno", None, 10)
-    eq("0.8", s.lost(), [80, 80])
+    eq("a whole Inferno", s.lost(), [160, 160])
     s.turn("p0").cast(0, "Fireball", 0, 5)
-    eq("a spell lands twice, whatever the die", s.lost(0), [80 + 80 + 80])
-    s.turn("p0").turn("p0").cast(0, "Fireball", 0, 5)
-    eq("on her third turn still", s.lost(0), [400])
+    eq("a spell lands twice, whatever the die", s.lost(0), [160 + 80 + 80])
     s.turn("p0").cast(0, "Fireball", 0, 5)
-    eq("then no more", s.lost(0), [480])
+    eq("on her second turn still", s.lost(0), [480])
+    s.turn("p0").cast(0, "Fireball", 0, 5)
+    eq("then no more", s.lost(0), [560])
 
 
 @check
@@ -486,13 +486,13 @@ def twin_flame():
     s = Scene("Mage", "f", "Twin Flame:3").cast(0, "Fireball", 0, 10, 10, 10)
     eq("alone, all at it", s.lost(), [400])
     s = Scene("Mage", "f f b b", "Twin Flame:1, Meteor").cast(0, "Fireball", 0).turn("p0", 10, 10)
-    eq("the second meteor falls on the other rank", s.lost(), [140, 70, 70, 35])
+    eq("the second meteor falls on the other rank", s.lost(), [160, 80, 80, 40])
     s = Scene("Mage", "f", "Twin Flame:1, Ember Swarm").cast(0, "Fireball", 0, 8, 9, 10, 11, 12, 13, 14)
-    eq("seven bolts in one throw", s.lost(), [280])
+    eq("seven bolts in one throw", s.lost(), [7 * 32])
     s = Scene("Mage", "f", "Twin Flame:3, Ember Swarm").cast(0, "Fireball", 0, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18)
-    eq("twelve at step 3, and one Afterglow (the 15: half of 40)", s.lost(), [500])
+    eq("twelve at step 3, and one Afterglow (the 15: half of 32)", s.lost(), [12 * 32 + 16])
     s = Scene("Mage", "f f", "Twin Flame:2, Fire Hawk").cast(0, "Fireball", 0, 10, 10)
-    eq("two hawks sit", ([th.kind for th in s.p[0].things], s.lost()), (["perch", "perch"], [115, 115]))
+    eq("two hawks sit", ([th.kind for th in s.p[0].things], s.lost()), (["perch", "perch"], [160, 160]))
 
 
 @check
@@ -504,22 +504,22 @@ def blast():
     s = Scene("Mage", "f f f", "Blast:3").cast(0, "Frost Bolt", 1, 10)
     eq("and its status", (s.lost(), [e.chill for e in s.e]), ([70, 140, 70], [2, 2, 2]))
     s = Scene("Mage", "f f b", "Blast:3, Meteor").cast(0, "Fireball", 0).turn("p0", 10)
-    eq("a Meteor takes the other rank too, and burns whom it hits", (s.lost(), [e.burn_t for e in s.e]), ([140, 70, 70], [2, 2, 2]))
+    eq("a Meteor takes the other rank too, and burns whom it hits", (s.lost(), [e.burn_t for e in s.e]), ([160, 80, 80], [2, 2, 2]))
     eq("the ground burns under both", G.ground_under(s.e[2], "fire") is not None and G.ground_under(s.e[0], "fire") is not None, True)
     s = Scene("Mage", "f f b", "Blast:2, Meteor").cast(0, "Fireball", 0).turn("p0", 10)
     eq("before step 3 it burns nobody", [e.burn_t for e in s.e], [0, 0, 0])
     s = Scene("Mage", "f f", "Blast:3, Ember Swarm").cast(0, "Fireball", 0, 9, 9, 10, 11, 12)
-    eq("a pair burns whom it splashes", (s.lost(), s.e[1].burn_t), ([60 * 2 + 120, 30 * 2 + 60], 2))
+    eq("a pair burns whom it splashes", (s.lost(), s.e[1].burn_t), ([48 * 2 + 32 * 3, 24 * 2 + 16 * 3], 2))
     s = Scene("Mage", "f f", "Blast:2, Ember Swarm").cast(0, "Fireball", 0, 9, 9, 10, 11, 12)
     eq("only from step 3", s.e[1].burn_t, 0)
     s = Scene("Mage", "f f", "Blast:3, Ice Coffin").cast(0, "Frost Bolt", 0, 10)
-    eq("a coffin's cold chills beside it", (s.lost(), s.e[1].chill, "frozen" in s.e[1].worn), ([110, 55], 2, False))
+    eq("a coffin's cold chills beside it", (s.lost(), s.e[1].chill, "frozen" in s.e[1].worn), ([140, 70], 2, False))
     s = Scene("Mage", "f b", "Blast:2, Black Ice").cast(0, "Frost Bolt", 0, 10)
     eq("the ice reaches the other rank", G.ground_under(s.e[1], "ice") is not None, True)
     s = Scene("Mage", "f f", "Blast:1, Fire Hawk")
     s.e[0].hp = 100
     s.cast(0, "Fireball", 0, 10, 10)
-    eq("each dive singes the one beside", s.lost(1), [57 + 115])
+    eq("each dive singes the one beside", s.lost(1), [80 + 160])
 
 
 @check
@@ -556,7 +556,7 @@ def long_burn():
         s.cast(0, "Fireball", 0, 10)
     eq("three", s.e[0].burn_d, 120.0)
     s = Scene("Mage", "f f", "Long Burn:1, Meteor").cast(0, "Fireball", 0).turn("p0", 10).turn("p0").turn("p0").turn(0)
-    eq("her ground burns a turn longer", s.lost(0), [180])
+    eq("her ground burns a turn longer", s.lost(0), [210])
     s = Scene("Mage", "f", "Long Burn:2, Ember Swarm").cast(0, "Fireball", 0, 9, 9, 9, 1, 2)
     eq("each bolt of a pair adds a flame, a turn longer", (s.e[0].burn_t, s.e[0].burn_d), (3, 80.0))
 
@@ -699,13 +699,13 @@ def avalanche():
     s = Scene("Warrior", "f f b", "Avalanche")
     s.e[0].hp = 100
     s.cast(0, "Heavy Blow", 0, 10)
-    eq("the 90 left over strikes the rest of its rank", [e.hp for e in s.e], [0, 910, 1000])
+    eq("the 100 left over strikes the rest of its rank", [e.hp for e in s.e], [0, 900, 1000])
     s = Scene("Warrior", "f b b", "Avalanche")
     s.e[0].hp, s.e[0].shield, s.e[0].shield_t = 100, 20.0, 2
     s.cast(0, "Heavy Blow", 0, 10)
-    eq("nobody there: the whole rank behind; a shield counts against it", [e.hp for e in s.e], [0, 930, 930])
+    eq("nobody there: the whole rank behind; a shield counts against it", [e.hp for e in s.e], [0, 920, 920])
     s = Scene("Warrior", "f f", "Avalanche").cast(0, "Heavy Blow", 0, 10)
-    eq("no kill: one heavier blow", s.lost(), [190, 0])
+    eq("no kill: one heavier blow", s.lost(), [200, 0])
 
 
 @check
@@ -713,19 +713,19 @@ def coiled_blow():
     s = Scene("Warrior", "f", "Coiled Blow").cast(0, "Heavy Blow", 0, 10)
     eq("rolled now, nothing dealt", (s.lost(), s.p[0].things[0].n), ([0], 10))
     s.turn("p0")
-    eq("it climbs to 13 and falls", (s.lost(), s.p[0].things), ([210], []))
+    eq("it climbs to 13 and falls", (s.lost(), s.p[0].things), ([220], []))
     s = Scene("Warrior", "f", "Coiled Blow").cast(0, "Heavy Blow", 0, 2).turn("p0")
     eq("a 5 would graze: he waits", (s.lost(), s.p[0].things[0].n), ([0], 5))
     s.turn("p0")
-    eq("an 8 hits", s.lost(), [210])
+    eq("an 8 hits", s.lost(), [220])
     s = Scene("Warrior", "f", "Coiled Blow").cast(0, "Heavy Blow", 0, 18).turn("p0")
-    eq("20 at the most, and that is a natural 20", s.lost(), [394])
+    eq("20 at the most, and that is a natural 20", s.lost(), [413])
 
 
 @check
 def rodeo():
     s = Scene("Warrior Tank", "f b", "Rodeo").cast(0, "Heavy Blow", 1, 10).foe(1, "Shot", 1, 15, 5)
-    eq("into either rank; its next roll keeps the lower of two", (s.lost(), s.hurt()), ([0, 190], [0, 30]))
+    eq("into either rank; its next roll keeps the lower of two", (s.lost(), s.hurt()), ([0, 180], [0, 30]))
     s = Scene("Warrior", "f", "Rodeo").cast(0, "Heavy Blow", 0, 2)
     eq("a miss rides nobody", "clumsy" in s.e[0].worn, False)
 
@@ -733,21 +733,22 @@ def rodeo():
 @check
 def whirlwind():
     s = Scene("Warrior", "f f b", "Whirlwind").cast(0, "Cleave", None, 7, 9, 8)
-    eq("9 beats 7: again, on both ranks; 8 does not beat 9", s.lost(), [108, 108, 54])
+    eq("a whole Cleave; 9 beats 7: again, 0.4 of it on both ranks; 8 does not beat 9", s.lost(), [126, 126, 36])
     s = Scene("Warrior", "f", "Whirlwind").cast(0, "Cleave", None, 7, 8, 9, 10, 11, 12)
-    eq("six at the most", s.lost(), [54 * 6])
+    eq("six at the most", s.lost(), [90 + 36 * 5])
     s = Scene("Warrior", "f f", "Whirlwind")
     s.p[0].flips = 1
     s.cast(0, "Cleave", None, 8, 5, 3)
-    eq("a flip turns the 5 that would stop him into a 16", (s.lost(), s.p[0].flips), ([108, 108], 0))
+    eq("a flip turns the 5 that would stop him into a 16", (s.lost(), s.p[0].flips), ([126, 126], 0))
 
 
 @check
 def red_harvest():
     s = Scene("Warrior Tank", "f f", "Red Harvest").foe(0, "Bite", 1, 10).foe(1, "Bite", 0, 10, 10).cast(0, "Cleave", None, 10)
-    eq("each gives half its wound back to whom it hurt", (s.hurt(), s.lost()), ([25, 25], [90, 90]))
+    eq("each gives its wound back to whom it hurt", (s.hurt(), s.lost()), ([0, 0], [90, 90]))
+    s.p[1].hp = 100
     s.cast(0, "Cleave", None, 10)
-    eq("once", s.hurt(), [25, 25])
+    eq("once", s.hurt(), [0, 100])
     s = Scene("Warrior Tank", "f", "Red Harvest").foe(0, "Bite", 1, 10).cast(0, "Cleave", None, 4)
     eq("a graze takes nothing", s.hurt(), [0, 50])
 
@@ -755,9 +756,9 @@ def red_harvest():
 @check
 def cross_cut():
     s = Scene("Warrior", "f f f", "Cross Cut").cast(0, "Cleave", 1, 10, 10)
-    eq("both hit: the second is a crit; a neighbour each", s.lost(), [60, 150, 60])
+    eq("both hit: the second is a crit; a neighbour each", s.lost(), [50, 125, 50])
     s = Scene("Warrior", "f", "Cross Cut").cast(0, "Cleave", 0, 4, 10)
-    eq("a graze is no hit for this", s.lost(), [90])
+    eq("a graze is no hit for this", s.lost(), [75])
 
 
 @check
@@ -786,7 +787,7 @@ def broken_die():
     s = Scene("Warrior", "f", "Broken Die").cast(0, "Shatter", 0, 10).foe(0, "Bite", 0, 20)
     eq("1.3; a 20 on a cracked die is lost", (s.lost(), s.hurt()), ([130], [0]))
     s.foe(0, "Bite", 0, 10).foe(0, "Bite", 0, 11)
-    eq("10 is read as ever; the third roll too", s.hurt(), [100])
+    eq("the next is read as ever", s.hurt(), [100])
     s = Scene("Warrior", "F", "Broken Die").cast(0, "Shatter", 0, 10).foe(0, "Bite", 0, 20)
     eq("a big one's grazes", s.hurt(), [25])
 
@@ -797,7 +798,7 @@ def breaking_point():
     M.lay(s.p[1], s.e[0], "burn", 2)
     M.lay(s.p[1], s.e[0], "buffet", 2)
     s.cast(0, "Shatter", 0, 10, (4, 1), 7, (4, 1), 7)
-    eq("two ills break, 0.65 each; what they were is over", (s.lost(), G.ills(s.e[0])), ([135 + 65 + 65], set()))
+    eq("two ills break, 0.8 each; what they were is over", (s.lost(), G.ills(s.e[0])), ([135 + 80 + 80], set()))
     s = Scene("Warrior", "f", "Breaking Point").cast(0, "Shatter", 0, 12)
     eq("none: its own Stagger stays", (s.lost(), s.e[0].stag), ([135], True))
 
@@ -805,14 +806,14 @@ def breaking_point():
 @check
 def war_banner():
     s = Scene("Warrior Tank", "f", "War Banner").cast(0, "Rally").cast(1, "Strike", 0, 5, (6, 2)).turn("p0").cast(1, "Strike", 0, 5, (8, 2))
-    s.turn("p0").cast(1, "Strike", 0, 5, (10, 2)).turn("p0").cast(1, "Strike", 0, 5)
-    eq("a d6, a d8, a d10, and it is over", (s.lost(), s.p[0].things), ([350], []))
+    s.turn("p0").cast(1, "Strike", 0, 5)
+    eq("a d6, a d8, and it is over", (s.lost(), s.p[0].things), ([250], []))
 
 
 @check
 def battle_cry():
     s = Scene("Warrior Tank Mage", "f", "Battle Cry").cast(0, "Rally", None, 10, 10)
-    eq("every other one strikes, for 0.6", s.lost(), [60 + 36])
+    eq("every other one strikes", s.lost(), [100 + 60])
 
 
 @check
@@ -843,9 +844,9 @@ def stolen_thunder():
     s = Scene("Warrior Tank", "f", "Stolen Thunder")
     s.e[0].intents = [[SK["Heavy Swing"], s.p[1]]]
     s.cast(0, "Sunder", 0, 10).foe(0, "Heavy Swing", 1, 10)
-    eq("1.1, and it is left with bare hands", (s.lost(), s.hurt()), ([110], [0, 25]))
+    eq("a whole Sunder, and it is left with bare hands", (s.lost(), s.hurt()), ([150], [0, 25]))
     s.dice(10)
-    eq("its move is his quick action, free", (G.quick(s.p[0], s.p, s.e, {"potions": 0}, False, s.f), s.p[0].mana, s.done().lost()), (True, 90.0, [270]))
+    eq("its move is his quick action, free", (G.quick(s.p[0], s.p, s.e, {"potions": 0}, False, s.f), s.p[0].mana, s.done().lost()), (True, 90.0, [310]))
     s = Scene("Warrior Tank", "f b", "Stolen Thunder")
     for name, want in (("Shot", (1.2, "thrown", "one", None)), ("Sweep", (0.9, "thrown", "all", "front")), ("Volley", (0.7, "thrown", "all", "rank")),
                        ("Burst", (0.8, "thrown", "all", "both")), ("Bite", (1.0, None, "one", None))):
@@ -907,9 +908,9 @@ def trophy():
 @check
 def old_wounds():
     s = Scene("Warrior Tank", "f", "Old Wounds").turn("p0").cast(1, "Strike", 0, 10).turn("p0").cast(0, "Execute", 0, 10)
-    eq("2.8 and 0.4 of what it lost since his last turn began", s.lost(), [100 + 280 + 40])
+    eq("3.2 and a quarter of what it lost since his last turn began", s.lost(), [100 + 320 + 25])
     s.turn("p0").turn("p0").cast(0, "Execute", 0, 4)
-    eq("nothing since: nothing opens", s.lost(), [420 + 140])
+    eq("nothing since: nothing opens", s.lost(), [445 + 160])
 
 
 @check
@@ -945,11 +946,11 @@ def torn_ground():
     s = Scene("Warrior", "f f", "Torn Ground:1").cast(0, "Cleave", None, 10)
     eq("nobody behind: one more on the first", s.lost(), [135, 90])
     s = Scene("Warrior Tank", "f b", "Torn Ground:1, Red Harvest").foe(1, "Shot", 1, 10).cast(0, "Cleave", None, 10)
-    eq("a stone harvests too", (s.hurt(), s.lost()), ([0, 30], [90, 45]))
+    eq("a stone harvests too", (s.hurt(), s.lost()), ([0, 0], [90, 45]))
     s = Scene("Warrior", "f b b", "Torn Ground:1, Cross Cut").cast(0, "Cleave", 0, 10, 10)
-    eq("Cross Cut: half of each swing", s.lost(), [150, 30 + 45, 0])
+    eq("Cross Cut: half of each swing (50, and a crit's 75)", s.lost(), [125, 25 + 38, 0])
     s = Scene("Warrior", "f b b", "Torn Ground:3, Cross Cut").cast(0, "Cleave", 0, 10, 12)
-    eq("... on the rank, and it staggers", (s.lost(), [e.stag for e in s.e]), ([150, 75, 75], [False, True, True]))
+    eq("... on the rank, and it staggers", (s.lost(), [e.stag for e in s.e]), ([125, 63, 63], [False, True, True]))
 
 
 @check
@@ -961,7 +962,7 @@ def aftershock():
     s = Scene("Warrior", "f f", "Aftershock:3").cast(0, "Shatter", 0, 10).turn("p0", 10).turn("p0", 10).turn("p0", 4).turn("p0")
     eq("for as long as it hits", s.lost(), [130 + 65 + 65 + 33, 65 + 65 + 33])
     s = Scene("Warrior", "f", "Aftershock:1, Broken Die").cast(0, "Shatter", 0, 10).foe(0, "Bite", 0, 15).turn("p0", 10)
-    eq("it cracks the die again", s.e[0].worn["cracked"]["x"], 2)
+    eq("it cracks the die again", s.e[0].worn["cracked"]["x"], 1)
 
 
 @check
@@ -1089,7 +1090,7 @@ def warrior_knots():
     s = Scene("Warrior", "f f", "Counterweight, Avalanche")
     s.e[0].hp = 100
     s.foe(0, "Bite", 0, 4, 10)
-    eq("Payback is his Heavy Blow, in its form", [e.hp for e in s.e], [0, 910])
+    eq("Payback is his Heavy Blow, in its form", [e.hp for e in s.e], [0, 900])
     s = Scene("Warrior Tank", "f", "Pass It On, Never Twice:1").cast(0, "Strike", 0, 1).cast(1, "Strike", 0, 2)
     eq("his gold faces crit for the band", s.lost(), [150])
 
@@ -1121,7 +1122,7 @@ def tank_base():
 @check
 def battering_ram():
     s = Scene("Tank", "f f", "Battering Ram").cast(0, "Shield Bash", 0, 12)
-    eq("thrown into the back rank", (s.lost(), G.standing(s.e[0]), s.e[0].stag), ([100, 0], "back", False))
+    eq("thrown into the back rank", (s.lost(), G.standing(s.e[0]), s.e[0].stag), ([130, 0], "back", False))
     s.foe(0, "Bite", 0)
     eq("it walks back", (s.hurt(), G.standing(s.e[0])), ([0], "front"))
     s.cast(0, "Shield Bash", 0, 12)
@@ -1129,7 +1130,7 @@ def battering_ram():
     s = Scene("Tank", "f b", "Battering Ram").cast(0, "Shield Bash", 0, 12)
     eq("the last one in front: staggered", (G.standing(s.e[0]), s.e[0].stag), ("front", True))
     s = Scene("Tank", "f f", "Battering Ram").cast(0, "Shield Bash", 0, 11)
-    eq("an 11 hits but does not meet the Ward", (s.lost(), G.standing(s.e[0])), ([100, 0], "front"))
+    eq("an 11 hits but does not meet the Ward", (s.lost(), G.standing(s.e[0])), ([130, 0], "front"))
     s = Scene("Tank", "F f", "Battering Ram").cast(0, "Shield Bash", 0, 12)
     eq("a big one: staggered", (G.standing(s.e[0]), s.e[0].stag), ("front", True))
 
@@ -1147,18 +1148,18 @@ def body_shield():
 @check
 def shield_throw():
     s = Scene("Tank Mage", "f b", "Shield Throw").cast(0, "Shield Bash", 0, 10, 10)
-    eq("two in any rank; 0.06 of his health round a friend", (s.lost(), [p.shield for p in s.p]), ([50, 50], [0.0, 12.0]))
+    eq("two in any rank; 0.06 of his health round a friend", (s.lost(), [p.shield for p in s.p]), ([60, 60], [0.0, 12.0]))
     s = Scene("Tank", "f", "Shield Throw").cast(0, "Shield Bash", 0, 10, 12)
-    eq("a lone one twice, and staggered", (s.lost(), s.e[0].stag), ([100], True))
+    eq("a lone one twice, and staggered", (s.lost(), s.e[0].stag), ([120], True))
 
 
 @check
 def red_rag():
     s = Scene("Tank Mage", "f b F", "Red Rag").cast(0, "Taunt", None, 15, 10, 15, 4)
-    eq("they strike at once, 0.7, the lower die", s.hurt(), [35 + 18, 0])
+    eq("they strike at once, half a blow, the lower die", s.hurt(), [25 + 13, 0])
     eq("that was their next action; a big one is taunted", ([e.skip for e in s.e], s.p[0].taunt), ([1, 1, 0], 1))
     s.cast(0, "Taunt")
-    eq("nobody comes twice", s.hurt(), [53, 0])
+    eq("nobody comes twice", s.hurt(), [38, 0])
 
 
 @check
@@ -1182,11 +1183,11 @@ def leap_behind():
 @check
 def beat_that():
     s = Scene("Tank", "f", "Beat That").cast(0, "Bulwark").foe(0, "Bite", 0, 8)
-    eq("0.35 of his health; the first die is read as usual", s.p[0].shield, 20.0)
+    eq("0.4 of his health; the first die is read as usual", s.p[0].shield, 30.0)
     s.foe(0, "Bite", 0, 8)
-    eq("the next must beat it", s.p[0].shield, 20.0)
+    eq("the next must beat it", s.p[0].shield, 30.0)
     s.foe(0, "Bite", 0, 9)
-    eq("a 9 does", s.hurt(), [30])
+    eq("a 9 does", s.hurt(), [20])
 
 
 @check
@@ -1195,24 +1196,24 @@ def living_stone():
     got = [s.p[0].shield]
     for _ in range(4):
         got.append(s.turn("p0").p[0].shield)
-    eq("it grows by a tenth, to 0.6", got, [70.0, 90.0, 110.0, 120.0, 120.0])
+    eq("it grows by 0.15, to 0.7", got, [80.0, 110.0, 140.0, 140.0, 140.0])
     s.p[0].shield = 10.0
     s.cast(0, "Bulwark")
-    eq("cast again: back at 0.35", s.p[0].shield, 70.0)
+    eq("cast again: back at 0.4", s.p[0].shield, 80.0)
 
 
 @check
 def wide_shield():
-    s = Scene("Tank Mage", "b f", "Wide Shield").cast(0, "Bulwark").foe(0, "Shot", 1, 10)
-    eq("50 before the whole band", s.hurt(), [0, 10])
-    s = Scene("Tank Mage", "b f", "Wide Shield").cast(0, "Bulwark").turn("p0").turn("p0").foe(0, "Shot", 1, 10)
-    eq("for two turns", s.hurt(), [0, 60])
+    s = Scene("Tank Mage", "b f", "Wide Shield").cast(0, "Bulwark").foe(0, "Shot", 1, 10).foe(0, "Shot", 0, 10)
+    eq("80 before the whole band", s.hurt(), [40, 0])
+    s = Scene("Tank Mage", "b f", "Wide Shield").cast(0, "Bulwark").turn("p0").foe(0, "Shot", 1, 10)
+    eq("till his next turn", s.hurt(), [0, 60])
 
 
 @check
 def tremor():
     s = Scene("Tank", "f b", "Tremor").cast(0, "Slam", None, 12)
-    eq("both ranks, half behind, no Stagger there", (s.lost(), [e.stag for e in s.e]), ([60, 30], [True, False]))
+    eq("both ranks, 0.4 of it behind, no Stagger there", (s.lost(), [e.stag for e in s.e]), ([60, 24], [True, False]))
     s = Scene("Tank", "F", "Tremor")
     it = [SK["Earthsplitter"], None]
     s.e[0].intents, s.e[0].omen_state = [it], {id(it): dict(pips=5, brace=5, wind=1, broken=False)}
@@ -1223,7 +1224,7 @@ def tremor():
 @check
 def upheaval():
     s = Scene("Tank", "f b", "Upheaval").cast(0, "Slam", None, 12)
-    eq("they change places", (s.lost(), [G.standing(e) for e in s.e]), ([50, 0], ["back", "front"]))
+    eq("they change places", (s.lost(), [G.standing(e) for e in s.e]), ([90, 0], ["back", "front"]))
     s.foe(1, "Shot", 0, 10, 4)
     eq("the one from behind acts, at the lower die", s.hurt(), [30])
     s.foe(0, "Bite", 0)
@@ -1264,7 +1265,7 @@ def answer_in_kind():
 @check
 def through_me():
     s = Scene("Tank Mage Warrior", "f b", "Through Me").cast(0, "Hold the Line", None, 5, 12).foe(0, "Sweep", 0, 13).foe(1, "Shot", 1, 12)
-    eq("14 mana; the better of two; every blow is his alone", (s.p[0].mana, s.hurt()), (86.0, [45, 0, 0]))
+    eq("the better of two; every blow is his alone", (s.p[0].mana, s.hurt()), (88.0, [45, 0, 0]))
 
 
 @check
@@ -1327,7 +1328,7 @@ def spiked_shield():
     s = Scene("Tank", "f b", "Spiked Shield:3").cast(0, "Bulwark").foe(1, "Shot", 0, 10, 10)
     eq("an archer too", s.lost(), [0, 100])
     s = Scene("Tank Mage", "f b", "Spiked Shield:3, Wide Shield").cast(0, "Bulwark").foe(1, "Shot", 1, 10, 10)
-    eq("a Wide Shield answers for the band", (s.lost(), s.hurt()), ([0, 100], [0, 10]))
+    eq("a Wide Shield answers for the band", (s.lost(), s.hurt()), ([0, 100], [0, 0]))
 
 
 @check
@@ -1467,12 +1468,12 @@ def healer_base():
 @check
 def firefly():
     s = Scene("Healer Tank Mage", "f", "Firefly")
-    s.p[1].hp = 50
+    s.p[1].hp = 10
     s.p[2].hp = 100
     s.cast(0, "Mend", "p1").turn("p0").turn("p0")
-    eq("0.42, then the most hurt each turn", s.hurt(), [0, 66, 58])
+    eq("a whole Mend, then a quarter of one at the most hurt each turn", s.hurt(), [0, 70 - 30, 100 - 30])
     s.turn("p0").turn("p0")
-    eq("three visits", s.hurt(), [0, 24, 58])
+    eq("three visits", s.hurt(), [0, 40, 40])
     for _ in range(4):
         s.cast(0, "Mend", "p1")
     eq("three at once", len(s.p[0].things), 3)
@@ -1484,7 +1485,7 @@ def high_hopes():
         s = Scene("Healer Tank", "f", "High Hopes")
         s.p[0].hp = s.p[1].hp = hp
         return [p.hp for p in s.cast(0, "Mend", "p1", *dice).p]
-    eq("0.14 a pip", hope(10), [20, 160])
+    eq("0.15 a pip", hope(10), [20, 170])
     eq("a 1 mends nothing", hope(1), [20, 20])
     eq("a 20 mends the band", hope(20), [200, 200])
 
@@ -1506,13 +1507,15 @@ def undo():
 
 @check
 def change_of_heart():
-    s = Scene("Healer Tank", "f f", "Change of Heart").cast(0, "Smite", 0, 10).foe(0, "Heavy Swing", 1, 10)
-    eq("its next blow lands beside it, at half", (s.hurt(), s.lost()), ([0, 0], [40, 40]))
+    s = Scene("Healer Tank", "f f", "Change of Heart").cast(0, "Smite", 0, 12).foe(0, "Heavy Swing", 1, 10)
+    eq("its next blow lands beside it, at half", (s.hurt(), s.lost()), ([0, 0], [130, 40]))
     s.foe(0, "Heavy Swing", 1, 10)
     eq("one blow", s.hurt(), [0, 80])
-    s = Scene("Healer Tank", "f", "Change of Heart").cast(0, "Smite", 0, 10).foe(0, "Bite", 1, 10)
-    eq("alone it strikes itself", s.lost(), [40 + 25])
-    s = Scene("Healer Tank", "F", "Change of Heart").cast(0, "Smite", 0, 10)
+    s = Scene("Healer Tank", "f", "Change of Heart").cast(0, "Smite", 0, 12).foe(0, "Bite", 1, 10)
+    eq("alone it strikes itself", s.lost(), [130 + 25])
+    s = Scene("Healer Tank", "f", "Change of Heart").cast(0, "Smite", 0, 11)
+    eq("not on an 11: the die alone must meet its Ward", "turncoat" in s.e[0].worn, False)
+    s = Scene("Healer Tank", "F", "Change of Heart").cast(0, "Smite", 0, 12)
     eq("a big one staggers", (s.e[0].stag, "turncoat" in s.e[0].worn), (True, False))
 
 
@@ -1521,19 +1524,19 @@ def lantern():
     s = Scene("Healer Tank", "f f", "Lantern")
     s.p[0].hp = s.p[1].hp = 100
     s.cast(0, "Smite", 0, 10)
-    eq("1.1; the blow that lights it mends nobody", (s.lost(), s.p[0].hp), ([110, 0], 100))
+    eq("a whole Smite; the blow that lights it mends nobody", (s.lost(), s.p[0].hp), ([130, 0], 100))
     s.cast(1, "Strike", 0, 10).cast(1, "Strike", 1, 10)
-    eq("whoever strikes it is mended", s.p[1].hp, 140)
+    eq("whoever strikes it is mended", s.p[1].hp, 150)
     s.turn("p0").turn("p0").cast(1, "Strike", 0, 10)
-    eq("till her turn after next", s.p[1].hp, 140)
+    eq("till her turn after next", s.p[1].hp, 150)
 
 
 @check
 def reckoning():
     s = Scene("Healer Tank Warrior", "f f", "Reckoning").foe(0, "Sweep", 1, 10, 10).foe(1, "Bite", 1, 4).cast(0, "Smite", 0, 10)
-    eq("three blows landed: 1.2 x 1.75", s.lost(), [210, 0])
+    eq("three blows landed: 1.3 x 1.75", s.lost(), [228, 0])
     s.ends(0).cast(0, "Smite", 0, 10)
-    eq("the lights are out", s.lost(), [330, 0])
+    eq("the lights are out", s.lost(), [358, 0])
 
 
 @check
@@ -1541,7 +1544,7 @@ def even_hands():
     s = Scene("Healer Tank", "f", "Even Hands")
     s.p[1].hp = 50
     s.cast(0, "Circle")
-    eq("shared out, then 0.4 each", [p.hp for p in s.p], [165, 165])
+    eq("shared out, then a whole Circle", [p.hp for p in s.p], [185, 185])
 
 
 @check
@@ -1550,19 +1553,19 @@ def ripple():
     s.p[1].hp = 100
     M.lay(s.p[2], s.e[1], "burn", 2)
     s.cast(0, "Circle", None, 10)
-    eq("0.4 for the band, 0.25 on them; a Burn bursts", (s.p[1].hp, s.lost()), (140, [25, 25 + 80]))
+    eq("a whole Circle, 0.35 on them; a Burn bursts", (s.p[1].hp, s.lost()), (160, [35, 35 + 80]))
 
 
 @check
 def sunny_spot():
     s = Scene("Healer Tank", "f b", "Sunny Spot").cast(0, "Circle", "front").turn(0).turn(1)
-    eq("their front rank burns in it", s.lost(), [36, 0])
+    eq("their front rank burns in it, 0.15 a turn", s.lost(), [15, 0])
     s = Scene("Healer Tank", "f", "Sunny Spot")
     s.p[0].hp = s.p[1].hp = 100
     s.cast(0, "Circle", [s.p[1]]).turn("p1").turn("p0")
-    eq("on yours it mends", [p.hp for p in s.p], [100, 136])
+    eq("a whole Circle, and on yours it goes on mending", [p.hp for p in s.p], [160, 175])
     s.turn("p0").turn("p0").turn("p1")
-    eq("three turns of hers", s.p[1].hp, 136)
+    eq("three turns of hers", s.p[1].hp, 175)
 
 
 @check
@@ -1580,16 +1583,16 @@ def soak():
     s = Scene("Healer Tank", "f", "Soak").cast(0, "Ward", "p1")
     s.p[1].hp = 100
     s.foe(0, "Bite", 1, 10)
-    eq("what it stops mends", (s.p[1].hp, s.p[1].shield), (150, 70.0))
-    s.e[0].power = 100.0
+    eq("what it stops mends", (s.p[1].hp, s.p[1].shield), (150, 110.0))
+    s.e[0].power = 140.0
     s.foe(0, "Bite", 1, 10)
-    eq("broken: the rest goes through, the ward's part mends", s.p[1].hp, 150 - 30 + 70)
+    eq("broken: the rest goes through, the ward's part mends", s.p[1].hp, min(200, 150 - 30 + 110))
 
 
 @check
 def brave_face():
     s = Scene("Healer Tank", "f", "Brave Face").cast(0, "Ward", "p1").cast(1, "Strike", 0, 3, 10)
-    eq("its bearer keeps the higher of two", (s.p[1].shield, s.lost()), (125.0, [100]))
+    eq("its bearer keeps the higher of two", (s.p[1].shield, s.lost()), (160.0, [100]))
     s.p[1].shield = 0.0
     s.cast(1, "Strike", 0, 3)
     eq("while it holds", s.lost(), [150])
@@ -1631,7 +1634,7 @@ def undying_light():
     s = Scene("Healer Tank", "f", "Undying Light", vigil=False)
     s.p[1].hp = 0
     s.cast(0, "Revival")
-    eq("30% and 1.0", s.p[1].hp, 160)
+    eq("30% and a whole Revival", s.p[1].hp, 200)
     s.e[0].power = 900.0
     s.foe(0, "Bite", 1, 10)
     eq("nobody falls", s.p[1].hp, 1)
@@ -1654,9 +1657,9 @@ def new_friend():
 @check
 def noon():
     s = Scene("Healer Tank", "f b", "Noon")
-    s.p[0].hp = s.p[1].hp = 100
+    s.p[0].hp = s.p[1].hp = 20
     s.cast(0, "Revival", None, 10)
-    eq("what it mended, split over them", ([p.hp for p in s.p], s.lost()), ([180, 180], [80, 80]))
+    eq("half of what it mended, split over them", ([p.hp for p in s.p], s.lost()), ([180, 180], [80, 80]))
 
 
 @check
@@ -1671,7 +1674,7 @@ def twin_mend():
     eq("one beside it, for half", mend(1), ([20, 80, 140, 20], [1, 1, 1, 1], 3))
     eq("the longest ill leaves each", mend(2), ([20, 80, 140, 20], [1, 0, 1, 1], 0))
     eq("both, in full", mend(3)[0], [20, 140, 140, 140])
-    eq("one die for all of them", mend(1, ", High Hopes", 10)[0], [20, 90, 160, 20])
+    eq("one die for all of them", mend(1, ", High Hopes", 10)[0], [20, 95, 170, 20])
 
 
 @check
@@ -1903,7 +1906,7 @@ def ricochet():
 @check
 def harpoon():
     s = Scene("Ranger", "f b", "Harpoon").cast(0, "Pinning Shot", 1, 10)
-    eq("dragged into the front rank", (s.lost(), G.standing(s.e[1])), ([0, 80], "front"))
+    eq("dragged into the front rank", (s.lost(), G.standing(s.e[1])), ([0, 110], "front"))
     s = Scene("Ranger", "f b", "Harpoon").cast(0, "Pinning Shot", 0, 11)
     eq("one in front is not staggered by an 11", s.e[0].stag, False)
     s.cast(0, "Pinning Shot", 0, 12)
@@ -1915,11 +1918,11 @@ def harpoon():
 @check
 def pitfall():
     s = Scene("Ranger Tank", "f f b", "Pitfall").cast(0, "Pinning Shot").foe(2, "Shot", 1, 10).foe(0, "Bite", 1)
-    eq("an arrow passes, the first blade falls in", (s.hurt(), s.lost()), ([0, 60], [30, 0, 0]))
+    eq("an arrow passes, the first blade falls in", (s.hurt(), s.lost()), ([0, 60], [90, 0, 0]))
     s.foe(1, "Bite", 1, 10)
     eq("one", s.hurt(), [0, 110])
     s = Scene("Ranger Tank", "F", "Pitfall").cast(0, "Pinning Shot").foe(0, "Bite", 1, 10)
-    eq("a big one strikes at 0.7", (s.hurt(), s.lost()), ([0, 35], [30]))
+    eq("a big one strikes at 0.7", (s.hurt(), s.lost()), ([0, 35], [90]))
 
 
 @check
@@ -1932,15 +1935,15 @@ def dead_last():
 @check
 def long_rain():
     s = Scene("Ranger", "f f b", "Long Rain").cast(0, "Arrow Rain", "front", 10).turn("p0", 4).turn("p0", 10).turn("p0")
-    eq("0.4 three times, a new die each", s.lost(), [40 + 20 + 40, 100, 0])
+    eq("a whole Arrow Rain, then a third of it twice, a new die each", s.lost(), [90 + 15 + 30, 135, 0])
 
 
 @check
 def borrowed_fire():
     s = Scene("Ranger Tank Mage", "f f", "Borrowed Fire").cast(0, "Arrow Rain", "front", 10)
-    eq("nothing to borrow: 0.9", s.lost(), [90, 90])
+    eq("nothing to borrow: plain arrows", s.lost(), [90, 90])
     s.cast(2, "Fireball", 0, 4).cast(0, "Arrow Rain", "front", 7)
-    eq("fire: 0.75 and its Burn, as large as the lender's", (s.lost(), [(e.burn_t, e.burn_d) for e in s.e]), ([90 + 80 + 75, 165], [(2, 40.0), (2, 40.0)]))
+    eq("fire: its Burn too, as large as the lender's", (s.lost(), [(e.burn_t, e.burn_d) for e in s.e]), ([90 + 80 + 90, 180], [(2, 40.0), (2, 40.0)]))
     s.cast(1, "Slam", None, 4).cast(0, "Arrow Rain", "front", 11).cast(0, "Arrow Rain", "front", 12)
     eq("earth: a Stagger where the die meets the Ward", [e.stag for e in s.e], [True, True])
 
@@ -1948,17 +1951,17 @@ def borrowed_fire():
 @check
 def pincushion():
     s = Scene("Ranger", "f b", "Pincushion").cast(0, "Arrow Rain", 1, 13).cast(0, "Arrow Rain", 1, 1)
-    eq("as many arrows as the die shows, 0.17 each", s.lost(), [0, 221 + 17])
+    eq("as many arrows as the die shows, 0.13 each", s.lost(), [0, 169 + 13])
     s = Scene("Ranger", "f", "Pincushion").cast(0, "Arrow Rain", 0, 20)
-    eq("no crit on top", s.lost(), [340])
+    eq("no crit on top", s.lost(), [260])
 
 
 @check
 def pack_hunt():
     s = Scene("Ranger Tank", "f", "Pack Hunt").cast(0, "Quarry", 0).cast(1, "Strike", 0, 10, 10).cast(1, "Strike", 0, 4)
-    eq("she shoots with an ally's hit, not with a graze", s.lost(), [100 + 60 + 50])
+    eq("she shoots with an ally's hit, not with a graze", s.lost(), [100 + 100 + 50])
     s.cast(1, "Strike", 0, 1)
-    eq("no crit on a 1", s.lost(), [210])
+    eq("no crit on a 1", s.lost(), [250])
 
 
 @check
@@ -1984,40 +1987,40 @@ def bounty():
 @check
 def there_and_back():
     s = Scene("Ranger", "f b", "There and Back").cast(0, "Piercing Shot", 0, 15)
-    eq("out on a 15, back on a 6", s.lost(), [80 + 40, 80 + 40])
+    eq("out on a 15, back on a 6", s.lost(), [90 + 45, 90 + 45])
     s = Scene("Ranger", "f", "There and Back").cast(0, "Piercing Shot", 0, 1)
-    eq("a 1 out is a natural 20 back", s.lost(), [150])
+    eq("a 1 out is a natural 20 back", s.lost(), [169])
 
 
 @check
 def skewer():
     s = Scene("Ranger Tank", "f b", "Skewer").cast(0, "Piercing Shot", 0, 10).cast(1, "Strike", 0, 10)
-    eq("half of what one loses the other loses", s.lost(), [215, 115 + 50])
+    eq("half of what one loses the other loses", s.lost(), [250, 150 + 50])
     s.turn("p0").cast(1, "Strike", 0, 10)
-    eq("till her next turn", s.lost(), [315, 165])
+    eq("till her next turn", s.lost(), [350, 200])
     s = Scene("Ranger Tank", "f", "Skewer").cast(0, "Piercing Shot", 0, 10).cast(1, "Strike", 0, 10).cast(1, "Strike", 0, 10)
-    eq("a lone one: the next ally's blow does half again, once", s.lost(), [115 + 150 + 100])
+    eq("a lone one: the next ally's blow does half again, once", s.lost(), [150 + 150 + 100])
 
 
 @check
 def stormshaft():
     s = Scene("Ranger Tank", "f f b", "Stormshaft").cast(0, "Piercing Shot", 0, 10).cast(1, "Strike", 0, 10, 8)
-    eq("an ally's hit calls lightning on its rank", s.lost(), [110 + 100 + 60, 60, 110])
+    eq("an ally's hit calls lightning on its rank, 0.5", s.lost(), [150 + 100 + 50, 50, 150])
     s = Scene("Ranger Tank", "f f", "Stormshaft").cast(0, "Piercing Shot", 0, 10).turn("p0", 3)
-    eq("nobody's: at her next turn, a graze at worst", s.lost(), [140, 30])
+    eq("nobody's: at her next turn, a graze at worst", s.lost(), [150 + 25, 25])
 
 
 @check
 def night_watch():
     s = Scene("Ranger Tank", "f f", "Night Watch").cast(0, "Skyfall").foe(0, "Bite", 1, 10, 20).foe(1, "Bite", 1, 4, 10).foe(0, "Bite", 1, 10)
-    eq("each is shot as it moves, once", s.lost(), [100, 50])
+    eq("each is shot as it moves, once, for 1.2", s.lost(), [120, 60])
     eq("a hit: it can only graze", s.hurt(), [0, 25 + 50 + 50])
 
 
 @check
 def every_arrow():
     s = Scene("Ranger", "f f", "Every Arrow").cast(0, "Strike", 0, 10).cast(0, "Strike", 0, 4).cast(0, "Skyfall", None, 10).cast(0, "Skyfall", None, 10)
-    eq("0.1 for each arrow in it; then those are gone", s.lost(), [150 + 130 + 20 + 130 + 10, 130 + 130 + 10])
+    eq("0.15 for each arrow in it; then those are gone", s.lost(), [150 + 130 + 30 + 130 + 15, 130 + 130 + 15])
 
 
 @check
@@ -2059,7 +2062,7 @@ def cloudburst():
     s = Scene("Ranger", "f f b", "Cloudburst:3").cast(0, "Arrow Rain", "front", 10).cast(0, "Arrow Rain", "front", 10).cast(0, "Arrow Rain", "front", 10)
     eq("the next is free, and frees none itself", s.p[0].mana, 76.0)
     s = Scene("Ranger", "f b b", "Cloudburst:1, Pincushion").cast(0, "Arrow Rain", 0, 10)
-    eq("a Pincushion's: half as many in a second", s.lost(), [170, 85, 0])
+    eq("a Pincushion's: half as many in a second", s.lost(), [130, 65, 0])
 
 
 @check
