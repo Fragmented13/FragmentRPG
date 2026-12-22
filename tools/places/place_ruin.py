@@ -26,16 +26,16 @@ def draw():
             p.soil(SMOOTH if cell(4, x, z) < 0.55 else WALL if cell(5, x, z) < 0.7 else "@worn", x, z)
 
     # ---- the walls: how high each column still stands. The corner to the south and west lies in the yard
-    south = {-7: 3, -6: 2, -5: 1, -4: 0, -3: 0, -2: 1, -1: 3, 0: 6, 1: 9, 2: 13, 3: 18, 4: 17, 5: 19}
+    south = {-7: 3, -6: 2, -5: 1, -4: 0, -3: 0, -2: 1, -1: 3, 0: 6, 1: 9, 2: 13, 3: 16, 4: 16, 5: 17}
     west = {-10: 3, -11: 4, -12: 2, -13: 5, -14: 6, -15: 7, -16: 8, -17: 5, -18: 4, -19: 8, -20: 9, -21: 10, -22: 12}
     north = {-7: 12, -6: 12, -5: 12, -4: 9, -3: 9, -2: 12, -1: 12, 0: 12, 1: 13, 2: 14, 3: 14, 4: 15, 5: 17}
-    east = {-22: 17, -21: 16, -20: 15, -19: 15, -18: 16, -17: 16, -16: 18, -15: 17, -14: 16, -13: 17, -12: 16, -11: 16, -10: 19}
+    east = {-22: 17, -21: 16, -20: 15, -19: 15, -18: 16, -17: 16, -16: 18, -15: 17, -14: 16, -13: 16, -12: 16, -11: 16, -10: 17}
     high = {**{(X0, z): h for z, h in west.items()}, **{(X1, z): h for z, h in east.items()}, **{(x, Z0): h for x, h in north.items()}, **{(x, Z1): h for x, h in south.items()}}
     for (x, z), h in high.items():
         corner = x in (X0, X1) and z in (Z0, Z1)
         for y in range(0, h + 1):
             p.put("@pillar" if corner and 0 < y < h else SMOOTH if y in (0, GALLERY, LOFT) else WALL, x, y, z)
-        if h and rng.random() < 0.35 and z > Z0 and (x, z) not in {(X0, z) for z in west}:
+        if h and rng.random() < 0.35 and not (x >= 3 and z >= -14) and z > Z0 and (x, z) not in {(X0, z) for z in west}:
             p.put(HALF, x, h + 1, z)
     for x in (1, 2):                                          # the door
         for y in (1, 2, 3):
@@ -120,8 +120,6 @@ def draw():
     for x in (-1, 0, 1, 2):
         p.put(WALL if x % 2 else HALF, x, TOP + 1, Z1)
     p.put(HALF, -2, TOP + 1, -13)
-    for x in (3, 4):
-        p.put(WALL, x, TOP + 1, Z1)
 
     # ---- what is to be found: on the ledge, in the loft, at the top
     CHEST = "Furniture_Human_Ruins_Chest_Large"
