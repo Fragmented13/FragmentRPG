@@ -56,6 +56,7 @@ E = {
     "out": ("ground", "A burning hero guarded: the fire is out. on: he", "smoke"),
     # health without a roll
     "fed": ("health", "A Root Spirit gives Hedera health as her turn starts. on: she; other: the Spirit; n; left: her health now", "a green root from it to her"),
+    "dry": ("health", "Its root has fed Hedera as often as it can: nothing more comes from this one. on: the Spirit", "the root turns brown and falls"),
     "serves": ("health", "The dinner arrives; the bearer leaves after it. on: the bearer; other: the Feastmaster; n; left", "he eats"),
     "the band eats": ("health", "The bearer fell first: every hero who stands heals. on: the bearer", "the dish rolls to the band"),
     "own hurt": ("health", "Its own side hurt it: the bomb, the mace, a throw. on; n; left", "a number like any other"),
@@ -101,7 +102,7 @@ SEEN = {
     "among": "it crouches in the band's back row",
     "line": "paws the ground; a line on the ground under both it will run down",
     "spores": "a green cloud over one of the band's rows",
-    "fed": "a green root from each Spirit to her; none while she burns",
+    "fed": "a green root from each Spirit to her; none while she burns, brown when it is dry",
     "kneel": "on his knees while he shows Stays Down or Rises; after it red eyes, as Bloodrage has them today",
     "nerve": "scared: it shakes, head down",
     "loot": "what it took hangs on its back",
@@ -138,25 +139,11 @@ def const(k):
 
 
 def owner():
-    """Whose each move is: read off the rhythms in foes.py and today's lists."""
-    src = open(F.__file__, encoding="utf-8").read()
+    """Whose each move is."""
     out = {}
-    named = {"_witch": "chant", "_spider": "thread", "_stalker": "among", "_spirit": "spores", "_hedera": "fed", "_toad": "pulls", "_feastmaster": "feast",
-             "_crawler": "under", "_necromancer": "calls", "_great_eye": "within"}
-    parts = {}
-    for fn, trick in named.items():
-        m = re.search(r"def %s\(.*?(?=\n\n\n)" % fn, src, re.S)
-        parts[trick] = m[0]
-    table = re.sub(r"\s+#.*", "", src[src.index("CHOOSE = {"):src.index("TRICKS = tuple")])
-    for m in re.finditer(r'"(\w+)": (lambda.*?)(?=,\n\s+"|,\n\})', table, re.S):
-        parts[m[1]] = m[2]
-    parts["chant"] += ' "Gets Up"'
-    parts["kneel"] = '"Stays Down" "Rises"'
-    who = {x["trick"]: n for n, x in F.T.items() if x.get("trick")}
-    for trick, text in parts.items():
-        for n in re.findall(r'"([^"]+)"', text):
-            if n in F.MOVES and who[trick] not in out.setdefault(n, []):
-                out[n].append(who[trick])
+    for n, x in F.T.items():
+        for m in x.get("moves", ()):
+            out.setdefault(m, []).append(n)
     return out
 
 
