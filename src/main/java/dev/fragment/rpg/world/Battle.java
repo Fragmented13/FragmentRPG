@@ -967,6 +967,11 @@ final class Battle {
         }
 
         @Override
+        public void grew(dev.fragment.rpg.rules.growth.Grew e) {
+            stage.grew(e);
+        }
+
+        @Override
         public void ended(boolean win) {
             stage.ended(win);
         }
