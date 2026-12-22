@@ -1160,8 +1160,8 @@ def says(u, what="text"):
     if what not in x:
         return None
     of, n = u, dict(x.get("n", {}))
-    if u.trk == "dish":                 # the dinner is the Feastmaster's, or would be
-        of = next((f for f in u.team or () if f.trk == "feast"), None) or u
+    if u.trk == "dish":                 # the dinner is the Feastmaster's: the one it brings it to, or outside a fight one of its stage
+        of = next((f for f in u.team or () if f.trk == "feast"), None) or M.foe("Feastmaster", *u.made, D["BOSS"])
         n["dish"] = T["Feastmaster"]["n"]["dish"]
     return x[what].format(**{k: int(v * of.max_hp + 0.5) if k in HEALTH else "%d" % v if v == int(v) else v
                              for k, v in n.items() if not isinstance(v, list)})

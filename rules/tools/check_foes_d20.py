@@ -1061,7 +1061,7 @@ NUMBERS = {     # a number a sentence says in words or figures, and where the da
     "Goblin Lobber": [("a quarter", lambda: F.T["Goblin Lobber"]["n"]["own"], 0.25), ("Hit it before", lambda: F.MOVES["Lit Bomb"]["brace"], 1)],
     "Goblin Guardian": [("half damage", lambda: F.T["Goblin Guardian"]["n"]["cut"], 0.5)],
     "Goblin Mace": [("3 hits", lambda: F.MOVES["Great Mace"]["brace"], 3), ("a third", lambda: round(3 * F.T["Goblin Mace"]["n"]["own"]), 1)],
-    "Firesteel Golem": [("half damage", lambda: F.T["Firesteel Golem"]["n"]["heat"][0], 0.5), ("half as much again", lambda: F.T["Firesteel Golem"]["n"]["heat"][3], 1.5)],
+    "Firesteel Golem": [("half damage", lambda: F.T["Firesteel Golem"]["n"]["heat"][0], 0.5), ("half more", lambda: F.T["Firesteel Golem"]["n"]["heat"][3], 1.5)],
     "Feastmaster": [("half health", lambda: D["BOSS"]["enrage"], 0.5)],
     "Void Necromancer": [("half its health", lambda: F.T["Void Necromancer"]["n"]["back"], 0.5), ("Hit her twice", lambda: F.MOVES["Call Back"]["brace"], 2)],
     "Void Fiend": [("3 times", lambda: F.MOVES["Headsman"]["brace"], 3)],

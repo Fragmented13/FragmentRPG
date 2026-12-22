@@ -160,7 +160,7 @@ def main():
         return
     if cmd == "texts":
         for name, t in F.T.items():
-            u = M.foe(name, M.plan()[9 * (max(1, t["land"]) - 1) + 3], M.party_scale((kinds or ["coop"])[0]), M.D["BOSS"] if t.get("trick") in ("kneel", "feast", "stone") else None)
+            u = M.foe(name, M.plan()[9 * (max(1, t["land"]) - 1) + 3], M.party_scale((kinds or ["coop"])[0]), M.D["BOSS"] if t.get("trick") in ("kneel", "feast", "stone") else M.D["MINIBOSS"] if t.get("trick") in ("fed", "iron", "learns") else None)
             print("%s: %s" % (name, F.says(u)))
             if "then" in t:
                 print("    then: " + t["then"])
