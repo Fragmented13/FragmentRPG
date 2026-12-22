@@ -407,6 +407,7 @@ final class Battle {
     /** What still runs of the fight goes, and the enemies' bodies with it; the band, the camera and the interface are the journey's. */
     private void letGo(Store<EntityStore> store) {
         state = State.DONE;
+        if (fight != null) fight.close();       // (GROWTH)
         Battles.remove(this);
         for (Runner r : runners) {
             try {
@@ -479,6 +480,7 @@ final class Battle {
                     new dev.fragment.rpg.rules.FightLog() { });
             boss.burstDue = against.equals(Unit.BRUTE);
             f.advance();
+            f.close();                      // (GROWTH) a fight that is left ends its thread
             if (dev.fragment.rpg.rules.Intent.omenOf(boss) != null) return s;
         }
         return -1;
@@ -1853,6 +1855,13 @@ final class Battle {
     private void choose(long now) {
         Unit w = fight.waiting();
         BattleUnit m = of(w);
+        if (fight.asks() == Fight.Ask.CHOICE) {         // (GROWTH) something in the middle of a move: a click answers it
+            flipDie = -1;
+            state = State.CHOOSING;
+            if (m != null) Input.offerChoice(this, m, fight.choice());
+            else choice(fight.choice().wise());
+            return;
+        }
         if (fight.asks() == Fight.Ask.FLIP) {
             Roll r = fight.roll();
             boolean other = fight.turning() != Fight.Turning.OWN;      // (C3) Second Sight or Thread Turner: the rules offer it
@@ -1884,9 +1893,41 @@ final class Battle {
     /** (R3) The Ranger's Steady, armed for the order this turn (Battle.power); the order carries it if it is a shot. */
     boolean steadyNext;
 
+    /** Is the answer waited for a die's or a card's, not an order? */
+    boolean asking() {
+        return flipDie >= 0 || fight != null && fight.asks() == Fight.Ask.CHOICE;
+    }
+
+    /** (GROWTH) The answer to a choice in the middle of a move: 0 no, 1 yes, or which of its bodies (-1: none of them). */
+    void choice(int with) {
+        if (state != State.CHOOSING || fight.asks() != Fight.Ask.CHOICE) return;
+        fight.choose(with);
+        fight.advance();
+        state = State.PLAYING;
+        play(stage.take(), System.currentTimeMillis());
+    }
+
+    /** (GROWTH) Does this as the turn's quick action, if it may be one now: a spell with a quick use left, a quick Daybreak, a thrown potion. */
+    boolean quick(Order o) {
+        if (!k.grows() || state != State.CHOOSING || fight.asks() != Fight.Ask.ORDER || fight.quickProblem(o) != null) return false;
+        fight.quick(o);
+        fight.advance();
+        state = State.PLAYING;
+        play(stage.take(), System.currentTimeMillis());
+        return true;
+    }
+
+    /** (GROWTH) A potion thrown at this one, if a card lets the waiting member throw one; false: it is no throw. */
+    boolean throwAt(Unit target) {
+        if (!k.grows() || state != State.CHOOSING || target == null || target == fight.waiting()) return false;
+        for (Order q : fight.quicks()) if (q.skill != null && q.skill.name.equals(Fight.THROWN)) return quick(Order.skill(q.skill, target));
+        return false;
+    }
+
     /** The waiting member's order, from the player's input. Null if it was carried out, or the reason it was not. */
     String order(Order o) {
-        if (state != State.CHOOSING || flipDie >= 0) return "Wait for your turn.";
+        if (state != State.CHOOSING || asking()) return "Wait for your turn.";
+        if (quick(o)) return null;
         String problem = fight.problem(o);
         if (problem != null) return problem;
         if (fight.asks() == Fight.Ask.ONRUSH) fight.onrush(false);     // anything else ordered: no Onrush this turn
@@ -1911,7 +1952,7 @@ final class Battle {
 
     /** A quick potion for the waiting member: it plays, and then the member still chooses its action. */
     String sip() {
-        if (state != State.CHOOSING || flipDie >= 0) return "Wait for your turn.";
+        if (state != State.CHOOSING || asking()) return "Wait for your turn.";
         if (supplies.potions <= 0) return "No potions left.";
         if (fight.asks() == Fight.Ask.ONRUSH) fight.onrush(false);
         if (!fight.sip()) return "One quick action a turn: a potion or a quick power.";
@@ -1924,7 +1965,7 @@ final class Battle {
      * an Onrush is declared as the Warrior's turn starts, and his turn then has two actions.
      */
     String power() {
-        if (state != State.CHOOSING || flipDie >= 0) return "Wait for your turn.";
+        if (state != State.CHOOSING || asking()) return "Wait for your turn.";
         Unit u = fight.waiting();
         if (u == null || u.classPower == null) return "No class power.";
         if (u.classPower == UnitDef.Power.ONRUSH) {
@@ -1958,7 +1999,7 @@ final class Battle {
      */
     String winNow() {
         if (state != State.CHOOSING || fight == null || fight.over()) return "Wait for a turn of yours.";
-        if (flipDie >= 0) return "Answer the flip first.";
+        if (asking()) return "Answer the question first.";
         skipped = true;                  // a fight won by command earns no unlock
         for (Unit e : fight.foes) {
             e.affix = null;
@@ -2401,6 +2442,7 @@ final class Battle {
     /** Ends the fight now and puts everything back. reason: told to the player, or null. */
     void stop(Store<EntityStore> store, String reason) {
         if (state == State.DONE) return;
+        if (fight != null) fight.close();       // (GROWTH) a fight that is left ends its thread
         if (foot != null) {                 // the journey ends with it, saved where it was before this fight
             letGo(store);
             foot.stop(store, reason);
@@ -2591,6 +2633,7 @@ final class Battle {
     void leftWorld(Holder<EntityStore> holder) {
         if (state == State.DONE) return;
         state = State.DONE;
+        if (fight != null) fight.close();       // (GROWTH)
         Battles.remove(this);
         gone();
         InventoryComponent.Hotbar hb = holder.getComponent(InventoryComponent.Hotbar.getComponentType());

@@ -331,6 +331,9 @@ public final class Fight {
         if (ask == Ask.CHOICE) choose(grown.choice.wise());
     }
 
+    /** (GROWTH) The name of the move that is a potion thrown, among {@link #quicks}. */
+    public static final String THROWN = "Potion";
+
     /** What the waiting member may do as the turn's quick action beside a potion and a class power, each an order to be aimed; empty: nothing. */
     public List<Order> quicks() {
         return grown == null || !quickLeft() ? List.of() : grown.rounds.quicks(waiting);
@@ -355,6 +358,11 @@ public final class Fight {
      */
     public void close() {
         if (grown != null) grown.close();
+    }
+
+    /** (GROWTH) How many fights of this server are begun, not over and not closed: each holds a thread that sleeps. */
+    public static int alive() {
+        return GrownFight.ALIVE.get();
     }
 
     public boolean over() {

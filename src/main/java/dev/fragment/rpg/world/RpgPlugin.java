@@ -82,6 +82,9 @@ public final class RpgPlugin extends JavaPlugin {
         Compat.init(this);
         Hotbars.dir = getDataDirectory();
         Modes.dir = getDataDirectory();
+        Switches.dir = getDataDirectory();
+        Switches.load();
+        for (String s : Switches.told()) info("rules: %s", s);
         look = Look.load();
         kit = Kit.load();
         getCommandRegistry().registerCommand(new RpgCommand(this));
@@ -118,6 +121,7 @@ public final class RpgPlugin extends JavaPlugin {
         ticker.scheduleAtFixedRate(Realm::sweep, 10, 10, TimeUnit.SECONDS);
         if (System.getProperty(LandCheck.ASK) != null) LandCheck.start(this);
         if (System.getProperty(JourneyCheck.ASK) != null) JourneyCheck.start(this);
+        if (System.getProperty(FormsCheck.ASK) != null) FormsCheck.start(this);
     }
 
     @Override
