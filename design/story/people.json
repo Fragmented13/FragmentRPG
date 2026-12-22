@@ -1,0 +1,688 @@
+{
+ "about": "The band's story (Dec 21, 2026, Claude's call; the ages and that they have only just met are Angel's word of 21:41): who the ten are, the keeper, the pairs, his bets and what a notch buys. The keeper's lines are keeper.txt, the heroes' barks.txt, the talks scenes.txt. tools/story_rpg.py makes src/main/resources/rpg/story.json from these and checks them; docs/design/story.md says how all of it is used.",
+ "premise": [
+  "Whatever is lost for good in Orbis comes to the Last Mile: rings, battles, names, a night's sleep.",
+  "It is on no map. It bends through green, sand, snow and ash, because things are lost in all of them.",
+  "Its gate opens when it wants to. One morning it opened to four strangers, from four roads. Nobody says who led them there.",
+  "Each of them has lost something nobody can sell them: a temper, a voice, the way, the last word.",
+  "What you lost is on a shelf at the far end. A band may carry out one thing a walk.",
+  "Tally keeps the road. He plays against every band that comes, with honest dice, and cuts the count on a stick.",
+  "He has to play to win: the door at the end opens only to a band that won its way there fairly.",
+  "What nobody comes for is eaten by the dark past the last door. That is the last fight, and why nobody can wait.",
+  "Fall, and the road puts you back at its gate. It never keeps people. Everybody gets one second try.",
+  "People never stop losing things, so the road is never done. Its keeper lost something too. Nobody has asked him what."
+ ],
+ "voice": {
+  "about": "Times in ms. speaker: from the start of one line to the start of the next by the same one, at least; quiet: after any line before the next one that may wait; soon: before one that must be said; read and letter: how long a line stays; idle: how long a player thinks before the keeper says so. fight: lines a fight, the keeper's and the band's.",
+  "speaker": 10200,
+  "quiet": 7000,
+  "soon": 700,
+  "read": 1100,
+  "letter": 62,
+  "idle": 28000,
+  "fight": {
+   "normal": [2, 3],
+   "mini": [3, 5],
+   "boss": [5, 8]
+  }
+ },
+ "keeper": {
+  "name": "Tally",
+  "found": "Ned",
+  "pronoun": "he",
+  "colour": "#f2c46a",
+  "look": "Tall hooded man in a long grey coat, one odd glove, grey beard, lamp-yellow eyes; a jar of bone dice at his belt, a lantern, and a long notched stick he leans on"
+ },
+ "people": {
+  "Quince": {
+   "cls": "Mage",
+   "pronoun": "he",
+   "age": 24,
+   "was": "the best young mage his school had, until the thought went",
+   "lost": "the thread",
+   "line": "Lost the thread. He was in the middle of saying something.",
+   "colour": "#d9b8ff",
+   "talks": "Quick, bright, kind; starts grandly, loses it, arrives at fire.",
+   "wants": "The end of a sentence somebody was waiting for",
+   "hates": "Being hurried; wet kindling",
+   "feels": {
+    "Linnet": "She lets a man wander. Very rare.",
+    "Otto": "He asked what happened next. Nobody asks that.",
+    "Hester": "She ends my sentences. Never the way I would."
+   },
+   "waits": ["talk", "aside"]
+  },
+  "Yarrow": {
+   "cls": "Mage",
+   "pronoun": "she",
+   "age": 26,
+   "was": "a star-reader from a river town that is not there any more",
+   "lost": "sleep",
+   "line": "Lost sleep. Seven years of it. She slept on watch, once.",
+   "colour": "#a9dcff",
+   "talks": "Flat, dry, few words. Never raises her voice.",
+   "wants": "One night of it",
+   "hates": "Being told to rest; whistling at dawn",
+   "feels": {
+    "Nell": "She can't sleep either. It's good to have company.",
+    "Amos": "He counts my sheep. He's very thorough.",
+    "Kit": "She whistles. At dawn. On purpose."
+   },
+   "waits": ["sit", "road"]
+  },
+  "Barnaby": {
+   "cls": "Warrior",
+   "pronoun": "he",
+   "age": 31,
+   "was": "a soldier men were afraid of, before",
+   "lost": "his temper",
+   "line": "Lost his temper. Would like it back, if it's no trouble.",
+   "colour": "#b9e88a",
+   "talks": "Beautiful manners. Says sorry to whoever he hits.",
+   "wants": "To shout, once, properly",
+   "hates": "Rudeness, though he can't get cross about it",
+   "feels": {
+    "Nell": "The bravest person I know. She'd be alarmed to hear it.",
+    "Linnet": "A lovely hand. I told her so. Twice.",
+    "Cobb": "He shouts so well. I do envy him."
+   },
+   "waits": ["watch", "you"]
+  },
+  "Hester": {
+   "cls": "Warrior",
+   "pronoun": "she",
+   "age": 27,
+   "was": "a trial champion: she fights for other people's right to be right",
+   "lost": "an argument",
+   "line": "Lost an argument. Once. She's going back to win it.",
+   "colour": "#ff9c9c",
+   "talks": "Argues with everything, the ground included. Quick and certain.",
+   "wants": "The last word with her sister",
+   "hates": "'Fine.' Being nodded at",
+   "feels": {
+    "Cobb": "Argues back. Properly. With his hands.",
+    "Otto": "He nods. I've never been so angry.",
+    "Kit": "Wrong about everything, and so cheerful about it."
+   },
+   "waits": ["watch", "you"]
+  },
+  "Linnet": {
+   "cls": "Healer",
+   "pronoun": "she",
+   "age": 22,
+   "was": "she sang the sick well, till the night her voice went out",
+   "lost": "her voice",
+   "line": "Lost her voice in the middle of a song. Writes on a slate.",
+   "colour": "#ffffff",
+   "talks": "Chalk on a slate: one to five words, or a drawing in [brackets].",
+   "wants": "The rest of the song",
+   "hates": "People who answer for her",
+   "feels": {
+    "Quince": "Best stories. No endings. Perfect.",
+    "Barnaby": "He says thank you to doors.",
+    "Amos": "He spells. I draw. It's war."
+   },
+   "waits": ["sit", "you"]
+  },
+  "Cobb": {
+   "cls": "Healer",
+   "pronoun": "he",
+   "age": 33,
+   "was": "a siege surgeon",
+   "lost": "his patience",
+   "line": "Lost his patience at a siege. Kept his needle.",
+   "colour": "#f0cf9a",
+   "talks": "Short, cross, useful. Scolds whoever he mends.",
+   "wants": "To be kind again without trying",
+   "hates": "'It's only a scratch'",
+   "feels": {
+    "Hester": "Worst patient I've had. Come back any time.",
+    "Amos": "Does as he's told. I could weep.",
+    "Barnaby": "Bleeds politely. It's no use to anybody."
+   },
+   "waits": ["sit", "aside"]
+  },
+  "Otto": {
+   "cls": "Tank",
+   "pronoun": "he",
+   "age": 34,
+   "was": "a gatekeeper since he was nineteen",
+   "lost": "his place",
+   "line": "Lost his place. Fifteen years at a gate. One day, no gate.",
+   "colour": "#a8bfe8",
+   "talks": "Slow, few words, all of them a gatekeeper's.",
+   "wants": "The spot where he stood",
+   "hates": "Doors left open",
+   "feels": {
+    "Kit": "Always lost. Always comes back. That's not lost.",
+    "Quince": "Good talker. No hurry in him.",
+    "Hester": "Loud. Means well. Shuts doors behind her."
+   },
+   "waits": ["watch", "road"]
+  },
+  "Nell": {
+   "cls": "Tank",
+   "pronoun": "she",
+   "age": 25,
+   "was": "a shield-bearer who ran from a battle, once",
+   "lost": "her nerve",
+   "line": "Lost her nerve. Stands in front anyway.",
+   "colour": "#ffe27a",
+   "talks": "Frightened out loud, and never moves an inch.",
+   "wants": "To be brave, not knowing she is",
+   "hates": "Moths, caves, surprises",
+   "feels": {
+    "Yarrow": "She's always awake. I like that someone is.",
+    "Barnaby": "He's big and he's gentle. I'd like to be both.",
+    "Quince": "He explodes. He never says when."
+   },
+   "waits": ["guard", "road"]
+  },
+  "Kit": {
+   "cls": "Ranger",
+   "pronoun": "she",
+   "age": 23,
+   "was": "a scout nobody hires twice",
+   "lost": "her way",
+   "line": "Lost her way. Leads, all the same.",
+   "colour": "#ffb066",
+   "talks": "Fast, bright, sure and wrong. Nearly every line has an exclamation mark.",
+   "wants": "To arrive somewhere on purpose",
+   "hates": "Maps",
+   "feels": {
+    "Otto": "Best landmark I've ever had!",
+    "Hester": "She's wrong, I'm wrong. We get along great!",
+    "Nell": "She goes first. Into everything! Screaming!"
+   },
+   "waits": ["watch", "away"]
+  },
+  "Amos": {
+   "cls": "Ranger",
+   "pronoun": "he",
+   "age": 30,
+   "was": "a hunter from the coast",
+   "lost": "count",
+   "line": "Lost count of the days till his brother's ship comes home.",
+   "colour": "#d6dca0",
+   "talks": "Careful and quiet. Counts everything.",
+   "wants": "The number, so he knows if he is late",
+   "hates": "'About a dozen'",
+   "feels": {
+    "Yarrow": "Nobody should count alone at night.",
+    "Nell": "She asks how many. I tell her. That's enough.",
+    "Linnet": "She can't spell. Thirty-one times so far."
+   },
+   "waits": ["low", "road"]
+  }
+ },
+ "pairs": [
+  {
+   "who": ["Quince", "Barnaby"],
+   "kind": "warm",
+   "why": "He lets him finish. Eventually."
+  },
+  {
+   "who": ["Quince", "Hester"],
+   "kind": "spiky",
+   "why": "She ends his sentences. Wrongly."
+  },
+  {
+   "who": ["Yarrow", "Barnaby"],
+   "kind": "spiky",
+   "why": "He snores. She hears all of it."
+  },
+  {
+   "who": ["Yarrow", "Hester"],
+   "kind": "warm",
+   "why": "Too tired to argue. Hester calls it respect."
+  },
+  {
+   "who": ["Quince", "Linnet"],
+   "kind": "warm",
+   "why": "She never interrupts."
+  },
+  {
+   "who": ["Quince", "Cobb"],
+   "kind": "spiky",
+   "why": "Cobb is running out of ointment."
+  },
+  {
+   "who": ["Yarrow", "Linnet"],
+   "kind": "warm",
+   "why": "Both are good at quiet."
+  },
+  {
+   "who": ["Yarrow", "Cobb"],
+   "kind": "spiky",
+   "why": "He prescribes sleep. She had thought of that."
+  },
+  {
+   "who": ["Quince", "Otto"],
+   "kind": "warm",
+   "why": "The only one who waits for the end."
+  },
+  {
+   "who": ["Quince", "Nell"],
+   "kind": "spiky",
+   "why": "He never says 'bang' before the bang."
+  },
+  {
+   "who": ["Yarrow", "Otto"],
+   "kind": "warm",
+   "why": "Two night watches, one bench."
+  },
+  {
+   "who": ["Yarrow", "Nell"],
+   "kind": "warm",
+   "why": "Neither can sleep. They don't do it alone."
+  },
+  {
+   "who": ["Quince", "Kit"],
+   "kind": "warm",
+   "why": "Neither remembers where they were going."
+  },
+  {
+   "who": ["Quince", "Amos"],
+   "kind": "spiky",
+   "why": "Amos counts his unfinished sentences."
+  },
+  {
+   "who": ["Yarrow", "Kit"],
+   "kind": "spiky",
+   "why": "Kit whistles at dawn."
+  },
+  {
+   "who": ["Yarrow", "Amos"],
+   "kind": "warm",
+   "why": "He counts sheep for her. Out loud."
+  },
+  {
+   "who": ["Barnaby", "Linnet"],
+   "kind": "warm",
+   "why": "He asks first. She likes that."
+  },
+  {
+   "who": ["Barnaby", "Cobb"],
+   "kind": "spiky",
+   "why": "He won't say where it hurts."
+  },
+  {
+   "who": ["Hester", "Linnet"],
+   "kind": "spiky",
+   "why": "You can't out-talk a slate."
+  },
+  {
+   "who": ["Hester", "Cobb"],
+   "kind": "warm",
+   "why": "Two people shouting. Both enjoying it."
+  },
+  {
+   "who": ["Barnaby", "Otto"],
+   "kind": "warm",
+   "why": "They hold doors for each other. It takes ages."
+  },
+  {
+   "who": ["Barnaby", "Nell"],
+   "kind": "warm",
+   "why": "The two gentlest people ever to hit anything."
+  },
+  {
+   "who": ["Hester", "Otto"],
+   "kind": "spiky",
+   "why": "He only nods."
+  },
+  {
+   "who": ["Hester", "Nell"],
+   "kind": "spiky",
+   "why": "Hester won't have 'sorry'."
+  },
+  {
+   "who": ["Barnaby", "Kit"],
+   "kind": "warm",
+   "why": "He asks the way. She tells him. They're lost."
+  },
+  {
+   "who": ["Barnaby", "Amos"],
+   "kind": "warm",
+   "why": "Amos counts. Barnaby says well done."
+  },
+  {
+   "who": ["Hester", "Kit"],
+   "kind": "spiky",
+   "why": "One says left, one says right. Both wrong."
+  },
+  {
+   "who": ["Hester", "Amos"],
+   "kind": "spiky",
+   "why": "She says dozens. He says nine."
+  },
+  {
+   "who": ["Linnet", "Otto"],
+   "kind": "warm",
+   "why": "He reads slowly. She lets him."
+  },
+  {
+   "who": ["Linnet", "Nell"],
+   "kind": "warm",
+   "why": "She rings the bell softly now."
+  },
+  {
+   "who": ["Cobb", "Otto"],
+   "kind": "spiky",
+   "why": "He stands up halfway through every stitch."
+  },
+  {
+   "who": ["Cobb", "Nell"],
+   "kind": "spiky",
+   "why": "She looks for the needle in a bandage."
+  },
+  {
+   "who": ["Linnet", "Kit"],
+   "kind": "warm",
+   "why": "Linnet draws the maps. Kit colours them in."
+  },
+  {
+   "who": ["Linnet", "Amos"],
+   "kind": "spiky",
+   "why": "He corrects her spelling."
+  },
+  {
+   "who": ["Cobb", "Kit"],
+   "kind": "spiky",
+   "why": "She will not sit still."
+  },
+  {
+   "who": ["Cobb", "Amos"],
+   "kind": "warm",
+   "why": "He takes his medicine on time."
+  },
+  {
+   "who": ["Otto", "Kit"],
+   "kind": "warm",
+   "why": "He always knows where he is. She finds it restful."
+  },
+  {
+   "who": ["Otto", "Amos"],
+   "kind": "warm",
+   "why": "Fifteen years at a gate. Amos would like the number."
+  },
+  {
+   "who": ["Nell", "Kit"],
+   "kind": "spiky",
+   "why": "Every short cut has a cave in it."
+  },
+  {
+   "who": ["Nell", "Amos"],
+   "kind": "warm",
+   "why": "He tells her how many. It helps."
+  }
+ ],
+ "questions": [
+  {
+   "ask": "What is this road?",
+   "says": ["Where lost things go. Rings, battles, names."]
+  },
+  {
+   "ask": "Who built it?",
+   "says": ["You did. You lose a thing, that's one more yard of road."]
+  },
+  {
+   "ask": "Why is it the Last Mile?",
+   "says": ["Because everyone thinks it is. There are several."]
+  },
+  {
+   "ask": "Who called us here?",
+   "says": ["Not me. The gate was open when I woke.", "All of you, one morning. I've not seen that before."]
+  },
+  {
+   "ask": "Why play against us?",
+   "says": ["The door only opens to a band that won fair.", "If I go easy, you walk all that way to a wall."]
+  },
+  {
+   "ask": "Do you ever cheat?",
+   "says": ["Once. For somebody I liked.", "The door stayed shut. I had to tell them why."]
+  },
+  {
+   "ask": "Why the stick?",
+   "says": ["Somebody should keep count of who came.", "Nobody else was going to."]
+  },
+  {
+   "ask": "Why a die when we sleep?",
+   "says": ["You take a turn, I take a turn. That's all a night is."]
+  },
+  {
+   "ask": "Where do the monsters come from?",
+   "says": ["Same as you. They came looking for something.", "Then they stopped looking."]
+  },
+  {
+   "ask": "What's the dark at the end?",
+   "says": ["What nobody claims, it eats. It's very tidy.", "I don't care for tidy."]
+  },
+  {
+   "ask": "What if we stop coming?",
+   "says": ["The shelf fills up. The dark gets fat.", "And I've nobody to talk to. Mostly that."]
+  },
+  {
+   "ask": "Do you ever leave?",
+   "says": ["I walked the first mile, once. Turned round.", "Somebody has to be at the gate when you get back."]
+  },
+  {
+   "ask": "What did you lose?",
+   "says": ["Ha.", "My name. It's on the shelf somewhere, near the back.", "Get your own things first."]
+  },
+  {
+   "ask": "Did nobody ever fetch it?",
+   "says": ["Nobody asked. You're the first."]
+  }
+ ],
+ "bets": [
+  {
+   "id": "falls",
+   "offer": "A notch says one of you falls next fight.",
+   "win_if": "no hero falls in the next fight",
+   "win": [
+    {
+     "do": "flip",
+     "n": 1,
+     "who": "each"
+    }
+   ],
+   "lose": [
+    {
+     "do": "dice",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "quick",
+   "offer": "I say that takes you six rounds. At least.",
+   "win_if": "the next fight is won in five rounds or fewer",
+   "win": [
+    {
+     "do": "edge",
+     "who": "each"
+    }
+   ],
+   "lose": [
+    {
+     "do": "dice",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "dry",
+   "offer": "I say somebody drinks before the next camp.",
+   "win_if": "no potion is drunk before the next camp",
+   "win": [
+    {
+     "do": "potion",
+     "n": 1
+    }
+   ],
+   "lose": [
+    {
+     "do": "dice",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "march",
+   "offer": "I say you're asleep again within two rooms.",
+   "win_if": "two more stages are passed without a camp",
+   "win": [
+    {
+     "do": "food",
+     "n": 1
+    }
+   ],
+   "lose": [
+    {
+     "do": "dice",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "noflip",
+   "offer": "I say you can't win one without turning a die.",
+   "win_if": "the next fight is won with no flip used",
+   "win": [
+    {
+     "do": "flip",
+     "n": 1,
+     "who": "each"
+    }
+   ],
+   "lose": [
+    {
+     "do": "dice",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "offer": "I say none of you knows what Guard is for.",
+   "win_if": "in the next fight a blow lands on a hero who guards, and it is won",
+   "win": [
+    {
+     "do": "flip",
+     "n": 1,
+     "who": "each"
+    }
+   ],
+   "lose": [
+    {
+     "do": "dice",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "omen",
+   "offer": "I say nobody dares interrupt the big ones.",
+   "win_if": "the band breaks a told blow in the next fight that has one",
+   "win": [
+    {
+     "do": "dice",
+     "n": -1
+    }
+   ],
+   "lose": [
+    {
+     "do": "dice",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "twenty",
+   "offer": "I say you'll see a one before you see a twenty.",
+   "win_if": "the band's next natural 20 comes before its next natural 1",
+   "win": [
+    {
+     "do": "flip",
+     "n": 1,
+     "who": "each"
+    }
+   ],
+   "lose": [
+    {
+     "do": "dice",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "together",
+   "offer": "I say no two of you can do one thing together.",
+   "win_if": "a pair earns a bond point in the next fight",
+   "win": [
+    {
+     "do": "bond",
+     "n": 1
+    }
+   ],
+   "lose": [
+    {
+     "do": "dice",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "back",
+   "offer": "I say your back row gets its hair mussed.",
+   "win_if": "no back-rank hero is hurt in the next fight",
+   "win": [
+    {
+     "do": "potion",
+     "n": 1
+    }
+   ],
+   "lose": [
+    {
+     "do": "dice",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "door",
+   "offer": "I say you walk past the nasty door.",
+   "win_if": "the band takes the next elite door and wins",
+   "win": [
+    {
+     "do": "dice",
+     "n": -1
+    }
+   ],
+   "lose": [
+    {
+     "do": "dice",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "straight",
+   "offer": "One roll. Yours against mine. Highest wins.",
+   "win_if": "an open d20 each; a tie is yours",
+   "win": [
+    {
+     "do": "dice",
+     "n": -1
+    }
+   ],
+   "lose": [
+    {
+     "do": "dice",
+     "n": 1
+    }
+   ]
+  }
+ ]
+}
