@@ -985,7 +985,7 @@ final class OnFoot implements Questions.Host {
 
     @Override
     public String name(int seat) {
-        return band.members.get(seat).unit.name;
+        return band.members.get(seat).shown();
     }
 
     /** The bar asks: his camera goes out to see what it is about, his keys and clicks are the bar's. */
@@ -1212,7 +1212,7 @@ final class OnFoot implements Questions.Host {
     private void drawBand(UICommandBuilder cmd) {
         for (int i = 0; i < BattleHud.PARTY_ROWS && i < band.members.size(); i++) {
             BattleUnit u = band.members.get(i);
-            BattleHud.partyRow(cmd, kit, i, band.members.size(), true, false, name(i), Battle.role(u.unit), u.unit.level, BattleHud.Face.piece(faceOf(u)), u.unit.sig != null, look.pics());
+            BattleHud.partyRow(cmd, kit, i, band.members.size(), true, false, u.shown(), u.calling(), u.unit.level, BattleHud.Face.piece(faceOf(u)), u.unit.sig != null, look.pics());
             BattleHud.partyLoss(cmd, kit, i, u.unit.hp, u.unit.maxHp);
             BattleHud.partyHp(cmd, kit, i, u.unit.hp, u.unit.maxHp);
             BattleHud.partyMana(cmd, kit, i, u.unit.mana, u.unit.maxMana);

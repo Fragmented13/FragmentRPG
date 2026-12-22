@@ -26,7 +26,7 @@ import java.util.concurrent.TimeUnit;
  * checks (the Motion tab's eight, and 11: what that interface is built from). /rpg fight, /rpg check.
  */
 public final class RpgPlugin extends JavaPlugin {
-    public static final String VERSION = "0.6.0";
+    public static final String VERSION = "0.6.2";
     /** About 30 a second, the server's own tick rate. */
     static final long TICK_MS = 33;
 
@@ -98,7 +98,7 @@ public final class RpgPlugin extends JavaPlugin {
         // a journey on foot: the first blow on a waiting enemy, F on a block of its sites
         getEntityStoreRegistry().registerSystem(new FirstStrike());
         getEntityStoreRegistry().registerSystem(new UseSpot());
-        getLogger().atInfo().log("FragmentRPG %s: /rpg fight starts a fight, /rpg run a whole run, /rpg stage stands a formation, /rpg check 1 to 11, 14 and 16 to 21 try the engine; %d kit pieces, portraits %s",
+        getLogger().atInfo().log("FragmentRPG %s: /rpg fight starts a fight, /rpg run a whole run, /rpg stage stands a formation, /rpg check 1 to 11, 14 and 16 to 22 try the engine; %d kit pieces, portraits %s",
                 VERSION, kit.size(), switch (look.pics()) {
                     case NONE -> "our marks";
                     case WHOLE -> "the game's own, whole";
@@ -147,6 +147,11 @@ public final class RpgPlugin extends JavaPlugin {
                 o.ticks.release();
                 Quiet.once("a journey's tick", e);
             }
+        }
+        try {
+            Wander.tickAll();
+        } catch (RuntimeException e) {
+            Quiet.once("a walk's tick", e);
         }
         try {
             Checks.tickAll();

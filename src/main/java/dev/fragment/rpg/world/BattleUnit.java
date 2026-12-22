@@ -14,7 +14,10 @@ final class BattleUnit {
     final Unit unit;
     /** The player's own character, in the first party seat. Everyone else is an NPC the fight spawns and holds. */
     final boolean player;
-    final Look.UnitLook look;
+    /** How it looks and moves. A hero whose person could not be brought in gets the stand-in's (Battle.stoodIn). */
+    Look.UnitLook look;
+    /** Which of the band's people stands here; null for the player's own character, a creature, a stand-in. */
+    Heroes.Person person;
     final Vector3d seat;
     /** The way it faces in its seat; a journey's bodies turn from the road to the fight and back. */
     float yaw;
@@ -62,6 +65,7 @@ final class BattleUnit {
     /** The same body for another unit of the rules: the party's after a level, a night or a lost fight. */
     BattleUnit as(Unit now) {
         BattleUnit u = new BattleUnit(now, player, look, seat, yaw);
+        u.person = person;
         u.ref = ref;
         u.pos.set(pos);
         u.place = place;
@@ -82,7 +86,19 @@ final class BattleUnit {
     boolean clipped;
 
     String plate() {
-        return !plateShown || down ? "" : word != null ? word : unit.name;
+        return !plateShown || down ? "" : word != null ? word : shown();
+    }
+
+    /** What it is called where the player reads it: a hero of the band by their own name, everyone else by the rules'. */
+    String shown() {
+        return person != null ? person.name() : unit.name;
+    }
+
+    /** What stands beside its name on its row: its style once it has one; one of the band's class; else Hero or Ally. */
+    String calling() {
+        if (unit.style != null) return unit.style.label;
+        if (person != null) return person.cls();
+        return unit.def.seat == dev.fragment.rpg.rules.UnitDef.Seat.HERO ? "Hero" : "Ally";
     }
 
     /**

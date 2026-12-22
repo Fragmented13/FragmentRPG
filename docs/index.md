@@ -42,6 +42,7 @@ short table; this is the long one. A new doc or section gets its row here.
 | Cards and evolutions (Dec 21): growth's second version, 92 evolutions, 50 cards of three steps, 15 pairs, one line each, and the eight plain spells that change; how picks come | `docs/design/cards-and-evolutions.md` (the doc's tab "Cards and evolutions"); the exact rules in the class files, `rules/content/` once merged |
 | Clips timed to the hit (0.6.0): every clip's length and contact, poses held by a plate's word, told and broken blows | `docs/tech-notes.md`, "Clips measured and timed to the hit"; `rpg/clip_times.json`, `tools/clip_times.py`; `stage/Clips`, `stage/Bodies` |
 | Lands to walk in (0.6.0): the game's generated lands as worlds of their own, prefabs, followers, the first strike | `docs/tech-notes.md`, "Places to walk in"; `rpg/lands.json`, `land/`, `world/Realm`, `world/Sites` |
+| The band's people as creatures (0.6.1): models with clothes, hands, clips a person can play, check 22 | `docs/tech-notes.md`, "People as creatures"; `rpg/heroes.json`, `tools/heroes_rpg.py`, `world/Heroes` |
 | The handover (Dec 21): Angel's words on handing the project on, the seven standing instructions read from them, four lanes of work each delivered as one large group, the first session's plan | `docs/handover-2026-12-21.md` |
 | The next code steps | `docs/prompts.md` |
 | Engine facts read from the game's files or the server jar | `docs/tech-notes.md` |

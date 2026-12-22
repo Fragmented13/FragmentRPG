@@ -1,17 +1,18 @@
 # Where FragmentRPG stands
 
 Rewritten whole at the end of every session and at each big step of a long one (the `log-session` skill).
-Last written: 2026-12-21, 20:38 Central, where Angel's clock is now (his last word: 20:22 Central, "continue").
+Last written: 2026-12-21, 21:15 Central, where Angel's clock is now (his last word: 20:22 Central, "continue").
 
 ## Installed in Angel's game
-- **0.5.7**, installed Dec 21 at 16:15 Central (sha256 `eb5cf889...2c38384f42`, 9,520,012 bytes; 0.1.0 to 0.5.6 are in
-  `FragmentDev/old_versions/`). Code at `00f4c87`: 512 tests, both boots clean on 0.8.3. Over 0.5.5 it has `/rpg check
-  21` (any of the game's clips on any creature) and the game's own clips in fights; **none of that is seen in a fight
-  yet.** He played 0.5.5 on Dec 17.
-- **What it plays**: the model's set `play`: a run of 27 stages; alone with the company you pick (Mixed, Wolves, Pack,
-  Bears) or `/rpg run coop`; every even level a card of three; after a mini-boss or boss an evolution. `/rpg fight
-  [coop]`, `/rpg stage`, `/rpg check <n>`, `/rpg skip <stage>`, `/rpg win`, `/rpg stop`.
-- **Known fault in it**: the Skeleton Archer's wind-up sound loops to the end of the fight. Mended on `lane/a1-clips`.
+- **0.6.1**, installed Dec 21 at 21:12 Central (sha256 `235754b8...79a55972`, 9,760,288 bytes; 0.1.0 to 0.6.0 are in
+  `FragmentDev/old_versions/`). Code at `8d0e920`: 533 tests, both boots clean on 0.8.3.
+- **New in 0.6.0**: `/rpg walk [woods | steppe | stones | oaks] [seed]` and `/rpg walk back`; every blow's clip timed to its
+  hit; told and broken blows of the Brute and the Chieftain (`/rpg fight brute | chieftain`); `/rpg check 21 reel fights`.
+  **Seen in his game**: the walk, three lands, by him (20:57 to 21:03). Not seen: any fight on it.
+- **New in 0.6.1**: the story's ten people in the heroes' seats; `/rpg check 22 [name | class | band]`. Not seen yet.
+- **What a run plays** is still the model's set `play`: 27 stages, `/rpg run [coop]`, a card every even level, an evolution
+  after a mini-boss or boss.
+- **Known fault in it**: the Henges (`/rpg walk stones`) has an edge one can fall off. Being mended on `lane/c-land`.
 - **The game** is Hytale 0.8.3; the pom builds against it and the VM's `~/game/HytaleServer.jar` is 0.8.3's.
 
 ## Angel's word: Claude leads
@@ -21,30 +22,31 @@ if you can think of them". Before that, the same day: the look first, large chec
 fireball or bigger fireball" pattern, more than "battle --> battle", heroes and enemies first, quality over the
 engine's defaults, and "no need to ask me". Each call Claude makes is written as Claude's call with its date.
 
-## What is being built (nothing of it is on main or in his game yet)
+## What is being built
 The plan is four large changes, each a build of its own. Working folder `/home/claude/swarm-2026-12-21/` (one folder a
 lane, `STATE.md` first), worktrees `/home/claude/wt/`.
 
-| Lane, branch | What it is | State, 20:38 |
+| Lane, branch | What it is | State, 21:15 |
 |---|---|---|
-| `lane/c-land` | Hytale's generated lands walked on foot; `/rpg walk` | Being written, from `walk`'s proven classes |
-| `lane/a1-clips` | Every clip timed to its hit, poses, boss moments | Being brought to a mergeable state |
-| `lane/b-cards` | Growth 2 in the model (`GROWTH=2`): evolutions, cards | Engine runs with the Mage; all five class lists written (92 evolutions, 50 cards, 15 pairs); being taken in |
-| `lane/c-road` | The journey in the model (`ROAD=2`) | Model plays whole journeys; Java has only how a fight opens |
-| `lane/d-heroes` | Fifteen heroes as bodies beside you | Data, models and roles; no Java, no tests |
-| `lane/a2-hits`, `a3-hud`, `a4-sound` | Hits, interface, sound | Started; not mergeable |
+| `lane/c-land` | The walked lands | First step merged (0.6.0); fourteen clearings, slices, sites, the edge in work |
+| `lane/a1-clips`, `lane/d-heroes` | Clips on their hits; the ten people | Merged (0.6.0, 0.6.1) |
+| `lane/c-road` | The journey's rules | Plays whole in Java, 50 seeds equal the model line for line; tests being finished |
+| `lane/c-foot` | The run played on foot, `/rpg journey` | Being written on the two above |
+| `lane/b-cards` | Growth 2 in the model (`GROWTH=2`) | Mage and Warrior in with checks; Tank, Healer, Ranger next; then the Java twin |
+| `lane/a2-hits` | Ten landings, then ground, worn things, motes | Landings wired, being tested |
+| `lane/a3-hud`, `a4-sound` | Interface, sound | Started; not mergeable |
 | `lane/d-enemies` | Three lands of new enemies | Roster picked and measured (`creatures/REPORT.md`); no code |
-| loot, story, home | Dice with runes, the band's people, a home | Drafts in the working folder |
+| loot, story, home | Dice with runes, the band's people, a home | Drafts in the working folder; the story's ten and its keeper Tally are taken |
 | First ten minutes, boss moments, co-op | | Not started |
 
 **Usage**: nineteen agents at once spent a five-hour allowance in 40 minutes. About five at a time from now on.
 
 ## Next, in order
-1. `/rpg walk` into a build and into his game: he walks a land.
-2. Clips merged (one group build), with the filmed session of `/rpg check 21 reel retest` and three fights.
-3. Growth 2: the five classes in the model with a check each, SPEC, the Java twin, the picks' screen.
-4. Heroes in the seats, then the journey on foot (`onfoot`), then the enemies by land. One retune to about 67%.
-5. Hits, interface and sound as the second look build; then loot, story, home, the first ten minutes.
+1. The journey's first slice (`/rpg journey`): gate, walk, enemies in sight, a fight, a fork, a place, a camp's night, dawn.
+2. The landings and the stage's parts (`growth/STAGE.md`), growth 2 in the model, then its Java twin and the picks' screen.
+3. The enemies by land. One retune to about 67% when cards, journey and enemies are in.
+4. Interface and sound as the second look build; then loot, story, home, the first ten minutes.
+5. A film of 0.6.1 when he gives control: `/rpg check 21 reel fights`, `22 band`, the Brute and the Chieftain.
 
 ## Measured, what is installed (Java simulator, Dec 16 evening)
 `tune 2000 play`: four heroes 69.4% in 104 simulated minutes, without a healer 64.2%. A hero alone, by company: 64.0 to

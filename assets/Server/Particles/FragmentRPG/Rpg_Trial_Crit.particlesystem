@@ -1,0 +1,15 @@
+{
+ "Spawners": [
+  {
+   "SpawnerId": "Rpg_Trial_Crit",
+   "FixedRotation": true,
+   "PositionOffset": {
+    "Y": -0.062
+   }
+  }
+ ],
+ "LifeSpan": 1.133,
+ "CullDistance": 96,
+ "BoundingRadius": 4.0,
+ "IsImportant": false
+}

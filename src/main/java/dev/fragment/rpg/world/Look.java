@@ -61,7 +61,11 @@ final class Look {
     /** Check 21's reels (clips.json check21): a name to lines of "Role clip clip ...", each a creature and the clips to try on it. */
     final Map<String, List<String>> check21 = new java.util.LinkedHashMap<>();
 
-    private Look(JsonObject stage, JsonObject clips, JsonObject look) {
+    /** The band's people: who stands in a hero's seat that no player fills (rpg/heroes.json). */
+    final Heroes heroes;
+
+    private Look(JsonObject stage, JsonObject clips, JsonObject look, JsonObject heroes) {
+        this.heroes = new Heroes(heroes);
         this.stage = stage;
         this.clips = clips;
         this.look = look;
@@ -78,7 +82,7 @@ final class Look {
         }
     }
 
-    private static UnitLook unit(JsonObject o) {
+    static UnitLook unit(JsonObject o) {
         Map<String, Clip> c = new HashMap<>();
         Map<String, String> s = new HashMap<>();
         if (o.has("clips")) for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("clips").entrySet()) {
@@ -97,7 +101,7 @@ final class Look {
     }
 
     static Look load() {
-        return new Look(read("rpg/stage.json"), read("rpg/clips.json"), read("rpg/look.json"));
+        return new Look(read("rpg/stage.json"), read("rpg/clips.json"), read("rpg/look.json"), read(Heroes.FILE));
     }
 
     private static JsonObject read(String file) {
@@ -169,7 +173,7 @@ final class Look {
     Stage.HitNumbers hit() {
         JsonObject h = stage.getAsJsonObject("hit");
         return new Stage.HitNumbers(h.get("least").getAsDouble(), h.get("most").getAsDouble(), h.get("special").getAsDouble(),
-                h.get("clear").getAsDouble(), h.get("chest").getAsDouble(), h.get("flank").getAsDouble());
+                h.get("clear").getAsDouble(), h.get("chest").getAsDouble(), h.get("flank").getAsDouble(), h.get("slope").getAsDouble());
     }
 
     /** The hour of the day a fight is lit by, held still for its player; 0 or less: the world's own. */
@@ -244,9 +248,10 @@ final class Look {
     }
 
     /**
-     * A hero the game has no model of, standing in a fight (/rpg fight coop): the stage's stand-in (stage.json
-     * standIn, a skeleton), with a skeleton's clips, sounds and box. A basic look until the art pass (Angel, Dec 12:
-     * "basic models for now just done quickly").
+     * What stands in a hero's seat where nobody of the band can (a class with no people of its own, or a person whose role
+     * or model the game did not take): the stage's stand-in (stage.json standIn, a skeleton), with a skeleton's clips,
+     * sounds and box. Until Dec 21 every hero but the player's was one (Angel, Dec 12: "basic models for now just done
+     * quickly").
      */
     UnitLook standInLook() {
         return standInLook(null);
@@ -338,10 +343,16 @@ final class Look {
 
     /**
      * What a hit lands as: the system or prop actions.json names for the skill (a cue's asset); else this file's for
-     * the unit that strikes and its move, which the action the cue belongs to names; else the element's.
+     * the unit that strikes and its move, which the action the cue belongs to names; else the element's. aid: the move
+     * lands on its own side, so it is no blow (look.json effects.aid).
      */
-    String landing(String asset, Beat action, String element) {
+    String landing(String asset, Beat action, String element, boolean aid) {
         if (asset != null) return asset;
+        if (aid) {                              // on its own side: by the move's name, else its element's
+            JsonObject by = look.getAsJsonObject("effects").getAsJsonObject("aid");
+            boolean named = action != null && action.move != null && !action.move.equals("about") && by.has(action.move);
+            return named ? by.get(action.move).getAsString() : effect("aid", element);
+        }
         String own = action == null || action.unit == null ? null : lands(action.unit.name, action.move);
         return own != null ? own : effect("land", element);
     }

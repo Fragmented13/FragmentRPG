@@ -160,8 +160,9 @@ final class Checks {
             case 19 -> nineteen(r, store, ref);
             case 20 -> twenty(r, store, ref);
             case 21 -> twentyOne(r, arg, more);
+            case 22 -> twentyTwo(r, arg);
             case STAGE -> stage(r, store, ref, arg, more);
-            default -> "The checks are 1 to 11 (12 and 13 are not built), 14 and 16 to 21.";
+            default -> "The checks are 1 to 11 (12 and 13 are not built), 14 and 16 to 22.";
         };
     }
 
@@ -413,6 +414,70 @@ final class Checks {
             });
         }
         r.at(t + 500, () -> ask(r, "Which of them showed, and which reads as the move it would stand for?"));
+        return null;
+    }
+
+    // ---- 22. the band's people in their looks (Dec 21): each beat of a fight in turn, all at once
+
+    /** The beats check 22 goes through, in the order a fight might have them; a person's clip for each is heroes.json's. */
+    static final List<String> BEATS = List.of("windup", "attack", "cast", "release", "hurt", "hurt-heavy", "hurt-burn", "guard", "victory", "low", "sit", "down", "lie", "up");
+
+    /** Who check 22 stands up for a word: nobody named: one of each class; a class: its people; a name: that one; band: everyone. */
+    static List<Heroes.Person> called(Heroes h, String word) {
+        if (word == null || word.isBlank()) {
+            List<Heroes.Person> out = new ArrayList<>();
+            for (String c : h.classes()) out.add(h.of(c).get(0));
+            return out;
+        }
+        if (word.equalsIgnoreCase("band")) return h.all();
+        for (String c : h.classes()) if (c.equalsIgnoreCase(word)) return h.of(c);
+        Heroes.Person one = h.named(word);
+        return one == null ? List.of() : List.of(one);
+    }
+
+    /**
+     * /rpg check 22 [class | name | band]: the band's people side by side in front of the player, as a fight spawns and holds
+     * them. They stand in their weapon's idle for 3 s, then play each beat together, 2.5 s apart, its role and clip over
+     * their heads. What to see: the clothes and capes sit on the body, the weapon is in the hand, the fall ends where the
+     * lying pose begins.
+     */
+    private static String twentyTwo(Run r, String word) {
+        Look look = RpgPlugin.get().look();
+        List<Heroes.Person> who = called(look.heroes, word);
+        if (who.isEmpty()) return "/rpg check 22 [" + String.join(" | ", look.heroes.classes()) + " | a name | band]: one of each class, the people of one, one of them, or everyone.";
+        final long SETTLE = 3000, STEP = 2500;      // no clip shows in a creature's first second (check 21)
+        List<Ref<EntityStore>> refs = new ArrayList<>();
+        r.at(0, () -> {
+            double apart = 1.7, ahead = who.size() == 1 ? 4 : who.size() == 2 ? 5 : who.size() < 6 ? 6.5 : 11;
+            for (int i = 0; i < who.size(); i++) {
+                Heroes.Person p = who.get(i);
+                Ref<EntityStore> u = spawn(r, p.look().role(), front(r, ahead, (i - (who.size() - 1) / 2.0) * apart), r.arena.enemyYaw, p.name());
+                refs.add(u);
+                if (u == null) {
+                    ask(r, p.name() + " did not come in (role " + p.look().role() + "): the log says why");
+                    continue;
+                }
+                ModelComponent mc = r.store().getComponent(u, ModelComponent.getComponentType());
+                log(22, "%s, %s: role %s, model %s, %s pieces worn", p.name(), p.cls(), p.look().role(), mc == null || mc.getModel() == null ? "none" : mc.getModel().getModelAssetId(),
+                        mc == null || mc.getModel() == null || mc.getModel().getAttachments() == null ? "no" : String.valueOf(mc.getModel().getAttachments().length));
+            }
+            ask(r, who.size() + " of the band stand in front of you; from 3 s on they play the beats of a fight together, 2.5 s apart, each one's name over their heads");
+        });
+        for (int i = 0; i < BEATS.size(); i++) {
+            String role = BEATS.get(i);
+            r.at(SETTLE + i * STEP, () -> {
+                for (int k = 0; k < who.size(); k++) {
+                    Heroes.Person p = who.get(k);
+                    Ref<EntityStore> u = k < refs.size() ? refs.get(k) : null;
+                    Look.Clip clip = p.look().clips().get(role);
+                    if (u == null || !u.isValid() || clip == null) continue;
+                    label(r, u, p.name() + "  " + role + "  " + clip);
+                    if (clip.set() == null && !ClipCue.worn(r.store(), u, clip.name())) log(22, "%s: their model has no set %s", p.name(), clip.name());
+                    play(r, u, clip.toString(), p.name() + " " + role);
+                }
+            });
+        }
+        r.at(SETTLE + BEATS.size() * STEP + 500, () -> ask(r, "Does each read as its class and as itself? Does anything stick out of a body, hang in the air, or stand up after the fall before 'up'?"));
         return null;
     }
 
@@ -1003,7 +1068,16 @@ final class Checks {
     static final String[][] DRAWN = {{"fire", "Rpg_Prop_Fire_Burst", "fire", "a fire burst", "Impact_Fire"},
             {"blade", "Rpg_Prop_Blade_Slash", "plain", "a blade's slash", "Impact_Mace_Basic"},
             {"arrow", "Rpg_Prop_Arrow_Hit", "plain", "an arrow's hit", "Impact_Mace_Basic"},
-            {"arcane", "Rpg_Prop_Arcane_Hit", "arcane", "an arcane hit", "Magic_Hit"}};
+            {"arcane", "Rpg_Prop_Arcane_Hit", "arcane", "an arcane hit", "Magic_Hit"},
+            // Dec 21, the art pass's landings: the element a fight lands them with, and what it played until 0.5.7
+            {"blunt", "Rpg_Prop_Blunt_Blow", "plain", "a blunt blow", "Impact_Mace_Basic"},
+            {"earth", "Rpg_Prop_Earth_Hit", "earth", "an earth bolt's hit", "Impact_Battleaxe_Bash"},
+            {"storm", "Rpg_Prop_Storm_Hit", "wind", "the storm's hit", "Ability_Windstrikes"},
+            {"light", "Rpg_Prop_Light_Hit", "light", "a blow of light", "Effect_Heal"},
+            {"crit", "Rpg_Prop_Crit", "plain", "a critical's star", "Impact_Critical"},
+            {"kill", "Rpg_Prop_Kill", "plain", "the blow that ends a life", "Effect_Death"},
+            {"swish", "Rpg_Prop_Swish", "plain", "a miss", null},
+            {"guard", "Rpg_Prop_Guard_Round", "plain", "a guard's answer", "Void_Shield"}};
 
     /** The hit of DRAWN a check's words name (the words with a space at each end), or null. */
     private static String[] trial(String words) {
@@ -1019,22 +1093,16 @@ final class Checks {
         // one of the four hits of Dec 6 (DRAWN): at the far one plays the game's system a fight used for it before
         String[] trial = trial(" " + words + " ");
         Prop.Def own = Prop.def(trial != null ? trial[1] : bite ? "Rpg_Prop_Bite" : slash ? "Rpg_Prop_Claw_Swipe" : "Rpg_Prop_Ice_Impact");
-        // what plays at the far one: the same drawings as particles; or another prop, to hold a trial beside what a
-        // fight uses today (the bite stood beside the claws so on Dec 5, before Angel took it: beside names that prop)
+        // what plays at the far one: the same drawings as particles, or what a fight played for that hit before
         String old = trial != null ? trial[4] : bite ? "Rpg_Trial_Bite" : slash ? "Rpg_Trial_Claw" : "Rpg_Trial_FrostBurst";
-        Prop.Def beside = null;
         if (own == null) return "props.json has no such prop.";
         List<Prop.Lamp> tried = null;
         for (String w : words.trim().split("\\s+")) if (tried == null) tried = Prop.lamp(w);
         if (tried == null && words.matches(".*\\d\\..*")) {
             return "A lamp is one word, its steps joined by _, each ms.rgb.radius or ms.off, later and later: 0.39f.3_83.28c.3_417.off";
         }
-        List<Prop.Def> needed = new ArrayList<>(Prop.copies(own));
-        if (beside != null) needed.addAll(Prop.copies(beside));
-        for (Prop.Def d : needed) {
-            if (com.hypixel.hytale.server.core.asset.type.model.config.ModelAsset.getAssetMap().getAsset(d.id()) == null) {
-                return "The pack's model " + d.id() + " is not loaded (the server log says why).";
-            }
+        if (com.hypixel.hytale.server.core.asset.type.model.config.ModelAsset.getAssetMap().getAsset(own.id()) == null) {
+            return "The pack's model " + own.id() + " is not loaded (the server log says why).";
         }
         Arena a = r.arena;
         Look look = RpgPlugin.get().look();
@@ -1053,17 +1121,13 @@ final class Checks {
             return "Could not bring in the two of " + target.role() + ".";
         }
         Vector3d mid = new Vector3d(near).add(far).mul(0.5).add(0, 0.9, 0);
-        Vector3d eye = new Vector3d(mid).add(a.rx * 8.2, 1.3, a.rz * 8.2);
-        // fitted as a fight fits it: to the creature's box at the scale the game gave it (one size, and the copy of
-        // the prop that hangs nearest its chest), and for the eye that sees it (this check's stands three blocks
-        // along the lane from each of the two: 20 degrees off)
+        // from above, as a fight's eye looks (since Dec 21; until then this check looked nearly level)
+        Vector3d eye = new Vector3d(mid).add(a.rx * 8.2, 8.2 * look.hit().slope(), a.rz * 8.2);
+        // fitted as a fight fits it: to the creature's box at the scale the game gave it, and for the eye that sees it
+        // (this check's stands three blocks along the lane from each of the two: 20 degrees off)
         Stage.Size box = target.box().scaled(Lineup.scale(r.store(), hit));
-        Prop.Def copy = Prop.level(own, box, special, look.hit());
-        Prop.Def def = tried != null ? copy.withLamp(tried) : words.contains("dark") ? copy.withLamp(List.of()) : copy;
+        Prop.Def def = tried != null ? own.withLamp(tried) : words.contains("dark") ? own.withLamp(List.of()) : own;
         Prop.Placed fit = Prop.place(def, a, near, box, true, special, eye, look.hit());
-        Stage.Size farBox = target.box().scaled(Lineup.scale(r.store(), other));
-        Prop.Def second = beside == null ? null : Prop.level(beside, farBox, special, look.hit());
-        Prop.Placed farFit = second == null ? null : Prop.place(second, a, far, farBox, true, special, eye, look.hit());
         Vector3d floor = fit.floor();
         BattleCamera cam = new BattleCamera(r.player);
         cam.lens((float) look.fov());
@@ -1072,8 +1136,9 @@ final class Checks {
         float yaw = fit.yaw();
         List<Prop.Standing> standing = new ArrayList<>();
         int rounds = 10;
+        double up = floor.y - near.y + def.chest() * fit.scale();
         log(17, "%s at a %s%s: scale %.2f, its middle %.2f up, stood %.2f blocks from its feet, turned %.0f degrees from square to the lane", def.id(), kind,
-                special ? " (as a special enemy)" : "", fit.scale(), def.chest() * fit.scale(),
+                special ? " (as a special enemy)" : "", fit.scale(), up,
                 Math.hypot(floor.x - near.x, floor.z - near.z), Math.toDegrees(Math.atan2(Math.sin(yaw - Prop.yaw(a)), Math.cos(yaw - Prop.yaw(a)))));
         for (int i = 0; i < rounds; i++) {
             int round = i + 1;
@@ -1090,18 +1155,9 @@ final class Checks {
                     if (old != null) particle(r, old, new Vector3d(far).add(0, 0.9, 0));
                     log(17, "%d: the prop %s (its clip %s; lamp %s) at the near one and %s at the far one, %d ms after the stand", round, def.id(),
                             atSpawn ? "on it when it was added" : "sent", def.lamp().isEmpty() ? "none" : def.lamp(),
-                            old != null ? "the particle system " + old : "the prop " + second.id(), System.currentTimeMillis() - now);
+                            old != null ? "the particle system " + old : "nothing", System.currentTimeMillis() - now);
                 };
                 standing.add(p);
-                if (second != null) {
-                    Prop.Standing q = Prop.stand(r.store(), second, farFit.floor(), farFit.yaw(), farFit.scale(), atSpawn, now);
-                    if (q == null) {
-                        log(17, "%d: the prop %s could NOT be stood", round, second.id());
-                    } else {
-                        r.spawned.add(q.ref);
-                        standing.add(q);
-                    }
-                }
             });
         }
         r.everyTick = () -> {
@@ -1109,13 +1165,10 @@ final class Checks {
             standing.removeIf(p -> !p.run(now));
         };
         String it = kind.equals("Wolf") ? "wolf" : "one";
-        String fitted = String.format("on a %s it is %s: scale %.2f, its middle %.2f up", kind, def.id(), fit.scale(), def.chest() * fit.scale());
-        if (second != null) {
-            ask(r, "at the " + it + " called new " + def.id() + " (" + fitted + "); at the " + it + " called old " + second.id() + ", as in a fight today. "
-                    + rounds + " times, three seconds apart. Which is the better of the two?");
-        } else if (trial != null) {
-            ask(r, "at the " + it + " called new " + trial[3] + " as a model of ours (" + fitted + "); at the " + it + " called old what a fight "
-                    + "played for that hit until 0.1.26 (the game's " + old + "). " + rounds + " times, three seconds apart. Does the new one read as "
+        String fitted = String.format("on a %s it is %s: scale %.2f, its middle %.2f up", kind, def.id(), fit.scale(), up);
+        if (trial != null) {
+            ask(r, "at the " + it + " called new " + trial[3] + " as a model of ours (" + fitted + "); at the " + it + " called old "
+                    + (old == null ? "nothing: a fight had no picture for it" : "what a fight played for it before (the game's " + old + ")") + ". " + rounds + " times, three seconds apart. Does the new one read as "
                     + trial[3] + ", and is it the better of the two?");
         } else {
             ask(r, "at the " + it + " called new the " + (bite ? "bite" : slash ? "claw swipe" : "ice impact") + " plays as a model of ours (its drawings on quads, "
@@ -1187,7 +1240,7 @@ final class Checks {
         cam.lens((float) look.fov());
         cam.shot(eye, mid, 1f);
         r.eye = eye;
-        Prop.Def copy = Prop.level(own, box, false, look.hit()).withLamp(List.of());
+        Prop.Def copy = own.withLamp(List.of());
         Prop.Placed fit = Prop.place(copy, a, feet, box, true, false, eye, look.hit());
         List<Prop.Standing> standing = new ArrayList<>();
         // a shove: the creature out along the lane and back, as MoveCue's knock-back {from the start, ms, how far}
@@ -1387,7 +1440,7 @@ final class Checks {
         cam.lens((float) look.fov());
         cam.shot(eye, mid, 1f);
         r.eye = eye;
-        Prop.Def copy = Prop.level(h.own(), box, false, look.hit()).withLamp(List.of());
+        Prop.Def copy = h.own().withLamp(List.of());
         Prop.Placed fit = Prop.place(copy, a, feet, box, true, false, eye, look.hit());
         List<Prop.Standing> standing = new ArrayList<>();
         long[] shoveAt = {-1};
@@ -1509,7 +1562,7 @@ final class Checks {
         cam.shot(eye, mid, 1f);
         r.eye = eye;
         r.home = home;
-        Prop.Def copy = Prop.level(h.own(), hero, false, look.hit()).withLamp(List.of());
+        Prop.Def copy = h.own().from(true).withLamp(List.of());        // struck by an enemy: from the picture's right
         Prop.Placed fit = Prop.place(copy, a, home, hero, false, false, eye, look.hit());
         List<Prop.Standing> standing = new ArrayList<>();
         double full = look.num("knockback", 0.55);
@@ -1778,6 +1831,8 @@ final class Checks {
             if (mine.size() == 4) return "A party is four at most.";
             UnitDef def;
             boolean isHero = true;
+            Heroes.Person who = look.heroes.named(name);        // one of the band may be asked for by name
+            if (who != null) name = who.cls();
             try {
                 def = data.hero(name);
             } catch (IllegalArgumentException e) {
@@ -1790,12 +1845,14 @@ final class Checks {
             }
             Ref<EntityStore> npc = null;
             Stage.Size box = Look.PERSON;
-            if (isHero && hero < 0) {
+            if (isHero && hero < 0 && who == null) {
                 hero = mine.size();
             } else {
                 Look.UnitLook l = isHero ? null : look.unit(name);
                 if (!isHero && l == null) return "clips.json has no look for " + name + ".";
-                npc = spawn(r, isHero ? look.standIn() : l.role(), wait, (float) yaw, name);
+                if (isHero && who == null) who = look.heroes.pick(name, 0);
+                npc = who == null ? null : spawn(r, who.look().role(), wait, (float) yaw, who.name());
+                if (npc == null) npc = spawn(r, isHero ? look.standIn(name) : l.role(), wait, (float) yaw, name);
                 if (npc == null) return "Could not bring in " + name + ".";
                 box = (isHero ? Look.PERSON : l.box()).scaled(Lineup.scale(store, npc));
             }
@@ -2089,7 +2146,8 @@ final class Checks {
                 + "world, not you alone; still: no camera throw); hero: your own character's body answering a hit, six ways; 19 where a click lands on the skill bar (a numbered move is to be clicked as well as pressed): click its nine cells; "
                 + "20 FragmentRPG's own key bindings (0.8.1): press the number keys, each twice, and every press the server sees is logged; "
                 + "21 <role> <clip> [clip ...]: a held creature of that role plays each of the game's clips named, 2.5 s apart, its name over it "
-                + "(a set of the model, as Threaten or HurtHeavy, or Set:Clip of an item set, as Skeleton_Bow:ShootCharging)";
+                + "(a set of the model, as Threaten or HurtHeavy, or Set:Clip of an item set, as Skeleton_Bow:ShootCharging); "
+                + "22 [a class | a name | band]: the band's people side by side, each beat of a fight in turn, its clip over their heads";
     }
 
     static void tell(PlayerRef p, String s) {

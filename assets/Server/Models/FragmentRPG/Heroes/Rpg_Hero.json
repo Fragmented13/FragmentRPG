@@ -1,0 +1,151 @@
+{
+  "Parent": "Player",
+  "AnimationSets": {
+    "HeroHeavy": {
+      "Animations": [
+        {
+          "Animation": "NPC/Undead/Skeleton/Animations/Damage/Hurt_Heavy.blockyanim",
+          "BlendingDuration": 0.1,
+          "Looping": false,
+          "SoundEventId": "SFX_Player_Hurt"
+        },
+        {
+          "Animation": "NPC/Undead/Skeleton/Animations/Damage/Hurt_Heavy2.blockyanim",
+          "BlendingDuration": 0.1,
+          "Looping": false,
+          "SoundEventId": "SFX_Player_Hurt"
+        }
+      ]
+    },
+    "HeroReel": {
+      "Animations": [
+        {
+          "Animation": "NPC/Undead/Skeleton/Animations/Damage/Hurt_Heavy3.blockyanim",
+          "BlendingDuration": 0.1,
+          "Looping": false,
+          "SoundEventId": "SFX_Player_Hurt"
+        },
+        {
+          "Animation": "NPC/Undead/Skeleton/Animations/Damage/Hurt_Heavy4.blockyanim",
+          "BlendingDuration": 0.1,
+          "Looping": false,
+          "SoundEventId": "SFX_Player_Hurt"
+        }
+      ]
+    },
+    "HeroFall": {
+      "Animations": [
+        {
+          "Animation": "Characters/Animations/Damage/Default/Death2.blockyanim",
+          "Looping": false,
+          "SoundEventId": "SFX_Player_Death"
+        }
+      ]
+    },
+    "HeroRise": {
+      "Animations": [
+        {
+          "Animation": "Characters/Animations/Default/Wake.blockyanim",
+          "Speed": 1.7,
+          "Looping": false
+        }
+      ]
+    },
+    "HeroKneel": {
+      "Animations": [
+        {
+          "Animation": "NPC/Intelligent/Trork/Animations/Flavor/Kneel.blockyanim",
+          "Looping": true
+        }
+      ]
+    },
+    "HeroLean": {
+      "Animations": [
+        {
+          "Animation": "NPC/Intelligent/Trork/Animations/Flavor/Kneel_Staff.blockyanim",
+          "Looping": true
+        }
+      ]
+    },
+    "HeroCheer": {
+      "Animations": [
+        {
+          "Animation": "NPC/Human/Animations/Cheer.blockyanim",
+          "Looping": true
+        }
+      ]
+    },
+    "HeroSalute": {
+      "Animations": [
+        {
+          "Animation": "Characters/Animations/Emote/Salute_Chest.blockyanim",
+          "Looping": false
+        }
+      ]
+    },
+    "HeroTriumph": {
+      "Animations": [
+        {
+          "Animation": "Characters/Animations/Poses/Strong.blockyanim",
+          "Looping": true
+        }
+      ]
+    },
+    "HeroShoulder": {
+      "Animations": [
+        {
+          "Animation": "Characters/Animations/Poses/BattleAxe.blockyanim",
+          "Looping": true
+        }
+      ]
+    },
+    "HeroSit": {
+      "Animations": [
+        {
+          "Animation": "NPC/Human/Animations/Sit Ground2.blockyanim",
+          "Looping": true
+        }
+      ]
+    },
+    "HeroSitWarm": {
+      "Animations": [
+        {
+          "Animation": "NPC/Human/Animations/Sit Ground4.blockyanim",
+          "Looping": true
+        }
+      ]
+    },
+    "HeroSitLong": {
+      "Animations": [
+        {
+          "Animation": "NPC/Human/Animations/Sit Ground.blockyanim",
+          "Looping": true
+        }
+      ]
+    },
+    "HeroTalk": {
+      "Animations": [
+        {
+          "Animation": "NPC/Human/Animations/Talk.blockyanim",
+          "Looping": true
+        },
+        {
+          "Animation": "NPC/Human/Animations/Talk2.blockyanim",
+          "Looping": true
+        },
+        {
+          "Animation": "NPC/Human/Animations/Talk3.blockyanim",
+          "Looping": true
+        }
+      ]
+    },
+    "HeroWatch": {
+      "Animations": [
+        {
+          "Animation": "NPC/Human/Animations/Watch.blockyanim",
+          "Looping": true
+        }
+      ]
+    }
+  }
+}

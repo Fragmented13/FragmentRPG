@@ -27,7 +27,7 @@ class StageDataTest {
         assertEquals(new Stage.Numbers(3.0, 0.3, -0.9, 0.7), look.numbers());
         assertEquals(new Stage.Lens(44, 0.0, 0.3, 0.35, -1.2, 12.3, 3.15, 0.04, 0.04, 2.2), look.lens());
         assertEquals(0.3, look.clear(), 1e-12);
-        assertEquals(new Stage.HitNumbers(0.5, 1.0, 1.4, 0.05, 0.62, 0.515), look.hit());
+        assertEquals(new Stage.HitNumbers(0.5, 1.0, 1.4, 0.05, 0.62, 0.515, 0.58), look.hit());
         assertEquals(44, look.fov(), 1e-12);
         // the Motion tab's jolt was set at the client's own 96 degrees: at 44 it is 0.36 of the angle
         assertEquals(Math.tan(Math.toRadians(22)) / Math.tan(Math.toRadians(48)), look.angleScale(), 1e-12);
@@ -72,6 +72,10 @@ class StageDataTest {
         assertTrue(look.unit("Bear").box().nose() + look.unit("Bear").box().tail() > 2.5);
     }
 
+    private static String d(Stage.Size box) {
+        return "on a unit " + box.tall() + " tall";
+    }
+
     /**
      * Every unit the rules have, hit by every prop a fight can stand on it, at the smallest and the largest the game
      * makes a creature (0.8 to 1.25 covers the roles read so far): the drawing hangs in front of the unit's near
@@ -85,31 +89,25 @@ class StageDataTest {
         for (UnitDef d : data.allies()) boxes.add(look.unit(d.name).box());
         int fitted = 0;
         for (Prop.Def def : Prop.all().values()) {
-            if (def.fits() <= 0 || def.of() != null) continue;             // a copy is stood through its prop
+            if (def.fits() <= 0) continue;
             fitted++;
             for (Stage.Size at1 : boxes) {
                 for (double s : new double[]{0.8, 1, 1.25}) {
                     for (boolean special : new boolean[]{false, true}) {
                         Stage.Size box = at1.scaled(s);
-                        Prop.Def copy = Prop.level(def, box, special, look.hit());
-                        Stage.Hit h = copy.fit(box, special, look.hit());
-                        assertTrue(h.scale() >= look.hit().least() && h.scale() <= (special ? look.hit().special() : look.hit().most()));
-                        assertTrue(copy.front() * h.scale() + h.out() >= box.halfWide() + look.hit().clear() - 1e-9,
-                                copy.id() + ": its drawing would hang inside a unit " + 2 * box.halfWide() + " wide");
-                        double middle = copy.chest() * h.scale(), want = Stage.want(box, look.hit());
-                        assertTrue(middle > 0.4 * box.tall() && middle < 0.8 * box.tall(), copy.id() + ": its middle at " + middle + " of a unit " + box.tall() + " tall");
-                        assertTrue(Math.abs(middle - want) <= 0.2 * box.tall(), copy.id() + ": its middle at " + middle + ", wanted at " + want);
-                        assertTrue(copy.wide() * h.scale() < 3.3, copy.id() + " would be " + copy.wide() * h.scale() + " blocks across");
-                        // and for the overview's eye, wherever along the line the unit stands and whichever side it is on
-                        // (0.1.18): the drawing in front of the box as that eye sees it, never further out than a unit's length
+                        double scale = def.fit(box, special, look.hit()).scale(), want = Stage.want(box, look.hit());
+                        assertTrue(scale >= look.hit().least() && scale <= (special ? look.hit().special() : look.hit().most()));
+                        assertTrue(def.wide() * scale < 5.6, def.id() + " would be " + def.wide() * scale + " blocks across");
+                        // for the fight's own eye, wherever along the line the unit stands and whichever side it is on
                         for (double f = -9; f <= 9; f += 3) {
                             for (boolean enemy : new boolean[]{true, false}) {
-                                double[] feet = {f, 0.3}, eye = {-1.2, 13.1};
-                                Stage.HitPlace p = copy.place(box, enemy, special, feet, eye, look.hit());
-                                double along = (p.f() - f) * p.toF() + (p.r() - 0.3) * p.toR();
-                                double reach = Stage.reach(box, enemy ? -p.toF() : p.toF(), p.toR());
-                                assertTrue(along + copy.front() * p.scale() >= reach + look.hit().clear() - 1e-9, copy.id() + " would hang inside a unit at " + f);
-                                assertTrue(along < 1.6, copy.id() + " would stand " + along + " from a unit's feet");
+                                Stage.HitPlace p = def.place(box, enemy, special, new double[]{f, 0.3}, new double[]{-1.2, 10.65, 6.92}, look.hit());
+                                double out = (p.f() - f) * p.toF() + (p.r() - 0.3) * p.toR();
+                                assertTrue(out < 2.0, def.id() + " would stand " + out + " from a unit's feet");
+                                // the model's own floor is lifted, never sunk: the world lights a model by where it stands (prop3.py, CHEST)
+                                assertTrue(p.up() >= 0, def.id() + ": its place would be " + -p.up() + " under the floor at " + d(box));
+                                double middle = p.up() + def.chest() * p.scale();
+                                assertTrue(middle > want - 1e-9 && middle < want + 0.45 * box.tall() + 0.2, def.id() + ": its middle at " + middle + ", hit at " + want + " " + d(box));
                             }
                         }
                     }

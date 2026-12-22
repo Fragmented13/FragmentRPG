@@ -36,7 +36,10 @@ final class LandCheck {
     static void start(RpgPlugin plugin) {
         plugin.getEventRegistry().register(AllWorldsLoadedEvent.class, e -> plugin.getTaskRegistry().schedule(() -> {
             CompletableFuture<Void> all = CompletableFuture.completedFuture(null);
-            for (String s : System.getProperty(ASK).split(",")) all = all.thenCompose(v -> one(s.split(":")));
+            for (String s : System.getProperty(ASK).split(",")) all = all.thenCompose(v -> one(s.split(":")).exceptionally(ex -> {      // the others are still looked at
+                say("FAILED %s: %s", s, ex);
+                return null;
+            }));
             all.whenComplete((v, ex) -> {
                 if (ex != null) {
                     say("FAILED %s", ex);
@@ -109,6 +112,11 @@ final class LandCheck {
                 last = y;
             }
         }
+        int near = 99, ends = 0;
+        for (RoadFinder.Leg l : t.legs) for (int[] q : l.way()) near = Math.min(near, t.map.brink(q[0], q[1]));
+        for (byte v : t.map.cover) if (v == LandMap.VOID) ends++;
+        say("where the land ends: %d columns with no ground, the road never nearer to them than %d%s; from the middle of the land's south side the road is %.0f away", ends, near, near == 99 ? " or more" : "",
+                r.corridor.away(t.map.x0 + t.map.w / 2.0, t.map.z0 + t.map.d));
         say("the road over the blocks: %d steps, %d over one block, %d with no ground, %d with something in the way%s", steps, high, off, stopped, where);
         for (int i = 0; i < t.stops.size(); i++) {
             LandMap.Spot s = t.stops.get(i);

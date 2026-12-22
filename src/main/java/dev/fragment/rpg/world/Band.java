@@ -77,7 +77,7 @@ final class Band {
                 else p.y = y;
                 u.pos.set(p);
                 u.seat.set(p);
-                if (!Battle.bringIn(store, u)) return false;
+                if (!Battle.bringInOr(o.look, store, u)) return false;
             }
             u.pos.set(p);
             members.add(u);

@@ -477,12 +477,15 @@ final class Battle {
         for (int i = 0; i < heroes.size(); i++) {
             Unit u = heroes.get(i);
             boolean me = i == mine;
-            Look.UnitLook l = me ? look.player : look.unit(u.name);
-            if (l == null && u.hero) l = look.standInLook(u.name);      // a hero the game has no model of: a stand-in for now (R3: by class)
+            // a hero no player plays is one of the band, picked by the run's seed; a class with nobody has the stand-in
+            Heroes.Person who = me || !u.hero ? null : look.heroes.pick(u.name, seed);
+            Look.UnitLook l = me ? look.player : who != null ? who.look() : look.unit(u.name);
+            if (l == null && u.hero) l = look.standInLook(u.name);
             if (l == null) return "clips.json has no look for " + u.name + ".";
             // each stands where the player does until the formation is worked out (lay): a creature's size is known
             // only once the game has spawned it
             BattleUnit bu = new BattleUnit(u, me, l, feet, (float) facing);
+            bu.person = who;
             if (me) bu.ref = ref;
             party.add(bu);
             byUnit.put(u, bu);
@@ -497,7 +500,7 @@ final class Battle {
         }
         for (BattleUnit u : all()) {
             if (u.player) continue;
-            if (!spawn(store, u)) return "Could not bring in " + u.unit.name + " (its role " + u.look.role() + " did not spawn).";
+            if (!bringInOr(look, store, u)) return "Could not bring in " + u.unit.name + " (its role " + u.look.role() + " did not spawn).";
         }
         lay(store);
         String seat = seated();
@@ -534,7 +537,7 @@ final class Battle {
                 BattleHud.partyRow(cmd, kit, i, party.size(), false, false, null, null, 0, null, false, look.pics());
                 continue;
             }
-            BattleHud.partyRow(cmd, kit, i, party.size(), true, false, u.unit.name, role(u.unit),
+            BattleHud.partyRow(cmd, kit, i, party.size(), true, false, u.shown(), u.calling(),
                     u.unit.level, face(u), u.unit.sig != null, look.pics());
             partyBars(cmd, i, u);
         }
@@ -558,7 +561,7 @@ final class Battle {
         List<Unit> rulesParty = new ArrayList<>(), rulesFoes = new ArrayList<>();
         for (BattleUnit u : party) rulesParty.add(u.unit);
         for (BattleUnit u : foes) rulesFoes.add(u.unit);
-        stage = new StagePlayer(k, actions, options);
+        stage = new StagePlayer(k, actions, clips(), options);
         fight = new Fight(k, data, rulesParty, rulesFoes, new Rng(seed), supplies, new Tee());
         if (Unit.BRUTE.equals(against)) rulesFoes.get(0).burstDue = true;       // his first showing is the Burst
         stage.watch(fight.party, fight.foes);
@@ -568,6 +571,13 @@ final class Battle {
         fight.advance();
         play(stage.take(), System.currentTimeMillis() + 500);
         return null;
+    }
+
+    /** The clips of a fight: the band's own, and the bare hands' for the hero the player's character is. */
+    private dev.fragment.rpg.stage.Clips clips() {
+        dev.fragment.rpg.stage.Clips all = dev.fragment.rpg.stage.Clips.defaults();
+        for (BattleUnit u : party) if (u.player && u.unit.hero) return all.barehanded(u.unit.def.name);
+        return all;
     }
 
     /** The fight's listener: the stage player, and the round's order kept for the turn strip. */
@@ -1082,9 +1092,23 @@ final class Battle {
 
     /** One of the party as a body to be: how it looks, the player's own character or somebody else; null for a unit nobody can stand for. */
     static BattleUnit member(Look look, Unit u, boolean me, long seed, Vector3d at, float yaw) {
-        Look.UnitLook l = me ? look.player : look.unit(u.name);
+        Heroes.Person who = me || !u.hero ? null : look.heroes.pick(u.name, seed);
+        Look.UnitLook l = me ? look.player : who != null ? who.look() : look.unit(u.name);
         if (l == null && u.hero) l = look.standInLook(u.name);
-        return l == null ? null : new BattleUnit(u, me, l, at, yaw);
+        if (l == null) return null;
+        BattleUnit b = new BattleUnit(u, me, l, at, yaw);
+        b.person = who;
+        return b;
+    }
+
+    /** One of the party comes in as whoever it is, or as the stage's stand-in where that person cannot. */
+    static boolean bringInOr(Look look, Store<EntityStore> store, BattleUnit u) {
+        if (bringIn(store, u)) return true;
+        if (u.person == null) return false;
+        Quiet.note("the hero " + u.person.name() + " could not be brought in (role " + u.look.role() + "): a stand-in takes the seat");
+        u.person = null;
+        u.look = look.standInLook(u.unit.name);
+        return bringIn(store, u);
     }
 
     /** Spawns a unit's NPC at its seat and holds it: no AI, no saving, and health the shown numbers cannot use up. */
@@ -1111,6 +1135,21 @@ final class Battle {
         Nameplate plate = store.ensureAndGetComponent(ref, Nameplate.getComponentType());
         plate.setText(u.plate());
         return true;
+    }
+
+    /** The fight is won: the band's people who stand show it, one after another, until the fight lets go of them. */
+    private void rejoice(long now) {
+        int i = 0;
+        for (BattleUnit u : party) {
+            Look.Clip clip = u.person == null ? null : u.look.clips().get("victory");
+            if (clip == null) continue;
+            long at = now + 200 + 180L * i++;
+            runners.add(t -> {
+                if (t < at) return true;
+                if (u.live() && !u.down && u.unit.hp > 0) ClipCue.play(store(), u.ref, clip);
+                return false;
+            });
+        }
     }
 
     /**
@@ -1382,6 +1421,7 @@ final class Battle {
             state = State.ENDING;
             endAt = now + 2600;
             boolean won = fight.result.win;
+            if (won) rejoice(now);
             player.sendMessage(Message.raw(won ? "The fight is won." : "The fight is lost.").color(won ? "#9fe39a" : "#ff8a7a"));
             plugin.info("fight %s for %s: %s in %d rounds, %d segments, %d s", Long.toHexString(startedAt), player.getUsername(),
                     won ? "won" : "lost", fight.result.rounds, segments, (now - startedAt) / 1000);
@@ -1675,7 +1715,7 @@ final class Battle {
         keyed = false;
         raised = null;
         raisedBy = null;
-        stage = new StagePlayer(k, actions, options);
+        stage = new StagePlayer(k, actions, clips(), options);
         fight = foot != null ? foot.journey.fight(new Tee()) : road.enter(new Tee());
         if (road != null) for (String line : road.news()) say(line);           // a trap, a shrine, the Dungeon's dice spent here
         rebind(store, now);
@@ -1818,6 +1858,7 @@ final class Battle {
         }
         runners.clear();
         Tempo.client(player, 1f);
+        for (BattleUnit u : party) if (u.person != null && u.live() && !u.down) settle(store, u.ref);      // the cheer is over
         for (BattleUnit u : foes) {
             if (u.live()) {
                 try {
@@ -1884,6 +1925,7 @@ final class Battle {
                 nu.place = old.place;
                 nu.down = old.down;
                 nu.clipped = old.clipped;
+                nu.person = old.person;
                 party.set(i, nu);
                 byUnit.remove(old.unit);
                 byUnit.put(u, nu);
@@ -1915,17 +1957,11 @@ final class Battle {
     }
 
     /** Every party row as it stands: who, the level, health, mana, the Signature's charge and what is on it. */
-    /** A plate's second word: a hero's style once it has one (a quick pass, Dec 13), else Hero or Ally. */
-    static String role(Unit u) {
-        if (u.style != null) return u.style.label;
-        return u.def.seat == UnitDef.Seat.HERO ? "Hero" : "Ally";
-    }
-
     void drawParty(UICommandBuilder cmd) {
         for (int i = 0; i < BattleHud.PARTY_ROWS; i++) {
             BattleUnit u = i < party.size() ? party.get(i) : null;
             if (u == null) continue;
-            BattleHud.partyRow(cmd, kit, i, party.size(), true, false, u.unit.name, role(u.unit),
+            BattleHud.partyRow(cmd, kit, i, party.size(), true, false, u.shown(), u.calling(),
                     u.unit.level, face(u), u.unit.sig != null, look.pics());
             partyBars(cmd, i, u);
         }
