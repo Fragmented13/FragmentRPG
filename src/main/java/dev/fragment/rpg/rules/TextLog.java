@@ -199,8 +199,9 @@ public final class TextLog implements FightLog {
 
     @Override
     public void held(Roll roll, Roll.Reading r, boolean cowers) {
-        out.accept("  " + roll.actor.name + " " + roll.skill.label() + " " + r.target.name + ": rolls " + roll.diceText() + ", needs " + r.need() + ": "
-                + (cowers ? "it cowers" : "it stands"));
+        String dice = roll.skill.grown() ? roll.diceText().replace("flips a " + roll.flipped, "flipped") : roll.diceText();       // (GROWTH) the model's own words
+        out.accept("  " + roll.actor.name + " " + roll.skill.label() + " " + r.target.name + ": rolls " + dice + ", needs " + r.need() + ": "
+                + (cowers ? "it cowers" : roll.skill.grown() && r.degree >= Dice.HIT ? "dazzled" : "it stands"));
     }
 
     @Override
@@ -250,12 +251,12 @@ public final class TextLog implements FightLog {
 
     @Override
     public void shield(Unit member, Skill skill, Unit target) {
-        out.accept("  " + member.name + " " + skill.name + " on " + target.name);
+        out.accept("  " + member.name + " " + skill.label() + " on " + target.name);
     }
 
     @Override
     public void used(Unit unit, Skill skill) {
-        out.accept("  " + unit.name + " " + skill.name);
+        out.accept("  " + unit.name + " " + skill.label());
     }
 
     @Override

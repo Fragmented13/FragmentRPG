@@ -228,7 +228,7 @@ final class Throws {
         if (s.ground != null) leaveGround(u, s, rank, f);
         if (s.then != null) f.todo.add(() -> then(u, s, f));
         if (s.leaves != null) Band.leave(u, s, f);
-        if (s.stance != null) takeStance(u, s, f);
+        if (s.stance != null) takeStance(u, s, null, f);
         if (s.shock != 0 && Bodies.any(u.opp)) aftershock(u, s, place, f);
     }
 
@@ -531,7 +531,7 @@ final class Throws {
         roll(u, x, live, 1.0, new Cast(u, x, true), f, 0);
     }
 
-    private static int kept(int[] ds, int mode) {
+    static int kept(int[] ds, int mode) {
         return ds.length < 2 ? ds[0] : mode > 0 ? Math.max(ds[0], ds[1]) : Math.min(ds[0], ds[1]);
     }
 
@@ -604,7 +604,7 @@ final class Throws {
         double most = 0;
         for (Unit e : pool) {
             int d = degree(f, u, e, s, th.n);
-            double v = Worth.attack(f, u, e, s, true);
+            double v = Worth.attack(f.k, u, e, s, true);
             if (t == null || d > deg || (d == deg && (v > most || (v == most && e.slot < t.slot)))) {
                 t = e;
                 deg = d;
@@ -659,13 +659,14 @@ final class Throws {
         return th;
     }
 
-    /** A stance of the band, or of the caster, begins; the same one laid again starts over. */
-    static Thing takeStance(Unit u, Move s, Field f) {
+    /** A stance of the band, or of the caster, begins; the same one laid again starts over. rank: the rank it is about (a veil's), or null. */
+    static void takeStance(Unit u, Move s, UnitDef.Rank rank, Field f) {
         for (Thing th : Field.things(u.team, Thing.Kind.STANCE)) if (th.stance == s.stance) f.ends(th, 0);
         Thing th = new Thing(Thing.Kind.STANCE, u, s.stanceT != 0 ? s.stanceT : s.turns, s.label());
         th.stance = s.stance;
         th.x = s.stanceX;
+        th.rank = rank;
         f.lay(u, th);
-        return th;
+        f.tell(What.LAID, u, th.src).thing(th).rank(rank).n(th.turns).quiet();
     }
 }

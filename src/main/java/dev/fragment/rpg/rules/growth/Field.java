@@ -31,6 +31,8 @@ public final class Field {
     final FightLog log;
     /** Whoever decides for the party. */
     Asks asks;
+    /** The fight's loop, which gives a member an action out of its turn. */
+    Rounds rounds;
     /** Growth's tallies by name, for the measuring tools and the tests (the model's res.g). */
     public final Map<String, Integer> tally = new java.util.TreeMap<>();
 
@@ -78,6 +80,16 @@ public final class Field {
     /** What is nobody's card's. */
     Grew.Note say(Grew.What what) {
         return new Grew.Note(this, what, null, null);
+    }
+
+    /** A line of a card's or a form's for the log alone. */
+    void note(Unit by, String src, String text) {
+        tell(Grew.What.NOTE, by, src).say(text);
+    }
+
+    /** ... a line that is nobody's, as it stands. */
+    void note(String line) {
+        say(Grew.What.NOTE).line(line);
     }
 
     /** The move in hand is whole: what waited for that happens now, in the order it was asked for; what that asks for comes after. */

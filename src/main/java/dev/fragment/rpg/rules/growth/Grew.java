@@ -228,7 +228,11 @@ public record Grew(What what, Unit by, String src, Unit on, Unit other, Thing th
         /** A held body stands in the way of the blow. on: that body; other: who holds it. */
         IN_THE_WAY,
         /** An enemy that was called out strikes at once at the hero; its roll follows. on; other: the hero. */
-        COMES_AT
+        COMES_AT,
+
+        // ---- the log's own
+        /** A line for the log alone; there is nothing to show. */
+        NOTE
     }
 
     /** An event being written: its fields, then {@link #say}, {@link #line} or {@link #quiet} sends it. */
