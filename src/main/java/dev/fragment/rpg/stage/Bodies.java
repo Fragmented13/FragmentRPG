@@ -22,6 +22,9 @@ import java.util.Set;
  * clip is over. This class writes those cues: it reads a segment's cues in order, unit by unit, keeps what each body is
  * doing from one segment to the next, and adds CLIP told, broken, guard, chant or cower where a pose begins or comes back,
  * rise or ease where it ends. A unit with no looping clip for a pose has none, and nothing is written for it.
+ *
+ * <p>One that would stand as its neighbour does is given a stance of its own ({@link #stand}): the weakest of its poses, held
+ * whenever its words mean none, but for the time its legs carry it somewhere.
  */
 final class Bodies {
     /** A word on a plate and the pose it means (the clip role that holds it), the strongest first. A word may go on ("winds up 3"). */
@@ -56,9 +59,13 @@ final class Bodies {
         int born = Integer.MIN_VALUE / 2;
     }
 
+    /** The pose of one that has a stance of its own and nothing on its plate. */
+    static final String STAND = "stand";
+
     private final Clips clips;
     private final int fresh;
     private final Map<Unit, Body> bodies = new IdentityHashMap<>();
+    private final Map<Unit, String> stands = new IdentityHashMap<>();
 
     /** fresh: how long after a unit came in its first clip may play, ms. */
     Bodies(Clips clips, int fresh) {
@@ -69,11 +76,53 @@ final class Bodies {
     /** The units of a fight that is just stood up. */
     void begin(List<Unit> units) {
         bodies.clear();
+        stands.clear();
         for (Unit u : units) of(u).born = 0;
+    }
+
+    /** This one stands in a loop of its own from now on, and not as what it holds has it stand; before the fight's first segment. */
+    void stand(Unit u, String loop) {
+        Clips.Clip c = clips.named(u, loop);
+        if (!c.loops()) return;                                     // it would fall out of it: better it stands as it did
+        stands.put(u, loop);
+        Body b = of(u);
+        b.pose = STAND;
+        b.due = b.born + fresh;
+    }
+
+    /** The loop this one stands in when nothing is on its plate and it does nothing; null where it stands as what it holds has it stand, or holds a pose now. */
+    String stance(Unit u) {
+        return STAND.equals(of(u).pose) ? stands.get(u) : null;
+    }
+
+    /**
+     * Does this one stand and do nothing, so many ms after the last segment was over: no clip still plays, nothing on its plate
+     * is held? It may look about it then (Idles).
+     */
+    boolean rests(Unit u, long since) {
+        Body b = of(u);
+        return !b.down && (b.pose == null || b.pose.equals(STAND)) && (b.loop == null || b.loop.equals(stands.get(u))) && since >= b.busy;
+    }
+
+    /**
+     * The loop this one is to take its stance in now, so many ms after the last segment was over; null if it stands in it, or has
+     * none, or still does something else. Asked while the player thinks: told once, it counts as taken up.
+     */
+    String takesUp(Unit u, long since) {
+        Body b = of(u);
+        if (b.down || b.due < 0 || since < b.due || !STAND.equals(b.pose)) return null;
+        b.due = -1;
+        b.loop = stands.get(u);
+        return b.loop;
     }
 
     private Body of(Unit u) {
         return bodies.computeIfAbsent(u, x -> new Body());
+    }
+
+    /** The clip that holds a pose. */
+    private Clips.Clip holds(Unit u, String pose) {
+        return pose.equals(STAND) ? clips.named(u, stands.get(u)) : clips.of(u, pose, null, 0);
     }
 
     /** The role of the pose these words mean for this unit; null if they mean none or it has no looping clip for it. */
@@ -88,6 +137,12 @@ final class Bodies {
         return null;
     }
 
+    /** The pose it is in with these words: the one they mean, else its own stance, else null. */
+    private String now(Unit u, Set<String> words) {
+        String p = pose(u, words);
+        return p != null ? p : stands.containsKey(u) ? STAND : null;
+    }
+
     /** A segment's cues, in order, with the poses' own cues among them. length: how long the segment is without them. */
     List<Cue> pass(List<Cue> cues, int length) {
         List<Cue> more = new ArrayList<>();
@@ -98,6 +153,7 @@ final class Bodies {
             switch (c.kind) {
                 case MOVE -> {
                     if (c.what.equals("arrive")) b.born = c.at;
+                    if (STAND.equals(b.pose) && (c.what.equals("dash") || c.what.equals("home"))) walks(c, b, more);
                 }
                 case CLIP -> clip(c, b, more);
                 case PLATE -> {
@@ -117,6 +173,10 @@ final class Bodies {
         for (Map.Entry<Unit, Body> e : bodies.entrySet()) {        // what is still due plays out
             Body b = e.getValue();
             if (b.changed >= 0) words(e.getKey(), b, b.changed, more);
+            if (b.due > length && STAND.equals(b.pose)) {           // nobody waits for a stance: it is taken up while the player thinks
+                b.leave = -1;
+                continue;
+            }
             if (b.due >= 0) {
                 end = Math.max(end, b.due);
                 play(e.getKey(), b, b.due, more);
@@ -128,6 +188,7 @@ final class Bodies {
             b.leave = -1;
         }
         for (Body b : bodies.values()) {                            // the next segment starts at its own 0
+            if (b.due >= 0) b.due = Math.max(0, b.due - end);
             b.busy = Math.max(b.busy - end, Integer.MIN_VALUE / 2);
             b.born = Math.max(b.born - end, Integer.MIN_VALUE / 2);
         }
@@ -163,10 +224,21 @@ final class Bodies {
         if (k.loops() && !held && b.due < 0) b.leave = b.busy;
     }
 
+    /** One in its own stance is carried somewhere by its legs: it lets go of the stance and takes it up again where it arrives. */
+    private void walks(Cue c, Body b, List<Cue> more) {
+        if (b.due >= 0 && b.due <= c.at - FLICKER) play(c.unit, b, b.due, more);
+        if (stands.get(c.unit).equals(b.loop)) {
+            more.add(cue(c.at, "run", c.unit, ""));
+            b.loop = null;
+        }
+        b.busy = Math.max(b.busy, c.at + c.lasts);
+        b.due = b.busy;
+    }
+
     /** The words on its plate changed: a pose begins, another takes its place, or it ends. */
     private void words(Unit u, Body b, int at, List<Cue> more) {
         b.changed = -1;
-        String now = pose(u, b.words), was = b.pose;
+        String now = now(u, b.words), was = b.pose;
         boolean again = b.next;
         b.next = false;
         if (Objects.equals(now, was) && !again) return;
@@ -188,12 +260,12 @@ final class Bodies {
 
     /** Is the pose its words mean the clip it is already in? */
     private boolean held(Unit u, Body b) {
-        Clips.Clip c = clips.of(u, b.pose, null, 0);
+        Clips.Clip c = holds(u, b.pose);
         return c != null && c.name().equals(b.loop);
     }
 
     private void play(Unit u, Body b, int at, List<Cue> more) {
-        Clips.Clip c = clips.of(u, b.pose, null, 0);
+        Clips.Clip c = holds(u, b.pose);
         b.due = -1;
         more.add(cue(at, b.pose, u, c.name()));
         b.loop = c.name();

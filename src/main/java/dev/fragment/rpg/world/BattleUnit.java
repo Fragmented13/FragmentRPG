@@ -91,12 +91,8 @@ final class BattleUnit {
 
     /** What it is called where the player reads it: a hero of the band by their own name, everyone else by the rules'. */
     String shown() {
-        String name = person != null ? person.name() : unit.name;
-        return epithet == null ? name : name + ", " + epithet;
+        return person != null ? person.name() : unit.name;
     }
-
-    /** What stands after its name from a scene on (moments.json stays: a boss in its second wind); null for nothing. */
-    String epithet;
 
     /** What stands beside its name on its row: its style once it has one; one of the band's class; else Hero or Ally. */
     String calling() {

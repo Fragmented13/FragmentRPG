@@ -157,6 +157,11 @@ final class Hands {
         }
     }
 
+    /** The idle one of ours has whoever holds it stand in: its set (PlayerAnimationsId) is the word after our own, Rpg_Hand_Staff_Flame's is Staff. */
+    static String idle(String item) {
+        return item.substring(OURS.length()).split("_")[0] + ":Idle";
+    }
+
     /** The weapon and the off hand's thing of a class (heroes.json hands), or null for bare hands. */
     static List<String> of(Heroes band, String cls) {
         return band.hands.get(cls);

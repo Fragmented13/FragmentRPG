@@ -39,7 +39,7 @@
   "Rpg_Shield_Daisy": {"model": "DaisyShield", "like": "Template_Weapon_Shield", "name": "Nell's shield"}
  },
 
- "clipsAbout": "By role, as clips.json has them: a plain name is a set of the hero's own model (the player's, or one added above), Set:Clip a clip of an item animation set. A list is taken in turn. Under 'moves' a move's own clips come before the class's. The clips were chosen by eye from strips of each on the dressed body, drawn from the fight camera's side; their lengths and moments of contact are clip_times.json's and are not repeated here. The player's own character, whose hand is empty in a fight, plays clips.json's clips for its class instead (stage.Clips.barehanded). Roles beyond a fight's: victory (the fight is won), low (on one knee, below a quarter of its health), sit, talk, watch and lie for a camp.",
+ "clipsAbout": "By role, as clips.json has them: a plain name is a set of the hero's own model (the player's, or one added above), Set:Clip a clip of an item animation set. A list is taken in turn. Under 'moves' a move's own clips come before the class's. The clips were chosen by eye from strips of each on the dressed body, drawn from the fight camera's side; their lengths and moments of contact are clip_times.json's and are not repeated here. The player's own character, whose hand is empty in a fight, plays clips.json's clips for its class instead (stage.Clips.barehanded). Roles beyond a fight's: victory (the fight is won), low (on one knee, below a quarter of its health), sit, talk, watch and lie for a camp. ready: how they meet a fight's first moment and a boss's blow at the ground before them. stand: how one stands who would else stand as another of the band does (two with a staff: stage/Idles), first choice first. stir: what one does now and then while the player thinks.",
 
  "heroes": {
 
@@ -48,7 +48,8 @@
    "clips": {"idle": "Staff:Idle", "windup": "Battleaxe:CastLeftCharging", "attack": "Staff:SwingLeft", "cast": "Staff:CastSummonCharging", "release": "Staff:CastSummonCharged",
              "hurt": ["Rpg_Band:Hurt1", "Rpg_Band:Hurt2", "Rpg_Band:Hurt3", "Rpg_Band:Hurt4"], "hurt-burn": "HurtBurn", "hurt-heavy": "HeroHeavy", "hurt-guard": "Hurt", "hurt-told": "HeroReel", "break": "HeroReel", "dazed": "HeroHeavy",
              "guard": "Spear:Guard", "drink": "Default:Guard", "down": "HeroFall", "lie": "Sleep", "up": "HeroRise",
-             "victory": "Battleaxe:CastLeftCharging", "low": "HeroLean", "sit": "HeroSitWarm", "talk": "HeroTalk", "watch": "HeroWatch"},
+             "victory": "Battleaxe:CastLeftCharging", "low": "HeroLean", "sit": "HeroSitWarm", "talk": "HeroTalk", "watch": "HeroWatch",
+             "ready": "Staff:CastSummonCharging", "stand": ["Longsword:Idle", "Spear:Idle"], "stir": ["HeroTalk", "HeroWatch"]},
    "moves": {"Strike":      {"cast": "Battleaxe:CastLeftCharging", "release": "Battleaxe:CastLeftCharged"},
              "Fireball":    {"cast": "Battleaxe:CastLeftCharging", "release": "Battleaxe:CastLeftCharged"},
              "Earth Armor": {"cast": "Sword:CastEnchant"}},
@@ -71,7 +72,8 @@
    "clips": {"idle": "Battleaxe:Idle", "windup": "Battleaxe:DownstrikeCharging", "attack": ["Battleaxe:SwingLeft", "Battleaxe:SwingRight"], "cast": "Battleaxe:CastLeftCharging", "release": "Sword:CastEnrage",
              "hurt": ["Rpg_Band:Hurt1", "Rpg_Band:Hurt2", "Rpg_Band:Hurt3", "Rpg_Band:Hurt4"], "hurt-burn": "HurtBurn", "hurt-heavy": "HeroHeavy", "hurt-guard": "Hurt", "hurt-told": "HeroReel", "break": "HeroReel", "dazed": "HeroHeavy",
              "guard": "Battleaxe:Guard", "drink": "Default:Guard", "down": "HeroFall", "lie": "Sleep", "up": "HeroRise",
-             "victory": "HeroShoulder", "low": "HeroLean", "sit": "HeroSitLong", "talk": "HeroTalk", "watch": "HeroWatch"},
+             "victory": "HeroShoulder", "low": "HeroLean", "sit": "HeroSitLong", "talk": "HeroTalk", "watch": "HeroWatch",
+             "ready": "Battleaxe:DownstrikeCharging", "stir": ["HeroShoulder", "HeroTalk"]},
    "moves": {"Heavy Blow": {"attack": "Battleaxe:SwingDown"},
              "Cleave":     {"attack": "Battleaxe:Whirlwind"},
              "Shatter":    {"attack": "Battleaxe:SwingDownRight"},
@@ -94,7 +96,8 @@
    "clips": {"idle": "Staff:Idle", "windup": "Battleaxe:CastLeftCharging", "attack": "Staff:SwingLeft", "cast": "Battleaxe:CastLeftCharging", "release": "Staff:CastSummonCharged",
              "hurt": ["Rpg_Band:Hurt1", "Rpg_Band:Hurt2", "Rpg_Band:Hurt3", "Rpg_Band:Hurt4"], "hurt-burn": "HurtBurn", "hurt-heavy": "HeroHeavy", "hurt-guard": "Hurt", "hurt-told": "HeroReel", "break": "HeroReel", "dazed": "HeroHeavy",
              "guard": "Spear:Guard", "drink": "Default:Guard", "down": "HeroFall", "lie": "Sleep", "up": "HeroRise",
-             "victory": "HeroSalute", "low": "HeroLean", "sit": "HeroSit", "talk": "HeroTalk", "watch": "HeroWatch"},
+             "victory": "HeroSalute", "low": "HeroLean", "sit": "HeroSit", "talk": "HeroTalk", "watch": "HeroWatch",
+             "ready": "Battleaxe:CastLeftCharging", "stand": ["Longsword:Idle", "Spear:Idle"], "stir": ["HeroSalute", "HeroTalk"]},
    "moves": {"Strike":    {"release": "Battleaxe:CastLeftCharged"},
              "Smite":     {"release": "Battleaxe:CastLeftCharged"},
              "Ward":      {"cast": "Sword:CastEnchant"},
@@ -118,7 +121,8 @@
    "clips": {"idle": "Sword:Idle", "windup": "Shield:Guard", "attack": "Sword:SwingDownStrong", "cast": "Shield:Guard", "release": "Sword:CastEnrage",
              "hurt": ["Rpg_Band:Hurt1", "Rpg_Band:Hurt2", "Rpg_Band:Hurt3", "Rpg_Band:Hurt4"], "hurt-burn": "HurtBurn", "hurt-heavy": "HeroHeavy", "hurt-guard": "Shield:GuardHurt", "hurt-told": "HeroReel", "break": "HeroReel", "dazed": "HeroHeavy",
              "guard": "Shield:Guard", "drink": "Default:Guard", "down": "HeroFall", "lie": "Sleep", "up": "HeroRise",
-             "victory": "HeroTriumph", "low": "HeroKneel", "sit": "HeroSit", "talk": "HeroTalk", "watch": "HeroWatch"},
+             "victory": "HeroTriumph", "low": "HeroKneel", "sit": "HeroSit", "talk": "HeroTalk", "watch": "HeroWatch",
+             "ready": "Shield:Guard", "stir": ["Sword:CastEnchant", "HeroTalk"]},
    "moves": {"Shield Bash":   {"attack": "Shield:GuardBash"},
              "Slam":          {"windup": "Sword:SwingLeftCharging", "attack": "Sword:SwingDownStrong"},
              "Bulwark":       {"release": "Shield:GuardBash"},
@@ -141,7 +145,8 @@
    "clips": {"idle": "Bow:Idle", "windup": "Bow:Guard", "attack": "Bow:GuardBash", "cast": "Bow:ShootCharging", "release": "Bow:ShootCharged",
              "hurt": ["Rpg_Band:Hurt1", "Rpg_Band:Hurt2", "Rpg_Band:Hurt3", "Rpg_Band:Hurt4"], "hurt-burn": "HurtBurn", "hurt-heavy": "HeroHeavy", "hurt-guard": "Hurt", "hurt-told": "HeroReel", "break": "HeroReel", "dazed": "HeroHeavy",
              "guard": "Bow:Guard", "drink": "Default:Guard", "down": "HeroFall", "lie": "Sleep", "up": "HeroRise",
-             "victory": "HeroCheer", "low": "HeroKneel", "sit": "HeroSit", "talk": "HeroTalk", "watch": "HeroWatch"},
+             "victory": "HeroCheer", "low": "HeroKneel", "sit": "HeroSit", "talk": "HeroTalk", "watch": "HeroWatch",
+             "ready": "Bow:ShootCharging", "stir": ["HeroWatch", "HeroTalk"]},
    "sounds": {"hurt": "SFX_Player_Hurt", "down": "SFX_Player_Death"},
    "people": [
     {"name": "Kit", "pronoun": "she", "age": 23, "scale": 0.99, "words": "long fair hair under a green hat with an orange feather, green eyes, an orange shawl and cape over leaf green, a quiver, a short bow",

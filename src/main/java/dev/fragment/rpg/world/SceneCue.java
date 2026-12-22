@@ -1,19 +1,30 @@
 package dev.fragment.rpg.world;
 
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.protocol.packets.interface_.EventTitleStyle;
 import com.hypixel.hytale.server.core.Message;
-import com.hypixel.hytale.server.core.modules.time.WorldTimeResource;
+import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.util.EventTitleUtil;
 import dev.fragment.rpg.stage.Cue;
+import dev.fragment.rpg.stage.Grounds;
+import dev.fragment.rpg.stage.Held;
 import dev.fragment.rpg.stage.Moments;
+import dev.fragment.rpg.stage.Shots;
 import dev.fragment.rpg.stage.Stage;
 import org.joml.Vector3d;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * SCENE cues: what the moments round a fight do besides clips and sounds (rpg/moments.json): the player's sky runs to an
- * hour, the camera stands under a boss's chin or goes round the band, the boss's name stands on the screen in the game's own
- * title, time runs slowly, the fight's panels make room. All of it is the player's alone, and all of it is put back: by the
- * scene's own last beats, by {@link #cut} when a click ends it early, by the fight's end.
+ * hour, the camera stands under a boss's chin, behind a shoulder or goes round the band, the boss walks to its seat and the
+ * ground breaks where it treads, its name stands on the screen in the game's own title, time runs slowly, the fight's panels
+ * make room. All of it is the player's alone, and all of it is given back: by the scene's own last beats; by the fight's own
+ * clock when one of those was lost ({@link #due}); by {@link #cut} when a click ends the scene early; by {@link #leave} when the
+ * player goes, dies or the plugin stops. What is out is kept by stage.Held, which has no game in it and is tested.
  */
 final class SceneCue {
     private SceneCue() { }
@@ -21,87 +32,151 @@ final class SceneCue {
     static void play(Battle b, Cue c, long now) {
         BattleUnit u = b.of(c.unit);
         switch (c.what) {
-            case "light" -> b.runners.add(new Sky(b, c.to, now, c.lasts));
+            case "light" -> b.runners.add(new Sky(b, Moments.hour(c.to, b.hourNow()), now, c.lasts));
             case "light-back" -> b.runners.add(new Sky(b, Double.NaN, now, c.lasts));
             case "panels" -> panels(b, c.to > 0);
-            case "shot" -> {
-                Moments.Shot s = Moments.defaults().shot(c.text);
-                if (u == null || s == null || b.arena == null) return;
-                Vector3d[] shot = at(b, u, s);
-                b.camera.shot(shot[0], shot[1], (float) c.to);
-            }
-            case "creep" -> {           // on toward what it looks at, two fifths of the way, as slowly as the scene says
+            case "shot" -> shot(b, u, b.of(c.other), c.text, (float) c.to);
+            case "creep" -> {
                 Vector3d eye = b.camera.eye(), at = b.camera.at();
-                if (eye != null && at != null) b.camera.shot(eye.lerp(at, 0.4), at, (float) c.to);
+                if (eye != null && at != null) b.camera.shot(eye.lerp(at, c.from), at, (float) c.to);
             }
             case "overview" -> CameraCue.overview(b, (float) c.to);
-            case "title" -> {
-                if (u != null) b.meets(u);
-                if (u != null) EventTitleUtil.showEventTitleToPlayer(b.player, Message.raw(u.shown()), c.text == null ? null : Message.raw(c.text), true, null, c.lasts / 1000f, 0.25f, 0.5f);
-            }
-            case "ground" -> {
-                if (u != null) EffectCue.particle(b, c.text, new Vector3d(u.pos).add(0, 0.05, 0), 0f);
-            }
-            case "slow" -> b.runners.add(new Slow(b, (float) c.to, now + c.lasts));
             case "orbit" -> b.runners.add(new Orbit(b, c.to, now, c.lasts));
-            case "stays" -> {
-                if (u == null) return;
-                u.epithet = c.text;
-                UICommandBuilder cmd = new UICommandBuilder();
-                b.drawFoes(cmd);
-                b.hud.send(cmd);
+            case "title" -> {                                       // the coming in is counted into its time, so that it is gone when Held says
+                if (u != null) EventTitleUtil.showEventTitleToPlayer(b.player, Message.raw(u.shown()), c.text == null ? null : Message.raw(c.text), EventTitleStyle.Major, null,
+                        Math.max(0, c.lasts - Held.TITLE_IN) / 1000f, Held.TITLE_IN / 1000f, Held.TITLE_OUT / 1000f);
             }
+            case "step" -> {
+                if (u == null || b.arena == null || c.text == null) return;
+                double[] at = b.arena.lane(u.pos);
+                b.ground().lay(Moments.OURS + "step" + (int) c.to, c.text, new Grounds.Place(at[0], at[1], at[0], at[1], 1.1, 1.1), 0, GroundCue.feet(b), now);
+            }
+            case "slow" -> b.runners.add(new Slow(b, (float) c.to, now, c.lasts));
+            case "lift" -> lift(b, now);
             default -> Quiet.note("a scene cue with nothing to do: " + c.what);
         }
     }
 
-    /** Is this a cue whose doing outlasts its scene, so that a scene cut short still has to do it? */
-    static boolean leaves(Cue c) {
-        return switch (c.kind) {
-            case PLATE, PANEL, MARK -> true;
-            case SCENE -> switch (c.what) {
-                case "light", "light-back", "panels", "overview", "stays" -> true;
-                default -> false;
+    // ---- giving back
+
+    /** One thing goes back to the player. A switch over all of them that yields: a new one cannot be forgotten here. */
+    private static void give(Battle b, Held.Thing t) {
+        Runnable gives = switch (t) {
+            case SKY -> () -> {
+                end(b, Sky.class);
+                b.worldsHour();
             };
-            default -> false;
+            case CAMERA -> () -> {
+                end(b, Orbit.class);
+                CameraCue.overview(b, 0.16f);
+            };
+            case TIME -> () -> {
+                end(b, Slow.class);
+                b.timeRuns(System.currentTimeMillis());
+            };
+            case TITLE -> () -> EventTitleUtil.hideEventTitleFromPlayer(b.player, 0.1f);
+            case PANELS -> () -> panels(b, true);
+            case GROUND -> () -> lift(b, System.currentTimeMillis());
+            case BODY -> () -> {
+                end(b, Comes.class);
+                for (BattleUnit u : b.foes) if (Moments.star(u.unit)) Comes.arrive(b, u);
+            };
         };
-    }
-
-    /** A scene is cut short: what still runs of it stops, and its title goes. */
-    static void cut(Battle b) {
-        for (int i = b.runners.size() - 1; i >= 0; i--) {
-            Runner r = b.runners.get(i);
-            if (r instanceof Slow || r instanceof Orbit) {
-                r.drop();
-                b.runners.remove(i);
-            } else if (r instanceof Sky s) {
-                s.finish();
-                b.runners.remove(i);
-            }
+        try {
+            gives.run();
+        } catch (RuntimeException e) {
+            Quiet.once("giving back what a scene held: " + t, e);
         }
-        EventTitleUtil.hideEventTitleFromPlayer(b.player, 0.1f);
-        CameraCue.overview(b, 0.2f);
     }
 
-    /** The fight's own panels (Hud/FragmentRPG): each file's piece is named after it. The bar, the card and the ribbon come and go by themselves. */
-    static void panels(Battle b, boolean shown) {
-        UICommandBuilder cmd = new UICommandBuilder();
-        for (String f : new String[]{"Rail", "Party", "Foes"}) BattleHud.show(cmd, "#Rpg" + f, shown);
-        b.hud.send(cmd);
+    /** Every tick: what a scene should have given back by now and did not. A title runs out by itself, so it is no fault. */
+    static void due(Battle b, long now) {
+        for (Held.Thing t : b.held.due(now)) {
+            if (t != Held.Thing.TITLE) Quiet.note("a scene did not give back the player's " + t.name().toLowerCase(java.util.Locale.ROOT) + ": it was given back by the clock");
+            give(b, t);
+        }
+    }
+
+    /** A scene is cut short: all it had taken is back at once. */
+    static void cut(Battle b) {
+        for (Held.Thing t : b.held.all()) give(b, t);
+    }
+
+    /** The fight is over and what comes after goes on with the player's camera (a journey): all but the camera, and what goes with the enemies' bodies. */
+    static void handOver(Battle b) {
+        for (Held.Thing t : b.held.all()) if (t != Held.Thing.CAMERA && t != Held.Thing.BODY && t != Held.Thing.GROUND) give(b, t);
     }
 
     /**
-     * Where the camera stands and what it looks at for a shot of one body: ahead of the face it turns to the other side, to
-     * the side the fight is watched from (so the picture never crosses the lane), all in shares of its height.
+     * The player goes, or the fight with them in it does: what lives on their own machine is given back, whether or not the
+     * fight, its world or its interface are still there. The camera is the caller's: a journey goes on with it.
      */
-    static Vector3d[] at(Battle b, BattleUnit u, Moments.Shot s) {
-        double tall = Math.max(1.2, u.place != null ? u.place.size().tall() : u.look.box().tall());
-        Stage.Seat stands = u.place;
-        double ahead = u.unit.side == dev.fragment.rpg.rules.Unit.ENEMIES ? -1 : 1, side = b.eyeLane != null && stands != null && b.eyeLane[1] < stands.r() ? -1 : 1;
-        Vector3d eye = new Vector3d(u.pos).add(b.arena.fx * ahead * s.ahead() * tall + b.arena.rx * side * s.side() * tall, s.up() * tall,
-                b.arena.fz * ahead * s.ahead() * tall + b.arena.rz * side * s.side() * tall);
-        return new Vector3d[]{eye, new Vector3d(u.pos).add(0, s.look() * tall, 0)};
+    static void leave(Battle b) {
+        for (Held.Thing t : b.held.all()) {
+            try {
+                switch (t) {
+                    case SKY -> Light.clear(b.player);
+                    case TITLE -> EventTitleUtil.hideEventTitleFromPlayer(b.player, 0.1f);
+                    default -> { }                      // time is given back by every end of a fight; the rest goes with the fight
+                }
+            } catch (RuntimeException e) {
+                Quiet.once("giving back a leaving player's " + t, e);
+            }
+        }
     }
+
+    /** What still runs of one kind stops where it is. */
+    private static void end(Battle b, Class<? extends Runner> kind) {
+        for (int i = b.runners.size() - 1; i >= 0; i--) {
+            Runner r = b.runners.get(i);
+            if (!kind.isInstance(r)) continue;
+            r.drop();
+            b.runners.remove(i);
+        }
+    }
+
+    /** The ground a scene broke goes back; what it laid to be kept stays until the fight is over. */
+    private static void lift(Battle b, long now) {
+        for (Grounds.Standing s : b.ground().state.standing(now)) if (s.key().startsWith(Moments.OURS) && !s.leaving()) b.ground().lift(s.key(), now);
+    }
+
+    /** The fight's own panels that make room for a scene (Hud/FragmentRPG): each file's piece is named after it. The bar, the card and the ribbon come and go by themselves. */
+    static final List<String> PANELS = List.of("Rail", "Party", "Foes");
+
+    static void panels(Battle b, boolean shown) {
+        UICommandBuilder cmd = new UICommandBuilder();
+        for (String f : PANELS) BattleHud.show(cmd, "#Rpg" + f, shown);
+        b.hud.send(cmd);
+    }
+
+    // ---- the camera
+
+    /** A share of the line from what is looked at to the eye that has to be free of trees and rises: with less, the shot is left out. */
+    private static final double FREE = 0.55;
+
+    /** Where stage.Shots has the camera stand for a shot, in the world; nearer where something solid stands behind it. It stays where it is if there is no such place. */
+    private static void shot(Battle b, BattleUnit u, BattleUnit him, String name, float speed) {
+        Moments.Shot s = Moments.defaults().shot(name);
+        if (s == null || u == null || u.place == null || b.arena == null || b.eyeLane == null) return;
+        List<Stage.Seat> all = new ArrayList<>();
+        for (BattleUnit o : b.all()) if (o.place != null && o.live() && (!o.down || o == u)) all.add(o.place);
+        double fov = b.camera.lens() != null ? b.camera.lens() : b.look.fov();
+        Shots.View v = !s.over() ? Shots.body(s, u.place, all, b.eyeLane[1], fov, ASPECT)
+                : him == null || him.place == null ? null : Shots.shoulder(u.place, him.place, all, b.eyeLane[1], fov, ASPECT);
+        if (v == null) {
+            Quiet.note("no place for the shot " + name + " in this formation: the camera stays");
+            return;
+        }
+        Vector3d at = b.arena.at(v.at()[0], v.at()[1], v.at()[2]), eye = b.arena.at(v.eye()[0], v.eye()[1], v.eye()[2]);
+        double free = Feet.free(b.world, at, eye);
+        if (free < FREE) return;
+        if (free < 1) eye = new Vector3d(at).lerp(eye, free);
+        b.camera.shot(eye, at, speed);
+    }
+
+    private static final double ASPECT = 16.0 / 9;
+
+    // ---- what runs
 
     /** The player's sky on its way to an hour, the short way round the clock; the world's own is given back, not only shown. */
     static final class Sky implements Runner {
@@ -110,45 +185,31 @@ final class SceneCue {
         private final long start;
         private final int ms;
 
-        /** to: an hour of the day, or NaN for the world's own (or the one the fight is held at: stage.json light). */
+        /** to: an hour of the day, or NaN for the world's own (or the one the fight or the journey holds). */
         Sky(Battle b, double to, long start, int ms) {
+            end(b, Sky.class);                          // the one before it, if it is still on its way
             this.b = b;
-            this.from = Double.isNaN(b.sky) ? world(b) : b.sky;
+            this.from = b.hourNow();
             this.to = to;
             this.start = start;
             this.ms = ms;
         }
 
-        private static double world(Battle b) {
-            if (b.look.lightHour() > 0) return b.look.lightHour();
-            WorldTimeResource t = b.store().getResource(WorldTimeResource.getResourceType());
-            return t.getDayProgress() * WorldTimeResource.HOURS_PER_DAY;
-        }
-
-        /** An hour p of the way from one to another, over midnight where that is nearer. */
-        static double between(double from, double to, double p) {
-            double d = to - from;
-            if (d > 12) d -= 24;
-            if (d < -12) d += 24;
-            double h = (from + d * p) % 24;
-            return h < 0 ? h + 24 : h;
-        }
-
         @Override
         public boolean run(long now) {
             double p = ms <= 0 ? 1 : Math.max(0, Math.min(1, (now - start) / (double) ms));
-            if (p >= 1) {
-                finish();
-                return false;
+            if (p < 1) {
+                double goal = Double.isNaN(to) ? b.ownHour() : to;
+                b.showHour(((from + Moments.way(from, goal) * p * p * (3 - 2 * p)) % 24 + 24) % 24);
+                return true;
             }
-            double goal = Double.isNaN(to) ? world(b) : to, eased = p * p * (3 - 2 * p);
-            b.showHour(between(from, goal, eased));
-            return true;
-        }
-
-        void finish() {
-            if (Double.isNaN(to)) b.worldsHour();
-            else b.showHour(to);
+            if (Double.isNaN(to)) {
+                b.worldsHour();
+                b.held.back(Held.Thing.SKY);
+            } else {
+                b.showHour(to);
+            }
+            return false;
         }
     }
 
@@ -157,22 +218,69 @@ final class SceneCue {
         private final Battle b;
         private final long until;
 
-        Slow(Battle b, float speed, long until) {
+        Slow(Battle b, float speed, long now, int ms) {
             this.b = b;
-            this.until = until;
-            Tempo.client(b.player, speed);
+            this.until = now + ms;
+            b.slower(this, speed, now);
         }
 
         @Override
         public boolean run(long now) {
             if (now < until) return true;
-            drop();
+            b.faster(this, now);
+            b.held.back(Held.Thing.TIME);
             return false;
         }
 
         @Override
         public void drop() {
-            Tempo.client(b.player, 1f);
+            b.faster(this, System.currentTimeMillis());
+        }
+    }
+
+    /** A boss walks into its scene: from where it stands to its seat, at one pace, its legs under it. */
+    static final class Comes implements Runner {
+        private final Battle b;
+        private final BattleUnit u;
+        private final Vector3d from;
+        private final long start;
+        private final int ms;
+
+        Comes(Battle b, BattleUnit u, long start, int ms) {
+            this.b = b;
+            this.u = u;
+            this.from = new Vector3d(u.pos);
+            this.start = start;
+            this.ms = Math.max(1, ms);
+            if (from.distanceSquared(u.seat) < 0.01) return;
+            Battle.turn(b.store(), u.ref, Battle.yawToward(from, u.seat));
+            Battle.pose(b.store(), u.ref, true);
+        }
+
+        @Override
+        public boolean run(long now) {
+            if (!u.live()) return false;
+            double p = Math.max(0, Math.min(1, (now - start) / (double) ms));
+            if (p >= 1) {
+                arrive(b, u);
+                b.held.back(Held.Thing.BODY);
+                return false;
+            }
+            u.pos.set(from).lerp(u.seat, p);
+            TransformComponent tc = b.store().getComponent(u.ref, TransformComponent.getComponentType());
+            if (tc != null) tc.setPosition(new Vector3d(u.pos));
+            return true;
+        }
+
+        /** It stands in its seat and faces the band. */
+        static void arrive(Battle b, BattleUnit u) {
+            if (!u.live() || u.down) return;
+            Store<EntityStore> store = b.store();
+            u.pos.set(u.seat);
+            TransformComponent tc = store.getComponent(u.ref, TransformComponent.getComponentType());
+            if (tc != null) tc.setPosition(new Vector3d(u.seat));
+            Battle.pose(store, u.ref, false);
+            Battle.face(store, u);
         }
     }
 
@@ -209,7 +317,8 @@ final class SceneCue {
             double p = Math.max(0, Math.min(1, (now - start) / (double) ms));
             double in = Math.min(1, p / 0.35), near = in * in * (3 - 2 * in), round = p * p * (3 - 2 * p);
             double a = a0 + turns * 2 * Math.PI * round, r = r0 + (RADIUS - r0) * near, h = h0 + (UP - h0) * near;
-            b.camera.shot(new Vector3d(middle.x + Math.cos(a) * r, middle.y + h, middle.z + Math.sin(a) * r), new Vector3d(middle).add(0, LOOK, 0), 0.5f);
+            Vector3d at = new Vector3d(middle).add(0, LOOK, 0), eye = new Vector3d(middle.x + Math.cos(a) * r, middle.y + h, middle.z + Math.sin(a) * r);
+            b.camera.shot(new Vector3d(at).lerp(eye, Math.max(0.4, Feet.free(b.world, at, eye))), at, 0.5f);
             return p < 1;
         }
     }

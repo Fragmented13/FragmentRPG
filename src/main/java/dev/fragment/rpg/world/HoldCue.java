@@ -23,8 +23,8 @@ final class HoldCue {
     }
 
     /**
-     * One stop: it begins at its time, tells the camera and whatever else is in step with the player's machine, and
-     * gives time back when it has lasted. A fight that ends inside it gives time back at once.
+     * One stop: it begins at its time, tells whatever is in step with the player's machine (the camera hears it from
+     * Battle.slower), and gives time back when it has lasted, to whoever else has slowed it if somebody has. A fight that ends inside it gives time back at once.
      */
     static final class Stop implements Runner {
         private final Battle b;
@@ -43,8 +43,7 @@ final class HoldCue {
             if (began < 0) {
                 if (now < due - SLACK) return true;
                 began = now;
-                if (!Tempo.client(b.player, Tempo.STOPPED)) return false;
-                b.camera.pause(now);
+                if (!b.slower(this, Tempo.STOPPED, now)) return false;
                 for (Runner r : b.runners) if (r != this) r.held(ms);
                 return true;
             }
@@ -59,8 +58,7 @@ final class HoldCue {
         }
 
         private void end(long now) {
-            Tempo.client(b.player, 1f);
-            b.camera.resume(now);
+            b.faster(this, now);
         }
     }
 }

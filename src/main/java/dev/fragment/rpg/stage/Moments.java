@@ -11,19 +11,27 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * The scenes round a fight, from {@code rpg/moments.json}: a boss comes in, gets its second wind, falls; a fight opens, is
- * won, is lost. Data, not code: a boss of any land has them by standing in the rules with the role MINI or BOSS, and says
- * in the file only what is its own (a line, a voice, a scene of its own). {@link StagePlayer} writes a scene as one beat of
- * SCENE cues, among the fight's own, so a test can read when what happens, and the world side can cut it short.
+ * The scenes round a fight, from {@code rpg/moments.json}: a boss comes in, does the thing it is feared for, turns at half its
+ * health, falls; a fight opens, is won, is lost. Data, not code: a boss of any land has them by standing in the rules with the
+ * role MINI or BOSS, and says in the file what is its own (scenes, a line for each, its sounds). {@link StagePlayer} writes a
+ * scene as one beat of cues of its own ({@link Cue#scene}) among the fight's, so a test can read when what happens; the world
+ * side plays them and can cut them short, and {@link Held} sees to it that whatever a scene took is given back.
+ *
+ * <p>A boss's scene is shown once in a run ({@link #key}): fought again after a loss it comes in as anybody does.
  */
 public final class Moments {
     public static final String FILE = "rpg/moments.json";
+
+    /** A boss comes in; it shows a blow that winds up, for the first time; it is at half its health; it falls. */
+    public static final String ENTERS = "enters", TOLD = "told", HALF = "half", FALLS = "falls";
 
     /** One thing a scene does: when, what (the file's do), and whatever else it says. */
     public record Beat(int at, String does, JsonObject says) {
@@ -38,48 +46,82 @@ public final class Moments {
         public String str(String key) {
             return Json.str(says, key, null);
         }
+
+        public boolean flag(String key) {
+            return Json.flag(says, key, false);
+        }
+
+        /** The i-th of a list of numbers, or def where there is none. */
+        double nth(String key, int i, double def) {
+            return Json.has(says, key) && i < says.getAsJsonArray(key).size() ? says.getAsJsonArray(key).get(i).getAsDouble() : def;
+        }
+
+        int many(String key) {
+            return Json.has(says, key) ? says.getAsJsonArray(key).size() : 0;
+        }
     }
 
     /** A scene: its name in the file, how long it takes, its beats in order. */
-    public record Scene(String name, int length, List<Beat> beats) { }
+    public record Scene(String name, int length, List<Beat> beats) {
+        /** How many blocks behind its seat the one it is about begins, if it walks into it; 0: it stands there. */
+        public double from() {
+            for (Beat b : beats) if (b.does.equals("comes")) return b.num("from", 4);
+            return 0;
+        }
+    }
 
-    /** Where the camera stands for one body, in shares of its height: ahead of its face, to its left, above the floor, and how high on it it looks. */
-    public record Shot(double ahead, double side, double up, double look) { }
+    /**
+     * Where the camera stands for one body, in shares of its height: ahead of its face, to its left, above the floor, and how
+     * high on it it looks; or, over: behind the shoulder of the one of the band the scene has picked ({@link Shots}).
+     */
+    public record Shot(double ahead, double side, double up, double look, boolean over) { }
 
-    /** What one boss says of itself. */
-    public record Star(String line, String voice, String ground, Map<String, String> scenes) { }
+    /** What one boss says of itself: a scene of its own by moment, the line that stands under its name in it, its sounds. */
+    public record Star(Map<String, String> scenes, Map<String, String> lines, Map<String, String> sounds) { }
 
-    private static final Star NOBODY = new Star(null, null, null, Map.of());
+    private static final Star NOBODY = new Star(Map.of(), Map.of(), Map.of());
+
+    /** What the key of a look on the ground begins with: laid by a scene, to go with it; or kept until the fight is over. */
+    public static final String OURS = "scene/", KEPT = "kept/";
+
+    static boolean kept(String groundKey) {
+        return groundKey != null && groundKey.startsWith(KEPT);
+    }
 
     private final Map<String, Scene> scenes = new LinkedHashMap<>();
     private final Map<String, Shot> shots = new LinkedHashMap<>();
     private final Map<String, Star> stars = new LinkedHashMap<>();
-    public final String horn;
+    private final Map<String, String> sounds;
 
     private Moments(JsonObject o) {
         for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("shots").entrySet()) {
             if (!e.getValue().isJsonObject()) continue;
             JsonObject s = e.getValue().getAsJsonObject();
-            shots.put(e.getKey(), new Shot(Json.num(s, "ahead", 1), Json.num(s, "side", 0), Json.num(s, "up", 0.5), Json.num(s, "look", 0.6)));
+            shots.put(e.getKey(), new Shot(Json.num(s, "ahead", 1), Json.num(s, "side", 0), Json.num(s, "up", 0.5), Json.num(s, "look", 0.6), Json.flag(s, "over", false)));
         }
         for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("scenes").entrySet()) {
+            if (!e.getValue().isJsonObject()) continue;
             JsonObject s = e.getValue().getAsJsonObject();
             List<Beat> beats = new ArrayList<>();
             for (JsonElement b : s.getAsJsonArray("beats")) {
                 JsonObject j = b.getAsJsonObject();
                 beats.add(new Beat(Json.whole(j, "at", 0), Json.str(j, "do", ""), j));
             }
-            beats.sort(java.util.Comparator.comparingInt(Beat::at));
+            beats.sort(Comparator.comparingInt(Beat::at));
             scenes.put(e.getKey(), new Scene(e.getKey(), Json.whole(s, "length", 0), List.copyOf(beats)));
         }
         for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("bosses").entrySet()) {
             if (!e.getValue().isJsonObject()) continue;
             JsonObject s = e.getValue().getAsJsonObject();
-            Map<String, String> own = new LinkedHashMap<>();
-            if (Json.has(s, "scenes")) for (Map.Entry<String, JsonElement> x : s.getAsJsonObject("scenes").entrySet()) own.put(x.getKey(), x.getValue().getAsString());
-            stars.put(e.getKey(), new Star(Json.str(s, "line", null), Json.str(s, "voice", null), Json.str(s, "ground", null), Map.copyOf(own)));
+            stars.put(e.getKey(), new Star(words(s, "scenes"), words(s, "lines"), words(s, "sounds")));
         }
-        horn = Json.str(o, "horn", null);
+        sounds = words(o, "sounds");
+    }
+
+    private static Map<String, String> words(JsonObject o, String key) {
+        Map<String, String> out = new LinkedHashMap<>();
+        if (Json.has(o, key)) for (Map.Entry<String, JsonElement> e : o.getAsJsonObject(key).entrySet()) out.put(e.getKey(), e.getValue().getAsString());
+        return Collections.unmodifiableMap(out);
     }
 
     private static Moments shipped;
@@ -100,10 +142,13 @@ public final class Moments {
         return scenes.get(name);
     }
 
-    /** What a boss does at a moment (enters, second, falls): a scene of its own, else the one of its rank; null for an ordinary enemy. */
+    /**
+     * What a boss does at a moment (enters, told, half, falls): a scene of its own, else the one of its rank; null for an ordinary
+     * enemy, and where it has none.
+     */
     public Scene of(Unit u, String moment) {
         if (!star(u)) return null;
-        String own = about(u).scenes().get(moment);
+        String own = about(u).scenes.get(moment);
         return scenes.get(own != null ? own : moment + (u.def.role == UnitDef.Role.BOSS ? "-boss" : "-mini"));
     }
 
@@ -112,8 +157,35 @@ public final class Moments {
         return u != null && u.side == Unit.ENEMIES && u.def.role != UnitDef.Role.NORMAL;
     }
 
+    /** What a run remembers of a boss's moment, so that it is not shown twice: "Trork Chieftain/enters". */
+    public static String key(Unit u, String moment) {
+        return u.def.name + "/" + moment;
+    }
+
+    /**
+     * The scene a fight against these enemies opens with, or null. seen: what the run has shown already (keys): a boss that came
+     * in once stands there the next time as any enemy does.
+     */
+    public Scene opening(Unit star, Collection<String> seen) {
+        if (star == null || seen.contains(key(star, ENTERS))) return scene("opens");
+        return of(star, ENTERS);
+    }
+
+    /** The fight's boss, or its mini-boss, or null. */
+    public static Unit starOf(Collection<Unit> foes) {
+        Unit s = null;
+        for (Unit f : foes) if (star(f) && (s == null || f.def.role == UnitDef.Role.BOSS)) s = f;
+        return s;
+    }
+
     public Star about(Unit u) {
         return stars.getOrDefault(u.def.name, NOBODY);
+    }
+
+    /** A sound of a scene: the boss's own of that name, else the one for all; null for none. */
+    public String sound(Unit star, String name) {
+        String own = star == null ? null : about(star).sounds.get(name);
+        return own != null ? own : sounds.get(name);
     }
 
     public Shot shot(String name) {
@@ -126,5 +198,20 @@ public final class Moments {
 
     public Map<String, Star> stars() {
         return Collections.unmodifiableMap(stars);
+    }
+
+    /**
+     * Which hour of the day a scene's light runs to: that hour of the evening, or its mirror in the morning (the sun as low on
+     * the other side), whichever is nearer. So a fight at dawn is not taken through a whole night and back.
+     */
+    public static double hour(double evening, double now) {
+        double morning = 24 - evening;
+        return Math.abs(way(now, morning)) < Math.abs(way(now, evening)) ? morning : evening;
+    }
+
+    /** From one hour to another the short way round the clock, in hours: under 0 it goes back. */
+    public static double way(double from, double to) {
+        double d = (to - from) % 24;
+        return d > 12 ? d - 24 : d < -12 ? d + 24 : d;
     }
 }

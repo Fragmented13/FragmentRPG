@@ -87,6 +87,7 @@ final class Journeys {
             landSeed = s.landSeed();
         } else {
             j = fresh(seed);
+            Profiles.begins(plugin, id, Battle.footKey(seed));
             try {
                 if (jump) j.jump(at[0], at[1], at[2]);
                 if (night) j.jumpNight(at[0], at[1]);

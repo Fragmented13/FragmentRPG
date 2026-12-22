@@ -33,6 +33,10 @@ public final class Profile {
     private final Map<String, Integer> deeds = new TreeMap<>();
     /** The bosses this player has met, by their names in the rules: their coming in may be cut short (moments.json). */
     private final Set<String> met = new TreeSet<>();
+    /** What each of the last runs has shown of its bosses (Moments.key), by the run: none of it is shown twice in a run. */
+    private final Map<String, Set<String>> shown = new java.util.LinkedHashMap<>();
+    /** So many runs are kept in mind: a journey and a road may both be saved, and a tester's come and go. */
+    private static final int RUNS = 6;
     /** Fields of a newer game, kept as they were. */
     private final JsonObject unknown = new JsonObject();
     private int version = VERSION;
@@ -79,6 +83,26 @@ public final class Profile {
         return met.add(boss);
     }
 
+    /** What this run has shown of its bosses' moments; nothing for a fight that is of no run (null). */
+    public Set<String> shown(String run) {
+        return run == null ? Set.of() : Set.copyOf(shown.getOrDefault(run, Set.of()));
+    }
+
+    /** This run has shown a boss's moment; false if it had, or if the fight is of no run. */
+    public boolean show(String run, String moment) {
+        if (run == null) return false;
+        Set<String> of = shown.remove(run);             // the run last played is the last to be forgotten
+        if (of == null) of = new TreeSet<>();
+        shown.put(run, of);
+        while (shown.size() > RUNS) shown.remove(shown.keySet().iterator().next());
+        return of.add(moment);
+    }
+
+    /** A run begins: one of the same name that was played before is forgotten; false if there was none. */
+    public boolean begins(String run) {
+        return shown.remove(run) != null;
+    }
+
     public JsonObject toJson() {
         JsonObject o = unknown.deepCopy();
         o.addProperty("v", version);
@@ -92,6 +116,15 @@ public final class Profile {
             JsonArray m = new JsonArray();
             for (String s : met) m.add(s);
             o.add("met", m);
+        }
+        if (!shown.isEmpty()) {
+            JsonObject r = new JsonObject();
+            for (Map.Entry<String, Set<String>> e : shown.entrySet()) {
+                JsonArray m = new JsonArray();
+                for (String x : e.getValue()) m.add(x);
+                r.add(e.getKey(), m);
+            }
+            o.add("shown", r);
         }
         return o;
     }
@@ -108,7 +141,15 @@ public final class Profile {
             for (String key : d.keySet()) p.deeds.put(key, Json.whole(d.get(key), "deeds"));
         }
         if (Json.has(o, "met")) for (JsonElement e : o.getAsJsonArray("met")) p.met.add(e.getAsString());
-        for (String key : o.keySet()) if (!key.equals("v") && !key.equals("styles") && !key.equals("deeds") && !key.equals("met")) p.unknown.add(key, o.get(key).deepCopy());
+        if (Json.has(o, "shown")) {
+            JsonObject r = o.getAsJsonObject("shown");
+            for (String run : r.keySet()) {
+                Set<String> of = new TreeSet<>();
+                for (JsonElement e : r.getAsJsonArray(run)) of.add(e.getAsString());
+                p.shown.put(run, of);
+            }
+        }
+        for (String key : o.keySet()) if (!key.equals("shown") && !key.equals("v") && !key.equals("styles") && !key.equals("deeds") && !key.equals("met")) p.unknown.add(key, o.get(key).deepCopy());
         return p;
     }
 

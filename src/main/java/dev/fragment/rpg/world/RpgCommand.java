@@ -185,7 +185,7 @@ final class RpgCommand extends AbstractCommandCollection {
                 List<String> words = new java.util.ArrayList<>(List.of(w).subList(1, w.length));
                 String boss = words.remove("chieftain") ? dev.fragment.rpg.rules.Unit.CHIEFTAIN : dev.fragment.rpg.rules.Unit.BRUTE;
                 words.remove("brute");
-                String said = Battle.moments(plugin, store, ref, player, world, boss, words.isEmpty() ? List.of("enters", "second", "falls", "won") : words);
+                String said = Battle.moments(plugin, store, ref, player, world, boss, words.isEmpty() ? List.of("enters", "told", "half", "falls", "won") : words);
                 if (said != null) ctx.sendMessage(Message.raw(said).color("#ff8a7a"));
                 return;
             }

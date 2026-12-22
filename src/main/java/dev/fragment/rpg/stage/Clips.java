@@ -48,7 +48,7 @@ public final class Clips {
     /** What a unit does when nothing of its own is named for a role: the nearest thing it can do. */
     private static final Map<String, String> NEAREST = Map.ofEntries(
             Map.entry("hurt-heavy", "hurt"), Map.entry("hurt-burn", "hurt"), Map.entry("hurt-guard", "hurt"), Map.entry("hurt-told", "hurt"),
-            Map.entry("cast", "windup"), Map.entry("break", "hurt-heavy"), Map.entry("enters", "windup"), Map.entry("second", "enters"), Map.entry("ready", "guard"));
+            Map.entry("cast", "windup"), Map.entry("break", "hurt-heavy"), Map.entry("enters", "windup"), Map.entry("rages", "enters"), Map.entry("ready", "guard"));
 
     /** The clips of one unit: the model its own sets are timed by, its clips by role, a move's own by role. */
     private record Kit(String model, Map<String, List<String>> clips, Map<String, Map<String, List<String>>> moves) {
@@ -257,6 +257,14 @@ public final class Clips {
     /** What was measured of a clip by its key in clip_times.json (Set:Clip or Model/Clip), or null. */
     public Clip measured(String key) {
         return times.get(key);
+    }
+
+    /** Every clip this unit has of its own for a role that is a choice and not a turn (stand, stir); none if it has none. */
+    public List<Clip> choice(Unit u, String role) {
+        List<String> names = kit(u).of(role, null);
+        List<Clip> out = new ArrayList<>();
+        if (names != null) for (String n : names) out.add(named(u, n));
+        return out;
     }
 
     /** The names of the units clips.json has clips for, and the classes the hero files have. */

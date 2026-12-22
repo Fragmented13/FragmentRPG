@@ -35,12 +35,24 @@ final class Profiles {
         }
     }
 
-    /** The player has met this boss: its coming in may be cut short from their next fight on. */
-    static void meet(RpgPlugin plugin, UUID player, String boss) {
+    /** This run has shown a boss's moment, and the player has met that boss: what the profile keeps of it. run: null for a fight of no run. */
+    static void shown(RpgPlugin plugin, UUID player, String run, String moment, String boss) {
         if (Hotbars.dir == null) return;
         try {
             Profile p = load(plugin, player);
-            if (p.meet(boss)) p.write(Hotbars.dir, player.toString());
+            boolean met = p.meet(boss), shown = p.show(run, moment);
+            if (met || shown) p.write(Hotbars.dir, player.toString());
+        } catch (IOException | RuntimeException e) {
+            if (plugin != null) plugin.info("the profile of %s could not be written: %s", player, e);
+        }
+    }
+
+    /** A run begins anew: what an older one of the same seed had shown is not remembered against it. */
+    static void begins(RpgPlugin plugin, UUID player, String run) {
+        if (Hotbars.dir == null) return;
+        try {
+            Profile p = load(plugin, player);
+            if (p.begins(run)) p.write(Hotbars.dir, player.toString());
         } catch (IOException | RuntimeException e) {
             if (plugin != null) plugin.info("the profile of %s could not be written: %s", player, e);
         }

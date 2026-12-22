@@ -18,8 +18,11 @@ import java.util.Map;
 final class Heroes {
     static final String FILE = "rpg/heroes.json";
 
-    /** One of the band: their class in the rules, name, pronoun, what they look like in words, and how they are played. */
-    record Person(String cls, String name, String pronoun, String words, Look.UnitLook look) { }
+    /**
+     * One of the band: their class in the rules, name, pronoun, what they look like in words, how they are played, and the idle
+     * they stand in by what their right hand holds (an item's own set: Weapon_Staff_Mithril stands as Staff:Idle).
+     */
+    record Person(String cls, String name, String pronoun, String words, Look.UnitLook look, String idle) { }
 
     private final Map<String, List<Person>> by = new LinkedHashMap<>();
     /** 1: the player's own character is dressed as its class for a fight (heroes.json dress). Not built: 0. */
@@ -48,10 +51,16 @@ final class Heroes {
                 JsonObject j = p.getAsJsonObject();
                 String name = j.get("name").getAsString();
                 who.add(new Person(e.getKey(), name, j.get("pronoun").getAsString(), j.get("words").getAsString(),
-                        new Look.UnitLook(role(name), null, of.clips(), of.sounds(), of.downMs(), of.box())));
+                        new Look.UnitLook(role(name), null, of.clips(), of.sounds(), of.downMs(), of.box()), idle(j.get("right").getAsString())));
             }
             by.put(e.getKey(), List.copyOf(who));
         }
+    }
+
+    /** The idle an item has whoever holds it stand in: its set is named after its kind, the word after the first (Weapon_Longsword_Iron, 0.8.3). */
+    static String idle(String item) {
+        String[] w = item.split("_");
+        return (w.length > 1 ? w[1] : w[0]) + ":Idle";
     }
 
     /** The NPC role of a person, and the model it wears: one name for both (tools/heroes_rpg.py). */

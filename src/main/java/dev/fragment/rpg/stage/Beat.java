@@ -19,8 +19,14 @@ public final class Beat {
     public final int length;
     /** When its settle begins: the next turn's ring may come from here on. -1 for a beat with no settle. */
     public final int settleAt;
+    /** For a scene a run shows once: what the run remembers of it when it is over ({@link Moments#key}); null for any other beat. */
+    public final String once;
 
     Beat(String name, Unit unit, String move, int start, int length, int settleAt) {
+        this(name, unit, move, start, length, settleAt, null);
+    }
+
+    Beat(String name, Unit unit, String move, int start, int length, int settleAt, String once) {
         this.name = name;
         this.unit = unit;
         this.action = move != null;
@@ -28,6 +34,12 @@ public final class Beat {
         this.start = start;
         this.length = length;
         this.settleAt = settleAt;
+        this.once = once;
+    }
+
+    /** Is this a scene (rpg/moments.json)? It may be cut short, and it is over by the clock whatever becomes of its cues. */
+    public boolean scene() {
+        return name.startsWith(StagePlayer.SCENE);
     }
 
     public int end() {
