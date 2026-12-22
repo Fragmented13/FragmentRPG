@@ -36,7 +36,7 @@
   {"id": "gold", "name": "a purse"},
   {"id": "food", "name": "a side of meat"},
   {"id": "potion", "name": "a potion"},
-  {"id": "lesson", "name": "a lesson: one card grows a step"}
+  {"id": "lesson", "name": "a lesson"}
  ],
  "finds": [
   {"id": "potion", "w": 30, "name": "a potion", "do": [{"do": "potion", "n": 1}]},

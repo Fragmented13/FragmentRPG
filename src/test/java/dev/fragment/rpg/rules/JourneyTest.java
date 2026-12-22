@@ -132,7 +132,7 @@ class JourneyTest {
             for (long seed = 101; seed <= 140; seed++) {
                 SimTraveller t = new SimTraveller(k, D);
                 t.told = told -> {
-                    assertTrue(told.lines().size() <= 4, told.toString());
+                    assertTrue(told.lines().size() <= 4, told.lines().toString());
                     for (String s : told.lines()) longest.put(s.length(), s);
                     for (Journey.Change c : told.changes()) assertTrue(c.from() != c.to(), c.toString());
                 };
@@ -144,7 +144,7 @@ class JourneyTest {
                 for (String s : j.end().lines()) longest.put(s.length(), s);
             }
         }
-        assertTrue(longest.lastKey() <= 60, longest.lastEntry().toString());
+        assertTrue(longest.lastKey() <= Journey.LINE, longest.lastEntry().toString());
     }
 
     private static void look(Journey j, TreeMap<Integer, String> longest) {
@@ -154,7 +154,8 @@ class JourneyTest {
                 Journey.Ahead a = j.ahead();
                 all.addAll(List.of(a.name(), a.look()));
                 if (a.kind().pack()) {
-                    assertFalse(a.foes().isEmpty() || a.may().isEmpty());
+                    assertEquals(a.hidden(), a.foes().isEmpty(), "who lies in wait is not shown");
+                    assertEquals(a.hidden(), a.may().equals(List.of(Met.CAUGHT)));
                     if (a.doing() != null) all.add(a.doingLine());
                 }
             }
@@ -166,6 +167,7 @@ class JourneyTest {
                     assertTrue(kinds.add(w.kind()), "two ways of a kind");
                     all.addAll(List.of(w.sign(), w.mouth()));
                     all.addAll(w.lines());
+                    assertTrue(w.lines().size() <= 4 && w.lines().stream().allMatch(x -> x.length() <= Journey.TEXT), w.lines().toString());
                     assertEquals(f.shown() && w.kind().pack(), w.foes() != null);
                 }
             }
@@ -287,7 +289,8 @@ class JourneyTest {
         assertEquals(Journey.Step.FIGHT, h.j.step());
         assertTrue(gold(h) >= g + 12, "the chest in hand is taken all the same");
         assertEquals(Met.CAUGHT, h.j.meeting().met());
-        assertEquals(List.of("Trork Warrior", "Trork Warrior", "Trork Doctor Witch"), h.j.meeting().foes().stream().map(u -> u.name).toList());
+        assertEquals(3, h.j.meeting().foes().size());
+        for (Unit u : h.j.meeting().foes()) assertTrue(RoadBook.defaults().places.get("camp").foes().contains(u.name), u.name);
         assertEquals(0, h.dice.left());
     }
 
@@ -327,7 +330,7 @@ class JourneyTest {
         int g = gold(h);
         h.j.leave();
         assertEquals(g, gold(h));
-        assertEquals(Journey.Step.WALK, h.j.step());
+        assertEquals(Journey.Step.NIGHT, picked(h.j).step(), "the camp was the day's last stop");
         assertEquals(3, h.j.where().passed());
     }
 
@@ -358,7 +361,7 @@ class JourneyTest {
         h.dice.d20(2);
         h.j.touch("thick", TANK);
         assertEquals(Met.CAUGHT, h.j.meeting().met());
-        assertEquals(List.of("Zombie", "Skeleton Archer", "Ghoul"), h.j.meeting().foes().stream().map(u -> u.name).toList());
+        for (Unit u : h.j.meeting().foes()) assertTrue(RoadBook.defaults().places.get("seam").foes().contains(u.name), u.name);
     }
 
     @Test
@@ -371,7 +374,7 @@ class JourneyTest {
         assertFalse(h.j.place().things().get(2).may());
         assertThrows(IllegalArgumentException.class, () -> h.j.touch("deep", MAGE));
         h.j.leave();
-        assertEquals(Journey.Step.WALK, h.j.step());
+        assertEquals(Journey.Step.NIGHT, picked(h.j).step());
     }
 
     // ---- the Watch Ruin
@@ -394,10 +397,17 @@ class JourneyTest {
         h.j.touch("top", WARRIOR);
         assertTrue(h.j.place().mayStrike());
         h.j.leave();
-        // the next pack knows nothing of the band, and the next fork shows all
-        assertEquals(Journey.Kind.FIGHT, h.j.ahead().kind());
-        assertTrue(h.j.ahead().unseen());
-        assertEquals(List.of(Met.SEEN, Met.AMBUSH), h.j.ahead().may());
+        // the next pack knows nothing of the band, and the next fork shows all, over the night too
+        Journey j = picked(h.j);
+        j.dawn();
+        assertEquals(Journey.Kind.FIGHT, j.ahead().kind());
+        assertTrue(j.ahead().unseen());
+        assertEquals(List.of(Met.SEEN, Met.AMBUSH), j.ahead().may());
+        j.arrive(Met.SEEN, -1, -1);
+        win(j);
+        j = picked(j);
+        j.arrive();
+        assertTrue(j.fork().shown());
     }
 
     @Test
@@ -556,10 +566,25 @@ class JourneyTest {
         for (Unit u : f.foes) u.hp = u.maxHp = 1;
         f.play(new SimPlayer(h.j.k, D));
         h.j.fought(f);
-        Journey j = picked(h.j);
-        j.jump(1, 2, 3);                                      // the day's mini-boss: a jump keeps no word of last night
-        j.arrive(Met.SEEN, -1, -1);
+        // to the day's mini-boss, still sharp; a night later, not
+        Journey j = to(h.j, 6);
+        assertTrue(read(j.k, j).fight(null).party.get(WARRIOR).anthem);
+        win(j);
+        j = picked(j);
+        assertEquals(Journey.Step.NIGHT, j.step());
+        j.dawn();
+        j = to(j, 8);
         assertFalse(j.fight(null).party.get(WARRIOR).anthem);
+    }
+
+    /** On to the fight at this stop of land 1, every fight before it won by hand. */
+    private static Journey to(Journey j, int stop) {
+        SimTraveller t = new SimTraveller(j.k, D);
+        while (j.step() != Journey.Step.FIGHT || j.where().passed() + 1 < stop) {
+            if (j.step() == Journey.Step.FIGHT) win(j);
+            else j = t.step(j);
+        }
+        return j;
     }
 
     @Test
