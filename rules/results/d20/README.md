@@ -247,3 +247,9 @@ on seeds 4, 12, 14 and 51 (a lost action, a painted crit, free Strikes and a sha
 offer and every evolution printed. The Java rules print the same, character for character (`TablesTest`,
 `Sim runlog-cards`, given `Rules.play()`); the cards are `rules/content/cards.json`, copied by the exporter to
 `rpg/cards.json`, and the set is the model's `SETS[PLAY]`, written by the exporter to `rpg/play.json`.
+
+**The enemies of three lands, scene by scene (`FOES=2`, Dec 22).** `foes_scenes.jsonl` is `python3 rules/tools/foes_scenes_d20.py`
+(`--check` compares): every scene of the model's own checks (`rules/tools/check_foes_d20.py`) written down step by step, on laid-out
+dice: what was set by hand, the step, its dice, the lines of the log, how every body stands after it with the state of its trick and the
+word on its plate, and whom each member reaches at what odds; its last lines are every creature's sentences at the first stage and the
+last. The Java rules play the same steps to the same lines and bodies (`rules.foes`, `FoesScenesTest`).
