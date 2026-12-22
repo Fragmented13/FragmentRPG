@@ -272,14 +272,14 @@
    "steps": 0
   },
   "stoneskin": {
-   "what": "Stone that has grown up the body, a row more each turn, up to five.",
+   "what": "Stone that has grown up the body: two rows at first, a row more each turn, up to the shoulders.",
    "model": "Rpg_Worn_Stoneskin",
    "beast": false,
    "at": "feet",
    "on": 533,
    "loop": 2000,
    "off": 333,
-   "steps": 5
+   "steps": 4
   },
   "ribbon": {
    "what": "A red ribbon tied round the body, its bow toward the eye, its two ends in the wind.",
@@ -316,6 +316,36 @@
    "model": "Rpg_Worn_Copper",
    "beast": false,
    "at": "body",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "deep burn": {
+   "what": "A Burn that does not go out: tall flames of a deep red, black at their feet.",
+   "model": "Rpg_Worn_Deep_Burn",
+   "beast": true,
+   "at": "feet",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "hearth": {
+   "what": "A hearth's small flame in a ring of light over its head: it warms whoever stands on the other side.",
+   "model": "Rpg_Worn_Hearth",
+   "beast": false,
+   "at": "head",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "petals": {
+   "what": "Red petals lie round its feet, and a few still come down.",
+   "model": "Rpg_Worn_Petals",
+   "beast": true,
+   "at": "feet",
    "on": 533,
    "loop": 2000,
    "off": 333,

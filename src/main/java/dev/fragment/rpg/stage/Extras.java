@@ -286,10 +286,19 @@ public final class Extras {
         double up = g.look == null ? 0 : g.look.up();
         double[] by = g.by == null ? null : w.feet(g.by);
         if (g.where.equals("perch")) return by == null ? null : new double[]{by[0], by[1], by[2] + w.box(g.by).tall() + up};
-        if (g.where.equals("beside")) return by == null ? null : new double[]{by[0] + (g.by.side == Unit.ENEMIES ? 1.4 : -1.4), by[1] - 0.9, up};
         if (g.by == null) return null;
         double dir = g.by.side == Unit.ENEMIES ? -1 : 1;
         List<Unit> side = new ArrayList<>(w.side(g.by.side)), rank = new ArrayList<>();
+        if (g.where.equals("beside")) {
+            List<Stage.Seat> seats = new ArrayList<>();
+            for (Unit u : side) {
+                double[] at = w.feet(u);
+                if (at != null) seats.add(new Stage.Seat(at[0], at[1], w.box(u), u.side == Unit.ENEMIES));
+            }
+            if (seats.isEmpty()) return null;
+            double[] at = beside(seats);
+            return new double[]{at[0], at[1], up};
+        }
         boolean back = g.where.equals("rank") ? w.back(g.by) : false;
         for (Unit u : side) if (w.back(u) == back) rank.add(u);
         if (rank.isEmpty()) rank = side;
@@ -313,6 +322,16 @@ public final class Extras {
             case "middle" -> new double[]{dir * (nose + 1.3), mid, up};
             default -> new double[]{dir * (nose + 0.9), n > 1 ? mid : r1 + 1.3, up};         // front: a step before the front rank, between them
         };
+    }
+
+    /** A place beside a side: between its ranks, a step beyond whoever stands farthest from the camera, so that it is seen over them and in the picture. {f, r} */
+    public static double[] beside(List<Stage.Seat> side) {
+        double f = 0, r = 1e9;
+        for (Stage.Seat s : side) {
+            f += s.f() / side.size();
+            r = Math.min(r, s.r());
+        }
+        return new double[]{f, r - 1.25};
     }
 
     /** How many stand beside the band now (for a test). */

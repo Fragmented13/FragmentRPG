@@ -70,15 +70,6 @@
           "BlendingDuration": 0
         }
       ]
-    },
-    "Loop5": {
-      "Animations": [
-        {
-          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Stoneskin/Loop5.blockyanim",
-          "Looping": true,
-          "BlendingDuration": 0
-        }
-      ]
     }
   }
 }

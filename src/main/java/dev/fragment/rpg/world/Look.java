@@ -502,6 +502,11 @@ final class Look {
         return stage.has(key) ? stage.get(key).getAsDouble() : def;
     }
 
+    /** One of the switches of what the evolutions bring (stage.json forms). */
+    double form(String key) {
+        return stage.has("forms") && stage.getAsJsonObject("forms").has(key) ? stage.getAsJsonObject("forms").get(key).getAsDouble() : 0;
+    }
+
     JsonObject camera() {
         return stage.getAsJsonObject("camera");
     }

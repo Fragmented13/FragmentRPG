@@ -75,6 +75,15 @@ final class FormCue implements Runner {
         this.state = new Extras(Forms.defaults(), b.options.reduced);
     }
 
+    /** A player whom a crash left a giant is their own size again as they come back: the game saves an entity's scale with it. */
+    static void mend(Store<EntityStore> store, Ref<EntityStore> player) {
+        EntityScaleComponent c = store.getComponent(player, EntityScaleComponent.getComponentType());
+        if (c == null || Math.abs(c.getScale() - 1) < 0.01) return;
+        for (Forms.Row row : Forms.defaults().rows()) {
+            for (Forms.Line l : row.holds()) if ("grow".equals(l.where()) && c.getScale() > 1 && c.getScale() < l.size() + 0.01) c.setScale(1);
+        }
+    }
+
     private final Extras.Where where = new Extras.Where() {
         private BattleUnit there(Unit u) {
             BattleUnit x = b.of(u);
@@ -119,6 +128,7 @@ final class FormCue implements Runner {
 
     /** A cue of one of its five kinds. */
     void play(Cue c, long now) {
+        if (b.look.form("extras") <= 0) return;
         if (!state.play(c, now, c.kind == Cue.Kind.SHOT ? b.look.flightLead() : 0)) Quiet.note("a form's cue with nothing to show for it: " + c);
         else if (c.kind == Cue.Kind.SHOT) show(now);                    // it leaves with its cue, not a tick after
     }
@@ -269,7 +279,7 @@ final class FormCue implements Runner {
     // ---- how a body looks
 
     private void looks(long now) {
-        int steps = (int) b.look.num("growSteps", 5);
+        int steps = (int) b.look.form("grow");
         for (Unit u : state.dressed()) {
             BattleUnit x = b.of(u);
             if (x == null || !x.live()) continue;
@@ -284,7 +294,7 @@ final class FormCue implements Runner {
                 TintCue.effect(b.store(), x.ref, id, COLOUR);
                 colours.put(u, new Colour(id, now + AGAIN));
             }
-            double size = steps <= 0 ? 1 : state.size(u, now, steps);           // growSteps 0: nobody grows
+            double size = steps <= 0 ? 1 : state.size(u, now, steps);           // 0: nobody grows
             if (Math.abs(size - x.grown) > 0.004) grow(x, size);
         }
     }

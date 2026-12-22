@@ -1119,6 +1119,7 @@ final class Evolved {
             p.put(at, Cue.Kind.PLATE, "intent-fire", e, null, fire, NONE, NONE, shown == null ? "" : shown.contains(" > ") ? shown.substring(0, shown.indexOf(" > ")) : shown);
             p.put(at, Cue.Kind.CAMERA, "push", e, null, fire, NONE, NONE, null);
             if (runs) p.clip(at + fire, "windup", e, null, wind);
+            if (runs && main.e.what() != What.FALLS_IN) p.put(meets - 260, Cue.Kind.MOVE, "charges", e, null, 1000, NONE, NONE, null);      // it runs at them, and there is a wall, or nobody
         }
         int i = 0;
         for (Note n : g.late) {
@@ -1541,7 +1542,7 @@ final class Evolved {
 
     /**
      * Whom a line is about: target (whom its moment is about), by (whose move or card), other (the event's second body), band,
-     * allies (the band but for him), foes, rank (the target's), rest (of it), ranks (one of each of theirs), front (one of their
+     * allies (the band but for him), guard (its foremost), foes, rank (the target's), rest (of it), ranks (one of each of theirs), front (one of their
      * front rank), bodies (the event's), struck (the last one struck), first (the first of this throw), turn (whose turn it is).
      */
     private List<Unit> whom(String word, Whom w) {
@@ -1560,6 +1561,10 @@ final class Evolved {
             case "allies" -> {
                 out.addAll(up(p.party));
                 out.remove(w.by);
+            }
+            case "guard" -> {                               // whoever of the band stands foremost, for what is laid before it once
+                for (Unit u : up(p.party)) if (out.isEmpty() && u.stands() == dev.fragment.rpg.rules.UnitDef.Rank.FRONT) out.add(u);
+                if (out.isEmpty()) out.addAll(up(p.party).stream().limit(1).toList());
             }
             case "foes" -> out.addAll(up(p.foes));
             case "rank", "rest" -> {

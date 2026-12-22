@@ -265,6 +265,7 @@ public final class RpgPlugin extends JavaPlugin {
             if (pref == null || Battles.get(pref.getUuid()) != null) return;
             boolean back = Hotbars.giveBack(ref.getStore(), ref, pref.getUuid());
             Hands.giveBack(ref.getStore(), ref, pref.getUuid());        // and nothing a fight had put in their hand is left about them
+            FormCue.mend(ref.getStore(), ref);                          // nor a size an evolution had given them
             if (back) {
                 pref.sendMessage(Message.raw("FragmentRPG: your hotbar from a fight that never ended is back.").color("#ffcf7a"));
                 info("gave %s back the hotbar from a fight that never ended", pref.getUsername());

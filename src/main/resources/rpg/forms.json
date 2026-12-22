@@ -5,7 +5,7 @@
    "of": "Fireball", "tells": "Nothing lands when it is cast: a dark ring grows on their ground for a round. Then one rock falls out of the sky and leaves a crater, and fire under the whole rank.",
    "plan": {"reach": "drop", "windup": 300, "travel": 460, "hits": 200, "recoil": 440, "linger": 300, "settle": 600, "effects": {"land": "Rpg_Prop_Fire_Burst"}, "lay": {"reach": "none", "windup": 600, "travel": 0, "hits": 100, "recoil": 0, "linger": 500, "settle": 600}},
    "lay": [{"do": "shot", "look": "fireball", "on": "by", "where": "up", "ms": 500}], "fly": [{"do": "shot", "look": "rock", "where": "sky", "ms": 460}],
-   "whole": [{"do": "ground", "look": "crater", "on": "first", "where": "rank", "stays": "fight"}, {"do": "jolt", "on": "first", "size": 2, "ms": 200}],
+   "whole": [{"do": "ground", "look": "crater", "on": "first", "where": "rank", "size": 1.6, "stays": "fight"}, {"do": "jolt", "on": "first", "size": 2, "ms": 200}],
    "holds": [{"while": "cast", "do": "ground", "look": "shadow", "where": "rank", "count": "waits"}, {"while": "fire", "do": "ground", "look": "fire", "where": "rank"}]},
   "Ember Swarm": {
    "of": "Fireball", "tells": "Five small embers leave the staff one after another in curves, five dice lie on the ribbon, and two alike light up together.",
@@ -41,7 +41,7 @@
    "holds": [{"while": "wall", "do": "ground", "look": "wall", "on": "band", "where": "before", "count": "n"}], "on": {"COUNTS": [{"do": "hit", "look": "Rpg_Prop_Earth_Hit"}]}},
   "Ashfall": {
    "of": "Lava Wave", "tells": "Ash comes down on their whole side and turns the ground and the bodies grey.", "whole": [{"do": "ground", "look": "ash", "where": "side", "stays": "round"}],
-   "holds": [{"while": "mark clumsy", "do": "worn", "look": "ash"}]},
+   "holds": [{"while": "mark clumsy", "do": "worn", "look": "ash"}, {"while": "mark clumsy", "do": "body", "look": "plain", "where": "tint"}]},
   "Lava Wolf": {
    "of": "Lava Wave", "tells": "A wolf of fire climbs out of the lava, stands by your front rank and bites for three turns.",
    "holds": [{"while": "beast", "do": "guest", "look": "ember wolf", "on": "band", "where": "front"}], "on": {"STRIKES": [{"do": "hit", "look": "Rpg_Prop_Bite", "at": 300}]}},
@@ -64,10 +64,10 @@
    "holds": [{"while": "mark float", "do": "move", "where": "lifted", "size": 1.5}, {"while": "mark clumsy", "do": "move", "where": "lifted", "size": 0.5}]},
   "Endless Fire": {
    "of": "Inferno", "tells": "The flames on them turn deep red and never go out.", "plan": {"windup": 900, "travel": 500, "hits": 900, "spread": [0, 350, 700, 700, 700], "linger": 500, "settle": 600},
-   "holds": [{"while": "endless burn", "do": "body", "look": "fire", "where": "tint"}]},
+   "holds": [{"while": "endless burn", "do": "worn", "look": "deep burn"}]},
   "Home Fire": {
    "of": "Inferno", "tells": "Each time it burns them, a small warm flame flies from the burning body to one of yours.",
-   "plan": {"windup": 900, "travel": 500, "hits": 900, "spread": [0, 350, 700, 700, 700], "linger": 500, "settle": 600}, "holds": [{"while": "mark hearth", "do": "worn", "look": "lantern"}],
+   "plan": {"windup": 900, "travel": 500, "hits": 900, "spread": [0, 350, 700, 700, 700], "linger": 500, "settle": 600}, "holds": [{"while": "mark hearth", "do": "worn", "look": "hearth"}],
    "on": {"MENDED": [{"do": "mote", "look": "fire", "from": "turn", "ms": 420, "at": -300}, {"do": "hit", "look": "Effect_Heal"}]}},
   "Ablaze": {
    "of": "Inferno", "tells": "The Mage herself stands in flames for three turns, and every spell of hers lands twice.",
@@ -91,9 +91,8 @@
    "fly": [{"do": "move", "on": "by", "where": "spins", "ms": 300}], "whole": [{"do": "ground", "look": "swept", "on": "first", "where": "around", "count": "throws", "stays": "fight"}],
    "on": {"SPINS": [{"do": "sound", "look": "travel", "n": 2}], "SPIN_STOPS": [{"do": "clip", "look": "guard", "on": "by"}]}},
   "Red Harvest": {
-   "of": "Cleave", "tells": "A red thread is pulled out of each enemy he hits and closes a wound of the hero it had hurt.",
-   "hit": [{"do": "ground", "look": "petals", "where": "around", "stays": "round"}],
-   "on": {"MENDED": [{"do": "mote", "look": "blood", "from": "other", "kin": "wound", "n": 4}, {"do": "hit", "look": "Effect_Heal", "at": 300}]}},
+   "of": "Cleave", "tells": "A red thread is pulled out of each enemy he hits and closes a wound of the hero it had hurt.", "hit": [{"do": "worn", "look": "petals", "stays": "round"}],
+   "on": {"MENDED": [{"do": "link", "look": "red thread", "from": "other", "kin": "wound", "stays": "700"}, {"do": "mote", "look": "blood", "from": "other", "kin": "wound", "n": 2}, {"do": "hit", "look": "Effect_Heal", "at": 300}]}},
   "Cross Cut": {
    "of": "Cleave", "tells": "Two swings, one after the other, cross on one body, and a scorched X stays on the ground.",
    "plan": {"travel": 500, "hits": 100, "recoil": 300, "linger": 150, "settle": 600, "effects": {"land": "Rpg_Prop_Blade_Slash"}}, "gap": 350,
@@ -101,7 +100,7 @@
   "Clash": {
    "of": "Shatter", "tells": "Two dice meet over two locked blades, his and its. The ground between them splits and stays split.", "plan": {"windup": 600, "travel": 500},
    "gather": [{"do": "ground", "look": "split", "from": "by", "where": "line", "at": 250, "stays": "fight"}],
-   "on": {"CONTEST": [{"do": "jolt", "size": 1.6, "ms": 200}, {"do": "hit", "look": "Rpg_Prop_Storm_Hit"}, {"do": "move", "on": "by", "where": "knockback", "kin": "lost", "ms": 300, "at": 200}]}},
+   "on": {"CONTEST": [{"do": "worn", "look": "die", "on": "by", "count": "n", "stays": "1100"}, {"do": "worn", "look": "die", "count": "m", "stays": "1100"}, {"do": "jolt", "size": 1.6, "ms": 200}, {"do": "hit", "look": "Rpg_Prop_Storm_Hit"}, {"do": "move", "on": "by", "where": "knockback", "kin": "lost", "ms": 300, "at": 200}]}},
   "Broken Die": {
    "of": "Shatter", "tells": "A cracked die turns over its head while its high rolls are lost, and splinters lie at its feet.",
    "holds": [{"while": "mark cracked", "do": "worn", "look": "cracked die"}, {"while": "mark cracked", "do": "ground", "look": "cracked", "where": "spot"}]},
@@ -143,7 +142,7 @@
    "on": {"COMES_AGAIN": [{"do": "mote", "look": "light", "ms": 420}], "MENDED": [{"do": "hit", "look": "Effect_Heal", "at": 200}]}},
   "High Hopes": {
    "of": "Mend", "tells": "A die rolls for the mend, and that light streams to the ally in many small motes.",
-   "on": {"MEND_ROLL": [{"do": "hit", "look": "Rpg_Prop_Light_Hit", "on": "by"}], "MENDED": [{"do": "mote", "look": "light", "n": 8, "ms": 420, "at": -260}, {"do": "hit", "look": "Effect_Heal"}]}},
+   "on": {"MEND_ROLL": [{"do": "worn", "look": "die", "on": "by", "count": "n", "stays": "1000"}, {"do": "hit", "look": "Rpg_Prop_Light_Hit", "on": "by"}], "MENDED": [{"do": "mote", "look": "light", "n": 8, "ms": 420, "at": -260}, {"do": "hit", "look": "Effect_Heal"}]}},
   "Undo": {
    "of": "Mend", "tells": "The blow runs backwards: the red drops fly out of the enemy and back into the wound.",
    "on": {"MENDED": [{"do": "mote", "look": "blood", "from": "front", "n": 6, "ms": 360, "at": -260}, {"do": "hit", "look": "Rpg_Prop_Guard_Round"}], "STANDS_UP": [{"do": "mote", "look": "blood", "from": "front", "n": 6, "ms": 360}, {"do": "hit", "look": "Rpg_Prop_Guard_Round"}]}},
@@ -167,7 +166,7 @@
   "Sunny Spot": {"of": "Circle", "tells": "The ground of one rank turns to warm light with flowers on it and stays so for three turns.", "holds": [{"while": "light", "do": "ground", "look": "light", "where": "rank"}]},
   "Not Yet": {
    "of": "Ward", "tells": "The blows stop before the body and hang round it as dark splinters, one for each. Then they fall in together, or drop away.",
-   "holds": [{"while": "mark waits", "do": "worn", "look": "wounds", "count": "n"}],
+   "holds": [{"while": "mark waits", "do": "worn", "look": "wounds", "count": "n"}, {"while": "mark waits", "do": "body", "look": "wind", "where": "tint"}],
    "on": {"WOUND_WAITS": [{"do": "hit", "look": "Rpg_Prop_Guard_Round"}], "WOUNDS_LAND": [{"do": "hit", "look": "Rpg_Prop_Blunt_Blow"}, {"do": "jolt", "size": 1.6, "ms": 200}], "WOUNDS_GONE": [{"do": "hit", "look": "Effect_Heal"}]}},
   "Soak": {
    "of": "Ward", "tells": "What strikes the shield runs into the body as light.", "holds": [{"while": "shield", "do": "worn", "look": "ward"}],
@@ -252,7 +251,7 @@
    "on": {"HARM": [{"do": "mote", "look": "slab", "from": "by", "n": 2, "ms": 300, "at": -260}, {"do": "hit", "look": "Rpg_Prop_Earth_Hit"}, {"do": "jolt", "size": 2, "ms": 200}, {"do": "ground", "look": "broken", "where": "front", "stays": "round"}]}},
   "Giant": {
    "of": "Bastion", "tells": "He grows to twice his size and stays so for three turns.", "plan": {"windup": 800, "linger": 600, "settle": 600}, "hit": [{"do": "jolt", "size": 1.8, "ms": 266}],
-   "holds": [{"while": "giant", "do": "body", "on": "by", "where": "grow", "size": 1.7}]},
+   "holds": [{"while": "giant", "do": "body", "on": "by", "where": "grow", "size": 1.7}, {"while": "shut to him", "do": "ground", "look": "cracked", "on": "by", "where": "around"}]},
   "Bullseye": {
    "of": "Aimed Shot", "tells": "A painted target of three rings hangs on the enemy, and each shot takes the outer ring away.", "plan": {"travel": 300},
    "holds": [{"while": "rings", "do": "worn", "look": "target", "count": "n"}]},
@@ -268,10 +267,10 @@
    "of": "Pinning Shot", "tells": "The arrow has a rope. It goes tight, and the body slides through its own front line to within reach.", "plan": {"travel": 300},
    "hit": [{"do": "link", "look": "rope", "from": "by", "stays": "turn"}], "on": {"MOVED": [{"do": "move", "where": "dragged", "ms": 620}]}},
   "Pitfall": {
-   "of": "Pinning Shot", "tells": "She shoots the ground: a pit opens before the band and is covered over. The first to charge drops in.", "lay": [],
-   "hit": [{"do": "shot", "look": "arrow", "on": "band", "where": "arc", "ms": 250}, {"do": "ground", "look": "pit", "on": "band", "where": "before", "stays": "400"}],
+   "of": "Pinning Shot", "tells": "She shoots the ground: a pit opens before the band and is covered over. The first to charge drops in.", "plan": {"effects": {"land": "Buff_Windstrikes"}}, "lay": [],
+   "hit": [{"do": "shot", "look": "arrow", "on": "guard", "where": "arc", "ms": 250}, {"do": "ground", "look": "pit", "on": "guard", "where": "before", "stays": "400"}],
    "holds": [{"while": "snare", "do": "ground", "look": "cover", "on": "band", "where": "before"}],
-   "on": {"FALLS_IN": [{"do": "move", "where": "sinks", "ms": 900}, {"do": "ground", "look": "pit", "on": "band", "where": "before", "stays": "1600"}, {"do": "jolt", "size": 1.4, "ms": 133}]}},
+   "on": {"FALLS_IN": [{"do": "move", "where": "pit", "ms": 1500, "at": -260}, {"do": "ground", "look": "pit", "on": "guard", "where": "before", "at": -120, "stays": "1300"}, {"do": "jolt", "size": 1.4, "ms": 133}]}},
   "Dead Last": {
    "of": "Pinning Shot", "tells": "One arrow stands in its foot for the rest of the fight, and its place in the order is the last.", "plan": {"travel": 300},
    "holds": [{"while": "mark nailed", "do": "worn", "look": "nail"}]},
@@ -366,7 +365,7 @@
   "WALKS_BACK": [{"do": "move", "where": "walks", "ms": 700}],
   "RUNS_OUT": [{"do": "move", "where": "out", "ms": 700}],
   "RUNS_HOME": [{"do": "move", "where": "back", "ms": 600}],
-  "FALLS_IN": [{"do": "move", "where": "sinks", "ms": 900}, {"do": "ground", "look": "pit", "where": "spot", "stays": "1500"}]
+  "FALLS_IN": [{"do": "move", "where": "pit", "ms": 1500, "at": -260}, {"do": "ground", "look": "pit", "on": "guard", "where": "before", "at": -120, "stays": "1300"}]
  },
  "holds": [
   {"while": "cast", "do": "ground", "look": "scorch", "where": "spot"},
@@ -458,14 +457,15 @@
   "banner": {"model": "Rpg_Guest_Banner", "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "grows": 0.14},
   "great die": {"model": "Rpg_Guest_Great_Die", "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "steps": 20},
   "firefly": {"model": "Rpg_Guest_Firefly", "size": 1.3, "up": 2.7, "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "bobs": true},
-  "sun": {"model": "Rpg_Guest_Sun", "size": 1.1, "up": 4.0, "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true},
+  "sun": {"model": "Rpg_Guest_Sun", "size": 0.8, "up": 3.2, "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true},
   "great shield": {"model": "Rpg_Guest_Great_Shield", "size": 1.15, "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "steps": 3},
   "standing arrows": {"model": "Rpg_Guest_Standing_Arrows", "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "steps": 6}
  },
  "links": {
   "about": "The line between two bodies (LINK cues): beads of a model gap blocks apart that hang down sag blocks in the middle.",
-  "thread": {"model": "Rpg_Line_Thread", "clip": "Loop", "gap": 0.47},
-  "rope": {"model": "Rpg_Line_Rope", "clip": "Loop", "gap": 0.5, "sag": 0.3},
-  "shaft": {"model": "Rpg_Line_Shaft", "clip": "Loop", "gap": 0.5}
+  "thread": {"model": "Rpg_Line_Thread", "clip": "Loop", "size": 1.3, "gap": 0.61},
+  "red thread": {"model": "Rpg_Line_Red_Thread", "clip": "Loop", "size": 1.3, "gap": 0.61, "sag": 0.15},
+  "rope": {"model": "Rpg_Line_Rope", "clip": "Loop", "size": 1.25, "gap": 0.62, "sag": 0.3},
+  "shaft": {"model": "Rpg_Line_Shaft", "clip": "Loop", "size": 1.25, "gap": 0.62}
  }
 }

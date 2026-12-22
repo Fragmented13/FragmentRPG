@@ -1,9 +1,10 @@
-"""What the forms bring (Dec 22): sixteen more things a body wears, a shard of ice, the lines between two bodies, who stands beside
+"""What the forms bring (Dec 22): twenty more things a body wears, a shard of ice, the lines between two bodies, who stands beside
 the band, and what flies whole. Drawn as worn3 draws (Rig, Piece: On, Loop, Off), written into the pack with worn3's.
 
-    worn        ash, slabs, fists, dizzy, die, cracked die, plates, bared, turned, wounds, face, mist, stoneskin, ribbon, trail, nail, copper
+    worn        ash, slabs, fists, dizzy, die, cracked die, plates, bared, turned, wounds, face, mist, stoneskin, ribbon, trail, nail, copper,
+                deep burn, hearth, petals
     motes       ice
-    lines       thread, rope, shaft: one bead, a stick along the line; the stage lays them end to end (stage/Extras.Rope)
+    lines       thread, red thread, rope, shaft: one bead, a stick along the line; the stage lays them end to end (stage/Extras.Rope)
     guests      banner, great die, firefly, sun, great shield, standing arrows
     shots       rock, bomb, shield, sunbeam, lightning
     colours     the entity effects a body is coloured with for as long as a state holds (FragmentRPG_Look_<Colour>)
@@ -499,8 +500,8 @@ def mist(body):
 
 
 def stoneskin(body):
-    """Stone that has grown up the body, a row more each turn, up to five."""
-    r = Rig("Stoneskin", steps=5)
+    """Stone that has grown up the body: two rows at first, a row more each turn, up to the shoulders."""
+    r = Rig("Stoneskin", steps=4)
     mat = rock_mat(1.3, -0.22)
     a, b = 0.32 * PX, 0.32 * PX
     moss = M3.painted(S.pal(m0="1c2a16", m1="33491f", m2="4f6d2c", m3="76953f", m4="a4bd62", m5="d3dfa0"), ("m0", "m1", "m2", "m3", "m4", "m5"), contrast=1.1, bias=-0.1, rim=None)
@@ -515,7 +516,59 @@ def stoneskin(body):
             if (3 * j + row) % 4 == 0:
                 parts.append(((a * 1.12 * math.cos(q), 9 + (j % 2) * 2.5, b * 1.12 * math.sin(q)), (w * 0.62, 4, 9), moss, face_))
         p = r.blocks(many(parts), still(0, y, 0), late=0.0, pop=1.12, comes=(0, -30, 0), goes=(0, -y, 0), step=LOOP)
-        p.least = row + 1
+        p.least = max(1, row)
+    return r
+
+
+DEEP = ["#1c0206", "#4a0610", "#8e0c1c", "#d42230", "#ff5a4a", "#ffae86", "#ffe6cc"]
+
+
+def deep_burn(body):
+    """A Burn that does not go out: tall flames of a deep red, black at their feet."""
+    r = Rig("Deep_Burn")
+    long = body is BEAST
+    fires = [W.flame(DEEP, 18, 31, salt=s) for s in (3, 11)]
+    for x, z, i in scatter(body, 9 if long else 7, 0.90, 13):
+        k = D.rnd(i, 15, 2.0, 2.9) * (0.90 if z > 0 else 1.15)
+        p = r.flat(fires[i % 2], still(x, 31 * k / 2 * 0.86, z), k=k, frame=lambda b, i=i: b + 3 * i, late=0.04 * i, pop=1.6, step=LOOP)
+        p.beats = 20
+    for i in range(7):
+        x, z = oval(body, D.rnd(i, 18, 0.5, 1.05), TAU * D.rnd(i, 19))
+        start = D.rnd(i, 20)
+        r.flat(W.spark(DEEP, 4 if i % 2 else 5, 3), lambda t, x=x, z=z, s=start, i=i: (x + 9 * math.sin(TAU * (t + s)), 14 + ((t + s) % 1.0) * 112, z),
+               size=lambda t, s=start: 1.0 if (t + s) % 1.0 < 0.7 else 1 - ((t + s) % 1.0 - 0.7) / 0.3, late=0.2, shown=lambda t, s=start: 0.02 < (t + s) % 1.0 < 0.97)
+    return r
+
+
+def hearth(body):
+    """A hearth's small flame in a ring of light over its head: it warms whoever stands on the other side."""
+    r = Rig("Hearth")
+    r.flat(W.ground_ring(D.HOT, 11, 2.2, 6, 4), lambda t: (0, 40 + 2 * math.sin(TAU * t), 0), k=2.0, turn=lambda t: q_mul(LEAN, q_axis("z", 60 * t)), pop=1.7)
+    p = r.flat(W.flame(D.HOT, 15, 21, salt=5), lambda t: (0, 44 + 2 * math.sin(TAU * t), 3), k=1.9, pop=1.8, late=0.1)
+    p.beats = 24
+    return r
+
+
+def petals(body):
+    """Red petals lie round its feet, and a few still come down."""
+    r = Rig("Petals")
+    long = body is BEAST
+    red = ["#4a0612", "#86101f", "#c4202f", "#ee4a4a", "#ff8f7c", "#ffd0c0", "#ffffff"]
+    pics = []
+    for j in range(3):
+        d = D.Ink(9, 7)
+        m = d.spindle(4.5, 3.5, 0.5 * j - 0.4, 4.4, 2.6, 0.7)
+        d.lay(m, 2)
+        d.lay(d.spindle(4.1, 3.0, 0.5 * j - 0.4, 3.0, 1.2, 0.7), 3)
+        pics.append(np.array(d.image([red])))
+    for x, z, i in scatter(body, 16 if long else 13, 1.12, 211):
+        k = D.rnd(i, 212, 0.72, 1.25)
+        r.flat(pics[i % 3], still(x * k, 1.0 + 0.2 * (i % 3), z * k), k=2.2, rest=q_mul(q_axis("y", 70 * i), LIE), both=True, late=0.04 * i, pop=1.4, comes=(0, 40, 0), step=LOOP)
+    for i in range(6):
+        x, z = oval(body, D.rnd(i, 214, 0.5, 1.3), TAU * D.rnd(i, 215))
+        s = D.rnd(i, 216)
+        r.flat(pics[i % 3], lambda t, x=x, z=z, s=s, i=i: (x + 12 * math.sin(TAU * (t + s) + i), 100 - ((t + s) % 1.0) * 96, z), k=2.0, turn=lambda t, i=i: q_mul(LEAN, q_axis("z", 40 * math.sin(TAU * (t + i / 6)))),
+               size=lambda t, s=s: min(1.0, (1 - (t + s) % 1.0) * 7, ((t + s) % 1.0) * 6 + 0.02), late=0.2)
     return r
 
 
@@ -627,6 +680,18 @@ def thread(body):
     def one(node, sc):
         node.add(Node(node.name + "_a", shape=Shape("box", (5, 5, 30), painter=glow, shading="fullbright")))
         node.add(Node(node.name + "_b", shape=Shape("box", (7, 7, 9), painter=core, shading="fullbright")))
+    r.blocks(one, still(0, 0, 0), size=lambda t: 0.9 + 0.1 * math.sin(TAU * 2 * t), pop=1.8)
+    return r
+
+
+def red_thread(body):
+    """A stretch of a red thread."""
+    r = Rig("Line_Red_Thread")
+    red, pale = plain((214, 34, 50)), plain((255, 150, 130))
+
+    def one(node, sc):
+        node.add(Node(node.name + "_a", shape=Shape("box", (5, 5, 30), painter=red, shading="fullbright")))
+        node.add(Node(node.name + "_b", shape=Shape("box", (7, 7, 8), painter=pale, shading="fullbright")))
     r.blocks(one, still(0, 0, 0), size=lambda t: 0.9 + 0.1 * math.sin(TAU * 2 * t), pop=1.8)
     return r
 
@@ -819,10 +884,11 @@ WORN = {
     "ash": (ash, "feet", True), "slabs": (slabs, "feet", True), "fists": (fists, "feet", True), "dizzy": (dizzy, "head", False), "die": (die, "head", False), "cracked die": (cracked_die, "head", False),
     "plates": (plates, "feet", False), "bared": (bared, "body", False), "turned": (turned, "head", False), "wounds": (wounds, "feet", True), "face": (face, "feet", True), "mist": (mist, "feet", True),
     "stoneskin": (stoneskin, "feet", False), "ribbon": (ribbon, "feet", True), "trail": (trail, "feet", True), "nail": (nail, "feet", True), "copper": (copper, "body", False),
+    "deep burn": (deep_burn, "feet", True), "hearth": (hearth, "head", False), "petals": (petals, "feet", True),
 }
 MOTES = {"ice": (shard, 420, 60, 0.6, 0.7, 0)}
 # what stands in rpg/forms.json by its own name: the model is Rpg_<rig's name>
-OTHERS = {"thread": thread, "rope": rope, "shaft": shaft, "banner": banner, "great die": great_die, "firefly": firefly, "sun": sun, "great shield": great_shield, "standing arrows": standing_arrows,
+OTHERS = {"thread": thread, "red thread": red_thread, "rope": rope, "shaft": shaft, "banner": banner, "great die": great_die, "firefly": firefly, "sun": sun, "great shield": great_shield, "standing arrows": standing_arrows,
           "rock": rock, "bomb": bomb, "shield": shield, "sunbeam": sunbeam, "lightning": lightning}
 BOUNDS = {"banner": (1.2, 3.0), "great die": (1.6, 2.2), "firefly": (0.8, 0.8), "sun": (1.8, 1.8), "great shield": (1.8, 3.2), "standing arrows": (2.4, 2.0), "rock": (1.6, 2.4), "bomb": (0.8, 0.8),
           "shield": (0.9, 0.6), "sunbeam": (1.4, 4.6), "lightning": (1.6, 5.4)}
@@ -838,7 +904,7 @@ def picture(path, words, table):
     rows = []
     for word in words:
         if table is WORN:
-            for name in (("hero", "Wolf") if WORN[word][2] else ("Wolf",) if word in ("bared", "turned", "cracked die", "dizzy", "copper") else ("hero",)):
+            for name in (("hero", "Wolf") if WORN[word][2] else ("Wolf",) if word in ("bared", "turned", "cracked die", "dizzy", "copper", "hearth") else ("hero",)):
                 rows.append((word, name))
         else:
             rows.append((word, None))
@@ -866,7 +932,7 @@ def picture(path, words, table):
             figure, f_atlas = P.stand_in(box, box[3] > box[0] + box[1])
         elif word in ("sun", "firefly"):
             at = (0, 1.6, 0)
-        elif word in ("thread", "rope", "shaft", "rock", "bomb", "shield"):
+        elif word in ("thread", "red thread", "rope", "shaft", "rock", "bomb", "shield"):
             at = (0, 1.0, 0)
         steps = rig.steps
         mid = "Loop%d" % max(1, (steps + 1) // 2) if steps else "Loop"

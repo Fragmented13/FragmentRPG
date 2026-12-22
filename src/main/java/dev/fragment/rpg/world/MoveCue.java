@@ -29,7 +29,7 @@ import java.util.Set;
  * <p>The forms' ways (Dec 22; stage.Paths, stage.Going): thrown, dragged, lifted, behind the enemies and the rest, each a runner
  * that asks where the body is now ({@link Way}). What changes a body's rank has its side stand again (Battle.regroup): the body
  * goes to its new seat its own way, the others walk. The player's own character goes them too, a step a tick as a shove is, unless
- * stage.json's heroGoes is 0.
+ * stage.json's forms.hero is 0; forms.ways 0 has every body stay or slide.
  */
 final class MoveCue {
     private MoveCue() { }
@@ -51,12 +51,21 @@ final class MoveCue {
         }
         boolean way = Paths.WAYS.contains(c.what) && !c.what.equals("knockback");
         if (u.player && !c.what.equals("knockback") && !c.what.equals("sidestep")
-                && !(b.look.num("heroGoes", 1) > 0 && (way || c.what.equals("home") && u.struckOut))) {
+                && !(b.look.form("hero") > 0 && (way || c.what.equals("home") && u.struckOut))) {
             if (!c.what.equals("home")) Quiet.note("the player's character is not moved: " + c.what);
             return;
         }
         int ms = Math.max(1, c.lasts);
         Vector3d from = new Vector3d(u.pos);
+        if (way && b.look.form("ways") <= 0) {      // switched off: a rank is changed by a slide, and everything else is left out
+            if (rank(c.text) != null) {
+                u.row = rank(c.text);
+                b.regroup(Math.max(400, ms), now);
+            } else if (c.what.equals("leap") && !u.player) {
+                dash(b, u, b.of(c.other), ms, now);
+            }
+            return;
+        }
         if (c.what.equals("spins")) {
             if (u.spin == null) {
                 u.spin = new Spin(b, u);
@@ -248,6 +257,8 @@ final class MoveCue {
                 n++;
             }
             if (n > 0) stand = new double[]{f / n, r / n};
+        } else if (c.what.equals("charges") || c.what.equals("pit")) {
+            stand = before(b, u, c.what.equals("pit"));
         }
         Way was = u.way;
         Way w = new Way(b, u, t, c, stand, ms, now);
@@ -256,11 +267,24 @@ final class MoveCue {
             u.stands(null, u.grown);
             if (u.unit.side == Unit.PARTY) b.reframe();
         }
+        if (was != null && was.going.way.equals("behind") && w.then == null) b.turnFoes(null);
         u.way = w;
         if (!c.what.equals("leap") && !Paths.returns(c.what)) u.struckOut = false;
         if (u.slide != null) b.runners.remove(u.slide);
         u.slide = null;
         b.runners.add(w);
+    }
+
+    /** Where one of theirs that charges the band is stopped: at the wall before it, or in the pit there. */
+    private static double[] before(Battle b, BattleUnit u, boolean pit) {
+        double nose = Double.NEGATIVE_INFINITY, r0 = Double.POSITIVE_INFINITY, r1 = Double.NEGATIVE_INFINITY;
+        for (BattleUnit o : b.party) {
+            if (!o.live() || o.down || o.place == null || o.way != null && o.way.elsewhere()) continue;
+            nose = Math.max(nose, o.place.f1());
+            r0 = Math.min(r0, o.place.r());
+            r1 = Math.max(r1, o.place.r());
+        }
+        return r0 > r1 ? null : Paths.before(nose, r0, r1, u.place.r(), pit ? 0 : 0.6 + u.place.size().nose());
     }
 
     private static UnitDef.Rank rank(String word) {
@@ -344,6 +368,7 @@ final class MoveCue {
             if (!there) {
                 there = true;
                 if (!u.player) Battle.pose(b.store(), u.ref, false);
+                if (going.way.equals("behind")) b.turnFoes(u);
                 if (elsewhere()) {
                     u.stands(new double[]{p[0], p[1]}, u.grown);
                     if (u.unit.side == Unit.PARTY) b.reframe();

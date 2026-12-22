@@ -23,10 +23,11 @@ public final class Paths {
      * steps, walks: on its feet; leap: a high arc to one side of whom it strikes; behind: over the enemies to their far side;
      * lifted: up, and there until it drops; sinks: into the ground and out again; slips: its feet go from under it; out, back: out
      * of reach and home; flees: off, for good; swallowed: down a hole, for good; held: before another; free: home from there; spins:
-     * round where it stands; knockback: a shove.
+     * round where it stands; knockback: a shove. charges: it runs at the band, meets a wall before it (or nobody) and goes home; pit: it
+     * runs, falls into the ground before the band, climbs out and goes home.
      */
     public static final Set<String> WAYS = Set.of("thrown", "dragged", "steps", "walks", "leap", "behind", "lifted", "drops", "sinks", "slips", "out", "back", "flees",
-            "swallowed", "held", "free", "spins", "knockback");
+            "swallowed", "held", "free", "spins", "knockback", "charges", "pit");
 
     /** How high over the ground the sky is, for what falls out of it, blocks. */
     static final double SKY = 9;
@@ -107,7 +108,16 @@ public final class Paths {
 
     /** Whether a way ends where it began, or stays where it ends. */
     public static boolean returns(String way) {
-        return way.equals("sinks") || way.equals("slips") || way.equals("spins") || way.equals("knockback");
+        return way.equals("sinks") || way.equals("slips") || way.equals("spins") || way.equals("knockback") || way.equals("charges") || way.equals("pit");
+    }
+
+    /**
+     * Where one that charges the band is stopped: nose, how far out along the lane the band's front reaches; r0, r1: its ends across the lane;
+     * r: where the other comes from; clear: how far from what stands or opens there (a block and a half before the front:
+     * GroundCue's before) its feet stay.
+     */
+    public static double[] before(double nose, double r0, double r1, double r, double clear) {
+        return new double[]{nose + 1.5 + clear, Math.max(r0, Math.min(r1, r))};
     }
 
     /** Whether whoever goes this way is gone at its end. */
@@ -129,8 +139,8 @@ public final class Paths {
             case "out" -> new double[]{own[0] - ahead * 4.5, own[1], 0};
             case "flees" -> new double[]{now[0] - ahead * 9, now[1] + 1.5, 0};
             case "swallowed" -> other == null ? new double[]{now[0], now[1], -2.4} : new double[]{other[0], other[1], -2.4};
-            case "held" -> other == null ? own : new double[]{other[0] - ahead * 1.15, other[1], 0};
-            case "leap" -> other == null ? own : new double[]{other[0], other[1], 0};
+            case "held" -> other == null ? own : new double[]{other[0] - ahead * 1.35, other[1], 0};
+            case "leap", "charges", "pit" -> other == null ? own : new double[]{other[0], other[1], 0};
             case "sinks", "slips", "spins" -> seat == null ? now.clone() : new double[]{seat[0], seat[1], now[2]};
             default -> own;                         // thrown, dragged, on its feet: into its seat as the rules have it now
         };
@@ -175,6 +185,17 @@ public final class Paths {
                 double out = p < 0.2 ? ease(p / 0.2) : p < 0.7 ? 1 : 1 - ease((p - 0.7) / 0.3);
                 double[] at = along(a, b, ease(Math.min(1, p / 0.3)));
                 return new double[]{at[0], at[1] + 0.35 * out, at[2], 0.18 * out};
+            }
+            case "charges" -> {                     // there in 0.26 of its time, held up, and home
+                double q = p < 0.26 ? ease(p / 0.26) : p < 0.52 ? 1 : 1 - ease((p - 0.52) / 0.48), jar = p > 0.26 && p < 0.36 ? 0.35 * Math.sin(Math.PI * (p - 0.26) / 0.10) : 0;
+                double[] at = along(a, b, q);
+                return new double[]{at[0] + (a[0] > b[0] ? jar : -jar), at[1], a[2], 0};
+            }
+            case "pit" -> {                         // it runs, drops to the shoulders, stays, climbs out, goes home
+                double q = p < 0.19 ? ease(p / 0.19) : p < 0.80 ? 1 : 1 - ease((p - 0.80) / 0.20);
+                double u = p < 0.19 ? 0 : p < 0.27 ? -1.45 * ease((p - 0.19) / 0.08) : p < 0.66 ? -1.45 : p < 0.80 ? -1.45 * (1 - ease((p - 0.66) / 0.14)) : 0;
+                double[] at = along(a, b, q);
+                return new double[]{at[0], at[1], a[2] + u, 0};
             }
             case "swallowed" -> {                   // drawn in slowly, then down
                 double[] at = along(a, b, Math.pow(p, 1.4));

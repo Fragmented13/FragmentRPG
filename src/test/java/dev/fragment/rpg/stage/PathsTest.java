@@ -61,14 +61,14 @@ class PathsTest {
             for (int i = 1; i <= 60; i++) {
                 double[] at = Paths.body(way, a, b, i / 60.0, size);
                 assertTrue(gap(at, was) < 1.0, way + " jumps " + gap(at, was) + " blocks");
-                if (!way.equals("sinks") && !way.equals("swallowed")) assertTrue(at[2] >= -1e-9, way + " goes under the ground");
+                if (!way.equals("sinks") && !way.equals("swallowed") && !way.equals("pit")) assertTrue(at[2] >= -1e-9, way + " goes under the ground");
                 was = at;
             }
         }
         assertTrue(Paths.body("thrown", seat, new double[]{8, -1, 0}, 0.5, 1)[2] > 2, "it flies over their heads");
         assertTrue(Paths.body("sinks", seat, seat, 0.4, 1)[2] < -1.2, "to the shoulders");
         assertEquals(6.5 + 1.4, Paths.end("behind", tank, tank, seat, false, 1, 6.5)[0], 1e-9, "behind the last of them, as he faces");
-        assertEquals(-2 + 1.15, Paths.end("held", seat, seat, tank, true, 1, 0)[0], 1e-9, "before him, between him and its own side");
+        assertEquals(-2 + 1.35, Paths.end("held", seat, seat, tank, true, 1, 0)[0], 1e-9, "before him, between him and its own side");
         assertTrue(Paths.end("flees", seat, seat, null, true, 1, 0)[0] > seat[0] + 5, "off behind its own side");
     }
 

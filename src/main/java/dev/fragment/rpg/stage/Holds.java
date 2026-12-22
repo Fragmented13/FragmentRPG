@@ -226,9 +226,10 @@ final class Holds {
      * (a PLATE cue with "own" in its asset: {@link Wear#plate}).
      */
     boolean own(Unit u, String key) {
-        String src = key.equals("shield") ? u.aegis == null ? null : u.aegis.src : key.equals("burn") && u.burnT >= NEVER ? ENDLESS : null;
+        boolean coin = key.equals("quarry") && u.notes != null && u.notes.mark == dev.fragment.rpg.rules.growth.Words.Quarry.BOUNTY;
+        String src = key.equals("shield") ? u.aegis == null ? null : u.aegis.src : key.equals("burn") && u.burnT >= NEVER ? ENDLESS : coin ? u.notes.markSrc : null;
         Forms.Row row = src == null ? null : forms.of(src);
-        String state = key.equals("shield") ? "shield" : "endless burn";
+        String state = key.equals("shield") ? "shield" : coin ? "quarry bounty" : "endless burn";
         if (row != null) for (Forms.Line l : row.holds()) if (state.equals(l.holds())) return true;
         return false;
     }
@@ -256,6 +257,7 @@ final class Holds {
         int n = 0;
         for (Forms.Line l : lines(src, kind)) {
             String key = word.replace(' ', '_') + "/" + id(u) + (n++ == 0 ? "" : "." + n);
+            if (word.equals(Mark.WAITS) && l.count() != null && count <= 0) continue;        // no blow has been stopped yet
             out.put(key, new Hold(key, l, u, null, l.count() != null ? count : l.n() > 1 ? l.n() : 0, l.size(), l.where(), null));
         }
     }

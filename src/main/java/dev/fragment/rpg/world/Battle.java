@@ -2449,6 +2449,15 @@ final class Battle {
         stopAt = now + STOP_AFTER_HIT_MS;
     }
 
+    /** Every enemy turns to whoever stands behind them, and to the band again (null) when that one is gone. */
+    void turnFoes(BattleUnit to) {
+        for (BattleUnit u : foes) {
+            if (!u.live() || u.down) continue;
+            u.yaw = to == null ? (float) (facing + Math.PI) : yawToward(u.seat, to.way != null ? to.way.place() : to.pos);
+            if (!u.struckOut) face(store(), u);
+        }
+    }
+
     /** The cues of the segment in play that come within ms after this one, for what has to know who else moves with it. */
     List<Cue> soon(Cue c, int ms) {
         List<Cue> out = new ArrayList<>();

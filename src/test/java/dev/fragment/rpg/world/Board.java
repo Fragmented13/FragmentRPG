@@ -108,6 +108,7 @@ public final class Board implements Extras.Where {
     /** The words and shields of the plates: they are worn until the fight is put away, as ever. */
     private final java.util.Set<String> statuses = new java.util.HashSet<>();
     private long began;
+    private Segment playing;
 
     public Board(Look look, List<Unit> party, List<Unit> foes, boolean calm) {
         this.look = look;
@@ -197,6 +198,7 @@ public final class Board implements Extras.Where {
     public void begin(Segment seg) {
         while (!due.isEmpty()) cue(due.remove(0));          // a segment of no length: its cues are played all the same
         due.addAll(seg.cues);
+        playing = seg;
         began = now;
     }
 
@@ -230,7 +232,9 @@ public final class Board implements Extras.Where {
             }
             case EFFECT -> {
                 if (b != null && (c.what.equals("land") || c.what.equals("crit") || c.what.equals("kill") || c.what.equals("miss") || c.what.equals("guard"))) {
-                    landed.add(new Landed(c.what, c.asset, c.text, c.unit, now));
+                    dev.fragment.rpg.stage.Beat act = playing == null ? null : playing.action(c.at);
+                    String look = c.what.equals("land") ? this.look.landing(c.asset, act, c.text, act != null && act.unit != null && act.unit.side == c.unit.side) : this.look.effect(c.what, null);
+                    landed.add(new Landed(c.what, look, c.text, c.unit, now));
                 }
                 if (b != null && c.what.equals("travel")) {
                     flying.add(c);
@@ -382,6 +386,17 @@ public final class Board implements Extras.Where {
                 }
                 if (!all.isEmpty()) b.stand = new double[]{f, r};
             }
+            if (c.what.equals("charges") || c.what.equals("pit")) {
+                double nose = -1e9, r0 = 1e9, r1 = -1e9;
+                for (Unit o : side(Unit.PARTY)) {
+                    Body x = bodies.get(o);
+                    if (x.away()) continue;
+                    nose = Math.max(nose, x.place.f1());
+                    r0 = Math.min(r0, x.place.r());
+                    r1 = Math.max(r1, x.place.r());
+                }
+                b.stand = r0 > r1 ? null : Paths.before(nose, r0, r1, b.place.r(), c.what.equals("pit") ? 0 : 0.6 + b.place.size().nose());
+            }
             if (!Paths.returns(c.what)) b.struckOut = false;
         }
         Going was = b.way;
@@ -432,7 +447,7 @@ public final class Board implements Extras.Where {
 
     private void move(Body b) {
         if (b.gone) return;
-        double size = extras.size(b.unit, now, (int) look.num("growSteps", 5));
+        double size = extras.size(b.unit, now, (int) look.form("grow"));
         if (Math.abs(size - b.grown) > 0.004) b.stands(b.elsewhere, size);
         if (b.sliding) {
             double p = Math.max(0, Math.min(1, (now - b.start) / (double) b.ms)), w = b.back ? Math.sin(Math.PI * p) : 1 - (1 - p) * (1 - p);
@@ -471,6 +486,15 @@ public final class Board implements Extras.Where {
 
     private double spun(Body b) {
         return b.spins == 0 || now >= b.spinAt + b.spinMs ? b.spins : b.spun + (b.spins - b.spun) * (now - b.spinAt) / b.spinMs;
+    }
+
+    /** Whether one of the band stands behind the enemies now, who have turned to him. */
+    public boolean behindThem() {
+        for (Unit u : party) {
+            Body b = bodies.get(u);
+            if (b.way != null && b.way.way.equals("behind") && b.way.over(now)) return true;
+        }
+        return false;
     }
 
     /** What is still there that a fight that is over should not leave: for a test. */
