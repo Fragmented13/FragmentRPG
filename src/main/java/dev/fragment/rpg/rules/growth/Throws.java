@@ -638,7 +638,7 @@ final class Throws {
      * starts its turns over. Broken ground fells at once whoever stands on it staggered.
      */
     private static void leaveGround(Unit u, Move s, UnitDef.Rank rank, Field f) {
-        for (UnitDef.Rank r : rank != null && !s.groundBoth ? new UnitDef.Rank[]{rank} : UnitDef.Rank.values()) {
+        for (UnitDef.Rank r : rank != null && !s.groundBoth ? new UnitDef.Rank[]{rank} : new UnitDef.Rank[]{UnitDef.Rank.FRONT, UnitDef.Rank.BACK}) {
             for (Thing th : new ArrayList<>(u.things)) {
                 if (th.kind == Thing.Kind.GROUND && th.ground == s.ground && th.rank == r && th.side == Unit.ENEMIES) f.ends(th, 0);
             }

@@ -144,6 +144,7 @@ public final class Roll {
                 out.add(new Reading(tgt, t, kept, face, deg, 0, false));
                 continue;
             }
+            if (k.FOES != 0) deg = dev.fragment.rpg.rules.foes.Tricks.reading(k, actor, tgt, skill, deg);      // (FOES)
             double raw = Dice.damage(k, actor, tgt, skill)
                     * (deg == Dice.CRIT ? Dice.critMult(k, actor, kept) : deg == Dice.HIT ? 1.0 : deg == Dice.GRAZE ? k.GRAZE_DMG : 0.0);
             int dmg = deg > Dice.MISS ? Math.max(1, Stats.round(raw)) : 0;

@@ -138,7 +138,7 @@ public final class Rules {
 
     /** Is the Omen engine on (the model's omen_on)? */
     public boolean omens() {
-        return OMEN != 0 || BLOAT != 0 || EARTHSPLIT != 0;
+        return OMEN != 0 || BLOAT != 0 || EARTHSPLIT != 0 || FOES != 0;
     }
 
     // the sidestep and the reactions
@@ -296,6 +296,18 @@ public final class Rules {
     }
 
     /**
+     * The enemies of three lands ({@link dev.fragment.rpg.rules.foes.Tricks}; Claude's call of Dec 21): 2, each new creature with its
+     * trick, in rooms chosen by hand; 0, nothing of it is called. Their own numbers are in {@link #foes()}.
+     */
+    public int FOES;
+    private dev.fragment.rpg.rules.foes.Foes foes;
+
+    /** (FOES) The lands' creatures as these rules play them: the jar's own, but for a number that was set ("FO.Goblin_Mace.hp"). */
+    public dev.fragment.rpg.rules.foes.Foes foes() {
+        return foes != null ? foes : dev.fragment.rpg.rules.foes.Foes.defaults();
+    }
+
+    /**
      * The journey (the lead's design of Dec 21; {@link Journey}): 2, a run is walked, land by land, and its nights are spent
      * hero by hero; 0, the 27 stages of {@link Run}. RD: every number of it, by the name the model gives it (road_d20.py says
      * what each does; the W_, C_, M_, R_, S_ and DAY ones are the simulated player's, no rule).
@@ -417,8 +429,15 @@ public final class Rules {
         return unknown;
     }
 
-    /** Changes one number by name, as the model's command line does: "SLIP", or "BOSS.dmg" for an enemy kind's field. */
+    /**
+     * Changes one number by name, as the model's command line does: "SLIP", "BOSS.dmg" for an enemy kind's field, or
+     * "FO.Goblin_Mace.hp" and "FM.Great_Mace.mult" for a number of the lands' creatures and their moves (FOES).
+     */
     public void set(String name, double value) {
+        if (name.startsWith("FO.") || name.startsWith("FM.")) {
+            foes = foes().with(name, value);
+            return;
+        }
         JsonElement v = new com.google.gson.JsonPrimitive(value);
         int dot = name.indexOf('.');
         if (dot < 0) {
@@ -449,6 +468,7 @@ public final class Rules {
             throw new IllegalStateException(e);
         }
         c.seen.addAll(seen);
+        c.foes = foes;
         return c;
     }
 

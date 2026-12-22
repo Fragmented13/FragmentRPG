@@ -819,6 +819,11 @@ final class Battle {
         }
 
         @Override
+        public void tricked(dev.fragment.rpg.rules.foes.Tricked e) {
+            stage.tricked(e);
+        }
+
+        @Override
         public void painted(Unit holder, String card, String what) {
             stage.painted(holder, card, what);
         }

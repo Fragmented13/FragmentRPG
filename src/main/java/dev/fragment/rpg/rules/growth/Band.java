@@ -393,7 +393,7 @@ final class Band {
         if (s.stance != null) {
             Throws.takeStance(u, s, s.stance == Words.Stance.VEIL && group != null && !group.isEmpty() ? group.get(0).stands() : null, f);
             if (s.stance == Words.Stance.AWAY) {
-                u.away = true;
+                u.at = UnitDef.Rank.AWAY;
                 f.tell(What.RUNS_OUT, u, src).on(u).quiet();
             }
         }

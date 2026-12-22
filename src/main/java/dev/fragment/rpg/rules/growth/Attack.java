@@ -11,6 +11,7 @@ import dev.fragment.rpg.rules.Skill;
 import dev.fragment.rpg.rules.Stats;
 import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.rules.UnitDef;
+import dev.fragment.rpg.rules.foes.Tricks;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -51,6 +52,7 @@ final class Attack {
             if (sides != null) kept = sides[i + 1];
             int face = kept - chill + bless + buffs[i] - x.off();
             int deg = Faces.reading(k, att, t, s, kept, Dice.degree(k, kept, face, x.need(), x.spell(), Dice.critFrom(k, att, t, s)));
+            if (k.FOES != 0) deg = Tricks.reading(k, att, t, s, deg);        // (FOES)
             int times = Faces.times(att, t, s, kept);
             double raw = Dice.damage(k, att, t, s) * (times >= 0 ? times : deg == Dice.CRIT ? Dice.critMult(k, att, kept) : deg == Dice.HIT ? 1.0
                     : deg == Dice.GRAZE ? k.GRAZE_DMG : 0.0);
@@ -324,6 +326,7 @@ final class Attack {
         if (deg == Dice.MISS) {
             f.log.miss(r, o);
             Hits.missed(att, b, f);
+            if (k.FOES != 0) Tricks.landed(att, t, s, deg, b.main);         // (FOES)
             return false;
         }
         boolean counts = s instanceof Move m && m.read == Move.Reads.COUNT;
@@ -407,6 +410,7 @@ final class Attack {
         f.log.hit(r, o, dmg, b.took, side, light, false, 0.0, crit, guarded);
         int weak = Dice.weakTo(k, att, t, s);
         if (weak != 0) f.log.element(att, t, weak);             // for the stage: the blow landed on a weakness or into a resist
+        if (k.FOES != 0) Tricks.landed(att, t, s, deg, b.main);             // (FOES) what the blow does to a trick
         if (rx != null) {
             f.log.reaction(rx, laid, att, t);
             if (rx == React.SUNBURST && t.hp > 0) {             // all the Burn that is left lands now; the Burn is spent

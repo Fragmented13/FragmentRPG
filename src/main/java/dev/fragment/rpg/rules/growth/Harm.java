@@ -6,6 +6,7 @@ import dev.fragment.rpg.rules.Param;
 import dev.fragment.rpg.rules.Skill;
 import dev.fragment.rpg.rules.Stats;
 import dev.fragment.rpg.rules.Unit;
+import dev.fragment.rpg.rules.UnitDef;
 import dev.fragment.rpg.rules.growth.Grew.What;
 
 import java.util.ArrayList;
@@ -158,7 +159,7 @@ final class Harm {
         int had = ills(t) | (t.notes.burn0 > 0 || lit != null ? BURN : 0);
         if (t.side == Unit.PARTY) {
             for (Thing th : new ArrayList<>(t.things)) f.ends(th, 0);
-            t.away = false;
+            if (t.at == UnitDef.Rank.AWAY) t.at = null;
             return;
         }
         f.gone.add(t);

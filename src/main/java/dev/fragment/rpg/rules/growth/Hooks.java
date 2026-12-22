@@ -16,6 +16,25 @@ import java.util.List;
 public final class Hooks {
     private Hooks() { }
 
+    // ---- (FOES) a creature joins a fight growth plays, leaves it, is felled by its own side
+
+    public static void joins(Unit u, Field f) {
+        u.field = f;
+        u.notes = new Notes();
+    }
+
+    /** It is gone: whoever held its place steps back, and nothing else that waits for a fall happens. */
+    public static void leaves(Unit e) {
+        Bodies.home(e, e.field);
+        e.notes.fell = true;
+    }
+
+    public static void falls(Unit e, Unit by) {
+        Harm.fallen(e, by, e.field, null);
+    }
+
+    // ---- what a roll asks
+
     /** What a move that costs c costs a hero with growth: nothing for a stolen or a freed one; half after a Strike (BEATS 2). */
     public static double cost(Unit u, Skill s, double c) {
         if (s instanceof Move m && m.freeUse) return 0;

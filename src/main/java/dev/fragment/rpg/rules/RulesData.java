@@ -144,7 +144,12 @@ public final class RulesData {
         return find(allies, name, "ally");
     }
 
+    /** One of today's creatures, or one of the lands' own (FOES). */
     public UnitDef enemy(String name) {
+        if (!enemies.containsKey(name)) {
+            dev.fragment.rpg.rules.foes.Foes.Creature c = dev.fragment.rpg.rules.foes.Foes.defaults().creature(name);
+            if (c != null) return c.def();
+        }
         return find(enemies, name, "creature");
     }
 
